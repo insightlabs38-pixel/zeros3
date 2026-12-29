@@ -1,0 +1,96 @@
+selected 60 declarations, 6 imports, 36488 bytes
+=== RUN   TestActualChunkBudget3728
+=== RUN   TestActualChunkBudget3728/cols128-rg32.parquet
+    regression_test.go:22: actual chunks=8192 values=272144 per-chunk-max=33 credit=16 covered=131072 base-charge=141072 fits-current-base=true histogram=map[33:8192]
+    regression_test.go:22: actual chunks=8192 values=272144 per-chunk-max=33 credit=32 covered=262144 base-charge=10000 fits-current-base=true histogram=map[33:8192]
+    regression_test.go:22: actual chunks=8192 values=272144 per-chunk-max=33 credit=48 covered=270336 base-charge=1808 fits-current-base=true histogram=map[33:8192]
+    regression_test.go:22: actual chunks=8192 values=272144 per-chunk-max=33 credit=64 covered=270336 base-charge=1808 fits-current-base=true histogram=map[33:8192]
+    regression_test.go:22: actual chunks=8192 values=272144 per-chunk-max=33 credit=96 covered=270336 base-charge=1808 fits-current-base=true histogram=map[33:8192]
+=== RUN   TestActualChunkBudget3728/cols128-rg16.parquet
+    regression_test.go:22: actual chunks=16384 values=542992 per-chunk-max=33 credit=16 covered=262144 base-charge=280848 fits-current-base=false histogram=map[33:16384]
+    regression_test.go:22: actual chunks=16384 values=542992 per-chunk-max=33 credit=32 covered=524288 base-charge=18704 fits-current-base=true histogram=map[33:16384]
+    regression_test.go:22: actual chunks=16384 values=542992 per-chunk-max=33 credit=48 covered=540672 base-charge=2320 fits-current-base=true histogram=map[33:16384]
+    regression_test.go:22: actual chunks=16384 values=542992 per-chunk-max=33 credit=64 covered=540672 base-charge=2320 fits-current-base=true histogram=map[33:16384]
+    regression_test.go:22: actual chunks=16384 values=542992 per-chunk-max=33 credit=96 covered=540672 base-charge=2320 fits-current-base=true histogram=map[33:16384]
+=== RUN   TestActualChunkBudget3728/cols256-rg16.parquet
+    regression_test.go:22: actual chunks=32768 values=1084944 per-chunk-max=33 credit=16 covered=524288 base-charge=560656 fits-current-base=false histogram=map[33:32768]
+    regression_test.go:22: actual chunks=32768 values=1084944 per-chunk-max=33 credit=32 covered=1048576 base-charge=36368 fits-current-base=true histogram=map[33:32768]
+    regression_test.go:22: actual chunks=32768 values=1084944 per-chunk-max=33 credit=48 covered=1081344 base-charge=3600 fits-current-base=true histogram=map[33:32768]
+    regression_test.go:22: actual chunks=32768 values=1084944 per-chunk-max=33 credit=64 covered=1081344 base-charge=3600 fits-current-base=true histogram=map[33:32768]
+    regression_test.go:22: actual chunks=32768 values=1084944 per-chunk-max=33 credit=96 covered=1081344 base-charge=3600 fits-current-base=true histogram=map[33:32768]
+=== RUN   TestActualChunkBudget3728/cols256-rg8.parquet
+    regression_test.go:22: actual chunks=65536 values=2167312 per-chunk-max=33 credit=16 covered=1048576 base-charge=1118736 fits-current-base=false histogram=map[33:65536]
+    regression_test.go:22: actual chunks=65536 values=2167312 per-chunk-max=33 credit=32 covered=2097152 base-charge=70160 fits-current-base=true histogram=map[33:65536]
+    regression_test.go:22: actual chunks=65536 values=2167312 per-chunk-max=33 credit=48 covered=2162688 base-charge=4624 fits-current-base=true histogram=map[33:65536]
+    regression_test.go:22: actual chunks=65536 values=2167312 per-chunk-max=33 credit=64 covered=2162688 base-charge=4624 fits-current-base=true histogram=map[33:65536]
+    regression_test.go:22: actual chunks=65536 values=2167312 per-chunk-max=33 credit=96 covered=2162688 base-charge=4624 fits-current-base=true histogram=map[33:65536]
+=== RUN   TestActualChunkBudget3728/cols32-rg32.parquet
+    regression_test.go:22: actual chunks=2048 values=68432 per-chunk-max=33 credit=16 covered=32768 base-charge=35664 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68432 per-chunk-max=33 credit=32 covered=65536 base-charge=2896 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68432 per-chunk-max=33 credit=48 covered=67584 base-charge=848 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68432 per-chunk-max=33 credit=64 covered=67584 base-charge=848 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68432 per-chunk-max=33 credit=96 covered=67584 base-charge=848 fits-current-base=true histogram=map[33:2048]
+=== RUN   TestActualChunkBudget3728/cols64-rg64.parquet
+    regression_test.go:22: actual chunks=2048 values=68496 per-chunk-max=33 credit=16 covered=32768 base-charge=35728 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68496 per-chunk-max=33 credit=32 covered=65536 base-charge=2960 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68496 per-chunk-max=33 credit=48 covered=67584 base-charge=912 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68496 per-chunk-max=33 credit=64 covered=67584 base-charge=912 fits-current-base=true histogram=map[33:2048]
+    regression_test.go:22: actual chunks=2048 values=68496 per-chunk-max=33 credit=96 covered=67584 base-charge=912 fits-current-base=true histogram=map[33:2048]
+=== RUN   TestActualChunkBudget3728/cols64-rg32.parquet
+    regression_test.go:22: actual chunks=4096 values=136336 per-chunk-max=33 credit=16 covered=65536 base-charge=70800 fits-current-base=true histogram=map[33:4096]
+    regression_test.go:22: actual chunks=4096 values=136336 per-chunk-max=33 credit=32 covered=131072 base-charge=5264 fits-current-base=true histogram=map[33:4096]
+    regression_test.go:22: actual chunks=4096 values=136336 per-chunk-max=33 credit=48 covered=135168 base-charge=1168 fits-current-base=true histogram=map[33:4096]
+    regression_test.go:22: actual chunks=4096 values=136336 per-chunk-max=33 credit=64 covered=135168 base-charge=1168 fits-current-base=true histogram=map[33:4096]
+    regression_test.go:22: actual chunks=4096 values=136336 per-chunk-max=33 credit=96 covered=135168 base-charge=1168 fits-current-base=true histogram=map[33:4096]
+=== RUN   TestActualChunkBudget3728/snappy.parquet
+    regression_test.go:22: actual chunks=24 values=1490 per-chunk-max=59 credit=16 covered=384 base-charge=1106 fits-current-base=true histogram=map[57:16 59:8]
+    regression_test.go:22: actual chunks=24 values=1490 per-chunk-max=59 credit=32 covered=768 base-charge=722 fits-current-base=true histogram=map[57:16 59:8]
+    regression_test.go:22: actual chunks=24 values=1490 per-chunk-max=59 credit=48 covered=1152 base-charge=338 fits-current-base=true histogram=map[57:16 59:8]
+    regression_test.go:22: actual chunks=24 values=1490 per-chunk-max=59 credit=64 covered=1384 base-charge=106 fits-current-base=true histogram=map[57:16 59:8]
+    regression_test.go:22: actual chunks=24 values=1490 per-chunk-max=59 credit=96 covered=1384 base-charge=106 fits-current-base=true histogram=map[57:16 59:8]
+=== RUN   TestActualChunkBudget3728/gzip.parquet
+    regression_test.go:22: actual chunks=12 values=622 per-chunk-max=47 credit=16 covered=192 base-charge=430 fits-current-base=true histogram=map[45:8 47:4]
+    regression_test.go:22: actual chunks=12 values=622 per-chunk-max=47 credit=32 covered=384 base-charge=238 fits-current-base=true histogram=map[45:8 47:4]
+    regression_test.go:22: actual chunks=12 values=622 per-chunk-max=47 credit=48 covered=548 base-charge=74 fits-current-base=true histogram=map[45:8 47:4]
+    regression_test.go:22: actual chunks=12 values=622 per-chunk-max=47 credit=64 covered=548 base-charge=74 fits-current-base=true histogram=map[45:8 47:4]
+    regression_test.go:22: actual chunks=12 values=622 per-chunk-max=47 credit=96 covered=548 base-charge=74 fits-current-base=true histogram=map[45:8 47:4]
+=== RUN   TestActualChunkBudget3728/zstd.parquet
+    regression_test.go:22: actual chunks=48 values=2554 per-chunk-max=51 credit=16 covered=768 base-charge=1786 fits-current-base=true histogram=map[49:32 51:16]
+    regression_test.go:22: actual chunks=48 values=2554 per-chunk-max=51 credit=32 covered=1536 base-charge=1018 fits-current-base=true histogram=map[49:32 51:16]
+    regression_test.go:22: actual chunks=48 values=2554 per-chunk-max=51 credit=48 covered=2304 base-charge=250 fits-current-base=true histogram=map[49:32 51:16]
+    regression_test.go:22: actual chunks=48 values=2554 per-chunk-max=51 credit=64 covered=2384 base-charge=170 fits-current-base=true histogram=map[49:32 51:16]
+    regression_test.go:22: actual chunks=48 values=2554 per-chunk-max=51 credit=96 covered=2384 base-charge=170 fits-current-base=true histogram=map[49:32 51:16]
+=== RUN   TestActualChunkBudget3728/cols32-rg32-dict.parquet
+    regression_test.go:22: actual chunks=2048 values=109392 per-chunk-max=53 credit=16 covered=32768 base-charge=76624 fits-current-base=true histogram=map[53:2048]
+    regression_test.go:22: actual chunks=2048 values=109392 per-chunk-max=53 credit=32 covered=65536 base-charge=43856 fits-current-base=true histogram=map[53:2048]
+    regression_test.go:22: actual chunks=2048 values=109392 per-chunk-max=53 credit=48 covered=98304 base-charge=11088 fits-current-base=true histogram=map[53:2048]
+    regression_test.go:22: actual chunks=2048 values=109392 per-chunk-max=53 credit=64 covered=108544 base-charge=848 fits-current-base=true histogram=map[53:2048]
+    regression_test.go:22: actual chunks=2048 values=109392 per-chunk-max=53 credit=96 covered=108544 base-charge=848 fits-current-base=true histogram=map[53:2048]
+=== RUN   TestActualChunkBudget3728/cols64-rg64-mixed.parquet
+    regression_test.go:22: actual chunks=2048 values=101264 per-chunk-max=53 credit=16 covered=32768 base-charge=68496 fits-current-base=true histogram=map[45:1024 53:1024]
+    regression_test.go:22: actual chunks=2048 values=101264 per-chunk-max=53 credit=32 covered=65536 base-charge=35728 fits-current-base=true histogram=map[45:1024 53:1024]
+    regression_test.go:22: actual chunks=2048 values=101264 per-chunk-max=53 credit=48 covered=95232 base-charge=6032 fits-current-base=true histogram=map[45:1024 53:1024]
+    regression_test.go:22: actual chunks=2048 values=101264 per-chunk-max=53 credit=64 covered=100352 base-charge=912 fits-current-base=true histogram=map[45:1024 53:1024]
+    regression_test.go:22: actual chunks=2048 values=101264 per-chunk-max=53 credit=96 covered=100352 base-charge=912 fits-current-base=true histogram=map[45:1024 53:1024]
+=== RUN   TestActualChunkBudget3728/cols64-rg32-mixed.parquet
+    regression_test.go:22: actual chunks=4096 values=201872 per-chunk-max=53 credit=16 covered=65536 base-charge=136336 fits-current-base=true histogram=map[45:2048 53:2048]
+    regression_test.go:22: actual chunks=4096 values=201872 per-chunk-max=53 credit=32 covered=131072 base-charge=70800 fits-current-base=true histogram=map[45:2048 53:2048]
+    regression_test.go:22: actual chunks=4096 values=201872 per-chunk-max=53 credit=48 covered=190464 base-charge=11408 fits-current-base=true histogram=map[45:2048 53:2048]
+    regression_test.go:22: actual chunks=4096 values=201872 per-chunk-max=53 credit=64 covered=200704 base-charge=1168 fits-current-base=true histogram=map[45:2048 53:2048]
+    regression_test.go:22: actual chunks=4096 values=201872 per-chunk-max=53 credit=96 covered=200704 base-charge=1168 fits-current-base=true histogram=map[45:2048 53:2048]
+--- PASS: TestActualChunkBudget3728 (0.50s)
+    --- PASS: TestActualChunkBudget3728/cols128-rg32.parquet (0.03s)
+    --- PASS: TestActualChunkBudget3728/cols128-rg16.parquet (0.06s)
+    --- PASS: TestActualChunkBudget3728/cols256-rg16.parquet (0.11s)
+    --- PASS: TestActualChunkBudget3728/cols256-rg8.parquet (0.21s)
+    --- PASS: TestActualChunkBudget3728/cols32-rg32.parquet (0.01s)
+    --- PASS: TestActualChunkBudget3728/cols64-rg64.parquet (0.01s)
+    --- PASS: TestActualChunkBudget3728/cols64-rg32.parquet (0.02s)
+    --- PASS: TestActualChunkBudget3728/snappy.parquet (0.00s)
+    --- PASS: TestActualChunkBudget3728/gzip.parquet (0.00s)
+    --- PASS: TestActualChunkBudget3728/zstd.parquet (0.00s)
+    --- PASS: TestActualChunkBudget3728/cols32-rg32-dict.parquet (0.01s)
+    --- PASS: TestActualChunkBudget3728/cols64-rg64-mixed.parquet (0.01s)
+    --- PASS: TestActualChunkBudget3728/cols64-rg32-mixed.parquet (0.03s)
+PASS
+ok  	command-line-arguments	0.510s

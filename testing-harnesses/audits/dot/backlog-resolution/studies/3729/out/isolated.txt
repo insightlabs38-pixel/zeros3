@@ -1,0 +1,47 @@
+patching file full.go
+selected 63 declarations, 6 imports, 38333 bytes
+=== RUN   TestBacklogNativeParquetCredit3729
+=== RUN   TestBacklogNativeParquetCredit3729/cols128-rg32.parquet
+    regression_test.go:28: actual chunks=8192 pages=8192 footer=466834 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3729/cols128-rg16.parquet
+    regression_test.go:28: actual chunks=16384 pages=16384 footer=918419 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3729/cols256-rg16.parquet
+    regression_test.go:28: actual chunks=32768 pages=32768 footer=1845689 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3729/cols256-rg8.parquet
+    regression_test.go:28: actual chunks=65536 pages=65536 footer=3599417 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3729/cols32-rg32.parquet
+    regression_test.go:28: actual chunks=2048 pages=2048 footer=117256 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/cols64-rg64.parquet
+    regression_test.go:28: actual chunks=2048 pages=2048 footer=122985 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/cols64-rg32.parquet
+    regression_test.go:28: actual chunks=4096 pages=4096 footer=233459 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/snappy.parquet
+    regression_test.go:28: actual chunks=24 pages=48 footer=3078 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/gzip.parquet
+    regression_test.go:28: actual chunks=12 pages=12 footer=1466 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/zstd.parquet
+    regression_test.go:28: actual chunks=48 pages=48 footer=5118 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/cols32-rg32-dict.parquet
+    regression_test.go:28: actual chunks=2048 pages=4096 footer=170533 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/cols64-rg64-mixed.parquet
+    regression_test.go:28: actual chunks=2048 pages=3072 footer=162341 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3729/cols64-rg32-mixed.parquet
+    regression_test.go:28: actual chunks=4096 pages=6144 footer=315307 previous admission=<nil>
+--- PASS: TestBacklogNativeParquetCredit3729 (0.75s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols128-rg32.parquet (0.04s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols128-rg16.parquet (0.07s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols256-rg16.parquet (0.13s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols256-rg8.parquet (0.38s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols32-rg32.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols64-rg64.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols64-rg32.parquet (0.03s)
+    --- PASS: TestBacklogNativeParquetCredit3729/snappy.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetCredit3729/gzip.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetCredit3729/zstd.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols32-rg32-dict.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols64-rg64-mixed.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetCredit3729/cols64-rg32-mixed.parquet (0.03s)
+=== RUN   TestBacklogNativeParquetCreditControl3729
+--- PASS: TestBacklogNativeParquetCreditControl3729 (0.00s)
+PASS
+ok  	command-line-arguments	0.755s

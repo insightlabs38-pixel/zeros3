@@ -1,0 +1,44 @@
+selected 60 declarations, 6 imports, 36488 bytes
+=== RUN   TestActualMetadataWork3727
+=== RUN   TestActualMetadataWork3727/cols128-rg32.parquet
+    regression_test.go:20: actual chunks=8192 footer=466834 counted=272144 skipped-count=172742 top-skip=41282 direct-skipped-bools=0 approximate-known=58120
+=== RUN   TestActualMetadataWork3727/cols128-rg16.parquet
+    regression_test.go:20: actual chunks=16384 footer=918419 counted=542992 skipped-count=344966 top-skip=82434 direct-skipped-bools=0 approximate-known=115592
+=== RUN   TestActualMetadataWork3727/cols256-rg16.parquet
+    regression_test.go:20: actual chunks=32768 footer=1845689 counted=1084944 skipped-count=689542 top-skip=164482 direct-skipped-bools=0 approximate-known=230920
+=== RUN   TestActualMetadataWork3727/cols256-rg8.parquet
+    regression_test.go:20: actual chunks=65536 footer=3599417 counted=2167312 skipped-count=1378054 top-skip=328706 direct-skipped-bools=0 approximate-known=460552
+=== RUN   TestActualMetadataWork3727/cols32-rg32.parquet
+    regression_test.go:20: actual chunks=2048 footer=117256 counted=68432 skipped-count=43334 top-skip=10466 direct-skipped-bools=0 approximate-known=14632
+=== RUN   TestActualMetadataWork3727/cols64-rg64.parquet
+    regression_test.go:20: actual chunks=2048 footer=122985 counted=68496 skipped-count=43366 top-skip=10402 direct-skipped-bools=0 approximate-known=14728
+=== RUN   TestActualMetadataWork3727/cols64-rg32.parquet
+    regression_test.go:20: actual chunks=4096 footer=233459 counted=136336 skipped-count=86470 top-skip=20738 direct-skipped-bools=0 approximate-known=29128
+=== RUN   TestActualMetadataWork3727/snappy.parquet
+    regression_test.go:20: actual chunks=24 footer=3078 counted=1490 skipped-count=993 top-skip=172 direct-skipped-bools=0 approximate-known=325
+=== RUN   TestActualMetadataWork3727/gzip.parquet
+    regression_test.go:20: actual chunks=12 footer=1466 counted=622 skipped-count=421 top-skip=88 direct-skipped-bools=0 approximate-known=113
+=== RUN   TestActualMetadataWork3727/zstd.parquet
+    regression_test.go:20: actual chunks=48 footer=5118 counted=2554 skipped-count=1633 top-skip=340 direct-skipped-bools=0 approximate-known=581
+=== RUN   TestActualMetadataWork3727/cols32-rg32-dict.parquet
+    regression_test.go:20: actual chunks=2048 footer=170533 counted=109392 skipped-count=80198 top-skip=12514 direct-skipped-bools=0 approximate-known=16680
+=== RUN   TestActualMetadataWork3727/cols64-rg64-mixed.parquet
+    regression_test.go:20: actual chunks=2048 footer=162341 counted=101264 skipped-count=73062 top-skip=12450 direct-skipped-bools=0 approximate-known=15752
+=== RUN   TestActualMetadataWork3727/cols64-rg32-mixed.parquet
+    regression_test.go:20: actual chunks=4096 footer=315307 counted=201872 skipped-count=145862 top-skip=24834 direct-skipped-bools=0 approximate-known=31176
+--- PASS: TestActualMetadataWork3727 (0.57s)
+    --- PASS: TestActualMetadataWork3727/cols128-rg32.parquet (0.04s)
+    --- PASS: TestActualMetadataWork3727/cols128-rg16.parquet (0.06s)
+    --- PASS: TestActualMetadataWork3727/cols256-rg16.parquet (0.12s)
+    --- PASS: TestActualMetadataWork3727/cols256-rg8.parquet (0.24s)
+    --- PASS: TestActualMetadataWork3727/cols32-rg32.parquet (0.01s)
+    --- PASS: TestActualMetadataWork3727/cols64-rg64.parquet (0.01s)
+    --- PASS: TestActualMetadataWork3727/cols64-rg32.parquet (0.02s)
+    --- PASS: TestActualMetadataWork3727/snappy.parquet (0.00s)
+    --- PASS: TestActualMetadataWork3727/gzip.parquet (0.00s)
+    --- PASS: TestActualMetadataWork3727/zstd.parquet (0.00s)
+    --- PASS: TestActualMetadataWork3727/cols32-rg32-dict.parquet (0.01s)
+    --- PASS: TestActualMetadataWork3727/cols64-rg64-mixed.parquet (0.01s)
+    --- PASS: TestActualMetadataWork3727/cols64-rg32-mixed.parquet (0.03s)
+PASS
+ok  	command-line-arguments	0.575s

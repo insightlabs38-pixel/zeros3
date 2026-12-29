@@ -1,0 +1,12 @@
+const repStructuredParquetMetadataBaseValues=262144
+
+// Only an actual native footer ColumnChunk parse receives credit. Unused
+// credit is discarded; more complex chunks and all surrounding metadata
+// spend the original common budget. No other Compact Protocol reader changes.
+func(r *repTCReader)beginMetadataChunkCredit(){
+ if r.metadataCreditPerChunk>0&&r.metadataCreditChunks<r.metadataCreditMaxChunks{
+  r.metadataCreditChunks++
+  r.metadataCreditRemaining=r.metadataCreditPerChunk
+ }
+}
+func(r *repTCReader)endMetadataChunkCredit(){r.metadataCreditRemaining=0}

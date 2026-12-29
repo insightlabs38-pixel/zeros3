@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -326830,16 +326830,17 @@
+ // Port source: zeros3-z3/parquetz3/meta.go
+ // Limits bound every parse and every allocation. The zero value selects the defaults.
+ type repPQLimits struct {
+-	MaxFooter    int64 // FileMetaData bytes (default 64 MiB)
+-	MaxRowGroups int   // default 1<<20
+-	MaxColumns   int   // schema elements / leaf columns (default 1<<14)
+-	MaxChunks    int   // row groups x columns (default 1<<22)
+-	MaxPages     int   // pages of one file (default 1<<24)
+-	MaxHeader    int   // bytes of one PageHeader (default 1 MiB)
+-	MaxPage      int64 // compressed or uncompressed bytes of one page (default 128 MiB)
+-	MaxValue     int   // bytes of one BYTE_ARRAY value kept logical (default 4 MiB; larger: the chunk is opaque)
+-	MaxDict      int64 // bytes of one chunk's dictionary page (default 128 MiB)
+-	Thrift       repTCLimits
++	MaxFooter           int64 // FileMetaData bytes (default 64 MiB)
++	MaxRowGroups        int   // default 1<<20
++	MaxColumns          int   // schema elements / leaf columns (default 1<<14)
++	MaxChunks           int   // row groups x columns (default 1<<22)
++	MaxPages            int   // pages of one file (default 1<<24)
++	MaxHeader           int   // bytes of one PageHeader (default 1 MiB)
++	MaxPage             int64 // compressed or uncompressed bytes of one page (default 128 MiB)
++	MaxValue            int   // bytes of one BYTE_ARRAY value kept logical (default 4 MiB; larger: the chunk is opaque)
++	MaxDict             int64 // bytes of one chunk's dictionary page (default 128 MiB)
++	Thrift              repTCLimits
++	metadataChunkCredit int // native footer-only bounded credit per parsed chunk
+ 	// Hard admits Brotli and LZ4_RAW pages to analysis (the exact replay costs a page encode per read),
+ 	// and nothing else: the decoder always replays every recipe it can parse.
+ 	Hard bool
+@@ -327002,6 +327003,11 @@
+ // Port source: zeros3-z3/parquetz3/meta.go
+ func (f *repPQFile) parseMeta(raw []byte) error {
+ 	r := repTCNewReader(raw, f.lim.Thrift)
++	// Explicit caller changes to the total work budget remain authoritative.
++	if f.lim.metadataChunkCredit > 0 && f.lim.Thrift.MaxValues == repStructuredParquetMetadataBaseValues {
++		r.metadataCreditPerChunk = f.lim.metadataChunkCredit
++		r.metadataCreditMaxChunks = f.lim.MaxChunks
++	}
+ 	var elems []repPQschemaElem
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		switch {
+@@ -327214,7 +327220,9 @@
+ 			}
+ 			rg.Chunks = make([]repPQChunk, 0, min(n, 256))
+ 			for i := 0; i < n; i++ {
++				r.beginMetadataChunkCredit()
+ 				c, err := repPQparseChunk(r)
++				r.endMetadataChunkCredit()
+ 				if err != nil {
+ 					return err
+ 				}
+@@ -330438,11 +330446,12 @@
+ // Port source: zeros3-z3/thriftcompactz3/compact.go
+ // Reader decodes one buffer. It is not safe for concurrent use.
+ type repTCReader struct {
+-	b      []byte
+-	pos    int
+-	lim    repTCLimits
+-	depth  int
+-	values int
++	b                                                                                                                  []byte
++	pos                                                                                                                int
++	lim                                                                                                                repTCLimits
++	depth                                                                                                              int
++	values                                                                                                             int
++	metadataCreditPerChunk, metadataCreditMaxChunks, metadataCreditChunks, metadataCreditRemaining, metadataCreditUsed int
+ }
+ 
+ // Port source: zeros3-z3/thriftcompactz3/compact.go
+@@ -330462,7 +330471,11 @@
+ // Port source: zeros3-z3/thriftcompactz3/compact.go
+ func (r *repTCReader) count() error {
+ 	r.values++
+-	if r.values > r.lim.MaxValues {
++	if r.metadataCreditRemaining > 0 {
++		r.metadataCreditRemaining--
++		r.metadataCreditUsed++
++	}
++	if r.values-r.metadataCreditUsed > r.lim.MaxValues {
+ 		return fmt.Errorf("%w: more than %d values", repTCErrLimit, r.lim.MaxValues)
+ 	}
+ 	return nil
+@@ -331009,7 +331022,7 @@
+ 	return repSSLimits{MaxBlocks: 65536, MaxBlockBytes: 16 << 20, MaxDecoded: 16 << 20, MaxEntries: 262144, MaxMeta: 16 << 20, MaxTail: 16 << 20, MaxRecordBytes: 1 << 20, MaxRecipe: 16 << 20}
+ }
+ func repStructuredParquetLimits() repPQLimits {
+-	return repPQLimits{MaxFooter: 16 << 20, MaxRowGroups: 4096, MaxColumns: 1024, MaxChunks: 65536, MaxPages: 65536, MaxHeader: 65536, MaxPage: 16 << 20, MaxValue: 1 << 20, MaxDict: 16 << 20, Thrift: repTCLimits{MaxDepth: 16, MaxContainer: 65536, MaxBinary: 16 << 20, MaxFields: 4096, MaxValues: 262144}}
++	return repPQLimits{MaxFooter: 16 << 20, MaxRowGroups: 4096, MaxColumns: 1024, MaxChunks: 65536, MaxPages: 65536, MaxHeader: 65536, MaxPage: 16 << 20, MaxValue: 1 << 20, MaxDict: 16 << 20, Thrift: repTCLimits{MaxDepth: 16, MaxContainer: 65536, MaxBinary: 16 << 20, MaxFields: 4096, MaxValues: repStructuredParquetMetadataBaseValues}, metadataChunkCredit: 32}
+ }
+ func (c *repCall) structuredGet(id [32]byte) ([]byte, error) {
+ 	n, err := c.env.Src.Size(id)
+@@ -342172,3 +342185,16 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++const repStructuredParquetMetadataBaseValues = 262144
++
++// Only an actual native footer ColumnChunk parse receives credit. Unused
++// credit is discarded; more complex chunks and all surrounding metadata
++// spend the original common budget. No other Compact Protocol reader changes.
++func (r *repTCReader) beginMetadataChunkCredit() {
++	if r.metadataCreditPerChunk > 0 && r.metadataCreditChunks < r.metadataCreditMaxChunks {
++		r.metadataCreditChunks++
++		r.metadataCreditRemaining = r.metadataCreditPerChunk
++	}
++}
++func (r *repTCReader) endMetadataChunkCredit() { r.metadataCreditRemaining = 0 }

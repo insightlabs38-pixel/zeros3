@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "382aaa9da07350eda9c3aedd99b119b37bc6281cb4955b86d72833f731e27401"
+ 
+ // END rgProducerSource
+ 
+@@ -327213,8 +327213,13 @@
+ 				return repPQlimitErr("%d chunks in a row group", n)
+ 			}
+ 			rg.Chunks = make([]repPQChunk, 0, min(n, 256))
++			var arena repPQEncodingArena
++			var enc *repPQEncodingArena
++			if n >= 8 {
++				enc = &arena
++			}
+ 			for i := 0; i < n; i++ {
+-				c, err := repPQparseChunk(r)
++				c, err := repPQparseChunkWithEncodings(r, enc)
+ 				if err != nil {
+ 					return err
+ 				}
+@@ -327233,7 +327238,24 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
++// repPQEncodingArena belongs to one parsed row group. Returned lists
++// are disjoint and capacity-limited; long lists use the incumbent append.
++type repPQEncodingArena struct{ free []int32 }
++
++func (a *repPQEncodingArena) take(n int) []int32 {
++	if len(a.free) < n {
++		a.free = make([]int32, 32)
++	}
++	p := a.free[:0:n]
++	a.free = a.free[n:]
++	return p
++}
++
+ func repPQparseChunk(r *repTCReader) (repPQChunk, error) {
++	return repPQparseChunkWithEncodings(r, nil)
++}
++
++func repPQparseChunkWithEncodings(r *repTCReader, enc *repPQEncodingArena) (repPQChunk, error) {
+ 	c := repPQChunk{DictOff: -1, DataOff: -1, ColIdx: [2]int64{-1, -1}, OffIdx: [2]int64{-1, -1}, Bloom: [2]int64{-1, -1}}
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+@@ -327243,7 +327265,7 @@
+ 			b, err = r.Binary()
+ 			c.FilePath = string(b)
+ 		case id == 3 && t == repTCStruct:
+-			err = repPQparseColumnMeta(r, &c)
++			err = repPQparseColumnMetaWithEncodings(r, &c, enc)
+ 		case id == 4 && t == repTCI64:
+ 			c.OffIdx[0], err = r.I64()
+ 		case id == 5 && t == repTCI32:
+@@ -327268,6 +327290,10 @@
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+ func repPQparseColumnMeta(r *repTCReader, c *repPQChunk) error {
++	return repPQparseColumnMetaWithEncodings(r, c, nil)
++}
++
++func repPQparseColumnMetaWithEncodings(r *repTCReader, c *repPQChunk, enc *repPQEncodingArena) error {
+ 	return r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+ 		switch {
+@@ -327279,6 +327305,9 @@
+ 			if et != repTCI32 || n > 64 {
+ 				return repPQcorrupt("encodings list")
+ 			}
++			if c.Encodings == nil && enc != nil && n > 0 && n <= 2 {
++				c.Encodings = enc.take(n)
++			}
+ 			for i := 0; i < n; i++ {
+ 				v, err := r.I32()
+ 				if err != nil {
