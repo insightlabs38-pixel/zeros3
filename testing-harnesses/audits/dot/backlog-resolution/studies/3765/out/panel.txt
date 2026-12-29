@@ -1,0 +1,36 @@
+=== RUN   TestBacklogActualJournalTransactions3765
+=== RUN   TestBacklogActualJournalTransactions3765/increasing
+    regression_test.go:110: actual increasing published objects=2080 groups=129 cap total=162637/15486 retained=4818/5406 last=[4313 4385 4457 4529 4602 4674 4746 4818]
+    regression_test.go:165: actual increasing keep=false pair=0 records=129 alloc=371184/214192 wall=506.745µs/446.645µs
+    regression_test.go:165: actual increasing keep=false pair=1 records=129 alloc=371200/214192 wall=2.329727ms/526.054µs
+    regression_test.go:165: actual increasing keep=false pair=2 records=129 alloc=371184/214192 wall=853.979µs/348.486µs
+    regression_test.go:165: actual increasing keep=false pair=3 records=129 alloc=371184/214192 wall=652.345µs/371.131µs
+    regression_test.go:165: actual increasing keep=true pair=0 records=129 alloc=558112/401120 wall=965.297µs/810.553µs
+    regression_test.go:165: actual increasing keep=true pair=1 records=129 alloc=558112/401120 wall=379.323µs/641.719µs
+    regression_test.go:165: actual increasing keep=true pair=2 records=129 alloc=558112/401120 wall=348.356µs/461.497µs
+    regression_test.go:165: actual increasing keep=true pair=3 records=129 alloc=558112/401120 wall=601.208µs/529.46µs
+=== RUN   TestBacklogActualJournalTransactions3765/plateau
+    regression_test.go:110: actual plateau published objects=2048 groups=129 cap total=3203/3203 retained=2511/2511 last=[2511 2511 2511 2511 2511 2511 2511 2511]
+    regression_test.go:165: actual plateau keep=false pair=0 records=129 alloc=200240/200240 wall=366.513µs/729.161µs
+    regression_test.go:165: actual plateau keep=false pair=1 records=129 alloc=200240/200240 wall=431.271µs/415.918µs
+    regression_test.go:165: actual plateau keep=false pair=2 records=129 alloc=200240/200240 wall=428.858µs/302.086µs
+    regression_test.go:165: actual plateau keep=false pair=3 records=129 alloc=200240/200240 wall=403.849µs/295.857µs
+    regression_test.go:165: actual plateau keep=true pair=0 records=129 alloc=394880/394880 wall=360.915µs/371.621µs
+    regression_test.go:165: actual plateau keep=true pair=1 records=129 alloc=394880/394880 wall=330.398µs/320.564µs
+    regression_test.go:165: actual plateau keep=true pair=2 records=129 alloc=394880/394880 wall=365.252µs/367.955µs
+    regression_test.go:165: actual plateau keep=true pair=3 records=129 alloc=394880/394880 wall=345.782µs/355.346µs
+=== RUN   TestBacklogActualJournalTransactions3765/oscillating
+    regression_test.go:110: actual oscillating published objects=2080 groups=129 cap total=22455/15140 retained=4817/6133 last=[4312 923 2149 3375 4601 1212 2438 3663]
+    regression_test.go:165: actual oscillating keep=false pair=0 records=129 alloc=220848/212400 wall=345.862µs/359.163µs
+    regression_test.go:165: actual oscillating keep=false pair=1 records=129 alloc=220848/212400 wall=410.249µs/414.316µs
+    regression_test.go:165: actual oscillating keep=false pair=2 records=129 alloc=220848/212400 wall=364.139µs/384.611µs
+    regression_test.go:165: actual oscillating keep=false pair=3 records=129 alloc=220848/212400 wall=320.724µs/348.166µs
+    regression_test.go:165: actual oscillating keep=true pair=0 records=129 alloc=407792/399344 wall=416.098µs/425.662µs
+    regression_test.go:165: actual oscillating keep=true pair=1 records=129 alloc=407792/399344 wall=683.412µs/349.057µs
+    regression_test.go:165: actual oscillating keep=true pair=2 records=129 alloc=407792/399344 wall=930.004µs/356.728µs
+    regression_test.go:165: actual oscillating keep=true pair=3 records=129 alloc=407792/399344 wall=377.389µs/472.774µs
+--- PASS: TestBacklogActualJournalTransactions3765 (1.12s)
+    --- PASS: TestBacklogActualJournalTransactions3765/increasing (0.37s)
+    --- PASS: TestBacklogActualJournalTransactions3765/plateau (0.40s)
+    --- PASS: TestBacklogActualJournalTransactions3765/oscillating (0.33s)
+PASS

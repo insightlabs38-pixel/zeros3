@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30643,7 +30643,7 @@
+ 			break
+ 		}
+ 		if cap(group) < size {
+-			group = make([]byte, 0, size)
++			group = make([]byte, 0, max(size, min(maxJournalGroup, cap(group)+cap(group)/2)))
+ 		}
+ 		group = group[:size]
+ 		if _, err := io.ReadFull(r, group); err != nil {
