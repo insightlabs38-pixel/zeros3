@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeHeldRootsCLI4001
+    regression_test.go:267: actual ordinary native root closure all chronological logical global=69589310 adjacent=100632178 series=69647173 hybrid=69637579
+    regression_test.go:322: target=1.4.54 receiver=previous-release named=256 missingChunks=253 missingLogical=6290764 actualNew=253 fullWire=1602089 growthAllocated=6320128
+    regression_test.go:322: target=1.4.54 receiver=same-series named=256 missingChunks=24 missingLogical=885423 actualNew=24 fullWire=1602089 growthAllocated=897024
+    regression_test.go:322: target=1.4.54 receiver=hybrid named=256 missingChunks=24 missingLogical=885423 actualNew=24 fullWire=1602089 growthAllocated=897024
+    regression_test.go:388: actual CLI target=1.4.54 held=2 missing=24 missingBytes=885423 output=2751
+--- PASS: TestBacklogNativeHeldRootsCLI4001 (7.44s)
+=== RUN   TestBacklogNativeHeldRootsCLIHelper4001
+--- PASS: TestBacklogNativeHeldRootsCLIHelper4001 (0.00s)
+PASS
