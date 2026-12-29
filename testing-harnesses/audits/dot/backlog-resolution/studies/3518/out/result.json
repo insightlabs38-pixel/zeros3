@@ -1,0 +1,56 @@
+{
+  "binaries": [
+    {
+      "name": "bash",
+      "sha": "223fe8564b60636bc738b6178d3ba9a50ef7d791266b0efae6363bb716e4c47f",
+      "size": 1298416
+    },
+    {
+      "name": "curl",
+      "sha": "52e9ceef96bd7c7dd4c2c9d8ac4c5f466c563dc0d16817720518b430da7a94b7",
+      "size": 321880
+    },
+    {
+      "name": "grep",
+      "sha": "bd6686bf7a650a9717fd7e73fdb07dc63b70547a1da41bce093c56df937a66eb",
+      "size": 203152
+    },
+    {
+      "name": "sed",
+      "sha": "69ff7292c0d081bdf5866bc84dde96d5a14f4a7deafeb9483739be68c48ac2b3",
+      "size": 130520
+    }
+  ],
+  "rows": [
+    {
+      "name": "xz-bcj",
+      "wire_size": 819200,
+      "wire_sha": "ccfff5b7f6cd6a77c25697955f3d3c5e99405407216e6b7202c0fafe860ba0f9",
+      "flags": [
+        "-Xbcj",
+        "x86"
+      ]
+    },
+    {
+      "name": "xz-no-bcj",
+      "wire_size": 860160,
+      "wire_sha": "f8940d688f3475014fe73c21a44fd2110958d50c55792158678e07a82e7e300c",
+      "flags": []
+    },
+    {
+      "name": "xz-small-dict",
+      "wire_size": 876544,
+      "wire_sha": "3076651981ec651b1ceff72869b7ec2a01f691dfb05e9cf7044bb5012dedc24b",
+      "flags": [
+        "-Xdict-size",
+        "8K"
+      ]
+    },
+    {
+      "name": "xz-sparse64k",
+      "wire_size": 462848,
+      "wire_sha": "1b1fd03ce9138d85334fd7356df68b68e6c67427ca6e40282e0594a3e43bad28",
+      "flags": []
+    }
+  ]
+}

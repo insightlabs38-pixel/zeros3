@@ -20,10 +20,14 @@ func TestBacklogNativeSquashFS3515(t *testing.T){
 }
 
 func TestBacklogNativeSquashXZStreams3515(t *testing.T){
- type row struct{XZSHA string `json:"xz_sha"`;RawSHA string `json:"raw_sha"`;XZSize int `json:"xz_size"`;RawSize int `json:"raw_size"`};var r struct{Rows []row};b,e:=os.ReadFile("/tmp/zs-resume/studies/3514/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(b,&r);e!=nil{t.Fatal(e)};raw,e:=os.ReadFile("/workspace/scratch/59970b1bf780/zs-squashfs3511/orig-xz128k-a.sqfs");if e!=nil{t.Fatal(e)}
+ type row struct{XZSHA string `json:"xz_sha"`;RawSHA string `json:"raw_sha"`;XZSize int `json:"xz_size"`;RawSize int `json:"raw_size"`}
+ var r struct{Rows []row};b,e:=os.ReadFile("/tmp/zs-resume/studies/3514/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(b,&r);e!=nil{t.Fatal(e)}
+ var more struct{Profiles []struct{Profile string;Rows []row}};b,e=os.ReadFile("/tmp/zs-resume/studies/3519/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(b,&more);e!=nil{t.Fatal(e)}
+ maps:=map[string][]row{"orig-xz128k":r.Rows};for _,p:=range more.Profiles{if p.Profile=="xz-sparse64k"{maps[p.Profile]=p.Rows}}
  magic:=[]byte{0xfd,0x37,0x7a,0x58,0x5a,0};seen:=0
- for _,x:=range r.Rows{var p []byte;for at:=0;at<len(raw);{i:=bytes.Index(raw[at:],magic);if i<0{break};i+=at;if x.XZSize<=len(raw)-i&&fmt.Sprintf("%x",sha256.Sum256(raw[i:i+x.XZSize]))==x.XZSHA{p=raw[i:i+x.XZSize];break};at=i+1};if p==nil{t.Fatal("actual XZ stream not found",x.XZSHA)};out,e:=squashXZ(p,x.RawSize);if e!=nil||len(out)!=x.RawSize||fmt.Sprintf("%x",sha256.Sum256(out))!=x.RawSHA{t.Fatal("actual XZ stream",x.XZSHA,e)};seen++
+ for name,rows:=range maps{raw,e:=os.ReadFile("/workspace/scratch/59970b1bf780/zs-squashfs3511/"+name+"-a.sqfs");if e!=nil{t.Fatal(e)}
+ for _,x:=range rows{var p []byte;for at:=0;at<len(raw);{i:=bytes.Index(raw[at:],magic);if i<0{break};i+=at;if x.XZSize<=len(raw)-i&&fmt.Sprintf("%x",sha256.Sum256(raw[i:i+x.XZSize]))==x.XZSHA{p=raw[i:i+x.XZSize];break};at=i+1};if p==nil{t.Fatal("actual XZ stream not found",x.XZSHA)};out,e:=squashXZ(p,x.RawSize);if e!=nil||len(out)!=x.RawSize||fmt.Sprintf("%x",sha256.Sum256(out))!=x.RawSHA{t.Fatal("actual XZ stream",x.XZSHA,e)};seen++
   for _,at:=range []int{8,len(p)-12,12+int(p[12]+1)*4+7}{if at>=len(p){continue};bad:=bytes.Clone(p);bad[at]^=1;if _,e:=squashXZ(bad,x.RawSize);e==nil{t.Fatal("altered own stream accepted",at)}}
   if _,e:=squashXZ(p,x.RawSize-1);e==nil{t.Fatal("decoded limit not enforced")};if _,e:=squashXZ(append(bytes.Clone(p),0),x.RawSize);e==nil{t.Fatal("trailing XZ byte accepted")}
- };if seen!=19{t.Fatal("actual stream count",seen)}
+ }};if seen!=50{t.Fatal("actual stream count",seen)}
 }

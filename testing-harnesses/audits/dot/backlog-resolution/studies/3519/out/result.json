@@ -1,0 +1,2964 @@
+{
+  "profiles": [
+    {
+      "profile": "xz-bcj",
+      "streams": 32,
+      "filter_chains": {
+        "[33]": 10,
+        "[4, 33]": 22
+      },
+      "controls": {
+        "224": 32,
+        "2": 1
+      },
+      "decoded_larger_than_dictionary": 0,
+      "multi_chunks": 1,
+      "rows": [
+        {
+          "xz_sha": "c7e2970a5f3657f8ab7307bf9319e49d152c6f8c299130208eeb06e6df16eb20",
+          "xz_size": 224,
+          "raw_size": 284,
+          "raw_sha": "ed1790557bcdb7ba865c75f206a1f8890250a1db13f5620e1d18275e016962ba",
+          "filtered_sha": "ed1790557bcdb7ba865c75f206a1f8890250a1db13f5620e1d18275e016962ba",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 284,
+              "compressed": 161,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6f57a10efefc621c33bee829bcf72f06baf6648828271ee4f50317015b0ebb15",
+          "xz_size": 24972,
+          "raw_size": 65536,
+          "raw_sha": "8369445c185b3b9d9c89fd3f0adff21670cf6c93b1f3620cf588a35044f4472a",
+          "filtered_sha": "7533f542d1c23e942815fe8b2f13d8c2f6ade6a7a65e1148e8c64cd90ac57280",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 24905,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6a783cf58672e31aeebaee1c8af4ff6b14acdf223a9404f4d8d2568e975cc8bd",
+          "xz_size": 18964,
+          "raw_size": 65536,
+          "raw_sha": "2c9d35813b0099f1402bd68fa87a4dc195bee6ce2f620a8a4433188028ab484a",
+          "filtered_sha": "2c9d35813b0099f1402bd68fa87a4dc195bee6ce2f620a8a4433188028ab484a",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18899,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "47c9f4349ad387c2b47badae8707b5009b8f3e5728200938f0140d596ffb5d6e",
+          "xz_size": 7400,
+          "raw_size": 65536,
+          "raw_sha": "b5b56a7d0c952b1ee29e8c592e0b719a405071b15fe5dbc27fcd91a92ae83d15",
+          "filtered_sha": "b5b56a7d0c952b1ee29e8c592e0b719a405071b15fe5dbc27fcd91a92ae83d15",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 7335,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "b4cfd965357eb49370e36b0c47a0cdc24ccfc2ff0509bc2317b1af533d509216",
+          "xz_size": 31844,
+          "raw_size": 65536,
+          "raw_sha": "6f5733461c6245efc5260a40188cbc7cdcb030dd64d010962b53d28b9a5ffdb9",
+          "filtered_sha": "6a1ac3e8b8ca5723ab9f448bc9e9e0cc8936e35726df62f97bd535acd023fd1b",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31775,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "f49343389096ea2680cdb684ec9ede0b8b1fb0c6f848d3d891c69195fb501311",
+          "xz_size": 31424,
+          "raw_size": 65536,
+          "raw_sha": "400f4b33c9c9d0f74e7878aa7f15d4f93464605e8103452e5a504bf314d0baf1",
+          "filtered_sha": "f80f6a2b3bd82524c7aabbb89351af2c21973ab83f9f35593f2f14a55e90f494",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31354,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "4e758f5646fb3b5efe376a83082decb61253ed9484a1f74acf3e4dd325ce031e",
+          "xz_size": 29308,
+          "raw_size": 65536,
+          "raw_sha": "a923ab686ee12dac69c4cf613810316ce9aa31d840e7e51996dde99642943dc5",
+          "filtered_sha": "c1ab7388ac62f7479a631d326db40108ae061ae06554bfabed405d9c142cd819",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 29238,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "4b9c4a2dda7b0b46a6a34e2bd152fb77651a5a275956cdf67a14902c0cbbd7a4",
+          "xz_size": 32048,
+          "raw_size": 65536,
+          "raw_sha": "84bf01250cf6b636d20d629ed46fae1fc7e55422780276a16582b5c6d6719caf",
+          "filtered_sha": "8f9125088f66ac33b767085055c743c4980de5075115d151ac0d66bdcff5d433",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31980,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "7e956d92ab891a56837bc369700eeaa8b914fb8bf73d751bcf803de366c965de",
+          "xz_size": 32620,
+          "raw_size": 65536,
+          "raw_sha": "1096d98dd3434d862e55c89a7bf2d4187a92ab45debc3984370ecae4f4075317",
+          "filtered_sha": "25dc60e4e3e3c3319629700c45ada4c5d1858fc6e7f110c0610938e33ce8fcbe",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 32553,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "b085f315f68c27922e0c4fd91d311bbff8a14b8c8f570aec06b1f902f1ecd37c",
+          "xz_size": 31524,
+          "raw_size": 65536,
+          "raw_sha": "e73b6586ce23d4d8268d496afa4f3256ecffb4b1518a06f7be760d226ee01750",
+          "filtered_sha": "b518fd64151a5ce6fb9d6ed2a05c315c57340d37c661090accebe7860f4e9c07",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31455,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "8f3adafcd844f89808b607d1504843c9327651c3e316e1333c2ef3ba54cba904",
+          "xz_size": 31144,
+          "raw_size": 65536,
+          "raw_sha": "2bb29dfdd12ee999e700627acdc575ad16b2a6f0ff350c9dc595dbe33777d5ad",
+          "filtered_sha": "91ae7e11081383495c3ddfb12489b7020e7325d3b63e3a3a51ed64cb85e87b73",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31076,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "e7abce85c511240c3c4b733b982a2da1d318e19cede7cc0f75bcdba5d3181a79",
+          "xz_size": 32048,
+          "raw_size": 65536,
+          "raw_sha": "bed06abe3d81212b82834c39647a37e3e4dc05ab7456e33a2047db3e3f6c68b6",
+          "filtered_sha": "a45af0b2b94247b8d99f4767728776ee925d6225ebf7e0cd0bbc0802f5b64321",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31979,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "5f61b2ea8fd47d4f1baef5a47d4531b7db1a1300a09ee6dbbcabf1c1c9f396c7",
+          "xz_size": 31920,
+          "raw_size": 65536,
+          "raw_sha": "e0b01498e7d8e1ebe4fe256e597bb319fefb9de48a27a68c79cb68fb10e5d65f",
+          "filtered_sha": "d1a138fb4d5126ce0c3d4dfe62107b0d8d704bb3aba99996e616dfaf203efe9e",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31850,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6444b7aa584f7024e2388b797471ac516b4b7267cb8b253b26ac642652e59b20",
+          "xz_size": 31888,
+          "raw_size": 65536,
+          "raw_sha": "54717f3394948e2f075d8606b3cdd64cb60130404f112ffee04e00d8a639ed30",
+          "filtered_sha": "0c61378b3c14b0f1c5bf729c01fca77c54ac1e659790db71501fe147430c7bb2",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31821,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "aaa89a26dc166b6da300d8be5e45e2b6cdf6eababc42f0051193f9bbc0fd1e62",
+          "xz_size": 32688,
+          "raw_size": 65536,
+          "raw_sha": "2a4e96804ef178bd938e63f18bb3d8c7d474b3afaae9b46f3886093dbe8a7210",
+          "filtered_sha": "84f764a6c837d9404ded4bddd2b3806ec718110efc822ffbeb3e8e7abef35d1c",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 32619,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "bec3eaf258510cf62fa6ba8dcd7168778a1403aa023855008f48d5aabf1d0f5e",
+          "xz_size": 32140,
+          "raw_size": 65536,
+          "raw_sha": "3946ac31ab8bd7c4809355ba9956b0a6f4ac170f9d64473ff073f1f5572dbf74",
+          "filtered_sha": "0443ad9dfad48c0aff08475b9d9cb79d81367fb6930c8d10c2a5b4eea97a3d28",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 32073,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "00877c27d0d5b8b228c93624fa7d22c9ea7d2988784f35ad6e244bf6b5d9c2ec",
+          "xz_size": 29044,
+          "raw_size": 65536,
+          "raw_sha": "8f9ee8fcf51e4fde3b45362a89c3759b085cbb5ca4716ceb625f9e258613c215",
+          "filtered_sha": "49496e1a2ea5fa701e653f0794bbddf40f7fd376dc2d25248ac58042fb77042b",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 28974,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "ba961102c38ab9b1bca4526a991b9d664bb955b54befd20c565d2a3a29fbcbec",
+          "xz_size": 18760,
+          "raw_size": 65536,
+          "raw_sha": "183e40e20a18dfde55aa0452ec959c1af9f8af2dbd79a66786389035ae9a3c47",
+          "filtered_sha": "183e40e20a18dfde55aa0452ec959c1af9f8af2dbd79a66786389035ae9a3c47",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18695,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "be34cdcd8091512e9dec36c36e409029ef68aca35e78302352f65670ec617ffb",
+          "xz_size": 18764,
+          "raw_size": 65536,
+          "raw_sha": "364a21659c7a2fd971d48efd8927e96d712e4229e2ffd8ddcbc4ac5b70ebd03e",
+          "filtered_sha": "364a21659c7a2fd971d48efd8927e96d712e4229e2ffd8ddcbc4ac5b70ebd03e",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18700,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "9bff911468996250b337a654244ea7870f402e77ebff0bca681a57a8ce2df678",
+          "xz_size": 18108,
+          "raw_size": 65536,
+          "raw_sha": "e18ea1ba53d25c2e62708888d381a45e3f1ef3c2d88ee59332a7e090c71b173a",
+          "filtered_sha": "e18ea1ba53d25c2e62708888d381a45e3f1ef3c2d88ee59332a7e090c71b173a",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18042,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "bfafe5debe430b500b70630840b6b440bce1eb297155ef51cf669099103ae159",
+          "xz_size": 5616,
+          "raw_size": 53232,
+          "raw_sha": "e1f64a176d9dfdfb00cb67fb3907ab98d5d72db14619e068a23ab5b9688fa4ab",
+          "filtered_sha": "e1f64a176d9dfdfb00cb67fb3907ab98d5d72db14619e068a23ab5b9688fa4ab",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 53232,
+              "compressed": 5553,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6e7ac7d52392ee6979ddbdcf8099f54b69e2650582a06e458adc9aa9793edf1f",
+          "xz_size": 16056,
+          "raw_size": 65536,
+          "raw_sha": "b2c7b9fe560e9221a46ce09331aac3676efa46518eb02c4279c0f952ae693534",
+          "filtered_sha": "b84fa58d7a2d87216aefdcf2bbeb9a9b5e266cdc23d84a2e6dd1563540204293",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 15987,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "46d0ee26590b4b75028b47000056cf243628bed9dfe3ed6ef76ad9124554fc9f",
+          "xz_size": 27852,
+          "raw_size": 65536,
+          "raw_sha": "61a214e7e66a8c0ec394f9960b1d0cb0d2d6315da07c48035490917aa363089f",
+          "filtered_sha": "a9df79d297e86db270629683124060d64c6f4b5fe630696f8b813c44696c515c",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 27782,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "ec99e6962df8d1d93a87f6ed6fc154e54e0dd5deea7dc56461dc42fcd694b29c",
+          "xz_size": 25628,
+          "raw_size": 65536,
+          "raw_sha": "501da0d5ab59b47974a1f5a320daa974567e064e13ea83e97a617d8e4ff64128",
+          "filtered_sha": "ea32eda33f23772ab3d4e0f17006e26ca367f556dfe98160b36b96fe620e212b",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 25560,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "e539708cb0a58b3e1f24dd942488a6f6eab1858d14917b1487bd85e4e125aff1",
+          "xz_size": 61688,
+          "raw_size": 65536,
+          "raw_sha": "631590bf3689cdd4480d1fbe90e4de1369d20e795103a4524a2f66702a3c3641",
+          "filtered_sha": "631590bf3689cdd4480d1fbe90e4de1369d20e795103a4524a2f66702a3c3641",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65356,
+              "compressed": 61439,
+              "props": 93
+            },
+            {
+              "control": 2,
+              "raw": 180,
+              "compressed": 180,
+              "props": null
+            }
+          ]
+        },
+        {
+          "xz_sha": "7da73ad55c7888661dc71ddfe0772a11d8330635187aa27d556cc7ee6ce1fa11",
+          "xz_size": 29996,
+          "raw_size": 59736,
+          "raw_sha": "62a91f54d1f811949994bedab3b8cc4dc789dd64c3a04b05377fd3395e2378b1",
+          "filtered_sha": "62a91f54d1f811949994bedab3b8cc4dc789dd64c3a04b05377fd3395e2378b1",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 59736,
+              "compressed": 29932,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "8685ecfe07e531f6863f409ec1babf9d231cd030fd037d97c607e5de4f0de5cc",
+          "xz_size": 23996,
+          "raw_size": 65536,
+          "raw_sha": "aa3875904d1dc33aec56483aeb53e9b1b1dcf28f075d3e54558304e467719b8c",
+          "filtered_sha": "82a99c2a83f2628b172d8eb2908258001309fdc6475786c80b1f467ef937366d",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 23926,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "43820a0e231c92b943b416a23247bfe2f7d1ddd24945d5e729b7a7ababcb02f0",
+          "xz_size": 31956,
+          "raw_size": 65536,
+          "raw_sha": "cee11733555dbf414bfeaf19e49b9da38daf1d002e31f9726b5e13d564b8b576",
+          "filtered_sha": "c0bddec784fe0a2a41eb6aac778a3b08e8f02657bbaad9eeba4f127b2e0394d7",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31887,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "5c37a4ae82297acb0223a93975fb7271b8ba1258a3f111243ae30ba96d6b26de",
+          "xz_size": 23212,
+          "raw_size": 65536,
+          "raw_sha": "49632f09405a3c7a1f611b877fcdb8d2ffacd54744022766bf69b99f4a7c2068",
+          "filtered_sha": "e95d15c0d7d0fe9418e39912ef52bd4a2711d51d385545dd8d2876e30995a0dd",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 23144,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "fef5477f4d16c9d5326485d0d30262f265f8605aeb80f8c2299bfc2f1cb820f5",
+          "xz_size": 1288,
+          "raw_size": 6544,
+          "raw_sha": "d20d69f97446ed5ec97f64481f29f8efa888cc9d62dea1e945a81b569d49db31",
+          "filtered_sha": "d20d69f97446ed5ec97f64481f29f8efa888cc9d62dea1e945a81b569d49db31",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 6544,
+              "compressed": 1225,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "50438fd34ff021da923a886cf72387dadbdb56f6fce17de1d7e87056dfeb6c60",
+          "xz_size": 28024,
+          "raw_size": 65536,
+          "raw_sha": "926ab41c56cd958adad76d7d55a36d07545e9af0c195696888453ada53bd6ad4",
+          "filtered_sha": "564dcc93f25dfc4ec6d351b96cf1fc465f44e4b4811ca6717d28677b3f85f0d8",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 27956,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "1acff618af2f35b157556ccb8c03aa8e387f5cd68d02c12fa57097f51476d1fb",
+          "xz_size": 24136,
+          "raw_size": 64984,
+          "raw_sha": "25c28be930469a2c6a3359dff81dd4c9d3512ab27247a038b90614ce5e0641b6",
+          "filtered_sha": "7a97cb90187d913fa27e243725b107958e85582cf024e3c4562829d483008ed4",
+          "filters": [
+            [
+              4,
+              ""
+            ],
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 64984,
+              "compressed": 24066,
+              "props": 93
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "xz-no-bcj",
+      "streams": 32,
+      "filter_chains": {
+        "[33]": 32
+      },
+      "controls": {
+        "224": 32,
+        "2": 1
+      },
+      "decoded_larger_than_dictionary": 0,
+      "multi_chunks": 1,
+      "rows": [
+        {
+          "xz_sha": "b3f5bbe6a4cd0fb10e4a469efa4fc9f5b4be4c4be9c129fd8cbb69c39c10b5f6",
+          "xz_size": 232,
+          "raw_size": 284,
+          "raw_sha": "b02b9681b9696667aadf6ebfbafcf27a1d8a05b72a7ba2047032c0654e236180",
+          "filtered_sha": "b02b9681b9696667aadf6ebfbafcf27a1d8a05b72a7ba2047032c0654e236180",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 284,
+              "compressed": 166,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "0f55dc141927d78661fbda81559e4950419eb7c832aa50f5fccfb1fa5d844922",
+          "xz_size": 25008,
+          "raw_size": 65536,
+          "raw_sha": "8369445c185b3b9d9c89fd3f0adff21670cf6c93b1f3620cf588a35044f4472a",
+          "filtered_sha": "8369445c185b3b9d9c89fd3f0adff21670cf6c93b1f3620cf588a35044f4472a",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 24943,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6a783cf58672e31aeebaee1c8af4ff6b14acdf223a9404f4d8d2568e975cc8bd",
+          "xz_size": 18964,
+          "raw_size": 65536,
+          "raw_sha": "2c9d35813b0099f1402bd68fa87a4dc195bee6ce2f620a8a4433188028ab484a",
+          "filtered_sha": "2c9d35813b0099f1402bd68fa87a4dc195bee6ce2f620a8a4433188028ab484a",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18899,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "47c9f4349ad387c2b47badae8707b5009b8f3e5728200938f0140d596ffb5d6e",
+          "xz_size": 7400,
+          "raw_size": 65536,
+          "raw_sha": "b5b56a7d0c952b1ee29e8c592e0b719a405071b15fe5dbc27fcd91a92ae83d15",
+          "filtered_sha": "b5b56a7d0c952b1ee29e8c592e0b719a405071b15fe5dbc27fcd91a92ae83d15",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 7335,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "7a140057408280a72069a399bab35fcf9d6d952905f5d1fb8cbf78d9761625b4",
+          "xz_size": 34140,
+          "raw_size": 65536,
+          "raw_sha": "6f5733461c6245efc5260a40188cbc7cdcb030dd64d010962b53d28b9a5ffdb9",
+          "filtered_sha": "6f5733461c6245efc5260a40188cbc7cdcb030dd64d010962b53d28b9a5ffdb9",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34076,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "a8a74a15dea73bf9d4d84f483461683b42cbde64e8bd24b9c6ab3072c47fc542",
+          "xz_size": 34416,
+          "raw_size": 65536,
+          "raw_sha": "400f4b33c9c9d0f74e7878aa7f15d4f93464605e8103452e5a504bf314d0baf1",
+          "filtered_sha": "400f4b33c9c9d0f74e7878aa7f15d4f93464605e8103452e5a504bf314d0baf1",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34351,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "a7696a3498b74a4796d2a2a42edebd98ef9eb64eab02593163fb3be762442ab8",
+          "xz_size": 32384,
+          "raw_size": 65536,
+          "raw_sha": "a923ab686ee12dac69c4cf613810316ce9aa31d840e7e51996dde99642943dc5",
+          "filtered_sha": "a923ab686ee12dac69c4cf613810316ce9aa31d840e7e51996dde99642943dc5",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 32319,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "71d6df8ea52e40a955fc617a78e21f66946931db38dabd613cb57daf5334592d",
+          "xz_size": 33960,
+          "raw_size": 65536,
+          "raw_sha": "84bf01250cf6b636d20d629ed46fae1fc7e55422780276a16582b5c6d6719caf",
+          "filtered_sha": "84bf01250cf6b636d20d629ed46fae1fc7e55422780276a16582b5c6d6719caf",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 33896,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "8c45e96a1da297800feaac1381abc5b8d11f34eab4f8c60215423c6011774908",
+          "xz_size": 35276,
+          "raw_size": 65536,
+          "raw_sha": "1096d98dd3434d862e55c89a7bf2d4187a92ab45debc3984370ecae4f4075317",
+          "filtered_sha": "1096d98dd3434d862e55c89a7bf2d4187a92ab45debc3984370ecae4f4075317",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 35213,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "c7ddc3c87b7810371a83f982ac59900abd477585dc24c4f1c7225ed6876add11",
+          "xz_size": 33928,
+          "raw_size": 65536,
+          "raw_sha": "e73b6586ce23d4d8268d496afa4f3256ecffb4b1518a06f7be760d226ee01750",
+          "filtered_sha": "e73b6586ce23d4d8268d496afa4f3256ecffb4b1518a06f7be760d226ee01750",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 33862,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "2849816754e5e87c274fe140264f4da7b983267eb2c6768e46e9bb09ddd3bb15",
+          "xz_size": 34212,
+          "raw_size": 65536,
+          "raw_sha": "2bb29dfdd12ee999e700627acdc575ad16b2a6f0ff350c9dc595dbe33777d5ad",
+          "filtered_sha": "2bb29dfdd12ee999e700627acdc575ad16b2a6f0ff350c9dc595dbe33777d5ad",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34149,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "23646480636f561716b69fd4832cba1f592665b84f2e4a2520e7c4ad142c732b",
+          "xz_size": 35032,
+          "raw_size": 65536,
+          "raw_sha": "bed06abe3d81212b82834c39647a37e3e4dc05ab7456e33a2047db3e3f6c68b6",
+          "filtered_sha": "bed06abe3d81212b82834c39647a37e3e4dc05ab7456e33a2047db3e3f6c68b6",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34967,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "94cd655fe42e985414e7d4267da3e163fe45318eab4772168b144042907994ef",
+          "xz_size": 34304,
+          "raw_size": 65536,
+          "raw_sha": "e0b01498e7d8e1ebe4fe256e597bb319fefb9de48a27a68c79cb68fb10e5d65f",
+          "filtered_sha": "e0b01498e7d8e1ebe4fe256e597bb319fefb9de48a27a68c79cb68fb10e5d65f",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34241,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "a21f645180253453d0b452cbfe95d3216c65c0edbb6d030d97efb5ac6302e3dd",
+          "xz_size": 33500,
+          "raw_size": 65536,
+          "raw_sha": "54717f3394948e2f075d8606b3cdd64cb60130404f112ffee04e00d8a639ed30",
+          "filtered_sha": "54717f3394948e2f075d8606b3cdd64cb60130404f112ffee04e00d8a639ed30",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 33437,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "2bb07592648054dbd1c4f2c62674c421aa324793189e8a876472dc34a0ea6b6a",
+          "xz_size": 34888,
+          "raw_size": 65536,
+          "raw_sha": "2a4e96804ef178bd938e63f18bb3d8c7d474b3afaae9b46f3886093dbe8a7210",
+          "filtered_sha": "2a4e96804ef178bd938e63f18bb3d8c7d474b3afaae9b46f3886093dbe8a7210",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34822,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "646d3fdaf23ff90adf8c09e471a02394462b2d8b6eb22a7bd19f5ba6d51f0a35",
+          "xz_size": 34128,
+          "raw_size": 65536,
+          "raw_sha": "3946ac31ab8bd7c4809355ba9956b0a6f4ac170f9d64473ff073f1f5572dbf74",
+          "filtered_sha": "3946ac31ab8bd7c4809355ba9956b0a6f4ac170f9d64473ff073f1f5572dbf74",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34062,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "096f35538d55be9e1797c77c1ab648051d2a65cda9f2e18b955c1311b00da3fa",
+          "xz_size": 30276,
+          "raw_size": 65536,
+          "raw_sha": "8f9ee8fcf51e4fde3b45362a89c3759b085cbb5ca4716ceb625f9e258613c215",
+          "filtered_sha": "8f9ee8fcf51e4fde3b45362a89c3759b085cbb5ca4716ceb625f9e258613c215",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 30213,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "ba961102c38ab9b1bca4526a991b9d664bb955b54befd20c565d2a3a29fbcbec",
+          "xz_size": 18760,
+          "raw_size": 65536,
+          "raw_sha": "183e40e20a18dfde55aa0452ec959c1af9f8af2dbd79a66786389035ae9a3c47",
+          "filtered_sha": "183e40e20a18dfde55aa0452ec959c1af9f8af2dbd79a66786389035ae9a3c47",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18695,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "be34cdcd8091512e9dec36c36e409029ef68aca35e78302352f65670ec617ffb",
+          "xz_size": 18764,
+          "raw_size": 65536,
+          "raw_sha": "364a21659c7a2fd971d48efd8927e96d712e4229e2ffd8ddcbc4ac5b70ebd03e",
+          "filtered_sha": "364a21659c7a2fd971d48efd8927e96d712e4229e2ffd8ddcbc4ac5b70ebd03e",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18700,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "9bff911468996250b337a654244ea7870f402e77ebff0bca681a57a8ce2df678",
+          "xz_size": 18108,
+          "raw_size": 65536,
+          "raw_sha": "e18ea1ba53d25c2e62708888d381a45e3f1ef3c2d88ee59332a7e090c71b173a",
+          "filtered_sha": "e18ea1ba53d25c2e62708888d381a45e3f1ef3c2d88ee59332a7e090c71b173a",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18042,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "bfafe5debe430b500b70630840b6b440bce1eb297155ef51cf669099103ae159",
+          "xz_size": 5616,
+          "raw_size": 53232,
+          "raw_sha": "e1f64a176d9dfdfb00cb67fb3907ab98d5d72db14619e068a23ab5b9688fa4ab",
+          "filtered_sha": "e1f64a176d9dfdfb00cb67fb3907ab98d5d72db14619e068a23ab5b9688fa4ab",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 53232,
+              "compressed": 5553,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "29a8d71ab473f31f65b5816db17d8863629a9e6b69cda647bd4721c8aa3110f3",
+          "xz_size": 16680,
+          "raw_size": 65536,
+          "raw_sha": "b2c7b9fe560e9221a46ce09331aac3676efa46518eb02c4279c0f952ae693534",
+          "filtered_sha": "b2c7b9fe560e9221a46ce09331aac3676efa46518eb02c4279c0f952ae693534",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 16617,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "f08b5f5e97937d1bd24cd7f35dce5f83d011ad7679d8a26c1a281d253058a341",
+          "xz_size": 30584,
+          "raw_size": 65536,
+          "raw_sha": "61a214e7e66a8c0ec394f9960b1d0cb0d2d6315da07c48035490917aa363089f",
+          "filtered_sha": "61a214e7e66a8c0ec394f9960b1d0cb0d2d6315da07c48035490917aa363089f",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 30520,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "71d1c4fe66cc007d3536ad91ab2d0efc49098694649c75f7a34dd191f1eb455d",
+          "xz_size": 26468,
+          "raw_size": 65536,
+          "raw_sha": "501da0d5ab59b47974a1f5a320daa974567e064e13ea83e97a617d8e4ff64128",
+          "filtered_sha": "501da0d5ab59b47974a1f5a320daa974567e064e13ea83e97a617d8e4ff64128",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 26403,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "e539708cb0a58b3e1f24dd942488a6f6eab1858d14917b1487bd85e4e125aff1",
+          "xz_size": 61688,
+          "raw_size": 65536,
+          "raw_sha": "631590bf3689cdd4480d1fbe90e4de1369d20e795103a4524a2f66702a3c3641",
+          "filtered_sha": "631590bf3689cdd4480d1fbe90e4de1369d20e795103a4524a2f66702a3c3641",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65356,
+              "compressed": 61439,
+              "props": 93
+            },
+            {
+              "control": 2,
+              "raw": 180,
+              "compressed": 180,
+              "props": null
+            }
+          ]
+        },
+        {
+          "xz_sha": "7da73ad55c7888661dc71ddfe0772a11d8330635187aa27d556cc7ee6ce1fa11",
+          "xz_size": 29996,
+          "raw_size": 59736,
+          "raw_sha": "62a91f54d1f811949994bedab3b8cc4dc789dd64c3a04b05377fd3395e2378b1",
+          "filtered_sha": "62a91f54d1f811949994bedab3b8cc4dc789dd64c3a04b05377fd3395e2378b1",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 59736,
+              "compressed": 29932,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6d55d097564010f0d7a3577ed8bb2a8e41d9ed857baea5caaa6e225874c1b0e4",
+          "xz_size": 25460,
+          "raw_size": 65536,
+          "raw_sha": "aa3875904d1dc33aec56483aeb53e9b1b1dcf28f075d3e54558304e467719b8c",
+          "filtered_sha": "aa3875904d1dc33aec56483aeb53e9b1b1dcf28f075d3e54558304e467719b8c",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 25395,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "09e50efef602e9aaaf26095a5d0f5a7dbbdf9e65c0ed85d6c7680adcc9da0154",
+          "xz_size": 33640,
+          "raw_size": 65536,
+          "raw_sha": "cee11733555dbf414bfeaf19e49b9da38daf1d002e31f9726b5e13d564b8b576",
+          "filtered_sha": "cee11733555dbf414bfeaf19e49b9da38daf1d002e31f9726b5e13d564b8b576",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 33574,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "9a3a8be6be5a1de08f41e110dc6c319ddbafc043db3420f60a3871a260e0add4",
+          "xz_size": 24140,
+          "raw_size": 65536,
+          "raw_sha": "49632f09405a3c7a1f611b877fcdb8d2ffacd54744022766bf69b99f4a7c2068",
+          "filtered_sha": "49632f09405a3c7a1f611b877fcdb8d2ffacd54744022766bf69b99f4a7c2068",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 24076,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "fef5477f4d16c9d5326485d0d30262f265f8605aeb80f8c2299bfc2f1cb820f5",
+          "xz_size": 1288,
+          "raw_size": 6544,
+          "raw_sha": "d20d69f97446ed5ec97f64481f29f8efa888cc9d62dea1e945a81b569d49db31",
+          "filtered_sha": "d20d69f97446ed5ec97f64481f29f8efa888cc9d62dea1e945a81b569d49db31",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 6544,
+              "compressed": 1225,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "c73288bce4584b3785df03165e9d6a267db51527bed9e05424717d1c7ba3f389",
+          "xz_size": 29712,
+          "raw_size": 65536,
+          "raw_sha": "926ab41c56cd958adad76d7d55a36d07545e9af0c195696888453ada53bd6ad4",
+          "filtered_sha": "926ab41c56cd958adad76d7d55a36d07545e9af0c195696888453ada53bd6ad4",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 29648,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "48e02afe8e41332b96ca36430dd9f83deaeae277a90c9e9afc4e0917c6fbd519",
+          "xz_size": 24888,
+          "raw_size": 64984,
+          "raw_sha": "25c28be930469a2c6a3359dff81dd4c9d3512ab27247a038b90614ce5e0641b6",
+          "filtered_sha": "25c28be930469a2c6a3359dff81dd4c9d3512ab27247a038b90614ce5e0641b6",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 64984,
+              "compressed": 24822,
+              "props": 93
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "xz-small-dict",
+      "streams": 32,
+      "filter_chains": {
+        "[33]": 32
+      },
+      "controls": {
+        "224": 32,
+        "2": 1
+      },
+      "decoded_larger_than_dictionary": 30,
+      "multi_chunks": 1,
+      "rows": [
+        {
+          "xz_sha": "266252417f56d56f4acd43402893fb75655cee78e87f6a9be4fd2dbf813da14f",
+          "xz_size": 224,
+          "raw_size": 284,
+          "raw_sha": "bd473a8cec7fc03d9e017399dfb798877cd6c74e3ee8bb51d35c368c4aefbf20",
+          "filtered_sha": "bd473a8cec7fc03d9e017399dfb798877cd6c74e3ee8bb51d35c368c4aefbf20",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 284,
+              "compressed": 160,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "73106f18d30cb6462e1fba8f8c7db13b92a1a9c3d1846d58a9e87619dee174c3",
+          "xz_size": 24900,
+          "raw_size": 65536,
+          "raw_sha": "8369445c185b3b9d9c89fd3f0adff21670cf6c93b1f3620cf588a35044f4472a",
+          "filtered_sha": "8369445c185b3b9d9c89fd3f0adff21670cf6c93b1f3620cf588a35044f4472a",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 24835,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "8b626a2e7a9c33de0272c8c0f8f20375935f8c8efdc26df64faf854f0aae656d",
+          "xz_size": 20084,
+          "raw_size": 65536,
+          "raw_sha": "2c9d35813b0099f1402bd68fa87a4dc195bee6ce2f620a8a4433188028ab484a",
+          "filtered_sha": "2c9d35813b0099f1402bd68fa87a4dc195bee6ce2f620a8a4433188028ab484a",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 20018,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "db5a1c49ef807dd04fd1a1fe05affd314dd8051f640d31056adc93d8a098e0b0",
+          "xz_size": 7404,
+          "raw_size": 65536,
+          "raw_sha": "b5b56a7d0c952b1ee29e8c592e0b719a405071b15fe5dbc27fcd91a92ae83d15",
+          "filtered_sha": "b5b56a7d0c952b1ee29e8c592e0b719a405071b15fe5dbc27fcd91a92ae83d15",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 7339,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "f41d04a6189c1bfb42030b9289698033364e49f6861a7658ab19d0feb06ba0cc",
+          "xz_size": 34780,
+          "raw_size": 65536,
+          "raw_sha": "6f5733461c6245efc5260a40188cbc7cdcb030dd64d010962b53d28b9a5ffdb9",
+          "filtered_sha": "6f5733461c6245efc5260a40188cbc7cdcb030dd64d010962b53d28b9a5ffdb9",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34716,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "9585cacd0a982edbe4e144deb56bae43a17fe3223c2dd4395b47044d433eb5b2",
+          "xz_size": 35260,
+          "raw_size": 65536,
+          "raw_sha": "400f4b33c9c9d0f74e7878aa7f15d4f93464605e8103452e5a504bf314d0baf1",
+          "filtered_sha": "400f4b33c9c9d0f74e7878aa7f15d4f93464605e8103452e5a504bf314d0baf1",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 35194,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "51ac7861e284bc297988e134c3ba9dc22d36accca1f0139333cba6a4e04dd2ce",
+          "xz_size": 33180,
+          "raw_size": 65536,
+          "raw_sha": "a923ab686ee12dac69c4cf613810316ce9aa31d840e7e51996dde99642943dc5",
+          "filtered_sha": "a923ab686ee12dac69c4cf613810316ce9aa31d840e7e51996dde99642943dc5",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 33117,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "1ba398bfbab7b7fa6734f7bd44d54db6ba7ae614275e1621d467c2ab85134808",
+          "xz_size": 34820,
+          "raw_size": 65536,
+          "raw_sha": "84bf01250cf6b636d20d629ed46fae1fc7e55422780276a16582b5c6d6719caf",
+          "filtered_sha": "84bf01250cf6b636d20d629ed46fae1fc7e55422780276a16582b5c6d6719caf",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34756,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "0bba0f37f0b647e3fac43d761ad2cd0cf46c6a6dae5d43ae43b8c465d3af3eb6",
+          "xz_size": 36120,
+          "raw_size": 65536,
+          "raw_sha": "1096d98dd3434d862e55c89a7bf2d4187a92ab45debc3984370ecae4f4075317",
+          "filtered_sha": "1096d98dd3434d862e55c89a7bf2d4187a92ab45debc3984370ecae4f4075317",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 36057,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "8a272ad609d0d8cd34048ad53872d1ce5c1489b062ddb0efce5340ef9f3d12e3",
+          "xz_size": 34888,
+          "raw_size": 65536,
+          "raw_sha": "e73b6586ce23d4d8268d496afa4f3256ecffb4b1518a06f7be760d226ee01750",
+          "filtered_sha": "e73b6586ce23d4d8268d496afa4f3256ecffb4b1518a06f7be760d226ee01750",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34825,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "29da57c55e094ded5d474c8a0d8bc853fc3089215f2b19d5ec26ce888a33e489",
+          "xz_size": 35048,
+          "raw_size": 65536,
+          "raw_sha": "2bb29dfdd12ee999e700627acdc575ad16b2a6f0ff350c9dc595dbe33777d5ad",
+          "filtered_sha": "2bb29dfdd12ee999e700627acdc575ad16b2a6f0ff350c9dc595dbe33777d5ad",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34983,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "ca36599cd13e87150c3a358cdf3b31089ab821243237ee71934d041646f6f878",
+          "xz_size": 36072,
+          "raw_size": 65536,
+          "raw_sha": "bed06abe3d81212b82834c39647a37e3e4dc05ab7456e33a2047db3e3f6c68b6",
+          "filtered_sha": "bed06abe3d81212b82834c39647a37e3e4dc05ab7456e33a2047db3e3f6c68b6",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 36009,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "231c2023e8a908ff2915395ee39ac2a57a15fab02a44f372ba1b2aa004385f80",
+          "xz_size": 34960,
+          "raw_size": 65536,
+          "raw_sha": "e0b01498e7d8e1ebe4fe256e597bb319fefb9de48a27a68c79cb68fb10e5d65f",
+          "filtered_sha": "e0b01498e7d8e1ebe4fe256e597bb319fefb9de48a27a68c79cb68fb10e5d65f",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34894,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "fc34ea7dddd9179aed147855632580a3cb5098c62d852da8486dae39abf8241c",
+          "xz_size": 34176,
+          "raw_size": 65536,
+          "raw_sha": "54717f3394948e2f075d8606b3cdd64cb60130404f112ffee04e00d8a639ed30",
+          "filtered_sha": "54717f3394948e2f075d8606b3cdd64cb60130404f112ffee04e00d8a639ed30",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34113,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "d48b8bc1cab1f708dc54258e5f30d2b94555ff5c7e258d52febe5130740a7458",
+          "xz_size": 35636,
+          "raw_size": 65536,
+          "raw_sha": "2a4e96804ef178bd938e63f18bb3d8c7d474b3afaae9b46f3886093dbe8a7210",
+          "filtered_sha": "2a4e96804ef178bd938e63f18bb3d8c7d474b3afaae9b46f3886093dbe8a7210",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 35571,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "ad19613db143786cb1ce476d92c254b0a2e8f09a692095165845783ea8a4a48c",
+          "xz_size": 34860,
+          "raw_size": 65536,
+          "raw_sha": "3946ac31ab8bd7c4809355ba9956b0a6f4ac170f9d64473ff073f1f5572dbf74",
+          "filtered_sha": "3946ac31ab8bd7c4809355ba9956b0a6f4ac170f9d64473ff073f1f5572dbf74",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34797,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "10b72fb69985b2ce274ddb7e338f2ddb4be3e0f41c0e930a23c4e69380b7ecc9",
+          "xz_size": 30788,
+          "raw_size": 65536,
+          "raw_sha": "8f9ee8fcf51e4fde3b45362a89c3759b085cbb5ca4716ceb625f9e258613c215",
+          "filtered_sha": "8f9ee8fcf51e4fde3b45362a89c3759b085cbb5ca4716ceb625f9e258613c215",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 30724,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "1d3c2fc1652286539b548a73f459939527412bca7c58d066ee99c64f4700312e",
+          "xz_size": 20208,
+          "raw_size": 65536,
+          "raw_sha": "183e40e20a18dfde55aa0452ec959c1af9f8af2dbd79a66786389035ae9a3c47",
+          "filtered_sha": "183e40e20a18dfde55aa0452ec959c1af9f8af2dbd79a66786389035ae9a3c47",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 20145,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "40766fddcdf945f4b20c45c58887e501df819e8b7bf98919aacffd37319e7892",
+          "xz_size": 19036,
+          "raw_size": 65536,
+          "raw_sha": "364a21659c7a2fd971d48efd8927e96d712e4229e2ffd8ddcbc4ac5b70ebd03e",
+          "filtered_sha": "364a21659c7a2fd971d48efd8927e96d712e4229e2ffd8ddcbc4ac5b70ebd03e",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18971,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "2a2938a842570dd698e44f206ed338cc043e36e1a54f36e5ac703d244f3730fe",
+          "xz_size": 18776,
+          "raw_size": 65536,
+          "raw_sha": "e18ea1ba53d25c2e62708888d381a45e3f1ef3c2d88ee59332a7e090c71b173a",
+          "filtered_sha": "e18ea1ba53d25c2e62708888d381a45e3f1ef3c2d88ee59332a7e090c71b173a",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 18711,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "e038d78d88ecf85da6bde9c778a39f82561152e25454a7143f84e7eded759db0",
+          "xz_size": 5680,
+          "raw_size": 53232,
+          "raw_sha": "e1f64a176d9dfdfb00cb67fb3907ab98d5d72db14619e068a23ab5b9688fa4ab",
+          "filtered_sha": "e1f64a176d9dfdfb00cb67fb3907ab98d5d72db14619e068a23ab5b9688fa4ab",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 53232,
+              "compressed": 5614,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6ceef47ff9feb78fd74ff52632bacf0b4edaa270dc36a97e70e752f607708a9d",
+          "xz_size": 16780,
+          "raw_size": 65536,
+          "raw_sha": "b2c7b9fe560e9221a46ce09331aac3676efa46518eb02c4279c0f952ae693534",
+          "filtered_sha": "b2c7b9fe560e9221a46ce09331aac3676efa46518eb02c4279c0f952ae693534",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 16717,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "23a8512b620c87db54d42b200a73c8527beb7a65c46886adcd60f1e08d0e5188",
+          "xz_size": 31424,
+          "raw_size": 65536,
+          "raw_sha": "61a214e7e66a8c0ec394f9960b1d0cb0d2d6315da07c48035490917aa363089f",
+          "filtered_sha": "61a214e7e66a8c0ec394f9960b1d0cb0d2d6315da07c48035490917aa363089f",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31360,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "e122efb7c1fad4184a3b21bebe8cc3d5517c3c55cd7cea5c1b5fc31383c0fb3b",
+          "xz_size": 27436,
+          "raw_size": 65536,
+          "raw_sha": "501da0d5ab59b47974a1f5a320daa974567e064e13ea83e97a617d8e4ff64128",
+          "filtered_sha": "501da0d5ab59b47974a1f5a320daa974567e064e13ea83e97a617d8e4ff64128",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 27373,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "cf88ca6d09d60d57b6816ea3390fbf1947b54aa13f818e06dae26f332cfcc216",
+          "xz_size": 61704,
+          "raw_size": 65536,
+          "raw_sha": "631590bf3689cdd4480d1fbe90e4de1369d20e795103a4524a2f66702a3c3641",
+          "filtered_sha": "631590bf3689cdd4480d1fbe90e4de1369d20e795103a4524a2f66702a3c3641",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65337,
+              "compressed": 61439,
+              "props": 93
+            },
+            {
+              "control": 2,
+              "raw": 199,
+              "compressed": 199,
+              "props": null
+            }
+          ]
+        },
+        {
+          "xz_sha": "13758ecee04a8711d4ca3cd85bb256ea604afee8ea7858899a954d50e0c63d1b",
+          "xz_size": 30016,
+          "raw_size": 59736,
+          "raw_sha": "62a91f54d1f811949994bedab3b8cc4dc789dd64c3a04b05377fd3395e2378b1",
+          "filtered_sha": "62a91f54d1f811949994bedab3b8cc4dc789dd64c3a04b05377fd3395e2378b1",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 59736,
+              "compressed": 29950,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "f6c531769d84a39984c99c6a5404aaa5e25f30854a417d90cfaf68971032e63f",
+          "xz_size": 25752,
+          "raw_size": 65536,
+          "raw_sha": "aa3875904d1dc33aec56483aeb53e9b1b1dcf28f075d3e54558304e467719b8c",
+          "filtered_sha": "aa3875904d1dc33aec56483aeb53e9b1b1dcf28f075d3e54558304e467719b8c",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 25686,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "4f9f475117c4e9f24c1f9ba8cdaad703231edf946892449b905588c91225e139",
+          "xz_size": 34280,
+          "raw_size": 65536,
+          "raw_sha": "cee11733555dbf414bfeaf19e49b9da38daf1d002e31f9726b5e13d564b8b576",
+          "filtered_sha": "cee11733555dbf414bfeaf19e49b9da38daf1d002e31f9726b5e13d564b8b576",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 34217,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "4d407fd2c211ad9c5f8310aa1373e938043b22eb58adff5c1a071f9c20bc6fb2",
+          "xz_size": 24272,
+          "raw_size": 65536,
+          "raw_sha": "49632f09405a3c7a1f611b877fcdb8d2ffacd54744022766bf69b99f4a7c2068",
+          "filtered_sha": "49632f09405a3c7a1f611b877fcdb8d2ffacd54744022766bf69b99f4a7c2068",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 24209,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6ea1229bce2cbf233273c5fa39dcdc38d7dfbfce9b0f3dada9b4adebd11b5f1d",
+          "xz_size": 1288,
+          "raw_size": 6544,
+          "raw_sha": "d20d69f97446ed5ec97f64481f29f8efa888cc9d62dea1e945a81b569d49db31",
+          "filtered_sha": "d20d69f97446ed5ec97f64481f29f8efa888cc9d62dea1e945a81b569d49db31",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 6544,
+              "compressed": 1225,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "158d87950d9fd91dd77ebf9b2cac75b060762997267db4ea5da6923faaa5a9d7",
+          "xz_size": 30176,
+          "raw_size": 65536,
+          "raw_sha": "926ab41c56cd958adad76d7d55a36d07545e9af0c195696888453ada53bd6ad4",
+          "filtered_sha": "926ab41c56cd958adad76d7d55a36d07545e9af0c195696888453ada53bd6ad4",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 30110,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "d3931b59f0f8f53c8d1a9016690b154ae59a406e97eec019f8203131a0a7ac09",
+          "xz_size": 25016,
+          "raw_size": 64984,
+          "raw_sha": "25c28be930469a2c6a3359dff81dd4c9d3512ab27247a038b90614ce5e0641b6",
+          "filtered_sha": "25c28be930469a2c6a3359dff81dd4c9d3512ab27247a038b90614ce5e0641b6",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 64984,
+              "compressed": 24952,
+              "props": 93
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "xz-sparse64k",
+      "streams": 31,
+      "filter_chains": {
+        "[33]": 31
+      },
+      "controls": {
+        "224": 31
+      },
+      "decoded_larger_than_dictionary": 0,
+      "multi_chunks": 0,
+      "rows": [
+        {
+          "xz_sha": "3218293058e2c74af79a913c224259f8e2204183270783621bc3c44a6302c373",
+          "xz_size": 560,
+          "raw_size": 3357,
+          "raw_sha": "d91b16d49a88dc72294940b138da5644bf454237dc928ddb4d39f8ecc2e77deb",
+          "filtered_sha": "d91b16d49a88dc72294940b138da5644bf454237dc928ddb4d39f8ecc2e77deb",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 3357,
+              "compressed": 495,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "b8caa983893d2c2601d62fb3a891d0e67ed0f7362b915737640d972f223e8188",
+          "xz_size": 632,
+          "raw_size": 2213,
+          "raw_sha": "cc0ac112a2d75abdbe45cb9b876e3843e996190a722b068d32e0c4cfd38ceeac",
+          "filtered_sha": "cc0ac112a2d75abdbe45cb9b876e3843e996190a722b068d32e0c4cfd38ceeac",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 2213,
+              "compressed": 568,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "a78160c75bd5183f7a8813f8f1bf13a146ff615a21ce124d1b8f5c2b20fecb5d",
+          "xz_size": 556,
+          "raw_size": 8192,
+          "raw_sha": "949dc67de0258d61811c02e539774772042702f4faceddded53a5a44fe4495cd",
+          "filtered_sha": "949dc67de0258d61811c02e539774772042702f4faceddded53a5a44fe4495cd",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 493,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "b99c5a1bc37b112b8b563d32ac7ae7741ffdb15bb5e9e702d572540f267af0af",
+          "xz_size": 2500,
+          "raw_size": 65536,
+          "raw_sha": "cb8191bcaace8debfd0830e63edd2357256093bcde08ded4d88ee5047b6e4f15",
+          "filtered_sha": "cb8191bcaace8debfd0830e63edd2357256093bcde08ded4d88ee5047b6e4f15",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 2436,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "795d1adab717ba92afab299bb82cef0fa7187d328722470cf67350ec7d44d6e5",
+          "xz_size": 1900,
+          "raw_size": 65536,
+          "raw_sha": "4369e8bf462ce29dae4f1c2d12c6c02f62b154e51de7bdd34f5c9d294afffce2",
+          "filtered_sha": "4369e8bf462ce29dae4f1c2d12c6c02f62b154e51de7bdd34f5c9d294afffce2",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 1836,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "4f72a6c432d0172d59c191365d17167fd1cf1d265675f6a2a3089864ed2340a7",
+          "xz_size": 3912,
+          "raw_size": 65536,
+          "raw_sha": "fd33a308713b0be892d79c30323846d4939dc757f5832c65abd9140dc9462180",
+          "filtered_sha": "fd33a308713b0be892d79c30323846d4939dc757f5832c65abd9140dc9462180",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 3847,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6ba17d6a129ed32b39afc0dabf4dffc022ae8f19ef50307b622bc87c87324387",
+          "xz_size": 23164,
+          "raw_size": 65536,
+          "raw_sha": "9dce367d71ce3f8aea7919869adfbe7dab45b86a3ea39889838b28d325685366",
+          "filtered_sha": "9dce367d71ce3f8aea7919869adfbe7dab45b86a3ea39889838b28d325685366",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 23099,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "a311fea575e4590e54371df26f1bcbed65114f28d02f065253e8505f8ed0bcac",
+          "xz_size": 27372,
+          "raw_size": 65536,
+          "raw_sha": "9c80a4f907281f9c1b67e3b03e667f8a09286b9eb3f057a733e5a36d6e7ac84d",
+          "filtered_sha": "9c80a4f907281f9c1b67e3b03e667f8a09286b9eb3f057a733e5a36d6e7ac84d",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 27308,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "c617acd28739a07c445fc27f227d4897d527fab03530fd82e0824aed65b93630",
+          "xz_size": 27240,
+          "raw_size": 65536,
+          "raw_sha": "f135bcc70b3ecf82b103ebf600a4dc040386f05034b3a57ac06e7b790b7b0c73",
+          "filtered_sha": "f135bcc70b3ecf82b103ebf600a4dc040386f05034b3a57ac06e7b790b7b0c73",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 27175,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "deb59fac0f35322d368731c1047bb80b212f62de2dbdf7a8ccabefe85d7fd1c6",
+          "xz_size": 32432,
+          "raw_size": 65536,
+          "raw_sha": "9cd6883f903f6aad62c86dc134766bc1bb1346c0aa3e0ed9e50f1e59433949e7",
+          "filtered_sha": "9cd6883f903f6aad62c86dc134766bc1bb1346c0aa3e0ed9e50f1e59433949e7",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 32368,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "82ab7f74360970959ecaf2f6412e3c4baf9a6f4eea294f827d8d29a0a8707982",
+          "xz_size": 31044,
+          "raw_size": 65536,
+          "raw_sha": "951a72363785a260d842963ae56083101604ce4179df70a63e4ba6df1e233a90",
+          "filtered_sha": "951a72363785a260d842963ae56083101604ce4179df70a63e4ba6df1e233a90",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 30980,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "e74919393acc9ac204eca52a0b19755cd52cf248aca9e5cc2b5aa64792651f10",
+          "xz_size": 30076,
+          "raw_size": 65536,
+          "raw_sha": "663d2be8c467cfc724bb4420faba8bc454eb885f2512d98e6c952430922b010e",
+          "filtered_sha": "663d2be8c467cfc724bb4420faba8bc454eb885f2512d98e6c952430922b010e",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 30010,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "0aecaa76ff35005b0612500d20a41e8dc32cd2d13dd758ed19a93f8e11076d77",
+          "xz_size": 31312,
+          "raw_size": 65536,
+          "raw_sha": "aaa1190eac28c325c0e67c92967881a85c3f64e2ae835c86d0badd359d6586de",
+          "filtered_sha": "aaa1190eac28c325c0e67c92967881a85c3f64e2ae835c86d0badd359d6586de",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 31249,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "d25277418560304926ed91d2bc2066208e704687f2170756aebe96be3fd4a0a0",
+          "xz_size": 29192,
+          "raw_size": 65536,
+          "raw_sha": "8fdb88ebcc9d4867cb689bf1e4f4be489c017921e47e0b5271a8794dd5b7001f",
+          "filtered_sha": "8fdb88ebcc9d4867cb689bf1e4f4be489c017921e47e0b5271a8794dd5b7001f",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 29129,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "0f8301e15b2278f716a56cf2914350aa57927a5540b43835b430ad890682a828",
+          "xz_size": 27500,
+          "raw_size": 65536,
+          "raw_sha": "a3170becf77851451b813d34be39f4b356c64af88ac27143411e28c76d33d5c6",
+          "filtered_sha": "a3170becf77851451b813d34be39f4b356c64af88ac27143411e28c76d33d5c6",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 27437,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "116b97383a1bece406000aec930e09da088062d5a4fba31e1986d5bff9b88637",
+          "xz_size": 24352,
+          "raw_size": 65536,
+          "raw_sha": "a715916326b7de3a67e252bfec261323ff7787b990192b712a17d8be61f784ea",
+          "filtered_sha": "a715916326b7de3a67e252bfec261323ff7787b990192b712a17d8be61f784ea",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 24289,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "560ed255445f69233e615726828d68ea3536fc5cded1d92178baf3a1a06b9685",
+          "xz_size": 22956,
+          "raw_size": 65536,
+          "raw_sha": "52a8856f437aea719558bda8719b0d92366ea7fe611c0d150e1792d326253189",
+          "filtered_sha": "52a8856f437aea719558bda8719b0d92366ea7fe611c0d150e1792d326253189",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 22891,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "8f9d4fb95b8ac50c23631f0114cda10abecf5aab70c7c279a2912284238154b3",
+          "xz_size": 25468,
+          "raw_size": 65536,
+          "raw_sha": "b0fa9bc104f216cc7eea1a00afdfd9090ded5d3561920f59166b63b1d95b4bf9",
+          "filtered_sha": "b0fa9bc104f216cc7eea1a00afdfd9090ded5d3561920f59166b63b1d95b4bf9",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 25405,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "14932f9fc088036ba3493ef713dcb487f9562a88304a680b51d49dddbd974e6c",
+          "xz_size": 22224,
+          "raw_size": 65536,
+          "raw_sha": "b1044245fbb6f436fb0993f3618bd80d66453a2c0e36146415080401fd2af88e",
+          "filtered_sha": "b1044245fbb6f436fb0993f3618bd80d66453a2c0e36146415080401fd2af88e",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 22161,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6bdc7696df0d4fc53481f35a27b62c31584fed1caf51e984121b9734c17c09c3",
+          "xz_size": 26288,
+          "raw_size": 65536,
+          "raw_sha": "621a9603e0cbae32273e42dbf784d2e9aeeabbf313b0a14ff8332fcd4d43cdf6",
+          "filtered_sha": "621a9603e0cbae32273e42dbf784d2e9aeeabbf313b0a14ff8332fcd4d43cdf6",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 26225,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "0315282a3bccd966c85559706160db75e90d11573691886c1725eb73c71dcfd4",
+          "xz_size": 23328,
+          "raw_size": 65536,
+          "raw_sha": "5114b577902494d4b6937fc04428458340c8af30a8ceb287f84f22ef76faae62",
+          "filtered_sha": "5114b577902494d4b6937fc04428458340c8af30a8ceb287f84f22ef76faae62",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 23262,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "85094938ba000c93eb9e5fe1609ad13cfc236523feeb7c0b83aa92eba33aface",
+          "xz_size": 23740,
+          "raw_size": 65536,
+          "raw_sha": "f8fd9c55229017f1401fa98a76157d9746d8d8b52e584e0a06d9649f06b608c5",
+          "filtered_sha": "f8fd9c55229017f1401fa98a76157d9746d8d8b52e584e0a06d9649f06b608c5",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 23674,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "ad1b706f195f523e199562b9ad571c2d599201779321a20b0f74b4558783909e",
+          "xz_size": 1220,
+          "raw_size": 8192,
+          "raw_sha": "16925754e5a0a7578f45c88860f03ea0963bac3f1be16a56129e0ee426146ca1",
+          "filtered_sha": "16925754e5a0a7578f45c88860f03ea0963bac3f1be16a56129e0ee426146ca1",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 1154,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "7c69cfc245404e30672ef301923cf9f3cd68b3d29efd0b59501de2ed7ac94abd",
+          "xz_size": 1080,
+          "raw_size": 8192,
+          "raw_sha": "d236f4a0e0774c14e2c5545db146e195ab6240e5c9a89a66f3ba5b102e100349",
+          "filtered_sha": "d236f4a0e0774c14e2c5545db146e195ab6240e5c9a89a66f3ba5b102e100349",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 1016,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6d518a08dddc9155a41c46ff78e4bf5e3167c8696ce88a1f0c89aba31bc23863",
+          "xz_size": 1076,
+          "raw_size": 8192,
+          "raw_sha": "2c4dd98529484482bd2819f1baf859155ab92f6647adb826f30909a2b7b26072",
+          "filtered_sha": "2c4dd98529484482bd2819f1baf859155ab92f6647adb826f30909a2b7b26072",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 1013,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "6d6e4919f299342257325416dc37af210786292b3afeb705af5e25762b60f56d",
+          "xz_size": 5240,
+          "raw_size": 29534,
+          "raw_sha": "42507d09658f94b97efe9ccd1f405f36a94e2fdbb94e88a778878fb15f7dcd93",
+          "filtered_sha": "42507d09658f94b97efe9ccd1f405f36a94e2fdbb94e88a778878fb15f7dcd93",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 29534,
+              "compressed": 5175,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "5d5542e9e6ee0add81bed4ce28b1154f7143343a01355071fe086d1b69d1f672",
+          "xz_size": 384,
+          "raw_size": 8192,
+          "raw_sha": "5f25fc19bb3a550896e46b9a1b01e09b2795c99c2fc9a940692e2b662bed3404",
+          "filtered_sha": "5f25fc19bb3a550896e46b9a1b01e09b2795c99c2fc9a940692e2b662bed3404",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 318,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "c3a480184a3d4494b54d8b7bc9a231d93ffb1de6cdf8a5e5dec3debfa7294f09",
+          "xz_size": 736,
+          "raw_size": 8192,
+          "raw_sha": "994e81d79d5ae8a6850de1bf42a170a8f5b0e11d579aa1554a97df6bfdcfb78e",
+          "filtered_sha": "994e81d79d5ae8a6850de1bf42a170a8f5b0e11d579aa1554a97df6bfdcfb78e",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 671,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "584be3dade5de5fd87431dc9a7124c4095602a21f396a6961c7acbc26f07dbbc",
+          "xz_size": 728,
+          "raw_size": 8192,
+          "raw_sha": "3981c56b44a1a80f7a2dbb65dd0d8889c8264b3ea0c555b82f3d06c2bf757ec6",
+          "filtered_sha": "3981c56b44a1a80f7a2dbb65dd0d8889c8264b3ea0c555b82f3d06c2bf757ec6",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 665,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "257d13917386c8cedf838b152228204eef146cf0d95888abdf5ba31ce400dfae",
+          "xz_size": 788,
+          "raw_size": 8192,
+          "raw_sha": "cdfff36f1ae6739c17b664868e1b60ae86975fde524a928451a39d60c10efc39",
+          "filtered_sha": "cdfff36f1ae6739c17b664868e1b60ae86975fde524a928451a39d60c10efc39",
+          "filters": [
+            [
+              33,
+              "02"
+            ]
+          ],
+          "dictionary": 8192,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 8192,
+              "compressed": 724,
+              "props": 93
+            }
+          ]
+        },
+        {
+          "xz_sha": "74a62ce0ebeb6fdfff56c6b33daf6fbcf98080eae27a9bed65118288bf039aef",
+          "xz_size": 760,
+          "raw_size": 65536,
+          "raw_sha": "00768dadfd70885e8f671abbd66f452b6f50cfbc8d7c5c9e16fb60a0eac47e8d",
+          "filtered_sha": "00768dadfd70885e8f671abbd66f452b6f50cfbc8d7c5c9e16fb60a0eac47e8d",
+          "filters": [
+            [
+              33,
+              "08"
+            ]
+          ],
+          "dictionary": 65536,
+          "chunks": [
+            {
+              "control": 224,
+              "raw": 65536,
+              "compressed": 696,
+              "props": 93
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
