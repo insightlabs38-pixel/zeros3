@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56836,7 +56836,7 @@
+ 	held := map[int32]*reachManifest{} // of earlier manifests that more roots name
+ 	usable, seenManifest := make([]bool, mans.len()), make([]bool, mans.len())
+ 	claimed := map[int32][32]byte{} // the digest that a sound root records, when the UUID's first root records another
+-	tbl := newDigestTable(mans.len())
++	tbl := newDigestTable(chooseReachHint3710(mans.len()))
+ 	if o.graph != nil {
+ 		o.graph.adopt(mans, tbl)
+ 	}
