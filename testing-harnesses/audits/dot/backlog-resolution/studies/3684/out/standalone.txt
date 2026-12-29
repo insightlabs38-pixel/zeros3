@@ -1,0 +1,28 @@
+=== RUN   TestActualRepeatedPairClosure3684
+=== RUN   TestActualRepeatedPairClosure3684/mixed128MiB-4096
+    regression_test.go:306: actual changed closure descriptors=8 pairs=7 occurrence pairs=133
+    regression_test.go:363: actual logical=134217728 output block=4096 existing unique maps=19 exact changed ranges=[{20001 28193}] unique unequal pairs=7 empty baseline pairs=12
+=== RUN   TestActualRepeatedPairClosure3684/mixed128MiB-65536
+    regression_test.go:306: actual changed closure descriptors=5 pairs=4 occurrence pairs=10
+    regression_test.go:363: actual logical=134217728 output block=65536 existing unique maps=10 exact changed ranges=[{1251 1762}] unique unequal pairs=4 empty baseline pairs=6
+=== RUN   TestActualRepeatedPairClosure3684/mixed128MiB-262144
+    regression_test.go:306: actual changed closure descriptors=5 pairs=4 occurrence pairs=4
+    regression_test.go:363: actual logical=134217728 output block=262144 existing unique maps=10 exact changed ranges=[{313 440}] unique unequal pairs=4 empty baseline pairs=6
+=== RUN   TestActualRepeatedPairClosure3684/mixed4TiB-4096
+    regression_test.go:312: actual giant changed closure descriptors=14 pair visits=13 physical bytes=86282 all target=27
+    regression_test.go:363: actual logical=4398046511104 output block=4096 existing unique maps=38 exact changed ranges=[{536870919 805306375}] unique unequal pairs=13 empty baseline pairs=25
+=== RUN   TestActualRepeatedPairClosure3684/mixed4TiB-65536
+    regression_test.go:312: actual giant changed closure descriptors=9 pair visits=8 physical bytes=85430 all target=17
+    regression_test.go:363: actual logical=4398046511104 output block=65536 existing unique maps=23 exact changed ranges=[{33554433 50331648}] unique unequal pairs=8 empty baseline pairs=15
+=== RUN   TestActualRepeatedPairClosure3684/mixed4TiB-262144
+    regression_test.go:312: actual giant changed closure descriptors=8 pair visits=7 physical bytes=280390 all target=15
+    regression_test.go:363: actual logical=4398046511104 output block=262144 existing unique maps=20 exact changed ranges=[{8388609 12582912}] unique unequal pairs=7 empty baseline pairs=13
+--- PASS: TestActualRepeatedPairClosure3684 (0.03s)
+    --- PASS: TestActualRepeatedPairClosure3684/mixed128MiB-4096 (0.01s)
+    --- PASS: TestActualRepeatedPairClosure3684/mixed128MiB-65536 (0.00s)
+    --- PASS: TestActualRepeatedPairClosure3684/mixed128MiB-262144 (0.00s)
+    --- PASS: TestActualRepeatedPairClosure3684/mixed4TiB-4096 (0.01s)
+    --- PASS: TestActualRepeatedPairClosure3684/mixed4TiB-65536 (0.00s)
+    --- PASS: TestActualRepeatedPairClosure3684/mixed4TiB-262144 (0.01s)
+PASS
+ok  	command-line-arguments	0.037s
