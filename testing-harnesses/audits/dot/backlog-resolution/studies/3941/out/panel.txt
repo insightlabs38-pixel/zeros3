@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeVolumeAllocatedCLI3941
+    regression_test.go:141: actual local allocated CLI and ordinary import exact after source retirement, four mode and two digest rejections, two published volumes
+--- PASS: TestBacklogNativeVolumeAllocatedCLI3941 (1.48s)
+=== RUN   TestBacklogNativeAllocatedHostImport3931
+=== RUN   TestBacklogNativeAllocatedHostImport3931/block-4096-warm-false
+    stock_oracle_test.go:126: actual block=4096 warm=false host=[{Off:1048576 Len:262144 Zero:true} {Off:3145728 Len:262144 Zero:false} {Off:5242880 Len:262144 Zero:false}] witness=16777216 native=[{Off:1048576 Len:262144 Zero:true} {Off:3145728 Len:262144 Zero:true} {Off:5242880 Len:262144 Zero:false}] logical=16777216
+=== RUN   TestBacklogNativeAllocatedHostImport3931/block-4096-warm-true
+    stock_oracle_test.go:126: actual block=4096 warm=true host=[{Off:1048576 Len:262144 Zero:true} {Off:3145728 Len:262144 Zero:false} {Off:5242880 Len:262144 Zero:false}] witness=16777216 native=[{Off:1048576 Len:262144 Zero:true} {Off:3145728 Len:262144 Zero:true} {Off:5242880 Len:262144 Zero:false}] logical=16777216
+=== RUN   TestBacklogNativeAllocatedHostImport3931/block-65536-warm-false
+    stock_oracle_test.go:126: actual block=65536 warm=false host=[{Off:1052672 Len:4096 Zero:true} {Off:3149824 Len:4096 Zero:false} {Off:5246976 Len:4096 Zero:false}] witness=16777216 native=[{Off:1048576 Len:65536 Zero:true} {Off:3145728 Len:65536 Zero:true} {Off:5242880 Len:65536 Zero:false}] logical=16777216
+=== RUN   TestBacklogNativeAllocatedHostImport3931/block-65536-warm-true
+    stock_oracle_test.go:126: actual block=65536 warm=true host=[{Off:1052672 Len:4096 Zero:true} {Off:3149824 Len:4096 Zero:false} {Off:5246976 Len:4096 Zero:false}] witness=16777216 native=[{Off:1048576 Len:65536 Zero:true} {Off:3145728 Len:65536 Zero:true} {Off:5242880 Len:65536 Zero:false}] logical=16777216
+--- PASS: TestBacklogNativeAllocatedHostImport3931 (0.42s)
+    --- PASS: TestBacklogNativeAllocatedHostImport3931/block-4096-warm-false (0.09s)
+    --- PASS: TestBacklogNativeAllocatedHostImport3931/block-4096-warm-true (0.09s)
+    --- PASS: TestBacklogNativeAllocatedHostImport3931/block-65536-warm-false (0.09s)
+    --- PASS: TestBacklogNativeAllocatedHostImport3931/block-65536-warm-true (0.10s)
+PASS

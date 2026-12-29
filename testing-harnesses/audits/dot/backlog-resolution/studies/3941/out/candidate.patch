@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "49511c29cb0661653aa3a0a00b02837758eb65bdbeb6a2bf034396f5665fa3f9"
++const rgProducerSource = "dd3e56e3542c7e5d216fcdb4bc8cc69ee08dbc380801f0b0ab9f0ad130cbdc86"
+ 
+ // END rgProducerSource
+ 
+@@ -205526,6 +205526,8 @@
+ (-endpoint URL; not import, digest, bundle-import and import-diff). Volumes are not S3 objects.
+   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
+   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
++  import -allocated-host [-expected-sha256 SHA] [-block N] FILE
++                                                       Linux logical allocated ranges, including unwritten blocks
+   import-object -bucket B -key K                       new volume that shares the chunks of an object
+   list | show [-gen N] VOLUME | generations VOLUME
+   read -offset N -length N [-gen N] VOLUME             bytes to stdout
+@@ -205570,6 +205572,8 @@
+ 	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
+ 	keep := f.Int("keep", 0, "generations to keep")
+ 	minLive := f.Int("min-live", 50, "compact: percent of an extent that must still be mapped")
++	allocatedHost := f.Bool("allocated-host", false, "import: Linux logical allocated ranges, including unwritten regions")
++	expectedSHA := f.String("expected-sha256", "", "allocated-host: independently expected complete logical SHA-256")
+ 	block := f.Int("block", volDefaultBlock, "block bytes")
+ 	fanout := f.Int("fanout", volDefaultFanout, "map node entries")
+ 	out := f.String("out", "", "new output file")
+@@ -205612,7 +205616,31 @@
+ 		fmt.Fprintln(os.Stderr, volUsage)
+ 		os.Exit(2)
+ 	}
+-	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
++	var sha *[32]byte
++	explicitSHA := false
++	f.Visit(func(x *flag.Flag) {
++		if x.Name == "expected-sha256" {
++			explicitSHA = true
++		}
++	})
++	if *allocatedHost && (cmd != "import" || arg == "-" || *endpoint != "") {
++		volFail(errors.New("allocated-host requires local import from a regular file"))
++	}
++	if explicitSHA {
++		if !*allocatedHost {
++			volFail(errors.New("expected-sha256 requires allocated-host"))
++		}
++		b, e := hex.DecodeString(*expectedSHA)
++		if e != nil || len(b) != 32 {
++			volFail(errors.New("expected-sha256 requires exactly 32 bytes"))
++		}
++		v := [32]byte(b)
++		sha = &v
++	}
++	if *allocatedHost && runtime.GOOS != "linux" {
++		volFail(syscall.ENOSYS)
++	}
++	va := volArgs{allocatedHost: *allocatedHost, expectedSHA: sha, gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+ 		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
+ 		from: *from, exact: *exact, overwrite: *overwrite, check: *check, workers: *workers, mbit: *mbit, vol: *asVol}
+ 	if *endpoint != "" {
+@@ -205667,6 +205695,8 @@
+ 	out, bucket, key  string
+ 	tar               string
+ 	asNew             bool
++	allocatedHost     bool
++	expectedSHA       *[32]byte
+ 
+ 	from, vol               string // section 16zy
+ 	exact, overwrite, check bool
+@@ -205695,6 +205725,12 @@
+ 	case "create":
+ 		return root(s.VolumeCreate(a.size, a.geo))
+ 	case "import":
++		if a.allocatedHost {
++			if arg == "-" {
++				return errors.New("allocated-host requires a regular file")
++			}
++			return root(s.VolumeImportFileAllocated(arg, a.geo, a.expectedSHA))
++		}
+ 		if arg != "-" {
+ 			return root(s.VolumeImportFile(arg, a.geo))
+ 		}
