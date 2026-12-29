@@ -1,0 +1,369 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -148573,7 +148573,7 @@
+ 	return AuthCaps{
+ 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
+ 		Forms:    []string{"pin", "rep", "delta"},
+-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, dfxFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
++		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, deflateTranslateCompactFeature, zipSeekFeature, dfxFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
+ 	}
+ }
+ 
+@@ -148772,6 +148772,9 @@
+ 			}
+ 			if need.translateRelative {
+ 				addFeature(deflateTranslateRelativeFeature)
++			}
++			if need.translateCompact {
++				addFeature(deflateTranslateCompactFeature)
+ 			}
+ 			if need.exePcln {
+ 				addFeature(authExePclnFeature)
+@@ -170796,18 +170799,40 @@
+ }
+ 
+ func parseDeflateTranslate(raw []byte) (*deflateTranslatePlan, error) {
+-	if len(raw) < 5 || len(raw) > repDirectMax || raw[4] > translateRelativeMode {
++	if len(raw) < 5 || len(raw) > repDirectMax || raw[4]&^translateCompactBit > translateRelativeMode {
+ 		return nil, errDeflateTranslate
+ 	}
+-	p := &deflateTranslatePlan{baseOffset: int(binary.LittleEndian.Uint32(raw)), corrected: raw[4] == 1, mode: raw[4]}
+-	plain, err := xdInflate(raw[5:], 4<<20)
+-	if err != nil {
+-		return nil, err
+-	}
++	mode := raw[4] &^ translateCompactBit
++	p := &deflateTranslatePlan{baseOffset: int(binary.LittleEndian.Uint32(raw)), corrected: mode == 1, mode: mode}
+ 	m := &p.index
+-	if err := json.Unmarshal(plain, m); err != nil {
+-		return nil, err
+-	}
++	if raw[4]&translateCompactBit == 0 {
++		plain, err := xdInflate(raw[5:], 4<<20)
++		if err != nil {
++			return nil, err
++		}
++		if err := json.Unmarshal(plain, m); err != nil {
++			return nil, err
++		}
++	} else {
++		if len(raw) < 7 || raw[5] > 1 {
++			return nil, errDeflateTranslate
++		}
++		plain := raw[6:]
++		if raw[5] == 1 {
++			var err error
++			plain, err = xdInflate(plain, 4<<20)
++			if err != nil {
++				return nil, err
++			}
++		}
++		if len(plain) > 4<<20 {
++			return nil, errDeflateTranslate
++		}
++		if err := translateCompactUnpack(plain, m); err != nil {
++			return nil, err
++		}
++	}
++
+ 	if m.BaseSize < 18 || m.BaseSize > bitPatchMaxObject || p.baseOffset < 10 || p.baseOffset > m.BaseSize-8 ||
+ 		len(m.Sources) < 1 || len(m.Sources) > bitPatchMaxSourceRecords || len(m.Sources) != len(m.SourceSizes) ||
+ 		m.Size < 18 || m.Size > bitPatchMaxObject || m.HeaderLen < 10 || m.HeaderLen != len(m.Header) ||
+@@ -171235,15 +171260,12 @@
+ 	}
+ 	// Store the base header size alongside the checksummed catalog. The
+ 	// fixed-width prefix carries the source offset without retaining tokens.
+-	index, err := json.Marshal(idx)
++	wire, err := translateRecipeWire(&idx, members, baseHeader, encoding)
+ 	if err != nil {
+-		return nil, nil, translateCompileStats{}, err
+-	}
+-	wire := binary.LittleEndian.AppendUint32(nil, uint32(baseHeader))
+-	wire = append(wire, encoding)
+-	wire = append(wire, xdDeflate(index, packPriceLevel)...)
+-	if len(wire) > repDirectMax {
+-		return nil, nil, stats, errDeflateTranslate
++		if errors.Is(err, errRepLimit) {
++			err = errDeflateTranslate
++		}
++		return nil, nil, stats, err
+ 	}
+ 
+ 	if _, err := parseDeflateTranslate(wire); err != nil {
+@@ -171616,15 +171638,9 @@
+ 		f.Program = add(packet)
+ 		idx.Frames = append(idx.Frames, f)
+ 	}
+-	index, err := json.Marshal(idx)
++	recipe, err := translateRecipeWire(&idx, members, 10, translateRelativeMode)
+ 	if err != nil {
+ 		return nil, err
+-	}
+-	recipe := binary.LittleEndian.AppendUint32(nil, 10)
+-	recipe = append(recipe, translateRelativeMode)
+-	recipe = append(recipe, xdDeflate(index, packPriceLevel)...)
+-	if len(recipe) > repDirectMax || len(index) > 4<<20 {
+-		return nil, fmt.Errorf("%w: detached index is %d bytes on disk and %d bytes expanded", errRepLimit, len(recipe), len(index))
+ 	}
+ 	if _, err := parseDeflateTranslate(recipe); err != nil {
+ 		return nil, err
+@@ -184123,7 +184139,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != deflateTranslateCompactFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
+ 			return x
+ 		}
+ 	}
+@@ -184186,7 +184202,7 @@
+ 		for _, f := range []struct {
+ 			on   bool
+ 			name string
+-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
++		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.translateCompact, deflateTranslateCompactFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
+ 			if f.on {
+ 				out = append(out, f.name)
+ 			}
+@@ -321797,6 +321813,7 @@
+ 	bitPatch          bool // GF2: exact compressed output frames
+ 	translate         bool // GF7: exact translated DEFLATE blocks
+ 	translateRelative bool // DF2: sparse arithmetic distance corrections
++	translateCompact  bool // compact translation metadata layout
+ 	zipSeek           bool // DF107: ZIP DEFLATE entries carry seek indexes
+ 	exact             bool // DF174: exact DEFLATE matchers (dfxFeature)
+ 	exePcln           bool // DF109: a kind-15 table codes the Go function table
+@@ -321841,7 +321858,10 @@
+ 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
+ 		need.source = need.source || obj.Kind == repKindSource
+ 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
+-		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
++		if obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 {
++			need.translateRelative = need.translateRelative || obj.Recipe[4]&^translateCompactBit == translateRelativeMode
++			need.translateCompact = need.translateCompact || obj.Recipe[4]&translateCompactBit != 0
++		}
+ 		if obj.Kind == repKindZip {
+ 			_, ix, x, _ := zipRecipeOf(obj)
+ 			need.zipSeek, need.exact = need.zipSeek || ix, need.exact || x
+@@ -342172,3 +342192,221 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// Compact translation metadata leaves existing frame/member semantics intact.
++// The high bit only selects the metadata layout; the low mode bits remain
++// the established program encoding. The separate feature fences old readers.
++const translateCompactBit = byte(0x80)
++const deflateTranslateCompactFeature = "deflate-translate-compact-v1"
++
++func translateCompactU(dst []byte, n int) []byte { return binary.AppendUvarint(dst, uint64(n)) }
++func translateCompactBlob(dst, p []byte) []byte {
++	if p == nil {
++		return append(dst, 0)
++	}
++	dst = translateCompactU(dst, len(p)+1)
++	return append(dst, p...)
++}
++func translateCompactFlags(a, b, c bool) byte {
++	var n byte
++	if a {
++		n |= 1
++	}
++	if b {
++		n |= 2
++	}
++	if c {
++		n |= 4
++	}
++	return n
++}
++func translateCompactPack(i *translateIndex) []byte {
++	dst := make([]byte, 0, 64*len(i.Frames)+32*len(i.Sources))
++	for _, v := range []int{i.BaseSize, i.Size, i.HeaderLen, i.DeflateLen, len(i.Sources), len(i.Frames)} {
++		dst = translateCompactU(dst, v)
++	}
++	dst = append(dst, i.Root[:]...)
++	dst = append(dst, i.Tail, i.Pad)
++	dst = translateCompactBlob(dst, i.Header)
++	dst = translateCompactBlob(dst, i.Trailer)
++	for j, id := range i.Sources {
++		dst = append(dst, id[:]...)
++		dst = translateCompactU(dst, i.SourceSizes[j])
++	}
++	if i.SourceTables == nil {
++		dst = append(dst, 0)
++	} else {
++		dst = translateCompactU(dst, len(i.SourceTables)+1)
++		for _, x := range i.SourceTables {
++			dst = translateCompactBlob(dst, x.Lit)
++			dst = translateCompactBlob(dst, x.Dist)
++		}
++	}
++	for _, f := range i.Frames {
++		m := f.Header
++		meta := !reflect.DeepEqual(m, repIRBlockMeta{})
++		alias := f.Program == f.Sum
++		dst = append(dst, translateCompactFlags(f.Raw, alias, meta))
++		dst = translateCompactU(dst, f.End-f.Start)
++		dst = append(dst, f.Program[:]...)
++		if !alias {
++			dst = append(dst, f.Sum[:]...)
++		}
++		if !meta {
++			continue
++		}
++		dst = translateCompactU(dst, m.NTokens)
++		dst = append(dst, translateCompactFlags(m.Final, m.Pred, m.AutoPad), byte(m.Kind), m.PadBits, m.PadLen, m.HLIT, m.HDIST, m.HCLEN)
++		dst = translateCompactU(dst, m.StoredLen)
++		dst = append(dst, m.CLLens[:]...)
++		if m.CLSyms == nil {
++			dst = append(dst, 0)
++		} else {
++			dst = translateCompactU(dst, len(m.CLSyms)+1)
++			for _, v := range m.CLSyms {
++				dst = append(dst, v.Sym, v.Extra)
++			}
++		}
++	}
++	return dst
++}
++func translateCompactUnpack(data []byte, i *translateIndex) error {
++	r := repWireReader{b: data}
++	u := func(max int) int { return int(r.uv(uint64(max))) }
++	octet := func() byte {
++		b := r.take(1)
++		if len(b) == 0 {
++			return 0
++		}
++		return b[0]
++	}
++	blob := func(max int) []byte {
++		n := u(max + 1)
++		if n == 0 {
++			return nil
++		}
++		return slices.Clone(r.take(n - 1))
++	}
++	i.BaseSize, i.Size, i.HeaderLen, i.DeflateLen = u(bitPatchMaxObject), u(bitPatchMaxObject), u(bitPatchMaxObject), u(bitPatchMaxObject)
++	s, n := u(bitPatchMaxSourceRecords), u(4096)
++	i.Root = r.sha()
++	i.Tail, i.Pad = octet(), octet()
++	i.Header, i.Trailer = blob(bitPatchMaxObject), blob(8)
++	if r.err != nil || s > (len(r.b)-r.pos)/33 {
++		return errDeflateTranslate
++	}
++	i.Sources = make([][32]byte, s)
++	i.SourceSizes = make([]int, s)
++	for j := range i.Sources {
++		i.Sources[j] = r.sha()
++		i.SourceSizes[j] = u(repDirectMax)
++	}
++	tables := u(4097)
++	if tables != 0 {
++		if r.err != nil || tables-1 > (len(r.b)-r.pos)/2 {
++			return errDeflateTranslate
++		}
++		i.SourceTables = make([]translateSourceBlock, tables-1)
++		for j := range i.SourceTables {
++			i.SourceTables[j] = translateSourceBlock{Lit: blob(288), Dist: blob(32)}
++		}
++	}
++	if r.err != nil || n > (len(r.b)-r.pos)/34 {
++		return errDeflateTranslate
++	}
++	i.Frames = make([]translateFrame, n)
++	at := 0
++	for j := range i.Frames {
++		flags := octet()
++		width := u(translateMaxFrameBits)
++		if flags > 7 || width < 1 || width > i.DeflateLen*8-at {
++			return errDeflateTranslate
++		}
++		f := translateFrame{Start: at, End: at + width, Raw: flags&1 != 0, Program: r.sha()}
++		f.Sum = f.Program
++		if flags&2 == 0 {
++			f.Sum = r.sha()
++		}
++		if flags&4 != 0 {
++			m := &f.Header
++			m.NTokens = u(translateMaxFrameBits)
++			fl := octet()
++			if fl > 7 {
++				return errDeflateTranslate
++			}
++			m.Final, m.Pred, m.AutoPad = fl&1 != 0, fl&2 != 0, fl&4 != 0
++			m.Kind = repDFBlockKind(octet())
++			m.PadBits, m.PadLen, m.HLIT, m.HDIST, m.HCLEN = octet(), octet(), octet(), octet(), octet()
++			m.StoredLen = u(bitPatchMaxObject)
++			copy(m.CLLens[:], r.take(19))
++			count := u(321)
++			if count != 0 {
++				if r.err != nil || count-1 > (len(r.b)-r.pos)/2 {
++					return errDeflateTranslate
++				}
++				m.CLSyms = make([]repDFCLSym, count-1)
++				for k := range m.CLSyms {
++					m.CLSyms[k] = repDFCLSym{Sym: octet(), Extra: octet()}
++				}
++			}
++		}
++		i.Frames[j] = f
++		at += width
++	}
++	if r.err != nil || r.pos != len(r.b) {
++		return errDeflateTranslate
++	}
++	return nil
++}
++
++// Exact current repObject private wire accounting for a translation's
++// stored-only ordered members and no indexes. Admission checks the complete
++// record, not just the recipe's direct limit.
++func translateDirectRecordSize(i *translateIndex, members []repMember, recipe int) int {
++	uv := func(n uint64) int { return (bits.Len64(n|1) + 6) / 7 }
++	size := len(repMagic) + 2 + uv(uint64(i.Size)) + uv(uint64(len(members))) + uv(uint64(recipe)) + recipe + 1
++	for _, m := range members {
++		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
++			return repDirectMax + 1
++		}
++		size += 33 + uv(uint64(m.Size))
++		if size > repDirectMax {
++			return repDirectMax + 1
++		}
++	}
++	return size
++}
++
++// Keep every previously admitted legacy direct encoding unchanged. The
++// compact representation is automatic only where the old exact layout
++// cannot fit the established complete-record or expansion bounds.
++func translateRecipeWire(i *translateIndex, members []repMember, offset int, mode byte) ([]byte, error) {
++	index, e := json.Marshal(i)
++	if e != nil {
++		return nil, e
++	}
++	wire := binary.LittleEndian.AppendUint32(nil, uint32(offset))
++	wire = append(wire, mode)
++	wire = append(wire, xdDeflate(index, packPriceLevel)...)
++	if len(index) <= 4<<20 && len(wire) <= repDirectMax && translateDirectRecordSize(i, members, len(wire)) <= repDirectMax {
++		return wire, nil
++	}
++	plain := translateCompactPack(i)
++	if len(plain) > 4<<20 {
++		return nil, errRepLimit
++	}
++	compressed := xdDeflate(plain, packPriceLevel)
++	wire = binary.LittleEndian.AppendUint32(nil, uint32(offset))
++	wire = append(wire, mode|translateCompactBit)
++	if len(compressed) < len(plain) {
++		wire = append(wire, 1)
++		wire = append(wire, compressed...)
++	} else {
++		wire = append(wire, 0)
++		wire = append(wire, plain...)
++	}
++	if len(wire) > repDirectMax || translateDirectRecordSize(i, members, len(wire)) > repDirectMax {
++		return nil, errRepLimit
++	}
++	return wire, nil
++}

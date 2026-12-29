@@ -1,0 +1,37 @@
+=== RUN   TestBacklogNativeCompactTranslation3630
+=== RUN   TestBacklogNativeCompactTranslation3630/source-16384-exact
+    regression_test.go:175: actual source stride=16384 mode=exact target=232854 frames=128 recipe=28153 complete=32807 compact=false exact SHA=ff1e54de4dbcef68f6870b9be1a059d9bdefe42c3567537a67139f2cd12fe422
+=== RUN   TestBacklogNativeCompactTranslation3630/source-4096-exact
+    regression_test.go:175: actual source stride=4096 mode=exact target=239987 frames=512 recipe=94718 complete=112428 compact=false exact SHA=b58f2e80aaa49a43d0034a5a108af5a9c2680cf745904130ecf1815215ece078
+=== RUN   TestBacklogNativeCompactTranslation3630/source-1024-exact
+    regression_test.go:175: actual source stride=1024 mode=exact target=264457 frames=2048 recipe=165373 complete=235343 compact=true exact SHA=931159c4d7dbcb5949bcaa3fd6011de82be153c8fb8b50e0bcf0fbeac6be0c08
+=== RUN   TestBacklogNativeCompactTranslation3630/source-768-exact
+    regression_test.go:103: held existing cap for actual source stride 768
+=== RUN   TestBacklogNativeCompactTranslation3630/elf-16384-exact
+    regression_test.go:175: actual elf stride=16384 mode=exact target=511627 frames=128 recipe=44396 complete=49339 compact=false exact SHA=2922fc785b4c3910c37490997262b99557cf151a971857d6c4a18323bbfed7d5
+=== RUN   TestBacklogNativeCompactTranslation3630/elf-4096-exact
+    regression_test.go:175: actual elf stride=4096 mode=exact target=525275 frames=512 recipe=165343 complete=183377 compact=false exact SHA=8a66bfc232073bdac3e8f2fc822b515d585d8983ebed00ed2f0090f0ddfae9b0
+=== RUN   TestBacklogNativeCompactTranslation3630/elf-1024-exact
+    regression_test.go:103: held existing cap for actual elf stride 1024
+=== RUN   TestBacklogNativeCompactTranslation3630/elf-768-exact
+    regression_test.go:103: held existing cap for actual elf stride 768
+=== RUN   TestBacklogNativeCompactTranslation3630/changed-http-4096-exact
+    regression_test.go:175: actual changed-http stride=4096 mode=exact target=46542 frames=70 recipe=8390 complete=10888 compact=false exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+=== RUN   TestBacklogNativeCompactTranslation3630/changed-http-4096-relative
+    regression_test.go:175: actual changed-http stride=4096 mode=relative target=46542 frames=70 recipe=13651 complete=16148 compact=false exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+=== RUN   TestBacklogNativeCompactTranslation3630/changed-http-4096-distance-corrected
+    regression_test.go:175: actual changed-http stride=4096 mode=distance-corrected target=46542 frames=70 recipe=11332 complete=13830 compact=false exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+--- PASS: TestBacklogNativeCompactTranslation3630 (2.35s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/source-16384-exact (0.13s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/source-4096-exact (0.21s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/source-1024-exact (0.23s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/source-768-exact (0.28s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/elf-16384-exact (0.24s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/elf-4096-exact (0.47s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/elf-1024-exact (0.32s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/elf-768-exact (0.35s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/changed-http-4096-exact (0.02s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/changed-http-4096-relative (0.03s)
+    --- PASS: TestBacklogNativeCompactTranslation3630/changed-http-4096-distance-corrected (0.02s)
+PASS
+ok  	command-line-arguments	2.365s
