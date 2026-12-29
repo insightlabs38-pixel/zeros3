@@ -1,0 +1,699 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "0ddaf19d5f177d73c616d7e7b1ee2ac5c64c1d1a1293a4bb6889c4ebcc15d9b4"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,687 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++type sparseCountNat struct {
++	hi, lo uint64
++	wide   *big.Int
++}
++
++func (n sparseCountNat) bigValue() *big.Int {
++	if n.wide != nil {
++		return new(big.Int).Set(n.wide)
++	}
++	a := new(big.Int).SetUint64(n.hi)
++	a.Lsh(a, 64)
++	return a.Or(a, new(big.Int).SetUint64(n.lo))
++}
++func sparseCountProduct(a, b uint64) sparseCountNat {
++	h, l := bits.Mul64(a, b)
++	return sparseCountNat{hi: h, lo: l}
++}
++func (n sparseCountNat) add(m sparseCountNat) sparseCountNat {
++	if n.wide == nil && m.wide == nil {
++		l, c := bits.Add64(n.lo, m.lo, 0)
++		h, c := bits.Add64(n.hi, m.hi, c)
++		if c == 0 {
++			return sparseCountNat{hi: h, lo: l}
++		}
++	}
++	return sparseCountNat{wide: new(big.Int).Add(n.bigValue(), m.bigValue())}
++}
++func (n sparseCountNat) cmp(m sparseCountNat) int {
++	if n.wide != nil || m.wide != nil {
++		return n.bigValue().Cmp(m.bigValue())
++	}
++	if n.hi < m.hi || n.hi == m.hi && n.lo < m.lo {
++		return -1
++	}
++	if n.hi > m.hi || n.hi == m.hi && n.lo > m.lo {
++		return 1
++	}
++	return 0
++}
++func (n sparseCountNat) sub(m sparseCountNat) (sparseCountNat, error) {
++	if n.cmp(m) < 0 {
++		return sparseCountNat{}, fmt.Errorf("negative squared distance")
++	}
++	if n.wide == nil && m.wide == nil {
++		l, c := bits.Sub64(n.lo, m.lo, 0)
++		h, _ := bits.Sub64(n.hi, m.hi, c)
++		return sparseCountNat{hi: h, lo: l}, nil
++	}
++	return sparseCountNat{wide: new(big.Int).Sub(n.bigValue(), m.bigValue())}, nil
++}
++
++// SparseCountSpec is a canonical nonnegative integer sparse matrix. Absent
++// columns and absent row entries are exactly zero; the logical shape does
++// not allocate dense row or feature arrays. Column groups are the primary
++// complete data representation, not a duplicate approximate index.
++type SparseCountSpec struct{ Rows, Dimensions, GroupSpan uint64 }
++type SparseCountLimits struct {
++	MaxRows, MaxDimensions, MaxNonzero, MaxGroups, MaxNormRows          uint64
++	MaxRawFrameBytes, MaxFrameBytes, MaxDirectoryBytes, MaxEncodedBytes int64
++}
++type SparseCountValue struct{ Row, Value uint64 }
++type SparseCountColumn struct {
++	Index  uint64
++	Values []SparseCountValue
++}
++type SparseCountReceipt struct {
++	Spec                         SparseCountSpec
++	SourceSHA256                 string
++	Nonzero, Groups, NonzeroRows uint64
++	EncodedBytes                 int64
++}
++
++const sparseCountHeader = 256
++const sparseCountDirEntry = 112
++
++var sparseCountMagic = [8]byte{'Z', 'S', 'C', 'S', 'C', '0', '1', 0}
++
++type sparseCountFrame struct {
++	group            uint64
++	off, n, raw      int64
++	cols, nnz        uint64
++	frameSHA, rawSHA [32]byte
++}
++type SparseCountArchive struct {
++	r       io.ReaderAt
++	size    int64
++	spec    SparseCountSpec
++	limits  SparseCountLimits
++	source  [32]byte
++	groups  []sparseCountFrame
++	norm    sparseCountFrame
++	receipt SparseCountReceipt
++}
++
++func sparseCountLimitsOK(s SparseCountSpec, l SparseCountLimits) bool {
++	return s.Dimensions != 0 && s.GroupSpan != 0 && s.Rows <= l.MaxRows && s.Dimensions <= l.MaxDimensions && l.MaxRawFrameBytes > 0 && l.MaxFrameBytes > 0 && l.MaxDirectoryBytes >= 0 && l.MaxEncodedBytes >= sparseCountHeader
++}
++func sparseCountHash(s SparseCountSpec) hash.Hash {
++	h := sha256.New()
++	h.Write([]byte("ZeroS3 sparse count values v1\x00"))
++	var b [16]byte
++	binary.LittleEndian.PutUint64(b[:8], s.Rows)
++	binary.LittleEndian.PutUint64(b[8:], s.Dimensions)
++	h.Write(b[:])
++	return h
++}
++func sparseCountHashValue(h hash.Hash, col, row, val uint64) {
++	var b [24]byte
++	binary.LittleEndian.PutUint64(b[:8], col)
++	binary.LittleEndian.PutUint64(b[8:16], row)
++	binary.LittleEndian.PutUint64(b[16:], val)
++	h.Write(b[:])
++}
++func sparseCountPut(w io.Writer, b []byte) error {
++	n, e := w.Write(b)
++	if e == nil && n != len(b) {
++		return io.ErrShortWrite
++	}
++	return e
++}
++func sparseCountEntry(f sparseCountFrame) []byte {
++	b := make([]byte, sparseCountDirEntry)
++	for i, v := range []uint64{f.group, uint64(f.off), uint64(f.n), uint64(f.raw), f.cols, f.nnz} {
++		binary.LittleEndian.PutUint64(b[8*i:], v)
++	}
++	copy(b[48:80], f.frameSHA[:])
++	copy(b[80:112], f.rawSHA[:])
++	return b
++}
++func sparseCountAppend(raw []byte, x uint64, l SparseCountLimits) ([]byte, error) {
++	var tmp [binary.MaxVarintLen64]byte
++	n := binary.PutUvarint(tmp[:], x)
++	if int64(n) > l.MaxRawFrameBytes-int64(len(raw)) {
++		return nil, fmt.Errorf("sparse count raw frame budget")
++	}
++	return append(raw, tmp[:n]...), nil
++}
++func sparseCountWriteFrame(w io.Writer, raw []byte, pos int64, l SparseCountLimits) (sparseCountFrame, error) {
++	f := sparseCountFrame{off: pos, raw: int64(len(raw)), rawSHA: sha256.Sum256(raw)}
++	if f.raw > l.MaxRawFrameBytes {
++		return f, fmt.Errorf("sparse count raw frame budget")
++	}
++	wire := arrayZstd(raw, true)
++	f.n = int64(len(wire))
++	f.frameSHA = sha256.Sum256(wire)
++	if f.n <= 0 || f.n > l.MaxFrameBytes || pos > l.MaxEncodedBytes || f.n > l.MaxEncodedBytes-pos {
++		return f, fmt.Errorf("sparse count encoded frame budget")
++	}
++	return f, sparseCountPut(w, wire)
++}
++func sparseCountNormBytes(norms map[uint64]sparseCountNat, l SparseCountLimits) ([]byte, error) {
++	ids := make([]uint64, 0, len(norms))
++	for i := range norms {
++		ids = append(ids, i)
++	}
++	slices.Sort(ids)
++	var raw []byte
++	var prev uint64
++	for j, id := range ids {
++		d := id + 1
++		if j > 0 {
++			d = id - prev
++		}
++		var e error
++		raw, e = sparseCountAppend(raw, d, l)
++		if e != nil {
++			return nil, e
++		}
++		mag := norms[id].bigValue().Bytes()
++		if len(mag) == 0 {
++			return nil, fmt.Errorf("sparse count zero norm row")
++		}
++		raw, e = sparseCountAppend(raw, uint64(len(mag)), l)
++		if e != nil {
++			return nil, e
++		}
++		if int64(len(mag)) > l.MaxRawFrameBytes-int64(len(raw)) {
++			return nil, fmt.Errorf("sparse count norm budget")
++		}
++		raw = append(raw, mag...)
++		prev = id
++	}
++	return raw, nil
++}
++
++// BuildSparseCountArchive streams strictly increasing nonempty columns from
++// next. The caller supplies a fresh staging writer and publishes only after
++// success. SourceSHA256 names exact canonical shape+column,row,count triples,
++// not an original external file's wire.
++func BuildSparseCountArchive(ctx context.Context, w io.WriteSeeker, s SparseCountSpec, l SparseCountLimits, next func() (SparseCountColumn, error)) (SparseCountReceipt, error) {
++	var out SparseCountReceipt
++	fail := func(e error) (SparseCountReceipt, error) { return SparseCountReceipt{}, e }
++	if s.GroupSpan == 0 {
++		s.GroupSpan = 128
++	}
++	if !sparseCountLimitsOK(s, l) || next == nil {
++		return fail(fmt.Errorf("sparse count geometry or budget"))
++	}
++	if off, e := w.Seek(0, io.SeekCurrent); e != nil || off != 0 {
++		return fail(fmt.Errorf("sparse count writer offset"))
++	}
++	if n, e := w.Seek(0, io.SeekEnd); e != nil || n != 0 {
++		return fail(fmt.Errorf("sparse count staging must be empty"))
++	}
++	if _, e := w.Seek(sparseCountHeader, io.SeekStart); e != nil {
++		return fail(e)
++	}
++	source := sparseCountHash(s)
++	norms := map[uint64]sparseCountNat{}
++	var dir []byte
++	pos := int64(sparseCountHeader)
++	var raw []byte
++	var gid, groupCols, groupNNZ, prevCol uint64
++	seen := false
++	flush := func() error {
++		if groupCols == 0 {
++			return nil
++		}
++		if out.Groups >= l.MaxGroups || int64(sparseCountDirEntry) > l.MaxDirectoryBytes-int64(len(dir)) {
++			return fmt.Errorf("sparse count group directory budget")
++		}
++		prefix := binary.AppendUvarint(nil, groupCols)
++		if int64(len(prefix)) > l.MaxRawFrameBytes-int64(len(raw)) {
++			return fmt.Errorf("sparse count group raw budget")
++		}
++		f, e := sparseCountWriteFrame(w, append(prefix, raw...), pos, l)
++		if e != nil {
++			return e
++		}
++		f.group, f.cols, f.nnz = gid, groupCols, groupNNZ
++		dir = append(dir, sparseCountEntry(f)...)
++		pos += f.n
++		out.Groups++
++		raw = nil
++		groupCols, groupNNZ = 0, 0
++		return nil
++	}
++	for {
++		if e := ctx.Err(); e != nil {
++			return fail(e)
++		}
++		col, e := next()
++		if e == io.EOF {
++			if len(col.Values) != 0 {
++				return fail(fmt.Errorf("sparse count column with EOF"))
++			}
++			break
++		}
++		if e != nil {
++			return fail(e)
++		}
++		if col.Index >= s.Dimensions || len(col.Values) == 0 || seen && col.Index <= prevCol || uint64(len(col.Values)) > l.MaxNonzero-out.Nonzero {
++			return fail(fmt.Errorf("sparse count noncanonical column or nonzero budget"))
++		}
++		group := col.Index / s.GroupSpan
++		if groupCols != 0 && group != gid {
++			if e := flush(); e != nil {
++				return fail(e)
++			}
++		}
++		gid = group
++		delta := col.Index%s.GroupSpan + 1
++		if groupCols != 0 {
++			delta = col.Index - prevCol
++		}
++		raw, e = sparseCountAppend(raw, delta, l)
++		if e != nil {
++			return fail(e)
++		}
++		raw, e = sparseCountAppend(raw, uint64(len(col.Values)), l)
++		if e != nil {
++			return fail(e)
++		}
++		var rowPrev uint64
++		for i, v := range col.Values {
++			if e := ctx.Err(); e != nil {
++				return fail(e)
++			}
++			if v.Row >= s.Rows || v.Value == 0 || i > 0 && v.Row <= rowPrev {
++				return fail(fmt.Errorf("sparse count noncanonical posting"))
++			}
++			d := v.Row + 1
++			if i > 0 {
++				d = v.Row - rowPrev
++			}
++			raw, e = sparseCountAppend(raw, d, l)
++			if e != nil {
++				return fail(e)
++			}
++			raw, e = sparseCountAppend(raw, v.Value, l)
++			if e != nil {
++				return fail(e)
++			}
++			n, ok := norms[v.Row]
++			if !ok && uint64(len(norms)) >= l.MaxNormRows {
++				return fail(fmt.Errorf("sparse count norm row budget"))
++			}
++			norms[v.Row] = n.add(sparseCountProduct(v.Value, v.Value))
++			sparseCountHashValue(source, col.Index, v.Row, v.Value)
++			rowPrev = v.Row
++		}
++		out.Nonzero += uint64(len(col.Values))
++		groupNNZ += uint64(len(col.Values))
++		groupCols++
++		prevCol = col.Index
++		seen = true
++	}
++	if e := flush(); e != nil {
++		return fail(e)
++	}
++	nr, e := sparseCountNormBytes(norms, l)
++	if e != nil {
++		return fail(e)
++	}
++	nf, e := sparseCountWriteFrame(w, nr, pos, l)
++	if e != nil {
++		return fail(e)
++	}
++	pos += nf.n
++	dirOff := pos
++	if int64(len(dir)) > l.MaxEncodedBytes-pos {
++		return fail(fmt.Errorf("sparse count encoded directory budget"))
++	}
++	if e := sparseCountPut(w, dir); e != nil {
++		return fail(e)
++	}
++	pos += int64(len(dir))
++	header := make([]byte, sparseCountHeader)
++	copy(header, sparseCountMagic[:])
++	for i, x := range []uint64{s.Rows, s.Dimensions, s.GroupSpan, out.Groups, out.Nonzero, uint64(len(norms)), uint64(nf.off), uint64(nf.n), uint64(nf.raw), uint64(dirOff), uint64(len(dir))} {
++		binary.LittleEndian.PutUint64(header[8+i*8:], x)
++	}
++	copy(header[96:128], source.Sum(nil))
++	copy(header[128:160], nf.frameSHA[:])
++	copy(header[160:192], nf.rawSHA[:])
++	ds := sha256.Sum256(dir)
++	copy(header[192:224], ds[:])
++	hs := sha256.Sum256(header[:224])
++	copy(header[224:256], hs[:])
++	if _, e := w.Seek(0, io.SeekStart); e != nil {
++		return fail(e)
++	}
++	if e := sparseCountPut(w, header); e != nil {
++		return fail(e)
++	}
++	if _, e := w.Seek(pos, io.SeekStart); e != nil {
++		return fail(e)
++	}
++	out.Spec = s
++	out.SourceSHA256 = hex.EncodeToString(source.Sum(nil))
++	out.NonzeroRows = uint64(len(norms))
++	out.EncodedBytes = pos
++	return out, nil
++}
++func sparseCountRead(r io.ReaderAt, off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 || n > int64(^uint(0)>>1) {
++		return nil, fmt.Errorf("sparse count range")
++	}
++	b := make([]byte, int(n))
++	if n == 0 {
++		return b, nil
++	}
++	k, e := r.ReadAt(b, off)
++	if k != len(b) {
++		if e == nil {
++			e = io.ErrUnexpectedEOF
++		}
++		return nil, e
++	}
++	if e != nil && e != io.EOF {
++		return nil, e
++	}
++	return b, nil
++}
++func sparseCountFrameOK(f sparseCountFrame, at, end int64, l SparseCountLimits) bool {
++	return f.off == at && f.n > 0 && f.n <= l.MaxFrameBytes && f.raw >= 0 && f.raw <= l.MaxRawFrameBytes && f.raw <= int64(^uint(0)>>1) && at <= end && f.n <= end-at
++}
++func OpenSparseCountArchive(r io.ReaderAt, size int64, l SparseCountLimits) (*SparseCountArchive, error) {
++	if size < sparseCountHeader || size > l.MaxEncodedBytes {
++		return nil, fmt.Errorf("sparse count size budget")
++	}
++	h, e := sparseCountRead(r, 0, sparseCountHeader)
++	if e != nil {
++		return nil, e
++	}
++	hs := sha256.Sum256(h[:224])
++	if !bytes.Equal(h[:8], sparseCountMagic[:]) || !bytes.Equal(hs[:], h[224:]) {
++		return nil, fmt.Errorf("sparse count header")
++	}
++	vals := make([]uint64, 11)
++	for i := range vals {
++		vals[i] = binary.LittleEndian.Uint64(h[8+8*i:])
++	}
++	s := SparseCountSpec{vals[0], vals[1], vals[2]}
++	ng, nnz, nnorm := vals[3], vals[4], vals[5]
++	if !sparseCountLimitsOK(s, l) || ng > l.MaxGroups || nnz > l.MaxNonzero || nnorm > l.MaxNormRows || nnorm > s.Rows || nnorm > nnz || ng > nnz || ng > uint64(l.MaxDirectoryBytes/sparseCountDirEntry) {
++		return nil, fmt.Errorf("sparse count geometry")
++	}
++	a := &SparseCountArchive{r: r, size: size, spec: s, limits: l}
++	copy(a.source[:], h[96:128])
++	a.norm = sparseCountFrame{off: int64(vals[6]), n: int64(vals[7]), raw: int64(vals[8])}
++	copy(a.norm.frameSHA[:], h[128:160])
++	copy(a.norm.rawSHA[:], h[160:192])
++	do, dn := int64(vals[9]), int64(vals[10])
++	if do < sparseCountHeader || do > size || dn < 0 || dn != int64(ng)*sparseCountDirEntry || dn != size-do || a.norm.off < sparseCountHeader || !sparseCountFrameOK(a.norm, a.norm.off, do, l) || a.norm.off+a.norm.n != do {
++		return nil, fmt.Errorf("sparse count directory/norm geometry")
++	}
++	dir, e := sparseCountRead(r, do, dn)
++	if e != nil {
++		return nil, e
++	}
++	ds := sha256.Sum256(dir)
++	if !bytes.Equal(ds[:], h[192:224]) {
++		return nil, fmt.Errorf("sparse count directory digest")
++	}
++	pos := int64(sparseCountHeader)
++	var prev, total uint64
++	for i := uint64(0); i < ng; i++ {
++		v := dir[i*sparseCountDirEntry : (i+1)*sparseCountDirEntry]
++		f := sparseCountFrame{group: binary.LittleEndian.Uint64(v), off: int64(binary.LittleEndian.Uint64(v[8:])), n: int64(binary.LittleEndian.Uint64(v[16:])), raw: int64(binary.LittleEndian.Uint64(v[24:])), cols: binary.LittleEndian.Uint64(v[32:]), nnz: binary.LittleEndian.Uint64(v[40:])}
++		copy(f.frameSHA[:], v[48:80])
++		copy(f.rawSHA[:], v[80:112])
++		if f.group > (s.Dimensions-1)/s.GroupSpan || i > 0 && f.group <= prev || f.cols == 0 || f.cols > min(s.GroupSpan, s.Dimensions-f.group*s.GroupSpan) || f.nnz < f.cols || f.nnz > nnz-total || !sparseCountFrameOK(f, pos, a.norm.off, l) {
++			return nil, fmt.Errorf("sparse count group geometry")
++		}
++		pos += f.n
++		total += f.nnz
++		prev = f.group
++		a.groups = append(a.groups, f)
++	}
++	if pos != a.norm.off || total != nnz {
++		return nil, fmt.Errorf("sparse count extent total")
++	}
++	a.receipt = SparseCountReceipt{Spec: s, SourceSHA256: hex.EncodeToString(a.source[:]), Nonzero: nnz, Groups: ng, NonzeroRows: nnorm, EncodedBytes: size}
++	return a, nil
++}
++func (a *SparseCountArchive) Receipt() SparseCountReceipt { return a.receipt }
++func (a *SparseCountArchive) frame(f sparseCountFrame) ([]byte, error) {
++	c, e := sparseCountRead(a.r, f.off, f.n)
++	if e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(c) != f.frameSHA {
++		return nil, fmt.Errorf("sparse count compressed frame digest")
++	}
++	raw, e := arrayUnzstd(c, f.raw)
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(raw)) != f.raw || sha256.Sum256(raw) != f.rawSHA {
++		return nil, fmt.Errorf("sparse count raw frame digest")
++	}
++	return raw, nil
++}
++func sparseCountUV(b []byte, at *int) (uint64, error) {
++	if *at < 0 || *at >= len(b) {
++		return 0, io.ErrUnexpectedEOF
++	}
++	v, n := binary.Uvarint(b[*at:])
++	if n <= 0 || len(binary.AppendUvarint(nil, v)) != n {
++		return 0, fmt.Errorf("sparse count noncanonical varint")
++	}
++	*at += n
++	return v, nil
++}
++func (a *SparseCountArchive) eachGroup(ctx context.Context, f sparseCountFrame, fn func(col, row, val uint64) error) error {
++	b, e := a.frame(f)
++	if e != nil {
++		return e
++	}
++	at := 0
++	n, e := sparseCountUV(b, &at)
++	if e != nil || n != f.cols {
++		return fmt.Errorf("sparse count group column count")
++	}
++	start := f.group * a.spec.GroupSpan
++	end := start + min(a.spec.GroupSpan, a.spec.Dimensions-start)
++	var prev, total uint64
++	for i := uint64(0); i < n; i++ {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		d, e := sparseCountUV(b, &at)
++		if e != nil || d == 0 {
++			return fmt.Errorf("sparse count column delta")
++		}
++		var col uint64
++		if i == 0 {
++			if d-1 >= end-start {
++				return fmt.Errorf("sparse count column extent")
++			}
++			col = start + d - 1
++		} else {
++			if d >= end-prev {
++				return fmt.Errorf("sparse count column extent")
++			}
++			col = prev + d
++		}
++		k, e := sparseCountUV(b, &at)
++		if e != nil || k == 0 || k > a.spec.Rows || k > f.nnz-total {
++			return fmt.Errorf("sparse count posting count")
++		}
++		var last uint64
++		for j := uint64(0); j < k; j++ {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			d, e := sparseCountUV(b, &at)
++			if e != nil || d == 0 {
++				return fmt.Errorf("sparse count row delta")
++			}
++			var row uint64
++			if j == 0 {
++				row = d - 1
++				if row >= a.spec.Rows {
++					return fmt.Errorf("sparse count row extent")
++				}
++			} else {
++				if d >= a.spec.Rows-last {
++					return fmt.Errorf("sparse count row extent")
++				}
++				row = last + d
++			}
++			v, e := sparseCountUV(b, &at)
++			if e != nil || v == 0 {
++				return fmt.Errorf("sparse count zero posting")
++			}
++			if e := fn(col, row, v); e != nil {
++				return e
++			}
++			last = row
++		}
++		total += k
++		prev = col
++	}
++	if at != len(b) || total != f.nnz {
++		return fmt.Errorf("sparse count trailing or missing postings")
++	}
++	return nil
++}
++
++// ReadColumn streams the exact declared column's nonzero rows, or none for
++// an implicit zero column. Only its verified physical group is read.
++func (a *SparseCountArchive) ReadColumn(ctx context.Context, col uint64, fn func(SparseCountValue) error) error {
++	if col >= a.spec.Dimensions || fn == nil {
++		return fmt.Errorf("sparse count column range")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	g := col / a.spec.GroupSpan
++	i, ok := slices.BinarySearchFunc(a.groups, g, func(x sparseCountFrame, g uint64) int {
++		if x.group < g {
++			return -1
++		}
++		if x.group > g {
++			return 1
++		}
++		return 0
++	})
++	if !ok {
++		return nil
++	}
++	return a.eachGroup(ctx, a.groups[i], func(c, row, val uint64) error {
++		if c == col {
++			return fn(SparseCountValue{row, val})
++		}
++		return nil
++	})
++}
++
++// ReadRow is the explicit column-oriented full scan; it never allocates a
++// dense feature vector. The callback receives each nonzero column in order.
++func (a *SparseCountArchive) ReadRow(ctx context.Context, row uint64, fn func(col, val uint64) error) error {
++	if row >= a.spec.Rows || fn == nil {
++		return fmt.Errorf("sparse count row range")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	for _, f := range a.groups {
++		if e := a.eachGroup(ctx, f, func(c, r, v uint64) error {
++			if r == row {
++				return fn(c, v)
++			}
++			return nil
++		}); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++func (a *SparseCountArchive) normRows(ctx context.Context) (map[uint64]sparseCountNat, error) {
++	b, e := a.frame(a.norm)
++	if e != nil {
++		return nil, e
++	}
++	at := 0
++	out := map[uint64]sparseCountNat{}
++	var prev uint64
++	for at < len(b) {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		if uint64(len(out)) >= a.receipt.NonzeroRows {
++			return nil, fmt.Errorf("sparse count norm count")
++		}
++		d, e := sparseCountUV(b, &at)
++		if e != nil || d == 0 {
++			return nil, fmt.Errorf("sparse count norm delta")
++		}
++		var row uint64
++		if len(out) == 0 {
++			row = d - 1
++			if row >= a.spec.Rows {
++				return nil, fmt.Errorf("sparse count norm row")
++			}
++		} else {
++			if d >= a.spec.Rows-prev {
++				return nil, fmt.Errorf("sparse count norm row")
++			}
++			row = prev + d
++		}
++		n, e := sparseCountUV(b, &at)
++		if e != nil || n == 0 || n > 24 || n > uint64(len(b)-at) || b[at] == 0 {
++			return nil, fmt.Errorf("sparse count norm magnitude")
++		}
++		x := new(big.Int).SetBytes(b[at : at+int(n)])
++		at += int(n)
++		if x.BitLen() <= 128 {
++			hi := new(big.Int).Rsh(new(big.Int).Set(x), 64).Uint64()
++			out[row] = sparseCountNat{hi: hi, lo: x.Uint64()}
++		} else {
++			out[row] = sparseCountNat{wide: x}
++		}
++		prev = row
++	}
++	if uint64(len(out)) != a.receipt.NonzeroRows {
++		return nil, fmt.Errorf("sparse count norm row total")
++	}
++	return out, nil
++}
++
++// Verify reconstructs exact sparse logical identity and independently derives
++// every row norm from all postings. A trusted expected digest may additionally
++// establish source binding; a self-consistent untrusted file is not authority.
++func (a *SparseCountArchive) Verify(ctx context.Context, expected *[32]byte) error {
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	if expected != nil && *expected != a.source {
++		return fmt.Errorf("sparse count source commitment")
++	}
++	norm, e := a.normRows(ctx)
++	if e != nil {
++		return e
++	}
++	derived := map[uint64]sparseCountNat{}
++	h := sparseCountHash(a.spec)
++	for _, f := range a.groups {
++		if e := a.eachGroup(ctx, f, func(c, r, v uint64) error {
++			n, ok := derived[r]
++			if !ok && uint64(len(derived)) >= a.limits.MaxNormRows {
++				return fmt.Errorf("sparse count norm budget")
++			}
++			derived[r] = n.add(sparseCountProduct(v, v))
++			sparseCountHashValue(h, c, r, v)
++			return nil
++		}); e != nil {
++			return e
++		}
++	}
++	if !bytes.Equal(h.Sum(nil), a.source[:]) || len(norm) != len(derived) {
++		return fmt.Errorf("sparse count source/norm proof")
++	}
++	for row, n := range derived {
++		v, ok := norm[row]
++		if !ok || v.cmp(n) != 0 {
++			return fmt.Errorf("sparse count derived norm differs")
++		}
++	}
++	return nil
++}
