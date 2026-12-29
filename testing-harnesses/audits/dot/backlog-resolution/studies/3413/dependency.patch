@@ -1,0 +1,532 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -205324,6 +205324,10 @@
+   revert -gen N [-expect GEN] VOLUME                   what the volume was in generation N, as a new generation
+   publish VOLUME                                       commit what a server had flushed when it stopped abnormally;
+                                                        with -endpoint also the present state of a volume in use
++  fs-stat [-gen N] [-fs-offset BYTES] [-fs-length BYTES] [-path PATH] VOLUME
++  fs-list [-gen N] [-fs-offset BYTES] [-fs-length BYTES] [-path PATH] VOLUME
++  fs-read [-gen N] [-fs-offset BYTES] [-fs-length BYTES] -path PATH [-offset BYTES] [-length BYTES] VOLUME
++                                                       read-only local ext2/ext4 selected filesystem view; read emits bytes
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
+   fork [-gen N] VOLUME                                 new volume that shares every block
+@@ -205350,7 +205354,10 @@
+ 	f := flag.NewFlagSet("volume "+cmd, flag.ExitOnError)
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), volUsage) }
+ 	dir := f.String("store", "./zeros3-data", "path to an offline store")
+-	var size, off, length volSizeFlag
++	var size, off, length, fsOff, fsLength volSizeFlag
++	fsPath := f.String("path", "/", "path within selected filesystem (links are not followed)")
++	f.Var(&fsOff, "fs-offset", "filesystem start byte in volume")
++	f.Var(&fsLength, "fs-length", "filesystem view bytes (zero: remaining volume)")
+ 	f.Var(&size, "size", "volume size")
+ 	f.Var(&off, "offset", "byte offset")
+ 	f.Var(&length, "length", "byte count")
+@@ -205392,7 +205399,7 @@
+ 		writes = true
+ 	case "import-diff":
+ 		writes, creates = true, *asVol == ""
+-	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "checkout", "changes", "export-diff":
++	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "checkout", "changes", "export-diff", "fs-stat", "fs-list", "fs-read":
+ 	default:
+ 		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
+ 		os.Exit(2)
+@@ -205401,10 +205408,14 @@
+ 		fmt.Fprintln(os.Stderr, volUsage)
+ 		os.Exit(2)
+ 	}
+-	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
++	va := volArgs{fsPath: *fsPath, fsOff: int64(fsOff), fsLength: int64(fsLength), gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+ 		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
+ 		from: *from, exact: *exact, overwrite: *overwrite, check: *check, workers: *workers, mbit: *mbit, vol: *asVol}
+ 	if *endpoint != "" {
++		if strings.HasPrefix(cmd, "fs-") {
++			volFail(extBad("filesystem view currently requires local store"))
++			return
++		}
+ 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+ 		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
+ 		return
+@@ -205449,6 +205460,8 @@
+ }
+ 
+ type volArgs struct {
++	fsPath            string
++	fsOff, fsLength   int64
+ 	gen, base, expect uint64
+ 	size, off, length int64
+ 	keep, minLive     int
+@@ -205525,6 +205538,8 @@
+ 			volPrint(gens)
+ 		}
+ 		return err
++	case "fs-stat", "fs-list", "fs-read":
++		return s.extFSCommand(cmd, arg, a)
+ 	case "read", "extents", "digest":
+ 		if cmd == "digest" {
+ 			sum, r, err := s.VolumeDigest(arg, a.gen)
+@@ -342978,3 +342993,463 @@
+ 	}
+ 	return nil
+ }
++
++// ModTime returns the represented ext inode's mtime, including ext4's
++// two epoch bits and nanoseconds. Other filesystem clocks are not part of
++// FileTree's metadata model.
++func (r ExtFSNode) ModTime() (time.Time, error) {
++	if len(r.raw) < 128 {
++		return time.Time{}, extBad("inode not loaded")
++	}
++	sec := int64(int32(extLE32(r.raw, 16)))
++	var ns uint32
++	if len(r.raw) >= 140 && extLE16(r.raw, 128) >= 12 {
++		extra := extLE32(r.raw, 136)
++		sec += int64(extra&3) << 32
++		ns = extra >> 2
++	}
++	if ns >= 1000000000 {
++		return time.Time{}, extBad("inode timestamp nanoseconds")
++	}
++	return time.Unix(sec, int64(ns)), nil
++}
++
++// Xattrs reads exact attribute names and binary values from the selected
++// inode only. It never applies an attribute to a host path.
++func (v *ExtFSView) Xattrs(n uint32) ([]FileTreeXattr, error) {
++	r, e := v.Inode(n)
++	if e != nil {
++		return nil, e
++	}
++	b := r.raw
++	out := map[string][]byte{}
++	parse := func(b []byte, at, base int, external bool) error {
++		var ranges []VolumeRange
++		var prevIndex, prevLen int = -1, -1
++		var prevName string
++		for {
++			if at < 0 || at+4 > len(b) {
++				return extBad("xattr entry terminator")
++			}
++			if extLE32(b, at) == 0 {
++				at += 4
++				break
++			}
++			if at+16 > len(b) {
++				return extBad("xattr entry header")
++			}
++			l, idx := int(b[at]), int(b[at+1])
++			off, sz := int(extLE16(b, at+2)), int64(extLE32(b, at+8))
++			if extLE32(b, at+4) != 0 {
++				return extBad("external attribute inode unsupported")
++			}
++			end := (at + 16 + l + 3) &^ 3
++			if end > len(b) {
++				return extBad("xattr entry extent")
++			}
++			raw := string(b[at+16 : at+16+l])
++			var prefix string
++			switch idx {
++			case 0:
++			case 1:
++				prefix = "user."
++			case 2:
++				prefix = "system.posix_acl_access"
++			case 3:
++				prefix = "system.posix_acl_default"
++			case 4:
++				prefix = "trusted."
++			case 6:
++				prefix = "security."
++			case 7:
++				prefix = "system."
++			case 8:
++				prefix = "system.richacl"
++			default:
++				return extBad("unknown xattr namespace")
++			}
++			if (idx == 2 || idx == 3 || idx == 8) && l != 0 || !ftXattrNameOK(prefix+raw) {
++				return extBad("xattr name")
++			}
++			if external && (idx < prevIndex || idx == prevIndex && (l < prevLen || l == prevLen && raw <= prevName)) {
++				return extBad("xattr name ordering")
++			}
++			prevIndex, prevLen, prevName = idx, l, raw
++			name := prefix + raw
++			if _, exists := out[name]; exists {
++				return extBad("duplicate xattr name")
++			}
++			if sz == 0 {
++				out[name] = []byte{}
++			} else {
++				start := int64(base) + int64(off)
++				if off%4 != 0 || start < 0 || start > int64(len(b)) || sz > int64(len(b))-start {
++					return extBad("xattr value extent")
++				}
++				out[name] = append([]byte(nil), b[start:start+sz]...)
++				ranges = append(ranges, VolumeRange{start, sz})
++			}
++			at = end
++		}
++		slices.SortFunc(ranges, func(a, b VolumeRange) int {
++			if x := cmp.Compare(a.Off, b.Off); x != 0 {
++				return x
++			}
++			return cmp.Compare(a.Len, b.Len)
++		})
++		edge := int64(at)
++		var prev VolumeRange
++		for i, x := range ranges {
++			if i > 0 && x == prev {
++				continue
++			}
++			if x.Off < edge {
++				return extBad("xattr overlapping values or entry table")
++			}
++			edge = x.Off + x.Len
++			prev = x
++		}
++		return nil
++	}
++	if len(b) > 128 {
++		extra := int(extLE16(b, 128))
++		if extra%4 != 0 || extra > len(b)-128 {
++			return nil, extBad("inode extra size")
++		}
++		at := 128 + extra
++		if at+4 <= len(b) && extLE32(b, at) == 0xea020000 {
++			if e = parse(b, at+4, at+4, false); e != nil {
++				return nil, e
++			}
++		}
++	}
++	acl := int64(extLE32(b, 104))
++	if v.inc&0x80 != 0 {
++		acl |= int64(extLE16(b, 118)) << 32
++	}
++	if acl != 0 {
++		x, e := v.blockRead(acl)
++		if e != nil {
++			return nil, e
++		}
++		if len(x) < 32 || extLE32(x, 0) != 0xea020000 || extLE32(x, 4) == 0 || extLE32(x, 8) != 1 || !bytes.Equal(x[20:32], make([]byte, 12)) {
++			return nil, extBad("xattr block header")
++		}
++		if v.checksum {
++			want := extLE32(x, 16)
++			clear(x[16:20])
++			var num [8]byte
++			binary.LittleEndian.PutUint64(num[:], uint64(acl))
++			got := extCRC(extCRC(v.seed, num[:]), x)
++			binary.LittleEndian.PutUint32(x[16:], want)
++			if got != want {
++				return nil, extBad("xattr block checksum")
++			}
++		}
++		if e = parse(x, 32, 0, true); e != nil {
++			return nil, e
++		}
++	}
++	names := make([]string, 0, len(out))
++	for name := range out {
++		names = append(names, name)
++	}
++	sort.Strings(names)
++	result := make([]FileTreeXattr, 0, len(names))
++	for _, name := range names {
++		result = append(result, FileTreeXattr{Name: name, Value: out[name]})
++	}
++	return result, nil
++}
++
++// ExtFSProjectionOptions selects a directory in one retained filesystem
++// generation. The output is a logical FileTree, not another filesystem
++// image: physical layout, filesystem allocation state, journal, ctime,
++// atime and birth time remain in the original volume.
++type ExtFSProjectionOptions struct {
++	Offset, Length int64
++	Path           string
++	Verify         bool // compare each staged unique regular file with the selected FS bytes before commit
++}
++type ExtFSProjectionResult struct {
++	Tree                                                                        string `json:"tree"`
++	Generation                                                                  uint64 `json:"generation"`
++	Volume                                                                      string `json:"source_volume"`
++	SourceGeneration                                                            uint64 `json:"source_generation"`
++	Path                                                                        string `json:"source_path"`
++	Files, Directories, Symlinks, Hardlinks, ExternalLinks, Xattrs              int64
++	LogicalBytes, DataMapped, HoleBytes, NamedBytes, CopiedBytes, VerifiedBytes int64
++}
++
++// A segmented visited bitmap avoids retaining a path for every single-link
++// inode. Only multiply-linked source inodes need a path after traversal.
++type extProjectionSeen map[uint32]*[128]uint64
++
++func (m extProjectionSeen) add(n uint32) bool {
++	k, i := n>>13, n&8191
++	a := m[k]
++	if a == nil {
++		a = new([128]uint64)
++		m[k] = a
++	}
++	bit := uint64(1) << uint(i&63)
++	old := a[i>>6]&bit != 0
++	a[i>>6] |= bit
++	return !old
++}
++
++type extProjectionLink struct {
++	path       string
++	want, seen uint16
++}
++
++func (s *Store) ProjectExtFS(volume string, gen uint64, o ExtFSProjectionOptions) (res ExtFSProjectionResult, err error) {
++	v, e := s.VolumeOpenExtFS(volume, gen, o.Offset, o.Length)
++	if e != nil {
++		return res, e
++	}
++	defer v.Close()
++	source := v.owner.Root()
++	if o.Path == "" {
++		o.Path = "/"
++	}
++	root, e := v.Lookup(o.Path)
++	if e != nil {
++		return res, e
++	}
++	if root.Mode&0xf000 != 0x4000 {
++		return res, extBad("projection source must be a directory")
++	}
++	t, e := s.fileTreeNew()
++	if e != nil {
++		return res, e
++	}
++	defer t.Close()
++	composer := t.composer()
++	in, e := composer.open(ComposeSource{Volume: source.Volume, Generation: source.Gen})
++	if e != nil {
++		return res, e
++	}
++	res.Volume, res.SourceGeneration, res.Path = source.Volume, source.Gen, o.Path
++	directories := extProjectionSeen{}
++	single := extProjectionSeen{}
++	links := map[uint32]*extProjectionLink{}
++	var verifyA, verifyB []byte
++	attrs := func(path string, n ExtFSNode) error {
++		mode, uid, gid := uint32(n.Mode)&0o7777, n.UID, n.GID
++		mtime, e := n.ModTime()
++		if e != nil {
++			return e
++		}
++		if e = t.SetAttr(path, FileTreeAttr{Mode: &mode, UID: &uid, GID: &gid, Mtime: &mtime}); e != nil {
++			return e
++		}
++		xa, e := v.Xattrs(n.Inode)
++		if e != nil {
++			return e
++		}
++		for _, x := range xa {
++			if e = t.SetXattr(path, x.Name, x.Value); e != nil {
++				return e
++			}
++			res.Xattrs++
++		}
++		return nil
++	}
++	var walk func(string, ExtFSNode) error
++	walk = func(path string, n ExtFSNode) error {
++		kind := n.Mode & 0xf000
++		if kind == 0x4000 {
++			if !directories.add(n.Inode) {
++				return extBad("directory cycle or alias in source projection")
++			}
++			if path != "/" {
++				if e := t.Mkdir(path, uint32(n.Mode)&0o7777); e != nil {
++					return e
++				}
++			}
++			res.Directories++
++			if e := v.ListDir(n.Inode, func(x ExtFSEntry) error { return walk(strings.TrimSuffix(path, "/")+"/"+string(x.Name), x.Node) }); e != nil {
++				return e
++			}
++			return attrs(path, n)
++		}
++		if n.Links > 1 {
++			if x := links[n.Inode]; x != nil {
++				if x.seen >= x.want || x.want != n.Links {
++					return extBad("inconsistent source link count")
++				}
++				if e := t.Link(x.path, path); e != nil {
++					return e
++				}
++				x.seen++
++				res.Hardlinks++
++				return nil
++			}
++			links[n.Inode] = &extProjectionLink{path, n.Links, 1}
++		} else if !single.add(n.Inode) {
++			return extBad("duplicate single-link source inode")
++		}
++		switch kind {
++		case 0xa000:
++			if n.Size <= 0 || n.Size > ftMaxTarget {
++				return extBad("symlink target outside FileTree representation")
++			}
++			b := make([]byte, n.Size)
++			if _, e := v.readNodeAt(n, b, 0); e != nil {
++				return e
++			}
++			if e := t.Symlink(string(b), path); e != nil {
++				return e
++			}
++			res.Symlinks++
++			return attrs(path, n)
++		case 0x8000:
++			h, e := t.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, uint32(n.Mode)&0o7777)
++			if e != nil {
++				return e
++			}
++			project := func() error {
++				if e := h.Truncate(n.Size); e != nil {
++					return e
++				}
++				if n.Size > 0 {
++					if e := v.mapRange(n, 0, (n.Size+v.block-1)/v.block, func(k, count, phys int64, zero bool) error {
++						for i := int64(0); i < count; i++ {
++							if e := v.dataBlock(phys + i); e != nil {
++								return e
++							}
++						}
++						at := k * v.block
++						length := min(count*v.block, n.Size-at)
++						if length <= 0 || zero {
++							return nil
++						}
++						if e := composer.place(h, at, in, v.offset+phys*v.block, length, nil); e != nil {
++							return e
++						}
++						res.DataMapped += length
++						return nil
++					}); e != nil {
++						return e
++					}
++				}
++				if o.Verify && n.Size > 0 {
++					if len(verifyA) == 0 {
++						verifyA = make([]byte, 1<<20)
++						verifyB = make([]byte, 1<<20)
++					}
++					for at := int64(0); at < n.Size; {
++						z := min(int64(len(verifyA)), n.Size-at)
++						a, b := verifyA[:z], verifyB[:z]
++						if _, e := v.readNodeAt(n, a, at); e != nil {
++							return e
++						}
++						got, e := h.ReadAt(b, at)
++						if e != nil || int64(got) != z {
++							return cmp.Or(e, io.ErrUnexpectedEOF)
++						}
++						if !bytes.Equal(a, b) {
++							return extBad("staged projection bytes differ")
++						}
++						res.VerifiedBytes += z
++						at += z
++					}
++				}
++				return nil
++			}
++			e = project()
++			e = cmp.Or(e, h.Close())
++			if e != nil {
++				return e
++			}
++			res.Files++
++			res.LogicalBytes += n.Size
++			return attrs(path, n)
++		default:
++			return extBad("unsupported projection inode type")
++		}
++	}
++	if e = walk("/", root); e != nil {
++		return res, e
++	}
++	for _, l := range links {
++		res.ExternalLinks += int64(l.want - l.seen)
++	}
++	if o.Path == "/" && res.ExternalLinks != 0 {
++		return res, extBad("source filesystem link counts do not close")
++	}
++	res.HoleBytes = res.LogicalBytes - res.DataMapped
++	res.NamedBytes, res.CopiedBytes = composer.named, composer.copied
++	// The only tree publication. Any earlier failure closes the uncommitted
++	// writer, holding the exact source generations through this boundary.
++	out, e := t.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Tree, res.Generation = out.Tree, out.Gen
++	return res, nil
++}
++
++// extFSCommand exposes the retained local filesystem view without mounting
++// it or interpreting filesystem names as host-side output paths.
++func (s *Store) extFSCommand(cmd, id string, a volArgs) error {
++	v, e := s.VolumeOpenExtFS(id, a.gen, a.fsOff, a.fsLength)
++	if e != nil {
++		return e
++	}
++	defer v.Close()
++	n, e := v.Lookup(a.fsPath)
++	if e != nil {
++		return e
++	}
++	root := v.owner.Root()
++	enc := json.NewEncoder(os.Stdout)
++	switch cmd {
++	case "fs-stat":
++		return enc.Encode(map[string]any{"volume": root.Volume, "generation": root.Gen, "filesystem_offset": a.fsOff, "filesystem_length": v.size, "checksum_metadata": v.checksum, "node": n})
++	case "fs-list":
++		return v.ListDir(n.Inode, func(x ExtFSEntry) error {
++			record := map[string]any{"volume": root.Volume, "generation": root.Gen, "name_bytes": x.Name, "node": x.Node}
++			if utf8.Valid(x.Name) {
++				record["name"] = string(x.Name)
++			}
++			return enc.Encode(record)
++		})
++	case "fs-read":
++		if n.Mode&0xf000 == 0x4000 {
++			return extBad("fs-read requires a regular file or link target")
++		}
++		if a.off < 0 || a.off > n.Size || a.length < 0 {
++			return extBad("file read range")
++		}
++		length := a.length
++		if length == 0 {
++			length = n.Size - a.off
++		}
++		if length > n.Size-a.off {
++			return extBad("file read range")
++		}
++		b := make([]byte, min(int64(1<<20), length))
++		for at := int64(0); at < length; {
++			z := min(int64(len(b)), length-at)
++			got, e := v.readNodeAt(n, b[:z], a.off+at)
++			if e != nil {
++				return e
++			}
++			if int64(got) != z {
++				return io.ErrUnexpectedEOF
++			}
++			w, e := os.Stdout.Write(b[:got])
++			if e != nil {
++				return e
++			}
++			if w != got {
++				return io.ErrShortWrite
++			}
++			at += z
++		}
++		return nil
++	}
++	return extBad("unknown filesystem command")
++}
