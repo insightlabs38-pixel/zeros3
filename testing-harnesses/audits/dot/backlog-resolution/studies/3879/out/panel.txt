@@ -1,0 +1,86 @@
+=== RUN   TestBacklogNativeExplicitRangeProof3879
+    regression_test.go:147: actual native range proof files=5 scopes=302 requested=35749 wire=3243825 empty=257 ordered exact budget and independent source-retired verification
+--- PASS: TestBacklogNativeExplicitRangeProof3879 (2.31s)
+=== RUN   TestBacklogNativeParquetIncrementalProof3839
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=0 columns=128 requested=19177 rooted proof=90950 map=14657 wholeCAS=75976 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=0 columns=4 requested=447 rooted proof=90950 map=14657 wholeCAS=75976 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=0 columns=8 requested=1395 rooted proof=90950 map=14657 wholeCAS=75976 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=32 columns=128 requested=14746 rooted proof=109347 map=14657 wholeCAS=94373 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=32 columns=4 requested=454 rooted proof=109347 map=14657 wholeCAS=94373 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=32 columns=8 requested=975 rooted proof=109347 map=14657 wholeCAS=94373 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=64 columns=128 requested=15590 rooted proof=146452 map=14657 wholeCAS=131478 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=64 columns=4 requested=512 rooted proof=146452 map=14657 wholeCAS=131478 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=64 columns=8 requested=1076 rooted proof=146452 map=14657 wholeCAS=131478 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=96 columns=128 requested=13781 rooted proof=148098 map=14657 wholeCAS=133124 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=96 columns=4 requested=467 rooted proof=148098 map=14657 wholeCAS=133124 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=96 columns=8 requested=872 rooted proof=148098 map=14657 wholeCAS=133124 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=127 columns=128 requested=13510 rooted proof=194995 map=14657 wholeCAS=179985 entries=3
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=127 columns=4 requested=478 rooted proof=194995 map=14657 wholeCAS=179985 entries=3
+    stock_oracle_test.go:413: actual file=cols128-rg16-mixed.parquet group=127 columns=8 requested=713 rooted proof=113793 map=14657 wholeCAS=98819 entries=2
+    stock_oracle_test.go:461: actual incremental file=cols128-rg16-mixed.parquet queries=15 full=1988324 empty/64KiB/1MiB/4MiB/unlimited=[1988324 1782622 633520 633520 633520] retained=[0 14657 629593 629593 629593]
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=0 columns=128 requested=20277 rooted proof=98157 map=14657 wholeCAS=83183 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=0 columns=4 requested=471 rooted proof=98157 map=14657 wholeCAS=83183 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=0 columns=8 requested=1419 rooted proof=98157 map=14657 wholeCAS=83183 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=32 columns=128 requested=15935 rooted proof=277118 map=14657 wholeCAS=262144 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=32 columns=4 requested=473 rooted proof=277118 map=14657 wholeCAS=262144 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=32 columns=8 requested=1081 rooted proof=277118 map=14657 wholeCAS=262144 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=64 columns=128 requested=16630 rooted proof=155261 map=14657 wholeCAS=140287 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=64 columns=4 requested=531 rooted proof=155261 map=14657 wholeCAS=140287 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=64 columns=8 requested=1163 rooted proof=155261 map=14657 wholeCAS=140287 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=96 columns=128 requested=14835 rooted proof=158187 map=14657 wholeCAS=143213 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=96 columns=4 requested=486 rooted proof=158187 map=14657 wholeCAS=143213 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=96 columns=8 requested=946 rooted proof=158187 map=14657 wholeCAS=143213 entries=2
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=127 columns=128 requested=14492 rooted proof=277380 map=14657 wholeCAS=262370 entries=3
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=127 columns=4 requested=498 rooted proof=277380 map=14657 wholeCAS=262370 entries=3
+    stock_oracle_test.go:413: actual file=cols128-rg16-dict.parquet group=127 columns=8 requested=814 rooted proof=121550 map=14657 wholeCAS=106576 entries=2
+    stock_oracle_test.go:461: actual incremental file=cols128-rg16-dict.parquet queries=15 full=2742479 empty/64KiB/1MiB/4MiB/unlimited=[2742479 2536777 909781 909781 909781] retained=[0 14657 905854 905854 905854]
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=0 columns=256 requested=36589 rooted proof=153658 map=14657 wholeCAS=138684 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=0 columns=4 requested=598 rooted proof=153658 map=14657 wholeCAS=138684 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=0 columns=8 requested=1224 rooted proof=153658 map=14657 wholeCAS=138684 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=32 columns=256 requested=29577 rooted proof=144822 map=14657 wholeCAS=129848 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=32 columns=4 requested=477 rooted proof=144822 map=14657 wholeCAS=129848 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=32 columns=8 requested=1000 rooted proof=144822 map=14657 wholeCAS=129848 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=64 columns=256 requested=30609 rooted proof=246654 map=14657 wholeCAS=231680 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=64 columns=4 requested=533 rooted proof=246654 map=14657 wholeCAS=231680 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=64 columns=8 requested=858 rooted proof=246654 map=14657 wholeCAS=231680 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=96 columns=256 requested=27582 rooted proof=52798 map=14657 wholeCAS=37788 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=96 columns=4 requested=500 rooted proof=52798 map=14657 wholeCAS=37788 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=96 columns=8 requested=812 rooted proof=52798 map=14657 wholeCAS=37788 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=127 columns=256 requested=28776 rooted proof=255459 map=14657 wholeCAS=240485 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=127 columns=4 requested=484 rooted proof=255459 map=14657 wholeCAS=240485 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-mixed.parquet group=127 columns=8 requested=941 rooted proof=255459 map=14657 wholeCAS=240485 entries=2
+    stock_oracle_test.go:461: actual incremental file=cols256-rg16-mixed.parquet queries=15 full=2560173 empty/64KiB/1MiB/4MiB/unlimited=[2560173 2278751 797069 797069 797069] retained=[0 52445 793142 793142 793142]
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=0 columns=256 requested=38718 rooted proof=165236 map=14657 wholeCAS=150262 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=0 columns=4 requested=622 rooted proof=165236 map=14657 wholeCAS=150262 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=0 columns=8 requested=1299 rooted proof=165236 map=14657 wholeCAS=150262 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=32 columns=256 requested=31891 rooted proof=136048 map=14657 wholeCAS=121074 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=32 columns=4 requested=491 rooted proof=136048 map=14657 wholeCAS=121074 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=32 columns=8 requested=1062 rooted proof=136048 map=14657 wholeCAS=121074 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=64 columns=256 requested=32490 rooted proof=118737 map=14657 wholeCAS=103763 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=64 columns=4 requested=545 rooted proof=118737 map=14657 wholeCAS=103763 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=64 columns=8 requested=950 rooted proof=118737 map=14657 wholeCAS=103763 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=96 columns=256 requested=29770 rooted proof=55788 map=14657 wholeCAS=40778 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=96 columns=4 requested=519 rooted proof=55788 map=14657 wholeCAS=40778 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=96 columns=8 requested=944 rooted proof=55788 map=14657 wholeCAS=40778 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=127 columns=256 requested=30843 rooted proof=121885 map=14657 wholeCAS=106911 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=127 columns=4 requested=502 rooted proof=121885 map=14657 wholeCAS=106911 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg16-dict.parquet group=127 columns=8 requested=965 rooted proof=121885 map=14657 wholeCAS=106911 entries=2
+    stock_oracle_test.go:461: actual incremental file=cols256-rg16-dict.parquet queries=15 full=1793082 empty/64KiB/1MiB/4MiB/unlimited=[1793082 1505680 541372 541372 541372] retained=[0 55435 537445 537445 537445]
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=0 columns=256 requested=24607 rooted proof=50895 map=14657 wholeCAS=35921 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=0 columns=4 requested=415 rooted proof=50895 map=14657 wholeCAS=35921 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=0 columns=8 requested=716 rooted proof=50895 map=14657 wholeCAS=35921 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=64 columns=256 requested=21083 rooted proof=138001 map=14657 wholeCAS=123027 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=64 columns=4 requested=342 rooted proof=138001 map=14657 wholeCAS=123027 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=64 columns=8 requested=629 rooted proof=138001 map=14657 wholeCAS=123027 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=128 columns=256 requested=21496 rooted proof=110971 map=14657 wholeCAS=95997 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=128 columns=4 requested=373 rooted proof=110971 map=14657 wholeCAS=95997 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=128 columns=8 requested=573 rooted proof=110971 map=14657 wholeCAS=95997 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=192 columns=256 requested=20495 rooted proof=64661 map=14657 wholeCAS=49651 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=192 columns=4 requested=380 rooted proof=64661 map=14657 wholeCAS=49651 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=192 columns=8 requested=648 rooted proof=64661 map=14657 wholeCAS=49651 entries=3
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=255 columns=256 requested=20936 rooted proof=116778 map=14657 wholeCAS=101804 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=255 columns=4 requested=362 rooted proof=116778 map=14657 wholeCAS=101804 entries=2
+    stock_oracle_test.go:413: actual file=cols256-rg8-mixed.parquet group=255 columns=8 requested=701 rooted proof=116778 map=14657 wholeCAS=101804 entries=2
+    stock_oracle_test.go:461: actual incremental file=cols256-rg8-mixed.parquet queries=15 full=1443918 empty/64KiB/1MiB/4MiB/unlimited=[1443918 1066856 424984 424984 424984] retained=[0 64308 421057 421057 421057]
+--- PASS: TestBacklogNativeParquetIncrementalProof3839 (3.42s)
+PASS
