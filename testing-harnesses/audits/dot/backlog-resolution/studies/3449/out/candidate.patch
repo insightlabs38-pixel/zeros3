@@ -1,0 +1,649 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ee1fe2e4689cebe7928806feef3eca322ad833e1589b74f620ddeb3011dd6ddf"
++const rgProducerSource = "4f3d332a774401e7718b746000247539b134c5ac296eea4a7b0e11d7d8dca6ee"
+ 
+ // END rgProducerSource
+ 
+@@ -342823,5 +342823,637 @@
+ 	if n < int64(len(p)) {
+ 		return int(n), io.EOF
+ 	}
++	return int(n), nil
++}
++
++// ExFATView is a read-only selected exFAT 1.00 single-FAT view. Allocation
++// bitmap and volume-specific upcase mappings are authoritative; FAT chains
++// are used only when the stream requires them. A retained VolumeReader
++// pins the source. This does not authenticate a foreign filesystem.
++type ExFATView struct {
++	r                                                   io.ReaderAt
++	owner                                               *VolumeReader
++	offset, size, sector, cluster, fat, fatLength, heap int64
++	clusters, root                                      uint32
++	rootRuns, bitmapRuns                                []FATRun
++	bitmapLength                                        int64
++	upcase                                              [65536]uint16
++	mu                                                  sync.Mutex
++	pages                                               map[int64][]byte
++}
++type ExFATNode struct {
++	Name                                                                                          string
++	Attributes                                                                                    uint16
++	FirstCluster                                                                                  uint32
++	Size, ValidSize                                                                               int64
++	Flags                                                                                         byte
++	NameHash, SetChecksum                                                                         uint16
++	Creation, Modification, Access                                                                uint32
++	CreationTenths, ModificationTenths, CreationUTCOffset, ModificationUTCOffset, AccessUTCOffset byte
++	Directory                                                                                     bool
++	Root                                                                                          bool
++}
++type ExFATFile struct {
++	v    *ExFATView
++	node ExFATNode
++	runs []FATRun
++}
++
++func exfatBad(s string) error { return fmt.Errorf("exFAT: %s", s) }
++func exfatSum32(b []byte, boot bool) uint32 {
++	var sum uint32
++	for i, x := range b {
++		if boot && (i == 106 || i == 107 || i == 112) {
++			continue
++		}
++		sum = bits.RotateLeft32(sum, -1) + uint32(x)
++	}
++	return sum
++}
++func exfatSum16(b []byte, set bool) uint16 {
++	var sum uint16
++	for i, x := range b {
++		if set && (i == 2 || i == 3) {
++			continue
++		}
++		sum = bits.RotateLeft16(sum, -1) + uint16(x)
++	}
++	return sum
++}
++func (v *ExFATView) read(p []byte, off int64) error {
++	if off < 0 || off > v.size || int64(len(p)) > v.size-off {
++		return exfatBad("outside selected volume")
++	}
++	n, e := v.r.ReadAt(p, v.offset+off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func (v *ExFATView) clusterOff(n uint32) (int64, error) {
++	if n < 2 || uint64(n) > uint64(v.clusters)+1 {
++		return 0, exfatBad("cluster outside heap")
++	}
++	return v.heap + int64(n-2)*v.cluster, nil
++}
++func (v *ExFATView) page(at int64) ([]byte, int64, error) {
++	const n = int64(4096)
++	start := at / n * n
++	v.mu.Lock()
++	b := v.pages[start]
++	v.mu.Unlock()
++	if b != nil {
++		return b, start, nil
++	}
++	if start < 0 || start >= v.size {
++		return nil, 0, exfatBad("page outside volume")
++	}
++	b = make([]byte, min(n, v.size-start))
++	if e := v.read(b, start); e != nil {
++		return nil, 0, e
++	}
++	v.mu.Lock()
++	if len(v.pages) >= 64 {
++		clear(v.pages)
++	}
++	v.pages[start] = b
++	v.mu.Unlock()
++	return b, start, nil
++}
++func (v *ExFATView) chain(start uint32) ([]FATRun, int64, error) {
++	if start == 0 {
++		return nil, 0, nil
++	}
++	var runs []FATRun
++	var count int64
++	seen := map[uint32]*[128]uint64{}
++	for n := start; ; {
++		if _, e := v.clusterOff(n); e != nil {
++			return nil, 0, e
++		}
++		k, i := n>>13, n&8191
++		a := seen[k]
++		if a == nil {
++			a = new([128]uint64)
++			seen[k] = a
++		}
++		bit := uint64(1) << uint(i&63)
++		if a[i>>6]&bit != 0 {
++			return nil, 0, exfatBad("cyclic FAT chain")
++		}
++		a[i>>6] |= bit
++		if j := len(runs) - 1; j >= 0 && runs[j].First+runs[j].Count == n {
++			runs[j].Count++
++		} else {
++			runs = append(runs, FATRun{Logical: count * v.cluster, First: n, Count: 1})
++		}
++		count++
++		at := v.fat + int64(n)*4
++		if at > v.fat+v.fatLength-4 {
++			return nil, 0, exfatBad("FAT extent")
++		}
++		b, o, e := v.page(at)
++		if e != nil {
++			return nil, 0, e
++		}
++		if at-o > int64(len(b))-4 {
++			return nil, 0, exfatBad("FAT entry boundary")
++		}
++		next := binary.LittleEndian.Uint32(b[at-o:])
++		if next == 0xffffffff {
++			return runs, count, nil
++		}
++		n = next
++	}
++}
++func (v *ExFATView) readRuns(runs []FATRun, p []byte, off int64) error {
++	if off < 0 || int64(len(p)) > math.MaxInt64-off {
++		return exfatBad("stream offset")
++	}
++	end := off + int64(len(p))
++	at := off
++	i := sort.Search(len(runs), func(i int) bool { return runs[i].Logical+int64(runs[i].Count)*v.cluster > off })
++	for ; i < len(runs) && at < end; i++ {
++		r := runs[i]
++		if at < r.Logical {
++			return exfatBad("stream gap")
++		}
++		hi := min(end, r.Logical+int64(r.Count)*v.cluster)
++		phys, e := v.clusterOff(r.First)
++		if e != nil {
++			return e
++		}
++		if e = v.read(p[at-off:hi-off], phys+at-r.Logical); e != nil {
++			return e
++		}
++		at = hi
++	}
++	if at != end {
++		return io.ErrUnexpectedEOF
++	}
++	return nil
++}
++func (v *ExFATView) allocated(n uint32) error {
++	if _, e := v.clusterOff(n); e != nil {
++		return e
++	}
++	byteAt := int64(n-2) / 8
++	if byteAt >= v.bitmapLength {
++		return exfatBad("bitmap bounds")
++	}
++	i := sort.Search(len(v.bitmapRuns), func(i int) bool { return v.bitmapRuns[i].Logical+int64(v.bitmapRuns[i].Count)*v.cluster > byteAt })
++	if i == len(v.bitmapRuns) {
++		return exfatBad("bitmap stream gap")
++	}
++	r := v.bitmapRuns[i]
++	if byteAt < r.Logical {
++		return exfatBad("bitmap stream gap")
++	}
++	off, e := v.clusterOff(r.First)
++	if e != nil {
++		return e
++	}
++	off += byteAt - r.Logical
++	b, start, e := v.page(off)
++	if e != nil {
++		return e
++	}
++	if b[off-start]&(1<<uint((n-2)&7)) == 0 {
++		return exfatBad("unallocated selected cluster")
++	}
++	return nil
++}
++func (v *ExFATView) checkRuns(runs []FATRun) error {
++	for _, r := range runs {
++		for i := uint32(0); i < r.Count; i++ {
++			if e := v.allocated(r.First + i); e != nil {
++				return e
++			}
++		}
++	}
++	return nil
++}
++func (v *ExFATView) runs(n ExFATNode) ([]FATRun, error) {
++	if n.Root {
++		return v.rootRuns, nil
++	}
++	if n.Size < 0 || n.ValidSize < 0 || n.ValidSize > n.Size {
++		return nil, exfatBad("stream lengths")
++	}
++	need := n.Size / v.cluster
++	if n.Size%v.cluster != 0 {
++		need++
++	}
++	if need == 0 {
++		if n.FirstCluster != 0 {
++			return nil, exfatBad("empty stream cluster")
++		}
++		return nil, nil
++	}
++	if need > int64(v.clusters) {
++		return nil, exfatBad("stream exceeds heap")
++	}
++	var runs []FATRun
++	if n.Flags&2 != 0 {
++		if _, e := v.clusterOff(n.FirstCluster); e != nil {
++			return nil, e
++		}
++		if uint64(n.FirstCluster)+uint64(need)-1 > uint64(v.clusters)+1 {
++			return nil, exfatBad("contiguous stream exceeds heap")
++		}
++		runs = []FATRun{{Logical: 0, First: n.FirstCluster, Count: uint32(need)}}
++	} else {
++		var count int64
++		var e error
++		runs, count, e = v.chain(n.FirstCluster)
++		if e != nil {
++			return nil, e
++		}
++		if count != need {
++			return nil, exfatBad("FAT chain length differs from stream")
++		}
++	}
++	if e := v.checkRuns(runs); e != nil {
++		return nil, e
++	}
++	return runs, nil
++}
++
++// Walk 32-byte directory slots using a bounded logical page, allowing an
++// entry set to cross a cluster or page without treating physical adjacency
++// as a logical directory boundary.
++func (v *ExFATView) slots(runs []FATRun, length int64, fn func([]byte) error) error {
++	const batch = int64(4096)
++	buf := make([]byte, batch)
++	for at := int64(0); at < length; {
++		k := min(batch, length-at)
++		if k%32 != 0 {
++			return exfatBad("directory extent alignment")
++		}
++		if e := v.readRuns(runs, buf[:k], at); e != nil {
++			return e
++		}
++		for j := int64(0); j < k; j += 32 {
++			e := fn(buf[j : j+32])
++			if e == io.EOF {
++				return nil
++			}
++			if e != nil {
++				return e
++			}
++		}
++		at += k
++	}
++	return nil
++}
++func OpenExFAT(r io.ReaderAt, size, offset, length int64) (*ExFATView, error) {
++	if r == nil || size < 0 || offset < 0 || offset > size {
++		return nil, exfatBad("source geometry")
++	}
++	if length == 0 {
++		length = size - offset
++	}
++	if length < 512 || length > size-offset {
++		return nil, exfatBad("view geometry")
++	}
++	v := &ExFATView{r: r, offset: offset, size: length, pages: map[int64][]byte{}}
++	b := make([]byte, 512)
++	if e := v.read(b, 0); e != nil {
++		return nil, e
++	}
++	if string(b[3:11]) != "EXFAT   " || b[510] != 0x55 || b[511] != 0xaa || b[108] < 9 || b[108] > 12 || int(b[108])+int(b[109]) > 25 || b[110] != 1 || fat16(b, 104) != 0x100 || fat16(b, 106)&7 != 0 {
++		return nil, exfatBad("single-FAT clean boot profile")
++	}
++	for _, z := range b[11:64] {
++		if z != 0 {
++			return nil, exfatBad("must-be-zero boot region")
++		}
++	}
++	v.sector = int64(1) << b[108]
++	v.cluster = v.sector * (int64(1) << b[109])
++	vol := binary.LittleEndian.Uint64(b[72:])
++	if vol > uint64(length/v.sector) || vol < 24 {
++		return nil, exfatBad("volume length")
++	}
++	v.size = int64(vol) * v.sector
++	v.fat = int64(fat32(b, 80)) * v.sector
++	v.fatLength = int64(fat32(b, 84)) * v.sector
++	v.heap = int64(fat32(b, 88)) * v.sector
++	v.clusters = fat32(b, 92)
++	v.root = fat32(b, 96)
++	if v.clusters == 0 || v.clusters > 0xfffffff5 || v.fat < 24*v.sector || v.fatLength < (int64(v.clusters)+2)*4 || v.fat > v.size || v.fatLength > v.size-v.fat || v.heap < v.fat+v.fatLength || v.heap > v.size || int64(v.clusters) > (v.size-v.heap)/v.cluster {
++		return nil, exfatBad("FAT and heap geometry")
++	}
++	boot := make([]byte, 12*v.sector)
++	var primary []byte
++	for i := int64(0); i < 2; i++ {
++		if e := v.read(boot, i*12*v.sector); e != nil {
++			return nil, e
++		}
++		sum := exfatSum32(boot[:11*v.sector], true)
++		for j := 11 * v.sector; j < int64(len(boot)); j += 4 {
++			if binary.LittleEndian.Uint32(boot[j:]) != sum {
++				return nil, exfatBad("boot-region checksum")
++			}
++		}
++		if i == 0 {
++			primary = append([]byte(nil), boot[:120]...)
++		} else {
++			for j := 0; j < 120; j++ {
++				if j != 106 && j != 107 && j != 112 && primary[j] != boot[j] {
++					return nil, exfatBad("backup boot geometry differs")
++				}
++			}
++		}
++	}
++	roots, count, e := v.chain(v.root)
++	if e != nil {
++		return nil, e
++	}
++	v.rootRuns = roots
++	var bitmap, up []byte
++	if e = v.slots(roots, count*v.cluster, func(e []byte) error {
++		switch e[0] {
++		case 0:
++			return io.EOF
++		case 0x81:
++			if bitmap != nil || e[1] != 0 {
++				return exfatBad("allocation bitmap identity")
++			}
++			bitmap = append([]byte(nil), e...)
++		case 0x82:
++			if up != nil {
++				return exfatBad("duplicate upcase table")
++			}
++			up = append([]byte(nil), e...)
++		}
++		return nil
++	}); e != nil {
++		return nil, e
++	}
++	if bitmap == nil || up == nil {
++		return nil, exfatBad("required allocation metadata")
++	}
++	bl, ul := binary.LittleEndian.Uint64(bitmap[24:]), binary.LittleEndian.Uint64(up[24:])
++	if bl < uint64((int64(v.clusters)+7)/8) || bl > uint64(v.size) || ul == 0 || ul > 262144 || ul%2 != 0 {
++		return nil, exfatBad("allocation metadata lengths")
++	}
++	v.bitmapLength = int64(bl)
++	var bc, uc int64
++	v.bitmapRuns, bc, e = v.chain(fat32(bitmap, 20))
++	if e != nil {
++		return nil, e
++	}
++	ur, uc, e := v.chain(fat32(up, 20))
++	if e != nil {
++		return nil, e
++	}
++	if bc != (int64(bl)+v.cluster-1)/v.cluster || uc != (int64(ul)+v.cluster-1)/v.cluster {
++		return nil, exfatBad("allocation metadata chain length")
++	}
++	for _, rr := range [][]FATRun{roots, v.bitmapRuns, ur} {
++		if e = v.checkRuns(rr); e != nil {
++			return nil, e
++		}
++	}
++	raw := make([]byte, int(ul))
++	if e = v.readRuns(ur, raw, 0); e != nil {
++		return nil, e
++	}
++	if exfatSum32(raw, false) != fat32(up, 4) {
++		return nil, exfatBad("upcase table checksum")
++	}
++	n := 0
++	for i := 0; i < len(raw); i += 2 {
++		w := fat16(raw, i)
++		if w == 0xffff && n < 65535 {
++			if i+2 >= len(raw) {
++				return nil, exfatBad("upcase identity run")
++			}
++			i += 2
++			count := int(fat16(raw, i))
++			if count <= 0 || count > 65536-n {
++				return nil, exfatBad("upcase identity range")
++			}
++			for j := 0; j < count; j++ {
++				v.upcase[n] = uint16(n)
++				n++
++			}
++		} else {
++			if n >= 65536 {
++				return nil, exfatBad("upcase table overflow")
++			}
++			v.upcase[n] = w
++			n++
++		}
++	}
++	if n != 65536 {
++		return nil, exfatBad("upcase table extent")
++	}
++	for i := 0; i < 128; i++ {
++		want := uint16(i)
++		if i >= 97 && i <= 122 {
++			want -= 32
++		}
++		if v.upcase[i] != want {
++			return nil, exfatBad("mandatory upcase mapping")
++		}
++	}
++	return v, nil
++}
++func (s *Store) VolumeOpenExFAT(id string, gen uint64, offset, length int64) (*ExFATView, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	v, e := OpenExFAT(r, r.Size(), offset, length)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.owner = r
++	return v, nil
++}
++func (v *ExFATView) Close() error {
++	if v.owner != nil {
++		return v.owner.Close()
++	}
++	return nil
++}
++func (v *ExFATView) Root() ExFATNode {
++	var length int64
++	for _, r := range v.rootRuns {
++		length += int64(r.Count) * v.cluster
++	}
++	return ExFATNode{Directory: true, Root: true, FirstCluster: v.root, Size: length, ValidSize: length}
++}
++func (v *ExFATView) nameHash(words []uint16) uint16 {
++	var h uint16
++	for _, w := range words {
++		w = v.upcase[w]
++		h = bits.RotateLeft16(h, -1) + uint16(byte(w))
++		h = bits.RotateLeft16(h, -1) + uint16(byte(w>>8))
++	}
++	return h
++}
++func (v *ExFATView) equalName(a, b string) bool {
++	x, y := utf16.Encode([]rune(a)), utf16.Encode([]rune(b))
++	if len(x) != len(y) {
++		return false
++	}
++	for i, w := range x {
++		if v.upcase[w] != v.upcase[y[i]] {
++			return false
++		}
++	}
++	return true
++}
++func (v *ExFATView) ListDir(dir ExFATNode, fn func(ExFATNode) error) error {
++	if !dir.Directory || dir.ValidSize != dir.Size || dir.Size > 256<<20 {
++		return exfatBad("invalid directory")
++	}
++	rr, e := v.runs(dir)
++	if e != nil {
++		return e
++	}
++	var group []byte
++	pending := 0
++	e = v.slots(rr, dir.Size, func(b []byte) error {
++		if pending > 0 {
++			group = append(group, b...)
++			pending--
++			if pending > 0 {
++				return nil
++			}
++			p, s := group[:32], group[32:64]
++			if exfatSum16(group, true) != fat16(p, 2) || s[0] != 0xc0 || s[1]&^byte(3) != 0 || s[1]&1 == 0 {
++				return exfatBad("file set checksum or stream profile")
++			}
++			ln := int(s[3])
++			if ln == 0 || len(group) != (2+(ln+14)/15)*32 {
++				return exfatBad("file name entry count")
++			}
++			words := make([]uint16, 0, ln)
++			for k := 64; k < len(group); k += 32 {
++				if group[k] != 0xc1 || group[k+1] != 0 {
++					return exfatBad("unsupported secondary directory entry")
++				}
++				for j := 2; j < 32 && len(words) < ln; j += 2 {
++					words = append(words, fat16(group, k+j))
++				}
++			}
++			name, e := fatUTF16(words)
++			if e != nil {
++				return e
++			}
++			if v.nameHash(words) != fat16(s, 4) {
++				return exfatBad("file name hash")
++			}
++			size, valid := binary.LittleEndian.Uint64(s[24:]), binary.LittleEndian.Uint64(s[8:])
++			if size > math.MaxInt64 || valid > size {
++				return exfatBad("stream size")
++			}
++			n := ExFATNode{Name: name, Attributes: fat16(p, 4), FirstCluster: fat32(s, 20), Size: int64(size), ValidSize: int64(valid), Flags: s[1], NameHash: fat16(s, 4), SetChecksum: fat16(p, 2), Creation: fat32(p, 8), Modification: fat32(p, 12), Access: fat32(p, 16), CreationTenths: p[20], ModificationTenths: p[21], CreationUTCOffset: p[22], ModificationUTCOffset: p[23], AccessUTCOffset: p[24]}
++			n.Directory = n.Attributes&16 != 0
++			return fn(n)
++		}
++		switch b[0] {
++		case 0:
++			return io.EOF
++		case 0x85:
++			pending = int(b[1])
++			if pending < 2 || pending > 18 {
++				return exfatBad("secondary count")
++			}
++			group = append(group[:0], b...)
++		case 0x81, 0x82, 0x83:
++			if !dir.Root {
++				return exfatBad("root-only metadata")
++			}
++		default:
++			if b[0]&0x80 != 0 && b[0]&0x20 == 0 {
++				return exfatBad("unknown critical directory entry")
++			}
++		}
++		return nil
++	})
++	if e != nil {
++		return e
++	}
++	if pending != 0 {
++		return exfatBad("truncated directory entry set")
++	}
++	return nil
++}
++func (v *ExFATView) Lookup(path string) (ExFATNode, error) {
++	d := v.Root()
++	if path == "" || path == "/" {
++		return d, nil
++	}
++	for _, s := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
++		if s == "" || s == "." || s == ".." || !utf8.ValidString(s) {
++			return ExFATNode{}, exfatBad("explicit path component required")
++		}
++		found := false
++		var next ExFATNode
++		if e := v.ListDir(d, func(n ExFATNode) error {
++			if v.equalName(n.Name, s) {
++				if found {
++					return exfatBad("ambiguous name")
++				}
++				found = true
++				next = n
++			}
++			return nil
++		}); e != nil {
++			return ExFATNode{}, e
++		}
++		if !found {
++			return ExFATNode{}, os.ErrNotExist
++		}
++		d = next
++	}
++	return d, nil
++}
++func (v *ExFATView) OpenFile(path string) (*ExFATFile, error) {
++	n, e := v.Lookup(path)
++	if e != nil {
++		return nil, e
++	}
++	if n.Directory {
++		return nil, exfatBad("directory is not a file")
++	}
++	rr, e := v.runs(n)
++	if e != nil {
++		return nil, e
++	}
++	return &ExFATFile{v: v, node: n, runs: rr}, nil
++}
++func (f *ExFATFile) Info() ExFATNode { return f.node }
++func (f *ExFATFile) Runs() []FATRun  { return append([]FATRun(nil), f.runs...) }
++func (f *ExFATFile) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, exfatBad("negative file offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= f.node.Size {
++		return 0, io.EOF
++	}
++	n := min(int64(len(p)), f.node.Size-off)
++	valid := max(int64(0), min(n, f.node.ValidSize-off))
++	if valid > 0 {
++		if e := f.v.readRuns(f.runs, p[:valid], off); e != nil {
++			return 0, e
++		}
++	}
++	clear(p[valid:n])
++	if n < int64(len(p)) {
++		return int(n), io.EOF
++	}
+ 	return int(n), nil
+ }
