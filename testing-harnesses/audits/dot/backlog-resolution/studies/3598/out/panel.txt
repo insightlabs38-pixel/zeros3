@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeCheckedXZStream3597
+    regression_test.go:89: actual nix-source blocks=1 wire=394596 expanded=4472360 retained=4472360 check=4
+    regression_test.go:89: actual nix-dependent blocks=1 wire=220 expanded=224 retained=224 check=4
+    regression_test.go:89: actual holdout-1block blocks=1 wire=409064 expanded=72630184 retained=12582915 check=4
+    regression_test.go:89: actual holdout-4MiB blocks=18 wire=415376 expanded=72630184 retained=4194304 check=10
+    regression_test.go:89: actual actual-none blocks=1 wire=212 expanded=224 retained=224 check=0
+    regression_test.go:89: actual actual-crc32 blocks=1 wire=216 expanded=224 retained=224 check=1
+    regression_test.go:89: actual actual-crc64 blocks=1 wire=220 expanded=224 retained=224 check=4
+    regression_test.go:89: actual actual-sha256 blocks=1 wire=244 expanded=224 retained=224 check=10
+--- PASS: TestBacklogNativeCheckedXZStream3597 (1.26s)
+PASS
+ok  	command-line-arguments	1.263s
