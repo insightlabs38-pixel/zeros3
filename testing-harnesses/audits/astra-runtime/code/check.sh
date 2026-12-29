@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ resident) sel='^(TestAstraResidentGaps|TestAstraServedOutput|TestAstraInteriorSpans|TestAstraRepeatedEdges|TestDF134Spans|TestDF134Long|TestDF134PurgePoints)$'; n=7;;
+ resident-retired) sel='^(TestAstraResidentGaps|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ resident-race) sel='^(TestAstraResidentGaps|TestAstraServedOutput|TestAstraInteriorSpans|TestDF134Spans)$'; n=4;;
  cutover) sel='^(TestAstraCutover|TestAstraLiteralRestart|TestDF125OverlappedReads|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestAstraServedOutput)$'; n=6;;
  cutover-retired) sel='^(TestAstraCutover|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  cutover-race) sel='^(TestAstraCutover|TestDF50ConcurrentPurge|TestDF125OverlappedReads)$'; n=3;;
