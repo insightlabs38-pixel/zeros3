@@ -1,0 +1,147 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342182,6 +342182,7 @@
+ 	ExpectedRoot                         string
+ }
+ type VerityBuildResult struct {
++	DataReadBytes, ZeroDigestBytes                                    int64
+ 	DataVolume, HashVolume, RootHash                                  string
+ 	DataGeneration, HashGeneration                                    uint64
+ 	DataOffset, DataSize, HashSize, DataBlock, HashBlock, HashedBytes int64
+@@ -342353,25 +342354,12 @@
+ 		}
+ 		return nil
+ 	}
+-	// Aligned bounded source batches; every data block enters exactly once.
+-	batch := max(g.db, (int64(1)<<20)/g.db*g.db)
+-	buf := make([]byte, batch)
+-	for at := int64(0); at < g.size; {
+-		if e = ctx.Err(); e != nil {
+-			return res, e
+-		}
+-		n := min(batch, g.size-at)
+-		if e = verityRead(r, buf[:n], o.Offset+at); e != nil {
+-			return res, e
+-		}
+-		for j := int64(0); j < n; j += g.db {
+-			if e = push(0, verityDigest(salt, buf[j:j+g.db])); e != nil {
+-				return res, e
+-			}
+-		}
+-		at += n
+-		res.HashedBytes += n
+-	}
++	res.DataReadBytes, res.ZeroDigestBytes, e = verityNativeSparseLeaves(ctx, r, o.Offset, g, salt, push)
++	if e != nil {
++		return res, e
++	}
++	res.HashedBytes = g.size
++
+ 	for i := range levels {
+ 		if e = flush(i); e != nil {
+ 			return res, e
+@@ -342518,3 +342506,104 @@
+ 	}
+ 	return int(n), nil
+ }
++
++// Exact native holes and allocated-zero extents have the same logical
++// zero bytes whether read or synthesized. Only whole selected data
++// blocks with no overlapping nonzero extent may reuse the zero digest.
++func verityNativeSparseLeaves(ctx context.Context, r *VolumeReader, offset int64, g verityGeometry, salt []byte, push func(int, [32]byte) error) (readBytes, zeroBytes int64, err error) {
++	batch := max(g.db, (int64(1)<<20)/g.db*g.db)
++	buf := make([]byte, batch)
++	zero := verityDigest(salt, make([]byte, g.db))
++	var cursor int64
++	pendingLo, pendingHi := int64(-1), int64(-1)
++	zeros := func(to int64) error {
++		for cursor < to {
++			if cursor%(1024*g.db) == 0 {
++				if e := ctx.Err(); e != nil {
++					return e
++				}
++			}
++			if e := push(0, zero); e != nil {
++				return e
++			}
++			cursor += g.db
++			zeroBytes += g.db
++		}
++		return nil
++	}
++	data := func(to int64) error {
++		for cursor < to {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			n := min(batch, to-cursor)
++			if e := verityRead(r, buf[:n], offset+cursor); e != nil {
++				return e
++			}
++			for j := int64(0); j < n; j += g.db {
++				if e := push(0, verityDigest(salt, buf[j:j+g.db])); e != nil {
++					return e
++				}
++			}
++			cursor += n
++			readBytes += n
++		}
++		return nil
++	}
++	flush := func() error {
++		if pendingLo < 0 {
++			return nil
++		}
++		if e := zeros(pendingLo); e != nil {
++			return e
++		}
++		if e := data(pendingHi); e != nil {
++			return e
++		}
++		pendingLo, pendingHi = -1, -1
++		return nil
++	}
++	e := r.Extents(func(x VolumeExtent) error {
++		if x.Zero {
++			return nil
++		}
++		lo, hi := max(offset, x.Off), min(offset+g.size, x.Off+x.Len)
++		if lo >= hi {
++			return nil
++		}
++		lo = (lo - offset) / g.db * g.db
++		hi = (hi-offset)/g.db*g.db + func() int64 {
++			if (hi-offset)%g.db != 0 {
++				return g.db
++			}
++			return 0
++		}()
++		hi = min(hi, g.size)
++		if pendingLo < 0 {
++			pendingLo, pendingHi = lo, hi
++			return nil
++		}
++		if lo <= pendingHi {
++			pendingHi = max(pendingHi, hi)
++			return nil
++		}
++		if e := flush(); e != nil {
++			return e
++		}
++		pendingLo, pendingHi = lo, hi
++		return nil
++	})
++	if e != nil {
++		return readBytes, zeroBytes, e
++	}
++	if e = flush(); e != nil {
++		return readBytes, zeroBytes, e
++	}
++	if e = zeros(g.size); e != nil {
++		return readBytes, zeroBytes, e
++	}
++	if cursor != g.size || readBytes+zeroBytes != g.size {
++		return readBytes, zeroBytes, verityBad("sparse leaf accounting")
++	}
++	return readBytes, zeroBytes, nil
++}

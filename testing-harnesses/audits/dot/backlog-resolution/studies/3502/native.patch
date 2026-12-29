@@ -1,0 +1,416 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,413 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// FSVerityOptions describes the portable Linux fs-verity file digest
++// format. It does not enable kernel enforcement or infer authorization.
++type FSVerityOptions struct {
++	Algorithm      string
++	BlockSize      int64
++	Salt           []byte
++	ExpectedDigest string
++}
++type FSVerityResult struct {
++	Tree, Path, Commitment, HashVolume, Algorithm, Digest, SHA256 string
++	Generation, HashGeneration                                    uint64
++	Size, BlockSize, HashSize                                     int64
++	Descriptor                                                    [256]byte
++}
++type fsVerityGeometry struct {
++	size, block, digest, fan, total int64
++	algorithm                       byte
++	counts, offsets                 []int64
++}
++
++func fsVerityBad(s string) error { return fmt.Errorf("fs-verity: %s", s) }
++func fsVerityGeometryFor(size, block int64, alg string) (g fsVerityGeometry, err error) {
++	if block == 0 {
++		block = 4096
++	}
++	if size < 0 || block < 1024 || block > 65536 || block&(block-1) != 0 {
++		return g, fsVerityBad("file or block geometry")
++	}
++	g.size, g.block = size, block
++	switch alg {
++	case "", "sha256":
++		g.digest, g.algorithm = 32, 1
++	case "sha512":
++		g.digest, g.algorithm = 64, 2
++	default:
++		return g, fsVerityBad("unknown hash algorithm")
++	}
++	g.fan = block / g.digest
++	n := size / block
++	if size%block != 0 {
++		n++
++	}
++	for n > 1 {
++		count := n / g.fan
++		if n%g.fan != 0 {
++			count++
++		}
++		if count > (math.MaxInt64-g.total)/block {
++			return g, fsVerityBad("tree size geometry")
++		}
++		g.counts = append(g.counts, count)
++		g.total += count * block
++		n = count
++	}
++	at := g.total
++	for _, n := range g.counts {
++		at -= n * block
++		g.offsets = append(g.offsets, at)
++	}
++	return g, nil
++}
++func (g fsVerityGeometry) hash() hash.Hash {
++	if g.algorithm == 2 {
++		return sha512.New()
++	}
++	return sha256.New()
++}
++func (g fsVerityGeometry) name() string {
++	if g.algorithm == 2 {
++		return "sha512"
++	}
++	return "sha256"
++}
++func (g fsVerityGeometry) paddedSalt(s []byte) []byte {
++	if len(s) == 0 {
++		return nil
++	}
++	n := 64
++	if g.algorithm == 2 {
++		n = 128
++	}
++	b := make([]byte, n)
++	copy(b, s)
++	return b
++}
++func fsVeritySum(h hash.Hash, salt, data []byte) (out [64]byte) {
++	h.Reset()
++	h.Write(salt)
++	h.Write(data)
++	h.Sum(out[:0])
++	return out
++}
++func fsVerityRead(r io.ReaderAt, p []byte, off int64) error {
++	n, e := r.ReadAt(p, off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func (g fsVerityGeometry) descriptor(root [64]byte, salt []byte) (b [256]byte) {
++	b[0], b[1], b[2], b[3] = 1, g.algorithm, byte(bits.TrailingZeros64(uint64(g.block))), byte(len(salt))
++	binary.LittleEndian.PutUint64(b[8:], uint64(g.size))
++	copy(b[16:80], root[:])
++	copy(b[80:112], salt)
++	return b
++}
++
++type fsVerityLevel struct {
++	buf     []byte
++	used    int64
++	written int64
++}
++
++func fsVerityBuild(ctx context.Context, r io.ReaderAt, g fsVerityGeometry, salt []byte, write func([]byte, int64) error) (root [64]byte, flat [32]byte, err error) {
++	padded := g.paddedSalt(salt)
++	h := g.hash()
++	fh := sha256.New()
++	levels := make([]fsVerityLevel, len(g.counts))
++	for i := range levels {
++		levels[i].buf = make([]byte, g.block)
++	}
++	roots := 0
++	var push func(int, [64]byte) error
++	var flush func(int) error
++	flush = func(i int) error {
++		l := &levels[i]
++		if l.used == 0 {
++			return nil
++		}
++		if l.written >= g.counts[i] {
++			return fsVerityBad("tree level overflow")
++		}
++		if e := write(l.buf, g.offsets[i]+l.written*g.block); e != nil {
++			return e
++		}
++		sum := fsVeritySum(h, padded, l.buf)
++		clear(l.buf)
++		l.used = 0
++		l.written++
++		return push(i+1, sum)
++	}
++	push = func(i int, sum [64]byte) error {
++		if i == len(levels) {
++			root = sum
++			roots++
++			if roots != 1 {
++				return fsVerityBad("multiple root digests")
++			}
++			return nil
++		}
++		l := &levels[i]
++		copy(l.buf[l.used:], sum[:g.digest])
++		l.used += g.digest
++		if l.used == g.block {
++			return flush(i)
++		}
++		return nil
++	}
++	batch := max(g.block, (int64(1)<<20)/g.block*g.block)
++	buf := make([]byte, batch)
++	for at := int64(0); at < g.size; {
++		if e := ctx.Err(); e != nil {
++			return root, flat, e
++		}
++		n := min(batch, g.size-at)
++		if e := fsVerityRead(r, buf[:n], at); e != nil {
++			return root, flat, e
++		}
++		fh.Write(buf[:n])
++		rounded := (n + g.block - 1) / g.block * g.block
++		clear(buf[n:rounded])
++		for i := int64(0); i < rounded; i += g.block {
++			if e := push(0, fsVeritySum(h, padded, buf[i:i+g.block])); e != nil {
++				return root, flat, e
++			}
++		}
++		at += n
++	}
++	for i := range levels {
++		if e := flush(i); e != nil {
++			return root, flat, e
++		}
++		if levels[i].written != g.counts[i] {
++			return root, flat, fsVerityBad("incomplete level")
++		}
++	}
++	if g.size > 0 && roots != 1 {
++		return root, flat, fsVerityBad("missing root")
++	}
++	fh.Sum(flat[:0])
++	return root, flat, nil
++}
++
++// FileTreeBuildFSVerity computes flat SHA256 and the exact portable
++// Merkle tree of a pinned native file in one pass, then publishes only
++// the independently addressable hash volume once the expected digest agrees.
++func (s *Store) FileTreeBuildFSVerity(ctx context.Context, id string, gen uint64, path string, o FSVerityOptions) (res FSVerityResult, err error) {
++	if len(o.Salt) > 32 {
++		return res, fsVerityBad("salt length")
++	}
++	r, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return res, e
++	}
++	defer r.Close()
++	f, e := r.Open(path)
++	if e != nil {
++		return res, e
++	}
++	g, e := fsVerityGeometryFor(f.Info.Size, o.BlockSize, o.Algorithm)
++	if e != nil {
++		return res, e
++	}
++	if g.total > volMaxSize {
++		return res, fsVerityBad("hash volume capacity")
++	}
++	src := r.Root()
++	res.Tree, res.Generation, res.Path, res.Commitment, res.Size, res.BlockSize, res.HashSize, res.Algorithm = src.Tree, src.Gen, path, hex.EncodeToString(src.commit[:]), g.size, g.block, g.total, g.name()
++	var w *VolumeWriter
++	if g.total > 0 {
++		geo, e := VolumeGeometry{volDefaultBlock, volDefaultFanout}.geo()
++		if e != nil {
++			return res, e
++		}
++		w, e = s.volWriter(&VolumeRoot{Volume: newUUIDv7(), Size: g.total, geo: geo}, 0)
++		if e != nil {
++			return res, e
++		}
++		defer w.Close()
++		release, e := s.ingestSlots.acquireFor(ctx, "fs-verity "+w.vol)
++		if e != nil {
++			return res, e
++		}
++		defer release()
++	}
++	write := func(p []byte, off int64) error {
++		if w == nil {
++			return fsVerityBad("unexpected tree block")
++		}
++		n, e := w.WriteAt(p, off)
++		if n != len(p) {
++			return cmp.Or(e, io.ErrShortWrite)
++		}
++		return e
++	}
++	salt := slices.Clone(o.Salt)
++	root, flat, e := fsVerityBuild(ctx, f, g, salt, write)
++	if e != nil {
++		return res, e
++	}
++	res.Descriptor = g.descriptor(root, salt)
++	sum := fsVeritySum(g.hash(), nil, res.Descriptor[:])
++	res.Digest, res.SHA256 = hex.EncodeToString(sum[:g.digest]), hex.EncodeToString(flat[:])
++	if o.ExpectedDigest != "" && res.Digest != strings.ToLower(o.ExpectedDigest) {
++		return res, fsVerityBad("expected descriptor digest differs")
++	}
++	if w != nil {
++		v, e := w.Commit()
++		if e != nil {
++			return res, e
++		}
++		res.HashVolume, res.HashGeneration = v.Volume, v.Gen
++	}
++	return res, nil
++}
++
++type FSVerityView struct {
++	data, tree io.ReaderAt
++	fileOwner  *FileTreeReader
++	hashOwner  *VolumeReader
++	g          fsVerityGeometry
++	salt       []byte
++	root       [64]byte
++}
++
++func OpenFSVerityView(data io.ReaderAt, size int64, tree io.ReaderAt, treeSize int64, desc [256]byte, expected string) (*FSVerityView, error) {
++	if data == nil || desc[0] != 1 || desc[2] < 10 || desc[2] > 16 || desc[3] > 32 {
++		return nil, fsVerityBad("descriptor fields")
++	}
++	alg := "sha256"
++	if desc[1] == 2 {
++		alg = "sha512"
++	} else if desc[1] != 1 {
++		return nil, fsVerityBad("descriptor algorithm")
++	}
++	if size < 0 || binary.LittleEndian.Uint64(desc[8:16]) != uint64(size) {
++		return nil, fsVerityBad("descriptor file size")
++	}
++	g, e := fsVerityGeometryFor(size, int64(1)<<desc[2], alg)
++	if e != nil {
++		return nil, e
++	}
++	salt := slices.Clone(desc[80 : 80+int(desc[3])])
++	var root [64]byte
++	copy(root[:g.digest], desc[16:16+g.digest])
++	if g.descriptor(root, salt) != desc {
++		return nil, fsVerityBad("reserved descriptor bytes")
++	}
++	if size == 0 && root != ([64]byte{}) {
++		return nil, fsVerityBad("empty file root")
++	}
++	got := fsVeritySum(g.hash(), nil, desc[:])
++	want, e := hex.DecodeString(expected)
++	if e != nil || !bytes.Equal(want, got[:g.digest]) {
++		return nil, fsVerityBad("trusted descriptor digest differs")
++	}
++	if treeSize != g.total || g.total > 0 && tree == nil {
++		return nil, fsVerityBad("hash tree extent")
++	}
++	return &FSVerityView{data: data, tree: tree, g: g, salt: g.paddedSalt(salt), root: root}, nil
++}
++func (s *Store) FileTreeOpenFSVerity(id string, gen uint64, path, hashID string, hashGen uint64, desc [256]byte, digest string) (*FSVerityView, error) {
++	r, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	f, e := r.Open(path)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	var h *VolumeReader
++	var tr io.ReaderAt
++	var size int64
++	if hashID != "" {
++		h, e = s.VolumeOpenReader(hashID, hashGen)
++		if e != nil {
++			r.Close()
++			return nil, e
++		}
++		tr, size = h, h.Size()
++	}
++	v, e := OpenFSVerityView(f, f.Info.Size, tr, size, desc, digest)
++	if e != nil {
++		r.Close()
++		if h != nil {
++			h.Close()
++		}
++		return nil, e
++	}
++	v.fileOwner, v.hashOwner = r, h
++	return v, nil
++}
++func (v *FSVerityView) Close() error {
++	var e error
++	if v.fileOwner != nil {
++		e = v.fileOwner.Close()
++	}
++	if v.hashOwner != nil {
++		e = errors.Join(e, v.hashOwner.Close())
++	}
++	return e
++}
++func (v *FSVerityView) Size() int64 { return v.g.size }
++func (v *FSVerityView) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, fsVerityBad("negative offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	g := v.g
++	if off >= g.size {
++		return 0, io.EOF
++	}
++	n := min(int64(len(p)), g.size-off)
++	end := off + n
++	data, tree := make([]byte, g.block), make([]byte, g.block)
++	h := g.hash()
++	for at := off; at < end; {
++		idx := at / g.block
++		begin := idx * g.block
++		k := min(g.block, g.size-begin)
++		clear(data[k:])
++		if e := fsVerityRead(v.data, data[:k], begin); e != nil {
++			return int(at - off), e
++		}
++		sum := fsVeritySum(h, v.salt, data)
++		j := idx
++		for i, pos := range g.offsets {
++			block, slot := j/g.fan, j%g.fan
++			if block >= g.counts[i] {
++				return int(at - off), fsVerityBad("proof position")
++			}
++			if e := fsVerityRead(v.tree, tree, pos+block*g.block); e != nil {
++				return int(at - off), e
++			}
++			if !bytes.Equal(sum[:g.digest], tree[slot*g.digest:(slot+1)*g.digest]) {
++				return int(at - off), fsVerityBad("block digest differs")
++			}
++			sum = fsVeritySum(h, v.salt, tree)
++			j = block
++		}
++		if sum != v.root {
++			return int(at - off), fsVerityBad("trusted root differs")
++		}
++		within := at - begin
++		take := min(end-at, k-within)
++		copy(p[at-off:at-off+take], data[within:within+take])
++		at += take
++	}
++	if n < int64(len(p)) {
++		return int(n), io.EOF
++	}
++	return int(n), nil
++}
