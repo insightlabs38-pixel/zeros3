@@ -1,0 +1,28 @@
+=== RUN   TestBacklogNativeWideRemove3821
+    large_holdout_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=-1 enumerate calls=0 entries=0 structural peak entries=0 allocation=11345992 wall=26.237382ms digest=95daeb2532a04bf344f46891e42f9b7e41db2efd8e6e6b5bd4cde9bf0151869d
+    large_holdout_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=0 enumerate calls=9 entries=9240 structural peak entries=9111 allocation=12419976 wall=35.705794ms digest=95daeb2532a04bf344f46891e42f9b7e41db2efd8e6e6b5bd4cde9bf0151869d
+    large_holdout_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=256 enumerate calls=41 entries=9240 structural peak entries=512 allocation=11641096 wall=25.577795ms digest=95daeb2532a04bf344f46891e42f9b7e41db2efd8e6e6b5bd4cde9bf0151869d
+    large_holdout_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=512 enumerate calls=25 entries=9240 structural peak entries=1024 allocation=11708680 wall=36.986443ms digest=95daeb2532a04bf344f46891e42f9b7e41db2efd8e6e6b5bd4cde9bf0151869d
+--- PASS: TestBacklogNativeWideRemove3821 (0.47s)
+=== RUN   TestBacklogNativePagedRemoveFault3843
+--- PASS: TestBacklogNativePagedRemoveFault3843 (1.38s)
+=== RUN   TestBacklogNativeClosedExtentDeletion3882
+--- PASS: TestBacklogNativeClosedExtentDeletion3882 (0.21s)
+=== RUN   TestBacklogNativeFinalExtentPage3861
+    stock_oracle_test.go:219: actual fragmented source count=31 page=-1 rows=0 calls=0 descriptor-capacity=0 dead=118858 alloc=14512 wall=59.951µs digest=ff9e3331ec464e6b4db1623aaa2421fec37ad5f0fb6462d4b2a3a64402da5866
+    stock_oracle_test.go:219: actual fragmented source count=31 page=0 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=26.781µs digest=ff9e3331ec464e6b4db1623aaa2421fec37ad5f0fb6462d4b2a3a64402da5866
+    stock_oracle_test.go:219: actual fragmented source count=31 page=128 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=24.277µs digest=ff9e3331ec464e6b4db1623aaa2421fec37ad5f0fb6462d4b2a3a64402da5866
+    stock_oracle_test.go:219: actual fragmented source count=31 page=256 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=30.025µs digest=ff9e3331ec464e6b4db1623aaa2421fec37ad5f0fb6462d4b2a3a64402da5866
+    stock_oracle_test.go:219: actual fragmented source count=31 page=1024 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=46.961µs digest=ff9e3331ec464e6b4db1623aaa2421fec37ad5f0fb6462d4b2a3a64402da5866
+    stock_oracle_test.go:219: actual fragmented source count=4096 page=-1 rows=0 calls=0 descriptor-capacity=0 dead=15798997 alloc=548968 wall=701.319µs digest=6c56fbe96da7c11eef2cfa103d9ed1f950eb6716f94bbb740e642a8e607c4ca1
+    stock_oracle_test.go:219: actual fragmented source count=4096 page=0 rows=4096 calls=1 descriptor-capacity=524264 dead=15798997 alloc=2322152 wall=1.084639ms digest=6c56fbe96da7c11eef2cfa103d9ed1f950eb6716f94bbb740e642a8e607c4ca1
+    stock_oracle_test.go:219: actual fragmented source count=4096 page=128 rows=4096 calls=33 descriptor-capacity=16328 dead=15798997 alloc=520680 wall=1.09936ms digest=6c56fbe96da7c11eef2cfa103d9ed1f950eb6716f94bbb740e642a8e607c4ca1
+    stock_oracle_test.go:219: actual fragmented source count=4096 page=256 rows=4096 calls=17 descriptor-capacity=32760 dead=15798997 alloc=548968 wall=572.235µs digest=6c56fbe96da7c11eef2cfa103d9ed1f950eb6716f94bbb740e642a8e607c4ca1
+    stock_oracle_test.go:219: actual fragmented source count=4096 page=1024 rows=4096 calls=5 descriptor-capacity=106496 dead=15798997 alloc=717640 wall=701.67µs digest=6c56fbe96da7c11eef2cfa103d9ed1f950eb6716f94bbb740e642a8e607c4ca1
+    stock_oracle_test.go:219: actual fragmented source count=8192 page=-1 rows=0 calls=0 descriptor-capacity=0 dead=31597994 alloc=1029608 wall=2.54851ms digest=d4d8a6621226aee00c7fd6b9eadeed91273a442a9c65256cfa31cda2cb72bcaf
+    stock_oracle_test.go:219: actual fragmented source count=8192 page=0 rows=8192 calls=1 descriptor-capacity=876512 dead=31597994 alloc=4354792 wall=4.407808ms digest=d4d8a6621226aee00c7fd6b9eadeed91273a442a9c65256cfa31cda2cb72bcaf
+    stock_oracle_test.go:219: actual fragmented source count=8192 page=128 rows=8192 calls=65 descriptor-capacity=16328 dead=31597994 alloc=1005800 wall=2.187834ms digest=d4d8a6621226aee00c7fd6b9eadeed91273a442a9c65256cfa31cda2cb72bcaf
+    stock_oracle_test.go:219: actual fragmented source count=8192 page=256 rows=8192 calls=33 descriptor-capacity=32760 dead=31597994 alloc=1029608 wall=2.220138ms digest=d4d8a6621226aee00c7fd6b9eadeed91273a442a9c65256cfa31cda2cb72bcaf
+    stock_oracle_test.go:219: actual fragmented source count=8192 page=1024 rows=8192 calls=9 descriptor-capacity=106496 dead=31597994 alloc=1194920 wall=1.439364ms digest=d4d8a6621226aee00c7fd6b9eadeed91273a442a9c65256cfa31cda2cb72bcaf
+--- PASS: TestBacklogNativeFinalExtentPage3861 (0.60s)
+PASS
