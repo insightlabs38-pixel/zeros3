@@ -1,0 +1,22 @@
+// NixContentAddressPath recomputes the declared SHA256 content-addressed
+// store path for the supported recursive, text and fixed-flat profiles.
+// This validates metadata-derived identity only: verify actual NAR/raw
+// content and applicable root semantics separately.
+func(n NixNarInfo)NixContentAddressPath()(string,error){
+ if !path.IsAbs(n.StorePath)||path.Clean(n.StorePath)!=n.StorePath||!nixNarStoreBase(path.Base(n.StorePath))||strings.ContainsAny(n.StorePath,":\x00\r\n"){return "",nixNarBad("invalid content-addressed store identity")}
+ dir,base:=path.Dir(n.StorePath),path.Base(n.StorePath);name:=base[33:];for _,c:=range name{if !(c>='a'&&c<='z'||c>='A'&&c<='Z'||c>='0'&&c<='9'||strings.ContainsRune("+._?=-",c)){return "",nixNarBad("unsupported store name")}}
+ var typ string;digest:=n.CAHash;switch n.CAKind{
+ case "fixed:r":typ="source";if n.NarHash!=n.CAHash{return "",nixNarBad("recursive CA differs from NAR hash")}
+ case "text":typ="text"
+ case "fixed":typ="output:out";if len(n.References)!=0{return "",nixNarBad("fixed-flat references not supported")};digest=sha256.Sum256([]byte("fixed:out:sha256:"+hex.EncodeToString(digest[:])+":"))
+ default:return "",nixNarBad("unsupported content-address method")
+ }
+ refs:=make([]string,0,len(n.References));seen:=make(map[string]bool,len(n.References));self:=false
+ for _,ref:=range n.References{if !nixNarStoreBase(ref)||strings.ContainsAny(ref,":")||seen[ref]{return "",nixNarBad("invalid content-address reference")};seen[ref]=true;if ref==base{if n.CAKind!="fixed:r"{return "",nixNarBad("self reference outside recursive CA")};self=true;continue};refs=append(refs,path.Join(dir,ref))}
+ sort.Strings(refs);for _,ref:=range refs{typ+=":"+ref};if self{typ+=":self"}
+ h:=sha256.Sum256([]byte(typ+":sha256:"+hex.EncodeToString(digest[:])+":"+dir+":"+name));var folded [20]byte
+ for i,v:=range h{folded[i%len(folded)]^=v};var encoded [32]byte
+ for i:=range encoded{at:=(31-i)*5;v:=0;for j:=0;j<5;j++{bit:=at+j;if folded[bit/8]&(1<<(bit&7))!=0{v|=1<<j}};encoded[i]=nix32Alphabet[v]}
+ return path.Join(dir,string(encoded[:])+"-"+name),nil
+}
+func(n NixNarInfo)VerifyNixContentAddressPath()error{p,e:=n.NixContentAddressPath();if e!=nil{return e};if p!=n.StorePath{return nixNarBad("declared content address does not bind store path")};return nil}
