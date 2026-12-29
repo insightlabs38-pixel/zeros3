@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "41132a86a3fea6a8a15a9e8b9fbc6c96653f2c40b0e405f376cb585c2896881c"
++const rgProducerSource = "42c220680f5162fec7523ea63842c7471c79f0f507dc87a52d668f00c9099bd5"
+ 
+ // END rgProducerSource
+ 
+@@ -211770,6 +211770,7 @@
+ }
+ 
+ 
++
+ // FileTreeProofRange is an ordered physical byte-range request for an ordinary file.
+ type FileTreeProofRange struct {
+ 	Path     string
+@@ -211830,7 +211831,7 @@
+ 	}
+ 	p := &ftRangeProof{root: root, pieces: map[[32]byte][]byte{}, nodes: map[[32]byte]*ftNode{}, load: s.casRead, used: int64(len(prefix) + 8 + len(root.raw)), limit: maxWire}
+ 	for _, r := range q {
+-		if _, _, e = p.read(r.Path, r.Off, r.Len); e != nil {
++		if e = p.collect(r.Path, r.Off, r.Len); e != nil {
+ 			return nil, e
+ 		}
+ 	}
+@@ -211939,7 +211940,7 @@
+ 		e = func() error {
+ 			defer s.beginRead()()
+ 			for _, r := range group {
+-				if _, _, e := p.read(r.Path, r.Off, r.Len); e != nil {
++				if e := p.collect(r.Path, r.Off, r.Len); e != nil {
+ 					return e
+ 				}
+ 			}
+@@ -212229,6 +212230,17 @@
+ 	return out, nil
+ }
+ func (p *ftRangeProof) read(path string, off, n int64) ([]byte, bool, error) {
++	return p.selectRange(path, off, n, true)
++}
++func (p *ftRangeProof) collect(path string, off, n int64) error {
++	_, _, e := p.selectRange(path, off, n, false)
++	return e
++}
++
++// Proof construction needs all exact authenticated source pieces, not a
++// throwaway materialization of the selected output. The verifier still
++// reconstructs output bytes with the same extent checks and ordered scope.
++func (p *ftRangeProof) selectRange(path string, off, n int64, materialize bool) ([]byte, bool, error) {
+ 	names, e := ftSplit("proof", path)
+ 	if e != nil {
+ 		return nil, false, e
+@@ -212265,7 +212277,10 @@
+ 		return nil, false, fmt.Errorf("range")
+ 	}
+ 	n = max(0, min(n, in.size-off))
+-	b := make([]byte, n)
++	var b []byte
++	if materialize {
++		b = make([]byte, n)
++	}
+ 	if n == 0 {
+ 		return b, true, nil
+ 	}
+@@ -212284,14 +212299,24 @@
+ 		at := lo - x.start()
+ 		switch x.flags {
+ 		case ftInline:
+-			copy(b[lo-off:hi-off], x.data[at:at+hi-lo])
++			if at < 0 || at > int64(len(x.data)) || hi-lo > int64(len(x.data))-at {
++				return nil, false, fmt.Errorf("tree proof: inline slice")
++			}
++			if materialize {
++				copy(b[lo-off:hi-off], x.data[at:at+hi-lo])
++			}
+ 		case ftChunk, ftChunkOp:
+ 			data, e := p.getPiece(x.sum, int(x.clen), false)
+ 			if e != nil {
+ 				return nil, false, e
+ 			}
+ 			at += x.off
+-			copy(b[lo-off:hi-off], data[at:at+hi-lo])
++			if at < 0 || at > int64(len(data)) || hi-lo > int64(len(data))-at {
++				return nil, false, fmt.Errorf("tree proof: chunk slice")
++			}
++			if materialize {
++				copy(b[lo-off:hi-off], data[at:at+hi-lo])
++			}
+ 		default:
+ 			return nil, false, fmt.Errorf("woven extent needs separate proof")
+ 		}

@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeProofCollect3906
+    regression_test.go:157: actual cols128-rg16-mixed.parquet-0 requested=1262161 wire=1353821 baselineAlloc=7936072 collectAlloc=6666328
+    regression_test.go:157: actual cols128-rg16-mixed.parquet-1 requested=7389 wire=632961 baselineAlloc=3401776 collectAlloc=3393968
+    regression_test.go:157: actual cols128-rg16-dict.parquet-0 requested=1365586 wire=1464579 baselineAlloc=9224800 collectAlloc=7856400
+    regression_test.go:157: actual cols128-rg16-dict.parquet-1 requested=7882 wire=909162 baselineAlloc=4978384 collectAlloc=4970080
+    regression_test.go:157: actual cols256-rg16-mixed.parquet-0 requested=2534669 wire=2727934 baselineAlloc=19697776 collectAlloc=17157920
+    regression_test.go:157: actual cols256-rg16-mixed.parquet-1 requested=7427 wire=796510 baselineAlloc=5095672 collectAlloc=5087448
+    regression_test.go:157: actual cols256-rg16-dict.parquet-0 requested=2744915 wire=2946989 baselineAlloc=19706528 collectAlloc=16953680
+    regression_test.go:157: actual cols256-rg16-dict.parquet-1 requested=7899 wire=540753 baselineAlloc=4132488 collectAlloc=4124456
+    regression_test.go:157: actual cols256-rg8-mixed.parquet-0 requested=5055325 wire=5162113 baselineAlloc=35231896 collectAlloc=30169224
+    regression_test.go:157: actual cols256-rg8-mixed.parquet-1 requested=5139 wire=424319 baselineAlloc=5234216 collectAlloc=5228552
+    regression_test.go:157: actual sparse-hole requested=33554432 wire=15016 baselineAlloc=33613576 collectAlloc=59200
+    regression_test.go:180: actual Parquet aggregate median allocations baseline=114639608 collect=101608056; sparse hole separate
+--- PASS: TestBacklogNativeProofCollect3906 (1.13s)
+=== RUN   TestBacklogNativeStreamingProofBatches3897
+    stock_oracle_test.go:169: actual streaming source-order groups=50 envelopes=11 total=3393256 peak=406885 maxWire=408643 selected=35736 exact ordinary frames and partial output
+--- PASS: TestBacklogNativeStreamingProofBatches3897 (0.27s)
+PASS
