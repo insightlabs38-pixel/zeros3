@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71108,7 +71108,9 @@
+ func (q *optSched) wake() {
+ 	select {
+ 	case q.poke <- struct{}{}:
++ sched3694.wakeSent.Add(1)
+ 	default:
++ sched3694.wakeCoalesced.Add(1)
+ 	}
+ }
+ 
+@@ -71360,6 +71362,7 @@
+ }
+ 
+ func (q *optSched) note(ck string, n int64) {
++ start3694:=time.Now();defer func(){sched3694.noteCalls.Add(1);sched3694.noteNS.Add(uint64(time.Since(start3694)))}()
+ 	sc := optScopeOf(ck)
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+@@ -71473,7 +71476,9 @@
+ 
+ // nextDue is when the next slice may start, if anything is pending.
+ func (q *optSched) nextDue() (time.Time, bool) {
++ start3694:=time.Now();defer func(){sched3694.nextCalls.Add(1);sched3694.nextNS.Add(uint64(time.Since(start3694)))}()
+ 	q.mu.Lock()
++ sched3694.rows.Add(uint64(len(q.fams)))
+ 	defer q.mu.Unlock()
+ 	var at time.Time
+ 	found := false
+@@ -71501,6 +71506,7 @@
+ // take selects the due work: the whole store when it is due, else every due
+ // family, oldest first. It marks the slice running.
+ func (q *optSched) take() (scopes []optScope, whole bool, oldest time.Time, ok bool) {
++ start3694:=time.Now();defer func(){sched3694.takeCalls.Add(1);sched3694.takeNS.Add(uint64(time.Since(start3694)));if ok{sched3694.takes.Add(1)}}()
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+ 	now := q.now()
