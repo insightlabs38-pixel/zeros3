@@ -1,0 +1,413 @@
+[
+  {
+    "name": "mixed-fill",
+    "counts": {
+      "0xcac2": 5,
+      "0xcac1": 2
+    },
+    "logical": 16777216,
+    "raw_sha": "8c38a72426f0441674229b078f89c826ec6ea5d05b6b554b2395cbbace213a74",
+    "wire_sha": "a2db2a122ec14bddc4aff32f5e066b62b119f8860a0a55ca7f7713da2b587382",
+    "wire_crc": null,
+    "expanded_crc": 3923108242,
+    "legacy_one_block_fill_no_hole_crc": 386290844,
+    "strict_fixture_sha": null,
+    "spans": [
+      {
+        "kind": "0xcac2",
+        "logical_offset": 0,
+        "logical_bytes": 4096,
+        "wire_offset": 40,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 4096,
+        "logical_bytes": 8192,
+        "wire_offset": 56,
+        "wire_bytes": 8192
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 12288,
+        "logical_bytes": 2084864,
+        "wire_offset": 8260,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 2097152,
+        "logical_bytes": 1048576,
+        "wire_offset": 8276,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 3145728,
+        "logical_bytes": 13623296,
+        "wire_offset": 8292,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 16769024,
+        "logical_bytes": 4096,
+        "wire_offset": 8308,
+        "wire_bytes": 4096
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 16773120,
+        "logical_bytes": 4096,
+        "wire_offset": 12416,
+        "wire_bytes": 4
+      }
+    ]
+  },
+  {
+    "name": "mixed-hole",
+    "counts": {
+      "0xcac3": 5,
+      "0xcac1": 2,
+      "0xcac2": 2
+    },
+    "logical": 16777216,
+    "raw_sha": "8c38a72426f0441674229b078f89c826ec6ea5d05b6b554b2395cbbace213a74",
+    "wire_sha": "9755c4baef96e255edeca52d13ed60ba3d06fb2b27b8dbd1382bb963a88e9e88",
+    "wire_crc": null,
+    "expanded_crc": 3923108242,
+    "legacy_one_block_fill_no_hole_crc": 39759746,
+    "strict_fixture_sha": null,
+    "spans": [
+      {
+        "kind": "0xcac3",
+        "logical_offset": 0,
+        "logical_bytes": 4096,
+        "wire_offset": 40,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 4096,
+        "logical_bytes": 8192,
+        "wire_offset": 52,
+        "wire_bytes": 8192
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 12288,
+        "logical_bytes": 2084864,
+        "wire_offset": 8256,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 2097152,
+        "logical_bytes": 1048576,
+        "wire_offset": 8268,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 3145728,
+        "logical_bytes": 5242880,
+        "wire_offset": 8284,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 8388608,
+        "logical_bytes": 4096,
+        "wire_offset": 8296,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 8392704,
+        "logical_bytes": 8376320,
+        "wire_offset": 8312,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 16769024,
+        "logical_bytes": 4096,
+        "wire_offset": 8324,
+        "wire_bytes": 4096
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 16773120,
+        "logical_bytes": 4096,
+        "wire_offset": 12432,
+        "wire_bytes": 0
+      }
+    ]
+  },
+  {
+    "name": "mixed-crc",
+    "counts": {
+      "0xcac3": 5,
+      "0xcac1": 2,
+      "0xcac2": 2,
+      "0xcac4": 1
+    },
+    "logical": 16777216,
+    "raw_sha": "8c38a72426f0441674229b078f89c826ec6ea5d05b6b554b2395cbbace213a74",
+    "wire_sha": "95726d8e5070255c14509d1c5aeba85936e6dfb62ba9b7f29cad02f5e70f6586",
+    "wire_crc": 39759746,
+    "expanded_crc": 3923108242,
+    "legacy_one_block_fill_no_hole_crc": 39759746,
+    "strict_fixture_sha": "7d142ea90934d25581ff99ba65a11e6ca3991fb2e4cd5d066e55fb9c398d9a7c",
+    "spans": [
+      {
+        "kind": "0xcac3",
+        "logical_offset": 0,
+        "logical_bytes": 4096,
+        "wire_offset": 40,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 4096,
+        "logical_bytes": 8192,
+        "wire_offset": 52,
+        "wire_bytes": 8192
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 12288,
+        "logical_bytes": 2084864,
+        "wire_offset": 8256,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 2097152,
+        "logical_bytes": 1048576,
+        "wire_offset": 8268,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 3145728,
+        "logical_bytes": 5242880,
+        "wire_offset": 8284,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 8388608,
+        "logical_bytes": 4096,
+        "wire_offset": 8296,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 8392704,
+        "logical_bytes": 8376320,
+        "wire_offset": 8312,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 16769024,
+        "logical_bytes": 4096,
+        "wire_offset": 8324,
+        "wire_bytes": 4096
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 16773120,
+        "logical_bytes": 4096,
+        "wire_offset": 12432,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac4",
+        "logical_offset": 16777216,
+        "logical_bytes": 0,
+        "wire_offset": 12444,
+        "wire_bytes": 4
+      }
+    ]
+  },
+  {
+    "name": "mixed-8k-crc",
+    "counts": {
+      "0xcac1": 2,
+      "0xcac3": 3,
+      "0xcac2": 2,
+      "0xcac4": 1
+    },
+    "logical": 16777216,
+    "raw_sha": "8c38a72426f0441674229b078f89c826ec6ea5d05b6b554b2395cbbace213a74",
+    "wire_sha": "8a8910d7cc25c9f6961de3fed0263e1cb6c0104acd83236d4aa43682a298b36e",
+    "wire_crc": 1656474122,
+    "expanded_crc": 3923108242,
+    "legacy_one_block_fill_no_hole_crc": 1656474122,
+    "strict_fixture_sha": "dc81f073e02cc604496b01a55054b2be0f8631284c0d39035cdcb022119af50b",
+    "spans": [
+      {
+        "kind": "0xcac1",
+        "logical_offset": 0,
+        "logical_bytes": 16384,
+        "wire_offset": 40,
+        "wire_bytes": 16384
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 16384,
+        "logical_bytes": 2080768,
+        "wire_offset": 16436,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 2097152,
+        "logical_bytes": 1048576,
+        "wire_offset": 16448,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 3145728,
+        "logical_bytes": 5242880,
+        "wire_offset": 16464,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 8388608,
+        "logical_bytes": 8192,
+        "wire_offset": 16476,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 8396800,
+        "logical_bytes": 8372224,
+        "wire_offset": 16492,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 16769024,
+        "logical_bytes": 8192,
+        "wire_offset": 16504,
+        "wire_bytes": 8192
+      },
+      {
+        "kind": "0xcac4",
+        "logical_offset": 16777216,
+        "logical_bytes": 0,
+        "wire_offset": 24708,
+        "wire_bytes": 4
+      }
+    ]
+  },
+  {
+    "name": "sparse64-crc",
+    "counts": {
+      "0xcac1": 3,
+      "0xcac3": 2,
+      "0xcac4": 1
+    },
+    "logical": 67108864,
+    "raw_sha": "7b5a0fa01eaa2f36e29e8202467fd7ade4ac24750638693113633ee56411cd46",
+    "wire_sha": "9e13e5ec384b5daa6ee44dbcd44b84d50bd66ebf91288c9d25b6f31d3dccfc76",
+    "wire_crc": 1999944502,
+    "expanded_crc": 3113173748,
+    "legacy_one_block_fill_no_hole_crc": 1999944502,
+    "strict_fixture_sha": "bd618bebf073de7c8bf6830537dbc559fee1a6341e332b0594c2496d80d0373f",
+    "spans": [
+      {
+        "kind": "0xcac1",
+        "logical_offset": 0,
+        "logical_bytes": 8192,
+        "wire_offset": 40,
+        "wire_bytes": 8192
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 8192,
+        "logical_bytes": 16769024,
+        "wire_offset": 8244,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 16777216,
+        "logical_bytes": 8192,
+        "wire_offset": 8256,
+        "wire_bytes": 8192
+      },
+      {
+        "kind": "0xcac3",
+        "logical_offset": 16785408,
+        "logical_bytes": 50315264,
+        "wire_offset": 16460,
+        "wire_bytes": 0
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 67100672,
+        "logical_bytes": 8192,
+        "wire_offset": 16472,
+        "wire_bytes": 8192
+      },
+      {
+        "kind": "0xcac4",
+        "logical_offset": 67108864,
+        "logical_bytes": 0,
+        "wire_offset": 24676,
+        "wire_bytes": 4
+      }
+    ]
+  },
+  {
+    "name": "erofs-crc",
+    "counts": {
+      "0xcac1": 2,
+      "0xcac2": 1,
+      "0xcac4": 1
+    },
+    "logical": 1232896,
+    "raw_sha": "911d34433d38b5a6f3bf767bc1f17da3a6327799b558385a9f5308cf8d34f163",
+    "wire_sha": "5db1553b8435074aee9c334f7a9302a9ef8ff1d0e679ef7448b863499d40f88d",
+    "wire_crc": 2956279929,
+    "expanded_crc": 1976548123,
+    "legacy_one_block_fill_no_hole_crc": 2956279929,
+    "strict_fixture_sha": "ef704160f60f6b9864f29f0efd8ccbe0ea1d0ef1701804ee00c503cc0407ae49",
+    "spans": [
+      {
+        "kind": "0xcac1",
+        "logical_offset": 0,
+        "logical_bytes": 1208320,
+        "wire_offset": 40,
+        "wire_bytes": 1208320
+      },
+      {
+        "kind": "0xcac2",
+        "logical_offset": 1208320,
+        "logical_bytes": 8192,
+        "wire_offset": 1208372,
+        "wire_bytes": 4
+      },
+      {
+        "kind": "0xcac1",
+        "logical_offset": 1216512,
+        "logical_bytes": 16384,
+        "wire_offset": 1208388,
+        "wire_bytes": 16384
+      },
+      {
+        "kind": "0xcac4",
+        "logical_offset": 1232896,
+        "logical_bytes": 0,
+        "wire_offset": 1224784,
+        "wire_bytes": 4
+      }
+    ]
+  }
+]

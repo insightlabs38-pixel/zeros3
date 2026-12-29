@@ -1,0 +1,6 @@
+Invalid sparse file format at crc block at 12444
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3535/producer.py", line 30, in <module>
+    s=l.sparse_file_import(f.fileno(),True,True);assert s;l.sparse_file_destroy(s)
+                                                        ^
+AssertionError

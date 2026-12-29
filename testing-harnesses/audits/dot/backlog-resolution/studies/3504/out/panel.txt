@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeVerityImage3486
+    regression_test.go:16: actual combined compact salt=false logical data=3272704 image=3309568 named=794624 copied=1947560 exact native/external verified wire
+    regression_test.go:16: actual combined compact salt=true logical data=3272704 image=3309568 named=794624 copied=1947560 exact native/external verified wire
+    regression_test.go:16: actual combined split salt=false logical data=111616 image=119808 named=0 copied=110960 exact native/external verified wire
+    regression_test.go:16: actual combined split salt=true logical data=111616 image=119808 named=0 copied=110960 exact native/external verified wire
+    regression_test.go:16: actual combined sparse-mixed salt=false logical data=68096 image=86016 named=65536 copied=2118 exact native/external verified wire
+    regression_test.go:16: actual combined sparse-mixed salt=true logical data=68096 image=86016 named=65536 copied=2118 exact native/external verified wire
+    regression_test.go:16: actual combined one salt=false logical data=4096 image=8192 named=0 copied=4095 exact native/external verified wire
+    regression_test.go:16: actual combined one salt=true logical data=4096 image=8192 named=0 copied=4095 exact native/external verified wire
+--- PASS: TestBacklogNativeVerityImage3486 (1.76s)
+=== RUN   TestBacklogNativeVerity3478
+    stock_oracle_test.go:21: actual compact salt=false data=3272704 hash=32768 root exact selected proof
+    stock_oracle_test.go:21: actual compact salt=true data=3272704 hash=32768 root exact selected proof
+    stock_oracle_test.go:21: actual split salt=false data=111616 hash=7680 root exact selected proof
+    stock_oracle_test.go:21: actual split salt=true data=111616 hash=7680 root exact selected proof
+    stock_oracle_test.go:21: actual source salt=false data=4403200 hash=282624 root exact selected proof
+    stock_oracle_test.go:21: actual source salt=true data=4403200 hash=282624 root exact selected proof
+    stock_oracle_test.go:21: actual sparse-index salt=false data=68096 hash=5120 root exact selected proof
+    stock_oracle_test.go:21: actual sparse-index salt=true data=68096 hash=5120 root exact selected proof
+    stock_oracle_test.go:21: actual one salt=false data=4096 hash=0 root exact selected proof
+    stock_oracle_test.go:21: actual one salt=true data=4096 hash=0 root exact selected proof
+--- PASS: TestBacklogNativeVerity3478 (0.21s)
+PASS
