@@ -1,0 +1,143 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234575,6 +234575,140 @@
+ 	return sum, hex.EncodeToString(sum[:]) == s
+ }
+ 
++// ORCPhysicalStream identifies a physical, still encoded stream. It proves
++// neither decoded values nor availability outside the supplied ReaderAt.
++type ORCPhysicalStream struct {
++	Kind, Column uint64
++	Offset, Length int64
++}
++type ORCPhysicalStripe struct {
++	Offset, IndexBytes, DataBytes, FooterBytes int64
++	Rows uint64
++	Streams []ORCPhysicalStream
++}
++// ORCPhysicalDirectory describes unencrypted ORC v0/v1 physical stripe
++// geometry. Unknown codecs/stream kinds are explicitly unsupported.
++type ORCPhysicalDirectory struct {
++	FileBytes, MetadataOffset, FooterOffset, FooterBytes, PostscriptOffset int64
++	Compression uint64
++	CompressionBlock int64
++	Rows uint64
++	Types int
++	MetadataRead, MetadataDecoded int64
++	Stripes []ORCPhysicalStripe
++}
++
++// ReadORCPhysicalDirectory reads only the file and stripe directories, not
++// data streams. A caller chooses positive bounds for metadata bytes (each of
++// physical reads and decompressed metadata) and number of directory entries.
++// The supplied reader must identify an immutable file during this operation.
++func ReadORCPhysicalDirectory(ctx context.Context, r io.ReaderAt, size, maxMetadata int64, maxEntries int) (out ORCPhysicalDirectory, err error) {
++	bad := func(s string) (ORCPhysicalDirectory,error) { return ORCPhysicalDirectory{},fmt.Errorf("ORC directory: %s",s) }
++	if r==nil || size<5 || maxMetadata<=0 || maxEntries<=0 { return bad("invalid input or bounds") }
++	read := func(off,n int64) ([]byte,error) {
++		if e:=ctx.Err();e!=nil{return nil,e}
++		if off<0 || n<0 || off>size || n>size-off || n>maxMetadata-out.MetadataRead || n>int64(math.MaxInt) {return nil,fmt.Errorf("ORC metadata range or budget")}
++		b:=make([]byte,int(n))
++		m,e:=r.ReadAt(b,off)
++		if m!=len(b) || e!=nil&&e!=io.EOF {return nil,cmp.Or(e,io.ErrUnexpectedEOF)}
++		out.MetadataRead+=n
++		return b,nil
++	}
++	charge := func(n int) error {
++		if int64(n)>maxMetadata-out.MetadataDecoded{return fmt.Errorf("ORC decoded metadata budget")}
++		out.MetadataDecoded+=int64(n);return nil
++	}
++	h,e:=read(0,3);if e!=nil{return ORCPhysicalDirectory{},e};if string(h)!="ORC"{return bad("magic")}
++	last,e:=read(size-1,1);if e!=nil{return ORCPhysicalDirectory{},e}
++	psn:=int64(last[0]);if psn==0 || psn>size-4{return bad("postscript size")}
++	out.FileBytes=size;out.PostscriptOffset=size-1-psn
++	ps,e:=read(out.PostscriptOffset,psn);if e!=nil{return ORCPhysicalDirectory{},e}
++	if e=charge(len(ps));e!=nil{return ORCPhysicalDirectory{},e}
++	type fields map[uint64][]pbField
++	parse:=func(b []byte)(fields,error){
++		f:=fields{}
++		e:=pbEach(b,func(p pbField) error {f[p.num]=append(f[p.num],p);return nil})
++		return f,e
++	}
++	one:=func(f fields,id uint64,defaultValue uint64,needed bool)(uint64,error){
++		v:=f[id];if len(v)==0&&!needed{return defaultValue,nil}
++		if len(v)!=1||v[0].typ!=0{return 0,fmt.Errorf("ORC varint field %d",id)}
++		return v[0].v,nil
++	}
++	f,e:=parse(ps);if e!=nil{return bad("postscript protobuf")}
++	if a:=f[8000];len(a)>0&&(len(a)!=1||a[0].typ!=2||string(a[0].data)!="ORC"){return bad("postscript magic")}
++	fl,e:=one(f,1,0,true);if e!=nil||fl>uint64(out.PostscriptOffset-3){return bad("footer size")}
++	ml,e:=one(f,5,0,false);if e!=nil||ml>uint64(out.PostscriptOffset-3)-fl{return bad("metadata size")}
++	kind,e:=one(f,2,0,false);if e!=nil||kind!=0&&kind!=1&&kind!=5{return bad("unsupported compression")}
++	block,e:=one(f,3,256<<10,false);if e!=nil||block>math.MaxInt64||kind!=0&&(block==0||block>uint64(maxMetadata)||block>uint64(math.MaxInt-repZSmaxBlock)){return bad("compression block budget")}
++	out.Compression=kind;out.CompressionBlock=int64(block)
++	out.FooterBytes=int64(fl);out.FooterOffset=out.PostscriptOffset-int64(fl);out.MetadataOffset=out.FooterOffset-int64(ml)
++	decode:=func(b []byte)([]byte,error){
++		if kind==0{if e:=charge(len(b));e!=nil{return nil,e};return b,nil}
++		var decoded []byte
++		for len(b)>0{
++			if e:=ctx.Err();e!=nil{return nil,e}
++			if len(b)<3{return nil,io.ErrUnexpectedEOF}
++			h:=uint32(b[0])|uint32(b[1])<<8|uint32(b[2])<<16
++			n:=int(h>>1);b=b[3:];if n==0||n>len(b){return nil,fmt.Errorf("ORC chunk span")}
++			p:=b[:n];b=b[n:]
++			if h&1==0{
++				if kind==1{
++					src:=bytes.NewReader(p);rd:=flate.NewReader(src)
++					q,e:=io.ReadAll(io.LimitReader(rd,int64(block)+1));ce:=rd.Close()
++					if e!=nil||ce!=nil{return nil,errors.Join(e,ce)};if src.Len()!=0{return nil,fmt.Errorf("ORC trailing deflate")}
++					p=q
++				}else{
++					q,e:=pqUnzstdCheck(p,int(block),nil,true);if e!=nil{return nil,e};p=q
++				}
++			}
++			if uint64(len(p))>block{return nil,fmt.Errorf("ORC decoded chunk bound")}
++			if e:=charge(len(p));e!=nil{return nil,e}
++			decoded=append(decoded,p...)
++		}
++		return decoded,nil
++	}
++	fb,e:=read(out.FooterOffset,out.FooterBytes);if e!=nil{return ORCPhysicalDirectory{},e}
++	fb,e=decode(fb);if e!=nil{return ORCPhysicalDirectory{},e}
++	f,e=parse(fb);if e!=nil{return bad("footer protobuf")}
++	hlen,e:=one(f,1,3,false);if e!=nil||hlen!=3||len(f[10])!=0{return bad("unsupported footer")};encStats,e:=one(f,11,0,false);if e!=nil||encStats!=0{return bad("encrypted statistics")}
++	out.Rows,e=one(f,6,0,false);if e!=nil{return bad("row count")}
++	out.Types=len(f[4]);if out.Types==0||out.Types>maxEntries{return bad("type count bound")}
++	for _,v:=range f[4]{if v.typ!=2{return bad("type field")}}
++	used:=out.Types;var end int64=3;var rows uint64
++	for _,v:=range f[3]{
++		if used>=maxEntries||v.typ!=2{return bad("stripe count bound")};used++
++		q,e:=parse(v.data);if e!=nil||len(q[6])!=0||len(q[7])!=0{return bad("unsupported stripe")}
++		var a [5]uint64
++		for i:=range a{a[i],e=one(q,uint64(i+1),0,true);if e!=nil{return bad("stripe field")}}
++		if a[0]<uint64(end)||a[0]>uint64(out.MetadataOffset){return bad("stripe offset")}
++		left:=uint64(out.MetadataOffset)-a[0]
++		for _,n:=range a[1:4]{if n>left{return bad("stripe extent")};left-=n}
++		if a[4]>out.Rows-rows{return bad("stripe rows")}
++		rows+=a[4]
++		s:=ORCPhysicalStripe{Offset:int64(a[0]),IndexBytes:int64(a[1]),DataBytes:int64(a[2]),FooterBytes:int64(a[3]),Rows:a[4]}
++		dataEnd:=s.Offset+s.IndexBytes+s.DataBytes;end=dataEnd+s.FooterBytes
++		b,e:=read(dataEnd,s.FooterBytes);if e!=nil{return ORCPhysicalDirectory{},e}
++		b,e=decode(b);if e!=nil{return ORCPhysicalDirectory{},e}
++		q,e=parse(b);if e!=nil||len(q[4])!=0||len(q[2])!=out.Types{return bad("stripe footer")}
++		pos:=s.Offset;indexEnd:=s.Offset+s.IndexBytes
++		for _,v:=range q[1]{
++			if used>=maxEntries||v.typ!=2{return bad("stream count bound")};used++
++			t,e:=parse(v.data);if e!=nil{return bad("stream protobuf")}
++			k,e:=one(t,1,0,false);if e!=nil||k>8{return bad("unsupported stream kind")}
++			c,e:=one(t,2,0,false);if e!=nil||c>=uint64(out.Types){return bad("stream column")}
++			n,e:=one(t,3,0,false);if e!=nil||n>uint64(dataEnd-pos){return bad("stream size")}
++			if k>=6{if pos>indexEnd||int64(n)>indexEnd-pos{return bad("index stream extent")}}else if pos<indexEnd{return bad("data stream extent")}
++			s.Streams=append(s.Streams,ORCPhysicalStream{Kind:k,Column:c,Offset:pos,Length:int64(n)});pos+=int64(n)
++		}
++		if pos!=dataEnd{return bad("stream tiling")}
++		out.Stripes=append(out.Stripes,s)
++	}
++	if rows!=out.Rows{return bad("file row count")}
++	if e:=ctx.Err();e!=nil{return ORCPhysicalDirectory{},e}
++	return out,nil
++}
++
+ // ---- protocol buffers -------------------------------------------------------
+ 
+ // pbField is one field of an encoded message: varints in v, length-delimited fields in data, the whole field in raw.

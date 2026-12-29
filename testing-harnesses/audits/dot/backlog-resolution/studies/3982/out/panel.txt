@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeCrossHistoryCandidateReference3982
+    regression_test.go:260: actual SQLAlchemy chronological eligible=1276 sampled=128 both=124 originalCross=128 baselineEnvelope=62987 crossFirst=62987 pathFirst=62987 pricedOracle=40961 crossWins=0 crossLosses=0 pathWins=0
+    regression_test.go:260: actual SQLite chronological eligible=54 sampled=30 both=22 originalCross=30 baselineEnvelope=192138 crossFirst=192138 pathFirst=192138 pricedOracle=145517 crossWins=0 crossLosses=0 pathWins=0
+--- PASS: TestBacklogNativeCrossHistoryCandidateReference3982 (7.27s)
+PASS
