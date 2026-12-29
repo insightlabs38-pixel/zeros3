@@ -1,0 +1,13 @@
+=== RUN   TestActualWholeCloneGeometry3661
+=== RUN   TestActualWholeCloneGeometry3661/radix
+    regression_test.go:95: actual source logical=67108864 nodes=3 metadata=3460 independently read=3
+=== RUN   TestActualWholeCloneGeometry3661/partial
+    regression_test.go:95: actual source logical=67121152 nodes=5 metadata=3622 independently read=5
+=== RUN   TestActualWholeCloneGeometry3661/virtual4TiB
+    regression_test.go:95: actual source logical=4398046511104 nodes=5 metadata=12516 independently read=5
+--- PASS: TestActualWholeCloneGeometry3661 (0.01s)
+    --- PASS: TestActualWholeCloneGeometry3661/radix (0.00s)
+    --- PASS: TestActualWholeCloneGeometry3661/partial (0.00s)
+    --- PASS: TestActualWholeCloneGeometry3661/virtual4TiB (0.00s)
+PASS
+ok  	command-line-arguments	0.011s

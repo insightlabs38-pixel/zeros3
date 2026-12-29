@@ -1,0 +1,43 @@
+=== RUN   TestBacklogNativeParquetOrderedSpans3640
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/cols128-rg32.parquet
+    regression_test.go:57: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid footer span reference only
+    regression_test.go:79: actual footer=466834 physical=1664760 spans=8194 stock allocations 37 new 1
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/cols128-rg16.parquet
+    regression_test.go:57: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid footer span reference only
+    regression_test.go:79: actual footer=918419 physical=2404584 spans=16386 stock allocations 43 new 1
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/cols256-rg16.parquet
+    regression_test.go:57: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid footer span reference only
+    regression_test.go:79: actual footer=1845689 physical=4815318 spans=32770 stock allocations 49 new 1
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/cols256-rg8.parquet
+    regression_test.go:57: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid footer span reference only
+    regression_test.go:79: actual footer=3599417 physical=7512466 spans=65538 stock allocations 55 new 1
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/snappy.parquet
+    regression_test.go:79: actual footer=3078 physical=128210 spans=27 stock allocations 14 new 1
+    regression_test.go:127: actual producer exact source full and three narrow native reads, recipe 5539
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/gzip.parquet
+    regression_test.go:79: actual footer=1466 physical=82457 spans=14 stock allocations 12 new 1
+2026/12/29 03:57:14 zeros3: optional representation for manifest 01a2c104-9d6a-7ae0-957d-1619f58f64c3 skipped: parquetz3: unsupported feature: no column chunk is logically decodable
+    regression_test.go:110: actual Gzip physical span and ordinary native lossless fallback exact; structured codec not supported by incumbent
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/zstd.parquet
+    regression_test.go:79: actual footer=5118 physical=103271 spans=51 stock allocations 16 new 1
+    regression_test.go:127: actual producer exact source full and three narrow native reads, recipe 8977
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/cols32-rg32.parquet
+    regression_test.go:79: actual footer=117256 physical=416344 spans=2050 stock allocations 28 new 1
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/cols64-rg64.parquet
+    regression_test.go:79: actual footer=122985 physical=634665 spans=2050 stock allocations 28 new 1
+=== RUN   TestBacklogNativeParquetOrderedSpans3640/cols64-rg32.parquet
+    regression_test.go:79: actual footer=233459 physical=832707 spans=4098 stock allocations 34 new 1
+--- PASS: TestBacklogNativeParquetOrderedSpans3640 (1.06s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/cols128-rg32.parquet (0.07s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/cols128-rg16.parquet (0.10s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/cols256-rg16.parquet (0.17s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/cols256-rg8.parquet (0.29s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/snappy.parquet (0.07s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/gzip.parquet (0.04s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/zstd.parquet (0.27s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/cols32-rg32.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/cols64-rg64.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetOrderedSpans3640/cols64-rg32.parquet (0.02s)
+=== RUN   TestBacklogNativeParquetSpanBoundaries3640
+--- PASS: TestBacklogNativeParquetSpanBoundaries3640 (0.05s)
+PASS
