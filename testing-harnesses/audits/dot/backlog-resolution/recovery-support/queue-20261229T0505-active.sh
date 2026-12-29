@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -uo pipefail
+cd /tmp/zs-resume
+# Root should invoke only once previous worker is absent. Preserve failed
+# normal/compile receipts. Exact dependent checks gate all candidate runners.
+base=/workspace/scratch/59970b1bf780
+export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp"
+# Older 3507/3513 failed; 3509/3510/3516/3523/3525/3534 depend on their superseding exact parents. Do not rerun old gates.
+run(){ local n=$1;shift;test ! -f "studies/$n/out/qualification.exit"||return 0;for st in build panel producer-update race-build race;do if test -f "studies/$n/out/$st.exit" && test "$(cat "studies/$n/out/$st.exit")" != 0;then echo "Preserve explicit failed $n $st";return 0;fi;done;if test -f "studies/$n/out/producer-update.exit";then echo "Inspect exact prefix $n before missing-stage resumption";return 0;fi;bash "$@" || echo "Candidate $n unfinished/failed; preserve evidence and continue";}
+run 3520 recovery-support/run-3520-after-3461.sh
+run 3522 recovery-support/run-3522-native-lzma2-ref.sh
+run 3528 recovery-support/run-3528-after-3502.sh
+run 3532 recovery-support/run-3532-native-sif.sh
+run 3537 recovery-support/run-3537-after-3451.sh
+run 3539 recovery-support/run-3539-native-squashfs.sh
+run 3540 recovery-support/run-3540-native-android-sparse.sh
+
+run 3541 recovery-support/run-3541-native-lzma2-ref.sh
+run 3509 recovery-support/run-3509-after-3537.sh
+run 3510 recovery-support/run-3510-after-3537.sh
+run 3516 recovery-support/run-3516-after-3539.sh
+run 3523 recovery-support/run-3523-after-3539.sh
+run 3525 recovery-support/run-3525-after-3523-corrected.sh
+run 3542 recovery-support/run-3542-nested-sif-reference.sh

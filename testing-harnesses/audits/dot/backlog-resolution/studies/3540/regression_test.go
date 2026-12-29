@@ -38,6 +38,18 @@ func TestBacklogNativeAndroidSparse3540(t *testing.T) {
 		CRC           bool
 		Block         uint32
 	}
+	type span struct {
+		LogicalOffset int64 `json:"logical_offset"`
+		LogicalBytes  int64 `json:"logical_bytes"`
+	}
+	type spanRef struct {
+		Name  string
+		Spans []span
+	}
+	var spans []spanRef
+	rawSpans, e := os.ReadFile("/tmp/zs-resume/studies/3536/out/result.json")
+	must(e)
+	must(json.Unmarshal(rawSpans, &spans))
 	var refs []row
 	b, e := os.ReadFile("/tmp/zs-resume/studies/3535/out/result.json")
 	must(e)
@@ -89,6 +101,33 @@ func TestBacklogNativeAndroidSparse3540(t *testing.T) {
 			must(e)
 			if k != j || !bytes.Equal(a, b) {
 				t.Fatal("selected content", x.Name, i, off)
+			}
+		}
+		for _, ref := range spans {
+			if ref.Name != x.Name {
+				continue
+			}
+			for _, g := range ref.Spans {
+				if g.LogicalBytes == 0 {
+					continue
+				}
+				for _, boundary := range []int64{g.LogicalOffset, g.LogicalOffset + g.LogicalBytes} {
+					for delta := int64(-3); delta <= 3; delta++ {
+						off := boundary + delta
+						if off < 0 || off >= x.Logical {
+							continue
+						}
+						n := min(int64(37), x.Logical-off)
+						a, b := make([]byte, n), make([]byte, n)
+						i, e := av.ReadAt(a, off)
+						must(e)
+						j, e := src.ReadAt(b, off)
+						must(e)
+						if i != j || !bytes.Equal(a, b) {
+							t.Fatal("actual span boundary", x.Name, off)
+						}
+					}
+				}
 			}
 		}
 		h := sha256.New()
