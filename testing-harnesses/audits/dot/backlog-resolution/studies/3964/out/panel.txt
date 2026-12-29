@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeALPFileSelection3959
+    regression_test.go:228: actual file group=32768 compressed=true pages=174 exactDecoded=3689620 separateWire=1777223 sharedWire=1103388 footer=3895
+    regression_test.go:228: actual file group=32768 compressed=false pages=174 exactDecoded=3689620 separateWire=1783001 sharedWire=1108301 footer=3900
+    regression_test.go:228: actual file group=65536 compressed=true pages=174 exactDecoded=3706004 separateWire=2064308 sharedWire=1647378 footer=2410
+    regression_test.go:228: actual file group=65536 compressed=false pages=174 exactDecoded=3706004 separateWire=2108569 sharedWire=1691120 footer=2413
+--- PASS: TestBacklogNativeALPFileSelection3959 (5.43s)
+PASS
