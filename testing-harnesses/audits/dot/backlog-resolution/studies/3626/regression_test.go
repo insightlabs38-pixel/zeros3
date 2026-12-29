@@ -135,6 +135,7 @@ func TestBacklogNativePlanCostTrace3626(t *testing.T) {
 	// Scoped and full passes record actual native lookup and analysis events.
 	// Preparing a put is not proof the entry was admitted; stored segment bytes
 	// and verified native plan equality are recorded separately.
+	var snapshots []planTraceSnapshot3626
 	var planned int64
 	var options int
 	for i, prefix := range []string{"g0/", "g1/", "g0/", "g2/", ""} {
@@ -158,6 +159,19 @@ func TestBacklogNativePlanCostTrace3626(t *testing.T) {
 			t.Fatal("native cache inactive")
 		}
 		t.Logf("pass=%d prefix=%q options=%d planned=%d elapsed=%.3f cache bytes=%d entries=%d written=%d skipped=%d", i+1, prefix, rep.Options, rep.Planned.Bytes, rep.Seconds, rep.Reuse.Bytes, rep.Reuse.Entries, rep.Reuse.Written, rep.Reuse.Skipped)
+		snap, e := planTraceSnapshotRead3626(s.root, i+1)
+		if e != nil {
+			t.Fatal(e)
+		}
+		snapshots = append(snapshots, snap)
+		raw, e := json.Marshal(snapshots)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = os.WriteFile("/tmp/zs-resume/studies/3626/out/physical-snapshots.json", raw, 0600); e != nil {
+			t.Fatal(e)
+		}
+		t.Logf("pass=%d actual cache file groups=%d", i+1, len(snap.Files))
 	}
 	planTrace3626.Lock()
 	planTrace3626.Pass = 0
