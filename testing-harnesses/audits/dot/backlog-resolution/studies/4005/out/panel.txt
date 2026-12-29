@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeORCPhysicalDirectory4005
+    regression_test.go:226: actual 262144-uncompressed.orc stripes=113 streams=2741 file=5320376 nativeMetadataRead=32049 decoded=32045 calls=117
+    regression_test.go:226: actual 262144-zlib.orc stripes=3 streams=75 file=807305 nativeMetadataRead=829 decoded=1403 calls=7
+    regression_test.go:226: actual 262144-zstd.orc stripes=3 streams=75 file=809060 nativeMetadataRead=907 decoded=1404 calls=7
+    regression_test.go:226: actual 1048576-uncompressed.orc stripes=30 streams=731 file=5252992 nativeMetadataRead=9101 decoded=9097 calls=34
+    regression_test.go:226: actual 1048576-zlib.orc stripes=1 streams=25 file=804301 nativeMetadataRead=482 decoded=809 calls=5
+    regression_test.go:226: actual 1048576-zstd.orc stripes=1 streams=25 file=805527 nativeMetadataRead=536 decoded=809 calls=5
+    regression_test.go:226: actual mixed-0-uncompressed.orc stripes=4 streams=58 file=130493 nativeMetadataRead=1311 decoded=1307 calls=8
+    regression_test.go:226: actual mixed-0-zstd.orc stripes=1 streams=15 file=70220 nativeMetadataRead=536 decoded=676 calls=5
+    regression_test.go:226: actual mixed-1024-uncompressed.orc stripes=4 streams=102 file=132042 nativeMetadataRead=1674 decoded=1670 calls=8
+    regression_test.go:226: actual mixed-1024-zstd.orc stripes=1 streams=26 file=70904 nativeMetadataRead=596 decoded=773 calls=5
+--- PASS: TestBacklogNativeORCPhysicalDirectory4005 (1.75s)
+PASS
