@@ -1,0 +1,275 @@
+=== RUN   TestBacklogNativeLR51Physical3646
+=== RUN   TestBacklogNativeLR51Physical3646/olmicro-65536
+    regression_test.go:244: actual olmicro window=65536 query=4096 lane=planes physical logical=414805 allocated=417792 median=46.970211ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual olmicro window=65536 query=4096 lane=FPE physical logical=348375 allocated=352256 median=15.100032ms calls=33 encoded payload bytes=1437622
+    regression_test.go:244: actual olmicro window=65536 query=4096 lane=window physical logical=374570 allocated=376832 median=12.113737ms calls=33 encoded payload bytes=1622312
+    regression_test.go:244: actual olmicro window=65536 query=65536 lane=planes physical logical=414805 allocated=417792 median=30.898718ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual olmicro window=65536 query=65536 lane=FPE physical logical=348375 allocated=352256 median=29.545584ms calls=63 encoded payload bytes=2743599
+    regression_test.go:244: actual olmicro window=65536 query=65536 lane=window physical logical=374570 allocated=376832 median=21.679177ms calls=63 encoded payload bytes=3097191
+=== RUN   TestBacklogNativeLR51Physical3646/olmicro-262144
+    regression_test.go:244: actual olmicro window=262144 query=4096 lane=planes physical logical=374171 allocated=376832 median=40.934753ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual olmicro window=262144 query=4096 lane=FPE physical logical=347736 allocated=348160 median=48.648262ms calls=32 encoded payload bytes=5572992
+    regression_test.go:244: actual olmicro window=262144 query=4096 lane=window physical logical=348656 allocated=352256 median=36.722031ms calls=32 encoded payload bytes=6292160
+    regression_test.go:244: actual olmicro window=262144 query=65536 lane=planes physical logical=374171 allocated=376832 median=43.175776ms calls=39 encoded payload bytes=10218240
+    regression_test.go:244: actual olmicro window=262144 query=65536 lane=FPE physical logical=347736 allocated=348160 median=60.916949ms calls=39 encoded payload bytes=6786540
+    regression_test.go:244: actual olmicro window=262144 query=65536 lane=window physical logical=348656 allocated=352256 median=48.167901ms calls=39 encoded payload bytes=7664580
+=== RUN   TestBacklogNativeLR51Physical3646/olmicro-holdout-oa-delta-holdout-65536
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=65536 query=4096 lane=planes physical logical=415750 allocated=417792 median=13.092632ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=65536 query=4096 lane=FPE physical logical=347923 allocated=348160 median=13.420898ms calls=33 encoded payload bytes=1434261
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=65536 query=4096 lane=window physical logical=367958 allocated=368640 median=11.405474ms calls=33 encoded payload bytes=1622472
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=65536 query=65536 lane=planes physical logical=415750 allocated=417792 median=25.320397ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=65536 query=65536 lane=FPE physical logical=347923 allocated=348160 median=24.306137ms calls=63 encoded payload bytes=2739210
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=65536 query=65536 lane=window physical logical=367958 allocated=368640 median=24.620351ms calls=63 encoded payload bytes=3097479
+=== RUN   TestBacklogNativeLR51Physical3646/olmicro-holdout-oa-delta-holdout-262144
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=262144 query=4096 lane=planes physical logical=374290 allocated=376832 median=41.832464ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=262144 query=4096 lane=FPE physical logical=347392 allocated=348160 median=52.821378ms calls=32 encoded payload bytes=5563264
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=262144 query=4096 lane=window physical logical=348202 allocated=352256 median=40.506444ms calls=32 encoded payload bytes=6292736
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=262144 query=65536 lane=planes physical logical=374290 allocated=376832 median=55.277353ms calls=39 encoded payload bytes=10218240
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=262144 query=65536 lane=FPE physical logical=347392 allocated=348160 median=73.626555ms calls=39 encoded payload bytes=6776532
+    regression_test.go:244: actual olmicro-holdout-oa-delta-holdout window=262144 query=65536 lane=window physical logical=348202 allocated=352256 median=53.306982ms calls=39 encoded payload bytes=7665310
+=== RUN   TestBacklogNativeLR51Physical3646/olmo2-65536
+    regression_test.go:244: actual olmo2 window=65536 query=4096 lane=planes physical logical=411804 allocated=413696 median=13.3132ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual olmo2 window=65536 query=4096 lane=FPE physical logical=348217 allocated=352256 median=15.813865ms calls=33 encoded payload bytes=1434322
+    regression_test.go:244: actual olmo2 window=65536 query=4096 lane=window physical logical=368284 allocated=368640 median=14.985634ms calls=33 encoded payload bytes=1622454
+    regression_test.go:244: actual olmo2 window=65536 query=65536 lane=planes physical logical=411804 allocated=413696 median=28.344929ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual olmo2 window=65536 query=65536 lane=FPE physical logical=348217 allocated=352256 median=28.518887ms calls=63 encoded payload bytes=2737580
+    regression_test.go:244: actual olmo2 window=65536 query=65536 lane=window physical logical=368284 allocated=368640 median=25.429303ms calls=63 encoded payload bytes=3097425
+=== RUN   TestBacklogNativeLR51Physical3646/olmo2-262144
+    regression_test.go:244: actual olmo2 window=262144 query=4096 lane=planes physical logical=372171 allocated=372736 median=47.174373ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual olmo2 window=262144 query=4096 lane=FPE physical logical=347553 allocated=348160 median=53.103765ms calls=32 encoded payload bytes=5559104
+    regression_test.go:244: actual olmo2 window=262144 query=4096 lane=window physical logical=348221 allocated=352256 median=40.72737ms calls=32 encoded payload bytes=6292672
+    regression_test.go:244: actual olmo2 window=262144 query=65536 lane=planes physical logical=372171 allocated=372736 median=60.099452ms calls=39 encoded payload bytes=10223616
+    regression_test.go:244: actual olmo2 window=262144 query=65536 lane=FPE physical logical=347553 allocated=348160 median=69.916188ms calls=39 encoded payload bytes=6774409
+    regression_test.go:244: actual olmo2 window=262144 query=65536 lane=window physical logical=348221 allocated=352256 median=58.925615ms calls=39 encoded payload bytes=7669278
+=== RUN   TestBacklogNativeLR51Physical3646/olmo2-holdout-ra-attention0-holdout-65536
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=65536 query=4096 lane=planes physical logical=426893 allocated=430080 median=14.012426ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=65536 query=4096 lane=FPE physical logical=369413 allocated=372736 median=15.662005ms calls=33 encoded payload bytes=1533958
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=65536 query=4096 lane=window physical logical=394297 allocated=397312 median=11.522236ms calls=33 encoded payload bytes=1624303
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=65536 query=65536 lane=planes physical logical=426893 allocated=430080 median=33.217556ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=65536 query=65536 lane=FPE physical logical=369413 allocated=372736 median=35.549727ms calls=63 encoded payload bytes=2915618
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=65536 query=65536 lane=window physical logical=394297 allocated=397312 median=19.095895ms calls=63 encoded payload bytes=3100479
+=== RUN   TestBacklogNativeLR51Physical3646/olmo2-holdout-ra-attention0-holdout-262144
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=262144 query=4096 lane=planes physical logical=378150 allocated=380928 median=47.138406ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=262144 query=4096 lane=FPE physical logical=369212 allocated=372736 median=60.628084ms calls=32 encoded payload bytes=5953536
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=262144 query=4096 lane=window physical logical=361151 allocated=364544 median=46.61777ms calls=32 encoded payload bytes=6299712
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=262144 query=65536 lane=planes physical logical=378150 allocated=380928 median=54.025873ms calls=39 encoded payload bytes=10223616
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=262144 query=65536 lane=FPE physical logical=369212 allocated=372736 median=70.300992ms calls=39 encoded payload bytes=7234172
+    regression_test.go:244: actual olmo2-holdout-ra-attention0-holdout window=262144 query=65536 lane=window physical logical=361151 allocated=364544 median=51.995405ms calls=39 encoded payload bytes=7677151
+=== RUN   TestBacklogNativeLR51Physical3646/smol-65536
+    regression_test.go:244: actual smol window=65536 query=4096 lane=planes physical logical=104200 allocated=106496 median=15.370406ms calls=34 encoded payload bytes=2228224
+    regression_test.go:244: actual smol window=65536 query=4096 lane=FPE physical logical=88797 allocated=90112 median=12.433051ms calls=34 encoded payload bytes=1505877
+    regression_test.go:244: actual smol window=65536 query=4096 lane=window physical logical=98554 allocated=102400 median=7.305372ms calls=34 encoded payload bytes=1671746
+    regression_test.go:244: actual smol window=65536 query=65536 lane=planes physical logical=104200 allocated=106496 median=34.747314ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual smol window=65536 query=65536 lane=FPE physical logical=88797 allocated=90112 median=26.991181ms calls=63 encoded payload bytes=2790287
+    regression_test.go:244: actual smol window=65536 query=65536 lane=window physical logical=98554 allocated=102400 median=27.023069ms calls=63 encoded payload bytes=3097642
+=== RUN   TestBacklogNativeLR51Physical3646/smol-262144
+    regression_test.go:244: actual smol window=262144 query=4096 lane=planes physical logical=94082 allocated=94208 median=23.553729ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual smol window=262144 query=4096 lane=FPE physical logical=88677 allocated=90112 median=153.780371ms calls=32 encoded payload bytes=2832928
+    regression_test.go:244: actual smol window=262144 query=4096 lane=window physical logical=88699 allocated=90112 median=56.936287ms calls=32 encoded payload bytes=3146688
+    regression_test.go:244: actual smol window=262144 query=65536 lane=planes physical logical=94082 allocated=94208 median=19.699917ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual smol window=262144 query=65536 lane=FPE physical logical=88677 allocated=90112 median=25.100955ms calls=32 encoded payload bytes=2832928
+    regression_test.go:244: actual smol window=262144 query=65536 lane=window physical logical=88699 allocated=90112 median=20.551954ms calls=32 encoded payload bytes=3146688
+=== RUN   TestBacklogNativeLR51Physical3646/smol-holdout-smol-down_proj-holdout-65536
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=65536 query=4096 lane=planes physical logical=102552 allocated=106496 median=11.946984ms calls=34 encoded payload bytes=2228224
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=65536 query=4096 lane=FPE physical logical=87360 allocated=90112 median=12.334179ms calls=34 encoded payload bytes=1481448
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=65536 query=4096 lane=window physical logical=95461 allocated=98304 median=10.023234ms calls=34 encoded payload bytes=1671525
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=65536 query=65536 lane=planes physical logical=102552 allocated=106496 median=35.054871ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=65536 query=65536 lane=FPE physical logical=87360 allocated=90112 median=29.834776ms calls=63 encoded payload bytes=2745050
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=65536 query=65536 lane=window physical logical=95461 allocated=98304 median=20.263018ms calls=63 encoded payload bytes=3097239
+=== RUN   TestBacklogNativeLR51Physical3646/smol-holdout-smol-down_proj-holdout-262144
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=262144 query=4096 lane=planes physical logical=93472 allocated=94208 median=23.951656ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=262144 query=4096 lane=FPE physical logical=87244 allocated=90112 median=31.216482ms calls=32 encoded payload bytes=2787072
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=262144 query=4096 lane=window physical logical=87432 allocated=90112 median=21.962067ms calls=32 encoded payload bytes=3146240
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=262144 query=65536 lane=planes physical logical=93472 allocated=94208 median=20.655325ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=262144 query=65536 lane=FPE physical logical=87244 allocated=90112 median=28.448323ms calls=32 encoded payload bytes=2787072
+    regression_test.go:244: actual smol-holdout-smol-down_proj-holdout window=262144 query=65536 lane=window physical logical=87432 allocated=90112 median=19.442623ms calls=32 encoded payload bytes=3146240
+=== RUN   TestBacklogNativeLR51Physical3646/qwen-65536
+    regression_test.go:244: actual qwen window=65536 query=4096 lane=planes physical logical=103857 allocated=106496 median=15.668131ms calls=34 encoded payload bytes=2228224
+    regression_test.go:244: actual qwen window=65536 query=4096 lane=FPE physical logical=88513 allocated=90112 median=12.502883ms calls=34 encoded payload bytes=1501049
+    regression_test.go:244: actual qwen window=65536 query=4096 lane=window physical logical=98544 allocated=102400 median=7.363886ms calls=34 encoded payload bytes=1671576
+    regression_test.go:244: actual qwen window=65536 query=65536 lane=planes physical logical=103857 allocated=106496 median=195.081787ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual qwen window=65536 query=65536 lane=FPE physical logical=88513 allocated=90112 median=30.681379ms calls=63 encoded payload bytes=2781753
+    regression_test.go:244: actual qwen window=65536 query=65536 lane=window physical logical=98544 allocated=102400 median=85.771669ms calls=63 encoded payload bytes=3097333
+=== RUN   TestBacklogNativeLR51Physical3646/qwen-262144
+    regression_test.go:244: actual qwen window=262144 query=4096 lane=planes physical logical=94311 allocated=98304 median=31.188004ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual qwen window=262144 query=4096 lane=FPE physical logical=88531 allocated=90112 median=32.633576ms calls=32 encoded payload bytes=2828256
+    regression_test.go:244: actual qwen window=262144 query=4096 lane=window physical logical=88563 allocated=90112 median=23.461741ms calls=32 encoded payload bytes=3146368
+    regression_test.go:244: actual qwen window=262144 query=65536 lane=planes physical logical=94311 allocated=98304 median=19.888735ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual qwen window=262144 query=65536 lane=FPE physical logical=88531 allocated=90112 median=27.166335ms calls=32 encoded payload bytes=2828256
+    regression_test.go:244: actual qwen window=262144 query=65536 lane=window physical logical=88563 allocated=90112 median=20.790947ms calls=32 encoded payload bytes=3146368
+=== RUN   TestBacklogNativeLR51Physical3646/qwen-holdout-qwen-down_proj-holdout-65536
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=65536 query=4096 lane=planes physical logical=105154 allocated=106496 median=15.990198ms calls=34 encoded payload bytes=2228224
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=65536 query=4096 lane=FPE physical logical=87856 allocated=90112 median=15.321978ms calls=34 encoded payload bytes=1489880
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=65536 query=4096 lane=window physical logical=98551 allocated=102400 median=8.76143ms calls=34 encoded payload bytes=1671695
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=65536 query=65536 lane=planes physical logical=105154 allocated=106496 median=39.349874ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=65536 query=65536 lane=FPE physical logical=87856 allocated=90112 median=35.980335ms calls=63 encoded payload bytes=2760705
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=65536 query=65536 lane=window physical logical=98551 allocated=102400 median=22.75258ms calls=63 encoded payload bytes=3097553
+=== RUN   TestBacklogNativeLR51Physical3646/qwen-holdout-qwen-down_proj-holdout-262144
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=262144 query=4096 lane=planes physical logical=94087 allocated=94208 median=25.289486ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=262144 query=4096 lane=FPE physical logical=87743 allocated=90112 median=33.212726ms calls=32 encoded payload bytes=2803040
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=262144 query=4096 lane=window physical logical=87901 allocated=90112 median=23.628111ms calls=32 encoded payload bytes=3146560
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=262144 query=65536 lane=planes physical logical=94087 allocated=94208 median=26.053289ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=262144 query=65536 lane=FPE physical logical=87743 allocated=90112 median=29.632354ms calls=32 encoded payload bytes=2803040
+    regression_test.go:244: actual qwen-holdout-qwen-down_proj-holdout window=262144 query=65536 lane=window physical logical=87901 allocated=90112 median=26.021522ms calls=32 encoded payload bytes=3146560
+=== RUN   TestBacklogNativeLR51Physical3646/tinyllama-65536
+    regression_test.go:244: actual tinyllama window=65536 query=4096 lane=planes physical logical=104916 allocated=106496 median=21.290342ms calls=34 encoded payload bytes=2228224
+    regression_test.go:244: actual tinyllama window=65536 query=4096 lane=FPE physical logical=87182 allocated=90112 median=18.085818ms calls=34 encoded payload bytes=1478422
+    regression_test.go:244: actual tinyllama window=65536 query=4096 lane=window physical logical=92224 allocated=94208 median=15.857272ms calls=34 encoded payload bytes=1671644
+    regression_test.go:244: actual tinyllama window=65536 query=65536 lane=planes physical logical=104916 allocated=106496 median=30.960505ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual tinyllama window=65536 query=65536 lane=FPE physical logical=87182 allocated=90112 median=32.088338ms calls=63 encoded payload bytes=2739360
+    regression_test.go:244: actual tinyllama window=65536 query=65536 lane=window physical logical=92224 allocated=94208 median=27.472152ms calls=63 encoded payload bytes=3097455
+=== RUN   TestBacklogNativeLR51Physical3646/tinyllama-262144
+    regression_test.go:244: actual tinyllama window=262144 query=4096 lane=planes physical logical=93905 allocated=94208 median=28.751333ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual tinyllama window=262144 query=4096 lane=FPE physical logical=87090 allocated=90112 median=29.113631ms calls=32 encoded payload bytes=2782144
+    regression_test.go:244: actual tinyllama window=262144 query=4096 lane=window physical logical=87269 allocated=90112 median=24.02198ms calls=32 encoded payload bytes=3146560
+    regression_test.go:244: actual tinyllama window=262144 query=65536 lane=planes physical logical=93905 allocated=94208 median=21.220665ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual tinyllama window=262144 query=65536 lane=FPE physical logical=87090 allocated=90112 median=32.106506ms calls=32 encoded payload bytes=2782144
+    regression_test.go:244: actual tinyllama window=262144 query=65536 lane=window physical logical=87269 allocated=90112 median=27.043411ms calls=32 encoded payload bytes=3146560
+=== RUN   TestBacklogNativeLR51Physical3646/tinyllama-holdout-tinyllama-down_proj-holdout-65536
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=65536 query=4096 lane=planes physical logical=103151 allocated=106496 median=14.840603ms calls=34 encoded payload bytes=2228224
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=65536 query=4096 lane=FPE physical logical=86783 allocated=90112 median=14.205345ms calls=34 encoded payload bytes=1471639
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=65536 query=4096 lane=window physical logical=91990 allocated=94208 median=13.289752ms calls=34 encoded payload bytes=1671593
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=65536 query=65536 lane=planes physical logical=103151 allocated=106496 median=27.356413ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=65536 query=65536 lane=FPE physical logical=86783 allocated=90112 median=29.033689ms calls=63 encoded payload bytes=2726864
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=65536 query=65536 lane=window physical logical=91990 allocated=94208 median=27.3541ms calls=63 encoded payload bytes=3097366
+=== RUN   TestBacklogNativeLR51Physical3646/tinyllama-holdout-tinyllama-down_proj-holdout-262144
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=262144 query=4096 lane=planes physical logical=93309 allocated=94208 median=191.183767ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=262144 query=4096 lane=FPE physical logical=86666 allocated=90112 median=29.335659ms calls=32 encoded payload bytes=2768576
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=262144 query=4096 lane=window physical logical=86915 allocated=90112 median=35.206198ms calls=32 encoded payload bytes=3146368
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=262144 query=65536 lane=planes physical logical=93309 allocated=94208 median=28.072217ms calls=32 encoded payload bytes=4194304
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=262144 query=65536 lane=FPE physical logical=86666 allocated=90112 median=32.039789ms calls=32 encoded payload bytes=2768576
+    regression_test.go:244: actual tinyllama-holdout-tinyllama-down_proj-holdout window=262144 query=65536 lane=window physical logical=86915 allocated=90112 median=23.12915ms calls=32 encoded payload bytes=3146368
+=== RUN   TestBacklogNativeLR51Physical3646/oa-embedding-holdout-xor-oc-embedding-holdout-65536
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=65536 query=4096 lane=planes physical logical=377038 allocated=380928 median=17.082044ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=65536 query=4096 lane=FPE physical logical=343176 allocated=344064 median=19.100967ms calls=33 encoded payload bytes=1414499
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=65536 query=4096 lane=window physical logical=354736 allocated=356352 median=19.91547ms calls=33 encoded payload bytes=1694334
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=65536 query=65536 lane=planes physical logical=377038 allocated=380928 median=31.01959ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=65536 query=65536 lane=FPE physical logical=343176 allocated=344064 median=36.240449ms calls=63 encoded payload bytes=2700202
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=65536 query=65536 lane=window physical logical=354736 allocated=356352 median=40.383434ms calls=63 encoded payload bytes=3233831
+=== RUN   TestBacklogNativeLR51Physical3646/oa-embedding-holdout-xor-oc-embedding-holdout-262144
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=262144 query=4096 lane=planes physical logical=348731 allocated=352256 median=39.846373ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=262144 query=4096 lane=FPE physical logical=342471 allocated=344064 median=64.591882ms calls=32 encoded payload bytes=5481408
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=262144 query=4096 lane=window physical logical=345204 allocated=348160 median=56.967634ms calls=32 encoded payload bytes=6571392
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=262144 query=65536 lane=planes physical logical=348731 allocated=352256 median=50.711356ms calls=39 encoded payload bytes=10218240
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=262144 query=65536 lane=FPE physical logical=342471 allocated=344064 median=73.942947ms calls=39 encoded payload bytes=6678135
+    regression_test.go:244: actual oa-embedding-holdout-xor-oc-embedding-holdout window=262144 query=65536 lane=window physical logical=345204 allocated=348160 median=125.852032ms calls=39 encoded payload bytes=8004103
+=== RUN   TestBacklogNativeLR51Physical3646/oa-delta-holdout-xor-oc-delta-holdout-65536
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=65536 query=4096 lane=planes physical logical=429364 allocated=430080 median=14.766585ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=65536 query=4096 lane=FPE physical logical=372223 allocated=372736 median=12.439827ms calls=33 encoded payload bytes=1533945
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=65536 query=4096 lane=window physical logical=400276 allocated=401408 median=7.672796ms calls=33 encoded payload bytes=1650599
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=65536 query=65536 lane=planes physical logical=429364 allocated=430080 median=23.819404ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=65536 query=65536 lane=FPE physical logical=372223 allocated=372736 median=31.045923ms calls=63 encoded payload bytes=2929103
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=65536 query=65536 lane=window physical logical=400276 allocated=401408 median=16.352289ms calls=63 encoded payload bytes=3152449
+=== RUN   TestBacklogNativeLR51Physical3646/oa-delta-holdout-xor-oc-delta-holdout-262144
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=262144 query=4096 lane=planes physical logical=387173 allocated=389120 median=41.840544ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=262144 query=4096 lane=FPE physical logical=371634 allocated=372736 median=59.097924ms calls=32 encoded payload bytes=5947840
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=262144 query=4096 lane=window physical logical=371048 allocated=372736 median=60.64021ms calls=32 encoded payload bytes=6402464
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=262144 query=65536 lane=planes physical logical=387173 allocated=389120 median=73.832652ms calls=39 encoded payload bytes=10218240
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=262144 query=65536 lane=FPE physical logical=371634 allocated=372736 median=79.448858ms calls=39 encoded payload bytes=7246676
+    regression_test.go:244: actual oa-delta-holdout-xor-oc-delta-holdout window=262144 query=65536 lane=window physical logical=371048 allocated=372736 median=84.962173ms calls=39 encoded payload bytes=7799279
+=== RUN   TestBacklogNativeLR51Physical3646/oa-attention-holdout-xor-oc-attention-holdout-65536
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=65536 query=4096 lane=planes physical logical=424667 allocated=425984 median=25.78792ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=65536 query=4096 lane=FPE physical logical=372787 allocated=376832 median=25.959388ms calls=33 encoded payload bytes=1536668
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=65536 query=4096 lane=window physical logical=400052 allocated=401408 median=15.699983ms calls=33 encoded payload bytes=1650359
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=65536 query=65536 lane=planes physical logical=424667 allocated=425984 median=40.387632ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=65536 query=65536 lane=FPE physical logical=372787 allocated=376832 median=41.209693ms calls=63 encoded payload bytes=2932195
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=65536 query=65536 lane=window physical logical=400052 allocated=401408 median=23.725747ms calls=63 encoded payload bytes=3150525
+=== RUN   TestBacklogNativeLR51Physical3646/oa-attention-holdout-xor-oc-attention-holdout-262144
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=262144 query=4096 lane=planes physical logical=383987 allocated=385024 median=40.77658ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=262144 query=4096 lane=FPE physical logical=372079 allocated=372736 median=50.233526ms calls=32 encoded payload bytes=5954624
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=262144 query=4096 lane=window physical logical=367994 allocated=368640 median=53.488525ms calls=32 encoded payload bytes=6400512
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=262144 query=65536 lane=planes physical logical=383987 allocated=385024 median=69.190767ms calls=39 encoded payload bytes=10218240
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=262144 query=65536 lane=FPE physical logical=372079 allocated=372736 median=74.56345ms calls=39 encoded payload bytes=7255091
+    regression_test.go:244: actual oa-attention-holdout-xor-oc-attention-holdout window=262144 query=65536 lane=window physical logical=367994 allocated=368640 median=89.599064ms calls=39 encoded payload bytes=7796186
+=== RUN   TestBacklogNativeLR51Physical3646/oa-mlp-holdout-xor-oc-mlp-holdout-65536
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=65536 query=4096 lane=planes physical logical=418556 allocated=421888 median=15.378458ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=65536 query=4096 lane=FPE physical logical=372145 allocated=372736 median=13.300858ms calls=33 encoded payload bytes=1538802
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=65536 query=4096 lane=window physical logical=399774 allocated=401408 median=8.170538ms calls=33 encoded payload bytes=1653155
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=65536 query=65536 lane=planes physical logical=418556 allocated=421888 median=26.254424ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=65536 query=65536 lane=FPE physical logical=372145 allocated=372736 median=27.351696ms calls=63 encoded payload bytes=2936757
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=65536 query=65536 lane=window physical logical=399774 allocated=401408 median=15.512403ms calls=63 encoded payload bytes=3156118
+=== RUN   TestBacklogNativeLR51Physical3646/oa-mlp-holdout-xor-oc-mlp-holdout-262144
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=262144 query=4096 lane=planes physical logical=384683 allocated=385024 median=43.134563ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=262144 query=4096 lane=FPE physical logical=371401 allocated=372736 median=53.591077ms calls=32 encoded payload bytes=5962816
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=262144 query=4096 lane=window physical logical=368818 allocated=372736 median=55.471287ms calls=32 encoded payload bytes=6411776
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=262144 query=65536 lane=planes physical logical=384683 allocated=385024 median=60.71564ms calls=39 encoded payload bytes=10209280
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=262144 query=65536 lane=FPE physical logical=371401 allocated=372736 median=84.839256ms calls=39 encoded payload bytes=7256745
+    regression_test.go:244: actual oa-mlp-holdout-xor-oc-mlp-holdout window=262144 query=65536 lane=window physical logical=368818 allocated=372736 median=65.884811ms calls=39 encoded payload bytes=7803040
+=== RUN   TestBacklogNativeLR51Physical3646/ra-embedding-holdout-xor-rb-embedding-holdout-65536
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=65536 query=4096 lane=planes physical logical=6319 allocated=8192 median=18.18909ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=65536 query=4096 lane=FPE physical logical=5810 allocated=8192 median=14.459995ms calls=33 encoded payload bytes=1082382
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=65536 query=4096 lane=window physical logical=5966 allocated=8192 median=14.315742ms calls=33 encoded payload bytes=1622197
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=65536 query=65536 lane=planes physical logical=6319 allocated=8192 median=35.385131ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=65536 query=65536 lane=FPE physical logical=5810 allocated=8192 median=31.726951ms calls=63 encoded payload bytes=2066339
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=65536 query=65536 lane=window physical logical=5966 allocated=8192 median=33.808289ms calls=63 encoded payload bytes=3096943
+=== RUN   TestBacklogNativeLR51Physical3646/ra-embedding-holdout-xor-rb-embedding-holdout-262144
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=262144 query=4096 lane=planes physical logical=5926 allocated=8192 median=50.448022ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=262144 query=4096 lane=FPE physical logical=5216 allocated=8192 median=52.157717ms calls=32 encoded payload bytes=4197024
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=262144 query=4096 lane=window physical logical=5469 allocated=8192 median=45.168543ms calls=32 encoded payload bytes=6291680
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=262144 query=65536 lane=planes physical logical=5926 allocated=8192 median=68.765372ms calls=39 encoded payload bytes=10223616
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=262144 query=65536 lane=FPE physical logical=5216 allocated=8192 median=90.773857ms calls=39 encoded payload bytes=5115179
+    regression_test.go:244: actual ra-embedding-holdout-xor-rb-embedding-holdout window=262144 query=65536 lane=window physical logical=5469 allocated=8192 median=72.770062ms calls=39 encoded payload bytes=7668041
+=== RUN   TestBacklogNativeLR51Physical3646/ra-attention0-holdout-xor-rb-attention0-holdout-65536
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=65536 query=4096 lane=planes physical logical=107860 allocated=110592 median=15.365132ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=65536 query=4096 lane=FPE physical logical=106232 allocated=106496 median=14.505886ms calls=33 encoded payload bytes=1110616
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=65536 query=4096 lane=window physical logical=108606 allocated=110592 median=13.172768ms calls=33 encoded payload bytes=1625875
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=65536 query=65536 lane=planes physical logical=107860 allocated=110592 median=22.674065ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=65536 query=65536 lane=FPE physical logical=106232 allocated=106496 median=28.615092ms calls=63 encoded payload bytes=2115856
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=65536 query=65536 lane=window physical logical=108606 allocated=110592 median=28.903218ms calls=63 encoded payload bytes=3103389
+=== RUN   TestBacklogNativeLR51Physical3646/ra-attention0-holdout-xor-rb-attention0-holdout-262144
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=262144 query=4096 lane=planes physical logical=105783 allocated=106496 median=45.970344ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=262144 query=4096 lane=FPE physical logical=105746 allocated=106496 median=44.678484ms calls=32 encoded payload bytes=4304160
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=262144 query=4096 lane=window physical logical=106794 allocated=110592 median=43.423681ms calls=32 encoded payload bytes=6305792
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=262144 query=65536 lane=planes physical logical=105783 allocated=106496 median=55.613655ms calls=39 encoded payload bytes=10223616
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=262144 query=65536 lane=FPE physical logical=105746 allocated=106496 median=63.548131ms calls=39 encoded payload bytes=5238030
+    regression_test.go:244: actual ra-attention0-holdout-xor-rb-attention0-holdout window=262144 query=65536 lane=window physical logical=106794 allocated=110592 median=61.540707ms calls=39 encoded payload bytes=7684113
+=== RUN   TestBacklogNativeLR51Physical3646/ra-mlp-holdout-xor-rb-mlp-holdout-65536
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=65536 query=4096 lane=planes physical logical=68730 allocated=69632 median=13.685678ms calls=33 encoded payload bytes=2162688
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=65536 query=4096 lane=FPE physical logical=67454 allocated=69632 median=23.525639ms calls=33 encoded payload bytes=1090676
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=65536 query=4096 lane=window physical logical=68541 allocated=69632 median=19.050176ms calls=33 encoded payload bytes=1623211
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=65536 query=65536 lane=planes physical logical=68730 allocated=69632 median=30.660399ms calls=63 encoded payload bytes=4128768
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=65536 query=65536 lane=FPE physical logical=67454 allocated=69632 median=35.354496ms calls=63 encoded payload bytes=2081827
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=65536 query=65536 lane=window physical logical=68541 allocated=69632 median=32.250109ms calls=63 encoded payload bytes=3098811
+=== RUN   TestBacklogNativeLR51Physical3646/ra-mlp-holdout-xor-rb-mlp-holdout-262144
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=262144 query=4096 lane=planes physical logical=66569 allocated=69632 median=42.067413ms calls=32 encoded payload bytes=8388608
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=262144 query=4096 lane=FPE physical logical=65993 allocated=69632 median=42.041379ms calls=32 encoded payload bytes=4227424
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=262144 query=4096 lane=window physical logical=66556 allocated=69632 median=46.979372ms calls=32 encoded payload bytes=6295584
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=262144 query=65536 lane=planes physical logical=66569 allocated=69632 median=44.429704ms calls=39 encoded payload bytes=10223616
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=262144 query=65536 lane=FPE physical logical=65993 allocated=69632 median=54.357109ms calls=39 encoded payload bytes=5151305
+    regression_test.go:244: actual ra-mlp-holdout-xor-rb-mlp-holdout window=262144 query=65536 lane=window physical logical=66556 allocated=69632 median=47.934945ms calls=39 encoded payload bytes=7672526
+--- PASS: TestBacklogNativeLR51Physical3646 (42.37s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmicro-65536 (1.69s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmicro-262144 (1.02s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmicro-holdout-oa-delta-holdout-65536 (0.44s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmicro-holdout-oa-delta-holdout-262144 (2.35s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmo2-65536 (0.52s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmo2-262144 (3.05s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmo2-holdout-ra-attention0-holdout-65536 (0.86s)
+    --- PASS: TestBacklogNativeLR51Physical3646/olmo2-holdout-ra-attention0-holdout-262144 (2.50s)
+    --- PASS: TestBacklogNativeLR51Physical3646/smol-65536 (0.49s)
+    --- PASS: TestBacklogNativeLR51Physical3646/smol-262144 (2.10s)
+    --- PASS: TestBacklogNativeLR51Physical3646/smol-holdout-smol-down_proj-holdout-65536 (0.47s)
+    --- PASS: TestBacklogNativeLR51Physical3646/smol-holdout-smol-down_proj-holdout-262144 (0.54s)
+    --- PASS: TestBacklogNativeLR51Physical3646/qwen-65536 (1.73s)
+    --- PASS: TestBacklogNativeLR51Physical3646/qwen-262144 (0.57s)
+    --- PASS: TestBacklogNativeLR51Physical3646/qwen-holdout-qwen-down_proj-holdout-65536 (0.50s)
+    --- PASS: TestBacklogNativeLR51Physical3646/qwen-holdout-qwen-down_proj-holdout-262144 (0.60s)
+    --- PASS: TestBacklogNativeLR51Physical3646/tinyllama-65536 (1.58s)
+    --- PASS: TestBacklogNativeLR51Physical3646/tinyllama-262144 (0.61s)
+    --- PASS: TestBacklogNativeLR51Physical3646/tinyllama-holdout-tinyllama-down_proj-holdout-65536 (0.48s)
+    --- PASS: TestBacklogNativeLR51Physical3646/tinyllama-holdout-tinyllama-down_proj-holdout-262144 (1.76s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-embedding-holdout-xor-oc-embedding-holdout-65536 (0.64s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-embedding-holdout-xor-oc-embedding-holdout-262144 (2.40s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-delta-holdout-xor-oc-delta-holdout-65536 (0.68s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-delta-holdout-xor-oc-delta-holdout-262144 (2.69s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-attention-holdout-xor-oc-attention-holdout-65536 (0.76s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-attention-holdout-xor-oc-attention-holdout-262144 (2.31s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-mlp-holdout-xor-oc-mlp-holdout-65536 (0.54s)
+    --- PASS: TestBacklogNativeLR51Physical3646/oa-mlp-holdout-xor-oc-mlp-holdout-262144 (2.22s)
+    --- PASS: TestBacklogNativeLR51Physical3646/ra-embedding-holdout-xor-rb-embedding-holdout-65536 (0.56s)
+    --- PASS: TestBacklogNativeLR51Physical3646/ra-embedding-holdout-xor-rb-embedding-holdout-262144 (1.91s)
+    --- PASS: TestBacklogNativeLR51Physical3646/ra-attention0-holdout-xor-rb-attention0-holdout-65536 (0.66s)
+    --- PASS: TestBacklogNativeLR51Physical3646/ra-attention0-holdout-xor-rb-attention0-holdout-262144 (1.08s)
+    --- PASS: TestBacklogNativeLR51Physical3646/ra-mlp-holdout-xor-rb-mlp-holdout-65536 (1.10s)
+    --- PASS: TestBacklogNativeLR51Physical3646/ra-mlp-holdout-xor-rb-mlp-holdout-262144 (0.95s)
+PASS

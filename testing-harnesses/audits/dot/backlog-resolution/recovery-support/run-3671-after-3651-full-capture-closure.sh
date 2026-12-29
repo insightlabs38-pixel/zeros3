@@ -8,7 +8,7 @@ if test -f studies/3671/out/qualification.exit;then exit 0;fi
 test "$(cat studies/3651/out/qualification.exit)" = 0
 test "$(cat studies/3651/out/final-engine.txt)" = 5969c9b4d918d1fa6a17a94a6f09d2e00c76202f
 w=$(mktemp -d "$TMPDIR/capture3671.XXXXXX");trap 'rm -rf "$w"' EXIT
-cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 < /tmp/zs-resume/studies/3651/native.patch)
+cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 < /tmp/zs-resume/studies/3651/out/candidate.patch)
 test "$(git hash-object "$w/zeros3.go")" = 5969c9b4d918d1fa6a17a94a6f09d2e00c76202f
 # Actual producer inputs reproducible through prior exact runner.
 if ! test -x "$base/zs-android-sparse3535/root/usr/bin/img2simg";then bash recovery-support/restore-android-sparse3535.sh;fi
