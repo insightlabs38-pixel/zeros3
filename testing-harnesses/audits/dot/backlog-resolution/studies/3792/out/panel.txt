@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeRepeatArchiveMixed3735
+    large_holdout_test.go:285: actual mixed filled-interior native root legacy=213504 compact=181248 catalog=32587->288 exact digest
+--- PASS: TestBacklogNativeRepeatArchiveMixed3735 (3.33s)
+=== RUN   TestBacklogNativeRepeatArchive3735
+=== RUN   TestBacklogNativeRepeatArchive3735/radix
+    regression_test.go:282: actual codec=0 legacy=126976 repeat=105472 catalog=21510->187 exact records and native/portable SHA
+    regression_test.go:282: actual codec=1 legacy=41472 repeat=36864 catalog=21510->187 exact records and native/portable SHA
+=== RUN   TestBacklogNativeRepeatArchive3735/partial
+    regression_test.go:282: actual codec=0 legacy=126976 repeat=105472 catalog=21552->187 exact records and native/portable SHA
+    regression_test.go:282: actual codec=1 legacy=41472 repeat=36864 catalog=21552->187 exact records and native/portable SHA
+--- PASS: TestBacklogNativeRepeatArchive3735 (9.00s)
+    --- PASS: TestBacklogNativeRepeatArchive3735/radix (5.65s)
+    --- PASS: TestBacklogNativeRepeatArchive3735/partial (3.35s)
+=== RUN   TestBacklogNativeRepeatArchiveLegacy3735
+--- PASS: TestBacklogNativeRepeatArchiveLegacy3735 (0.80s)
+=== RUN   TestBacklogNativeRepeatArchiveGiantPlan3735
+    regression_test.go:454: actual private logical=4398046511104 catalog lines=2 data records=1 metadata=5; no giant archive publication/full hash
+--- PASS: TestBacklogNativeRepeatArchiveGiantPlan3735 (0.02s)
+PASS
