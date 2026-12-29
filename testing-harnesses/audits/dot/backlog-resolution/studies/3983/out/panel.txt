@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeHeldRootsPlan3983
+    regression_test.go:264: actual ordinary native root closure all chronological logical global=69589302 adjacent=100632170 series=69647165 hybrid=69637571
+    regression_test.go:319: target=1.4.54 receiver=previous-release named=256 missingChunks=253 missingLogical=6290764 actualNew=253 fullWire=1602073 growthAllocated=6320128
+    regression_test.go:319: target=1.4.54 receiver=same-series named=256 missingChunks=24 missingLogical=885423 actualNew=24 fullWire=1602073 growthAllocated=897024
+    regression_test.go:319: target=1.4.54 receiver=hybrid named=256 missingChunks=24 missingLogical=885423 actualNew=24 fullWire=1602073 growthAllocated=897024
+--- PASS: TestBacklogNativeHeldRootsPlan3983 (5.41s)
+PASS
