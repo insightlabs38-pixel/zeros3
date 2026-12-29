@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativePagedParquetDirectory3791
+=== RUN   TestBacklogNativePagedParquetDirectory3791/cols128-rg16-mixed.parquet
+    regression_test.go:54: actual pages=24576 cap=256 directory=96 metadata=154270 selected5=8107 raw=3074173 footer=1262149
+    regression_test.go:54: actual pages=24576 cap=1024 directory=24 metadata=149662 selected5=31308 raw=3074173 footer=1262149
+    regression_test.go:54: actual pages=24576 cap=4096 directory=6 metadata=148510 selected5=123761 raw=3074173 footer=1262149
+    regression_test.go:54: actual pages=24576 cap=65536 directory=1 metadata=148190 selected5=740950 raw=3074173 footer=1262149
+=== RUN   TestBacklogNativePagedParquetDirectory3791/cols128-rg16-dict.parquet
+    regression_test.go:54: actual pages=32768 cap=256 directory=128 metadata=204965 selected5=8046 raw=3314187 footer=1365574
+    regression_test.go:54: actual pages=32768 cap=1024 directory=32 metadata=198821 selected5=31146 raw=3314187 footer=1365574
+    regression_test.go:54: actual pages=32768 cap=4096 directory=8 metadata=197285 selected5=123328 raw=3314187 footer=1365574
+    regression_test.go:54: actual pages=32768 cap=65536 directory=1 metadata=196837 selected5=984185 raw=3314187 footer=1365574
+=== RUN   TestBacklogNativePagedParquetDirectory3791/cols256-rg16-mixed.parquet
+    regression_test.go:54: actual pages=49152 cap=256 directory=192 metadata=333053 selected5=8557 raw=6153771 footer=2534657
+    regression_test.go:54: actual pages=49152 cap=1024 directory=48 metadata=323837 selected5=33758 raw=6153771 footer=2534657
+    regression_test.go:54: actual pages=49152 cap=4096 directory=12 metadata=321533 selected5=133836 raw=6153771 footer=2534657
+    regression_test.go:54: actual pages=49152 cap=65536 directory=1 metadata=320829 selected5=1604145 raw=6153771 footer=2534657
+=== RUN   TestBacklogNativePagedParquetDirectory3791/cols256-rg16-dict.parquet
+    regression_test.go:54: actual pages=65536 cap=256 directory=256 metadata=442635 selected5=8303 raw=6636378 footer=2744903
+    regression_test.go:54: actual pages=65536 cap=1024 directory=64 metadata=430347 selected5=33711 raw=6636378 footer=2744903
+    regression_test.go:54: actual pages=65536 cap=4096 directory=16 metadata=427275 selected5=133600 raw=6636378 footer=2744903
+    regression_test.go:54: actual pages=65536 cap=65536 directory=1 metadata=426315 selected5=2131575 raw=6636378 footer=2744903
+=== RUN   TestBacklogNativePagedParquetDirectory3791/cols256-rg8-mixed.parquet
+    regression_test.go:54: actual pages=98304 cap=256 directory=384 metadata=712758 selected5=9220 raw=10350674 footer=5055313
+    regression_test.go:54: actual pages=98304 cap=1024 directory=96 metadata=694326 selected5=36496 raw=10350674 footer=5055313
+    regression_test.go:54: actual pages=98304 cap=4096 directory=24 metadata=689718 selected5=145571 raw=10350674 footer=5055313
+    regression_test.go:54: actual pages=98304 cap=65536 directory=2 metadata=688310 selected5=1819040 raw=10350674 footer=5055313
+--- PASS: TestBacklogNativePagedParquetDirectory3791 (1.65s)
+    --- PASS: TestBacklogNativePagedParquetDirectory3791/cols128-rg16-mixed.parquet (0.08s)
+    --- PASS: TestBacklogNativePagedParquetDirectory3791/cols128-rg16-dict.parquet (0.10s)
+    --- PASS: TestBacklogNativePagedParquetDirectory3791/cols256-rg16-mixed.parquet (0.13s)
+    --- PASS: TestBacklogNativePagedParquetDirectory3791/cols256-rg16-dict.parquet (0.15s)
+    --- PASS: TestBacklogNativePagedParquetDirectory3791/cols256-rg8-mixed.parquet (1.20s)
+PASS

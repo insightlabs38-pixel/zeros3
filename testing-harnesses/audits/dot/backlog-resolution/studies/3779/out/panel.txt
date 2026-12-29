@@ -1,0 +1,57 @@
+=== RUN   TestBacklogNativeCheckpointParityCapture3779
+=== RUN   TestBacklogNativeCheckpointParityCapture3779/17-4096
+    ref3779_test.go:47: cut=4 seed=17 page=4096 payload=115440 primary=16384 secondary=4096 changed=137176
+    ref3779_test.go:35: mixed-cut primary mismatch groups=4/4
+    ref3779_test.go:47: cut=5 seed=17 page=4096 payload=115440 primary=16384 secondary=4096 changed=137176
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=29 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=29 native reopen
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=29 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=29 native reopen
+=== RUN   TestBacklogNativeCheckpointParityCapture3779/17-16384
+    ref3779_test.go:47: cut=4 seed=17 page=16384 payload=115440 primary=16384 secondary=16384 changed=149464
+    ref3779_test.go:35: mixed-cut primary mismatch groups=1/1
+    ref3779_test.go:47: cut=5 seed=17 page=16384 payload=115440 primary=16384 secondary=16384 changed=149464
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=8 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=8 native reopen
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=8 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=8 native reopen
+=== RUN   TestBacklogNativeCheckpointParityCapture3779/43-4096
+    ref3779_test.go:47: cut=4 seed=43 page=4096 payload=230640 primary=32768 secondary=4096 changed=268784
+    ref3779_test.go:35: mixed-cut primary mismatch groups=8/8
+    ref3779_test.go:47: cut=5 seed=43 page=4096 payload=230640 primary=32768 secondary=4096 changed=268792
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=57 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=57 native reopen
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=57 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=57 native reopen
+=== RUN   TestBacklogNativeCheckpointParityCapture3779/43-16384
+    ref3779_test.go:47: cut=4 seed=43 page=16384 payload=230640 primary=32768 secondary=16384 changed=281072
+    ref3779_test.go:35: mixed-cut primary mismatch groups=2/2
+    ref3779_test.go:47: cut=5 seed=43 page=16384 payload=230640 primary=32768 secondary=16384 changed=281080
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=15 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=15 native reopen
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=15 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=15 native reopen
+=== RUN   TestBacklogNativeCheckpointParityCapture3779/91-4096
+    ref3779_test.go:47: cut=4 seed=91 page=4096 payload=345840 primary=45056 secondary=4096 changed=396288
+    ref3779_test.go:35: mixed-cut primary mismatch groups=11/11
+    ref3779_test.go:47: cut=5 seed=91 page=4096 payload=345840 primary=45056 secondary=4096 changed=396288
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=85 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=85 native reopen
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=85 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=85 native reopen
+=== RUN   TestBacklogNativeCheckpointParityCapture3779/91-16384
+    ref3779_test.go:47: cut=4 seed=91 page=16384 payload=345840 primary=49152 secondary=16384 changed=412672
+    ref3779_test.go:35: mixed-cut primary mismatch groups=3/3
+    ref3779_test.go:47: cut=5 seed=91 page=16384 payload=345840 primary=49152 secondary=16384 changed=412672
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=22 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=22 native reopen
+    ref3779_test.go:66: exact captured cut 0 simulated page/primary omissions=22 native reopen
+    ref3779_test.go:66: exact captured cut 1 simulated page/primary omissions=22 native reopen
+--- PASS: TestBacklogNativeCheckpointParityCapture3779 (4.27s)
+    --- PASS: TestBacklogNativeCheckpointParityCapture3779/17-4096 (0.35s)
+    --- PASS: TestBacklogNativeCheckpointParityCapture3779/17-16384 (0.36s)
+    --- PASS: TestBacklogNativeCheckpointParityCapture3779/43-4096 (0.47s)
+    --- PASS: TestBacklogNativeCheckpointParityCapture3779/43-16384 (1.66s)
+    --- PASS: TestBacklogNativeCheckpointParityCapture3779/91-4096 (1.05s)
+    --- PASS: TestBacklogNativeCheckpointParityCapture3779/91-16384 (0.34s)
+PASS

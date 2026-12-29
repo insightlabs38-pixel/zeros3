@@ -1,0 +1,66 @@
+=== RUN   TestBacklogNativeActualVolumeHistory3790
+=== RUN   TestBacklogNativeActualVolumeHistory3790/4096
+    ref3790_test.go:18: actual cut=1 block=4096 changed=28672 logical=1462272
+    ref3790_test.go:18: actual cut=2 block=4096 changed=40960 logical=1462272
+    ref3790_test.go:18: actual cut=3 block=4096 changed=36864 logical=1462272
+    ref3790_test.go:18: actual cut=4 block=4096 changed=53248 logical=1462272
+    ref3790_test.go:18: actual cut=5 block=4096 changed=65536 logical=1462272
+    ref3790_test.go:18: actual cut=6 block=4096 changed=69632 logical=1462272
+    ref3790_test.go:18: actual cut=7 block=4096 changed=12288 logical=1462272
+    ref3790_test.go:18: actual cut=8 block=4096 changed=28672 logical=1462272
+    ref3790_test.go:18: actual cut=9 block=4096 changed=36864 logical=1462272
+    ref3790_test.go:18: actual cut=10 block=4096 changed=36864 logical=1462272
+    ref3790_test.go:18: actual cut=11 block=4096 changed=53248 logical=1462272
+    ref3790_test.go:18: actual cut=12 block=4096 changed=65536 logical=1462272
+    ref3790_test.go:18: actual cut=13 block=4096 changed=69632 logical=1462272
+    ref3790_test.go:18: actual cut=14 block=4096 changed=12288 logical=1462272
+    ref3790_test.go:18: actual cut=15 block=4096 changed=28672 logical=1462272
+    ref3790_test.go:18: actual cut=16 block=4096 changed=36864 logical=1462272
+    ref3790_test.go:35: native block=4096 cut15 full=460751 anchor0 full=344479 delta=165551
+    ref3790_test.go:35: native block=4096 cut15 full=460751 anchor8 full=417391 delta=81994
+    ref3790_test.go:35: native block=4096 cut15 full=460751 anchor12 full=429481 delta=33719
+=== RUN   TestBacklogNativeActualVolumeHistory3790/16384
+    ref3790_test.go:18: actual cut=1 block=16384 changed=114688 logical=1462272
+    ref3790_test.go:18: actual cut=2 block=16384 changed=114688 logical=1462272
+    ref3790_test.go:18: actual cut=3 block=16384 changed=131072 logical=1462272
+    ref3790_test.go:18: actual cut=4 block=16384 changed=212992 logical=1462272
+    ref3790_test.go:18: actual cut=5 block=16384 changed=229376 logical=1462272
+    ref3790_test.go:18: actual cut=6 block=16384 changed=245760 logical=1462272
+    ref3790_test.go:18: actual cut=7 block=16384 changed=49152 logical=1462272
+    ref3790_test.go:18: actual cut=8 block=16384 changed=98304 logical=1462272
+    ref3790_test.go:18: actual cut=9 block=16384 changed=114688 logical=1462272
+    ref3790_test.go:18: actual cut=10 block=16384 changed=131072 logical=1462272
+    ref3790_test.go:18: actual cut=11 block=16384 changed=196608 logical=1462272
+    ref3790_test.go:18: actual cut=12 block=16384 changed=212992 logical=1462272
+    ref3790_test.go:18: actual cut=13 block=16384 changed=229376 logical=1462272
+    ref3790_test.go:18: actual cut=14 block=16384 changed=49152 logical=1462272
+    ref3790_test.go:18: actual cut=15 block=16384 changed=98304 logical=1462272
+    ref3790_test.go:18: actual cut=16 block=16384 changed=147456 logical=1462272
+    ref3790_test.go:35: native block=16384 cut15 full=412644 anchor0 full=326187 delta=294247
+    ref3790_test.go:35: native block=16384 cut15 full=412644 anchor8 full=397215 delta=177407
+    ref3790_test.go:35: native block=16384 cut15 full=412644 anchor12 full=376347 delta=94975
+=== RUN   TestBacklogNativeActualVolumeHistory3790/65536
+    ref3790_test.go:18: actual cut=1 block=65536 changed=327680 logical=1462272
+    ref3790_test.go:18: actual cut=2 block=65536 changed=262144 logical=1462272
+    ref3790_test.go:18: actual cut=3 block=65536 changed=524288 logical=1462272
+    ref3790_test.go:18: actual cut=4 block=65536 changed=786432 logical=1462272
+    ref3790_test.go:18: actual cut=5 block=65536 changed=720896 logical=1462272
+    ref3790_test.go:18: actual cut=6 block=65536 changed=786432 logical=1462272
+    ref3790_test.go:18: actual cut=7 block=65536 changed=196608 logical=1462272
+    ref3790_test.go:18: actual cut=8 block=65536 changed=327680 logical=1462272
+    ref3790_test.go:18: actual cut=9 block=65536 changed=458752 logical=1462272
+    ref3790_test.go:18: actual cut=10 block=65536 changed=524288 logical=1462272
+    ref3790_test.go:18: actual cut=11 block=65536 changed=720896 logical=1462272
+    ref3790_test.go:18: actual cut=12 block=65536 changed=655360 logical=1462272
+    ref3790_test.go:18: actual cut=13 block=65536 changed=720896 logical=1462272
+    ref3790_test.go:18: actual cut=14 block=65536 changed=196608 logical=1462272
+    ref3790_test.go:18: actual cut=15 block=65536 changed=393216 logical=1462272
+    ref3790_test.go:18: actual cut=16 block=65536 changed=524288 logical=1462272
+    ref3790_test.go:35: native block=65536 cut15 full=329085 anchor0 full=313225 delta=325389
+    ref3790_test.go:35: native block=65536 cut15 full=329085 anchor8 full=324500 delta=292672
+    ref3790_test.go:35: native block=65536 cut15 full=329085 anchor12 full=325868 delta=216984
+--- PASS: TestBacklogNativeActualVolumeHistory3790 (2.53s)
+    --- PASS: TestBacklogNativeActualVolumeHistory3790/4096 (0.43s)
+    --- PASS: TestBacklogNativeActualVolumeHistory3790/16384 (0.42s)
+    --- PASS: TestBacklogNativeActualVolumeHistory3790/65536 (1.68s)
+PASS
