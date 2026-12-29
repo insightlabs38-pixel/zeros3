@@ -1,0 +1,13 @@
+patching file zeros3.go
+patching file zeros3.go
+selected 16 declarations, 6 imports, 7181 bytes
+=== RUN   TestBacklogNativeMumblingOffsets3828
+    regression_test.go:204: actual actual-lines-deleted wire=1129 descriptors=1157 offset structure=9264->152 open allocation=13560->4256 10open median=262.356µs->222.136µs 4096lookup median=252.562µs->289.166µs
+    regression_test.go:204: actual actual-lines-replaced wire=3010 descriptors=1160 offset structure=9288->152 open allocation=15920->6616 10open median=296.157µs->306.022µs 4096lookup median=190.798µs->259.331µs
+    regression_test.go:204: actual actual-lines-union wire=3762 descriptors=1160 offset structure=9288->152 open allocation=17080->7776 10open median=295.105µs->300.123µs 4096lookup median=204.819µs->262.156µs
+    regression_test.go:204: actual max-sparse wire=111 descriptors=8192 offset structure=65544->1028 open allocation=90520->17952 10open median=1.452473ms->1.325231ms 4096lookup median=246.532µs->212.631µs
+    regression_test.go:204: actual max-contiguous wire=8294 descriptors=8192 offset structure=65544->1028 open allocation=99872->27304 10open median=1.485833ms->1.443069ms 4096lookup median=239.421µs->250.548µs
+    regression_test.go:204: actual random-sparse wire=2166 descriptors=8186 offset structure=65496->1028 open allocation=86001->21625 10open median=1.500485ms->1.5166ms 4096lookup median=170.287µs->196.166µs
+--- PASS: TestBacklogNativeMumblingOffsets3828 (0.13s)
+PASS
+ok  	command-line-arguments	0.138s

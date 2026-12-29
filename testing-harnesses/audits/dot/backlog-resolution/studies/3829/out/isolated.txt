@@ -1,0 +1,15 @@
+patching file zeros3.go
+patching file zeros3.go
+selected 18 declarations, 7 imports, 8369 bytes
+=== RUN   TestBacklogNativeMumblingAdaptiveOffsets3829
+    regression_test.go:239: actual actual-lines-deleted wire=1129 descriptors=1157 offset structure=9264->368 open allocation=13560->4544 10open median=260.203µs->264.73µs 4096lookup median=244.55µs->261.354µs
+    regression_test.go:239: actual actual-lines-replaced wire=3010 descriptors=1160 offset structure=9288->772 open allocation=15920->7368 10open median=312.191µs->312.502µs 4096lookup median=177.307µs->205.05µs
+    regression_test.go:239: actual actual-lines-union wire=3762 descriptors=1160 offset structure=9288->832 open allocation=17080->8528 10open median=304.129µs->316.328µs 4096lookup median=198.98µs->220.493µs
+    regression_test.go:239: actual max-sparse wire=111 descriptors=8192 offset structure=65544->1290 open allocation=90520->18184 10open median=1.470641ms->1.402948ms 4096lookup median=198.59µs->191.219µs
+    regression_test.go:239: actual max-contiguous wire=8294 descriptors=8192 offset structure=65544->1796 open allocation=99872->28104 10open median=1.406123ms->1.525593ms 4096lookup median=173.672µs->204.92µs
+    regression_test.go:239: actual random-sparse wire=2166 descriptors=8186 offset structure=65496->3146 open allocation=86001->23897 10open median=1.621388ms->1.707448ms 4096lookup median=170.318µs->138.539µs
+    regression_test.go:239: actual dense-low-wide-wire wire=65566 descriptors=2048 offset structure=16392->8196 open allocation=96464->87576 10open median=1.442397ms->1.728921ms 4096lookup median=258.27µs->287.354µs
+    regression_test.go:239: actual dense-high-wide-wire wire=65638 descriptors=8192 offset structure=65544->9478 open allocation=164128->101256 10open median=2.67565ms->3.316828ms 4096lookup median=453.335µs->400.705µs
+--- PASS: TestBacklogNativeMumblingAdaptiveOffsets3829 (0.25s)
+PASS
+ok  	command-line-arguments	0.262s

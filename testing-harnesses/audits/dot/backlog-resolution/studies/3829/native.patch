@@ -1,0 +1,171 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342176,12 +342176,15 @@
+ const mumblingPositionLimit = 2097152
+ 
+ type mumblingBitmapView struct {
+-	r        io.ReaderAt
+-	size     int64
+-	descs    []byte
+-	offsets  []int64
+-	card     int
+-	verified bool
++	r            io.ReaderAt
++	size         int64
++	descs        []byte
++	offsets16    []uint16
++	offsets32    []uint32
++	nonemptyMask []uint64
++	nonemptyBase []uint16
++	card         int
++	verified     bool
+ }
+ 
+ func mumblingRead(r io.ReaderAt, size, at int64, p []byte) error {
+@@ -342240,7 +342243,7 @@
+ 	if n > 8192 || card > n*256 {
+ 		return nil, fmt.Errorf("mumbling cardinality")
+ 	}
+-	x := &mumblingBitmapView{r: r, size: size, card: card, descs: make([]byte, 0, n), offsets: make([]int64, n+1)}
++	x := &mumblingBitmapView{r: r, size: size, card: card, descs: make([]byte, 0, n)}
+ 	at := int64(6)
+ 	for len(x.descs) < n {
+ 		m := min(256, n-len(x.descs))
+@@ -342292,31 +342295,104 @@
+ 			x.descs = append(x.descs, byte(a))
+ 		}
+ 	}
++	// All offsets fit the original bounded wire (at most 300000 bytes).
++	width := 2
++	if size > math.MaxUint16 {
++		width = 4
++	}
++	nonempty := 0
++	for _, d := range x.descs {
++		if d != 0 {
++			nonempty++
++		}
++	}
++	groups := (n + 63) / 64
++	directBytes := (n + 1) * width
++	sparseBytes := (nonempty+1)*width + groups*8 + (groups+1)*2
++	sparse := groups > 0 && sparseBytes <= directBytes*3/4
++	slots := n + 1
++	if sparse {
++		x.nonemptyMask = make([]uint64, groups)
++		x.nonemptyBase = make([]uint16, groups+1)
++		slots = nonempty + 1
++	}
++	if width == 2 {
++		x.offsets16 = make([]uint16, slots)
++	} else {
++		x.offsets32 = make([]uint32, slots)
++	}
++	j := 0
+ 	for i, d := range x.descs {
+-		x.offsets[i] = at
+-		size := int64(d)
++		if at > size {
++			return nil, fmt.Errorf("mumbling payload size")
++		}
++		if !sparse {
++			x.setOffset(i, at)
++		} else {
++			if i%64 == 0 {
++				x.nonemptyBase[i/64] = uint16(j)
++			}
++			if d != 0 {
++				x.nonemptyMask[i/64] |= uint64(1) << uint(i%64)
++				x.setOffset(j, at)
++				j++
++			}
++		}
++		span := int64(d)
+ 		if d&32 != 0 {
+-			size = 32
+-		}
+-		at += size
+-	}
+-	x.offsets[n] = at
++			span = 32
++		}
++		at += span
++	}
+ 	if at != size {
+ 		return nil, fmt.Errorf("mumbling payload size")
+ 	}
++	if sparse {
++		x.nonemptyBase[groups] = uint16(j)
++		x.setOffset(j, at)
++	} else {
++		x.setOffset(n, at)
++	}
+ 	return x, nil
+ }
++func (x *mumblingBitmapView) setOffset(i int, at int64) {
++	if x.offsets16 != nil {
++		x.offsets16[i] = uint16(at)
++	} else {
++		x.offsets32[i] = uint32(at)
++	}
++}
++func (x *mumblingBitmapView) offsetValue(i int) int64 {
++	if x.offsets16 != nil {
++		return int64(x.offsets16[i])
++	}
++	return int64(x.offsets32[i])
++}
++
++// The sparse directory maps a logical container to the number of nonempty
++// containers preceding it, with bounded prefix + word popcount (no scan).
++func (x *mumblingBitmapView) offset(i int) int64 {
++	j := i
++	if x.nonemptyMask != nil {
++		g := i / 64
++		j = int(x.nonemptyBase[g]) + bits.OnesCount64(x.nonemptyMask[g]&((uint64(1)<<uint(i%64))-1))
++	}
++	return x.offsetValue(j)
++}
+ func (x *mumblingBitmapView) container(i int, p *[32]byte) (int, bool, error) {
+-	if i < 0 || i >= len(x.descs) {
++	if i < 0 || i >= len(x.descs) || x.descs[i] == 0 {
+ 		return 0, false, nil
+ 	}
++	return x.containerAt(i, x.offset(i), p)
++}
++func (x *mumblingBitmapView) containerAt(i int, at int64, p *[32]byte) (int, bool, error) {
+ 	d := x.descs[i]
+ 	dense := d&32 != 0
+ 	n := int(d)
+ 	if dense {
+ 		n = 32
+ 	}
+-	if e := mumblingRead(x.r, x.size, x.offsets[i], p[:n]); e != nil {
++	if e := mumblingRead(x.r, x.size, at, p[:n]); e != nil {
+ 		return 0, false, e
+ 	}
+ 	if dense {
+@@ -342339,11 +342415,13 @@
+ func (x *mumblingBitmapView) validate(ctx context.Context) error {
+ 	var b [32]byte
+ 	total := 0
++	at := x.offsetValue(0)
+ 	for i := range x.descs {
+ 		if e := ctx.Err(); e != nil {
+ 			return e
+ 		}
+-		n, d, e := x.container(i, &b)
++		n, d, e := x.containerAt(i, at, &b)
++		at += int64(n)
+ 		if e != nil {
+ 			return e
+ 		}
+@@ -342355,7 +342433,7 @@
+ 			total += n
+ 		}
+ 	}
+-	if total != x.card {
++	if total != x.card || at != x.size {
+ 		return fmt.Errorf("mumbling cardinality")
+ 	}
+ 	x.verified = true

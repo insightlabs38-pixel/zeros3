@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342179,7 +342179,8 @@
+ 	r        io.ReaderAt
+ 	size     int64
+ 	descs    []byte
+-	offsets  []int64
++	offsets  []uint32
++	stride   int
+ 	card     int
+ 	verified bool
+ }
+@@ -342240,7 +342241,11 @@
+ 	if n > 8192 || card > n*256 {
+ 		return nil, fmt.Errorf("mumbling cardinality")
+ 	}
+-	x := &mumblingBitmapView{r: r, size: size, card: card, descs: make([]byte, 0, n), offsets: make([]int64, n+1)}
++	stride := 1
++	if n > 512 {
++		stride = 32
++	}
++	x := &mumblingBitmapView{r: r, size: size, card: card, descs: make([]byte, 0, n), offsets: make([]uint32, (n+stride-1)/stride+1), stride: stride}
+ 	at := int64(6)
+ 	for len(x.descs) < n {
+ 		m := min(256, n-len(x.descs))
+@@ -342293,30 +342298,50 @@
+ 		}
+ 	}
+ 	for i, d := range x.descs {
+-		x.offsets[i] = at
++		if i%x.stride == 0 {
++			x.offsets[i/x.stride] = uint32(at)
++		}
+ 		size := int64(d)
+ 		if d&32 != 0 {
+ 			size = 32
+ 		}
+ 		at += size
+ 	}
+-	x.offsets[n] = at
++	x.offsets[len(x.offsets)-1] = uint32(at)
+ 	if at != size {
+ 		return nil, fmt.Errorf("mumbling payload size")
+ 	}
+ 	return x, nil
++}
++
++// The wire size is bounded to 300000, so each checkpoint offset fits uint32.
++func (x *mumblingBitmapView) offset(i int) int64 {
++	group := i / x.stride
++	at := int64(x.offsets[group])
++	for j := group * x.stride; j < i; j++ {
++		d := x.descs[j]
++		if d&32 != 0 {
++			at += 32
++		} else {
++			at += int64(d)
++		}
++	}
++	return at
+ }
+ func (x *mumblingBitmapView) container(i int, p *[32]byte) (int, bool, error) {
+ 	if i < 0 || i >= len(x.descs) {
+ 		return 0, false, nil
+ 	}
++	return x.containerAt(i, x.offset(i), p)
++}
++func (x *mumblingBitmapView) containerAt(i int, at int64, p *[32]byte) (int, bool, error) {
+ 	d := x.descs[i]
+ 	dense := d&32 != 0
+ 	n := int(d)
+ 	if dense {
+ 		n = 32
+ 	}
+-	if e := mumblingRead(x.r, x.size, x.offsets[i], p[:n]); e != nil {
++	if e := mumblingRead(x.r, x.size, at, p[:n]); e != nil {
+ 		return 0, false, e
+ 	}
+ 	if dense {
+@@ -342339,11 +342364,13 @@
+ func (x *mumblingBitmapView) validate(ctx context.Context) error {
+ 	var b [32]byte
+ 	total := 0
++	at := int64(x.offsets[0])
+ 	for i := range x.descs {
+ 		if e := ctx.Err(); e != nil {
+ 			return e
+ 		}
+-		n, d, e := x.container(i, &b)
++		n, d, e := x.containerAt(i, at, &b)
++		at += int64(n)
+ 		if e != nil {
+ 			return e
+ 		}
+@@ -342355,7 +342382,7 @@
+ 			total += n
+ 		}
+ 	}
+-	if total != x.card {
++	if total != x.card || at != x.size {
+ 		return fmt.Errorf("mumbling cardinality")
+ 	}
+ 	x.verified = true
