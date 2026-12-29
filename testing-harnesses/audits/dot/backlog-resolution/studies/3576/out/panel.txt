@@ -1,0 +1,11 @@
+=== RUN   TestBacklogXZEnvelope3576
+    regression_test.go:69: actual nix-source wire=394596 raw=4472360 blocks=1 window-cap=6166538
+    regression_test.go:69: actual nix-dependent wire=220 raw=224 blocks=1 window-cap=224
+    regression_test.go:69: actual holdout-1block wire=409064 raw=72630184 blocks=1 window-cap=12582915
+    regression_test.go:69: actual holdout-4MiB wire=415376 raw=72630184 blocks=18 window-cap=8388268
+    regression_test.go:69: actual actual-none wire=212 raw=224 blocks=1 window-cap=224
+    regression_test.go:69: actual actual-crc32 wire=216 raw=224 blocks=1 window-cap=224
+    regression_test.go:69: actual actual-crc64 wire=220 raw=224 blocks=1 window-cap=224
+    regression_test.go:69: actual actual-sha256 wire=244 raw=224 blocks=1 window-cap=224
+--- PASS: TestBacklogXZEnvelope3576 (2.78s)
+PASS

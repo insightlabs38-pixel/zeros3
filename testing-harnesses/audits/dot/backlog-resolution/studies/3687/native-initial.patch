@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342491,3 +342491,42 @@
+ 	}
+ 	return nil
+ }
++
++type NixCanonicalCAProof struct {
++	SourceVolume string
++	SourceGeneration uint64
++	SourceCommitment string
++	Offset, NARBytes int64
++	StorePath, CAKind, NARKind string
++	RawBytes int64
++}
++type nixCanonicalCtxReader struct { ctx context.Context; r io.ReaderAt }
++func (r nixCanonicalCtxReader) ReadAt(p []byte, off int64) (int,error) {
++	if e:=r.ctx.Err();e!=nil{return 0,e}
++	return r.r.ReadAt(p,off)
++}
++// VerifyNixCanonicalVolumeCA binds the independently checked declared CA,
++// canonical NAR bytes and (for flat/text) root file semantics to the same
++// held immutable native volume range. It is not signature or registry trust.
++func (s *Store) VerifyNixCanonicalVolumeCA(ctx context.Context, n NixNarInfo, id string, gen uint64, off,length int64) (out NixCanonicalCAProof, err error) {
++	if ctx==nil{return out,nixNarBad("nil context")}
++	if e:=ctx.Err();e!=nil{return out,e}
++	if e:=n.VerifyNixContentAddressPath();e!=nil{return out,e}
++	if n.CAKind=="fixed:r" && slices.Contains(n.References,path.Base(n.StorePath)){return out,nixNarBad("recursive self content semantics not supported")}
++	r,e:=s.VolumeOpenReader(id,gen);if e!=nil{return out,e};defer r.Close()
++	if off<0||length<=0||off>r.Size()||length>r.Size()-off||length!=n.NarSize{return out,nixNarBad("canonical NAR extent")}
++	reader:=nixCanonicalCtxReader{ctx,io.NewSectionReader(r,off,length)}
++	if e=n.VerifyNAR(ctx,reader,length);e!=nil{return out,e}
++	v,e:=OpenNAR(reader,length,0,length);if e!=nil{return out,e}
++	defer v.Close()
++	root,e:=v.Node(0);if e!=nil{return out,e}
++	var rawSize int64
++	if n.CAKind=="fixed"||n.CAKind=="text"{
++		if root.Kind!="regular"||root.Executable||v.NodeCount()!=1{return out,nixNarBad("flat/text CA requires a single non-executable regular file")}
++		if root.DataOffset<0||root.Size<0||root.DataOffset>length||root.Size>length-root.DataOffset{return out,nixNarBad("canonical flat payload extent")}
++		if e=n.VerifyFlatCA(ctx,io.NewSectionReader(reader,root.DataOffset,root.Size),root.Size);e!=nil{return out,e}
++		rawSize=root.Size
++	}
++	if e=ctx.Err();e!=nil{return out,e}
++	return NixCanonicalCAProof{SourceVolume:r.root.Volume,SourceGeneration:r.root.Gen,SourceCommitment:hex.EncodeToString(r.root.commit[:]),Offset:off,NARBytes:length,StorePath:n.StorePath,CAKind:n.CAKind,NARKind:root.Kind,RawBytes:rawSize},nil
++}
