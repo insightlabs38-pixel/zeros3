@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ pledge) sel='^(TestAstraPledge|TestAstraPledgeCompetition|TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestAstraInteriorSpans|TestDF50PurgeFences)$'; n=7;;
+ pledge-retired) sel='^(TestAstraPledge|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ pledge-race) sel='^(TestAstraPledge|TestAstraPledgeCompetition|TestAstraOutputCredit|TestDF50ConcurrentPurge)$'; n=4;;
  vintage) sel='^(TestAstraVintage|TestAstraLiteralRestart|TestDF125OverlappedReads|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestAstraServedOutput)$'; n=6;;
  vintage-retired) sel='^(TestAstraVintage|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  vintage-race) sel='^(TestAstraVintage|TestDF50ConcurrentPurge|TestDF125OverlappedReads)$'; n=3;;

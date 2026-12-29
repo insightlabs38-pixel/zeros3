@@ -54,6 +54,7 @@ case "$1" in
  BR) patch=BR-splice; name=splice; stamp=br; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BS) patch=BS-relay; name=relay; stamp=bs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BS2) patch=BS2-relay; name=relay; stamp=bs2; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ DJ) patch=DJ-pledge; name=pledge; stamp=dj; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  DH) patch=DH-framefit; name=framefit; stamp=dh; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  DG) patch=DG-vintage; name=vintage; stamp=dg; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  DE) patch=DE-wire; name=wire; stamp=de; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
