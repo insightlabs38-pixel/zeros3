@@ -1,0 +1,30 @@
+TestAstraScratchLifetime
+TestAstraForwardLiteral
+TestAstraOutputCredit
+TestAstraServedOutput
+TestAstraLiteralPieces
+TestDF125OverlappedReads
+TestDF127ServedLongReads
+=== RUN   TestAstraScratchLifetime
+--- PASS: TestAstraScratchLifetime (0.02s)
+=== RUN   TestAstraForwardLiteral
+--- PASS: TestAstraForwardLiteral (1.25s)
+=== RUN   TestAstraOutputCredit
+--- PASS: TestAstraOutputCredit (0.04s)
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (2.00s)
+    --- PASS: TestAstraServedOutput/age (0.02s)
+=== RUN   TestAstraLiteralPieces
+--- PASS: TestAstraLiteralPieces (0.38s)
+=== RUN   TestDF125OverlappedReads
+--- PASS: TestDF125OverlappedReads (6.83s)
+=== RUN   TestDF127ServedLongReads
+=== RUN   TestDF127ServedLongReads/zw1
+=== RUN   TestDF127ServedLongReads/zw2
+=== RUN   TestDF127ServedLongReads/zw3
+--- PASS: TestDF127ServedLongReads (5.35s)
+    --- PASS: TestDF127ServedLongReads/zw1 (1.73s)
+    --- PASS: TestDF127ServedLongReads/zw2 (1.79s)
+    --- PASS: TestDF127ServedLongReads/zw3 (1.83s)
+PASS
