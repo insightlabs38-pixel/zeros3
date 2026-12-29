@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3957/experiment.py", line 91, in <module>
+    if __name__=='__main__':print(json.dumps(run(int(sys.argv[1])),sort_keys=True,separators=(',',':')))
+                                             ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3957/experiment.py", line 69, in run
+    seen.add(t);v=json.loads(call('cat','tree',t).stdout)
+                             ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3957/experiment.py", line 39, in call
+    if expect and x.returncode:raise RuntimeError((args,x.returncode,x.stderr.decode(errors='replace')[-400:]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: (('cat', 'tree', '8f000d1ca62dd4e4e6cd92eacadcfbec0461d6f5975564de846fd4669148ef32'), 1, 'open /workspace/scratch/59970b1bf780/zs-restic3957-0sboz_2q/repo/snapshots/8f000d1ca62dd4e4e6cd92eacadcfbec0461d6f5975564de846fd4669148ef32: no such file or directory\nFatal: could not find snapshot: failed to load snapshot 8f000d1c: open /workspace/scratch/59970b1bf780/zs-restic3957-0sboz_2q/repo/snapshots/8f000d1ca62dd4e4e6cd92eacadcfbec0461d6f5975564de846fd4669148ef32: no such file or directory\n')
