@@ -1,0 +1,24 @@
+=== RUN   TestBacklogWideParquetGeneric3670
+=== RUN   TestBacklogWideParquetGeneric3670/cols128-rg32.parquet
+    regression_test.go:109: verified source=1664760 recipe=263592 breakdown=263592 head=255368 members=257 segments=8194 callbacks=749 unique=710 uniqueBytes=1635847 logicalChunks=8192 opaqueChunks=0 pages=8192 allocationTraffic=85001248 wall=141.181006ms
+=== RUN   TestBacklogWideParquetGeneric3670/cols128-rg16.parquet
+    regression_test.go:109: verified source=2404584 recipe=503402 breakdown=503402 head=495178 members=257 segments=16386 callbacks=749 unique=710 uniqueBytes=2087432 logicalChunks=16384 opaqueChunks=0 pages=16384 allocationTraffic=130427104 wall=260.086999ms
+=== RUN   TestBacklogWideParquetGeneric3670/cols256-rg16.parquet
+    regression_test.go:109: verified source=4815318 recipe=1023360 breakdown=1023360 head=1006944 members=513 segments=32770 callbacks=1488 unique=1337 uniqueBytes=4007595 logicalChunks=32768 opaqueChunks=0 pages=32768 allocationTraffic=265148720 wall=355.691359ms
+=== RUN   TestBacklogWideParquetGeneric3670/cols256-rg8.parquet
+    regression_test.go:109: verified source=7512466 recipe=1956623 breakdown=1956623 head=1940207 members=513 segments=65538 callbacks=1488 unique=1337 uniqueBytes=5761323 logicalChunks=65536 opaqueChunks=0 pages=65536 allocationTraffic=436031568 wall=642.916428ms
+=== RUN   TestBacklogWideParquetGeneric3670/cols32-rg32-dict.parquet
+    regression_test.go:109: verified source=519783 recipe=127210 breakdown=127210 head=125130 members=65 segments=4098 callbacks=191 unique=191 uniqueBytes=487326 logicalChunks=2048 opaqueChunks=0 pages=4096 allocationTraffic=33115120 wall=56.506835ms
+=== RUN   TestBacklogWideParquetGeneric3670/cols64-rg64-mixed.parquet
+    regression_test.go:109: verified source=697739 recipe=113850 breakdown=113850 head=109722 members=129 segments=3074 callbacks=378 unique=378 uniqueBytes=798012 logicalChunks=2048 opaqueChunks=0 pages=3072 allocationTraffic=38767568 wall=83.880659ms
+=== RUN   TestBacklogWideParquetGeneric3670/cols64-rg32-mixed.parquet
+    regression_test.go:109: verified source=985633 recipe=217622 breakdown=217622 head=213494 members=129 segments=6146 callbacks=378 unique=378 uniqueBytes=950978 logicalChunks=4096 opaqueChunks=0 pages=6144 allocationTraffic=56445776 wall=83.994371ms
+--- PASS: TestBacklogWideParquetGeneric3670 (5.87s)
+    --- PASS: TestBacklogWideParquetGeneric3670/cols128-rg32.parquet (2.02s)
+    --- PASS: TestBacklogWideParquetGeneric3670/cols128-rg16.parquet (0.41s)
+    --- PASS: TestBacklogWideParquetGeneric3670/cols256-rg16.parquet (0.54s)
+    --- PASS: TestBacklogWideParquetGeneric3670/cols256-rg8.parquet (2.54s)
+    --- PASS: TestBacklogWideParquetGeneric3670/cols32-rg32-dict.parquet (0.10s)
+    --- PASS: TestBacklogWideParquetGeneric3670/cols64-rg64-mixed.parquet (0.12s)
+    --- PASS: TestBacklogWideParquetGeneric3670/cols64-rg32-mixed.parquet (0.13s)
+PASS

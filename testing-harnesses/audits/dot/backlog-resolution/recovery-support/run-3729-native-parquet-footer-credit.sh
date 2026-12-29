@@ -12,4 +12,4 @@ python studies/3640/producer_medium.py "$base" >"$w/medium.json" 2>"$w/medium.lo
 python studies/3640/producer_holdout.py "$base/zs-pq-span3640-holdout" >"$w/holdouts.json";cmp studies/3640/out/holdouts.json "$w/holdouts.json"
 python studies/3665/producer_mixed.py "$base" >"$w/mixed.json" 2>"$w/mixed.log";cmp studies/3665/out/mixed.json "$w/mixed.json"
 python studies/3729/materialize.py /tmp/zs-base235/zeros3.go
-bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3729 '^TestBacklogNativeParquetCredit(Control)?3729$' producer_guard235_test.go owner_helpers1467_test.go studies/3729/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3729 '^TestBacklogNativeParquetCredit(Control|Store)?3729$' producer_guard235_test.go owner_helpers1467_test.go studies/3729/out
