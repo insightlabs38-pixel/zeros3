@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeIdentityAliasHistory3902
+    regression_test.go:214: actual gen=1 trackedInode=4 aliases=[/d/f00 /e/alias] replacement=[]
+    regression_test.go:214: actual gen=2 trackedInode=4 aliases=[/e/alias /moved/f00] replacement=[]
+    regression_test.go:214: actual gen=3 trackedInode=4 aliases=[/e/alias /e/extra /moved/f00] replacement=[]
+    regression_test.go:214: actual gen=4 trackedInode=4 aliases=[/e/alias /e/extra] replacement=[]
+    regression_test.go:214: actual gen=5 trackedInode=4 aliases=[] replacement=[]
+    regression_test.go:214: actual gen=6 trackedInode=4 aliases=[] replacement=[/e/alias]
+    regression_test.go:214: actual gen=7 trackedInode=4 aliases=[/d/f00 /e/alias] replacement=[]
+    regression_test.go:214: actual gen=8 trackedInode=4 aliases=[/d/f00 /e/alias] replacement=[]
+    regression_test.go:214: actual gen=9 trackedInode=4 aliases=[/d/f00 /e/after-revert /e/alias] replacement=[]
+    regression_test.go:257: actual same-tree generations=9 full alias incidences=442 exact edge changes=13, inherited inode same numeric ID across verified distinct origin trees
+--- PASS: TestBacklogNativeIdentityAliasHistory3902 (0.16s)
+PASS
