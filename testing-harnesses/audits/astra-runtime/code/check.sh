@@ -24,6 +24,8 @@ case "$2" in
  drain) sel='^(TestAstraDemandWave|TestAstraSerialPages|TestAstraPipeBudget|TestAstraRunFlight|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
  drain2) sel='^(TestAstraDemandWave|TestAstraPipeBudget|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=6;;
  drain-race) sel='^(TestAstraDemandWave|TestAstraSerialPages|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
+ converge) sel='^(TestAstraSerialPages|TestAstraPipelineFollow|TestAstraPipeBudget|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=6;;
+ converge-race) sel='^(TestAstraSerialPages|TestAstraPipelineFollow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  pages) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=6;;
  pages-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  pages-race) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
