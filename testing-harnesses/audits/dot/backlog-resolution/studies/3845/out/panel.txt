@@ -1,0 +1,57 @@
+=== RUN   TestBacklogNativeALPRestartableControl3845
+    regression_test.go:124: actual scope=[0 1 2 3] profile=raw source=alp_extended.zstd.parquet codec=0 sourceBytes=218992 threeSelected=656976 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=raw source=airport-unique.parquet codec=0 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=raw source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=raw source=weather-mixed.parquet codec=0 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[0 1 2 3] profile=raw stored=329227 allocated=331776 wholeLogical=328875 threeSelectedLogical=986625 blocked=0 wholeFallback=12
+    regression_test.go:124: actual scope=[0 1 2 3] profile=auto source=alp_extended.zstd.parquet codec=1 sourceBytes=218992 threeSelected=656976 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=auto source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=auto source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=auto source=weather-mixed.parquet codec=1 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[0 1 2 3] profile=auto stored=268838 allocated=270336 wholeLogical=328875 threeSelectedLogical=986625 blocked=0 wholeFallback=12
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart4KiB source=alp_extended.zstd.parquet codec=2 sourceBytes=218992 threeSelected=10096 fallback=0
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart4KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart4KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart4KiB source=weather-mixed.parquet codec=2 sourceBytes=10480 threeSelected=10480 fallback=0
+    regression_test.go:136: actual scope=[0 1 2 3] profile=restart4KiB stored=302587 allocated=303104 wholeLogical=328875 threeSelectedLogical=318785 blocked=2 wholeFallback=6
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart16KiB source=alp_extended.zstd.parquet codec=2 sourceBytes=218992 threeSelected=38768 fallback=0
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart16KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart16KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart16KiB source=weather-mixed.parquet codec=1 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[0 1 2 3] profile=restart16KiB stored=292592 allocated=294912 wholeLogical=328875 threeSelectedLogical=368417 blocked=1 wholeFallback=9
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart64KiB source=alp_extended.zstd.parquet codec=2 sourceBytes=218992 threeSelected=153456 fallback=0
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart64KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart64KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=restart64KiB source=weather-mixed.parquet codec=1 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[0 1 2 3] profile=restart64KiB stored=286439 allocated=286720 wholeLogical=328875 threeSelectedLogical=483105 blocked=1 wholeFallback=9
+    regression_test.go:124: actual scope=[0 1 2 3] profile=native16KiB source=alp_extended.zstd.parquet codec=1 sourceBytes=218992 threeSelected=656976 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=native16KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=native16KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[0 1 2 3] profile=native16KiB source=weather-mixed.parquet codec=6 sourceBytes=10480 threeSelected=31440 fallback=0
+    regression_test.go:136: actual scope=[0 1 2 3] profile=native16KiB stored=268529 allocated=270336 wholeLogical=328875 threeSelectedLogical=986625 blocked=1 wholeFallback=9
+    regression_test.go:124: actual scope=[1 2 3] profile=raw source=airport-unique.parquet codec=0 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=raw source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=raw source=weather-mixed.parquet codec=0 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[1 2 3] profile=raw stored=110167 allocated=110592 wholeLogical=109883 threeSelectedLogical=329649 blocked=0 wholeFallback=9
+    regression_test.go:124: actual scope=[1 2 3] profile=auto source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=auto source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=auto source=weather-mixed.parquet codec=1 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[1 2 3] profile=auto stored=105357 allocated=106496 wholeLogical=109883 threeSelectedLogical=329649 blocked=0 wholeFallback=9
+    regression_test.go:124: actual scope=[1 2 3] profile=restart4KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=restart4KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=restart4KiB source=weather-mixed.parquet codec=2 sourceBytes=10480 threeSelected=10480 fallback=0
+    regression_test.go:136: actual scope=[1 2 3] profile=restart4KiB stored=105787 allocated=106496 wholeLogical=109883 threeSelectedLogical=308689 blocked=1 wholeFallback=6
+    regression_test.go:124: actual scope=[1 2 3] profile=restart16KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=restart16KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=restart16KiB source=weather-mixed.parquet codec=1 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[1 2 3] profile=restart16KiB stored=105357 allocated=106496 wholeLogical=109883 threeSelectedLogical=329649 blocked=0 wholeFallback=9
+    regression_test.go:124: actual scope=[1 2 3] profile=restart64KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=restart64KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=restart64KiB source=weather-mixed.parquet codec=1 sourceBytes=10480 threeSelected=31440 fallback=3
+    regression_test.go:136: actual scope=[1 2 3] profile=restart64KiB stored=105357 allocated=106496 wholeLogical=109883 threeSelectedLogical=329649 blocked=0 wholeFallback=9
+    regression_test.go:124: actual scope=[1 2 3] profile=native16KiB source=airport-unique.parquet codec=1 sourceBytes=32303 threeSelected=96909 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=native16KiB source=airport-mixed.parquet codec=0 sourceBytes=67100 threeSelected=201300 fallback=3
+    regression_test.go:124: actual scope=[1 2 3] profile=native16KiB source=weather-mixed.parquet codec=6 sourceBytes=10480 threeSelected=31440 fallback=0
+    regression_test.go:136: actual scope=[1 2 3] profile=native16KiB stored=105048 allocated=106496 wholeLogical=109883 threeSelectedLogical=329649 blocked=1 wholeFallback=6
+--- PASS: TestBacklogNativeALPRestartableControl3845 (2.11s)
+PASS
