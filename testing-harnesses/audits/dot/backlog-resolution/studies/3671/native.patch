@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -253527,7 +253527,7 @@
+ 			}
+ 			var l []bundleChunkDesc
+ 			nodes := map[[32]byte]bool{}
+-			if l, err = s.volNeedsOf(now.hold.vols[volKey(m.ID, m.Generation)].root, old, nodes); err == nil {
++			if l, err = s.volNeedsOfMode(now.hold.vols[volKey(m.ID, m.Generation)].root, old, nodes, old == nil); err == nil {
+ 				add(l, nodes)
+ 			}
+ 			if err == nil && old != nil {
