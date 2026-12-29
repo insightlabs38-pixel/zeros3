@@ -1,0 +1,35 @@
+// NixTransportImportResult is a native volume containing the explicitly
+// verified NAR bytes. It does not register a Nix store path or establish
+// trust in remote metadata/signatures/references.
+type NixTransportImportResult struct{Volume,SourceVolume,Compression string;Generation,SourceGeneration uint64;WireBytes,NARBytes,NamedBytes,CopiedBytes,ZeroBytes int64;WireSHA256,NARSHA256 [32]byte}
+func(s *Store)VolumeImportNixTransport(ctx context.Context,id string,gen uint64,offset,length int64,n NixNarInfo,g VolumeGeometry)(res NixTransportImportResult,err error){
+ if ctx==nil{return res,nixNarBad("nil context")};if e:=ctx.Err();e!=nil{return res,e}
+ switch n.Compression{case "none","gzip","bzip2":default:return res,nixNarBad("transport codec not independently qualified")}
+ if n.FileSize<=0||n.NarSize<=0{return res,nixNarBad("transport geometry")}
+ if n.Compression=="none"&&(n.FileHash!=n.NarHash||n.FileSize!=n.NarSize){return res,nixNarBad("uncompressed identities differ")}
+ defer s.beginOp()()
+ r,e:=s.VolumeOpenReader(id,gen);if e!=nil{return res,e};defer r.Close()
+ if offset<0||offset>r.Size(){return res,nixNarBad("source offset")};if length==0{length=r.Size()-offset};if length!=n.FileSize||length>r.Size()-offset{return res,nixNarBad("source transport extent")}
+ section:=io.NewSectionReader(r,offset,length);if e=n.VerifyWire(ctx,section,length);e!=nil{return res,e}
+ res.SourceVolume,res.SourceGeneration,res.Compression,res.WireBytes,res.NARBytes,res.WireSHA256,res.NARSHA256=r.Root().Volume,r.Root().Gen,n.Compression,n.FileSize,n.NarSize,n.FileHash,n.NarHash
+ w,e:=s.volumeCreateWriter(n.NarSize,g);if e!=nil{return res,e};defer w.Close()
+ release,e:=s.ingestSlots.acquireFor(ctx,"Nix NAR transport "+w.vol);if e!=nil{return res,e};defer release()
+ if n.Compression=="none"{
+  x:=s.rootSources();defer x.held.close();in,e:=x.open(ComposeSource{Volume:r.Root().Volume,Generation:r.Root().Gen});if e!=nil{return res,e}
+  for at:=int64(0);at<n.NarSize;{if e=ctx.Err();e!=nil{return res,e};k:=min(int64(64<<20),n.NarSize-at);if e=w.compose(x,at,in,offset+at,k);e!=nil{return res,e};at+=k};res.NamedBytes,res.CopiedBytes=x.named,x.copied
+ }else{
+  br:=bufio.NewReaderSize(section,64<<10);var dec io.Reader
+  if n.Compression=="gzip"{z,e:=gzip.NewReader(br);if e!=nil{return res,e};defer z.Close();dec=z}else{dec=bzip2.NewReader(br)}
+  block:=w.head.geo.block();batch:=max(block,int64(1<<20));buf:=make([]byte,batch);h:=sha256.New()
+  for at:=int64(0);at<n.NarSize;{
+   if e=ctx.Err();e!=nil{return res,e};count:=min(int64(len(buf)),n.NarSize-at);if _,e=io.ReadFull(dec,buf[:count]);e!=nil{return res,e};h.Write(buf[:count])
+   for off:=int64(0);off<count;{k:=min(block,count-off);zero:=k==block&&volIsZero(buf[off:off+k]);end:=off+k;for end<count{j:=min(block,count-end);if (j==block&&volIsZero(buf[end:end+j]))!=zero{break};end+=j}
+    if zero{res.ZeroBytes+=end-off}else{m,e:=w.WriteAt(buf[off:end],at+off);if e!=nil{return res,e};if int64(m)!=end-off{return res,io.ErrShortWrite};res.CopiedBytes+=end-off};off=end
+   };at+=count
+  }
+  var one [1]byte;if k,e:=io.ReadFull(dec,one[:]);k!=0||e!=io.EOF{return res,nixNarBad("transport decoded size or trailer")}
+  if _,e:=br.Peek(1);e!=io.EOF{return res,nixNarBad("unconsumed transport bytes")}
+  if !bytes.Equal(h.Sum(nil),n.NarHash[:]){return res,nixNarBad("expanded NAR SHA256 mismatch")}
+ }
+ if e=ctx.Err();e!=nil{return res,e};out,e:=w.Commit();if e!=nil{return res,e};res.Volume,res.Generation=out.Volume,out.Gen;return res,nil
+}
