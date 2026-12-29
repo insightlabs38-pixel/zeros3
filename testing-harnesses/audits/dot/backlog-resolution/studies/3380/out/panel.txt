@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeVMDKStream3380
+    regression_test.go:20: actual stream-small.vmdk compressed guest=4194304 present=196608 wire=132608 largest=548 exact guest, partial and original
+    regression_test.go:20: actual stream-large.vmdk compressed guest=67108864 present=17563648 wire=7204352 largest=65562 exact guest, partial and original
+--- PASS: TestBacklogNativeVMDKStream3380 (1.17s)
+PASS

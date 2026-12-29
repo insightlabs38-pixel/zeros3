@@ -1,0 +1,261 @@
+{
+  "receipts": [
+    {
+      "file": "ext2.raw",
+      "block": 1024,
+      "inode": 128,
+      "checksum": false,
+      "groups": 1,
+      "records": [
+        {
+          "path": "/",
+          "inode": 2,
+          "kind": 16384,
+          "size": 1024,
+          "links": 4
+        },
+        {
+          "path": "/a_directory",
+          "inode": 12,
+          "kind": 16384,
+          "size": 1024,
+          "links": 2
+        },
+        {
+          "path": "/a_directory/a_file",
+          "inode": 13,
+          "kind": 32768,
+          "size": 53,
+          "links": 1,
+          "sha": "4a49638d0e1055fd9e4c17fef7fdf4d6ccf892b6d9c2f64164203c4bfb0ec92d",
+          "holes": 0
+        },
+        {
+          "path": "/a_directory/another_file",
+          "inode": 15,
+          "kind": 32768,
+          "size": 22,
+          "links": 1,
+          "sha": "c7fbc0e821c0871805a99584c6a384533909f68a6bbe9a2a687d28d9f3b10c16",
+          "holes": 0
+        },
+        {
+          "path": "/a_link",
+          "inode": 16,
+          "kind": 40960,
+          "size": 24,
+          "links": 1,
+          "sha": "6733d69287df2b9bc972ed6bc8c3e7e540965deee27b18acf8cbf9d1fe662630",
+          "holes": 0
+        },
+        {
+          "path": "/lost+found",
+          "inode": 11,
+          "kind": 16384,
+          "size": 12288,
+          "links": 2
+        },
+        {
+          "path": "/passwords.txt",
+          "inode": 14,
+          "kind": 32768,
+          "size": 116,
+          "links": 1,
+          "sha": "02a2a6af2f1ecf4720d7d49d640f0d0a269a7ec733e41973bdd34f09dad0e252",
+          "holes": 0
+        }
+      ],
+      "read_bytes": 21408,
+      "read_calls": 28,
+      "indirect_or_extent_nodes": 0
+    },
+    {
+      "file": "ext2.img",
+      "block": 4096,
+      "inode": 256,
+      "checksum": false,
+      "groups": 1,
+      "records": [
+        {
+          "path": "/",
+          "inode": 2,
+          "kind": 16384,
+          "size": 4096,
+          "links": 5
+        },
+        {
+          "path": "/alpha",
+          "inode": 12,
+          "kind": 16384,
+          "size": 4096,
+          "links": 2
+        },
+        {
+          "path": "/alpha/hardlink",
+          "inode": 13,
+          "kind": 32768,
+          "size": 17142188,
+          "links": 2,
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "holes": 0
+        },
+        {
+          "path": "/alpha/source.raw",
+          "inode": 14,
+          "kind": 32768,
+          "size": 4194304,
+          "links": 1,
+          "sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+          "holes": 4157440
+        },
+        {
+          "path": "/alpha/sparse.bin",
+          "inode": 15,
+          "kind": 32768,
+          "size": 7340032,
+          "links": 1,
+          "sha": "c4a9c70cf823108641c6d458729ee60c7c4aca8837a10d979e821b41b6353d11",
+          "holes": 7331840
+        },
+        {
+          "path": "/alpha/symlink",
+          "inode": 16,
+          "kind": 40960,
+          "size": 10,
+          "links": 1,
+          "sha": "80eb14e3572e960b1050d3f6f901cf0f05f12177078b99e85ea2d05682d7a962",
+          "holes": 0
+        },
+        {
+          "path": "/beta",
+          "inode": 17,
+          "kind": 16384,
+          "size": 4096,
+          "links": 2
+        },
+        {
+          "path": "/beta/go",
+          "inode": 13,
+          "kind": 32768,
+          "size": 17142188,
+          "links": 2,
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "holes": 0
+        },
+        {
+          "path": "/empty",
+          "inode": 18,
+          "kind": 32768,
+          "size": 0,
+          "links": 1,
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "holes": 0
+        },
+        {
+          "path": "/lost+found",
+          "inode": 11,
+          "kind": 16384,
+          "size": 16384,
+          "links": 2
+        }
+      ],
+      "read_bytes": 34438432,
+      "read_calls": 8418,
+      "indirect_or_extent_nodes": 15
+    },
+    {
+      "file": "ext4.img",
+      "block": 4096,
+      "inode": 256,
+      "checksum": true,
+      "groups": 1,
+      "records": [
+        {
+          "path": "/",
+          "inode": 2,
+          "kind": 16384,
+          "size": 4096,
+          "links": 5
+        },
+        {
+          "path": "/alpha",
+          "inode": 13,
+          "kind": 16384,
+          "size": 4096,
+          "links": 2
+        },
+        {
+          "path": "/alpha/hardlink",
+          "inode": 14,
+          "kind": 32768,
+          "size": 17142188,
+          "links": 2,
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "holes": 0
+        },
+        {
+          "path": "/alpha/source.raw",
+          "inode": 15,
+          "kind": 32768,
+          "size": 4194304,
+          "links": 1,
+          "sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+          "holes": 4157440
+        },
+        {
+          "path": "/alpha/sparse.bin",
+          "inode": 16,
+          "kind": 32768,
+          "size": 7340032,
+          "links": 1,
+          "sha": "c4a9c70cf823108641c6d458729ee60c7c4aca8837a10d979e821b41b6353d11",
+          "holes": 7331840
+        },
+        {
+          "path": "/alpha/symlink",
+          "inode": 17,
+          "kind": 40960,
+          "size": 10,
+          "links": 1,
+          "sha": "80eb14e3572e960b1050d3f6f901cf0f05f12177078b99e85ea2d05682d7a962",
+          "holes": 0
+        },
+        {
+          "path": "/beta",
+          "inode": 18,
+          "kind": 16384,
+          "size": 4096,
+          "links": 2
+        },
+        {
+          "path": "/beta/go",
+          "inode": 14,
+          "kind": 32768,
+          "size": 17142188,
+          "links": 2,
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "holes": 0
+        },
+        {
+          "path": "/empty",
+          "inode": 19,
+          "kind": 32768,
+          "size": 0,
+          "links": 1,
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "holes": 0
+        },
+        {
+          "path": "/lost+found",
+          "inode": 11,
+          "kind": 16384,
+          "size": 16384,
+          "links": 2
+        }
+      ],
+      "read_bytes": 34377024,
+      "read_calls": 8403,
+      "indirect_or_extent_nodes": 0
+    }
+  ]
+}

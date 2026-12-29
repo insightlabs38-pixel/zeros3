@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3385/inspect.py", line 159, in <module>
+    x=Image(p);r=x.report()
+                 ^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3385/inspect.py", line 154, in report
+    self.walk(2,'/',2,set())
+  File "/tmp/zs-resume/studies/3385/inspect.py", line 147, in walk
+    self.walk(ch,path.rstrip('/')+'/'+name,n,anc|{n})
+  File "/tmp/zs-resume/studies/3385/inspect.py", line 150, in walk
+    for b,zero in self.chunks(r):h.update(b);holes+=len(b) if zero else 0
+                  ^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3385/inspect.py", line 110, in chunks
+    for k,n,c,uw in self.mappings(r):
+                    ^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3385/inspect.py", line 92, in mappings
+    if i<needed and n:add(i,n)
+                      ^^^^^^^^
+  File "/tmp/zs-resume/studies/3385/inspect.py", line 74, in add
+    if n:assert self.first<=n and n+length<=self.blocks
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
