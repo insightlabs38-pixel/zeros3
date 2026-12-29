@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeMetadataProof3921
+    regression_test.go:116: actual gen=1 scopes=9 rows=250 variable=2583 wire=183341
+    regression_test.go:116: actual gen=2 scopes=9 rows=250 variable=2573 wire=183626
+    regression_test.go:116: actual gen=3 scopes=9 rows=249 variable=10736 wire=187737
+--- PASS: TestBacklogNativeMetadataProof3921 (0.53s)
+=== RUN   TestBacklogNativeStreamingProofBatches3897
+    stock_oracle_test.go:169: actual streaming source-order groups=50 envelopes=11 total=3393245 peak=406884 maxWire=408643 selected=35736 exact ordinary frames and partial output
+--- PASS: TestBacklogNativeStreamingProofBatches3897 (2.49s)
+PASS

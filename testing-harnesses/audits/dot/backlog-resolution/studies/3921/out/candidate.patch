@@ -1,0 +1,375 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "41132a86a3fea6a8a15a9e8b9fbc6c96653f2c40b0e405f376cb585c2896881c"
++const rgProducerSource = "a9a62b7bd00c3765e7b02ea87b10cf3aa608c560d90433347ad1e1687d7a2a04"
+ 
+ // END rgProducerSource
+ 
+@@ -211770,6 +211770,7 @@
+ }
+ 
+ 
++
+ // FileTreeProofRange is an ordered physical byte-range request for an ordinary file.
+ type FileTreeProofRange struct {
+ 	Path     string
+@@ -211980,6 +211981,22 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
++	p, e := ftOpenProofEnvelope(tree, gen, commit, prefix, wire, maxWire)
++	if e != nil {
++		return nil, e
++	}
++	out := make([]FileTreeProofResult, 0, len(q))
++	for _, r := range q {
++		b, yes, e := p.read(r.Path, r.Off, r.Len)
++		if e != nil {
++			return nil, e
++		}
++		out = append(out, FileTreeProofResult{yes, b})
++	}
++	return out, nil
++}
++
++func ftOpenProofEnvelope(tree string, gen uint64, commit [32]byte, prefix, wire []byte, maxWire int64) (*ftRangeProof, error) {
+ 	if gen == 0 || int64(len(wire)) > maxWire || !bytes.HasPrefix(wire, prefix) {
+ 		return nil, fmt.Errorf("tree proof: scope or envelope budget")
+ 	}
+@@ -212049,13 +212066,321 @@
+ 	if len(r) != 0 {
+ 		return nil, fmt.Errorf("tree proof: trailing bytes")
+ 	}
+-	out := make([]FileTreeProofResult, 0, len(q))
++	return p, nil
++}
++
++// FileTreeMetadataProofScope selects stat/absence, optional xattrs and a
++// complete direct directory listing (not a recursive walk). Symlinks are not
++// followed. The proof may contain adjacent authenticated map data.
++type FileTreeMetadataProofScope struct {
++	Path         string
++	Xattrs, List bool
++}
++type FileTreeMetadataProofResult struct {
++	Found   bool
++	Info    FileTreeInfo
++	Xattrs  []FileTreeXattr
++	Entries []FileTreeInfo
++}
++
++// ftMetadataRequest binds an ordered request. Rows include each requested stat
++// (even absence), each requested xattr and each direct child. Variable bytes
++// count returned paths, targets, xattr names and xattr values; neither budget
++// is a bound on total RSS or all proof traversal work.
++func ftMetadataRequest(q []FileTreeMetadataProofScope, maxWire, maxRows, maxVariable int64) ([]byte, error) {
++	if maxWire < 12 || maxWire > int64(math.MaxInt) || maxRows < 0 || maxRows > int64(math.MaxInt) || maxVariable < 0 || maxVariable > int64(math.MaxInt) || uint64(len(q)) > math.MaxUint32 || int64(len(q)) > maxRows {
++		return nil, fmt.Errorf("tree metadata proof: budget")
++	}
++	b := binary.LittleEndian.AppendUint32([]byte("ZS3FTMD1"), uint32(len(q)))
+ 	for _, r := range q {
+-		b, yes, e := p.read(r.Path, r.Off, r.Len)
++		if _, e := ftSplit("metadata proof", r.Path); e != nil {
++			return nil, e
++		}
++		if uint64(len(r.Path)) > math.MaxUint32 || int64(len(r.Path))+5 > maxWire-int64(len(b)) {
++			return nil, fmt.Errorf("tree metadata proof: scope")
++		}
++		b = binary.LittleEndian.AppendUint32(b, uint32(len(r.Path)))
++		b = append(b, r.Path...)
++		var flags byte
++		if r.Xattrs {
++			flags |= 1
++		}
++		if r.List {
++			flags |= 2
++		}
++		b = append(b, flags)
++	}
++	return b, nil
++}
++
++type ftMetadataBudget struct{ rows, variable int64 }
++
++func (b *ftMetadataBudget) charge(fields ...int) error {
++	if b.rows < 1 {
++		return fmt.Errorf("tree metadata proof: row budget")
++	}
++	b.rows--
++	for _, n := range fields {
++		if n < 0 || int64(n) > b.variable {
++			return fmt.Errorf("tree metadata proof: variable byte budget")
++		}
++		b.variable -= int64(n)
++	}
++	return nil
++}
++
++// Merge complete authenticated base intervals with all overlay runs oldest to
++// newest, without accumulating a map of all visible results. Each base or
++// overlay key is emitted at most once; tombstones suppress earlier values.
++func (p *ftRangeProof) metadataRows(lo, hi string, visit func(string, []byte) error) error {
++	type cursor struct {
++		node *ftNode
++		at   int
++	}
++	var cursors []cursor
++	for _, ref := range p.root.runs {
++		n, e := p.node(ref)
+ 		if e != nil {
++			return e
++		}
++		at, _ := slices.BinarySearch(n.keys, lo)
++		cursors = append(cursors, cursor{n, at})
++	}
++	take := func(k string) ([]byte, bool) {
++		var v []byte
++		found := false
++		for i := range cursors {
++			c := &cursors[i]
++			if c.at < len(c.node.keys) && c.node.keys[c.at] == k {
++				v = c.node.vals[c.at]
++				c.at++
++				found = true
++			}
++		}
++		return v, found
++	}
++	before := func(bound string) error {
++		for {
++			k := bound
++			for i := range cursors {
++				c := &cursors[i]
++				if c.at < len(c.node.keys) && c.node.keys[c.at] < k {
++					k = c.node.keys[c.at]
++				}
++			}
++			if k == bound {
++				return nil
++			}
++			v, _ := take(k)
++			if v != nil {
++				if e := visit(k, v); e != nil {
++					return e
++				}
++			}
++		}
++	}
++	var walk func(volRef, string, string) error
++	walk = func(ref volRef, lower, upper string) error {
++		if ref.n == 0 || (upper != "" && upper <= lo) || lower >= hi {
++			return nil
++		}
++		n, e := p.node(ref)
++		if e != nil {
++			return e
++		}
++		if len(n.keys) == 0 || (lower != "" && n.keys[0] != lower) || (upper != "" && n.keys[len(n.keys)-1] >= upper) {
++			return fmt.Errorf("tree metadata proof: interval")
++		}
++		if ref.level == 0 {
++			for i, k := range n.keys {
++				if k < lo || k >= hi {
++					continue
++				}
++				if e := before(k); e != nil {
++					return e
++				}
++				v, ok := take(k)
++				if !ok {
++					v = n.vals[i]
++				}
++				if v != nil {
++					if e := visit(k, v); e != nil {
++						return e
++					}
++				}
++			}
++			return nil
++		}
++		for i, k := range n.keys {
++			up := upper
++			if i+1 < len(n.keys) {
++				up = n.keys[i+1]
++			}
++			if e := walk(n.kids[i], k, up); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	if e := walk(p.root.tree, "", ""); e != nil {
++		return e
++	}
++	return before(hi)
++}
++
++func (p *ftRangeProof) metadata(q FileTreeMetadataProofScope, b *ftMetadataBudget, materialize bool) (out FileTreeMetadataProofResult, e error) {
++	names, e := ftSplit("metadata proof", q.Path)
++	if e != nil {
++		return out, e
++	}
++	ino, typ := uint64(ftRootIno), uint8(ftDir)
++	for _, name := range names {
++		if typ != ftDir {
++			return out, b.charge()
++		}
++		k := ftEntryKey(ino, name)
++		v, yes, e := p.key(k)
++		if e != nil {
++			return out, e
++		}
++		if !yes {
++			return out, b.charge()
++		}
++		if e = ftCheckRow(k, v); e != nil {
++			return out, e
++		}
++		typ, ino, e = ftDecodeEntry(v)
++		if e != nil {
++			return out, e
++		}
++	}
++	v, yes, e := p.key(ftKey(ino, ftKindInode))
++	if e != nil {
++		return out, e
++	}
++	if !yes {
++		return out, fmt.Errorf("tree metadata proof: inode")
++	}
++	in, e := ftDecodeInode(v)
++	if e != nil {
++		return out, e
++	}
++	if in.typ != typ {
++		return out, fmt.Errorf("tree metadata proof: type")
++	}
++	if e = b.charge(len(q.Path), len(in.target)); e != nil {
++		return out, e
++	}
++	if materialize {
++		out.Found = true
++		out.Info = ftInfo(q.Path, ino, &in)
++	}
++	if q.Xattrs && p.root.meta {
++		e = p.metadataRows(ftKey(ino, ftKindXattr), ftKey(ino, ftKindXattr+1), func(k string, v []byte) error {
++			if e := ftCheckRow(k, v); e != nil {
++				return e
++			}
++			if e := b.charge(len(k)-9, len(v)-1); e != nil {
++				return e
++			}
++			if materialize {
++				out.Xattrs = append(out.Xattrs, FileTreeXattr{strings.Clone(k[9:]), bytes.Clone(v[1:])})
++			}
++			return nil
++		})
++		if e != nil {
++			return out, e
++		}
++	}
++	if q.List {
++		if typ != ftDir {
++			return out, fmt.Errorf("tree metadata proof: not directory")
++		}
++		e = p.metadataRows(ftKey(ino, ftKindEntry), ftKey(ino, ftKindEntry+1), func(k string, v []byte) error {
++			if e := ftCheckRow(k, v); e != nil {
++				return e
++			}
++			typ, id, e := ftDecodeEntry(v)
++			if e != nil {
++				return e
++			}
++			value, yes, e := p.key(ftKey(id, ftKindInode))
++			if e != nil {
++				return e
++			}
++			if !yes {
++				return fmt.Errorf("tree metadata proof: child inode")
++			}
++			in, e := ftDecodeInode(value)
++			if e != nil {
++				return e
++			}
++			if in.typ != typ {
++				return fmt.Errorf("tree metadata proof: child type")
++			}
++			if e = b.charge(len(k)-9, len(in.target)); e != nil {
++				return e
++			}
++			if materialize {
++				out.Entries = append(out.Entries, ftInfo(strings.Clone(k[9:]), id, &in))
++			}
++			return nil
++		})
++		if e != nil {
++			return out, e
++		}
++	}
++	return out, nil
++}
++
++// FileTreeMetadataProof produces a local envelope scoped to ordinary immutable
++// tree metadata. It proves neither filesystem physical allocation nor access
++// authorization and may expose complete adjacent authenticated map nodes.
++func (s *Store) FileTreeMetadataProof(tree string, gen uint64, q []FileTreeMetadataProofScope, maxWire, maxRows, maxVariable int64) ([]byte, error) {
++	prefix, e := ftMetadataRequest(q, maxWire, maxRows, maxVariable)
++	if e != nil {
++		return nil, e
++	}
++	rd, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return nil, e
++	}
++	defer rd.Close()
++	defer s.beginRead()()
++	root := rd.root
++	if root.woven || uint64(len(root.raw)) > math.MaxUint32 || int64(len(root.raw))+8 > maxWire-int64(len(prefix)) {
++		return nil, fmt.Errorf("tree metadata proof: unsupported root or wire budget")
++	}
++	p := &ftRangeProof{root: root, pieces: map[[32]byte][]byte{}, nodes: map[[32]byte]*ftNode{}, load: s.casRead, used: int64(len(prefix) + 8 + len(root.raw)), limit: maxWire}
++	budget := ftMetadataBudget{maxRows, maxVariable}
++	for _, r := range q {
++		if _, e = p.metadata(r, &budget, false); e != nil {
+ 			return nil, e
+ 		}
+-		out = append(out, FileTreeProofResult{yes, b})
++	}
++	return p.wire(prefix)
++}
++
++// VerifyFileTreeMetadataProof requires a separately trusted root identity and
++// exact ordered scope, and verifies all listed rows and absence. Rows and
++// variable bytes are separate caller limits; wire bounds envelope bytes.
++func VerifyFileTreeMetadataProof(tree string, gen uint64, commit [32]byte, q []FileTreeMetadataProofScope, wire []byte, maxWire, maxRows, maxVariable int64) ([]FileTreeMetadataProofResult, error) {
++	prefix, e := ftMetadataRequest(q, maxWire, maxRows, maxVariable)
++	if e != nil {
++		return nil, e
++	}
++	p, e := ftOpenProofEnvelope(tree, gen, commit, prefix, wire, maxWire)
++	if e != nil {
++		return nil, e
++	}
++	out := make([]FileTreeMetadataProofResult, 0, len(q))
++	budget := ftMetadataBudget{maxRows, maxVariable}
++	for _, r := range q {
++		v, e := p.metadata(r, &budget, true)
++		if e != nil {
++			return nil, e
++		}
++		out = append(out, v)
+ 	}
+ 	return out, nil
+ }
+@@ -212328,7 +212653,6 @@
+ 	}
+ 	return nil
+ }
+-
+ func (r *FileTreeReader) Stat(path string) (FileTreeInfo, error) {
+ 	defer r.st.s.beginRead()()
+ 	return r.st.stat(path)
