@@ -1,0 +1,608 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "f856d0a81d7203de1edf115494571d9a385f045dea089a06ce8bd8afd72ec13a"
+ 
+ // END rgProducerSource
+ 
+@@ -236660,11 +236660,12 @@
+ 
+ // imgFile is one image file, raw or qcow2.
+ type imgFile struct {
+-	name string
+-	src  imgSource
+-	size int64
+-	mod  time.Time
+-	f    *os.File // nil: not a file
++	virtual *imgVirtualDisk
++	name    string
++	src     imgSource
++	size    int64
++	mod     time.Time
++	f       *os.File // nil: not a file
+ 
+ 	qcow                  bool
+ 	version               uint32
+@@ -236780,6 +236781,44 @@
+ const imgQcowMagic = "QFI\xfb"
+ 
+ func (f *imgFile) parse(format string) error {
++	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "" {
++		candidate := format
++		if candidate == "" && f.size >= 8 {
++			b, e := imgVirtualRead(f, 0, 8)
++			if e != nil {
++				return e
++			}
++			if string(b) == "vhdxfile" {
++				candidate = "vhdx"
++			}
++		}
++		if candidate == "" && f.size >= 512 {
++			b, e := imgVirtualRead(f, f.size-512, 8)
++			if e != nil {
++				return e
++			}
++			if string(b) == "conectix" {
++				candidate = "vhd"
++			}
++		}
++		var d *imgVirtualDisk
++		var e error
++		if candidate == "vhd" {
++			d, e = imgVHDParse(f)
++		} else if candidate == "vhdx" || candidate == "vhdx-zero" {
++			d, e = imgVHDXParse(f, candidate == "vhdx-zero")
++		}
++		if e != nil {
++			return e
++		}
++		if d != nil {
++			f.virtual = d
++			f.vsize = d.size
++			f.cl = 16
++			return nil
++		}
++	}
++
+ 	var h [112]byte
+ 	n := min(f.size, int64(len(h)))
+ 	if err := f.read(h[:n], 0); err != nil {
+@@ -237161,6 +237200,11 @@
+ 				fmt.Fprintf(h, "%d:%x ", i, sum)
+ 			}
+ 		}
++		if f.virtual != nil {
++			if e := st.virtualIdentity(h); e != nil {
++				return e
++			}
++		}
+ 		st.id = hex.EncodeToString(h.Sum(nil)[:16])
+ 		out = append(out, st)
+ 		return nil
+@@ -237184,6 +237228,9 @@
+ 	if end = min(end, st.size); off >= end {
+ 		return nil
+ 	}
++	if f.virtual != nil {
++		return f.virtual.walk(f, off, end, fn)
++	}
+ 	if !f.qcow {
+ 		at := off
+ 		if f.f != nil {
+@@ -238707,7 +238754,7 @@
+ // ImageCapture says what to capture. The zero value captures the states of one image file without its backing files.
+ type ImageCapture struct {
+ 	Volume   string // add to this volume ("": a new one)
+-	Format   string // of the file: "raw", "qcow2" or "" (by its magic)
++	Format   string // input raw, qcow2, vhd, vhdx, vhdx-zero or auto by magic
+ 	Chain    bool   // follow backing files
+ 	Original bool   // keep the image files too, byte for byte
+ 	Verify   bool   // compare every published state with the image again, and restore every original once
+@@ -238753,6 +238800,9 @@
+ }
+ 
+ func (f *imgFile) format() string {
++	if f.virtual != nil {
++		return f.virtual.format
++	}
+ 	if f.qcow {
+ 		return "qcow2"
+ 	}
+@@ -238788,7 +238838,7 @@
+ 			return nil, err
+ 		}
+ 		files = append(files, b)
+-		if f.backFmt == "" && b.qcow { // a raw disk's guest could have written that magic
++		if f.backFmt == "" && (b.qcow || b.virtual != nil) { // a raw disk's guest could have written that magic
+ 			return nil, imgBad(f.name, "it does not say which format its backing file has; `qemu-img rebase -u -F` records it")
+ 		}
+ 		return b, nil
+@@ -239384,12 +239434,13 @@
+ }
+ 
+ const imgUsage = `usage: zeros3 image COMMAND [flags] ARGS
+-Disk images (qcow2, raw) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
++Disk images (qcow2, raw, standalone VHD/VHDX) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
+   states [-chain] FILE                                what a capture would take: snapshots by time, then the active state
+-  capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2]
++  capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2|vhd|vhdx|vhdx-zero]
+           [-consistency [SNAPSHOT=]LEVEL]... [-declared-by WHO] FILE
+                                                       one generation per state the volume lacks. -chain: with backing files,
+                                                       -original: keep the image files byte for byte as well.
++                                                      vhdx-zero explicitly normalizes unspecified/unmapped guest blocks to zeros.
+                                                       LEVEL: unspecified, crash, filesystem or application; it is recorded, not checked
+   history VOLUME                                      generations and their states, one JSON object per line
+   verify [-chain] VOLUME FILE                         compares every state that both have
+@@ -239417,7 +239468,7 @@
+ 	f.BoolVar(&c.Chain, "chain", false, "follow backing files")
+ 	f.BoolVar(&c.Original, "original", false, "capture: keep the image files; restore: write the image file")
+ 	f.BoolVar(&c.Verify, "verify", false, "capture: compare each state with the image afterwards")
+-	f.StringVar(&c.Format, "format", "", "raw or qcow2")
++	f.StringVar(&c.Format, "format", "", "input raw/qcow2/vhd/vhdx/vhdx-zero; restore raw/qcow2")
+ 	f.StringVar(&c.By, "declared-by", "", "who declares the consistency")
+ 	f.Func("consistency", "[SNAPSHOT=]LEVEL", func(x string) error {
+ 		i := strings.LastIndexByte(x, '=')
+@@ -342172,3 +342223,458 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// Standalone legacy VHD and VHDX logical extent readers. They do not follow
++// parents or replay active VHDX journals. The original physical file remains
++// a separate exact image-original volume when requested.
++type imgVirtualBlock struct{ guest, n, host, bitmap int64 }
++type imgVirtualDisk struct {
++	format                               string
++	size, block, bitmapBytes, normalized int64
++	blocks                               []imgVirtualBlock
++}
++
++func imgVirtualRead(f *imgFile, off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 || off > f.size || n > f.size-off || n > int64(^uint(0)>>1) {
++		return nil, imgBad(f.name, "virtual disk read extent")
++	}
++	b := make([]byte, int(n))
++	if n == 0 {
++		return b, nil
++	}
++	if e := f.read(b, off); e != nil {
++		return nil, e
++	}
++	return b, nil
++}
++
++type imgVirtualTable struct {
++	f          *imgFile
++	off, n, at int64
++	buf        []byte
++}
++
++func (t *imgVirtualTable) entry(i int64, width int) (uint64, error) {
++	if i < 0 || i >= t.n/int64(width) {
++		return 0, imgBad(t.f.name, "virtual disk table entry")
++	}
++	at := i * int64(width)
++	if len(t.buf) == 0 || at < t.at || at+int64(width) > t.at+int64(len(t.buf)) {
++		t.at = at &^ ((1 << 20) - 1)
++		b, e := imgVirtualRead(t.f, t.off+t.at, min(int64(1<<20), t.n-t.at))
++		if e != nil {
++			return 0, e
++		}
++		t.buf = b
++	}
++	p := t.buf[at-t.at:]
++	if width == 4 {
++		return uint64(binary.BigEndian.Uint32(p)), nil
++	}
++	return binary.LittleEndian.Uint64(p), nil
++}
++func imgVirtualRangeCheck(f *imgFile, rs []VolumeRange) error {
++	slices.SortFunc(rs, func(a, b VolumeRange) int { return cmp.Compare(a.Off, b.Off) })
++	var end int64
++	for _, r := range rs {
++		if r.Off < end || r.Len <= 0 || r.Off < 0 || r.Off > f.size || r.Len > f.size-r.Off {
++			return imgBad(f.name, "overlapping or out-of-file virtual disk regions")
++		}
++		end = r.Off + r.Len
++	}
++	return nil
++}
++func imgVHDChecksum(b []byte, at int) uint32 {
++	var n uint32
++	for i, x := range b {
++		if i < at || i >= at+4 {
++			n += uint32(x)
++		}
++	}
++	return ^n
++}
++func imgVHDParse(f *imgFile) (*imgVirtualDisk, error) {
++	if f.size < 512 || f.size%512 != 0 {
++		return nil, imgBad(f.name, "VHD file geometry")
++	}
++	foot, e := imgVirtualRead(f, f.size-512, 512)
++	if e != nil {
++		return nil, e
++	}
++	be32 := func(b []byte, o int) uint32 { return binary.BigEndian.Uint32(b[o:]) }
++	be64 := func(b []byte, o int) uint64 { return binary.BigEndian.Uint64(b[o:]) }
++	if string(foot[:8]) != "conectix" || be32(foot, 12) != 0x10000 || be32(foot, 64) != imgVHDChecksum(foot, 64) {
++		return nil, imgBad(f.name, "VHD footer checksum or version")
++	}
++	size := int64(be64(foot, 48))
++	typ := be32(foot, 60)
++	if size <= 0 || size > volMaxSize || size%512 != 0 {
++		return nil, imgBad(f.name, "VHD guest geometry")
++	}
++	d := &imgVirtualDisk{format: "vhd", size: size}
++	if typ == 2 {
++		if be64(foot, 16) != math.MaxUint64 || size != f.size-512 {
++			return nil, imgBad(f.name, "VHD fixed extent")
++		}
++		d.block = size
++		d.blocks = []imgVirtualBlock{{guest: 0, n: size, host: 0, bitmap: -1}}
++		return d, nil
++	}
++	if typ != 3 {
++		return nil, imgBad(f.name, "VHD parent or unknown disk type")
++	}
++	first, e := imgVirtualRead(f, 0, 512)
++	if e != nil {
++		return nil, e
++	}
++	if !bytes.Equal(first, foot) {
++		return nil, imgBad(f.name, "VHD redundant footer differs")
++	}
++	at := int64(be64(foot, 16))
++	if at < 512 || at%512 != 0 || at > f.size-512-1024 {
++		return nil, imgBad(f.name, "VHD dynamic header extent")
++	}
++	h, e := imgVirtualRead(f, at, 1024)
++	if e != nil {
++		return nil, e
++	}
++	if string(h[:8]) != "cxsparse" || be32(h, 24) != 0x10000 || be32(h, 36) != imgVHDChecksum(h, 36) {
++		return nil, imgBad(f.name, "VHD dynamic header checksum/version")
++	}
++	bat := int64(be64(h, 16))
++	entries := int64(be32(h, 28))
++	block := int64(be32(h, 32))
++	if block < 512 || block&(block-1) != 0 || bat < 512 || bat%512 != 0 || entries <= 0 {
++		return nil, imgBad(f.name, "VHD dynamic allocation geometry")
++	}
++	nb := size / block
++	if size%block != 0 {
++		nb++
++	}
++	if entries < nb {
++		return nil, imgBad(f.name, "VHD BAT does not cover guest")
++	}
++	tableBytes := (entries*4 + 511) &^ 511
++	if bat > f.size-512 || tableBytes > f.size-512-bat {
++		return nil, imgBad(f.name, "VHD BAT extent")
++	}
++	d.block = block
++	d.bitmapBytes = ((block/512+7)/8 + 511) &^ 511
++	rs := []VolumeRange{{0, 512}, {at, 1024}, {bat, tableBytes}, {f.size - 512, 512}}
++	t := imgVirtualTable{f: f, off: bat, n: tableBytes}
++	for i := int64(0); i < entries; i++ {
++		v, e := t.entry(i, 4)
++		if e != nil {
++			return nil, e
++		}
++		if i >= nb && v != math.MaxUint32 {
++			return nil, imgBad(f.name, "VHD extra allocated BAT entry")
++		}
++		if v == math.MaxUint32 {
++			continue
++		}
++		off := int64(v) * 512
++		if off < 512 || off > f.size-512 || d.bitmapBytes+block > f.size-512-off {
++			return nil, imgBad(f.name, "VHD allocated block extent")
++		}
++		rs = append(rs, VolumeRange{off, d.bitmapBytes + block})
++		d.blocks = append(d.blocks, imgVirtualBlock{guest: i * block, n: min(block, size-i*block), host: off + d.bitmapBytes, bitmap: off})
++	}
++	if e := imgVirtualRangeCheck(f, rs); e != nil {
++		return nil, e
++	}
++	return d, nil
++}
++
++var imgVHDXCRC = crc32.MakeTable(crc32.Castagnoli)
++
++func imgVHDXGood(b []byte, magic string) bool {
++	if len(b) < 8 || string(b[:4]) != magic {
++		return false
++	}
++	want := binary.LittleEndian.Uint32(b[4:])
++	c := crc32.Update(0, imgVHDXCRC, b[:4])
++	c = crc32.Update(c, imgVHDXCRC, []byte{0, 0, 0, 0})
++	c = crc32.Update(c, imgVHDXCRC, b[8:])
++	return c == want
++}
++func imgVHDXGUID(b []byte) string {
++	return fmt.Sprintf("%08x-%04x-%04x-%x-%x", binary.LittleEndian.Uint32(b), binary.LittleEndian.Uint16(b[4:]), binary.LittleEndian.Uint16(b[6:]), b[8:10], b[10:16])
++}
++
++const (
++	imgVHDXBAT    = "2dc27766-f623-4200-9d64-115e9bfd4a08"
++	imgVHDXMeta   = "8b7ca206-4790-4b9a-b8fe-575f050f886e"
++	imgVHDXParam  = "caa16737-fa36-4d43-b3b6-33f0aa44e76b"
++	imgVHDXSize   = "2fa54224-cd1b-4876-b211-5dbed83bf4b8"
++	imgVHDXID     = "beca12ab-b2e6-4523-93ef-c309e000c746"
++	imgVHDXLogic  = "8141bf1d-a96f-4709-ba47-f233a8faab5f"
++	imgVHDXPhys   = "cda348c7-445d-4471-9cc9-e9885251c556"
++	imgVHDXParent = "a8d35f2d-b30b-454d-abf7-d3d84834ab0c"
++)
++
++func imgVHDXParse(f *imgFile, zeroUndefined bool) (*imgVirtualDisk, error) {
++	const mb = int64(1 << 20)
++	if f.size < mb {
++		return nil, imgBad(f.name, "VHDX file geometry")
++	}
++	magic, e := imgVirtualRead(f, 0, 8)
++	if e != nil || string(magic) != "vhdxfile" {
++		return nil, imgBad(f.name, "VHDX file identifier")
++	}
++	u32 := func(b []byte, o int) uint32 { return binary.LittleEndian.Uint32(b[o:]) }
++	u64 := func(b []byte, o int) uint64 { return binary.LittleEndian.Uint64(b[o:]) }
++	u16 := func(b []byte, o int) uint16 { return binary.LittleEndian.Uint16(b[o:]) }
++	var h []byte
++	for _, off := range []int64{65536, 131072} {
++		b, e := imgVirtualRead(f, off, 4096)
++		if e != nil {
++			return nil, e
++		}
++		if !imgVHDXGood(b, "head") {
++			continue
++		}
++		if h != nil && u64(h, 8) == u64(b, 8) && !bytes.Equal(h, b) {
++			return nil, imgBad(f.name, "VHDX equal-sequence headers differ")
++		}
++		if h == nil || u64(b, 8) > u64(h, 8) {
++			h = b
++		}
++	}
++	if h == nil || u16(h, 64) != 0 || u16(h, 66) != 1 {
++		return nil, imgBad(f.name, "VHDX header version or checksum")
++	}
++	if !bytes.Equal(h[48:64], make([]byte, 16)) {
++		return nil, imgBad(f.name, "VHDX active log requires replay")
++	}
++	logLen, logOff := int64(u32(h, 68)), int64(u64(h, 72))
++	if logLen < mb || logLen%mb != 0 || logOff < mb || logOff%mb != 0 || logOff > f.size || logLen > f.size-logOff {
++		return nil, imgBad(f.name, "VHDX log region")
++	}
++	var rt []byte
++	for _, off := range []int64{192 * 1024, 256 * 1024} {
++		b, e := imgVirtualRead(f, off, 65536)
++		if e != nil {
++			return nil, e
++		}
++		if !imgVHDXGood(b, "regi") {
++			continue
++		}
++		if rt != nil && !bytes.Equal(rt, b) {
++			return nil, imgBad(f.name, "VHDX redundant region tables differ")
++		}
++		rt = b
++	}
++	if rt == nil || u32(rt, 8) > 2047 || u32(rt, 12) != 0 {
++		return nil, imgBad(f.name, "VHDX region table")
++	}
++	regions := map[string]VolumeRange{}
++	rs := []VolumeRange{{0, mb}, {logOff, logLen}}
++	for i := uint32(0); i < u32(rt, 8); i++ {
++		b := rt[16+i*32 : 48+i*32]
++		g := imgVHDXGUID(b[:16])
++		off, n, flags := int64(u64(b, 16)), int64(u32(b, 24)), u32(b, 28)
++		if _, ok := regions[g]; ok || off < mb || off%mb != 0 || n <= 0 || n%mb != 0 || off > f.size || n > f.size-off || flags&^1 != 0 || flags&1 != 0 && g != imgVHDXBAT && g != imgVHDXMeta {
++			return nil, imgBad(f.name, "VHDX region extent or required unknown region")
++		}
++		regions[g] = VolumeRange{off, n}
++		rs = append(rs, VolumeRange{off, n})
++	}
++	if e := imgVirtualRangeCheck(f, rs); e != nil {
++		return nil, e
++	}
++	bat, bok := regions[imgVHDXBAT]
++	meta, mok := regions[imgVHDXMeta]
++	if !bok || !mok || meta.Len < 65536 {
++		return nil, imgBad(f.name, "VHDX required regions")
++	}
++	mt, e := imgVirtualRead(f, meta.Off, 65536)
++	if e != nil {
++		return nil, e
++	}
++	cnt := int(u16(mt, 10))
++	if string(mt[:8]) != "metadata" || u16(mt, 8) != 0 || !bytes.Equal(mt[12:32], make([]byte, 20)) || cnt > 2047 {
++		return nil, imgBad(f.name, "VHDX metadata header")
++	}
++	known := map[string]int{imgVHDXParam: 8, imgVHDXSize: 8, imgVHDXID: 16, imgVHDXLogic: 4, imgVHDXPhys: 4}
++	items := map[string][]byte{}
++	seen := map[string]bool{}
++	var me []VolumeRange
++	for i := 0; i < cnt; i++ {
++		b := mt[32+i*32 : 64+i*32]
++		g := imgVHDXGUID(b[:16])
++		off, n, flags := int64(u32(b, 16)), int64(u32(b, 20)), u32(b, 24)
++		k, kok := known[g]
++		if seen[g] || off < 65536 || n <= 0 || off > meta.Len || n > meta.Len-off || flags&^7 != 0 || u32(b, 28) != 0 || !kok && flags&4 != 0 || g == imgVHDXParent {
++			return nil, imgBad(f.name, "VHDX metadata item or parent")
++		}
++		seen[g] = true
++		me = append(me, VolumeRange{off, n})
++		if kok {
++			if int64(k) != n {
++				return nil, imgBad(f.name, "VHDX known metadata length")
++			}
++			items[g], e = imgVirtualRead(f, meta.Off+off, n)
++			if e != nil {
++				return nil, e
++			}
++		}
++	}
++	slices.SortFunc(me, func(a, b VolumeRange) int { return cmp.Compare(a.Off, b.Off) })
++	for i := 1; i < len(me); i++ {
++		if me[i-1].Off+me[i-1].Len > me[i].Off {
++			return nil, imgBad(f.name, "VHDX overlapping metadata items")
++		}
++	}
++	for g := range known {
++		if items[g] == nil {
++			return nil, imgBad(f.name, "VHDX missing required metadata")
++		}
++	}
++	block, flags, size, sector, physical := int64(u32(items[imgVHDXParam], 0)), u32(items[imgVHDXParam], 4), int64(u64(items[imgVHDXSize], 0)), int64(u32(items[imgVHDXLogic], 0)), int64(u32(items[imgVHDXPhys], 0))
++	if flags&^3 != 0 || flags&2 != 0 || block < mb || block > 256*mb || block&(block-1) != 0 || size <= 0 || size > volMaxSize || sector != 512 && sector != 4096 || physical != 512 && physical != 4096 || size%sector != 0 {
++		return nil, imgBad(f.name, "VHDX standalone disk geometry or parent")
++	}
++	d := &imgVirtualDisk{format: "vhdx", size: size, block: block}
++	if zeroUndefined {
++		d.format = "vhdx-zero"
++	}
++	nb := size / block
++	if size%block != 0 {
++		nb++
++	}
++	ratio := (1 << 23) * sector / block
++	t := imgVirtualTable{f: f, off: bat.Off, n: bat.Len}
++	for i := int64(0); i < nb; i++ {
++		v, e := t.entry(i+i/ratio, 8)
++		if e != nil {
++			return nil, e
++		}
++		state := v & 7
++		if v&0xffff8 != 0 {
++			return nil, imgBad(f.name, "VHDX BAT reserved bits")
++		}
++		n := min(block, size-i*block)
++		switch state {
++		case 6:
++			if v>>20 > math.MaxInt64>>20 {
++				return nil, imgBad(f.name, "VHDX payload offset overflow")
++			}
++			host := int64(v>>20) * mb
++			if host < mb || host > f.size || block > f.size-host {
++				return nil, imgBad(f.name, "VHDX payload extent")
++			}
++			rs = append(rs, VolumeRange{host, block})
++			d.blocks = append(d.blocks, imgVirtualBlock{guest: i * block, n: n, host: host, bitmap: -1})
++		case 2: // defined zero
++		case 0, 1, 3:
++			if !zeroUndefined {
++				return nil, imgBad(f.name, "VHDX unspecified contents require explicit vhdx-zero")
++			}
++			d.normalized += n
++		default:
++			return nil, imgBad(f.name, "VHDX partial/unknown payload state")
++		}
++	}
++	if e := imgVirtualRangeCheck(f, rs); e != nil {
++		return nil, e
++	}
++	return d, nil
++}
++func (d *imgVirtualDisk) walk(f *imgFile, off, end int64, fn func(imgExt) error) error {
++	end = min(end, d.size)
++	if off >= end {
++		return nil
++	}
++	var cur imgExt
++	emit := func(x imgExt) error {
++		if x.n <= 0 {
++			return nil
++		}
++		if cur.n > 0 && cur.off+cur.n == x.off && cur.kind == x.kind && (x.kind != volData || cur.host+cur.n == x.host) {
++			cur.n += x.n
++			return nil
++		}
++		if cur.n > 0 {
++			if e := fn(cur); e != nil {
++				return e
++			}
++		}
++		cur = x
++		return nil
++	}
++	i := sort.Search(len(d.blocks), func(i int) bool { return d.blocks[i].guest+d.blocks[i].n > off })
++	at := off
++	for ; i < len(d.blocks) && at < end; i++ {
++		b := d.blocks[i]
++		if b.guest >= end {
++			break
++		}
++		if at < b.guest {
++			if e := emit(imgExt{off: at, n: b.guest - at}); e != nil {
++				return e
++			}
++			at = b.guest
++		}
++		hi := min(end, b.guest+b.n)
++		if b.bitmap < 0 {
++			if e := emit(imgExt{off: at, n: hi - at, kind: volData, file: f, host: b.host + at - b.guest}); e != nil {
++				return e
++			}
++			at = hi
++			continue
++		}
++		bitmap, e := imgVirtualRead(f, b.bitmap, d.bitmapBytes)
++		if e != nil {
++			return e
++		}
++		for at < hi {
++			rel := at - b.guest
++			sector := rel / 512
++			n := min(512-rel%512, hi-at)
++			x := imgExt{off: at, n: n}
++			if bitmap[sector/8]&(0x80>>uint(sector%8)) != 0 {
++				x.kind, x.file, x.host = volData, f, b.host+rel
++			}
++			if e := emit(x); e != nil {
++				return e
++			}
++			at += n
++		}
++	}
++	if at < end {
++		if e := emit(imgExt{off: at, n: end - at}); e != nil {
++			return e
++		}
++	}
++	if cur.n > 0 {
++		return fn(cur)
++	}
++	return nil
++}
++
++// Exact active identity for new formats includes canonical guest extents
++// and their actual present bytes, not only mutable file size/timestamp.
++// Sparse holes contribute a descriptor, never a virtual-sized zero buffer.
++func (st *imgState) virtualIdentity(h hash.Hash) error {
++	d := st.file.virtual
++	fmt.Fprintf(h, " virtual %s %d %d ", d.format, d.size, d.normalized)
++	buf := make([]byte, imgIO)
++	if e := d.walk(st.file, 0, st.size, func(x imgExt) error {
++		fmt.Fprintf(h, "%d:%d:%d ", x.off, x.n, x.kind)
++		if x.kind == volData {
++			for at := int64(0); at < x.n; {
++				n := min(int64(len(buf)), x.n-at)
++				if e := x.file.read(buf[:n], x.host+at); e != nil {
++					return e
++				}
++				h.Write(buf[:n])
++				at += n
++			}
++		}
++		return nil
++	}); e != nil {
++		return e
++	}
++	return st.file.unchanged()
++}

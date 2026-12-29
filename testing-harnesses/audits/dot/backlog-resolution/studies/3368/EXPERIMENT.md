@@ -1,0 +1,1 @@
+Initial QEMU controlled metadata normalization reproducibility test failed before image production because the imported earlier parser's global raw variable shadowed the sourcePath and passed multi-megabyte bytes as a process argument. Corrected3369 uses distinct sourcePath; no normalization/format assertions relaxed. Preserve failure receipt.

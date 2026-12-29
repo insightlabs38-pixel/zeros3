@@ -1,0 +1,263 @@
+{
+  "source_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+  "qemu_version": "qemu-img version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "controlled_metadata_normalization": true,
+  "receipts": [
+    {
+      "name": "vhd-dynamic",
+      "file": "vhd-dynamic.img",
+      "format": "vpc",
+      "options": "subformat=dynamic,force_size=on",
+      "wire_bytes": 23076864,
+      "allocated": 19931136,
+      "sha": "e377166af38b2088cab9c551652d072714ca7a4d0560cd41b3a80c30f8e62a46",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "undefined_zero_policy": false,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {
+        "type": "dynamic",
+        "virtual": 67108864,
+        "block": 2097152,
+        "table_entries": 32,
+        "active_blocks": 32,
+        "allocated_blocks": 11,
+        "allocated": 23068672,
+        "bitmap_present_sectors": 45056,
+        "bitmap_bytes": 512,
+        "extent": [
+          [
+            2048,
+            2099712
+          ],
+          [
+            2099712,
+            4197376
+          ],
+          [
+            4197376,
+            6295040
+          ],
+          [
+            6295040,
+            8392704
+          ],
+          [
+            8392704,
+            10490368
+          ],
+          [
+            10490368,
+            12588032
+          ],
+          [
+            12588032,
+            14685696
+          ],
+          [
+            14685696,
+            16783360
+          ],
+          [
+            16783360,
+            18881024
+          ],
+          [
+            18881024,
+            20978688
+          ],
+          [
+            20978688,
+            23076352
+          ]
+        ]
+      }
+    },
+    {
+      "name": "vhd-fixed",
+      "file": "vhd-fixed.img",
+      "format": "vpc",
+      "options": "subformat=fixed,force_size=on",
+      "wire_bytes": 67109376,
+      "allocated": 19927040,
+      "sha": "37155381227deeb7116385a817b41ef9f00e222e1691b62da0f95487ce5451a2",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "undefined_zero_policy": false,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {
+        "type": "fixed",
+        "virtual": 67108864,
+        "allocated": 67108864,
+        "bitmap_present_sectors": 131072
+      }
+    },
+    {
+      "name": "vhdx-dynamic-1m",
+      "file": "vhdx-dynamic-1m.img",
+      "format": "vhdx",
+      "options": "subformat=dynamic,block_size=1M",
+      "wire_bytes": 28311552,
+      "allocated": 23068672,
+      "sha": "acfee08c7351a0cf6ffd22318271074d7d9019136848333fd3802095cc3f0e7b",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "undefined_zero_policy": false,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 1048576,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 0,
+        "active_sequence": 2,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 19922944,
+        "states": {
+          "6": 19,
+          "2": 45
+        },
+        "normalized_undefined_bytes": 0,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 28311552
+      }
+    },
+    {
+      "name": "vhdx-dynamic-8m",
+      "file": "vhdx-dynamic-8m.img",
+      "format": "vhdx",
+      "options": "subformat=dynamic,block_size=8M",
+      "wire_bytes": 50331648,
+      "allocated": 23068672,
+      "sha": "21d3d926d67a233d7033e14f14da81ee9f7d57a5c4333092a993d1506aa89b73",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "undefined_zero_policy": false,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 8388608,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 0,
+        "active_sequence": 2,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 41943040,
+        "states": {
+          "6": 5,
+          "2": 3
+        },
+        "normalized_undefined_bytes": 0,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 50331648
+      }
+    },
+    {
+      "name": "vhdx-fixed-2m",
+      "file": "vhdx-fixed-2m.img",
+      "format": "vhdx",
+      "options": "subformat=fixed,block_size=2M",
+      "wire_bytes": 98566144,
+      "allocated": 23068672,
+      "sha": "2d7f35cb7ff7fb66e42356437254ce0cc732dc007e67af452e9679d8f5dd6d7f",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "undefined_zero_policy": false,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 2097152,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 1,
+        "active_sequence": 2,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 23068672,
+        "states": {
+          "6": 11,
+          "2": 21
+        },
+        "normalized_undefined_bytes": 0,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 98566144
+      }
+    },
+    {
+      "name": "vdi-dynamic",
+      "file": "vdi-dynamic.img",
+      "format": "vdi",
+      "options": "static=off",
+      "wire_bytes": 19923968,
+      "allocated": 19922944,
+      "sha": "953f60c3b5d1f4ed3c057246d0f03e73a5c4873dd3bb2b1acecd5aab98209f3a",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "undefined_zero_policy": false,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {}
+    },
+    {
+      "name": "vdi-fixed",
+      "file": "vdi-fixed.img",
+      "format": "vdi",
+      "options": "static=on",
+      "wire_bytes": 67109888,
+      "allocated": 19922944,
+      "sha": "201eaaa31fb3eadcb5baced061af6a8b9a6fab28c4b163e062e4be6d2a1f3012",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "undefined_zero_policy": false,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {}
+    },
+    {
+      "name": "vhdx-undefined",
+      "file": "vhdx-undefined.img",
+      "format": "vhdx",
+      "options": "subformat=dynamic,block_size=1M,block_state_zero=off",
+      "wire_bytes": 8388608,
+      "allocated": 2097152,
+      "sha": "e1fb3f881437d144b47222e1900979e4d020d4aad7e351e6a12a6b8a4b716258",
+      "logical_sha": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+      "virtual": 67108864,
+      "undefined_zero_policy": true,
+      "two_producers_exact": true,
+      "external_exact": true,
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 1048576,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 0,
+        "active_sequence": 2,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 0,
+        "states": {
+          "0": 64
+        },
+        "normalized_undefined_bytes": 67108864,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 8388608
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+// Standalone VDI 1.1. Supports dynamic/static block maps and explicit zero
+// normalization of never-allocated (unspecified) blocks. Discarded blocks
+// are defined zeros. No parent image access or extra block metadata.
+func imgVDIParse(f *imgFile,zeroUndefined bool)(*imgVirtualDisk,error){
+ if f.size<512{return nil,imgBad(f.name,"VDI file geometry")};h,e:=imgVirtualRead(f,0,512);if e!=nil{return nil,e};u32:=func(o int)uint32{return binary.LittleEndian.Uint32(h[o:])};u64:=func(o int)uint64{return binary.LittleEndian.Uint64(h[o:])}
+ if u32(64)!=0xbeda107f||u32(68)!=0x00010001{return nil,imgBad(f.name,"VDI signature/version")}
+ header,typ,flags:=int64(u32(72)),u32(76),u32(80);bat,data:=int64(u32(340)),int64(u32(344));sector,size,block,extra:=int64(u32(360)),int64(u64(368)),int64(u32(376)),u32(380);nb,na:=int64(u32(384)),int64(u32(388))
+ if typ!=1&&typ!=2||flags!=0||!bytes.Equal(h[424:456],make([]byte,32))||extra!=0{return nil,imgBad(f.name,"VDI parent, image flags or extra block data")}
+ if header<384||bat<72+header||bat%512!=0||data<bat||data%512!=0||data>f.size||sector!=512||size<=0||size>volMaxSize||size%sector!=0||block<512||block&(block-1)!=0||nb<=0||na<0||na>nb{return nil,imgBad(f.name,"VDI image geometry")}
+ needed:=size/block;if size%block!=0{needed++};tableBytes:=(nb*4+511)&^511;if nb<needed||tableBytes>data-bat||na>(f.size-data)/block{return nil,imgBad(f.name,"VDI allocation extent")}
+ d:=&imgVirtualDisk{format:"vdi",size:size,block:block};if zeroUndefined{d.format="vdi-zero"};t:=imgVirtualTable{f:f,off:bat,n:tableBytes};rs:=[]VolumeRange{{0,data}}
+ for i:=int64(0);i<nb;i++{v,e:=t.entry(i,4);if e!=nil{return nil,e};x:=bits.ReverseBytes32(uint32(v));switch x{
+ case math.MaxUint32:if i<needed{if !zeroUndefined{return nil,imgBad(f.name,"VDI unspecified contents require explicit vdi-zero")};d.normalized+=min(block,size-i*block)}
+ case math.MaxUint32-1: // discarded, defined zero
+ default:
+  k:=int64(x);if k>=na{return nil,imgBad(f.name,"VDI physical block index")};off:=data+k*block;rs=append(rs,VolumeRange{off,block});if i<needed{d.blocks=append(d.blocks,imgVirtualBlock{guest:i*block,n:min(block,size-i*block),host:off,bitmap:-1})}
+ } }
+ if e:=imgVirtualRangeCheck(f,rs);e!=nil{return nil,e};return d,nil
+}
