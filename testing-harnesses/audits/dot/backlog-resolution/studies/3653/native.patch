@@ -1,0 +1,127 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -202291,6 +202291,11 @@
+ 
+ // Extents calls fn for every allocated extent, in order. It reads map nodes only.
+ func (r *VolumeReader) Extents(fn func(VolumeExtent) error) error {
++	if e, ok, err := r.repeatedUniformExtent(); err != nil {
++		return err
++	} else if ok {
++		return fn(e)
++	}
+ 	const window = 1 << 14 // blocks
+ 	var cur VolumeExtent
+ 	for b := uint64(0); ; {
+@@ -342172,3 +342177,112 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++type volUniformKey struct {
++	ref    volRef
++	blocks uint64
++}
++
++// The caller supplies a digest-verified map reader. A memo entry is only
++// installed after complete independent coverage and child count validation.
++func volUniformState(geo volGeo, root volRef, blocks uint64, kind uint8, budget int, read func(volRef) (*volNode, error)) (bool, int, error) {
++	memo := map[volUniformKey]bool{}
++	reads := 0
++	var walk func(volRef, uint64) (bool, error)
++	walk = func(ref volRef, n uint64) (bool, error) {
++		if n == 0 || ref.n == 0 || n > geo.span(int(ref.level)) {
++			return false, nil
++		}
++		k := volUniformKey{ref, n}
++		if memo[k] {
++			return true, nil
++		}
++		if reads >= budget {
++			return false, nil
++		}
++		reads++
++		node, e := read(ref)
++		if e != nil {
++			return false, e
++		}
++		if node.geo != geo || node.level != int(ref.level) {
++			return false, fmt.Errorf("node geometry")
++		}
++		var pos uint64
++		if node.leaf {
++			for _, r := range node.rows {
++				if r.kind != kind || r.start != pos || r.n > n-pos {
++					return false, nil
++				}
++				pos += r.n
++			}
++		} else {
++			if node.level == 0 {
++				return false, fmt.Errorf("inner level")
++			}
++			span := geo.span(node.level - 1)
++			for _, c := range node.kids {
++				if pos >= n || uint64(c.slot)*span != pos {
++					return false, nil
++				}
++				want := min(span, n-pos)
++				if kind == volData && (c.data != want || c.zero != 0) || kind == volZero && (c.zero != want || c.data != 0) {
++					return false, nil
++				}
++				ok, e := walk(c.ref, want)
++				if e != nil || !ok {
++					return ok, e
++				}
++				pos += want
++			}
++		}
++		if pos != n {
++			return false, nil
++		}
++		memo[k] = true
++		return true, nil
++	}
++	ok, e := walk(root, blocks)
++	return ok, reads, e
++}
++
++// repeatedUniformExtent keeps the ordinary mixed and overlay paths unchanged.
++func (r *VolumeReader) repeatedUniformExtent() (VolumeExtent, bool, error) {
++	blocks := r.root.geo.blocks(r.root.Size)
++	if blocks == 0 || len(r.view.runs) != 0 || r.view.tree.ref.n == 0 {
++		return VolumeExtent{}, false, nil
++	}
++	kind := uint8(volHole)
++	if r.root.Data == blocks && r.root.Zero == 0 {
++		kind = volData
++	} else if r.root.Zero == blocks && r.root.Data == 0 {
++		kind = volZero
++	} else {
++		return VolumeExtent{}, false, nil
++	}
++	done := r.s.beginRead()
++	defer done()
++	root, e := r.view.node(r.view.tree.ref)
++	if e != nil {
++		return VolumeExtent{}, false, e
++	}
++	if !root.leaf {
++		seen := map[volRef]bool{}
++		repeated := false
++		for _, kid := range root.kids {
++			if seen[kid.ref] {
++				repeated = true
++				break
++			}
++			seen[kid.ref] = true
++		}
++		if !repeated {
++			return VolumeExtent{}, false, nil
++		}
++	}
++	ok, _, e := volUniformState(r.root.geo, r.view.tree.ref, blocks, kind, 4096, r.view.node)
++	if e != nil || !ok {
++		return VolumeExtent{}, false, e
++	}
++	return VolumeExtent{Off: 0, Len: int64(blocks) << r.root.geo.blockLog, Zero: kind == volZero}, true, nil
++}

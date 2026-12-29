@@ -1,0 +1,13 @@
+=== RUN   TestActualUniformDAG3652
+=== RUN   TestActualUniformDAG3652/radix
+    regression_test.go:160: actual source blocks=16384 logical=67108864 existing distinct map nodes=3 metadata bytes=3460 data chunk=65536 independent verified uniform reads=3
+=== RUN   TestActualUniformDAG3652/partial
+    regression_test.go:160: actual source blocks=16387 logical=67121152 existing distinct map nodes=5 metadata bytes=3622 data chunk=65536 independent verified uniform reads=5
+=== RUN   TestActualUniformDAG3652/virtual4TiB
+    regression_test.go:160: actual source blocks=1073741824 logical=4398046511104 existing distinct map nodes=5 metadata bytes=12516 data chunk=65536 independent verified uniform reads=5
+--- PASS: TestActualUniformDAG3652 (0.00s)
+    --- PASS: TestActualUniformDAG3652/radix (0.00s)
+    --- PASS: TestActualUniformDAG3652/partial (0.00s)
+    --- PASS: TestActualUniformDAG3652/virtual4TiB (0.00s)
+PASS
+ok  	command-line-arguments	0.008s
