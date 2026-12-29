@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "99fd25ed2d6555c395b525a74b274835382080998c8ff84b7ca96132dd48161f"
+ 
+ // END rgProducerSource
+ 
+@@ -203016,11 +203016,27 @@
+ 	}
+ 	want := len(p)
+ 	p = p[:min(int64(want), w.size-off)]
+-	if err := w.readStored(p, off); err != nil {
+-		return 0, err
+-	}
+ 	bl := w.view.geo.blockLog
+-	for b := uint64(off >> bl); b < w.view.geo.blocks(off+int64(len(p))); b++ {
++	first, last := uint64(off >> bl), w.view.geo.blocks(off+int64(len(p)))
++	// Staged blocks are complete owned bytes (partial writes load their
++	// prior bytes before entering dirty). Like VolumeSession.read, a
++	// wholly staged read has no dependency on superseded base bytes.
++	// Keep the incumbent read and error path for any uncovered byte.
++	covered := len(p) != 0 && len(w.dirty) != 0
++	if covered {
++		for b := first; b < last; b++ {
++			if w.dirty[b] == nil {
++				covered = false
++				break
++			}
++		}
++	}
++	if !covered {
++		if err := w.readStored(p, off); err != nil {
++			return 0, err
++		}
++	}
++	for b := first; b < last; b++ {
+ 		if d := w.dirty[b]; d != nil {
+ 			at := int64(b)<<bl - off
+ 			copy(p[max(at, 0):], d[max(-at, 0):])
