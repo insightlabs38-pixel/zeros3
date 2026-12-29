@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativeConcatXZ3775
+=== RUN   TestBacklogNativeConcatXZ3775/one-trailing
+    regression_test.go:22: actual one-trailing streams=1 blocks=1 raw=4472360 planner-read=17528 calls=9 max-window=4472360
+=== RUN   TestBacklogNativeConcatXZ3775/mixed-no-pad
+    regression_test.go:22: actual mixed-no-pad streams=3 blocks=3 raw=4472808 planner-read=152 calls=18 max-window=4472360
+=== RUN   TestBacklogNativeConcatXZ3775/mixed-pad-holdout
+    regression_test.go:22: actual mixed-pad-holdout streams=4 blocks=20 raw=77102768 planner-read=18000 calls=29 max-window=4472360
+=== RUN   TestBacklogNativeConcatXZ3775/empty-interleaved
+    regression_test.go:22: actual empty-interleaved streams=3 blocks=1 raw=224 planner-read=228 calls=20 max-window=224
+=== RUN   TestBacklogNativeConcatXZ3775/dense-empty
+    regression_test.go:22: actual dense-empty streams=4099 blocks=1 raw=224 planner-read=164096 calls=24596 max-window=224
+=== RUN   TestBacklogNativeConcatXZ3775/small-pad-empty
+    regression_test.go:22: actual small-pad-empty streams=4099 blocks=1 raw=224 planner-read=426208 calls=28692 max-window=224
+--- PASS: TestBacklogNativeConcatXZ3775 (2.53s)
+    --- PASS: TestBacklogNativeConcatXZ3775/one-trailing (0.09s)
+    --- PASS: TestBacklogNativeConcatXZ3775/mixed-no-pad (0.07s)
+    --- PASS: TestBacklogNativeConcatXZ3775/mixed-pad-holdout (1.75s)
+    --- PASS: TestBacklogNativeConcatXZ3775/empty-interleaved (0.01s)
+    --- PASS: TestBacklogNativeConcatXZ3775/dense-empty (0.28s)
+    --- PASS: TestBacklogNativeConcatXZ3775/small-pad-empty (0.33s)
+=== RUN   TestBacklogNativeCheckedXZStream3597
+    stock_oracle_test.go:89: actual nix-source blocks=1 wire=394596 expanded=4472360 retained=4472360 check=4
+    stock_oracle_test.go:89: actual nix-dependent blocks=1 wire=220 expanded=224 retained=224 check=4
+    stock_oracle_test.go:89: actual holdout-1block blocks=1 wire=409064 expanded=72630184 retained=12582915 check=4
+    stock_oracle_test.go:89: actual holdout-4MiB blocks=18 wire=415376 expanded=72630184 retained=4194304 check=10
+    stock_oracle_test.go:89: actual actual-none blocks=1 wire=212 expanded=224 retained=224 check=0
+    stock_oracle_test.go:89: actual actual-crc32 blocks=1 wire=216 expanded=224 retained=224 check=1
+    stock_oracle_test.go:89: actual actual-crc64 blocks=1 wire=220 expanded=224 retained=224 check=4
+    stock_oracle_test.go:89: actual actual-sha256 blocks=1 wire=244 expanded=224 retained=224 check=10
+--- PASS: TestBacklogNativeCheckedXZStream3597 (3.01s)
+PASS
