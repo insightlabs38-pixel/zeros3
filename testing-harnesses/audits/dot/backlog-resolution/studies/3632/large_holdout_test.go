@@ -192,4 +192,83 @@ func TestBacklogNativeCompactDetached3632(t *testing.T) {
 		}
 		t.Logf("actual detached HTTP archive %d frames=%d wire=%d exact", j, len(p.index.Frames), len(rec.Recipe))
 	}
+	// Broader actual detached geometry: source family with 1 MiB genuine
+	// compiler data and independent gzip flush layouts, no synthetic token
+	// tables. The ordinary planner decides whether a cohort is supported.
+	paths, e := filepath.Glob(filepath.Join(root, "cmd/compile/internal/ssa/*.go"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	var source []byte
+	for _, path := range paths {
+		b, e := os.ReadFile(path)
+		if e != nil {
+			t.Fatal(e)
+		}
+		source = append(source, b...)
+		if len(source) >= 1<<20 {
+			break
+		}
+	}
+	if len(source) < 1<<20 {
+		t.Fatal("actual compiler source")
+	}
+	source = source[:1<<20]
+	for _, strides := range [][]int{{4096, 2048}, {1536, 1024}} {
+		var wide []detachedDeflateInput
+		for j, stride := range strides {
+			var buf bytes.Buffer
+			w, e := gzip.NewWriterLevel(&buf, 6)
+			if e != nil {
+				t.Fatal(e)
+			}
+			w.Name = fmt.Sprintf("actual-compiler-%d-%d", j, stride)
+			for off := 0; off < len(source); off += stride {
+				if _, e = w.Write(source[off:min(len(source), off+stride)]); e != nil {
+					t.Fatal(e)
+				}
+				if off+stride < len(source) {
+					if e = w.Flush(); e != nil {
+						t.Fatal(e)
+					}
+				}
+			}
+			if e = w.Close(); e != nil {
+				t.Fatal(e)
+			}
+			wire := bytes.Clone(buf.Bytes())
+			id := sha256.Sum256(wire)
+			wide = append(wide, detachedDeflateInput{manifest: manifestV1{ObjectSHA256: fmt.Sprintf("%x", id), TotalLength: int64(len(wire)), ManifestUUID: fmt.Sprintf("actual-compiler-%d", stride)}, wire: wire})
+		}
+		candidates, e := prepareDetachedDeflate(context.Background(), wide)
+		if e != nil {
+			t.Logf("actual wide detached cohort %v held by existing planner: %v", strides, e)
+			continue
+		}
+		if len(candidates) != len(wide) {
+			t.Fatal("actual wide detached cohort count")
+		}
+		for j, c := range candidates {
+			body := c.records[c.root.Rep]
+			rec, e := unmarshalRep(body, repProdLimits)
+			if e != nil {
+				t.Fatal(e)
+			}
+			p, e := parseDeflateTranslate(rec.Recipe)
+			if e != nil {
+				t.Fatal(e)
+			}
+			b, _, e := p.read(0, len(wide[j].wire), len(rec.Recipe), func(id [32]byte) ([]byte, error) {
+				q, ok := c.records[id]
+				if !ok || sha256.Sum256(q) != id {
+					return nil, fmt.Errorf("member")
+				}
+				return q, nil
+			})
+			if e != nil || !bytes.Equal(b, wide[j].wire) || p.mode != translateRelativeMode {
+				t.Fatal("actual wide detached exact", j, e)
+			}
+			t.Logf("actual detached compiler stride=%d frames=%d recipe=%d complete=%d compact=%v exact", strides[j], len(p.index.Frames), len(rec.Recipe), len(body), rec.Recipe[4]&translateCompactBit != 0)
+		}
+	}
 }
