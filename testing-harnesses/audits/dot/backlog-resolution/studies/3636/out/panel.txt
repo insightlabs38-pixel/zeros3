@@ -1,0 +1,41 @@
+=== RUN   TestBacklogNativeBF16FPEContainer3636
+    large_holdout_test.go:100: actual five-family native ZN7 layout bytes=967352 windows=176 stock-identical FPE=176 exact model SHA=51a9ed104ab5002c3bd801d223f8b6fa60492c0377d91eeb7dd082ada27cf1c3
+    large_holdout_test.go:100: actual five-family native ZN7 layout bytes=959865 windows=22 stock-identical FPE=22 exact model SHA=51a9ed104ab5002c3bd801d223f8b6fa60492c0377d91eeb7dd082ada27cf1c3
+    large_holdout_test.go:100: actual five-family native ZN7 layout bytes=959073 windows=7 stock-identical FPE=7 exact model SHA=51a9ed104ab5002c3bd801d223f8b6fa60492c0377d91eeb7dd082ada27cf1c3
+--- PASS: TestBacklogNativeBF16FPEContainer3636 (0.12s)
+=== RUN   TestBacklogNativeBF16FPE3636
+    regression_test.go:116: actual cap=8192 round=0 candidate=false encode=79.373889ms decode=66.99148ms alloc=54313344
+    regression_test.go:116: actual cap=8192 round=0 candidate=true encode=294.376258ms decode=119.358385ms alloc=54313440
+    regression_test.go:116: actual cap=8192 round=1 candidate=true encode=673.272773ms decode=264.352685ms alloc=54313376
+    regression_test.go:116: actual cap=8192 round=1 candidate=false encode=85.922156ms decode=65.385126ms alloc=54313344
+    regression_test.go:116: actual cap=8192 round=2 candidate=false encode=74.442167ms decode=66.012489ms alloc=54313312
+    regression_test.go:116: actual cap=8192 round=2 candidate=true encode=56.794482ms decode=47.718685ms alloc=54313344
+    regression_test.go:116: actual cap=8192 round=3 candidate=true encode=59.611228ms decode=49.857276ms alloc=54313408
+    regression_test.go:116: actual cap=8192 round=3 candidate=false encode=74.590674ms decode=64.887717ms alloc=54313328
+    regression_test.go:116: actual cap=8192 round=4 candidate=false encode=72.604853ms decode=66.280582ms alloc=54313328
+    regression_test.go:116: actual cap=8192 round=4 candidate=true encode=56.939512ms decode=48.756856ms alloc=54313632
+    regression_test.go:131: actual cap=8192 median stock/candidate encode=74.590674ms/59.611228ms decode=66.012489ms/49.857276ms
+    regression_test.go:116: actual cap=65536 round=0 candidate=false encode=54.263376ms decode=47.445022ms alloc=37592016
+    regression_test.go:116: actual cap=65536 round=0 candidate=true encode=37.064012ms decode=33.512189ms alloc=37592032
+    regression_test.go:116: actual cap=65536 round=1 candidate=true encode=38.795298ms decode=31.993271ms alloc=37592032
+    regression_test.go:116: actual cap=65536 round=1 candidate=false encode=47.646778ms decode=43.914329ms alloc=37592080
+    regression_test.go:116: actual cap=65536 round=2 candidate=false encode=49.652692ms decode=50.74612ms alloc=37592096
+    regression_test.go:116: actual cap=65536 round=2 candidate=true encode=218.469534ms decode=133.296767ms alloc=37592160
+    regression_test.go:116: actual cap=65536 round=3 candidate=true encode=852.184825ms decode=250.772186ms alloc=37592016
+    regression_test.go:116: actual cap=65536 round=3 candidate=false encode=109.189223ms decode=62.277464ms alloc=37592016
+    regression_test.go:116: actual cap=65536 round=4 candidate=false encode=55.662941ms decode=54.337265ms alloc=37592016
+    regression_test.go:116: actual cap=65536 round=4 candidate=true encode=50.130211ms decode=40.048702ms alloc=37592016
+    regression_test.go:131: actual cap=65536 median stock/candidate encode=54.263376ms/50.130211ms decode=50.74612ms/40.048702ms
+    regression_test.go:116: actual cap=262144 round=0 candidate=false encode=46.302198ms decode=49.330605ms alloc=35179808
+    regression_test.go:116: actual cap=262144 round=0 candidate=true encode=42.884732ms decode=36.01829ms alloc=35179776
+    regression_test.go:116: actual cap=262144 round=1 candidate=true encode=44.992719ms decode=50.493293ms alloc=35179776
+    regression_test.go:116: actual cap=262144 round=1 candidate=false encode=47.608267ms decode=43.528714ms alloc=35179776
+    regression_test.go:116: actual cap=262144 round=2 candidate=false encode=49.389328ms decode=50.292784ms alloc=35179760
+    regression_test.go:116: actual cap=262144 round=2 candidate=true encode=38.504913ms decode=39.552878ms alloc=35179744
+    regression_test.go:116: actual cap=262144 round=3 candidate=true encode=36.527973ms decode=32.669014ms alloc=35179760
+    regression_test.go:116: actual cap=262144 round=3 candidate=false encode=46.611543ms decode=43.800053ms alloc=35179760
+    regression_test.go:116: actual cap=262144 round=4 candidate=false encode=54.154268ms decode=52.668458ms alloc=35179760
+    regression_test.go:116: actual cap=262144 round=4 candidate=true encode=42.039889ms decode=66.632281ms alloc=35179760
+    regression_test.go:131: actual cap=262144 median stock/candidate encode=47.608267ms/42.039889ms decode=49.330605ms/39.552878ms
+--- PASS: TestBacklogNativeBF16FPE3636 (7.41s)
+PASS
