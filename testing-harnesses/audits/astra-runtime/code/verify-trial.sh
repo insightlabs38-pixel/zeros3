@@ -54,6 +54,7 @@ case "$1" in
  BR) patch=BR-splice; name=splice; stamp=br; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BS) patch=BS-relay; name=relay; stamp=bs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BS2) patch=BS2-relay; name=relay; stamp=bs2; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ DE) patch=DE-wire; name=wire; stamp=de; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CS) patch=CS-cutover; name=cutover; stamp=cs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CQ) patch=CQ-forward; name=forward; stamp=cq; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  DB) patch=DB-resident; name=inherit; stamp=db; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
