@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeDirectPackProjection3958
+    regression_test.go:151: phase=sealed root=0 needs=51 direct=51 loose=0 virtual=0 logical=3149000 primaryPacks=1 allCopiesPacks=1 previousOverlap=0 selectedBytes=3152548 allBytes=7312447
+    regression_test.go:151: phase=sealed root=1 needs=52 direct=52 loose=0 virtual=0 logical=3103468 primaryPacks=2 allCopiesPacks=2 previousOverlap=1 selectedBytes=4160236 allBytes=7312447
+    regression_test.go:151: phase=sealed root=2 needs=48 direct=48 loose=0 virtual=0 logical=3148867 primaryPacks=1 allCopiesPacks=1 previousOverlap=0 selectedBytes=3152211 allBytes=7312447
+    regression_test.go:151: phase=repack root=0 needs=51 direct=51 loose=0 virtual=0 logical=3149000 primaryPacks=4 allCopiesPacks=4 previousOverlap=0 selectedBytes=1242109 allBytes=2201506
+    regression_test.go:151: phase=repack root=1 needs=52 direct=52 loose=0 virtual=0 logical=3103468 primaryPacks=4 allCopiesPacks=4 previousOverlap=3 selectedBytes=1240228 allBytes=2201506
+    regression_test.go:151: phase=repack root=2 needs=48 direct=48 loose=0 virtual=0 logical=3148867 primaryPacks=4 allCopiesPacks=4 previousOverlap=1 selectedBytes=1288504 allBytes=2201506
+    regression_test.go:151: phase=reopen root=0 needs=51 direct=51 loose=0 virtual=0 logical=3149000 primaryPacks=4 allCopiesPacks=4 previousOverlap=0 selectedBytes=1242109 allBytes=2201506
+    regression_test.go:151: phase=reopen root=1 needs=52 direct=52 loose=0 virtual=0 logical=3103468 primaryPacks=4 allCopiesPacks=4 previousOverlap=3 selectedBytes=1240228 allBytes=2201506
+    regression_test.go:151: phase=reopen root=2 needs=48 direct=48 loose=0 virtual=0 logical=3148867 primaryPacks=4 allCopiesPacks=4 previousOverlap=1 selectedBytes=1288504 allBytes=2201506
+--- PASS: TestBacklogNativeDirectPackProjection3958 (6.58s)
+PASS
