@@ -1,0 +1,3 @@
+Actual multi-level ext4 HTree (9000 200-byte names), real e2fsprogs mkfs + e2fsck directory rebuild/clean verification, fixed source inode and superblock clocks plus UUID/hash seed. Independent debugfs listing exact, capture actual indirect depth. Two fresh independently created source/producer replays; no native claim. Intended to qualify recursive indexed-directory traversal and bounded retained route plans on real multi-level metadata.
+
+3399: actual depth1 debugfs ls -p includes two fake interior index entries with inode0 and empty names. Filter only these unused entries, retain all 9000 real names; initial 3397 failure retained.

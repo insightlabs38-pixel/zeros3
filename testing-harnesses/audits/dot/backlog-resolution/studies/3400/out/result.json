@@ -1,0 +1,30 @@
+{
+  "receipt": {
+    "wire_sha": "7a19e9af6d4ad6e6be1ebb12c1f538bcc564dd5bfc739acd39d868628de1a48c",
+    "wire_bytes": 67108864,
+    "names": 9000,
+    "name_sha": "5e82dad6b9fc60aa0af5d96a383bde3fc18e404e774cee3ff3045f04f5166803",
+    "directory_inode": 13,
+    "directory_size": 2318336,
+    "depth": 1,
+    "root_header": [
+      "Root node dump:",
+      "\t Reserved zero: 0",
+      "\t Hash Version: 1",
+      "\t Info length: 8",
+      "\t Indirect levels: 1",
+      "\t Flags: 0",
+      "Number of entries (count): 2",
+      "Number of entries (limit): 507",
+      "Checksum: 0xb4c21ea2",
+      "Entry #0: Hash 0x00000000, block 564",
+      "Entry #1: Hash 0xe7e03680, block 565",
+      "",
+      "Entry #0: Hash 0x00000000, block 564",
+      "Number of entries (count): 510",
+      "Number of entries (limit): 510",
+      "Checksum: 0x981f5080"
+    ]
+  },
+  "replay": "two fresh source trees and actual e2fsprogs multi-level HTree files identical, corrected debugfs empty fake-row filtering"
+}
