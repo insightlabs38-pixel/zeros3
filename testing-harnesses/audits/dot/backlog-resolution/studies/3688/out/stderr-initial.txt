@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3688/reference.py", line 5, in <module>
+    rows=json.load(open('studies/3543/out/result.json'))['rows']+json.load(open('studies/3545/out/result.json'))['rows']
+                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+TypeError: list indices must be integers or slices, not str
