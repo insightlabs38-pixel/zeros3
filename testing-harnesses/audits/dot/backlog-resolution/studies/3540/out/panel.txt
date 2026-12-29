@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeAndroidSparse3540
+    regression_test.go:167: actual mixed-fill wire=12420 logical=16777216 open reads=132 full CRC=false spans=7
+    regression_test.go:167: actual mixed-hole wire=12432 logical=16777216 open reads=144 full CRC=false spans=9
+    regression_test.go:167: actual mixed-crc wire=12448 logical=16777216 open reads=12448 full CRC=true spans=9
+    regression_test.go:167: actual mixed-8k-crc wire=24712 logical=16777216 open reads=24712 full CRC=true spans=7
+    regression_test.go:167: actual sparse64-crc wire=24680 logical=67108864 open reads=24680 full CRC=true spans=5
+    regression_test.go:167: actual erofs-crc wire=1224788 logical=1232896 open reads=1224788 full CRC=true spans=3
+--- PASS: TestBacklogNativeAndroidSparse3540 (0.23s)
+PASS
