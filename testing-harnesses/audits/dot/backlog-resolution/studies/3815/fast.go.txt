@@ -1,0 +1,32 @@
+// Whole homogeneous requests need no multi-piece scatter plan. Only attempt
+// when every row names the same complete aligned immutable record and the
+// verified first stream result supplies the entire record in one response.
+func (v *volView) readHomogeneous3815(p []byte,b0 uint64,rows []volRow)(bool,error){
+ if len(rows)<4{return false,nil}
+ a,z:=&rows[0],&rows[len(rows)-1]
+ if a.kind!=volData||z.sum!=a.sum||a.start!=b0||a.off!=0||a.clen==0||a.log!=v.geo.blockLog||a.n==0||!a.whole(){return false,nil}
+ n:=int64(a.clen)
+ if a.bytes()!=int64(a.n)<<a.log || n!=a.bytes() || int64(len(p))%n!=0 || int64(len(p))/n!=int64(len(rows)){return false,nil}
+ at:=b0
+ for i:=range rows{
+  r:=&rows[i]
+  if r.start!=at||r.n!=a.n||r.kind!=volData||r.log!=a.log||r.off!=0||r.clen!=a.clen||r.sum!=a.sum{return false,nil}
+  if r.end()<r.start{return false,nil}
+  at=r.end()
+ }
+ sm:=&servedManifest{}
+ sm.sums=append(sm.sums,a.sum[:]...);sm.ends=append(sm.ends,n);sm.man.TotalLength=n
+ rd:=v.s.newStreamReader(sm,byteRange{start:0,end:n-1})
+ d,e:=rd.next()
+ if e!=nil{rd.close();if e==io.EOF{e=io.ErrUnexpectedEOF};return true,e}
+ if int64(len(d))!=n {rd.close();return false,nil}
+ // Only the complete verified interval is reused. Never touch p before the
+ // exact length is known; partial stream delivery uses the stock path.
+ filled:=copy(p,d);rd.close()
+ for filled<len(p){filled+=copy(p[filled:],p[:filled])}
+ return true,nil
+}
+func (v *volView) readBlocksHomogeneous3815(p []byte,b0 uint64,rows []volRow)error{
+ if handled,e:=v.readHomogeneous3815(p,b0,rows);handled{return e}
+ return v.readBlocks(p,b0,rows)
+}
