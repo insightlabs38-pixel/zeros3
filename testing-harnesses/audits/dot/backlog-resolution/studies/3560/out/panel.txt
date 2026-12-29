@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeLZMA2Stream3560
+    regression_test.go:107: actual nix-source blocks=1 controls=8 logical=4472360 history-cap=6166538 whole-stage=23.231037ms/4472960 allocated rolling=32.95834ms/11878760 allocated
+    regression_test.go:107: actual nix-dependent blocks=1 controls=1 logical=224 history-cap=224 whole-stage=18.698µs/352 allocated rolling=17.717µs/632 allocated
+    regression_test.go:107: actual holdout-1block blocks=1 controls=41 logical=72630184 history-cap=12582915 whole-stage=244.372544ms/72630512 allocated rolling=301.640889ms/27405896 allocated
+    regression_test.go:107: actual holdout-4MiB blocks=18 controls=57 logical=72630184 history-cap=8388268 whole-stage=237.466733ms/72638152 allocated rolling=453.760516ms/248042096 allocated
+--- PASS: TestBacklogNativeLZMA2Stream3560 (3.01s)
+PASS
