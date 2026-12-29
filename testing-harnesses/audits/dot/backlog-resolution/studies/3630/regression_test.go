@@ -75,7 +75,7 @@ func TestBacklogNativeCompactTranslation3630(t *testing.T) {
 			profiles = append(profiles, profile{p.name, p.raw, p.raw, stride, "exact"})
 		}
 	}
-	for _, mode := range []string{"exact", "relative", "distance-corrected"} {
+	for _, mode := range []string{"exact", "relative", "distance-corrected", "direct"} {
 		profiles = append(profiles, profile{"changed-http", old, newer, 4096, mode})
 	}
 	for _, p := range profiles {
@@ -170,9 +170,42 @@ func TestBacklogNativeCompactTranslation3630(t *testing.T) {
 						t.Fatal("compact semantic layout")
 					}
 					verify(q, alt)
+					if !compressed {
+						bads := [][]byte{alt[:len(alt)-1], append(bytes.Clone(alt), 0)}
+						wrongFlag := bytes.Clone(alt)
+						wrongFlag[5] = 2
+						bads = append(bads, wrongFlag)
+						wrongMode := bytes.Clone(alt)
+						wrongMode[4] = translateCompactBit | 3
+						bads = append(bads, wrongMode)
+						// Local integrity controls: a non-minimal encoding of the first
+						// actual metadata number and an otherwise valid truncated field.
+						_, width := binary.Uvarint(alt[6:])
+						if width > 0 {
+							noncanonical := append([]byte(nil), alt[:6+width]...)
+							noncanonical[len(noncanonical)-1] |= 128
+							noncanonical = append(noncanonical, 0)
+							noncanonical = append(noncanonical, alt[6+width:]...)
+							bads = append(bads, noncanonical)
+						}
+						for _, bad := range bads {
+							if _, e := parseDeflateTranslate(bad); e == nil {
+								t.Fatal("invalid compact metadata accepted")
+							}
+						}
+					}
+
 				}
 			}
 			t.Logf("actual %s stride=%d mode=%s target=%d frames=%d recipe=%d complete=%d compact=%v exact SHA=%x", p.Name, p.Stride, p.Mode, len(target), len(plan.index.Frames), len(wire), len(body), wantCompact, sha256.Sum256(target))
+			if wantCompact {
+				over := binary.LittleEndian.AppendUint32(nil, uint32(plan.baseOffset))
+				over = append(over, plan.mode|translateCompactBit, 1)
+				over = append(over, xdDeflate(make([]byte, (4<<20)+1), packPriceLevel)...)
+				if _, e := parseDeflateTranslate(over); e == nil {
+					t.Fatal("expanded metadata limit not enforced")
+				}
+			}
 			if wantCompact && l44CompactNative3630 != nil {
 				l44CompactNative3630(t, target, members, body, wire, data)
 			}
