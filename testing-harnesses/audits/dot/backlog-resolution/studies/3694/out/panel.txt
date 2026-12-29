@@ -1,0 +1,13 @@
+=== RUN   TestBacklogActualOptimizerWake3694
+=== RUN   TestBacklogActualOptimizerWake3694/steady-128
+    regression_test.go:39: actual local signed handler steady-128 PUT=256 concurrentGET=432 wall=272.312767ms p50ns=913850 p95ns=1921482 next=130 nextElapsedNS=2172471 scannedRows=8385 note=257 noteElapsedNS=1657022 pokeSent=129 pokeCoalesced=0 take=0 started=0 takeElapsedNS=0 pending=129 overflow=0 slices=0
+=== RUN   TestBacklogActualOptimizerWake3694/overflow-1025
+    regression_test.go:39: actual local signed handler overflow-1025 PUT=1025 concurrentGET=2212 wall=2.273834851s p50ns=1114994 p95ns=2899398 next=1023 nextElapsedNS=57775563 scannedRows=524340 note=1026 noteElapsedNS=38147404 pokeSent=1022 pokeCoalesced=4 take=0 started=0 takeElapsedNS=0 pending=2 overflow=1 slices=0
+=== RUN   TestBacklogActualOptimizerWake3694/active-64
+2026/12/29 07:08:29 zeros3: optimize slice: {"started":"2026-12-29T07:08:29.732657236-05:00","seconds":0.240866991,"families":0,"whole_store":true,"waited_seconds":0.040381517,"nodes":0,"changes":0,"applied":0,"retired":0,"failed":0,"work_bytes":0,"deferred":0,"error":"context canceled"}
+    regression_test.go:39: actual local signed handler active-64 PUT=128 concurrentGET=193 wall=180.944586ms p50ns=930415 p95ns=2760389 next=32 nextElapsedNS=152814 scannedRows=530 note=129 noteElapsedNS=642667 pokeSent=31 pokeCoalesced=34 take=1 started=1 takeElapsedNS=2253 pending=65 overflow=0 slices=0
+--- PASS: TestBacklogActualOptimizerWake3694 (3.16s)
+    --- PASS: TestBacklogActualOptimizerWake3694/steady-128 (0.38s)
+    --- PASS: TestBacklogActualOptimizerWake3694/overflow-1025 (2.46s)
+    --- PASS: TestBacklogActualOptimizerWake3694/active-64 (0.29s)
+PASS
