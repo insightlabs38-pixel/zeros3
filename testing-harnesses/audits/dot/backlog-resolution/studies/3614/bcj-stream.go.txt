@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: 0BSD
+// Stateful bounded-stream adaptation of the verified whole-block x86 BCJ
+// inverse (XZ Utils v5.8.1 simple/x86.c, Igor Pavlov and Lasse Collin).
+type bcjStream3614 struct{w io.Writer;pos,mask,previous uint32;carry int;buf []byte;finished bool;err error}
+func newBCJStream3614(w io.Writer,start uint32)*bcjStream3614{
+ p:=^uint32(4);if start-p>5{p=start-5};return &bcjStream3614{w:w,pos:start,previous:p,buf:make([]byte,(64<<10)+4)}
+}
+func(s *bcjStream3614)process(p []byte)int{
+ mask,previous,start:=s.mask,s.previous,s.pos;bitnum:=[5]uint32{0,1,2,2,3};isSign:=func(b byte)bool{return b==0||b==255};i:=0
+ for i<=len(p)-5{
+  if p[i]!=0xe8&&p[i]!=0xe9{i++;continue};offset:=start+uint32(i)-previous;previous=start+uint32(i)
+  if offset>5{mask=0}else{for j:=uint32(0);j<offset;j++{mask=(mask&0x77)<<1}}
+  top:=p[i+4];if !isSign(top)||mask>>1>4||mask>>1==3{i++;mask|=1;if isSign(top){mask|=0x10};continue}
+  src:=binary.LittleEndian.Uint32(p[i+1:]);var dst uint32
+  for{dst=src-(start+uint32(i)+5);if mask==0{break};n:=bitnum[mask>>1];if !isSign(byte(dst>>(24-8*n))){break};src=dst^((uint32(1)<<(32-8*n))-1)}
+  sign:=byte(^(((dst>>24)&1)-1));binary.LittleEndian.PutUint32(p[i+1:],dst&0xffffff|uint32(sign)<<24);i+=5;mask=0
+ }
+ s.mask,s.previous,s.pos=mask,previous,start+uint32(i);return i
+}
+func(s *bcjStream3614)write(p []byte)error{n,e:=s.w.Write(p);if e==nil&&n!=len(p){e=io.ErrShortWrite};if e!=nil{s.err=e};return e}
+func(s *bcjStream3614)Write(p []byte)(int,error){
+ if s.err!=nil{return 0,s.err};if s.finished{return 0,fmt.Errorf("BCJ already finished")}
+ done:=0
+ for len(p)>0{n:=copy(s.buf[s.carry:],p);total:=s.carry+n;i:=s.process(s.buf[:total]);if i>0{if e:=s.write(s.buf[:i]);e!=nil{return done+n,e}};s.carry=copy(s.buf[:],s.buf[i:total]);done+=n;p=p[n:]}
+ return done,nil
+}
+func(s *bcjStream3614)Finish()error{
+ if s.err!=nil{return s.err};if s.finished{return nil};s.finished=true
+ if s.carry>0{return s.write(s.buf[:s.carry])};return nil
+}

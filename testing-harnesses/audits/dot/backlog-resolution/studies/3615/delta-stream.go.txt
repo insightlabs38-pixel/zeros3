@@ -1,0 +1,9 @@
+type deltaStream3615 struct{w io.Writer;history [256]byte;pos uint32;distance uint32;buf []byte;err error}
+func newDeltaStream3615(w io.Writer,distance uint32)(*deltaStream3615,error){if distance<1||distance>256||w==nil{return nil,fmt.Errorf("delta distance")};return &deltaStream3615{w:w,distance:distance,buf:make([]byte,64<<10)},nil}
+func(w *deltaStream3615)Write(p []byte)(int,error){
+ if w.err!=nil{return 0,w.err};done:=0
+ for len(p)>0{n:=min(len(p),len(w.buf));b:=w.buf[:n]
+  for i,x:=range p[:n]{v:=x+w.history[(w.pos-w.distance)&255];b[i]=v;w.history[w.pos&255]=v;w.pos++}
+  k,e:=w.w.Write(b);if e==nil&&k!=n{e=io.ErrShortWrite};if e!=nil{w.err=e;return done+n,e};done+=n;p=p[n:]
+ };return done,nil
+}
