@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: 0BSD
+// A bounded Go inverse adaptation of XZ Utils v5.8.1 arm64.c/riscv.c,
+// Lasse Collin and Jia Tan. Original source blob identities in EXPERIMENT.md.
+//
+// These functions modify only the supplied private filtered copy and return
+// the processed prefix; leave the short suffix for the next source fragment.
+func xzStreamARM64Inverse(p []byte,start uint32)int{
+ n:=len(p)&^3
+ for i:=0;i<n;i+=4{
+  v:=binary.LittleEndian.Uint32(p[i:]);pc:=start+uint32(i)
+  if v>>26==0x25{
+   v=0x94000000|((v-(pc>>2))&0x03ffffff)
+  }else if v&0x9f000000==0x90000000{
+   imm:=((v>>29)&3)|((v>>3)&0x001ffffc)
+   if (imm+0x00020000)&0x001c0000!=0{continue}
+   dst:=imm-(pc>>12)
+   v=(v&0x9000001f)|((dst&3)<<29)|((dst&0x0003fffc)<<3)|((uint32(0)-(dst&0x00020000))&0x00e00000)
+  }else{continue}
+  binary.LittleEndian.PutUint32(p[i:],v)
+ }
+ return n
+}
+func xzStreamRISCVInverse(p []byte,start uint32)int{
+ i:=0
+ for i<=len(p)-8{
+  op:=uint32(p[i])
+  if op==0xef{
+   b1,b2,b3:=uint32(p[i+1]),uint32(p[i+2]),uint32(p[i+3]);if b1&0x0d!=0{i+=2;continue}
+   addr:=((b1&0xf0)<<13)|(b2<<9)|(b3<<1);addr-=start+uint32(i)
+   p[i+1]=byte((b1&0x0f)|((addr>>8)&0xf0))
+   p[i+2]=byte(((addr>>16)&0x0f)|((addr>>7)&0x10)|((addr<<4)&0xe0))
+   p[i+3]=byte(((addr>>4)&0x7f)|((addr>>13)&0x80))
+   i+=4;continue
+  }
+  if op&0x7f!=0x17{i+=2;continue}
+  v:=binary.LittleEndian.Uint32(p[i:]);var second uint32
+  if v&0xe80!=0{
+   q:=binary.LittleEndian.Uint32(p[i+4:])
+   if ((v<<8)^(q-3))&0xf8003!=0{i+=6;continue}
+   addr:=(v&0xfffff000)+(q>>20)
+   v=0x17|(2<<7)|(q<<12);second=addr
+  }else{
+   rs:=v>>27
+   if (v-0x3117)<<18>=rs&0x1d{i+=4;continue}
+   addr:=binary.BigEndian.Uint32(p[i+4:])-(start+uint32(i))
+   second=(v>>12)|(addr<<20)
+   v=0x17|(rs<<7)|((addr+0x800)&0xfffff000)
+  }
+  binary.LittleEndian.PutUint32(p[i:],v);binary.LittleEndian.PutUint32(p[i+4:],second);i+=8
+ }
+ return i
+}
