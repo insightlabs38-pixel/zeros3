@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeExtFS3387
+    regression_test.go:33: actual ext2.raw metadata checksums=false blocks=1024 exact 7 namespace/file records
+    regression_test.go:33: actual ext2.img metadata checksums=false blocks=4096 exact 10 namespace/file records
+    regression_test.go:33: actual ext4.img metadata checksums=true blocks=4096 exact 10 namespace/file records
+--- PASS: TestBacklogNativeExtFS3387 (0.31s)
+PASS

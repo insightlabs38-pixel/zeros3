@@ -1,0 +1,135 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -205324,6 +205324,10 @@
+   revert -gen N [-expect GEN] VOLUME                   what the volume was in generation N, as a new generation
+   publish VOLUME                                       commit what a server had flushed when it stopped abnormally;
+                                                        with -endpoint also the present state of a volume in use
++  fs-stat [-gen N] [-fs-offset BYTES] [-fs-length BYTES] [-path PATH] VOLUME
++  fs-list [-gen N] [-fs-offset BYTES] [-fs-length BYTES] [-path PATH] VOLUME
++  fs-read [-gen N] [-fs-offset BYTES] [-fs-length BYTES] -path PATH [-offset BYTES] [-length BYTES] VOLUME
++                                                       read-only local ext2/ext4 selected filesystem view; read emits bytes
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
+   fork [-gen N] VOLUME                                 new volume that shares every block
+@@ -205350,7 +205354,10 @@
+ 	f := flag.NewFlagSet("volume "+cmd, flag.ExitOnError)
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), volUsage) }
+ 	dir := f.String("store", "./zeros3-data", "path to an offline store")
+-	var size, off, length volSizeFlag
++	var size, off, length, fsOff, fsLength volSizeFlag
++	fsPath := f.String("path", "/", "path within selected filesystem (links are not followed)")
++	f.Var(&fsOff, "fs-offset", "filesystem start byte in volume")
++	f.Var(&fsLength, "fs-length", "filesystem view bytes (zero: remaining volume)")
+ 	f.Var(&size, "size", "volume size")
+ 	f.Var(&off, "offset", "byte offset")
+ 	f.Var(&length, "length", "byte count")
+@@ -205392,7 +205399,7 @@
+ 		writes = true
+ 	case "import-diff":
+ 		writes, creates = true, *asVol == ""
+-	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "checkout", "changes", "export-diff":
++	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "checkout", "changes", "export-diff", "fs-stat", "fs-list", "fs-read":
+ 	default:
+ 		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
+ 		os.Exit(2)
+@@ -205401,10 +205408,14 @@
+ 		fmt.Fprintln(os.Stderr, volUsage)
+ 		os.Exit(2)
+ 	}
+-	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
++	va := volArgs{fsPath: *fsPath, fsOff: int64(fsOff), fsLength: int64(fsLength), gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+ 		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
+ 		from: *from, exact: *exact, overwrite: *overwrite, check: *check, workers: *workers, mbit: *mbit, vol: *asVol}
+ 	if *endpoint != "" {
++		if strings.HasPrefix(cmd, "fs-") {
++			volFail(extBad("filesystem view currently requires local store"))
++			return
++		}
+ 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+ 		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
+ 		return
+@@ -205449,6 +205460,8 @@
+ }
+ 
+ type volArgs struct {
++	fsPath            string
++	fsOff, fsLength   int64
+ 	gen, base, expect uint64
+ 	size, off, length int64
+ 	keep, minLive     int
+@@ -205525,6 +205538,8 @@
+ 			volPrint(gens)
+ 		}
+ 		return err
++	case "fs-stat", "fs-list", "fs-read":
++		return s.extFSCommand(cmd, arg, a)
+ 	case "read", "extents", "digest":
+ 		if cmd == "digest" {
+ 			sum, r, err := s.VolumeDigest(arg, a.gen)
+@@ -342815,3 +342830,66 @@
+ 	}
+ 	return node, nil
+ }
++
++// extFSCommand exposes the retained local filesystem view without mounting
++// it or interpreting filesystem names as host-side output paths.
++func (s *Store) extFSCommand(cmd, id string, a volArgs) error {
++	v, e := s.VolumeOpenExtFS(id, a.gen, a.fsOff, a.fsLength)
++	if e != nil {
++		return e
++	}
++	defer v.Close()
++	n, e := v.Lookup(a.fsPath)
++	if e != nil {
++		return e
++	}
++	root := v.owner.Root()
++	enc := json.NewEncoder(os.Stdout)
++	switch cmd {
++	case "fs-stat":
++		return enc.Encode(map[string]any{"volume": root.Volume, "generation": root.Gen, "filesystem_offset": a.fsOff, "filesystem_length": v.size, "checksum_metadata": v.checksum, "node": n})
++	case "fs-list":
++		return v.ListDir(n.Inode, func(x ExtFSEntry) error {
++			record := map[string]any{"volume": root.Volume, "generation": root.Gen, "name_bytes": x.Name, "node": x.Node}
++			if utf8.Valid(x.Name) {
++				record["name"] = string(x.Name)
++			}
++			return enc.Encode(record)
++		})
++	case "fs-read":
++		if n.Mode&0xf000 == 0x4000 {
++			return extBad("fs-read requires a regular file or link target")
++		}
++		if a.off < 0 || a.off > n.Size || a.length < 0 {
++			return extBad("file read range")
++		}
++		length := a.length
++		if length == 0 {
++			length = n.Size - a.off
++		}
++		if length > n.Size-a.off {
++			return extBad("file read range")
++		}
++		b := make([]byte, min(int64(1<<20), length))
++		for at := int64(0); at < length; {
++			z := min(int64(len(b)), length-at)
++			got, e := v.readNodeAt(n, b[:z], a.off+at)
++			if e != nil {
++				return e
++			}
++			if int64(got) != z {
++				return io.ErrUnexpectedEOF
++			}
++			w, e := os.Stdout.Write(b[:got])
++			if e != nil {
++				return e
++			}
++			if w != got {
++				return io.ErrShortWrite
++			}
++			at += z
++		}
++		return nil
++	}
++	return extBad("unknown filesystem command")
++}
