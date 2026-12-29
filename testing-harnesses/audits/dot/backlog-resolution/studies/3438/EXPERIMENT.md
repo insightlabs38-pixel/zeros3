@@ -1,0 +1,1 @@
+Same external FATtools 1.1.23 and exfatprogs1.2.9 producer as 3437, with 8MiB rather than 9MiB requested fragmented payload. Actual target must use multiple physical runs and pass fsck plus independently decoded exact file hashes, not just producer success. FATtools wheel SHA b5622b49db170b00b71abe8ace25783799fe47baa52a307ec8f3d5fdc103354e, public package. No native patch claim.

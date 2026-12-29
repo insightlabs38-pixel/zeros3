@@ -1,0 +1,675 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86,6 +86,7 @@
+ 	"text/tabwriter"
+ 	"time"
+ 	"unicode"
++	"unicode/utf16"
+ 	"unicode/utf8"
+ 	"uuid"
+ )
+@@ -159262,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "ee1fe2e4689cebe7928806feef3eca322ad833e1589b74f620ddeb3011dd6ddf"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342173,655 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// FATView is a selected read-only FAT12/16/32 logical view. A retained
++// volume wrapper pins the exact immutable generation. FAT is not an
++// authenticated format; validation covers the traversed allocation and
++// name structures, not a full filesystem check.
++type FATView struct {
++	r                                                                                     io.ReaderAt
++	owner                                                                                 *VolumeReader
++	offset, size, sector, cluster, rootOffset, rootLength, dataOffset, fatBytes, reserved int64
++	clusters                                                                              uint32
++	root                                                                                  uint32
++	kind, fats, active                                                                    int
++	mirrored                                                                              bool
++	mu                                                                                    sync.Mutex
++	pages                                                                                 map[fatPageKey][]byte
++}
++type fatPageKey struct {
++	copy int
++	page int64
++}
++type FATNode struct {
++	Name                                                         string `json:"name"`
++	ShortAlias                                                   string `json:"short_alias"`
++	ShortBytes                                                   []byte `json:"short_name_bytes"`
++	Attributes                                                   byte   `json:"attributes"`
++	Directory                                                    bool   `json:"directory"`
++	FirstCluster                                                 uint32 `json:"first_cluster"`
++	Size                                                         int64  `json:"size"`
++	EntryOffset                                                  int64  `json:"entry_offset"`
++	CreationDate, CreationTime, AccessDate, WriteDate, WriteTime uint16
++	CreationTenths                                               byte
++}
++type FATRun struct {
++	Logical      int64 `json:"logical_offset"`
++	First, Count uint32
++}
++type FATFile struct {
++	v    *FATView
++	node FATNode
++	runs []FATRun
++}
++
++func (f *FATFile) Info() FATNode {
++	x := f.node
++	x.ShortBytes = append([]byte(nil), x.ShortBytes...)
++	return x
++}
++func (f *FATFile) Runs() []FATRun    { return append([]FATRun(nil), f.runs...) }
++func fatBad(msg string) error        { return fmt.Errorf("FAT: %s", msg) }
++func fat16(b []byte, off int) uint16 { return binary.LittleEndian.Uint16(b[off:]) }
++func fat32(b []byte, off int) uint32 { return binary.LittleEndian.Uint32(b[off:]) }
++func (v *FATView) read(p []byte, off int64) error {
++	if off < 0 || off > v.size || int64(len(p)) > v.size-off {
++		return fatBad("read outside selected volume")
++	}
++	n, e := v.r.ReadAt(p, v.offset+off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func OpenFAT(r io.ReaderAt, size, offset, length int64) (*FATView, error) {
++	if r == nil || size < 0 || offset < 0 || offset > size {
++		return nil, fatBad("source geometry")
++	}
++	if length == 0 {
++		length = size - offset
++	}
++	if length < 512 || length > size-offset {
++		return nil, fatBad("view geometry")
++	}
++	v := &FATView{r: r, offset: offset, size: length, pages: map[fatPageKey][]byte{}}
++	b := make([]byte, 512)
++	if e := v.read(b, 0); e != nil {
++		return nil, e
++	}
++	if b[510] != 0x55 || b[511] != 0xaa {
++		return nil, fatBad("boot signature")
++	}
++	v.sector = int64(fat16(b, 11))
++	spc := int64(b[13])
++	v.reserved = int64(fat16(b, 14))
++	v.fats = int(b[16])
++	roots := int64(fat16(b, 17))
++	total := int64(fat16(b, 19))
++	if total == 0 {
++		total = int64(fat32(b, 32))
++	}
++	fatSectors := int64(fat16(b, 22))
++	if fatSectors == 0 {
++		fatSectors = int64(fat32(b, 36))
++	}
++	if (v.sector != 512 && v.sector != 1024 && v.sector != 2048 && v.sector != 4096) || spc <= 0 || spc&(spc-1) != 0 || spc > 128 || v.reserved <= 0 || v.fats <= 0 || fatSectors <= 0 || total <= 0 || total > length/v.sector {
++		return nil, fatBad("boot geometry")
++	}
++	v.cluster = v.sector * spc
++	v.fatBytes = fatSectors * v.sector
++	v.rootLength = roots * 32
++	rootSectors := (v.rootLength + v.sector - 1) / v.sector
++	if v.reserved > total || int64(v.fats)*fatSectors > total-v.reserved {
++		return nil, fatBad("FAT table extent")
++	}
++	base := v.reserved + int64(v.fats)*fatSectors
++	v.rootOffset = base * v.sector
++	if rootSectors > total-base {
++		return nil, fatBad("root extent")
++	}
++	first := base + rootSectors
++	if first >= total {
++		return nil, fatBad("data extent")
++	}
++	v.dataOffset = first * v.sector
++	count := (total - first) / spc
++	if count <= 0 || count > 0x0ffffff5 {
++		return nil, fatBad("cluster count")
++	}
++	v.clusters = uint32(count)
++	v.kind = 12
++	if count >= 4085 {
++		v.kind = 16
++	}
++	if count >= 65525 {
++		v.kind = 32
++	}
++	v.mirrored = true
++	if v.kind == 32 {
++		if roots != 0 || fat16(b, 22) != 0 || fat16(b, 42) != 0 {
++			return nil, fatBad("FAT32 boot profile")
++		}
++		flags := fat16(b, 40)
++		if flags&^uint16(0x8f) != 0 {
++			return nil, fatBad("FAT32 mirror flags")
++		}
++		if flags&0x80 != 0 {
++			v.mirrored = false
++			v.active = int(flags & 15)
++			if v.active >= v.fats {
++				return nil, fatBad("active FAT index")
++			}
++		}
++		v.root = fat32(b, 44)
++		if v.root < 2 || v.root > v.clusters+1 {
++			return nil, fatBad("FAT32 root cluster")
++		}
++	} else if roots == 0 || fat16(b, 22) == 0 {
++		return nil, fatBad("fixed root profile")
++	}
++	// Geometry is classified by cluster count, not advisory format strings.
++	var lastBytes int64
++	if v.kind == 12 {
++		lastBytes = int64(v.clusters+1)*3/2 + 2
++	} else {
++		lastBytes = int64(v.clusters+2) * int64(v.kind/8)
++	}
++	if lastBytes > v.fatBytes {
++		return nil, fatBad("FAT does not cover cluster count")
++	}
++	z, e := v.fatEntry(0)
++	if e != nil {
++		return nil, e
++	}
++	if byte(z) != b[21] {
++		return nil, fatBad("FAT media descriptor")
++	}
++	z, e = v.fatEntry(1)
++	if e != nil {
++		return nil, e
++	}
++	switch v.kind {
++	case 12:
++		if z < 0xff8 {
++			return nil, fatBad("FAT12 reserved entry")
++		}
++	case 16:
++		if z&0xc000 != 0xc000 {
++			return nil, fatBad("FAT16 volume not clean")
++		}
++	case 32:
++		if z&0x0c000000 != 0x0c000000 {
++			return nil, fatBad("FAT32 volume not clean")
++		}
++	}
++	return v, nil
++}
++func (s *Store) VolumeOpenFAT(id string, gen uint64, offset, length int64) (*FATView, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	v, e := OpenFAT(r, r.Size(), offset, length)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.owner = r
++	return v, nil
++}
++func (v *FATView) Close() error {
++	if v.owner != nil {
++		return v.owner.Close()
++	}
++	return nil
++}
++func (v *FATView) Format() int        { return v.kind }
++func (v *FATView) ClusterSize() int64 { return v.cluster }
++func (v *FATView) fatPage(copyIndex int, at int64) ([]byte, int64, error) {
++	const pageSize = int64(4096)
++	start := at / pageSize * pageSize
++	key := fatPageKey{copyIndex, start}
++	v.mu.Lock()
++	b := v.pages[key]
++	v.mu.Unlock()
++	if b != nil {
++		return b, start, nil
++	}
++	if copyIndex < 0 || copyIndex >= v.fats || start < 0 || start >= v.fatBytes {
++		return nil, 0, fatBad("FAT page bounds")
++	}
++	b = make([]byte, min(pageSize, v.fatBytes-start))
++	if e := v.read(b, v.reserved*v.sector+int64(copyIndex)*v.fatBytes+start); e != nil {
++		return nil, 0, e
++	}
++	v.mu.Lock()
++	if len(v.pages) >= 64 {
++		clear(v.pages)
++	}
++	v.pages[key] = b
++	v.mu.Unlock()
++	return b, start, nil
++}
++func (v *FATView) fatEntry(n uint32) (uint32, error) {
++	if n > v.clusters+1 {
++		return 0, fatBad("cluster index")
++	}
++	at, width := int64(n)*int64(v.kind/8), v.kind/8
++	if v.kind == 12 {
++		at = int64(n) + int64(n)/2
++		width = 2
++	}
++	if at < 0 || int64(width) > v.fatBytes-at {
++		return 0, fatBad("FAT entry extent")
++	}
++	var value uint32
++	first := true
++	lo, hi := 0, v.fats
++	if !v.mirrored {
++		lo, hi = v.active, v.active+1
++	}
++	for i := lo; i < hi; i++ {
++		var wire [4]byte
++		for k := 0; k < width; k++ {
++			b, start, e := v.fatPage(i, at+int64(k))
++			if e != nil {
++				return 0, e
++			}
++			wire[k] = b[at+int64(k)-start]
++		}
++		q := binary.LittleEndian.Uint32(wire[:])
++		if v.kind == 12 {
++			if n&1 != 0 {
++				q >>= 4
++			}
++			q &= 0xfff
++		} else if v.kind == 16 {
++			q &= 0xffff
++		} else {
++			q &= 0x0fffffff
++		}
++		if first {
++			value = q
++			first = false
++		} else if q != value {
++			return 0, fatBad("mirrored FAT entry differs")
++		}
++	}
++	return value, nil
++}
++func (v *FATView) clusterOff(n uint32) (int64, error) {
++	if n < 2 || n > v.clusters+1 {
++		return 0, fatBad("cluster extent")
++	}
++	return v.dataOffset + int64(n-2)*v.cluster, nil
++}
++func (v *FATView) chain(start uint32) (runs []FATRun, count int64, err error) {
++	if start == 0 {
++		return nil, 0, nil
++	}
++	seen := map[uint32]*[128]uint64{}
++	eoc := uint32(0xff8)
++	if v.kind == 16 {
++		eoc = 0xfff8
++	} else if v.kind == 32 {
++		eoc = 0x0ffffff8
++	}
++	for n := start; ; {
++		if n < 2 || n > v.clusters+1 || n >= eoc-8 {
++			return nil, 0, fatBad("cluster chain reserved or outside data")
++		}
++		k, i := n>>13, n&8191
++		a := seen[k]
++		if a == nil {
++			a = new([128]uint64)
++			seen[k] = a
++		}
++		bit := uint64(1) << uint(i&63)
++		if a[i>>6]&bit != 0 {
++			return nil, 0, fatBad("cluster chain cycle")
++		}
++		a[i>>6] |= bit
++		if i := len(runs) - 1; i >= 0 && runs[i].First+runs[i].Count == n {
++			runs[i].Count++
++		} else {
++			runs = append(runs, FATRun{Logical: count * v.cluster, First: n, Count: 1})
++		}
++		count++
++		x, e := v.fatEntry(n)
++		if e != nil {
++			return nil, 0, e
++		}
++		if x >= eoc {
++			return runs, count, nil
++		}
++		n = x
++	}
++}
++func fatLFNChecksum(b []byte) byte {
++	var x byte
++	for _, z := range b {
++		x = bits.RotateLeft8(x, 7) + z
++	}
++	return x
++}
++
++var fatOEM437 = []rune("ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ")
++
++func fatShortBytes(b []byte) string {
++	var out strings.Builder
++	for _, z := range b {
++		if z < 128 {
++			out.WriteByte(z)
++		} else {
++			out.WriteRune(fatOEM437[z-128])
++		}
++	}
++	return out.String()
++}
++func fatAlias(b []byte, nt byte) string {
++	raw := append([]byte(nil), b...)
++	if raw[0] == 5 {
++		raw[0] = 0xe5
++	}
++	name, ext := fatShortBytes(bytes.TrimRight(raw[:8], " ")), fatShortBytes(bytes.TrimRight(raw[8:], " "))
++	if nt&8 != 0 {
++		name = strings.ToLower(name)
++	}
++	if nt&16 != 0 {
++		ext = strings.ToLower(ext)
++	}
++	if ext != "" {
++		name += "." + ext
++	}
++	return name
++}
++func fatUTF16(words []uint16) (string, error) {
++	for i := 0; i < len(words); i++ {
++		w := words[i]
++		if w == 0 || w == 0xffff {
++			return "", fatBad("long name code unit")
++		}
++		if w >= 0xd800 && w <= 0xdbff {
++			if i+1 == len(words) || words[i+1] < 0xdc00 || words[i+1] > 0xdfff {
++				return "", fatBad("long name surrogate")
++			}
++			i++
++		} else if w >= 0xdc00 && w <= 0xdfff {
++			return "", fatBad("long name surrogate")
++		}
++	}
++	s := string(utf16.Decode(words))
++	if s == "" || strings.ContainsAny(s, "/\\\x00") || s == "." || s == ".." {
++		return "", fatBad("long name syntax")
++	}
++	return s, nil
++}
++func (v *FATView) Root() FATNode {
++	return FATNode{Directory: true, FirstCluster: v.root, EntryOffset: -1}
++}
++func (v *FATView) ListDir(dir FATNode, fn func(FATNode) error) error {
++	if !dir.Directory {
++		return fatBad("not a directory")
++	}
++	var runs []FATRun
++	if dir.EntryOffset == -1 && v.kind != 32 {
++		runs = nil
++	} else {
++		if dir.FirstCluster == 0 {
++			return fatBad("directory cluster")
++		}
++		var e error
++		runs, _, e = v.chain(dir.FirstCluster)
++		if e != nil {
++			return e
++		}
++	}
++	var pending, usedWords int
++	var checksum byte
++	var words [260]uint16
++	var ended bool
++	parse := func(b []byte, off int64) error {
++		for at := 0; at+32 <= len(b); at += 32 {
++			e := b[at : at+32]
++			first, attr := e[0], e[11]
++			if first == 0 {
++				if pending != 0 {
++					return fatBad("unmatched long name at directory end")
++				}
++				ended = true
++				return nil
++			}
++			if first == 0xe5 {
++				pending = 0
++				continue
++			}
++			if attr == 15 {
++				seq := int(first & 31)
++				if seq <= 0 || seq > 20 || first&0xa0 != 0 || e[12] != 0 || fat16(e, 26) != 0 {
++					return fatBad("long entry sequence")
++				}
++				if first&0x40 != 0 {
++					if pending != 0 {
++						return fatBad("overlapping long entry sequence")
++					}
++					pending = seq
++					usedWords = seq * 13
++					checksum = e[13]
++					for i := range words {
++						words[i] = 0xffff
++					}
++				}
++				if pending != seq || e[13] != checksum {
++					return fatBad("long entry order or checksum")
++				}
++				j := (seq - 1) * 13
++				for i, o := range []int{1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30} {
++					words[j+i] = fat16(e, o)
++				}
++				pending--
++				if pending == 0 {
++					pending = -1
++				}
++				continue
++			}
++			short := e[:11]
++			alias := fatAlias(short, e[12])
++			name := alias
++			if pending > 0 {
++				return fatBad("incomplete long entry")
++			}
++			if pending == -1 {
++				if fatLFNChecksum(short) != checksum {
++					return fatBad("long name short alias checksum")
++				}
++				n := usedWords
++				for i, w := range words[:usedWords] {
++					if w == 0 {
++						n = i
++						for _, pad := range words[i+1 : usedWords] {
++							if pad != 0xffff {
++								return fatBad("long name padding")
++							}
++						}
++						break
++					}
++				}
++				if n <= 0 || n > 255 {
++					return fatBad("long name length")
++				}
++				var er error
++				name, er = fatUTF16(words[:n])
++				if er != nil {
++					return er
++				}
++				pending = 0
++			}
++			if attr&8 != 0 {
++				continue
++			}
++			if alias == "." || alias == ".." {
++				continue
++			}
++			if name == "" || strings.ContainsAny(name, "/\\\x00") {
++				return fatBad("short name syntax")
++			}
++			start := uint32(fat16(e, 26))
++			if v.kind == 32 {
++				start |= uint32(fat16(e, 20)) << 16
++			}
++			node := FATNode{Name: name, ShortAlias: alias, ShortBytes: append([]byte(nil), short...), Attributes: attr, Directory: attr&16 != 0, FirstCluster: start, Size: int64(fat32(e, 28)), EntryOffset: off + int64(at), CreationDate: fat16(e, 16), CreationTime: fat16(e, 14), AccessDate: fat16(e, 18), WriteDate: fat16(e, 24), WriteTime: fat16(e, 22), CreationTenths: e[13]}
++			if node.Directory && start == 0 {
++				return fatBad("directory start cluster")
++			}
++			if er := fn(node); er != nil {
++				return er
++			}
++		}
++		return nil
++	}
++	if runs == nil && dir.EntryOffset == -1 && v.kind != 32 {
++		b := make([]byte, v.rootLength)
++		if e := v.read(b, v.rootOffset); e != nil {
++			return e
++		}
++		if e := parse(b, v.rootOffset); e != nil {
++			return e
++		}
++	} else {
++		b := make([]byte, v.cluster)
++		for _, run := range runs {
++			for k := uint32(0); k < run.Count && !ended; k++ {
++				off, e := v.clusterOff(run.First + k)
++				if e != nil {
++					return e
++				}
++				if e = v.read(b, off); e != nil {
++					return e
++				}
++				if e = parse(b, off); e != nil {
++					return e
++				}
++			}
++			if ended {
++				break
++			}
++		}
++	}
++	if pending != 0 {
++		return fatBad("unmatched long name")
++	}
++	return nil
++}
++
++// FAT short and long names are case preserving. Exact name/alias matches
++// are accepted; ASCII-only case folding is a portable fallback. Non-ASCII
++// case matching is intentionally exact until an OEM/upcase policy is chosen.
++func fatASCIIEqual(a, b string) bool {
++	if len(a) != len(b) {
++		return false
++	}
++	for i := 0; i < len(a); i++ {
++		x, y := a[i], b[i]
++		if x >= 'A' && x <= 'Z' {
++			x += 32
++		}
++		if y >= 'A' && y <= 'Z' {
++			y += 32
++		}
++		if x != y {
++			return false
++		}
++	}
++	return true
++}
++func (v *FATView) Lookup(path string) (FATNode, error) {
++	dir := v.Root()
++	if path == "" || path == "/" {
++		return dir, nil
++	}
++	for _, name := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
++		if name == "" || name == "." || name == ".." {
++			return FATNode{}, fatBad("explicit path component required")
++		}
++		found := false
++		var next FATNode
++		if e := v.ListDir(dir, func(n FATNode) error {
++			if fatASCIIEqual(n.Name, name) || fatASCIIEqual(n.ShortAlias, name) {
++				if found {
++					return fatBad("ambiguous FAT name")
++				}
++				found = true
++				next = n
++			}
++			return nil
++		}); e != nil {
++			return FATNode{}, e
++		}
++		if !found {
++			return FATNode{}, os.ErrNotExist
++		}
++		dir = next
++	}
++	return dir, nil
++}
++func (v *FATView) OpenFile(path string) (*FATFile, error) {
++	n, e := v.Lookup(path)
++	if e != nil {
++		return nil, e
++	}
++	return v.openNode(n)
++}
++func (v *FATView) openNode(n FATNode) (*FATFile, error) {
++	if n.Directory {
++		return nil, fatBad("directory is not a file")
++	}
++	runs, count, e := v.chain(n.FirstCluster)
++	if e != nil {
++		return nil, e
++	}
++	if count*v.cluster < n.Size {
++		return nil, fatBad("cluster chain shorter than logical file")
++	}
++	return &FATFile{v: v, node: n, runs: runs}, nil
++}
++func (f *FATFile) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, fatBad("negative file offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= f.node.Size {
++		return 0, io.EOF
++	}
++	n := min(int64(len(p)), f.node.Size-off)
++	end := off + n
++	at := off
++	i := sort.Search(len(f.runs), func(i int) bool { return f.runs[i].Logical+int64(f.runs[i].Count)*f.v.cluster > off })
++	for ; i < len(f.runs) && at < end; i++ {
++		r := f.runs[i]
++		if at < r.Logical {
++			return int(at - off), fatBad("logical file gap")
++		}
++		hi := min(end, r.Logical+int64(r.Count)*f.v.cluster)
++		physical, e := f.v.clusterOff(r.First)
++		if e != nil {
++			return int(at - off), e
++		}
++		if e = f.v.read(p[at-off:hi-off], physical+at-r.Logical); e != nil {
++			return int(at - off), e
++		}
++		at = hi
++	}
++	if at != end {
++		return int(at - off), io.ErrUnexpectedEOF
++	}
++	if n < int64(len(p)) {
++		return int(n), io.EOF
++	}
++	return int(n), nil
++}

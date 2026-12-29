@@ -1,0 +1,1 @@
+External FATtools1.1.23 actual exFAT write experiment on a locally owned 16MiB exfatprogs-formatted image, initial 9MiB fragmented target exceeded actual remaining data clusters (2278 available, 2304 requested); this is a correctly observed producer capacity failure, no native behavior claim. Separate 3438 reduces requested logical payload while retaining fragmentation pressure.

@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeFAT3434
+    regression_test.go:33: actual fat12.raw FAT12 cluster=2048 exact 4 records
+    regression_test.go:33: actual fat12.img FAT12 cluster=2048 exact 14 records
+    regression_test.go:33: actual fat16.img FAT16 cluster=2048 exact 7 records
+    regression_test.go:33: actual fat32.img FAT32 cluster=512 exact 7 records
+--- PASS: TestBacklogNativeFAT3434 (0.07s)
+PASS
