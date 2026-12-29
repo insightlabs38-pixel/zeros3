@@ -1,0 +1,75 @@
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"crypto/sha256"
+	"encoding/binary"
+	"hash/crc32"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestFramingReference3625(t *testing.T) {
+	root := "/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src"
+	paths, e := filepath.Glob(filepath.Join(root, "*", "*.go"))
+	if e != nil || len(paths) < 256 {
+		t.Fatal(e, len(paths))
+	}
+	body := []byte("ZPB1")
+	for _, p := range paths[:min(len(paths), 8192)] {
+		raw, e := os.ReadFile(p)
+		if e != nil {
+			t.Fatal(e)
+		}
+		raw = raw[:min(1024, len(raw))]
+		var z bytes.Buffer
+		w, e := flate.NewWriter(&z, flate.BestSpeed)
+		if e != nil {
+			t.Fatal(e)
+		}
+		w.Write(raw)
+		w.Close()
+		k := sha256.Sum256([]byte(p))
+		body = append(body, 'F')
+		body = append(body, k[:]...)
+		body = binary.LittleEndian.AppendUint32(body, uint32(z.Len()))
+		body = append(body, z.Bytes()...)
+	}
+	seal := func(b []byte) []byte { return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable)) }
+	wire := seal(append([]byte(nil), body...))
+	got, ok := rgPlanSmallRecords(wire)
+	if !ok || !bytes.Equal(got, body[4:]) {
+		t.Fatal("actual sequence")
+	}
+	n := len(wire) - 4
+	var a, b runtime.MemStats
+	runtime.ReadMemStats(&a)
+	start := time.Now()
+	for i := 0; i < 200; i++ {
+		if crc32.Checksum(wire[:n], castagnoliTable) != binary.LittleEndian.Uint32(wire[n:]) {
+			t.Fatal("CRC")
+		}
+	}
+	old := time.Since(start)
+	runtime.ReadMemStats(&b)
+	allocOld := b.TotalAlloc - a.TotalAlloc
+	runtime.ReadMemStats(&a)
+	start = time.Now()
+	for i := 0; i < 200; i++ {
+		if _, ok = rgPlanSmallRecords(wire); !ok {
+			t.Fatal("framing")
+		}
+	}
+	next := time.Since(start)
+	runtime.ReadMemStats(&b)
+	t.Logf("actual reference records=%d bytes=%d 200 passes CRC-only=%s framing+CRC=%s alloc=%d/%d", min(len(paths), 8192), len(wire), old, next, allocOld, b.TotalAlloc-a.TotalAlloc)
+	for _, bad := range [][]byte{nil, []byte("ZPB1"), seal(append(append([]byte(nil), body...), 0)), seal(append([]byte(nil), body[:len(body)-1]...))} {
+		if _, ok := rgPlanSmallRecords(bad); ok {
+			t.Fatal("incomplete framing accepted")
+		}
+	}
+}
