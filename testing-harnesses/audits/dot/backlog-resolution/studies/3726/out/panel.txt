@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeRelativeClone3726
+=== RUN   TestBacklogNativeRelativeClone3726/mixed128MiB-4096
+    regression_test.go:279: actual medium relative clone source=134217728 destination=151064576 old=641.629µs/1125408 new=1.228545ms/48000
+    regression_test.go:279: actual medium relative clone source=134217728 destination=151048192 old=670.823µs/1125216 new=68.483µs/32216
+=== RUN   TestBacklogNativeRelativeClone3726/mixed128MiB-65536
+    regression_test.go:279: actual medium relative clone source=134217728 destination=139526144 old=470.871µs/1132896 new=2.455142ms/111424
+    regression_test.go:279: actual medium relative clone source=134217728 destination=139264000 old=537.883µs/1132320 new=2.022695ms/91800
+=== RUN   TestBacklogNativeRelativeClone3726/mixed4TiB-4096
+    regression_test.go:281: actual giant private selected relative clone bytes=4398046511104 dest=4466766057472 new=1.001543ms/206200; no giant publish
+    regression_test.go:281: actual giant private selected relative clone bytes=4398046511104 dest=4466766041088 new=127.893µs/82520; no giant publish
+=== RUN   TestBacklogNativeRelativeClone3726/mixed4TiB-65536
+    regression_test.go:281: actual giant private selected relative clone bytes=4398046511104 dest=5497559252992 new=1.07266ms/184120; no giant publish
+    regression_test.go:281: actual giant private selected relative clone bytes=4398046511104 dest=5497558990848 new=3.674224ms/157352; no giant publish
+--- PASS: TestBacklogNativeRelativeClone3726 (3.83s)
+    --- PASS: TestBacklogNativeRelativeClone3726/mixed128MiB-4096 (2.11s)
+    --- PASS: TestBacklogNativeRelativeClone3726/mixed128MiB-65536 (1.63s)
+    --- PASS: TestBacklogNativeRelativeClone3726/mixed4TiB-4096 (0.04s)
+    --- PASS: TestBacklogNativeRelativeClone3726/mixed4TiB-65536 (0.04s)
+=== RUN   TestBacklogNativeRelativeCloneKinds3726
+--- PASS: TestBacklogNativeRelativeCloneKinds3726 (0.28s)
+PASS

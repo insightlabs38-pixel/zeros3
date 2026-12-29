@@ -1,0 +1,217 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2e89a844122d654bc139c8bcc49adb023bb104b05c85504302ac0fbcffafa808"
++const rgProducerSource = "cdc2f311c56dffc00aa61f48f8df7894e47a02a2705985b7401a3e6986ea0f92"
+ 
+ // END rgProducerSource
+ 
+@@ -203183,6 +203183,10 @@
+ 	if w.tryWholeClone(src, parts) {
+ 		return nil
+ 	}
++	if used, e := w.tryRelativeClone(src, parts); used {
++		return e
++	}
++
+ 	for _, p := range parts {
+ 		from, to, end := uint64(p.From)>>geo.blockLog, uint64(p.Off)>>geo.blockLog, geo.blocks(p.From+p.Len)
+ 		for from < end {
+@@ -342273,3 +342277,194 @@
+ 	w.s.vols.mu.Unlock()
+ 	return true
+ }
++
++type volCloneGraft struct {
++	at    uint64
++	child volChild
++}
++type volRelativeClonePlan struct {
++	grafts []volCloneGraft
++	rows   map[uint64][]volRow
++}
++
++func planRelativeClone(geo volGeo, root volRef, from, to, count uint64, read func(volRef) (*volNode, error)) (p volRelativeClonePlan, err error) {
++	leaf := geo.span(0)
++	if count == 0 || from%leaf != to%leaf {
++		return p, nil
++	}
++	p.rows = map[uint64][]volRow{}
++	end := from + count
++	visits, rows := 0, 0
++	var boundary uint64
++	var walk func(volRef, uint64) error
++	walk = func(ref volRef, base uint64) error {
++		if ref.n == 0 {
++			return nil
++		}
++		span := geo.span(int(ref.level))
++		lo, hi := max(base, from), min(base+span, end)
++		if lo >= hi {
++			return nil
++		}
++		visits++
++		if visits > 8192 {
++			return errRepLimit
++		}
++		n, e := read(ref)
++		if e != nil {
++			return e
++		}
++		dest := to + (lo - from)
++		if lo == base && hi == base+span && dest%span == 0 {
++			d, z := n.counts()
++			p.grafts = append(p.grafts, volCloneGraft{dest, volChild{ref, d, z}})
++			return nil
++		}
++		if n.leaf {
++			boundary += hi - lo
++			if boundary > 1<<14 {
++				return errRepLimit
++			}
++			for _, r := range volClip(n.rows, lo-base, hi-base) {
++				// Source row coordinates are relative to this source node. The
++				// destination uses equal leaf alignment; split only at its leaf edges.
++				for at := r.start; at < r.end(); {
++					dst := to + (base + at - from)
++					leafBase := dst / leaf * leaf
++					take := min(r.end()-at, leaf-(dst-leafBase))
++					q := r.part(at, at+take)
++					q.start = dst - leafBase
++					p.rows[leafBase] = volAppendRow(p.rows[leafBase], q)
++					rows++
++					if rows > 1<<14 {
++						return errRepLimit
++					}
++					at += take
++				}
++			}
++			return nil
++		}
++		cs := geo.span(n.level - 1)
++		for _, k := range n.kids {
++			if e = walk(k.ref, base+uint64(k.slot)*cs); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	err = walk(root, 0)
++	return
++}
++
++// tryRelativeClone adopts only a single aligned full-block range into a
++// pristine ordinary writer. Source verification and range planning precede all writes.
++func (w *VolumeWriter) tryRelativeClone(src *VolumeReader, parts []VolumeClone) (bool, error) {
++	if len(parts) != 1 || src.s != w.s || src.root.geo != w.view.geo || w.head.Gen != 0 || w.view.tree.ref.n != 0 || len(w.view.runs) != 0 || len(w.refs) != 0 || len(w.pend) != 0 || len(w.dirty) != 0 || w.folded || w.keep || w.online || w.logSeq != 0 || w.part != nil || len(src.view.runs) != 0 || len(src.root.runs) != 0 || src.view.maps != nil || src.view.tree.ref != src.root.tree || src.view.tree.data != src.root.Data || src.view.tree.zero != src.root.Zero {
++		return false, nil
++	}
++	geo := w.view.geo
++	c := parts[0]
++	if c.Len%geo.block() != 0 {
++		return false, nil
++	}
++	from, to, count := uint64(c.From)>>geo.blockLog, uint64(c.Off)>>geo.blockLog, uint64(c.Len)>>geo.blockLog
++	if count < geo.span(0) || from%geo.span(0) != to%geo.span(0) {
++		return false, nil
++	}
++	ok, e := completeCloneTree(geo, src.view.node, src.root.tree, geo.blocks(src.root.Size), src.root.Data, src.root.Zero)
++	if e != nil || !ok {
++		return false, nil
++	}
++	p, e := planRelativeClone(geo, src.root.tree, from, to, count, src.view.node)
++	if e != nil || len(p.grafts) == 0 {
++		return false, nil
++	}
++	// Boundary rows belong only to non-grafted leaves. Build ordinary native
++	// leaf/parent nodes privately, then flush and register only the final map.
++	st := VolumeCommitStats{}
++	k := w.s.newVolSink(0, &st)
++	defer k.abort()
++	t := &volTreeEdit{s: w.s, geo: geo, sink: k}
++	defer t.close()
++	keys := make([]uint64, 0, len(p.rows))
++	for at := range p.rows {
++		keys = append(keys, at)
++	}
++	slices.Sort(keys)
++	for _, at := range keys {
++		rs := p.rows[at]
++		if len(rs) == 0 {
++			continue
++		}
++		if at >= geo.blocks(w.size) || rs[len(rs)-1].end() > geo.blocks(w.size)-at {
++			return true, errVolumeNode
++		}
++		ref, e := t.store(&volNode{level: 0, leaf: true, rows: rs}, nil, volRef{}, nil)
++		if e != nil {
++			return true, e
++		}
++		p.grafts = append(p.grafts, volCloneGraft{at, ref})
++	}
++	slices.SortFunc(p.grafts, func(a, b volCloneGraft) int { return cmp.Compare(a.at, b.at) })
++	var end uint64
++	for _, g := range p.grafts {
++		span := geo.span(int(g.child.ref.level))
++		if g.at < end || g.at%span != 0 || g.at >= geo.blocks(w.size) {
++			return true, errVolumeNode
++		}
++		end = g.at + span
++	}
++	// Bound construction by number of graft and boundary leaves, not logical size.
++	var build func(int, uint64) (volChild, error)
++	build = func(level int, base uint64) (volChild, error) {
++		span := geo.span(level)
++		i := sort.Search(len(p.grafts), func(i int) bool { return p.grafts[i].at+geo.span(int(p.grafts[i].child.ref.level)) > base })
++		if i == len(p.grafts) || p.grafts[i].at >= base+span {
++			return volChild{}, nil
++		}
++		g := p.grafts[i]
++		if g.at == base && int(g.child.ref.level) == level {
++			return g.child, nil
++		}
++		if level == 0 {
++			return volChild{}, errVolumeNode
++		}
++		n := &volNode{level: level}
++		cs := geo.span(level - 1)
++		for slot := 0; slot < geo.fan(); slot++ {
++			child, e := build(level-1, base+uint64(slot)*cs)
++			if e != nil {
++				return volChild{}, e
++			}
++			if child.ref.n > 0 {
++				n.kids = append(n.kids, volKid{slot, child})
++			}
++		}
++		if len(n.kids) == 0 {
++			return volChild{}, nil
++		}
++		return t.store(n, nil, volRef{}, nil)
++	}
++	level := 0
++	for geo.span(level) < end {
++		level++
++	}
++	child, e := build(level, 0)
++	if e != nil {
++		return true, e
++	}
++	if e = k.flush(); e != nil {
++		return true, e
++	}
++	w.st.NodesNew += st.NodesNew
++	w.st.NodeBytes += st.NodeBytes
++	fireTestHook(hookVolumeBlocksStored)
++	w.s.vols.mu.Lock()
++	w.view.tree = child
++	w.folded = true
++	w.viewSize = w.size
++	w.capRefs = []volRef{child.ref}
++	w.capSums = nil
++	w.s.vols.mu.Unlock()
++	return true, nil
++}
