@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeHostExtentImport3918
+    ref_3918_test.go:112: actual root mode=cold sourceAllocated=786432 nativeExtents=[{Off:3145728 Len:262144 Zero:true} {Off:5242880 Len:262144 Zero:false}] logical=16777216 source retired
+    ref_3918_test.go:112: actual root mode=warm sourceAllocated=786432 nativeExtents=[{Off:1048576 Len:262144 Zero:true} {Off:3145728 Len:262144 Zero:true} {Off:5242880 Len:262144 Zero:false}] logical=16777216 source retired
+    ref_3918_test.go:112: actual root mode=explicit sourceAllocated=786432 nativeExtents=[{Off:1048576 Len:262144 Zero:true} {Off:3145728 Len:262144 Zero:true} {Off:5242880 Len:262144 Zero:false}] logical=16777216 source retired
+--- PASS: TestBacklogNativeHostExtentImport3918 (0.71s)
+PASS
