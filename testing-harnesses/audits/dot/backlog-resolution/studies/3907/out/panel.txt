@@ -1,0 +1,52 @@
+=== RUN   TestBacklogNativeVolumeProofState3907
+=== RUN   TestBacklogNativeVolumeProofState3907/ordinary
+    regression_test.go:117: actual ordinary gen=2 requested=72202 wire=17066 dataSpansBytes=25188 zeroSpansBytes=20369 holeBytes=25711
+    regression_test.go:117: actual ordinary gen=3 requested=72202 wire=17071 dataSpansBytes=20580 zeroSpansBytes=20369 holeBytes=30319
+=== RUN   TestBacklogNativeVolumeProofState3907/sparse-unaligned
+    regression_test.go:117: actual sparse-unaligned gen=2 requested=993802 wire=262895 dataSpansBytes=393728 zeroSpansBytes=266240 holeBytes=333023
+    regression_test.go:117: actual sparse-unaligned gen=3 requested=993802 wire=197293 dataSpansBytes=327680 zeroSpansBytes=266240 holeBytes=399071
+--- PASS: TestBacklogNativeVolumeProofState3907 (0.34s)
+    --- PASS: TestBacklogNativeVolumeProofState3907/ordinary (0.07s)
+    --- PASS: TestBacklogNativeVolumeProofState3907/sparse-unaligned (0.08s)
+=== RUN   TestBacklogNativeExplicitVolumeProof3894
+=== RUN   TestBacklogNativeExplicitVolumeProof3894/source-64MiB
+    stock_oracle_test.go:148: source-64MiB gen=2 runs=0 mode=clustered requested=107520 wire=41290
+    stock_oracle_test.go:148: source-64MiB gen=2 runs=0 mode=fragmented requested=107520 wire=873606
+    stock_oracle_test.go:148: source-64MiB gen=2 runs=0 mode=holes requested=107520 wire=41290
+    stock_oracle_test.go:148: source-64MiB gen=2 runs=0 mode=wide requested=3154944 wire=1579090
+    stock_oracle_test.go:148: source-64MiB gen=2 runs=0 mode=EOF requested=1216 wire=493
+    stock_oracle_test.go:148: source-64MiB gen=6 runs=2 mode=clustered requested=107520 wire=45753
+    stock_oracle_test.go:148: source-64MiB gen=6 runs=2 mode=fragmented requested=107520 wire=890465
+    stock_oracle_test.go:148: source-64MiB gen=6 runs=2 mode=holes requested=107520 wire=45753
+    stock_oracle_test.go:148: source-64MiB gen=6 runs=2 mode=wide requested=3154944 wire=1595949
+    stock_oracle_test.go:148: source-64MiB gen=6 runs=2 mode=EOF requested=1216 wire=824
+    stock_oracle_test.go:187: source-64MiB exact native offline envelopes=10, source retired
+=== RUN   TestBacklogNativeExplicitVolumeProof3894/source-3TiB
+    stock_oracle_test.go:148: source-3TiB gen=2 runs=0 mode=clustered requested=107520 wire=45568
+    stock_oracle_test.go:148: source-3TiB gen=2 runs=0 mode=fragmented requested=107520 wire=877884
+    stock_oracle_test.go:148: source-3TiB gen=2 runs=0 mode=holes requested=107520 wire=45568
+    stock_oracle_test.go:148: source-3TiB gen=2 runs=0 mode=wide requested=3154944 wire=1583368
+    stock_oracle_test.go:148: source-3TiB gen=2 runs=0 mode=EOF requested=1216 wire=8300
+    stock_oracle_test.go:148: source-3TiB gen=6 runs=2 mode=clustered requested=107520 wire=50039
+    stock_oracle_test.go:148: source-3TiB gen=6 runs=2 mode=fragmented requested=107520 wire=894751
+    stock_oracle_test.go:148: source-3TiB gen=6 runs=2 mode=holes requested=107520 wire=50039
+    stock_oracle_test.go:148: source-3TiB gen=6 runs=2 mode=wide requested=3154944 wire=1600235
+    stock_oracle_test.go:148: source-3TiB gen=6 runs=2 mode=EOF requested=1216 wire=8639
+    stock_oracle_test.go:187: source-3TiB exact native offline envelopes=10, source retired
+=== RUN   TestBacklogNativeExplicitVolumeProof3894/source-64KiB-block
+    stock_oracle_test.go:148: source-64KiB-block gen=2 runs=0 mode=clustered requested=107520 wire=68461
+    stock_oracle_test.go:148: source-64KiB-block gen=2 runs=0 mode=fragmented requested=107520 wire=1576617
+    stock_oracle_test.go:148: source-64KiB-block gen=2 runs=0 mode=holes requested=107520 wire=68461
+    stock_oracle_test.go:148: source-64KiB-block gen=2 runs=0 mode=wide requested=3154944 wire=1576617
+    stock_oracle_test.go:148: source-64KiB-block gen=2 runs=0 mode=EOF requested=1216 wire=2521
+    stock_oracle_test.go:148: source-64KiB-block gen=6 runs=1 mode=clustered requested=107520 wire=68786
+    stock_oracle_test.go:148: source-64KiB-block gen=6 runs=1 mode=fragmented requested=107520 wire=1576942
+    stock_oracle_test.go:148: source-64KiB-block gen=6 runs=1 mode=holes requested=107520 wire=68786
+    stock_oracle_test.go:148: source-64KiB-block gen=6 runs=1 mode=wide requested=3154944 wire=1576942
+    stock_oracle_test.go:148: source-64KiB-block gen=6 runs=1 mode=EOF requested=1216 wire=2846
+    stock_oracle_test.go:187: source-64KiB-block exact native offline envelopes=10, source retired
+--- PASS: TestBacklogNativeExplicitVolumeProof3894 (1.02s)
+    --- PASS: TestBacklogNativeExplicitVolumeProof3894/source-64MiB (0.42s)
+    --- PASS: TestBacklogNativeExplicitVolumeProof3894/source-3TiB (0.24s)
+    --- PASS: TestBacklogNativeExplicitVolumeProof3894/source-64KiB-block (0.27s)
+PASS
