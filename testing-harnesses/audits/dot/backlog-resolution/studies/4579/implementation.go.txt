@@ -1,0 +1,26 @@
+// apfsComposeReader is a bounded ReaderAt view of an already held immutable
+// native source; it does not resolve another path or access host files.
+type apfsComposeReader struct{ctx context.Context;in *composeInput}
+func(r apfsComposeReader)ReadAt(p []byte,off int64)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e};if off<0||off>r.in.size{return 0,fmt.Errorf("APFS import: source offset")};n:=min(int64(len(p)),r.in.size-off);if n==0{if len(p)==0{return 0,nil};return 0,io.EOF};rd:=r.in.open(off,n);k,e:=io.ReadFull(rd,p[:n]);closeErr:=rd.Close();if e!=nil{return k,e};if closeErr!=nil{return k,closeErr};if n<int64(len(p)){return k,io.EOF};return k,nil
+}
+// FileTreeImportAPFSAt promotes a selected retained, original APFS checkpoint
+// into a new typed native file tree. Original source identity and all value
+// receipts are verified; the input is not mounted or modified. Native xattrs
+// retain exact bytes, including original resource fork and symlink metadata.
+func(s *Store) FileTreeImportAPFSAt(ctx context.Context,src ComposeSource,expected [32]byte,xid uint64,maxSource,maxMeta,maxLogical,pageBytes int64,maxEntries,maxRows,maxPages,maxDepth int)(*FileTreeRoot,error){
+ fail:=func(msg string)(*FileTreeRoot,error){return nil,fmt.Errorf("APFS tree import: %s",msg)}
+ if src.Tree==""||src.Generation==0||src.Commitment==""||src.Path==""||src.Tar||src.Bucket!=""||src.Volume!=""||src.Snapshot!=""||expected==([32]byte{})||xid==0{return fail("explicit immutable source and checkpoint")}
+ defer s.beginOp()();defer s.maintTouch();x:=s.rootSources();defer x.held.close();in,e:=x.open(src);if e!=nil{return nil,e};reader:=apfsComposeReader{ctx,in}
+ d,e:=BuildAPFSCheckpointDirectoryAt(ctx,reader,in.size,expected,xid,maxSource,maxMeta,maxEntries,maxRows,maxEntries,maxEntries);if e!=nil{return nil,e};fs,e:=BuildAPFSSingleLeafDirectory(ctx,reader,d,maxMeta-d.MetadataBytes,maxLogical,pageBytes,maxEntries,maxRows,maxPages,maxDepth);if e!=nil{return nil,e}
+ w,e:=s.fileTreeNew();if e!=nil{return nil,e};defer w.Close();seen:=map[uint64]bool{}
+ for _,v:=range fs.Rows{if e:=ctx.Err();e!=nil{return nil,e};mode:=fmt.Sprintf("%04o",v.Mode&0xfff);if seen[v.Inode]{return fail("repeated source inode outside qualified profile")};seen[v.Inode]=true
+  switch v.Mode&0xf000{
+  case 0x4000:if v.Path=="/"{e=w.Apply(&FileTreeOp{Op:"setattr",Path:v.Path,Mode:mode})}else{e=w.Apply(&FileTreeOp{Op:"mkdir",Path:v.Path,Mode:mode})}
+  case 0x8000:if v.Value==nil||v.Value.Embedded||v.Value.SHA==([32]byte{}){return fail("regular value receipt")};ranges:=make([]RootRange,0,len(v.Value.Pages));var at int64;for _,p:=range v.Value.Pages{if p.Logical!=at||p.Bytes<=0||p.Bytes>v.Value.Size-at||p.Offset<0||p.Offset>in.size||p.Bytes>in.size-p.Offset{return fail("physical range coverage")};at+=p.Bytes;n:=p.Bytes;ranges=append(ranges,RootRange{From:&src,Offset:p.Offset,Length:&n})};if at!=v.Value.Size{return fail("regular value coverage")};e=w.Apply(&FileTreeOp{Op:"compose",Path:v.Path,Mode:mode,Ranges:ranges,SHA256:hex.EncodeToString(v.Value.SHA[:])})
+  case 0xa000:var raw []byte;for _,a:=range v.Xattrs{if a.Name=="com.apple.fs.symlink"{if a.Value.Size<=0||a.Value.Size>int64(ftMaxTarget)+1{return fail("symlink value budget")};raw,e=ReadAPFSValueRange(ctx,reader,fs,&a.Value,0,a.Value.Size,a.Value.Size,a.Value.Size);if e!=nil{return nil,e}}};if len(raw)==0{return fail("symlink target proof")};if raw[len(raw)-1]==0{raw=raw[:len(raw)-1]};if len(raw)==0||bytes.IndexByte(raw,0)>=0{return fail("symlink target representation")};e=w.Apply(&FileTreeOp{Op:"symlink",Path:v.Path,TargetRaw:raw});if e==nil{e=w.Apply(&FileTreeOp{Op:"setattr",Path:v.Path,Mode:mode})}
+  default:return fail("unsupported source inode type")
+  };if e!=nil{return nil,e}
+  for _,a:=range v.Xattrs{if !ftXattrNameOK(a.Name)||a.Value.Size<0||a.Value.Size>ftMaxXattr{return fail("native xattr representation")};raw,e:=ReadAPFSValueRange(ctx,reader,fs,&a.Value,0,a.Value.Size,a.Value.Size,a.Value.Size);if e!=nil{return nil,e};if sha256.Sum256(raw)!=a.Value.SHA{return fail("xattr value proof")};if e=w.Apply(&FileTreeOp{Op:"setxattr",Path:v.Path,Name:a.Name,Data:raw});e!=nil{return nil,e}}
+ };if e:=ctx.Err();e!=nil{return nil,e};return w.Commit()
+}
