@@ -1,0 +1,2 @@
+# Independent exact actual atomic Nbit
+All256 actual physical bodies independently restore exact external file-type raw bytes and encode exact original stream, including64 full-width atomic no-op bodies, 1-bit precision/nonzero offsets and signed raw bits. Packed extent floor(bits/8)+1, strict terminal padding. Historical original Nbit controls independently reproduced in4495. Scope simple atomic local metadata, no arbitrary compound/array recursive trees.

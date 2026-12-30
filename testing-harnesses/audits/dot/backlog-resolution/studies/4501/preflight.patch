@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342484,6 +342484,7 @@
+  for i,f:=range filters{if mask&(uint32(1)<<uint(i))!=0{continue};switch f.ID{case 1:if len(f.Parameters)!=1||f.Parameters[0]>9||deflate!=0{return nil,fmt.Errorf("HDF5 standard: deflate profile")};deflate++
+  case 2:if len(f.Parameters)!=1||f.Parameters[0]==0||uint64(f.Parameters[0])>uint64(math.MaxInt){return nil,fmt.Errorf("HDF5 standard: shuffle profile")}
+  case 3:if len(f.Parameters)!=0{return nil,fmt.Errorf("HDF5 standard: checksum profile")}
++ case 5:if _,e:=hdf5AtomicNBitProfile(f.Parameters);e!=nil{return nil,e}
+  case 6:if _,e:=hdf5ScaleIntegerProfile(f.Parameters);e!=nil{return nil,e}
+  default:return nil,fmt.Errorf("HDF5 standard: unsupported active filter")};stages=append(stages,f)}
+  return stages,nil
+@@ -342499,6 +342500,7 @@
+  for i:=len(stages)-1;i>=0;i--{if e:=ctx.Err();e!=nil{return nil,nil,e};f:=stages[i];switch f.ID{
+   case 3:if len(v)<5{return fail("checksum extent")};h,e:=hdf5StandardFletcher(ctx,v[:len(v)-4]);if e!=nil{return nil,nil,e};if !bytes.Equal(h[:],v[len(v)-4:]){return fail("checksum proof")};v=v[:len(v)-4]
+   case 2:if int64(len(v))>work{return fail("shuffle work")};v,e=hdf5StandardShuffle(ctx,v,int(f.Parameters[0]),true);if e!=nil{return nil,nil,e}
++  case 5:v,e=hdf5AtomicNBitDecode(ctx,v,f.Parameters,min(maxIntermediate,work));if e!=nil{return nil,nil,e}
+   case 6:v,e=hdf5ScaleIntegerDecode(ctx,v,f.Parameters,min(maxIntermediate,work));if e!=nil{return nil,nil,e}
+   case 1:if int64(len(v))>work{return fail("artifact work")};artifact=append([]byte(nil),v...);work-=int64(len(v));v,e=hdf5StandardZlib(ctx,v,min(maxIntermediate,work));if e!=nil{return nil,nil,e}
+   };if int64(len(v))>work||int64(len(v))>maxIntermediate{return fail("stage work")};work-=int64(len(v))
+@@ -342515,6 +342517,7 @@
+  for _,f:=range stages{if e:=ctx.Err();e!=nil{return nil,e};switch f.ID{
+   case 2:if int64(len(v))>work{return fail("shuffle work")};v,e=hdf5StandardShuffle(ctx,v,int(f.Parameters[0]),false);if e!=nil{return nil,e}
+   case 3:if len(v)==0||len(v)>math.MaxInt-4||int64(len(v))+4>maxIntermediate||int64(len(v))+4>work{return fail("checksum budget")};h,e:=hdf5StandardFletcher(ctx,v);if e!=nil{return nil,e};v=append(v,h[:]...)
++  case 5:v,e=hdf5AtomicNBitEncode(ctx,v,f.Parameters,min(maxIntermediate,work));if e!=nil{return nil,e}
+   case 6:v,e=hdf5ScaleIntegerEncode(ctx,v,f.Parameters,min(maxIntermediate,work));if e!=nil{return nil,e}
+   case 1:if len(artifact)==0||int64(len(artifact))>maxIntermediate||int64(len(artifact))>work{return fail("artifact budget")};decoded,e:=hdf5StandardZlib(ctx,artifact,min(int64(len(v)),work));if e!=nil{return nil,e};if !bytes.Equal(decoded,v){return fail("artifact logical proof")};work-=int64(len(decoded));v=append([]byte(nil),artifact...);used=true
+   };if int64(len(v))>maxIntermediate||int64(len(v))>work{return fail("stage work")};work-=int64(len(v))
+@@ -342562,3 +342565,25 @@
+  fullBase:=base;if p.sign!=0&&base&p.sign!=0{fullBase|=^p.mask};binary.LittleEndian.PutUint64(out[5:],fullBase);mask:=(uint64(1)<<uint(nb))-1;var at int64
+  for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};k:=i*int64(p.elem);v:=hdf5ScaleWord(raw[k:k+int64(p.elem)],p.little);code:=mask;if !p.hasFill||v!=p.fill{x:=v^p.sign;if x<lo{return fail("minimum range")};code=x-lo;if code>mask||p.hasFill&&code==mask{return fail("residual range")}};hdf5ScaleWriteBits(body,&at,code,nb)};return out,nil
+ }
++
++// HDF5 atomic Nbit local parameters describe stored bit precision/offset,
++// not application numeric signedness. Array/compound trees need separate
++// qualified parsers; an explicit full-width atomic no-op stays opaque.
++type hdf5AtomicNBit struct{count int64;elem,precision,offset int;little,noOp bool}
++func hdf5AtomicNBitProfile(p []uint32)(hdf5AtomicNBit,error){
++ fail:=func()(hdf5AtomicNBit,error){return hdf5AtomicNBit{},fmt.Errorf("HDF5 Nbit: atomic metadata")}
++ if len(p)!=8||p[0]!=8||p[1]>1||p[2]==0||p[3]!=1||(p[4]!=1&&p[4]!=2&&p[4]!=4&&p[4]!=8)||p[5]>1||p[6]==0||p[6]>p[4]*8||p[7]>p[4]*8-p[6]||p[1]==1&&(p[6]!=p[4]*8||p[7]!=0){return fail()}
++ return hdf5AtomicNBit{int64(p[2]),int(p[4]),int(p[6]),int(p[7]),p[5]==0,p[1]==1},nil
++}
++func hdf5AtomicNBitDecode(ctx context.Context,b []byte,params []uint32,maxOutput int64)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 Nbit: %s",s)};p,e:=hdf5AtomicNBitProfile(params);if e!=nil{return nil,e};if maxOutput<0{return fail("budget")}
++ if p.noOp{if int64(len(b))>maxOutput{return fail("no-op extent")};return b,nil}
++ if p.count>maxOutput/int64(p.elem)||p.count>int64(math.MaxInt/p.elem)||int64(len(b))!=p.count*int64(p.precision)/8+1{return fail("packed extent or budget")}
++ raw:=make([]byte,p.count*int64(p.elem));var at int64;for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};x:=hdf5ScaleReadBits(b,&at,p.precision)<<uint(p.offset);k:=i*int64(p.elem);hdf5ScalePut(raw[k:k+int64(p.elem)],x,p.little)}
++ for at<int64(len(b))*8{if hdf5ScaleReadBits(b,&at,1)!=0{return fail("padding bits")}};return raw,nil
++}
++func hdf5AtomicNBitEncode(ctx context.Context,raw []byte,params []uint32,maxOutput int64)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 Nbit: %s",s)};p,e:=hdf5AtomicNBitProfile(params);if e!=nil{return nil,e};if maxOutput<0{return fail("budget")};if p.noOp{if int64(len(raw))>maxOutput{return fail("no-op extent")};return raw,nil}
++ n:=p.count*int64(p.precision)/8+1;if p.count>int64(math.MaxInt/p.elem)||int64(len(raw))!=p.count*int64(p.elem)||n>maxOutput||n>int64(math.MaxInt){return fail("raw extent or budget")};out:=make([]byte,n);mask:=uint64(math.MaxUint64);if p.precision<64{mask=(uint64(1)<<uint(p.precision))-1};var at int64
++ for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};k:=i*int64(p.elem);v:=hdf5ScaleWord(raw[k:k+int64(p.elem)],p.little);if v&^(mask<<uint(p.offset))!=0{return fail("nonrepresented raw bits")};hdf5ScaleWriteBits(out,&at,(v>>uint(p.offset))&mask,p.precision)};return out,nil
++}

@@ -1,0 +1,2 @@
+# Exact original legacy layout v1 support
+Independent parser extends only the historical layout v1/v2 address and dimension header geometry; actual old v1 source files deflate.h5, test_filters_be.h5, test_filters_le.h5 now exact original metadata and stored chunk extent. All26 original actual datasets102 physical original chunks verified; no arbitrary shared/continuation/old offset-size support claim. Historical primary format spec https://support.hdfgroup.org/documentation/hdf5/latest/_f_m_t4.html .

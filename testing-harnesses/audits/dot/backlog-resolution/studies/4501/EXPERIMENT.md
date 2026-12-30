@@ -1,0 +1,2 @@
+# Independent native atomic Nbit ordered stage
+Exact4492-only dependency. Original atomic local metadata, 8/16/32/64 precision and offset, physical byte order, zero padding and no-op full-width stage retained; forward refuses nonrepresented raw value bits to avoid false losslessness. Extracted256 actual derived edge controls and12 original upstream Nbit bodies,64 no-op,17,052 original wireB. Prior standard and integer-scale exact regression retained. Conditional native; compound/array and mixed SZIP pipeline separately researched; no arbitrary filter execution.

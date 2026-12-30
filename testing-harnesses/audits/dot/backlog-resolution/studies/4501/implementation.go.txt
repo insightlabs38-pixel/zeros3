@@ -1,0 +1,21 @@
+// HDF5 atomic Nbit local parameters describe stored bit precision/offset,
+// not application numeric signedness. Array/compound trees need separate
+// qualified parsers; an explicit full-width atomic no-op stays opaque.
+type hdf5AtomicNBit struct{count int64;elem,precision,offset int;little,noOp bool}
+func hdf5AtomicNBitProfile(p []uint32)(hdf5AtomicNBit,error){
+ fail:=func()(hdf5AtomicNBit,error){return hdf5AtomicNBit{},fmt.Errorf("HDF5 Nbit: atomic metadata")}
+ if len(p)!=8||p[0]!=8||p[1]>1||p[2]==0||p[3]!=1||(p[4]!=1&&p[4]!=2&&p[4]!=4&&p[4]!=8)||p[5]>1||p[6]==0||p[6]>p[4]*8||p[7]>p[4]*8-p[6]||p[1]==1&&(p[6]!=p[4]*8||p[7]!=0){return fail()}
+ return hdf5AtomicNBit{int64(p[2]),int(p[4]),int(p[6]),int(p[7]),p[5]==0,p[1]==1},nil
+}
+func hdf5AtomicNBitDecode(ctx context.Context,b []byte,params []uint32,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 Nbit: %s",s)};p,e:=hdf5AtomicNBitProfile(params);if e!=nil{return nil,e};if maxOutput<0{return fail("budget")}
+ if p.noOp{if int64(len(b))>maxOutput{return fail("no-op extent")};return b,nil}
+ if p.count>maxOutput/int64(p.elem)||p.count>int64(math.MaxInt/p.elem)||int64(len(b))!=p.count*int64(p.precision)/8+1{return fail("packed extent or budget")}
+ raw:=make([]byte,p.count*int64(p.elem));var at int64;for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};x:=hdf5ScaleReadBits(b,&at,p.precision)<<uint(p.offset);k:=i*int64(p.elem);hdf5ScalePut(raw[k:k+int64(p.elem)],x,p.little)}
+ for at<int64(len(b))*8{if hdf5ScaleReadBits(b,&at,1)!=0{return fail("padding bits")}};return raw,nil
+}
+func hdf5AtomicNBitEncode(ctx context.Context,raw []byte,params []uint32,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 Nbit: %s",s)};p,e:=hdf5AtomicNBitProfile(params);if e!=nil{return nil,e};if maxOutput<0{return fail("budget")};if p.noOp{if int64(len(raw))>maxOutput{return fail("no-op extent")};return raw,nil}
+ n:=p.count*int64(p.precision)/8+1;if p.count>int64(math.MaxInt/p.elem)||int64(len(raw))!=p.count*int64(p.elem)||n>maxOutput||n>int64(math.MaxInt){return fail("raw extent or budget")};out:=make([]byte,n);mask:=uint64(math.MaxUint64);if p.precision<64{mask=(uint64(1)<<uint(p.precision))-1};var at int64
+ for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};k:=i*int64(p.elem);v:=hdf5ScaleWord(raw[k:k+int64(p.elem)],p.little);if v&^(mask<<uint(p.offset))!=0{return fail("nonrepresented raw bits")};hdf5ScaleWriteBits(out,&at,(v>>uint(p.offset))&mask,p.precision)};return out,nil
+}

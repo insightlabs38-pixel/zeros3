@@ -1,0 +1,2 @@
+# Actual HDF5 atomic Nbit precision and offset source controls
+64 actual HDF5 files256 original physical chunks10,416B. Signed/unsigned8/16/32/64 file types, both byte orders, precision one bit, nonzero offset, full-width no-op, explicit pad-zero and pad-one declared dtype. Actual original HDF5 logical numeric bytes and physical file-type bytes independently read; exact complete file replay. Stored Nbit restores unrepresented pad bits as zero under this actual producer, even when dataset datatype declared pad-one; no assertion supplied input padding preserved.

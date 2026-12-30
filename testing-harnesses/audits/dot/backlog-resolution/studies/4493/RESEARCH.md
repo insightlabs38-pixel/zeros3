@@ -1,0 +1,2 @@
+# Original upstream valid HDF5 filter fixtures
+Ten actual unmodified HDFGroup public valid historical filter files, individually pinned Git blob and complete SHA against commit0419178bd240309d97c35796720984a731d0feab; no malformed/adversarial corpus. Original deflate, shuffle, Fletcher, Nbit, SZIP, scale-offset and mixed filter samples. One original h5stat_filters duplicate also exists under another repo filename, counted only once. Complete exact acquisition replay.

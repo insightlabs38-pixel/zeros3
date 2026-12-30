@@ -1,0 +1,2 @@
+# Independent native historical original HDF5 v1/v2 layout extension
+Exact4486-only dependency. Historical chunk layout v1/v2 address at8 and dimensions at16, reserved fields checked, shared rank-aware original physical directory. Extracted actual ten original upstream valid files26 datasets102 exact stored original extents36,766B, including three actual old v1 datasets and unknown filter405 physical metadata (opaque, no execution). Original 4486 generic actual pipeline holdout retained. Conditional native, no arbitrary old HDF5 layout or decoder claim.
