@@ -1,0 +1,18 @@
+=== RUN   TestNTFSStreamCatalog4581
+    regression_test.go:9: catalog inventory 4544 sparse/source.ntfs 5 7 1
+--- FAIL: TestNTFSStreamCatalog4581 (2.13s)
+=== RUN   TestNTFSSelected4546
+    prior_test.go:23: actual files=5 streams=29 logical=6542416 resident=18 exact selected queries=600 physical=1786849
+--- PASS: TestNTFSSelected4546 (0.76s)
+=== RUN   TestNTFSRootIndex4549
+    prior_test.go:41: actual root dirs=6 names=406 nodes=45 extension records=1 depth=2
+--- PASS: TestNTFSRootIndex4549 (1.20s)
+=== RUN   TestNTFSAttributeList4552
+    prior_test.go:52: actual volumes=2 streams=118 ext records=60 logical=111396
+--- PASS: TestNTFSAttributeList4552 (0.48s)
+=== RUN   TestNTFSDirectoryTree4556
+    tree_test.go:14: actual public filesystems=3 directories=6 ordinary entries=16 linked names=2 opaque=3 selected logical bytes=689
+--- PASS: TestNTFSDirectoryTree4556 (0.12s)
+FAIL
+FAIL	command-line-arguments	4.704s
+FAIL

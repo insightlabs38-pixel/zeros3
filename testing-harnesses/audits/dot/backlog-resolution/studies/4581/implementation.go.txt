@@ -1,0 +1,6 @@
+// BuildNTFSStreamCatalog binds every ordinary leaf's default and named data
+// streams to a unique source inode and its verified namespace. Hardlinks
+// share stream receipts. Special entries remain explicit opaque tree rows.
+func BuildNTFSStreamCatalog(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxMeta,maxLogical,pageBytes,maxIndexBlock int64,maxAttrs,maxRuns,maxDirs,maxNodes,maxEntries,maxDepth,maxIndexDepth,maxStreams,maxPages int)(*NTFSDirectoryTree,error){
+ if maxStreams<=0||maxPages<=0||maxLogical<0||pageBytes<=0{return nil,fmt.Errorf("NTFS tree catalog: stream budget")};d,e:=ntfsSelectedOpenMFT(ctx,r,size,expected,maxSource,maxMeta,maxAttrs,maxRuns);if e!=nil{return nil,e};tree,e:=ntfsBuildDirectoryTree(ctx,r,d,maxMeta,maxIndexBlock,maxAttrs,maxRuns,maxDirs,maxNodes,maxEntries,maxDepth,maxIndexDepth,maxStreams);if e!=nil{return nil,e};_,e=ntfsSelectedBuildStreams(ctx,r,d,tree.StreamSelectors,maxMeta,maxLogical,pageBytes,maxStreams,maxAttrs,maxRuns,maxPages);if e!=nil{return nil,e};return tree,nil
+}

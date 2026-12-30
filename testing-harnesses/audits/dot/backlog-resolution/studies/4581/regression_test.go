@@ -1,0 +1,15 @@
+package main
+import("context";"crypto/sha256";"encoding/hex";"encoding/json";"io";"os";"path/filepath";"testing";"strings")
+type ntfs4581Count struct{r io.ReaderAt;read int64}
+func(n *ntfs4581Count)ReadAt(p []byte,o int64)(int,error){k,e:=n.r.ReadAt(p,o);n.read+=int64(k);return k,e}
+func TestNTFSStreamCatalog4581(t *testing.T){
+ type stream struct{Inode,Parent uint64;Path,Name,SHA string;Size int64};var m struct{Rows []struct{Set,File,FileSHA string;Entries,Opaque int;Streams []stream}};raw,e:=os.ReadFile("/tmp/zs-resume/studies/4580/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(raw,&m);e!=nil{t.Fatal(e)}
+ id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);if e!=nil||len(b)!=32{t.Fatal("digest")};return [32]byte(b)};ctx:=context.Background();var total,oldRead,newRead int64;var streams,volumes,opaque int
+ for _,q:=range m.Rows{env:="ZS"+q.Set+"_INPUT";if q.Set=="public"{env="ZS4553_INPUT"};f,e:=os.Open(filepath.Join(os.Getenv(env),q.File));if e!=nil{t.Fatal(e)};st,e:=f.Stat();if e!=nil{t.Fatal(e)};wh:=id(q.FileSHA);a:=&ntfs4581Count{r:f}
+  tree,e:=BuildNTFSStreamCatalog(ctx,a,st.Size(),wh,st.Size(),8<<20,16<<20,4096,1<<20,10000,10000,1000,1000,10000,20,20,10000,10000);if e!=nil{t.Fatal(q.Set,q.File,e)};newRead+=a.read;if len(tree.Entries)!=q.Entries||len(tree.Physical.Streams)!=len(q.Streams)||len(tree.StreamSelectors)!=len(q.Streams){t.Fatal("catalog inventory",q.Set,q.File,len(tree.Entries),len(tree.Physical.Streams),len(q.Streams))}
+  type key struct{inode uint64;name string};want:=map[key]stream{};for _,s:=range q.Streams{want[key{s.Inode,s.Name}]=s};for _,v:=range tree.Entries{if v.SpecialOpaque{opaque++}}
+  for i,p:=range tree.Physical.Streams{v,ok:=want[key{p.Selector.Inode,p.Selector.Stream}];if !ok||p.Size!=v.Size||p.Selector.Parent!=v.Parent||p.Selector.Name!=v.Path[strings.LastIndex(v.Path,"/")+1:]{t.Fatal("stream identity",q.Set,q.File,i)};z,e:=ReadNTFSSelectedRange(ctx,f,tree.Physical,i,0,p.Size,p.Size,16<<20);if e!=nil||sha256.Sum256(z)!=id(v.SHA){t.Fatal("stream proof",v.Name,e)};total+=p.Size;streams++}
+  b:=&ntfs4581Count{r:f};_,e=BuildNTFSDirectoryTree(ctx,b,st.Size(),wh,st.Size(),8<<20,1<<20,10000,10000,1000,1000,10000,20,20);if e!=nil{t.Fatal(e)};_,e=BuildNTFSSelectedDirectory(ctx,b,st.Size(),wh,tree.StreamSelectors,st.Size(),8<<20,16<<20,4096,10000,10000,10000,10000);if e!=nil{t.Fatal(e)};if b.read-a.read<st.Size(){t.Fatal("source proof not reused",q.Set,b.read,a.read)};oldRead+=b.read;if q.Set=="4550"&&volumes==8{if bad,e:=BuildNTFSStreamCatalog(ctx,f,st.Size(),wh,st.Size(),8<<20,16<<20,4096,1<<20,10000,10000,1000,1000,10000,20,20,len(q.Streams)-1,10000);e==nil||bad!=nil{t.Fatal("stream count budget")}};volumes++;f.Close()
+ }
+ if volumes!=10||streams!=162||total!=7241300||opaque!=3{t.Fatal("inventory",volumes,streams,total,opaque)};t.Logf("actual original volumes=%d unique streams=%d logical bytes=%d explicit opaque rows=%d separate proof bytes=%d shared proof bytes=%d",volumes,streams,total,opaque,oldRead,newRead)
+}

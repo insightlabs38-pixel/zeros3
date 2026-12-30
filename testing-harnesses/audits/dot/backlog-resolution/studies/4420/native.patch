@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24,6 +24,7 @@
+ 	"cmp"
+ 	"compress/flate"
+ 	"compress/gzip"
++	"compress/zlib"
+ 	"container/heap"
+ 	"container/list"
+ 	"context"
+@@ -342172,3 +342173,68 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// GRIBPNGParams are original qualified GRIB2 PNG image sample semantics,
++// separate from physical chunk/filter/zlib framing. RGB(A) components are
++// raw bytes of a large integer, not colors to premultiply or convert.
++type GRIBPNGParams struct{ Count int64; Width,BinaryScale,DecimalScale int; Reference float64 }
++type GRIBPNGValues struct{ Codes []uint32; Values []float64; Filters []byte; ImageWidth,ImageHeight,Depth,Color int }
++func gribPNGPaeth(a,b,c int)int{p:=a+b-c;abs:=func(x int)int{if x<0{return -x};return x};pa,pb,pc:=abs(p-a),abs(p-b),abs(p-c);if pa<=pb&&pa<=pc{return a};if pb<=pc{return b};return c}
++func gribPNGFilter(k,a,b,c int)int{switch k{case 1:return a;case 2:return b;case 3:return (a+b)/2;case 4:return gribPNGPaeth(a,b,c)};return 0}
++// DecodeExactGRIBPNG validates original physical PNG bytes and raw decoded
++// image row/filter identity, then exact quantized and scaled value identities.
++// It avoids image color conversions, validates zlib stream termination and
++// explicit input/output/scratch budgets. Interlaced/palette modes are opaque.
++func DecodeExactGRIBPNG(ctx context.Context,wire []byte,p GRIBPNGParams,wireSHA,codeSHA,valueSHA,rawSHA,filteredSHA [32]byte,maxWire,maxOutput,maxScratch int64)(GRIBPNGValues,error){
++ fail:=func(s string)(GRIBPNGValues,error){return GRIBPNGValues{},fmt.Errorf("GRIB PNG: %s",s)}
++ if e:=ctx.Err();e!=nil{return GRIBPNGValues{},e}
++ if maxWire<0||maxOutput<0||maxScratch<0||int64(len(wire))>maxWire||len(wire)<8||string(wire[:8])!="\x89PNG\r\n\x1a\n"||p.Count<=0||p.Count>int64(math.MaxInt/12)||p.Width<1||p.Width>32||p.BinaryScale< -32767||p.BinaryScale>32767||p.DecimalScale< -32767||p.DecimalScale>32767||math.IsNaN(p.Reference)||math.IsInf(p.Reference,0)||wireSHA==([32]byte{})||codeSHA==([32]byte{})||valueSHA==([32]byte{})||rawSHA==([32]byte{})||filteredSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA{return fail("source/profile/budget")}
++ factor:=math.Pow10(-p.DecimalScale);if factor==0||math.IsInf(factor,0){return fail("decimal scale")}
++ var width,height,rowBytes,bpp int64;var depth,color,channels int;var idatBytes int64;chunks:=make([][]byte,0,8);seenHead,seenData,endedData,seenEnd:=false,false,false,false
++ for at:=8;at<len(wire);{
++  if e:=ctx.Err();e!=nil{return GRIBPNGValues{},e};if len(wire)-at<12{return fail("chunk framing")};n:=int64(binary.BigEndian.Uint32(wire[at:]));if n>int64(len(wire)-at-12){return fail("chunk extent")};next:=at+12+int(n);kind:=wire[at+4:at+8];data:=wire[at+8:next-4]
++  if crc32.ChecksumIEEE(wire[at+4:next-4])!=binary.BigEndian.Uint32(wire[next-4:next]){return fail("chunk CRC")}
++  for _,v:=range kind{if !(v>='A'&&v<='Z'||v>='a'&&v<='z'){return fail("chunk name")}};if kind[2]>='a'&&kind[2]<='z'{return fail("reserved chunk bit")}
++  if !seenHead&&string(kind)!="IHDR"{return fail("first chunk")}
++  switch string(kind){
++  case "IHDR":
++   if seenHead||n!=13{return fail("IHDR")};seenHead=true
++   width=int64(binary.BigEndian.Uint32(data[:4]));height=int64(binary.BigEndian.Uint32(data[4:8]));depth,color=int(data[8]),int(data[9]);if width<=0||height<=0||height>p.Count||width>p.Count/height||width*height!=p.Count||data[10]!=0||data[11]!=0||data[12]!=0{return fail("image geometry")}
++   if color==0&&(depth==1||depth==2||depth==4||depth==8||depth==16){channels=1}else if color==2&&depth==8{channels=3}else if color==6&&depth==8{channels=4}else{return fail("color/depth profile")}
++   if channels*depth<p.Width||width>(math.MaxInt64-7)/int64(channels*depth){return fail("sample width")};rowBytes=(width*int64(channels*depth)+7)/8;bpp=max(int64(1),(int64(channels*depth)+7)/8)
++  case "IDAT":
++   if !seenHead||endedData||n>maxScratch-idatBytes{return fail("IDAT ordering or budget")};seenData=true;idatBytes+=n
++   // Slice descriptors are charged separately from compressed bytes.
++   if int64(len(chunks))>=maxScratch/32{return fail("chunk index budget")};chunks=append(chunks,data)
++  case "IEND":
++   if !seenData||n!=0||next!=len(wire){return fail("IEND")};seenEnd=true
++  default:
++   if kind[0]>='A'&&kind[0]<='Z'{return fail("unsupported critical chunk")}
++   if seenData{endedData=true}
++  }
++  at=next
++ }
++ if !seenEnd||height>maxOutput||p.Count>(maxOutput-height)/12||rowBytes>int64(math.MaxInt-1)||rowBytes>(math.MaxInt64-1)/3{return fail("output extent")}
++ scratchNeed:=3*rowBytes+1;indexBytes:=int64(len(chunks))*32
++ if idatBytes>int64(math.MaxInt)||maxScratch<65536||indexBytes>maxScratch-65536||idatBytes>maxScratch-65536-indexBytes||scratchNeed>maxScratch-65536-indexBytes-idatBytes{return fail("scratch budget")}
++ packed:=make([]byte,0,int(idatBytes));for _,c:=range chunks{packed=append(packed,c...)}
++ br:=bytes.NewReader(packed);zr,e:=zlib.NewReader(br);if e!=nil{return GRIBPNGValues{},e};defer zr.Close()
++ out:=GRIBPNGValues{Codes:make([]uint32,int(p.Count)),Values:make([]float64,int(p.Count)),Filters:make([]byte,int(height)),ImageWidth:int(width),ImageHeight:int(height),Depth:depth,Color:color}
++ prev,row:=make([]byte,int(rowBytes)),make([]byte,int(rowBytes));filtered:=make([]byte,int(rowBytes)+1);rh,fh,ch,vh:=sha256.New(),sha256.New(),sha256.New(),sha256.New();var tmp [8]byte;at:=0
++ for y:=0;y<int(height);y++{
++  if e:=ctx.Err();e!=nil{return GRIBPNGValues{},e};if _,e:=io.ReadFull(zr,filtered);e!=nil{return GRIBPNGValues{},e};fh.Write(filtered);k:=int(filtered[0]);if k>4{return fail("filter")};out.Filters[y]=filtered[0]
++  for j,x:=range filtered[1:]{a,b,c:=0,int(prev[j]),0;if int64(j)>=bpp{a=int(row[j-int(bpp)]);c=int(prev[j-int(bpp)])};row[j]=byte(int(x)+gribPNGFilter(k,a,b,c))}
++  rh.Write(row)
++  for j:=int64(0);j<width;j++{
++   var code uint32
++   if channels==1&&depth<8{bit:=j*int64(depth);code=uint32(row[bit>>3]>>uint(8-int(bit&7)-depth))&uint32((1<<depth)-1)}else{size:=channels*depth/8;off:=int(j)*size;for _,v:=range row[off:off+size]{code=code<<8|uint32(v)}}
++   if p.Width<32&&uint64(code)>=uint64(1)<<uint(p.Width){return fail("quantized code width")}
++   val:=(math.Ldexp(float64(code),p.BinaryScale)+p.Reference)*factor;if math.IsInf(val,0)||math.IsNaN(val){return fail("scaled value")}
++   out.Codes[at]=code;out.Values[at]=val;binary.BigEndian.PutUint32(tmp[:4],code);ch.Write(tmp[:4]);binary.BigEndian.PutUint64(tmp[:],math.Float64bits(val));vh.Write(tmp[:]);at++
++  }
++  prev,row=row,prev
++ }
++ if n,e:=zr.Read(tmp[:1]);n!=0||e!=io.EOF||br.Len()!=0{return fail("exact zlib stream end")}
++ var a,b,c,d [32]byte;copy(a[:],rh.Sum(nil));copy(b[:],fh.Sum(nil));copy(c[:],ch.Sum(nil));copy(d[:],vh.Sum(nil));if a!=rawSHA||b!=filteredSHA||c!=codeSHA||d!=valueSHA||int64(at)!=p.Count{return fail("decoded identity")}
++ return out,nil
++}
