@@ -1,0 +1,12 @@
+package main
+import("bytes";"context";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestDuckDBBitpack4723(t *testing.T){
+ var m struct{Rows []struct{Lane,Profile,File,SourceSHA string;BlockSize int64;Rows []struct{Column,SourceSHA,DecodedSHA string;Count,PhysicalWidth int;Block,Offset,Bytes int64;Groups []struct{Mode byte;Offset,Limit,Bytes int64;Width,Count int;SampleSHA string};Ranges []struct{Offset,Count int;SHA string}}}}
+ b,e:=os.ReadFile("/tmp/zs-resume/studies/4722/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(b,&m);e!=nil{t.Fatal(e)};id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);if e!=nil||len(b)!=32{t.Fatal("source identity")};return [32]byte(b)}
+ ctx:=context.Background();var segments,values,queries,groups int;var selected,baseline int64
+ for _,q:=range m.Rows{root:=os.Getenv("ZS4717_ROOT");if q.Lane=="forced"{root=os.Getenv("ZS4721_ROOT")};z,e:=os.ReadFile(filepath.Join(root,q.File));if e!=nil{t.Fatal(e)}
+ for _,a:=range q.Rows{at:=12288+a.Block*q.BlockSize+8+a.Offset;p:=z[at:at+a.Bytes];r:=bytes.NewReader(p);d,e:=BuildDuckDBBitpackDirectory(ctx,r,a.Bytes,id(a.SourceSHA),a.Count,a.PhysicalWidth,a.Column=="[6, 2]",1<<20,1000000,10000);if e!=nil||len(d.Groups)!=len(a.Groups){t.Fatal(q.Profile,a.Column,e)};v,e:=ReadDuckDBBitpackRange(ctx,r,d,0,a.Count,1<<20,16<<20);if e!=nil||v.SHA!=id(a.DecodedSHA){t.Fatal("full bitpack",q.Profile,a.Column,e)};for j,g:=range a.Groups{x:=d.Groups[j];if x.Mode!=g.Mode||x.Offset!=g.Offset||x.Limit!=g.Limit||x.Used!=g.Bytes||x.Width!=g.Width||x.Count!=g.Count{t.Fatal("group geometry")};v,e:=ReadDuckDBBitpackRange(ctx,r,d,j*2048,g.Count,1<<20,16<<20);if e!=nil||v.SHA!=id(g.SampleSHA){t.Fatal("group values",e)};groups++}
+ for _,x:=range a.Ranges{var need int64;if x.Count>0{for j:=x.Offset/2048;j<=(x.Offset+x.Count-1)/2048;j++{need+=a.Groups[j].Limit-a.Groups[j].Offset}};v,e:=ReadDuckDBBitpackRange(ctx,r,d,x.Offset,x.Count,need,int64(x.Count*a.PhysicalWidth));if e!=nil||v.SHA!=id(x.SHA)||v.PhysicalBytes!=need{t.Fatal(q.Profile,a.Column,x.Offset,e)};queries++;selected+=v.PhysicalBytes;baseline+=a.Bytes};segments++;values+=a.Count
+ }}
+ if segments!=141||values!=1296268||queries!=1269||groups!=659{t.Fatal("oracle totals",segments,values,queries,groups)};t.Logf("actual segments=%d values=%d groups=%d selected ranges=%d selected physical=%d full input=%d",segments,values,groups,queries,selected,baseline)
+}

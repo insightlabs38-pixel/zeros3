@@ -1,0 +1,2 @@
+# Full original four-mode BitPacking and selected range oracle
+Eight actual original sources, 141 original segments, 1,296,268 raw physical values, 659 metadata groups (mode2:8, mode3:124, mode4:205, mode5:322) and 1,269 deterministic selected ranges crossing group boundaries, prefix/middle/tail/EOF and random range controls. Actual natural producer visible-value proof and forced signed/unsigned controls independently reproduce exact physical raw patterns. Original archive replay exact. Source-bound external segment geometry explicit, not native logical catalog parser.
