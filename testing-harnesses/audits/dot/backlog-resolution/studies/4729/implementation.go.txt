@@ -1,0 +1,45 @@
+// DuckDBALPDirectory exposes original ALP or ALP-RD vector geometry for a
+// trusted immutable source segment. The output is exact IEEE bit patterns
+// in physical width, not SQL visibility or nullable value semantics.
+type DuckDBALPVector struct{Offset,Limit,Used int64;Rows,Exceptions int;Raw bool;SHA [32]byte}
+type DuckDBALPDirectory struct{SourceSHA [32]byte;SourceBytes int64;Rows,PhysicalWidth int;RD bool;LeftWidth,RightWidth int;Dictionary []uint16;Vectors []DuckDBALPVector}
+type DuckDBALPRange struct{Data []byte;SHA [32]byte;PhysicalBytes int64;Vectors int}
+var duckDBALPFractions64=[19]float64{1,1e-1,1e-2,1e-3,1e-4,1e-5,1e-6,1e-7,1e-8,1e-9,1e-10,1e-11,1e-12,1e-13,1e-14,1e-15,1e-16,1e-17,1e-18}
+var duckDBALPFactors=[19]int64{1,10,100,1000,10000,100000,1000000,10000000,100000000,1000000000,10000000000,100000000000,1000000000000,10000000000000,100000000000000,1000000000000000,10000000000000000,100000000000000000,1000000000000000000}
+func duckDBALPBits(p []byte,i,w int)uint64{bit:=i*w;shift:=0;var out uint64;for w>0{at,off:=bit/8,bit%8;n:=min(w,8-off);out|=uint64((p[at]>>uint(off))&byte((1<<uint(n))-1))<<uint(shift);bit+=n;w-=n;shift+=n};return out}
+func duckDBALPPackSize(n,w int)int{return ((n+31)/32)*4*w}
+func duckDBALPVectorDecode(p []byte,d *DuckDBALPDirectory,n int,dst []byte)(int64,int,bool,error){
+ bad:=func()(int64,int,bool,error){return 0,0,false,fmt.Errorf("DuckDB ALP: vector extent or profile")}
+ if n<=0||n>1024||d==nil||(d.PhysicalWidth!=4&&d.PhysicalWidth!=8)||len(dst)!=0&&len(dst)!=n*d.PhysicalWidth{return bad()};w:=d.PhysicalWidth;o:=binary.LittleEndian;pos,ex:=0,0;raw:=false
+ var left,right []byte;var exp,fac,bw int;var base uint64
+ if d.RD{if len(p)<2{return bad()};ex=int(o.Uint16(p));pos=2;raw=ex==65535
+  if !raw{if ex>n||d.LeftWidth<0||d.LeftWidth>3||d.RightWidth<0||d.RightWidth>=8*w||len(d.Dictionary)>8{return bad()};ls,rs:=duckDBALPPackSize(n,d.LeftWidth),duckDBALPPackSize(n,d.RightWidth);if ls+rs>len(p)-pos{return bad()};left=p[pos:pos+ls];pos+=ls;right=p[pos:pos+rs];pos+=rs}
+ }else{
+  if len(p)<1{return bad()};exp=int(p[0]);pos=1;raw=exp==255;if !raw{if len(p)-pos<12{return bad()};fac=int(p[pos]);ex=int(o.Uint16(p[pos+1:]));base=o.Uint64(p[pos+3:]);bw=int(p[pos+11]);pos+=12;maxExp:=18;if w==4{maxExp=10};if fac>exp||exp>maxExp||ex>n||bw>64{return bad()};b:=duckDBALPPackSize(n,bw);if b>len(p)-pos{return bad()};right=p[pos:pos+b];pos+=b}
+ }
+ if raw{if n*w>len(p)-pos{return bad()};if len(dst)!=0{copy(dst,p[pos:pos+n*w])};return int64(pos+n*w),0,true,nil}
+ ew:=w;if d.RD{ew=2};if ex*(ew+2)>len(p)-pos{return bad()};exceptions:=p[pos:pos+ex*ew];pos+=ex*ew;positions:=p[pos:pos+ex*2];pos+=ex*2;var patch [1024]int;for i:=0;i<ex;i++{idx:=int(o.Uint16(positions[2*i:]));if idx>=n||patch[idx]!=0{return bad()};patch[idx]=i+1}
+ for i:=0;i<n;i++{var v uint64;j:=patch[i]
+  if d.RD{var l uint64;if j!=0{l=uint64(o.Uint16(exceptions[2*(j-1):]))}else{code:=duckDBALPBits(left,i,d.LeftWidth);if code>=uint64(len(d.Dictionary)){return bad()};l=uint64(d.Dictionary[code])};v=l<<uint(d.RightWidth)|duckDBALPBits(right,i,d.RightWidth)
+  }else if j!=0{if w==4{v=uint64(o.Uint32(exceptions[4*(j-1):]))}else{v=o.Uint64(exceptions[8*(j-1):])}
+  }else{integer:=int64(base+duckDBALPBits(right,i,bw));if w==4{a:=float32(integer);b:=float32(a*float32(duckDBALPFactors[fac]));c:=float32(b*float32(duckDBALPFractions64[exp]));v=uint64(math.Float32bits(c))}else{a:=float64(integer);b:=float64(a*float64(duckDBALPFactors[fac]));c:=float64(b*duckDBALPFractions64[exp]);v=math.Float64bits(c)}}
+  if len(dst)!=0{if w==4{o.PutUint32(dst[i*w:],uint32(v))}else{o.PutUint64(dst[i*w:],v)}}
+ };return int64(pos),ex,false,nil
+}
+func BuildDuckDBALPDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,rows,w int,rd bool,maxSource int64,maxRows,maxVectors int)(*DuckDBALPDirectory,error){
+ bad:=func(msg string)(*DuckDBALPDirectory,error){return nil,fmt.Errorf("DuckDB ALP directory: %s",msg)}
+ if (w!=4&&w!=8)||rows<=0||rows>maxRows||maxVectors<=0||size<8||size>maxSource||size>int64(math.MaxInt)||expected==([32]byte{}){return bad("source or budget")};if e:=ctx.Err();e!=nil{return nil,e};p:=make([]byte,int(size));k,e:=r.ReadAt(p,0);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(p)||sha256.Sum256(p)!=expected{return bad("source identity")}
+ end:=int64(binary.LittleEndian.Uint32(p));n:=1+(rows-1)/1024;if end!=size||n>maxVectors||int64(n)>(size-4)/4{return bad("metadata extent")};mt:=end-4*int64(n);head:=int64(4);d:=&DuckDBALPDirectory{SourceSHA:expected,SourceBytes:size,Rows:rows,PhysicalWidth:w,RD:rd}
+ if rd{if mt<7{return bad("RD header extent")};d.RightWidth,d.LeftWidth=int(p[4]),int(p[5]);count:=int(p[6]);if d.RightWidth>=8*w||d.LeftWidth>3||count>8||int64(7+2*count)>mt{return bad("RD dictionary geometry")};for i:=0;i<count;i++{d.Dictionary=append(d.Dictionary,binary.LittleEndian.Uint16(p[7+2*i:]))};head=int64(7+2*count)}
+ get:=func(i int)int64{return int64(binary.LittleEndian.Uint32(p[end-4*int64(i+1):]))}
+ for i:=0;i<n;i++{if e:=ctx.Err();e!=nil{return nil,e};at,stop:=get(i),mt;if i+1<n{stop=get(i+1)};if at<head||stop<=at||stop>mt{return bad("vector offsets")};count:=min(1024,rows-i*1024);b:=p[at:stop];used,ex,raw,e:=duckDBALPVectorDecode(b,d,count,nil);if e!=nil{return nil,e};d.Vectors=append(d.Vectors,DuckDBALPVector{at,stop,used,count,ex,raw,sha256.Sum256(b)})};return d,nil
+}
+func ReadDuckDBALPRange(ctx context.Context,r io.ReaderAt,d *DuckDBALPDirectory,off,n int,maxPhysical,maxOutput int64)(DuckDBALPRange,error){
+ var out DuckDBALPRange
+ bad:=func(msg string)(DuckDBALPRange,error){return DuckDBALPRange{},fmt.Errorf("DuckDB ALP range: %s",msg)}
+ if d==nil||(d.PhysicalWidth!=4&&d.PhysicalWidth!=8)||off<0||n<0||off>d.Rows||n>d.Rows-off||maxPhysical<0||maxOutput<0||int64(n)>maxOutput/int64(d.PhysicalWidth)||n>math.MaxInt/d.PhysicalWidth{return bad("range or budget")};w:=d.PhysicalWidth;out.Data=make([]byte,n*w);if n==0{out.SHA=sha256.Sum256(nil);return out,nil}
+ first,last:=off/1024,(off+n-1)/1024;if last>=len(d.Vectors){return bad("vector receipt")}
+ scratch:=make([]byte,1024*w)
+ for i:=first;i<=last;i++{x:=d.Vectors[i];if x.Offset<0||x.Limit<=x.Offset||x.Limit>d.SourceBytes||x.Limit-x.Offset>maxPhysical-out.PhysicalBytes{return bad("selected physical budget")};if e:=ctx.Err();e!=nil{return DuckDBALPRange{},e};p:=make([]byte,int(x.Limit-x.Offset));k,e:=r.ReadAt(p,x.Offset);if e!=nil&&e!=io.EOF{return DuckDBALPRange{},e};if k!=len(p)||sha256.Sum256(p)!=x.SHA{return bad("source vector changed")};used,ex,raw,e:=duckDBALPVectorDecode(p,d,x.Rows,scratch[:x.Rows*w]);if e!=nil||used!=x.Used||ex!=x.Exceptions||raw!=x.Raw{return bad("vector geometry receipt")};out.PhysicalBytes+=int64(k);out.Vectors++;lo,hi:=max(off,i*1024),min(off+n,i*1024+x.Rows);copy(out.Data[(lo-off)*w:(hi-off)*w],scratch[(lo-i*1024)*w:(hi-i*1024)*w])
+ };out.SHA=sha256.Sum256(out.Data);return out,nil
+}

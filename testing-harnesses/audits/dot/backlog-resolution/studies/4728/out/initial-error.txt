@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4728/reference.py", line 48, in <module>
+    v,r=segment(z,a,x['blockSize']);checked=0
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4728/reference.py", line 42, in segment
+    return out,dict(mode=mode,physicalWidth=w,rowGroup=a['row_group_id'],column=a['column_name'],start=a['start'],count=n,block=a['block_id'],offset=a['block_offset'],bytes=end,sourceSHA=sha(p),decodedSHA=sha(b''.join(out)),leftWidth=lw,rightWidth=rw,dictionary=di,vectors=rows,ranges=queries)
+                                                       ~^^^^^^^^^^^^^^^^
+TypeError: 'int' object is not subscriptable
