@@ -1,0 +1,16 @@
+TestAstraPipeBudget
+TestAstraRunFlight
+TestAstraTaskInput
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraPipeBudget
+--- PASS: TestAstraPipeBudget (5.36s)
+=== RUN   TestAstraRunFlight
+--- PASS: TestAstraRunFlight (1.69s)
+=== RUN   TestAstraTaskInput
+2026/12/30 04:08:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 04:10:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_astra_turninput_test.go:54: worker handoff codec=10 stored=19200 logical=53089 raw=0
+--- PASS: TestAstraTaskInput (129.56s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (3.78s)
+PASS
