@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29,8 +29,8 @@
+ // metadata through previously verified fragment identities. Large values are
+ // hashed incrementally, rather than assembled into complete WAL records.
+ type LevelDBLegacyEdit struct{Tag,Level uint64;Number,Size uint64;Text string;Smallest,Largest []byte}
+-type LevelDBLegacyBatchEntry struct{Sequence uint64;Type byte;Key []byte;ValueBytes int64;ValueSHA [32]byte}
+-type LevelDBLegacyBatch struct{Sequence uint64;Count uint32;SHA [32]byte;Entries []LevelDBLegacyBatchEntry}
++type LevelDBLegacyBatchEntry struct{Sequence uint64;Type byte;Key []byte;ValueBytes,ValueOffset int64;ValueSHA [32]byte}
++type LevelDBLegacyBatch struct{Sequence uint64;Count uint32;SHA [32]byte;FirstFragment,FragmentCount int;RecordBytes int64;Entries []LevelDBLegacyBatchEntry}
+ type LevelDBLegacyCatalog struct{Log *LevelDBLegacyLogReceipt;Edits [][]LevelDBLegacyEdit;Batches []LevelDBLegacyBatch}
+ type levelDBLegacyRecordReader struct{ctx context.Context;r io.ReaderAt;fr []LevelDBLegacyFragment;next int;p []byte}
+ func (q *levelDBLegacyRecordReader)Read(dst []byte)(int,error){
+@@ -58,9 +58,9 @@
+     };edits=append(edits,x)
+    };out.Edits=append(out.Edits,edits)
+   }else{
+-   var head [12]byte;if _,e=io.ReadFull(b,head[:]);e!=nil{return nil,e};seq,n:=binary.LittleEndian.Uint64(head[:]),binary.LittleEndian.Uint32(head[8:]);if seq>1<<56-1||uint64(n)>uint64(maxEntries-count)||n>0&&uint64(n)-1>(1<<56-1)-seq{return bad("write batch sequence or count")};batch:=LevelDBLegacyBatch{Sequence:seq,Count:n,SHA:rec.SHA}
++   var head [12]byte;if _,e=io.ReadFull(b,head[:]);e!=nil{return nil,e};seq,n:=binary.LittleEndian.Uint64(head[:]),binary.LittleEndian.Uint32(head[8:]);if seq>1<<56-1||uint64(n)>uint64(maxEntries-count)||n>0&&uint64(n)-1>(1<<56-1)-seq{return bad("write batch sequence or count")};batch:=LevelDBLegacyBatch{Sequence:seq,Count:n,SHA:rec.SHA,FirstFragment:at-rec.Fragments,FragmentCount:rec.Fragments,RecordBytes:rec.Bytes}
+    for j:=uint32(0);j<n;j++{count++;typ,e:=b.ReadByte();if e!=nil{return nil,e};if typ>1{return bad("write batch record type")};k,e:=field();if e!=nil{return nil,e};entry:=LevelDBLegacyBatchEntry{Sequence:seq+uint64(j),Type:typ,Key:k}
+-    if typ==1{length,e:=binary.ReadUvarint(b);if e!=nil{return nil,e};if length>uint64(maxRecord)||length>uint64(rec.Bytes){return bad("write batch value extent")};vh:=sha256.New();if _,e=io.CopyN(vh,b,int64(length));e!=nil{return nil,e};entry.ValueBytes=int64(length);copy(entry.ValueSHA[:],vh.Sum(nil))}
++    if typ==1{length,e:=binary.ReadUvarint(b);if e!=nil{return nil,e};if length>uint64(maxRecord)||length>uint64(rec.Bytes){return bad("write batch value extent")};entry.ValueOffset=rec.Bytes-limited.N-int64(b.Buffered());vh:=sha256.New();if _,e=io.CopyN(vh,b,int64(length));e!=nil{return nil,e};entry.ValueBytes=int64(length);copy(entry.ValueSHA[:],vh.Sum(nil))}
+     batch.Entries=append(batch.Entries,entry)
+    };if _,e=b.Peek(1);e!=io.EOF{return bad("write batch trailing data")};out.Batches=append(out.Batches,batch)
+   }
+@@ -68,3 +68,23 @@
+  }
+  if at!=len(d.Fragments){return bad("unused fragment receipt")};return out,nil
+ }
++
++// LevelDBLegacyWALRangeReceipt returns exact selected bytes from an immutable
++// original WAL and trusted, previously verified in-memory batch catalog.
++type LevelDBLegacyWALRangeReceipt struct{Data []byte;SHA [32]byte;PhysicalBytes int64;Fragments int}
++func ReadLevelDBLegacyWALRange(ctx context.Context,r io.ReaderAt,cat *LevelDBLegacyCatalog,batchIndex,entryIndex int,off,n,maxPhysical,maxOutput int64)(LevelDBLegacyWALRangeReceipt,error){
++ var out LevelDBLegacyWALRangeReceipt
++ bad:=func(msg string)(LevelDBLegacyWALRangeReceipt,error){return LevelDBLegacyWALRangeReceipt{},fmt.Errorf("LevelDB WAL range: %s",msg)}
++ if cat==nil||cat.Log==nil||len(cat.Edits)!=0||batchIndex<0||batchIndex>=len(cat.Batches)||off<0||n<0||maxPhysical<0||n>maxOutput||n>int64(math.MaxInt){return bad("selection or budget")}
++ b:=cat.Batches[batchIndex];if entryIndex<0||entryIndex>=len(b.Entries)||b.FirstFragment<0||b.FirstFragment>len(cat.Log.Fragments)||b.FragmentCount<=0||b.FragmentCount>len(cat.Log.Fragments)-b.FirstFragment{return bad("catalog extent")}
++ x:=b.Entries[entryIndex];if x.Type!=1||x.ValueOffset<0||x.ValueOffset>b.RecordBytes||x.ValueBytes<0||x.ValueBytes>b.RecordBytes-x.ValueOffset||off>x.ValueBytes||n>x.ValueBytes-off{return bad("value range")};start,end:=x.ValueOffset+off,x.ValueOffset+off+n;out.Data=make([]byte,int(n));if n==0{out.SHA=sha256.Sum256(nil);return out,nil}
++ at:=int64(0);written:=int64(0);table:=crc32.MakeTable(crc32.Castagnoli)
++ for _,f:=range cat.Log.Fragments[b.FirstFragment:b.FirstFragment+b.FragmentCount]{
++  if f.Bytes<0||f.Bytes>32761||at>b.RecordBytes||f.Bytes>b.RecordBytes-at{return bad("fragment logical extent")};z:=at+f.Bytes;lo,hi:=max(at,start),min(z,end)
++  if lo<hi{
++   if f.Bytes+7>maxPhysical-out.PhysicalBytes||f.Offset<0||f.Offset>cat.Log.SourceBytes||f.Bytes+7>cat.Log.SourceBytes-f.Offset{return bad("physical budget or extent")};if e:=ctx.Err();e!=nil{return LevelDBLegacyWALRangeReceipt{},e};raw:=make([]byte,int(f.Bytes+7));got,e:=r.ReadAt(raw,f.Offset);if e!=nil&&e!=io.EOF{return LevelDBLegacyWALRangeReceipt{},e};if got!=len(raw)||int64(binary.LittleEndian.Uint16(raw[4:6]))!=f.Bytes||raw[6]!=f.Type||sha256.Sum256(raw[7:])!=f.SHA{return bad("source fragment changed")};c:=crc32.Update(0,table,raw[6:]);if (c>>15|c<<17)+0xa282ead8!=binary.LittleEndian.Uint32(raw[:4]){return bad("fragment CRC32C")}
++   copy(out.Data[lo-start:hi-start],raw[7+lo-at:7+hi-at]);out.PhysicalBytes+=int64(len(raw));out.Fragments++;written+=hi-lo
++  };at=z
++ }
++ if at!=b.RecordBytes||written!=n{return bad("range coverage")};out.SHA=sha256.Sum256(out.Data);if off==0&&n==x.ValueBytes&&out.SHA!=x.ValueSHA{return bad("full value SHA")};return out,nil
++}

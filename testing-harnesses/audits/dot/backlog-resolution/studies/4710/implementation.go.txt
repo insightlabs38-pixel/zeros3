@@ -1,0 +1,36 @@
+// LevelDBLegacyVisibleReceipt is an ordered semantic key/length/value-digest
+// proof, not a reproduction of the physical database. All current table and
+// WAL source bytes are bound before returning it.
+type LevelDBLegacyVisibleReceipt struct{VisibleRows,PhysicalVersions,DataBlocks int;LogicalBytes,SourceBytes int64;SemanticSHA [32]byte}
+// LevelDBLegacyOpenSource must supply an immutable snapshot for the entire open lifetime.
+type LevelDBLegacyOpenSource func(LevelDBLegacySourceIdentity)(io.ReaderAt,func()error,error)
+func ReadLevelDBLegacyVisible(ctx context.Context,state *LevelDBLegacyManifestState,open LevelDBLegacyOpenSource,maxTotal,maxRecord,maxKey int64,maxFiles,maxRows,maxEntries,maxBlocks int)(LevelDBLegacyVisibleReceipt,error){
+ var out LevelDBLegacyVisibleReceipt
+ bad:=func(why string)(LevelDBLegacyVisibleReceipt,error){return LevelDBLegacyVisibleReceipt{},fmt.Errorf("LevelDB visible: %s",why)}
+ if state==nil||open==nil||maxTotal<0||maxRecord<=0||maxKey<=0||maxKey>math.MaxInt64-8||maxFiles<=0||maxRows<=0||maxEntries<=0||maxBlocks<=0||len(state.Tables)>maxFiles||len(state.Logs)>maxFiles-len(state.Tables){return bad("source or budget")}
+ type item struct{seq uint64;typ byte;bytes int64;sha [32]byte};latest:=map[string]item{}
+ add:=func(k []byte,seq uint64,typ byte,n int64,sha [32]byte)error{
+  if int64(len(k))>maxKey||typ>1||n<0||n>maxRecord||typ==0&&n!=0||out.PhysicalVersions>=maxEntries{return fmt.Errorf("LevelDB visible: key/value or version budget")};out.PhysicalVersions++
+  name:=string(k);prev,ok:=latest[name];x:=item{seq,typ,n,sha};if ok{if prev.seq>x.seq{return nil};if prev.seq==x.seq{if prev!=x{return fmt.Errorf("LevelDB visible: inconsistent visible sequence")};return nil}}else if len(latest)>=maxRows{return fmt.Errorf("LevelDB visible: visible-key budget")};latest[name]=x;return nil
+ }
+ with:=func(f LevelDBLegacySourceIdentity,fn func(io.ReaderAt)error)error{
+  if f.Bytes<0||f.Bytes>maxTotal-out.SourceBytes||f.SHA==([32]byte{}){return fmt.Errorf("LevelDB visible: aggregate source budget")};r,close,e:=open(f);if e!=nil{return e};if close==nil{return fmt.Errorf("LevelDB visible: missing source closer")};out.SourceBytes+=f.Bytes;e=fn(r);ce:=close();if e!=nil{return e};return ce
+ }
+ lim:=repSSLimits{MaxBlocks:maxBlocks,MaxBlockBytes:maxRecord,MaxDecoded:maxRecord,MaxEntries:maxEntries,MaxMeta:maxRecord,MaxRecordBytes:max(maxRecord,maxKey+8)}
+ for _,t:=range state.Tables{
+  if e:=ctx.Err();e!=nil{return LevelDBLegacyVisibleReceipt{},e}
+  e:=with(t.Source,func(r io.ReaderAt)error{
+   h:=sha256.New();buf:=make([]byte,32768);for at:=int64(0);at<t.Source.Bytes;{if e:=ctx.Err();e!=nil{return e};p:=buf[:min(int64(len(buf)),t.Source.Bytes-at)];n,e:=r.ReadAt(p,at);if e!=nil&&e!=io.EOF{return e};if n!=len(p){return io.ErrUnexpectedEOF};h.Write(p);at+=int64(n)};var digest [32]byte;copy(digest[:],h.Sum(nil));if digest!=t.Source.SHA{return fmt.Errorf("LevelDB visible: table source SHA")}
+   tbl,e:=repSSOpen(r,t.Source.Bytes,lim);if e!=nil{return e};if tbl.Footer.Family!=repSSFamilyLegacy||tbl.Footer.Checksum!=repSSCksumCRC32{return fmt.Errorf("LevelDB visible: legacy table profile")};if e=tbl.Reject();e!=nil{return e};if len(tbl.Blocks)>maxBlocks-out.DataBlocks{return fmt.Errorf("LevelDB visible: block budget")}
+   var first,last []byte;var lastTrailer uint64;for _,b:=range tbl.Blocks{if e=ctx.Err();e!=nil{return e};rb,e:=repSSReadBlock(r,t.Source.Bytes,b,tbl.Footer.Checksum,true,lim);if e!=nil{return e};if rb.Comp()!=repSSCompNone&&rb.Comp()!=repSSCompSnappy{return fmt.Errorf("LevelDB visible: unqualified table codec")};decoded,_,e:=repSSDecodeBlock(rb,lim);if e!=nil{return e};if int64(len(decoded))>maxRecord{return fmt.Errorf("LevelDB visible: decoded block budget")};out.DataBlocks++
+    _,e=repSSWalkBlock(decoded,lim,func(_ int,k,v []byte)error{
+     if len(k)<8{return fmt.Errorf("LevelDB visible: internal key")};trailer:=binary.LittleEndian.Uint64(k[len(k)-8:]);seq,typ:=trailer>>8,byte(trailer);uk:=k[:len(k)-8];if seq>state.LastSequence{return fmt.Errorf("LevelDB visible: table sequence after manifest")};if last!=nil{cmp:=bytes.Compare(last[:len(last)-8],uk);if cmp>0||cmp==0&&lastTrailer<=trailer{return fmt.Errorf("LevelDB visible: internal key order")}}else{first=append([]byte(nil),k...)};last=append(last[:0],k...);lastTrailer=trailer;var sum [32]byte;if typ==1{sum=sha256.Sum256(v)};return add(uk,seq,typ,int64(len(v)),sum)
+    });if e!=nil{return e}
+   };if !bytes.Equal(first,t.Smallest)||!bytes.Equal(last,t.Largest){return fmt.Errorf("LevelDB visible: table boundary identity")};return nil
+  });if e!=nil{return LevelDBLegacyVisibleReceipt{},e}
+ }
+ for _,f:=range state.Logs{e:=with(f,func(r io.ReaderAt)error{
+  d,e:=ReadLevelDBLegacyCatalog(ctx,r,f.Bytes,f.SHA,false,f.Bytes,maxRecord,maxKey,maxEntries,maxEntries,maxEntries);if e!=nil{return e};for _,batch:=range d.Batches{for _,x:=range batch.Entries{if e=add(x.Key,x.Sequence,x.Type,x.ValueBytes,x.ValueSHA);e!=nil{return e}}};return nil
+ });if e!=nil{return LevelDBLegacyVisibleReceipt{},e}}
+ names:=make([]string,0,len(latest));for k:=range latest{names=append(names,k)};sort.Strings(names);h:=sha256.New();for _,k:=range names{if e:=ctx.Err();e!=nil{return LevelDBLegacyVisibleReceipt{},e};v:=latest[k];if v.typ==0{continue};if v.bytes>math.MaxInt64-int64(len(k))-out.LogicalBytes{return bad("logical byte overflow")};var l [16]byte;binary.LittleEndian.PutUint64(l[:],uint64(len(k)));binary.LittleEndian.PutUint64(l[8:],uint64(v.bytes));h.Write(l[:]);h.Write([]byte(k));h.Write(v.sha[:]);out.VisibleRows++;out.LogicalBytes+=int64(len(k))+v.bytes};copy(out.SemanticSHA[:],h.Sum(nil));return out,nil
+}

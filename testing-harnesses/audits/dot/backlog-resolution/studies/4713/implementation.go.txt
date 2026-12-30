@@ -1,0 +1,19 @@
+// LevelDBLegacyWALRangeReceipt returns exact selected bytes from an immutable
+// original WAL and trusted, previously verified in-memory batch catalog.
+type LevelDBLegacyWALRangeReceipt struct{Data []byte;SHA [32]byte;PhysicalBytes int64;Fragments int}
+func ReadLevelDBLegacyWALRange(ctx context.Context,r io.ReaderAt,cat *LevelDBLegacyCatalog,batchIndex,entryIndex int,off,n,maxPhysical,maxOutput int64)(LevelDBLegacyWALRangeReceipt,error){
+ var out LevelDBLegacyWALRangeReceipt
+ bad:=func(msg string)(LevelDBLegacyWALRangeReceipt,error){return LevelDBLegacyWALRangeReceipt{},fmt.Errorf("LevelDB WAL range: %s",msg)}
+ if cat==nil||cat.Log==nil||len(cat.Edits)!=0||batchIndex<0||batchIndex>=len(cat.Batches)||off<0||n<0||maxPhysical<0||n>maxOutput||n>int64(math.MaxInt){return bad("selection or budget")}
+ b:=cat.Batches[batchIndex];if entryIndex<0||entryIndex>=len(b.Entries)||b.FirstFragment<0||b.FirstFragment>len(cat.Log.Fragments)||b.FragmentCount<=0||b.FragmentCount>len(cat.Log.Fragments)-b.FirstFragment{return bad("catalog extent")}
+ x:=b.Entries[entryIndex];if x.Type!=1||x.ValueOffset<0||x.ValueOffset>b.RecordBytes||x.ValueBytes<0||x.ValueBytes>b.RecordBytes-x.ValueOffset||off>x.ValueBytes||n>x.ValueBytes-off{return bad("value range")};start,end:=x.ValueOffset+off,x.ValueOffset+off+n;out.Data=make([]byte,int(n));if n==0{out.SHA=sha256.Sum256(nil);return out,nil}
+ at:=int64(0);written:=int64(0);table:=crc32.MakeTable(crc32.Castagnoli)
+ for _,f:=range cat.Log.Fragments[b.FirstFragment:b.FirstFragment+b.FragmentCount]{
+  if f.Bytes<0||f.Bytes>32761||at>b.RecordBytes||f.Bytes>b.RecordBytes-at{return bad("fragment logical extent")};z:=at+f.Bytes;lo,hi:=max(at,start),min(z,end)
+  if lo<hi{
+   if f.Bytes+7>maxPhysical-out.PhysicalBytes||f.Offset<0||f.Offset>cat.Log.SourceBytes||f.Bytes+7>cat.Log.SourceBytes-f.Offset{return bad("physical budget or extent")};if e:=ctx.Err();e!=nil{return LevelDBLegacyWALRangeReceipt{},e};raw:=make([]byte,int(f.Bytes+7));got,e:=r.ReadAt(raw,f.Offset);if e!=nil&&e!=io.EOF{return LevelDBLegacyWALRangeReceipt{},e};if got!=len(raw)||int64(binary.LittleEndian.Uint16(raw[4:6]))!=f.Bytes||raw[6]!=f.Type||sha256.Sum256(raw[7:])!=f.SHA{return bad("source fragment changed")};c:=crc32.Update(0,table,raw[6:]);if (c>>15|c<<17)+0xa282ead8!=binary.LittleEndian.Uint32(raw[:4]){return bad("fragment CRC32C")}
+   copy(out.Data[lo-start:hi-start],raw[7+lo-at:7+hi-at]);out.PhysicalBytes+=int64(len(raw));out.Fragments++;written+=hi-lo
+  };at=z
+ }
+ if at!=b.RecordBytes||written!=n{return bad("range coverage")};out.SHA=sha256.Sum256(out.Data);if off==0&&n==x.ValueBytes&&out.SHA!=x.ValueSHA{return bad("full value SHA")};return out,nil
+}

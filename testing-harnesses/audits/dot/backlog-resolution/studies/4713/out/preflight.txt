@@ -1,0 +1,11 @@
+=== RUN   TestLevelDBLegacyWALRange4713
+    regression_test.go:11: actual WAL selected queries=688 logical=249102 verified physical=17198233 full record input=379837232
+--- PASS: TestLevelDBLegacyWALRange4713 (0.05s)
+=== RUN   TestLevelDBLegacyCatalog4706
+    prior_test.go:10: actual original edit fields=40 WAL entries=836 hashed value bytes=720597
+--- PASS: TestLevelDBLegacyCatalog4706 (0.01s)
+=== RUN   TestLevelDBLegacyLog4705
+    framing_test.go:12: actual LevelDB source files=8 fragments=35 complete records=14 payload bytes=731126
+--- PASS: TestLevelDBLegacyLog4705 (0.01s)
+PASS
+ok  	command-line-arguments	0.073s
