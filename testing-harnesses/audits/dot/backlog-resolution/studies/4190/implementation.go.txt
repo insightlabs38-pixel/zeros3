@@ -1,0 +1,81 @@
+// FITSCompressedTileDirectory exposes physical compressed tile geometry and
+// exact named column byte ranges, not scientific pixel interpretation.
+// Each named physical part remains independently addressable even when
+// a producer uses fallback columns or an unknown compression algorithm.
+type FITSCompressedTileDirectory struct{
+ table *FITSBinaryTableView
+ axes,tiles,grid []int64
+ bitpix int
+ algorithm string
+ parts map[string]int
+ params map[string]string
+}
+type FITSCompressedTileInfo struct{
+ Row,Pixels int64
+ Origin,Shape []int64
+}
+func fitsTileSchemaKey(k string)bool{
+ switch k{case "ZIMAGE","ZBITPIX","ZNAXIS","ZCMPTYPE":return true}
+ for _,prefix:=range []string{"ZNAXIS","ZTILE","TTYPE","ZNAME","ZVAL"}{
+  if !strings.HasPrefix(k,prefix)||len(k)==len(prefix){continue}
+  ok:=true;for _,c:=range k[len(prefix):]{if c<'0'||c>'9'{ok=false;break}};if ok{return true}
+ }
+ return false
+}
+func(v *FITSPhysicalView) CompressedTiles(ctx context.Context,i,maxColumns,maxAxes int)(*FITSCompressedTileDirectory,error){
+ q,e:=v.Info(i);if e!=nil{return nil,e}
+ if q.Kind!="BINTABLE"||!q.ZImage||maxAxes<0{return nil,fmt.Errorf("FITS tile: image layout")}
+ tbl,e:=v.BinaryTable(ctx,i,maxColumns);if e!=nil{return nil,e}
+ m:=map[string]string{};done:=false
+ for at:=int64(0);at<q.DataOffset-q.HeaderOffset&&!done;at+=2880{
+  b,e:=v.ReadRange(ctx,i,"header",at,2880);if e!=nil{return nil,e}
+  for j:=0;j<2880;j+=80{
+   p:=b[j:j+80];key:=strings.TrimRight(string(p[:8])," ")
+   if key=="END"{done=true;break}
+   if !fitsTileSchemaKey(key){continue}
+   if p[8]!='='||p[9]!=' '{return nil,fmt.Errorf("FITS tile: schema")}
+   s:=strings.TrimSpace(string(p[10:]))
+   if strings.HasPrefix(s,"'"){k:=strings.IndexByte(s[1:],'\'');if k<0{return nil,fmt.Errorf("FITS tile: quote")};s=strings.TrimSpace(s[1:k+1])}else{s=strings.TrimSpace(strings.SplitN(s,"/",2)[0])}
+   if old,ok:=m[key];ok&&old!=s{return nil,fmt.Errorf("FITS tile: ambiguous schema")};m[key]=s
+  }
+ }
+ count,e:=fitsPhysicalInteger(m,"ZNAXIS",false,0);if e!=nil||count<0||count>999||count>int64(maxAxes){return nil,fmt.Errorf("FITS tile: dimensions")}
+ bp,e:=fitsPhysicalInteger(m,"ZBITPIX",false,0);if e!=nil||bp!=8&&bp!=16&&bp!=32&&bp!=64&&bp!=-32&&bp!=-64{return nil,fmt.Errorf("FITS tile: BITPIX")}
+ d:=&FITSCompressedTileDirectory{table:tbl,bitpix:int(bp),algorithm:m["ZCMPTYPE"],parts:map[string]int{},params:map[string]string{}}
+ if d.algorithm==""||m["ZIMAGE"]!="T"{return nil,fmt.Errorf("FITS tile: algorithm")}
+ total:=int64(0);if count>0{total=1}
+ for k:=0;k<int(count);k++{
+  axis,e:=fitsPhysicalInteger(m,"ZNAXIS"+strconv.Itoa(k+1),false,0);if e!=nil||axis<0{return nil,fmt.Errorf("FITS tile: axis")}
+  def:=int64(1);if k==0&&axis>0{def=axis}
+  tile,e:=fitsPhysicalInteger(m,"ZTILE"+strconv.Itoa(k+1),true,def);if e!=nil||tile<=0{return nil,fmt.Errorf("FITS tile: size")}
+  grid:=axis/tile;if axis%tile!=0{grid++}
+  d.axes=append(d.axes,axis);d.tiles=append(d.tiles,tile);d.grid=append(d.grid,grid)
+  if grid==0{total=0}
+ }
+ if total!=0{for _,n:=range d.grid{total,e=fitsPhysicalProduct(total,n);if e!=nil{return nil,e}}}
+ if total!=tbl.Rows(){return nil,fmt.Errorf("FITS tile: row count")}
+ for col:=0;col<tbl.Columns();col++{
+  name:=m["TTYPE"+strconv.Itoa(col+1)]
+  switch name{case "COMPRESSED_DATA","GZIP_COMPRESSED_DATA","UNCOMPRESSED_DATA":
+   c,e:=tbl.Column(col);if e!=nil{return nil,e}
+   if c.Repeat!=1||c.Code!='P'&&c.Code!='Q'{return nil,fmt.Errorf("FITS tile: part column")}
+   if _,ok:=d.parts[name];ok{return nil,fmt.Errorf("FITS tile: duplicate part")};d.parts[name]=col
+  }
+ }
+ if len(d.parts)==0{return nil,fmt.Errorf("FITS tile: no physical part")}
+ for j:=1;j<=999;j++{k:=m["ZNAME"+strconv.Itoa(j)];if k==""{continue};p:=m["ZVAL"+strconv.Itoa(j)];if old,ok:=d.params[k];ok&&old!=p{return nil,fmt.Errorf("FITS tile: ambiguous parameter")};d.params[k]=p}
+ return d,nil
+}
+func(v *FITSCompressedTileDirectory) Rows()int64{return v.table.Rows()}
+func(v *FITSCompressedTileDirectory) Algorithm()string{return v.algorithm}
+func(v *FITSCompressedTileDirectory) Bitpix()int{return v.bitpix}
+func(v *FITSCompressedTileDirectory) Geometry()(axes,tiles,grid []int64){return append([]int64(nil),v.axes...),append([]int64(nil),v.tiles...),append([]int64(nil),v.grid...)}
+func(v *FITSCompressedTileDirectory) Parameter(name string)(string,bool){s,ok:=v.params[name];return s,ok}
+func(v *FITSCompressedTileDirectory) Info(row int64)(q FITSCompressedTileInfo,err error){
+ if row<0||row>=v.Rows(){return q,fmt.Errorf("FITS tile: row")}
+ q.Row=row;q.Pixels=1
+ for i,n:=range v.grid{p:=(row%n)*v.tiles[i];row/=n;s:=min(v.tiles[i],v.axes[i]-p);q.Origin=append(q.Origin,p);q.Shape=append(q.Shape,s);q.Pixels,err=fitsPhysicalProduct(q.Pixels,s);if err!=nil{return q,err}}
+ return q,nil
+}
+func(v *FITSCompressedTileDirectory) Part(ctx context.Context,row int64,name string)(FITSBinaryDescriptor,error){col,ok:=v.parts[name];if !ok{return FITSBinaryDescriptor{},fmt.Errorf("FITS tile: part name")};return v.table.Descriptor(ctx,row,col)}
+func(v *FITSCompressedTileDirectory) ReadPart(ctx context.Context,row int64,name string,off,n int64)([]byte,error){col,ok:=v.parts[name];if !ok{return nil,fmt.Errorf("FITS tile: part name")};return v.table.ReadVariableRange(ctx,row,col,off,n)}
