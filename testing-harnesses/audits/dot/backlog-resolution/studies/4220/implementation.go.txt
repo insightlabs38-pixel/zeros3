@@ -1,0 +1,92 @@
+// COPCPhysicalView exposes raw LAZ chunk extents for an original immutable
+// COPC1.0 source. Query results are intersecting octree candidates, not
+// exact filtered points and not decoded LAZ.
+type COPCVoxelKey struct { Level,X,Y,Z int32 }
+type COPCPhysicalNode struct { Key COPCVoxelKey; Offset,Size int64; Points int32 }
+type COPCPhysicalInfo struct { Center [3]float64; HalfSize,Spacing float64; RootOffset,RootSize int64; Pages,Nodes int; Points uint64 }
+type COPCPhysicalLimits struct { LAS LASPhysicalLimits; Pages,Entries,Depth int; HierarchyBytes,ChunkBytes int64 }
+type COPCPhysicalQuery struct { Min,Max [3]float64; MinLevel,MaxLevel int32 }
+type COPCPhysicalQueryLimits struct { Nodes int; CompressedBytes int64 }
+type COPCPhysicalView struct { mu sync.RWMutex; las *LASPhysicalView; info COPCPhysicalInfo; nodes []COPCPhysicalNode; byKey map[COPCVoxelKey]int; lim COPCPhysicalLimits; closed bool }
+func copcPhysicalFinite(x float64)bool{return !math.IsNaN(x)&&!math.IsInf(x,0)}
+func copcPhysicalKeyValid(k COPCVoxelKey,depth int)bool{
+ if k.Level<0||int(k.Level)>depth||k.X<0||k.Y<0||k.Z<0{return false}
+ if k.Level<31{bound:=int32(1)<<k.Level;return k.X<bound&&k.Y<bound&&k.Z<bound};return true
+}
+func copcPhysicalWithin(k,parent COPCVoxelKey)bool{
+ if k.Level<parent.Level{return false};d:=uint(k.Level-parent.Level);return k.X>>d==parent.X&&k.Y>>d==parent.Y&&k.Z>>d==parent.Z
+}
+func copcPhysicalOverlap(info COPCPhysicalInfo,k COPCVoxelKey,q COPCPhysicalQuery)bool{
+ side:=math.Ldexp(2*info.HalfSize,-int(k.Level));xyz:=[3]int32{k.X,k.Y,k.Z}
+ for i,x:=range xyz{base:=info.Center[i]-info.HalfSize;lo:=base+float64(x)*side;hi:=base+(float64(x)+1)*side;if lo>q.Max[i]||hi<q.Min[i]{return false}}
+ return true
+}
+func(s *Store) FileTreeOpenCOPCPhysical(ctx context.Context,id string,gen uint64,path string,root,sha [32]byte,size int64,l COPCPhysicalLimits)(out *COPCPhysicalView,err error){
+ fail:=func(msg string)(*COPCPhysicalView,error){return nil,fmt.Errorf("COPC physical: %s",msg)}
+ if l.Pages<=0||l.Entries<=0||l.Depth<0||l.Depth>1024||l.HierarchyBytes<=0||l.ChunkBytes<=0{return fail("limits")}
+ v,e:=s.FileTreeOpenLASPhysical(ctx,id,gen,path,root,sha,size,l.LAS);if e!=nil{return nil,e};defer func(){if err!=nil{v.Close()}}()
+ q,e:=v.Layout();if e!=nil{return nil,e}
+ if q.Major!=1||q.Minor!=4||q.Header!=375||q.Format<6||q.Format>8||!q.Compressed||len(q.VLRs)==0{return fail("LAS1.4 COPC geometry")}
+ first:=q.VLRs[0];if first.Header!=375||first.Size!=160||first.ID!=1||string(bytes.TrimRight(first.User[:],"\x00"))!="copc"{return fail("initial info VLR")}
+ var b [160]byte;if e:=lasPhysicalRead(v,b[:],first.Payload);e!=nil{return nil,e}
+ find:=func() (LASPhysicalRecordSpan,bool){var x LASPhysicalRecordSpan;found:=false;for _,a:=range [][]LASPhysicalRecordSpan{q.VLRs,q.EVLRs}{for _,p:=range a{if p.ID==1000&&string(bytes.TrimRight(p.User[:],"\x00"))=="copc"{if found{return x,false};x,found=p,true}}};return x,found}
+ hier,ok:=find();if !ok{return fail("hierarchy VLR")}
+ var info COPCPhysicalInfo
+ for i:=range info.Center{info.Center[i]=math.Float64frombits(binary.LittleEndian.Uint64(b[i*8:]))}
+ info.HalfSize=math.Float64frombits(binary.LittleEndian.Uint64(b[24:]));info.Spacing=math.Float64frombits(binary.LittleEndian.Uint64(b[32:]))
+ if !copcPhysicalFinite(info.HalfSize)||!copcPhysicalFinite(2*info.HalfSize)||info.HalfSize<=0||!copcPhysicalFinite(info.Spacing)||info.Spacing<=0||math.Ldexp(2*info.HalfSize,-l.Depth)==0{return fail("cube geometry")}
+ for _,c:=range info.Center{if !copcPhysicalFinite(c-info.HalfSize)||!copcPhysicalFinite(c+info.HalfSize){return fail("cube extent")}}
+ ro,rn:=binary.LittleEndian.Uint64(b[40:]),binary.LittleEndian.Uint64(b[48:]);if ro>uint64(size)||rn>uint64(size){return fail("root geometry")}
+ info.RootOffset,info.RootSize=int64(ro),int64(rn);for _,v:=range b[72:]{if v!=0{return fail("reserved info")}}
+ type extent struct{off,n int64};type pending struct{key COPCVoxelKey;span extent}
+ seen:=map[extent]bool{};resolved:=map[COPCVoxelKey]COPCPhysicalNode{};pointers:=map[COPCVoxelKey]bool{};queue:=[]pending{{COPCVoxelKey{},extent{info.RootOffset,info.RootSize}}};var hierBytes int64;entryCount:=0
+ var pageSpans,chunkSpans []extent
+ for len(queue)>0{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  p:=queue[len(queue)-1];queue=queue[:len(queue)-1];x:=p.span
+  if x.n<=0||x.n%32!=0||x.n>int64(math.MaxInt)||x.off<hier.Payload||x.off>hier.Payload+hier.Size||x.n>hier.Payload+hier.Size-x.off||seen[x]||len(seen)>=l.Pages||x.n>l.HierarchyBytes-hierBytes||x.n/32>int64(l.Entries-entryCount){return fail("hierarchy page extent or budget")}
+  seen[x]=true;pageSpans=append(pageSpans,x);hierBytes+=x.n;entryCount+=int(x.n/32)
+  raw:=make([]byte,int(x.n));if e:=lasPhysicalRead(v,raw,x.off);e!=nil{return nil,e}
+  local:=map[COPCVoxelKey]bool{}
+  for at:=0;at<len(raw);at+=32{
+   if e:=ctx.Err();e!=nil{return nil,e}
+   d:=raw[at:at+32];k:=COPCVoxelKey{int32(binary.LittleEndian.Uint32(d)),int32(binary.LittleEndian.Uint32(d[4:])),int32(binary.LittleEndian.Uint32(d[8:])),int32(binary.LittleEndian.Uint32(d[12:]))}
+   o:=binary.LittleEndian.Uint64(d[16:]);n:=int64(int32(binary.LittleEndian.Uint32(d[24:])));count:=int32(binary.LittleEndian.Uint32(d[28:]))
+   if !copcPhysicalKeyValid(k,l.Depth)||!copcPhysicalWithin(k,p.key)||local[k]||o>uint64(size)||n<0||count< -1{return fail("hierarchy entry")};local[k]=true;off:=int64(o)
+   if count==-1{pointers[k]=true;if n<=0||len(queue)>=l.Entries{return fail("child page")};queue=append(queue,pending{k,extent{off,n}});continue}
+   if _,ok:=resolved[k];ok{return fail("duplicate resolved key")}
+   if count==0{if n!=0||off!=0{return fail("empty node extent")}}else{
+    if n<=0||n>l.ChunkBytes||off<q.PointOffset||off>q.PointEnd||n>q.PointEnd-off||uint64(count)>q.Points-info.Points{return fail("chunk extent or point count")}
+    chunkSpans=append(chunkSpans,extent{off,n});info.Points+=uint64(count)
+   }
+   resolved[k]=COPCPhysicalNode{k,off,n,count}
+  }
+  if !local[p.key]{return fail("hierarchy child key absent")}
+ }
+ if _,ok:=resolved[COPCVoxelKey{}];!ok||info.Points!=q.Points{return fail("root or point coverage")}
+ for k:=range pointers{if _,ok:=resolved[k];!ok{return fail("unresolved page reference")}}
+ for k:=range resolved{if k.Level>0{parent:=COPCVoxelKey{k.Level-1,k.X>>1,k.Y>>1,k.Z>>1};if _,ok:=resolved[parent];!ok{return fail("missing parent")}}}
+ for _,a:=range [][]extent{pageSpans,chunkSpans}{sort.Slice(a,func(i,j int)bool{return a[i].off<a[j].off});for i:=1;i<len(a);i++{if a[i-1].off+a[i-1].n>a[i].off{return fail("overlapping extents")}}}
+ info.Pages,info.Nodes=len(seen),len(resolved)
+ nodes:=make([]COPCPhysicalNode,0,len(resolved));for _,n:=range resolved{nodes=append(nodes,n)}
+ sort.Slice(nodes,func(i,j int)bool{a,b:=nodes[i].Key,nodes[j].Key;if a.Level!=b.Level{return a.Level<b.Level};if a.X!=b.X{return a.X<b.X};if a.Y!=b.Y{return a.Y<b.Y};return a.Z<b.Z})
+ byKey:=make(map[COPCVoxelKey]int,len(nodes));for i,p:=range nodes{byKey[p.Key]=i}
+ if e:=ctx.Err();e!=nil{return nil,e};return &COPCPhysicalView{las:v,info:info,nodes:nodes,byKey:byKey,lim:l},nil
+}
+func(v *COPCPhysicalView) Info()(COPCPhysicalInfo,error){v.mu.RLock();defer v.mu.RUnlock();if v.closed{return COPCPhysicalInfo{},fmt.Errorf("COPC physical: closed")};return v.info,nil}
+func(v *COPCPhysicalView) QueryNodes(ctx context.Context,q COPCPhysicalQuery,l COPCPhysicalQueryLimits)([]COPCPhysicalNode,error){
+ v.mu.RLock();defer v.mu.RUnlock();if v.closed||l.Nodes<=0||l.CompressedBytes<0||q.MinLevel<0||q.MaxLevel<q.MinLevel{return nil,fmt.Errorf("COPC physical: bounds or limits")}
+ for i:=range q.Min{if !copcPhysicalFinite(q.Min[i])||!copcPhysicalFinite(q.Max[i])||q.Min[i]>q.Max[i]{return nil,fmt.Errorf("COPC physical: query bounds")}}
+ var out []COPCPhysicalNode;var used int64
+ for _,n:=range v.nodes{if e:=ctx.Err();e!=nil{return nil,e};if n.Key.Level>=q.MinLevel&&n.Key.Level<=q.MaxLevel&&copcPhysicalOverlap(v.info,n.Key,q){
+  if len(out)>=l.Nodes||n.Size>l.CompressedBytes-used{return nil,fmt.Errorf("COPC physical: query budget")};out=append(out,n);used+=n.Size
+ }}
+ return out,nil
+}
+func(v *COPCPhysicalView) ReadChunk(ctx context.Context,k COPCVoxelKey)([]byte,[32]byte,error){
+ v.mu.RLock();defer v.mu.RUnlock();var zero [32]byte;if e:=ctx.Err();e!=nil{return nil,zero,e}
+ i,ok:=v.byKey[k];if v.closed||!ok||v.nodes[i].Points<=0{return nil,zero,fmt.Errorf("COPC physical: chunk key")}
+ n:=v.nodes[i];if n.Size>int64(math.MaxInt){return nil,zero,fmt.Errorf("COPC physical: chunk extent")}
+ b:=make([]byte,int(n.Size));if e:=lasPhysicalRead(v.las,b,n.Offset);e!=nil{return nil,zero,e};if e:=ctx.Err();e!=nil{return nil,zero,e};return b,sha256.Sum256(b),nil
+}
+func(v *COPCPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.las.Close()}
