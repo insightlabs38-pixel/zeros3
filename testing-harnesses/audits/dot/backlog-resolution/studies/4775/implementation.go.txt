@@ -1,0 +1,11 @@
+// DuckDBARTStorage is the original table-attached index storage descriptor,
+// not a semantic claim about the top-level index expression or its uniqueness.
+type DuckDBARTBlock struct {Block int64;Offset uint64}
+type DuckDBARTAllocator struct {SegmentSize uint64; IDs []uint64; Blocks []DuckDBARTBlock;Counts,Sizes,Free []uint64}
+type DuckDBARTOption struct {Name string;TypeID uint64;Null bool;Bool *bool;Signed *int64;Unsigned *uint64;String *string}
+type DuckDBARTStorage struct {Name string;Root uint64;Allocators []DuckDBARTAllocator;Options []DuckDBARTOption}
+func (r *duckDBCatalogReader) artUintList()[]uint64{n:=r.count();a:=make([]uint64,0,n);for i:=0;i<n&&r.err==nil;i++{a=append(a,r.u())};return a}
+func (r *duckDBCatalogReader) artBlock()DuckDBARTBlock{r.field(100);b:=DuckDBARTBlock{Block:r.s(),Offset:r.ou(101,0)};r.end();return b}
+func (r *duckDBCatalogReader) artAllocator()DuckDBARTAllocator{a:=DuckDBARTAllocator{SegmentSize:r.ou(100,0)};if r.opt(101){a.IDs=r.artUintList()};if r.opt(102){for i,n:=0,r.count();i<n&&r.err==nil;i++{a.Blocks=append(a.Blocks,r.artBlock())}};if r.opt(103){a.Counts=r.artUintList()};if r.opt(104){a.Sizes=r.artUintList()};if r.opt(105){a.Free=r.artUintList()};r.end();return a}
+func (r *duckDBCatalogReader) artOption()DuckDBARTOption{r.field(0);v:=DuckDBARTOption{Name:r.str()};r.field(1);r.field(100);tree,_:=r.logical(0);v.TypeID=tree.ID;r.field(101);v.Null=r.bool();if !v.Null{r.field(102);switch tree.ID{case 10:x:=r.bool();v.Bool=&x;case 11,12,13,14:x:=r.s();v.Signed=&x;case 25:x:=r.str();v.String=&x;case 28,29,30,31:x:=r.u();v.Unsigned=&x;default:r.fail("unsupported index option")}};r.end();r.end();return v}
+func (r *duckDBCatalogReader) artIndex()DuckDBARTStorage{a:=DuckDBARTStorage{Name:r.os(100,""),Root:r.ou(101,0)};if r.opt(102){for i,n:=0,r.count();i<n&&r.err==nil;i++{a.Allocators=append(a.Allocators,r.artAllocator())}};if r.opt(103){for i,n:=0,r.count();i<n&&r.err==nil;i++{a.Options=append(a.Options,r.artOption())}};r.end();return a}

@@ -1,0 +1,3 @@
+# Original DuckDB ART allocator occupancy and unique key traversal
+
+Read table-attached index root and fixed-size allocator descriptors from original catalog metadata. Exact original allocator bitmap geometry, occupied (clear bits) vs free slots, bitmask-offset/segment bounds and source block pointers, prefix child layout and adaptive node physical offsets on qualified little-endian source profile. Full gate-free BIGINT `fact_id` traversal matches independently reopened SQL sorted key/physical row identities for six original v1.5/v2.0 snapshots. Does not infer index expression/uniqueness from table storage descriptor; test producer establishes that key identity. No arbitrary leaf/gate/multiple-key or mutation support.

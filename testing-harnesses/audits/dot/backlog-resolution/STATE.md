@@ -6859,3 +6859,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1944Z: 4766 actual projection block trace ref0, exact4751-only native4767 preflight0 source-bound LRU 4 allocation blocks17432576→2752512B; 4768 isolated full selected projection reference0 all92/2590 unchanged, actual -84.21% selected read input. Queue conditional. No cumulative.
 
 - 2026-12-30T1946Z: 1941 verified2549a108aa7affc01843dce29105b7366ff4357c/64 branch identical,956 accepted user informed19:45 Activity/automation updated. 4769/4770/4771 actual source metadata trace70.25→0.786MB; exact4719-only native shared reader extracted0 and isolated combined projection all92/2590 exact data+metadata3.54MB (baseline87.69MB setup excluded). Conditional queue. No cumulative.
+
+- 2026-12-30T1950Z: #957 native4603 all0 final47ff2dc4ac55455ab669629b95e61ddea8b2c642 SHAe04638b0d185faee08cf067192c3366b982716b3f5a796148ff23e344a5919eb, actual114 XFS selected physical receipts. 4608 eligible. Original ART reference full and point checks on eight sources including all adaptive node types.
+
+- 2026-12-30T1952Z: 1946 verified12e0b13cc8f9fead7cf5cc69f6975cc6fdf1adce/61 branch identical,956 published. #957 local fully qualified pending publication. 4772–4776 actual ART eight source refs199587 keys2560 points all adaptive types native descriptor/point extracted0; conditional queue. No cumulative.

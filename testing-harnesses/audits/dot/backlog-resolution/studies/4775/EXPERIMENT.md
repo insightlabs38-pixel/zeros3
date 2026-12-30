@@ -1,0 +1,3 @@
+# Native original table-attached index allocation descriptor
+
+Exact4743-only independent successor; retains table-attached ART root, typed index storage options, physical allocator buffer IDs/pointers/sizes/segment counts/free list rather than discarding those descriptors. Replaces old skip-only methods; no new top-level index expression inference. Actual eight original index descriptors, 72 allocator classes, 40 physical allocator buffers and the exact original typed options (storage version 68/69 differs from active header's main/physical storage version). Extracted native pass; full owner conditional.
