@@ -9648,3 +9648,8 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 
 - 4757 original source-derived projection through actual codec references and checkpoint delete masks:196545 visible row IDs and four typed columns,92 physical-row selected intervals and1739048 actual physical segment bytes, external SQL full exact. No native query claim.
 - 4758–4760 actual legacy/new virtual numeric constant fixture,30 original block-less scalar descriptors4 nullable2 entirely-null, signed/unsigned+decimal+huge+IEEE words exact SQL, native exact4747-only extracted0. Mixed null Roaring sidecar independent next, no fictitious extent. Conditional full owner.
+
+- 4761–4763 original DuckDB internal Roaring validity distinct from portable format: four actual old/new sources30 segments182058 exact SQL-validity rows seven actual mode/orientations,500 trailing padding B,150 selected ranges30 zero-length,10844 selected vs33000 full nonempty input after upfront exact source. Direct native4763 extracted0, normal owner queued. No broad portable format claim.
+
+- 4764 native exact4760-only validity constant descriptors from actual original typed metadata,28 virtual sidecars2 entirely-null and2 nonconstant Roaring explicitly preserved. Extracted0, conditional owner, no per-row claim for nonconstant.
+- **#956 ACCEPTED4335 exact4330-only native Steim representation recipe** normal/producer/race/replay all0, actual138 original/derived payloads75904 wire/23485 recipe B,6 beyond-count differences2 opaque filler exact; final5c0f05c0af3abb9f73b0a6d289ed6bf89fd52dfa SHA6bda7fb726003e6c5625e26a9fd8cef7f157ddec7b7f71902d5c0417d2692c8c candidate05b92e20153cdcd36e2d16c0f5d79c9238531d4c no default/admission.

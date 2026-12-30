@@ -1,0 +1,3 @@
+# Direct native DuckDB-specific Roaring validity range directory
+
+Independent DF235 direct patch: prove original exact source digest and container geometry once, bind each original compressed container and actual validity receipt, then read selected aligned containers under physical/output budgets. Native extracted0 30 actual original segments182,058 SQL-verified bits, all seven mode/orientation combinations, 150 selected ranges/30 zero-length, 500 actual padding bytes and exact source/semantic receipts. Selected container input 10,844 vs 33,000 full-input bytes on nonempty queries (67.14% reduction after upfront source proof). Separate exact physical-budget refusal controls. Full owner qualification queued; no arbitrary portable Roaring claim.

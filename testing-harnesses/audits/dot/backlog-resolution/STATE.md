@@ -6849,3 +6849,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1935Z: #955 direct4596 all0 final63d88b12706a76e075317066957880d7aadf44be SHA98e4df853a481f83f58416c23b38f3b8738976b8a85ddb9a8e86e403f75324aa, actual68 selected ranges11 zero reads, CRC mismatch explicitly preserved/strict derived. 4598 eligible.
 
 - 2026-12-30T1935Z: 4757 actual six source full typed projection196545 SQL-visible rows92 selected intervals, ref0. 4758–4760 actual virtual constants30 descriptors4 nullable2 null-only native extracted0 conditional. Need Roaring validity sidecar; #955 fully qualified pending publish.
+
+- 2026-12-30T1940Z: 4761–4763 actual native DuckDB Roaring validity direct extracted0 all seven mode orientations,30 segments182058 rows150 ranges, exact independent SQL, native full queued. #955 publication in flight. No cumulative.
+
+- 2026-12-30T1941Z: 1935 verified3caff210d03321aa21dcc42a3329d8b2a7927d46/71 identical,955 accepted. 4764 exact4760-only validity constant native extracted0. #956 actual4335 all0 final5c0f05c0af3abb9f73b0a6d289ed6bf89fd52dfa SHA6bda7fb726003e6c5625e26a9fd8cef7f157ddec7b7f71902d5c0417d2692c8c,138 Steim exact original payload recipes. Publish next.

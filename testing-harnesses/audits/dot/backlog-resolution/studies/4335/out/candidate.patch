@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0aae20cdbe6cfa92b0deae796fd7fb594d49a857cd541595fbe2a4bfa97af4f3"
++const rgProducerSource = "35ec95da2e03749e06589c653040e8569df9471820413512dbbe38c933df9c56"
+ 
+ // END rgProducerSource
+ 
+@@ -342307,3 +342307,97 @@
+  payload,e:=ReadMiniSEED3Payload(ctx,src,size,r,0,r.PayloadBytes,maxRecord,maxRecord);if e!=nil{return nil,MiniSEED3SampleStats{},e}
+  return DecodeMiniSEED3ExactSamples(ctx,payload,r.Encoding,r.Samples,expected,maxOutput)
+ }
++
++// Exact Steim code-group representation recipe. Preserve the original control
++// words, nonzero opaque padding, dnib/spare bits, record-link difference and
++// any beyond-count differences. Reconstruct only proved sample differences.
++func miniSEEDSteimForm(enc uint8,code,v uint32)(count,bits,high int,ok bool){
++ if code==1{return 4,8,0,true}
++ if enc==10{if code==2{return 2,16,0,true};if code==3{return 1,32,0,true};return}
++ if enc!=11{return}
++ if code==2{switch v>>30{case 1:return 1,30,2,true;case 2:return 2,15,2,true;case 3:return 3,10,2,true}}
++ if code==3{switch v>>30{case 0:return 5,6,2,true;case 1:return 6,5,2,true;case 2:return 7,4,4,true}}
++ return
++}
++func miniSEEDSteimMask(bits int)uint32{return ^uint32(0)>>uint(32-bits)}
++func BuildMiniSEED3ExactSteimRecipe(ctx context.Context,wire,raw []byte,encoding uint8,samples uint32,rawSHA,wireSHA [32]byte,maxRaw,maxWire,maxRecipe int64)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("miniSEED3 Steim recipe: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if encoding!=10&&encoding!=11||samples==0||int64(samples)*4!=int64(len(raw))||int64(len(raw))>maxRaw||int64(len(wire))>maxWire||maxRecipe<13||wireSHA==([32]byte{})||rawSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA||sha256.Sum256(raw)!=rawSHA||len(wire)%64!=0||uint64(len(wire)/64)>math.MaxUint32{return fail("identity, extent or budget")}
++ decoded,_,e:=DecodeMiniSEED3ExactSamples(ctx,wire,encoding,samples,rawSHA,maxRaw);if e!=nil{return nil,e};if len(decoded)!=len(raw){return fail("raw extent")}
++ plan:=[]byte{'S','T','R','1',encoding,0,0,0,0,0,0,0,0};binary.LittleEndian.PutUint32(plan[5:],samples);binary.LittleEndian.PutUint32(plan[9:],uint32(len(wire)/64))
++ appendB:=func(b []byte)bool{if int64(len(b))>maxRecipe-int64(len(plan)){return false};plan=append(plan,b...);return true}
++ seen:=uint64(0);var fixed [6]byte
++ for at:=0;at<len(wire);at+=64{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  f:=wire[at:at+64];ctrl:=binary.BigEndian.Uint32(f);start:=1;if at==0{start=3}
++  var filler uint16
++  for i:=start;i<16;i++{if (ctrl>>uint(30-2*i))&3==0&&binary.BigEndian.Uint32(f[4*i:])!=0{filler|=1<<i}}
++  binary.BigEndian.PutUint32(fixed[:],ctrl);binary.BigEndian.PutUint16(fixed[4:],filler);if !appendB(fixed[:]){return fail("recipe budget")}
++  for i:=start;i<16;i++{
++   code:=(ctrl>>uint(30-2*i))&3;v:=binary.BigEndian.Uint32(f[4*i:])
++   if code==0{if filler>>i&1!=0&&!appendB(f[4*i:4*i+4]){return fail("recipe budget")};continue}
++   n,bits,high,ok:=miniSEEDSteimForm(encoding,code,v);if !ok{return fail("word form")}
++   if high!=0&&!appendB([]byte{byte(v>>uint(32-high))}){return fail("recipe budget")}
++   for j:=n-1;j>=0;j--{
++    d:=(v>>uint(j*bits))&miniSEEDSteimMask(bits)
++    if seen==0||seen>=uint64(samples){
++     binary.BigEndian.PutUint32(fixed[:],d);bytes:=(bits+7)/8;if !appendB(fixed[4-bytes:4]){return fail("recipe budget")}
++    }else{
++     delta:=int64(int32(binary.LittleEndian.Uint32(raw[seen*4:])-binary.LittleEndian.Uint32(raw[(seen-1)*4:])))
++     bound:=int64(1)<<uint(bits-1);if delta< -bound||delta>=bound||uint32(delta)&miniSEEDSteimMask(bits)!=d{return fail("sample difference")}
++    };seen++
++   }
++  }
++ }
++ if seen<uint64(samples){return fail("sample count")};return plan,nil
++}
++func RebuildMiniSEED3ExactSteim(ctx context.Context,plan,raw []byte,rawSHA,planSHA,wireSHA [32]byte,maxRaw,maxWire,maxRecipe int64)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("miniSEED3 Steim rebuild: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if len(plan)<13||int64(len(plan))>maxRecipe||int64(len(raw))>maxRaw||maxWire<64||rawSHA==([32]byte{})||planSHA==([32]byte{})||wireSHA==([32]byte{})||sha256.Sum256(raw)!=rawSHA||sha256.Sum256(plan)!=planSHA||string(plan[:4])!="STR1"{return fail("recipe identity or limit")}
++ enc:=plan[4];n,frames:=binary.LittleEndian.Uint32(plan[5:]),binary.LittleEndian.Uint32(plan[9:])
++ if enc!=10&&enc!=11||n==0||uint64(n)*4!=uint64(len(raw))||frames==0||int64(frames)*64>maxWire||int64(frames)*64>int64(math.MaxInt){return fail("recipe geometry")}
++ out:=make([]byte,int(frames)*64);at:=13
++ take:=func(n int)[]byte{if n<0||n>len(plan)-at{return nil};p:=plan[at:at+n];at+=n;return p}
++ seen:=uint64(0)
++ for fi:=0;fi<int(frames);fi++{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  p:=take(6);if p==nil{return fail("frame recipe")};ctrl,filler:=binary.BigEndian.Uint32(p),binary.BigEndian.Uint16(p[4:]);f:=out[64*fi:64*(fi+1)]
++  binary.BigEndian.PutUint32(f,ctrl);start:=1
++  if fi==0{start=3;binary.BigEndian.PutUint32(f[4:],binary.LittleEndian.Uint32(raw));binary.BigEndian.PutUint32(f[8:],binary.LittleEndian.Uint32(raw[len(raw)-4:]))}
++  if filler&uint16((1<<start)-1)!=0{return fail("filler header")}
++  for i:=start;i<16;i++{
++   code:=(ctrl>>uint(30-2*i))&3;var v uint32
++   if code==0{
++    if filler>>i&1!=0{p:=take(4);if p==nil{return fail("filler word")};v=binary.BigEndian.Uint32(p)}
++    binary.BigEndian.PutUint32(f[4*i:],v);continue
++   }
++   if filler>>i&1!=0{return fail("filler control conflict")}
++   high:=byte(0)
++   if enc==11&&code!=1{
++    p:=take(1);if p==nil{return fail("dnib")};high=p[0]
++    if code==3&&high>=8{if high>11{return fail("dnib")};v=uint32(high)<<28
++    }else{if high>3{return fail("dnib")};v=uint32(high)<<30}
++   }
++   count,bits,top,ok:=miniSEEDSteimForm(enc,code,v);if !ok||top==4&&(high<8||high>11){return fail("word form")}
++   for j:=count-1;j>=0;j--{
++    var d uint32
++    if seen==0||seen>=uint64(n){
++     p:=take((bits+7)/8);if p==nil{return fail("retained difference")};for _,b:=range p{d=d<<8|uint32(b)}
++     if d&^miniSEEDSteimMask(bits)!=0{return fail("difference width")}
++    }else{
++     delta:=int64(int32(binary.LittleEndian.Uint32(raw[seen*4:])-binary.LittleEndian.Uint32(raw[(seen-1)*4:])))
++     bound:=int64(1)<<uint(bits-1);if delta< -bound||delta>=bound{return fail("difference not representable")}
++     d=uint32(delta)&miniSEEDSteimMask(bits)
++    }
++    v|=d<<uint(j*bits);seen++
++   }
++   binary.BigEndian.PutUint32(f[4*i:],v)
++  }
++ }
++ if at!=len(plan)||seen<uint64(n)||sha256.Sum256(out)!=wireSHA{return fail("complete original identity")}
++ // Confirm the exact decoded values, including integration constants.
++ decoded,_,e:=DecodeMiniSEED3ExactSamples(ctx,out,enc,n,rawSHA,maxRaw);if e!=nil{return nil,e};if len(decoded)!=len(raw){return fail("decoded extent")}
++ return out,nil
++}
