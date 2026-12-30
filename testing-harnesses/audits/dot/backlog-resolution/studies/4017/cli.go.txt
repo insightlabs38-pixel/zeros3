@@ -1,0 +1,64 @@
+type treeORCStreamReceipt struct{
+ Kind uint64 `json:"kind"`
+ Column uint64 `json:"column"`
+ Offset int64 `json:"offset"`
+ Length int64 `json:"length"`
+}
+type treeORCStripeReceipt struct{
+ Offset int64 `json:"offset"`
+ IndexBytes int64 `json:"index_bytes"`
+ DataBytes int64 `json:"data_bytes"`
+ FooterBytes int64 `json:"footer_bytes"`
+ Rows uint64 `json:"rows"`
+ Streams []treeORCStreamReceipt `json:"streams"`
+}
+type treeORCDirectoryReceipt struct{
+ Tree string `json:"tree"`
+ Generation uint64 `json:"generation"`
+ Root string `json:"root"`
+ Path string `json:"path"`
+ PathRaw []byte `json:"path_base64,omitempty"`
+ FileBytes int64 `json:"file_bytes"`
+ MetadataOffset int64 `json:"metadata_offset"`
+ FooterOffset int64 `json:"footer_offset"`
+ FooterBytes int64 `json:"footer_bytes"`
+ PostscriptOffset int64 `json:"postscript_offset"`
+ Compression uint64 `json:"compression"`
+ CompressionBlock int64 `json:"compression_block"`
+ Rows uint64 `json:"rows"`
+ Types int `json:"types"`
+ MetadataRead int64 `json:"metadata_read"`
+ MetadataDecoded int64 `json:"metadata_decoded"`
+ Stripes []treeORCStripeReceipt `json:"stripes"`
+}
+func runTreeORCDirectoryCLI(args []string)error{
+ f:=flag.NewFlagSet("tree orc-directory",flag.ContinueOnError)
+ f.Usage=func(){fmt.Fprintln(f.Output(),treeUsage)}
+ dir:=f.String("store","./zeros3-data","offline store")
+ gen:=f.Uint64("gen",0,"explicit generation")
+ root:=f.String("root","","expected exact root commitment")
+ entries:=f.Int("max-entries",0,"explicit directory entry bound")
+ var metadata,output volSizeFlag
+ f.Var(&metadata,"max-metadata-bytes","explicit physical and decoded metadata byte bound")
+ f.Var(&output,"max-output-bytes","explicit complete JSON response byte bound")
+ if e:=f.Parse(args);e!=nil{return e}
+ commitment,e:=hex.DecodeString(*root)
+ if e!=nil||len(commitment)!=32||hex.EncodeToString(commitment)!=*root||*gen==0||*entries<=0||int64(metadata)<=0||int64(output)<=0||f.NArg()!=2||!validSnapshotUUID(f.Arg(0)){return fmt.Errorf("tree ORC directory requires explicit generation, root, metadata/entry/output bounds, tree and path")}
+ if _,e=os.Stat(filepath.Join(*dir,"FORMAT.json"));e!=nil{return e}
+ lock,e:=acquireStoreLock(*dir,false);if e!=nil{return e};defer lock.release()
+ s,e:=OpenStoreShared(*dir);if e!=nil{return e};defer s.Close()
+ rd,e:=s.FileTreeOpenReader(f.Arg(0),*gen);if e!=nil{return e};defer rd.Close()
+ if rd.root.Commitment()!=[32]byte(commitment){return fmt.Errorf("tree ORC root commitment mismatch")}
+ source,e:=rd.Open(f.Arg(1));if e!=nil{return e}
+ got,e:=ReadORCPhysicalDirectory(context.Background(),source,source.Info.Size,int64(metadata),*entries);if e!=nil{return e}
+ receipt:=treeORCDirectoryReceipt{Tree:rd.root.Tree,Generation:rd.root.Gen,Root:*root,Path:f.Arg(1),FileBytes:got.FileBytes,MetadataOffset:got.MetadataOffset,FooterOffset:got.FooterOffset,FooterBytes:got.FooterBytes,PostscriptOffset:got.PostscriptOffset,Compression:got.Compression,CompressionBlock:got.CompressionBlock,Rows:got.Rows,Types:got.Types,MetadataRead:got.MetadataRead,MetadataDecoded:got.MetadataDecoded,Stripes:make([]treeORCStripeReceipt,0,len(got.Stripes))}
+ if !utf8.ValidString(receipt.Path){receipt.PathRaw=[]byte(receipt.Path)}
+ for _,a:=range got.Stripes{
+  row:=treeORCStripeReceipt{Offset:a.Offset,IndexBytes:a.IndexBytes,DataBytes:a.DataBytes,FooterBytes:a.FooterBytes,Rows:a.Rows,Streams:make([]treeORCStreamReceipt,0,len(a.Streams))}
+  for _,x:=range a.Streams{row.Streams=append(row.Streams,treeORCStreamReceipt{Kind:x.Kind,Column:x.Column,Offset:x.Offset,Length:x.Length})}
+  receipt.Stripes=append(receipt.Stripes,row)
+ }
+ b,e:=json.Marshal(receipt);if e!=nil{return e}
+ if int64(len(b))>=int64(output){return fmt.Errorf("tree ORC output byte bound")}
+ b=append(b,'\n');n,e:=os.Stdout.Write(b);if e==nil&&n!=len(b){e=io.ErrShortWrite};return e
+}
