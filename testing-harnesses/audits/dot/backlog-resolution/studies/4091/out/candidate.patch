@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135865,6 +135865,7 @@
+ 		for len(stack) > 0 {
+ 			f := &stack[len(stack)-1]
+ 			if f.next >= len(f.kids) {
++				stack[len(stack)-1] = frame{}
+ 				stack = stack[:len(stack)-1]
+ 				continue
+ 			}
+@@ -159262,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "afba4f60629f96e2cdffeb89f35064212048d6a7c79225c5bbde3e1f9e7309df"
+ 
+ // END rgProducerSource
+ 

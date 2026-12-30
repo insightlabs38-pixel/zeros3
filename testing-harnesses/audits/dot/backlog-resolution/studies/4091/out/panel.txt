@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeGitFrameClear4091
+    regression_test.go:160: actual 4082 GOGC=25 depth=6 pairs=3 wallNS=339060515/331077408 sampledPeakDelta=42032896/37838384 allocation=202653552/203513440
+    regression_test.go:160: actual 4082 GOGC=100 depth=6 pairs=3 wallNS=439176802/258515958 sampledPeakDelta=62929840/63012464 allocation=202101952/202103288
+    regression_test.go:160: actual 4090 GOGC=25 depth=9 pairs=3 wallNS=655936997/413110120 sampledPeakDelta=58814648/58812936 allocation=223220816/223378160
+    regression_test.go:160: actual 4090 GOGC=100 depth=9 pairs=3 wallNS=405418335/1467326786 sampledPeakDelta=92454696/92377600 allocation=222670840/222749536
+--- PASS: TestBacklogNativeGitFrameClear4091 (27.23s)
+PASS

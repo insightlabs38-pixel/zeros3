@@ -1,0 +1,410 @@
+
+// TabixBEDLimits caps the verified source scan, decoded input index, retained
+// directory entries, and individual row bytes. BGZFIndexBytes is charged by
+// the already-verified member directory for each opened input.
+type TabixBEDLimits struct {
+	SourceDecodedBytes, IndexDecodedBytes, BGZFIndexBytes int64
+	IndexEntries, LineBytes                               int
+}
+type tabixBEDSpan struct{ lo, hi int64 }
+type tabixBEDReference struct {
+	ordinal int
+	bins    map[int][]tabixBEDSpan
+	linear  []int64
+}
+type TabixBEDView struct {
+	data                      *BGZFFileReader
+	refs                      map[string]tabixBEDReference
+	root, sourceSHA, indexSHA [32]byte
+	lineBytes                 int
+}
+type TabixBEDResult struct {
+	Bytes                       []byte
+	Rows, CandidateDecodedBytes int64
+	SourceSHA, IndexSHA, Root   [32]byte
+}
+type tabixBEDCursor struct {
+	b []byte
+	p int
+}
+
+func (r *tabixBEDCursor) take(n int) ([]byte, error) {
+	if n < 0 || n > len(r.b)-r.p {
+		return nil, io.ErrUnexpectedEOF
+	}
+	v := r.b[r.p : r.p+n]
+	r.p += n
+	return v, nil
+}
+func (r *tabixBEDCursor) i() (int, error) {
+	b, e := r.take(4)
+	if e != nil {
+		return 0, e
+	}
+	return int(int32(binary.LittleEndian.Uint32(b))), nil
+}
+func (r *tabixBEDCursor) u64() (uint64, error) {
+	b, e := r.take(8)
+	if e != nil {
+		return 0, e
+	}
+	return binary.LittleEndian.Uint64(b), nil
+}
+func tabixBEDMerge(s []tabixBEDSpan) []tabixBEDSpan {
+	slices.SortFunc(s, func(a, b tabixBEDSpan) int {
+		if a.lo < b.lo {
+			return -1
+		}
+		if a.lo > b.lo {
+			return 1
+		}
+		return 0
+	})
+	n := 0
+	for _, v := range s {
+		if n > 0 && v.lo <= s[n-1].hi {
+			s[n-1].hi = max(s[n-1].hi, v.hi)
+		} else {
+			s[n] = v
+			n++
+		}
+	}
+	return s[:n]
+}
+func tabixBEDRegBin(a, z int64) int {
+	z--
+	for _, k := range [][2]uint{{14, 4681}, {17, 585}, {20, 73}, {23, 9}, {26, 1}} {
+		if a>>k[0] == z>>k[0] {
+			return int(k[1]) + int(a>>k[0])
+		}
+	}
+	return 0
+}
+func tabixBEDIndex(b []byte, data *BGZFFileReader, limit int) (map[string]tabixBEDReference, map[int64]bool, error) {
+	fail := func(s string) (map[string]tabixBEDReference, map[int64]bool, error) {
+		return nil, nil, fmt.Errorf("Tabix BED: %s", s)
+	}
+	r := tabixBEDCursor{b: b}
+	magic, e := r.take(4)
+	if e != nil || string(magic) != "TBI\x01" {
+		return fail("index magic")
+	}
+	n, e := r.i()
+	if e != nil || n <= 0 || n > limit {
+		return fail("reference count")
+	}
+	limit -= n
+	for _, expected := range []int{65536, 1, 2, 3, 35, 0} {
+		v, e := r.i()
+		if e != nil || v != expected {
+			return fail("not BED preset")
+		}
+	}
+	ln, e := r.i()
+	if e != nil || ln < 0 {
+		return fail("name bytes")
+	}
+	raw, e := r.take(ln)
+	if e != nil {
+		return fail("name extent")
+	}
+	names := bytes.Split(raw, []byte{0})
+	if len(names) != n+1 || len(names[n]) != 0 {
+		return fail("reference names")
+	}
+	refs := make(map[string]tabixBEDReference, n)
+	boundaries := map[int64]bool{}
+	vo := func() (int64, error) {
+		v, e := r.u64()
+		if e != nil {
+			return 0, e
+		}
+		l, e := data.DecodedOffset(v)
+		if e != nil {
+			return 0, e
+		}
+		return l, nil
+	}
+	for i, name := range names[:n] {
+		if len(name) == 0 {
+			return fail("empty reference")
+		}
+		if _, ok := refs[string(name)]; ok {
+			return fail("duplicate reference")
+		}
+		ref := tabixBEDReference{ordinal: i, bins: map[int][]tabixBEDSpan{}}
+		nb, e := r.i()
+		if e != nil || nb < 0 || nb > 37451 || nb > limit || nb > (len(b)-r.p)/8 {
+			return fail("bin count")
+		}
+		limit -= nb
+		meta := false
+		for j := 0; j < nb; j++ {
+			k, e := r.i()
+			if e != nil {
+				return fail("bin")
+			}
+			nc, e := r.i()
+			if e != nil || nc < 0 || nc > limit || nc > (len(b)-r.p)/16 {
+				return fail("chunk count")
+			}
+			limit -= nc
+			if k == 37450 {
+				if meta || nc != 2 {
+					return fail("metadata bin")
+				}
+				meta = true
+				if _, e = r.take(32); e != nil {
+					return fail("metadata extent")
+				}
+				continue
+			}
+			if k < 0 || k >= 37449 {
+				return fail("bin identity")
+			}
+			if _, ok := ref.bins[k]; ok {
+				return fail("duplicate bin")
+			}
+			spans := make([]tabixBEDSpan, nc)
+			for q := range spans {
+				a, e := vo()
+				if e != nil {
+					return nil, nil, e
+				}
+				z, e := vo()
+				if e != nil {
+					return nil, nil, e
+				}
+				if a > z {
+					return fail("reversed chunk")
+				}
+				spans[q] = tabixBEDSpan{a, z}
+				boundaries[a] = false
+				boundaries[z] = false
+			}
+			ref.bins[k] = tabixBEDMerge(spans)
+		}
+		ni, e := r.i()
+		if e != nil || ni < 0 || ni > 32768 || ni > limit || ni > (len(b)-r.p)/8 {
+			return fail("linear count")
+		}
+		limit -= ni
+		ref.linear = make([]int64, ni)
+		for j := range ref.linear {
+			p, e := vo()
+			if e != nil {
+				return nil, nil, e
+			}
+			ref.linear[j] = p
+			boundaries[p] = false
+		}
+		refs[string(name)] = ref
+	}
+	if r.p < len(b) {
+		n, e := r.u64()
+		if e != nil || n != 0 {
+			return fail("unplaced rows")
+		}
+	}
+	if r.p != len(b) {
+		return fail("index trailing bytes")
+	}
+	return refs, boundaries, nil
+}
+func tabixBEDLine(r *bufio.Reader, maxLine int) ([]byte, error) {
+	var out []byte
+	for {
+		p, e := r.ReadSlice('\n')
+		if len(p) > maxLine-len(out) {
+			return nil, fmt.Errorf("Tabix BED: row bound")
+		}
+		out = append(out, p...)
+		if e == bufio.ErrBufferFull {
+			continue
+		}
+		if e == io.EOF && len(out) > 0 {
+			return out, nil
+		}
+		return out, e
+	}
+}
+func tabixBEDParse(l []byte) (name string, a, z int64, ignore bool, err error) {
+	if len(l) == 0 || l[0] == '#' {
+		return "", 0, 0, true, nil
+	}
+	f := bytes.SplitN(bytes.TrimSuffix(bytes.TrimSuffix(l, []byte{'\n'}), []byte{'\r'}), []byte{'\t'}, 4)
+	if len(f) < 3 || len(f[0]) == 0 {
+		return "", 0, 0, false, fmt.Errorf("Tabix BED: columns")
+	}
+	a, e := strconv.ParseInt(string(f[1]), 10, 64)
+	if e != nil {
+		return "", 0, 0, false, e
+	}
+	z, e = strconv.ParseInt(string(f[2]), 10, 64)
+	if e != nil || a < 0 || z <= a || z > 1<<29 {
+		return "", 0, 0, false, fmt.Errorf("Tabix BED: half-open interval")
+	}
+	return string(f[0]), a, z, false, nil
+}
+
+// FileTreeOpenTabixBED requires an exact explicit generation and commitment,
+// verifies both compressed sources, and proves complete actual row coverage
+// before trusting any index-based absence. No unsupported index preset is
+// silently accepted. Returned view owns the data generation pin.
+func (s *Store) FileTreeOpenTabixBED(ctx context.Context, id string, gen uint64, dataPath, indexPath string, root [32]byte, lim TabixBEDLimits) (v *TabixBEDView, err error) {
+	if gen == 0 || root == ([32]byte{}) || lim.SourceDecodedBytes <= 0 || lim.IndexDecodedBytes <= 0 || lim.BGZFIndexBytes <= 0 || lim.IndexEntries <= 0 || lim.LineBytes <= 0 {
+		return nil, fmt.Errorf("Tabix BED: explicit identity and bounds")
+	}
+	data, e := s.FileTreeOpenBGZF(ctx, id, gen, dataPath, lim.BGZFIndexBytes)
+	if e != nil {
+		return nil, e
+	}
+	defer func() {
+		if err != nil {
+			data.Close()
+		}
+	}()
+	if data.tree.root.Commitment() != root || data.Size() > lim.SourceDecodedBytes {
+		return nil, fmt.Errorf("Tabix BED: source root or bound")
+	}
+	idx, e := s.FileTreeOpenBGZF(ctx, id, gen, indexPath, lim.BGZFIndexBytes)
+	if e != nil {
+		return nil, e
+	}
+	defer idx.Close()
+	if idx.tree.root.Commitment() != root || idx.Size() > lim.IndexDecodedBytes || idx.Size() > int64(math.MaxInt) {
+		return nil, fmt.Errorf("Tabix BED: index root or bound")
+	}
+	ib, e := io.ReadAll(io.NewSectionReader(idx, 0, idx.Size()))
+	if e != nil {
+		return nil, e
+	}
+	refs, boundaries, e := tabixBEDIndex(ib, data, lim.IndexEntries)
+	if e != nil {
+		return nil, e
+	}
+	r := bufio.NewReaderSize(io.NewSectionReader(data, 0, data.Size()), min(lim.LineBytes, 65536))
+	var pos int64
+	lastRef := -1
+	var prev int64
+	for {
+		if e = ctx.Err(); e != nil {
+			return nil, e
+		}
+		if _, ok := boundaries[pos]; ok {
+			boundaries[pos] = true
+		}
+		line, e := tabixBEDLine(r, lim.LineBytes)
+		if e == io.EOF {
+			break
+		}
+		if e != nil {
+			return nil, e
+		}
+		end := pos + int64(len(line))
+		name, a, z, ignore, e := tabixBEDParse(line)
+		if e != nil {
+			return nil, e
+		}
+		if !ignore {
+			x, ok := refs[name]
+			if !ok || x.ordinal < lastRef || x.ordinal == lastRef && a < prev {
+				return nil, fmt.Errorf("Tabix BED: source reference or order")
+			}
+			lastRef = x.ordinal
+			prev = a
+			spans := x.bins[tabixBEDRegBin(a, z)]
+			k := sort.Search(len(spans), func(i int) bool { return spans[i].hi > pos })
+			if k == len(spans) || spans[k].lo > pos || spans[k].hi < end {
+				return nil, fmt.Errorf("Tabix BED: source row not covered")
+			}
+			for j := int(a >> 14); j <= int((z-1)>>14) && j < len(x.linear); j++ {
+				if x.linear[j] > pos {
+					return nil, fmt.Errorf("Tabix BED: linear window excludes source row")
+				}
+			}
+		}
+		pos = end
+	}
+	if pos != data.Size() {
+		return nil, fmt.Errorf("Tabix BED: source length")
+	}
+	for _, ok := range boundaries {
+		if !ok {
+			return nil, fmt.Errorf("Tabix BED: index offset not on row boundary")
+		}
+	}
+	return &TabixBEDView{data: data, refs: refs, root: root, sourceSHA: data.CompressedSHA256(), indexSHA: idx.CompressedSHA256(), lineBytes: lim.LineBytes}, nil
+}
+func (v *TabixBEDView) Close() error { return v.data.Close() }
+
+// Query returns exact overlapping original rows, in file order, with a
+// caller-bound candidate-decoded-byte scan and atomic output byte cap.
+func (v *TabixBEDView) Query(ctx context.Context, name string, a, z, maxScan, maxOutput int64) (out TabixBEDResult, err error) {
+	fail := func(s string) (TabixBEDResult, error) { return TabixBEDResult{}, fmt.Errorf("Tabix BED: %s", s) }
+	if a < 0 || z <= a || z > 1<<29 || maxScan <= 0 || maxOutput <= 0 {
+		return fail("query bounds")
+	}
+	x, ok := v.refs[name]
+	if !ok {
+		return fail("unknown reference")
+	}
+	lower := int64(0)
+	if k := int(a >> 14); k < len(x.linear) {
+		lower = x.linear[k]
+	}
+	var spans []tabixBEDSpan
+	add := func(k int) {
+		for _, r := range x.bins[k] {
+			if r.hi > lower {
+				spans = append(spans, tabixBEDSpan{max(r.lo, lower), r.hi})
+			}
+		}
+	}
+	add(0)
+	for _, k := range [][2]uint{{26, 1}, {23, 9}, {20, 73}, {17, 585}, {14, 4681}} {
+		for j := int(k[1]) + int(a>>k[0]); j <= int(k[1])+int((z-1)>>k[0]); j++ {
+			add(j)
+		}
+	}
+	spans = tabixBEDMerge(spans)
+	var total int64
+	for _, s := range spans {
+		if s.hi-s.lo > maxScan-total {
+			return fail("candidate decoded byte bound")
+		}
+		total += s.hi - s.lo
+	}
+	var b []byte
+	var rows int64
+	for _, s := range spans {
+		r := bufio.NewReaderSize(io.NewSectionReader(v.data, s.lo, s.hi-s.lo), min(v.lineBytes, 65536))
+		for {
+			if e := ctx.Err(); e != nil {
+				return out, e
+			}
+			line, e := tabixBEDLine(r, v.lineBytes)
+			if e == io.EOF {
+				break
+			}
+			if e != nil {
+				return out, e
+			}
+			c, lo, hi, ignore, e := tabixBEDParse(line)
+			if e != nil {
+				return out, e
+			}
+			if !ignore && c == name && lo < z && hi > a {
+				if int64(len(line)) > maxOutput-int64(len(b)) {
+					return fail("output byte bound")
+				}
+				b = append(b, line...)
+				rows++
+			}
+		}
+	}
+	if e := ctx.Err(); e != nil {
+		return out, e
+	}
+	return TabixBEDResult{Bytes: b, Rows: rows, CandidateDecodedBytes: total, SourceSHA: v.sourceSHA, IndexSHA: v.indexSHA, Root: v.root}, nil
+}
