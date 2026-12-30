@@ -1,0 +1,65 @@
+// GRIBSimplePacking describes qualified grid-point simple packing.
+// Only decimal scale zero is currently semantically qualified. The caller
+// provides independent exact original wire, quantized code and present-value
+// identities; no implicit meteorological calibration or bitmap expansion.
+type GRIBSimplePacking struct { Count int64; Width,Unused,BinaryScale,DecimalScale int; Reference float64 }
+type GRIBSimpleValues struct { Codes []uint32; Values []float64 }
+func gribSimpleExtent(p GRIBSimplePacking)(int64,error){
+ if p.Count<0||p.Width<0||p.Width>32||p.Unused<0||p.Unused>15||p.DecimalScale!=0||p.BinaryScale< -32767||p.BinaryScale>32767||math.IsNaN(p.Reference)||math.IsInf(p.Reference,0){return 0,fmt.Errorf("GRIB simple: packing domain")}
+ if p.Width!=0&&p.Count>(math.MaxInt64-int64(p.Unused))/int64(p.Width){return 0,fmt.Errorf("GRIB simple: extent overflow")}
+ bits:=p.Count*int64(p.Width)+int64(p.Unused)
+ if bits%8!=0{return 0,fmt.Errorf("GRIB simple: non-byte extent")};return bits/8,nil
+}
+func DecodeExactGRIBSimple(ctx context.Context,wire []byte,p GRIBSimplePacking,wireSHA,codesSHA,valuesSHA [32]byte,maxWire,maxOutput int64)(GRIBSimpleValues,error){
+ fail:=func(msg string)(GRIBSimpleValues,error){return GRIBSimpleValues{},fmt.Errorf("GRIB simple: %s",msg)}
+ if e:=ctx.Err();e!=nil{return GRIBSimpleValues{},e}
+ n,e:=gribSimpleExtent(p);if e!=nil{return GRIBSimpleValues{},e}
+ if maxWire<0||maxOutput<0||n>maxWire||n!=int64(len(wire))||p.Count>maxOutput/12||p.Count>int64(math.MaxInt/12)||wireSHA==([32]byte{})||codesSHA==([32]byte{})||valuesSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA{return fail("wire, budget, or identity")}
+ out:=GRIBSimpleValues{Codes:make([]uint32,int(p.Count)),Values:make([]float64,int(p.Count))};var at int64
+ ch,vh:=sha256.New(),sha256.New();var tmp [8]byte
+ for i:=range out.Codes{
+  if i&4095==0{if e:=ctx.Err();e!=nil{return GRIBSimpleValues{},e}}
+  left:=p.Width;var x uint32
+  for left>0{bits:=min(left,8-int(at&7));shift:=8-int(at&7)-bits;mask:=uint32((1<<bits)-1);x=x<<bits|(uint32(wire[at>>3])>>shift)&mask;at+=int64(bits);left-=bits}
+  value:=math.Ldexp(float64(x),p.BinaryScale)+p.Reference
+  if math.IsNaN(value)||math.IsInf(value,0){return fail("scaled value")}
+  out.Codes[i]=x;out.Values[i]=value;binary.BigEndian.PutUint32(tmp[:4],x);ch.Write(tmp[:4]);binary.BigEndian.PutUint64(tmp[:],math.Float64bits(value));vh.Write(tmp[:])
+ }
+ for ;at<int64(len(wire))*8;at++{if wire[at>>3]&(1<<uint(7-(at&7)))!=0{return fail("nonzero unused bits")}}
+ var c,v [32]byte;copy(c[:],ch.Sum(nil));copy(v[:],vh.Sum(nil));if c!=codesSHA||v!=valuesSHA{return fail("decoded identity")}
+ return out,nil
+}
+// EncodeExactGRIBSimple reconstructs the original canonical bit payload
+// from independently identified quantized codes. The complete expected wire
+// digest distinguishes exact replay from merely equivalent data.
+func EncodeExactGRIBSimple(ctx context.Context,codes []uint32,p GRIBSimplePacking,codesSHA,wireSHA [32]byte,maxCodes,maxWire int64)([]byte,error){
+ fail:=func(msg string)([]byte,error){return nil,fmt.Errorf("GRIB simple encode: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e};n,e:=gribSimpleExtent(p);if e!=nil{return nil,e}
+ if maxCodes<0||maxWire<0||int64(len(codes))!=p.Count||p.Count>maxCodes/4||n>maxWire||n>int64(math.MaxInt)||codesSHA==([32]byte{})||wireSHA==([32]byte{}){return fail("extent or budget")}
+ out:=make([]byte,int(n));var at int64;h:=sha256.New();var tmp [4]byte
+ for i,x:=range codes{
+  if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}}
+  if p.Width<32&&uint64(x)>=uint64(1)<<uint(p.Width){return fail("code width")}
+  binary.BigEndian.PutUint32(tmp[:],x);h.Write(tmp[:]);left:=p.Width
+  for left>0{bits:=min(left,8-int(at&7));left-=bits;shift:=8-int(at&7)-bits;out[at>>3]|=byte((x>>left)&uint32((1<<bits)-1))<<shift;at+=int64(bits)}
+ }
+ var c [32]byte;copy(c[:],h.Sum(nil));if c!=codesSHA||sha256.Sum256(out)!=wireSHA{return fail("source or wire identity")};return out,nil
+}
+
+// RecoverExactGRIBSimpleCodes inverts qualified present values only when
+// each recovered integer maps back to the identical float64 bit pattern
+// and independently expected value and quantized-code digests both agree.
+func RecoverExactGRIBSimpleCodes(ctx context.Context,values []float64,p GRIBSimplePacking,valuesSHA,codesSHA [32]byte,maxValues,maxCodes int64)([]uint32,error){
+ fail:=func(msg string)([]uint32,error){return nil,fmt.Errorf("GRIB simple inverse: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e};if _,e:=gribSimpleExtent(p);e!=nil{return nil,e}
+ if maxValues<0||maxCodes<0||int64(len(values))!=p.Count||p.Count>maxValues/8||p.Count>maxCodes/4||valuesSHA==([32]byte{})||codesSHA==([32]byte{}){return fail("extent or identity")}
+ out:=make([]uint32,len(values));vh,ch:=sha256.New(),sha256.New();var tmp [8]byte
+ for i,v:=range values{
+  if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}}
+  x:=math.Ldexp(v-p.Reference,-p.BinaryScale)
+  if math.IsNaN(x)||math.IsInf(x,0)||x<0||x>math.MaxUint32||math.Floor(x)!=x{return fail("nonintegral code")}
+  q:=uint32(x);if p.Width<32&&uint64(q)>=uint64(1)<<uint(p.Width)||math.Float64bits(math.Ldexp(float64(q),p.BinaryScale)+p.Reference)!=math.Float64bits(v){return fail("nonexact inverse")}
+  out[i]=q;binary.BigEndian.PutUint64(tmp[:],math.Float64bits(v));vh.Write(tmp[:]);binary.BigEndian.PutUint32(tmp[:4],q);ch.Write(tmp[:4])
+ }
+ var a,b [32]byte;copy(a[:],vh.Sum(nil));copy(b[:],ch.Sum(nil));if a!=valuesSHA||b!=codesSHA{return fail("value or code identity")};return out,nil
+}
