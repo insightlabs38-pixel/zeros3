@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeGitFrameGCCost4100
+    regression_test.go:123: GOGC=100 clear=false wallNS=836197282 cycles=5.0 pauseNS=1028712 GCCPU=0.009553 totalAlloc=222903720
+    regression_test.go:123: GOGC=100 clear=true wallNS=507490856 cycles=6.5 pauseNS=2050914 GCCPU=0.019861 totalAlloc=223021424
+    regression_test.go:123: GOGC=-1 clear=false wallNS=507681983 cycles=0.0 pauseNS=0 GCCPU=0.000000 totalAlloc=222590000
+    regression_test.go:123: GOGC=-1 clear=true wallNS=492456108 cycles=0.0 pauseNS=0 GCCPU=0.000000 totalAlloc=222628952
+--- PASS: TestBacklogNativeGitFrameGCCost4100 (30.35s)
+PASS
