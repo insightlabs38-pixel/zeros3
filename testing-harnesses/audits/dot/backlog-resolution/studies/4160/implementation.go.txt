@@ -1,0 +1,481 @@
+// MeshoptAttributeRecipeLimits bound exact original mode-0 replay from a
+// separately supplied independently expected pre-filter byte stream.
+type MeshoptAttributeRecipeLimits struct{ WireBytes, PlainBytes, RecipeBytes int64 }
+type meshoptRecipeInput struct {
+	r        io.Reader
+	pos, end int64
+}
+
+func (c *meshoptRecipeInput) read(b []byte) error {
+	if int64(len(b)) > c.end-c.pos {
+		return io.ErrUnexpectedEOF
+	}
+	n, e := io.ReadFull(c.r, b)
+	c.pos += int64(n)
+	return e
+}
+func (c *meshoptRecipeInput) byte() (byte, error) { var b [1]byte; e := c.read(b[:]); return b[0], e }
+func meshoptRecipeTail(version, stride int) (size, padded int) {
+	size = stride
+	padded = 32
+	if version == 1 {
+		size += stride / 4
+		padded = 24
+	}
+	padded = max(size, padded)
+	return
+}
+func meshoptRecipeBounds(version, stride int, count int64, l MeshoptAttributeRecipeLimits) bool {
+	return (version == 0 || version == 1) && stride >= 4 && stride <= 256 && stride%4 == 0 && count > 0 && l.WireBytes > 0 && l.PlainBytes > 0 && count <= l.PlainBytes/int64(stride) && l.RecipeBytes > 0 && l.RecipeBytes <= int64(math.MaxInt)
+}
+func meshoptRecipeChannels(tail []byte, version, stride int) (prior, channels []byte, e error) {
+	size, padded := meshoptRecipeTail(version, stride)
+	if len(tail) != padded {
+		return nil, nil, fmt.Errorf("meshopt recipe: tail size")
+	}
+	for _, b := range tail[:padded-size] {
+		if b != 0 {
+			return nil, nil, fmt.Errorf("meshopt recipe: tail padding")
+		}
+	}
+	prior = bytes.Clone(tail[padded-size : padded-size+stride])
+	channels = tail[padded-size+stride:]
+	for _, b := range channels {
+		if b&15 > 2 || b&15 < 2 && b>>4 != 0 {
+			return nil, nil, fmt.Errorf("meshopt recipe: channel mode")
+		}
+	}
+	return
+}
+func meshoptRecipeZig8(x byte) byte      { return (x << 1) ^ byte(int8(x)>>7) }
+func meshoptRecipeZig16(x uint16) uint16 { return (x << 1) ^ uint16(int16(x)>>15) }
+func meshoptRecipeDeltas(raw, prior, channels, delta []byte, n, stride int) {
+	for i := 0; i < n; i++ {
+		row := raw[i*stride : (i+1)*stride]
+		for k := 0; k < stride; k += 4 {
+			channel := byte(0)
+			if len(channels) != 0 {
+				channel = channels[k/4]
+			}
+			switch channel & 15 {
+			case 0:
+				for j := 0; j < 4; j++ {
+					lane := k + j
+					delta[lane*n+i] = meshoptRecipeZig8(row[lane] - prior[lane])
+				}
+			case 1:
+				for j := 0; j < 4; j += 2 {
+					lane := k + j
+					x := meshoptRecipeZig16(binary.LittleEndian.Uint16(row[lane:]) - binary.LittleEndian.Uint16(prior[lane:]))
+					delta[lane*n+i] = byte(x)
+					delta[(lane+1)*n+i] = byte(x >> 8)
+				}
+			case 2:
+				x := bits.RotateLeft32(binary.LittleEndian.Uint32(row[k:])^binary.LittleEndian.Uint32(prior[k:]), int(channel>>4))
+				for j := 0; j < 4; j++ {
+					delta[(k+j)*n+i] = byte(x >> uint(j*8))
+				}
+			}
+		}
+		copy(prior, row)
+	}
+}
+func meshoptRecipeGroupRead(c *meshoptRecipeInput, width int) (out [16]byte, force uint16, err error) {
+	if width == 0 {
+		return
+	}
+	if width == 8 {
+		err = c.read(out[:])
+		return
+	}
+	var p [8]byte
+	b := p[:2*width]
+	if err = c.read(b); err != nil {
+		return
+	}
+	mask := byte((1 << uint(width)) - 1)
+	for i := 0; i < 16; i++ {
+		bit := i * width
+		shift := bit % 8
+		if width != 1 {
+			shift = 8 - width - shift
+		}
+		x := (b[bit/8] >> uint(shift)) & mask
+		if x == mask {
+			if x, err = c.byte(); err != nil {
+				return
+			}
+			if x < mask {
+				force |= 1 << uint(i)
+			}
+		}
+		out[i] = x
+	}
+	return
+}
+func meshoptRecipeGroupWire(out [16]byte, width int, force uint16) ([]byte, error) {
+	if width == 0 {
+		if out != ([16]byte{}) || force != 0 {
+			return nil, fmt.Errorf("meshopt recipe: zero group")
+		}
+		return nil, nil
+	}
+	if width == 8 {
+		if force != 0 {
+			return nil, fmt.Errorf("meshopt recipe: literal group")
+		}
+		return out[:], nil
+	}
+	p := make([]byte, 2*width, 2*width+16)
+	mask := byte((1 << uint(width)) - 1)
+	for i, x := range out {
+		forceBit := force&(1<<uint(i)) != 0
+		if forceBit && x >= mask {
+			return nil, fmt.Errorf("meshopt recipe: redundant forced sentinel")
+		}
+		bit := i * width
+		shift := bit % 8
+		if width != 1 {
+			shift = 8 - width - shift
+		}
+		v := x
+		if x >= mask || forceBit {
+			v = mask
+		}
+		p[bit/8] |= v << uint(shift)
+		if v == mask {
+			p = append(p, x)
+		}
+	}
+	return p, nil
+}
+func meshoptRecipeControls(c *meshoptRecipeInput, version, stride int) ([64]byte, error) {
+	var m [64]byte
+	if version == 1 {
+		if e := c.read(m[:stride/4]); e != nil {
+			return m, e
+		}
+	}
+	return m, nil
+}
+func meshoptRecipeEOF(r io.Reader) error {
+	var p [1]byte
+	n, e := io.ReadFull(r, p[:])
+	if n != 0 || e != io.EOF {
+		return fmt.Errorf("meshopt recipe: plaintext extent")
+	}
+	return nil
+}
+func meshoptRecipeDeltaGroup(width int, values []byte, actual [16]byte) bool {
+	return len(values) <= 16 && bytes.Equal(actual[:len(values)], values)
+}
+
+// EncodeExactMeshoptAttributeRecipe retains only exact encoding choices,
+// ignored padded deltas and original tail. Supplied semantic bytes must be
+// the independently verified pre-filter stream, not renderer output.
+func EncodeExactMeshoptAttributeRecipe(ctx context.Context, wire io.ReaderAt, wireSize int64, plain io.Reader, count int64, stride int, wireSHA, plainSHA [32]byte, l MeshoptAttributeRecipeLimits) ([]byte, error) {
+	fail := func(s string) ([]byte, error) { return nil, fmt.Errorf("meshopt recipe: %s", s) }
+	if wire == nil || plain == nil || wireSHA == ([32]byte{}) || plainSHA == ([32]byte{}) || wireSize < 1 || wireSize > l.WireBytes {
+		return fail("identity")
+	}
+	var h [1]byte
+	n, e := wire.ReadAt(h[:], 0)
+	if n != 1 || e != nil && e != io.EOF || h[0] != 0xa0 && h[0] != 0xa1 {
+		return fail("header")
+	}
+	version := int(h[0] & 15)
+	if !meshoptRecipeBounds(version, stride, count, l) {
+		return fail("bounds")
+	}
+	_, padded := meshoptRecipeTail(version, stride)
+	if int64(padded)+1 > wireSize {
+		return fail("tail extent")
+	}
+	tail := make([]byte, padded)
+	n, e = wire.ReadAt(tail, wireSize-int64(padded))
+	if n != len(tail) || e != nil && e != io.EOF {
+		return fail("tail read")
+	}
+	prior, channels, e := meshoptRecipeChannels(tail, version, stride)
+	if e != nil {
+		return nil, e
+	}
+	wh, ph := sha256.New(), sha256.New()
+	r := bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(wire, 0, wireSize), wh), 65536)
+	v, e := r.ReadByte()
+	if e != nil || v != h[0] {
+		return fail("header proof")
+	}
+	data := meshoptRecipeInput{r: r, pos: 1, end: wireSize - int64(padded)}
+	recipe := append([]byte("MVR1"), byte(version))
+	recipe = binary.LittleEndian.AppendUint32(recipe, uint32(stride))
+	recipe = binary.LittleEndian.AppendUint64(recipe, uint64(count))
+	add := func(b []byte) error {
+		if int64(len(b)) > l.RecipeBytes-int64(len(recipe)) {
+			return fmt.Errorf("meshopt recipe: size bound")
+		}
+		recipe = append(recipe, b...)
+		return nil
+	}
+	if e = add(tail); e != nil {
+		return nil, e
+	}
+	rows := int64(min((8192/stride)&^15, 256))
+	raw, delta := make([]byte, 8192), make([]byte, 8192)
+	table := [3][4]int{{0, 2, 4, 8}, {0, 1, 2, 4}, {1, 2, 4, 8}}
+	for off := int64(0); off < count; {
+		if e = ctx.Err(); e != nil {
+			return nil, e
+		}
+		n := int(min(rows, count-off))
+		p := raw[:n*stride]
+		if _, e = io.ReadFull(plain, p); e != nil {
+			return nil, e
+		}
+		ph.Write(p)
+		meshoptRecipeDeltas(p, prior, channels, delta, n, stride)
+		groups := (n + 15) / 16
+		headers := (groups + 3) / 4
+		mode, e := meshoptRecipeControls(&data, version, stride)
+		if e != nil {
+			return nil, e
+		}
+		if version == 1 {
+			if e = add(mode[:stride/4]); e != nil {
+				return nil, e
+			}
+		}
+		var header [4]byte
+		var literal [256]byte
+		for lane := 0; lane < stride; lane++ {
+			m := int((mode[lane/4] >> uint(2*(lane%4))) & 3)
+			d := delta[lane*n : (lane+1)*n]
+			if m == 2 {
+				for _, x := range d {
+					if x != 0 {
+						return fail("zero lane proof")
+					}
+				}
+				continue
+			}
+			if m == 3 {
+				if e = data.read(literal[:n]); e != nil {
+					return nil, e
+				}
+				if !bytes.Equal(literal[:n], d) {
+					return fail("literal lane proof")
+				}
+				continue
+			}
+			if e = data.read(header[:headers]); e != nil {
+				return nil, e
+			}
+			if groups%4 != 0 && header[headers-1]>>uint(2*(groups%4)) != 0 {
+				return fail("group header padding")
+			}
+			if e = add(header[:headers]); e != nil {
+				return nil, e
+			}
+			ti := 0
+			if version == 1 {
+				ti = m + 1
+			}
+			for g := 0; g < groups; g++ {
+				width := table[ti][(header[g/4]>>uint(2*(g%4)))&3]
+				valid := min(16, n-16*g)
+				a, force, e := meshoptRecipeGroupRead(&data, width)
+				if e != nil {
+					return nil, e
+				}
+				if !meshoptRecipeDeltaGroup(width, d[16*g:16*g+valid], a) {
+					return fail("delta proof")
+				}
+				if width != 0 {
+					if e = add(a[valid:]); e != nil {
+						return nil, e
+					}
+				}
+				if width == 1 || width == 2 || width == 4 {
+					var f [2]byte
+					binary.LittleEndian.PutUint16(f[:], force)
+					if e = add(f[:]); e != nil {
+						return nil, e
+					}
+				}
+			}
+		}
+		off += int64(n)
+	}
+	if data.pos != data.end {
+		return fail("original payload residue")
+	}
+	check := make([]byte, padded)
+	if _, e = io.ReadFull(r, check); e != nil || !bytes.Equal(check, tail) {
+		return fail("tail proof")
+	}
+	if _, e = r.ReadByte(); e != io.EOF {
+		return fail("wire extent")
+	}
+	if e = meshoptRecipeEOF(plain); e != nil {
+		return nil, e
+	}
+	if !bytes.Equal(wh.Sum(nil), wireSHA[:]) || !bytes.Equal(ph.Sum(nil), plainSHA[:]) {
+		return fail("original identity proof")
+	}
+	return recipe, nil
+}
+
+// ReplayExactMeshoptAttributeRecipe verifies complete semantic and original
+// wire hashes; the destination is provisional until success.
+func ReplayExactMeshoptAttributeRecipe(ctx context.Context, recipe []byte, plain io.Reader, dst io.Writer, wireSize int64, wireSHA, plainSHA [32]byte, l MeshoptAttributeRecipeLimits) (int64, error) {
+	fail := func(s string) (int64, error) { return 0, fmt.Errorf("meshopt recipe: %s", s) }
+	if len(recipe) < 17 || int64(len(recipe)) > l.RecipeBytes || string(recipe[:4]) != "MVR1" || plain == nil || dst == nil || wireSize <= 0 || wireSize > l.WireBytes || wireSHA == ([32]byte{}) || plainSHA == ([32]byte{}) {
+		return fail("identity")
+	}
+	version := int(recipe[4])
+	st := binary.LittleEndian.Uint32(recipe[5:])
+	cnt := binary.LittleEndian.Uint64(recipe[9:])
+	if st > 256 || cnt > math.MaxInt64 {
+		return fail("dimensions")
+	}
+	stride, count := int(st), int64(cnt)
+	if !meshoptRecipeBounds(version, stride, count, l) {
+		return fail("bounds")
+	}
+	_, padded := meshoptRecipeTail(version, stride)
+	if len(recipe)-17 < padded {
+		return fail("tail extent")
+	}
+	tail := recipe[17 : 17+padded]
+	prior, channels, e := meshoptRecipeChannels(tail, version, stride)
+	if e != nil {
+		return 0, e
+	}
+	data := meshoptRecipeInput{r: bytes.NewReader(recipe[17+padded:]), end: int64(len(recipe) - 17 - padded)}
+	wh, ph := sha256.New(), sha256.New()
+	var written int64
+	write := func(p []byte) error {
+		if int64(len(p)) > wireSize-written {
+			return fmt.Errorf("meshopt recipe: original size")
+		}
+		n, e := dst.Write(p)
+		if n < 0 || n > len(p) {
+			return fmt.Errorf("meshopt recipe: invalid writer count")
+		}
+		if n > 0 {
+			wh.Write(p[:n])
+			written += int64(n)
+		}
+		if e != nil {
+			return e
+		}
+		if n != len(p) {
+			return io.ErrShortWrite
+		}
+		return nil
+	}
+	if e = write([]byte{0xa0 | byte(version)}); e != nil {
+		return written, e
+	}
+	rows := int64(min((8192/stride)&^15, 256))
+	raw, delta := make([]byte, 8192), make([]byte, 8192)
+	table := [3][4]int{{0, 2, 4, 8}, {0, 1, 2, 4}, {1, 2, 4, 8}}
+	for off := int64(0); off < count; {
+		if e = ctx.Err(); e != nil {
+			return written, e
+		}
+		n := int(min(rows, count-off))
+		p := raw[:n*stride]
+		if _, e = io.ReadFull(plain, p); e != nil {
+			return written, e
+		}
+		ph.Write(p)
+		meshoptRecipeDeltas(p, prior, channels, delta, n, stride)
+		groups := (n + 15) / 16
+		headers := (groups + 3) / 4
+		mode, e := meshoptRecipeControls(&data, version, stride)
+		if e != nil {
+			return written, e
+		}
+		if version == 1 {
+			if e = write(mode[:stride/4]); e != nil {
+				return written, e
+			}
+		}
+		var header [4]byte
+		for lane := 0; lane < stride; lane++ {
+			m := int((mode[lane/4] >> uint(2*(lane%4))) & 3)
+			d := delta[lane*n : (lane+1)*n]
+			if m == 2 {
+				for _, x := range d {
+					if x != 0 {
+						return written, fmt.Errorf("meshopt recipe: zero lane")
+					}
+				}
+				continue
+			}
+			if m == 3 {
+				if e = write(d); e != nil {
+					return written, e
+				}
+				continue
+			}
+			if e = data.read(header[:headers]); e != nil {
+				return written, e
+			}
+			if groups%4 != 0 && header[headers-1]>>uint(2*(groups%4)) != 0 {
+				return written, fmt.Errorf("meshopt recipe: group header padding")
+			}
+			if e = write(header[:headers]); e != nil {
+				return written, e
+			}
+			ti := 0
+			if version == 1 {
+				ti = m + 1
+			}
+			for g := 0; g < groups; g++ {
+				width := table[ti][(header[g/4]>>uint(2*(g%4)))&3]
+				valid := min(16, n-16*g)
+				var a [16]byte
+				copy(a[:], d[16*g:16*g+valid])
+				if width != 0 {
+					if e = data.read(a[valid:]); e != nil {
+						return written, e
+					}
+				}
+				var force uint16
+				if width == 1 || width == 2 || width == 4 {
+					var b [2]byte
+					if e = data.read(b[:]); e != nil {
+						return written, e
+					}
+					force = binary.LittleEndian.Uint16(b[:])
+				}
+				p, e := meshoptRecipeGroupWire(a, width, force)
+				if e != nil {
+					return written, e
+				}
+				if e = write(p); e != nil {
+					return written, e
+				}
+			}
+		}
+		off += int64(n)
+	}
+	if data.pos != data.end {
+		return written, fmt.Errorf("meshopt recipe: metadata residue")
+	}
+	if e = meshoptRecipeEOF(plain); e != nil {
+		return written, e
+	}
+	if !bytes.Equal(ph.Sum(nil), plainSHA[:]) {
+		return written, fmt.Errorf("meshopt recipe: plaintext proof")
+	}
+	if e = write(tail); e != nil {
+		return written, e
+	}
+	if written != wireSize || !bytes.Equal(wh.Sum(nil), wireSHA[:]) {
+		return written, fmt.Errorf("meshopt recipe: wire proof")
+	}
+	return written, nil
+}
