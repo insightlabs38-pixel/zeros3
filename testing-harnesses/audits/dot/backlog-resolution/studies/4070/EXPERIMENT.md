@@ -1,0 +1,2 @@
+# Actual native cross-codec ORC normalized storage
+Read-only experiment with stock DF235 native FileTree and real 13 same-data producer files, raw/Snappy/LZ4, independently validated in 4068. Materialize original and normalized representations into separate stores, seal, verify, close and reopen both; restore every exact original with shared decoded column plus self-describing codec-tagged map and compare whole bytes and SHA. Charge native total allocated usage, not modeled digest payload. No new production format/admission policy.
