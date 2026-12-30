@@ -1,0 +1,2 @@
+# Snappy float group scoped compile correction
+4019 stopped at compile-only uint64 decoded length vs int64 positive limit mismatch. No native panel ran and no acceptance. Convert the already validated strictly positive remaining decode limit to uint64 before comparing native Snappy's decoded length; all original metadata, stream, exact source and budget controls unchanged. Exact #843-only parent. Prior failed source and receipt retained, no weakened test or limit.

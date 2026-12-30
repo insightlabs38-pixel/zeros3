@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234691,7 +234691,7 @@
+ 		return bad("metadata size")
+ 	}
+ 	kind, e := one(f, 2, 0, false)
+-	if e != nil || kind != 0 && kind != 1 && kind != 5 {
++	if e != nil || kind != 0 && kind != 1 && kind != 2 && kind != 5 {
+ 		return bad("unsupported compression")
+ 	}
+ 	block, e := one(f, 3, 256<<10, false)
+@@ -234737,6 +234737,16 @@
+ 					}
+ 					if src.Len() != 0 {
+ 						return nil, fmt.Errorf("ORC trailing deflate")
++					}
++					p = q
++				} else if kind == 2 {
++					want, n := tcVarint(p)
++					if n <= 0 || want > block {
++						return nil, fmt.Errorf("ORC Snappy decoded block bound")
++					}
++					q, e := pqUnsnappy(p, int(want), nil)
++					if e != nil || len(q) != int(want) {
++						return nil, cmp.Or(e, fmt.Errorf("ORC Snappy decoded length"))
+ 					}
+ 					p = q
+ 				} else {
+@@ -235010,6 +235020,16 @@
+ 			}
+ 			if src.Len() != 0 {
+ 				return nil, fmt.Errorf("ORC group trailing deflate")
++			}
++			p = q
++		case 2:
++			want, n := tcVarint(p)
++			if n <= 0 || want > uint64(lim) {
++				return nil, fmt.Errorf("ORC group Snappy decoded block bound")
++			}
++			q, e := pqUnsnappy(p, int(want), nil)
++			if e != nil || len(q) != int(want) {
++				return nil, cmp.Or(e, fmt.Errorf("ORC group Snappy decoded length"))
+ 			}
+ 			p = q
+ 		case 5:
