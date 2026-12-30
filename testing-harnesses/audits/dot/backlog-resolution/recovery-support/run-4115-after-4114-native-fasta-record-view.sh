@@ -6,6 +6,7 @@ export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/
 exec 9>/tmp/native-stage-0329.lock;flock 9
 test ! -f studies/4115/out/qualification.exit || exit 0
 test "$(cat studies/4114/out/qualification.exit)" = 0
+test "$(cat studies/4115/out/preflight.exit)" = 0
 w=$(mktemp -d "$TMPDIR/fasta4115.XXXXXX");trap 'rm -rf "$w"' EXIT
 bash studies/4088/acquire.sh "$base/zs-genomic4088"
 d="$base/zs-genomic4094";mkdir -p "$d";if ! test -f "$d/dm6.fa.gz";then curl -fsSL --max-time 90 https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz -o "$d/dm6.fa.gz";fi
