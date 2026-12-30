@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f05963f40753529245e3fb84293543d9c1270d8e51b3bb33b0c95cc7650f727f"
++const rgProducerSource = "7f6d1df529c6ba0b2bdef70a3d26e8f14851c867809748f20ff4e3845abc82e7"
+ 
+ // END rgProducerSource
+ 
+@@ -342215,3 +342215,71 @@
+  }
+  if e:=ctx.Err();e!=nil{return nil,DICOMRLEStats{},e};if sha256.Sum256(out)!=expected{return fail("output identity")};return out,stats,nil
+ }
++
++// Exact DICOM RLE representation recipe. Retains original 64-byte segment
++// directory, PackBits controls and recorded alignment only; pixel data is
++// supplied from an independently verified little-endian stored-word carrier.
++// The original encoded identity is mandatory for admission/reconstruction.
++func BuildExactDICOMRLERecipe(ctx context.Context,wire,raw []byte,rows,cols,samples,width int,rawSHA,wireSHA [32]byte,maxRaw,maxWire,maxRecipe int64)([]byte,error){
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if maxRecipe<64||maxRecipe>int64(math.MaxInt)||maxRaw<=0||maxWire<64||int64(len(raw))>maxRaw||int64(len(wire))>maxWire||wireSHA==([32]byte{})||rawSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA||sha256.Sum256(raw)!=rawSHA{return nil,fmt.Errorf("DICOM RLE recipe identity or budget")}
++ decoded,_,e:=DecodeExactDICOMRLE(ctx,wire,rows,cols,samples,width,rawSHA,maxRaw,maxWire)
++ if e!=nil{return nil,e};if len(decoded)!=len(raw){return nil,fmt.Errorf("DICOM RLE raw size")}
++ stride:=samples*width;pixels:=rows*cols;plan:=append([]byte(nil),wire[:64]...)
++ appendBounded:=func(b []byte)bool{if int64(len(b))>maxRecipe-int64(len(plan)){return false};plan=append(plan,b...);return true}
++ for i:=0;i<stride;i++{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  start:=int(binary.LittleEndian.Uint32(wire[4+4*i:]));end:=len(wire);if i+1<stride{end=int(binary.LittleEndian.Uint32(wire[8+4*i:]))}
++  segment:=wire[start:end];offset,consumed:=0,0;at:=len(plan)
++  if !appendBounded(make([]byte,5)){return nil,fmt.Errorf("DICOM RLE recipe budget")}
++  count:=uint32(0)
++  for consumed<pixels{
++   if offset>=len(segment)||count==math.MaxUint32{return nil,fmt.Errorf("DICOM RLE control extent")}
++   if count&65535==0{if e:=ctx.Err();e!=nil{return nil,e}}
++   control:=segment[offset];offset++;count++;if !appendBounded([]byte{control}){return nil,fmt.Errorf("DICOM RLE recipe budget")}
++   if control==128{continue}
++   n:=int(control)+1;if control>128{n=257-int(control);offset++}else{offset+=n}
++   consumed+=n;if consumed>pixels||offset>len(segment){return nil,fmt.Errorf("DICOM RLE run extent")}
++  }
++  tail:=len(segment)-offset;if tail<0||tail>1||tail==1&&segment[offset]!=0{return nil,fmt.Errorf("DICOM RLE alignment")}
++  binary.LittleEndian.PutUint32(plan[at:],count);plan[at+4]=byte(tail)
++ }
++ return plan,nil
++}
++func RebuildExactDICOMRLE(ctx context.Context,plan,raw []byte,rows,cols,samples,width int,rawSHA,planSHA,wireSHA [32]byte,maxRaw,maxWire,maxRecipe int64)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("DICOM RLE rebuild: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if rows<=0||cols<=0||width!=1&&width!=2&&width!=4||samples<=0||samples>15/width||rows>math.MaxInt/cols||maxRaw<=0||maxWire<64||maxRecipe<64||maxWire>int64(math.MaxInt)||len(plan)<64||int64(len(plan))>maxRecipe||int64(len(raw))>maxRaw||rawSHA==([32]byte{})||planSHA==([32]byte{})||wireSHA==([32]byte{})||sha256.Sum256(plan)!=planSHA||sha256.Sum256(raw)!=rawSHA{return fail("geometry, identities or budget")}
++ pixels,stride:=rows*cols,samples*width;if pixels>math.MaxInt/stride||pixels*stride!=len(raw)||int64(len(raw))>maxRaw{return fail("raw size")}
++ if binary.LittleEndian.Uint32(plan)!=uint32(stride)||binary.LittleEndian.Uint32(plan[4:])!=64{return fail("directory")}
++ for j:=stride;j<15;j++{if binary.LittleEndian.Uint32(plan[4+4*j:])!=0{return fail("unused offset")}}
++ // Allocate only as output grows; the exact maximum includes directory and
++ // every control, sample and alignment byte.
++ out:=append([]byte(nil),plan[:64]...);at:=64
++ emit:=func(v byte)bool{if int64(len(out))>=maxWire{return false};out=append(out,v);return true}
++ for i:=0;i<stride;i++{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  if uint64(len(out))!=uint64(binary.LittleEndian.Uint32(plan[4+4*i:]))||len(plan)-at<5{return fail("segment extent")}
++  count:=uint64(binary.LittleEndian.Uint32(plan[at:]));pad:=plan[at+4];at+=5
++  if count>uint64(len(plan)-at)||pad>1{return fail("control extent")}
++  controls:=plan[at:at+int(count)];at+=int(count)
++  lane:=i/width*width+width-1-i%width;pos:=0
++  for j,c:=range controls{
++   if j&65535==0{if e:=ctx.Err();e!=nil{return nil,e}}
++   if pos==pixels||!emit(c){return fail("trailing control or output budget")}
++   if c==128{continue}
++   n:=int(c)+1;if c>128{n=257-int(c)};if n>pixels-pos{return fail("run extent")}
++   if c<128{
++    for k:=0;k<n;k++{if !emit(raw[(pos+k)*stride+lane]){return fail("output budget")}}
++   }else{
++    v:=raw[pos*stride+lane];for k:=1;k<n;k++{if raw[(pos+k)*stride+lane]!=v{return fail("repeat source mismatch")}}
++    if !emit(v){return fail("output budget")}
++   }
++   pos+=n
++  }
++  if pos!=pixels{return fail("short segment")}
++  if pad==1&&!emit(0){return fail("output budget")}
++ }
++ if at!=len(plan)||len(out)%2!=0||sha256.Sum256(out)!=wireSHA{return fail("original encoded identity")}
++ return out,nil
++}

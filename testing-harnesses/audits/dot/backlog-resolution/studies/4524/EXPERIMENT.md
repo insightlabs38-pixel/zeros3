@@ -1,0 +1,2 @@
+# Exact4513-only native independent address/length widths
+Share the existing 4/8 byte parser; separate lengths from address widths in superblock, dataspace, single-chunk, fixed arrays and B-tree headers. 57 actual external files11,080 physical chunks1,603,502 original B exact; earlier equal-width positive panels retained. Mixed EA remains held. Extracted0, native dependent qualification pending. No cumulative.

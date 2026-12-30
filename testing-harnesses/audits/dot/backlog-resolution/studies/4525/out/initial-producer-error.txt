@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4525/producer.py", line 12, in <module>
+    shape=(64,128);raw=x[:math.prod(shape)].reshape(shape).astype('<u2');logical=raw.nbytes;ty=glob('H5T_STD_U16LE_g')
+                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 7, in <lambda>
+AttributeError: '_io.BufferedRandom' object has no attribute '_handle'

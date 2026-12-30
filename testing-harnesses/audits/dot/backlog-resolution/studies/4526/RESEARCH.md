@@ -1,0 +1,2 @@
+# Independent original external file list physical proof
+Validate metadata source and exact explicit source identities, parse original EFL heap and records, map reserved lengths to logical data and distinguish actual physical bytes from external API-proven zero tail. Six actual files18 parts98,304 logical bytes642 zero tail; all external value hashes and 1024-byte per-part physical proofs exact, deterministic reference replay. No implicit raw file discovery or fetching.

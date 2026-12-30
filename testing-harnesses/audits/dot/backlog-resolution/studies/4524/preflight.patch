@@ -1,0 +1,77 @@
+--- a/hdf.go
++++ b/hdf.go
+@@ -86,13 +86,13 @@
+  if !bytes.Equal(b[:8],sig){for at:=int64(512);at<=sourceSize-48;{z,e:=h.readAt(at,48);if e!=nil{return nil,e};if bytes.Equal(z[:8],sig){base=at;b=z;break};if at>(sourceSize-48)/2{break};at*=2};if base==0{return fail("superblock signature")}}
+  if base>0{size=sourceSize-base;r=io.NewSectionReader(r,base,size);h.r=r;h.size=size}
+ 
+- w:=int(b[9]);if !bytes.Equal(b[:8],sig)||(b[8]!=2&&b[8]!=3)||(w!=4&&w!=8)||b[10]!=byte(w){return fail("superblock width")}
+- u:=func(z []byte)uint64{return hdf5ModernU(z[:w])};undef:=uint64(math.MaxUint64);if w==4{undef=math.MaxUint32}
++ w,lw:=int(b[9]),int(b[10]);if !bytes.Equal(b[:8],sig)||(b[8]!=2&&b[8]!=3)||(w!=4&&w!=8)||(lw!=4&&lw!=8){return fail("superblock width")}
++ u:=func(z []byte)uint64{return hdf5ModernU(z[:w])};undef,lundef:=uint64(math.MaxUint64),uint64(math.MaxUint64);if w==4{undef=math.MaxUint32};if lw==4{lundef=math.MaxUint32};length:=func(z []byte)uint64{return hdf5ModernU(z[:lw])}
+  if u(b[12:])!=uint64(base)||u(b[12+2*w:])!=uint64(sourceSize)||u(b[12+3*w:])==undef||u(b[12+3*w:])>math.MaxInt64||!hdf5ModernChecked(b[:16+4*w]){return fail("superblock")}
+  root:=int64(u(b[12+3*w:]));rm,e:=h.modernMessages(root);if e!=nil{return nil,e};link:=rm[6];if len(link)<3+w||link[0]!=1||link[1]!=0||len(link)!=3+int(link[2])+w||string(link[3:3+int(link[2])])!=name||u(link[3+int(link[2]):])>math.MaxInt64{return fail("root compact link")}
+  ds:=int64(u(link[3+int(link[2]):]));m,e:=h.modernMessages(ds);if e!=nil{return nil,e};d,l,dt:=m[1],m[8],m[3];if len(d)<4||d[0]!=2||d[1]<1||d[1]>32||d[3]!=1||len(l)<6||l[0]!=4||l[1]!=2||l[3]!=d[1]+1||l[4]<1||l[4]>8||len(dt)<8{return fail("layout profile")}
+- rank:=int(d[1]);n:=int(l[4]);if len(d)<4+w*rank||len(l)<6+(rank+1)*n{return fail("layout extent")};idx:=l[5+(rank+1)*n];shape,maxshape,chunk,grid:=make([]uint64,rank),make([]uint64,rank),make([]uint64,rank),make([]uint64,rank);logical,raw:=uint64(1),uint64(1)
+- for i:=0;i<rank;i++{shape[i]=u(d[4+w*i:]);maxshape[i]=shape[i];if d[2]&1!=0{if len(d)<4+2*w*rank{return fail("max shape")};maxshape[i]=u(d[4+w*rank+w*i:]);if maxshape[i]==undef{maxshape[i]=math.MaxUint64}};chunk[i]=hdf5ModernU(l[5+n*i:5+n*(i+1)]);if shape[i]==0||idx!=4&&idx!=5&&shape[i]!=maxshape[i]||(idx==4||idx==5)&&shape[i]>maxshape[i]||chunk[i]==0||chunk[i]>uint64(maxChunkBytes)/raw{return fail("fixed shape or chunk budget")};raw*=chunk[i];grid[i]=1+(shape[i]-1)/chunk[i];if grid[i]>uint64(maxLogical)/logical{return fail("logical chunk budget")};logical*=grid[i]}
++ rank:=int(d[1]);n:=int(l[4]);if len(d)<4+lw*rank||len(l)<6+(rank+1)*n{return fail("layout extent")};idx:=l[5+(rank+1)*n];shape,maxshape,chunk,grid:=make([]uint64,rank),make([]uint64,rank),make([]uint64,rank),make([]uint64,rank);logical,raw:=uint64(1),uint64(1)
++ for i:=0;i<rank;i++{shape[i]=length(d[4+lw*i:]);maxshape[i]=shape[i];if d[2]&1!=0{if len(d)<4+2*lw*rank{return fail("max shape")};maxshape[i]=length(d[4+lw*rank+lw*i:]);if maxshape[i]==lundef{maxshape[i]=math.MaxUint64}};chunk[i]=hdf5ModernU(l[5+n*i:5+n*(i+1)]);if shape[i]==0||idx!=4&&idx!=5&&shape[i]!=maxshape[i]||(idx==4||idx==5)&&shape[i]>maxshape[i]||chunk[i]==0||chunk[i]>uint64(maxChunkBytes)/raw{return fail("fixed shape or chunk budget")};raw*=chunk[i];grid[i]=1+(shape[i]-1)/chunk[i];if grid[i]>uint64(maxLogical)/logical{return fail("logical chunk budget")};logical*=grid[i]}
+  elem:=hdf5ModernU(l[5+n*rank:5+n*(rank+1)]);if elem==0||elem>math.MaxUint32||uint64(binary.LittleEndian.Uint32(dt[4:]))!=elem||elem>uint64(maxChunkBytes)/raw{return fail("element geometry")};raw*=elem
+  tail:=l[6+(rank+1)*n:];var params []uint32
+  if f:=m[11];f!=nil{if len(f)!=24||f[0]!=2||f[1]!=1||binary.LittleEndian.Uint16(f[2:])!=4||binary.LittleEndian.Uint16(f[6:])!=4{return fail("filter pipeline")};params=make([]uint32,4);for i:=range params{params[i]=binary.LittleEndian.Uint32(f[8+4*i:])}}
+@@ -100,21 +100,21 @@
+  out:=&HDF5ModernDirectory{Physical:p,IndexType:idx,IndexAddress:-1,MaxShape:maxshape}
+  add:=func(ord,off,bytesN uint64,mask uint32)error{if e:=ctx.Err();e!=nil{return e};if ord>=logical||off>uint64(size)||bytesN==0||bytesN>uint64(maxChunkBytes)||bytesN>uint64(size)-off||mask>1||len(p.Chunks)>=maxChunks{return fmt.Errorf("HDF5 modern: chunk extent or budget")};coords:=make([]uint64,rank);x:=ord;for i:=rank-1;i>=0;i--{coords[i]=(x%grid[i])*chunk[i];x/=grid[i]};digest,e:=hdf5LegacyDigest(ctx,r,int64(off),int64(bytesN));if e!=nil{return e};p.Chunks=append(p.Chunks,HDF5LegacyChunk{coords,int64(off),int64(bytesN),mask,digest});return nil}
+  switch idx{
+- case 1:if logical!=1||l[2]!=2||len(tail)!=2*w+4||len(params)!=4{return fail("single chunk")};if e=add(0,u(tail[w+4:]),u(tail),binary.LittleEndian.Uint32(tail[w:]));e!=nil{return nil,e}
++ case 1:if logical!=1||l[2]!=2||len(tail)!=w+lw+4||len(params)!=4{return fail("single chunk")};if e=add(0,u(tail[lw+4:]),length(tail),binary.LittleEndian.Uint32(tail[lw:]));e!=nil{return nil,e}
+  case 2:if l[2]!=0||len(tail)!=w||len(params)!=0{return fail("implicit index")};off:=u(tail);if logical>uint64(maxChunks)||off>uint64(size)||logical>(uint64(size)-off)/raw{return fail("implicit extent")};for i:=uint64(0);i<logical;i++{if e=add(i,off+i*raw,raw,0);e!=nil{return nil,e}}
+  case 3:
+-  if l[2]!=0||len(tail)!=1+w||len(params)!=4||u(tail[1:])>math.MaxInt64{return fail("fixed array index")};a:=int64(u(tail[1:]));out.IndexAddress=a;head,e:=h.readAt(a,int64(12+2*w));if e!=nil{return nil,e};if string(head[:4])!="FAHD"||head[4]!=0||head[5]!=1||head[7]!=tail[0]||head[7]>62||int(head[6])<w+5||int(head[6])>w+12||u(head[8:])!=logical||u(head[8+w:])>math.MaxInt64||!hdf5ModernChecked(head){return fail("fixed array header")}
+-  data:=int64(u(head[8+w:]));es:=int64(head[6]);pageSize:=uint64(1)<<uint(head[7]);pages:=1+(logical-1)/pageSize;if pages>uint64(maxPages)||pages>uint64(math.MaxInt){return fail("page budget")};out.Pages=int(pages);headerLen:=int64(6+w);bitmap:=uint64(0);if pages>1{bitmap=1+(pages-1)/8;headerLen+=int64(bitmap)}else{if logical>uint64((math.MaxInt64-int64(10+w))/es){return fail("array extent")};headerLen+=int64(logical)*es}
+-  if headerLen>math.MaxInt64-4{return fail("array extent")};db,e:=h.readAt(data,headerLen+4);if e!=nil{return nil,e};if string(db[:4])!="FADB"||db[4]!=0||db[5]!=1||u(db[6:])!=uint64(a)||!hdf5ModernChecked(db){return fail("fixed array data proof")};out.IndexMetadataBytes=int64(12+2*w)+headerLen+4
++  if l[2]!=0||len(tail)!=1+w||len(params)!=4||u(tail[1:])>math.MaxInt64{return fail("fixed array index")};a:=int64(u(tail[1:]));out.IndexAddress=a;head,e:=h.readAt(a,int64(12+w+lw));if e!=nil{return nil,e};if string(head[:4])!="FAHD"||head[4]!=0||head[5]!=1||head[7]!=tail[0]||head[7]>62||int(head[6])<w+5||int(head[6])>w+12||length(head[8:])!=logical||u(head[8+lw:])>math.MaxInt64||!hdf5ModernChecked(head){return fail("fixed array header")}
++  data:=int64(u(head[8+lw:]));es:=int64(head[6]);pageSize:=uint64(1)<<uint(head[7]);pages:=1+(logical-1)/pageSize;if pages>uint64(maxPages)||pages>uint64(math.MaxInt){return fail("page budget")};out.Pages=int(pages);headerLen:=int64(6+w);bitmap:=uint64(0);if pages>1{bitmap=1+(pages-1)/8;headerLen+=int64(bitmap)}else{if logical>uint64((math.MaxInt64-int64(10+w))/es){return fail("array extent")};headerLen+=int64(logical)*es}
++  if headerLen>math.MaxInt64-4{return fail("array extent")};db,e:=h.readAt(data,headerLen+4);if e!=nil{return nil,e};if string(db[:4])!="FADB"||db[4]!=0||db[5]!=1||u(db[6:])!=uint64(a)||!hdf5ModernChecked(db){return fail("fixed array data proof")};out.IndexMetadataBytes=int64(12+w+lw)+headerLen+4
+   if pages>1&&pageSize>uint64((math.MaxInt64-4)/es){return fail("page extent")}
+   for j:=uint64(0);j<pages;j++{if e:=ctx.Err();e!=nil{return nil,e};count:=min(pageSize,logical-j*pageSize);var entries []byte
+    if pages==1{entries=db[6+w:len(db)-4]}else{if db[uint64(6+w)+j/8]&(128>>uint(j%8))==0{continue};step:=pageSize*uint64(es)+4;start:=uint64(data)+uint64(headerLen)+4;if start>uint64(size)||j>(uint64(size)-start)/step||count>uint64((math.MaxInt64-4)/es){return fail("page extent")};loc:=start+j*step;z,e:=h.readAt(int64(loc),int64(count)*es+4);if e!=nil{return nil,e};if !hdf5ModernChecked(z){return fail("page checksum")};entries=z[:len(z)-4];out.IndexMetadataBytes+=int64(len(z))}
+    out.InitializedPages++;for i:=uint64(0);i<count;i++{z:=entries[int64(i)*es:];off:=u(z);sz:=hdf5ModernU(z[w:es-4]);mask:=binary.LittleEndian.Uint32(z[es-4:]);if off==undef{if sz!=0||mask!=0{return fail("undefined entry")};continue};if e=add(j*pageSize+i,off,sz,mask);e!=nil{return nil,e}}
+   }
+  case 4:
+-  if w!=8{return fail("four-byte extensible index unqualified")};if l[2]!=0||len(tail)!=13||len(params)!=4||u(tail[5:])>math.MaxInt64{return fail("extensible array index")};unlim:=-1;for i,x:=range maxshape{if x==math.MaxUint64{if unlim>=0{return fail("extensible unlimited dimensions")};unlim=i}};if unlim<0{return fail("extensible unlimited dimension")};a:=int64(u(tail[5:]));out.IndexAddress=a;count,pages,meta,e:=hdf5ModernEAChunks(ctx,&h,a,tail[:5],grid,unlim,logical,maxPages,maxChunks,add);if e!=nil{return nil,e};p.TreeNodes=count;out.InitializedPages=pages;out.IndexMetadataBytes=meta
++  if w!=8||lw!=8{return fail("non-64-bit extensible index unqualified")};if l[2]!=0||len(tail)!=13||len(params)!=4||u(tail[5:])>math.MaxInt64{return fail("extensible array index")};unlim:=-1;for i,x:=range maxshape{if x==math.MaxUint64{if unlim>=0{return fail("extensible unlimited dimensions")};unlim=i}};if unlim<0{return fail("extensible unlimited dimension")};a:=int64(u(tail[5:]));out.IndexAddress=a;count,pages,meta,e:=hdf5ModernEAChunks(ctx,&h,a,tail[:5],grid,unlim,logical,maxPages,maxChunks,add);if e!=nil{return nil,e};p.TreeNodes=count;out.InitializedPages=pages;out.IndexMetadataBytes=meta
+  case 5:
+-  if l[2]!=0||len(tail)!=6+w||len(params)!=4||u(tail[6:])>math.MaxInt64{return fail("v2 B-tree index")};unlimited:=0;for _,x:=range maxshape{if x==math.MaxUint64{unlimited++}};if unlimited<2{return fail("dynamic shape profile")};a:=int64(u(tail[6:]));out.IndexAddress=a;count,meta,e:=hdf5ModernBTreeChunks(ctx,&h,a,w,binary.LittleEndian.Uint32(tail),tail[4],tail[5],grid,logical,maxPages,maxChunks,add);if e!=nil{return nil,e};p.TreeNodes=count;out.IndexMetadataBytes=meta
++  if l[2]!=0||len(tail)!=6+w||len(params)!=4||u(tail[6:])>math.MaxInt64{return fail("v2 B-tree index")};unlimited:=0;for _,x:=range maxshape{if x==math.MaxUint64{unlimited++}};if unlimited<2{return fail("dynamic shape profile")};a:=int64(u(tail[6:]));out.IndexAddress=a;count,meta,e:=hdf5ModernBTreeChunks(ctx,&h,a,w,lw,binary.LittleEndian.Uint32(tail),tail[4],tail[5],grid,logical,maxPages,maxChunks,add);if e!=nil{return nil,e};p.TreeNodes=count;out.IndexMetadataBytes=meta
+  default:return fail("unsupported modern index")
+  }
+  // Exact source proof plus pairwise non-overlap of physical extents.
+@@ -127,16 +127,16 @@
+ func hdf5BTreeWidth(v uint64)int{n:=1;for v>255{n++;v>>=8};return n}
+ // hdf5ModernBTreeChunks verifies each used node and its subtree cardinality,
+ // deriving child pointer widths from format geometry, not source positions.
+-func hdf5ModernBTreeChunks(ctx context.Context,h *hdf5LegacyReader,addr int64,w int,expectedNode uint32,split,merge byte,grid []uint64,logical uint64,maxNodes,maxChunks int,add func(uint64,uint64,uint64,uint32)error)(int,int64,error){
++func hdf5ModernBTreeChunks(ctx context.Context,h *hdf5LegacyReader,addr int64,w,lw int,expectedNode uint32,split,merge byte,grid []uint64,logical uint64,maxNodes,maxChunks int,add func(uint64,uint64,uint64,uint32)error)(int,int64,error){
+  fail:=func(s string)(int,int64,error){return 0,0,fmt.Errorf("HDF5 modern B-tree2: %s",s)}
+- head,e:=h.readAt(addr,int64(22+2*w));if e!=nil{return 0,0,e};if string(head[:4])!="BTHD"||head[4]!=0||head[5]!=11||!hdf5ModernChecked(head){return fail("header proof")}
+- ns:=uint64(binary.LittleEndian.Uint32(head[6:]));rs:=uint64(binary.LittleEndian.Uint16(head[10:]));depth:=int(binary.LittleEndian.Uint16(head[12:]));u:=func(z []byte)uint64{return hdf5ModernU(z[:w])};root:=u(head[16:]);nr:=uint64(binary.LittleEndian.Uint16(head[16+w:]));total:=u(head[18+w:]);if ns!=uint64(expectedNode)||head[14]!=split||head[15]!=merge||ns<10||rs<uint64(w+4)+8*uint64(len(grid))+1||rs>uint64(w+4)+8*uint64(len(grid))+8||depth>32||total==0||total>uint64(maxChunks)||total>logical||root>math.MaxInt64{return fail("geometry or budget")}
++ head,e:=h.readAt(addr,int64(22+w+lw));if e!=nil{return 0,0,e};if string(head[:4])!="BTHD"||head[4]!=0||head[5]!=11||!hdf5ModernChecked(head){return fail("header proof")}
++ ns:=uint64(binary.LittleEndian.Uint32(head[6:]));rs:=uint64(binary.LittleEndian.Uint16(head[10:]));depth:=int(binary.LittleEndian.Uint16(head[12:]));u:=func(z []byte)uint64{return hdf5ModernU(z[:w])};root:=u(head[16:]);nr:=uint64(binary.LittleEndian.Uint16(head[16+w:]));total:=hdf5ModernU(head[18+w:18+w+lw]);if ns!=uint64(expectedNode)||head[14]!=split||head[15]!=merge||ns<10||rs<uint64(w+4)+8*uint64(len(grid))+1||rs>uint64(w+4)+8*uint64(len(grid))+8||depth>32||total==0||total>uint64(maxChunks)||total>logical||root>math.MaxInt64{return fail("geometry or budget")}
+  // Capacity counts used by disk pointer encoding. Saturation is safe:
+  // any larger cardinality still fits only an eight-byte uint64 field.
+  caps,totals,ptrSizes,totalWidths:=make([]uint64,depth+1),make([]uint64,depth+1),make([]uint64,depth+1),make([]int,depth+1)
+  caps[0]=(ns-10)/rs;totals[0]=caps[0];if caps[0]==0{return fail("leaf capacity")};nw:=hdf5BTreeWidth(caps[0])
+  for level:=1;level<=depth;level++{tw:=0;if level>1{tw=hdf5BTreeWidth(totals[level-1])};ps:=uint64(w+nw+tw);if ns<10+ps{return fail("node capacity")};c:=(ns-10-ps)/(rs+ps);if c==0{return fail("internal capacity")};caps[level]=c;ptrSizes[level]=ps;totalWidths[level]=tw;if totals[level-1]>(math.MaxUint64-c)/(c+1){totals[level]=math.MaxUint64}else{totals[level]=c+(c+1)*totals[level-1]}}
+- seen:=make(map[uint64]bool);ordSeen:=make(map[uint64]bool);meta:=int64(22+2*w);sizeBytes:=int(rs)-w-4-8*len(grid)
++ seen:=make(map[uint64]bool);ordSeen:=make(map[uint64]bool);meta:=int64(22+w+lw);sizeBytes:=int(rs)-w-4-8*len(grid)
+  var walk func(uint64,uint64,int,uint64)(uint64,error)
+  walk=func(off,n uint64,level int,want uint64)(uint64,error){
+   if e:=ctx.Err();e!=nil{return 0,e};if seen[off]||len(seen)>=maxNodes||n==0||n>caps[level]||off>uint64(h.size)||ns>uint64(h.size)-off||want>uint64(maxChunks){return 0,fmt.Errorf("HDF5 modern B-tree2: node extent or budget")}
+@@ -193,3 +193,7 @@
+ 
+ // Equal-width 4/8-byte modern HDF5 offsets and lengths share a bounded
+ // physical directory. The external four-byte EA reopen failure remains held.
++
++// Modern HDF5 address and length widths are independent. Mixed-width
++// extensible-array indexes remain unqualified; other tested index forms share
++// the same verified physical parser.
