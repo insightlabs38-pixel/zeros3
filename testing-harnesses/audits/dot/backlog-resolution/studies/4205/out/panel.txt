@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeFASTAHistoryGrouping4205
+=== RUN   TestBacklogNativeFASTAHistoryGrouping4205/yeast
+    regression_test.go:23: actual yeast grouped=false variant=base records=34915 sourceBytes=18573111 totalAllocated=13430784 marginalAllocated=13430784 importNS=3486086982 openNS=10524033916 selected=32
+    regression_test.go:23: actual yeast grouped=false variant=identical records=34915 sourceBytes=18573111 totalAllocated=19476480 marginalAllocated=6045696 importNS=3562438812 openNS=10458554592 selected=32
+    regression_test.go:23: actual yeast grouped=false variant=append records=35389 sourceBytes=18898520 totalAllocated=27877376 marginalAllocated=8400896 importNS=4636512816 openNS=8600655178 selected=32
+    regression_test.go:23: actual yeast grouped=false variant=filtered records=34566 sourceBytes=18387495 totalAllocated=41123840 marginalAllocated=13246464 importNS=1874902286 openNS=5470860030 selected=32
+    regression_test.go:23: actual yeast grouped=false variant=reverse records=34915 sourceBytes=18573111 totalAllocated=54501376 marginalAllocated=13377536 importNS=1189681635 openNS=5236393077 selected=32
+    regression_test.go:23: actual yeast grouped=true variant=base records=34915 sourceBytes=18573111 totalAllocated=8998912 marginalAllocated=8998912 importNS=661224162 openNS=5285387768 selected=32
+    regression_test.go:23: actual yeast grouped=true variant=identical records=34915 sourceBytes=18573111 totalAllocated=9052160 marginalAllocated=53248 importNS=598795381 openNS=5848628574 selected=32
+    regression_test.go:23: actual yeast grouped=true variant=append records=35389 sourceBytes=18898520 totalAllocated=9506816 marginalAllocated=454656 importNS=714947213 openNS=5465260697 selected=32
+    regression_test.go:23: actual yeast grouped=true variant=filtered records=34566 sourceBytes=18387495 totalAllocated=18370560 marginalAllocated=8863744 importNS=761545789 openNS=4601837771 selected=32
+    regression_test.go:23: actual yeast grouped=true variant=reverse records=34915 sourceBytes=18573111 totalAllocated=27320320 marginalAllocated=8949760 importNS=826813801 openNS=5797087370 selected=32
+=== RUN   TestBacklogNativeFASTAHistoryGrouping4205/worm
+    regression_test.go:23: actual worm grouped=false variant=base records=9547 sourceBytes=5261825 totalAllocated=4505600 marginalAllocated=4505600 importNS=415081068 openNS=2113190704 selected=32
+    regression_test.go:23: actual worm grouped=false variant=identical records=9547 sourceBytes=5261825 totalAllocated=6696960 marginalAllocated=2191360 importNS=464360668 openNS=1525446609 selected=32
+    regression_test.go:23: actual worm grouped=false variant=append records=10059 sourceBytes=6249938 totalAllocated=10178560 marginalAllocated=3481600 importNS=366283814 openNS=1203146277 selected=32
+    regression_test.go:23: actual worm grouped=false variant=filtered records=9452 sourceBytes=5205415 totalAllocated=14454784 marginalAllocated=4276224 importNS=1031848162 openNS=1335597474 selected=32
+    regression_test.go:23: actual worm grouped=false variant=reverse records=9547 sourceBytes=5261825 totalAllocated=18776064 marginalAllocated=4321280 importNS=858922197 openNS=1779361244 selected=32
+    regression_test.go:23: actual worm grouped=true variant=base records=9547 sourceBytes=5261825 totalAllocated=3137536 marginalAllocated=3137536 importNS=641122506 openNS=1264939485 selected=32
+    regression_test.go:23: actual worm grouped=true variant=identical records=9547 sourceBytes=5261825 totalAllocated=3153920 marginalAllocated=16384 importNS=284899165 openNS=1970466457 selected=32
+    regression_test.go:23: actual worm grouped=true variant=append records=10059 sourceBytes=6249938 totalAllocated=3776512 marginalAllocated=622592 importNS=266647006 openNS=1419221332 selected=32
+    regression_test.go:23: actual worm grouped=true variant=filtered records=9452 sourceBytes=5205415 totalAllocated=6754304 marginalAllocated=2977792 importNS=201773379 openNS=1588290772 selected=32
+    regression_test.go:23: actual worm grouped=true variant=reverse records=9547 sourceBytes=5261825 totalAllocated=9793536 marginalAllocated=3039232 importNS=199624323 openNS=1377760375 selected=32
+--- PASS: TestBacklogNativeFASTAHistoryGrouping4205 (127.27s)
+    --- PASS: TestBacklogNativeFASTAHistoryGrouping4205/yeast (102.06s)
+    --- PASS: TestBacklogNativeFASTAHistoryGrouping4205/worm (25.22s)
+PASS
