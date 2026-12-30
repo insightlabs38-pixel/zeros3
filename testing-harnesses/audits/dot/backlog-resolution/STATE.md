@@ -7085,3 +7085,13 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Verified staging2304 23ef9b56a566bc97b08fdf28b4f625347746763a 42/42 branch identical,979 accepted. User/Activity/recovery updated actual23:02. Native4438 active, original MA64/MA80/MA73 reference sessions queued under same lock. Next publish4959.
 
 - Actual UTC23:03 historical alias reconciliation: 4957/4958/4959 correspond to already held102, accepted103, held2019 respectively. Cancelled all three waiting lock sessions before start (exit130), no native test lost. Preserve supplemental source and extracted/producer evidence and explicit HOLD; queue2310 removes duplicate obligations. Other native queue continues.
+
+- Actual UTC23:05: active queue inventory300 IDs,149 qualified marker0,11 reference0,136 pending,4 stage-fail (4130/4154 test corrections already separate,4120 semantic failure requires review,4467 race compile killed only). Exact4467 same-prefix resource-only race retry setup, queue2313.
+
+- Queue failure review: 4120 already resolved same production patch by accepted4129/#863 (relative native Walk path fixture); 4130 accepted4156/#873 same production patch corrected test collision; 4154 corrected4170 same production patch. Do not repeat originals. 4467 only missing race after killed compiler; retry retains resource receipt.
+
+- 4467 exact prefix reconstructed from owner+4460 then provisional patch: 0bb324cbe7f8c99abd620bc00fb0431170cb8ba7 → bae4f57ea9e41101e6463de4762bd6f002d38f9f, SHA f26d827420bb55cc04f23a7b28293c9fff892f85c05faf53830f0c450f95b086. Preserve failed resource receipt, successful normal/producer prefix and explicitly provisional exact patch e281204f27868f74d69962d9d3b1a0a7f93b69bd for recovery; not counted.
+
+- Queue2316 calls the narrow4467 resource-only retry wrapper directly, rather than generic run() that intentionally refuses any explicit failed stage; wrapper itself verifies exact compiler-killed receipt and all success prefix gates before archiving and retrying. Clinical test failures remain refused. Current 40 eligible plus97 dependency-waiting pending references after excluding three superseded fixture failures.
+
+- Verified staging2310 828ebe60fd54909c18372533ad1920dba988f423 14/14 identical,979 accepted. Recovery automation updated actual23:06, next scheduled00:04 UTC. Local4467 exact failed-resource retry prefix and queue2316 to next publish.

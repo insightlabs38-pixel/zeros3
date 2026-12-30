@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeHDF5Legacy4460
+    large_holdout_test.go:17: exact original HDF5 files=113 chunks=2412 selected bytes=7295388 metadata logical bytes=175632 chunk tree nodes=137
+--- PASS: TestBacklogNativeHDF5Legacy4460 (0.07s)
+=== RUN   TestBacklogNativeHDF5LegacyRank4460
+    large_holdout_test.go:32: actual sparse datasets=44 physical chunks=132 absent=708 selected bytes=15641 metadata logical=104128
+--- PASS: TestBacklogNativeHDF5LegacyRank4460 (0.01s)
+=== RUN   TestBacklogNativeHDF5Modern4467
+    regression_test.go:20: modern exact files=12 stored chunks=510 original bytes=89366 metadata logical bytes=377668 held dynamic files=4
+--- PASS: TestBacklogNativeHDF5Modern4467 (0.01s)
+PASS
