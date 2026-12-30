@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4620/reference.py", line 7, in <module>
+    p=root/q['file'];assert sha(p.read_bytes())==q['sourceSHA'];args=['-f',f'ufs{q["version"]}'];fs=run('fsstat',*args,p).decode();listing=run('fls',*args,'-r','-p',p).decode();entries=[]
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4620/reference.py", line 4, in run
+    def run(name,*args):return subprocess.check_output([str(tool/'usr/bin'/name),*map(str,args)],env=env,stderr=subprocess.PIPE)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/scratch/59970b1bf780/zs-ufs4614/root/usr/bin/fsstat', '-f', 'ufs2', '/workspace/scratch/59970b1bf780/zs-ufs4619/ufs2/source.raw']' returned non-zero exit status 1.

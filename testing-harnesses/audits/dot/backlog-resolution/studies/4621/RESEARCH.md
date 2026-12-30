@@ -1,0 +1,2 @@
+# Independent original direct, single- and double-indirect UFS proof
+Both actual makefs original raw UFS1/UFS2 images: 618 ordinary rows, 14 original indirect blocks (6/8), actual ordinary direct/file/long link/hardlink values match producer. Each physical pointer and allocation bitmap checked. Actual source sparse file is fully allocated by makefs in both profiles, so hole bytes zero; no claimed physical sparseness. 8KiB original UFS2 placement bound by original superblock location field. No triple-indirect actual support claim.

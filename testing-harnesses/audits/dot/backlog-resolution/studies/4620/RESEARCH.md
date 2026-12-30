@@ -1,0 +1,2 @@
+# External makefs original format boundary
+Pinned TSK externally verifies actual UFS1 entire namespace and all305 regular producer values incl hardlink aliases, and two literal links. Its standard UFS2 reader rejects this older makefs original because the actual primary superblock is at8KiB; exact refusal retained and no external UFS2 success claim. The independent source physical reference in 4621 separately verifies all its values against the original producer bytes, rather than editing the original to force external acceptance.

@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342242,3 +342242,83 @@
+  r,out,e:=miniSEED3PhysicalRecord(ctx,src,size,record.Offset,maxRecord,off,count,nil);if e!=nil{return nil,e};if r!=record{return nil,fmt.Errorf("miniSEED3 selected record identity")}
+  return out,nil
+ }
++
++// Compact source-bound miniSEED3 record directory. The record-only form keeps
++// full record SHA and CRC; extra/payload digests are recomputed during a
++// selected record proof. Triple form preserves precomputed subdigests for
++// callers that need them. Directory and original source identities mandatory.
++type MiniSEED3Directory struct{ Size int64;SourceSHA [32]byte;Records []MiniSEED3Record;Subdigests bool }
++func miniSEED3DirectoryGeometry(r MiniSEED3Record,at,size int64)bool{
++ if r.Offset!=at||r.Size<40||r.Size>size-at||len(r.SID)==0||len(r.SID)>255||r.ExtraBytes<0||r.ExtraBytes>65535||r.PayloadBytes<0||r.PayloadBytes>math.MaxUint32||r.ExtraOffset!=at+40+int64(len(r.SID))||r.PayloadOffset!=r.ExtraOffset+r.ExtraBytes||r.Size!=40+int64(len(r.SID))+r.ExtraBytes+r.PayloadBytes||r.RecordSHA==([32]byte{}){return false}
++ for _,c:=range []byte(r.SID){if c<=32||c>=127{return false}}
++ days:=uint16(365);if r.Year%4==0&&(r.Year%100!=0||r.Year%400==0){days++}
++ rate:=math.Float64frombits(r.RateBits)
++ return r.Nanosecond<1000000000&&r.DayOfYear>0&&r.DayOfYear<=days&&r.Hour<24&&r.Minute<60&&r.Second<=60&&!math.IsNaN(rate)&&!math.IsInf(rate,0)
++}
++func EncodeMiniSEED3Directory(ctx context.Context,v *MiniSEED3View,subdigests bool,maxDirectory int64,maxRecords int)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("miniSEED3 directory: %s",s)}
++ if v==nil||v.Size<40||v.SourceSHA==([32]byte{})||maxDirectory<37||maxRecords<=0||len(v.Records)==0||len(v.Records)>maxRecords{return fail("limits")}
++ sidSet,rateSet:=map[string]bool{},map[string]bool{};at:=int64(0);var rateBuf [8]byte
++ for _,r:=range v.Records{
++  if e:=ctx.Err();e!=nil{return nil,e};if !miniSEED3DirectoryGeometry(r,at,v.Size)||subdigests&&(r.ExtraSHA==([32]byte{})||r.PayloadSHA==([32]byte{})){return fail("record geometry")}
++  at+=r.Size;sidSet[r.SID]=true;binary.LittleEndian.PutUint64(rateBuf[:],r.RateBits);rateSet[string(rateBuf[:])]=true
++ }
++ if at!=v.Size{return fail("source coverage")}
++ sids,rates:=make([]string,0,len(sidSet)),make([]string,0,len(rateSet))
++ for s:=range sidSet{sids=append(sids,s)};for s:=range rateSet{rates=append(rates,s)};sort.Strings(sids);sort.Strings(rates)
++ sidID,rateID:=map[string]int{},map[string]int{};out:=[]byte("MSI1");if subdigests{out=append(out,1)}else{out=append(out,0)};out=append(out,v.SourceSHA[:]...)
++ var scratch [binary.MaxVarintLen64]byte;valid:=true
++ add:=func(b []byte){if !valid||int64(len(b))>maxDirectory-int64(len(out)){valid=false;return};out=append(out,b...)}
++ number:=func(n uint64){k:=binary.PutUvarint(scratch[:],n);add(scratch[:k])}
++ number(uint64(v.Size));number(uint64(len(v.Records)));number(uint64(len(sids)))
++ for i,s:=range sids{sidID[s]=i;number(uint64(len(s)));add([]byte(s))}
++ number(uint64(len(rates)));for i,s:=range rates{rateID[s]=i;add([]byte(s))}
++ for _,r:=range v.Records{
++  if e:=ctx.Err();e!=nil{return nil,e};if !valid{return fail("output budget")}
++  binary.LittleEndian.PutUint64(rateBuf[:],r.RateBits)
++  number(uint64(r.Size));number(uint64(sidID[r.SID]));number(uint64(r.ExtraBytes));number(uint64(rateID[string(rateBuf[:])]));number(uint64(r.Samples))
++  var fixed [18]byte;fixed[0],fixed[1],fixed[2]=r.Flags,r.Encoding,r.Publication;binary.LittleEndian.PutUint16(fixed[3:],r.Year);binary.LittleEndian.PutUint16(fixed[5:],r.DayOfYear)
++  fixed[7],fixed[8],fixed[9]=r.Hour,r.Minute,r.Second;binary.LittleEndian.PutUint32(fixed[10:],r.Nanosecond);binary.LittleEndian.PutUint32(fixed[14:],r.CRC)
++  add(fixed[:]);add(r.RecordSHA[:]);if subdigests{add(r.ExtraSHA[:]);add(r.PayloadSHA[:])}
++ }
++ if !valid{return fail("output budget")};return out,nil
++}
++func OpenMiniSEED3Directory(ctx context.Context,b []byte,directorySHA,sourceSHA [32]byte,maxDirectory,maxSource int64,maxRecords int)(*MiniSEED3Directory,error){
++ fail:=func(s string)(*MiniSEED3Directory,error){return nil,fmt.Errorf("miniSEED3 directory: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if len(b)<37||int64(len(b))>maxDirectory||maxSource<40||maxRecords<=0||directorySHA==([32]byte{})||sourceSHA==([32]byte{})||sha256.Sum256(b)!=directorySHA||string(b[:4])!="MSI1"||b[4]>1||!bytes.Equal(b[5:37],sourceSHA[:]){return fail("directory or source identity")}
++ at:=37;valid:=true
++ take:=func(n int)[]byte{if !valid||n<0||n>len(b)-at{valid=false;return nil};p:=b[at:at+n];at+=n;return p}
++ number:=func()uint64{
++  if !valid{return 0};v,n:=binary.Uvarint(b[at:]);if n<=0{valid=false;return 0}
++  var canonical [binary.MaxVarintLen64]byte;k:=binary.PutUvarint(canonical[:],v);if k!=n{valid=false;return 0}
++  at+=n;return v
++ }
++ size,count,sc:=number(),number(),number()
++ if !valid||size<40||size>uint64(maxSource)||count==0||count>uint64(maxRecords)||sc==0||sc>count||count>uint64(len(b)/50+1){return fail("directory bounds")}
++ sids:=make([]string,int(sc));for i:=range sids{n:=number();if n==0||n>255{return fail("SID dictionary")};p:=take(int(n));if p==nil{return fail("SID extent")};sids[i]=string(p);if i>0&&sids[i]<=sids[i-1]{return fail("SID order")}}
++ rc:=number();if !valid||rc==0||rc>count{return fail("rate dictionary")};rates:=make([]uint64,int(rc));var previousRate string
++ for i:=range rates{p:=take(8);if p==nil{return fail("rate extent")};s:=string(p);if i>0&&s<=previousRate{return fail("rate order")};previousRate=s;rates[i]=binary.LittleEndian.Uint64(p)}
++ sidUsed,rateUsed:=make([]bool,len(sids)),make([]bool,len(rates));v:=&MiniSEED3Directory{Size:int64(size),SourceSHA:sourceSHA,Subdigests:b[4]!=0};pos:=int64(0)
++ for j:=uint64(0);j<count;j++{
++  if e:=ctx.Err();e!=nil{return nil,e};length,sid,extra,rate,samples:=number(),number(),number(),number(),number()
++  if !valid||length>uint64(v.Size-pos)||sid>=sc||extra>65535||rate>=rc||samples>math.MaxUint32{return fail("record bounds")}
++  fixed:=take(18);dig:=take(32);if !valid{return fail("record extent")}
++  r:=MiniSEED3Record{Offset:pos,Size:int64(length),SID:sids[sid],ExtraBytes:int64(extra),RateBits:rates[rate],Samples:uint32(samples),Flags:fixed[0],Encoding:fixed[1],Publication:fixed[2],Year:binary.LittleEndian.Uint16(fixed[3:]),DayOfYear:binary.LittleEndian.Uint16(fixed[5:]),Hour:fixed[7],Minute:fixed[8],Second:fixed[9],Nanosecond:binary.LittleEndian.Uint32(fixed[10:]),CRC:binary.LittleEndian.Uint32(fixed[14:])}
++  copy(r.RecordSHA[:],dig);r.ExtraOffset=pos+40+int64(len(r.SID));r.PayloadOffset=r.ExtraOffset+r.ExtraBytes;r.PayloadBytes=r.Size-(r.PayloadOffset-pos)
++  if v.Subdigests{copy(r.ExtraSHA[:],take(32));copy(r.PayloadSHA[:],take(32));if !valid||r.ExtraSHA==([32]byte{})||r.PayloadSHA==([32]byte{}){return fail("subdigests")}}
++  if !miniSEED3DirectoryGeometry(r,pos,v.Size){return fail("record geometry")};sidUsed[sid],rateUsed[rate]=true,true;v.Records=append(v.Records,r);pos+=r.Size
++ }
++ if !valid||at!=len(b)||pos!=v.Size{return fail("source coverage or trailing bytes")}
++ for _,u:=range sidUsed{if !u{return fail("unused SID")}};for _,u:=range rateUsed{if !u{return fail("unused rate")}}
++ return v,nil
++}
++func ReadMiniSEED3DirectoryPayload(ctx context.Context,src io.ReaderAt,size int64,v *MiniSEED3Directory,ordinal int,off,count,maxRecord,maxOutput int64)([]byte,error){
++ if v==nil||v.SourceSHA==([32]byte{})||v.Size!=size||ordinal<0||ordinal>=len(v.Records)||count<0||count>maxOutput{return nil,fmt.Errorf("miniSEED3 compact directory range")}
++ expected:=v.Records[ordinal];r,out,e:=miniSEED3PhysicalRecord(ctx,src,size,expected.Offset,maxRecord,off,count,nil);if e!=nil{return nil,e}
++ // The source-record SHA and all geometry still have to match; only cached
++ // subdigests may be absent from this independently trusted directory.
++ if !v.Subdigests{r.ExtraSHA=[32]byte{};r.PayloadSHA=[32]byte{}}
++ if r!=expected{return nil,fmt.Errorf("miniSEED3 compact directory record identity")}
++ return out,nil
++}

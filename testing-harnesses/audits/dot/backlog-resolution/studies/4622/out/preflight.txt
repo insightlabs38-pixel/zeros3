@@ -1,0 +1,8 @@
+=== RUN   TestUFSIndirect4622
+    regression_test.go:17: actual raw UFS1/2 producer rows=618 indirect blocks=14 links=4 aliases=2 boundary queries=48 physical=229598
+--- PASS: TestUFSIndirect4622 (0.80s)
+=== RUN   TestUFSScopedDirectory4617
+    prior_test.go:19: actual UFS1/UFS2/MBR original rows=21 groups=6 literal links=3 selected queries=171 physical=4953
+--- PASS: TestUFSScopedDirectory4617 (0.04s)
+PASS
+ok  	command-line-arguments	0.866s

@@ -1,0 +1,2 @@
+# Actual native-format UFS1/UFS2 makefs raw images
+Two official 32MiB originals, UFS1 and UFS2,4KiB blocks and512-byte fragments, 6MiB+37 ordinary large file, actual source sparse input, 300 ordinary directory names, hardlink pair and short/long literal links. Full source/archives retained exact. Both filesystems allocate all zero ranges from the source sparse input; no sparse physical storage claim. UFS2 actual makefs producer writes its primary superblock at8KiB, not the usual64KiB, and records that offset in source superblock.

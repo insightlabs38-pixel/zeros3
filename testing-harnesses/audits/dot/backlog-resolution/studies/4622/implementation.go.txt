@@ -1,0 +1,2 @@
+type UFSIndirectReceipt struct{Fragment uint64;Offset int64;Depth int;Logical int64;Blocks uint64;SHA [32]byte}
+func ufsHashZeros(ctx context.Context,hs []hash.Hash,n int64)error{var z [32768]byte;for n>0{if e:=ctx.Err();e!=nil{return e};k:=min(n,int64(len(z)));for _,h:=range hs{h.Write(z[:k])};n-=k};return nil}
