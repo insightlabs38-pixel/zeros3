@@ -1,0 +1,11 @@
+=== RUN   TestXFSNodeDirectory4612
+    regression_test.go:15: actual original XFS node directory rows=905 regular=902 logical=1086962 blocks=12 indexed names=902
+--- PASS: TestXFSNodeDirectory4612 (0.71s)
+=== RUN   TestXFSBlockLeafDirectory4608
+    block_test.go:11: actual original multi-AG filesystem rows=292 regular=288 logical=1060146 block/leaf dirs=2 blocks=5 indexed names=290
+--- PASS: TestXFSBlockLeafDirectory4608 (0.94s)
+=== RUN   TestXFSScopedDirectory4603
+    prior_test.go:20: actual v5 XFS normal/bigtime rows=12 attrs=13 parent pointers=5 selected=114 physical=3302
+--- PASS: TestXFSScopedDirectory4603 (0.08s)
+PASS
+ok  	command-line-arguments	1.749s

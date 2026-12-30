@@ -1,0 +1,2 @@
+# Independent actual XFS node directory physical proof
+Twelve original physical index/data blocks: eight XDD3 data blocks, one level-one root node, two leafn siblings, one XDF3 free index. Original CRC32C/owner and directory tags, all 902 data/index name hashes and addresses including dot, root separator maximum leaf hash, forward/back leaf links, free summary coverage. Original 32GiB leaf and 64GiB free logical addresses mapped via extents without dense allocation. All 900 external ordinary children exact.

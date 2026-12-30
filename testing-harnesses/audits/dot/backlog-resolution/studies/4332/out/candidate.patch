@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f0d9ea3db91cc6a99208cfdfcb3d68f07a0339d7aff9a9097fc0007a81b6912c"
++const rgProducerSource = "9567c8bc34ba67f1abad1c9510cb0612fa5290fc975e5861545ed593cb4c25c1"
+ 
+ // END rgProducerSource
+ 
+@@ -342242,3 +342242,51 @@
+  r,out,e:=miniSEED3PhysicalRecord(ctx,src,size,record.Offset,maxRecord,off,count,nil);if e!=nil{return nil,e};if r!=record{return nil,fmt.Errorf("miniSEED3 selected record identity")}
+  return out,nil
+ }
++
++// Nominal miniSEED3 sample-time planning, without interpreting correction
++// headers or inferring a leap-second table. Nanosecond instants use split
++// seconds/nanoseconds so years outside UnixNano's int64 window remain usable.
++type MiniSEED3Instant struct{ Seconds int64; Nanoseconds uint32 }
++type MiniSEED3NominalRange struct{ Record int; Start,End uint32 }
++type MiniSEED3NominalPlan struct{ Ranges []MiniSEED3NominalRange; Opaque []int; Samples int64 }
++func miniSEED3InstantBig(t MiniSEED3Instant)*big.Int{
++ x:=new(big.Int).Mul(big.NewInt(t.Seconds),big.NewInt(1000000000))
++ return x.Add(x,big.NewInt(int64(t.Nanoseconds)))
++}
++func miniSEED3NominalStart(r MiniSEED3Record)(MiniSEED3Instant,bool){
++ days:=uint16(365);if r.Year%4==0&&(r.Year%100!=0||r.Year%400==0){days++}
++ if r.Second>=60||r.DayOfYear==0||r.DayOfYear>days||r.Hour>23||r.Minute>59||r.Nanosecond>=1000000000{return MiniSEED3Instant{},false}
++ // time.Time.Unix supports the full uint16 year range (unlike UnixNano).
++ t:=time.Date(int(r.Year),1,int(r.DayOfYear),int(r.Hour),int(r.Minute),int(r.Second),0,time.UTC)
++ return MiniSEED3Instant{t.Unix(),r.Nanosecond},true
++}
++func miniSEED3CeilRatioClamped(delta *big.Int,period *big.Rat,count uint32)uint32{
++ if delta.Sign()<=0{return 0}
++ // ceil(delta / period) = ceil(delta * denom / numer).
++ num:=new(big.Int).Mul(delta,period.Denom());den:=period.Num()
++ q,rem:=new(big.Int),new(big.Int);q.QuoRem(num,den,rem);if rem.Sign()!=0{q.Add(q,big.NewInt(1))}
++ if !q.IsUint64()||q.Uint64()>=uint64(count){return count};return uint32(q.Uint64())
++}
++// Plan exact nominal sample-index intervals for one source ID. The record
++// order is retained, even for overlapping observations or publication variants.
++// Unsupported sample timings appear explicitly in Opaque; no bodies are read.
++func PlanMiniSEED3NominalRanges(ctx context.Context,view *MiniSEED3View,sid string,lo,hi MiniSEED3Instant,maxRecords int,maxSamples int64)(MiniSEED3NominalPlan,error){
++ fail:=func(s string)(MiniSEED3NominalPlan,error){return MiniSEED3NominalPlan{},fmt.Errorf("miniSEED3 nominal query: %s",s)}
++ if e:=ctx.Err();e!=nil{return MiniSEED3NominalPlan{},e}
++ if view==nil||view.SourceSHA==([32]byte{})||sid==""||lo.Nanoseconds>=1000000000||hi.Nanoseconds>=1000000000||maxRecords<=0||maxSamples<0||len(view.Records)>maxRecords{return fail("query limits")}
++ low,high:=miniSEED3InstantBig(lo),miniSEED3InstantBig(hi);if low.Cmp(high)>=0{return fail("half-open time interval")}
++ result:=MiniSEED3NominalPlan{}
++ billion:=new(big.Rat).SetInt64(1000000000)
++ for i,r:=range view.Records{
++  if e:=ctx.Err();e!=nil{return MiniSEED3NominalPlan{},e};if r.SID!=sid{continue}
++  first,ok:=miniSEED3NominalStart(r);rate:=math.Float64frombits(r.RateBits)
++  if !ok||r.Samples==0||rate==0||math.IsNaN(rate)||math.IsInf(rate,0)||r.Encoding==0||!(r.Encoding==1||r.Encoding==3||r.Encoding==4||r.Encoding==5||r.Encoding==10||r.Encoding==11){result.Opaque=append(result.Opaque,i);continue}
++  p:=new(big.Rat).SetFloat64(rate);if rate>0{p.Quo(billion,p)}else{p.Neg(p);p.Mul(p,billion)}
++  t:=miniSEED3InstantBig(first);a:=miniSEED3CeilRatioClamped(new(big.Int).Sub(low,t),p,r.Samples);b:=miniSEED3CeilRatioClamped(new(big.Int).Sub(high,t),p,r.Samples)
++  if a<b{
++   n:=int64(b-a);if n>maxSamples-result.Samples{return fail("selected sample budget")}
++   result.Ranges=append(result.Ranges,MiniSEED3NominalRange{i,a,b});result.Samples+=n
++  }
++ }
++ return result,nil
++}

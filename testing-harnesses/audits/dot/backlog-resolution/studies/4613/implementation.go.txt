@@ -1,0 +1,27 @@
+// xfsComposeReader is a bounded ReaderAt view of an already held immutable
+// native source; it does not resolve another path or access host files.
+type xfsComposeReader struct{ctx context.Context;in *composeInput}
+func(r xfsComposeReader)ReadAt(p []byte,off int64)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e};if off<0||off>r.in.size{return 0,fmt.Errorf("XFS import: source offset")};n:=min(int64(len(p)),r.in.size-off);if n==0{if len(p)==0{return 0,nil};return 0,io.EOF};rd:=r.in.open(off,n);k,e:=io.ReadFull(rd,p[:n]);closeErr:=rd.Close();if e!=nil{return k,e};if closeErr!=nil{return k,closeErr};if n<int64(len(p)){return k,io.EOF};return k,nil
+}
+// FileTreeImportXFS promotes the explicitly bound ordinary namespace into
+// one native tree generation. It preserves exact file bytes, names, literal
+// links, ordinary inode ownership/mode/mtime and typed xattr values. XFS
+// parent pointers are validated but not copied as user xattrs. Other times,
+// original generation, journal and storage topology remain in source evidence.
+func(s *Store) FileTreeImportXFS(ctx context.Context,src ComposeSource,expected [32]byte,maxSource,maxMeta,maxLogical,pageBytes int64,maxRows,maxDepth,maxRuns,maxPages,maxAttrs int)(*FileTreeRoot,error){
+ fail:=func(msg string)(*FileTreeRoot,error){return nil,fmt.Errorf("XFS tree import: %s",msg)}
+ if src.Tree==""||src.Generation==0||src.Commitment==""||src.Path==""||src.Tar||src.Bucket!=""||src.Volume!=""||src.Snapshot!=""||expected==([32]byte{}){return fail("explicit immutable image source")}
+ defer s.beginOp()();defer s.maintTouch();x:=s.rootSources();defer x.held.close();in,e:=x.open(src);if e!=nil{return nil,e};reader:=xfsComposeReader{ctx,in};d,e:=BuildXFSScopedDirectory(ctx,reader,in.size,expected,maxSource,maxMeta,maxLogical,pageBytes,maxRows,maxDepth,maxRuns,maxPages,maxAttrs);if e!=nil{return nil,e}
+ w,e:=s.fileTreeNew();if e!=nil{return nil,e};defer w.Close();seen:=map[uint64]string{};var dirs []XFSScopedEntry
+ attr:=func(v XFSScopedEntry)*FileTreeOp{uid,gid:=v.UID,v.GID;t:=v.Times[1];return &FileTreeOp{Op:"setattr",Path:v.Path,Mode:fmt.Sprintf("%04o",v.Mode&0xfff),UID:&uid,GID:&gid,Mtime:time.Unix(t.Seconds,int64(t.Nanos)).UTC().Format(time.RFC3339Nano)}}
+ setAttrs:=func(v XFSScopedEntry)error{if e:=w.Apply(attr(v));e!=nil{return e};for _,a:=range v.Attributes{var prefix string;switch a.Flags{case 0:prefix="user.";case 2:prefix="trusted.";case 4:prefix="security.";default:return fmt.Errorf("XFS tree import: attribute namespace")};name:=prefix+a.RawName;if !ftXattrNameOK(name)||a.Size!=int64(len(a.Data))||a.Size>ftMaxXattr||sha256.Sum256(a.Data)!=a.SHA{return fmt.Errorf("XFS tree import: attribute proof")};if e:=w.Apply(&FileTreeOp{Op:"setxattr",Path:v.Path,Name:name,Data:append([]byte(nil),a.Data...)});e!=nil{return e}};return nil}
+ for _,v:=range d.Rows{if e:=ctx.Err();e!=nil{return nil,e};if v.Mode&0xf000==0x4000{if v.Path!="/"{if e=w.Apply(&FileTreeOp{Op:"mkdir",Path:v.Path});e!=nil{return nil,e}};dirs=append(dirs,v);continue};if prior:=seen[v.Inode];prior!=""{if e=w.Apply(&FileTreeOp{Op:"link",Path:prior,To:v.Path});e!=nil{return nil,e};continue}
+  switch v.Mode&0xf000{case 0xa000:if len(v.Target)==0||sha256.Sum256(v.Target)!=v.TargetSHA{return fail("literal link proof")};e=w.Apply(&FileTreeOp{Op:"symlink",Path:v.Path,TargetRaw:v.Target})
+  case 0x8000:if v.DataSHA==([32]byte{}){return fail("file value proof")};ranges:=make([]RootRange,0,len(v.Pages)+1);var at int64;for _,p:=range v.Pages{if p.Logical<at||p.Logical>v.Size||p.Bytes<=0||p.Bytes>v.Size-p.Logical||p.Offset<0||p.Offset>in.size||p.Bytes>in.size-p.Offset{return fail("source range proof")};if p.Logical>at{ranges=append(ranges,RootRange{Zeros:p.Logical-at})};n:=p.Bytes;if len(ranges)>0{last:=&ranges[len(ranges)-1];if last.From!=nil&&last.Length!=nil&&last.Offset+*last.Length==p.Offset&&p.Logical==at{*last.Length+=n}else{ranges=append(ranges,RootRange{From:&src,Offset:p.Offset,Length:&n})}}else{ranges=append(ranges,RootRange{From:&src,Offset:p.Offset,Length:&n})};at=p.Logical+p.Bytes};if at<v.Size{ranges=append(ranges,RootRange{Zeros:v.Size-at})};e=w.Apply(&FileTreeOp{Op:"compose",Path:v.Path,Ranges:ranges,SHA256:hex.EncodeToString(v.DataSHA[:])})
+  default:return fail("unsupported inode")};if e!=nil{return nil,e};if e=setAttrs(v);e!=nil{return nil,e};seen[v.Inode]=v.Path
+ }
+ // Directory timestamps are applied after all child insertions, avoiding
+ // accidental overwrite by ordinary native directory modification semantics.
+ for i:=len(dirs)-1;i>=0;i--{if e:=setAttrs(dirs[i]);e!=nil{return nil,e}};if e:=ctx.Err();e!=nil{return nil,e};return w.Commit()
+}
