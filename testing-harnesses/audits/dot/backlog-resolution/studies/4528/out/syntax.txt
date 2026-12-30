@@ -1,0 +1,92 @@
+package main
+
+// FileTreeComposeHDF5External uses only caller-mapped immutable native tree
+// files for an already verified external directory. Full raw source SHA and
+// final logical payload SHA are proved before publication; zero tails are
+// native zero ranges, not external filesystem reads.
+func (s *Store) FileTreeComposeHDF5External(ctx context.Context, d *HDF5ExternalPhysicalDirectory, sources map[string]ComposeSource, into ComposeInto, expected [32]byte, maxSourceBytes int64) (ComposeResult, error) {
+	fail := func(s string) (ComposeResult, error) {
+		return ComposeResult{}, fmt.Errorf("HDF5 external compose: %s", s)
+	}
+	if d == nil || d.SourceSHA == ([32]byte{}) || d.LogicalBytes <= 0 || expected == ([32]byte{}) || maxSourceBytes < 0 || into.Tree == "" || into.Volume != "" || into.Path == "" || into.Tree != composeNew && into.Expect == 0 {
+		return fail("directory or destination")
+	}
+	x := s.rootSources()
+	defer x.held.close()
+	size := d.LogicalBytes
+	req := ComposeRequest{Version: 3, Into: &into, Size: &size, SHA256: hex.EncodeToString(expected[:])}
+	index := map[string]int{}
+	var at, total int64
+	buf := make([]byte, 32768)
+	for _, p := range d.Parts {
+		if e := ctx.Err(); e != nil {
+			return ComposeResult{}, e
+		}
+		if p.LogicalOffset != at || p.Bytes <= 0 || p.Bytes > d.LogicalBytes-at || p.PhysicalBytes < 0 || p.PhysicalBytes > p.Bytes || p.SourceOffset < 0 {
+			return fail("logical segment geometry")
+		}
+		at += p.Bytes
+		k, ok := index[p.Name]
+		binding, exists := d.Bindings[p.Name]
+		if !exists || binding.SHA == ([32]byte{}) || binding.Bytes < 0 {
+			return fail("explicit binding")
+		}
+		if !ok {
+			src, exists := sources[p.Name]
+			if !exists || src.Tree == "" || src.Generation == 0 || src.Commitment == "" || src.Path == "" || src.Tar || src.Bucket != "" || src.Snapshot != "" || src.Volume != "" {
+				return fail("immutable tree source required")
+			}
+			in, e := x.open(src)
+			if e != nil {
+				return ComposeResult{}, e
+			}
+			if in.size != binding.Bytes || in.size > maxSourceBytes-total {
+				return fail("source extent or budget")
+			}
+			actual := sha256.New()
+			rd := in.open(0, in.size)
+			var remaining int64 = in.size
+			for remaining > 0 {
+				if e = ctx.Err(); e != nil {
+					rd.Close()
+					return ComposeResult{}, e
+				}
+				n := min(remaining, int64(len(buf)))
+				_, e = io.ReadFull(rd, buf[:n])
+				if e != nil {
+					rd.Close()
+					return ComposeResult{}, e
+				}
+				actual.Write(buf[:n])
+				remaining -= n
+			}
+			if e = rd.Close(); e != nil {
+				return ComposeResult{}, e
+			}
+			if !bytes.Equal(actual.Sum(nil), binding.SHA[:]) {
+				return fail("native source proof")
+			}
+			total += in.size
+			k = len(req.Sources)
+			index[p.Name] = k
+			req.Sources = append(req.Sources, src)
+		}
+		if p.PhysicalBytes > 0 {
+			if p.SourceOffset > binding.Bytes || p.PhysicalBytes > binding.Bytes-p.SourceOffset {
+				return fail("source range coverage")
+			}
+			i, n := k, p.PhysicalBytes
+			req.Ranges = append(req.Ranges, ComposeRange{Source: &i, Offset: p.SourceOffset, Length: &n})
+		}
+		if zeros := p.Bytes - p.PhysicalBytes; zeros > 0 {
+			if p.SourceOffset < binding.Bytes && p.PhysicalBytes != binding.Bytes-p.SourceOffset {
+				return fail("zero tail not at captured EOF")
+			}
+			req.Ranges = append(req.Ranges, ComposeRange{Zeros: zeros})
+		}
+	}
+	if at != d.LogicalBytes || len(req.Ranges) == 0 {
+		return fail("logical coverage")
+	}
+	return s.Compose(ctx, req)
+}

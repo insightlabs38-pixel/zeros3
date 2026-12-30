@@ -1,0 +1,2 @@
+# Independent global heap original physical reference
+Original HDF5 object header/type and contiguous descriptor layout, exact global heap collection header/object indexes, descriptor counts, physical payload offsets/hash, explicit numeric nil versus stored zero-size text object. Six sources390 values6 actual collections44,550 payload B, four nil, six stored empty. External and repeated reference exact, no variable compound or reference-object semantic claim.

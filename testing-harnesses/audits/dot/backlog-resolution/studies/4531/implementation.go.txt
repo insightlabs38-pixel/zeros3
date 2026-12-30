@@ -1,0 +1,31 @@
+// HDF5VLenValue preserves both the original descriptor identity and the
+// selected global heap payload. Empty nil sequences are distinct from actual
+// zero-byte heap objects (e.g. a stored empty string).
+type HDF5VLenValue struct{Count uint32;Heap int64;Object uint32;Offset,Bytes int64;SHA [32]byte}
+type HDF5VLenDirectory struct{Physical *HDF5DensePhysicalDirectory;Kind byte;BaseElementBytes uint32;Datatype []byte;Values []HDF5VLenValue;HeapCollections,HeapObjects int;MetadataBytes,ValueBytes int64}
+type hdf5VLenObject struct{off,bytes int64}
+func BuildHDF5VLenDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,name string,maxFile,maxMeta,maxValue,maxTotal int64,maxRecords,maxHeaps,maxObjects int)(*HDF5VLenDirectory,error){
+ fail:=func(s string)(*HDF5VLenDirectory,error){return nil,fmt.Errorf("HDF5 vlen: %s",s)}
+ if maxRecords<=0||maxHeaps<=0||maxObjects<=0||maxValue<0||maxTotal<0||int64(maxRecords)>math.MaxInt64/16||maxMeta<0{return fail("directory budget")}
+ maxDesc:=int64(maxRecords)*16;pages:=int(1+(maxDesc-1)/4096);d,e:=BuildHDF5DensePhysicalDirectory(ctx,r,size,expected,name,maxFile,maxMeta,maxDesc,4096,pages,maxHeaps,maxObjects);if e!=nil{return nil,e}
+ if !d.Allocated||d.ElementBytes!=16||d.StoredBytes<=0||d.StoredBytes%16!=0||d.StoredBytes/16>int64(maxRecords)||d.MetadataBytes>maxMeta{return fail("descriptor array")}
+ h:=hdf5LegacyReader{ctx:ctx,r:r,size:size,budget:maxMeta-d.MetadataBytes,maxNodes:maxHeaps,maxChunks:maxObjects};b,e:=h.readAt(0,12);if e!=nil{return nil,e};modern:=b[8]==2||b[8]==3;m,e:=h.denseMessages(d.ObjectHeader,modern);if e!=nil{return nil,e};dt:=m[3].data
+ if len(dt)<20||dt[0]&15!=9||dt[8]&15!=0||binary.LittleEndian.Uint32(dt[4:])!=16{return fail("variable integer/string datatype")};kind:=dt[1]&15;unit:=binary.LittleEndian.Uint32(dt[12:]);if kind!=0&&kind!=1||kind==1&&unit!=1||kind==0&&unit!=1&&unit!=2&&unit!=4&&unit!=8{return fail("variable base geometry")}
+ descriptor,e:=ReadHDF5DensePhysicalRange(ctx,r,d,0,d.StoredBytes,maxDesc,maxDesc);if e!=nil{return nil,e};out:=&HDF5VLenDirectory{Physical:d,Kind:kind,BaseElementBytes:unit,Datatype:append([]byte(nil),dt...),Values:make([]HDF5VLenValue,0,d.StoredBytes/16)}
+ u:=binary.LittleEndian.Uint64;heaps:=map[int64]map[uint32]hdf5VLenObject{};type key struct{heap int64;id uint32};digests:=map[key][32]byte{};objects:=0
+ heapOf:=func(off int64)(map[uint32]hdf5VLenObject,error){
+  if z:=heaps[off];z!=nil{return z,nil};if len(heaps)>=maxHeaps{return nil,fmt.Errorf("HDF5 vlen: heap budget")};head,e:=h.readAt(off,16);if e!=nil{return nil,e};if string(head[:4])!="GCOL"||head[4]!=1||head[5]!=0||head[6]!=0||head[7]!=0{return nil,fmt.Errorf("HDF5 vlen: heap header")};n:=u(head[8:]);if n<16||n>uint64(size-off){return nil,fmt.Errorf("HDF5 vlen: heap extent")};end:=off+int64(n);p:=off+16;z:=map[uint32]hdf5VLenObject{}
+  for p<end{if e:=ctx.Err();e!=nil{return nil,e};if end-p<16{tail,e:=h.readAt(p,end-p);if e!=nil{return nil,e};if !bytes.Equal(tail,make([]byte,len(tail))){return nil,fmt.Errorf("HDF5 vlen: heap tail")};break};v,e:=h.readAt(p,16);if e!=nil{return nil,e};id:=uint32(binary.LittleEndian.Uint16(v));n:=u(v[8:]);if binary.LittleEndian.Uint32(v[4:])!=0{return nil,fmt.Errorf("HDF5 vlen: heap object")};if id==0{if n!=uint64(end-p){return nil,fmt.Errorf("HDF5 vlen: free heap extent")};break};if _,exists:=z[id];exists||objects>=maxObjects||n>uint64(end-p-16)||n>math.MaxInt64-7{return nil,fmt.Errorf("HDF5 vlen: heap object geometry or budget")};at:=p+16;padded:=(int64(n)+7)&^int64(7);if padded>end-at{return nil,fmt.Errorf("HDF5 vlen: heap padding extent")};z[id]=hdf5VLenObject{at,int64(n)};objects++;p=at+padded
+  };heaps[off]=z;return z,nil
+ }
+ for at:=0;at<len(descriptor);at+=16{if e:=ctx.Err();e!=nil{return nil,e};v:=descriptor[at:];count:=binary.LittleEndian.Uint32(v);heap:=u(v[4:]);ix:=binary.LittleEndian.Uint32(v[12:]);value:=HDF5VLenValue{Count:count,Object:ix,Offset:-1,SHA:sha256.Sum256(nil)}
+  n:=uint64(count)*uint64(unit);if n>uint64(maxValue)||n>uint64(maxTotal-out.ValueBytes)||heap>math.MaxInt64{return fail("value budget")}
+  if heap==0{if count!=0||ix!=0{return fail("nil descriptor")}}else{if ix==0||ix>math.MaxUint16{return fail("object index")};objects,e:=heapOf(int64(heap));if e!=nil{return nil,e};obj,ok:=objects[ix];if !ok||uint64(obj.bytes)!=n{return fail("object size or identity")};k:=key{int64(heap),ix};proof,ok:=digests[k];if !ok{proof,e=hdf5LegacyDigest(ctx,r,obj.off,obj.bytes);if e!=nil{return nil,e};digests[k]=proof};value.Heap,value.Offset,value.Bytes,value.SHA=int64(heap),obj.off,obj.bytes,proof}
+  out.Values=append(out.Values,value);out.ValueBytes+=int64(n)
+ };out.HeapCollections=len(heaps);out.HeapObjects=objects;out.MetadataBytes=d.MetadataBytes+h.read;return out,nil
+}
+func ReadHDF5VLenValue(ctx context.Context,r io.ReaderAt,d *HDF5VLenDirectory,index,maxRead int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 vlen read: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,e};if d==nil||d.Physical==nil||d.Physical.SourceSHA==([32]byte{})||index<0||index>=int64(len(d.Values))||maxRead<0{return fail("receipt or index")};v:=d.Values[index];if v.Bytes<0||v.Bytes>maxRead||v.Bytes>int64(math.MaxInt)||uint64(v.Count)*uint64(d.BaseElementBytes)!=uint64(v.Bytes){return fail("value extent")};if v.Heap==0{if v.Count!=0||v.Object!=0||v.Offset!=-1||v.SHA!=sha256.Sum256(nil){return fail("nil descriptor")};return []byte{},nil}
+ if v.Offset<0||v.Offset>d.Physical.SourceBytes||v.Bytes>d.Physical.SourceBytes-v.Offset||v.SHA==([32]byte{}){return fail("heap extent")};b:=make([]byte,v.Bytes);if v.Bytes>0{n,e:=r.ReadAt(b,v.Offset);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(b){return nil,io.ErrUnexpectedEOF}};if sha256.Sum256(b)!=v.SHA{return fail("value proof")};return b,nil
+}

@@ -1,0 +1,2 @@
+# Rewritten VLEN heap reference
+Four actual sources20 referenced global heap collections and4,250 physical indexed heap objects (some not referenced by current array; no reclaim inference),4,100 current exact descriptors966,986 payload bytes. Eight nil numeric and332 stored empty text; all original heap/source geometry and external values exact, replay stable. Preserve actual current descriptor ownership separately from heap-wide census.

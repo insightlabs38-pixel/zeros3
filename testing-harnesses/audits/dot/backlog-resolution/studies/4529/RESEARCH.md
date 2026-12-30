@@ -1,0 +1,2 @@
+# Actual external VLEN numeric and text physical descriptor source
+Six original HDF5 files, legacy/modern, VLEN unsigned16 little/big endian and UTF-8 text, source-derived weather data. 390 actual external values,6,240 descriptor bytes,44,550 actual payload bytes; full C API value comparisons and original file/source digests. Empty nil numeric differs from stored empty text. Exact producer replay. Source: https://support.hdfgroup.org/documentation/hdf5/latest/_f_m_t3.html .
