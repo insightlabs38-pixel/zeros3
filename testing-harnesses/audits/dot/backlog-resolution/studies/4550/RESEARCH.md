@@ -1,0 +1,2 @@
+# Actual NTFS many named streams after extension allocation
+Two official producer original64MiB volumes (512/4096 logical sectors), base data plus56/60 named streams, varied ASCII and Unicode stream names and exact original weather-independent owner source text slices. Actual ntfscat full stream readbacks, exact retained compressed original images and external readback on restore. No metadata deterministic regeneration claim.

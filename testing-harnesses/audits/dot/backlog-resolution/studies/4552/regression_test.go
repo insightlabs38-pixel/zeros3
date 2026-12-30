@@ -1,0 +1,12 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"testing";"path/filepath")
+func TestNTFSAttributeList4552(t *testing.T){
+ type record struct{Inode uint64;Name,RecordSHA string;Extensions int;Streams []struct{Name,SHA,DataRecordSHA string;Nonresident bool;Size,Offset int64;DataInode uint64;DataSequence uint16}};var m struct{Rows []struct{Sector,Cluster int64;FileSHA string;Records []record}}
+ raw,e:=os.ReadFile("/tmp/zs-resume/studies/4551/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(raw,&m);e!=nil{t.Fatal(e)};id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);if e!=nil||len(b)!=32{t.Fatal("digest")};return [32]byte(b)}
+ ctx:=context.Background();var total int64;files,streams,exts:=0,0,0
+ for _,q:=range m.Rows{path:="s512/source.ntfs";if q.Sector==4096{path="s4096/source.ntfs"};f,e:=os.Open(filepath.Join(os.Getenv("ZS4550_INPUT"),path));if e!=nil{t.Fatal(e)};st,e:=f.Stat();if e!=nil{t.Fatal(e)};wh:=id(q.FileSHA);var sel []NTFSStreamSelector;for _,r:=range q.Records{for _,v:=range r.Streams{sel=append(sel,NTFSStreamSelector{r.Inode,5,r.Name,v.Name})}};d,e:=BuildNTFSSelectedDirectory(ctx,f,st.Size(),wh,sel,st.Size(),4<<20,4<<20,4096,1000,1000,10000,10000);if e!=nil{t.Fatal(q.Sector,e)}
+  i:=0;for _,r:=range q.Records{seen:=map[uint64]bool{};for _,v:=range r.Streams{a:=d.Streams[i];if a.RecordSHA!=id(r.RecordSHA)||a.DataRecordSHA!=id(v.DataRecordSHA)||a.DataInode!=v.DataInode||a.DataSequence!=v.DataSequence||a.Size!=v.Size||a.Resident==v.Nonresident||a.Resident&&a.ResidentOffset!=v.Offset{t.Fatal("attribute receipt",q.Sector,i)};if a.DataInode!=r.Inode{seen[a.DataInode]=true};z,e:=ReadNTFSSelectedRange(ctx,f,d,i,0,a.Size,a.Size,1<<20);if e!=nil||sha256.Sum256(z)!=id(v.SHA){t.Fatal("selected stream",q.Sector,i,e)};if len(z)>1{off:=int64(len(z)/3);tail,e:=ReadNTFSSelectedRange(ctx,f,d,i,off,int64(len(z))-off,int64(len(z)),1<<20);if e!=nil||!bytes.Equal(tail,z[off:]){t.Fatal("selected suffix",e)}};total+=a.Size;streams++;i++};if len(seen)!=r.Extensions{t.Fatal("extension coverage",len(seen),r.Extensions)};exts+=len(seen)}
+  if z,e:=BuildNTFSSelectedDirectory(ctx,f,st.Size(),wh,sel,st.Size(),128,4<<20,4096,1000,1000,10000,10000);e==nil||z!=nil{t.Fatal("metadata budget")};f.Close();files++
+ }
+ if files!=2||streams!=118||total!=111396||exts!=60{t.Fatal("inventory",files,streams,total,exts)};t.Logf("actual volumes=%d streams=%d ext records=%d logical=%d",files,streams,exts,total)
+}

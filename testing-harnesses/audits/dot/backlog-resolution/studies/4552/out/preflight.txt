@@ -1,0 +1,11 @@
+=== RUN   TestNTFSAttributeList4552
+    regression_test.go:11: actual volumes=2 streams=118 ext records=60 logical=111396
+--- PASS: TestNTFSAttributeList4552 (0.55s)
+=== RUN   TestNTFSSelected4546
+    stream_test.go:23: actual files=5 streams=29 logical=6542416 resident=18 exact selected queries=600 physical=1786849
+--- PASS: TestNTFSSelected4546 (0.46s)
+=== RUN   TestNTFSRootIndex4549
+    root_test.go:18: actual root dirs=6 names=406 nodes=45 extension records=1 depth=2
+--- PASS: TestNTFSRootIndex4549 (1.64s)
+PASS
+ok  	command-line-arguments	2.674s

@@ -1,0 +1,42 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"io";"os";"testing";"path/filepath";"fmt")
+type ntfs4546Count struct{r io.ReaderAt;read int64;change int64}
+func (n *ntfs4546Count) ReadAt(p []byte,o int64)(int,error){k,e:=n.r.ReadAt(p,o);n.read+=int64(k);if n.change>=o&&n.change<o+int64(k){p[n.change-o]^=1};return k,e}
+func TestNTFSSelected4546(t *testing.T){
+ type run struct{Logical,Bytes int64;Offset *int64}
+ type stream struct{Name,SHA string;Nonresident bool;Size,Init,Offset int64;Runs []run}
+ type row struct{Cluster,Sector,RecordBytes,MFTSize int64;FileSHA string;MFTRuns []run;Records []struct{Inode uint64;Name,RecordSHA string;Streams []stream}}
+ read:=func(path string)[]byte{b,e:=os.ReadFile(path);if e!=nil{t.Fatal(e)};return b};id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);if e!=nil||len(b)!=32{t.Fatal("digest")};return [32]byte(b)};ctx:=context.Background();files,streams,resident:=0,0,0;var logical,physical,queries int64
+ for _,panel:=range []struct{ID,Env string}{{"4541","ZS4540_INPUT"},{"4543","ZS4542_INPUT"},{"4545","ZS4544_INPUT"}}{var m struct{Rows []row};if e:=json.Unmarshal(read("/tmp/zs-resume/studies/"+panel.ID+"/out/result.json"),&m);e!=nil{t.Fatal(e)}
+ for _,q:=range m.Rows{path:=fmt.Sprintf("c%d/source.ntfs",q.Cluster);if panel.ID=="4543"{path=fmt.Sprintf("s4096c%d/source.ntfs",q.Cluster)}else if panel.ID=="4545"{path="sparse/source.ntfs"};f,e:=os.Open(filepath.Join(os.Getenv(panel.Env),path));if e!=nil{t.Fatal(e)};st,e:=f.Stat();if e!=nil{t.Fatal(e)};wh:=id(q.FileSHA)
+  var selectors []NTFSStreamSelector;var expected []stream;var recSHA [][32]byte
+  for _,r:=range q.Records{for _,v:=range r.Streams{selectors=append(selectors,NTFSStreamSelector{r.Inode,5,r.Name,v.Name});expected=append(expected,v);recSHA=append(recSHA,id(r.RecordSHA))}}
+  d,e:=BuildNTFSSelectedDirectory(ctx,f,st.Size(),wh,selectors,st.Size(),1<<20,32<<20,4096,1000,1000,10000,10000);if e!=nil{t.Fatal(panel.ID,q.Cluster,e)};if d.SourceSHA!=wh||d.SectorBytes!=q.Sector||d.ClusterBytes!=q.Cluster||d.RecordBytes!=q.RecordBytes||d.MFTSize!=q.MFTSize||len(d.Streams)!=len(expected)||len(d.MFTRuns)!=len(q.MFTRuns){t.Fatal("directory geometry")}
+  for i,v:=range expected{a:=d.Streams[i];if a.RecordSHA!=recSHA[i]||a.Size!=v.Size||a.Resident==v.Nonresident||len(a.Runs)!=len(v.Runs){t.Fatal("stream identity",panel.ID,i)};if a.Resident{resident++;if a.ResidentOffset!=v.Offset{t.Fatal("resident offset")}}else{if a.Initialized!=v.Init{t.Fatal("initialized extent")};for j,r:=range v.Runs{p:=a.Runs[j];off:=int64(-1);if r.Offset!=nil{off=*r.Offset};if p.Logical!=r.Logical||p.Offset!=off||p.Bytes!=r.Bytes{t.Fatal("run identity")}}}
+   full,e:=ReadNTFSSelectedRange(ctx,f,d,i,0,a.Size,a.Size,32<<20);if e!=nil||sha256.Sum256(full)!=id(v.SHA){t.Fatal("external exact stream",panel.ID,i,e)};logical+=a.Size;streams++
+   if a.Size==0{continue};for j:=int64(0);j<24;j++{off:=(j*311+j*j*19)%a.Size;n:=min(19+j*13,a.Size-off);r:=&ntfs4546Count{r:f,change:-1};z,e:=ReadNTFSSelectedRange(ctx,r,d,i,off,n,n,8192);if e!=nil||!bytes.Equal(z,full[off:off+n]){t.Fatal("selected range",panel.ID,i,j,e)};if r.read>8192{t.Fatal("physical read budget")};if r.read>0{deny:=&ntfs4546Count{r:f,change:-1};if z,e:=ReadNTFSSelectedRange(ctx,deny,d,i,off,n,n,r.read-1);e==nil||z!=nil||deny.read!=0{t.Fatal("physical budget precheck")}};physical+=r.read;queries++}
+   if panel.ID=="4545"{if len(a.Pages)!=1||a.Pages[0].Bytes!=113{t.Fatal("sparse page footprint")};z:=&ntfs4546Count{r:f,change:-1};p,e:=ReadNTFSSelectedRange(ctx,z,d,i,2097152,4096,4096,0);if e!=nil||z.read!=0||!bytes.Equal(p,make([]byte,4096)){t.Fatal("sparse zero read",e)}}
+   if !a.Resident&&len(a.Pages)>0{p:=a.Pages[0];bad:=&ntfs4546Count{r:f,change:p.Offset};if z,e:=ReadNTFSSelectedRange(ctx,bad,d,i,p.Logical,1,1,p.Bytes);e==nil||z!=nil{t.Fatal("selected page proof")}}
+  }
+  f.Close();files++
+ }}
+ if files!=5||streams!=29||logical!=6542416||resident!=18{t.Fatal("inventory",files,streams,logical,resident)};t.Logf("actual files=%d streams=%d logical=%d resident=%d exact selected queries=%d physical=%d",files,streams,logical,resident,queries,physical)
+}
+
+func TestNTFSRootIndex4549(t *testing.T){
+ type entry struct{Inode,Parent uint64;Seq uint16;Name string;Namespace byte};type node struct{VCN,LogicalOffset int64;Depth int;RawSHA,FixedSHA string};type extension struct{Inode uint64;Seq uint16;RawSHA string}
+ ctx:=context.Background();read:=func(path string)[]byte{b,e:=os.ReadFile(path);if e!=nil{t.Fatal(e)};return b};id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);if e!=nil||len(b)!=32{t.Fatal("digest")};return [32]byte(b)}
+ files,names,nodes,exts,maxDepth:=0,0,0,0,0
+ for _,panel:=range []struct{ID,Env string}{{"4540","ZS4540_INPUT"},{"4542","ZS4542_INPUT"},{"4547","ZS4547_INPUT"}}{var m struct{Rows []struct{File,FileSHA,RootRecordSHA string;BlockBytes,VCNUnit int64;Nodes []node;Entries []entry;ExtensionRecords []extension;UserNames int}};if e:=json.Unmarshal(read("/tmp/zs-resume/studies/4548/out/"+panel.ID+".json"),&m);e!=nil{t.Fatal(e)}
+  var raw struct{Rows []struct{File string;Files []struct{Name,SHA string;Bytes int64;Inode uint64}}};if panel.ID=="4547"{if e:=json.Unmarshal(read("/tmp/zs-resume/studies/4547/out/result.json"),&raw);e!=nil{t.Fatal(e)}}
+  for i,q:=range m.Rows{f,e:=os.Open(filepath.Join(os.Getenv(panel.Env),q.File));if e!=nil{t.Fatal(e)};st,e:=f.Stat();if e!=nil{t.Fatal(e)};wh:=id(q.FileSHA);d,e:=BuildNTFSRootDirectory(ctx,f,st.Size(),wh,st.Size(),4<<20,1<<20,10000,10000,1000,10000,16);if e!=nil{t.Fatal(panel.ID,q.File,e)}
+   if d.RootRecordSHA!=id(q.RootRecordSHA)||d.BlockBytes!=q.BlockBytes||d.VCNUnit!=q.VCNUnit||len(d.Nodes)!=len(q.Nodes)||len(d.Entries)!=len(q.Entries)||len(d.Extensions)!=len(q.ExtensionRecords){t.Fatal("directory inventory",q.File)}
+   for i,a:=range q.Entries{v:=d.Entries[i];if v.Inode!=a.Inode||v.Parent!=a.Parent||v.Sequence!=a.Seq||v.Name!=a.Name||v.Namespace!=a.Namespace{t.Fatal("index exact entry",q.File,i)}}
+   for i,a:=range q.Nodes{v:=d.Nodes[i];if v.VCN!=a.VCN||v.LogicalOffset!=a.LogicalOffset||v.Depth!=a.Depth||v.RawSHA!=id(a.RawSHA)||v.FixedSHA!=id(a.FixedSHA){t.Fatal("index node proof",q.File,i)};maxDepth=max(maxDepth,v.Depth)}
+   for i,a:=range q.ExtensionRecords{v:=d.Extensions[i];if v.Inode!=a.Inode||v.Sequence!=a.Seq||v.RawSHA!=id(a.RawSHA){t.Fatal("extension proof")}}
+   if len(d.Nodes)>0{if p,e:=BuildNTFSRootDirectory(ctx,f,st.Size(),wh,st.Size(),4<<20,1<<20,10000,10000,1000,10000,0);e==nil||p!=nil{t.Fatal("depth budget")}}
+   if panel.ID=="4547"{var sel []NTFSStreamSelector;for _,a:=range raw.Rows[i].Files{sel=append(sel,NTFSStreamSelector{a.Inode,5,a.Name,""})};p,e:=BuildNTFSSelectedDirectory(ctx,f,st.Size(),wh,sel,st.Size(),4<<20,4<<20,4096,1000,10000,10000,10000);if e!=nil{t.Fatal("index-selected stream",q.File,e)};for i,a:=range raw.Rows[i].Files{z,e:=ReadNTFSSelectedRange(ctx,f,p,i,0,a.Bytes,a.Bytes,1<<20);if e!=nil||sha256.Sum256(z)!=id(a.SHA){t.Fatal("exact selected inode payload",fmt.Sprint(a.Name),e)}}}
+   f.Close();files++;names+=q.UserNames;nodes+=len(q.Nodes);exts+=len(q.ExtensionRecords)
+  }}
+ if files!=6||names!=406||nodes!=45||exts!=1||maxDepth!=2{t.Fatal("inventory",files,names,nodes,exts,maxDepth)};t.Logf("actual root dirs=%d names=%d nodes=%d extension records=%d depth=%d",files,names,nodes,exts,maxDepth)
+}

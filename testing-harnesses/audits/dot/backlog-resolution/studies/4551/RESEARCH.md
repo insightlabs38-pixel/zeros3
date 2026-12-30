@@ -1,0 +1,2 @@
+# Independent MFT attribute-list extension proof
+Two actual base records118 exact streams111,396 B,60 actual extension records (46/14), explicit original list attribute identity (name/type/id, lowest VCN0, extension file ref/sequence/base ref), original record SHA and matching external full data. Whole nested multi-VCN data stream extents not claimed; retained original images and repeated reference exact.

@@ -1,0 +1,16 @@
+// ntfsResolvedAttr binds a selected attribute to its exact MFT base or
+// extension record. Multi-VCN subrecords remain outside this scoped pass.
+type ntfsResolvedAttr struct{ntfsSelectedAttr;inode uint64;seq uint16;recordSHA [32]byte}
+func ntfsSelectedResolveAttrs(n *ntfsReadBounds,d *NTFSSelectedDirectory,inode uint64,seq uint16,recordSHA [32]byte,attrs []ntfsSelectedAttr,maxAttrs,maxRuns int)([]ntfsResolvedAttr,error){
+ fail:=func(s string)([]ntfsResolvedAttr,error){return nil,fmt.Errorf("NTFS selected attribute list: %s",s)}
+ var al *ntfsSelectedAttr;for i:=range attrs{if attrs[i].typ==0x20{if al!=nil{return fail("duplicate list")};al=&attrs[i]}}
+ var out []ntfsResolvedAttr;if al==nil{for _,a:=range attrs{if a.typ==0x30||a.typ==0x80{out=append(out,ntfsResolvedAttr{a,inode,seq,recordSHA})}};return out,nil}
+ if al.flags!=0||al.init!=al.size{return fail("list geometry")};b:=al.value;if !al.resident{var e error;b,e=ntfsSelectedRunRead(n,al.runs,0,al.size);if e!=nil{return nil,e}}
+ type ext struct{seq uint16;sha [32]byte;attrs []ntfsSelectedAttr};held:=map[uint64]ext{};type identity struct{ino uint64;typ uint32;aid uint16;name string};seen:=map[identity]bool{};at,count:=0,0;u:=binary.LittleEndian.Uint64
+ for at<len(b){if e:=n.ctx.Err();e!=nil{return nil,e};if len(b)-at<26||count>=maxAttrs{return fail("entry budget or extent")};p:=b[at:];typ:=binary.LittleEndian.Uint32(p);length:=int(binary.LittleEndian.Uint16(p[4:]));nl,no:=int(p[6]),int(p[7]);if length<26||length%8!=0||length>len(p)||nl>0&&(no<26||no+nl*2>length){return fail("entry geometry")};name:="";if nl>0{var e error;name,e=ntfsSelectedUTF16(p[no:no+nl*2]);if e!=nil{return nil,e}}
+  if typ==0x30||typ==0x80{if u(p[8:])!=0{return fail("multi-VCN attribute unqualified")};ref:=u(p[16:]);ino,eseq:=ref&((1<<48)-1),uint16(ref>>48);aid:=binary.LittleEndian.Uint16(p[24:]);key:=identity{ino,typ,aid,name};if seen[key]{return fail("duplicate attribute identity")};seen[key]=true;source,rawSHA:=attrs,recordSHA
+   if ino==inode{if eseq!=seq{return fail("base sequence")}}else{v,ok:=held[ino];if !ok{if d.RecordBytes<=0||d.MFTSize<d.RecordBytes||ino>uint64((d.MFTSize-d.RecordBytes)/d.RecordBytes)||len(held)>=maxAttrs{return fail("extension record budget")};raw,e:=ntfsSelectedRunRead(n,d.MFTRuns,int64(ino)*d.RecordBytes,d.RecordBytes);if e!=nil{return nil,e};fixed,e:=ntfsSelectedFixup(raw);if e!=nil{return nil,e};if binary.LittleEndian.Uint16(fixed[22:])&1==0||binary.LittleEndian.Uint16(fixed[16:])!=eseq||u(fixed[32:])!=inode|(uint64(seq)<<48){return fail("extension ownership or sequence")};a,e:=ntfsSelectedAttrs(fixed,d.ClusterBytes,d.SourceBytes,maxAttrs,maxRuns);if e!=nil{return nil,e};v=ext{eseq,sha256.Sum256(raw),a};held[ino]=v};if v.seq!=eseq{return fail("extension sequence")};source,rawSHA=v.attrs,v.sha}
+   found:=false;for _,a:=range source{if a.typ==typ&&a.name==name&&a.aid==aid{if found{return fail("ambiguous attribute")};found=true;out=append(out,ntfsResolvedAttr{a,ino,eseq,rawSHA})}};if !found{return fail("listed attribute absent")}
+  };at+=length;count++
+ };return out,nil
+}

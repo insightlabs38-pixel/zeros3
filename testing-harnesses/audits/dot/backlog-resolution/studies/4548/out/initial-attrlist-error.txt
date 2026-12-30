@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4548/reference.py", line 43, in <module>
+    ri=next(x for x in aa if x['typ']==0x90 and x['name']=='$I30');rootValue=ri['value'];typ,collation,blockBytes=struct.unpack_from('<III',rootValue);assert typ==0x30 and collation==1 and blockBytes>=512 and blockBytes%512==0
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
