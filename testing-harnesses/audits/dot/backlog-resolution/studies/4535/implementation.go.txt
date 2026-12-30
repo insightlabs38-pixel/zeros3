@@ -1,0 +1,20 @@
+// HDF5RaggedBuffers are Arrow-compatible offset and canonical value buffers,
+// with a separate HDF5 physical nil-descriptor bitmap. A nil descriptor is
+// not silently converted to an Arrow null. Offsets count primitive elements
+// for numeric lists and UTF-8 bytes for strings.
+type HDF5RaggedBuffers struct{Kind byte;ElementBytes uint32;Signed bool;Offsets,Values,NilDescriptor []byte;Rows int64}
+// ReadHDF5VLenRaggedRows verifies each selected original stored value before
+// canonical conversion. Unsupported integer precision, charset or padding are
+// refused rather than normalized to a different logical datatype.
+func ReadHDF5VLenRaggedRows(ctx context.Context,r io.ReaderAt,d *HDF5VLenDirectory,start,count,maxRows,maxBytes int64)(*HDF5RaggedBuffers,error){
+ fail:=func(s string)(*HDF5RaggedBuffers,error){return nil,fmt.Errorf("HDF5 ragged: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,e};if d==nil||d.Physical==nil||d.Physical.SourceSHA==([32]byte{})||len(d.Datatype)<20||start<0||count<0||start>int64(len(d.Values))||count>int64(len(d.Values))-start||count>maxRows||count>(math.MaxInt64/8)-1||count>int64(math.MaxInt)-1||maxBytes<0{return fail("row budget")}
+ dt:=d.Datatype;unit:=int64(d.BaseElementBytes);if unit!=1&&unit!=2&&unit!=4&&unit!=8||dt[8]&15!=0||dt[9]&^byte(9)!=0||dt[10]!=0||dt[11]!=0||binary.LittleEndian.Uint16(dt[16:])!=0||uint32(binary.LittleEndian.Uint16(dt[18:]))!=uint32(unit)*8||binary.LittleEndian.Uint32(dt[12:])!=uint32(unit){return fail("primitive precision or padding")}
+ if d.Kind==1{if unit!=1||dt[1]&0xf0!=0||dt[2]>1||dt[3]!=0{return fail("text charset or padding")}}else if d.Kind!=0{return fail("datatype kind")}
+ var total,offsetBytes,bitmapBytes int64;offsetBytes=(count+1)*8;bitmapBytes=(count+7)/8;if offsetBytes>maxBytes||bitmapBytes>maxBytes-offsetBytes{return fail("buffer budget")}
+ for _,v:=range d.Values[start:start+count]{if v.Bytes<0||v.Bytes%unit!=0||uint64(v.Count)*uint64(unit)!=uint64(v.Bytes)||v.Bytes>maxBytes-offsetBytes-bitmapBytes-total{return fail("value byte budget")};total+=v.Bytes}
+ if total>int64(math.MaxInt)||offsetBytes>int64(math.MaxInt)||bitmapBytes>int64(math.MaxInt){return fail("buffer size")}
+ out:=&HDF5RaggedBuffers{Kind:d.Kind,ElementBytes:d.BaseElementBytes,Signed:dt[9]&8!=0,Offsets:make([]byte,offsetBytes),Values:make([]byte,total),NilDescriptor:make([]byte,bitmapBytes),Rows:count};var at int64
+ for i:=int64(0);i<count;i++{if e:=ctx.Err();e!=nil{return nil,e};v:=d.Values[start+i];b,e:=ReadHDF5VLenValue(ctx,r,d,start+i,v.Bytes);if e!=nil{return nil,e};if int64(len(b))!=v.Bytes{return fail("value size")};if d.Kind==1{if !utf8.Valid(b){return fail("invalid UTF-8")};if dt[2]==0{for _,x:=range b{if x>127{return fail("non-ASCII string")}}}}else if dt[9]&1!=0&&unit>1{for p:=int64(0);p<int64(len(b));p+=unit{for a,z:=p,p+unit-1;a<z;a,z=a+1,z-1{b[a],b[z]=b[z],b[a]}}};copy(out.Values[at:at+v.Bytes],b);at+=v.Bytes;binary.LittleEndian.PutUint64(out.Offsets[(i+1)*8:],uint64(at/unit));if v.Heap==0{out.NilDescriptor[i/8]|=1<<uint(i%8)}}
+ if at!=total{return fail("value coverage")};return out,nil
+}

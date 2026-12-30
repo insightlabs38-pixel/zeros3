@@ -1,0 +1,2 @@
+# Actual original heap range-window ablation
+320 source-backed queries, all selected stored values exact. On full controls gap64 B / 64KiB windows:4140→26 calls,1,011,536→1,096,708 input B. Selected3730→340 calls681,980→750,504 B. Gap1024 marginal further selected call reduction to334 at753,698 B; gap4096 increased selected reads813,130 B at310 calls. Gap64 keeps clear tradeoff, no latency/default claim. Deterministic replay.

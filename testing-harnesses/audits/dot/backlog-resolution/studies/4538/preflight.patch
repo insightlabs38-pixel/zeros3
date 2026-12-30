@@ -1,0 +1,44 @@
+--- a/hdf.go
++++ b/hdf.go
+@@ -205,7 +205,11 @@
+ // ReadHDF5VLenRaggedRows verifies each selected original stored value before
+ // canonical conversion. Unsupported integer precision, charset or padding are
+ // refused rather than normalized to a different logical datatype.
+-func ReadHDF5VLenRaggedRows(ctx context.Context,r io.ReaderAt,d *HDF5VLenDirectory,start,count,maxRows,maxBytes int64)(*HDF5RaggedBuffers,error){
++func ReadHDF5VLenRaggedRows(ctx context.Context,r io.ReaderAt,d *HDF5VLenDirectory,start,count,maxRows,maxBytes int64)(*HDF5RaggedBuffers,error){return readHDF5VLenRaggedRows(ctx,r,d,start,count,maxRows,maxBytes,-1)}
++// ReadHDF5VLenRaggedRowsCoalesced has a separate physical input budget;
++// exact output geometry stays identical to ordinary raw-value projection.
++func ReadHDF5VLenRaggedRowsCoalesced(ctx context.Context,r io.ReaderAt,d *HDF5VLenDirectory,start,count,maxRows,maxBytes,maxRead int64)(*HDF5RaggedBuffers,error){if maxRead<0{return nil,fmt.Errorf("HDF5 ragged: physical budget")};return readHDF5VLenRaggedRows(ctx,r,d,start,count,maxRows,maxBytes,maxRead)}
++func readHDF5VLenRaggedRows(ctx context.Context,r io.ReaderAt,d *HDF5VLenDirectory,start,count,maxRows,maxBytes,maxRead int64)(*HDF5RaggedBuffers,error){
+  fail:=func(s string)(*HDF5RaggedBuffers,error){return nil,fmt.Errorf("HDF5 ragged: %s",s)}
+  if e:=ctx.Err();e!=nil{return nil,e};if d==nil||d.Physical==nil||d.Physical.SourceSHA==([32]byte{})||len(d.Datatype)<20||start<0||count<0||start>int64(len(d.Values))||count>int64(len(d.Values))-start||count>maxRows||count>(math.MaxInt64/8)-1||count>int64(math.MaxInt)-1||maxBytes<0{return fail("row budget")}
+  dt:=d.Datatype;unit:=int64(d.BaseElementBytes);if unit!=1&&unit!=2&&unit!=4&&unit!=8||dt[8]&15!=0||dt[9]&^byte(9)!=0||dt[10]!=0||dt[11]!=0||binary.LittleEndian.Uint16(dt[16:])!=0||uint32(binary.LittleEndian.Uint16(dt[18:]))!=uint32(unit)*8||binary.LittleEndian.Uint32(dt[12:])!=uint32(unit){return fail("primitive precision or padding")}
+@@ -214,6 +218,27 @@
+  for _,v:=range d.Values[start:start+count]{if v.Bytes<0||v.Bytes%unit!=0||uint64(v.Count)*uint64(unit)!=uint64(v.Bytes)||v.Bytes>maxBytes-offsetBytes-bitmapBytes-total{return fail("value byte budget")};total+=v.Bytes}
+  if total>int64(math.MaxInt)||offsetBytes>int64(math.MaxInt)||bitmapBytes>int64(math.MaxInt){return fail("buffer size")}
+  out:=&HDF5RaggedBuffers{Kind:d.Kind,ElementBytes:d.BaseElementBytes,Signed:dt[9]&8!=0,Offsets:make([]byte,offsetBytes),Values:make([]byte,total),NilDescriptor:make([]byte,bitmapBytes),Rows:count};var at int64
+- for i:=int64(0);i<count;i++{if e:=ctx.Err();e!=nil{return nil,e};v:=d.Values[start+i];b,e:=ReadHDF5VLenValue(ctx,r,d,start+i,v.Bytes);if e!=nil{return nil,e};if int64(len(b))!=v.Bytes{return fail("value size")};if d.Kind==1{if !utf8.Valid(b){return fail("invalid UTF-8")};if dt[2]==0{for _,x:=range b{if x>127{return fail("non-ASCII string")}}}}else if dt[9]&1!=0&&unit>1{for p:=int64(0);p<int64(len(b));p+=unit{for a,z:=p,p+unit-1;a<z;a,z=a+1,z-1{b[a],b[z]=b[z],b[a]}}};copy(out.Values[at:at+v.Bytes],b);at+=v.Bytes;binary.LittleEndian.PutUint64(out.Offsets[(i+1)*8:],uint64(at/unit));if v.Heap==0{out.NilDescriptor[i/8]|=1<<uint(i%8)}}
++ if maxRead>=0{if e:=hdf5VLenFillRagged(ctx,r,d,start,count,maxRead,out.Values);e!=nil{return nil,e}}
++ for i:=int64(0);i<count;i++{if e:=ctx.Err();e!=nil{return nil,e};v:=d.Values[start+i];b:=out.Values[at:at+v.Bytes];if maxRead<0{raw,e:=ReadHDF5VLenValue(ctx,r,d,start+i,v.Bytes);if e!=nil{return nil,e};if int64(len(raw))!=v.Bytes{return fail("value size")};copy(b,raw)};if d.Kind==1{if !utf8.Valid(b){return fail("invalid UTF-8")};if dt[2]==0{for _,x:=range b{if x>127{return fail("non-ASCII string")}}}}else if dt[9]&1!=0&&unit>1{for p:=int64(0);p<int64(len(b));p+=unit{for a,z:=p,p+unit-1;a<z;a,z=a+1,z-1{b[a],b[z]=b[z],b[a]}}};at+=v.Bytes;binary.LittleEndian.PutUint64(out.Offsets[(i+1)*8:],uint64(at/unit));if v.Heap==0{out.NilDescriptor[i/8]|=1<<uint(i%8)}}
+  if at!=total{return fail("value coverage")};return out,nil
+ }
++
++type hdf5VLenRaggedSpan struct{lo,hi,output int64;proof [32]byte}
++type hdf5VLenRaggedWindow struct{lo,hi int64;first,last int}
++func hdf5VLenFillRagged(ctx context.Context,r io.ReaderAt,d *HDF5VLenDirectory,start,count,maxRead int64,out []byte)error{
++ fail:=func(s string)error{return fmt.Errorf("HDF5 ragged physical: %s",s)}
++ var spans []hdf5VLenRaggedSpan;var at int64
++ for _,v:=range d.Values[start:start+count]{if e:=ctx.Err();e!=nil{return e};if v.Bytes<0||v.Bytes>int64(len(out))-at{return fail("output coverage")}
++  if v.Heap==0{if v.Count!=0||v.Object!=0||v.Offset!=-1||v.Bytes!=0||v.SHA!=sha256.Sum256(nil){return fail("nil descriptor")}}else{if v.Offset<0||v.Offset>d.Physical.SourceBytes||v.Bytes>d.Physical.SourceBytes-v.Offset||v.SHA==([32]byte{}){return fail("value extent")};if v.Bytes>0{spans=append(spans,hdf5VLenRaggedSpan{v.Offset,v.Offset+v.Bytes,at,v.SHA})}else if v.SHA!=sha256.Sum256(nil){return fail("empty value proof")}};at+=v.Bytes
++ };if at!=int64(len(out)){return fail("output coverage")};if len(spans)==0{return nil}
++ sort.Slice(spans,func(i,j int)bool{if spans[i].lo!=spans[j].lo{return spans[i].lo<spans[j].lo};return spans[i].hi<spans[j].hi})
++ // The 64-byte gap arose from measured original heap object header and
++ // alignment geometry. A coalesced window is at most 64KiB unless a single
++ // requested value itself is larger. Tight budgets use the zero-gap plan.
++ plan:=func(gap int64)([]hdf5VLenRaggedWindow,bool){var w []hdf5VLenRaggedWindow;for i,p:=range spans{if len(w)>0{last:=&w[len(w)-1];if (p.lo<=last.hi||p.lo-last.hi<=gap)&&max(last.hi,p.hi)-last.lo<=65536{last.hi=max(last.hi,p.hi);last.last=i+1;continue}};w=append(w,hdf5VLenRaggedWindow{p.lo,p.hi,i,i+1})};var n int64;for _,p:=range w{if p.hi-p.lo>maxRead-n{return nil,false};n+=p.hi-p.lo};return w,true}
++ windows,ok:=plan(64);if !ok{windows,ok=plan(0)};if !ok{return fail("source read budget")}
++ // No value data is returned until all requested slices in all windows are
++ // verified. Window scratch is reused; final conversion occurs in place.
++ var scratch []byte;for _,w:=range windows{if e:=ctx.Err();e!=nil{return e};n:=w.hi-w.lo;if n>int64(math.MaxInt){return fail("window size")};if int64(cap(scratch))<n{scratch=make([]byte,n)}else{scratch=scratch[:n]};got,e:=r.ReadAt(scratch,w.lo);if e!=nil&&e!=io.EOF{return e};if got!=len(scratch){return io.ErrUnexpectedEOF};for _,p:=range spans[w.first:w.last]{z:=scratch[p.lo-w.lo:p.hi-w.lo];if sha256.Sum256(z)!=p.proof{return fail("selected value proof")};copy(out[p.output:p.output+int64(len(z))],z)}}
++ return nil
++}

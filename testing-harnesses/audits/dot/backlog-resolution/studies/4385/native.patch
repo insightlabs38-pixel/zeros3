@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,107 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// GRIBComplexPacking covers independently qualified GRIB2 group splitting
++// templates 5.2/5.3, primary/secondary missing codes and order 1/2 spatial differences.
++// The original descriptor bytes and unused first differencing values are
++// evidence, not silently canonicalized.
++type GRIBComplexPacking struct{
++ Count int64
++ Groups,RefBits,WidthRef,WidthBits,LengthBits int
++ LengthRef,LengthInc,LastLength int64
++ MissingMode,Order,Extra,BinaryScale,DecimalScale int
++ Reference,MissingValue float64
++}
++type GRIBComplexRecipe struct{ Descriptor []byte; Dummy []uint64 }
++type GRIBComplexValues struct{ Codes []uint32; Missing []byte; Values []float64; Recipe GRIBComplexRecipe }
++type gribComplexGroup struct{ref,width,length uint64}
++type gribComplexBits struct{b []byte;at int64}
++func(r *gribComplexBits) read(w int)(uint64,error){
++ if w<0||w>32||int64(w)>int64(len(r.b))*8-r.at{return 0,fmt.Errorf("GRIB complex: bit extent")}
++ var x uint64;for w>0{n:=min(w,8-int(r.at&7));x=x<<n|(uint64(r.b[r.at>>3])>>uint(8-int(r.at&7)-n))&uint64((1<<n)-1);r.at+=int64(n);w-=n};return x,nil
++}
++func(r *gribComplexBits) align()error{n:=int((-r.at)&7);x,e:=r.read(n);if e!=nil{return e};if x!=0{return fmt.Errorf("GRIB complex: alignment bits")};return nil}
++type gribComplexWriter struct{b []byte;at int64}
++func(w *gribComplexWriter) put(x uint64,n int)error{
++ if n<0||n>32||x>=uint64(1)<<uint(n)||int64(n)>int64(len(w.b))*8-w.at{return fmt.Errorf("GRIB complex: encoded extent")}
++ for n>0{k:=min(n,8-int(w.at&7));n-=k;w.b[w.at>>3]|=byte((x>>n)&uint64((1<<k)-1))<<uint(8-int(w.at&7)-k);w.at+=int64(k)};return nil
++}
++func gribComplexLimits(p GRIBComplexPacking,maxGroups int)error{
++ if p.Count<0||p.Groups<=0||p.Groups>maxGroups||p.Groups>math.MaxInt/32||p.RefBits<0||p.RefBits>32||p.WidthRef<0||p.WidthRef>32||p.WidthBits<0||p.WidthBits>32||p.LengthBits<0||p.LengthBits>32||p.LengthRef<0||p.LengthInc<0||p.LastLength<0||p.MissingMode<0||p.MissingMode>2||p.MissingMode==2&&p.RefBits==0||p.Order<0||p.Order>2||p.Extra<0||p.Extra>8||(p.Order==0&&p.Extra!=0)||(p.Order!=0&&p.Extra==0)||p.DecimalScale< -32767||p.DecimalScale>32767||p.BinaryScale< -32767||p.BinaryScale>32767||math.IsNaN(p.Reference)||math.IsInf(p.Reference,0)||math.IsNaN(p.MissingValue)||math.IsInf(p.MissingValue,0){return fmt.Errorf("GRIB complex: packing domain or budget")};f:=math.Pow10(-p.DecimalScale);if f==0||math.IsInf(f,0){return fmt.Errorf("GRIB complex: nonfinite decimal scale")};return nil
++}
++func gribComplexPlan(ctx context.Context,b []byte,p GRIBComplexPacking,maxGroups int)(groups []gribComplexGroup,first []uint32,minimum int64,offset int64,err error){
++ if e:=gribComplexLimits(p,maxGroups);e!=nil{err=e;return}
++ if int64(len(b))>math.MaxInt64/8{err=fmt.Errorf("GRIB complex: bit extent");return}
++ prefix:=(p.Order+1)*p.Extra;if prefix>len(b){err=io.ErrUnexpectedEOF;return}
++ be:=func(a []byte)uint64{var n uint64;for _,x:=range a{n=n<<8|uint64(x)};return n}
++ for i:=0;i<p.Order;i++{n:=be(b[i*p.Extra:(i+1)*p.Extra]);if n>math.MaxUint32{err=fmt.Errorf("GRIB complex: first value");return};first=append(first,uint32(n))}
++ if p.Order!=0{x:=be(b[p.Order*p.Extra:prefix]);sign:=uint64(1)<<uint(8*p.Extra-1);mag:=x&(sign-1);if mag>1<<34{err=fmt.Errorf("GRIB complex: difference minimum");return};minimum=int64(mag);if x&sign!=0{minimum=-minimum}}
++ r:=gribComplexBits{b:b,at:int64(prefix)*8};groups=make([]gribComplexGroup,p.Groups)
++ for i:=range groups{if i&4095==0{if err=ctx.Err();err!=nil{return}};groups[i].ref,err=r.read(p.RefBits);if err!=nil{return}}
++ if err=r.align();err!=nil{return}
++ for i:=range groups{var x uint64;x,err=r.read(p.WidthBits);if err!=nil{return};groups[i].width=x+uint64(p.WidthRef);if groups[i].width>32{err=fmt.Errorf("GRIB complex: group width");return}}
++ if err=r.align();err!=nil{return}
++ var total int64
++ for i:=range groups{
++  var x uint64;x,err=r.read(p.LengthBits);if err!=nil{return};var n int64
++  if i==len(groups)-1{n=p.LastLength}else{if p.LengthInc>0&&x>uint64((math.MaxInt64-p.LengthRef)/p.LengthInc){err=fmt.Errorf("GRIB complex: length overflow");return};n=p.LengthRef+int64(x)*p.LengthInc}
++  if n<0||n>p.Count-total{err=fmt.Errorf("GRIB complex: group length extent");return};groups[i].length=uint64(n);total+=n
++ }
++ if total!=p.Count{err=fmt.Errorf("GRIB complex: exact group coverage");return};if err=r.align();err!=nil{return};offset=r.at/8;return
++}
++func gribComplexScaled(code uint32,p GRIBComplexPacking)float64{
++ return (math.Ldexp(float64(code),p.BinaryScale)+p.Reference)*math.Pow10(-p.DecimalScale)
++}
++func DecodeExactGRIBComplex(ctx context.Context,wire []byte,p GRIBComplexPacking,wireSHA,codesSHA,maskSHA,valuesSHA [32]byte,maxWire,maxOutput int64,maxGroups int)(GRIBComplexValues,error){
++ fail:=func(s string)(GRIBComplexValues,error){return GRIBComplexValues{},fmt.Errorf("GRIB complex: %s",s)}
++ if e:=ctx.Err();e!=nil{return GRIBComplexValues{},e}
++ if maxWire<0||maxOutput<0||int64(len(wire))>maxWire||p.Count<0||p.Count>maxOutput/13||p.Count>int64(math.MaxInt/13)||wireSHA==([32]byte{})||codesSHA==([32]byte{})||maskSHA==([32]byte{})||valuesSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA{return fail("wire, values budget, or identity")}
++ gs,first,minimum,start,e:=gribComplexPlan(ctx,wire,p,maxGroups);if e!=nil{return GRIBComplexValues{},e}
++ out:=GRIBComplexValues{Codes:make([]uint32,int(p.Count)),Missing:make([]byte,int(p.Count)),Values:make([]float64,int(p.Count)),Recipe:GRIBComplexRecipe{Descriptor:append([]byte(nil),wire[:start]...)}}
++ r:=gribComplexBits{b:wire,at:start*8};at:=0;present:=0;var last,prev int64
++ ch,mh,vh:=sha256.New(),sha256.New(),sha256.New();var tmp [8]byte
++ for _,g:=range gs{
++  for j:=uint64(0);j<g.length;j++{
++   if at&4095==0{if e:=ctx.Err();e!=nil{return GRIBComplexValues{},e}}
++   x,e:=r.read(int(g.width));if e!=nil{return GRIBComplexValues{},e};missing:=byte(0)
++   if p.MissingMode>0{mark,bits:=x,g.width;if g.width==0{mark,bits=g.ref,uint64(p.RefBits)};top:=(uint64(1)<<uint(bits))-1;if mark==top{missing=1}else if p.MissingMode==2&&bits>0&&mark==top-1{missing=2}}
++   var val float64
++   if missing!=0{out.Missing[at]=missing;val=p.MissingValue}else{
++    stored:=g.ref+x;var c int64
++    if present<p.Order{out.Recipe.Dummy=append(out.Recipe.Dummy,stored);c=int64(first[present])}else if p.Order==0{c=int64(stored)}else if p.Order==1{c=int64(stored)+minimum+last}else{c=int64(stored)+minimum+2*last-prev}
++    if c<0||c>math.MaxUint32{return fail("quantized code extent")};out.Codes[at]=uint32(c);val=gribComplexScaled(uint32(c),p);prev,last=last,c;present++
++   }
++   if math.IsNaN(val)||math.IsInf(val,0){return fail("scaled value")};out.Values[at]=val
++   binary.BigEndian.PutUint32(tmp[:4],out.Codes[at]);ch.Write(tmp[:4]);binary.BigEndian.PutUint64(tmp[:],math.Float64bits(val));vh.Write(tmp[:]);mh.Write(out.Missing[at:at+1]);at++
++  }
++ }
++ if at!=len(out.Codes)||present<p.Order{return fail("field coverage")};if e:=r.align();e!=nil{return GRIBComplexValues{},e};if r.at!=int64(len(wire))*8{return fail("trailing bits")}
++ var a,b,c [32]byte;copy(a[:],ch.Sum(nil));copy(b[:],mh.Sum(nil));copy(c[:],vh.Sum(nil));if a!=codesSHA||b!=maskSHA||c!=valuesSHA{return fail("decoded identity")};return out,nil
++}
++// EncodeExactGRIBComplex uses the verified original descriptor and dummy
++// values to reconstruct every original packed byte, including spatial prefix.
++func EncodeExactGRIBComplex(ctx context.Context,codes []uint32,missing []byte,recipe GRIBComplexRecipe,p GRIBComplexPacking,codesSHA,maskSHA,wireSHA [32]byte,wireBytes,maxWire,maxInput int64,maxGroups int)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("GRIB complex encode: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if wireBytes<0||wireBytes>maxWire||wireBytes>int64(math.MaxInt/8)||maxInput<0||int64(len(codes))!=p.Count||len(codes)!=len(missing)||p.Count>maxInput/5||int64(len(recipe.Descriptor))>wireBytes||len(recipe.Dummy)!=p.Order||codesSHA==([32]byte{})||maskSHA==([32]byte{})||wireSHA==([32]byte{}){return fail("input or output budget")}
++ gs,first,minimum,start,e:=gribComplexPlan(ctx,recipe.Descriptor,p,maxGroups);if e!=nil{return nil,e}
++ if start!=int64(len(recipe.Descriptor)){return fail("descriptor extent")}
++ out:=make([]byte,int(wireBytes));copy(out,recipe.Descriptor);w:=gribComplexWriter{b:out,at:start*8};at,present:=0,0;var prev,last int64;ch,mh:=sha256.New(),sha256.New();var tmp [4]byte
++ for _,g:=range gs{for j:=uint64(0);j<g.length;j++{
++  if at&4095==0{if e:=ctx.Err();e!=nil{return nil,e}}
++  m:=missing[at];if int(m)>p.MissingMode||m!=0&&codes[at]!=0{return fail("missing code")}
++  binary.BigEndian.PutUint32(tmp[:],codes[at]);ch.Write(tmp[:]);mh.Write(missing[at:at+1])
++  var stored int64;var x uint64
++  if m!=0{if g.width==0{top:=(uint64(1)<<uint(p.RefBits))-1;if top<uint64(m-1)||g.ref!=top-uint64(m-1){return fail("constant missing group")}}else{top:=(uint64(1)<<uint(g.width))-1;if top<uint64(m-1){return fail("missing width")};x=top-uint64(m-1)}}else{
++   c:=int64(codes[at])
++   if present<p.Order{if codes[at]!=first[present]||recipe.Dummy[present]>2*math.MaxUint32{return fail("spatial prefix")};stored=int64(recipe.Dummy[present])}else if p.Order==0{stored=c}else if p.Order==1{stored=c-last-minimum}else{stored=c-2*last+prev-minimum}
++   prev,last=last,c;present++
++   if stored<0||uint64(stored)<g.ref{return fail("group reference")};x=uint64(stored)-g.ref
++   if p.MissingMode>0{mark,bits:=x,g.width;if g.width==0{mark,bits=g.ref,uint64(p.RefBits)};top:=(uint64(1)<<uint(bits))-1;if mark==top||p.MissingMode==2&&bits>0&&mark==top-1{return fail("reserved missing code")}}
++  }
++  if e:=w.put(x,int(g.width));e!=nil{return nil,e};at++
++ }}
++ if at!=len(codes)||present<p.Order||(w.at+7)/8!=wireBytes{return fail("group coverage")}
++ var a,b [32]byte;copy(a[:],ch.Sum(nil));copy(b[:],mh.Sum(nil));if a!=codesSHA||b!=maskSHA||sha256.Sum256(out)!=wireSHA{return fail("original identity")};return out,nil
++}
