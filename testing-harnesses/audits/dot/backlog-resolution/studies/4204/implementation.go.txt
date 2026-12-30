@@ -2,17 +2,17 @@
 // ordinal postings. No normalization, token truncation or uniqueness
 // assumption for logical records is made.
 type ExactKeyPageEntry struct { Key []byte; Ordinals []uint64 }
-type ExactKeyPageLimits struct { Keys,Postings,KeyBytes int; PayloadBytes,WireBytes int64 }
-func exactKeyLimits(l ExactKeyPageLimits)bool{return l.Keys>0&&l.Postings>0&&l.KeyBytes>=0&&l.PayloadBytes>0&&l.PayloadBytes<=int64(math.MaxInt)&&l.WireBytes>0&&l.WireBytes<=int64(math.MaxInt)}
+type ExactKeyPageLimits struct { Keys,Postings,KeyBytes int; PayloadBytes,WireBytes,TotalKeyBytes int64 }
+func exactKeyLimits(l ExactKeyPageLimits)bool{return l.Keys>0&&l.Postings>0&&l.KeyBytes>=0&&l.TotalKeyBytes>=0&&l.PayloadBytes>0&&l.PayloadBytes<=int64(math.MaxInt)&&l.WireBytes>0&&l.WireBytes<=int64(math.MaxInt)}
 func exactKeyPut(h hash.Hash,v uint64){var b [10]byte;n:=binary.PutUvarint(b[:],v);h.Write(b[:n])}
 func exactKeyDigest(ctx context.Context,a []ExactKeyPageEntry,l ExactKeyPageLimits)([32]byte,int,error){
  var zero [32]byte
  if !exactKeyLimits(l)||len(a)==0||len(a)>l.Keys{return zero,0,fmt.Errorf("key page: inventory")}
- h:=sha256.New();total:=0
+ h:=sha256.New();total:=0;var keyBytes int64
  for i,q:=range a{
   if e:=ctx.Err();e!=nil{return zero,0,e}
-  if len(q.Key)>l.KeyBytes||len(q.Ordinals)==0||len(q.Ordinals)>l.Postings-total||i>0&&bytes.Compare(a[i-1].Key,q.Key)>=0{return zero,0,fmt.Errorf("key page: sorted keys or posting bound")}
-  exactKeyPut(h,uint64(len(q.Key)));h.Write(q.Key);exactKeyPut(h,uint64(len(q.Ordinals)))
+  if len(q.Key)>l.KeyBytes||int64(len(q.Key))>l.TotalKeyBytes-keyBytes||len(q.Ordinals)==0||len(q.Ordinals)>l.Postings-total||i>0&&bytes.Compare(a[i-1].Key,q.Key)>=0{return zero,0,fmt.Errorf("key page: sorted keys or posting bound")}
+  keyBytes+=int64(len(q.Key));exactKeyPut(h,uint64(len(q.Key)));h.Write(q.Key);exactKeyPut(h,uint64(len(q.Ordinals)))
   for j,n:=range q.Ordinals{if j&4095==0{if e:=ctx.Err();e!=nil{return zero,0,e}};if j>0&&n<=q.Ordinals[j-1]{return zero,0,fmt.Errorf("key page: posting order")};exactKeyPut(h,n)}
   total+=len(q.Ordinals)
  }
@@ -43,9 +43,9 @@ func exactKeyFront(ctx context.Context,a []ExactKeyPageEntry,l ExactKeyPageLimit
  return b,nil
 }
 func exactKeyReadFront(ctx context.Context,b []byte,keys,posts int,l ExactKeyPageLimits)([]ExactKeyPageEntry,error){
- c:=exactKeyCursor{p:b};out:=make([]ExactKeyPageEntry,0,keys);var last []byte
+ c:=exactKeyCursor{p:b};out:=make([]ExactKeyPageEntry,0,keys);var last []byte;remaining:=l.TotalKeyBytes
  for i:=0;i<keys;i++{
-  if e:=ctx.Err();e!=nil{return nil,e};n,e:=c.count(len(last));if e!=nil{return nil,e};m,e:=c.count(l.KeyBytes-n);if e!=nil{return nil,e};p,e:=c.take(m);if e!=nil{return nil,e}
+  if e:=ctx.Err();e!=nil{return nil,e};n,e:=c.count(len(last));if e!=nil{return nil,e};m,e:=c.count(l.KeyBytes-n);if e!=nil{return nil,e};p,e:=c.take(m);if e!=nil{return nil,e};if int64(n)+int64(m)>remaining{return nil,fmt.Errorf("key page: aggregate key budget")};remaining-=int64(n)+int64(m)
   k:=append(append([]byte(nil),last[:n]...),p...);q,e:=exactKeyReadPostings(&c,posts);if e!=nil{return nil,e};posts-=len(q);out=append(out,ExactKeyPageEntry{k,q});last=k
  }
  if c.at!=len(b)||posts!=0{return nil,fmt.Errorf("key page: front extent")};return out,nil
@@ -89,17 +89,17 @@ func exactKeyReadTemplate(ctx context.Context,b []byte,keys,posts int,l ExactKey
   for j:=0;j<n;j++{m,e:=c.count(l.KeyBytes-total);if e!=nil{return nil,e};p,e:=c.take(m);if e!=nil{return nil,e};total+=m;t=append(t,p)}
   literals=append(literals,t);prior=append(prior,make([]int64,n-1))
  }
- out:=make([]ExactKeyPageEntry,0,keys)
+ out:=make([]ExactKeyPageEntry,0,keys);remaining:=l.TotalKeyBytes
  for i:=0;i<keys;i++{
-  if e:=ctx.Err();e!=nil{return nil,e};id,e:=c.count(nt-1);if e!=nil{return nil,e};t:=literals[id];k:=bytes.Clone(t[0])
+  if e:=ctx.Err();e!=nil{return nil,e};id,e:=c.count(nt-1);if e!=nil{return nil,e};t:=literals[id];if int64(len(t[0]))>remaining{return nil,fmt.Errorf("key page: aggregate key budget")};k:=bytes.Clone(t[0])
   for j:=range prior[id]{
    w,e:=c.count(18);if e!=nil||w==0{return nil,fmt.Errorf("key page: digit width")};dv,e:=c.u();if e!=nil{return nil,e};d:=exactKeyUnzigzag(dv);old:=prior[id][j]
    const max=999999999999999999
    if d< -old||d>max-old{return nil,fmt.Errorf("key page: digit delta")}
-   x:=old+d;prior[id][j]=x;digit:=strconv.AppendInt(nil,x,10);if len(digit)>w||w>l.KeyBytes-len(k)||len(t[j+1])>l.KeyBytes-len(k)-w{return nil,fmt.Errorf("key page: key extent")}
+   x:=old+d;prior[id][j]=x;digit:=strconv.AppendInt(nil,x,10);if len(digit)>w||w>l.KeyBytes-len(k)||len(t[j+1])>l.KeyBytes-len(k)-w||int64(len(k))+int64(w)+int64(len(t[j+1]))>remaining{return nil,fmt.Errorf("key page: key extent")}
    for z:=len(digit);z<w;z++{k=append(k,'0')};k=append(k,digit...);k=append(k,t[j+1]...)
   }
-  ord,e:=exactKeyReadPostings(&c,posts);if e!=nil{return nil,e};posts-=len(ord);out=append(out,ExactKeyPageEntry{k,ord})
+  remaining-=int64(len(k));ord,e:=exactKeyReadPostings(&c,posts);if e!=nil{return nil,e};posts-=len(ord);out=append(out,ExactKeyPageEntry{k,ord})
  }
  if c.at!=len(b)||posts!=0{return nil,fmt.Errorf("key page: template extent")};return out,nil
 }
