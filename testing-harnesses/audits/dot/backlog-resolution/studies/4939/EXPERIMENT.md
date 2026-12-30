@@ -1,0 +1,2 @@
+# Actual SciPy finite precision Matrix Market input
+Six full real/library and controlled sign sparse sources, actual SciPy general real coordinate writer precision9 float32 and17 float64, exact wire hashes match prior4938. Reproducible from pinned UCI source and actual scikit-learn source outputs. Do not publish full text files, only source receipts and code. 3,239,784 canonical entries across six source modes.

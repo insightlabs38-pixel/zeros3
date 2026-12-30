@@ -1,0 +1,379 @@
+// SparseFloatMatrixMarketReceipt distinguishes exact input text identity
+// from canonical decimal-to-IEEE matrix identity.
+type SparseFloatMatrixMarketReceipt struct {
+	InputSHA                                          [32]byte
+	InputBytes                                        int64
+	Archive                                           SparseFloatArchiveReceipt
+	InitialRuns, MergePasses                          int
+	PeakSpoolBytes, SpoolReadBytes, SpoolWrittenBytes int64
+}
+
+func sparseFloatMMDecimal(s string, width uint64) (uint64, error) {
+	bad := func() (uint64, error) { return 0, fmt.Errorf("sparse float Matrix Market finite real token") }
+	if s == "" {
+		return bad()
+	}
+	i := 0
+	if s[0] == '+' || s[0] == '-' {
+		i++
+	}
+	digits := 0
+	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		i++
+		digits++
+	}
+	if i < len(s) && s[i] == '.' {
+		i++
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+			digits++
+		}
+	}
+	if digits == 0 {
+		return bad()
+	}
+	if i < len(s) && (s[i] == 'e' || s[i] == 'E' || s[i] == 'd' || s[i] == 'D') {
+		i++
+		if i < len(s) && (s[i] == '+' || s[i] == '-') {
+			i++
+		}
+		start := i
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return bad()
+		}
+	}
+	if i != len(s) {
+		return bad()
+	}
+	s = strings.ReplaceAll(strings.ReplaceAll(s, "D", "e"), "d", "e")
+	v, e := strconv.ParseFloat(s, int(width*8))
+	if e != nil || math.IsInf(v, 0) || math.IsNaN(v) {
+		return bad()
+	}
+	if width == 4 {
+		return uint64(math.Float32bits(float32(v))), nil
+	}
+	return math.Float64bits(v), nil
+}
+
+// ImportSparseFloatMatrixMarket consumes a general real coordinate matrix,
+// including arbitrary row order. Exact canonical unique coordinates are
+// required; duplicate physical entries need an explicit arithmetic policy.
+// Decimal values round to the caller-selected IEEE width. Input text identity
+// is reported separately, not reconstructed by a canonical export.
+func ImportSparseFloatMatrixMarket(ctx context.Context, r io.Reader, w io.WriteSeeker, scratchRoot string, width, span uint64, maxInput int64, maxLine int, l SparseFloatArchiveLimits, sl SparseFloatSpoolLimits) (SparseFloatMatrixMarketReceipt, error) {
+	bad := func(s string) (SparseFloatMatrixMarketReceipt, error) {
+		return SparseFloatMatrixMarketReceipt{}, fmt.Errorf("sparse float Matrix Market: %s", s)
+	}
+	if ctx == nil || r == nil || w == nil || scratchRoot == "" || maxInput < 0 || maxInput == math.MaxInt64 || maxLine < 1 || maxLine == math.MaxInt || sl.RunEntries <= 0 || sl.RunEntries > math.MaxInt/24 || sl.FanIn < 2 || sl.MaxRuns < 1 || sl.MaxSpoolBytes < 0 || width != 4 && width != 8 {
+		return bad("input or spool admission")
+	}
+	if e := ctx.Err(); e != nil {
+		return SparseFloatMatrixMarketReceipt{}, e
+	}
+	lim := &io.LimitedReader{R: r, N: maxInput + 1}
+	h := sha256.New()
+	sc := bufio.NewScanner(io.TeeReader(lim, h))
+	sc.Buffer(make([]byte, min(64<<10, maxLine+1)), maxLine+1)
+	if !sc.Scan() {
+		return bad("missing header")
+	}
+	if !strings.EqualFold(strings.Join(strings.Fields(sc.Text()), " "), "%%MatrixMarket matrix coordinate real general") {
+		return bad("unsupported header profile")
+	}
+	var rows, dim, n uint64
+	header := false
+	for sc.Scan() {
+		if e := ctx.Err(); e != nil {
+			return SparseFloatMatrixMarketReceipt{}, e
+		}
+		s := strings.TrimSpace(sc.Text())
+		if s == "" || strings.HasPrefix(s, "%") {
+			continue
+		}
+		v := strings.Fields(s)
+		if len(v) != 3 {
+			return bad("shape fields")
+		}
+		var e error
+		rows, e = strconv.ParseUint(v[0], 10, 64)
+		if e != nil {
+			return bad("row shape")
+		}
+		dim, e = strconv.ParseUint(v[1], 10, 64)
+		if e != nil {
+			return bad("feature shape")
+		}
+		n, e = strconv.ParseUint(v[2], 10, 64)
+		if e != nil {
+			return bad("entry count")
+		}
+		header = true
+		break
+	}
+	if !header || sc.Err() != nil || lim.N == 0 {
+		return bad("missing or excessive shape")
+	}
+	if span == 0 {
+		span = 64
+	}
+	spec := SparseFloatArchiveSpec{Rows: rows, Dimensions: dim, Width: width, GroupSpan: span}
+	if !sparseFloatArchiveSpecOK(spec, l) || n > l.MaxEntries || n > 0 && (rows == 0 || dim == 0) {
+		return bad("shape or entry budget")
+	}
+	bytesNeeded, e := sparseFloatSpoolByteCount(n)
+	if e != nil || bytesNeeded > sl.MaxSpoolBytes {
+		return bad("initial spool admission")
+	}
+	nr := n / uint64(sl.RunEntries)
+	if n%uint64(sl.RunEntries) != 0 {
+		nr++
+	}
+	if nr > uint64(sl.MaxRuns) {
+		return bad("run count admission")
+	}
+	dir, e := os.MkdirTemp(scratchRoot, "sparse-float-mm-")
+	if e != nil {
+		return SparseFloatMatrixMarketReceipt{}, e
+	}
+	defer os.RemoveAll(dir)
+	acct := &sparseFloatSpoolAccounting{limit: sl.MaxSpoolBytes}
+	buf := make([]sparseFloatSpoolRecord, 0, int(min(n, uint64(sl.RunEntries))))
+	var runs []sparseFloatSpoolRun
+	flush := func() error {
+		if len(buf) == 0 {
+			return nil
+		}
+		sort.Slice(buf, func(i, j int) bool { return sparseFloatSpoolLess(buf[i], buf[j]) })
+		at := 0
+		r, e := acct.writeRun(ctx, dir, uint64(len(buf)), func() (sparseFloatSpoolRecord, error) {
+			if at == len(buf) {
+				return sparseFloatSpoolRecord{}, io.EOF
+			}
+			v := buf[at]
+			at++
+			return v, nil
+		})
+		if e != nil {
+			return e
+		}
+		runs = append(runs, r)
+		buf = buf[:0]
+		return nil
+	}
+	var seen uint64
+	for sc.Scan() {
+		if e := ctx.Err(); e != nil {
+			return SparseFloatMatrixMarketReceipt{}, e
+		}
+		s := strings.TrimSpace(sc.Text())
+		if s == "" || strings.HasPrefix(s, "%") {
+			continue
+		}
+		if seen >= n {
+			return bad("excess coordinates")
+		}
+		v := strings.Fields(s)
+		if len(v) != 3 {
+			return bad("coordinate fields")
+		}
+		row, e := strconv.ParseUint(v[0], 10, 64)
+		if e != nil || row == 0 || row > rows {
+			return bad("row coordinate")
+		}
+		c, e := strconv.ParseUint(v[1], 10, 64)
+		if e != nil || c == 0 || c > dim {
+			return bad("column coordinate")
+		}
+		bits, e := sparseFloatMMDecimal(v[2], width)
+		if e != nil {
+			return SparseFloatMatrixMarketReceipt{}, e
+		}
+		buf = append(buf, sparseFloatSpoolRecord{row - 1, c - 1, bits})
+		seen++
+		if len(buf) == sl.RunEntries {
+			if e := flush(); e != nil {
+				return SparseFloatMatrixMarketReceipt{}, e
+			}
+		}
+	}
+	if e := sc.Err(); e != nil {
+		return SparseFloatMatrixMarketReceipt{}, e
+	}
+	if lim.N == 0 || seen != n {
+		return bad("input byte or coordinate count")
+	}
+	if e := flush(); e != nil {
+		return SparseFloatMatrixMarketReceipt{}, e
+	}
+	initial, passes := len(runs), 0
+	for len(runs) > sl.FanIn {
+		var next []sparseFloatSpoolRun
+		for i := 0; i < len(runs); {
+			j := i + min(sl.FanIn, len(runs)-i)
+			part := runs[i:j]
+			if len(part) == 1 {
+				next = append(next, part[0])
+				i = j
+				continue
+			}
+			var count uint64
+			for _, r := range part {
+				count += r.count
+			}
+			m, e := sparseFloatMergeSpoolRuns(ctx, part, acct)
+			if e != nil {
+				return SparseFloatMatrixMarketReceipt{}, e
+			}
+			r, e := acct.writeRun(ctx, dir, count, m.next)
+			m.close()
+			if e != nil {
+				return SparseFloatMatrixMarketReceipt{}, e
+			}
+			next = append(next, r)
+			for _, v := range part {
+				if e := os.Remove(v.path); e != nil {
+					return SparseFloatMatrixMarketReceipt{}, e
+				}
+				sz, _ := sparseFloatSpoolByteCount(v.count)
+				acct.live -= sz
+			}
+			i = j
+		}
+		runs = next
+		passes++
+	}
+	m, e := sparseFloatMergeSpoolRuns(ctx, runs, acct)
+	if e != nil {
+		return SparseFloatMatrixMarketReceipt{}, e
+	}
+	defer m.close()
+	var pending sparseFloatSpoolRecord
+	has, done := false, false
+	nextRow := func() (SparseFloatArchiveRow, error) {
+		var out SparseFloatArchiveRow
+		if done && !has {
+			return out, io.EOF
+		}
+		if !has {
+			v, e := m.next()
+			if e != nil {
+				if e == io.EOF {
+					done = true
+				}
+				return out, e
+			}
+			pending = v
+			has = true
+		}
+		out.Row = pending.row
+		for has && pending.row == out.Row {
+			if uint64(len(out.Values)) >= sl.MaxRowEntries {
+				return SparseFloatArchiveRow{}, fmt.Errorf("sparse float Matrix Market row entries budget")
+			}
+			out.Values = append(out.Values, SparseFloatArchiveValue{pending.coord, pending.value})
+			v, e := m.next()
+			if e == io.EOF {
+				has = false
+				done = true
+				break
+			}
+			if e != nil {
+				return SparseFloatArchiveRow{}, e
+			}
+			pending = v
+		}
+		return out, nil
+	}
+	rec, e := BuildSparseFloatArchive(ctx, w, spec, l, nextRow)
+	if e != nil {
+		return SparseFloatMatrixMarketReceipt{}, e
+	}
+	if rec.Entries != n {
+		return bad("canonical coverage")
+	}
+	out := SparseFloatMatrixMarketReceipt{InputBytes: maxInput + 1 - lim.N, Archive: rec, InitialRuns: initial, MergePasses: passes, PeakSpoolBytes: acct.peak, SpoolReadBytes: acct.read, SpoolWrittenBytes: acct.written}
+	copy(out.InputSHA[:], h.Sum(nil))
+	return out, nil
+}
+
+// ExportSparseFloatMatrixMarket writes canonical finite general coordinate
+// text, shortest round-tripping decimal at the archive width. Explicit zero
+// entries are retained. Nonfinite physical bits are refused before output:
+// Matrix Market decimal cannot preserve arbitrary NaN payload identities.
+func (a *SparseFloatArchive) ExportSparseFloatMatrixMarket(ctx context.Context, w io.Writer, expected *[32]byte, maxOutput int64) (int64, error) {
+	if a == nil || ctx == nil || w == nil || maxOutput < 0 {
+		return 0, fmt.Errorf("sparse float Matrix Market export input")
+	}
+	if e := ctx.Err(); e != nil {
+		return 0, e
+	}
+	s := a.receipt.Spec
+	h := sparseFloatArchiveHash(s)
+	var count uint64
+	finite := func(v uint64) bool {
+		if s.Width == 4 {
+			return uint32(v)&0x7f800000 != 0x7f800000
+		}
+		return v&0x7ff0000000000000 != 0x7ff0000000000000
+	}
+	for _, f := range a.frames {
+		if e := a.eachFrame(ctx, f, func(row, c, v uint64) error {
+			if !finite(v) {
+				return fmt.Errorf("sparse float Matrix Market nonfinite exact export unsupported")
+			}
+			sparseFloatArchiveHashValue(h, row, c, v)
+			count++
+			return nil
+		}); e != nil {
+			return 0, e
+		}
+	}
+	var sum [32]byte
+	copy(sum[:], h.Sum(nil))
+	if count != a.receipt.Entries || sum != a.receipt.SourceSHA || expected != nil && sum != *expected {
+		return 0, fmt.Errorf("sparse float Matrix Market source identity")
+	}
+	var written int64
+	put := func(p []byte) error {
+		if int64(len(p)) > maxOutput-written {
+			return fmt.Errorf("sparse float Matrix Market output budget")
+		}
+		if e := sparseFloatArchivePut(w, p); e != nil {
+			return e
+		}
+		written += int64(len(p))
+		return nil
+	}
+	if e := put([]byte(fmt.Sprintf("%%%%MatrixMarket matrix coordinate real general\n%d %d %d\n", s.Rows, s.Dimensions, count))); e != nil {
+		return written, e
+	}
+	var scratch []byte
+	for _, f := range a.frames {
+		if e := a.eachFrame(ctx, f, func(row, c, v uint64) error {
+			if !finite(v) {
+				return fmt.Errorf("sparse float Matrix Market nonfinite value")
+			}
+			scratch = scratch[:0]
+			scratch = strconv.AppendUint(scratch, row+1, 10)
+			scratch = append(scratch, ' ')
+			scratch = strconv.AppendUint(scratch, c+1, 10)
+			scratch = append(scratch, ' ')
+			var x float64
+			if s.Width == 4 {
+				x = float64(math.Float32frombits(uint32(v)))
+			} else {
+				x = math.Float64frombits(v)
+			}
+			scratch = strconv.AppendFloat(scratch, x, 'g', -1, int(s.Width*8))
+			scratch = append(scratch, '\n')
+			return put(scratch)
+		}); e != nil {
+			return written, e
+		}
+	}
+	return written, nil
+}

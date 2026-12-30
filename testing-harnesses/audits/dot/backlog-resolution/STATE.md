@@ -7033,3 +7033,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC22:08 staging2222: 4937 external-memory sparse transpose direct4933-only test candidate, actual11 profiles exact source and spool counts, 43/90 runs one/two merge passes, peaked9.957/30.117MB. Structural identity-codec0 with actual staged IO; native full conditional. Queue2222. Stage2219 commit verification pending.
 
 - Verified staging2219 6a2dde64bae6426f6aea2f44c3aef33e9ba2df03 28/28 branch identical,973 accepted. #974 native4719 direct all0 DuckDB plaintext physical checkpoint directory actual6 sources107 blocks12 selected metadata slots20 free. Next publish with4937 external transpose and4938 actual Matrix Market precision/duplicate semantics.
+
+- Actual UTC ~22:13 staging2225: 4939/4940 actual6 full SciPy producer source profiles3,239,784 entries and typed native import/export/reimport structural0 plus real external SciPy0 exact six. Canonical text narrower, explicit finite/duplicate scope and external full gate. Exact4937-only queue2225. #974 still staging2222 upload.
+
+- Verified staging2222 8186291895123334b1dfac381c4a224972bf2415 38/38 branch identical,974 independent accepted. Live4939/4940 full source typed Matrix Market and external replay0. 4941 actual public original NIST/TAMU download403, both receipts saved; 4942/4943 genuine-derived actual8 symmetric/skew SciPy source and exact expanded native extracted0+external0, previous general full holdout and both external replay0; queue2228. Native4723 producer race pending.
