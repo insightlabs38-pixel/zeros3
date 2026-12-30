@@ -1,0 +1,3 @@
+# F2FS shared bound source proof
+Exact 4571-only candidate. Reuse the verified directory and inode source receipt to build a typed restore plan from the same immutable image. Source proof, physical ranges, logical hashes, hardlink groups and literal symlink targets remain explicit.
+Extracted native test: both original 128 MiB volumes, separate tree and selected-source proof 549,707,776 bytes versus shared 281,210,880 bytes; unique logical payloads 12,584,604 bytes. All prior selected and directory tests pass. Full native qualification is conditional on exactly 4571; no general mount, indirect node, inline-directory or default claim.

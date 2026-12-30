@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342315,3 +342315,99 @@
+  if rd.invalid||sha256.Sum256(out)!=expected{return fail("stored word identity")}
+  return out,stats,nil
+ }
++
++// Lossless scalar JPEG-LS exact source reconstruction recipe. The envelope
++// includes the encoded SOI through SOS, EOI and optional original pad, but no
++// original scan data. A caller must provide both expected object identities.
++type JPEGLSExactRecipe struct {
++ Width,Height,WordBytes,Precision int
++ Preset [5]int // MAXVAL, T1, T2, T3, RESET; all zero denotes defaults.
++ Prefix,Suffix []byte
++}
++type jpegLSExactWriter struct{ data []byte; capacity,remaining,value,bits int;invalid bool }
++func(w *jpegLSExactWriter) emit(v byte){
++ if len(w.data)>=w.capacity{w.invalid=true;return};w.data=append(w.data,v)
++}
++func(w *jpegLSExactWriter) bit(x int){
++ if w.invalid{return}
++ w.value=w.value<<1|(x&1);w.remaining--;w.bits++
++ if w.remaining==0{w.emit(byte(w.value));w.remaining=8;if w.value==255{w.remaining=7};w.value=0}
++}
++func(w *jpegLSExactWriter) put(x,n int){for j:=n-1;j>=0;j--{w.bit(x>>j)}}
++func(w *jpegLSExactWriter) golomb(m,k,limit,qbpp int){
++ cap:=limit-qbpp-1;if m<0||k<0||k>16||cap<0{w.invalid=true;return}
++ q:=m>>k;for j:=0;j<min(q,cap);j++{w.bit(0)};w.bit(1)
++ if q<cap{w.put(m,k)}else{if m==0||m-1>=1<<qbpp{w.invalid=true;return};w.put(m-1,qbpp)}
++}
++func EncodeExactJPEGLS(ctx context.Context,raw []byte,recipe JPEGLSExactRecipe,rawSHA,wireSHA [32]byte,maxRaw,maxWire int64)([]byte,JPEGLSExactStats,error){
++ fail:=func(s string)([]byte,JPEGLSExactStats,error){return nil,JPEGLSExactStats{},fmt.Errorf("JPEG-LS exact encode: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,JPEGLSExactStats{},e}
++ width,height,word,precision:=recipe.Width,recipe.Height,recipe.WordBytes,recipe.Precision
++ if width<=0||height<=0||width>65535||height>65535||word!=1&&word!=2||precision<2||precision>16||precision>word*8||maxRaw<=0||maxWire<=0||maxWire>int64(math.MaxInt)||int64(len(raw))>maxRaw||int64(len(raw))!=int64(width)*int64(height)*int64(word)||rawSHA==([32]byte{})||wireSHA==([32]byte{})||sha256.Sum256(raw)!=rawSHA{return fail("geometry or raw identity")}
++ if len(recipe.Prefix)<8||len(recipe.Suffix)<2||int64(len(recipe.Prefix))>=maxWire||int64(len(recipe.Suffix))>=maxWire-int64(len(recipe.Prefix)){return fail("envelope budget")}
++ maximum:=(1<<precision)-1;reset:=64;var t1,t2,t3 int
++ if recipe.Preset!=([5]int{}){
++  p:=recipe.Preset;maximum,t1,t2,t3,reset=p[0],p[1],p[2],p[3],p[4]
++  if maximum<1||maximum>=1<<precision||t1<1||t2<t1||t3<t2||t3>maximum||reset<3||reset>65535{return fail("preset")}
++ }else{
++  if maximum>=128{f:=(min(maximum,4095)+128)/256;t1,t2,t3=f+2,4*f+3,17*f+4
++  }else{f:=256/(maximum+1);t1,t2,t3=max(2,3/f),max(3,7/f),max(4,21/f)}
++  t1=min(maximum,t1);t2=max(t1,min(maximum,t2));t3=max(t2,min(maximum,t3))
++ }
++ rng:=maximum+1;qbpp:=0;for n:=maximum;n>0;n>>=1{qbpp++};bpp:=max(2,qbpp);limit:=2*(bpp+max(8,bpp))
++ quant:=func(g int)int{if g==0{return 0};sign:=1;if g<0{g=-g;sign=-1};q:=1;if g>=t1{q++};if g>=t2{q++};if g>=t3{q++};return sign*q}
++ reduce:=func(e int)int{if e< -rng/2{return e+rng};if e>(rng-1)/2{return e-rng};return e}
++ absolute:=func(v int)int{if v<0{return -v};return v}
++ kFor:=func(n,a int)int{k:=0;for k<17&&int64(n)<<k<int64(a){k++};return k}
++ var A,N [367]int;var B,C [365]int;var nn [2]int
++ for j:=range A{A[j]=max(2,(rng+32)/64);N[j]=1}
++ runlog:=[32]int{0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,5,5,6,6,7,7,8,9,10,11,12,13,14,15}
++ totalBudget:=int(maxWire)-len(recipe.Suffix);wr:=jpegLSExactWriter{data:append([]byte(nil),recipe.Prefix...),capacity:totalBudget,remaining:8}
++ stats:=JPEGLSExactStats{Precision:precision};previous,current:=make([]int,width+2),make([]int,width+2);ri:=0
++ for y:=0;y<height;y++{
++  if e:=ctx.Err();e!=nil{return nil,JPEGLSExactStats{},e}
++  if wr.invalid{return fail("encoded budget")}
++  current[0]=previous[1];previous[width+1]=previous[width];at:=y*width*word
++  for x:=1;x<=width;x++{v:=int(raw[at]);if word==2{v=int(binary.LittleEndian.Uint16(raw[at:]))};if v>maximum{return fail("sample exceeds preset")};current[x]=v;at+=word}
++  for x:=1;x<=width;{
++   a,b,c,d:=current[x-1],previous[x],previous[x-1],previous[x+1]
++   q:=81*quant(d-b)+9*quant(b-c)+quant(c-a)
++   if q==0{
++    stats.Runs++;end:=x;for end<=width&&current[end]==a{end++}
++    n:=end-x
++    for n>=1<<runlog[ri]{wr.bit(1);n-=1<<runlog[ri];ri=min(31,ri+1)}
++    if end>width{if n>0{wr.bit(1)};break}
++    wr.bit(0);wr.put(n,runlog[ri]);x=end;b=previous[x];kind:=0;if a==b{kind=1};q=365+kind
++    k:=kFor(N[q],A[q]+N[q]/2*kind)
++    e:=current[x]-b;if a>b{e=-e};e=reduce(e)
++    flip:=k==0&&2*nn[kind]<N[q];odd:=0;if e!=0&&(e<0)!=flip{odd=1}
++    m:=2*absolute(e)-odd-kind;wr.golomb(m,k,limit-runlog[ri]-1,qbpp)
++    if e<0{nn[kind]++};A[q]+=(m+1-kind)/2
++    if N[q]==reset{A[q]>>=1;N[q]>>=1;nn[kind]>>=1};N[q]++;ri=max(0,ri-1);stats.Interruptions++
++   }else{
++    sign:=1;if q<0{sign=-1;q=-q}
++    pred:=max(min(a,b),min(max(a,b),a+b-c));pred=max(0,min(maximum,pred+sign*C[q]))
++    e:=reduce((current[x]-pred)*sign);k:=kFor(N[q],A[q]);mapped:=e
++    if k==0&&2*B[q]<=-N[q]{mapped=-mapped-1};m:=2*mapped;if mapped<0{m=-2*mapped-1}
++    wr.golomb(m,k,limit,qbpp);B[q]+=e;A[q]+=absolute(e)
++    if N[q]==reset{A[q]>>=1;B[q]>>=1;N[q]>>=1};N[q]++
++    if B[q]<=-N[q]{B[q]=max(-N[q]+1,B[q]+N[q]);C[q]=max(-128,C[q]-1)
++    }else if B[q]>0{B[q]=min(0,B[q]-N[q]);C[q]=min(127,C[q]+1)}
++    stats.RegularSamples++
++   }
++   if wr.invalid{return fail("encoded budget or residual")};x++
++  }
++  previous,current=current,previous
++ }
++ if wr.remaining!=8{wr.emit(byte(wr.value<<wr.remaining))}
++ if wr.invalid{return fail("encoded budget")}
++ stats.EntropyBits=wr.bits;stats.EntropyBytes=len(wr.data)-len(recipe.Prefix)
++ out:=append(wr.data,recipe.Suffix...)
++ if sha256.Sum256(out)!=wireSHA{return fail("original encoded identity")}
++ // Independently revalidate the retained envelope and actual scan semantics.
++ // This uses the decoder, not the encoder's prediction state.
++ reconstructed,observed,e:=DecodeExactJPEGLS(ctx,out,width,height,word,rawSHA,maxRaw,maxWire)
++ if e!=nil{return nil,JPEGLSExactStats{},e}
++ if observed!=stats||len(reconstructed)!=len(raw){return fail("recipe disagreement")}
++ return out,stats,nil
++}

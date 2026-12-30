@@ -1,0 +1,129 @@
+package main
+
+// f2fsComposeReader is a bounded ReaderAt view of an already held immutable
+// native source; it does not resolve another path or access host files.
+type f2fsComposeReader struct {
+	ctx context.Context
+	in  *composeInput
+}
+
+func (r f2fsComposeReader) ReadAt(p []byte, off int64) (int, error) {
+	if e := r.ctx.Err(); e != nil {
+		return 0, e
+	}
+	if off < 0 || off > r.in.size {
+		return 0, fmt.Errorf("F2FS import: source offset")
+	}
+	n := min(int64(len(p)), r.in.size-off)
+	if n == 0 {
+		if len(p) == 0 {
+			return 0, nil
+		}
+		return 0, io.EOF
+	}
+	rd := r.in.open(off, n)
+	k, e := io.ReadFull(rd, p[:n])
+	closeErr := rd.Close()
+	if e != nil {
+		return k, e
+	}
+	if closeErr != nil {
+		return k, closeErr
+	}
+	if n < int64(len(p)) {
+		return k, io.EOF
+	}
+	return k, nil
+}
+
+// FileTreeImportF2FS creates a new native tree in one generation from an
+// explicit immutable native tree image source. It preserves ordinary names,
+// content, permissions, hardlinks and literal inline symlink targets. It does
+// not claim UID/GID/time/xattr or special-node migration.
+func (s *Store) FileTreeImportF2FS(ctx context.Context, src ComposeSource, expected [32]byte, maxSource, maxMeta, maxLogical int64, maxNodes, maxDirs, maxEntries, maxDepth, maxPages int) (*FileTreeRoot, error) {
+	fail := func(s string) (*FileTreeRoot, error) { return nil, fmt.Errorf("F2FS tree import: %s", s) }
+	if src.Tree == "" || src.Generation == 0 || src.Commitment == "" || src.Path == "" || src.Tar || src.Bucket != "" || src.Volume != "" || src.Snapshot != "" || expected == ([32]byte{}) {
+		return fail("explicit immutable native tree source")
+	}
+	defer s.beginOp()()
+	defer s.maintTouch()
+	x := s.rootSources()
+	defer x.held.close()
+	in, e := x.open(src)
+	if e != nil {
+		return nil, e
+	}
+	reader := f2fsComposeReader{ctx, in}
+	plan, e := BuildF2FSFileTreePlan(ctx, reader, in.size, expected, maxSource, maxMeta, maxLogical, maxNodes, maxDirs, maxEntries, maxDepth, maxPages)
+	if e != nil {
+		return nil, e
+	}
+	w, e := s.fileTreeNew()
+	if e != nil {
+		return nil, e
+	}
+	defer w.Close()
+	seen := map[uint32]string{}
+	for _, v := range plan.Tree.Entries {
+		if e := ctx.Err(); e != nil {
+			return nil, e
+		}
+		mode := fmt.Sprintf("%04o", v.Mode&0xfff)
+		if v.Opaque {
+			return fail("opaque file type")
+		}
+		if v.Directory {
+			e = w.Apply(&FileTreeOp{Op: "mkdir", Path: v.Path, Mode: mode})
+		} else if v.Symlink {
+			if len(v.LinkTarget) == 0 || sha256.Sum256(v.LinkTarget) != v.LinkSHA {
+				return fail("link target proof")
+			}
+			e = w.Apply(&FileTreeOp{Op: "symlink", Path: v.Path, TargetRaw: append([]byte(nil), v.LinkTarget...)})
+		} else if prior := seen[v.Inode]; prior != "" {
+			e = w.Apply(&FileTreeOp{Op: "link", Path: prior, To: v.Path})
+		} else {
+			p, ok := plan.Payloads[v.Inode]
+			if !ok || p.Size != v.Size || p.ContentSHA == ([32]byte{}) {
+				return fail("file payload proof")
+			}
+			ranges := make([]RootRange, 0, len(p.Runs))
+			var at int64
+			for _, run := range p.Runs {
+				if run.Logical != at || run.Bytes <= 0 || run.Bytes > p.Size-at {
+					return fail("range coverage")
+				}
+				at += run.Bytes
+				if run.Offset < 0 {
+					ranges = append(ranges, RootRange{Zeros: run.Bytes})
+				} else {
+					if run.Offset > in.size || run.Bytes > in.size-run.Offset {
+						return fail("image extent")
+					}
+					n := run.Bytes
+					ranges = append(ranges, RootRange{From: &src, Offset: run.Offset, Length: &n})
+				}
+			}
+			if at != p.Size {
+				return fail("file coverage")
+			}
+			e = w.Apply(&FileTreeOp{Op: "compose", Path: v.Path, Mode: mode, Ranges: ranges, SHA256: hex.EncodeToString(p.ContentSHA[:])})
+			if e == nil {
+				info, err := w.Stat(v.Path)
+				if err != nil {
+					return nil, err
+				}
+				if info.Size != p.Size {
+					return fail("native file size")
+				}
+				seen[v.Inode] = v.Path
+			}
+		}
+		if e != nil {
+			return nil, e
+		}
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	return w.Commit()
+}

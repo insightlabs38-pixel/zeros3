@@ -1,0 +1,3 @@
+# F2FS exact source-backed restore plan
+This independent reference derives an explicit typed tree restore plan from both actual original F2FS images in 4566. It uses the independently proven physical inode and directory geometry from 4568/4570, including the original extra inode layout rather than trusting the two discrepant external inline readbacks.
+The result contains 16 operations and 12,584,604 unique logical/source-range bytes. Hardlinks retain identity rather than reading or restoring duplicate file contents; symlink targets are literal and not followed. The plan is a source representation, not a new native filesystem driver. Replay matches the recorded plan.

@@ -1,0 +1,78 @@
+--- a/f2fs.go
++++ b/f2fs.go
+@@ -5,7 +5,7 @@
+ type F2FSNodeReceipt struct{NID,Inode,NATBlock,NodeBlock,NodeOffset uint32;Version byte;CheckpointVersion uint64;SHA [32]byte}
+ type F2FSPhysicalRun struct{Logical,Offset,Bytes int64}
+ type F2FSPhysicalPage struct{Logical,Offset,Bytes int64;SHA [32]byte}
+-type F2FSSelectedInode struct{Inode uint32;Mode uint16;Links uint32;Size int64;Inline bool;ExtraBytes int;InlineOffset int64;Nodes []F2FSNodeReceipt;Runs []F2FSPhysicalRun;Pages []F2FSPhysicalPage}
++type F2FSSelectedInode struct{Inode uint32;Mode uint16;Links uint32;Size int64;Inline bool;ExtraBytes int;InlineOffset int64;ContentSHA [32]byte;Nodes []F2FSNodeReceipt;Runs []F2FSPhysicalRun;Pages []F2FSPhysicalPage}
+ type F2FSSelectedDirectory struct{SourceSHA [32]byte;SourceBytes,MetadataBytes int64;Feature uint32;Checkpoints []F2FSCheckpointReceipt;Chosen F2FSCheckpointReceipt;Inodes []F2FSSelectedInode}
+ type f2fsPhysicalReader struct{ctx context.Context;r io.ReaderAt;size,budget,read int64}
+ func(a *f2fsPhysicalReader)readAt(off,n int64)([]byte,error){if e:=a.ctx.Err();e!=nil{return nil,e};if off<0||n<0||off>a.size||n>a.size-off||n>a.budget-a.read||n>int64(math.MaxInt){return nil,fmt.Errorf("F2FS selected: extent or budget")};z:=make([]byte,n);k,e:=a.r.ReadAt(z,off);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(z){return nil,io.ErrUnexpectedEOF};a.read+=n;return z,nil}
+@@ -24,15 +24,19 @@
+ }
+ func BuildF2FSSelectedDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,inodes []uint32,maxSource,maxMeta,maxLogical int64,maxInodes,maxNodes,maxPages int)(*F2FSSelectedDirectory,error){
+  fail:=func(s string)(*F2FSSelectedDirectory,error){return nil,fmt.Errorf("F2FS selected: %s",s)}
+- if size<8192||size%4096!=0||size>maxSource||maxMeta<0||maxLogical<0||maxInodes<=0||maxNodes<=0||maxPages<=0||len(inodes)==0||len(inodes)>maxInodes||expected==([32]byte{}){return fail("source or budget")};c,e:=f2fsSelectedOpen(ctx,r,size,expected,maxSource,maxMeta,maxNodes);if e!=nil{return nil,e};a,out,node,main,blocks,seed:=c.reader,c.directory,c.node,c.main,c.blocks,c.seed;feature:=out.Feature;u:=binary.LittleEndian.Uint32;u64:=binary.LittleEndian.Uint64;u16:=binary.LittleEndian.Uint16
++ if size<8192||size%4096!=0||size>maxSource||maxMeta<0||maxLogical<0||maxInodes<=0||maxNodes<=0||maxPages<=0||len(inodes)==0||len(inodes)>maxInodes||expected==([32]byte{}){return fail("source or budget")};c,e:=f2fsSelectedOpen(ctx,r,size,expected,maxSource,maxMeta,maxNodes);if e!=nil{return nil,e};return f2fsSelectedReadInodes(ctx,c,inodes,maxLogical,maxInodes,maxPages)
++}
++func f2fsSelectedReadInodes(ctx context.Context,c *f2fsSelectedContext,inodes []uint32,maxLogical int64,maxInodes,maxPages int)(*F2FSSelectedDirectory,error){
++ fail:=func(s string)(*F2FSSelectedDirectory,error){return nil,fmt.Errorf("F2FS selected: %s",s)}
++ if c==nil||maxLogical<0||maxInodes<=0||maxPages<=0||len(inodes)==0||len(inodes)>maxInodes||len(c.directory.Inodes)!=0{return fail("inode selection budget")};a,out,node,main,blocks,seed:=c.reader,c.directory,c.node,c.main,c.blocks,c.seed;r,size:=a.r,a.size;feature:=out.Feature;u:=binary.LittleEndian.Uint32;u64:=binary.LittleEndian.Uint64;u16:=binary.LittleEndian.Uint16
+  seen:=map[uint32]bool{};var logical int64;pages:=0
+  for _,ino:=range inodes{if seen[ino]{return fail("duplicate inode selection")};seen[ino]=true;z,nr,e:=node(ino,ino,0);if e!=nil{return nil,e};mode,flags,sz:=u16(z),z[3],u64(z[16:]);if mode&0xf000!=0x8000||sz>uint64(maxLogical-logical){return fail("regular file or logical budget")};logical+=int64(sz);extra:=0;if flags&32!=0{extra=int(u16(z[360:]));if extra<4||extra%4!=0||extra>3692{return fail("extra inode geometry")}}
+   if feature&32!=0{if extra<12{return fail("inode checksum profile")};s:=f2fsPhysicalCRC(f2fsPhysicalCRC(seed,z[4076:4080]),z[68:72]);cc:=f2fsPhysicalCRC(f2fsPhysicalCRC(f2fsPhysicalCRC(s,z[:368]),[]byte{0,0,0,0}),z[372:]);if cc!=u(z[368:]){return fail("inode checksum")}}
+-  cap:=923-extra/4;if flags&1!=0{cap-=50};if cap<=1{return fail("inode data geometry")};v:=F2FSSelectedInode{Inode:ino,Mode:mode,Links:u(z[12:]),Size:int64(sz),ExtraBytes:extra,InlineOffset:-1,Nodes:[]F2FSNodeReceipt{nr}}
+-  if flags&2!=0{off:=360+extra+4;if sz>uint64((cap-1)*4){return fail("inline value extent")};v.Inline=true;v.InlineOffset=int64(nr.NodeBlock)*4096+int64(off);if sz>0{v.Runs=append(v.Runs,F2FSPhysicalRun{0,v.InlineOffset,int64(sz)})}
++  cap:=923-extra/4;if flags&1!=0{cap-=50};if cap<=1{return fail("inode data geometry")};v:=F2FSSelectedInode{Inode:ino,Mode:mode,Links:u(z[12:]),Size:int64(sz),ExtraBytes:extra,InlineOffset:-1,Nodes:[]F2FSNodeReceipt{nr}};content:=sha256.New()
++  if flags&2!=0{off:=360+extra+4;if sz>uint64((cap-1)*4){return fail("inline value extent")};v.Inline=true;v.InlineOffset=int64(nr.NodeBlock)*4096+int64(off);content.Write(z[off:off+int(sz)]);if sz>0{v.Runs=append(v.Runs,F2FSPhysicalRun{0,v.InlineOffset,int64(sz)})}
+   }else{need:=int64(0);if sz>0{need=1+(int64(sz)-1)/4096};if need>int64(cap)+2036{return fail("indirect node unqualified")};ptr:=make([]uint32,0,int(need));for j:=int64(0);j<min(need,int64(cap));j++{ptr=append(ptr,u(z[360+extra+int(j)*4:]))};for j:=0;j<2&&int64(len(ptr))<need;j++{nid:=u(z[4052+j*4:]);raw,receipt,e:=node(nid,ino,uint32(j+1));if e!=nil{return nil,e};v.Nodes=append(v.Nodes,receipt);k:=min(int64(1018),need-int64(len(ptr)));for i:=int64(0);i<k;i++{ptr=append(ptr,u(raw[i*4:]))}}
+-   if int64(len(ptr))!=need{return fail("direct node coverage")};for i,p:=range ptr{if e:=ctx.Err();e!=nil{return nil,e};lo:=int64(i)*4096;n:=min(int64(4096),int64(sz)-lo);off:=int64(-1);if p!=0{if uint64(p)<main||uint64(p)>=blocks||pages>=maxPages{return fail("data extent or page budget")};off=int64(p)*4096;raw:=&f2fsPhysicalReader{ctx:ctx,r:r,size:size,budget:n};data,e:=raw.readAt(off,n);if e!=nil{return nil,e};v.Pages=append(v.Pages,F2FSPhysicalPage{lo,off,n,sha256.Sum256(data)});pages++};if len(v.Runs)>0{last:=&v.Runs[len(v.Runs)-1];if last.Offset>=0&&off>=0&&off==last.Offset+last.Bytes||last.Offset<0&&off<0{last.Bytes+=n;continue}};v.Runs=append(v.Runs,F2FSPhysicalRun{lo,off,n})}
+-  };out.Inodes=append(out.Inodes,v)
++   if int64(len(ptr))!=need{return fail("direct node coverage")};for i,p:=range ptr{if e:=ctx.Err();e!=nil{return nil,e};lo:=int64(i)*4096;n:=min(int64(4096),int64(sz)-lo);off:=int64(-1);if p!=0{if uint64(p)<main||uint64(p)>=blocks||pages>=maxPages{return fail("data extent or page budget")};off=int64(p)*4096;raw:=&f2fsPhysicalReader{ctx:ctx,r:r,size:size,budget:n};data,e:=raw.readAt(off,n);if e!=nil{return nil,e};v.Pages=append(v.Pages,F2FSPhysicalPage{lo,off,n,sha256.Sum256(data)});content.Write(data);pages++}else{var zero [4096]byte;content.Write(zero[:n])};if len(v.Runs)>0{last:=&v.Runs[len(v.Runs)-1];if last.Offset>=0&&off>=0&&off==last.Offset+last.Bytes||last.Offset<0&&off<0{last.Bytes+=n;continue}};v.Runs=append(v.Runs,F2FSPhysicalRun{lo,off,n})}
++  };copy(v.ContentSHA[:],content.Sum(nil));out.Inodes=append(out.Inodes,v)
+  };out.MetadataBytes=a.read;return out,nil
+ }
+ // ReadF2FSSelectedRange verifies original selected inode bytes or touched
+@@ -46,13 +50,17 @@
+ 
+ // F2FSDirectoryTree enumerates exact ordinary directory records without
+ // following symbolic links. Inode identity is shared for actual hardlinks.
+-type F2FSTreeEntry struct{Path string;Inode,Parent,Links,NameHash uint32;Mode uint16;Size int64;Directory,Symlink,Opaque bool;Node F2FSNodeReceipt;LinkSHA [32]byte}
++type F2FSTreeEntry struct{Path string;Inode,Parent,Links,NameHash uint32;Mode uint16;Size int64;Directory,Symlink,Opaque bool;Node F2FSNodeReceipt;LinkSHA [32]byte;LinkTarget []byte}
+ type F2FSTreeDentryBlock struct{Logical,Block uint32;SHA [32]byte}
+ type F2FSTreeDirectory struct{Path string;Inode,Parent uint32;Node F2FSNodeReceipt;Blocks []F2FSTreeDentryBlock}
+ type F2FSDirectoryTree struct{Physical *F2FSSelectedDirectory;Directories []F2FSTreeDirectory;Entries []F2FSTreeEntry}
+ func BuildF2FSDirectoryTree(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxMeta int64,maxNodes,maxDirs,maxEntries,maxDepth int)(*F2FSDirectoryTree,error){
+  fail:=func(s string)(*F2FSDirectoryTree,error){return nil,fmt.Errorf("F2FS directory tree: %s",s)}
+- if maxDirs<=0||maxEntries<=0||maxDepth<0{return fail("directory budget")};c,e:=f2fsSelectedOpen(ctx,r,size,expected,maxSource,maxMeta,maxNodes);if e!=nil{return nil,e};if c.root==0{return fail("root inode")};out:=&F2FSDirectoryTree{Physical:c.directory};u:=binary.LittleEndian.Uint32;u64:=binary.LittleEndian.Uint64;u16:=binary.LittleEndian.Uint16
++ if maxDirs<=0||maxEntries<=0||maxDepth<0{return fail("directory budget")};c,e:=f2fsSelectedOpen(ctx,r,size,expected,maxSource,maxMeta,maxNodes);if e!=nil{return nil,e};return f2fsSelectedBuildTree(ctx,c,maxDirs,maxEntries,maxDepth)
++}
++func f2fsSelectedBuildTree(ctx context.Context,c *f2fsSelectedContext,maxDirs,maxEntries,maxDepth int)(*F2FSDirectoryTree,error){
++ fail:=func(s string)(*F2FSDirectoryTree,error){return nil,fmt.Errorf("F2FS directory tree: %s",s)}
++ if c==nil||maxDirs<=0||maxEntries<=0||maxDepth<0{return fail("directory budget")};if c.root==0{return fail("root inode")};out:=&F2FSDirectoryTree{Physical:c.directory};u:=binary.LittleEndian.Uint32;u64:=binary.LittleEndian.Uint64;u16:=binary.LittleEndian.Uint16
+  type inode struct{raw []byte;receipt F2FSNodeReceipt;mode uint16;flags byte;size int64;extra,cap int;links uint32};cache:=map[uint32]inode{};get:=func(ino uint32)(inode,error){var x inode;if v,ok:=cache[ino];ok{return v,nil};z,receipt,e:=c.node(ino,ino,0);if e!=nil{return x,e};flags:=z[3];sz:=u64(z[16:]);if sz>math.MaxInt64{return x,fmt.Errorf("F2FS directory tree: inode extent")};extra:=0;if flags&32!=0{extra=int(u16(z[360:]));if extra<4||extra%4!=0||extra>3692{return x,fmt.Errorf("F2FS directory tree: extra inode geometry")}}
+   if c.directory.Feature&32!=0{if extra<12{return x,fmt.Errorf("F2FS directory tree: inode checksum profile")};s:=f2fsPhysicalCRC(f2fsPhysicalCRC(c.seed,z[4076:4080]),z[68:72]);cc:=f2fsPhysicalCRC(f2fsPhysicalCRC(f2fsPhysicalCRC(s,z[:368]),[]byte{0,0,0,0}),z[372:]);if cc!=u(z[368:]){return x,fmt.Errorf("F2FS directory tree: inode checksum")}}
+   cap:=923-extra/4;if flags&1!=0{cap-=50};if cap<=1{return x,fmt.Errorf("F2FS directory tree: inode capacity")};x=inode{z,receipt,u16(z),flags,int64(sz),extra,cap,u(z[12:])};cache[ino]=x;return x,nil
+@@ -62,8 +70,19 @@
+   for j:=int64(0);j<x.size/4096;j++{p:=u(x.raw[360+x.extra+int(j)*4:]);if p==0{continue};if uint64(p)<c.main||uint64(p)>=c.blocks{return fmt.Errorf("F2FS directory tree: data block extent")};b,e:=c.reader.block(uint64(p));if e!=nil{return e};d.Blocks=append(d.Blocks,F2FSTreeDentryBlock{uint32(j),p,sha256.Sum256(b)});has:=func(i int)bool{return b[i/8]&(1<<uint(i%8))!=0}
+    for slot:=0;slot<214;{if !has(slot){slot++;continue};p:=b[30+11*slot:];hash,child,nn,typ:=u(p),u(p[4:]),int(u16(p[8:])),p[10];slots:=(nn+7)/8;if nn<=0||nn>255||slots>214-slot{return fmt.Errorf("F2FS directory tree: dentry geometry")};for k:=0;k<slots;k++{if !has(slot+k){return fmt.Errorf("F2FS directory tree: dentry slots")}};raw:=b[2384+8*slot:2384+8*slot+nn];if !utf8.Valid(raw){return fmt.Errorf("F2FS directory tree: UTF8 name")};name:=string(raw);slot+=slots
+     if name=="."{if dots||child!=ino||typ!=2{return fmt.Errorf("F2FS directory tree: self entry")};dots=true;continue};if name==".."{if dotdot||child!=parent||typ!=2{return fmt.Errorf("F2FS directory tree: parent entry")};dotdot=true;continue}
+-    if child==0||len(out.Entries)>=maxEntries||strings.ContainsAny(name,"/\x00"){return fmt.Errorf("F2FS directory tree: child or entry budget")};path:=strings.TrimSuffix(path,"/")+"/"+name;if paths[path]{return fmt.Errorf("F2FS directory tree: duplicate path")};paths[path]=true;k,e:=get(child);if e!=nil{return e};mode:=k.mode&0xf000;dir,link,regular:=mode==0x4000,mode==0xa000,mode==0x8000;if dir&&typ!=2||link&&typ!=7||regular&&typ!=1{return fmt.Errorf("F2FS directory tree: directory type identity")};row:=F2FSTreeEntry{Path:path,Inode:child,Parent:ino,Links:k.links,NameHash:hash,Mode:k.mode,Size:k.size,Directory:dir,Symlink:link,Opaque:!dir&&!regular&&!link,Node:k.receipt};if link{if k.flags&2==0||k.size<0||k.size>int64((k.cap-1)*4){return fmt.Errorf("F2FS directory tree: non-inline link held")};at:=360+k.extra+4;row.LinkSHA=sha256.Sum256(k.raw[at:int64(at)+k.size])};out.Entries=append(out.Entries,row);if dir{next=append(next,nextDir{child,path})}
++    if child==0||len(out.Entries)>=maxEntries||strings.ContainsAny(name,"/\x00"){return fmt.Errorf("F2FS directory tree: child or entry budget")};path:=strings.TrimSuffix(path,"/")+"/"+name;if paths[path]{return fmt.Errorf("F2FS directory tree: duplicate path")};paths[path]=true;k,e:=get(child);if e!=nil{return e};mode:=k.mode&0xf000;dir,link,regular:=mode==0x4000,mode==0xa000,mode==0x8000;if dir&&typ!=2||link&&typ!=7||regular&&typ!=1{return fmt.Errorf("F2FS directory tree: directory type identity")};row:=F2FSTreeEntry{Path:path,Inode:child,Parent:ino,Links:k.links,NameHash:hash,Mode:k.mode,Size:k.size,Directory:dir,Symlink:link,Opaque:!dir&&!regular&&!link,Node:k.receipt};if link{if k.flags&2==0||k.size<0||k.size>int64((k.cap-1)*4){return fmt.Errorf("F2FS directory tree: non-inline link held")};at:=360+k.extra+4;row.LinkTarget=append([]byte(nil),k.raw[at:int64(at)+k.size]...);row.LinkSHA=sha256.Sum256(row.LinkTarget)};out.Entries=append(out.Entries,row);if dir{next=append(next,nextDir{child,path})}
+    }
+   };if !dots||!dotdot{return fmt.Errorf("F2FS directory tree: missing explicit dot entries")};out.Directories=append(out.Directories,d);for _,v:=range next{if e=walk(v.ino,ino,v.path,depth+1);e!=nil{return e}};return nil
+- };if e=walk(c.root,c.root,"/",0);e!=nil{return nil,e};c.directory.MetadataBytes=c.reader.read;return out,nil
++ };if e:=walk(c.root,c.root,"/",0);e!=nil{return nil,e};c.directory.MetadataBytes=c.reader.read;return out,nil
+ }
++
++// BuildF2FSFileTreePlan verifies the image once, then uses the same original
++// checkpoint/NAT context for ordinary directory and unique file payloads.
++// No source or destination is modified.
++type F2FSFileTreePlan struct{Tree *F2FSDirectoryTree;Payloads map[uint32]F2FSSelectedInode}
++func BuildF2FSFileTreePlan(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxMeta,maxLogical int64,maxNodes,maxDirs,maxEntries,maxDepth,maxPages int)(*F2FSFileTreePlan,error){
++ c,e:=f2fsSelectedOpen(ctx,r,size,expected,maxSource,maxMeta,maxNodes);if e!=nil{return nil,e};tree,e:=f2fsSelectedBuildTree(ctx,c,maxDirs,maxEntries,maxDepth);if e!=nil{return nil,e};out:=&F2FSFileTreePlan{Tree:tree,Payloads:map[uint32]F2FSSelectedInode{}};seen:=map[uint32]bool{};var ids []uint32
++ for _,v:=range tree.Entries{if v.Opaque{return nil,fmt.Errorf("F2FS tree plan: unsupported opaque entry")};if v.Directory||v.Symlink||seen[v.Inode]{continue};seen[v.Inode]=true;ids=append(ids,v.Inode)}
++ if len(ids)>0{d,e:=f2fsSelectedReadInodes(ctx,c,ids,maxLogical,maxEntries,maxPages);if e!=nil{return nil,e};for _,v:=range d.Inodes{out.Payloads[v.Inode]=v}}
++ return out,nil
++}

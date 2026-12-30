@@ -1,0 +1,10 @@
+// BuildF2FSFileTreePlan verifies the image once, then uses the same original
+// checkpoint/NAT context for ordinary directory and unique file payloads.
+// No source or destination is modified.
+type F2FSFileTreePlan struct{Tree *F2FSDirectoryTree;Payloads map[uint32]F2FSSelectedInode}
+func BuildF2FSFileTreePlan(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxMeta,maxLogical int64,maxNodes,maxDirs,maxEntries,maxDepth,maxPages int)(*F2FSFileTreePlan,error){
+ c,e:=f2fsSelectedOpen(ctx,r,size,expected,maxSource,maxMeta,maxNodes);if e!=nil{return nil,e};tree,e:=f2fsSelectedBuildTree(ctx,c,maxDirs,maxEntries,maxDepth);if e!=nil{return nil,e};out:=&F2FSFileTreePlan{Tree:tree,Payloads:map[uint32]F2FSSelectedInode{}};seen:=map[uint32]bool{};var ids []uint32
+ for _,v:=range tree.Entries{if v.Opaque{return nil,fmt.Errorf("F2FS tree plan: unsupported opaque entry")};if v.Directory||v.Symlink||seen[v.Inode]{continue};seen[v.Inode]=true;ids=append(ids,v.Inode)}
+ if len(ids)>0{d,e:=f2fsSelectedReadInodes(ctx,c,ids,maxLogical,maxEntries,maxPages);if e!=nil{return nil,e};for _,v:=range d.Inodes{out.Payloads[v.Inode]=v}}
+ return out,nil
+}
