@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d59c1d2ae7d63ffa5a29e13065ae06bc6af8b4e8a43fb0ec43d5842b40ce28bc"
++const rgProducerSource = "26ec49f42c40d01b90f6f8531256eca390ec0f751e01e170e838a943a9d8ebd8"
+ 
+ // END rgProducerSource
+ 
+@@ -342409,3 +342409,74 @@
+  if ordinal!=q.Points||pos!=table{return fail("incomplete extents")}
+  return out,nil
+ }
++
++// Exact inverse of the independently qualified LAZ chunk-table arithmetic
++// decoder. No stream point-value encoder or unsupported source conversion.
++type lazTableEncoder struct{data []byte; base,length uint64; limit int}
++func(e *lazTableEncoder) add(x uint64)error{
++ v:=e.base+x;e.base=v&((1<<32)-1)
++ if v>=1<<32{
++  i:=len(e.data)-1;for i>=0&&e.data[i]==255{e.data[i]=0;i--}
++  if i<0{return fmt.Errorf("LAZ arithmetic: carry outside output")}
++  e.data[i]++
++ }
++ return nil
++}
++func(e *lazTableEncoder) append(b byte)error{if len(e.data)>=e.limit{return fmt.Errorf("LAZ arithmetic: output limit")};e.data=append(e.data,b);return nil}
++func(e *lazTableEncoder) renorm()error{
++ for e.length<1<<24{
++  if err:=e.append(byte(e.base>>24));err!=nil{return err}
++  e.base=(e.base<<8)&((1<<32)-1);e.length<<=8
++ }
++ return nil
++}
++func(e *lazTableEncoder) take(lo,hi uint64)error{
++ if lo>=hi||hi>e.length{return fmt.Errorf("LAZ arithmetic: encoder interval")}
++ if err:=e.add(lo);err!=nil{return err};e.length=hi-lo;return e.renorm()
++}
++func(e *lazTableEncoder) raw(k uint,v uint32)error{
++ if k>19{if err:=e.raw(16,v&65535);err!=nil{return err};return e.raw(k-16,v>>16)}
++ if uint64(v)>=uint64(1)<<k{return fmt.Errorf("LAZ arithmetic: raw value")}
++ span:=e.length>>k;return e.take(span*uint64(v),span*(uint64(v)+1))
++}
++func(m *lazTableModel) encode(e *lazTableEncoder,k uint32)error{
++ if uint64(k)>=uint64(len(m.dist)){return fmt.Errorf("LAZ arithmetic: symbol")}
++ scale:=e.length>>15;lo:=uint64(m.dist[k])*scale;hi:=e.length
++ if int(k)+1<len(m.dist){hi=uint64(m.dist[k+1])*scale}
++ if err:=e.take(lo,hi);err!=nil{return err}
++ m.counts[k]++;m.left--;if m.left==0{m.rebuild();m.cycle=min(8*(len(m.counts)+6),m.cycle*5/4);m.left=m.cycle};return nil
++}
++func(m *lazTableBit) encode(e *lazTableEncoder,b uint32)error{
++ split:=m.prob*(e.length>>13)
++ if b==1{if err:=e.take(split,e.length);err!=nil{return err}}else if b==0{if err:=e.take(0,split);err!=nil{return err};m.zeros++}else{return fmt.Errorf("LAZ arithmetic: bit")}
++ m.left--;if m.left==0{m.total+=uint64(m.cycle);if m.total>8192{m.total=(m.total+1)/2;m.zeros=(m.zeros+1)/2;if m.zeros==m.total{m.total++}};m.prob=((uint64(1<<31)/m.total)*m.zeros)>>18;m.cycle=min(64,m.cycle*5/4);m.left=m.cycle};return nil
++}
++func(m *lazTableInteger) encode(e *lazTableEncoder,c int,prev,cur uint32)error{
++ d:=int32(cur-prev);var v uint32
++ if d<=0{v=uint32(-int64(d))}else{v=uint32(d-1)}
++ k:=bits.Len32(v);if err:=m.k[c].encode(e,uint32(k));err!=nil{return err}
++ if k==32{return nil};if k==0{return m.bit.encode(e,uint32(d))}
++ var a uint32;if d>0{a=uint32(d-1)}else{a=uint32(int64(d)+(int64(1)<<k)-1)}
++ if k<=8{return m.correct[k].encode(e,a)}
++ if err:=m.correct[k].encode(e,a>>(k-8));err!=nil{return err};return e.raw(uint(k-8),a&((uint32(1)<<(k-8))-1))
++}
++func(e *lazTableEncoder) finish()error{
++ one:=e.length>1<<25
++ if one{if err:=e.add(1<<24);err!=nil{return err};e.length=1<<23}else{if err:=e.add(1<<23);err!=nil{return err};e.length=1<<15}
++ if err:=e.renorm();err!=nil{return err}
++ for i:=0;i<2;i++{if err:=e.append(0);err!=nil{return err}}
++ if one{return e.append(0)};return nil
++}
++func encodeLAZChunkTable(ctx context.Context,rows []lazTableEntry,adaptive bool,countLimit,byteLimit int)([]byte,error){
++ if err:=ctx.Err();err!=nil{return nil,err}
++ if countLimit<0||len(rows)>countLimit||uint64(len(rows))>uint64(^uint32(0))||byteLimit<8{return nil,fmt.Errorf("LAZ chunk table: encoder bounds")}
++ b:=make([]byte,8);binary.LittleEndian.PutUint32(b[4:],uint32(len(rows)))
++ if len(rows)==0{return b,nil}
++ e:=lazTableEncoder{length:1<<32-1,limit:byteLimit-8};m:=newLAZTableInteger();var pts,size uint32
++ for _,r:=range rows{
++  if err:=ctx.Err();err!=nil{return nil,err}
++  if adaptive{if err:=m.encode(&e,0,pts,r.Points);err!=nil{return nil,err};pts=r.Points}else if r.Points!=0{return nil,fmt.Errorf("LAZ chunk table: unexpected fixed count")}
++  if err:=m.encode(&e,1,size,r.Bytes);err!=nil{return nil,err};size=r.Bytes
++ }
++ if err:=e.finish();err!=nil{return nil,err};if err:=ctx.Err();err!=nil{return nil,err};return append(b,e.data...),nil
++}

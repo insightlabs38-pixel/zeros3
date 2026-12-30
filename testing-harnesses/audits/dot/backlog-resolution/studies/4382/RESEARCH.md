@@ -1,0 +1,2 @@
+# Independent external-derived GRIB complex and spatial control results
+36 ecCodes source-derived controls from4381, 18 template5.2 and18 template5.3 order1, all mode0/decimal0. Exact external output values and full original physical wire reencode; all controls unexpectedly packed mostly constant fields after producer decimal changes, total1,037,016 points but only36 data payload bytes. Preserve as constant/zero-width boundary proof only, not meaningful coverage of nontrivial groups or original-value preservation. Nontrivial order1/order2 producer controls follow4383/4384.

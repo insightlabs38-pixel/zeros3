@@ -1,0 +1,2 @@
+# Exact independent missing-type and spatial replay control
+All six independently externally decoded synthetic controls,24,300 points,30 missing (primary and secondary identities distinct),86 original data bytes. Independent full group and spatial recurrence plus exact missing type mask, code and original wire reconstruction, both first/second spatial orders with missing entries. Expanded same queued native candidate4385 before lock; no broad source-value claim for synthetic fixtures.

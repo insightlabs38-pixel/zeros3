@@ -1,0 +1,2 @@
+# Actual source-derived explicit order1/order2 external ecCodes controls
+Five genuine cfgrib source messages, re-encode with spatial differencing order1 and2 then write actual source values through ecCodes. Ten generated outputs independently reopened, both orders honored, actual extra descriptors1..4 bytes; two preserve original decoded values and eight producer quantized/changed, do not claim original-value equivalence. Complete external output wire and decoded identities are authoritative only for each generated fixture.
