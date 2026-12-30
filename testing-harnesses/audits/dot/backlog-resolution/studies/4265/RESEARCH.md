@@ -1,0 +1,7 @@
+# Actual RIEGL waveform packet coalescing geometry
+
+Independent source-bound reference on the original 2535-point LAS/WDP pair pinned by 4263. Each request is verified against the per-packet digest and reassembled in caller order from independently computed bounded spans. Duplicate aliases collapse only on exact physical offsets and lengths. Four fixed gap policies (0, 64, 512, 4096 bytes) cap combined reads at 16 KiB. This models logical payload reads, not filesystem I/O, pack/chunk decoding, throughput, or point-row fetch cost.
+
+The exact, gap-free policy is promising for ordered windows and repeated samples: all 2535 references contract from 2535 reads/319440 B to 18 reads/292680 B; first512 from 512/65400 B to 4/58920 B; random512 from 512/65040 B to 392/64200 B. Aggressive gap bridging is adverse for random512 (512-byte gaps: 150 reads/129720 B; 4096: 18/276840 B), so no default prefetch claim. First64 and a contiguous window of64 fall to one read with fewer bytes. Eight random requests do not improve. Repeated512 fall to 1/1920 B; no decode or calibration semantics changed.
+
+Reference and deterministic replay passed. Revisit bounded caller-selected packet batch after native4264 qualifies, with exact same-root proof, read accounting, cancellation and duplicate/order controls; consider point metadata fetch cost independently. No new accepted patch and no physical performance claim.
