@@ -1,2 +1,4 @@
 # Original MA42-IDEA-01: representative branching large Git objects
 Prior055 exact frame clearing held on ordinary corpora (mixed peak/time). Generate actual Git pack using two distinct authentic 4MiB slices (owner source and installed Go executable) with controlled branch/revision edit sequences and normal Git pack-objects; verify with independent index-pack and verify-pack, record exact source and object hashes and actual graph branching depth. The next native reference should instrument genuinely stale pointer-bearing DFS frame capacity separate from live ancestor payloads, not simply attribute every allocated object to retention. No native optimization claim.
+
+PASS actual Git2.56.1 producer, 48 authentic-source-derived objects each4,194,304B, pack3,099,326B, max depth6,13 branching parents/max fanout5, exact index and object SHA. Current native resolver attribution4083 queued.

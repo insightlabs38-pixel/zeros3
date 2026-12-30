@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeNormalizedORC4078
+    regression_test.go:411: native stored raw files=9 allocated=9023488
+    regression_test.go:412: native stored explicit files=33 allocated=9060352
+    regression_test.go:438: source=raw/0-lz4.orc blocks=40 kinds=map[1:40] oldRecipe=696748 predictedRecipe=120 analyzeNS=13743361
+    regression_test.go:438: source=raw/1-lz4.orc blocks=42 kinds=map[1:42] oldRecipe=750337 predictedRecipe=126 analyzeNS=10533281
+    regression_test.go:438: source=raw/2-lz4.orc blocks=61 kinds=map[1:61] oldRecipe=1069634 predictedRecipe=183 analyzeNS=13405895
+    regression_test.go:448: native stored predicted files=33 allocated=6819840
+    regression_test.go:510: native actual rawLogical=11824008 normalizedLogical=10412289 rawAllocated=9023488 normalizedAllocated=6819840 explicitAllocated=9060352 exact source files=9
+--- PASS: TestBacklogNativeNormalizedORC4078 (0.64s)
+PASS
