@@ -29,10 +29,10 @@ func TestBacklogNativeORCSourceOnlyCompose4042(t *testing.T) {
 			Sources                    []file
 		}
 	}
-	raw, e := os.ReadFile("/tmp/zs-resume/studies/4042/out/witness.json")
+	raw, e := os.ReadFile("/tmp/zs-resume/studies/4042/out/witness-latest.json")
 	must(e)
 	must(json.Unmarshal(raw, &receipt))
-	if len(receipt.Cases) != 14 {
+	if len(receipt.Cases) != 15 {
 		t.Fatal("actual merge cases")
 	}
 	s, e := OpenStore(t.TempDir())

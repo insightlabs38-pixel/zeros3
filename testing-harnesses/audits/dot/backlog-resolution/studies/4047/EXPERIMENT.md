@@ -1,0 +1,4 @@
+# Latest Java2.3.1 actual source-only ORC composition holdout
+Use real current-release 4045 source bytes, same independently verified original-source data, apply established 4031 strict endpoint and physical bytesOnDisk metadata policy with exact known calendar. Verify complete decoded rows, exact original stripe hashes and all actual endpoint assertions. Add this single current-release canonical expected file to pending4042 native panel alongside ten earlier flat/mixed and four Java2.1.3 cases, avoiding a redundant native build. No separate native acceptance or third-party behavior claim.
+
+PASS actual current Java2.3.1 source-only canonical output, original stripe bytes668,594 / total675,286, exact 1600 logical rows and strict bound/physical statistic checks, SHA7772c12eb017a79bf61e50f015ee0efc68a4e64ffca6ccb1f17c8b0883a356b3. Independent replay0. Native candidate uses this alongside earlier 14 cases, no separate count.

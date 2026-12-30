@@ -8,11 +8,14 @@ test ! -f studies/4042/out/qualification.exit || exit 0
 test "$(cat studies/4029/out/qualification.exit)" = 0
 test "$(cat studies/4041/out/qualification.exit)" = 0
 test "$(cat studies/4031/out/compare.exit)" = 0
+test "$(cat studies/4047/out/compare.exit)" = 0
 w=$(mktemp -d "$TMPDIR/orc4042.XXXXXX");trap 'rm -rf "$w"' EXIT
 mkdir "$w/input"
 jar="$base/zs-orc-java4025/orc-tools-2.1.3-uber.jar"
 if test ! -f "$jar";then jar="$w/orc-tools-2.1.3-uber.jar";python studies/4025/acquire.py "$jar" >"$w/vendor.json";cmp studies/4025/out/vendor.json "$w/vendor.json";fi
-python studies/4042/witness.py "$w/input" "$jar" >"$w/witness.json";cmp studies/4042/out/witness.json "$w/witness.json"
+latest="$base/zs-orc-java4045/orc-tools-2.3.1-uber.jar"
+if test ! -f "$latest";then latest="$w/orc-tools-2.3.1-uber.jar";python studies/4045/acquire.py "$latest" >"$w/latest-vendor.json";cmp studies/4045/out/vendor.json "$w/latest-vendor.json";fi
+python studies/4042/witness.py "$w/input" "$jar" "$latest" >"$w/witness.json";cmp studies/4042/out/witness-latest.json "$w/witness.json"
 export ZS4042_INPUT="$w/input"
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go"
 (cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/4005/out/candidate.patch;patch --fuzz=0 -p1 </tmp/zs-resume/studies/4021/out/candidate.patch;patch --fuzz=0 -p1 </tmp/zs-resume/studies/4029/out/candidate.patch)
