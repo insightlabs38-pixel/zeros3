@@ -1,0 +1,4 @@
+# Independent native pinned offline integer row-group CLI
+Only depends on exact accepted4076 reader (when qualified); no other audit branch integration. Expose strict signed integer row-group receipt with exact generation, caller-supplied root commitment, path, selected column/group, logical width and canonical int64 LE/validity. Require explicit metadata/read/decoded/output limits, no trust shortcut. Actual producer fixtures from4075 and4077, independent full receipt/value/hash, CLI subprocess and exact cap/refusal controls; no stdout on failed selection. Resolution of overlap with other independent CLI insertion points belongs to eventual integration, not this pass.
+
+Supersedes unaccepted4080 compile failure: the transformed CLI still called the float reader, so LogicalWidth was unavailable. Corrected to the actual native integer API, no test/cap adjustment. 4080 exact failed receipt remains intact.
