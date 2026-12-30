@@ -1,0 +1,2 @@
+# Original concatenated stream boundary and explicit clone proof
+Four valid v1 headers and ENDs, 204 original CRC32C (raw seed zero) commands incl END, 200 official segmented dump operations, 600 typed attrs. All 6,291,456 DATA bytes original; wire bytes 6,299,778. Two clone commands identify external UUID e9afdf92-ac63-bb47-8f22-0acc185043e0, transaction8, path file1_1 and length1MiB each; official dump path resembles local self clone but source identity is distinct. No missing external parent/source reconstruction. Version2/3 format not exercised by this original.

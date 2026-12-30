@@ -1,0 +1,25 @@
+// BtrfsSendV1Directory is a source-bound, read-only physical receipt for
+// concatenated Btrfs send streams. Command and attribute payload hashes
+// preserve original wire bytes; it deliberately does not execute commands
+// or infer missing external clone/snapshot sources.
+type BtrfsSendV1Attribute struct{Type uint16;Offset,Bytes int64;SHA [32]byte;Metadata []byte}
+type BtrfsSendV1Command struct{Type uint16;Offset,Bytes int64;CRC uint32;SHA [32]byte;Attributes []BtrfsSendV1Attribute}
+type BtrfsSendV1Stream struct{Offset,Bytes int64;SHA [32]byte;Commands []BtrfsSendV1Command}
+type BtrfsSendV1Directory struct{SourceSHA [32]byte;SourceBytes,MetadataBytes,DataBytes int64;Streams []BtrfsSendV1Stream}
+func btrfsSendSourceHash(ctx context.Context,r io.ReaderAt,size int64)([32]byte,error){var out [32]byte;h:=sha256.New();p:=make([]byte,32768);for at:=int64(0);at<size;{if e:=ctx.Err();e!=nil{return out,e};z:=p[:min(int64(len(p)),size-at)];n,e:=r.ReadAt(z,at);if e!=nil&&e!=io.EOF{return out,e};if n!=len(z){return out,io.ErrUnexpectedEOF};h.Write(z);at+=int64(n)};copy(out[:],h.Sum(nil));return out,nil}
+var btrfsSendCRC=crc32.MakeTable(crc32.Castagnoli)
+func BuildBtrfsSendV1Directory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxCommand,maxMetadata int64,maxStreams,maxCommands,maxAttrs int)(*BtrfsSendV1Directory,error){
+ fail:=func(msg string)(*BtrfsSendV1Directory,error){return nil,fmt.Errorf("Btrfs send v1: %s",msg)}
+ if size<17||size>maxSource||maxCommand<0||maxMetadata<0||maxStreams<=0||maxCommands<=0||maxAttrs<=0||expected==([32]byte{}){return fail("source or budget")}
+ proof,e:=btrfsSendSourceHash(ctx,r,size);if e!=nil{return nil,e};if proof!=expected{return fail("source identity")}
+ d:=&BtrfsSendV1Directory{SourceSHA:expected,SourceBytes:size};at:=int64(0);nCommands,nAttrs:=0,0
+ read:=func(n int64)([]byte,error){if e:=ctx.Err();e!=nil{return nil,e};if n<0||n>size-at||n>int64(math.MaxInt){return nil,fmt.Errorf("Btrfs send v1: extent")};p:=make([]byte,n);k,e:=r.ReadAt(p,at);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(p){return nil,io.ErrUnexpectedEOF};at+=n;return p,nil}
+ addMeta:=func(n int64)bool{if n<0||n>maxMetadata-d.MetadataBytes{return false};d.MetadataBytes+=n;return true}
+ for at<size{if len(d.Streams)>=maxStreams||!addMeta(17){return fail("stream budget")};start:=at;h:=sha256.New();header,e:=read(17);if e!=nil{return nil,e};if string(header[:13])!="btrfs-stream\x00"||binary.LittleEndian.Uint32(header[13:])!=1{return fail("stream version/header")};h.Write(header);s:=BtrfsSendV1Stream{Offset:start}
+  for {if nCommands>=maxCommands||!addMeta(10){return fail("command budget")};off:=at;header,e:=read(10);if e!=nil{return nil,e};n:=int64(binary.LittleEndian.Uint32(header));typ:=binary.LittleEndian.Uint16(header[4:]);sum:=binary.LittleEndian.Uint32(header[6:]);if n>maxCommand||typ==0||typ>22||len(s.Commands)==0&&typ!=1&&typ!=2||len(s.Commands)>0&&(typ==1||typ==2){return fail("command profile")};body,e:=read(n);if e!=nil{return nil,e};h.Write(header);h.Write(body);cmdHash:=sha256.New();cmdHash.Write(header);cmdHash.Write(body);c:=BtrfsSendV1Command{Type:typ,Offset:off,Bytes:10+n,CRC:sum};copy(c.SHA[:],cmdHash.Sum(nil));rawHeader:=[10]byte{};copy(rawHeader[:6],header[:6]);crc:=crc32.Update(^uint32(0),btrfsSendCRC,rawHeader[:]);crc=crc32.Update(crc,btrfsSendCRC,body);if ^crc!=sum{return fail("command CRC")};seen:=[25]bool{}
+   for pos:=0;pos<len(body);{if nAttrs>=maxAttrs||len(body)-pos<4||!addMeta(4){return fail("attribute budget")};tag:=binary.LittleEndian.Uint16(body[pos:]);count:=int(binary.LittleEndian.Uint16(body[pos+2:]));pos+=4;if tag==0||tag>24||seen[tag]||count>len(body)-pos{return fail("attribute geometry")};seen[tag]=true;raw:=body[pos:pos+count];switch tag{case 1,20:if count!=16{return fail("UUID extent")};case 2,3,4,5,6,7,8,18,21,23,24:if count!=8{return fail("integer extent")};case 9,10,11,12:if count!=12||binary.LittleEndian.Uint32(raw[8:])>=1000000000{return fail("time extent")}}
+    a:=BtrfsSendV1Attribute{Type:tag,Offset:off+10+int64(pos),Bytes:int64(count),SHA:sha256.Sum256(raw)};if tag==19{d.DataBytes+=int64(count)}else{if !addMeta(int64(count)){return fail("metadata budget")};a.Metadata=append([]byte(nil),raw...)};c.Attributes=append(c.Attributes,a);pos+=count;nAttrs++
+   };if typ==21&&len(c.Attributes)!=0{return fail("END body")};s.Commands=append(s.Commands,c);nCommands++;if typ==21{break}
+  };s.Bytes=at-start;copy(s.SHA[:],h.Sum(nil));d.Streams=append(d.Streams,s)
+ };if at!=size||d.MetadataBytes+d.DataBytes!=size{return fail("complete wire coverage")};return d,nil
+}

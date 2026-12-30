@@ -1,0 +1,3 @@
+# Upstream original Btrfs send fixture
+Pinned exact public btrfs-progs v6.14 tree and Git blob, originally kernel v4.8.2 multi-clone-source stream. Original compressed fixture retained and exact source SHA verified. Official receive --dump is read-only; on concatenated original it reported only first 40 operations. Splitting at each explicit validated stream END permits independent official dump comparison for all four members (4651); do not infer complete coverage from first dump.
+Primary references: https://github.com/kdave/btrfs-progs/tree/v6.14/tests/misc-tests/016-send-clone-src ; https://btrfs.readthedocs.io/en/latest/dev/dev-send-stream.html ; https://btrfs.readthedocs.io/en/stable/btrfs-receive.html .
