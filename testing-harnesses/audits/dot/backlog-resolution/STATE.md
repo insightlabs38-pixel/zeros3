@@ -7069,3 +7069,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~22:57: 4956 exact4736-only immutable directory correction, full actual producer extracted0, run conditional queue2258. #978 preserved original accepted patch; successor not additional count.
 
 - Verified staging2249 92598b5d1f422af117c2e4032c7386565c2a8032 45/45 branch identical,977 accepted. Next publish #978 and pending immutable successor4956.
+
+- Actual UTC ~22:58: original MA64-IDEA-03 exact current delta-shell cost reference4957 with extracted240 exact cases0; full graph reference queued (same lock), latest queue2301.
+
+- Actual UTC ~22:58: MA80-IDEA-02 actual PyArrow five cold source fixtures deterministic replay0; test-only native4958 queued after current lock. Queue2304. Reclaimed ~824MiB aged generated Go cache, verified2249 staging duplicate removed, no original evidence removed.
+
+- Actual UTC ~22:58: #979 native4434 exact4432-only JPEG2000 rectangular grid normal/producer/race/replay all0, exact owner dependency chain replay, actual152 derivatives. Pending next publication.
+
+- Verified staging2258 8bde77c99548604aa526b6e162459f1fe4a096c7 40/40 branch identical,978 accepted; Activity and recovery updated actual22:59. Next #979 and original MA64/MA80 references.

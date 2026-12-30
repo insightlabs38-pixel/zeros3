@@ -1,0 +1,9 @@
+	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
+	for _, b := range o.bases {
+		rec.Bases = append(rec.Bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
+	}
+	b, err := rec.marshal()
+	if err != nil {
+		return err
+	}
+	o.meta = g.roundMeta(int64(len(b)))
