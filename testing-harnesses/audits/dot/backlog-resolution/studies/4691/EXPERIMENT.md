@@ -1,0 +1,2 @@
+# Native current LMDB09 source-bound directory
+Direct DF235 independent candidate. Four actual original and compact-copy sources, exact externally verified named DB and logical ordered data, source page and overflow extents, duplicate tree/inline subpages, current meta and complete disjoint page ownership. Extracted0:3,616 reachable pages,662 free,512 inline dup subpages, exact full ordered hashes. Explicit source/physical/value/page/record/depth budgets; no database mutation, writer/old-meta, arbitrary page-size or 1.0 claim. Native queued.

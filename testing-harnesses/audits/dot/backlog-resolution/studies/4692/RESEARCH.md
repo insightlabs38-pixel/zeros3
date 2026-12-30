@@ -1,0 +1,2 @@
+# Actual cross-version selected key and duplicate group oracle
+All four source profiles, official LMDB bindings0.9.33/0.9.36 independently match: 592 selected point queries,552 found,11,676 values in ordered duplicate groups with exact whole group digests,872 sampled values with exact whole and three selected inner ranges. Includes actual integer comparator controls and absent keys, no new source mutation.

@@ -1,0 +1,2 @@
+# Actual four LMDB source/copy external cross-version reference
+Both official bindings read all four original copies exactly. Ordinary5,062,656 B and compact3,698,688 B, txid7 vs1, both old-source and newer-source/older-copy. Canonical user-key DB content independent of physical catalog metadata: main64 records2,560 logical B, objects1,844 records2,631,861 B, fixeddups2,533 records55,726 B, variabledups1,152 records44,928 B, integer256 records8,448 B. Original compressed source archives verify and both external readback passes reproduce.

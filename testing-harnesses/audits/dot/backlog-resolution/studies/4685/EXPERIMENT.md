@@ -1,0 +1,2 @@
+# Native block-local ReFS ministore receipt
+Direct DF235 independent unit-control parser, extracted0 four upstream controls including exact v3 test mutation. Four exact nested records, bounded node table/record extents, raw high16 v3 offset preservation and actual legitimate 16-byte key-value prefix overlap; reject genuinely overlapping physical record extents and row-budget breach. No parent tree, actual full-volume, allocation, or live lookup semantics asserted. Full native queued.

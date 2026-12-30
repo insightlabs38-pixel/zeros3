@@ -1,0 +1,2 @@
+# Independent LMDB current snapshot physical proof
+Pinned actual 0.9.33 and0.9.36 upstream source definitions MDB_page/MDB_node/MDB_db/MDB_meta, x86-64 little endian 4KiB pages. Validate both meta headers and select current txn parity, named DB descriptors, B+tree pages, original overflow data, fixed duplicate LEAF2 subtrees and128 inline dup subpages per source, all exact ordered logical-content digests. Disjoint exhaustive current page reachability: ordinary905 reachable+331 free, compact903 reachable+0 free, four actual sources. No old-meta or general MDB1.0 claim.

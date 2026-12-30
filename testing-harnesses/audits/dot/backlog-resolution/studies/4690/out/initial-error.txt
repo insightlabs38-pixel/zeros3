@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4690/reference.py", line 63, in <module>
+    data=walk(named[name],name);dbs.append(dict(name=name,**digest(data)))
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4690/reference.py", line 54, in walk
+    out=rec(desc['root'],desc['depth']);assert len(out)==desc['entries'],(mode,len(out),desc)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4690/reference.py", line 42, in rec
+    v=rec(child,level-1);out+=v
+      ^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4690/reference.py", line 49, in rec
+    assert not flags&1 and len(v)>=16 and u16(v,10)&64;subpages+=1;out.extend((k,x) for x,_,_,_ in nodes(v,True))
+                                                       ^^^^^^^^
+UnboundLocalError: cannot access local variable 'subpages' where it is not associated with a value
