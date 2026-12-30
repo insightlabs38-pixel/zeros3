@@ -1,0 +1,17 @@
+// PostgresWALPage describes one physical WAL page. A matching address/header
+// is not proof of complete records; nonmatching recycled pages are retained
+// as opaque physical bytes and never represented as current logical WAL.
+type PostgresWALPage struct{Block uint32;Mode string;Magic,Flags uint16;Timeline,Remaining uint32;Address uint64;SHA [32]byte}
+type PostgresWALDirectory struct{SourceSHA [32]byte;System,Start uint64;Timeline uint32;SourceBytes int64;Pages []PostgresWALPage;Current,Zero,Nonmatching int}
+func BuildPostgresWALDirectory(ctx context.Context,r io.ReaderAt,size int64,id [32]byte,system,start uint64,timeline uint32,maxPhysical int64,maxPages int)(*PostgresWALDirectory,error){
+ bad:=func(msg string)(*PostgresWALDirectory,error){return nil,fmt.Errorf("PostgreSQL WAL: %s",msg)}
+ if ctx==nil||r==nil||system==0||timeline==0||size<1<<20||size>1<<30||size&(size-1)!=0||size>maxPhysical||maxPages<0||size/8192>int64(maxPages)||id==([32]byte{})||start%uint64(size)!=0||start>math.MaxUint64-uint64(size){return bad("source identity or budget")}
+ out:=&PostgresWALDirectory{SourceSHA:id,System:system,Start:start,Timeline:timeline,SourceBytes:size,Pages:make([]PostgresWALPage,0,int(size/8192))};hash:=sha256.New();var p,z [8192]byte;o:=binary.LittleEndian
+ for off:=int64(0);off<size;off+=8192{if e:=ctx.Err();e!=nil{return nil,e};n,e:=r.ReadAt(p[:],off);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p){return bad("source extent")};hash.Write(p[:]);v:=PostgresWALPage{Block:uint32(off/8192),Magic:o.Uint16(p[:]),Flags:o.Uint16(p[2:]),Timeline:o.Uint32(p[4:]),Address:o.Uint64(p[8:]),Remaining:o.Uint32(p[16:]),SHA:sha256.Sum256(p[:])}
+  if p==z{v.Mode="zero";out.Zero++}else if v.Magic==0xd116&&v.Flags&^uint16(15)==0&&v.Timeline==timeline&&v.Address==start+uint64(off){if (v.Flags&2!=0)!=(off==0)||(v.Flags&9!=0)!=(v.Remaining!=0){return bad("matching page profile")};if off==0&&(o.Uint64(p[24:])!=system||o.Uint32(p[32:])!=uint32(size)||o.Uint32(p[36:])!=8192){return bad("long-header profile")};v.Mode="current";out.Current++}else{v.Mode="nonmatching";out.Nonmatching++}
+  if off==0&&v.Mode!="current"{return bad("first long header")};out.Pages=append(out.Pages,v)
+ };var got [32]byte;copy(got[:],hash.Sum(nil));if got!=id{return bad("whole source identity")};return out,nil
+}
+func ReadPostgresMatchingWALPage(ctx context.Context,r io.ReaderAt,d *PostgresWALDirectory,block uint32,maxPhysical int64)([]byte,error){
+ if ctx==nil||r==nil||d==nil||uint64(block)>=uint64(len(d.Pages))||maxPhysical<8192{return nil,fmt.Errorf("PostgreSQL WAL page: identity or budget")};if e:=ctx.Err();e!=nil{return nil,e};v:=d.Pages[block];if v.Block!=block||v.Mode!="current"{return nil,fmt.Errorf("PostgreSQL WAL page: no matching header")};p:=make([]byte,8192);n,e:=r.ReadAt(p,int64(block)*8192);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p)||sha256.Sum256(p)!=v.SHA{return nil,fmt.Errorf("PostgreSQL WAL page: source identity")};return p,nil
+}

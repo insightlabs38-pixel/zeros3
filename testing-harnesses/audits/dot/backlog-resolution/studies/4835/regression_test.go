@@ -1,0 +1,7 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestPostgresWALRecord4835(t *testing.T){
+ var m []struct{Name,SourceSHA string;SourceBytes int64;System,Start uint64;Timeline uint32;Records []struct{LSN,Prev uint64;Total,XID,CRC uint32;Info,RMID byte;SHA string;Parts []struct{Block,Offset,Bytes uint32}}}
+ p,e:=os.ReadFile("/tmp/zs-resume/studies/4834/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)};ctx:=context.Background();records,cross:=0,0;var total,physical int64
+ for _,a:=range m{p,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4831_ROOT"),a.Name+".bin"));if e!=nil{t.Fatal(e)};h:=sha256.Sum256(p);if hex.EncodeToString(h[:])!=a.SourceSHA{t.Fatal("original source")};r:=bytes.NewReader(p);d,e:=BuildPostgresWALDirectory(ctx,r,a.SourceBytes,h,a.System,a.Start,a.Timeline,a.SourceBytes,128);if e!=nil{t.Fatal(e)};for _,q:=range a.Records{x,e:=ReadPostgresWALRecord(ctx,r,d,q.LSN,int64(len(q.Parts))*8192,int64(q.Total));if e!=nil||x.Total!=q.Total||x.Prev!=q.Prev||x.XID!=q.XID||x.Info!=q.Info||x.RMID!=q.RMID||x.CRC!=q.CRC||x.Pages!=len(q.Parts)||hex.EncodeToString(x.SHA[:])!=q.SHA{t.Fatal(a.Name,q.LSN,x,e)};records++;total+=int64(x.Total);physical+=x.PhysicalBytes;if x.Pages>1{cross++}}};if records!=1326||cross!=178||total!=1469797{t.Fatal(records,cross,total)};t.Logf("actual external WAL records=%d spanning pages=%d CRC and source bytes=%d physical=%d",records,cross,total,physical)
+}

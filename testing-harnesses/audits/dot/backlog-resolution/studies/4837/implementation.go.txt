@@ -1,0 +1,21 @@
+// PostgresWALBatchStats counts actual source page reads after directory proof,
+// separately from the individual CRC-verified record's logical page reads.
+type PostgresWALBatchStats struct{Records,PageReads,CacheHits int;PhysicalBytes,LogicalPageBytes,RecordBytes int64}
+type postgresWALBatchReader struct{r io.ReaderAt;max int64;stats *PostgresWALBatchStats;at int64;valid bool;page [8192]byte}
+func (r *postgresWALBatchReader) ReadAt(p []byte,off int64)(int,error){
+ if len(p)!=8192||off<0||off%8192!=0{return 0,fmt.Errorf("PostgreSQL WAL batch: page geometry")}
+ if r.valid&&r.at==off{copy(p,r.page[:]);r.stats.CacheHits++;return len(p),nil}
+ if 8192>r.max-r.stats.PhysicalBytes{return 0,fmt.Errorf("PostgreSQL WAL batch: physical budget")}
+ r.valid=false;n,e:=r.r.ReadAt(r.page[:],off);r.stats.PhysicalBytes+=int64(n);r.stats.PageReads++;if e!=nil&&e!=io.EOF{return n,e};if n!=8192{return n,io.ErrUnexpectedEOF};r.valid=true;r.at=off;copy(p,r.page[:]);return n,nil
+}
+// ReadPostgresWALRecordBatch streams a strictly increasing explicit LSN
+// selection with a one-page per-call cache. Every record retains its own
+// exact CRC and source-page proof; no new logical record discovery is done.
+func ReadPostgresWALRecordBatch(ctx context.Context,r io.ReaderAt,d *PostgresWALDirectory,lsns []uint64,maxPhysical,maxRecord,maxOutput int64,maxRecords int,emit func(PostgresWALRecordReceipt)error)(PostgresWALBatchStats,error){
+ var stats PostgresWALBatchStats
+ if ctx==nil||r==nil||d==nil||emit==nil||maxPhysical<0||maxRecord<24||maxOutput<0||maxRecords<0||len(lsns)>maxRecords{return stats,fmt.Errorf("PostgreSQL WAL batch: identity or budget")};if e:=ctx.Err();e!=nil{return stats,e}
+ for i,x:=range lsns{if i>0&&x<=lsns[i-1]{return stats,fmt.Errorf("PostgreSQL WAL batch: ordered LSN selection")}}
+ reader:=&postgresWALBatchReader{r:r,max:maxPhysical,stats:&stats}
+ for _,lsn:=range lsns{if e:=ctx.Err();e!=nil{return stats,e};x,e:=ReadPostgresWALRecord(ctx,reader,d,lsn,d.SourceBytes,min(maxRecord,maxOutput-stats.RecordBytes));if e!=nil{return stats,e};stats.LogicalPageBytes+=x.PhysicalBytes;stats.RecordBytes+=int64(x.Total);if e=emit(x);e!=nil{return stats,e};stats.Records++}
+ return stats,nil
+}

@@ -6919,3 +6919,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual clock reconciliation 2026-12-30T2043Z: recent checkpoint names T2040/T2047/T2052 are monotonically assigned staging labels, not verified wall-clock timestamps. Actual branch publication and verification times are the authoritative connector receipts.
 
 - 2047 staging checkpoint verified 3ada45e9e6b76b1bd6fd701fd5d5440277fe189e,75/75 branch identical,962 accepted. Next #963.
+
+- Actual UTC ~20:45, staging label2055: 4831–4833 real WAL originals and stale tail, direct native extracted0. Queue2055. 2052 upload underway. No cumulative.
+
+- Actual UTC ~20:47, staging2057: 4834–4837 original WAL complete selected record and ordered cache native extracted0. Queue2057. 2052 commit in progress; no cumulative.
+
+- Actual 20:47Z: verified staging2052 cb0ef9393e51ed245ac15f66ae5ea945d4b3c36e,103/103 branch identical,963 accepted; user informed. Next publish live WAL originals and extracted record/batch evidence.

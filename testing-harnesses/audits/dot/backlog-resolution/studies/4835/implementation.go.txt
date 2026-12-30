@@ -1,0 +1,13 @@
+// PostgresWALRecordReceipt identifies an externally selected complete record
+// within one original PostgreSQL 17 segment. No scanning of unknown record
+// starts, logical redo, or reconstruction across a missing segment is done.
+type PostgresWALRecordReceipt struct{LSN,Prev uint64;Total,XID,CRC uint32;Info,RMID byte;SHA [32]byte;Data []byte;PhysicalBytes int64;Pages int}
+func ReadPostgresWALRecord(ctx context.Context,r io.ReaderAt,d *PostgresWALDirectory,lsn uint64,maxPhysical,maxRecord int64)(PostgresWALRecordReceipt,error){
+ bad:=func(msg string)(PostgresWALRecordReceipt,error){return PostgresWALRecordReceipt{},fmt.Errorf("PostgreSQL WAL record: %s",msg)}
+ if ctx==nil||r==nil||d==nil||lsn<d.Start||lsn-d.Start>=uint64(d.SourceBytes)||lsn&7!=0||maxPhysical<0||maxRecord<24{return bad("record identity or budget")}
+ at:=int64(lsn-d.Start);block,offset:=uint32(at/8192),int(at%8192);if uint64(block)>=uint64(len(d.Pages)){return bad("initial page")};q:=d.Pages[block];head:=24;if q.Flags&2!=0{head=40};minimum:=head;if q.Flags&9!=0{remain:=uint64(q.Remaining);if remain>=uint64(8192-head){return bad("initial continuation occupies page")};minimum=(head+int(remain)+7)&^7};if offset<minimum||offset>8192-4{return bad("record start in header/continuation")}
+ p,e:=ReadPostgresMatchingWALPage(ctx,r,d,block,maxPhysical);if e!=nil{return PostgresWALRecordReceipt{},e};total:=binary.LittleEndian.Uint32(p[offset:]);if total<24||uint64(total)>uint64(maxRecord)||uint64(total)>uint64(math.MaxInt){return bad("record length")}
+ out:=PostgresWALRecordReceipt{LSN:lsn,Total:total,Data:make([]byte,0,int(total)),PhysicalBytes:8192,Pages:1};left:=int(total)
+ for left>0{if e:=ctx.Err();e!=nil{return PostgresWALRecordReceipt{},e};take:=min(left,8192-offset);out.Data=append(out.Data,p[offset:offset+take]...);left-=take;if left==0{break};block++;if uint64(block)>=uint64(len(d.Pages)){return bad("record requires following segment")};q=d.Pages[block];if q.Flags&1==0||uint64(q.Remaining)!=uint64(left){return bad("continuation identity")};offset=24;if q.Flags&2!=0{offset=40};p,e=ReadPostgresMatchingWALPage(ctx,r,d,block,maxPhysical-out.PhysicalBytes);if e!=nil{return PostgresWALRecordReceipt{},e};out.PhysicalBytes+=8192;out.Pages++}
+ o:=binary.LittleEndian;out.XID=o.Uint32(out.Data[4:]);out.Prev=o.Uint64(out.Data[8:]);out.Info,out.RMID=out.Data[16],out.Data[17];out.CRC=o.Uint32(out.Data[20:]);h:=crc32.New(crc32.MakeTable(crc32.Castagnoli));h.Write(out.Data[24:]);h.Write(out.Data[:20]);if h.Sum32()!=out.CRC{return bad("record CRC")};out.SHA=sha256.Sum256(out.Data);return out,nil
+}
