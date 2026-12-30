@@ -1,0 +1,11 @@
+=== RUN   TestLMDB09ValueRange4695
+    regression_test.go:15: actual ranges=2560 logical=149504 selected source bytes=31490048 previous full extent=52428800
+--- PASS: TestLMDB09ValueRange4695 (0.49s)
+=== RUN   TestLMDB09Directory4691
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09Directory4691 (0.50s)
+=== RUN   TestLMDB09PointView4693
+    prior_test.go:28: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.30s)
+PASS
+ok  	command-line-arguments	1.293s

@@ -1,0 +1,42 @@
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.12s)
+=== RUN   TestLMDB09StreamDirectory4697
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09StreamDirectory4697 (0.20s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.11s)
+=== RUN   TestLMDB09ReceiptOrder4697
+--- PASS: TestLMDB09ReceiptOrder4697 (0.08s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.08s)
+=== RUN   TestLMDB09StreamDirectory4697
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09StreamDirectory4697 (0.23s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.22s)
+=== RUN   TestLMDB09ReceiptOrder4697
+--- PASS: TestLMDB09ReceiptOrder4697 (0.15s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.14s)
+=== RUN   TestLMDB09StreamDirectory4697
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09StreamDirectory4697 (0.26s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.12s)
+=== RUN   TestLMDB09ReceiptOrder4697
+--- PASS: TestLMDB09ReceiptOrder4697 (0.08s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLMDB09Large4696
+BenchmarkLMDB09Large4696-2   	       3	 104927193 ns/op	 313.03 MB/s	 1490898 B/op	     557 allocs/op
+BenchmarkLMDB09Large4696-2   	       3	  89419219 ns/op	 367.32 MB/s	 1490898 B/op	     557 allocs/op
+BenchmarkLMDB09Large4696-2   	       3	 104666742 ns/op	 313.81 MB/s	 1490904 B/op	     557 allocs/op
+PASS
+ok  	command-line-arguments	3.013s

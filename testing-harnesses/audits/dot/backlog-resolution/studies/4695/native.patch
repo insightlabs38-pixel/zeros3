@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6,7 +6,7 @@
+ // current reachable/free-page coverage are retained. No database mutation.
+ type LMDB09DB struct{Pad uint32;Flags,Depth uint16;Branch,Leaf,Overflow,Entries,Root uint64}
+ type LMDB09Meta struct{Page,MapSize,Last,TxnID uint64;SHA [32]byte;Free,Main LMDB09DB}
+-type LMDB09Page struct{Page uint64;Kind string;Span,Logical uint64;Items int;SHA [32]byte}
++type LMDB09Page struct{Page uint64;Kind string;Span,Logical uint64;Items int;SHA [32]byte;PageSHA [][32]byte}
+ type LMDB09CatalogEntry struct{Name string;Bytes int;SHA [32]byte;DB LMDB09DB}
+ type LMDB09LogicalDB struct{Name string;Count,LogicalBytes uint64;SHA [32]byte}
+ type LMDB09Directory struct{SourceSHA [32]byte;SourceBytes,PhysicalBytes int64;PageBytes uint32;Metas []LMDB09Meta;Current uint64;Named []LMDB09CatalogEntry;DBs []LMDB09LogicalDB;ReachablePages,FreePages,InlineDupSubpages uint64;Pages []LMDB09Page}
+@@ -24,7 +24,7 @@
+  nodes:=func(b []byte,inline bool)([]lmdb09Item,error){bad:=func()([]lmdb09Item,error){return nil,fmt.Errorf("LMDB snapshot: node extent")};if len(b)<16{return bad()};flag,lower,upper:=o.Uint16(b[10:]),int(o.Uint16(b[12:])),int(o.Uint16(b[14:]));if lower<16||upper<lower||upper>len(b)||(lower-16)%2!=0{return bad()};count:=(lower-16)/2;if count>maxRecords{return bad()};out:=make([]lmdb09Item,0,count)
+   if flag&32!=0{k:=int(o.Uint16(b[8:]));if flag&2==0||k==0||count>(len(b)-16)/k{return bad()};for i:=0;i<count;i++{out=append(out,lmdb09Item{key:b[16+i*k:16+(i+1)*k]})};return out,nil}
+   type span struct{lo,hi int};spans:=make([]span,0,count);for i:=0;i<count;i++{off:=int(o.Uint16(b[16+2*i:]));if off<upper||off>len(b)-8{return bad()};p:=b[off:];lo,hi,flags,ks:=o.Uint16(p),o.Uint16(p[2:]),o.Uint16(p[4:]),int(o.Uint16(p[6:]));if ks>len(p)-8{return bad()};k:=p[8:8+ks];n:=8+ks;item:=lmdb09Item{key:k}
+-   if flag&1!=0{item.child=uint64(lo)|uint64(hi)<<16|uint64(flags)<<32}else{if flags&^uint16(7)!=0{return bad()};sz:=uint64(lo)|uint64(hi)<<16;if sz>uint64(maxValue){return bad()};item.flags=flags;if flags&1!=0{if inline||len(p)-n<8{return bad()};pg:=o.Uint64(p[n:]);n+=8;first,e:=page(pg);if e!=nil{return nil,e};if o.Uint16(first[10:])!=4{return bad()};num:=uint64(o.Uint32(first[12:]));if num==0||num-1>current.Last-pg||num>math.MaxInt64/ps||sz>num*ps-16||num*ps>uint64(math.MaxInt){return bad()};raw:=make([]byte,int(num*ps));copy(raw,first);for j:=uint64(1);j<num;j++{if reached[pg+j]{return bad()};x,e:=read(int64((pg+j)*ps),int64(ps));if e!=nil{return nil,e};copy(raw[j*ps:],x);reached[pg+j]=true};item.value=raw[16:16+sz];d.Pages=append(d.Pages,LMDB09Page{Page:pg,Kind:"overflow",Span:num,Logical:sz,SHA:sha256.Sum256(raw)})
++   if flag&1!=0{item.child=uint64(lo)|uint64(hi)<<16|uint64(flags)<<32}else{if flags&^uint16(7)!=0{return bad()};sz:=uint64(lo)|uint64(hi)<<16;if sz>uint64(maxValue){return bad()};item.flags=flags;if flags&1!=0{if inline||len(p)-n<8{return bad()};pg:=o.Uint64(p[n:]);n+=8;first,e:=page(pg);if e!=nil{return nil,e};if o.Uint16(first[10:])!=4{return bad()};num:=uint64(o.Uint32(first[12:]));if num==0||num-1>current.Last-pg||num>math.MaxInt64/ps||sz>num*ps-16||num*ps>uint64(math.MaxInt){return bad()};raw:=make([]byte,int(num*ps));copy(raw,first);for j:=uint64(1);j<num;j++{if reached[pg+j]{return bad()};x,e:=read(int64((pg+j)*ps),int64(ps));if e!=nil{return nil,e};copy(raw[j*ps:],x);reached[pg+j]=true};item.value=raw[16:16+sz];parts:=make([][32]byte,num);for j:=uint64(0);j<num;j++{parts[j]=sha256.Sum256(raw[j*ps:(j+1)*ps])};d.Pages=append(d.Pages,LMDB09Page{Page:pg,Kind:"overflow",Span:num,Logical:sz,SHA:sha256.Sum256(raw),PageSHA:parts})
+     }else{if sz>uint64(len(p)-n){return bad()};item.value=p[n:n+int(sz)];n+=int(sz)}}
+    if n>len(b)-off{return bad()};end:=off+(n+1)&^1;if end>len(b){return bad()};spans=append(spans,span{off,end});out=append(out,item)
+   };sort.Slice(spans,func(i,j int)bool{return spans[i].lo<spans[j].lo});for i:=1;i<len(spans);i++{if spans[i].lo<spans[i-1].hi{return bad()}};return out,nil
+@@ -58,6 +58,16 @@
+  if flags&8==0{return bytes.Compare(a,b),nil};if len(a)!=len(b)||len(a)!=4&&len(a)!=8{return 0,fmt.Errorf("LMDB lookup: integer key extent")};var x,y uint64;if len(a)==4{x,y=uint64(binary.LittleEndian.Uint32(a)),uint64(binary.LittleEndian.Uint32(b))}else{x,y=binary.LittleEndian.Uint64(a),binary.LittleEndian.Uint64(b)};if x<y{return -1,nil};if x>y{return 1,nil};return 0,nil
+ }
+ func(v *LMDB09LookupView)ReadPoint(ctx context.Context,name string,key []byte,maxPhysical,maxOutput int64,maxValues,maxDepth int)(LMDB09PointReceipt,error){
++ return v.lmdb09ReadSelected(ctx,name,key,maxPhysical,maxOutput,maxValues,maxDepth,false,0,0)
++}
++// ReadValueRange verifies only the touched physical pages of a single ordinary
++// value, against the immutable exact source directory. Duplicate groups use
++// ReadPoint, not this single-value interface. Range receipt hashes the output.
++func(v *LMDB09LookupView)ReadValueRange(ctx context.Context,name string,key []byte,off,n,maxPhysical,maxOutput int64,maxDepth int)(LMDB09PointReceipt,error){
++ if off<0||n<0{return LMDB09PointReceipt{},fmt.Errorf("LMDB range: negative extent")}
++ return v.lmdb09ReadSelected(ctx,name,key,maxPhysical,maxOutput,1,maxDepth,true,off,n)
++}
++func(v *LMDB09LookupView)lmdb09ReadSelected(ctx context.Context,name string,key []byte,maxPhysical,maxOutput int64,maxValues,maxDepth int,rangeOnly bool,off,n int64)(LMDB09PointReceipt,error){
+  var result LMDB09PointReceipt;bad:=func(msg string)(LMDB09PointReceipt,error){return LMDB09PointReceipt{},fmt.Errorf("LMDB point: %s",msg)};if v==nil||maxPhysical<0||maxOutput<0||maxValues<=0||maxDepth<=0||len(key)==0{return bad("source or budget")};desc,ok:=v.dbs[name];if !ok{return bad("database selection")};o:=binary.LittleEndian;ps:=int64(v.directory.PageBytes)
+  source:=func(pg uint64)([]byte,error){x,ok:=v.pages[pg];if !ok{return nil,fmt.Errorf("LMDB point: unknown page receipt")};n:=ps;if x.Kind=="overflow"{if x.Span==0||x.Span>uint64(math.MaxInt64/ps){return nil,fmt.Errorf("LMDB point: overflow extent")};n=int64(x.Span)*ps};if pg>uint64(math.MaxInt64/ps)||n>maxPhysical-result.PhysicalBytes||n>int64(math.MaxInt){return nil,fmt.Errorf("LMDB point: physical budget")};if e:=ctx.Err();e!=nil{return nil,e};p:=make([]byte,n);k,e:=v.r.ReadAt(p,int64(pg)*ps);if e!=nil&&e!=io.EOF{return nil,e};result.PhysicalBytes+=int64(k);if k!=len(p)||sha256.Sum256(p)!=x.SHA{return nil,fmt.Errorf("LMDB point: source page changed")};return p,nil}
+  type pointNode struct{key,value []byte;flags uint16;child,valueLen,overflow uint64}
+@@ -72,6 +82,16 @@
+  if desc.Depth==0{copy(result.SHA[:],h.Sum(nil));return result,nil};if int(desc.Depth)>maxDepth{return bad("tree depth")};pg:=desc.Root
+  for depth:=int(desc.Depth);depth>0;depth--{p,e:=source(pg);if e!=nil{return LMDB09PointReceipt{},e};nodes,e:=parse(p);if e!=nil{return LMDB09PointReceipt{},e};if depth>1{if len(nodes)==0||o.Uint16(p[10:])!=1{return bad("branch profile")};at:=0;for i:=1;i<len(nodes);i++{cmp,e:=lmdb09PointCompare(nodes[i].key,key,desc.Flags);if e!=nil{return LMDB09PointReceipt{},e};if cmp>0{break};at=i};pg=nodes[at].child;continue}
+   if o.Uint16(p[10:])&2==0{return bad("leaf profile")};for _,a:=range nodes{cmp,e:=lmdb09PointCompare(a.key,key,desc.Flags);if e!=nil{return LMDB09PointReceipt{},e};if cmp!=0{continue};if a.flags&2!=0&&a.flags&4==0&&name=="main"{break};result.Found=true
++   if rangeOnly{
++    if a.flags&6!=0||desc.Flags&4!=0{return bad("range requires ordinary value")};if uint64(off)>a.valueLen||uint64(n)>a.valueLen-uint64(off)||n>maxOutput||n>int64(math.MaxInt){return bad("range extent or budget")}
++    if a.flags&1==0{if e=add(a.value[off:off+n]);e!=nil{return LMDB09PointReceipt{},e}}else{
++     x,ok:=v.pages[a.overflow];if !ok||x.Kind!="overflow"||x.Logical!=a.valueLen||uint64(len(x.PageSHA))!=x.Span{return bad("range page receipt")};if n==0{if e=add(nil);e!=nil{return LMDB09PointReceipt{},e}}else{
++      start,end:=off+16,off+16+n;first,last:=start/ps,(end-1)/ps;if uint64(last)>=x.Span||a.overflow>uint64(math.MaxInt64/ps)-uint64(last){return bad("range physical extent")}
++      out:=make([]byte,int(n));for j:=first;j<=last;j++{if ps>maxPhysical-result.PhysicalBytes{return bad("range physical budget")};if e=ctx.Err();e!=nil{return LMDB09PointReceipt{},e};b:=make([]byte,int(ps));k,err:=v.r.ReadAt(b,int64(a.overflow+uint64(j))*ps);if err!=nil&&err!=io.EOF{return LMDB09PointReceipt{},err};result.PhysicalBytes+=int64(k);if k!=len(b)||sha256.Sum256(b)!=x.PageSHA[j]{return bad("range source page changed")};lo,hi:=max(start,j*ps),min(end,(j+1)*ps);copy(out[lo-start:hi-start],b[lo-j*ps:hi-j*ps])}
++      if e=add(out);e!=nil{return LMDB09PointReceipt{},e}
++     }
++    };break
++   }
+    if a.flags&6==6{if len(a.value)!=48{return bad("duplicate subdatabase")};child:=lmdb09DBAt(a.value);if e=dupWalk(child.Root,int(child.Depth));e!=nil{return LMDB09PointReceipt{},e};if uint64(len(result.Values))!=child.Entries{return bad("duplicate count")}
+    }else if a.flags&4!=0{sub,e:=parse(a.value);if e!=nil{return LMDB09PointReceipt{},e};for _,x:=range sub{if e=add(x.key);e!=nil{return LMDB09PointReceipt{},e}}
+    }else if a.flags&1!=0{raw,e:=source(a.overflow);if e!=nil{return LMDB09PointReceipt{},e};if len(raw)<16||a.valueLen>uint64(len(raw)-16){return bad("overflow value")};if e=add(raw[16:16+a.valueLen]);e!=nil{return LMDB09PointReceipt{},e}

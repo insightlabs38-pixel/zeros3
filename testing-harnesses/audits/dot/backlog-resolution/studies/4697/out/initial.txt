@@ -1,0 +1,36 @@
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.09s)
+=== RUN   TestLMDB09Directory4691
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09Directory4691 (0.14s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.11s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.08s)
+=== RUN   TestLMDB09Directory4691
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09Directory4691 (0.14s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.09s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.08s)
+=== RUN   TestLMDB09Directory4691
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09Directory4691 (0.13s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.09s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLMDB09Large4696
+BenchmarkLMDB09Large4696-2   	       3	 266574020 ns/op	 123.21 MB/s	 1439352 B/op	     557 allocs/op
+BenchmarkLMDB09Large4696-2   	       3	 231813240 ns/op	 141.69 MB/s	 1439346 B/op	     557 allocs/op
+BenchmarkLMDB09Large4696-2   	       3	 104066122 ns/op	 315.62 MB/s	 1439346 B/op	     557 allocs/op
+PASS
+ok  	command-line-arguments	3.613s

@@ -1,0 +1,18 @@
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.17s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.15s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.14s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLMDB09Large4696
+BenchmarkLMDB09Large4696-2   	       3	 213708250 ns/op	 153.69 MB/s	66411624 B/op	    8490 allocs/op
+BenchmarkLMDB09Large4696-2   	       3	  99004828 ns/op	 331.76 MB/s	66411549 B/op	    8489 allocs/op
+BenchmarkLMDB09Large4696-2   	       3	 186533004 ns/op	 176.09 MB/s	66411512 B/op	    8489 allocs/op
+PASS
+ok  	command-line-arguments	2.480s

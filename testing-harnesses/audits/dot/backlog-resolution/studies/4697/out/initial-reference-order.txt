@@ -1,0 +1,31 @@
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.09s)
+=== RUN   TestLMDB09StreamDirectory4697
+    prior_test.go:13: receipt order 1 7 1231
+--- FAIL: TestLMDB09StreamDirectory4697 (0.03s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.15s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.12s)
+=== RUN   TestLMDB09StreamDirectory4697
+    prior_test.go:13: receipt order 1 7 1231
+--- FAIL: TestLMDB09StreamDirectory4697 (0.02s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.11s)
+=== RUN   TestLMDB09Large4696
+    scale_test.go:9: actual source bytes=32845824 directory physical=32841880 pages=8018 free=1
+--- PASS: TestLMDB09Large4696 (0.12s)
+=== RUN   TestLMDB09StreamDirectory4697
+    prior_test.go:13: receipt order 1 7 1231
+--- FAIL: TestLMDB09StreamDirectory4697 (0.05s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.12s)
+FAIL
+exit status 1
+FAIL	command-line-arguments	0.820s
+FAIL
