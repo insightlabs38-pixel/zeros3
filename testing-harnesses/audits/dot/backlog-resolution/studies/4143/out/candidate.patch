@@ -1,0 +1,394 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0b21d4eb0d5806b5713012c2181560dd50369dab946aee7da472a90bd825152d"
++const rgProducerSource = "2b28cd04a196e716520f80c14de0b283e25f535e2339a47aeec838c42d9f06ab"
+ 
+ // END rgProducerSource
+ 
+@@ -342564,3 +342564,382 @@
+ 	}
+ 	return raw, nil
+ }
++
++// FASTQFileBlock is an immutable source span, not an independently inferred
++// read identity. Its original and encoded byte identities are both explicit.
++type FASTQFileBlock struct {
++	Path                   string
++	Offset, Size, WireSize int64
++	SourceSHA, WireSHA     [32]byte
++}
++type FASTQFileManifest struct {
++	Version int
++	Size    int64
++	SHA     [32]byte
++	Blocks  []FASTQFileBlock
++}
++type FASTQFileLimits struct {
++	SourceBytes, ManifestBytes, TotalWireBytes, RecordBytes, TargetBlockBytes int64
++	Blocks, Records                                                           int
++	Block                                                                     FASTQBlockLimits
++}
++type FASTQFileReceipt struct {
++	Root                   *FileTreeRoot
++	ManifestPath           string
++	ManifestSHA, SourceSHA [32]byte
++	SourceSize             int64
++	Records, Blocks        int
++}
++
++func fastqFileBounds(l FASTQFileLimits) bool {
++	return fastqBounds(l.Block) && l.SourceBytes > 0 && l.SourceBytes < math.MaxInt64 && l.ManifestBytes > 0 && l.ManifestBytes <= int64(math.MaxInt) && l.TotalWireBytes > 0 && l.RecordBytes > 0 && l.RecordBytes <= l.Block.RawBytes && l.TargetBlockBytes > 0 && l.TargetBlockBytes <= l.Block.RawBytes && l.Blocks > 0 && l.Records > 0 && l.Block.LineBytes <= math.MaxInt-2
++}
++func fastqFileSplit(b []byte, eof bool) (int, []byte, error) {
++	for i, x := range b {
++		if x == '\n' {
++			return i + 1, b[:i+1], nil
++		}
++		if x == '\r' {
++			if i+1 == len(b) && !eof {
++				return 0, nil, nil
++			}
++			n := i + 1
++			if n < len(b) && b[n] == '\n' {
++				n++
++			}
++			return n, b[:n], nil
++		}
++	}
++	if eof && len(b) > 0 {
++		return len(b), b, nil
++	}
++	return 0, nil, nil
++}
++
++// FileTreeImportExactFASTQ atomically imports one exact source into bounded
++// independent blocks. Unknown read grammars are not silently interpreted:
++// callers may still store arbitrary input with the unchanged ordinary PUT.
++func (s *Store) FileTreeImportExactFASTQ(ctx context.Context, source io.Reader, size int64, expected [32]byte, l FASTQFileLimits) (out FASTQFileReceipt, err error) {
++	fail := func(msg string) (FASTQFileReceipt, error) {
++		return FASTQFileReceipt{}, fmt.Errorf("FASTQ file: %s", msg)
++	}
++	if !fastqFileBounds(l) || source == nil || size <= 0 || size > l.SourceBytes || expected == ([32]byte{}) {
++		return fail("source identity or bounds")
++	}
++	w, e := s.fileTreeNew()
++	if e != nil {
++		return out, e
++	}
++	defer w.Close()
++	put := func(path string, data []byte) error {
++		op := FileTreeOp{Op: "put", Path: path, Data: data}
++		return w.Apply(&op)
++	}
++	m := FASTQFileManifest{Version: 1, Size: size, SHA: expected}
++	var total, offset, wireTotal int64
++	var records, blockRecords, blockRuns int
++	var rec, block, header []byte
++	state, seqLines, qualityLines, recRuns := 0, 0, 0, 0
++	var seq, qual int64
++	hash := sha256.New()
++	flush := func() error {
++		if len(block) == 0 {
++			return nil
++		}
++		if len(m.Blocks) >= l.Blocks {
++			return fmt.Errorf("FASTQ file: block bound")
++		}
++		encoded, e := EncodeExactFASTQBlock(ctx, block, l.Block)
++		if e != nil {
++			return e
++		}
++		if int64(len(encoded)) > l.TotalWireBytes-wireTotal {
++			return fmt.Errorf("FASTQ file: total encoded bound")
++		}
++		id := sha256.Sum256(encoded)
++		path := fmt.Sprintf("/fastq-block-%x", id)
++		if e = put(path, encoded); e != nil {
++			return e
++		}
++		m.Blocks = append(m.Blocks, FASTQFileBlock{path, offset, int64(len(block)), int64(len(encoded)), sha256.Sum256(block), id})
++		offset += int64(len(block))
++		wireTotal += int64(len(encoded))
++		block = nil
++		blockRecords = 0
++		blockRuns = 0
++		// Every entry costs at least one byte; bound retained directory even
++		// before the exact manifest serialization.
++		if int64(len(m.Blocks)) > l.ManifestBytes {
++			return fmt.Errorf("FASTQ file: manifest bound")
++		}
++		return nil
++	}
++	finish := func() error {
++		if records >= l.Records || recRuns > l.Block.Runs {
++			return fmt.Errorf("FASTQ file: record bound")
++		}
++		if len(block) > 0 && (int64(len(block))+int64(len(rec)) > l.TargetBlockBytes || int64(len(rec)) > l.Block.RawBytes-int64(len(block)) || blockRecords >= l.Block.Records || recRuns > l.Block.Runs-blockRuns) {
++			if e := flush(); e != nil {
++				return e
++			}
++		}
++		if int64(len(rec)) > l.Block.RawBytes {
++			return fmt.Errorf("FASTQ file: record exceeds block")
++		}
++		block = append(block, rec...)
++		blockRecords++
++		blockRuns += recRuns
++		records++
++		rec = nil
++		header = nil
++		seq = 0
++		qual = 0
++		seqLines = 0
++		qualityLines = 0
++		recRuns = 0
++		state = 0
++		return nil
++	}
++	sc := bufio.NewScanner(io.LimitReader(source, size+1))
++	sc.Split(fastqFileSplit)
++	sc.Buffer(make([]byte, min(65536, l.Block.LineBytes+2)), l.Block.LineBytes+2)
++	for sc.Scan() {
++		if e := ctx.Err(); e != nil {
++			return out, e
++		}
++		token := sc.Bytes()
++		if int64(len(token)) > size-total || int64(len(token)) > l.RecordBytes-int64(len(rec)) {
++			return fail("source or record extent")
++		}
++		p := 0
++		r, ok := fastqExactLineAt(token, &p, l.Block.LineBytes)
++		if !ok || p != len(token) {
++			return fail("line geometry")
++		}
++		hash.Write(token)
++		total += int64(len(token))
++		rec = append(rec, token...)
++		switch state {
++		case 0:
++			if len(r.data) == 0 || r.data[0] != '@' || r.ending == 0 {
++				return fail("header")
++			}
++			header = bytes.Clone(r.data)
++			state = 1
++		case 1:
++			if len(r.data) > 0 && r.data[0] == '+' {
++				if seqLines == 0 || r.ending == 0 || len(r.data) > 1 && !bytes.Equal(r.data[1:], header[1:]) {
++					return fail("separator")
++				}
++				state = 2
++			} else {
++				if !fastqGraphic(r.data) || r.ending == 0 || recRuns >= l.Block.Runs {
++					return fail("sequence")
++				}
++				seqLines++
++				recRuns++
++				seq += int64(len(r.data))
++			}
++		case 2:
++			if !fastqGraphic(r.data) || int64(len(r.data)) > seq-qual || recRuns >= l.Block.Runs {
++				return fail("quality")
++			}
++			qualityLines++
++			recRuns++
++			qual += int64(len(r.data))
++			if qual == seq {
++				if e := finish(); e != nil {
++					return out, e
++				}
++			}
++		}
++	}
++	if e := sc.Err(); e != nil {
++		return out, e
++	}
++	if state != 0 || qualityLines != 0 || records == 0 || total != size || !bytes.Equal(hash.Sum(nil), expected[:]) {
++		return fail("source proof")
++	}
++	if e := flush(); e != nil {
++		return out, e
++	}
++	if offset != size {
++		return fail("block extent")
++	}
++	b, e := json.Marshal(m)
++	if e != nil {
++		return out, e
++	}
++	if int64(len(b)) > l.ManifestBytes {
++		return fail("manifest byte bound")
++	}
++	const path = "/fastq-manifest-v1.json"
++	if e = put(path, b); e != nil {
++		return out, e
++	}
++	if e = ctx.Err(); e != nil {
++		return out, e
++	}
++	root, e := w.Commit()
++	if e != nil {
++		return out, e
++	}
++	return FASTQFileReceipt{root, path, sha256.Sum256(b), expected, size, records, len(m.Blocks)}, nil
++}
++
++type pinnedFASTQBlock struct {
++	info   FASTQFileBlock
++	reader *FileTreeFileReader
++}
++type FASTQFileView struct {
++	mu     sync.RWMutex
++	tree   *FileTreeReader
++	blocks []pinnedFASTQBlock
++	size   int64
++	lim    FASTQBlockLimits
++	closed bool
++}
++
++func fastqReadPinned(ctx context.Context, p pinnedFASTQBlock, l FASTQBlockLimits) ([]byte, error) {
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	wire := make([]byte, int(p.info.WireSize))
++	n, e := p.reader.ReadAt(wire, 0)
++	if n != len(wire) || e != nil && e != io.EOF {
++		return nil, fmt.Errorf("FASTQ file: block read")
++	}
++	if sha256.Sum256(wire) != p.info.WireSHA {
++		return nil, fmt.Errorf("FASTQ file: block wire proof")
++	}
++	raw, e := DecodeExactFASTQBlock(ctx, wire, p.info.SourceSHA, l)
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(raw)) != p.info.Size {
++		return nil, fmt.Errorf("FASTQ file: block size")
++	}
++	return raw, nil
++}
++
++// Open verifies manifest, every original block, and the independently expected
++// full source before exposing the immutable selected-byte reader.
++func (s *Store) FileTreeOpenFASTQFile(ctx context.Context, id string, gen uint64, path string, root, manifestSHA, sourceSHA [32]byte, size int64, l FASTQFileLimits) (v *FASTQFileView, err error) {
++	fail := func(msg string) (*FASTQFileView, error) { return nil, fmt.Errorf("FASTQ file: %s", msg) }
++	if !fastqFileBounds(l) || gen == 0 || root == ([32]byte{}) || manifestSHA == ([32]byte{}) || sourceSHA == ([32]byte{}) || size <= 0 || size > l.SourceBytes {
++		return fail("identity or bounds")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	defer func() {
++		if err != nil {
++			rd.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root identity")
++	}
++	f, e := rd.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if f.Info.Size <= 0 || f.Info.Size > l.ManifestBytes {
++		return fail("manifest extent")
++	}
++	b, e := io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(b)) != f.Info.Size || sha256.Sum256(b) != manifestSHA {
++		return fail("manifest proof")
++	}
++	var m FASTQFileManifest
++	dec := json.NewDecoder(bytes.NewReader(b))
++	dec.DisallowUnknownFields()
++	if e = dec.Decode(&m); e != nil {
++		return nil, e
++	}
++	var extra any
++	if e = dec.Decode(&extra); e != io.EOF {
++		return fail("manifest tail")
++	}
++	if m.Version != 1 || m.Size != size || m.SHA != sourceSHA || len(m.Blocks) == 0 || len(m.Blocks) > l.Blocks {
++		return fail("manifest identity")
++	}
++	view := &FASTQFileView{tree: rd, size: size, lim: l.Block}
++	var off, wireTotal int64
++	h := sha256.New()
++	for _, q := range m.Blocks {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		if q.Offset != off || q.Size <= 0 || q.Size > l.Block.RawBytes || q.Size > size-off || q.WireSize <= 0 || q.WireSize > l.Block.WireBytes || q.WireSize > l.TotalWireBytes-wireTotal || q.Path != fmt.Sprintf("/fastq-block-%x", q.WireSHA) || q.SourceSHA == ([32]byte{}) || q.WireSHA == ([32]byte{}) {
++			return fail("block geometry")
++		}
++		r, e := rd.Open(q.Path)
++		if e != nil {
++			return nil, e
++		}
++		if r.Info.Size != q.WireSize {
++			return fail("block wire size")
++		}
++		p := pinnedFASTQBlock{q, r}
++		decoded, e := fastqReadPinned(ctx, p, l.Block)
++		if e != nil {
++			return nil, e
++		}
++		h.Write(decoded)
++		off += q.Size
++		wireTotal += q.WireSize
++		view.blocks = append(view.blocks, p)
++	}
++	if off != size || !bytes.Equal(h.Sum(nil), sourceSHA[:]) {
++		return fail("complete source proof")
++	}
++	return view, nil
++}
++func (v *FASTQFileView) Size() int64 { return v.size }
++func (v *FASTQFileView) ReadAt(b []byte, off int64) (int, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed {
++		return 0, fmt.Errorf("FASTQ file: closed")
++	}
++	if off < 0 {
++		return 0, fmt.Errorf("FASTQ file: negative offset")
++	}
++	if len(b) == 0 {
++		return 0, nil
++	}
++	if off >= v.size {
++		return 0, io.EOF
++	}
++	n := 0
++	i := sort.Search(len(v.blocks), func(i int) bool { q := v.blocks[i].info; return q.Offset+q.Size > off })
++	for i < len(v.blocks) && n < len(b) {
++		q := v.blocks[i]
++		p, e := fastqReadPinned(context.Background(), q, v.lim)
++		if e != nil {
++			return n, e
++		}
++		k := copy(b[n:], p[off-q.info.Offset:])
++		n += k
++		off += int64(k)
++		i++
++	}
++	if n != len(b) {
++		return n, io.EOF
++	}
++	return n, nil
++}
++func (v *FASTQFileView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	return v.tree.Close()
++}

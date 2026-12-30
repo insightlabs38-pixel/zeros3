@@ -1,0 +1,65 @@
+// fastqRecordProjectionEnd validates one raw FASTQ record without normalizing
+// headers, sequence/quality bytes, wrapping, or line terminators.
+func fastqRecordProjectionEnd(ctx context.Context,b []byte,start int,l FASTQBlockLimits,maxRecord int64,runs *int)(int,error){
+ p:=start;fail:=func()(int,error){return 0,fmt.Errorf("FASTQ record projection: grammar")}
+ h,ok:=fastqExactLineAt(b,&p,l.LineBytes);if !ok||len(h.data)==0||h.data[0]!='@'||h.ending==0{return fail()}
+ seq,qual:=0,0;sl,ql:=0,0
+ for{
+  if e:=ctx.Err();e!=nil{return 0,e}
+  r,ok:=fastqExactLineAt(b,&p,l.LineBytes);if !ok{return fail()}
+  if len(r.data)>0&&r.data[0]=='+'{if sl==0||r.ending==0||len(r.data)>1&&!bytes.Equal(r.data[1:],h.data[1:]){return fail()};break}
+  if !fastqGraphic(r.data)||r.ending==0||*runs>=l.Runs{return fail()};(*runs)++;sl++;seq+=len(r.data)
+  if int64(p-start)>maxRecord{return fail()}
+ }
+ for qual<seq||ql==0{
+  if e:=ctx.Err();e!=nil{return 0,e}
+  r,ok:=fastqExactLineAt(b,&p,l.LineBytes);if !ok||!fastqGraphic(r.data)||len(r.data)>seq-qual||*runs>=l.Runs{return fail()}
+  (*runs)++;ql++;qual+=len(r.data)
+  if int64(p-start)>maxRecord{return fail()}
+ }
+ if qual!=seq||int64(p-start)>maxRecord{return fail()}
+ return p,nil
+}
+const fastqRecordCheckpointStride=32
+type fastqRecordBlockIndex struct{
+ end int
+ checkpoints []int
+}
+func fastqRecordBlockDirectory(ctx context.Context,b []byte,l FASTQBlockLimits,maxRecord int64)(fastqRecordBlockIndex,error){
+ var q fastqRecordBlockIndex;runs:=0
+ for at:=0;at<len(b);{
+  if q.end>=l.Records{return q,fmt.Errorf("FASTQ record projection: block count")}
+  if q.end%fastqRecordCheckpointStride==0{q.checkpoints=append(q.checkpoints,at)}
+  end,e:=fastqRecordProjectionEnd(ctx,b,at,l,maxRecord,&runs);if e!=nil{return q,e};at=end;q.end++
+ }
+ if q.end==0{return q,fmt.Errorf("FASTQ record projection: empty block")}
+ return q,nil
+}
+type FASTQRecordFileView struct{view *FASTQFileView}
+type FASTQRawRecord struct{SourceOffset int64;Bytes []byte}
+// FileTreeOpenFASTQRecordFile validates record grammar while performing the
+// already required complete immutable source proof. The original byte-only
+// type continues to support independently proved arbitrary raw blocks.
+func(s *Store) FileTreeOpenFASTQRecordFile(ctx context.Context,id string,gen uint64,path string,root,manifestSHA,sourceSHA [32]byte,size int64,l FASTQFileLimits)(*FASTQRecordFileView,error){
+ v,e:=s.fileTreeOpenFASTQFileMode(ctx,id,gen,path,root,manifestSHA,sourceSHA,size,l,true);if e!=nil{return nil,e};return &FASTQRecordFileView{v},nil
+}
+func(v *FASTQRecordFileView) Records()int{return v.view.recordCount}
+func(v *FASTQRecordFileView) ReadRecord(ctx context.Context,ordinal int)(q FASTQRawRecord,err error){
+ p:=v.view;p.mu.RLock();defer p.mu.RUnlock()
+ if e:=ctx.Err();e!=nil{return q,e}
+ if p.closed||ordinal<0||ordinal>=p.recordCount{return q,fmt.Errorf("FASTQ record projection: ordinal")}
+ i:=sort.Search(len(p.recordBlocks),func(i int)bool{return p.recordBlocks[i].end>ordinal})
+ if i>=len(p.blocks){return q,fmt.Errorf("FASTQ record projection: directory")}
+ pos:=ordinal;if i>0{pos-=p.recordBlocks[i-1].end}
+ ix:=p.recordBlocks[i];raw,e:=fastqReadPinned(ctx,p.blocks[i],p.lim);if e!=nil{return q,e}
+ checkpoint:=pos/fastqRecordCheckpointStride
+ if checkpoint>=len(ix.checkpoints){return q,fmt.Errorf("FASTQ record projection: checkpoint")}
+ at:=ix.checkpoints[checkpoint];runs:=0
+ for k:=checkpoint*fastqRecordCheckpointStride;k<=pos;k++{
+  end,e:=fastqRecordProjectionEnd(ctx,raw,at,p.lim,p.recordBytes,&runs);if e!=nil{return q,e}
+  if k==pos{return FASTQRawRecord{p.blocks[i].info.Offset+int64(at),bytes.Clone(raw[at:end])},nil}
+  at=end
+ }
+ return q,fmt.Errorf("FASTQ record projection: index")
+}
+func(v *FASTQRecordFileView) Close()error{return v.view.Close()}
