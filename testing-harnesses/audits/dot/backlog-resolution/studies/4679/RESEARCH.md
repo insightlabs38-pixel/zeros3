@@ -1,0 +1,3 @@
+# Held ReFS full original source acquisition
+Rune Nordvik (2019), “ReFS forensic images”, DOI 10.17632/9d7p6mbhpz.1, CC BY 4.0. Official dataset page visibly lists refs-v1_2-3.E01 7.89 MB, refs-v1_2.E01 458 MB, refs-v3_2-3-fat32.E01 7.77 MB, refs-v3_2.E01 35.2 MB. Browser accessed metadata but small requested download timed out, and exact public file download URL returned HTTP403 from current shell. No source bytes recovered, no native source claims, no further retries against same site. Continue independent public libfsrefs block fixtures and format research.
+Source https://data.mendeley.com/datasets/9d7p6mbhpz/1 .

@@ -1,0 +1,1 @@
+Original byte arrays from libyal/libfsrefs unit tests at pinned commit a78d5dcae129d6fdd2b464e5ebfd0411d1bfa444. Source files, exact source SHA and extracted byte SHA listed in acquisition receipt. Upstream COPYING and COPYING.LESSER retained. No upstream implementation source incorporated in ZeroS3.

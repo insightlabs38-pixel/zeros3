@@ -1,0 +1,2 @@
+# Exact v3 self-slot CRC32C and held legacy CRC64
+Upstream v3 superblock and checkpoint independently match CRC32C Castagnoli standard over full original block with the complete 104-byte self-reference slot zeroed; exact stored values 68befbe2 and30b8d290. Zeroing only checksum bytes or skipping descriptor does not reproduce. For actual two v1 fixtures, tested ECMA/ISO/Jones common CRC64 variants, seed/xor alternatives and explicit coverage variants did not match. Legacy v1 checksum remains unqualified rather than silently treated as verified.

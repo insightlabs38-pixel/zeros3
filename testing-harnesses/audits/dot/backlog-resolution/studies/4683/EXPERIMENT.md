@@ -1,0 +1,2 @@
+# Native explicit ReFS block-unit receipt
+Direct DF235 candidate, extracted exact upstream ten unit fixtures and 19 source tree block refs. Microsoft FSRS recognition checksum and actual sector-count geometry verified, v3 full self-reference slot CRC32C independently verified on both metadata blocks, v1 metadata structure-only and explicit verified-mode rejection. Preserve variable reference slot/trailing opaque bytes and original digests, bounds and mutation controls. No complete volume, child metadata, allocation or file content support claimed; full native queued.
