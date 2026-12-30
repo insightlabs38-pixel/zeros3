@@ -1,0 +1,2 @@
+# Genuine sparse logical-coordinate reference
+66 external vectors derived from real UCI document-term counts, 2,178 coordinate intervals including529 empty,67,127 returned nonzero bit pairs. Intervals scaled to actual vocabulary dimensions and prospective seeded locations/gaps, including full and boundary ranges. Exact independent Python bisect over SQL wire. Distinct heldout corpus from large procedural mutation geometry.

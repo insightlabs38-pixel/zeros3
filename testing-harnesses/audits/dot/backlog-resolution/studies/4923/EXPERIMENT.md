@@ -1,0 +1,2 @@
+# Independent sparse logical-coordinate oracle
+26 original external pgvector sparse values from mutation/vacuum lifecycle A/B/C, 858 coordinate intervals selected using independently emitted SQL wire and Python bisect, including 300 empty and 140,785 returned nonzero rows. Tests exact bit patterns and coordinate semantics, not ordinal positions alone. Includes edge/whole/empty, prospective seeded random near values and sparse gaps.

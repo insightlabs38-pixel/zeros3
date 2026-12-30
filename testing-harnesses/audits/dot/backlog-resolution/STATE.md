@@ -7007,3 +7007,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC21:48: 4919–4922 real sparse mutation/vacuum stage holdout, 26 original values and182 selected intervals exact; paired physical2.925MB vs3.416MB split,6.341MB whole, same4918 candidate pending full.
 
 - Verified staging2201 19cd30880a3696c5a218124fe91d5d6e4b5e10db 88/88 branch identical;970 independent accepted. Removed 23 already-verified temporary publication snapshots only (not original research files or GitHub evidence), recovering 240MB tmpfs. #971 native4445 ready.
+
+- Actual UTC21:50 staging2207: 4923–4925 native logical-coordinate group directory extracted0 on 26 actual values858 queries, step ablation retained index vs physical read cost; full conditional on4918, queue2207. 2204 staged upload pending.
+
+- Verified staging2204 874abf0dfac0097fbe2011dd05c13c6ec8719477 72/72 branch identical,971 independent accepted; user and Activity updated actual21:51. Current live4923–4929 genuine sparse coordinate and independent UCI corpus holdout; native4930 extracted running.
+
+- Actual UTC ~21:53: 4926–4930 real KOS/NIPS derived f32 sparse vectors, actual external PG producer and independent physical SQL wire, 66 external values/2178 coordinate ranges; same4924 candidate step ablation exact0, narrower physical benefit13.2% at128 vs70.9% large geometry. Full supplemental holdout updated runner. Next stage2207 includes4923–4930.

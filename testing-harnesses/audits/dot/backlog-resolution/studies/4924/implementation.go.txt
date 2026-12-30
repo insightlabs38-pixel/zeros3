@@ -1,0 +1,22 @@
+// PostgresExternalSparseCoordinateIndex is an in-memory source-bound
+// directory over the sorted nonzero coordinates of an original sparsevec.
+// It retains group endpoints rather than a dense logical bitmap.
+type PostgresExternalSparseCoordinateIndex struct{proof PostgresExternalSparseVectorProof;step uint32;groups [][2]uint32;PhysicalBytes int64}
+func BuildPostgresExternalSparseCoordinateIndex(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,p PostgresToastPointer,maxDim,maxValues,step,maxGroups uint32,maxPhysical,maxOutput int64)(*PostgresExternalSparseCoordinateIndex,error){
+ if step==0||step>16000{return nil,fmt.Errorf("PostgreSQL sparse coordinate group size")}
+ v,raw,physical,e:=postgresExternalSparseProofRaw(ctx,r,d,a,p,maxDim,maxValues,maxPhysical,maxOutput);if e!=nil{return nil,e}
+ count:=(v.Nonzero+step-1)/step;if count>maxGroups{return nil,fmt.Errorf("PostgreSQL sparse coordinate group budget")}
+ out:=&PostgresExternalSparseCoordinateIndex{proof:*v,step:step,groups:make([][2]uint32,int(count)),PhysicalBytes:physical};for i:=uint32(0);i<count;i++{lo,hi:=i*step,min((i+1)*step,v.Nonzero)-1;out.groups[i]=[2]uint32{binary.LittleEndian.Uint32(raw[12+4*lo:]),binary.LittleEndian.Uint32(raw[12+4*hi:])}};return out,nil
+}
+func ReadPostgresExternalSparseCoordinateRange(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,x *PostgresExternalSparseCoordinateIndex,lo,hi uint32,maxCandidates,maxPhysical,maxOutput int64)(PostgresSparseOrdinalRange,error){
+ bad:=func(s string)(PostgresSparseOrdinalRange,error){return PostgresSparseOrdinalRange{},fmt.Errorf("PostgreSQL sparse coordinate range: %s",s)}
+ if ctx==nil||r==nil||d==nil||a==nil||x==nil||x.proof.SourceSHA!=d.SourceSHA||a.SourceSHA!=d.SourceSHA||a.ToastOID!=x.proof.Pointer.ToastOID||lo>hi||hi>x.proof.Dimension||maxCandidates<0||maxPhysical<0||maxOutput<0{return bad("identity/range budget")}
+ if e:=ctx.Err();e!=nil{return PostgresSparseOrdinalRange{},e}
+ value,ok:=a.Values[x.proof.Pointer.ValueID];if !ok||value.Ambiguous||value.Bytes!=uint64(x.proof.Pointer.ExternalBytes){return bad("missing or ambiguous chunk coverage")}
+ var out PostgresSparseOrdinalRange
+ first:=sort.Search(len(x.groups),func(i int)bool{return x.groups[i][1]>=lo});end:=sort.Search(len(x.groups),func(i int)bool{return x.groups[i][0]>=hi});if lo==hi||first>=end{out.SHA=sha256.Sum256(nil);return out,nil}
+ start:=uint32(first)*x.step;stop:=min(uint32(end)*x.step,x.proof.Nonzero);n:=int64(stop-start);if n>maxCandidates{return bad("candidate budget")}
+ v,e:=ReadPostgresExternalSparseOrdinalRange(ctx,r,d,a,&x.proof,int64(start),n,maxPhysical,n*8);if e!=nil{return PostgresSparseOrdinalRange{},e}
+ i:=sort.Search(len(v.Indices),func(i int)bool{return v.Indices[i]>=lo});j:=sort.Search(len(v.Indices),func(i int)bool{return v.Indices[i]>=hi});if int64(j-i)>maxOutput/8{return bad("output budget")}
+ out.Indices=v.Indices[i:j];out.FloatBits=v.FloatBits[i:j];out.PhysicalBytes=v.PhysicalBytes;h:=sha256.New();var b[8]byte;for i,z:=range out.Indices{binary.LittleEndian.PutUint32(b[:4],z);binary.LittleEndian.PutUint32(b[4:],out.FloatBits[i]);h.Write(b[:])};copy(out.SHA[:],h.Sum(nil));return out,nil
+}

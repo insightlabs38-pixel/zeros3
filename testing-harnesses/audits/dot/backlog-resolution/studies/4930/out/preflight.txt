@@ -1,0 +1,9 @@
+=== RUN   TestPostgresSparseCoordinate4930
+    regression_test.go:8: step=16 actual external sparse vectors=66 coordinate ranges=2178 empty=529 proof=712704 group bytes=17624 selected/full physical=19947520/23519232
+    regression_test.go:8: step=64 actual external sparse vectors=66 coordinate ranges=2178 empty=529 proof=712704 group bytes=4624 selected/full physical=20209664/23519232
+    regression_test.go:8: step=128 actual external sparse vectors=66 coordinate ranges=2178 empty=529 proof=712704 group bytes=2416 selected/full physical=20414464/23519232
+    regression_test.go:8: step=512 actual external sparse vectors=66 coordinate ranges=2178 empty=529 proof=712704 group bytes=768 selected/full physical=21143552/23519232
+    regression_test.go:8: step=2048 actual external sparse vectors=66 coordinate ranges=2178 empty=529 proof=712704 group bytes=528 selected/full physical=21266432/23519232
+--- PASS: TestPostgresSparseCoordinate4930 (2.05s)
+PASS
+ok  	command-line-arguments	2.057s

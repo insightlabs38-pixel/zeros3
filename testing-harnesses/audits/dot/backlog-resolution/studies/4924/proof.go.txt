@@ -1,0 +1,10 @@
+func BuildPostgresExternalSparseVectorProof(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,p PostgresToastPointer,maxDim,maxValues uint32,maxPhysical,maxOutput int64)(*PostgresExternalSparseVectorProof,error){
+ v,_,_,e:=postgresExternalSparseProofRaw(ctx,r,d,a,p,maxDim,maxValues,maxPhysical,maxOutput);return v,e
+}
+func postgresExternalSparseProofRaw(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,p PostgresToastPointer,maxDim,maxValues uint32,maxPhysical,maxOutput int64)(*PostgresExternalSparseVectorProof,[]byte,int64,error){
+ bad:=func(msg string)(*PostgresExternalSparseVectorProof,[]byte,int64,error){return nil,nil,0,fmt.Errorf("PostgreSQL external sparse vector: %s",msg)}
+ if ctx==nil||r==nil||d==nil||a==nil||p.ExternalBytes<12||p.RawBytes<4||p.RawBytes-4!=p.ExternalBytes||int64(p.ExternalBytes)>maxOutput{return bad("pointer profile")}
+ x,e:=ReadPostgresToastRange(ctx,r,d,a,p,0,int64(p.ExternalBytes),maxPhysical,maxOutput);if e!=nil{return nil,nil,0,e};o:=binary.LittleEndian;dim,n:=o.Uint32(x.Data),o.Uint32(x.Data[4:]);if dim==0||dim>1000000000||dim>maxDim||n>dim||n>16000||n>maxValues||o.Uint32(x.Data[8:])!=0||uint64(len(x.Data))!=12+8*uint64(n){return bad("vector geometry")};var prev uint32
+ for i:=uint32(0);i<n;i++{at:=12+4*i;idx:=o.Uint32(x.Data[at:]);if idx>=dim||i>0&&idx<=prev{return bad("sparse index order")};prev=idx;v:=o.Uint32(x.Data[at+4*n:]);if v&0x7fffffff==0||v&0x7f800000==0x7f800000{return bad("sparse value")}}
+ return &PostgresExternalSparseVectorProof{SourceSHA:d.SourceSHA,RawSHA:x.SHA,Pointer:p,Dimension:dim,Nonzero:n},x.Data,x.PhysicalBytes,nil
+}

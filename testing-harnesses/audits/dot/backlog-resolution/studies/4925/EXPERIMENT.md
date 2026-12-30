@@ -1,0 +1,2 @@
+# Coordinate index granularity ablation
+Same 26 actual sources/858 intervals, same native candidate, 16/64/128/512/2048 group step. Directory payload 53,480/13,456/6,760/1,728/496 bytes; selected physical 9,822,208/9,961,472/10,133,504/11,427,840/15,810,560 vs 34,873,344 whole. All exact; 128 a pragmatic tradeoff but no universal choice. Full native holdout attached to 4924. Proof physical identical across all settings.
