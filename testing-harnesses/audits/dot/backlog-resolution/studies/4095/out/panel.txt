@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeFASTACase4095
+    regression_test.go:212: native raw files=6 logical=25669464 allocated=25772032
+    regression_test.go:213: native per-original-packed-record files=12 logical=10508889 allocated=10588160
+    regression_test.go:214: native shared-core-case-plane files=12 logical=4732910 allocated=4800512
+    regression_test.go:277: native actual raw=25772032 perOriginalPacked=10588160 sharedCoreCase=4800512 exact source files=6
+--- PASS: TestBacklogNativeFASTACase4095 (2.49s)
+PASS
