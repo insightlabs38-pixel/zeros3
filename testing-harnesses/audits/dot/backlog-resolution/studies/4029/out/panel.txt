@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeORCSourceOnlyCompose4029
+    regression_test.go:102: actual ordinary uncompressed sourceStripes=5243545 reused=5015697 copied=227848 merged=5253493 allocatedGrowth=155648
+    regression_test.go:102: actual ordinary zstd sourceStripes=805806 reused=792884 copied=12922 merged=806897 allocatedGrowth=24576
+    regression_test.go:102: actual nullable uncompressed sourceStripes=773806 reused=735737 copied=38069 merged=775741 allocatedGrowth=16384
+    regression_test.go:102: actual nullable zstd sourceStripes=99894 reused=99894 copied=0 merged=100922 allocatedGrowth=12288
+    regression_test.go:102: actual cross-block zlib sourceStripes=801951 reused=801951 copied=0 merged=803359 allocatedGrowth=12288
+    regression_test.go:102: actual cross-block zstd sourceStripes=805185 reused=792262 copied=12923 merged=806593 allocatedGrowth=24576
+    regression_test.go:102: actual null-heavy uncompressed sourceStripes=64666 reused=48001 copied=16665 merged=65600 allocatedGrowth=28672
+    regression_test.go:102: actual null-heavy zstd sourceStripes=37586 reused=37243 copied=343 merged=38305 allocatedGrowth=12288
+    regression_test.go:102: actual long-overflow uncompressed sourceStripes=3857870 reused=3832293 copied=25577 merged=3870021 allocatedGrowth=49152
+    regression_test.go:102: actual long-overflow zstd sourceStripes=1252756 reused=1214325 copied=38431 merged=1264911 allocatedGrowth=61440
+--- PASS: TestBacklogNativeORCSourceOnlyCompose4029 (0.39s)
+PASS
