@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4269/producer.py", line 28, in <module>
+    dst=P();lib.ffopen(C.byref(dst),str(packed).encode(),0,C.byref(st));ok();typ=I();lib.ffmahd(dst,2,C.byref(typ),C.byref(st));ok();lib.ffpscl(dst,1.,0.,C.byref(st));ok()
+                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ctypes.ArgumentError: argument 2: TypeError: Don't know how to convert parameter 2
