@@ -1,0 +1,208 @@
+arm=DM HOLD=0 NOTRACE=1 AUTH=0 set=flush
+probe=before zlib=1.3.2 MiB=96 cpuMS=229.261 wallMS=231.932
+2026/12/29 21:51:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/29 21:51:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+phase=setup stage=beforeGC rssKiB=150492 anonKiB=123460 heapAllocB=114192384 heapB=116129792 idleB=13074432 releasedB=4767744 numGC=6
+phase=setup stage=scavenged rssKiB=59512 anonKiB=31904 heapAllocB=27465152 heapB=28590080 idleB=100614144 releasedB=100343808 numGC=8
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=269
+samples=133 startKiB=59512 highKiB=109928 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=18 throttled=17 throttledUS=1542644
+phase=exe/5153/4/77 stage=beforeGC rssKiB=109952 anonKiB=81920 heapAllocB=87476344 heapB=89595904 idleB=39542784 releasedB=39346176 numGC=9
+phase=exe/5153/4/77 stage=scavenged rssKiB=60180 anonKiB=32148 heapAllocB=27538448 heapB=28844032 idleB=100294656 releasedB=100294656 numGC=11
+case=exe/5153/4/77 MBs=230.1 wallMS=1765.81 cpuUSop=45949.6 first50=24130 first95=74516 p50=84233 p95=152411 p99=180883 heapBop=841576 allocOp=271 rssKiB=150936 packBop=0 preads=0.00 syscr=7383 syscw=4959 diskR=0 diskW=0 scrub=0
+cohort=exe/0/10/67 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/10/67 previewB=0 striped=false
+decode=exe/0/10/67 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=3 gcPauseUS=2004
+samples=278 startKiB=60204 highKiB=207556 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=10
+periods=49 throttled=49 throttledUS=4280460
+phase=exe/0/10/67 stage=beforeGC rssKiB=207576 anonKiB=179288 heapAllocB=187059152 heapB=189554688 idleB=6594560 releasedB=2678784 numGC=14
+phase=exe/0/10/67 stage=scavenged rssKiB=61148 anonKiB=32860 heapAllocB=27568024 heapB=28876800 idleB=167272448 releasedB=167043072 numGC=16
+case=exe/0/10/67 MBs=234.7 wallMS=4893.68 cpuUSop=143377.1 first50=110001 first95=308402 p50=723481 p95=924241 p99=1178377 heapBop=2542750 allocOp=370 rssKiB=207332 packBop=0 preads=0.00 syscr=19503 syscw=13332 diskR=0 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=952
+samples=136 startKiB=61164 highKiB=115256 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=21 throttled=21 throttledUS=1779816
+phase=exe/5153/4/77 stage=beforeGC rssKiB=115260 anonKiB=86972 heapAllocB=93288448 heapB=95346688 idleB=100802560 releasedB=100638720 numGC=17
+phase=exe/5153/4/77 stage=scavenged rssKiB=60940 anonKiB=32652 heapAllocB=27566008 heapB=28893184 idleB=167288832 releasedB=167288832 numGC=19
+case=exe/5153/4/77 MBs=201.4 wallMS=2016.97 cpuUSop=46987.1 first50=24439 first95=78850 p50=95870 p95=179340 p99=200844 heapBop=917939 allocOp=268 rssKiB=207332 packBop=0 preads=0.00 syscr=7383 syscw=4962 diskR=0 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=6336
+samples=137 startKiB=60956 highKiB=115360 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=20 throttled=20 throttledUS=1822736
+phase=exe/5153/4/77 stage=beforeGC rssKiB=115364 anonKiB=87040 heapAllocB=93627952 heapB=95469568 idleB=100646912 releasedB=97353728 numGC=21
+phase=exe/5153/4/77 stage=scavenged rssKiB=61224 anonKiB=32900 heapAllocB=27565960 heapB=28868608 idleB=167280640 releasedB=166707200 numGC=23
+case=exe/5153/4/77 MBs=201.3 wallMS=2018.74 cpuUSop=50609.4 first50=24367 first95=74622 p50=97382 p95=166562 p99=196358 heapBop=1016751 allocOp=268 rssKiB=207332 packBop=0 preads=0.00 syscr=7391 syscw=4960 diskR=0 diskW=0 scrub=0
+PASS
+process utime=23.866859 stime=3.653511 maxrss=207332 minflt=112122 majflt=0 inblock=0 oublock=84248 nvcsw=13182 nivcsw=7812
+guestCPUs=3 endCPUs=3 ticks=4507 stealTicks=862
+probe=after zlib=1.3.2 MiB=96 cpuMS=210.481 wallMS=210.758
+arm=CF HOLD=0 NOTRACE=1 AUTH=0 set=flush
+probe=before zlib=1.3.2 MiB=96 cpuMS=215.236 wallMS=215.575
+2026/12/29 21:51:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/29 21:51:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+phase=setup stage=beforeGC rssKiB=151984 anonKiB=130788 heapAllocB=121524120 heapB=123363328 idleB=14163968 releasedB=6348800 numGC=6
+phase=setup stage=scavenged rssKiB=56920 anonKiB=35340 heapAllocB=27464480 heapB=28508160 idleB=109051904 releasedB=105177088 numGC=8
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=35533
+samples=176 startKiB=56924 highKiB=112668 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=25 throttled=24 throttledUS=2085511
+phase=exe/5153/4/77 stage=beforeGC rssKiB=112744 anonKiB=90352 heapAllocB=123780976 heapB=125673472 idleB=28598272 releasedB=28401664 numGC=10
+phase=exe/5153/4/77 stage=scavenged rssKiB=54504 anonKiB=32112 heapAllocB=27535032 heapB=28778496 idleB=125526016 releasedB=125526016 numGC=12
+case=exe/5153/4/77 MBs=162.5 wallMS=2500.84 cpuUSop=55756.1 first50=30372 first95=85221 p50=111576 p95=195830 p99=262899 heapBop=1352160 allocOp=276 rssKiB=152076 packBop=0 preads=0.00 syscr=7473 syscw=4936 diskR=0 diskW=0 scrub=0
+cohort=exe/0/10/67 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/10/67 previewB=0 striped=false
+decode=exe/0/10/67 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=3 gcPauseUS=4890
+samples=308 startKiB=54536 highKiB=208708 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=10
+periods=56 throttled=56 throttledUS=5334170
+phase=exe/0/10/67 stage=beforeGC rssKiB=208772 anonKiB=186060 heapAllocB=308869904 heapB=310992896 idleB=6791168 releasedB=6365184 numGC=15
+phase=exe/0/10/67 stage=scavenged rssKiB=55364 anonKiB=32652 heapAllocB=27566616 heapB=28827648 idleB=289021952 releasedB=289021952 numGC=17
+case=exe/0/10/67 MBs=204.4 wallMS=5618.38 cpuUSop=148440.2 first50=144543 first95=346496 p50=803079 p95=1221022 p99=1273908 heapBop=4310506 allocOp=374 rssKiB=208628 packBop=0 preads=0.00 syscr=19587 syscw=13304 diskR=237568 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=1615
+samples=145 startKiB=55380 highKiB=108752 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=21 throttled=21 throttledUS=1829481
+phase=exe/5153/4/77 stage=beforeGC rssKiB=108760 anonKiB=85856 heapAllocB=134427512 heapB=136298496 idleB=181518336 releasedB=181198848 numGC=19
+phase=exe/5153/4/77 stage=scavenged rssKiB=55596 anonKiB=32692 heapAllocB=27566808 heapB=28827648 idleB=289021952 releasedB=289021952 numGC=21
+case=exe/5153/4/77 MBs=196.9 wallMS=2063.25 cpuUSop=51839.1 first50=20197 first95=79110 p50=92595 p95=220116 p99=269893 heapBop=1455131 allocOp=270 rssKiB=208628 packBop=0 preads=0.00 syscr=7482 syscw=4957 diskR=0 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=1874
+samples=148 startKiB=55612 highKiB=107176 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=19 throttled=19 throttledUS=1624878
+phase=exe/5153/4/77 stage=beforeGC rssKiB=107176 anonKiB=84272 heapAllocB=133870920 heapB=135856128 idleB=181927936 releasedB=181772288 numGC=23
+phase=exe/5153/4/77 stage=scavenged rssKiB=55668 anonKiB=32764 heapAllocB=27566904 heapB=28827648 idleB=288956416 releasedB=288956416 numGC=25
+case=exe/5153/4/77 MBs=217.6 wallMS=1867.07 cpuUSop=48440.2 first50=26773 first95=74315 p50=96533 p95=132043 p99=184308 heapBop=1479452 allocOp=269 rssKiB=208628 packBop=0 preads=0.00 syscr=7397 syscw=4966 diskR=0 diskW=0 scrub=0
+PASS
+process utime=24.77511 stime=4.27359 maxrss=208628 minflt=116081 majflt=1 inblock=464 oublock=84632 nvcsw=13955 nivcsw=10364
+guestCPUs=3 endCPUs=3 ticks=5081 stealTicks=1056
+probe=after zlib=1.3.2 MiB=96 cpuMS=196.191 wallMS=196.343
+arm=CF HOLD=0 NOTRACE=1 AUTH=0 set=flush
+probe=before zlib=1.3.2 MiB=96 cpuMS=180.529 wallMS=181.662
+2026/12/29 21:51:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/29 21:51:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+phase=setup stage=beforeGC rssKiB=147540 anonKiB=126408 heapAllocB=126634312 heapB=128753664 idleB=4677632 releasedB=4603904 numGC=6
+phase=setup stage=scavenged rssKiB=52964 anonKiB=31448 heapAllocB=27453624 heapB=28598272 idleB=104833024 releasedB=104833024 numGC=8
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=1653
+samples=139 startKiB=52972 highKiB=109624 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=18 throttled=18 throttledUS=1612217
+phase=exe/5153/4/77 stage=beforeGC rssKiB=109656 anonKiB=87456 heapAllocB=137204296 heapB=139108352 idleB=11034624 releasedB=10838016 numGC=10
+phase=exe/5153/4/77 stage=scavenged rssKiB=54140 anonKiB=31940 heapAllocB=27526728 heapB=28778496 idleB=121364480 releasedB=121364480 numGC=12
+case=exe/5153/4/77 MBs=229.2 wallMS=1772.40 cpuUSop=46056.5 first50=24963 first95=72432 p50=91509 p95=147182 p99=155129 heapBop=1502749 allocOp=272 rssKiB=147788 packBop=0 preads=0.00 syscr=7456 syscw=4957 diskR=0 diskW=0 scrub=0
+cohort=exe/0/10/67 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/10/67 previewB=0 striped=false
+decode=exe/0/10/67 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=3 gcPauseUS=1334
+samples=265 startKiB=54172 highKiB=199996 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=10
+periods=49 throttled=49 throttledUS=4540308
+phase=exe/0/10/67 stage=beforeGC rssKiB=200000 anonKiB=177496 heapAllocB=302501128 heapB=304619520 idleB=4808704 releasedB=4440064 numGC=15
+phase=exe/0/10/67 stage=scavenged rssKiB=55088 anonKiB=32584 heapAllocB=27559088 heapB=28909568 idleB=280551424 releasedB=280526848 numGC=17
+case=exe/0/10/67 MBs=231.8 wallMS=4955.71 cpuUSop=147385.4 first50=125722 first95=269059 p50=715329 p95=1015697 p99=1288958 heapBop=4184719 allocOp=366 rssKiB=199644 packBop=0 preads=0.00 syscr=19477 syscw=13306 diskR=0 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=2545
+samples=145 startKiB=55100 highKiB=111264 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=22 throttled=21 throttledUS=1949264
+phase=exe/5153/4/77 stage=beforeGC rssKiB=111268 anonKiB=88652 heapAllocB=144101048 heapB=146120704 idleB=163340288 releasedB=163127296 numGC=19
+phase=exe/5153/4/77 stage=scavenged rssKiB=55220 anonKiB=32604 heapAllocB=27560864 heapB=28942336 idleB=280551424 releasedB=280551424 numGC=21
+case=exe/5153/4/77 MBs=188.0 wallMS=2161.45 cpuUSop=56227.3 first50=26654 first95=73133 p50=102905 p95=192253 p99=212211 heapBop=1590472 allocOp=270 rssKiB=199644 packBop=0 preads=0.00 syscr=7457 syscw=4962 diskR=0 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=528
+samples=137 startKiB=55236 highKiB=105784 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=20 throttled=19 throttledUS=1785165
+phase=exe/5153/4/77 stage=beforeGC rssKiB=105784 anonKiB=83120 heapAllocB=127987840 heapB=130121728 idleB=179339264 releasedB=179208192 numGC=23
+phase=exe/5153/4/77 stage=scavenged rssKiB=55292 anonKiB=32628 heapAllocB=27568272 heapB=28917760 idleB=280543232 releasedB=280543232 numGC=25
+case=exe/5153/4/77 MBs=207.3 wallMS=1959.97 cpuUSop=49958.2 first50=25967 first95=68465 p50=90290 p95=165930 p99=217848 heapBop=1369368 allocOp=270 rssKiB=199644 packBop=0 preads=0.00 syscr=7393 syscw=4959 diskR=0 diskW=0 scrub=0
+PASS
+process utime=24.928898 stime=3.621827 maxrss=199644 minflt=113655 majflt=0 inblock=0 oublock=84200 nvcsw=12894 nivcsw=7395
+guestCPUs=3 endCPUs=3 ticks=4574 stealTicks=938
+probe=after zlib=1.3.2 MiB=96 cpuMS=165.715 wallMS=165.773
+arm=DM HOLD=0 NOTRACE=1 AUTH=0 set=flush
+probe=before zlib=1.3.2 MiB=96 cpuMS=197.192 wallMS=197.247
+2026/12/29 21:52:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/29 21:52:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+phase=setup stage=beforeGC rssKiB=159360 anonKiB=132248 heapAllocB=121997752 heapB=123936768 idleB=13656064 releasedB=4259840 numGC=6
+phase=setup stage=scavenged rssKiB=59068 anonKiB=31636 heapAllocB=27459616 heapB=28532736 idleB=109060096 releasedB=109035520 numGC=8
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=296
+samples=142 startKiB=59076 highKiB=111948 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=17 throttled=17 throttledUS=1512600
+phase=exe/5153/4/77 stage=beforeGC rssKiB=111972 anonKiB=84092 heapAllocB=93340112 heapB=95313920 idleB=42213376 releasedB=42016768 numGC=9
+phase=exe/5153/4/77 stage=scavenged rssKiB=60000 anonKiB=32120 heapAllocB=27533824 heapB=28852224 idleB=108707840 releasedB=108707840 numGC=11
+case=exe/5153/4/77 MBs=228.3 wallMS=1779.91 cpuUSop=46535.0 first50=20622 first95=72637 p50=92382 p95=124465 p99=181686 heapBop=906974 allocOp=271 rssKiB=159400 packBop=0 preads=0.00 syscr=7444 syscw=4959 diskR=0 diskW=0 scrub=0
+cohort=exe/0/10/67 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/10/67 previewB=0 striped=false
+decode=exe/0/10/67 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=2370
+samples=282 startKiB=60024 highKiB=209292 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=10
+periods=51 throttled=51 throttledUS=4736200
+phase=exe/0/10/67 stage=beforeGC rssKiB=209364 anonKiB=180844 heapAllocB=192919736 heapB=194953216 idleB=5423104 releasedB=4964352 numGC=13
+phase=exe/0/10/67 stage=scavenged rssKiB=61024 anonKiB=32504 heapAllocB=27562376 heapB=28844032 idleB=171565056 releasedB=171565056 numGC=15
+case=exe/0/10/67 MBs=222.8 wallMS=5155.49 cpuUSop=152966.4 first50=137969 first95=319273 p50=742282 p95=1042605 p99=1138836 heapBop=2557573 allocOp=368 rssKiB=208992 packBop=0 preads=0.00 syscr=19523 syscw=13312 diskR=0 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=35280
+samples=133 startKiB=61040 highKiB=112128 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=18 throttled=17 throttledUS=1545709
+phase=exe/5153/4/77 stage=beforeGC rssKiB=112128 anonKiB=83608 heapAllocB=86294240 heapB=88408064 idleB=111968256 releasedB=107094016 numGC=17
+phase=exe/5153/4/77 stage=scavenged rssKiB=61900 anonKiB=33380 heapAllocB=27568840 heapB=28876800 idleB=171499520 releasedB=170745856 numGC=19
+case=exe/5153/4/77 MBs=231.4 wallMS=1755.64 cpuUSop=45071.3 first50=22876 first95=68872 p50=89544 p95=150922 p99=158690 heapBop=919977 allocOp=269 rssKiB=209248 packBop=0 preads=0.00 syscr=7372 syscw=4980 diskR=0 diskW=0 scrub=0
+cohort=exe/5153/4/77 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/5153/4/77 previewB=0 striped=false
+decode=exe/5153/4/77 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=540
+samples=127 startKiB=61916 highKiB=115876 heldMaxB=0 heldMeanB=0 busyMax=0 helpersMax=0 fgMax=4
+periods=18 throttled=18 throttledUS=1623233
+phase=exe/5153/4/77 stage=beforeGC rssKiB=115876 anonKiB=87356 heapAllocB=88737584 heapB=90644480 idleB=109731840 releasedB=101629952 numGC=21
+phase=exe/5153/4/77 stage=scavenged rssKiB=61384 anonKiB=32864 heapAllocB=27573832 heapB=28884992 idleB=171491328 releasedB=171319296 numGC=23
+case=exe/5153/4/77 MBs=226.2 wallMS=1796.43 cpuUSop=47080.4 first50=25700 first95=62345 p50=91985 p95=145413 p99=177775 heapBop=971545 allocOp=268 rssKiB=209248 packBop=0 preads=0.00 syscr=7379 syscw=4963 diskR=0 diskW=0 scrub=0
+PASS
+process utime=23.85577 stime=3.66656 maxrss=209248 minflt=114529 majflt=1 inblock=512 oublock=84192 nvcsw=14026 nivcsw=7417
+guestCPUs=3 endCPUs=3 ticks=4417 stealTicks=831
+probe=after zlib=1.3.2 MiB=96 cpuMS=215.523 wallMS=215.567

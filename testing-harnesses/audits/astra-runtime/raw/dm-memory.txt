@@ -1,0 +1,14 @@
+group arm pair setupEndMiB highMiB growthMiB processHighMiB beforeAnonMaxMiB afterAnonMaxMiB afterHeapMaxMiB allocatedMiB samples fgMax GC pauseMS cores cpuS wallS throttledS diskR diskW minor major stealPct
+warm CF 1 139.352 254.164 114.812 253.844 - - - 297.894 699.0 10 2.0 0.862 1.999 21.865 10.936 9.894 0.0 0.0 64204 7 20.408
+warm DM 1 154.352 246.242 91.891 246.215 - - - 177.715 664.0 10 2.0 0.565 1.991 20.739 10.416 9.326 0.0 0.0 60778 1 19.494
+warm DM 2 146.844 251.102 104.258 251.121 - - - 184.535 655.0 10 2.0 1.063 2.001 20.66 10.323 9.513 0.0 0.0 61879 0 19.744
+warm CF 2 141.711 256.539 114.828 256.371 - - - 282.242 725.0 10 2.0 2.18 1.986 21.462 10.807 9.907 0.0 0.0 64768 0 20.603
+warm DM/CF 1 highMiB=0.9688 processHighMiB=0.9699 allocatedMiB=0.5966 cpuS=0.9485 wallS=0.9524 minor=0.9466
+warm DM/CF 2 highMiB=0.9788 processHighMiB=0.9795 allocatedMiB=0.6538 cpuS=0.9626 wallS=0.9552 minor=0.9554
+group arm pair setupEndMiB highMiB growthMiB processHighMiB beforeAnonMaxMiB afterAnonMaxMiB afterHeapMaxMiB allocatedMiB samples fgMax GC pauseMS cores cpuS wallS throttledS diskR diskW minor major stealPct
+flush DM 1 58.117 202.691 144.574 202.473 175.086 32.129 26.291 366.341 684.0 10 7.0 9.561 1.932 20.659 10.695 9.426 0.0 0.0 112122 0 19.126
+flush CF 1 55.59 203.816 148.227 203.738 181.699 31.996 26.29 590.213 777.0 10 9.0 43.912 1.822 21.96 12.05 10.874 237568.0 0.0 116081 1 20.783
+flush CF 2 51.73 195.309 143.578 194.965 173.336 31.863 26.291 595.089 686.0 10 9.0 6.06 1.991 21.597 10.85 9.887 0.0 0.0 113655 0 20.507
+flush DM 2 57.691 204.387 146.695 204.344 176.605 32.598 26.296 368.921 684.0 10 7.0 38.486 1.995 20.928 10.487 9.418 0.0 0.0 114529 1 18.814
+flush DM/CF 1 highMiB=0.9945 processHighMiB=0.9938 allocatedMiB=0.6207 cpuS=0.9408 wallS=0.8876 minor=0.9659
+flush DM/CF 2 highMiB=1.0465 processHighMiB=1.0481 allocatedMiB=0.6199 cpuS=0.969 wallS=0.9666 minor=1.0077
