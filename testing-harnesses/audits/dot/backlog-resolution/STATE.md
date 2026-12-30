@@ -7025,3 +7025,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~22:00 staging2213: 4933 independent typed sparse float row archive native candidate direct DF235, exact structural preflight0 on11 profiles and huge/budget/IEEE modes; native codec full conditional. Queue2213. 2210 publication pending.
 
 - Verified staging2210 0bc91eac7de816c8a682fbcc9e5f5489b6a0d68e 35/35 branch identical,972 accepted. #973 native4571 exact4569-only all0 F2FS ordinary directory tree, final7d8d3b78f7dc36b0e49e73d42449747d9c7d502d SHA3cf951e531090b5e472f31cc5eb19a6281804b73e59aaa2400a00746ee00cbdb; next publication. 4934 native sparse batch row group candidate semantic identity preflight0, queue2216. Latest live 4933–4934.
+
+- Actual UTC22:04: reclaimed aged generated Go cache files >60min (~630MiB, no original source/evidence) after tmpfs 151MiB. Native4719 active. 4935/4936 native bounded sparse transpose prepared; first actual large dimension case span64 directory budget proper refusal, explicit2^20 geometry and precheck before dest. Pending4933 zero-axis refinement (prior source separately retained) extracted0, 4934 rerun0, final4936 full expanded preflight0. Queue2219.
+
+- Verified staging2216 6e4ab860ffa53696b8380e503a731b1e45d38d02 48/48 branch identical,973 independent accepted, user/Activity/automated checkpoint updated actual22:05. 4936 genuine11 profile transpose plus zero-axis/huge controls extracted0; cursor pending full native. Next publish corrected pending4933, 4934 rerun and transpose.

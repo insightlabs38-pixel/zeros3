@@ -1,0 +1,14 @@
+=== RUN   TestSparseFloatArchiveTranspose4936
+    regression_test.go:125: kos-f32 original=1810949 transposed=1818091 active columns=6906 exact entries=349332
+    regression_test.go:125: kos-f64 original=3208277 transposed=3215419 active columns=6906 exact entries=349332
+    regression_test.go:125: kos-signed-f32 original=1810949 transposed=1818091 active columns=6906 exact entries=349332
+    regression_test.go:125: nips-f32 original=3670000 transposed=3729099 active columns=12363 exact entries=730596
+    regression_test.go:125: nips-f64 original=6592384 transposed=6651483 active columns=12363 exact entries=730596
+    regression_test.go:125: nips-signed-f32 original=3670000 transposed=3729099 active columns=12363 exact entries=730596
+    regression_test.go:129: pg-real-kos original=51355 transposed=70936 active columns=3886 exact entries=10094
+    regression_test.go:129: pg-real-nips original=140062 transposed=175610 active columns=6778 exact entries=27878
+    regression_test.go:133: pg-mutation-a {{{0 0 0 0} [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] 0 0 0} {{0 0 0 0} [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] 0 0 0} 0} sparse float directory budget
+--- FAIL: TestSparseFloatArchiveTranspose4936 (5.65s)
+FAIL
+FAIL	command-line-arguments	5.657s
+FAIL

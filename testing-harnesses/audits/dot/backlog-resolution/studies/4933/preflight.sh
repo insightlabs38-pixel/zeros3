@@ -13,5 +13,5 @@ GO
 cp studies/4933/regression_test.go studies/4933/stock_oracle_test.go "$w/"
 { echo package main;echo 'import("bytes";"context";"crypto/sha256";"encoding/binary";"fmt";"hash";"io";"math";"sort")';cat studies/4933/implementation.go.txt; } >"$w/archive.go"
 set +e
-(cd "$w";go test -v -run '^TestSparseFloatArchive(4933|Limits4933|Shuffle4933)$' stub.go archive.go regression_test.go stock_oracle_test.go)>studies/4933/out/preflight.txt 2>studies/4933/out/preflight-error.txt
+(cd "$w";go test -v -run '^TestSparseFloatArchive(4933|Limits4933|Shuffle4933|ZeroAxis4933)$' stub.go archive.go regression_test.go stock_oracle_test.go)>studies/4933/out/preflight.txt 2>studies/4933/out/preflight-error.txt
 x=$?;set -e;echo "$x" >studies/4933/out/preflight.exit;exit "$x"

@@ -1,0 +1,2 @@
+# Independent exact transpose source identity
+Same 11 source profiles as 4933, independent Python sparse postings maps by active column, preserves exact row-coordinate/float bits on transposition. Transposed canonical shape/hash distinct from original; exact active column counts and entry counts, no dense domain allocation. Six full authentic source/controlled modes plus actual text-derived pgvector and three actual mutation snapshots.

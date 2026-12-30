@@ -289,3 +289,29 @@ func TestSparseFloatArchiveShuffle4933(t *testing.T) {
 		}
 	}
 }
+
+func TestSparseFloatArchiveZeroAxis4933(t *testing.T) {
+	ctx := context.Background()
+	l := SparseFloatArchiveLimits{MaxRows: 10, MaxDimensions: 10, MaxGroups: 4, MaxEntries: 10, MaxRawFrameBytes: 4096, MaxFrameBytes: 4096, MaxDirectoryBytes: 448, MaxArchiveBytes: 16384}
+	for _, shape := range [][2]uint64{{0, 0}, {3, 0}, {0, 7}} {
+		f, e := os.CreateTemp(t.TempDir(), "zero-axis")
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer f.Close()
+		r, e := BuildSparseFloatArchive(ctx, f, SparseFloatArchiveSpec{Rows: shape[0], Dimensions: shape[1], Width: 4}, l, func() (SparseFloatArchiveRow, error) { return SparseFloatArchiveRow{}, io.EOF })
+		if e != nil || r.Entries != 0 || r.Groups != 0 {
+			t.Fatal(shape, r, e)
+		}
+		a, e := OpenSparseFloatArchive(f, r.Bytes, l)
+		if e != nil || a.Verify(ctx, &r.SourceSHA) != nil {
+			t.Fatal(shape, e)
+		}
+		if shape[0] > 0 {
+			q, e := a.ReadRow(ctx, shape[0]-1, 0)
+			if e != nil || len(q.Values) != 0 {
+				t.Fatal(q, e)
+			}
+		}
+	}
+}

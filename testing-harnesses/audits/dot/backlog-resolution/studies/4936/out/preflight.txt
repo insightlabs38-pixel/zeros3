@@ -1,0 +1,17 @@
+=== RUN   TestSparseFloatArchiveTranspose4936
+    regression_test.go:215: kos-f32 original=1810949 transposed=1818091 active columns=6906 exact entries=349332
+    regression_test.go:215: kos-f64 original=3208277 transposed=3215419 active columns=6906 exact entries=349332
+    regression_test.go:215: kos-signed-f32 original=1810949 transposed=1818091 active columns=6906 exact entries=349332
+    regression_test.go:215: nips-f32 original=3670000 transposed=3729099 active columns=12363 exact entries=730596
+    regression_test.go:215: nips-f64 original=6592384 transposed=6651483 active columns=12363 exact entries=730596
+    regression_test.go:215: nips-signed-f32 original=3670000 transposed=3729099 active columns=12363 exact entries=730596
+    regression_test.go:219: pg-real-kos original=51355 transposed=70936 active columns=3886 exact entries=10094
+    regression_test.go:219: pg-real-nips original=140062 transposed=175610 active columns=6778 exact entries=27878
+    regression_test.go:223: pg-mutation-a original=240500 transposed=327649 active columns=34311 exact entries=34311
+    regression_test.go:223: pg-mutation-b original=235356 transposed=328509 active columns=33577 exact entries=33577
+    regression_test.go:223: pg-mutation-c original=272806 transposed=369518 active columns=38927 exact entries=38927
+--- PASS: TestSparseFloatArchiveTranspose4936 (11.49s)
+=== RUN   TestSparseFloatArchiveTransposeZeroShape4936
+--- PASS: TestSparseFloatArchiveTransposeZeroShape4936 (0.00s)
+PASS
+ok  	command-line-arguments	11.502s

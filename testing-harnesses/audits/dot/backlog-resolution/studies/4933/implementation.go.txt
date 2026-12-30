@@ -35,7 +35,7 @@ const sparseFloatArchiveDirectoryEntry = 112
 var sparseFloatArchiveMagic = [8]byte{'Z', 'S', 'F', 'C', 'S', 'R', '1', 0}
 
 func sparseFloatArchiveSpecOK(s SparseFloatArchiveSpec, l SparseFloatArchiveLimits) bool {
-	return (s.Width == 4 || s.Width == 8) && s.Dimensions > 0 && s.GroupSpan > 0 && s.Rows <= l.MaxRows && s.Dimensions <= l.MaxDimensions && l.MaxRawFrameBytes > 0 && l.MaxRawFrameBytes <= int64(math.MaxInt) && l.MaxFrameBytes > 0 && l.MaxFrameBytes <= int64(math.MaxInt) && l.MaxDirectoryBytes >= 0 && l.MaxDirectoryBytes <= int64(math.MaxInt) && l.MaxArchiveBytes >= sparseFloatArchiveHeader
+	return (s.Width == 4 || s.Width == 8) && s.GroupSpan > 0 && s.Rows <= l.MaxRows && s.Dimensions <= l.MaxDimensions && l.MaxRawFrameBytes > 0 && l.MaxRawFrameBytes <= int64(math.MaxInt) && l.MaxFrameBytes > 0 && l.MaxFrameBytes <= int64(math.MaxInt) && l.MaxDirectoryBytes >= 0 && l.MaxDirectoryBytes <= int64(math.MaxInt) && l.MaxArchiveBytes >= sparseFloatArchiveHeader
 }
 func sparseFloatArchiveHash(s SparseFloatArchiveSpec) hash.Hash {
 	h := sha256.New()

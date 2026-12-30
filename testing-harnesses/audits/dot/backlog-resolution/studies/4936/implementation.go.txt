@@ -1,0 +1,85 @@
+// SparseFloatTransposeReceipt binds both orientation identities without
+// presenting a transposed canonical hash as the original source hash.
+type SparseFloatTransposeReceipt struct {
+	Original, Transposed SparseFloatArchiveReceipt
+	ActiveRows           uint64
+}
+
+// TransposeSparseFloatArchive verifies the entire original source while
+// collecting sparse postings, then writes a fresh transposed archive. Its
+// explicit in-memory entry and active-column admission is independent of
+// the logical dimensions; archive and frame byte budgets apply separately.
+func (a *SparseFloatArchive) TransposeSparseFloatArchive(ctx context.Context, w io.WriteSeeker, expected *[32]byte, span, maxEntries, maxActiveRows uint64, l SparseFloatArchiveLimits) (SparseFloatTransposeReceipt, error) {
+	bad := func(s string) (SparseFloatTransposeReceipt, error) {
+		return SparseFloatTransposeReceipt{}, fmt.Errorf("sparse float transpose: %s", s)
+	}
+	if a == nil || ctx == nil || w == nil || a.receipt.Entries > maxEntries || a.receipt.Entries > l.MaxEntries {
+		return bad("entry admission")
+	}
+	if e := ctx.Err(); e != nil {
+		return SparseFloatTransposeReceipt{}, e
+	}
+	s := a.receipt.Spec
+	if span == 0 {
+		span = 64
+	}
+	dst := SparseFloatArchiveSpec{Rows: s.Dimensions, Dimensions: s.Rows, Width: s.Width, GroupSpan: span}
+	if !sparseFloatArchiveSpecOK(dst, l) {
+		return bad("destination geometry/budget")
+	}
+	posts := map[uint64][]SparseFloatArchiveValue{}
+	h := sparseFloatArchiveHash(s)
+	var n uint64
+	for _, f := range a.frames {
+		if e := a.eachFrame(ctx, f, func(row, c, v uint64) error {
+			p, ok := posts[c]
+			if !ok && uint64(len(posts)) >= maxActiveRows {
+				return fmt.Errorf("sparse float transpose active row budget")
+			}
+			if n >= maxEntries {
+				return fmt.Errorf("sparse float transpose entry budget")
+			}
+			posts[c] = append(p, SparseFloatArchiveValue{Coordinate: row, Bits: v})
+			sparseFloatArchiveHashValue(h, row, c, v)
+			n++
+			return nil
+		}); e != nil {
+			return SparseFloatTransposeReceipt{}, e
+		}
+	}
+	var actual [32]byte
+	copy(actual[:], h.Sum(nil))
+	if n != a.receipt.Entries || actual != a.receipt.SourceSHA || expected != nil && actual != *expected {
+		return bad("original source identity")
+	}
+	ids := make([]uint64, 0, len(posts))
+	for c := range posts {
+		ids = append(ids, c)
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	var groups uint64
+	var prev uint64
+	for i, c := range ids {
+		g := c / span
+		if i == 0 || g != prev {
+			groups++
+			prev = g
+		}
+	}
+	if groups > l.MaxGroups || groups > uint64(l.MaxDirectoryBytes/sparseFloatArchiveDirectoryEntry) {
+		return bad("destination directory budget")
+	}
+	at := 0
+	out, e := BuildSparseFloatArchive(ctx, w, dst, l, func() (SparseFloatArchiveRow, error) {
+		if at == len(ids) {
+			return SparseFloatArchiveRow{}, io.EOF
+		}
+		c := ids[at]
+		at++
+		return SparseFloatArchiveRow{Row: c, Values: posts[c]}, nil
+	})
+	if e != nil {
+		return SparseFloatTransposeReceipt{}, e
+	}
+	return SparseFloatTransposeReceipt{Original: a.receipt, Transposed: out, ActiveRows: uint64(len(ids))}, nil
+}
