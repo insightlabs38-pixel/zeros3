@@ -1,0 +1,3 @@
+# Independent actual GZIP_1 VLA alternative
+
+Same real-source derived P/Q mixed tables from4288, two actual full external CFITSIO standard GZIP1 producer outputs with 64-row tile length. Complete original physical table exact external recovery, independent original+compressed descriptor and per-array payload proof, 500 arrays per file (84 empty,208 raw fallback,208 actual gzip1),225,468 original raw array bytes→11,093 physical encoded bytes per file. GZIP2 same geometry9847 bytes per file, ~12.7% favorable for this repeated input; no universal codec choice. Both full producer and independent column reference/replay0.

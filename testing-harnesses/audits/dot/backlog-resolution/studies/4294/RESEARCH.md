@@ -1,0 +1,3 @@
+# Large actual TESS raw-word variable arrays
+
+Take the two actual 4-byte original science columns TIMECORR and SAP_FLUX of the pinned 110,926-row MAST TESS fast-lightcurve source, preserving their exact original raw bit strings as signed32 storage words (not claiming converted scientific float semantics). External independent CFITSIO creates a 500-row Q table whose first two arrays each hold110,926 actual source words, remaining arrays short slices from actual source. Original source, actual column names, full independently generated source and every array original raw SHA, deterministic replay0. Complete source907,200 B.

@@ -1,0 +1,3 @@
+# Actual large compressed VLA producer and independent original array proof
+
+Two genuine CFITSIO standard GZIP1/GZIP2 compressed table outputs from4294, exact full original physical source restore externally and independent actual descriptor/raw+gzip reference for all1000 arrays. Each file has 891,404 original raw array bytes, 99 empty,399 shorter raw fallback,2 long compressed arrays. Actual large encoded extents GZIP1 189,831 and368,479 B, GZIP2 57,795 and338,934 B for 443,704 original bytes each; total encoded payload562,306 versus400,725 B. Producer and independent reference/replay0. Source-derived actual original TESS bytes are kept exact. The long compressed ranges are useful to prove bounded native streaming independently of parent maximum single read.
