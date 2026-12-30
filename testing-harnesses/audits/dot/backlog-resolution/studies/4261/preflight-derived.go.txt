@@ -1,0 +1,151 @@
+// LAZ chunk-table arithmetic decoding, independently implemented from LAZ
+// 1.4 R1 sections 9–11. Producer compatibility uses floor((symbols+6)/2)
+// for the initial update cycle, as independently verified against actual
+// original tables. No point-value compression/decompression is asserted.
+type lazTableStream struct{data []byte; pos int; value,length uint64}
+func(s *lazTableStream) take(lo,hi uint64)error{
+ if lo>s.value||s.value>=hi||hi>s.length{return fmt.Errorf("LAZ arithmetic: interval")}
+ s.value-=lo;s.length=hi-lo
+ for s.length<1<<24{if s.pos>=len(s.data){return io.ErrUnexpectedEOF};s.length<<=8;s.value=s.value<<8|uint64(s.data[s.pos]);s.pos++}
+ return nil
+}
+func(s *lazTableStream) raw(k uint)(uint32,error){
+ if k>19{a,e:=s.raw(16);if e!=nil{return 0,e};b,e:=s.raw(k-16);return a|b<<16,e}
+ span:=s.length>>k;if span==0{return 0,fmt.Errorf("LAZ arithmetic: raw interval")};v:=s.value/span
+ if v>=uint64(1)<<k{return 0,fmt.Errorf("LAZ arithmetic: raw range")}
+ return uint32(v),s.take(span*v,span*(v+1))
+}
+type lazTableModel struct{counts,dist []uint32; cycle,left int}
+func newLazTableModel(n int)*lazTableModel{
+ m:=&lazTableModel{counts:make([]uint32,n),dist:make([]uint32,n),cycle:(n+6)/2};m.left=m.cycle
+ for i:=range m.counts{m.counts[i]=1};m.rebuild();return m
+}
+func(m *lazTableModel) rebuild(){
+ var total uint32;for _,n:=range m.counts{total+=n}
+ if total>32768{total=0;for i,c:=range m.counts{c=(c+1)/2;m.counts[i]=c;total+=c}}
+ scale:=uint64(1<<31)/uint64(total);var sum uint64
+ for i,c:=range m.counts{m.dist[i]=uint32(scale*sum>>16);sum+=uint64(c)}
+}
+func(m *lazTableModel) decode(s *lazTableStream)(uint32,error){
+ scale:=s.length>>15;target:=s.value/scale;lo,hi:=0,len(m.dist)
+ for hi-lo>1{mid:=lo+(hi-lo)/2;if uint64(m.dist[mid])<=target{lo=mid}else{hi=mid}}
+ a:=uint64(m.dist[lo])*scale;b:=s.length
+ if lo+1<len(m.dist){b=uint64(m.dist[lo+1])*scale}
+ if e:=s.take(a,b);e!=nil{return 0,e}
+ m.counts[lo]++;m.left--;if m.left==0{m.rebuild();m.cycle=min(8*(len(m.counts)+6),m.cycle*5/4);m.left=m.cycle}
+ return uint32(lo),nil
+}
+type lazTableBit struct{zeros,total,prob uint64;cycle,left int}
+func(m *lazTableBit) decode(s *lazTableStream)(uint32,error){
+ split:=m.prob*(s.length>>13);var b uint32
+ if s.value>=split{b=1;if e:=s.take(split,s.length);e!=nil{return 0,e}}else{if e:=s.take(0,split);e!=nil{return 0,e};m.zeros++}
+ m.left--;if m.left==0{
+  m.total+=uint64(m.cycle)
+  if m.total>8192{m.total=(m.total+1)/2;m.zeros=(m.zeros+1)/2;if m.zeros==m.total{m.total++}}
+  m.prob=((uint64(1<<31)/m.total)*m.zeros)>>18;m.cycle=min(64,m.cycle*5/4);m.left=m.cycle
+ }
+ return b,nil
+}
+type lazTableInteger struct{ k [2]*lazTableModel; correct [32]*lazTableModel; bit lazTableBit }
+func newLAZTableInteger()*lazTableInteger{
+ m:=&lazTableInteger{bit:lazTableBit{zeros:1,total:2,prob:4096,cycle:4,left:4}}
+ for i:=range m.k{m.k[i]=newLazTableModel(33)}
+ // The corrector models are shared between the two delta contexts,
+ // while the interval-number models are independent.
+ for k:=1;k<32;k++{m.correct[k]=newLazTableModel(1<<min(k,8))}
+ return m
+}
+func(m *lazTableInteger) decode(s *lazTableStream,c int,prev uint32)(uint32,error){
+ k,e:=m.k[c].decode(s);if e!=nil{return 0,e}
+ if k==32{return prev+(1<<31),nil}
+ if k==0{p,e:=m.bit.decode(s);return prev+p,e}
+ a,e:=m.correct[k].decode(s);if e!=nil{return 0,e}
+ if k>8{b,e:=s.raw(uint(k-8));if e!=nil{return 0,e};a=a<<(k-8)|b}
+ if a>=uint32(1)<<(k-1){return prev+a+1,nil}
+ return prev+a-((uint32(1)<<k)-1),nil
+}
+type lazTableEntry struct{ Points,Bytes uint32 }
+func decodeLAZChunkTable(ctx context.Context,b []byte,adaptive bool,limit int)([]lazTableEntry,error){
+ fail:=func()([]lazTableEntry,error){return nil,fmt.Errorf("LAZ chunk table: extent, version or bounds")}
+ if e:=ctx.Err();e!=nil{return nil,e};if len(b)<8||limit<0||binary.LittleEndian.Uint32(b)!=0{return fail()}
+ n:=uint64(binary.LittleEndian.Uint32(b[4:]));if n>uint64(limit){return fail()}
+ if n==0{if len(b)!=8{return fail()};return nil,nil}
+ if len(b)<12{return fail()};s:=lazTableStream{data:b,pos:12,value:uint64(binary.BigEndian.Uint32(b[8:])),length:1<<32-1}
+ if s.value>=s.length{return fail()}
+ m:=newLAZTableInteger();r:=make([]lazTableEntry,int(n));var points,size uint32
+ for i:=range r{
+  if e:=ctx.Err();e!=nil{return nil,e};var e error
+  if adaptive{points,e=m.decode(&s,0,points);if e!=nil{return nil,e}}
+  size,e=m.decode(&s,1,size);if e!=nil{return nil,e};r[i]=lazTableEntry{points,size}
+ }
+ if s.pos!=len(b){return fail()};return r,nil
+}
+// LAZChunkSpan describes physically bounded original encoded bytes and their
+// declared point ordinal span. This validates the table and extent only, not
+// the decoded points or the separate layered stream geometry.
+type LAZChunkSpan struct{ Offset,Size int64; First,Points uint64 }
+type LAZChunkTableLimits struct{ Chunks int; TableBytes int64 }
+func(v *LASPhysicalView) LAZChunkTable(ctx context.Context,l LAZChunkTableLimits)([]LAZChunkSpan,error){
+ v.mu.RLock();defer v.mu.RUnlock();q:=v.layout
+ fail:=func(msg string)([]LAZChunkSpan,error){return nil,fmt.Errorf("LAZ chunk table: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if v.closed||!q.Compressed||l.Chunks<0||l.TableBytes<8{return fail("unsupported source or bounds")}
+ var found bool;var z LASPhysicalRecordSpan
+ for _,x:=range q.VLRs{if x.ID==22204&&string(bytes.TrimRight(x.User[:],"\x00"))=="laszip encoded"{if found{return fail("duplicate codec")};found=true;z=x}}
+ if !found||z.Size<34||z.Size>64{return fail("codec VLR")}
+ var m [64]byte;if e:=lasPhysicalRead(v.source,m[:z.Size],z.Payload);e!=nil{return nil,e}
+ le:=binary.LittleEndian;comp:=le.Uint16(m[:]);if (q.Format<=5&&comp!=2)||(q.Format>=6&&comp!=3)||le.Uint16(m[2:])!=0||le.Uint32(m[8:])!=0{return fail("unsupported compressor, coder or options")}
+ entries:=int(le.Uint16(m[32:]));if entries<1||z.Size!=34+6*int64(entries){return fail("item geometry")}
+ // Validate original physical item widths; no item decoder is invoked.
+ type item struct{typ,width int}
+ var expected []item;base:=20
+ if q.Format<=5{
+  expected=append(expected,item{6,20})
+  if q.Format==1||q.Format==3||q.Format==4||q.Format==5{expected=append(expected,item{7,8});base+=8}
+  if q.Format==2||q.Format==3||q.Format==5{expected=append(expected,item{8,6});base+=6}
+  if q.Format==4||q.Format==5{expected=append(expected,item{9,29});base+=29}
+  if q.PointBytes>base{expected=append(expected,item{0,q.PointBytes-base})}
+ }else{
+  expected=append(expected,item{10,30});base=30
+  switch q.Format{case 7:expected=append(expected,item{11,6});base=36;case 8:expected=append(expected,item{12,8});base=38;case 9:expected=append(expected,item{13,29});base=59;case 10:expected=append(expected,item{12,8},item{13,29});base=67}
+  if q.PointBytes>base{expected=append(expected,item{14,q.PointBytes-base})}
+ }
+ if len(expected)!=entries{return fail("unsupported item arrangement")}
+ for i,x:=range expected{t,w,ver:=int(le.Uint16(m[34+6*i:])),int(le.Uint16(m[36+6*i:])),le.Uint16(m[38+6*i:]);if t!=x.typ||w!=x.width||comp==2&&(ver!=1&&ver!=2)||comp==3&&(ver!=3&&ver!=4){return fail("unsupported item or version")}}
+ if q.PointOffset>q.PointEnd-8{return fail("table pointer")}
+ var h [8]byte;if e:=lasPhysicalRead(v.source,h[:],q.PointOffset);e!=nil{return nil,e}
+ t:=le.Uint64(h[:]);tableEnd:=q.PointEnd
+ if t==^uint64(0){
+  // A non-seekable producer places the actual table pointer at exact
+  // EOF. Separate declared EVLR extents from the trailing pointer.
+  if v.size<8{return fail("missing EOF table pointer")}
+  tail:=v.size-8
+  if len(q.EVLRs)>0{
+   if q.EVLRend!=tail{return fail("EOF pointer or EVLR extent")}
+  }else{
+   if q.PointEnd!=v.size||q.Waveform!=0||tail<q.PointOffset+8{return fail("EOF pointer extent")}
+   tableEnd=tail
+  }
+  if e:=lasPhysicalRead(v.source,h[:],tail);e!=nil{return nil,e};t=le.Uint64(h[:])
+ }
+ if tableEnd<q.PointOffset+16||t<uint64(q.PointOffset+8)||t>uint64(tableEnd-8){return fail("invalid or unsupported pointer")}
+ table:=int64(t);size:=tableEnd-table
+ if size>l.TableBytes||uint64(size)>uint64(int(^uint(0)>>1)){return fail("table byte limit")}
+ // Check declared count and physical minimum extent before allocation.
+ if e:=lasPhysicalRead(v.source,h[:],table);e!=nil{return nil,e}
+ n:=uint64(le.Uint32(h[4:]));if le.Uint32(h[:])!=0||n>uint64(l.Chunks)||n>uint64((table-q.PointOffset-8)/int64(q.PointBytes)){return fail("table count")}
+ nominal:=le.Uint32(m[12:]);adaptive:=nominal==0||nominal==^uint32(0)
+ if adaptive&&comp!=3{return fail("unsupported adaptive legacy chunks")}
+ if !adaptive{want:=q.Points/uint64(nominal);if q.Points%uint64(nominal)!=0{want++};if n!=want{return fail("fixed chunk count")}}
+ b:=make([]byte,int(size));if e:=lasPhysicalRead(v.source,b,table);e!=nil{return nil,e}
+ rows,e:=decodeLAZChunkTable(ctx,b,adaptive,l.Chunks);if e!=nil{return nil,e}
+ pos:=q.PointOffset+8;var ordinal uint64;out:=make([]LAZChunkSpan,0,len(rows))
+ for _,x:=range rows{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  points:=uint64(x.Points);if !adaptive{points=min(uint64(nominal),q.Points-ordinal)}
+  size:=int64(x.Bytes);if points==0||points>q.Points-ordinal||size<int64(q.PointBytes)||size>table-pos{return fail("declared chunk extent")}
+  out=append(out,LAZChunkSpan{Offset:pos,Size:size,First:ordinal,Points:points});pos+=size;ordinal+=points
+ }
+ if ordinal!=q.Points||pos!=table{return fail("incomplete extents")}
+ return out,nil
+}
