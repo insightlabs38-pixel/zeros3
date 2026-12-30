@@ -1,0 +1,13 @@
+[E::fai_build_core] Format error, unexpected "A" at line 4
+[W::fai_insert_index] Ignoring duplicate sequence "one" at byte offset 21
+[E::fai_build_core] Format error, unexpected "A" at line 4
+[E::fai_build_core] File truncated at line 2
+[E::fai_build_core] Format error, unexpected "A" at line 4
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4121/experiment.py", line 85, in <module>
+    if __name__=='__main__':print(json.dumps(main(sys.argv[1]),sort_keys=True,separators=(',',':')))
+                                             ^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4121/experiment.py", line 65, in main
+    if eligible and external:assert expected==actual,(name,expected,actual)
+                                    ^^^^^^^^^^^^^^^^
+AssertionError: ('single-unterminated', b'one\t4\t5\t4\t4\n', b'one\t4\t5\t4\t5\n')

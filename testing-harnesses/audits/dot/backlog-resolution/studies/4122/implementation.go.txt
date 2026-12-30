@@ -1,0 +1,104 @@
+
+// FAI returns a conventional exact byte-coordinate FASTA index only when
+// every verified record has unique unambiguous names, non-whitespace graphic
+// ASCII bodies and fixed per-record line geometry. Other layouts remain fully
+// readable as source bytes. The graphic receipt was established during the
+// existing full record proof, so no source body is reread to export the index.
+func (v *FASTAFileView) FAI(ctx context.Context, maxBytes int64) ([]byte, error) {
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	fail := func(msg string) ([]byte, error) { return nil, fmt.Errorf("FASTA FAI: %s", msg) }
+	if v.closed || !v.faiSafe || maxBytes <= 0 || maxBytes > int64(math.MaxInt) {
+		return fail("view or output bound")
+	}
+	var out []byte
+	names := map[string]bool{}
+	space := func(b byte) bool { return b == ' ' || b >= '\t' && b <= '\r' }
+	ri := 0
+	for i := 0; i < len(v.extents); {
+		if e := ctx.Err(); e != nil {
+			return nil, e
+		}
+		h := v.extents[i]
+		if h.record != nil || len(h.header) < 2 || h.header[0] != '>' || ri >= len(v.records) {
+			return fail("record header")
+		}
+		r := v.records[ri]
+		ri++
+		if r.Size() <= 0 || !r.graphic {
+			return fail("empty or non-graphic record")
+		}
+		name := h.header[1:]
+		a := 0
+		for a < len(name) && space(name[a]) {
+			a++
+		}
+		b := a
+		for b < len(name) && !space(name[b]) {
+			if name[b] < 33 || name[b] > 126 {
+				return fail("name byte")
+			}
+			b++
+		}
+		if a == b {
+			return fail("empty name")
+		}
+		name = name[a:b]
+		if names[string(name)] {
+			return fail("duplicate name")
+		}
+		names[string(name)] = true
+		j := i + 1
+		for j < len(v.extents) && v.extents[j].record != nil {
+			if v.extents[j].record != r {
+				return fail("record geometry")
+			}
+			j++
+		}
+		if j == i+1 {
+			return fail("empty record")
+		}
+		first := v.extents[i+1]
+		if first.width <= 0 || first.count <= 0 || first.ending != "" && first.ending != "\n" && first.ending != "\r\n" || first.ending == "" && (first.count != 1 || j != i+2) {
+			return fail("line geometry")
+		}
+		for k := i + 1; k < j; k++ {
+			x := v.extents[k]
+			if x.width <= 0 || x.count <= 0 {
+				return fail("empty line")
+			}
+			if x.width != first.width || x.ending != first.ending {
+				if k != j-1 || x.count != 1 || x.width > first.width || x.ending != first.ending && x.ending != "" {
+					return fail("nonuniform layout")
+				}
+			}
+		}
+		// HTSlib's singleton unterminated record convention uses width+1
+		// even with a CRLF header. Multi-line geometry is the actual stride.
+		stride := first.width + int64(len(first.ending))
+		if first.ending == "" {
+			stride++
+		}
+		if int64(len(name)) > maxBytes-int64(len(out)) {
+			return fail("index byte bound")
+		}
+		line := append([]byte(nil), name...)
+		for _, n := range []int64{r.Size(), h.hi, first.width, stride} {
+			line = append(line, '\t')
+			line = strconv.AppendInt(line, n, 10)
+		}
+		line = append(line, '\n')
+		if int64(len(line)) > maxBytes-int64(len(out)) {
+			return fail("index byte bound")
+		}
+		out = append(out, line...)
+		i = j
+	}
+	if ri != len(v.records) {
+		return fail("record count")
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	return out, nil
+}
