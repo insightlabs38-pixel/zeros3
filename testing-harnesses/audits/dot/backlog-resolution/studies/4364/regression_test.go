@@ -36,5 +36,13 @@ func TestBacklogNativeHCompressEncode4364(t *testing.T){
   for _,r:=range entries{z,e:=os.ReadFile(filepath.Join(os.Getenv(study.env),r.File));must(e);run(study.n+"/"+r.File,z,r.tile)}
  }
  if count!=2071||pixels!=3137561||original!=1699752||plans!=23828{t.Fatal(count,pixels,original,plans)}
- t.Logf("2071 exact original lossless HCOMPRESS tiles; pixels=%d wire=%d compact mode recipes=%d",pixels,original,plans);fmt.Sprint(count)
+ var crossed []file
+ b,e=os.ReadFile("/tmp/zs-resume/studies/4369/out/hmeta.json");must(e);must(json.Unmarshal(b,&crossed))
+ var crossedWitness struct{Rows []struct{File,Type string;Tiles []proof}}
+ b,e=os.ReadFile("/tmp/zs-resume/studies/4371/out/result.json");must(e);must(json.Unmarshal(b,&crossedWitness))
+ for _,f:=range crossedWitness.Rows{if f.Type!="HCOMPRESS_1"{continue};m:=map[int]proof{};for _,q:=range f.Tiles{m[q.Row]=q};recipes["crossed/"+f.File]=m}
+ for _,f:=range crossed{src,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4369_INPUT"),f.File));must(e);if sha256.Sum256(src)!=id(f.SourceSHA){t.Fatal("crossed source")};for _,q:=range f.Tiles{run("crossed/"+f.File,src[q.Offset:q.Offset+q.WireBytes],q)}}
+ if len(crossed)!=8||count!=3434||pixels!=6274885||original!=3357368||plans!=37792{t.Fatal("crossed inventory",count,pixels,original,plans)}
+
+ t.Logf("3434 exact original lossless HCOMPRESS tiles; pixels=%d wire=%d compact mode recipes=%d",pixels,original,plans);fmt.Sprint(count)
 }

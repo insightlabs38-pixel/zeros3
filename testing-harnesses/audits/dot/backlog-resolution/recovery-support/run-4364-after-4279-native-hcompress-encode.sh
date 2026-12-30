@@ -17,6 +17,11 @@ python studies/4277/producer.py "$ZS4277_INPUT" "$ZS4275_INPUT" > "$w/scale-one.
 python studies/4278/producer.py "$ZS4278_INPUT" > "$w/axes.json";cmp studies/4278/out/result.json "$w/axes.json"
 python studies/4362/reference.py "$base/zs-fits4178" "$ZS4188_INPUT" > "$w/forward.json";cmp studies/4362/out/result.json "$w/forward.json"
 python studies/4363/reference.py "$base/zs-fits4178" "$ZS4188_INPUT" "$ZS4275_INPUT" "$ZS4277_INPUT" "$ZS4278_INPUT" > "$w/ref.json";cmp studies/4363/out/result.json "$w/ref.json"
+export ZS4369_INPUT="$w/crossed"
+python studies/4369/producer.py "$base/zs-fits4178" "$ZS4369_INPUT" > "$w/crossed.json";cmp studies/4369/out/result.json "$w/crossed.json"
+python studies/4369/directory.py 4271 "$base/zs-fits4178" "$ZS4369_INPUT" > "$w/crossed-h.json";cmp studies/4369/out/hmeta.json "$w/crossed-h.json"
+python studies/4369/directory.py 4268 "$base/zs-fits4178" "$ZS4369_INPUT" "$w/crossed-reference" > "$w/crossed-p.json";cmp studies/4369/out/pmeta.json "$w/crossed-p.json"
+python studies/4371/reference.py "$base/zs-fits4178" "$ZS4369_INPUT" > "$w/crossed-forward.json";cmp studies/4371/out/result.json "$w/crossed-forward.json"
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/4279/out/candidate.patch)
 blob=$(cat studies/4279/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
 python studies/4364/materialize.py "$w/zeros3.go"

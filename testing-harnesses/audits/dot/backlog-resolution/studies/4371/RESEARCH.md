@@ -1,0 +1,2 @@
+# Crossed-grid actual full independent forward proof for native holdout
+Eight HCOMPRESS128x32 and six PLIO32x128 complete actual source-derived files; independently compare original raw source pixels, selected exact source wire digests, canonical full reconstruction. H1363 tiles,3,137,324 pixels,1,657,616 wire B,13,964 recipe B; P694 tiles,2,247,364 pixels,1,981,684 wire B, no per-tile recipe. Expanded identical queued native preflights 4364/4366 before lock, preserve original panel counts. Reproduce with python studies/4371/reference.py ORIGINAL_ROOT CROSSED_ROOT.

@@ -26,6 +26,11 @@ func TestBacklogNativeFITSPLIOEncode4366(t *testing.T){
  b,e=os.ReadFile("/tmp/zs-resume/studies/4280/out/result.json");must(e);must(json.Unmarshal(b,&legacy))
  for _,f:=range legacy{check(os.Getenv("ZS4280_INPUT"),f.File,f.SourceSHA,[]tile{f.tile})}
  if len(mf)!=6||len(controls)!=5||len(legacy)!=4||n!=603||pixels!=2374340{t.Fatal("actual inventory",n,pixels)}
+ var crossed []struct{File,SourceSHA string;Tiles []tile}
+ b,e=os.ReadFile("/tmp/zs-resume/studies/4369/out/pmeta.json");must(e);must(json.Unmarshal(b,&crossed))
+ for _,f:=range crossed{check(os.Getenv("ZS4369_INPUT"),f.File,f.SourceSHA,f.Tiles)}
+ if len(crossed)!=6||n!=1297||pixels!=4621704||wireBytes!=4181774{t.Fatal("crossed actual inventory",n,pixels,wireBytes)}
+
  h,e:=hex.DecodeString(s.DecodedSHA);must(e);var expected [32]byte;copy(expected[:],h)
  bad:=func(w []byte,width int,count int64,d [32]byte,bytes,wire int64){if a,e:=DecodeExactFITSPLIO(ctx,w,width,count,d,bytes,wire);e==nil||a!=nil{t.Fatal("accepted invalid tile")}}
  for i:=0;i<len(sample);i++{bad(sample[:i],s.Width,s.Count,expected,s.Count*int64(s.Width),s.WireBytes)}

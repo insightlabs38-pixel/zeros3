@@ -1,0 +1,40 @@
+// FITSRegionTile addresses the exact intersection of a logical image region
+// with a compressed carrier tile. Offsets are relative to the tile and to
+// the requested region, in FITS axis order (first axis fastest).
+type FITSRegionTile struct { Row int64; TileOffset, RegionOffset, Shape []int64 }
+
+// PlanRegion computes a pure geometry plan without reading compressed bytes.
+// Explicit caller budgets bound both rows and coordinate storage. The plan
+// alone does not assert decoded pixel semantics or authenticate another image.
+func(v *FITSCompressedTileDirectory) PlanRegion(ctx context.Context, origin, shape []int64, maxParts,maxCoordinates int64)([]FITSRegionTile,error){
+ return fitsRegionPlan(ctx,v.axes,v.tiles,v.grid,origin,shape,maxParts,maxCoordinates)
+}
+func fitsRegionPlan(ctx context.Context,axes,tiles,grid,origin,shape []int64,maxParts,maxCoordinates int64)([]FITSRegionTile,error){
+ fail:=func(msg string)([]FITSRegionTile,error){return nil,fmt.Errorf("FITS region: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ n:=len(axes);if n==0||len(tiles)!=n||len(grid)!=n||len(origin)!=n||len(shape)!=n||maxParts<=0||maxCoordinates<=0||int64(n)>maxCoordinates/3{return fail("geometry or budgets")}
+ low,high,step,end:=make([]int64,n),make([]int64,n),make([]int64,n),make([]int64,n)
+ count,stride:=int64(1),int64(1)
+ for i,a:=range axes{
+  t,g:=tiles[i],grid[i]
+  if a<=0||t<=0||g!=1+(a-1)/t||origin[i]<0||origin[i]>=a||shape[i]<=0||shape[i]>a-origin[i]{return fail("region bounds")}
+  if stride>math.MaxInt64/g{return fail("grid extent")}
+  step[i]=stride;stride*=g;end[i]=origin[i]+shape[i]
+  low[i]=origin[i]/t;high[i]=(end[i]-1)/t
+  k:=high[i]-low[i]+1;if count>maxParts/k{return fail("part budget")};count*=k
+ }
+ coordsPer:=int64(n)*3
+ if count>int64(math.MaxInt)||count>maxCoordinates/coordsPer||count>int64(math.MaxInt)/coordsPer{return fail("coordinate budget")}
+ out:=make([]FITSRegionTile,0,int(count));coords:=make([]int64,int(count*coordsPer));cur:=append([]int64(nil),low...)
+ for k:=int64(0);k<count;k++{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  base:=int(k*coordsPer);q:=FITSRegionTile{TileOffset:coords[base:base+n:base+n],RegionOffset:coords[base+n:base+2*n:base+2*n],Shape:coords[base+2*n:base+3*n:base+3*n]}
+  for i,c:=range cur{
+   q.Row+=c*step[i];start:=c*tiles[i];stop:=start+min(tiles[i],axes[i]-start)
+   l,r:=max(start,origin[i]),min(stop,end[i]);q.TileOffset[i]=l-start;q.RegionOffset[i]=l-origin[i];q.Shape[i]=r-l
+  }
+  out=append(out,q)
+  for i:=0;i<n;i++{if cur[i]<high[i]{cur[i]++;break};cur[i]=low[i]}
+ }
+ return out,nil
+}
