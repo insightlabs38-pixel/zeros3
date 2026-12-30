@@ -1,0 +1,74 @@
+// EncodeCompositeByteManifest uses an exact compact deterministic wire
+// representation. Legacy JSON remains readable and can still be explicitly
+// generated with json.Marshal when needed by an older reader.
+func EncodeCompositeByteManifest(m CompositeByteManifest) ([]byte,error) {
+ if m.Version!=1 || len(m.Sources)==0 || len(m.Spans)==0 {return nil,fmt.Errorf("composite layout: inventory")}
+ b:=[]byte("CBL1")
+ b=binary.AppendUvarint(b,uint64(len(m.Sources)))
+ b=binary.AppendUvarint(b,uint64(len(m.Spans)))
+ for _,q:=range m.Sources{
+  if q.Path=="" || !utf8.ValidString(q.Path) || q.Size<=0 || q.SHA==([32]byte{}) {return nil,fmt.Errorf("composite layout: source")}
+  switch q.Kind{
+  case "raw":if q.LayoutSHA!=([32]byte{}){return nil,fmt.Errorf("composite layout: raw identity")};b=append(b,0)
+  case "fasta":if q.LayoutSHA==([32]byte{}){return nil,fmt.Errorf("composite layout: FASTA identity")};b=append(b,1)
+  default:return nil,fmt.Errorf("composite layout: source kind")
+  }
+  b=binary.AppendUvarint(b,uint64(len(q.Path)));b=append(b,q.Path...)
+  b=binary.AppendUvarint(b,uint64(q.Size));b=append(b,q.SHA[:]...)
+  if q.Kind=="fasta"{b=append(b,q.LayoutSHA[:]...)}
+ }
+ for _,q:=range m.Spans{
+  if q.Source<0||q.Source>=len(m.Sources)||q.Offset<0||q.Length<=0||q.Offset>m.Sources[q.Source].Size||q.Length>m.Sources[q.Source].Size-q.Offset{return nil,fmt.Errorf("composite layout: span")}
+  b=binary.AppendUvarint(b,uint64(q.Source));b=binary.AppendUvarint(b,uint64(q.Offset));b=binary.AppendUvarint(b,uint64(q.Length))
+ }
+ // Every source has a positive extent and two digest arrays in JSON;
+ // CB layout is at most the compact path+digest/varint representation.
+ // Do not serialize a second full JSON copy just to compare.
+ return b,nil
+}
+type compositeLayoutCursor struct{b []byte;pos int}
+func(c *compositeLayoutCursor)take(n int)([]byte,error){
+ if n<0||n>len(c.b)-c.pos{return nil,fmt.Errorf("composite layout: truncated")}
+ p:=c.b[c.pos:c.pos+n];c.pos+=n;return p,nil
+}
+func(c *compositeLayoutCursor)u()(uint64,error){
+ v,n:=binary.Uvarint(c.b[c.pos:])
+ if n<=0{return 0,fmt.Errorf("composite layout: varint")}
+ var a [10]byte
+ if binary.PutUvarint(a[:],v)!=n{return 0,fmt.Errorf("composite layout: noncanonical varint")}
+ c.pos+=n;return v,nil
+}
+func decodeCompositeByteManifest(b []byte,l CompositeByteLimits)(m CompositeByteManifest,err error){
+ if !bytes.HasPrefix(b,[]byte("CBL1")){
+  dec:=json.NewDecoder(bytes.NewReader(b));dec.DisallowUnknownFields()
+  if err=dec.Decode(&m);err!=nil{return}
+  var extra any
+  if e:=dec.Decode(&extra);e!=io.EOF{return m,fmt.Errorf("composite bytes: manifest tail")}
+  return
+ }
+ c:=compositeLayoutCursor{b:b,pos:4};ns,e:=c.u();if e!=nil{return m,e};np,e:=c.u();if e!=nil{return m,e}
+ // Min one kind, 1-byte path length, at least one path byte, 1-byte
+ // size and 32-byte digest per source, 3 varints per span.
+ left:=uint64(len(b)-c.pos)
+ if ns==0||np==0||l.Sources<=0||l.Spans<=0||ns>uint64(l.Sources)||np>uint64(l.Spans)||ns>left/36||np>(left-ns*36)/3{return m,fmt.Errorf("composite layout: inventory")}
+ m.Version=1;m.Sources=make([]CompositeByteSource,0,int(ns));m.Spans=make([]CompositeByteSpan,0,int(np))
+ for i:=uint64(0);i<ns;i++{
+  k,e:=c.take(1);if e!=nil{return m,e}
+  q:=CompositeByteSource{}
+  switch k[0]{case 0:q.Kind="raw";case 1:q.Kind="fasta";default:return m,fmt.Errorf("composite layout: kind")}
+  n,e:=c.u();if e!=nil||n==0||n>uint64(len(b)-c.pos){return m,fmt.Errorf("composite layout: path extent")}
+  p,e:=c.take(int(n));if e!=nil||!utf8.Valid(p){return m,fmt.Errorf("composite layout: path")};q.Path=string(p)
+  size,e:=c.u();if e!=nil||size==0||size>math.MaxInt64{return m,fmt.Errorf("composite layout: source extent")};q.Size=int64(size)
+  d,e:=c.take(32);if e!=nil{return m,e};copy(q.SHA[:],d)
+  if q.Kind=="fasta"{d,e=c.take(32);if e!=nil{return m,e};copy(q.LayoutSHA[:],d)}
+  m.Sources=append(m.Sources,q)
+ }
+ for i:=uint64(0);i<np;i++{
+  k,e:=c.u();if e!=nil||k>=ns{return m,fmt.Errorf("composite layout: source ordinal")}
+  off,e:=c.u();if e!=nil||off>math.MaxInt64{return m,fmt.Errorf("composite layout: offset")}
+  n,e:=c.u();if e!=nil||n==0||n>math.MaxInt64{return m,fmt.Errorf("composite layout: length")}
+  m.Spans=append(m.Spans,CompositeByteSpan{Source:int(k),Offset:int64(off),Length:int64(n)})
+ }
+ if c.pos!=len(b){return m,fmt.Errorf("composite layout: tail")}
+ return m,nil
+}
