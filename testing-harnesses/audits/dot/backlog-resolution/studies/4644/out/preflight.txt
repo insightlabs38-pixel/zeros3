@@ -1,0 +1,8 @@
+=== RUN   TestBtrfsConvertedSparse4644
+    regression_test.go:12: actual converted sparse/shared extent full physical=212992 selected reads=19 selected physical=40960
+--- PASS: TestBtrfsConvertedSparse4644 (0.48s)
+=== RUN   TestBtrfsDataRange4635
+    prior_test.go:20: original Btrfs unique values=46 logical bytes=6817353 selected ranges=188 returned=6398 physical extent bytes=1683456 decoded extent bytes=13765766
+--- PASS: TestBtrfsDataRange4635 (0.29s)
+PASS
+ok  	command-line-arguments	0.782s

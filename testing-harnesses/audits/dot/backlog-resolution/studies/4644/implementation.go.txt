@@ -1,0 +1,9 @@
+// readVerifiedSectors checks only selected raw sectors or all compressed
+// extent sectors. Inline data remains authenticated by its metadata node.
+func(v *BtrfsDataView)readVerifiedSectors(a *btrfsPhysicalReader,logical,n uint64)([]byte,error){
+ d:=v.directory;sector:=uint64(d.SectorSize);if n==0||n%sector!=0||logical%sector!=0||n>uint64(math.MaxInt){return nil,fmt.Errorf("Btrfs data: raw sector geometry")}
+ copies,e:=BtrfsPhysicalMap(d,logical,n);if e!=nil{return nil,e};var raw []byte
+ for j,p:=range copies{z,e:=a.at(int64(p),int64(n));if e!=nil{return nil,e};if j==0{raw=z}else if !bytes.Equal(raw,z){return nil,fmt.Errorf("Btrfs data: mirror mismatch")}}
+ for j:=uint64(0);j<n;j+=sector{sum,ok:=v.sums[logical+j];if !ok{return nil,fmt.Errorf("Btrfs data: missing sector checksum")};part:=raw[j:j+sector];if d.ChecksumType==0{if len(sum)!=4||binary.LittleEndian.Uint32(sum)!=crc32.Checksum(part,btrfsPhysicalCRC){return nil,fmt.Errorf("Btrfs data: sector checksum")}}else{h:=sha256.Sum256(part);if !bytes.Equal(sum,h[:]){return nil,fmt.Errorf("Btrfs data: sector checksum")}}}
+ return raw,nil
+}

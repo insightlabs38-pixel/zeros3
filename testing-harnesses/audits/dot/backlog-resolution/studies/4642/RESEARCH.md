@@ -1,0 +1,2 @@
+# Original/converted and rollback external reference
+All three named original ext4 and Btrfs output files exact. The official Btrfs restore retained three sectors of sparse-file allocation (12,288 bytes); debugfs dump materialized the logical 32 MiB. A separate converted-image scratch copy was rolled back and passed read-only ext4 check and all named file hashes. Raw rollback image SHA differs from original, so logical restoration is not a byte-identical whole-image guarantee.

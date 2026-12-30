@@ -1,0 +1,9 @@
+=== RUN   TestBtrfsConvertedSparse4644
+    regression_test.go:6: Btrfs physical: single-device superblock profile
+--- FAIL: TestBtrfsConvertedSparse4644 (1.71s)
+=== RUN   TestBtrfsDataRange4635
+    prior_test.go:20: original Btrfs unique values=46 logical bytes=6817353 selected ranges=188 returned=6398 physical extent bytes=1683456 decoded extent bytes=13765766
+--- PASS: TestBtrfsDataRange4635 (0.76s)
+FAIL
+FAIL	command-line-arguments	2.939s
+FAIL
