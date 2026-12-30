@@ -6909,3 +6909,13 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T2045Z: 4820/4821 exact native FSM threshold selection extracted0 and proof input counts; queue2045. 2040 publication ad6f276df5f49c0b3a4e1d86971747ff0704943b verification pending.
 
 - 2026-12-30T2047Z: verified2040 ad6f276df5f49c0b3a4e1d86971747ff0704943b 43/43 branch identical,962 accepted. Live4817–4824 actual FSM SELECT and control identity native extracted0; queue2047. No cumulative.
+
+- 2026-12-30T2049Z: #963 native4667 all0 finalf8a0520bdd7e4bcfa87d6ab0a79de37e5c08a550 SHA f13bf12460cda9cf53dfc0ff6d600f3ca8156e92c1ea7ba063aa8c557bceb5b9, actual2 OpenZFS streams972 records, pending next publication. 2047 snapshot in upload.
+
+- 2026-12-30T2050Z: 4825–4827 actual original relmapper local/shared changes native extracted0 direct full pending. #963 native4667 ready for next checkpoint after2047. Queue2050.
+
+- 2026-12-30T2052Z: 4828–4830 actual mapped catalog capture proof extracted0 3 checkpoints12 forks57 pages. #963 native4667 ready;2047 commit3ada45e9e6b76b1bd6fd701fd5d5440277fe189e verification pending, next package2052.
+
+- Actual clock reconciliation 2026-12-30T2043Z: recent checkpoint names T2040/T2047/T2052 are monotonically assigned staging labels, not verified wall-clock timestamps. Actual branch publication and verification times are the authoritative connector receipts.
+
+- 2047 staging checkpoint verified 3ada45e9e6b76b1bd6fd701fd5d5440277fe189e,75/75 branch identical,962 accepted. Next #963.

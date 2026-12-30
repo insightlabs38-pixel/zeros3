@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "9ae4369ddd9f9da9f8699bafd296429498d8dd167289e5afade84d7b9348f088"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,43 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// ZFSSendDirectory is a source-bound physical record receipt for the
++// observed OpenZFS standalone/compound stream layouts. It validates original
++// Fletcher-4 chains, record boundaries and typed raw payload identity,
++// without decrypting, receiving or resolving external data.
++type ZFSSendRecord struct{
++ Type,Declared uint32
++ Offset,PayloadOffset,PayloadBytes int64
++ HeaderSHA,PayloadSHA [32]byte
++ RecordChecksumPresent bool
++ HeaderType,Features,ToGUID,FromGUID,Object,FileOffset,Logical,RefGUID,RefObject,RefOffset,CompressedSize uint64
++ ChecksumType,Flags,Compression byte
++ KeySHA [32]byte
++ Crypto [36]byte
++ Name []byte
++ EndChecksum [4]uint64
++}
++type ZFSSendDirectory struct{SourceSHA [32]byte;SourceBytes,PayloadBytes int64;BigEndian bool;Records []ZFSSendRecord}
++type zfsSendFletcher [4]uint64
++func(c *zfsSendFletcher)add(p []byte,order binary.ByteOrder){for i:=0;i<len(p);i+=4{c[0]+=uint64(order.Uint32(p[i:]));c[1]+=c[0];c[2]+=c[1];c[3]+=c[2]}}
++func zfsSendChecksum(p []byte,order binary.ByteOrder)(c zfsSendFletcher){for i:=range c{c[i]=order.Uint64(p[8*i:])};return}
++func BuildZFSSendDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxPayload int64,maxRecords int)(*ZFSSendDirectory,error){
++ fail:=func(msg string)(*ZFSSendDirectory,error){return nil,fmt.Errorf("ZFS send: %s",msg)};const magic uint64=0x2f5bacbac
++ if size<312||size>maxSource||maxPayload<0||maxRecords<=0||expected==([32]byte{}){return fail("source or budget")};at:=int64(0);source:=sha256.New();read:=func(p []byte)error{if e:=ctx.Err();e!=nil{return e};if int64(len(p))>size-at{return io.ErrUnexpectedEOF};n,e:=r.ReadAt(p,at);if e!=nil&&e!=io.EOF{return e};if n!=len(p){return io.ErrUnexpectedEOF};source.Write(p);at+=int64(n);return nil}
++ d:=&ZFSSendDirectory{SourceSHA:expected,SourceBytes:size};var order binary.ByteOrder=binary.LittleEndian;var state zfsSendFletcher;active,compound,closed:=false,false,false;var h [312]byte;buf:=make([]byte,32768)
++ for at<size{if len(d.Records)>=maxRecords||closed{return fail("record/trailing budget")};off:=at;if e:=read(h[:]);e!=nil{return nil,e};if off==0{if binary.LittleEndian.Uint64(h[8:])!=magic{if binary.BigEndian.Uint64(h[8:])!=magic{return fail("stream magic")};order=binary.BigEndian;d.BigEndian=true}}
++  u:=func(p int)uint64{return order.Uint64(h[p:])};u32:=func(p int)uint32{return order.Uint32(h[p:])};typ,declared:=u32(0),u32(4);pre:=state;state.add(h[:280],order);stored:=zfsSendChecksum(h[280:],order);present:=typ!=0&&stored!=(zfsSendFletcher{});if present&&stored!=state{return fail("record Fletcher4")};if typ!=0&&typ!=5&&!present{return fail("missing record checksum in supported profile")};state.add(h[280:],order)
++  v:=ZFSSendRecord{Type:typ,Declared:declared,Offset:off,PayloadOffset:at,HeaderSHA:sha256.Sum256(h[:]),RecordChecksumPresent:present};var n uint64
++  switch typ{
++  case 0:if active||u(8)!=magic{return fail("BEGIN boundary")};version:=u(16);v.HeaderType,v.Features=version&3,(version>>2)&((uint64(1)<<56)-1);if v.HeaderType!=1&&v.HeaderType!=2||v.HeaderType==2&&(off!=0||compound){return fail("header profile")};if v.HeaderType==2{compound=true};active=true;v.ToGUID,v.FromGUID=u(40),u(48);end:=bytes.IndexByte(h[56:],0);if end<0{return fail("name extent")};v.Name=append([]byte(nil),h[56:56+end]...);n=uint64(declared)
++  case 1:if !active{return fail("object outside stream")};n=uint64(u32(36));if n==0{n=(uint64(u32(28))+7)&^uint64(7)};v.Object,v.ToGUID=u(8),u(40)
++  case 2,4,9:if !active{return fail("metadata outside stream")}
++  case 3:if !active{return fail("write outside stream")};v.Object,v.FileOffset,v.Logical,v.ToGUID=u(8),u(24),u(32),u(40);v.ChecksumType,v.Flags,v.Compression=h[48],h[49],h[50];v.KeySHA=sha256.Sum256(h[56:96]);v.CompressedSize=u(96);copy(v.Crypto[:],h[104:140]);n=v.Logical;if v.Compression!=0{n=v.CompressedSize}
++  case 6:if !active{return fail("reference outside stream")};v.Object,v.FileOffset,v.Logical,v.ToGUID=u(8),u(16),u(24),u(32);v.RefGUID,v.RefObject,v.RefOffset=u(40),u(48),u(56);v.ChecksumType,v.Flags=h[64],h[65];v.KeySHA=sha256.Sum256(h[72:112])
++  case 5:want:=zfsSendChecksum(h[8:],order);if want!=pre{return fail("END Fletcher4")};v.EndChecksum=[4]uint64(want);v.ToGUID=u(40);if !active{if !compound||pre!=(zfsSendFletcher{})||at!=size{return fail("compound END boundary")};closed=true}else{active=false};state=zfsSendFletcher{}
++  default:return fail("unsupported record type")
++  };if n>uint64(maxPayload)||n>uint64(size-at)||n%4!=0{return fail("payload extent")};v.PayloadBytes=int64(n);hash:=sha256.New();for left:=int64(n);left>0;{p:=buf[:min(left,int64(len(buf)))];if e:=read(p);e!=nil{return nil,e};hash.Write(p);state.add(p,order);left-=int64(len(p))};copy(v.PayloadSHA[:],hash.Sum(nil));d.PayloadBytes+=int64(n);d.Records=append(d.Records,v)
++ }
++ var proof [32]byte;copy(proof[:],source.Sum(nil));if proof!=expected||active||compound&&!closed||state!=(zfsSendFletcher{})||int64(len(d.Records))*312+d.PayloadBytes!=size{return fail("complete source proof")};return d,nil
++}

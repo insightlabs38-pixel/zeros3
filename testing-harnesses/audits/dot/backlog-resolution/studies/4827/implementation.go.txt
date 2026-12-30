@@ -1,0 +1,16 @@
+// PostgresRelationMap binds a PostgreSQL 17 pg_filenode.map original to an
+// explicit caller-supplied scope (database OID 0 is the global map). The
+// map itself does not encode that scope or identify the cluster; these
+// are capture metadata, not inferred from matching file contents.
+type PostgresMappedRelation struct{OID,Filenode uint32}
+type PostgresRelationMap struct{SourceSHA [32]byte;Database,CRC uint32;Entries []PostgresMappedRelation}
+func ReadPostgresRelationMap(ctx context.Context,r io.ReaderAt,size int64,id [32]byte,database uint32,maxPhysical int64)(*PostgresRelationMap,error){
+ bad:=func(msg string)(*PostgresRelationMap,error){return nil,fmt.Errorf("PostgreSQL relation map: %s",msg)}
+ if ctx==nil||r==nil||size!=524||size>maxPhysical||id==([32]byte{}){return bad("source or budget")};if e:=ctx.Err();e!=nil{return nil,e}
+ var p [524]byte;n,e:=r.ReadAt(p[:],0);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p)||sha256.Sum256(p[:])!=id{return bad("source identity")}
+ o:=binary.LittleEndian;count:=o.Uint32(p[4:]);crc:=o.Uint32(p[520:]);if o.Uint32(p[:4])!=0x592717||count>64||crc32.Checksum(p[:520],crc32.MakeTable(crc32.Castagnoli))!=crc{return bad("map geometry or checksum")}
+ out:=&PostgresRelationMap{SourceSHA:id,Database:database,CRC:crc,Entries:make([]PostgresMappedRelation,0,int(count))};seen:=make(map[uint32]struct{},int(count))
+ for i:=uint32(0);i<count;i++{at:=8+8*i;x:=PostgresMappedRelation{OID:o.Uint32(p[at:]),Filenode:o.Uint32(p[at+4:])};if x.OID==0||x.Filenode==0{return bad("invalid relation identity")};if _,ok:=seen[x.OID];ok{return bad("duplicate relation identity")};seen[x.OID]=struct{}{};out.Entries=append(out.Entries,x)}
+ return out,nil
+}
+func ResolvePostgresMappedRelation(d *PostgresRelationMap,database,oid uint32)(PostgresMappedRelation,bool){if d==nil||d.Database!=database||oid==0{return PostgresMappedRelation{},false};for _,x:=range d.Entries{if x.OID==oid{return x,true}};return PostgresMappedRelation{},false}
