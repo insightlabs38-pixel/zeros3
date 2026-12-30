@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4326/reference.py", line 52, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/tmp/zs-resume/studies/4326/reference.py", line 37, in main
+    q=oracle[i];assert r['sid']==q['SID'] and r['size']==q['RecordLength'] and r['flags']==q['Flags']['RawUInt8'] and r['encoding']==q['EncodingFormat'] and r['samples']==q['SampleCount'] and r['crc']==int(q['CRC'],16) and r['pub']==q['PublicationVersion'] and r['extraBytes']==q['ExtraLength'] and r['payloadBytes']==q['DataLength'] and r['rate']==q['SampleRate']
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
