@@ -1,0 +1,37 @@
+// JPEG2000TileCodestream is a raw single-tile derivative retaining the
+// original compressed tile-part payload. The crop origin is relative to
+// the original image; absolute grid coordinates in SIZ are preserved.
+// JP2 color profile boxes and external clinical metadata are not inferred.
+type JPEG2000TileCodestream struct{ Bytes []byte; X,Y,Width,Height int64; SourcePartSHA [][32]byte }
+// TileCodestream builds a self-contained raw codestream for one independently
+// coded tile, with verified original main header and selected tile parts.
+// Tile-dependent packed header/index extensions are rejected rather than
+// pretending that the original global indexing still applies.
+func(v *JPEG2000PhysicalView) TileCodestream(ctx context.Context,tile int,maxOutput int64)(JPEG2000TileCodestream,error){
+ fail:=func(s string)(JPEG2000TileCodestream,error){return JPEG2000TileCodestream{},fmt.Errorf("J2K tile view: %s",s)}
+ if e:=ctx.Err();e!=nil{return JPEG2000TileCodestream{},e}
+ v.mu.RLock();defer v.mu.RUnlock();if v.closed||maxOutput<0{return fail("closed or output budget")}
+ q:=v.stream;g:=q.Size;if tile<0||int64(tile)>=g.Grid[0]*g.Grid[1]||len(q.Parts)==0||len(q.Main)==0||q.Main[0].Marker!=0x51{return fail("tile or main header")}
+ // Main and local component/header coding options remain exact; reject
+ // extensions whose global tile/packet index semantics have not been qualified.
+ allowed:=func(code int)bool{switch code{case 0x51,0x52,0x53,0x5c,0x5d,0x5e,0x64:return true};return false}
+ for _,m:=range q.Main{if !allowed(m.Marker){return fail("unsupported global marker")}}
+ mainBytes:=q.Parts[0].Offset-q.Offset
+ if mainBytes<=0||mainBytes>v.lim.VerifyBytes||mainBytes>maxOutput-2||mainBytes>int64(math.MaxInt){return fail("main header budget")}
+ total:=mainBytes+2;parts:=make([]JPEG2000TilePart,0,1)
+ for _,p:=range q.Parts{if p.Tile!=tile{continue};if p.Length>maxOutput-total||p.Length>v.lim.VerifyBytes||p.Length<12{return fail("selected tile part budget")};for _,m:=range p.Markers{if !allowed(m.Marker)||m.Marker==0x51{return fail("unsupported tile marker")}};total+=p.Length;parts=append(parts,p)}
+ if len(parts)==0||total>int64(math.MaxInt){return fail("selected tile extent")}
+ tx,ty:=int64(tile)%g.Grid[0],int64(tile)/g.Grid[0];cx,cy:=g.TileXOrigin+tx*g.TileWidth,g.TileYOrigin+ty*g.TileHeight
+ x,y:=max(cx,g.XOrigin),max(cy,g.YOrigin);X,Y:=min(cx+g.TileWidth,g.XSize),min(cy+g.TileHeight,g.YSize)
+ if X<=x||Y<=y{return fail("empty tile")}
+ out:=JPEG2000TileCodestream{Bytes:make([]byte,int(total)),X:x-g.XOrigin,Y:y-g.YOrigin,Width:X-x,Height:Y-y,SourcePartSHA:make([][32]byte,0,len(parts))}
+ if e:=j2kPhysicalRead(ctx,v.source,out.Bytes[:int(mainBytes)],q.Offset);e!=nil{return JPEG2000TileCodestream{},e};if sha256.Sum256(out.Bytes[:int(mainBytes)])!=q.MainSHA{return fail("main identity")}
+ start:=q.Main[0].Offset-q.Offset+6;if start<0||start+32>mainBytes{return fail("SIZ extent")}
+ for i,n:=range []int64{X,Y,x,y,g.TileWidth,g.TileHeight,cx,cy}{if n<0||n>math.MaxUint32{return fail("tile coordinate extent")};binary.BigEndian.PutUint32(out.Bytes[int(start)+4*i:],uint32(n))}
+ at:=mainBytes
+ for i,p:=range parts{
+  if e:=ctx.Err();e!=nil{return JPEG2000TileCodestream{},e};b:=out.Bytes[at:at+p.Length];if e:=j2kPhysicalRead(ctx,v.source,b,p.Offset);e!=nil{return JPEG2000TileCodestream{},e};if sha256.Sum256(b)!=p.SHA||binary.BigEndian.Uint16(b[:2])!=0xff90{return fail("tile-part identity")}
+  if p.Psot==0&&i!=len(parts)-1{return fail("terminal tile-part")};binary.BigEndian.PutUint16(b[4:6],0);out.SourcePartSHA=append(out.SourcePartSHA,p.SHA);at+=p.Length
+ }
+ binary.BigEndian.PutUint16(out.Bytes[at:at+2],0xffd9);return out,nil
+}

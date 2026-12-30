@@ -1,0 +1,2 @@
+# Actual explicitly declared JPEG2000 SOP/EPH packet physical boundary
+Ten genuine source-derived FFmpeg tiled original/valid variant codestreams with both SOP and EPH declared by COD,1392 exact physical packets458,568 original packet bytes. Verify SOP length and sequence, packet header/body spans and marker-safe byte stuffing, exact complete tile payload reconstruction. Sources without declared marker framing remain opaque at packet level; no arbitrary magic scan or codeblock semantics. Primary ITU-T T.800 JPEG2000 core coding system.

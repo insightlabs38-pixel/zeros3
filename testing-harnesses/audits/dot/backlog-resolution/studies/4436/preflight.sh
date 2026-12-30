@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /tmp/zs-resume
+base=/workspace/scratch/59970b1bf780
+export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp" ZS4424_INPUT="$base/zs-j2k4424" ZS4425_INPUT="$base/zs-j2k4425" ZS4426_INPUT="$base/zs-j2k4426" ZS4428_INPUT="$base/zs-j2k4428" GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS=2
+w=$(mktemp -d "$TMPDIR/j2k4436.XXXXXX");trap 'rm -rf "$w"' EXIT
+{ echo 'package main';echo 'import("bytes";"context";"crypto/sha256";"fmt";"io";"math";"hash";"sync";"encoding/binary";"bufio")';cat studies/4429/implementation.go.txt studies/4436/implementation.go.txt studies/4179/preflight-stub.go.txt; } > "$w/j2k.go"
+cp studies/4436/regression_test.go "$w/"
+set +e
+(cd "$w";go test -v j2k.go regression_test.go) >studies/4436/out/preflight.txt 2>studies/4436/out/preflight-error.txt
+x=$?;set -e;echo "$x" >studies/4436/out/preflight.exit;exit "$x"

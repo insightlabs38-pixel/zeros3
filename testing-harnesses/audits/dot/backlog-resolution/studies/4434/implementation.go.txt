@@ -1,0 +1,7 @@
+// TileCodestream is the compatible single-tile convenience view. Grid
+// coordinates and tile-part numbering are delegated to the shared exact
+// tile-grid derivative implementation.
+func(v *JPEG2000PhysicalView) TileCodestream(ctx context.Context,tile int,maxOutput int64)(JPEG2000TileCodestream,error){
+ g:=v.stream.Size.Grid;if g[0]<=0||tile<0||int64(tile)>=g[0]*g[1]{return JPEG2000TileCodestream{},fmt.Errorf("J2K tile view: tile bounds")}
+ x,y:=int64(tile)%g[0],int64(tile)/g[0];return v.TileGridCodestream(ctx,x,y,x+1,y+1,maxOutput)
+}
