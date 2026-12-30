@@ -1,0 +1,276 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5f66db338a5bace54f692035822911d15ddf3ae9478858bfded10d04047664ee"
++const rgProducerSource = "446e78104da556ebef45032ee8c9d62c5fe43296d1757e7b759e713cc1d971f8"
+ 
+ // END rgProducerSource
+ 
+@@ -343326,3 +343326,264 @@
+ 	}
+ 	return FASTAFileImportReceipt{Root: root, CatalogPath: catalogPath, CatalogSHA: sha256.Sum256(b), Entries: catalog.Entries}, nil
+ }
++
++// CompositeByteSource describes one typed immutable FileTree source.
++// Raw uses Path as a regular file; FASTA uses Path as a source-layout file.
++// Both bind independently expected original byte size and SHA.
++type CompositeByteSource struct {
++	Kind, Path     string
++	Size           int64
++	SHA, LayoutSHA [32]byte
++}
++type CompositeByteSpan struct {
++	Source         int
++	Offset, Length int64
++}
++type CompositeByteManifest struct {
++	Version int
++	Sources []CompositeByteSource
++	Spans   []CompositeByteSpan
++}
++type CompositeByteLimits struct {
++	OutputBytes, ManifestBytes, TotalSourceBytes  int64
++	Sources, Spans                                int
++	TotalFASTAEncodedBytes, TotalFASTALayoutBytes int64
++	TotalFASTAExceptions                          int
++	FASTA                                         FASTAFileViewLimits
++}
++type compositeByteExtent struct {
++	lo, hi, off int64
++	source      int
++}
++type CompositeByteView struct {
++	mu      sync.RWMutex
++	tree    *FileTreeReader
++	sources []io.ReaderAt
++	fasta   []*FASTAFileView
++	spans   []compositeByteExtent
++	size    int64
++	closed  bool
++}
++
++// FileTreeOpenCompositeBytes verifies the explicit layout, source identities
++// and every output byte before making a pinned random-access view available.
++// Sources are admitted only from the same immutable native generation.
++func (s *Store) FileTreeOpenCompositeBytes(ctx context.Context, id string, gen uint64, path string, root, manifestSHA, outputSHA [32]byte, outputSize int64, lim CompositeByteLimits) (v *CompositeByteView, err error) {
++	fail := func(msg string) (*CompositeByteView, error) { return nil, fmt.Errorf("composite bytes: %s", msg) }
++	if gen == 0 || root == ([32]byte{}) || manifestSHA == ([32]byte{}) || outputSHA == ([32]byte{}) || outputSize <= 0 || outputSize > lim.OutputBytes || lim.ManifestBytes <= 0 || lim.TotalSourceBytes <= 0 || lim.Sources <= 0 || lim.Spans <= 0 || lim.TotalFASTAEncodedBytes < 0 || lim.TotalFASTALayoutBytes < 0 || lim.TotalFASTAExceptions < 0 {
++		return fail("identities or bounds")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	view := &CompositeByteView{tree: rd, size: outputSize}
++	defer func() {
++		if err != nil {
++			view.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root commitment")
++	}
++	f, e := rd.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if f.Info.Size <= 0 || f.Info.Size > lim.ManifestBytes || f.Info.Size > int64(math.MaxInt) {
++		return fail("manifest extent")
++	}
++	b, e := io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(b)) != f.Info.Size || sha256.Sum256(b) != manifestSHA {
++		return fail("manifest identity")
++	}
++	var m CompositeByteManifest
++	dec := json.NewDecoder(bytes.NewReader(b))
++	dec.DisallowUnknownFields()
++	if e = dec.Decode(&m); e != nil {
++		return nil, e
++	}
++	var extra any
++	if e = dec.Decode(&extra); e != io.EOF {
++		return fail("manifest tail")
++	}
++	if m.Version != 1 || len(m.Sources) == 0 || len(m.Sources) > lim.Sources || len(m.Spans) == 0 || len(m.Spans) > lim.Spans {
++		return fail("manifest version or inventory")
++	}
++	var totalSources, total int64
++	used := make([]bool, len(m.Sources))
++	for _, q := range m.Sources {
++		if q.Path == "" || q.Size <= 0 || q.Size > lim.TotalSourceBytes-totalSources || q.SHA == ([32]byte{}) {
++			return fail("source declaration")
++		}
++		switch q.Kind {
++		case "raw":
++			if q.LayoutSHA != ([32]byte{}) {
++				return fail("raw layout identity")
++			}
++		case "fasta":
++			if q.LayoutSHA == ([32]byte{}) {
++				return fail("FASTA layout identity")
++			}
++		default:
++			return fail("source kind")
++		}
++		totalSources += q.Size
++	}
++	for _, q := range m.Spans {
++		if q.Source < 0 || q.Source >= len(m.Sources) || q.Offset < 0 || q.Length <= 0 || q.Offset > m.Sources[q.Source].Size || q.Length > m.Sources[q.Source].Size-q.Offset || q.Length > outputSize-total {
++			return fail("span extent")
++		}
++		used[q.Source] = true
++		view.spans = append(view.spans, compositeByteExtent{lo: total, hi: total + q.Length, off: q.Offset, source: q.Source})
++		total += q.Length
++	}
++	if total != outputSize {
++		return fail("output extent")
++	}
++	var encoded, layoutBytes int64
++	exceptions := 0
++	for i, q := range m.Sources {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		if !used[i] {
++			return fail("unused source")
++		}
++		var source io.ReaderAt
++		switch q.Kind {
++		case "raw":
++			r, e := rd.Open(q.Path)
++			if e != nil {
++				return nil, e
++			}
++			if r.Info.Size != q.Size {
++				return fail("raw source extent")
++			}
++			if e = fastaViewWire(ctx, r, q.SHA); e != nil {
++				return nil, e
++			}
++			source = r
++		case "fasta":
++			layout, e := rd.Open(q.Path)
++			if e != nil {
++				return nil, e
++			}
++			if layout.Info.Size <= 0 || layout.Info.Size > lim.TotalFASTALayoutBytes-layoutBytes {
++				return fail("aggregate FASTA layout bound")
++			}
++			l := lim.FASTA
++			l.FileBytes = min(l.FileBytes, q.Size)
++			l.LayoutBytes = min(l.LayoutBytes, lim.TotalFASTALayoutBytes-layoutBytes)
++			l.TotalEncodedBytes = min(l.TotalEncodedBytes, lim.TotalFASTAEncodedBytes-encoded)
++			l.TotalExceptions = min(l.TotalExceptions, lim.TotalFASTAExceptions-exceptions)
++			r, e := s.FileTreeOpenFASTAFile(ctx, id, gen, q.Path, root, q.LayoutSHA, q.SHA, q.Size, l)
++			if e != nil {
++				return nil, e
++			}
++			view.fasta = append(view.fasta, r)
++			source = r
++			layoutBytes += layout.Info.Size
++			for _, row := range r.records {
++				encoded += row.core.Info.Size
++				if row.caseFile != nil {
++					encoded += row.caseFile.Info.Size
++				}
++				exceptions += len(row.exceptions)
++			}
++		}
++		view.sources = append(view.sources, source)
++	}
++	h := sha256.New()
++	scratch := make([]byte, 65536)
++	for off := int64(0); off < view.size; {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		p := scratch[:min(int64(len(scratch)), view.size-off)]
++		n, e := view.readAt(p, off)
++		if e != nil || n != len(p) {
++			if e == nil {
++				e = io.ErrUnexpectedEOF
++			}
++			return nil, e
++		}
++		h.Write(p)
++		off += int64(n)
++	}
++	var got [32]byte
++	copy(got[:], h.Sum(nil))
++	if got != outputSHA {
++		return fail("output identity")
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	return view, nil
++}
++func (v *CompositeByteView) Size() int64 { return v.size }
++func (v *CompositeByteView) readAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, fmt.Errorf("composite bytes: negative offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= v.size {
++		return 0, io.EOF
++	}
++	want := min(int64(len(p)), v.size-off)
++	i := sort.Search(len(v.spans), func(i int) bool { return v.spans[i].hi > off })
++	n := 0
++	for int64(n) < want {
++		if i >= len(v.spans) {
++			return n, io.ErrUnexpectedEOF
++		}
++		x := v.spans[i]
++		at := off + int64(n) - x.lo
++		k := min(want-int64(n), x.hi-x.lo-at)
++		q := p[n : n+int(k)]
++		if e := fastaViewRead(v.sources[x.source], q, x.off+at); e != nil {
++			return n, e
++		}
++		n += len(q)
++		i++
++	}
++	if n < len(p) {
++		return n, io.EOF
++	}
++	return n, nil
++}
++func (v *CompositeByteView) ReadAt(p []byte, off int64) (int, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed {
++		return 0, fmt.Errorf("composite bytes: closed")
++	}
++	return v.readAt(p, off)
++}
++func (v *CompositeByteView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	var err error
++	for _, r := range v.fasta {
++		if e := r.Close(); e != nil && err == nil {
++			err = e
++		}
++	}
++	if e := v.tree.Close(); e != nil && err == nil {
++		err = e
++	}
++	v.fasta = nil
++	v.sources = nil
++	v.spans = nil
++	v.tree = nil
++	return err
++}

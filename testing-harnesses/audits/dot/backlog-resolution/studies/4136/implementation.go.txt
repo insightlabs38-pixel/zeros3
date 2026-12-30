@@ -1,0 +1,173 @@
+
+// EncodeFASTAFileLayout emits the compact FAL2 representation when each
+// source is named by its exact wire digest (the native importer convention).
+// Other explicit source paths continue to use the existing JSON layout.
+func EncodeFASTAFileLayout(layout FASTAFileLayout) ([]byte, error) {
+	if layout.Version != 1 || len(layout.Records) == 0 {
+		return nil, fmt.Errorf("FASTA layout: version or records")
+	}
+	for _, r := range layout.Records {
+		if r.CorePath != fmt.Sprintf("/core-%x", r.CoreWireSHA) ||
+			r.CasePath != "" && r.CasePath != fmt.Sprintf("/case-%x", r.CaseWireSHA) {
+			return json.Marshal(layout)
+		}
+	}
+	b := append([]byte("FAL2"), binary.AppendUvarint(nil, uint64(len(layout.Records)))...)
+	for _, r := range layout.Records {
+		if len(r.Header) == 0 || r.CoreWireSHA == ([32]byte{}) || r.CanonicalSHA == ([32]byte{}) || r.OriginalSHA == ([32]byte{}) {
+			return nil, fmt.Errorf("FASTA layout: record identity")
+		}
+		b = binary.AppendUvarint(b, uint64(len(r.Header)))
+		b = append(b, r.Header...)
+		b = append(b, r.CoreWireSHA[:]...)
+		b = append(b, r.CanonicalSHA[:]...)
+		if r.CasePath == "" {
+			if r.CaseWireSHA != ([32]byte{}) || r.OriginalSHA != r.CanonicalSHA {
+				return nil, fmt.Errorf("FASTA layout: no-case identity")
+			}
+			b = append(b, 0)
+		} else {
+			if r.CaseWireSHA == ([32]byte{}) {
+				return nil, fmt.Errorf("FASTA layout: case identity")
+			}
+			b = append(b, 1)
+			b = append(b, r.CaseWireSHA[:]...)
+			b = append(b, r.OriginalSHA[:]...)
+		}
+		b = binary.AppendUvarint(b, uint64(len(r.Runs)))
+		for _, q := range r.Runs {
+			if q.LineBytes < 0 || q.Count <= 0 {
+				return nil, fmt.Errorf("FASTA layout: run geometry")
+			}
+			b = binary.AppendUvarint(b, uint64(q.LineBytes))
+			b = binary.AppendUvarint(b, uint64(q.Count))
+			switch q.Ending {
+			case "":
+				b = append(b, 0)
+			case "\n":
+				b = append(b, 1)
+			case "\r":
+				b = append(b, 2)
+			case "\r\n":
+				b = append(b, 3)
+			default:
+				return nil, fmt.Errorf("FASTA layout: line ending")
+			}
+		}
+	}
+	return b, nil
+}
+
+// decodeFASTAFileLayout preserves old JSON semantics, and for FAL2 validates
+// actual encoded geometry before allocating a directory. The caller still
+// verifies all source record and whole file identities.
+func decodeFASTAFileLayout(b []byte, maxRecords, maxRuns int) (out FASTAFileLayout, err error) {
+	fail := func(msg string) (FASTAFileLayout, error) {
+		return FASTAFileLayout{}, fmt.Errorf("FASTA layout: %s", msg)
+	}
+	if maxRecords <= 0 || maxRuns <= 0 {
+		return fail("bounds")
+	}
+	if len(b) < 4 || string(b[:4]) != "FAL2" {
+		d := json.NewDecoder(bytes.NewReader(b))
+		d.DisallowUnknownFields()
+		if e := d.Decode(&out); e != nil {
+			return out, e
+		}
+		var extra any
+		if e := d.Decode(&extra); e != io.EOF {
+			return fail("tail")
+		}
+		return out, nil
+	}
+	p := 4
+	read := func() (uint64, error) {
+		v, n := binary.Uvarint(b[p:])
+		if n <= 0 || n != fastaRecordVarSize(v) {
+			return 0, fmt.Errorf("FASTA layout: varint")
+		}
+		p += n
+		return v, nil
+	}
+	take := func(n int) ([]byte, error) {
+		if n < 0 || n > len(b)-p {
+			return nil, io.ErrUnexpectedEOF
+		}
+		v := b[p : p+n]
+		p += n
+		return v, nil
+	}
+	n, e := read()
+	if e != nil || n == 0 || n > uint64(maxRecords) || n > uint64((len(b)-p)/67) {
+		return fail("record count")
+	}
+	out.Version = 1
+	out.Records = make([]FASTAFileRecordLayout, 0, int(n))
+	runs := 0
+	for i := uint64(0); i < n; i++ {
+		h, e := read()
+		if e != nil || h == 0 || h > uint64(len(b)-p) {
+			return fail("header extent")
+		}
+		header, e := take(int(h))
+		if e != nil {
+			return out, e
+		}
+		r := FASTAFileRecordLayout{Header: bytes.Clone(header)}
+		fields, e := take(65)
+		if e != nil {
+			return out, e
+		}
+		copy(r.CoreWireSHA[:], fields[:32])
+		copy(r.CanonicalSHA[:], fields[32:64])
+		if r.CoreWireSHA == ([32]byte{}) || r.CanonicalSHA == ([32]byte{}) {
+			return fail("record digest")
+		}
+		r.CorePath = fmt.Sprintf("/core-%x", r.CoreWireSHA)
+		switch fields[64] {
+		case 0:
+			r.OriginalSHA = r.CanonicalSHA
+		case 1:
+			v, e := take(64)
+			if e != nil {
+				return out, e
+			}
+			copy(r.CaseWireSHA[:], v[:32])
+			copy(r.OriginalSHA[:], v[32:])
+			if r.CaseWireSHA == ([32]byte{}) || r.OriginalSHA == ([32]byte{}) {
+				return fail("case digest")
+			}
+			r.CasePath = fmt.Sprintf("/case-%x", r.CaseWireSHA)
+		default:
+			return fail("case flag")
+		}
+		k, e := read()
+		if e != nil || k > uint64(maxRuns-runs) || k > uint64((len(b)-p)/3) {
+			return fail("run count")
+		}
+		runs += int(k)
+		if k > 0 {
+			r.Runs = make([]FASTAFileLineRun, 0, int(k))
+		}
+		for j := uint64(0); j < k; j++ {
+			l, e := read()
+			if e != nil || l > math.MaxInt64 {
+				return fail("line width")
+			}
+			count, e := read()
+			if e != nil || count == 0 || count > math.MaxInt64 {
+				return fail("line count")
+			}
+			end, e := take(1)
+			if e != nil || end[0] > 3 {
+				return fail("line ending")
+			}
+			r.Runs = append(r.Runs, FASTAFileLineRun{int64(l), int64(count), []string{"", "\n", "\r", "\r\n"}[end[0]]})
+		}
+		out.Records = append(out.Records, r)
+	}
+	if p != len(b) {
+		return fail("tail")
+	}
+	return out, nil
+}

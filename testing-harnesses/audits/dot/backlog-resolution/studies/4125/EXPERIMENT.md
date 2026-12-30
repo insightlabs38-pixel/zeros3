@@ -4,3 +4,5 @@
 Pure immutable ReaderAt stub preflight passes256 exact raw/normalized composite ranges with repeated and crossing spans, whole source proof, identity and aggregate cap refusals. Native actual two-TAR source composition fixture generation and independent member SHA mapping are preserved; no native claim until exact4120 prerequisite and all gates.
 
 Prerequisite importer successor4129 corrects a native Walk fixture relative-path normalization only; original failed4120 evidence preserved. Composite runner binds exact qualified4129, not failed4120.
+
+Native normal/producer prefix PASS: two distinct actual original raw TARs, 17 shared verified native file-layout sources,256 selected exact native ranges, complete original source SHA, reopen/generation/aggregate cap controls. Exact prefix831e9768079599f8e9b9ae8119a657fbd4b0bdfc SHAe9eec16d0b6ff53b55f4244266af08a02db738f8f0b0c7e1b4ee0498de99dc4d replay701924686c7036ba3a5db1551fcbe973e5ad80ff. Race pending; no acceptance yet.
