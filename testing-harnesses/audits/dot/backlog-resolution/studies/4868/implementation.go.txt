@@ -1,0 +1,19 @@
+// PostgresArrayReceipt preserves the producer's physical row-major shape,
+// signed lower bounds, null element semantics and exact scalar array_send
+// bytes for inline int4, float8 and text arrays.
+type PostgresArrayReceipt struct{ElementOID uint32;Dimensions,Lower []int32;Elements,NullElements int;Wire []byte;SHA [32]byte}
+func DecodePostgresArrayInline(p []byte,maxElements,maxOutput int)(PostgresArrayReceipt,error){
+ bad:=func(msg string)(PostgresArrayReceipt,error){return PostgresArrayReceipt{},fmt.Errorf("PostgreSQL array: %s",msg)}
+ if len(p)<12||maxElements<0||maxOutput<12{return bad("payload or budget")};o:=binary.LittleEndian;w:=binary.BigEndian;nd:=int32(o.Uint32(p));off:=int32(o.Uint32(p[4:]));oid:=o.Uint32(p[8:]);if nd<0||nd>6||off<0||oid!=23&&oid!=701&&oid!=25||len(p)<12+8*int(nd){return bad("array profile")}
+ out:=PostgresArrayReceipt{ElementOID:oid,Dimensions:make([]int32,int(nd)),Lower:make([]int32,int(nd))};n:=uint64(1);if nd==0{n=0};for i:=range out.Dimensions{dim,lb:=int32(o.Uint32(p[12+i*4:])),int32(o.Uint32(p[12+int(nd)*4+i*4:]));if dim<=0||int64(lb)+int64(dim)-1>math.MaxInt32||n>uint64(maxElements)/uint64(dim){return bad("dimension/budget")};n*=uint64(dim);out.Dimensions[i],out.Lower[i]=dim,lb};if n>uint64(maxElements)||n>uint64(math.MaxInt-7)||maxOutput<12+8*int(nd)||n>uint64((maxOutput-12-8*int(nd))/4){return bad("element/output budget")};out.Elements=int(n)
+ at:=12+8*int(nd);var bitmap []byte;if off!=0{b:=(out.Elements+7)/8;if b>len(p)-at{return bad("bitmap extent")};bitmap=p[at:at+b];at+=b};at=((at+4+7)&^7)-4;if at>len(p)||off!=0&&int(off)!=at+4{return bad("data offset")}
+ append32:=func(v uint32)bool{if len(out.Wire)>maxOutput-4{return false};out.Wire=w.AppendUint32(out.Wire,v);return true};if !append32(uint32(nd))||!append32(uint32(0))||!append32(oid){return bad("wire budget")};if off!=0{w.PutUint32(out.Wire[4:],1)}
+ for i,d:=range out.Dimensions{if !append32(uint32(d))||!append32(uint32(out.Lower[i])){return bad("wire dimensions budget")}}
+ for i:=0;i<out.Elements;i++{if bitmap!=nil&&bitmap[i/8]&(1<<uint(i%8))==0{out.NullElements++;if !append32(math.MaxUint32){return bad("null wire budget")};continue}
+  align:=4;if oid==701{align=8};at=((at+4+align-1)&^(align-1))-4;var value []byte;var scalar [8]byte
+  switch oid{case 23:if at>len(p)-4{return bad("int4 extent")};w.PutUint32(scalar[:],o.Uint32(p[at:]));value=scalar[:4];at+=4
+  case 701:if at>len(p)-8{return bad("float8 extent")};w.PutUint64(scalar[:],o.Uint64(p[at:]));value=scalar[:];at+=8
+  case 25:if at>=len(p){return bad("text extent")};if p[at]&1!=0{z:=int(p[at]>>1);if z<1||z>len(p)-at{return bad("short varlena")};value=p[at+1:at+z];at+=z}else{if at>len(p)-4{return bad("long varlena")};z:=o.Uint32(p[at:]);if z&3!=0||z>>2<4||uint64(z>>2)>uint64(len(p)-at){return bad("unsupported text varlena")};n:=int(z>>2);value=p[at+4:at+n];at+=n}}
+  if uint64(len(value))>math.MaxInt32||!append32(uint32(len(value)))||len(value)>maxOutput-len(out.Wire){return bad("element wire budget")};out.Wire=append(out.Wire,value...)
+ };if at>len(p)||len(p)-at>=8{return bad("trailing extent")};for _,v:=range p[at:]{if v!=0{return bad("trailing padding")}};out.SHA=sha256.Sum256(out.Wire);return out,nil
+}

@@ -6949,3 +6949,13 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~21:04 staging2116: 4861–4863 actual JSONB native extracted0,120 original SQL rows3168 entries. 2108 commit b5b87de5080cc8ffc203b3eb089575692dc555a5 pending verification. Queue2116.
 
 - Actual UTC 21:03: verified staging2108 b5b87de5080cc8ffc203b3eb089575692dc555a5 106/106 branch identical,965 accepted; user updated. Next 4855–4863 typed scalar/NUMERIC/JSONB originals.
+
+- Actual UTC ~21:06 staging2119: 4864/4865 native JSONB path selection extracted0, actual792/348 and reduced structural visits. Queue2119. 4549 native race ongoing, 2116 upload underway.
+
+- Actual UTC ~21:08 staging2122: 4866–4868 original SQL array proof native extracted0. Queue2122, 2116 snapshot uploading. No cumulative.
+
+- Actual UTC ~21:08: #966 native4549 all0 exact4546-only original NTFS root directory,406 names45 active nodes. 4552 eligible. 2116 commit pending; next publish #966 and 4864–4868.
+
+- Actual UTC ~21:10 staging2125: 4869–4873 real aligned8 varlena boundary found and native explicit adapter extracted0. Wide4868 holdout11900 elements exact. Queue2125; 2116 verification pending, #966 next.
+
+- Verified staging2116 20c282fccaf98428373b7abfcd506f3866964387 69/69 branch identical,965 accepted. #966 and 4864–4873 next.

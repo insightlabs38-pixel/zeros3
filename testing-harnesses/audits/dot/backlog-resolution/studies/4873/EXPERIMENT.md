@@ -1,0 +1,2 @@
+# Actual wide array holdout for 4868
+Fifteen genuine PostgreSQL17.12 large inline array payloads, exact raw extents from original heap tuples and independent SQL array_send oracle. 11,900 actual elements,1,219 nulls; includes float8 arrays stored at nominal 8-byte alignment (4872 independent typed tuple adapter). Native existing 4868 standalone array decoder extracted0 exact wire and output sizes for all 15 sources. Supplemental holdout added to pending full4868, not another production patch or accepted slot.

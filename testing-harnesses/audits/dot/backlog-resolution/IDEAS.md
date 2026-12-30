@@ -9739,3 +9739,11 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 - 4858–4860 actual original PG17 NUMERIC inline1200 SQL send-verified rows,448 short352 long300 special100 null12078 physical base10000 digits. Exact4854-only native preserves scale/sign/weight/digits and numeric_send wire, no float conversion or arbitrary legacy/TOAST/MVCC claim. Extracted0 conditional full.
 
 - 4861–4863 actual disposable PG17 JSONB120 rows12 SQL-null,312 array/108 object containers3168 entries420 offsets2748 lengths, independent native numeric wire and external SQL JSON semantic equality. Exact4860-only native typed canonical digest extracted0, bounded depth/output/entries, no arbitrary TOAST/SQL/MVCC semantics; full conditional.
+
+- 4864/4865 source-bound native JSONB typed selective path, actual792 independent SQL paths348 found444 absent. Nonempty index14520 visits+192 selected subtree entries vs32160 full traversal entries; whole source hash unchanged and initial semantic proof explicit. Exact4863-only extracted0 conditional, no physical/latency claim.
+
+- 4866–4868 actual PG17 int4/float8/text array SQL120 rows288 nonnull arrays72 empty72 SQL-null,1056 elements144 null elements360 axes and non1 lower bounds. Exact4854-only native array_send shape/null/IEEE/text exact extracted0, bounded output/elements; no general type or MVCC claim. Conditional full.
+
+- **#966 ACCEPTED4549 exact4546-only native active NTFS root directory index** normal/producer/race/replay all0. Six actual originals406 exact root names45 active nodes depth2, one actual attribute-list extension,386 external named payloads crosschecked and prior5-source600 selected-stream panel retained. Final4077e9935c147686175f45a21bed39ef9cd383da SHA804f0a9d660a77866a66449e56cd286a2587fbd9cda9ec7aadb99fbb112c9176 candidate79bbb980e59670362dc516e471d1f8521f21ebd2. No recursive/casefold namespace claim;4552 eligible.
+
+- 4869–4873 actual independent wide array holdout15 original arrays11900 elements1219 null. Found actual nominal alignment8 float8[] after NULL predecessor, existing explicit4-byte varlena adapter refuses five actual positions. Exact4854-only separate aligned8 kind extracted0 all15 raw SHA; sibling4857 integration review later. Existing4868 raw array decoder holdout all15 exact SQL wire and added full test, no extra slot.

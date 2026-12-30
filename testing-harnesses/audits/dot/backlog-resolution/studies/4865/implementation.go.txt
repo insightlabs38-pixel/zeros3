@@ -1,0 +1,30 @@
+// PostgresJSONBProof binds a fully checked inline JSONB source and canonical
+// semantic digest. Subsequent path selection rechecks exact source identity
+// but avoids decoding unrelated entries; source SHA includes the whole raw
+// datum, so this is not a claim of partial physical reads.
+type PostgresJSONBProof struct{SourceSHA,CanonicalSHA [32]byte;SourceBytes int}
+type PostgresJSONBPathStep struct{IsIndex bool;Index int;Key string}
+type PostgresJSONBSelection struct{Found bool;Canonical []byte;SHA [32]byte;EntryVisits,DecodedEntries int;SourceHashBytes int}
+func BuildPostgresJSONBProof(p []byte,id [32]byte,maxDepth,maxEntries,maxOutput,maxNumericDigits int)(*PostgresJSONBProof,error){if sha256.Sum256(p)!=id{return nil,fmt.Errorf("PostgreSQL JSONB proof: source identity")};x,e:=DecodePostgresJSONBInline(p,maxDepth,maxEntries,maxOutput,maxNumericDigits);if e!=nil{return nil,e};return &PostgresJSONBProof{SourceSHA:id,CanonicalSHA:x.SHA,SourceBytes:len(p)},nil}
+func SelectPostgresJSONBInline(p []byte,proof *PostgresJSONBProof,path []PostgresJSONBPathStep,maxDepth,maxEntries,maxOutput,maxNumericDigits,maxVisits int)(PostgresJSONBSelection,error){
+ var out PostgresJSONBSelection
+ bad:=func(msg string)(PostgresJSONBSelection,error){return PostgresJSONBSelection{},fmt.Errorf("PostgreSQL JSONB selection: %s",msg)}
+ if proof==nil||proof.SourceBytes!=len(p)||sha256.Sum256(p)!=proof.SourceSHA||maxDepth<1||len(path)>maxDepth||maxEntries<0||maxOutput<0||maxNumericDigits<0||maxVisits<0{return bad("identity or budget")};out.SourceHashBytes=len(p)
+ if len(path)==0{x,e:=DecodePostgresJSONBInline(p,maxDepth,maxEntries,maxOutput,maxNumericDigits);if e!=nil{return PostgresJSONBSelection{},e};if x.SHA!=proof.CanonicalSHA{return bad("canonical proof")};out.Found=true;out.SHA=x.SHA;out.Canonical=x.Canonical;out.DecodedEntries=x.Entries;return out,nil}
+ o:=binary.LittleEndian
+ for level,step:=range path{
+  if len(p)<4{return bad("container extent")};h:=o.Uint32(p);n:=int(h&0x0fffffff);flags:=h>>28;if flags==5{return out,nil};obj:=flags==2;if flags!=2&&flags!=4{return bad("container flags")};nn:=n;if obj{nn*=2};if nn>(len(p)-4)/4{return bad("entry extent")};data:=4+nn*4
+  entry:=func(j int)(uint32,error){if j<0||j>=nn||out.EntryVisits>=maxVisits{return 0,fmt.Errorf("PostgreSQL JSONB selection: entry visit budget")};out.EntryVisits++;return o.Uint32(p[4+4*j:]),nil}
+  cell:=func(j int)([]byte,uint32,int,error){h,e:=entry(j);if e!=nil{return nil,0,0,e};var at uint64;for k:=j-1;k>=0;k--{v,e:=entry(k);if e!=nil{return nil,0,0,e};at+=uint64(v&0x0fffffff);if v&0x80000000!=0{break}};end:=at+uint64(h&0x0fffffff);if h&0x80000000!=0{end=uint64(h&0x0fffffff)};if at>end||end>uint64(len(p)-data){return nil,0,0,fmt.Errorf("PostgreSQL JSONB selection: entry span")};return p[data+int(at):data+int(end)],h>>28&7,int((-at)&3),nil}
+  index:=-1
+  if obj{if step.IsIndex{return out,nil};key:=[]byte(step.Key);lo,hi:=0,n;for lo<hi{m:=lo+(hi-lo)/2;b,typ,_,e:=cell(m);if e!=nil{return PostgresJSONBSelection{},e};if typ!=0{return bad("key type")};cmp:=0;if len(b)<len(key){cmp=-1}else if len(b)>len(key){cmp=1}else{cmp=bytes.Compare(b,key)};if cmp<0{lo=m+1}else{hi=m}}
+   if lo==n{return out,nil};b,typ,_,e:=cell(lo);if e!=nil{return PostgresJSONBSelection{},e};if typ!=0||!bytes.Equal(b,key){return out,nil};index=n+lo
+  }else{if !step.IsIndex||step.Index<0||step.Index>=n{return out,nil};index=step.Index}
+  b,typ,pad,e:=cell(index);if e!=nil{return PostgresJSONBSelection{},e}
+  if typ==1||typ==5{if pad>len(b){return bad("aligned entry")};b=b[pad:]}
+  if level<len(path)-1{if typ!=5{return out,nil};p=b;continue}
+  if typ==5{x,e:=DecodePostgresJSONBInline(b,maxDepth-level,maxEntries,maxOutput,maxNumericDigits);if e!=nil{return PostgresJSONBSelection{},e};out.Canonical=x.Canonical;out.DecodedEntries=x.Entries
+  }else{tag:=byte(0);var value []byte;switch typ{case 0:tag=3;value=b;case 1:if len(b)<4||o.Uint32(b)&3!=0||uint64(o.Uint32(b)>>2)!=uint64(len(b)){return bad("numeric extent")};x,e:=DecodePostgresNumericInline(b[4:],maxNumericDigits,maxOutput);if e!=nil{return PostgresJSONBSelection{},e};tag=4;value=x.Wire;case 2:tag=1;case 3:tag=2;case 4:tag=0;default:return bad("entry type")};if tag==3||tag==4{if len(value)>maxOutput-5||uint64(len(value))>math.MaxUint32{return bad("output budget")};out.Canonical=append([]byte{tag},o.AppendUint32(nil,uint32(len(value)))...);out.Canonical=append(out.Canonical,value...)}else{if maxOutput<1{return bad("output budget")};out.Canonical=[]byte{tag}}}
+  out.Found=true;out.SHA=sha256.Sum256(out.Canonical);return out,nil
+ };return out,nil
+}
