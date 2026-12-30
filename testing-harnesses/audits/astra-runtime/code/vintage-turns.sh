@@ -5,6 +5,15 @@ set -euo pipefail
 unset HISTORY2 AUTH PRIME_LONG HOLD NOTRACE VERSIONS SIDE SAMPLE_RSS FOOTPRINT ZEROS3_XD_PROG_CACHE_MIB PROFILE
 export ZEROS3_G1_RETIRE_ALL=1 OBSERVE_WIN=1 OBSERVE_XD=1 PERIOD_US=8000 GOMAXPROCS=2 ZEROS3_WINDOW_CACHE_MIB=16
 case "$2" in
+ locale)
+  # Debian libicu76:amd64 76.1-4 locale tables. This supplies input to
+  # TestAstraLab's os.ReadFile only. Run the already-built test binary.
+  src=/usr/lib/x86_64-linux-gnu/libicudata.so.76.1
+  [[ $(sha256sum "$src"|cut -c1-64) == a04b2b906193fa1e40f968a3d16d7d6c844a1fafbdd5bce6e9f67b01c124ff24 ]]
+  scratch=$(mktemp -d "${TMPDIR:?}/locale.XXXXXX")
+  mkdir "$scratch/bin"
+  ln -s "$src" "$scratch/bin/go"
+  export GOROOT=$scratch CASES='exe/1747/2/53 exe/3659/1/41 exe/5231/4/45';;
  compiler) export HOLD=1 CASES='exe/1111/1/43 exe/3167/1/33 exe/5093/4/41';;
  held|alone)
   scratch=$(mktemp -d "${TMPDIR:?}/vintage.XXXXXX")
