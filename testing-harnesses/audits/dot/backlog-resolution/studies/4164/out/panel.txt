@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeExactGzipRanges4164
+    regression_test.go:288: actual chromFa.tar.gz selected=4096 samples=32 baselinePlain=8310685 narrowPlain=5718638 baselineUnits=41 narrowUnits=41 baselineReplay=356882 narrowReplay=356882 baselineNS=397862056 narrowNS=378756331
+    regression_test.go:288: actual chromFa.tar.gz selected=65536 samples=32 baselinePlain=16054268 narrowPlain=12278360 baselineUnits=215 narrowUnits=215 baselineReplay=2328606 narrowReplay=2328606 baselineNS=2932390693 narrowNS=3265050890
+    regression_test.go:288: actual chromFaMasked.tar.gz selected=4096 samples=32 baselinePlain=8572829 narrowPlain=5983747 baselineUnits=45 narrowUnits=45 baselineReplay=400932 narrowReplay=400932 baselineNS=493706292 narrowNS=564772260
+    regression_test.go:288: actual chromFaMasked.tar.gz selected=65536 samples=32 baselinePlain=16080870 narrowPlain=12288247 baselineUnits=208 narrowUnits=208 baselineReplay=2296790 narrowReplay=2296790 baselineNS=3208207612 narrowNS=3339324002
+    regression_test.go:288: actual sacCer3.fa.gz selected=4096 samples=32 baselinePlain=9064979 narrowPlain=6131590 baselineUnits=60 narrowUnits=60 baselineReplay=309911 narrowReplay=309911 baselineNS=1191229559 narrowNS=1043207709
+    regression_test.go:288: actual sacCer3.fa.gz selected=65536 samples=32 baselinePlain=16071069 narrowPlain=12556050 baselineUnits=236 narrowUnits=236 baselineReplay=2358350 narrowReplay=2358350 baselineNS=2246463757 narrowNS=2557769972
+    regression_test.go:351: arm=1 actual allocated=3280896 recipeWireBytes=34874 writeNS=8564102747 readVerifyNS=34515571366
+    regression_test.go:353: three exact original gzip sources, 192 compressed selected ranges plus literal/EOF/concurrent controls, candidate native allocated=3280896
+--- PASS: TestBacklogNativeExactGzipRanges4164 (44.50s)
+PASS

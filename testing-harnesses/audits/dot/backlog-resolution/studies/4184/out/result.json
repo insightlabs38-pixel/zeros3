@@ -1,0 +1,2490 @@
+[
+  {
+    "file": "nasa-EUVEngc4151imgx.fits",
+    "hdu": 1,
+    "width": 512,
+    "height": 512,
+    "bitpix": 16,
+    "rawBytes": 524288,
+    "actualSHA": "d2db668de439a7aa77582fde9a650311c40e6acb86b3179d3544fa2eb13da49b",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 512,
+        "tileY": 1,
+        "tiles": 512,
+        "wireBytes": 27398,
+        "modelBytes": 31680,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 5890,
+            "decodedTileBytes": 98304,
+            "tiles": 96,
+            "medianCompressedBytes": 221.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 47016,
+            "decodedTileBytes": 786432,
+            "tiles": 768,
+            "medianCompressedBytes": 1914.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 164075,
+            "decodedTileBytes": 3145728,
+            "tiles": 3072,
+            "medianCompressedBytes": 3983.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 1343,
+            "decodedTileBytes": 24576,
+            "tiles": 24,
+            "medianCompressedBytes": 22.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 657552,
+            "decodedTileBytes": 12582912,
+            "tiles": 12288,
+            "medianCompressedBytes": 27398.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 128,
+        "wireBytes": 26992,
+        "modelBytes": 28800,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 8586,
+            "decodedTileBytes": 131072,
+            "tiles": 32,
+            "medianCompressedBytes": 319.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 28978,
+            "decodedTileBytes": 479232,
+            "tiles": 117,
+            "medianCompressedBytes": 495.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 121344,
+            "decodedTileBytes": 2035712,
+            "tiles": 497,
+            "medianCompressedBytes": 2675.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 10610,
+            "decodedTileBytes": 196608,
+            "tiles": 48,
+            "medianCompressedBytes": 189.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 304320,
+            "decodedTileBytes": 6291456,
+            "tiles": 1536,
+            "medianCompressedBytes": 10232.0
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 64,
+        "wireBytes": 26887,
+        "modelBytes": 28800,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 12141,
+            "decodedTileBytes": 204800,
+            "tiles": 25,
+            "medianCompressedBytes": 133.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 22761,
+            "decodedTileBytes": 376832,
+            "tiles": 46,
+            "medianCompressedBytes": 245.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 89923,
+            "decodedTileBytes": 1507328,
+            "tiles": 184,
+            "medianCompressedBytes": 1987.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 86242,
+            "decodedTileBytes": 1572864,
+            "tiles": 192,
+            "medianCompressedBytes": 2329.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 77659,
+            "decodedTileBytes": 1572864,
+            "tiles": 192,
+            "medianCompressedBytes": 4174.5
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 16,
+        "wireBytes": 26823,
+        "modelBytes": 28800,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 37382,
+            "decodedTileBytes": 786432,
+            "tiles": 24,
+            "medianCompressedBytes": 762.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 63446,
+            "decodedTileBytes": 983040,
+            "tiles": 30,
+            "medianCompressedBytes": 2278.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 156191,
+            "decodedTileBytes": 2457600,
+            "tiles": 75,
+            "medianCompressedBytes": 5013.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 162213,
+            "decodedTileBytes": 3145728,
+            "tiles": 96,
+            "medianCompressedBytes": 5835.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 154636,
+            "decodedTileBytes": 3145728,
+            "tiles": 96,
+            "medianCompressedBytes": 8313.0
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 128,
+        "wireBytes": 26677,
+        "modelBytes": 28800,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 11035,
+            "decodedTileBytes": 176128,
+            "tiles": 43,
+            "medianCompressedBytes": 382.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 50855,
+            "decodedTileBytes": 864256,
+            "tiles": 211,
+            "medianCompressedBytes": 1988.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 162185,
+            "decodedTileBytes": 3190784,
+            "tiles": 779,
+            "medianCompressedBytes": 3899.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 5214,
+            "decodedTileBytes": 98304,
+            "tiles": 24,
+            "medianCompressedBytes": 91.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 640248,
+            "decodedTileBytes": 12582912,
+            "tiles": 3072,
+            "medianCompressedBytes": 26677.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 512,
+        "tileY": 512,
+        "tiles": 1,
+        "wireBytes": 26438,
+        "modelBytes": 28800,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 634512,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 26438.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 634512,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 26438.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 634512,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 26438.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 634512,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 26438.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 634512,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 26438.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "file": "nasa-EUVEngc4151imgx.fits",
+    "hdu": 2,
+    "width": 2048,
+    "height": 300,
+    "bitpix": 16,
+    "rawBytes": 1228800,
+    "actualSHA": "c8c4687ff58d7e6a4e4a7e4cc425cb1d72062a2c4d4398a3fb52f3ab59ffc5c4",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 2048,
+        "tileY": 1,
+        "tiles": 300,
+        "wireBytes": 161635,
+        "modelBytes": 164160,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 51912,
+            "decodedTileBytes": 393216,
+            "tiles": 96,
+            "medianCompressedBytes": 2170.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 414174,
+            "decodedTileBytes": 3145728,
+            "tiles": 768,
+            "medianCompressedBytes": 17395.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 1670783,
+            "decodedTileBytes": 12582912,
+            "tiles": 3072,
+            "medianCompressedBytes": 69751.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 12909,
+            "decodedTileBytes": 98304,
+            "tiles": 24,
+            "medianCompressedBytes": 537.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 3879240,
+            "decodedTileBytes": 29491200,
+            "tiles": 7200,
+            "medianCompressedBytes": 161635.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 304,
+        "wireBytes": 162238,
+        "modelBytes": 167040,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 15336,
+            "decodedTileBytes": 124928,
+            "tiles": 31,
+            "medianCompressedBytes": 614.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 81843,
+            "decodedTileBytes": 579584,
+            "tiles": 142,
+            "medianCompressedBytes": 3037.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 334180,
+            "decodedTileBytes": 2586624,
+            "tiles": 645,
+            "medianCompressedBytes": 15374.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 99495,
+            "decodedTileBytes": 753664,
+            "tiles": 192,
+            "medianCompressedBytes": 4328.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 484971,
+            "decodedTileBytes": 3686400,
+            "tiles": 912,
+            "medianCompressedBytes": 22361.0
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 160,
+        "wireBytes": 161806,
+        "modelBytes": 164160,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 23940,
+            "decodedTileBytes": 186368,
+            "tiles": 24,
+            "medianCompressedBytes": 1150.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 69663,
+            "decodedTileBytes": 462848,
+            "tiles": 59,
+            "medianCompressedBytes": 2703.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 205176,
+            "decodedTileBytes": 1576960,
+            "tiles": 210,
+            "medianCompressedBytes": 9507.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 751542,
+            "decodedTileBytes": 5718016,
+            "tiles": 768,
+            "medianCompressedBytes": 33608.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 119150,
+            "decodedTileBytes": 921600,
+            "tiles": 120,
+            "medianCompressedBytes": 5530.5
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 48,
+        "wireBytes": 162316,
+        "modelBytes": 164160,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 85965,
+            "decodedTileBytes": 700416,
+            "tiles": 24,
+            "medianCompressedBytes": 4601.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 187222,
+            "decodedTileBytes": 1258496,
+            "tiles": 43,
+            "medianCompressedBytes": 5837.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 285017,
+            "decodedTileBytes": 2219008,
+            "tiles": 92,
+            "medianCompressedBytes": 12681.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 1340794,
+            "decodedTileBytes": 10174464,
+            "tiles": 384,
+            "medianCompressedBytes": 68194.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 246610,
+            "decodedTileBytes": 1843200,
+            "tiles": 72,
+            "medianCompressedBytes": 11048.0
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 150,
+        "wireBytes": 161637,
+        "modelBytes": 164160,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 43275,
+            "decodedTileBytes": 327680,
+            "tiles": 40,
+            "medianCompressedBytes": 1834.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 257776,
+            "decodedTileBytes": 1867776,
+            "tiles": 228,
+            "medianCompressedBytes": 10886.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 889253,
+            "decodedTileBytes": 6864896,
+            "tiles": 838,
+            "medianCompressedBytes": 30280.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 51799,
+            "decodedTileBytes": 393216,
+            "tiles": 48,
+            "medianCompressedBytes": 2165.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 1991266,
+            "decodedTileBytes": 14745600,
+            "tiles": 1800,
+            "medianCompressedBytes": 93724.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 2048,
+        "tileY": 300,
+        "tiles": 1,
+        "wireBytes": 160906,
+        "modelBytes": 161280,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 3861744,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 160906.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 3861744,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 160906.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 3861744,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 160906.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 3861744,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 160906.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 3861744,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 160906.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "file": "nasa-EUVEngc4151imgx.fits",
+    "hdu": 3,
+    "width": 2048,
+    "height": 300,
+    "bitpix": 16,
+    "rawBytes": 1228800,
+    "actualSHA": "cb98166a851a1a2c66dafe53b726c1af9cb7c50f3aa69d8430fb0beffa889323",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 2048,
+        "tileY": 1,
+        "tiles": 300,
+        "wireBytes": 173271,
+        "modelBytes": 175680,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 55292,
+            "decodedTileBytes": 393216,
+            "tiles": 96,
+            "medianCompressedBytes": 2310.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 444345,
+            "decodedTileBytes": 3145728,
+            "tiles": 768,
+            "medianCompressedBytes": 18517.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 1748368,
+            "decodedTileBytes": 12582912,
+            "tiles": 3072,
+            "medianCompressedBytes": 72267.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 13771,
+            "decodedTileBytes": 98304,
+            "tiles": 24,
+            "medianCompressedBytes": 573.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 4158504,
+            "decodedTileBytes": 29491200,
+            "tiles": 7200,
+            "medianCompressedBytes": 173271.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 304,
+        "wireBytes": 174054,
+        "modelBytes": 178560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 15620,
+            "decodedTileBytes": 124928,
+            "tiles": 31,
+            "medianCompressedBytes": 653.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 84221,
+            "decodedTileBytes": 579584,
+            "tiles": 142,
+            "medianCompressedBytes": 3321.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 355083,
+            "decodedTileBytes": 2586624,
+            "tiles": 645,
+            "medianCompressedBytes": 14687.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 106393,
+            "decodedTileBytes": 753664,
+            "tiles": 192,
+            "medianCompressedBytes": 4652.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 532122,
+            "decodedTileBytes": 3686400,
+            "tiles": 912,
+            "medianCompressedBytes": 24611.5
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 160,
+        "wireBytes": 173725,
+        "modelBytes": 175680,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 23866,
+            "decodedTileBytes": 186368,
+            "tiles": 24,
+            "medianCompressedBytes": 1297.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 73518,
+            "decodedTileBytes": 462848,
+            "tiles": 59,
+            "medianCompressedBytes": 2864.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 218287,
+            "decodedTileBytes": 1576960,
+            "tiles": 210,
+            "medianCompressedBytes": 10586.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 809629,
+            "decodedTileBytes": 5718016,
+            "tiles": 768,
+            "medianCompressedBytes": 36988.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 133428,
+            "decodedTileBytes": 921600,
+            "tiles": 120,
+            "medianCompressedBytes": 6239.0
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 48,
+        "wireBytes": 173652,
+        "modelBytes": 175680,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 87886,
+            "decodedTileBytes": 700416,
+            "tiles": 24,
+            "medianCompressedBytes": 5133.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 191566,
+            "decodedTileBytes": 1258496,
+            "tiles": 43,
+            "medianCompressedBytes": 6229.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 298073,
+            "decodedTileBytes": 2219008,
+            "tiles": 92,
+            "medianCompressedBytes": 14102.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 1442532,
+            "decodedTileBytes": 10174464,
+            "tiles": 384,
+            "medianCompressedBytes": 73415.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 266938,
+            "decodedTileBytes": 1843200,
+            "tiles": 72,
+            "medianCompressedBytes": 12414.5
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 150,
+        "wireBytes": 173421,
+        "modelBytes": 175680,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 46115,
+            "decodedTileBytes": 327680,
+            "tiles": 40,
+            "medianCompressedBytes": 2263.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 262530,
+            "decodedTileBytes": 1867776,
+            "tiles": 228,
+            "medianCompressedBytes": 10314.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 957163,
+            "decodedTileBytes": 6864896,
+            "tiles": 838,
+            "medianCompressedBytes": 36859.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 55146,
+            "decodedTileBytes": 393216,
+            "tiles": 48,
+            "medianCompressedBytes": 2321.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 2074838,
+            "decodedTileBytes": 14745600,
+            "tiles": 1800,
+            "medianCompressedBytes": 85157.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 2048,
+        "tileY": 300,
+        "tiles": 1,
+        "wireBytes": 172540,
+        "modelBytes": 172800,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 4140960,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 172540.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 4140960,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 172540.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 4140960,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 172540.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 4140960,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 172540.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 4140960,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 172540.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "file": "nasa-EUVEngc4151imgx.fits",
+    "hdu": 4,
+    "width": 2048,
+    "height": 300,
+    "bitpix": 16,
+    "rawBytes": 1228800,
+    "actualSHA": "1817382d83090d1fc4c1173f10a73208750062e3d625d588450987daa3409291",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 2048,
+        "tileY": 1,
+        "tiles": 300,
+        "wireBytes": 174675,
+        "modelBytes": 178560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 56829,
+            "decodedTileBytes": 393216,
+            "tiles": 96,
+            "medianCompressedBytes": 2522.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 446266,
+            "decodedTileBytes": 3145728,
+            "tiles": 768,
+            "medianCompressedBytes": 19692.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 1912471,
+            "decodedTileBytes": 12582912,
+            "tiles": 3072,
+            "medianCompressedBytes": 81904.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 14037,
+            "decodedTileBytes": 98304,
+            "tiles": 24,
+            "medianCompressedBytes": 614.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 4192200,
+            "decodedTileBytes": 29491200,
+            "tiles": 7200,
+            "medianCompressedBytes": 174675.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 304,
+        "wireBytes": 175938,
+        "modelBytes": 178560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 16892,
+            "decodedTileBytes": 124928,
+            "tiles": 31,
+            "medianCompressedBytes": 651.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 85113,
+            "decodedTileBytes": 579584,
+            "tiles": 142,
+            "medianCompressedBytes": 3352.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 387217,
+            "decodedTileBytes": 2586624,
+            "tiles": 645,
+            "medianCompressedBytes": 15066.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 108130,
+            "decodedTileBytes": 753664,
+            "tiles": 192,
+            "medianCompressedBytes": 4783.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 529594,
+            "decodedTileBytes": 3686400,
+            "tiles": 912,
+            "medianCompressedBytes": 25038.0
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 160,
+        "wireBytes": 175229,
+        "modelBytes": 178560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 24513,
+            "decodedTileBytes": 186368,
+            "tiles": 24,
+            "medianCompressedBytes": 1249.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 77883,
+            "decodedTileBytes": 462848,
+            "tiles": 59,
+            "medianCompressedBytes": 2668.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 237225,
+            "decodedTileBytes": 1576960,
+            "tiles": 210,
+            "medianCompressedBytes": 11215.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 807112,
+            "decodedTileBytes": 5718016,
+            "tiles": 768,
+            "medianCompressedBytes": 32068.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 130789,
+            "decodedTileBytes": 921600,
+            "tiles": 120,
+            "medianCompressedBytes": 6323.5
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 48,
+        "wireBytes": 175389,
+        "modelBytes": 178560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 92385,
+            "decodedTileBytes": 700416,
+            "tiles": 24,
+            "medianCompressedBytes": 5039.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 201851,
+            "decodedTileBytes": 1258496,
+            "tiles": 43,
+            "medianCompressedBytes": 6325.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 327365,
+            "decodedTileBytes": 2219008,
+            "tiles": 92,
+            "medianCompressedBytes": 14981.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 1425615,
+            "decodedTileBytes": 10174464,
+            "tiles": 384,
+            "medianCompressedBytes": 65964.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 267755,
+            "decodedTileBytes": 1843200,
+            "tiles": 72,
+            "medianCompressedBytes": 12303.0
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 150,
+        "wireBytes": 174820,
+        "modelBytes": 178560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 46909,
+            "decodedTileBytes": 327680,
+            "tiles": 40,
+            "medianCompressedBytes": 2105.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 265570,
+            "decodedTileBytes": 1867776,
+            "tiles": 228,
+            "medianCompressedBytes": 10096.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 1044080,
+            "decodedTileBytes": 6864896,
+            "tiles": 838,
+            "medianCompressedBytes": 40453.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 56212,
+            "decodedTileBytes": 393216,
+            "tiles": 48,
+            "medianCompressedBytes": 2441.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 2105572,
+            "decodedTileBytes": 14745600,
+            "tiles": 1800,
+            "medianCompressedBytes": 89343.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 2048,
+        "tileY": 300,
+        "tiles": 1,
+        "wireBytes": 173947,
+        "modelBytes": 175680,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 4174728,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 173947.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 4174728,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 173947.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 4174728,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 173947.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 98304,
+            "compressedBodyBytes": 4174728,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 173947.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 14400,
+            "compressedBodyBytes": 4174728,
+            "decodedTileBytes": 29491200,
+            "tiles": 24,
+            "medianCompressedBytes": 173947.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "file": "nasa-FGSf64y0106m_a1f.fits",
+    "hdu": 0,
+    "width": 89688,
+    "height": 7,
+    "bitpix": 32,
+    "rawBytes": 2511264,
+    "actualSHA": "bd8d827a82ff3d7cd9cafc40e09168bd2956d5b910558964a30a76ed42e12520",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 89688,
+        "tileY": 1,
+        "tiles": 7,
+        "wireBytes": 392765,
+        "modelBytes": 394560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 1536,
+            "compressedBodyBytes": 4556680,
+            "decodedTileBytes": 34440192,
+            "tiles": 96,
+            "medianCompressedBytes": 158194.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 21504,
+            "compressedBodyBytes": 9426360,
+            "decodedTileBytes": 60270336,
+            "tiles": 168,
+            "medianCompressedBytes": 392765.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 86016,
+            "compressedBodyBytes": 9426360,
+            "decodedTileBytes": 60270336,
+            "tiles": 168,
+            "medianCompressedBytes": 392765.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 8610048,
+            "compressedBodyBytes": 1259424,
+            "decodedTileBytes": 8610048,
+            "tiles": 24,
+            "medianCompressedBytes": 59928.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 672,
+            "compressedBodyBytes": 9426360,
+            "decodedTileBytes": 60270336,
+            "tiles": 168,
+            "medianCompressedBytes": 392765.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 351,
+        "wireBytes": 467689,
+        "modelBytes": 472320,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 1536,
+            "compressedBodyBytes": 32149,
+            "decodedTileBytes": 172032,
+            "tiles": 24,
+            "medianCompressedBytes": 1299.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 21504,
+            "compressedBodyBytes": 33204,
+            "decodedTileBytes": 179200,
+            "tiles": 25,
+            "medianCompressedBytes": 1308.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 86016,
+            "compressedBodyBytes": 48930,
+            "decodedTileBytes": 267680,
+            "tiles": 38,
+            "medianCompressedBytes": 2583.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 8610048,
+            "compressedBodyBytes": 11224536,
+            "decodedTileBytes": 60270336,
+            "tiles": 8424,
+            "medianCompressedBytes": 467689.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 672,
+            "compressedBodyBytes": 31504,
+            "decodedTileBytes": 172032,
+            "tiles": 24,
+            "medianCompressedBytes": 1301.5
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 1402,
+        "wireBytes": 690380,
+        "modelBytes": 702720,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 1536,
+            "compressedBodyBytes": 12087,
+            "decodedTileBytes": 44800,
+            "tiles": 25,
+            "medianCompressedBytes": 481.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 21504,
+            "compressedBodyBytes": 16316,
+            "decodedTileBytes": 59136,
+            "tiles": 33,
+            "medianCompressedBytes": 511.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 86016,
+            "compressedBodyBytes": 34937,
+            "decodedTileBytes": 127904,
+            "tiles": 72,
+            "medianCompressedBytes": 1450.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 8610048,
+            "compressedBodyBytes": 16569120,
+            "decodedTileBytes": 60270336,
+            "tiles": 33648,
+            "medianCompressedBytes": 690380.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 672,
+            "compressedBodyBytes": 11729,
+            "decodedTileBytes": 43008,
+            "tiles": 24,
+            "medianCompressedBytes": 485.0
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 701,
+        "wireBytes": 541493,
+        "modelBytes": 547200,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 1536,
+            "compressedBodyBytes": 18157,
+            "decodedTileBytes": 86016,
+            "tiles": 24,
+            "medianCompressedBytes": 754.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 21504,
+            "compressedBodyBytes": 21618,
+            "decodedTileBytes": 100352,
+            "tiles": 28,
+            "medianCompressedBytes": 763.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 86016,
+            "compressedBodyBytes": 36351,
+            "decodedTileBytes": 170912,
+            "tiles": 48,
+            "medianCompressedBytes": 1509.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 8610048,
+            "compressedBodyBytes": 12995832,
+            "decodedTileBytes": 60270336,
+            "tiles": 16824,
+            "medianCompressedBytes": 541493.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 672,
+            "compressedBodyBytes": 18269,
+            "decodedTileBytes": 86016,
+            "tiles": 24,
+            "medianCompressedBytes": 757.0
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 176,
+        "wireBytes": 407214,
+        "modelBytes": 408960,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 1536,
+            "compressedBodyBytes": 106540,
+            "decodedTileBytes": 651264,
+            "tiles": 45,
+            "medianCompressedBytes": 4515.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 21504,
+            "compressedBodyBytes": 115392,
+            "decodedTileBytes": 716800,
+            "tiles": 50,
+            "medianCompressedBytes": 4530.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 86016,
+            "compressedBodyBytes": 125919,
+            "decodedTileBytes": 790944,
+            "tiles": 56,
+            "medianCompressedBytes": 4534.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 8610048,
+            "compressedBodyBytes": 4886568,
+            "decodedTileBytes": 30135168,
+            "tiles": 2112,
+            "medianCompressedBytes": 203607.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 672,
+            "compressedBodyBytes": 109310,
+            "decodedTileBytes": 688128,
+            "tiles": 48,
+            "medianCompressedBytes": 4524.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 89688,
+        "tileY": 7,
+        "tiles": 1,
+        "wireBytes": 392292,
+        "modelBytes": 394560,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 1536,
+            "compressedBodyBytes": 9415008,
+            "decodedTileBytes": 60270336,
+            "tiles": 24,
+            "medianCompressedBytes": 392292.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 21504,
+            "compressedBodyBytes": 9415008,
+            "decodedTileBytes": 60270336,
+            "tiles": 24,
+            "medianCompressedBytes": 392292.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 86016,
+            "compressedBodyBytes": 9415008,
+            "decodedTileBytes": 60270336,
+            "tiles": 24,
+            "medianCompressedBytes": 392292.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 8610048,
+            "compressedBodyBytes": 9415008,
+            "decodedTileBytes": 60270336,
+            "tiles": 24,
+            "medianCompressedBytes": 392292.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 672,
+            "compressedBodyBytes": 9415008,
+            "decodedTileBytes": 60270336,
+            "tiles": 24,
+            "medianCompressedBytes": 392292.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "file": "nasa-NICMOSn4hk12010_mos.fits",
+    "hdu": 3,
+    "width": 270,
+    "height": 263,
+    "bitpix": 16,
+    "rawBytes": 142020,
+    "actualSHA": "0ef57504f36ee5a09307d82b82c91df801c78ab5d9bdf05e2a017577ce366d05",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 270,
+        "tileY": 1,
+        "tiles": 263,
+        "wireBytes": 11149,
+        "modelBytes": 14400,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 3981,
+            "decodedTileBytes": 51840,
+            "tiles": 96,
+            "medianCompressedBytes": 125.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 36961,
+            "decodedTileBytes": 414720,
+            "tiles": 768,
+            "medianCompressedBytes": 1405.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 159189,
+            "decodedTileBytes": 1658880,
+            "tiles": 3072,
+            "medianCompressedBytes": 6596.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 1006,
+            "decodedTileBytes": 12960,
+            "tiles": 24,
+            "medianCompressedBytes": 19.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 267576,
+            "decodedTileBytes": 3408480,
+            "tiles": 6312,
+            "medianCompressedBytes": 11149.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 66,
+        "wireBytes": 10636,
+        "modelBytes": 11520,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 10379,
+            "decodedTileBytes": 130496,
+            "tiles": 34,
+            "medianCompressedBytes": 195.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 42652,
+            "decodedTileBytes": 493316,
+            "tiles": 135,
+            "medianCompressedBytes": 1690.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 160001,
+            "decodedTileBytes": 1705432,
+            "tiles": 626,
+            "medianCompressedBytes": 6685.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 8642,
+            "decodedTileBytes": 103680,
+            "tiles": 48,
+            "medianCompressedBytes": 304.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 239436,
+            "decodedTileBytes": 3104452,
+            "tiles": 792,
+            "medianCompressedBytes": 10400.0
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 25,
+        "wireBytes": 13711,
+        "modelBytes": 14400,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 12480,
+            "decodedTileBytes": 193792,
+            "tiles": 27,
+            "medianCompressedBytes": 78.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 56620,
+            "decodedTileBytes": 413252,
+            "tiles": 58,
+            "medianCompressedBytes": 736.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 184423,
+            "decodedTileBytes": 1244952,
+            "tiles": 213,
+            "medianCompressedBytes": 7414.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 90342,
+            "decodedTileBytes": 829440,
+            "tiles": 120,
+            "medianCompressedBytes": 3457.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 93384,
+            "decodedTileBytes": 781636,
+            "tiles": 120,
+            "medianCompressedBytes": 5089.0
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 9,
+        "wireBytes": 15404,
+        "modelBytes": 17280,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 89620,
+            "decodedTileBytes": 764416,
+            "tiles": 27,
+            "medianCompressedBytes": 3815.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 127548,
+            "decodedTileBytes": 1134020,
+            "tiles": 42,
+            "medianCompressedBytes": 4967.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 209309,
+            "decodedTileBytes": 1681560,
+            "tiles": 94,
+            "medianCompressedBytes": 7737.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 179110,
+            "decodedTileBytes": 1658880,
+            "tiles": 72,
+            "medianCompressedBytes": 5031.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 175881,
+            "decodedTileBytes": 1555908,
+            "tiles": 72,
+            "medianCompressedBytes": 7647.0
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 66,
+        "wireBytes": 10624,
+        "modelBytes": 11520,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 5984,
+            "decodedTileBytes": 85860,
+            "tiles": 40,
+            "medianCompressedBytes": 121.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 39310,
+            "decodedTileBytes": 462780,
+            "tiles": 215,
+            "medianCompressedBytes": 1591.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 156094,
+            "decodedTileBytes": 1697760,
+            "tiles": 789,
+            "medianCompressedBytes": 6484.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 4702,
+            "decodedTileBytes": 51840,
+            "tiles": 24,
+            "medianCompressedBytes": 230.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 254976,
+            "decodedTileBytes": 3408480,
+            "tiles": 1584,
+            "medianCompressedBytes": 10624.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 270,
+        "tileY": 263,
+        "tiles": 1,
+        "wireBytes": 10771,
+        "modelBytes": 11520,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 258504,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 10771.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 258504,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 10771.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 258504,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 10771.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 258504,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 10771.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 258504,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 10771.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "file": "nasa-NICMOSn4hk12010_mos.fits",
+    "hdu": 4,
+    "width": 270,
+    "height": 263,
+    "bitpix": 16,
+    "rawBytes": 142020,
+    "actualSHA": "d0b8c50c7c73c18c779fc07e2b52c4e1bda954989fabb23177ed550060ad7b1b",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 270,
+        "tileY": 1,
+        "tiles": 263,
+        "wireBytes": 7053,
+        "modelBytes": 11520,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 2502,
+            "decodedTileBytes": 51840,
+            "tiles": 96,
+            "medianCompressedBytes": 111.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 20145,
+            "decodedTileBytes": 414720,
+            "tiles": 768,
+            "medianCompressedBytes": 819.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 89330,
+            "decodedTileBytes": 1658880,
+            "tiles": 3072,
+            "medianCompressedBytes": 3895.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 676,
+            "decodedTileBytes": 12960,
+            "tiles": 24,
+            "medianCompressedBytes": 28.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 169272,
+            "decodedTileBytes": 3408480,
+            "tiles": 6312,
+            "medianCompressedBytes": 7053.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 66,
+        "wireBytes": 6765,
+        "modelBytes": 8640,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 5860,
+            "decodedTileBytes": 130496,
+            "tiles": 34,
+            "medianCompressedBytes": 211.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 21390,
+            "decodedTileBytes": 493316,
+            "tiles": 135,
+            "medianCompressedBytes": 888.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 85611,
+            "decodedTileBytes": 1705432,
+            "tiles": 626,
+            "medianCompressedBytes": 3527.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 4949,
+            "decodedTileBytes": 103680,
+            "tiles": 48,
+            "medianCompressedBytes": 198.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 137643,
+            "decodedTileBytes": 3104452,
+            "tiles": 792,
+            "medianCompressedBytes": 5949.0
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 25,
+        "wireBytes": 7132,
+        "modelBytes": 8640,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 8538,
+            "decodedTileBytes": 193792,
+            "tiles": 27,
+            "medianCompressedBytes": 325.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 18816,
+            "decodedTileBytes": 413252,
+            "tiles": 58,
+            "medianCompressedBytes": 700.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 59709,
+            "decodedTileBytes": 1244952,
+            "tiles": 213,
+            "medianCompressedBytes": 2374.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 42318,
+            "decodedTileBytes": 829440,
+            "tiles": 120,
+            "medianCompressedBytes": 1704.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 44291,
+            "decodedTileBytes": 781636,
+            "tiles": 120,
+            "medianCompressedBytes": 2077.0
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 9,
+        "wireBytes": 6470,
+        "modelBytes": 8640,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 33189,
+            "decodedTileBytes": 764416,
+            "tiles": 27,
+            "medianCompressedBytes": 1316.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 46760,
+            "decodedTileBytes": 1134020,
+            "tiles": 42,
+            "medianCompressedBytes": 1563.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 72944,
+            "decodedTileBytes": 1681560,
+            "tiles": 94,
+            "medianCompressedBytes": 2790.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 75379,
+            "decodedTileBytes": 1658880,
+            "tiles": 72,
+            "medianCompressedBytes": 2671.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 75165,
+            "decodedTileBytes": 1555908,
+            "tiles": 72,
+            "medianCompressedBytes": 3645.0
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 66,
+        "wireBytes": 6528,
+        "modelBytes": 8640,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 3908,
+            "decodedTileBytes": 85860,
+            "tiles": 40,
+            "medianCompressedBytes": 150.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 20732,
+            "decodedTileBytes": 462780,
+            "tiles": 215,
+            "medianCompressedBytes": 847.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 84882,
+            "decodedTileBytes": 1697760,
+            "tiles": 789,
+            "medianCompressedBytes": 3748.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 2408,
+            "decodedTileBytes": 51840,
+            "tiles": 24,
+            "medianCompressedBytes": 99.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 156672,
+            "decodedTileBytes": 3408480,
+            "tiles": 1584,
+            "medianCompressedBytes": 6528.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 270,
+        "tileY": 263,
+        "tiles": 1,
+        "wireBytes": 6418,
+        "modelBytes": 8640,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 154032,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 6418.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 154032,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 6418.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 154032,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 6418.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 12960,
+            "compressedBodyBytes": 154032,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 6418.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 12624,
+            "compressedBodyBytes": 154032,
+            "decodedTileBytes": 3408480,
+            "tiles": 24,
+            "medianCompressedBytes": 6418.0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "file": "nasa-UITfuv2582gc.fits",
+    "hdu": 0,
+    "width": 512,
+    "height": 512,
+    "bitpix": 16,
+    "rawBytes": 524288,
+    "actualSHA": "dc9ab88d6da47c5cdd232e63a0d28033b1ec0ccb996817b9f0fa22959a011294",
+    "arms": [
+      {
+        "shape": "row",
+        "tileX": 512,
+        "tileY": 1,
+        "tiles": 512,
+        "wireBytes": 112166,
+        "modelBytes": 118080,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 21080,
+            "decodedTileBytes": 98304,
+            "tiles": 96,
+            "medianCompressedBytes": 940.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 172815,
+            "decodedTileBytes": 786432,
+            "tiles": 768,
+            "medianCompressedBytes": 7597.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 665015,
+            "decodedTileBytes": 3145728,
+            "tiles": 3072,
+            "medianCompressedBytes": 27673.5
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 5344,
+            "decodedTileBytes": 24576,
+            "tiles": 24,
+            "medianCompressedBytes": 239.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 2691984,
+            "decodedTileBytes": 12582912,
+            "tiles": 12288,
+            "medianCompressedBytes": 112166.0
+          }
+        }
+      },
+      {
+        "shape": "strip256x8",
+        "tileX": 256,
+        "tileY": 8,
+        "tiles": 128,
+        "wireBytes": 111917,
+        "modelBytes": 115200,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 28900,
+            "decodedTileBytes": 131072,
+            "tiles": 32,
+            "medianCompressedBytes": 957.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 107897,
+            "decodedTileBytes": 479232,
+            "tiles": 117,
+            "medianCompressedBytes": 4704.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 436378,
+            "decodedTileBytes": 2035712,
+            "tiles": 497,
+            "medianCompressedBytes": 14345.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 42395,
+            "decodedTileBytes": 196608,
+            "tiles": 48,
+            "medianCompressedBytes": 1870.5
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 1349655,
+            "decodedTileBytes": 6291456,
+            "tiles": 1536,
+            "medianCompressedBytes": 57067.0
+          }
+        }
+      },
+      {
+        "shape": "tile64",
+        "tileX": 64,
+        "tileY": 64,
+        "tiles": 64,
+        "wireBytes": 111864,
+        "modelBytes": 115200,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 46075,
+            "decodedTileBytes": 204800,
+            "tiles": 25,
+            "medianCompressedBytes": 1890.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 82153,
+            "decodedTileBytes": 376832,
+            "tiles": 46,
+            "medianCompressedBytes": 3690.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 324501,
+            "decodedTileBytes": 1507328,
+            "tiles": 184,
+            "medianCompressedBytes": 15488.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 334020,
+            "decodedTileBytes": 1572864,
+            "tiles": 192,
+            "medianCompressedBytes": 14995.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 340545,
+            "decodedTileBytes": 1572864,
+            "tiles": 192,
+            "medianCompressedBytes": 14737.0
+          }
+        }
+      },
+      {
+        "shape": "tile128",
+        "tileX": 128,
+        "tileY": 128,
+        "tiles": 16,
+        "wireBytes": 111895,
+        "modelBytes": 112320,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 165365,
+            "decodedTileBytes": 786432,
+            "tiles": 24,
+            "medianCompressedBytes": 7480.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 211428,
+            "decodedTileBytes": 983040,
+            "tiles": 30,
+            "medianCompressedBytes": 7397.5
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 528332,
+            "decodedTileBytes": 2457600,
+            "tiles": 75,
+            "medianCompressedBytes": 28404.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 674987,
+            "decodedTileBytes": 3145728,
+            "tiles": 96,
+            "medianCompressedBytes": 28283.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 678025,
+            "decodedTileBytes": 3145728,
+            "tiles": 96,
+            "medianCompressedBytes": 29669.0
+          }
+        }
+      },
+      {
+        "shape": "strip1024x4",
+        "tileX": 1024,
+        "tileY": 4,
+        "tiles": 128,
+        "wireBytes": 111527,
+        "modelBytes": 115200,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 37944,
+            "decodedTileBytes": 176128,
+            "tiles": 43,
+            "medianCompressedBytes": 1866.5
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 188938,
+            "decodedTileBytes": 864256,
+            "tiles": 211,
+            "medianCompressedBytes": 8438.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 671858,
+            "decodedTileBytes": 3190784,
+            "tiles": 779,
+            "medianCompressedBytes": 28092.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 21203,
+            "decodedTileBytes": 98304,
+            "tiles": 24,
+            "medianCompressedBytes": 938.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 2676648,
+            "decodedTileBytes": 12582912,
+            "tiles": 3072,
+            "medianCompressedBytes": 111527.0
+          }
+        }
+      },
+      {
+        "shape": "whole",
+        "tileX": 512,
+        "tileY": 512,
+        "tiles": 1,
+        "wireBytes": 111337,
+        "modelBytes": 112320,
+        "costs": {
+          "tiny": {
+            "queryCount": 24,
+            "requestedBytes": 768,
+            "compressedBodyBytes": 2672088,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 111337.0
+          },
+          "small": {
+            "queryCount": 24,
+            "requestedBytes": 49152,
+            "compressedBodyBytes": 2672088,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 111337.0
+          },
+          "medium": {
+            "queryCount": 24,
+            "requestedBytes": 786432,
+            "compressedBodyBytes": 2672088,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 111337.0
+          },
+          "row": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 2672088,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 111337.0
+          },
+          "column": {
+            "queryCount": 24,
+            "requestedBytes": 24576,
+            "compressedBodyBytes": 2672088,
+            "decodedTileBytes": 12582912,
+            "tiles": 24,
+            "medianCompressedBytes": 111337.0
+          }
+        }
+      }
+    ]
+  }
+]
