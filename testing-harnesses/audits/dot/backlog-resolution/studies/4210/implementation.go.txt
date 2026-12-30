@@ -1,0 +1,55 @@
+// MeshoptWireRange selects an exact original compressed-wire extent.
+type MeshoptWireRange struct { Offset,Size int64 }
+type MeshoptWireBatchLimits struct { Ranges,Fragments int; PlainBytes,OutputBytes int64 }
+type MeshoptWireBatchStats struct { Blocks,Fragments int; PlainBytes,OutputBytes int64 }
+// ReadRanges returns original compressed wire in caller order. Selected
+// blocks are regenerated once per batch, with request-private bounded scratch.
+// Independent output slices include any repeated ranges; failure returns none.
+func(v *MeshoptRecipeSourceView) ReadRanges(ctx context.Context,ranges []MeshoptWireRange,l MeshoptWireBatchLimits)([][]byte,MeshoptWireBatchStats,error){
+ v.mu.RLock();defer v.mu.RUnlock()
+ fail:=func(msg string)([][]byte,MeshoptWireBatchStats,error){return nil,MeshoptWireBatchStats{},fmt.Errorf("meshopt wire batch: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,MeshoptWireBatchStats{},e}
+ if v.closed||l.Ranges<=0||l.Fragments<=0||l.PlainBytes<0||l.OutputBytes<0||len(ranges)>l.Ranges{return fail("closed or limits")}
+ type part struct{block,req int;lo,hi int64}
+ var parts []part;var stats MeshoptWireBatchStats
+ for j,q:=range ranges{
+  if e:=ctx.Err();e!=nil{return nil,MeshoptWireBatchStats{},e}
+  if q.Offset<0||q.Offset>v.wireSize||q.Size<0||q.Size>v.wireSize-q.Offset||q.Size>int64(math.MaxInt)||q.Size>l.OutputBytes-stats.OutputBytes{return fail("range or output budget")}
+  stats.OutputBytes+=q.Size
+  lo,hi:=max(int64(1),q.Offset),min(v.bodyEnd,q.Offset+q.Size)
+  if lo>=hi{continue}
+  i:=sort.Search(len(v.points),func(i int)bool{return v.points[i].wire>lo})-1
+  for lo<hi{
+   if e:=ctx.Err();e!=nil{return nil,MeshoptWireBatchStats{},e}
+   if i<0||i>=len(v.points)||len(parts)>=l.Fragments{return fail("directory or fragment budget")}
+   end:=v.bodyEnd;if i+1<len(v.points){end=v.points[i+1].wire}
+   if end<=lo{return fail("block geometry")}
+   end=min(end,hi);parts=append(parts,part{i,j,lo,end});lo=end;i++
+  }
+ }
+ stats.Fragments=len(parts)
+ sort.Slice(parts,func(i,j int)bool{return parts[i].block<parts[j].block})
+ for i,q:=range parts{if i==0||q.block!=parts[i-1].block{
+  p:=v.points[q.block];n:=min(int64(v.rows),v.count-p.element)*int64(v.stride);if p.element>0{n+=int64(v.stride)}
+  if n<=0||n>l.PlainBytes-stats.PlainBytes{return fail("plaintext budget")};stats.PlainBytes+=n;stats.Blocks++
+ }}
+ out:=make([][]byte,len(ranges))
+ for i,q:=range ranges{
+  out[i]=make([]byte,int(q.Size));if q.Size==0{continue}
+  if q.Offset==0{out[i][0]=0xa0|byte(v.version)}
+  lo:=max(q.Offset,v.bodyEnd);hi:=q.Offset+q.Size
+  if lo<hi{copy(out[i][lo-q.Offset:],v.tail[lo-v.bodyEnd:hi-v.bodyEnd])}
+ }
+ for i:=0;i<len(parts);{
+  if e:=ctx.Err();e!=nil{return nil,MeshoptWireBatchStats{},e}
+  q:=parts[i];b,e:=v.block(ctx,q.block);if e!=nil{return nil,MeshoptWireBatchStats{},e}
+  off:=v.points[q.block].wire
+  for i<len(parts)&&parts[i].block==q.block{
+   if e:=ctx.Err();e!=nil{return nil,MeshoptWireBatchStats{},e}
+   p:=parts[i];if p.lo<off||p.hi-off>int64(len(b)){return fail("fragment geometry")}
+   copy(out[p.req][p.lo-ranges[p.req].Offset:p.hi-ranges[p.req].Offset],b[p.lo-off:p.hi-off]);i++
+  }
+ }
+ if e:=ctx.Err();e!=nil{return nil,MeshoptWireBatchStats{},e}
+ return out,stats,nil
+}

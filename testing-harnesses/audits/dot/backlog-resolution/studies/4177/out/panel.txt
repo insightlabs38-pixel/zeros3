@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeExactMeshoptFilters4161
+    large_holdout_test.go:114: actual filter=OCTAHEDRAL views=16 exactWASM=16 exactScalar=16 componentsCompared=1218216 differingWASMComponents=0 maxAbsLSB=0
+    large_holdout_test.go:114: actual filter=EXPONENTIAL views=14 exactWASM=14 exactScalar=14 componentsCompared=0 differingWASMComponents=0 maxAbsLSB=0
+    large_holdout_test.go:114: actual filter=QUATERNION views=6 exactWASM=4 exactScalar=6 componentsCompared=109040 differingWASMComponents=84 maxAbsLSB=1
+    large_holdout_test.go:114: actual filter=COLOR views=12 exactWASM=12 exactScalar=12 componentsCompared=1152 differingWASMComponents=0 maxAbsLSB=0
+--- PASS: TestBacklogNativeExactMeshoptFilters4161 (0.08s)
+=== RUN   TestBacklogNativeMeshoptQuaternion4177
+    regression_test.go:19: actual-derived independent original rotations views=468 elements=113364 distinct scalar/SIMD outputs=38, both independently expected identities exact
+--- PASS: TestBacklogNativeMeshoptQuaternion4177 (0.08s)
+PASS

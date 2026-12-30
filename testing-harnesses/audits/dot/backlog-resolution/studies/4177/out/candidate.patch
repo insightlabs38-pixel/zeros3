@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e90a68dfda7f01afc014f4af4df0bd6baf317b839f9841f7cfb42c41189756ac"
++const rgProducerSource = "67ef02e447933275aa45c8591fac96166ab11ec33b3351df40607a599cd51647"
+ 
+ // END rgProducerSource
+ 
+@@ -342186,8 +342186,10 @@
+ 		return nil, e
+ 	}
+ 	if sha256.Sum256(out) != expected {
+-		return nil, fmt.Errorf("meshopt filter: exact output identity")
+-	}
++  if filter!="QUATERNION" || stride!=8 {return nil,fmt.Errorf("meshopt filter: exact output identity")}
++  if e:=meshoptQuaternionFloat32(ctx,out,p);e!=nil{return nil,e}
++  if sha256.Sum256(out)!=expected{return nil,fmt.Errorf("meshopt filter: exact output identity")}
++ }
+ 	return out, nil
+ }
+ func meshoptPostfilter(ctx context.Context, dst, src []byte, stride int, filter string) error {
+@@ -342326,3 +342328,33 @@
+ 	}
+ 	return ctx.Err()
+ }
++
++// meshoptQuaternionFloat32 is the float32, nearest-even rounding variant
++// used by the independently tested official WebAssembly SIMD implementation.
++// It is considered only when the original scalar exact digest did not match.
++func meshoptQuaternionFloat32(ctx context.Context,dst,src []byte) error{
++ if len(src)%8!=0||len(dst)!=len(src){return fmt.Errorf("meshopt quaternion: extent")}
++ scale:=float32(float32(32767)/float32(math.Sqrt(2)))
++ for off:=0;off<len(src);off+=8{
++  if off%16384==0{if e:=ctx.Err();e!=nil{return e}}
++  p,q:=src[off:off+8],dst[off:off+8]
++  a,b,c:=int(int16(binary.LittleEndian.Uint16(p))),int(int16(binary.LittleEndian.Uint16(p[2:]))),int(int16(binary.LittleEndian.Uint16(p[4:])))
++  tail:=int(int16(binary.LittleEndian.Uint16(p[6:])));one:=tail|3
++  if one<7||one>32767||one&(one+1)!=0||a< -one||a>one||b< -one||b>one||c< -one||c>one{return fmt.Errorf("meshopt quaternion: input")}
++  x,y,z,s:=float32(a),float32(b),float32(c),float32(one)
++  ss:=float32(s*s);xx,yy,zz:=float32(x*x),float32(y*y),float32(z*z)
++  sum:=float32(xx+float32(yy+zz))
++  rad:=float32(float32(ss+ss)-sum)
++  w:=float32(math.Sqrt(float64(max(rad,0))))
++  k:=float32(scale/s)
++  turn:=tail&3
++  for i,f:=range []float32{w,x,y,z}{
++   // Explicit f32 rounding at every arithmetic boundary prevents
++   // fused operations from changing the independently expected result.
++   v:=math.RoundToEven(float64(float32(f*k)))
++   if math.IsNaN(v)||v< -32767||v>32767{return fmt.Errorf("meshopt quaternion: component")}
++   binary.LittleEndian.PutUint16(q[((turn+i)&3)*2:],uint16(int16(v)))
++  }
++ }
++ return ctx.Err()
++}
