@@ -15,4 +15,4 @@ python studies/4949/reference.py "$ZS4942_ROOT" "$ZS4946_ROOT" >"$w/ref.json";cm
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";for n in 4933 4934;do patch --fuzz=0 -p1 <"/tmp/zs-resume/studies/$n/out/candidate.patch";done)
 blob=$(cat studies/4934/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
 python studies/4949/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/4949 '^TestSparseTriangleTile(Archive4949|Limits4949)$' producer_guard235_test.go owner_helpers1467_test.go studies/4949/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/4949 '^TestSparseTriangleTile(Archive4949|Limits4949|VerifiedView4949)$' producer_guard235_test.go owner_helpers1467_test.go studies/4949/out

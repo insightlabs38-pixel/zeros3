@@ -1,42 +1,44 @@
 === RUN   TestSparseTriangleTileArchive4949
-    regression_test.go:180: small/kos-f32-symmetric span=16 lower=17892 expanded=35592 tiles=78 total=102132 verify=176049 sample32=86357
-    regression_test.go:180: small/kos-f32-symmetric span=64 lower=17892 expanded=35592 tiles=6 total=91260 verify=149753 sample32=90252
-    regression_test.go:180: small/kos-f32-symmetric span=128 lower=17892 expanded=35592 tiles=3 total=90654 verify=129569 sample32=90006
-    regression_test.go:180: small/kos-f32-skew-symmetric span=16 lower=4845 expanded=9690 tiles=78 total=36653 verify=51238 sample32=25212
-    regression_test.go:180: small/kos-f32-skew-symmetric span=64 lower=4845 expanded=9690 tiles=6 total=25999 verify=41547 sample32=24991
-    regression_test.go:180: small/kos-f32-skew-symmetric span=128 lower=4845 expanded=9690 tiles=3 total=25383 verify=37167 sample32=24735
-    regression_test.go:180: small/kos-f64-symmetric span=16 lower=17892 expanded=35592 tiles=78 total=173700 verify=312741 sample32=153369
-    regression_test.go:180: small/kos-f64-symmetric span=64 lower=17892 expanded=35592 tiles=6 total=162828 verify=268605 sample32=161820
-    regression_test.go:180: small/kos-f64-symmetric span=128 lower=17892 expanded=35592 tiles=3 total=162222 verify=232665 sample32=161574
-    regression_test.go:180: small/kos-f64-skew-symmetric span=16 lower=4845 expanded=9690 tiles=78 total=56033 verify=88398 sample32=43476
-    regression_test.go:180: small/kos-f64-skew-symmetric span=64 lower=4845 expanded=9690 tiles=6 total=45379 verify=73855 sample32=44371
-    regression_test.go:180: small/kos-f64-skew-symmetric span=128 lower=4845 expanded=9690 tiles=3 total=44763 verify=66387 sample32=44115
-    regression_test.go:180: small/nips-f32-symmetric span=16 lower=18474 expanded=36756 tiles=78 total=105042 verify=181789 sample32=89142
-    regression_test.go:180: small/nips-f32-symmetric span=64 lower=18474 expanded=36756 tiles=6 total=94170 verify=154828 sample32=93162
-    regression_test.go:180: small/nips-f32-symmetric span=128 lower=18474 expanded=36756 tiles=3 total=93607 verify=133944 sample32=92959
-    regression_test.go:180: small/nips-f32-skew-symmetric span=16 lower=14357 expanded=28714 tiles=78 total=84416 verify=143098 sample32=69863
-    regression_test.go:180: small/nips-f32-skew-symmetric span=64 lower=14357 expanded=28714 tiles=6 total=73577 verify=121680 sample32=72569
-    regression_test.go:180: small/nips-f32-skew-symmetric span=128 lower=14357 expanded=28714 tiles=3 total=72954 verify=106819 sample32=72306
-    regression_test.go:180: small/nips-f64-symmetric span=16 lower=18474 expanded=36756 tiles=78 total=178938 verify=323073 sample32=158382
-    regression_test.go:180: small/nips-f64-symmetric span=64 lower=18474 expanded=36756 tiles=6 total=168066 verify=277740 sample32=167058
-    regression_test.go:180: small/nips-f64-symmetric span=128 lower=18474 expanded=36756 tiles=3 total=167503 verify=240472 sample32=166855
-    regression_test.go:180: small/nips-f64-skew-symmetric span=16 lower=14357 expanded=28714 tiles=78 total=141844 verify=253462 sample32=123707
-    regression_test.go:180: small/nips-f64-skew-symmetric span=64 lower=14357 expanded=28714 tiles=6 total=131005 verify=218080 sample32=129997
-    regression_test.go:180: small/nips-f64-skew-symmetric span=128 lower=14357 expanded=28714 tiles=3 total=130382 verify=191751 sample32=129734
-    regression_test.go:180: wide/kos-f32-symmetric span=16 lower=282660 expanded=564552 tiles=1176 total=1601652 verify=2877164 sample32=1293985
-    regression_test.go:180: wide/kos-f32-symmetric span=64 lower=282660 expanded=564552 tiles=78 total=1434396 verify=2722553 sample32=1423596
-    regression_test.go:180: wide/kos-f32-symmetric span=128 lower=282660 expanded=564552 tiles=21 total=1422588 verify=2595182 sample32=1419204
-    regression_test.go:180: wide/kos-f32-skew-symmetric span=16 lower=42048 expanded=84096 tiles=1176 total=390506 verify=484306 sample32=198726
-    regression_test.go:180: wide/kos-f32-skew-symmetric span=64 lower=42048 expanded=84096 tiles=78 total=230986 verify=422421 sample32=220186
-    regression_test.go:180: wide/kos-f32-skew-symmetric span=128 lower=42048 expanded=84096 tiles=21 total=218953 verify=395968 sample32=215569
-    regression_test.go:180: wide/nips-f64-symmetric span=16 lower=294630 expanded=588492 tiles=1176 total=2840022 verify=5327667 sample32=2393622
-    regression_test.go:180: wide/nips-f64-symmetric span=64 lower=294630 expanded=588492 tiles=78 total=2672766 verify=5098230 sample32=2661966
-    regression_test.go:180: wide/nips-f64-symmetric span=128 lower=294630 expanded=588492 tiles=21 total=2662389 verify=4871622 sample32=2659005
-    regression_test.go:180: wide/nips-f64-skew-symmetric span=16 lower=155626 expanded=311252 tiles=1176 total=1588515 verify=2857092 sample32=1273932
-    regression_test.go:180: wide/nips-f64-skew-symmetric span=64 lower=155626 expanded=311252 tiles=78 total=1421676 verify=2709513 sample32=1410876
-    regression_test.go:180: wide/nips-f64-skew-symmetric span=128 lower=155626 expanded=311252 tiles=21 total=1409467 verify=2586748 sample32=1406083
---- PASS: TestSparseTriangleTileArchive4949 (2.91s)
+    regression_test.go:181: small/kos-f32-symmetric span=16 lower=17892 expanded=35592 tiles=78 total=102132 verify=176049 sample32=86357
+    regression_test.go:181: small/kos-f32-symmetric span=64 lower=17892 expanded=35592 tiles=6 total=91260 verify=149753 sample32=90252
+    regression_test.go:181: small/kos-f32-symmetric span=128 lower=17892 expanded=35592 tiles=3 total=90654 verify=129569 sample32=90006
+    regression_test.go:181: small/kos-f32-skew-symmetric span=16 lower=4845 expanded=9690 tiles=78 total=36653 verify=51238 sample32=25212
+    regression_test.go:181: small/kos-f32-skew-symmetric span=64 lower=4845 expanded=9690 tiles=6 total=25999 verify=41547 sample32=24991
+    regression_test.go:181: small/kos-f32-skew-symmetric span=128 lower=4845 expanded=9690 tiles=3 total=25383 verify=37167 sample32=24735
+    regression_test.go:181: small/kos-f64-symmetric span=16 lower=17892 expanded=35592 tiles=78 total=173700 verify=312741 sample32=153369
+    regression_test.go:181: small/kos-f64-symmetric span=64 lower=17892 expanded=35592 tiles=6 total=162828 verify=268605 sample32=161820
+    regression_test.go:181: small/kos-f64-symmetric span=128 lower=17892 expanded=35592 tiles=3 total=162222 verify=232665 sample32=161574
+    regression_test.go:181: small/kos-f64-skew-symmetric span=16 lower=4845 expanded=9690 tiles=78 total=56033 verify=88398 sample32=43476
+    regression_test.go:181: small/kos-f64-skew-symmetric span=64 lower=4845 expanded=9690 tiles=6 total=45379 verify=73855 sample32=44371
+    regression_test.go:181: small/kos-f64-skew-symmetric span=128 lower=4845 expanded=9690 tiles=3 total=44763 verify=66387 sample32=44115
+    regression_test.go:181: small/nips-f32-symmetric span=16 lower=18474 expanded=36756 tiles=78 total=105042 verify=181789 sample32=89142
+    regression_test.go:181: small/nips-f32-symmetric span=64 lower=18474 expanded=36756 tiles=6 total=94170 verify=154828 sample32=93162
+    regression_test.go:181: small/nips-f32-symmetric span=128 lower=18474 expanded=36756 tiles=3 total=93607 verify=133944 sample32=92959
+    regression_test.go:181: small/nips-f32-skew-symmetric span=16 lower=14357 expanded=28714 tiles=78 total=84416 verify=143098 sample32=69863
+    regression_test.go:181: small/nips-f32-skew-symmetric span=64 lower=14357 expanded=28714 tiles=6 total=73577 verify=121680 sample32=72569
+    regression_test.go:181: small/nips-f32-skew-symmetric span=128 lower=14357 expanded=28714 tiles=3 total=72954 verify=106819 sample32=72306
+    regression_test.go:181: small/nips-f64-symmetric span=16 lower=18474 expanded=36756 tiles=78 total=178938 verify=323073 sample32=158382
+    regression_test.go:181: small/nips-f64-symmetric span=64 lower=18474 expanded=36756 tiles=6 total=168066 verify=277740 sample32=167058
+    regression_test.go:181: small/nips-f64-symmetric span=128 lower=18474 expanded=36756 tiles=3 total=167503 verify=240472 sample32=166855
+    regression_test.go:181: small/nips-f64-skew-symmetric span=16 lower=14357 expanded=28714 tiles=78 total=141844 verify=253462 sample32=123707
+    regression_test.go:181: small/nips-f64-skew-symmetric span=64 lower=14357 expanded=28714 tiles=6 total=131005 verify=218080 sample32=129997
+    regression_test.go:181: small/nips-f64-skew-symmetric span=128 lower=14357 expanded=28714 tiles=3 total=130382 verify=191751 sample32=129734
+    regression_test.go:181: wide/kos-f32-symmetric span=16 lower=282660 expanded=564552 tiles=1176 total=1601652 verify=2877164 sample32=1293985
+    regression_test.go:181: wide/kos-f32-symmetric span=64 lower=282660 expanded=564552 tiles=78 total=1434396 verify=2722553 sample32=1423596
+    regression_test.go:181: wide/kos-f32-symmetric span=128 lower=282660 expanded=564552 tiles=21 total=1422588 verify=2595182 sample32=1419204
+    regression_test.go:181: wide/kos-f32-skew-symmetric span=16 lower=42048 expanded=84096 tiles=1176 total=390506 verify=484306 sample32=198726
+    regression_test.go:181: wide/kos-f32-skew-symmetric span=64 lower=42048 expanded=84096 tiles=78 total=230986 verify=422421 sample32=220186
+    regression_test.go:181: wide/kos-f32-skew-symmetric span=128 lower=42048 expanded=84096 tiles=21 total=218953 verify=395968 sample32=215569
+    regression_test.go:181: wide/nips-f64-symmetric span=16 lower=294630 expanded=588492 tiles=1176 total=2840022 verify=5327667 sample32=2393622
+    regression_test.go:181: wide/nips-f64-symmetric span=64 lower=294630 expanded=588492 tiles=78 total=2672766 verify=5098230 sample32=2661966
+    regression_test.go:181: wide/nips-f64-symmetric span=128 lower=294630 expanded=588492 tiles=21 total=2662389 verify=4871622 sample32=2659005
+    regression_test.go:181: wide/nips-f64-skew-symmetric span=16 lower=155626 expanded=311252 tiles=1176 total=1588515 verify=2857092 sample32=1273932
+    regression_test.go:181: wide/nips-f64-skew-symmetric span=64 lower=155626 expanded=311252 tiles=78 total=1421676 verify=2709513 sample32=1410876
+    regression_test.go:181: wide/nips-f64-skew-symmetric span=128 lower=155626 expanded=311252 tiles=21 total=1409467 verify=2586748 sample32=1406083
+--- PASS: TestSparseTriangleTileArchive4949 (4.98s)
 === RUN   TestSparseTriangleTileLimits4949
 --- PASS: TestSparseTriangleTileLimits4949 (0.00s)
+=== RUN   TestSparseTriangleTileVerifiedView4949
+--- PASS: TestSparseTriangleTileVerifiedView4949 (0.00s)
 PASS
-ok  	command-line-arguments	2.922s
+ok  	command-line-arguments	4.994s

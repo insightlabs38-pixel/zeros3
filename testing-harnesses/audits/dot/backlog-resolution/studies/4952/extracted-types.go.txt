@@ -1,0 +1,36 @@
+type verifiedReplayRevision struct {
+	bucket, key, manifest string
+	manifestSHA, rep      [32]byte
+	cacheEpoch            uint64
+}
+const verifiedBodyMaxEntries = 128
+
+// verifiedBodyCache retains exact immutable bodies for an already authorized
+// namespace revision and representation root. Reservations for producers and
+// slow flight readers are independent of this cache, whose byte budget charges
+// the full capacity of resident entries, including entries pinned by readers.
+type verifiedBodyCache struct {
+	mu          sync.Mutex
+	cache       map[verifiedReplayRevision]*verifiedBody
+	size, limit int
+	clock       uint64
+	stats       verifiedBodyStats
+}
+
+type verifiedBody struct {
+	data    []byte
+	seq     uint64
+	refs    int
+	buildNS int64
+}
+
+type verifiedBodyStats struct {
+	Hits, Misses, Inserted, Evicted, Refused uint64
+	RangeHits, RangeMisses                   uint64
+	Resident, Peak                           int
+}
+
+func newVerifiedBodyCache(limit int) *verifiedBodyCache {
+	return &verifiedBodyCache{cache: make(map[verifiedReplayRevision]*verifiedBody), limit: limit}
+}
+

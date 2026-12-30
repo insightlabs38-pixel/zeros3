@@ -637,3 +637,43 @@ func (a *SparseTriangleTileArchive) VerifyExpanded(ctx context.Context, expected
 	}
 	return esum, physical, nil
 }
+
+// VerifiedSparseTriangleTileView is a source-bound selection view. It can
+// only be constructed after complete lower/expanded proof against an
+// independent expected canonical identity. The retained directory is private;
+// subsequent selected reads reverify each touched original compressed tile.
+type VerifiedSparseTriangleTileView struct {
+	archive            *SparseTriangleTileArchive
+	sourceSHA          [32]byte
+	proofPhysicalBytes int64
+}
+
+func OpenVerifiedSparseTriangleTileArchive(ctx context.Context, r io.ReaderAt, size int64, l SparseTriangleTileLimits, expected [32]byte, maxTileSelections int, maxBatchEntries uint64, maxPhysical int64) (*VerifiedSparseTriangleTileView, error) {
+	if ctx == nil {
+		return nil, fmt.Errorf("triangle tile verified context")
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	a, e := OpenSparseTriangleTileArchive(r, size, l)
+	if e != nil {
+		return nil, e
+	}
+	h, n, e := a.VerifyExpanded(ctx, &expected, maxTileSelections, maxBatchEntries, maxPhysical)
+	if e != nil {
+		return nil, e
+	}
+	return &VerifiedSparseTriangleTileView{archive: a, sourceSHA: h, proofPhysicalBytes: n}, nil
+}
+func (v *VerifiedSparseTriangleTileView) Proof() ([32]byte, int64) {
+	if v == nil {
+		return [32]byte{}, 0
+	}
+	return v.sourceSHA, v.proofPhysicalBytes
+}
+func (v *VerifiedSparseTriangleTileView) ReadRows(ctx context.Context, rows []uint64, maxRows, maxTileSelections int, maxEntries uint64, maxPhysical int64) (SparseFloatArchiveBatch, error) {
+	if v == nil || v.archive == nil {
+		return SparseFloatArchiveBatch{}, fmt.Errorf("triangle tile verified view input")
+	}
+	return v.archive.ReadRows(ctx, rows, maxRows, maxTileSelections, maxEntries, maxPhysical)
+}

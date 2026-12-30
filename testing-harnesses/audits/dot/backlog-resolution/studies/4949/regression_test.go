@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"io"
@@ -257,5 +258,69 @@ func TestSparseTriangleTileLimits4949(t *testing.T) {
 	}
 	if _, _, e = a.VerifyExpanded(ctx, nil, 0, 0, 0); e != nil {
 		t.Fatal(e)
+	}
+}
+
+func TestSparseTriangleTileVerifiedView4949(t *testing.T) {
+	ctx := context.Background()
+	l := SparseTriangleTileLimits{SparseFloatArchiveLimits: SparseFloatArchiveLimits{MaxRows: 128, MaxDimensions: 128, MaxGroups: 20, MaxEntries: 12, MaxRawFrameBytes: 4096, MaxFrameBytes: 4096, MaxDirectoryBytes: 3040, MaxArchiveBytes: 65536}, MaxTileRowRawBytes: 4096}
+	s := SparseTriangleTileSpec{Dimension: 16, Width: 4, Span: 8}
+	f, e := os.CreateTemp(t.TempDir(), "view")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	rows := []SparseFloatArchiveRow{{Row: 0, Values: []SparseFloatArchiveValue{{0, 1}}}, {Row: 1, Values: []SparseFloatArchiveValue{{0, 2}, {1, 3}}}, {Row: 9, Values: []SparseFloatArchiveValue{{0, 4}, {8, 5}}}}
+	i := 0
+	r, e := BuildSparseTriangleTileArchive(ctx, f, s, l, func() (SparseFloatArchiveRow, error) {
+		if i == len(rows) {
+			return SparseFloatArchiveRow{}, io.EOF
+		}
+		q := rows[i]
+		i++
+		return q, nil
+	})
+	if e != nil {
+		t.Fatal(e)
+	}
+	a, e := OpenSparseTriangleTileArchive(f, r.Bytes, l)
+	if e != nil {
+		t.Fatal(e)
+	}
+	expected, n, e := a.VerifyExpanded(ctx, nil, 100, 12, 65536)
+	if e != nil {
+		t.Fatal(e)
+	}
+	raw, e := os.ReadFile(f.Name())
+	if e != nil {
+		t.Fatal(e)
+	}
+	view, e := OpenVerifiedSparseTriangleTileArchive(ctx, bytes.NewReader(raw), r.Bytes, l, expected, 100, 12, n)
+	if e != nil {
+		t.Fatal(e)
+	}
+	sourceSHA, physical := view.Proof()
+	if sourceSHA != expected || physical != n {
+		t.Fatal(view, e)
+	}
+	q, e := view.ReadRows(ctx, []uint64{0, 9}, 2, 100, 12, 65536)
+	if e != nil || len(q.Rows[0].Values) != 3 || len(q.Rows[1].Values) != 2 {
+		t.Fatal(q, e)
+	}
+	// Deliberately self-consistent directory metadata cannot establish source
+	// truth. Change one nonempty occupancy mask without changing frame bytes,
+	// rehash directory and header, then require complete source view refusal.
+	bad := append([]byte(nil), raw...)
+	off := int(binary.LittleEndian.Uint64(bad[64:72]))
+	bad[off+120] ^= 0x04
+	ds := sha256.Sum256(bad[off:])
+	copy(bad[112:144], ds[:])
+	hs := sha256.Sum256(bad[:160])
+	copy(bad[160:192], hs[:])
+	if z, e := OpenSparseTriangleTileArchive(bytes.NewReader(bad), int64(len(bad)), l); e != nil || z == nil {
+		t.Fatal("control header should be structurally valid", e)
+	}
+	if _, e = OpenVerifiedSparseTriangleTileArchive(ctx, bytes.NewReader(bad), int64(len(bad)), l, expected, 100, 12, 65536); e == nil {
+		t.Fatal("self-consistent incorrect occupancy admitted")
 	}
 }

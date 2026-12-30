@@ -7043,3 +7043,15 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Verified staging2228 a2bc8ce83b809edc3005b41e00fb049fe70be878 53/53 branch identical,974 accepted. #975 native4723 ready. Reclaimed ~630MiB old generated compiler cache after tmpfs139MiB, no original evidence removed. 4945 actual triangular primary storage reference exact, 4946 wider disjoint768 native-external producer0, 4947 wider comparison running, native4726 active.
 
 - Verified staging2231 a594538f7867794322f8fde86fcc75515df140ca 47/47 branch identical,975 accepted, user/Activity/automation updated actual22:26. #976 native4726 direct DuckDB DICT_FSST all0 actual38 segments245952 rows380 selections711516 vs10267760 bytes. 4947/4948 wider triangular actual references exact0, 4949 variable mask native candidate structural0, next stage. Native queue on one lock.
+
+- Actual UTC ~22:30: 4950 actual wide mixed tile reference0; held hierarchical format (small interpolated tradeoff, no broad gain). Pending4949 verified-view refinement exact0 including self-consistent incorrect directory refusal, private proof returned copy; prior draft retained. 2234 snapshot already staged earlier source, correction to next checkpoint.
+
+- Actual UTC ~22:31: original MA13-01 source report retrieved read-only; current putLocked still full candidate sort. 4951 real native signed replay pressure fixture test-only queued, queue2237; exact source/pins/returned bytes, no result yet.
+
+- Actual UTC ~22:33 staging2240: #977 native4729 direct DuckDB ALP/RD all0 actual36 segments229828 values324 selected, final4f939eb6838a2665f37a482b2a822351dcf6cfea SHA bc015d39e106a6afd98cb5f5fa6ab4626b3021d83849d746f40531350c45afbb. 4952 original MA13 bounded victims extracted0 exact512 policy and allocations; full conditional on4951 actual signed baseline. Queue2240.
+
+- Actual UTC ~22:35: original MA13 closure1303 was already held on 132 aliases/admission<2ms of >112ms. New4951 variable-size+live pin distinguishes current source pressure; 4953 actual matched 3-pair test-only instrumentation queued as prerequisite to4952. Queue2243.
+
+- Actual UTC ~22:36: unchanged native4593 HFS+ two actual embedded original partition reference0, exact distinct rows/fork/selected control; no acceptance slot. Reclaimed aged generated Go cache (~630MiB) after tmpfs135MiB, no source/evidence removed. 4951 direct runner queued under same serial lock, latest queue2243.
+
+- Verified staging2234 3c2f83184eb0e2a2828c971c87f3a7469fe37bd9 50/50 branch identical,976 independent accepted. Next #977 and new MA13 paired evidence sources, 4950 held hierarchy, refined4949 source-bound view, unchanged native HFS+4593 holdout.
