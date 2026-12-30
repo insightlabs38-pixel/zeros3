@@ -7013,3 +7013,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Verified staging2204 874abf0dfac0097fbe2011dd05c13c6ec8719477 72/72 branch identical,971 independent accepted; user and Activity updated actual21:51. Current live4923–4929 genuine sparse coordinate and independent UCI corpus holdout; native4930 extracted running.
 
 - Actual UTC ~21:53: 4926–4930 real KOS/NIPS derived f32 sparse vectors, actual external PG producer and independent physical SQL wire, 66 external values/2178 coordinate ranges; same4924 candidate step ablation exact0, narrower physical benefit13.2% at128 vs70.9% large geometry. Full supplemental holdout updated runner. Next stage2207 includes4923–4930.
+
+- Actual UTC21:54: #972 native4705 direct DF235 all0, LevelDB actual8 source files35 fragments14 records731126 payloadB. Finalba59714f36142d53e30aa1530c8cb21b309398de SHA91e9c16ba17c524cd2a65b13e6b202d5fe9eddd16c49491de8d628a0642dca54; publication after staged2207.
+
+- Verified 43 older exact snapshot manifest identities at their historical GitHub commits and matched prior all-file verification receipts; removed only duplicate temporary snapshot copies to reclaim tmpfs, originals and branch intact. One unavailable 1056 manifest snapshot retained.
+
+- Verified staging2207 c5d8dfb5c6696990e42e919957e3680dcc4779a4 61/61 branch identical,971 accepted; #972 ready. 4931 typed sparse float coordinate ablation real six source modes and actual PG vectors, full exact external compressed comparison, native engine frontier next. Current owner research/next blob rechecked1baf52aba7b0f17a40d9b176629462465becff13.
+
+- Actual UTC ~21:57 staging2210: 4931 external full sparse floating coordinate ablation exact; 4932 direct owner test-only native arrayZstd comparison prepared, extracted identity-codec semantic check0, queue2210. #972 ready next publication.
