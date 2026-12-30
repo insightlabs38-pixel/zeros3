@@ -1,0 +1,509 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b9491af78a4d49eca296c1f6cd55babf83d0ac26fd41fecf9066464acb84dd51"
++const rgProducerSource = "74800e8011545e7b1601b2dbf11b422cf9f3b3317bec23ccbcc2503d55c69554"
+ 
+ // END rgProducerSource
+ 
+@@ -342407,7 +342407,7 @@
+ type FASTARecordView struct {
+ 	mu                         sync.RWMutex
+ 	tree                       *FileTreeReader
+-	core, caseFile             *FileTreeFileReader
++	core, caseFile             *fastaGroupedWireReader
+ 	root, coreSHA, originalSHA [32]byte
+ 	size, start                int64
+ 	mode                       byte
+@@ -342448,13 +342448,17 @@
+ 	return nil
+ }
+ func fastaViewWire(ctx context.Context, r *FileTreeFileReader, expected [32]byte) error {
++	return fastaViewWireAt(ctx, r, r.Info.Size, expected)
++}
++
++func fastaViewWireAt(ctx context.Context, r io.ReaderAt, size int64, expected [32]byte) error {
+ 	h := sha256.New()
+ 	buf := make([]byte, 65536)
+-	for off := int64(0); off < r.Info.Size; {
++	for off := int64(0); off < size; {
+ 		if e := ctx.Err(); e != nil {
+ 			return e
+ 		}
+-		p := buf[:min(int64(len(buf)), r.Info.Size-off)]
++		p := buf[:min(int64(len(buf)), size-off)]
+ 		if e := fastaViewRead(r, p, off); e != nil {
+ 			return e
+ 		}
+@@ -342579,11 +342583,15 @@
+ // thereafter use immutable native data and exact prevalidated case/exception
+ // semantics. The view owns the pinned native generation.
+ func (s *Store) FileTreeOpenFASTARecord(ctx context.Context, id string, gen uint64, corePath, casePath string, root, coreWireSHA, caseWireSHA, canonicalSHA, originalSHA [32]byte, lim FASTARecordViewLimits) (v *FASTARecordView, err error) {
++	return s.fileTreeOpenFASTARecordRange(ctx, id, gen, corePath, casePath, 0, 0, 0, 0, root, coreWireSHA, caseWireSHA, canonicalSHA, originalSHA, lim)
++}
++
++func (s *Store) fileTreeOpenFASTARecordRange(ctx context.Context, id string, gen uint64, corePath, casePath string, coreOff, coreBytes, caseOff, caseBytes int64, root, coreWireSHA, caseWireSHA, canonicalSHA, originalSHA [32]byte, lim FASTARecordViewLimits) (v *FASTARecordView, err error) {
+ 	fail := func(s string) (*FASTARecordView, error) { return nil, fmt.Errorf("FASTA view: %s", s) }
+ 	if gen == 0 || root == ([32]byte{}) || coreWireSHA == ([32]byte{}) || canonicalSHA == ([32]byte{}) || originalSHA == ([32]byte{}) || lim.RecordBytes <= 0 || lim.EncodedBytes <= 0 || lim.MaxExceptions < 0 {
+ 		return fail("explicit identities and bounds")
+ 	}
+-	if (casePath == "") != (caseWireSHA == ([32]byte{})) {
++	if (casePath == "") != (caseWireSHA == ([32]byte{})) || casePath == "" && (caseOff != 0 || caseBytes != 0) {
+ 		return fail("case identity")
+ 	}
+ 	rd, e := s.FileTreeOpenReader(id, gen)
+@@ -342598,29 +342606,29 @@
+ 	if rd.root.Commitment() != root {
+ 		return fail("root commitment")
+ 	}
+-	core, e := rd.Open(corePath)
++	core, e := fastaGroupedOpen(rd, corePath, coreOff, coreBytes)
+ 	if e != nil {
+ 		return nil, e
+ 	}
+ 	if core.Info.Size < 6 || core.Info.Size > lim.EncodedBytes {
+ 		return fail("core extent")
+ 	}
+-	if e = fastaViewWire(ctx, core, coreWireSHA); e != nil {
++	if e = fastaViewWireAt(ctx, core, core.Info.Size, coreWireSHA); e != nil {
+ 		return nil, e
+ 	}
+ 	v = &FASTARecordView{tree: rd, core: core, root: root, coreSHA: canonicalSHA, originalSHA: originalSHA}
+ 	if casePath != "" {
+-		if casePath == corePath {
++		if casePath == corePath && (coreBytes == 0 || caseBytes == 0 || coreOff == caseOff) {
+ 			return fail("case path")
+ 		}
+-		f, e := rd.Open(casePath)
++		f, e := fastaGroupedOpen(rd, casePath, caseOff, caseBytes)
+ 		if e != nil {
+ 			return nil, e
+ 		}
+ 		if f.Info.Size <= 0 || f.Info.Size > lim.EncodedBytes-core.Info.Size {
+ 			return fail("case extent")
+ 		}
+-		if e = fastaViewWire(ctx, f, caseWireSHA); e != nil {
++		if e = fastaViewWireAt(ctx, f, f.Info.Size, caseWireSHA); e != nil {
+ 			return nil, e
+ 		}
+ 		v.caseFile = f
+@@ -342797,6 +342805,7 @@
+ type FASTAFileRecordLayout struct {
+ 	Header                                              []byte
+ 	CorePath, CasePath                                  string
++	CoreOffset, CoreBytes, CaseOffset, CaseBytes         int64 `json:",omitempty"`
+ 	CoreWireSHA, CaseWireSHA, CanonicalSHA, OriginalSHA [32]byte
+ 	Runs                                                []FASTAFileLineRun
+ }
+@@ -342916,7 +342925,7 @@
+ 		if l.EncodedBytes <= 0 || l.MaxExceptions < 0 {
+ 			return fail("aggregate body budget")
+ 		}
+-		rec, e := s.FileTreeOpenFASTARecord(ctx, id, gen, r.CorePath, r.CasePath, root, r.CoreWireSHA, r.CaseWireSHA, r.CanonicalSHA, r.OriginalSHA, l)
++		rec, e := s.fileTreeOpenFASTARecordRange(ctx, id, gen, r.CorePath, r.CasePath, r.CoreOffset, r.CoreBytes, r.CaseOffset, r.CaseBytes, root, r.CoreWireSHA, r.CaseWireSHA, r.CanonicalSHA, r.OriginalSHA, l)
+ 		if e != nil {
+ 			return nil, e
+ 		}
+@@ -343209,6 +343218,16 @@
+ // layouts and the exact source catalog. The writer is never committed on a
+ // parser, identity, budget or staging failure. A name is not a host path.
+ func (s *Store) FileTreeImportExactFASTA(ctx context.Context, sources []FASTAFileImportSource, lim FASTAFileImportLimits) (out FASTAFileImportReceipt, err error) {
++	return s.fileTreeImportExactFASTA(ctx, sources, lim, false)
++}
++
++// FileTreeImportExactFASTAGrouped stages small exact record members in bounded
++// native files, preserving large standalone members and original file layouts.
++func (s *Store) FileTreeImportExactFASTAGrouped(ctx context.Context, sources []FASTAFileImportSource, lim FASTAFileImportLimits) (out FASTAFileImportReceipt, err error) {
++	return s.fileTreeImportExactFASTA(ctx, sources, lim, true)
++}
++
++func (s *Store) fileTreeImportExactFASTA(ctx context.Context, sources []FASTAFileImportSource, lim FASTAFileImportLimits, grouped bool) (out FASTAFileImportReceipt, err error) {
+ 	fail := func(msg string) (FASTAFileImportReceipt, error) {
+ 		return FASTAFileImportReceipt{}, fmt.Errorf("FASTA import: %s", msg)
+ 	}
+@@ -343230,28 +343249,37 @@
+ 		return out, e
+ 	}
+ 	defer w.Close()
+-	seen := map[string]bool{}
++	seen := map[string]fastaGroupedMember{}
+ 	var encoded, layoutBytes int64
+ 	records, runs := 0, 0
+ 	put := func(path string, data []byte) error {
+ 		op := FileTreeOp{Op: "put", Path: path, Data: data}
+ 		return w.Apply(&op)
+ 	}
+-	object := func(kind string, data []byte) (string, [32]byte, error) {
++	var group []byte
++	groupID:=0
++	groupPath:=func()string{return fmt.Sprintf("/fasta-group-%08d",groupID)}
++	flush:=func()error{
++		if len(group)==0{return nil}
++		if e:=put(groupPath(),group);e!=nil{return e}
++		group=nil;groupID++;return nil
++	}
++	object := func(kind string, data []byte) (fastaGroupedMember, error) {
+ 		h := sha256.Sum256(data)
+ 		p := fmt.Sprintf("/%s-%x", kind, h)
+-		if seen[p] {
+-			return p, h, nil
+-		}
++		if m,ok:=seen[p];ok{return m,nil}
+ 		if int64(len(data)) > lim.TotalEncodedBytes-encoded {
+-			return "", h, fmt.Errorf("FASTA import: encoded byte budget")
++			return fastaGroupedMember{}, fmt.Errorf("FASTA import: encoded byte budget")
+ 		}
+-		if e := put(p, data); e != nil {
+-			return "", h, e
+-		}
+-		seen[p] = true
++		m:=fastaGroupedMember{Path:p,SHA:h}
++		if grouped&&len(data)>0&&len(data)<=65536{
++			if len(data)>65536-len(group){if e:=flush();e!=nil{return m,e}}
++			m.Path,m.Offset,m.Bytes=groupPath(),int64(len(group)),int64(len(data))
++			group=append(group,data...)
++		}else if e := put(p, data); e != nil {return m,e}
++		seen[p] = m
+ 		encoded += int64(len(data))
+-		return p, h, nil
++		return m,nil
+ 	}
+ 	catalog := FASTAFileImportCatalog{Version: 1}
+ 	for _, src := range sources {
+@@ -343265,15 +343293,13 @@
+ 				return e
+ 			}
+ 			r := FASTAFileRecordLayout{Header: header, CanonicalSHA: enc.CoreSHA, OriginalSHA: enc.OriginalSHA, Runs: run}
+-			r.CorePath, r.CoreWireSHA, e = object("core", enc.Core)
+-			if e != nil {
+-				return e
+-			}
+-			if len(enc.Case) > 0 {
+-				r.CasePath, r.CaseWireSHA, e = object("case", enc.Case)
+-				if e != nil {
+-					return e
+-				}
++			c,e:=object("core",enc.Core)
++			if e!=nil{return e}
++			r.CorePath,r.CoreOffset,r.CoreBytes,r.CoreWireSHA=c.Path,c.Offset,c.Bytes,c.SHA
++			if len(enc.Case)>0{
++				c,e=object("case",enc.Case)
++				if e!=nil{return e}
++				r.CasePath,r.CaseOffset,r.CaseBytes,r.CaseWireSHA=c.Path,c.Offset,c.Bytes,c.SHA
+ 			}
+ 			layout.Records = append(layout.Records, r)
+ 			return nil
+@@ -343298,6 +343324,7 @@
+ 		layoutBytes += int64(len(b))
+ 		catalog.Entries = append(catalog.Entries, FASTAFileImportEntry{Name: src.Name, LayoutPath: path, SourceSize: src.Size, SourceSHA: src.SHA, LayoutSHA: sha256.Sum256(b)})
+ 	}
++	if e:=flush();e!=nil{return out,e}
+ 	b, e := json.Marshal(catalog)
+ 	if e != nil {
+ 		return out, e
+@@ -343327,6 +343354,9 @@
+ 		return nil, fmt.Errorf("FASTA layout: version or records")
+ 	}
+ 	for _, r := range layout.Records {
++		if fastaGroupedRecordRanges(r) { return encodeFASTAGroupedLayout(layout) }
++	}
++	for _, r := range layout.Records {
+ 		if r.CorePath != fmt.Sprintf("/core-%x", r.CoreWireSHA) ||
+ 			r.CasePath != "" && r.CasePath != fmt.Sprintf("/case-%x", r.CaseWireSHA) {
+ 			return json.Marshal(layout)
+@@ -343388,6 +343418,7 @@
+ 	if maxRecords <= 0 || maxRuns <= 0 {
+ 		return fail("bounds")
+ 	}
++	if len(b) >= 4 && string(b[:4]) == "FAG1" { return decodeFASTAGroupedLayout(b, maxRecords, maxRuns) }
+ 	if len(b) < 4 || string(b[:4]) != "FAL2" {
+ 		d := json.NewDecoder(bytes.NewReader(b))
+ 		d.DisallowUnknownFields()
+@@ -343491,3 +343522,284 @@
+ 	}
+ 	return out, nil
+ }
++
++// A grouped member is an exact immutable subrange, or an ordinary whole
++// file when Bytes is zero. Digests are of original encoded member bytes.
++type fastaGroupedMember struct {
++	Path          string
++	Offset, Bytes int64
++	SHA           [32]byte
++}
++type fastaGroupedWireReader struct {
++	io.ReaderAt
++	Info FileTreeInfo
++}
++
++func fastaGroupedOpen(rd *FileTreeReader, path string, off, size int64) (*fastaGroupedWireReader, error) {
++	f, e := rd.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if off < 0 || size < 0 || size == 0 && off != 0 || off > f.Info.Size || size > f.Info.Size-off {
++		return nil, fmt.Errorf("FASTA grouped: member extent")
++	}
++	if size == 0 {
++		size = f.Info.Size
++	}
++	info := f.Info
++	info.Size = size
++	return &fastaGroupedWireReader{io.NewSectionReader(f, off, size), info}, nil
++}
++func fastaGroupedRecordRanges(r FASTAFileRecordLayout) bool {
++	return r.CoreOffset != 0 || r.CoreBytes != 0 || r.CaseOffset != 0 || r.CaseBytes != 0
++}
++func encodeFASTAGroupedLayout(layout FASTAFileLayout) ([]byte, error) {
++	if layout.Version != 1 || len(layout.Records) == 0 {
++		return nil, fmt.Errorf("FASTA grouped: layout")
++	}
++	var paths []string
++	pathIDs := map[string]int{}
++	var members []fastaGroupedMember
++	memberIDs := map[fastaGroupedMember]int{}
++	add := func(m fastaGroupedMember) (int, error) {
++		if m.Path == "" || m.Offset < 0 || m.Bytes < 0 || m.Bytes == 0 && m.Offset != 0 || m.SHA == ([32]byte{}) {
++			return 0, fmt.Errorf("FASTA grouped: member")
++		}
++		if id, ok := memberIDs[m]; ok {
++			return id, nil
++		}
++		if _, ok := pathIDs[m.Path]; !ok {
++			pathIDs[m.Path] = len(paths)
++			paths = append(paths, m.Path)
++		}
++		id := len(members) + 1
++		members = append(members, m)
++		memberIDs[m] = id
++		return id, nil
++	}
++	rows := make([][2]int, len(layout.Records))
++	for i, r := range layout.Records {
++		id, e := add(fastaGroupedMember{r.CorePath, r.CoreOffset, r.CoreBytes, r.CoreWireSHA})
++		if e != nil {
++			return nil, e
++		}
++		rows[i][0] = id
++		if r.CasePath != "" {
++			id, e = add(fastaGroupedMember{r.CasePath, r.CaseOffset, r.CaseBytes, r.CaseWireSHA})
++			if e != nil {
++				return nil, e
++			}
++			rows[i][1] = id
++		} else if r.CaseOffset != 0 || r.CaseBytes != 0 || r.CaseWireSHA != ([32]byte{}) || r.OriginalSHA != r.CanonicalSHA {
++			return nil, fmt.Errorf("FASTA grouped: absent case identity")
++		}
++		if len(r.Header) == 0 || r.CanonicalSHA == ([32]byte{}) || r.OriginalSHA == ([32]byte{}) {
++			return nil, fmt.Errorf("FASTA grouped: record identity")
++		}
++	}
++	b := append([]byte("FAG1"), binary.AppendUvarint(nil, uint64(len(rows)))...)
++	b = binary.AppendUvarint(b, uint64(len(paths)))
++	for _, p := range paths {
++		b = binary.AppendUvarint(b, uint64(len(p)))
++		b = append(b, p...)
++	}
++	b = binary.AppendUvarint(b, uint64(len(members)))
++	for _, m := range members {
++		b = binary.AppendUvarint(b, uint64(pathIDs[m.Path]))
++		b = binary.AppendUvarint(b, uint64(m.Offset))
++		b = binary.AppendUvarint(b, uint64(m.Bytes))
++		b = append(b, m.SHA[:]...)
++	}
++	for i, r := range layout.Records {
++		b = binary.AppendUvarint(b, uint64(len(r.Header)))
++		b = append(b, r.Header...)
++		b = binary.AppendUvarint(b, uint64(rows[i][0]))
++		b = binary.AppendUvarint(b, uint64(rows[i][1]))
++		b = append(b, r.CanonicalSHA[:]...)
++		if rows[i][1] != 0 {
++			b = append(b, r.OriginalSHA[:]...)
++		}
++		b = binary.AppendUvarint(b, uint64(len(r.Runs)))
++		for _, q := range r.Runs {
++			if q.LineBytes < 0 || q.Count <= 0 {
++				return nil, fmt.Errorf("FASTA grouped: run geometry")
++			}
++			b = binary.AppendUvarint(b, uint64(q.LineBytes))
++			b = binary.AppendUvarint(b, uint64(q.Count))
++			switch q.Ending {
++			case "":
++				b = append(b, 0)
++			case "\n":
++				b = append(b, 1)
++			case "\r":
++				b = append(b, 2)
++			case "\r\n":
++				b = append(b, 3)
++			default:
++				return nil, fmt.Errorf("FASTA grouped: line ending")
++			}
++		}
++	}
++	return b, nil
++}
++func decodeFASTAGroupedLayout(b []byte, maxRecords, maxRuns int) (out FASTAFileLayout, err error) {
++	fail := func(s string) (FASTAFileLayout, error) { return FASTAFileLayout{}, fmt.Errorf("FASTA grouped: %s", s) }
++	if len(b) < 4 || string(b[:4]) != "FAG1" || maxRecords <= 0 || maxRuns <= 0 {
++		return fail("identity or bounds")
++	}
++	p := 4
++	read := func() (uint64, error) {
++		v, n := binary.Uvarint(b[p:])
++		if n <= 0 || n != fastaRecordVarSize(v) {
++			return 0, fmt.Errorf("FASTA grouped: varint")
++		}
++		p += n
++		return v, nil
++	}
++	take := func(n uint64) ([]byte, error) {
++		if n > uint64(len(b)-p) {
++			return nil, io.ErrUnexpectedEOF
++		}
++		v := b[p : p+int(n)]
++		p += int(n)
++		return v, nil
++	}
++	n, e := read()
++	if e != nil || n == 0 || n > uint64(maxRecords) || n > uint64(len(b)-p)/36 {
++		return fail("record count")
++	}
++	pn, e := read()
++	if e != nil || pn == 0 || pn > 2*n || pn > uint64(len(b)-p)/2 {
++		return fail("path count")
++	}
++	paths := make([]string, 0, int(pn))
++	unique := map[string]bool{}
++	for i := uint64(0); i < pn; i++ {
++		k, e := read()
++		if e != nil || k == 0 {
++			return fail("path extent")
++		}
++		v, e := take(k)
++		if e != nil {
++			return out, e
++		}
++		path := string(v)
++		if unique[path] {
++			return fail("duplicate path")
++		}
++		unique[path] = true
++		paths = append(paths, path)
++	}
++	mn, e := read()
++	if e != nil || mn == 0 || mn > 2*n || mn > uint64(len(b)-p)/35 {
++		return fail("member count")
++	}
++	members := make([]fastaGroupedMember, 0, int(mn))
++	seen := map[fastaGroupedMember]bool{}
++	usedPaths := make([]bool, len(paths))
++	for i := uint64(0); i < mn; i++ {
++		pi, e := read()
++		if e != nil || pi >= pn {
++			return fail("path index")
++		}
++		off, e := read()
++		if e != nil || off > math.MaxInt64 {
++			return fail("member offset")
++		}
++		size, e := read()
++		if e != nil || size > math.MaxInt64 || size == 0 && off != 0 {
++			return fail("member size")
++		}
++		h, e := take(32)
++		if e != nil {
++			return out, e
++		}
++		m := fastaGroupedMember{Path: paths[pi], Offset: int64(off), Bytes: int64(size)}
++		copy(m.SHA[:], h)
++		if m.SHA == ([32]byte{}) || seen[m] {
++			return fail("member identity")
++		}
++		seen[m] = true
++		usedPaths[pi] = true
++		members = append(members, m)
++	}
++	for _, used := range usedPaths {
++		if !used {
++			return fail("unused path")
++		}
++	}
++	used := make([]bool, len(members))
++	runs := 0
++	out = FASTAFileLayout{Version: 1, Records: make([]FASTAFileRecordLayout, 0, int(n))}
++	for i := uint64(0); i < n; i++ {
++		hn, e := read()
++		if e != nil || hn == 0 {
++			return fail("header")
++		}
++		header, e := take(hn)
++		if e != nil {
++			return out, e
++		}
++		ci, e := read()
++		if e != nil || ci == 0 || ci > mn {
++			return fail("core index")
++		}
++		si, e := read()
++		if e != nil || si > mn {
++			return fail("case index")
++		}
++		c := members[ci-1]
++		used[ci-1] = true
++		r := FASTAFileRecordLayout{Header: bytes.Clone(header), CorePath: c.Path, CoreOffset: c.Offset, CoreBytes: c.Bytes, CoreWireSHA: c.SHA}
++		sha, e := take(32)
++		if e != nil {
++			return out, e
++		}
++		copy(r.CanonicalSHA[:], sha)
++		r.OriginalSHA = r.CanonicalSHA
++		if si != 0 {
++			m := members[si-1]
++			used[si-1] = true
++			r.CasePath, r.CaseOffset, r.CaseBytes, r.CaseWireSHA = m.Path, m.Offset, m.Bytes, m.SHA
++			sha, e = take(32)
++			if e != nil {
++				return out, e
++			}
++			copy(r.OriginalSHA[:], sha)
++		}
++		if r.CanonicalSHA == ([32]byte{}) || r.OriginalSHA == ([32]byte{}) {
++			return fail("semantic identity")
++		}
++		nr, e := read()
++		if e != nil || nr > uint64(maxRuns-runs) || nr > uint64(len(b)-p)/3 {
++			return fail("run count")
++		}
++		runs += int(nr)
++		r.Runs = make([]FASTAFileLineRun, 0, int(nr))
++		for j := uint64(0); j < nr; j++ {
++			width, e := read()
++			if e != nil || width > math.MaxInt64 {
++				return fail("line width")
++			}
++			count, e := read()
++			if e != nil || count == 0 || count > math.MaxInt64 {
++				return fail("line count")
++			}
++			q, e := take(1)
++			if e != nil || q[0] > 3 {
++				return fail("line ending")
++			}
++			r.Runs = append(r.Runs, FASTAFileLineRun{int64(width), int64(count), []string{"", "\n", "\r", "\r\n"}[q[0]]})
++		}
++		out.Records = append(out.Records, r)
++	}
++	for _, v := range used {
++		if !v {
++			return fail("unused member")
++		}
++	}
++	if p != len(b) {
++		return fail("layout residue")
++	}
++	return out, nil
++}

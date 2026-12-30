@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeGroupedFASTA4154
+=== RUN   TestBacklogNativeGroupedFASTA4154/yeast-est
+    regression_test.go:209: actual yeast-est records=34915 raw=18573111 grouped=false layout=5193979 nativeGroups=0 allocated=13430784 importNS=2651042584 openFullProofNS=0
+    regression_test.go:209: actual yeast-est records=34915 raw=18573111 grouped=true layout=4295810 nativeGroups=71 allocated=8998912 importNS=669486824 openFullProofNS=6935327468
+=== RUN   TestBacklogNativeGroupedFASTA4154/yeast-mrna
+    regression_test.go:209: actual yeast-mrna records=474 raw=325409 grouped=false layout=69936 nativeGroups=0 allocated=372736 importNS=42168383 openFullProofNS=91645118
+    regression_test.go:209: actual yeast-mrna records=474 raw=325409 grouped=true layout=68379 nativeGroups=2 allocated=286720 importNS=29978683 openFullProofNS=71370287
+=== RUN   TestBacklogNativeGroupedFASTA4154/worm-mrna
+    regression_test.go:93: actual worm-mrna ordinaryRawAllocated=5328896
+    regression_test.go:209: actual worm-mrna records=9547 raw=5261825 grouped=false layout=1401352 nativeGroups=0 allocated=4501504 importNS=307161468 openFullProofNS=2477740060
+    regression_test.go:209: actual worm-mrna records=9547 raw=5261825 grouped=true layout=1228735 nativeGroups=28 allocated=3137536 importNS=210044706 openFullProofNS=847930579
+=== RUN   TestBacklogNativeGroupedFASTA4154/worm-ref
+    regression_test.go:93: actual worm-ref ordinaryRawAllocated=52940800
+    regression_test.go:209: actual worm-ref records=53408 raw=52803375 grouped=false layout=7999581 nativeGroups=0 allocated=33243136 importNS=4174206250 openFullProofNS=0
+    regression_test.go:209: actual worm-ref records=53408 raw=52803375 grouped=true layout=6982456 nativeGroups=235 allocated=22360064 importNS=1699527606 openFullProofNS=10121430215
+--- PASS: TestBacklogNativeGroupedFASTA4154 (39.01s)
+    --- PASS: TestBacklogNativeGroupedFASTA4154/yeast-est (12.65s)
+    --- PASS: TestBacklogNativeGroupedFASTA4154/yeast-mrna (0.32s)
+    --- PASS: TestBacklogNativeGroupedFASTA4154/worm-mrna (4.22s)
+    --- PASS: TestBacklogNativeGroupedFASTA4154/worm-ref (21.75s)
+PASS

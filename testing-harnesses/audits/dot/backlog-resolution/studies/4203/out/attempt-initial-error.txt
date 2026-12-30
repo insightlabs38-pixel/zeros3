@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4203/model.py", line 40, in <module>
+    root=pathlib.Path(sys.argv[1]);long=pathlib.Path(sys.argv[2]);mf=json.loads(pathlib.Path('studies/4196/out/result.json'));results=[]
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 339, in loads
+    raise TypeError(f'the JSON object must be str, bytes or bytearray, '
+TypeError: the JSON object must be str, bytes or bytearray, not PosixPath

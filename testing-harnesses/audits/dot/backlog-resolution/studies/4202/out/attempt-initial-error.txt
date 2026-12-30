@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4202/model.py", line 19, in <module>
+    d=long if f['name'].startswith(('chicken-','insect-')) else root;p=(d/f['name']).read_bytes();assert sha(p)==f['wireSHA'];raw=gzip.decompress(p) if f['name'].endswith('.gz') else p
+                                                                                                         ^^^
+NameError: name 'sha' is not defined

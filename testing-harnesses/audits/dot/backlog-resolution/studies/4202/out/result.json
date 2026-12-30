@@ -1,0 +1,782 @@
+[
+  {
+    "file": "example_dos.fastq",
+    "records": 3,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 7520
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 7520
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 7520
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 7520
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 7520
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 7520
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 47,
+        "compressed": 56,
+        "directory": 34,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "wrapping_original_sanger.fastq",
+    "records": 3,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 18720
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 18720
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 18720
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 18720
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 18720
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 18720
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 117,
+        "compressed": 101,
+        "directory": 54,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "zero_length.fastq",
+    "records": 5,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 8320
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 8320
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 8320
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 8320
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 8320
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 8320
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 52,
+        "compressed": 61,
+        "directory": 26,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "Ecoli_10K_methylated_R1.fastq.gz",
+    "records": 10000,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 127,
+        "encodedBytes": 515431,
+        "compressed": 127293,
+        "directory": 1876,
+        "selectedDecodedBytes": 646355
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 125,
+        "encodedBytes": 507750,
+        "compressed": 114888,
+        "directory": 1859,
+        "selectedDecodedBytes": 648754
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 32,
+        "encodedBytes": 515152,
+        "compressed": 113215,
+        "directory": 569,
+        "selectedDecodedBytes": 2583712
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 32,
+        "encodedBytes": 507389,
+        "compressed": 104732,
+        "directory": 576,
+        "selectedDecodedBytes": 2617248
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 8,
+        "encodedBytes": 515086,
+        "compressed": 106755,
+        "directory": 194,
+        "selectedDecodedBytes": 10328350
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 8,
+        "encodedBytes": 507303,
+        "compressed": 97384,
+        "directory": 203,
+        "selectedDecodedBytes": 10246543
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 515065,
+        "compressed": 105242,
+        "directory": 67,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 507277,
+        "compressed": 93431,
+        "directory": 67,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "Ecoli_10K_methylated_R2.fastq.gz",
+    "records": 10000,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 127,
+        "encodedBytes": 515431,
+        "compressed": 127293,
+        "directory": 1876,
+        "selectedDecodedBytes": 646355
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 125,
+        "encodedBytes": 507750,
+        "compressed": 114888,
+        "directory": 1859,
+        "selectedDecodedBytes": 648754
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 32,
+        "encodedBytes": 515152,
+        "compressed": 113215,
+        "directory": 569,
+        "selectedDecodedBytes": 2583712
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 32,
+        "encodedBytes": 507389,
+        "compressed": 104732,
+        "directory": 576,
+        "selectedDecodedBytes": 2617248
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 8,
+        "encodedBytes": 515086,
+        "compressed": 106755,
+        "directory": 194,
+        "selectedDecodedBytes": 10328350
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 8,
+        "encodedBytes": 507303,
+        "compressed": 97384,
+        "directory": 203,
+        "selectedDecodedBytes": 10246543
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 515065,
+        "compressed": 105242,
+        "directory": 67,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 507277,
+        "compressed": 93431,
+        "directory": 67,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "SRR389222_sub1.fastq.gz",
+    "records": 100000,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 1146,
+        "encodedBytes": 4665478,
+        "compressed": 1653827,
+        "directory": 19059,
+        "selectedDecodedBytes": 651628
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 1146,
+        "encodedBytes": 4665665,
+        "compressed": 1664592,
+        "directory": 19167,
+        "selectedDecodedBytes": 651633
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 281,
+        "encodedBytes": 4592538,
+        "compressed": 1480822,
+        "directory": 4885,
+        "selectedDecodedBytes": 2617932
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 281,
+        "encodedBytes": 4592687,
+        "compressed": 1492539,
+        "directory": 4941,
+        "selectedDecodedBytes": 2617801
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 70,
+        "encodedBytes": 4574760,
+        "compressed": 1400685,
+        "directory": 1482,
+        "selectedDecodedBytes": 10459732
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 70,
+        "encodedBytes": 4574860,
+        "compressed": 1412586,
+        "directory": 1464,
+        "selectedDecodedBytes": 10459834
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 4568936,
+        "compressed": 1347335,
+        "directory": 142,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 4569053,
+        "compressed": 1360469,
+        "directory": 142,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "SRR389222_sub2.fastq.gz",
+    "records": 120000,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 1373,
+        "encodedBytes": 5593753,
+        "compressed": 1975010,
+        "directory": 22861,
+        "selectedDecodedBytes": 651863
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 1373,
+        "encodedBytes": 5591163,
+        "compressed": 1985317,
+        "directory": 22889,
+        "selectedDecodedBytes": 652054
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 337,
+        "encodedBytes": 5506365,
+        "compressed": 1767309,
+        "directory": 5823,
+        "selectedDecodedBytes": 2618236
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 337,
+        "encodedBytes": 5503634,
+        "compressed": 1778550,
+        "directory": 5930,
+        "selectedDecodedBytes": 2617811
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 84,
+        "encodedBytes": 5484998,
+        "compressed": 1672419,
+        "directory": 1745,
+        "selectedDecodedBytes": 10482338
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 84,
+        "encodedBytes": 5482281,
+        "compressed": 1684874,
+        "directory": 1738,
+        "selectedDecodedBytes": 10481586
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 5477995,
+        "compressed": 1611784,
+        "directory": 137,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 5475265,
+        "compressed": 1625641,
+        "directory": 137,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "SRR389222_sub3.fastq.gz",
+    "records": 80000,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 918,
+        "encodedBytes": 3735581,
+        "compressed": 1328338,
+        "directory": 15340,
+        "selectedDecodedBytes": 651875
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 918,
+        "encodedBytes": 3735862,
+        "compressed": 1336612,
+        "directory": 15284,
+        "selectedDecodedBytes": 651493
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 225,
+        "encodedBytes": 3677243,
+        "compressed": 1191015,
+        "directory": 4028,
+        "selectedDecodedBytes": 2609610
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 225,
+        "encodedBytes": 3677449,
+        "compressed": 1199793,
+        "directory": 3979,
+        "selectedDecodedBytes": 2610071
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 56,
+        "encodedBytes": 3662989,
+        "compressed": 1125830,
+        "directory": 1211,
+        "selectedDecodedBytes": 10458923
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 56,
+        "encodedBytes": 3663193,
+        "compressed": 1135103,
+        "directory": 1215,
+        "selectedDecodedBytes": 10460328
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 3658358,
+        "compressed": 1080706,
+        "directory": 141,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 3658558,
+        "compressed": 1091624,
+        "directory": 141,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "chicken-pacbio-metagenome.fastq.gz",
+    "records": 10,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 10080
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 10080
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 10080
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 10080
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 10080
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 10080
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 63,
+        "compressed": 72,
+        "directory": 25,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  },
+  {
+    "file": "insect-symbiont-nanopore.fastq.gz",
+    "records": 7100,
+    "arms": [
+      {
+        "target": 4096,
+        "delta": false,
+        "pages": 14,
+        "encodedBytes": 54004,
+        "compressed": 34584,
+        "directory": 166,
+        "selectedDecodedBytes": 648319
+      },
+      {
+        "target": 4096,
+        "delta": true,
+        "pages": 12,
+        "encodedBytes": 48307,
+        "compressed": 22775,
+        "directory": 145,
+        "selectedDecodedBytes": 642744
+      },
+      {
+        "target": 16384,
+        "delta": false,
+        "pages": 4,
+        "encodedBytes": 53857,
+        "compressed": 32821,
+        "directory": 73,
+        "selectedDecodedBytes": 2399283
+      },
+      {
+        "target": 16384,
+        "delta": true,
+        "pages": 3,
+        "encodedBytes": 48171,
+        "compressed": 21510,
+        "directory": 61,
+        "selectedDecodedBytes": 2563572
+      },
+      {
+        "target": 65536,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 53814,
+        "compressed": 35590,
+        "directory": 33,
+        "selectedDecodedBytes": 8610240
+      },
+      {
+        "target": 65536,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 48140,
+        "compressed": 20939,
+        "directory": 33,
+        "selectedDecodedBytes": 7702400
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": false,
+        "pages": 1,
+        "encodedBytes": 53814,
+        "compressed": 35590,
+        "directory": 33,
+        "selectedDecodedBytes": 0
+      },
+      {
+        "target": 1152921504606846976,
+        "delta": true,
+        "pages": 1,
+        "encodedBytes": 48140,
+        "compressed": 20939,
+        "directory": 33,
+        "selectedDecodedBytes": 0
+      }
+    ]
+  }
+]
