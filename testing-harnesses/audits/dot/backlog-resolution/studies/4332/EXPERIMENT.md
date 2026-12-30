@@ -1,0 +1,3 @@
+# Native miniSEED3 exact nominal time selection
+
+Only 4329 exact physical directory dependency, no sample-decoder dependency. Split seconds/nanoseconds avoids int64 UnixNano limits; convert original rate bits to exact rational period and derive half-open integer sample ranges from exact ceil ratios. Preserve original record order and matching opaque records distinctly; no resampling or correction application; leap seconds explicit opaque. 1004 original-source queries,1523 selected record intervals,31161 sample indices against independent exhaustive reference, plus controlled year65000, noninteger period, opaque leap-second and selection-budget/cancellation. Native extracted0, native independent full gates pending after4329. No search complexity or persisted index claim.
