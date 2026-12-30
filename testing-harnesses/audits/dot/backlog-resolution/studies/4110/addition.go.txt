@@ -1,0 +1,42 @@
+type tabixBEDGeometry struct {
+ shift,depth uint
+ capacity int64
+ binLimit int
+}
+func newTabixBEDGeometry(shift,depth int)(tabixBEDGeometry,error){
+ if shift<=0||depth<0||depth>10||shift>62-3*depth{return tabixBEDGeometry{},fmt.Errorf("Tabix BED: coordinate geometry")}
+ return tabixBEDGeometry{uint(shift),uint(depth),int64(1)<<uint(shift+3*depth),int((uint64(1)<<uint(3*(depth+1))-1)/7)},nil
+}
+func(g tabixBEDGeometry) sortedBins(ids []int,a,z int64)[]int {
+ var out []int
+ for l:=uint(0);l<=g.depth;l++{
+  shift:=g.shift+3*(g.depth-l);base:=int64((uint64(1)<<uint(3*l)-1)/7);lo,hi:=int(base+(a>>shift)),int(base+((z-1)>>shift))
+  p,q:=sort.SearchInts(ids,lo),sort.Search(len(ids),func(i int)bool{return ids[i]>hi});out=append(out,ids[p:q]...)
+ };return out
+}
+func(g tabixBEDGeometry) covers(ref tabixBEDReference,a,z,lo,hi int64)bool{
+ for l:=int(g.depth);l>=0;l--{shift:=g.shift+3*(g.depth-uint(l));if a>>shift!=(z-1)>>shift{continue};base:=int64((uint64(1)<<uint(3*l)-1)/7);bin:=int(base+(a>>shift));s:=ref.bins[bin];i:=sort.Search(len(s),func(i int)bool{return s[i].hi>lo});if i<len(s)&&s[i].lo<=lo&&s[i].hi>=hi{return true}}
+ return false
+}
+func tabixBEDOrdered(ref *tabixBEDReference){ref.ordered=make([]int,0,len(ref.bins));for k:=range ref.bins{ref.ordered=append(ref.ordered,k)};sort.Ints(ref.ordered)}
+func tabixBEDIndexAny(b []byte,data *BGZFFileReader,limit int)(map[string]tabixBEDReference,map[int64]bool,tabixBEDGeometry,error){
+ if len(b)>=4&&string(b[:4])=="TBI\x01"{r,p,e:=tabixBEDIndex(b,data,limit);g,_:=newTabixBEDGeometry(14,5);return r,p,g,e}
+ fail:=func(s string)(map[string]tabixBEDReference,map[int64]bool,tabixBEDGeometry,error){return nil,nil,tabixBEDGeometry{},fmt.Errorf("Tabix BED CSI: %s",s)}
+ r:=tabixBEDCursor{b:b};magic,e:=r.take(4);if e!=nil||string(magic)!="CSI\x01"{return fail("index magic")}
+ shift,e:=r.i();if e!=nil{return fail("minimum shift")};depth,e:=r.i();if e!=nil{return fail("depth")};g,e:=newTabixBEDGeometry(shift,depth);if e!=nil{return fail("coordinate geometry")}
+ auxLen,e:=r.i();if e!=nil||auxLen<0{return fail("auxiliary extent")};aux,e:=r.take(auxLen);if e!=nil{return fail("auxiliary bytes")};a:=tabixBEDCursor{b:aux}
+ for _,expect:=range []int{65536,1,2,3,35,0}{v,e:=a.i();if e!=nil||v!=expect{return fail("not BED preset")}}
+ ln,e:=a.i();if e!=nil||ln<0{return fail("names length")};raw,e:=a.take(ln);if e!=nil||a.p!=len(aux){return fail("auxiliary names")};names:=bytes.Split(raw,[]byte{0})
+ n,e:=r.i();if e!=nil||n<=0||n>limit||len(names)!=n+1||len(names[n])!=0{return fail("reference names")};limit-=n;refs:=make(map[string]tabixBEDReference,n);boundaries:=map[int64]bool{}
+ vo:=func()(int64,error){v,e:=r.u64();if e!=nil{return 0,e};return data.DecodedOffset(v)}
+ for i,v:=range names[:n]{name:=string(v);if name==""{return fail("empty reference")};if _,ok:=refs[name];ok{return fail("duplicate reference")};ref:=tabixBEDReference{ordinal:i,bins:map[int][]tabixBEDSpan{}}
+  nb,e:=r.i();if e!=nil||nb<0||nb>g.binLimit+2||nb>limit||nb>(len(b)-r.p)/16{return fail("bin count")};limit-=nb;meta:=false
+  for j:=0;j<nb;j++{k,e:=r.i();if e!=nil{return fail("bin")};offset,e:=vo();if e!=nil{return fail("bin offset")};nc,e:=r.i();if e!=nil||nc<0||nc>limit||nc>(len(b)-r.p)/16{return fail("chunk count")};limit-=nc
+   if k==g.binLimit+1{if meta||nc!=2{return fail("metadata bin")};meta=true;if _,e=r.take(32);e!=nil{return fail("metadata extent")};continue}
+   if k<0||k>=g.binLimit{return fail("bin identity")};if _,ok:=ref.bins[k];ok{return fail("duplicate bin")};boundaries[offset]=false
+   spans:=make([]tabixBEDSpan,nc);for q:=range spans{lo,e:=vo();if e!=nil{return fail("chunk start")};hi,e:=vo();if e!=nil||lo>hi{return fail("chunk end")};spans[q]=tabixBEDSpan{lo,hi};boundaries[lo]=false;boundaries[hi]=false};ref.bins[k]=tabixBEDMerge(spans)
+  };tabixBEDOrdered(&ref);refs[name]=ref
+ }
+ if r.p<len(b){v,e:=r.u64();if e!=nil||v!=0{return fail("unplaced rows")}}
+ if r.p!=len(b){return fail("index tail")};return refs,boundaries,g,nil
+}
