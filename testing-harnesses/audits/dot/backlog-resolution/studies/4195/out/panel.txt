@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeFITSGzipRecipeReference4195
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-1-GZIP_1.fits codec=GZIP_1 actualTiles=64 exact=64 held=0 originalWire=33856 jsonRecipe=38990 recipeZlib3=6040 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-1-GZIP_2.fits codec=GZIP_2 actualTiles=64 exact=64 held=0 originalWire=27562 jsonRecipe=39123 recipeZlib3=6192 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-2-GZIP_1.fits codec=GZIP_1 actualTiles=160 exact=160 held=0 originalWire=218085 jsonRecipe=99415 recipeZlib3=30254 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-2-GZIP_2.fits codec=GZIP_2 actualTiles=160 exact=160 held=0 originalWire=173294 jsonRecipe=100398 recipeZlib3=30991 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-3-GZIP_1.fits codec=GZIP_1 actualTiles=160 exact=160 held=0 originalWire=228848 jsonRecipe=99405 recipeZlib3=30403 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-3-GZIP_2.fits codec=GZIP_2 actualTiles=160 exact=160 held=0 originalWire=181722 jsonRecipe=100482 recipeZlib3=31225 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-4-GZIP_1.fits codec=GZIP_1 actualTiles=160 exact=160 held=0 originalWire=231353 jsonRecipe=99434 recipeZlib3=30177 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-EUVEngc4151imgx.fits-4-GZIP_2.fits codec=GZIP_2 actualTiles=160 exact=160 held=0 originalWire=184027 jsonRecipe=100639 recipeZlib3=31082 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-FGSf64y0106m_a1f.fits-0-GZIP_1.fits codec=GZIP_1 actualTiles=1402 exact=1402 held=0 originalWire=825378 jsonRecipe=873264 recipeZlib3=279239 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-FGSf64y0106m_a1f.fits-0-GZIP_2.fits codec=GZIP_2 actualTiles=1402 exact=1402 held=0 originalWire=601453 jsonRecipe=850613 recipeZlib3=254754 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-NICMOSn4hk12010_mos.fits-3-GZIP_1.fits codec=GZIP_1 actualTiles=25 exact=25 held=0 originalWire=2816 jsonRecipe=15027 recipeZlib3=3384 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-NICMOSn4hk12010_mos.fits-3-GZIP_2.fits codec=GZIP_2 actualTiles=25 exact=25 held=0 originalWire=2542 jsonRecipe=15009 recipeZlib3=3384 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-NICMOSn4hk12010_mos.fits-4-GZIP_1.fits codec=GZIP_1 actualTiles=25 exact=25 held=0 originalWire=5708 jsonRecipe=15186 recipeZlib3=4682 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-NICMOSn4hk12010_mos.fits-4-GZIP_2.fits codec=GZIP_2 actualTiles=25 exact=25 held=0 originalWire=4700 jsonRecipe=15151 recipeZlib3=4671 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-UITfuv2582gc.fits-0-GZIP_1.fits codec=GZIP_1 actualTiles=64 exact=64 held=0 originalWire=164653 jsonRecipe=41914 recipeZlib3=15175 retainedRaw=0 reasons=map[]
+    regression_test.go:24: file=nasa-UITfuv2582gc.fits-0-GZIP_2.fits codec=GZIP_2 actualTiles=64 exact=64 held=0 originalWire=178269 jsonRecipe=41743 recipeZlib3=14520 retainedRaw=0 reasons=map[]
+    regression_test.go:27: native source recipe reference total=4120 exact=4120 held=0 originalWire=3064266 decodedRepresentation=15060560 jsonRecipe=2545793 recipeZlib3=776173 retainedRaw=0 totalNS=21048028196
+--- PASS: TestBacklogNativeFITSGzipRecipeReference4195 (21.06s)
+PASS
