@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234592,7 +234592,7 @@
+ // geometry. Unknown codecs/stream kinds are explicitly unsupported.
+ type ORCPhysicalDirectory struct {
+ 	FileBytes, MetadataOffset, FooterOffset, FooterBytes, PostscriptOffset int64
+-	Compression                                                            uint64
++	Compression, Calendar                                                  uint64
+ 	CompressionBlock                                                       int64
+ 	Rows                                                                   uint64
+ 	Types                                                                  int
+@@ -234690,8 +234690,12 @@
+ 	if e != nil || ml > uint64(out.PostscriptOffset-3)-fl {
+ 		return bad("metadata size")
+ 	}
++	stripeStats, e := one(f, 7, 0, false)
++	if e != nil || stripeStats != 0 {
++		return bad("unsupported separate stripe statistics")
++	}
+ 	kind, e := one(f, 2, 0, false)
+-	if e != nil || kind != 0 && kind != 1 && kind != 2 && kind != 5 {
++	if e != nil || kind != 0 && kind != 1 && kind != 2 && kind != 4 && kind != 5 {
+ 		return bad("unsupported compression")
+ 	}
+ 	block, e := one(f, 3, 256<<10, false)
+@@ -234749,6 +234753,12 @@
+ 						return nil, cmp.Or(e, fmt.Errorf("ORC Snappy decoded length"))
+ 					}
+ 					p = q
++				} else if kind == 4 {
++					q, _, e := hcLz4z3Decode(p, -1, hcLz4z3Limits{MaxDecoded: int(block), MaxSeqs: int(block)/4 + 1})
++					if e != nil {
++						return nil, e
++					}
++					p = q
+ 				} else {
+ 					q, e := pqUnzstdCheck(p, int(block), nil, true)
+ 					if e != nil {
+@@ -234786,9 +234796,9 @@
+ 	if e != nil || hlen != 3 || len(f[10]) != 0 {
+ 		return bad("unsupported footer")
+ 	}
+-	encStats, e := one(f, 11, 0, false)
+-	if e != nil || encStats != 0 {
+-		return bad("encrypted statistics")
++	out.Calendar, e = one(f, 11, 0, false)
++	if e != nil || out.Calendar > 2 {
++		return bad("unsupported calendar")
+ 	}
+ 	out.Rows, e = one(f, 6, 0, false)
+ 	if e != nil {
+@@ -235030,6 +235040,12 @@
+ 			q, e := pqUnsnappy(p, int(want), nil)
+ 			if e != nil || len(q) != int(want) {
+ 				return nil, cmp.Or(e, fmt.Errorf("ORC group Snappy decoded length"))
++			}
++			p = q
++		case 4:
++			q, _, e := hcLz4z3Decode(p, -1, hcLz4z3Limits{MaxDecoded: int(lim), MaxSeqs: int(lim)/4 + 1})
++			if e != nil {
++				return nil, e
+ 			}
+ 			p = q
+ 		case 5:
