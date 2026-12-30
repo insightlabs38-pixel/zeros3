@@ -1,0 +1,4 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:47: not enough arguments in call to tb.ReadVariableRange
+	have (context.Context, int64, int64, int64)
+	want (context.Context, int64, int, int64, int64)

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4247/producer.py", line 32, in <module>
+    b=out.read_bytes();assert b[5760:5760+sum(map(len,raw))]==b''.join(raw),(len(b),len(raw[0]))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (11520, 41)
