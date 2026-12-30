@@ -6,6 +6,9 @@ from collections import defaultdict
 from statistics import median
 import sys
 
+early_route='--routefirst' in sys.argv
+if early_route:sys.argv.remove('--routefirst')
+
 def report(path):
     lines=Path(path).read_text().splitlines()
     assert lines.count('PASS')==1 and lines[-1].startswith('probe=after')
@@ -25,17 +28,22 @@ def report(path):
             r.update(v)
             n=int(v['case'].split('/')[-1])
             work='opened claimed launched submitted taskBytes immediate drained declines expanded raw logical charged'.split()
+            if early_route:work+=['routed','denied']
             for k in work:r[k]=int(r[k])
+            if early_route:
+                if r['mode']=='2':
+                    assert 0<=r['denied']<=r['routed']<=r['denied']+r['opened']
+                else:assert r['routed']==r['denied']==0
             assert r['claimed']<=r['opened'] and r['launched']<=r['submitted']
             # p.next reenters serial on every requested record. The two
             # counters measure calls with and without earlier workers.
             if r['drained']:assert r['launched']>0
             if r['immediate']:assert r['opened']>0
-            if r['mode']=='2':
+            if r['mode']=='2' or early_route:
                 assert r['launched']<=2*r['claimed']
                 if r['immediate']:assert r['claimed']<r['opened']
             if r['mode']=='1':assert not any(r[k] for k in work[:8])
-            if r['mode']!='2':assert r['claimed']==r['declines']==0
+            if not early_route and r['mode']!='2':assert r['claimed']==r['declines']==0
             if name=='mixed':assert r['matched']=='burst'
             for k in work:r[k]/=n
             cells[r['spec']].append(r)
@@ -46,6 +54,7 @@ def report(path):
         fields='MBs cpuUSop first95 p99 heapBop allocOp packBop preads expanded raw logical taskBytes'.split()
         if name=='mixed':fields+=['side99','tiny99','fgFinish']
         rest='opened claimed launched submitted immediate drained declines charged diskR diskW gcRuns throttledUS'.split()
+        if early_route:rest+=['routed','denied']
         labels=[k+'Calls' if k in ('drained','immediate') else k for k in rest]
         print(name,spec,'turn mode',*fields,*labels)
         for r in rows:print(name,spec,r['turn'],r['mode'],*(round(float(r[k]),4) for k in fields+rest))

@@ -1,5 +1,5 @@
 #!/bin/bash
-# On CF. DR or DS overlay with the CF HTTP probe.
+# On CF. DR, DS or DU overlay with the CF HTTP probe.
 set -euo pipefail
 D=testing-harnesses/audits/astra-runtime
 base=de200412d1c13afaee9ac6c7a92abec80ab1ef68
@@ -11,11 +11,11 @@ gofmt -w "$d/lab.go"
 flags=()
 src=$(realpath "$1")
 files=(zeros3.go zeros3_astra_pickup_test.go)
-case ${4:-DR} in DR) stamp=dr;; DR2) stamp=dr2;; DS) stamp=ds;files=(zeros3.go zeros3_astra_headroom_test.go);; *) exit 2;; esac
+case ${4:-DR} in DR) stamp=dr;; DR2) stamp=dr2;; DS|DU) stamp=${4,,};files=(zeros3.go zeros3_astra_headroom_test.go);; *) exit 2;; esac
 diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}")
 # Only reflection names differ from the BR control. Retain both generated hashes.
 diff -u <(tail -3 "$D/raw/bvc-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
-if [[ $stamp == ds ]];then
+if [[ $stamp == ds || $stamp == du ]];then
  sed -i -e 's/"OutputGroups"/"SerialPeers"/g' -e 's/"OutputCharged"/"SerialCapacity"/g' -e 's/"OutputRefused"/"SerialRefused"/g' -e 's/"OutputBytes"/"SerialShared"/g' "$d/lab.go"
 else
  sed -i -e 's/"OutputReaders"/"Pickups"/g' -e 's/"OutputCapacity"/"HandoffBytes"/g' -e 's/"OutputGroups"/"OfferedRecords"/g' -e 's/"OutputCharged"/"SerialCapacity"/g' -e 's/"OutputRefused"/"TakenRecords"/g' -e 's/"OutputBytes"/"SerialShared"/g' "$d/lab.go"

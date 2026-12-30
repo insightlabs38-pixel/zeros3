@@ -59,6 +59,8 @@ case "$2" in
  rightsize) sel='^(TestAstraRunCapacity|TestAstraRunFlight|TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_BoundsAndFileReuse|TestPackRun_RangesMatchOrdinaryReads|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  rightsize-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  rightsize-race) sel='^(TestAstraRunCapacity|TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestAstraSerialPages)$'; n=4;;
+ routefirst) sel='^(TestAstraDemandRoute|TestAstraWorkerHeadroom|TestAstraWorkerContention|TestAstraPipeBudget|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestPackRun_ConcurrentReadersAndHTTP)$'; n=9;;
+ routefirst-race) sel='^(TestAstraDemandRoute|TestAstraWorkerHeadroom|TestAstraWorkerContention|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
  headroom) sel='^(TestAstraWorkerHeadroom|TestAstraWorkerContention|TestAstraPipeBudget|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestPackRun_ConcurrentReadersAndHTTP)$'; n=8;;
  headroom-race) sel='^(TestAstraWorkerHeadroom|TestAstraWorkerContention|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  pickup-count) sel='^(TestAstraTaskPickup|TestPackRun_RangeFetchesOnlyNeededChunks)$'; n=2;;
