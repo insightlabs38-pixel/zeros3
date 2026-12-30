@@ -1,0 +1,3 @@
+# Native bounded immutable allocation-block LRU
+
+Exact4751-only dependency, preserving original one-block constructor and explicit resident-byte budget for repeated projections. LRU capacity derived from physical source allocation size and bounded by source block count. A source block is checked against immutable receipt on miss; reused buffers are evicted before overwrite, no returned slice aliases retained bytes. Actual 436 original trace requests: one/two/four/eight native cache input 17,432,576/10,158,080/2,752,512/2,752,512 B; all block SHA receipts exact and resident-budget refusal. Extracted native passes; full owner conditional. Explicit resident budget reflects real memory tradeoff, no global caching/default claim.

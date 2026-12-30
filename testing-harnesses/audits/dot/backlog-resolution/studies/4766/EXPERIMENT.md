@@ -1,0 +1,3 @@
+# Real native projection allocation-block access trace
+
+Test-only extracted query composition from 4765, exactly 436 physical segment-block requests across six original snapshots, 27 unique per-source block identities. Every selected projection receipt retained. The LRU trace reproduces actual one-block input exactly: one 17,432,576 B, two 10,158,080 B, four 2,752,512 B, eight and larger unchanged. A four-block bound consumes 256 KiB to 1 MiB depending on original database allocation size. Upfront full-source directory proof and metadata reads are not included in this selected data-phase comparison.

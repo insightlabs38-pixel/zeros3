@@ -1,0 +1,3 @@
+# Native shared source-bound metadata allocation reader
+
+Exact4719-only dependency, an independently tested one-allocation-block cache across existing metadata cursors. Only complete allocated metadata blocks, original immutable source/checksum proof on miss, copy-out and mutex for concurrent callers; explicit resident and physical budgets, no cross-source cache. Actual trace from 92 projections: 640 reads,70,254,592 logical bytes,786,432 underlying physical bytes and634 cache hits, exact source/block SHA receipts across all six snapshots. Concurrent copy-out test (four goroutines) retained independent bytes and single backend read. Extracted native pass, full owner conditional.

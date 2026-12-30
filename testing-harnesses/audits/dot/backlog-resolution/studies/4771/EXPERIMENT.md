@@ -1,0 +1,3 @@
+# Test-only integrated metadata and data cache proof
+
+Same actual 92 original projection intervals and 2,590 independently SQL-verified binary row receipts. With four allocation-block data reader plus one allocation-block metadata reader, actual data input 2,752,512 bytes, underlying metadata 786,432 bytes while preserving 70,254,592 logical metadata-request bytes. From baseline subsequent phase 17,432,576 data +70,254,592 metadata to 3,538,944 combined physical data/metadata bytes (95.96% reduction). Upfront source establishment and output costs remain separate. Resident buffers bounded by original allocation geometry (data four blocks; metadata one block; cursor scratch separate). Extracted isolation only, not combined production source or acceptance.

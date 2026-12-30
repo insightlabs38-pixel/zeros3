@@ -1,0 +1,10 @@
+// An explicit resident byte budget permits a bounded LRU of previously
+// verified allocation blocks on multi-column or repeated-row projections.
+// The original constructor retains its single-block footprint.
+type duckDBPhysicalCachedBlock struct{id uint64;data []byte}
+func OpenDuckDBPhysicalSegmentReaderWithCache(ctx context.Context,src io.ReaderAt,d *DuckDBPlainDirectory,maxPhysical,maxOutput,maxResident int64)(*DuckDBPhysicalSegmentReader,error){
+ s,e:=OpenDuckDBPhysicalSegmentReader(ctx,src,d,maxPhysical,maxOutput);if e!=nil{return nil,e};if maxResident<int64(d.AllocationBytes){return nil,fmt.Errorf("DuckDB segment reader: resident budget")};cap:=maxResident/int64(d.AllocationBytes);if cap>int64(len(d.Blocks)){cap=int64(len(d.Blocks))};if cap>1{s.cacheCap=int(cap);s.cache=make(map[uint64]*list.Element)};return s,nil
+}
+func(s *DuckDBPhysicalSegmentReader) cacheLookup(id uint64)bool{if s.cache==nil{return false};e:=s.cache[id];if e==nil{return false};s.cacheOrder.MoveToFront(e);s.block=id;s.buf=e.Value.(duckDBPhysicalCachedBlock).data;return true}
+func(s *DuckDBPhysicalSegmentReader) cacheBuffer(){if s.cache==nil{return};s.buf=nil;if len(s.cache)>=s.cacheCap{e:=s.cacheOrder.Back();v:=e.Value.(duckDBPhysicalCachedBlock);delete(s.cache,v.id);s.cacheOrder.Remove(e);s.buf=v.data}}
+func(s *DuckDBPhysicalSegmentReader) cacheStore(id uint64){if s.cache!=nil{s.cache[id]=s.cacheOrder.PushFront(duckDBPhysicalCachedBlock{id,s.buf})}}

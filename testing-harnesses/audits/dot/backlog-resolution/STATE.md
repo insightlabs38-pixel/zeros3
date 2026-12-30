@@ -6853,3 +6853,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1940Z: 4761–4763 actual native DuckDB Roaring validity direct extracted0 all seven mode orientations,30 segments182058 rows150 ranges, exact independent SQL, native full queued. #955 publication in flight. No cumulative.
 
 - 2026-12-30T1941Z: 1935 verified3caff210d03321aa21dcc42a3329d8b2a7927d46/71 identical,955 accepted. 4764 exact4760-only validity constant native extracted0. #956 actual4335 all0 final5c0f05c0af3abb9f73b0a6d289ed6bf89fd52dfa SHA6bda7fb726003e6c5625e26a9fd8cef7f157ddec7b7f71902d5c0417d2692c8c,138 Steim exact original payload recipes. Publish next.
+
+- 2026-12-30T1942Z: isolated extracted native4765 reference0 all92 original selected projection intervals2590 exact SQL-visible rows, independently binary-digested. No cumulative or acceptance count. Next measure block reuse actual access trace.
+
+- 2026-12-30T1944Z: 4766 actual projection block trace ref0, exact4751-only native4767 preflight0 source-bound LRU 4 allocation blocks17432576→2752512B; 4768 isolated full selected projection reference0 all92/2590 unchanged, actual -84.21% selected read input. Queue conditional. No cumulative.
+
+- 2026-12-30T1946Z: 1941 verified2549a108aa7affc01843dce29105b7366ff4357c/64 branch identical,956 accepted user informed19:45 Activity/automation updated. 4769/4770/4771 actual source metadata trace70.25→0.786MB; exact4719-only native shared reader extracted0 and isolated combined projection all92/2590 exact data+metadata3.54MB (baseline87.69MB setup excluded). Conditional queue. No cumulative.
