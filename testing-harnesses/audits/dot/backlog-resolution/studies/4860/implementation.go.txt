@@ -1,0 +1,15 @@
+// PostgresNumericReceipt retains the exact PostgreSQL 17 inline on-disk
+// base-10000 numeric semantics, including display scale and special values.
+// Wire matches the native numeric_send representation without converting
+// through floating point. Caller supplies a verified uncompressed varlena
+// payload (outer varlena header already removed).
+type PostgresNumericReceipt struct{Form string;Sign,Scale uint16;Weight int16;Digits []uint16;Wire []byte;SHA [32]byte}
+func DecodePostgresNumericInline(p []byte,maxDigits,maxOutput int)(PostgresNumericReceipt,error){
+ bad:=func(msg string)(PostgresNumericReceipt,error){return PostgresNumericReceipt{},fmt.Errorf("PostgreSQL numeric: %s",msg)}
+ if len(p)<2||len(p)%2!=0||maxDigits<0||maxOutput<8{return bad("payload or budget")};o:=binary.LittleEndian;h:=o.Uint16(p);v:=PostgresNumericReceipt{};at:=2
+ switch h&0xc000{case 0xc000:if len(p)!=2||(h!=0xc000&&h!=0xd000&&h!=0xf000){return bad("unsupported special profile")};v.Form="special";v.Sign=h;v.Scale=(h&0x1f80)>>7
+ case 0x8000:v.Form="short";if h&0x2000!=0{v.Sign=0x4000};v.Scale=(h&0x1f80)>>7;v.Weight=int16(h&0x3f);if h&0x40!=0{v.Weight-=64}
+ default:v.Form="long";if len(p)<4{return bad("long header")};v.Sign=h&0xc000;v.Scale=h&0x3fff;v.Weight=int16(o.Uint16(p[2:]));at=4}
+ count:=(len(p)-at)/2;if count>maxDigits||count>math.MaxUint16||count>(maxOutput-8)/2{return bad("digit or output budget")};v.Digits=make([]uint16,count);v.Wire=make([]byte,8+count*2);w:=binary.BigEndian;w.PutUint16(v.Wire,uint16(count));w.PutUint16(v.Wire[2:],uint16(v.Weight));w.PutUint16(v.Wire[4:],v.Sign);w.PutUint16(v.Wire[6:],v.Scale)
+ for i:=range v.Digits{x:=o.Uint16(p[at+2*i:]);if x>=10000{return bad("base-10000 digit")};v.Digits[i]=x;w.PutUint16(v.Wire[8+2*i:],x)};v.SHA=sha256.Sum256(v.Wire);return v,nil
+}

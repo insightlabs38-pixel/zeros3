@@ -1,0 +1,13 @@
+import pathlib,sys,subprocess,json,hashlib,gzip,csv,shutil
+base=pathlib.Path(sys.argv[1]).resolve();dest=pathlib.Path(sys.argv[2]).resolve();dest.mkdir(parents=True,exist_ok=True);bin=base/'root/usr/lib/postgresql/17/bin';share=base/'root/usr/share/postgresql/17';fixture=pathlib.Path(__file__).with_name('fixtures');sha=lambda b:hashlib.sha256(b).hexdigest();cluster=dest/'throwaway';assert not cluster.exists()
+p=subprocess.run([str(bin/'initdb'),'-D',str(cluster),'--no-locale','--encoding=UTF8','-A','trust','-L',str(share),'--wal-segsize=1','--data-checksums'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT);assert p.returncode==0
+def sql(cmds,log):
+ p=subprocess.run([str(bin/'postgres'),'--single','-D',str(cluster),'postgres'],input=('\n'.join(cmds)+'\n').encode(),stdout=subprocess.PIPE,stderr=subprocess.STDOUT);log.write_bytes(p.stdout);assert p.returncode==0 and b'ERROR:' not in p.stdout and b'FATAL:' not in p.stdout,p.stdout[-3000:]
+def copy(q,p):return f"COPY ({q}) TO '{p}' WITH(FORMAT csv,HEADER true);"
+setup=["CREATE TABLE diverse(k integer NOT NULL,n numeric) WITH(fillfactor=75,autovacuum_enabled=false);","ALTER TABLE diverse ALTER COLUMN n SET STORAGE PLAIN;","INSERT INTO diverse SELECT i,CASE i%12 WHEN 0 THEN NULL WHEN 1 THEN 'NaN'::numeric WHEN 2 THEN 'Infinity'::numeric WHEN 3 THEN '-Infinity'::numeric WHEN 4 THEN ('0.'||repeat('0',i%120))::numeric WHEN 5 THEN ('-'||i::text||'.'||repeat('0',i%100)||'1')::numeric WHEN 6 THEN (i::text||repeat('7',255+i%60))::numeric WHEN 7 THEN ('0.'||repeat('0',260+i%70)||'1000')::numeric WHEN 8 THEN (i::text||'.'||repeat('1234',i%45))::numeric WHEN 9 THEN (-i)::numeric WHEN 10 THEN (i::text||'.00')::numeric ELSE (i::text||'.'||repeat('9',i%50))::numeric END FROM generate_series(1,1200) g(i);"]
+cols=['int4send(k)','numeric_send(n)']
+q=setup+["CHECKPOINT;",copy("SELECT ctid::text,"+','.join(f"CASE WHEN {v} IS NULL THEN '-' ELSE encode({v},'hex') END c{i}" for i,v in enumerate(cols))+" FROM diverse ORDER BY k",dest/'oracle.csv'),copy("SELECT pg_relation_filepath('diverse') path",dest/'path.csv'),"CHECKPOINT;"];sql(q,dest/'sql.log');path=next(csv.DictReader(open(dest/'path.csv')))['path'];shutil.copyfile(cluster/path,dest/'heap.bin');shutil.copyfile(cluster/'global/pg_control',dest/'control.bin');files=[]
+for f in sorted(dest.iterdir()):
+ if f.suffix not in ('.bin','.csv'):continue
+ b=f.read_bytes();g=gzip.compress(b,mtime=0,compresslevel=4);archive=f.name+'.gz';(fixture/archive).write_bytes(g);files.append(dict(file=f.name,sourceSHA=sha(b),sourceBytes=len(b),archive=archive,gzipSHA=sha(g)))
+shutil.rmtree(cluster);print(json.dumps(dict(files=files),separators=(',',':')))

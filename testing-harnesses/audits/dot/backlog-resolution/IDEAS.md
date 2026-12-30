@@ -9733,3 +9733,9 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 - **#965 ACCEPTED4401 exact4399-only native GRIB spatial recurrence checkpoints**, normal/producer/race/replay all0. Actual ten nontrivial external-derived and four primary/secondary controls1704 queries2264936 exact points3329273 verified logical bytes5237058 recurrence work. Finalee84cbc6ca6a4f1725db84f5b7e67d855cceb16d SHA5ee84a3021fc51a6f8c7911e54473e9fdbd3c392613ed71f9f8c3000099d5e8b candidatec2da10de74a1b91d66a7e96f2bb56b357c95bdf1. No general speed/default claim.
 
 - 4853–4854 exact4795-only original typed PostgreSQL scalar projection, actual22946 SQL-selected visible rows22969 physical tuples, exact full canonical row digest and selected BIGINT-only per row, validated unselected attributes and bounded output; no MVCC inference. Extracted0 conditional full.
+
+- 4855–4857 actual disposable PostgreSQL17 mixed scalar table1200 rows13 fields15600 SQL send-function and independent physical exact,1391 null480 empty; exact4854-only native extended IEEE raw bits and UUID alignment1, date/time/timestamp physical integers, inline UTF8/bytea. Extracted0 conditional; no arbitrary semantic conversion/MVCC.
+
+- 4858–4860 actual original PG17 NUMERIC inline1200 SQL send-verified rows,448 short352 long300 special100 null12078 physical base10000 digits. Exact4854-only native preserves scale/sign/weight/digits and numeric_send wire, no float conversion or arbitrary legacy/TOAST/MVCC claim. Extracted0 conditional full.
+
+- 4861–4863 actual disposable PG17 JSONB120 rows12 SQL-null,312 array/108 object containers3168 entries420 offsets2748 lengths, independent native numeric wire and external SQL JSON semantic equality. Exact4860-only native typed canonical digest extracted0, bounded depth/output/entries, no arbitrary TOAST/SQL/MVCC semantics; full conditional.

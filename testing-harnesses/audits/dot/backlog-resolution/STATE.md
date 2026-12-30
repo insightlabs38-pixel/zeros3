@@ -6941,3 +6941,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~20:58 staging2108: #965 native4401 all0 exact4399-only, actual1704 queries2264936 exact points. Native4854 typed scalar rows22946 extracted0, conditional. 2103 commit verification in progress; 965 next.
 
 - Actual UTC ~20:58: verified staging2103 4680b2e19ff43d495a596084375d54ad1e443620 108/108 branch identical,964 accepted. Next965.
+
+- Actual UTC ~21:00 staging2110: 4855–4857 native extended scalar projection extracted0 all15600 exact fields. Queue2110; 2108 upload in progress.
+
+- Actual UTC ~21:03 staging2113: 4858–4860 actual original NUMERIC native extracted0,1200 rows12078 digits. Queue2113;2108 upload ongoing. No cumulative.
+
+- Actual UTC ~21:04 staging2116: 4861–4863 actual JSONB native extracted0,120 original SQL rows3168 entries. 2108 commit b5b87de5080cc8ffc203b3eb089575692dc555a5 pending verification. Queue2116.
+
+- Actual UTC 21:03: verified staging2108 b5b87de5080cc8ffc203b3eb089575692dc555a5 106/106 branch identical,965 accepted; user updated. Next 4855–4863 typed scalar/NUMERIC/JSONB originals.

@@ -1,0 +1,25 @@
+// PostgresJSONBReceipt is an exact typed JSONB container projection for the
+// explicit PostgreSQL 17 little-endian inline profile. It retains string
+// bytes and canonical NUMERIC send wire, not lossy floating-point values.
+type PostgresJSONBReceipt struct{Canonical []byte;SHA [32]byte;Entries,Offsets,Lengths,Objects,Arrays int}
+func DecodePostgresJSONBInline(p []byte,maxDepth,maxEntries,maxOutput,maxNumericDigits int)(PostgresJSONBReceipt,error){
+ var out PostgresJSONBReceipt
+ bad:=func(msg string)error{return fmt.Errorf("PostgreSQL JSONB: %s",msg)}
+ if maxDepth<1||maxEntries<0||maxOutput<0||maxNumericDigits<0{return out,bad("budget")}
+ emit:=func(b []byte)error{if len(b)>maxOutput-len(out.Canonical){return bad("canonical output budget")};out.Canonical=append(out.Canonical,b...);return nil}
+ span:=func(tag byte,b []byte)error{if uint64(len(b))>math.MaxUint32{return bad("field length")};var prefix [5]byte;prefix[0]=tag;binary.LittleEndian.PutUint32(prefix[1:],uint32(len(b)));if e:=emit(prefix[:]);e!=nil{return e};return emit(b)}
+ var walk func([]byte,int,bool)error
+ walk=func(p []byte,depth int,root bool)error{
+  if depth>maxDepth||len(p)<4{return bad("container geometry/depth")};o:=binary.LittleEndian;h:=o.Uint32(p);n:=uint64(h&0x0fffffff);flags:=h>>28;obj:=flags==2;scalar:=flags==5;if flags!=2&&flags!=4&&flags!=5||scalar&&(!root||n!=1){return bad("container flags")};nn:=n;if obj{nn*=2;out.Objects++}else{out.Arrays++};if nn>uint64((len(p)-4)/4)||nn>uint64(maxEntries-out.Entries){return bad("entry geometry/budget")};out.Entries+=int(nn);data:=4+int(nn)*4
+  if !scalar{var prefix [5]byte;prefix[0]=5;if obj{prefix[0]=6};o.PutUint32(prefix[1:],uint32(n));if e:=emit(prefix[:]);e!=nil{return e}}
+  at:=uint64(0);var prior []byte
+  for i:=uint64(0);i<nn;i++{h:=o.Uint32(p[4+4*i:]);typ:=h>>28&7;v:=uint64(h&0x0fffffff);end:=at+v;if h&0x80000000!=0{end=v;out.Offsets++}else{out.Lengths++};if end<at||end>uint64(len(p)-data){return bad("entry span")};b:=p[data+int(at):data+int(end)]
+   if obj&&i<n{if typ!=0{return bad("object key type")};if i>0&&(len(prior)>len(b)||len(prior)==len(b)&&bytes.Compare(prior,b)>=0){return bad("object key order")};prior=b}
+   switch typ{case 0:if e:=span(3,b);e!=nil{return e}
+   case 1,5:pad:=int((-at)&3);if pad>len(b){return bad("aligned entry extent")};for _,v:=range b[:pad]{if v!=0{return bad("entry padding")}};b=b[pad:]
+    if typ==5{if e:=walk(b,depth+1,false);e!=nil{return e}}else{if len(b)<4{return bad("numeric varlena")};v:=o.Uint32(b);if v&3!=0||uint64(v>>2)!=uint64(len(b)){return bad("numeric varlena geometry")};q,e:=DecodePostgresNumericInline(b[4:],maxNumericDigits,maxOutput-len(out.Canonical));if e!=nil{return e};if e=span(4,q.Wire);e!=nil{return e}}
+   case 2,3,4:if len(b)!=0{return bad("zero-width literal")};tag:=byte(0);if typ==2{tag=1}else if typ==3{tag=2};if e:=emit([]byte{tag});e!=nil{return e}
+   default:return bad("unsupported entry type")};at=end
+  };if data+int(at)!=len(p){return bad("trailing container payload")};return nil
+ };if e:=walk(p,1,true);e!=nil{return PostgresJSONBReceipt{},e};out.SHA=sha256.Sum256(out.Canonical);return out,nil
+}
