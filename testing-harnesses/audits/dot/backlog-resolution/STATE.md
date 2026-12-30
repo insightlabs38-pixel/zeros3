@@ -7107,3 +7107,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC23:11: pending4955 transactional proof refinement, explicit before-commit CDC proof plus full-buffer error not suppressed; extracted0; caller plan preservation native test added. No acceptance before actual full qualification.
 
 - Verified staging2316 81d75402e6c7cee3cfa9b974b36ee175a46401fc 33/33 branch identical,979 accepted; failed-resource4467 prefix recoverable without claiming qualification.
+
+- Actual UTC23:13: 4960 actual mixed-layout history economics test-only prepared; distinct from prior two-arm same-mode4733, necessary before automatic4955 policy. Queue2325 and exact policy-decision gate.
+
+- Verified staging2319 562464d21e7895f6f5a01f21db99dd215a2da14e 22/22 identical,980 accepted. Recovery/Activity updated actual23:12. Verified staging2322 09b9c8374118ed4cd38ffb87100894ee88c12ea1 11/11 identical,980 accepted. Next publish4960 actual mixed policy experiment and 4955 policy gate.
