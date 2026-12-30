@@ -1,0 +1,97 @@
+// LASWaveformView binds a complete physical uncompressed LAS source and, if
+// externally declared, its explicitly provided same-generation WDP companion.
+// Packet samples are original uncompressed raw bits, not calibrated values.
+type LASWaveformLimits struct {
+ LAS LASPhysicalLimits
+ WaveBytes,PacketBytes int64
+ Descriptors int
+}
+type LASWaveDescriptor struct{
+ Present bool
+ Index,Bits,Compression uint8
+ Samples,Spacing uint32
+ GainBits,OffsetBits uint64
+ Raw [26]byte
+}
+type LASWavePacket struct{
+ Present bool
+ Ordinal uint64
+ Descriptor LASWaveDescriptor
+ Offset,Size uint64
+ ReturnBits uint32
+ VectorBits [3]uint32
+}
+type LASWaveformView struct{
+ mu sync.RWMutex
+ las *LASPhysicalView
+ waveform *FileTreeFileReader
+ start,end int64
+ descriptors [256]LASWaveDescriptor
+ limits LASWaveformLimits
+ closed bool
+}
+// FileTreeOpenLASWaveform requires exact original LAS identity and, in the
+// external case, exact WDP identity, size and path. Internal and external
+// declarations are never guessed from suffixes or repaired silently.
+func(s *Store) FileTreeOpenLASWaveform(ctx context.Context,tree string,gen uint64,lasPath,wdpPath string,root,lasSHA,wdpSHA [32]byte,lasSize,wdpSize int64,l LASWaveformLimits)(view *LASWaveformView,err error){
+ fail:=func(msg string)(*LASWaveformView,error){return nil,fmt.Errorf("LAS waveform: %s",msg)}
+ if l.WaveBytes<60||l.PacketBytes<0||l.Descriptors<0||l.Descriptors>255{return fail("limits")}
+ las,e:=s.FileTreeOpenLASPhysical(ctx,tree,gen,lasPath,root,lasSHA,lasSize,l.LAS);if e!=nil{return nil,e}
+ defer func(){if err!=nil{las.Close()}}()
+ q,e:=las.Layout();if e!=nil{return nil,e};if q.Compressed||q.Format!=4&&q.Format!=5&&q.Format!=9&&q.Format!=10{return fail("unsupported point format")}
+ var flagBytes [2]byte;if e:=lasPhysicalRead(las.source,flagBytes[:],6);e!=nil{return nil,e};flag:=binary.LittleEndian.Uint16(flagBytes[:])&6
+ v:=&LASWaveformView{las:las,limits:l}
+ if flag==4{
+  if q.Waveform!=0||wdpPath==""||wdpPath==lasPath||wdpSHA==([32]byte{})||wdpSize<60||wdpSize>l.WaveBytes{return fail("external source declaration")}
+  f,e:=las.tree.Open(wdpPath);if e!=nil{return nil,e};if f.Info.Size!=wdpSize{return fail("companion extent")}
+  digest:=sha256.New();buf:=make([]byte,min(int64(256<<10),wdpSize))
+  for off:=int64(0);off<wdpSize;{if e:=ctx.Err();e!=nil{return nil,e};p:=buf[:min(int64(len(buf)),wdpSize-off)];if e:=lasPhysicalRead(f,p,off);e!=nil{return nil,e};digest.Write(p);off+=int64(len(p))}
+  if !bytes.Equal(digest.Sum(nil),wdpSHA[:]){return fail("companion source proof")}
+  v.waveform,v.start,v.end=f,0,wdpSize
+ }else if flag==2{
+  if wdpPath!=""||wdpSHA!=([32]byte{})||wdpSize!=0||q.Waveform<q.PointEnd||q.Waveform>lasSize-60{return fail("internal source declaration")}
+  v.waveform,v.start,v.end=las.source,q.Waveform,lasSize
+ }else{return fail("missing or conflicting source declaration")}
+ var h [60]byte;if e:=lasPhysicalRead(v.waveform,h[:],v.start);e!=nil{return nil,e};le:=binary.LittleEndian
+ if le.Uint16(h[:])!=0||string(bytes.TrimRight(h[2:18],"\x00"))!="LASF_Spec"||le.Uint16(h[18:])!=65535{return fail("packet record identity")}
+ size:=le.Uint64(h[20:]);if size>uint64(v.end-v.start-60)||size>uint64(l.WaveBytes-60){return fail("packet extent")}
+ end:=v.start+60+int64(size)
+ if flag==4||q.Minor<4{if end!=v.end{return fail("trailing packet data")}}else{
+  matches:=0;for _,x:=range q.EVLRs{if x.Header==v.start&&x.Payload==v.start+60&&x.Size==int64(size)&&x.ID==65535&&string(bytes.TrimRight(x.User[:],"\x00"))=="LASF_Spec"{matches++}}
+  if matches!=1{return fail("internal packet record not in declared EVLRs")}
+ }
+ v.end=end;count:=0
+ for _,x:=range q.VLRs{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  if string(bytes.TrimRight(x.User[:],"\x00"))!="LASF_Spec"||x.ID<100||x.ID>354{continue}
+  i:=uint8(x.ID-99);if v.descriptors[i].Present||x.Size!=26||count>=l.Descriptors{return fail("descriptor bounds or duplicate")}
+  d:=LASWaveDescriptor{Present:true,Index:i};if e:=lasPhysicalRead(las.source,d.Raw[:],x.Payload);e!=nil{return nil,e}
+  d.Bits,d.Compression=d.Raw[0],d.Raw[1];d.Samples=le.Uint32(d.Raw[2:]);d.Spacing=le.Uint32(d.Raw[6:]);d.GainBits=le.Uint64(d.Raw[10:]);d.OffsetBits=le.Uint64(d.Raw[18:]);v.descriptors[i]=d;count++
+ }
+ if e:=ctx.Err();e!=nil{return nil,e};return v,nil
+}
+func(v *LASWaveformView) Descriptor(i uint8)(LASWaveDescriptor,error){
+ v.mu.RLock();defer v.mu.RUnlock();if v.closed||i==0||!v.descriptors[i].Present{return LASWaveDescriptor{},fmt.Errorf("LAS waveform: descriptor absent or closed")};return v.descriptors[i],nil
+}
+func(v *LASWaveformView) packet(ctx context.Context,ordinal uint64)(LASWavePacket,error){
+ fail:=func()(LASWavePacket,error){return LASWavePacket{},fmt.Errorf("LAS waveform: unsupported or invalid packet extent")}
+ if v.closed{return fail()};p,e:=v.las.ReadPoint(ctx,ordinal);if e!=nil{return LASWavePacket{},e}
+ q:=v.las.layout;off:=28;switch q.Format{case 5:off=34;case 9:off=30;case 10:off=38};b:=p[off:off+29];i:=b[0]
+ if i==0{return LASWavePacket{Ordinal:ordinal},nil}
+ d:=v.descriptors[i];if !d.Present||d.Compression!=0||(d.Bits!=8&&d.Bits!=16&&d.Bits!=32)||d.Samples==0||d.Spacing==0{return fail()}
+ le:=binary.LittleEndian;x:=LASWavePacket{Present:true,Ordinal:ordinal,Descriptor:d,Offset:le.Uint64(b[1:]),Size:uint64(le.Uint32(b[9:])),ReturnBits:le.Uint32(b[13:])}
+ for j:=range x.VectorBits{x.VectorBits[j]=le.Uint32(b[17+4*j:])}
+ span:=uint64(v.end-v.start);if x.Offset<60||x.Offset>span||x.Size>span-x.Offset||x.Size!=uint64(d.Samples)*uint64(d.Bits/8){return fail()};return x,nil
+}
+func(v *LASWaveformView) Packet(ctx context.Context,ordinal uint64)(LASWavePacket,error){v.mu.RLock();defer v.mu.RUnlock();return v.packet(ctx,ordinal)}
+// ReadSamples returns exact byte-aligned raw samples, bounded independently
+// of the size of the complete packet. No wave amplitude calibration is made.
+func(v *LASWaveformView) ReadSamples(ctx context.Context,ordinal,first,count uint64)(LASWavePacket,[]byte,error){
+ v.mu.RLock();defer v.mu.RUnlock();x,e:=v.packet(ctx,ordinal);if e!=nil{return LASWavePacket{},nil,e}
+ if !x.Present{if first==0&&count==0{return x,[]byte{},nil};return LASWavePacket{},nil,fmt.Errorf("LAS waveform: no packet")}
+ d:=x.Descriptor;w:=uint64(d.Bits/8);n:=uint64(d.Samples)
+ if first>n||count>n-first||count>uint64(v.limits.PacketBytes)/w||count>uint64(int(^uint(0)>>1))/w{return LASWavePacket{},nil,fmt.Errorf("LAS waveform: sample bounds")}
+ b:=make([]byte,int(count*w));if len(b)>0{if e:=lasPhysicalRead(v.waveform,b,v.start+int64(x.Offset+first*w));e!=nil{return LASWavePacket{},nil,e}}
+ if e:=ctx.Err();e!=nil{return LASWavePacket{},nil,e};return x,b,nil
+}
+func(v *LASWaveformView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.las.Close()}
