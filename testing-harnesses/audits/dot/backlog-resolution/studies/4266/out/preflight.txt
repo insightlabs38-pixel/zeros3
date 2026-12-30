@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNativeLASWaveBatch4266
+    regression_test.go:36: actual first8 rows=8 packetReads=8->1 logical=960->960
+    regression_test.go:36: actual random8 rows=8 packetReads=8->8 logical=1080->1080
+    regression_test.go:36: actual repeat8 rows=6 packetReads=8->5 logical=960->720
+    regression_test.go:36: actual window8 rows=8 packetReads=8->1 logical=960->960
+    regression_test.go:36: actual first64 rows=64 packetReads=64->1 logical=8400->7680
+    regression_test.go:36: actual random64 rows=64 packetReads=64->62 logical=7920->7920
+    regression_test.go:36: actual repeat64 rows=16 packetReads=64->1 logical=7680->1920
+    regression_test.go:36: actual window64 rows=64 packetReads=64->1 logical=8160->7560
+    regression_test.go:36: actual first512 rows=512 packetReads=512->4 logical=65400->58920
+    regression_test.go:36: actual random512 rows=512 packetReads=512->392 logical=65040->64200
+    regression_test.go:36: actual repeat512 rows=16 packetReads=512->1 logical=61440->1920
+    regression_test.go:36: actual window512 rows=512 packetReads=512->4 logical=66720->59400
+    regression_test.go:36: actual first2535 rows=2535 packetReads=2535->18 logical=319440->292680
+    regression_test.go:36: actual first8 rows=8 packetReads=8->1 logical=960->960
+    regression_test.go:36: actual random8 rows=8 packetReads=8->8 logical=1080->1080
+    regression_test.go:36: actual repeat8 rows=6 packetReads=8->5 logical=960->720
+    regression_test.go:36: actual window8 rows=8 packetReads=8->1 logical=960->960
+    regression_test.go:36: actual first64 rows=64 packetReads=64->1 logical=8400->7680
+    regression_test.go:36: actual random64 rows=64 packetReads=64->62 logical=7920->7920
+    regression_test.go:36: actual repeat64 rows=16 packetReads=64->1 logical=7680->1920
+    regression_test.go:36: actual window64 rows=64 packetReads=64->1 logical=8160->7560
+    regression_test.go:36: actual first512 rows=512 packetReads=512->4 logical=65400->58920
+    regression_test.go:36: actual random512 rows=512 packetReads=512->392 logical=65040->64200
+    regression_test.go:36: actual repeat512 rows=16 packetReads=512->1 logical=61440->1920
+    regression_test.go:36: actual window512 rows=512 packetReads=512->4 logical=66720->59400
+    regression_test.go:36: actual first2535 rows=2535 packetReads=2535->18 logical=319440->292680
+--- PASS: TestBacklogNativeLASWaveBatch4266 (0.05s)
+PASS
+ok  	command-line-arguments	0.054s

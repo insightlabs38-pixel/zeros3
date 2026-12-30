@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeExactKeyPagePacking4209
+=== RUN   TestBacklogNativeExactKeyPagePacking4209/0
+    regression_test.go:266: actual width=0 groups=916 directoryBytes=598427 rawWires=4465225 nativeAllocated=5152768 queries=1760 negative=352 logicalQueryWire=4975733 writeNS=109795999 queryNS=779432401
+=== RUN   TestBacklogNativeExactKeyPagePacking4209/16384
+    regression_test.go:266: actual width=16384 groups=306 directoryBytes=599865 rawWires=4465225 nativeAllocated=5058560 queries=1760 negative=352 logicalQueryWire=4975733 writeNS=95838131 queryNS=639462542
+=== RUN   TestBacklogNativeExactKeyPagePacking4209/65536
+    regression_test.go:266: actual width=65536 groups=79 directoryBytes=600748 rawWires=4465225 nativeAllocated=5029888 queries=1760 negative=352 logicalQueryWire=4975733 writeNS=84824268 queryNS=2057999399
+=== RUN   TestBacklogNativeExactKeyPagePacking4209/262144
+    regression_test.go:266: actual width=262144 groups=26 directoryBytes=601046 rawWires=4465225 nativeAllocated=5025792 queries=1760 negative=352 logicalQueryWire=4975733 writeNS=45424677 queryNS=609815539
+--- PASS: TestBacklogNativeExactKeyPagePacking4209 (27.09s)
+    --- PASS: TestBacklogNativeExactKeyPagePacking4209/0 (4.19s)
+    --- PASS: TestBacklogNativeExactKeyPagePacking4209/16384 (3.23s)
+    --- PASS: TestBacklogNativeExactKeyPagePacking4209/65536 (3.22s)
+    --- PASS: TestBacklogNativeExactKeyPagePacking4209/262144 (1.59s)
+PASS
