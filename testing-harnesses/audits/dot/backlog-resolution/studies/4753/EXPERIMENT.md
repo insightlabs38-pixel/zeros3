@@ -1,0 +1,3 @@
+# Exact original committed delete vectors and physical row visibility
+
+Use current source catalog table pointers and row-group delete pointers from source grammar. Decode the original fixed-width chunk index, constant vector and partial masks (raw bitmap, sparse valid/deleted indices, sparse invalid/live indices). Original six indexed checkpoints include 255 deleted rows across updated sources. Original 4752 legacy fixture adds 5,661 retained physical deletes; newer ordinary compaction produces no retained delete vectors. Compare complete visible row ID lists against independently reopened SQL. Checksums/metadata chain source proof retained. No uncommitted/WAL interpretation.

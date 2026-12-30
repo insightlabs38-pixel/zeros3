@@ -6843,3 +6843,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1924Z: #954 native4595 all0 finalc207a1760287d6270e119da509412956aae47fcb SHA3f89d494d418fa4f5daa5204ad3a1999390d2eef4dea4cf67da6597364aa3ebe, original 4 sources75 ranges10 zero reads. 4748/4749 selected actual metadata-to-physical byte reader extracted0, 177 descriptors21,823,488→10,878,976 block read B,3,680,912 selected B;333 no physical/absent sizes refused. Publish next.
 
 - 2026-12-30T1927Z: 4750/4751 original legacy physical extent all96 exact and native extracted0 total273 original physical extents; actual v2 explicit177 controls,196353 SQL visible validity bits. Full dependency queued. #954 fully qualified pending publication. No cumulative.
+
+- 2026-12-30T1931Z: 4752–4756 exact reference and native4755 extracted0 ten actual sources39 groups134 masks59078 physical deletes360760 visible rowids incl large 18+3-slot holdout all forms. Full exact4745-only conditional; publish evidence after1927 verified. No cumulative.
