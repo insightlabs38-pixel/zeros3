@@ -1,0 +1,8 @@
+=== RUN   TestF2FSIndirect4577
+    regression_test.go:14: actual indirect file bytes=17825929 exact nodes=6 data blocks=4353 boundary reads=54 physical bytes=304337
+--- PASS: TestF2FSIndirect4577 (0.37s)
+=== RUN   TestF2FSSelected4569
+    selected_test.go:20: actual files=2 inode payloads=10 logical=12584604 selected=192 physical=786432 independently resolved external inline disagreements=2
+--- PASS: TestF2FSSelected4569 (0.40s)
+PASS
+ok  	command-line-arguments	0.794s

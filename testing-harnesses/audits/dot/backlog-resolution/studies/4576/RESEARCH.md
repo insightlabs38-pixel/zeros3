@@ -1,0 +1,2 @@
+# Independent F2FS indirect source geometry
+Official dump of inode 4 independently matches all 17,825,929 producer bytes. A separate original checkpoint/NAT physical reader recovers 4,353 data blocks across three extents, 6 original node records (inode, two direct children, one indirect parent, two direct grandchildren) and exact inode checksum. The original source and gzip archive are bound by SHA. This qualifies a first single-indirect branch only, not all indirect/sparse layouts or a mounted filesystem.

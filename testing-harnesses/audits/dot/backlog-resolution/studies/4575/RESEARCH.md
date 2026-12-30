@@ -1,0 +1,2 @@
+# Original F2FS indirect node producer
+The official pinned Debian F2FS tools in 4539 create a new 128 MiB image with extra_attr and inode_checksum. An ordinary 17,825,929-byte file uses repeated bytes from the pinned DF235 engine, with exact independent source hash. fsck dry-run reports consistent volume accounting; the original image archive is retained in ordered parts with an aggregate compressed and source SHA. Reproduction restores the original bytes rather than claiming deterministic checkpoint timestamps.
