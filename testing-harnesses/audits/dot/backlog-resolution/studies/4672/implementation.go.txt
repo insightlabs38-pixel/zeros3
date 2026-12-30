@@ -1,0 +1,45 @@
+// ZFSSendRedupView maps exact expanded wire offsets to an immutable original
+// stream plus compact synthesized-header checksums. The source must remain
+// immutable after its complete SHA proof. A durable recipe's expected
+// digest is a trusted receipt from the builder, not an unverified hint.
+type zfsRedupViewEntry struct{original,origin,payload,prefix int64;kind uint32;checksum,end [32]byte}
+type ZFSSendRedupView struct{ctx context.Context;r io.ReaderAt;sourceBytes,expandedBytes int64;sourceSHA,expandedSHA,recipeSHA [32]byte;entries []zfsRedupViewEntry;recipe []byte}
+type zfsRedupRecipeSink struct{d *ZFSSendDirectory;refs map[ZFSSendPayloadIdentity]ZFSSendByrefReceipt;rows []zfsRedupViewEntry;index int;remain,prefix int64}
+func(s *zfsRedupRecipeSink)Write(p []byte)(int,error){
+ if s.index>=len(s.d.Records){return 0,fmt.Errorf("ZFS recipe: excess output")};if s.remain>0{if int64(len(p))>s.remain{return 0,fmt.Errorf("ZFS recipe: payload extent")};s.remain-=int64(len(p));if s.remain==0{s.index++};return len(p),nil}
+ if len(p)!=312{return 0,fmt.Errorf("ZFS recipe: header extent")};v:=s.d.Records[s.index];entry:=zfsRedupViewEntry{original:v.Offset,origin:v.Offset,payload:v.PayloadBytes,prefix:s.prefix,kind:v.Type}
+ if v.Type==6{a,ok:=s.refs[ZFSSendPayloadIdentity{v.ToGUID,v.Object,v.FileOffset}];if !ok{return 0,fmt.Errorf("ZFS recipe: reference")};entry.origin,entry.payload=a.SourceRecord,a.SourcePayloadBytes};if v.Type!=0{copy(entry.checksum[:],p[280:312])};if v.Type==5{copy(entry.end[:],p[8:40])};s.rows=append(s.rows,entry);s.prefix+=312+entry.payload;s.remain=entry.payload;if s.remain==0{s.index++};return len(p),nil
+}
+func zfsRedupEncodeRecipe(d *ZFSSendDirectory,receipt ZFSSendRedupReceipt,rows []zfsRedupViewEntry)[]byte{
+ b:=append([]byte("ZRCP1"),d.SourceSHA[:]...);b=append(b,receipt.ExpandedSHA[:]...);b=binary.LittleEndian.AppendUint64(b,uint64(d.SourceBytes));b=binary.LittleEndian.AppendUint64(b,uint64(receipt.ExpandedBytes));b=binary.LittleEndian.AppendUint32(b,uint32(len(rows)))
+ for _,v:=range rows{b=binary.LittleEndian.AppendUint64(b,uint64(v.original));b=binary.LittleEndian.AppendUint64(b,uint64(v.origin));b=binary.LittleEndian.AppendUint64(b,uint64(v.payload));b=append(b,byte(v.kind));if v.kind!=0{b=append(b,v.checksum[:]...)};if v.kind==5{b=append(b,v.end[:]...)}};return b
+}
+func BuildZFSSendRedupView(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxPayload,maxOutput int64,maxRecords,maxReferences int)(*ZFSSendRedupView,error){
+ if maxRecords<=0||uint64(maxRecords)>math.MaxUint32{return nil,fmt.Errorf("ZFS recipe: record budget")};d,e:=BuildZFSSendDirectory(ctx,r,size,expected,maxSource,maxPayload,maxRecords);if e!=nil{return nil,e};if d.BigEndian{return nil,fmt.Errorf("ZFS recipe: unsupported endian")}
+ cat,e:=zfsSendByrefFromDirectory(ctx,d,maxReferences);if e!=nil{return nil,e};sink:=&zfsRedupRecipeSink{d:d,refs:make(map[ZFSSendPayloadIdentity]ZFSSendByrefReceipt,len(cat.References))};for _,a:=range cat.References{sink.refs[a.Target]=a}
+ receipt,e:=writeZFSSendRedupDirectory(ctx,r,sink,d,cat,maxOutput);if e!=nil{return nil,e};if sink.index!=len(d.Records)||sink.remain!=0||sink.prefix!=receipt.ExpandedBytes{return nil,fmt.Errorf("ZFS recipe: incomplete expansion")};recipe:=zfsRedupEncodeRecipe(d,receipt,sink.rows)
+ return &ZFSSendRedupView{ctx:ctx,r:r,sourceBytes:size,expandedBytes:receipt.ExpandedBytes,sourceSHA:expected,expandedSHA:receipt.ExpandedSHA,recipeSHA:sha256.Sum256(recipe),entries:sink.rows,recipe:recipe},nil
+}
+func(v *ZFSSendRedupView)Recipe()([]byte,[32]byte){return append([]byte(nil),v.recipe...),v.recipeSHA}
+func(v *ZFSSendRedupView)Size()int64{return v.expandedBytes}
+func(v *ZFSSendRedupView)ExpandedSHA()[32]byte{return v.expandedSHA}
+// OpenZFSSendRedupView reopens a trusted previously built recipe after
+// verifying the exact original source and externally supplied recipe SHA.
+// It does not recompute the expanded hash on every open/read.
+func OpenZFSSendRedupView(ctx context.Context,r io.ReaderAt,size int64,expectedSource,expectedRecipe [32]byte,recipe []byte,maxSource,maxOutput int64,maxRecords int)(*ZFSSendRedupView,error){
+ bad:=func()(*ZFSSendRedupView,error){return nil,fmt.Errorf("ZFS recipe: source or layout")};if size<312||size>maxSource||maxOutput<0||maxRecords<=0||len(recipe)<89||string(recipe[:5])!="ZRCP1"||expectedSource==([32]byte{})||expectedRecipe==([32]byte{})||sha256.Sum256(recipe)!=expectedRecipe||!bytes.Equal(recipe[5:37],expectedSource[:]){return bad()}
+ u:=binary.LittleEndian.Uint64;srcN,outN,n:=u(recipe[69:]),u(recipe[77:]),uint64(binary.LittleEndian.Uint32(recipe[85:]));if srcN!=uint64(size)||outN>uint64(maxOutput)||n==0||n>uint64(maxRecords)||n>uint64((len(recipe)-89)/25){return bad()};v:=&ZFSSendRedupView{ctx:ctx,r:r,sourceBytes:size,expandedBytes:int64(outN),sourceSHA:expectedSource,recipeSHA:expectedRecipe,recipe:append([]byte(nil),recipe...),entries:make([]zfsRedupViewEntry,0,int(n))};copy(v.expandedSHA[:],recipe[37:69]);p:=89;prefix,last:=uint64(0),uint64(0)
+ for i:=uint64(0);i<n;i++{if len(recipe)-p<25{return bad()};off,origin,plen,kind:=u(recipe[p:]),u(recipe[p+8:]),u(recipe[p+16:]),uint32(recipe[p+24]);p+=25;if off>srcN-312||origin>srcN-312||plen>srcN-origin-312||kind!=0&&kind!=1&&kind!=2&&kind!=3&&kind!=4&&kind!=5&&kind!=6&&kind!=9||i==0&&off!=0||i>0&&off<=last||kind==6&&origin>=off||kind!=6&&origin!=off||outN-prefix<312||plen>outN-prefix-312{return bad()};last=off;row:=zfsRedupViewEntry{int64(off),int64(origin),int64(plen),int64(prefix),kind,[32]byte{},[32]byte{}}
+ if kind!=0{if len(recipe)-p<32{return bad()};copy(row.checksum[:],recipe[p:p+32]);p+=32};if kind==5{if len(recipe)-p<32{return bad()};copy(row.end[:],recipe[p:p+32]);p+=32};v.entries=append(v.entries,row);prefix+=312+plen}
+ if p!=len(recipe)||prefix!=outN{return bad()};h:=sha256.New();buf:=make([]byte,32768);for at:=int64(0);at<size;{if e:=v.readSource(buf[:min(int64(len(buf)),size-at)],at);e!=nil{return nil,e};n:=min(int64(len(buf)),size-at);h.Write(buf[:n]);at+=n};var got [32]byte;copy(got[:],h.Sum(nil));if got!=expectedSource{return bad()};return v,nil
+}
+func(v *ZFSSendRedupView)readSource(p []byte,off int64)error{if e:=v.ctx.Err();e!=nil{return e};if off<0||off>v.sourceBytes||int64(len(p))>v.sourceBytes-off{return io.ErrUnexpectedEOF};n,e:=v.r.ReadAt(p,off);if e!=nil&&e!=io.EOF{return e};if n!=len(p){return io.ErrUnexpectedEOF};return nil}
+func(v *ZFSSendRedupView)header(e zfsRedupViewEntry)([312]byte,error){
+ var h [312]byte;if err:=v.readSource(h[:],e.origin);err!=nil{return h,err};o:=binary.LittleEndian;typ:=o.Uint32(h[:]);if e.kind==6{var target [312]byte;if err:=v.readSource(target[:],e.original);err!=nil{return h,err};if typ!=3||o.Uint32(target[:])!=6{return h,fmt.Errorf("ZFS recipe: source record type")};o.PutUint64(h[8:],o.Uint64(target[8:]));o.PutUint64(h[24:],o.Uint64(target[16:]));o.PutUint64(h[40:],o.Uint64(target[32:]))}else if typ!=e.kind{return h,fmt.Errorf("ZFS recipe: original record type")}
+ if e.kind==0{o.PutUint64(h[16:],o.Uint64(h[16:])&^uint64(3<<2))}else{copy(h[280:],e.checksum[:]);if e.kind==5{copy(h[8:40],e.end[:])}};return h,nil
+}
+func(v *ZFSSendRedupView)ReadAt(p []byte,off int64)(int,error){
+ if off<0{return 0,fmt.Errorf("ZFS recipe: negative offset")};if len(p)==0{return 0,nil};if off>=v.expandedBytes{return 0,io.EOF};want:=min(int64(len(p)),v.expandedBytes-off);at:=int64(0)
+ for at<want{i:=sort.Search(len(v.entries),func(i int)bool{return v.entries[i].prefix+312+v.entries[i].payload>off+at});if i==len(v.entries){return int(at),io.ErrUnexpectedEOF};e:=v.entries[i];within:=off+at-e.prefix;if within<0{return int(at),io.ErrUnexpectedEOF};if within<312{h,err:=v.header(e);if err!=nil{return int(at),err};n:=min(want-at,312-within);copy(p[at:at+n],h[within:within+n]);at+=n}else{rel:=within-312;n:=min(want-at,e.payload-rel);if n<=0{return int(at),io.ErrUnexpectedEOF};if err:=v.readSource(p[at:at+n],e.origin+312+rel);err!=nil{return int(at),err};at+=n}}
+ if at<int64(len(p)){return int(at),io.EOF};return int(at),nil
+}

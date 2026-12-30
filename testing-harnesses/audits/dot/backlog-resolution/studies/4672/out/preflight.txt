@@ -1,0 +1,9 @@
+=== RUN   TestZFSSendRedupView4672
+    regression_test.go:12: dedup.zsend original=241240 virtual=1032280 compact recipe=8785 selected source=1754848 selected bytes=1724015
+    regression_test.go:12: dedup_encrypted_zvol.zsend original=1046684 virtual=6584476 compact recipe=46861 selected source=1805904 selected bytes=1743552
+--- PASS: TestZFSSendRedupView4672 (0.07s)
+=== RUN   TestZFSSendRedup4670
+    prior_test.go:12: actual plain and raw encrypted official redup exact original=1287924 expanded=7616756, bounded writer and exact source proofs
+--- PASS: TestZFSSendRedup4670 (0.09s)
+PASS
+ok  	command-line-arguments	0.170s

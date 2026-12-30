@@ -1,0 +1,12 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestZFSSendWriteProjections4675(t *testing.T){
+ var m struct{Rows []struct{File,SourceSHA string;Bytes int64;Writes []struct{Record int64;Codec byte;PhysicalBytes,EncodedBytes,RawBytes int64;RawSHA string}}}
+ p,e:=os.ReadFile("/tmp/zs-resume/studies/4674/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)};id:=func(s string)[32]byte{z,e:=hex.DecodeString(s);if e!=nil||len(z)!=32{t.Fatal("digest")};return [32]byte(z)}
+ ctx:=context.Background();var count,compressed int;var physical,decoded,encoded int64;for _,q:=range m.Rows{z,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4662_INPUT"),q.File));if e!=nil{t.Fatal(e)};var queries []ZFSSendWriteQuery;var want []int;for i,r:=range q.Writes{if os.Getenv("ZS4675_SIMPLE_ONLY")=="1"&&(r.Codec==15||r.Codec==16){continue};queries=append(queries,ZFSSendWriteQuery{r.Record,0,r.RawBytes});want=append(want,i)}
+ v,e:=BuildZFSSendWriteProjections(ctx,bytes.NewReader(z),q.Bytes,id(q.SourceSHA),queries,q.Bytes,1<<20,2<<20,2<<20,2<<20,2000);if e!=nil||len(v)!=len(want){t.Fatal(q.File,e)};for i,x:=range v{r:=q.Writes[want[i]];if x.Query.RecordOffset!=r.Record||x.Compression!=r.Codec||x.PhysicalBytes!=r.PhysicalBytes||x.EncodedBytes!=r.EncodedBytes||x.DecodedBytes!=r.RawBytes||x.SHA!=id(r.RawSHA)||sha256.Sum256(x.Data)!=x.SHA{t.Fatal(q.File,"codec receipt",r.Record)};count++;if x.Compression!=0{compressed++};physical+=x.PhysicalBytes;decoded+=x.DecodedBytes;encoded+=x.EncodedBytes}
+ if p,e:=BuildZFSSendWriteProjections(ctx,bytes.NewReader(z),q.Bytes,id(q.SourceSHA),queries,q.Bytes,1<<20,1,2<<20,2<<20,2000);e==nil||p!=nil{t.Fatal("physical budget")}
+ }
+ raw,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4662_INPUT"),"dedup_encrypted_zvol.zsend"));if e!=nil{t.Fatal(e)};d,e:=BuildZFSSendDirectory(ctx,bytes.NewReader(raw),int64(len(raw)),sha256.Sum256(raw),int64(len(raw)),1<<20,2000);if e!=nil{t.Fatal(e)};for _,r:=range d.Records{if r.Type==3{if p,e:=BuildZFSSendWriteProjections(ctx,bytes.NewReader(raw),int64(len(raw)),sha256.Sum256(raw),[]ZFSSendWriteQuery{{r.Offset,0,1}},int64(len(raw)),1<<20,2<<20,2<<20,2<<20,2000);e==nil||p!=nil{t.Fatal("raw ciphertext selected as plaintext")};break}}
+ t.Logf("actual official recompressed source selected writes=%d compressed=%d logical=%d physical=%d codec bytes=%d opaque raw refused",count,compressed,decoded,physical,encoded)
+}

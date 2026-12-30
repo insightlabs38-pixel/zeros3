@@ -1,0 +1,25 @@
+// ZFSSendSelectedWrite is a logical selected range of a verified non-RAW
+// original WRITE record. RAW/encrypted records are deliberately refused;
+// their encoded payloads belong to opaque source-backed representations.
+type ZFSSendWriteQuery struct{RecordOffset,Offset,Bytes int64}
+type ZFSSendWriteProjection struct{Query ZFSSendWriteQuery;GUID,Object,FileOffset uint64;Compression byte;PhysicalBytes,EncodedBytes,DecodedBytes int64;SHA [32]byte;Data []byte}
+func zfsSendPaddingZero(z []byte)bool{for _,b:=range z{if b!=0{return false}};return true}
+func zfsSendDecodeWrite(codec byte,p []byte,n int)([]byte,int,error){
+ bad:=func()([]byte,int,error){return nil,0,fmt.Errorf("ZFS send codec: extent")};if n<0{return bad()}
+ switch codec{
+ case 0:if len(p)!=n{return bad()};return p,len(p),nil
+ case 3:out:=make([]byte,n);at,pos:=0,0;mask:=byte(0);var flags byte;for pos<n{if mask==0{if at>=len(p){return bad()};flags=p[at];at++;mask=1};if flags&mask!=0{if len(p)-at<2{return bad()};length:=int(p[at]>>2)+3;off:=(int(p[at])<<8|int(p[at+1]))&1023;at+=2;if off<=0||off>pos{return bad()};for j:=0;j<length&&pos<n;j++{out[pos]=out[pos-off];pos++}}else{if at>=len(p){return bad()};out[pos]=p[at];at++;pos++};mask<<=1};if !zfsSendPaddingZero(p[at:]){return bad()};return out,at,nil
+ case 14:out:=make([]byte,n);at,pos:=0,0;for pos<n{if at>=len(p){return bad()};length:=int(p[at])+1;at++;if length<=64{if length>len(p)-at||length>n-pos{return bad()};copy(out[pos:pos+length],p[at:at+length]);at+=length;pos+=length}else{length-=64;if length>n-pos{return bad()};pos+=length}};if !zfsSendPaddingZero(p[at:]){return bad()};return out,at,nil
+ case 15:if len(p)<4{return bad()};length:=uint64(binary.BigEndian.Uint32(p));if length==0||length>uint64(len(p)-4)||!zfsSendPaddingZero(p[4+length:]){return bad()};out,_,e:=hcLz4z3Decode(p[4:4+length],n,hcLz4z3Limits{MaxDecoded:max(n,1)});if e!=nil{return nil,0,e};return out,int(length)+4,nil
+ case 16:if len(p)<8{return bad()};length:=uint64(binary.BigEndian.Uint32(p));if length==0||length>uint64(len(p)-8)||!zfsSendPaddingZero(p[8+length:]){return bad()};frame:=append([]byte{0x28,0xb5,0x2f,0xfd},p[8:8+length]...);out,e:=arrayUnzstd(frame,int64(n));if e!=nil{return nil,0,e};if len(out)!=n{return bad()};return out,int(length)+8,nil
+ default:if codec>=5&&codec<=13{b:=bytes.NewReader(p);r,e:=zlib.NewReader(b);if e!=nil{return nil,0,e};out:=make([]byte,n);_,e=io.ReadFull(r,out);if e!=nil{r.Close();return nil,0,e};var extra [1]byte;if k,e:=io.ReadFull(r,extra[:]);k!=0||e!=io.EOF{r.Close();return bad()};if e=r.Close();e!=nil{return nil,0,e};used:=len(p)-b.Len();if !zfsSendPaddingZero(p[used:]){return bad()};return out,used,nil}
+ };return bad()
+}
+func BuildZFSSendWriteProjections(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,queries []ZFSSendWriteQuery,maxSource,maxPayload,maxPhysical,maxDecoded,maxOutput int64,maxRecords int)([]ZFSSendWriteProjection,error){
+ bad:=func(msg string)([]ZFSSendWriteProjection,error){return nil,fmt.Errorf("ZFS send selected write: %s",msg)};if len(queries)==0||len(queries)>maxRecords||maxPhysical<0||maxDecoded<0||maxOutput<0{return bad("budget")};d,e:=BuildZFSSendDirectory(ctx,r,size,expected,maxSource,maxPayload,maxRecords);if e!=nil{return nil,e}
+ records:=map[int64]ZFSSendRecord{};raw:=false;for _,v:=range d.Records{if v.Type==0{raw=v.Features&(1<<24)!=0};if v.Type==5{raw=false};if v.Type==3&&!raw{records[v.Offset]=v}}
+ out:=make([]ZFSSendWriteProjection,0,len(queries));var phys,decoded,returned int64
+ for _,q:=range queries{if e:=ctx.Err();e!=nil{return nil,e};v,ok:=records[q.RecordOffset];if !ok||q.Offset<0||q.Bytes<0||uint64(q.Offset)>v.Logical||uint64(q.Bytes)>v.Logical-uint64(q.Offset)||v.PayloadBytes>maxPhysical-phys||v.Logical>uint64(maxDecoded-decoded)||v.Logical>uint64(math.MaxInt)||v.PayloadBytes>int64(math.MaxInt)||q.Bytes>maxOutput-returned{return bad("non-RAW write selection/budget")}
+  p:=make([]byte,v.PayloadBytes);n,e:=r.ReadAt(p,v.PayloadOffset);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p)||sha256.Sum256(p)!=v.PayloadSHA{return bad("source payload changed")};raw,encoded,e:=zfsSendDecodeWrite(v.Compression,p,int(v.Logical));if e!=nil{return nil,e};chunk:=append([]byte(nil),raw[q.Offset:q.Offset+q.Bytes]...);out=append(out,ZFSSendWriteProjection{q,v.ToGUID,v.Object,v.FileOffset,v.Compression,v.PayloadBytes,int64(encoded),int64(len(raw)),sha256.Sum256(chunk),chunk});phys+=v.PayloadBytes;decoded+=int64(len(raw));returned+=q.Bytes
+ };return out,nil
+}
