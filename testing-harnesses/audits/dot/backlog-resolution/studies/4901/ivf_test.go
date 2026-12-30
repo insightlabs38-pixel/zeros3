@@ -1,0 +1,8 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestPostgresIVFUnique4901(t *testing.T){
+ var m []struct{Stage,Kind,SourceSHA string;SourceBytes int64;Meta struct{Dim,Lists uint16};Pages []struct{Block,Next uint32;SHA string};Records []struct{Block uint32;LP uint16;Kind string;Start,Insert uint32;Heap,Owner []uint32;WireSHA string};Visible int};p,e:=os.ReadFile("/tmp/zs-resume/studies/4900/out/ivf.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)};ctx:=context.Background();lists,entries,pages:=0,0,0
+ for _,a:=range m{p,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4898_ROOT"),a.Stage,"index.bin"));if e!=nil{t.Fatal(e)};h:=sha256.Sum256(p);if hex.EncodeToString(h[:])!=a.SourceSHA{t.Fatal("original source")};r:=bytes.NewReader(p);d,e:=BuildPostgresPageDirectory(ctx,r,a.SourceBytes,h,0,a.SourceBytes,1000);if e!=nil{t.Fatal(e)};x,e:=BuildPostgresIVFDirectory(ctx,r,d,a.SourceBytes,10000);if e!=nil||len(x.Records)!=len(a.Records)||x.Dimension!=a.Meta.Dim||x.Lists!=a.Meta.Lists{t.Fatal(a.Stage,e)};for i,q:=range a.Pages{if x.Next[i]!=q.Next{t.Fatal("page chain")};pages++}
+ for i,q:=range a.Records{v:=x.Records[i];if v.TID!=(PostgresIVFTID{q.Block,q.LP})||v.Kind!=q.Kind||hex.EncodeToString(v.VectorSHA[:])!=q.WireSHA{t.Fatal("physical record identity")};if v.Kind=="list"{if v.Start!=q.Start||v.Insert!=q.Insert{t.Fatal("list")};lists++}else{if v.Heap!=(PostgresIVFTID{q.Heap[0],uint16(q.Heap[1])})||v.Owner!=(PostgresIVFTID{q.Owner[0],uint16(q.Owner[1])}){t.Fatal("entry ownership")};entries++}}}
+ if lists!=16||entries!=1400||pages!=43{t.Fatal(lists,entries,pages)};t.Logf("actual IVFFlat pages=%d list centers=%d entries=%d",pages,lists,entries)
+}

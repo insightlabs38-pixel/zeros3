@@ -1,0 +1,8 @@
+=== RUN   TestPostgresHNSWUnique4901
+    hnsw_test.go:8: actual HNSW pages=78 nodes=1880 heap references=1400 edge slots=32296 deleted=480
+--- PASS: TestPostgresHNSWUnique4901 (0.03s)
+=== RUN   TestPostgresIVFUnique4901
+    ivf_test.go:7: actual IVFFlat pages=43 list centers=16 entries=1400
+--- PASS: TestPostgresIVFUnique4901 (0.01s)
+PASS
+ok  	command-line-arguments	0.045s

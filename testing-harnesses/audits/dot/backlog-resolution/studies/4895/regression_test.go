@@ -1,0 +1,7 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestPostgresHNSWLayers4895(t *testing.T){
+ var m []struct{Label,Stage,SourceSHA,SHA string;SourceBytes int64;Active,Layers,RawSlots,Edges,Reachable int};p,e:=os.ReadFile("/tmp/zs-resume/studies/4894/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)};ctx:=context.Background();layers,edges,active,reach:=0,0,0,0
+ for _,a:=range m{root:=os.Getenv("ZS4878_ROOT");if a.Label=="lifecycle"{root=os.Getenv("ZS4881_ROOT")};p,e:=os.ReadFile(filepath.Join(root,a.Stage,"hnsw.bin"));if e!=nil{t.Fatal(e)};h:=sha256.Sum256(p);if hex.EncodeToString(h[:])!=a.SourceSHA{t.Fatal("original source")};r:=bytes.NewReader(p);d,e:=BuildPostgresPageDirectory(ctx,r,a.SourceBytes,h,0,a.SourceBytes,1000);if e!=nil{t.Fatal(e)};x,e:=BuildPostgresHNSWDirectory(ctx,r,d,a.SourceBytes,10000,100000);if e!=nil{t.Fatal(e)};y,e:=BuildPostgresHNSWLayerReceipt(ctx,x,a.Active,a.RawSlots);if e!=nil||y.Active!=a.Active||len(y.Layers)!=a.Layers||y.RawSlots!=a.RawSlots||y.Edges!=a.Edges||y.Reachable!=a.Reachable||hex.EncodeToString(y.SHA[:])!=a.SHA{t.Fatal(a.Stage,e)};layers+=len(y.Layers);edges+=y.Edges;active+=y.Active;reach+=y.Reachable}
+ if active!=1324||reach!=1324||layers!=1528||edges!=22694{t.Fatal(active,reach,layers,edges)};t.Logf("actual HNSW active nodes=%d reached=%d layers=%d valid prefix edges=%d",active,reach,layers,edges)
+}

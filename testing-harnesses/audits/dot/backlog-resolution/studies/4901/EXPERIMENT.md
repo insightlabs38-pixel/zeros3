@@ -1,0 +1,2 @@
+# Actual unique-vector HNSW/IVFFlat physical holdouts
+Same independent actual SQL approximate-index source 4898, native extracted original physical proof on HNSW 78 pages1880 element/neighbor nodes,480 actual deleted placeholders,1400 live heap TIDs,32296 edge slots; IVFFlat43 pages16 list centers1400 exact entries. Exact original physical source SHA and independent SQL vector-send mapping. Both supplemental tests added to existing pending4880/4884 native qualification, no new accepted slot or query executor claim.

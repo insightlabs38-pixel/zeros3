@@ -1,0 +1,27 @@
+// PostgresHNSWSearchHit is an element candidate from an explicit bounded
+// deterministic beam traversal of a proven original physical graph. It is
+// not pgvector's scan implementation or a claim of SQL visibility.
+type PostgresHNSWSearchHit struct{TID PostgresIndexTID;SquaredDistance float64;Heap []PostgresIndexTID}
+type PostgresHNSWSearchResult struct{Hits []PostgresHNSWSearchHit;Visited,DistinctPages,PageReads int;PhysicalBytes int64}
+type pgHNSWCandidate struct{k PostgresIndexTID;distance float64}
+func pgHNSWLess(a,b pgHNSWCandidate)bool{if a.distance!=b.distance{return a.distance<b.distance};if a.k.Block!=b.k.Block{return a.k.Block<b.k.Block};return a.k.LP<b.k.LP}
+type pgHNSWBeam struct{values []pgHNSWCandidate;reverse bool}
+func(h pgHNSWBeam)Len()int{return len(h.values)}
+func(h pgHNSWBeam)Less(i,j int)bool{if h.reverse{return pgHNSWLess(h.values[j],h.values[i])};return pgHNSWLess(h.values[i],h.values[j])}
+func(h pgHNSWBeam)Swap(i,j int){h.values[i],h.values[j]=h.values[j],h.values[i]}
+func(h *pgHNSWBeam)Push(v any){h.values=append(h.values,v.(pgHNSWCandidate))}
+func(h *pgHNSWBeam)Pop()any{n:=len(h.values)-1;v:=h.values[n];h.values=h.values[:n];return v}
+func SearchPostgresHNSWBeam(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresHNSWDirectory,g *PostgresHNSWLayerReceipt,query []float32,ef,maxVisits int,maxPhysical int64)(PostgresHNSWSearchResult,error){
+ var out PostgresHNSWSearchResult
+ bad:=func(msg string)(PostgresHNSWSearchResult,error){return PostgresHNSWSearchResult{},fmt.Errorf("PostgreSQL HNSW beam: %s",msg)}
+ if ctx==nil||r==nil||d==nil||a==nil||g==nil||d.SourceSHA!=a.SourceSHA||g.SourceSHA!=a.SourceSHA||len(query)!=int(a.Dimension)||ef<=0||ef>g.Active||maxVisits<ef||maxPhysical<0{return bad("identity or budget")};if e:=ctx.Err();e!=nil{return out,e};for _,q:=range query{if math.IsNaN(float64(q))||math.IsInf(float64(q),0){return bad("query value")}}
+ elements:=map[PostgresIndexTID]PostgresHNSWRecord{};for _,v:=range a.Records{if v.Kind=="element"&&v.Deleted==0&&len(v.Heap)>0{elements[v.TID]=v}};type layerKey struct{k PostgresIndexTID;l uint8};layers:=map[layerKey][]PostgresIndexTID{};for _,v:=range g.Layers{layers[layerKey{v.Element,v.Level}]=v.Edges}
+ distance:=map[PostgresIndexTID]float64{};pages:=map[uint32]bool{};var page []byte;var last uint32;have:=false;o:=binary.LittleEndian
+ get:=func(k PostgresIndexTID)(pgHNSWCandidate,error){if v,ok:=distance[k];ok{return pgHNSWCandidate{k,v},nil};if len(distance)>=maxVisits{return pgHNSWCandidate{},fmt.Errorf("PostgreSQL HNSW beam: visit budget")};if e:=ctx.Err();e!=nil{return pgHNSWCandidate{},e};v,ok:=elements[k];if !ok||k.LP==0||uint64(k.Block)>=uint64(len(d.Pages)){return pgHNSWCandidate{},fmt.Errorf("PostgreSQL HNSW beam: element identity")};if !have||last!=k.Block{q,e:=ReadPostgresPageRange(ctx,r,d,int64(k.Block)*8192,8192,maxPhysical-out.PhysicalBytes,8192);if e!=nil{return pgHNSWCandidate{},e};page=q.Data;out.PhysicalBytes+=q.PhysicalBytes;out.PageReads++;pages[k.Block]=true;last=k.Block;have=true};at:=24+4*(int(k.LP)-1);meta:=d.Pages[k.Block];if at+4>int(meta.Lower){return pgHNSWCandidate{},fmt.Errorf("PostgreSQL HNSW beam: line pointer")};lp:=o.Uint32(page[at:]);off,n,flag:=int(lp&32767),int(lp>>17),(lp>>15)&3;if flag!=1||n<80||off<int(meta.Upper)||off>int(meta.Special)-n{return pgHNSWCandidate{},fmt.Errorf("PostgreSQL HNSW beam: tuple extent")};p:=page[off:off+n];if p[0]!=1||p[2]!=0||p[3]!=v.Version{return pgHNSWCandidate{},fmt.Errorf("PostgreSQL HNSW beam: source version")};z:=o.Uint32(p[72:]);if z&3!=0||z>>2<8||uint64(z>>2)>uint64(len(p)-72){return pgHNSWCandidate{},fmt.Errorf("PostgreSQL HNSW beam: vector extent")};x,e:=DecodePostgresVectorInline(p[76:72+int(z>>2)],PostgresVectorFloat32,a.Dimension,a.Dimension,int(z>>2)-4);if e!=nil||x.SHA!=v.VectorSHA{return pgHNSWCandidate{},fmt.Errorf("PostgreSQL HNSW beam: vector identity")};var sum float64;for i,q:=range query{f:=math.Float32frombits(binary.BigEndian.Uint32(x.Wire[4+4*i:]));diff:=float64(f)-float64(q);sum+=diff*diff};distance[k]=sum;return pgHNSWCandidate{k,sum},nil}
+ search:=func(ep PostgresIndexTID,width int,level uint8)([]pgHNSWCandidate,error){
+  first,e:=get(ep);if e!=nil{return nil,e};todo:=&pgHNSWBeam{values:[]pgHNSWCandidate{first}};best:=&pgHNSWBeam{values:[]pgHNSWCandidate{first},reverse:true};visited:=map[PostgresIndexTID]bool{ep:true}
+  for todo.Len()>0{if e:=ctx.Err();e!=nil{return nil,e};c:=heap.Pop(todo).(pgHNSWCandidate);if pgHNSWLess(best.values[0],c){break};es,ok:=layers[layerKey{c.k,level}];if !ok{return nil,fmt.Errorf("PostgreSQL HNSW beam: missing layer")};for _,k:=range es{if visited[k]{continue};visited[k]=true;x,e:=get(k);if e!=nil{return nil,e};if best.Len()<width||pgHNSWLess(x,best.values[0]){heap.Push(todo,x);heap.Push(best,x);if best.Len()>width{heap.Pop(best)}}}}
+  out:=append([]pgHNSWCandidate(nil),best.values...);sort.Slice(out,func(i,j int)bool{return pgHNSWLess(out[i],out[j])});return out,nil
+ }
+ entry:=a.Entry;for level:=int(a.EntryLevel);level>0;level--{v,e:=search(entry,1,uint8(level));if e!=nil{return PostgresHNSWSearchResult{},e};entry=v[0].k};best,e:=search(entry,ef,0);if e!=nil{return PostgresHNSWSearchResult{},e};out.Visited=len(distance);out.DistinctPages=len(pages);for _,x:=range best{out.Hits=append(out.Hits,PostgresHNSWSearchHit{TID:x.k,SquaredDistance:x.distance,Heap:append([]PostgresIndexTID(nil),elements[x.k].Heap...)})};return out,nil
+}

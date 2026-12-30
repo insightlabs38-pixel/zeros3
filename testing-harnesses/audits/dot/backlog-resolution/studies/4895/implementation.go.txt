@@ -1,0 +1,19 @@
+// PostgresHNSWLayerReceipt distinguishes raw neighbor slots from the
+// producer's currently active prefix and level-specific topology. Reach is
+// diagnostic physical graph reachability, not an ANN recall guarantee.
+type PostgresHNSWLayer struct{Element PostgresIndexTID;Level uint8;Edges []PostgresIndexTID}
+type PostgresHNSWLayerReceipt struct{SourceSHA,SHA [32]byte;Active,RawSlots,Edges,Reachable int;Layers []PostgresHNSWLayer}
+func BuildPostgresHNSWLayerReceipt(ctx context.Context,d *PostgresHNSWDirectory,maxNodes,maxEdges int)(*PostgresHNSWLayerReceipt,error){
+ bad:=func(msg string)(*PostgresHNSWLayerReceipt,error){return nil,fmt.Errorf("PostgreSQL HNSW layers: %s",msg)}
+ if ctx==nil||d==nil||d.M==0||maxNodes<0||maxEdges<0{return bad("directory or budget")};if e:=ctx.Err();e!=nil{return nil,e}
+ elements:=map[PostgresIndexTID]PostgresHNSWRecord{};neighbors:=map[PostgresIndexTID]PostgresHNSWRecord{};var keys []PostgresIndexTID
+ for _,v:=range d.Records{if v.Kind=="element"&&v.Deleted==0&&len(v.Heap)>0{if len(keys)>=maxNodes{return bad("node budget")};elements[v.TID]=v;keys=append(keys,v.TID)}else if v.Kind=="neighbor"{neighbors[v.TID]=v}}
+ sort.Slice(keys,func(i,j int)bool{a,b:=keys[i],keys[j];if a.Block!=b.Block{return a.Block<b.Block};return a.LP<b.LP});out:=&PostgresHNSWLayerReceipt{SourceSHA:d.SourceSHA,Active:len(keys)};hash:=sha256.New();var head [9]byte;var edge [6]byte;o:=binary.LittleEndian;level0:=map[PostgresIndexTID][]PostgresIndexTID{}
+ for _,k:=range keys{if e:=ctx.Err();e!=nil{return nil,e};v:=elements[k];n,ok:=neighbors[v.Neighbor];if !ok||n.Version!=v.Version||len(n.Edges)!=(int(v.Level)+2)*int(d.M){return bad("neighbor version/level geometry")}
+  for level:=0;level<=int(v.Level);level++{start:=(int(v.Level)-level)*int(d.M);width:=int(d.M);if level==0{width*=2};if width>maxEdges-out.RawSlots{return bad("edge slot budget")};out.RawSlots+=width;x:=PostgresHNSWLayer{Element:k,Level:uint8(level)}
+   for _,t:=range n.Edges[start:start+width]{if t.Block==math.MaxUint32&&t.LP==0{break};target,ok:=elements[t];if !ok||int(target.Level)<level{return bad("active level target")};x.Edges=append(x.Edges,t);out.Edges++}
+   if level==0{level0[k]=x.Edges};o.PutUint32(head[:4],k.Block);o.PutUint16(head[4:6],k.LP);head[6]=uint8(level);o.PutUint16(head[7:],uint16(len(x.Edges)));hash.Write(head[:]);for _,t:=range x.Edges{o.PutUint32(edge[:4],t.Block);o.PutUint16(edge[4:],t.LP);hash.Write(edge[:])};out.Layers=append(out.Layers,x)
+  }
+ };copy(out.SHA[:],hash.Sum(nil));if len(keys)>0{if _,ok:=elements[d.Entry];!ok{return bad("active entry point")};seen:=map[PostgresIndexTID]bool{d.Entry:true};todo:=[]PostgresIndexTID{d.Entry};for len(todo)>0{if e:=ctx.Err();e!=nil{return nil,e};k:=todo[len(todo)-1];todo=todo[:len(todo)-1];for _,t:=range level0[k]{if !seen[t]{seen[t]=true;todo=append(todo,t)}}};out.Reachable=len(seen)}
+ return out,nil
+}

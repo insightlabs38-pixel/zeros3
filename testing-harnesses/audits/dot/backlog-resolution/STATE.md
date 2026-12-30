@@ -6975,3 +6975,13 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~21:25 staging2140: 4892/4893 actual IVF selected probe ranking all35 panels extracted0, lifecycle recall drift evidence. Queue2140. 2132 commit pending.
 
 - Actual UTC21:23: verified staging2132 f6981dc9f36204767b1e30b4b55d405018970aac 161/161 branch identical,967 accepted, user updated. #968 native4685 exact direct ReFS ministore all0, next publication. Live4886–4893 native extracted.
+
+- Actual UTC ~21:27 staging2143: 4894/4895 active level graph native extracted0 six originals1324/1528/22694. Queue2143, 2140 upload underway.
+
+- Actual UTC ~21:30 staging2146: 4896/4897 deterministic physical HNSW beam all42 actual panels extracted0. Queue2146. 2140 upload underway.
+
+- Actual UTC ~21:29: 4898–4901 actual SQL ANN executor quality and original unique-vector physical holds native extracted0; augment 4880/4884. 2140 branch commit verification pending.
+
+- Actual UTC ~21:31: 4902/4903 actual pgvector executor all40 key sets match isolated native extracted beam/list model. Source exact actual query oracle. 2140 verification pending.
+
+- Verified staging2140 82837beeff65de19d33cd0d0effebd826ee04c6d 87/87 branch identical,968 independent accepted. Next 4894–4903 exact graph layers and actual ANN producer comparison.
