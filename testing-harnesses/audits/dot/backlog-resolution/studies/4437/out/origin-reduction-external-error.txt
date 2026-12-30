@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4437/reference.py", line 35, in <module>
+    x0=lowres(orig);x1=lowres(bytes(a));assert x0==x1,(r['file'],tile,reduce,len(x0),len(x1))
+       ^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4437/reference.py", line 34, in lowres
+    assert proc.returncode==0,(r['file'],tile,reduce,proc.stderr[:200]);return proc.stdout
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ('ffmpeg-0-0.j2k', 1, 1, b'[jpeg2000 @ 0x557db5b15700] reduction factor with image offsets is not fully implementederror during processing marker segment ff51\n[vist#0:0/jpeg2000 @ 0x557db5b10980] [dec:jpeg2000 @ 0x557db5b12980]')

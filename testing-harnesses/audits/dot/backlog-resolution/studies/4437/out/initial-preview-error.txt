@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4437/reference.py", line 32, in <module>
+    ref=Image.open(io.BytesIO(orig));ref.reduce=reduce;x0=np.asarray(ref);got=Image.open(io.BytesIO(a));got.reduce=reduce;x1=np.asarray(got)
+                                                          ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/PIL/Image.py", line 818, in __array_interface__
+    new["data"] = self.tobytes()
+                  ^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/PIL/Image.py", line 879, in tobytes
+    self.load()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/PIL/Jpeg2KImagePlugin.py", line 381, in load
+    return ImageFile.ImageFile.load(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/PIL/ImageFile.py", line 444, in load
+    raise _get_oserror(err_code, encoder=False)
+OSError: broken data stream when reading image file
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4437/reference.py", line 35, in <module>
+    raise AssertionError((r['file'],tile,reduce,str(ex)))
+AssertionError: ('ffmpeg-0-0.j2k', 1, 1, 'broken data stream when reading image file')

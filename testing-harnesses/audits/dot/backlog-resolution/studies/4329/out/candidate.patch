@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "f0d9ea3db91cc6a99208cfdfcb3d68f07a0339d7aff9a9097fc0007a81b6912c"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,73 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// MiniSEED 3 native physical directory for independent variable-length time
++// series records. The full source SHA is trusted by the caller; CRC-32C is
++// an additional format-level check, not a source identity substitute.
++// Unknown encoding values and extra JSON header fields remain opaque.
++type MiniSEED3Record struct {
++ Offset,Size,ExtraOffset,ExtraBytes,PayloadOffset,PayloadBytes int64
++ RecordSHA,ExtraSHA,PayloadSHA [32]byte
++ Flags,Hour,Minute,Second,Encoding,Publication uint8
++ Nanosecond,Samples,CRC uint32
++ Year,DayOfYear uint16
++ RateBits uint64
++ SID string
++}
++type MiniSEED3View struct{ Size int64;SourceSHA [32]byte;Records []MiniSEED3Record }
++func miniSEED3ReadAt(ctx context.Context,src io.ReaderAt,p []byte,off int64)error{
++ if e:=ctx.Err();e!=nil{return e}
++ if len(p)==0{return nil}
++ n,e:=src.ReadAt(p,off);if n!=len(p){if e!=nil{return e};return io.ErrUnexpectedEOF}
++ if e!=nil&&e!=io.EOF{return e};return nil
++}
++func miniSEED3PhysicalRecord(ctx context.Context,src io.ReaderAt,size,at,maxRecord,selOff,selBytes int64,sourceHash io.Writer)(MiniSEED3Record,[]byte,error){
++ fail:=func(s string)(MiniSEED3Record,[]byte,error){return MiniSEED3Record{},nil,fmt.Errorf("miniSEED3: %s",s)}
++ if src==nil||at<0||size<at||size-at<40||maxRecord<40||selOff<0||selBytes<0||selBytes>int64(math.MaxInt){return fail("record extent")}
++ var header [40]byte;if e:=miniSEED3ReadAt(ctx,src,header[:],at);e!=nil{return MiniSEED3Record{},nil,e}
++ p:=header[:];if string(p[:3])!="MS\x03"{return fail("record signature")}
++ le:=binary.LittleEndian
++ r:=MiniSEED3Record{Offset:at,Flags:p[3],Nanosecond:le.Uint32(p[4:]),Year:le.Uint16(p[8:]),DayOfYear:le.Uint16(p[10:]),Hour:p[12],Minute:p[13],Second:p[14],Encoding:p[15],RateBits:le.Uint64(p[16:]),Samples:le.Uint32(p[24:]),CRC:le.Uint32(p[28:]),Publication:p[32],ExtraBytes:int64(le.Uint16(p[34:])),PayloadBytes:int64(le.Uint32(p[36:]))}
++ days:=uint16(365);if r.Year%4==0&&(r.Year%100!=0||r.Year%400==0){days++}
++ rate:=math.Float64frombits(r.RateBits)
++ if r.Nanosecond>=1000000000||r.DayOfYear==0||r.DayOfYear>days||r.Hour>23||r.Minute>59||r.Second>60||math.IsNaN(rate)||math.IsInf(rate,0){return fail("time or sample rate")}
++ sidBytes:=int64(p[33]);r.Size=40+sidBytes+r.ExtraBytes+r.PayloadBytes
++ if sidBytes==0||r.Size>size-at||r.Size>maxRecord||selOff>r.PayloadBytes||selBytes>r.PayloadBytes-selOff{return fail("record/payload bounds")}
++ r.ExtraOffset=at+40+sidBytes;r.PayloadOffset=r.ExtraOffset+r.ExtraBytes
++ meta:=make([]byte,int(sidBytes+r.ExtraBytes));if e:=miniSEED3ReadAt(ctx,src,meta,at+40);e!=nil{return MiniSEED3Record{},nil,e}
++ for _,c:=range meta[:sidBytes]{if c<=32||c>=127{return fail("source identifier")}}
++ r.SID=string(meta[:sidBytes]);extra:=meta[sidBytes:];r.ExtraSHA=sha256.Sum256(extra)
++ if len(extra)>0{if !json.Valid(extra){return fail("extra JSON")};trim:=bytes.TrimSpace(extra);if len(trim)==0||trim[0]!='{'{return fail("extra JSON object")}}
++ recordHash,payloadHash:=sha256.New(),sha256.New();recordHash.Write(p);recordHash.Write(meta)
++ crc:=crc32.New(crc32.MakeTable(crc32.Castagnoli));zeroed:=header;clear(zeroed[28:32]);crc.Write(zeroed[:]);crc.Write(meta)
++ if sourceHash!=nil{sourceHash.Write(p);sourceHash.Write(meta)}
++ selected:=make([]byte,int(selBytes));var buf [32768]byte
++ for pos:=int64(0);pos<r.PayloadBytes;{
++  count:=min(int64(len(buf)),r.PayloadBytes-pos);block:=buf[:count]
++  if e:=miniSEED3ReadAt(ctx,src,block,r.PayloadOffset+pos);e!=nil{return MiniSEED3Record{},nil,e}
++  recordHash.Write(block);payloadHash.Write(block);crc.Write(block);if sourceHash!=nil{sourceHash.Write(block)}
++  l,h:=max(pos,selOff),min(pos+count,selOff+selBytes);if l<h{copy(selected[l-selOff:h-selOff],block[l-pos:h-pos])};pos+=count
++ }
++ if crc.Sum32()!=r.CRC{return fail("record CRC-32C")}
++ copy(r.RecordSHA[:],recordHash.Sum(nil));copy(r.PayloadSHA[:],payloadHash.Sum(nil))
++ return r,selected,nil
++}
++func OpenMiniSEED3Physical(ctx context.Context,src io.ReaderAt,size int64,expected [32]byte,maxBytes,maxRecord int64,maxRecords int)(*MiniSEED3View,error){
++ if src==nil||size<40||maxBytes<=0||size>maxBytes||maxRecord<40||maxRecords<=0||expected==([32]byte{}){return nil,fmt.Errorf("miniSEED3 source limits")}
++ h:=sha256.New();v:=&MiniSEED3View{Size:size,SourceSHA:expected}
++ for at:=int64(0);at<size;{
++  if len(v.Records)>=maxRecords{return nil,fmt.Errorf("miniSEED3 record count limit")}
++  r,_,e:=miniSEED3PhysicalRecord(ctx,src,size,at,maxRecord,0,0,h);if e!=nil{return nil,e}
++  v.Records=append(v.Records,r);at+=r.Size
++ }
++ var actual [32]byte;copy(actual[:],h.Sum(nil));if actual!=expected{return nil,fmt.Errorf("miniSEED3 source identity")}
++ return v,nil
++}
++// Return only requested original payload bytes after a full selected-record
++// identity and CRC check. Source mutations cannot leak an unverifiable range.
++func ReadMiniSEED3Payload(ctx context.Context,src io.ReaderAt,size int64,record MiniSEED3Record,off,count,maxRecord,maxOutput int64)([]byte,error){
++ if maxOutput<0||count<0||count>maxOutput||record.RecordSHA==([32]byte{}){return nil,fmt.Errorf("miniSEED3 selected output limits")}
++ r,out,e:=miniSEED3PhysicalRecord(ctx,src,size,record.Offset,maxRecord,off,count,nil);if e!=nil{return nil,e};if r!=record{return nil,fmt.Errorf("miniSEED3 selected record identity")}
++ return out,nil
++}

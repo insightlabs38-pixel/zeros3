@@ -1,0 +1,46 @@
+// JPEG2000ReducedImage is a raw whole-image low-resolution derivative,
+// retaining only exact authenticated lower-resolution packets. Higher
+// resolution packets are valid empty packets, not decoded or synthesized pixels.
+type JPEG2000ReducedImage struct{ Bytes []byte; Reduction,Retained,Omitted int; VerifiedSourceBytes int64 }
+func j2kSimpleResolutionLevels(g JPEG2000Geometry,c JPEG2000Coding,tile int)([]int,error){
+ fail:=func()([]int,error){return nil,fmt.Errorf("J2K preview: unqualified simple packet geometry")}
+ if c.Decomposition<0||c.Decomposition>30||c.Layers!=1||c.MCT!=0||c.Style&1!=0||c.Style&6!=6||(c.Progression!=0&&c.Progression!=2)||len(g.Components)!=1||g.Components[0].XSub!=1||g.Components[0].YSub!=1||tile<0||int64(tile)>=g.Grid[0]*g.Grid[1]{return fail()}
+ tx,ty:=int64(tile)%g.Grid[0],int64(tile)/g.Grid[0];cx,cy:=g.TileXOrigin+tx*g.TileWidth,g.TileYOrigin+ty*g.TileHeight
+ x,y:=max(cx,g.XOrigin),max(cy,g.YOrigin);X,Y:=min(cx+g.TileWidth,g.XSize),min(cy+g.TileHeight,g.YSize)
+ ceil:=func(x,k int64)int64{return x/k+int64(boolToJ2KInt(x%k!=0))}
+ levels:=make([]int,0,c.Decomposition+1)
+ for l:=0;l<=c.Decomposition;l++{d:=int64(1)<<uint(c.Decomposition-l);x0,x1:=ceil(x,d),ceil(X,d);y0,y1:=ceil(y,d),ceil(Y,d);if x1>x0&&y1>y0{if (x1-1)/32768!=x0/32768||(y1-1)/32768!=y0/32768{return fail()};levels=append(levels,l)}}
+ return levels,nil
+}
+// ReducedImage composes a complete raw low-resolution derivative from
+// independently verified packet directories for every original tile part.
+// Actual lower-resolution packet bytes and physical headers alone are read;
+// the original full image is not re-read. Original zero image origin is
+// the externally qualified whole-image profile.
+func(v *JPEG2000PhysicalView) ReducedImage(ctx context.Context,dirs []*JPEG2000PacketDirectory,reduce int,maxOutput,maxRead int64)(JPEG2000ReducedImage,error){
+ fail:=func(s string)(JPEG2000ReducedImage,error){return JPEG2000ReducedImage{},fmt.Errorf("J2K reduced image: %s",s)}
+ if e:=ctx.Err();e!=nil{return JPEG2000ReducedImage{},e};v.mu.RLock();defer v.mu.RUnlock()
+ s:=v.stream;g,c:=s.Size,s.Coding
+ if v.closed||reduce<1||reduce>c.Decomposition||maxOutput<0||maxRead<0||g.XOrigin!=0||g.YOrigin!=0||len(dirs)!=len(s.Parts)||len(s.Parts)!=int(g.Grid[0]*g.Grid[1])||len(s.Parts)==0{return fail("geometry, directories or budget")}
+ for _,m:=range s.Main{switch m.Marker{case 0x51,0x52,0x5c,0x64:default:return fail("unqualified main marker")}}
+ ordered:=make([]*JPEG2000PacketDirectory,len(dirs))
+ for _,d:=range dirs{if d==nil||d.view!=v||d.part<0||d.part>=len(ordered)||ordered[d.part]!=nil{return fail("directory identity")};ordered[d.part]=d}
+ type plan struct{levels []int;length int64}
+ plans:=make([]plan,len(ordered));mainBytes:=s.Parts[0].Offset-s.Offset;if mainBytes<=0||mainBytes>maxOutput-2||mainBytes>maxRead||mainBytes>v.lim.VerifyBytes{return fail("main budget")}
+ total,read:=mainBytes+2,mainBytes;retained,omitted:=0,0;cut:=c.Decomposition-reduce
+ for i,d:=range ordered{
+  if e:=ctx.Err();e!=nil{return JPEG2000ReducedImage{},e};p:=s.Parts[i];if p.Part!=0||(p.Total!=0&&p.Total!=1)||len(p.Markers)!=0{return fail("unqualified tile part")}
+  l,e:=j2kSimpleResolutionLevels(g,c,p.Tile);if e!=nil{return JPEG2000ReducedImage{},e};if len(l)!=len(d.packets){return fail("resolution packet count")}
+  if p.HeaderBytes<14||p.HeaderBytes>maxOutput-total||p.HeaderBytes>maxRead-read||p.HeaderBytes>v.lim.VerifyBytes{return fail("tile header budget")};total+=p.HeaderBytes;read+=p.HeaderBytes;n:=p.HeaderBytes
+  for j,q:=range d.packets{sz:=int64(9);if l[j]<=cut{sz=q.Length;if sz>maxRead-read||sz>v.lim.VerifyBytes{return fail("packet read budget")};read+=sz;retained++}else{omitted++};if sz>maxOutput-total{return fail("output budget")};total+=sz;n+=sz}
+  if n>math.MaxUint32{return fail("tile part extent")};plans[i]=plan{l,n}
+ }
+ if total>int64(math.MaxInt){return fail("output extent")}
+ out:=JPEG2000ReducedImage{Bytes:make([]byte,int(total)),Reduction:reduce,Retained:retained,Omitted:omitted,VerifiedSourceBytes:read}
+ if e:=j2kPhysicalRead(ctx,v.source,out.Bytes[:mainBytes],s.Offset);e!=nil{return JPEG2000ReducedImage{},e};if sha256.Sum256(out.Bytes[:mainBytes])!=s.MainSHA{return fail("main identity")}
+ at:=mainBytes
+ for i,d:=range ordered{p:=s.Parts[i];h:=out.Bytes[at:at+p.HeaderBytes];if e:=j2kPhysicalRead(ctx,v.source,h,p.Offset);e!=nil{return JPEG2000ReducedImage{},e};if sha256.Sum256(h)!=p.HeaderSHA{return fail("tile header identity")};binary.BigEndian.PutUint32(h[6:10],uint32(plans[i].length));at+=p.HeaderBytes
+  for j,q:=range d.packets{if plans[i].levels[j]<=cut{b:=out.Bytes[at:at+q.Length];if e:=j2kPhysicalRead(ctx,v.source,b,q.Offset);e!=nil{return JPEG2000ReducedImage{},e};if sha256.Sum256(b)!=q.SHA{return fail("packet identity")};at+=q.Length}else{b:=out.Bytes[at:at+9];binary.BigEndian.PutUint16(b[:2],0xff91);binary.BigEndian.PutUint16(b[2:4],4);binary.BigEndian.PutUint16(b[4:6],uint16(q.Seq));b[6]=0;binary.BigEndian.PutUint16(b[7:9],0xff92);at+=9}}
+ }
+ if at+2!=total{return fail("derivative coverage")};binary.BigEndian.PutUint16(out.Bytes[at:],0xffd9);return out,nil
+}
