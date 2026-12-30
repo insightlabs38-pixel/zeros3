@@ -24,7 +24,7 @@ func(w *gribComplexWriter) put(x uint64,n int)error{
  for n>0{k:=min(n,8-int(w.at&7));n-=k;w.b[w.at>>3]|=byte((x>>n)&uint64((1<<k)-1))<<uint(8-int(w.at&7)-k);w.at+=int64(k)};return nil
 }
 func gribComplexLimits(p GRIBComplexPacking,maxGroups int)error{
- if p.Count<0||p.Groups<=0||p.Groups>maxGroups||p.Groups>math.MaxInt/32||p.RefBits<0||p.RefBits>32||p.WidthRef<0||p.WidthRef>32||p.WidthBits<0||p.WidthBits>32||p.LengthBits<0||p.LengthBits>32||p.LengthRef<0||p.LengthInc<0||p.LastLength<0||p.MissingMode<0||p.MissingMode>2||p.MissingMode==2&&p.RefBits==0||p.Order<0||p.Order>2||p.Extra<0||p.Extra>8||(p.Order==0&&p.Extra!=0)||(p.Order!=0&&p.Extra==0)||p.DecimalScale<0||p.DecimalScale>1||p.BinaryScale< -32767||p.BinaryScale>32767||math.IsNaN(p.Reference)||math.IsInf(p.Reference,0)||math.IsNaN(p.MissingValue)||math.IsInf(p.MissingValue,0){return fmt.Errorf("GRIB complex: packing domain or budget")};return nil
+ if p.Count<0||p.Groups<=0||p.Groups>maxGroups||p.Groups>math.MaxInt/32||p.RefBits<0||p.RefBits>32||p.WidthRef<0||p.WidthRef>32||p.WidthBits<0||p.WidthBits>32||p.LengthBits<0||p.LengthBits>32||p.LengthRef<0||p.LengthInc<0||p.LastLength<0||p.MissingMode<0||p.MissingMode>2||p.MissingMode==2&&p.RefBits==0||p.Order<0||p.Order>2||p.Extra<0||p.Extra>8||(p.Order==0&&p.Extra!=0)||(p.Order!=0&&p.Extra==0)||p.DecimalScale< -32767||p.DecimalScale>32767||p.BinaryScale< -32767||p.BinaryScale>32767||math.IsNaN(p.Reference)||math.IsInf(p.Reference,0)||math.IsNaN(p.MissingValue)||math.IsInf(p.MissingValue,0){return fmt.Errorf("GRIB complex: packing domain or budget")};f:=math.Pow10(-p.DecimalScale);if f==0||math.IsInf(f,0){return fmt.Errorf("GRIB complex: nonfinite decimal scale")};return nil
 }
 func gribComplexPlan(ctx context.Context,b []byte,p GRIBComplexPacking,maxGroups int)(groups []gribComplexGroup,first []uint32,minimum int64,offset int64,err error){
  if e:=gribComplexLimits(p,maxGroups);e!=nil{err=e;return}
@@ -47,7 +47,7 @@ func gribComplexPlan(ctx context.Context,b []byte,p GRIBComplexPacking,maxGroups
  if total!=p.Count{err=fmt.Errorf("GRIB complex: exact group coverage");return};if err=r.align();err!=nil{return};offset=r.at/8;return
 }
 func gribComplexScaled(code uint32,p GRIBComplexPacking)float64{
- v:=math.Ldexp(float64(code),p.BinaryScale)+p.Reference;if p.DecimalScale==1{v*=0.1};return v
+ return (math.Ldexp(float64(code),p.BinaryScale)+p.Reference)*math.Pow10(-p.DecimalScale)
 }
 func DecodeExactGRIBComplex(ctx context.Context,wire []byte,p GRIBComplexPacking,wireSHA,codesSHA,maskSHA,valuesSHA [32]byte,maxWire,maxOutput int64,maxGroups int)(GRIBComplexValues,error){
  fail:=func(s string)(GRIBComplexValues,error){return GRIBComplexValues{},fmt.Errorf("GRIB complex: %s",s)}

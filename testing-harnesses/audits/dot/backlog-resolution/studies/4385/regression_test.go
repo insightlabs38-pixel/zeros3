@@ -25,9 +25,9 @@ func TestBacklogNativeGRIBComplex4385(t *testing.T){
   fields++;points+=q.Points;missing+=m;wire+=q.WireBytes
  }
  check(actual,os.Getenv("ZS4374_INPUT"))
- for _,i:=range []struct{n,env string}{{"4382","ZS4381_INPUT"},{"4384","ZS4383_INPUT"},{"4387","ZS4386_INPUT"}}{
+ for _,i:=range []struct{n,env string}{{"4382","ZS4381_INPUT"},{"4384","ZS4383_INPUT"},{"4387","ZS4386_INPUT"},{"4392","ZS4391_INPUT"}}{
   b,e:=os.ReadFile("/tmp/zs-resume/studies/"+i.n+"/out/result.json");must(e);var panel struct{Rows []item};must(json.Unmarshal(b,&panel));for _,q:=range panel.Rows{check(q,os.Getenv(i.env))}
  }
- if fields!=53||points!=5919967||missing!=3431452||wire!=464603{t.Fatal("inventory",fields,points,missing,wire)}
+ if fields!=65||points!=5968567||missing!=3431512||wire!=464775{t.Fatal("inventory",fields,points,missing,wire)}
  t.Logf("actual complex and spatial fields=%d points=%d missing=%d original wire bytes=%d",fields,points,missing,wire)
 }

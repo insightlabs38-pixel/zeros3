@@ -13,6 +13,11 @@ python studies/4375/reference.py "$ZS4374_INPUT" > "$w/physical.json";cmp studie
 python studies/4376/acquire.py "$base/zs-grib4376-lib" > "$w/wheels.txt";cmp studies/4376/out/acquire.txt "$w/wheels.txt"
 python studies/4376/external.py "$ZS4374_INPUT" > "$w/external.json";cmp studies/4376/out/result.json "$w/external.json"
 python studies/4378/reference.py "$ZS4374_INPUT" > "$w/simple.json";cmp studies/4378/out/result.json "$w/simple.json"
+export ZS4381_INPUT="$w/decimal-controls" ZS4389_INPUT="$w/other-decimal"
+python studies/4381/producer.py "$ZS4374_INPUT" "$ZS4381_INPUT" > "$w/decimal.json";cmp studies/4381/out/result.json "$w/decimal.json"
+python studies/4388/reference.py "$ZS4381_INPUT" > "$w/decimal-ref.json";cmp studies/4388/out/result.json "$w/decimal-ref.json"
+python studies/4389/producer.py "$ZS4374_INPUT" "$ZS4389_INPUT" > "$w/other.json";cmp studies/4389/out/result.json "$w/other.json"
+python studies/4388/reference.py "$ZS4389_INPUT" studies/4389/out/result.json > "$w/other-ref.json";cmp studies/4390/out/result.json "$w/other-ref.json"
 blob=1baf52aba7b0f17a40d9b176629462465becff13;test "$(git hash-object /tmp/zs-base235/zeros3.go)" = "$blob"
 python studies/4379/materialize.py /tmp/zs-base235/zeros3.go
 bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go "$blob" studies/4379 '^TestBacklogNativeGRIBSimple4379$' producer_guard235_test.go owner_helpers1467_test.go studies/4379/out

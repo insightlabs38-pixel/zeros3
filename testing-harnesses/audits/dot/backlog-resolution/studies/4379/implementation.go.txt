@@ -1,14 +1,19 @@
 // GRIBSimplePacking describes qualified grid-point simple packing.
-// Only decimal scale zero is currently semantically qualified. The caller
+// Signed decimal scaling and reference-only constants are independently qualified. The caller
 // provides independent exact original wire, quantized code and present-value
 // identities; no implicit meteorological calibration or bitmap expansion.
 type GRIBSimplePacking struct { Count int64; Width,Unused,BinaryScale,DecimalScale int; Reference float64 }
 type GRIBSimpleValues struct { Codes []uint32; Values []float64 }
 func gribSimpleExtent(p GRIBSimplePacking)(int64,error){
- if p.Count<0||p.Width<0||p.Width>32||p.Unused<0||p.Unused>15||p.DecimalScale!=0||p.BinaryScale< -32767||p.BinaryScale>32767||math.IsNaN(p.Reference)||math.IsInf(p.Reference,0){return 0,fmt.Errorf("GRIB simple: packing domain")}
+ if p.Count<0||p.Width<0||p.Width>32||p.Unused<0||p.Unused>15||p.DecimalScale< -32767||p.DecimalScale>32767||p.BinaryScale< -32767||p.BinaryScale>32767||math.IsNaN(p.Reference)||math.IsInf(p.Reference,0){return 0,fmt.Errorf("GRIB simple: packing domain")}
  if p.Width!=0&&p.Count>(math.MaxInt64-int64(p.Unused))/int64(p.Width){return 0,fmt.Errorf("GRIB simple: extent overflow")}
+ if p.Width!=0{f:=math.Pow10(-p.DecimalScale);if f==0||math.IsInf(f,0){return 0,fmt.Errorf("GRIB simple: nonfinite decimal scale")}}
  bits:=p.Count*int64(p.Width)+int64(p.Unused)
  if bits%8!=0{return 0,fmt.Errorf("GRIB simple: non-byte extent")};return bits/8,nil
+}
+func gribSimpleScaled(x uint32,p GRIBSimplePacking)float64{
+ if p.Width==0{return p.Reference}
+ return (math.Ldexp(float64(x),p.BinaryScale)+p.Reference)*math.Pow10(-p.DecimalScale)
 }
 func DecodeExactGRIBSimple(ctx context.Context,wire []byte,p GRIBSimplePacking,wireSHA,codesSHA,valuesSHA [32]byte,maxWire,maxOutput int64)(GRIBSimpleValues,error){
  fail:=func(msg string)(GRIBSimpleValues,error){return GRIBSimpleValues{},fmt.Errorf("GRIB simple: %s",msg)}
@@ -21,7 +26,7 @@ func DecodeExactGRIBSimple(ctx context.Context,wire []byte,p GRIBSimplePacking,w
   if i&4095==0{if e:=ctx.Err();e!=nil{return GRIBSimpleValues{},e}}
   left:=p.Width;var x uint32
   for left>0{bits:=min(left,8-int(at&7));shift:=8-int(at&7)-bits;mask:=uint32((1<<bits)-1);x=x<<bits|(uint32(wire[at>>3])>>shift)&mask;at+=int64(bits);left-=bits}
-  value:=math.Ldexp(float64(x),p.BinaryScale)+p.Reference
+  value:=gribSimpleScaled(x,p)
   if math.IsNaN(value)||math.IsInf(value,0){return fail("scaled value")}
   out.Codes[i]=x;out.Values[i]=value;binary.BigEndian.PutUint32(tmp[:4],x);ch.Write(tmp[:4]);binary.BigEndian.PutUint64(tmp[:],math.Float64bits(value));vh.Write(tmp[:])
  }
@@ -56,9 +61,9 @@ func RecoverExactGRIBSimpleCodes(ctx context.Context,values []float64,p GRIBSimp
  out:=make([]uint32,len(values));vh,ch:=sha256.New(),sha256.New();var tmp [8]byte
  for i,v:=range values{
   if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}}
-  x:=math.Ldexp(v-p.Reference,-p.BinaryScale)
-  if math.IsNaN(x)||math.IsInf(x,0)||x<0||x>math.MaxUint32||math.Floor(x)!=x{return fail("nonintegral code")}
-  q:=uint32(x);if p.Width<32&&uint64(q)>=uint64(1)<<uint(p.Width)||math.Float64bits(math.Ldexp(float64(q),p.BinaryScale)+p.Reference)!=math.Float64bits(v){return fail("nonexact inverse")}
+  x:=float64(0);if p.Width!=0{x=math.Ldexp(v/math.Pow10(-p.DecimalScale)-p.Reference,-p.BinaryScale);x=math.RoundToEven(x)}
+  if math.IsNaN(x)||math.IsInf(x,0)||x<0||x>math.MaxUint32{return fail("nonintegral code")}
+  q:=uint32(x);if p.Width<32&&uint64(q)>=uint64(1)<<uint(p.Width)||math.Float64bits(gribSimpleScaled(q,p))!=math.Float64bits(v){return fail("nonexact inverse")}
   out[i]=q;binary.BigEndian.PutUint64(tmp[:],math.Float64bits(v));vh.Write(tmp[:]);binary.BigEndian.PutUint32(tmp[:4],q);ch.Write(tmp[:4])
  }
  var a,b [32]byte;copy(a[:],vh.Sum(nil));copy(b[:],ch.Sum(nil));if a!=valuesSHA||b!=codesSHA{return fail("value or code identity")};return out,nil

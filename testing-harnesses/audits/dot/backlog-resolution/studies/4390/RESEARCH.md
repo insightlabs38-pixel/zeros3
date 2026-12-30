@@ -1,0 +1,2 @@
+# Signed decimal exact independent codec proof
+24 independently external producer-derived actual-source output fields,691,344 exact points1,035,408 original packed bytes. Exact external float64 digest at signed decimal -2,-1,3,4 and original quantized and wire reconstruction, inverse nearest candidate plus exact forward and independent code identity. Combine with4388 to expand same queued native4379 candidate before lock, preserve all730 original field tests. Reuse 4388/reference.py PRODUCER_ROOT studies/4389/out/result.json.

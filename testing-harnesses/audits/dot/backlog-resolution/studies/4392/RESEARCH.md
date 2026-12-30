@@ -1,0 +1,2 @@
+# Independent signed scale complex/spatial exact replay controls
+Twelve external-decoded synthetic valid grammar controls48,600 exact points60 distinct missing values172 original data wire bytes, signed decimal and binary scaling with nonzero reference. Independent group/recurrence decoding exact full code, missing and value identities, original bit-for-bit wire reconstruction. Expanded same queued native4385 before lock; finite decimal factor and exact value proof, not arbitrary floating-calibration claim.

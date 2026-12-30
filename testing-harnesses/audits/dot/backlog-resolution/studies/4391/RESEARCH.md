@@ -1,0 +1,2 @@
+# Externally decoded signed GRIB2 complex scale controls
+12 deliberately synthetic valid group grammar controls using actual grid donor metadata; primary/secondary missing crossed with order0/1/2 and signed decimal -2/+2, binary -1, reference0.25. Independent ecCodes full exact expected double values and missing counts, physical message identities; no meteorological source-equivalence claim. Preserve failed initial Python signed struct representation as development receipt, corrected sign-magnitude wire and isolated generator namespace.
