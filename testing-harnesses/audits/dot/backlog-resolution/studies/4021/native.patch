@@ -1,0 +1,508 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234885,6 +234885,505 @@
+ 	return out, nil
+ }
+ 
++// ORCComposeFile identifies one immutable local source file.
++type ORCComposeFile struct {
++	Tree       string
++	Generation uint64
++	Commitment [32]byte
++	Path       string
++}
++
++// ORCComposeLimits applies to the entire metadata planning operation. It
++// does not constrain the size of physically referenced stripe bodies.
++type ORCComposeLimits struct {
++	MetadataBytes    int64
++	Entries, Sources int
++}
++type orcComposeBudget struct {
++	max, read, decoded int64
++	entries            int
++}
++
++func (x *orcComposeBudget) readAt(r io.ReaderAt, size, off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 || off > size || n > size-off || n > x.max-x.read || n > int64(math.MaxInt) {
++		return nil, fmt.Errorf("ORC compose metadata read bound")
++	}
++	b := make([]byte, int(n))
++	k, e := r.ReadAt(b, off)
++	if k != len(b) || e != nil && e != io.EOF {
++		return nil, cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	x.read += n
++	return b, nil
++}
++func (x *orcComposeBudget) charge(n int) error {
++	if int64(n) > x.max-x.decoded {
++		return fmt.Errorf("ORC compose decoded metadata bound")
++	}
++	x.decoded += int64(n)
++	return nil
++}
++func (x *orcComposeBudget) decode(ctx context.Context, b []byte, kind uint64, block int64) ([]byte, error) {
++	if kind == 0 {
++		if e := x.charge(len(b)); e != nil {
++			return nil, e
++		}
++		return b, nil
++	}
++	var out []byte
++	for len(b) > 0 {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		if len(b) < 3 {
++			return nil, io.ErrUnexpectedEOF
++		}
++		h := uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16
++		b = b[3:]
++		n := int(h >> 1)
++		if n <= 0 || n > len(b) {
++			return nil, fmt.Errorf("ORC compose chunk span")
++		}
++		p := b[:n]
++		b = b[n:]
++		if h&1 == 0 {
++			lim := min(block, x.max-x.decoded)
++			if lim <= 0 || lim > int64((math.MaxInt-repZSmaxBlock)/2) {
++				return nil, fmt.Errorf("ORC compose block budget")
++			}
++			if kind == 1 {
++				src := bytes.NewReader(p)
++				rd := flate.NewReader(src)
++				q, e := io.ReadAll(io.LimitReader(rd, lim+1))
++				ce := rd.Close()
++				if e != nil || ce != nil {
++					return nil, errors.Join(e, ce)
++				}
++				if src.Len() != 0 {
++					return nil, fmt.Errorf("ORC compose trailing deflate")
++				}
++				p = q
++			} else if kind == 5 {
++				q, e := pqUnzstdCheck(p, int(lim), nil, true)
++				if e != nil {
++					return nil, e
++				}
++				p = q
++			} else {
++				return nil, fmt.Errorf("ORC compose unsupported compression")
++			}
++		}
++		if int64(len(p)) > block || len(out) > math.MaxInt-len(p) {
++			return nil, fmt.Errorf("ORC compose decoded span")
++		}
++		if e := x.charge(len(p)); e != nil {
++			return nil, e
++		}
++		out = append(out, p...)
++	}
++	return out, nil
++}
++
++type orcComposeFields struct {
++	all []pbField
++	by  map[uint64][]pbField
++}
++
++func orcComposeParse(b []byte) (orcComposeFields, error) {
++	f := orcComposeFields{by: map[uint64][]pbField{}}
++	e := pbEach(b, func(p pbField) error { f.all = append(f.all, p); f.by[p.num] = append(f.by[p.num], p); return nil })
++	return f, e
++}
++func (f orcComposeFields) one(n uint64, wire byte, needed bool) (pbField, error) {
++	a := f.by[n]
++	if len(a) == 0 && !needed {
++		return pbField{}, nil
++	}
++	if len(a) != 1 || a[0].typ != wire {
++		return pbField{}, fmt.Errorf("ORC compose field %d", n)
++	}
++	return a[0], nil
++}
++func (f orcComposeFields) static(ids ...uint64) []byte {
++	var out []byte
++	for _, p := range f.all {
++		if !slices.Contains(ids, p.num) {
++			out = append(out, p.raw...)
++		}
++	}
++	return out
++}
++func orcComposeVar(out []byte, n, v uint64) []byte {
++	return binary.AppendUvarint(binary.AppendUvarint(out, n<<3), v)
++}
++func orcComposeBytes(out []byte, n uint64, b []byte) []byte {
++	out = binary.AppendUvarint(out, n<<3|2)
++	out = binary.AppendUvarint(out, uint64(len(b)))
++	return append(out, b...)
++}
++func orcComposeFixed(out []byte, n, v uint64) []byte {
++	return binary.LittleEndian.AppendUint64(binary.AppendUvarint(out, n<<3|1), v)
++}
++func orcComposeStoreMetadata(raw []byte, kind uint64, block, max int64) ([]byte, error) {
++	if kind == 0 {
++		if int64(len(raw)) > max {
++			return nil, fmt.Errorf("ORC compose output metadata bound")
++		}
++		return raw, nil
++	}
++	n := int(min(block, 0x7fffff))
++	if n <= 0 {
++		return nil, fmt.Errorf("ORC compose output block")
++	}
++	var out []byte
++	for len(raw) > 0 {
++		l := min(n, len(raw))
++		if int64(len(out))+3+int64(l) > max || len(out) > math.MaxInt-3-l {
++			return nil, fmt.Errorf("ORC compose output metadata bound")
++		}
++		h := uint32(l*2 + 1)
++		out = append(out, byte(h), byte(h>>8), byte(h>>16))
++		out = append(out, raw[:l]...)
++		raw = raw[l:]
++	}
++	return out, nil
++}
++
++type orcComposeFloatStat struct {
++	n, low, high uint64
++	nulls, has   bool
++}
++
++func (x *orcComposeFloatStat) merge(raw []byte, root bool, rows uint64) error {
++	f, e := orcComposeParse(raw)
++	if e != nil {
++		return e
++	}
++	for n := range f.by {
++		if n != 1 && n != 3 && n != 10 {
++			return fmt.Errorf("ORC compose unsupported column statistic")
++		}
++	}
++	c, e := f.one(1, 0, true)
++	if e != nil || c.v > rows || c.v > math.MaxUint64-x.n {
++		return fmt.Errorf("ORC compose value count")
++	}
++	null, e := f.one(10, 0, true)
++	if e != nil || null.v > 1 || (null.v != 0) != (c.v < rows) {
++		return fmt.Errorf("ORC compose null flag")
++	}
++	x.n += c.v
++	x.nulls = x.nulls || null.v != 0
++	d, e := f.one(3, 2, false)
++	if e != nil {
++		return e
++	}
++	if root {
++		if d.num != 0 || c.v != rows {
++			return fmt.Errorf("ORC compose root statistic")
++		}
++		return nil
++	}
++	b, e := orcComposeParse(d.data)
++	if e != nil {
++		return e
++	}
++	for n := range b.by {
++		if n < 1 || n > 3 {
++			return fmt.Errorf("ORC compose unknown float statistic")
++		}
++	}
++	lo, e := b.one(1, 1, c.v != 0)
++	if e != nil {
++		return e
++	}
++	hi, e := b.one(2, 1, c.v != 0)
++	if e != nil {
++		return e
++	}
++	if c.v == 0 {
++		if lo.num != 0 || hi.num != 0 {
++			return fmt.Errorf("ORC compose empty bounds")
++		}
++		return nil
++	}
++	l, h := math.Float64frombits(lo.v), math.Float64frombits(hi.v)
++	if math.IsNaN(l) || math.IsNaN(h) || math.IsInf(l, 0) || math.IsInf(h, 0) || l > h {
++		return fmt.Errorf("ORC compose finite bounds")
++	}
++	if !x.has {
++		x.low, x.high, x.has = lo.v, hi.v, true
++		return nil
++	}
++	oldLo, oldHi := math.Float64frombits(x.low), math.Float64frombits(x.high)
++	if l == oldLo && lo.v != x.low || h == oldHi && hi.v != x.high {
++		return fmt.Errorf("ORC compose ambiguous equal bounds")
++	}
++	if l < oldLo {
++		x.low = lo.v
++	}
++	if h > oldHi {
++		x.high = hi.v
++	}
++	return nil
++}
++func (x orcComposeFloatStat) encode() []byte {
++	b := orcComposeVar(nil, 1, x.n)
++	if x.has {
++		f := orcComposeFixed(nil, 1, x.low)
++		f = orcComposeFixed(f, 2, x.high)
++		b = orcComposeBytes(b, 3, f)
++	}
++	var n uint64
++	if x.nulls {
++		n = 1
++	}
++	return orcComposeVar(b, 10, n)
++}
++
++// FileTreeComposeORC assembles compatible unencrypted flat floating-column
++// files using original immutable stripe ranges. It trusts source metadata's
++// semantic statistics, validates every physical directory, preserves stripe
++// statistics, and combines finite file-level bounds/count/null flags. Float
++// sums are deliberately omitted (non-associative). No data recompression is
++// required by this operation; native Compose decides which chunks can be
++// reused. An optional expected output SHA requests ordinary whole-byte proof.
++func (s *Store) FileTreeComposeORC(ctx context.Context, sources []ORCComposeFile, into ComposeInto, expectedSHA string, lim ORCComposeLimits) (ComposeResult, error) {
++	fail := func(why string) (ComposeResult, error) { return ComposeResult{}, fmt.Errorf("ORC compose: %s", why) }
++	if len(sources) == 0 || lim.MetadataBytes <= 0 || lim.Entries <= 0 || lim.Sources <= 0 || len(sources) > lim.Sources || into.Tree == "" || into.Volume != "" {
++		return fail("explicit sources, tree and limits")
++	}
++	budget := orcComposeBudget{max: lim.MetadataBytes, entries: lim.Entries}
++	var readers []*FileTreeReader
++	defer func() {
++		for _, r := range readers {
++			r.Close()
++		}
++	}()
++	var footerStatic, psStatic, firstPostscript, stripeFields, metaFields []byte
++	var firstBlock int64
++	var stats []orcComposeFloatStat
++	var codec uint64
++	var block, delta int64
++	var totalRows uint64
++	req := ComposeRequest{Version: 3, Into: &into, SHA256: expectedSHA, Ranges: []ComposeRange{{Data: []byte("ORC")}}}
++	body := int64(3)
++	for i, src := range sources {
++		if e := ctx.Err(); e != nil {
++			return ComposeResult{}, e
++		}
++		if !validSnapshotUUID(src.Tree) || src.Generation == 0 || src.Commitment == ([32]byte{}) || src.Path == "" {
++			return fail("source identity")
++		}
++		r, e := s.FileTreeOpenReader(src.Tree, src.Generation)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		readers = append(readers, r)
++		if r.root.Commitment() != src.Commitment {
++			return fail("source commitment")
++		}
++		f, e := r.Open(src.Path)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		size := f.Info.Size
++		d, e := ReadORCPhysicalDirectory(ctx, f, size, min(budget.max-budget.read, budget.max-budget.decoded), budget.entries)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		budget.read += d.MetadataRead
++		budget.decoded += d.MetadataDecoded
++		budget.entries -= d.Types
++		for _, st := range d.Stripes {
++			budget.entries -= 1 + len(st.Streams)
++		}
++		if budget.entries < 0 {
++			return fail("entry budget")
++		}
++		ps, e := budget.readAt(f, size, d.PostscriptOffset, size-1-d.PostscriptOffset)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		pf, e := orcComposeParse(ps)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		fb, e := budget.readAt(f, size, d.FooterOffset, d.FooterBytes)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		fb, e = budget.decode(ctx, fb, d.Compression, d.CompressionBlock)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		ff, e := orcComposeParse(fb)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		if len(ff.by[5]) != 0 {
++			return fail("user metadata needs explicit merge policy")
++		}
++		if len(ff.by[4]) != d.Types || len(ff.by[7]) != d.Types {
++			return fail("type/statistic count")
++		}
++		for j, field := range ff.by[4] {
++			if field.typ != 2 {
++				return fail("type field")
++			}
++			tf, e := orcComposeParse(field.data)
++			if e != nil {
++				return ComposeResult{}, e
++			}
++			k, e := tf.one(1, 0, false)
++			if e != nil {
++				return ComposeResult{}, e
++			}
++			if j == 0 {
++				if k.v != 12 {
++					return fail("not flat struct")
++				}
++				var ids []uint64
++				for _, v := range tf.by[2] {
++					if v.typ == 0 {
++						ids = append(ids, v.v)
++						continue
++					}
++					if v.typ != 2 {
++						return fail("type children")
++					}
++					b := v.data
++					for len(b) > 0 {
++						n, k := binary.Uvarint(b)
++						if k <= 0 {
++							return fail("type child varint")
++						}
++						ids = append(ids, n)
++						b = b[k:]
++					}
++				}
++				if len(ids) != d.Types-1 {
++					return fail("not flat columns")
++				}
++				for j, id := range ids {
++					if id != uint64(j+1) {
++						return fail("not flat identities")
++					}
++				}
++			} else if k.v != 5 && k.v != 6 || len(tf.by[2]) != 0 {
++				return fail("not flat float columns")
++			}
++		}
++		content, e := ff.one(2, 0, true)
++		if e != nil || content.v > uint64(d.MetadataOffset) {
++			return fail("content length")
++		}
++		diff := d.MetadataOffset - int64(content.v)
++		if diff != 0 && diff != 3 {
++			return fail("body length convention")
++		}
++		fs, pss := ff.static(2, 3, 6, 7), pf.static(1, 3, 5)
++		if i == 0 {
++			footerStatic, psStatic, codec, block, delta = fs, pss, d.Compression, d.CompressionBlock, diff
++			firstPostscript = pf.static(1, 5)
++			firstBlock = block
++			stats = make([]orcComposeFloatStat, d.Types)
++		} else if codec != d.Compression || delta != diff || !bytes.Equal(footerStatic, fs) || !bytes.Equal(psStatic, pss) || len(stats) != d.Types {
++			return fail("incompatible schema/codec/index metadata")
++		}
++		block = max(block, d.CompressionBlock)
++		if d.Rows > math.MaxUint64-totalRows {
++			return fail("row overflow")
++		}
++		totalRows += d.Rows
++		for j, v := range ff.by[7] {
++			if v.typ != 2 {
++				return fail("statistic field")
++			}
++			if e := stats[j].merge(v.data, j == 0, d.Rows); e != nil {
++				return ComposeResult{}, e
++			}
++		}
++		mb, e := budget.readAt(f, size, d.MetadataOffset, d.FooterOffset-d.MetadataOffset)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		mb, e = budget.decode(ctx, mb, d.Compression, d.CompressionBlock)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		mf, e := orcComposeParse(mb)
++		if e != nil {
++			return ComposeResult{}, e
++		}
++		if len(mf.by) > 1 || len(mf.by) == 1 && len(mf.by[1]) == 0 || len(mf.by[1]) != len(d.Stripes) || len(ff.by[3]) != len(d.Stripes) {
++			return fail("stripe statistics count")
++		}
++		req.Sources = append(req.Sources, ComposeSource{Tree: src.Tree, Generation: src.Generation, Commitment: fmt.Sprintf("%x", src.Commitment), Path: src.Path})
++		for j, st := range d.Stripes {
++			ln := st.IndexBytes + st.DataBytes + st.FooterBytes
++			if ln < 0 || ln > math.MaxInt64-body {
++				return fail("body size")
++			}
++			v := ff.by[3][j]
++			if v.typ != 2 || mf.by[1][j].typ != 2 {
++				return fail("stripe field")
++			}
++			sf, e := orcComposeParse(v.data)
++			if e != nil {
++				return ComposeResult{}, e
++			}
++			stripe := append(orcComposeVar(nil, 1, uint64(body)), sf.static(1)...)
++			stripeFields = orcComposeBytes(stripeFields, 3, stripe)
++			metaFields = orcComposeBytes(metaFields, 1, mf.by[1][j].data)
++			if int64(len(metaFields)) > budget.max || int64(len(stripeFields)) > budget.max-int64(len(metaFields)) {
++				return fail("output metadata bound")
++			}
++			idx, length := i, ln
++			req.Ranges = append(req.Ranges, ComposeRange{Source: &idx, Offset: st.Offset, Length: &length})
++			body += ln
++		}
++	}
++	footer := orcComposeVar(append([]byte(nil), footerStatic...), 2, uint64(body-delta))
++	footer = append(footer, stripeFields...)
++	footer = orcComposeVar(footer, 6, totalRows)
++	for _, st := range stats {
++		footer = orcComposeBytes(footer, 7, st.encode())
++	}
++	if int64(len(metaFields)) > budget.max || int64(len(footer)) > budget.max-int64(len(metaFields)) {
++		return fail("output metadata bound")
++	}
++	meta, e := orcComposeStoreMetadata(metaFields, codec, block, budget.max)
++	if e != nil {
++		return ComposeResult{}, e
++	}
++	ft, e := orcComposeStoreMetadata(footer, codec, block, budget.max-int64(len(meta)))
++	if e != nil {
++		return ComposeResult{}, e
++	}
++	ps := append([]byte(nil), firstPostscript...)
++	if block != firstBlock {
++		ps = append([]byte(nil), psStatic...)
++	}
++	ps = orcComposeVar(ps, 1, uint64(len(ft)))
++	if block != firstBlock {
++		ps = orcComposeVar(ps, 3, uint64(block))
++	}
++	ps = orcComposeVar(ps, 5, uint64(len(meta)))
++	if len(ps) > 255 || int64(len(ps))+1 > budget.max-int64(len(meta))-int64(len(ft)) {
++		return fail("postscript or metadata bound")
++	}
++	tail := append(append(append([]byte(nil), meta...), ft...), ps...)
++	tail = append(tail, byte(len(ps)))
++	if int64(len(tail)) > math.MaxInt64-body {
++		return fail("result size")
++	}
++	size := body + int64(len(tail))
++	req.Size = &size
++	req.Ranges = append(req.Ranges, ComposeRange{Data: tail})
++	return s.Compose(ctx, req)
++}
++
+ // ---- protocol buffers -------------------------------------------------------
+ 
+ // pbField is one field of an encoded message: varints in v, length-delimited fields in data, the whole field in raw.

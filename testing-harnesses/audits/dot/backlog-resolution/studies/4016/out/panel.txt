@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeORCSourceOnlyCompose4016
+    regression_test.go:102: actual ordinary uncompressed sourceStripes=5243545 reused=5015697 copied=227848 merged=5253493 allocatedGrowth=155648
+    regression_test.go:102: actual ordinary zstd sourceStripes=805806 reused=792884 copied=12922 merged=806897 allocatedGrowth=24576
+    regression_test.go:102: actual nullable uncompressed sourceStripes=773806 reused=735737 copied=38069 merged=775741 allocatedGrowth=16384
+    regression_test.go:102: actual nullable zstd sourceStripes=99894 reused=99894 copied=0 merged=100922 allocatedGrowth=12288
+    regression_test.go:71: write /merged.orc: compose: the result is not what the request expects: 803359 bytes with SHA-256 25d20b1cd8b4ac77db9421893c715da2e4d542697aedbcfbfdd0605c140baf83
+--- FAIL: TestBacklogNativeORCSourceOnlyCompose4016 (0.49s)
+FAIL
