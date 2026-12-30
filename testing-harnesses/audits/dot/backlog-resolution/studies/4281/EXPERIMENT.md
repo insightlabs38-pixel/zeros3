@@ -1,0 +1,3 @@
+# Same-slot direct native PLIO_1 modern and qualified historical line list
+
+Supersedes 4270 before native stage; direct exact DF235, same published instruction semantics and bounded original raw digest contract. Add four legal legacy three-word zero-metadata header controls from 4280 with exact positive total word extent, retain strict modern split-length header and all prior producer and original-source proof. 603 tiles /2,374,340 exact raw pixels /2,200,090 wire bytes, extracted0. No claim for arbitrary version or unqualified nonzero line-list metadata. Previous waiting 4270 job stopped before lock, no native tests canceled or repeated. Native normal/producer/race/replay only once for this broader exact candidate.

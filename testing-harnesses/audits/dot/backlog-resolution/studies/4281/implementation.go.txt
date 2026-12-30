@@ -1,0 +1,43 @@
+// DecodeExactFITSPLIO decodes the modern CFITSIO/IRAF PLIO_1 line-list
+// representation into independently expected original FITS big-endian
+// pixel words. It does not interpret scaling, null masks, or unqualified LL header variants.
+func DecodeExactFITSPLIO(ctx context.Context,wire []byte,width int,pixels int64,expected [32]byte,maxBytes,maxWire int64)([]byte,error){
+ fail:=func(msg string)([]byte,error){return nil,fmt.Errorf("FITS PLIO: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if width!=1&&width!=2&&width!=4||pixels<=0||expected==([32]byte{})||maxBytes<=0||maxWire<=0||int64(len(wire))>maxWire||pixels>maxBytes/int64(width)||pixels>int64(math.MaxInt/width)||len(wire)<6||len(wire)%2!=0{return fail("limits")}
+ word:=func(i int)uint16{return binary.BigEndian.Uint16(wire[2*i:])}
+ words:=len(wire)/2
+ start:=0
+ if word(2)>0&&word(2)<32768{
+  if word(0)!=0||word(1)!=0||int(word(2))!=words{return fail("legacy line header")}
+  start=3
+ }else{
+  if words<7||word(0)!=0||word(1)!=7||word(2)!=65436||word(3)>=32768||word(4)>=32768||int64(word(3))+32768*int64(word(4))!=int64(words)||word(5)!=0||word(6)!=0{return fail("line header")}
+  start=7
+ }
+ out:=make([]byte,int(pixels)*width);var at int64;high:=int64(1)
+ emit:=func(n,value int64)bool{
+  if n<=0||n>pixels-at||value<0||width==1&&value>255||width==2&&value>32767||value>=1<<24{return false}
+  if value!=0{for i:=at;i<at+n;i++{p:=out[int(i)*width:];switch width{case 1:p[0]=byte(value);case 2:binary.BigEndian.PutUint16(p,uint16(value));case 4:binary.BigEndian.PutUint32(p,uint32(value))}}}
+  at+=n;return true
+ }
+ for j:=start;j<words;j++{
+  if e:=ctx.Err();e!=nil{return nil,e};if at==pixels{return fail("trailing instructions")}
+  w:=word(j);if w>=32768{return fail("instruction sign")}
+  op,n:=w>>12,int64(w&4095)
+  switch op{
+  case 0:if !emit(n,0){return fail("zero run")}
+  case 1:
+   j++;if j>=words||word(j)>=32768{return fail("absolute value")};high=n+int64(word(j))*4096
+  case 2,6:high+=n
+  case 3,7:high-=n
+  case 4:if !emit(n,high){return fail("high run")}
+  case 5:if n<=0||n>pixels-at{return fail("point run")};if n>1&&!emit(n-1,0){return fail("point zeros")};if !emit(1,high){return fail("point high")}
+  }
+  if high<0||high>=1<<24{return fail("mask domain")}
+  if op==6||op==7{if !emit(1,high){return fail("stepped high")}}
+ }
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if at!=pixels||sha256.Sum256(out)!=expected{return fail("output extent or identity")}
+ return out,nil
+}
