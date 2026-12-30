@@ -1,0 +1,60 @@
+// HDF5LegacyChunk describes an exact original physical stored chunk.
+// This deliberately scoped legacy layout reader does not decode filters.
+type HDF5LegacyChunk struct{Coordinates []uint64;Offset,Bytes int64;FilterMask uint32;SHA [32]byte}
+type HDF5LegacyDirectory struct{Name string;ObjectHeader,RootGroup,ChunkTree int64;Shape,Chunk []uint64;ElementBytes uint32;FilterParameters []uint32;Chunks []HDF5LegacyChunk;SourceSHA [32]byte;SourceBytes,MetadataBytes int64;TreeNodes,GroupNodes int}
+type hdf5LegacyReader struct{ctx context.Context;r io.ReaderAt;size,budget,read int64;maxNodes,maxChunks int}
+func(h *hdf5LegacyReader) readAt(off,n int64)([]byte,error){
+ if e:=h.ctx.Err();e!=nil{return nil,e};if off<0||n<0||off>h.size||n>h.size-off||n>h.budget-h.read||n>int64(math.MaxInt){return nil,fmt.Errorf("HDF5 legacy: metadata extent or budget")}
+ b:=make([]byte,n);k,e:=h.r.ReadAt(b,off);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(b){return nil,io.ErrUnexpectedEOF};h.read+=n;return b,nil
+}
+func hdf5LegacyDigest(ctx context.Context,r io.ReaderAt,off,n int64)([32]byte,error){
+ var out [32]byte;h:=sha256.New();buf:=make([]byte,min(n,int64(32768)));for n>0{if e:=ctx.Err();e!=nil{return out,e};part:=buf[:min(n,int64(len(buf)))];k,e:=r.ReadAt(part,off);if e!=nil&&e!=io.EOF{return out,e};if k!=len(part){return out,io.ErrUnexpectedEOF};h.Write(part);off+=int64(k);n-=int64(k)};copy(out[:],h.Sum(nil));return out,nil
+}
+func(h *hdf5LegacyReader) messages(off int64)(map[uint16][]byte,error){
+ fail:=func()(map[uint16][]byte,error){return nil,fmt.Errorf("HDF5 legacy: object header")}
+ b,e:=h.readAt(off,16);if e!=nil{return nil,e};if b[0]!=1||b[1]!=0{return fail()};n:=int(binary.LittleEndian.Uint16(b[2:]));size:=int64(binary.LittleEndian.Uint32(b[8:]));if n==0||int64(n)>size/8{return fail()};m,e:=h.readAt(off+16,size);if e!=nil{return nil,e};out:=make(map[uint16][]byte);at:=0
+ for i:=0;i<n;i++{if len(m)-at<8{return fail()};ty,sz:=binary.LittleEndian.Uint16(m[at:]),int(binary.LittleEndian.Uint16(m[at+2:]));if sz%8!=0||sz>len(m)-at-8||ty==16{return fail()};if ty!=0{if _,exists:=out[ty];exists{return fail()};out[ty]=m[at+8:at+8+sz]};at+=8+sz}
+ if at!=len(m){return fail()};return out,nil
+}
+type hdf5LegacyLeaf struct{key []byte;address int64}
+func(h *hdf5LegacyReader) tree(root int64,typ byte,keySize int)([]hdf5LegacyLeaf,int,error){
+ fail:=func()(error){return fmt.Errorf("HDF5 legacy: B-tree extent or topology")};seen:=make(map[int64]bool);var out []hdf5LegacyLeaf
+ var walk func(int64,int)error
+ walk=func(off int64,level int)error{
+  if seen[off]||len(seen)>=h.maxNodes{return fail()};seen[off]=true;b,e:=h.readAt(off,24);if e!=nil{return e};if string(b[:4])!="TREE"||b[4]!=typ||b[5]>32||level>=0&&int(b[5])!=level{return fail()};n:=int(binary.LittleEndian.Uint16(b[6:]));if n<=0||n>h.maxChunks{return fail()}
+  data,e:=h.readAt(off+24,int64(n)*int64(keySize+8)+int64(keySize));if e!=nil{return e};for i:=0;i<n;i++{a:=i*(keySize+8);child:=binary.LittleEndian.Uint64(data[a+keySize:]);if child>math.MaxInt64{return fail()};if b[5]!=0{if e=walk(int64(child),int(b[5])-1);e!=nil{return e}}else{if len(out)>=h.maxChunks{return fail()};out=append(out,hdf5LegacyLeaf{data[a:a+keySize],int64(child)})}};return nil
+ }
+ if e:=walk(root,-1);e!=nil{return nil,0,e};return out,len(seen),nil
+}
+// BuildHDF5LegacySZIPDirectory verifies the original complete file and reads
+// legacy zero-base 64-bit-address root-group symbol table, v1 object header,
+// layout v3 and v1 raw chunk B-tree. The current qualified profile is a root
+// dataset with a single SZIP filter (other layouts require separate readers).
+func BuildHDF5LegacySZIPDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,name string,maxFile,maxMeta,maxChunkBytes int64,maxNodes,maxChunks int)(*HDF5LegacyDirectory,error){
+ fail:=func(s string)(*HDF5LegacyDirectory,error){return nil,fmt.Errorf("HDF5 legacy: %s",s)}
+ if size<96||size>maxFile||maxMeta<0||maxChunkBytes<=0||maxNodes<=0||maxChunks<=0||name==""||strings.Contains(name,"/")||expected==([32]byte{}){return fail("profile or budget")};actual,e:=hdf5LegacyDigest(ctx,r,0,size);if e!=nil{return nil,e};if actual!=expected{return fail("source proof")}
+ h:=hdf5LegacyReader{ctx:ctx,r:r,size:size,budget:maxMeta,maxNodes:maxNodes,maxChunks:maxChunks};b,e:=h.readAt(0,96);if e!=nil{return nil,e};u:=binary.LittleEndian.Uint64
+ if !bytes.Equal(b[:8],[]byte{137,72,68,70,13,10,26,10})||b[8]!=0||b[13]!=8||b[14]!=8||u(b[24:])!=0||u(b[40:])!=uint64(size)||u(b[64:])>math.MaxInt64{return fail("superblock")}
+ root:=int64(u(b[64:]));rm,e:=h.messages(root);if e!=nil{return nil,e};sym:=rm[17];if len(sym)!=16||u(sym)>math.MaxInt64||u(sym[8:])>math.MaxInt64{return fail("root symbol table")}
+ gb,heap:=int64(u(sym)),int64(u(sym[8:]));hh,e:=h.readAt(heap,32);if e!=nil{return nil,e};if string(hh[:4])!="HEAP"||hh[4]!=0||u(hh[8:])>math.MaxInt64||u(hh[24:])>math.MaxInt64{return fail("local heap")};names,e:=h.readAt(int64(u(hh[24:])),int64(u(hh[8:])));if e!=nil{return nil,e}
+ g,gn,e:=h.tree(gb,0,8);if e!=nil{return nil,e};var ds int64=-1;links:=0
+ for _,leaf:=range g{sn,e:=h.readAt(leaf.address,8);if e!=nil{return nil,e};if string(sn[:4])!="SNOD"||sn[4]!=1{return fail("symbol node")};n:=int(binary.LittleEndian.Uint16(sn[6:]));if n<=0||n>maxChunks-links{return fail("symbol budget")};links+=n;entries,e:=h.readAt(leaf.address+8,int64(n)*40);if e!=nil{return nil,e}
+  for i:=0;i<n;i++{v:=entries[i*40:];no,ao:=u(v),u(v[8:]);if no>=uint64(len(names))||ao>math.MaxInt64{return fail("symbol entry")};nm:=names[no:];at:=bytes.IndexByte(nm,0);if at<0{return fail("symbol name")};if string(nm[:at])==name{if ds>=0{return fail("duplicate root symbol")};if binary.LittleEndian.Uint32(v[16:])==2{return fail("symbol link")};ds=int64(ao)}}
+ }
+ if ds<0{return fail("dataset absent")};dm,e:=h.messages(ds);if e!=nil{return nil,e};d,layout,dt,filters:=dm[1],dm[8],dm[3],dm[11];if len(d)<8||d[0]!=1||d[1]<1||d[1]>32||len(layout)<3||layout[0]!=3||layout[1]!=2||layout[2]!=d[1]+1||len(dt)<8||len(filters)<16||filters[0]!=1||filters[1]!=1{return fail("layout profile")}
+ rank:=int(d[1]);if len(d)<8+8*rank||len(layout)<15+4*rank||u(layout[3:])>math.MaxInt64{return fail("dataspace")};shape,chunksize:=make([]uint64,rank),make([]uint64,rank);for i:=0;i<rank;i++{shape[i]=u(d[8+8*i:]);chunksize[i]=uint64(binary.LittleEndian.Uint32(layout[11+4*i:]));if shape[i]==0||chunksize[i]==0{return fail("chunk geometry")}};elem:=binary.LittleEndian.Uint32(layout[11+4*rank:]);if elem==0||binary.LittleEndian.Uint32(dt[4:])!=elem{return fail("element geometry")}
+ fid,nlen,nv:=binary.LittleEndian.Uint16(filters[8:]),int(binary.LittleEndian.Uint16(filters[10:])),int(binary.LittleEndian.Uint16(filters[14:]));if fid!=4||nlen%8!=0||nv!=4||nlen>len(filters)-16||nv*4>len(filters)-16-nlen{return fail("filter pipeline")};params:=make([]uint32,nv);for i:=range params{params[i]=binary.LittleEndian.Uint32(filters[16+nlen+4*i:])}
+ tree:=int64(u(layout[3:]));leaves,tn,e:=h.tree(tree,1,8+8*(rank+1));if e!=nil{return nil,e};out:=&HDF5LegacyDirectory{Name:name,ObjectHeader:ds,RootGroup:root,ChunkTree:tree,Shape:shape,Chunk:chunksize,ElementBytes:elem,FilterParameters:params,SourceSHA:expected,SourceBytes:size,MetadataBytes:h.read,TreeNodes:tn,GroupNodes:gn};seen:=make(map[string]bool)
+ for _,l:=range leaves{sz:=int64(binary.LittleEndian.Uint32(l.key));mask:=binary.LittleEndian.Uint32(l.key[4:]);coords:=make([]uint64,rank);for i:=0;i<rank;i++{coords[i]=u(l.key[8+8*i:]);if coords[i]>=shape[i]||coords[i]%chunksize[i]!=0{return fail("chunk coordinate")}};tail:=u(l.key[8+8*rank:]);key:=string(l.key[8:8+8*rank]);if tail!=0||seen[key]||mask>1||sz<=0||sz>maxChunkBytes||l.address<0||l.address>size||sz>size-l.address{return fail("raw chunk geometry")};seen[key]=true;digest,e:=hdf5LegacyDigest(ctx,r,l.address,sz);if e!=nil{return nil,e};out.Chunks=append(out.Chunks,HDF5LegacyChunk{coords,l.address,sz,mask,digest})}
+ sort.Slice(out.Chunks,func(i,j int)bool{return out.Chunks[i].Offset<out.Chunks[j].Offset});for i:=1;i<len(out.Chunks);i++{if out.Chunks[i-1].Offset+out.Chunks[i-1].Bytes>out.Chunks[i].Offset{return fail("overlapping chunks")}}
+ sort.Slice(out.Chunks,func(i,j int)bool{return hdf5LegacyCoordinatesCompare(out.Chunks[i].Coordinates,out.Chunks[j].Coordinates)<0});return out,nil
+}
+// ReadHDF5LegacyChunk reads the complete original selected physical chunk,
+// proving its identity against an immutable trusted directory before return.
+func hdf5LegacyCoordinatesCompare(a,b []uint64)int{for i:=0;i<min(len(a),len(b));i++{if a[i]<b[i]{return -1};if a[i]>b[i]{return 1}};if len(a)<len(b){return -1};if len(a)>len(b){return 1};return 0}
+func ReadHDF5LegacyChunk(ctx context.Context,r io.ReaderAt,d *HDF5LegacyDirectory,row,col uint64,maxRead int64)([]byte,error){return ReadHDF5LegacyChunkCoordinates(ctx,r,d,[]uint64{row,col},maxRead)}
+func ReadHDF5LegacyChunkCoordinates(ctx context.Context,r io.ReaderAt,d *HDF5LegacyDirectory,coordinates []uint64,maxRead int64)([]byte,error){
+ if e:=ctx.Err();e!=nil{return nil,e};if d==nil||d.SourceSHA==([32]byte{})||maxRead<0{return nil,fmt.Errorf("HDF5 legacy: selected directory or budget")}
+ if len(coordinates)!=len(d.Shape){return nil,fmt.Errorf("HDF5 legacy: coordinate rank")};i:=sort.Search(len(d.Chunks),func(i int)bool{return hdf5LegacyCoordinatesCompare(d.Chunks[i].Coordinates,coordinates)>=0});if i>=len(d.Chunks){return nil,fmt.Errorf("HDF5 legacy: absent chunk")};c:=d.Chunks[i];if hdf5LegacyCoordinatesCompare(c.Coordinates,coordinates)!=0||c.Bytes<=0||c.Bytes>maxRead||c.Bytes>int64(math.MaxInt)||c.Offset<0||c.Offset>d.SourceBytes||c.Bytes>d.SourceBytes-c.Offset||c.SHA==([32]byte{}){return nil,fmt.Errorf("HDF5 legacy: selected extent")}
+ b:=make([]byte,c.Bytes);n,e:=r.ReadAt(b,c.Offset);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(b){return nil,io.ErrUnexpectedEOF};if sha256.Sum256(b)!=c.SHA{return nil,fmt.Errorf("HDF5 legacy: selected proof")};return b,nil
+}

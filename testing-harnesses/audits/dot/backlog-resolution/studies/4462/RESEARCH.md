@@ -1,0 +1,2 @@
+# Independent actual HDF5 rank and sparse metadata
+Independently resolve each selected named root dataset from actual shared files; validate per-rank shape, physical chunk geometry, original filter-local SZIP params, chunk coordinate rank and exact wire extent. All44 selected dataset headers and132 allocated physical chunk extents15,641 B match external HDF5 actual data;708 unallocated entries are absent, not invented as physical chunks. No native fill-materialization or arbitrary dense/modern HDF5 claim.
