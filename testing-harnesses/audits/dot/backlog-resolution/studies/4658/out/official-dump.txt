@@ -1,0 +1,11 @@
+subvol          ./v2-control                    uuid=7010abfd-af05-4890-b001-4e0b11114658 transid=1
+mkfile          ./v2-control/large-raw
+write           ./v2-control/large-raw          offset=0 len=100000
+mkfile          ./v2-control/zlib-slice
+encoded_write   ./v2-control/zlib-slice         offset=0 len=44043 unencoded_file_len=65536 unencoded_len=131072 unencoded_offset=4096 compression=1 encryption=0
+mkfile          ./v2-control/zstd-slice
+encoded_write   ./v2-control/zstd-slice         offset=0 len=44785 unencoded_file_len=65536 unencoded_len=131072 unencoded_offset=8192 compression=2 encryption=0
+mkfile          ./v2-control/zlib-extend
+encoded_write   ./v2-control/zlib-extend        offset=0 len=23485 unencoded_file_len=16384 unencoded_len=131072 unencoded_offset=61440 compression=1 encryption=0
+mkfile          ./v2-control/zstd-truncate
+encoded_write   ./v2-control/zstd-truncate      offset=0 len=44686 unencoded_file_len=32768 unencoded_len=65536 unencoded_offset=0 compression=2 encryption=0

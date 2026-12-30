@@ -1,0 +1,11 @@
+=== RUN   TestBtrfsSendV2Directory4660
+    regression_test.go:9: protocol-authored Btrfs v2 commands=12 raw DATA>65535 exact data=256999 metadata=667
+--- PASS: TestBtrfsSendV2Directory4660 (0.01s)
+=== RUN   TestBtrfsSendV1Directory4652
+    prior_test.go:9: original concatenated Btrfs send streams=4 commands=204 attributes=600 source=6299778 data=6291456 metadata=8322 explicit clones=2
+--- PASS: TestBtrfsSendV1Directory4652 (0.19s)
+=== RUN   TestBtrfsSendV1Demo4655
+    demo_test.go:9: original concatenated Btrfs send streams=2 commands=94 attributes=276 source=320693 data=315842 metadata=4851 explicit clones=1
+--- PASS: TestBtrfsSendV1Demo4655 (0.01s)
+PASS
+ok  	command-line-arguments	0.219s

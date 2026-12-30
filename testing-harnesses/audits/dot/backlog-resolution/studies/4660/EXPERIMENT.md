@@ -1,0 +1,2 @@
+# Native v1/v2 physical stream successor
+Exact4652-only; preserve explicit v1 wrapper and previous two actual original v1 fixtures, add explicit v1/v2 parser with per-member version header, type-only final DATA for version2 and typed metadata widths. Actual protocol-authored v2 control extracted0 all12 commands original CRC and hashes, DATA256,999 B (incl raw100,000 B), metadata667 B; prior original 4+2 v1 member panels exact. No actual kernel v2 fixture or v3 support claim; full native conditional.

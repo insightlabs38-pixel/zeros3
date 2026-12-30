@@ -1,0 +1,2 @@
+# Independent v2 type-only final DATA and logical length reference
+12 commands including END, 257,666 wire bytes, 256,999 DATA bytes and 667 metadata bytes. Independently check command CRC32C, type-only last DATA lengths and actual zlib/Zstandard payloads. Five logical write values total280,224 B exact; actual raw and declared lengths kept distinct, including zero-extension and truncation. Synthetic stream controls qualified by official metadata dump, not original kernel-generated record.

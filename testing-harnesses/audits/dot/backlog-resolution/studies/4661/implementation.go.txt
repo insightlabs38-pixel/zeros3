@@ -1,0 +1,22 @@
+// BtrfsSendV2WriteProjection is a source-bound selected unencoded file
+// range; it distinguishes codec output length from the declared unencoded
+// window and final file slice. It is not a send receiver or kernel ioctl.
+type BtrfsSendV2WriteProjection struct{CommandOffset int64;FileOffset,Declared,UnencodedOffset,ActualDecoded uint64;Compression uint32;Path []byte;WireSHA,DataSHA [32]byte;Data []byte}
+func btrfsSendV2Zero(p []byte)bool{for _,b:=range p{if b!=0{return false}};return true}
+func btrfsSendV2Decode(codec uint32,wire []byte,maxDecoded int64)([]byte,error){
+ bad:=func()([]byte,error){return nil,fmt.Errorf("Btrfs send encoded: decoded extent")};if maxDecoded<0||maxDecoded>=int64(math.MaxInt){return bad()}
+ switch codec{case 1:b:=bytes.NewReader(wire);r,e:=zlib.NewReader(b);if e!=nil{return nil,e};p,e:=io.ReadAll(io.LimitReader(r,maxDecoded+1));ce:=r.Close();if e!=nil{return nil,e};if ce!=nil{return nil,ce};if int64(len(p))>maxDecoded||!btrfsSendV2Zero(wire[len(wire)-b.Len():]){return bad()};return p,nil
+ case 2:n,e:=imgZstdFrame(wire);if e!=nil||n<6||n>len(wire)||!btrfsSendV2Zero(wire[n:]){return bad()};h:=repZSfhdLen(wire[4]);if h<=0||4+h>n{return bad()};f,e:=repZSparseFrameHeader(wire[4:4+h],repZSDefaultLimits());if e!=nil||!f.hasFCS||f.fcs>uint64(maxDecoded){return bad()};p,e:=arrayUnzstd(wire[:n],int64(f.fcs));if e!=nil{return nil,e};if uint64(len(p))!=f.fcs{return bad()};return p,nil
+ };return bad()
+}
+func BuildBtrfsSendV2WriteProjections(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,offsets []int64,maxSource,maxCommand,maxMetadata,maxDecoded,maxOutput int64,maxStreams,maxCommands,maxAttrs int)([]BtrfsSendV2WriteProjection,error){
+ bad:=func(msg string)([]BtrfsSendV2WriteProjection,error){return nil,fmt.Errorf("Btrfs send selected write: %s",msg)};if len(offsets)==0||len(offsets)>maxCommands||maxDecoded<0||maxOutput<0{return bad("selection budget")};seen:=map[int64]bool{};for _,off:=range offsets{if off<0||seen[off]{return bad("explicit offset selection")};seen[off]=true}
+ d,e:=BuildBtrfsSendV1V2Directory(ctx,r,size,expected,maxSource,maxCommand,maxMetadata,maxStreams,maxCommands,maxAttrs);if e!=nil{return nil,e};selected:=map[int64]BtrfsSendV1Command{};for _,s:=range d.Streams{if s.Version!=2{continue};for _,c:=range s.Commands{if seen[c.Offset]&&(c.Type==15||c.Type==25){selected[c.Offset]=c}}};if len(selected)!=len(offsets){return bad("selected v2 write identity")}
+ out:=make([]BtrfsSendV2WriteProjection,0,len(offsets));var total int64;u:=func(a BtrfsSendV1Attribute)(uint64,bool){if len(a.Metadata)!=8{return 0,false};return binary.LittleEndian.Uint64(a.Metadata),true};u32:=func(a BtrfsSendV1Attribute)(uint32,bool){if a.Type==0{return 0,true};if len(a.Metadata)!=4{return 0,false};return binary.LittleEndian.Uint32(a.Metadata),true}
+ for _,off:=range offsets{if e:=ctx.Err();e!=nil{return nil,e};c:=selected[off];a:=map[uint16]BtrfsSendV1Attribute{};for _,v:=range c.Attributes{a[v.Type]=v};if len(a[15].Metadata)==0{return bad("path metadata")};fileOff,ok:=u(a[18]);data,ok2:=a[19];if !ok||!ok2||data.Bytes<0||data.Bytes>maxCommand||data.Bytes>int64(math.MaxInt)||data.Offset<0||data.Offset>size||data.Bytes>size-data.Offset{return bad("data extent")}
+  wire:=make([]byte,data.Bytes);n,e:=r.ReadAt(wire,data.Offset);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(wire)||sha256.Sum256(wire)!=data.SHA{return bad("source DATA proof")};v:=BtrfsSendV2WriteProjection{CommandOffset:off,FileOffset:fileOff,Path:append([]byte(nil),a[15].Metadata...),WireSHA:data.SHA}
+  decoded:=wire;take:=uint64(len(wire));v.Declared=take
+  if c.Type==25{var ok3,ok4,ok5,ok6,ok7 bool;take,ok3=u(a[27]);v.Declared,ok4=u(a[28]);v.UnencodedOffset,ok5=u(a[29]);v.Compression,ok6=u32(a[30]);enc,ok7:=u32(a[31]);if !ok3||!ok4||!ok5||!ok6||!ok7||enc!=0||v.Declared>uint64(maxDecoded)||v.UnencodedOffset>v.Declared||take>v.Declared-v.UnencodedOffset{return bad("encoded metadata")};decoded,e=btrfsSendV2Decode(v.Compression,wire,maxDecoded);if e!=nil{return nil,e}}
+  if take>uint64(maxOutput-total)||take>uint64(math.MaxInt)||fileOff>math.MaxUint64-take{return bad("logical output budget")};v.ActualDecoded=uint64(len(decoded));v.Data=make([]byte,take);if v.UnencodedOffset<v.ActualDecoded{n:=min(take,v.ActualDecoded-v.UnencodedOffset);copy(v.Data,decoded[v.UnencodedOffset:v.UnencodedOffset+n])};v.DataSHA=sha256.Sum256(v.Data);total+=int64(take);out=append(out,v)
+ };return out,nil
+}
