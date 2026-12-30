@@ -47,6 +47,8 @@ case "$2" in
  exchange) sel='^(TestAstraRunExchange|TestAstraRunFlight|TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_BoundsAndFileReuse|TestPackRun_RangesMatchOrdinaryReads|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  exchange-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  exchange-race) sel='^(TestAstraRunExchange|TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestAstraSerialPages)$'; n=4;;
+ turninput) sel='^(TestAstraTaskInput|TestAstraRunFlight|TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_BoundsAndFileReuse|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
+ turninput-race) sel='^(TestAstraTaskInput|TestAstraRunFlight|TestAstraPipeBudget|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  rightsize) sel='^(TestAstraRunCapacity|TestAstraRunFlight|TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_BoundsAndFileReuse|TestPackRun_RangesMatchOrdinaryReads|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  rightsize-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  rightsize-race) sel='^(TestAstraRunCapacity|TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestAstraSerialPages)$'; n=4;;
