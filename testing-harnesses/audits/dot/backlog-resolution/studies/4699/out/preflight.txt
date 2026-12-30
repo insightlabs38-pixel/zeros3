@@ -1,0 +1,11 @@
+=== RUN   TestLMDB09NamedReverse4699
+    regression_test.go:9: actual reverse and distinct namespace queries=372 found=362 values=887
+--- PASS: TestLMDB09NamedReverse4699 (0.02s)
+=== RUN   TestLMDB09Directory4691
+    prior_test.go:16: actual LMDB original/copy profiles=4 exact reachable pages=3616 free=662 inline duplicate subpages=512 current ordered DB logical hashes exact
+--- PASS: TestLMDB09Directory4691 (0.20s)
+=== RUN   TestLMDB09PointView4693
+    point_test.go:13: actual LMDB point queries=592 found=552 duplicate and normal values=11676 selected=872 logical bytes=442336 verified source bytes=4833280
+--- PASS: TestLMDB09PointView4693 (0.22s)
+PASS
+ok  	command-line-arguments	0.454s

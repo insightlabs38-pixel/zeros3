@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e06763343d01c935e929df07a2d60ac2680bd08bf9d794bc4dec7fb430abb973"
++const rgProducerSource = "3d52cdb71ca39a2396af145e92e76d5c143a818a851281b87b2205157d4a86b1"
+ 
+ // END rgProducerSource
+ 
+@@ -342193,9 +342193,9 @@
+  for n>0{k:=min(n,8-int(w.at&7));n-=k;w.b[w.at>>3]|=byte((x>>n)&uint64((1<<k)-1))<<uint(8-int(w.at&7)-k);w.at+=int64(k)};return nil
+ }
+ func(w *aecPredictWriter) unary(x uint64)error{for x>=32{if e:=w.put(0,32);e!=nil{return e};x-=32};return w.put(1,int(x)+1)}
+-func aecPredictGeometry(p AECUnsignedPredict)(int64,int,uint64,error){
+- if p.Count<=0||p.Width<1||p.Width>32||(p.Block!=8&&p.Block!=16&&p.Block!=32&&p.Block!=64)||p.RSI<1||p.RSI>4096{return 0,0,0,fmt.Errorf("AEC: profile")}
+- bits:=3;if p.Width>16{bits=5}else if p.Width>8{bits=4};return 1+(p.Count-1)/int64(p.Block),bits,(uint64(1)<<uint(p.Width))-1,nil
++func aecPredictGeometry(p AECProfile)(int64,int,uint64,error){
++ if p.Count<=0||p.Width<1||p.Width>32||(p.Block!=8&&p.Block!=16&&p.Block!=32&&p.Block!=64)||p.RSI<1||p.RSI>4096||p.Restricted&&p.Width>4{return 0,0,0,fmt.Errorf("AEC: profile")}
++ bits:=3;if p.Width>16{bits=5}else if p.Width>8{bits=4}else if p.Restricted{bits=2;if p.Width<=2{bits=1}};return 1+(p.Count-1)/int64(p.Block),bits,(uint64(1)<<uint(p.Width))-1,nil
+ }
+ func aecPredInverse(prev,d,limit uint64)(uint64,error){
+  if d>limit{return 0,fmt.Errorf("AEC: mapped sample extent")};theta:=min(prev,limit-prev)
+@@ -342215,19 +342215,19 @@
+  for lo<hi{mid:=lo+(hi-lo+1)/2;if mid>uint64(6074000999)||tri(mid)>gamma{hi=mid-1}else{lo=mid}}
+  y:=gamma-tri(lo);return lo-y,y
+ }
+-// DecodeExactAECUnsignedPredict decodes the exact complete original coded
++// DecodeExactAECProfile decodes the exact complete original coded
+ // stream, including explicit final block/ROS padding; padding must repeat the
+ // last logical sample as qualified, and no nonzero trailing bits are admitted.
+-func DecodeExactAECUnsignedPredict(ctx context.Context,wire []byte,p AECUnsignedPredict,wireSHA,sampleSHA [32]byte,maxWire,maxOutput int64)([]uint32,error){
++func DecodeExactAECProfile(ctx context.Context,wire []byte,p AECProfile,wireSHA,sampleSHA [32]byte,maxWire,maxOutput int64)([]uint32,error){
+  fail:=func(s string)([]uint32,error){return nil,fmt.Errorf("AEC: %s",s)}
+  if e:=ctx.Err();e!=nil{return nil,e};blocks,idBits,limit,e:=aecPredictGeometry(p);if e!=nil{return nil,e}
+  if maxWire<0||maxOutput<0||int64(len(wire))>maxWire||int64(len(wire))>math.MaxInt64/8||p.Count>maxOutput/4||p.Count>int64(math.MaxInt/4)||wireSHA==([32]byte{})||sampleSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA{return fail("source or output budget")}
+  rd:=aecPredictReader{b:wire,ctx:ctx};out:=make([]uint32,int(p.Count));h:=sha256.New();var tmp [4]byte;var at int64;var prev uint64
+  emit:=func(v uint64)error{if v>limit{return fmt.Errorf("AEC: sample extent")};if at<p.Count{out[at]=uint32(v);binary.BigEndian.PutUint32(tmp[:],uint32(v));h.Write(tmp[:])}else if uint32(v)!=out[len(out)-1]{return fmt.Errorf("AEC: final padding")};at++;return nil}
+  mapped:=make([]uint64,p.Block)
+- rawID:=(uint64(1)<<uint(idBits))-1
++ rawID:=(uint64(1)<<uint(idBits))-1;sign:=uint64(0);if p.Signed&&p.Preprocess{sign=uint64(1)<<uint(p.Width-1)}
+  for i:=int64(0);i<blocks;{
+-  if e:=ctx.Err();e!=nil{return nil,e};code,e:=rd.read(idBits);if e!=nil{return nil,e};first:=i%int64(p.RSI)==0;start:=0;run:=int64(1);var reference uint64
++  if e:=ctx.Err();e!=nil{return nil,e};code,e:=rd.read(idBits);if e!=nil{return nil,e};first:=p.Preprocess&&i%int64(p.RSI)==0;start:=0;run:=int64(1);var reference uint64
+   readRef:=func()error{if !first{return nil};var e error;reference,e=rd.read(p.Width);start=1;return e}
+   if code==0{
+    low,e:=rd.read(1);if e!=nil{return nil,e};if e=readRef();e!=nil{return nil,e}
+@@ -342235,8 +342235,8 @@
+     fs,e:=rd.unary(uint64(p.RSI));if e!=nil{return nil,e};run=int64(fs)+1
+     if run==5{j:=i%int64(p.RSI);run=min(int64(p.RSI)-j,64-j%64)}else if run>5{run--}
+     if run<=0||i%int64(p.RSI)+run>int64(p.RSI)||(i+run>blocks&&fs!=4){return fail("zero block span")}
+-    if first{prev=reference;if e=emit(prev);e!=nil{return nil,e}}
+-    for j:=int64(start);j<run*int64(p.Block);j++{if e=emit(prev);e!=nil{return nil,e}}
++    if first{prev=reference^sign;if e=emit(reference);e!=nil{return nil,e}}
++    for j:=int64(start);j<run*int64(p.Block);j++{v:=uint64(0);if p.Preprocess{v=prev^sign};if e=emit(v);e!=nil{return nil,e}}
+     i+=run;continue
+    }
+    for j:=0;j<p.Block;j+=2{gamma,e:=rd.unary(uint64(len(wire))*8);if e!=nil{return nil,e};a,b:=aecPredictPair(gamma);if first&&j==0&&a!=0{return fail("second extension reference")};mapped[j]=a;mapped[j+1]=b}
+@@ -342247,25 +342247,26 @@
+    for j:=start;j<p.Block;j++{a,e:=rd.unary(limit>>uint(k));if e!=nil{return nil,e};mapped[j]=a<<uint(k)}
+    for j:=start;j<p.Block;j++{a,e:=rd.read(k);if e!=nil{return nil,e};mapped[j]|=a}
+   }
+-  if first{prev=reference;if e=emit(prev);e!=nil{return nil,e}}
+-  for j:=start;j<p.Block;j++{prev,e=aecPredInverse(prev,mapped[j],limit);if e!=nil{return nil,e};if e=emit(prev);e!=nil{return nil,e}}
++  if first{prev=reference^sign;if e=emit(reference);e!=nil{return nil,e}}
++  for j:=start;j<p.Block;j++{v:=mapped[j];if p.Preprocess{prev,e=aecPredInverse(prev,v,limit);if e!=nil{return nil,e};v=prev^sign};if e=emit(v);e!=nil{return nil,e}}
+   i++
+  }
+  if at<p.Count{return fail("sample coverage")};tail:=int64(len(wire))*8-rd.at;if tail<0||tail>=8{return fail("trailing extent")};x,e:=rd.read(int(tail));if e!=nil||x!=0{return fail("trailing bits")}
+  var got [32]byte;copy(got[:],h.Sum(nil));if got!=sampleSHA{return fail("sample identity")};return out,nil
+ }
+-// EncodeExactAECUnsignedPredict derives the canonical producer choices,
++// EncodeExactAECProfile derives the canonical producer choices,
+ // preserving previous splitting parameter tie preference and ROS end-of-run
+ // semantics. Exact expected original wire SHA is mandatory.
+-func EncodeExactAECUnsignedPredict(ctx context.Context,codes []uint32,p AECUnsignedPredict,sampleSHA,wireSHA [32]byte,wireBytes,maxWire,maxInput int64)([]byte,error){
++func EncodeExactAECProfile(ctx context.Context,codes []uint32,p AECProfile,sampleSHA,wireSHA [32]byte,wireBytes,maxWire,maxInput int64)([]byte,error){
+  fail:=func(s string)([]byte,error){return nil,fmt.Errorf("AEC encode: %s",s)}
+  if e:=ctx.Err();e!=nil{return nil,e};blocks,idBits,limit,e:=aecPredictGeometry(p);if e!=nil{return nil,e}
+  if wireBytes<0||wireBytes>maxWire||wireBytes>int64(math.MaxInt/8)||maxInput<0||int64(len(codes))!=p.Count||p.Count>maxInput/4||sampleSHA==([32]byte{})||wireSHA==([32]byte{}){return fail("budget or identity")}
+  h:=sha256.New();var tmp [4]byte
+  for i,c:=range codes{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};if uint64(c)>limit{return fail("sample width")};binary.BigEndian.PutUint32(tmp[:],c);h.Write(tmp[:])};var got [32]byte;copy(got[:],h.Sum(nil));if got!=sampleSHA{return fail("sample identity")}
+  value:=func(i int64)uint64{if i>=p.Count{return uint64(codes[len(codes)-1])};return uint64(codes[i])}
+- mapBlock:=func(i int64,m []uint64)(uint64,int,bool){off:=i*int64(p.Block);start:=0;var prev,ref uint64;if i%int64(p.RSI)==0{ref=value(off);prev=ref;start=1;m[0]=0}else{prev=value(off-1)};zero:=true
+-  for j:=start;j<p.Block;j++{v:=value(off+int64(j));m[j]=aecPredForward(prev,v,limit);prev=v;zero=zero&&m[j]==0};return ref,start,zero}
++ sign:=uint64(0);if p.Signed&&p.Preprocess{sign=uint64(1)<<uint(p.Width-1)}
++ mapBlock:=func(i int64,m []uint64)(uint64,int,bool){off:=i*int64(p.Block);start:=0;var prev,ref uint64;if p.Preprocess&&i%int64(p.RSI)==0{ref=value(off);prev=ref^sign;start=1;m[0]=0}else if p.Preprocess{prev=value(off-1)^sign};zero:=true
++  for j:=start;j<p.Block;j++{v:=value(off+int64(j));if p.Preprocess{m[j]=aecPredForward(prev,v^sign,limit);prev=v^sign}else{m[j]=v};zero=zero&&m[j]==0};return ref,start,zero}
+  out:=make([]byte,int(wireBytes));wr:=aecPredictWriter{b:out};mapped,look:=make([]uint64,p.Block),make([]uint64,p.Block);rawID:=(uint64(1)<<uint(idBits))-1;kmax:=int(rawID)-2;kprev:=0
+  for i:=int64(0);i<blocks;{
+   if e:=ctx.Err();e!=nil{return nil,e};ref,start,zero:=mapBlock(i,mapped)
+@@ -342294,3 +342295,17 @@
+  }
+  if (wr.at+7)/8!=wireBytes||sha256.Sum256(out)!=wireSHA{return fail("original wire identity")};return out,nil
+ }
++
++// AECProfile describes the standard unsigned/signed, preprocessed or raw,
++// unrestricted/restricted adaptive entropy coding on logical width-bit
++// patterns. Signed input uses the raw two's-complement pattern within Width,
++// not a sign-extended storage word. Padded reference-interval transport is
++// distinct and not implied by this interface.
++type AECProfile struct{ Count int64; Width,Block,RSI int; Signed,Preprocess,Restricted bool }
++// Preserve the independently qualified original qualified convenience API.
++func DecodeExactAECUnsignedPredict(ctx context.Context,wire []byte,p AECUnsignedPredict,wireSHA,sampleSHA [32]byte,maxWire,maxOutput int64)([]uint32,error){
++ return DecodeExactAECProfile(ctx,wire,AECProfile{p.Count,p.Width,p.Block,p.RSI,false,true,false},wireSHA,sampleSHA,maxWire,maxOutput)
++}
++func EncodeExactAECUnsignedPredict(ctx context.Context,codes []uint32,p AECUnsignedPredict,sampleSHA,wireSHA [32]byte,wireBytes,maxWire,maxInput int64)([]byte,error){
++ return EncodeExactAECProfile(ctx,codes,AECProfile{p.Count,p.Width,p.Block,p.RSI,false,true,false},sampleSHA,wireSHA,wireBytes,maxWire,maxInput)
++}

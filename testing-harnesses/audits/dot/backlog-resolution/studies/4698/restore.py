@@ -1,0 +1,2 @@
+import pathlib,sys,gzip,json,hashlib
+p=pathlib.Path(sys.argv[1]);p.mkdir(exist_ok=True);src=pathlib.Path(__file__).with_name('fixtures')/'source.mdb.gz';m=json.load(open('studies/4698/out/source.json'));g=src.read_bytes();b=gzip.decompress(g);assert hashlib.sha256(g).hexdigest()==m['gzipSHA'] and hashlib.sha256(b).hexdigest()==m['sourceSHA'] and len(b)==m['sourceBytes'];(p/'data.mdb').write_bytes(b)
