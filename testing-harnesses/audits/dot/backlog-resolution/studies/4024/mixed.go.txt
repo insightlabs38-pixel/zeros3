@@ -1,0 +1,100 @@
+// orcComposeScalarTypes validates the complete supported type topology. The
+// root is a struct; children have one earlier parent and valid arity. A list
+// or map child is not bounded by the number of root rows.
+func orcComposeScalarTypes(fields []pbField)(kinds []uint64,parents []int,flatFloat bool,err error){
+ kinds=make([]uint64,len(fields));parents=make([]int,len(fields));for i:=range parents{parents[i]=-1};flatFloat=true
+ if len(fields)==0{return nil,nil,false,fmt.Errorf("ORC compose empty schema")}
+ for i,field:=range fields{
+  if field.typ!=2{return nil,nil,false,fmt.Errorf("ORC compose type field")}
+  f,e:=orcComposeParse(field.data);if e!=nil{return nil,nil,false,e};k,e:=f.one(1,0,false);if e!=nil{return nil,nil,false,e};kinds[i]=k.v
+  if i==0&&k.v!=12{return nil,nil,false,fmt.Errorf("ORC compose root type")}
+  var children []uint64
+  for _,v:=range f.by[2]{if v.typ==0{children=append(children,v.v);continue};if v.typ!=2{return nil,nil,false,fmt.Errorf("ORC compose type children")};b:=v.data;for len(b)>0{n,j:=binary.Uvarint(b);if j<=0{return nil,nil,false,fmt.Errorf("ORC compose child identity")};children=append(children,n);b=b[j:]}}
+  switch k.v{
+  case 0,1,2,3,4,5,6,7,8:if len(children)!=0{return nil,nil,false,fmt.Errorf("ORC compose scalar children")}
+  case 10:if len(children)!=1{return nil,nil,false,fmt.Errorf("ORC compose list arity")}
+  case 11:if len(children)!=2{return nil,nil,false,fmt.Errorf("ORC compose map arity")}
+  case 12:if len(f.by[3])!=len(children){return nil,nil,false,fmt.Errorf("ORC compose struct names")}
+  default:return nil,nil,false,fmt.Errorf("ORC compose unsupported type")
+  }
+  if i!=0&&(k.v!=5&&k.v!=6||parents[i]!=0){flatFloat=false}
+  for _,child:=range children{if child<=uint64(i)||child>=uint64(len(fields))||parents[child]!=-1{return nil,nil,false,fmt.Errorf("ORC compose type topology")};parents[child]=i}
+ }
+ for _,p:=range parents[1:]{if p<0{return nil,nil,false,fmt.Errorf("ORC compose disconnected type")}}
+ return kinds,parents,flatFloat,nil
+}
+type orcComposeMixedStat struct{
+ kind uint64
+ n uint64
+ nulls bool
+ low,high pbField
+ lowMissing,highMissing,sumMissing bool
+ total int64
+ trueCount uint64
+ boolSeen bool
+}
+func orcComposeUnzig(v uint64)int64{return int64(v>>1)^-int64(v&1)}
+func orcComposeZig(v int64)uint64{return uint64(v<<1)^uint64(v>>63)}
+func (x *orcComposeMixedStat) addSum(p pbField,nonempty bool,nonnegative bool)error{
+ if p.num==0{if nonempty{x.sumMissing=true};return nil}
+ v:=orcComposeUnzig(p.v);if nonnegative&&v<0{return fmt.Errorf("ORC compose negative length statistic")}
+ if !nonempty&&v!=0{return fmt.Errorf("ORC compose nonzero empty sum")}
+ if x.sumMissing{return nil}
+ if v>0&&x.total>math.MaxInt64-v||v<0&&x.total<math.MinInt64-v{x.sumMissing=true;return nil};x.total+=v;return nil
+}
+func (x *orcComposeMixedStat) bound(p pbField,lo bool,kind uint64,nonempty bool)error{
+ dst,missing:=&x.high,&x.highMissing;if lo{dst,missing=&x.low,&x.lowMissing}
+ if !nonempty{if p.num!=0{return fmt.Errorf("ORC compose empty scalar bound")};return nil}
+ if p.num==0{*missing=true;return nil}
+ if kind==3{v:=math.Float64frombits(p.v);if math.IsNaN(v)||math.IsInf(v,0){*missing=true;return nil}}
+ if *missing{return nil};if dst.num==0{*dst=p;return nil}
+ order:=0
+ switch kind{
+ case 2:order=cmp.Compare(orcComposeUnzig(p.v),orcComposeUnzig(dst.v))
+ case 4:order=bytes.Compare(p.data,dst.data)
+ case 3:
+  v,old:=math.Float64frombits(p.v),math.Float64frombits(dst.v);order=cmp.Compare(v,old);if order==0&&p.v!=dst.v{*missing=true;return nil}
+ }
+ if lo&&order<0||!lo&&order>0{*dst=p};return nil
+}
+func (x *orcComposeMixedStat) merge(raw []byte,top,root bool,rows uint64)error{
+ f,e:=orcComposeParse(raw);if e!=nil{return e}
+ kind:=uint64(0);switch x.kind{case 0:kind=5;case 1,2,3,4:kind=2;case 5,6:kind=3;case 7:kind=4;case 8:kind=8;case 10,11:kind=12;case 12:}
+ for id:=range f.by{if id!=1&&id!=10&&(kind==0||id!=kind){return fmt.Errorf("ORC compose unexpected statistic %d for type %d",id,x.kind)}}
+ c,e:=f.one(1,0,true);if e!=nil||c.v>math.MaxUint64-x.n||top&&c.v>rows{return fmt.Errorf("ORC compose mixed count")}
+ n,e:=f.one(10,0,true);if e!=nil||n.v>1||top&&(n.v!=0)!=(c.v<rows)||root&&c.v!=rows{return fmt.Errorf("ORC compose mixed null flag")}
+ x.n+=c.v;x.nulls=x.nulls||n.v!=0
+ if kind==0{return nil}
+ q,e:=f.one(kind,2,false);if e!=nil{return e};p,e:=orcComposeParse(q.data);if e!=nil{return e};nonempty:=c.v!=0
+ switch kind{
+ case 2,3,4:
+  for id:=range p.by{if id>3&&(kind!=4||id>5){return fmt.Errorf("ORC compose unknown scalar statistic")}}
+  wire:=byte(0);if kind==3{wire=1};if kind==4{wire=2}
+  lo,e:=p.one(1,wire,false);if e!=nil{return e};hi,e:=p.one(2,wire,false);if e!=nil{return e}
+  if lo.num!=0&&hi.num!=0{bad:=false;switch kind{case 2:bad=orcComposeUnzig(lo.v)>orcComposeUnzig(hi.v);case 3:bad=math.Float64frombits(lo.v)>math.Float64frombits(hi.v);case 4:bad=bytes.Compare(lo.data,hi.data)>0};if bad{return fmt.Errorf("ORC compose reversed statistic bounds")}}
+  if e=x.bound(lo,true,kind,nonempty);e!=nil{return e};if e=x.bound(hi,false,kind,nonempty);e!=nil{return e}
+  if kind!=3{sum,e:=p.one(3,0,false);if e!=nil{return e};if e=x.addSum(sum,nonempty,kind==4);e!=nil{return e}}
+ case 5:
+  for id:=range p.by{if id!=1{return fmt.Errorf("ORC compose unknown boolean statistic")}}
+  var counts []uint64
+  for _,v:=range p.by[1]{if v.typ==0{counts=append(counts,v.v);continue};if v.typ!=2{return fmt.Errorf("ORC compose boolean bucket")};b:=v.data;for len(b)>0{n,j:=binary.Uvarint(b);if j<=0{return fmt.Errorf("ORC compose boolean varint")};counts=append(counts,n);b=b[j:]}}
+  if len(counts)==0&&!nonempty{return nil};if len(counts)!=1||counts[0]>c.v||counts[0]>math.MaxUint64-x.trueCount{return fmt.Errorf("ORC compose boolean count")};x.trueCount+=counts[0];x.boolSeen=true
+ case 8:
+  for id:=range p.by{if id!=1{return fmt.Errorf("ORC compose unknown binary statistic")}}
+  sum,e:=p.one(1,0,false);if e!=nil{return e};if e=x.addSum(sum,nonempty,true);e!=nil{return e}
+ case 12: // Optional collection statistics intentionally omitted; retain only count/null.
+ }
+ return nil
+}
+func (x orcComposeMixedStat) encode()[]byte{
+ b:=orcComposeVar(nil,1,x.n);var p []byte;var kind uint64
+ switch x.kind{case 0:kind=5;case 1,2,3,4:kind=2;case 5,6:kind=3;case 7:kind=4;case 8:kind=8}
+ switch kind{
+ case 2,3,4:
+  for i,v:=range []pbField{x.low,x.high}{if v.num==0||i==0&&x.lowMissing||i==1&&x.highMissing{continue};switch kind{case 2:p=orcComposeVar(p,uint64(i+1),v.v);case 3:p=orcComposeFixed(p,uint64(i+1),v.v);case 4:p=orcComposeBytes(p,uint64(i+1),v.data)}}
+  if kind!=3&&!x.sumMissing{p=orcComposeVar(p,3,orcComposeZig(x.total))}
+ case 5:if x.boolSeen{p=orcComposeBytes(p,1,binary.AppendUvarint(nil,x.trueCount))}
+ case 8:if !x.sumMissing{p=orcComposeVar(p,1,orcComposeZig(x.total))}
+ }
+ if len(p)!=0{b=orcComposeBytes(b,kind,p)};var n uint64;if x.nulls{n=1};return orcComposeVar(b,10,n)
+}
