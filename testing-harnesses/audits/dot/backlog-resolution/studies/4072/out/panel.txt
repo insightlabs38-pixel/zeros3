@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeNormalizedORC4072
+    regression_test.go:218: native stored raw files=9 allocated=7237632
+    regression_test.go:219: native stored normalized files=17 allocated=5570560
+    regression_test.go:319: source=raw/arrow-4096-lz4.orc size=4096 samples=32 mapLoad=10818 parts=98 rawRead=131072 normalizedColumnRead=441283 columnCalls=34 maxColumnRead=73608 rawNS=1826337 normalizedNS=2641283
+    regression_test.go:319: source=raw/arrow-4096-lz4.orc size=65536 samples=32 mapLoad=10818 parts=98 rawRead=2097152 normalizedColumnRead=2679354 columnCalls=91 maxColumnRead=139144 rawNS=2598863 normalizedNS=4006825
+    regression_test.go:319: source=raw/java-0-lz4.orc size=4096 samples=32 mapLoad=666314 parts=581 rawRead=131072 normalizedColumnRead=512312 columnCalls=126 maxColumnRead=53248 rawNS=1452533 normalizedNS=3250780
+    regression_test.go:319: source=raw/java-0-lz4.orc size=65536 samples=32 mapLoad=666314 parts=581 rawRead=2097152 normalizedColumnRead=7650132 columnCalls=1897 maxColumnRead=603384 rawNS=581044 normalizedNS=31341777
+    regression_test.go:319: source=raw/java-4096-lz4.orc size=4096 samples=32 mapLoad=670691 parts=581 rawRead=131072 normalizedColumnRead=429444 columnCalls=105 maxColumnRead=24576 rawNS=787979 normalizedNS=1747297
+    regression_test.go:319: source=raw/java-4096-lz4.orc size=65536 samples=32 mapLoad=670691 parts=581 rawRead=2097152 normalizedColumnRead=8874932 columnCalls=2186 maxColumnRead=607480 rawNS=339423 normalizedNS=36318532
+    regression_test.go:319: source=raw/java-65536.orc size=4096 samples=32 mapLoad=702495 parts=111 rawRead=131072 normalizedColumnRead=1354548 columnCalls=42 maxColumnRead=110104 rawNS=1067178 normalizedNS=7172227
+    regression_test.go:319: source=raw/java-65536.orc size=65536 samples=32 mapLoad=702495 parts=111 rawRead=2097152 normalizedColumnRead=9192272 columnCalls=284 maxColumnRead=450396 rawNS=390150 normalizedNS=26788578
+    regression_test.go:319: source=raw/pyorc-0-lz4.orc size=4096 samples=32 mapLoad=4829 parts=98 rawRead=131072 normalizedColumnRead=558781 columnCalls=32 maxColumnRead=65536 rawNS=523896 normalizedNS=251499
+    regression_test.go:319: source=raw/pyorc-0-lz4.orc size=65536 samples=32 mapLoad=4829 parts=98 rawRead=2097152 normalizedColumnRead=3113992 columnCalls=109 maxColumnRead=343497 rawNS=1606748 normalizedNS=1945285
+    regression_test.go:319: source=raw/pyorc-4096-lz4.orc size=4096 samples=32 mapLoad=10818 parts=98 rawRead=131072 normalizedColumnRead=441283 columnCalls=34 maxColumnRead=73608 rawNS=321338 normalizedNS=271509
+    regression_test.go:319: source=raw/pyorc-4096-lz4.orc size=65536 samples=32 mapLoad=10818 parts=98 rawRead=2097152 normalizedColumnRead=2679354 columnCalls=91 maxColumnRead=139144 rawNS=616191 normalizedNS=1481008
+    regression_test.go:319: source=raw/pyorc-4096.orc size=4096 samples=32 mapLoad=14621 parts=602 rawRead=131072 normalizedColumnRead=294920 columnCalls=98 maxColumnRead=148458 rawNS=1338202 normalizedNS=278469
+    regression_test.go:319: source=raw/pyorc-4096.orc size=65536 samples=32 mapLoad=14621 parts=602 rawRead=2097152 normalizedColumnRead=3458277 columnCalls=880 maxColumnRead=230439 rawNS=1681504 normalizedNS=2778647
+    regression_test.go:319: source=raw/pyorc-compression-4096.orc size=4096 samples=32 mapLoad=670388 parts=583 rawRead=131072 normalizedColumnRead=490256 columnCalls=120 maxColumnRead=57344 rawNS=1294877 normalizedNS=3901943
+    regression_test.go:319: source=raw/pyorc-compression-4096.orc size=65536 samples=32 mapLoad=670388 parts=583 rawRead=2097152 normalizedColumnRead=7638868 columnCalls=1885 maxColumnRead=636152 rawNS=500795 normalizedNS=33435924
+    regression_test.go:319: source=raw/pyorc-compression-65536.orc size=4096 samples=32 mapLoad=702191 parts=56 rawRead=131072 normalizedColumnRead=2241732 columnCalls=36 maxColumnRead=131072 rawNS=968773 normalizedNS=8401699
+    regression_test.go:319: source=raw/pyorc-compression-65536.orc size=65536 samples=32 mapLoad=702191 parts=56 rawRead=2097152 normalizedColumnRead=10817752 columnCalls=185 maxColumnRead=633144 rawNS=326090 normalizedNS=28702622
+--- PASS: TestBacklogNativeNormalizedORC4072 (0.47s)
+PASS

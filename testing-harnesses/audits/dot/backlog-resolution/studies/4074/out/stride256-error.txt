@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4074/experiment.py", line 96, in <module>
+    if __name__=='__main__':build(pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4074/experiment.py", line 74, in build
+    q=subprocess.run(cmd,capture_output=True,text=True,timeout=120);assert q.returncode==0,(q.stdout[-1000:],q.stderr[-1000:]);paths.append(p)
+                                                                           ^^^^^^^^^^^^^^^
+AssertionError: ('', 'Exception in thread "main" java.lang.IllegalArgumentException: Row stride must be at least 1000\n\tat org.apache.orc.impl.WriterImpl.<init>(WriterImpl.java:199)\n\tat org.apache.orc.OrcFile.createWriter(OrcFile.java:1105)\n\tat org.apache.orc.tools.convert.ConvertTool.<init>(ConvertTool.java:215)\n\tat org.apache.orc.tools.convert.ConvertTool.main(ConvertTool.java:175)\n\tat org.apache.orc.tools.Driver.main(Driver.java:118)\n')

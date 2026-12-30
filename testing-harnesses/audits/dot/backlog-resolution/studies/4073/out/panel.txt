@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeNormalizedORC4073
+    regression_test.go:337: native stored raw files=9 allocated=7237632
+    regression_test.go:338: native stored explicit files=17 allocated=5570560
+    regression_test.go:365: source=raw/arrow-4096-lz4.orc blocks=21 kinds=map[1:21] oldRecipe=190 predictedRecipe=85 oldMap=10818 predictedMap=10713 analyzeNS=730250
+    regression_test.go:365: source=raw/java-0-lz4.orc blocks=560 kinds=map[1:560] oldRecipe=661970 predictedRecipe=1680 oldMap=666314 predictedMap=5587 analyzeNS=11760964
+    regression_test.go:365: source=raw/java-4096-lz4.orc blocks=560 kinds=map[1:560] oldRecipe=661970 predictedRecipe=1680 oldMap=670691 predictedMap=9964 analyzeNS=12708211
+    regression_test.go:365: source=raw/java-65536.orc blocks=72 kinds=map[1:72] oldRecipe=691166 predictedRecipe=216 oldMap=702495 predictedMap=11391 analyzeNS=11023279
+    regression_test.go:365: source=raw/pyorc-0-lz4.orc blocks=21 kinds=map[1:21] oldRecipe=190 predictedRecipe=85 oldMap=4829 predictedMap=4724 analyzeNS=844655
+    regression_test.go:365: source=raw/pyorc-4096-lz4.orc blocks=21 kinds=map[1:21] oldRecipe=190 predictedRecipe=85 oldMap=10818 predictedMap=10713 analyzeNS=865628
+    regression_test.go:365: source=raw/pyorc-4096.orc blocks=202 kinds=map[1:202] oldRecipe=1761 predictedRecipe=719 oldMap=14621 predictedMap=13574 analyzeNS=3383303
+    regression_test.go:365: source=raw/pyorc-compression-4096.orc blocks=560 kinds=map[1:560] oldRecipe=661975 predictedRecipe=1680 oldMap=670388 predictedMap=9661 analyzeNS=104019239
+    regression_test.go:365: source=raw/pyorc-compression-65536.orc blocks=40 kinds=map[1:40] oldRecipe=696748 predictedRecipe=120 oldMap=702191 predictedMap=5477 analyzeNS=113304621
+    regression_test.go:372: native stored predicted files=17 allocated=2457600
+    regression_test.go:435: native actual rawLogical=10829962 normalizedLogical=2350368 rawAllocated=7237632 normalizedAllocated=2457600 explicitAllocated=5570560 exact source files=9
+--- PASS: TestBacklogNativeNormalizedORC4073 (2.82s)
+PASS
