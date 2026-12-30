@@ -50,6 +50,8 @@ case "$2" in
  exchange-race) sel='^(TestAstraRunExchange|TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestAstraSerialPages)$'; n=4;;
  turninput) sel='^(TestAstraTaskInput|TestAstraRunFlight|TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_BoundsAndFileReuse|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  turninput-owner) sel='^TestAstraTaskInput$'; n=1;;
+ horizon) sel='^(TestAstraPackHorizon|TestFB03_PackFDCacheUnit|TestFB03_PackFDCacheRetirement|TestPackRun_BoundsAndFileReuse|TestPackRun_RangeFetchesOnlyNeededChunks|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestDF23RemoteSpanBlocked)$'; n=7;;
+ horizon-race) sel='^(TestAstraPackHorizon|TestFB03_PackFDCacheConcurrent|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  turninput-race) sel='^(TestAstraTaskInput|TestAstraRunFlight|TestAstraPipeBudget|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  rightsize) sel='^(TestAstraRunCapacity|TestAstraRunFlight|TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_BoundsAndFileReuse|TestPackRun_RangesMatchOrdinaryReads|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  rightsize-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;

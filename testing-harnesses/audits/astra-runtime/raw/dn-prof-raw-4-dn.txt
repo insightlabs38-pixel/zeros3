@@ -1,0 +1,109 @@
+probe=before zlib=1.3.2 MiB=96 cpuMS=492.341 wallMS=492.384
+2026/12/30 04:25:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/30 04:25:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=bulk/0/4/133 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=bulk/0/4/133 previewB=0 striped=false
+decode=bulk/0/4/133 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=387 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=3674
+periods=18 throttled=17 throttledUS=1060315
+case=bulk/0/4/133 MBs=633.2 wallMS=1761.88 cpuUSop=26722.6 first50=8013 first95=39413 p50=48400 p95=84332 p99=97480 heapBop=341108 allocOp=205 rssKiB=185276 packBop=0 preads=0.00 syscr=20175 syscw=16586 diskR=0 diskW=0 scrub=0
+PASS
+process utime=9.256409 stime=2.520582 maxrss=185660 minflt=45356 majflt=0 inblock=8 oublock=84216 nvcsw=13738 nivcsw=4951
+guestCPUs=3 endCPUs=3 ticks=2076 stealTicks=524
+probe=after zlib=1.3.2 MiB=96 cpuMS=518.212 wallMS=519.391
+File: dn
+Build ID: 1d9fee49a6004ed92dc2ea2ed0c79312ad03b70a
+Type: cpu
+Time: 2026-12-30 04:25:04 EST
+Duration: 1.77s, Total samples = 3.31s (187.46%)
+Showing nodes accounting for 3.12s, 94.26% of 3.31s total
+Dropped 97 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 82
+      flat  flat%   sum%        cum   cum%
+     1.59s 48.04% 48.04%      1.59s 48.04%  crypto/internal/fips140/sha256.blockSHANI
+     1.18s 35.65% 83.69%      1.18s 35.65%  internal/runtime/syscall/linux.Syscall6
+     0.29s  8.76% 92.45%      0.29s  8.76%  memeqbody
+     0.02s   0.6% 93.05%      0.02s   0.6%  runtime.memclrNoHeapPointers
+     0.01s   0.3% 93.35%      0.34s 10.27%  io.(*LimitedReader).Read
+     0.01s   0.3% 93.66%      0.04s  1.21%  runtime.mcall
+     0.01s   0.3% 93.96%      2.42s 73.11%  zeros3.(*Server).ServeHTTP
+     0.01s   0.3% 94.26%      0.68s 20.54%  zeros3.TestAstraLab.func14
+         0     0% 94.26%      0.33s  9.97%  bufio.(*Reader).Read
+         0     0% 94.26%      0.46s 13.90%  bufio.(*Writer).Write
+         0     0% 94.26%      0.28s  8.46%  bytes.Equal (inline)
+         0     0% 94.26%      1.59s 48.04%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 94.26%      1.59s 48.04%  crypto/internal/fips140/sha256.block
+         0     0% 94.26%      1.59s 48.04%  crypto/sha256.Sum256
+         0     0% 94.26%      0.39s 11.78%  internal/poll.(*FD).Pread
+         0     0% 94.26%      0.39s 11.78%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 94.26%      0.33s  9.97%  internal/poll.(*FD).Read
+         0     0% 94.26%      0.46s 13.90%  internal/poll.(*FD).Write
+         0     0% 94.26%      0.39s 11.78%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 94.26%      0.79s 23.87%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 94.26%      0.34s 10.27%  net.(*conn).Read
+         0     0% 94.26%      0.46s 13.90%  net.(*conn).Write
+         0     0% 94.26%      0.34s 10.27%  net.(*netFD).Read
+         0     0% 94.26%      0.46s 13.90%  net.(*netFD).Write
+         0     0% 94.26%      0.02s   0.6%  net/http.(*Client).Do (inline)
+         0     0% 94.26%      0.02s   0.6%  net/http.(*Client).do
+         0     0% 94.26%      0.34s 10.27%  net/http.(*body).Read
+         0     0% 94.26%      0.34s 10.27%  net/http.(*body).readLocked
+         0     0% 94.26%      0.34s 10.27%  net/http.(*bodyEOFSignal).Read
+         0     0% 94.26%      0.46s 13.90%  net/http.(*chunkWriter).Write
+File: dn
+Build ID: 1d9fee49a6004ed92dc2ea2ed0c79312ad03b70a
+Type: cpu
+Time: 2026-12-30 04:25:04 EST
+Duration: 1.77s, Total samples = 3.31s (187.46%)
+Active filters:
+   show=zeros3\.|compress/flate|syscall\.|internal/poll|runtime.memmove
+Showing nodes accounting for 3.22s, 97.28% of 3.31s total
+      flat  flat%   sum%        cum   cum%
+     0.02s   0.6%   0.6%      2.42s 73.11%  zeros3.(*Server).ServeHTTP
+         0     0%   0.6%      2.42s 73.11%  zeros3.TestAstraLab.func5
+         0     0%   0.6%      2.39s 72.21%  zeros3.(*Server).handleGetObject
+     0.01s   0.3%  0.91%      2.39s 72.21%  zeros3.(*Server).streamObject
+         0     0%  0.91%      1.93s 58.31%  zeros3.(*manifestReader).chunk
+         0     0%  0.91%      1.93s 58.31%  zeros3.(*manifestReader).next
+         0     0%  0.91%      1.59s 48.04%  zeros3.(*packRunReader).record
+         0     0%  0.91%      1.59s 48.04%  zeros3.(*packRunReader).verified
+     1.59s 48.04% 48.94%      1.59s 48.04%  zeros3.decodePackPayloadD
+         0     0% 48.94%      1.53s 46.22%  zeros3.(*manifestReader).serialRecord
+     1.18s 35.65% 84.59%      1.18s 35.65%  syscall.RawSyscall6
+         0     0% 84.59%      0.79s 23.87%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 84.59%      0.79s 23.87%  syscall.Syscall
+     0.33s  9.97% 94.56%      0.68s 20.54%  zeros3.TestAstraLab.func14
+         0     0% 94.56%      0.46s 13.90%  internal/poll.(*FD).Write
+         0     0% 94.56%      0.46s 13.90%  syscall.Write (inline)
+         0     0% 94.56%      0.46s 13.90%  syscall.write
+     0.01s   0.3% 94.86%      0.43s 12.99%  zeros3.(*packRunReader).fetchShared
+         0     0% 94.86%      0.41s 12.39%  zeros3.(*packRunReader).fetch
+         0     0% 94.86%      0.39s 11.78%  internal/poll.(*FD).Pread
+         0     0% 94.86%      0.39s 11.78%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 94.86%      0.39s 11.78%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 94.86%      0.39s 11.78%  syscall.Pread (inline)
+         0     0% 94.86%      0.39s 11.78%  syscall.Syscall6
+         0     0% 94.86%      0.39s 11.78%  syscall.pread
+         0     0% 94.86%      0.39s 11.78%  zeros3.(*manifestReader).fetchRun
+         0     0% 94.86%      0.39s 11.78%  zeros3.(*packFile).ReadAt
+         0     0% 94.86%      0.33s  9.97%  internal/poll.(*FD).Read
+         0     0% 94.86%      0.33s  9.97%  syscall.Read (inline)
+         0     0% 94.86%      0.33s  9.97%  syscall.read
+         0     0% 94.86%      0.24s  7.25%  zeros3.(*packRunReader).verified.func1
+         0     0% 94.86%      0.10s  3.02%  zeros3.(*packRunReader).readFor
+         0     0% 94.86%      0.10s  3.02%  zeros3.(*pipeReader).runTask
+         0     0% 94.86%      0.10s  3.02%  zeros3.(*pipeReader).work
+         0     0% 94.86%      0.03s  0.91%  zeros3.mustSignedRequest
+         0     0% 94.86%      0.03s  0.91%  zeros3.mustSignedRequestWithOpts
+     0.02s   0.6% 95.47%      0.03s  0.91%  zeros3.signTestRequest
+     0.01s   0.3% 95.77%      0.01s   0.3%  runtime.memmove
+         0     0% 95.77%      0.01s   0.3%  zeros3.(*Server).authenticate
+     0.01s   0.3% 96.07%      0.01s   0.3%  zeros3.(*Server).authenticateHeader
+     0.01s   0.3% 96.37%      0.01s   0.3%  zeros3.(*manifestReader).planRun
+     0.01s   0.3% 96.68%      0.01s   0.3%  zeros3.(*packFDCache).get
+     0.01s   0.3% 96.98%      0.01s   0.3%  zeros3.(*packRunFlight).enter
+         0     0% 96.98%      0.01s   0.3%  zeros3.(*packRunReader).file
+     0.01s   0.3% 97.28%      0.01s   0.3%  zeros3.getRunBuf
