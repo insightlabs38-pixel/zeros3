@@ -1,0 +1,2 @@
+# Exact native full-digest branch response reference for MA24-01
+No source/wire edits. Actual current stock `projectionQuery` full-width internal branch response over actual source-derived controlled scope keys, compare 4037 independent exact roots, queried node sets, full output and zero-slot bitmap byte lengths. Test-only bitmap expansion must match every full digest byte, plus reusable gzip writer full roundtrip as control. Observed local encode CPU only, no network/calls/latency claim or protocol change. Pending serial native reference.
