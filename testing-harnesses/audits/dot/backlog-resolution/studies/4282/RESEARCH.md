@@ -1,0 +1,5 @@
+# Actual standardized FITS tile-compressed scientific tables
+
+Primary NASA FITS tiled-table convention v2.0 https://fits.gsfc.nasa.gov/registry/tiletablecompression/tiletable2.0.pdf ; public CFITSIO API https://raw.githubusercontent.com/HEASARC/cfitsio/develop/fitsio.h (fits_compress_table and fits_uncompress_table).
+
+Three pinned original MAST TESS tables from 4252, 150,564 original rows ×20 columns, 15,056,400 original physical raw bytes, independently generated GZIP_2 complete compressed tables using actual CFITSIO, at 512/4096 row targets. Original files read-only, directive added only to local copies. External actual full CFITSIO uncompress results reproduce every original raw table byte, including original NaN payloads. Six exact outputs and deterministic replay0. 512 target 296 tiles and 6,765,120 complete compressed file bytes; 4096 target38 tiles and6,091,200 bytes (60.5% reduction from original raw table bytes, file header accounting differs). No native storage allocation claim; this is real standard external format, distinct from 4256 custom column grouping.

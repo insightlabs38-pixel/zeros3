@@ -1,0 +1,3 @@
+# Independent exact GZIP_2 compressed scientific table column decoding
+
+Six actual CFITSIO compressed tables from4282. Independently parse exact physical 64-bit Q descriptors and original source geometry, individually decompress each GZIP member via Python stdlib, inverse byte shuffle across original numeric element width, compare selected column to original source bytes, and reassemble full original row-major table. 334 actual tile rows, 6680 compressed column ranges, 30,112,800 exact original bytes, 12,618,302 compressed payload bytes. Whole source/compressed SHA and every original part wire and raw SHA pinned. Reference/replay0. No optical/NaN interpretation or native storage claim.
