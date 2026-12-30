@@ -1,0 +1,130 @@
+// FITSPhysicalLimits are explicit caller resource budgets for a physical
+// directory, not storage-format ceilings. Header/DataBytes apply per HDU.
+type FITSPhysicalLimits struct{
+ SourceBytes,HeaderBytes,DataBytes,ReadBytes int64
+ HDUs,Axes int
+}
+type FITSPhysicalHDU struct{
+ HeaderOffset,DataOffset,End,LogicalBytes int64
+ Kind string
+ Axes []int64
+ Bitpix int
+ PCount,GCount int64
+ Groups,ZImage bool
+ ZCompression string
+ TableRows,RowBytes,HeapOffset,HeapBytes int64
+ HeaderSHA,DataSHA,PaddingSHA,FullSHA [32]byte
+}
+type FITSPhysicalView struct{
+ mu sync.RWMutex
+ tree *FileTreeReader
+ source *FileTreeFileReader
+ hdus []FITSPhysicalHDU
+ lim FITSPhysicalLimits
+ closed bool
+}
+func fitsPhysicalProduct(a,b int64)(int64,error){
+ if a<0||b<0||b!=0&&a>math.MaxInt64/b{return 0,fmt.Errorf("FITS physical: extent overflow")}
+ return a*b,nil
+}
+func fitsPhysicalInteger(m map[string]string,k string,hasDefault bool,def int64)(int64,error){
+ s,ok:=m[k];if !ok&&hasDefault{return def,nil}
+ if !ok{return 0,fmt.Errorf("FITS physical: missing %s",k)}
+ n,e:=strconv.ParseInt(s,10,64);if e!=nil{return 0,fmt.Errorf("FITS physical: integer %s",k)};return n,nil
+}
+func fitsPhysicalCritical(k string)bool{
+ switch k{case "SIMPLE","XTENSION","BITPIX","NAXIS","PCOUNT","GCOUNT","GROUPS","THEAP","ZIMAGE","ZCMPTYPE":return true}
+ if !strings.HasPrefix(k,"NAXIS")||len(k)<=5{return false}
+ for _,b:=range k[5:]{if b<'0'||b>'9'{return false}}
+ return true
+}
+// FileTreeOpenFITSPhysical verifies the complete immutable source before
+// exposing exact header/data/padding ranges. It does not decode scaled
+// astronomical values, tile codecs, variable descriptors, or FITS checksums.
+func(s *Store) FileTreeOpenFITSPhysical(ctx context.Context,id string,gen uint64,path string,root,sourceSHA [32]byte,size int64,l FITSPhysicalLimits)(v *FITSPhysicalView,err error){
+ fail:=func(s string)(*FITSPhysicalView,error){return nil,fmt.Errorf("FITS physical: %s",s)}
+ if gen==0||root==([32]byte{})||sourceSHA==([32]byte{})||size<=0||size>l.SourceBytes||l.HeaderBytes<2880||l.DataBytes<0||l.ReadBytes<=0||l.ReadBytes>int64(math.MaxInt)||l.HDUs<=0||l.Axes<0{return fail("identity or bounds")}
+ rd,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e}
+ defer func(){if err!=nil{rd.Close()}}()
+ if rd.root.Commitment()!=root{return fail("root identity")}
+ f,e:=rd.Open(path);if e!=nil{return nil,e};if f.Info.Size!=size{return fail("source extent")}
+ out:=&FITSPhysicalView{tree:rd,source:f,lim:l}
+ sr:=io.NewSectionReader(f,0,size);whole:=sha256.New();pos:=int64(0)
+ scratch:=make([]byte,65536)
+ transfer:=func(n int64,h ...hash.Hash)error{
+  if n<0||n>size-pos{return fmt.Errorf("FITS physical: extent")}
+  for n>0{
+   if e:=ctx.Err();e!=nil{return e}
+   p:=scratch[:min(int64(len(scratch)),n)];k,e:=io.ReadFull(sr,p);if e!=nil||k!=len(p){return io.ErrUnexpectedEOF}
+   whole.Write(p);for _,q:=range h{q.Write(p)};pos+=int64(k);n-=int64(k)
+  }
+  return nil
+ }
+ for pos<size{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  if len(out.hdus)>=l.HDUs{return fail("HDU budget")}
+  q:=FITSPhysicalHDU{HeaderOffset:pos};head,body,pad,full:=sha256.New(),sha256.New(),sha256.New(),sha256.New()
+  m:=map[string]string{};names:=make([]string,0,16);done:=false
+  // At most the mandated prefix is retained, not arbitrary comments/history.
+  for !done {
+   if pos-q.HeaderOffset>l.HeaderBytes-2880||size-pos<2880{return fail("header extent")}
+   block:=scratch[:2880];n,e:=io.ReadFull(sr,block);if e!=nil||n!=len(block){return nil,io.ErrUnexpectedEOF}
+   whole.Write(block);head.Write(block);full.Write(block);pos+=2880
+   for j:=0;j<2880;j+=80{
+    card:=block[j:j+80];for _,b:=range card{if b<32||b>126{return fail("header ASCII")}}
+    key:=strings.TrimRight(string(card[:8])," ")
+    if key=="END"{done=true;break}
+    if len(names)<1002{names=append(names,key)}
+    if !fitsPhysicalCritical(key)||card[8]!='='||card[9]!=' '{continue}
+    value:=strings.TrimSpace(string(card[10:]))
+    if strings.HasPrefix(value,"'"){idx:=strings.IndexByte(value[1:],'\'');if idx<0{return fail("quoted geometry")};value=strings.TrimSpace(value[1:idx+1])}else{value=strings.TrimSpace(strings.SplitN(value,"/",2)[0])}
+    if old,ok:=m[key];ok&&old!=value{return fail("ambiguous geometry")}
+    m[key]=value
+   }
+  }
+  q.DataOffset=pos;first:=len(out.hdus)==0
+  prefix:="XTENSION";q.Kind=m["XTENSION"]
+  if first{prefix="SIMPLE";q.Kind="PRIMARY";if m["SIMPLE"]!="T"{return fail("primary identity")}}
+  bp,e:=fitsPhysicalInteger(m,"BITPIX",false,0);if e!=nil{return nil,e}
+  if bp!=8&&bp!=16&&bp!=32&&bp!=64&&bp!=-32&&bp!=-64{return fail("BITPIX")};q.Bitpix=int(bp)
+  axes,e:=fitsPhysicalInteger(m,"NAXIS",false,0);if e!=nil||axes<0||axes>999||axes>int64(l.Axes){return fail("NAXIS")}
+  if q.Kind==""||len(names)<int(axes)+3||names[0]!=prefix||names[1]!="BITPIX"||names[2]!="NAXIS"{return fail("mandatory keyword order")}
+  for i:=0;i<int(axes);i++{k:="NAXIS"+strconv.Itoa(i+1);if names[i+3]!=k{return fail("axis order")};v,e:=fitsPhysicalInteger(m,k,false,0);if e!=nil||v<0{return fail("axis extent")};q.Axes=append(q.Axes,v)}
+  q.Groups=m["GROUPS"]=="T";q.ZImage=m["ZIMAGE"]=="T";q.ZCompression=m["ZCMPTYPE"]
+  q.PCount,e=fitsPhysicalInteger(m,"PCOUNT",first&&!q.Groups,0);if e!=nil||q.PCount<0{return fail("PCOUNT")}
+  q.GCount,e=fitsPhysicalInteger(m,"GCOUNT",first&&!q.Groups,1);if e!=nil||q.GCount<=0{return fail("GCOUNT")}
+  dims:=q.Axes
+  if q.Groups{if !first||len(dims)<2||dims[0]!=0{return fail("random groups extent")};dims=dims[1:]}
+  product:=int64(0);if len(dims)>0{product=1;for _,v:=range dims{if v==0{product=0;break}};if product!=0{for _,v:=range dims{product,e=fitsPhysicalProduct(product,v);if e!=nil{return nil,e}}}}
+  if q.PCount>math.MaxInt64-product{return fail("PCOUNT overflow")}
+  elements,e:=fitsPhysicalProduct(product+q.PCount,q.GCount);if e!=nil{return nil,e}
+  width:=int64(q.Bitpix);if width<0{width=-width}
+  q.LogicalBytes,e=fitsPhysicalProduct(elements,width/8);if e!=nil{return nil,e}
+  padding:=(2880-q.LogicalBytes%2880)%2880
+  if q.LogicalBytes>l.DataBytes||q.LogicalBytes>size-pos||padding>size-pos-q.LogicalBytes{return fail("data extent")}
+  if q.Kind=="BINTABLE"||q.Kind=="TABLE"{
+   if q.Bitpix!=8||len(q.Axes)!=2||q.GCount!=1{return fail("table geometry")}
+   q.RowBytes,q.TableRows=q.Axes[0],q.Axes[1]
+   main,e:=fitsPhysicalProduct(q.RowBytes,q.TableRows);if e!=nil{return nil,e}
+   if q.Kind=="BINTABLE"{q.HeapOffset,e=fitsPhysicalInteger(m,"THEAP",true,main);if e!=nil||q.HeapOffset<main||q.HeapOffset>q.LogicalBytes{return fail("heap extent")};q.HeapBytes=q.LogicalBytes-q.HeapOffset}
+  }
+  if e=transfer(q.LogicalBytes,body,full);e!=nil{return nil,e};if e=transfer(padding,pad,full);e!=nil{return nil,e};q.End=pos
+  copy(q.HeaderSHA[:],head.Sum(nil));copy(q.DataSHA[:],body.Sum(nil));copy(q.PaddingSHA[:],pad.Sum(nil));copy(q.FullSHA[:],full.Sum(nil));out.hdus=append(out.hdus,q)
+ }
+ if !bytes.Equal(whole.Sum(nil),sourceSHA[:]){return fail("complete source identity")}
+ return out,nil
+}
+func(v *FITSPhysicalView) HDUs()int{return len(v.hdus)}
+func(v *FITSPhysicalView) Info(i int)(FITSPhysicalHDU,error){
+ if i<0||i>=len(v.hdus){return FITSPhysicalHDU{},fmt.Errorf("FITS physical: HDU index")};q:=v.hdus[i];q.Axes=append([]int64(nil),q.Axes...);return q,nil
+}
+func(v *FITSPhysicalView) ReadRange(ctx context.Context,i int,part string,off,n int64)([]byte,error){
+ v.mu.RLock();defer v.mu.RUnlock()
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if v.closed||i<0||i>=len(v.hdus)||off<0||n<0||n>v.lim.ReadBytes{return nil,fmt.Errorf("FITS physical: range bounds")}
+ q:=v.hdus[i];var start,size int64
+ switch part{case "hdu":start,size=q.HeaderOffset,q.End-q.HeaderOffset;case "header":start,size=q.HeaderOffset,q.DataOffset-q.HeaderOffset;case "data":start,size=q.DataOffset,q.LogicalBytes;case "padding":start,size=q.DataOffset+q.LogicalBytes,q.End-q.DataOffset-q.LogicalBytes;default:return nil,fmt.Errorf("FITS physical: range part")}
+ if off>size||n>size-off{return nil,fmt.Errorf("FITS physical: range extent")}
+ b:=make([]byte,int(n));if n==0{return b,nil};k,e:=v.source.ReadAt(b,start+off);if k!=len(b)||e!=nil&&e!=io.EOF{return nil,fmt.Errorf("FITS physical: range read")};return b,nil
+}
+func(v *FITSPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}

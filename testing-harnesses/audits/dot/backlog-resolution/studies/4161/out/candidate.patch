@@ -1,0 +1,169 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "e90a68dfda7f01afc014f4af4df0bd6baf317b839f9841f7cfb42c41189756ac"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,157 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// DecodeExactMeshoptPostfilter implements a deterministic pointwise KHR
++// meshoptimizer post-filter. Exponential decoding is exact by specification;
++// other filters may permit bounded rounding differences. Every result here
++// must match the independently expected byte digest, or no bytes are exposed.
++func DecodeExactMeshoptPostfilter(ctx context.Context, p []byte, stride int, filter string, expected [32]byte, maxBytes int64) ([]byte, error) {
++	if stride < 4 || stride > 256 || stride%4 != 0 || len(p)%stride != 0 || int64(len(p)) > maxBytes || maxBytes <= 0 || expected == ([32]byte{}) {
++		return nil, fmt.Errorf("meshopt filter: identity or bounds")
++	}
++	out := make([]byte, len(p))
++	if e := meshoptPostfilter(ctx, out, p, stride, filter); e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(out) != expected {
++		return nil, fmt.Errorf("meshopt filter: exact output identity")
++	}
++	return out, nil
++}
++func meshoptPostfilter(ctx context.Context, dst, src []byte, stride int, filter string) error {
++	fail := func(s string) error { return fmt.Errorf("meshopt filter: %s", s) }
++	if stride < 4 || stride > 256 || stride%4 != 0 || len(src)%stride != 0 || len(dst) != len(src) {
++		return fail("source extent")
++	}
++	if filter == "NONE" {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		copy(dst, src)
++		return nil
++	}
++	if filter == "EXPONENTIAL" {
++		for i := 0; i < len(src); i += 4 {
++			if i%16384 == 0 {
++				if e := ctx.Err(); e != nil {
++					return e
++				}
++			}
++			x := int32(binary.LittleEndian.Uint32(src[i:]))
++			exponent := int(x >> 24)
++			mantissa := (x << 8) >> 8
++			if exponent < -100 || exponent > 100 {
++				return fail("exponent outside defined range")
++			}
++			binary.LittleEndian.PutUint32(dst[i:], math.Float32bits(float32(math.Ldexp(float64(mantissa), exponent))))
++		}
++		return ctx.Err()
++	}
++	if filter != "OCTAHEDRAL" && filter != "QUATERNION" && filter != "COLOR" || stride != 4 && stride != 8 || filter == "QUATERNION" && stride != 8 {
++		return fail("filter or stride")
++	}
++	get := func(p []byte, i int, signed bool) int {
++		if stride == 4 {
++			if signed {
++				return int(int8(p[i]))
++			}
++			return int(p[i])
++		}
++		v := binary.LittleEndian.Uint16(p[2*i:])
++		if signed {
++			return int(int16(v))
++		}
++		return int(v)
++	}
++	put := func(p []byte, i int, v int) {
++		if stride == 4 {
++			p[i] = byte(v)
++		} else {
++			binary.LittleEndian.PutUint16(p[2*i:], uint16(v))
++		}
++	}
++	maxSigned, maxUnsigned := 127, 255
++	if stride == 8 {
++		maxSigned, maxUnsigned = 32767, 65535
++	}
++	validOne := func(x, minOne int) bool { return x >= minOne && x <= maxSigned && x&(x+1) == 0 }
++	round := func(v float64, lo, hi int) (int, error) {
++		q := math.Round(v)
++		if math.IsNaN(q) || q < float64(lo) || q > float64(hi) {
++			return 0, fail("decoded component extent")
++		}
++		return int(q), nil
++	}
++	within := func(v, one int) bool { return v >= -one && v <= one }
++	for off := 0; off < len(src); off += stride {
++		if off%16384 == 0 {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++		}
++		p, q := src[off:off+stride], dst[off:off+stride]
++		switch filter {
++		case "OCTAHEDRAL":
++			a, b, one := get(p, 0, true), get(p, 1, true), get(p, 2, true)
++			if !validOne(one, 1) || !within(a, one) || !within(b, one) {
++				return fail("octahedral input")
++			}
++			x, y := float64(a)/float64(one), float64(b)/float64(one)
++			z := 1 - math.Abs(x) - math.Abs(y)
++			t := max(-z, 0)
++			x -= math.Copysign(t, x)
++			y -= math.Copysign(t, y)
++			norm := math.Sqrt(x*x + y*y + z*z)
++			scale := float64(maxSigned) / norm
++			for i, v := range []float64{x, y, z} {
++				n, e := round(v*scale, -maxSigned, maxSigned)
++				if e != nil {
++					return e
++				}
++				put(q, i, n)
++			}
++			put(q, 3, get(p, 3, true))
++		case "QUATERNION":
++			tail := get(p, 3, true)
++			one := tail | 3
++			a, b, c := get(p, 0, true), get(p, 1, true), get(p, 2, true)
++			if !validOne(one, 7) || !within(a, one) || !within(b, one) || !within(c, one) {
++				return fail("quaternion input")
++			}
++			scale := math.Sqrt(0.5) / float64(one)
++			x, y, z := float64(a)*scale, float64(b)*scale, float64(c)*scale
++			w := math.Sqrt(max(0, 1-x*x-y*y-z*z))
++			k := tail & 3
++			for i, v := range []float64{w, x, y, z} {
++				n, e := round(v*32767, -32767, 32767)
++				if e != nil {
++					return e
++				}
++				put(q, (k+i)%4, n)
++			}
++		case "COLOR":
++			y, co, cg, alpha := get(p, 0, false), get(p, 1, true), get(p, 2, true), get(p, 3, false)
++			if alpha == 0 {
++				return fail("color scale")
++			}
++			as := (1 << uint(bits.Len32(uint32(alpha)))) - 1
++			if as > maxUnsigned {
++				return fail("color scale extent")
++			}
++			a := alpha & (as >> 1)
++			a = (a << 1) | (a & 1)
++			for i, v := range []int{y + co - cg, y + cg, y - co - cg, a} {
++				if v < 0 || v > as {
++					return fail("color input extent")
++				}
++				n, e := round(float64(v)*float64(maxUnsigned)/float64(as), 0, maxUnsigned)
++				if e != nil {
++					return e
++				}
++				put(q, i, n)
++			}
++		}
++	}
++	return ctx.Err()
++}

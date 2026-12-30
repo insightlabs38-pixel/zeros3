@@ -1,0 +1,3613 @@
+{
+  "cfitsioVersion": 4.060199737548828,
+  "sources": [
+    {
+      "name": "arange.fits",
+      "size": 8640,
+      "sha": "15cdaf729a2357a87c6cf0ac969cef30cebe830eed7fc66dce67f36246cae648",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 8640,
+          "logical": 3080,
+          "kind": "PRIMARY",
+          "axes": [
+            11,
+            10,
+            7
+          ],
+          "bitpix": 32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d4418b2064a62e3021ae46a091cf3401f129595ed11029d2aee8daa9e546487c",
+          "dataSHA": "75891dcce55ae930e8f0125e551fb48e85c294d8a28b6226e78e465c0f4b193d",
+          "paddingSHA": "81b8d80236765ec92280dd5729f1b38be70fdf825bbab93add3e72888194af5c",
+          "fullSHA": "15cdaf729a2357a87c6cf0ac969cef30cebe830eed7fc66dce67f36246cae648"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 8640,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "ascii.fits",
+      "size": 8640,
+      "sha": "b3d5e79c5cf984d8f22212dab4fa5ef5e46f43c0390b008f4d8374d7f3fe3a42",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "75f928c3c7cb448a803321b28d0d491686c67e497a09908803c3f145b55887b6",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "75f928c3c7cb448a803321b28d0d491686c67e497a09908803c3f145b55887b6"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 80,
+          "kind": "TABLE",
+          "axes": [
+            16,
+            5
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a9c5531e5d2fec897ed636bf3b4d3ff1a774c299d326762abfab26ffba19bb35",
+          "dataSHA": "9df96602dd0b1c7254d97edbba9e97c3da4e024dd72f68ec39a5ebc64af01770",
+          "paddingSHA": "4248dac38de39c79df42d16a182ba1b23d4d922d26ff2bf3ccdec46f14bea8cb",
+          "fullSHA": "265124a7b31b23521af23353a6557782ac0170a9eac09c1bebae660c27db067f"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 1,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "ascii_i4-i20.fits",
+      "size": 8640,
+      "sha": "b9707053bfa20ef2d513dd1894c4a9f970e43dd7d0e229d5fed037e2b1a5dcdd",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 250,
+          "kind": "TABLE",
+          "axes": [
+            50,
+            5
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "59fd9fd90081ed261b1ae5fbaa26d6274d7e6fd9582b71961265125ed1db87b9",
+          "dataSHA": "8604ce5b5d61ef2cbf10b0eef5531f0203c9eaf40ace260975ac01e7eb88a927",
+          "paddingSHA": "6a8d83c2e8ef727d67ebb7774b1b92a1ded1d1a5c645c8b19742efeb28fa5faf",
+          "fullSHA": "a0c7d2ea4c0091eb1dbcbccbd23ccc76e38e6fb6eb2f286ede044c651aef2185"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 1,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "blank.fits",
+      "size": 5760,
+      "sha": "d97919368590c2706f33375c0b39b3787d3f2fb8fbde9f61398707fe4a7f3feb",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 5760,
+          "logical": 8,
+          "kind": "PRIMARY",
+          "axes": [
+            1,
+            1
+          ],
+          "bitpix": 64,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "ee787e4faf5f4bc085d1cc6a2004f2357b8c0522a86c549f1825a1db2dc1e3a7",
+          "dataSHA": "cd04a4754498e06db5a13c5f371f1f04ff6d2470f24aa9bd886540e5dce77f70",
+          "paddingSHA": "19c36509388e414a115515853ae8a64ef2358f664b2b58ed2d29c496afce3b73",
+          "fullSHA": "d97919368590c2706f33375c0b39b3787d3f2fb8fbde9f61398707fe4a7f3feb"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 5760,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "btable.fits",
+      "size": 8640,
+      "sha": "514ef72f6259e56d35a53243bc04523c4d27533a491bd12d7b24bb6a2a2ffe7d",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 108,
+          "kind": "BINTABLE",
+          "axes": [
+            36,
+            3
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "1e1b98584488e1f9df29864be90059a34a4d756f468bfbf61f0767e0f82695f8",
+          "dataSHA": "9999b53c069202ef4f8c8ccbea1b1bf04825db366953a00c3395b05869ab836c",
+          "paddingSHA": "452db5fab03b1995817dd52a1a64bf40b0ac9c9ac4880b715445f72ce4ce45f5",
+          "fullSHA": "6f166d90bd7b7531f98b4c7d8e4061a21e23ad8e9e9823622e58daa5fb554315",
+          "tableRows": 3,
+          "rowBytes": 36,
+          "heapOffset": 108,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "chandra_time.fits",
+      "size": 31680,
+      "sha": "dac07f9c06f24b75542d127a3a6c8fd6a28126a4fe3b733db3985da3651f98d4",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 28800,
+          "end": 31680,
+          "logical": 128,
+          "kind": "BINTABLE",
+          "axes": [
+            64,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "6a5a102b31e284460e5605e2c563b263c50aef9df2001e85233f39690f3e390b",
+          "dataSHA": "50d97f4472862e6075e469f0ca978c7d49e1a552efcf829197da4cf8f201114c",
+          "paddingSHA": "a6cb624bfd5da8ef8d536be06874ca5678cc2fbefa0d04f18732e3433a8d72a5",
+          "fullSHA": "d22e366ae1f82ee9d16c1c30a530c9517ab5ea9fab0a0f312063c9ce04fb98ae",
+          "tableRows": 2,
+          "rowBytes": 64,
+          "heapOffset": 128,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 28800,
+          "end": 31680,
+          "cfitsioType": 2,
+          "dataChecksum": -1,
+          "hduChecksum": -1
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "checksum.fits",
+      "size": 20160,
+      "sha": "80a6eddb9b9a0b62ebc805f5e5c99dc7518c66e20a52669cbded3badb0d130a5",
+      "physical": [
+        {
+          "head": 0,
+          "data": 8640,
+          "end": 11520,
+          "logical": 2400,
+          "kind": "PRIMARY",
+          "axes": [
+            30,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "638fcf85b171c4c5f1b52d3b42f5e6844f0dc63f4ff3924c1e61388f8aaa61ef",
+          "dataSHA": "bd59ee8f74704504e3dc95b5a8e2f6444a2d6debdeddb69a1ff97c0bf0438d92",
+          "paddingSHA": "4b48f21a4b7a02bfbec19ef880a967a02334a3cdcef8ae83de2ef327ba8bc5dd",
+          "fullSHA": "a40ea00d89c5cad7074e3e324c9e52aca371881556c1953ccc38f96b58917b73"
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 20160,
+          "logical": 80,
+          "kind": "BINTABLE",
+          "axes": [
+            16,
+            5
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "f46f54f45c53ae73feb94449b999b85417eaf7071c47e2229acfa1db1ab4a665",
+          "dataSHA": "798e969ac604afa9cece1b54c26e35426ff5c9a60d4627e891d4460065d2dd31",
+          "paddingSHA": "cd99e0d7b38a723658d7bf5eb2e9bb3238a13d62a467a1e7b4608db065cdf744",
+          "fullSHA": "7860bab443f5d8b0d87cc9d87f65acbc22849b89c0fe074f6a973c98d8c0810a",
+          "tableRows": 5,
+          "rowBytes": 16,
+          "heapOffset": 80,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 8640,
+          "end": 11520,
+          "cfitsioType": 0,
+          "dataChecksum": 1,
+          "hduChecksum": 1
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 20160,
+          "cfitsioType": 2,
+          "dataChecksum": 1,
+          "hduChecksum": 1
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "checksum_false.fits",
+      "size": 20160,
+      "sha": "dd05a0919709f92312d1713c8614c51eb4c58c3feaa6fd3969f2e614d5598436",
+      "physical": [
+        {
+          "head": 0,
+          "data": 8640,
+          "end": 11520,
+          "logical": 2400,
+          "kind": "PRIMARY",
+          "axes": [
+            30,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "f913924eca87bd22c3e9c7481c60fa09e30f3316549e6aed8b5945bafe732224",
+          "dataSHA": "bd59ee8f74704504e3dc95b5a8e2f6444a2d6debdeddb69a1ff97c0bf0438d92",
+          "paddingSHA": "4b48f21a4b7a02bfbec19ef880a967a02334a3cdcef8ae83de2ef327ba8bc5dd",
+          "fullSHA": "0a0bd07e2601214e409552e0d2e831e15698a10fa83446e6480601556a57c777"
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 20160,
+          "logical": 80,
+          "kind": "BINTABLE",
+          "axes": [
+            16,
+            5
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "52ede3eb0db7666274a51a36372294968889c7d0e016aad7c74ab22a196c975a",
+          "dataSHA": "798e969ac604afa9cece1b54c26e35426ff5c9a60d4627e891d4460065d2dd31",
+          "paddingSHA": "cd99e0d7b38a723658d7bf5eb2e9bb3238a13d62a467a1e7b4608db065cdf744",
+          "fullSHA": "c60dfe8bfe5641f6c53e9a0e198be1cf29394806b904b9f6a07b6cf6581c3835",
+          "tableRows": 5,
+          "rowBytes": 16,
+          "heapOffset": 80,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 8640,
+          "end": 11520,
+          "cfitsioType": 0,
+          "dataChecksum": -1,
+          "hduChecksum": -1
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 20160,
+          "cfitsioType": 2,
+          "dataChecksum": -1,
+          "hduChecksum": -1
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "comp.fits",
+      "size": 86400,
+      "sha": "bc675bd775cd526ba49e971e5257c302877efcc3aa89a9a893c10f43b0ce525a",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 14400,
+          "end": 86400,
+          "logical": 69296,
+          "kind": "BINTABLE",
+          "axes": [
+            8,
+            300
+          ],
+          "bitpix": 8,
+          "pcount": 66896,
+          "gcount": 1,
+          "groups": false,
+          "zimage": true,
+          "zcmptype": "RICE_1",
+          "headerSHA": "76168040a0748aed0b2ce65ce07e1516a3f5a87e24dc998e12d564a39dda0cf2",
+          "dataSHA": "743e816449ad2f5491c3e72eae03a71b2af454a715f365cf154300a99bbcba79",
+          "paddingSHA": "9dd75789e0f371d50efb6aaf2878d08ccf1374a4189a0941ae6057b11e487c02",
+          "fullSHA": "af9c0f604e822cc829f6052bcb777a080b5dcf6173a54491b4f24c8a86811ac7",
+          "tableRows": 300,
+          "rowBytes": 8,
+          "heapOffset": 2400,
+          "heapBytes": 66896
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 14400,
+          "end": 86400,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "compressed_float_bzero.fits",
+      "size": 8640,
+      "sha": "3c43b44b3f1a8385f70e3ef059d8a4fa70492e034dd0cd2e5733beb9a35e4275",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 12,
+          "kind": "BINTABLE",
+          "axes": [
+            8,
+            1
+          ],
+          "bitpix": 8,
+          "pcount": 4,
+          "gcount": 1,
+          "groups": false,
+          "zimage": true,
+          "zcmptype": "RICE_1",
+          "headerSHA": "14a1ed92479b080d142278b879343d13e4c4aac55af945ccdd0d455f432c2e34",
+          "dataSHA": "e17df3c0de022b78c916a0b199e4f20a14449ea09305e0103f53af8a7a8d39cd",
+          "paddingSHA": "a45a49bf297fcee5d22ee334bd778be9a3749ca40873b36614dd908e2cb3d650",
+          "fullSHA": "deeed9401fbbe0c148ef415e961ac81a0a565be0754d4dc5d2b3ce2f568df9fa",
+          "tableRows": 1,
+          "rowBytes": 8,
+          "heapOffset": 8,
+          "heapBytes": 4
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "compressed_image.fits",
+      "size": 8640,
+      "sha": "dc08d7fd26b8ebda5db7d9fbd3dc889999face95fbe42af6a6f418735d3e04fe",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 140,
+          "kind": "BINTABLE",
+          "axes": [
+            8,
+            10
+          ],
+          "bitpix": 8,
+          "pcount": 60,
+          "gcount": 1,
+          "groups": false,
+          "zimage": true,
+          "zcmptype": "RICE_1",
+          "headerSHA": "6a8db452d686815a8b01d9fc2bd33f69b4dd3de762c66a8a874e24f7654bc092",
+          "dataSHA": "9c6651ae0de0776d0fa75df02097d2b7769a08efce56c67aae69d3f1e278cf5b",
+          "paddingSHA": "d4af2925b3efcd5dfa4a8f371188c517f84e8877132c3bdb981e93551066ab77",
+          "fullSHA": "fcc274e4c53b47da9e16c49765522f9ff5e8931a8800c50a1c58a37e127b97bb",
+          "tableRows": 10,
+          "rowBytes": 8,
+          "heapOffset": 80,
+          "heapBytes": 60
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "double_ext.fits",
+      "size": 11520,
+      "sha": "7ab105b7695dbebd7da0bf430f58527b0da8223ea990460d22593c543f757bfc",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "b40fd72abbdc2263924f6c4df6edfdd745352b0eb00c5941098096b975f66559",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "b40fd72abbdc2263924f6c4df6edfdd745352b0eb00c5941098096b975f66559"
+        },
+        {
+          "head": 2880,
+          "data": 8640,
+          "end": 11520,
+          "logical": 55,
+          "kind": "BINTABLE",
+          "axes": [
+            8,
+            5
+          ],
+          "bitpix": 8,
+          "pcount": 15,
+          "gcount": 1,
+          "groups": false,
+          "zimage": true,
+          "zcmptype": "RICE_1",
+          "headerSHA": "9537bd52aa942248ca49f6277b85c3de0280731118b33100ef1045a4d436d2b3",
+          "dataSHA": "deac88d2e78a702f3cacedecb4f2b268f13356c3096a3f6a4ebb7fa652d17863",
+          "paddingSHA": "306e0e0d6b6b834208db60291b937431cf0c6bba15501b1e181020209c79b07c",
+          "fullSHA": "525235b0ebd9f4f339da6f40909ce7c3fcd5d4985badab3bf0425df1d3b5e1f7",
+          "tableRows": 5,
+          "rowBytes": 8,
+          "heapOffset": 40,
+          "heapBytes": 15
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 8640,
+          "end": 11520,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "fixed-1890.fits",
+      "size": 31680,
+      "sha": "6964192bbd4cc15485c5b13255d58ede22c614b8993c99ba4cd14b092d50cf84",
+      "physical": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 31680,
+          "logical": 20000,
+          "kind": "PRIMARY",
+          "axes": [
+            100,
+            100
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "78007a99a2616f728be87562465e2f37e936e30a6e644223700cc99156f84844",
+          "dataSHA": "6666b5af3e30e27aa1b9e46ed3a1e4d26102332957c40671a282305e62f24d10",
+          "paddingSHA": "b393978842a0fa3d3e1470196f098f473f9678e72463cb65ec4ab5581856c2e4",
+          "fullSHA": "6964192bbd4cc15485c5b13255d58ede22c614b8993c99ba4cd14b092d50cf84"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 31680,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "group.fits",
+      "size": 5760,
+      "sha": "3af2e55b490d442c7d70f78c6fa2777afc7afdb127c841d8818d57d7b1a9ad72",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 5760,
+          "logical": 720,
+          "kind": "PRIMARY",
+          "axes": [
+            0,
+            5,
+            3,
+            1,
+            1
+          ],
+          "bitpix": -32,
+          "pcount": 3,
+          "gcount": 10,
+          "groups": true,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "f05e47ef774ecd39cace9c10a2b6fcfd9b1b4d53d405c80fd84d86ab1be3ca09",
+          "dataSHA": "c29adbed531157566e90909effc31b46d876745158ad509a00b4c5ce777909ef",
+          "paddingSHA": "72642567c6d5dfe031174a2690df4f0be1501921e353d923c934ca7f10e07d79",
+          "fullSHA": "3af2e55b490d442c7d70f78c6fa2777afc7afdb127c841d8818d57d7b1a9ad72"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 5760,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "history_header.fits",
+      "size": 2880,
+      "sha": "d0a46dd89ee18b3ae486ca2ea6499323764700c4f172f28c07460d6091fb4b3f",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d0a46dd89ee18b3ae486ca2ea6499323764700c4f172f28c07460d6091fb4b3f",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "d0a46dd89ee18b3ae486ca2ea6499323764700c4f172f28c07460d6091fb4b3f"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "logical_null.fits",
+      "size": 8640,
+      "sha": "03a032e19128e4600339219ec4003197b222150a2b448ce243af7c8ab43634be",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 3,
+          "kind": "BINTABLE",
+          "axes": [
+            1,
+            3
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "6668bc34b70311fe355f1f39f8837afdc31e0fb3804be8eafc7a4904d8712cd7",
+          "dataSHA": "2aac8db3376eca85ea04a79d4e5269ddc1044a53ff67423015dd82709185423c",
+          "paddingSHA": "f80ea5210d5578686262bb1cc9c4a05ff718fce1053d762b37268c6695c0ee0e",
+          "fullSHA": "3beab212cd02eb50e3304d91cada22e1473ab92c726fa1fbf995380a2ffd817f",
+          "tableRows": 3,
+          "rowBytes": 1,
+          "heapOffset": 3,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "memtest.fits",
+      "size": 31680,
+      "sha": "5c9806eced8315cf7eb3e8d8783b831ef564efdad657c7de83a646bd31d8c9a4",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "31b6af5a447bc39934967e696f6b299b86dac2d431487b3969e3fca2acc755a2",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "31b6af5a447bc39934967e696f6b299b86dac2d431487b3969e3fca2acc755a2"
+        },
+        {
+          "head": 2880,
+          "data": 28800,
+          "end": 31680,
+          "logical": 225,
+          "kind": "BINTABLE",
+          "axes": [
+            225,
+            1
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "47b1da3943fa86eb001d674a76de316d8f9dbbd7f93282b0da62355633a6e0f4",
+          "dataSHA": "a60447d5aab2d7c040e1b053f26ab91503f4a31ec7433632293a261b061d90ac",
+          "paddingSHA": "6280c9960dfbbde35341a129d9c3a1ad61e1476e76d79b04583c98d7326e0dda",
+          "fullSHA": "95ca5f30fc2ce0b85cca1aadcc6f9d832a40738d0e49f979ab436a7c7eaa90ad",
+          "tableRows": 1,
+          "rowBytes": 225,
+          "heapOffset": 225,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 1
+        },
+        {
+          "head": 2880,
+          "data": 28800,
+          "end": 31680,
+          "cfitsioType": 2,
+          "dataChecksum": -1,
+          "hduChecksum": -1
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-DDTSUVDATA.fits",
+      "size": 596160,
+      "sha": "6f35fc35177e1e0e4d8d287e4502f59eaff666fa13d36387ee7b57f42bb06733",
+      "physical": [
+        {
+          "head": 0,
+          "data": 14400,
+          "end": 587520,
+          "logical": 572832,
+          "kind": "PRIMARY",
+          "axes": [
+            0,
+            3,
+            4,
+            1,
+            1,
+            1
+          ],
+          "bitpix": -32,
+          "pcount": 6,
+          "gcount": 7956,
+          "groups": true,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "11e59b11a2c813ce22145e8aaca21947fae81bf085b2f68b5f7ac1bb5d5b8ab6",
+          "dataSHA": "7f561e44a7ea6ce599f72902fee75fb8f37b0b948378641e8782c6820e5cb931",
+          "paddingSHA": "2d5565fb483d8ea4525a7a9229677d1038ad34b6e22c8d5152e1d7f7b9817597",
+          "fullSHA": "c23f86b791fb46d35fa1bbc42f0a345b452858f9187cf22af8fe05d1c555212d"
+        },
+        {
+          "head": 587520,
+          "data": 593280,
+          "end": 596160,
+          "logical": 2184,
+          "kind": "BINTABLE",
+          "axes": [
+            78,
+            28
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d4ccb38d7a5478485e48bd7d2a1fa074616b2f146d29d88b8693f6221e74a14f",
+          "dataSHA": "8ccfa605d05f8286142b3f07d412e2525dea0fecfa8e7ef75e01801e9af2852b",
+          "paddingSHA": "24b3b4b18e7180307565b38eea52868cdb3b08473f758f1f19b842e128ebb633",
+          "fullSHA": "27a0757b59ce6d9c1b170d08ee4099d045e3ca59e08c061252fb8f5f50bdc00e",
+          "tableRows": 28,
+          "rowBytes": 78,
+          "heapOffset": 2184,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 14400,
+          "end": 587520,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 587520,
+          "data": 593280,
+          "end": 596160,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-EUVEngc4151imgx.fits",
+      "size": 4291200,
+      "sha": "fcabcbec0529b51f69332076e742f5762d12905eb3b4d07fb057dbd3f277a266",
+      "physical": [
+        {
+          "head": 0,
+          "data": 5760,
+          "end": 5760,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "17c26592c134b5eff8df2f48e991bedd403d550f918fe2db88eef847ba62346b",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "17c26592c134b5eff8df2f48e991bedd403d550f918fe2db88eef847ba62346b"
+        },
+        {
+          "head": 5760,
+          "data": 14400,
+          "end": 541440,
+          "logical": 524288,
+          "kind": "IMAGE",
+          "axes": [
+            512,
+            512
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a66c8b8053594d1bbbf948ab39253ce940dda359e0ccdc94168d0de56a211953",
+          "dataSHA": "d2db668de439a7aa77582fde9a650311c40e6acb86b3179d3544fa2eb13da49b",
+          "paddingSHA": "a6cb624bfd5da8ef8d536be06874ca5678cc2fbefa0d04f18732e3433a8d72a5",
+          "fullSHA": "0b531fc01f4c7b121410384ebfd25c79d3a485406f152645c1e32c9bbf5d6388"
+        },
+        {
+          "head": 541440,
+          "data": 550080,
+          "end": 1779840,
+          "logical": 1228800,
+          "kind": "IMAGE",
+          "axes": [
+            2048,
+            300
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "7e6d950cf63a50e6a999c4b7b410ce70b4eb5af4339ac089df6a86199a031a4d",
+          "dataSHA": "c8c4687ff58d7e6a4e4a7e4cc425cb1d72062a2c4d4398a3fb52f3ab59ffc5c4",
+          "paddingSHA": "3dc463a76fc170607c07b104c3cb531362ce7d6e10c1a34e0c0f370aeae08ce8",
+          "fullSHA": "483458cdbb15d0ebb216edbd23778417402ad39b4d078f70edc065aac8ff3655"
+        },
+        {
+          "head": 1779840,
+          "data": 1788480,
+          "end": 3018240,
+          "logical": 1228800,
+          "kind": "IMAGE",
+          "axes": [
+            2048,
+            300
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "8d6d79f0eb7fe4f008795fa835d8cbe9850f8a90ccdc41930b33c570ae5c207e",
+          "dataSHA": "cb98166a851a1a2c66dafe53b726c1af9cb7c50f3aa69d8430fb0beffa889323",
+          "paddingSHA": "3dc463a76fc170607c07b104c3cb531362ce7d6e10c1a34e0c0f370aeae08ce8",
+          "fullSHA": "6a46793c69143d673c25769f753e3dafd535402d2bdd8ff98b2e4dcb834a257a"
+        },
+        {
+          "head": 3018240,
+          "data": 3026880,
+          "end": 4256640,
+          "logical": 1228800,
+          "kind": "IMAGE",
+          "axes": [
+            2048,
+            300
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "cfbf3c69d0482a059d6e0d15fa89ecb79ce6ce11f254e2356ac21d437e3da13d",
+          "dataSHA": "1817382d83090d1fc4c1173f10a73208750062e3d625d588450987daa3409291",
+          "paddingSHA": "3dc463a76fc170607c07b104c3cb531362ce7d6e10c1a34e0c0f370aeae08ce8",
+          "fullSHA": "2feac583bd4bc9f6155c0b5b0ee27a18b901b7845fce6c41a6f10993ca9a5ac6"
+        },
+        {
+          "head": 4256640,
+          "data": 4262400,
+          "end": 4265280,
+          "logical": 48,
+          "kind": "BINTABLE",
+          "axes": [
+            16,
+            3
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "632d42b3470f6650b222f01fff96aa520f349fc9085f732de583d3469622279a",
+          "dataSHA": "1ccf330b0052c9dd91cf4f3e98b7fa067435ed413a304643e117e62acbd5503f",
+          "paddingSHA": "8cd1a50718b9a73c9392cb94aea3cea616382f3287f82a16ecf3d9810ecfff76",
+          "fullSHA": "4f1bdde0ed1b203da9e3499ec374fba398f1129722976bd9ec951b1ebc01afa1",
+          "tableRows": 3,
+          "rowBytes": 16,
+          "heapOffset": 48,
+          "heapBytes": 0
+        },
+        {
+          "head": 4265280,
+          "data": 4271040,
+          "end": 4273920,
+          "logical": 40,
+          "kind": "BINTABLE",
+          "axes": [
+            20,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "3aec2ad6e7d68ae83c15523c699bb0462739bdbde4b125e230d4929e571ddcb1",
+          "dataSHA": "e695126b3d92162ca3e75a9e496654350c568abb626ed7b3d40786e117088609",
+          "paddingSHA": "4d57141ae22946cf866bc8118de8093d549eb4188a71cba4a7adacc9590a12b8",
+          "fullSHA": "6971457f92fb20e57829bbb262b8e9b768c3e198db4a16652a13ba5a5b3ef60e",
+          "tableRows": 2,
+          "rowBytes": 20,
+          "heapOffset": 40,
+          "heapBytes": 0
+        },
+        {
+          "head": 4273920,
+          "data": 4279680,
+          "end": 4282560,
+          "logical": 40,
+          "kind": "BINTABLE",
+          "axes": [
+            20,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "bfe5663756e9c1c4fd72ba99ec74d1cc97c6f998cf0d6e0dc37dc81c339ca714",
+          "dataSHA": "bbab4d0452ddb8e70fdeab579707dbc86fc21cb1a3643cbe84fdce6dadce37e0",
+          "paddingSHA": "4d57141ae22946cf866bc8118de8093d549eb4188a71cba4a7adacc9590a12b8",
+          "fullSHA": "fd76576eb5a12b8b890825f8242def1dfd15a04eb1198469273b1af839ba0494",
+          "tableRows": 2,
+          "rowBytes": 20,
+          "heapOffset": 40,
+          "heapBytes": 0
+        },
+        {
+          "head": 4282560,
+          "data": 4288320,
+          "end": 4291200,
+          "logical": 40,
+          "kind": "BINTABLE",
+          "axes": [
+            20,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "90bfe791a2a585481294ad207df6d2a8ed2b61998a05724be41bea9b7cf054d2",
+          "dataSHA": "f4320798fb57197a9dafea7e5e1618325925d394f5f519ea8e48e24bac054db9",
+          "paddingSHA": "4d57141ae22946cf866bc8118de8093d549eb4188a71cba4a7adacc9590a12b8",
+          "fullSHA": "ae7d9fa8998078f60c010890df6a6130cd6ff35263296ba7843f08937a1b14b0",
+          "tableRows": 2,
+          "rowBytes": 20,
+          "heapOffset": 40,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 5760,
+          "end": 5760,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 5760,
+          "data": 14400,
+          "end": 541440,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 541440,
+          "data": 550080,
+          "end": 1779840,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 1779840,
+          "data": 1788480,
+          "end": 3018240,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 3018240,
+          "data": 3026880,
+          "end": 4256640,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 4256640,
+          "data": 4262400,
+          "end": 4265280,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 4265280,
+          "data": 4271040,
+          "end": 4273920,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 4273920,
+          "data": 4279680,
+          "end": 4282560,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 4282560,
+          "data": 4288320,
+          "end": 4291200,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-FGSf64y0106m_a1f.fits",
+      "size": 2540160,
+      "sha": "1aa50edcfb6aff799098cc809acb25906be0d9b47a01ef86392074fcac4f96d6",
+      "physical": [
+        {
+          "head": 0,
+          "data": 20160,
+          "end": 2531520,
+          "logical": 2511264,
+          "kind": "PRIMARY",
+          "axes": [
+            89688,
+            7
+          ],
+          "bitpix": 32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "40ad976ef18d59707f83b0fe700920f2c0032b8e55e0c16a7b500684b65fd9aa",
+          "dataSHA": "bd8d827a82ff3d7cd9cafc40e09168bd2956d5b910558964a30a76ed42e12520",
+          "paddingSHA": "2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4",
+          "fullSHA": "5ed19c9c2675511bb50dfeaa2ff1298a326c302e56e289bc70524f375d4f29f8"
+        },
+        {
+          "head": 2531520,
+          "data": 2537280,
+          "end": 2540160,
+          "logical": 693,
+          "kind": "TABLE",
+          "axes": [
+            99,
+            7
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "10770650d8f84de5089d6914722ac203280776de57224a747f80f930bcf6d705",
+          "dataSHA": "03f815dc593d6eac9b6941846a0fe34fb9d94064ecfeb884940caab7db0f492d",
+          "paddingSHA": "51138ca16d0b39e9982f58430367c9e9a3c0c829bd8333b65b0d3b611ce1378b",
+          "fullSHA": "f919f87df325be54f1c2241f623162814d80730709c37b5269d9a49c6ade2e26"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 20160,
+          "end": 2531520,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2531520,
+          "data": 2537280,
+          "end": 2540160,
+          "cfitsioType": 1,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-FOCx38i0101t_c0f.fits",
+      "size": 4219200,
+      "sha": "d081bed087713992a2025f80eda5b7825e088e705e9366926837830adb0fda9a",
+      "physical": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 4207680,
+          "logical": 4194304,
+          "kind": "PRIMARY",
+          "axes": [
+            1024,
+            1024
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "ae2579183ce300df684de78f4daf788f0eb364872a5d3f2203c147ab74f80908",
+          "dataSHA": "bbae6782a467119eff794a8b2ff009b77a568b7d07ae71d35c57ce6b92deda8d",
+          "paddingSHA": "8df33479f953d7860ad0f279a610303ff12bfca57a8610d3adda43663809f34b",
+          "fullSHA": "4f34ef691f738e77ccc3e49255b5bbea821a77406520ad83e4b74cc5dfc29fa3"
+        },
+        {
+          "head": 4207680,
+          "data": 4216320,
+          "end": 4219200,
+          "logical": 312,
+          "kind": "TABLE",
+          "axes": [
+            312,
+            1
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "189e320d6319d988c8123c5032140c7dbd11a3d2e0a5dfeffa107836d45b41b3",
+          "dataSHA": "19b5b786c0c96dac875e8b53efe93029f9e8963008dd7eacf72b5dc9052c67e6",
+          "paddingSHA": "a3a97f036819e04741f2017e8071402ff2b9ba9db0aa73ca534caf5d60c34394",
+          "fullSHA": "34662db1e6b59e8466fc4c4933dfe1a4d2faecfb327ef8ae4c1f19efa96a8401"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 4207680,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 4207680,
+          "data": 4216320,
+          "end": 4219200,
+          "cfitsioType": 1,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-FOSy19g0309t_c2f.fits",
+      "size": 43200,
+      "sha": "059710c4f988f6319e0146f932a68a0ec6ba09d82293b978a294da0c58281086",
+      "physical": [
+        {
+          "head": 0,
+          "data": 14400,
+          "end": 31680,
+          "logical": 16512,
+          "kind": "PRIMARY",
+          "axes": [
+            2064,
+            2
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "34a42a32044228e0fa8e08be1ff1ba8ae6ec4b5c8f82b485e2c3d575f6507173",
+          "dataSHA": "cd71394e2088ffa8bd4aa6d31fd0a487ee12f2a5fefdd53db45915db5c7f47e6",
+          "paddingSHA": "ef115a0e0c15cdc41958ca46b5b14b456115f4baec5e3ca68599d2a8f435e3b8",
+          "fullSHA": "3709cfd59dc6b6d46dd22875b2b2143e742f97f8649155e554b1212e64c994fb"
+        },
+        {
+          "head": 31680,
+          "data": 40320,
+          "end": 43200,
+          "logical": 672,
+          "kind": "TABLE",
+          "axes": [
+            336,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "16c5a064f11992c44786b78f570344a7ba6193b2b085400ff00f9ed34d00e88c",
+          "dataSHA": "40e51470191719c6e0f28b78fcef0f8cfc49882c4d5d3676032412a1e9925a2b",
+          "paddingSHA": "12b3abf843dd1055b6abb941fc02301efeb9e426a63241c3c13292997531ccfd",
+          "fullSHA": "4a3122805c88dec20a33464d40cf0cedc7dfec78348ddf3a1aca2349b4ee1607"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 14400,
+          "end": 31680,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 31680,
+          "data": 40320,
+          "end": 43200,
+          "cfitsioType": 1,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-HRSz0yd020fm_c2f.fits",
+      "size": 69120,
+      "sha": "d2b4bbc0f8bdf2f27ccb1c23b7e48ebb4293f506949bdb98963105adbc13ef08",
+      "physical": [
+        {
+          "head": 0,
+          "data": 20160,
+          "end": 54720,
+          "logical": 32000,
+          "kind": "PRIMARY",
+          "axes": [
+            2000,
+            4
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "c9cc45b4f8971a7053c12a2e08f0f4558351495110b71d854679d6025cb37262",
+          "dataSHA": "065d8b77371401206186a83dc43cf1519a1107eaa444664f19a40097d49fc4aa",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "2c79d4e5376c787beadf3a7214879d35e2f33617da71769994201d341e519882"
+        },
+        {
+          "head": 54720,
+          "data": 66240,
+          "end": 69120,
+          "logical": 1648,
+          "kind": "TABLE",
+          "axes": [
+            412,
+            4
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "991c90740e188c77c1f4aa81fee5ab438ed61d1f6e85484182828675446abccc",
+          "dataSHA": "2d2098031210869f2f6df1f4443c912d60dc838ac4c32005fa95b78803f7af09",
+          "paddingSHA": "fcddd21cfc5721c5896d58aa526e9d5851c95f551c94cbbfeb36045fee0d50e2",
+          "fullSHA": "a13768dbecfda90f0b1170f1da8fb4a15365780307f02352c1e25bcffc8cc8a1"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 20160,
+          "end": 54720,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 54720,
+          "data": 66240,
+          "end": 69120,
+          "cfitsioType": 1,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-IUElwp25637mxlo.fits",
+      "size": 48960,
+      "sha": "a1b604f9055035d46c5b95ca8ce0dd45b733b22bd3d772242a1aabf1b8f6517c",
+      "physical": [
+        {
+          "head": 0,
+          "data": 28800,
+          "end": 28800,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "0942aa33d7d941dbbe49ba459f408a8afa313410adb801f2f7ab219caceb13c5",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "0942aa33d7d941dbbe49ba459f408a8afa313410adb801f2f7ab219caceb13c5"
+        },
+        {
+          "head": 28800,
+          "data": 34560,
+          "end": 48960,
+          "logical": 11535,
+          "kind": "BINTABLE",
+          "axes": [
+            11535,
+            1
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a0288b70aa3cfde4ecf21a04b7e77ad41ef603c4c28c01959f7cf3422cc89fe6",
+          "dataSHA": "3d6b7d33d7f461839ac6a3dcdd17eb5249177aaef3b5932dd754193eeae22253",
+          "paddingSHA": "0d17a58a5b344f4f942ea66fa834b34c4f113cba35c8217f1065e341db5fb07e",
+          "fullSHA": "1620fdabed7b68fa3ae04442b88d1809acbefd06e3dfc4f09fddb7e153d50fe6",
+          "tableRows": 1,
+          "rowBytes": 11535,
+          "heapOffset": 11535,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 28800,
+          "end": 28800,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 28800,
+          "data": 34560,
+          "end": 48960,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-NICMOSn4hk12010_mos.fits",
+      "size": 1198080,
+      "sha": "c1c1652945cc2bff4a912d7393e15d9afc0cd3ff1de097591405ad7c9e7895d2",
+      "physical": [
+        {
+          "head": 0,
+          "data": 20160,
+          "end": 20160,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "3f3210d3eca6a30e2c0125705633d70fcdcc92bd8d829875cebdf19a9dc6dec9",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "3f3210d3eca6a30e2c0125705633d70fcdcc92bd8d829875cebdf19a9dc6dec9"
+        },
+        {
+          "head": 20160,
+          "data": 31680,
+          "end": 316800,
+          "logical": 284040,
+          "kind": "IMAGE",
+          "axes": [
+            270,
+            263
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "5afe5a12deda4a5b91264fde0cd6ef3fc02f836681c42ca8cf0e547f6d661bda",
+          "dataSHA": "fdfe3c4485e4d8c5fe023ea2ca4464be9f95b8450213132491cd911b688f983f",
+          "paddingSHA": "d20d5d685a1fdb28a974551a0c8c0eed3f75410cf9055957b7a3a9790fc2e06a",
+          "fullSHA": "0b32e46b6b3bbb26d315c45bdec0307b7c4fc5712f34f0f79787ad82c47919b4"
+        },
+        {
+          "head": 316800,
+          "data": 322560,
+          "end": 607680,
+          "logical": 284040,
+          "kind": "IMAGE",
+          "axes": [
+            270,
+            263
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "64e2118b651cdb6742d11cc56c17362396eebd4485608e062bd4ecb53040b7fb",
+          "dataSHA": "4cfd55590cd152cf8bf9c083e844ac9ea46f009a60492a1c00c44b1c648f4d38",
+          "paddingSHA": "d20d5d685a1fdb28a974551a0c8c0eed3f75410cf9055957b7a3a9790fc2e06a",
+          "fullSHA": "7c45b1b90fe2e4a846d658592c2cd5f89b57bfd8712e56ab9291e876b6db26fd"
+        },
+        {
+          "head": 607680,
+          "data": 613440,
+          "end": 757440,
+          "logical": 142020,
+          "kind": "IMAGE",
+          "axes": [
+            270,
+            263
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a68e59daaae88a8787c9d6ee42aba29c778c5fd7cea5ea9da505cbfd4e72d45b",
+          "dataSHA": "0ef57504f36ee5a09307d82b82c91df801c78ab5d9bdf05e2a017577ce366d05",
+          "paddingSHA": "6fcac8badcc4ec50bdb6530a4ec7954150af079801a305d8534d6370c07201d8",
+          "fullSHA": "736b13279796b621f1a7230eb31f1e39a12a225d8395ab5f435fe613617ef7a5"
+        },
+        {
+          "head": 757440,
+          "data": 763200,
+          "end": 907200,
+          "logical": 142020,
+          "kind": "IMAGE",
+          "axes": [
+            270,
+            263
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "83ca85998ab3581fb66303d2f7b99a0d428f6f9d71417b662f42fb068a11f8b1",
+          "dataSHA": "d0b8c50c7c73c18c779fc07e2b52c4e1bda954989fabb23177ed550060ad7b1b",
+          "paddingSHA": "6fcac8badcc4ec50bdb6530a4ec7954150af079801a305d8534d6370c07201d8",
+          "fullSHA": "b0f12eb8464d49949374aecce24f42d61dc49d10efe5ad745ebcc3b02b17344d"
+        },
+        {
+          "head": 907200,
+          "data": 912960,
+          "end": 1198080,
+          "logical": 284040,
+          "kind": "IMAGE",
+          "axes": [
+            270,
+            263
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d885d0210b0c1a588e0ca3526346f402690e7761d1094661f780623563383690",
+          "dataSHA": "5bb757356d0ceb4925fca069453eb733ce334b1fd8795c63cd648b829898d390",
+          "paddingSHA": "d20d5d685a1fdb28a974551a0c8c0eed3f75410cf9055957b7a3a9790fc2e06a",
+          "fullSHA": "d9bd00c7993d7d0cddd60e7a35346871ee74a38dfd7c5ddfc624ddc0b077b86d"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 20160,
+          "end": 20160,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 20160,
+          "data": 31680,
+          "end": 316800,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 316800,
+          "data": 322560,
+          "end": 607680,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 607680,
+          "data": 613440,
+          "end": 757440,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 757440,
+          "data": 763200,
+          "end": 907200,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 907200,
+          "data": 912960,
+          "end": 1198080,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-UITfuv2582gc.fits",
+      "size": 538560,
+      "sha": "facfd18c66debeb36f31f98d91440a4df9f2f79044ca788412f6453d2dd29826",
+      "physical": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 538560,
+          "logical": 524288,
+          "kind": "PRIMARY",
+          "axes": [
+            512,
+            512
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "fd331aca03146c6dd1652431849171303aa2a209979935c1920a3d9d46c1422d",
+          "dataSHA": "dc9ab88d6da47c5cdd232e63a0d28033b1ec0ccb996817b9f0fa22959a011294",
+          "paddingSHA": "a6cb624bfd5da8ef8d536be06874ca5678cc2fbefa0d04f18732e3433a8d72a5",
+          "fullSHA": "facfd18c66debeb36f31f98d91440a4df9f2f79044ca788412f6453d2dd29826"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 538560,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-WFPC2ASSNu5780205bx.fits",
+      "size": 63360,
+      "sha": "9851bc2bf9a42008ea606ec532d04900b60865daaff2f233e5c8565dac56ad5f",
+      "physical": [
+        {
+          "head": 0,
+          "data": 23040,
+          "end": 63360,
+          "logical": 40000,
+          "kind": "PRIMARY",
+          "axes": [
+            100,
+            100
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "7a0a3ea616476d05402104bd230b8a9137c21c3613016a3c5bc1ebc4ceb8ce11",
+          "dataSHA": "5c4e951b66443c4692a7426df89448ec9aa218f9fa15d63e5e782b1369b7158f",
+          "paddingSHA": "7b6436b0c98f62380866d9432c2af0ee08ce16a171bda6951aecd95ee1307d61",
+          "fullSHA": "9851bc2bf9a42008ea606ec532d04900b60865daaff2f233e5c8565dac56ad5f"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 23040,
+          "end": 63360,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "nasa-WFPC2u5780205r_c0fx.fits",
+      "size": 699840,
+      "sha": "da7c0f1b6643850856cba100e9b3e8db76b80e91583eb088635c416a2b4161b3",
+      "physical": [
+        {
+          "head": 0,
+          "data": 23040,
+          "end": 665280,
+          "logical": 640000,
+          "kind": "PRIMARY",
+          "axes": [
+            200,
+            200,
+            4
+          ],
+          "bitpix": -32,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d21355be29aac447a472cb274c4dee9759c84a9d90dcdec962e553e9e181e2d8",
+          "dataSHA": "541299db09148a14f5a26f46fc8129a2dae640f696273b522f4f953ad793e488",
+          "paddingSHA": "2f7eaacf490839d9c603736149286272aea4df46c0daf58f0c70062041c68230",
+          "fullSHA": "07bafc188b84812afe2524750add6d07a0bafe68cd18ecc4158c57fd2e3a0777"
+        },
+        {
+          "head": 665280,
+          "data": 694080,
+          "end": 699840,
+          "logical": 3184,
+          "kind": "TABLE",
+          "axes": [
+            796,
+            4
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "52dfd869ef1f17a682627a97cf5c57a9c1d973afb6f55773c6aa49edf3cd4027",
+          "dataSHA": "eeb79dbece22f7178d25b1a5fbaaa65c1114ff771211efc84ae42d99425c4ec5",
+          "paddingSHA": "e9d11de41dee57432990e921b78a87862eae9cb46f976cbe4a6fcf7e929dfee0",
+          "fullSHA": "216204437eb8c4f0a1ca209cb51ad586bed36dd5b7cffb7e4b1c00307bef2522"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 23040,
+          "end": 665280,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 665280,
+          "data": 694080,
+          "end": 699840,
+          "cfitsioType": 1,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "o4sp040b0_raw.fits",
+      "size": 74880,
+      "sha": "db9e48493b226276064fe1d33f1c60025ed466aa74516572f20717d28f70185b",
+      "physical": [
+        {
+          "head": 0,
+          "data": 17280,
+          "end": 17280,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a77033d710ffcded5660bc507ea34981aaad85a0514aa2098ca838a919c97bf6",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "a77033d710ffcded5660bc507ea34981aaad85a0514aa2098ca838a919c97bf6"
+        },
+        {
+          "head": 17280,
+          "data": 28800,
+          "end": 34560,
+          "logical": 5456,
+          "kind": "IMAGE",
+          "axes": [
+            62,
+            44
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "2ffa77f6b961c35d5297356abddf0bb63e79f1e2101dd6ac1f1848f23b194c6c",
+          "dataSHA": "dca635cc2232c358a5898cb1992bfb8f1f03b320940de239bef807884cd23b8e",
+          "paddingSHA": "e2fc162ed9124452d23c85e81d60a0c228f414c3214a5de635737e25fbd29ac1",
+          "fullSHA": "e641cbd7c18d4674fbb0276f6353123b6d33eecc27c38f61952fa9f2127075c3"
+        },
+        {
+          "head": 34560,
+          "data": 40320,
+          "end": 40320,
+          "logical": 0,
+          "kind": "IMAGE",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "79fd7bd64111cd1a90bdb633f5de110b604bb4a4bc079b0e4453a6e64c119b24",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "79fd7bd64111cd1a90bdb633f5de110b604bb4a4bc079b0e4453a6e64c119b24"
+        },
+        {
+          "head": 40320,
+          "data": 46080,
+          "end": 46080,
+          "logical": 0,
+          "kind": "IMAGE",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "fb0df50eb24ef4b3046abffcd8ba5764578f7dfd5e608e446b27f7698659c3b4",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "fb0df50eb24ef4b3046abffcd8ba5764578f7dfd5e608e446b27f7698659c3b4"
+        },
+        {
+          "head": 46080,
+          "data": 57600,
+          "end": 63360,
+          "logical": 5456,
+          "kind": "IMAGE",
+          "axes": [
+            62,
+            44
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "2df5d2b1d44837cfbbbbb7cefe7ad6518e8bcf13166c5c0dd80a3fd9023990f2",
+          "dataSHA": "80efb594cf61f2f5c61f1fae5e6abc07220a9357b0073e0f827e569e5d91fff5",
+          "paddingSHA": "e2fc162ed9124452d23c85e81d60a0c228f414c3214a5de635737e25fbd29ac1",
+          "fullSHA": "786380b94a3d3c370d533f0dd110a126f7acd2f8d35ac08a09691713c7cd7b2a"
+        },
+        {
+          "head": 63360,
+          "data": 69120,
+          "end": 69120,
+          "logical": 0,
+          "kind": "IMAGE",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "78a9a17cced60eb9f64ec0d7c784145e401807243b0fde7f091e5208a2d48111",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "78a9a17cced60eb9f64ec0d7c784145e401807243b0fde7f091e5208a2d48111"
+        },
+        {
+          "head": 69120,
+          "data": 74880,
+          "end": 74880,
+          "logical": 0,
+          "kind": "IMAGE",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "e5e33f51441c1aa59c3813372290f3f3be6d390a2b05eddcd061718ea86f03c2",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "e5e33f51441c1aa59c3813372290f3f3be6d390a2b05eddcd061718ea86f03c2"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 17280,
+          "end": 17280,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 17280,
+          "data": 28800,
+          "end": 34560,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 34560,
+          "data": 40320,
+          "end": 40320,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 40320,
+          "data": 46080,
+          "end": 46080,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 46080,
+          "data": 57600,
+          "end": 63360,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 63360,
+          "data": 69120,
+          "end": 69120,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 69120,
+          "data": 74880,
+          "end": 74880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "random_groups.fits",
+      "size": 20160,
+      "sha": "04c74ec21087d37dc83e1064117af62a79fce93d6c45016233676d0479b7e13f",
+      "physical": [
+        {
+          "head": 0,
+          "data": 14400,
+          "end": 20160,
+          "logical": 4668,
+          "kind": "PRIMARY",
+          "axes": [
+            0,
+            3,
+            1,
+            128,
+            1,
+            1
+          ],
+          "bitpix": -32,
+          "pcount": 5,
+          "gcount": 3,
+          "groups": true,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d02e81e391a42ddcad57cfe16f039745436028c12354b9c82c717688526e58f5",
+          "dataSHA": "4897930f5f698c1904738917774de12f6d97d6a92170b7b416d6a82bfad19bd7",
+          "paddingSHA": "f7ec4d08c90f5b50f1f30152df1641a2e411b8714623dee9004a813246261d0f",
+          "fullSHA": "04c74ec21087d37dc83e1064117af62a79fce93d6c45016233676d0479b7e13f"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 14400,
+          "end": 20160,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "scale.fits",
+      "size": 8640,
+      "sha": "d15ed0e1587df5bfc2792eed245e8e7be3e90d402b01a640c37a78fa4303982d",
+      "physical": [
+        {
+          "head": 0,
+          "data": 5760,
+          "end": 8640,
+          "logical": 840,
+          "kind": "PRIMARY",
+          "axes": [
+            20,
+            21
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "0ff1277731f726d68ae1765f23ae9d3e8941ca3d795f10b37a655760892434a3",
+          "dataSHA": "728aefc472632853e314356d17a36b52ac5799645e532c5abfa4883e07655d81",
+          "paddingSHA": "2c2bc349e0bcde11b38485c903432d1ddaaf0b4a89fa70444a3a3da1e85d5db0",
+          "fullSHA": "d15ed0e1587df5bfc2792eed245e8e7be3e90d402b01a640c37a78fa4303982d"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "stddata.fits",
+      "size": 23040,
+      "sha": "d9376816e24305447b7a2a34631f23be47aa00409150dee9a5f5080ec21b1a08",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "49be00c4347f108da5501fdbea1f93268a0bf0a54920d9a143535c06b77db011",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "49be00c4347f108da5501fdbea1f93268a0bf0a54920d9a143535c06b77db011"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 54,
+          "kind": "BINTABLE",
+          "axes": [
+            54,
+            1
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "0137f5e2f6623c567e6d32b2087416f3897f1d1b9608ae30dea7a9a41039eb0f",
+          "dataSHA": "d1628faace5f8c6399dcbe3cfc6ac3688e4e9c7b0f691492ecb57556bf287d6a",
+          "paddingSHA": "2eac7bbb7f077858b8c0a204d20610ff048c0d3fa011b5136aef246331456387",
+          "fullSHA": "e1bc690c8c6ecb30b4f23c00ca4d4e09f057c3cf90b69e551bc7cefc8f5fdd22",
+          "tableRows": 1,
+          "rowBytes": 54,
+          "heapOffset": 54,
+          "heapBytes": 0
+        },
+        {
+          "head": 8640,
+          "data": 20160,
+          "end": 23040,
+          "logical": 2485,
+          "kind": "BINTABLE",
+          "axes": [
+            497,
+            5
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "1c4b8970862ce781ca1da2e84940196f1fd5a9ac5a7f160483c34ffb397f4925",
+          "dataSHA": "1aff7671b28a76e899f7094f8ff52b51aaf7f408025676421f11004ad4036446",
+          "paddingSHA": "66d5f66c7b45782e3d7adc07c86ea260765c24e1d83c71af009a4dd9e1eef3e5",
+          "fullSHA": "72257745d5de1d9a615fbf3c85e04941477524db7631bfb72d70e601b20cfad3",
+          "tableRows": 5,
+          "rowBytes": 497,
+          "heapOffset": 2485,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 8640,
+          "data": 20160,
+          "end": 23040,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "table.fits",
+      "size": 8640,
+      "sha": "e86bdde505efc0feb46fd32e2421b8e6fa67b1dd9639b249dd0093cb514c5cca",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 72,
+          "kind": "BINTABLE",
+          "axes": [
+            24,
+            3
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "bce9b4392b65cd2663cb784c1e5b6008161204c0d6bff7bab45311ef52b8fe90",
+          "dataSHA": "30d1e950290751863c1b92e2c84132081e353520b98bfc825465ecb9dd9c9ae5",
+          "paddingSHA": "bda87c72074a1f40760aea91e8e5c47763d8b9c50da47225222941badfe28a88",
+          "fullSHA": "b2308ad574deee780cac204cf28c85b993c100852356c7ecf2a0d8497d104afc",
+          "tableRows": 3,
+          "rowBytes": 24,
+          "heapOffset": 72,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "tb.fits",
+      "size": 8640,
+      "sha": "e1891a5453af2ccca16a1a3d83c96785ea628fc659a453df84c90d8539c9f0a7",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "574e1bb46409adf7a405c67b90cd433b074e8e287c0741481782097c7c1732ac",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "574e1bb46409adf7a405c67b90cd433b074e8e287c0741481782097c7c1732ac"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 24,
+          "kind": "BINTABLE",
+          "axes": [
+            12,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "8615fa656abfdc3a205739e8c49555ba30b01e0de135586f27c5d8552cbec97f",
+          "dataSHA": "d4df0984802880fa7309be6f57da181765b795eb103ba97a909e72c1f4e88a8e",
+          "paddingSHA": "f4dd006da073488d6445bcf60664d290d299b33eebd3ef7734c5da0eb4e2ddb1",
+          "fullSHA": "89cd808b98dba027d195998380172d7fa6089b49d7c38ff750b7bf4543f16b6c",
+          "tableRows": 2,
+          "rowBytes": 12,
+          "heapOffset": 24,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "tdim.fits",
+      "size": 8640,
+      "sha": "40e855197a40526324d9a9d38dcb9ca0dcf9e3863a9d8870c6e6e0bddc204810",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 72,
+          "kind": "BINTABLE",
+          "axes": [
+            24,
+            3
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "9890b677ef7ef39973901d02686c37fa0a4cc7931ba91c7d92b8fef6d1759ccb",
+          "dataSHA": "30d1e950290751863c1b92e2c84132081e353520b98bfc825465ecb9dd9c9ae5",
+          "paddingSHA": "bda87c72074a1f40760aea91e8e5c47763d8b9c50da47225222941badfe28a88",
+          "fullSHA": "b09672533f11997e1cee7bdf056af60086e802a819814db4471d13d8d4378071",
+          "tableRows": 3,
+          "rowBytes": 24,
+          "heapOffset": 72,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "test0.fits",
+      "size": 57600,
+      "sha": "ea06ee30b28f1ea2e8ca62c5289756763b7f41356d7fa3291dbc346e2ed34e94",
+      "physical": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 11520,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "7f1de901bd52aad47874c7ea45de135ae51efa90b4f941e4ccf671d8e8427cec",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "7f1de901bd52aad47874c7ea45de135ae51efa90b4f941e4ccf671d8e8427cec"
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 23040,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "3bc09a6381a5e04b124057e356d1689dd1a2fde9027b25383064457ba69d45ae",
+          "dataSHA": "e1cbc7f765ab7fe39107621b6b1b4c44a2d31cb8a34a6c9e41ecaa9a7c718689",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "1ee8884486f7e1bafee6f83f397ded6a66df5eda301c6569905acd3561f109bf"
+        },
+        {
+          "head": 23040,
+          "data": 28800,
+          "end": 34560,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a25959282b95fed3f84b1f6650895c10c6dccefe99f19c6468af966abb8b1e90",
+          "dataSHA": "104c54464c1aa7976005832597e7cc1c268e0ef79b244f9ba4486d922511ecb9",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "e1186e31b528285549f780c242e0ace9589232bf776b70124482f248365f53d5"
+        },
+        {
+          "head": 34560,
+          "data": 40320,
+          "end": 46080,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "57f1efd9111096d6bc0965b28133c566d9dd7703b389fea1528624662bfd9dca",
+          "dataSHA": "8652d7b5feb265d452ca071f54720c3fc7e763f76d38b8e5af88d678112a4ac1",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "490c54238b7d6d989c65d5f102ef400bc46a7f97f6f0fa25413d3dec87eef1a9"
+        },
+        {
+          "head": 46080,
+          "data": 51840,
+          "end": 57600,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "159e1cbca5a4012a63cd6b8672db34305d4c28511769a0120d3cb2410de77003",
+          "dataSHA": "848b13368436ac339bccd5abd5924c4754d7089781846e888e7468445064170c",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "0f4344218e68021b102e091658bc799329e9ae2679b2f962a6562cfd4f571b51"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 11520,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 23040,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 23040,
+          "data": 28800,
+          "end": 34560,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 34560,
+          "data": 40320,
+          "end": 46080,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 46080,
+          "data": 51840,
+          "end": 57600,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "test1.fits",
+      "size": 57600,
+      "sha": "1af24791a359f8a7dc03f7cb4e445a3429af0cf8dfc3a313c944fdc1ad4e93ae",
+      "physical": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 11520,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "cbc00593ee31c9a3f30c70d7cb454f42eeb31e8e8737224a72c882bf458bfb92",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "cbc00593ee31c9a3f30c70d7cb454f42eeb31e8e8737224a72c882bf458bfb92"
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 23040,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "3bc09a6381a5e04b124057e356d1689dd1a2fde9027b25383064457ba69d45ae",
+          "dataSHA": "e1cbc7f765ab7fe39107621b6b1b4c44a2d31cb8a34a6c9e41ecaa9a7c718689",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "1ee8884486f7e1bafee6f83f397ded6a66df5eda301c6569905acd3561f109bf"
+        },
+        {
+          "head": 23040,
+          "data": 28800,
+          "end": 34560,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a25959282b95fed3f84b1f6650895c10c6dccefe99f19c6468af966abb8b1e90",
+          "dataSHA": "104c54464c1aa7976005832597e7cc1c268e0ef79b244f9ba4486d922511ecb9",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "e1186e31b528285549f780c242e0ace9589232bf776b70124482f248365f53d5"
+        },
+        {
+          "head": 34560,
+          "data": 40320,
+          "end": 46080,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "57f1efd9111096d6bc0965b28133c566d9dd7703b389fea1528624662bfd9dca",
+          "dataSHA": "8652d7b5feb265d452ca071f54720c3fc7e763f76d38b8e5af88d678112a4ac1",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "490c54238b7d6d989c65d5f102ef400bc46a7f97f6f0fa25413d3dec87eef1a9"
+        },
+        {
+          "head": 46080,
+          "data": 51840,
+          "end": 57600,
+          "logical": 3200,
+          "kind": "IMAGE",
+          "axes": [
+            40,
+            40
+          ],
+          "bitpix": 16,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "159e1cbca5a4012a63cd6b8672db34305d4c28511769a0120d3cb2410de77003",
+          "dataSHA": "848b13368436ac339bccd5abd5924c4754d7089781846e888e7468445064170c",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "0f4344218e68021b102e091658bc799329e9ae2679b2f962a6562cfd4f571b51"
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 11520,
+          "end": 11520,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 23040,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 23040,
+          "data": 28800,
+          "end": 34560,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 34560,
+          "data": 40320,
+          "end": 46080,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 46080,
+          "data": 51840,
+          "end": 57600,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "theap-gap.fits",
+      "size": 20160,
+      "sha": "9c5ce6cc71decaa812b666998ca1ce66aab73a25373a3667f3b30cca16b4d4d9",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "87eeb2e88010f2b194140fc42052d2bd96d50bf43271763ee377651987b763ef",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "87eeb2e88010f2b194140fc42052d2bd96d50bf43271763ee377651987b763ef"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 20160,
+          "logical": 13624,
+          "kind": "BINTABLE",
+          "axes": [
+            12,
+            500
+          ],
+          "bitpix": 8,
+          "pcount": 7624,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "f468d8bf744229175e103f347d4964704c1a2b8dbde08753bdc5609e5a213a2c",
+          "dataSHA": "8dc42f3ca38d1794f0f10f230f4edeeac6e01b7b138ea44116a4bd470921df0f",
+          "paddingSHA": "508f5ba745944e982367cdbcd6a240acc7f895583df43b519b7d6745f5d86f7b",
+          "fullSHA": "9c19109f4c53a3671fe7515e5c2b6f328035ae67ca1d1edfa8099eedc8e05bca",
+          "tableRows": 500,
+          "rowBytes": 12,
+          "heapOffset": 8640,
+          "heapBytes": 4984
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 23040,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": false,
+      "error": ""
+    },
+    {
+      "name": "variable_length_table.fits",
+      "size": 8640,
+      "sha": "65a9cc199ff6c9918e97ebbfe6954a59f70cab472d2f134960a89575023e94ed",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 34,
+          "kind": "BINTABLE",
+          "axes": [
+            12,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 10,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "0da0ff0328aa22b80df07894aaf24b001fcb1cf82221d24ffae610f68c3d21c8",
+          "dataSHA": "3c0506416a564640d3879a960ec1a6642f801294de6c9521c5feb5eea993e4f1",
+          "paddingSHA": "63aaee263b545ff976ff1d49c004fd13481f30027f8304f94562142333724d31",
+          "fullSHA": "5a5bd983277fb93a6ac1e5939cbf8a73285fb057891c5b6ca026192e03d4eee5",
+          "tableRows": 2,
+          "rowBytes": 12,
+          "heapOffset": 24,
+          "heapBytes": 10
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "verify.fits",
+      "size": 2880,
+      "sha": "a63e363f33ef3c74eeef89b22380e3cf22f29cd53db7c6aaf3697746a73d5fe5",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "a63e363f33ef3c74eeef89b22380e3cf22f29cd53db7c6aaf3697746a73d5fe5",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "a63e363f33ef3c74eeef89b22380e3cf22f29cd53db7c6aaf3697746a73d5fe5"
+        }
+      ],
+      "cfitsio": null,
+      "cfitsioStatus": 222,
+      "exactPhysical": false,
+      "error": ""
+    },
+    {
+      "name": "vla_logical_all_zero.fits",
+      "size": 8640,
+      "sha": "92a0a9a726e86cd1f9b45d7e41cb1239525bf3481f521f3f30662b7a34fc6f15",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 21,
+          "kind": "BINTABLE",
+          "axes": [
+            8,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 5,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d8986644c656880d2edc9958c42e96f075e9375ce0f2f535158310e29ffafee3",
+          "dataSHA": "33189ae772faaf0811281a59354e51447d000366e5520ce87d10da3f99c5af77",
+          "paddingSHA": "a139e2258b18f07c88d77f79311748457a73a9e67c3d5d6450d4bd3aec43557f",
+          "fullSHA": "e33f23d9b9edb4cf7cf7af3ecb4912b6375082d38d6a527ae5113ddcbb15bcfc",
+          "tableRows": 2,
+          "rowBytes": 8,
+          "heapOffset": 16,
+          "heapBytes": 5
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "vla_logical_null.fits",
+      "size": 8640,
+      "sha": "5287c8c655819cecf808907a96421825c342186db2c084ae3fe1bb0325c3f193",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 21,
+          "kind": "BINTABLE",
+          "axes": [
+            8,
+            2
+          ],
+          "bitpix": 8,
+          "pcount": 5,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "d8986644c656880d2edc9958c42e96f075e9375ce0f2f535158310e29ffafee3",
+          "dataSHA": "5fe41e25dafe587b4bd1da4761f16840c80339a18038420c319b0538b198f176",
+          "paddingSHA": "a139e2258b18f07c88d77f79311748457a73a9e67c3d5d6450d4bd3aec43557f",
+          "fullSHA": "8dc08fb398b0998e158a53b4ab4e0c6ece43237596085f8990b54ee185a0f6bd",
+          "tableRows": 2,
+          "rowBytes": 8,
+          "heapOffset": 16,
+          "heapBytes": 5
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "vla_logical_pre_fix.fits",
+      "size": 8640,
+      "sha": "4efe9b0f4dc8bf7eebaf7f3d668711132d55afb69e52222af3d9ebea16d580b2",
+      "physical": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "25b057a996b52aad660903072b062c772fd54bc14b30ee3d805e6880a7bf19db"
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "logical": 41,
+          "kind": "BINTABLE",
+          "axes": [
+            8,
+            4
+          ],
+          "bitpix": 8,
+          "pcount": 9,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "6fcb212fab2f7808a311fe27b94890e890342685a4294edc2889312f9d4c7217",
+          "dataSHA": "46758226be749c4baa950baa56c09eecbca955ce155965e39c9bde22d7992fae",
+          "paddingSHA": "0959aafea4e97009b84a3a8913255c36ed886cdea0d6f2ca6b01e61a4994151d",
+          "fullSHA": "af2152aba33919f1b2538238b2c90640f6ae73909754962128e412536d95f362",
+          "tableRows": 4,
+          "rowBytes": 8,
+          "heapOffset": 32,
+          "heapBytes": 9
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 2880,
+          "end": 2880,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 2880,
+          "data": 5760,
+          "end": 8640,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    },
+    {
+      "name": "zerowidth.fits",
+      "size": 54720,
+      "sha": "0d5da9f724e2641bc81cce6b4c9c1c2baa0c64feb6a74344b19be10f1dc18ff4",
+      "physical": [
+        {
+          "head": 0,
+          "data": 5760,
+          "end": 5760,
+          "logical": 0,
+          "kind": "PRIMARY",
+          "axes": [
+            777777701,
+            0
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "5a7fd69bccecf7be751f03ad7372863b5d8f1dd0471aef0a6fedcacbaaa5e675",
+          "dataSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "paddingSHA": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fullSHA": "5a7fd69bccecf7be751f03ad7372863b5d8f1dd0471aef0a6fedcacbaaa5e675"
+        },
+        {
+          "head": 5760,
+          "data": 8640,
+          "end": 11520,
+          "logical": 24,
+          "kind": "BINTABLE",
+          "axes": [
+            24,
+            1
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "6ed2709518f538130a32b66ad3a140fc8a24b1d45703bacb6ae3d36c234a4e98",
+          "dataSHA": "34926bd97ac24835e7bf68a35bbcdc8899ae166bbf8a5c0dc130552a0c4538c8",
+          "paddingSHA": "f4dd006da073488d6445bcf60664d290d299b33eebd3ef7734c5da0eb4e2ddb1",
+          "fullSHA": "62d9dbc9847e816cf43917f26b84b19e372847463bc7583b5953e85eebdff6cf",
+          "tableRows": 1,
+          "rowBytes": 24,
+          "heapOffset": 24,
+          "heapBytes": 0
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 20160,
+          "logical": 2030,
+          "kind": "BINTABLE",
+          "axes": [
+            70,
+            29
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "46ced4bf325a3d673f265c514097081ebbf21ce125418ae2df7f65eb9193b7dc",
+          "dataSHA": "201b45a6a75895a16a683de2b04055c454f288dfded5605a43d9f71fa087ed2b",
+          "paddingSHA": "e9288289beec2fe3b6ac24c1311451c8d079786a09515b95cbf2eda7f87f0b22",
+          "fullSHA": "e946aeef360412ebc48a25494c03390da5a9a8a13e1b3c1f85a932ddf4412080",
+          "tableRows": 29,
+          "rowBytes": 70,
+          "heapOffset": 2030,
+          "heapBytes": 0
+        },
+        {
+          "head": 20160,
+          "data": 25920,
+          "end": 28800,
+          "logical": 960,
+          "kind": "BINTABLE",
+          "axes": [
+            48,
+            20
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "4fae685335cea119b97447cfc32ba5b934daadd26a484f9a9536b45de84a6e1a",
+          "dataSHA": "2dc42aded05b998f912d8002d74e44f0130072bfe6d79bae156b64b20199229c",
+          "paddingSHA": "155e437b946ac82ae591ff382b8d19efda9397b2282672dbabd91ec31ce8a651",
+          "fullSHA": "90beee6fd212e22a9747b7b4970807f7070972655dcc2e24cfb044581c994aed",
+          "tableRows": 20,
+          "rowBytes": 48,
+          "heapOffset": 960,
+          "heapBytes": 0
+        },
+        {
+          "head": 28800,
+          "data": 34560,
+          "end": 37440,
+          "logical": 1260,
+          "kind": "BINTABLE",
+          "axes": [
+            28,
+            45
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "daebffc3de08355248fbea6c9657c20a9206fdb7e617ee495dc5b956e7bd9c72",
+          "dataSHA": "703dc81e4c152acff576072451c569dbd3e19732ca806411cb96bb207fc631c6",
+          "paddingSHA": "2342951c074ccb18aa68eb2c5dfe4c6dfa4bf75cb13789871392612e84a16db7",
+          "fullSHA": "607132b58a35f3d050bb93da7e9b1af6526184bfb0ade6dc21d966aa13a13760",
+          "tableRows": 45,
+          "rowBytes": 28,
+          "heapOffset": 1260,
+          "heapBytes": 0
+        },
+        {
+          "head": 37440,
+          "data": 46080,
+          "end": 54720,
+          "logical": 6080,
+          "kind": "BINTABLE",
+          "axes": [
+            32,
+            190
+          ],
+          "bitpix": 8,
+          "pcount": 0,
+          "gcount": 1,
+          "groups": false,
+          "zimage": false,
+          "zcmptype": "",
+          "headerSHA": "c9df16c1282314efd0db57f6735ded053398e69c2a3ff96f3ccd3b4726b6bd65",
+          "dataSHA": "c90298b2e7d846396039ca3414b0e21684ce7000297d39faf01830779b80e0f9",
+          "paddingSHA": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "fullSHA": "8f8934e1623722325aa81353a4e50b585f1c16c9f33435f290569fb113226728",
+          "tableRows": 190,
+          "rowBytes": 32,
+          "heapOffset": 6080,
+          "heapBytes": 0
+        }
+      ],
+      "cfitsio": [
+        {
+          "head": 0,
+          "data": 5760,
+          "end": 5760,
+          "cfitsioType": 0,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 5760,
+          "data": 8640,
+          "end": 11520,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 11520,
+          "data": 17280,
+          "end": 20160,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 20160,
+          "data": 25920,
+          "end": 28800,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 28800,
+          "data": 34560,
+          "end": 37440,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        },
+        {
+          "head": 37440,
+          "data": 46080,
+          "end": 54720,
+          "cfitsioType": 2,
+          "dataChecksum": 0,
+          "hduChecksum": 0
+        }
+      ],
+      "cfitsioStatus": 0,
+      "exactPhysical": true,
+      "error": ""
+    }
+  ]
+}
