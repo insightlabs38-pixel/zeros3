@@ -1,0 +1,2 @@
+# Historical representation comparison
+Four actual old SZIP payloads908 B, modern canonical same physical bytes count but 352 byte differences. Sparse encoded XOR1,056 B, four independently zlib-coded dense XOR residuals270 B, complete producer mode recipes117 B, sparse canonical-mode overrides225 B. All original wire reconstruction independently verified by expected source SHA. Mode recipes offer a meaningful compact proof on this historical sample but no universal storage gain against retaining the original compressed body; no default or format claim.

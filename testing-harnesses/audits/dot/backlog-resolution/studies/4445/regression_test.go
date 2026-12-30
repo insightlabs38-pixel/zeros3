@@ -21,4 +21,13 @@ func TestBacklogNativeHDF5SZIP4445(t *testing.T){
  }}
  if len(external.Rows)!=56||total!=1204||coded!=1152||skipped!=52||wireBytes!=1837246||rawBytes!=3968830{t.Fatal("inventory",total,coded,skipped,wireBytes,rawBytes)}
  t.Logf("exact HDF5 external files=%d chunks=%d coded=%d skipped=%d wire=%d raw=%d",len(external.Rows),total,coded,skipped,wireBytes,rawBytes)
+ // An original historical HDFGroup fixture is independently decoded, but
+ // its noncanonical producer mode sequence must not be relabeled canonical.
+ b,e=os.ReadFile("/tmp/zs-resume/studies/4446/out/result.json");must(e);must(json.Unmarshal(b,&external))
+ b,e=os.ReadFile("/tmp/zs-resume/studies/4447/out/result.json");must(e);must(json.Unmarshal(b,&ref))
+ if len(external.Rows)!=1||len(external.Rows[0].Chunks)!=4{t.Fatal("historical fixture inventory")}
+ q:=external.Rows[0];r:=ref.Rows[0];b,e=os.ReadFile(filepath.Join(os.Getenv("ZS4446_INPUT"),q.File));must(e);if sha256.Sum256(b)!=id(q.FileSHA){t.Fatal("historical source")}
+ for j,c:=range q.Chunks{z:=b[c.Offset:c.Offset+c.WireBytes];rr:=r.Chunks[j];wh,rh,ch,ph:=id(c.WireSHA),id(c.RawSHA),id(rr.CodeSHA),id(rr.WireSHA);p:=HDF5SZIPProfile{q.Params[0],q.Params[1],q.Params[2],q.Params[3],c.RawBytes};raw,e:=DecodeExactHDF5SZIP(ctx,z,p,wh,rh,ch,c.WireBytes,c.RawBytes,rr.Count*4);must(e);if sha256.Sum256(raw)!=rh{t.Fatal("legacy decoded raw")};if w,e:=EncodeExactHDF5SZIP(ctx,raw,p,rh,ch,ph,wh,c.WireBytes,c.WireBytes,c.RawBytes,rr.Count*4);e==nil||w!=nil{t.Fatal("legacy original not canonical")}}
+ t.Log("original HDFGroup historical SZIP: four exact decoded chunks; canonical writer appropriately refuses noncanonical old producer bytes")
+
 }

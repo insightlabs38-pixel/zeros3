@@ -1,0 +1,2 @@
+# Historical producer recipe proof
+All four genuine historical bodies independently decode into exact padded AEC codes, remove qualified scanline padding and restore exact original raw digest. Original producer's 403 mode records fully preserve original bitstream:4/4 exact independent re-encode. Modern canonical output has same physical length but differs in all four; 79 explicit changed mode entries across the 403 total, no claim equivalence from lengths alone. Complete actual recipe and sparse override receipts retained to guide exact native replay.
