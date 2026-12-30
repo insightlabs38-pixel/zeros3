@@ -6,3 +6,5 @@ Pure control preflight PASS 10 exact/unsupported layouts on stub immutable Reade
 Materialized against exact preproducer prospective4119 source; all row classification and line-leading checks are during the existing complete verification, not an extra body scan. Native actual test also retains concurrent pinned file reads.
 
 Native normal and producer identity prefix0: 25 exact byte-identical standard producer FAI files, retained4160 selected source bytes and full source proof/concurrency; explicit unsupported and source-preserving controls all pass. Final prefix5b2e64329fb6a5a0de25e6e3ceb4ced62e119842 SHA25682b9a2e516f0be001e2f7333d79af6244931c91017bffc408b73bd8e50f8ae9f replay5074a759f95bba2ab681c9f9ad7e319e5958c049; race pending.
+
+Native race and zero-fuzz exact replay PASS; all25 independent standard index identities and prior file source proof, native unsupported/cap and concurrent controls preserved. Accepted exact #861-only explicit FAI exporter. Does not weaken exact byte preservation when conventional indexing is ambiguous.
