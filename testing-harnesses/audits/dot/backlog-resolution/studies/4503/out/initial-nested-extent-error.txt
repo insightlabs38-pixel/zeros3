@@ -1,0 +1,9 @@
+array3.h5 4 True
+nested-array.h5 4 True
+compound.h5 4 True
+array-compound.h5 4 True
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4503/reference.py", line 49, in <module>
+    z=b[c['offset']:c['offset']+c['wireBytes']];assert sha(z)==c['wireSHA'] and c['mask']==0 and len(z)==nb//8+1;r=Reader(z);raw=b''.join(decode(t,r) for _ in range(count));assert r.v&((1<<r.at)-1)==0;assert sha(raw)==c['rawSHA'],(q['file'],c['coordinates']);w=Writer()
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

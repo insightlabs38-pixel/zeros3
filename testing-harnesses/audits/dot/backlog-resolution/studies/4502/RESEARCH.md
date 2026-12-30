@@ -1,0 +1,2 @@
+# Actual recursive HDF5 Nbit source-derived datatype trees
+Five actual modern HDF5 files, atomic array, nested array, compound with separated member offsets/no-op fixed strings, array of compound, nested compound. External actual ordinary HDF5 raw logical read matches supplied physical values in four source files/16 chunks; a fifth nested-compound producer file's ordinary read fails, original physical bytes retained and no invented source. Complete deterministic external producer replay.

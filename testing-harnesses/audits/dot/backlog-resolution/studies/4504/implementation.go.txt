@@ -1,0 +1,51 @@
+type hdf5NBitNode struct{kind,size,precision,offset int;little bool;bits uint64;child *hdf5NBitNode;members []hdf5NBitMember;byOffset []hdf5NBitMember}
+type hdf5NBitMember struct{offset int;child *hdf5NBitNode}
+type hdf5NBitTree struct{count int64;noOp bool;root *hdf5NBitNode}
+// Recursive Nbit local descriptor tree. Parse bounds come from the actual
+// parameter extent; expansion is separately bounded by the caller's output
+// and intermediate-work budgets. No datatype plugin is executed.
+func hdf5NBitTreeProfile(p []uint32)(hdf5NBitTree,error){
+ fail:=func()(hdf5NBitTree,error){return hdf5NBitTree{},fmt.Errorf("HDF5 Nbit: recursive profile")}
+ if len(p)<5||uint64(p[0])!=uint64(len(p))||p[1]>1||p[2]==0{return fail()};at:=3
+ var parse func()(*hdf5NBitNode,error)
+ parse=func()(*hdf5NBitNode,error){
+  bad:=func()(*hdf5NBitNode,error){return nil,fmt.Errorf("HDF5 Nbit: descriptor extent or geometry")}
+  if len(p)-at<2{return bad()};kind,size:=p[at],uint64(p[at+1]);at+=2;if size==0||size>uint64(math.MaxInt){return bad()};v:=&hdf5NBitNode{kind:int(kind),size:int(size)}
+  switch kind{
+  case 1:if len(p)-at<3||(size!=1&&size!=2&&size!=4&&size!=8){return bad()};order,prec,off:=p[at],p[at+1],p[at+2];at+=3;if order>1||prec==0||uint64(prec)>size*8||uint64(off)>size*8-uint64(prec){return bad()};v.little=order==0;v.precision=int(prec);v.offset=int(off);v.bits=uint64(prec)
+  case 2:c,e:=parse();if e!=nil{return nil,e};if v.size%c.size!=0{return bad()};n:=uint64(v.size/c.size);if c.bits>math.MaxUint64/n{return bad()};v.child=c;v.bits=c.bits*n
+  case 3:if at>=len(p){return bad()};n:=uint64(p[at]);at++;if n==0||n>uint64((len(p)-at)/3){return bad()};v.members=make([]hdf5NBitMember,0,int(n))
+   for i:=uint64(0);i<n;i++{if at>=len(p){return bad()};off:=uint64(p[at]);at++;c,e:=parse();if e!=nil{return nil,e};if off>size||uint64(c.size)>size-off||c.bits>math.MaxUint64-v.bits{return bad()};v.bits+=c.bits;v.members=append(v.members,hdf5NBitMember{int(off),c})}
+   v.byOffset=append([]hdf5NBitMember(nil),v.members...);sort.Slice(v.byOffset,func(i,j int)bool{return v.byOffset[i].offset<v.byOffset[j].offset});end:=0;for _,m:=range v.byOffset{if m.offset<end{return bad()};end=m.offset+m.child.size}
+  case 4:if size>math.MaxUint64/8{return bad()};v.bits=size*8
+  default:return bad()
+  };return v,nil
+ }
+ root,e:=parse();if e!=nil{return hdf5NBitTree{},e};if at!=len(p){return fail()};return hdf5NBitTree{int64(p[2]),p[1]!=0,root},nil
+}
+func hdf5RecursiveNBitDecode(ctx context.Context,b []byte,params []uint32,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 Nbit recursive: %s",s)};p,e:=hdf5NBitTreeProfile(params);if e!=nil{return nil,e};if maxOutput<0{return fail("budget")};if p.noOp{if int64(len(b))>maxOutput{return fail("no-op extent")};return b,nil}
+ root:=p.root;if p.count>maxOutput/int64(root.size)||p.count>int64(math.MaxInt/root.size)||root.bits>math.MaxUint64/uint64(p.count){return fail("raw extent or budget")};nb:=uint64(p.count)*root.bits;if nb/8+1!=uint64(len(b))||uint64(len(b))>math.MaxInt64/8{return fail("original packed extent")};raw:=make([]byte,p.count*int64(root.size));var at int64
+ var decode func(*hdf5NBitNode,[]byte)error
+ decode=func(t *hdf5NBitNode,out []byte)error{if e:=ctx.Err();e!=nil{return e};switch t.kind{
+ case 1:x:=hdf5ScaleReadBits(b,&at,t.precision)<<uint(t.offset);hdf5ScalePut(out,x,t.little)
+ case 2:for i:=0;i<t.size;i+=t.child.size{if e:=decode(t.child,out[i:i+t.child.size]);e!=nil{return e}}
+ case 3:for _,m:=range t.members{if e:=decode(m.child,out[m.offset:m.offset+m.child.size]);e!=nil{return e}}
+ case 4:for i:=range out{if i&4095==0{if e:=ctx.Err();e!=nil{return e}};out[i]=byte(hdf5ScaleReadBits(b,&at,8))}
+ };return nil}
+ for i:=int64(0);i<p.count;i++{k:=i*int64(root.size);if e:=decode(root,raw[k:k+int64(root.size)]);e!=nil{return nil,e}}
+ if uint64(at)!=nb{return fail("bit coverage")};for at<int64(len(b))*8{if hdf5ScaleReadBits(b,&at,1)!=0{return fail("padding bits")}};return raw,nil
+}
+func hdf5RecursiveNBitEncode(ctx context.Context,raw []byte,params []uint32,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 Nbit recursive: %s",s)};p,e:=hdf5NBitTreeProfile(params);if e!=nil{return nil,e};if maxOutput<0{return fail("budget")};if p.noOp{if int64(len(raw))>maxOutput{return fail("no-op extent")};return raw,nil}
+ root:=p.root;if p.count>int64(math.MaxInt/root.size)||int64(len(raw))!=p.count*int64(root.size)||root.bits>math.MaxUint64/uint64(p.count){return fail("raw extent")};nb:=uint64(p.count)*root.bits;n:=nb/8+1;if n>uint64(maxOutput)||n>uint64(math.MaxInt)||n>math.MaxInt64/8{return fail("packed budget")};out:=make([]byte,n);var at int64
+ var encode func(*hdf5NBitNode,[]byte)error
+ encode=func(t *hdf5NBitNode,v []byte)error{if e:=ctx.Err();e!=nil{return e};switch t.kind{
+ case 1:mask:=uint64(math.MaxUint64);if t.precision<64{mask=(uint64(1)<<uint(t.precision))-1};x:=hdf5ScaleWord(v,t.little);if x&^(mask<<uint(t.offset))!=0{return fmt.Errorf("HDF5 Nbit recursive: nonrepresented bits")};hdf5ScaleWriteBits(out,&at,x>>uint(t.offset),t.precision)
+ case 2:for i:=0;i<t.size;i+=t.child.size{if e:=encode(t.child,v[i:i+t.child.size]);e!=nil{return e}}
+ case 3:end:=0;for _,m:=range t.byOffset{for _,x:=range v[end:m.offset]{if x!=0{return fmt.Errorf("HDF5 Nbit recursive: compound padding")}};end=m.offset+m.child.size};for _,x:=range v[end:]{if x!=0{return fmt.Errorf("HDF5 Nbit recursive: compound padding")}};for _,m:=range t.members{if e:=encode(m.child,v[m.offset:m.offset+m.child.size]);e!=nil{return e}}
+ case 4:for i,x:=range v{if i&4095==0{if e:=ctx.Err();e!=nil{return e}};hdf5ScaleWriteBits(out,&at,uint64(x),8)}
+ };return nil}
+ for i:=int64(0);i<p.count;i++{k:=i*int64(root.size);if e:=encode(root,raw[k:k+int64(root.size)]);e!=nil{return nil,e}}
+ if uint64(at)!=nb{return fail("bit coverage")};return out,nil
+}

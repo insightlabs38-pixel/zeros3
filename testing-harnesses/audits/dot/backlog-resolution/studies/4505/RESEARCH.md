@@ -1,0 +1,2 @@
+# Actual explicit integer scale-offset controls distinguish stored logical from input values
+36 actual HDF5 files144 physical stored chunks7,008B. Signed/unsigned16/32/64, both endian; fixed requested2/5/(width-1) bits with known weather-derived numerical variation. 24 files96 chunks derive from intentionally lossy input configurations; stored external logical values are recorded separately and all actual ordinary external reads succeed. Initial narrow source receipt preserved separately, final broad source actual producer deterministic.

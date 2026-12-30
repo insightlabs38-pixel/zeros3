@@ -1,0 +1,33 @@
+array3.h5 [10, 0, 15, 2, 6, 1, 2, 0, 9, 2]
+nested-array.h5 [12, 0, 15, 2, 12, 2, 6, 1, 2, 0, 9, 2]
+compound.h5 [29, 0, 15, 3, 20, 4, 0, 1, 2, 0, 9, 2, 4, 1, 4, 1, 23, 4, 10, 2, 6, 1, 2, 0, 9, 2, 17, 4, 3]
+array-compound.h5 [31, 0, 15, 2, 40, 3, 20, 4, 0, 1, 2, 0, 9, 2, 4, 1, 4, 1, 23, 4, 10, 2, 6, 1, 2, 0, 9, 2, 17, 4, 3]
+HDF5-DIAG: Error detected in HDF5 (1.14.5) thread 1:
+  #000: ../../../src/H5D.c line 1044 in H5Dread(): can't synchronously read data
+    major: Dataset
+    minor: Read failed
+  #001: ../../../src/H5D.c line 992 in H5D__read_api_common(): can't read data
+    major: Dataset
+    minor: Read failed
+  #002: ../../../src/H5VLcallback.c line 2078 in H5VL_dataset_read(): dataset read failed
+    major: Virtual Object Layer
+    minor: Read failed
+  #003: ../../../src/H5VLcallback.c line 2034 in H5VL__dataset_read(): dataset read failed
+    major: Virtual Object Layer
+    minor: Read failed
+  #004: ../../../src/H5VLnative_dataset.c line 374 in H5VL__native_dataset_read(): can't read data
+    major: Dataset
+    minor: Read failed
+  #005: ../../../src/H5Dio.c line 402 in H5D__read(): can't read data
+    major: Dataset
+    minor: Read failed
+  #006: ../../../src/H5Dchunk.c line 2913 in H5D__chunk_read(): unable to read raw data chunk
+    major: Low-level I/O
+    minor: Read failed
+  #007: ../../../src/H5Dchunk.c line 4542 in H5D__chunk_lock(): data pipeline read failed
+    major: Dataset
+    minor: Filter operation failed
+  #008: ../../../src/H5Z.c line 1450 in H5Z_pipeline(): filter returned failure during read
+    major: Data filters
+    minor: Read failed
+nested-compound.h5 [45, 0, 15, 3, 56, 2, 0, 2, 40, 3, 20, 4, 0, 1, 2, 0, 9, 2, 4, 1, 4, 1, 23, 4, 10, 2, 6, 1, 2, 0, 9, 2, 17, 4, 3, 42, 2, 12, 2, 6, 1, 2, 0, 9, 2]
