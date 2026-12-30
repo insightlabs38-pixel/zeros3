@@ -7,6 +7,7 @@ exec 9>/tmp/native-stage-0329.lock;flock 9
 test ! -f studies/4136/out/qualification.exit || exit 0
 test "$(cat studies/4129/out/qualification.exit)" = 0
 test "$(cat studies/4136/out/preflight.exit)" = 0
+test "$(cat studies/4135/out/qualification.exit)" = 0
 bash studies/4133/acquire.sh "$ZS4136_INPUT"
 w=$(mktemp -d "$TMPDIR/compact4136.XXXXXX");trap 'rm -rf "$w"' EXIT
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";for n in 4114 4115 4119 4129;do patch --fuzz=0 -p1 <"/tmp/zs-resume/studies/$n/out/candidate.patch";done)

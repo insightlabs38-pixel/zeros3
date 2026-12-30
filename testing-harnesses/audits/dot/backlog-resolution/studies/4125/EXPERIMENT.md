@@ -6,3 +6,5 @@ Pure immutable ReaderAt stub preflight passes256 exact raw/normalized composite 
 Prerequisite importer successor4129 corrects a native Walk fixture relative-path normalization only; original failed4120 evidence preserved. Composite runner binds exact qualified4129, not failed4120.
 
 Native normal/producer prefix PASS: two distinct actual original raw TARs, 17 shared verified native file-layout sources,256 selected exact native ranges, complete original source SHA, reopen/generation/aggregate cap controls. Exact prefix831e9768079599f8e9b9ae8119a657fbd4b0bdfc SHAe9eec16d0b6ff53b55f4244266af08a02db738f8f0b0c7e1b4ee0498de99dc4d replay701924686c7036ba3a5db1551fcbe973e5ad80ff. Race pending; no acceptance yet.
+
+Native focused race and exact replay PASS (all two actual distinct raw TAR source containers,256 ranges, exact native generation/reopen/caps). Accepted exact corrected importer4129-only generic composite view. No outer gzip restoration or ordinary materializing Compose replacement.
