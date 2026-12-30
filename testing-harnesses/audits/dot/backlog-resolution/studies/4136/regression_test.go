@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -93,7 +95,7 @@ func TestBacklogNativeCompactFastaLayout4136(t *testing.T) {
 		name    string
 		raw     []byte
 		records int
-	}{{"actual-mrna", mrna, 474}, {"actual-est-prefix512", est[:cuts[512]], 512}, {"actual-est-prefix4096", est[:cuts[4096]], 4096}} {
+	}{{"actual-mrna", mrna, 474}, {"actual-est-prefix512", est[:cuts[512]], 512}, {"actual-est-prefix4096", est[:cuts[4096]], 4096}, {"actual-est-full34915", est, 34915}} {
 		t.Run(q.name, func(t *testing.T) {
 			ctx := context.Background()
 			dir := t.TempDir()
@@ -107,6 +109,16 @@ func TestBacklogNativeCompactFastaLayout4136(t *testing.T) {
 			importNS := time.Since(start).Nanoseconds()
 			s.sealSegments()
 			must(s.Close())
+			var allocated int64
+			must(filepath.Walk(dir, func(_ string, i os.FileInfo, e error) error {
+				if e != nil {
+					return e
+				}
+				if st, ok := i.Sys().(*syscall.Stat_t); ok {
+					allocated += st.Blocks * 512
+				}
+				return nil
+			}))
 			s, e = OpenStore(dir)
 			must(e)
 			defer s.Close()
@@ -134,9 +146,30 @@ func TestBacklogNativeCompactFastaLayout4136(t *testing.T) {
 			if q.records == 474 && (len(b) != 69936 || fmt.Sprintf("%x", sha256.Sum256(b)) != "c39781f0bf704fcf685e2e45efb9a5a9e8b281cafa8bd822a83943e071a79f12") {
 				t.Fatal("independent compact model", len(b), fmt.Sprintf("%x", sha256.Sum256(b)))
 			}
+			if q.records == 34915 && (len(b) != 5193979 || fmt.Sprintf("%x", sha256.Sum256(b)) != "ee021fb28383910b072a2ae881da01365a1ac27671ff3be4f97a8284652717cc") {
+				t.Fatal("full independent compact model", len(b))
+			}
+			compactBytes, legacyBytes := len(b), len(legacy)
+			b = nil
+			layout = FASTAFileLayout{}
+			// On the large actual file, qualify one complete compact source view,
+			// not redundant extra full JSON generations; smaller controls cover
+			// backward-readable old manifests and old-generation access.
+			if q.records == 34915 {
+				legacy = nil
+			}
+			runtime.GC()
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			started := time.Now()
+
 			vlim := FASTAFileViewLimits{FileBytes: 32 << 20, LayoutBytes: 64 << 20, TotalEncodedBytes: 64 << 20, Records: 40000, Runs: 160000, TotalExceptions: 1 << 20, Record: FASTARecordViewLimits{4 << 20, 4 << 20, 1 << 20}}
 			v, e := s.FileTreeOpenFASTAFile(ctx, out.Root.Tree, out.Root.Gen, r.LayoutPath, out.Root.Commitment(), r.LayoutSHA, r.SourceSHA, r.SourceSize, vlim)
 			must(e)
+			openTime := time.Since(started)
+			runtime.GC()
+			runtime.ReadMemStats(&after)
+			t.Logf("actual records=%d compact=%d legacyJSON=%d nativeAllocated=%d openNS=%d retainedHeapDelta=%d totalAllocation=%d", q.records, compactBytes, legacyBytes, allocated, openTime.Nanoseconds(), int64(after.HeapAlloc)-int64(before.HeapAlloc), after.TotalAlloc-before.TotalAlloc)
 			verify := func(v *FASTAFileView) {
 				t.Helper()
 				got := sha256.New()
@@ -153,6 +186,15 @@ func TestBacklogNativeCompactFastaLayout4136(t *testing.T) {
 				}
 			}
 			verify(v)
+			if q.records == 34915 {
+				must(v.Close())
+				z, e := s.Verify(true)
+				must(e)
+				if !z.OK() {
+					t.Fatal(z.Issues)
+				}
+				return
+			}
 			w, e := s.FileTreeOpen(out.Root.Tree, out.Root.Gen)
 			must(e)
 			op := FileTreeOp{Op: "put", Path: r.LayoutPath, Data: legacy}
@@ -171,7 +213,7 @@ func TestBacklogNativeCompactFastaLayout4136(t *testing.T) {
 			if !z.OK() {
 				t.Fatal(z.Issues)
 			}
-			t.Logf("actual source records=%d raw=%d compact=%d legacyJSON=%d importerNS=%d, whole/selected old and new generations exact", q.records, len(q.raw), len(b), len(legacy), importNS)
+			t.Logf("actual source records=%d raw=%d compact=%d legacyJSON=%d importerNS=%d, whole/selected old and new generations exact", q.records, len(q.raw), compactBytes, legacyBytes, importNS)
 		})
 	}
 }
