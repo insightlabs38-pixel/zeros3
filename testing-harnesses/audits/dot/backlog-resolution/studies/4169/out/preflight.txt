@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeCBORWire4166
+    previous_test.go:242: actual derived sequence 230081 bytes, 133 roots, 43459 independent exact wire directory entries, 1024 selected item and range queries, openNS=7111797
+--- PASS: TestBacklogNativeCBORWire4166 (0.15s)
+=== RUN   TestBacklogNativeCBORRoots4168
+    roots_test.go:14: repeat actual roots-only roots=2128 backing=188352 directoryAllocation=4289776 retainedDelta=209168 elapsedNS=48750120
+    roots_test.go:17: repeat actual full roots=2128 backing=54198216 directoryAllocation=272708144 retainedDelta=54218232 elapsedNS=951709457
+--- PASS: TestBacklogNativeCBORRoots4168 (1.02s)
+=== RUN   TestBacklogNativeCBORRootDepth4169
+    regression_test.go:17: controlled one large root root-only items=695345 totalAlloc=3659088 retainedDelta=-8352 elapsedNS=58555814
+--- PASS: TestBacklogNativeCBORRootDepth4169 (0.08s)
+PASS
+ok  	command-line-arguments	1.263s

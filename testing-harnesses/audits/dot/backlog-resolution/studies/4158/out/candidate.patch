@@ -1,0 +1,337 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "7f69eb8e4838ff1fcc7ff6fc915b28f6b38f44270ab545d3f57d36d8717102fa"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,325 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// MeshoptAttributeLimits bound the exact pre-filter attribute source
++// projection and codec-block restart directory.
++type MeshoptAttributeLimits struct {
++	WireBytes, DecodedBytes, ReadBytes int64
++	Blocks                             int
++}
++type meshoptAttrCursor struct {
++	r        *bufio.Reader
++	pos, end int64
++}
++
++func (c *meshoptAttrCursor) read(b []byte) error {
++	if int64(len(b)) > c.end-c.pos {
++		return io.ErrUnexpectedEOF
++	}
++	n, e := io.ReadFull(c.r, b)
++	c.pos += int64(n)
++	return e
++}
++func (c *meshoptAttrCursor) byte() (byte, error) { var b [1]byte; e := c.read(b[:]); return b[0], e }
++func meshoptAttrMaxRows(stride int) int          { return min((8192/stride)&^15, 256) }
++func meshoptAttrZig8(x byte) byte {
++	v := x >> 1
++	if x&1 != 0 {
++		v = ^v
++	}
++	return v
++}
++func meshoptAttrZig16(x uint16) uint16 {
++	v := x >> 1
++	if x&1 != 0 {
++		v = ^v
++	}
++	return v
++}
++func meshoptAttrBlock(c *meshoptAttrCursor, version, stride, n int, channels, prior, delta, out []byte) error {
++	rounds := (n + 15) &^ 15
++	groups := rounds / 16
++	headers := (groups + 3) / 4
++	delta = delta[:stride*rounds]
++	clear(delta)
++	var control [64]byte
++	if version == 1 {
++		if e := c.read(control[:stride/4]); e != nil {
++			return e
++		}
++	}
++	table := [3][4]int{{0, 2, 4, 8}, {0, 1, 2, 4}, {1, 2, 4, 8}}
++	var header [4]byte
++	var packed [16]byte
++	for lane := 0; lane < stride; lane++ {
++		mode := int((control[lane/4] >> uint(2*(lane%4))) & 3)
++		d := delta[lane*rounds : (lane+1)*rounds]
++		if mode == 2 {
++			continue
++		}
++		if mode == 3 {
++			if e := c.read(d[:n]); e != nil {
++				return e
++			}
++			continue
++		}
++		if e := c.read(header[:headers]); e != nil {
++			return e
++		}
++		if groups%4 != 0 && header[headers-1]>>uint(2*(groups%4)) != 0 {
++			return fmt.Errorf("meshopt attribute: group header padding")
++		}
++		ti := 0
++		if version == 1 {
++			ti = mode + 1
++		}
++		for g := 0; g < groups; g++ {
++			width := table[ti][(header[g/4]>>uint(2*(g%4)))&3]
++			p := d[g*16 : (g+1)*16]
++			if width == 0 {
++				continue
++			}
++			if width == 8 {
++				if e := c.read(p); e != nil {
++					return e
++				}
++				continue
++			}
++			b := packed[:2*width]
++			if e := c.read(b); e != nil {
++				return e
++			}
++			mask := byte((1 << uint(width)) - 1)
++			for i := 0; i < 16; i++ {
++				bit := i * width
++				shift := bit % 8
++				if width != 1 {
++					shift = 8 - width - shift
++				}
++				v := (b[bit/8] >> uint(shift)) & mask
++				if v == mask {
++					var e error
++					v, e = c.byte()
++					if e != nil {
++						return e
++					}
++				}
++				p[i] = v
++			}
++		}
++	}
++	for i := 0; i < n; i++ {
++		dest := out[i*stride : (i+1)*stride]
++		for lane := 0; lane < stride; lane += 4 {
++			channel := byte(0)
++			if version == 1 {
++				channel = channels[lane/4]
++			}
++			switch channel & 15 {
++			case 0:
++				for j := 0; j < 4; j++ {
++					k := lane + j
++					prior[k] += meshoptAttrZig8(delta[k*rounds+i])
++					dest[k] = prior[k]
++				}
++			case 1:
++				for j := 0; j < 4; j += 2 {
++					k := lane + j
++					x := uint16(delta[k*rounds+i]) | uint16(delta[(k+1)*rounds+i])<<8
++					v := binary.LittleEndian.Uint16(prior[k:]) + meshoptAttrZig16(x)
++					binary.LittleEndian.PutUint16(prior[k:], v)
++					binary.LittleEndian.PutUint16(dest[k:], v)
++				}
++			case 2:
++				var x uint32
++				for j := 0; j < 4; j++ {
++					x |= uint32(delta[(lane+j)*rounds+i]) << uint(8*j)
++				}
++				v := binary.LittleEndian.Uint32(prior[lane:]) ^ bits.RotateLeft32(x, -int(channel>>4))
++				binary.LittleEndian.PutUint32(prior[lane:], v)
++				binary.LittleEndian.PutUint32(dest[lane:], v)
++			default:
++				return fmt.Errorf("meshopt attribute: channel mode")
++			}
++		}
++	}
++	return nil
++}
++
++type meshoptAttrCheckpoint struct {
++	off   int64
++	prior []byte
++}
++type MeshoptAttributeView struct {
++	mu                               sync.RWMutex
++	tree                             *FileTreeReader
++	source                           *FileTreeFileReader
++	off, wireSize, count, payloadEnd int64
++	stride, version, rows            int
++	channels                         []byte
++	lim                              MeshoptAttributeLimits
++	checkpoints                      []meshoptAttrCheckpoint
++	closed                           bool
++}
++
++func meshoptAttrRead(r io.ReaderAt, b []byte, off int64) error {
++	n, e := r.ReadAt(b, off)
++	if n != len(b) {
++		if e != nil {
++			return e
++		}
++		return io.ErrUnexpectedEOF
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++
++// FileTreeOpenMeshoptAttributes proves original compressed range and
++// independent pre-filter byte identity, not filtered/rendering semantics.
++func (s *Store) FileTreeOpenMeshoptAttributes(ctx context.Context, id string, gen uint64, path string, root, wireSHA, decodedSHA [32]byte, off, wireSize, count int64, stride int, l MeshoptAttributeLimits) (v *MeshoptAttributeView, err error) {
++	fail := func(msg string) (*MeshoptAttributeView, error) { return nil, fmt.Errorf("meshopt attribute: %s", msg) }
++	if gen == 0 || root == ([32]byte{}) || wireSHA == ([32]byte{}) || decodedSHA == ([32]byte{}) || off < 0 || wireSize < 2 || wireSize > l.WireBytes || count <= 0 || stride < 4 || stride > 256 || stride%4 != 0 || l.DecodedBytes <= 0 || count > l.DecodedBytes/int64(stride) || l.ReadBytes <= 0 || l.ReadBytes > int64(math.MaxInt) || l.Blocks <= 0 {
++		return fail("identity or bounds")
++	}
++	rows := meshoptAttrMaxRows(stride)
++	if (count-1)/int64(rows) >= int64(l.Blocks) {
++		return fail("restart directory bound")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	defer func() {
++		if err != nil {
++			rd.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root commitment")
++	}
++	f, e := rd.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if off > f.Info.Size || wireSize > f.Info.Size-off {
++		return fail("source extent")
++	}
++	var head [1]byte
++	if e = meshoptAttrRead(f, head[:], off); e != nil || head[0] != 0xa0 && head[0] != 0xa1 {
++		return fail("version header")
++	}
++	version := int(head[0] & 15)
++	tailSize := stride
++	minimum := 32
++	if version == 1 {
++		tailSize += stride / 4
++		minimum = 24
++	}
++	padded := max(tailSize, minimum)
++	if int64(padded)+1 > wireSize {
++		return fail("tail extent")
++	}
++	tail := make([]byte, padded)
++	if e = meshoptAttrRead(f, tail, off+wireSize-int64(padded)); e != nil {
++		return nil, e
++	}
++	for _, x := range tail[:padded-tailSize] {
++		if x != 0 {
++			return fail("tail padding")
++		}
++	}
++	prior := bytes.Clone(tail[padded-tailSize : padded-tailSize+stride])
++	channels := bytes.Clone(tail[padded-tailSize+stride:])
++	for _, x := range channels {
++		if x&15 > 2 || x&15 < 2 && x>>4 != 0 {
++			return fail("channel mode")
++		}
++	}
++	payloadEnd := wireSize - int64(padded)
++	wh, dh := sha256.New(), sha256.New()
++	r := bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(f, off, wireSize), wh), 65536)
++	x, e := r.ReadByte()
++	if e != nil || x != head[0] {
++		return fail("header proof")
++	}
++	cur := meshoptAttrCursor{r: r, pos: 1, end: payloadEnd}
++	view := &MeshoptAttributeView{tree: rd, source: f, off: off, wireSize: wireSize, count: count, payloadEnd: payloadEnd, stride: stride, version: version, rows: rows, channels: channels, lim: l}
++	delta, out := make([]byte, 8192), make([]byte, 8192)
++	for i := int64(0); i < count; {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		view.checkpoints = append(view.checkpoints, meshoptAttrCheckpoint{cur.pos, bytes.Clone(prior)})
++		n := int(min(int64(rows), count-i))
++		if e = meshoptAttrBlock(&cur, version, stride, n, channels, prior, delta, out); e != nil {
++			return nil, e
++		}
++		dh.Write(out[:n*stride])
++		i += int64(n)
++	}
++	if cur.pos != cur.end {
++		return fail("attribute payload residue")
++	}
++	check := make([]byte, padded)
++	if _, e = io.ReadFull(r, check); e != nil || !bytes.Equal(check, tail) {
++		return fail("tail proof")
++	}
++	if _, e = r.ReadByte(); e != io.EOF {
++		return fail("wire extent")
++	}
++	if !bytes.Equal(wh.Sum(nil), wireSHA[:]) || !bytes.Equal(dh.Sum(nil), decodedSHA[:]) {
++		return fail("wire or decoded identity")
++	}
++	return view, nil
++}
++func (v *MeshoptAttributeView) Count() int64 { return v.count }
++func (v *MeshoptAttributeView) ReadElements(ctx context.Context, start, count int64) ([]byte, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed || start < 0 || count < 0 || start > v.count || count > v.count-start || count > v.lim.ReadBytes/int64(v.stride) {
++		return nil, fmt.Errorf("meshopt attribute: selection extent")
++	}
++	dst := make([]byte, count*int64(v.stride))
++	if count == 0 {
++		return dst, nil
++	}
++	delta, out := make([]byte, 8192), make([]byte, 8192)
++	prior := make([]byte, v.stride)
++	for bi := start / int64(v.rows); bi <= (start+count-1)/int64(v.rows); bi++ {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		cp := v.checkpoints[bi]
++		end := v.payloadEnd
++		if bi+1 < int64(len(v.checkpoints)) {
++			end = v.checkpoints[bi+1].off
++		}
++		r := bufio.NewReaderSize(io.NewSectionReader(v.source, v.off+cp.off, end-cp.off), int(min(65536, end-cp.off)))
++		cur := meshoptAttrCursor{r: r, pos: cp.off, end: end}
++		copy(prior, cp.prior)
++		base := bi * int64(v.rows)
++		n := int(min(int64(v.rows), v.count-base))
++		if e := meshoptAttrBlock(&cur, v.version, v.stride, n, v.channels, prior, delta, out); e != nil {
++			return nil, e
++		}
++		if cur.pos != end {
++			return nil, fmt.Errorf("meshopt attribute: restart extent")
++		}
++		lo, hi := max(start, base), min(start+count, base+int64(n))
++		stride := int64(v.stride)
++		copy(dst[(lo-start)*stride:(hi-start)*stride], out[(lo-base)*stride:(hi-base)*stride])
++	}
++	return dst, nil
++}
++func (v *MeshoptAttributeView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	return v.tree.Close()
++}

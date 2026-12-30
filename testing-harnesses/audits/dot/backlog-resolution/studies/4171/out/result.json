@@ -1,0 +1,94 @@
+{
+  "arms": {
+    "component": {
+      "model_alloc4096": 421888,
+      "payload": 52007,
+      "unique": 103
+    },
+    "files": {
+      "model_alloc4096": 126976,
+      "payload": 123408,
+      "unique": 4
+    },
+    "packed": {
+      "model_alloc4096": 147456,
+      "payload": 52312,
+      "unique": 36
+    }
+  },
+  "arrow": "25.0.1",
+  "sources": [
+    {
+      "body_bytes": 16384,
+      "body_recipe_model_bytes": 480,
+      "buffers": 32,
+      "component_recipe_model_bytes": 2928,
+      "file": "airport-zstd.arrows",
+      "messages": {
+        "dictionary": 8,
+        "record batch": 4,
+        "schema": 1
+      },
+      "meta_bytes": 3176,
+      "original_bytes": 19672,
+      "padding": 29,
+      "rows": 600,
+      "selected": 32,
+      "sha": "ba2158b9cc2ef20d943358b7715170ac1d7c35edba82031ea9fcedc30e37f49d"
+    },
+    {
+      "body_bytes": 19960,
+      "body_recipe_model_bytes": 480,
+      "buffers": 32,
+      "component_recipe_model_bytes": 3024,
+      "file": "airport-lz4.arrows",
+      "messages": {
+        "dictionary": 8,
+        "record batch": 4,
+        "schema": 1
+      },
+      "meta_bytes": 3080,
+      "original_bytes": 23152,
+      "padding": 31,
+      "rows": 600,
+      "selected": 32,
+      "sha": "319f7ec13c19cb8f050f4e0e783eebc0d7527dac2b94a97dc5f63a74781b0339"
+    },
+    {
+      "body_bytes": 15968,
+      "body_recipe_model_bytes": 480,
+      "buffers": 32,
+      "component_recipe_model_bytes": 2976,
+      "file": "airport-zstd2.arrows",
+      "messages": {
+        "dictionary": 8,
+        "record batch": 4,
+        "schema": 1
+      },
+      "meta_bytes": 3176,
+      "original_bytes": 19256,
+      "padding": 30,
+      "rows": 600,
+      "selected": 32,
+      "sha": "027c2ad8ef89e053edd1166a652663ce0100a989f5c867b06ac37a7904baaf3e"
+    },
+    {
+      "body_bytes": 52312,
+      "body_recipe_model_bytes": 1440,
+      "buffers": 96,
+      "component_recipe_model_bytes": 8928,
+      "file": "merged.arrows",
+      "messages": {
+        "dictionary": 24,
+        "record batch": 12,
+        "schema": 1
+      },
+      "meta_bytes": 8712,
+      "original_bytes": 61328,
+      "padding": 90,
+      "rows": 1800,
+      "selected": 96,
+      "sha": "6acee9d2ad10ced5de36013a455622ff6625d952ecba316fcc0a7d9ebe829cb5"
+    }
+  ]
+}

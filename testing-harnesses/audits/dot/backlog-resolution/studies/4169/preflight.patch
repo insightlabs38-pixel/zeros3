@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -149,6 +149,7 @@
+ 	view := &CBORWireView{tree: rd, source: f, lim: l}
+  var rootItems []CBORWireItem
+  totalItems:=0
++ rootBegin:=0
+ 	var stack []cborWireFrame
+ 	finish := func(i int) error {
+ 		q := &view.items[i]
+@@ -157,7 +158,12 @@
+ 		if q.Size <= 0 || q.Size > l.ItemBytes {
+ 			return fmt.Errorf("CBOR wire: item byte bound")
+ 		}
+- if rootOnly && q.Parent == -1 { rootItems=append(rootItems,*q);view.items=view.items[:0] }
++ if rootOnly {
++   if q.Parent == -1 { q.SubtreeEnd=totalItems-rootBegin;rootItems=append(rootItems,*q) }
++   // All finished children have already incremented their parent's count.
++   // Only the active stack needs item metadata in root-only mode.
++   view.items=view.items[:i]
++ }
+ 		return nil
+ 	}
+ 	for {
+@@ -226,7 +232,7 @@
+ 			if len(view.roots) >= l.Roots || single && len(view.roots) > 0 {
+ 				return fail("root count or sequence tail")
+ 			}
+-			if rootOnly { view.roots=append(view.roots,len(rootItems)) } else { view.roots = append(view.roots, len(view.items)) }
++			if rootOnly { rootBegin=totalItems;view.roots=append(view.roots,len(rootItems)) } else { view.roots = append(view.roots, len(view.items)) }
+ 		}
+ 		i := len(view.items)
+  totalItems++
