@@ -1,0 +1,352 @@
+[
+  {
+    "file": "example_dos.fastq",
+    "unique": 3,
+    "allNearNegative": 4096,
+    "outOfRange": 1394,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 8,
+        "hashes": 6,
+        "positive": 3,
+        "nearNegative": 2702,
+        "falsePositive": 7,
+        "avoided": 2695
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 8,
+        "hashes": 7,
+        "positive": 3,
+        "nearNegative": 2702,
+        "falsePositive": 9,
+        "avoided": 2693
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 8,
+        "hashes": 8,
+        "positive": 3,
+        "nearNegative": 2702,
+        "falsePositive": 11,
+        "avoided": 2691
+      }
+    ]
+  },
+  {
+    "file": "wrapping_original_sanger.fastq",
+    "unique": 3,
+    "allNearNegative": 4096,
+    "outOfRange": 1394,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 8,
+        "hashes": 6,
+        "positive": 3,
+        "nearNegative": 2702,
+        "falsePositive": 13,
+        "avoided": 2689
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 8,
+        "hashes": 7,
+        "positive": 3,
+        "nearNegative": 2702,
+        "falsePositive": 11,
+        "avoided": 2691
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 8,
+        "hashes": 8,
+        "positive": 3,
+        "nearNegative": 2702,
+        "falsePositive": 11,
+        "avoided": 2691
+      }
+    ]
+  },
+  {
+    "file": "zero_length.fastq",
+    "unique": 5,
+    "allNearNegative": 4096,
+    "outOfRange": 837,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 8,
+        "hashes": 6,
+        "positive": 5,
+        "nearNegative": 3259,
+        "falsePositive": 36,
+        "avoided": 3223
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 8,
+        "hashes": 7,
+        "positive": 5,
+        "nearNegative": 3259,
+        "falsePositive": 30,
+        "avoided": 3229
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 8,
+        "hashes": 8,
+        "positive": 5,
+        "nearNegative": 3259,
+        "falsePositive": 32,
+        "avoided": 3227
+      }
+    ]
+  },
+  {
+    "file": "Ecoli_10K_methylated_R1.fastq.gz",
+    "unique": 10000,
+    "allNearNegative": 4096,
+    "outOfRange": 1,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 10000,
+        "hashes": 6,
+        "positive": 10000,
+        "nearNegative": 4095,
+        "falsePositive": 97,
+        "avoided": 3998
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 12500,
+        "hashes": 7,
+        "positive": 10000,
+        "nearNegative": 4095,
+        "falsePositive": 30,
+        "avoided": 4065
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 15000,
+        "hashes": 8,
+        "positive": 10000,
+        "nearNegative": 4095,
+        "falsePositive": 10,
+        "avoided": 4085
+      }
+    ]
+  },
+  {
+    "file": "Ecoli_10K_methylated_R2.fastq.gz",
+    "unique": 10000,
+    "allNearNegative": 4096,
+    "outOfRange": 1,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 10000,
+        "hashes": 6,
+        "positive": 10000,
+        "nearNegative": 4095,
+        "falsePositive": 97,
+        "avoided": 3998
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 12500,
+        "hashes": 7,
+        "positive": 10000,
+        "nearNegative": 4095,
+        "falsePositive": 30,
+        "avoided": 4065
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 15000,
+        "hashes": 8,
+        "positive": 10000,
+        "nearNegative": 4095,
+        "falsePositive": 10,
+        "avoided": 4085
+      }
+    ]
+  },
+  {
+    "file": "SRR389222_sub1.fastq.gz",
+    "unique": 100000,
+    "allNearNegative": 4096,
+    "outOfRange": 0,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 100000,
+        "hashes": 6,
+        "positive": 100000,
+        "nearNegative": 4096,
+        "falsePositive": 87,
+        "avoided": 4009
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 125000,
+        "hashes": 7,
+        "positive": 100000,
+        "nearNegative": 4096,
+        "falsePositive": 43,
+        "avoided": 4053
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 150000,
+        "hashes": 8,
+        "positive": 100000,
+        "nearNegative": 4096,
+        "falsePositive": 16,
+        "avoided": 4080
+      }
+    ]
+  },
+  {
+    "file": "SRR389222_sub2.fastq.gz",
+    "unique": 120000,
+    "allNearNegative": 4096,
+    "outOfRange": 0,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 120000,
+        "hashes": 6,
+        "positive": 120000,
+        "nearNegative": 4096,
+        "falsePositive": 98,
+        "avoided": 3998
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 150000,
+        "hashes": 7,
+        "positive": 120000,
+        "nearNegative": 4096,
+        "falsePositive": 33,
+        "avoided": 4063
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 180000,
+        "hashes": 8,
+        "positive": 120000,
+        "nearNegative": 4096,
+        "falsePositive": 13,
+        "avoided": 4083
+      }
+    ]
+  },
+  {
+    "file": "SRR389222_sub3.fastq.gz",
+    "unique": 80000,
+    "allNearNegative": 4096,
+    "outOfRange": 0,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 80000,
+        "hashes": 6,
+        "positive": 80000,
+        "nearNegative": 4096,
+        "falsePositive": 88,
+        "avoided": 4008
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 100000,
+        "hashes": 7,
+        "positive": 80000,
+        "nearNegative": 4096,
+        "falsePositive": 32,
+        "avoided": 4064
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 120000,
+        "hashes": 8,
+        "positive": 80000,
+        "nearNegative": 4096,
+        "falsePositive": 12,
+        "avoided": 4084
+      }
+    ]
+  },
+  {
+    "file": "chicken-pacbio-metagenome.fastq.gz",
+    "unique": 10,
+    "allNearNegative": 4096,
+    "outOfRange": 430,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 10,
+        "hashes": 6,
+        "positive": 10,
+        "nearNegative": 3666,
+        "falsePositive": 91,
+        "avoided": 3575
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 13,
+        "hashes": 7,
+        "positive": 10,
+        "nearNegative": 3666,
+        "falsePositive": 46,
+        "avoided": 3620
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 15,
+        "hashes": 8,
+        "positive": 10,
+        "nearNegative": 3666,
+        "falsePositive": 41,
+        "avoided": 3625
+      }
+    ]
+  },
+  {
+    "file": "insect-symbiont-nanopore.fastq.gz",
+    "unique": 7100,
+    "allNearNegative": 4096,
+    "outOfRange": 0,
+    "arms": [
+      {
+        "bitsPerKey": 8,
+        "bytes": 7100,
+        "hashes": 6,
+        "positive": 7100,
+        "nearNegative": 4096,
+        "falsePositive": 104,
+        "avoided": 3992
+      },
+      {
+        "bitsPerKey": 10,
+        "bytes": 8875,
+        "hashes": 7,
+        "positive": 7100,
+        "nearNegative": 4096,
+        "falsePositive": 34,
+        "avoided": 4062
+      },
+      {
+        "bitsPerKey": 12,
+        "bytes": 10650,
+        "hashes": 8,
+        "positive": 7100,
+        "nearNegative": 4096,
+        "falsePositive": 15,
+        "avoided": 4081
+      }
+    ]
+  }
+]
