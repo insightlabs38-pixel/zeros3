@@ -1,0 +1,24 @@
+// Test-only immutable source adapter. This is not ZeroS3 and cannot establish
+// native persistence, ownership, allocation, performance or race guarantees.
+type FileTreeRoot struct{Tree string;Gen uint64}
+func (r *FileTreeRoot)Commitment()[32]byte{return sha256.Sum256([]byte(fmt.Sprint(r.Tree,r.Gen)))}
+type Store struct{generations map[uint64]map[string][]byte;head uint64}
+func OpenStore(_ string)(*Store,error){return &Store{generations:map[uint64]map[string][]byte{}},nil}
+func (*Store)Close()error{return nil}
+type FileTreeOp struct{Op,Path string;Data []byte}
+type glbStubWriter struct{s *Store;files map[string][]byte}
+func(s *Store)fileTreeNew()(*glbStubWriter,error){return &glbStubWriter{s,map[string][]byte{}},nil}
+func(s *Store)FileTreeOpen(_ string,g uint64)(*glbStubWriter,error){m:=map[string][]byte{};for k,b:=range s.generations[g]{m[k]=b};return &glbStubWriter{s,m},nil}
+func(w *glbStubWriter)Apply(op *FileTreeOp)error{w.files[op.Path]=bytes.Clone(op.Data);return nil}
+func(w *glbStubWriter)Commit()(*FileTreeRoot,error){w.s.head++;w.s.generations[w.s.head]=w.files;return &FileTreeRoot{"test",w.s.head},nil}
+func (*glbStubWriter)Close()error{return nil}
+type FileTreeReader struct{root *FileTreeRoot;files map[string][]byte}
+func(s *Store)FileTreeOpenReader(id string,g uint64)(*FileTreeReader,error){return &FileTreeReader{&FileTreeRoot{id,g},s.generations[g]},nil}
+func(*FileTreeReader)Close()error{return nil}
+type FileTreeInfo struct{Size int64;Path string}
+type FileTreeFileReader struct{Info FileTreeInfo;r *bytes.Reader}
+func(r *FileTreeFileReader)ReadAt(b []byte,o int64)(int,error){return r.r.ReadAt(b,o)}
+func(r *FileTreeReader)Open(path string)(*FileTreeFileReader,error){b,ok:=r.files[path];if !ok{return nil,fmt.Errorf("missing")};f:=&FileTreeFileReader{r:bytes.NewReader(b)};f.Info.Size=int64(len(b));return f,nil}
+type glbStubVerify struct{Issues []string}
+func(glbStubVerify)OK()bool{return true}
+func(*Store)Verify(bool)(glbStubVerify,error){return glbStubVerify{},nil}

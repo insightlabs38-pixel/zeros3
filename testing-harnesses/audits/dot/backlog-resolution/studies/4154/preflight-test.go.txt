@@ -1,0 +1,22 @@
+package main
+import("bytes";"context";"crypto/sha256";"compress/gzip";"io";"os";"path/filepath";"testing")
+func TestGroupedFASTAExtracted4154(t *testing.T){
+ ctx:=context.Background();must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ b,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4133_INPUT"),"mrna.fa.gz"));must(e);r,e:=gzip.NewReader(bytes.NewReader(b));must(e);raw,e:=io.ReadAll(r);must(e);must(r.Close())
+ h:=sha256.Sum256(raw);s,e:=OpenStore(t.TempDir());must(e)
+ l:=FASTAFileImportLimits{FileBytes:8<<20,TotalFileBytes:8<<20,RecordBytes:2<<20,TotalEncodedBytes:16<<20,TotalLayoutBytes:16<<20,Files:4,Records:2000,Runs:20000,LineBytes:2<<20}
+ vl:=FASTAFileViewLimits{FileBytes:8<<20,LayoutBytes:16<<20,TotalEncodedBytes:16<<20,Records:2000,Runs:20000,TotalExceptions:1<<20,Record:FASTARecordViewLimits{2<<20,2<<20,1<<20}}
+ for _,grouped:=range []bool{false,true}{
+  var out FASTAFileImportReceipt
+  if grouped{out,e=s.FileTreeImportExactFASTAGrouped(ctx,[]FASTAFileImportSource{{"real",bytes.NewReader(raw),int64(len(raw)),h}},l)}else{out,e=s.FileTreeImportExactFASTA(ctx,[]FASTAFileImportSource{{"real",bytes.NewReader(raw),int64(len(raw)),h}},l)};must(e)
+  a:=out.Entries[0];rd,e:=s.FileTreeOpenReader(out.Root.Tree,out.Root.Gen);must(e);f,e:=rd.Open(a.LayoutPath);must(e);wire,e:=io.ReadAll(io.NewSectionReader(f,0,f.Info.Size));must(e);must(rd.Close())
+  if string(wire[:4])!="FAG1"&&grouped||string(wire[:4])!="FAL2"&&!grouped{t.Fatal("wire mode")}
+  layout,e:=decodeFASTAFileLayout(wire,2000,20000);must(e);if len(layout.Records)!=474{t.Fatal("actual record count")}
+  regen,e:=EncodeFASTAFileLayout(layout);must(e);if !bytes.Equal(wire,regen){t.Fatal("exact wire replay")}
+  if _,e:=decodeFASTAFileLayout(wire[:len(wire)-1],2000,20000);e==nil{t.Fatal("truncated layout")}
+  v,e:=s.FileTreeOpenFASTAFile(ctx,out.Root.Tree,out.Root.Gen,a.LayoutPath,out.Root.Commitment(),a.LayoutSHA,a.SourceSHA,a.SourceSize,vl);must(e);got,e:=io.ReadAll(io.NewSectionReader(v,0,v.Size()));must(e);if !bytes.Equal(got,raw){t.Fatal("real exact")};must(v.Close())
+ }
+ mixed:=append([]byte(">small\r\naCgN\r\n>large\n"),bytes.Repeat([]byte("tACGTN"),100000)...);mixed=append(mixed,'\n');h=sha256.Sum256(mixed)
+ out,e:=s.FileTreeImportExactFASTAGrouped(ctx,[]FASTAFileImportSource{{"mixed",bytes.NewReader(mixed),int64(len(mixed)),h}},l);must(e)
+ a:=out.Entries[0];v,e:=s.FileTreeOpenFASTAFile(ctx,out.Root.Tree,out.Root.Gen,a.LayoutPath,out.Root.Commitment(),a.LayoutSHA,a.SourceSHA,a.SourceSize,vl);must(e);got,e:=io.ReadAll(io.NewSectionReader(v,0,v.Size()));must(e);if !bytes.Equal(got,mixed){t.Fatal("mixed exact")};must(v.Close())
+}
