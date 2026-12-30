@@ -1,0 +1,153 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -343358,6 +343358,7 @@
+ type CompositeByteView struct {
+ 	mu      sync.RWMutex
+ 	tree    *FileTreeReader
++ ownsTree bool
+ 	sources []io.ReaderAt
+ 	fasta   []*FASTAFileView
+ 	spans   []compositeByteExtent
+@@ -343369,15 +343370,17 @@
+ // and every output byte before making a pinned random-access view available.
+ // Sources are admitted only from the same immutable native generation.
+ func (s *Store) FileTreeOpenCompositeBytes(ctx context.Context, id string, gen uint64, path string, root, manifestSHA, outputSHA [32]byte, outputSize int64, lim CompositeByteLimits) (v *CompositeByteView, err error) {
++ return s.fileTreeOpenCompositeBytesShared(ctx,id,gen,path,root,manifestSHA,outputSHA,outputSize,lim,nil,nil)
++}
++func (s *Store) fileTreeOpenCompositeBytesShared(ctx context.Context, id string, gen uint64, path string, root, manifestSHA, outputSHA [32]byte, outputSize int64, lim CompositeByteLimits, shared *FileTreeReader, cache *compositeFamilyCache) (v *CompositeByteView, err error) {
+ 	fail := func(msg string) (*CompositeByteView, error) { return nil, fmt.Errorf("composite bytes: %s", msg) }
+ 	if gen == 0 || root == ([32]byte{}) || manifestSHA == ([32]byte{}) || outputSHA == ([32]byte{}) || outputSize <= 0 || outputSize > lim.OutputBytes || lim.ManifestBytes <= 0 || lim.TotalSourceBytes <= 0 || lim.Sources <= 0 || lim.Spans <= 0 || lim.TotalFASTAEncodedBytes < 0 || lim.TotalFASTALayoutBytes < 0 || lim.TotalFASTAExceptions < 0 {
+ 		return fail("identities or bounds")
+ 	}
+-	rd, e := s.FileTreeOpenReader(id, gen)
+-	if e != nil {
+-		return nil, e
+-	}
+-	view := &CompositeByteView{tree: rd, size: outputSize}
++	rd:=shared
++ var e error
++ if rd==nil {rd,e=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e}}
++ view:=&CompositeByteView{tree:rd,ownsTree:shared==nil,size:outputSize}
+ 	defer func() {
+ 		if err != nil {
+ 			view.Close()
+@@ -343413,8 +343416,12 @@
+ 	if m.Version != 1 || len(m.Sources) == 0 || len(m.Sources) > lim.Sources || len(m.Spans) == 0 || len(m.Spans) > lim.Spans {
+ 		return fail("manifest version or inventory")
+ 	}
+-	var totalSources, total int64
+-	used := make([]bool, len(m.Sources))
++	if cache!=nil {
++  if len(m.Sources)>cache.limits.SourceReferences-cache.stats.SourceReferences{return fail("family source references")}
++  cache.stats.SourceReferences+=len(m.Sources)
++ }
++ var totalSources,total int64
++ used := make([]bool,len(m.Sources))
+ 	for _, q := range m.Sources {
+ 		if q.Path == "" || q.Size <= 0 || q.Size > lim.TotalSourceBytes-totalSources || q.SHA == ([32]byte{}) {
+ 			return fail("source declaration")
+@@ -343456,17 +343463,15 @@
+ 		var source io.ReaderAt
+ 		switch q.Kind {
+ 		case "raw":
+-			r, e := rd.Open(q.Path)
+-			if e != nil {
+-				return nil, e
+-			}
+-			if r.Info.Size != q.Size {
+-				return fail("raw source extent")
+-			}
+-			if e = fastaViewWire(ctx, r, q.SHA); e != nil {
+-				return nil, e
+-			}
+-			source = r
++   if cache!=nil {if r,ok:=cache.raw[q];ok{source=r;cache.stats.RawProofHits++;break}
++    if q.Size>cache.limits.RawVerifiedBytes-cache.stats.RawProofBytes{return fail("family raw proof bytes")}
++   }
++   r,e:=rd.Open(q.Path)
++   if e!=nil{return nil,e}
++   if r.Info.Size!=q.Size{return fail("raw source extent")}
++   if e=fastaViewWire(ctx,r,q.SHA);e!=nil{return nil,e}
++   if cache!=nil {cache.raw[q]=r;cache.stats.RawProofs++;cache.stats.RawProofBytes+=q.Size}
++   source=r
+ 		case "fasta":
+ 			layout, e := rd.Open(q.Path)
+ 			if e != nil {
+@@ -343578,12 +343583,73 @@
+ 			err = e
+ 		}
+ 	}
+-	if e := v.tree.Close(); e != nil && err == nil {
+-		err = e
+-	}
+-	v.fasta = nil
++	if v.ownsTree {if e:=v.tree.Close();e!=nil&&err==nil{err=e}}
++ v.fasta = nil
+ 	v.sources = nil
+ 	v.spans = nil
+ 	v.tree = nil
+ 	return err
+ }
++
++// CompositeByteFamilyRequest identifies one exact immutable output; family
++// lifetime does not permit substituting an unverified source or output digest.
++type CompositeByteFamilyRequest struct {
++ Path string
++ ManifestSHA,OutputSHA [32]byte
++ OutputSize int64
++ Limits CompositeByteLimits
++}
++type CompositeByteFamilyLimits struct{
++ Outputs, SourceReferences int
++ OutputBytes, RawVerifiedBytes int64
++}
++type CompositeByteFamilyStats struct{
++ SourceReferences, RawProofs, RawProofHits int
++ RawProofBytes int64
++}
++type compositeFamilyCache struct{
++ raw map[CompositeByteSource]*FileTreeFileReader
++ limits CompositeByteFamilyLimits
++ stats CompositeByteFamilyStats
++}
++type CompositeByteFamilyView struct{
++ mu sync.RWMutex
++ tree *FileTreeReader
++ views []*CompositeByteView
++ stats CompositeByteFamilyStats
++ closed bool
++}
++// FileTreeOpenCompositeByteFamily verifies every complete output before
++// returning. Shared proof receipts exist only during this one root-pinned
++// operation. Raw sources are checked once per exact identity; FASTA sources
++// preserve their original standalone proof and ownership.
++func(s *Store) FileTreeOpenCompositeByteFamily(ctx context.Context,id string,gen uint64,root [32]byte,requests []CompositeByteFamilyRequest,l CompositeByteFamilyLimits)(v *CompositeByteFamilyView,err error){
++ if gen==0||root==([32]byte{})||len(requests)==0||l.Outputs<=0||len(requests)>l.Outputs||l.SourceReferences<=0||l.RawVerifiedBytes<0||l.OutputBytes<=0{return nil,fmt.Errorf("composite family: bounds")}
++ var total int64
++ for _,q:=range requests{if q.OutputSize<=0||q.OutputSize>l.OutputBytes-total{return nil,fmt.Errorf("composite family: output bound")};total+=q.OutputSize}
++ rd,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e}
++ f:=&CompositeByteFamilyView{tree:rd}
++ defer func(){if err!=nil{f.Close()}}()
++ if rd.root.Commitment()!=root{return nil,fmt.Errorf("composite family: root identity")}
++ cache:=&compositeFamilyCache{raw:make(map[CompositeByteSource]*FileTreeFileReader),limits:l}
++ for _,q:=range requests{
++  if e=ctx.Err();e!=nil{return nil,e}
++  x,e:=s.fileTreeOpenCompositeBytesShared(ctx,id,gen,q.Path,root,q.ManifestSHA,q.OutputSHA,q.OutputSize,q.Limits,rd,cache)
++  if e!=nil{return nil,e}
++  f.views=append(f.views,x)
++ }
++ f.stats=cache.stats
++ return f,nil
++}
++func(v *CompositeByteFamilyView) Len() int{v.mu.RLock();defer v.mu.RUnlock();return len(v.views)}
++func(v *CompositeByteFamilyView) Stats() CompositeByteFamilyStats{v.mu.RLock();defer v.mu.RUnlock();return v.stats}
++func(v *CompositeByteFamilyView) Size(i int)(int64,error){v.mu.RLock();defer v.mu.RUnlock();if v.closed||i<0||i>=len(v.views){return 0,fmt.Errorf("composite family: view index")};return v.views[i].Size(),nil}
++func(v *CompositeByteFamilyView) ReadAt(i int,p []byte,off int64)(int,error){v.mu.RLock();defer v.mu.RUnlock();if v.closed||i<0||i>=len(v.views){return 0,fmt.Errorf("composite family: view index")};return v.views[i].ReadAt(p,off)}
++func(v *CompositeByteFamilyView) Close() error{
++ v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true
++ var err error
++ for _,x:=range v.views{if e:=x.Close();e!=nil&&err==nil{err=e}}
++ if e:=v.tree.Close();e!=nil&&err==nil{err=e}
++ v.views=nil;v.tree=nil
++ return err
++}
