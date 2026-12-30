@@ -1,0 +1,63 @@
+// Exact miniSEED2 standard stored samples with explicit B1000 payload order.
+// Fixed-record padding stays in the original object. Little-endian Steim
+// 8-bit groups are chronological bytes and Steim1 16-bit groups chronological
+// endian halfwords, not a blanket whole-word byte reversal.
+type MiniSEED2SampleStats struct {
+ Frames,AvailableDifferences int64
+ Forms [9]int64
+ FirstDifference,X0,Xn int32
+}
+func DecodeMiniSEED2ExactSamples(ctx context.Context,payload []byte,encoding,order int,samples uint16,expected [32]byte,maxOutput int64)([]byte,MiniSEED2SampleStats,error){
+ fail:=func(s string)([]byte,MiniSEED2SampleStats,error){return nil,MiniSEED2SampleStats{},fmt.Errorf("miniSEED2 samples: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,MiniSEED2SampleStats{},e}
+ if order!=0&&order!=1||expected==([32]byte{})||maxOutput<0{return fail("order, identity or budget")}
+ n:=int(samples);word:=4;switch encoding{case 0:word=1;case 1,3,4,10,11:case 5:word=8;default:return fail("opaque encoding")}
+ if int64(n)*int64(word)>maxOutput{return fail("output budget")}
+ var bo binary.ByteOrder=binary.BigEndian;if order==0{bo=binary.LittleEndian}
+ out:=make([]byte,n*word);var st MiniSEED2SampleStats
+ switch encoding{
+ case 0:
+  if len(payload)<n{return fail("text extent")};copy(out,payload[:n])
+ case 1:
+  if len(payload)<n*2{return fail("int16 extent")}
+  for i:=0;i<n;i++{if i&8191==0{if e:=ctx.Err();e!=nil{return nil,MiniSEED2SampleStats{},e}};binary.LittleEndian.PutUint32(out[i*4:],uint32(int32(int16(bo.Uint16(payload[i*2:])))))}
+ case 3,4:
+  if len(payload)<n*4{return fail("plain 32-bit extent")}
+  for i:=0;i<n;i++{binary.LittleEndian.PutUint32(out[i*4:],bo.Uint32(payload[i*4:]))}
+ case 5:
+  if len(payload)<n*8{return fail("plain 64-bit extent")}
+  for i:=0;i<n;i++{binary.LittleEndian.PutUint64(out[i*8:],bo.Uint64(payload[i*8:]))}
+ case 10,11:
+  if n==0||len(payload)==0||len(payload)%64!=0{return fail("Steim frame extent")}
+  st.Frames=int64(len(payload)/64);st.X0=int32(bo.Uint32(payload[4:]));st.Xn=int32(bo.Uint32(payload[8:]));current:=uint32(st.X0);produced:=1
+  binary.LittleEndian.PutUint32(out,current)
+  apply:=func(d int32){if st.AvailableDifferences==0{st.FirstDifference=d}else if produced<n{current+=uint32(d);binary.LittleEndian.PutUint32(out[produced*4:],current);produced++};st.AvailableDifferences++}
+  for at:=0;at<len(payload);at+=64{
+   if at&65535==0{if e:=ctx.Err();e!=nil{return nil,MiniSEED2SampleStats{},e}}
+   f:=payload[at:at+64];ctrl:=bo.Uint32(f);start:=1;if at==0{start=3}
+   for i:=start;i<16;i++{
+    code:=(ctrl>>uint(30-2*i))&3;if code==0{continue};w:=f[4*i:4*i+4]
+    if code==1{st.Forms[8]++;for _,b:=range w{apply(int32(int8(b)))};continue}
+    if encoding==10{
+     if code==2{st.Forms[7]++;apply(int32(int16(bo.Uint16(w))));apply(int32(int16(bo.Uint16(w[2:]))))
+     }else{st.Forms[6]++;apply(int32(bo.Uint32(w)))}
+     continue
+    }
+    v:=bo.Uint32(w);count,bits,form:=0,0,0
+    if code==2{
+     switch v>>30{case 1:count,bits,form=1,30,0;case 2:count,bits,form=2,15,1;case 3:count,bits,form=3,10,2;default:return fail("Steim2 reserved word")}
+    }else{switch v>>30{case 0:count,bits,form=5,6,3;case 1:count,bits,form=6,5,4;case 2:count,bits,form=7,4,5;default:return fail("Steim2 reserved word")}}
+    st.Forms[form]++
+    for j:=count-1;j>=0;j--{apply(int32(v<<uint(32-(j+1)*bits))>>uint(32-bits))}
+   }
+  }
+  if produced!=n||int32(current)!=st.Xn||st.AvailableDifferences<int64(n){return fail("Steim integration constant or count")}
+ }
+ if sha256.Sum256(out)!=expected{return fail("exact sample identity")}
+ return out,st,nil
+}
+func ReadMiniSEED2ExactSamples(ctx context.Context,src io.ReaderAt,size int64,r MiniSEED2Record,expected [32]byte,maxRecord,maxOutput int64)([]byte,MiniSEED2SampleStats,error){
+ if !r.HasBlockette1000||r.PayloadBytes<0||r.PayloadBytes>maxRecord{return nil,MiniSEED2SampleStats{},fmt.Errorf("miniSEED2 explicit format required")}
+ p,e:=ReadMiniSEED2Payload(ctx,src,size,r,0,r.PayloadBytes,maxRecord,maxRecord);if e!=nil{return nil,MiniSEED2SampleStats{},e}
+ return DecodeMiniSEED2ExactSamples(ctx,p,r.Encoding,r.PayloadOrder,r.Samples,expected,maxOutput)
+}
