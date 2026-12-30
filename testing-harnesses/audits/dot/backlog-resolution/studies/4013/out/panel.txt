@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeORCJavaSnappy4013
+    regression_test.go:110: actual Java TestOrcFile.test1.orc codec=1 rows=2 stripes=1 streams=50 file=1711 physicalMetadataRead=648
+    regression_test.go:110: actual Java TestOrcFile.testDate1900.orc codec=1 rows=70000 stripes=8 streams=48 file=30941 physicalMetadataRead=706
+    regression_test.go:110: actual Java TestOrcFile.testSnappy.orc codec=2 rows=10000 stripes=2 streams=12 file=126370 physicalMetadataRead=325
+    regression_test.go:110: actual Java TestOrcFile.testStripeLevelStats.orc codec=1 rows=11000 stripes=3 streams=21 file=851 physicalMetadataRead=346
+    regression_test.go:110: actual Java TestOrcFile.testUnionAndTimestamp.orc codec=0 rows=5077 stripes=2 streams=35 file=21432 physicalMetadataRead=654
+    regression_test.go:110: actual Java TestOrcFile.testWithoutIndex.orc codec=2 rows=50000 stripes=10 streams=40 file=214892 physicalMetadataRead=870
+    regression_test.go:110: actual Java TestStringDictionary.testRowIndex.orc codec=1 rows=32768 stripes=1 streams=4 file=74580 physicalMetadataRead=160
+    regression_test.go:110: actual Java orc-file-11-format.orc codec=0 rows=7500 stripes=2 streams=120 file=373336 physicalMetadataRead=2031
+--- PASS: TestBacklogNativeORCJavaSnappy4013 (0.07s)
+PASS

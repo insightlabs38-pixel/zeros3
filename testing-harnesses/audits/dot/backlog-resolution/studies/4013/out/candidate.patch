@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e002356426d8292c4e441e1a401b27ab2f8199850546025700b50e5df9966275"
++const rgProducerSource = "26b944d2ee6080b2305530ea6cc2c892fb694f637da79437ab48b5e02b899f64"
+ 
+ // END rgProducerSource
+ 
+@@ -234688,7 +234688,7 @@
+ 		return bad("metadata size")
+ 	}
+ 	kind, e := one(f, 2, 0, false)
+-	if e != nil || kind != 0 && kind != 1 && kind != 5 {
++	if e != nil || kind != 0 && kind != 1 && kind != 2 && kind != 5 {
+ 		return bad("unsupported compression")
+ 	}
+ 	block, e := one(f, 3, 256<<10, false)
+@@ -234736,6 +234736,16 @@
+ 						return nil, fmt.Errorf("ORC trailing deflate")
+ 					}
+ 					p = q
++				} else if kind == 2 {
++					want, n := tcVarint(p)
++					if n <= 0 || want > block {
++						return nil, fmt.Errorf("ORC Snappy decoded block bound")
++					}
++					q, e := pqUnsnappy(p, int(want), nil)
++					if e != nil || len(q) != int(want) {
++						return nil, cmp.Or(e, fmt.Errorf("ORC Snappy decoded length"))
++					}
++					p = q
+ 				} else {
+ 					q, e := pqUnzstdCheck(p, int(block), nil, true)
+ 					if e != nil {
