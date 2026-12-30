@@ -1,0 +1,8 @@
+=== RUN   TestBtrfsSubvolumeDirectory4639
+    regression_test.go:10: original subvolume roots=4 matching bidirectional refs=3 default=258 physical metadata=237568 items=62
+--- PASS: TestBtrfsSubvolumeDirectory4639 (0.45s)
+=== RUN   TestBtrfsPhysicalDirectory4633
+    prior_test.go:14: actual original single/DUP Btrfs files=2 selected metadata nodes=19 additional exact mirrors=7 item bodies=578 metadata bytes=294912
+--- PASS: TestBtrfsPhysicalDirectory4633 (0.55s)
+PASS
+ok  	command-line-arguments	1.005s

@@ -1,0 +1,25 @@
+// BtrfsSubvolumeDirectory binds distinct inode namespaces and parent/child
+// root references to the original verified trees. This is not a snapshot
+// history reader; shared snapshot tree blocks and received UUIDs are held.
+type BtrfsSubvolumeRoot struct{ID,Flags,LastSnapshot uint64;UUID,ParentUUID,ReceivedUUID [16]byte;Root BtrfsPhysicalRoot}
+type BtrfsSubvolumeRef struct{Parent,Child,DirID,Sequence uint64;Name string;SHA [32]byte}
+type BtrfsSubvolumeDirectory struct{Physical *BtrfsPhysicalDirectory;Roots []BtrfsSubvolumeRoot;Refs []BtrfsSubvolumeRef;Default uint64}
+func BuildBtrfsSubvolumeDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxMeta int64,maxChunks,maxNodes,maxItems,maxDepth,maxRoots int)(*BtrfsSubvolumeDirectory,error){
+ bad:=func()(*BtrfsSubvolumeDirectory,error){return nil,fmt.Errorf("Btrfs subvolume: root/ref profile")}
+ if maxRoots<=0{return bad()};d,e:=buildBtrfsPhysicalDirectory(ctx,r,size,expected,maxSource,maxMeta,maxChunks,maxNodes,maxItems,maxDepth,maxRoots);if e!=nil{return nil,e}
+ result:=&BtrfsSubvolumeDirectory{Physical:d};trees:=map[uint64]BtrfsPhysicalTree{};for _,t:=range d.Trees{if t.Root.ObjectID!=7{if len(trees)>=maxRoots{return bad()};trees[t.Root.ObjectID]=t}}
+ u:=binary.LittleEndian.Uint64;u16:=binary.LittleEndian.Uint16
+ forward,back:=map[[2]uint64]BtrfsSubvolumeRef{},map[[2]uint64]BtrfsSubvolumeRef{};roots:=map[uint64]bool{};uuids:=map[[16]byte]bool{}
+ for _,item:=range d.rootItems{k,z:=item.Key,item.Data;switch k.Type{
+ case 132:t,ok:=trees[k.Object];if !ok{continue};if k.Offset!=0||len(z)<439||roots[k.Object]||t.Root.Refs!=1||t.Root.DirID!=256{return bad()};v:=BtrfsSubvolumeRoot{ID:k.Object,Flags:u(z[208:]),LastSnapshot:u(z[200:]),Root:t.Root};copy(v.UUID[:],z[247:263]);copy(v.ParentUUID[:],z[263:279]);copy(v.ReceivedUUID[:],z[279:295]);if v.Flags&^uint64(1)!=0||v.LastSnapshot!=0||v.UUID==([16]byte{})||uuids[v.UUID]||v.ParentUUID!=([16]byte{})||v.ReceivedUUID!=([16]byte{}){return bad()};roots[k.Object]=true;uuids[v.UUID]=true;result.Roots=append(result.Roots,v)
+ case 144,156:if len(z)<18||int(u16(z[16:]))!=len(z)-18||len(z)==18{return bad()};p,c:=k.Object,k.Offset;m:=forward;if k.Type==144{p,c=c,p;m=back};a:=[2]uint64{p,c};if _,ok:=m[a];ok{return bad()};m[a]=BtrfsSubvolumeRef{p,c,u(z),u(z[8:]),string(z[18:]),item.SHA}
+ case 84:if k.Object!=6{continue};if len(z)!=37||string(z[30:])!="default"||u16(z[25:])!=0||u16(z[27:])!=7||z[29]!=2||k.Offset!=uint64(^crc32.Update(1,btrfsPhysicalCRC,[]byte("default"))){return bad()};target:=btrfsPhysicalKey(z);if target.Type!=132||target.Offset!=0||result.Default!=0{return bad()};result.Default=target.Object
+ }}
+ if len(roots)!=len(trees)||!roots[5]||!roots[result.Default]||len(forward)!=len(back)||len(forward)!=len(roots)-1{return bad()};parents:=map[uint64]uint64{}
+ for k,ref:=range forward{if b,ok:=back[k];!ok||b!=ref||!roots[ref.Parent]||!roots[ref.Child]||ref.Child==5||parents[ref.Child]!=0||ref.Parent==ref.Child||ref.Name=="."||ref.Name==".."||bytes.IndexByte([]byte(ref.Name),'/')>=0||bytes.IndexByte([]byte(ref.Name),0)>=0{return bad()};parents[ref.Child]=ref.Parent
+  found:=map[byte]bool{};for _,item:=range trees[ref.Parent].Items{key,z:=item.Key,item.Data;if key.Object!=ref.DirID||key.Type!=84&&key.Type!=96{continue};for at:=0;at<len(z);{if len(z)-at<30{return bad()};p:=z[at:];target:=btrfsPhysicalKey(p);dn,nn:=int(u16(p[25:])),int(u16(p[27:]));end:=at+30+nn+dn;if nn==0||end>len(z){return bad()};if target.Object==ref.Child&&target.Type==132{if target.Offset!=0||dn!=0||p[29]!=2||string(p[30:30+nn])!=ref.Name||found[key.Type]{return bad()};want:=ref.Sequence;if key.Type==84{want=uint64(^crc32.Update(1,btrfsPhysicalCRC,[]byte(ref.Name)))};if key.Offset!=want{return bad()};found[key.Type]=true};at=end}}
+  if !found[84]||!found[96]{return bad()};result.Refs=append(result.Refs,ref)
+ }
+ for id:=range roots{for depth,x:=0,id;x!=5;depth++{if depth>=maxRoots||parents[x]==0{return bad()};x=parents[x]}}
+ sort.Slice(result.Refs,func(i,j int)bool{a,b:=result.Refs[i],result.Refs[j];return a.Parent<b.Parent||a.Parent==b.Parent&&a.Child<b.Child});return result,nil
+}

@@ -1,0 +1,2 @@
+# External subvolume restoration
+Official per-root restore recursively includes descendant subvolumes, even with an explicit selected root ID. Root 5 restored 7 files, 256 restored 3, 257 restored 1 and 258 restored 2; all 13 returned relative-file observations match source hashes. The initial expectation that restore selected only direct inode namespace was false; original independent root/FS-tree proof distinguishes ownership.

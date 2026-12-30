@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4637/reference.py", line 15, in <module>
+    got=sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file());assert got==sorted(x['relative'] for x in want);rows.append(dict(root=rid,prefix=prefix,files=want,dumpSHA=sha(run('inspect-internal','dump-tree','-t',str(rid),img))))
+                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

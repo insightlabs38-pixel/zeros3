@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4638/reference.py", line 68, in <module>
+    target,kt,ko=key(z);dn,nn=struct.unpack_from('<HH',z,25);assert nn==7 and dn==0 and z[30:]==b'default' and kt==132 and ko==0 and k[2]==crcraw(b'default',0xfffffffe);default=target
+                                                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4638/reference.py", line 11, in crcraw
+    for x in b:c=table[(c^x)&255]^(c>>8)
+                 ~~~~~^^^^^^^^^^^
+KeyError: 154

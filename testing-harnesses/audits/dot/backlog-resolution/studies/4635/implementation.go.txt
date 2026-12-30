@@ -1,0 +1,52 @@
+// BtrfsDataView retains an independently source-bound physical directory
+// and projects requested ordinary inode ranges. It does not mount the image.
+// A caller must supply an immutable ReaderAt for the lifetime of this view.
+type BtrfsDataView struct {
+ r io.ReaderAt
+ directory *BtrfsPhysicalDirectory
+ inodes map[uint64]btrfsDataInode
+ sums map[uint64][]byte
+}
+type btrfsDataInode struct {size uint64; mode uint32; runs []btrfsDataRun}
+type btrfsDataRun struct {start, ram, disk, stored, offset, length uint64; codec,kind byte; inline []byte}
+type BtrfsDataReadReceipt struct {Inode, Offset, Bytes uint64; PhysicalBytes, DecodedBytes int64; SHA [32]byte}
+func OpenBtrfsDataView(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxMeta int64,maxChunks,maxNodes,maxItems,maxDepth,maxSectors int)(*BtrfsDataView,error){
+ if maxSectors<=0{return nil,fmt.Errorf("Btrfs data: checksum budget")}
+ d,e:=BuildBtrfsPhysicalDirectory(ctx,r,size,expected,maxSource,maxMeta,maxChunks,maxNodes,maxItems,maxDepth);if e!=nil{return nil,e}
+ v:=&BtrfsDataView{r:r,directory:d,inodes:make(map[uint64]btrfsDataInode),sums:make(map[uint64][]byte)}
+ bad:=func()(*BtrfsDataView,error){return nil,fmt.Errorf("Btrfs data: unsupported or inconsistent item")}
+ u:=binary.LittleEndian.Uint64;u32:=binary.LittleEndian.Uint32;sector:=uint64(d.SectorSize);width:=4;if d.ChecksumType==2{width=32}
+ for _,t:=range d.Trees{if t.Root.ObjectID==7{for _,x:=range t.Items{if x.Key.Object!=math.MaxUint64-9||x.Key.Type!=128||x.Key.Offset%sector!=0||len(x.Data)==0||len(x.Data)%width!=0{return bad()};for j:=0;j<len(x.Data);j+=width{delta:=uint64(j/width)*sector;if x.Key.Offset>math.MaxUint64-delta{return bad()};at:=x.Key.Offset+delta;if _,ok:=v.sums[at];ok||len(v.sums)>=maxSectors{return bad()};v.sums[at]=x.Data[j:j+width]}}}}
+ for _,t:=range d.Trees{if t.Root.ObjectID!=5{continue};for _,x:=range t.Items{if x.Key.Type!=1{continue};if x.Key.Offset!=0||len(x.Data)<160{return bad()};if _,ok:=v.inodes[x.Key.Object];ok{return bad()};v.inodes[x.Key.Object]=btrfsDataInode{size:u(x.Data[16:]),mode:u32(x.Data[52:])}}
+ for _,x:=range t.Items{if x.Key.Type!=108{continue};ino,ok:=v.inodes[x.Key.Object];if !ok{return bad()};z:=x.Data;if len(z)<21||z[17]!=0||z[18]!=0||z[19]!=0{return bad()};a:=btrfsDataRun{start:x.Key.Offset,ram:u(z[8:]),codec:z[16],kind:z[20]};if a.codec!=0&&a.codec!=1&&a.codec!=3{return bad()};if a.start>=ino.size||a.ram==0{return bad()};switch a.kind{case 0:if a.start!=0||len(z)==21{return bad()};a.inline=z[21:];a.length=ino.size;if ino.mode&0xf000==0xa000{if a.ram!=ino.size+1||ino.size==math.MaxUint64{return bad()}}else if a.ram!=ino.size{return bad()}
+ case 1:if len(z)!=53{return bad()};a.disk,a.stored,a.offset,a.length=u(z[21:]),u(z[29:]),u(z[37:]),u(z[45:]);if a.length==0||a.offset>a.ram||a.length>a.ram-a.offset||a.disk==0&&a.stored!=0||a.disk!=0&&(a.disk%sector!=0||a.stored==0||a.stored%sector!=0||a.disk>math.MaxUint64-a.stored){return bad()};a.length=min(a.length,ino.size-a.start)
+ default:return bad()};if n:=len(ino.runs);n>0{p:=ino.runs[n-1];if p.start+p.length>a.start{return bad()}};ino.runs=append(ino.runs,a);v.inodes[x.Key.Object]=ino
+ }}
+ return v,nil
+}
+func btrfsDataZero(z []byte)bool{for _,x:=range z{if x!=0{return false}};return true}
+func btrfsDataDecode(codec byte,z []byte,n int64,inline bool)([]byte,error){
+ bad:=func()([]byte,error){return nil,fmt.Errorf("Btrfs data: codec extent")}
+ if n<0||n>int64(math.MaxInt){return bad()}
+ switch codec{case 0:if int64(len(z))<n||inline&&int64(len(z))!=n{return bad()};return z[:n],nil
+ case 1:b:=bytes.NewReader(z);r,e:=zlib.NewReader(b);if e!=nil{return nil,e};out:=make([]byte,n);_,e=io.ReadFull(r,out);if e!=nil{r.Close();return nil,e};var extra [1]byte;if k,e:=r.Read(extra[:]);k!=0||e!=io.EOF{r.Close();return bad()};if e=r.Close();e!=nil{return nil,e};remaining:=z[len(z)-b.Len():];if inline&&len(remaining)!=0||!btrfsDataZero(remaining){return bad()};return out,nil
+ case 3:frame,e:=imgZstdFrame(z);if e!=nil||frame<=0||frame>len(z)||inline&&frame!=len(z)||!btrfsDataZero(z[frame:]){return bad()};out,e:=arrayUnzstd(z[:frame],n);if e!=nil{return nil,e};if int64(len(out))!=n{return bad()};return out,nil
+ };return bad()
+}
+// ReadInodeRange verifies actual selected extent sectors (all stored sectors
+// of each overlapping extent) and returns a bounded exact logical range. Budget
+// accounts for all mirror bytes and decoded extent bytes, not only output.
+func(v *BtrfsDataView)ReadInodeRange(ctx context.Context,inode,offset,n uint64,maxOutput,maxPhysical,maxDecoded int64)([]byte,BtrfsDataReadReceipt,error){
+ rec:=BtrfsDataReadReceipt{Inode:inode,Offset:offset,Bytes:n};fail:=func(e error)([]byte,BtrfsDataReadReceipt,error){return nil,rec,e};if v==nil{return fail(fmt.Errorf("Btrfs data: nil view"))};ino,ok:=v.inodes[inode];if !ok||(ino.mode&0xf000!=0x8000&&ino.mode&0xf000!=0xa000)||offset>ino.size||n>ino.size-offset||maxOutput<0||n>uint64(maxOutput)||n>uint64(math.MaxInt)||maxPhysical<0||maxDecoded<0{return fail(fmt.Errorf("Btrfs data: range/budget"))}
+ out:=make([]byte,n);if n==0{rec.SHA=sha256.Sum256(out);return out,rec,nil};d:=v.directory;sector:=uint64(d.SectorSize);end:=offset+n
+ a:=&btrfsPhysicalReader{ctx:ctx,r:v.r,size:d.SourceBytes,budget:maxPhysical}
+ for _,run:=range ino.runs{if e:=ctx.Err();e!=nil{return fail(e)};if run.start>=end{break};if run.start+run.length<=offset{continue};if run.kind==1&&run.disk==0{continue};if run.ram>uint64(maxDecoded-rec.DecodedBytes)||run.ram>uint64(math.MaxInt){return fail(fmt.Errorf("Btrfs data: decoded budget"))}
+ var raw []byte
+ if run.kind==0{raw=run.inline}else{if run.stored>uint64(math.MaxInt){return fail(fmt.Errorf("Btrfs data: stored budget"))};copies,e:=BtrfsPhysicalMap(d,run.disk,run.stored);if e!=nil{return fail(e)};for j,p:=range copies{z,e:=a.at(int64(p),int64(run.stored));rec.PhysicalBytes=a.read;if e!=nil{return fail(e)};if j==0{raw=z}else if !bytes.Equal(raw,z){return fail(fmt.Errorf("Btrfs data: mirror mismatch"))}}
+ for j:=uint64(0);j<run.stored;j+=sector{sum,ok:=v.sums[run.disk+j];if !ok{return fail(fmt.Errorf("Btrfs data: missing sector checksum"))};part:=raw[j:j+sector];if d.ChecksumType==0{if len(sum)!=4||binary.LittleEndian.Uint32(sum)!=crc32.Checksum(part,btrfsPhysicalCRC){return fail(fmt.Errorf("Btrfs data: sector checksum"))}}else{h:=sha256.Sum256(part);if !bytes.Equal(sum,h[:]){return fail(fmt.Errorf("Btrfs data: sector checksum"))}}}}
+ decoded,e:=btrfsDataDecode(run.codec,raw,int64(run.ram),run.kind==0);if e!=nil{return fail(e)};rec.DecodedBytes+=int64(run.ram)
+ if run.kind==0&&ino.mode&0xf000==0xa000{if decoded[len(decoded)-1]!=0{return fail(fmt.Errorf("Btrfs data: literal link terminator"))};decoded=decoded[:len(decoded)-1]}
+ lo,hi:=max(offset,run.start),min(end,run.start+run.length);from:=run.offset+lo-run.start;count:=hi-lo;if from>uint64(len(decoded))||count>uint64(len(decoded))-from{return fail(fmt.Errorf("Btrfs data: decoded extent coverage"))};copy(out[lo-offset:hi-offset],decoded[from:from+count])
+ }
+ rec.SHA=sha256.Sum256(out);return out,rec,nil
+}

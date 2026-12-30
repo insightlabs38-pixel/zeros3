@@ -1,0 +1,2 @@
+# Original nested subvolume physical proof
+Actual root IDs 5,256,257,258 and default 258; separate source UUIDs, read-only flags on 257/258, three matching ROOT_REF/ROOT_BACKREF pairs, corresponding DIR_INDEX and DIR_ITEM same source keys and hashes, all five selected trees independently checksummed. Source has no snapshot ancestry, received UUID, or shared snapshot metadata tree blocks; no such claims.
