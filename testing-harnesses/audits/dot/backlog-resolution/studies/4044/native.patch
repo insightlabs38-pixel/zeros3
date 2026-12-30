@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96548,10 +96548,37 @@
+ 		}
+ 		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
+ 	}
+-	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+-		down := t.levels[level+1]
+-		for n := range t.levels[level] {
+-			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++	// Sparse initial scopes leave the same dense zero-valued levels in place,
++	// but need only hash parents with verified nonempty child leaves. A sorted
++	// list shrinks in place through each level; dense construction stays stock.
++	if len(t.leaves) <= 256 {
++		var active [256]int
++		ids := active[:0]
++		for n := range t.leaves {
++			ids = append(ids, n)
++		}
++		slices.Sort(ids)
++		for level := namespaceProjectionDepth - 1; level >= 0; level-- {
++			down := t.levels[level+1]
++			parents := ids[:0]
++			prev := -1
++			for _, n := range ids {
++				parent := n / namespaceProjectionWidth
++				if parent == prev {
++					continue
++				}
++				t.levels[level][parent] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[parent*namespaceProjectionWidth:]))
++				parents = append(parents, parent)
++				prev = parent
++			}
++			ids = parents
++		}
++	} else {
++		for level := namespaceProjectionDepth - 1; level >= 0; level-- {
++			down := t.levels[level+1]
++			for n := range t.levels[level] {
++				t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++			}
+ 		}
+ 	}
+ 	t.rows = len(rows)
