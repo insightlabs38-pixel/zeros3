@@ -41,6 +41,7 @@ case "$2" in
  trailing-race) sel='^(TestAstraTrailing|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  drain) sel='^(TestAstraDemandWave|TestAstraSerialPages|TestAstraPipeBudget|TestAstraRunFlight|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
  drain2) sel='^(TestAstraDemandWave|TestAstraPipeBudget|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=6;;
+ spans) sel='^(TestAstraDemandWave|TestAstraSplitInput|TestAstraPipeBudget|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  drain-race) sel='^(TestAstraDemandWave|TestAstraSerialPages|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  converge) sel='^(TestAstraSerialPages|TestAstraPipelineFollow|TestAstraPipeBudget|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=6;;
  converge-race) sel='^(TestAstraSerialPages|TestAstraPipelineFollow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
