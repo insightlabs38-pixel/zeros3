@@ -1,0 +1,26 @@
+// LevelDBLegacyPointView retains bounded table-block summaries and latest
+// WAL semantic metadata after a complete immutable source proof. It does
+// not retain values or the full table key map from directory construction.
+type levelDBLegacyBlockSynopsis struct{Table int;Handle repSSHandle;First,Last []byte;MaxSeq uint64;Rows int;StoredSHA [32]byte}
+type LevelDBLegacyPointView struct{tables []LevelDBLegacyLiveTable;blocks []levelDBLegacyBlockSynopsis;wal map[string]LevelDBLegacyBatchEntry;open LevelDBLegacyOpenSource;lim repSSLimits;maxKey,maxRecord int64;Visible LevelDBLegacyVisibleReceipt}
+type LevelDBLegacyPointReceipt struct{Found,HasVersion,FromWAL bool;Sequence uint64;Type byte;ValueBytes,PhysicalBytes int64;ValueSHA [32]byte;Blocks int}
+func OpenLevelDBLegacyPointView(ctx context.Context,state *LevelDBLegacyManifestState,open LevelDBLegacyOpenSource,maxTotal,maxRecord,maxKey int64,maxFiles,maxRows,maxEntries,maxBlocks int)(*LevelDBLegacyPointView,error){
+ if state==nil||maxRecord<=0||maxKey<=0||maxKey>math.MaxInt64-8{return nil,fmt.Errorf("LevelDB point: source or budget")};v:=&LevelDBLegacyPointView{tables:append([]LevelDBLegacyLiveTable(nil),state.Tables...),wal:map[string]LevelDBLegacyBatchEntry{},open:open,lim:repSSLimits{MaxBlocks:maxBlocks,MaxBlockBytes:maxRecord,MaxDecoded:maxRecord,MaxEntries:maxEntries,MaxMeta:maxRecord,MaxRecordBytes:max(maxRecord,maxKey+8)},maxKey:maxKey,maxRecord:maxRecord}
+ d,e:=readLevelDBLegacyVisible(ctx,state,open,maxTotal,maxRecord,maxKey,maxFiles,maxRows,maxEntries,maxBlocks,v);if e!=nil{return nil,e};v.Visible=d;return v,nil
+}
+// ReadPoint returns the selected value SHA/length/sequence, not value bytes.
+// For a WAL winner, the already verified metadata suffices; materializing
+// selected value bytes is a separate source-bound range operation.
+func(v *LevelDBLegacyPointView)ReadPoint(ctx context.Context,key []byte,maxPhysical int64,maxBlocks int)(LevelDBLegacyPointReceipt,error){
+ var out LevelDBLegacyPointReceipt
+ bad:=func(msg string)(LevelDBLegacyPointReceipt,error){return LevelDBLegacyPointReceipt{},fmt.Errorf("LevelDB point: %s",msg)}
+ if v==nil||int64(len(key))>v.maxKey||maxPhysical<0||maxBlocks<0{return bad("source or budget")}
+ if a,ok:=v.wal[string(key)];ok{out.HasVersion=true;out.FromWAL=true;out.Sequence=a.Sequence;out.Type=a.Type;out.ValueBytes=a.ValueBytes;out.ValueSHA=a.ValueSHA}
+ candidates:=make([]int,0);for i,x:=range v.blocks{if e:=ctx.Err();e!=nil{return LevelDBLegacyPointReceipt{},e};if bytes.Compare(x.First,key)<=0&&bytes.Compare(key,x.Last)<=0{candidates=append(candidates,i)}}
+ sort.SliceStable(candidates,func(i,j int)bool{return v.blocks[candidates[i]].MaxSeq>v.blocks[candidates[j]].MaxSeq})
+ for _,i:=range candidates{x:=v.blocks[i];if out.HasVersion&&out.Sequence>=x.MaxSeq{continue};if out.Blocks>=maxBlocks||x.Handle.Size>uint64(maxPhysical-out.PhysicalBytes)||uint64(maxPhysical-out.PhysicalBytes)-x.Handle.Size<5{return bad("selected block budget")};if e:=ctx.Err();e!=nil{return LevelDBLegacyPointReceipt{},e}
+  t:=v.tables[x.Table];r,close,e:=v.open(t.Source);if e!=nil{return LevelDBLegacyPointReceipt{},e};if close==nil{return bad("source closer")};rb,e:=repSSReadBlock(r,t.Source.Bytes,x.Handle,repSSCksumCRC32,true,v.lim);ce:=close();if e!=nil{return LevelDBLegacyPointReceipt{},e};if ce!=nil{return LevelDBLegacyPointReceipt{},ce};h:=sha256.New();h.Write(rb.Payload);h.Write(rb.Trailer[:]);var sum [32]byte;copy(sum[:],h.Sum(nil));if sum!=x.StoredSHA{return bad("selected source block changed")}
+  decoded,_,e:=repSSDecodeBlock(rb,v.lim);if e!=nil{return LevelDBLegacyPointReceipt{},e};if int64(len(decoded))>v.maxRecord{return bad("selected decoded block extent")};out.PhysicalBytes+=int64(x.Handle.Size)+5;out.Blocks++
+  _,e=repSSWalkBlock(decoded,v.lim,func(_ int,k,b []byte)error{if len(k)<8{return fmt.Errorf("LevelDB point: internal key")};u:=k[:len(k)-8];if !bytes.Equal(u,key){return nil};trailer:=binary.LittleEndian.Uint64(k[len(k)-8:]);seq,typ:=trailer>>8,byte(trailer);if typ>1{return fmt.Errorf("LevelDB point: internal key type")};if out.HasVersion&&out.Sequence>=seq{return nil};out.HasVersion=true;out.FromWAL=false;out.Sequence=seq;out.Type=typ;out.ValueBytes=int64(len(b));out.ValueSHA=[32]byte{};if typ==1{out.ValueSHA=sha256.Sum256(b)};return nil});if e!=nil{return LevelDBLegacyPointReceipt{},e}
+ };out.Found=out.HasVersion&&out.Type==1;return out,nil
+}
