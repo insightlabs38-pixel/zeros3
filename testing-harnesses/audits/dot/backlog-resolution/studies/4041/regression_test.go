@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -38,6 +39,22 @@ func TestBacklogNativeORCCalendar4041(t *testing.T) {
 	if len(rec.Files) != 3 {
 		t.Fatal("actual Java producer files")
 	}
+	for i := range rec.Files {
+		rec.Files[i].File = "legacy/" + rec.Files[i].File
+	}
+	latest := rec
+	latest.Files = nil
+	raw, e = os.ReadFile("/tmp/zs-resume/studies/4046/out/witness.json")
+	must(e)
+	must(json.Unmarshal(raw, &latest))
+	if len(latest.Files) != 3 {
+		t.Fatal("current Java producer files")
+	}
+	for i := range latest.Files {
+		latest.Files[i].File = "latest/" + latest.Files[i].File
+	}
+	rec.Files = append(rec.Files, latest.Files...)
+
 	s, e := OpenStore(t.TempDir())
 	must(e)
 	defer s.Close()
@@ -49,7 +66,7 @@ func TestBacklogNativeORCCalendar4041(t *testing.T) {
 		if int64(len(b)) != v.Bytes || fmt.Sprintf("%x", sha256.Sum256(b)) != v.SHA {
 			t.Fatal("source identity")
 		}
-		op := FileTreeOp{Op: "put", Path: "/" + v.File, Data: b}
+		op := FileTreeOp{Op: "put", Path: "/" + strings.ReplaceAll(v.File, "/", "-"), Data: b}
 		must(w.Apply(&op))
 	}
 	root, e := w.Commit()
@@ -60,7 +77,7 @@ func TestBacklogNativeORCCalendar4041(t *testing.T) {
 	must(e)
 	defer rd.Close()
 	for _, v := range rec.Files {
-		f, e := rd.Open("/" + v.File)
+		f, e := rd.Open("/" + strings.ReplaceAll(v.File, "/", "-"))
 		must(e)
 		got, e := ReadORCPhysicalDirectory(context.Background(), f, v.Bytes, 4<<20, 100000)
 		must(e)

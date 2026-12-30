@@ -1,0 +1,4 @@
+# Latest official Java ORC2.3.1 physical directory retained holdout
+Generate actual current Java producer files from the identical original-source real UTF8 workload, independently verify complete source bytes and exact physical stream directory, calendar declaration, and absence of separate-statistics framing. This is an additional independent holdout for the pending 4041 calendar correction; include it in the same native panel rather than running a duplicate native build. Preserve old 2.1.3 witness separately. No temporal semantic or native acceptance claim before gates.
+
+PASS actual three current-release Java source witnesses (calendar1, Zstd, 800/800/1600 rows, bytes282877/386572/668693); independent complete physical geometry and stream digest receipt645100576e5f832db4fdc220c42ea3b21189a3a1. Added as separate fixture input to pending4041 panel; patch source unchanged and older witness retained. Native gate not yet run.
