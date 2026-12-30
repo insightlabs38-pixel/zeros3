@@ -1,0 +1,3 @@
+# Real field waveform independent physical and sample holdout
+
+Actual public four-hour historical IU.ANMO.00.BHZ original source from 4352, not synthetic or a test repository fixture; see source attribution. Independent exact original miniSEED2 physical parser and external pinned pymseed, 1,243 explicit blockette1000 fixed 512-byte records, all Steim2 big-endian. Exact CRC-free source/record/blockette/payload identities, 288,000 actual signed stored sample words (1,152,000 canonical little-endian bytes), exact external physical metadata and word hashes per record. All independently decoded source records match. This is a genuine larger holdout for 4338/4343, not a new codec or claim about geophysical interpretation.

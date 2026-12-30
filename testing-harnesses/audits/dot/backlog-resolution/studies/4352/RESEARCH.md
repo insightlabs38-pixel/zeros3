@@ -1,0 +1,3 @@
+# Actual larger historical field waveform, durable source
+
+Official public EarthScope FDSN dataselect documentation sample IU.ANMO.00.BHZ from 2010-02-27T06:30 through 10:30, one public archived request (not polling or restricted data). 636,416 original bytes. Preserve gzip-wrapped original exact publicly licensed data and attribution (see ATTRIBUTION.md), because live archive results can be corrected and are not a pinned Git commit. Acquisition first verifies/reconstructs the exact cached bytes, or downloads once when missing. Source SHA 3e75184045676d1542815606890d67b4855dd69d1180c0fb86b4910aecf2f972. No raw source reinterpretation or claimed measurement capability.
