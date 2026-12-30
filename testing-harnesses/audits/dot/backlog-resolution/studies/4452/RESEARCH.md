@@ -1,0 +1,2 @@
+# Independent 64-bit SZIP byte-lane AEC reference
+All1,070 actual source-derived IEEE/signed physical coded HDF5 chunks,12,413,696 exact padded AEC codes1,285,104 scanline padding codes. Transpose 64-bit raw stored words into eight physical byte lanes, preserving floating/signed bit patterns and file byte order. Independent strict unsigned eight-bit AEC decode, padding inverse, exact source raw SHA and canonical original bitstream all agree. Explicit raw filter-mask chunks retained separately; no assumed floating arithmetic inside codec.

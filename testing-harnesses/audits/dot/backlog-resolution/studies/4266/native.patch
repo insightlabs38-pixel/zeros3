@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342369,3 +342369,45 @@
+  if e:=ctx.Err();e!=nil{return LASWavePacket{},nil,e};return x,b,nil
+ }
+ func(v *LASWaveformView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.las.Close()}
++
++// LASWaveBatchLimits bounds caller-owned output and exact logical source
++// reads independently. MaxSpanBytes limits temporary coalescing scratch.
++type LASWaveBatchLimits struct{ Records int; OutputBytes,ReadBytes,MaxSpanBytes int64 }
++type LASWaveBatchRecord struct{ Packet LASWavePacket; Raw []byte }
++type LASWaveBatchStats struct{ PointRows,PacketReads int; ReadBytes,OutputBytes int64 }
++// ReadPackets returns complete raw packets in request order. Only overlapping
++// or adjacent byte ranges share a read; no unrequested gap is prefetched.
++// Duplicate ordinals and aliases never share mutable returned buffers.
++func(v *LASWaveformView) ReadPackets(ctx context.Context,ordinals []uint64,l LASWaveBatchLimits)([]LASWaveBatchRecord,LASWaveBatchStats,error){
++ v.mu.RLock();defer v.mu.RUnlock()
++ fail:=func(msg string)([]LASWaveBatchRecord,LASWaveBatchStats,error){return nil,LASWaveBatchStats{},fmt.Errorf("LAS waveform batch: %s",msg)}
++ if e:=ctx.Err();e!=nil{return nil,LASWaveBatchStats{},e}
++ if v.closed||l.Records<=0||len(ordinals)>l.Records||l.OutputBytes<=0||l.ReadBytes<=0||l.MaxSpanBytes<=0||uint64(l.MaxSpanBytes)>uint64(int(^uint(0)>>1)){return fail("limits or closed")}
++ type req struct{ idx int; ordinal uint64; start,end uint64 }
++ rs:=make([]req,len(ordinals));for i,o:=range ordinals{rs[i]=req{idx:i,ordinal:o}}
++ slices.SortFunc(rs,func(a,b req)int{if a.ordinal<b.ordinal{return -1};if a.ordinal>b.ordinal{return 1};return 0})
++ out:=make([]LASWaveBatchRecord,len(rs));var stats LASWaveBatchStats;var prev LASWavePacket
++ physical:=rs[:0]
++ for i,r:=range rs{
++  if e:=ctx.Err();e!=nil{return nil,LASWaveBatchStats{},e}
++  if i==0||r.ordinal!=prev.Ordinal{p,e:=v.packet(ctx,r.ordinal);if e!=nil{return nil,LASWaveBatchStats{},e};prev=p;stats.PointRows++}
++  out[r.idx].Packet=prev
++  if !prev.Present{out[r.idx].Raw=[]byte{};continue}
++  if prev.Size>uint64(v.limits.PacketBytes)||prev.Size>uint64(l.MaxSpanBytes)||prev.Size>uint64(l.OutputBytes-stats.OutputBytes){return fail("output or single packet cap")}
++  stats.OutputBytes+=int64(prev.Size);r.start,r.end=prev.Offset,prev.Offset+prev.Size;physical=append(physical,r)
++ }
++ slices.SortFunc(physical,func(a,b req)int{if a.start<b.start{return -1};if a.start>b.start{return 1};if a.end<b.end{return -1};if a.end>b.end{return 1};return 0})
++ type span struct{ start,end uint64; first,last int }
++ spans:=make([]span,0,len(physical))
++ for i,r:=range physical{
++  if len(spans)>0{p:=&spans[len(spans)-1];if r.start<=p.end&&max(p.end,r.end)-p.start<=uint64(l.MaxSpanBytes){p.end=max(p.end,r.end);p.last=i+1;continue}}
++  spans=append(spans,span{r.start,r.end,i,i+1})
++ }
++ for _,p:=range spans{n:=int64(p.end-p.start);if n>l.ReadBytes-stats.ReadBytes{return fail("logical read cap")};stats.ReadBytes+=n;stats.PacketReads++}
++ for _,p:=range spans{
++  if e:=ctx.Err();e!=nil{return nil,LASWaveBatchStats{},e}
++  b:=make([]byte,int(p.end-p.start));if e:=lasPhysicalRead(v.waveform,b,v.start+int64(p.start));e!=nil{return nil,LASWaveBatchStats{},e}
++  for _,r:=range physical[p.first:p.last]{if e:=ctx.Err();e!=nil{return nil,LASWaveBatchStats{},e};out[r.idx].Raw=bytes.Clone(b[r.start-p.start:r.end-p.start])}
++ }
++ if e:=ctx.Err();e!=nil{return nil,LASWaveBatchStats{},e};return out,stats,nil
++}
