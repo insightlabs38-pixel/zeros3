@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeOriginalGzipIR4126
+    regression_test.go:111: actual chromFa.tar.gz exactMode=true compressed=3820370 plain=12421120 blocks=71 units=332 exactUnits=332 headerPred=0 unitBytes=996 skeleton=4898 seekIndex=977 table=6230 uniqueExternalUnits=0 logicalDescription=7225 encodeNS=1570172021 replayNS=2837911512
+    regression_test.go:111: actual chromFa.tar.gz exactMode=false compressed=3820370 plain=12421120 blocks=71 units=332 exactUnits=0 headerPred=0 unitBytes=58673 skeleton=4898 seekIndex=977 table=16157 uniqueExternalUnits=58673 logicalDescription=75825 encodeNS=4456545462 replayNS=1102062863
+    regression_test.go:111: actual chromFaMasked.tar.gz exactMode=true compressed=3820625 plain=12421120 blocks=71 units=332 exactUnits=332 headerPred=0 unitBytes=996 skeleton=4901 seekIndex=977 table=6233 uniqueExternalUnits=0 logicalDescription=7228 encodeNS=2942635047 replayNS=1788803325
+    regression_test.go:111: actual sacCer3.fa.gz exactMode=true compressed=3820519 plain=12400379 blocks=312 units=368 exactUnits=368 headerPred=94 unitBytes=1314 skeleton=6302 seekIndex=1073 table=7988 uniqueExternalUnits=0 logicalDescription=9090 encodeNS=3045837273 replayNS=1505428552
+--- PASS: TestBacklogNativeOriginalGzipIR4126 (21.22s)
+PASS

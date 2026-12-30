@@ -1,0 +1,284 @@
+
+// A paced compiled pair stores only analysis metadata, not publication data.
+// A selected candidate is freshly compiled and compared before any staging.
+type rgCompiledRecordReceipt struct {
+	ID         [32]byte
+	Len, Price int64
+}
+type rgCompiledFrameReceipt struct {
+	Start, End int64
+	Components [][32]byte
+	Replay     float64
+}
+type rgCompiledReceipt struct {
+	Mode    string
+	Root    []byte
+	Basis   [32]byte
+	Kind    repKind
+	Records []rgCompiledRecordReceipt
+	Frames  []rgCompiledFrameReceipt
+}
+type rgCompiledPairReceipt struct {
+	Version    int
+	Candidates []rgCompiledReceipt
+}
+type rgCompiledSelected struct {
+	Base    int32
+	Receipt rgCompiledReceipt
+}
+
+func rgMakeCompiledReceipt(c *compiledAuthCandidate, mode string) (rgCompiledReceipt, error) {
+	b, e := c.root.marshal()
+	r := rgCompiledReceipt{Mode: mode, Root: b, Basis: c.basis, Kind: c.kind}
+	if e != nil {
+		return r, e
+	}
+	for _, id := range sortedSHAKeys(c.records) {
+		data := c.records[id]
+		r.Records = append(r.Records, rgCompiledRecordReceipt{id, int64(len(data)), packPriceLen(data) + packRecordBytes})
+	}
+	for _, f := range c.frames {
+		r.Frames = append(r.Frames, rgCompiledFrameReceipt{f.start, f.end, slices.Clone(f.components), f.replayUS})
+	}
+	return r, nil
+}
+func rgValidateCompiledReceipt(r rgCompiledReceipt, bn, nd *rgNode) (*compiledAuthCandidate, error) {
+	fail := func() (*compiledAuthCandidate, error) { return nil, errRepMismatch }
+	root, e := unmarshalRepRoot(r.Root)
+	if e != nil || root.ObjSHA != nd.sha || root.ObjSize != nd.size || root.ManifestUUID != nd.obj.man.ManifestUUID || r.Basis != bn.sha || root.Rep == ([32]byte{}) {
+		return fail()
+	}
+	switch r.Mode {
+	case "bitpatch":
+		if r.Kind != repKindBitPatch {
+			return fail()
+		}
+	case "distance-corrected", "relative":
+		if r.Kind != repKindDeflateTranslate {
+			return fail()
+		}
+	default:
+		return fail()
+	}
+	if len(r.Records) == 0 {
+		return fail()
+	}
+	have := make(map[[32]byte]int64, len(r.Records))
+	var prev [32]byte
+	for i, row := range r.Records {
+		if row.ID == ([32]byte{}) || row.Len <= 0 || row.Len > 128<<20 || row.Price < packRecordBytes || row.Price > row.Len+packRecordBytes || i > 0 && bytes.Compare(prev[:], row.ID[:]) >= 0 {
+			return fail()
+		}
+		have[row.ID] = row.Len
+		prev = row.ID
+	}
+	if have[root.Rep] == 0 {
+		return fail()
+	}
+	c := &compiledAuthCandidate{root: root, basis: r.Basis, kind: r.Kind}
+	var last int64
+	for i, f := range r.Frames {
+		if f.Start < 0 || f.End <= f.Start || f.End > nd.size || i > 0 && f.Start < last || math.IsNaN(f.Replay) || math.IsInf(f.Replay, 0) || f.Replay < 0 || len(f.Components) == 0 {
+			return fail()
+		}
+		for _, id := range f.Components {
+			if have[id] == 0 {
+				return fail()
+			}
+		}
+		last = f.Start
+		c.frames = append(c.frames, compiledAuthFrame{f.Start, f.End, slices.Clone(f.Components), f.Replay})
+	}
+	return c, nil
+}
+func (g *rgGraph) addCompiledReceipt(nd *rgNode, c *compiledAuthCandidate, r rgCompiledReceipt, base int32, label string) error {
+	for _, prior := range nd.opts {
+		if prior.compiled != nil && prior.compiled.root.Rep == c.root.Rep {
+			return nil
+		}
+	}
+	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Root: c.root, Sketch: make([]uint64, len(nd.sk))}
+	b, e := rec.marshal()
+	if e != nil {
+		return e
+	}
+	o := &rgOpt{kind: rgRep, label: label, meta: g.roundMeta(int64(len(b))), rep: &authRepCand{kind: r.Kind, root: c.root}, compiled: c, compiledReceipt: &rgCompiledSelected{Base: base, Receipt: r}}
+	o.write = o.meta
+	for _, row := range r.Records {
+		component, known := g.cid[row.ID]
+		if !known {
+			component = g.comp(row.ID, row.Len, row.Price)
+		}
+		o.comps = append(o.comps, component)
+		if n, e := g.s.casStat(row.ID); e != nil || n != row.Len {
+			o.write += g.cphys[component]
+		}
+	}
+	if e = g.layoutCompiled(o, c.root.Rep, c.frames); e != nil {
+		return e
+	}
+	nd.opts = append(nd.opts, o)
+	return nil
+}
+func (g *rgGraph) compiledPacedPair(ctx context.Context, m *authMigrator, nd, bn *rgNode, u int32, retained map[[32]byte]int64, retainedBytes *int64, limit int64) error {
+	var key [32]byte
+	var pair rgCompiledPairReceipt
+	var valid []*compiledAuthCandidate
+	validate := func() bool {
+		if pair.Version != 1 || len(pair.Candidates) > 3 {
+			return false
+		}
+		seen := map[string]bool{}
+		order := map[string]int{"bitpatch": 1, "distance-corrected": 2, "relative": 3}
+		prev := 0
+		valid = nil
+		for _, r := range pair.Candidates {
+			if seen[r.Mode] || order[r.Mode] <= prev {
+				return false
+			}
+			seen[r.Mode] = true
+			prev = order[r.Mode]
+			c, e := rgValidateCompiledReceipt(r, bn, nd)
+			if e != nil {
+				return false
+			}
+			valid = append(valid, c)
+		}
+		return true
+	}
+	cacheHit := false
+	if g.pc != nil {
+		a, e := json.Marshal(bn.obj.man)
+		if e != nil {
+			return e
+		}
+		b, e := json.Marshal(nd.obj.man)
+		if e != nil {
+			return e
+		}
+		key = g.pc.key('V', []byte(fmt.Sprintf("compiled-pair-receipt-v1/static=%t/small=%t", packStaticRecords, pdSmallRecords)), a, b)
+		if data := g.pc.get('V', key); data != nil {
+			if e = json.Unmarshal(data, &pair); e == nil && validate() {
+				cacheHit = true
+				g.pc.st.CompiledHits++
+			} else {
+				g.pc.st.Corrupt++
+			}
+		}
+	}
+	if !cacheHit {
+		if !g.spend(m, bn.size+nd.size) {
+			return nil
+		}
+		if g.pc != nil {
+			g.pc.st.CompiledMisses++
+		}
+		base, e := m.source(bn.obj.man)
+		if e != nil {
+			return e
+		}
+		target, e := m.source(nd.obj.man)
+		if e != nil {
+			return e
+		}
+		modes := []string{"bitpatch"}
+		if _, e := gzipHeaderLen(base); e == nil {
+			if _, e = gzipHeaderLen(target); e == nil {
+				modes = append(modes, "distance-corrected", "relative")
+			}
+		}
+		pair = rgCompiledPairReceipt{Version: 1}
+		for _, mode := range modes {
+			t := time.Now()
+			c, e := prepareCompiledAuthority(ctx, bn.obj.man, nd.obj.man, base, target, mode)
+			g.encNS += time.Since(t).Nanoseconds()
+			g.encs++
+			if e != nil {
+				if ctx.Err() != nil {
+					return ctx.Err()
+				}
+				if errors.Is(e, errRepMismatch) {
+					return fmt.Errorf("compile %s from %x to %x: %w", mode, bn.sha[:4], nd.sha[:4], e)
+				}
+				// The compiler is pure over these verified input bytes and its
+				// pinned producer. A nonfatal noncandidate is part of the scan.
+				continue
+			}
+			r, e := rgMakeCompiledReceipt(c, mode)
+			if e != nil {
+				return e
+			}
+			pair.Candidates = append(pair.Candidates, r)
+		}
+		if !validate() {
+			return errRepMismatch
+		}
+		if g.pc != nil {
+			data, e := json.Marshal(pair)
+			if e != nil {
+				return e
+			}
+			g.pc.put('V', key, data)
+		}
+	}
+	for i, r := range pair.Candidates {
+		var memory int64
+		for _, row := range r.Records {
+			if n, ok := retained[row.ID]; ok {
+				if n != row.Len {
+					return errRepMismatch
+				}
+				continue
+			}
+			if row.Len > limit-memory {
+				memory = limit + 1
+				break
+			}
+			memory += row.Len
+		}
+		if memory > limit-*retainedBytes {
+			continue
+		}
+		if e := g.addCompiledReceipt(nd, valid[i], r, u, fmt.Sprintf("%s/%x", r.Mode, bn.sha[:4])); e != nil {
+			return e
+		}
+		for _, row := range r.Records {
+			retained[row.ID] = row.Len
+		}
+		*retainedBytes += memory
+	}
+	return nil
+}
+func (g *rgGraph) recompileSelectedReceipt(ctx context.Context, nd *rgNode, o *rgOpt) (*compiledAuthCandidate, error) {
+	if o.compiledReceipt == nil {
+		return o.compiled, nil
+	}
+	selected := o.compiledReceipt
+	if selected.Base < 0 || int(selected.Base) >= len(g.nodes) {
+		return nil, errRepMismatch
+	}
+	bn := g.nodes[selected.Base]
+	if bn.obj == nil || nd.obj == nil {
+		return nil, errRepMismatch
+	}
+	base, e := g.s.manifestBytes(bn.obj.man)
+	if e != nil {
+		return nil, e
+	}
+	target, e := g.s.manifestBytes(nd.obj.man)
+	if e != nil {
+		return nil, e
+	}
+	c, e := prepareCompiledAuthority(ctx, bn.obj.man, nd.obj.man, base, target, selected.Receipt.Mode)
+	if e != nil {
+		return nil, e
+	}
+	fresh, e := rgMakeCompiledReceipt(c, selected.Receipt.Mode)
+	if e != nil {
+		return nil, e
+	}
+	if !reflect.DeepEqual(fresh, selected.Receipt) {
+		return nil, errRepMismatch
+	}
+	return c, nil
+}
