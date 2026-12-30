@@ -1,0 +1,9 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestPostgresWALAcross4843(t *testing.T){
+ var m []struct{Name,SourceSHA string;SourceBytes int64;System,Start uint64;Timeline uint32;Records []struct{LSN,Prev uint64;Total,XID,CRC uint32;Info,RMID byte;SHA string;CrossSegment bool;Parts []struct{Segment uint64;Block,Offset,Bytes uint32}}}
+ p,e:=os.ReadFile("/tmp/zs-resume/studies/4842/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)};ctx:=context.Background();sources:=make([]PostgresWALSource,0,len(m))
+ for _,a:=range m{p,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4838_ROOT"),a.Name+".bin"));if e!=nil{t.Fatal(e)};h:=sha256.Sum256(p);if hex.EncodeToString(h[:])!=a.SourceSHA{t.Fatal("original source")};r:=bytes.NewReader(p);d,e:=BuildPostgresWALDirectory(ctx,r,a.SourceBytes,h,a.System,a.Start,a.Timeline,a.SourceBytes,128);if e!=nil{t.Fatal(e)};sources=append(sources,PostgresWALSource{Reader:r,Directory:d})}
+ records,cross:=0,0;var bytesRead int64;for i,a:=range m{for _,q:=range a.Records{x,e:=ReadPostgresWALRecordAcross(ctx,sources,q.LSN,int64(len(q.Parts))*8192,int64(q.Total),len(sources));if e!=nil||x.Total!=q.Total||x.Prev!=q.Prev||x.XID!=q.XID||x.Info!=q.Info||x.RMID!=q.RMID||x.CRC!=q.CRC||x.Pages!=len(q.Parts)||hex.EncodeToString(x.SHA[:])!=q.SHA{t.Fatal(a.Name,q.LSN,x,e)};records++;bytesRead+=int64(x.Total);if q.CrossSegment{cross++;if _,e=ReadPostgresWALRecord(ctx,sources[i].Reader,sources[i].Directory,q.LSN,1<<20,int64(q.Total));e==nil{t.Fatal("single segment must not reconstruct missing bytes")}}}}
+ if records!=6405||cross!=4{t.Fatal(records,cross)};t.Logf("actual continuous external WAL records=%d cross-segment=%d record bytes=%d",records,cross,bytesRead)
+}

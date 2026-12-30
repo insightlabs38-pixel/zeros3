@@ -1,0 +1,8 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestPostgresWALWalk4846(t *testing.T){
+ var oracle []struct{Label,SHA string;First,End uint64;Records,Switches int;Raw int64};p,e:=os.ReadFile("/tmp/zs-resume/studies/4845/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&oracle);e!=nil{t.Fatal(e)};ctx:=context.Background();total:=0
+ for i,a:=range oracle{ref,root:="/tmp/zs-resume/studies/4832/out/reference.json",os.Getenv("ZS4831_ROOT");if i==1{ref="/tmp/zs-resume/studies/4839/out/reference.json";root=os.Getenv("ZS4838_ROOT")};var m []struct{Name,SourceSHA string;SourceBytes int64;System,Start uint64;Timeline uint32};p,e:=os.ReadFile(ref);if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)};var sources []PostgresWALSource
+ for _,q:=range m{p,e:=os.ReadFile(filepath.Join(root,q.Name+".bin"));if e!=nil{t.Fatal(e)};h:=sha256.Sum256(p);if hex.EncodeToString(h[:])!=q.SourceSHA{t.Fatal("original source")};r:=bytes.NewReader(p);d,e:=BuildPostgresWALDirectory(ctx,r,q.SourceBytes,h,q.System,q.Start,q.Timeline,q.SourceBytes,128);if e!=nil{t.Fatal(e)};sources=append(sources,PostgresWALSource{Reader:r,Directory:d})}
+ observed:=0;x,e:=WalkPostgresWALCapture(ctx,sources,a.First,a.End,128<<20,1<<20,a.Raw,a.Records,len(sources),func(v PostgresWALRecordReceipt)error{observed++;return nil});if e!=nil||x.Records!=a.Records||x.Switches!=a.Switches||x.RecordBytes!=a.Raw||hex.EncodeToString(x.SHA[:])!=a.SHA||observed!=a.Records{t.Fatal(a.Label,x,e)};total+=observed;t.Logf("%s exact bounded records=%d bytes=%d switches=%d physical=%d",a.Label,x.Records,x.RecordBytes,x.Switches,x.PhysicalBytes)};if total!=7731{t.Fatal(total)}
+}

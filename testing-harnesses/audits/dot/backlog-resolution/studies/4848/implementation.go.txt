@@ -1,0 +1,18 @@
+// PostgresWALCachedWalkStats reports actual physical source reads separately
+// from the original record-walk's logical page verification requests.
+type PostgresWALCachedWalkStats struct{Walk PostgresWALWalkStats;PhysicalBytes int64;PageReads,CacheHits int}
+type postgresWALCaptureCache struct{source int;offset int64;valid bool;page [8192]byte;maxPhysical int64;stats *PostgresWALCachedWalkStats}
+type postgresWALCaptureReader struct{r io.ReaderAt;source int;cache *postgresWALCaptureCache}
+func(r postgresWALCaptureReader)ReadAt(p []byte,off int64)(int,error){
+ c:=r.cache;if len(p)!=8192||off<0||off%8192!=0{return 0,fmt.Errorf("PostgreSQL WAL walk cache: geometry")}
+ if c.valid&&c.source==r.source&&c.offset==off{copy(p,c.page[:]);c.stats.CacheHits++;return len(p),nil}
+ if 8192>c.maxPhysical-c.stats.PhysicalBytes{return 0,fmt.Errorf("PostgreSQL WAL walk cache: physical budget")}
+ c.valid=false;n,e:=r.r.ReadAt(c.page[:],off);c.stats.PhysicalBytes+=int64(n);c.stats.PageReads++;if e!=nil&&e!=io.EOF{return n,e};if n!=len(p){return n,io.ErrUnexpectedEOF};c.valid=true;c.source=r.source;c.offset=off;copy(p,c.page[:]);return n,nil
+}
+func WalkPostgresWALCaptureCached(ctx context.Context,sources []PostgresWALSource,first,end uint64,maxPhysical,maxLogical,maxRecord,maxOutput int64,maxRecords,maxSegments int,emit func(PostgresWALRecordReceipt)error)(PostgresWALCachedWalkStats,error){
+ var out PostgresWALCachedWalkStats
+ if maxPhysical<0||maxLogical<0||maxSegments<0||len(sources)>maxSegments{return out,fmt.Errorf("PostgreSQL WAL walk cache: budget")}
+ cache:=postgresWALCaptureCache{maxPhysical:maxPhysical,stats:&out};wrapped:=make([]PostgresWALSource,len(sources))
+ for i,s:=range sources{if s.Reader==nil{return out,fmt.Errorf("PostgreSQL WAL walk cache: source")};wrapped[i]=PostgresWALSource{Reader:postgresWALCaptureReader{r:s.Reader,source:i,cache:&cache},Directory:s.Directory}}
+ v,e:=WalkPostgresWALCapture(ctx,wrapped,first,end,maxLogical,maxRecord,maxOutput,maxRecords,maxSegments,emit);out.Walk=v;return out,e
+}

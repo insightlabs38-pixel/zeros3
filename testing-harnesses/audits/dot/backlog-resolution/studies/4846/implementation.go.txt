@@ -1,0 +1,16 @@
+// PostgresWALWalkStats covers a bounded explicit capture interval and the
+// verified previous-record chain. End is supplied from an independent
+// capture boundary, never guessed from stale or zero-filled tail bytes.
+type PostgresWALWalkStats struct{Records,Switches int;RecordBytes,PhysicalBytes int64;SHA [32]byte}
+func WalkPostgresWALCapture(ctx context.Context,sources []PostgresWALSource,first,end uint64,maxPhysical,maxRecord,maxOutput int64,maxRecords,maxSegments int,emit func(PostgresWALRecordReceipt)error)(PostgresWALWalkStats,error){
+ var out PostgresWALWalkStats
+ bad:=func(msg string)(PostgresWALWalkStats,error){return out,fmt.Errorf("PostgreSQL WAL walk: %s",msg)}
+ if ctx==nil||len(sources)==0||len(sources)>maxSegments||first>end||maxPhysical<0||maxRecord<24||maxOutput<0||maxRecords<0||emit==nil||sources[0].Directory==nil{return bad("capture or budget")}
+ if e:=ctx.Err();e!=nil{return out,e};seg:=uint64(sources[0].Directory.SourceBytes);if seg==0{return bad("segment geometry")};hash:=sha256.New();var digestRow [40]byte;pos:=first;var prev uint64
+ for pos<end{if e:=ctx.Err();e!=nil{return out,e};if out.Records>=maxRecords{return bad("record count budget")};x,e:=ReadPostgresWALRecordAcross(ctx,sources,pos,maxPhysical-out.PhysicalBytes,min(maxRecord,maxOutput-out.RecordBytes),maxSegments);if e!=nil{return out,e};if out.Records>0&&x.Prev!=prev{return bad("previous record chain")};if x.EndLSN<=pos||x.EndLSN>end{return bad("record outside capture boundary")};prev=pos
+  out.Records++;out.RecordBytes+=int64(x.Total);out.PhysicalBytes+=x.PhysicalBytes;binary.LittleEndian.PutUint64(digestRow[:8],x.LSN);copy(digestRow[8:],x.SHA[:]);hash.Write(digestRow[:]);if e=emit(x);e!=nil{return out,e}
+  if x.RMID==0&&x.Info&0xf0==0x40{if pos>math.MaxUint64-seg{return bad("switch overflow")};pos=(pos/seg+1)*seg;out.Switches++}else{if x.EndLSN>math.MaxUint64-7{return bad("alignment overflow")};pos=(x.EndLSN+7)&^7}
+  if pos>end{return bad("next record outside capture boundary")};if pos==end{break}
+  if pos%8192==0{found:=false;for _,s:=range sources{d:=s.Directory;if d==nil||pos<d.Start||pos-d.Start>=uint64(d.SourceBytes){continue};i:=(pos-d.Start)/8192;if i>=uint64(len(d.Pages)){return bad("next page extent")};q:=d.Pages[i];if q.Mode!="current"||q.Flags&9!=0{return bad("next record page profile")};if q.Flags&2!=0{pos+=40}else{pos+=24};found=true;break};if !found{return bad("missing next record page")};if pos>end{return bad("next record header outside end")}}
+ };if pos!=end{return bad("capture end mismatch")};copy(out.SHA[:],hash.Sum(nil));return out,nil
+}

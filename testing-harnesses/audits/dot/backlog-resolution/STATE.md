@@ -6925,3 +6925,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~20:47, staging2057: 4834–4837 original WAL complete selected record and ordered cache native extracted0. Queue2057. 2052 commit in progress; no cumulative.
 
 - Actual 20:47Z: verified staging2052 cb0ef9393e51ed245ac15f66ae5ea945d4b3c36e,103/103 branch identical,963 accepted; user informed. Next publish live WAL originals and extracted record/batch evidence.
+
+- Actual UTC ~20:50: #964 native4396 all0 exact4394-only actual201 GRIB queries; pending next publication. 2057 WAL snapshot upload in progress.
+
+- Actual UTC ~20:51 staging2100: 4838–4843 five original WAL segments, actual continuous6405 records4 cross-segment; native extracted0. #964 GRIB4396 next publication, 2057 upload underway. Queue2100.
+
+- Actual UTC ~20:53 staging2103: 4844–4848 native extracted bounded capture walk and shared source-qualified page cache all0, 7731 original records. #964 ready, 2057 verification in flight. Queue2103.
+
+- Verified staging2057 b062917f2f9a2056fa0dac488cddb3b7437cd233 66/66 branch identical,963 accepted. Next #964 plus 4838–4848 original continuous WAL and bounded walk.

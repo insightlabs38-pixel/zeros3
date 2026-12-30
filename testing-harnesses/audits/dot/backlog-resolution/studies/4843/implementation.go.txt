@@ -1,0 +1,13 @@
+// PostgresWALSource pairs a source reader with its independently established
+// exact-segment receipt. Cross-segment access is explicitly limited to
+// contiguous captures of the same system, segment size and timeline.
+type PostgresWALSource struct{Reader io.ReaderAt;Directory *PostgresWALDirectory}
+func ReadPostgresWALRecordAcross(ctx context.Context,sources []PostgresWALSource,lsn uint64,maxPhysical,maxRecord int64,maxSegments int)(PostgresWALRecordReceipt,error){
+ bad:=func(msg string)(PostgresWALRecordReceipt,error){return PostgresWALRecordReceipt{},fmt.Errorf("PostgreSQL WAL capture: %s",msg)}
+ if ctx==nil||len(sources)==0||maxSegments<=0||len(sources)>maxSegments{return bad("capture or budget")};if e:=ctx.Err();e!=nil{return PostgresWALRecordReceipt{},e}
+ first:=sources[0].Directory;if first==nil{return bad("missing first directory")};selected:=-1
+ for i,s:=range sources{d:=s.Directory;if s.Reader==nil||d==nil||d.System!=first.System||d.Timeline!=first.Timeline||d.SourceBytes!=first.SourceBytes||d.SourceBytes<=0||uint64(len(d.Pages))*8192!=uint64(d.SourceBytes)||d.Start>math.MaxUint64-uint64(d.SourceBytes){return bad("capture identity")};if i>0{p:=sources[i-1].Directory;if d.Start!=p.Start+uint64(p.SourceBytes){return bad("capture has missing segment")}};if lsn>=d.Start&&lsn-d.Start<uint64(d.SourceBytes){selected=i}}
+ if selected<0{return bad("record start outside captured segments")}
+ next:=func(start uint64)(io.ReaderAt,*PostgresWALDirectory,error){i:=selected+1;if i>=len(sources)||sources[i].Directory.Start!=start{return nil,nil,fmt.Errorf("PostgreSQL WAL capture: record requires following segment")};selected=i;return sources[i].Reader,sources[i].Directory,nil}
+ s:=sources[selected];return postgresReadWALRecordSources(ctx,s.Reader,s.Directory,lsn,maxPhysical,maxRecord,next)
+}
