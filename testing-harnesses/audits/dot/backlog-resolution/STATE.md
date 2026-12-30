@@ -6985,3 +6985,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~21:31: 4902/4903 actual pgvector executor all40 key sets match isolated native extracted beam/list model. Source exact actual query oracle. 2140 verification pending.
 
 - Verified staging2140 82837beeff65de19d33cd0d0effebd826ee04c6d 87/87 branch identical,968 independent accepted. Next 4894–4903 exact graph layers and actual ANN producer comparison.
+
+- Actual UTC ~21:33: #969 native4562 all0 APFS single-leaf actual original120 selected ranges. Next publication after staging2149. Native queue ongoing.
+
+- Actual UTC ~21:35 staging2152: 4905/4907 actual pgvector cross-format Zarr3 dataset exact external roundtrip422/58, native stock4906 reference queued. #969 ready,2149 commit pending. Queue2152.
+
+- Actual UTC ~21:38 staging2155: 4908 native vector dataset plan extracted0 exact22 Zarr array digests; 4909 atomic native publication syntax0 full conditional. Queue2155;2149 verification pending.
+
+- Verified staging2149 ed52370ca513a20bf267392b676e2e0e7a6329a3 122/122 branch identical,968 accepted. Next #969 and vector→typed array/atomic native candidate. Reclaimed generated cache older60 minutes after tmpfs 56MB free; no sources or evidence removed.

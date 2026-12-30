@@ -1,0 +1,7 @@
+=== RUN   TestAPFSCheckpoint4561
+    large_holdout_test.go:15: actual checkpoint candidates=4 physical mappings=14 filesystem root block=101 original xid=4 metadata bytes=135208
+--- PASS: TestAPFSCheckpoint4561 (0.03s)
+=== RUN   TestAPFSLeafDirectory4562
+    regression_test.go:18: actual tree rows=11 record count=41 values=11 xattrs=4 pages=7 logical=530 selected=120
+--- PASS: TestAPFSLeafDirectory4562 (0.03s)
+PASS

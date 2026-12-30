@@ -1,0 +1,20 @@
+// PublishPostgresVectorDataset commits one new typed Zarr hierarchy in a
+// single native FileTree generation. It reuses existing array planning and
+// chunk/page code; sourceID names caller-established capture provenance,
+// not a claim that the selected rows represent a full SQL relation.
+func (s *Store) PublishPostgresVectorDataset(ctx context.Context,rows []PostgresVectorArrayRow,sourceID [32]byte,maxRows int,maxBytes int64)(res ArrayCommit,err error){
+ if ctx==nil||sourceID==([32]byte{}){return res,arrayErr("vector capture source identity")};if e:=ctx.Err();e!=nil{return res,e}
+ plan,e:=PlanPostgresVectorArrays(rows,maxRows,maxBytes);if e!=nil{return res,e};// Reserve padded regular chunks and conservative metadata separately from
+ // the caller's exact logical element-byte budget.
+ admission:=uint64(1<<20);for _,v:=range plan.Arrays{width:=uint64(4);if v.DType=="float16"{width=2}else if v.DType=="uint64"{width=8};size:=width;for i,n:=range v.Shape{c:=v.Chunks[i];if n==0{size=0;break};cells:=uint64(n/c);if n%c!=0{cells++};if cells>uint64(math.MaxInt64)/uint64(c){return res,arrayErr("vector capture padded cells")};padded:=cells*uint64(c);if padded==0||size>uint64(math.MaxInt64)/padded{return res,arrayErr("vector capture padded chunk budget")};size*=padded};if size>uint64(math.MaxInt64)-admission||4096>uint64(math.MaxInt64)-admission-size{return res,arrayErr("vector capture admission budget")};admission+=size+4096}
+ defer s.beginOp()();adm,e:=s.space.admit(s.root,int64(admission));if e!=nil{return res,e};defer adm.release()
+ tree:=newUUIDv7();res=ArrayCommit{Tree:tree};var ops []FileTreeOp
+ a,e:=s.FileTreeApply(tree,FileTreeApplyOptions{Create:true,plan:func(head *FileTreeRoot)(bool,error){
+  p:=&arrayPlan{s:s,files:&arrayFiles{},res:&res};group:=[]byte(`{"zarr_format":3,"node_type":"group","attributes":{}}`)
+  meta,e:=json.Marshal(map[string]any{"zarr_format":3,"node_type":"group","attributes":map[string]any{"source_sha256":hex.EncodeToString(sourceID[:]),"source_kind":"pgvector 0.8.0 selected physical rows","rows":plan.Rows,"nonnull":plan.NonNull,"nulls":plan.Nulls,"sparse_layout":"CSR explicit row IDs, dimensions, offsets, indices and values; null IDs separate"}});if e!=nil{return false,e};if e=p.define("",meta);e!=nil{return false,e}
+  groups:=map[string]bool{};for _,v:=range plan.Arrays{for parent:=path.Dir(v.Name);parent!="."&&parent!="";parent=path.Dir(parent){groups[parent]=true}}
+  for _,name:=range slices.Sorted(maps2Keys(groups)){if e:=ctx.Err();e!=nil{return false,e};if e=p.define(name,group);e!=nil{return false,e}}
+  for _,v:=range plan.Arrays{if e:=ctx.Err();e!=nil{return false,e};meta,e:=json.Marshal(map[string]any{"zarr_format":3,"node_type":"array","shape":v.Shape,"data_type":v.DType,"chunk_grid":map[string]any{"name":"regular","configuration":map[string]any{"chunk_shape":v.Chunks}},"chunk_key_encoding":map[string]any{"name":"default","configuration":map[string]any{"separator":"/"}},"fill_value":0,"codecs":[]any{map[string]any{"name":"bytes","configuration":map[string]any{"endian":"little"}}},"attributes":map[string]any{}});if e!=nil{return false,e};if e=p.define(v.Name,meta);e!=nil{return false,e};if len(v.Data)>0{n,e:=p.files.array(v.Name);if e!=nil{return false,e};if e=p.write(n,arrayBox{make([]int64,len(v.Shape)),v.Shape},v.Data);e!=nil{return false,e}}}
+  ops,e=p.ops();fireTestHook(hookArrayPlanned);return false,e
+ }},func(fn func(n int,op *FileTreeOp)error)error{for i:=range ops{if e:=ctx.Err();e!=nil{return e};if e:=fn(i+1,&ops[i]);e!=nil{return e}};return nil});if e!=nil{return ArrayCommit{},e};res.Status,res.Generation,res.Commitment,res.Old=a.Status,a.Root.Gen,hex.EncodeToString(a.Root.commit[:]),a.Dropped;return res,nil
+}

@@ -1,0 +1,30 @@
+// PostgresVectorArrayRow binds typed original vector receipts to an
+// explicit unique application key from a caller-selected relation row.
+type PostgresVectorArrayRow struct{Key int32;Float32,Float16,Sparse *PostgresVectorReceipt}
+type PostgresVectorArrayPlan struct{Name,DType string;Shape,Chunks []int64;Data []byte;SHA [32]byte}
+type PostgresVectorDatasetPlan struct{Arrays []PostgresVectorArrayPlan;Rows,NonNull,Nulls int;ElementBytes int64}
+func PlanPostgresVectorArrays(rows []PostgresVectorArrayRow,maxRows int,maxBytes int64)(PostgresVectorDatasetPlan,error){
+ var out PostgresVectorDatasetPlan;bad:=func(msg string)(PostgresVectorDatasetPlan,error){return PostgresVectorDatasetPlan{},fmt.Errorf("PostgreSQL vector dataset: %s",msg)}
+ if maxRows<0||len(rows)>maxRows||maxBytes<0{return bad("row or byte budget")}
+ seq:=slices.Clone(rows);sort.Slice(seq,func(i,j int)bool{return seq[i].Key<seq[j].Key});for i:=1;i<len(seq);i++{if seq[i].Key==seq[i-1].Key{return bad("duplicate row key")}};out.Rows=len(seq)
+ type group struct{dim uint32;kind PostgresVectorKind;ids,data []byte}
+ groups:=map[string]*group{};nulls:=map[PostgresVectorKind][]byte{};var sparseIDs,dims,offsets,indices,values []byte;offsets=binary.LittleEndian.AppendUint64(offsets,0);var nnz uint64
+ add:=func(p *[]byte,b []byte)bool{if int64(len(b))>maxBytes-out.ElementBytes{return false};out.ElementBytes+=int64(len(b));*p=append(*p,b...);return true}
+ if maxBytes<8{return bad("offset budget")};out.ElementBytes=8
+ le,be:=binary.LittleEndian,binary.BigEndian
+ kindName:=func(k PostgresVectorKind)string{switch k{case PostgresVectorFloat32:return "float32";case PostgresVectorFloat16:return "float16";default:return "sparse"}}
+ for _,row:=range seq{key:=le.AppendUint32(nil,uint32(row.Key));for i,v:=range []*PostgresVectorReceipt{row.Float32,row.Float16,row.Sparse}{k:=PostgresVectorKind(i+1);if v==nil{b:=nulls[k];if !add(&b,key){return bad("null id budget")};nulls[k]=b;out.Nulls++;continue};if v.Kind!=k||len(v.Wire)<4||sha256.Sum256(v.Wire)!=v.SHA{return bad("vector receipt identity")};out.NonNull++
+  // Convert the exact network-endian receipt back to storage-endian
+  // bytes and run the independent same-kind native vector validator.
+  wire:=v.Wire;if int64(len(wire))>maxBytes-out.ElementBytes{return bad("vector scratch budget")};raw:=make([]byte,len(wire));width:=4;dim:=v.Dimension
+  if k==PostgresVectorSparse{if len(wire)<12{return bad("sparse wire extent")};for j:=0;j<len(wire);j+=4{if len(wire)-j<4{return bad("sparse wire alignment")};le.PutUint32(raw[j:],be.Uint32(wire[j:]))}}else{if k==PostgresVectorFloat16{width=2};if (len(wire)-4)%width!=0{return bad("dense wire alignment")};le.PutUint16(raw,be.Uint16(wire));le.PutUint16(raw[2:],be.Uint16(wire[2:]));for j:=4;j<len(wire);j+=width{if width==4{le.PutUint32(raw[j:],be.Uint32(wire[j:]))}else{le.PutUint16(raw[j:],be.Uint16(wire[j:]))}}}
+  q,e:=DecodePostgresVectorInline(raw,k,1000000000,16000,len(raw));if e!=nil||q.Dimension!=dim||q.StoredValues!=v.StoredValues||q.Nonzero!=v.Nonzero||q.SHA!=v.SHA{return bad("validated vector identity")}
+  if k!=PostgresVectorSparse{name:=fmt.Sprintf("%s/d%d",kindName(k),dim);g:=groups[name];if g==nil{g=&group{dim:dim,kind:k};groups[name]=g};if !add(&g.ids,key)||!add(&g.data,raw[4:]){return bad("dense array budget")};continue}
+  n:=q.Nonzero;if nnz>math.MaxUint64-uint64(n){return bad("sparse offset overflow")};nnz+=uint64(n);if !add(&sparseIDs,key)||!add(&dims,le.AppendUint32(nil,dim))||!add(&offsets,le.AppendUint64(nil,nnz))||!add(&indices,raw[12:12+int(n)*4])||!add(&values,raw[12+int(n)*4:]){return bad("sparse array budget")}
+ }}
+ put:=func(name,dtype string,data []byte,shape,chunks []int64){out.Arrays=append(out.Arrays,PostgresVectorArrayPlan{Name:name,DType:dtype,Shape:shape,Chunks:chunks,Data:data,SHA:sha256.Sum256(data)})};one:=func(name,dtype string,b []byte,width,chunk int){n:=int64(len(b)/width);put(name,dtype,b,[]int64{n},[]int64{max(1,min(n,int64(chunk)))})}
+ names:=make([]string,0,len(groups));for k:=range groups{names=append(names,k)};sort.Strings(names);for _,name:=range names{g:=groups[name];n:=int64(len(g.ids)/4);one(name+"/ids","int32",g.ids,4,16);put(name+"/values",kindName(g.kind),g.data,[]int64{n,int64(g.dim)},[]int64{min(n,16),min(int64(g.dim),64)})}
+ for _,k:=range []PostgresVectorKind{PostgresVectorFloat32,PostgresVectorFloat16,PostgresVectorSparse}{one(kindName(k)+"/null_ids","int32",nulls[k],4,32)}
+ one("sparse/ids","int32",sparseIDs,4,128);one("sparse/dimensions","uint32",dims,4,128);one("sparse/offsets","uint64",offsets,8,128);one("sparse/indices","uint32",indices,4,128);one("sparse/values","float32",values,4,128)
+ return out,nil
+}
