@@ -1,0 +1,15 @@
+MR_small_16.charls.jls True 3936 3936
+MR_small_16.ffmpeg.jls True 4388 4388
+MR_small_8.charls.jls True 1901 1901
+MR_small_8.ffmpeg.jls True 1901 1901
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4314/reference.py", line 103, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/tmp/zs-resume/studies/4314/reference.py", line 93, in main
+    generated,bits,stats=entropy(a,shape,preset)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4314/reference.py", line 65, in entropy
+    m=2*abs(e)-int(odd)-kind;assert m>=0
+                                    ^^^^
+AssertionError

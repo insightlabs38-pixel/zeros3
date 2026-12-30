@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342271,3 +342271,69 @@
+  b:=make([]byte,q.PointBytes);if e:=lasPhysicalRead(v.source,b,q.PointOffset+int64(ordinal)*int64(q.PointBytes));e!=nil{return nil,e};if e:=ctx.Err();e!=nil{return nil,e};return b,nil
+ }
+ func(v *LASPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}
++
++// LASPointBox uses exact raw signed little-endian integer XYZ coordinates.
++type LASPointBox struct { Min,Max [3]int32 }
++type LASPointIndexLimits struct { LAS LASPhysicalLimits; GroupRows,Groups int; GroupBytes int64 }
++type LASPointQueryLimits struct { Rows int; CandidateBytes,OutputBytes int64 }
++type LASPointQueryStats struct { Groups int; CandidateBytes,OutputBytes int64; CandidateRows uint64 }
++type LASPointSelection struct { Ordinal uint64; Raw []byte }
++type lasPointGroup struct { first,count uint64; min,max [3]int32 }
++type LASPointIndex struct { mu sync.RWMutex; las *LASPhysicalView; groupRows int; groups []lasPointGroup; closed bool }
++func lasPointCoordinates(raw []byte)(q [3]int32){for i:=range q{q[i]=int32(binary.LittleEndian.Uint32(raw[4*i:]))};return q}
++func lasPointGroupOverlap(g lasPointGroup,b LASPointBox)bool{for i:=range g.min{if g.min[i]>b.Max[i]||g.max[i]<b.Min[i]{return false}};return true}
++func(s *Store) FileTreeOpenLASPointIndex(ctx context.Context,id string,gen uint64,path string,root,sourceSHA [32]byte,size int64,l LASPointIndexLimits)(v *LASPointIndex,err error){
++ fail:=func(msg string)(*LASPointIndex,error){return nil,fmt.Errorf("LAS point index: %s",msg)}
++ if l.Groups<=0||l.GroupRows<0||l.GroupBytes<=0||l.GroupBytes>int64(math.MaxInt){return fail("limits")}
++ las,e:=s.FileTreeOpenLASPhysical(ctx,id,gen,path,root,sourceSHA,size,l.LAS);if e!=nil{return nil,e};defer func(){if err!=nil{las.Close()}}()
++ q,e:=las.Layout();if e!=nil{return nil,e};if q.Compressed{return fail("compressed point data")}
++ groupRows:=l.GroupRows
++ if groupRows==0{
++  // Small-group routing is useful by default but respect declared descriptor
++  // capacity. Grow only enough to fit and never exceed the byte bound.
++  groupRows=int(min(int64(128),l.GroupBytes/int64(q.PointBytes)))
++  if q.Points>0{needed:=(q.Points-1)/uint64(l.Groups)+1;if needed>uint64(math.MaxInt){return fail("group count")};groupRows=max(groupRows,int(needed))}
++ }
++ if groupRows<=0||int64(groupRows)>l.GroupBytes/int64(q.PointBytes){return fail("group byte budget")}
++ n:=uint64(0);if q.Points>0{n=(q.Points-1)/uint64(groupRows)+1}
++ if n>uint64(l.Groups){return fail("group count")}
++ v=&LASPointIndex{las:las,groupRows:groupRows,groups:make([]lasPointGroup,0,int(n))}
++ // The source is already pinned and proved. Re-read one bounded group at a
++ // time to derive private exact integer coordinate bounds; no cached state
++ // is accepted as source identity.
++ scratch:=make([]byte,min(uint64(groupRows),q.Points)*uint64(q.PointBytes))
++ for first:=uint64(0);first<q.Points;{
++  if e:=ctx.Err();e!=nil{return nil,e};count:=min(uint64(groupRows),q.Points-first);p:=scratch[:count*uint64(q.PointBytes)]
++  if e:=lasPhysicalRead(las,p,q.PointOffset+int64(first)*int64(q.PointBytes));e!=nil{return nil,e}
++  xyz:=lasPointCoordinates(p);g:=lasPointGroup{first,count,xyz,xyz}
++  for i:=0;i<len(p);i+=q.PointBytes{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};xyz:=lasPointCoordinates(p[i:]);for j,x:=range xyz{g.min[j]=min(g.min[j],x);g.max[j]=max(g.max[j],x)}}
++  v.groups=append(v.groups,g);first+=count
++ }
++ return v,nil
++}
++func(v *LASPointIndex) Geometry()(rows int,groups int,err error){v.mu.RLock();defer v.mu.RUnlock();if v.closed{return 0,0,fmt.Errorf("LAS point index: closed")};return v.groupRows,len(v.groups),nil}
++// QueryRawBox returns exact original complete rows in source ordinal order.
++// Bounding groups only reject disjoint candidates; every candidate row is
++// checked against all three inclusive coordinate intervals.
++func(v *LASPointIndex) QueryRawBox(ctx context.Context,box LASPointBox,l LASPointQueryLimits)([]LASPointSelection,LASPointQueryStats,error){
++ v.mu.RLock();defer v.mu.RUnlock();fail:=func(msg string)([]LASPointSelection,LASPointQueryStats,error){return nil,LASPointQueryStats{},fmt.Errorf("LAS point query: %s",msg)}
++ if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e};if v.closed||l.Rows<=0||l.CandidateBytes<0||l.OutputBytes<0{return fail("limits")}
++ for i:=range box.Min{if box.Min[i]>box.Max[i]{return fail("coordinate bounds")}}
++ q:=v.las.layout;var stats LASPointQueryStats;var maxScratch int64
++ for _,g:=range v.groups{
++  if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e}
++  if lasPointGroupOverlap(g,box){n:=int64(g.count)*int64(q.PointBytes);if n>l.CandidateBytes-stats.CandidateBytes{return fail("candidate byte budget")};stats.Groups++;stats.CandidateRows+=g.count;stats.CandidateBytes+=n;maxScratch=max(maxScratch,n)}
++ }
++ scratch:=make([]byte,maxScratch);var out []LASPointSelection
++ for _,g:=range v.groups{
++  if !lasPointGroupOverlap(g,box){continue}
++  if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e};p:=scratch[:int64(g.count)*int64(q.PointBytes)]
++  if e:=lasPhysicalRead(v.las,p,q.PointOffset+int64(g.first)*int64(q.PointBytes));e!=nil{return nil,LASPointQueryStats{},e}
++  for i:=0;i<len(p);i+=q.PointBytes{
++   if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e};xyz:=lasPointCoordinates(p[i:]);keep:=true;for j,x:=range xyz{if x<box.Min[j]||x>box.Max[j]{keep=false;break}}
++   if keep{if len(out)>=l.Rows||int64(q.PointBytes)>l.OutputBytes-stats.OutputBytes{return fail("output budget")};stats.OutputBytes+=int64(q.PointBytes);out=append(out,LASPointSelection{g.first+uint64(i/q.PointBytes),bytes.Clone(p[i:i+q.PointBytes])})}
++  }
++ }
++ if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e};return out,stats,nil
++}
++func(v *LASPointIndex) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.las.Close()}
