@@ -1,0 +1,36 @@
+// Adaptive exact query for a nominal interval index. Records beginning
+// within [lo,hi) are guaranteed overlap candidates, so direct-scan that
+// suffix. Only older overlapping records require max-end tree pruning;
+// a short prefix window uses a bounded direct check. Previous exact tree
+// query remains the independent reference for this candidate.
+type MiniSEED3AdaptiveStats struct{ Entries,DirectChecked,NodesVisited,LeavesChecked int }
+func (idx *MiniSEED3NominalIndex) QueryAdaptive(ctx context.Context,sid string,lo,hi MiniSEED3Instant,maxSamples int64)(MiniSEED3NominalPlan,MiniSEED3AdaptiveStats,error){
+ fail:=func(s string)(MiniSEED3NominalPlan,MiniSEED3AdaptiveStats,error){return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},fmt.Errorf("miniSEED3 adaptive query: %s",s)}
+ if e:=ctx.Err();e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}
+ if idx==nil||idx.sourceSHA==([32]byte{})||sid==""||lo.Nanoseconds>=1000000000||hi.Nanoseconds>=1000000000||maxSamples<0{return fail("limits")}
+ low,high:=miniSEED3InstantBig(lo),miniSEED3InstantBig(hi);if low.Cmp(high)>=0{return fail("half-open interval")}
+ g:=idx.groups[sid];if g==nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},nil}
+ result:=MiniSEED3NominalPlan{Opaque:append([]int(nil),g.opaque...)};st:=MiniSEED3AdaptiveStats{Entries:len(g.entries)}
+ upper:=sort.Search(len(g.entries),func(i int)bool{return g.entries[i].first.Cmp(high)>=0})
+ middle:=sort.Search(upper,func(i int)bool{return g.entries[i].first.Cmp(low)>=0})
+ lower:=sort.Search(middle,func(i int)bool{return g.entries[g.prefixMax[i]].last.Cmp(low)>=0})
+ add:=func(i int)error{
+  if e:=ctx.Err();e!=nil{return e};r:=g.entries[i]
+  a:=miniSEED3CeilRatioClamped(new(big.Int).Sub(low,r.first),r.period,r.count);b:=miniSEED3CeilRatioClamped(new(big.Int).Sub(high,r.first),r.period,r.count)
+  if a<b{n:=int64(b-a);if n>maxSamples-result.Samples{return fmt.Errorf("miniSEED3 selected sample budget")};result.Ranges=append(result.Ranges,MiniSEED3NominalRange{r.record,a,b});result.Samples+=n};return nil
+ }
+ for i:=middle;i<upper;i++{st.DirectChecked++;if e:=add(i);e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}}
+ if middle-lower<=32{
+  for i:=lower;i<middle;i++{st.DirectChecked++;if g.entries[i].last.Cmp(low)>=0{if e:=add(i);e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}}}
+ }else{
+  var walk func(int)error
+  walk=func(at int)error{
+   if e:=ctx.Err();e!=nil{return e};node:=g.nodes[at];st.NodesVisited++
+   if node.lo>=middle||node.hi<=lower||g.entries[node.maxEntry].last.Cmp(low)<0{return nil}
+   if node.hi-node.lo==1{st.LeavesChecked++;return add(node.lo)}
+   if e:=walk(node.left);e!=nil{return e};return walk(node.right)
+  }
+  if e:=walk(0);e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}
+ }
+ sort.Slice(result.Ranges,func(i,j int)bool{return result.Ranges[i].Record<result.Ranges[j].Record});return result,st,nil
+}

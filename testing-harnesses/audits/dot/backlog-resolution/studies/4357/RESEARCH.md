@@ -1,0 +1,3 @@
+# Actual field original versus re-encoded Steim direct span opportunity
+
+1,243 independently verified original-v2 and external-v3 Steim2 record pairs with exact same underlying samples. Only one entire compressed payload identical, two target payloads exact source prefix (576 direct bytes of 556,544 target B). But 2,277 same-position complete 64-byte frames are byte-identical (145,728 B, ~26.2%). Thus whole-record named range reuse is not a useful universal shortcut even for same raw samples; direct exact frame reuse may be combined with explicit encoding recipe only where source bytes proved. No sample or encoded equivalence inferred from logical values alone.

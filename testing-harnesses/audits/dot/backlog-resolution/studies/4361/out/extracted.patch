@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122,7 +122,7 @@
+ // Store each max-end witness as an entry ordinal, not a duplicate big integer.
+ type miniSEED3NominalEntry struct{record int;count uint32;first,last *big.Int;period *big.Rat}
+ type miniSEED3NominalNode struct{lo,hi,maxEntry,left,right int}
+-type miniSEED3NominalGroup struct{entries []miniSEED3NominalEntry;nodes []miniSEED3NominalNode;opaque []int}
++type miniSEED3NominalGroup struct{entries []miniSEED3NominalEntry;nodes []miniSEED3NominalNode;opaque,prefixMax []int}
+ type MiniSEED3NominalIndex struct{sourceSHA [32]byte;groups map[string]*miniSEED3NominalGroup;records int}
+ type MiniSEED3NominalStats struct{Entries,NodesVisited,LeavesChecked int}
+ func BuildMiniSEED3NominalIndex(ctx context.Context,view *MiniSEED3View,maxRecords int)(*MiniSEED3NominalIndex,error){
+@@ -142,7 +142,10 @@
+  for _,g:=range idx.groups{
+   if e:=ctx.Err();e!=nil{return nil,e}
+   sort.Slice(g.entries,func(i,j int)bool{a,b:=g.entries[i],g.entries[j];c:=a.first.Cmp(b.first);if c!=0{return c<0};return a.record<b.record})
+-  if len(g.entries)==0{continue};g.nodes=make([]miniSEED3NominalNode,0,2*len(g.entries)-1)
++  if len(g.entries)==0{continue}
++  g.prefixMax=make([]int,len(g.entries));witness:=0
++  for i,r:=range g.entries{if r.last.Cmp(g.entries[witness].last)>0{witness=i};g.prefixMax[i]=witness}
++  g.nodes=make([]miniSEED3NominalNode,0,2*len(g.entries)-1)
+   var build func(lo,hi int)int
+   build=func(lo,hi int)int{
+    at:=len(g.nodes);g.nodes=append(g.nodes,miniSEED3NominalNode{lo:lo,hi:hi,maxEntry:lo,left:-1,right:-1})
+@@ -179,3 +182,40 @@
+  sort.Slice(result.Ranges,func(i,j int)bool{return result.Ranges[i].Record<result.Ranges[j].Record})
+  return result,st,nil
+ }
++
++// Adaptive exact query for a nominal interval index. Records beginning
++// within [lo,hi) are guaranteed overlap candidates, so direct-scan that
++// suffix. Only older overlapping records require max-end tree pruning;
++// a short prefix window uses a bounded direct check. Previous exact tree
++// query remains the independent reference for this candidate.
++type MiniSEED3AdaptiveStats struct{ Entries,DirectChecked,NodesVisited,LeavesChecked int }
++func (idx *MiniSEED3NominalIndex) QueryAdaptive(ctx context.Context,sid string,lo,hi MiniSEED3Instant,maxSamples int64)(MiniSEED3NominalPlan,MiniSEED3AdaptiveStats,error){
++ fail:=func(s string)(MiniSEED3NominalPlan,MiniSEED3AdaptiveStats,error){return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},fmt.Errorf("miniSEED3 adaptive query: %s",s)}
++ if e:=ctx.Err();e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}
++ if idx==nil||idx.sourceSHA==([32]byte{})||sid==""||lo.Nanoseconds>=1000000000||hi.Nanoseconds>=1000000000||maxSamples<0{return fail("limits")}
++ low,high:=miniSEED3InstantBig(lo),miniSEED3InstantBig(hi);if low.Cmp(high)>=0{return fail("half-open interval")}
++ g:=idx.groups[sid];if g==nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},nil}
++ result:=MiniSEED3NominalPlan{Opaque:append([]int(nil),g.opaque...)};st:=MiniSEED3AdaptiveStats{Entries:len(g.entries)}
++ upper:=sort.Search(len(g.entries),func(i int)bool{return g.entries[i].first.Cmp(high)>=0})
++ middle:=sort.Search(upper,func(i int)bool{return g.entries[i].first.Cmp(low)>=0})
++ lower:=sort.Search(middle,func(i int)bool{return g.entries[g.prefixMax[i]].last.Cmp(low)>=0})
++ add:=func(i int)error{
++  if e:=ctx.Err();e!=nil{return e};r:=g.entries[i]
++  a:=miniSEED3CeilRatioClamped(new(big.Int).Sub(low,r.first),r.period,r.count);b:=miniSEED3CeilRatioClamped(new(big.Int).Sub(high,r.first),r.period,r.count)
++  if a<b{n:=int64(b-a);if n>maxSamples-result.Samples{return fmt.Errorf("miniSEED3 selected sample budget")};result.Ranges=append(result.Ranges,MiniSEED3NominalRange{r.record,a,b});result.Samples+=n};return nil
++ }
++ for i:=middle;i<upper;i++{st.DirectChecked++;if e:=add(i);e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}}
++ if middle-lower<=32{
++  for i:=lower;i<middle;i++{st.DirectChecked++;if g.entries[i].last.Cmp(low)>=0{if e:=add(i);e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}}}
++ }else{
++  var walk func(int)error
++  walk=func(at int)error{
++   if e:=ctx.Err();e!=nil{return e};node:=g.nodes[at];st.NodesVisited++
++   if node.lo>=middle||node.hi<=lower||g.entries[node.maxEntry].last.Cmp(low)<0{return nil}
++   if node.hi-node.lo==1{st.LeavesChecked++;return add(node.lo)}
++   if e:=walk(node.left);e!=nil{return e};return walk(node.right)
++  }
++  if e:=walk(0);e!=nil{return MiniSEED3NominalPlan{},MiniSEED3AdaptiveStats{},e}
++ }
++ sort.Slice(result.Ranges,func(i,j int)bool{return result.Ranges[i].Record<result.Ranges[j].Record});return result,st,nil
++}

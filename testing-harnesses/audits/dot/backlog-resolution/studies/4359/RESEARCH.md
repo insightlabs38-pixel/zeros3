@@ -1,0 +1,3 @@
+# Genuine field-derived time index holdout
+
+Actual two externally produced v3 alternative source files from historical four-hour IU.ANMO field waveform, 2,486 records, same SID/nominal timestamps with both original record identities retained. 549 exact whole/window/random/boundary queries, 6,270 selected record intervals and 1,200,362 selected sample indices. Independent exact rational linear scan and boundary per-sample enumeration agree. Linear1,364,814 entries, prefix6,270 candidates, interval tree24,411 nodes/6,270 checked leaves. Ordinary continuous waveform shows no pathological overlap-induced prefix inflation, unlike explicit stress 4346. No timing interpretation beyond nominal sample grid.
