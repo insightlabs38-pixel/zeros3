@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7d478827a6497beeaf603c6f36470c5c99816f5a3700795cca9975c5ddef48d2"
++const rgProducerSource = "fab50a88174b5e1642e62a4dc03bc3a4cf842cb5a3f2d10341e7b18f1891f560"
+ 
+ // END rgProducerSource
+ 
+@@ -342303,3 +342303,113 @@
+  b:=make([]byte,int(n));if n==0{return b,nil};k,e:=v.source.ReadAt(b,start+off);if k!=len(b)||e!=nil&&e!=io.EOF{return nil,fmt.Errorf("FITS physical: range read")};return b,nil
+ }
+ func(v *FITSPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}
++
++// FITSBinaryColumn is a raw column layout, not a converted numeric value.
++// Repeat is on-wire element/descriptor count; Maximum==-1 means absent.
++type FITSBinaryColumn struct {
++ Index int
++ Offset,Size,Repeat,Maximum int64
++ Code,Element byte
++ Form string
++}
++type FITSBinaryDescriptor struct{Count,Offset,Size int64}
++type FITSBinaryTableView struct{
++ parent *FITSPhysicalView
++ hdu int
++ geometry FITSPhysicalHDU
++ columns []FITSBinaryColumn
++}
++func fitsBinaryWidth(code byte,n int64)(int64,error){
++ if n<0{return 0,fmt.Errorf("FITS binary: negative count")}
++ switch code{
++ case 'X':return n/8+int64(min(n%8,1)),nil
++ case 'L','B','A':return n,nil
++ case 'I':return fitsPhysicalProduct(n,2)
++ case 'J','E':return fitsPhysicalProduct(n,4)
++ case 'K','D','C':return fitsPhysicalProduct(n,8)
++ case 'M':return fitsPhysicalProduct(n,16)
++ }
++ return 0,fmt.Errorf("FITS binary: element type")
++}
++func fitsBinaryForm(text string)(q FITSBinaryColumn,err error){
++ fail:=func()(FITSBinaryColumn,error){return q,fmt.Errorf("FITS binary: TFORM")}
++ q.Form=text;q.Repeat=1;q.Maximum=-1
++ i:=0;for i<len(text)&&text[i]>='0'&&text[i]<='9'{i++}
++ if i>0{q.Repeat,err=strconv.ParseInt(text[:i],10,64);if err!=nil{return fail()}}
++ if i==len(text){return fail()};q.Code=text[i];i++
++ if q.Code=='P'||q.Code=='Q'{
++  if q.Repeat>1||i==len(text){return fail()};q.Element=text[i];i++
++  if _,e:=fitsBinaryWidth(q.Element,0);e!=nil{return fail()}
++  if i<len(text){
++   if text[i]!='('||text[len(text)-1]!=')'||len(text)-i<3{return fail()}
++   for _,c:=range text[i+1:len(text)-1]{if c<'0'||c>'9'{return fail()}}
++   q.Maximum,err=strconv.ParseInt(text[i+1:len(text)-1],10,64);if err!=nil{return fail()}
++   i=len(text)
++  }
++  q.Size=q.Repeat*8;if q.Code=='Q'{q.Size*=2}
++ }else{
++  q.Size,err=fitsBinaryWidth(q.Code,q.Repeat);if err!=nil{return fail()}
++ }
++ if i!=len(text){return fail()}
++ return q,nil
++}
++// BinaryTable opens an exact physical column directory from the already
++// verified immutable HDU. The parent retains ownership; closing it invalidates
++// further reads. Unsupported TFORM values do not invalidate the raw HDU.
++func(v *FITSPhysicalView) BinaryTable(ctx context.Context,i,maxColumns int)(*FITSBinaryTableView,error){
++ q,e:=v.Info(i);if e!=nil{return nil,e}
++ if q.Kind!="BINTABLE"||maxColumns<0{return nil,fmt.Errorf("FITS binary: table or columns bound")}
++ m:=map[string]string{}
++ done:=false
++ for at:=int64(0);at<q.DataOffset-q.HeaderOffset&&!done;at+=2880{
++  b,e:=v.ReadRange(ctx,i,"header",at,2880);if e!=nil{return nil,e}
++  for j:=0;j<2880;j+=80{
++   p:=b[j:j+80];k:=strings.TrimRight(string(p[:8])," ")
++   if k=="END"{done=true;break}
++   if k!="TFIELDS"&&!strings.HasPrefix(k,"TFORM"){continue}
++   if p[8]!='='||p[9]!=' '{return nil,fmt.Errorf("FITS binary: schema card")}
++   text:=strings.TrimSpace(string(p[10:]));if k=="TFIELDS"{text=strings.TrimSpace(strings.SplitN(text,"/",2)[0])}else{
++    if len(text)==0||text[0]!='\''{return nil,fmt.Errorf("FITS binary: TFORM quote")}
++    end:=strings.IndexByte(text[1:],'\'');if end<0{return nil,fmt.Errorf("FITS binary: TFORM quote")};text=strings.TrimSpace(text[1:end+1])
++   }
++   if old,ok:=m[k];ok&&old!=text{return nil,fmt.Errorf("FITS binary: ambiguous schema")};m[k]=text
++  }
++ }
++ n,e:=fitsPhysicalInteger(m,"TFIELDS",false,0);if e!=nil||n<0||n>999||n>int64(maxColumns){return nil,fmt.Errorf("FITS binary: TFIELDS")}
++ b:=&FITSBinaryTableView{parent:v,hdu:i,geometry:q};var off int64
++ for k:=0;k<int(n);k++{
++  f,e:=fitsBinaryForm(m["TFORM"+strconv.Itoa(k+1)]);if e!=nil{return nil,e}
++  if f.Size>q.RowBytes-off{return nil,fmt.Errorf("FITS binary: row layout")}
++  f.Index,f.Offset=k,off;b.columns=append(b.columns,f);off+=f.Size
++ }
++ if off!=q.RowBytes{return nil,fmt.Errorf("FITS binary: row width")}
++ return b,nil
++}
++func(v *FITSBinaryTableView) Rows()int64{return v.geometry.TableRows}
++func(v *FITSBinaryTableView) Columns()int{return len(v.columns)}
++func(v *FITSBinaryTableView) Column(i int)(FITSBinaryColumn,error){if i<0||i>=len(v.columns){return FITSBinaryColumn{},fmt.Errorf("FITS binary: column index")};return v.columns[i],nil}
++func(v *FITSBinaryTableView) ReadCellRange(ctx context.Context,row int64,col int,off,n int64)([]byte,error){
++ c,e:=v.Column(col);if e!=nil{return nil,e}
++ if row<0||row>=v.geometry.TableRows||off<0||n<0||off>c.Size||n>c.Size-off{return nil,fmt.Errorf("FITS binary: cell extent")}
++ return v.parent.ReadRange(ctx,v.hdu,"data",row*v.geometry.RowBytes+c.Offset+off,n)
++}
++func(v *FITSBinaryTableView) ReadCell(ctx context.Context,row int64,col int)([]byte,error){c,e:=v.Column(col);if e!=nil{return nil,e};return v.ReadCellRange(ctx,row,col,0,c.Size)}
++func(v *FITSBinaryTableView) Descriptor(ctx context.Context,row int64,col int)(d FITSBinaryDescriptor,err error){
++ c,e:=v.Column(col);if e!=nil{return d,e}
++ if c.Repeat!=1||c.Code!='P'&&c.Code!='Q'{return d,fmt.Errorf("FITS binary: variable column")}
++ p,e:=v.ReadCell(ctx,row,col);if e!=nil{return d,e}
++ if c.Code=='P'{d.Count=int64(int32(binary.BigEndian.Uint32(p)));d.Offset=int64(int32(binary.BigEndian.Uint32(p[4:])))}else{d.Count=int64(binary.BigEndian.Uint64(p));d.Offset=int64(binary.BigEndian.Uint64(p[8:]))}
++ if d.Count<0||c.Maximum>=0&&d.Count>c.Maximum{return d,fmt.Errorf("FITS binary: variable count")}
++ // Count zero has no array bytes; offset has no defined interpretation.
++ if d.Count==0{return d,nil}
++ d.Size,e=fitsBinaryWidth(c.Element,d.Count);if e!=nil{return d,e}
++ if d.Offset<0||d.Offset>v.geometry.HeapBytes||d.Size>v.geometry.HeapBytes-d.Offset{return d,fmt.Errorf("FITS binary: heap extent")}
++ return d,nil
++}
++func(v *FITSBinaryTableView) ReadVariableRange(ctx context.Context,row int64,col int,off,n int64)([]byte,error){
++ d,e:=v.Descriptor(ctx,row,col);if e!=nil{return nil,e}
++ if off<0||n<0||off>d.Size||n>d.Size-off{return nil,fmt.Errorf("FITS binary: variable range")}
++ if d.Count==0{return []byte{},nil}
++ return v.parent.ReadRange(ctx,v.hdu,"data",v.geometry.HeapOffset+d.Offset+off,n)
++}
++func(v *FITSBinaryTableView) ReadVariable(ctx context.Context,row int64,col int)([]byte,error){d,e:=v.Descriptor(ctx,row,col);if e!=nil{return nil,e};return v.ReadVariableRange(ctx,row,col,0,d.Size)}
