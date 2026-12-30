@@ -20,6 +20,9 @@ python studies/4386/producer.py "$ZS4374_INPUT" "$ZS4386_INPUT" > "$w/secondary.
 python studies/4382/reference.py "$ZS4386_INPUT" studies/4386/out/result.json > "$w/missing.json";cmp studies/4387/out/result.json "$w/missing.json"
 python studies/4391/producer.py "$ZS4374_INPUT" "$ZS4391_INPUT" > "$w/signed.json";cmp studies/4391/out/result.json "$w/signed.json"
 python studies/4382/reference.py "$ZS4391_INPUT" studies/4391/out/result.json > "$w/signed-ref.json";cmp studies/4392/out/result.json "$w/signed-ref.json"
+export ZS4402_INPUT="$w/equivalent"
+python studies/4402/producer.py "$ZS4374_INPUT" "$ZS4402_INPUT" > "$w/equivalent.json";cmp studies/4402/out/result.json "$w/equivalent.json"
+python studies/4403/reference.py "$ZS4402_INPUT" > "$w/equivalent-ref.json";cmp studies/4403/out/result.json "$w/equivalent-ref.json"
 blob=1baf52aba7b0f17a40d9b176629462465becff13;test "$(git hash-object /tmp/zs-base235/zeros3.go)" = "$blob"
 python studies/4385/materialize.py /tmp/zs-base235/zeros3.go
 bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go "$blob" studies/4385 '^TestBacklogNativeGRIBComplex4385$' producer_guard235_test.go owner_helpers1467_test.go studies/4385/out

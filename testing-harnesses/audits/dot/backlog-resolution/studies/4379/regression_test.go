@@ -30,6 +30,10 @@ func TestBacklogNativeGRIBSimple4379(t *testing.T){
   for _,q:=range ext.Rows{b,e:=os.ReadFile(filepath.Join(os.Getenv(p.env),q.File));must(e);if sha256.Sum256(b)!=id(q.SourceSHA){t.Fatal("control source")};check(b,q.item)}
  }
  if n!=772||pts!=2117798||present!=2093216||wireBytes!=2752844{t.Fatal("expanded inventory",n,pts,present,wireBytes)}
+ b,e=os.ReadFile("/tmp/zs-resume/studies/4403/out/result.json");must(e);var more struct{Rows []struct{File,SourceSHA,PackingType,CodeSHA,ValueSHA string;Ref float64;item}};must(json.Unmarshal(b,&more))
+ for _,q:=range more.Rows{if q.PackingType!="grid_simple"{continue};b,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4402_INPUT"),q.File));must(e);if sha256.Sum256(b)!=id(q.SourceSHA){t.Fatal("exact-equivalent source")};q.item.Reference=q.Ref;q.item.IntegerSHA=q.CodeSHA;q.item.PresentSHA=q.ValueSHA;q.item.Present=q.item.Points;check(b,q.item)}
+ if n!=780||pts!=2311735||present!=2287153||wireBytes!=3102483{t.Fatal("exact-equivalent inventory",n,pts,present,wireBytes)}
+
  p:=GRIBSimplePacking{1,0,8,0,0,1};z:=[]byte{0x80};h:=sha256.Sum256(z);c:=sha256.Sum256([]byte{0,0,0,0});v:=sha256.Sum256([]byte{0x3f,0xf0,0,0,0,0,0,0})
  if a,e:=DecodeExactGRIBSimple(ctx,z,p,h,c,v,1,12);e==nil||a.Codes!=nil{t.Fatal("unused bits")}
  cx,cancel:=context.WithCancel(ctx);cancel();if a,e:=DecodeExactGRIBSimple(cx,z,p,h,c,v,1,12);e==nil||a.Codes!=nil{t.Fatal("cancel")}
