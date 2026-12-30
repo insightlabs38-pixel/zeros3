@@ -1,0 +1,9 @@
+=== RUN   TestBtrfsOrdinaryNamespace4645
+    regression_test.go:8: zlib-single/source.btrfs original inode paths=49 exact raw xattrs=1 hardlink inode=303
+    regression_test.go:8: zstd-dup/source.btrfs original inode paths=49 exact raw xattrs=1 hardlink inode=303
+--- PASS: TestBtrfsOrdinaryNamespace4645 (2.91s)
+=== RUN   TestBtrfsPhysicalDirectory4633
+    prior_test.go:14: actual original single/DUP Btrfs files=2 selected metadata nodes=19 additional exact mirrors=7 item bodies=578 metadata bytes=294912
+--- PASS: TestBtrfsPhysicalDirectory4633 (1.55s)
+PASS
+ok  	command-line-arguments	4.499s

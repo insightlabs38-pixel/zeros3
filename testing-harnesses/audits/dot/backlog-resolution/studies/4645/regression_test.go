@@ -1,0 +1,10 @@
+package main
+import("context";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestBtrfsOrdinaryNamespace4645(t *testing.T){
+ var m struct{Rows []struct{File,SourceSHA string;Rows []struct{Path,RecordSHA string;Inode,Parent,Size,Nbytes,Flags uint64;Mode,UID,GID,Links uint32;Xattrs []struct{Name,SHA string;Size int}}}}
+ b,e:=os.ReadFile("/tmp/zs-resume/studies/4634/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(b,&m);e!=nil{t.Fatal(e)};id:=func(s string)[32]byte{z,e:=hex.DecodeString(s);if e!=nil||len(z)!=32{t.Fatal("digest")};return [32]byte(z)}
+ for _,q:=range m.Rows{f,e:=os.Open(filepath.Join(os.Getenv("ZS4630_INPUT"),q.File));if e!=nil{t.Fatal(e)};st,e:=f.Stat();if e!=nil{t.Fatal(e)};d,e:=BuildBtrfsPhysicalDirectory(context.Background(),f,st.Size(),id(q.SourceSHA),st.Size(),16<<20,100,1000,10000,10);if e!=nil{t.Fatal(e)};got,e:=BuildBtrfsOrdinaryNamespace(context.Background(),f,st.Size(),id(q.SourceSHA),st.Size(),16<<20,100,1000,10000,10,1000,10,1<<20);if e!=nil||len(got)!=len(q.Rows){t.Fatal(q.File,len(got),e)}
+ nAttrs:=0;rows:=map[string]BtrfsNamespaceRow{};for _,a:=range got{rows[a.Path]=a};for _,r:=range q.Rows{a,ok:=rows[r.Path];if !ok||a.Inode!=r.Inode||a.Parent!=r.Parent||a.Size!=r.Size||a.Allocated!=r.Nbytes||a.Flags!=r.Flags||a.Mode!=r.Mode||a.UID!=r.UID||a.GID!=r.GID||a.Links!=r.Links||a.InodeSHA!=id(r.RecordSHA)||len(a.Xattrs)!=len(r.Xattrs){t.Fatal(r.Path,"inode receipt")};for i,x:=range r.Xattrs{v:=a.Xattrs[i];if v.Name!=x.Name||len(v.Value)!=x.Size||v.SHA!=id(x.SHA){t.Fatal("attribute receipt")};nAttrs++}}
+ if rows["/alias"].Inode!=rows["/tiny"].Inode||rows["/alias"].Links!=2{t.Fatal("original hardlink identity")};if p,e:=readBtrfsOrdinaryNamespace(d,10,10,1<<20);e==nil||p!=nil{t.Fatal("row budget")};if p,e:=readBtrfsOrdinaryNamespace(d,1000,10,10);e==nil||p!=nil{t.Fatal("name budget")};t.Logf("%s original inode paths=%d exact raw xattrs=%d hardlink inode=%d",q.File,len(got),nAttrs,rows["/alias"].Inode);f.Close()
+ }
+}

@@ -1,0 +1,26 @@
+// btrfsComposeReader binds each physical image read to an explicitly held
+// immutable native source. No host paths are resolved by this importer.
+type btrfsComposeReader struct{ctx context.Context;in *composeInput}
+func(r btrfsComposeReader)ReadAt(p []byte,off int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};if off<0||off>r.in.size{return 0,fmt.Errorf("Btrfs import: source offset")};n:=min(int64(len(p)),r.in.size-off);if n==0{if len(p)==0{return 0,nil};return 0,io.EOF};rd:=r.in.open(off,n);k,e:=io.ReadFull(rd,p[:n]);ce:=rd.Close();if e!=nil{return k,e};if ce!=nil{return k,ce};if n<int64(len(p)){return k,io.EOF};return k,nil}
+// FileTreeImportBtrfs publishes one native generation of the ordinary
+// top-level namespace. Original hardlink semantics, literal links, raw
+// xattrs and modification timestamps are preserved. Compressed data is
+// decoded through the verified source-bound range API, actual holes remain
+// unmaterialized, and no original image is modified.
+func(s *Store)FileTreeImportBtrfs(ctx context.Context,src ComposeSource,expected [32]byte,maxSource,maxMeta,maxLogical,pageBytes,maxPhysical,maxDecoded int64,maxChunks,maxNodes,maxItems,maxTreeDepth,maxSectors,maxRows,maxDepth,maxNameBytes int)(*FileTreeRoot,error){
+ fail:=func(msg string)(*FileTreeRoot,error){return nil,fmt.Errorf("Btrfs tree import: %s",msg)}
+ if src.Tree==""||src.Generation==0||src.Commitment==""||src.Path==""||src.Tar||src.Bucket!=""||src.Volume!=""||src.Snapshot!=""||expected==([32]byte{})||pageBytes<=0||pageBytes>int64(math.MaxInt)||maxLogical<0||maxPhysical<0||maxDecoded<0{return fail("explicit immutable source or budget")}
+ defer s.beginOp()();defer s.maintTouch();x:=s.rootSources();defer x.held.close();in,e:=x.open(src);if e!=nil{return nil,e};reader:=btrfsComposeReader{ctx,in};v,e:=OpenBtrfsDataView(ctx,reader,in.size,expected,maxSource,maxMeta,maxChunks,maxNodes,maxItems,maxTreeDepth,maxSectors);if e!=nil{return nil,e};rows,e:=readBtrfsOrdinaryNamespace(v.directory,maxRows,maxDepth,maxNameBytes);if e!=nil{return nil,e}
+ type stamp struct{sec int64;ns uint32};times:=map[uint64]stamp{};for _,t:=range v.directory.Trees{if t.Root.ObjectID!=5{continue};for _,it:=range t.Items{if it.Key.Type!=1{continue};if len(it.Data)<160{return fail("inode time extent")};ns:=binary.LittleEndian.Uint32(it.Data[144:]);if ns>=1000000000{return fail("inode mtime")};times[it.Key.Object]=stamp{int64(binary.LittleEndian.Uint64(it.Data[136:])),ns}}}
+ // Validate aggregate unique logical values before staging any publication.
+ first:=map[uint64]string{};var logical int64;for _,r:=range rows{if r.Mode&0xf000==0x4000{continue};if first[r.Inode]!=""{continue};first[r.Inode]=r.Path;if r.Size>uint64(maxLogical-logical){return fail("logical budget")};logical+=int64(r.Size)}
+ w,e:=s.fileTreeNew();if e!=nil{return nil,e};defer w.Close();seen:=map[uint64]bool{};var metadata []BtrfsNamespaceRow;physical:=int64(0)
+ read:=func(id,off,n uint64)([]byte,error){p,r,e:=v.ReadInodeRange(ctx,id,off,n,pageBytes,maxPhysical-physical,maxDecoded);physical+=r.PhysicalBytes;return p,e}
+ for _,r:=range rows{if e:=ctx.Err();e!=nil{return nil,e};if r.Mode&0xf000==0x4000{if r.Path!="/"{if e=w.Apply(&FileTreeOp{Op:"mkdir",Path:r.Path});e!=nil{return nil,e}};metadata=append(metadata,r);continue};if seen[r.Inode]{if e=w.Apply(&FileTreeOp{Op:"link",Path:first[r.Inode],To:r.Path});e!=nil{return nil,e};continue};seen[r.Inode]=true;metadata=append(metadata,r)
+  switch r.Mode&0xf000{case 0xa000:if r.Size==0||r.Size>uint64(pageBytes){return fail("literal link size")};target,e:=read(r.Inode,0,r.Size);if e!=nil{return nil,e};if e=w.Apply(&FileTreeOp{Op:"symlink",Path:r.Path,TargetRaw:target});e!=nil{return nil,e}
+  case 0x8000:size:=int64(r.Size);if e=w.Apply(&FileTreeOp{Op:"put",Path:r.Path,Size:&size});e!=nil{return nil,e};ino,ok:=v.inodes[r.Inode];if !ok{return fail("inode value")};for _,run:=range ino.runs{if run.kind==1&&run.disk==0{continue};for at:=uint64(0);at<run.length;{n:=min(uint64(pageBytes),run.length-at);p,e:=read(r.Inode,run.start+at,n);if e!=nil{return nil,e};if e=w.Apply(&FileTreeOp{Op:"write",Path:r.Path,Offset:int64(run.start+at),Data:p});e!=nil{return nil,e};at+=n}}
+  default:return fail("inode type")}
+ }
+ for i:=len(metadata)-1;i>=0;i--{r:=metadata[i];ts,ok:=times[r.Inode];if !ok{return fail("missing inode mtime")};for _,a:=range r.Xattrs{if e=w.Apply(&FileTreeOp{Op:"setxattr",Path:r.Path,Name:a.Name,Data:a.Value});e!=nil{return nil,e}};uid,gid:=r.UID,r.GID;if e=w.Apply(&FileTreeOp{Op:"setattr",Path:r.Path,Mode:fmt.Sprintf("%04o",r.Mode&0xfff),UID:&uid,GID:&gid,Mtime:fmt.Sprintf("@%d.%09d",ts.sec,ts.ns)});e!=nil{return nil,e}}
+ if e:=ctx.Err();e!=nil{return nil,e};return w.Commit()
+}

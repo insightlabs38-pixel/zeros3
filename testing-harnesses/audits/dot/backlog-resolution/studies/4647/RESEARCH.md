@@ -1,0 +1,2 @@
+# Original independently verified inode timestamps
+Re-use the original complete physical/data reference parser and preserve only original source inode mtime and digest per row. All 98 actual paths have exact 1700000000 sec, 0 nsec at raw offset136/144; source inode SHA retained. No inferred timestamps from host restore. The Linux v6.12 btrfs_inode_item and btrfs_timespec definitions are pinned by 4630.

@@ -1,0 +1,37 @@
+// BtrfsNamespaceDirectory represents the ordinary inode namespace in one
+// selected top-level source tree. File payload and symlink bytes are a
+// separate data-view operation; raw xattrs and alias identity are retained.
+type BtrfsNamespaceXattr struct{Name string;Value []byte;SHA [32]byte}
+type BtrfsNamespaceRow struct{Path string;Inode,Parent,Size,Allocated,Flags uint64;Mode,UID,GID,Links uint32;InodeSHA [32]byte;Xattrs []BtrfsNamespaceXattr}
+type btrfsNamespaceDir struct{parent,child,index uint64;name string;kind byte}
+type btrfsNamespaceRef struct{parent,child,index uint64;name string}
+func readBtrfsOrdinaryNamespace(d *BtrfsPhysicalDirectory,maxRows,maxDepth,maxNameBytes int)([]BtrfsNamespaceRow,error){
+ bad:=func()([]BtrfsNamespaceRow,error){return nil,fmt.Errorf("Btrfs namespace: inconsistent or unsupported row")}
+ if d==nil||maxRows<=0||maxDepth<0||maxNameBytes<=0{return bad()}
+ var tree *BtrfsPhysicalTree;for i:=range d.Trees{if d.Trees[i].Root.ObjectID==5{if tree!=nil{return bad()};tree=&d.Trees[i]}};if tree==nil{return bad()}
+ u:=binary.LittleEndian.Uint64;u32:=binary.LittleEndian.Uint32;u16:=binary.LittleEndian.Uint16
+ inodes:=map[uint64]BtrfsNamespaceRow{};dirs:=map[uint64][]btrfsNamespaceDir{};hashed:=map[btrfsNamespaceRef]byte{};refs:=map[btrfsNamespaceRef]bool{};attr:=map[uint64][]BtrfsNamespaceXattr{};type attrKey struct{id uint64;name string};attrNames:=map[attrKey]bool{};names:=0
+ validName:=func(z []byte)bool{if len(z)==0||len(z)>255||len(z)>maxNameBytes-names||!utf8.Valid(z)||bytes.IndexByte(z,0)>=0||bytes.IndexByte(z,'/')>=0||string(z)=="."||string(z)==".."{return false};names+=len(z);return true}
+ for _,item:=range tree.Items{k,z:=item.Key,item.Data;if item.SHA!=sha256.Sum256(z){return bad()};switch k.Type{
+ case 1:if k.Offset!=0||len(z)<160||len(inodes)>=maxRows{return bad()};if _,ok:=inodes[k.Object];ok{return bad()};v:=BtrfsNamespaceRow{Inode:k.Object,Size:u(z[16:]),Allocated:u(z[24:]),Links:u32(z[40:]),UID:u32(z[44:]),GID:u32(z[48:]),Mode:u32(z[52:]),Flags:u(z[64:]),InodeSHA:item.SHA};if v.Links==0||v.Mode&0xf000!=0x4000&&v.Mode&0xf000!=0x8000&&v.Mode&0xf000!=0xa000{return bad()};inodes[k.Object]=v
+ case 12:for at:=0;at<len(z);{if len(z)-at<10{return bad()};n:=int(u16(z[at+8:]));end:=at+10+n;if end>len(z)||!validName(z[at+10:end])&&!(k.Object==tree.Root.DirID&&k.Offset==tree.Root.DirID&&string(z[at+10:end])==".."){return bad()};ref:=btrfsNamespaceRef{k.Offset,k.Object,u(z[at:]),string(z[at+10:end])};if refs[ref]{return bad()};refs[ref]=true;at=end}
+ case 24,84,96:for at:=0;at<len(z);{if len(z)-at<30{return bad()};p:=z[at:];target:=btrfsPhysicalKey(p);dn,nn:=int(u16(p[25:])),int(u16(p[27:]));end:=at+30+nn+dn;if end>len(z)||!validName(p[30:30+nn]){return bad()};name:=string(p[30:30+nn]);value:=p[30+nn:30+nn+dn]
+  if k.Type==24{key:=attrKey{k.Object,name};if attrNames[key]||p[29]!=8||k.Offset!=uint64(^crc32.Update(1,btrfsPhysicalCRC,[]byte(name))){return bad()};attrNames[key]=true;v:=append([]byte(nil),value...);attr[k.Object]=append(attr[k.Object],BtrfsNamespaceXattr{name,v,sha256.Sum256(v)})
+  }else{if target.Type!=1||target.Offset!=0||dn!=0||p[29]<1||p[29]>7{return bad()};if k.Type==84{if k.Offset!=uint64(^crc32.Update(1,btrfsPhysicalCRC,[]byte(name))){return bad()};key:=btrfsNamespaceRef{k.Object,target.Object,0,name};if _,ok:=hashed[key];ok{return bad()};hashed[key]=p[29]}else{dirs[k.Object]=append(dirs[k.Object],btrfsNamespaceDir{k.Object,target.Object,k.Offset,name,p[29]})}}
+ at=end}
+ case 13:return bad() // extended inode references need separate original qualification
+ }}
+ root:=tree.Root.DirID;if root==0{return bad()};for k:=range attr{if _,ok:=inodes[k];!ok{return bad()}}
+ usedHash:=map[btrfsNamespaceRef]bool{};usedRef:=map[btrfsNamespaceRef]bool{};seenDirs:=map[uint64]bool{};seenLinks:=map[uint64]uint32{};rows:=make([]BtrfsNamespaceRow,0,min(len(inodes),maxRows));var walk func(uint64,uint64,string,int)error
+ walk=func(id,parent uint64,path string,depth int)error{v,ok:=inodes[id];if !ok||depth>maxDepth||len(rows)>=maxRows||len(path)>maxNameBytes{return fmt.Errorf("Btrfs namespace: traversal budget")};v.Path,v.Parent,v.Xattrs=path,parent,attr[id];rows=append(rows,v);if v.Mode&0xf000!=0x4000{seenLinks[id]++;if len(dirs[id])!=0{return fmt.Errorf("Btrfs namespace: nondirectory children")};return nil};if seenDirs[id]{return fmt.Errorf("Btrfs namespace: repeated directory")};seenDirs[id]=true;local:=map[string]bool{};var last uint64
+ for i,x:=range dirs[id]{child,ok:=inodes[x.child];if !ok||local[x.name]||i>0&&x.index<=last{return fmt.Errorf("Btrfs namespace: directory ordering")};last=x.index;local[x.name]=true;expected:=byte(1);if child.Mode&0xf000==0x4000{expected=2}else if child.Mode&0xf000==0xa000{expected=7};h:=btrfsNamespaceRef{id,x.child,0,x.name};ref:=btrfsNamespaceRef{id,x.child,x.index,x.name};if hashed[h]!=expected||x.kind!=expected||!refs[ref]||usedHash[h]||usedRef[ref]{return fmt.Errorf("Btrfs namespace: name/ref identity")};usedHash[h]=true;usedRef[ref]=true;sep:="/";if path=="/"{sep=""};if e:=walk(x.child,id,path+sep+x.name,depth+1);e!=nil{return e}}
+ return nil}
+ if inodes[root].Mode&0xf000!=0x4000{return bad()};if e:=walk(root,root,"/",0);e!=nil{return nil,e};if len(usedHash)!=len(hashed){return bad()};for x:=range refs{if !usedRef[x]&&!(x.parent==root&&x.child==root&&x.name==".."){return bad()}};for id,v:=range inodes{if v.Mode&0xf000==0x4000{if !seenDirs[id]{return bad()}}else if seenLinks[id]!=v.Links{return bad()}}
+ return rows,nil
+}
+
+// BuildBtrfsOrdinaryNamespace obtains a fresh source-bound physical receipt;
+// caller-provided mutable directory structures are not accepted as proof.
+func BuildBtrfsOrdinaryNamespace(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxMeta int64,maxChunks,maxNodes,maxItems,maxTreeDepth,maxRows,maxDepth,maxNameBytes int)([]BtrfsNamespaceRow,error){
+ d,e:=BuildBtrfsPhysicalDirectory(ctx,r,size,expected,maxSource,maxMeta,maxChunks,maxNodes,maxItems,maxTreeDepth);if e!=nil{return nil,e};return readBtrfsOrdinaryNamespace(d,maxRows,maxDepth,maxNameBytes)
+}
