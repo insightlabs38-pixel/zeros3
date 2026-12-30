@@ -7021,3 +7021,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Verified staging2207 c5d8dfb5c6696990e42e919957e3680dcc4779a4 61/61 branch identical,971 accepted; #972 ready. 4931 typed sparse float coordinate ablation real six source modes and actual PG vectors, full exact external compressed comparison, native engine frontier next. Current owner research/next blob rechecked1baf52aba7b0f17a40d9b176629462465becff13.
 
 - Actual UTC ~21:57 staging2210: 4931 external full sparse floating coordinate ablation exact; 4932 direct owner test-only native arrayZstd comparison prepared, extracted identity-codec semantic check0, queue2210. #972 ready next publication.
+
+- Actual UTC ~22:00 staging2213: 4933 independent typed sparse float row archive native candidate direct DF235, exact structural preflight0 on11 profiles and huge/budget/IEEE modes; native codec full conditional. Queue2213. 2210 publication pending.
+
+- Verified staging2210 0bc91eac7de816c8a682fbcc9e5f5489b6a0d68e 35/35 branch identical,972 accepted. #973 native4571 exact4569-only all0 F2FS ordinary directory tree, final7d8d3b78f7dc36b0e49e73d42449747d9c7d502d SHA3cf951e531090b5e472f31cc5eb19a6281804b73e59aaa2400a00746ee00cbdb; next publication. 4934 native sparse batch row group candidate semantic identity preflight0, queue2216. Latest live 4933–4934.

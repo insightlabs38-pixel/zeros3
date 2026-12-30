@@ -1,0 +1,19 @@
+=== RUN   TestSparseFloatArchive4933
+    regression_test.go:129: kos-f32 rows=3398 entries=349332 group=54 complete wire=1810949
+    regression_test.go:129: kos-f64 rows=3398 entries=349332 group=54 complete wire=3208277
+    regression_test.go:129: kos-signed-f32 rows=3398 entries=349332 group=54 complete wire=1810949
+    regression_test.go:129: nips-f32 rows=1468 entries=730596 group=23 complete wire=3670000
+    regression_test.go:129: nips-f64 rows=1468 entries=730596 group=23 complete wire=6592384
+    regression_test.go:129: nips-signed-f32 rows=1468 entries=730596 group=23 complete wire=3670000
+    regression_test.go:133: pg-real-kos rows=48 entries=10094 group=1 complete wire=51355
+    regression_test.go:133: pg-real-nips rows=48 entries=27878 group=1 complete wire=140062
+    regression_test.go:137: pg-mutation-a rows=10 entries=34311 group=1 complete wire=240500
+    regression_test.go:137: pg-mutation-b rows=8 entries=33577 group=1 complete wire=235356
+    regression_test.go:137: pg-mutation-c rows=8 entries=38927 group=1 complete wire=272806
+--- PASS: TestSparseFloatArchive4933 (3.25s)
+=== RUN   TestSparseFloatArchiveLimits4933
+--- PASS: TestSparseFloatArchiveLimits4933 (0.05s)
+=== RUN   TestSparseFloatArchiveShuffle4933
+--- PASS: TestSparseFloatArchiveShuffle4933 (0.00s)
+PASS
+ok  	command-line-arguments	3.358s

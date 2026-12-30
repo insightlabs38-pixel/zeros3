@@ -1,0 +1,93 @@
+// SparseFloatArchiveBatch preserves request order and duplicate rows, but
+// reads each selected verified physical group once. PhysicalBytes excludes
+// the already authenticated header/directory read at Open.
+type SparseFloatArchiveBatch struct {
+	Rows          []SparseFloatArchiveRow
+	PhysicalBytes int64
+}
+
+func (a *SparseFloatArchive) ReadRows(ctx context.Context, requested []uint64, maxRows int, maxEntries uint64, maxPhysical int64) (SparseFloatArchiveBatch, error) {
+	bad := func(s string) (SparseFloatArchiveBatch, error) {
+		return SparseFloatArchiveBatch{}, fmt.Errorf("sparse float batch: %s", s)
+	}
+	if a == nil || ctx == nil || maxRows < 0 || len(requested) > maxRows || maxPhysical < 0 {
+		return bad("request budget")
+	}
+	if e := ctx.Err(); e != nil {
+		return SparseFloatArchiveBatch{}, e
+	}
+	type item struct {
+		row uint64
+		at  int
+	}
+	seq := make([]item, len(requested))
+	out := SparseFloatArchiveBatch{Rows: make([]SparseFloatArchiveRow, len(requested))}
+	for i, r := range requested {
+		if r >= a.receipt.Spec.Rows {
+			return bad("row range")
+		}
+		seq[i] = item{r, i}
+		out.Rows[i].Row = r
+	}
+	sort.Slice(seq, func(i, j int) bool {
+		if seq[i].row != seq[j].row {
+			return seq[i].row < seq[j].row
+		}
+		return seq[i].at < seq[j].at
+	})
+	var total uint64
+	for i := 0; i < len(seq); {
+		if e := ctx.Err(); e != nil {
+			return SparseFloatArchiveBatch{}, e
+		}
+		g := seq[i].row / a.receipt.Spec.GroupSpan
+		j := i + 1
+		for j < len(seq) && seq[j].row/a.receipt.Spec.GroupSpan == g {
+			j++
+		}
+		k := sort.Search(len(a.frames), func(k int) bool { return a.frames[k].group >= g })
+		if k == len(a.frames) || a.frames[k].group != g {
+			i = j
+			continue
+		}
+		f := a.frames[k]
+		if f.wire > maxPhysical-out.PhysicalBytes {
+			return bad("physical budget")
+		}
+		at := i
+		var last uint64 = math.MaxUint64
+		first, end := i, i
+		e := a.eachFrame(ctx, f, func(r, c, v uint64) error {
+			if r != last {
+				for at < j && seq[at].row < r {
+					at++
+				}
+				first = at
+				end = first
+				for end < j && seq[end].row == r {
+					end++
+				}
+				last = r
+			}
+			if first == end {
+				return nil
+			}
+			n := uint64(end - first)
+			if n > maxEntries-total {
+				return fmt.Errorf("sparse float batch output entries budget")
+			}
+			total += n
+			for z := first; z < end; z++ {
+				p := &out.Rows[seq[z].at]
+				p.Values = append(p.Values, SparseFloatArchiveValue{c, v})
+			}
+			return nil
+		})
+		if e != nil {
+			return SparseFloatArchiveBatch{}, e
+		}
+		out.PhysicalBytes += f.wire
+		i = j
+	}
+	return out, nil
+}
