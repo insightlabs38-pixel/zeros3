@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeORCDirectoryCLI4017
+    regression_test.go:116: actual Java TestOrcFile.test1.orc codec=1 rows=2 stripes=1 streams=50 file=1711 physicalMetadataRead=648
+    regression_test.go:116: actual Java TestOrcFile.testDate1900.orc codec=1 rows=70000 stripes=8 streams=48 file=30941 physicalMetadataRead=706
+    regression_test.go:116: actual Java TestOrcFile.testSnappy.orc codec=2 rows=10000 stripes=2 streams=12 file=126370 physicalMetadataRead=325
+    regression_test.go:116: actual Java TestOrcFile.testStripeLevelStats.orc codec=1 rows=11000 stripes=3 streams=21 file=851 physicalMetadataRead=346
+    regression_test.go:116: actual Java TestOrcFile.testUnionAndTimestamp.orc codec=0 rows=5077 stripes=2 streams=35 file=21432 physicalMetadataRead=654
+    regression_test.go:116: actual Java TestOrcFile.testWithoutIndex.orc codec=2 rows=50000 stripes=10 streams=40 file=214892 physicalMetadataRead=870
+    regression_test.go:116: actual Java TestStringDictionary.testRowIndex.orc codec=1 rows=32768 stripes=1 streams=4 file=74580 physicalMetadataRead=160
+    regression_test.go:116: actual Java orc-file-11-format.orc codec=0 rows=7500 stripes=2 streams=120 file=373336 physicalMetadataRead=2031
+    regression_test.go:183: actual ORC CLI TestOrcFile.test1.orc directoryBytes=648 output=2837 stripes=1
+    regression_test.go:183: actual ORC CLI TestOrcFile.testDate1900.orc directoryBytes=706 output=3521 stripes=8
+    regression_test.go:183: actual ORC CLI TestOrcFile.testSnappy.orc directoryBytes=325 output=1184 stripes=2
+    regression_test.go:183: actual ORC CLI TestOrcFile.testStripeLevelStats.orc directoryBytes=346 output=1650 stripes=3
+    regression_test.go:183: actual ORC CLI TestOrcFile.testUnionAndTimestamp.orc directoryBytes=654 output=2278 stripes=2
+    regression_test.go:183: actual ORC CLI TestOrcFile.testWithoutIndex.orc directoryBytes=870 output=3407 stripes=10
+    regression_test.go:183: actual ORC CLI TestStringDictionary.testRowIndex.orc directoryBytes=160 output=699 stripes=1
+    regression_test.go:183: actual ORC CLI orc-file-11-format.orc directoryBytes=2031 output=6642 stripes=2
+--- PASS: TestBacklogNativeORCDirectoryCLI4017 (1.93s)
+=== RUN   TestBacklogNativeORCDirectoryCLIHelper4017
+--- PASS: TestBacklogNativeORCDirectoryCLIHelper4017 (0.00s)
+PASS
