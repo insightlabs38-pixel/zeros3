@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativePacedCompiled4127
+    regression_test.go:96: pass=0 freshModes=3 freshGroups=1 hits=0 deferred=5 work=90585
+    regression_test.go:96: pass=1 freshModes=3 freshGroups=1 hits=1 deferred=4 work=82253
+    regression_test.go:96: pass=2 freshModes=3 freshGroups=1 hits=2 deferred=3 work=89068
+    regression_test.go:96: pass=3 freshModes=1 freshGroups=1 hits=3 deferred=2 work=262144
+    regression_test.go:96: pass=4 freshModes=1 freshGroups=1 hits=4 deferred=1 work=262144
+    regression_test.go:96: pass=5 freshModes=1 freshGroups=1 hits=5 deferred=0 work=262144
+    regression_test.go:96: pass=6 freshModes=0 freshGroups=0 hits=6 deferred=0 work=0
+    regression_test.go:186: complete warm candidate graph equals unbounded incumbent; three fresh selected native stage proofs, changed receipt refused, cache-off bounds preserved
+--- PASS: TestBacklogNativePacedCompiled4127 (4.69s)
+PASS

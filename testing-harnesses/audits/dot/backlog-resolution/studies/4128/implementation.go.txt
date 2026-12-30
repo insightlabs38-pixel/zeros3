@@ -112,7 +112,7 @@ func EncodeExactGzipSourceRecipe(ctx context.Context, wire io.ReaderAt, size int
 	if len(rest) != 0 || st.StreamLen != size-int64(len(header))-8 || st.PlainLen != source.Size || sink.crc.n != source.Size || digest != source.SHA || len(sink.units) != st.Units || sink.crc.crc != binary.LittleEndian.Uint32(trailer[:4]) || uint32(source.Size) != binary.LittleEndian.Uint32(trailer[4:]) {
 		return fail("plaintext, extent or trailer identity")
 	}
-	if int64(len(st.Skeleton))+int64(len(st.RangeIndexData)) > lim.RecipeBytes-sink.used {
+	if len(st.Skeleton) > 4<<20 || int64(len(st.Skeleton))+int64(len(st.RangeIndexData)) > lim.RecipeBytes-sink.used {
 		return fail("description bound")
 	}
 	r := ExactGzipSourceRecipe{Version: 1, Source: source, WireSize: size, WireSHA: expected, Header: header, Trailer: trailer[:], Skeleton: st.Skeleton, RangeIndex: st.RangeIndexData, Units: sink.units}
