@@ -1,0 +1,3 @@
+# Original uncompressed external PostgreSQL TOAST proof
+
+Actual source metadata identity for toast relation OID (same original path across A/B/C), typed BIGINT/TEXT base tuple pointers, original physical toast chunk tuples. Distinguish external uncompressed pointer raw/stored size, OID, value ID and ordered unique chunk sequence. Actual 82 external values,12 nulls,414 original chunks,793,600 reconstructed bytes exactly match independent SQL md5/length; 410 selected ranges (82 zero-length) and per-chunk source digests. Original historical unrequested value IDs remain separate from currently selected visible base tuple oracle. Pinned REL_17_12 `src/include/varatt.h` 04369123e2aa908a8e37c114f595d381165e0095. No compression or MVCC inference.

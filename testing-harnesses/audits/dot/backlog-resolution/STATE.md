@@ -6881,3 +6881,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T2012Z: #960 native4633 all0 finald413fe0eaf835139013358620181ca8afc9c4964 SHAc8f5be2adec3f98c2940c7629242f9860bf5e40b5841f36da3f02f9d7707a9ce,actual19 metadata nodes and7 exact mirrors. 4635/4639/4645 eligible. PG17.12 actual own check-summed heap/index/TOAST source A/B/C produced with real standalone backend; 4793 exact869 physical pages22969 physical tuple/22946 visible SQL rows.
 
 - 2026-12-30T2014Z: PG original A/B/C checksum-enabled sources and real oracle all exact, native4794 extracted0 869/8/140; native4795 extracted0 22969 tuples2084 redirects704 dead890 unused2231 payloads, conditional full. #960 pending publish. Queue2014.
+
+- 2026-12-30T2018Z: PG Btree4797 and external TOAST4799 original native extracted0 six physical indexes47346 TIDs204 postings36 ranges; TOAST82 values414 chunks410 selected exact. Conditional queue. 2014 publication verification in flight. No cumulative.
+
+- 2026-12-30T2023Z: 2014 verified 661991dfa52d17b2e98e6686d08a7df185ed4f53 172/172 branch identical,960 accepted. Compressed PostgreSQL actual PGLZ/LZ4 native direct4802/4803 extracted0, queue2023, all originals replayable. No cumulative.

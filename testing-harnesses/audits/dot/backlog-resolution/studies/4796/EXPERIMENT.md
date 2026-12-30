@@ -1,0 +1,3 @@
+# Original PostgreSQL B-tree v4 physical index and posting-list receipt
+
+Actual A/B/C source unique BIGINT and repeated INTEGER B-tree index files. Independent exact checksummed headers, metapage/root, leaf sibling linkage, physical key/heap TID layout and posting-list offset/count/ordered TID arrays compare with `pageinspect` including high-key/pivot distinction. Six index snapshots,24,449 physical index items,204 actual posting tuples,47,346 physical leaf TIDs. Physical index rows may be stale/dead or HOT roots; SQL visibility is not inferred. Canonical sorted keys/TIDs and 36 selected bound digests preserved. Pinned source `src/include/access/nbtree.h` 749304334809e759e9b6e7c1398896c5a9efee82 at REL_17_12.

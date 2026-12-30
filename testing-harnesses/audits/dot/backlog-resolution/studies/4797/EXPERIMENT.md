@@ -1,0 +1,3 @@
+# Native original PostgreSQL physical B-tree range directory
+
+Exact4794-only independent stage. Original checksum-enabled v4 single nonnull signed BIGINT/INTEGER key profiles, validate root metapage/live-leaf sibling chain, original inline TIDs and stored posting-list TIDs. Retain ordered leaf key summary rather than all rows, binary-search and source-check selected physical leaf ranges. Six actual original index sources,47,346 physical TIDs,204 posting tuples,36 selected ranges62,696 returned exact physical rows. 122 actual selected leaf reads vs534 all-leaf reads for same requests (after original directory proof), no claim of SQL-visible rows or arbitrary B-tree format. Extracted native normal passes; full owner conditional.

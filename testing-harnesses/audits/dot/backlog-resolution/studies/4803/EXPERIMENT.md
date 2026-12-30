@@ -1,0 +1,2 @@
+# PostgreSQL original raw LZ4 compressed values
+Direct DF235 adapter using existing owner raw LZ4 decoder, unmodified. Sixteen actual PostgreSQL 17.12 compressed values (twelve external and four inline), 99426 stored bytes, 217600 decoded bytes and 4824 sequences. All 64 source-derived range digests agree with the independent SQL/ctypes oracle. The decoded output is budgeted; no claim of partial LZ4 decode or performance advantage. Extracted preflight passed; full qualification pending.

@@ -1,0 +1,3 @@
+# Native uncompressed original PostgreSQL TOAST chunk reader
+
+Exact4795-only independent successor; typed BIGINT/TEXT base pointer, verified original TOAST heap source and OID, ordered chunk identities and per-chunk SHA. Selected ranges read only verified original intersecting physical heap pages, ambiguous/incomplete values rejected, null-only never fabricated. Actual extracted native proof82 external values12 nulls414 chunks793600 bytes,410 exact selected ranges. Nonempty selected input2,859,008 vs5,373,952 whole-value page bytes (-46.8%) after upfront exact source directory. Full owner conditional. Uncompressed external profile only, no broad varlena/MVCC claim.

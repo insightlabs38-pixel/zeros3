@@ -1,0 +1,22 @@
+// PostgresLZ4Receipt binds a PostgreSQL compressed varlena tcinfo word
+// and its original raw LZ4 block to exact decoded bytes. The existing
+// native raw-block codec is reused; this adapter does not claim partial
+// decompression or invent an LZ4 frame around PostgreSQL's stored bytes.
+type PostgresLZ4Receipt struct {
+ SourceSHA, RawSHA [32]byte
+ SourceBytes, RawBytes int64
+ Sequences int
+}
+func ReadPostgresLZ4Value(ctx context.Context,r io.ReaderAt,size int64,id [32]byte,maxSource,maxRaw int64)([]byte,PostgresLZ4Receipt,error){
+ var receipt PostgresLZ4Receipt
+ if ctx==nil||r==nil||size<5||size>maxSource||size>int64(math.MaxInt)||maxRaw<=0||id==([32]byte{}){return nil,receipt,fmt.Errorf("PostgreSQL LZ4: source or budget")}
+ if err:=ctx.Err();err!=nil{return nil,receipt,err}
+ p:=make([]byte,int(size));n,e:=r.ReadAt(p,0);if e!=nil&&e!=io.EOF{return nil,receipt,e}
+ if n!=len(p)||sha256.Sum256(p)!=id{return nil,receipt,fmt.Errorf("PostgreSQL LZ4: source identity")}
+ tc:=binary.LittleEndian.Uint32(p);want:=int(tc&0x3fffffff)
+ if tc>>30!=1||want<=0||int64(want)>maxRaw{return nil,receipt,fmt.Errorf("PostgreSQL LZ4: tcinfo or decoded budget")}
+ raw,seq,e:=hcLz4z3Decode(p[4:],want,hcLz4z3Limits{MaxDecoded:want,MaxSeqs:want/4+1});if e!=nil{return nil,receipt,e}
+ if err:=ctx.Err();err!=nil{return nil,receipt,err}
+ receipt=PostgresLZ4Receipt{SourceSHA:id,RawSHA:sha256.Sum256(raw),SourceBytes:size,RawBytes:int64(len(raw)),Sequences:len(seq)}
+ return raw,receipt,nil
+}
