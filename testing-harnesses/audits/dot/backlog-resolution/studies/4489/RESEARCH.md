@@ -1,0 +1,2 @@
+# Actual HDF5 integer scale-offset lossless unsigned16
+All324 source-derived legacy/modern integer scale-offset + gzip chunk bodies exactly reconstructed from original raw digests. 55,704 original scale-stage bytes48,854 final wireB,6,762 fill elements; strict 21-byte minimum header, automatic bit width, reserved fill marker, complete padding and exact independent external zlib forward. No lossy decimal scaling or unverified source equivalence. This resolves the held integer profile from 4487.

@@ -1,0 +1,2 @@
+# Actual HDF5 mixed ordered filter pipelines
+42 real source-derived HDF5 files with legacy and modern storage, raw sparse/dense, gzip, shuffle+gzip, shuffle+gzip+Fletcher32, Fletcher32+gzip, and integer scale-offset+gzip. Actual original weather samples, independent HDF5 full logical read and direct physical chunk metadata,2,028 exact stored chunks359,301B,240 absent logical slots. All filter IDs, local flags, ordered parameter tuples and per-chunk masks recorded from HDF5. Full deterministic file replay.

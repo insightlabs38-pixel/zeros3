@@ -1,0 +1,40 @@
+// Qualified integer scale-offset profile: automatic minimum bits (lossless),
+// 8/16/32/64-bit signed or unsigned raw words and explicit/undefined fill.
+// Full-width original bodies are byte-proven even when a historical
+// external reader rejects that producer's otherwise preserved file.
+type hdf5ScaleInteger struct{count int64;elem,width int;mask,sign,fill uint64;little,hasFill bool}
+func hdf5ScaleIntegerProfile(p []uint32)(hdf5ScaleInteger,error){
+ fail:=func()(hdf5ScaleInteger,error){return hdf5ScaleInteger{},fmt.Errorf("HDF5 integer scale-offset: profile")}
+ if len(p)!=20||p[0]!=2||p[1]!=0||p[2]==0||p[3]!=0||(p[4]!=1&&p[4]!=2&&p[4]!=4&&p[4]!=8)||p[5]>1||p[6]>1||p[7]>1{return fail()};e:=int(p[4]);width:=8*e;mask:=uint64(math.MaxUint64);if width<64{mask=(uint64(1)<<uint(width))-1};sign:=uint64(0);if p[5]!=0{sign=uint64(1)<<uint(width-1)};fill:=(uint64(p[9])<<32|uint64(p[8]))&mask
+ return hdf5ScaleInteger{int64(p[2]),e,width,mask,sign,fill,p[6]==0,p[7]==1},nil
+}
+func hdf5ScaleWord(b []byte,little bool)uint64{var v uint64;if little{for i:=len(b)-1;i>=0;i--{v=v<<8|uint64(b[i])};return v};for _,x:=range b{v=v<<8|uint64(x)};return v}
+func hdf5ScalePut(b []byte,v uint64,little bool){if little{for i:=range b{b[i]=byte(v);v>>=8}}else{for i:=len(b)-1;i>=0;i--{b[i]=byte(v);v>>=8}}}
+func hdf5ScalePayloadBytes(count int64,nb,width int)(int64,error){
+ if count<=0||nb<0||nb>width||width<=0||count>math.MaxInt64/int64(max(1,nb)){return 0,fmt.Errorf("HDF5 integer scale-offset: body extent")};n:=count*int64(nb)/8;if nb!=width{n++};if n>math.MaxInt64-21{return 0,fmt.Errorf("HDF5 integer scale-offset: body extent")};return n+21,nil
+}
+func hdf5ScaleReadBits(b []byte,at *int64,n int)uint64{
+ var x uint64;for n>0{k:=min(n,8-int(*at&7));x=x<<uint(k)|uint64(b[*at/8]>>uint(8-int(*at&7)-k))&((uint64(1)<<uint(k))-1);*at+=int64(k);n-=k};return x
+}
+func hdf5ScaleWriteBits(b []byte,at *int64,x uint64,n int){
+ for n>0{k:=min(n,8-int(*at&7));n-=k;b[*at/8]|=byte((x>>uint(n))&((uint64(1)<<uint(k))-1))<<uint(8-int(*at&7)-k);*at+=int64(k)}
+}
+func hdf5ScaleIntegerDecode(ctx context.Context,wire []byte,params []uint32,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 integer scale-offset: %s",s)}
+ p,e:=hdf5ScaleIntegerProfile(params);if e!=nil{return nil,e};if maxOutput<0||p.count>maxOutput/int64(p.elem)||p.count>int64(math.MaxInt/p.elem)||len(wire)<21||wire[4]!=8{return fail("header or budget")};nb:=int(binary.LittleEndian.Uint32(wire));for _,v:=range wire[13:21]{if v!=0{return fail("reserved header")}};n,e:=hdf5ScalePayloadBytes(p.count,nb,p.width);if e!=nil||n!=int64(len(wire))||p.hasFill&&nb==0{return fail("body extent")}
+ baseFull:=binary.LittleEndian.Uint64(wire[5:]);base:=baseFull&p.mask;canonical:=base;if p.sign!=0&&base&p.sign!=0{canonical|=^p.mask};if canonical!=baseFull{return fail("minimum sign extension")};raw:=make([]byte,p.count*int64(p.elem));body:=wire[21:]
+ if nb==p.width{if baseFull!=0{return fail("full precision minimum")};for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};at:=i*int64(p.elem);v:=hdf5ScaleWord(body[at:at+int64(p.elem)],true);hdf5ScalePut(raw[at:at+int64(p.elem)],v,p.little)};return raw,nil}
+ biased:=base^p.sign;mask:=(uint64(1)<<uint(nb))-1;var at int64
+ for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};code:=hdf5ScaleReadBits(body,&at,nb);v:=p.fill;if !p.hasFill||code!=mask{if code>p.mask-biased{return fail("residual range")};v=(biased+code)^p.sign};k:=i*int64(p.elem);hdf5ScalePut(raw[k:k+int64(p.elem)],v,p.little)}
+ for at<int64(len(body))*8{if hdf5ScaleReadBits(body,&at,1)!=0{return fail("padding bits")}};return raw,nil
+}
+func hdf5ScaleIntegerEncode(ctx context.Context,raw []byte,params []uint32,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 integer scale-offset: %s",s)}
+ p,e:=hdf5ScaleIntegerProfile(params);if e!=nil{return nil,e};if p.count>int64(math.MaxInt/p.elem)||int64(len(raw))!=p.count*int64(p.elem)||maxOutput<0{return fail("raw extent")};lo,hi:=uint64(0),uint64(0);seen:=false
+ for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};at:=i*int64(p.elem);v:=hdf5ScaleWord(raw[at:at+int64(p.elem)],p.little);if p.hasFill&&v==p.fill{continue};x:=v^p.sign;if !seen{lo,hi,seen=x,x,true}else{lo=min(lo,x);hi=max(hi,x)}}
+ base:=uint64(0);diff:=uint64(0);if seen{base=lo^p.sign;diff=hi-lo};nb:=0;if p.hasFill&&diff==math.MaxUint64{nb=p.width}else{if p.hasFill{diff++};for diff>0{nb++;diff>>=1};nb=min(nb,p.width)}
+ n,e:=hdf5ScalePayloadBytes(p.count,nb,p.width);if e!=nil{return nil,e};if n>maxOutput||n>int64(math.MaxInt){return fail("wire budget")};out:=make([]byte,n);binary.LittleEndian.PutUint32(out,uint32(nb));out[4]=8;body:=out[21:]
+ if nb==p.width{for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};k:=i*int64(p.elem);v:=hdf5ScaleWord(raw[k:k+int64(p.elem)],p.little);hdf5ScalePut(body[k:k+int64(p.elem)],v,true)};return out,nil}
+ fullBase:=base;if p.sign!=0&&base&p.sign!=0{fullBase|=^p.mask};binary.LittleEndian.PutUint64(out[5:],fullBase);mask:=(uint64(1)<<uint(nb))-1;var at int64
+ for i:=int64(0);i<p.count;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};k:=i*int64(p.elem);v:=hdf5ScaleWord(raw[k:k+int64(p.elem)],p.little);code:=mask;if !p.hasFill||v!=p.fill{x:=v^p.sign;if x<lo{return fail("minimum range")};code=x-lo;if code>mask||p.hasFill&&code==mask{return fail("residual range")}};hdf5ScaleWriteBits(body,&at,code,nb)};return out,nil
+}

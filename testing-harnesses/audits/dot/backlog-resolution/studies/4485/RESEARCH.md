@@ -1,0 +1,2 @@
+# Exact independent generic HDF5 physical pipeline directory
+All42 original source-derived files2,028 physical chunks359,301B. Legacy v1 filter pipeline and modern v2 ordered standard filter metadata including filter flags/parameters, unfiltered legacy and modern fixed-array client0, exact original physical masks and chunk SHA against external HDF5. Physical interpretation is independent of active filter semantics; no need to execute arbitrary filter to preserve exact stored data.

@@ -1,0 +1,16 @@
+// HDF5FilterSpec describes one ordered original physical filter stage.
+// Unknown IDs are retained as opaque metadata; inspecting raw chunks does
+// not imply executing or understanding the filter.
+type HDF5FilterSpec struct{ID,Flags uint16;Parameters []uint32;NameBytes []byte}
+func hdf5PhysicalMaskValid(mask uint32,n int)bool{return n>=0&&n<=32&&(n==32||uint64(mask)<uint64(1)<<uint(n))}
+func hdf5SingleSZIPParams(s []HDF5FilterSpec)[]uint32{if len(s)==1&&s[0].ID==4&&len(s[0].Parameters)==4{return append([]uint32(nil),s[0].Parameters...)};return nil}
+func hdf5PhysicalFilterSpecs(b []byte,version byte)([]HDF5FilterSpec,error){
+ fail:=func()([]HDF5FilterSpec,error){return nil,fmt.Errorf("HDF5 physical: filter pipeline metadata")}
+ if b==nil{return nil,nil};if len(b)<2||b[0]!=version||version!=1&&version!=2||b[1]==0||b[1]>32{return fail()};n:=int(b[1]);at:=2;if version==1{if len(b)<8{return fail()};at=8};out:=make([]HDF5FilterSpec,0,n)
+ for i:=0;i<n;i++{if len(b)-at<2{return fail()};id:=binary.LittleEndian.Uint16(b[at:]);at+=2;nameLen:=0
+  if version==1||id>=256{if len(b)-at<2{return fail()};nameLen=int(binary.LittleEndian.Uint16(b[at:]));at+=2;if version==1&&nameLen%8!=0{return fail()}}
+  if len(b)-at<4{return fail()};flags,nv:=binary.LittleEndian.Uint16(b[at:]),int(binary.LittleEndian.Uint16(b[at+2:]));at+=4;if nameLen>len(b)-at{return fail()};name:=append([]byte(nil),b[at:at+nameLen]...);at+=nameLen
+  pad:=0;if version==1{pad=nv%2};if nv+pad>(len(b)-at)/4{return fail()};values:=make([]uint32,nv);for j:=range values{values[j]=binary.LittleEndian.Uint32(b[at+4*j:])};at+=4*(nv+pad);out=append(out,HDF5FilterSpec{id,flags,values,name})
+ }
+ if at!=len(b){return fail()};return out,nil
+}
