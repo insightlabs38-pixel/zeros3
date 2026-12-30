@@ -1,0 +1,3 @@
+# Valid complete all-gain legacy miniSEED2 source-derived controls
+
+Four actual original legacy record envelopes from 4336, preserve format code/byte order/geometry, replace sample word payload with controlled legal mantissa extremes and every format-valid gain code. Independent arithmetic reference 4340 and external pymseed's exact binary words both match. CDSN 4 gains, GEOSCOPE16/4 16 gains, SRO 11 gains, DWWSSN all sign-boundary controls. 8,032 exact values, no arbitrary out-of-range producer controls. The four actual original records plus four controlled records together exercise 16,064 decoded values. Original complete sources and derived identities recorded; no original payload bytes republished.

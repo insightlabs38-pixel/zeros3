@@ -1,0 +1,36 @@
+// Exact legacy miniSEED2 gain/word projections for retired encoding codes.
+// These are stored sample values, not instrument response correction. Original
+// encoded data and gain choice remain distinct and are never discarded here.
+func DecodeMiniSEED2LegacySamples(ctx context.Context,payload []byte,encoding,order int,samples uint16,expected [32]byte,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("miniSEED2 legacy samples: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if encoding!=14&&encoding!=16&&encoding!=30&&encoding!=32||order!=0&&order!=1||expected==([32]byte{})||maxOutput<0{return fail("encoding, identity or limit")}
+ n:=int(samples);if int64(n)*4>maxOutput||len(payload)<n*2{return fail("sample extent or budget")}
+ var bo binary.ByteOrder=binary.BigEndian;if order==0{bo=binary.LittleEndian}
+ out:=make([]byte,n*4);powers:=[4]uint{0,2,4,7}
+ for i:=0;i<n;i++{
+  if i&8191==0{if e:=ctx.Err();e!=nil{return nil,e}}
+  word:=bo.Uint16(payload[i*2:]);var bits uint32
+  switch encoding{
+  case 14:
+   // GEOSCOPE 16/4: an offset-binary 12-bit fraction scaled by an
+   // exact dyadic inverse gain. Every represented value is exact binary32.
+   val:=math.Ldexp(float64(int(word&4095)-2048),-int(word>>12));bits=math.Float32bits(float32(val))
+  case 16:
+   centered:=int32(word&16383)-8191;bits=uint32(centered*int32(1<<powers[word>>14]))
+  case 30:
+   gain:=int(word>>12);if gain>10{return fail("SRO gain exponent")}
+   m:=int32(word&4095);if m>=2048{m-=4096};bits=uint32(m*int32(1<<uint(10-gain)))
+  case 32:
+   bits=uint32(int32(int16(word)))
+  }
+  binary.LittleEndian.PutUint32(out[i*4:],bits)
+ }
+ if sha256.Sum256(out)!=expected{return fail("exact sample identity")}
+ return out,nil
+}
+func ReadMiniSEED2LegacySamples(ctx context.Context,src io.ReaderAt,size int64,r MiniSEED2Record,expected [32]byte,maxRecord,maxOutput int64)([]byte,error){
+ if r.PayloadBytes<0||r.PayloadBytes>maxRecord||!r.HasBlockette1000{return nil,fmt.Errorf("miniSEED2 legacy explicit format required")}
+ p,e:=ReadMiniSEED2Payload(ctx,src,size,r,0,r.PayloadBytes,maxRecord,maxRecord);if e!=nil{return nil,e}
+ return DecodeMiniSEED2LegacySamples(ctx,p,r.Encoding,r.PayloadOrder,r.Samples,expected,maxOutput)
+}
