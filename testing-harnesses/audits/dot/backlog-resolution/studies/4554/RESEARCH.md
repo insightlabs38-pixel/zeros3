@@ -1,0 +1,2 @@
+# Original public nested NTFS external namespace inventory
+Three public dfVFS test images, six directories and16 ordinary entries across nested paths, one real hardlink pair and DOS-name alias evidence, three system-flagged synthetic special objects deliberately not followed. Independent ntfsls recursive exact inode/path inventory and ntfscat ordinary selected content digests only; no contents disclosed. Repeat exact.

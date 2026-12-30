@@ -1,0 +1,2 @@
+# Independent original NTFS nested index tree
+Parse actual original root and child index nodes, verify active record sequence, exact filenames/aliases, retain actual stable file identity. Three public originals six directories16 ordinary paths, hardlink pair retained, system-flagged special objects held opaque rather than assuming reparse type or dereferencing. Ordinary data bytes exact digest, repeat reference exact.
