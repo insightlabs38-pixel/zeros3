@@ -1,0 +1,71 @@
+// An exact compressed VLA tile contains two descriptor streams: original
+// P/Q descriptors and compressed Q byte extents. Real CFITSIO output uses
+// the reverse ordering from the published convention. Caller-supplied
+// original-descriptor identity resolves the layout without guessing.
+type FITSCompressedVariableDescriptor struct{OriginalCount,OriginalOffset,OriginalBytes,CompressedOffset,CompressedBytes int64}
+type FITSCompressedVariableTile struct{
+ directory *FITSCompressedTableDirectory
+ tile FITSCompressedTableTile
+ column int
+ desc []FITSCompressedVariableDescriptor
+ order string
+ metadataSHA [32]byte
+}
+func fitsCompressedTableDescriptorHalves(raw []byte,n,origBytes int,expected [32]byte)(original,compressed []byte,order string,err error){
+ if n<0||origBytes!=8&&origBytes!=16||n>math.MaxInt/(origBytes+16)||len(raw)!=n*(origBytes+16)||expected==([32]byte{}){return nil,nil,"",fmt.Errorf("FITS VLA tile: descriptor bounds")}
+ a,b:=n*origBytes,n*16
+ firstOK:=sha256.Sum256(raw[:a])==expected;lastOK:=sha256.Sum256(raw[b:])==expected
+ if firstOK&&lastOK&&!bytes.Equal(raw[a:],raw[:b]){return nil,nil,"",fmt.Errorf("FITS VLA tile: ambiguous descriptor order")}
+ if firstOK{return raw[:a],raw[a:],"original-then-compressed",nil}
+ if lastOK{return raw[b:],raw[:b],"compressed-then-original",nil}
+ return nil,nil,"",fmt.Errorf("FITS VLA tile: original descriptor identity")
+}
+func fitsCompressedTableReadDescriptorPairs(raw []byte,n int,c FITSBinaryColumn,originalHeap,compressedHeap int64,expected [32]byte)([]FITSCompressedVariableDescriptor,string,error){
+ fail:=func(msg string)([]FITSCompressedVariableDescriptor,string,error){return nil,"",fmt.Errorf("FITS VLA tile: %s",msg)}
+ orig,comp,order,e:=fitsCompressedTableDescriptorHalves(raw,n,int(c.Size),expected);if e!=nil{return nil,"",e}
+ out:=make([]FITSCompressedVariableDescriptor,n)
+ for i:=range out{
+  p:=orig[i*int(c.Size):];q:=comp[i*16:];v:=&out[i]
+  if c.Code=='P'{v.OriginalCount=int64(int32(binary.BigEndian.Uint32(p)));v.OriginalOffset=int64(int32(binary.BigEndian.Uint32(p[4:])))}else{v.OriginalCount=int64(binary.BigEndian.Uint64(p));v.OriginalOffset=int64(binary.BigEndian.Uint64(p[8:]))}
+  v.CompressedBytes=int64(binary.BigEndian.Uint64(q));v.CompressedOffset=int64(binary.BigEndian.Uint64(q[8:]))
+  if v.OriginalCount<0||c.Maximum>=0&&v.OriginalCount>c.Maximum||v.CompressedBytes<0{return fail("descriptor count")}
+  if v.OriginalCount!=0{
+   v.OriginalBytes,e=fitsBinaryWidth(c.Element,v.OriginalCount);if e!=nil{return nil,"",e}
+   if v.OriginalOffset<0||v.OriginalOffset>originalHeap||v.OriginalBytes>originalHeap-v.OriginalOffset||v.CompressedBytes==0{return fail("original extent")}
+  }
+  if v.CompressedBytes!=0&&(v.CompressedOffset<0||v.CompressedOffset>compressedHeap||v.CompressedBytes>compressedHeap-v.CompressedOffset){return fail("compressed extent")}
+ }
+ return out,order,nil
+}
+// VariableTile opens a bounded, verified descriptor directory for a single
+// VLA column and tile. The gzip-compressed descriptor block is separate
+// from the per-array encoding algorithm. This method does not classify
+// same-length raw fallback versus compressed data without an independent
+// original array identity.
+func(d *FITSCompressedTableDirectory) VariableTile(ctx context.Context,row int64,col int,expectedOriginal [32]byte,maxRows,maxMetadata,maxWire int64)(*FITSCompressedVariableTile,error){
+ fail:=func(msg string)(*FITSCompressedVariableTile,error){return nil,fmt.Errorf("FITS VLA tile: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ c,e:=d.Column(col);if e!=nil{return nil,e};o:=c.Original
+ if o.Repeat!=1||o.Code!='P'&&o.Code!='Q'{return fail("not variable column")}
+ t,e:=d.Tile(row);if e!=nil{return nil,e}
+ unit:=o.Size+16;if maxRows<=0||maxMetadata<=0||maxWire<=0||t.OriginalRows>maxRows||t.OriginalRows>maxMetadata/unit||t.OriginalRows>int64(math.MaxInt)/unit||expectedOriginal==([32]byte{}){return fail("metadata budget")}
+ p,e:=d.Part(ctx,row,col);if e!=nil{return nil,e};if p.Size<=0||p.Size>maxWire{return fail("wire budget")}
+ wire,e:=d.ReadPart(ctx,row,col,0,p.Size);if e!=nil{return nil,e}
+ reader:=bytes.NewReader(wire);r,e:=gzip.NewReader(reader);if e!=nil{return nil,e};defer r.Close();r.Multistream(false)
+ buf:=make([]byte,int(t.OriginalRows*unit))
+ for at:=0;at<len(buf);{if e:=ctx.Err();e!=nil{return nil,e};q:=buf[at:min(len(buf),at+65536)];if _,e:=io.ReadFull(r,q);e!=nil{return nil,e};at+=len(q)}
+ var extra [1]byte;if n,e:=r.Read(extra[:]);n!=0||e!=io.EOF||reader.Len()!=0{return fail("metadata extent or trailing wire")}
+ main:=d.originalRows*d.originalRowBytes;originalHeap:=d.originalPCount-(d.originalHeapOffset-main)
+ desc,order,e:=fitsCompressedTableReadDescriptorPairs(buf,int(t.OriginalRows),o,originalHeap,d.table.geometry.HeapBytes,expectedOriginal);if e!=nil{return nil,e}
+ if e:=ctx.Err();e!=nil{return nil,e};return &FITSCompressedVariableTile{d,t,col,desc,order,sha256.Sum256(buf)},nil
+}
+func(v *FITSCompressedVariableTile) Order()string{return v.order}
+func(v *FITSCompressedVariableTile) MetadataSHA()[32]byte{return v.metadataSHA}
+func(v *FITSCompressedVariableTile) Count()int{return len(v.desc)}
+func(v *FITSCompressedVariableTile) Descriptor(i int)(FITSCompressedVariableDescriptor,error){if i<0||i>=len(v.desc){return FITSCompressedVariableDescriptor{},fmt.Errorf("FITS VLA tile: array index")};return v.desc[i],nil}
+func(v *FITSCompressedVariableTile) ReadWire(ctx context.Context,i int,off,n int64)([]byte,error){
+ q,e:=v.Descriptor(i);if e!=nil{return nil,e}
+ if off<0||n<0||off>q.CompressedBytes||n>q.CompressedBytes-off{return nil,fmt.Errorf("FITS VLA tile: array range")}
+ d:=v.directory.table;at:=d.geometry.HeapOffset;if q.CompressedBytes>0{at+=q.CompressedOffset+off}
+ return d.parent.ReadRange(ctx,d.hdu,"data",at,n)
+}

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4286/producer.py", line 19, in <module>
+    z=dest.read_bytes();hz=parse(z)[1];m=cards(z,hz)
+                           ^^^^^^^^
+  File "<string>", line 40, in parse
+ValueError: non-ASCII header

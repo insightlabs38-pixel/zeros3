@@ -1,0 +1,122 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fab50a88174b5e1642e62a4dc03bc3a4cf842cb5a3f2d10341e7b18f1891f560"
++const rgProducerSource = "38f7e513c898e05dd959ce893d2619307eb1f88323f58630c93d7cf05c20b01d"
+ 
+ // END rgProducerSource
+ 
+@@ -342413,3 +342413,110 @@
+  return v.parent.ReadRange(ctx,v.hdu,"data",v.geometry.HeapOffset+d.Offset+off,n)
+ }
+ func(v *FITSBinaryTableView) ReadVariable(ctx context.Context,row int64,col int)([]byte,error){d,e:=v.Descriptor(ctx,row,col);if e!=nil{return nil,e};return v.ReadVariableRange(ctx,row,col,0,d.Size)}
++
++// FITSNumericMetadata distinguishes the raw representation from the declared
++// linear conversion. Decimal header tokens remain available; unsigned
++// integer conventions are recognized exactly before binary64 conversion.
++type FITSNumericMetadata struct{
++ Code byte
++ Width int
++ ScaleText,ZeroText string
++ Scale,Zero float64
++ NullPresent bool
++ NullRaw int64
++ UnsignedConvention bool
++}
++type FITSNumericView struct{table *FITSBinaryTableView; col int; metadata FITSNumericMetadata;repeat int64;variable bool}
++type FITSNumericValue struct{
++ Raw uint64
++ Class string
++ Null bool
++ RawSigned int64
++ HasUnsigned bool
++ Unsigned uint64
++ PhysicalValid bool
++ Physical float64
++}
++func fitsNumericToken(s string)(float64,error){
++ if len(s)==0||len(s)>70{return 0,fmt.Errorf("FITS numeric: scalar token")}
++ for _,r:=range s{if (r<'0'||r>'9')&&r!='+'&&r!='-'&&r!='.'&&r!='E'&&r!='e'&&r!='D'&&r!='d'{return 0,fmt.Errorf("FITS numeric: scalar token")}}
++ s=strings.NewReplacer("D","E","d","e").Replace(s)
++ x,e:=strconv.ParseFloat(s,64);if e!=nil||math.IsNaN(x)||math.IsInf(x,0){return 0,fmt.Errorf("FITS numeric: finite scalar token")}
++ return x,nil
++}
++func fitsNumericExactInteger(s string,n uint64)bool{
++ s=strings.NewReplacer("D","E","d","e").Replace(s)
++ if j:=strings.IndexAny(s,"Ee");j>=0{p,e:=strconv.Atoi(s[j+1:]);if e!=nil||p < -384||p>384{return false}}
++ a,ok:=new(big.Rat).SetString(s);if !ok||!a.IsInt()||a.Num().Sign()<0||!a.Num().IsUint64(){return false}
++ return a.Num().Uint64()==n
++}
++// NumericColumn opens distinct numeric semantics on the proven raw table.
++// Undefined IEEE NaN and integer TNULL are identified before conversion;
++// infinities and subnormals are not normalized to a library-specific null.
++func(v *FITSBinaryTableView) NumericColumn(ctx context.Context,col int,maxHeader int64)(*FITSNumericView,error){
++ c,e:=v.Column(col);if e!=nil{return nil,e};code:=c.Code;variable:=code=='P'||code=='Q';if variable{if c.Repeat!=1{return nil,fmt.Errorf("FITS numeric: variable layout")};code=c.Element}
++ width:=0;switch code{case 'B':width=1;case 'I':width=2;case 'J','E':width=4;case 'K','D':width=8;default:return nil,fmt.Errorf("FITS numeric: unsupported scalar")}
++ g:=v.geometry;if maxHeader<0||g.DataOffset-g.HeaderOffset>maxHeader{return nil,fmt.Errorf("FITS numeric: header bound")}
++ keys:=[3]string{"TSCAL"+strconv.Itoa(col+1),"TZERO"+strconv.Itoa(col+1),"TNULL"+strconv.Itoa(col+1)}
++ values:=map[string]string{};done:=false
++ for at:=int64(0);at<g.DataOffset-g.HeaderOffset&&!done;at+=2880{
++  b,e:=v.parent.ReadRange(ctx,v.hdu,"header",at,2880);if e!=nil{return nil,e}
++  for j:=0;j<2880;j+=80{p:=b[j:j+80];k:=strings.TrimRight(string(p[:8])," ");if k=="END"{done=true;break}
++   if k!=keys[0]&&k!=keys[1]&&k!=keys[2]{continue};if p[8]!='='||p[9]!=' '{return nil,fmt.Errorf("FITS numeric: metadata card")}
++   s:=strings.TrimSpace(strings.SplitN(string(p[10:]),"/",2)[0]);if old,ok:=values[k];ok&&old!=s{return nil,fmt.Errorf("FITS numeric: ambiguous metadata")};values[k]=s
++  }
++ }
++ m:=FITSNumericMetadata{Code:code,Width:width,ScaleText:"1",ZeroText:"0"}
++ if s,ok:=values[keys[0]];ok{m.ScaleText=s};if s,ok:=values[keys[1]];ok{m.ZeroText=s}
++ m.Scale,e=fitsNumericToken(m.ScaleText);if e!=nil{return nil,e};m.Zero,e=fitsNumericToken(m.ZeroText);if e!=nil{return nil,e}
++ if s,ok:=values[keys[2]];ok{
++  if code=='E'||code=='D'{return nil,fmt.Errorf("FITS numeric: TNULL on floating field")}
++  z,e:=strconv.ParseInt(s,10,64);if e!=nil{return nil,fmt.Errorf("FITS numeric: TNULL integer")}
++  if code=='B'&&(z<0||z>255)||code=='I'&&(z< -32768||z>32767)||code=='J'&&(z< -2147483648||z>2147483647){return nil,fmt.Errorf("FITS numeric: TNULL range")}
++  m.NullPresent,m.NullRaw=true,z
++ }
++ if code=='I'||code=='J'||code=='K'{
++  shift:=uint(width*8-1);z:=uint64(1)<<shift
++  m.UnsignedConvention=m.Scale==1&&m.Zero==float64(z)&&fitsNumericExactInteger(m.ScaleText,1)&&fitsNumericExactInteger(m.ZeroText,z)
++ }
++ return &FITSNumericView{table:v,col:col,metadata:m,repeat:c.Repeat,variable:variable},nil
++}
++func(v *FITSNumericView) Metadata()FITSNumericMetadata{return v.metadata}
++func fitsNumericDecode(m FITSNumericMetadata,b []byte)FITSNumericValue{
++ var q FITSNumericValue;var x float64;var integer bool
++ switch m.Code{
++ case 'B':q.Raw=uint64(b[0]);q.RawSigned=int64(q.Raw);integer=true
++ case 'I':q.Raw=uint64(binary.BigEndian.Uint16(b));q.RawSigned=int64(int16(q.Raw));integer=true
++ case 'J':q.Raw=uint64(binary.BigEndian.Uint32(b));q.RawSigned=int64(int32(q.Raw));integer=true
++ case 'K':q.Raw=binary.BigEndian.Uint64(b);q.RawSigned=int64(q.Raw);integer=true
++ case 'E':q.Raw=uint64(binary.BigEndian.Uint32(b));x=float64(math.Float32frombits(uint32(q.Raw)))
++ case 'D':q.Raw=binary.BigEndian.Uint64(b);x=math.Float64frombits(q.Raw)
++ }
++ if integer{
++  q.Class="integer";q.Null=m.NullPresent&&q.RawSigned==m.NullRaw;if q.Null{return q}
++  if m.UnsignedConvention{q.HasUnsigned=true;q.Unsigned=uint64(q.RawSigned)+(uint64(1)<<uint(m.Width*8-1));x=float64(q.Unsigned)
++  }else if m.Code=='B'&&m.Scale==1&&m.Zero==0{q.HasUnsigned=true;q.Unsigned=q.Raw;x=float64(q.Raw)}else{x=float64(q.RawSigned)}
++ }else{
++  q.Class="finite"
++  if math.IsNaN(x){q.Class="nan";q.Null=true;return q};if math.IsInf(x,0){q.Class="infinity";return q}
++  if x==0{q.Class="zero"}else if m.Code=='E'&&q.Raw&0x7f800000==0||m.Code=='D'&&q.Raw&0x7ff0000000000000==0{q.Class="subnormal"}
++ }
++ if !m.UnsignedConvention&&(m.Scale!=1||m.Zero!=0){x=x*m.Scale+m.Zero}
++ if !math.IsNaN(x)&&!math.IsInf(x,0){q.PhysicalValid=true;q.Physical=x}
++ return q
++}
++// ReadNumbers selects a bounded vector slice without allocating an entire
++// variable-length cell. Binary64 conversion is explicit and may round;
++// raw integer/float bits always remain in the result.
++func(v *FITSNumericView) ReadNumbers(ctx context.Context,row,first,count,maxValues,maxRawBytes int64)([]FITSNumericValue,error){
++ fail:=func()([]FITSNumericValue,error){return nil,fmt.Errorf("FITS numeric: selection bounds")}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if maxValues<0||maxRawBytes<0||first<0||count<0||count>maxValues||count>maxRawBytes/int64(v.metadata.Width)||count>int64(int(^uint(0)>>1))/128{return fail()}
++ n:=v.repeat;if v.variable{d,e:=v.table.Descriptor(ctx,row,v.col);if e!=nil{return nil,e};n=d.Count}
++ if first>n||count>n-first{return fail()}
++ width:=int64(v.metadata.Width);var b []byte;var e error
++ if v.variable{b,e=v.table.ReadVariableRange(ctx,row,v.col,first*width,count*width)}else{b,e=v.table.ReadCellRange(ctx,row,v.col,first*width,count*width)}
++ if e!=nil{return nil,e}
++ out:=make([]FITSNumericValue,int(count));for i:=range out{if e:=ctx.Err();e!=nil{return nil,e};out[i]=fitsNumericDecode(v.metadata,b[i*v.metadata.Width:(i+1)*v.metadata.Width])}
++ return out,nil
++}
