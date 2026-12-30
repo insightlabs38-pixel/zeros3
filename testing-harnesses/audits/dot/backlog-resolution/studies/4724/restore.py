@@ -1,0 +1,2 @@
+import pathlib,sys,json,gzip,hashlib
+root=pathlib.Path(sys.argv[1]);root.mkdir(exist_ok=True);m=json.load(open('studies/4724/out/source.json'));g=(pathlib.Path(__file__).with_name('fixtures')/'strings.duckdb.gz').read_bytes();assert hashlib.sha256(g).hexdigest()==m['gzipSHA'];b=gzip.decompress(g);assert len(b)==m['sourceBytes'] and hashlib.sha256(b).hexdigest()==m['sourceSHA'];(root/m['file']).write_bytes(b)

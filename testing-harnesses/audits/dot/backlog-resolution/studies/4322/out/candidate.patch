@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70ef94e08440c0f39a0f82e51500fe58f7e802c81c82c0ae78b9222c47b88b62"
++const rgProducerSource = "23463c327db35bc156f63661761e5b4db8e0808ceced3aa643780e85c68b837a"
+ 
+ // END rgProducerSource
+ 
+@@ -342237,16 +342237,8 @@
+   if wire[end]==255&&wire[end+1]>=128{break};end++
+  }
+  if end+2>len(wire)||wire[end]!=255||wire[end+1]!=217||len(wire)-end-2>1||len(wire)-end-2==1&&wire[end+2]!=0{return fail("scan termination")}
+- maxval:=(1<<precision)-1;reset:=64
+- var t1,t2,t3 int
+- if hasPreset {
+-  maxval,t1,t2,t3,reset=preset[0],preset[1],preset[2],preset[3],preset[4]
+-  if maxval<1||maxval>=(1<<precision)||t1<1||t2<t1||t3<t2||t3>maxval||reset<3{return fail("preset range")}
+- }else{
+-  if maxval>=128 {factor:=(min(maxval,4095)+128)/256;t1,t2,t3=factor+2,4*factor+3,17*factor+4
+-  }else{factor:=256/(maxval+1);t1,t2,t3=max(2,3/factor),max(3,7/factor),max(4,21/factor)}
+-  t1=min(maxval,t1);t2=max(t1,min(maxval,t2));t3=max(t2,min(maxval,t3))
+- }
++ maxval,t1,t2,t3,reset,ok:=jpegLSExactPreset(precision,preset)
++ if !ok{return fail("preset range")}
+  rng:=maxval+1;qbpp:=0;for x:=maxval;x>0;x>>=1{qbpp++}
+  bpp:=max(2,qbpp);limit:=2*(bpp+max(8,bpp))
+  var aStats,nStats [367]int;var bias,correction [365]int;var negatives [2]int
+@@ -342345,15 +342337,8 @@
+  width,height,word,precision:=recipe.Width,recipe.Height,recipe.WordBytes,recipe.Precision
+  if width<=0||height<=0||width>65535||height>65535||word!=1&&word!=2||precision<2||precision>16||precision>word*8||maxRaw<=0||maxWire<=0||maxWire>int64(math.MaxInt)||int64(len(raw))>maxRaw||int64(len(raw))!=int64(width)*int64(height)*int64(word)||rawSHA==([32]byte{})||wireSHA==([32]byte{})||sha256.Sum256(raw)!=rawSHA{return fail("geometry or raw identity")}
+  if len(recipe.Prefix)<8||len(recipe.Suffix)<2||int64(len(recipe.Prefix))>=maxWire||int64(len(recipe.Suffix))>=maxWire-int64(len(recipe.Prefix)){return fail("envelope budget")}
+- maximum:=(1<<precision)-1;reset:=64;var t1,t2,t3 int
+- if recipe.Preset!=([5]int{}){
+-  p:=recipe.Preset;maximum,t1,t2,t3,reset=p[0],p[1],p[2],p[3],p[4]
+-  if maximum<1||maximum>=1<<precision||t1<1||t2<t1||t3<t2||t3>maximum||reset<3||reset>65535{return fail("preset")}
+- }else{
+-  if maximum>=128{f:=(min(maximum,4095)+128)/256;t1,t2,t3=f+2,4*f+3,17*f+4
+-  }else{f:=256/(maximum+1);t1,t2,t3=max(2,3/f),max(3,7/f),max(4,21/f)}
+-  t1=min(maximum,t1);t2=max(t1,min(maximum,t2));t3=max(t2,min(maximum,t3))
+- }
++ maximum,t1,t2,t3,reset,ok:=jpegLSExactPreset(precision,recipe.Preset)
++ if !ok{return fail("preset")}
+  rng:=maximum+1;qbpp:=0;for n:=maximum;n>0;n>>=1{qbpp++};bpp:=max(2,qbpp);limit:=2*(bpp+max(8,bpp))
+  quant:=func(g int)int{if g==0{return 0};sign:=1;if g<0{g=-g;sign=-1};q:=1;if g>=t1{q++};if g>=t2{q++};if g>=t3{q++};return sign*q}
+  reduce:=func(e int)int{if e< -rng/2{return e+rng};if e>(rng-1)/2{return e-rng};return e}
+@@ -342411,3 +342396,23 @@
+  if observed!=stats||len(reconstructed)!=len(raw){return fail("recipe disagreement")}
+  return out,stats,nil
+ }
++
++// Normalize T.87 C.2.4.1.1 zero-valued default sentinels. The exact original
++// encoded preset bytes remain in the source envelope, not this semantic state.
++func jpegLSExactPreset(precision int,p [5]int)(maximum,t1,t2,t3,reset int,ok bool){
++ if precision<2||precision>16{return}
++ maximum=p[0];if maximum==0{maximum=(1<<precision)-1}
++ if maximum<1||maximum>=1<<precision{return}
++ var d1,d2,d3 int
++ if maximum>=128{f:=(min(maximum,4095)+128)/256;d1,d2,d3=f+2,4*f+3,17*f+4
++ }else{f:=256/(maximum+1);d1,d2,d3=max(2,3/f),max(3,7/f),max(4,21/f)}
++ t1=p[1];if t1==0{t1=d1;if t1<1||t1>maximum{t1=1}}
++ if t1<1||t1>maximum{return}
++ t2=p[2];if t2==0{t2=d2;if t2<t1||t2>maximum{t2=t1}}
++ if t2<t1||t2>maximum{return}
++ t3=p[3];if t3==0{t3=d3;if t3<t2||t3>maximum{t3=t2}}
++ if t3<t2||t3>maximum{return}
++ reset=p[4];if reset==0{reset=64}
++ if reset<3||reset>max(255,maximum){return}
++ ok=true;return
++}
