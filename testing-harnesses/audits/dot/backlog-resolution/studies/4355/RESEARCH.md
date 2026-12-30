@@ -1,0 +1,3 @@
+# Actual field-source derived large v3 qualification holdout
+
+Two actual external generated complete miniSEED3 field variants from pinned original archival waveform 4352. Independent physical CRC32C, record/source/payload hashes and independent Steim and plain exact raw words checked against external pymseed. 2,486 records,1,942,114 total original variant bytes,576,000 exact signed stored words2,304,000B. Expand 4329 physical and 4330 sample candidates' unchanged production source extracted tests, retain initial 29-file standard corpus, then full independent native gate with both original and larger real-source derived panels. No claim these encoded derivatives are archival source versions.

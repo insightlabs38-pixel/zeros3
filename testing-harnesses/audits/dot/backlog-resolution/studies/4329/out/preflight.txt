@@ -1,5 +1,8 @@
 === RUN   TestBacklogNativeMiniSEED3Physical4329
     regression_test.go:34: actual files=29 records=185 sourceBytes=129107 samples=28220 selected original payload bytes=128100
---- PASS: TestBacklogNativeMiniSEED3Physical4329 (0.06s)
+--- PASS: TestBacklogNativeMiniSEED3Physical4329 (0.05s)
+=== RUN   TestBacklogNativeMiniSEED3Field4355
+    large_holdout_test.go:18: real-source external two v3 field variants exact 2486 records 1942114 original B 576000 declared samples
+--- PASS: TestBacklogNativeMiniSEED3Field4355 (0.07s)
 PASS
-ok  	command-line-arguments	0.067s
+ok  	command-line-arguments	0.129s
