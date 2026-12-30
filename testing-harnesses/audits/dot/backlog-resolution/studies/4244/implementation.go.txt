@@ -1,0 +1,71 @@
+// LAZDeclaredComposeLimits bound a byte-preserving composition of compatible
+// immutable layered PDRF6–8 sources. Header metadata is aggregated as
+// declared; external CRS, point semantics and packet bytes are not inferred.
+type LAZDeclaredComposeLimits struct {
+ Sources,Chunks,HeaderBytes,TableBytes,BufferBytes int
+ OutputBytes int64
+}
+type LAZDeclaredComposeReceipt struct { SourceCount,Chunks int; Points uint64; Size int64; SHA [32]byte }
+type lazDeclaredComposeSource struct{view *LASPhysicalView;spans []LAZChunkSpan}
+// ComposeDeclaredLAZ builds new fixed header and adaptive table around whole
+// original compatible chunk streams. Every source must already have a full
+// exact physical source proof. The destination is a staging writer: callers
+// must discard partial output after an I/O or cancellation error. No source
+// point values are decoded, and aggregate declared bounds and return counts
+// do not certify that source producer metadata was semantically correct.
+func ComposeDeclaredLAZ(ctx context.Context,views []*LASPhysicalView,l LAZDeclaredComposeLimits,dst io.Writer)(LAZDeclaredComposeReceipt,error){
+ fail:=func(msg string)(LAZDeclaredComposeReceipt,error){return LAZDeclaredComposeReceipt{},fmt.Errorf("LAZ composition: %s",msg)}
+ if e:=ctx.Err();e!=nil{return LAZDeclaredComposeReceipt{},e}
+ if dst==nil||len(views)==0||len(views)>l.Sources||l.Chunks<=0||l.HeaderBytes<383||l.TableBytes<8||l.BufferBytes<=0||l.OutputBytes<=0{return fail("invalid limits")}
+ var prefix,identity []byte;var pointOff int;var total uint64;var chunkBytes int64;var bounds [6]float64;var returns [15]uint64
+ var inputs []lazDeclaredComposeSource;var entries []lazTableEntry
+ le:=binary.LittleEndian
+ for i,v:=range views{
+  if e:=ctx.Err();e!=nil{return LAZDeclaredComposeReceipt{},e};if v==nil{return fail("missing source")}
+  q,e:=v.Layout();if e!=nil{return LAZDeclaredComposeReceipt{},e}
+  if q.Minor!=4||q.Format<6||q.Format>8||!q.Compressed||q.LegacyCount!=0||q.CompatibleLegacyCount||q.Waveform!=0||q.EVLRstart!=0||len(q.EVLRs)!=0||q.Points==0||q.PointOffset>int64(l.HeaderBytes)-8{return fail("unsupported source schema or header size")}
+  plen:=int(q.PointOffset)+8;b:=make([]byte,plen);n,e:=v.ReadAt(b,0);if n!=len(b)||e!=nil&&e!=io.EOF{return fail("source header read")}
+  if !bytes.Equal(b[107:131],make([]byte,24)){return fail("legacy counts")}
+  var lz int;found:=false
+  for _,v:=range q.VLRs{
+   user:=string(bytes.TrimRight(v.User[:],"\x00"))
+   if user=="laszip encoded"&&v.ID==22204{
+    if found||v.Size<34||v.Payload>int64(plen)-34{return fail("codec declaration")};found=true;lz=int(v.Payload)
+   }else if user=="LASF_Spec"&&v.ID==4{
+    // Original exact extra geometry only; no interpretation or renaming.
+   }else if user=="LASF_Projection"&&(v.ID==2111||v.ID==2112||v.ID==34735||v.ID==34736||v.ID==34737){
+    // Original exact matching CRS descriptors retained as raw bytes.
+   }else{return fail("unknown VLR scope")}
+  }
+  if !found||le.Uint16(b[lz:])!=3{return fail("unsupported codec")}
+  same:=slices.Clone(b);clear(same[179:227]);clear(same[247:375]);clear(same[int(q.PointOffset):]);clear(same[lz+12:lz+16])
+  if i==0{prefix=b;identity=same;pointOff=int(q.PointOffset);le.PutUint32(prefix[lz+12:],^uint32(0))}else if !bytes.Equal(identity,same){return fail("incompatible source schema")}
+  if q.Points>^uint64(0)-total{return fail("point count overflow")};total+=q.Points
+  for j:=0;j<6;j++{x:=math.Float64frombits(le.Uint64(b[179+j*8:]));if math.IsNaN(x)||math.IsInf(x,0){return fail("nonfinite declared bounds")};if i==0||(j%2==0&&x>bounds[j])||(j%2==1&&x<bounds[j]){bounds[j]=x}}
+  for j:=0;j<6;j+=2{if math.Float64frombits(le.Uint64(b[179+j*8:]))<math.Float64frombits(le.Uint64(b[179+(j+1)*8:])){return fail("inverted declared bounds")}}
+  var counted uint64
+  for j:=0;j<15;j++{z:=le.Uint64(b[255+j*8:]);if z>q.Points-counted||z>^uint64(0)-returns[j]{return fail("declared return counts")};counted+=z;returns[j]+=z}
+  spans,e:=v.LAZChunkTable(ctx,LAZChunkTableLimits{Chunks:l.Chunks-len(entries),TableBytes:int64(l.TableBytes)});if e!=nil{return LAZDeclaredComposeReceipt{},e}
+  for _,c:=range spans{
+   if c.Points>uint64(^uint32(0))||c.Size>int64(^uint32(0))||c.Size>l.OutputBytes-chunkBytes{return fail("chunk or output bounds")}
+   chunkBytes+=c.Size;entries=append(entries,lazTableEntry{Points:uint32(c.Points),Bytes:uint32(c.Size)})
+  }
+  inputs=append(inputs,lazDeclaredComposeSource{v,spans})
+ }
+ if int64(len(prefix))>l.OutputBytes-chunkBytes{return fail("header output limit")}
+ for j,x:=range bounds{le.PutUint64(prefix[179+8*j:],math.Float64bits(x))}
+ le.PutUint64(prefix[247:],total);for j,x:=range returns{le.PutUint64(prefix[255+8*j:],x)}
+ tableOffset:=int64(len(prefix))+chunkBytes;le.PutUint64(prefix[pointOff:],uint64(tableOffset))
+ tail,e:=encodeLAZChunkTable(ctx,entries,true,l.Chunks,l.TableBytes);if e!=nil{return LAZDeclaredComposeReceipt{},e}
+ if int64(len(tail))>l.OutputBytes-tableOffset{return fail("table output limit")}
+ h:=sha256.New();write:=func(b []byte)error{if e:=ctx.Err();e!=nil{return e};n,e:=dst.Write(b);if e!=nil{return e};if n!=len(b){return io.ErrShortWrite};h.Write(b);return nil}
+ if e:=write(prefix);e!=nil{return LAZDeclaredComposeReceipt{},e}
+ buf:=make([]byte,min(int64(l.BufferBytes),chunkBytes))
+ for _,x:=range inputs{for _,c:=range x.spans{for off:=int64(0);off<c.Size;{
+  if e:=ctx.Err();e!=nil{return LAZDeclaredComposeReceipt{},e};p:=buf[:min(int64(len(buf)),c.Size-off)]
+  n,e:=x.view.ReadAt(p,c.Offset+off);if n!=len(p){if e!=nil{return LAZDeclaredComposeReceipt{},e};return LAZDeclaredComposeReceipt{},io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return LAZDeclaredComposeReceipt{},e}
+  if e:=write(p);e!=nil{return LAZDeclaredComposeReceipt{},e};off+=int64(n)
+ }}}
+ if e:=write(tail);e!=nil{return LAZDeclaredComposeReceipt{},e};if e:=ctx.Err();e!=nil{return LAZDeclaredComposeReceipt{},e}
+ out:=LAZDeclaredComposeReceipt{SourceCount:len(views),Chunks:len(entries),Points:total,Size:tableOffset+int64(len(tail))};copy(out.SHA[:],h.Sum(nil));return out,nil
+}
