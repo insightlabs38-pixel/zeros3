@@ -1,0 +1,18 @@
+// ReadPostgresExternalSparseOrdinalRange reads both selected planes from a
+// single authenticated physical traversal. The original proof and logical
+// result identities are unchanged; shared physical pages are charged once.
+func ReadPostgresExternalSparseOrdinalRange(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,v *PostgresExternalSparseVectorProof,off,n int64,maxPhysical,maxOutput int64)(PostgresSparseOrdinalRange,error){
+ bad:=func(msg string)(PostgresSparseOrdinalRange,error){return PostgresSparseOrdinalRange{},fmt.Errorf("PostgreSQL sparse ordinal range: %s",msg)}
+ if ctx==nil||r==nil||d==nil||a==nil||v==nil||v.SourceSHA!=d.SourceSHA||a.SourceSHA!=d.SourceSHA||v.Pointer.ToastOID!=a.ToastOID||v.Pointer.RawBytes<4||v.Pointer.RawBytes-4!=v.Pointer.ExternalBytes||v.Dimension==0||v.Dimension>1000000000||v.Nonzero>16000||v.Nonzero>v.Dimension||uint64(v.Pointer.ExternalBytes)!=12+8*uint64(v.Nonzero)||off<0||n<0||off>int64(v.Nonzero)||n>int64(v.Nonzero)-off||maxPhysical<0||maxOutput<0||n>maxOutput/8{return bad("identity/range budget")}
+ value,ok:=a.Values[v.Pointer.ValueID];if !ok||value.Ambiguous||value.Bytes!=uint64(v.Pointer.ExternalBytes){return bad("missing or ambiguous chunk coverage")}
+ if e:=ctx.Err();e!=nil{return PostgresSparseOrdinalRange{},e}
+ x,y:=make([]byte,0,int(4*n)),make([]byte,0,int(4*n));starts:=[2]int64{12+4*off,12+4*int64(v.Nonzero)+4*off}
+ out:=PostgresSparseOrdinalRange{Indices:make([]uint32,int(n)),FloatBits:make([]uint32,int(n))}
+ pos:=int64(0);last:=uint32(math.MaxUint32);var buf []byte
+ if n>0{for _,c:=range value.Chunks{end:=pos+int64(c.Bytes);l0,h0:=max(starts[0],pos),min(starts[0]+4*n,end);l1,h1:=max(starts[1],pos),min(starts[1]+4*n,end)
+  if h0>l0||h1>l1{if c.Block<d.FirstBlock||uint64(c.Block-d.FirstBlock)>=uint64(len(d.Pages)){return bad("chunk page")};if c.Block!=last{q,e:=ReadPostgresPageRange(ctx,r,d,int64(c.Block-d.FirstBlock)*8192,8192,maxPhysical-out.PhysicalBytes,8192);if e!=nil{return PostgresSparseOrdinalRange{},e};buf=q.Data;out.PhysicalBytes+=q.PhysicalBytes;last=c.Block};if int(c.Offset)+int(c.Bytes)>len(buf){return bad("chunk extent")};p:=buf[c.Offset:c.Offset+c.Bytes];if sha256.Sum256(p)!=c.SHA{return bad("chunk source identity")};if h0>l0{x=append(x,p[l0-pos:h0-pos]...)};if h1>l1{y=append(y,p[l1-pos:h1-pos]...)}}
+  pos=end;if pos>=starts[1]+4*n{break}
+ }}
+ if int64(len(x))!=4*n||int64(len(y))!=4*n{return bad("selected range coverage")}
+ o:=binary.LittleEndian;h:=sha256.New();var b [8]byte;for i:=range out.Indices{out.Indices[i]=o.Uint32(x[4*i:]);out.FloatBits[i]=o.Uint32(y[4*i:]);o.PutUint32(b[:4],out.Indices[i]);o.PutUint32(b[4:],out.FloatBits[i]);h.Write(b[:])};copy(out.SHA[:],h.Sum(nil));return out,nil
+}

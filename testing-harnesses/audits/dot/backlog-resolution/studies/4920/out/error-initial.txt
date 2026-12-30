@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4920/reference.py", line 17, in <module>
+    for x in csv.DictReader(open(d/'oracle.csv')):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/csv.py", line 116, in __next__
+    row = next(self.reader)
+          ^^^^^^^^^^^^^^^^^
+_csv.Error: field larger than field limit (131072)

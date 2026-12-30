@@ -9787,3 +9787,9 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 - 4914/4915 exact4799-only dense/half external coordinate proof and selection,5 actual external values25 intervals,172032 proof physical then294912 selected vs688128 whole physical for nonempty ranges. Full conditional.
 
 - 4916/4917 exact4799-only sparse external ordinal proof and selection,2 actual vectors1000/5000 NNZ dim1e9,10 intervals,65536 proof then180224 selected vs262144 whole physical; exact index/value bit representation, no dense allocation. Full conditional.
+
+- **#971 ACCEPTED4445 exact4417-only native HDF5 SZIP typed inverse/canonical forward**, normal/producer/race/replay all0. 56 actual source-derived HDF5 files1204 physical chunks1152 coded/52 raw skips,1837246 stored/3968830 raw B; old original HDFGroup four exact decoded chunks with canonical write explicitly refused. Earlier shared AEC 79-source422852-sample holdout retained. Final2e9a1d201b09e843db4ff7aee1da318037a3cd0f SHA1a5aee24a9b149433d31acd87c9dc111d4521139350fbc0f8945b68bca054ef0 candidate25152b7ab8ab530861630146204ad424ab57d4c6.
+
+- 4918 exact4917-only paired sparse ordinal traversal, actual same two vectors10 intervals, physical proof unchanged65536 bytes; selected/split/full147456/180224/262144. Exact output and explicit physical budget, no extra default claim. Full conditional.
+
+- 4919–4922 genuine PostgreSQL sparsevec mutation/vacuum holdout,26 original external values over3 stages106815 nonzero entries182 intervals, independent SQL send identity. Same4918 extracted0; proof1056768 then paired/split/whole physical2924544/3416064/6340608, exact budget and result, no additional slot. Initial oracle CSV limit fixed only in reference, failure preserved; full candidate holdout appended.

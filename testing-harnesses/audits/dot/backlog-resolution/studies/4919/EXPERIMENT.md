@@ -1,0 +1,2 @@
+# Original sparsevec mutation history holdout
+Disposable checksum-enabled PostgreSQL 17 + pgvector 0.8.0. Three captured physical checkpoints following actual updates, deletion, vacuum and reinsert. Independent SQL sends explicitly identify current rows, not MVCC inference from fork bytes. 26 current external values across the three captures, up to 10,000 nonzero entries and logical dimension one billion. Original forks and SQL wire receipts content-bound with source and gzip SHA-256.

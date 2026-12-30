@@ -1,0 +1,2 @@
+# Shared physical traversal for two sparse-vector planes
+Exact 4917-only replacement; one ordered chunk traversal validates each selected chunk and charges a page once where the two coordinate planes share it. No change to logical output or proof contract. Actual 2 external sparsevec sources, 10 intervals, exact reference hashes, physical budget at one byte below observed access fails. Extracted selected 147,456 bytes vs previous separate reads 180,224 vs whole 262,144 (proof 65,536 unchanged). Not a full engine acceptance yet.

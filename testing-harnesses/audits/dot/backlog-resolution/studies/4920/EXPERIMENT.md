@@ -1,0 +1,2 @@
+# Independent original sparse datum oracle
+26 external plain values verified independently against pgvector sparsevec_send across actual mutation stages A/B/C (10/8/8 values). Initial CSV field limit prevented reading a 10,000-nonzero hex oracle; initial error retained, explicit 512KiB reference field cap fixes oracle only. Each original physical TOAST value matches exact SQL wire; no engine change.

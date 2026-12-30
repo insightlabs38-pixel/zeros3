@@ -1,0 +1,2 @@
+# Larger genuine sparse mutation holdout
+Paired native extracted reader, exact unchanged study4918 implementation. Across 26 external values/182 intervals, physical proof 1,056,768 bytes; paired selected 2,924,544 vs separate reads 3,416,064 vs repeated whole 6,340,608. Exact selected outputs and explicit physical budget refusal. Full conditional as 4918 supplemental holdout; no extra accepted slot.

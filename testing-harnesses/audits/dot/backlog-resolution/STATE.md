@@ -7001,3 +7001,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Staging2201: 4911–4917 original pgvector external TOAST producer and independent exact dense/sparse range references, extracted0, queue2201; full native conditional on4799. #970 remains locally qualified awaiting publication.
 
 - Verified staging2155 e86039d8f5cffb6e63cff5e649cef89fd40c4b19 212/212 branch identical,969 independent accepted. 970 ready. Next publish original TOAST and inverse array studies.
+
+- Actual UTC21:45: #971 native4445 exact4417-only all0 final2e9a1d201b09e843db4ff7aee1da318037a3cd0f SHA1a5aee24a9b149433d31acd87c9dc111d4521139350fbc0f8945b68bca054ef0. Native HDF5 SZIP 56 producer files1204 extents plus historical four independent decoded chunks. 4453/4454 followup eligible; publication after staging2201.
+
+- Actual UTC21:48: 4919–4922 real sparse mutation/vacuum stage holdout, 26 original values and182 selected intervals exact; paired physical2.925MB vs3.416MB split,6.341MB whole, same4918 candidate pending full.
+
+- Verified staging2201 19cd30880a3696c5a218124fe91d5d6e4b5e10db 88/88 branch identical;970 independent accepted. Removed 23 already-verified temporary publication snapshots only (not original research files or GitHub evidence), recovering 240MB tmpfs. #971 native4445 ready.
