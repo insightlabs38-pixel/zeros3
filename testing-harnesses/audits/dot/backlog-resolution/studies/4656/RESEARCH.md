@@ -1,0 +1,2 @@
+# Pure typed full/incremental source replay
+Original 4655 full member creates 13 path rows, next exact parent incremental yields 11. File data, hardlink alias updates, literal symlink, user xattr, reflinked source range, directory removals, metadata-only FIFO/device/socket and 100GiB completely unallocated logical file. Pure in-memory sparse extent projection, selected three zero ranges and zero logical allocation; no whole 100GiB hash or physical host special-node creation. External official dump independently accounts for commands, not mounted full restored state.

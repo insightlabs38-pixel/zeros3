@@ -1,0 +1,36 @@
+// BtrfsSendV1FileCatalog is a conservative logical projection of complete
+// new-file bodies from a read-only original stream. It distinguishes
+// missing parent/clone identities from bytes locally present in the source.
+// It never executes path operations on the host or claims a complete root.
+type BtrfsSendIdentity struct{UUID [16]byte;Transaction uint64}
+type BtrfsSendWriteReceipt struct{CommandOffset,DataOffset,Bytes int64;Logical uint64;CommandSHA,DataSHA [32]byte}
+type BtrfsSendExternalClone struct{Source BtrfsSendIdentity;Path []byte;SourceOffset,Logical,Bytes uint64}
+type BtrfsSendFileReceipt struct{Path []byte;Size uint64;Complete bool;SHA [32]byte;Writes []BtrfsSendWriteReceipt;Clones []BtrfsSendExternalClone}
+type BtrfsSendMemberReceipt struct{Root,Parent BtrfsSendIdentity;RequiresParent bool;InheritedDeletes [][]byte;Files []BtrfsSendFileReceipt}
+type BtrfsSendFileCatalog struct{SourceSHA [32]byte;Members []BtrfsSendMemberReceipt;CompleteFileBytes int64}
+func BuildBtrfsSendV1FileCatalog(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxCommand,maxMetadata,maxProjected int64,maxStreams,maxCommands,maxAttrs,maxFiles int)(*BtrfsSendFileCatalog,error){
+ fail:=func(msg string)(*BtrfsSendFileCatalog,error){return nil,fmt.Errorf("Btrfs send catalog: %s",msg)}
+ if maxProjected<0||maxFiles<=0{return fail("projection budget")};d,e:=BuildBtrfsSendV1Directory(ctx,r,size,expected,maxSource,maxCommand,maxMetadata,maxStreams,maxCommands,maxAttrs);if e!=nil{return nil,e}
+ out:=&BtrfsSendFileCatalog{SourceSHA:expected};attrs:=func(c BtrfsSendV1Command)map[uint16]BtrfsSendV1Attribute{m:=make(map[uint16]BtrfsSendV1Attribute,len(c.Attributes));for _,a:=range c.Attributes{m[a.Type]=a};return m}
+ num:=func(a BtrfsSendV1Attribute)(uint64,bool){if len(a.Metadata)!=8{return 0,false};return binary.LittleEndian.Uint64(a.Metadata),true}
+ identity:=func(a,b BtrfsSendV1Attribute)(BtrfsSendIdentity,bool){var v BtrfsSendIdentity;n,ok:=num(b);if len(a.Metadata)!=16||!ok{return v,false};copy(v.UUID[:],a.Metadata);v.Transaction=n;return v,v.UUID!=([16]byte{})}
+ roots:=map[BtrfsSendIdentity]bool{};for _,s:=range d.Streams{a:=attrs(s.Commands[0]);root,ok:=identity(a[1],a[2]);if !ok||roots[root]{return fail("root identity")};roots[root]=true}
+ nFiles:=0
+ for _,s:=range d.Streams{if e:=ctx.Err();e!=nil{return nil,e};c:=s.Commands[0];a:=attrs(c);root,_:=identity(a[1],a[2]);parent,ok:=identity(a[20],a[21]);if c.Type!=2||!ok||roots[parent]{return fail("external incremental parent profile")};member:=BtrfsSendMemberReceipt{Root:root,Parent:parent,RequiresParent:true};files:=map[string]*BtrfsSendFileReceipt{}
+  for _,c:=range s.Commands[1:]{a:=attrs(c);path:=string(a[15].Metadata);switch c.Type{
+   case 3:if path==""||files[path]!=nil||nFiles>=maxFiles{return fail("new file identity")};files[path]=&BtrfsSendFileReceipt{Path:[]byte(path)};nFiles++
+   case 9:to:=string(a[16].Metadata);f:=files[path];if f==nil||to==""||files[to]!=nil{return fail("rename scope")};delete(files,path);f.Path=[]byte(to);files[to]=f
+   case 11:if path==""{return fail("unlink identity")};if files[path]!=nil{delete(files,path)}else{member.InheritedDeletes=append(member.InheritedDeletes,[]byte(path))}
+   case 15:f:=files[path];at,ok:=num(a[18]);v,exists:=a[19];if f==nil||!ok||!exists||v.Bytes<0||at>math.MaxUint64-uint64(v.Bytes)||len(f.Clones)!=0{return fail("write scope")};f.Size=max(f.Size,at+uint64(v.Bytes));f.Writes=append(f.Writes,BtrfsSendWriteReceipt{c.Offset,v.Offset,v.Bytes,at,c.SHA,v.SHA})
+   case 16:f:=files[path];source,ok:=identity(a[20],a[21]);at,ok2:=num(a[18]);off,ok3:=num(a[23]);n,ok4:=num(a[24]);if f==nil||!ok||!ok2||!ok3||!ok4||roots[source]||len(a[22].Metadata)==0||at>math.MaxUint64-n||off>math.MaxUint64-n||len(f.Writes)!=0{return fail("external clone scope")};f.Size=max(f.Size,at+n);f.Clones=append(f.Clones,BtrfsSendExternalClone{source,append([]byte(nil),a[22].Metadata...),off,at,n})
+   case 17:f:=files[path];n,ok:=num(a[4]);if f==nil||!ok||n!=f.Size{return fail("truncate profile")}
+   case 18,19,20,21: // physical receipt retains original metadata commands
+   default:return fail("unsupported semantic command")
+  }}
+  names:=make([]string,0,len(files));for path:=range files{names=append(names,path)};sort.Strings(names)
+  for _,name:=range names{f:=files[name];if len(f.Clones)!=0{member.Files=append(member.Files,*f);continue};if f.Size>uint64(maxProjected-out.CompleteFileBytes){return fail("complete bytes budget")};sort.Slice(f.Writes,func(i,j int)bool{return f.Writes[i].Logical<f.Writes[j].Logical});h:=sha256.New();at:=uint64(0);buf:=make([]byte,32768)
+   for _,w:=range f.Writes{if w.Logical!=at||w.Bytes<=0||w.DataOffset<0||w.DataOffset>size||w.Bytes>size-w.DataOffset{return fail("complete ordered nonoverlapping coverage")};ah:=sha256.New();for read:=int64(0);read<w.Bytes;{if e:=ctx.Err();e!=nil{return nil,e};p:=buf[:min(int64(len(buf)),w.Bytes-read)];n,e:=r.ReadAt(p,w.DataOffset+read);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p){return nil,io.ErrUnexpectedEOF};ah.Write(p);h.Write(p);read+=int64(n)};var digest [32]byte;copy(digest[:],ah.Sum(nil));if digest!=w.DataSHA{return fail("selected original write proof")};at+=uint64(w.Bytes)}
+   if at!=f.Size{return fail("complete file length")};f.Complete=true;copy(f.SHA[:],h.Sum(nil));out.CompleteFileBytes+=int64(f.Size);member.Files=append(member.Files,*f)
+  };out.Members=append(out.Members,member)
+ };return out,nil
+}

@@ -1,0 +1,2 @@
+# Native incremental send selective file catalog
+Exact 4652-only bounded read-only projection parses actual original newly created/renamed files and contiguous write body coverage; independently verifies source DATA digests, explicit absent snapshot/clone identities, no complete root or receiver claims. Extracted both original physical stream panel and semantic projection pass: 4 members,6 complete new files6,291,456 B,2 unavailable clone files,2 inherited deletions; no missing bytes inferred. Full native conditional.

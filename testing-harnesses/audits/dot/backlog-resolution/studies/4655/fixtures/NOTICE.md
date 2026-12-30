@@ -1,0 +1,1 @@
+Original unmodified sendstream_parser demonstration fixture, source https://github.com/vmagro/sendstream_parser/blob/main/sendstream_parser/testdata/demo.sendstream, pinned Git blob 5b7e9e9b3715eb371ec2b9fae0f5e4ee48d3e704. Upstream MIT notice retained as LICENSE.upstream.

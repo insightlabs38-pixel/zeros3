@@ -1,0 +1,1 @@
+Original public btrfs-progs v6.14 test fixture, path tests/misc-tests/016-send-clone-src/multi-clone-src-v4.8.2.stream.xz, Git blob 34c14ed596f8b31948b4f3606a7ae79df85d2a1f. Upstream repository GPL-2.0 license text retained as COPYING.upstream. Fixture remains unmodified; no upstream implementation incorporated into ZeroS3.

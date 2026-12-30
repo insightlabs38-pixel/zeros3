@@ -1,0 +1,8 @@
+=== RUN   TestBtrfsSendFileCatalog4654
+    regression_test.go:9: original incremental members=4 complete new files=6 bytes=6291456 external cloned files=2 inherited deletes=2 complete roots=0
+--- PASS: TestBtrfsSendFileCatalog4654 (0.13s)
+=== RUN   TestBtrfsSendV1Directory4652
+    prior_test.go:9: original concatenated Btrfs send streams=4 commands=204 attributes=600 source=6299778 data=6291456 metadata=8322 explicit clones=2
+--- PASS: TestBtrfsSendV1Directory4652 (0.38s)
+PASS
+ok  	command-line-arguments	0.520s

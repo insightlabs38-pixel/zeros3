@@ -1,0 +1,59 @@
+type BtrfsSendReplayIdentity struct{UUID [16]byte;Transaction uint64}
+// BtrfsSendImportedRoot maps an original stream UUID/transid to a native
+// immutable generation. A linear stream chain commits members individually;
+// a later failure returns earlier verified commits and never claims a
+// completed chain. Atime/ctime and original wire commands remain in source.
+type BtrfsSendImportedRoot struct{Identity BtrfsSendReplayIdentity;Root *FileTreeRoot}
+type btrfsSendComposeReader struct{ctx context.Context;in *composeInput}
+func(r btrfsSendComposeReader)ReadAt(p []byte,off int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};if off<0||off>r.in.size{return 0,fmt.Errorf("Btrfs send import: source extent")};n:=min(int64(len(p)),r.in.size-off);if n==0{if len(p)==0{return 0,nil};return 0,io.EOF};rd:=r.in.open(off,n);k,e:=io.ReadFull(rd,p[:n]);ce:=rd.Close();if e!=nil{return k,e};if ce!=nil{return k,ce};if n<int64(len(p)){return k,io.EOF};return k,nil}
+// FileTreeImportBtrfsSendV1 promotes an explicitly held original linear
+// full+incremental stream. Special nodes are native metadata only, not host
+// device or socket creation. Missing external parent/clone identities are
+// rejected before creating a tree; no path is executed against the host.
+func(s *Store)FileTreeImportBtrfsSendV1(ctx context.Context,src ComposeSource,expected [32]byte,maxSource,maxCommand,maxMetadata,maxFile,maxWritten,clonePage int64,maxStreams,maxCommands,maxAttrs int)([]BtrfsSendImportedRoot,error){
+ var result []BtrfsSendImportedRoot
+ fail:=func(msg string)([]BtrfsSendImportedRoot,error){return result,fmt.Errorf("Btrfs send import: %s",msg)}
+ if src.Tree==""||src.Generation==0||src.Commitment==""||src.Path==""||src.Tar||src.Bucket!=""||src.Volume!=""||src.Snapshot!=""||expected==([32]byte{})||maxFile<0||maxWritten<0||clonePage<=0||clonePage>int64(math.MaxInt){return fail("source or budget")}
+ defer s.beginOp()();defer s.maintTouch();x:=s.rootSources();defer x.held.close();in,e:=x.open(src);if e!=nil{return nil,e};reader:=btrfsSendComposeReader{ctx,in};d,e:=BuildBtrfsSendV1Directory(ctx,reader,in.size,expected,maxSource,maxCommand,maxMetadata,maxStreams,maxCommands,maxAttrs);if e!=nil{return nil,e}
+ attrs:=func(c BtrfsSendV1Command)map[uint16]BtrfsSendV1Attribute{m:=make(map[uint16]BtrfsSendV1Attribute,len(c.Attributes));for _,a:=range c.Attributes{m[a.Type]=a};return m}
+ num:=func(a BtrfsSendV1Attribute)(uint64,bool){if len(a.Metadata)!=8{return 0,false};return binary.LittleEndian.Uint64(a.Metadata),true}
+ ident:=func(a,b BtrfsSendV1Attribute)(BtrfsSendReplayIdentity,bool){var v BtrfsSendReplayIdentity;n,ok:=num(b);if len(a.Metadata)!=16||!ok{return v,false};copy(v.UUID[:],a.Metadata);v.Transaction=n;return v,v.UUID!=([16]byte{})}
+ nativePath:=func(a BtrfsSendV1Attribute)(string,bool){if a.Type==0{return "",false};p:=string(a.Metadata);if p==""{return "/",true};for _,part:=range strings.Split(p,"/"){if part==""||part=="."||part==".."||strings.IndexByte(part,0)>=0{return "",false}};return "/"+p,true}
+ var previous BtrfsSendReplayIdentity;ids:=make([]BtrfsSendReplayIdentity,0,len(d.Streams));seen:=map[BtrfsSendReplayIdentity]bool{};written:=int64(0)
+ // Reject unsupported parent/clone identities and aggregate work before any publication.
+ for i,member:=range d.Streams{first:=member.Commands[0];a:=attrs(first);id,ok:=ident(a[1],a[2]);if !ok||seen[id]{return fail("root identity")};seen[id]=true;if i==0{if first.Type!=1{return fail("first member must be full")}}else{parent,ok:=ident(a[20],a[21]);if first.Type!=2||!ok||parent!=previous{return fail("explicit linear parent")}};previous=id;ids=append(ids,id)
+  for _,c:=range member.Commands[1:]{a:=attrs(c);if c.Type==21{continue};p,ok:=nativePath(a[15]);if !ok{return fail("native relative path")};switch c.Type{
+   case 3,4,5,6,7,8,11,12:if p=="/"{return fail("root operation")}
+   case 9,10:other:=uint16(16);if c.Type==10{other=17};q,ok:=nativePath(a[other]);if !ok||q=="/"||p=="/"{return fail("path relationship")}
+   case 13,14,18,19,20:
+   case 15:off,ok:=num(a[18]);v,ok2:=a[19];if !ok||!ok2||v.Bytes<0||off>uint64(maxFile)||uint64(v.Bytes)>uint64(maxFile)-off||v.Bytes>maxWritten-written{return fail("write budget")};written+=v.Bytes
+   case 16:source,ok:=ident(a[20],a[21]);off,ok2:=num(a[18]);from,ok3:=num(a[23]);n,ok4:=num(a[24]);q,ok5:=nativePath(a[22]);if !ok||source!=id||!ok2||!ok3||!ok4||!ok5||q==p||off>uint64(maxFile)||from>uint64(maxFile)||n>uint64(maxFile)-off||n>uint64(maxFile)-from||n>uint64(maxWritten-written){return fail("local clone or budget")};written+=int64(n)
+   case 17:n,ok:=num(a[4]);if !ok||n>uint64(maxFile){return fail("truncate budget")}
+   default:return fail("unsupported command")
+  }}
+ }
+ for i,member:=range d.Streams{if e:=ctx.Err();e!=nil{return result,e};var w *FileTree;if i==0{w,e=s.fileTreeNew()}else{parent:=result[i-1].Root;w,e=s.FileTreeOpen(parent.Tree,parent.Gen);if e==nil&&w.Head().Commitment()!=parent.Commitment(){w.Close();return fail("native parent commitment")}};if e!=nil{return result,e}
+  apply:=func()error{bad:=func(msg string)error{return fmt.Errorf("Btrfs send import: %s",msg)}
+   for _,c:=range member.Commands[1:]{if e:=ctx.Err();e!=nil{return e};if c.Type==21{break};a:=attrs(c);p,_:=nativePath(a[15]);op:=&FileTreeOp{Path:p};switch c.Type{
+    case 3:f,e:=w.OpenFile(p,os.O_CREATE|os.O_EXCL|os.O_RDWR,0o644);if e!=nil{return e};if e=f.Close();e!=nil{return e};continue
+    case 4:op.Op="mkdir"
+    case 5,6,7:mode,ok:=num(a[5]);dev,ok2:=num(a[8]);if !ok||!ok2{return bad("special metadata")};kind:="";switch mode&0xf000{case 0x2000:kind="character device";case 0x6000:kind="block device";case 0x1000:kind="fifo";case 0xc000:kind="socket"};if kind==""||c.Type==6&&kind!="fifo"||c.Type==7&&kind!="socket"||c.Type==5&&(kind!="character device"&&kind!="block device"){return bad("special type")};op.Op,op.Type,op.Device,op.Mode="mknod",kind,dev,fmt.Sprintf("%04o",mode&0xfff)
+    case 8:if a[17].Type==0||bytes.IndexByte(a[17].Metadata,0)>=0{return bad("literal symlink")};op.Op,op.TargetRaw="symlink",a[17].Metadata
+    case 9:op.Op="rename";op.To,_=nativePath(a[16])
+    case 10:op.Op="link";op.Path,_=nativePath(a[17]);op.To=p
+    case 11,12:op.Op="remove"
+    case 13:op.Op,op.NameRaw,op.Data="setxattr",a[13].Metadata,a[14].Metadata
+    case 14:op.Op,op.NameRaw="removexattr",a[13].Metadata
+    case 15:off,_:=num(a[18]);data:=a[19];if data.Bytes>int64(math.MaxInt){return bad("write extent")};b:=make([]byte,data.Bytes);n,e:=reader.ReadAt(b,data.Offset);if e!=nil&&e!=io.EOF{return e};if n!=len(b)||sha256.Sum256(b)!=data.SHA{return bad("source DATA proof")};op.Op,op.Offset,op.Data="write",int64(off),b
+    case 16:from,_:=nativePath(a[22]);srcOff,_:=num(a[23]);dstOff,_:=num(a[18]);n,_:=num(a[24]);f,e:=w.OpenFile(from,os.O_RDONLY,0);if e!=nil{return e};for at:=uint64(0);at<n;{count:=min(uint64(clonePage),n-at);b:=make([]byte,count);k,e:=f.ReadAt(b,int64(srcOff+at));if e!=nil&&e!=io.EOF||k!=len(b){f.Close();return bad("clone source range")};if e=w.Apply(&FileTreeOp{Op:"write",Path:p,Offset:int64(dstOff+at),Data:b});e!=nil{f.Close();return e};at+=count};if e=f.Close();e!=nil{return e};continue
+    case 17:n,_:=num(a[4]);size:=int64(n);op.Op,op.Size="truncate",&size
+    case 18:n,ok:=num(a[5]);if !ok||n>0xffff{return bad("mode")};op.Op,op.Mode="setattr",fmt.Sprintf("%04o",n&0xfff)
+    case 19:uid,ok:=num(a[6]);gid,ok2:=num(a[7]);if !ok||!ok2||uid>math.MaxUint32||gid>math.MaxUint32{return bad("owner")};u,g:=uint32(uid),uint32(gid);op.Op,op.UID,op.GID="setattr",&u,&g
+    case 20:b:=a[10].Metadata;if len(b)!=12{return bad("mtime")};op.Op,op.Mtime="setattr",fmt.Sprintf("@%d.%09d",int64(binary.LittleEndian.Uint64(b)),binary.LittleEndian.Uint32(b[8:]))
+    default:return bad("unsupported command")
+   };if e=w.Apply(op);e!=nil{return e}
+   };return ctx.Err()}
+  if e=apply();e!=nil{w.Close();return result,e};root,e:=w.Commit();ce:=w.Close();if e!=nil{return result,e};result=append(result,BtrfsSendImportedRoot{ids[i],root});if ce!=nil{return result,ce}
+ }
+ return result,nil
+}

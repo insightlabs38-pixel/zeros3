@@ -1,0 +1,82 @@
+subvol          ./demo                          uuid=0fbf2b5f-ff82-a748-8b41-e35aec190b49 transid=720050
+chown           ./demo/                         gid=0 uid=0
+chmod           ./demo/                         mode=755
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkdir           ./demo/o257-720050-0
+rename          ./demo/o257-720050-0            dest=./demo/hello
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+chown           ./demo/hello                    gid=0 uid=0
+chmod           ./demo/hello                    mode=755
+utimes          ./demo/hello                    atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkfile          ./demo/o258-720050-0
+rename          ./demo/o258-720050-0            dest=./demo/hello/msg
+link            ./demo/hello/msg-hard           dest=hello/msg
+utimes          ./demo/hello                    atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+utimes          ./demo/hello                    atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+set_xattr       ./demo/hello/msg                name=user.antlir.demo {"hello":\ "world"} len=18
+write           ./demo/hello/msg                offset=0 len=13
+chown           ./demo/hello/msg                gid=0 uid=0
+chmod           ./demo/hello/msg                mode=400
+utimes          ./demo/hello/msg                atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkfifo          ./demo/o259-720050-0
+rename          ./demo/o259-720050-0            dest=./demo/myfifo
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+chown           ./demo/myfifo                   gid=0 uid=0
+chmod           ./demo/myfifo                   mode=644
+utimes          ./demo/myfifo                   atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+symlink         ./demo/o260-720050-0            dest=hello/msg
+rename          ./demo/o260-720050-0            dest=./demo/hello/msg-sym
+utimes          ./demo/hello                    atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+chown           ./demo/hello/msg-sym            gid=0 uid=0
+utimes          ./demo/hello/msg-sym            atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkfile          ./demo/o261-720050-0
+rename          ./demo/o261-720050-0            dest=./demo/to-be-deleted
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+chown           ./demo/to-be-deleted            gid=0 uid=0
+chmod           ./demo/to-be-deleted            mode=644
+utimes          ./demo/to-be-deleted            atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkdir           ./demo/o262-720050-0
+rename          ./demo/o262-720050-0            dest=./demo/dir-to-be-deleted
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+chown           ./demo/dir-to-be-deleted        gid=0 uid=0
+chmod           ./demo/dir-to-be-deleted        mode=755
+utimes          ./demo/dir-to-be-deleted        atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkfile          ./demo/o263-720050-0
+rename          ./demo/o263-720050-0            dest=./demo/hello/lorem
+utimes          ./demo/hello                    atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+write           ./demo/hello/lorem              offset=0 len=49152
+write           ./demo/hello/lorem              offset=49152 len=49152
+write           ./demo/hello/lorem              offset=98304 len=32768
+write           ./demo/hello/lorem              offset=131072 len=49152
+write           ./demo/hello/lorem              offset=180224 len=43222
+chown           ./demo/hello/lorem              gid=0 uid=0
+chmod           ./demo/hello/lorem              mode=644
+utimes          ./demo/hello/lorem              atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkfile          ./demo/o264-720050-0
+rename          ./demo/o264-720050-0            dest=./demo/hello/lorem-reflinked
+utimes          ./demo/hello                    atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+clone           ./demo/hello/lorem-reflinked    offset=0 len=131072 from=./demo/hello/lorem clone_offset=0
+write           ./demo/hello/lorem-reflinked    offset=131072 len=49152
+write           ./demo/hello/lorem-reflinked    offset=180224 len=43222
+chown           ./demo/hello/lorem-reflinked    gid=0 uid=0
+chmod           ./demo/hello/lorem-reflinked    mode=644
+utimes          ./demo/hello/lorem-reflinked    atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mkfile          ./demo/o265-720050-0
+rename          ./demo/o265-720050-0            dest=./demo/huge-empty-file
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+truncate        ./demo/huge-empty-file          size=107374182400
+chown           ./demo/huge-empty-file          gid=0 uid=0
+chmod           ./demo/huge-empty-file          mode=644
+utimes          ./demo/huge-empty-file          atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mknod           ./demo/o266-720050-0            mode=20644 dev=0x103
+rename          ./demo/o266-720050-0            dest=./demo/null
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+chown           ./demo/null                     gid=0 uid=0
+chmod           ./demo/null                     mode=644
+utimes          ./demo/null                     atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+mksock          ./demo/o267-720050-0
+rename          ./demo/o267-720050-0            dest=./demo/socket-node.sock
+utimes          ./demo/                         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000
+chown           ./demo/socket-node.sock         gid=0 uid=0
+chmod           ./demo/socket-node.sock         mode=755
+utimes          ./demo/socket-node.sock         atime=2022-12-14T19:18:43+0000 mtime=2022-12-14T19:18:43+0000 ctime=2022-12-14T19:18:43+0000

@@ -1,0 +1,2 @@
+# Selective new-file completeness despite unavailable parent
+Original four incremental members all refer to same absent snapshot parent (UUID b0afcb2c-91d5-2f42-b817-6e073b881952 transaction12). Six new files have complete contiguous writes (6MiB) and exact SHA; two named clone files depend on another absent identity, two inherited deletes tracked. No complete root asserted and no invented clone bytes. Pure source projection only.

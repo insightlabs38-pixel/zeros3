@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342547,3 +342547,56 @@
+  d:=v.directory.table;at:=d.geometry.HeapOffset;if q.CompressedBytes>0{at+=q.CompressedOffset+off}
+  return d.parent.ReadRange(ctx,d.hdu,"data",at,n)
+ }
++
++// Stream bounded original compressed array bytes from the already verified
++// tile root. Implement ByteReader so a single gzip member cannot consume
++// arbitrary bytes after its actual trailer.
++type fitsVLARangeReader struct{ctx context.Context;tile *FITSCompressedVariableTile;index int;size,used int64;buf []byte;at int}
++func(r *fitsVLARangeReader) fill()error{
++ if e:=r.ctx.Err();e!=nil{return e};if r.used==r.size{return io.EOF}
++ cap:=min(int64(65536),r.tile.directory.table.parent.lim.ReadBytes);if cap<=0{return fmt.Errorf("FITS VLA array: parent read limit")};b,e:=r.tile.ReadWire(r.ctx,r.index,r.used,min(cap,r.size-r.used));if e!=nil{return e};if len(b)==0{return io.ErrUnexpectedEOF};r.buf,r.at=b,0;return nil
++}
++func(r *fitsVLARangeReader) Read(p []byte)(int,error){
++ if len(p)==0{return 0,nil};if r.at==len(r.buf){if e:=r.fill();e!=nil{return 0,e}}
++ n:=copy(p,r.buf[r.at:]);r.at+=n;r.used+=int64(n);return n,nil
++}
++func(r *fitsVLARangeReader) ReadByte()(byte,error){var b [1]byte;_,e:=r.Read(b[:]);return b[0],e}
++func fitsVLAElementWidth(code byte)(int,bool){
++ switch code{case 'J':return 4,true}
++ return 0,false
++}
++// ReadExactArray decodes one independently expected raw source VLA. The
++// CFITSIO short-vector same-length fallback is considered only when its
++// raw SHA equals the caller's independently supplied original array SHA;
++// equal stored lengths do not by themselves imply an uncompressed array.
++func(v *FITSCompressedVariableTile) ReadExactArray(ctx context.Context,index int,expected [32]byte,maxRaw,maxWire int64)([]byte,error){
++ fail:=func(msg string)([]byte,error){return nil,fmt.Errorf("FITS VLA array: %s",msg)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ q,e:=v.Descriptor(index);if e!=nil{return nil,e};c,e:=v.directory.Column(v.column);if e!=nil{return nil,e}
++ if expected==([32]byte{})||maxRaw<0||maxWire<0||q.OriginalBytes>maxRaw||q.CompressedBytes>maxWire||q.OriginalBytes>int64(math.MaxInt){return fail("bounds")}
++ if c.Algorithm!="GZIP_1"&&c.Algorithm!="GZIP_2"{return fail("unsupported algorithm")}
++ width,ok:=fitsVLAElementWidth(c.Original.Element);if !ok{return fail("unsupported element")}
++ out:=make([]byte,int(q.OriginalBytes))
++ open:=func()*fitsVLARangeReader{return &fitsVLARangeReader{ctx:ctx,tile:v,index:index,size:q.CompressedBytes}}
++ if q.OriginalBytes==q.CompressedBytes{
++  // Validate lifetime even for explicitly empty arrays.
++  if q.OriginalBytes==0{if _,e:=v.ReadWire(ctx,index,0,0);e!=nil{return nil,e}}
++  reader:=open()
++  for at:=0;at<len(out);{if e:=ctx.Err();e!=nil{return nil,e};b:=out[at:min(len(out),at+65536)];if _,e:=io.ReadFull(reader,b);e!=nil{return nil,e};at+=len(b)}
++  if sha256.Sum256(out)==expected{if e:=ctx.Err();e!=nil{return nil,e};return out,nil}
++  // A same-length valid gzip stream may still exist; original identity
++  // disambiguates it rather than blindly adopting the producer convention.
++ }
++ reader:=open();z,e:=gzip.NewReader(reader);if e!=nil{return nil,e};defer z.Close();z.Multistream(false)
++ if c.Algorithm=="GZIP_1"{
++  for at:=0;at<len(out);{if e:=ctx.Err();e!=nil{return nil,e};p:=out[at:min(len(out),at+65536)];if _,e:=io.ReadFull(z,p);e!=nil{return nil,e};at+=len(p)}
++ }else{
++  var buf [65536]byte
++  for lane:=0;lane<width;lane++{for at:=int64(0);at<q.OriginalCount;{
++   if e:=ctx.Err();e!=nil{return nil,e};n:=min(int64(len(buf)),q.OriginalCount-at);p:=buf[:n];if _,e:=io.ReadFull(z,p);e!=nil{return nil,e}
++   for i,b:=range p{out[(int(at)+i)*width+lane]=b};at+=n
++  }}
++ }
++ var tail [1]byte;if n,e:=z.Read(tail[:]);n!=0||e!=io.EOF||reader.used!=reader.size{return fail("gzip extent or trailing data")}
++ if e:=ctx.Err();e!=nil{return nil,e};if sha256.Sum256(out)!=expected{return fail("output identity")};return out,nil
++}
