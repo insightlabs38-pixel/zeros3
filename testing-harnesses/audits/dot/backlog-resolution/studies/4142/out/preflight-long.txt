@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeFASTQLong4142
+=== RUN   TestBacklogNativeFASTQLong4142/chicken-pacbio-metagenome.fastq.gz
+    large_holdout_test.go:109: actual long-read producer=chicken-pacbio-metagenome.fastq.gz records=10 lengthMin=14289 lengthMax=19110 raw=343818 originalGzip=127407 blocks=1 selectedColumns=1 selectedWire=117808 forcedRawWire=126015 elapsedNS=24949130
+=== RUN   TestBacklogNativeFASTQLong4142/insect-symbiont-nanopore.fastq.gz
+    large_holdout_test.go:109: actual long-read producer=insect-symbiont-nanopore.fastq.gz records=7100 lengthMin=252 lengthMax=46240 raw=28487729 originalGzip=13713449 blocks=14 selectedColumns=14 selectedWire=12221252 forcedRawWire=13485194 elapsedNS=2241752382
+--- PASS: TestBacklogNativeFASTQLong4142 (2.78s)
+    --- PASS: TestBacklogNativeFASTQLong4142/chicken-pacbio-metagenome.fastq.gz (0.03s)
+    --- PASS: TestBacklogNativeFASTQLong4142/insect-symbiont-nanopore.fastq.gz (2.75s)
+PASS
+ok  	command-line-arguments	2.790s
