@@ -1,0 +1,351 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "446e78104da556ebef45032ee8c9d62c5fe43296d1757e7b759e713cc1d971f8"
++const rgProducerSource = "919212eddf8d837e908fbb96d2f996079ea720e0939aea580a7598058a8e09df"
+ 
+ // END rgProducerSource
+ 
+@@ -343587,3 +343587,339 @@
+ 	v.tree = nil
+ 	return err
+ }
++
++// ExactGzipSourceRecipe holds native predictive DEFLATE metadata and an
++// explicit identity of decoded bytes. It does not own a plaintext copy.
++type ExactGzipSourceRecipe struct {
++	Version                               int
++	Source                                CompositeByteSource
++	WireSize                              int64
++	WireSHA                               [32]byte
++	Header, Trailer, Skeleton, RangeIndex []byte
++	Units                                 [][]byte
++}
++type ExactGzipSourceLimits struct {
++	WireBytes, RecipeBytes, SourceBytes int64
++	FASTA                               FASTAFileViewLimits
++	Composite                           CompositeByteLimits
++}
++type exactGzipRecipeSink struct {
++	ctx                       context.Context
++	h                         hash.Hash
++	crc                       repIRcountCRC
++	plainMax, recipeMax, used int64
++	units                     [][]byte
++}
++
++func (s *exactGzipRecipeSink) Plain(p []byte) error {
++	if e := s.ctx.Err(); e != nil {
++		return e
++	}
++	if int64(len(p)) > s.plainMax-s.crc.n {
++		return fmt.Errorf("exact gzip: plaintext bound")
++	}
++	s.h.Write(p)
++	_, e := s.crc.Write(p)
++	return e
++}
++func (s *exactGzipRecipeSink) Unit(i int, p []byte) error {
++	if e := s.ctx.Err(); e != nil {
++		return e
++	}
++	if i != len(s.units) || i >= 1<<16 || len(p) > 1<<20 || int64(len(p)) > s.recipeMax-s.used {
++		return fmt.Errorf("exact gzip: unit bound")
++	}
++	s.units = append(s.units, bytes.Clone(p))
++	s.used += int64(len(p))
++	return nil
++}
++func exactGzipSourceDeclaration(q CompositeByteSource) bool {
++	if q.Path == "" || q.Size <= 0 || q.SHA == ([32]byte{}) {
++		return false
++	}
++	switch q.Kind {
++	case "raw":
++		return q.LayoutSHA == ([32]byte{})
++	case "fasta", "composite":
++		return q.LayoutSHA != ([32]byte{})
++	}
++	return false
++}
++
++// EncodeExactGzipSourceRecipe uses the native exact IR encoder against
++// original bytes, not an assumption about a recompressor version. The
++// independently named plaintext source is verified at recipe construction
++// by decoded SHA and at view open by its own complete native proof.
++func EncodeExactGzipSourceRecipe(ctx context.Context, wire io.ReaderAt, size int64, expected [32]byte, source CompositeByteSource, lim ExactGzipSourceLimits) ([]byte, error) {
++	fail := func(msg string) ([]byte, error) { return nil, fmt.Errorf("exact gzip: %s", msg) }
++	if wire == nil || size < 18 || size > lim.WireBytes || lim.RecipeBytes <= 0 || source.Size > lim.SourceBytes || expected == ([32]byte{}) || !exactGzipSourceDeclaration(source) {
++		return fail("source identity or bounds")
++	}
++	h := sha256.New()
++	scratch := make([]byte, 65536)
++	for off := int64(0); off < size; {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		p := scratch[:min(int64(len(scratch)), size-off)]
++		if e := fastaViewRead(wire, p, off); e != nil {
++			return nil, e
++		}
++		h.Write(p)
++		off += int64(len(p))
++	}
++	var digest [32]byte
++	copy(digest[:], h.Sum(nil))
++	if digest != expected {
++		return fail("wire identity")
++	}
++	header, e := repDFGzipHeader(io.NewSectionReader(wire, 0, min(size, int64(maxGzHeader)+1)))
++	if e != nil {
++		return nil, e
++	}
++	if len(header) > maxGzHeader || int64(len(header))+8 >= size {
++		return fail("header extent")
++	}
++	var trailer [8]byte
++	if e = fastaViewRead(wire, trailer[:], size-8); e != nil {
++		return nil, e
++	}
++	sink := &exactGzipRecipeSink{ctx: ctx, h: sha256.New(), plainMax: source.Size, recipeMax: lim.RecipeBytes}
++	wireProof := sha256.New()
++	wireProof.Write(header)
++	st, rest, e := repIREncodeStream(io.TeeReader(io.NewSectionReader(wire, int64(len(header)), size-int64(len(header))-8), wireProof), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, RestartHeaders: true, Exact: true}, sink)
++	if e != nil {
++		return nil, e
++	}
++	wireProof.Write(trailer[:])
++	var secondWire [32]byte
++	copy(secondWire[:], wireProof.Sum(nil))
++	if secondWire != expected {
++		return fail("wire changed during analysis")
++	}
++	copy(digest[:], sink.h.Sum(nil))
++	if len(rest) != 0 || st.StreamLen != size-int64(len(header))-8 || st.PlainLen != source.Size || sink.crc.n != source.Size || digest != source.SHA || len(sink.units) != st.Units || sink.crc.crc != binary.LittleEndian.Uint32(trailer[:4]) || uint32(source.Size) != binary.LittleEndian.Uint32(trailer[4:]) {
++		return fail("plaintext, extent or trailer identity")
++	}
++	if len(st.Skeleton) > 4<<20 || int64(len(st.Skeleton))+int64(len(st.RangeIndexData)) > lim.RecipeBytes-sink.used {
++		return fail("description bound")
++	}
++	r := ExactGzipSourceRecipe{Version: 1, Source: source, WireSize: size, WireSHA: expected, Header: header, Trailer: trailer[:], Skeleton: st.Skeleton, RangeIndex: st.RangeIndexData, Units: sink.units}
++	b, e := json.Marshal(r)
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(b)) > lim.RecipeBytes {
++		return fail("recipe wire bound")
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	return b, nil
++}
++
++type ExactGzipSourceView struct {
++	mu          sync.RWMutex
++	tree        *FileTreeReader
++	source      io.ReaderAt
++	closeSource io.Closer
++	recipe      ExactGzipSourceRecipe
++	bits        []int64
++	closed      bool
++}
++type exactGzipOutput struct {
++	ctx      context.Context
++	w        io.Writer
++	h        hash.Hash
++	n, limit int64
++}
++
++func (w *exactGzipOutput) Write(p []byte) (int, error) {
++	if e := w.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if int64(len(p)) > w.limit-w.n {
++		return 0, fmt.Errorf("exact gzip: output bound")
++	}
++	n, e := w.w.Write(p)
++	if n < 0 || n > len(p) {
++		return 0, io.ErrShortWrite
++	}
++	if n > 0 {
++		w.h.Write(p[:n])
++		w.n += int64(n)
++	}
++	if e == nil && n != len(p) {
++		e = io.ErrShortWrite
++	}
++	return n, e
++}
++func (v *ExactGzipSourceView) write(ctx context.Context, dst io.Writer) (int64, error) {
++	w := &exactGzipOutput{ctx: ctx, w: dst, h: sha256.New(), limit: v.recipe.WireSize}
++	if _, e := w.Write(v.recipe.Header); e != nil {
++		return w.n, e
++	}
++	crc := &repIRcountCRC{}
++	source := io.TeeReader(io.NewSectionReader(v.source, 0, v.recipe.Source.Size), crc)
++	e := repIRReconstructStream(w, v.recipe.Skeleton, func(i int) ([]byte, error) {
++		if i < 0 || i >= len(v.recipe.Units) {
++			return nil, fmt.Errorf("exact gzip: unit index")
++		}
++		return v.recipe.Units[i], nil
++	}, source, repIRStreamDecodeOptions{UnitBits: v.bits, Checkpoint: ctx.Err})
++	if e != nil {
++		return w.n, e
++	}
++	if crc.n != v.recipe.Source.Size || crc.crc != binary.LittleEndian.Uint32(v.recipe.Trailer[:4]) || uint32(crc.n) != binary.LittleEndian.Uint32(v.recipe.Trailer[4:]) {
++		return w.n, fmt.Errorf("exact gzip: plaintext trailer")
++	}
++	if _, e = w.Write(v.recipe.Trailer); e != nil {
++		return w.n, e
++	}
++	var got [32]byte
++	copy(got[:], w.h.Sum(nil))
++	if w.n != v.recipe.WireSize || got != v.recipe.WireSHA {
++		return w.n, fmt.Errorf("exact gzip: original wire identity")
++	}
++	return w.n, nil
++}
++
++// FileTreeOpenExactGzipSource verifies complete original compressed bytes
++// against the caller's pinned identity before a sequential source view is
++// returned. All nested sources belong to the same immutable generation.
++func (s *Store) FileTreeOpenExactGzipSource(ctx context.Context, id string, gen uint64, path string, root, recipeSHA, wireSHA [32]byte, wireSize int64, lim ExactGzipSourceLimits) (v *ExactGzipSourceView, err error) {
++	fail := func(msg string) (*ExactGzipSourceView, error) { return nil, fmt.Errorf("exact gzip: %s", msg) }
++	if gen == 0 || root == ([32]byte{}) || recipeSHA == ([32]byte{}) || wireSHA == ([32]byte{}) || wireSize < 18 || wireSize > lim.WireBytes || lim.RecipeBytes <= 0 || lim.SourceBytes <= 0 {
++		return fail("identities or bounds")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	view := &ExactGzipSourceView{tree: rd}
++	defer func() {
++		if err != nil {
++			view.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root commitment")
++	}
++	f, e := rd.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if f.Info.Size <= 0 || f.Info.Size > lim.RecipeBytes || f.Info.Size > int64(math.MaxInt) {
++		return fail("recipe extent")
++	}
++	b, e := io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(b)) != f.Info.Size || sha256.Sum256(b) != recipeSHA {
++		return fail("recipe identity")
++	}
++	dec := json.NewDecoder(bytes.NewReader(b))
++	dec.DisallowUnknownFields()
++	if e = dec.Decode(&view.recipe); e != nil {
++		return nil, e
++	}
++	var extra any
++	if e = dec.Decode(&extra); e != io.EOF {
++		return fail("recipe tail")
++	}
++	r := &view.recipe
++	if r.Version != 1 || r.WireSize != wireSize || r.WireSHA != wireSHA || r.Source.Size > lim.SourceBytes || !exactGzipSourceDeclaration(r.Source) || len(r.Header) > maxGzHeader || len(r.Trailer) != 8 || len(r.Skeleton) == 0 || len(r.Skeleton) > 4<<20 || len(r.Units) > 1<<16 {
++		return fail("recipe structure or source identity")
++	}
++	h, e := repDFGzipHeader(bytes.NewReader(r.Header))
++	if e != nil || !bytes.Equal(h, r.Header) {
++		return fail("header identity")
++	}
++	for _, u := range r.Units {
++		if len(u) > 1<<20 {
++			return fail("unit extent")
++		}
++	}
++	if r.Source.Size > int64(math.MaxInt) {
++		return fail("source index extent")
++	}
++	sk, e := repIRParseSkeleton(r.Skeleton, int(r.Source.Size))
++	if e != nil {
++		return nil, e
++	}
++	if len(sk.Units) != len(r.Units) || int64(sk.StreamLen) != r.WireSize-int64(len(r.Header))-8 {
++		return fail("skeleton geometry")
++	}
++	ix, e := repIRParseRangeIndex(r.RangeIndex, len(r.Units))
++	if e != nil {
++		return nil, e
++	}
++	view.bits = ix.UnitBits
++	switch r.Source.Kind {
++	case "raw":
++		rr, e := rd.Open(r.Source.Path)
++		if e != nil {
++			return nil, e
++		}
++		if rr.Info.Size != r.Source.Size {
++			return fail("raw source extent")
++		}
++		if e = fastaViewWire(ctx, rr, r.Source.SHA); e != nil {
++			return nil, e
++		}
++		view.source = rr
++	case "fasta":
++		rr, e := s.FileTreeOpenFASTAFile(ctx, id, gen, r.Source.Path, root, r.Source.LayoutSHA, r.Source.SHA, r.Source.Size, lim.FASTA)
++		if e != nil {
++			return nil, e
++		}
++		view.source = rr
++		view.closeSource = rr
++	case "composite":
++		rr, e := s.FileTreeOpenCompositeBytes(ctx, id, gen, r.Source.Path, root, r.Source.LayoutSHA, r.Source.SHA, r.Source.Size, lim.Composite)
++		if e != nil {
++			return nil, e
++		}
++		view.source = rr
++		view.closeSource = rr
++	}
++	if _, e = view.write(ctx, io.Discard); e != nil {
++		return nil, e
++	}
++	return view, nil
++}
++func (v *ExactGzipSourceView) Size() int64 { return v.recipe.WireSize }
++func (v *ExactGzipSourceView) WriteToContext(ctx context.Context, w io.Writer) (int64, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed || w == nil {
++		return 0, fmt.Errorf("exact gzip: closed view or writer")
++	}
++	return v.write(ctx, w)
++}
++func (v *ExactGzipSourceView) WriteTo(w io.Writer) (int64, error) {
++	return v.WriteToContext(context.Background(), w)
++}
++func (v *ExactGzipSourceView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	var err error
++	if v.closeSource != nil {
++		err = v.closeSource.Close()
++	}
++	if e := v.tree.Close(); e != nil && err == nil {
++		err = e
++	}
++	v.source = nil
++	v.closeSource = nil
++	v.tree = nil
++	v.recipe.Units = nil
++	v.recipe.Skeleton = nil
++	v.bits = nil
++	return err
++}

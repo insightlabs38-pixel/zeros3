@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeExactGzipSource4128
+    regression_test.go:296: arm=0 actual allocated=14712832 recipeWireBytes=0 writeNS=8375843 readVerifyNS=39058751
+    regression_test.go:296: arm=1 actual allocated=3280896 recipeWireBytes=34874 writeNS=13486748831 readVerifyNS=12401585501
+    regression_test.go:298: actual original gzip three-source exact wire recovery, baseline and recipe share same normalized and raw composite source views; physical allocated baseline=14712832 recipe=3280896
+--- PASS: TestBacklogNativeExactGzipSource4128 (28.81s)
+PASS
