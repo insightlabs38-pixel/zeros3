@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeORCFloatGroup4051
+    regression_test.go:128: actual pyorc-0-lz4.orc cases=40 allNull=1 strictDataRead=1940812 trustDataRead=1940812
+    regression_test.go:128: actual pyorc-4096-lz4.orc cases=120 allNull=13 strictDataRead=5442942 trustDataRead=5311517
+    regression_test.go:128: actual arrow-4096-lz4.orc cases=120 allNull=13 strictDataRead=5442942 trustDataRead=5311517
+    regression_test.go:128: actual java-0-lz4.orc cases=24 allNull=0 strictDataRead=639750 trustDataRead=639750
+    regression_test.go:128: actual java-4096-lz4.orc cases=104 allNull=13 strictDataRead=1755102 trustDataRead=745136
+    regression_test.go:128: actual java-65536.orc cases=152 allNull=21 strictDataRead=1139877 trustDataRead=1134240
+    regression_test.go:128: actual pyorc-4096.orc cases=112 allNull=14 strictDataRead=2284785 trustDataRead=2020428
+    regression_test.go:128: actual pyorc-compression-4096.orc cases=104 allNull=12 strictDataRead=2120096 trustDataRead=748312
+    regression_test.go:128: actual pyorc-compression-65536.orc cases=104 allNull=14 strictDataRead=3210301 trustDataRead=1968823
+--- PASS: TestBacklogNativeORCFloatGroup4051 (3.10s)
+PASS
