@@ -1,0 +1,2 @@
+# Actual source-root-local inode identities and data
+Four original root namespaces; seven exact named values 1,048,775 logical bytes, source checksums and compressed payloads independently decoded. Inode 258 occurs in roots 5,256,258 with three distinct named values; inode 257 occurs in roots 256,257,258 with distinct named values. Official per-root restore reference 4637 independently reproduces them. A global inode keyed data view would conflate valid data; use explicit root and inode identity.

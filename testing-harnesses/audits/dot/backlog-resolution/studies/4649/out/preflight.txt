@@ -1,0 +1,8 @@
+=== RUN   TestBtrfsRootScopedViews4649
+    regression_test.go:10: root-scoped original values=5 logical=165 ranges=15 repeated inode groups=2 metadata physical=237568
+--- PASS: TestBtrfsRootScopedViews4649 (0.15s)
+=== RUN   TestBtrfsDataRange4635
+    prior_test.go:20: original Btrfs unique values=46 logical bytes=6817353 selected ranges=188 returned=6398 physical extent bytes=1683456 decoded extent bytes=13769862
+--- PASS: TestBtrfsDataRange4635 (0.21s)
+PASS
+ok  	command-line-arguments	0.364s

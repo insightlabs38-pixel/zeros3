@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeHDF5Legacy4460
+    large_holdout_test.go:17: exact original HDF5 files=113 chunks=2412 selected bytes=7295388 metadata logical bytes=175632 chunk tree nodes=137
+--- PASS: TestBacklogNativeHDF5Legacy4460 (0.17s)
+=== RUN   TestBacklogNativeHDF5LegacyRank4460
+    regression_test.go:15: actual sparse datasets=44 physical chunks=132 absent=708 selected bytes=15641 metadata logical=104128
+--- PASS: TestBacklogNativeHDF5LegacyRank4460 (0.01s)
+PASS
