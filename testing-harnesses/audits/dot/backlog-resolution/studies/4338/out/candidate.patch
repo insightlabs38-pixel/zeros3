@@ -1,0 +1,145 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "61bc0152d65cd0323755400c862e049703b3cbda42a487b5b68f5b6224508478"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,133 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// MiniSEED2 physical record directory. Blockette1000 carries explicit
++// record length and payload byte order. Pre-1000 input needs an explicit
++// caller-provided legacy record extent; no scanning for speculative boundaries.
++type MiniSEED2Blockette struct{ Type,Offset,Next uint16; Span int64; SHA [32]byte }
++type MiniSEED2Record struct {
++ Offset,Size,PayloadBytes int64
++ RecordSHA,PayloadSHA [32]byte
++ HeaderLittle,HasBlockette1000 bool
++ Encoding,PayloadOrder int
++ SID string
++ Year,DayOfYear,Fraction,Samples,DataOffset uint16
++ Hour,Minute,Second,Activity,ClockIO,Quality uint8
++ Factor,Multiplier int16
++ Correction int32
++ Micro int8
++ FrameCount int
++ RateBits uint64
++ StartSeconds int64
++ StartNanoseconds uint32
++ HasNominalStart bool
++ Blockettes []MiniSEED2Blockette
++}
++type MiniSEED2View struct{ Size int64;SourceSHA [32]byte;Records []MiniSEED2Record }
++func miniSEED2FixedValid(p []byte,bo binary.ByteOrder)bool{
++ if len(p)<48{return false};for _,c:=range p[:6]{if c!=' '&&(c<'0'||c>'9'){return false}}
++ if !(p[6]=='D'||p[6]=='R'||p[6]=='Q'||p[6]=='M')||p[7]!=0&&p[7]!=' '{return false}
++ y,d:=bo.Uint16(p[20:]),bo.Uint16(p[22:]);days:=uint16(365);if y%4==0&&(y%100!=0||y%400==0){days++}
++ return y>0&&d>0&&d<=days&&p[24]<=23&&p[25]<=59&&p[26]<=60&&bo.Uint16(p[28:])<10000
++}
++func miniSEED2Probe(ctx context.Context,src io.ReaderAt,at,remaining,maxRecord,legacy int64,head []byte,bo binary.ByteOrder)(int64,bool){
++ if !miniSEED2FixedValid(head,bo){return 0,false}
++ n:=bo.Uint16(head[30:]);data:=int64(bo.Uint16(head[44:]));bound:=min(remaining,maxRecord)
++ if data==0&&n!=0||data!=0&&(data<48||data>bound){return 0,false};if data!=0{bound=data}
++ next:=int64(bo.Uint16(head[46:]));count:=0;size:=int64(0)
++ for next!=0{
++  if ctx.Err()!=nil||next<48||next>bound-4||count>=int(head[39]){return 0,false}
++  var b [8]byte;if _,e:=io.ReadFull(io.NewSectionReader(src,at+next,4),b[:4]);e!=nil{return 0,false}
++  typ,after:=bo.Uint16(b[:]),int64(bo.Uint16(b[2:]))
++  if after!=0&&(after<next+4||after>bound-4){return 0,false}
++  if typ==1000{
++   if size!=0||next>bound-8||after!=0&&after<next+8{return 0,false}
++   if _,e:=io.ReadFull(io.NewSectionReader(src,at+next+4,4),b[4:]);e!=nil{return 0,false}
++   if b[5]>1||b[6]<7||b[6]>30{return 0,false};size=int64(1)<<b[6]
++  }
++  next=after;count++
++ }
++ if count!=int(head[39]){return 0,false}
++ if size==0{size=legacy}
++ if size<48||size>remaining||size>maxRecord||size&(size-1)!=0||data>size{return 0,false}
++ return size,true
++}
++func miniSEED2ParseRecord(ctx context.Context,p []byte,at int64,bo binary.ByteOrder,legacy int64)(MiniSEED2Record,error){
++ fail:=func(s string)(MiniSEED2Record,error){return MiniSEED2Record{},fmt.Errorf("miniSEED2: %s",s)}
++ if e:=ctx.Err();e!=nil{return MiniSEED2Record{},e}
++ if !miniSEED2FixedValid(p,bo){return fail("fixed header")}
++ r:=MiniSEED2Record{Offset:at,Size:int64(len(p)),HeaderLittle:bo==binary.LittleEndian,Encoding:-1,PayloadOrder:-1,FrameCount:-1,
++ Year:bo.Uint16(p[20:]),DayOfYear:bo.Uint16(p[22:]),Hour:p[24],Minute:p[25],Second:p[26],Fraction:bo.Uint16(p[28:]),Samples:bo.Uint16(p[30:]),
++ Factor:int16(bo.Uint16(p[32:])),Multiplier:int16(bo.Uint16(p[34:])),Activity:p[36],ClockIO:p[37],Quality:p[38],Correction:int32(bo.Uint32(p[40:])),DataOffset:bo.Uint16(p[44:])}
++ bound:=len(p);if r.DataOffset!=0{bound=int(r.DataOffset)}
++ if r.DataOffset==0&&r.Samples!=0||bound<48||bound>len(p)||r.Size&(r.Size-1)!=0{return fail("data extent")}
++ for _,c:=range p[8:20]{if c<32||c>126{return fail("source identifier")}}
++ field:=func(a,b int)string{return strings.TrimSpace(string(p[a:b]))};channel:=field(15,18)
++ if len(channel)!=3{return fail("channel identifier")}
++ r.SID="FDSN:"+strings.Join([]string{field(18,20),field(8,13),field(13,15),channel[:1],channel[1:2],channel[2:]},"_")
++ next:=int(bo.Uint16(p[46:]));rate:=0.0;hasRate:=false
++ for next!=0{
++  if e:=ctx.Err();e!=nil{return MiniSEED2Record{},e}
++  if next<48||next>bound-4||len(r.Blockettes)>=int(p[39]){return fail("blockette extent")}
++  typ,after:=bo.Uint16(p[next:]),int(bo.Uint16(p[next+2:]))
++  if after!=0&&(after<next+4||after>bound-4){return fail("blockette chain")}
++  upper:=after;if upper==0{upper=bound};b:=p[next:upper]
++  switch typ{
++  case 1000:
++   if r.HasBlockette1000||len(b)<8||b[5]>1||b[6]<7||b[6]>30||int64(1)<<b[6]!=r.Size{return fail("blockette1000")}
++   r.HasBlockette1000=true;r.Encoding=int(b[4]);r.PayloadOrder=int(b[5])
++  case 1001:
++   if len(b)<8||r.FrameCount>=0{return fail("blockette1001")}
++   r.Micro=int8(b[5]);r.FrameCount=int(b[7])
++  case 100:
++   if len(b)<12||hasRate{return fail("blockette100")}
++   rate=float64(math.Float32frombits(bo.Uint32(b[4:])));hasRate=true
++  }
++  r.Blockettes=append(r.Blockettes,MiniSEED2Blockette{typ,uint16(next),uint16(after),int64(upper-next),sha256.Sum256(b)})
++  next=after
++ }
++ if len(r.Blockettes)!=int(p[39])||!r.HasBlockette1000&&legacy!=r.Size{return fail("blockette count or missing explicit extent")}
++ if !hasRate{
++  f,m:=int64(r.Factor),int64(r.Multiplier)
++  switch{case f>0&&m>0:rate=float64(f*m);case f>0&&m<0:rate=float64(f)/float64(-m);case f<0&&m>0:rate=float64(m)/float64(-f);case f<0&&m<0:rate=1/float64(f*m)}
++ }
++ if math.IsNaN(rate)||math.IsInf(rate,0){return fail("rate")};r.RateBits=math.Float64bits(rate)
++ if r.Second<60{
++  t:=time.Date(int(r.Year),1,int(r.DayOfYear),int(r.Hour),int(r.Minute),int(r.Second),int(r.Fraction)*100000+int(r.Micro)*1000,time.UTC)
++  if r.Activity&2==0{t=t.Add(time.Duration(r.Correction)*100000)}
++  r.StartSeconds=t.Unix();r.StartNanoseconds=uint32(t.Nanosecond());r.HasNominalStart=true
++ }
++ r.RecordSHA=sha256.Sum256(p);var payload []byte;if r.DataOffset!=0{payload=p[bound:]};r.PayloadBytes=int64(len(payload));r.PayloadSHA=sha256.Sum256(payload)
++ return r,nil
++}
++func OpenMiniSEED2Physical(ctx context.Context,src io.ReaderAt,size int64,expected [32]byte,maxBytes,maxRecord,legacyRecordBytes int64,maxRecords int)(*MiniSEED2View,error){
++ if src==nil||size<48||size>maxBytes||maxRecord<48||maxRecord>int64(math.MaxInt)||legacyRecordBytes<0||maxRecords<=0||expected==([32]byte{}){return nil,fmt.Errorf("miniSEED2 limits")}
++ hash:=sha256.New();v:=MiniSEED2View{Size:size,SourceSHA:expected};var head [48]byte
++ for at:=int64(0);at<size;{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  if len(v.Records)>=maxRecords||size-at<48{return nil,fmt.Errorf("miniSEED2 record bound")}
++  if _,e:=io.ReadFull(io.NewSectionReader(src,at,48),head[:]);e!=nil{return nil,e}
++  var picked MiniSEED2Record;var original []byte;found:=0
++  for _,bo:=range []binary.ByteOrder{binary.BigEndian,binary.LittleEndian}{
++   n,ok:=miniSEED2Probe(ctx,src,at,size-at,maxRecord,legacyRecordBytes,head[:],bo);if !ok{continue}
++   p:=make([]byte,int(n));if _,e:=io.ReadFull(io.NewSectionReader(src,at,n),p);e!=nil{return nil,e}
++   r,e:=miniSEED2ParseRecord(ctx,p,at,bo,legacyRecordBytes);if e!=nil{continue}
++   found++;picked,original=r,p
++  }
++  if found!=1{return nil,fmt.Errorf("miniSEED2 missing or ambiguous original record geometry")}
++  hash.Write(original);v.Records=append(v.Records,picked);at+=picked.Size
++ }
++ var actual [32]byte;copy(actual[:],hash.Sum(nil));if actual!=expected{return nil,fmt.Errorf("miniSEED2 source identity")}
++ return &v,nil
++}
++func ReadMiniSEED2Payload(ctx context.Context,src io.ReaderAt,size int64,r MiniSEED2Record,off,count,maxRecord,maxOutput int64)([]byte,error){
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if src==nil||r.Offset<0||size<r.Offset||r.Size<48||r.Size>size-r.Offset||r.Size>maxRecord||r.Size>int64(math.MaxInt)||off<0||count<0||count>maxOutput||off>r.PayloadBytes||count>r.PayloadBytes-off||r.RecordSHA==([32]byte{}){return nil,fmt.Errorf("miniSEED2 selected payload bounds")}
++ p:=make([]byte,int(r.Size));if _,e:=io.ReadFull(io.NewSectionReader(src,r.Offset,r.Size),p);e!=nil{return nil,e}
++ if sha256.Sum256(p)!=r.RecordSHA{return nil,fmt.Errorf("miniSEED2 selected record identity")}
++ var bo binary.ByteOrder=binary.BigEndian;if r.HeaderLittle{bo=binary.LittleEndian}
++ legacy:=int64(0);if !r.HasBlockette1000{legacy=r.Size}
++ observed,e:=miniSEED2ParseRecord(ctx,p,r.Offset,bo,legacy);if e!=nil||observed.DataOffset!=r.DataOffset||observed.PayloadSHA!=r.PayloadSHA||observed.PayloadBytes!=r.PayloadBytes{return nil,fmt.Errorf("miniSEED2 selected record geometry")}
++ if count==0{return []byte{},nil};return bytes.Clone(p[int64(r.DataOffset)+off:int64(r.DataOffset)+off+count]),nil
++}

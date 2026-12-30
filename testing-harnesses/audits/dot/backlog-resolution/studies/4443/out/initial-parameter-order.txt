@@ -1,0 +1,7 @@
+0-32-8-16x128-LE.h5 [169, 8, 8, 128] 25
+0-32-8-16x128-BE.h5 [177, 8, 8, 128] 25
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4443/producer.py", line 54, in <module>
+    p0=Params(*params);status,decoded=szcall(wire[4:],len(raw),p0,True);assert status==0 and decoded==raw,(fn,r,c,params,status,len(decoded))
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('0-32-10-13x73-LE.h5', 0, 0, [169, 10, 8, 73], 0, 949)

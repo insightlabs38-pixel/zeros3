@@ -1,0 +1,44 @@
+// HDF5SZIPProfile is the exact HDF5 filter-local parameter tuple and
+// unfiltered byte extent. This qualified subset is the single SZIP stage
+// with 8/16-bit samples or 32-bit byte-plane transformation.
+type HDF5SZIPProfile struct{Options,PixelsPerBlock,BitsPerPixel,PixelsPerScanline int;RawBytes int64}
+func hdf5SZIPGeometry(p HDF5SZIPProfile,maxRaw,maxWork int64)(AECProfile,int,int64,int64,error){
+ fail:=func()(AECProfile,int,int64,int64,error){return AECProfile{},0,0,0,fmt.Errorf("HDF5 SZIP: profile or budget")}
+ if (p.Options!=169&&p.Options!=177&&p.Options!=141&&p.Options!=149)||(p.BitsPerPixel!=8&&p.BitsPerPixel!=16&&p.BitsPerPixel!=32)||p.PixelsPerBlock<2||p.PixelsPerBlock>32||p.PixelsPerBlock%2!=0||p.PixelsPerScanline<=0||p.PixelsPerScanline>4096||p.RawBytes<=0||p.RawBytes>math.MaxUint32||p.RawBytes>int64(math.MaxInt)||p.RawBytes>maxRaw||p.RawBytes%int64(p.BitsPerPixel/8)!=0||maxWork<0{return fail()}
+ width:=p.BitsPerPixel;if width==32{width=8};stride:=width/8;logical:=p.RawBytes/int64(stride);rsi:=1+(p.PixelsPerScanline-1)/p.PixelsPerBlock;if rsi>128{return fail()}
+ line:=int64(p.PixelsPerScanline);padline:=int64(rsi*p.PixelsPerBlock);lines:=1+(logical-1)/line
+ if lines>math.MaxInt64/padline{return fail()};count:=lines*padline;if count>maxWork/4||count>int64(math.MaxInt/4){return fail()}
+ return AECProfile{Count:count,Width:width,Block:p.PixelsPerBlock,RSI:rsi,Preprocess:p.Options&32!=0},stride,logical,padline,nil
+}
+func hdf5SZIPRawCode(raw []byte,p HDF5SZIPProfile,stride int,i int64)uint32{
+ if p.BitsPerPixel==32{plane:=int64(len(raw))/4;return uint32(raw[(i%plane)*4+i/plane])}
+ if stride==1{return uint32(raw[i])}
+ if p.Options&8!=0{return uint32(binary.LittleEndian.Uint16(raw[2*i:]))};return uint32(binary.BigEndian.Uint16(raw[2*i:]))
+}
+func hdf5SZIPPutRawCode(raw []byte,p HDF5SZIPProfile,stride int,i int64,x uint32){
+ if p.BitsPerPixel==32{plane:=int64(len(raw))/4;raw[(i%plane)*4+i/plane]=byte(x);return}
+ if stride==1{raw[i]=byte(x);return}
+ if p.Options&8!=0{binary.LittleEndian.PutUint16(raw[2*i:],uint16(x))}else{binary.BigEndian.PutUint16(raw[2*i:],uint16(x))}
+}
+// DecodeExactHDF5SZIP verifies the complete original HDF5 filter body,
+// its padded AEC semantic identity, every scanline padding value and the
+// exact original unfiltered bytes. No filter-mask or pipeline inference.
+func DecodeExactHDF5SZIP(ctx context.Context,wire []byte,p HDF5SZIPProfile,wireSHA,rawSHA,codeSHA [32]byte,maxWire,maxRaw,maxWork int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 SZIP: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,e};profile,stride,logical,padline,e:=hdf5SZIPGeometry(p,maxRaw,maxWork);if e!=nil{return nil,e}
+ if len(wire)<5||int64(len(wire))>maxWire||wireSHA==([32]byte{})||rawSHA==([32]byte{})||codeSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA||uint64(binary.LittleEndian.Uint32(wire))!=uint64(p.RawBytes){return fail("wire header or proof")}
+ payload:=wire[4:];v,e:=decodeExactAECProfileInternal(ctx,payload,profile,sha256.Sum256(payload),codeSHA,int64(len(payload)),maxWork,true);if e!=nil{return nil,e}
+ raw:=make([]byte,p.RawBytes);at:=int64(0)
+ for i:=int64(0);i<profile.Count;i+=padline{if e:=ctx.Err();e!=nil{return nil,e};n:=min(int64(p.PixelsPerScanline),logical-at);if n<=0{return fail("scanline coverage")};for j:=int64(0);j<n;j++{hdf5SZIPPutRawCode(raw,p,stride,at+j,v[i+j])};pad:=uint32(0);if profile.Preprocess{pad=v[i+n-1]};for j:=n;j<padline;j++{if v[i+j]!=pad{return fail("scanline padding")}};at+=n}
+ if at!=logical||sha256.Sum256(raw)!=rawSHA{return fail("raw identity")};return raw,nil
+}
+// EncodeExactHDF5SZIP recreates the canonical external SZIP body from
+// verified raw bytes, including non-power-of-two even blocks and byte planes.
+func EncodeExactHDF5SZIP(ctx context.Context,raw []byte,p HDF5SZIPProfile,rawSHA,codeSHA,payloadSHA,wireSHA [32]byte,wireBytes,maxWire,maxRaw,maxWork int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("HDF5 SZIP: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,e};profile,stride,logical,padline,e:=hdf5SZIPGeometry(p,maxRaw,maxWork);if e!=nil{return nil,e}
+ if int64(len(raw))!=p.RawBytes||wireBytes<5||wireBytes>maxWire||wireBytes>int64(math.MaxInt)||rawSHA==([32]byte{})||wireSHA==([32]byte{})||sha256.Sum256(raw)!=rawSHA{return fail("raw or wire budget")}
+ v:=make([]uint32,profile.Count);at:=int64(0)
+ for i:=int64(0);i<profile.Count;i+=padline{if e:=ctx.Err();e!=nil{return nil,e};n:=min(int64(p.PixelsPerScanline),logical-at);if n<=0{return fail("scanline coverage")};for j:=int64(0);j<n;j++{v[i+j]=hdf5SZIPRawCode(raw,p,stride,at+j)};if profile.Preprocess{pad:=v[i+n-1];for j:=n;j<padline;j++{v[i+j]=pad}};at+=n}
+ if at!=logical{return fail("logical extent")};payload,e:=encodeExactAECProfileInternal(ctx,v,profile,codeSHA,payloadSHA,wireBytes-4,maxWire-4,maxWork,true);if e!=nil{return nil,e};wire:=make([]byte,wireBytes);binary.LittleEndian.PutUint32(wire,uint32(p.RawBytes));copy(wire[4:],payload);if sha256.Sum256(wire)!=wireSHA{return fail("wire identity")};return wire,nil
+}
