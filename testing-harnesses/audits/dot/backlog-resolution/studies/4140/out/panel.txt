@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeFastaGrouped4140
+=== RUN   TestBacklogNativeFastaGrouped4140/mrna/65536
+    regression_test.go:376: actual mrna records=474 target=65536 groups=2 members=742 groupBytes=118396 layoutBytes=69245 allocated=290816 publishNS=71399046 cached=false verifiedPrefixRecords=474 selectedRecords=512 prefixNS=5379199 fullLogical=123456 fullCalls=948 selectedNS=5919265 selectedLogical=150612 selectedCalls=1024
+    regression_test.go:323: cached projection whole logical=7340552 actual prefix records=474
+    regression_test.go:376: actual mrna records=474 target=65536 groups=2 members=742 groupBytes=118396 layoutBytes=69245 allocated=290816 publishNS=71399046 cached=true verifiedPrefixRecords=474 selectedRecords=512 prefixNS=6647483 fullLogical=7340552 fullCalls=124 selectedNS=7105966 selectedLogical=19245676 selectedCalls=325
+=== RUN   TestBacklogNativeFastaGrouped4140/mrna/262144
+    regression_test.go:376: actual mrna records=474 target=262144 groups=1 members=742 groupBytes=118396 layoutBytes=69340 allocated=290816 publishNS=345220176 cached=false verifiedPrefixRecords=474 selectedRecords=512 prefixNS=4724632 fullLogical=123456 fullCalls=948 selectedNS=5942484 selectedLogical=150612 selectedCalls=1024
+    regression_test.go:323: cached projection whole logical=118396 actual prefix records=474
+    regression_test.go:376: actual mrna records=474 target=262144 groups=1 members=742 groupBytes=118396 layoutBytes=69340 allocated=290816 publishNS=345220176 cached=true verifiedPrefixRecords=474 selectedRecords=512 prefixNS=2341514 fullLogical=118396 fullCalls=1 selectedNS=4295813 selectedLogical=118396 selectedCalls=1
+=== RUN   TestBacklogNativeFastaGrouped4140/mrna/1048576
+    regression_test.go:376: actual mrna records=474 target=1048576 groups=1 members=742 groupBytes=118396 layoutBytes=69340 allocated=290816 publishNS=2498672078 cached=false verifiedPrefixRecords=474 selectedRecords=512 prefixNS=20710970 fullLogical=123456 fullCalls=948 selectedNS=19208692 selectedLogical=150612 selectedCalls=1024
+    regression_test.go:323: cached projection whole logical=118396 actual prefix records=474
+    regression_test.go:376: actual mrna records=474 target=1048576 groups=1 members=742 groupBytes=118396 layoutBytes=69340 allocated=290816 publishNS=2498672078 cached=true verifiedPrefixRecords=474 selectedRecords=512 prefixNS=5551963 fullLogical=118396 fullCalls=1 selectedNS=16237095 selectedLogical=118396 selectedCalls=1
+=== RUN   TestBacklogNativeFastaGrouped4140/est/65536
+    regression_test.go:376: actual est records=34915 target=65536 groups=71 members=32491 groupBytes=4620730 layoutBytes=4363467 allocated=9068544 publishNS=4151142336 cached=false verifiedPrefixRecords=34915 selectedRecords=512 prefixNS=419430382 fullLogical=7205415 fullCalls=69830 selectedNS=8266210 selectedLogical=105363 selectedCalls=1024
+    regression_test.go:323: cached projection whole logical=4323522899 actual prefix records=3060
+    regression_test.go:376: actual est records=34915 target=65536 groups=71 members=32491 groupBytes=4620730 layoutBytes=4363467 allocated=9068544 publishNS=4151142336 cached=true verifiedPrefixRecords=3060 selectedRecords=512 prefixNS=86317477 fullLogical=268345070 fullCalls=4101 selectedNS=29950050 selectedLogical=64003158 selectedCalls=982
+=== RUN   TestBacklogNativeFastaGrouped4140/est/262144
+    regression_test.go:376: actual est records=34915 target=262144 groups=18 members=32491 groupBytes=4620730 layoutBytes=4369407 allocated=9068544 publishNS=2725272252 cached=false verifiedPrefixRecords=34915 selectedRecords=512 prefixNS=434134827 fullLogical=7205415 fullCalls=69830 selectedNS=7039959 selectedLogical=105363 selectedCalls=1024
+    regression_test.go:323: cached projection whole logical=16526527714 actual prefix records=2354
+    regression_test.go:376: actual est records=34915 target=262144 groups=18 members=32491 groupBytes=4620730 layoutBytes=4369407 allocated=9068544 publishNS=2725272252 cached=true verifiedPrefixRecords=2354 selectedRecords=283 prefixNS=69473662 fullLogical=268151810 fullCalls=1023 selectedNS=34321414 selectedLogical=134409638 selectedCalls=518
+=== RUN   TestBacklogNativeFastaGrouped4140/est/1048576
+    regression_test.go:376: actual est records=34915 target=1048576 groups=5 members=32491 groupBytes=4620730 layoutBytes=4370867 allocated=9068544 publishNS=4120573265 cached=false verifiedPrefixRecords=34915 selectedRecords=512 prefixNS=373359621 fullLogical=7205415 fullCalls=69830 selectedNS=6109834 selectedLogical=105363 selectedCalls=1024
+    regression_test.go:323: cached projection whole logical=54115497148 actual prefix records=7059
+    regression_test.go:376: actual est records=34915 target=1048576 groups=5 members=32491 groupBytes=4620730 layoutBytes=4370867 allocated=9068544 publishNS=4120573265 cached=true verifiedPrefixRecords=7059 selectedRecords=93 prefixNS=126557158 fullLogical=267351333 fullCalls=255 selectedNS=37065206 selectedLogical=135483918 selectedCalls=131
+--- PASS: TestBacklogNativeFastaGrouped4140 (17.41s)
+    --- PASS: TestBacklogNativeFastaGrouped4140/mrna/65536 (0.10s)
+    --- PASS: TestBacklogNativeFastaGrouped4140/mrna/262144 (0.40s)
+    --- PASS: TestBacklogNativeFastaGrouped4140/mrna/1048576 (2.60s)
+    --- PASS: TestBacklogNativeFastaGrouped4140/est/65536 (4.77s)
+    --- PASS: TestBacklogNativeFastaGrouped4140/est/262144 (3.33s)
+    --- PASS: TestBacklogNativeFastaGrouped4140/est/1048576 (5.02s)
+PASS

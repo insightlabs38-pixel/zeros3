@@ -1,0 +1,1 @@
+import {pathToFileURL} from 'node:url';import path from 'node:path';const {MeshoptDecoder:d}=await import(pathToFileURL(path.join(process.argv[2],'meshopt_decoder.mjs')));await d.ready;const b=Uint8Array.from([0xe1,0xf0,0x00,...new Array(16).fill(0)]),out=new Uint8Array(12);d.decodeIndexBuffer(out,6,2,b);console.log(Buffer.from(out).toString('hex'));
