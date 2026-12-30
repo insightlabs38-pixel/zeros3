@@ -1,0 +1,9 @@
+/workspace/scratch/59970b1bf780/zs-tabix4097/dm6.ncbiRefSeq.gtf.gz: OK
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4104/experiment.py", line 93, in <module>
+    if __name__=='__main__':main(sys.argv[1],sys.argv[2])
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4104/experiment.py", line 65, in main
+    assert any(vo(lo)<=pos and vo(hi)>=end for lo,hi in bins[k]);pos=end;coverage+=1
+                                                        ~~~~^^^
+KeyError: 2462281

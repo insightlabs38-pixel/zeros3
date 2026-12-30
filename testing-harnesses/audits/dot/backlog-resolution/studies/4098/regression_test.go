@@ -295,7 +295,7 @@ func TestBacklogNativeTabixProof4098(t *testing.T) {
 	if len(index) != m.References || int64(len(plain)) != m.PlainBytes || fmt.Sprintf("%x", sha256.Sum256(plain)) != m.PlainSHA {
 		t.Fatal("full decode")
 	}
-	n := 0
+	n, promoted := 0, 0
 	lastLabel := ""
 	previous := 0
 	for p := 0; p < len(plain); {
@@ -314,10 +314,28 @@ func TestBacklogNativeTabixProof4098(t *testing.T) {
 		if !ok {
 			t.Fatal("missing reference")
 		}
-		sp := x.bins[regBin4098(a, b)]
-		k := sort.Search(len(sp), func(i int) bool { return sp[i].hi > p })
-		if k == len(sp) || sp[k].lo > p || sp[k].hi < end {
+		smallest := regBin4098(a, b)
+		covered := -1
+		for _, g := range [][2]int{{14, 4681}, {17, 585}, {20, 73}, {23, 9}, {26, 1}, {29, 0}} {
+			if a>>g[0] != (b-1)>>g[0] {
+				continue
+			}
+			bin := g[1] + (a >> g[0])
+			if g[0] == 29 {
+				bin = 0
+			}
+			sp := x.bins[bin]
+			k := sort.Search(len(sp), func(i int) bool { return sp[i].hi > p })
+			if k < len(sp) && sp[k].lo <= p && sp[k].hi >= end {
+				covered = bin
+				break
+			}
+		}
+		if covered < 0 {
 			t.Fatal("uncovered source row", n, c, a, b)
+		}
+		if covered != smallest {
+			promoted++
 		}
 		// Prove linear lower bound for every coordinate cell overlapped by row.
 		for k := a >> 14; k <= (b-1)>>14; k++ {
@@ -410,5 +428,5 @@ func TestBacklogNativeTabixProof4098(t *testing.T) {
 	if !z.OK() {
 		t.Fatal(z.Issues)
 	}
-	t.Logf("actual rows=%d refs=%d fullBGZF=%d index=%d selections=%d nativeSourceBytes binsOnly=%d binsLinear=%d strict complete source coverage", n, len(index), len(raw), len(idx), len(m.Cases), total[0], total[1])
+	t.Logf("actual rows=%d refs=%d fullBGZF=%d index=%d selections=%d nativeSourceBytes binsOnly=%d binsLinear=%d strict complete source coverage ancestorRows=%d", n, len(index), len(raw), len(idx), len(m.Cases), total[0], total[1], promoted)
 }

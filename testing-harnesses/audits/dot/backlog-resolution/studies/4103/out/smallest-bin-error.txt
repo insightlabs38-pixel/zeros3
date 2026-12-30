@@ -1,0 +1,9 @@
+/workspace/scratch/59970b1bf780/zs-tabix4097/dm6.ncbiRefSeq.gtf.gz: OK
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4103/experiment.py", line 37, in <module>
+    if __name__=='__main__':main(sys.argv[1],sys.argv[2])
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4103/experiment.py", line 31, in main
+    v=row[:-1].split(b'\t');assert len(v)==9;c=v[0];a,z=int(v[3])-1,int(v[4]);bins,linear,ordered=refs[c];sp,starts=bins[bin_for(a,z)];k=bisect.bisect_right(starts,p)-1;assert k>=0 and sp[k][0]<=p and sp[k][1]>=end
+                                                                                                                    ~~~~^^^^^^^^^^^^^^
+KeyError: 4681

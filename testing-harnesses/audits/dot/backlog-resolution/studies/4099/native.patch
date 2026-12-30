@@ -1,6 +1,6 @@
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -342371,3 +342371,413 @@
+@@ -342371,3 +342371,427 @@
  	if n<len(p){return n,io.EOF}
  	return n,nil
  }
@@ -319,9 +319,23 @@
 +			}
 +			lastRef = x.ordinal
 +			prev = a
-+			spans := x.bins[tabixBEDRegBin(a, z)]
-+			k := sort.Search(len(spans), func(i int) bool { return spans[i].hi > pos })
-+			if k == len(spans) || spans[k].lo > pos || spans[k].hi < end {
++			covered := false
++			for _, g := range [][2]uint{{14, 4681}, {17, 585}, {20, 73}, {23, 9}, {26, 1}, {29, 0}} {
++				if a>>g[0] != (z-1)>>g[0] {
++					continue
++				}
++				bin := int(g[1]) + int(a>>g[0])
++				if g[0] == 29 {
++					bin = 0
++				}
++				spans := x.bins[bin]
++				k := sort.Search(len(spans), func(i int) bool { return spans[i].hi > pos })
++				if k < len(spans) && spans[k].lo <= pos && spans[k].hi >= end {
++					covered = true
++					break
++				}
++			}
++			if !covered {
 +				return nil, fmt.Errorf("Tabix BED: source row not covered")
 +			}
 +			for j := int(a >> 14); j <= int((z-1)>>14) && j < len(x.linear); j++ {

@@ -1,0 +1,11 @@
+/workspace/scratch/59970b1bf780/zs-tabix4097/dm6.ncbiRefSeq.gtf.gz: OK
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4104/experiment.py", line 99, in <module>
+    if __name__=='__main__':main(sys.argv[1],sys.argv[2])
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4104/experiment.py", line 74, in main
+    with pysam.TabixFile(str(compressed))as reader:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pysam/libctabix.pyx", line 348, in pysam.libctabix.TabixFile.__cinit__
+  File "pysam/libctabix.pyx", line 380, in pysam.libctabix.TabixFile._open
+OSError: index `/workspace/scratch/59970b1bf780/zs-native-stage-tmp/tabix4104.FvZr8O/input/intervals.bed.gz.tbi` not found
