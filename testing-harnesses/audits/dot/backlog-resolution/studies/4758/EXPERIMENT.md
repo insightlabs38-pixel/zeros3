@@ -1,0 +1,3 @@
+# Actual virtual numeric constant fixture
+
+Two original DuckDB 2.0.1 v1.5/v2.0 storage sources, 4,096 rows each. Real block-less numeric constants across Boolean, signed/unsigned 1/2/4/8-byte values, IEEE negative zero, HUGEINT, DECIMAL(12,2), all-null and mixed-null scalar with physical Roaring validity. Original producer JSON serialization initially hit Decimal values after producing valid database bytes; `recover.py` independently reopens exact original gzip hashes and preserves Decimal storage descriptions as strings; corrected producer JSON serialization now does the same. No original source replacement was needed.

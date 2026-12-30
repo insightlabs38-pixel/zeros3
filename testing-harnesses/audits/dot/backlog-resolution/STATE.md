@@ -6845,3 +6845,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1927Z: 4750/4751 original legacy physical extent all96 exact and native extracted0 total273 original physical extents; actual v2 explicit177 controls,196353 SQL visible validity bits. Full dependency queued. #954 fully qualified pending publication. No cumulative.
 
 - 2026-12-30T1931Z: 4752–4756 exact reference and native4755 extracted0 ten actual sources39 groups134 masks59078 physical deletes360760 visible rowids incl large 18+3-slot holdout all forms. Full exact4745-only conditional; publish evidence after1927 verified. No cumulative.
+
+- 2026-12-30T1935Z: #955 direct4596 all0 final63d88b12706a76e075317066957880d7aadf44be SHA98e4df853a481f83f58416c23b38f3b8738976b8a85ddb9a8e86e403f75324aa, actual68 selected ranges11 zero reads, CRC mismatch explicitly preserved/strict derived. 4598 eligible.
+
+- 2026-12-30T1935Z: 4757 actual six source full typed projection196545 SQL-visible rows92 selected intervals, ref0. 4758–4760 actual virtual constants30 descriptors4 nullable2 null-only native extracted0 conditional. Need Roaring validity sidecar; #955 fully qualified pending publish.

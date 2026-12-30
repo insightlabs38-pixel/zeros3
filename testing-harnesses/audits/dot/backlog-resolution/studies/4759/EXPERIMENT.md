@@ -1,0 +1,3 @@
+# Original virtual scalar semantic proof
+
+Follow original table and column metadata pointers and decode constant numeric min statistics according to their typed storage width; independent SQL min/max and non-null counts match raw words (including IEEE signed zero and scaled decimal). Actual 30 scalar virtual segments total, four nullable descriptors including two entirely null and two mixed null. Null-only does not manufacture a scalar value; mixed null requires its original validity sidecar (Roaring in this fixture). Pinned producer code `src/storage/compression/numeric_constant.cpp` blob `305d506c026032c7c4d291c11033d1c063bf9748` at v2.0.1. Native constant semantics independent of arbitrary SQL execution.

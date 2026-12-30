@@ -1,0 +1,3 @@
+# Native numeric metadata-only virtual scalar receipts
+
+Exact 4747-only dependency, no cumulative integration. Source-bound column numeric constant statistics are read from exact root data-pointer list, preserve scalar raw words, explicitly distinguish absent null-only values and nullable separate validity. Existing column geometry semantics unchanged; no fake physical extent. Actual 30 original constant descriptors/4 nullable/2 entirely-null match independently reopened SQL (signed/unsigned widths, huge/decimal, float32/64 negative zero). Extracted native normal passes; full owner conditional, mixed per-row validity remains separate.
