@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234691,7 +234691,7 @@
+ 		return bad("metadata size")
+ 	}
+ 	kind, e := one(f, 2, 0, false)
+-	if e != nil || kind != 0 && kind != 1 && kind != 2 && kind != 5 {
++	if e != nil || kind != 0 && kind != 1 && kind != 2 && kind != 4 && kind != 5 {
+ 		return bad("unsupported compression")
+ 	}
+ 	block, e := one(f, 3, 256<<10, false)
+@@ -234749,6 +234749,12 @@
+ 						return nil, cmp.Or(e, fmt.Errorf("ORC Snappy decoded length"))
+ 					}
+ 					p = q
++				} else if kind == 4 {
++					q, _, e := hcLz4z3Decode(p, -1, hcLz4z3Limits{MaxDecoded: int(block), MaxSeqs: int(block)/4 + 1})
++					if e != nil {
++						return nil, e
++					}
++					p = q
+ 				} else {
+ 					q, e := pqUnzstdCheck(p, int(block), nil, true)
+ 					if e != nil {
+@@ -235030,6 +235036,12 @@
+ 			q, e := pqUnsnappy(p, int(want), nil)
+ 			if e != nil || len(q) != int(want) {
+ 				return nil, cmp.Or(e, fmt.Errorf("ORC group Snappy decoded length"))
++			}
++			p = q
++		case 4:
++			q, _, e := hcLz4z3Decode(p, -1, hcLz4z3Limits{MaxDecoded: int(lim), MaxSeqs: int(lim)/4 + 1})
++			if e != nil {
++				return nil, e
+ 			}
+ 			p = q
+ 		case 5:
