@@ -1,6 +1,8 @@
 === RUN   TestUDIFReceipt4961
-    regression_test.go:24: actual public diagnostic mutations and forged receipt refused/isolated; selected stored source corruption returns no bytes, retained proof runs=13
---- PASS: TestUDIFReceipt4961 (0.03s)
+    regression_test.go:36: actual public diagnostic mutations and forged receipt refused/isolated; selected stored source corruption returns no bytes, retained proof runs=13
+--- PASS: TestUDIFReceipt4961 (0.04s)
+=== RUN   TestUDIFSourceSpan4961
+--- PASS: TestUDIFSourceSpan4961 (0.03s)
 === RUN   TestUDIFReaderAt4598
     stock_oracle_test.go:10: cache limit=0 physical=831984 decoded=155453952 hits=0 retained=0
     stock_oracle_test.go:10: cache limit=32768 physical=831906 decoded=155453440 hits=1 retained=18432
@@ -8,9 +10,9 @@
     stock_oracle_test.go:10: cache limit=1048576 physical=12108 decoded=2114560 hits=150 retained=1047552
     stock_oracle_test.go:10: cache limit=2097152 physical=6498 decoded=1084416 hits=153 retained=1084416
     stock_oracle_test.go:13: actual full virtual+128 selected+tail: no cache physical=831984 inflate=155453952; bounded cache physical=6498 inflate=1084416 hits=153 retained=1084416
---- PASS: TestUDIFReaderAt4598 (1.13s)
+--- PASS: TestUDIFReaderAt4598 (1.35s)
 === RUN   TestUDIFDirectory4596
     large_holdout_test.go:16: actual UDIF parts=7 runs=13 mismatch=1 selected=68 zero-read=11 physical=265747 derived strict control exact
---- PASS: TestUDIFDirectory4596 (0.83s)
+--- PASS: TestUDIFDirectory4596 (0.23s)
 PASS
-ok  	command-line-arguments	2.002s
+ok  	command-line-arguments	1.660s

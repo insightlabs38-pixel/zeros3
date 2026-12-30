@@ -17,4 +17,4 @@ python studies/4597/producer.py "$ZS4583_INPUT" "$ZS4597_INPUT" >"$w/control.jso
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";for n in 4596 4598;do patch --fuzz=0 -p1 <"/tmp/zs-resume/studies/$n/out/candidate.patch";done)
 blob=$(cat studies/4598/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
 python studies/4961/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/4961 '^TestUDIF(Directory4596|ReaderAt4598|Receipt4961)$' producer_guard235_test.go owner_helpers1467_test.go studies/4961/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/4961 '^TestUDIF(Directory4596|ReaderAt4598|Receipt4961|SourceSpan4961)$' producer_guard235_test.go owner_helpers1467_test.go studies/4961/out

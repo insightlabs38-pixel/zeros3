@@ -1,0 +1,16 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+type alias4961 struct{raw []byte;off,n int64;v byte;seen int}
+func(r *alias4961)ReadAt(p []byte,off int64)(int,error){n,e:=bytes.NewReader(r.raw).ReadAt(p,off);if off==r.off&&int64(len(p))==r.n&&n>=2{p[1]=r.v;r.seen++};return n,e}
+func TestHistoricalAlias4961(t *testing.T){
+ var q struct{Rows []struct{File,SourceSHA,VirtualSHA string}};p,e:=os.ReadFile("/tmp/zs-resume/studies/4589/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&q);e!=nil{t.Fatal(e)};x:=q.Rows[0]
+ raw,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4583_INPUT"),x.File));if e!=nil{t.Fatal(e)};id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);if e!=nil||len(b)!=32{t.Fatal(e)};return [32]byte(b)}
+ ctx:=context.Background();build:=func(r *alias4961)(*UDIFDirectory,error){return BuildUDIFDirectory(ctx,r,int64(len(raw)),id(x.SourceSHA),id(x.VirtualSHA),int64(len(raw)),8<<20,1<<20,1<<20,2<<20,100,1000,10000,32)}
+ d,e:=build(&alias4961{raw:raw,off:-1});if e!=nil{t.Fatal(e)};var coded UDIFRun;for _,r:=range d.Runs{if r.Type==0x80000005&&r.Stored>2&&r.Stored!=32768{coded=r;break}}
+ if coded.Stored==0{t.Fatal("actual zlib run")};cmf,flg:=raw[coded.Offset],raw[coded.Offset+1];h:=(flg&0x20)|((flg&0xc0)^0x40);h+=byte((31-int((uint16(cmf)<<8|uint16(h))%31))%31)
+ xraw:=bytes.Clone(raw[coded.Offset:coded.Offset+coded.Stored]);yraw:=bytes.Clone(xraw);yraw[1]=h;a,e:=udifDecode(xraw,coded.Type,coded.Bytes);if e!=nil{t.Fatal(e)};b,e:=udifDecode(yraw,coded.Type,coded.Bytes);if e!=nil||!bytes.Equal(a,b){t.Fatal("wire alias",e)}
+ alt:=&alias4961{raw:raw,off:coded.Offset,n:coded.Stored,v:h};forged,e:=build(alt);if e!=nil||forged==nil||alt.seen==0||forged.SourceSHA!=id(x.SourceSHA)||forged.VirtualSHA!=id(x.VirtualSHA){t.Fatal("stock discrepancy not reproduced",e)}
+ found:=false;for _,r:=range forged.Runs{if r.Logical==coded.Logical{found=r.StoredSHA==sha256.Sum256(yraw)&&r.StoredSHA!=sha256.Sum256(xraw)}};if !found{t.Fatal("stock stored receipt not redirected")}
+ if _,e=ReadUDIFRange(ctx,bytes.NewReader(raw),forged,coded.Logical,1,1,int64(len(raw)),d.VirtualBytes);e==nil{t.Fatal("stock erroneously read original bytes using stale parsed wire receipt")}
+ t.Logf("stock accepted original source/virtual SHA with different parsed stored wire on actual %d-byte zlib run (logical %d), later original range rejected",coded.Stored,coded.Bytes)
+}

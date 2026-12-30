@@ -7119,3 +7119,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Verified staging2325 3d5d3f09ee5768541a78f23411c9aa3ac02d81ed 8/8 identical,980 accepted. User/recovery updated actual23:17. Next publish4961 and native result if any.
 
 - Actual UTC23:18: #981 native4598 exact4596-only all0, actual original bounded run caching and128 concurrent selection, exact dependency replay. Pending publication after2328.
+
+- 4961 exact4598 native source materialization zero-fuzz0: pre-producer blob04ad8c111dd0e82e362f11bdaa35fb7923dbbce4 SHA52c03c77838cd62f45abb72f2bf7bb7b1a1463d8625acf02def10a4dda4d66a0; pending native gate.
+
+- Actual UTC23:20: real original UDIF two-observation mismatch reproduced in extracted stock4596 (valid zlib header alias, decoded exact, wrong stored proof despite expected source/virtual SHA), 4961 pending refinement binds all parsed bytes within complete expected source hash stream, new+prior exact extracted0, full native conditional.
+
+- 4961 streaming span binder also verified 32KiB crossing, adjacent/gapped/reverse span order and tail, wrong span/full digest and overlap refusal on1MiB+19 exact owner source; final extracted all0. Native materialization exact cf317902e99ea6557f76c3c66f4b671bfe34ccfc SHA7a1c075dddb60201df4d71342d3acdbae84130703fe0f36ea2bd2979bd18feab.
+
+- Verified staging2328 cdb35f9a814978c91ac24f1feaed2ff9aa37f7a3 17/17 identical,980 accepted. Verified staging2331 31d7d2ca5ea5b286ee7e236943b8913d7532248e 23/23 identical,981 accepted. Activity/recovery updated actual23:22. Next publish actual historical alternate-header discrepancy and new source-span binder correction.
