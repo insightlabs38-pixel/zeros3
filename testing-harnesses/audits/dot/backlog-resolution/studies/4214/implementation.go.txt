@@ -1,0 +1,18 @@
+// Reuse only call-local scratch. The original raw key bytes and independently
+// owned stored template wire remain unchanged.
+func exactKeySplitInto4214(k []byte,q *exactKeyNumeric) {
+ clear(q.literals);q.literals=q.literals[:0];q.values=q.values[:0];q.widths=q.widths[:0]
+ literal:=func(){clear(q.literals);q.literals=append(q.literals[:0],k);q.values=q.values[:0];q.widths=q.widths[:0]}
+ start:=0
+ for i:=0;i<len(k);{
+  if k[i]<'0'||k[i]>'9'{i++;continue}
+  j:=i;for j<len(k)&&k[j]>='0'&&k[j]<='9'{j++}
+  if j-i>18{literal();return}
+  v,e:=strconv.ParseInt(string(k[i:j]),10,64);if e!=nil{literal();return}
+  q.literals=append(q.literals,k[start:i]);q.values=append(q.values,v);q.widths=append(q.widths,j-i);start=j;i=j
+ }
+ q.literals=append(q.literals,k[start:])
+}
+func exactKeyTemplateWireInto4214(b []byte,a [][]byte)[]byte{
+ b=binary.AppendUvarint(b[:0],uint64(len(a)));for _,p:=range a{b=binary.AppendUvarint(b,uint64(len(p)));b=append(b,p...)};return b
+}

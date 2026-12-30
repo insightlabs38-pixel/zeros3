@@ -1,0 +1,7 @@
+=== RUN   TestBacklogExactKeyCodecAdmission4213
+    regression_test.go:196: actual actual-fastq-all pages=916 keys=327128 raw=14860692/8909390 wire=4826898/4465324 best=4465225 rawNS=[89967234 805944190] compressionNS=[680210977 711315783] policy=[{bytes:4465225 calls:1732 skips:100 regret:0 worst:0 ns:1183274923} {bytes:4469157 calls:917 skips:915 regret:3932 worst:1328 ns:710880296} {bytes:4469157 calls:916 skips:916 regret:3932 worst:1328 ns:710796990}]
+    regression_test.go:196: actual owner-go-identifiers pages=94 keys=23349 raw=1420432/1591821 wire=1280528/1266049 best=1225953 rawNS=[6406576 15654285] compressionNS=[20994674 31477110] policy=[{bytes:1226399 calls:183 skips:5 regret:446 worst:446 ns:50633970} {bytes:1250742 calls:133 skips:55 regret:24789 worst:2111 ns:34062670} {bytes:1280528 calls:94 skips:94 regret:54575 worst:10866 ns:20994674}]
+    regression_test.go:196: actual go-toolchain-source-paths pages=12 keys=12017 raw=187049/489098 wire=97702/149709 best=97702 rawNS=[744373 6631700] compressionNS=[4498184 6901401] policy=[{bytes:97702 calls:12 skips:12 regret:0 worst:0 ns:4498184} {bytes:97702 calls:12 skips:12 regret:0 worst:0 ns:4498184} {bytes:97702 calls:12 skips:12 regret:0 worst:0 ns:4498184}]
+--- PASS: TestBacklogExactKeyCodecAdmission4213 (5.31s)
+PASS
+ok  	command-line-arguments	5.320s
