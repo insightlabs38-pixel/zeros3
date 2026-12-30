@@ -1,0 +1,19 @@
+// PostgresFreeSpaceIndex is an in-process source-bound maximum receipt for
+// each bottom-level logical FSM span. It deliberately ignores potentially
+// stale inter-page summary nodes and derives maxima from verified leaf values.
+type PostgresFreeSpaceIndex struct{SourceSHA [32]byte;HeapPages,PhysicalBytes int64;Maxima []uint16}
+type PostgresFreeSpaceHit struct{Block uint32;Available uint16}
+type PostgresFreeSpaceSelection struct{Hits []PostgresFreeSpaceHit;SHA [32]byte;PhysicalBytes int64;ScannedSpans,SkippedSpans int}
+func BuildPostgresFreeSpaceIndex(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,heapPages,maxPhysical int64,maxSpans int)(*PostgresFreeSpaceIndex,error){
+ if ctx==nil||r==nil||d==nil||heapPages<0||heapPages>math.MaxUint32||maxSpans<0||maxPhysical<0||(heapPages+4068)/4069>int64(maxSpans){return nil,fmt.Errorf("PostgreSQL FSM index: identity or budget")}
+ if e:=ctx.Err();e!=nil{return nil,e};out:=&PostgresFreeSpaceIndex{SourceSHA:d.SourceSHA,HeapPages:heapPages,Maxima:make([]uint16,0,int((heapPages+4068)/4069))}
+ for off:=int64(0);off<heapPages;off+=4069{x,e:=ReadPostgresFreeSpaceRange(ctx,r,d,heapPages,off,min(4069,heapPages-off),maxPhysical-out.PhysicalBytes,8138);if e!=nil{return nil,e};var v uint16;for _,n:=range x.Available{v=max(v,n)};out.Maxima=append(out.Maxima,v);out.PhysicalBytes+=x.PhysicalBytes};return out,nil
+}
+func SelectPostgresFreeSpace(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresFreeSpaceIndex,off,n int64,minimum uint16,maxPhysical int64,maxResults int)(PostgresFreeSpaceSelection,error){
+ bad:=func(msg string)(PostgresFreeSpaceSelection,error){return PostgresFreeSpaceSelection{},fmt.Errorf("PostgreSQL FSM selection: %s",msg)}
+ if ctx==nil||r==nil||d==nil||a==nil||a.SourceSHA!=d.SourceSHA||a.HeapPages<0||a.HeapPages>math.MaxUint32||int64(len(a.Maxima))!=(a.HeapPages+4068)/4069||off<0||n<0||off>a.HeapPages||n>a.HeapPages-off||maxPhysical<0||maxResults<0{return bad("identity or budget")}
+ if e:=ctx.Err();e!=nil{return PostgresFreeSpaceSelection{},e};out:=PostgresFreeSpaceSelection{};hash:=sha256.New();var b [6]byte
+ for i:=int64(0);i<n;{if e:=ctx.Err();e!=nil{return PostgresFreeSpaceSelection{},e};logical,slot:=(off+i)/4069,(off+i)%4069;take:=min(n-i,4069-slot);if a.Maxima[logical]<minimum{out.SkippedSpans++;i+=take;continue};x,e:=ReadPostgresFreeSpaceRange(ctx,r,d,a.HeapPages,off+i,take,maxPhysical-out.PhysicalBytes,take*2);if e!=nil{return PostgresFreeSpaceSelection{},e};out.PhysicalBytes+=x.PhysicalBytes;out.ScannedSpans++
+  for j,v:=range x.Available{if v<minimum{continue};if len(out.Hits)>=maxResults{return bad("result budget")};hit:=PostgresFreeSpaceHit{Block:uint32(off+i+int64(j)),Available:v};out.Hits=append(out.Hits,hit);binary.LittleEndian.PutUint32(b[:4],hit.Block);binary.LittleEndian.PutUint16(b[4:],v);hash.Write(b[:])};i+=take
+ };copy(out.SHA[:],hash.Sum(nil));return out,nil
+}

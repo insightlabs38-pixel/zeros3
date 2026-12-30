@@ -6903,3 +6903,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T2040Z: 4816 actual owner envelope comparison test-only queued, native direct reference no production changes. 2036 published41fac0aa7087ad99fae709f8f1198b52dd6895a0 verification pending. #962 native4652 all0, next publish with4815/4816.
 
 - 2036 checkpoint verified41fac0aa7087ad99fae709f8f1198b52dd6895a0 84/84 branch identical,961 published; #962 ready.
+
+- 2026-12-30T2043Z: 4817–4819 actual five FSM sources,66578 exact SQL hints/native29 range extracted0, full conditional. 2040 snapshot still uploading. No cumulative.
+
+- 2026-12-30T2045Z: 4820/4821 exact native FSM threshold selection extracted0 and proof input counts; queue2045. 2040 publication ad6f276df5f49c0b3a4e1d86971747ff0704943b verification pending.
+
+- 2026-12-30T2047Z: verified2040 ad6f276df5f49c0b3a4e1d86971747ff0704943b 43/43 branch identical,962 accepted. Live4817–4824 actual FSM SELECT and control identity native extracted0; queue2047. No cumulative.

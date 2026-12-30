@@ -1,0 +1,19 @@
+// PostgresFreeSpaceRange returns the physical FSM's recorded free-space
+// categories under PostgreSQL 17's little-endian, 8-KiB, 64-bit page profile.
+// Hints are neither exact available space nor a safe allocator reservation.
+type PostgresFreeSpaceRange struct{Available []uint16; SHA [32]byte; PhysicalBytes int64; LeafPages,MissingPages,ZeroSlots int}
+func ReadPostgresFreeSpaceRange(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,heapPages,off,n,maxPhysical,maxOutput int64)(PostgresFreeSpaceRange,error){
+ bad:=func(msg string)(PostgresFreeSpaceRange,error){return PostgresFreeSpaceRange{},fmt.Errorf("PostgreSQL FSM: %s",msg)}
+ if ctx==nil||r==nil||d==nil||d.FirstBlock!=0||d.SourceBytes!=int64(len(d.Pages))*8192||heapPages<0||heapPages>math.MaxUint32||off<0||n<0||off>heapPages||n>heapPages-off||n>maxOutput/2||n>int64(math.MaxInt/2)||maxPhysical<0||maxOutput<0{return bad("identity or range budget")}
+ if e:=ctx.Err();e!=nil{return PostgresFreeSpaceRange{},e};out:=PostgresFreeSpaceRange{Available:make([]uint16,int(n))};hash:=sha256.New();var scratch [8192]byte
+ const slots int64=4069
+ for i:=int64(0);i<n;{
+  if e:=ctx.Err();e!=nil{return PostgresFreeSpaceRange{},e};logical,slot:=(off+i)/slots,(off+i)%slots;take:=min(n-i,slots-slot)
+  block:=logical+logical/slots+logical/(slots*slots)+2
+  if block>=int64(len(d.Pages)){out.MissingPages++;out.ZeroSlots+=int(take);clear(scratch[:take*2]);hash.Write(scratch[:take*2]);i+=take;continue}
+  p:=d.Pages[block];x,e:=ReadPostgresPageRange(ctx,r,d,block*8192,8192,maxPhysical-out.PhysicalBytes,8192);if e!=nil{return PostgresFreeSpaceRange{},e};out.LeafPages++;out.PhysicalBytes+=x.PhysicalBytes
+  if p.Zero{out.ZeroSlots+=int(take);clear(scratch[:take*2]);hash.Write(scratch[:take*2]);i+=take;continue}
+  if p.Lower!=24||p.Upper!=8192||p.Special!=8192{return bad("free-space fork geometry")}
+  for j:=int64(0);j<take;j++{cat:=x.Data[28+4095+slot+j];v:=uint16(cat)*32;if cat==255{v=8160};if v==0{out.ZeroSlots++};out.Available[i+j]=v;binary.LittleEndian.PutUint16(scratch[j*2:],v)};hash.Write(scratch[:take*2]);i+=take
+ };copy(out.SHA[:],hash.Sum(nil));return out,nil
+}

@@ -9703,3 +9703,9 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 - 4815 owner-native extracted prior-anchor storage/read cost grid on actual design and held ledger all0. Lambda2 design943512+27808 vs1492365+27808 record/manifest and cold255573 vs248172 (+3.0%); holdout1040908+52928 vs1485085+52928 cold233587 vs217348 (+7.5%). Lambda4 design975212 cold253659; holdout1204547 cold223307. Pareto result only; future actual XD envelope, lifecycle and wall-clock evidence.
 
 - 4816 actual full DF235 owner XD v1/extended and same-position nomination test-only source prepared; actual two genuine relation histories, every-third changed pair, replay through actual native parser/frame decoder and exact target digest. Full serial reference queued; no result or acceptance yet.
+
+- 4817–4819 actual original PG17 five source FSM snapshots including 11-page wide before/after vacuum and absent fork,66578 exact SQL pg_freespacemap hints29 native ranges327680 physical B. Independent original page checksum and local node maxima all exact; category255=8160 64-bit profile, actual 4069-slot boundary crossings. Exact4794-only extracted0; conditional full. Hints not allocation authority or exact free space.
+
+- 4820/4821 source-bound actual FSM leaf-span maximum and recorded-hint threshold selection,90 SQL-derived queries266787 exact pairs; 163840 proof B,950272 selected vs1376256 full (-31% physical after proof, -19.0% incl proof). Avoid stale upper hierarchy, no allocator authority. Exact4819-only extracted0, full conditional.
+
+- 4822–4824 actual two synthetic disposable PostgreSQL17 clusters initial/checkpoint originals four8192-byte pg_control, actual independent pg_controldata, exact system IDs/profile/checkpoint/redo/nextXID/CRC/full SHA. 1/8MiB WAL segments and checksums on/off. Both generated scratch clusters deleted; native receipt omits nonce. Direct DF235 extracted0 full pending, no complete backup/restore claim.

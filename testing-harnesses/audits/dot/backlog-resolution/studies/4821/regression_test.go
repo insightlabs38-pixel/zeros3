@@ -1,0 +1,8 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestPostgresFreeSpaceSelection4821(t *testing.T){
+ var m []struct{Stage,SourceSHA string;SourceBytes,HeapPages int64;Maxima []struct{Maximum uint16};Queries []struct{Offset,Count,Physical,FullPhysical int64;Minimum uint16;Hits int;SHA string}};p,e:=os.ReadFile("/tmp/zs-resume/studies/4820/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)}
+ ctx:=context.Background();var hits,queries int;var selected,full,proof int64;for _,a:=range m{p,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4817_ROOT"),a.Stage,"fsm.bin"));if e!=nil{t.Fatal(e)};h:=sha256.Sum256(p);if hex.EncodeToString(h[:])!=a.SourceSHA{t.Fatal("original source")};r:=bytes.NewReader(p);d,e:=BuildPostgresPageDirectory(ctx,r,a.SourceBytes,h,0,a.SourceBytes,100);if e!=nil{t.Fatal(e)};x,e:=BuildPostgresFreeSpaceIndex(ctx,r,d,a.HeapPages,a.SourceBytes,100);if e!=nil||len(x.Maxima)!=len(a.Maxima){t.Fatal(a.Stage,e)};proof+=x.PhysicalBytes;for j,v:=range x.Maxima{if v!=a.Maxima[j].Maximum{t.Fatal("leaf max")}}
+ for _,q:=range a.Queries{v,e:=SelectPostgresFreeSpace(ctx,r,d,x,q.Offset,q.Count,q.Minimum,q.Physical,q.Hits);if e!=nil||len(v.Hits)!=q.Hits||v.PhysicalBytes!=q.Physical||hex.EncodeToString(v.SHA[:])!=q.SHA{t.Fatal(a.Stage,q,len(v.Hits),v.PhysicalBytes,e)};hits+=len(v.Hits);queries++;selected+=v.PhysicalBytes;full+=q.FullPhysical}
+ };if hits!=266787||queries!=90||selected!=950272||full!=1376256{t.Fatal(hits,queries,selected,full)};t.Logf("actual SQL recorded FSM selection queries=%d hits=%d proof=%d selected/full=%d/%d",queries,hits,proof,selected,full)
+}

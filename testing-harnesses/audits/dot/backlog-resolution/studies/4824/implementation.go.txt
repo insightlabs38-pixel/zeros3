@@ -1,0 +1,19 @@
+// PostgresControlReceipt describes the physical PostgreSQL 17 control file
+// under the explicit little-endian, 64-bit, 8-KiB build profile. Its source
+// hash covers all 8192 bytes; the producer's control CRC covers bytes 0..287.
+// This is compatibility/checkpoint metadata, not proof of a complete backup.
+type PostgresControlReceipt struct {
+ SourceSHA [32]byte
+ System,Checkpoint,Redo,NextXID uint64
+ Version,Catalog,State,Timeline,PrevTimeline,NextOID,Align,Block,Relseg,WALBlock,WALSeg,Toast,Checksums,CRC uint32
+}
+func ReadPostgresControlReceipt(ctx context.Context,r io.ReaderAt,size int64,id [32]byte,maxPhysical int64)(PostgresControlReceipt,error){
+ bad:=func(msg string)(PostgresControlReceipt,error){return PostgresControlReceipt{},fmt.Errorf("PostgreSQL control: %s",msg)}
+ if ctx==nil||r==nil||size!=8192||size>maxPhysical||id==([32]byte{}){return bad("identity or budget")};if e:=ctx.Err();e!=nil{return PostgresControlReceipt{},e}
+ var p [8192]byte;n,e:=r.ReadAt(p[:],0);if e!=nil&&e!=io.EOF{return PostgresControlReceipt{},e};if n!=len(p)||sha256.Sum256(p[:])!=id{return bad("source identity")}
+ o:=binary.LittleEndian;u:=func(i int)uint32{return o.Uint32(p[i:])};q:=func(i int)uint64{return o.Uint64(p[i:])}
+ v:=PostgresControlReceipt{SourceSHA:id,System:q(0),Version:u(8),Catalog:u(12),State:u(16),Checkpoint:q(32),Redo:q(40),Timeline:u(48),PrevTimeline:u(52),NextXID:q(64),NextOID:u(72),Align:u(204),Block:u(216),Relseg:u(220),WALBlock:u(224),WALSeg:u(228),Toast:u(240),Checksums:u(252),CRC:u(288)}
+ if v.Version!=1700||v.Catalog!=202406281||v.Align!=8||v.Block!=8192||v.WALBlock!=8192||v.Relseg!=131072||math.Float64frombits(q(208))!=1234567.0||v.Toast!=1996||v.Checksums>1||v.System==0||v.State>6||v.Timeline==0||v.PrevTimeline==0||v.WALSeg<1<<20||v.WALSeg>1<<30||v.WALSeg&(v.WALSeg-1)!=0{return bad("unsupported build/profile")}
+ if crc32.Checksum(p[:288],crc32.MakeTable(crc32.Castagnoli))!=v.CRC{return bad("control checksum")}
+ return v,nil
+}
