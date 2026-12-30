@@ -1,0 +1,24 @@
+// Exact local monotone 8-cell quantization. Differences of signed int32
+// coordinates and seven times their range are representable in int64.
+func lasPointCell4229(x,lo,hi int32)uint {
+ if x<=lo||hi==lo{return 0};if x>=hi{return 7}
+ return uint((int64(x)-int64(lo))*7/(int64(hi)-int64(lo)))
+}
+func lasPointOccupancy4229(ctx context.Context,raw []byte,row int,g lasPointGroup)(bits [8]uint64,err error){
+ for at:=0;at<len(raw);at+=row{
+  if e:=ctx.Err();e!=nil{return bits,e};a:=lasPointCoordinates(raw[at:])
+  x,y,z:=lasPointCell4229(a[0],g.min[0],g.max[0]),lasPointCell4229(a[1],g.min[1],g.max[1]),lasPointCell4229(a[2],g.min[2],g.max[2])
+  bits[x]|=uint64(1)<<(y*8+z)
+ };return bits,nil
+}
+// Keep full exact min/max and exact row check. Occupancy only vetoes an
+// impossible group within this private, fully verified immutable source.
+func(v *LASPointIndex) lasPointGroupOverlap4229(i int,g lasPointGroup,q LASPointBox)bool{
+ if !lasPointGroupOverlap(g,q){return false};if v.occupancy==nil{return true}
+ var lo,hi [3]uint;for j:=range lo{lo[j]=lasPointCell4229(q.Min[j],g.min[j],g.max[j]);hi[j]=lasPointCell4229(q.Max[j],g.min[j],g.max[j])}
+ row:=(uint64(1)<<(hi[2]-lo[2]+1)-1)<<lo[2];var mask uint64
+ for y:=lo[1];y<=hi[1];y++{mask|=row<<(8*y)}
+ for x:=lo[0];x<=hi[0];x++{if v.occupancy[i][x]&mask!=0{return true}};return false
+}
+// OccupancyCharge returns exact fixed backing bytes, not allocator/RSS.
+func(v *LASPointIndex) OccupancyCharge()(int64,error){v.mu.RLock();defer v.mu.RUnlock();if v.closed{return 0,fmt.Errorf("LAS point index: closed")};return int64(len(v.occupancy))*64,nil}
