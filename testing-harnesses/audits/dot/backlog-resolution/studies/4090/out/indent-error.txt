@@ -1,0 +1,3 @@
+  File "/tmp/zs-resume/studies/4090/producer.py", line 38
+    roots=[(i,r['bytes'])for i,r in enumerate(rows)if 'base'not in r];assert any(i>0 and n>=8<<20 for i,n in roots),roots
+IndentationError: unexpected indent

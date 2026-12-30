@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeGitFrameRetention4083
+    regression_test.go:90: rep=0 clear=false events=52 maxLive=25165824 maxStale=25165824 maxCombined=25165824 staleSum=545259520 rootStale=[25165824 25165824] beforeHeap=3752208 rootHeap=[29011992 29013216]
+    regression_test.go:90: rep=0 clear=true events=52 maxLive=25165824 maxStale=0 maxCombined=25165824 staleSum=0 rootStale=[0 0] beforeHeap=3753272 rootHeap=[3768008 3847552]
+    regression_test.go:90: rep=1 clear=true events=52 maxLive=25165824 maxStale=0 maxCombined=25165824 staleSum=0 rootStale=[0 0] beforeHeap=3752672 rootHeap=[3768168 3847712]
+    regression_test.go:90: rep=1 clear=false events=52 maxLive=25165824 maxStale=25165824 maxCombined=25165824 staleSum=545259520 rootStale=[25165824 25165824] beforeHeap=3753432 rootHeap=[29012520 29013792]
+    regression_test.go:90: rep=2 clear=false events=52 maxLive=25165824 maxStale=25165824 maxCombined=25165824 staleSum=545259520 rootStale=[25165824 25165824] beforeHeap=3752880 rootHeap=[29012744 29013904]
+    regression_test.go:90: rep=2 clear=true events=52 maxLive=25165824 maxStale=0 maxCombined=25165824 staleSum=0 rootStale=[0 0] beforeHeap=3753704 rootHeap=[3768472 3848032]
+--- PASS: TestBacklogNativeGitFrameRetention4083 (6.38s)
+PASS

@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135865,6 +135865,7 @@
+ 		for len(stack) > 0 {
+ 			f := &stack[len(stack)-1]
+ 			if f.next >= len(f.kids) {
++				stack[len(stack)-1] = frame{}
+ 				stack = stack[:len(stack)-1]
+ 				continue
+ 			}
