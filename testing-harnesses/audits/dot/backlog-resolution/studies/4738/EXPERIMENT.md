@@ -1,0 +1,3 @@
+# Complete original simple DuckDB catalog holdout
+
+Independent original 4724 DICT_FSST and 4734 RLE databases contain no top-level index. Restore exact gzip sources (verify SHA against each source receipt), then run reference.py with their directory. Both catalog streams terminate after the two actual entries, with all 12 column names and types matching independent SQL catalog queries and row counts 8,192 and 100,003. This resolves the complete-catalog control for the supported grammar, not arbitrary DDL, table row-group metadata or SQL evaluation. The six indexed original sources remain explicitly partial at top-level index entry 4 (4737).

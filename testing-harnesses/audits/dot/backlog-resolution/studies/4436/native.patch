@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342299,3 +342299,52 @@
+  for at:=int64(0);at<size;{k:=min(size-at,int64(len(buf)));z:=buf[:int(k)];if e:=j2kPhysicalRead(ctx,v.source,z,start+at);e!=nil{return nil,e};h.Write(z);lo,hi:=max(at,off),min(at+k,off+n);if lo<hi{copy(out[lo-off:hi-off],z[lo-at:hi-at])};at+=k}
+  if j2kPhysicalDigest(h)!=digest{return fail("part identity")};return out,nil
+ }
++
++// JPEG2000PacketSpan is a physical packet framed by declared SOP/EPH
++// markers. Packet layer/resolution/codeblock semantics are not inferred.
++type JPEG2000PacketSpan struct{ Seq int; Offset,Length,HeaderOffset,HeaderBytes,BodyOffset,BodyBytes int64; SHA,HeaderSHA,BodySHA [32]byte }
++type JPEG2000PacketDirectory struct{ view *JPEG2000PhysicalView; packets []JPEG2000PacketSpan }
++// PacketDirectory streams one exact physical tile-part payload, requiring
++// explicitly declared SOP and EPH and no packed/overridden header grammar.
++// Marker boundaries, order and original body identity must all agree.
++func(v *JPEG2000PhysicalView) PacketDirectory(ctx context.Context,part,maxPackets int,maxProofBytes int64)(*JPEG2000PacketDirectory,error){
++ fail:=func(s string)(*JPEG2000PacketDirectory,error){return nil,fmt.Errorf("J2K packet: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ v.mu.RLock();defer v.mu.RUnlock();if v.closed||part<0||part>=len(v.stream.Parts)||maxPackets<=0||maxProofBytes<0{return fail("closed, part or budget")}
++ if v.stream.Coding.Style&6!=6{return fail("SOP/EPH not declared")}
++ for _,m:=range v.stream.Main{if m.Marker==0x60||m.Marker==0x61{return fail("packed global headers")}}
++ p:=v.stream.Parts[part];for _,m:=range p.Markers{if m.Marker==0x52||m.Marker==0x60||m.Marker==0x61{return fail("local header override")}}
++ if p.BodyBytes>maxProofBytes||p.BodyBytes>v.lim.VerifyBytes{return fail("body proof budget")}
++ br:=bufio.NewReaderSize(io.NewSectionReader(v.source,p.BodyOffset,p.BodyBytes),65536);whole:=sha256.New();at:=p.BodyOffset;end:=p.BodyOffset+p.BodyBytes
++ consume:=func(n int,hs ...hash.Hash)([6]byte,error){
++  var b [6]byte;if n<0||n>6||int64(n)>end-at{return b,io.ErrUnexpectedEOF};if at&4095==0{if e:=ctx.Err();e!=nil{return b,e}}
++  if _,e:=io.ReadFull(br,b[:n]);e!=nil{return b,e};whole.Write(b[:n]);for _,h:=range hs{h.Write(b[:n])};at+=int64(n);return b,nil
++ }
++ scan:=func(stop byte,packet,part hash.Hash,required bool)error{
++  for at<end{
++   if end-at>=2{a,e:=br.Peek(2);if e!=nil{return e};if a[0]==255{if a[1]==stop{return nil};if a[1]>=0x90{return fmt.Errorf("J2K packet: marker order")};if _,e=consume(2,packet,part);e!=nil{return e};continue}}
++   if _,e:=consume(1,packet,part);e!=nil{return e}
++  };if required{return fmt.Errorf("J2K packet: missing marker")};return nil
++ }
++ out:=&JPEG2000PacketDirectory{view:v};seq:=0
++ for at<end{
++  if len(out.packets)>=maxPackets{return fail("packet budget")};q:=JPEG2000PacketSpan{Seq:seq&65535,Offset:at};ph,hh,bh:=sha256.New(),sha256.New(),sha256.New()
++  a,e:=consume(6,ph);if e!=nil{return nil,e};if binary.BigEndian.Uint16(a[:2])!=0xff91||binary.BigEndian.Uint16(a[2:4])!=4||int(binary.BigEndian.Uint16(a[4:6]))!=q.Seq{return fail("SOP sequence")}
++  q.HeaderOffset=at;if e=scan(0x92,ph,hh,true);e!=nil{return nil,e};q.HeaderBytes=at-q.HeaderOffset;q.HeaderSHA=j2kPhysicalDigest(hh)
++  a,e=consume(2,ph);if e!=nil{return nil,e};if binary.BigEndian.Uint16(a[:2])!=0xff92{return fail("EPH")};q.BodyOffset=at
++  if e=scan(0x91,ph,bh,false);e!=nil{return nil,e};q.BodyBytes=at-q.BodyOffset;q.Length=at-q.Offset;q.BodySHA=j2kPhysicalDigest(bh);q.SHA=j2kPhysicalDigest(ph);out.packets=append(out.packets,q);seq++
++ }
++ if at!=end||j2kPhysicalDigest(whole)!=p.BodySHA{return fail("body identity")};return out,nil
++}
++func(d *JPEG2000PacketDirectory) Packets()[]JPEG2000PacketSpan{return append([]JPEG2000PacketSpan(nil),d.packets...)}
++// Read verifies the entire selected packet or body digest, returning only
++// requested bytes. Original physical packet directory remains immutable.
++func(d *JPEG2000PacketDirectory) Read(ctx context.Context,i int,body bool,off,n int64)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("J2K packet: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e};v:=d.view;v.mu.RLock();defer v.mu.RUnlock();if v.closed||i<0||i>=len(d.packets){return fail("closed or packet index")}
++ q:=d.packets[i];start,size,digest:=q.Offset,q.Length,q.SHA;if body{start,size,digest=q.BodyOffset,q.BodyBytes,q.BodySHA}
++ if off<0||n<0||off>size||n>size-off||n>v.lim.ReadBytes||size>v.lim.VerifyBytes{return fail("range budget")}
++ out:=make([]byte,int(n));buf:=make([]byte,65536);h:=sha256.New()
++ for at:=int64(0);at<size;{k:=min(size-at,int64(len(buf)));b:=buf[:int(k)];if e:=j2kPhysicalRead(ctx,v.source,b,start+at);e!=nil{return nil,e};h.Write(b);lo,hi:=max(at,off),min(at+k,off+n);if lo<hi{copy(out[lo-off:hi-off],b[lo-at:hi-at])};at+=k}
++ if j2kPhysicalDigest(h)!=digest{return fail("packet identity")};return out,nil
++}

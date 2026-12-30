@@ -1,0 +1,3 @@
+# Bounded source-bound native DuckDB metadata cursor
+
+Exact 4719-only dependency (not a cumulative patch). A cursor lazily walks allocated metadata slot chains with one current allocation block, bounded active-slot budget and physical reads checked against the existing immutable source and checksum proof. Actual 14 source pointers, 33,109 metadata payload bytes, 37-byte partial reads and independent full/prefix SHA, EOF and insufficient physical budget controls. Extracted native qualification passes; full owner qualification conditional on exact 4719. No arbitrary DDL parser or general SQL read claim.

@@ -1,0 +1,26 @@
+// DuckDBMetadataStream reads the original active, allocated metadata-slot chain
+// from a previously verified DuckDBPlainDirectory. Only one allocation block is
+// retained; every reread is checked against its exact source receipt.
+type DuckDBMetadataStream struct {
+ ctx context.Context; reader io.ReaderAt; dir *DuckDBPlainDirectory
+ ptr,off uint64; seen map[uint64]bool; allocation map[uint64]uint64
+ block uint64; buf []byte; slots,maxSlots int; remaining,physical int64
+ entered bool; failed error
+}
+func OpenDuckDBMetadataStream(ctx context.Context,r io.ReaderAt,d *DuckDBPlainDirectory,ptr,offset uint64,maxPhysical int64,maxSlots int)(*DuckDBMetadataStream,error){
+ if ctx==nil||r==nil||d==nil||d.SourceSHA==([32]byte{})||d.Active<0||d.Active>=len(d.Headers)||d.AllocationBytes<8||d.AllocationBytes>uint64(math.MaxInt)||d.SlotBytes<8||d.SlotBytes>(d.AllocationBytes-8)/64||offset<8||offset>d.SlotBytes||maxPhysical<0||maxSlots<=0||len(d.Metadata)>len(d.Blocks){return nil,fmt.Errorf("DuckDB metadata stream: invalid receipt or budget")}
+ m:=make(map[uint64]uint64,len(d.Metadata));for _,x:=range d.Metadata{if _,ok:=m[x.Block];ok{return nil,fmt.Errorf("DuckDB metadata stream: duplicate block")};m[x.Block]=x.FreeSlots}
+ return &DuckDBMetadataStream{ctx:ctx,reader:r,dir:d,ptr:ptr,off:offset,seen:make(map[uint64]bool),allocation:m,block:math.MaxUint64,maxSlots:maxSlots,remaining:maxPhysical},nil
+}
+func (s *DuckDBMetadataStream) PhysicalBytes()int64{return s.physical}
+func (s *DuckDBMetadataStream) enter()error{
+ if e:=s.ctx.Err();e!=nil{return e};if s.ptr==math.MaxUint64{return io.EOF};id,slot:=s.ptr&((uint64(1)<<56)-1),s.ptr>>56
+ bits,ok:=s.allocation[id];if !ok||slot>=64||bits&(uint64(1)<<slot)!=0||id>=s.dir.Headers[s.dir.Active].Count||id>=uint64(len(s.dir.Blocks))||s.seen[s.ptr]||s.slots>=s.maxSlots{return fmt.Errorf("DuckDB metadata stream: slot identity or budget")}
+ if s.block!=id{alloc:=s.dir.AllocationBytes;if s.dir.SourceBytes<12288||alloc>uint64(s.dir.SourceBytes-12288)||id>uint64(s.dir.SourceBytes-12288)/alloc-1||int64(alloc)>s.remaining{return fmt.Errorf("DuckDB metadata stream: physical extent or budget")};if s.buf==nil{s.buf=make([]byte,int(alloc))};at:=int64(12288+id*alloc);n,e:=s.reader.ReadAt(s.buf,at);if e!=nil&&e!=io.EOF{return e};if n!=len(s.buf){return io.ErrUnexpectedEOF};s.physical+=int64(alloc);s.remaining-=int64(alloc);b:=s.dir.Blocks[id];h,valid:=duckDBPlainChecksum(s.buf[8:]);if b.ID!=id||!b.ChecksumValid||!valid||h!=binary.LittleEndian.Uint64(s.buf)||sha256.Sum256(s.buf)!=b.SHA{return fmt.Errorf("DuckDB metadata stream: block identity")};s.block=id}
+ s.seen[s.ptr]=true;s.slots++;s.entered=true;return nil
+}
+func (s *DuckDBMetadataStream) Read(p []byte)(int,error){
+ n:=0;for n<len(p){if s.failed!=nil{return n,s.failed};if e:=s.ctx.Err();e!=nil{s.failed=e;return n,e};if !s.entered{if e:=s.enter();e!=nil{s.failed=e;return n,e}}
+  at:=8+(s.ptr>>56)*s.dir.SlotBytes;slot:=s.buf[at:at+s.dir.SlotBytes];if s.off==s.dir.SlotBytes{s.ptr=binary.LittleEndian.Uint64(slot);s.off=8;s.entered=false;continue};k:=copy(p[n:],slot[s.off:]);s.off+=uint64(k);n+=k
+ };return n,nil
+}

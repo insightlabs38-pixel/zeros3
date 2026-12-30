@@ -6823,3 +6823,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1907Z: #952 native4432 all0 exact4429-only final129e3b4ab939d514e4663305ba50ce7103c63935 SHAd9b0d9891ba92059fce0c20a3d809cd33c6d83e27f374f3687891249deb4eb0d, actual409 derivative receipts. 4434 eligible. Working DuckDB native metadata grammar exploration from pinned official source; no heuristic catalog claim. No cumulative.
 
 - 2026-12-30T1911Z: 1904 verified b07c00f502f4e89239f36dc8ff6295805d1c4747/33 branch identical. Actual 4737 catalog prefix independently verified six sources, explicit unsupported index. #952 fully qualified; publish proof next. No cumulative.
+
+- 2026-12-30T1913Z: 4738 two exact restored original simple no-index catalogs fully traversed and independently SQL-matched, reference0. Continue table statistics schema and explicit row-group pointers where source supports.
+
+- 2026-12-30T1916Z: 1912 verified 9826640a53daf423e2e474b55d2fee8b2f026bec/51 branch identical, #952 user informed19:14. 4738/4739/4740 reference all0, full original simple catalogs and actual typed stats/row-group/column segment geometry all external exact. Native metadata cursor and codec integration investigation next. No cumulative.
+
+- 2026-12-30T1917Z: #953 native4436 all0 finalb3789012b52d9f73f3f97cd6f542a995db8fa52b SHA9004b6b05d5a515dc6555c5f057a0e399a7be438d1b6589422fb9ebbce9107de, actual1392 SOP/EPH packet receipts. 4438 eligible. Next publish independent.
+
+- 2026-12-30T1917Z: native4741 exact4719-only metadata stream extracted0 14 actual streams33109 B; recovery queue updated conditional on 4719. #953 independent fully qualified, publish with 4738–4741.

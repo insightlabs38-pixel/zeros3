@@ -1,0 +1,8 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"io";"os";"path/filepath";"testing")
+func TestDuckDBMetadataStream4741(t *testing.T){
+ var m []struct{Profile,SourceSHA string;SourceBytes int64;Rows []struct{Pointer,Offset uint64;Length int;SHA,PrefixSHA string}}
+ v,e:=os.ReadFile("/tmp/zs-resume/studies/4741/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(v,&m);e!=nil{t.Fatal(e)}
+ var ranges,total int;ctx:=context.Background();for _,a:=range m{z,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4741_ROOT"),a.Profile));if e!=nil{t.Fatal(e)};d,e:=BuildDuckDBPlainDirectory(ctx,bytes.NewReader(z),a.SourceBytes,sha256.Sum256(z),a.SourceBytes,a.SourceBytes+4<<20,2<<20,1000,1000);if e!=nil{t.Fatal(a.Profile,e)};if hex.EncodeToString(d.SourceSHA[:])!=a.SourceSHA{t.Fatal("source")};for _,q:=range a.Rows{s,e:=OpenDuckDBMetadataStream(ctx,bytes.NewReader(z),d,q.Pointer,q.Offset,2<<20,1000);if e!=nil{t.Fatal(e)};b:=make([]byte,q.Length);for i:=0;i<len(b);{n:=min(37,len(b)-i);if _,e=io.ReadFull(s,b[i:i+n]);e!=nil{t.Fatal(a.Profile,q,e)};i+=n};h:=sha256.Sum256(b);p:=sha256.Sum256(b[:min(64,len(b))]);if hex.EncodeToString(h[:])!=q.SHA||hex.EncodeToString(p[:])!=q.PrefixSHA||s.PhysicalBytes()<int64(d.AllocationBytes){t.Fatal("metadata receipt")};tmp:=make([]byte,1);if n,e:=s.Read(tmp);n!=0||e!=io.EOF{t.Fatal("stream terminator",n,e)};s,e=OpenDuckDBMetadataStream(ctx,bytes.NewReader(z),d,q.Pointer,q.Offset,int64(d.AllocationBytes)-1,1000);if e!=nil{t.Fatal(e)};if n,e:=s.Read(tmp);n!=0||e==nil{t.Fatal("physical budget")};ranges++;total+=len(b)}
+ };if ranges!=14{t.Fatal(ranges)};t.Logf("actual original metadata streams=%d verified payload bytes=%d",ranges,total)
+}

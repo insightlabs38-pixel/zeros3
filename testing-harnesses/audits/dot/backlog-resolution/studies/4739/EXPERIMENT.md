@@ -1,0 +1,5 @@
+# Actual typed DuckDB column statistics and row-group pointers
+
+Read original checksummed table metadata slots identified by 4738. For 12 physical columns (including BIGINT, signed/unsigned narrower types, HUGEINT, float raw bits, and VARCHAR), parse explicit base stats, version-specific lengths, HLL2 register receipt, empty reservoir sample, raw row-group count, and row-group descriptors. Independently verify numeric min/max, null presence, string max/total UTF8 byte lengths, row totals and column counts against read-only external DuckDB SQL. Both tables have a single actual row group (8,192 and 100,003 rows); original signed float zero min/max raw words are retained. No claim for nonempty reservoir chunks, arbitrary nested storage paths, or SQL execution.
+
+Reproduce with `studies/4739/reference.py <exact-4738-restored-source-dir>` with DuckDB 2.0.1 installed. Source schema is pinned to upstream v2.0.1; relevant hashes in the adjoining source manifest. No production patch claimed yet.
