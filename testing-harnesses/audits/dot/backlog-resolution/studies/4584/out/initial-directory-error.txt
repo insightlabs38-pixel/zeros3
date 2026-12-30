@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4584/reference.py", line 21, in <module>
+    walk(v.get_root_directory(),'/');v.close();print(json.dumps(dict(fileSHA=q['sha'],rows=rows),separators=(',',':')))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4584/reference.py", line 10, in walk
+    mode=e.get_file_mode();row=dict(path=path,inode=e.identifier,parent=e.parent_identifier,mode=mode,size=e.size,extents=[e.get_extent(i) for i in range(e.number_of_extents)],xattrs=[])
+                                                                                                                                                          ^^^^^^^^^^^^^^^^^^^
+OSError: pyfshfs_file_entry_get_number_of_extents: unable to retrieve number of extents of the data. libfshfs_internal_file_entry_get_data_stream_from_fork_descriptor: unable to retrieve fork descriptor from directory entry. libfshfs_internal_file_entry_get_data_stream: unable to create data stream. libfshfs_file_entry_get_number_of_extents: unable to retrieve data stream.

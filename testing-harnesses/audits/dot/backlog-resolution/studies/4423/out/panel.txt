@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativePNGDeflateRecipe4423
+    regression_test.go:22: actual PNG alternate-scanning.grib-grid_png-order0.grib wire=19851 filtered=49932 exact native recipe=2305
+    regression_test.go:22: actual PNG regular_ll_msl.grib-grid_png-order0.grib wire=77244 filtered=130501 exact native recipe=4329
+    regression_test.go:22: actual PNG regular_gg_ml_g2.grib-grid_png-order0.grib wire=81082 filtered=102560 exact native recipe=1067
+    regression_test.go:22: actual PNG hpa_and_pa.grib-grid_png-order0.grib wire=7450 filtered=8029 exact native recipe=558
+    regression_test.go:22: actual PNG cfrzr_and_cprat.grib-grid_png-order0.grib wire=4008 filtered=12195 exact native recipe=735
+    regression_test.go:22: actual PNG regular_ll_wrong_increment.grib-grid_png-order0.grib wire=2329 filtered=8029 exact native recipe=752
+    regression_test.go:26: native exact PNG recipe reference=6 original PNG=191964 original IDAT=191382 source filtered=311246 recipe JSON=9746 recipe compressed=6105
+--- PASS: TestBacklogNativePNGDeflateRecipe4423 (0.89s)
+PASS

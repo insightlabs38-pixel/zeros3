@@ -1,0 +1,2 @@
+# Pinned original HFS sources and reference reader
+Four actual public dfVFS original images pinned at revision 3e38f3709e2389831ad9b3d75e81837c71460779, including original HFS+ raw, sparse image and zlib DMG plus classic HFS control. Exact Git blob and SHA-256 recorded. Pinned libfshfs 20260922 CPython 3.12 wheel from PyPI, extracted locally without modifying system environment. Primary HFS+ layout reference: https://developer.apple.com/library/archive/technotes/tn/tn1150.html. Original HFS+ is 4,153,344 bytes, classic HFS not claimed supported.

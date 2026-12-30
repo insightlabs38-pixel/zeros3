@@ -1,0 +1,31 @@
+// ntfsComposeReader is a bounded ReaderAt view of an already held immutable
+// native source; it does not resolve another path or access host files.
+type ntfsComposeReader struct{ctx context.Context;in *composeInput}
+func(r ntfsComposeReader)ReadAt(p []byte,off int64)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e};if off<0||off>r.in.size{return 0,fmt.Errorf("NTFS import: source offset")};n:=min(int64(len(p)),r.in.size-off);if n==0{if len(p)==0{return 0,nil};return 0,io.EOF};rd:=r.in.open(off,n);k,e:=io.ReadFull(rd,p[:n]);closeErr:=rd.Close();if e!=nil{return k,e};if closeErr!=nil{return k,closeErr};if n<int64(len(p)){return k,io.EOF};return k,nil
+}
+// NTFS native promotion is an explicit ordinary-data bundle, not an NTFS
+// mounted filesystem or a claim that every NTFS attribute was interpreted.
+// Named streams have their own native files rather than a size-limited xattr.
+type NTFSPromotionEntry struct{Path string;Inode,Parent uint64;Sequence uint16;Directory,Opaque bool;RecordSHA [32]byte}
+type NTFSPromotionStream struct{Inode uint64;Sequence uint16;Name,Path string;Bytes int64;SHA [32]byte;DataRecordSHA [32]byte}
+type NTFSPromotionManifest struct{Version int;SourceSHA [32]byte;SourceBytes int64;Entries []NTFSPromotionEntry;Streams []NTFSPromotionStream}
+func ntfsPromotionStreamPath(inode uint64,seq uint16,name string)string{return fmt.Sprintf("/streams/%d-%d/%x",inode,seq,sha256.Sum256([]byte(name)))}
+func(s *Store) FileTreeImportNTFSBundle(ctx context.Context,src ComposeSource,expected [32]byte,maxSource,maxMeta,maxLogical,pageBytes,maxIndexBlock int64,maxAttrs,maxRuns,maxDirs,maxNodes,maxEntries,maxDepth,maxIndexDepth,maxStreams,maxPages int)(*FileTreeRoot,error){
+ fail:=func(msg string)(*FileTreeRoot,error){return nil,fmt.Errorf("NTFS tree import: %s",msg)}
+ if src.Tree==""||src.Generation==0||src.Commitment==""||src.Path==""||src.Tar||src.Bucket!=""||src.Volume!=""||src.Snapshot!=""||expected==([32]byte{}){return fail("explicit immutable image source")}
+ defer s.beginOp()();defer s.maintTouch();x:=s.rootSources();defer x.held.close();in,e:=x.open(src);if e!=nil{return nil,e};reader:=ntfsComposeReader{ctx,in};tree,e:=BuildNTFSStreamCatalog(ctx,reader,in.size,expected,maxSource,maxMeta,maxLogical,pageBytes,maxIndexBlock,maxAttrs,maxRuns,maxDirs,maxNodes,maxEntries,maxDepth,maxIndexDepth,maxStreams,maxPages);if e!=nil{return nil,e}
+ w,e:=s.fileTreeNew();if e!=nil{return nil,e};defer w.Close();if e=w.Apply(&FileTreeOp{Op:"mkdir",Path:"/data"});e!=nil{return nil,e};if e=w.Apply(&FileTreeOp{Op:"mkdir",Path:"/streams"});e!=nil{return nil,e}
+ manifest:=NTFSPromotionManifest{Version:1,SourceSHA:expected,SourceBytes:in.size};type key struct{inode uint64;seq uint16};first:=map[key]string{};paths:=map[key][]string{};var order []key
+ for _,v:=range tree.Entries{if e:=ctx.Err();e!=nil{return nil,e};manifest.Entries=append(manifest.Entries,NTFSPromotionEntry{v.Path,v.Inode,v.Parent,v.Sequence,v.Directory,v.SpecialOpaque,v.RecordSHA});if v.SpecialOpaque{continue};p:="/data"+v.Path;if v.Directory{if e=w.Apply(&FileTreeOp{Op:"mkdir",Path:p});e!=nil{return nil,e};continue};k:=key{v.Inode,v.Sequence};paths[k]=append(paths[k],p);if first[k]==""{first[k]=p;order=append(order,k)}}
+ stored:=map[key]bool{};streamDirs:=map[key]bool{}
+ for i,v:=range tree.Physical.Streams{if e:=ctx.Err();e!=nil{return nil,e};k:=key{v.Selector.Inode,v.Sequence};p:=first[k];if p==""{return fail("stream namespace identity")};if v.Selector.Stream!=""{p=ntfsPromotionStreamPath(k.inode,k.seq,v.Selector.Stream);if !streamDirs[k]{if e=w.Apply(&FileTreeOp{Op:"mkdir",Path:fmt.Sprintf("/streams/%d-%d",k.inode,k.seq)});e!=nil{return nil,e};streamDirs[k]=true}}else{if stored[k]{return fail("duplicate default stream")};stored[k]=true}
+  h:=sha256.New();var resident []byte
+  for at:=int64(0);at<v.Size;{n:=min(int64(1<<20),v.Size-at);raw,e:=ReadNTFSSelectedRange(ctx,reader,tree.Physical,i,at,n,n,in.size);if e!=nil{return nil,e};h.Write(raw);if v.Resident{resident=append(resident,raw...)};at+=n}
+  var digest [32]byte;copy(digest[:],h.Sum(nil));if v.Resident{e=w.Apply(&FileTreeOp{Op:"put",Path:p,Data:resident})
+  }else{ranges:=make([]RootRange,0,len(v.Pages)+1);var at int64;for _,page:=range v.Pages{if page.Logical<at||page.Logical>v.Size||page.Bytes<=0||page.Bytes>v.Size-page.Logical||page.Offset<0||page.Offset>in.size||page.Bytes>in.size-page.Offset{return fail("stream physical range")};if page.Logical>at{ranges=append(ranges,RootRange{Zeros:page.Logical-at})};n:=page.Bytes;if len(ranges)>0{last:=&ranges[len(ranges)-1];if last.From!=nil&&last.Length!=nil&&last.Offset+*last.Length==page.Offset&&page.Logical==at{*last.Length+=n}else{ranges=append(ranges,RootRange{From:&src,Offset:page.Offset,Length:&n})}}else{ranges=append(ranges,RootRange{From:&src,Offset:page.Offset,Length:&n})};at=page.Logical+page.Bytes};if at<v.Size{ranges=append(ranges,RootRange{Zeros:v.Size-at})};e=w.Apply(&FileTreeOp{Op:"compose",Path:p,Ranges:ranges,SHA256:hex.EncodeToString(digest[:])})};if e!=nil{return nil,e}
+  manifest.Streams=append(manifest.Streams,NTFSPromotionStream{k.inode,k.seq,v.Selector.Stream,p,v.Size,digest,v.DataRecordSHA})
+ }
+ for _,k:=range order{ps:=paths[k];if !stored[k]{return fail("missing ordinary default stream")};for _,p:=range ps[1:]{if e=w.Apply(&FileTreeOp{Op:"link",Path:ps[0],To:p});e!=nil{return nil,e}}}
+ raw,e:=json.Marshal(manifest);if e!=nil{return nil,e};if e=w.Apply(&FileTreeOp{Op:"put",Path:"/catalog.json",Data:raw});e!=nil{return nil,e};if e:=ctx.Err();e!=nil{return nil,e};return w.Commit()
+}

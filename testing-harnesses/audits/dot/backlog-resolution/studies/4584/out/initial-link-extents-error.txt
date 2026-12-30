@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4584/reference.py", line 21, in <module>
+    walk(v.get_root_directory(),'/');v.close();print(json.dumps(dict(fileSHA=q['sha'],rows=rows),separators=(',',':')))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4584/reference.py", line 20, in walk
+    c=e.get_sub_file_entry(i);walk(c,path.rstrip('/')+'/'+c.name)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4584/reference.py", line 13, in walk
+    t=e.get_symbolic_link_target();raw=t.encode('utf-8') if isinstance(t,str) else t;row.update(targetBytes=len(raw),targetSHA=sha(raw))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: pyfshfs_file_entry_get_symbolic_link_target: unable to retrieve symbolic link target size. libfshfs_internal_file_entry_get_symbolic_link_data: invalid file entry - data stream value already set. libfshfs_file_entry_get_utf8_symbolic_link_target_size: unable to determine symbolic link data.

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4584/reference.py", line 21, in <module>
+    walk(v.get_root_directory(),'/');v.close();print(json.dumps(dict(fileSHA=q['sha'],rows=rows),separators=(',',':')))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4584/reference.py", line 20, in walk
+    c=e.get_sub_file_entry(i);walk(c,path.rstrip('/')+'/'+c.name)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4584/reference.py", line 11, in walk
+    if stat.S_ISREG(mode) or stat.S_ISLNK(mode):row.update(digest_read(e))
+                                                           ^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4584/reference.py", line 7, in digest_read
+    for off in range(0,n,65536):z=f.read_buffer_at_offset(min(65536,n-off),off);assert len(z)==min(65536,n-off);h.update(z)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: pyfshfs_file_entry_read_buffer_at_offset: unable to read data. libfshfs_file_entry_read_buffer_at_offset: invalid file entry - unsupported file mode not a regular file.
