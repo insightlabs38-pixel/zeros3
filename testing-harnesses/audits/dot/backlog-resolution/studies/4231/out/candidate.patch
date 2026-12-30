@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a91b41ce8ac72d1ce0cfee0ac067590ce3bc04e6f9b1b4cb70ddd328241b839b"
++const rgProducerSource = "f93a0a4a575b03998d22dbfa7b238542cffb71a6f3eabecd4a0912440cbee2c3"
+ 
+ // END rgProducerSource
+ 
+@@ -342271,3 +342271,65 @@
+  b:=make([]byte,q.PointBytes);if e:=lasPhysicalRead(v.source,b,q.PointOffset+int64(ordinal)*int64(q.PointBytes));e!=nil{return nil,e};if e:=ctx.Err();e!=nil{return nil,e};return b,nil
+ }
+ func(v *LASPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}
++
++// LASRawField describes exact little-endian bits from a standard physical
++// point format. Fields do not imply scaled units or an available wave packet.
++type LASRawField struct { Name, Kind string; Offset, Width int; Mask, Shift uint8 }
++func lasRawFields(f uint8,w int)[]LASRawField{
++ a:=make([]LASRawField,0,32)
++ add:=func(n string,o,k int,t string){a=append(a,LASRawField{Name:n,Kind:t,Offset:o,Width:k})}
++ bits:=func(n string,o int,m,s uint8){a=append(a,LASRawField{Name:n,Kind:"bits",Offset:o,Width:1,Mask:m,Shift:s})}
++ for i,n:=range []string{"X","Y","Z"}{add(n,i*4,4,"signed")};add("intensity",12,2,"unsigned")
++ wave:=-1
++ if f<=5{
++  bits("return_number",14,7,0);bits("number_of_returns",14,56,3);bits("scan_direction_flag",14,64,6);bits("edge_of_flight_line",14,128,7)
++  bits("classification",15,31,0);bits("synthetic",15,32,5);bits("key_point",15,64,6);bits("withheld",15,128,7)
++  add("scan_angle_rank",16,1,"signed");add("user_data",17,1,"unsigned");add("point_source_id",18,2,"unsigned")
++  if f==1||f==3||f==4||f==5{add("gps_time",20,8,"float_bits")}
++  if f==2||f==3||f==5{c:=28;if f==2{c=20};for j,n:=range []string{"red","green","blue"}{add(n,c+2*j,2,"unsigned")}}
++  if f==4{wave=28}else if f==5{wave=34}
++ }else{
++  bits("return_number",14,15,0);bits("number_of_returns",14,240,4)
++  for j,n:=range []string{"synthetic","key_point","withheld","overlap"}{bits(n,15,1<<j,uint8(j))}
++  bits("scanner_channel",15,48,4);bits("scan_direction_flag",15,64,6);bits("edge_of_flight_line",15,128,7)
++  add("classification",16,1,"unsigned");add("user_data",17,1,"unsigned");add("scan_angle",18,2,"signed");add("point_source_id",20,2,"unsigned");add("gps_time",22,8,"float_bits")
++  if f==7||f==8||f==10{for j,n:=range []string{"red","green","blue"}{add(n,30+2*j,2,"unsigned")}}
++  if f==8||f==10{add("nir",36,2,"unsigned")}
++  if f==9{wave=30}else if f==10{wave=38}
++ }
++ if wave>=0{add("wavepacket_index",wave,1,"unsigned");add("wavepacket_offset",wave+1,8,"unsigned");add("wavepacket_size",wave+9,4,"unsigned");for j,n:=range []string{"return_point_wave_location","x_t","y_t","z_t"}{add(n,wave+13+j*4,4,"float_bits")}}
++ end:=0;for _,d:=range a{end=max(end,d.Offset+d.Width)};if w>end{add("extra_raw",end,w-end,"opaque")}
++ return a
++}
++func(v *LASPhysicalView) RawFields()([]LASRawField,error){
++ v.mu.RLock();defer v.mu.RUnlock();if v.closed||v.layout.Compressed{return nil,fmt.Errorf("LAS raw fields: closed or compressed")}
++ return lasRawFields(v.layout.Format,v.layout.PointBytes),nil
++}
++type LASRawProjectionLimits struct { Rows, Fields int; ReadBytes, OutputBytes int64 }
++type LASRawColumn struct { Field LASRawField; Data []byte }
++// ProjectRawPoints preserves caller ordinal and column order (including
++// duplicates), shares each row read across the requested columns, and returns
++// exact raw primitive bits. Limits bound both input and retained output.
++func(v *LASPhysicalView) ProjectRawPoints(ctx context.Context,ordinals []uint64,names []string,l LASRawProjectionLimits)([]LASRawColumn,error){
++ v.mu.RLock();defer v.mu.RUnlock();q:=v.layout
++ fail:=func()([]LASRawColumn,error){return nil,fmt.Errorf("LAS raw fields: bounds, identity or unsupported field")}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if v.closed||q.Compressed||l.Rows<0||l.Fields<0||l.ReadBytes<0||l.OutputBytes<0||len(ordinals)>l.Rows||len(names)>l.Fields||len(names)==0||int64(len(ordinals))>l.ReadBytes/int64(q.PointBytes){return fail()}
++ fields:=lasRawFields(q.Format,q.PointBytes);var width int64
++ out:=make([]LASRawColumn,0,len(names))
++ for _,name:=range names{
++  found:=false;for _,d:=range fields{if d.Name==name{if int64(d.Width)>l.OutputBytes-width{return fail()};width+=int64(d.Width);out=append(out,LASRawColumn{Field:d});found=true;break}}
++  if !found{return fail()}
++ }
++ if len(ordinals)>0&&(width>l.OutputBytes/int64(len(ordinals))||width>int64(int(^uint(0)>>1))/int64(len(ordinals))){return fail()}
++ for _,i:=range ordinals{if i>=q.Points{return fail()}}
++ if len(ordinals)==0{return out,nil}
++ for i:=range out{out[i].Data=make([]byte,len(ordinals)*out[i].Field.Width)}
++ row:=make([]byte,q.PointBytes)
++ for j,i:=range ordinals{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  if e:=lasPhysicalRead(v.source,row,q.PointOffset+int64(i)*int64(q.PointBytes));e!=nil{return nil,e}
++  for k,c:=range out{d:=c.Field;dst:=out[k].Data[j*d.Width:(j+1)*d.Width];if d.Mask!=0{dst[0]=(row[d.Offset]&d.Mask)>>d.Shift}else{copy(dst,row[d.Offset:d.Offset+d.Width])}}
++ }
++ if e:=ctx.Err();e!=nil{return nil,e};return out,nil
++}

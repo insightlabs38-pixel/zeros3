@@ -1,0 +1,3 @@
+# Actual external DICOM whole-dataset deflate producer
+
+Primary DICOM PS3.5 A.5 https://dicom.nema.org/medical/Dicom/current/output/html/part05.html distinguishes the complete dataset deflate transfer syntax from per-frame deflate. Three external pydicom synthetic-metadata source-derived explicit-VR LE/deflated pairs using actual public test stored pixel bytes. Original logical dataset exact, excluding independent meta header, explicit raw RFC1951 stream and optional one trailing zero padding. Actual decoded sizes270,180242,1920242B, wire182,582,4032B; middle true odd deflate stream has one null pad. Raw dataset and full original file SHA independently exact; producer/replay0. No clinical metadata copied.

@@ -1,0 +1,3 @@
+# Exact direct native DICOM deflated dataset decoder
+
+Independent DF235 raw RFC1951 stream helper with caller-supplied expected original full decoded dataset size and SHA, explicit encoded/decoded bounds, chunked output, strict single stream end and exact optional zero padding only for odd deflate byte length. No original Part10 meta rewrite, no clinical pixel semantics. Three actual external pydicom standard sources2,100,754 exact original dataset bytes including legal padded case, original public noncanonical trailing source explicitly refused. Extracted0, extent/wrong SHA/truncation/tail/cap/cancel no-partial controls. Initial extracted unused import diagnostic retained/corrected. Native direct queued; no integration with physical4299 or generic archive fallback.

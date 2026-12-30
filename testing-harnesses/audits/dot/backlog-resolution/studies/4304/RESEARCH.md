@@ -1,0 +1,3 @@
+# Whole DICOM deflate reference and strict producer boundary
+
+Original public pydicom image_dfl.dcm native deflate stream decompresses to262682B and raw pixel source value matches independent pydicom; however the original 4303B encoded dataset contains eight nonzero trailing bytes after consumed raw deflate, rather than the one allowed zero padding byte. Preserve exact original source and opaque physical wire, do not silently accept as canonical exact deflate. No inference as to the trailing bytes' meaning. Three controlled actual externally emitted standard deflated datasets from4303 are exact independent raw dataset digests, both legal pad cases. Reference/replay0, no clinical pixel interpretation.

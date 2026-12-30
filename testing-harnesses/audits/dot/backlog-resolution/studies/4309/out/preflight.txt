@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeDICOMLarge4309
+    regression_test.go:31: actual large NEMA DICOM sources=12 bytes=37696246 elements=853 fragments=105 exact frames=6 encoded frame bytes=6691946
+--- PASS: TestBacklogNativeDICOMLarge4309 (0.77s)
+=== RUN   TestBacklogNativeDICOMPhysical4299
+    stock_oracle_test.go:60: actual DICOM verified=29 refused=5 opaque=1 top-level=1268 fragments=41 exact encoded frames=26
+--- PASS: TestBacklogNativeDICOMPhysical4299 (0.04s)
+PASS
+ok  	command-line-arguments	0.818s

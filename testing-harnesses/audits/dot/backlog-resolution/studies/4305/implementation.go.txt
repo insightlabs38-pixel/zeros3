@@ -1,0 +1,15 @@
+// Exact DICOM Deflated Explicit VR Little Endian dataset byte stream
+// (PS3.5 A.5). Only the bytes after Part 10 file meta belong here. The
+// original stream is preserved separately; output is the complete raw
+// explicit-VR little-endian dataset, not decoded medical/scientific pixels.
+func DecodeExactDICOMDeflatedDataset(ctx context.Context,wire []byte,decodedSize int64,expected [32]byte,maxBytes,maxWire int64)([]byte,error){
+ fail:=func(msg string)([]byte,error){return nil,fmt.Errorf("DICOM deflated dataset: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if len(wire)==0||len(wire)%2!=0||maxWire<=0||int64(len(wire))>maxWire||decodedSize<0||maxBytes<0||decodedSize>maxBytes||decodedSize>int64(math.MaxInt)||expected==([32]byte{}){return fail("bounds")}
+ source:=bytes.NewReader(wire);r:=flate.NewReader(source);defer r.Close();out:=make([]byte,int(decodedSize))
+ for at:=0;at<len(out);{if e:=ctx.Err();e!=nil{return nil,e};p:=out[at:min(len(out),at+65536)];if _,e:=io.ReadFull(r,p);e!=nil{return nil,e};at+=len(p)}
+ var extra [1]byte;if n,e:=r.Read(extra[:]);n!=0||e!=io.EOF{return fail("decoded extent or deflate stream")}
+ remain:=source.Len();consumed:=len(wire)-remain
+ if consumed%2==0&&remain!=0||consumed%2!=0&&(remain!=1||wire[len(wire)-1]!=0){return fail("noncanonical trailing bytes")}
+ if e:=ctx.Err();e!=nil{return nil,e};if sha256.Sum256(out)!=expected{return fail("independent dataset identity")};return out,nil
+}
