@@ -1,0 +1,2 @@
+# Exact4281-only native canonical PLIO encoder
+Native encode original raw mask pixels into exact expected wire identity under explicit raw/wire budgets. Preserve qualified legacy header choice; reject noncanonical wire identity, wrong source digest, unsupported domain. Compare every actual 603 source/control tile against original wire using accepted decoder and independent reference 4365. Native qualification pending; no default or dedup savings claim.

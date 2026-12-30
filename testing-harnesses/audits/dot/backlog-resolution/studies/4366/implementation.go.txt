@@ -1,0 +1,43 @@
+// EncodeExactFITSPLIO reconstructs canonical IRAF/CFITSIO line lists from
+// independently identified original big-endian mask values. A selected
+// historical header is reproduced only when its exact original digest agrees.
+// No lossy clipping, noncanonical instruction rewriting, or format guessing.
+func EncodeExactFITSPLIO(ctx context.Context, raw []byte, width int, legacy bool, rawSHA, wireSHA [32]byte, maxRaw, maxWire int64) ([]byte,error) {
+ fail:=func(msg string)([]byte,error){return nil,fmt.Errorf("FITS PLIO encode: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if (width!=1&&width!=2&&width!=4)||len(raw)==0||len(raw)%width!=0||maxRaw<=0||maxWire<=0||int64(len(raw))>maxRaw||rawSHA==([32]byte{})||wireSHA==([32]byte{})||sha256.Sum256(raw)!=rawSHA{return fail("input extent or identity")}
+ header:=7;if legacy{header=3}
+ if maxWire<int64(header*2){return fail("wire budget")}
+ out:=make([]byte,header*2)
+ push:=func(v int64)bool{if v<0||v>=32768||int64(len(out))>maxWire-2||len(out)>math.MaxInt-2{return false};out=append(out,byte(v>>8),byte(v));return true}
+ value:=func(i int)int64{p:=raw[i*width:];switch width{case 1:return int64(p[0]);case 2:return int64(binary.BigEndian.Uint16(p));default:return int64(binary.BigEndian.Uint32(p))}}
+ valid:=func(v int64)bool{return v>=0&&v<1<<24&&(width!=2||v<=32767)}
+ minRun:=func(a int64)int64{if a>4095{return 4095};return a}
+ count:=len(raw)/width;hi:=int64(1);zeros:=int64(0)
+ for i:=0;i<count;{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  v:=value(i);if !valid(v){return fail("mask domain")}
+  j:=i+1;for j<count&&value(j)==v{j++;if j&4095==0{if e:=ctx.Err();e!=nil{return nil,e}}}
+  n:=int64(j-i);i=j
+  if v==0{zeros+=n;continue}
+  d:=v-hi
+  if d!=0{
+   hi=v
+   if d>4095||d< -4095{if !push(4096+(v&4095))||!push(v>>12){return fail("wire budget")}}else{
+    op:=int64(8192);if d<0{op=12288;d=-d};if n==1&&zeros==0{op|=16384}
+    if !push(op+d){return fail("wire budget")};if n==1&&zeros==0{continue}
+   }
+  }
+  hadZeros:=zeros>0
+  for zeros>0{k:=minRun(zeros);if !push(k){return fail("wire budget")};zeros-=k}
+  if n==1&&hadZeros{p:=out[len(out)-2:];binary.BigEndian.PutUint16(p,binary.BigEndian.Uint16(p)+20481);continue}
+  for n>0{k:=minRun(n);if !push(16384+k){return fail("wire budget")};n-=k}
+ }
+ for zeros>0{k:=minRun(zeros);if !push(k){return fail("wire budget")};zeros-=k}
+ words:=int64(len(out)/2)
+ if legacy {if words>=32768{return fail("legacy extent")};binary.BigEndian.PutUint16(out[4:],uint16(words))}else{
+  if words>=1<<30{return fail("modern extent")};binary.BigEndian.PutUint16(out[2:],7);binary.BigEndian.PutUint16(out[4:],65436);binary.BigEndian.PutUint16(out[6:],uint16(words%32768));binary.BigEndian.PutUint16(out[8:],uint16(words/32768))
+ }
+ if e:=ctx.Err();e!=nil{return nil,e};if sha256.Sum256(out)!=wireSHA{return fail("original wire identity")}
+ return out,nil
+}
