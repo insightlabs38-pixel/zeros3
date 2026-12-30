@@ -1,0 +1,2 @@
+# Actual official external readback and precise inline disagreement
+Dump.f2fs readback of ten selected inode payloads (two images, five each), eight exact to source. Two extra_attr inline files have correct output length but a different digest; base profile, empty, large and direct-node controls exact. Preserve external digest beside source expected, not an unqualified external success. Independent original geometry distinguishes the offset in4568.

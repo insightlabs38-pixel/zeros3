@@ -1,0 +1,2 @@
+# Exact4569-only native F2FS ordinary directory tree
+Shared original checkpoint/NAT reader and inode CRC metadata; direct non-inline directory bitmap/slots, strict UTF8 names, exact file type and parent/dot proofs, preserve hardlink inode identity and inline symlink target digest without dereference. Actual two original volumes four dirs16 entries/four linked names/two link targets; all prior ten stream tests retained in extracted0. Full native conditional. Inline dentry, indirect directory and advanced checkpoint/NAT modes held. No cumulative.

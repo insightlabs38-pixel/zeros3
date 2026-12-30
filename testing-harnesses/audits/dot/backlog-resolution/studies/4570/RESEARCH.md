@@ -1,0 +1,2 @@
+# Independent actual original F2FS nested directory reference
+Both original producer filesystems, four physical directory blocks at actual NAT-selected inodes,16 ordinary names across roots/children, real linked inode aliases and symlink inline target digest without dereferencing. Exact directory bitmap, slot and dot-parent identities, current node ownership, consistent external fsck tree and source files. Repeat exact from retained original images.
