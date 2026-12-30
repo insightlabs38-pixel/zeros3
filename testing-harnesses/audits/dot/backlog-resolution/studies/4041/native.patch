@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234591,7 +234591,7 @@
+ // geometry. Unknown codecs/stream kinds are explicitly unsupported.
+ type ORCPhysicalDirectory struct {
+ 	FileBytes, MetadataOffset, FooterOffset, FooterBytes, PostscriptOffset int64
+-	Compression                                                            uint64
++	Compression, Calendar                                                  uint64
+ 	CompressionBlock                                                       int64
+ 	Rows                                                                   uint64
+ 	Types                                                                  int
+@@ -234686,6 +234686,10 @@
+ 	ml, e := one(f, 5, 0, false)
+ 	if e != nil || ml > uint64(out.PostscriptOffset-3)-fl {
+ 		return bad("metadata size")
++	}
++	stripeStats, e := one(f, 7, 0, false)
++	if e != nil || stripeStats != 0 {
++		return bad("unsupported separate stripe statistics")
+ 	}
+ 	kind, e := one(f, 2, 0, false)
+ 	if e != nil || kind != 0 && kind != 1 && kind != 5 {
+@@ -234773,9 +234777,9 @@
+ 	if e != nil || hlen != 3 || len(f[10]) != 0 {
+ 		return bad("unsupported footer")
+ 	}
+-	encStats, e := one(f, 11, 0, false)
+-	if e != nil || encStats != 0 {
+-		return bad("encrypted statistics")
++	out.Calendar, e = one(f, 11, 0, false)
++	if e != nil || out.Calendar > 2 {
++		return bad("unsupported calendar")
+ 	}
+ 	out.Rows, e = one(f, 6, 0, false)
+ 	if e != nil {
