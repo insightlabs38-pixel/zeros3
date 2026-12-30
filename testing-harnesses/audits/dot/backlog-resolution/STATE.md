@@ -6875,3 +6875,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T2004Z: #959 native4617 all0 finald6853a687c3e9f70f6cdd1f44c0e70c1f251a754 SHA78ca3119639ea9d3cb22378d4535bd97685ee700e124ae8e366b6f1f301495a6, actual171 selected UFS ranges. 4622 eligible. Native4788 duplicate ART extracted0, actual old bitmap leaf alloc264 B new40 B authoritative source profile distinguishes.
 
 - 2026-12-30T2005Z: 4786–4788 actual duplicate native row-list preflight0 340/94/5386, v1.5 padded bitmap leaf264 vs v2 40 validated. #959 native complete, publish next; queue conditional. No cumulative.
+
+- 2026-12-30T2007Z: 4789/4790 actual source signed range reference/native extracted0 all200/216439 ordered pairs, bounded node visits1972 vs3872732. Full conditional, queue updated. 2005 publication in flight.
+
+- 2026-12-30T2012Z: #960 native4633 all0 finald413fe0eaf835139013358620181ca8afc9c4964 SHAc8f5be2adec3f98c2940c7629242f9860bf5e40b5841f36da3f02f9d7707a9ce,actual19 metadata nodes and7 exact mirrors. 4635/4639/4645 eligible. PG17.12 actual own check-summed heap/index/TOAST source A/B/C produced with real standalone backend; 4793 exact869 physical pages22969 physical tuple/22946 visible SQL rows.
+
+- 2026-12-30T2014Z: PG original A/B/C checksum-enabled sources and real oracle all exact, native4794 extracted0 869/8/140; native4795 extracted0 22969 tuples2084 redirects704 dead890 unused2231 payloads, conditional full. #960 pending publish. Queue2014.

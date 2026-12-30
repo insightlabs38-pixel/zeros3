@@ -1,0 +1,3 @@
+# Native original signed integer ART range traversal
+
+Exact4788-only independent successor. Prefix-based signed key interval pruning and strictly ordered key/physical row-ID results; nested duplicate row-ID expansion only after exact matching key, and explicit inclusive/exclusive/unbounded endpoints. Source allocation identity, node/physical/result caps refuse instead of truncating. Actual 200 native range queries across ten original checkpoints,216,439 exact independently SQL-matched pairs; ten full scans visited203,828 nodes. Remaining190 bounded queries visited1,972 nodes compared with3,872,732 full-scan node visits, result-budget controls passed. Extracted native normal, full owner conditional, no storage-independent latency claim or arbitrary SQL planner.

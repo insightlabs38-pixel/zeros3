@@ -1,0 +1,3 @@
+# Direct native original PostgreSQL 17 physical page directory
+
+Independent DF235 stage. Verify immutable whole original source SHA and every nonzero 8-KiB page checksum; retain explicit physical zero pages and exact version/header geometry. Source-relative first block parameter includes the checksum block number. Selected spans read exact source pages and synthesize only already-proven zero pages, with separate physical/output budgets. Actual 869 original pages including eight zero pages and 140 selected ranges, all original page/metadata/raw digest receipts exact. Extracted native normal passes; full owner queued. No arbitrary PostgreSQL storage profile or MVCC/cluster restoral claim.

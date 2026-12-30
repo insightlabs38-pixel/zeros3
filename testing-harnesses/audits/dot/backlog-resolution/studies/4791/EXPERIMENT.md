@@ -1,0 +1,3 @@
+# Actual PostgreSQL producer acquisition
+
+Verified SHA-256 of the exact official Debian trixie PostgreSQL 17.12 server/client packages, extracted into owned workspace without root/system installation. PostgreSQL `initdb` with checksums and local no-locale UTF8 completed. Sandboxed Unix socket was denied, so use the documented standalone `postgres --single` backend exclusively on isolated owned scratch data; extension `pageinspect` loaded and SQL version verified. No access to third-party database or external listener. Primary documentation: PostgreSQL 17 pageinspect and official database page layout.
