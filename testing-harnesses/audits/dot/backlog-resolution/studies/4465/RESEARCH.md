@@ -1,0 +1,2 @@
+# Actual paged fixed-array sparse HDF5 controls
+Four modern source-derived HDF5 files, each8,192 logical chunk slots, 74 total physically allocated original chunks7,060B and32,694 absent logical slots. Two uniformly scattered cases initialize all eight data pages; two clustered cases initialize only pages0,2,7. Complete file byte reproducibility via disabled object tracking, original external chunk index and actual selected physical wire SHA; no synthesized missing records.

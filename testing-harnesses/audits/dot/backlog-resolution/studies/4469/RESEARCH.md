@@ -1,0 +1,2 @@
+# Exact modern HDF5 filtered B-tree2 independent parser
+Two original modern depth0 fixture variants and actual depth1/depth2 producers. Four exact files4,400 original physical stored chunk extents600,315B,73 used nodes across depths0/1/2. Validate BTHD checksum, capacity-derived child pointer widths, scaled coordinates, leaf/internal node checksums and every subtree record cardinality, actual original chunk wire SHA against HDF5 external records. No unchecked ordinal reconstruction or B+ tree assumption (internal records also authoritative).

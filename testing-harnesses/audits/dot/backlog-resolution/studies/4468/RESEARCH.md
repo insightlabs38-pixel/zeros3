@@ -1,0 +1,2 @@
+# Actual multilevel HDF5 modern filtered B-tree2 chunk controls
+Two actual source-derived modern HDF5 files with two unlimited dimensions, 256 and4,096 allocated chunks; externally reported B-tree2 type, depth1 and depth2 respectively, exact original stored addresses/masks and wire hashes. Physical producers use real weather code samples, deterministic no timestamp tracking, no synthetic guessed tree. Complete exact file replay independently proven.

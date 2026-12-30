@@ -1,0 +1,21 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestBacklogNativeHDF5Modern4467(t *testing.T){
+ ctx:=context.Background();must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}};id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);must(e);if len(b)!=32{t.Fatal("digest")};var a [32]byte;copy(a[:],b);return a};eq:=func(a,b []uint64)bool{return hdf5LegacyCoordinatesCompare(a,b)==0}
+ var files,chunks,wire,metadata,held int64
+ for _,arm:=range []struct{study,env string}{{"4464","ZS4463_INPUT"},{"4466","ZS4465_INPUT"}}{
+ var ref struct{Rows []struct{File,FileSHA string;Root,ObjectHeader,IndexAddr,MetadataBytes int64;IndexType byte;Pages,Bits int;InitializedPages []int;Shape,Maxdims,Chunk []uint64;Params []uint32;Chunks []struct{Coordinates []uint64;Offset,WireBytes int64;Mask uint32;WireSHA string}}}
+ b,e:=os.ReadFile("/tmp/zs-resume/studies/"+arm.study+"/out/result.json");must(e);must(json.Unmarshal(b,&ref))
+ for _,q:=range ref.Rows{b,e:=os.ReadFile(filepath.Join(os.Getenv(arm.env),q.File));must(e);wh:=id(q.FileSHA);r:=bytes.NewReader(b);d,e:=BuildHDF5ModernPhysicalDirectory(ctx,r,int64(len(b)),wh,"weather",int64(len(b)),1<<20,1<<20,100000,64,20000)
+  if q.IndexType==5{continue};if q.IndexType==4{if e==nil||d!=nil{t.Fatal("unqualified dynamic index")};held++;continue};must(e);p:=d.Physical
+  if d.IndexType!=q.IndexType||p.RootGroup!=q.Root||p.ObjectHeader!=q.ObjectHeader||int(p.ElementBytes)*8!=q.Bits||!eq(p.Shape,q.Shape)||!eq(d.MaxShape,q.Maxdims)||!eq(p.Chunk,q.Chunk)||len(p.FilterParameters)!=len(q.Params)||len(p.Chunks)!=len(q.Chunks){t.Fatal("directory",q.File)}
+  if q.IndexType==3&&d.IndexAddress!=q.IndexAddr{t.Fatal("array address")};if arm.study=="4466"&&(d.Pages!=q.Pages||d.InitializedPages!=len(q.InitializedPages)||d.IndexMetadataBytes!=q.MetadataBytes){t.Fatal("paged physical proof",q.File,d.Pages,d.InitializedPages,d.IndexMetadataBytes,q.MetadataBytes)}
+  for i,x:=range q.Params{if p.FilterParameters[i]!=x{t.Fatal("params")}}
+  for i,c:=range q.Chunks{x:=p.Chunks[i];if !eq(x.Coordinates,c.Coordinates)||x.Offset!=c.Offset||x.Bytes!=c.WireBytes||x.FilterMask!=c.Mask||x.SHA!=id(c.WireSHA){t.Fatal("physical extent",q.File,i)};z,e:=ReadHDF5ModernChunkCoordinates(ctx,r,d,c.Coordinates,c.WireBytes);must(e);if !bytes.Equal(z,b[c.Offset:c.Offset+c.WireBytes]){t.Fatal("stored payload")};chunks++;wire+=c.WireBytes}
+  if q.IndexType==3&&arm.study=="4466"{if a,e:=BuildHDF5ModernPhysicalDirectory(ctx,r,int64(len(b)),wh,"weather",int64(len(b)),1<<20,1<<20,100000,q.Pages-1,20000);e==nil||a!=nil{t.Fatal("page budget")};if a,e:=BuildHDF5ModernPhysicalDirectory(ctx,r,int64(len(b)),wh,"weather",int64(len(b)),p.MetadataBytes-1,1<<20,100000,64,20000);e==nil||a!=nil{t.Fatal("metadata budget")}}
+  if files==0{bad:=append([]byte(nil),b...);bad[44]^=1;if a,e:=BuildHDF5ModernPhysicalDirectory(ctx,bytes.NewReader(bad),int64(len(bad)),sha256.Sum256(bad),"weather",int64(len(bad)),1<<20,1<<20,100000,64,20000);e==nil||a!=nil{t.Fatal("superblock checksum")};c:=q.Chunks[0];bad=append([]byte(nil),b...);bad[c.Offset]^=1;if a,e:=ReadHDF5ModernChunkCoordinates(ctx,bytes.NewReader(bad),d,c.Coordinates,c.WireBytes);e==nil||a!=nil{t.Fatal("selected proof")}}
+  files++;metadata+=p.MetadataBytes
+ }}
+ if files!=12||chunks!=510||wire!=89366||held!=2{t.Fatal("inventory",files,chunks,wire,held)}
+ t.Logf("modern exact files=%d stored chunks=%d original bytes=%d metadata logical bytes=%d held dynamic files=%d",files,chunks,wire,metadata,held)
+}

@@ -1,0 +1,16 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestBacklogNativeHDF5BTree2_4470(t *testing.T){
+ ctx:=context.Background();must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}};id:=func(s string)[32]byte{b,e:=hex.DecodeString(s);must(e);if len(b)!=32{t.Fatal("digest")};var a [32]byte;copy(a[:],b);return a}
+ var panel struct{Rows []struct{File,FileSHA string;SourceStudy,Depth int;MetadataBytes int64;Nodes []json.RawMessage;Chunks []struct{Coordinates []uint64;Offset,WireBytes int64;Mask uint32;WireSHA string}}}
+ b,e:=os.ReadFile("/tmp/zs-resume/studies/4469/out/result.json");must(e);must(json.Unmarshal(b,&panel));var files,nodes,chunks,wire int64;maxDepth:=0
+ for _,q:=range panel.Rows{env:="ZS4463_INPUT";if q.SourceStudy==4468{env="ZS4468_INPUT"};b,e:=os.ReadFile(filepath.Join(os.Getenv(env),q.File));must(e);wh:=id(q.FileSHA);r:=bytes.NewReader(b);d,e:=BuildHDF5ModernPhysicalDirectory(ctx,r,int64(len(b)),wh,"weather",int64(len(b)),1<<20,1<<20,100000,1000,20000);must(e);p:=d.Physical
+  if d.IndexType!=5||p.TreeNodes!=len(q.Nodes)||len(p.Chunks)!=len(q.Chunks)||d.IndexMetadataBytes!=q.MetadataBytes{t.Fatal("tree geometry",q.File,p.TreeNodes,len(q.Nodes),d.IndexMetadataBytes,q.MetadataBytes)}
+  for i,c:=range q.Chunks{x:=p.Chunks[i];if hdf5LegacyCoordinatesCompare(x.Coordinates,c.Coordinates)!=0||x.Offset!=c.Offset||x.Bytes!=c.WireBytes||x.FilterMask!=c.Mask||x.SHA!=id(c.WireSHA){t.Fatal("physical record",q.File,i)};z,e:=ReadHDF5ModernChunkCoordinates(ctx,r,d,c.Coordinates,c.WireBytes);must(e);if !bytes.Equal(z,b[c.Offset:c.Offset+c.WireBytes]){t.Fatal("stored chunk")};chunks++;wire+=c.WireBytes}
+  if q.Depth>0{if a,e:=BuildHDF5ModernPhysicalDirectory(ctx,r,int64(len(b)),wh,"weather",int64(len(b)),1<<20,1<<20,100000,len(q.Nodes)-1,20000);e==nil||a!=nil{t.Fatal("node budget")};if a,e:=BuildHDF5ModernPhysicalDirectory(ctx,r,int64(len(b)),wh,"weather",int64(len(b)),1<<20,1<<20,100000,1000,len(q.Chunks)-1);e==nil||a!=nil{t.Fatal("record budget")}}
+  if files==0{bad:=append([]byte(nil),b...);bad[d.IndexAddress+34]^=1;if a,e:=BuildHDF5ModernPhysicalDirectory(ctx,bytes.NewReader(bad),int64(len(bad)),sha256.Sum256(bad),"weather",int64(len(bad)),1<<20,1<<20,100000,1000,20000);e==nil||a!=nil{t.Fatal("index checksum")}}
+  files++;nodes+=int64(len(q.Nodes));maxDepth=max(maxDepth,q.Depth)
+ }
+ if files!=4||nodes!=73||chunks!=4400||maxDepth!=2{t.Fatal("inventory",files,nodes,chunks,maxDepth)}
+ t.Logf("exact modern B-tree2 files=%d nodes=%d depth=%d chunks=%d original payload=%d",files,nodes,maxDepth,chunks,wire)
+}

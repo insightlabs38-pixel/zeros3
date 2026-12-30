@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4469/reference.py", line 9, in <module>
+    b=(root/q['file']).read_bytes();assert sha(b)==q['fileSHA'];meta=parse(b);a=meta['indexAddr'];assert b[a:a+6]==b'BTHD\0\x0b';assert lookup3(b[a:a+34])==int.from_bytes(b[a+34:a+38],'little')
+                                                                     ^^^^^^^^
+  File "<string>", line 32, in parse
+NameError: name 'itertools' is not defined. Did you forget to import 'itertools'?

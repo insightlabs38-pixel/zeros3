@@ -1,0 +1,2 @@
+# Exact paged fixed HDF5 metadata interpretation
+Independent fixed-array header/data bitmap and per-initialized-page checksum proof across four actual large sparse files. 8 pages per file; all-pages metadata122,959B, clustered initialized-page-only metadata46,139B, avoiding five stored but uninitialized data pages and32,694 speculative chunk accesses. Exact 74 physical original records and seven thousand source bytes, no claiming uninitialized bytes form logical records. Byte counts are index metadata logical reads, not disk benchmark.
