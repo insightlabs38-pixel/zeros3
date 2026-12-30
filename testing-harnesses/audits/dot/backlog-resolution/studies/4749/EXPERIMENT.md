@@ -1,0 +1,3 @@
+# Native metadata-selected DuckDB physical segment reader
+
+Exact 4747-only dependency, no consolidation. Sequential query-local one-block cache checks the allocation block against prior immutable original source receipt and checksum. Returns independent byte copies, rejects unstored and absent-size legacy entries, separately bounds physical input and selected output. Actual extracted native proof: 177 segments and 333 explicit nonphysical/absent-size refusals across eight original sources, full selected bytes and hashes exact. Physical reads 21,823,488 -> 10,878,976 B after upfront directory proof, selected 3,680,912 B. Full owner qualification conditional; no default or cross-source caching claim.

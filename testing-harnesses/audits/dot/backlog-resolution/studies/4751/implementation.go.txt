@@ -1,0 +1,20 @@
+// ReadResolvedSegment retains exact serialized sizes when available and allows
+// bounded codec-specific derivation on the original qualified v1.5 profile.
+// The boolean distinguishes a derived old-format extent from a serialized one.
+func (s *DuckDBPhysicalSegmentReader) ReadResolvedSegment(c *DuckDBColumnGeometry,t DuckDBCatalogType,path []int,segment int)([]byte,bool,error){
+ bad:=func(msg string)([]byte,bool,error){return nil,false,fmt.Errorf("DuckDB resolved segment: %s",msg)};if e:=s.ctx.Err();e!=nil{return nil,false,e};if c==nil||c.SourceSHA!=s.d.SourceSHA||len(path)>32{return bad("column identity")};root:=c;for _,j:=range path{if j<0||j>=len(c.Children){return bad("child identity")};c=&c.Children[j];if j==0{t=DuckDBCatalogType{ID:53}}else if t.ID==101&&j==1&&t.Child!=nil{t=*t.Child}else if t.ID==100&&j-1<len(t.Children){t=t.Children[j-1].Type}else{return bad("child type")}}
+ if segment<0||segment>=len(c.Segments){return bad("ordinal")};v:=c.Segments[segment];if v.HasByteSize{b,e:=s.ReadSegment(root,path,segment);return b,false,e};if v.Block<0||s.d.Headers[s.d.Active].Storage!=7{return bad("no qualified legacy extent")};alloc:=s.d.AllocationBytes;if v.Offset>alloc-8{return bad("offset")};if e:=s.loadBlock(uint64(v.Block));e!=nil{return nil,false,e};p:=s.buf[8+v.Offset:];n,e:=duckDBLegacyPhysicalExtent(p,v,t);if e!=nil{return nil,false,e};if int64(n)>s.remainingOutput{return bad("output budget")};b:=append([]byte(nil),p[:n]...);s.output+=int64(n);s.remainingOutput-=int64(n);return b,true,nil
+}
+func duckDBLegacyPhysicalExtent(p []byte,v DuckDBColumnSegmentGeometry,t DuckDBCatalogType)(int,error){
+ bad:=func()(int,error){return 0,fmt.Errorf("DuckDB legacy extent: codec geometry")};limit:=uint64(len(p));n:=v.Count;if n==0{return bad()};end:=uint64(0);o:=binary.LittleEndian
+ ceil:=func(a,b uint64)uint64{if a==0{return 0};return 1+(a-1)/b};align:=func(a uint64)uint64{return (a+7)&^uint64(7)}
+ switch v.Codec{
+ case 6:if len(p)<8{return bad()};end=o.Uint64(p);if ceil(n,2048)>(limit-8)/4||end<8+4*ceil(n,2048){return bad()}
+ case 10,11:if len(p)<4{return bad()};end=uint64(o.Uint32(p));if ceil(n,1024)>(limit-4)/4||end<4+4*ceil(n,1024){return bad()}
+ case 15:if len(p)<16{return bad()};ds,dc,ss:=uint64(o.Uint32(p)),uint64(o.Uint32(p[4:])),uint64(o.Uint32(p[12:]));mode,lw,iw:=p[8],uint64(p[9]),uint64(p[10]);if dc==0||mode>2||lw>32||iw>32||ds>limit||ss>limit{return bad()};lg,ig:=ceil(dc,32),ceil(n,32);if (lw>0&&lg>limit/(4*lw))||(iw>0&&ig>limit/(4*iw)){return bad()};end=align(align(align(16+ds)+ss)+lg*4*lw)+ig*4*iw
+ case 3:if len(p)<8{return bad()};width:=uint64(0);switch t.ID{case 10,11,28:width=1;case 12,29:width=2;case 13,22,30:width=4;case 14,23,31:width=8;case 50:width=16;case 21:if t.Precision<=4{width=2}else if t.Precision<=9{width=4}else if t.Precision<=18{width=8}else if t.Precision<=38{width=16}}
+  co:=o.Uint64(p);if width==0||co<8||co>limit||co%8!=0{return bad()};pos,i:=uint64(0),uint64(0);for pos<n{if i>=(co-8)/width||i>=(limit-co)/2{return bad()};count:=uint64(o.Uint16(p[co+2*i:]));if count>n-pos{return bad()};pos+=count;i++};end=co+2*i
+ case 1:if t.ID!=53||ceil(n,64)>limit/8{return bad()};end=ceil(n,64)*8
+ default:return bad()}
+ if end==0||end>limit{return bad()};return int(end),nil
+}

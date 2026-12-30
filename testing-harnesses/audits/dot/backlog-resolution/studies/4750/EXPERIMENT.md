@@ -1,0 +1,3 @@
+# Exact older DuckDB segment geometry without serialized size
+
+For six original v1.5/v2.0 indexed datasets and two simple original sources, derive extents only from validated known codec framing and source-derived per-column metadata. 96 old physical extents (56 bitpacking, 13 DICT_FSST, 11 ALPRD, eight RLE, eight validity), 1,202,252 bytes. All 177 explicitly sized new-version segment controls match derived lengths exactly. Independently check 196,353 visible SQL validity bits using original row IDs; deleted rows are not incorrectly reclassified. Other codec payloads retain prior direct semantic reference coverage; no claim for arbitrary legacy codecs. No physical extent for block -1.

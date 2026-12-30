@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "76d96b0fd6559e9da22ccfc7914438ecb0304043215fa442270b06dbf6b52fe3"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,23 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// AppleSparseDirectory is a source-authenticated single-header sparseimage
++// v3 band map. Virtual missing bands remain zeros without scanning their
++// logical size. Original band order and per-page physical proofs are retained.
++type AppleSparseBand struct{Index uint32;Logical,Offset,Bytes int64;SHA [32]byte}
++type AppleSparsePage struct{Logical,Offset,Bytes int64;SHA [32]byte}
++type AppleSparseDirectory struct{SourceSHA,HeaderSHA [32]byte;SourceBytes,VirtualBytes,BandBytes,MetadataBytes int64;Bands []AppleSparseBand;Pages []AppleSparsePage}
++type appleSparseReader struct{ctx context.Context;r io.ReaderAt;size,budget,read int64}
++func(a *appleSparseReader)at(off,n int64)([]byte,error){if e:=a.ctx.Err();e!=nil{return nil,e};if off<0||n<0||off>a.size||n>a.size-off||n>a.budget-a.read||n>int64(math.MaxInt){return nil,fmt.Errorf("Apple sparse: extent or budget")};z:=make([]byte,n);k,e:=a.r.ReadAt(z,off);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(z){return nil,io.ErrUnexpectedEOF};a.read+=n;return z,nil}
++func appleSparseDigest(ctx context.Context,r io.ReaderAt,size int64)([32]byte,error){var out [32]byte;h:=sha256.New();b:=make([]byte,32768);for at:=int64(0);at<size;{if e:=ctx.Err();e!=nil{return out,e};z:=b[:min(int64(len(b)),size-at)];n,e:=r.ReadAt(z,at);if e!=nil&&e!=io.EOF{return out,e};if n!=len(z){return out,io.ErrUnexpectedEOF};h.Write(z);at+=int64(n)};copy(out[:],h.Sum(nil));return out,nil}
++func BuildAppleSparseDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxVirtual,maxMeta,pageBytes int64,maxBands,maxPages int)(*AppleSparseDirectory,error){
++ fail:=func(s string)(*AppleSparseDirectory,error){return nil,fmt.Errorf("Apple sparse: %s",s)}
++ if size<4096||size>maxSource||maxVirtual<=0||maxMeta<4096||pageBytes<=0||pageBytes>int64(math.MaxInt)||maxBands<=0||maxPages<=0||expected==([32]byte{}){return fail("source or budget")};proof,e:=appleSparseDigest(ctx,r,size);if e!=nil{return nil,e};if proof!=expected{return fail("source proof")};a:=&appleSparseReader{ctx,r,size,maxMeta,0};h,e:=a.at(0,4096);if e!=nil{return nil,e};u:=binary.BigEndian.Uint32;band,sizeVirtual:=int64(u(h[8:]))*512,int64(u(h[16:]))*512;if string(h[:4])!="sprs"||u(h[4:])!=3||u(h[12:])!=1||u(h[32:])!=u(h[16:])||band<=0||sizeVirtual<=0||sizeVirtual>maxVirtual||(size-4096)%band!=0{return fail("single-header geometry")};for _,p:=range [][]byte{h[20:32],h[36:64]}{for _,b:=range p{if b!=0{return fail("continuation or unsupported header")}}};slots:=1+(sizeVirtual-1)/band;count:=(size-4096)/band;if slots>int64((len(h)-64)/4)||count>slots||count>int64(maxBands){return fail("single-header band table or count budget")};out:=&AppleSparseDirectory{SourceSHA:expected,HeaderSHA:sha256.Sum256(h),SourceBytes:size,VirtualBytes:sizeVirtual,BandBytes:band,MetadataBytes:a.read};seen:=map[uint32]bool{}
++ for j:=int64(0);j<count;j++{i:=u(h[64+4*j:]);if i==0||int64(i)>slots||seen[i]{return fail("band identity")};seen[i]=true;logical,off:=int64(i-1)*band,4096+j*band;n:=min(band,sizeVirtual-logical);v:=AppleSparseBand{Index:i,Logical:logical,Offset:off,Bytes:n};hash:=sha256.New();for at:=int64(0);at<n;{if len(out.Pages)>=maxPages{return fail("page budget")};k:=min(pageBytes,n-at);rr:=&appleSparseReader{ctx,r,size,k,0};z,e:=rr.at(off+at,k);if e!=nil{return nil,e};hash.Write(z);out.Pages=append(out.Pages,AppleSparsePage{logical+at,off+at,k,sha256.Sum256(z)});at+=k};copy(v.SHA[:],hash.Sum(nil));out.Bands=append(out.Bands,v)}
++ for _,b:=range h[64+4*count:]{if b!=0{return fail("unused band entries")}};sort.Slice(out.Pages,func(i,j int)bool{return out.Pages[i].Logical<out.Pages[j].Logical});return out,nil
++}
++func ReadAppleSparseRange(ctx context.Context,r io.ReaderAt,d *AppleSparseDirectory,off,n,maxResult,maxRead int64)([]byte,error){
++ fail:=func()([]byte,error){return nil,fmt.Errorf("Apple sparse range: extent or budget")};if e:=ctx.Err();e!=nil{return nil,e};if d==nil||d.SourceSHA==([32]byte{})||off<0||n<0||off>d.VirtualBytes||n>d.VirtualBytes-off||n>maxResult||n>int64(math.MaxInt)||maxRead<0{return fail()};if n==0{return []byte{},nil};end:=off+n;i:=sort.Search(len(d.Pages),func(i int)bool{return d.Pages[i].Logical+d.Pages[i].Bytes>off});j:=i;var cost int64
++ for ;j<len(d.Pages)&&d.Pages[j].Logical<end;j++{p:=d.Pages[j];if p.Logical<0||p.Bytes<=0||p.Logical>d.VirtualBytes||p.Bytes>d.VirtualBytes-p.Logical||p.Offset<0||p.Offset>d.SourceBytes||p.Bytes>d.SourceBytes-p.Offset||p.Bytes>maxRead-cost{return fail()};cost+=p.Bytes};out:=make([]byte,n);a:=&appleSparseReader{ctx,r,d.SourceBytes,maxRead,0};for ;i<j;i++{p:=d.Pages[i];z,e:=a.at(p.Offset,p.Bytes);if e!=nil{return nil,e};if sha256.Sum256(z)!=p.SHA{return nil,fmt.Errorf("Apple sparse range: physical page proof")};lo,hi:=max(off,p.Logical),min(end,p.Logical+p.Bytes);copy(out[lo-off:hi-off],z[lo-p.Logical:hi-p.Logical])};return out,nil
++}

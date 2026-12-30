@@ -1,0 +1,3 @@
+# Metadata-selected physical segment economics
+
+Use actual 4747 source-derived geometry and exact original physical block data. For v2 sources, 177 sized physical segment extents, 3,680,912 selected bytes, full per-segment SHA receipts. Sequential native-shaped current-block reuse (allocation block proof once per contiguous access) decreases original physical block input 21,823,488 to 10,878,976 bytes (-50.15%). Old v1.5 absent serialized sizes and virtual block -1 entries remain explicit: 333 not physical/sized. No cold source establishment cost excluded from full workflow claims; these numbers concern the subsequent selection phase only.

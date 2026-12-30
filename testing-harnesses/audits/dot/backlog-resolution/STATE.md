@@ -6839,3 +6839,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1922Z: 1917 verified0a0b1870b8b4cfb11fbc779161d72e8bc3d12114/72, branch identical,953 accepted. 4743 structured type-tree preflight0,4744/4745 actual table geometry31 groups185 ptrs10 delete/22 packed,4746 all173 streams469 segments ref0. Native4745 conditional queued. No cumulative.
 
 - 2026-12-30T1923Z: 4747 native extracted0 185 original column streams510 segments273 physical/177 explicit size, exact receipt. 4742–4747 studies preserved and conditional queue. Native full worker still running; no acceptance count beyond953.
+
+- 2026-12-30T1924Z: #954 native4595 all0 finalc207a1760287d6270e119da509412956aae47fcb SHA3f89d494d418fa4f5daa5204ad3a1999390d2eef4dea4cf67da6597364aa3ebe, original 4 sources75 ranges10 zero reads. 4748/4749 selected actual metadata-to-physical byte reader extracted0, 177 descriptors21,823,488→10,878,976 block read B,3,680,912 selected B;333 no physical/absent sizes refused. Publish next.
+
+- 2026-12-30T1927Z: 4750/4751 original legacy physical extent all96 exact and native extracted0 total273 original physical extents; actual v2 explicit177 controls,196353 SQL visible validity bits. Full dependency queued. #954 fully qualified pending publication. No cumulative.

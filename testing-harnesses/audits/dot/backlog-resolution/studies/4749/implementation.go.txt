@@ -1,0 +1,15 @@
+// DuckDBPhysicalSegmentReader is a sequential, source-bound reader of exact
+// v2-sized column metadata extents. One verified allocation block is retained;
+// returned segment bytes are independent copies. Old absent sizes and virtual
+// constant/validity segments are intentionally not manufactured as extents.
+type DuckDBPhysicalSegmentReader struct{ctx context.Context;src io.ReaderAt;d *DuckDBPlainDirectory;block uint64;buf []byte;remainingPhysical,remainingOutput,physical,output int64;free map[uint64]bool}
+func OpenDuckDBPhysicalSegmentReader(ctx context.Context,src io.ReaderAt,d *DuckDBPlainDirectory,maxPhysical,maxOutput int64)(*DuckDBPhysicalSegmentReader,error){
+ if d==nil||src==nil||ctx==nil||d.SourceSHA==([32]byte{})||d.Active<0||d.Active>=len(d.Headers)||d.AllocationBytes<8||d.AllocationBytes>uint64(math.MaxInt)||maxPhysical<0||maxOutput<0{return nil,fmt.Errorf("DuckDB segment reader: receipt or budget")};free:=make(map[uint64]bool,len(d.FreeBlocks));for _,v:=range d.FreeBlocks{free[v]=true};return &DuckDBPhysicalSegmentReader{ctx:ctx,src:src,d:d,block:math.MaxUint64,remainingPhysical:maxPhysical,remainingOutput:maxOutput,free:free},nil
+}
+func(s *DuckDBPhysicalSegmentReader) PhysicalBytes()int64{return s.physical}
+func(s *DuckDBPhysicalSegmentReader) SelectedBytes()int64{return s.output}
+func(s *DuckDBPhysicalSegmentReader) ReadSegment(c *DuckDBColumnGeometry,path []int,segment int)([]byte,error){
+ if e:=s.ctx.Err();e!=nil{return nil,e};if c==nil||c.SourceSHA!=s.d.SourceSHA||len(path)>32{return nil,fmt.Errorf("DuckDB segment reader: column identity")};for _,i:=range path{if i<0||i>=len(c.Children){return nil,fmt.Errorf("DuckDB segment reader: child identity")};c=&c.Children[i]};if segment<0||segment>=len(c.Segments){return nil,fmt.Errorf("DuckDB segment reader: ordinal")};v:=c.Segments[segment];alloc:=s.d.AllocationBytes;if v.Block<0||!v.HasByteSize||v.ByteSize==0||v.Offset>alloc-8||v.ByteSize>alloc-8-v.Offset||v.ByteSize>uint64(s.remainingOutput){return nil,fmt.Errorf("DuckDB segment reader: absent extent or output budget")};id:=uint64(v.Block);if id>=s.d.Headers[s.d.Active].Count||id>=uint64(len(s.d.Blocks))||s.free[id]||s.d.SourceBytes<12288||alloc>uint64(s.d.SourceBytes-12288)||id>uint64(s.d.SourceBytes-12288)/alloc-1{return nil,fmt.Errorf("DuckDB segment reader: source extent")}
+ if s.block!=id{if int64(alloc)>s.remainingPhysical{return nil,fmt.Errorf("DuckDB segment reader: physical budget")};if s.buf==nil{s.buf=make([]byte,int(alloc))};s.block=math.MaxUint64;at:=int64(12288+id*alloc);n,e:=s.src.ReadAt(s.buf,at);if n>0{s.remainingPhysical-=int64(n);s.physical+=int64(n)};if e!=nil&&e!=io.EOF{return nil,e};if n!=len(s.buf){return nil,io.ErrUnexpectedEOF};b:=s.d.Blocks[id];h,ok:=duckDBPlainChecksum(s.buf[8:]);if !ok||!b.ChecksumValid||b.ID!=id||h!=binary.LittleEndian.Uint64(s.buf)||sha256.Sum256(s.buf)!=b.SHA{return nil,fmt.Errorf("DuckDB segment reader: block identity")};s.block=id}
+ b:=append([]byte(nil),s.buf[8+v.Offset:8+v.Offset+v.ByteSize]...);s.remainingOutput-=int64(len(b));s.output+=int64(len(b));return b,nil
+}

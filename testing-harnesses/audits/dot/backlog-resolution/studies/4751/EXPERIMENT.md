@@ -1,0 +1,3 @@
+# Native resolved DuckDB physical segment extent
+
+Exact 4749-only dependency. Factor the existing one-block source proof into a shared loader; preserve explicit-size reader behavior. The resolved read distinguishes original serialized sizes from derived bounds in the qualified old storage-version profile. Actual extracted native proof: 273 physical extents, 96 derived legacy and 177 explicit controls, 237 explicit virtual refusals, 4,883,164 exact selected bytes and SHA. Only known codec framing and typed validity are supported. Full owner qualification conditional. No arbitrary old-version inference or cumulative patch.
