@@ -41,10 +41,10 @@ func TestBacklogNativeORCFloatGroup4051(t *testing.T) {
 			}
 		}
 	}
-	b, e := os.ReadFile("/tmp/zs-resume/studies/4051/out/witness.json")
+	b, e := os.ReadFile("/tmp/zs-resume/studies/4051/out/witness-matched.json")
 	must(e)
 	must(json.Unmarshal(b, &rec))
-	if len(rec.Files) != 5 {
+	if len(rec.Files) != 7 {
 		t.Fatal("actual files")
 	}
 	s, e := OpenStore(t.TempDir())
