@@ -16,6 +16,16 @@ case "$3" in
  early) export PREVIEW_KIB=309 ZEROS3_CHUNK_CACHE_MIB=0 CASES='exe/0/6/128 exe/309/6/128';order='CF S DQ DQ S CF';;
  *) exit 2;;
 esac
+# With a fourth executable compare independent DR against the same
+# controls. Mirror positions, include A on the main and held groups.
+if [[ -n ${4:-} ]];then
+ case "$3" in
+ native) order='CF DQ S DR A A DR S DQ CF';;
+ held) order='DR A CF DQ S S DQ CF A DR';;
+ sampled) order='DQ S DR CF CF DR S DQ';;
+ early) order='CF DR S DQ DQ S DR CF';;
+ esac
+fi
 i=0
 for arm in $order;do
  i=$((i+1))
@@ -25,6 +35,7 @@ for arm in $order;do
  case $arm in
   S) export ZEROS3_PIPE_WORKERS=1;;
   DQ) bin=$2;;
+  DR) bin=$4;;
  esac
  [[ $("$bin" -test.list '^TestAstraLab$') == TestAstraLab ]]
  echo "arm=$arm HOLD=0 NOTRACE=${NOTRACE:-0} AUTH=0 set=$3"

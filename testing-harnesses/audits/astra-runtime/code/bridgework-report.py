@@ -28,6 +28,11 @@ for f in sys.argv[1:]:
             cells.add(case)
             n=int(case.split('/')[-1])
             joins,worker,reused,charge,refused=[int(c[k])/n for k in 'shares capacities logical charged refused'.split()]
+            if arm=='DR':
+                offered,taken=int(c['groups']),int(c['refused'])
+                assert 0<=taken<=offered and (not worker or taken)
+                assert not case.startswith('bulk/') or not offered
+                continue
             if arm!='DQ' or case.startswith('bulk/'): assert not joins and not worker
             if worker: assert joins and charge
             rows.append([group,case,arm,workers,joins,worker/1e6,reused/1e6,charge/1e6,
@@ -37,4 +42,4 @@ for f in sys.argv[1:]:
             assert passed and rows
             for row in rows: print(*(round(x,5) if isinstance(x,float) else x for x in row),round(100*int(v['stealTicks'])/int(v['ticks']),2))
             rows=[]
-    assert not rows and len(origins)==1 and orders==orders[::-1] and len(orders)==(6 if group=='early' else 8)
+    assert not rows and len(origins)==1 and orders==orders[::-1] and len(orders)==(6 if group=='early' else 8)+2*('DR' in orders)

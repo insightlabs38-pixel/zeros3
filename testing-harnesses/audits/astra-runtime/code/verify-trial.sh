@@ -31,6 +31,7 @@ case "$1" in
  CB) patch=CB-trailing; name=trailing; stamp=cb; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CC) patch=CC-tandem; name=tandem; stamp=cc; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BY) patch=BY-serial-pages; name=pages; stamp=by; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
+ DR) patch=DR-pickup; name=pickup; stamp=dr; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  DQ) patch=DQ-bridgework; name=pages; stamp=dq; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  DP) patch=DP-horizon; name=horizon; stamp=dph; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  DO) patch=DO-spans; name=demand; stamp=do; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
@@ -138,6 +139,7 @@ files=(zeros3.go "$file")
 if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY || $1 == CC || $1 == CB ]];then files+=(zeros3_astra_rolling_test.go);fi
 if [[ $1 == AD ]];then files+=(zeros3_astra_buffers_test.go);fi
 stampfile="$D/raw/$stamp-build.txt"
+if [[ $1 == DR ]];then stampfile="$D/raw/drp-build.txt";fi
 if [[ -e "$D/raw/$stamp-source.txt" ]];then
   if [[ -e $stampfile ]];then
     diff -u "$D/raw/$stamp-source.txt" <(head -"$(wc -l < "$D/raw/$stamp-source.txt")" "$stampfile")
