@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b6788326414c44169d2b48c2e3bf18acb02e7ecdbe3787a86935fedb2765750d"
++const rgProducerSource = "830b2ed5495ad2895e13f03d74390f2ccc2e43ce43f199fdea2818d2f0e6a379"
+ 
+ // END rgProducerSource
+ 
+@@ -343020,3 +343020,64 @@
+  return q,fmt.Errorf("FASTQ record projection: index")
+ }
+ func(v *FASTQRecordFileView) Close()error{return v.view.Close()}
++
++// FASTQRecordBatchLimits bounds the requested ordinal count, total raw bytes
++// decoded across distinct blocks and returned caller-owned record bytes.
++type FASTQRecordBatchLimits struct {
++ Records int
++ DecodedBytes, OutputBytes int64
++}
++type FASTQRecordBatchStats struct {
++ Blocks, GrammarRecords int
++ DecodedBytes, OutputBytes int64
++}
++// ReadRecords returns exact original records in arbitrary caller order,
++// including duplicate ordinals. One immutable block is decoded at a time;
++// within a block each selected checkpoint interval is traversed once.
++func(v *FASTQRecordFileView) ReadRecords(ctx context.Context,ordinals []int,l FASTQRecordBatchLimits)([]FASTQRawRecord,FASTQRecordBatchStats,error){
++ p:=v.view;p.mu.RLock();defer p.mu.RUnlock()
++ fail:=func(msg string)([]FASTQRawRecord,FASTQRecordBatchStats,error){return nil,FASTQRecordBatchStats{},fmt.Errorf("FASTQ record batch: %s",msg)}
++ if e:=ctx.Err();e!=nil{return nil,FASTQRecordBatchStats{},e}
++ if p.closed||l.Records<=0||l.DecodedBytes<=0||l.OutputBytes<=0||len(ordinals)>l.Records{return fail("closed or limits")}
++ type request struct{block,local,original int}
++ req:=make([]request,len(ordinals))
++ for j,o:=range ordinals{
++  if e:=ctx.Err();e!=nil{return nil,FASTQRecordBatchStats{},e}
++  if o<0||o>=p.recordCount{return fail("ordinal")}
++  i:=sort.Search(len(p.recordBlocks),func(i int)bool{return p.recordBlocks[i].end>o})
++  if i>=len(p.blocks)||i>=len(p.recordBlocks){return fail("directory")}
++  if i>0{o-=p.recordBlocks[i-1].end};req[j]=request{i,o,j}
++ }
++ sort.Slice(req,func(i,j int)bool{a,b:=req[i],req[j];if a.block!=b.block{return a.block<b.block};if a.local!=b.local{return a.local<b.local};return a.original<b.original})
++ var stats FASTQRecordBatchStats
++ for i,r:=range req{if i==0||r.block!=req[i-1].block{n:=p.blocks[r.block].info.Size;if n<=0||n>l.DecodedBytes-stats.DecodedBytes{return fail("decoded byte budget")};stats.DecodedBytes+=n;stats.Blocks++}}
++ out:=make([]FASTQRawRecord,len(req))
++ for i:=0;i<len(req);{
++  if e:=ctx.Err();e!=nil{return nil,FASTQRecordBatchStats{},e}
++  block:=req[i].block;end:=i+1;for end<len(req)&&req[end].block==block{end++}
++  raw,e:=fastqReadPinned(ctx,p.blocks[block],p.lim);if e!=nil{return nil,FASTQRecordBatchStats{},e}
++  ix:=p.recordBlocks[block]
++  for i<end{
++   checkpoint:=req[i].local/fastqRecordCheckpointStride
++   if checkpoint>=len(ix.checkpoints){return fail("checkpoint")}
++   at:=ix.checkpoints[checkpoint];k:=checkpoint*fastqRecordCheckpointStride;runs:=0
++   for i<end&&req[i].local/fastqRecordCheckpointStride==checkpoint{
++    target:=req[i].local
++    for k<=target{
++     next,e:=fastqRecordProjectionEnd(ctx,raw,at,p.lim,p.recordBytes,&runs);if e!=nil{return nil,FASTQRecordBatchStats{},e};stats.GrammarRecords++
++     if k==target{
++      n:=int64(next-at)
++      for i<end&&req[i].local==target{
++       if e:=ctx.Err();e!=nil{return nil,FASTQRecordBatchStats{},e}
++       if n>l.OutputBytes-stats.OutputBytes{return fail("output byte budget")}
++       out[req[i].original]=FASTQRawRecord{p.blocks[block].info.Offset+int64(at),bytes.Clone(raw[at:next])};stats.OutputBytes+=n;i++
++      }
++     }
++     at=next;k++
++    }
++   }
++  }
++ }
++ if e:=ctx.Err();e!=nil{return nil,FASTQRecordBatchStats{},e}
++ return out,stats,nil
++}
