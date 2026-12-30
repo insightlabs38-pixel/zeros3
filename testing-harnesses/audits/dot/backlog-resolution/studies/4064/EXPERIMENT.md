@@ -1,0 +1,4 @@
+# Independent optimized exact selective range replay of 4061
+Same actual nine canonical sources and deterministic 256 physical ranges per 4/64KiB request. Alternate implementation uses binary search over exact block/segment ends and reconstructs selected bytes once per query while evaluating all four literal coalescing thresholds, rather than rescanning and reconstructing per threshold. Compare full result byte-for-byte with independently exhaustive 4061; no weakening of source SHA or exact selected bytes. This is an efficient replay/reference implementation, not production reader or physical I/O claim.
+
+PASS alternate optimized implementation exact result byte-for-byte equal to4061 for all nine source files and 4,608 actual physical range samples (two sizes ×256 ×nine), each independently reconstructed original physical bytes. Binary-searched segments and single reconstruction per sample preserve all logical coalescing metrics. No production implementation claim.
