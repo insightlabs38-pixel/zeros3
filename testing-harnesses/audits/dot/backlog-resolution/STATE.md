@@ -7111,3 +7111,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC23:13: 4960 actual mixed-layout history economics test-only prepared; distinct from prior two-arm same-mode4733, necessary before automatic4955 policy. Queue2325 and exact policy-decision gate.
 
 - Verified staging2319 562464d21e7895f6f5a01f21db99dd215a2da14e 22/22 identical,980 accepted. Recovery/Activity updated actual23:12. Verified staging2322 09b9c8374118ed4cd38ffb87100894ee88c12ea1 11/11 identical,980 accepted. Next publish4960 actual mixed policy experiment and 4955 policy gate.
+
+- Actual UTC23:15: tmpfs260MiB after native race compile; removed only generated Go cache entries older than60min (~803MiB), no source/evidence deletion.
+
+- Actual UTC23:17: 4961 exact4598-only immutable UDIF retained proof correction, full prior actual extracted controls and mutation/forged/changed-source0. Conditional full native same slot after4598. Queue2328.
+
+- Verified staging2325 3d5d3f09ee5768541a78f23411c9aa3ac02d81ed 8/8 identical,980 accepted. User/recovery updated actual23:17. Next publish4961 and native result if any.
