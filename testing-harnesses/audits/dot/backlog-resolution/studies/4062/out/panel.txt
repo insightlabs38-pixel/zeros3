@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeORCLZ4Predictor4062
+    regression_test.go:77: actual pyorc-0-lz4.orc block=65536 selected=9/21 raw=214263 decoded=351360 compact=82 nativeRecipe=38 kinds=map[1:9] analyze=1.259643ms
+    regression_test.go:77: actual pyorc-4096-lz4.orc block=65536 selected=9/21 raw=214263 decoded=351360 compact=82 nativeRecipe=38 kinds=map[1:9] analyze=1.42339ms
+    regression_test.go:77: actual arrow-4096-lz4.orc block=65536 selected=9/21 raw=214263 decoded=351360 compact=82 nativeRecipe=38 kinds=map[1:9] analyze=573.956µs
+    regression_test.go:77: actual java-0-lz4.orc block=4096 selected=24/560 raw=29974 decoded=89772 compact=31198 nativeRecipe=72 kinds=map[1:24] analyze=5.748995ms
+    regression_test.go:77: actual java-4096-lz4.orc block=4096 selected=24/560 raw=29974 decoded=89772 compact=31198 nativeRecipe=72 kinds=map[1:24] analyze=11.50701ms
+    regression_test.go:77: actual java-65536.orc block=65536 selected=24/72 raw=183343 decoded=626020 compact=212316 nativeRecipe=72 kinds=map[1:24] analyze=114.049465ms
+    regression_test.go:77: actual pyorc-4096.orc block=4096 selected=9/202 raw=16027 decoded=35976 compact=75 nativeRecipe=32 kinds=map[1:9] analyze=2.663781ms
+    regression_test.go:77: actual pyorc-compression-4096.orc block=4096 selected=24/560 raw=29272 decoded=88352 compact=30377 nativeRecipe=72 kinds=map[1:24] analyze=42.651824ms
+    regression_test.go:77: actual pyorc-compression-65536.orc block=65536 selected=23/40 raw=378888 decoded=1326812 compact=446686 nativeRecipe=69 kinds=map[1:23] analyze=358.180436ms
+--- PASS: TestBacklogNativeORCLZ4Predictor4062 (1.66s)
+PASS
