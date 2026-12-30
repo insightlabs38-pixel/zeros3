@@ -6895,3 +6895,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T2035Z: 2031 verified a951272dc83a2e7d03e49af3dff72294f98b00a5 79/79 branch identical,961 accepted; user updated. Live4808/4809 two-page holdout, 4810–4812 physical-page residual models and native actual codec comparison, 4813 external ledger originals and4814 native holdout qualification in progress. No cumulative.
 
 - 2026-12-30T2036Z: 4814 independent real ledger holdout passed exact complete replay for all representations. Native subtract-anchor -18.3% model storage / +5.9% cold encoded input, best-anchor -40.3% / +27.1%. Prepare publish live 4808–4814 and 4807 wide test. No additional accepted slot.
+
+- 2026-12-30T2038Z: #962 native4652 all0 finala299a668f6e1e4495437984025a66c0298df4d39 SHA1dcd2521acec613cd6df4114a63e955e53e428bdd6834b1299c1e29a767d0c3e actual4 concatenated Btrfs v1 streams204 commands600 attrs. 4654/4655/4657/4660 eligible. 2036 upload pending; #962 next.
+
+- 2026-12-30T2039Z: 4815 fixed price-grid actual two-source native-codec extracted0, lambda2 favorable model tradeoff. #962 validated native4652 pending publication. Owner research/next checked identical.
+
+- 2026-12-30T2040Z: 4816 actual owner envelope comparison test-only queued, native direct reference no production changes. 2036 published41fac0aa7087ad99fae709f8f1198b52dd6895a0 verification pending. #962 native4652 all0, next publish with4815/4816.
+
+- 2036 checkpoint verified41fac0aa7087ad99fae709f8f1198b52dd6895a0 84/84 branch identical,961 published; #962 ready.
