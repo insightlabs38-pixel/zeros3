@@ -1,0 +1,1 @@
+Unmodified OpenZFS zfs-2.4.0 test fixtures from tests/zfs-tests/tests/functional/rsend, Git blobs 585e14852662476fab6d4f1ccaab5d5c1b18f37c and 04a6cb53f040f2d605b644e76e24c9d66ee6b926. Original second compressed fixture split into exact contiguous transport parts, not modified. Upstream license retained as LICENSE.upstream.

@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342301,3 +342301,59 @@
+  for at:=int64(0);at<q.Length;{k:=min(q.Length-at,int64(len(buf)));p:=buf[:int(k)];if e:=gribPhysicalRead(ctx,v.source,p,q.Offset+at);e!=nil{return nil,e};h.Write(p);l,r:=max(at,off),min(at+k,off+n);if l<r{copy(out[l-off:r-off],p[l-at:r-at])};at+=k}
+  if gribPhysicalDigest(h)!=q.SHA{return fail("section identity")};return out,nil
+ }
++
++// GRIBProductMetadata is an edition-aware, raw-code identity. It does not
++// conflate parameter code tables, normalize legacy forecast products, or
++// infer calendar durations or coordinate equivalence from grid hashes.
++type GRIBProductSurface struct{ Type int; Scale,Value int64; ScalePresent,ValuePresent bool }
++type GRIBStatisticalRange struct{ Statistic,IncrementType,Unit,IncrementUnit int; Length,Increment uint64 }
++type GRIBProductMetadata struct{
++ Edition,Centre,SubCentre,Table,LocalTable,Discipline,Category,Parameter,Template int
++ Reference [6]int
++ TimeUnit int
++ Forecast int64
++ LevelType,LevelRaw,P1,P2,TimeRange,GeneratingProcess,GridDefinition int
++ ReferenceSignificance,ProductionStatus,ProcessedDataType int
++ Surfaces []GRIBProductSurface
++ Ensemble []int
++ IntervalEnd [6]int
++ MissingStatistical uint64
++ Ranges []GRIBStatisticalRange
++ Supported bool
++ GridSHA,ProductSHA,MessageSHA [32]byte
++}
++func gribProductSignMag(b []byte)(int64,bool){
++ var n uint64;all:=true;for _,x:=range b{n=n<<8|uint64(x);all=all&&x==255};if all{return 0,false}
++ sign:=uint64(1)<<uint(len(b)*8-1);v:=int64(n&(sign-1));if n&sign!=0{return -v,true};return v,true
++}
++func(v *GRIBPhysicalView) gribProductIndicator(ctx context.Context,m GRIBPhysicalMessage)([]byte,error){
++ v.mu.RLock();defer v.mu.RUnlock();if v.closed{return nil,fmt.Errorf("GRIB product: closed")}
++ n:=8;if m.Edition==2{n=16};p:=make([]byte,n);if e:=gribPhysicalRead(ctx,v.source,p,m.Offset);e!=nil{return nil,e};if sha256.Sum256(p)!=m.IndicatorSHA{return nil,fmt.Errorf("GRIB product: indicator identity")};return p,nil
++}
++// ProductMetadata reads independently verified physical header parts, returning
++// supported template code values or an explicit unsupported template identity.
++func(v *GRIBPhysicalView) ProductMetadata(ctx context.Context,message,field int,maxRanges int)(GRIBProductMetadata,error){
++ fail:=func(s string)(GRIBProductMetadata,error){return GRIBProductMetadata{},fmt.Errorf("GRIB product: %s",s)}
++ if e:=ctx.Err();e!=nil{return GRIBProductMetadata{},e}
++ if message<0||message>=len(v.messages)||field<0||field>=len(v.messages[message].Fields)||maxRanges<0{return fail("field or budget")}
++ m:=v.messages[message];f:=m.Fields[field];q:=GRIBProductMetadata{Edition:m.Edition,LocalTable:-1,Discipline:-1,Category:-1,Template:-1,MessageSHA:m.SHA}
++ read:=func(off,n int64)([]byte,int,error){for i,s:=range m.Sections{if s.Offset==off{if n>s.Length{return nil,i,fmt.Errorf("GRIB product: header extent")};b,e:=v.ReadSection(ctx,message,i,0,n);return b,i,e}};return nil,-1,fmt.Errorf("GRIB product: section absent")}
++ for _,s:=range m.Sections{if s.Offset==f.Grid{q.GridSHA=s.SHA};if s.Offset==f.Product{q.ProductSHA=s.SHA}}
++ if m.Edition==1{
++  z,_,e:=read(f.Product,28);if e!=nil{return GRIBProductMetadata{},e}
++  q.Centre=int(z[4]);q.SubCentre=int(z[25]);q.Table=int(z[3]);q.Parameter=int(z[8]);q.LevelType=int(z[9]);q.LevelRaw=int(binary.BigEndian.Uint16(z[10:12]));q.Reference=[6]int{(int(z[24])-1)*100+int(z[12]),int(z[13]),int(z[14]),int(z[15]),int(z[16]),0};q.TimeUnit=int(z[17]);q.P1=int(z[18]);q.P2=int(z[19]);q.TimeRange=int(z[20]);q.GeneratingProcess=int(z[5]);q.GridDefinition=int(z[6]);q.Supported=true;return q,nil
++ }
++ if m.Edition!=2||len(m.Sections)==0||m.Sections[0].Number!=1{return fail("edition or identification")}
++ ind,e:=v.gribProductIndicator(ctx,m);if e!=nil{return GRIBProductMetadata{},e};ident,_,e:=read(m.Sections[0].Offset,21);if e!=nil{return GRIBProductMetadata{},e}
++ q.Centre=int(binary.BigEndian.Uint16(ident[5:7]));q.SubCentre=int(binary.BigEndian.Uint16(ident[7:9]));q.Table=int(ident[9]);q.LocalTable=int(ident[10]);q.Discipline=int(ind[6]);q.Reference=[6]int{int(binary.BigEndian.Uint16(ident[12:14])),int(ident[14]),int(ident[15]),int(ident[16]),int(ident[17]),int(ident[18])};q.ReferenceSignificance=int(ident[11]);q.ProductionStatus=int(ident[19]);q.ProcessedDataType=int(ident[20]);q.Template=f.ProductTemplate
++ if q.Template!=0&&q.Template!=1&&q.Template!=8{return q,nil}
++ n:=int64(34);if q.Template==1{n=37}else if q.Template==8{n=46}
++ z,i,e:=read(f.Product,n);if e!=nil{return GRIBProductMetadata{},e};q.Category=int(z[9]);q.Parameter=int(z[10]);q.GeneratingProcess=int(z[11]);q.TimeUnit=int(z[17]);var ok bool;q.Forecast,ok=gribProductSignMag(z[18:22]);if !ok{return fail("missing forecast time")}
++ for _,off:=range []int{22,28}{a:=GRIBProductSurface{Type:int(z[off])};a.Scale,a.ScalePresent=gribProductSignMag(z[off+1:off+2]);a.Value,a.ValuePresent=gribProductSignMag(z[off+2:off+6]);q.Surfaces=append(q.Surfaces,a)}
++ if q.Template==1{q.Ensemble=[]int{int(z[34]),int(z[35]),int(z[36])}}else if q.Template==8{
++  q.IntervalEnd=[6]int{int(binary.BigEndian.Uint16(z[34:36])),int(z[36]),int(z[37]),int(z[38]),int(z[39]),int(z[40])};nr:=int(z[41]);q.MissingStatistical=uint64(binary.BigEndian.Uint32(z[42:46]))
++  if nr>maxRanges{return fail("statistical range budget")};n=46+12*int64(nr);z,e=v.ReadSection(ctx,message,i,0,n);if e!=nil{return GRIBProductMetadata{},e}
++  for j:=0;j<nr;j++{a:=z[46+12*j:58+12*j];q.Ranges=append(q.Ranges,GRIBStatisticalRange{Statistic:int(a[0]),IncrementType:int(a[1]),Unit:int(a[2]),Length:uint64(binary.BigEndian.Uint32(a[3:7])),IncrementUnit:int(a[7]),Increment:uint64(binary.BigEndian.Uint32(a[8:12]))})}
++ }
++ q.Supported=true;return q,nil
++}

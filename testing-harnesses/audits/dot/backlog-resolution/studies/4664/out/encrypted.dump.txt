@@ -1,0 +1,997 @@
+BEGIN record
+	hdrtype = 2
+	features = 0
+	magic = 2f5bacbac
+	creation_time = 0
+	type = 0
+	flags = 0x0
+	toguid = 0
+	fromguid = 0
+	toname = testpool/testvol@snap3
+	payloadlen = 816
+
+nvlist version: 0
+	tosnap = snap3
+	raw = 1
+	fss = (embedded nvlist)
+	nvlist version: 0
+		0xf8c13c00f84174fb = (embedded nvlist)
+		nvlist version: 0
+			name = testpool/testvol
+			parentfromsnap = 0x0
+			is_encroot = 1
+			props = (embedded nvlist)
+			nvlist version: 0
+				keylocation = file:///testpool/pkey
+				refreservation = 0x1280000
+				dedup = 0x1
+			(end props)
+
+			snaps = (embedded nvlist)
+			nvlist version: 0
+				snap1 = 0xc937ab1150e8a9d2
+				snap2 = 0x7fccdef4d91f0e2
+				snap3 = 0x84dfda4197057643
+			(end snaps)
+
+			snapprops = (embedded nvlist)
+			nvlist version: 0
+				snap1 = (embedded nvlist)
+				nvlist version: 0
+				(end snap1)
+
+				snap2 = (embedded nvlist)
+				nvlist version: 0
+				(end snap2)
+
+				snap3 = (embedded nvlist)
+				nvlist version: 0
+				(end snap3)
+
+			(end snapprops)
+
+		(end 0xf8c13c00f84174fb)
+
+	(end fss)
+
+END checksum = 2004482136/fc24bf53db5/50575a00655f2/1425e0446c2848c
+BEGIN record
+	hdrtype = 1
+	features = 1420003
+	magic = 2f5bacbac
+	creation_time = 5e968532
+	type = 3
+	flags = 0xc
+	toguid = c937ab1150e8a9d2
+	fromguid = 0
+	toname = testpool/testvol@snap1
+	payloadlen = 1028
+
+nvlist version: 0
+	crypt_keydata = (embedded nvlist)
+	nvlist version: 0
+		DSL_CRYPTO_SUITE = 0x8
+		DSL_CRYPTO_GUID = 0x10c696670f898e2b
+		DSL_CRYPTO_VERSION = 0x1
+		DSL_CRYPTO_MASTER_KEY_1 = 0x88 0x49 0xd9 0x95 0xac 0xc3 0x77 0x8 0xc3 0xd6 0xa6 0x60 0x76 0x24 0xd2 0x59 0x2f 0x99 0xe9 0x1e 0x1 0x67 0x72 0x95 0x26 0xbf 0x3d 0xaf 0xa0 0xc7 0xef 0xd9
+		DSL_CRYPTO_HMAC_KEY_1 = 0x62 0x24 0x9 0xcb 0x8b 0xc 0x55 0x2c 0xc7 0xdf 0xd1 0xb3 0xf9 0x4a 0x99 0x23 0x8f 0xc4 0x46 0x10 0xa3 0x94 0x62 0x37 0xf6 0x53 0x9a 0x15 0xde 0x42 0xe7 0xce 0x38 0xc9 0x3b 0x95 0x3b 0x87 0xa7 0xf6 0xb4 0x72 0xff 0x4b 0x45 0xf1 0x59 0x48 0xf3 0x9c 0x79 0x9 0x9b 0x50 0x83 0x3c 0xb1 0x11 0x44 0x57 0x35 0xd3 0x8 0x26
+		DSL_CRYPTO_IV = 0x74 0xfd 0xb6 0x73 0xc9 0x73 0xb0 0x25 0xe7 0x99 0x10 0x8a
+		DSL_CRYPTO_MAC = 0x25 0x6b 0xf5 0x46 0xa7 0x7c 0x7d 0x5d 0x33 0xff 0x5d 0xcd 0x5e 0xfe 0x63 0xc4
+		portable_mac = 0x48 0xb5 0x3f 0xce 0x9f 0x2 0x64 0x6c 0x87 0x36 0xa0 0xd0 0x54 0xc8 0xb9 0xba 0xd7 0x28 0x94 0x8e 0x55 0x5e 0x36 0x11 0xaa 0xe5 0x77 0x2c 0x5 0x73 0x3c 0x90
+		keyformat = 0x3
+		pbkdf2iters = 0x55730
+		pbkdf2salt = 0xaf5547931e4bf5d2
+		mdn_checksum = 0x0
+		mdn_compress = 0x0
+		mdn_nlevels = 0x6
+		mdn_blksz = 0x4000
+		mdn_indblkshift = 0x11
+		mdn_nblkptr = 0x3
+		mdn_maxblkid = 0x0
+		to_ivset_guid = 0x30c3b553279748
+		from_ivset_guid = 0x0
+	(end crypt_keydata)
+
+OBJECT_RANGE firstobj = 0 numslots = 32 flags = 0 salt = 20104bf9b81389ba iv = b123c16db2870ec173a9e1ed mac = 093a9474d876f6338c3584ac7c38fa29
+OBJECT object = 1 type = 23 bonustype = 0 blksz = 8192 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 2047 indblkshift = 17 nlevels = 2 nblkptr = 3
+FREE object = 1 offset = 16777216 length = -1
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 0 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 39c8ab906765d324 iv = 2a7a0e8d7acb7054f70c209d mac = 54cc3ac54526c0e211013f808bcd1d4d
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8192 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 262aded66e9e7917 iv = 89f36bd897729db1ef90d1dc mac = 129b529966848583a11d16fdf3576b57
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 16384 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 1b24e1579fb556fe iv = 390e1856018799184dc40c23 mac = 73af6d14d69082789a5a0ae759a18ae3
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 24576 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 7aaa621410201b77 iv = 970fa4e81e9be093b60c330c mac = dd49ef3df626755b18614c630a8363e2
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 32768 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = eb3d0675ac303f4c iv = 604e620261bb97e839573125 mac = 886307def7b5394cc50b2a4b4305bd11
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 40960 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = d362b18af71b498b iv = 2e4f3d64045d73c6d4d7ebdc mac = 21f1f009ee0ed6ba33b471eb21e9da46
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 49152 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 736ee976bff1797a iv = 6a408d44277a88a59318e625 mac = f5d29d3e9ab8f652e09e79b09aca5e0b
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 57344 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 8e37c592fb4728d3 iv = 32a551341bd2e6ecfb3a5ed0 mac = 7d3d523b71166db21814c0a57a10eda6
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 65536 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = acadacba17f09125 iv = 4d7c3305950a019c88b48bcc mac = a752b5aa33e737fd0c6f278380bbb71c
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 73728 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 6f5a9d9cc5ce9b27 iv = 7217003ada5616865dd7ea0e mac = 9bfd788bbfeeb8539308e9c1472a02a0
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 81920 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 3b20ffe660a4b92b iv = 9c3edaab673895899ed6409c mac = e927cacdf0a8dccc1b0c5117caffb222
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 90112 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = c6534a574143ed3d iv = dc6ad00e163a10ca663a6d5e mac = 271c5ef899b2c31b522199c8e302b96c
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 98304 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 204cab8ca3d3df37 iv = 0af47bec03aaab30aecef68c mac = 48479abbe696df2f2efcd13055e91042
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 106496 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = cdb7f9a84e56001b iv = f9a0af542fe611c94d4d09c1 mac = 7d49564769af4d1daf9bb5ca6e658677
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 114688 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = cbe8cb03dcffa1ab iv = 146d19641f986134e9a317c8 mac = f49c1ae2c361a32baef0a22e617bc4d5
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 122880 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = f166fc0b8f552518 iv = 7bbd6dc9ad17b2c24fedd879 mac = f3b3daf4044371ddb8cb143e0d41efb1
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 131072 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 496769ea685ea614 iv = f00cf88fe32d150b31ede053 mac = 04a77b915cd21a6684d045ac458bf2f6
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 139264 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 25cbfd4ec0c49c35 iv = 151ab214f7ffb35fcfac0ae2 mac = f5330feedc410229b7dcd1d1b359f451
+FREE object = 1 offset = 147456 length = 507904
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 655360 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 0b53512769b876e9 iv = de6003e82f69cee032eaf2f5 mac = 986f580633ab81f9ed3a850e21039983
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 663552 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = b55df348a7c3e76c iv = dd626e74e8d4a6e73b76c00c mac = ef2028a02b0840a159bf72f5d93a0ea0
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 671744 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 0d1c89f2529b9792 iv = 10eb5d9aff0dae3d28a87418 mac = 856c509edb84232e814c72a64b155c15
+FREE object = 1 offset = 679936 length = 7708672
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8388608 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 2866c298614c24a4 iv = 2cb9dc6c4412347b3393d15c mac = 11ad89a3dbe85c210e634733306ae446
+FREE object = 1 offset = 8396800 length = 122880
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8519680 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 92e78f79e2218d1f iv = bf089fb898b44f81f20f7375 mac = 608334f04abac4d47aac59c379dba21a
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8527872 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = f130984fa0c78bf0 iv = 6bf4d90307dd10b2e1aad78d mac = a562bc726a985ce1ddcca07a1043c408
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8536064 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 9f9f9d2a6119e8f7 iv = d33b3745102a4ce1764edbd7 mac = 77e7633ae12ea5769392511da55718a4
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8544256 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8552448 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8560640 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8568832 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8577024 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8585216 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8593408 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8601600 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8609792 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8617984 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8626176 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8634368 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8642560 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8650752 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8658944 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8667136 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8675328 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8683520 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8691712 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8699904 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8708096 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8716288 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8724480 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8732672 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8740864 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8749056 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8757248 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8765440 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8773632 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8781824 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8790016 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8798208 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8806400 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8814592 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8822784 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8830976 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8839168 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8847360 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8855552 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8863744 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8871936 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8880128 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8888320 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8896512 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8904704 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8912896 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8921088 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8929280 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8937472 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8945664 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8953856 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8962048 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8970240 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8978432 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8986624 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 8994816 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9003008 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9011200 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9019392 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9027584 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9035776 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9043968 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9052160 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9060352 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9068544 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9076736 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9084928 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9093120 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9101312 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9109504 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9117696 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9125888 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9134080 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9142272 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9150464 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9158656 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9166848 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9175040 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9183232 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9191424 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9199616 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9207808 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9216000 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9224192 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9232384 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9240576 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9248768 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9256960 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9265152 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9273344 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9281536 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9289728 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9297920 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9306112 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9314304 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9322496 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9330688 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9338880 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9347072 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9355264 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9363456 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9371648 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9379840 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9388032 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9396224 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9404416 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9412608 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9420800 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9428992 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9437184 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9445376 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9453568 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9461760 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9469952 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9478144 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9486336 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9494528 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9502720 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9510912 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9519104 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9527296 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9535488 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9543680 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9551872 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9560064 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9568256 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+FREE object = 1 offset = 9576448 length = 122880
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9699328 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = d8e1781d7ba65e2d iv = 7b8dcff5193ec35f7a0c316f mac = c468bd4e5bc4dae6ab3a7e20e97993b6
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9707520 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 47fb9041cad7a7cb iv = 7c067b2acee3087f957c2f7d mac = dc905d473226a5918a6ccaef656a01d9
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9715712 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 0c21106faf348fb2 iv = 252314f03d6bcc7a7b61695a mac = 20f75b8568c273d27e59d851320e2d8e
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9723904 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 0f2e26b12eec4849 iv = ba677aeaa3b0e2e6edaeed3e mac = 5024d5b42a39a995af5526ff58f5f402
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9732096 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 7fb5ce0ff9fdad7f iv = db9509409603cd23947c1456 mac = 93655a1d384f5f62cb88d4b4428fffa3
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9740288 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 4fefd103489efc92 iv = d8cf4d9ca7e7181bdb1f4b63 mac = c06b45375e3eb7e27a9aab23b487e866
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9748480 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = f1fd3262065cbc99 iv = 753dbd438502a8d71d338a04 mac = d1e60270e8638da0c66b791c47cf19a9
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9756672 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = b5824b123fdaf52c iv = 87b17a3d7383686d60ecdbe8 mac = b61b2a66450639c7372cf0ac271c72ce
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9764864 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 69a10e42bba4b237 iv = a1e2fb55aa6e22ccd3c31cfb mac = 74422ac8b02c1085c35e3adcf9ee8364
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9773056 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 3936bff4f2992fab iv = bc1d4ea1a00c6225902d1649 mac = 85f56c5bc19ae7cd6adbc5cffe201a80
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9781248 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 56eaf79f399a6772 iv = da22b91e67a764ad8ea6dcc0 mac = 85180c8f1d22166083a20e207ae22ba5
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9789440 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 0c1339abed07af61 iv = 759b22387df7d384cbb62da2 mac = 8dbbd5b35cd18ceebebf905604879886
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9797632 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 01d161f5bfdb15b2 iv = 4856bb1ca285667b7cb655b4 mac = d334ceaf5257bd010989ec6084a3817b
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9805824 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 170a898347cffcf6 iv = c6d4848088cd910dae10e1ed mac = f785859032e298812d5fd9f70a68e005
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9814016 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 1b51b643e0f32b64 iv = 09e8be5a0f1cd16d9a037d7f mac = e61de8ed541d619d663e7d0ed7a1a939
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9822208 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 037049b1fb770859 iv = 91d41ca737cc71b1e77f6747 mac = 21819dffdf3e2aeee7a4a5ce490e28d5
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9830400 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = fae5ca2a0b6f152d iv = d89fac518a36b0743eacc322 mac = e84f0e6ebeba2cbd3aefd350cf6613ee
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9838592 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9846784 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9854976 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9863168 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9871360 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9879552 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9887744 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9895936 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9904128 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9912320 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9920512 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9928704 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9936896 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9945088 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9953280 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9961472 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9969664 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9977856 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9986048 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9994240 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10002432 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10010624 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10018816 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10027008 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10035200 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10043392 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10051584 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10059776 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10067968 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10076160 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10084352 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10092544 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10100736 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10108928 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10117120 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10125312 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10133504 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10141696 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10149888 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10158080 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10166272 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10174464 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10182656 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10190848 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10199040 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10207232 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10215424 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10223616 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10231808 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10240000 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10248192 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10256384 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10264576 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10272768 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10280960 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10289152 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10297344 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10305536 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10313728 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10321920 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10330112 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10338304 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10346496 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10354688 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10362880 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10371072 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10379264 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10387456 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10395648 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10403840 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10412032 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10420224 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10428416 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10436608 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10444800 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10452992 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10461184 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10469376 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10477568 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10485760 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 75277f16ed8c2ed7 iv = 393d69311a29136bd07db4bb mac = 5a8386bf27af03b1000e31543dd52e55
+FREE object = 1 offset = 10493952 length = 5234688
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15728640 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9699328
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15736832 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15745024 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15753216 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15761408 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15769600 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15777792 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15785984 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15794176 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15802368 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15810560 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15818752 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15826944 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15835136 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15843328 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15851520 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15859712 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15867904 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15876096 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15884288 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15892480 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15900672 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15908864 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15917056 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15925248 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15933440 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15941632 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15949824 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15958016 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15966208 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15974400 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15982592 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15990784 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 10485760
+FREE object = 1 offset = 15998976 length = 253952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16252928 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9699328
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16261120 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16269312 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16277504 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16285696 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16293888 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16302080 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16310272 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16318464 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16326656 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16334848 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16343040 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16351232 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16359424 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16367616 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16375808 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16384000 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16392192 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16400384 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16408576 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16416768 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16424960 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16433152 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16441344 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16449536 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16457728 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16465920 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16474112 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16482304 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16490496 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16498688 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16506880 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16515072 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16523264 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16531456 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16539648 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16547840 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16556032 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16564224 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16572416 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16580608 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16588800 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16596992 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16605184 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16613376 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16621568 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16629760 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16637952 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16646144 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 10485760
+FREE object = 1 offset = 16654336 length = 57344
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16711680 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16719872 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16728064 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16736256 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16744448 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16752640 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16760832 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16769024 length = 8192 toguid = c937ab1150e8a9d2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+OBJECT object = 2 type = 24 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 17 nlevels = 1 nblkptr = 3
+FREE object = 2 offset = 512 length = -1
+WRITE object = 2 type = 24 checksum type = 8 compression type = 2 flags = 1 offset = 0 logical_size = 512 compressed_size = 512 payload_size = 512 props = 8200000000 salt = 0000000000000000 iv = 000000000000000000000000 mac = 8dcab6d58a9045a6b2b922e27c932910
+FREE object = 2 offset = 512 length = 1024
+FREEOBJECTS firstobj = 3 numobjs = 18446744073709551612
+END checksum = ba43801c76ae/b34aa642876e94a2/339d7bd72f7b395f/3fc34e722e6f5476
+BEGIN record
+	hdrtype = 1
+	features = 1420003
+	magic = 2f5bacbac
+	creation_time = 5e968538
+	type = 3
+	flags = 0xc
+	toguid = 7fccdef4d91f0e2
+	fromguid = c937ab1150e8a9d2
+	toname = testpool/testvol@snap2
+	payloadlen = 1028
+
+nvlist version: 0
+	crypt_keydata = (embedded nvlist)
+	nvlist version: 0
+		DSL_CRYPTO_SUITE = 0x8
+		DSL_CRYPTO_GUID = 0x10c696670f898e2b
+		DSL_CRYPTO_VERSION = 0x1
+		DSL_CRYPTO_MASTER_KEY_1 = 0x88 0x49 0xd9 0x95 0xac 0xc3 0x77 0x8 0xc3 0xd6 0xa6 0x60 0x76 0x24 0xd2 0x59 0x2f 0x99 0xe9 0x1e 0x1 0x67 0x72 0x95 0x26 0xbf 0x3d 0xaf 0xa0 0xc7 0xef 0xd9
+		DSL_CRYPTO_HMAC_KEY_1 = 0x62 0x24 0x9 0xcb 0x8b 0xc 0x55 0x2c 0xc7 0xdf 0xd1 0xb3 0xf9 0x4a 0x99 0x23 0x8f 0xc4 0x46 0x10 0xa3 0x94 0x62 0x37 0xf6 0x53 0x9a 0x15 0xde 0x42 0xe7 0xce 0x38 0xc9 0x3b 0x95 0x3b 0x87 0xa7 0xf6 0xb4 0x72 0xff 0x4b 0x45 0xf1 0x59 0x48 0xf3 0x9c 0x79 0x9 0x9b 0x50 0x83 0x3c 0xb1 0x11 0x44 0x57 0x35 0xd3 0x8 0x26
+		DSL_CRYPTO_IV = 0x74 0xfd 0xb6 0x73 0xc9 0x73 0xb0 0x25 0xe7 0x99 0x10 0x8a
+		DSL_CRYPTO_MAC = 0x25 0x6b 0xf5 0x46 0xa7 0x7c 0x7d 0x5d 0x33 0xff 0x5d 0xcd 0x5e 0xfe 0x63 0xc4
+		portable_mac = 0x34 0x62 0xe5 0x70 0x7e 0xbb 0x13 0x66 0x67 0x99 0xd3 0x78 0x5b 0xb 0xf4 0x48 0x83 0xcd 0x8 0x4d 0x38 0xd 0xed 0x60 0x8c 0x72 0x6d 0x4e 0x80 0x5 0xd0 0x7e
+		keyformat = 0x3
+		pbkdf2iters = 0x55730
+		pbkdf2salt = 0xaf5547931e4bf5d2
+		mdn_checksum = 0x0
+		mdn_compress = 0x0
+		mdn_nlevels = 0x6
+		mdn_blksz = 0x4000
+		mdn_indblkshift = 0x11
+		mdn_nblkptr = 0x3
+		mdn_maxblkid = 0x0
+		to_ivset_guid = 0x1b8fd358580295
+		from_ivset_guid = 0x30c3b553279748
+	(end crypt_keydata)
+
+OBJECT_RANGE firstobj = 0 numslots = 32 flags = 0 salt = 20104bf9b81389ba iv = 46a41dd65fcb9c01e0ccfa1f mac = f1e48a23a8798d829425e45227d8cde3
+OBJECT object = 1 type = 23 bonustype = 0 blksz = 8192 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 2047 indblkshift = 17 nlevels = 2 nblkptr = 3
+FREE object = 1 offset = 16777216 length = -1
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 0 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = b99ef2924401f125 iv = 8758141272a8cf115f8049da mac = 46a83976f8157ecb01694b2232e5dc6d
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 131072 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 4233854b493503ce iv = 0d6f02aefd418b1b14d310bf mac = ffc4b809d7a4528146542039576349d0
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 139264 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 2bc3671e59f7ff35 iv = 3487093357710e6e1dc42936 mac = efadf0ca543935a137c0f6df6466eff5
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 147456 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 155648 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 163840 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 172032 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 180224 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 188416 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 196608 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 204800 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 212992 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 221184 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 229376 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 237568 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 245760 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 253952 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 262144 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 270336 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 278528 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 286720 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 294912 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 303104 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 311296 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 319488 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 327680 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 335872 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 344064 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 352256 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 360448 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 368640 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 376832 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 385024 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 393216 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 401408 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 409600 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 417792 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 425984 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 434176 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 442368 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 450560 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 458752 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 466944 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 475136 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 483328 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 491520 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 499712 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 507904 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 516096 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 524288 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 532480 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 540672 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 548864 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 557056 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 565248 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 573440 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 581632 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 589824 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 598016 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 606208 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 614400 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 622592 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 630784 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 638976 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 647168 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 8536064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 655360 length = 8192 toguid = 7fccdef4d91f0e2 refguid = c937ab1150e8a9d2 refobject = 1 refoffset = 655360
+FREE object = 1 offset = 679936 length = 7708672
+FREE object = 1 offset = 8396800 length = 122880
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8519680 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 10587897196ff320 iv = ed606485bb0d610ad8e0222a mac = 572a71e3ef01dfc3f257e23938ee04e3
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8527872 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 5ae10aa083f0a460 iv = 412c5b4b98d5a458e2f2de73 mac = 2e1fe51848ceace3ff5d3eac60c811ac
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8536064 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = bb1082bbeedbad1c iv = f55c37bb42b37d3257bbc2fe mac = a78a889eaf6532053d4db1b2cfb1040f
+FREE object = 1 offset = 9576448 length = 122880
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10485760 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 5f902ff662c1bd51 iv = b950f066e118f906b70df56c mac = 9d80438ce12c08d85d93a2dc464c9624
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10493952 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = c7a5f72b572141ad iv = 4c64927c809889914dc2a726 mac = da1b3b5af0dea154f527927e80758fe1
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10502144 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = fea886efd6168881 iv = 3f36c506f5426da65cfe8440 mac = 400b0be46f5e7b97412962c3b1705a63
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10510336 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 348d2a1aac57877b iv = e0e2e9e476d96e621d2a9319 mac = 7af128b69b47578993789d8404819c54
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10518528 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = ce8fb3ffc4907440 iv = 85778e505354899cff0a3448 mac = 68e6f47f26eb4b14a8a6a9b89279c823
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10526720 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 8ab73bcf413cd22c iv = 414354c1359e37abd9562ae8 mac = 4fbef5025dffb3eecc0c79f8f4e9b6eb
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10534912 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 326a51753c7285e5 iv = 3d6c9b2ae94820cb66d4640b mac = ef60f54500e75be1879974237638dafd
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10543104 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = be873b0ea904fb5a iv = 17d127b2bf908941416f63c6 mac = 00ad3c205b50ffbecce5c6b1f56bb585
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10551296 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 2367e246f2cd1af8 iv = e8057afb4a3fa3bc0e094312 mac = eb708518781f400209890747a38a6955
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10559488 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = b8f27901dfbd9e7b iv = 31388fca96ae0dbda04364cf mac = ff258d75b69a1e6939fd905df1876ba7
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10567680 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = d044c2fc9a8de5e1 iv = bfd6bb03b59151d53bc7b456 mac = a9668ecbcf4e8c34e48bfd6c6fc19a89
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10575872 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 437db41f81183589 iv = d48c0186bff908ac7a8666b3 mac = 3a914501e1e2ec9ecbbd17487e1ffac2
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10584064 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = cbacb87314f1a432 iv = 6122a6b892b4ca9658e260b9 mac = 32df9647635d76d635d63619c859d31a
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10592256 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 83b81535c5be34b6 iv = 7ac686e39ec0b1c64a48193c mac = 8566277c0f5cd948a26dfb300f123e6c
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10600448 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 38333f66860f3412 iv = 1a611dcfb4825f75c9ae956b mac = cb1d8f0e13d30a824156c0ed75817de1
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10608640 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 2979c805a0475d8e iv = 5ae3b165ea619227d21673c3 mac = 66cd5572408176e26663106f1cadd8b5
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10616832 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = e4996566a899a295 iv = 84805362b04522b12743fcec mac = 7f782ea2ba9c1b121a120587d4874e0f
+FREE object = 1 offset = 10625024 length = 4055040
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 14680064 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 5acc2b0b174222ca iv = 4bb66c23ada31bd7d08b6647 mac = de55ff29cc637b6e6704f1fd0f4b2148
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14688256 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14696448 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14704640 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14712832 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14721024 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14729216 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14737408 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14745600 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14753792 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14761984 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14770176 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14778368 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14786560 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14794752 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14802944 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 14811136 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 575b2040b932440b iv = 989d774c24bc672fe987fef8 mac = 18b163acbb50f692de56aa592fa7f0c3
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14819328 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14827520 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14835712 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14843904 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14852096 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14860288 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14868480 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14876672 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14884864 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14893056 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14901248 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14909440 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14917632 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14925824 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14934016 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14942208 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 14811136
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14950400 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14958592 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14966784 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14974976 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14983168 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14991360 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 14999552 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15007744 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15015936 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15024128 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15032320 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15040512 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15048704 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15056896 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15065088 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15073280 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 14811136
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15081472 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15089664 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15097856 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15106048 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15114240 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15122432 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15130624 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15138816 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15147008 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15155200 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15163392 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15171584 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15179776 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15187968 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15196160 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15204352 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 14811136
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15212544 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15220736 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15228928 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15237120 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15245312 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15253504 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15261696 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15269888 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15278080 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15286272 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15294464 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15302656 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15310848 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15319040 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15327232 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15335424 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 14811136
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15343616 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15351808 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15360000 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15368192 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15376384 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15384576 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15392768 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15400960 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15409152 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15417344 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15425536 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15433728 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15441920 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15450112 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15458304 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15466496 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 14811136
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15474688 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15482880 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15491072 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15499264 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15507456 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15515648 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15523840 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15532032 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15540224 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15548416 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15556608 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15564800 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15572992 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15581184 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15589376 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15597568 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 14811136
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15605760 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15613952 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15622144 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15630336 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15638528 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15646720 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15654912 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15663104 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15671296 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15679488 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15687680 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15695872 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15704064 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15712256 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15720448 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 15728640 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 6c05c472c591df72 iv = 7cba39f84d7f5276f3514cb9 mac = 75c9fc52737eb3fe9b9c2b07904e5852
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15990784 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10485760
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15998976 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16007168 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16015360 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16023552 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16031744 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16039936 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16048128 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16056320 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16064512 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16072704 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16080896 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16089088 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16097280 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16105472 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16113664 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16121856 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 14811136
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16130048 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10493952
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16138240 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10502144
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16146432 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10510336
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16154624 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10518528
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16162816 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10526720
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16171008 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10534912
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16179200 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10543104
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16187392 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10551296
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16195584 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10559488
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16203776 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10567680
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16211968 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10575872
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16220160 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10584064
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16228352 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10592256
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16236544 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10600448
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16244736 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 10608640
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16252928 length = 8192 toguid = 7fccdef4d91f0e2 refguid = 7fccdef4d91f0e2 refobject = 1 refoffset = 15728640
+FREE object = 1 offset = 16654336 length = 57344
+OBJECT object = 2 type = 24 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 17 nlevels = 1 nblkptr = 3
+FREE object = 2 offset = 512 length = -1
+FREE object = 2 offset = 512 length = 1024
+FREEOBJECTS firstobj = 3 numobjs = 18446744073709551612
+END checksum = 70355bd9b3ee/43fa668126801ec3/e58c75b8da08f574/99abe38b6de0aa99
+BEGIN record
+	hdrtype = 1
+	features = 1420003
+	magic = 2f5bacbac
+	creation_time = 5e96853d
+	type = 3
+	flags = 0xc
+	toguid = 84dfda4197057643
+	fromguid = 7fccdef4d91f0e2
+	toname = testpool/testvol@snap3
+	payloadlen = 1028
+
+nvlist version: 0
+	crypt_keydata = (embedded nvlist)
+	nvlist version: 0
+		DSL_CRYPTO_SUITE = 0x8
+		DSL_CRYPTO_GUID = 0x10c696670f898e2b
+		DSL_CRYPTO_VERSION = 0x1
+		DSL_CRYPTO_MASTER_KEY_1 = 0x88 0x49 0xd9 0x95 0xac 0xc3 0x77 0x8 0xc3 0xd6 0xa6 0x60 0x76 0x24 0xd2 0x59 0x2f 0x99 0xe9 0x1e 0x1 0x67 0x72 0x95 0x26 0xbf 0x3d 0xaf 0xa0 0xc7 0xef 0xd9
+		DSL_CRYPTO_HMAC_KEY_1 = 0x62 0x24 0x9 0xcb 0x8b 0xc 0x55 0x2c 0xc7 0xdf 0xd1 0xb3 0xf9 0x4a 0x99 0x23 0x8f 0xc4 0x46 0x10 0xa3 0x94 0x62 0x37 0xf6 0x53 0x9a 0x15 0xde 0x42 0xe7 0xce 0x38 0xc9 0x3b 0x95 0x3b 0x87 0xa7 0xf6 0xb4 0x72 0xff 0x4b 0x45 0xf1 0x59 0x48 0xf3 0x9c 0x79 0x9 0x9b 0x50 0x83 0x3c 0xb1 0x11 0x44 0x57 0x35 0xd3 0x8 0x26
+		DSL_CRYPTO_IV = 0x74 0xfd 0xb6 0x73 0xc9 0x73 0xb0 0x25 0xe7 0x99 0x10 0x8a
+		DSL_CRYPTO_MAC = 0x25 0x6b 0xf5 0x46 0xa7 0x7c 0x7d 0x5d 0x33 0xff 0x5d 0xcd 0x5e 0xfe 0x63 0xc4
+		portable_mac = 0x86 0x24 0xc7 0x1d 0x2e 0xa0 0x46 0x31 0x10 0x97 0xf1 0x50 0x9b 0xd2 0x3f 0xaf 0xca 0x7b 0x44 0xeb 0x65 0x4d 0x3c 0xeb 0xe4 0xd4 0x3e 0x63 0x85 0x1c 0xb3 0xe0
+		keyformat = 0x3
+		pbkdf2iters = 0x55730
+		pbkdf2salt = 0xaf5547931e4bf5d2
+		mdn_checksum = 0x0
+		mdn_compress = 0x0
+		mdn_nlevels = 0x6
+		mdn_blksz = 0x4000
+		mdn_indblkshift = 0x11
+		mdn_nblkptr = 0x3
+		mdn_maxblkid = 0x0
+		to_ivset_guid = 0x37c766481d0562
+		from_ivset_guid = 0x1b8fd358580295
+	(end crypt_keydata)
+
+OBJECT_RANGE firstobj = 0 numslots = 32 flags = 0 salt = 20104bf9b81389ba iv = 4a51ce46ba150aef33cb62d1 mac = 4ee513ad5da63a1ca282cc710e75a7d1
+OBJECT object = 1 type = 23 bonustype = 0 blksz = 8192 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 2047 indblkshift = 17 nlevels = 2 nblkptr = 3
+FREE object = 1 offset = 16777216 length = -1
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 0 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 6e580cc3848a6826 iv = 8a0d3b1fa438eda53a0e35f2 mac = 12a0b041b333901f08a5548d8ac054d3
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 131072 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 4b8c293b5cdd083c iv = 644785d571c5df545ce06742 mac = 5c4e1f00590964a21b93163c610bd48e
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 139264 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = f733ec58dec71931 iv = 511876bcce8e8668b05fbfbd mac = 097c75b69d911a52739c785054cdb901
+FREE object = 1 offset = 679936 length = 7708672
+FREE object = 1 offset = 8396800 length = 122880
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8519680 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 6ebc83c391f2c2c5 iv = 63e20a37726fe7247e80d777 mac = 99c1979b0b645e881e33963413ed8960
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8536064 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 0d288f93a9e7649b iv = aad33a0e39a2ea53f179cb6e mac = 22dbdf8f7f15d0bd19bc1e074624dffb
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 8544256 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = d57bd0d267b96e1e iv = d7e947d7f8ed09750e6d169b mac = a27c7c9657dfec348f96951577bcaef7
+FREE object = 1 offset = 9576448 length = 122880
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9699328 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 7191a907a780300e iv = c0e661c7fb113ffaeb22ac1b mac = bd4b50681daf19b214dfd23d1e7d26d6
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9707520 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 59df3d0cdc99fad4 iv = b29878c9429dd05489b028ba mac = fee15783902b56bcc74d6fd8e01f61c8
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9715712 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = a33ca26d3b864a77 iv = a4587a6a2cff718eb5e41992 mac = f7dfb84bccdcd5ccef9fc97bc58cebdc
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9723904 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 56a1a61996fc384c iv = b3b636502a23eff90299b18a mac = 4c9395c6df4c0da58c37042a866d8c16
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9732096 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 4a507ccd2a266d6b iv = 306af62bccbaa50b00ca32b0 mac = 9e7382d1818befcbe4a70e424c44df54
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9740288 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 4be1839b398f4623 iv = 68b9a79e76fcc1f5c6548b32 mac = 27b6c2c2c46d279c4b39809aeaa50972
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9748480 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = e70b3d120802ad9d iv = 88f924fc40fa75e7cfd5007d mac = 8efbecabdd1beb271c2a689ef1935f2c
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9756672 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = afd243c551dd54c3 iv = 008d8d0d64a26bee5b7f04a8 mac = 3dea2bcc28b2cee76d6b986fd1e7b939
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9764864 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = c3a9c90be0ab947d iv = 5995bc5adaf8d6402068a460 mac = 003ccb26d4bd2ec8b90f5d9dd7f21194
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9773056 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = fd5d4ff7ea296733 iv = a2beb2bddc1ffc303668b057 mac = 408a4330270bb849cb68587329e9a18b
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9781248 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 04ef0b7c0356c597 iv = 5a14e2f492467485b9b30a88 mac = 6352cbdc8d47d0c32969b8f1e74f7179
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9789440 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = cddd125c25956f3f iv = 8bb6281f2d8c7392490197b8 mac = fed52692f416db687c33f26533cf0c51
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9797632 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = a96e7d49bd482d9f iv = 1e476e4d9f1dd3aa559311ca mac = 3cfb0058d6996675b241b304f52ae67b
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9805824 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = d6c9f84a236e1703 iv = 308cccd1f13d9b6fca198fad mac = d6da8a47db4bb3e29dab5521d8164ac5
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9814016 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = e363635738a79960 iv = 37f84564eabcaca6969429b0 mac = 9c829178d115a05f619c7abc9934d2a6
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9822208 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 8a72ebf2d92dfb01 iv = 91549438748cec336c044816 mac = 81d3ddfdd765134db28c9b14fb2918d1
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 9830400 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = b212041a84b4240e iv = eb4be8270eb5b7a889df95f4 mac = 620d9349ee182b781d48facdcc8d859c
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9838592 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9846784 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9854976 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9863168 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9871360 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9879552 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9887744 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9895936 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9904128 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9912320 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9920512 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9928704 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9936896 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9945088 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9953280 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9961472 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9969664 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9977856 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9986048 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 9994240 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10002432 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10010624 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10018816 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10027008 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10035200 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10043392 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10051584 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10059776 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10067968 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10076160 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10084352 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10092544 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = b88759b86667c381 iv = 04d5ff71b12b3fdf53d94a96 mac = 33109bd7bfb1fe8f26045adf4da58e41
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 10616832 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = f309bd5b139909ea iv = 3acf8e2d07b4b36ac496d839 mac = 3584c4d8ecd8e3c047f8d4f0938a0ce1
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10625024 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10633216 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10641408 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10649600 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10657792 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10665984 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10674176 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10682368 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10690560 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10698752 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10706944 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10715136 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10723328 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10731520 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10739712 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10747904 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10756096 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10764288 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10772480 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10780672 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10788864 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10797056 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10805248 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10813440 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10821632 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10829824 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10838016 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10846208 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10854400 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10862592 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10870784 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10878976 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10887168 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10895360 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10903552 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10911744 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10919936 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10928128 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10936320 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10944512 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10952704 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10960896 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10969088 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10977280 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10985472 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 10993664 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 11001856 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 11010048 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = 957b058a497ce7c0 iv = 5b0363eb3fdd301ef72a5c9a mac = becdcd4ae9e0fd9a21495a21d7dd29ed
+FREE object = 1 offset = 11018240 length = 3661824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15728640 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 10616832
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15736832 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15745024 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15753216 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15761408 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15769600 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15777792 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15785984 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15794176 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15802368 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15810560 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15818752 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15826944 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15835136 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15843328 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15851520 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15859712 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15867904 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15876096 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15884288 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15892480 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15900672 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15908864 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15917056 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15925248 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15933440 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15941632 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15949824 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15958016 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15966208 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15974400 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 15982592 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE object = 1 type = 23 checksum type = 8 compression type = 2 flags = 1 offset = 15990784 logical_size = 8192 compressed_size = 8192 payload_size = 8192 props = 82000f000f salt = c9e5eece582ec2f9 iv = db04e1e37525d20d3b8a9dc3 mac = 61ee0ab7ab8775eedced02c9fda1b729
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16252928 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 10616832
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16261120 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16269312 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16277504 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16285696 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16293888 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16302080 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16310272 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16318464 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16326656 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16334848 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16343040 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16351232 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16359424 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16367616 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16375808 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16384000 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16392192 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16400384 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16408576 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16416768 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16424960 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16433152 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16441344 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16449536 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16457728 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16465920 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16474112 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16482304 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16490496 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16498688 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16506880 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16515072 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9830400
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16523264 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9707520
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16531456 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9715712
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16539648 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9723904
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16547840 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9732096
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16556032 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9740288
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16564224 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9748480
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16572416 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9756672
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16580608 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9764864
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16588800 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9773056
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16596992 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9781248
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16605184 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9789440
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16613376 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9797632
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16621568 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9805824
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16629760 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9814016
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16637952 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 9822208
+WRITE_BYREF object = 1 checksum type = 8 props = 82000f000f offset = 16646144 length = 8192 toguid = 84dfda4197057643 refguid = 84dfda4197057643 refobject = 1 refoffset = 11010048
+FREE object = 1 offset = 16654336 length = 57344
+OBJECT object = 2 type = 24 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 17 nlevels = 1 nblkptr = 3
+FREE object = 2 offset = 512 length = -1
+FREE object = 2 offset = 512 length = 1024
+FREEOBJECTS firstobj = 3 numobjs = 18446744073709551612
+END checksum = 73be7e84510c/455449f1b2ca105c/765c9e0c3360759b/642def3a7a0455da
+END checksum = 0/0/0/0
+SUMMARY:
+	Total DRR_BEGIN records = 4 (3900 bytes)
+	Total DRR_END records = 5 (0 bytes)
+	Total DRR_OBJECT records = 6 (0 bytes)
+	Total DRR_FREEOBJECTS records = 3 (0 bytes)
+	Total DRR_WRITE records = 97 (786944 bytes)
+	Total DRR_WRITE_BYREF records = 676 (0 bytes)
+	Total DRR_WRITE_EMBEDDED records = 0 (0 bytes)
+	Total DRR_FREE records = 26 (0 bytes)
+	Total DRR_SPILL records = 0 (0 bytes)
+	Total records = 820
+	Total payload size = 790844 (0xc113c)
+	Total header overhead = 255840 (0x3e760)
+	Total stream length = 1046684 (0xff89c)

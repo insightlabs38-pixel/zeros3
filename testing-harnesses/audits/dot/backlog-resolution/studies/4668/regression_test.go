@@ -1,0 +1,10 @@
+package main
+import("bytes";"context";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestZFSSendByrefCatalog4668(t *testing.T){
+ var m struct{Rows []struct{File,SourceSHA string;SourceBytes,DirectPayloadBytes,ByrefPayloadBytes int64;Byrefs []struct{Target,Source [3]uint64;Logical uint64;SourceRecord,SourcePayloadOffset,SourcePayloadBytes int64;SourcePayloadSHA,Crypto string}}}
+ raw,e:=os.ReadFile("/tmp/zs-resume/studies/4666/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(raw,&m);e!=nil{t.Fatal(e)};id:=func(s string)[32]byte{z,e:=hex.DecodeString(s);if e!=nil||len(z)!=32{t.Fatal("digest")};return [32]byte(z)}
+ ctx:=context.Background();var count,cross,opaque int;var direct,expanded int64;for _,q:=range m.Rows{z,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4662_INPUT"),q.File));if e!=nil{t.Fatal(e)};d,e:=BuildZFSSendByrefCatalog(ctx,bytes.NewReader(z),q.SourceBytes,id(q.SourceSHA),q.SourceBytes,1<<20,2000,1000);if e!=nil||d.SourceSHA!=id(q.SourceSHA)||d.SourceBytes!=q.SourceBytes||d.DirectPayloadBytes!=q.DirectPayloadBytes||d.ReferencedPayloadBytes!=q.ByrefPayloadBytes||len(d.References)!=len(q.Byrefs){t.Fatal(q.File,e)}
+ for i,x:=range q.Byrefs{v:=d.References[i];if v.Target!=(ZFSSendPayloadIdentity{x.Target[0],x.Target[1],x.Target[2]})||v.Source!=(ZFSSendPayloadIdentity{x.Source[0],x.Source[1],x.Source[2]})||v.Logical!=x.Logical||v.SourceRecord!=x.SourceRecord||v.SourcePayloadOffset!=x.SourcePayloadOffset||v.SourcePayloadBytes!=x.SourcePayloadBytes||v.SourcePayloadSHA!=id(x.SourcePayloadSHA)||hex.EncodeToString(v.Crypto[:])!=x.Crypto{t.Fatal("exact byref receipt",i)};if v.Target.GUID!=v.Source.GUID{cross++};if v.SourceRaw{opaque++};count++}
+ if p,e:=BuildZFSSendByrefCatalog(ctx,bytes.NewReader(z),q.SourceBytes,id(q.SourceSHA),q.SourceBytes,1<<20,2000,1);e==nil||p!=nil{t.Fatal("reference budget")};direct+=d.DirectPayloadBytes;expanded+=d.ReferencedPayloadBytes
+ };if count!=727||cross!=71||opaque!=676{t.Fatal("aggregate",count,cross,opaque)};t.Logf("actual ZFS byrefs=%d cross GUID=%d opaque raw ciphertext=%d direct payload=%d referenced=%d",count,cross,opaque,direct,expanded)
+}

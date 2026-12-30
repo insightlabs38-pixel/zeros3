@@ -1,0 +1,2 @@
+# Original OpenZFS deduplicated send streams
+Pinned OpenZFS zfs-2.4.0 test-tree blobs: dedup.zsend.bz2 and dedup_encrypted_zvol.zsend.bz2. Both original compressed fixtures retained exactly (encrypted fixture split for transfer only) with upstream CDDL license notice. Actual plain dedup stream241,240 B and actual raw encrypted zvol stream1,046,684 B. These are upstream test records, not reconstructed synthetic streams; encrypted data remains opaque ciphertext. No key discovery, decryption or plaintext claims.

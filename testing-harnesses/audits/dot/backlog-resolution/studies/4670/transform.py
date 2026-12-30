@@ -1,0 +1,4 @@
+import pathlib,sys
+p=pathlib.Path(sys.argv[1]);s=p.read_text();a='d,e:=BuildZFSSendDirectory(ctx,r,size,expected,maxSource,maxPayload,maxRecords);if e!=nil{return nil,e};out:=&ZFSSendByrefCatalog{SourceSHA:expected,SourceBytes:size}'
+b='d,e:=BuildZFSSendDirectory(ctx,r,size,expected,maxSource,maxPayload,maxRecords);if e!=nil{return nil,e};return zfsSendByrefFromDirectory(ctx,d,maxReferences)\n}\nfunc zfsSendByrefFromDirectory(ctx context.Context,d *ZFSSendDirectory,maxReferences int)(*ZFSSendByrefCatalog,error){\n bad:=func(msg string)(*ZFSSendByrefCatalog,error){return nil,fmt.Errorf("ZFS send byref: %s",msg)};if d==nil||maxReferences<=0{return bad("reference budget")};out:=&ZFSSendByrefCatalog{SourceSHA:d.SourceSHA,SourceBytes:d.SourceBytes}'
+assert s.count(a)==1;s=s.replace(a,b);s+='\n'+pathlib.Path(__file__).with_name('implementation.go.txt').read_text().strip()+'\n';p.write_text(s)

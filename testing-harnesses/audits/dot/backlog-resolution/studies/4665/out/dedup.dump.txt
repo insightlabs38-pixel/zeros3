@@ -1,0 +1,253 @@
+BEGIN record
+	hdrtype = 2
+	features = 0
+	magic = 2f5bacbac
+	creation_time = 0
+	type = 0
+	flags = 0x0
+	toguid = 0
+	fromguid = 0
+	toname = test/fs@snap
+	payloadlen = 872
+
+nvlist version: 0
+	tosnap = snap
+	fss = (embedded nvlist)
+	nvlist version: 0
+		0xdffe468fa5d923f7 = (embedded nvlist)
+		nvlist version: 0
+			name = test/fs
+			parentfromsnap = 0x0
+			props = (embedded nvlist)
+			nvlist version: 0
+				compression = 0x1
+				recordsize = 0x4000
+			(end props)
+
+			snaps = (embedded nvlist)
+			nvlist version: 0
+				snap = 0xdeb1337232f92a3e
+			(end snaps)
+
+			snapprops = (embedded nvlist)
+			nvlist version: 0
+				snap = (embedded nvlist)
+				nvlist version: 0
+				(end snap)
+
+			(end snapprops)
+
+		(end 0xdffe468fa5d923f7)
+
+		0xc37c1d15340b8e7 = (embedded nvlist)
+		nvlist version: 0
+			name = test/fs/subfs
+			parentfromsnap = 0xdeb1337232f92a3e
+			props = (embedded nvlist)
+			nvlist version: 0
+			(end props)
+
+			snaps = (embedded nvlist)
+			nvlist version: 0
+				snap = 0xabd3e8fd04aedffb
+			(end snaps)
+
+			snapprops = (embedded nvlist)
+			nvlist version: 0
+				snap = (embedded nvlist)
+				nvlist version: 0
+				(end snap)
+
+			(end snapprops)
+
+		(end 0xc37c1d15340b8e7)
+
+	(end fss)
+
+END checksum = 1eafd7b64d/e96f9a45694/4c26d6fd52cb2/13b4c8ec4af0e94
+BEGIN record
+	hdrtype = 1
+	features = 4
+	magic = 2f5bacbac
+	creation_time = 5e9491b0
+	type = 2
+	flags = 0xc
+	toguid = deb1337232f92a3e
+	fromguid = 0
+	toname = test/fs@snap
+	payloadlen = 0
+
+OBJECT object = 1 type = 21 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 1 offset = 512 length = -1
+WRITE object = 1 type = 21 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 200000000 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 1 offset = 512 length = 1024
+OBJECT object = 2 type = 20 bonustype = 44 blksz = 512 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 2 offset = 512 length = -1
+WRITE object = 2 type = 20 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 0 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREEOBJECTS firstobj = 3 numobjs = 3
+OBJECT object = 6 type = 19 bonustype = 44 blksz = 1536 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 6 offset = 1536 length = -1
+WRITE object = 6 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 1536 compressed_size = 0 payload_size = 1536 props = 200020002 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 7 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 7 offset = 114688 length = -1
+WRITE object = 7 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 7 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 7 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 7 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 7 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 65536 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 7 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 81920 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 7 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 98304 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 8 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 8 offset = 114688 length = -1
+WRITE object = 8 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 8 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 8 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 8 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 8 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 65536 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 8 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 81920 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 8 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 98304 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 9 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 9 offset = 114688 length = -1
+WRITE object = 9 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 9 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 9 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 9 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 9 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 65536 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 9 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 81920 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 9 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 98304 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 10 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 10 offset = 114688 length = -1
+WRITE object = 10 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 10 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 10 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 10 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 10 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 65536 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 10 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 81920 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 10 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 98304 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREEOBJECTS firstobj = 11 numobjs = 21
+OBJECT object = 32 type = 45 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 32 offset = 512 length = -1
+WRITE object = 32 type = 45 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 0 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 32 offset = 512 length = 1024
+OBJECT object = 33 type = 22 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 33 offset = 512 length = -1
+WRITE object = 33 type = 22 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 0 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 33 offset = 512 length = 1024
+OBJECT object = 34 type = 20 bonustype = 44 blksz = 1024 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 34 offset = 1024 length = -1
+WRITE object = 34 type = 20 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 1024 compressed_size = 0 payload_size = 1024 props = f00000001 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 35 type = 46 bonustype = 0 blksz = 1536 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 35 offset = 1536 length = -1
+WRITE object = 35 type = 46 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 1536 compressed_size = 0 payload_size = 1536 props = f00000002 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 35 offset = 1536 length = 3072
+OBJECT object = 36 type = 47 bonustype = 0 blksz = 16384 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 36 offset = 32768 length = -1
+WRITE object = 36 type = 47 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0000001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 36 type = 47 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0006001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 36 offset = 32768 length = 16384
+FREEOBJECTS firstobj = 37 numobjs = 91
+OBJECT object = 128 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 128 offset = 98304 length = -1
+WRITE object = 128 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 128 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 128 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 128 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 128 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 65536 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 128 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 81920 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 129 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 129 offset = 81920 length = -1
+WRITE object = 129 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 129 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 129 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 129 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 129 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 65536 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 130 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 130 offset = 65536 length = -1
+WRITE object = 130 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 130 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 130 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 130 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 131 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 131 offset = 49152 length = -1
+WRITE object = 131 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 131 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 131 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 132 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 132 offset = 32768 length = -1
+WRITE object = 132 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 132 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREEOBJECTS firstobj = 133 numobjs = 5
+OBJECT object = 138 type = 19 bonustype = 44 blksz = 1536 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 138 offset = 1536 length = -1
+WRITE object = 138 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 1536 compressed_size = 0 payload_size = 1536 props = 200020002 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 139 type = 19 bonustype = 44 blksz = 1536 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 139 offset = 1536 length = -1
+WRITE object = 139 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 1536 compressed_size = 0 payload_size = 1536 props = 200020002 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREEOBJECTS firstobj = 140 numobjs = 18446744073709551475
+END checksum = ee407958669c/9e4511e99c0755fa/ad6b7c85bc153bb6/fdfaedf06d4dcc4a
+BEGIN record
+	hdrtype = 1
+	features = 4
+	magic = 2f5bacbac
+	creation_time = 5e9491d0
+	type = 2
+	flags = 0xc
+	toguid = abd3e8fd04aedffb
+	fromguid = 0
+	toname = test/fs/subfs@snap
+	payloadlen = 0
+
+OBJECT object = 1 type = 21 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 1 offset = 512 length = -1
+WRITE object = 1 type = 21 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 200000000 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 1 offset = 512 length = 1024
+OBJECT object = 2 type = 19 bonustype = 44 blksz = 1536 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 2 offset = 1536 length = -1
+WRITE object = 2 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 1536 compressed_size = 0 payload_size = 1536 props = 200020002 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 3 type = 19 bonustype = 44 blksz = 16384 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 3 offset = 114688 length = -1
+WRITE object = 3 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 3 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 3 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 32768 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 3 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 49152 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 3 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 65536 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 3 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 81920 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f000b001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 3 type = 19 checksum type = 8 compression type = 0 flags = 1 offset = 98304 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0003001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREEOBJECTS firstobj = 4 numobjs = 28
+OBJECT object = 32 type = 45 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 32 offset = 512 length = -1
+WRITE object = 32 type = 45 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 0 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 32 offset = 512 length = 1024
+OBJECT object = 33 type = 22 bonustype = 0 blksz = 512 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 33 offset = 512 length = -1
+WRITE object = 33 type = 22 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 0 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 33 offset = 512 length = 1024
+OBJECT object = 34 type = 20 bonustype = 44 blksz = 512 bonuslen = 176 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 34 offset = 512 length = -1
+WRITE object = 34 type = 20 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 512 compressed_size = 0 payload_size = 512 props = 0 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+OBJECT object = 35 type = 46 bonustype = 0 blksz = 1536 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 35 offset = 1536 length = -1
+WRITE object = 35 type = 46 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 1536 compressed_size = 0 payload_size = 1536 props = f00000002 salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 35 offset = 1536 length = 3072
+OBJECT object = 36 type = 47 bonustype = 0 blksz = 16384 bonuslen = 0 dn_slots = 1 raw_bonuslen = 0 flags = 0 maxblkid = 0 indblkshift = 0 nlevels = 0 nblkptr = 0
+FREE object = 36 offset = 32768 length = -1
+WRITE object = 36 type = 47 checksum type = 8 compression type = 0 flags = 1 offset = 0 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0000001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+WRITE object = 36 type = 47 checksum type = 8 compression type = 0 flags = 1 offset = 16384 logical_size = 16384 compressed_size = 0 payload_size = 16384 props = f0006001f salt = 0000000000000000 iv = 000000000000000000000000 mac = 00000000000000000000000000000000
+FREE object = 36 offset = 32768 length = 16384
+FREEOBJECTS firstobj = 37 numobjs = 18446744073709551578
+END checksum = 25ef9737ef90/f431e2046309975/4a1c913f261935c5/7ad572904919d72b
+END checksum = 0/0/0/0
+SUMMARY:
+	Total DRR_BEGIN records = 3 (872 bytes)
+	Total DRR_END records = 4 (0 bytes)
+	Total DRR_OBJECT records = 27 (2992 bytes)
+	Total DRR_FREEOBJECTS records = 7 (0 bytes)
+	Total DRR_WRITE records = 74 (980992 bytes)
+	Total DRR_WRITE_BYREF records = 0 (0 bytes)
+	Total DRR_WRITE_EMBEDDED records = 0 (0 bytes)
+	Total DRR_FREE records = 37 (0 bytes)
+	Total DRR_SPILL records = 0 (0 bytes)
+	Total records = 152
+	Total payload size = 984856 (0xf0718)
+	Total header overhead = 47424 (0xb940)
+	Total stream length = 1032280 (0xfc058)

@@ -1,0 +1,11 @@
+=== RUN   TestZFSSendRedup4670
+    regression_test.go:12: actual plain and raw encrypted official redup exact original=1287924 expanded=7616756, bounded writer and exact source proofs
+--- PASS: TestZFSSendRedup4670 (0.21s)
+=== RUN   TestZFSSendByrefCatalog4668
+    prior_test.go:9: actual ZFS byrefs=727 cross GUID=71 opaque raw ciphertext=676 direct payload=976896 referenced=6328832
+--- PASS: TestZFSSendByrefCatalog4668 (0.03s)
+=== RUN   TestZFSSendDirectory4667
+    physical_test.go:14: actual OpenZFS original streams=2 exact typed records=972 wire=1287924 payload=984660 record Fletcher4/end chains
+--- PASS: TestZFSSendDirectory4667 (0.02s)
+PASS
+ok  	command-line-arguments	0.268s

@@ -1,0 +1,2 @@
+# Native exact OpenZFS send physical directory
+Direct DF235 independent source-bound parser, actual upstream dedup and encrypted raw zvol fixtures. Native extracted0 972 exact records,1,287,924 original wire B984,660 payload B, exact source SHA in one read, per-record Fletcher4 and member END chain, source type-specific payload length and raw ciphertext metadata. Explicit bounded read/payload/record counts; no receiver, decryptor, missing source or unsupported record profile claim. Full native queued.

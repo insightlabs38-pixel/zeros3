@@ -1,0 +1,17 @@
+// ZFSSendPayloadIdentity identifies an exact original send-record location.
+// It is never collapsed to object/offset without the originating dataset
+// GUID, and raw encrypted payloads remain opaque ciphertext.
+type ZFSSendPayloadIdentity struct{GUID,Object,Offset uint64}
+type ZFSSendByrefReceipt struct{Target,Source ZFSSendPayloadIdentity;Logical uint64;SourceRecord,SourcePayloadOffset,SourcePayloadBytes int64;SourcePayloadSHA [32]byte;Crypto [36]byte;SourceRaw bool}
+type ZFSSendByrefCatalog struct{SourceSHA [32]byte;SourceBytes,DirectPayloadBytes,ReferencedPayloadBytes int64;References []ZFSSendByrefReceipt}
+func BuildZFSSendByrefCatalog(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxPayload int64,maxRecords,maxReferences int)(*ZFSSendByrefCatalog,error){
+ bad:=func(msg string)(*ZFSSendByrefCatalog,error){return nil,fmt.Errorf("ZFS send byref: %s",msg)}
+ if maxReferences<=0{return bad("reference budget")};d,e:=BuildZFSSendDirectory(ctx,r,size,expected,maxSource,maxPayload,maxRecords);if e!=nil{return nil,e};out:=&ZFSSendByrefCatalog{SourceSHA:expected,SourceBytes:size}
+ type value struct{record ZFSSendRecord;raw bool};known:=map[ZFSSendPayloadIdentity]value{};activeRaw:=false
+ for _,v:=range d.Records{if e:=ctx.Err();e!=nil{return nil,e};switch v.Type{case 0:activeRaw=v.Features&(1<<24)!=0
+ case 5:activeRaw=false
+ case 3:k:=ZFSSendPayloadIdentity{v.ToGUID,v.Object,v.FileOffset};if _,ok:=known[k];ok||v.Logical==0||v.PayloadBytes<=0{return bad("ambiguous direct identity")};known[k]=value{v,activeRaw};if v.PayloadBytes>math.MaxInt64-out.DirectPayloadBytes{return bad("payload accounting")};out.DirectPayloadBytes+=v.PayloadBytes
+ case 6:k:=ZFSSendPayloadIdentity{v.ToGUID,v.Object,v.FileOffset};ref:=ZFSSendPayloadIdentity{v.RefGUID,v.RefObject,v.RefOffset};if _,ok:=known[k];ok||len(out.References)>=maxReferences{return bad("ambiguous/reference budget")};prior,ok:=known[ref];if !ok{return bad("missing or forward reference")};p:=prior.record;if p.Logical!=v.Logical||p.KeySHA!=v.KeySHA||p.ChecksumType!=v.ChecksumType||p.Flags!=v.Flags||prior.raw!=activeRaw||p.PayloadBytes>math.MaxInt64-out.ReferencedPayloadBytes{return bad("reference data properties")};known[k]=prior;out.References=append(out.References,ZFSSendByrefReceipt{k,ref,v.Logical,p.Offset,p.PayloadOffset,p.PayloadBytes,p.PayloadSHA,p.Crypto,prior.raw});out.ReferencedPayloadBytes+=p.PayloadBytes
+ }}
+ return out,nil
+}

@@ -1,0 +1,24 @@
+// ZFSSendRedupReceipt identifies exact expanded wire bytes and source.
+// The writer must be staged by the caller if atomic publication is needed;
+// an error returns no successful receipt and may leave partial writer bytes.
+type ZFSSendRedupReceipt struct{SourceSHA,ExpandedSHA [32]byte;SourceBytes,ExpandedBytes int64;Records,Resolved int}
+func WriteZFSSendRedup(ctx context.Context,r io.ReaderAt,w io.Writer,size int64,expected [32]byte,maxSource,maxPayload,maxOutput int64,maxRecords,maxReferences int)(ZFSSendRedupReceipt,error){
+ var zero ZFSSendRedupReceipt;bad:=func(msg string)(ZFSSendRedupReceipt,error){return zero,fmt.Errorf("ZFS send expansion: %s",msg)}
+ if w==nil||maxOutput<0{return bad("writer or output budget")};d,e:=BuildZFSSendDirectory(ctx,r,size,expected,maxSource,maxPayload,maxRecords);if e!=nil{return zero,e};if d.BigEndian{return bad("little-endian qualified expansion only")}
+ cat,e:=zfsSendByrefFromDirectory(ctx,d,maxReferences);if e!=nil{return zero,e};if size>maxOutput||cat.ReferencedPayloadBytes>maxOutput-size{return bad("expanded output budget")}
+ records:=map[int64]ZFSSendRecord{};for _,v:=range d.Records{records[v.Offset]=v}
+ refs:=make(map[ZFSSendPayloadIdentity]ZFSSendByrefReceipt,len(cat.References));for _,v:=range cat.References{refs[v.Target]=v}
+ hash:=sha256.New();var nWritten int64;var state zfsSendFletcher;order:=binary.LittleEndian
+ write:=func(p []byte)error{if e:=ctx.Err();e!=nil{return e};n,e:=w.Write(p);if n!=len(p){if e==nil{e=io.ErrShortWrite};return e};if e!=nil{return e};hash.Write(p);nWritten+=int64(n);return nil}
+ read:=func(p []byte,off int64)error{if e:=ctx.Err();e!=nil{return e};if off<0||off>size||int64(len(p))>size-off{return io.ErrUnexpectedEOF};n,e:=r.ReadAt(p,off);if e!=nil&&e!=io.EOF{return e};if n!=len(p){return io.ErrUnexpectedEOF};return nil}
+ var header [312]byte;buf:=make([]byte,32768);resolved:=0
+ for _,v:=range d.Records{source:=v;if v.Type==6{ref,ok:=refs[ZFSSendPayloadIdentity{v.ToGUID,v.Object,v.FileOffset}];if !ok{return bad("reference receipt")};source,ok=records[ref.SourceRecord];if !ok||source.Type!=3||source.PayloadSHA!=ref.SourcePayloadSHA||source.PayloadBytes!=ref.SourcePayloadBytes{return bad("source write receipt")};resolved++}
+  if e=read(header[:],source.Offset);e!=nil{return zero,e};if sha256.Sum256(header[:])!=source.HeaderSHA{return bad("original header changed")}
+  switch v.Type{case 0:state=zfsSendFletcher{};vi:=order.Uint64(header[16:]);order.PutUint64(header[16:],vi&^uint64(3<<2))
+  case 6:order.PutUint64(header[8:],v.Object);order.PutUint64(header[24:],v.FileOffset);order.PutUint64(header[40:],v.ToGUID)
+  case 5:if v.EndChecksum!=([4]uint64{}){for i,x:=range state{order.PutUint64(header[8+8*i:],x)}}}
+  if v.Type!=0{clear(header[280:])};state.add(header[:280],order);if v.Type!=0{for i,x:=range state{order.PutUint64(header[280+8*i:],x)}};state.add(header[280:],order);if e=write(header[:]);e!=nil{return zero,e}
+  ph:=sha256.New();for at:=int64(0);at<source.PayloadBytes;{p:=buf[:min(int64(len(buf)),source.PayloadBytes-at)];if e=read(p,source.PayloadOffset+at);e!=nil{return zero,e};ph.Write(p);state.add(p,order);if e=write(p);e!=nil{return zero,e};at+=int64(len(p))};var got [32]byte;copy(got[:],ph.Sum(nil));if got!=source.PayloadSHA{return bad("original payload changed")};if v.Type==5{state=zfsSendFletcher{}}
+ }
+ if nWritten!=size+cat.ReferencedPayloadBytes||resolved!=len(cat.References)||state!=(zfsSendFletcher{}){return bad("expanded coverage")};out:=ZFSSendRedupReceipt{SourceSHA:expected,SourceBytes:size,ExpandedBytes:nWritten,Records:len(d.Records),Resolved:resolved};copy(out.ExpandedSHA[:],hash.Sum(nil));return out,nil
+}

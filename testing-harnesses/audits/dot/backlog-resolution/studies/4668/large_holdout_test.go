@@ -1,0 +1,15 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestZFSSendDirectory4667(t *testing.T){
+ var m struct{Rows []struct{File,SourceSHA,Endian string;SourceBytes int64;Records []struct{Type,Declared uint32;Offset,PayloadOffset,PayloadBytes int64;HeaderSHA,PayloadSHA,KeySHA,Crypto,Toname string;RecordChecksumPresent bool;Hdrtype,Features,Toguid,Fromguid,Object,OffsetFile,Logical,Refguid,Refobject,Refoffset,CompressedSize uint64;ChecksumType,Flags,Compression byte;EndChecksum [4]uint64}}}
+ raw,e:=os.ReadFile("/tmp/zs-resume/studies/4666/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(raw,&m);e!=nil{t.Fatal(e)};id:=func(s string)[32]byte{z,e:=hex.DecodeString(s);if e!=nil||len(z)!=32{t.Fatal("digest")};return [32]byte(z)}
+ ctx:=context.Background();var total int;var wire,payload int64;for _,q:=range m.Rows{z,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4662_INPUT"),q.File));if e!=nil{t.Fatal(e)};d,e:=BuildZFSSendDirectory(ctx,bytes.NewReader(z),q.SourceBytes,id(q.SourceSHA),q.SourceBytes,1<<20,2000);if e!=nil||d.SourceSHA!=id(q.SourceSHA)||d.SourceBytes!=q.SourceBytes||d.BigEndian!=(q.Endian==">")||len(d.Records)!=len(q.Records){t.Fatal(q.File,e)}
+ for i,a:=range q.Records{v:=d.Records[i];if v.Type!=a.Type||v.Declared!=a.Declared||v.Offset!=a.Offset||v.PayloadOffset!=a.PayloadOffset||v.PayloadBytes!=a.PayloadBytes||v.HeaderSHA!=id(a.HeaderSHA)||v.PayloadSHA!=id(a.PayloadSHA)||v.RecordChecksumPresent!=a.RecordChecksumPresent{t.Fatal("physical record",i)}
+ switch v.Type{case 0:if v.HeaderType!=a.Hdrtype||v.Features!=a.Features||v.ToGUID!=a.Toguid||v.FromGUID!=a.Fromguid||string(v.Name)!=a.Toname{t.Fatal("BEGIN metadata")}
+ case 1:if v.Object!=a.Object||v.ToGUID!=a.Toguid{t.Fatal("OBJECT metadata")}
+ case 3:if v.Object!=a.Object||v.FileOffset!=a.OffsetFile||v.Logical!=a.Logical||v.ToGUID!=a.Toguid||v.ChecksumType!=a.ChecksumType||v.Flags!=a.Flags||v.Compression!=a.Compression||v.KeySHA!=id(a.KeySHA)||v.CompressedSize!=a.CompressedSize||hex.EncodeToString(v.Crypto[:])!=a.Crypto{t.Fatal("WRITE metadata")}
+ case 6:if v.Object!=a.Object||v.FileOffset!=a.OffsetFile||v.Logical!=a.Logical||v.ToGUID!=a.Toguid||v.RefGUID!=a.Refguid||v.RefObject!=a.Refobject||v.RefOffset!=a.Refoffset||v.ChecksumType!=a.ChecksumType||v.Flags!=a.Flags||v.KeySHA!=id(a.KeySHA){t.Fatal("BYREF metadata")}
+ case 5:if v.EndChecksum!=a.EndChecksum||v.ToGUID!=a.Toguid{t.Fatal("END checksum")}}
+ };if p,e:=BuildZFSSendDirectory(ctx,bytes.NewReader(z),q.SourceBytes,id(q.SourceSHA),q.SourceBytes,1<<20,1);e==nil||p!=nil{t.Fatal("record budget")};changed:=append([]byte(nil),z...);changed[312]^=1;if p,e:=BuildZFSSendDirectory(ctx,bytes.NewReader(changed),q.SourceBytes,sha256.Sum256(changed),q.SourceBytes,1<<20,2000);e==nil||p!=nil{t.Fatal("altered record checksum")};total+=len(d.Records);wire+=d.SourceBytes;payload+=d.PayloadBytes
+ };t.Logf("actual OpenZFS original streams=%d exact typed records=%d wire=%d payload=%d record Fletcher4/end chains",len(m.Rows),total,wire,payload)
+}

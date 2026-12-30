@@ -1,0 +1,8 @@
+=== RUN   TestZFSSendByrefCatalog4668
+    regression_test.go:9: actual ZFS byrefs=727 cross GUID=71 opaque raw ciphertext=676 direct payload=976896 referenced=6328832
+--- PASS: TestZFSSendByrefCatalog4668 (0.04s)
+=== RUN   TestZFSSendDirectory4667
+    prior_test.go:14: actual OpenZFS original streams=2 exact typed records=972 wire=1287924 payload=984660 record Fletcher4/end chains
+--- PASS: TestZFSSendDirectory4667 (0.02s)
+PASS
+ok  	command-line-arguments	0.075s

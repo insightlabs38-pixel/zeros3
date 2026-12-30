@@ -1,0 +1,2 @@
+# Official actual original read-only send dump
+Official zstream dump -v reads both originals, no checksum diagnostics. Plain152 records incl51 byref and 193,816 payload bytes; encrypted820 records incl676 byref,3 object-range and790,844 payload bytes. Official summary omits object-range count but total records includes it. Primary https://openzfs.github.io/openzfs-docs/man/master/8/zstreamdump.8.html and original tagged source include/sys/zfs_ioctl.h and cmd/zstream/zstream_dump.c.
