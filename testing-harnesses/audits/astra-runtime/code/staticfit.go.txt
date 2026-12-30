@@ -1,0 +1,123 @@
+// Check accepted bytes and status in the same process. Failed calls
+// may modify the output workspace but must leave both guards intact.
+func check(a, b func([]byte, []byte) bool, code, plain []byte) int {
+	n := len(plain)
+	g := bytes.Repeat([]byte{0x89}, 32)
+	left, right := make([]byte, n+65), make([]byte, n+65)
+	tries := 0
+	test := func(p []byte, k int, valid bool) {
+		tries++
+		for _, v := range [][]byte{left, right} {
+			copy(v, g)
+			copy(v[k+32:], g)
+		}
+		x, y := left[32:32+k], right[32:32+k]
+		clear(x)
+		for i := range y {
+			y[i] = 0xa7
+		}
+		ok, other := a(x, p), b(y, p)
+		if ok != other || ok && !bytes.Equal(x, y) || valid && (!ok || !bytes.Equal(x, plain)) {
+			panic(fmt.Sprint("status/output ", k, " ", len(p), " ", tries))
+		}
+		for _, v := range [][]byte{left, right} {
+			if !bytes.Equal(v[:32], g) || !bytes.Equal(v[k+32:k+64], g) {
+				panic("overrun")
+			}
+		}
+	}
+	test(code, n, true)
+	test(code, n-1, false)
+	test(code, n+1, false)
+	test(append(bytes.Clone(code), 0), n, false)
+	for k := range 13 {
+		test(code[:k*len(code)/13], n, false)
+		p := bytes.Clone(code)
+		p[k*len(code)/13] ^= byte(1 << uint(k%8))
+		test(p, n, false)
+	}
+	return tries
+}
+func cpu() int64 {
+	var u syscall.Rusage
+	if syscall.Getrusage(syscall.RUSAGE_SELF, &u) != nil {
+		panic("rusage")
+	}
+	return u.Utime.Nano() + u.Stime.Nano()
+}
+func main() {
+	runtime.GOMAXPROCS(1)
+	var enc scEncoder
+	for _, path := range os.Args[1:] {
+		file, err := os.ReadFile(path)
+		if err != nil {
+			panic(err)
+		}
+		for _, width := range []int{64 << 10, 256 << 10, 2 << 20} {
+			n := min(16, len(file)/width)
+			if n < 2 {
+				panic("input")
+			}
+			var x, y scDecoder
+			var z trialDecoder
+			f := []func([]byte, []byte) bool{x.lz, y.lz, z.lz}
+			var blocks, plain [][]byte
+			tests, tokens, wire := 0, 0, 0
+			out := make([]byte, width)
+			for i := range n {
+				offset := i * (len(file) - width) / (n - 1)
+				p := file[offset : offset+width]
+				b := enc.block(nil, p)
+				tests += check(f[0], f[2], b, p)
+				if !f[1](out, b) || !bytes.Equal(out, p) {
+					panic("control")
+				}
+				wire += len(b)
+				tokens += len(enc.tok)
+				plain = append(plain, p)
+				blocks = append(blocks, b)
+			}
+			// Drop growth due to damaged inputs before warming all three on valid blocks alone.
+			x, y, z = scDecoder{}, scDecoder{}, trialDecoder{}
+			for _, decode := range f {
+				for i, b := range blocks {
+					if !decode(out, b) || !bytes.Equal(out, plain[i]) {
+						panic("warm")
+					}
+				}
+			}
+			fmt.Printf("source=%s sha256=%x width=%d blocks=%d stored=%d tokens=%d comparisons=%d\n", path, sha256.Sum256(file), width, n, wire, tokens, tests)
+			// Same decoder on both A and B. Natural runtime variation and
+			// cache warmth can exceed the difference between executors.
+			loops := max(1, (24<<20)/(n*width))
+			for j, arm := range "ABDABDBDADABDBABADADB" {
+				k := bytes.IndexByte([]byte("ABD"), byte(arm))
+				decode := f[k]
+				runtime.GC()
+				var m0, m1 runtime.MemStats
+				runtime.ReadMemStats(&m0)
+				u := cpu()
+				start := time.Now()
+				for range loops {
+					for i, b := range blocks {
+						if !decode(out, b) || !bytes.Equal(out, plain[i]) {
+							panic("changed")
+						}
+					}
+				}
+				wall := time.Since(start).Nanoseconds()
+				used := cpu() - u
+				runtime.ReadMemStats(&m1)
+				cost := func(lit, tok []byte, c [3][]byte) int { return cap(lit) + cap(tok) + cap(c[0]) + cap(c[1]) + cap(c[2]) }
+				scratch := int(unsafe.Sizeof(z)) + cost(z.lits, z.tok, z.cls)
+				if k < 2 {
+					d := []*scDecoder{&x, &y}[k]
+					scratch = int(unsafe.Sizeof(x)) + cost(d.lits, d.tok, d.cls) + 4*(cap(d.dist)+cap(d.lls)+cap(d.mls))
+				}
+				total := float64(loops * width * n)
+				fmt.Printf("turn=%d arm=%c decoded=%.0f wallNSB=%.5f cpuNSB=%.5f workspace=%d allocB=%d\n", j, arm, total, float64(wall)/total, float64(used)/total, scratch, m1.TotalAlloc-m0.TotalAlloc)
+			}
+		}
+	}
+	fmt.Println("PASS")
+}
