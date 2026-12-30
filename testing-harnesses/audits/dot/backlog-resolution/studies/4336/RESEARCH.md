@@ -1,0 +1,3 @@
+# Actual legacy miniSEED 2.4 source corpus
+
+Pinned public EarthScope/libmseed commit deb2146d3c0bffb5f86f070a24ccdf683fffffa6, same official library as v3 source panel. Twenty-six actual valid/reference and legacy files,150,912 bytes, includes varied fixed record lengths and mixed order, 3-channel waveform, old dates, explicit endian variants, unusual rate/timing correction, retired encodings and legacy lacking blockette 1000. No malformed security-test file acquired. Each original source Git blob and SHA-256 verified; original text/sample payload not published. Official specification https://www.fdsn.org/pdf/SEEDManual_V2.4.pdf and FDSN v3 migration appendix https://docs.fdsn.org/projects/miniseed3/en/latest/appendix.html.

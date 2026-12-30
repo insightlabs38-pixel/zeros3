@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fab50a88174b5e1642e62a4dc03bc3a4cf842cb5a3f2d10341e7b18f1891f560"
++const rgProducerSource = "d2491233461a01e82f2b4dd2bf225792462963ceab259e94cac3a1e6cadb9b24"
+ 
+ // END rgProducerSource
+ 
+@@ -342413,3 +342413,78 @@
+  return v.parent.ReadRange(ctx,v.hdu,"data",v.geometry.HeapOffset+d.Offset+off,n)
+ }
+ func(v *FITSBinaryTableView) ReadVariable(ctx context.Context,row int64,col int)([]byte,error){d,e:=v.Descriptor(ctx,row,col);if e!=nil{return nil,e};return v.ReadVariableRange(ctx,row,col,0,d.Size)}
++
++// FITSBinaryText holds a declared optional field and its exact source card.
++// Text is unquoted according to FITS rules; the full original card remains
++// available separately, and no physical unit calibration is inferred.
++type FITSBinaryText struct{Present bool; Text string; Card [80]byte}
++type FITSBinaryColumnText struct{
++ Index int
++ Name,Unit,Display,Dimension FITSBinaryText
++ Shape []int64
++}
++type FITSBinaryTextSchema []FITSBinaryColumnText
++func fitsBinaryTextCard(p []byte)(FITSBinaryText,error){
++ var x FITSBinaryText
++ fail:=func()(FITSBinaryText,error){return FITSBinaryText{},fmt.Errorf("FITS binary schema: quoted metadata")}
++ if len(p)!=80||p[8]!='='||p[9]!=' '{return fail()}
++ v:=bytes.TrimLeft(p[10:]," ");if len(v)==0||v[0]!='\''{return fail()}
++ var s [70]byte;n:=0
++ for i:=1;i<len(v);i++{
++  c:=v[i];if c=='\''{
++   if i+1<len(v)&&v[i+1]=='\''{i++}else{
++    rest:=bytes.TrimSpace(v[i+1:]);if len(rest)>0&&rest[0]!='/'{return fail()}
++    x.Present=true;x.Text=strings.TrimRight(string(s[:n])," ");copy(x.Card[:],p);return x,nil
++   }
++  }
++  if c<32||c>126||n>=len(s){return fail()};s[n]=c;n++
++ }
++ return fail()
++}
++func fitsBinaryTextShape(s string,limit int)([]int64,int64,error){
++ fail:=func()([]int64,int64,error){return nil,0,fmt.Errorf("FITS binary schema: TDIM")}
++ s=strings.TrimSpace(s);if len(s)<3||s[0]!='('||s[len(s)-1]!=')'||limit<1{return fail()}
++ s=s[1:len(s)-1];var dims []int64;product:=int64(1)
++ for{
++  a,b,more:=strings.Cut(s,",");a=strings.TrimSpace(a)
++  if len(a)==0||len(dims)>=limit{return fail()};for _,c:=range a{if c<'0'||c>'9'{return fail()}}
++  n,e:=strconv.ParseInt(a,10,64);if e!=nil||n<=0{return fail()};product,e=fitsPhysicalProduct(product,n);if e!=nil{return fail()};dims=append(dims,n)
++  if !more{break};s=b
++ }
++ return dims,product,nil
++}
++// TextSchema preserves optional standard column name/unit/display/dimension
++// cards on an already proven immutable physical table. Unsupported typed
++// metadata does not change ordinary raw HDU recovery.
++func(v *FITSBinaryTableView) TextSchema(ctx context.Context,maxHeaderBytes int64,maxColumns,maxDimensions int)(FITSBinaryTextSchema,error){
++ fail:=func()(FITSBinaryTextSchema,error){return nil,fmt.Errorf("FITS binary schema: bounds or ambiguity")}
++ g:=v.geometry;if maxHeaderBytes<0||g.DataOffset-g.HeaderOffset>maxHeaderBytes||maxColumns<0||len(v.columns)>maxColumns||maxDimensions<0{return fail()}
++ if _,e:=v.parent.ReadRange(ctx,v.hdu,"header",0,0);e!=nil{return nil,e}
++ out:=make(FITSBinaryTextSchema,len(v.columns));for i:=range out{out[i].Index=i}
++ done:=false
++ for at:=int64(0);at<g.DataOffset-g.HeaderOffset&&!done;at+=2880{
++  b,e:=v.parent.ReadRange(ctx,v.hdu,"header",at,2880);if e!=nil{return nil,e}
++  for j:=0;j<2880;j+=80{
++   p:=b[j:j+80];k:=strings.TrimRight(string(p[:8])," ");if k=="END"{done=true;break}
++   if len(k)<5{continue};var typ string
++   for _,tag:=range []string{"TTYPE","TUNIT","TDISP","TDIM"}{if strings.HasPrefix(k,tag){typ=tag;break}}
++   if typ==""{continue}
++   tail:=k[len(typ):];n,e:=strconv.Atoi(tail);if e!=nil||n<1||n>len(out)||strconv.Itoa(n)!=tail{return fail()}
++   x,e:=fitsBinaryTextCard(p);if e!=nil{return nil,e};c:=&out[n-1];var dst *FITSBinaryText
++   switch typ{case "TTYPE":dst=&c.Name;case "TUNIT":dst=&c.Unit;case "TDISP":dst=&c.Display;case "TDIM":dst=&c.Dimension;default:return fail()}
++   if dst.Present{if dst.Text!=x.Text||dst.Card!=x.Card{return fail()};continue};*dst=x
++  }
++ }
++ for i:=range out{if e:=ctx.Err();e!=nil{return nil,e};c:=&out[i];if !c.Dimension.Present{continue}
++  dims,n,e:=fitsBinaryTextShape(c.Dimension.Text,maxDimensions);if e!=nil{return nil,e};raw:=v.columns[i]
++  if raw.Code!='P'&&raw.Code!='Q'&&n>raw.Repeat{return fail()}
++  c.Shape=dims
++ }
++ return out,nil
++}
++// ExactName returns a unique exact declared TTYPE. It never silently picks
++// one of two equal names, folds case, or treats an absent label as empty.
++func(s FITSBinaryTextSchema) ExactName(name string)(int,error){
++ found:=-1;for _,x:=range s{if x.Name.Present&&x.Name.Text==name{if found>=0{return -1,fmt.Errorf("FITS binary schema: ambiguous name")};found=x.Index}}
++ if found<0{return -1,fmt.Errorf("FITS binary schema: name absent")};return found,nil
++}
