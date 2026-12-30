@@ -1,0 +1,225 @@
+// MeshoptRecipeViewLimits add a bound on the exact compressed-wire block
+// directory to the underlying source replay limits.
+type MeshoptRecipeViewLimits struct {
+	Recipe MeshoptAttributeRecipeLimits
+	Blocks int
+}
+type meshoptRecipeSeekPoint struct{ element, recipe, wire int64 }
+type MeshoptRecipeSourceView struct {
+	mu                                  sync.RWMutex
+	tree                                *FileTreeReader
+	plain                               *FileTreeFileReader
+	recipe, tail, channels, initial     []byte
+	wireSize, plainSize, count, bodyEnd int64
+	stride, version, rows, padded       int
+	wireSHA, plainSHA                   [32]byte
+	limits                              MeshoptRecipeViewLimits
+	points                              []meshoptRecipeSeekPoint
+	closed                              bool
+}
+
+// FileTreeOpenMeshoptRecipeSource proves both same-generation immutable source
+// identities and original compressed wire before exposing selected replay.
+func (s *Store) FileTreeOpenMeshoptRecipeSource(ctx context.Context, id string, gen uint64, recipePath, plainPath string, root, recipeSHA, wireSHA, plainSHA [32]byte, wireSize, plainSize int64, l MeshoptRecipeViewLimits) (v *MeshoptRecipeSourceView, err error) {
+	fail := func(msg string) (*MeshoptRecipeSourceView, error) {
+		return nil, fmt.Errorf("meshopt recipe view: %s", msg)
+	}
+	if gen == 0 || root == ([32]byte{}) || recipeSHA == ([32]byte{}) || wireSHA == ([32]byte{}) || plainSHA == ([32]byte{}) || wireSize <= 0 || wireSize > l.Recipe.WireBytes || plainSize <= 0 || plainSize > l.Recipe.PlainBytes || l.Recipe.RecipeBytes <= 0 || l.Recipe.RecipeBytes > int64(math.MaxInt) || l.Blocks <= 0 || recipePath == plainPath {
+		return fail("identity or bounds")
+	}
+	rd, e := s.FileTreeOpenReader(id, gen)
+	if e != nil {
+		return nil, e
+	}
+	defer func() {
+		if err != nil {
+			rd.Close()
+		}
+	}()
+	if rd.root.Commitment() != root {
+		return fail("root commitment")
+	}
+	f, e := rd.Open(recipePath)
+	if e != nil {
+		return nil, e
+	}
+	if f.Info.Size < 17 || f.Info.Size > l.Recipe.RecipeBytes {
+		return fail("recipe extent")
+	}
+	recipe, e := io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
+	if e != nil {
+		return nil, e
+	}
+	if int64(len(recipe)) != f.Info.Size || sha256.Sum256(recipe) != recipeSHA || string(recipe[:4]) != "MVR1" {
+		return fail("recipe proof")
+	}
+	version := int(recipe[4])
+	st := binary.LittleEndian.Uint32(recipe[5:])
+	cnt := binary.LittleEndian.Uint64(recipe[9:])
+	if st > 256 || cnt > math.MaxInt64 {
+		return fail("dimensions")
+	}
+	stride, count := int(st), int64(cnt)
+	if !meshoptRecipeBounds(version, stride, count, l.Recipe) || count*int64(stride) != plainSize {
+		return fail("source geometry")
+	}
+	rows := min((8192/stride)&^15, 256)
+	if (count-1)/int64(rows) >= int64(l.Blocks) {
+		return fail("block directory bound")
+	}
+	_, padded := meshoptRecipeTail(version, stride)
+	if len(recipe)-17 < padded || wireSize < int64(padded)+1 {
+		return fail("tail extent")
+	}
+	tail := recipe[17 : 17+padded]
+	prior, channels, e := meshoptRecipeChannels(tail, version, stride)
+	if e != nil {
+		return nil, e
+	}
+	plain, e := rd.Open(plainPath)
+	if e != nil {
+		return nil, e
+	}
+	if plain.Info.Size != plainSize {
+		return fail("plaintext source size")
+	}
+	view := &MeshoptRecipeSourceView{tree: rd, plain: plain, recipe: recipe, tail: tail, channels: channels, initial: prior, wireSize: wireSize, plainSize: plainSize, count: count, bodyEnd: wireSize - int64(padded), stride: stride, version: version, rows: rows, padded: padded, wireSHA: wireSHA, plainSHA: plainSHA, limits: l}
+	point := func(element, recipeOff, wireOff int64) error {
+		if len(view.points) >= l.Blocks || wireOff < 1 || wireOff >= view.bodyEnd || recipeOff < 0 || recipeOff > int64(len(recipe)-17-padded) {
+			return fmt.Errorf("meshopt recipe view: checkpoint extent")
+		}
+		if n := len(view.points); n > 0 {
+			p := view.points[n-1]
+			if wireOff <= p.wire || recipeOff < p.recipe {
+				return fmt.Errorf("meshopt recipe view: checkpoint order")
+			}
+		}
+		view.points = append(view.points, meshoptRecipeSeekPoint{element, recipeOff, wireOff})
+		return nil
+	}
+	if _, e = replayMeshoptAttributeRecipe(ctx, recipe, io.NewSectionReader(plain, 0, plainSize), io.Discard, wireSize, wireSHA, plainSHA, l.Recipe, point); e != nil {
+		return nil, e
+	}
+	return view, nil
+}
+func (v *MeshoptRecipeSourceView) Size() int64 { return v.wireSize }
+func (v *MeshoptRecipeSourceView) WriteToContext(ctx context.Context, w io.Writer) (int64, error) {
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	if v.closed {
+		return 0, fmt.Errorf("meshopt recipe view: closed")
+	}
+	return ReplayExactMeshoptAttributeRecipe(ctx, v.recipe, io.NewSectionReader(v.plain, 0, v.plainSize), w, v.wireSize, v.wireSHA, v.plainSHA, v.limits.Recipe)
+}
+func (v *MeshoptRecipeSourceView) WriteTo(w io.Writer) (int64, error) {
+	return v.WriteToContext(context.Background(), w)
+}
+func meshoptRecipeViewRead(r io.ReaderAt, b []byte, off int64) error {
+	n, e := r.ReadAt(b, off)
+	if n != len(b) {
+		if e != nil {
+			return e
+		}
+		return io.ErrUnexpectedEOF
+	}
+	if e != nil && e != io.EOF {
+		return e
+	}
+	return nil
+}
+func (v *MeshoptRecipeSourceView) block(ctx context.Context, i int) ([]byte, error) {
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	p := v.points[i]
+	re, we := int64(len(v.recipe)-17-v.padded), v.bodyEnd
+	if i+1 < len(v.points) {
+		re, we = v.points[i+1].recipe, v.points[i+1].wire
+	}
+	if re < p.recipe || we <= p.wire {
+		return nil, fmt.Errorf("meshopt recipe view: block extent")
+	}
+	n := int(min(int64(v.rows), v.count-p.element))
+	raw := make([]byte, n*v.stride)
+	if e := meshoptRecipeViewRead(v.plain, raw, p.element*int64(v.stride)); e != nil {
+		return nil, e
+	}
+	prior := bytes.Clone(v.initial)
+	if p.element > 0 {
+		if e := meshoptRecipeViewRead(v.plain, prior, (p.element-1)*int64(v.stride)); e != nil {
+			return nil, e
+		}
+	}
+	data := meshoptRecipeInput{r: bytes.NewReader(v.recipe[int64(17+v.padded)+p.recipe : int64(17+v.padded)+re]), end: re - p.recipe}
+	delta := make([]byte, len(raw))
+	out := make([]byte, 0, min(int64(65536), we-p.wire))
+	write := func(b []byte) error {
+		if int64(len(b)) > we-p.wire-int64(len(out)) {
+			return fmt.Errorf("meshopt recipe view: block output extent")
+		}
+		out = append(out, b...)
+		return nil
+	}
+	if e := meshoptReplayRecipeBlock(&data, v.version, v.stride, n, raw, prior, v.channels, delta, write); e != nil {
+		return nil, e
+	}
+	if data.pos != data.end || int64(len(out)) != we-p.wire {
+		return nil, fmt.Errorf("meshopt recipe view: checked block geometry")
+	}
+	return out, nil
+}
+func (v *MeshoptRecipeSourceView) ReadAtContext(ctx context.Context, b []byte, off int64) (int, error) {
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	if v.closed || off < 0 {
+		return 0, fmt.Errorf("meshopt recipe view: closed or negative offset")
+	}
+	if e := ctx.Err(); e != nil {
+		return 0, e
+	}
+	if len(b) == 0 {
+		return 0, nil
+	}
+	if off >= v.wireSize {
+		return 0, io.EOF
+	}
+	n := 0
+	if off == 0 {
+		b[0] = 0xa0 | byte(v.version)
+		n++
+		off++
+	}
+	i := sort.Search(len(v.points), func(i int) bool { return v.points[i].wire > off }) - 1
+	for off < v.bodyEnd && n < len(b) {
+		if i < 0 || i >= len(v.points) {
+			return n, fmt.Errorf("meshopt recipe view: seek point")
+		}
+		p, e := v.block(ctx, i)
+		if e != nil {
+			return n, e
+		}
+		k := copy(b[n:], p[off-v.points[i].wire:])
+		n += k
+		off += int64(k)
+		i++
+	}
+	if off >= v.bodyEnd && n < len(b) {
+		n += copy(b[n:], v.tail[off-v.bodyEnd:])
+	}
+	if n != len(b) {
+		return n, io.EOF
+	}
+	return n, nil
+}
+func (v *MeshoptRecipeSourceView) ReadAt(b []byte, off int64) (int, error) {
+	return v.ReadAtContext(context.Background(), b, off)
+}
+func (v *MeshoptRecipeSourceView) Close() error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.closed {
+		return nil
+	}
+	v.closed = true
+	return v.tree.Close()
+}

@@ -1,0 +1,23 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/json";"fmt";"io";"os";"path/filepath";"testing")
+func TestMeshoptRecipeSourceExtracted4163(t *testing.T){
+ ctx:=context.Background();must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ var m []struct{Name,Wire,Decoded,WireSHA,DecodedSHA string;WireBytes,DecodedBytes,Count int64;Stride int}
+ a,e:=os.ReadFile("/tmp/zs-resume/studies/4158/out/fixture-manifest.json");must(e);must(json.Unmarshal(a,&m))
+ l:=MeshoptRecipeViewLimits{Recipe:MeshoptAttributeRecipeLimits{WireBytes:4<<20,PlainBytes:8<<20,RecipeBytes:4<<20},Blocks:100000}
+ s,e:=OpenStore(t.TempDir());must(e);seen:=map[string]bool{}
+ for _,q:=range m{
+  if seen[q.WireSHA]{continue};seen[q.WireSHA]=true
+  w,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4158_FIXTURES"),q.Wire));must(e);p,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4158_FIXTURES"),q.Decoded));must(e)
+  wh,ph:=sha256.Sum256(w),sha256.Sum256(p);if fmt.Sprintf("%x",wh)!=q.WireSHA||fmt.Sprintf("%x",ph)!=q.DecodedSHA{t.Fatal("producer SHA")}
+  rec,e:=EncodeExactMeshoptAttributeRecipe(ctx,bytes.NewReader(w),int64(len(w)),bytes.NewReader(p),q.Count,q.Stride,wh,ph,l.Recipe);must(e)
+  wr,e:=s.fileTreeNew();must(e);for _,op:=range []FileTreeOp{{Op:"put",Path:"/recipe",Data:rec},{Op:"put",Path:"/plain",Data:p}}{must(wr.Apply(&op))}
+  root,e:=wr.Commit();must(e);must(wr.Close())
+  v,e:=s.FileTreeOpenMeshoptRecipeSource(ctx,root.Tree,root.Gen,"/recipe","/plain",root.Commitment(),sha256.Sum256(rec),wh,ph,int64(len(w)),int64(len(p)),l);must(e)
+  got,e:=io.ReadAll(io.NewSectionReader(v,0,v.Size()));must(e);if !bytes.Equal(got,w){t.Fatal("full source replay")}
+  for _,o:=range []int{0,1,len(w)/2,len(w)-1}{n:=min(8192,len(w)-o);b:=make([]byte,n);k,e:=v.ReadAt(b,int64(o));must(e);if k!=n||!bytes.Equal(b,w[o:o+n]){t.Fatal("selected exact")}}
+  for i:=range v.points{o:=max(int64(0),v.points[i].wire-2);n:=min(int64(7),int64(len(w))-o);b:=make([]byte,n);k,e:=v.ReadAt(b,o);must(e);if int64(k)!=n||!bytes.Equal(b,w[o:o+n]){t.Fatal("block boundary")}}
+  must(v.Close())
+ }
+ if len(seen)!=40{t.Fatal("actual unique source count")}
+}

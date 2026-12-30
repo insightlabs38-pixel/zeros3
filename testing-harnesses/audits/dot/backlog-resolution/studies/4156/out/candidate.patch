@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "919212eddf8d837e908fbb96d2f996079ea720e0939aea580a7598058a8e09df"
++const rgProducerSource = "97ad1cd56d9348d65b1fb734f02b7442e5c99673367e8e5a7548e1710b1560b3"
+ 
+ // END rgProducerSource
+ 
+@@ -343726,6 +343726,7 @@
+ 	recipe      ExactGzipSourceRecipe
+ 	bits        []int64
+ 	closed      bool
++	seek *dfSeek
+ }
+ type exactGzipOutput struct {
+ 	ctx      context.Context
+@@ -343887,6 +343888,14 @@
+ 	if _, e = view.write(ctx, io.Discard); e != nil {
+ 		return nil, e
+ 	}
++    // The complete sequential proof above checked every unit bit offset.
++    seek,e:=newDFSeek(sk,r.Source.Size,view.bits,len(view.bits))
++    if e!=nil{return nil,e}
++    seek.unit=func(_ *repCall,k int)([]byte,error){
++        if k<0||k>=len(view.recipe.Units){return nil,fmt.Errorf("exact gzip: unit index")}
++        return view.recipe.Units[k],nil
++    }
++    view.seek=seek
+ 	return view, nil
+ }
+ func (v *ExactGzipSourceView) Size() int64 { return v.recipe.WireSize }
+@@ -343921,5 +343930,84 @@
+ 	v.recipe.Units = nil
+ 	v.recipe.Skeleton = nil
+ 	v.bits = nil
++	v.seek = nil
+ 	return err
+ }
++
++// The incumbent plaintext window requires a full exact ReadAt count. Never
++// let a non-EOF underlying error be mistaken for a complete supplied window.
++type exactGzipRangeSource struct{ r io.ReaderAt }
++
++func (r exactGzipRangeSource) ReadAt(p []byte, off int64) (int, error) {
++	n, e := r.r.ReadAt(p, off)
++	if e != nil && e != io.EOF {
++		return 0, e
++	}
++	return n, e
++}
++
++type exactGzipSliceWriter struct {
++	p []byte
++	n int
++}
++
++func (w *exactGzipSliceWriter) Write(p []byte) (int, error) {
++	n := copy(w.p[w.n:], p)
++	w.n += n
++	if n != len(p) {
++		return n, io.ErrShortWrite
++	}
++	return n, nil
++}
++
++// readAtTrace is request-local. The immutable source and fully checked seek
++// index are shared; decoded plaintext and token windows are not.
++func (v *ExactGzipSourceView) readAtTrace(p []byte, off int64, tr *repCodecTrace) (int, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed || v.seek == nil {
++		return 0, fmt.Errorf("exact gzip: closed view or seek")
++	}
++	if off < 0 {
++		return 0, fmt.Errorf("exact gzip: negative offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= v.recipe.WireSize {
++		return 0, io.EOF
++	}
++	end := off + min(int64(len(p)), v.recipe.WireSize-off)
++	head := int64(len(v.recipe.Header))
++	tail := v.recipe.WireSize - 8
++	n := 0
++	if off < head {
++		z := min(end, head)
++		n += copy(p[n:], v.recipe.Header[off:z])
++		off = z
++	}
++	if off < end && off < tail {
++		z := min(end, tail)
++		w := &exactGzipSliceWriter{p: p[n : n+int(z-off)]}
++		c := &repCall{trace: tr}
++		pw := &repPlainWin{body: exactGzipRangeSource{v.source}, size: v.recipe.Source.Size, tr: tr}
++		if e := v.seek.deflate(c, off-head, z-head, w, pw); e != nil {
++			return n + w.n, e
++		}
++		if int64(w.n) != z-off {
++			return n + w.n, io.ErrUnexpectedEOF
++		}
++		n += w.n
++		off = z
++	}
++	if off < end {
++		n += copy(p[n:], v.recipe.Trailer[off-tail:end-tail])
++	}
++	if n < len(p) {
++		return n, io.EOF
++	}
++	return n, nil
++}
++func (v *ExactGzipSourceView) ReadAt(p []byte, off int64) (int, error) {
++	return v.readAtTrace(p, off, &repCodecTrace{})
++}

@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeExactGzipRanges4156
+    regression_test.go:285: actual chromFa.tar.gz selected=4096 samples=32 plainRead=8310685 unitBytes=123 units=41 replayBytes=356882 ns=1714998643
+    regression_test.go:285: actual chromFa.tar.gz selected=65536 samples=32 plainRead=16054268 unitBytes=645 units=215 replayBytes=2328606 ns=3297548487
+    regression_test.go:285: actual chromFaMasked.tar.gz selected=4096 samples=32 plainRead=8572829 unitBytes=135 units=45 replayBytes=400932 ns=478399350
+    regression_test.go:285: actual chromFaMasked.tar.gz selected=65536 samples=32 plainRead=16080870 unitBytes=624 units=208 replayBytes=2296790 ns=2880114129
+    regression_test.go:285: actual sacCer3.fa.gz selected=4096 samples=32 plainRead=9064979 unitBytes=218 units=60 replayBytes=309911 ns=686481465
+    regression_test.go:285: actual sacCer3.fa.gz selected=65536 samples=32 plainRead=16071069 unitBytes=822 units=236 replayBytes=2358350 ns=3239459307
+    regression_test.go:342: arm=1 actual allocated=3280896 recipeWireBytes=34874 writeNS=8418512365 readVerifyNS=25983903332
+    regression_test.go:344: three exact original gzip sources, 192 compressed selected ranges plus literal/EOF/concurrent controls, candidate native allocated=3280896
+--- PASS: TestBacklogNativeExactGzipRanges4156 (37.10s)
+PASS
