@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "81359d8d92f71aad17199baf98216f88feae30e6943674cfad2cdd1333184070"
++const rgProducerSource = "3b61dfad67c237cd79abb4456a2109998d2c668a9c730e91c6338bbbce5194ea"
+ 
+ // END rgProducerSource
+ 
+@@ -234691,7 +234691,7 @@
+ 		return bad("metadata size")
+ 	}
+ 	kind, e := one(f, 2, 0, false)
+-	if e != nil || kind != 0 && kind != 1 && kind != 5 {
++	if e != nil || kind != 0 && kind != 1 && kind != 2 && kind != 5 {
+ 		return bad("unsupported compression")
+ 	}
+ 	block, e := one(f, 3, 256<<10, false)
+@@ -234739,6 +234739,16 @@
+ 						return nil, fmt.Errorf("ORC trailing deflate")
+ 					}
+ 					p = q
++				} else if kind == 2 {
++					want, n := tcVarint(p)
++					if n <= 0 || want > block {
++						return nil, fmt.Errorf("ORC Snappy decoded block bound")
++					}
++					q, e := pqUnsnappy(p, int(want), nil)
++					if e != nil || len(q) != int(want) {
++						return nil, cmp.Or(e, fmt.Errorf("ORC Snappy decoded length"))
++					}
++					p = q
+ 				} else {
+ 					q, e := pqUnzstdCheck(p, int(block), nil, true)
+ 					if e != nil {
+@@ -235012,6 +235022,16 @@
+ 				return nil, fmt.Errorf("ORC group trailing deflate")
+ 			}
+ 			p = q
++		case 2:
++			want, n := tcVarint(p)
++			if n <= 0 || want > uint64(lim) {
++				return nil, fmt.Errorf("ORC group Snappy decoded block bound")
++			}
++			q, e := pqUnsnappy(p, int(want), nil)
++			if e != nil || len(q) != int(want) {
++				return nil, cmp.Or(e, fmt.Errorf("ORC group Snappy decoded length"))
++			}
++			p = q
+ 		case 5:
+ 			q, e := pqUnzstdCheck(p, int(lim), nil, true)
+ 			if e != nil {

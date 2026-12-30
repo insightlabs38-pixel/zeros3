@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeORCFloatGroup4032
+    regression_test.go:128: actual TestOrcFile.test1.orc cases=2 allNull=0 strictDataRead=94 trustDataRead=94
+    regression_test.go:128: actual orc-file-11-format.orc cases=4 allNull=0 strictDataRead=90156 trustDataRead=90156
+    regression_test.go:128: actual pyorc-snappy-0.orc cases=16 allNull=0 strictDataRead=490105 trustDataRead=490105
+    regression_test.go:128: actual pyorc-snappy-4096.orc cases=104 allNull=13 strictDataRead=2621020 trustDataRead=1614602
+--- PASS: TestBacklogNativeORCFloatGroup4032 (0.19s)
+PASS
