@@ -1,0 +1,4 @@
+# Independent top-level float selection across old Java and actual Snappy ORC
+Use actual pinned Java fixtures with unrelated nested siblings and legacy ORC 0.11, plus PyORC-produced Snappy from 50,000 actual NOAA rows with and without row index. Independent PyORC full values, ORC physical codec framing, validity, exact row-index encoded-byte/bit coordinates and raw IEEE values. No native support claim until qualified. Preserve exact source witnesses for any later narrow native codec extension.
+
+PASS exact fresh vendor and pinned Java acquisition, independent producer reconstruction and full byte-identical witness replay. Old Java files 2+4 groups, 15,004 nonnull IEEE values; actual Snappy NOAA no-index/indexed 16/104 groups, each 319,778 nonnull values; 13 indexed groups all-null. Four files and 126 exact selections; independent physical frame, complete values, and row-index/presence coordinates match. Native Snappy semantic extension remains unqualified.

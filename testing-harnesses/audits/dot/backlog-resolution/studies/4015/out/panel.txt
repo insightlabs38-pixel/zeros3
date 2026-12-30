@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeORCFloatGroup4015
+    regression_test.go:128: actual 262144-uncompressed.orc cases=102 allNull=80 strictDataRead=151801 trustDataRead=151801
+    regression_test.go:128: actual 262144-zlib.orc cases=72 allNull=6 strictDataRead=1638104 trustDataRead=861707
+    regression_test.go:128: actual 262144-zstd.orc cases=72 allNull=6 strictDataRead=1637260 trustDataRead=858277
+    regression_test.go:128: actual 1048576-uncompressed.orc cases=47 allNull=13 strictDataRead=631161 trustDataRead=631161
+    regression_test.go:128: actual 1048576-zlib.orc cases=24 allNull=2 strictDataRead=1343322 trustDataRead=298164
+    regression_test.go:128: actual 1048576-zstd.orc cases=24 allNull=2 strictDataRead=1345080 trustDataRead=298324
+    regression_test.go:128: actual noindex-uncompressed.orc cases=8 allNull=2 strictDataRead=360270 trustDataRead=360270
+    regression_test.go:128: actual noindex-zstd.orc cases=8 allNull=2 strictDataRead=38120 trustDataRead=38120
+--- PASS: TestBacklogNativeORCFloatGroup4015 (1.02s)
+PASS
