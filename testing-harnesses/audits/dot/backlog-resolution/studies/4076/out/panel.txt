@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeORCIntegerGroup4076
+    regression_test.go:118: actual integer groups java-0.11-NONE.orc cases=48 allNull=0 streamBytes=409322 decoded=726506
+    regression_test.go:118: actual integer groups java-0.11-ZSTD.orc cases=48 allNull=0 streamBytes=302280 decoded=726958
+    regression_test.go:118: actual integer groups java-0.12-NONE.orc cases=48 allNull=0 streamBytes=291672 decoded=608856
+    regression_test.go:118: actual integer groups java-0.12-ZSTD.orc cases=48 allNull=0 streamBytes=256460 decoded=609272
+    regression_test.go:118: actual integer groups pyorc-NONE.orc cases=54 allNull=0 streamBytes=232594 decoded=546930
+    regression_test.go:118: actual integer groups pyorc-ZSTD.orc cases=42 allNull=0 streamBytes=337442 decoded=734971
+    regression_test.go:118: actual integer groups mixed-0-NONE.orc cases=4 allNull=1 streamBytes=21807 decoded=59855
+    regression_test.go:118: actual integer groups mixed-0-ZSTD.orc cases=4 allNull=1 streamBytes=9621 decoded=59855
+    regression_test.go:118: actual integer groups mixed-1000-NONE.orc cases=8 allNull=2 streamBytes=44120 decoded=82768
+    regression_test.go:118: actual integer groups mixed-1000-ZSTD.orc cases=8 allNull=2 streamBytes=19744 decoded=82796
+--- PASS: TestBacklogNativeORCIntegerGroup4076 (0.13s)
+PASS
