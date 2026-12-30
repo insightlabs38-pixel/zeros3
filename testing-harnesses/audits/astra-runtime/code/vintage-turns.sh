@@ -14,6 +14,7 @@ case "$2" in
   mkdir "$scratch/bin"
   ln -s "$src" "$scratch/bin/go"
   export GOROOT=$scratch CASES='exe/1747/2/53 exe/3659/1/41 exe/5231/4/45';;
+ fresh) unset GOMAXPROCS; export HOLD=1 SIDE="tiny medium" CASES="exe/1111/1/93 exe/3167/1/93 exe/5093/4/128";;
  compiler) export HOLD=1 CASES='exe/1111/1/43 exe/3167/1/33 exe/5093/4/41';;
  held|alone)
   scratch=$(mktemp -d "${TMPDIR:?}/vintage.XXXXXX")
