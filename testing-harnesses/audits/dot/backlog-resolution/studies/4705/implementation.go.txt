@@ -1,0 +1,25 @@
+// LevelDBLegacyLogReceipt describes complete, stable original LevelDB log
+// framing, with exact source SHA and independent per-fragment CRC32C.
+type LevelDBLegacyFragment struct{Offset,Bytes int64;Type byte;SHA [32]byte}
+type LevelDBLegacyRecord struct{Bytes int64;SHA [32]byte;Fragments int}
+type LevelDBLegacyLogReceipt struct{SourceSHA [32]byte;SourceBytes,PaddingBytes int64;Fragments []LevelDBLegacyFragment;Records []LevelDBLegacyRecord}
+func ReadLevelDBLegacyLog(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxRecord int64,maxFragments,maxRecords int)(*LevelDBLegacyLogReceipt,error){
+ bad:=func(why string)(*LevelDBLegacyLogReceipt,error){return nil,fmt.Errorf("LevelDB log: %s",why)}
+ if size<0||size>maxSource||maxRecord<0||maxFragments<=0||maxRecords<=0||expected==([32]byte{}){return bad("source or budget")}
+ const block=32768
+ d:=&LevelDBLegacyLogReceipt{SourceSHA:expected,SourceBytes:size};source:=sha256.New();record:=sha256.New();var recordBytes int64;var parts int;active:=false;o:=binary.LittleEndian;t:=crc32.MakeTable(crc32.Castagnoli)
+ scratch:=make([]byte,block)
+ for base:=int64(0);base<size;{
+  if e:=ctx.Err();e!=nil{return nil,e};p:=scratch[:min(int64(block),size-base)];n,e:=r.ReadAt(p,base);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p){return nil,io.ErrUnexpectedEOF};source.Write(p)
+  for at:=0;at<len(p);{
+   if len(p)-at<7{if len(p)!=block{return bad("trailing partial header")};for _,b:=range p[at:]{if b!=0{return bad("nonzero block trailer")}};d.PaddingBytes+=int64(len(p)-at);break}
+   h:=p[at:at+7];n:=int(o.Uint16(h[4:]));typ:=h[6];if n>len(p)-at-7||typ<1||typ>4{return bad("fragment extent or type")}
+   v:=crc32.Update(0,t,h[6:7]);v=crc32.Update(v,t,p[at+7:at+7+n]);masked:=(v>>15|v<<17)+0xa282ead8;if masked!=o.Uint32(h){return bad("fragment CRC32C")}
+   if len(d.Fragments)>=maxFragments{return bad("fragment budget")};payload:=p[at+7:at+7+n];d.Fragments=append(d.Fragments,LevelDBLegacyFragment{base+int64(at),int64(n),typ,sha256.Sum256(payload)});at+=7+n
+   switch typ{case 1,2:if active{return bad("record overlap")};record.Reset();recordBytes=0;parts=0;active=true;case 3,4:if !active{return bad("unbound fragment")}}
+   if int64(n)>maxRecord-recordBytes{return bad("record budget")};record.Write(payload);recordBytes+=int64(n);parts++
+   if typ==1||typ==4{if len(d.Records)>=maxRecords{return bad("record count budget")};var sum [32]byte;copy(sum[:],record.Sum(nil));d.Records=append(d.Records,LevelDBLegacyRecord{recordBytes,sum,parts});active=false}
+  };base+=int64(len(p))
+ }
+ if active{return bad("incomplete record")};var sum [32]byte;copy(sum[:],source.Sum(nil));if sum!=expected{return bad("source SHA")};return d,nil
+}
