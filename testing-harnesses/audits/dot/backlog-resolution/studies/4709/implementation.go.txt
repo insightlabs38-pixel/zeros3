@@ -1,0 +1,40 @@
+// LevelDBLegacySourceIdentity is a trusted immutable-source identity descriptor.
+// This manifest-set resolver binds filenames and exact byte counts, not table
+// contents; those must be authenticated before a logical read or restore.
+type LevelDBLegacySourceIdentity struct{Name string;Bytes int64;SHA [32]byte}
+type LevelDBLegacyLiveTable struct{Level,Number,Bytes uint64;Smallest,Largest []byte;Source LevelDBLegacySourceIdentity}
+type LevelDBLegacyManifestState struct{Manifest string;Comparator string;LogNumber,PrevLogNumber,NextNumber,LastSequence uint64;Tables []LevelDBLegacyLiveTable;Logs,Obsolete []LevelDBLegacySourceIdentity}
+func levelDBLegacyFileNum(name,prefix,suffix string)(uint64,bool){
+ if !strings.HasPrefix(name,prefix)||!strings.HasSuffix(name,suffix)||len(name)<len(prefix)+len(suffix)+6{return 0,false};p:=name[len(prefix):len(name)-len(suffix)];for _,c:=range p{if c<'0'||c>'9'{return 0,false}};n,e:=strconv.ParseUint(p,10,64);return n,e==nil&&fmt.Sprintf("%06d",n)==p
+}
+func ResolveLevelDBLegacyManifest(current []byte,manifestName string,manifest *LevelDBLegacyCatalog,files []LevelDBLegacySourceIdentity,maxFiles int)(*LevelDBLegacyManifestState,error){
+ bad:=func(msg string)(*LevelDBLegacyManifestState,error){return nil,fmt.Errorf("LevelDB current set: %s",msg)}
+ if manifest==nil||manifest.Log==nil||len(manifest.Batches)!=0||maxFiles<=0||len(files)>maxFiles{return bad("manifest or file budget")};if string(current)!=manifestName+"\n"{return bad("CURRENT binding")};if _,ok:=levelDBLegacyFileNum(manifestName,"MANIFEST-","");!ok{return bad("manifest name")}
+ type key struct{level,num uint64};live:=map[key]LevelDBLegacyLiveTable{};s:=&LevelDBLegacyManifestState{Manifest:manifestName};seenComparator,seenLog,seenNext,seenSeq:=false,false,false,false
+ for _,rec:=range manifest.Edits{for _,e:=range rec{switch e.Tag{
+ case 1:if e.Text!="leveldb.BytewiseComparator"||seenComparator&&s.Comparator!=e.Text{return bad("comparator")};s.Comparator=e.Text;seenComparator=true
+ case 2:s.LogNumber=e.Number;seenLog=true
+ case 3:s.NextNumber=e.Number;seenNext=true
+ case 4:if seenSeq&&e.Number<s.LastSequence||e.Number>1<<56-1{return bad("sequence regression or extent")};s.LastSequence=e.Number;seenSeq=true
+ case 9:s.PrevLogNumber=e.Number
+ case 5:if e.Level>6||len(e.Smallest)<8{return bad("compaction pointer")}
+ case 6:if e.Level>6{return bad("deleted table level")};delete(live,key{e.Level,e.Number})
+ case 7:if e.Level>6||e.Size==0||len(e.Smallest)<8||len(e.Largest)<8{return bad("table extent")};k:=key{e.Level,e.Number};live[k]=LevelDBLegacyLiveTable{Level:e.Level,Number:e.Number,Bytes:e.Size,Smallest:append([]byte(nil),e.Smallest...),Largest:append([]byte(nil),e.Largest...)};if len(live)>maxFiles{return bad("live file budget")}
+ default:return bad("unqualified edit")
+ }}}
+ if !seenComparator||!seenLog||!seenNext||!seenSeq||s.NextNumber==0||s.LogNumber>=s.NextNumber||s.PrevLogNumber>=s.NextNumber{return bad("required version fields")}
+ fileByTable:=map[uint64]LevelDBLegacySourceIdentity{};fileByLog:=map[uint64]LevelDBLegacySourceIdentity{};names:=map[string]bool{};haveCurrent,haveManifest:=false,false;sha:=sha256.Sum256(current)
+ for _,f:=range files{if f.Bytes<0||f.SHA==([32]byte{})||names[f.Name]{return bad("source identity")};names[f.Name]=true
+  if f.Name=="CURRENT"{if f.Bytes!=int64(len(current))||f.SHA!=sha{return bad("CURRENT source proof")};haveCurrent=true;continue}
+  if f.Name==manifestName{if f.Bytes!=manifest.Log.SourceBytes||f.SHA!=manifest.Log.SourceSHA{return bad("manifest source proof")};haveManifest=true;continue}
+  if n,ok:=levelDBLegacyFileNum(f.Name,"",".log");ok{if _,dup:=fileByLog[n];dup{return bad("duplicate WAL number")};fileByLog[n]=f;continue}
+  n,ok:=levelDBLegacyFileNum(f.Name,"",".ldb");if !ok{n,ok=levelDBLegacyFileNum(f.Name,"",".sst")};if ok{if _,dup:=fileByTable[n];dup{return bad("duplicate table number")};fileByTable[n]=f;continue}
+  s.Obsolete=append(s.Obsolete,f)
+ }
+ if !haveCurrent||!haveManifest{return bad("missing control file")}
+ used:=map[uint64]bool{};for _,t:=range live{if used[t.Number]||t.Number>=s.NextNumber{return bad("live table number")};used[t.Number]=true;f,ok:=fileByTable[t.Number];if !ok||uint64(f.Bytes)!=t.Bytes{return bad("missing or inconsistent live table identity")};t.Source=f;s.Tables=append(s.Tables,t)}
+ for n,f:=range fileByTable{if !used[n]{s.Obsolete=append(s.Obsolete,f)}}
+ for n,f:=range fileByLog{if n>=s.LogNumber||n!=0&&n==s.PrevLogNumber{s.Logs=append(s.Logs,f)}else{s.Obsolete=append(s.Obsolete,f)}}
+ sort.Slice(s.Tables,func(i,j int)bool{if s.Tables[i].Level!=s.Tables[j].Level{return s.Tables[i].Level<s.Tables[j].Level};return s.Tables[i].Number<s.Tables[j].Number})
+ sort.Slice(s.Logs,func(i,j int)bool{a,_:=levelDBLegacyFileNum(s.Logs[i].Name,"",".log");b,_:=levelDBLegacyFileNum(s.Logs[j].Name,"",".log");return a<b});sort.Slice(s.Obsolete,func(i,j int)bool{return s.Obsolete[i].Name<s.Obsolete[j].Name});return s,nil
+}

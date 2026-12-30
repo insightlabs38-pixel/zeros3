@@ -1,0 +1,43 @@
+// LevelDBLegacyCatalog reads the original manifest and logical WriteBatch
+// metadata through previously verified fragment identities. Large values are
+// hashed incrementally, rather than assembled into complete WAL records.
+type LevelDBLegacyEdit struct{Tag,Level uint64;Number,Size uint64;Text string;Smallest,Largest []byte}
+type LevelDBLegacyBatchEntry struct{Sequence uint64;Type byte;Key []byte;ValueBytes int64;ValueSHA [32]byte}
+type LevelDBLegacyBatch struct{Sequence uint64;Count uint32;SHA [32]byte;Entries []LevelDBLegacyBatchEntry}
+type LevelDBLegacyCatalog struct{Log *LevelDBLegacyLogReceipt;Edits [][]LevelDBLegacyEdit;Batches []LevelDBLegacyBatch}
+type levelDBLegacyRecordReader struct{ctx context.Context;r io.ReaderAt;fr []LevelDBLegacyFragment;next int;p []byte}
+func (q *levelDBLegacyRecordReader)Read(dst []byte)(int,error){
+ if len(dst)==0{return 0,nil}
+ for len(q.p)==0{if q.next==len(q.fr){return 0,io.EOF};if e:=q.ctx.Err();e!=nil{return 0,e};f:=q.fr[q.next];q.next++;b:=make([]byte,int(f.Bytes));n,e:=q.r.ReadAt(b,f.Offset+7);if e!=nil&&e!=io.EOF{return 0,e};if n!=len(b)||sha256.Sum256(b)!=f.SHA{return 0,fmt.Errorf("LevelDB logical log: source fragment changed")};q.p=b}
+ n:=copy(dst,q.p);q.p=q.p[n:];return n,nil
+}
+func ReadLevelDBLegacyCatalog(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,manifest bool,maxSource,maxRecord,maxKey int64,maxFragments,maxRecords,maxEntries int)(*LevelDBLegacyCatalog,error){
+ if maxKey<0||maxEntries<=0{return nil,fmt.Errorf("LevelDB logical log: budget")}
+ d,e:=ReadLevelDBLegacyLog(ctx,r,size,expected,maxSource,maxRecord,maxFragments,maxRecords);if e!=nil{return nil,e};out:=&LevelDBLegacyCatalog{Log:d};at,count:=0,0
+ bad:=func(msg string)(*LevelDBLegacyCatalog,error){return nil,fmt.Errorf("LevelDB logical log: %s",msg)}
+ for _,rec:=range d.Records{
+  if rec.Fragments<=0||rec.Fragments>len(d.Fragments)-at{return bad("fragment receipt extent")};rr:=&levelDBLegacyRecordReader{ctx:ctx,r:r,fr:d.Fragments[at:at+rec.Fragments]};at+=rec.Fragments;h:=sha256.New();limited:=&io.LimitedReader{R:io.TeeReader(rr,h),N:rec.Bytes};b:=bufio.NewReaderSize(limited,4096)
+  field:=func()([]byte,error){n,e:=binary.ReadUvarint(b);if e!=nil{return nil,e};if n>uint64(maxKey)||n>uint64(math.MaxInt)||n>uint64(rec.Bytes){return nil,fmt.Errorf("LevelDB logical log: key field budget")};p:=make([]byte,int(n));_,e=io.ReadFull(b,p);return p,e}
+  if manifest{
+   edits:=[]LevelDBLegacyEdit{};for{if _,e:=b.Peek(1);e==io.EOF{break}else if e!=nil{return nil,e};if count>=maxEntries{return bad("manifest entry budget")};count++;tag,e:=binary.ReadUvarint(b);if e!=nil{return nil,e};x:=LevelDBLegacyEdit{Tag:tag}
+    switch tag{
+    case 1:p,e:=field();if e!=nil{return nil,e};x.Text=string(p)
+    case 2,3,4,9:x.Number,e=binary.ReadUvarint(b);if e!=nil{return nil,e}
+    case 5,6,7:x.Level,e=binary.ReadUvarint(b);if e!=nil{return nil,e};if x.Level>6{return bad("manifest level")}
+     if tag==5{x.Smallest,e=field();if e!=nil{return nil,e};if len(x.Smallest)<8{return bad("compaction internal key")}}
+     if tag==6||tag==7{x.Number,e=binary.ReadUvarint(b);if e!=nil{return nil,e}}
+     if tag==7{x.Size,e=binary.ReadUvarint(b);if e!=nil{return nil,e};x.Smallest,e=field();if e!=nil{return nil,e};x.Largest,e=field();if e!=nil{return nil,e};if len(x.Smallest)<8||len(x.Largest)<8{return bad("table key bounds")}}
+    default:return bad("unqualified manifest edit tag")
+    };edits=append(edits,x)
+   };out.Edits=append(out.Edits,edits)
+  }else{
+   var head [12]byte;if _,e=io.ReadFull(b,head[:]);e!=nil{return nil,e};seq,n:=binary.LittleEndian.Uint64(head[:]),binary.LittleEndian.Uint32(head[8:]);if seq>1<<56-1||uint64(n)>uint64(maxEntries-count)||n>0&&uint64(n)-1>(1<<56-1)-seq{return bad("write batch sequence or count")};batch:=LevelDBLegacyBatch{Sequence:seq,Count:n,SHA:rec.SHA}
+   for j:=uint32(0);j<n;j++{count++;typ,e:=b.ReadByte();if e!=nil{return nil,e};if typ>1{return bad("write batch record type")};k,e:=field();if e!=nil{return nil,e};entry:=LevelDBLegacyBatchEntry{Sequence:seq+uint64(j),Type:typ,Key:k}
+    if typ==1{length,e:=binary.ReadUvarint(b);if e!=nil{return nil,e};if length>uint64(maxRecord)||length>uint64(rec.Bytes){return bad("write batch value extent")};vh:=sha256.New();if _,e=io.CopyN(vh,b,int64(length));e!=nil{return nil,e};entry.ValueBytes=int64(length);copy(entry.ValueSHA[:],vh.Sum(nil))}
+    batch.Entries=append(batch.Entries,entry)
+   };if _,e=b.Peek(1);e!=io.EOF{return bad("write batch trailing data")};out.Batches=append(out.Batches,batch)
+  }
+  var digest [32]byte;copy(digest[:],h.Sum(nil));if limited.N!=0||b.Buffered()!=0||digest!=rec.SHA{return bad("record identity or extent")}
+ }
+ if at!=len(d.Fragments){return bad("unused fragment receipt")};return out,nil
+}
