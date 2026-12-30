@@ -39,7 +39,7 @@ for f in sys.argv[1:]:
                          refused,int(v['packBop'])/1e6,int(v['diskR'])/1e6/n,float(v['cpuUSop'])/1e3,v['first95'],v['p99']])
         if line=='PASS':passed=True
         if line.startswith('guestCPUs='):
-            assert passed and rows
+            assert passed and (bool(rows)==(arm!="DR"))
             for row in rows: print(*(round(x,5) if isinstance(x,float) else x for x in row),round(100*int(v['stealTicks'])/int(v['ticks']),2))
             rows=[]
     assert not rows and len(origins)==1 and orders==orders[::-1] and len(orders)==(6 if group=='early' else 8)+2*('DR' in orders)

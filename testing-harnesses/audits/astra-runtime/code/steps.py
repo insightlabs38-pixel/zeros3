@@ -6,8 +6,10 @@ from pathlib import Path
 from collections import defaultdict
 import sys
 control=sys.argv[1]
+# Only the explicitly selected S control may differ in worker count.
+serial=sys.argv[2]=='--serial-control'
 print('group step case pair ref arm rate cpu first95 p99 alloc pack deltaSharedMB ctlSharedMB trialSharedMB stealPct probesMS throttlePct ctlPaced trialPaced')
-for p in sys.argv[2:]:
+for p in sys.argv[2+int(serial):]:
     arm=None
     runs=defaultdict(list)
     for line in Path(p).read_text().splitlines():
@@ -22,6 +24,12 @@ for p in sys.argv[2:]:
             shared=None
             ok=False
         elif line.startswith(('pack raw=','origin=')):
+            if serial and line.startswith('origin='):
+                assert v['workers'].isdigit() and line.endswith(' workers='+v['workers'])
+                if arm['arm']=='S':
+                    assert v['workers']=='1'
+                    line=line.rsplit(' workers=',1)[0]
+                else:assert int(v['workers'])>=2
             shape.append(line)
         elif line.startswith('cohort='):
             assert shared is None
@@ -50,7 +58,9 @@ for p in sys.argv[2:]:
     for name,seq in runs.items():
         if name==control:continue
         for j,(a,b) in enumerate(zip(runs[control],seq,strict=True),1):
-            assert a[:2]==b[:2],(a[:2],b[:2])
+            if serial and name=='S':
+                assert a[0]==b[0] and a[1][0].rsplit(' workers=',1)[0]==b[1][0] and a[1][1:]==b[1][1:]
+            else:assert a[:2]==b[:2],(a[:2],b[:2])
             for i,(x,y) in enumerate(zip(a[2],b[2],strict=True),1):
                 assert x['case']==y['case']
                 fields='MBs cpuUSop first95 p99 heapBop packBop'.split()
