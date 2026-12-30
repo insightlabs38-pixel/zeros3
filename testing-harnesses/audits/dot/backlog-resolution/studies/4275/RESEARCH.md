@@ -1,0 +1,3 @@
+# Independent CFITSIO lossless HCOMPRESS producer boundary controls
+
+Five independent external 64-bit compressor outputs (168 source pixel values), including unsigned 8-bit odd 5x3, signed 16-bit extrema in 2x2, signed 32-bit extrema odd 7x5, genuine controlled 14x7 random signed32, and zero image. Exact original raw bytes and independently emitted wire/absolute-coefficient digest; both tree/direct modes. Reference and exact producer replay0. Initial test harness missed collections import when evaluating only the relevant independent interpreter definitions, fixed with original diagnostic retained. Subsequent Go decoder proves exact raw value rather than treating producer output as an independent inverse proof.

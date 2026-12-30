@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4275/producer.py", line 15, in <module>
+    wire=buf.raw[:n.value];co,mag,counts=coefficients(wire);assert np.array_equal(a,mag)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "<string>", line 45, in coefficients
+NameError: name 'collections' is not defined. Did you forget to import 'collections'?
