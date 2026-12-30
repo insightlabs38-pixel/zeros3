@@ -1,2 +1,4 @@
 # Native ORC direct float group Snappy and legacy mixed-root holdout
 Exact 4015-only semantic reader parent after qualification. Scope the established bounded native Snappy decoder to physical metadata and selected stream chunks, preserving all default independent prefix, PRESENT coordinate, and decoded/read bounds. The directory hunk shares the implementation of 4013 and is not a separate count in a future integration. Actual pinned Java 0.11 and 0.12 mixed schemas with nested siblings plus two actual PyORC Snappy NOAA files with and without an index. All source SHA and independent group witnesses from 4018, strict/trust exact, gate receipts before acceptance.
+
+Initial native compile-only FAIL: tcVarint length uint64 compared with positive remaining int64 `lim` in group stream decoder. 4032 corrects type comparison after existing positive limit validation, same exact four actual source witnesses and gates. No acceptance.
