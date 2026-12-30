@@ -1,0 +1,64 @@
+=== RUN   TestBacklogExactEndpointDirectory4212
+=== RUN   TestBacklogExactEndpointDirectory4212/example_dos.fastq
+    regression_test.go:218: actual_or_control pages=1 width=32 full=77 top=77 partitions=1/77 query=258 coldPartitionReads=256 coldPartitionBytes=19712 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=128 full=77 top=77 partitions=1/77 query=258 coldPartitionReads=256 coldPartitionBytes=19712 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=512 full=77 top=77 partitions=1/77 query=258 coldPartitionReads=256 coldPartitionBytes=19712 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/wrapping_original_sanger.fastq
+    regression_test.go:218: actual_or_control pages=1 width=32 full=121 top=121 partitions=1/121 query=258 coldPartitionReads=256 coldPartitionBytes=30976 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=128 full=121 top=121 partitions=1/121 query=258 coldPartitionReads=256 coldPartitionBytes=30976 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=512 full=121 top=121 partitions=1/121 query=258 coldPartitionReads=256 coldPartitionBytes=30976 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/zero_length.fastq
+    regression_test.go:218: actual_or_control pages=1 width=32 full=67 top=67 partitions=1/67 query=258 coldPartitionReads=256 coldPartitionBytes=17152 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=128 full=67 top=67 partitions=1/67 query=258 coldPartitionReads=256 coldPartitionBytes=17152 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=512 full=67 top=67 partitions=1/67 query=258 coldPartitionReads=256 coldPartitionBytes=17152 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/Ecoli_10K_methylated_R1.fastq.gz
+    regression_test.go:218: actual_or_control pages=32 width=32 full=868 top=117 partitions=1/868 query=289 coldPartitionReads=287 coldPartitionBytes=249116 topRejects=2
+    regression_test.go:218: actual_or_control pages=32 width=128 full=868 top=117 partitions=1/868 query=289 coldPartitionReads=287 coldPartitionBytes=249116 topRejects=2
+    regression_test.go:218: actual_or_control pages=32 width=512 full=868 top=117 partitions=1/868 query=289 coldPartitionReads=287 coldPartitionBytes=249116 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/Ecoli_10K_methylated_R2.fastq.gz
+    regression_test.go:218: actual_or_control pages=32 width=32 full=868 top=117 partitions=1/868 query=289 coldPartitionReads=287 coldPartitionBytes=249116 topRejects=2
+    regression_test.go:218: actual_or_control pages=32 width=128 full=868 top=117 partitions=1/868 query=289 coldPartitionReads=287 coldPartitionBytes=249116 topRejects=2
+    regression_test.go:218: actual_or_control pages=32 width=512 full=868 top=117 partitions=1/868 query=289 coldPartitionReads=287 coldPartitionBytes=249116 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/SRR389222_sub1.fastq.gz
+    regression_test.go:218: actual_or_control pages=281 width=32 full=7657 top=431 partitions=9/9377 query=538 coldPartitionReads=528 coldPartitionBytes=551851 topRejects=10
+    regression_test.go:218: actual_or_control pages=281 width=128 full=7657 top=252 partitions=3/8147 query=538 coldPartitionReads=534 coldPartitionBytes=1803978 topRejects=4
+    regression_test.go:218: actual_or_control pages=281 width=512 full=7657 top=180 partitions=1/7657 query=538 coldPartitionReads=536 coldPartitionBytes=4104152 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/SRR389222_sub2.fastq.gz
+    regression_test.go:218: actual_or_control pages=337 width=32 full=9121 top=492 partitions=11/11203 query=594 coldPartitionReads=582 coldPartitionBytes=602520 topRejects=12
+    regression_test.go:218: actual_or_control pages=337 width=128 full=9121 top=243 partitions=3/9657 query=594 coldPartitionReads=590 coldPartitionBytes=1967900 topRejects=4
+    regression_test.go:218: actual_or_control pages=337 width=512 full=9121 top=180 partitions=1/9121 query=594 coldPartitionReads=592 coldPartitionBytes=5399632 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/SRR389222_sub3.fastq.gz
+    regression_test.go:218: actual_or_control pages=225 width=32 full=6252 top=399 partitions=8/7648 query=482 coldPartitionReads=473 coldPartitionBytes=503693 topRejects=9
+    regression_test.go:218: actual_or_control pages=225 width=128 full=6252 top=219 partitions=2/6507 query=482 coldPartitionReads=479 coldPartitionBytes=1574150 topRejects=3
+    regression_test.go:218: actual_or_control pages=225 width=512 full=6252 top=184 partitions=1/6252 query=482 coldPartitionReads=480 coldPartitionBytes=3000960 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/chicken-pacbio-metagenome.fastq.gz
+    regression_test.go:218: actual_or_control pages=1 width=32 full=62 top=62 partitions=1/62 query=258 coldPartitionReads=256 coldPartitionBytes=15872 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=128 full=62 top=62 partitions=1/62 query=258 coldPartitionReads=256 coldPartitionBytes=15872 topRejects=2
+    regression_test.go:218: actual_or_control pages=1 width=512 full=62 top=62 partitions=1/62 query=258 coldPartitionReads=256 coldPartitionBytes=15872 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/insect-symbiont-nanopore.fastq.gz
+    regression_test.go:218: actual_or_control pages=4 width=32 full=119 top=69 partitions=1/119 query=261 coldPartitionReads=259 coldPartitionBytes=30821 topRejects=2
+    regression_test.go:218: actual_or_control pages=4 width=128 full=119 top=69 partitions=1/119 query=261 coldPartitionReads=259 coldPartitionBytes=30821 topRejects=2
+    regression_test.go:218: actual_or_control pages=4 width=512 full=119 top=69 partitions=1/119 query=261 coldPartitionReads=259 coldPartitionBytes=30821 topRejects=2
+=== RUN   TestBacklogExactEndpointDirectory4212/controlled_duplicate_postings_and_digit_widths
+    regression_test.go:218: actual_or_control pages=1 width=32 full=55 top=55 partitions=1/55 query=258 coldPartitionReads=257 coldPartitionBytes=14135 topRejects=1
+    regression_test.go:218: actual_or_control pages=1 width=128 full=55 top=55 partitions=1/55 query=258 coldPartitionReads=257 coldPartitionBytes=14135 topRejects=1
+    regression_test.go:218: actual_or_control pages=1 width=512 full=55 top=55 partitions=1/55 query=258 coldPartitionReads=257 coldPartitionBytes=14135 topRejects=1
+=== RUN   TestBacklogExactEndpointDirectory4212/controlled-16-namespace-SRR389222_sub2.fastq.gz
+    regression_test.go:218: actual_or_control pages=5392 width=32 full=61354 top=4972 partitions=169/178836 query=5649 coldPartitionReads=5479 coldPartitionBytes=5804626 topRejects=170
+    regression_test.go:218: actual_or_control pages=5392 width=128 full=61354 top=1479 partitions=43/153486 query=5649 coldPartitionReads=5605 coldPartitionBytes=20348332 topRejects=44
+    regression_test.go:218: actual_or_control pages=5392 width=512 full=61354 top=541 partitions=11/122658 query=5649 coldPartitionReads=5637 coldPartitionBytes=63785707 topRejects=12
+--- PASS: TestBacklogExactEndpointDirectory4212 (30.45s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/example_dos.fastq (0.00s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/wrapping_original_sanger.fastq (0.01s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/zero_length.fastq (0.01s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/Ecoli_10K_methylated_R1.fastq.gz (0.07s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/Ecoli_10K_methylated_R2.fastq.gz (0.06s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/SRR389222_sub1.fastq.gz (0.64s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/SRR389222_sub2.fastq.gz (2.58s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/SRR389222_sub3.fastq.gz (0.55s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/chicken-pacbio-metagenome.fastq.gz (0.01s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/insect-symbiont-nanopore.fastq.gz (0.01s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/controlled_duplicate_postings_and_digit_widths (0.01s)
+    --- PASS: TestBacklogExactEndpointDirectory4212/controlled-16-namespace-SRR389222_sub2.fastq.gz (25.85s)
+PASS
+ok  	command-line-arguments	30.459s

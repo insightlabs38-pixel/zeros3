@@ -1,0 +1,1 @@
+Initial producer invocation go run producer.go /tmp/zs-base235/zeros3.go treated owner path as a second compiler input. Fixed by compiling the independent producer first; source and fixture definition unchanged.
