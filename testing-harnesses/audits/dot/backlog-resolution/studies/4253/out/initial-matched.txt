@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeFITSTESSProjection4253
+    regression_test.go:22: actual full table tess2022217014003-s0055-0000000272943843-0242-s_lc.fits rows=19562 values=391240 rawBytes=1956200 groupedCalls=5 scalarCalls=391240 wallNS=85119134
+    regression_test.go:34: actual selected tess2022217014003-s0055-0000000272943843-0242-s_lc.fits pair=0 scalarNS=6899104 groupedNS=1809883 groupedSource=409544 outputValues=16384
+    regression_test.go:34: actual selected tess2022217014003-s0055-0000000272943843-0242-s_lc.fits pair=1 scalarNS=15714111 groupedNS=1168314 groupedSource=409544 outputValues=16384
+    regression_test.go:22: actual full table tess2018206045859-s0001-0000000060110897-0120-s_lc.fits rows=20076 values=401520 rawBytes=2007600 groupedCalls=5 scalarCalls=401520 wallNS=93399803
+    regression_test.go:34: actual selected tess2018206045859-s0001-0000000060110897-0120-s_lc.fits pair=0 scalarNS=126049310 groupedNS=27292410 groupedSource=409544 outputValues=16384
+    regression_test.go:34: actual selected tess2018206045859-s0001-0000000060110897-0120-s_lc.fits pair=1 scalarNS=46347945 groupedNS=31054619 groupedSource=409544 outputValues=16384
+    regression_test.go:22: actual full table tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits rows=110926 values=2218520 rawBytes=11092600 groupedCalls=28 scalarCalls=2218520 wallNS=591741721
+    regression_test.go:34: actual selected tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits pair=0 scalarNS=10590487 groupedNS=6761507 groupedSource=409544 outputValues=16384
+    regression_test.go:34: actual selected tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits pair=1 scalarNS=14526294 groupedNS=6032556 groupedSource=409544 outputValues=16384
+    regression_test.go:40: actual TESS full values=3011280 nulls=822795 sampled=15627 readCalls=38 logicalBytes=15056400
+--- PASS: TestBacklogNativeFITSTESSProjection4253 (1.23s)
+PASS
+ok  	command-line-arguments	1.255s
