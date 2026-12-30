@@ -1,0 +1,26 @@
+=== RUN   TestBacklogNativeFASTQPair4145
+=== RUN   TestBacklogNativeFASTQPair4145/Ecoli_10K_methylated_R1.fastq.gz
+    regression_test.go:163: actual Ecoli_10K_methylated_R1.fastq.gz records=10000 blocks=10 pairBlocks=0 baselineBytes=404219 selectedBytes=404219 baselineEncodeNS=320921499 selectedEncodeNS=295466960
+=== RUN   TestBacklogNativeFASTQPair4145/Ecoli_10K_methylated_R2.fastq.gz
+    regression_test.go:163: actual Ecoli_10K_methylated_R2.fastq.gz records=10000 blocks=10 pairBlocks=0 baselineBytes=404155 selectedBytes=404155 baselineEncodeNS=73574953 selectedEncodeNS=80797923
+=== RUN   TestBacklogNativeFASTQPair4145/SRR389222_sub1.fastq.gz
+    regression_test.go:163: actual SRR389222_sub1.fastq.gz records=100000 blocks=98 pairBlocks=0 baselineBytes=2939964 selectedBytes=2939964 baselineEncodeNS=1440244962 selectedEncodeNS=1046132845
+=== RUN   TestBacklogNativeFASTQPair4145/SRR389222_sub2.fastq.gz
+    regression_test.go:163: actual SRR389222_sub2.fastq.gz records=120000 blocks=118 pairBlocks=0 baselineBytes=3519755 selectedBytes=3519755 baselineEncodeNS=1239584576 selectedEncodeNS=1210048925
+=== RUN   TestBacklogNativeFASTQPair4145/SRR389222_sub3.fastq.gz
+    regression_test.go:163: actual SRR389222_sub3.fastq.gz records=80000 blocks=79 pairBlocks=0 baselineBytes=2354784 selectedBytes=2354784 baselineEncodeNS=536467364 selectedEncodeNS=504159351
+=== RUN   TestBacklogNativeFASTQPair4145/chicken-pacbio-metagenome.fastq.gz
+    regression_test.go:163: actual chicken-pacbio-metagenome.fastq.gz records=10 blocks=1 pairBlocks=0 baselineBytes=117808 selectedBytes=117808 baselineEncodeNS=14439688 selectedEncodeNS=19304124
+=== RUN   TestBacklogNativeFASTQPair4145/insect-symbiont-nanopore.fastq.gz
+    regression_test.go:158: no actual native pair benefit
+--- FAIL: TestBacklogNativeFASTQPair4145 (17.20s)
+    --- PASS: TestBacklogNativeFASTQPair4145/Ecoli_10K_methylated_R1.fastq.gz (1.00s)
+    --- PASS: TestBacklogNativeFASTQPair4145/Ecoli_10K_methylated_R2.fastq.gz (0.24s)
+    --- PASS: TestBacklogNativeFASTQPair4145/SRR389222_sub1.fastq.gz (3.45s)
+    --- PASS: TestBacklogNativeFASTQPair4145/SRR389222_sub2.fastq.gz (3.32s)
+    --- PASS: TestBacklogNativeFASTQPair4145/SRR389222_sub3.fastq.gz (1.57s)
+    --- PASS: TestBacklogNativeFASTQPair4145/chicken-pacbio-metagenome.fastq.gz (0.05s)
+    --- FAIL: TestBacklogNativeFASTQPair4145/insect-symbiont-nanopore.fastq.gz (7.56s)
+FAIL
+FAIL	command-line-arguments	17.287s
+FAIL

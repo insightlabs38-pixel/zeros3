@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeFASTQPairReference4146
+=== RUN   TestBacklogNativeFASTQPairReference4146/chicken-pacbio-metagenome.fastq.gz
+    regression_test.go:179: forced pair eligible=0 total=0 perBlockIncumbentForced=[]
+    regression_test.go:180: actual chicken-pacbio-metagenome.fastq.gz records=10 blocks=1 pairBlocks=0 baselineBytes=117808 selectedBytes=117808 baselineEncodeNS=23421044 selectedEncodeNS=13175900
+=== RUN   TestBacklogNativeFASTQPairReference4146/insect-symbiont-nanopore.fastq.gz
+    regression_test.go:179: forced pair eligible=14 total=13687242 perBlockIncumbentForced=[897191/993291 893055/1026309 900284/967228 899088/1020152 897452/982085 899433/1007662 897975/1018505 899140/1046283 896666/1006606 897082/990583 897975/1018579 900261/1007852 899441/979978 546209/622129]
+    regression_test.go:180: actual insect-symbiont-nanopore.fastq.gz records=7100 blocks=14 pairBlocks=0 baselineBytes=12221252 selectedBytes=12221252 baselineEncodeNS=1391662982 selectedEncodeNS=2018367555
+--- PASS: TestBacklogNativeFASTQPairReference4146 (5.86s)
+    --- PASS: TestBacklogNativeFASTQPairReference4146/chicken-pacbio-metagenome.fastq.gz (0.06s)
+    --- PASS: TestBacklogNativeFASTQPairReference4146/insect-symbiont-nanopore.fastq.gz (5.80s)
+PASS
+ok  	command-line-arguments	5.895s

@@ -28,6 +28,9 @@ func TestBacklogNativeExactFASTQFile4143(t *testing.T) {
 	lim := FASTQFileLimits{SourceBytes: 64 << 20, ManifestBytes: 4 << 20, TotalWireBytes: 64 << 20, RecordBytes: 4 << 20, TargetBlockBytes: 256 << 10, Blocks: 4096, Records: 1 << 20, Block: FASTQBlockLimits{RawBytes: 4 << 20, WireBytes: 8 << 20, WorkBytes: 16 << 20, Records: 4096, Runs: 1 << 18, LineBytes: 2 << 20}}
 	a, e := os.ReadFile("/tmp/zs-resume/studies/4141/out/source.sha256")
 	must(e)
+	long, e := os.ReadFile("/tmp/zs-resume/studies/4144/out/source.sha256")
+	must(e)
+	a = append(a, long...)
 	alloc := func(dir string) int64 {
 		var n int64
 		must(filepath.Walk(dir, func(_ string, f os.FileInfo, e error) error {
@@ -48,7 +51,11 @@ func TestBacklogNativeExactFASTQFile4143(t *testing.T) {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {
-			b, e := os.ReadFile(filepath.Join(os.Getenv("ZS4143_INPUT"), name))
+			source := os.Getenv("ZS4143_INPUT")
+			if strings.HasPrefix(name, "chicken-") || strings.HasPrefix(name, "insect-") {
+				source = os.Getenv("ZS4144_INPUT")
+			}
+			b, e := os.ReadFile(filepath.Join(source, name))
 			must(e)
 			if fmt.Sprintf("%x", sha256.Sum256(b)) != p[0] {
 				t.Fatal("input identity")

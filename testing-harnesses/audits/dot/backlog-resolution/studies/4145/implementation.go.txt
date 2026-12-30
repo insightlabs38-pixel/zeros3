@@ -1,0 +1,58 @@
+// Pair symbols are exact bytes, never decoded base or numerical quality
+// values. A block that needs more than 256 distinct pairs retains the
+// incumbent raw/field representation.
+func fastqPairStreams(c fastqExactColumns, l FASTQBlockLimits) ([][]byte, bool) {
+	if len(c.seq) != len(c.qual) || len(c.seq) == 0 {
+		return nil, false
+	}
+	var keys []uint16
+	ids := make(map[uint16]byte)
+	for i, b := range c.seq {
+		k := uint16(b)<<8 | uint16(c.qual[i])
+		if _, ok := ids[k]; !ok {
+			if len(keys) == 256 {
+				return nil, false
+			}
+			keys = append(keys, k)
+			ids[k] = 0
+		}
+	}
+	slices.Sort(keys)
+	dictionary := make([]byte, 0, 2*len(keys))
+	for i, k := range keys {
+		ids[k] = byte(i)
+		dictionary = append(dictionary, byte(k>>8), byte(k))
+	}
+	// Two reconstructed byte streams must fit within the same explicit work
+	// budget in addition to the inflated stored channels.
+	total := int64(len(c.meta)) + int64(len(c.headers)) + int64(len(dictionary))
+	if total > l.WorkBytes || int64(len(c.seq)) > (l.WorkBytes-total)/3 {
+		return nil, false
+	}
+	codes := make([]byte, len(c.seq))
+	for i, b := range c.seq {
+		codes[i] = ids[uint16(b)<<8|uint16(c.qual[i])]
+	}
+	return [][]byte{c.meta, c.headers, dictionary, codes}, true
+}
+func fastqUnpair(streams [][]byte, rawSize int, total int64, l FASTQBlockLimits) error {
+	dict, codes := streams[2], streams[3]
+	if len(dict) == 0 || len(dict) > 512 || len(dict)%2 != 0 || len(codes) > rawSize/2 || int64(len(codes)) > (l.WorkBytes-total)/2 {
+		return fmt.Errorf("FASTQ: pair extent")
+	}
+	n := len(dict) / 2
+	for i := 1; i < n; i++ {
+		if bytes.Compare(dict[2*(i-1):2*i], dict[2*i:2*i+2]) >= 0 {
+			return fmt.Errorf("FASTQ: pair dictionary order")
+		}
+	}
+	s, q := make([]byte, len(codes)), make([]byte, len(codes))
+	for i, x := range codes {
+		if int(x) >= n {
+			return fmt.Errorf("FASTQ: pair code")
+		}
+		s[i], q[i] = dict[2*int(x)], dict[2*int(x)+1]
+	}
+	streams[2], streams[3] = s, q
+	return nil
+}
