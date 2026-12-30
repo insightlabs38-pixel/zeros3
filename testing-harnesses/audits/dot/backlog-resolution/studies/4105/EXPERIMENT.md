@@ -1,0 +1,4 @@
+# Isolated strict Tabix native-draft preflight
+Compile exact corrected4099 implementation fragment with a minimal in-memory BGZF adapter assembled from independent physical parser4098; run actual4097 producer input with complete source coverage and all144 exact independent query receipts. This catches source-level interface/algorithm mistakes before slow full-engine compile, without native FileTree pin, resource, actual ReadAt or integration claims. Authoritative native independent qualification still required.
+
+PASS exact corrected draft code compiled with independent physical BGZF adapter; full actual source coverage and all144 independent query SHA/rank/decoded-byte receipts match. This is preflight only; actual native view, immutable generation and independent full-engine tests still pending.

@@ -1,0 +1,11 @@
+type stubRoot4105 struct{root [32]byte}
+func(r stubRoot4105)Commitment()[32]byte{return r.root}
+type stubTree4105 struct{root stubRoot4105}
+type Store struct{files map[string][]byte;root [32]byte}
+type BGZFFileReader struct{tree *stubTree4105;plain []byte;physical int;sum [32]byte;blocks map[int]tabBlock4098}
+func(s *Store)FileTreeOpenBGZF(ctx context.Context,id string,gen uint64,path string,budget int64)(*BGZFFileReader,error){if e:=ctx.Err();e!=nil{return nil,e};raw,ok:=s.files[path];if !ok{return nil,fmt.Errorf("missing")};v,blocks:=tabBGZF4098(raw);m:=map[int]tabBlock4098{};for _,q:=range blocks{m[q.p]=q};return &BGZFFileReader{tree:&stubTree4105{root:stubRoot4105{s.root}},plain:v,physical:len(raw),sum:sha256.Sum256(raw),blocks:m},nil}
+func(b *BGZFFileReader)Close()error{return nil}
+func(b *BGZFFileReader)Size()int64{return int64(len(b.plain))}
+func(b *BGZFFileReader)CompressedSHA256()[32]byte{return b.sum}
+func(b *BGZFFileReader)ReadAt(p []byte,off int64)(int,error){return bytes.NewReader(b.plain).ReadAt(p,off)}
+func(b *BGZFFileReader)DecodedOffset(v uint64)(int64,error){p,u:=int(v>>16),int(v&65535);if p==b.physical&&u==0{return int64(len(b.plain)),nil};q,ok:=b.blocks[p];if !ok||u>q.h-q.l{return 0,fmt.Errorf("virtual offset")};return int64(q.l+u),nil}
