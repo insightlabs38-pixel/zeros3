@@ -1,0 +1,377 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "4b5b11e6d9a4f76189f047fc47d3f2ea3847b88e92c1b2e5142dab38d32a5681"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,365 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// MeshoptTriangleLimits bound an exact meshoptimizer mode-1 original source
++// projection and independent triangle restart directory.
++type MeshoptTriangleLimits struct {
++	WireBytes, DecodedBytes, ReadBytes, RestartTriangles int64
++	Checkpoints                                          int
++}
++type meshoptTriState struct {
++	next, last     uint32
++	edges          [16][2]uint32
++	vertices       [16]uint32
++	eh, ec, vh, vc int
++}
++
++func (s *meshoptTriState) edge(i int) ([2]uint32, error) {
++	if i < 0 || i >= s.ec {
++		return [2]uint32{}, fmt.Errorf("meshopt triangle: undefined edge")
++	}
++	return s.edges[(s.eh-1-i)&15], nil
++}
++func (s *meshoptTriState) vertex(i int) (uint32, error) {
++	if i < 0 || i >= s.vc {
++		return 0, fmt.Errorf("meshopt triangle: undefined vertex")
++	}
++	return s.vertices[(s.vh-1-i)&15], nil
++}
++func (s *meshoptTriState) pushEdge(a, b uint32) {
++	s.edges[s.eh] = [2]uint32{a, b}
++	s.eh = (s.eh + 1) & 15
++	s.ec = min(16, s.ec+1)
++}
++func (s *meshoptTriState) pushVertex(v uint32) {
++	s.vertices[s.vh] = v
++	s.vh = (s.vh + 1) & 15
++	s.vc = min(16, s.vc+1)
++}
++func (s *meshoptTriState) nextVertex() uint32 { v := s.next; s.next++; return v }
++
++type meshoptTriData struct {
++	r        *bufio.Reader
++	pos, end int64
++}
++
++func (d *meshoptTriData) read() (byte, error) {
++	if d.pos >= d.end {
++		return 0, io.ErrUnexpectedEOF
++	}
++	b, e := d.r.ReadByte()
++	if e != nil {
++		return 0, e
++	}
++	d.pos++
++	return b, nil
++}
++func (d *meshoptTriData) varint() (uint32, error) {
++	var v uint32
++	for k := 0; k < 5; k++ {
++		b, e := d.read()
++		if e != nil {
++			return 0, e
++		}
++		v |= uint32(b&127) << uint(7*k)
++		if b&128 == 0 {
++			return v, nil
++		}
++	}
++	return 0, fmt.Errorf("meshopt triangle: unterminated delta")
++}
++func (s *meshoptTriState) explicit(d *meshoptTriData) (uint32, error) {
++	v, e := d.varint()
++	if e != nil {
++		return 0, e
++	}
++	delta := v >> 1
++	if v&1 != 0 {
++		delta = ^delta
++	}
++	s.last += delta
++	return s.last, nil
++}
++func (s *meshoptTriState) decode(code byte, table [16]byte, data *meshoptTriData) (out [3]uint32, err error) {
++	x, y := int(code>>4), int(code&15)
++	if x < 15 {
++		edge, e := s.edge(x)
++		if e != nil {
++			return out, e
++		}
++		a, b := edge[0], edge[1]
++		var c uint32
++		switch {
++		case y == 0:
++			c = s.nextVertex()
++			s.pushVertex(c)
++		case y < 13:
++			c, e = s.vertex(y)
++			if e != nil {
++				return out, e
++			}
++		case y == 13:
++			s.last--
++			c = s.last
++			s.pushVertex(c)
++		case y == 14:
++			s.last++
++			c = s.last
++			s.pushVertex(c)
++		default:
++			c, e = s.explicit(data)
++			if e != nil {
++				return out, e
++			}
++			s.pushVertex(c)
++		}
++		s.pushEdge(c, b)
++		s.pushEdge(a, c)
++		return [3]uint32{a, b, c}, nil
++	}
++	aux := byte(0)
++	explicit := y >= 14
++	if explicit {
++		var e error
++		aux, e = data.read()
++		if e != nil {
++			return out, e
++		}
++		if aux == 0 {
++			s.next = 0
++		}
++	} else {
++		aux = table[y]
++	}
++	z, w := int(aux>>4), int(aux&15)
++	var a uint32
++	if y == 15 {
++		var e error
++		a, e = s.explicit(data)
++		if e != nil {
++			return out, e
++		}
++	} else {
++		a = s.nextVertex()
++	}
++	pick := func(k int) (uint32, error) {
++		if k == 0 {
++			return s.nextVertex(), nil
++		}
++		if k == 15 && explicit {
++			return s.explicit(data)
++		}
++		return s.vertex(k - 1)
++	}
++	b, e := pick(z)
++	if e != nil {
++		return out, e
++	}
++	c, e := pick(w)
++	if e != nil {
++		return out, e
++	}
++	s.pushEdge(b, a)
++	s.pushEdge(c, b)
++	s.pushEdge(a, c)
++	s.pushVertex(a)
++	if z == 0 || z == 15 {
++		s.pushVertex(b)
++	}
++	if w == 0 || w == 15 {
++		s.pushVertex(c)
++	}
++	return [3]uint32{a, b, c}, nil
++}
++func meshoptTriPut(b []byte, stride int, x uint32) {
++	if stride == 2 {
++		binary.LittleEndian.PutUint16(b, uint16(x))
++	} else {
++		binary.LittleEndian.PutUint32(b, x)
++	}
++}
++func meshoptTriRead(r io.ReaderAt, b []byte, off int64) error {
++	n, e := r.ReadAt(b, off)
++	if n != len(b) {
++		if e != nil {
++			return e
++		}
++		return io.ErrUnexpectedEOF
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++
++type meshoptTriangleCheckpoint struct {
++	tri, dataOff int64
++	state        meshoptTriState
++}
++type MeshoptTriangleView struct {
++	mu                   sync.RWMutex
++	tree                 *FileTreeReader
++	source               *FileTreeFileReader
++	off, wireSize, count int64
++	stride               int
++	table                [16]byte
++	lim                  MeshoptTriangleLimits
++	checkpoints          []meshoptTriangleCheckpoint
++	closed               bool
++}
++
++// FileTreeOpenMeshoptTriangles validates the exact original mode-1 wire,
++// full independently expected decoded index sequence and all restart states.
++func (s *Store) FileTreeOpenMeshoptTriangles(ctx context.Context, id string, gen uint64, path string, root, wireSHA, decodedSHA [32]byte, off, wireSize, count int64, stride int, l MeshoptTriangleLimits) (v *MeshoptTriangleView, err error) {
++	fail := func(msg string) (*MeshoptTriangleView, error) { return nil, fmt.Errorf("meshopt triangle: %s", msg) }
++	if gen == 0 || root == ([32]byte{}) || wireSHA == ([32]byte{}) || decodedSHA == ([32]byte{}) || off < 0 || wireSize < 17 || wireSize > l.WireBytes || count <= 0 || count%3 != 0 || (stride != 2 && stride != 4) || l.DecodedBytes <= 0 || count > l.DecodedBytes/int64(stride) || l.ReadBytes <= 0 || l.ReadBytes > int64(math.MaxInt) || l.RestartTriangles <= 0 || l.Checkpoints <= 0 || (count/3-1)/l.RestartTriangles >= int64(l.Checkpoints) {
++		return fail("identity or bounds")
++	}
++	triangles := count / 3
++	if triangles > wireSize-17 {
++		return fail("code extent")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	defer func() {
++		if err != nil {
++			rd.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root proof")
++	}
++	f, e := rd.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if off > f.Info.Size || wireSize > f.Info.Size-off {
++		return fail("source extent")
++	}
++	h := sha256.New()
++	buf := make([]byte, 65536)
++	for p := int64(0); p < wireSize; {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		b := buf[:min(int64(len(buf)), wireSize-p)]
++		if e = meshoptTriRead(f, b, off+p); e != nil {
++			return nil, e
++		}
++		h.Write(b)
++		p += int64(len(b))
++	}
++	if !bytes.Equal(h.Sum(nil), wireSHA[:]) {
++		return fail("wire proof")
++	}
++	var head [1]byte
++	if e = meshoptTriRead(f, head[:], off); e != nil || head[0] != 0xe1 {
++		return fail("header")
++	}
++	view := &MeshoptTriangleView{tree: rd, source: f, off: off, wireSize: wireSize, count: count, stride: stride, lim: l}
++	if e = meshoptTriRead(f, view.table[:], off+wireSize-16); e != nil {
++		return nil, e
++	}
++	for i, x := range view.table {
++		if x>>4 == 15 || x&15 == 15 || i >= 14 && x != 0 {
++			return fail("auxiliary table")
++		}
++	}
++	codes := bufio.NewReaderSize(io.NewSectionReader(f, off+1, triangles), 65536)
++	data := meshoptTriData{r: bufio.NewReaderSize(io.NewSectionReader(f, off+1+triangles, wireSize-17-triangles), 65536), pos: 1 + triangles, end: wireSize - 16}
++	var state meshoptTriState
++	h = sha256.New()
++	used := 0
++	for i := int64(0); i < triangles; i++ {
++		if i%4096 == 0 {
++			if e = ctx.Err(); e != nil {
++				return nil, e
++			}
++		}
++		if i%l.RestartTriangles == 0 {
++			view.checkpoints = append(view.checkpoints, meshoptTriangleCheckpoint{i, data.pos, state})
++		}
++		code, e := codes.ReadByte()
++		if e != nil {
++			return nil, e
++		}
++		values, e := state.decode(code, view.table, &data)
++		if e != nil {
++			return nil, e
++		}
++		for _, x := range values {
++			meshoptTriPut(buf[used:used+stride], stride, x)
++			used += stride
++			if used == len(buf) {
++				h.Write(buf)
++				used = 0
++			}
++		}
++	}
++	h.Write(buf[:used])
++	if data.pos != data.end || !bytes.Equal(h.Sum(nil), decodedSHA[:]) {
++		return fail("extra data extent or decoded proof")
++	}
++	return view, nil
++}
++func (v *MeshoptTriangleView) Count() int64 { return v.count }
++func (v *MeshoptTriangleView) ReadIndices(ctx context.Context, start, count int64) ([]byte, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed || start < 0 || count < 0 || start > v.count || count > v.count-start || count > v.lim.ReadBytes/int64(v.stride) {
++		return nil, fmt.Errorf("meshopt triangle: selection extent")
++	}
++	out := make([]byte, count*int64(v.stride))
++	if count == 0 {
++		return out, nil
++	}
++	lo, hi := start/3, (start+count-1)/3+1
++	cp := v.checkpoints[lo/v.lim.RestartTriangles]
++	codeN := hi - cp.tri
++	codes := bufio.NewReaderSize(io.NewSectionReader(v.source, v.off+1+cp.tri, codeN), int(min(65536, codeN)))
++	dataN := v.wireSize - 16 - cp.dataOff
++	capData := min(int64(65536), dataN)
++	if codeN <= 65536/16 {
++		capData = min(capData, codeN*16)
++	}
++	data := meshoptTriData{r: bufio.NewReaderSize(io.NewSectionReader(v.source, v.off+cp.dataOff, dataN), int(capData)), pos: cp.dataOff, end: v.wireSize - 16}
++	state := cp.state
++	for i := cp.tri; i < hi; i++ {
++		if (i-cp.tri)%4096 == 0 {
++			if e := ctx.Err(); e != nil {
++				return nil, e
++			}
++		}
++		code, e := codes.ReadByte()
++		if e != nil {
++			return nil, e
++		}
++		a, e := state.decode(code, v.table, &data)
++		if e != nil {
++			return nil, e
++		}
++		for k, x := range a {
++			index := i*3 + int64(k)
++			if index >= start && index < start+count {
++				p := (index - start) * int64(v.stride)
++				meshoptTriPut(out[p:p+int64(v.stride)], v.stride, x)
++			}
++		}
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	return out, nil
++}
++func (v *MeshoptTriangleView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	return v.tree.Close()
++}
