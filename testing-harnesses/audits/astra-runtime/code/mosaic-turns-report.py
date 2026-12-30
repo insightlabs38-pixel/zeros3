@@ -44,7 +44,11 @@ def emit(path):
             for k in raw:
                 r[k]=int(r[k])
             assert 0<=r['replaced']<=r['possible']<=r['eligible']
-            assert r['possible']<=r['copied']
+            # possible is the full intersection. copied counts only
+            # fallback blocks and can include failed partial attempts.
+            # Prior served parts can supply the rest of an intersection.
+            assert not r['possible'] or 0<r['copied'] and r['probes']>0
+            if r['mode']=='2':assert r['replaced']==r['possible']
             assert r['mode']!='0' or r['probes']==r['possible']==r['copied']==0
             assert r['mode']=='2' or r['replaced']==0
             for k in raw:

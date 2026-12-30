@@ -1,0 +1,55 @@
+"""Balanced post-warmup medians and paired ratios. No interpretation of
+process lifetime high-water as a per-turn peak. Count successful compressed
+and raw validation bytes separate from issued logical queue bytes."""
+from pathlib import Path
+from collections import defaultdict
+from statistics import median
+import sys
+
+def report(path):
+    lines=Path(path).read_text().splitlines()
+    assert lines.count('PASS')==1 and lines[-1].startswith('probe=after')
+    cells=defaultdict(list)
+    for line in lines:
+        v=dict(t.split('=',1) for t in line.split() if '=' in t)
+        if line.startswith('diagnostic='):name=v['diagnostic']
+        if line.startswith('turn='):r=v
+        if line.startswith(('work ','cohort=','periods=','gcRuns=','matched=')):r.update(v)
+        if line.startswith('paced='):
+            assert v['completed']==v['scheduled']==r['spec'].split('/')[-1]
+            r['tiny99' if v['paced']=='tiny' else 'side99']=v['p99']
+        if line.startswith('guestCPUs='):
+            print(name,'stealPct',round(100*int(v['stealTicks'])/int(v['ticks']),2))
+        if line.startswith('case='):
+            assert r['spec']==r['cohort']==v['case']
+            r.update(v)
+            n=int(v['case'].split('/')[-1])
+            work='opened claimed launched submitted taskBytes immediate drained declines expanded raw logical charged'.split()
+            for k in work:r[k]=int(r[k])
+            assert r['claimed']<=r['opened'] and r['launched']<=r['submitted']
+            assert r['drained']+r['immediate']<=r['opened']
+            if r['mode']=='1':assert not any(r[k] for k in work[:8])
+            if r['mode']!='2':assert r['claimed']==r['declines']==0
+            if name=='mixed':assert r['matched']=='burst'
+            for k in work:r[k]/=n
+            cells[r['spec']].append(r)
+    assert len(cells)==dict(native=4,held=2,mixed=1,early=2)[name]
+    for spec,rows in cells.items():
+        assert [int(r['turn']) for r in rows]==list(range(21))
+        assert ''.join(r['mode'] for r in rows)=='012012120201210102021'
+        fields='MBs cpuUSop first95 p99 heapBop allocOp packBop preads expanded raw logical taskBytes'.split()
+        if name=='mixed':fields+=['side99','tiny99','fgFinish']
+        rest='opened claimed launched submitted immediate drained declines charged diskR diskW gcRuns throttledUS'.split()
+        print(name,spec,'turn mode',*fields,*rest)
+        for r in rows:print(name,spec,r['turn'],r['mode'],*(round(float(r[k]),4) for k in fields+rest))
+        for mode in '012':
+            print(name,spec,'med',mode,*(round(median(float(r[k]) for r in rows[3:] if r['mode']==mode),4) for k in fields+rest))
+        for a,b in [(1,0),(2,0),(2,1)]:
+            for k in fields:
+                ratios=[]
+                for j in range(3,21,3):
+                    group=sorted(rows[j:j+3],key=lambda r:r['mode'])
+                    if not float(group[b][k]):break
+                    ratios.append(float(group[a][k])/float(group[b][k]))
+                if len(ratios)==6:print(name,spec,f'{a}/{b}',k,'median',round(median(ratios),3),'all',*(round(x,3) for x in ratios))
+for f in sys.argv[1:]:report(f)
