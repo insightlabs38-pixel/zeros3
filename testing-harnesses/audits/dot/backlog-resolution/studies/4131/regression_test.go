@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"os"
 	"testing"
@@ -45,12 +46,47 @@ func TestBacklogNativePacedCompiledApply4131(t *testing.T) {
 	if first.pc.st.CompiledMisses == 0 {
 		t.Fatal("no compiled analysis")
 	}
+	// A malformed analysis payload with an otherwise valid native cache
+	// entry must be treated as a miss, never as publication content.
+	var corruptKey [32]byte
+	for _, nd := range first.nodes {
+		for _, o := range nd.opts {
+			if o.compiledReceipt != nil {
+				bn := first.nodes[o.compiledReceipt.Base]
+				a, e := json.Marshal(bn.obj.man)
+				must(e)
+				b, e := json.Marshal(nd.obj.man)
+				must(e)
+				corruptKey = first.pc.key('V', []byte(fmt.Sprintf("compiled-pair-receipt-v1/static=%t/small=%t", packStaticRecords, pdSmallRecords)), a, b)
+				break
+			}
+		}
+		if corruptKey != ([32]byte{}) {
+			break
+		}
+	}
+	if corruptKey == ([32]byte{}) || first.pc.get('V', corruptKey) == nil {
+		t.Fatal("missing analysis cache")
+	}
+	first.pc.put('V', corruptKey, []byte("{"))
+	if !bytes.Equal(first.pc.get('V', corruptKey), []byte("{")) {
+		t.Fatal("fixture cache write")
+	}
 	first.pc.finish(false)
 	first.close()
 	must(s.Close())
 	s, e = OpenStore(dir)
 	must(e)
 	defer func() { s.Close() }()
+	repaired := makeGraph()
+	if repaired.pc.st.Corrupt == 0 || repaired.pc.st.CompiledMisses == 0 || repaired.pc.st.CompiledHits == 0 {
+		t.Fatal("invalid cache did not recover", repaired.pc.st.Corrupt, repaired.pc.st.CompiledMisses, repaired.pc.st.CompiledHits)
+	}
+	repaired.pc.finish(false)
+	repaired.close()
+	must(s.Close())
+	s, e = OpenStore(dir)
+	must(e)
 	g := makeGraph()
 	defer func() {
 		if g != nil {
