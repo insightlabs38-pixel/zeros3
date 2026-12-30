@@ -1,0 +1,2 @@
+# Actual original PNG deflate and chunk reconstruction external exact reference
+All six original valid GRIB PNG files exact physical replay including original IDAT chunk splits/CRC. Width-specific libpng zlib window 13/14 for smaller RGB rows,15 for larger grayscale; actual level6 filtered strategy with explicit window reproduces all6 original zlib streams. Other matching payload choices retained. Native independent Go raw decode and exact deflate source recipe are separate; never assume third-party compressor identity across arbitrary versions.

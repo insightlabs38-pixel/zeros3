@@ -1,0 +1,32 @@
+aec-w1-flags6.bin True
+aec-w1-flags7.bin False
+aec-w1-flags15.bin True
+aec-w1-flags30.bin True
+aec-w1-flags31.bin True
+aec-w2-flags6.bin True
+aec-w2-flags7.bin True
+aec-w2-flags15.bin True
+aec-w2-flags30.bin True
+aec-w2-flags31.bin True
+aec-w3-flags6.bin True
+aec-w3-flags7.bin False
+aec-w3-flags15.bin True
+aec-w3-flags30.bin True
+aec-w3-flags31.bin True
+aec-w4-flags6.bin True
+aec-w4-flags7.bin True
+aec-w4-flags15.bin True
+aec-w4-flags30.bin True
+aec-w4-flags31.bin True
+aec-w8-flags6.bin True
+aec-w8-flags7.bin True
+aec-w8-flags15.bin True
+aec-w14-flags6.bin True
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4416/reference.py", line 113, in <module>
+    b=(root/q['file']).read_bytes();assert sha(b)==q['wireSHA'];x,old=decode(b,q['width'],q['block'],q['rsi'],q['count'],q['flags']);assert sha(np.asarray(x[:q['count']],dtype='>u4').tobytes())==q['codeSHA'],q['file']
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4416/reference.py", line 39, in decode
+    assert 0<=d<=limit
+           ^^^^^^^^^^^
+AssertionError

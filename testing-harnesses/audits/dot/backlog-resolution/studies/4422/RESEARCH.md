@@ -1,0 +1,2 @@
+# Independent exact standard PNG filter/low-depth and raw alpha controls
+All seven independently known/Pillow verified synthetic standard image outputs28,350 integer values37,818 original PNG wire bytes; all five row filters, grayscale 1/2/4/8/16 plus raw RGB24/RGBA32. External GRIB wrapper declines three low depths, but independent PNG raw source proof and known values remain exact; no claim of external ecCodes low-depth support. Native raw extraction should not apply alpha premultiplication or convert color channels.

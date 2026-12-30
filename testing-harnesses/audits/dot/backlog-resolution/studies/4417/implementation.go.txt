@@ -1,0 +1,13 @@
+// AECProfile describes the standard unsigned/signed, preprocessed or raw,
+// unrestricted/restricted adaptive entropy coding on logical width-bit
+// patterns. Signed input uses the raw two's-complement pattern within Width,
+// not a sign-extended storage word. Padded reference-interval transport is
+// distinct and not implied by this interface.
+type AECProfile struct{ Count int64; Width,Block,RSI int; Signed,Preprocess,Restricted bool }
+// Preserve the independently qualified original qualified convenience API.
+func DecodeExactAECUnsignedPredict(ctx context.Context,wire []byte,p AECUnsignedPredict,wireSHA,sampleSHA [32]byte,maxWire,maxOutput int64)([]uint32,error){
+ return DecodeExactAECProfile(ctx,wire,AECProfile{p.Count,p.Width,p.Block,p.RSI,false,true,false},wireSHA,sampleSHA,maxWire,maxOutput)
+}
+func EncodeExactAECUnsignedPredict(ctx context.Context,codes []uint32,p AECUnsignedPredict,sampleSHA,wireSHA [32]byte,wireBytes,maxWire,maxInput int64)([]byte,error){
+ return EncodeExactAECProfile(ctx,codes,AECProfile{p.Count,p.Width,p.Block,p.RSI,false,true,false},sampleSHA,wireSHA,wireBytes,maxWire,maxInput)
+}
