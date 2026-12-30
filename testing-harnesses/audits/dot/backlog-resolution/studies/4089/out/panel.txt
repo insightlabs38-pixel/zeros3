@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeFASTALayout4089
+    regression_test.go:203: native raw files=19 logical=37265794 allocated=26824704
+    regression_test.go:204: native canonical-byte-record files=36 logical=12164526 allocated=12251136
+    regression_test.go:205: native canonical-packed-record files=36 logical=3046856 allocated=3153920
+    regression_test.go:260: native actual raw=26824704 canonicalBytes=12251136 packedRecords=3153920 exact source files=19
+--- PASS: TestBacklogNativeFASTALayout4089 (2.25s)
+PASS

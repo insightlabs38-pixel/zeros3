@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeNormalizedORC4087
+    regression_test.go:341: native stored raw+analytic files=75 allocated=9097216
+    regression_test.go:342: native stored explicit files=75 allocated=5615616
+    regression_test.go:364: source=raw/arrow-4096-lz4.orc blocks=21 kinds=map[1:21] oldRecipe=190 predictedRecipe=85 oldMap=10818 predictedMap=10713 analyzeNS=1248878
+    regression_test.go:364: source=raw/java-0-lz4.orc blocks=560 kinds=map[1:560] oldRecipe=661970 predictedRecipe=1680 oldMap=666314 predictedMap=5587 analyzeNS=14668415
+    regression_test.go:364: source=raw/java-4096-lz4.orc blocks=560 kinds=map[1:560] oldRecipe=661970 predictedRecipe=1680 oldMap=670691 predictedMap=9964 analyzeNS=11932254
+    regression_test.go:364: source=raw/java-65536.orc blocks=72 kinds=map[1:72] oldRecipe=691166 predictedRecipe=216 oldMap=702495 predictedMap=11391 analyzeNS=13302320
+    regression_test.go:364: source=raw/pyorc-0-lz4.orc blocks=21 kinds=map[1:21] oldRecipe=190 predictedRecipe=85 oldMap=4829 predictedMap=4724 analyzeNS=575240
+    regression_test.go:364: source=raw/pyorc-4096-lz4.orc blocks=21 kinds=map[1:21] oldRecipe=190 predictedRecipe=85 oldMap=10818 predictedMap=10713 analyzeNS=786018
+    regression_test.go:364: source=raw/pyorc-4096.orc blocks=202 kinds=map[1:202] oldRecipe=1761 predictedRecipe=719 oldMap=14621 predictedMap=13574 analyzeNS=3948830
+    regression_test.go:364: source=raw/pyorc-compression-4096.orc blocks=560 kinds=map[1:560] oldRecipe=661975 predictedRecipe=1680 oldMap=670388 predictedMap=9661 analyzeNS=13170914
+    regression_test.go:364: source=raw/pyorc-compression-65536.orc blocks=40 kinds=map[1:40] oldRecipe=696748 predictedRecipe=120 oldMap=702191 predictedMap=5477 analyzeNS=16752544
+    regression_test.go:371: native stored predicted files=75 allocated=2498560
+    regression_test.go:440: native actual rawLogical=13151489 normalizedLogical=2403331 rawAllocated=9097216 normalizedAllocated=2498560 explicitAllocated=5615616 exact source files=9
+--- PASS: TestBacklogNativeNormalizedORC4087 (0.88s)
+PASS
