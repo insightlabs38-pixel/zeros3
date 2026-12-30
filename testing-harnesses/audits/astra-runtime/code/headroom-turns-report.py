@@ -27,7 +27,13 @@ def report(path):
             work='opened claimed launched submitted taskBytes immediate drained declines expanded raw logical charged'.split()
             for k in work:r[k]=int(r[k])
             assert r['claimed']<=r['opened'] and r['launched']<=r['submitted']
-            assert r['drained']+r['immediate']<=r['opened']
+            # p.next reenters serial on every requested record. The two
+            # counters measure calls with and without earlier workers.
+            if r['drained']:assert r['launched']>0
+            if r['immediate']:assert r['opened']>0
+            if r['mode']=='2':
+                assert r['launched']<=2*r['claimed']
+                if r['immediate']:assert r['claimed']<r['opened']
             if r['mode']=='1':assert not any(r[k] for k in work[:8])
             if r['mode']!='2':assert r['claimed']==r['declines']==0
             if name=='mixed':assert r['matched']=='burst'
@@ -40,7 +46,8 @@ def report(path):
         fields='MBs cpuUSop first95 p99 heapBop allocOp packBop preads expanded raw logical taskBytes'.split()
         if name=='mixed':fields+=['side99','tiny99','fgFinish']
         rest='opened claimed launched submitted immediate drained declines charged diskR diskW gcRuns throttledUS'.split()
-        print(name,spec,'turn mode',*fields,*rest)
+        labels=[k+'Calls' if k in ('drained','immediate') else k for k in rest]
+        print(name,spec,'turn mode',*fields,*labels)
         for r in rows:print(name,spec,r['turn'],r['mode'],*(round(float(r[k]),4) for k in fields+rest))
         for mode in '012':
             print(name,spec,'med',mode,*(round(median(float(r[k]) for r in rows[3:] if r['mode']==mode),4) for k in fields+rest))
