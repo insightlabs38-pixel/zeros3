@@ -1,0 +1,400 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342393,3 +342393,397 @@
+ 	}
+ 	return out, nil
+ }
++
++// FASTARecordViewLimits bound the exact record proof and retained exception
++// directory. No ordinary file-tree object representation or format is changed.
++type FASTARecordViewLimits struct {
++	RecordBytes, EncodedBytes int64
++	MaxExceptions             int
++}
++type fastaViewException struct {
++	at    int64
++	value byte
++}
++type FASTARecordView struct {
++	mu                         sync.RWMutex
++	tree                       *FileTreeReader
++	core, caseFile             *FileTreeFileReader
++	root, coreSHA, originalSHA [32]byte
++	size, start                int64
++	mode                       byte
++	exceptions                 []fastaViewException
++	closed                     bool
++}
++
++var fastaViewExpand [256]uint32
++var fastaViewCases [256]uint64
++
++func init() {
++	for b := 0; b < 256; b++ {
++		var v uint32
++		var m uint64
++		for j := 0; j < 4; j++ {
++			v |= uint32("ACGT"[(b>>uint(6-2*j))&3]) << uint(8*j)
++		}
++		for j := 0; j < 8; j++ {
++			if b&(1<<uint(7-j)) != 0 {
++				m |= uint64(32) << uint(8*j)
++			}
++		}
++		fastaViewExpand[b] = v
++		fastaViewCases[b] = m
++	}
++}
++func fastaViewRead(r io.ReaderAt, p []byte, off int64) error {
++	n, e := r.ReadAt(p, off)
++	if n != len(p) {
++		if e != nil {
++			return e
++		}
++		return io.ErrUnexpectedEOF
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func fastaViewWire(ctx context.Context, r *FileTreeFileReader, expected [32]byte) error {
++	h := sha256.New()
++	buf := make([]byte, 65536)
++	for off := int64(0); off < r.Info.Size; {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		p := buf[:min(int64(len(buf)), r.Info.Size-off)]
++		if e := fastaViewRead(r, p, off); e != nil {
++			return e
++		}
++		h.Write(p)
++		off += int64(len(p))
++	}
++	var sum [32]byte
++	copy(sum[:], h.Sum(nil))
++	if sum != expected {
++		return fmt.Errorf("FASTA view: encoded identity")
++	}
++	return nil
++}
++func fastaViewVar(r *bufio.Reader) (uint64, error) {
++	var v uint64
++	for i := 0; i < 10; i++ {
++		b, e := r.ReadByte()
++		if e != nil {
++			return 0, e
++		}
++		if i == 9 && b > 1 {
++			return 0, fmt.Errorf("FASTA view: varint overflow")
++		}
++		v |= uint64(b&127) << uint(7*i)
++		if b < 128 {
++			if fastaRecordVarSize(v) != i+1 {
++				return 0, fmt.Errorf("FASTA view: noncanonical varint")
++			}
++			return v, nil
++		}
++	}
++	return 0, fmt.Errorf("FASTA view: varint")
++}
++func (v *FASTARecordView) canonical(dst []byte, off int64) error {
++	if v.mode == 0 {
++		return fastaViewRead(v.core, dst, v.start+off)
++	}
++	lo, hi := off/4, (off+int64(len(dst))+3)/4
++	packed := make([]byte, int(hi-lo))
++	if e := fastaViewRead(v.core, packed, v.start+lo); e != nil {
++		return e
++	}
++	i, j := off, 0
++	for j < len(dst) && i%4 != 0 {
++		dst[j] = "ACGT"[(packed[i/4-lo]>>uint(6-2*(i%4)))&3]
++		i++
++		j++
++	}
++	for len(dst)-j >= 4 {
++		binary.LittleEndian.PutUint32(dst[j:j+4], fastaViewExpand[packed[i/4-lo]])
++		i += 4
++		j += 4
++	}
++	for j < len(dst) {
++		dst[j] = "ACGT"[(packed[i/4-lo]>>uint(6-2*(i%4)))&3]
++		i++
++		j++
++	}
++	end := off + int64(len(dst))
++	for k := sort.Search(len(v.exceptions), func(k int) bool { return v.exceptions[k].at >= off }); k < len(v.exceptions) && v.exceptions[k].at < end; k++ {
++		e := v.exceptions[k]
++		p := e.at - off
++		if dst[p] != 'A' {
++			return fmt.Errorf("FASTA view: exception placeholder")
++		}
++		dst[p] = e.value
++	}
++	return nil
++}
++func (v *FASTARecordView) applyCase(dst []byte, off int64, strict bool) (bool, error) {
++	if v.caseFile == nil {
++		return false, nil
++	}
++	lo, hi := off/8, (off+int64(len(dst))+7)/8
++	bits := make([]byte, int(hi-lo))
++	if e := fastaViewRead(v.caseFile, bits, lo); e != nil {
++		return false, e
++	}
++	if strict {
++		any := false
++		for j, b := range dst {
++			i := off + int64(j)
++			if bits[i/8-lo]&(1<<uint(7-i%8)) != 0 {
++				if b < 'A' || b > 'Z' {
++					return false, fmt.Errorf("FASTA view: case alphabet")
++				}
++				dst[j] = b + 32
++				any = true
++			}
++		}
++		return any, nil
++	}
++	i, j := off, 0
++	for j < len(dst) && i%8 != 0 {
++		if bits[i/8-lo]&(1<<uint(7-i%8)) != 0 {
++			dst[j] |= 32
++		}
++		i++
++		j++
++	}
++	for len(dst)-j >= 8 {
++		m := fastaViewCases[bits[i/8-lo]]
++		if m != 0 {
++			binary.LittleEndian.PutUint64(dst[j:j+8], binary.LittleEndian.Uint64(dst[j:j+8])|m)
++		}
++		i += 8
++		j += 8
++	}
++	for j < len(dst) {
++		if bits[i/8-lo]&(1<<uint(7-i%8)) != 0 {
++			dst[j] |= 32
++		}
++		i++
++		j++
++	}
++	return false, nil
++}
++
++// FileTreeOpenFASTARecord requires exact generation/root, core wire SHA,
++// optional case wire SHA and both semantic body identities. Opening verifies
++// complete encoded and original bytes by bounded streaming; selected reads
++// thereafter use immutable native data and exact prevalidated case/exception
++// semantics. The view owns the pinned native generation.
++func (s *Store) FileTreeOpenFASTARecord(ctx context.Context, id string, gen uint64, corePath, casePath string, root, coreWireSHA, caseWireSHA, canonicalSHA, originalSHA [32]byte, lim FASTARecordViewLimits) (v *FASTARecordView, err error) {
++	fail := func(s string) (*FASTARecordView, error) { return nil, fmt.Errorf("FASTA view: %s", s) }
++	if gen == 0 || root == ([32]byte{}) || coreWireSHA == ([32]byte{}) || canonicalSHA == ([32]byte{}) || originalSHA == ([32]byte{}) || lim.RecordBytes <= 0 || lim.EncodedBytes <= 0 || lim.MaxExceptions < 0 {
++		return fail("explicit identities and bounds")
++	}
++	if (casePath == "") != (caseWireSHA == ([32]byte{})) {
++		return fail("case identity")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	defer func() {
++		if err != nil {
++			rd.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root commitment")
++	}
++	core, e := rd.Open(corePath)
++	if e != nil {
++		return nil, e
++	}
++	if core.Info.Size < 6 || core.Info.Size > lim.EncodedBytes {
++		return fail("core extent")
++	}
++	if e = fastaViewWire(ctx, core, coreWireSHA); e != nil {
++		return nil, e
++	}
++	v = &FASTARecordView{tree: rd, core: core, root: root, coreSHA: canonicalSHA, originalSHA: originalSHA}
++	if casePath != "" {
++		if casePath == corePath {
++			return fail("case path")
++		}
++		f, e := rd.Open(casePath)
++		if e != nil {
++			return nil, e
++		}
++		if f.Info.Size <= 0 || f.Info.Size > lim.EncodedBytes-core.Info.Size {
++			return fail("case extent")
++		}
++		if e = fastaViewWire(ctx, f, caseWireSHA); e != nil {
++			return nil, e
++		}
++		v.caseFile = f
++	}
++	head := make([]byte, int(min(core.Info.Size, 15)))
++	if e = fastaViewRead(core, head, 0); e != nil {
++		return nil, e
++	}
++	if string(head[:4]) != "FAS1" {
++		return fail("core magic")
++	}
++	v.mode = head[4]
++	n, k := binary.Uvarint(head[5:])
++	if k <= 0 || k != fastaRecordVarSize(n) || n > uint64(lim.RecordBytes) || n > uint64(math.MaxInt64-64) {
++		return fail("decoded bound")
++	}
++	v.size = int64(n)
++	v.start = int64(5 + k)
++	switch v.mode {
++	case 0:
++		if core.Info.Size-v.start != v.size {
++			return fail("raw extent")
++		}
++	case 1:
++		packedLen := (v.size + 3) / 4
++		if packedLen > core.Info.Size-v.start {
++			return fail("packed extent")
++		}
++		end := v.start + packedLen
++		if v.size%4 != 0 {
++			var b [1]byte
++			if e = fastaViewRead(core, b[:], end-1); e != nil {
++				return nil, e
++			}
++			if b[0]&byte((1<<uint(2*(4-v.size%4)))-1) != 0 {
++				return fail("packed padding")
++			}
++		}
++		r := bufio.NewReaderSize(io.NewSectionReader(core, end, core.Info.Size-end), 65536)
++		count, e := fastaViewVar(r)
++		if e != nil || count > n || count > uint64(lim.MaxExceptions) || count > uint64((core.Info.Size-end)/2) {
++			return fail("exception budget")
++		}
++		v.exceptions = make([]fastaViewException, 0, int(count))
++		at := uint64(0)
++		for i := uint64(0); i < count; i++ {
++			if i&4095 == 0 {
++				if e = ctx.Err(); e != nil {
++					return nil, e
++				}
++			}
++			d, e := fastaViewVar(r)
++			if e != nil || i > 0 && d == 0 || d >= n-at {
++				return fail("exception coordinate")
++			}
++			at += d
++			b, e := r.ReadByte()
++			if e != nil {
++				return nil, e
++			}
++			if _, ok := fastaRecordCode(b); ok || fastaRecordUpper(b) != b {
++				return fail("exception encoding")
++			}
++			v.exceptions = append(v.exceptions, fastaViewException{int64(at), b})
++		}
++		if _, e = r.ReadByte(); e != io.EOF {
++			return fail("exception tail")
++		}
++	default:
++		return fail("core mode")
++	}
++	if v.caseFile != nil {
++		if v.caseFile.Info.Size != (v.size+7)/8 {
++			return fail("case plane length")
++		}
++		if v.size%8 != 0 {
++			var b [1]byte
++			if e = fastaViewRead(v.caseFile, b[:], v.caseFile.Info.Size-1); e != nil {
++				return nil, e
++			}
++			if b[0]&byte((1<<uint(8-v.size%8))-1) != 0 {
++				return fail("case padding")
++			}
++		}
++	}
++	h1, h2 := sha256.New(), sha256.New()
++	scratch := make([]byte, 65536)
++	anyCase := false
++	for off := int64(0); off < v.size; {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		b := scratch[:min(int64(len(scratch)), v.size-off)]
++		if e = v.canonical(b, off); e != nil {
++			return nil, e
++		}
++		for _, x := range b {
++			if fastaRecordUpper(x) != x {
++				return fail("noncanonical core")
++			}
++		}
++		h1.Write(b)
++		ok, e := v.applyCase(b, off, true)
++		if e != nil {
++			return nil, e
++		}
++		anyCase = anyCase || ok
++		h2.Write(b)
++		off += int64(len(b))
++	}
++	if v.caseFile != nil && !anyCase {
++		return fail("empty case plane")
++	}
++	var c, o [32]byte
++	copy(c[:], h1.Sum(nil))
++	copy(o[:], h2.Sum(nil))
++	if c != canonicalSHA || o != originalSHA {
++		return fail("semantic source identity")
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	return v, nil
++}
++func (v *FASTARecordView) Size() int64 { return v.size }
++func (v *FASTARecordView) ReadAt(p []byte, off int64) (int, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed {
++		return 0, fmt.Errorf("FASTA view: closed")
++	}
++	if off < 0 {
++		return 0, fmt.Errorf("FASTA view: negative offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= v.size {
++		return 0, io.EOF
++	}
++	want := min(int64(len(p)), v.size-off)
++	n := 0
++	for int64(n) < want {
++		b := p[n : n+int(min(int64(65536), want-int64(n)))]
++		if e := v.canonical(b, off+int64(n)); e != nil {
++			return n, e
++		}
++		if _, e := v.applyCase(b, off+int64(n), false); e != nil {
++			return n, e
++		}
++		n += len(b)
++	}
++	if n < len(p) {
++		return n, io.EOF
++	}
++	return n, nil
++}
++func (v *FASTARecordView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	return v.tree.Close()
++}

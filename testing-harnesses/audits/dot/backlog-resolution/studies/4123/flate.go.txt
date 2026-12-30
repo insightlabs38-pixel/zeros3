@@ -1,0 +1,3 @@
+package main
+import("bytes";"compress/flate";"crypto/sha256";"encoding/json";"fmt";"io";"os";"runtime")
+func main(){p,e:=io.ReadAll(os.Stdin);if e!=nil{panic(e)};type stat struct{Level,Bytes int;SHA string};var rows []stat;for _,l:=range []int{1,6,9}{var b bytes.Buffer;w,e:=flate.NewWriter(&b,l);if e!=nil{panic(e)};if _,e=w.Write(p);e!=nil{panic(e)};if e=w.Close();e!=nil{panic(e)};r:=flate.NewReader(bytes.NewReader(b.Bytes()));v,e:=io.ReadAll(r);if e!=nil||!bytes.Equal(v,p){panic("round trip")};r.Close();rows=append(rows,stat{l,b.Len(),fmt.Sprintf("%x",sha256.Sum256(b.Bytes()))})};json.NewEncoder(os.Stdout).Encode(struct{Go string;Rows []stat}{runtime.Version(),rows})}

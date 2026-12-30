@@ -7,6 +7,7 @@ exec 9>/tmp/native-stage-0329.lock;flock 9
 test ! -f studies/4122/out/qualification.exit || exit 0
 test "$(cat studies/4119/out/qualification.exit)" = 0
 test "$(cat studies/4121/out/qualification.exit)" = 0
+test "$(cat studies/4122/out/preflight.exit)" = 0
 w=$(mktemp -d "$TMPDIR/fasta4122.XXXXXX");trap 'rm -rf "$w"' EXIT
 bash studies/4088/acquire.sh "$base/zs-genomic4088"
 d="$base/zs-genomic4094";mkdir -p "$d";if ! test -f "$d/dm6.fa.gz";then curl -fsSL --max-time 90 https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz -o "$d/dm6.fa.gz";fi

@@ -11,6 +11,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 )
@@ -269,6 +270,21 @@ func TestBacklogNativeFAI4122(t *testing.T) {
 			t.Fatal("negative")
 		}
 		if i == 0 {
+			var wg sync.WaitGroup
+			for j := 0; j < 4; j++ {
+				wg.Add(1)
+				go func(j int) {
+					defer wg.Done()
+					off := len(q.raw) * j / 4
+					sz := min(65536, len(q.raw)-off)
+					p := make([]byte, sz)
+					n, e := v.ReadAt(p, int64(off))
+					if n != sz || e != nil || !bytes.Equal(p, q.raw[off:off+sz]) {
+						t.Error("concurrent pinned range", n, e)
+					}
+				}(j)
+			}
+			wg.Wait()
 			w, e := s.FileTreeOpen(root.Tree, root.Gen)
 			must(e)
 			op := FileTreeOp{Op: "put", Path: q.path, Data: []byte("replacement")}
