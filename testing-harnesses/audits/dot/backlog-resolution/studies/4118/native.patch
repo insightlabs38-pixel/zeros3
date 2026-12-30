@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342587,8 +342587,21 @@
+ 	}
+ 	return refs, boundaries, nil
+ }
++// tabixBEDLine may borrow r's current buffer for a complete row. Callers
++// parse and, when selected, copy the row into their output before the next
++// read. A fragmented row remains independently owned.
+ func tabixBEDLine(r *bufio.Reader, maxLine int) ([]byte, error) {
+-	var out []byte
++	p, e := r.ReadSlice('\n')
++	if len(p) > maxLine {
++		return nil, fmt.Errorf("Tabix BED: row bound")
++	}
++	if e != bufio.ErrBufferFull {
++		if e == io.EOF && len(p) > 0 {
++			return p, nil
++		}
++		return p, e
++	}
++	out := append([]byte(nil), p...)
+ 	for {
+ 		p, e := r.ReadSlice('\n')
+ 		if len(p) > maxLine-len(out) {
+@@ -342659,7 +342672,7 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
+-	r := bufio.NewReaderSize(io.NewSectionReader(data, 0, data.Size()), min(lim.LineBytes, 65536))
++	r := bufio.NewReaderSize(io.NewSectionReader(data, 0, data.Size()), int(min(data.Size(), int64(65536))))
+ 	var pos int64
+ 	lastRef := -1
+ 	var prev int64
+@@ -342749,7 +342762,7 @@
+ 	var b []byte
+ 	var rows int64
+ 	for _, s := range spans {
+-		r := bufio.NewReaderSize(io.NewSectionReader(v.data, s.lo, s.hi-s.lo), min(v.lineBytes, 65536))
++		r := bufio.NewReaderSize(io.NewSectionReader(v.data, s.lo, s.hi-s.lo), int(min(s.hi-s.lo, int64(65536))))
+ 		for {
+ 			if e := ctx.Err(); e != nil {
+ 				return out, e
