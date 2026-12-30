@@ -84,8 +84,20 @@ func TestDuckDBCheckpointTree4955(t *testing.T) {
 				t.Fatal(a)
 			}
 			opt := FileTreeApplyOptions{Expect: a.Applied.Root.Gen, Commitment: a.Applied.Root.Commitment()}
-			b, e := s.PublishDuckDBCheckpointTree(ctx, bytes.NewReader(target.raw), int64(len(target.raw)), target.sha, tree, "/db", "auto", a.AllocationBytes, opt, l)
+			appliedOpt := opt
+			planCalls := 0
+			appliedOpt.plan = func(head *FileTreeRoot) (bool, error) {
+				if head.Gen != opt.Expect || head.Commitment() != opt.Commitment {
+					t.Fatal("caller plan head proof")
+				}
+				planCalls++
+				return false, nil
+			}
+			b, e := s.PublishDuckDBCheckpointTree(ctx, bytes.NewReader(target.raw), int64(len(target.raw)), target.sha, tree, "/db", "auto", a.AllocationBytes, appliedOpt, l)
 			must(e)
+			if planCalls != 1 {
+				t.Fatal("caller plan not preserved", planCalls)
+			}
 			want := "physical"
 			if base.bs != target.bs {
 				want = "cdc"

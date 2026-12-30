@@ -6,6 +6,8 @@ exec 9>/tmp/native-stage-0329.lock;flock 9
 test ! -f studies/4952/out/qualification.exit || exit 0
 test "$(cat studies/4951/out/reference.exit)" = 0
 test "$(cat studies/4953/out/reference.exit)" = 0
+# A passed exactness reference is not evidence of a worthwhile service gain.
+test "$(cat studies/4953/out/acceptance-decision.txt 2>/dev/null)" = qualify
 test "$(cat studies/4952/out/preflight.exit)" = 0
 test "$(git hash-object /tmp/zs-base235/zeros3.go)" = 1baf52aba7b0f17a40d9b176629462465becff13
 python studies/4952/transform.py /tmp/zs-base235/zeros3.go

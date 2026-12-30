@@ -14,8 +14,8 @@ type DuckDBCheckpointTreeReceipt struct {
 }
 
 // The ordinary FileTree ingest consumes this reader directly. A failed
-// digest or early end is a non-EOF error, including on the next read when
-// io.ReadFull swallowed an error paired with a full final buffer.
+// digest or early end is a non-EOF error. Do not return the last unverified
+// bytes with that error: io.ReadFull can suppress errors with a full buffer.
 type duckDBCheckpointVerifiedReader struct {
 	ctx       context.Context
 	r         io.Reader
@@ -46,21 +46,21 @@ func (r *duckDBCheckpointVerifiedReader) Read(p []byte) (int, error) {
 	}
 	if e != nil && e != io.EOF {
 		r.terminal = e
-		return n, e
+		return 0, e
 	}
 	if r.remaining == 0 {
 		var sum [32]byte
 		copy(sum[:], r.h.Sum(nil))
 		if sum != r.expected {
 			r.terminal = fmt.Errorf("DuckDB checkpoint CDC source changed")
-			return n, r.terminal
+			return 0, r.terminal
 		}
 		*r.verified = true
 		return n, nil
 	}
 	if e == io.EOF {
 		r.terminal = fmt.Errorf("DuckDB checkpoint CDC source truncated")
-		return n, r.terminal
+		return 0, r.terminal
 	}
 	return n, e
 }
@@ -161,7 +161,17 @@ func (s *Store) PublishDuckDBCheckpointTree(ctx context.Context, r io.ReaderAt, 
 			return out, e
 		}
 	}
-	verifiedCDC := false
+	verifiedCDC, applyingCDC := false, false
+ if layout == "cdc" {
+  priorPlan := opt.plan
+  opt.plan = func(head *FileTreeRoot) (bool,error) {
+   // FileTreeApply invokes this on the locked head after its preliminary
+   // missing-chunk scan, before invoking the actual mutation callback.
+   applyingCDC = true
+   if priorPlan!=nil{return priorPlan(head)}
+   return false,nil
+  }
+ }
 	if e := ctx.Err(); e != nil {
 		return out, e
 	}
@@ -173,8 +183,13 @@ func (s *Store) PublishDuckDBCheckpointTree(ctx context.Context, r io.ReaderAt, 
 		if layout == "cdc" {
 			op.src = &duckDBCheckpointVerifiedReader{ctx: ctx, r: io.NewSectionReader(r, 0, size), h: sha256.New(), remaining: size, expected: expected, verified: &verifiedCDC}
 		}
-		return fn(1, op)
-	})
+		if e:=fn(1,op);e!=nil{return e}
+  // Refuse before FileTreeApply's commit, even if a future consumer stops
+  // reading early or swallows an error. The preliminary missing scan does
+  // not claim a successful data read.
+  if applyingCDC && !verifiedCDC{return fmt.Errorf("DuckDB checkpoint CDC proof incomplete before publication")}
+  return nil
+ })
 	if e != nil {
 		return out, e
 	}

@@ -7101,3 +7101,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC23:08: #980 native4438 exact4436-only all0, 117 reduced derivative wire/external images, exact dependency replay. Exact final-hash census caught typo in #979 ledger; corrected only text to exact final from its qualified replay, code/patch unchanged. Next publish both.
 
 - Exact local qualified-final census found #979 typo and #980 just finished; now zero unmatched qualified source hashes across actual local marker+candidate+final receipts.
+
+- Actual UTC23:10: pending MA13 candidate4952 gated on an explicit evidence-based qualify decision after actual paired reference4953; test pass alone insufficient. Queue2322.
+
+- Actual UTC23:11: pending4955 transactional proof refinement, explicit before-commit CDC proof plus full-buffer error not suppressed; extracted0; caller plan preservation native test added. No acceptance before actual full qualification.
+
+- Verified staging2316 81d75402e6c7cee3cfa9b974b36ee175a46401fc 33/33 branch identical,979 accepted; failed-resource4467 prefix recoverable without claiming qualification.
