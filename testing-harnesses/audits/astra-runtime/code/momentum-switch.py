@@ -35,9 +35,10 @@ for path in sys.argv[1:]:
                       round(n*int(r['heapBop'])/1e6,3),round(int(r['highKiB'])/1024,2),
                       round(int(r['startKiB'])/1024,2),round(r['live'],2) if 'live' in r else '-',
                       r['gcRuns'],r['cpuUSop'],r['p99'],r['throttledUS'],round(100*int(v['stealTicks'])/int(v['ticks']),2))
-    assert len(index['CF'])==len(index['CZ'])==2
-    for i,(x,y) in enumerate(zip(index['CF'],index['CZ']),1):
+    trial,=set(index)-{"CF"}
+    assert trial in ("CZ","DK") and len(index["CF"])==len(index[trial])==2
+    for i,(x,y) in enumerate(zip(index['CF'],index[trial]),1):
         def total(a):
             return sum(int(r['heapBop'])*int(r['case'].split('/')[-1]) for r in a)
-        print(name,i,'CZ/CF allocation ratios by phase',*(round(int(b['heapBop'])/int(a['heapBop']),3)
+        print(name,i,trial+"/CF allocation ratios by phase",*(round(int(b['heapBop'])/int(a['heapBop']),3)
               for a,b in zip(x,y)),'all',round(total(y)/total(x),3))

@@ -25,6 +25,8 @@ case ${4:-CD} in
  CD) control=BR;trial=CD;;
  CE) control=CD;trial=CE;;
  CY) control=CF;trial=CY;;
+ DA) control=CF;trial=DA;;
+ DK) control=CF;trial=DK;;
  *) exit 2;;
 esac
 i=0
