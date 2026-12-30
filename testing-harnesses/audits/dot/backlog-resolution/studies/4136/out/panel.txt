@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeCompactFastaLayout4136
+=== RUN   TestBacklogNativeCompactFastaLayout4136/actual-mrna
+    regression_test.go:172: actual records=474 compact=69936 legacyJSON=382830 nativeAllocated=372736 openNS=37743741 retainedHeapDelta=733320 totalAllocation=131578760
+    regression_test.go:216: actual source records=474 raw=325409 compact=69936 legacyJSON=382830 importerNS=28301461, whole/selected old and new generations exact
+=== RUN   TestBacklogNativeCompactFastaLayout4136/actual-est-prefix512
+    regression_test.go:172: actual records=512 compact=76168 legacyJSON=414027 nativeAllocated=339968 openNS=50917257 retainedHeapDelta=813824 totalAllocation=142120992
+    regression_test.go:216: actual source records=512 raw=238387 compact=76168 legacyJSON=414027 importerNS=27695256, whole/selected old and new generations exact
+=== RUN   TestBacklogNativeCompactFastaLayout4136/actual-est-prefix4096
+    regression_test.go:172: actual records=4096 compact=609977 legacyJSON=3320100 nativeAllocated=1806336 openNS=335343602 retainedHeapDelta=6595336 totalAllocation=1138890008
+    regression_test.go:216: actual source records=4096 raw=2099552 compact=609977 legacyJSON=3320100 importerNS=126222164, whole/selected old and new generations exact
+=== RUN   TestBacklogNativeCompactFastaLayout4136/actual-est-full34915
+    regression_test.go:172: actual records=34915 compact=5193979 legacyJSON=28303556 nativeAllocated=13434880 openNS=6409639611 retainedHeapDelta=25206376 totalAllocation=9746008704
+--- PASS: TestBacklogNativeCompactFastaLayout4136 (12.22s)
+    --- PASS: TestBacklogNativeCompactFastaLayout4136/actual-mrna (0.15s)
+    --- PASS: TestBacklogNativeCompactFastaLayout4136/actual-est-prefix512 (1.44s)
+    --- PASS: TestBacklogNativeCompactFastaLayout4136/actual-est-prefix4096 (0.97s)
+    --- PASS: TestBacklogNativeCompactFastaLayout4136/actual-est-full34915 (9.46s)
+PASS

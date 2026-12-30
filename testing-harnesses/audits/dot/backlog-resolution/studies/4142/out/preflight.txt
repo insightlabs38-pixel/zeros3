@@ -1,0 +1,58 @@
+=== RUN   TestBacklogNativeExactFASTQBlock4142
+=== RUN   TestBacklogNativeExactFASTQBlock4142/error_diff_ids.fastq
+    regression_test.go:143: actual file=error_diff_ids.fastq raw=608 originalWire=608 blocks=1 selectedColumn=0 totalWire=239 forcedRawWire=239 elapsedNS=710753
+=== RUN   TestBacklogNativeExactFASTQBlock4142/error_long_qual.fastq
+    regression_test.go:143: actual file=error_long_qual.fastq raw=609 originalWire=609 blocks=1 selectedColumn=0 totalWire=237 forcedRawWire=237 elapsedNS=1576531
+=== RUN   TestBacklogNativeExactFASTQBlock4142/error_qual_space.fastq
+    regression_test.go:143: actual file=error_qual_space.fastq raw=609 originalWire=609 blocks=1 selectedColumn=0 totalWire=239 forcedRawWire=239 elapsedNS=561017
+=== RUN   TestBacklogNativeExactFASTQBlock4142/error_trunc_in_qual.fastq
+    regression_test.go:143: actual file=error_trunc_in_qual.fastq raw=607 originalWire=607 blocks=1 selectedColumn=0 totalWire=236 forcedRawWire=236 elapsedNS=827750
+=== RUN   TestBacklogNativeExactFASTQBlock4142/example_dos.fastq
+    regression_test.go:143: actual file=example_dos.fastq raw=246 originalWire=246 blocks=1 selectedColumn=0 totalWire=172 forcedRawWire=172 elapsedNS=1529386
+=== RUN   TestBacklogNativeExactFASTQBlock4142/illumina_full_range_original_illumina.fastq
+    regression_test.go:143: actual file=illumina_full_range_original_illumina.fastq raw=426 originalWire=426 blocks=1 selectedColumn=0 totalWire=273 forcedRawWire=273 elapsedNS=2479054
+=== RUN   TestBacklogNativeExactFASTQBlock4142/longreads_original_sanger.fastq
+    regression_test.go:143: actual file=longreads_original_sanger.fastq raw=9466 originalWire=9466 blocks=1 selectedColumn=1 totalWire=3210 forcedRawWire=3558 elapsedNS=2854572
+=== RUN   TestBacklogNativeExactFASTQBlock4142/misc_dna_original_sanger.fastq
+    regression_test.go:143: actual file=misc_dna_original_sanger.fastq raw=767 originalWire=767 blocks=1 selectedColumn=0 totalWire=308 forcedRawWire=308 elapsedNS=1615339
+=== RUN   TestBacklogNativeExactFASTQBlock4142/sanger_full_range_original_sanger.fastq
+    regression_test.go:143: actual file=sanger_full_range_original_sanger.fastq raw=550 originalWire=550 blocks=1 selectedColumn=0 totalWire=334 forcedRawWire=334 elapsedNS=1909203
+=== RUN   TestBacklogNativeExactFASTQBlock4142/solexa_full_range_original_solexa.fastq
+    regression_test.go:143: actual file=solexa_full_range_original_solexa.fastq raw=450 originalWire=450 blocks=1 selectedColumn=0 totalWire=289 forcedRawWire=289 elapsedNS=2224009
+=== RUN   TestBacklogNativeExactFASTQBlock4142/tricky.fastq
+    regression_test.go:143: actual file=tricky.fastq raw=458 originalWire=458 blocks=1 selectedColumn=0 totalWire=251 forcedRawWire=251 elapsedNS=36842948
+=== RUN   TestBacklogNativeExactFASTQBlock4142/wrapping_original_sanger.fastq
+    regression_test.go:143: actual file=wrapping_original_sanger.fastq raw=975 originalWire=975 blocks=1 selectedColumn=0 totalWire=574 forcedRawWire=574 elapsedNS=103169729
+=== RUN   TestBacklogNativeExactFASTQBlock4142/zero_length.fastq
+    regression_test.go:143: actual file=zero_length.fastq raw=660 originalWire=660 blocks=1 selectedColumn=0 totalWire=396 forcedRawWire=396 elapsedNS=7646058
+=== RUN   TestBacklogNativeExactFASTQBlock4142/Ecoli_10K_methylated_R1.fastq.gz
+    regression_test.go:143: actual file=Ecoli_10K_methylated_R1.fastq.gz raw=2554087 originalWire=467487 blocks=10 selectedColumn=10 totalWire=404219 forcedRawWire=472582 elapsedNS=111118559
+=== RUN   TestBacklogNativeExactFASTQBlock4142/Ecoli_10K_methylated_R2.fastq.gz
+    regression_test.go:143: actual file=Ecoli_10K_methylated_R2.fastq.gz raw=2554087 originalWire=467335 blocks=10 selectedColumn=10 totalWire=404155 forcedRawWire=472123 elapsedNS=118985220
+=== RUN   TestBacklogNativeExactFASTQBlock4142/SRR389222_sub1.fastq.gz
+    regression_test.go:143: actual file=SRR389222_sub1.fastq.gz raw=20218082 originalWire=3302006 blocks=98 selectedColumn=98 totalWire=2939964 forcedRawWire=3476746 elapsedNS=951607085
+=== RUN   TestBacklogNativeExactFASTQBlock4142/SRR389222_sub2.fastq.gz
+    regression_test.go:143: actual file=SRR389222_sub2.fastq.gz raw=24261756 originalWire=3947922 blocks=118 selectedColumn=118 totalWire=3519755 forcedRawWire=4158959 elapsedNS=1026188939
+=== RUN   TestBacklogNativeExactFASTQBlock4142/SRR389222_sub3.fastq.gz
+    regression_test.go:143: actual file=SRR389222_sub3.fastq.gz raw=16174287 originalWire=2646597 blocks=79 selectedColumn=79 totalWire=2354784 forcedRawWire=2785807 elapsedNS=628985693
+--- PASS: TestBacklogNativeExactFASTQBlock4142 (3.61s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/error_diff_ids.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/error_long_qual.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/error_qual_space.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/error_trunc_in_qual.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/example_dos.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/illumina_full_range_original_illumina.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/longreads_original_sanger.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/misc_dna_original_sanger.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/sanger_full_range_original_sanger.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/solexa_full_range_original_solexa.fastq (0.00s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/tricky.fastq (0.04s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/wrapping_original_sanger.fastq (0.11s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/zero_length.fastq (0.01s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/Ecoli_10K_methylated_R1.fastq.gz (0.16s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/Ecoli_10K_methylated_R2.fastq.gz (0.13s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/SRR389222_sub1.fastq.gz (1.21s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/SRR389222_sub2.fastq.gz (1.22s)
+    --- PASS: TestBacklogNativeExactFASTQBlock4142/SRR389222_sub3.fastq.gz (0.71s)
+PASS
+ok  	command-line-arguments	3.619s
