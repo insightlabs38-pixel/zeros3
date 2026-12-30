@@ -1,0 +1,3 @@
+# Native bounded source-proven shared allocation cache
+
+Exact4770-only dependency, generalizes one-block source-bound metadata reader for caller-supplied allowed allocated blocks. Explicit resident/physical budgets, immutable source checksum/identity once per resident block, bounded mutex-protected copy-out LRU. Existing metadata constructor contract unchanged, denied unallowed allocation. Actual original ART point trace: native one/two/four/eight allocation block total340,721,664 /112,590,848 /13,434,880 /2,490,368 bytes exact; full byte identity against original sources. Extracted native normal, owner qualification conditional. No cross-source/global cache.

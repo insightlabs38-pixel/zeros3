@@ -6863,3 +6863,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1950Z: #957 native4603 all0 final47ff2dc4ac55455ab669629b95e61ddea8b2c642 SHAe04638b0d185faee08cf067192c3366b982716b3f5a796148ff23e344a5919eb, actual114 XFS selected physical receipts. 4608 eligible. Original ART reference full and point checks on eight sources including all adaptive node types.
 
 - 2026-12-30T1952Z: 1946 verified12e0b13cc8f9fead7cf5cc69f6975cc6fdf1adce/61 branch identical,956 published. #957 local fully qualified pending publication. 4772–4776 actual ART eight source refs199587 keys2560 points all adaptive types native descriptor/point extracted0; conditional queue. No cumulative.
+
+- 2026-12-30T1955Z: 4777/4778/4779 original ART trace, native generic scope bounded LRU extracted0, actual integrated point reference0 all2560/1536 exact,485.03→2.49MB underlying selected input after proof. Full conditional. #957 publication in flight. No cumulative.
+
+- 2026-12-30T1958Z: #958 native4347 all0 final1467b14790971f08deddcff6cd8d8f41d9fc9cbc SHA93f3d28f155bb6ba7878b081f0fe6feb9c099b11d3dc9f26bb51c401071868f0. Actual1004 and controlled96 interval queries. 4361 eligible. 4780–4782 actual simple index full catalog and native binding all8 with three genuine unsupported controls extracted0.
+
+- 2026-12-30T1958Z: 1952 verified0af7e0c13c966629a85f7c5b6c5a46e2e7f7b411/81 branch identical,957 accepted. #958 native complete, next commit; 4777–4782 full independent artifacts prepared incl current queue. No cumulative.

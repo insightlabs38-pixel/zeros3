@@ -1,0 +1,11 @@
+// OpenDuckDBSharedAllocationReader generalizes the one-block metadata cache
+// to a caller-authorized set of allocated source blocks and an explicit
+// resident byte limit. The source identity and bounded copy-out contract are
+// identical; this does not expose arbitrary offsets or free blocks.
+type duckDBSharedCachedAllocation struct{id uint64;data []byte}
+func OpenDuckDBSharedAllocationReader(ctx context.Context,src io.ReaderAt,d *DuckDBPlainDirectory,allowed []uint64,maxPhysical,maxResident int64)(*DuckDBSharedMetadataReader,error){
+ if ctx==nil||src==nil||d==nil||d.SourceSHA==([32]byte{})||d.Active<0||d.Active>=len(d.Headers)||d.AllocationBytes<8||d.AllocationBytes>uint64(math.MaxInt)||maxPhysical<0||maxResident<int64(d.AllocationBytes)||len(allowed)==0||len(allowed)>len(d.Blocks){return nil,fmt.Errorf("DuckDB shared allocation: identity or budget")};free:=make(map[uint64]bool,len(d.FreeBlocks));for _,id:=range d.FreeBlocks{free[id]=true};m:=make(map[uint64]bool,len(allowed));for _,id:=range allowed{if m[id]||free[id]||id>=d.Headers[d.Active].Count||id>=uint64(len(d.Blocks))||!d.Blocks[id].ChecksumValid{return nil,fmt.Errorf("DuckDB shared allocation: allowed block identity")};m[id]=true};s:=&DuckDBSharedMetadataReader{ctx:ctx,src:src,d:d,metadata:m,block:math.MaxUint64,remaining:maxPhysical};cap:=min(maxResident/int64(d.AllocationBytes),int64(len(m)));if cap>1{s.cacheCap=int(cap);s.cache=make(map[uint64]*list.Element)};return s,nil
+}
+func(s *DuckDBSharedMetadataReader) allocationLookup(id uint64){if s.cache!=nil{if e:=s.cache[id];e!=nil{s.cacheOrder.MoveToFront(e);s.block=id;s.buf=e.Value.(duckDBSharedCachedAllocation).data}}}
+func(s *DuckDBSharedMetadataReader) allocationBuffer(){if s.cache==nil{return};s.buf=nil;if len(s.cache)>=s.cacheCap{e:=s.cacheOrder.Back();v:=e.Value.(duckDBSharedCachedAllocation);delete(s.cache,v.id);s.cacheOrder.Remove(e);s.buf=v.data}}
+func(s *DuckDBSharedMetadataReader) allocationStore(id uint64){if s.cache!=nil{s.cache[id]=s.cacheOrder.PushFront(duckDBSharedCachedAllocation{id,s.buf})}}

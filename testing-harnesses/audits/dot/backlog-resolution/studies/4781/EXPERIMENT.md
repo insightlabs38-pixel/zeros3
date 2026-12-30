@@ -1,0 +1,3 @@
+# Native original simple-index catalog and signed integer binding
+
+Exact4775-only independent successor. Preserve existing catalog-prefix contract; expose a separate complete-simple-index mode only when explicit source grammar accepts the original ColumnRef forms, then associate schema/catalog/table, exact name-matched table storage descriptor, single column ID and signed BIGINT type. Actual eight complete catalogs and eight original bindings; two declared unique and six nonunique with gate-free subset, not an arbitrary duplicates claim. Actual three expression/composite/VARCHAR controls refused as appropriate. Extracted native normal passes; full owner conditional. Simple index expression binding complements the separately qualified point reader.

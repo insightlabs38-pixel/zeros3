@@ -1,0 +1,5 @@
+import pathlib,sys,duckdb,json,hashlib,gzip
+root=pathlib.Path(sys.argv[1]);root.mkdir(parents=True,exist_ok=True);out=[];sha=lambda b:hashlib.sha256(b).hexdigest()
+for label,expr in [('expression','((k+1))'),('composite','(k,payload)'),('string','(s)')]:
+ p=root/(label+'.duckdb');c=duckdb.connect();c.execute('SET threads=1');c.execute(f"ATTACH '{p}' AS d (STORAGE_VERSION 'v2.0.0', BLOCK_SIZE 65536, ROW_GROUP_SIZE 8192)");c.execute("CREATE TABLE d.t AS SELECT i::BIGINT k,(i%17)::INTEGER payload,'key-'||i::VARCHAR s FROM range(256) r(i)");c.execute('CREATE INDEX idx ON d.t'+expr);c.execute('CHECKPOINT d');q=c.execute("select index_name,table_name,expressions from duckdb_indexes() where database_name='d'").fetchall();c.execute('DETACH d');c.close();z=p.read_bytes();g=gzip.compress(z,mtime=0,compresslevel=4);f=pathlib.Path(__file__).with_name('fixtures')/(p.name+'.gz');f.write_bytes(g);out.append(dict(profile=label,file=p.name,sourceSHA=sha(z),sourceBytes=len(z),gzipSHA=sha(g),gzipBytes=len(g),external=q))
+print(json.dumps(out,separators=(',',':')))

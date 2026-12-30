@@ -1,0 +1,3 @@
+# Test-only extracted native ART point integration with shared block cache
+
+Exact same 2,560 actual source points and 1,536 present keys/row IDs, 7,760 original node decisions and 4,280 per-query distinct block observations. Native query path uses caller allow-list derived from original authenticated allocator directory, eight original allocation block resident limit (512 KiB or 2 MiB). Subsequent logical block requests485,031,936 bytes, actual underlying source input2,490,368 B (-99.49%) on repeated query panel, unchanged independent SQL point results. Upfront source proof and index directory establishment excluded; no latency or broad workload/default claim. Extracted isolated reference only, not consolidated production source.
