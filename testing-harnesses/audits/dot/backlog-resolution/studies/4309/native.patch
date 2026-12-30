@@ -1,0 +1,159 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,156 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// DICOMPhysicalView represents a Part 10 wire layout, not a medical image
++// interpretation. Unknown/deflated transfer syntax exposes only verified
++// physical file meta and the original opaque data stream.
++type DICOMPhysicalLimits struct{SourceBytes,ReadBytes,MetadataBytes int64;Elements,Fragments,Depth int}
++type DICOMPhysicalElement struct{Tag uint32;VR string;Header,Value,End int64;Declared uint32}
++type DICOMPhysicalFragment struct{Item,Offset,Size int64}
++type DICOMPhysicalFrame struct{FirstFragment,FragmentCount int;Bytes int64}
++type DICOMPhysicalLayout struct{
++ Syntax string; DataOffset int64; Opaque bool; NumberOfFrames uint64
++ Meta,Elements []DICOMPhysicalElement
++ Pixel *DICOMPhysicalElement
++ Fragments []DICOMPhysicalFragment;FrameOffsets,ExtendedLengths []uint64;Frames []DICOMPhysicalFrame
++}
++type DICOMPhysicalView struct{mu sync.RWMutex;tree *FileTreeReader;source *FileTreeFileReader;size int64;limits DICOMPhysicalLimits;layout DICOMPhysicalLayout;closed bool}
++type dicomWireReader struct{r io.ReaderAt;size int64;ctx context.Context;lim DICOMPhysicalLimits;work int;metadata int64}
++func dicomPhysicalRead(r io.ReaderAt,b []byte,at int64)error{n,e:=r.ReadAt(b,at);if n!=len(b){if e!=nil{return e};return io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return e};return nil}
++func(r *dicomWireReader) head(at int64,endian binary.ByteOrder,explicit bool)(DICOMPhysicalElement,error){
++ q:=DICOMPhysicalElement{Header:at};fail:=func(msg string)(DICOMPhysicalElement,error){return DICOMPhysicalElement{},fmt.Errorf("DICOM physical: %s",msg)}
++ if e:=r.ctx.Err();e!=nil{return q,e};if at<0||at>r.size-8||r.work>=r.lim.Elements{return fail("element header or inventory")};r.work++
++ var b [12]byte;if e:=dicomPhysicalRead(r.r,b[:8],at);e!=nil{return q,e}
++ g,t:=endian.Uint16(b[:]),endian.Uint16(b[2:]);q.Tag=uint32(g)<<16|uint32(t);q.Value=at+8
++ if g==0xfffe||!explicit{q.Declared=endian.Uint32(b[4:]);return q,nil}
++ q.VR=string(b[4:6])
++ switch q.VR{
++ case "OB","OD","OF","OL","OV","OW","SQ","SV","UC","UN","UR","UT","UV":
++  if b[6]!=0||b[7]!=0||at>r.size-12{return fail("long explicit VR")};if e:=dicomPhysicalRead(r.r,b[8:12],at+8);e!=nil{return q,e};q.Value=at+12;q.Declared=endian.Uint32(b[8:])
++ case "AE","AS","AT","CS","DA","DS","DT","FD","FL","IS","LO","LT","PN","SH","SL","SS","ST","TM","UI","UL","US":q.Declared=uint32(endian.Uint16(b[6:]))
++ default:return fail("unknown explicit VR")
++ }
++ return q,nil
++}
++func(r *dicomWireReader) fixed(q DICOMPhysicalElement)(int64,error){
++ n:=int64(q.Declared);if q.Declared==math.MaxUint32||n%2!=0||n>r.size-q.Value{return 0,fmt.Errorf("DICOM physical: value extent")};return q.Value+n,nil
++}
++func(r *dicomWireReader) skip(q DICOMPhysicalElement,endian binary.ByteOrder,explicit bool,depth int)(int64,error){
++ if q.Declared!=math.MaxUint32{return r.fixed(q)}
++ if depth>=r.lim.Depth{return 0,fmt.Errorf("DICOM physical: sequence depth")}
++ if explicit&&q.VR!="SQ"&&q.VR!="UN"&&q.Tag!=0x7fe00010{return 0,fmt.Errorf("DICOM physical: undefined value")}
++ inner:=explicit&&q.VR!="UN"
++ for at:=q.Value;at<r.size;{
++  item,e:=r.head(at,endian,false);if e!=nil{return 0,e}
++  if item.Tag==0xfffee0dd&&item.Declared==0{return item.Value,nil}
++  if item.Tag!=0xfffee000{return 0,fmt.Errorf("DICOM physical: sequence item")}
++  if item.Declared==math.MaxUint32{
++   at=item.Value
++   for{
++    q,e:=r.head(at,endian,inner);if e!=nil{return 0,e}
++    if q.Tag==0xfffee00d&&q.Declared==0{at=q.Value;break}
++    if q.Tag>>16==0xfffe{return 0,fmt.Errorf("DICOM physical: item delimiter")}
++    at,e=r.skip(q,endian,inner,depth+1);if e!=nil{return 0,e}
++   }
++  }else{at,e=r.fixed(item);if e!=nil{return 0,e}}
++ }
++ return 0,fmt.Errorf("DICOM physical: unterminated sequence")
++}
++func(r *dicomWireReader) metadataValue(q DICOMPhysicalElement)([]byte,error){
++ n:=int64(q.Declared);if q.Declared==math.MaxUint32||n>r.size-q.Value||n>r.lim.MetadataBytes-r.metadata||n>int64(math.MaxInt){return nil,fmt.Errorf("DICOM physical: metadata budget")}
++ r.metadata+=n;b:=make([]byte,int(n));if e:=dicomPhysicalRead(r.r,b,q.Value);e!=nil{return nil,e};return b,nil
++}
++func(r *dicomWireReader) pixels(q DICOMPhysicalElement,l *DICOMPhysicalLayout)([]uint64,error){
++ at:=q.Value;first,e:=r.head(at,binary.LittleEndian,false);if e!=nil{return nil,e};if first.Tag!=0xfffee000||first.Declared%4!=0{return nil,fmt.Errorf("DICOM physical: basic offset item")}
++ b,e:=r.metadataValue(first);if e!=nil{return nil,e};bot:=make([]uint64,len(b)/4);for i:=range bot{bot[i]=uint64(binary.LittleEndian.Uint32(b[4*i:]))}
++ at=first.Value+int64(first.Declared)
++ for at<q.End-8{
++  p,e:=r.head(at,binary.LittleEndian,false);if e!=nil{return nil,e};if p.Tag!=0xfffee000||p.Declared==math.MaxUint32||p.Declared%2!=0||int64(p.Declared)>q.End-8-p.Value||len(l.Fragments)>=r.lim.Fragments{return nil,fmt.Errorf("DICOM physical: fragment boundary")}
++  l.Fragments=append(l.Fragments,DICOMPhysicalFragment{p.Header,p.Value,int64(p.Declared)});at=p.Value+int64(p.Declared)
++ }
++ if at!=q.End-8||len(l.Fragments)==0{return nil,fmt.Errorf("DICOM physical: fragment terminator")}
++ return bot,nil
++}
++func parseDICOMPhysical(ctx context.Context,source io.ReaderAt,size int64,lim DICOMPhysicalLimits)(l DICOMPhysicalLayout,err error){
++ fail:=func(msg string)(DICOMPhysicalLayout,error){return DICOMPhysicalLayout{},fmt.Errorf("DICOM physical: %s",msg)}
++ if e:=ctx.Err();e!=nil{return l,e};if size<132||size>lim.SourceBytes||lim.ReadBytes<=0||lim.Elements<=0||lim.Fragments<=0||lim.Depth<=0||lim.MetadataBytes<=0{return fail("bounds")}
++ var signature [4]byte;if e:=dicomPhysicalRead(source,signature[:],128);e!=nil{return l,e};if string(signature[:])!="DICM"{return fail("Part10 marker")}
++ r:=dicomWireReader{source,size,ctx,lim,0,0};at:=int64(132);claim:=int64(-1)
++ for at<size{
++  if at>size-2{return fail("meta boundary")};var group [2]byte;if e:=dicomPhysicalRead(source,group[:],at);e!=nil{return l,e};if binary.LittleEndian.Uint16(group[:])!=2{break}
++  q,e:=r.head(at,binary.LittleEndian,true);if e!=nil{return l,e};q.End,e=r.fixed(q);if e!=nil{return l,e}
++  if q.Tag==0x20000{if claim>=0||q.Declared!=4{return fail("meta length field")};b,e:=r.metadataValue(q);if e!=nil{return l,e};n:=int64(binary.LittleEndian.Uint32(b));if n>size-q.End{return fail("meta length extent")};claim=q.End+n
++  }else if q.Tag==0x20010{if l.Syntax!=""{return fail("duplicate transfer syntax")};b,e:=r.metadataValue(q);if e!=nil{return l,e};l.Syntax=strings.TrimRight(string(b),"\x00 ")}
++  l.Meta=append(l.Meta,q);at=q.End
++ }
++ if claim!=at||l.Syntax==""{return fail("meta extent or syntax")};l.DataOffset=at
++ var endian binary.ByteOrder=binary.LittleEndian;explicit,encapsulated:=true,false
++ switch l.Syntax{
++ case "1.2.840.10008.1.2":explicit=false
++ case "1.2.840.10008.1.2.1":
++ case "1.2.840.10008.1.2.2":endian=binary.BigEndian
++ default:if strings.HasPrefix(l.Syntax,"1.2.840.10008.1.2.4.")||l.Syntax=="1.2.840.10008.1.2.5"{encapsulated=true}else{l.Opaque=true;return l,nil}
++ }
++ l.NumberOfFrames=1;var bot,extended,lengths []uint64;seenFrames:=false
++ for at<size{
++  q,e:=r.head(at,endian,explicit);if e!=nil{return l,e};if q.Tag>>16==0xfffe{return fail("unexpected item")};q.End,e=r.skip(q,endian,explicit,0);if e!=nil{return l,e}
++  switch q.Tag{
++  case 0x280008:
++   if seenFrames{return fail("duplicate frame count")};seenFrames=true;b,e:=r.metadataValue(q);if e!=nil{return l,e};l.NumberOfFrames,e=strconv.ParseUint(strings.Trim(string(b),"\x00 "),10,64);if e!=nil||l.NumberOfFrames==0{return fail("frame count")}
++  case 0x7fe00001,0x7fe00002:
++   if q.Declared%8!=0{return fail("extended table size")};b,e:=r.metadataValue(q);if e!=nil{return l,e};x:=make([]uint64,len(b)/8);for j:=range x{x[j]=endian.Uint64(b[8*j:])}
++   if q.Tag==0x7fe00001{if extended!=nil{return fail("duplicate extended offsets")};extended=x}else{if lengths!=nil{return fail("duplicate extended lengths")};lengths=x}
++  case 0x7fe00010:
++   if l.Pixel!=nil||encapsulated!=(q.Declared==math.MaxUint32){return fail("pixel encoding or duplication")};p:=q;l.Pixel=&p
++   if encapsulated{bot,e=r.pixels(q,&l);if e!=nil{return l,e}}
++  }
++  l.Elements=append(l.Elements,q);at=q.End
++ }
++ if l.Pixel==nil||!encapsulated{return l,nil}
++ offsets:=bot
++ if extended!=nil||lengths!=nil{if len(bot)!=0||extended==nil||lengths==nil||len(extended)!=len(lengths)||len(extended)==0{return fail("extended offset tables")};offsets=extended;l.ExtendedLengths=lengths}
++ if len(offsets)==0&&l.NumberOfFrames==1{offsets=[]uint64{0}}
++ if len(offsets)==0{return l,nil}
++ if uint64(len(offsets))!=l.NumberOfFrames||offsets[0]!=0{return fail("frame offsets")}
++ first:=l.Fragments[0].Item;indices:=make([]int,0,len(offsets)+1);cursor:=0
++ for j,x:=range offsets{
++  if j>0&&x<=offsets[j-1]{return fail("frame order")};for cursor<len(l.Fragments)&&uint64(l.Fragments[cursor].Item-first)<x{cursor++}
++  if cursor>=len(l.Fragments)||uint64(l.Fragments[cursor].Item-first)!=x{return fail("frame offset boundary")};indices=append(indices,cursor)
++ }
++ indices=append(indices,len(l.Fragments));l.FrameOffsets=append([]uint64(nil),offsets...)
++ for j:=range offsets{a,b:=indices[j],indices[j+1];if a>=b{return fail("empty frame")};f:=DICOMPhysicalFrame{FirstFragment:a,FragmentCount:b-a}
++  for _,x:=range l.Fragments[a:b]{f.Bytes+=x.Size}
++  if lengths!=nil&&(f.FragmentCount!=1||lengths[j]>uint64(f.Bytes)||uint64(f.Bytes)-lengths[j]>1){return fail("extended frame extent")}
++  l.Frames=append(l.Frames,f)
++ }
++ return l,nil
++}
++func(s *Store) FileTreeOpenDICOMPhysical(ctx context.Context,id string,gen uint64,path string,root,sourceSHA [32]byte,size int64,lim DICOMPhysicalLimits)(v *DICOMPhysicalView,err error){
++ fail:=func(msg string)(*DICOMPhysicalView,error){return nil,fmt.Errorf("DICOM physical: %s",msg)}
++ if gen==0||root==([32]byte{})||sourceSHA==([32]byte{})||size<132||size>lim.SourceBytes{return fail("identity or bounds")}
++ rd,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e};defer func(){if err!=nil{rd.Close()}}()
++ if rd.root.Commitment()!=root{return fail("root commitment")};f,e:=rd.Open(path);if e!=nil{return nil,e};if f.Info.Size!=size{return fail("source extent")}
++ q,e:=parseDICOMPhysical(ctx,f,size,lim);if e!=nil{return nil,e}
++ h:=sha256.New();buf:=make([]byte,min(size,int64(256<<10)));for at:=int64(0);at<size;{if e:=ctx.Err();e!=nil{return nil,e};b:=buf[:min(int64(len(buf)),size-at)];if e:=dicomPhysicalRead(f,b,at);e!=nil{return nil,e};h.Write(b);at+=int64(len(b))}
++ if !bytes.Equal(h.Sum(nil),sourceSHA[:]){return fail("source proof")};return &DICOMPhysicalView{tree:rd,source:f,size:size,limits:lim,layout:q},nil
++}
++func(v *DICOMPhysicalView) Layout()(DICOMPhysicalLayout,error){
++ v.mu.RLock();defer v.mu.RUnlock();if v.closed{return DICOMPhysicalLayout{},fmt.Errorf("DICOM physical: closed")};q:=v.layout
++ q.Meta=append([]DICOMPhysicalElement(nil),q.Meta...);q.Elements=append([]DICOMPhysicalElement(nil),q.Elements...);q.Fragments=append([]DICOMPhysicalFragment(nil),q.Fragments...);q.FrameOffsets=append([]uint64(nil),q.FrameOffsets...);q.ExtendedLengths=append([]uint64(nil),q.ExtendedLengths...);q.Frames=append([]DICOMPhysicalFrame(nil),q.Frames...);if q.Pixel!=nil{p:=*q.Pixel;q.Pixel=&p};return q,nil
++}
++func(v *DICOMPhysicalView) ReadRange(ctx context.Context,off,n int64)([]byte,error){
++ v.mu.RLock();defer v.mu.RUnlock();if e:=ctx.Err();e!=nil{return nil,e};if v.closed||off<0||n<0||off>v.size||n>v.size-off||n>v.limits.ReadBytes||n>int64(math.MaxInt){return nil,fmt.Errorf("DICOM physical: range")}
++ b:=make([]byte,int(n));if e:=dicomPhysicalRead(v.source,b,off);e!=nil{return nil,e};if e:=ctx.Err();e!=nil{return nil,e};return b,nil
++}
++func(v *DICOMPhysicalView) ReadFrame(ctx context.Context,index int,off,n int64)([]byte,error){
++ v.mu.RLock();defer v.mu.RUnlock();if e:=ctx.Err();e!=nil{return nil,e};if v.closed||index<0||index>=len(v.layout.Frames)||off<0||n<0||n>v.limits.ReadBytes||n>int64(math.MaxInt){return nil,fmt.Errorf("DICOM physical: frame range")}
++ f:=v.layout.Frames[index];if off>f.Bytes||n>f.Bytes-off{return nil,fmt.Errorf("DICOM physical: frame extent")}
++ out:=make([]byte,int(n));var at int64
++ for _,g:=range v.layout.Fragments[f.FirstFragment:f.FirstFragment+f.FragmentCount]{
++  if e:=ctx.Err();e!=nil{return nil,e};if off>=g.Size{off-=g.Size;continue};k:=min(g.Size-off,n-at)
++  if k>0{if e:=dicomPhysicalRead(v.source,out[at:at+k],g.Offset+off);e!=nil{return nil,e};at+=k};off=0;if at==n{break}
++ }
++ if at!=n{return nil,io.ErrUnexpectedEOF};return out,nil
++}
++func(v *DICOMPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}

@@ -1,0 +1,2 @@
+# Actual mode selection tie and compact original AEC recipe
+Eight actual streams,6,015 nonzero coded blocks12 zero runs,6,039 compact recipe bytes (zlib1,826) reconstruct original218,599 dataB. All actual choices are minimum cost; choosing lowest splitting k does not reproduce128 actual mode selections (5,887/6,015 matches,298 splitting cost ties). Previous k nearest-tie selection matches all6,015. Distinct zero run grammar retained and padded last sample independently verified. This motivates canonical reconstruction, not presumed arbitrary producer equivalence.

@@ -1,0 +1,2 @@
+# Independent widened CCSDS unsigned canonical/physical proof
+All39 4412 external controls exact source samples, full original bitstream replay and canonical reconstruction from logical codes alone, exact final repeated padding and original mode transitions. Preserve genuine transformed control scope; supports varied widths and block/RSI but not arbitrary signed/restricted or padded-RSI representations.

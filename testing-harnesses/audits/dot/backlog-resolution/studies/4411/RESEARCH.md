@@ -1,0 +1,2 @@
+# Independent canonical unsigned AEC encoder without retained mode bytes
+All eight real producer streams218,599B exact reconstructed using only source codes, width/block/RSI, previous splitting k tie, zero-run to segment/final and repeat-padding semantics; all original mode choices match, no per-block recipe retained. External libaec version/producer scope only; native proof requires exact expected original wire SHA, other encoders may legally choose different optimal codes.

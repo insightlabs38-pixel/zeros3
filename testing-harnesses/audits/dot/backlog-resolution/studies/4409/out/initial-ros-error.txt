@@ -1,0 +1,9 @@
+alternate-scanning.grib-grid_ccsds-order0.grib 1556 31
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4409/reference.py", line 107, in <module>
+    x,recipe=decode(wire,q['width'],q['block'],q['rsi'],q['count']);assert sha(np.asarray(x[:q['count']],dtype='>u4').tobytes())==q['codeSHA'],q['file'];again=encode(x,recipe,q['width'],q['block'],q['rsi']);assert again==wire,q['file']
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4409/reference.py", line 49, in decode
+    assert i+run<=blocks and i%rsi+run<=rsi,(i,run,blocks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (2026, 22, 2037)

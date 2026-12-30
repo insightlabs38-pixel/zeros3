@@ -1,0 +1,2 @@
+# Independent external libaec variant controls derived from real quantized arrays
+39 outputs157,651 logical samples144,911 original wireB across widths1,2,3,4,5,8,9,14,16,17,24,25,32, blocks8/16/32/64, RSI1/4/128 and unsigned preprocess flags14. Actual source quantized arrays modulo widths plus bounded high/low and constant-run controls, not original scientific field equivalence for transformed inputs. Complete external decode exact wire source code identities; external library only.

@@ -1,0 +1,2 @@
+# External real weather source-value equivalent AEC/PNG/JPEG2000 producer variants
+Eight genuine source GRIB2 first messages, requested grid_ccsds/grid_png/grid_jpeg; retain exact source decoded identity only, search producer bits and preserve original bitmap. Eight AEC, six PNG, seven JPEG2000 exact variants (21 complete wire objects564,708B), three no-exact outcomes explicitly retained. Source observations are not changed; only exact emitted values qualify. External ecCodes support and codec options differ; no native JPEG2000 decoding claim.
