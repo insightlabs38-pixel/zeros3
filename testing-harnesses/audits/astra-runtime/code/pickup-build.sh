@@ -11,7 +11,7 @@ gofmt -w "$d/lab.go"
 flags=()
 src=$(realpath "$1")
 files=(zeros3.go zeros3_astra_pickup_test.go)
-stamp=dr
+case ${4:-DR} in DR) stamp=dr;; DR2) stamp=dr2;; *) exit 2;; esac
 diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}")
 # Only reflection names differ from the BR control. Retain both generated hashes.
 diff -u <(tail -3 "$D/raw/bvc-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")

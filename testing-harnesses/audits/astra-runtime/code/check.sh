@@ -56,6 +56,7 @@ case "$2" in
  rightsize) sel='^(TestAstraRunCapacity|TestAstraRunFlight|TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_BoundsAndFileReuse|TestPackRun_RangesMatchOrdinaryReads|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  rightsize-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  rightsize-race) sel='^(TestAstraRunCapacity|TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestAstraSerialPages)$'; n=4;;
+ pickup-count) sel='^(TestAstraTaskPickup|TestPackRun_RangeFetchesOnlyNeededChunks)$'; n=2;;
  pickup) sel='^(TestAstraTaskPickup|TestAstraPipeBudget|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestPackRun_ConcurrentReadersAndHTTP)$'; n=7;;
  pickup-race) sel='^(TestAstraTaskPickup|TestAstraPipeBudget|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  pages) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=6;;
