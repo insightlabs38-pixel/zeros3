@@ -1,0 +1,2 @@
+# Original XFS normal/v5 bigtime source and pinned reader
+Two public original dfVFS XFS files, each 16MiB, pinned exact source revision and Git blobs/SHA; external libfsxfs 20260901 CPython 3.12 wheel verified from PyPI and extracted in scratch. Primary on-disk reference: Linux v6.12 https://github.com/torvalds/linux/blob/v6.12/fs/xfs/libxfs/xfs_format.h and https://github.com/torvalds/linux/blob/v6.12/fs/xfs/libxfs/xfs_da_format.h (downloaded source SHA in receipt), plus https://www.kernel.org/pub/linux/utils/fs/xfs/docs/xfs_filesystem_structure.pdf .

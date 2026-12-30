@@ -1,0 +1,531 @@
+package main
+
+// XFSScopedDirectory is an authenticated physical capture of v5 shortform
+// directories, ordinary extent files, inline links and local attributes.
+// Bigtime and NREXT64 are decoded independently; parent-pointer attributes
+// remain typed metadata rather than being exposed as user xattrs.
+type XFSSourceTime struct {
+	Raw     uint64
+	Seconds int64
+	Nanos   uint32
+}
+type XFSPhysicalRun struct {
+	Logical, Offset, Allocated, Bytes int64
+	Unwritten                         bool
+	SHA                               [32]byte
+}
+type XFSPhysicalPage struct {
+	Logical, Offset, Bytes int64
+	SHA                    [32]byte
+}
+type XFSLocalAttribute struct {
+	Name, RawName string
+	Flags         byte
+	Size          int64
+	SHA           [32]byte
+	Data          []byte
+}
+type XFSParentReceipt struct {
+	Name       string
+	Parent     uint64
+	Generation uint32
+	SHA        [32]byte
+}
+type XFSChildReceipt struct {
+	Name        string
+	Inode       uint64
+	SavedOffset uint16
+	Type        byte
+}
+type XFSScopedEntry struct {
+	Path                             string
+	Inode, Parent                    uint64
+	Offset, Size                     int64
+	Mode                             uint16
+	Format                           byte
+	UID, GID, Links, Generation, CRC uint32
+	Flags2, Nextents                 uint64
+	RecordSHA, DataSHA, TargetSHA    [32]byte
+	Times                            [4]XFSSourceTime
+	Runs                             []XFSPhysicalRun
+	Pages                            []XFSPhysicalPage
+	Attributes                       []XFSLocalAttribute
+	Parents                          []XFSParentReceipt
+	DirParent                        uint64
+	Children                         []XFSChildReceipt
+	Target                           []byte
+}
+type XFSScopedDirectory struct {
+	SourceSHA, SuperSHA                                                           [32]byte
+	SourceBytes, BlockBytes, SectorBytes, InodeBytes, MetadataBytes, LogicalBytes int64
+	Blocks, RootInode                                                             uint64
+	AGBlocks, AGCount, Incompat, SuperCRC                                         uint32
+	Rows                                                                          []XFSScopedEntry
+	PageCount                                                                     int
+}
+type xfsScopedReader struct {
+	ctx                context.Context
+	r                  io.ReaderAt
+	size, budget, read int64
+}
+
+func (a *xfsScopedReader) at(off, n int64) ([]byte, error) {
+	if e := a.ctx.Err(); e != nil {
+		return nil, e
+	}
+	if off < 0 || n < 0 || off > a.size || n > a.size-off || n > a.budget-a.read || n > int64(math.MaxInt) {
+		return nil, fmt.Errorf("XFS physical: extent or budget")
+	}
+	z := make([]byte, n)
+	k, e := a.r.ReadAt(z, off)
+	if e != nil && e != io.EOF {
+		return nil, e
+	}
+	if k != len(z) {
+		return nil, io.ErrUnexpectedEOF
+	}
+	a.read += n
+	return z, nil
+}
+func xfsScopedDigest(ctx context.Context, r io.ReaderAt, size int64) ([32]byte, error) {
+	var out [32]byte
+	h := sha256.New()
+	b := make([]byte, 32768)
+	for at := int64(0); at < size; {
+		if e := ctx.Err(); e != nil {
+			return out, e
+		}
+		z := b[:min(int64(len(b)), size-at)]
+		n, e := r.ReadAt(z, at)
+		if e != nil && e != io.EOF {
+			return out, e
+		}
+		if n != len(z) {
+			return out, io.ErrUnexpectedEOF
+		}
+		h.Write(z)
+		at += int64(n)
+	}
+	copy(out[:], h.Sum(nil))
+	return out, nil
+}
+
+var xfsScopedCRC = crc32.MakeTable(crc32.Castagnoli)
+
+func xfsScopedChecksum(z []byte, off int) uint32 {
+	c := crc32.Update(0, xfsScopedCRC, z[:off])
+	c = crc32.Update(c, xfsScopedCRC, []byte{0, 0, 0, 0})
+	return crc32.Update(c, xfsScopedCRC, z[off+4:])
+}
+func xfsScopedTime(p []byte, big bool) (XFSSourceTime, error) {
+	u := binary.BigEndian.Uint64(p)
+	out := XFSSourceTime{Raw: u}
+	if big {
+		out.Seconds = int64(u/1000000000) - 2147483648
+		out.Nanos = uint32(u % 1000000000)
+	} else {
+		out.Seconds = int64(int32(binary.BigEndian.Uint32(p)))
+		out.Nanos = binary.BigEndian.Uint32(p[4:])
+		if out.Nanos >= 1000000000 {
+			return XFSSourceTime{}, fmt.Errorf("XFS timestamp: nanoseconds")
+		}
+	}
+	return out, nil
+}
+func xfsScopedZeros(ctx context.Context, h hash.Hash, n int64) error {
+	var z [32768]byte
+	for n > 0 {
+		if e := ctx.Err(); e != nil {
+			return e
+		}
+		k := min(n, int64(len(z)))
+		h.Write(z[:k])
+		n -= k
+	}
+	return nil
+}
+func BuildXFSScopedDirectory(ctx context.Context, r io.ReaderAt, size int64, expected [32]byte, maxSource, maxMeta, maxLogical, pageBytes int64, maxRows, maxDepth, maxRuns, maxPages, maxAttrs int) (*XFSScopedDirectory, error) {
+	fail := func(s string) (*XFSScopedDirectory, error) { return nil, fmt.Errorf("XFS directory: %s", s) }
+	if size < 512 || size > maxSource || maxMeta < 512 || maxLogical < 0 || pageBytes <= 0 || pageBytes > int64(math.MaxInt) || maxRows <= 0 || maxDepth < 0 || maxRuns <= 0 || maxPages <= 0 || maxAttrs < 0 || expected == ([32]byte{}) {
+		return fail("source or budgets")
+	}
+	proof, e := xfsScopedDigest(ctx, r, size)
+	if e != nil {
+		return nil, e
+	}
+	if proof != expected {
+		return fail("source proof")
+	}
+	a := &xfsScopedReader{ctx, r, size, maxMeta, 0}
+	s, e := a.at(0, 512)
+	if e != nil {
+		return nil, e
+	}
+	u := binary.BigEndian.Uint64
+	u32 := binary.BigEndian.Uint32
+	u16 := binary.BigEndian.Uint16
+	bs, blocks := int64(u32(s[4:])), u(s[8:])
+	sector, isz, inop := int64(u16(s[102:])), int64(u16(s[104:])), uint64(u16(s[106:]))
+	agblocks, agcount := u32(s[84:]), u32(s[88:])
+	incompat := u32(s[216:])
+	if string(s[:4]) != "XFSB" || u16(s[100:])&15 != 5 || bs < 512 || bs&(bs-1) != 0 || size%bs != 0 || uint64(size/bs) != blocks || sector != 512 || isz < 256 || isz&(isz-1) != 0 || inop == 0 || uint64(bs/isz) != inop || bs%isz != 0 || s[123] >= 63 || uint64(1)<<s[123] != inop || s[124] >= 63 || uint64(1)<<s[124] < uint64(agblocks) || agblocks == 0 || agcount == 0 || u(s[16:]) != 0 || s[126] != 0 || incompat&16 != 0 || incompat&^uint32(0xef) != 0 {
+		return fail("v5 direct physical geometry")
+	}
+	crc := binary.LittleEndian.Uint32(s[224:])
+	if xfsScopedChecksum(s, 224) != crc {
+		return fail("superblock CRC32C")
+	}
+	uuid := s[32:48]
+	if incompat&4 != 0 {
+		uuid = s[248:264]
+	}
+	out := &XFSScopedDirectory{SourceSHA: expected, SuperSHA: sha256.Sum256(s), SourceBytes: size, BlockBytes: bs, SectorBytes: sector, InodeBytes: isz, Blocks: blocks, RootInode: u(s[56:]), AGBlocks: agblocks, AGCount: agcount, Incompat: incompat, SuperCRC: crc}
+	fsbOffset := func(fsb uint64) (int64, error) {
+		ag, agb := fsb>>s[124], fsb&((uint64(1)<<s[124])-1)
+		if ag >= uint64(agcount) || agb >= uint64(agblocks) || ag*uint64(agblocks)+agb >= blocks {
+			return 0, fmt.Errorf("XFS block geometry")
+		}
+		return int64(ag*uint64(agblocks)+agb) * bs, nil
+	}
+	runs, attributes := 0, 0
+	readInode := func(n uint64) (XFSScopedEntry, error) {
+		var v XFSScopedEntry
+		bad := func(s string) (XFSScopedEntry, error) { return v, fmt.Errorf("XFS inode: %s", s) }
+		off, e := fsbOffset(n >> s[123])
+		if e != nil {
+			return v, e
+		}
+		off += int64(n&(inop-1)) * isz
+		z, e := a.at(off, isz)
+		if e != nil {
+			return v, e
+		}
+		if string(z[:2]) != "IN" || z[4] != 3 || u(z[152:]) != n || !bytes.Equal(z[160:176], uuid) {
+			return bad("identity")
+		}
+		cc := binary.LittleEndian.Uint32(z[100:])
+		if xfsScopedChecksum(z, 100) != cc {
+			return bad("CRC32C")
+		}
+		sz := u(z[56:])
+		if sz > math.MaxInt64 {
+			return bad("size")
+		}
+		flags := u(z[120:])
+		if flags&^uint64(0x1f) != 0 || flags&8 != 0 && incompat&8 == 0 || flags&16 != 0 && incompat&32 == 0 {
+			return bad("flags")
+		}
+		next := uint64(u32(z[76:]))
+		if flags&16 != 0 {
+			next = u(z[24:])
+		}
+		v = XFSScopedEntry{Inode: n, Offset: off, Size: int64(sz), Mode: u16(z[2:]), Format: z[5], UID: u32(z[8:]), GID: u32(z[12:]), Links: u32(z[16:]), Generation: u32(z[92:]), CRC: cc, Flags2: flags, Nextents: next, RecordSHA: sha256.Sum256(z)}
+		for i, p := range []int{32, 40, 48, 144} {
+			v.Times[i], e = xfsScopedTime(z[p:p+8], flags&8 != 0)
+			if e != nil {
+				return bad("timestamp")
+			}
+		}
+		end := int(isz)
+		if z[82] != 0 {
+			end = 176 + int(z[82])*8
+		}
+		if end < 176 || end > len(z) {
+			return bad("fork extent")
+		}
+		fork := z[176:end]
+		switch v.Mode & 0xf000 {
+		case 0x8000:
+			if v.Format != 2 || next > uint64(len(fork)/16) || next > uint64(maxRuns-runs) || v.Size > maxLogical-out.LogicalBytes {
+				return bad("direct extent or logical budget")
+			}
+			out.LogicalBytes += v.Size
+			h := sha256.New()
+			var logical int64
+			for i := uint64(0); i < next; i++ {
+				p := fork[int(i)*16:]
+				aa, c := u(p), u(p[8:])
+				unwritten := aa>>63 != 0
+				lo, fsb, count := (aa>>9)&((uint64(1)<<54)-1), ((aa&511)<<43)|(c>>21), c&((uint64(1)<<21)-1)
+				if count == 0 || lo > uint64(math.MaxInt64/bs) || count > uint64(math.MaxInt64/bs) {
+					return bad("extent geometry")
+				}
+				physical, e := fsbOffset(fsb)
+				if e != nil {
+					return v, e
+				}
+				alloc := int64(count) * bs
+				start := int64(lo) * bs
+				if start < logical || start > v.Size || alloc > size-physical || uint64(fsb&((uint64(1)<<s[124])-1))+count > uint64(agblocks) {
+					return bad("extent range")
+				}
+				if e = xfsScopedZeros(ctx, h, start-logical); e != nil {
+					return v, e
+				}
+				take := min(alloc, v.Size-start)
+				rr := XFSPhysicalRun{Logical: start, Offset: physical, Allocated: alloc, Bytes: take, Unwritten: unwritten}
+				rh := sha256.New()
+				if unwritten {
+					if e = xfsScopedZeros(ctx, h, take); e != nil {
+						return v, e
+					}
+					if e = xfsScopedZeros(ctx, rh, take); e != nil {
+						return v, e
+					}
+				} else {
+					for at := int64(0); at < take; {
+						if out.PageCount >= maxPages {
+							return bad("page budget")
+						}
+						k := min(pageBytes, take-at)
+						rd := &xfsScopedReader{ctx, r, size, k, 0}
+						b, e := rd.at(physical+at, k)
+						if e != nil {
+							return v, e
+						}
+						rh.Write(b)
+						h.Write(b)
+						v.Pages = append(v.Pages, XFSPhysicalPage{start + at, physical + at, k, sha256.Sum256(b)})
+						out.PageCount++
+						at += k
+					}
+				}
+				copy(rr.SHA[:], rh.Sum(nil))
+				v.Runs = append(v.Runs, rr)
+				runs++
+				logical = start + take
+			}
+			if e = xfsScopedZeros(ctx, h, v.Size-logical); e != nil {
+				return v, e
+			}
+			copy(v.DataSHA[:], h.Sum(nil))
+		case 0xa000:
+			if v.Format != 1 || v.Size <= 0 || v.Size > int64(len(fork)) || v.Size > maxLogical-out.LogicalBytes {
+				return bad("inline link")
+			}
+			out.LogicalBytes += v.Size
+			v.Target = append([]byte(nil), fork[:v.Size]...)
+			if bytes.IndexByte(v.Target, 0) >= 0 {
+				return bad("link target")
+			}
+			v.TargetSHA = sha256.Sum256(v.Target)
+		case 0x4000:
+			if v.Format != 1 || v.Size < 6 || v.Size > int64(len(fork)) {
+				return bad("shortform directory")
+			}
+			data := fork[:v.Size]
+			count, large := int(data[0]), int(data[1])
+			width := 4
+			if large > 0 {
+				width = 8
+			}
+			at := 2 + width
+			if at > len(data) {
+				return bad("shortform parent")
+			}
+			readNum := func(p []byte) uint64 {
+				if width == 8 {
+					return u(p)
+				}
+				return uint64(u32(p))
+			}
+			v.DirParent = readNum(data[2:])
+			largeCount := 0
+			if v.DirParent > math.MaxUint32 {
+				largeCount++
+			}
+			seen := map[string]bool{}
+			for i := 0; i < count; i++ {
+				if len(data)-at < 3 {
+					return bad("shortform entry")
+				}
+				length, saved := int(data[at]), u16(data[at+1:])
+				at += 3
+				extra := width
+				if incompat&1 != 0 {
+					extra++
+				}
+				if length <= 0 || length > len(data)-at-extra {
+					return bad("shortform name extent")
+				}
+				name := string(data[at : at+length])
+				at += length
+				if name == "." || name == ".." || !utf8.ValidString(name) || strings.ContainsAny(name, "/\x00") || seen[name] {
+					return bad("shortform name")
+				}
+				seen[name] = true
+				var typ byte
+				if incompat&1 != 0 {
+					typ = data[at]
+					at++
+				}
+				child := readNum(data[at:])
+				at += width
+				if child > math.MaxUint32 {
+					largeCount++
+				}
+				v.Children = append(v.Children, XFSChildReceipt{name, child, saved, typ})
+			}
+			if at != len(data) || largeCount != large {
+				return bad("shortform width")
+			}
+		default:
+			return bad("unsupported inode type")
+		}
+		if z[82] != 0 {
+			if z[83] != 1 || len(z)-end < 4 {
+				return bad("local attribute format")
+			}
+			f := z[end:]
+			total, count := int(u16(f)), int(f[2])
+			if total < 4 || total > len(f) || count > maxAttrs-attributes {
+				return bad("local attribute budget")
+			}
+			at := 4
+			seen := map[string]bool{}
+			for i := 0; i < count; i++ {
+				if total-at < 3 {
+					return bad("attribute entry")
+				}
+				nl, vl, flag := int(f[at]), int(f[at+1]), f[at+2]
+				at += 3
+				if nl <= 0 || nl+vl > total-at {
+					return bad("attribute extent")
+				}
+				name := string(f[at : at+nl])
+				data := f[at+nl : at+nl+vl]
+				at += nl + vl
+				if !utf8.ValidString(name) || strings.IndexByte(name, 0) >= 0 {
+					return bad("attribute name")
+				}
+				attributes++
+				if flag == 8 {
+					if incompat&128 == 0 || len(data) != 12 {
+						return bad("parent pointer")
+					}
+					v.Parents = append(v.Parents, XFSParentReceipt{name, u(data), u32(data[8:]), sha256.Sum256(data)})
+					continue
+				}
+				prefix := ""
+				switch flag {
+				case 0:
+					prefix = "user."
+				case 2:
+					prefix = "trusted."
+				case 4:
+					prefix = "secure."
+				default:
+					return bad("attribute namespace")
+				}
+				key := prefix + name
+				if seen[key] || int64(vl) > maxLogical-out.LogicalBytes {
+					return bad("attribute identity or logical budget")
+				}
+				seen[key] = true
+				out.LogicalBytes += int64(vl)
+				raw := append([]byte(nil), data...)
+				v.Attributes = append(v.Attributes, XFSLocalAttribute{key, name, flag, int64(vl), sha256.Sum256(raw), raw})
+			}
+			if at != total {
+				return bad("attribute coverage")
+			}
+		}
+		return v, nil
+	}
+	cached := map[uint64]XFSScopedEntry{}
+	dirs := map[uint64]bool{}
+	paths := map[string]bool{}
+	var walk func(uint64, string, uint64, uint32, byte, int) error
+	walk = func(id uint64, path string, parent uint64, parentGen uint32, typ byte, depth int) error {
+		if e := ctx.Err(); e != nil {
+			return e
+		}
+		if depth > maxDepth || len(out.Rows) >= maxRows || paths[path] {
+			return fmt.Errorf("XFS directory: traversal budget")
+		}
+		paths[path] = true
+		v, ok := cached[id]
+		if !ok {
+			var e error
+			v, e = readInode(id)
+			if e != nil {
+				return e
+			}
+			cached[id] = v
+		}
+		mode := v.Mode & 0xf000
+		if typ != 0 && (mode == 0x4000 && typ != 2 || mode == 0x8000 && typ != 1 || mode == 0xa000 && typ != 7) {
+			return fmt.Errorf("XFS directory: child type")
+		}
+		v.Path = path
+		v.Parent = parent
+		if incompat&128 != 0 && id != out.RootInode {
+			matched := false
+			name := path[strings.LastIndex(path, "/")+1:]
+			for _, p := range v.Parents {
+				if p.Name == name && p.Parent == parent && p.Generation == parentGen {
+					matched = true
+				}
+			}
+			if !matched {
+				return fmt.Errorf("XFS directory: parent pointer identity")
+			}
+		}
+		out.Rows = append(out.Rows, v)
+		if mode == 0x4000 {
+			if dirs[id] || v.DirParent != parent {
+				return fmt.Errorf("XFS directory: parent identity")
+			}
+			dirs[id] = true
+			for _, c := range v.Children {
+				if e := walk(c.Inode, strings.TrimSuffix(path, "/")+"/"+c.Name, id, v.Generation, c.Type, depth+1); e != nil {
+					return e
+				}
+			}
+		}
+		return nil
+	}
+	if e = walk(out.RootInode, "/", out.RootInode, 0, 2, 0); e != nil {
+		return nil, e
+	}
+	out.MetadataBytes = a.read
+	return out, nil
+}
+func ReadXFSScopedRange(ctx context.Context, r io.ReaderAt, d *XFSScopedDirectory, v *XFSScopedEntry, off, n, maxResult, maxRead int64) ([]byte, error) {
+	fail := func() ([]byte, error) { return nil, fmt.Errorf("XFS selected range: proof or budget") }
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	if d == nil || d.SourceSHA == ([32]byte{}) || v == nil || v.Mode&0xf000 != 0x8000 || off < 0 || n < 0 || off > v.Size || n > v.Size-off || n > maxResult || n > int64(math.MaxInt) || maxRead < 0 {
+		return fail()
+	}
+	if n == 0 {
+		return []byte{}, nil
+	}
+	end := off + n
+	i := sort.Search(len(v.Pages), func(i int) bool { return v.Pages[i].Logical+v.Pages[i].Bytes > off })
+	j := i
+	var cost int64
+	for ; j < len(v.Pages) && v.Pages[j].Logical < end; j++ {
+		p := v.Pages[j]
+		if p.Logical < 0 || p.Bytes <= 0 || p.Logical > v.Size || p.Bytes > v.Size-p.Logical || p.Offset < 0 || p.Offset > d.SourceBytes || p.Bytes > d.SourceBytes-p.Offset || p.Bytes > maxRead-cost {
+			return fail()
+		}
+		cost += p.Bytes
+	}
+	out := make([]byte, n)
+	a := &xfsScopedReader{ctx, r, d.SourceBytes, maxRead, 0}
+	for ; i < j; i++ {
+		p := v.Pages[i]
+		z, e := a.at(p.Offset, p.Bytes)
+		if e != nil {
+			return nil, e
+		}
+		if sha256.Sum256(z) != p.SHA {
+			return fail()
+		}
+		lo, hi := max(off, p.Logical), min(end, p.Logical+p.Bytes)
+		copy(out[lo-off:hi-off], z[lo-p.Logical:hi-p.Logical])
+	}
+	return out, nil
+}
