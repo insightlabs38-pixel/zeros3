@@ -1,0 +1,2 @@
+# External original BSD disklabel and nested MBR UFS reference
+Raw UFS-labelled files actually include a BSD disklabel; filesystem begins at sector16, not byte zero. MBR-contained original has primary partition sector128 then BSD partition sector16, source filesystem begins sector144. Original external Sleuth Kit reports 21 ordinary rows across three originals, virtual orphan metadata excluded, exact regular bytes. For inline symlinks istat gives actual literal target, while icat separately returns different bytes; this external API distinction remains explicit.

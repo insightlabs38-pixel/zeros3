@@ -2,6 +2,8 @@
 set -euo pipefail
 cd /tmp/zs-resume;base=/workspace/scratch/59970b1bf780
 export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp" ZS4600_INPUT="$base/zs-xfs4600" ZS4605_INPUT="$base/zs-xfs4605" ZS4609_INPUT="$base/zs-xfs4609" GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS=2
+test -f "$base/zs-xfs4605/source.xfs" || python studies/4605/restore.py "$base/zs-xfs4605" >/dev/null
+test -f "$base/zs-xfs4609/source.xfs" || python studies/4609/restore.py "$base/zs-xfs4609" >/dev/null
 w=$(mktemp -d "$TMPDIR/xfs4612.XXXXXX");trap 'rm -rf "$w"' EXIT
 python - "$w/xfs.go" <<'PY'
 import pathlib,sys
