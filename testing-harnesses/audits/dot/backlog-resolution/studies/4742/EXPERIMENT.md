@@ -1,0 +1,3 @@
+# Metadata-driven original DuckDB semantic reads
+
+Use only the native-format geometry independently reconstructed in 4740 to locate the real RLE, BITPACKING, and DICT_FSST physical segments; reuse the independent codec reference functions from prior studies. Every recovered raw numeric word or UTF8/null value matches independently reopened external DuckDB SQL results. Two exact original sources, 12 columns, 832,792 values, 29 physical segments, 65 selected cross-segment ranges, 1,236,088 declared and consumed physical segment bytes. No PRAGMA input geometry in this experiment and no native full-query claim. Future native composition can reuse the source-bound metadata stream and the separately qualified codec readers.

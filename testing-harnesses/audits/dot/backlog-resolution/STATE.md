@@ -6831,3 +6831,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1917Z: #953 native4436 all0 finalb3789012b52d9f73f3f97cd6f542a995db8fa52b SHA9004b6b05d5a515dc6555c5f057a0e399a7be438d1b6589422fb9ebbce9107de, actual1392 SOP/EPH packet receipts. 4438 eligible. Next publish independent.
 
 - 2026-12-30T1917Z: native4741 exact4719-only metadata stream extracted0 14 actual streams33109 B; recovery queue updated conditional on 4719. #953 independent fully qualified, publish with 4738–4741.
+
+- 2026-12-30T1918Z: 4742 original metadata-driven semantic reconstruction reference0,29 segments832792 values65 selected cross-segment ranges and1236088 exact consumed B, external SQL oracle. Native catalog parser next.
+
+- 2026-12-30T1920Z: native4743 exact4741-only original catalog two complete/six partial with66 column receipts, extracted0 and explicit width/depth/budgets; dependent full queued. 4742 semantic integration original reference0. No cumulative.
+
+- 2026-12-30T1922Z: 1917 verified0a0b1870b8b4cfb11fbc779161d72e8bc3d12114/72, branch identical,953 accepted. 4743 structured type-tree preflight0,4744/4745 actual table geometry31 groups185 ptrs10 delete/22 packed,4746 all173 streams469 segments ref0. Native4745 conditional queued. No cumulative.
+
+- 2026-12-30T1923Z: 4747 native extracted0 185 original column streams510 segments273 physical/177 explicit size, exact receipt. 4742–4747 studies preserved and conditional queue. Native full worker still running; no acceptance count beyond953.

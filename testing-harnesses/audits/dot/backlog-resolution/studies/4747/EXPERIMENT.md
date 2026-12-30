@@ -1,0 +1,3 @@
+# Native source-bound DuckDB column segment geometry
+
+Exact 4745-only dependency, retaining the independently published 4719/4741/4743 and 4745 chain, no consolidated patch. Decode original typed child/validity column metadata and segment physical identities; require source allocation/checksum receipt and actual byte-size bounds only where serialized. No physical source extent for block -1. Extracted native normal against all eight sources: 185 original column streams, 510 exact segment descriptors, 273 physical block-backed segments and 177 versioned byte-size receipts. External/reference geometry and consumed bytes exact, full owner qualification conditional. No arbitrary segment state or SQL-visible row evaluation claim.

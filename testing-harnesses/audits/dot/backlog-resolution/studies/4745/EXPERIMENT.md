@@ -1,0 +1,3 @@
+# Native source-bound DuckDB table geometry
+
+Exact 4743 dependency after independently qualified 4719/4741. Parse typed statistics grammar (including nested lists/structs, original old/new string formats, numeric IEEE forms and HLL2, empty reservoir only) so original row-group counts and pointers are reached by explicit deserialization. All eight original sources, 14 actual table streams, 31 row groups, 185 column metadata pointers, ten delete pointers and 22 packed descriptors match external/reference geometry and consumed-byte receipts. Extracted native normal passes. The cursor retains physical row counts and does not imply SQL-visible rows or arbitrary statistics/sample support. Full owner qualification conditional.

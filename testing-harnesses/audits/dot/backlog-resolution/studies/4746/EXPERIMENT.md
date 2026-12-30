@@ -1,0 +1,3 @@
+# Original nested column geometry across checkpoint versions
+
+Use actual row-group pointers from 4744 rather than external segment locations. Parse source persistent column pointer objects recursively, including LIST child values, STRUCT children and validity sidecars. All 173 actual column streams and 469 original segments match independent external storage-info path, codec, physical block/offset, ordinal, start/count. The new storage version retains exact serialized segment byte sizes; old absent sizes remain absent. No unsupported segment state observed across this panel, but unknown states are not silently skipped.
