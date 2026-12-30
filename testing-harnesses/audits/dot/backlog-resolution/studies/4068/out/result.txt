@@ -1,0 +1,16 @@
+greedyReverse=false payload=7819599 mask=640
+greedyReverse=true payload=11960545 mask=0
+sources=13 raw=11960545 normalized=6359533 exactBest=5969160 mask=647 rawChunks=277 normChunks=117
+choice=0 normalized=true source=raw-lz/pyorc-0-lz4.orc
+choice=1 normalized=true source=raw-lz/pyorc-4096-lz4.orc
+choice=2 normalized=true source=raw-lz/arrow-4096-lz4.orc
+choice=3 normalized=false source=raw-lz/java-0-lz4.orc
+choice=4 normalized=false source=raw-lz/java-4096-lz4.orc
+choice=5 normalized=false source=raw-lz/java-65536.orc
+choice=6 normalized=true source=raw-lz/pyorc-4096.orc
+choice=7 normalized=false source=raw-lz/pyorc-compression-4096.orc
+choice=8 normalized=false source=raw-lz/pyorc-compression-65536.orc
+choice=9 normalized=true source=raw-sn/raw-0.orc
+choice=10 normalized=true source=raw-sn/raw-4096.orc
+choice=11 normalized=false source=raw-sn/snappy-0.orc
+choice=12 normalized=false source=raw-sn/snappy-4096.orc
