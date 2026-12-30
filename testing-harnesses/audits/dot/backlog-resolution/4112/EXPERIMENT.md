@@ -1,0 +1,5 @@
+# Actual native semantic range wide-expansion holdout
+4107 native semantic read showed 64KiB replay wall penalty;4111 actual isolated pure expansion gives ~6–8× CPU reduction. Use same genuine three case-plane source records, same native storage/root/source, actual raw ReadAt vs scalar and wide exact packed/case ReadAt. Three-way rotated order, exact identical selected bytes, actual equal requested stream bytes/calls and same upfront exception lane. Observe native wall time separately from pure compute; no physical I/O, default or production representation claim. Read-only stock DF235 reference.
+
+## Results
+All 768 selected native ranges exactly equal original source. Six rotated panels: 4KiB raw 6.04–8.77ms / scalar 4.52–7.29ms / wide 2.36–3.18ms; 64KiB raw 6.44–7.76ms / scalar 33.20–46.90ms / wide 7.31–9.50ms per 128. Both packed variants request 196,818B vs raw524,288B at 4KiB, 3,145,930B vs raw8,388,608B at64KiB, 256 selected calls each; 13,230B upfront on the real exception-heavy source, 16B on the others. Native wide reader materially narrows the large range penalty but does not fully erase it. No production/default or physical I/O claim.

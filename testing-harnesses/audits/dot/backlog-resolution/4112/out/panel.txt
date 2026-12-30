@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeFASTAWideRange4112
+    regression_test.go:233: actual /raw-part-0-softmasked.fa range=4096 samples=128 rawRead=524288 packedAndCaseRead=[196818 196818] selectedCalls=[256 256] upfrontHeaderAndException=16 exceptions=0 rawNS=8560827 packedNS=7286064 wideNS=3177489
+    regression_test.go:233: actual /raw-part-0-softmasked.fa range=65536 samples=128 rawRead=8388608 packedAndCaseRead=[3145930 3145930] selectedCalls=[256 256] upfrontHeaderAndException=16 exceptions=0 rawNS=7759719 packedNS=46904018 wideNS=9500882
+    regression_test.go:233: actual /raw-part-1-softmasked.fa range=4096 samples=128 rawRead=524288 packedAndCaseRead=[196818 196818] selectedCalls=[256 256] upfrontHeaderAndException=13230 exceptions=6600 rawNS=8768144 packedNS=4852901 wideNS=2484048
+    regression_test.go:233: actual /raw-part-1-softmasked.fa range=65536 samples=128 rawRead=8388608 packedAndCaseRead=[3145930 3145930] selectedCalls=[256 256] upfrontHeaderAndException=13230 exceptions=6600 rawNS=6444118 packedNS=36895791 wideNS=8697278
+    regression_test.go:233: actual /raw-part-2-softmasked.fa range=4096 samples=128 rawRead=524288 packedAndCaseRead=[196818 196818] selectedCalls=[256 256] upfrontHeaderAndException=16 exceptions=0 rawNS=6042197 packedNS=4516546 wideNS=2363638
+    regression_test.go:233: actual /raw-part-2-softmasked.fa range=65536 samples=128 rawRead=8388608 packedAndCaseRead=[3145930 3145930] selectedCalls=[256 256] upfrontHeaderAndException=16 exceptions=0 rawNS=6782903 packedNS=33197280 wideNS=7313452
+--- PASS: TestBacklogNativeFASTAWideRange4112 (0.41s)
+PASS
