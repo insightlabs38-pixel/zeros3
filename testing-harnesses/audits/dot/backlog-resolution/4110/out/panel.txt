@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeCSIBED4110
+    regression_test.go:87: native CSI capacity=274877906944 depth=8 queries=168 wholeDomain=6 rows=1754221 candidateDecoded=209812719 openNS=527483018 queryNS=10910586854
+--- PASS: TestBacklogNativeCSIBED4110 (11.59s)
+=== RUN   TestBacklogNativeTabixBEDCompatibility4110
+    stock_oracle_test.go:109: actual strict Tabix source rows=528776 queries=144 resultRows=161574 candidateDecoded=62480599 openNS=564024479 queryNS=3030798386
+--- PASS: TestBacklogNativeTabixBEDCompatibility4110 (5.04s)
+PASS
