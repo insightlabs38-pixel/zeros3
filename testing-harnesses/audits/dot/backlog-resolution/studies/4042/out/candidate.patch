@@ -1,0 +1,188 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "75d99bab413d76dcc4a39362d27c9b284808512fc39a901ba13ac706a65585b0"
++const rgProducerSource = "1abbee80a3a3dfa8aa93bc31e45c839db74b9e811af15ff2080ecf824696c39a"
+ 
+ // END rgProducerSource
+ 
+@@ -234591,7 +234591,7 @@
+ // geometry. Unknown codecs/stream kinds are explicitly unsupported.
+ type ORCPhysicalDirectory struct {
+ 	FileBytes, MetadataOffset, FooterOffset, FooterBytes, PostscriptOffset int64
+-	Compression                                                            uint64
++	Compression, Calendar                                                  uint64
+ 	CompressionBlock                                                       int64
+ 	Rows                                                                   uint64
+ 	Types                                                                  int
+@@ -234687,6 +234687,10 @@
+ 	if e != nil || ml > uint64(out.PostscriptOffset-3)-fl {
+ 		return bad("metadata size")
+ 	}
++	stripeStats, e := one(f, 7, 0, false)
++	if e != nil || stripeStats != 0 {
++		return bad("unsupported separate stripe statistics")
++	}
+ 	kind, e := one(f, 2, 0, false)
+ 	if e != nil || kind != 0 && kind != 1 && kind != 5 {
+ 		return bad("unsupported compression")
+@@ -234773,9 +234777,9 @@
+ 	if e != nil || hlen != 3 || len(f[10]) != 0 {
+ 		return bad("unsupported footer")
+ 	}
+-	encStats, e := one(f, 11, 0, false)
+-	if e != nil || encStats != 0 {
+-		return bad("encrypted statistics")
++	out.Calendar, e = one(f, 11, 0, false)
++	if e != nil || out.Calendar > 2 {
++		return bad("unsupported calendar")
+ 	}
+ 	out.Rows, e = one(f, 6, 0, false)
+ 	if e != nil {
+@@ -235236,6 +235240,8 @@
+ 	total                               int64
+ 	trueCount                           uint64
+ 	boolSeen                            bool
++	diskSeen, diskMissing               bool
++	disk                                uint64
+ }
+ 
+ func orcComposeUnzig(v uint64) int64 { return int64(v>>1) ^ -int64(v&1) }
+@@ -235299,6 +235305,10 @@
+ 		order = cmp.Compare(orcComposeUnzig(p.v), orcComposeUnzig(dst.v))
+ 	case 4:
+ 		order = bytes.Compare(p.data, dst.data)
++		if order == 0 && p.num < dst.num {
++			*dst = p
++			return nil
++		}
+ 	case 3:
+ 		v, old := math.Float64frombits(p.v), math.Float64frombits(dst.v)
+ 		order = cmp.Compare(v, old)
+@@ -235334,7 +235344,7 @@
+ 	case 12:
+ 	}
+ 	for id := range f.by {
+-		if id != 1 && id != 10 && (kind == 0 || id != kind) {
++		if id != 1 && id != 10 && id != 11 && (kind == 0 || id != kind) {
+ 			return fmt.Errorf("ORC compose unexpected statistic %d for type %d", id, x.kind)
+ 		}
+ 	}
+@@ -235348,6 +235358,19 @@
+ 	}
+ 	x.n += c.v
+ 	x.nulls = x.nulls || n.v != 0
++	disk, e := f.one(11, 0, false)
++	if e != nil {
++		return e
++	}
++	if disk.num == 0 {
++		x.diskMissing = true
++	} else {
++		if disk.v > math.MaxUint64-x.disk {
++			return fmt.Errorf("ORC compose physical byte sum overflow")
++		}
++		x.disk += disk.v
++		x.diskSeen = true
++	}
+ 	if kind == 0 {
+ 		return nil
+ 	}
+@@ -235382,6 +235405,28 @@
+ 		if e != nil {
+ 			return e
+ 		}
++		if kind == 4 {
++			lb, e := p.one(4, 2, false)
++			if e != nil {
++				return e
++			}
++			ub, e := p.one(5, 2, false)
++			if e != nil {
++				return e
++			}
++			if lo.num != 0 && lb.num != 0 || hi.num != 0 && ub.num != 0 {
++				return fmt.Errorf("ORC compose conflicting string endpoint")
++			}
++			if lb.num != 0 {
++				lo = lb
++			}
++			if ub.num != 0 {
++				hi = ub
++			}
++			if lo.num != 0 && !utf8.Valid(lo.data) || hi.num != 0 && !utf8.Valid(hi.data) {
++				return fmt.Errorf("ORC compose invalid UTF8 bound")
++			}
++		}
+ 		if lo.num != 0 && hi.num != 0 {
+ 			bad := false
+ 			switch kind {
+@@ -235390,10 +235435,11 @@
+ 			case 3:
+ 				bad = math.Float64frombits(lo.v) > math.Float64frombits(hi.v)
+ 			case 4:
+-				bad = bytes.Compare(lo.data, hi.data) > 0
++				order := bytes.Compare(lo.data, hi.data)
++				bad = order > 0 || order == 0 && (lo.num == 4 || hi.num == 5)
+ 			}
+ 			if bad {
+-				return fmt.Errorf("ORC compose reversed statistic bounds")
++				return fmt.Errorf("ORC compose reversed or strict-equal statistic bounds")
+ 			}
+ 		}
+ 		if e = x.bound(lo, true, kind, nonempty); e != nil {
+@@ -235478,7 +235524,7 @@
+ 		kind = 8
+ 	}
+ 	switch kind {
+-	case 2, 3, 4:
++	case 2, 3:
+ 		for i, v := range []pbField{x.low, x.high} {
+ 			if v.num == 0 || i == 0 && x.lowMissing || i == 1 && x.highMissing {
+ 				continue
+@@ -235488,13 +235534,27 @@
+ 				p = orcComposeVar(p, uint64(i+1), v.v)
+ 			case 3:
+ 				p = orcComposeFixed(p, uint64(i+1), v.v)
+-			case 4:
+-				p = orcComposeBytes(p, uint64(i+1), v.data)
+ 			}
+ 		}
+ 		if kind != 3 && !x.sumMissing {
+ 			p = orcComposeVar(p, 3, orcComposeZig(x.total))
+ 		}
++	case 4:
++		if x.low.num == 1 && !x.lowMissing {
++			p = orcComposeBytes(p, 1, x.low.data)
++		}
++		if x.high.num == 2 && !x.highMissing {
++			p = orcComposeBytes(p, 2, x.high.data)
++		}
++		if !x.sumMissing {
++			p = orcComposeVar(p, 3, orcComposeZig(x.total))
++		}
++		if x.low.num == 4 && !x.lowMissing {
++			p = orcComposeBytes(p, 4, x.low.data)
++		}
++		if x.high.num == 5 && !x.highMissing {
++			p = orcComposeBytes(p, 5, x.high.data)
++		}
+ 	case 5:
+ 		if x.boolSeen {
+ 			p = orcComposeBytes(p, 1, binary.AppendUvarint(nil, x.trueCount))
+@@ -235511,7 +235571,11 @@
+ 	if x.nulls {
+ 		n = 1
+ 	}
+-	return orcComposeVar(b, 10, n)
++	b = orcComposeVar(b, 10, n)
++	if x.diskSeen && !x.diskMissing {
++		b = orcComposeVar(b, 11, x.disk)
++	}
++	return b
+ }
+ 
+ // FileTreeComposeORC assembles compatible unencrypted supported ORC columns
