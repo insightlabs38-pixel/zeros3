@@ -1,0 +1,24 @@
+=== RUN   TestPostgresOwnerResidual4811
+    reference_test.go:15: variant=independent stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=independent stage=B record=377733 reused=60 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=independent stage=C record=556708 reused=6 xor/sub/dict=0/0/0
+    reference_test.go:16: variant=independent total record=1492365 manifest=27808 selected cold encoded input=248172
+    reference_test.go:15: variant=xor stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=xor stage=B record=346666 reused=60 xor/sub/dict=14/0/0
+    reference_test.go:15: variant=xor stage=C record=101601 reused=6 xor/sub/dict=258/0/0
+    reference_test.go:16: variant=xor total record=1006191 manifest=27808 selected cold encoded input=256547
+    reference_test.go:15: variant=subtract stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=subtract stage=B record=346589 reused=60 xor/sub/dict=0/14/0
+    reference_test.go:15: variant=subtract stage=C record=86665 reused=6 xor/sub/dict=0/258/0
+    reference_test.go:16: variant=subtract total record=991178 manifest=27808 selected cold encoded input=254411
+    reference_test.go:15: variant=dict stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=dict stage=B record=134331 reused=60 xor/sub/dict=0/0/220
+    reference_test.go:15: variant=dict stage=C record=372095 reused=6 xor/sub/dict=0/0/59
+    reference_test.go:16: variant=dict total record=1064350 manifest=27808 selected cold encoded input=268566
+    reference_test.go:15: variant=best stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=best stage=B record=134128 reused=60 xor/sub/dict=6/0/214
+    reference_test.go:15: variant=best stage=C record=371289 reused=6 xor/sub/dict=29/8/22
+    reference_test.go:16: variant=best total record=1063341 manifest=27808 selected cold encoded input=268412
+--- PASS: TestPostgresOwnerResidual4811 (4.43s)
+PASS
+ok  	command-line-arguments	4.444s

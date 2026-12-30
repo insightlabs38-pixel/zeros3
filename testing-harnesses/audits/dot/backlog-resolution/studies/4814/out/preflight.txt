@@ -1,0 +1,39 @@
+=== RUN   TestPostgresAnchorHoldout4814
+    reference_test.go:15: variant=independent stage=H0 record=282052 reused=1 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=independent stage=H1 record=289130 reused=97 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=independent stage=H2 record=467081 reused=5 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=independent stage=H3 record=446822 reused=5 xor/sub/dict=0/0/0
+    reference_test.go:16: variant=independent total record=1485085 manifest=52928 selected cold encoded input=217348
+    reference_test.go:15: variant=subtract stage=H0 record=282052 reused=1 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=subtract stage=H1 record=260357 reused=97 xor/sub/dict=0/42/0
+    reference_test.go:15: variant=subtract stage=H2 record=439245 reused=5 xor/sub/dict=0/21/0
+    reference_test.go:15: variant=subtract stage=H3 record=223754 reused=5 xor/sub/dict=0/331/0
+    reference_test.go:16: variant=subtract total record=1205408 manifest=52928 selected cold encoded input=230108
+    reference_test.go:15: variant=dict stage=H0 record=282052 reused=1 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=dict stage=H1 record=139355 reused=97 xor/sub/dict=0/0/198
+    reference_test.go:15: variant=dict stage=H2 record=372268 reused=5 xor/sub/dict=0/0/174
+    reference_test.go:15: variant=dict stage=H3 record=227552 reused=5 xor/sub/dict=0/0/307
+    reference_test.go:16: variant=dict total record=1021227 manifest=52928 selected cold encoded input=245729
+    reference_test.go:15: variant=best stage=H0 record=282052 reused=1 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=best stage=H1 record=139321 reused=97 xor/sub/dict=0/3/195
+    reference_test.go:15: variant=best stage=H2 record=372268 reused=5 xor/sub/dict=0/0/174
+    reference_test.go:15: variant=best stage=H3 record=219029 reused=5 xor/sub/dict=123/54/130
+    reference_test.go:16: variant=best total record=1012670 manifest=52928 selected cold encoded input=244201
+    reference_test.go:15: variant=subtract-anchor stage=H0 record=282052 reused=1 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=subtract-anchor stage=H1 record=260357 reused=97 xor/sub/dict=0/42/0
+    reference_test.go:15: variant=subtract-anchor stage=H2 record=437811 reused=5 xor/sub/dict=0/23/0
+    reference_test.go:15: variant=subtract-anchor stage=H3 record=223707 reused=5 xor/sub/dict=0/332/0
+    reference_test.go:16: variant=subtract-anchor total record=1203927 manifest=52928 selected cold encoded input=230108
+    reference_test.go:15: variant=dict-anchor stage=H0 record=282052 reused=1 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=dict-anchor stage=H1 record=139355 reused=97 xor/sub/dict=0/0/198
+    reference_test.go:15: variant=dict-anchor stage=H2 record=262943 reused=5 xor/sub/dict=0/0/372
+    reference_test.go:15: variant=dict-anchor stage=H3 record=184911 reused=5 xor/sub/dict=0/0/481
+    reference_test.go:16: variant=dict-anchor total record=869261 manifest=52928 selected cold encoded input=276817
+    reference_test.go:15: variant=best-anchor stage=H0 record=282052 reused=1 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=best-anchor stage=H1 record=139321 reused=97 xor/sub/dict=0/3/195
+    reference_test.go:15: variant=best-anchor stage=H2 record=262943 reused=5 xor/sub/dict=0/0/372
+    reference_test.go:15: variant=best-anchor stage=H3 record=181536 reused=5 xor/sub/dict=56/18/407
+    reference_test.go:16: variant=best-anchor total record=865852 manifest=52928 selected cold encoded input=276363
+--- PASS: TestPostgresAnchorHoldout4814 (7.00s)
+PASS
+ok  	command-line-arguments	7.007s

@@ -6889,3 +6889,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T2028Z: #961 native4483 all0 finalefcdb15f1d014fd12d33f952487174e3c2a7f5e2 SHA d160bf9ff7ef47e191a56b8b259208793139883b26ba50e66b823f711bcf9df1, actual229 datasets/7748 physical entries/23244 positive queries. Native4804 extracted0 36 actual typed values; conditional. 2023 snapshot in upload, queue2028. No cumulative.
 
 - 2026-12-30T2031Z: 2023 verified496d03fcf942830159f299bf7d15eee1a2292d15 71/71 branch identical,960 published. #961 full native4483 pending publication; 4804–4807 extracted physical stored datum/VM and exact SQL states2118. Queue2031. No cumulative.
+
+- 2026-12-30T2033Z: actual multi-page VM holdout4808/4809 reference+native extracted0, 65600 states14 ranges; include in conditional4807 full. 2031 publication in progress.
+
+- 2026-12-30T2035Z: 2031 verified a951272dc83a2e7d03e49af3dff72294f98b00a5 79/79 branch identical,961 accepted; user updated. Live4808/4809 two-page holdout, 4810–4812 physical-page residual models and native actual codec comparison, 4813 external ledger originals and4814 native holdout qualification in progress. No cumulative.
+
+- 2026-12-30T2036Z: 4814 independent real ledger holdout passed exact complete replay for all representations. Native subtract-anchor -18.3% model storage / +5.9% cold encoded input, best-anchor -40.3% / +27.1%. Prepare publish live 4808–4814 and 4807 wide test. No additional accepted slot.

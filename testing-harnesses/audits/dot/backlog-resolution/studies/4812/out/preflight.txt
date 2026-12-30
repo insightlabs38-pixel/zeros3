@@ -1,0 +1,28 @@
+=== RUN   TestPostgresAnchorResidual4812
+    reference_test.go:15: variant=subtract stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=subtract stage=B record=346589 reused=60 xor/sub/dict=0/14/0
+    reference_test.go:15: variant=subtract stage=C record=86665 reused=6 xor/sub/dict=0/258/0
+    reference_test.go:16: variant=subtract total record=991178 manifest=27808 selected cold encoded input=254411
+    reference_test.go:15: variant=dict stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=dict stage=B record=134331 reused=60 xor/sub/dict=0/0/220
+    reference_test.go:15: variant=dict stage=C record=372095 reused=6 xor/sub/dict=0/0/59
+    reference_test.go:16: variant=dict total record=1064350 manifest=27808 selected cold encoded input=268566
+    reference_test.go:15: variant=best stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=best stage=B record=134128 reused=60 xor/sub/dict=6/0/214
+    reference_test.go:15: variant=best stage=C record=371289 reused=6 xor/sub/dict=29/8/22
+    reference_test.go:16: variant=best total record=1063341 manifest=27808 selected cold encoded input=268412
+    reference_test.go:15: variant=subtract-anchor stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=subtract-anchor stage=B record=346589 reused=60 xor/sub/dict=0/14/0
+    reference_test.go:15: variant=subtract-anchor stage=C record=74414 reused=6 xor/sub/dict=0/263/0
+    reference_test.go:16: variant=subtract-anchor total record=978927 manifest=27808 selected cold encoded input=254411
+    reference_test.go:15: variant=dict-anchor stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=dict-anchor stage=B record=134331 reused=60 xor/sub/dict=0/0/220
+    reference_test.go:15: variant=dict-anchor stage=C record=133431 reused=6 xor/sub/dict=0/0/278
+    reference_test.go:16: variant=dict-anchor total record=825686 manifest=27808 selected cold encoded input=288003
+    reference_test.go:15: variant=best-anchor stage=A record=557924 reused=3 xor/sub/dict=0/0/0
+    reference_test.go:15: variant=best-anchor stage=B record=134128 reused=60 xor/sub/dict=6/0/214
+    reference_test.go:15: variant=best-anchor stage=C record=132571 reused=6 xor/sub/dict=29/11/238
+    reference_test.go:16: variant=best-anchor total record=824623 manifest=27808 selected cold encoded input=287849
+--- PASS: TestPostgresAnchorResidual4812 (3.23s)
+PASS
+ok  	command-line-arguments	3.235s
