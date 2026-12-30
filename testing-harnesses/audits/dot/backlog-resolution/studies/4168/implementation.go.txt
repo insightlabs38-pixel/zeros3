@@ -1,0 +1,25 @@
+// CBORWireRootView is a structural sequence-only index. It deliberately does
+// not expose child/item ordinal operations: use the complete directory when
+// those are needed. It shares the exact bounded parser and immutable source.
+type CBORWireRootView struct { view *CBORWireView }
+type CBORWireRootInfo struct {
+ Offset, Size, HeadBytes int64
+ Major, Additional byte
+ Argument uint64
+ Indefinite bool
+ Items int
+}
+func (s *Store) FileTreeOpenCBORSequenceRoots(ctx context.Context,id string,gen uint64,path string,root,sourceSHA [32]byte,size int64,single bool,l CBORWireLimits)(*CBORWireRootView,error){
+ v,err:=s.fileTreeOpenCBORWireMode(ctx,id,gen,path,root,sourceSHA,size,single,l,true)
+ if err!=nil{return nil,err}
+ return &CBORWireRootView{view:v},nil
+}
+func(v *CBORWireRootView) Roots() int { return v.view.Roots() }
+func(v *CBORWireRootView) Info(i int)(CBORWireRootInfo,error){
+ q,err:=v.view.Info(i)
+ if err!=nil{return CBORWireRootInfo{},err}
+ return CBORWireRootInfo{q.Offset,q.Size,q.HeadBytes,q.Major,q.Additional,q.Argument,q.Indefinite,q.SubtreeEnd},nil
+}
+func(v *CBORWireRootView) ReadRoot(ctx context.Context,i int)([]byte,error){return v.view.ReadItem(ctx,i)}
+func(v *CBORWireRootView) ReadRootRange(ctx context.Context,i int,off,n int64)([]byte,error){return v.view.ReadItemRange(ctx,i,off,n)}
+func(v *CBORWireRootView) Close() error {return v.view.Close()}
