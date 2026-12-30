@@ -1,0 +1,48 @@
+// AEC RSI directory binds full source and logical geometry. Page proofs
+// include the original overlapping boundary bytes and exact logical codes.
+const aecRSIHeaderSize=72
+const aecRSIEntrySize=96
+func aecRSISampleSHA(v []uint32)[32]byte{
+ h:=sha256.New();var b [4]byte;for _,x:=range v{binary.BigEndian.PutUint32(b[:],x);h.Write(b[:])};var a [32]byte;copy(a[:],h.Sum(nil));return a
+}
+func BuildAECUnsignedRSIDirectory(ctx context.Context,wire []byte,p AECUnsignedPredict,wireSHA,sampleSHA [32]byte,group,maxPages int,maxWire,maxOutput int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("AEC RSI: %s",s)}
+ blocks,_,_,e:=aecPredictGeometry(p);if e!=nil{return nil,e}
+ if group<=0||group>math.MaxUint32||maxPages<=0{return fail("page budget")}
+ rsis:=1+(blocks-1)/int64(p.RSI);pages:=1+(rsis-1)/int64(group)
+ if pages>int64(maxPages)||pages>math.MaxUint32||pages>int64((math.MaxInt-aecRSIHeaderSize)/aecRSIEntrySize){return fail("page budget")}
+ type mark struct{point,bit int64};marks:=make([]mark,0,int(pages)+1);i:=int64(0)
+ v,e:=decodeExactAECUnsignedPredictMarks(ctx,wire,p,wireSHA,sampleSHA,maxWire,maxOutput,func(point,bit int64){if point==p.Count||i%int64(group)==0{marks=append(marks,mark{point,bit})};i++});if e!=nil{return nil,e}
+ if int64(len(marks))!=pages+1{return fail("page coverage")}
+ d:=make([]byte,aecRSIHeaderSize+int(pages)*aecRSIEntrySize);copy(d,"ARP2")
+ for i,n:=range []uint32{uint32(p.Width),uint32(p.Block),uint32(p.RSI),uint32(group),uint32(pages)}{binary.BigEndian.PutUint32(d[4+i*4:],n)}
+ binary.BigEndian.PutUint64(d[24:],uint64(p.Count));binary.BigEndian.PutUint64(d[32:],uint64(len(wire)));copy(d[40:],wireSHA[:])
+ for i:=0;i<int(pages);i++{if e:=ctx.Err();e!=nil{return nil,e};a,b:=marks[i],marks[i+1];q:=d[aecRSIHeaderSize+i*aecRSIEntrySize:];for j,n:=range []int64{a.point,b.point,a.bit,b.bit}{binary.BigEndian.PutUint64(q[j*8:],uint64(n))};h:=sha256.Sum256(wire[a.bit/8:(b.bit+7)/8]);s:=aecRSISampleSHA(v[a.point:b.point]);copy(q[32:64],h[:]);copy(q[64:96],s[:])}
+ return d,nil
+}
+// ReadAECUnsignedRSIRange uses a caller-trusted directory digest plus the
+// expected source identity. The directory is a locator, not source authority.
+// It reads only intersecting original compressed pages, and decodes each
+// page with its independently reset predictor and exact logical digest.
+func ReadAECUnsignedRSIRange(ctx context.Context,r io.ReaderAt,wireOffset int64,p AECUnsignedPredict,wireSHA [32]byte,wireBytes int64,d []byte,dirSHA [32]byte,start,count,maxRead,maxDecode,maxOutput int64,maxPages int)([]uint32,int64,error){
+ fail:=func(s string)([]uint32,int64,error){return nil,0,fmt.Errorf("AEC RSI: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,0,e};blocks,_,_,e:=aecPredictGeometry(p);if e!=nil{return nil,0,e}
+ if wireOffset<0||wireBytes<=0||wireBytes>math.MaxInt64/8||wireOffset>math.MaxInt64-wireBytes||wireSHA==([32]byte{})||dirSHA==([32]byte{})||start<0||count<=0||start>p.Count||count>p.Count-start||maxRead<0||maxDecode<0||maxOutput<0||count>maxOutput/4||count>int64(math.MaxInt/4)||maxPages<=0{return fail("range or budget")}
+ if len(d)<aecRSIHeaderSize||string(d[:4])!="ARP2"||(len(d)-aecRSIHeaderSize)%aecRSIEntrySize!=0||(len(d)-aecRSIHeaderSize)/aecRSIEntrySize>maxPages||sha256.Sum256(d)!=dirSHA{return fail("directory proof")}
+ u:=binary.BigEndian.Uint32;v:=binary.BigEndian.Uint64
+ group,pages:=int64(u(d[16:])),int64(u(d[20:]));if u(d[4:])!=uint32(p.Width)||u(d[8:])!=uint32(p.Block)||u(d[12:])!=uint32(p.RSI)||v(d[24:])!=uint64(p.Count)||v(d[32:])!=uint64(wireBytes)||!bytes.Equal(d[40:72],wireSHA[:])||group<=0||pages<=0||pages>int64(maxPages)||pages!=int64((len(d)-aecRSIHeaderSize)/aecRSIEntrySize){return fail("directory identity")}
+ rsis:=1+(blocks-1)/int64(p.RSI);if pages!=1+(rsis-1)/group{return fail("page geometry")}
+ per:=int64(p.Block)*int64(p.RSI);if group>math.MaxInt64/per{return fail("page geometry")};per*=group
+ first,last:=start/per,(start+count-1)/per;var read,work,prev int64
+ for i:=int64(0);i<pages;i++{q:=d[aecRSIHeaderSize+i*aecRSIEntrySize:];a,b,lo,hi:=v(q),v(q[8:]),v(q[16:]),v(q[24:]);ea:=i*per;eb:=min(p.Count,ea+min(per,p.Count-ea));if a!=uint64(ea)||b!=uint64(eb)||lo!=uint64(prev)||hi<=lo||hi>uint64(wireBytes*8){return fail("page extent")};prev=int64(hi);if i>=first&&i<=last{n:=int64((hi+7)/8-lo/8);w:=eb-ea;if n>maxRead-read||w>maxDecode-work||w>int64(math.MaxInt/4)||n>int64(math.MaxInt){return fail("selected page budget")};read+=n;work+=w}}
+ if (prev+7)/8!=wireBytes{return fail("wire coverage")}
+ out:=make([]uint32,0,int(count))
+ for i:=first;i<=last;i++{if e:=ctx.Err();e!=nil{return nil,0,e};q:=d[aecRSIHeaderSize+i*aecRSIEntrySize:];a,b,lo,hi:=int64(v(q)),int64(v(q[8:])),int64(v(q[16:])),int64(v(q[24:]));z:=make([]byte,(hi+7)/8-lo/8);n,e:=r.ReadAt(z,wireOffset+lo/8);if e!=nil&&e!=io.EOF{return nil,0,e};if n!=len(z){return fail("short read")};h:=sha256.Sum256(z);if !bytes.Equal(h[:],q[32:64]){return fail("page proof")}
+  bits:=hi-lo;normalized:=make([]byte,(bits+7)/8);shift:=uint(lo&7)
+  for j:=range normalized{if j&4095==0{if e:=ctx.Err();e!=nil{return nil,0,e}};normalized[j]=z[j]<<shift;if shift!=0&&j+1<len(z){normalized[j]|=z[j+1]>>(8-shift)}}
+  if tail:=uint(bits&7);tail!=0{normalized[len(normalized)-1]&=byte(0xff<<(8-tail))}
+  var sample [32]byte;copy(sample[:],q[64:96]);profile:=p;profile.Count=b-a;vv,e:=DecodeExactAECUnsignedPredict(ctx,normalized,profile,sha256.Sum256(normalized),sample,int64(len(normalized)),(b-a)*4);if e!=nil{return nil,0,e}
+  out=append(out,vv[max(a,start)-a:min(b,start+count)-a]...)
+ }
+ if int64(len(out))!=count{return fail("sample coverage")};return out,read,nil
+}
