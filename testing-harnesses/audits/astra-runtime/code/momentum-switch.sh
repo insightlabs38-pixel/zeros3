@@ -7,7 +7,7 @@ unset STRIPES PREVIEW_KIB ZEROS3_CHUNK_CACHE_MIB AUTH PRIME_LONG HOLD ZEROS3_G1_
 export PERIOD_US=40000 ZEROS3_WINDOW_CACHE_MIB=0 ZEROS3_PIPE_STREAMS=10 NOTRACE=1 SAMPLE_RSS=1
 export CASES='exe/5153/4/77 exe/0/10/67 exe/5153/4/77 exe/5153/4/77'
 trial=${4:-CZ}
-[[ $trial == CZ || $trial == DK ]]
+[[ $trial == CZ || $trial == DK || $trial == DM ]]
 case "$3" in
  warm) order='CF CZ CZ CF';;
  flush) export FOOTPRINT=1;order='CZ CF CF CZ';;
