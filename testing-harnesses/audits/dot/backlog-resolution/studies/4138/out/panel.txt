@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeShortRecordScale4138
+=== RUN   TestBacklogNativeShortRecordScale4138/actual-mrna
+    regression_test.go:147: actual records=474 bytes=325409 baselineAllocated=425984 candidateAllocated=684032 layoutBytes=382830 nativeEntries=744 baselineImportNS=11309621 normalizedImportNS=34977511
+    regression_test.go:250: actual records=474 viewOpenNS=34437304 retainedHeapDelta=-2153440 totalAllocation=132485064 exact source proof and whole/ranges
+=== RUN   TestBacklogNativeShortRecordScale4138/actual-est-prefix512
+    regression_test.go:147: actual records=512 bytes=238387 baselineAllocated=339968 candidateAllocated=675840 layoutBytes=414027 nativeEntries=770 baselineImportNS=9350561 normalizedImportNS=28442236
+    regression_test.go:250: actual records=512 viewOpenNS=40596132 retainedHeapDelta=-118328 totalAllocation=143054672 exact source proof and whole/ranges
+=== RUN   TestBacklogNativeShortRecordScale4138/actual-est-prefix4096
+    regression_test.go:147: actual records=4096 bytes=2099552 baselineAllocated=2203648 candidateAllocated=4517888 layoutBytes=3320100 nativeEntries=4502 baselineImportNS=22572556 normalizedImportNS=162565717
+    regression_test.go:250: actual records=4096 viewOpenNS=328337806 retainedHeapDelta=5336592 totalAllocation=1144374544 exact source proof and whole/ranges
+=== RUN   TestBacklogNativeShortRecordScale4138/actual-est-full34915
+    regression_test.go:147: actual records=34915 bytes=18573111 baselineAllocated=18665472 candidateAllocated=36556800 layoutBytes=28303556 nativeEntries=32493 baselineImportNS=149019192 normalizedImportNS=2500857496
+    regression_test.go:250: actual records=34915 viewOpenNS=7657802675 retainedHeapDelta=34080824 totalAllocation=9780034592 exact source proof and whole/ranges
+--- PASS: TestBacklogNativeShortRecordScale4138 (14.14s)
+    --- PASS: TestBacklogNativeShortRecordScale4138/actual-mrna (0.16s)
+    --- PASS: TestBacklogNativeShortRecordScale4138/actual-est-prefix512 (0.12s)
+    --- PASS: TestBacklogNativeShortRecordScale4138/actual-est-prefix4096 (0.64s)
+    --- PASS: TestBacklogNativeShortRecordScale4138/actual-est-full34915 (13.04s)
+PASS

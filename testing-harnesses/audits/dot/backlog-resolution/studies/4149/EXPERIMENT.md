@@ -1,0 +1,3 @@
+# Supplemental exact same-source old-generation test for shared root reader
+
+4138 focused native normal, producer, race and exact replay all passed actual 34,915-record file view (one shared root pin rather than one per record) and standalone pin/close independence, late failed open cleanup and concurrent cross-record exact reads. Reuse unchanged accepted 4119 actual 26-source regression on final 4138 source only to independently exercise pinned older generation across root replacement, reopen, selected range and exact source proof. No new production patch. Hold accepted slot until this additional original regression confirms ownership lifetime; focused race already passed, no repeated producer or whole suite. 

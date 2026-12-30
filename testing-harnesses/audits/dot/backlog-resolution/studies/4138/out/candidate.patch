@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5f66db338a5bace54f692035822911d15ddf3ae9478858bfded10d04047664ee"
++const rgProducerSource = "f167f835d85b6f0395c1c61f00194f8d1cff54f89436fe06efc2bd7ba9b9f85f"
+ 
+ // END rgProducerSource
+ 
+@@ -342412,7 +342412,7 @@
+ 	size, start                int64
+ 	mode                       byte
+ 	exceptions                 []fastaViewException
+-	closed                     bool
++	closed, ownsTree           bool
+ }
+ 
+ var fastaViewExpand [256]uint32
+@@ -342579,22 +342579,34 @@
+ // thereafter use immutable native data and exact prevalidated case/exception
+ // semantics. The view owns the pinned native generation.
+ func (s *Store) FileTreeOpenFASTARecord(ctx context.Context, id string, gen uint64, corePath, casePath string, root, coreWireSHA, caseWireSHA, canonicalSHA, originalSHA [32]byte, lim FASTARecordViewLimits) (v *FASTARecordView, err error) {
+-	fail := func(s string) (*FASTARecordView, error) { return nil, fmt.Errorf("FASTA view: %s", s) }
+ 	if gen == 0 || root == ([32]byte{}) || coreWireSHA == ([32]byte{}) || canonicalSHA == ([32]byte{}) || originalSHA == ([32]byte{}) || lim.RecordBytes <= 0 || lim.EncodedBytes <= 0 || lim.MaxExceptions < 0 {
+-		return fail("explicit identities and bounds")
++		return nil, fmt.Errorf("FASTA view: explicit identities and bounds")
+ 	}
+ 	if (casePath == "") != (caseWireSHA == ([32]byte{})) {
+-		return fail("case identity")
++		return nil, fmt.Errorf("FASTA view: case identity")
+ 	}
+ 	rd, e := s.FileTreeOpenReader(id, gen)
+ 	if e != nil {
+ 		return nil, e
+ 	}
+-	defer func() {
+-		if err != nil {
+-			rd.Close()
+-		}
+-	}()
++	v, e = fileTreeOpenFASTARecordPinned(ctx, rd, corePath, casePath, root, coreWireSHA, caseWireSHA, canonicalSHA, originalSHA, lim, true)
++	if e != nil {
++		rd.Close()
++	}
++	return v, e
++}
++
++// The caller holds the root for the lifetime of a borrowed record view.
++// Standalone views own their root; file views close children before the root.
++func fileTreeOpenFASTARecordPinned(ctx context.Context, rd *FileTreeReader, corePath, casePath string, root, coreWireSHA, caseWireSHA, canonicalSHA, originalSHA [32]byte, lim FASTARecordViewLimits, ownsTree bool) (v *FASTARecordView, err error) {
++	fail := func(s string) (*FASTARecordView, error) { return nil, fmt.Errorf("FASTA view: %s", s) }
++	if root == ([32]byte{}) || coreWireSHA == ([32]byte{}) || canonicalSHA == ([32]byte{}) || originalSHA == ([32]byte{}) || lim.RecordBytes <= 0 || lim.EncodedBytes <= 0 || lim.MaxExceptions < 0 {
++		return fail("explicit identities and bounds")
++	}
++	if (casePath == "") != (caseWireSHA == ([32]byte{})) {
++		return fail("case identity")
++	}
++
+ 	if rd.root.Commitment() != root {
+ 		return fail("root commitment")
+ 	}
+@@ -342608,7 +342620,7 @@
+ 	if e = fastaViewWire(ctx, core, coreWireSHA); e != nil {
+ 		return nil, e
+ 	}
+-	v = &FASTARecordView{tree: rd, core: core, root: root, coreSHA: canonicalSHA, originalSHA: originalSHA}
++	v = &FASTARecordView{tree: rd, core: core, root: root, coreSHA: canonicalSHA, originalSHA: originalSHA, ownsTree: ownsTree}
+ 	if casePath != "" {
+ 		if casePath == corePath {
+ 			return fail("case path")
+@@ -342785,7 +342797,10 @@
+ 		return nil
+ 	}
+ 	v.closed = true
+-	return v.tree.Close()
++	if v.ownsTree {
++		return v.tree.Close()
++	}
++	return nil
+ }
+ 
+ // FASTAFileLineRun represents Count consecutive record-body lines with an
+@@ -342924,7 +342939,7 @@
+ 		if l.EncodedBytes <= 0 || l.MaxExceptions < 0 {
+ 			return fail("aggregate body budget")
+ 		}
+-		rec, e := s.FileTreeOpenFASTARecord(ctx, id, gen, r.CorePath, r.CasePath, root, r.CoreWireSHA, r.CaseWireSHA, r.CanonicalSHA, r.OriginalSHA, l)
++		rec, e := fileTreeOpenFASTARecordPinned(ctx, rd, r.CorePath, r.CasePath, root, r.CoreWireSHA, r.CaseWireSHA, r.CanonicalSHA, r.OriginalSHA, l, false)
+ 		if e != nil {
+ 			return nil, e
+ 		}

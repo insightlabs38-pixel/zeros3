@@ -1,0 +1,585 @@
+// GLBAccessorLimits bound an exact GLB 2.0 source view and its typed binary
+// projections. It exposes component bytes, not renderer-normalized values.
+type GLBAccessorLimits struct {
+	SourceBytes, JSONBytes, AccessorBytes, ReadBytes int64
+	JSONDepth, Accessors, BufferViews, SparseEntries int
+}
+type GLBAccessorInfo struct {
+	Count, ComponentBytes, Components, ElementBytes, Stride int64
+	ComponentType                                           int
+	Type                                                    string
+	Normalized                                              bool
+	Sparse                                                  int
+	Opaque                                                  bool
+}
+type glbTypedAccessor struct {
+	info                                                    GLBAccessorInfo
+	off, columns, columnBytes, columnStride, tail, physical int64
+	indices                                                 []uint32
+	sparseOff                                               int64
+}
+type glbTypedBuffer struct {
+	ByteLength int64
+	URI        *string
+}
+type glbTypedBufferView struct {
+	Buffer                 *int
+	ByteOffset, ByteLength int64
+	ByteStride, Target     *int64
+	Extensions             map[string]json.RawMessage
+}
+type glbTypedSparse struct {
+	Count   int64
+	Indices struct {
+		BufferView    *int
+		ComponentType int
+		ByteOffset    int64
+	}
+	Values struct {
+		BufferView *int
+		ByteOffset int64
+	}
+	Extensions map[string]json.RawMessage
+}
+type glbTypedJSON struct {
+	Asset              struct{ Version, MinVersion string }
+	ExtensionsRequired []string
+	Buffers            []glbTypedBuffer
+	BufferViews        []glbTypedBufferView
+	Accessors          []struct {
+		BufferView        *int
+		ByteOffset, Count int64
+		ComponentType     int
+		Type              string
+		Normalized        bool
+		Sparse            *glbTypedSparse
+		Extensions        map[string]json.RawMessage
+	}
+}
+type GLBAccessorView struct {
+	mu        sync.RWMutex
+	tree      *FileTreeReader
+	reader    *FileTreeFileReader
+	accessors []glbTypedAccessor
+	lim       GLBAccessorLimits
+	closed    bool
+}
+
+func glbExactRead(r io.ReaderAt, b []byte, off int64) error {
+	n, e := r.ReadAt(b, off)
+	if n != len(b) {
+		if e != nil {
+			return e
+		}
+		return io.ErrUnexpectedEOF
+	}
+	if e != nil && e != io.EOF {
+		return e
+	}
+	return nil
+}
+func glbJSONUnique(b []byte, depth int) error {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.UseNumber()
+	var value func(int) error
+	value = func(level int) error {
+		if level > depth {
+			return fmt.Errorf("GLB: JSON depth")
+		}
+		t, e := d.Token()
+		if e != nil {
+			return e
+		}
+		if x, ok := t.(json.Delim); ok {
+			switch x {
+			case '{':
+				keys := map[string]bool{}
+				for d.More() {
+					k, e := d.Token()
+					if e != nil {
+						return e
+					}
+					s, ok := k.(string)
+					if !ok || keys[s] {
+						return fmt.Errorf("GLB: ambiguous JSON member")
+					}
+					keys[s] = true
+					if e = value(level + 1); e != nil {
+						return e
+					}
+				}
+				t, e = d.Token()
+				if e != nil || t != json.Delim('}') {
+					return fmt.Errorf("GLB: JSON object")
+				}
+			case '[':
+				for d.More() {
+					if e = value(level + 1); e != nil {
+						return e
+					}
+				}
+				t, e = d.Token()
+				if e != nil || t != json.Delim(']') {
+					return fmt.Errorf("GLB: JSON array")
+				}
+			default:
+				return fmt.Errorf("GLB: JSON geometry")
+			}
+		}
+		return nil
+	}
+	if e := value(0); e != nil {
+		return e
+	}
+	if _, e := d.Token(); e != io.EOF {
+		return fmt.Errorf("GLB: JSON tail")
+	}
+	return nil
+}
+func glbCoreJSONKeys(b []byte) error {
+	type obj map[string]json.RawMessage
+	keys := func(o obj, names ...string) error {
+		for k := range o {
+			for _, name := range names {
+				if k == name && bytes.Equal(bytes.TrimSpace(o[k]), []byte("null")) {
+					return fmt.Errorf("GLB: null geometry member")
+				}
+				if k != name && strings.EqualFold(k, name) {
+					return fmt.Errorf("GLB: noncanonical geometry member")
+				}
+			}
+		}
+		return nil
+	}
+	var top obj
+	if e := json.Unmarshal(b, &top); e != nil {
+		return e
+	}
+	if e := keys(top, "asset", "extensionsRequired", "buffers", "bufferViews", "accessors"); e != nil {
+		return e
+	}
+	var asset obj
+	if e := json.Unmarshal(top["asset"], &asset); e != nil {
+		return e
+	}
+	if e := keys(asset, "version", "minVersion"); e != nil {
+		return e
+	}
+	for _, structural := range []struct {
+		name   string
+		fields []string
+	}{
+		{"buffers", []string{"byteLength", "uri"}},
+		{"bufferViews", []string{"buffer", "byteOffset", "byteLength", "byteStride", "target", "extensions"}},
+		{"accessors", []string{"bufferView", "byteOffset", "count", "componentType", "type", "normalized", "sparse", "extensions"}},
+	} {
+		if top[structural.name] == nil {
+			continue
+		}
+		var rows []obj
+		if e := json.Unmarshal(top[structural.name], &rows); e != nil {
+			return e
+		}
+		for _, o := range rows {
+			if e := keys(o, structural.fields...); e != nil {
+				return e
+			}
+			if structural.name != "accessors" || o["sparse"] == nil {
+				continue
+			}
+			var sp obj
+			if e := json.Unmarshal(o["sparse"], &sp); e != nil {
+				return e
+			}
+			if e := keys(sp, "count", "indices", "values", "extensions"); e != nil {
+				return e
+			}
+			for _, name := range []string{"indices", "values"} {
+				var q obj
+				if e := json.Unmarshal(sp[name], &q); e != nil {
+					return e
+				}
+				if e := keys(q, "bufferView", "componentType", "byteOffset"); e != nil {
+					return e
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func glbComponentWidth(t int) int64 {
+	switch t {
+	case 5120, 5121:
+		return 1
+	case 5122, 5123:
+		return 2
+	case 5125, 5126:
+		return 4
+	}
+	return 0
+}
+func glbAccessorShape(t string) (cols, rows int64) {
+	switch t {
+	case "SCALAR":
+		return 1, 1
+	case "VEC2":
+		return 1, 2
+	case "VEC3":
+		return 1, 3
+	case "VEC4":
+		return 1, 4
+	case "MAT2":
+		return 2, 2
+	case "MAT3":
+		return 3, 3
+	case "MAT4":
+		return 4, 4
+	}
+	return 0, 0
+}
+
+// Check the actual last component, not an inferred trailing matrix pad.
+func glbGridFits(size, off, count, stride, tail int64) bool {
+	return off >= 0 && off <= size && count > 0 && stride > 0 && tail > 0 && tail <= size-off && count-1 <= (size-off-tail)/stride
+}
+
+// FileTreeOpenGLBAccessors pins and verifies one immutable original GLB file.
+// Unknown required extensions, unbound buffers, or extension-specific binary
+// accessors are not interpreted by this core-only projection.
+func (s *Store) FileTreeOpenGLBAccessors(ctx context.Context, id string, gen uint64, path string, root, sourceSHA [32]byte, sourceSize int64, l GLBAccessorLimits) (v *GLBAccessorView, err error) {
+	fail := func(msg string) (*GLBAccessorView, error) { return nil, fmt.Errorf("GLB: %s", msg) }
+	if gen == 0 || root == ([32]byte{}) || sourceSHA == ([32]byte{}) || sourceSize < 20 || sourceSize > math.MaxUint32 || sourceSize > l.SourceBytes || l.JSONBytes <= 0 || l.JSONBytes > int64(math.MaxInt) || l.AccessorBytes <= 0 || l.ReadBytes <= 0 || l.ReadBytes > int64(math.MaxInt) || l.JSONDepth <= 0 || l.Accessors < 0 || l.BufferViews < 0 || l.SparseEntries < 0 {
+		return fail("identities or bounds")
+	}
+	rd, e := s.FileTreeOpenReader(id, gen)
+	if e != nil {
+		return nil, e
+	}
+	defer func() {
+		if err != nil {
+			rd.Close()
+		}
+	}()
+	if rd.root.Commitment() != root {
+		return fail("root identity")
+	}
+	f, e := rd.Open(path)
+	if e != nil {
+		return nil, e
+	}
+	if f.Info.Size != sourceSize {
+		return fail("source extent")
+	}
+	h := sha256.New()
+	b := make([]byte, 65536)
+	for off := int64(0); off < sourceSize; {
+		if e = ctx.Err(); e != nil {
+			return nil, e
+		}
+		q := b[:min(int64(len(b)), sourceSize-off)]
+		if e = glbExactRead(f, q, off); e != nil {
+			return nil, e
+		}
+		h.Write(q)
+		off += int64(len(q))
+	}
+	if !bytes.Equal(h.Sum(nil), sourceSHA[:]) {
+		return fail("source proof")
+	}
+	var hdr [12]byte
+	if e = glbExactRead(f, hdr[:], 0); e != nil {
+		return nil, e
+	}
+	if string(hdr[:4]) != "glTF" || binary.LittleEndian.Uint32(hdr[4:]) != 2 || int64(binary.LittleEndian.Uint32(hdr[8:])) != sourceSize {
+		return fail("header")
+	}
+	var jsonBytes []byte
+	var binOff, binSize int64
+	chunks := 0
+	for off := int64(12); off < sourceSize; {
+		if e = ctx.Err(); e != nil {
+			return nil, e
+		}
+		if sourceSize-off < 8 {
+			return fail("chunk header")
+		}
+		var ch [8]byte
+		if e = glbExactRead(f, ch[:], off); e != nil {
+			return nil, e
+		}
+		n, t := int64(binary.LittleEndian.Uint32(ch[:])), binary.LittleEndian.Uint32(ch[4:])
+		if n%4 != 0 || n > sourceSize-off-8 {
+			return fail("chunk extent")
+		}
+		switch t {
+		case 0x4e4f534a:
+			if chunks != 0 || n <= 0 || n > l.JSONBytes {
+				return fail("JSON chunk")
+			}
+			jsonBytes = make([]byte, int(n))
+			if e = glbExactRead(f, jsonBytes, off+8); e != nil {
+				return nil, e
+			}
+		case 0x004e4942:
+			if chunks != 1 || binOff != 0 {
+				return fail("BIN chunk")
+			}
+			binOff, binSize = off+8, n
+		default:
+			if chunks == 0 {
+				return fail("first chunk")
+			}
+		}
+		off += 8 + n
+		chunks++
+	}
+	if len(jsonBytes) == 0 || !utf8.Valid(jsonBytes) {
+		return fail("missing JSON")
+	}
+	if e = glbJSONUnique(jsonBytes, l.JSONDepth); e != nil {
+		return nil, e
+	}
+	if e = glbCoreJSONKeys(jsonBytes); e != nil {
+		return nil, e
+	}
+	var doc glbTypedJSON
+	if e = json.Unmarshal(jsonBytes, &doc); e != nil {
+		return nil, e
+	}
+	if doc.Asset.Version != "2.0" || doc.Asset.MinVersion != "" && doc.Asset.MinVersion != "2.0" || len(doc.Accessors) > l.Accessors || len(doc.BufferViews) > l.BufferViews {
+		return fail("asset version or counts")
+	}
+	var internal int64
+	hasInternal := len(doc.Buffers) > 0 && doc.Buffers[0].URI == nil && binOff != 0
+	if hasInternal {
+		internal = doc.Buffers[0].ByteLength
+		if internal <= 0 || internal > binSize || binSize-internal > 3 {
+			return fail("internal buffer size")
+		}
+	}
+	view := &GLBAccessorView{tree: rd, reader: f, lim: l}
+	buffer := func(i int) (glbTypedBufferView, bool, error) {
+		if i < 0 || i >= len(doc.BufferViews) {
+			return glbTypedBufferView{}, false, fmt.Errorf("GLB: buffer view index")
+		}
+		q := doc.BufferViews[i]
+		if q.Buffer == nil || *q.Buffer < 0 || *q.Buffer >= len(doc.Buffers) || q.ByteOffset < 0 || q.ByteLength <= 0 {
+			return q, false, fmt.Errorf("GLB: buffer view extent")
+		}
+		if *q.Buffer != 0 || !hasInternal || len(q.Extensions) != 0 {
+			return q, false, nil
+		}
+		if q.ByteOffset > internal || q.ByteLength > internal-q.ByteOffset {
+			return q, false, fmt.Errorf("GLB: internal view extent")
+		}
+		return q, true, nil
+	}
+	usedSparse := 0
+	for _, a := range doc.Accessors {
+		if e = ctx.Err(); e != nil {
+			return nil, e
+		}
+		c := glbComponentWidth(a.ComponentType)
+		cols, rows := glbAccessorShape(a.Type)
+		if c == 0 || cols == 0 || a.Normalized && (a.ComponentType == 5125 || a.ComponentType == 5126) || a.Count <= 0 || a.ByteOffset < 0 || a.Count > l.AccessorBytes/(c*cols*rows) {
+			return fail("accessor geometry")
+		}
+		z := glbTypedAccessor{info: GLBAccessorInfo{Count: a.Count, ComponentBytes: c, Components: cols * rows, ElementBytes: c * cols * rows, ComponentType: a.ComponentType, Type: a.Type, Normalized: a.Normalized}, off: -1, columns: cols, columnBytes: c * rows}
+		z.columnStride = z.columnBytes
+		if cols > 1 {
+			z.columnStride = (z.columnStride + 3) &^ 3
+		}
+		z.tail = (cols-1)*z.columnStride + z.columnBytes
+		z.physical = cols * z.columnStride
+		z.info.Stride = z.physical
+		if len(doc.ExtensionsRequired) != 0 || len(a.Extensions) != 0 {
+			z.info.Opaque = true
+			view.accessors = append(view.accessors, z)
+			continue
+		}
+		if a.BufferView != nil {
+			q, ok, e := buffer(*a.BufferView)
+			if e != nil {
+				return nil, e
+			}
+			if !ok {
+				z.info.Opaque = true
+				view.accessors = append(view.accessors, z)
+				continue
+			}
+			if q.ByteStride != nil {
+				z.info.Stride = *q.ByteStride
+				if z.info.Stride < 4 || z.info.Stride > 252 || z.info.Stride%4 != 0 {
+					return fail("explicit stride")
+				}
+			}
+			if q.Target != nil && *q.Target == 34962 && (a.ByteOffset%4 != 0 || z.info.Stride%4 != 0) {
+				return fail("vertex alignment")
+			}
+			if z.info.Stride < z.physical || z.info.Stride%c != 0 || a.ByteOffset%c != 0 || (q.ByteOffset+a.ByteOffset)%c != 0 || cols > 1 && (q.ByteOffset+a.ByteOffset)%4 != 0 || !glbGridFits(q.ByteLength, a.ByteOffset, a.Count, z.info.Stride, z.tail) {
+				return fail("accessor alignment or bounds")
+			}
+			z.off = binOff + q.ByteOffset + a.ByteOffset
+		} else if a.Sparse == nil {
+			z.info.Opaque = true
+			view.accessors = append(view.accessors, z)
+			continue
+		} else if a.ByteOffset != 0 {
+			return fail("virtual accessor offset")
+		}
+		if q := a.Sparse; q != nil {
+			if len(q.Extensions) != 0 {
+				z.info.Opaque = true
+				view.accessors = append(view.accessors, z)
+				continue
+			}
+			if q.Count <= 0 || q.Count > a.Count || q.Count > int64(l.SparseEntries-usedSparse) {
+				return fail("sparse count")
+			}
+			if q.Indices.BufferView == nil || q.Values.BufferView == nil {
+				return fail("sparse buffer view required")
+			}
+			x, ok, e := buffer(*q.Indices.BufferView)
+			if e != nil {
+				return nil, e
+			}
+			y, ok2, e := buffer(*q.Values.BufferView)
+			if e != nil {
+				return nil, e
+			}
+			if !ok || !ok2 {
+				z.info.Opaque = true
+				view.accessors = append(view.accessors, z)
+				continue
+			}
+			iw := glbComponentWidth(q.Indices.ComponentType)
+			if q.Indices.ComponentType != 5121 && q.Indices.ComponentType != 5123 && q.Indices.ComponentType != 5125 || x.ByteStride != nil || x.Target != nil || y.ByteStride != nil || y.Target != nil {
+				return fail("sparse view type")
+			}
+			io, vo := q.Indices.ByteOffset, q.Values.ByteOffset
+			if !glbGridFits(x.ByteLength, io, q.Count, iw, iw) || !glbGridFits(y.ByteLength, vo, q.Count, z.physical, z.tail) || (x.ByteOffset+io)%iw != 0 || (y.ByteOffset+vo)%c != 0 || cols > 1 && (y.ByteOffset+vo)%4 != 0 {
+				return fail("sparse alignment or extent")
+			}
+			z.indices = make([]uint32, int(q.Count))
+			var prev uint32
+			scratch := make([]byte, int(min(q.Count, 4096)*iw))
+			for pos := 0; pos < len(z.indices); {
+				if e = ctx.Err(); e != nil {
+					return nil, e
+				}
+				nrows := min(4096, len(z.indices)-pos)
+				data := scratch[:int64(nrows)*iw]
+				if e = glbExactRead(f, data, binOff+x.ByteOffset+io+int64(pos)*iw); e != nil {
+					return nil, e
+				}
+				for j := 0; j < nrows; j++ {
+					temp := data[int64(j)*iw : int64(j+1)*iw]
+					var n uint32
+					switch iw {
+					case 1:
+						n = uint32(temp[0])
+					case 2:
+						n = uint32(binary.LittleEndian.Uint16(temp))
+					case 4:
+						n = binary.LittleEndian.Uint32(temp)
+					}
+					if int64(n) >= a.Count || (pos+j) > 0 && n <= prev {
+						return fail("sparse index ordering")
+					}
+					z.indices[pos+j] = n
+					prev = n
+				}
+				pos += nrows
+			}
+			z.sparseOff = binOff + y.ByteOffset + vo
+			z.info.Sparse = len(z.indices)
+			usedSparse += len(z.indices)
+		}
+		view.accessors = append(view.accessors, z)
+	}
+	return view, nil
+}
+func (v *GLBAccessorView) Accessors() int { return len(v.accessors) }
+func (v *GLBAccessorView) Info(i int) (GLBAccessorInfo, error) {
+	if i < 0 || i >= len(v.accessors) {
+		return GLBAccessorInfo{}, fmt.Errorf("GLB: accessor index")
+	}
+	return v.accessors[i].info, nil
+}
+func (v *GLBAccessorView) grid(ctx context.Context, a glbTypedAccessor, off, stride, count int64, out []byte) error {
+	if count == 0 {
+		return nil
+	}
+	maxRows := max(int64(1), (65536-a.tail)/stride+1)
+	buf := make([]byte, min(count, maxRows)*stride-stride+a.tail)
+	for count > 0 {
+		if e := ctx.Err(); e != nil {
+			return e
+		}
+		n := min(count, maxRows)
+		p := buf[:(n-1)*stride+a.tail]
+		if e := glbExactRead(v.reader, p, off); e != nil {
+			return e
+		}
+		for i := int64(0); i < n; i++ {
+			for j := int64(0); j < a.columns; j++ {
+				k := i*stride + j*a.columnStride
+				copy(out, p[k:k+a.columnBytes])
+				out = out[a.columnBytes:]
+			}
+		}
+		count -= n
+		off += n * stride
+	}
+	return nil
+}
+
+// ReadElements returns tightly packed exact scalar bytes, in accessor column
+// order. Padding and unrelated interleaved attributes are never exposed.
+func (v *GLBAccessorView) ReadElements(ctx context.Context, i int, start, count int64) ([]byte, error) {
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	if v.closed || i < 0 || i >= len(v.accessors) {
+		return nil, fmt.Errorf("GLB: closed or accessor index")
+	}
+	a := v.accessors[i]
+	if a.info.Opaque || start < 0 || count < 0 || start > a.info.Count || count > a.info.Count-start || count > v.lim.ReadBytes/a.info.ElementBytes {
+		return nil, fmt.Errorf("GLB: selection bounds or opaque accessor")
+	}
+	dst := make([]byte, count*a.info.ElementBytes)
+	if count == 0 {
+		return dst, nil
+	}
+	if a.off >= 0 {
+		if e := v.grid(ctx, a, a.off+start*a.info.Stride, a.info.Stride, count, dst); e != nil {
+			return nil, e
+		}
+	}
+	lo := sort.Search(len(a.indices), func(i int) bool { return int64(a.indices[i]) >= start })
+	hi := sort.Search(len(a.indices), func(i int) bool { return int64(a.indices[i]) >= start+count })
+	if hi > lo {
+		d := make([]byte, int64(hi-lo)*a.info.ElementBytes)
+		if e := v.grid(ctx, a, a.sparseOff+int64(lo)*a.physical, a.physical, int64(hi-lo), d); e != nil {
+			return nil, e
+		}
+		for i := lo; i < hi; i++ {
+			off := (int64(a.indices[i]) - start) * a.info.ElementBytes
+			from := int64(i-lo) * a.info.ElementBytes
+			copy(dst[off:off+a.info.ElementBytes], d[from:from+a.info.ElementBytes])
+		}
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	return dst, nil
+}
+func (v *GLBAccessorView) Close() error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.closed {
+		return nil
+	}
+	v.closed = true
+	return v.tree.Close()
+}

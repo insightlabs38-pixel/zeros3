@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeGLBAccessor4148
+    regression_test.go:199: actual/control GLB Box--Box.glb accessors=3 exact full projection bytes=648 openAndSelectedNS=686305
+    regression_test.go:199: actual/control GLB BoxInterleaved--BoxInterleaved.glb accessors=3 exact full projection bytes=648 openAndSelectedNS=168083
+    regression_test.go:199: actual/control GLB BrainStem--BrainStem.glb accessors=372 exact full projection bytes=3105104 openAndSelectedNS=19863296
+    regression_test.go:199: actual/control GLB CesiumMan--CesiumMan.glb accessors=83 exact full projection bytes=252664 openAndSelectedNS=3267346
+    regression_test.go:199: actual/control GLB DamagedHelmet--DamagedHelmet.glb accessors=4 exact full projection bytes=558504 openAndSelectedNS=5639782
+    regression_test.go:199: actual/control GLB Fox--Fox.glb accessors=71 exact full projection bytes=119904 openAndSelectedNS=1921357
+    regression_test.go:199: actual/control GLB MorphPrimitivesTest--MorphPrimitivesTest.glb accessors=10 exact full projection bytes=1512 openAndSelectedNS=391971
+    regression_test.go:199: actual/control GLB RiggedFigure--RiggedFigure.glb accessors=82 exact full projection bytes=22184 openAndSelectedNS=2301530
+    regression_test.go:199: actual/control GLB matrix-pad-control.glb accessors=1 exact full projection bytes=36 openAndSelectedNS=87362
+    regression_test.go:199: actual/control GLB sparse-source-derived.glb accessors=2 exact full projection bytes=240 openAndSelectedNS=227533
+    regression_test.go:209: actual 8 GLB plus 2 explicit derived/padding controls, 631 accessors, 20192 exact selected, 4061444 full projected bytes
+--- PASS: TestBacklogNativeGLBAccessor4148 (0.09s)
+=== RUN   TestBacklogNativeGLBSparseScale4148
+    regression_test.go:321: controlled virtual sparse accessor 1073741824 scalar elements, 4294967296 logical bytes, 384 actual GLB source bytes, three exact values and zero ranges
+--- PASS: TestBacklogNativeGLBSparseScale4148 (0.00s)
+PASS
+ok  	command-line-arguments	0.094s
