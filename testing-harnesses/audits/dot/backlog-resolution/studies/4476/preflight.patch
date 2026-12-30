@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342244,21 +342244,17 @@
+ func hdf5ModernChecked(b []byte)bool{return len(b)>=4&&hdf5ModernChecksum(b[:len(b)-4])==binary.LittleEndian.Uint32(b[len(b)-4:])}
+ func hdf5ModernU(b []byte)uint64{var v uint64;for i:=len(b)-1;i>=0;i--{v=v<<8|uint64(b[i])};return v}
+ func(h *hdf5LegacyReader) modernMessages(off int64)(map[byte][]byte,error){
+- fail:=func()(map[byte][]byte,error){return nil,fmt.Errorf("HDF5 modern: object header")}
+- b,e:=h.readAt(off,6);if e!=nil{return nil,e};if string(b[:4])!="OHDR"||b[4]!=2||b[5]&0xc0!=0{return fail()};flags:=b[5];prefix:=int64(6);if flags&32!=0{prefix+=16};if flags&16!=0{prefix+=4};n:=int64(1)<<uint(flags&3);z,e:=h.readAt(off,prefix+n);if e!=nil{return nil,e};size:=hdf5ModernU(z[prefix:]);if size>math.MaxInt64||uint64(prefix+n+4)>uint64(math.MaxInt64)-size{return fail()};all,e:=h.readAt(off,prefix+n+int64(size)+4);if e!=nil{return nil,e};if !hdf5ModernChecked(all){return fail()};m:=all[prefix+n:len(all)-4];out:=make(map[byte][]byte);pos:=0;hdr:=4;if flags&4!=0{hdr=6}
+- for len(m)-pos>=4{if len(m)-pos<hdr{return fail()};ty:=m[pos];sz:=int(binary.LittleEndian.Uint16(m[pos+1:]));if sz>len(m)-pos-hdr||ty==16{return fail()};if ty!=0{if _,exists:=out[ty];exists{return fail()};out[ty]=m[pos+hdr:pos+hdr+sz]};pos+=hdr+sz}
+- for _,x:=range m[pos:]{if x!=0{return fail()}};return out,nil
++ multi,e:=h.modernMessagesMulti(off);if e!=nil{return nil,e};out:=make(map[byte][]byte,len(multi));for k,v:=range multi{if len(v)!=1{return nil,fmt.Errorf("HDF5 modern: duplicate dataset message")};out[k]=v[0]};return out,nil
+ }
+ // BuildHDF5ModernPhysicalDirectory qualifies zero-base v2/v3 superblocks,
+ // compact v2 object headers and v4 single, implicit and paged/nonpaged fixed
+ // array indexes. Only exact single SZIP or unfiltered profiles in this pass.
+ func BuildHDF5ModernPhysicalDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,name string,maxFile,maxMeta,maxChunkBytes,maxLogical int64,maxPages,maxChunks int)(*HDF5ModernDirectory,error){
+  fail:=func(s string)(*HDF5ModernDirectory,error){return nil,fmt.Errorf("HDF5 modern: %s",s)}
+- if size<48||size>maxFile||maxMeta<0||maxChunkBytes<=0||maxLogical<=0||maxPages<=0||maxChunks<=0||name==""||strings.Contains(name,"/")||expected==([32]byte{}){return fail("profile or budget")};actual,e:=hdf5LegacyDigest(ctx,r,0,size);if e!=nil{return nil,e};if actual!=expected{return fail("source proof")}
+- h:=hdf5LegacyReader{ctx:ctx,r:r,size:size,budget:maxMeta};b,e:=h.readAt(0,48);if e!=nil{return nil,e};u:=binary.LittleEndian.Uint64
++ if size<48||size>maxFile||maxMeta<0||maxChunkBytes<=0||maxLogical<=0||maxPages<=0||maxChunks<=0||name==""||expected==([32]byte{}){return fail("profile or budget")};actual,e:=hdf5LegacyDigest(ctx,r,0,size);if e!=nil{return nil,e};if actual!=expected{return fail("source proof")}
++ h:=hdf5LegacyReader{ctx:ctx,r:r,size:size,budget:maxMeta,maxNodes:maxPages};b,e:=h.readAt(0,48);if e!=nil{return nil,e};u:=binary.LittleEndian.Uint64
+  if !bytes.Equal(b[:8],[]byte{137,72,68,70,13,10,26,10})||(b[8]!=2&&b[8]!=3)||b[9]!=8||b[10]!=8||u(b[12:])!=0||u(b[28:])!=uint64(size)||u(b[36:])>math.MaxInt64||!hdf5ModernChecked(b){return fail("superblock")}
+- root:=int64(u(b[36:]));rm,e:=h.modernMessages(root);if e!=nil{return nil,e};link:=rm[6];if len(link)<11||link[0]!=1||link[1]!=0||len(link)!=3+int(link[2])+8||string(link[3:3+int(link[2])])!=name||u(link[3+int(link[2]):])>math.MaxInt64{return fail("root compact link")}
+- ds:=int64(u(link[3+int(link[2]):]));m,e:=h.modernMessages(ds);if e!=nil{return nil,e};d,l,dt:=m[1],m[8],m[3];if len(d)<4||d[0]!=2||d[1]<1||d[1]>32||d[3]!=1||len(l)<6||l[0]!=4||l[1]!=2||l[3]!=d[1]+1||l[4]<1||l[4]>8||len(dt)<8{return fail("layout profile")}
++ root:=int64(u(b[36:]));ds,e:=h.modernResolvePath(root,name);if e!=nil{return nil,e};m,e:=h.modernMessages(ds);if e!=nil{return nil,e};d,l,dt:=m[1],m[8],m[3];if len(d)<4||d[0]!=2||d[1]<1||d[1]>32||d[3]!=1||len(l)<6||l[0]!=4||l[1]!=2||l[3]!=d[1]+1||l[4]<1||l[4]>8||len(dt)<8{return fail("layout profile")}
+  rank:=int(d[1]);n:=int(l[4]);if len(d)<4+8*rank||len(l)<6+(rank+1)*n{return fail("layout extent")};idx:=l[5+(rank+1)*n];shape,maxshape,chunk,grid:=make([]uint64,rank),make([]uint64,rank),make([]uint64,rank),make([]uint64,rank);logical,raw:=uint64(1),uint64(1)
+  for i:=0;i<rank;i++{shape[i]=u(d[4+8*i:]);maxshape[i]=shape[i];if d[2]&1!=0{if len(d)<4+16*rank{return fail("max shape")};maxshape[i]=u(d[4+8*rank+8*i:])};chunk[i]=hdf5ModernU(l[5+n*i:5+n*(i+1)]);if shape[i]==0||idx!=4&&idx!=5&&shape[i]!=maxshape[i]||(idx==4||idx==5)&&shape[i]>maxshape[i]||chunk[i]==0||chunk[i]>uint64(maxChunkBytes)/raw{return fail("fixed shape or chunk budget")};raw*=chunk[i];grid[i]=1+(shape[i]-1)/chunk[i];if grid[i]>uint64(maxLogical)/logical{return fail("logical chunk budget")};logical*=grid[i]}
+  elem:=hdf5ModernU(l[5+n*rank:5+n*(rank+1)]);if elem==0||elem>math.MaxUint32||uint64(binary.LittleEndian.Uint32(dt[4:]))!=elem||elem>uint64(maxChunkBytes)/raw{return fail("element geometry")};raw*=elem
+@@ -342353,3 +342349,63 @@
+  }
+  if secSeen!=expectedSec||dataSeen!=expectedData{return fail("allocated block cardinality")};return nodes,pages,meta,nil
+ }
++
++// Compact group messages may repeat links and may use checksummed v2
++// continuation chunks. Dataset messages remain in the unique wrapper.
++func(h *hdf5LegacyReader) modernMessagesMulti(off int64)(map[byte][][]byte,error){
++ fail:=func()(map[byte][][]byte,error){return nil,fmt.Errorf("HDF5 modern: object header or continuation")}
++ b,e:=h.readAt(off,6);if e!=nil{return nil,e};if string(b[:4])!="OHDR"||b[4]!=2||b[5]&0xc0!=0{return fail()};flags:=b[5];prefix:=int64(6);if flags&32!=0{prefix+=16};if flags&16!=0{prefix+=4};n:=int64(1)<<uint(flags&3);z,e:=h.readAt(off,prefix+n);if e!=nil{return nil,e};size:=hdf5ModernU(z[prefix:]);if size>math.MaxInt64||uint64(prefix+n+4)>uint64(math.MaxInt64)-size{return fail()};all,e:=h.readAt(off,prefix+n+int64(size)+4);if e!=nil{return nil,e};if !hdf5ModernChecked(all){return fail()}
++ pending:=[][]byte{all[prefix+n:len(all)-4]};seen:=map[int64]bool{off:true};out:=make(map[byte][][]byte);hdr:=4;if flags&4!=0{hdr=6}
++ for len(pending)>0{if e:=h.ctx.Err();e!=nil{return nil,e};m:=pending[0];pending=pending[1:];pos:=0
++  for len(m)-pos>=4{if len(m)-pos<hdr{return fail()};ty:=m[pos];sz:=int(binary.LittleEndian.Uint16(m[pos+1:]));fl:=m[pos+3];if sz>len(m)-pos-hdr||fl&2!=0{return fail()};v:=m[pos+hdr:pos+hdr+sz]
++   if ty==16{if len(v)!=16{return fail()};a,n:=binary.LittleEndian.Uint64(v),binary.LittleEndian.Uint64(v[8:]);if a>math.MaxInt64||n<8||n>math.MaxInt64||seen[int64(a)]||len(seen)>=h.maxNodes{return fail()};seen[int64(a)]=true;z,e:=h.readAt(int64(a),int64(n));if e!=nil{return nil,e};if string(z[:4])!="OCHK"||!hdf5ModernChecked(z){return fail()};pending=append(pending,z[4:len(z)-4])
++   }else if ty!=0{out[ty]=append(out[ty],v)}
++   pos+=hdr+sz
++  }
++  for _,x:=range m[pos:]{if x!=0{return fail()}}
++ }
++ return out,nil
++}
++type hdf5ModernLink struct{name string;kind byte;address int64;order uint64;hasOrder bool}
++func hdf5ModernParseLink(v []byte)(hdf5ModernLink,error){
++ var r hdf5ModernLink;fail:=func()(hdf5ModernLink,error){return hdf5ModernLink{},fmt.Errorf("HDF5 modern: link syntax")}
++ if len(v)<3||v[0]!=1||v[1]&0xe0!=0{return fail()};fl:=v[1];n:=int(1)<<uint(fl&3);at:=2
++ if fl&8!=0{if at>=len(v){return fail()};r.kind=v[at];at++}
++ if fl&4!=0{if len(v)-at<8{return fail()};r.order=binary.LittleEndian.Uint64(v[at:]);r.hasOrder=true;at+=8}
++ if fl&16!=0{if at>=len(v)||v[at]>1{return fail()};at++}
++ if n>len(v)-at{return fail()};sz:=hdf5ModernU(v[at:at+n]);at+=n;if sz==0||sz>uint64(len(v)-at){return fail()};r.name=string(v[at:at+int(sz)]);at+=int(sz)
++ if r.kind==0{if len(v)-at!=8||binary.LittleEndian.Uint64(v[at:])>math.MaxInt64{return fail()};r.address=int64(binary.LittleEndian.Uint64(v[at:]))}else if r.kind==1{if len(v)-at<2||int(binary.LittleEndian.Uint16(v[at:]))!=len(v)-at-2{return fail()}}else{return fail()};return r,nil
++}
++func(h *hdf5LegacyReader) modernDenseLookup(heap,tree,creation int64,name string)(hdf5ModernLink,error){
++ fail:=func(s string)(hdf5ModernLink,error){return hdf5ModernLink{},fmt.Errorf("HDF5 modern dense group: %s",s)};u:=binary.LittleEndian.Uint64
++ b,e:=h.readAt(heap,146);if e!=nil{return hdf5ModernLink{},e};if string(b[:4])!="FRHP"||b[4]!=0||binary.LittleEndian.Uint16(b[7:])!=0||b[9]!=2||!hdf5ModernChecked(b){return fail("managed heap header")}
++ idlen:=int(binary.LittleEndian.Uint16(b[5:]));managed:=uint64(binary.LittleEndian.Uint32(b[10:]));w:=uint64(binary.LittleEndian.Uint16(b[110:]));bs,mx:=u(b[112:]),u(b[120:]);bits:=int(binary.LittleEndian.Uint16(b[128:]));root:=u(b[132:]);rows:=uint64(binary.LittleEndian.Uint16(b[140:]));offn:=(bits+7)/8;ln:=idlen-1-offn
++ if bits<1||bits>64||ln<1||ln>8||w==0||w&(w-1)!=0||bs==0||bs&(bs-1)!=0||mx<bs||mx&(mx-1)!=0||root>math.MaxInt64||managed==0{return fail("heap geometry")}
++ directRows:=uint64(2);for x:=bs;x<mx;x<<=1{directRows++};if rows>directRows{return fail("indirect heap level")}
++ type block struct{logical,size,physical uint64};var blocks []block
++ if rows==0{blocks=append(blocks,block{0,bs,root})}else{
++  if rows>uint64(h.maxNodes)||w>uint64(h.maxNodes)/rows{return fail("heap node budget")};prefix:=int64(13+offn);z,e:=h.readAt(int64(root),prefix+int64(rows*w)*8+4);if e!=nil{return hdf5ModernLink{},e};if string(z[:4])!="FHIB"||z[4]!=0||u(z[5:])!=uint64(heap)||hdf5ModernU(z[13:13+offn])!=0||!hdf5ModernChecked(z){return fail("indirect block proof")}
++  logical:=uint64(0);for i:=uint64(0);i<rows;i++{s:=bs;if i>0{s<<=uint(i-1)};if s==0||w>(math.MaxUint64-logical)/s{return fail("heap table extent")};for j:=uint64(0);j<w;j++{a:=u(z[prefix+int64(i*w+j)*8:]);if a!=math.MaxUint64{blocks=append(blocks,block{logical+j*s,s,a})}};logical+=w*s}
++ }
++ // This pass qualifies the depth-zero name/creation-order index. The
++ // physical heap payload is read only for matching hash candidates.
++ index:=func(a int64,typ byte,extra int)([][]byte,error){q,e:=h.readAt(a,38);if e!=nil{return nil,e};if string(q[:4])!="BTHD"||q[4]!=0||q[5]!=typ||!hdf5ModernChecked(q)||binary.LittleEndian.Uint16(q[12:])!=0{return nil,fmt.Errorf("HDF5 modern dense group: index header")};nodeSize:=uint64(binary.LittleEndian.Uint32(q[6:]));recsz:=int(binary.LittleEndian.Uint16(q[10:]));root:=u(q[16:]);n:=int(binary.LittleEndian.Uint16(q[24:]));if recsz!=idlen+extra||root>math.MaxInt64||n<=0||uint64(n)!=u(q[26:])||uint64(10+n*recsz)>nodeSize{return nil,fmt.Errorf("HDF5 modern dense group: index geometry")};z,e:=h.readAt(int64(root),int64(10+n*recsz));if e!=nil{return nil,e};if string(z[:4])!="BTLF"||z[4]!=0||z[5]!=typ||!hdf5ModernChecked(z){return nil,fmt.Errorf("HDF5 modern dense group: index leaf")};rr:=make([][]byte,n);for i:=range rr{rr[i]=z[6+i*recsz:6+(i+1)*recsz]};return rr,nil}
++ rec,e:=index(tree,5,4);if e!=nil{return hdf5ModernLink{},e};want:=hdf5ModernChecksum([]byte(name));var found hdf5ModernLink;var chosen []byte;loaded:=make(map[uint64][]byte)
++ for _,v:=range rec{if binary.LittleEndian.Uint32(v)!=want{continue};id:=v[4:];if id[0]!=0{return fail("non-managed heap ID")};ho:=hdf5ModernU(id[1:1+offn]);sz:=hdf5ModernU(id[1+offn:]);if sz==0||sz>managed{return fail("managed object extent")};matches:=0;var data []byte
++  for _,q:=range blocks{prefix:=uint64(17+offn);if ho<q.logical||ho-q.logical<prefix||ho-q.logical>q.size||sz>q.size-(ho-q.logical){continue};matches++;d:=loaded[q.physical];if d==nil{if q.physical>math.MaxInt64||q.size>math.MaxInt64{return fail("heap block extent")};d,e=h.readAt(int64(q.physical),int64(q.size));if e!=nil{return hdf5ModernLink{},e};if uint64(len(d))<prefix||string(d[:4])!="FHDB"||d[4]!=0||u(d[5:])!=uint64(heap)||hdf5ModernU(d[13:13+offn])!=q.logical{return fail("direct block identity")};cs:=13+offn;proof:=binary.LittleEndian.Uint32(d[cs:]);for j:=0;j<4;j++{d[cs+j]=0};if hdf5ModernChecksum(d)!=proof{return fail("direct block checksum")};loaded[q.physical]=d};off:=ho-q.logical;data=d[off:off+sz]}
++  if matches!=1{return fail("managed block resolution")};l,e:=hdf5ModernParseLink(data);if e!=nil{return hdf5ModernLink{},e};if hdf5ModernChecksum([]byte(l.name))!=want{return fail("name hash")};if l.name==name{if chosen!=nil{return fail("duplicate target")};found=l;chosen=id}
++ }
++ if chosen==nil{return fail("target absent")}
++ if creation>=0{r,e:=index(creation,6,8);if e!=nil{return hdf5ModernLink{},e};count:=0;for _,v:=range r{if bytes.Equal(v[8:],chosen){if !found.hasOrder||u(v)!=found.order{return fail("creation order binding")};count++}};if count!=1{return fail("creation index membership")}}
++ return found,nil
++}
++// Resolve only hard links within the verified source file. Soft/external
++// targets are not guessed, opened, or followed by this physical parser.
++func(h *hdf5LegacyReader) modernResolvePath(root int64,path string)(int64,error){
++ fail:=func()(int64,error){return 0,fmt.Errorf("HDF5 modern: hard-link path")};parts:=strings.Split(path,"/");if len(parts)==0||len(parts)>h.maxNodes{return fail()};at:=root;seen:=make(map[int64]bool)
++ for _,part:=range parts{if part==""||part=="."||part==".."||seen[at]{return fail()};seen[at]=true;m,e:=h.modernMessagesMulti(at);if e!=nil{return 0,e};if len(m[2])!=1{return fail()};info:=m[2][0];if len(info)<18||info[0]!=0||info[1]&^byte(3)!=0{return fail()};fl:=info[1];p:=2;if fl&1!=0{p+=8};need:=p+16;if fl&2!=0{need+=8};if len(info)!=need{return fail()};heap,tree:=binary.LittleEndian.Uint64(info[p:]),binary.LittleEndian.Uint64(info[p+8:]);var l hdf5ModernLink;found:=false
++  if heap==math.MaxUint64{if tree!=math.MaxUint64{return fail()};for _,v:=range m[6]{x,e:=hdf5ModernParseLink(v);if e!=nil{return 0,e};if x.name==part{if found{return fail()};l=x;found=true}}}else{if heap>math.MaxInt64||tree>math.MaxInt64||len(m[6])!=0{return fail()};creation:=int64(-1);if fl&2!=0{a:=binary.LittleEndian.Uint64(info[p+16:]);if a>math.MaxInt64{return fail()};creation=int64(a)};l,e=h.modernDenseLookup(int64(heap),int64(tree),creation,part);if e!=nil{return 0,e};found=true}
++  if !found||l.kind!=0{return fail()};at=l.address
++ }
++ return at,nil
++}

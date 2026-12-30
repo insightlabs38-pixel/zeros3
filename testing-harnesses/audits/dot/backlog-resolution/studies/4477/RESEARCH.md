@@ -1,0 +1,2 @@
+# Actual large modern dense group name-index and heap producer
+Two external modern HDF5 files, 512 and4096 hard aliases plus4 targets each,4616 total actual links. Every HDF5 logical alias read verifies original target value identity and physical chunk extent; external name-sorted and creation-order indexes independently enumerated exact full name sequences. Larger file includes long and UTF-8 names, name and creation B-tree depth2 and nested indirect fractal heap, not synthetic standalone trees. Exact complete file replay.

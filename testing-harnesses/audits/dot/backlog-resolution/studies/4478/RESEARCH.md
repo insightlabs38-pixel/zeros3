@@ -1,0 +1,2 @@
+# Independent actual multilevel dense HDF5 namespace reference
+4616 exact links across two actual files, name/creation-order sequences and each alias's unique actual target object identity independently proved from source. 512-alias file name/creation trees depth1 (14/17 nodes),18 direct heap blocks/1 indirect; 4096-alias file depth2 (110/128 nodes),142 direct heap blocks/5 indirect. All used name and creation records, checksummed headers/used nodes, heap block geometry and managed link identity validated. No generalized arbitrary huge/tiny/filtered heap support.
