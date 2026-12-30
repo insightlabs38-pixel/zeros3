@@ -1,0 +1,45 @@
+// APFSSingleLeafDirectory is a scoped immutable logical view of a verified
+// single-leaf unencrypted APFS file system. Resource forks and inline xattrs
+// are separate values; link targets are retained but never dereferenced.
+type APFSDataPage struct{Logical,Offset,Bytes int64;SHA [32]byte}
+type APFSValueReceipt struct{Size int64;SHA [32]byte;Pages []APFSDataPage;Embedded bool;Inline []byte}
+type APFSXattrReceipt struct{Name string;Flags uint16;Value APFSValueReceipt}
+type APFSFileReceipt struct{Path string;Inode,Parent,Private uint64;Mode uint16;Value *APFSValueReceipt;Xattrs []APFSXattrReceipt}
+type APFSSingleLeafDirectory struct{Physical *APFSCheckpointDirectory;Rows []APFSFileReceipt;MetadataBytes,LogicalBytes int64;RecordCount,PageCount int}
+type apfsLeafInode struct{parent,private uint64;mode uint16;size int64}
+type apfsLeafDrec struct{parent,child uint64;name string}
+type apfsLeafExtent struct{logical,offset,bytes int64}
+type apfsLeafXattr struct{name string;flags uint16;data []byte}
+func BuildAPFSSingleLeafDirectory(ctx context.Context,r io.ReaderAt,d *APFSCheckpointDirectory,maxMeta,maxLogical,pageBytes int64,maxEntries,maxRows,maxPages,maxDepth int)(*APFSSingleLeafDirectory,error){
+ fail:=func(s string)(*APFSSingleLeafDirectory,error){return nil,fmt.Errorf("APFS single leaf: %s",s)}
+ if d==nil||d.SourceSHA==([32]byte{})||d.BlockBytes<4096||d.BlockBytes>65536||maxMeta<0||maxLogical<0||pageBytes<=0||pageBytes>int64(math.MaxInt)||maxEntries<=0||maxRows<=0||maxPages<=0||maxDepth<0{return fail("profile or budget")};a:=&apfsPhysicalReader{ctx:ctx,r:r,size:d.SourceBytes,block:d.BlockBytes,budget:maxMeta};z,e:=a.blockAt(d.FSBlock);if e!=nil{return nil,e};u:=binary.LittleEndian.Uint64;u32:=binary.LittleEndian.Uint32;u16:=binary.LittleEndian.Uint16;if sha256.Sum256(z)!=d.FSSHA||u(z[8:])!=d.FSOID||u32(z[28:])!=14{return fail("root proof")};items,e:=apfsLeaf(z,false,maxEntries);if e!=nil{return nil,e}
+ inodes:=map[uint64]apfsLeafInode{};drecs:=map[uint64][]apfsLeafDrec{};extents:=map[uint64][]apfsLeafExtent{};xattrs:=map[uint64][]apfsLeafXattr{}
+ for _,p:=range items{if e:=ctx.Err();e!=nil{return nil,e};k,v:=p[0],p[1];if len(k)<8{return fail("file system key")};h:=u(k);kind,oid:=h>>60,h&((1<<60)-1)
+  switch kind{
+  case 3:if len(k)!=8||len(v)<92{return fail("inode value")};if _,ok:=inodes[oid];ok{return fail("duplicate inode")};x:=apfsLeafInode{parent:u(v),private:u(v[8:]),mode:u16(v[80:])};if len(v)>92{if len(v)<96{return fail("inode extended fields")};n,used:=int(u16(v[92:])),int(u16(v[94:]));if n>(len(v)-96)/4{return fail("inode extended table")};at:=96+4*n;start:=at;found:=false
+    for j:=0;j<n;j++{p:=v[96+4*j:];sz:=int(u16(p[2:]));pad:=(sz+7)&^7;if pad>len(v)-at{return fail("inode field extent")};if p[0]==8{if found||sz!=40||u(v[at:])>math.MaxInt64{return fail("data stream field")};x.size=int64(u(v[at:]));found=true};at+=pad};if at-start!=used{return fail("inode extended size")}};inodes[oid]=x
+  case 9:if len(k)<13||len(v)<18{return fail("directory record")};n:=int(u32(k[8:])&1023);if n<=1||len(k)!=12+n||k[len(k)-1]!=0||!utf8.Valid(k[12:len(k)-1]){return fail("directory name")};name:=string(k[12:len(k)-1]);if strings.ContainsAny(name,"/\x00")||name=="."||name==".."{return fail("directory component")};drecs[oid]=append(drecs[oid],apfsLeafDrec{oid,u(v),name})
+  case 8:if len(k)!=16||len(v)!=24{return fail("file extent record")};logical,length,block:=u(k[8:]),u(v),u(v[8:]);if length>>56!=0||u(v[16:])!=0||logical>math.MaxInt64||block>=d.BlockCount{return fail("uncompressed local extent")};length&=(1<<56)-1;if length==0||length>math.MaxInt64||uint64(d.SourceBytes)-block*uint64(d.BlockBytes)<length{return fail("physical extent")};extents[oid]=append(extents[oid],apfsLeafExtent{int64(logical),int64(block)*d.BlockBytes,int64(length)})
+  case 4:if len(k)<11||len(v)<4{return fail("extended attribute")};n:=int(u16(k[8:]));if n<=1||len(k)!=10+n||k[len(k)-1]!=0||!utf8.Valid(k[10:len(k)-1])||len(v)!=4+int(u16(v[2:])){return fail("extended attribute extent")};name:=string(k[10:len(k)-1]);flags:=u16(v);if flags&3!=1&&flags&3!=2{return fail("extended attribute storage")};xattrs[oid]=append(xattrs[oid],apfsLeafXattr{name,flags,v[4:]})
+  }
+ }
+ out:=&APFSSingleLeafDirectory{Physical:d,MetadataBytes:a.read,RecordCount:len(items)};addValue:=func(private uint64,size int64,embedded []byte,isEmbedded bool)(APFSValueReceipt,error){var result APFSValueReceipt;if size<0||size>maxLogical-out.LogicalBytes{return result,fmt.Errorf("APFS single leaf: logical value budget")};out.LogicalBytes+=size;result.Size=size;result.Embedded=isEmbedded;h:=sha256.New();if isEmbedded{if int64(len(embedded))!=size{return result,fmt.Errorf("APFS single leaf: inline extent")};result.Inline=append([]byte(nil),embedded...);result.SHA=sha256.Sum256(embedded);return result,nil}
+  list:=append([]apfsLeafExtent(nil),extents[private]...);sort.Slice(list,func(i,j int)bool{return list[i].logical<list[j].logical});var covered int64
+  for _,x:=range list{if x.logical!=covered||x.logical>size{return result,fmt.Errorf("APFS single leaf: incomplete or unsupported sparse stream")};take:=min(x.bytes,size-covered);if take<=0{return result,fmt.Errorf("APFS single leaf: extra extent")};for at:=int64(0);at<take;{if out.PageCount>=maxPages{return result,fmt.Errorf("APFS single leaf: page budget")};n:=min(pageBytes,take-at);ar:=&apfsPhysicalReader{ctx:ctx,r:r,size:d.SourceBytes,budget:n};v,e:=ar.readAt(x.offset+at,n);if e!=nil{return result,e};h.Write(v);result.Pages=append(result.Pages,APFSDataPage{x.logical+at,x.offset+at,n,sha256.Sum256(v)});out.PageCount++;at+=n};covered+=take};if covered!=size{return result,fmt.Errorf("APFS single leaf: data coverage")};copy(result.SHA[:],h.Sum(nil));return result,nil
+ }
+ active:=map[uint64]bool{};paths:=map[string]bool{};var walk func(uint64,string,int)error
+ walk=func(oid uint64,path string,depth int)error{if e:=ctx.Err();e!=nil{return e};if depth>maxDepth||len(out.Rows)>=maxRows||paths[path]{return fmt.Errorf("APFS single leaf: directory budget or duplicate path")};paths[path]=true;x,ok:=inodes[oid];if !ok{return fmt.Errorf("APFS single leaf: missing inode")};row:=APFSFileReceipt{Path:path,Inode:oid,Parent:x.parent,Private:x.private,Mode:x.mode};mode:=x.mode&0xf000;if mode==0x8000{v,e:=addValue(x.private,x.size,nil,false);if e!=nil{return e};row.Value=&v}
+  seen:=map[string]bool{};for _,a:=range xattrs[oid]{if seen[a.name]{return fmt.Errorf("APFS single leaf: duplicate xattr")};seen[a.name]=true;var v APFSValueReceipt;var e error;if a.flags&1!=0{if len(a.data)!=48||u(a.data[8:])>math.MaxInt64{return fmt.Errorf("APFS single leaf: xattr stream")};v,e=addValue(u(a.data),int64(u(a.data[8:])),nil,false)}else{v,e=addValue(0,int64(len(a.data)),a.data,true)};if e!=nil{return e};row.Xattrs=append(row.Xattrs,APFSXattrReceipt{a.name,a.flags,v})};out.Rows=append(out.Rows,row)
+  if mode==0x4000{if active[oid]{return fmt.Errorf("APFS single leaf: repeated directory")};active[oid]=true;for _,e:=range drecs[oid]{child,ok:=inodes[e.child];if !ok||child.parent!=oid{return fmt.Errorf("APFS single leaf: directory child identity")};if err:=walk(e.child,strings.TrimSuffix(path,"/")+"/"+e.name,depth+1);err!=nil{return err}}};return nil
+ };if e=walk(2,"/",0);e!=nil{return nil,e};return out,nil
+}
+// ReadAPFSValueRange relies on a trusted captured receipt. Inline xattrs
+// are copied and verified against their stored digest; physical extents
+// verify touched original pages and charge physical/result budgets separately.
+func ReadAPFSValueRange(ctx context.Context,r io.ReaderAt,d *APFSSingleLeafDirectory,v *APFSValueReceipt,off,n,maxResult,maxRead int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("APFS value range: %s",s)}
+ if e:=ctx.Err();e!=nil{return nil,e};if d==nil||d.Physical==nil||d.Physical.SourceSHA==([32]byte{})||v==nil||off<0||n<0||off>v.Size||n>v.Size-off||n>maxResult||n>int64(math.MaxInt)||maxRead<0{return fail("range budget")};if n==0{return []byte{},nil};if v.Embedded{if int64(len(v.Inline))!=v.Size||sha256.Sum256(v.Inline)!=v.SHA{return fail("inline receipt")};return append([]byte(nil),v.Inline[off:off+n]...),nil}
+ end:=off+n;i:=sort.Search(len(v.Pages),func(i int)bool{return v.Pages[i].Logical+v.Pages[i].Bytes>off});j:=i;var cost,covered int64
+ for ;j<len(v.Pages)&&v.Pages[j].Logical<end;j++{p:=v.Pages[j];if p.Logical<0||p.Bytes<=0||p.Logical>v.Size||p.Bytes>v.Size-p.Logical||p.Offset<0||p.Offset>d.Physical.SourceBytes||p.Bytes>d.Physical.SourceBytes-p.Offset||p.Bytes>maxRead-cost{return fail("physical budget or extent")};a,z:=max(off,p.Logical),min(end,p.Logical+p.Bytes);covered+=z-a;cost+=p.Bytes};if covered!=n{return fail("selected coverage")};out:=make([]byte,n);a:=&apfsPhysicalReader{ctx:ctx,r:r,size:d.Physical.SourceBytes,budget:maxRead}
+ for ;i<j;i++{p:=v.Pages[i];b,e:=a.readAt(p.Offset,p.Bytes);if e!=nil{return nil,e};if sha256.Sum256(b)!=p.SHA{return fail("page proof")};lo,hi:=max(off,p.Logical),min(end,p.Logical+p.Bytes);copy(out[lo-off:hi-off],b[lo-p.Logical:hi-p.Logical])};return out,nil
+}

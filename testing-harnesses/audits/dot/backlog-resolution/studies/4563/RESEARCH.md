@@ -1,0 +1,2 @@
+# External actual historical APFS checkpoint selection control
+Explicit test-only virtual reader selects actual original checksum-valid checkpoint2/3/4: original ring descriptor used as bootstrap, only newer descriptor ring entries hidden from external libfsapfs reader, data bytes untouched. All controls have reproducible separate SHA and original source identity. External checkpoint2 contains only empty visible root; checkpoints3/4 have identical 11-row logical tree. No production image modification or external OS mount claim.

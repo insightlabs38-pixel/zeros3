@@ -1,0 +1,2 @@
+# Independent historical APFS physical roots
+Select exact original checkpoint XID from complete physical ring, resolve matching object-map versions on untouched original source. Actual xid2 volume90/FS89 four records/root-only; xid3 volume104/FS101 and xid4 volume107/FS101 both41 records/11 rows. Compare complete exact external control values from 4563; repeat independently exact. No nearest-generation substitution.

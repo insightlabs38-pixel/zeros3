@@ -1,0 +1,11 @@
+=== RUN   TestAPFSHistorical4565
+    regression_test.go:13: actual historical checkpoint roots=3 tree rows=23 exact values=22; xid2 empty, xid3/4 identical tree root
+--- PASS: TestAPFSHistorical4565 (0.07s)
+=== RUN   TestAPFSCheckpoint4561
+    checkpoint_test.go:15: actual checkpoint candidates=4 physical mappings=14 filesystem root block=101 original xid=4 metadata bytes=135208
+--- PASS: TestAPFSCheckpoint4561 (0.04s)
+=== RUN   TestAPFSLeafDirectory4562
+    leaf_test.go:18: actual tree rows=11 record count=41 values=11 xattrs=4 pages=7 logical=530 selected=120
+--- PASS: TestAPFSLeafDirectory4562 (0.06s)
+PASS
+ok  	command-line-arguments	0.196s

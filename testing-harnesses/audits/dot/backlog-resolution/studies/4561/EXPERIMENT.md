@@ -1,0 +1,2 @@
+# Direct DF235 native APFS complete contiguous checkpoint ring and leaf OMAP
+Exact original entire source SHA, Fletcher-64 object blocks, bounded candidate/active ring and complete mapped ephemeral objects, explicit strict latest consistent bootstrap, unencrypted volume and fixed leaf object maps. Actual four candidates14 original mapped objects, volume107/FS root101 selected at xid4, 135,208 verified metadata B. Metadata/checkpoint/mapping budgets and exact source tests; extracted0, native queued. No mounting/repair, encrypted or interior OMAP claim.

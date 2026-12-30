@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4558/reference.py", line 26, in <module>
+    v=c.get_volume(i);assert not v.is_locked();walk(v.get_root_directory(),'/')
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4558/reference.py", line 20, in walk
+    a=f.get_extended_attribute(i);row['xattrs'].append(dict(name=a.get_name(),**content(a)))
+                                                                                ^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4558/reference.py", line 12, in content
+    assert at==size or size==0
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError

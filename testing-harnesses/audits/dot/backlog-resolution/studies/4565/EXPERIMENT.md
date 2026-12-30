@@ -1,0 +1,2 @@
+# Exact4562-only native explicit original APFS retained checkpoint transaction
+Existing latest reader unchanged, explicit historical XID must exist and have actual volume; verify complete original ring and exact selected map and FS root on original source. Three actual roots xid2/3/4,23 tree rows22 external exact values, empty older root and identical current FS root across3/4. Missing/zero/no-volume transaction refusal and existing checkpoint/leaf panels retained. Extracted0, full native dependent pending. No synthetic file repair or broader APFS snapshot mechanism claim.
