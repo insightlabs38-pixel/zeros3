@@ -1,0 +1,16 @@
+// PostgresIVFListRank is an explicit squared-Euclidean ranking of original
+// float32 list centers. It does not assert pgvector's approximate result,
+// query planner, norm policy, visibility, or recall.
+type PostgresIVFListRank struct{Owner PostgresIVFTID;SquaredDistance float64}
+func PostgresVectorSquaredL2(x PostgresVectorReceipt,query []float32)(float64,error){
+ if x.Kind!=PostgresVectorFloat32||uint64(len(query))!=uint64(x.Dimension)||len(x.Wire)!=4+4*len(query){return 0,fmt.Errorf("PostgreSQL vector distance: shape")};var sum float64
+ for i,q:=range query{v:=math.Float32frombits(binary.BigEndian.Uint32(x.Wire[4+4*i:]));if math.IsNaN(float64(q))||math.IsInf(float64(q),0)||math.IsNaN(float64(v))||math.IsInf(float64(v),0){return 0,fmt.Errorf("PostgreSQL vector distance: nonfinite")};z:=float64(v)-float64(q);sum+=z*z};return sum,nil
+}
+func RankPostgresIVFLists(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresIVFDirectory,query []float32,probes,maxLists int,maxPhysical int64)([]PostgresIVFListRank,int64,error){
+ bad:=func(msg string)([]PostgresIVFListRank,int64,error){return nil,0,fmt.Errorf("PostgreSQL IVF center ranking: %s",msg)}
+ if ctx==nil||r==nil||d==nil||a==nil||d.SourceSHA!=a.SourceSHA||len(query)!=int(a.Dimension)||probes<0||probes>int(a.Lists)||maxLists<int(a.Lists)||maxPhysical<0{return bad("identity or budget")};if e:=ctx.Err();e!=nil{return nil,0,e};if probes==0{return []PostgresIVFListRank{},0,nil}
+ var physical int64;var page []byte;var last uint32;have:=false;o:=binary.LittleEndian;out:=make([]PostgresIVFListRank,0,int(a.Lists))
+ for _,v:=range a.Records{if v.Kind!="list"{continue};if e:=ctx.Err();e!=nil{return nil,0,e};if len(out)>=maxLists||uint64(v.TID.Block)>=uint64(len(d.Pages))||v.TID.LP==0{return bad("list identity or budget")};if !have||last!=v.TID.Block{x,e:=ReadPostgresPageRange(ctx,r,d,int64(v.TID.Block)*8192,8192,maxPhysical-physical,8192);if e!=nil{return nil,0,e};page=x.Data;physical+=x.PhysicalBytes;last=v.TID.Block;have=true}
+  at:=24+4*(int(v.TID.LP)-1);m:=d.Pages[v.TID.Block];if at+4>int(m.Lower){return bad("list line pointer")};h:=o.Uint32(page[at:]);off,n,flag:=int(h&32767),int(h>>17),(h>>15)&3;if flag!=1||n<16||off<int(m.Upper)||off>int(m.Special)-n{return bad("list tuple extent")};p:=page[off:off+n];if o.Uint32(p)!=v.Start||o.Uint32(p[4:])!=v.Insert{return bad("list ownership identity")};z:=o.Uint32(p[8:]);if z&3!=0||z>>2<8||uint64(z>>2)>uint64(len(p)-8){return bad("center extent")};x,e:=DecodePostgresVectorInline(p[12:8+int(z>>2)],PostgresVectorFloat32,uint32(a.Dimension),uint32(a.Dimension),int(z>>2)-4);if e!=nil||x.SHA!=v.VectorSHA{return bad("center digest")};dist,e:=PostgresVectorSquaredL2(x,query);if e!=nil{return nil,0,e};out=append(out,PostgresIVFListRank{v.TID,dist})
+ };if len(out)!=int(a.Lists){return bad("list coverage")};sort.Slice(out,func(i,j int)bool{x,y:=out[i],out[j];if x.SquaredDistance!=y.SquaredDistance{return x.SquaredDistance<y.SquaredDistance};if x.Owner.Block!=y.Owner.Block{return x.Owner.Block<y.Owner.Block};return x.Owner.LP<y.Owner.LP});return out[:probes],physical,nil
+}

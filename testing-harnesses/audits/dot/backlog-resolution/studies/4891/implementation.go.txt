@@ -1,0 +1,15 @@
+// PostgresIVFSelectionStats describes exact vector payloads emitted from
+// explicitly selected proven IVF lists. This is a physical projection,
+// not a nearest-neighbor ranking or transaction visibility decision.
+type PostgresIVFSelectionStats struct{Entries,Pages int;PhysicalBytes,OutputBytes int64;SHA [32]byte}
+func SelectPostgresIVFListEntries(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresIVFDirectory,owners []PostgresIVFTID,maxPhysical,maxOutput int64,maxRecords int,emit func(PostgresIVFRecord,PostgresVectorReceipt)error)(PostgresIVFSelectionStats,error){
+ var out PostgresIVFSelectionStats
+ bad:=func(msg string)(PostgresIVFSelectionStats,error){return out,fmt.Errorf("PostgreSQL IVF selection: %s",msg)}
+ if ctx==nil||r==nil||d==nil||a==nil||emit==nil||d.SourceSHA!=a.SourceSHA||len(d.Pages)!=len(a.Next)||maxPhysical<0||maxOutput<0||maxRecords<0{return bad("source or budget")};if e:=ctx.Err();e!=nil{return out,e}
+ allowed:=map[PostgresIVFTID]bool{};for _,v:=range owners{if _,ok:=allowed[v];ok{return bad("duplicate owner")};allowed[v]=false};for _,v:=range a.Records{if v.Kind=="list"{if _,ok:=allowed[v.TID];ok{allowed[v.TID]=true}}};for _,ok:=range allowed{if !ok{return bad("unknown list")}}
+ hash:=sha256.New();var last uint32;have:=false;var page []byte;o:=binary.LittleEndian;var tid [6]byte
+ for _,v:=range a.Records{if v.Kind!="entry"||!allowed[v.Owner]{continue};if e:=ctx.Err();e!=nil{return out,e};if out.Entries>=maxRecords||uint64(v.TID.Block)>=uint64(len(d.Pages))||v.TID.LP==0{return bad("record count or TID")}
+  if !have||last!=v.TID.Block{q,e:=ReadPostgresPageRange(ctx,r,d,int64(v.TID.Block)*8192,8192,maxPhysical-out.PhysicalBytes,8192);if e!=nil{return out,e};page=q.Data;out.PhysicalBytes+=q.PhysicalBytes;out.Pages++;last=v.TID.Block;have=true}
+  at:=24+4*(int(v.TID.LP)-1);meta:=d.Pages[v.TID.Block];if at+4>int(meta.Lower){return bad("entry line pointer")};lp:=o.Uint32(page[at:]);off,n,flag:=int(lp&32767),int(lp>>17),(lp>>15)&3;if flag!=1||n<16||off<int(meta.Upper)||off>int(meta.Special)-n{return bad("entry range")};p:=page[off:off+n];heap:=PostgresIVFTID{uint32(o.Uint16(p))<<16|uint32(o.Uint16(p[2:])),o.Uint16(p[4:])};if heap!=v.Heap{return bad("heap identity")};z:=o.Uint32(p[8:]);if z&3!=0||z>>2<8||uint64(z>>2)>uint64(len(p)-8){return bad("vector extent")};size:=int(z>>2)-4;if int64(size)>maxOutput-out.OutputBytes{return bad("output budget")};x,e:=DecodePostgresVectorInline(p[12:8+int(z>>2)],PostgresVectorFloat32,uint32(a.Dimension),uint32(a.Dimension),size);if e!=nil||x.SHA!=v.VectorSHA{return bad("vector identity")};o.PutUint32(tid[:4],heap.Block);o.PutUint16(tid[4:],heap.LP);hash.Write(tid[:]);hash.Write(x.Wire);out.OutputBytes+=int64(len(x.Wire));if e=emit(v,x);e!=nil{return out,e};out.Entries++
+ };copy(out.SHA[:],hash.Sum(nil));return out,nil
+}

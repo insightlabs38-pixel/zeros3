@@ -6965,3 +6965,13 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~21:16 staging2132: #967 native4683 all0 actual ReFS block proof10/19/2. Live pgvector direct physical HNSW corrected actual vacuum-deleted zero placeholders, IVF sibling and both independent lifecycle holdouts extracted0. Queue2132. 2125 verified; publish next.
 
 - Verified staging2125 5690732b6c3370bd65ba095714e709d29ff497f8 106/106 branch identical,966 accepted. #967 next publication.
+
+- Actual UTC ~21:18 staging2135: 4886 actual IVF stream exact baseline on all6 originals, physical133 pages once. Queue2135. 2132 upload continuing.
+
+- Actual UTC ~21:20: 4887–4889 native extracted wide IVF holdout exact234 pages8224 records, allocation lower; 4886 full runner augmented. 2132 upload in progress.
+
+- Actual UTC ~21:23 staging2138: 4890/4891 actual selected IVF list vectors native extracted0 42/14702. Queue2138. 2132 upload still in progress.
+
+- Actual UTC ~21:25 staging2140: 4892/4893 actual IVF selected probe ranking all35 panels extracted0, lifecycle recall drift evidence. Queue2140. 2132 commit pending.
+
+- Actual UTC21:23: verified staging2132 f6981dc9f36204767b1e30b4b55d405018970aac 161/161 branch identical,967 accepted, user updated. #968 native4685 exact direct ReFS ministore all0, next publication. Live4886–4893 native extracted.

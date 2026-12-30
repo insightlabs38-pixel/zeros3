@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "76e6ffd3e5fdc54976d0835f3aefcc693674ff6b123ca27077823a771899ac10"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,21 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// ReFS ministore payload receipts preserve explicit record table order,
++// raw high bits of v3 offsets, and legitimate key/value overlap. They are
++// structural block-local receipts, not namespace or allocation proofs.
++type ReFSNodeHeaderReceipt struct{Start,End,Unused,OffsetStart,Count,OffsetEnd uint32;Level,Flags byte;SHA [32]byte}
++type ReFSNodeRecordReceipt struct{Size uint32;KeyOffset,KeyBytes,Flags,ValueOffset,ValueBytes uint16;Overlap int;SHA,KeySHA,ValueSHA [32]byte}
++type ReFSMinistoreRecord struct{RawOffset,Offset uint32;Record ReFSNodeRecordReceipt}
++type ReFSMinistoreReceipt struct{Version int;SHA,HeaderDataSHA [32]byte;HeaderOffset uint32;Header ReFSNodeHeaderReceipt;Records []ReFSMinistoreRecord}
++func ParseReFSNodeHeader(b []byte)(ReFSNodeHeaderReceipt,error){
++ var v ReFSNodeHeaderReceipt;if len(b)<32{return v,fmt.Errorf("ReFS node header: extent")};o:=binary.LittleEndian;v=ReFSNodeHeaderReceipt{Start:o.Uint32(b),End:o.Uint32(b[4:]),Unused:o.Uint32(b[8:]),OffsetStart:o.Uint32(b[16:]),Count:o.Uint32(b[20:]),OffsetEnd:o.Uint32(b[24:]),Level:b[12],Flags:b[13],SHA:sha256.Sum256(b[:32])};if v.Start<32||v.End<v.Start||v.OffsetStart<v.End||v.OffsetEnd!=0&&v.OffsetEnd<v.OffsetStart{return ReFSNodeHeaderReceipt{},fmt.Errorf("ReFS node header: geometry")};return v,nil
++}
++func ParseReFSNodeRecord(b []byte)(ReFSNodeRecordReceipt,error){
++ var v ReFSNodeRecordReceipt;bad:=func()(ReFSNodeRecordReceipt,error){return v,fmt.Errorf("ReFS node record: extent")};if len(b)<14{return bad()};o:=binary.LittleEndian;size:=uint64(o.Uint32(b));ko,kn,flags,vo,vn:=o.Uint16(b[4:]),o.Uint16(b[6:]),o.Uint16(b[8:]),o.Uint16(b[10:]),o.Uint16(b[12:]);if size<14||size>uint64(len(b))||uint64(ko)+uint64(kn)>size||uint64(vo)+uint64(vn)>size||kn!=0&&ko<14||vn!=0&&vo<14{return bad()};ke,ve:=int(ko)+int(kn),int(vo)+int(vn);overlap:=max(0,min(ke,ve)-max(int(ko),int(vo)));v=ReFSNodeRecordReceipt{uint32(size),ko,kn,flags,vo,vn,overlap,sha256.Sum256(b[:size]),sha256.Sum256(b[int(ko):ke]),sha256.Sum256(b[int(vo):ve])};return v,nil
++}
++func ParseReFSMinistorePayload(b []byte,version,maxNode,maxRecords int)(*ReFSMinistoreReceipt,error){
++ bad:=func()(*ReFSMinistoreReceipt,error){return nil,fmt.Errorf("ReFS ministore: block-local geometry")};if len(b)<36||len(b)>maxNode||maxRecords<0||version!=1&&version!=3{return bad()};o:=binary.LittleEndian;off:=uint64(o.Uint32(b));if off<4||off>uint64(len(b)-32){return bad()};h,e:=ParseReFSNodeHeader(b[off:]);if e!=nil{return nil,e};remainder:=uint64(len(b))-off;start,end,table,count:=uint64(h.Start),uint64(h.End),uint64(h.OffsetStart),uint64(h.Count);if start>end||end>remainder||table<end||table>remainder||count>uint64(maxRecords)||count>(remainder-table)/4{return bad()};if h.OffsetEnd!=0&&(uint64(h.OffsetEnd)<table+4*count||uint64(h.OffsetEnd)>remainder){return bad()};d:=&ReFSMinistoreReceipt{Version:version,SHA:sha256.Sum256(b),HeaderOffset:uint32(off),HeaderDataSHA:sha256.Sum256(b[4:off]),Header:h}
++ type span struct{lo,hi uint64};spans:=make([]span,0,int(count));for i:=uint64(0);i<count;i++{raw:=o.Uint32(b[off+table+4*i:]);rel:=uint64(raw);if version==3{rel=uint64(raw&0xffff)};if rel<start||rel>=end{return bad()};r,e:=ParseReFSNodeRecord(b[off+rel:off+end]);if e!=nil{return nil,e};if uint64(r.Size)>end-rel{return bad()};spans=append(spans,span{rel,rel+uint64(r.Size)});d.Records=append(d.Records,ReFSMinistoreRecord{raw,uint32(rel),r})};sort.Slice(spans,func(i,j int)bool{return spans[i].lo<spans[j].lo});for i:=1;i<len(spans);i++{if spans[i].lo<spans[i-1].hi{return bad()}};return d,nil
++}

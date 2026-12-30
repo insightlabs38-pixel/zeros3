@@ -1,0 +1,8 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"os";"path/filepath";"testing")
+func TestPostgresIVFSelection4891(t *testing.T){
+ var m []struct{Label,Stage,SourceSHA string;SourceBytes int64;Queries []struct{Owners [][]uint32;Entries int;Physical int64;SHA string}};p,e:=os.ReadFile("/tmp/zs-resume/studies/4890/out/reference.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(p,&m);e!=nil{t.Fatal(e)};ctx:=context.Background();queries,entries:=0,0;var physical int64
+ for _,a:=range m{root:=map[string]string{"small":os.Getenv("ZS4878_ROOT"),"lifecycle":os.Getenv("ZS4881_ROOT"),"wide":os.Getenv("ZS4887_ROOT")}[a.Label];p,e:=os.ReadFile(filepath.Join(root,a.Stage,"ivf.bin"));if e!=nil{t.Fatal(e)};h:=sha256.Sum256(p);if hex.EncodeToString(h[:])!=a.SourceSHA{t.Fatal("original source")};r:=bytes.NewReader(p);d,e:=BuildPostgresPageDirectory(ctx,r,a.SourceBytes,h,0,a.SourceBytes,1000);if e!=nil{t.Fatal(e)};x,e:=BuildPostgresIVFDirectoryStream(ctx,r,d,a.SourceBytes,10000);if e!=nil{t.Fatal(e)}
+ for _,q:=range a.Queries{owners:=make([]PostgresIVFTID,len(q.Owners));for i,v:=range q.Owners{owners[i]=PostgresIVFTID{Block:v[0],LP:uint16(v[1])}};count:=0;y,e:=SelectPostgresIVFListEntries(ctx,r,d,x,owners,q.Physical,int64(q.Entries)*(4+4*int64(x.Dimension)),q.Entries,func(v PostgresIVFRecord,r PostgresVectorReceipt)error{count++;return nil});if e!=nil||y.Entries!=q.Entries||count!=q.Entries||y.PhysicalBytes!=q.Physical||hex.EncodeToString(y.SHA[:])!=q.SHA{t.Fatal(a.Label,a.Stage,q,y,e)};entries+=count;physical+=y.PhysicalBytes;queries++}
+ };if queries!=42||entries!=14702||physical!=3489792{t.Fatal(queries,entries,physical)};t.Logf("actual selected IVF queries=%d entries=%d physical=%d",queries,entries,physical)
+}
