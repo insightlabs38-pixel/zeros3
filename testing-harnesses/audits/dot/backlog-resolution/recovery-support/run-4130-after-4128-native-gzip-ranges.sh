@@ -12,6 +12,7 @@ d="$base/zs-genomic4088";bash studies/4088/acquire.sh "$d"
 if ! test -f "$d/chromFaMasked.tar.gz";then curl -fsSL --max-time 90 https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/chromFaMasked.tar.gz -o "$d/chromFaMasked.tar.gz";fi
 echo "a1d56df113d6b5e2f592f9a8fe9ddfe4a6a7397636b46064b6ff35eb3eed2bc1  $d/chromFaMasked.tar.gz"|sha256sum -c -
 python studies/4125/producer.py "$w/input" "$d" > "$w/manifest.json"
+cmp studies/4125/out/fixture-manifest.json "$w/manifest.json"
 export ZS4130_INPUT="$w/input" ZS4130_MANIFEST="$w/manifest.json" ZS4130_ORIGINAL="$d"
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go"
 (cd "$w";for n in 4114 4115 4119 4129 4125 4128;do patch --fuzz=0 -p1 <"/tmp/zs-resume/studies/$n/out/candidate.patch";done)
