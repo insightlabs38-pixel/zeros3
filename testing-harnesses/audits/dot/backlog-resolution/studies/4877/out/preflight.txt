@@ -1,0 +1,5 @@
+=== RUN   TestPostgresVectorInline4877
+    regression_test.go:7: actual pgvector rows=160 exact type/element counts=map[f16:148 f16Nonzero:15143 f16Values:15989 f32:146 f32Nonzero:22935 f32Values:24372 maxSparseDim:1000000000 null:58 sparse:128 sparseNNZ:1216]
+--- PASS: TestPostgresVectorInline4877 (0.01s)
+PASS
+ok  	command-line-arguments	0.016s

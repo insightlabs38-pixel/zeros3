@@ -1,0 +1,17 @@
+// PostgresVectorReceipt preserves inline pgvector 0.8.0 physical scalar
+// bit patterns in its exact send representation. Sparse logical dimensions
+// do not cause dense allocation.
+type PostgresVectorKind uint8
+const(PostgresVectorFloat32 PostgresVectorKind=iota+1;PostgresVectorFloat16;PostgresVectorSparse)
+type PostgresVectorReceipt struct{Kind PostgresVectorKind;Dimension,StoredValues,Nonzero uint32;Indices []uint32;Wire []byte;SHA [32]byte}
+func DecodePostgresVectorInline(p []byte,kind PostgresVectorKind,maxDim,maxValues uint32,maxOutput int)(PostgresVectorReceipt,error){
+ bad:=func(msg string)(PostgresVectorReceipt,error){return PostgresVectorReceipt{},fmt.Errorf("PostgreSQL vector: %s",msg)}
+ if len(p)<4||maxOutput<0||len(p)>maxOutput{return bad("source or output budget")};o:=binary.LittleEndian;w:=binary.BigEndian;out:=PostgresVectorReceipt{Kind:kind}
+ switch kind{case PostgresVectorFloat32,PostgresVectorFloat16:
+  dim:=uint32(o.Uint16(p));width:=4;if kind==PostgresVectorFloat16{width=2};if dim==0||dim>16000||dim>maxDim||dim>maxValues||o.Uint16(p[2:])!=0||uint64(len(p))!=4+uint64(dim)*uint64(width){return bad("dense vector geometry")};out.Dimension=dim;out.StoredValues=dim;out.Wire=make([]byte,len(p));w.PutUint16(out.Wire,uint16(dim))
+  for i:=4;i<len(p);i+=width{if width==4{x:=o.Uint32(p[i:]);if x&0x7f800000==0x7f800000{return bad("nonfinite float32")};if x&0x7fffffff!=0{out.Nonzero++};w.PutUint32(out.Wire[i:],x)}else{x:=o.Uint16(p[i:]);if x&0x7c00==0x7c00{return bad("nonfinite float16")};if x&0x7fff!=0{out.Nonzero++};w.PutUint16(out.Wire[i:],x)}}
+ case PostgresVectorSparse:
+  if len(p)<12{return bad("sparse header")};dim,n:=o.Uint32(p),o.Uint32(p[4:]);if dim==0||dim>1000000000||dim>maxDim||n>dim||n>16000||n>maxValues||o.Uint32(p[8:])!=0||uint64(len(p))!=12+uint64(n)*8{return bad("sparse geometry")};out.Dimension,out.StoredValues,out.Nonzero=dim,n,n;out.Indices=make([]uint32,int(n));out.Wire=make([]byte,len(p));w.PutUint32(out.Wire,dim);w.PutUint32(out.Wire[4:],n)
+  for i:=uint32(0);i<n;i++{at:=12+4*i;x:=o.Uint32(p[at:]);if x>=dim||i>0&&x<=out.Indices[i-1]{return bad("sparse index geometry")};out.Indices[i]=x;w.PutUint32(out.Wire[at:],x);at+=4*n;v:=o.Uint32(p[at:]);if v&0x7fffffff==0||v&0x7f800000==0x7f800000{return bad("sparse value")};w.PutUint32(out.Wire[at:],v)}
+ default:return bad("unsupported kind")};out.SHA=sha256.Sum256(out.Wire);return out,nil
+}

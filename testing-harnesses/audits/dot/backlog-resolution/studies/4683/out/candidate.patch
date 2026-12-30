@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "c6a35e6a068f8e8d39b87cdd1f582a601f43636603f1c4c5e43d4b6cf8fb65da"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,37 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// ReFS block-unit receipts distinguish a documented recognition checksum,
++// a source-qualified v3 metadata self-slot checksum, and structural-only
++// legacy records. They do not mount a complete volume or resolve tree data.
++type ReFSVolumeReceipt struct{SHA [32]byte;RecognitionLength,RecognitionChecksum uint16;RawSectorField,VolumeBytes,Serial,ContainerRaw uint64;SectorBytes,SectorsPerCluster,ClusterBytes,MetadataBytes uint32;Major,Minor byte}
++type ReFSBlockHeader struct{Version,Bytes int;Signature string;Blocks []uint64;OpaqueSHA,SHA [32]byte}
++type ReFSBlockReference struct{Blocks []uint64;ChecksumType,ChecksumOffset byte;ChecksumBytes uint16;Checksum []byte;SlotBytes int;SlotSHA,TrailingSHA [32]byte}
++type ReFSSuperblockReceipt struct{SHA [32]byte;Header ReFSBlockHeader;VolumeID [16]byte;CheckpointOffsets []uint64;SelfOffset int;SelfReference ReFSBlockReference;SelfVerified bool}
++type ReFSCheckpointTree struct{Offset int;Reference ReFSBlockReference}
++type ReFSCheckpointReceipt struct{SHA [32]byte;Header ReFSBlockHeader;Major,Minor uint16;SelfOffset int;SelfReference ReFSBlockReference;SelfVerified bool;Trees []ReFSCheckpointTree}
++type ReFSDataRunReceipt struct{SHA [32]byte;LogicalBlock,Blocks,PhysicalBlock,Opaque uint64}
++func ParseReFSVolumeHeader(b []byte)(ReFSVolumeReceipt,error){
++ var v ReFSVolumeReceipt;bad:=func()(ReFSVolumeReceipt,error){return v,fmt.Errorf("ReFS recognition: header extent or checksum")};if len(b)!=512||string(b[3:11])!="ReFS\x00\x00\x00\x00"||string(b[16:20])!="FSRS"||!bytes.Equal(b[11:16],make([]byte,5)){return bad()};o:=binary.LittleEndian;n,want:=o.Uint16(b[20:]),o.Uint16(b[22:]);if n!=512{return bad()};var sum uint16;for i:=3;i<int(n);i++{if i==22||i==23{continue};sum=(sum>>1|sum<<15)+uint16(b[i])};if sum!=want{return bad()};raw:=o.Uint64(b[24:]);sector,spc:=o.Uint32(b[32:]),o.Uint32(b[36:]);major,minor:=b[40],b[41];if sector<256||sector>4096||sector&(sector-1)!=0||spc>math.MaxUint32/sector||raw>=math.MaxUint64/uint64(sector)||major!=1&&major!=3{return bad()};cluster:=sector*spc;if cluster!=4096&&cluster!=65536{return bad()};meta:=cluster;if major==1{meta=16384};v=ReFSVolumeReceipt{sha256.Sum256(b),n,want,raw,(raw+1)*uint64(sector),o.Uint64(b[56:]),o.Uint64(b[64:]),sector,spc,cluster,meta,major,minor};return v,nil
++}
++func ParseReFSBlockHeader(b []byte,version int)(ReFSBlockHeader,error){
++ var v ReFSBlockHeader;o:=binary.LittleEndian;switch version{case 1:if len(b)<48{break};v=ReFSBlockHeader{Version:1,Bytes:48,Blocks:[]uint64{o.Uint64(b)},OpaqueSHA:sha256.Sum256(b[8:48]),SHA:sha256.Sum256(b[:48])};return v,nil
++ case 3:if len(b)<80{break};sig:=string(b[:4]);if sig!="SUPB"&&sig!="CHKP"&&sig!="MSB+"{break};h:=sha256.New();h.Write(b[4:32]);h.Write(b[64:80]);v=ReFSBlockHeader{Version:3,Bytes:80,Signature:sig,Blocks:[]uint64{o.Uint64(b[32:]),o.Uint64(b[40:]),o.Uint64(b[48:]),o.Uint64(b[56:])},SHA:sha256.Sum256(b[:80])};copy(v.OpaqueSHA[:],h.Sum(nil));return v,nil};return v,fmt.Errorf("ReFS metadata header: explicit version or signature")
++}
++func ParseReFSBlockReference(b []byte,version int)(ReFSBlockReference,error){
++ var v ReFSBlockReference;bad:=func()(ReFSBlockReference,error){return v,fmt.Errorf("ReFS block reference: extent")};base:=0;if version==1{base=8}else if version==3{base=32}else{return bad()};if len(b)<base+8{return bad()};o:=binary.LittleEndian;kind,off,n:=b[base+2],b[base+3],o.Uint16(b[base+4:]);if kind!=1&&kind!=2||kind==1&&n!=4||kind==2&&n!=8||off<8||int(off)>len(b)-base||int(n)>len(b)-base-int(off){return bad()};v=ReFSBlockReference{ChecksumType:kind,ChecksumOffset:off,ChecksumBytes:n,SlotBytes:len(b),SlotSHA:sha256.Sum256(b)};for at:=0;at<base;at+=8{v.Blocks=append(v.Blocks,o.Uint64(b[at:]))};start:=base+int(off);v.Checksum=append([]byte(nil),b[start:start+int(n)]...);v.TrailingSHA=sha256.Sum256(b[start+int(n):]);return v,nil
++}
++var refsSelfCRC=crc32.MakeTable(crc32.Castagnoli)
++func reFSSelfCheck(b []byte,version,off int,ref ReFSBlockReference,requireVerified bool)(bool,error){
++ if version==3&&ref.ChecksumType==1&&len(ref.Checksum)==4{crc:=crc32.Update(0,refsSelfCRC,b[:off]);var z [128]byte;for left:=ref.SlotBytes;left>0;{n:=min(left,len(z));crc=crc32.Update(crc,refsSelfCRC,z[:n]);left-=n};crc=crc32.Update(crc,refsSelfCRC,b[off+ref.SlotBytes:]);if crc!=binary.LittleEndian.Uint32(ref.Checksum){return false,fmt.Errorf("ReFS metadata: self CRC32C")};return true,nil}
++ if requireVerified{return false,fmt.Errorf("ReFS metadata: checksum scheme not qualified")};return false,nil
++}
++func ParseReFSSuperblock(b []byte,version,maxBlock,maxRefs int,requireVerified bool)(ReFSSuperblockReceipt,error){
++ var v ReFSSuperblockReceipt;bad:=func()(ReFSSuperblockReceipt,error){return v,fmt.Errorf("ReFS superblock: extent or identity")};if len(b)>maxBlock||maxRefs<=0{return bad()};h,e:=ParseReFSBlockHeader(b,version);if e!=nil{return v,e};n:=h.Bytes;if len(b)-n<48||version==3&&h.Signature!="SUPB"{return bad()};o:=binary.LittleEndian;at,count,so,sz:=uint64(o.Uint32(b[n+32:])),uint64(o.Uint32(b[n+36:])),uint64(o.Uint32(b[n+40:])),uint64(o.Uint32(b[n+44:]));if count==0||count>uint64(maxRefs)||at<uint64(n+48)||at>uint64(len(b))||count>(uint64(len(b))-at)/8||so<at+count*8||so>uint64(len(b))||sz>uint64(len(b))-so{return bad()};r,e:=ParseReFSBlockReference(b[so:so+sz],version);if e!=nil{return v,e};if !slices.Equal(r.Blocks,h.Blocks){return bad()};ok,e:=reFSSelfCheck(b,version,int(so),r,requireVerified);if e!=nil{return v,e};v=ReFSSuperblockReceipt{SHA:sha256.Sum256(b),Header:h,SelfOffset:int(so),SelfReference:r,SelfVerified:ok};copy(v.VolumeID[:],b[n:n+16]);for j:=uint64(0);j<count;j++{v.CheckpointOffsets=append(v.CheckpointOffsets,o.Uint64(b[at+8*j:]))};return v,nil
++}
++func ParseReFSCheckpoint(b []byte,version,maxBlock,maxRefs int,requireVerified bool)(ReFSCheckpointReceipt,error){
++ var v ReFSCheckpointReceipt;bad:=func()(ReFSCheckpointReceipt,error){return v,fmt.Errorf("ReFS checkpoint: extent or identity")};if len(b)>maxBlock||maxRefs<=0{return bad()};h,e:=ParseReFSBlockHeader(b,version);if e!=nil{return v,e};n:=h.Bytes;if len(b)-n<16||version==3&&h.Signature!="CHKP"{return bad()};o:=binary.LittleEndian;major,minor:=o.Uint16(b[n+4:]),o.Uint16(b[n+6:]);so,sz:=uint64(o.Uint32(b[n+8:])),uint64(o.Uint32(b[n+12:]));if int(major)!=version||so>uint64(len(b))||sz>uint64(len(b))-so{return bad()};countAt:=n+16+24;if version==3{countAt=n+16+48};if countAt+4>len(b)||uint64(countAt+4)>so{return bad()};count:=uint64(o.Uint32(b[countAt:]));if count==0||count>uint64(maxRefs)||count>(so-uint64(countAt+4))/4{return bad()};r,e:=ParseReFSBlockReference(b[so:so+sz],version);if e!=nil{return v,e};if !slices.Equal(r.Blocks,h.Blocks){return bad()};ok,e:=reFSSelfCheck(b,version,int(so),r,requireVerified);if e!=nil{return v,e};v=ReFSCheckpointReceipt{SHA:sha256.Sum256(b),Header:h,Major:major,Minor:minor,SelfOffset:int(so),SelfReference:r,SelfVerified:ok}
++ for j:=uint64(0);j<count;j++{off:=uint64(o.Uint32(b[uint64(countAt+4)+4*j:]));end:=off+sz;if j+1<count{end=uint64(o.Uint32(b[uint64(countAt+4)+4*(j+1):]))};if off<so+sz||off>uint64(len(b))||end<=off||end>uint64(len(b))||j>0&&off<=uint64(v.Trees[len(v.Trees)-1].Offset){return bad()};a,e:=ParseReFSBlockReference(b[off:end],version);if e!=nil{return v,e};v.Trees=append(v.Trees,ReFSCheckpointTree{int(off),a})};return v,nil
++}
++func ParseReFSDataRun(b []byte)(ReFSDataRunReceipt,error){var v ReFSDataRunReceipt;if len(b)!=32{return v,fmt.Errorf("ReFS data run: extent")};o:=binary.LittleEndian;v=ReFSDataRunReceipt{sha256.Sum256(b),o.Uint64(b),o.Uint64(b[8:]),o.Uint64(b[16:]),o.Uint64(b[24:])};if v.Blocks==0||v.LogicalBlock>math.MaxUint64-v.Blocks||v.PhysicalBlock>math.MaxUint64-v.Blocks{return ReFSDataRunReceipt{},fmt.Errorf("ReFS data run: range")};return v,nil}

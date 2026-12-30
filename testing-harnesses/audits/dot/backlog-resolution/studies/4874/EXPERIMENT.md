@@ -1,0 +1,2 @@
+# Actual pgvector producer acquisition
+Official Debian stable/trixie amd64 postgresql-17-pgvector 0.8.0-1, SHA256 6e8a457eb252617b66cf7b2908c736127eae43703fffec94492ac131ca921515 from https://packages.debian.org/trixie/amd64/postgresql-17-pgvector/download. Downloaded verified package, extracted only into existing owned PostgreSQL17.12 scratch root, no system install. Native producer successful in disposable standalone cluster.

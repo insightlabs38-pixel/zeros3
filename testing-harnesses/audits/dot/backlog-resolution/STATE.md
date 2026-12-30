@@ -6959,3 +6959,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~21:10 staging2125: 4869–4873 real aligned8 varlena boundary found and native explicit adapter extracted0. Wide4868 holdout11900 elements exact. Queue2125; 2116 verification pending, #966 next.
 
 - Verified staging2116 20c282fccaf98428373b7abfcd506f3866964387 69/69 branch identical,965 accepted. #966 and 4864–4873 next.
+
+- Actual UTC ~21:13 staging2128: 4874–4877 real pgvector Debian producer and native dense/half/sparse inline exact extracted0. Queue2128,2125 upload in progress.
+
+- Actual UTC ~21:16 staging2132: #967 native4683 all0 actual ReFS block proof10/19/2. Live pgvector direct physical HNSW corrected actual vacuum-deleted zero placeholders, IVF sibling and both independent lifecycle holdouts extracted0. Queue2132. 2125 verified; publish next.
+
+- Verified staging2125 5690732b6c3370bd65ba095714e709d29ff497f8 106/106 branch identical,966 accepted. #967 next publication.
