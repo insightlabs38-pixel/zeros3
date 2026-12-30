@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4737/reference.py", line 100, in <module>
+    x['tablePointer']=r.prop(101,r.meta);x['totalRows']=r.prop(102,r.u);x['oldIndexPointers']=r.opt(103,lambda:r.list(r.block),[]);x['indexes']=r.opt(104,lambda:r.list(r.indexinfo),[]);x['nextRowID']=r.opt(105,r.u,x['totalRows'])
+                                                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4737/reference.py", line 31, in opt
+    def opt(self,n,fn,default=None):return fn() if self.has(n) else default
+                                           ^^^^
+  File "/tmp/zs-resume/studies/4737/reference.py", line 100, in <lambda>
+    x['tablePointer']=r.prop(101,r.meta);x['totalRows']=r.prop(102,r.u);x['oldIndexPointers']=r.opt(103,lambda:r.list(r.block),[]);x['indexes']=r.opt(104,lambda:r.list(r.indexinfo),[]);x['nextRowID']=r.opt(105,r.u,x['totalRows'])
+                                                                                                                                                                 ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4737/reference.py", line 30, in list
+    n=self.u();assert n<=10000;return [fn() for _ in range(n)]
+                                       ^^^^
+  File "/tmp/zs-resume/studies/4737/reference.py", line 77, in indexinfo
+    name=self.opt(100,self.string,'');root=self.opt(101,self.u,0);a=self.opt(102,lambda:self.list(self.allocator),[]);assert self.peek()!=103,(self.i,self.b[self.i:self.i+100].hex(" "));self.end();return dict(name=name,root=root,allocators=a)
+                                                                                                                             ^^^^^^^^^^^^^^^^
+AssertionError: (524, '67 00 02 00 00 0f 73 74 6f 72 61 67 65 5f 76 65 72 73 69 6f 6e 01 00 64 00 64 00 1f ff ff 65 00 00 66 00 44 ff ff ff ff 00 00 0e 76 31 5f 30 5f 30 5f 73 74 6f 72 61 67 65 01 00 64 00 64 00 0a ff ff 65 00 00 66 00 00 ff ff ff ff ff ff ff ff 63 00 01 64 00 01 64 00 01 65 00 01 64 66 00 04 6d 61 69 6e')
