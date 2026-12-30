@@ -1,0 +1,2 @@
+# Independent UFS original restoration timestamp identities
+Original exact inode record SHA from three labelled/MBR and two actual producer raw UFS sources, separate raw modification seconds/nanoseconds and original ownership/mode/path/size/data/link digests. Official makefs original sources all use pinned1700000000 seconds,0ns. Older original times retained independently, no external timestamp normalization claim.

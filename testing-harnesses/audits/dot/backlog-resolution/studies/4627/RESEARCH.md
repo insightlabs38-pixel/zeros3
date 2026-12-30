@@ -1,0 +1,2 @@
+# Independent actual big-endian UFS physical reference
+Both actual original big-endian raw UFS1/UFS2 images independently match all producer values, 618 ordinary rows,14 allocated indirect blocks, two hardlink aliases and four literal link identities. Source block/pointer/record fields are explicitly big-endian; allocated bitmap bits remain byte oriented. Actual makefs input sparse ranges allocated, no physical hole claim. Original sources retained separately.

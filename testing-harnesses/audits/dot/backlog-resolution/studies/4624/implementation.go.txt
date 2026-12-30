@@ -1,0 +1,22 @@
+// ufsComposeReader is a bounded ReaderAt view of an already held immutable
+// native source; it does not resolve another path or access host files.
+type ufsComposeReader struct{ctx context.Context;in *composeInput}
+func(r ufsComposeReader)ReadAt(p []byte,off int64)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e};if off<0||off>r.in.size{return 0,fmt.Errorf("UFS import: source offset")};n:=min(int64(len(p)),r.in.size-off);if n==0{if len(p)==0{return 0,nil};return 0,io.EOF};rd:=r.in.open(off,n);k,e:=io.ReadFull(rd,p[:n]);closeErr:=rd.Close();if e!=nil{return k,e};if closeErr!=nil{return k,closeErr};if n<int64(len(p)){return k,io.EOF};return k,nil
+}
+// FileTreeImportUFS promotes an explicitly selected raw or BSD-labelled
+// immutable source into a new native tree generation. The original data
+// extents, hardlink identities, literal links and mtime remain exact.
+func(s *Store) FileTreeImportUFS(ctx context.Context,src ComposeSource,expected [32]byte,mbrPartition,bsdPartition int,maxSource,maxMeta,maxLogical,pageBytes int64,maxGroups,maxRows,maxDepth,maxPages int)(*FileTreeRoot,error){
+ fail:=func(msg string)(*FileTreeRoot,error){return nil,fmt.Errorf("UFS tree import: %s",msg)}
+ if src.Tree==""||src.Generation==0||src.Commitment==""||src.Path==""||src.Tar||src.Bucket!=""||src.Volume!=""||src.Snapshot!=""||expected==([32]byte{}){return fail("explicit immutable source")}
+ defer s.beginOp()();defer s.maintTouch();x:=s.rootSources();defer x.held.close();in,e:=x.open(src);if e!=nil{return nil,e};reader:=ufsComposeReader{ctx,in};d,e:=BuildUFSScopedDirectory(ctx,reader,in.size,expected,mbrPartition,bsdPartition,maxSource,maxMeta,maxLogical,pageBytes,maxGroups,maxRows,maxDepth,maxPages);if e!=nil{return nil,e}
+ w,e:=s.fileTreeNew();if e!=nil{return nil,e};defer w.Close();seen:=map[uint32]bool{};first:=map[uint32]string{};var metadata []UFSScopedEntry
+ for _,v:=range d.Rows{if e:=ctx.Err();e!=nil{return nil,e};if v.Mode&0xf000==0x4000{if v.Path!="/"{if e=w.Apply(&FileTreeOp{Op:"mkdir",Path:v.Path});e!=nil{return nil,e}};metadata=append(metadata,v);continue};if seen[v.Inode]{if e=w.Apply(&FileTreeOp{Op:"link",Path:first[v.Inode],To:v.Path});e!=nil{return nil,e};continue};seen[v.Inode]=true;first[v.Inode]=v.Path
+  switch v.Mode&0xf000{case 0xa000:if len(v.Target)==0||sha256.Sum256(v.Target)!=v.TargetSHA{return fail("literal link proof")};e=w.Apply(&FileTreeOp{Op:"symlink",Path:v.Path,TargetRaw:v.Target})
+  case 0x8000:if v.DataSHA==([32]byte{}){return fail("logical file digest")};ranges:=make([]RootRange,0,len(v.Pages)+1);var at int64;for _,p:=range v.Pages{if p.Logical<at||p.Logical>v.Size||p.Bytes<=0||p.Bytes>v.Size-p.Logical||p.Offset<0||p.Offset>in.size||p.Bytes>in.size-p.Offset{return fail("source physical range")};if p.Logical>at{ranges=append(ranges,RootRange{Zeros:p.Logical-at})};n:=p.Bytes;if len(ranges)>0{last:=&ranges[len(ranges)-1];if last.From!=nil&&last.Length!=nil&&last.Offset+*last.Length==p.Offset&&p.Logical==at{*last.Length+=n}else{ranges=append(ranges,RootRange{From:&src,Offset:p.Offset,Length:&n})}}else{ranges=append(ranges,RootRange{From:&src,Offset:p.Offset,Length:&n})};at=p.Logical+p.Bytes};if at<v.Size{ranges=append(ranges,RootRange{Zeros:v.Size-at})};e=w.Apply(&FileTreeOp{Op:"compose",Path:v.Path,Ranges:ranges,SHA256:hex.EncodeToString(v.DataSHA[:])})
+  default:return fail("unsupported inode type")};if e!=nil{return nil,e};metadata=append(metadata,v)
+ }
+ for i:=len(metadata)-1;i>=0;i--{v:=metadata[i];uid,gid:=v.UID,v.GID;if e=w.Apply(&FileTreeOp{Op:"setattr",Path:v.Path,Mode:fmt.Sprintf("%04o",v.Mode&0xfff),UID:&uid,GID:&gid,Mtime:fmt.Sprintf("@%d.%09d",v.MtimeSeconds,v.MtimeNanos)});e!=nil{return nil,e}}
+ if e:=ctx.Err();e!=nil{return nil,e};return w.Commit()
+}
