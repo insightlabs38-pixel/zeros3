@@ -1,0 +1,21 @@
+// DuckDBRLEDirectory provides immutable, caller-bound original DuckDB
+// RLE physical bits with exact cumulative run ends; full source authenticated
+// at build, compact retained directory suffices for selected value reads.
+type DuckDBRLEReceipt struct{SourceSHA,RunSHA [32]byte;SourceBytes,CountOffset,UsedBytes int64;Rows,PhysicalWidth,MaxRun,ZeroRuns,RunCount int}
+type DuckDBRLEDirectory struct{receipt DuckDBRLEReceipt;ends []uint64;values []byte}
+func(d *DuckDBRLEDirectory)Receipt()DuckDBRLEReceipt{if d==nil{return DuckDBRLEReceipt{}};return d.receipt}
+type DuckDBRLERange struct{Data []byte;SHA [32]byte;Runs int}
+func BuildDuckDBRLEDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,rows,w int,maxSource int64,maxRows,maxRuns int)(*DuckDBRLEDirectory,error){
+ bad:=func(msg string)(*DuckDBRLEDirectory,error){return nil,fmt.Errorf("DuckDB RLE: %s",msg)}
+ if (w!=1&&w!=2&&w!=4&&w!=8&&w!=16)||rows<=0||rows>maxRows||maxRuns<=0||size<10||size>maxSource||size>int64(math.MaxInt)||expected==([32]byte{}){return bad("source or budget")};if e:=ctx.Err();e!=nil{return nil,e}
+ p:=make([]byte,int(size));n,e:=r.ReadAt(p,0);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p)||sha256.Sum256(p)!=expected{return bad("source identity")};u:=binary.LittleEndian.Uint64(p);if u<8||u>uint64(size)||u%8!=0{return bad("count offset")};co:=int64(u);d:=&DuckDBRLEDirectory{receipt:DuckDBRLEReceipt{SourceSHA:expected,SourceBytes:size,CountOffset:co,Rows:rows,PhysicalWidth:w}};limit:=min((co-8)/int64(w),(size-co)/2);if limit>int64(maxRuns){limit=int64(maxRuns)}
+ var end uint64;h:=sha256.New();for i:=int64(0);end<uint64(rows);i++{if e:=ctx.Err();e!=nil{return nil,e};if i>=limit{return bad("run capacity or budget")};count:=binary.LittleEndian.Uint16(p[co+2*i:]);if uint64(count)>uint64(rows)-end{return bad("run extent")};end+=uint64(count);value:=p[8+i*int64(w):8+(i+1)*int64(w)];d.ends=append(d.ends,end);d.values=append(d.values,value...);d.receipt.MaxRun=max(d.receipt.MaxRun,int(count));if count==0{d.receipt.ZeroRuns++};var a [10]byte;binary.LittleEndian.PutUint64(a[:8],end);binary.LittleEndian.PutUint16(a[8:],count);h.Write(a[:]);h.Write(value);d.receipt.UsedBytes=co+2*(i+1)}
+ copy(d.receipt.RunSHA[:],h.Sum(nil));d.receipt.RunCount=len(d.ends);return d,nil
+}
+func ReadDuckDBRLERange(ctx context.Context,d *DuckDBRLEDirectory,off,n int,maxOutput int64)(DuckDBRLERange,error){
+ var out DuckDBRLERange
+ bad:=func(msg string)(DuckDBRLERange,error){return DuckDBRLERange{},fmt.Errorf("DuckDB RLE range: %s",msg)}
+ if d==nil||d.receipt.PhysicalWidth<=0||off<0||n<0||off>d.receipt.Rows||n>d.receipt.Rows-off||maxOutput<0||int64(n)>maxOutput/int64(d.receipt.PhysicalWidth)||n>math.MaxInt/d.receipt.PhysicalWidth{return bad("range or budget")};w:=d.receipt.PhysicalWidth;out.Data=make([]byte,n*w);if n==0{out.SHA=sha256.Sum256(nil);return out,nil}
+ i:=sort.Search(len(d.ends),func(i int)bool{return d.ends[i]>uint64(off)});pos:=off;for pos<off+n{if e:=ctx.Err();e!=nil{return DuckDBRLERange{},e};if i>=len(d.ends)||i>=len(d.values)/w||d.ends[i]>uint64(d.receipt.Rows){return bad("run receipt")};end:=int(d.ends[i]);if end<=pos{i++;continue};stop:=min(off+n,end);p:=out.Data[(pos-off)*w:(stop-off)*w];v:=d.values[i*w:(i+1)*w];copy(p,v);for done:=w;done<len(p);done*=2{copy(p[done:],p[:min(done,len(p)-done)]);if done>len(p)/2{break}};pos=stop;i++;out.Runs++}
+ out.SHA=sha256.Sum256(out.Data);return out,nil
+}

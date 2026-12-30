@@ -7063,3 +7063,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~22:47: 4733 unchanged native real DuckDB physical vs default CDC storage result0 (same geometry material, cross-geometry essentially no benefit). 4955 exact4719-only atomic typed checkpoint tree publisher, automatic advisory block geometry selection, exact staged source identity both paths; extracted helper0, full native seven pairs queued. Queue2249.
 
 - Verified staging2243 fe2c0f6bf1b7d413fa180c37e4b8d157152efadf 66/66 branch identical,977 independent accepted. User/Activity/automation updated actual22:47 with actual DuckDB physical reference, latest local queue2249. Next publish 4733 result, 4951–4953 refinements, 4954 original I-003 and 4955 atomic source publisher.
+
+- Actual UTC ~22:48: #978 native4736 direct DuckDB RLE normal/producer/race/replay all0, 65 segments1696653 rows585 ranges; independent qualified patch ready for next publish after2249.
+
+- Actual UTC ~22:57: 4956 exact4736-only immutable directory correction, full actual producer extracted0, run conditional queue2258. #978 preserved original accepted patch; successor not additional count.
+
+- Verified staging2249 92598b5d1f422af117c2e4032c7386565c2a8032 45/45 branch identical,977 accepted. Next publish #978 and pending immutable successor4956.
