@@ -1,0 +1,8 @@
+=== RUN   TestXFSBlockLeafDirectory4608
+    regression_test.go:11: actual original multi-AG filesystem rows=292 regular=288 logical=1060146 block/leaf dirs=2 blocks=5 indexed names=290
+--- PASS: TestXFSBlockLeafDirectory4608 (0.73s)
+=== RUN   TestXFSScopedDirectory4603
+    prior_test.go:20: actual v5 XFS normal/bigtime rows=12 attrs=13 parent pointers=5 selected=114 physical=3302
+--- PASS: TestXFSScopedDirectory4603 (0.07s)
+PASS
+ok  	command-line-arguments	0.809s

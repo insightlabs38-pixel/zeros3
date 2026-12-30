@@ -1,0 +1,2 @@
+# Official offline original XFS multi-AG producer
+Actual 320MiB XFS filesystem via mkfs.xfs prototype, four AGs, 288 ordinary source-derived files, a literal symlink, small root, 30-entry block directory and 256-entry leaf directory. All data derived from exact pinned engine bytes. Original image compressed archive retained with exact original source and gzip SHA; restore independently recreates original bytes, no deterministic producer timestamp claim.

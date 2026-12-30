@@ -1,0 +1,2 @@
+# Independent original XFS data and leaf index proof
+Actual original v5 XFS block-directory XDB3 and leaf-directory XDD3 plus single leaf1 index: five original source blocks, 290 data/name and index entries including dot identities, physical source CRC32C, owner UUID/inode, original name hash/8-byte address/tag, free-summary lengths and exact leaf index coverage. Logical leaf index at 32GiB offset is mapped separately, not a request to allocate a 32GiB dense directory. All external ordinary namespace entries exact.

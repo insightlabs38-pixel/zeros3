@@ -1,0 +1,2 @@
+# External real XFS block/leaf directory and data readback
+Original producer image independently read using pinned libfsxfs: 292 ordinary rows, all 288 producer files exact logical hashes, literal symlink exact. Root format1; actual 30-entry format2 block directory, 256-entry format2 leaf directory in a different allocation group. Logical directory inode size is physical data-space geometry, not external regular-file size.
