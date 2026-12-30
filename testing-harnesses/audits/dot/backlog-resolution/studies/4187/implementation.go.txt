@@ -1,0 +1,32 @@
+// DecodeExactFITSGzipTile handles standard FITS GZIP_1 raw or GZIP_2
+// byte-shuffled integer/bit-pattern tiles. It preserves the raw FITS
+// big-endian words without interpreting scaling, NaNs or quantization.
+// Exactly one complete gzip member and the independently expected raw digest
+// are required; a different valid gzip representation remains opaque.
+func DecodeExactFITSGzipTile(ctx context.Context,wire []byte,width int,pixels int64,shuffled bool,expected [32]byte,maxBytes int64)([]byte,error){
+ if width!=1&&width!=2&&width!=4&&width!=8||pixels<=0||maxBytes<=0||pixels>maxBytes/int64(width)||pixels>int64(math.MaxInt/width)||expected==([32]byte{}){return nil,fmt.Errorf("FITS gzip tile: bounds")}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ source:=bytes.NewReader(wire);r,e:=gzip.NewReader(source);if e!=nil{return nil,e};defer r.Close()
+ r.Multistream(false)
+ out:=make([]byte,int(pixels)*width)
+ if !shuffled||width==1{
+  for at:=0;at<len(out);{
+   if e:=ctx.Err();e!=nil{return nil,e}
+   p:=out[at:min(len(out),at+65536)];if _,e:=io.ReadFull(r,p);e!=nil{return nil,e};at+=len(p)
+  }
+ }else{
+  var scratch [65536]byte
+  for lane:=0;lane<width;lane++{
+   for at:=int64(0);at<pixels;{
+    if e:=ctx.Err();e!=nil{return nil,e}
+    n:=min(int64(len(scratch)),pixels-at);p:=scratch[:n];if _,e:=io.ReadFull(r,p);e!=nil{return nil,e}
+    for i,b:=range p{out[(int(at)+i)*width+lane]=b};at+=n
+   }
+  }
+ }
+ var extra [1]byte
+ if n,e:=r.Read(extra[:]);n!=0||e!=io.EOF{return nil,fmt.Errorf("FITS gzip tile: exact extent or checksum")}
+ if source.Len()!=0{return nil,fmt.Errorf("FITS gzip tile: trailing bytes")}
+ if sha256.Sum256(out)!=expected{return nil,fmt.Errorf("FITS gzip tile: output identity")}
+ return out,nil
+}
