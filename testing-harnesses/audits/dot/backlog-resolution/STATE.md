@@ -6869,3 +6869,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T1958Z: #958 native4347 all0 final1467b14790971f08deddcff6cd8d8f41d9fc9cbc SHA93f3d28f155bb6ba7878b081f0fe6feb9c099b11d3dc9f26bb51c401071868f0. Actual1004 and controlled96 interval queries. 4361 eligible. 4780–4782 actual simple index full catalog and native binding all8 with three genuine unsupported controls extracted0.
 
 - 2026-12-30T1958Z: 1952 verified0af7e0c13c966629a85f7c5b6c5a46e2e7f7b411/81 branch identical,957 accepted. #958 native complete, next commit; 4777–4782 full independent artifacts prepared incl current queue. No cumulative.
+
+- 2026-12-30T2001Z: 4783–4785 actual exact old fixed/Roaring extent reference/native extracted0 and isolated fully bound original ART→row physical key confirmation1536/2560 points exact. Native independent4784 conditional queued; 1958 commit pending verification.
+
+- 2026-12-30T2004Z: #959 native4617 all0 finald6853a687c3e9f70f6cdd1f44c0e70c1f251a754 SHA78ca3119639ea9d3cb22378d4535bd97685ee700e124ae8e366b6f1f301495a6, actual171 selected UFS ranges. 4622 eligible. Native4788 duplicate ART extracted0, actual old bitmap leaf alloc264 B new40 B authoritative source profile distinguishes.
+
+- 2026-12-30T2005Z: 4786–4788 actual duplicate native row-list preflight0 340/94/5386, v1.5 padded bitmap leaf264 vs v2 40 validated. #959 native complete, publish next; queue conditional. No cumulative.

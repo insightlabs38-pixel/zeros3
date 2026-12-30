@@ -1,0 +1,3 @@
+# Native original nonunique signed integer ART row-list lookup
+
+Exact4776-only independent successor. Keep prior gate-free point API unchanged. New result-bounded exact nested gate expansion follows original allocated row-ID prefix/inner/inline/small leaf and bitmap leaf geometry. Actual v1.5 bitmap leaf allocation 264 bytes vs v2.0 40 bytes; preflight first detected the discrepancy and explicit source-version rule resolved it, retaining same semantic bytes. 340 native points,94 present,5,386 exact SQL row IDs; result-cap rejection and previous single-row API gate refusal both exercised. Extracted normal passes; exact full owner qualification conditional. No deprecated linked leaf, arbitrary expression or live transaction claim.

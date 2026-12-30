@@ -1,0 +1,3 @@
+# Original legacy fixed-width key and Roaring extent control
+
+Actual old/new source-derived physical metadata: random signed BIGINT ART key column is uncompressed in original 4773, plus all original dedicated/constant mixed-null Roaring validity sources from 4762. 33 exact physical segment extents,16 old absent-size cases and17 explicit new version controls,33,402 encoded bytes,185,100 externally checked visible key/validity values. Fixed scalar widths from original logical type; Roaring segment size determined from explicit internal metadata offset and count, not generic portable bitmap. No variable-width raw inference.
