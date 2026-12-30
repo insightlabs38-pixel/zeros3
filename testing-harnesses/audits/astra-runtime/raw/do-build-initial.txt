@@ -1,0 +1,9 @@
+5b33010f721150ab9de32adab3a50c6d99fa75bc
+0295759d93520b76dcd24d61f840046763c5c7b8
+aa7c4cacd3e5e2d74a349a02789a5f579c5b1070
+7ca62f93eae3bfccf0320b5e7df6809a2c603aa1
+# zeros3 [zeros3.test]
+../astra/spans/zeros3.go:68812:44: invalid operation: pipeInflightBytes >= packRunMaxLogical (mismatched types int64 and int)
+../astra/spans/zeros3.go:69617:38: invalid operation: pipeInflightBytes < packRunMaxLogical (mismatched types int64 and int)
+../astra/spans/zeros3_astra_demand_test.go:39:49: cannot use packRunMaxLogical (variable of type int) as int64 value in multiple assignment
+../astra/spans/zeros3_astra_demand_test.go:163:22: cannot use packRunMaxLogical / 2 (value of type int) as int64 value in assignment
