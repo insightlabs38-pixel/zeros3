@@ -1,0 +1,294 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3f871aac56d13456d2c24327f0ee597c0ad33d6406fcb1b371aff9f41f3edf1b"
++const rgProducerSource = "add3954d66c4f285ce32c4fb8452228e72385ea78521810b19c663c0f3749140"
+ 
+ // END rgProducerSource
+ 
+@@ -342787,3 +342787,282 @@
+ 	v.closed = true
+ 	return v.tree.Close()
+ }
++
++// FASTAFileLineRun represents Count consecutive record-body lines with an
++// identical byte width and exact ending (empty, LF, CR or CRLF).
++type FASTAFileLineRun struct {
++	LineBytes, Count int64
++	Ending           string
++}
++type FASTAFileRecordLayout struct {
++	Header                                              []byte
++	CorePath, CasePath                                  string
++	CoreWireSHA, CaseWireSHA, CanonicalSHA, OriginalSHA [32]byte
++	Runs                                                []FASTAFileLineRun
++}
++
++// FASTAFileLayout is a versioned, explicitly stored source-layout manifest.
++// The independently expected source SHA and size are not inferred from it.
++type FASTAFileLayout struct {
++	Version int
++	Records []FASTAFileRecordLayout
++}
++type FASTAFileViewLimits struct {
++	FileBytes, LayoutBytes, TotalEncodedBytes int64
++	Records, Runs, TotalExceptions            int
++	Record                                    FASTARecordViewLimits
++}
++type fastaFileExtent struct {
++	lo, hi             int64
++	header             []byte
++	record             *FASTARecordView
++	body, width, count int64
++	ending             string
++}
++type FASTAFileView struct {
++	mu      sync.RWMutex
++	tree    *FileTreeReader
++	records []*FASTARecordView
++	extents []fastaFileExtent
++	size    int64
++	closed  bool
++}
++
++// FileTreeOpenFASTAFile verifies the layout wire, explicit generation, every
++// record body and complete byte-exact original file before returning a view.
++// Source and retained-directory bounds are both caller-owned; no whole file
++// is materialized by the verifier.
++func (s *Store) FileTreeOpenFASTAFile(ctx context.Context, id string, gen uint64, layoutPath string, root, layoutSHA, sourceSHA [32]byte, sourceSize int64, lim FASTAFileViewLimits) (v *FASTAFileView, err error) {
++	fail := func(msg string) (*FASTAFileView, error) { return nil, fmt.Errorf("FASTA file view: %s", msg) }
++	if gen == 0 || root == ([32]byte{}) || layoutSHA == ([32]byte{}) || sourceSHA == ([32]byte{}) || sourceSize <= 0 || sourceSize > lim.FileBytes || lim.LayoutBytes <= 0 || lim.TotalEncodedBytes <= 0 || lim.Records <= 0 || lim.Runs <= 0 || lim.TotalExceptions < 0 || lim.Record.RecordBytes <= 0 || lim.Record.EncodedBytes <= 0 || lim.Record.MaxExceptions < 0 {
++		return fail("explicit identities and bounds")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	view := &FASTAFileView{tree: rd}
++	defer func() {
++		if err != nil {
++			view.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root commitment")
++	}
++	lf, e := rd.Open(layoutPath)
++	if e != nil {
++		return nil, e
++	}
++	if lf.Info.Size <= 0 || lf.Info.Size > lim.LayoutBytes || lf.Info.Size > int64(math.MaxInt) {
++		return fail("layout extent")
++	}
++	b, e := io.ReadAll(io.NewSectionReader(lf, 0, lf.Info.Size))
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(b)) != lf.Info.Size || sha256.Sum256(b) != layoutSHA {
++		return fail("layout identity")
++	}
++	var layout FASTAFileLayout
++	dec := json.NewDecoder(bytes.NewReader(b))
++	dec.DisallowUnknownFields()
++	if e = dec.Decode(&layout); e != nil {
++		return nil, e
++	}
++	var extra any
++	if e = dec.Decode(&extra); e != io.EOF {
++		return fail("layout tail")
++	}
++	if layout.Version != 1 || len(layout.Records) == 0 || len(layout.Records) > lim.Records {
++		return fail("layout version or record count")
++	}
++	var usedEncoded int64
++	usedRuns, usedExceptions := 0, 0
++	for i, r := range layout.Records {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		if len(r.Header) == 0 || r.Header[0] != '>' || int64(len(r.Header)) > sourceSize-view.size {
++			return fail("header extent")
++		}
++		if len(r.Runs) > lim.Runs-usedRuns {
++			return fail("run budget")
++		}
++		usedRuns += len(r.Runs)
++		if (len(r.Runs) > 0 || i != len(layout.Records)-1) && r.Header[len(r.Header)-1] != '\n' && r.Header[len(r.Header)-1] != '\r' {
++			return fail("unterminated header")
++		}
++		h := bytes.TrimSuffix(bytes.TrimSuffix(r.Header, []byte{'\n'}), []byte{'\r'})
++		if bytes.IndexAny(h, "\r\n") >= 0 {
++			return fail("header geometry")
++		}
++		view.extents = append(view.extents, fastaFileExtent{lo: view.size, hi: view.size + int64(len(r.Header)), header: r.Header})
++		view.size += int64(len(r.Header))
++		var bodyLen, wireLen int64
++		for j, q := range r.Runs {
++			if q.LineBytes < 0 || q.Count <= 0 || q.LineBytes > sourceSize || q.Ending != "" && q.Ending != "\n" && q.Ending != "\r" && q.Ending != "\r\n" {
++				return fail("line geometry")
++			}
++			if q.Ending == "" && (q.Count != 1 || j != len(r.Runs)-1 || i != len(layout.Records)-1) {
++				return fail("unterminated line")
++			}
++			if int64(len(q.Ending)) > sourceSize-q.LineBytes {
++				return fail("line extent")
++			}
++			width := q.LineBytes + int64(len(q.Ending))
++			if width <= 0 || q.Count > (sourceSize-view.size-wireLen)/width {
++				return fail("file extent")
++			}
++			wireLen += width * q.Count
++			bodyLen += q.LineBytes * q.Count
++		}
++		l := lim.Record
++		l.RecordBytes = min(l.RecordBytes, max(bodyLen, 1))
++		l.EncodedBytes = min(l.EncodedBytes, lim.TotalEncodedBytes-usedEncoded)
++		l.MaxExceptions = min(l.MaxExceptions, lim.TotalExceptions-usedExceptions)
++		if l.EncodedBytes <= 0 || l.MaxExceptions < 0 {
++			return fail("aggregate body budget")
++		}
++		rec, e := s.FileTreeOpenFASTARecord(ctx, id, gen, r.CorePath, r.CasePath, root, r.CoreWireSHA, r.CaseWireSHA, r.CanonicalSHA, r.OriginalSHA, l)
++		if e != nil {
++			return nil, e
++		}
++		view.records = append(view.records, rec)
++		if rec.Size() != bodyLen {
++			return fail("record extent")
++		}
++		usedEncoded += rec.core.Info.Size
++		if rec.caseFile != nil {
++			usedEncoded += rec.caseFile.Info.Size
++		}
++		usedExceptions += len(rec.exceptions)
++		body := int64(0)
++		for _, q := range r.Runs {
++			n := (q.LineBytes + int64(len(q.Ending))) * q.Count
++			view.extents = append(view.extents, fastaFileExtent{lo: view.size, hi: view.size + n, record: rec, body: body, width: q.LineBytes, count: q.Count, ending: q.Ending})
++			view.size += n
++			body += q.LineBytes * q.Count
++		}
++	}
++	if view.size != sourceSize {
++		return fail("source extent")
++	}
++	h := sha256.New()
++	scratch := make([]byte, 65536)
++	for off := int64(0); off < view.size; {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		p := scratch[:min(int64(len(scratch)), view.size-off)]
++		n, e := view.readAt(p, off)
++		if e != nil || n != len(p) {
++			if e == nil {
++				e = io.ErrUnexpectedEOF
++			}
++			return nil, e
++		}
++		h.Write(p)
++		off += int64(n)
++	}
++	var sum [32]byte
++	copy(sum[:], h.Sum(nil))
++	if sum != sourceSHA {
++		return fail("source identity")
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	return view, nil
++}
++func (v *FASTAFileView) Size() int64 { return v.size }
++func (v *FASTAFileView) readAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, fmt.Errorf("FASTA file view: negative offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= v.size {
++		return 0, io.EOF
++	}
++	want := min(int64(len(p)), v.size-off)
++	i := sort.Search(len(v.extents), func(i int) bool { return v.extents[i].hi > off })
++	n := 0
++	for int64(n) < want {
++		if i >= len(v.extents) {
++			return n, io.ErrUnexpectedEOF
++		}
++		x := v.extents[i]
++		start := off + int64(n) - x.lo
++		count := min(want-int64(n), x.hi-x.lo-start, int64(65536))
++		dst := p[n : n+int(count)]
++		if x.record == nil {
++			copy(dst, x.header[start:start+count])
++		} else {
++			width := x.width + int64(len(x.ending))
++			end := start + count
++			a := x.body + (start/width)*x.width + min(start%width, x.width)
++			b := x.body + (end/width)*x.width + min(end%width, x.width)
++			semantic := make([]byte, int(b-a))
++			if len(semantic) > 0 {
++				got, e := x.record.ReadAt(semantic, a)
++				if e != nil {
++					return n, e
++				}
++				if got != len(semantic) {
++					return n, io.ErrUnexpectedEOF
++				}
++			}
++			j := 0
++			for line := start / width; line <= (end-1)/width; line++ {
++				l, r := max(int64(0), start-line*width), min(width, end-line*width)
++				ls, rs := min(l, x.width), min(r, x.width)
++				if rs > ls {
++					at := x.body + line*x.width + ls - a
++					j += copy(dst[j:], semantic[at:at+rs-ls])
++				}
++				if r > x.width {
++					j += copy(dst[j:], x.ending[max(int64(0), l-x.width):r-x.width])
++				}
++			}
++			if j != len(dst) {
++				return n, io.ErrUnexpectedEOF
++			}
++		}
++		n += len(dst)
++		if off+int64(n) == x.hi {
++			i++
++		}
++	}
++	if n < len(p) {
++		return n, io.EOF
++	}
++	return n, nil
++}
++func (v *FASTAFileView) ReadAt(p []byte, off int64) (int, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed {
++		return 0, fmt.Errorf("FASTA file view: closed")
++	}
++	return v.readAt(p, off)
++}
++func (v *FASTAFileView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	var err error
++	for _, r := range v.records {
++		if e := r.Close(); e != nil && err == nil {
++			err = e
++		}
++	}
++	if e := v.tree.Close(); e != nil && err == nil {
++		err = e
++	}
++	return err
++}

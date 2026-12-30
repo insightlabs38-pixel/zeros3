@@ -4,3 +4,5 @@
 Independent pure preflight passes 128 deterministic layout files and 5,120 selected/whole byte reads, including mixed wrapping, blank lines and a >64KiB row, exact source SHA refusal; stub immutable ReaderAt, not native qualification yet.
 
 The native test also exercises concurrent reads against the exact same immutable pinned source view and exact old-generation reads after replacing the layout in a later native generation.
+
+Native normal/producer prefix0 actual26 source/control layouts,4160 exact selected queries plus whole file proof, reopen, concurrent pinned source reads, old/new generations, identity/caps. Prefix8f51f7ed2e23c9428f48a41d88ce9613a337d741 SHA256acb67829e756d6cf9aad8445c204bebc916fd4adaabf71fc39e04d89f247fc1b replaye2d452823e7a3f3537db203f73af0d6d9e8ae5d5, race pending no acceptance yet.

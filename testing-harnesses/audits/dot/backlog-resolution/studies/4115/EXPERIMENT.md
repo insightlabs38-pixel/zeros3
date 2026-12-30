@@ -4,3 +4,5 @@ Depends only on future fully qualified4114 exact record codec. Require explicit 
 Pure preflight PASS: 512 deterministic whole and selected source byte controls across raw/packed/case and arbitrary bytes, using a stub immutable ReaderAt (not native). Full native qualification remains pending.
 
 Native normal/producer prefix0 actual six source/control records, native owner raw fallback, empty and arbitrary bytes, 960 exact selected ranges plus root/wire/original/cap/cancellation/old-generation/concurrent read controls. Exact prefix final6bcbe815290ba7f5ad688b5be3fe2dc20a64a02f SHA2561f15ba87f9bcb10e03a6f43fe5124a043f9b3855efb1aa7a4661e6eb9c777d12 replay01864b3adbe0d03172c3e13492a478edab0e4800. Race pending; no acceptance yet.
+
+Native race and exact zero-fuzz replay also PASS, including all actual960 ranges and concurrent old-generation/control tests. Accepted exact #858-only pinned record view. No wider native file-layout or outer container claim.
