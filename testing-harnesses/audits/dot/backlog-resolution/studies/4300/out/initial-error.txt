@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4300/reference.py", line 34, in <module>
+    raw,segments,stats=decode(w,rows,cols,samples,width);assert raw==ref[i].tobytes(),(name,i)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4300/reference.py", line 8, in decode
+    h=struct.unpack_from('<16I',wire);n=h[0];assert n==samples*width and 1<=n<=15 and h[1]==64 and not any(h[n+1:]);offsets=list(h[1:1+n])+[len(wire)];assert offsets==sorted(set(offsets)) and all(x%2==0 for x in offsets)
+                                                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

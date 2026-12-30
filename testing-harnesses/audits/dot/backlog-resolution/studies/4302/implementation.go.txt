@@ -1,0 +1,42 @@
+// DICOM RLE (PS3.5 Annex G) exact original stored-word projection. Output
+// is interleaved per pixel/sample, little-endian raw integer bytes. The
+// compatibility annotations distinguish odd segment offsets and runs that
+// cross a row from strict producer conformance; no color/windowing or
+// clinical interpretation is made.
+type DICOMRLEStats struct{Segments,LiteralRuns,RepeatRuns,NoOps,OddSegmentOffsets,CrossRowRuns,PaddingBytes int}
+func DecodeExactDICOMRLE(ctx context.Context,wire []byte,rows,cols,samples,width int,expected [32]byte,maxBytes,maxWire int64)([]byte,DICOMRLEStats,error){
+ fail:=func(msg string)([]byte,DICOMRLEStats,error){return nil,DICOMRLEStats{},fmt.Errorf("DICOM RLE: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,DICOMRLEStats{},e}
+ if rows<=0||cols<=0||width!=1&&width!=2&&width!=4||samples<=0||samples>15/width||rows>math.MaxInt/cols||expected==([32]byte{})||maxBytes<=0||maxWire<=0||len(wire)<64||len(wire)%2!=0||int64(len(wire))>maxWire{return fail("limits")}
+ pixels:=rows*cols;lanes:=samples*width;if pixels>math.MaxInt/lanes||int64(pixels)>maxBytes/int64(lanes){return fail("output budget")}
+ n:=binary.LittleEndian.Uint32(wire);if n!=uint32(lanes){return fail("segment count")}
+ var offsets [16]int64;var stats DICOMRLEStats;stats.Segments=lanes
+ for j:=0;j<15;j++{at:=int64(binary.LittleEndian.Uint32(wire[4+4*j:]))
+  if j>=lanes{if at!=0{return fail("unused segment offset")};continue}
+  if j==0&&at!=64||j>0&&at<=offsets[j-1]||at>=int64(len(wire)){return fail("segment extent")}
+  if at%2!=0{stats.OddSegmentOffsets++};offsets[j]=at
+ }
+ offsets[lanes]=int64(len(wire));out:=make([]byte,pixels*lanes)
+ for j:=0;j<lanes;j++{
+  if e:=ctx.Err();e!=nil{return nil,DICOMRLEStats{},e}
+  p:=wire[offsets[j]:offsets[j+1]];at,pos:=0,0;lane:=(j/width)*width+width-1-j%width
+  for pos<pixels{
+   if e:=ctx.Err();e!=nil{return nil,DICOMRLEStats{},e};if at>=len(p){return fail("truncated run")}
+   code:=int(p[at]);at++
+   if code==128{stats.NoOps++;continue}
+   count:=code+1;if code>128{count=257-code}
+   if count>pixels-pos{return fail("run extent")}
+   if pos/cols!=(pos+count-1)/cols{stats.CrossRowRuns++}
+   if code<128{
+    if count>len(p)-at{return fail("literal extent")};stats.LiteralRuns++
+    for i:=0;i<count;i++{out[(pos+i)*lanes+lane]=p[at+i]};at+=count
+   }else{
+    if at>=len(p){return fail("missing repeat byte")};stats.RepeatRuns++;v:=p[at];at++
+    for i:=0;i<count;i++{out[(pos+i)*lanes+lane]=v}
+   }
+   pos+=count
+  }
+  if len(p)-at>1||len(p)-at==1&&p[at]!=0{return fail("segment trailing data")};stats.PaddingBytes+=len(p)-at
+ }
+ if e:=ctx.Err();e!=nil{return nil,DICOMRLEStats{},e};if sha256.Sum256(out)!=expected{return fail("output identity")};return out,stats,nil
+}

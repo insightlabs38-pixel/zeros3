@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeDICOMRLE4302
+    regression_test.go:29: actual DICOM RLE sources=10 frames=29 raw=644628 wire=24728 stats={Segments:132 LiteralRuns:667 RepeatRuns:7292 NoOps:1 OddSegmentOffsets:10 CrossRowRuns:1 PaddingBytes:4}
+--- PASS: TestBacklogNativeDICOMRLE4302 (0.01s)
+PASS
+ok  	command-line-arguments	0.014s
