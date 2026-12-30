@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5f66db338a5bace54f692035822911d15ddf3ae9478858bfded10d04047664ee"
++const rgProducerSource = "d2e14ba97298ed76da470f2d4c6113af7866269684e6fba6913635020490c743"
+ 
+ // END rgProducerSource
+ 
+@@ -342449,7 +342449,7 @@
+ }
+ func fastaViewWire(ctx context.Context, r *FileTreeFileReader, expected [32]byte) error {
+ 	h := sha256.New()
+-	buf := make([]byte, 65536)
++	buf := make([]byte, min(int64(65536), r.Info.Size))
+ 	for off := int64(0); off < r.Info.Size; {
+ 		if e := ctx.Err(); e != nil {
+ 			return e
+@@ -342659,7 +342659,7 @@
+ 				return fail("packed padding")
+ 			}
+ 		}
+-		r := bufio.NewReaderSize(io.NewSectionReader(core, end, core.Info.Size-end), 65536)
++		r := bufio.NewReaderSize(io.NewSectionReader(core, end, core.Info.Size-end), int(min(int64(65536), core.Info.Size-end)))
+ 		count, e := fastaViewVar(r)
+ 		if e != nil || count > n || count > uint64(lim.MaxExceptions) || count > uint64((core.Info.Size-end)/2) {
+ 			return fail("exception budget")
+@@ -342707,7 +342707,7 @@
+ 		}
+ 	}
+ 	h1, h2 := sha256.New(), sha256.New()
+-	scratch := make([]byte, 65536)
++	scratch := make([]byte, min(int64(65536), v.size))
+ 	anyCase := false
+ 	for off := int64(0); off < v.size; {
+ 		if e = ctx.Err(); e != nil {

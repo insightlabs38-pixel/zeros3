@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeFASTARecordView4115
+    large_holdout_test.go:218: actual six producer records plus native owner raw fallback, empty and arbitrary byte controls; 960 exact ranges, openNS=140139242 queryNS=35500396, old-generation, identity, budget and concurrency controls
+--- PASS: TestBacklogNativeFASTARecordView4115 (0.82s)
+=== RUN   TestBacklogNativeShortRecordScale4139
+=== RUN   TestBacklogNativeShortRecordScale4139/actual-mrna
+    regression_test.go:145: actual records=474 bytes=325409 baselineAllocated=425984 candidateAllocated=684032 layoutBytes=382830 nativeEntries=744 baselineImportNS=21461764 normalizedImportNS=47099865
+    regression_test.go:182: actual records=474 viewOpenNS=20178456 retainedHeapDelta=-1039632 totalAllocation=10004520 exact source proof and whole/ranges
+=== RUN   TestBacklogNativeShortRecordScale4139/actual-est-prefix512
+    regression_test.go:145: actual records=512 bytes=238387 baselineAllocated=339968 candidateAllocated=675840 layoutBytes=414027 nativeEntries=770 baselineImportNS=18469904 normalizedImportNS=39829284
+    regression_test.go:182: actual records=512 viewOpenNS=31531963 retainedHeapDelta=-754080 totalAllocation=10530280 exact source proof and whole/ranges
+=== RUN   TestBacklogNativeShortRecordScale4139/actual-est-prefix4096
+    regression_test.go:145: actual records=4096 bytes=2099552 baselineAllocated=2207744 candidateAllocated=4517888 layoutBytes=3320100 nativeEntries=4502 baselineImportNS=721573046 normalizedImportNS=352987497
+    regression_test.go:182: actual records=4096 viewOpenNS=212045447 retainedHeapDelta=842720 totalAllocation=84447400 exact source proof and whole/ranges
+=== RUN   TestBacklogNativeShortRecordScale4139/actual-est-full34915
+    regression_test.go:145: actual records=34915 bytes=18573111 baselineAllocated=18665472 candidateAllocated=36560896 layoutBytes=28303556 nativeEntries=32493 baselineImportNS=113517222 normalizedImportNS=2378946108
+    regression_test.go:182: actual records=34915 viewOpenNS=3505131535 retainedHeapDelta=66290336 totalAllocation=745723608 exact source proof and whole/ranges
+--- PASS: TestBacklogNativeShortRecordScale4139 (8.80s)
+    --- PASS: TestBacklogNativeShortRecordScale4139/actual-mrna (0.14s)
+    --- PASS: TestBacklogNativeShortRecordScale4139/actual-est-prefix512 (0.14s)
+    --- PASS: TestBacklogNativeShortRecordScale4139/actual-est-prefix4096 (1.79s)
+    --- PASS: TestBacklogNativeShortRecordScale4139/actual-est-full34915 (6.51s)
+PASS

@@ -1,0 +1,184 @@
+// MeshoptIndexSequenceLimits bound exact mode-2 sequence proof and its
+// restart directory. The primitive follows KHR/EXT_meshopt_compression's
+// unsigned 32-bit wraparound and optional 16-bit output truncation.
+type MeshoptIndexSequenceLimits struct {
+	WireBytes, DecodedBytes, ReadBytes, RestartEvery int64
+	Checkpoints                                      int
+}
+type meshoptIndexCheckpoint struct {
+	index, offset int64
+	last          [2]uint32
+}
+type MeshoptIndexSequenceView struct {
+	mu                   sync.RWMutex
+	tree                 *FileTreeReader
+	source               *FileTreeFileReader
+	off, wireSize, count int64
+	stride               int
+	limits               MeshoptIndexSequenceLimits
+	checkpoints          []meshoptIndexCheckpoint
+	closed               bool
+}
+
+func meshoptSequenceValue(r *bufio.Reader, pos *int64, end int64, last *[2]uint32) (uint32, error) {
+	var v uint32
+	for k := 0; k < 5; k++ {
+		if *pos >= end {
+			return 0, io.ErrUnexpectedEOF
+		}
+		b, e := r.ReadByte()
+		if e != nil {
+			return 0, e
+		}
+		*pos += 1
+		// The specification permits extra high bits and nonminimal varints;
+		// the decoded value is explicitly uint32, not an unbounded integer.
+		v |= uint32(b&127) << uint(7*k)
+		if b&128 == 0 {
+			i := v & 1
+			d := v >> 2
+			if v&2 != 0 {
+				d = ^d
+			}
+			last[i] += d
+			return last[i], nil
+		}
+	}
+	return 0, fmt.Errorf("meshopt sequence: unterminated varint")
+}
+func meshoptSequencePut(p []byte, stride int, n uint32) {
+	if stride == 2 {
+		binary.LittleEndian.PutUint16(p, uint16(n))
+	} else {
+		binary.LittleEndian.PutUint32(p, n)
+	}
+}
+
+// FileTreeOpenMeshoptIndexSequence proves exact compressed range identity,
+// full decoded component identity, and every restart state before exposing
+// a bounded selected index projection from an immutable pinned source.
+func (s *Store) FileTreeOpenMeshoptIndexSequence(ctx context.Context, id string, gen uint64, path string, root, wireSHA, decodedSHA [32]byte, off, wireSize, count int64, stride int, l MeshoptIndexSequenceLimits) (v *MeshoptIndexSequenceView, err error) {
+	fail := func(msg string) (*MeshoptIndexSequenceView, error) {
+		return nil, fmt.Errorf("meshopt sequence: %s", msg)
+	}
+	if gen == 0 || root == ([32]byte{}) || wireSHA == ([32]byte{}) || decodedSHA == ([32]byte{}) || off < 0 || wireSize < 5 || wireSize > l.WireBytes || count <= 0 || (stride != 2 && stride != 4) || l.DecodedBytes <= 0 || count > l.DecodedBytes/int64(stride) || l.ReadBytes <= 0 || l.ReadBytes > int64(math.MaxInt) || l.RestartEvery <= 0 || l.Checkpoints <= 0 || (count-1)/l.RestartEvery >= int64(l.Checkpoints) {
+		return fail("identity or bounds")
+	}
+	rd, e := s.FileTreeOpenReader(id, gen)
+	if e != nil {
+		return nil, e
+	}
+	defer func() {
+		if err != nil {
+			rd.Close()
+		}
+	}()
+	if rd.root.Commitment() != root {
+		return fail("root commitment")
+	}
+	file, e := rd.Open(path)
+	if e != nil {
+		return nil, e
+	}
+	if off > file.Info.Size || wireSize > file.Info.Size-off {
+		return fail("source extent")
+	}
+	wh, dh := sha256.New(), sha256.New()
+	r := bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(file, off, wireSize), wh), 65536)
+	head, e := r.ReadByte()
+	if e != nil || head != 0xd1 {
+		return fail("header")
+	}
+	view := &MeshoptIndexSequenceView{tree: rd, source: file, off: off, wireSize: wireSize, count: count, stride: stride, limits: l}
+	var last [2]uint32
+	pos := int64(1)
+	buf := make([]byte, 65536)
+	used := 0
+	for i := int64(0); i < count; i++ {
+		if i%4096 == 0 {
+			if e = ctx.Err(); e != nil {
+				return nil, e
+			}
+		}
+		if i%l.RestartEvery == 0 {
+			view.checkpoints = append(view.checkpoints, meshoptIndexCheckpoint{i, pos, last})
+		}
+		n, e := meshoptSequenceValue(r, &pos, wireSize-4, &last)
+		if e != nil {
+			return nil, e
+		}
+		meshoptSequencePut(buf[used:used+stride], stride, n)
+		used += stride
+		if used == len(buf) {
+			dh.Write(buf)
+			used = 0
+		}
+	}
+	dh.Write(buf[:used])
+	if pos != wireSize-4 {
+		return fail("payload residue")
+	}
+	var tail [4]byte
+	if _, e = io.ReadFull(r, tail[:]); e != nil {
+		return nil, e
+	}
+	// Tail padding should be zero according to the format but doesn't carry
+	// index semantics; retain the entire original tail in the wire proof.
+	if _, e = r.ReadByte(); e != io.EOF {
+		return fail("wire extent")
+	}
+	if !bytes.Equal(wh.Sum(nil), wireSHA[:]) || !bytes.Equal(dh.Sum(nil), decodedSHA[:]) {
+		return fail("compressed or decoded proof")
+	}
+	if e = ctx.Err(); e != nil {
+		return nil, e
+	}
+	return view, nil
+}
+func (v *MeshoptIndexSequenceView) Count() int64 { return v.count }
+func (v *MeshoptIndexSequenceView) ReadIndices(ctx context.Context, start, count int64) ([]byte, error) {
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	if v.closed || start < 0 || count < 0 || start > v.count || count > v.count-start || count > v.limits.ReadBytes/int64(v.stride) {
+		return nil, fmt.Errorf("meshopt sequence: selection extent")
+	}
+	out := make([]byte, count*int64(v.stride))
+	if count == 0 {
+		return out, nil
+	}
+	cp := v.checkpoints[start/v.limits.RestartEvery]
+	pos, last := cp.offset, cp.last
+	size := min(int64(65536), v.wireSize-4-pos)
+	if span := start - cp.index + count; span <= 65536/5 {
+		size = min(size, span*5)
+	}
+	r := bufio.NewReaderSize(io.NewSectionReader(v.source, v.off+pos, v.wireSize-4-pos), int(size))
+	for i := cp.index; i < start+count; i++ {
+		if (i-cp.index)%4096 == 0 {
+			if e := ctx.Err(); e != nil {
+				return nil, e
+			}
+		}
+		n, e := meshoptSequenceValue(r, &pos, v.wireSize-4, &last)
+		if e != nil {
+			return nil, e
+		}
+		if i >= start {
+			p := (i - start) * int64(v.stride)
+			meshoptSequencePut(out[p:p+int64(v.stride)], v.stride, n)
+		}
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	return out, nil
+}
+func (v *MeshoptIndexSequenceView) Close() error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.closed {
+		return nil
+	}
+	v.closed = true
+	return v.tree.Close()
+}
