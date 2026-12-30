@@ -1,0 +1,98 @@
+// LASPhysicalLimits bound physical source proof and descriptor construction.
+// No compressed point decoder, CRS or waveform semantic assertion is made.
+type LASPhysicalLimits struct { SourceBytes int64; PointRecords uint64; PointBytes, VLRs, EVLRs int }
+type LASPhysicalRecordSpan struct { Header,Payload,Size int64; User [16]byte; ID uint16 }
+type LASPhysicalLayout struct {
+ Major,Minor,Format,RawFlag uint8
+ Header,PointOffset,PointEnd,VLRend,EVLRstart,EVLRend,Waveform int64
+ Points,LegacyCount,ExtendedCount uint64
+ PointBytes int
+ Compressed,CompatibleLegacyCount bool
+ ScaleBits,OffsetBits [3]uint64
+ VLRs,EVLRs []LASPhysicalRecordSpan
+}
+type LASPhysicalView struct { mu sync.RWMutex; tree *FileTreeReader; source *FileTreeFileReader; layout LASPhysicalLayout; size int64; closed bool }
+func lasPhysicalRead(r io.ReaderAt,b []byte,off int64)error{
+ n,e:=r.ReadAt(b,off);if n!=len(b){if e!=nil{return e};return io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return e};return nil
+}
+func parseLASPhysicalLayout(ctx context.Context,r io.ReaderAt,size int64,l LASPhysicalLimits)(q LASPhysicalLayout,err error){
+ fail:=func(msg string)(LASPhysicalLayout,error){return LASPhysicalLayout{},fmt.Errorf("LAS physical: %s",msg)}
+ if e:=ctx.Err();e!=nil{return q,e}
+ if l.SourceBytes<=0||l.PointBytes<20||l.VLRs<0||l.EVLRs<0||size<227||size>l.SourceBytes{return fail("bounds")}
+ var hb [393]byte;if e:=lasPhysicalRead(r,hb[:227],0);e!=nil{return q,e}
+ if string(hb[:4])!="LASF"||hb[24]!=1||hb[25]>5{return fail("signature or version")}
+ q.Major,q.Minor=hb[24],hb[25];q.Header=int64(binary.LittleEndian.Uint16(hb[94:]));expected:=[6]int64{227,227,227,235,375,393}
+ q.PointOffset=int64(binary.LittleEndian.Uint32(hb[96:]));nv:=int64(binary.LittleEndian.Uint32(hb[100:]))
+ if q.Header!=expected[q.Minor]||q.Header>q.PointOffset||q.PointOffset>size||nv>int64(l.VLRs)||nv>(q.PointOffset-q.Header)/54{return fail("header geometry")}
+ if q.Header>227{if e:=lasPhysicalRead(r,hb[227:q.Header],227);e!=nil{return q,e}}
+ q.RawFlag=hb[104];q.Format=q.RawFlag&63;q.Compressed=q.RawFlag&192!=0;q.PointBytes=int(binary.LittleEndian.Uint16(hb[105:]))
+ minimum:=[11]int{20,28,26,34,57,63,30,36,38,59,67}
+ if int(q.Format)>=len(minimum)||q.PointBytes<minimum[q.Format]||q.PointBytes>l.PointBytes||q.Format>5&&q.Minor<4||q.Minor==5&&q.Format<6||(q.Format==4||q.Format==5)&&q.Minor<3{return fail("point format or length")}
+ q.LegacyCount=uint64(binary.LittleEndian.Uint32(hb[107:]))
+ for i:=0;i<3;i++{q.ScaleBits[i]=binary.LittleEndian.Uint64(hb[131+8*i:]);q.OffsetBits[i]=binary.LittleEndian.Uint64(hb[155+8*i:])}
+ var ne int64
+ if q.Minor>=3{v:=binary.LittleEndian.Uint64(hb[227:]);if v>uint64(size){return fail("waveform offset")};q.Waveform=int64(v)}
+ if q.Minor>=4{v:=binary.LittleEndian.Uint64(hb[235:]);if v>uint64(size){return fail("extended offset")};q.EVLRstart=int64(v);ne=int64(binary.LittleEndian.Uint32(hb[243:]));q.ExtendedCount=binary.LittleEndian.Uint64(hb[247:])}
+ if q.Minor>=4&&q.Format>=6&&q.LegacyCount!=0{if q.Minor!=4||q.LegacyCount!=q.ExtendedCount{return fail("legacy new-format count conflict")};q.CompatibleLegacyCount=true}
+ q.Points=q.LegacyCount;if q.Minor>=4&&q.Points==0{q.Points=q.ExtendedCount}
+ if q.Points>l.PointRecords||ne>int64(l.EVLRs)||ne>(size-q.EVLRstart)/60||(ne==0)!=(q.EVLRstart==0){return fail("point or descriptor count")}
+ records:=func(start,count,limit int64,extended bool)([]LASPhysicalRecordSpan,int64,error){
+  width:=int64(54);if extended{width=60}
+  if start<0||start>limit||count<0||count>(limit-start)/width{return nil,0,fmt.Errorf("LAS physical: descriptor extent")}
+  out:=make([]LASPhysicalRecordSpan,0,int(count))
+  var h [60]byte
+  for i:=int64(0);i<count;i++{
+   if e:=ctx.Err();e!=nil{return nil,0,e};if start>limit-width{return nil,0,fmt.Errorf("LAS physical: descriptor header")}
+   if e:=lasPhysicalRead(r,h[:width],start);e!=nil{return nil,0,e}
+   n:=uint64(binary.LittleEndian.Uint16(h[20:]));if extended{n=binary.LittleEndian.Uint64(h[20:])}
+   if n>uint64(limit-start-width){return nil,0,fmt.Errorf("LAS physical: descriptor payload")}
+   p:=LASPhysicalRecordSpan{Header:start,Payload:start+width,Size:int64(n),ID:binary.LittleEndian.Uint16(h[18:])};copy(p.User[:],h[2:18]);out=append(out,p);start+=width+int64(n)
+  }
+  return out,start,nil
+ }
+ q.VLRs,q.VLRend,err=records(q.Header,nv,q.PointOffset,false);if err!=nil{return LASPhysicalLayout{},err}
+ if q.Compressed{
+  found:=false;for _,p:=range q.VLRs{if p.ID==22204&&string(bytes.TrimRight(p.User[:],"\x00"))=="laszip encoded"{found=true}}
+  if !found{return fail("compressed flag without LASzip VLR")};q.PointEnd=size;if ne>0{q.PointEnd=q.EVLRstart}
+ }else{
+  if q.Points>uint64((size-q.PointOffset)/int64(q.PointBytes)){return fail("point extent")}
+  q.PointEnd=q.PointOffset+int64(q.Points)*int64(q.PointBytes)
+ }
+ if q.PointEnd<q.PointOffset||q.PointEnd>size||ne>0&&q.EVLRstart<q.PointEnd{return fail("point extent")}
+ q.EVLRend=q.PointEnd
+ if ne>0{q.EVLRs,q.EVLRend,err=records(q.EVLRstart,ne,size,true);if err!=nil{return LASPhysicalLayout{},err}}
+ if q.Waveform!=0&&(q.Waveform<q.PointEnd||q.Waveform>=size){return fail("waveform offset")}
+ if e:=ctx.Err();e!=nil{return LASPhysicalLayout{},e};return q,nil
+}
+// FileTreeOpenLASPhysical binds exact original physical bytes before exposing
+// a typed immutable view. Matching nonzero LAS1.4 new-format legacy counts
+// are reported explicitly, not treated as strict producer conformance.
+func(s *Store) FileTreeOpenLASPhysical(ctx context.Context,id string,gen uint64,path string,root,sourceSHA [32]byte,size int64,l LASPhysicalLimits)(v *LASPhysicalView,err error){
+ fail:=func(msg string)(*LASPhysicalView,error){return nil,fmt.Errorf("LAS physical: %s",msg)}
+ if gen==0||root==([32]byte{})||sourceSHA==([32]byte{})||size<227||size>l.SourceBytes{return fail("identity or bounds")}
+ rd,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e};defer func(){if err!=nil{rd.Close()}}()
+ if rd.root.Commitment()!=root{return fail("root commitment")}
+ f,e:=rd.Open(path);if e!=nil{return nil,e};if f.Info.Size!=size{return fail("source extent")}
+ layout,e:=parseLASPhysicalLayout(ctx,f,size,l);if e!=nil{return nil,e}
+ h:=sha256.New();buf:=make([]byte,min(int64(256<<10),size));for off:=int64(0);off<size;{
+  if e:=ctx.Err();e!=nil{return nil,e};p:=buf[:min(int64(len(buf)),size-off)];if e:=lasPhysicalRead(f,p,off);e!=nil{return nil,e};h.Write(p);off+=int64(len(p))
+ }
+ if !bytes.Equal(h.Sum(nil),sourceSHA[:]){return fail("complete source proof")}
+ if e:=ctx.Err();e!=nil{return nil,e};return &LASPhysicalView{tree:rd,source:f,layout:layout,size:size},nil
+}
+func(v *LASPhysicalView) Layout()(LASPhysicalLayout,error){
+ v.mu.RLock();defer v.mu.RUnlock();if v.closed{return LASPhysicalLayout{},fmt.Errorf("LAS physical: closed")}
+ q:=v.layout;q.VLRs=slices.Clone(q.VLRs);q.EVLRs=slices.Clone(q.EVLRs);return q,nil
+}
+func(v *LASPhysicalView) Size()int64{return v.size}
+func(v *LASPhysicalView) ReadAt(b []byte,off int64)(int,error){
+ v.mu.RLock();defer v.mu.RUnlock();if v.closed||off<0{return 0,fmt.Errorf("LAS physical: closed or negative offset")};if len(b)==0{return 0,nil};if off>=v.size{return 0,io.EOF};return v.source.ReadAt(b,off)
+}
+// ReadPoint returns the complete original uncompressed point row, including
+// any extra bytes. LAZ/COPC compressed bytes are only physical ranges here.
+func(v *LASPhysicalView) ReadPoint(ctx context.Context,ordinal uint64)([]byte,error){
+ v.mu.RLock();defer v.mu.RUnlock();if e:=ctx.Err();e!=nil{return nil,e};q:=v.layout
+ if v.closed||q.Compressed||ordinal>=q.Points{return nil,fmt.Errorf("LAS physical: uncompressed point ordinal")}
+ b:=make([]byte,q.PointBytes);if e:=lasPhysicalRead(v.source,b,q.PointOffset+int64(ordinal)*int64(q.PointBytes));e!=nil{return nil,e};if e:=ctx.Err();e!=nil{return nil,e};return b,nil
+}
+func(v *LASPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}
