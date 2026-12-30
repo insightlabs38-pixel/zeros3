@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -uo pipefail
+cd /tmp/zs-resume
+run(){ local n=$1;shift;test ! -f "studies/$n/out/qualification.exit"||return 0;for st in build panel producer-update race-build race;do if test -f "studies/$n/out/$st.exit" && test "$(cat "studies/$n/out/$st.exit")" != 0;then echo "Preserve explicit failed $n $st";return 0;fi;done;bash "$@" || echo "Candidate $n unfinished/failed; preserve evidence and continue";}
+run 4112 recovery-support/run-4112-native-fasta-wide-range-reference.sh
+run 4110 recovery-support/run-4110-after-4099-native-csi-bed.sh
+run 4113 recovery-support/run-4113-after-4099-native-tabix-buffer-reference.sh
+run 4114 recovery-support/run-4114-native-fasta-record-codec.sh
+run 4115 recovery-support/run-4115-after-4114-native-fasta-record-view.sh
+run 4116 recovery-support/run-4116-native-price-job-reference.sh
+run 4118 recovery-support/run-4118-after-4110-native-tabix-buffer.sh
+run 4119 recovery-support/run-4119-after-4115-native-fasta-file-view.sh
+run 4120 recovery-support/run-4120-after-4119-native-fasta-import.sh
+run 4122 recovery-support/run-4122-after-4119-native-fai.sh
+run 4125 recovery-support/run-4125-after-4120-native-composite-tar.sh
+run 4126 recovery-support/run-4126-native-gzip-ir-reference.sh
