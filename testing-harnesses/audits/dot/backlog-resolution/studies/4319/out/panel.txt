@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNativeJPEGLSCarrier4319
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/real/ordinary
+    regression_test.go:61: cohort=real mode=ordinary files=13 groups=6 originalBytes=3353999 logicalStored=3360528 allocatedBytes=3473408 directoryBytes=6529 logicalRead=3353999 writeObserved=139.720754ms recoverAndDeepObserved=17.858697ms
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/real/raw
+    regression_test.go:61: cohort=real mode=raw files=13 groups=6 originalBytes=3353999 logicalStored=12457917 allocatedBytes=12533760 directoryBytes=7101 logicalRead=12450816 writeObserved=148.470629ms recoverAndDeepObserved=2.655688486s
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/real/encoded
+    regression_test.go:61: cohort=real mode=encoded files=13 groups=6 originalBytes=3353999 logicalStored=1658928 allocatedBytes=1765376 directoryBytes=6809 logicalRead=1652119 writeObserved=244.488037ms recoverAndDeepObserved=1.245026555s
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/controlled/ordinary
+    regression_test.go:61: cohort=controlled mode=ordinary files=29 groups=16 originalBytes=42845 logicalStored=57147 allocatedBytes=155648 directoryBytes=14302 logicalRead=42845 writeObserved=63.503341ms recoverAndDeepObserved=1.422819ms
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/controlled/raw
+    regression_test.go:61: cohort=controlled mode=raw files=29 groups=16 originalBytes=42845 logicalStored=65958 allocatedBytes=159744 directoryBytes=15552 logicalRead=50406 writeObserved=94.723926ms recoverAndDeepObserved=18.536575ms
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/controlled/encoded
+    regression_test.go:61: cohort=controlled mode=encoded files=29 groups=16 originalBytes=42845 logicalStored=36108 allocatedBytes=139264 directoryBytes=14688 logicalRead=21420 writeObserved=75.962737ms recoverAndDeepObserved=5.912329ms
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/all/ordinary
+    regression_test.go:61: cohort=all mode=ordinary files=42 groups=22 originalBytes=3396844 logicalStored=3417684 allocatedBytes=3522560 directoryBytes=20840 logicalRead=3396844 writeObserved=1.300569364s recoverAndDeepObserved=271.066767ms
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/all/raw
+    regression_test.go:61: cohort=all mode=raw files=42 groups=22 originalBytes=3396844 logicalStored=12523887 allocatedBytes=12591104 directoryBytes=22665 logicalRead=12501222 writeObserved=385.181627ms recoverAndDeepObserved=2.708435678s
+=== RUN   TestBacklogNativeJPEGLSCarrier4319/all/encoded
+    regression_test.go:61: cohort=all mode=encoded files=42 groups=22 originalBytes=3396844 logicalStored=1695048 allocatedBytes=1802240 directoryBytes=21509 logicalRead=1673539 writeObserved=179.038001ms recoverAndDeepObserved=1.104420269s
+--- PASS: TestBacklogNativeJPEGLSCarrier4319 (14.06s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/real/ordinary (0.22s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/real/raw (4.91s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/real/encoded (1.58s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/controlled/ordinary (0.10s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/controlled/raw (0.14s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/controlled/encoded (0.12s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/all/ordinary (2.08s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/all/raw (3.16s)
+    --- PASS: TestBacklogNativeJPEGLSCarrier4319/all/encoded (1.34s)
+PASS

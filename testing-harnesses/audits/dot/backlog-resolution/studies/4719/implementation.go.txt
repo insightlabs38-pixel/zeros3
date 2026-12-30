@@ -1,0 +1,38 @@
+// DuckDBPlainDirectory is an exact immutable plaintext DuckDB checkpoint
+// physical receipt, scoped to original v1.5/v2.0 storage header profiles.
+type DuckDBPlainHeader struct{Iteration,Meta,Free,Count,Alloc,Vector,Storage uint64;SHA [32]byte}
+type DuckDBPlainBlock struct{ID uint64;SHA [32]byte;ChecksumValid bool}
+type DuckDBPlainSlot struct{Pointer,Block,Slot,Next uint64;SHA [32]byte}
+type DuckDBPlainMultiUse struct{Block uint64;Count uint32}
+type DuckDBPlainMetadata struct{Block,FreeSlots uint64}
+type DuckDBPlainDirectory struct{SourceSHA [32]byte;SourceBytes,PhysicalBytes int64;MainVersion uint64;LibraryVersion,Git string;Headers []DuckDBPlainHeader;Active int;AllocationBytes,SlotBytes,SourceBlocks,TrailingBlocks uint64;Blocks []DuckDBPlainBlock;FreeBlocks []uint64;MultiUse []DuckDBPlainMultiUse;Metadata []DuckDBPlainMetadata;RootChain,FreeChain []DuckDBPlainSlot;FreeMetadataParsedBytes int}
+func duckDBPlainChecksum(p []byte)(uint64,bool){if len(p)%8!=0{return 0,false};h:=uint64(5381);for i:=0;i<len(p);i+=8{h^=binary.LittleEndian.Uint64(p[i:])*0xbf58476d1ce4e5b9};return h,true}
+func BuildDuckDBPlainDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxPhysical,maxMetadata int64,maxBlocks,maxSlots int)(*DuckDBPlainDirectory,error){
+ bad:=func(msg string)(*DuckDBPlainDirectory,error){return nil,fmt.Errorf("DuckDB checkpoint: %s",msg)}
+ if size<12288||size>maxSource||maxPhysical<size||maxMetadata<0||maxBlocks<=0||maxSlots<=0||expected==([32]byte{}){return bad("source or budget")}
+ d:=&DuckDBPlainDirectory{SourceSHA:expected,SourceBytes:size};source:=sha256.New();o:=binary.LittleEndian;read:=func(at,n int64)([]byte,error){if e:=ctx.Err();e!=nil{return nil,e};if at<0||n<0||at>size||n>size-at||n>maxPhysical-d.PhysicalBytes||n>int64(math.MaxInt){return nil,fmt.Errorf("DuckDB checkpoint: physical extent or budget")};p:=make([]byte,int(n));k,e:=r.ReadAt(p,at);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(p){return nil,io.ErrUnexpectedEOF};d.PhysicalBytes+=n;return p,nil}
+ check:=func(p []byte)bool{if len(p)<8{return false};h,ok:=duckDBPlainChecksum(p[8:]);return ok&&h==o.Uint64(p)}
+ h,e:=read(0,12288);if e!=nil{return nil,e};source.Write(h);for i:=0;i<3;i++{if !check(h[4096*i:4096*(i+1)]){return bad("header checksum")}}
+ if string(h[8:12])!="DUCK"{return bad("main magic")};d.MainVersion=o.Uint64(h[12:]);if d.MainVersion!=68&&d.MainVersion!=999{return bad("unqualified storage profile")};for i:=20;i<52;i+=8{if o.Uint64(h[i:])!=0{return bad("non-plaintext or unknown flags")}}
+ decodeString:=func(p []byte)string{if n:=bytes.IndexByte(p,0);n>=0{p=p[:n]};return string(p)};d.LibraryVersion=decodeString(h[52:84]);d.Git=decodeString(h[84:116])
+ for i:=1;i<=2;i++{b:=h[4096*i:4096*(i+1)];p:=b[8:];x:=DuckDBPlainHeader{o.Uint64(p),o.Uint64(p[8:]),o.Uint64(p[16:]),o.Uint64(p[24:]),o.Uint64(p[32:]),o.Uint64(p[40:]),o.Uint64(p[48:]),sha256.Sum256(b)};if x.Alloc<16384||x.Alloc>262144||x.Alloc&(x.Alloc-1)!=0||x.Vector!=2048||d.MainVersion==68&&x.Storage!=7||d.MainVersion==999&&x.Storage!=69{return bad("checkpoint version or geometry")};d.Headers=append(d.Headers,x)}
+ d.Active=1;if d.Headers[0].Iteration>d.Headers[1].Iteration{d.Active=0};active:=d.Headers[d.Active];bs:=active.Alloc;physicalBlocks:=uint64(size-12288)/bs;if uint64(size-12288)%bs!=0||active.Count>physicalBlocks||physicalBlocks>uint64(maxBlocks){return bad("checkpoint physical count")};d.AllocationBytes,d.SlotBytes,d.SourceBlocks,d.TrailingBlocks=bs,(bs-8)/64/8*8,active.Count,physicalBlocks-active.Count
+ for i:=uint64(0);i<physicalBlocks;i++{p,e:=read(12288+int64(i*bs),int64(bs));if e!=nil{return nil,e};source.Write(p);d.Blocks=append(d.Blocks,DuckDBPlainBlock{i,sha256.Sum256(p),check(p)})}
+ var digest [32]byte;copy(digest[:],source.Sum(nil));if digest!=expected{return bad("source SHA")}
+ var lastBlock []byte;lastID:=uint64(math.MaxUint64);metaBytes:=int64(0);slots:=0
+ chain:=func(ptr uint64)([]byte,[]DuckDBPlainSlot,error){seen:=map[uint64]bool{};var data []byte;var rows []DuckDBPlainSlot;for ptr!=math.MaxUint64{
+   id,idx:=ptr&((1<<56)-1),ptr>>56;if id>=active.Count||idx>=64||seen[ptr]||slots>=maxSlots||int64(d.SlotBytes-8)>maxMetadata-metaBytes{return nil,nil,fmt.Errorf("DuckDB checkpoint: metadata slot extent or budget")};seen[ptr]=true;slots++;metaBytes+=int64(d.SlotBytes-8)
+   if id!=lastID{p,e:=read(12288+int64(id*bs),int64(bs));if e!=nil{return nil,nil,e};if !check(p)||sha256.Sum256(p)!=d.Blocks[id].SHA{return nil,nil,fmt.Errorf("DuckDB checkpoint: metadata source identity")};lastID,lastBlock=id,p}
+   at:=8+idx*d.SlotBytes;p:=lastBlock[at:at+d.SlotBytes];next:=o.Uint64(p);rows=append(rows,DuckDBPlainSlot{ptr,id,idx,next,sha256.Sum256(p)});data=append(data,p[8:]...);ptr=next
+  };return data,rows,nil}
+ _,d.RootChain,e=chain(active.Meta);if e!=nil{return nil,e};freeData,fr,e:=chain(active.Free);if e!=nil{return nil,e};d.FreeChain=fr
+ free:=map[uint64]bool{};md:=map[uint64]uint64{};multi:=map[uint64]bool{};at:=0
+ get:=func()(uint64,error){if len(freeData)-at<8{return 0,io.ErrUnexpectedEOF};v:=o.Uint64(freeData[at:]);at+=8;return v,nil}
+ if active.Free!=math.MaxUint64{n,e:=get();if e!=nil||n>active.Count{return bad("free-list extent")};for i:=uint64(0);i<n;i++{id,e:=get();if e!=nil||id>=active.Count||free[id]{return bad("free-list identity")};free[id]=true;d.FreeBlocks=append(d.FreeBlocks,id)}
+  n,e=get();if e!=nil||n>active.Count{return bad("multi-use extent")};for i:=uint64(0);i<n;i++{id,e:=get();if e!=nil||id>=active.Count||free[id]||multi[id]||len(freeData)-at<4{return bad("multi-use identity")};uses:=o.Uint32(freeData[at:]);at+=4;if uses<2{return bad("multi-use count")};multi[id]=true;d.MultiUse=append(d.MultiUse,DuckDBPlainMultiUse{id,uses})}
+  n,e=get();if e!=nil||n>active.Count{return bad("metadata directory extent")};for i:=uint64(0);i<n;i++{id,e:=get();if e!=nil||id>=active.Count||free[id]{return bad("metadata block identity")};if _,ok:=md[id];ok{return bad("duplicate metadata block")};bits,e:=get();if e!=nil{return bad("metadata bitmap extent")};md[id]=bits;d.Metadata=append(d.Metadata,DuckDBPlainMetadata{id,bits})}
+ }else if active.Count!=0{return bad("unqualified absent free directory")}
+ d.FreeMetadataParsedBytes=at
+ for _,a:=range append(append([]DuckDBPlainSlot{},d.RootChain...),d.FreeChain...){bits,ok:=md[a.Block];if !ok||bits&(uint64(1)<<a.Slot)!=0{return bad("active metadata slot marked free")}}
+ for i:=uint64(0);i<active.Count;i++{if !free[i]&&!d.Blocks[i].ChecksumValid{return bad("allocated block checksum")}};return d,nil
+}

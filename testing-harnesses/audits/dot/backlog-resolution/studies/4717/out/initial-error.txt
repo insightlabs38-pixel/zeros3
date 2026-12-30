@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4717/producer.py", line 9, in <module>
+    c.execute("CREATE INDEX d.fact_id ON d.fact(id)")
+_duckdb.ParserException: Parser Error: syntax error at or near "."
+
+LINE 1: CREATE INDEX d.fact_id ON d.fact(id)
+                      ^
