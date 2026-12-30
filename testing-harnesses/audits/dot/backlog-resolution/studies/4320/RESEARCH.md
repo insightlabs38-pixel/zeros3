@@ -1,0 +1,3 @@
+# Valid omitted JPEG-LS preset defaults
+
+T.87 Annex C permits explicit zero values to express default MAXVAL, thresholds and RESET. Existing actual original MR_small and two externally emitted 16-bit scalar lossless controls have explicit standard defaults. Change only the LSE field representation, using nine subsets per source, retaining complete original entropy and all other bytes. Both CharLS 2.4.2 and FFmpeg independently preserve exact raw stored words on all 27 legal derived codestreams; complete source and exact changed wire hashes recorded. No malicious payload or malformed input. Follow-up 4321 independently expands default semantics before decode and regenerates the unchanged entropy while preserving original zero-valued header bytes for exact representation.

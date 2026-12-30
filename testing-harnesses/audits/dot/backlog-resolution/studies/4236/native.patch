@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342271,3 +342271,62 @@
+  b:=make([]byte,q.PointBytes);if e:=lasPhysicalRead(v.source,b,q.PointOffset+int64(ordinal)*int64(q.PointBytes));e!=nil{return nil,e};if e:=ctx.Err();e!=nil{return nil,e};return b,nil
+ }
+ func(v *LASPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}
++
++// LAZLayerLayout describes original compressed extents, not decoded point
++// values. The independent arithmetic-coded trailing chunk table remains
++// opaque; this scan validates the redundant sequential layer geometry.
++type LAZLayerLimits struct { Chunks, LayersPerChunk, TotalLayers int }
++type LAZLayerSpan struct { Name string; Offset, Size int64 }
++type LAZLayerChunk struct { Offset, Size int64; First, Points uint64; Layers []LAZLayerSpan }
++type LAZLayerLayout struct { TableOffset int64; NominalPoints uint32; Chunks []LAZLayerChunk }
++// LayeredLAZLayout is available for known layered items of LAS point formats
++// 6–10. It relies on the complete original source commitment established by
++// FileTreeOpenLASPhysical and never silently treats legacy or unknown codecs
++// as a valid typed view. Requested limits bound retained descriptors.
++func(v *LASPhysicalView) LayeredLAZLayout(ctx context.Context,l LAZLayerLimits)(LAZLayerLayout,error){
++ v.mu.RLock();defer v.mu.RUnlock();q:=v.layout
++ fail:=func(msg string)(LAZLayerLayout,error){return LAZLayerLayout{},fmt.Errorf("LAZ physical layers: %s",msg)}
++ if e:=ctx.Err();e!=nil{return LAZLayerLayout{},e}
++ if v.closed||!q.Compressed||q.Format<6||l.Chunks<0||l.LayersPerChunk<0||l.TotalLayers<0{return fail("unsupported source or bounds")}
++ var found bool;var z LASPhysicalRecordSpan
++ for _,d:=range q.VLRs{if d.ID==22204&&string(bytes.TrimRight(d.User[:],"\x00"))=="laszip encoded"{if found{return fail("duplicate codec VLR")};found=true;z=d}}
++ if !found||z.Size<34||z.Size>64{return fail("codec VLR geometry")}
++ var m [64]byte;if e:=lasPhysicalRead(v.source,m[:z.Size],z.Payload);e!=nil{return LAZLayerLayout{},e}
++ le:=binary.LittleEndian
++ if le.Uint16(m[:])!=3||le.Uint16(m[2:])!=0||le.Uint32(m[8:])!=0{return fail("unsupported compressor, coder or options")}
++ nominal:=le.Uint32(m[12:]);n:=int(le.Uint16(m[32:]));if n<1||z.Size!=34+6*int64(n){return fail("codec items")}
++ type item struct{typ,width int}
++ expected:=[]item{{10,30}};base:=30
++ switch q.Format{case 7:expected=append(expected,item{11,6});base=36;case 8:expected=append(expected,item{12,8});base=38;case 9:expected=append(expected,item{13,29});base=59;case 10:expected=append(expected,item{12,8},item{13,29});base=67}
++ if extra:=q.PointBytes-base;extra>0{expected=append(expected,item{14,extra})}
++ if n!=len(expected){return fail("unsupported item layout")}
++ names:=[]string{"core","Z","classification","flags","intensity","scan_angle","user_data","point_source_id","gps_time"}
++ for i,d:=range expected{
++  t,w,ver:=int(le.Uint16(m[34+i*6:])),int(le.Uint16(m[36+i*6:])),le.Uint16(m[38+i*6:])
++  if t!=d.typ||w!=d.width||(ver!=3&&ver!=4){return fail("unsupported item or version")}
++  add:=0;switch t{case 11,13:add=1;case 12:add=2;case 14:add=w}
++  if len(names)>l.LayersPerChunk||add>l.LayersPerChunk-len(names){return fail("layer count")}
++  switch t{case 11:names=append(names,"rgb");case 12:names=append(names,"rgb","nir");case 13:names=append(names,"wavepacket");case 14:for j:=0;j<w;j++{names=append(names,fmt.Sprintf("extra%d",j))}}
++ }
++ if q.PointOffset>q.PointEnd-8{return fail("chunk table pointer")}
++ var h [8]byte;if e:=lasPhysicalRead(v.source,h[:],q.PointOffset);e!=nil{return LAZLayerLayout{},e}
++ t:=le.Uint64(h[:]);if t>uint64(q.PointEnd-8)||t<uint64(q.PointOffset+8){return fail("unsupported or invalid table pointer")}
++ table:=int64(t);if e:=lasPhysicalRead(v.source,h[:],table);e!=nil{return LAZLayerLayout{},e}
++ count:=int64(le.Uint32(h[4:]));meta:=int64(q.PointBytes)+4+4*int64(len(names))
++ if le.Uint32(h[:])!=0||count>int64(l.Chunks)||count>(table-q.PointOffset-8)/meta||count>int64(l.TotalLayers)/int64(len(names)){return fail("table header or bounds")}
++ out:=LAZLayerLayout{TableOffset:table,NominalPoints:nominal,Chunks:make([]LAZLayerChunk,0,int(count))}
++ pos:=q.PointOffset+8;var ordinal uint64
++ layerBuf:=make([]byte,4+4*len(names))
++ for j:=int64(0);j<count;j++{
++  if e:=ctx.Err();e!=nil{return LAZLayerLayout{},e};if pos>table-meta{return fail("layer header extent")}
++  if e:=lasPhysicalRead(v.source,layerBuf,pos+int64(q.PointBytes));e!=nil{return LAZLayerLayout{},e}
++  points:=uint64(le.Uint32(layerBuf));if points==0||points>q.Points-ordinal{return fail("point count")}
++  if nominal!=0&&nominal!=^uint32(0){wanted:=min(uint64(nominal),q.Points-ordinal);if wanted!=points{return fail("fixed chunk count")}}
++  c:=LAZLayerChunk{Offset:pos,First:ordinal,Points:points,Layers:make([]LAZLayerSpan,0,len(names))}
++  cur:=pos+meta
++  for i,name:=range names{z:=int64(le.Uint32(layerBuf[4+4*i:]));if z>table-cur{return fail("layer extent")};c.Layers=append(c.Layers,LAZLayerSpan{Name:name,Offset:cur,Size:z});cur+=z}
++  c.Size=cur-pos;out.Chunks=append(out.Chunks,c);ordinal+=points;pos=cur
++ }
++ if pos!=table||ordinal!=q.Points{return fail("incomplete sequential extent")}
++ if e:=ctx.Err();e!=nil{return LAZLayerLayout{},e};return out,nil
++}

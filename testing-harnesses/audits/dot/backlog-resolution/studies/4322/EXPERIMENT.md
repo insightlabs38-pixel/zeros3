@@ -1,0 +1,3 @@
+# T.87 explicit zero-valued default preset compatibility
+
+Exact 4315-only baseline, after 4313 and 4315 independently qualified. Replace duplicated preset normalization in scalar decode and encode with shared T.87 Annex C default semantics; retain original encoded envelope and expected complete wire identity. Test 27 legal actual source-derived files (226,980 raw and154,179 encoded bytes) independently agreed by CharLS and FFmpeg, including all-five zero sentinel. Explicit invalid ordering/range/reset remain refused. No wider non-full MAXVAL or lossy claim. Original 42 external-source panel and custom 4318 acceptance/refusal controls also pass extracted preflight. Native normal producer/race/replay required before acceptance; no cumulative integration.

@@ -1,0 +1,3 @@
+# Independent zero-default preset semantics
+
+Actual 27 legal source-derived LSE default synonyms from 4320, 226,980 raw bytes and 154,179 encoded bytes. Normalize zero sentinel values to the T.87 default parameters for the original 16-bit precision, then independently decode and regenerate exact original byte streams with the zero-valued envelope unchanged. Default field expansion is semantics, not permission to alter the stored source representation. This resolves a distinct compatibility gap in the otherwise qualified scalar decoder/encoder candidate; support must remain exact and preserve opaque incompatible producer cases.

@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeJPEGLSDefaults4322
+    regression_test.go:23: 27 actual two-decoder-valid LSE zero-default variants exact raw=226980 wire=154179
+--- PASS: TestBacklogNativeJPEGLSDefaults4322 (0.04s)
+=== RUN   TestBacklogNativeJPEGLSEncode4315
+    original_test.go:35: 42 complete original codestreams reproduced exactly from 25010375 raw bytes plus 1209 retained envelope bytes; 3395635 scan bytes regenerated
+--- PASS: TestBacklogNativeJPEGLSEncode4315 (1.18s)
+=== RUN   TestBacklogNativeJPEGLSCustom4318
+    custom_test.go:26: three exact custom full-precision presets, one legitimate near-lossless opaque, two non-full-max producer-disagreement sources refused
+--- PASS: TestBacklogNativeJPEGLSCustom4318 (0.00s)
+PASS
+ok  	command-line-arguments	1.257s
