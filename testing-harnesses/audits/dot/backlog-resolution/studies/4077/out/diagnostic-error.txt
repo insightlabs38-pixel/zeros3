@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4077/experiment.py", line 29, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4077/experiment.py", line 16, in main
+    got=orc.ORCFile(p).read().to_pylist();want=[dict(zip(names,v))for v in rows];assert got==want,(p.name,next((i,a,b)for i,(a,b)in enumerate(zip(got,want))if a!=b))
+                                                                                        ^^^^^^^^^
+AssertionError: ('mixed-0-NONE.orc', (827, {'s': -15456, 'i': -1027610700, 'l': 3949472, 'absent': None}, {'s': -15456, 'i': 7562323892, 'l': 3949472, 'absent': None}))
