@@ -1,0 +1,11 @@
+// A quiescent local plan is deliberately an offline option. The conventional
+// CLI LOCK fences current cooperating administrators; the writer directory
+// lease also fences direct current-build owner opens. Never claim these
+// advisory leases bind earlier binaries or out-of-band filesystem changes.
+func acquireRecoveryPlanQuiescent(dir string)(func(),error){
+ if _,e:=os.Stat(filepath.Join(dir,"FORMAT.json"));e!=nil{return nil,e}
+ admin,e:=acquireStoreLockAny(dir,true);if e!=nil{return nil,fmt.Errorf("recovery: quiescent plan requires no cooperating administrative or server lock: %w",e)}
+ writer,e:=flockStore(dir,writerLockDir,syscall.LOCK_EX,false)
+ if e!=nil{admin.release();return nil,fmt.Errorf("recovery: quiescent plan requires no cooperating writer: %w",e)}
+ return sync.OnceFunc(func(){writer.release();admin.release()}),nil
+}

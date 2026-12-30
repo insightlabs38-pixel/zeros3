@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeFASTQRecordProjection4197
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/example_dos.fastq
+    regression_test.go:23: actual records=3 blocks=1 checkpoints=1 selected=3 openNS=158269
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/wrapping_original_sanger.fastq
+    regression_test.go:23: actual records=3 blocks=1 checkpoints=1 selected=3 openNS=178079
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/zero_length.fastq
+    regression_test.go:23: actual records=5 blocks=1 checkpoints=1 selected=5 openNS=145680
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/Ecoli_10K_methylated_R1.fastq.gz
+    regression_test.go:23: actual records=10000 blocks=10 checkpoints=322 selected=129 openNS=20831408
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/Ecoli_10K_methylated_R2.fastq.gz
+    regression_test.go:23: actual records=10000 blocks=10 checkpoints=322 selected=129 openNS=21049923
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/SRR389222_sub1.fastq.gz
+    regression_test.go:23: actual records=100000 blocks=78 checkpoints=3164 selected=131 openNS=169461501
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/SRR389222_sub2.fastq.gz
+    regression_test.go:23: actual records=120000 blocks=93 checkpoints=3797 selected=131 openNS=181821564
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/SRR389222_sub3.fastq.gz
+    regression_test.go:23: actual records=80000 blocks=62 checkpoints=2531 selected=131 openNS=871359337
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/chicken-pacbio-metagenome.fastq.gz
+    regression_test.go:23: actual records=10 blocks=2 checkpoints=2 selected=10 openNS=5663749
+=== RUN   TestBacklogNativeFASTQRecordProjection4197/insect-symbiont-nanopore.fastq.gz
+    regression_test.go:23: actual records=7100 blocks=111 checkpoints=275 selected=128 openNS=332950272
+=== NAME  TestBacklogNativeFASTQRecordProjection4197
+    regression_test.go:35: actual total records=327121 selected=800 checkpoints=10416
+--- PASS: TestBacklogNativeFASTQRecordProjection4197 (14.76s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/example_dos.fastq (0.04s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/wrapping_original_sanger.fastq (0.03s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/zero_length.fastq (0.02s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/Ecoli_10K_methylated_R1.fastq.gz (0.38s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/Ecoli_10K_methylated_R2.fastq.gz (0.36s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/SRR389222_sub1.fastq.gz (2.69s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/SRR389222_sub2.fastq.gz (3.36s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/SRR389222_sub3.fastq.gz (2.86s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/chicken-pacbio-metagenome.fastq.gz (0.09s)
+    --- PASS: TestBacklogNativeFASTQRecordProjection4197/insect-symbiont-nanopore.fastq.gz (4.28s)
+PASS

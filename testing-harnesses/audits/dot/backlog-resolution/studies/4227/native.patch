@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285627,7 +285627,24 @@
+ }
+ 
+ // makeRecoveryPlan reads the store at dir (also while it is served) and the sources given.
++// A quiescent local plan is deliberately an offline option. The conventional
++// CLI LOCK fences current cooperating administrators; the writer directory
++// lease also fences direct current-build owner opens. Never claim these
++// advisory leases bind earlier binaries or out-of-band filesystem changes.
++func acquireRecoveryPlanQuiescent(dir string)(func(),error){
++ if _,e:=os.Stat(filepath.Join(dir,"FORMAT.json"));e!=nil{return nil,e}
++ admin,e:=acquireStoreLockAny(dir,true);if e!=nil{return nil,fmt.Errorf("recovery: quiescent plan requires no cooperating administrative or server lock: %w",e)}
++ writer,e:=flockStore(dir,writerLockDir,syscall.LOCK_EX,false)
++ if e!=nil{admin.release();return nil,fmt.Errorf("recovery: quiescent plan requires no cooperating writer: %w",e)}
++ return sync.OnceFunc(func(){writer.release();admin.release()}),nil
++}
++
+ func makeRecoveryPlan(dir string, archives, domains []string) (*RecoveryPlan, error) {
++ return makeRecoveryPlanMode(dir,archives,domains,false)
++}
++func makeRecoveryPlanMode(dir string, archives, domains []string, quiescent bool) (*RecoveryPlan, error) {
++ var release func()
++ if quiescent { var e error;release,e=acquireRecoveryPlanQuiescent(dir);if e!=nil{return nil,e};defer release() }
+ 	s, err := OpenStoreShared(dir)
+ 	if err != nil {
+ 		return nil, err
+@@ -285655,6 +285672,7 @@
+ 	if cerr := s.Close(); err == nil {
+ 		err = cerr
+ 	}
++    if release!=nil{release()}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -286062,8 +286080,9 @@
+ 
+ const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+-  plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
++  plan -store DIR [-quiescent] [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served unless -quiescent) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
++         -quiescent requires cooperating writers and offline administrators to be absent during local capture
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+@@ -286087,16 +286106,18 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
++    quiescent:=f.Bool("quiescent",false,"refuse concurrent cooperative writers and admin during local plan capture")
+ 	var domains, protect stringsFlag
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
++    if *quiescent&&args[0]!="plan"{usage()}
+ 	switch args[0] {
+ 	case "plan":
+ 		if *dir == "" || *out == "" || *plan != "" {
+ 			usage()
+ 		}
+-		p, err := makeRecoveryPlan(*dir, f.Args(), domains)
++		p, err := makeRecoveryPlanMode(*dir, f.Args(), domains,*quiescent)
+ 		fail(err)
+ 		b, err := p.seal()
+ 		fail(err)
+@@ -286107,7 +286128,8 @@
+ 			Sources   int      `json:"sources"`
+ 			Uncovered []string `json:"uncovered,omitempty"`
+ 			FromPlan  []string `json:"from_the_plan,omitempty"`
+-		}{p.Sum, len(p.Roots), len(p.Sources), p.Uncovered, p.FromPlan})
++ Quiescent bool `json:"quiescent_writer_lease,omitempty"`
++		}{p.Sum, len(p.Roots), len(p.Sources), p.Uncovered, p.FromPlan,*quiescent})
+ 	case "run":
+ 		if *plan == "" || *dir == "" {
+ 			usage()
