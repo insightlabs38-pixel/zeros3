@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d59c1d2ae7d63ffa5a29e13065ae06bc6af8b4e8a43fb0ec43d5842b40ce28bc"
++const rgProducerSource = "8ab6bf636de15dee61540c8b7ad6a03d560e8886ccdedff42cd3adaf29bee38e"
+ 
+ // END rgProducerSource
+ 
+@@ -342388,8 +342388,22 @@
+  for i,x:=range expected{t,w,ver:=int(le.Uint16(m[34+6*i:])),int(le.Uint16(m[36+6*i:])),le.Uint16(m[38+6*i:]);if t!=x.typ||w!=x.width||comp==2&&(ver!=1&&ver!=2)||comp==3&&(ver!=3&&ver!=4){return fail("unsupported item or version")}}
+  if q.PointOffset>q.PointEnd-8{return fail("table pointer")}
+  var h [8]byte;if e:=lasPhysicalRead(v.source,h[:],q.PointOffset);e!=nil{return nil,e}
+- t:=le.Uint64(h[:]);if t<uint64(q.PointOffset+8)||t>uint64(q.PointEnd-8){return fail("invalid or unsupported pointer")}
+- table:=int64(t);size:=q.PointEnd-table
++ t:=le.Uint64(h[:]);tableEnd:=q.PointEnd
++ if t==^uint64(0){
++  // A non-seekable producer places the actual table pointer at exact
++  // EOF. Separate declared EVLR extents from the trailing pointer.
++  if v.size<8{return fail("missing EOF table pointer")}
++  tail:=v.size-8
++  if len(q.EVLRs)>0{
++   if q.EVLRend!=tail{return fail("EOF pointer or EVLR extent")}
++  }else{
++   if q.PointEnd!=v.size||q.Waveform!=0||tail<q.PointOffset+8{return fail("EOF pointer extent")}
++   tableEnd=tail
++  }
++  if e:=lasPhysicalRead(v.source,h[:],tail);e!=nil{return nil,e};t=le.Uint64(h[:])
++ }
++ if tableEnd<q.PointOffset+16||t<uint64(q.PointOffset+8)||t>uint64(tableEnd-8){return fail("invalid or unsupported pointer")}
++ table:=int64(t);size:=tableEnd-table
+  if size>l.TableBytes||uint64(size)>uint64(int(^uint(0)>>1)){return fail("table byte limit")}
+  // Check declared count and physical minimum extent before allocation.
+  if e:=lasPhysicalRead(v.source,h[:],table);e!=nil{return nil,e}

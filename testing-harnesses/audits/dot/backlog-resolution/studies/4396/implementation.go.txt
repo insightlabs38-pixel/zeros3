@@ -1,0 +1,45 @@
+// GRIBProductFamily is an edition-scoped parameter identity. In edition1
+// local-table, discipline and category fields are -1, rather than inferred.
+type GRIBProductFamily struct{ Edition,Centre,SubCentre,Table,LocalTable,Discipline,Category,Parameter int }
+type GRIBProductQuery struct{
+ Family GRIBProductFamily
+ From,To [6]int // inclusive raw reference time tuple
+ Grid *[32]byte
+ LevelType *int
+}
+type gribProductIndexEntry struct{ ordinal int; reference [6]int; grid [32]byte; level int; hasLevel bool }
+type GRIBProductIndex struct{ families map[GRIBProductFamily][]gribProductIndexEntry; opaque []int }
+func gribProductFamily(q GRIBProductMetadata)GRIBProductFamily{
+ if q.Edition==1{return GRIBProductFamily{q.Edition,q.Centre,q.SubCentre,q.Table,-1,-1,-1,q.Parameter}}
+ return GRIBProductFamily{q.Edition,q.Centre,q.SubCentre,q.Table,q.LocalTable,q.Discipline,q.Category,q.Parameter}
+}
+func gribProductTimeCompare(a,b [6]int)int{for i,x:=range a{if x<b[i]{return -1};if x>b[i]{return 1}};return 0}
+// BuildGRIBProductIndex builds a memory-bounded raw-key index. Unsupported
+// product ordinals remain recoverable separately, never silently interpreted.
+func BuildGRIBProductIndex(ctx context.Context,rows []GRIBProductMetadata,maxEntries int)(*GRIBProductIndex,error){
+ if maxEntries<0||len(rows)>maxEntries{return nil,fmt.Errorf("GRIB product index: entry budget")};out:=&GRIBProductIndex{families:make(map[GRIBProductFamily][]gribProductIndexEntry)}
+ for i,q:=range rows{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  if !q.Supported{out.opaque=append(out.opaque,i);continue}
+  if q.Edition!=1&&q.Edition!=2{return nil,fmt.Errorf("GRIB product index: edition")}
+  a:=gribProductIndexEntry{ordinal:i,reference:q.Reference,grid:q.GridSHA}
+  if q.Edition==1{a.level=q.LevelType;a.hasLevel=true}else if len(q.Surfaces)>0{a.level=q.Surfaces[0].Type;a.hasLevel=true}
+  key:=gribProductFamily(q);out.families[key]=append(out.families[key],a)
+ }
+ for k,a:=range out.families{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  sort.Slice(a,func(i,j int)bool{c:=gribProductTimeCompare(a[i].reference,a[j].reference);return c<0||c==0&&a[i].ordinal<a[j].ordinal});out.families[k]=a
+ };return out,nil
+}
+func(v *GRIBProductIndex) OpaqueOrdinals()[]int{return append([]int(nil),v.opaque...)}
+func(v *GRIBProductIndex) Families()int{return len(v.families)}
+// Query returns original acquisition ordinals in original order and the
+// exact number of indexed family/time candidates examined. Grid SHA is a
+// physical identity, not a claim of semantically equivalent coordinates.
+func(v *GRIBProductIndex) Query(ctx context.Context,q GRIBProductQuery,maxResults int)([]int,int,error){
+ if e:=ctx.Err();e!=nil{return nil,0,e};if maxResults<0||gribProductTimeCompare(q.From,q.To)>0{return nil,0,fmt.Errorf("GRIB product index: query bounds")}
+ a:=v.families[q.Family];lo:=sort.Search(len(a),func(i int)bool{return gribProductTimeCompare(a[i].reference,q.From)>=0});hi:=sort.Search(len(a),func(i int)bool{return gribProductTimeCompare(a[i].reference,q.To)>0})
+ out:=make([]int,0,min(hi-lo,maxResults))
+ for _,r:=range a[lo:hi]{if e:=ctx.Err();e!=nil{return nil,0,e};if q.Grid!=nil&&r.grid!=*q.Grid||q.LevelType!=nil&&(!r.hasLevel||r.level!=*q.LevelType){continue};if len(out)>=maxResults{return nil,0,fmt.Errorf("GRIB product index: result budget")};out=append(out,r.ordinal)}
+ sort.Ints(out);return out,hi-lo,nil
+}
