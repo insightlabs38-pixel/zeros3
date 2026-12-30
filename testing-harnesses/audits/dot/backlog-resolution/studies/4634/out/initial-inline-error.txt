@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4634/reference.py", line 130, in <module>
+    walk(roots[5]['dirid'],'/',roots[5]['dirid']);want={x['path']:x for x in q['files']};got={x['path']:x for x in entries if x['mode']&0xf000==0x8000};assert set(want)==set(got)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4634/reference.py", line 129, in walk
+    for d in dirs.get(ino,[]):walk(d['child'],path.rstrip('/')+'/'+d['name'],ino)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4634/reference.py", line 125, in walk
+    if kind in (0x8000,0xa000):r.update(getvalue(ino))
+                                        ^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4634/reference.py", line 111, in getvalue
+    assert logical==0 and ram==size;data=decode(comp,z[21:],ram);out[:len(data)]=data;runs.append(dict(logical=0,bytes=len(data),inline=True,compression=comp,sha=sha(data),stored=len(z)-21,storedSHA=sha(z[21:])));totalStored+=len(z)-21;at=len(data);continue
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

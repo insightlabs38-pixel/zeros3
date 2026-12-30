@@ -1,0 +1,2 @@
+# External producer reference
+Official restore and read-only check; all 46 regular names per source, literal symlink and xattr match exact producer hashes. External restore does not preserve original hardlink identity in this profile, and sparse/dense-zero host outputs are allocated. Do not treat restore inode identity or allocation as authoritative for original image; validate original FS-tree records independently.

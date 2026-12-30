@@ -1,0 +1,3 @@
+# Btrfs original offline producer panel
+Two 128 MiB originals, 4 KiB CRC32C SINGLE metadata + zlib and 16 KiB SHA256 DUP metadata + Zstandard. Official mkfs rootdir, native official read-only check succeeds. Source actually includes hardlink, inline symlink, user attribute, dense zeros, sparse host input and 40 nested names; source archive contains both exact originals. No physical-hole claim; verify extent records separately.
+Primary references: https://btrfs.readthedocs.io/en/stable/dev/On-disk-format.html ; https://btrfs.readthedocs.io/en/stable/dev/dev-btrees.html ; https://btrfs.readthedocs.io/en/stable/mkfs.btrfs.html ; Linux v6.12 fs/btrfs and include/uapi/linux/btrfs_tree.h header identities in out/headers.sha256.
