@@ -1,0 +1,27 @@
+=== RUN   TestBacklogExactKeyTemplateScratch4214
+=== RUN   TestBacklogExactKeyTemplateScratch4214/actual-fastq
+    regression_test.go:150: actual actual-fastq run=0 reused=false pages=916 keys=327128 ns=633107335 alloc=516381784 mallocs=6077035
+    regression_test.go:150: actual actual-fastq run=0 reused=true pages=916 keys=327128 ns=222068714 alloc=51872544 mallocs=37985
+    regression_test.go:150: actual actual-fastq run=1 reused=true pages=916 keys=327128 ns=243872353 alloc=51872560 mallocs=37985
+    regression_test.go:150: actual actual-fastq run=1 reused=false pages=916 keys=327128 ns=2570391650 alloc=516381800 mallocs=6077035
+    regression_test.go:150: actual actual-fastq run=2 reused=false pages=916 keys=327128 ns=792564229 alloc=516381784 mallocs=6077035
+    regression_test.go:150: actual actual-fastq run=2 reused=true pages=916 keys=327128 ns=250266091 alloc=51872544 mallocs=37985
+=== RUN   TestBacklogExactKeyTemplateScratch4214/owner-go-identifiers
+    regression_test.go:150: actual owner-go-identifiers run=0 reused=false pages=94 keys=23349 ns=17912269 alloc=14950816 mallocs=98363
+    regression_test.go:150: actual owner-go-identifiers run=0 reused=true pages=94 keys=23349 ns=31354439 alloc=14152576 mallocs=52805
+    regression_test.go:150: actual owner-go-identifiers run=1 reused=true pages=94 keys=23349 ns=24748599 alloc=14152576 mallocs=52805
+    regression_test.go:150: actual owner-go-identifiers run=1 reused=false pages=94 keys=23349 ns=26089363 alloc=14950816 mallocs=98363
+    regression_test.go:150: actual owner-go-identifiers run=2 reused=false pages=94 keys=23349 ns=23573848 alloc=14950816 mallocs=98363
+    regression_test.go:150: actual owner-go-identifiers run=2 reused=true pages=94 keys=23349 ns=39213738 alloc=14152576 mallocs=52805
+=== RUN   TestBacklogExactKeyTemplateScratch4214/go-toolchain-source-paths
+    regression_test.go:150: actual go-toolchain-source-paths run=0 reused=false pages=12 keys=12017 ns=6696691 alloc=7088648 mallocs=75513
+    regression_test.go:150: actual go-toolchain-source-paths run=0 reused=true pages=12 keys=12017 ns=5361317 alloc=5876800 mallocs=26057
+    regression_test.go:150: actual go-toolchain-source-paths run=1 reused=true pages=12 keys=12017 ns=10031961 alloc=5876800 mallocs=26057
+    regression_test.go:150: actual go-toolchain-source-paths run=1 reused=false pages=12 keys=12017 ns=11518705 alloc=7088648 mallocs=75513
+    regression_test.go:150: actual go-toolchain-source-paths run=2 reused=false pages=12 keys=12017 ns=12756020 alloc=7088648 mallocs=75513
+    regression_test.go:150: actual go-toolchain-source-paths run=2 reused=true pages=12 keys=12017 ns=6261655 alloc=5876800 mallocs=26057
+--- PASS: TestBacklogExactKeyTemplateScratch4214 (20.85s)
+    --- PASS: TestBacklogExactKeyTemplateScratch4214/actual-fastq (14.06s)
+    --- PASS: TestBacklogExactKeyTemplateScratch4214/owner-go-identifiers (2.16s)
+    --- PASS: TestBacklogExactKeyTemplateScratch4214/go-toolchain-source-paths (0.26s)
+PASS

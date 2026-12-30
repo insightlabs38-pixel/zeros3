@@ -1,0 +1,3 @@
+# Actual native alternative tile physical compatibility reference
+
+No source changes relative to exact4190 (after 4179/4181). Supplemental native test-only panel on 14 real NASA-derived CFITSIO PLIO/HCOMPRESS complete containers, 2654 exact compressed tile ranges. Type PI PLIO descriptor count in 16-bit elements must become exact byte extent, HCOMPRESS PB count already bytes. Pinned whole source and every per-tile original wire digest, actual spatial geometry, original header fields and selected HCOMPRESS 64-bit DC values, close/refusal controls. No new codec or default claim; 1401 actual HCOMPRESS DC outside32-bit. Extracted native-shaped proof0; native immutable owner reference only after4190 passes.
