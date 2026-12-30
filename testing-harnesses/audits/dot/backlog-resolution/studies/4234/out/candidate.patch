@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a91b41ce8ac72d1ce0cfee0ac067590ce3bc04e6f9b1b4cb70ddd328241b839b"
++const rgProducerSource = "615dda70581c293aba9dabb3220d4bb51e324ce36595a64bcecabafda28b0390"
+ 
+ // END rgProducerSource
+ 
+@@ -342271,3 +342271,73 @@
+  b:=make([]byte,q.PointBytes);if e:=lasPhysicalRead(v.source,b,q.PointOffset+int64(ordinal)*int64(q.PointBytes));e!=nil{return nil,e};if e:=ctx.Err();e!=nil{return nil,e};return b,nil
+ }
+ func(v *LASPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.tree.Close()}
++
++// LASExtraField preserves the original 192-byte VLR descriptor and exact
++// physical row extent. DescriptorIndex -1 denotes an undocumented tail.
++// Older compound codes are only interpreted on LAS <=1.4.
++type LASExtraField struct {
++ DescriptorIndex, Offset, Width, ElementWidth, Elements int
++ Type, Options uint8
++ Kind string
++ Descriptor [192]byte
++}
++type LASExtraLimits struct { Descriptors int; DescriptorBytes int64; Rows, Columns int; ReadBytes, OutputBytes int64 }
++type LASExtraColumn struct { Field LASExtraField; Data []byte }
++func(v *LASPhysicalView) lasExtraFieldsLocked(ctx context.Context,l LASExtraLimits)([]LASExtraField,error){
++ fail:=func()([]LASExtraField,error){return nil,fmt.Errorf("LAS extra fields: descriptor geometry, bounds or compressed source")}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ q:=v.layout;if v.closed||q.Compressed||l.Descriptors<0||l.DescriptorBytes<0{return fail()}
++ standard:=[11]int{20,28,26,34,57,63,30,36,38,59,67}
++ start:=standard[q.Format];remain:=q.PointBytes-start
++ var found bool;var p LASPhysicalRecordSpan
++ for _,d:=range q.VLRs{if d.ID==4&&string(bytes.TrimRight(d.User[:],"\x00"))=="LASF_Spec"{if found{return fail()};found=true;p=d}}
++ if found&&(p.Size%192!=0||p.Size>l.DescriptorBytes||p.Size/192>int64(l.Descriptors)){return fail()}
++ n:=int(p.Size/192)
++ widths:=[11]int{0,1,1,2,2,4,4,8,8,4,8}
++ fields:=make([]LASExtraField,0,n+1);offset:=0
++ for i:=0;i<n;i++{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  d:=LASExtraField{DescriptorIndex:i,Offset:start+offset}
++  if e:=lasPhysicalRead(v.source,d.Descriptor[:],p.Payload+int64(i)*192);e!=nil{return nil,e}
++  d.Type,d.Options=d.Descriptor[2],d.Descriptor[3]
++  switch{
++  case d.Type==0:d.Elements,d.ElementWidth,d.Kind=int(d.Options),1,"opaque"
++  case d.Type<=10:d.Elements,d.ElementWidth,d.Kind=1,widths[d.Type],"scalar"
++  case d.Type<=30&&q.Minor<5:d.Elements,d.ElementWidth,d.Kind=(int(d.Type)-1)/10+1,widths[(d.Type-1)%10+1],"legacy-array"
++  default:return fail()
++  }
++  d.Width=d.Elements*d.ElementWidth
++  if d.Width<=0||d.Width>remain-offset{return fail()}
++  fields=append(fields,d);offset+=d.Width
++ }
++ if offset<remain{if len(fields)>=l.Descriptors{return fail()};fields=append(fields,LASExtraField{DescriptorIndex:-1,Offset:start+offset,Width:remain-offset,ElementWidth:1,Elements:remain-offset,Kind:"undocumented-tail"})}
++ return fields,nil
++}
++// ExtraFields returns descriptive raw metadata; it does not interpret scale,
++// offset, NO_DATA or min/max as authoritative semantic values.
++func(v *LASPhysicalView) ExtraFields(ctx context.Context,l LASExtraLimits)([]LASExtraField,error){
++ v.mu.RLock();defer v.mu.RUnlock();return v.lasExtraFieldsLocked(ctx,l)
++}
++// ProjectExtraPoints selects fields by returned directory ordinal, avoiding
++// names colliding with standard dimensions or other descriptors. All output
++// preserves original physical bits and requested order, including duplicates.
++func(v *LASPhysicalView) ProjectExtraPoints(ctx context.Context,ordinals []uint64,columns []int,l LASExtraLimits)([]LASExtraColumn,error){
++ v.mu.RLock();defer v.mu.RUnlock()
++ fail:=func()([]LASExtraColumn,error){return nil,fmt.Errorf("LAS extra fields: selection bounds")}
++ q:=v.layout
++ if v.closed||q.Compressed||l.Rows<0||l.Columns<0||l.ReadBytes<0||l.OutputBytes<0||len(ordinals)>l.Rows||len(columns)==0||len(columns)>l.Columns||int64(len(ordinals))>l.ReadBytes/int64(q.PointBytes){return fail()}
++ fields,e:=v.lasExtraFieldsLocked(ctx,l);if e!=nil{return nil,e}
++ var width int64;out:=make([]LASExtraColumn,0,len(columns))
++ for _,c:=range columns{if c<0||c>=len(fields){return fail()};f:=fields[c];if int64(f.Width)>l.OutputBytes-width{return fail()};width+=int64(f.Width);out=append(out,LASExtraColumn{Field:f})}
++ if len(ordinals)>0&&(width>l.OutputBytes/int64(len(ordinals))||width>int64(int(^uint(0)>>1))/int64(len(ordinals))){return fail()}
++ for _,i:=range ordinals{if i>=q.Points{return fail()}}
++ if len(ordinals)==0{return out,nil}
++ for j:=range out{out[j].Data=make([]byte,len(ordinals)*out[j].Field.Width)}
++ row:=make([]byte,q.PointBytes)
++ for i,o:=range ordinals{
++  if e:=ctx.Err();e!=nil{return nil,e}
++  if e:=lasPhysicalRead(v.source,row,q.PointOffset+int64(o)*int64(q.PointBytes));e!=nil{return nil,e}
++  for j,c:=range out{f:=c.Field;copy(out[j].Data[i*f.Width:(i+1)*f.Width],row[f.Offset:f.Offset+f.Width])}
++ }
++ if e:=ctx.Err();e!=nil{return nil,e};return out,nil
++}

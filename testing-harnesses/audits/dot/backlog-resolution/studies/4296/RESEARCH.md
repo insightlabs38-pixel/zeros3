@@ -1,0 +1,4 @@
+# Independent public DICOM producer/reference access
+
+Pin official pydicom3.0.2 PyPI wheel by SHA256 abf971a5440f84dbaf42c4b6758e30e62480902584f8b270b9a5d146e278a07b. Selected public test fixtures documented by pydicom distribution, including original public standard test data and synthetic RGB/RLE/odd geometry producer fixtures. Only technical transfer syntax and structure, raw extent hashes, and encoded pixel fragment identity are used. No personal/clinical metadata contents or full public fixture source bytes are published in this research record. Internal source acquisition from pinned official wheel is reproducible.
+Primary standard: DICOM PS3.10 https://dicom.nema.org/medical/dicom/current/output/html/part10.html and PS3.5 Annex A.4 https://dicom.nema.org/Medical/dicom/current/output/chtml/part05/sect_A.4.html ; independent pydicom encapsulation API https://pydicom.github.io/pydicom/stable/reference/generated/pydicom.encaps.encapsulate.html .

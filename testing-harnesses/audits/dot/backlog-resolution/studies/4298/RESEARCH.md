@@ -1,0 +1,3 @@
+# Actual external producer encapsulation boundaries
+
+Three independently generated deterministic pydicom Part10 synthetic metadata files using only technical geometry and an original public JPEG test frame from SC_rgb_jpeg_dcmtk, repeated three times. Basic offset table multi-fragment:9 fragments, all3 original encoded frames exact. Empty basic table multi-fragment:9 raw fragments exact, no frame layout claim (external pydicom can heuristically decode JPEG boundaries, but typed physical view does not guess). Extended offset table:3 single-fragment frames, 64-bit offsets [0,1732,3464], exact declared sizes and full frame payloads. Full external producer and independent physical reference/replay0. No clinical pixel interpretation.
