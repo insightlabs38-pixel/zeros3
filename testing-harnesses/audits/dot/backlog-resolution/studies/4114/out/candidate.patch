@@ -1,0 +1,236 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "524cbd2d858d5dd61b8f35763010d5ab6df14be6c8c9153402fb96b77d462243"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,224 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// FASTARecordEncoding preserves exact bytes of one record body in a canonical
++// ASCII-upper core and an independent original-case bit plane. Layout/header
++// bytes belong to the enclosing format. The core framing is versioned and
++// includes a raw fallback; this does not change ordinary object formats.
++type FASTARecordEncoding struct {
++	Core, Case           []byte
++	CoreSHA, OriginalSHA [32]byte
++}
++
++func fastaRecordUpper(v byte) byte {
++	if v >= 'a' && v <= 'z' {
++		return v - 32
++	}
++	return v
++}
++func fastaRecordCode(v byte) (byte, bool) {
++	switch v {
++	case 'A':
++		return 0, true
++	case 'C':
++		return 1, true
++	case 'G':
++		return 2, true
++	case 'T':
++		return 3, true
++	}
++	return 0, false
++}
++func fastaRecordVarSize(v uint64) int {
++	n := 1
++	for v >= 128 {
++		v >>= 7
++		n++
++	}
++	return n
++}
++
++// EncodeExactFASTARecord chooses packed or raw canonical body by exact record
++// frame size. Non-ACGT bytes are preserved literally via the exception lane;
++// lowercase bytes are represented by the case plane only, not discarded.
++func EncodeExactFASTARecord(raw []byte, maxBytes int64) (out FASTARecordEncoding, err error) {
++	if maxBytes <= 0 || int64(len(raw)) > maxBytes || len(raw) > math.MaxInt-64 {
++		return out, fmt.Errorf("FASTA record: byte bound")
++	}
++	n := len(raw)
++	var count, excBytes, prev int
++	hasCase := false
++	h := sha256.New()
++	var block [32768]byte
++	for i := 0; i < n; {
++		k := min(len(block), n-i)
++		for j, b := range raw[i : i+k] {
++			v := fastaRecordUpper(b)
++			block[j] = v
++			hasCase = hasCase || v != b
++			if _, ok := fastaRecordCode(v); !ok {
++				at := i + j
++				cost := fastaRecordVarSize(uint64(at-prev)) + 1
++				prev = at
++				count++
++				if excBytes <= n {
++					if cost > n-excBytes {
++						excBytes = n + 1
++					} else {
++						excBytes += cost
++					}
++				}
++			}
++		}
++		h.Write(block[:k])
++		i += k
++	}
++	copy(out.CoreSHA[:], h.Sum(nil))
++	out.OriginalSHA = sha256.Sum256(raw)
++	packedLen := (n + 3) / 4
++	usePacked := excBytes <= n && packedLen+fastaRecordVarSize(uint64(count)) <= n-excBytes && packedLen+fastaRecordVarSize(uint64(count))+excBytes < n
++	mode := byte(0)
++	if usePacked {
++		mode = 1
++	}
++	out.Core = append([]byte("FAS1"), mode)
++	out.Core = binary.AppendUvarint(out.Core, uint64(n))
++	if hasCase {
++		out.Case = make([]byte, (n+7)/8)
++	}
++	if usePacked {
++		start := len(out.Core)
++		out.Core = append(out.Core, make([]byte, packedLen)...)
++		out.Core = binary.AppendUvarint(out.Core, uint64(count))
++		prev = 0
++		for i, b := range raw {
++			v := fastaRecordUpper(b)
++			if out.Case != nil && v != b {
++				out.Case[i/8] |= 1 << uint(7-i%8)
++			}
++			code, ok := fastaRecordCode(v)
++			if ok {
++				out.Core[start+i/4] |= code << uint(6-2*(i%4))
++			} else {
++				out.Core = binary.AppendUvarint(out.Core, uint64(i-prev))
++				out.Core = append(out.Core, v)
++				prev = i
++			}
++		}
++	} else {
++		for i, b := range raw {
++			v := fastaRecordUpper(b)
++			if out.Case != nil && v != b {
++				out.Case[i/8] |= 1 << uint(7-i%8)
++			}
++			out.Core = append(out.Core, v)
++		}
++	}
++	return out, nil
++}
++
++// DecodeExactFASTARecord checks canonical shape and exact independent identity
++// before returning any original bytes. Core/case hashes are not an authority
++// for data other than the caller's already-pinned expected source identities.
++func DecodeExactFASTARecord(core, casePlane []byte, coreSHA, originalSHA [32]byte, maxBytes int64) ([]byte, error) {
++	fail := func(s string) ([]byte, error) { return nil, fmt.Errorf("FASTA record: %s", s) }
++	if maxBytes <= 0 || len(core) < 5 || string(core[:4]) != "FAS1" {
++		return fail("frame")
++	}
++	p := 5
++	read := func() (uint64, error) {
++		v, k := binary.Uvarint(core[p:])
++		if k <= 0 || k != fastaRecordVarSize(v) {
++			return 0, fmt.Errorf("FASTA record: varint")
++		}
++		p += k
++		return v, nil
++	}
++	u, e := read()
++	if e != nil || u > uint64(maxBytes) || u > uint64(math.MaxInt-64) {
++		return fail("decoded bound")
++	}
++	n := int(u)
++	if len(casePlane) != 0 && len(casePlane) != (n+7)/8 {
++		return fail("case plane extent")
++	}
++	var out []byte
++	switch core[4] {
++	case 0:
++		if len(core)-p != n {
++			return fail("raw extent")
++		}
++		out = append([]byte(nil), core[p:]...)
++	case 1:
++		k := (n + 3) / 4
++		if len(core)-p < k {
++			return fail("packed extent")
++		}
++		packed := core[p : p+k]
++		p += k
++		if n%4 != 0 && len(packed) > 0 && packed[len(packed)-1]&byte((1<<uint(2*(4-n%4)))-1) != 0 {
++			return fail("packed padding")
++		}
++		count, e := read()
++		if e != nil || count > u {
++			return fail("exception count")
++		}
++		out = make([]byte, n)
++		for i := 0; i < n; i++ {
++			out[i] = "ACGT"[(packed[i/4]>>uint(6-2*(i%4)))&3]
++		}
++		at := uint64(0)
++		for i := uint64(0); i < count; i++ {
++			delta, e := read()
++			if e != nil || i > 0 && delta == 0 || delta >= u-at {
++				return fail("exception position")
++			}
++			at += delta
++			if p >= len(core) {
++				return fail("exception extent")
++			}
++			v := core[p]
++			p++
++			if _, ok := fastaRecordCode(v); ok || v != fastaRecordUpper(v) || out[at] != 'A' {
++				return fail("exception encoding")
++			}
++			out[at] = v
++		}
++		if p != len(core) {
++			return fail("packed tail")
++		}
++	default:
++		return fail("mode")
++	}
++	for _, v := range out {
++		if fastaRecordUpper(v) != v {
++			return fail("noncanonical core")
++		}
++	}
++	if sha256.Sum256(out) != coreSHA {
++		return fail("canonical identity")
++	}
++	if len(casePlane) != 0 {
++		if n%8 != 0 && casePlane[len(casePlane)-1]&byte((1<<uint(8-n%8))-1) != 0 {
++			return fail("case padding")
++		}
++		any := false
++		for i, v := range out {
++			if casePlane[i/8]&(1<<uint(7-i%8)) != 0 {
++				if v < 'A' || v > 'Z' {
++					return fail("case byte")
++				}
++				out[i] = v + 32
++				any = true
++			}
++		}
++		if !any {
++			return fail("empty case plane")
++		}
++	}
++	if sha256.Sum256(out) != originalSHA {
++		return fail("source identity")
++	}
++	return out, nil
++}
