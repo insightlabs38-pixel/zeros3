@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeProjectionSparseScope4034
+    regression_test.go:219: actual controlled scope rows=4096 edits=4609 occupied=3971 denseLeafBytes=2097152 sparseDigestLowerBound=158840 denseDry=5.963719ms sparseDry=4.583163ms compact=250.789µs processHeapBefore=7750776 processHeapAfter=7356768
+    regression_test.go:219: actual controlled scope rows=1024 edits=3072 occupied=1017 denseLeafBytes=2097152 sparseDigestLowerBound=40680 denseDry=4.183364ms sparseDry=4.926111ms compact=72.94µs processHeapBefore=6742600 processHeapAfter=6446928
+    regression_test.go:219: actual controlled scope rows=128 edits=896 occupied=128 denseLeafBytes=2097152 sparseDigestLowerBound=5120 denseDry=2.591935ms sparseDry=5.807231ms compact=15.133µs processHeapBefore=6260280 processHeapAfter=6171848
+    regression_test.go:219: actual controlled scope rows=16 edits=112 occupied=16 denseLeafBytes=2097152 sparseDigestLowerBound=640 denseDry=175.976µs sparseDry=406.934µs compact=9.885µs processHeapBefore=6148752 processHeapAfter=6138568
+    regression_test.go:219: actual controlled scope rows=0 edits=16 occupied=0 denseLeafBytes=2097152 sparseDigestLowerBound=0 denseDry=21.733µs sparseDry=23.696µs compact=3.375µs processHeapBefore=6135888 processHeapAfter=6133728
+    regression_test.go:219: actual controlled scope rows=128 edits=128 occupied=128 denseLeafBytes=2097152 sparseDigestLowerBound=5120 denseDry=265.762µs sparseDry=662.481µs compact=10.907µs processHeapBefore=6169936 processHeapAfter=6169224
+    regression_test.go:219: actual controlled scope rows=4096 edits=3968 occupied=3971 denseLeafBytes=2097152 sparseDigestLowerBound=158840 denseDry=11.558439ms sparseDry=21.372552ms compact=184.208µs processHeapBefore=7311176 processHeapAfter=7310656
+--- PASS: TestBacklogNativeProjectionSparseScope4034 (3.63s)
+PASS
