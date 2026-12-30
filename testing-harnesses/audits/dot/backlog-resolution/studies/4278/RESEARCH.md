@@ -1,0 +1,3 @@
+# Lossless one-axis and scalar HCOMPRESS controls
+
+Independent actual CFITSIO64 producer: signed16 source values of seven pixels in row (7×1) and column (1×7), plus exact scalar -32768 (1×1), 15 pixels. Both one-axis wires genuinely declare [18,16,0] bitplanes with a shared quadrant count across one empty quadrant; refusing every nonzero shared empty-quadrant count would discard valid wire. The empty quadrant still consumes its encoded zero symbol(s), not pixel storage. Scalar wire26 bytes, all plane counts zero, header DC is the original scalar. Independent exact entropy and original pixel inverse/source proof, producer replay0. No inference from empty geometry alone.

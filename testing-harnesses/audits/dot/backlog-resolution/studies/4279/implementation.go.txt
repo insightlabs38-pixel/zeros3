@@ -1,0 +1,92 @@
+// Exact lossless HCOMPRESS tile decode. The caller supplies original image
+// geometry, integer storage width, expected original bytes and explicit
+// output, wire, and temporary memory budgets. No smoothing/scale conversion.
+type fitsHCReader struct{wire []byte;pos int}
+func(r *fitsHCReader) read(n int)(uint8,error){
+ if n<0||n>8||n>len(r.wire)*8-r.pos{return 0,io.ErrUnexpectedEOF}
+ var v uint8;for n>0{k:=min(n,8-r.pos%8);v=v<<uint(k)|(r.wire[r.pos/8]>>uint(8-r.pos%8-k))&uint8((1<<k)-1);r.pos+=k;n-=k};return v,nil
+}
+func(r *fitsHCReader) align()error{v,e:=r.read((-r.pos)&7);if e!=nil{return e};if v!=0{return fmt.Errorf("FITS HCOMPRESS: padding")};return nil}
+func(r *fitsHCReader) symbol()(uint8,error){
+ // Fixed interoperable 16-symbol codebook; decode using prefix classes.
+ a,e:=r.read(3);if e!=nil{return 0,e};if a<4{return [4]uint8{1,2,4,8}[a],nil}
+ b,e:=r.read(1);if e!=nil{return 0,e};a=a*2+b
+ if a<=12{return [5]uint8{3,5,10,12,15}[a-8],nil}
+ b,e=r.read(1);if e!=nil{return 0,e};a=a*2+b
+ if a<=30{return [5]uint8{6,7,9,11,13}[a-26],nil}
+ b,e=r.read(1);if e!=nil{return 0,e};if b==0{return 0,nil};return 14,nil
+}
+func fitsHCHalf(v int)int{return v/2+v%2}
+func fitsHCExpand(src,dst []byte,h,w int){
+ cols:=fitsHCHalf(w)
+ for y:=0;y<h;y++{for x:=0;x<w;x++{dst[y*w+x]=(src[(y/2)*cols+x/2]>>uint(3-2*(y%2)-x%2))&1}}
+}
+// fitsHCPlane reconstructs one bitplane of one quadrant. Two bounded buffers
+// are reused for all levels and bitplanes; the final bits go into coefficients.
+func fitsHCPlane(ctx context.Context,r *fitsHCReader,a []int64,stride,y0,x0,h,w,bit int,buf,other []byte)error{
+ if e:=ctx.Err();e!=nil{return e}
+ gh,gw:=fitsHCHalf(h),fitsHCHalf(w);n:=gh*gw
+ mode,e:=r.read(4);if e!=nil{return e}
+ if mode==0{for i:=0;i<n;i++{if i&4095==0{if e:=ctx.Err();e!=nil{return e}};v,e:=r.read(4);if e!=nil{return e};buf[i]=v}
+ }else if mode==15{
+  var levels [64][2]int;count:=1;levels[0]=[2]int{gh,gw}
+  for max(levels[count-1][0],levels[count-1][1])>1{q:=levels[count-1];levels[count]=[2]int{fitsHCHalf(q[0]),fitsHCHalf(q[1])};count++}
+  v,e:=r.symbol();if e!=nil{return e};if n==0&&v!=0{return fmt.Errorf("FITS HCOMPRESS: nonempty empty quadrant")};buf[0]=v
+  for k:=count-2;k>=0;k--{dy,dx:=levels[k][0],levels[k][1];fitsHCExpand(buf,other,dy,dx);for i:=dy*dx-1;i>=0;i--{if i&4095==0{if e:=ctx.Err();e!=nil{return e}};if other[i]!=0{v,e:=r.symbol();if e!=nil{return e};other[i]=v}};buf,other=other,buf}
+ }else{return fmt.Errorf("FITS HCOMPRESS: plane mode")}
+ for y:=0;y<h;y++{if y&63==0{if e:=ctx.Err();e!=nil{return e}};for x:=0;x<w;x++{if (buf[(y/2)*gw+x/2]>>uint(3-2*(y%2)-x%2))&1!=0{a[(y0+y)*stride+x0+x]|=int64(1)<<uint(bit)}}}
+ return nil
+}
+func fitsHCRound(v,step int64)int64{if step==1{return v};q:=v+step/2;if v<0{q--};return q& -step}
+// Coefficient values are constrained to a signed magnitude <2^60 before
+// every sum: four such terms and the bounded level correction cannot
+// overflow int64. This is an arithmetic invariant, not an unverified cast.
+func fitsHCSafe(v int64)bool{return v>-(int64(1)<<60)&&v<int64(1)<<60}
+func fitsHCInverse(ctx context.Context,a,tmp []int64,h,w int)error{
+ var levels [64][2]int;count:=1;levels[0]=[2]int{h,w}
+ for max(levels[count-1][0],levels[count-1][1])>1{q:=levels[count-1];levels[count]=[2]int{fitsHCHalf(q[0]),fitsHCHalf(q[1])};count++}
+ if !fitsHCSafe(a[0]){return fmt.Errorf("FITS HCOMPRESS: DC domain")}
+ if count==1{return nil}
+ a[0]=fitsHCRound(a[0],int64(1)<<uint(count))
+ for k:=count-2;k>=0;k--{
+  nr,nc:=levels[k][0],levels[k][1];cr,cc:=fitsHCHalf(nr),fitsHCHalf(nc);fr,fc:=nr/2,nc/2
+  unit:=int64(1)<<uint(k);phase:=unit*2;shift:=uint(1);if k==0{shift=2}
+  for y:=0;y<cr;y++{if e:=ctx.Err();e!=nil{return e};for x:=0;x<cc;x++{
+   v:=a[y*w+x];if !fitsHCSafe(v){return fmt.Errorf("FITS HCOMPRESS: coefficient domain")}
+   hasY,hasX:=y<fr,x<fc;iy,ix:=2*y,2*x;at:=iy*nc+ix
+   if hasY&&hasX{
+    vr,vc,diag:=a[(cr+y)*w+x],a[y*w+cc+x],a[(cr+y)*w+cc+x]
+    if !fitsHCSafe(vr)||!fitsHCSafe(vc)||!fitsHCSafe(diag){return fmt.Errorf("FITS HCOMPRESS: coefficient domain")}
+    vr,vc,diag=fitsHCRound(vr,phase),fitsHCRound(vc,phase),fitsHCRound(diag,unit)
+    low:=diag&unit;if vr<0{vr+=low}else{vr-=low};if vc<0{vc+=low}else{vc-=low};p:=(diag^vr^vc)&phase
+    if v<0&&low==0{v+=p}else{v+=low-p}
+    tmp[at]=(v-vr-vc+diag)>>shift;tmp[at+nc]=(v+vr-vc-diag)>>shift;tmp[at+1]=(v-vr+vc-diag)>>shift;tmp[at+nc+1]=(v+vr+vc+diag)>>shift
+   }else if hasY||hasX{
+    var d int64;if hasY{d=a[(cr+y)*w+x]}else{d=a[y*w+cc+x]}
+    if !fitsHCSafe(d){return fmt.Errorf("FITS HCOMPRESS: edge coefficient")}
+    d=fitsHCRound(d,phase);p:=d&phase;if v<0{v+=p}else{v-=p};tmp[at]=(v-d)>>shift;if hasY{tmp[at+nc]=(v+d)>>shift}else{tmp[at+1]=(v+d)>>shift}
+   }else{tmp[at]=v>>shift}
+  }}
+  for y:=0;y<nr;y++{copy(a[y*w:y*w+nc],tmp[y*nc:y*nc+nc])}
+ }
+ return ctx.Err()
+}
+func DecodeExactFITSHCompress(ctx context.Context,wire []byte,width,w,h int,expected [32]byte,maxBytes,maxWire,maxScratch int64)([]byte,error){
+ fail:=func(msg string)([]byte,error){return nil,fmt.Errorf("FITS HCOMPRESS: %s",msg)}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if width!=1&&width!=2&&width!=4||w<=0||h<=0||w>math.MaxInt/h||w>math.MaxInt32||h>math.MaxInt32||expected==([32]byte{})||maxBytes<=0||maxWire<=0||maxScratch<=0||len(wire)<26||len(wire)>math.MaxInt/8||int64(len(wire))>maxWire{return fail("limits")}
+ n:=w*h;if n>math.MaxInt/width||int64(n)>maxBytes/int64(width)||int64(n)>maxScratch/18{return fail("pixel or scratch budget")}
+ if wire[0]!=0xdd||wire[1]!=0x99||binary.BigEndian.Uint32(wire[2:])!=uint32(h)||binary.BigEndian.Uint32(wire[6:])!=uint32(w)||binary.BigEndian.Uint32(wire[10:])>1{return fail("header or non-lossless scale")}
+ dc:=int64(binary.BigEndian.Uint64(wire[14:]));if !fitsHCSafe(dc)||wire[22]>60||wire[23]>60||wire[24]>60{return fail("coefficient domain")}
+ a,tmp:=make([]int64,n),make([]int64,n);buf,other:=make([]byte,n),make([]byte,n)
+ r:=fitsHCReader{wire:wire[25:]};hr,wc:=fitsHCHalf(h),fitsHCHalf(w)
+ quadrants:=[4][5]int{{0,0,hr,wc,int(wire[22])},{0,wc,hr,w-wc,int(wire[23])},{hr,0,h-hr,wc,int(wire[23])},{hr,wc,h-hr,w-wc,int(wire[24])}}
+ for _,q:=range quadrants{for bit:=q[4]-1;bit>=0;bit--{if e:=fitsHCPlane(ctx,&r,a,w,q[0],q[1],q[2],q[3],bit,buf,other);e!=nil{return nil,e}}}
+ end,e:=r.read(4);if e!=nil||end!=0{return fail("plane terminator")};if e:=r.align();e!=nil{return nil,e};if a[0]!=0{return fail("duplicate DC")}
+ for i,v:=range a{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};if v!=0{b,e:=r.read(1);if e!=nil{return nil,e};if b!=0{a[i]=-v}}}
+ if e:=r.align();e!=nil||r.pos!=len(r.wire)*8{return fail("sign tail")}
+ a[0]=dc;if e:=fitsHCInverse(ctx,a,tmp,h,w);e!=nil{return nil,e}
+ out:=make([]byte,n*width)
+ for i,v:=range a{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};p:=out[i*width:];switch width{case 1:if v<0||v>255{return fail("byte output")};p[0]=byte(v);case 2:if v<math.MinInt16||v>math.MaxInt16{return fail("short output")};binary.BigEndian.PutUint16(p,uint16(v));case 4:if v<math.MinInt32||v>math.MaxInt32{return fail("integer output")};binary.BigEndian.PutUint32(p,uint32(v))}}
+ if e:=ctx.Err();e!=nil{return nil,e};if sha256.Sum256(out)!=expected{return fail("output identity")};return out,nil
+}
