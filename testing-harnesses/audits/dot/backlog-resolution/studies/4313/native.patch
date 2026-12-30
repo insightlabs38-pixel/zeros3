@@ -1,0 +1,149 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,146 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// JPEG-LS T.87 baseline scalar lossless stored-word decoder. The caller
++// supplies the independently trusted raw digest, geometry and output width.
++// Near-lossless, interleaved, mapping-table and restart-coded streams are not
++// admitted by this exact projection. Original encoded bytes remain separate.
++type JPEGLSExactStats struct {
++ Precision, EntropyBytes, EntropyBits, RegularSamples, Runs, Interruptions int
++}
++type jpegLSExactBits struct { src []byte; next, left, value, previous, bits int; invalid bool }
++func (r *jpegLSExactBits) bit() int {
++ if r.left==0 {
++  if r.next==len(r.src) {r.invalid=true;return 1}
++  r.value=int(r.src[r.next]);r.next++;r.left=8
++  if r.previous==255 {r.left=7;if r.value>=128 {r.invalid=true}}
++  r.previous=r.value
++ }
++ r.left--;r.bits++;return (r.value>>r.left)&1
++}
++func (r *jpegLSExactBits) take(n int) int {v:=0;for j:=0;j<n;j++ {v=v<<1|r.bit()};return v}
++func (r *jpegLSExactBits) golomb(k,limit,qbpp int) int {
++ cap:=limit-qbpp-1
++ if cap<0||k<0||k>16 {r.invalid=true;return 0}
++ for n:=0;n<=cap;n++ {
++  if r.bit()!=0 {
++   if n==cap {return r.take(qbpp)+1}
++   return n<<k|r.take(k)
++  }
++ }
++ r.invalid=true;return 0
++}
++func DecodeExactJPEGLS(ctx context.Context,wire []byte,width,height,wordBytes int,expected [32]byte,maxBytes,maxWire int64)([]byte,JPEGLSExactStats,error){
++ fail:=func(s string)([]byte,JPEGLSExactStats,error){return nil,JPEGLSExactStats{},fmt.Errorf("JPEG-LS: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,JPEGLSExactStats{},e}
++ if width<=0||height<=0||width>65535||height>65535||wordBytes!=1&&wordBytes!=2||expected==([32]byte{})||maxBytes<=0||maxWire<=0||len(wire)<8||int64(len(wire))>maxWire||int64(width)*int64(height)*int64(wordBytes)>maxBytes||int64(width)*int64(height)*int64(wordBytes)>int64(math.MaxInt){return fail("limits")}
++ if wire[0]!=255||wire[1]!=216{return fail("SOI")}
++ pos,precision,component:=2,0,0
++ var preset [5]int;hasPreset:=false
++ scan:=false
++ for pos<=len(wire)-4 {
++  if wire[pos]!=255{return fail("marker")}
++  marker:=wire[pos+1];n:=int(binary.BigEndian.Uint16(wire[pos+2:]))
++  if n<2||n>len(wire)-pos-2{return fail("segment extent")}
++  d:=wire[pos+4:pos+2+n];pos+=2+n
++  switch marker {
++  case 0xf7:
++   if precision!=0||len(d)!=9||d[5]!=1||d[7]!=0x11||d[8]!=0||d[0]<2||d[0]>16||int(d[0])>wordBytes*8||int(binary.BigEndian.Uint16(d[1:]))!=height||int(binary.BigEndian.Uint16(d[3:]))!=width{return fail("scalar frame geometry")}
++   precision,component=int(d[0]),int(d[6])
++  case 0xf8:
++   if hasPreset||len(d)!=11||d[0]!=1{return fail("unsupported preset")}
++   hasPreset=true;for j:=range preset {preset[j]=int(binary.BigEndian.Uint16(d[1+2*j:]))}
++  case 0xda:
++   if precision==0||len(d)!=6||d[0]!=1||int(d[1])!=component||d[2]!=0||d[3]!=0||d[4]!=0||d[5]!=0{return fail("lossless single scalar scan")}
++   scan=true
++  default:
++   if !(marker>=0xe0&&marker<=0xef||marker==0xfe){return fail("unsupported marker")}
++  }
++  if scan {break}
++ }
++ if !scan{return fail("missing scan")}
++ end:=pos
++ for end+1<len(wire) {
++  if end&65535==0 {if e:=ctx.Err();e!=nil{return nil,JPEGLSExactStats{},e}}
++  if wire[end]==255&&wire[end+1]>=128{break};end++
++ }
++ if end+2>len(wire)||wire[end]!=255||wire[end+1]!=217||len(wire)-end-2>1||len(wire)-end-2==1&&wire[end+2]!=0{return fail("scan termination")}
++ maxval:=(1<<precision)-1;reset:=64
++ var t1,t2,t3 int
++ if hasPreset {
++  maxval,t1,t2,t3,reset=preset[0],preset[1],preset[2],preset[3],preset[4]
++  if maxval<1||maxval>=(1<<precision)||t1<1||t2<t1||t3<t2||t3>maxval||reset<3{return fail("preset range")}
++ }else{
++  if maxval>=128 {factor:=(min(maxval,4095)+128)/256;t1,t2,t3=factor+2,4*factor+3,17*factor+4
++  }else{factor:=256/(maxval+1);t1,t2,t3=max(2,3/factor),max(3,7/factor),max(4,21/factor)}
++  t1=min(maxval,t1);t2=max(t1,min(maxval,t2));t3=max(t2,min(maxval,t3))
++ }
++ rng:=maxval+1;qbpp:=0;for x:=maxval;x>0;x>>=1{qbpp++}
++ bpp:=max(2,qbpp);limit:=2*(bpp+max(8,bpp))
++ var aStats,nStats [367]int;var bias,correction [365]int;var negatives [2]int
++ for j:=range aStats {aStats[j]=max(2,(rng+32)/64);nStats[j]=1}
++ table:=[32]int{0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,5,5,6,6,7,7,8,9,10,11,12,13,14,15}
++ quant:=func(g int)int {
++  switch {case g<=-t3:return -4;case g<=-t2:return -3;case g<=-t1:return -2;case g<0:return -1;case g==0:return 0;case g<t1:return 1;case g<t2:return 2;case g<t3:return 3;default:return 4}
++ }
++ abs:=func(x int)int{if x<0{return -x};return x}
++ modulo:=func(x int)int{if x<0{return x+rng};if x>=rng{return x-rng};return x}
++ validResidual:=func(x int)bool{return x>=-rng/2&&x<=(rng-1)/2}
++ kFor:=func(n,a int)int{k:=0;for k<17&&int64(n)<<k<int64(a){k++};return k}
++ rd:=jpegLSExactBits{src:wire[pos:end]};stats:=JPEGLSExactStats{Precision:precision,EntropyBytes:end-pos}
++ previous,current:=make([]int,width+2),make([]int,width+2);out:=make([]byte,width*height*wordBytes);run:=0
++ for y:=0;y<height;y++{
++  if e:=ctx.Err();e!=nil{return nil,JPEGLSExactStats{},e}
++  previous[width+1]=previous[width];current[0]=previous[1]
++  for x:=1;x<=width;{
++   ra,rb,rc,rdp:=current[x-1],previous[x],previous[x-1],previous[x+1]
++   q:=81*quant(rdp-rb)+9*quant(rb-rc)+quant(rc-ra)
++   if q==0{
++    stats.Runs++
++    for rd.bit()!=0 {
++     length:=min(1<<table[run],width-x+1)
++     if rd.invalid{return fail("truncated run")}
++     for j:=0;j<length;j++{current[x+j]=ra};x+=length
++     if length==1<<table[run]{run=min(31,run+1)}
++     if x>width{break}
++    }
++    if x>width{continue}
++    length:=rd.take(table[run]);if rd.invalid||length>=width-x+1{return fail("run length")}
++    for j:=0;j<length;j++{current[x+j]=ra};x+=length;rb=previous[x]
++    kind:=0;if ra==rb{kind=1};q=365+kind
++    k:=kFor(nStats[q],aStats[q]+(nStats[q]/2)*kind)
++    m:=rd.golomb(k,limit-table[run]-1,qbpp);v:=m+kind;odd:=v&1
++    e:=(v+odd)/2;flip:=k==0&&2*negatives[kind]<nStats[q]
++    if (odd!=0)!=flip{e=-e}
++    if rd.invalid||!validResidual(e)||kind==1&&e==0{return fail("run residual")}
++    if e<0{negatives[kind]++};aStats[q]+=(m+1-kind)/2
++    if nStats[q]==reset{aStats[q]>>=1;nStats[q]>>=1;negatives[kind]>>=1}
++    nStats[q]++;run=max(0,run-1);if ra>rb{e=-e}
++    current[x]=modulo(rb+e);stats.Interruptions++
++   }else{
++    sign:=1;if q<0{q=-q;sign=-1}
++    prediction:=max(min(ra,rb),min(max(ra,rb),ra+rb-rc))
++    prediction=max(0,min(maxval,prediction+sign*correction[q]))
++    k:=kFor(nStats[q],aStats[q]);m:=rd.golomb(k,limit,qbpp)
++    e:=m/2;if m&1!=0{e=-e-1};if k==0&&2*bias[q]<=-nStats[q]{e=-e-1}
++    if rd.invalid||!validResidual(e){return fail("regular residual")}
++    bias[q]+=e;aStats[q]+=abs(e)
++    if nStats[q]==reset{aStats[q]>>=1;bias[q]>>=1;nStats[q]>>=1}
++    nStats[q]++
++    if bias[q]<=-nStats[q]{bias[q]=max(-nStats[q]+1,bias[q]+nStats[q]);correction[q]=max(-128,correction[q]-1)
++    }else if bias[q]>0{bias[q]=min(0,bias[q]-nStats[q]);correction[q]=min(127,correction[q]+1)}
++    current[x]=modulo(prediction+sign*e);stats.RegularSamples++
++   }
++   x++
++  }
++  at:=y*width*wordBytes
++  for x:=1;x<=width;x++{v:=current[x];if v<0||v>maxval{return fail("stored word")};if wordBytes==1{out[at]=byte(v)}else{binary.LittleEndian.PutUint16(out[at:],uint16(v))};at+=wordBytes}
++  previous,current=current,previous
++ }
++ stats.EntropyBits=rd.bits
++ for rd.left>0{if rd.bit()!=0{return fail("nonzero alignment")}}
++ if rd.next<len(rd.src)&&!(rd.previous==255&&len(rd.src)-rd.next==1&&rd.src[rd.next]==0){return fail("extra entropy")}
++ if rd.invalid||sha256.Sum256(out)!=expected{return fail("stored word identity")}
++ return out,stats,nil
++}

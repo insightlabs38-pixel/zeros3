@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4311/produce.py", line 31, in <module>
+    b=bytes(jpeg_ls.encode_array(a))
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-jls4306/vendor/jpeg_ls/CharLS.py", line 172, in encode_array
+    return _CharLS._encode(
+           ^^^^^^^^^^^^^^^^
+  File "jpeg_ls/_CharLS.pyx", line 393, in _CharLS._encode
+RuntimeError: Encoding error: The destination buffer is too small to hold all the output
