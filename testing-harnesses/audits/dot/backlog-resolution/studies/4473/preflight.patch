@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342260,7 +342260,7 @@
+  root:=int64(u(b[36:]));rm,e:=h.modernMessages(root);if e!=nil{return nil,e};link:=rm[6];if len(link)<11||link[0]!=1||link[1]!=0||len(link)!=3+int(link[2])+8||string(link[3:3+int(link[2])])!=name||u(link[3+int(link[2]):])>math.MaxInt64{return fail("root compact link")}
+  ds:=int64(u(link[3+int(link[2]):]));m,e:=h.modernMessages(ds);if e!=nil{return nil,e};d,l,dt:=m[1],m[8],m[3];if len(d)<4||d[0]!=2||d[1]<1||d[1]>32||d[3]!=1||len(l)<6||l[0]!=4||l[1]!=2||l[3]!=d[1]+1||l[4]<1||l[4]>8||len(dt)<8{return fail("layout profile")}
+  rank:=int(d[1]);n:=int(l[4]);if len(d)<4+8*rank||len(l)<6+(rank+1)*n{return fail("layout extent")};idx:=l[5+(rank+1)*n];shape,maxshape,chunk,grid:=make([]uint64,rank),make([]uint64,rank),make([]uint64,rank),make([]uint64,rank);logical,raw:=uint64(1),uint64(1)
+- for i:=0;i<rank;i++{shape[i]=u(d[4+8*i:]);maxshape[i]=shape[i];if d[2]&1!=0{if len(d)<4+16*rank{return fail("max shape")};maxshape[i]=u(d[4+8*rank+8*i:])};chunk[i]=hdf5ModernU(l[5+n*i:5+n*(i+1)]);if shape[i]==0||idx!=5&&shape[i]!=maxshape[i]||idx==5&&shape[i]>maxshape[i]||chunk[i]==0||chunk[i]>uint64(maxChunkBytes)/raw{return fail("fixed shape or chunk budget")};raw*=chunk[i];grid[i]=1+(shape[i]-1)/chunk[i];if grid[i]>uint64(maxLogical)/logical{return fail("logical chunk budget")};logical*=grid[i]}
++ for i:=0;i<rank;i++{shape[i]=u(d[4+8*i:]);maxshape[i]=shape[i];if d[2]&1!=0{if len(d)<4+16*rank{return fail("max shape")};maxshape[i]=u(d[4+8*rank+8*i:])};chunk[i]=hdf5ModernU(l[5+n*i:5+n*(i+1)]);if shape[i]==0||idx!=4&&idx!=5&&shape[i]!=maxshape[i]||(idx==4||idx==5)&&shape[i]>maxshape[i]||chunk[i]==0||chunk[i]>uint64(maxChunkBytes)/raw{return fail("fixed shape or chunk budget")};raw*=chunk[i];grid[i]=1+(shape[i]-1)/chunk[i];if grid[i]>uint64(maxLogical)/logical{return fail("logical chunk budget")};logical*=grid[i]}
+  elem:=hdf5ModernU(l[5+n*rank:5+n*(rank+1)]);if elem==0||elem>math.MaxUint32||uint64(binary.LittleEndian.Uint32(dt[4:]))!=elem||elem>uint64(maxChunkBytes)/raw{return fail("element geometry")};raw*=elem
+  tail:=l[6+(rank+1)*n:];var params []uint32
+  if f:=m[11];f!=nil{if len(f)!=24||f[0]!=2||f[1]!=1||binary.LittleEndian.Uint16(f[2:])!=4||binary.LittleEndian.Uint16(f[6:])!=4{return fail("filter pipeline")};params=make([]uint32,4);for i:=range params{params[i]=binary.LittleEndian.Uint32(f[8+4*i:])}}
+@@ -342279,6 +342279,8 @@
+    if pages==1{entries=db[14:len(db)-4]}else{if db[14+j/8]&(128>>uint(j%8))==0{continue};step:=pageSize*uint64(es)+4;start:=uint64(data)+uint64(headerLen)+4;if start>uint64(size)||j>(uint64(size)-start)/step||count>uint64((math.MaxInt64-4)/es){return fail("page extent")};loc:=start+j*step;z,e:=h.readAt(int64(loc),int64(count)*es+4);if e!=nil{return nil,e};if !hdf5ModernChecked(z){return fail("page checksum")};entries=z[:len(z)-4];out.IndexMetadataBytes+=int64(len(z))}
+    out.InitializedPages++;for i:=uint64(0);i<count;i++{z:=entries[int64(i)*es:];off:=u(z);sz:=hdf5ModernU(z[8:es-4]);mask:=binary.LittleEndian.Uint32(z[es-4:]);if off==math.MaxUint64{if sz!=0||mask!=0{return fail("undefined entry")};continue};if e=add(j*pageSize+i,off,sz,mask);e!=nil{return nil,e}}
+   }
++ case 4:
++  if l[2]!=0||len(tail)!=13||len(params)!=4||u(tail[5:])>math.MaxInt64{return fail("extensible array index")};unlim:=-1;for i,x:=range maxshape{if x==math.MaxUint64{if unlim>=0{return fail("extensible unlimited dimensions")};unlim=i}};if unlim<0{return fail("extensible unlimited dimension")};a:=int64(u(tail[5:]));out.IndexAddress=a;count,pages,meta,e:=hdf5ModernEAChunks(ctx,&h,a,tail[:5],grid,unlim,logical,maxPages,maxChunks,add);if e!=nil{return nil,e};p.TreeNodes=count;out.InitializedPages=pages;out.IndexMetadataBytes=meta
+  case 5:
+   if l[2]!=0||len(tail)!=14||len(params)!=4||u(tail[6:])>math.MaxInt64{return fail("v2 B-tree index")};unlimited:=0;for _,x:=range maxshape{if x==math.MaxUint64{unlimited++}};if unlimited<2{return fail("dynamic shape profile")};a:=int64(u(tail[6:]));out.IndexAddress=a;count,meta,e:=hdf5ModernBTreeChunks(ctx,&h,a,binary.LittleEndian.Uint32(tail),tail[4],tail[5],grid,logical,maxPages,maxChunks,add);if e!=nil{return nil,e};p.TreeNodes=count;out.IndexMetadataBytes=meta
+  default:return fail("unsupported modern index")
+@@ -342313,3 +342315,41 @@
+  }
+  if _,e=walk(root,nr,depth,total);e!=nil{return 0,0,e};if uint64(len(ordSeen))!=total{return fail("total record count")};return len(seen),meta,nil
+ }
++
++type hdf5EAGroup struct{start,first,blocks,elements uint64}
++// hdf5ModernEAChunks verifies a sparse extensible-array index directly.
++// Unlimited-dimension swizzle is inverted before the ordinary row-major
++// coordinate locator, and uninitialized pages never become physical entries.
++func hdf5ModernEAChunks(ctx context.Context,h *hdf5LegacyReader,addr int64,config []byte,grid []uint64,unlim int,logical uint64,maxNodes,maxChunks int,add func(uint64,uint64,uint64,uint32)error)(int,int,int64,error){
++ fail:=func(s string)(int,int,int64,error){return 0,0,0,fmt.Errorf("HDF5 modern extensible array: %s",s)}
++ b,e:=h.readAt(addr,72);if e!=nil{return 0,0,0,e};if string(b[:4])!="EAHD"||b[4]!=0||b[5]!=1||!hdf5ModernChecked(b){return fail("header proof")};u:=binary.LittleEndian.Uint64
++ es,maxbits,idxElems,minElems,minPtrs,pagebits:=uint64(b[6]),int(b[7]),uint64(b[8]),uint64(b[9]),uint64(b[10]),int(b[11]);if es<13||es>20||maxbits<1||maxbits>64||pagebits<1||pagebits>62||idxElems==0||minElems==0||minElems&(minElems-1)!=0||minPtrs==0||minPtrs&(minPtrs-1)!=0||len(config)!=5||config[0]!=b[7]||config[1]!=b[8]||config[2]!=b[10]||config[3]!=b[9]||config[4]!=b[11]||unlim<0||unlim>=len(grid){return fail("geometry")}
++ log2:=func(x uint64)int{n:=0;for x>1{x>>=1;n++};return n};ns:=1+maxbits-log2(minElems);first:=2*log2(minPtrs);if ns<=0||first>ns{return fail("group count")}
++ expectedSec,expectedData,maxSet,ib:=u(b[12:]),u(b[28:]),u(b[44:]),u(b[60:]);if maxNodes<2||maxSet>logical||ib>math.MaxInt64||expectedSec>uint64(maxNodes)||expectedData>uint64(maxNodes){return fail("extent or budget")}
++ groups:=make([]hdf5EAGroup,ns);start,global:=uint64(0),uint64(0);direct:=uint64(0);satAdd:=func(a,b uint64)uint64{if b>math.MaxUint64-a{return math.MaxUint64};return a+b}
++ for j:=0;j<ns;j++{nd:=uint64(1)<<uint(j/2);shift:=uint((j+1)/2);ne:=minElems<<shift;if ne>>shift!=minElems||ne==0{return fail("group size")};groups[j]=hdf5EAGroup{start,global,nd,ne};if j<first{direct=satAdd(direct,nd)};if nd>math.MaxUint64/ne{start=math.MaxUint64}else{start=satAdd(start,nd*ne)};global=satAdd(global,nd)}
++ offBytes:=(maxbits+7)/8;pageElems:=uint64(1)<<uint(pagebits);secondary:=uint64(ns-first);if direct>uint64((math.MaxInt64-18-int64(idxElems*es))/8)-secondary{return fail("index size")}
++ headerLen:=uint64(14)+idxElems*es+8*(direct+secondary);header,e:=h.readAt(int64(ib),int64(headerLen)+4);if e!=nil{return 0,0,0,e};if string(header[:4])!="EAIB"||header[4]!=0||header[5]!=1||u(header[6:])!=uint64(addr)||!hdf5ModernChecked(header){return fail("index proof")}
++ seen:=map[uint64]bool{uint64(addr):true,ib:true};nodes,pages:=2,0;meta:=int64(72)+int64(len(header));secSeen,dataSeen:=uint64(0),uint64(0);ordSeen:=make(map[uint64]bool)
++ entry:=func(z []byte,ord uint64)error{
++  off:=u(z);sz:=hdf5ModernU(z[8:es-4]);mask:=binary.LittleEndian.Uint32(z[es-4:]);if off==math.MaxUint64{if sz!=0||mask!=0{return fmt.Errorf("HDF5 modern extensible array: undefined entry")};return nil}
++  if ord>=logical||ordSeen[ord]||len(ordSeen)>=maxChunks{return fmt.Errorf("HDF5 modern extensible array: ordinal budget")};ordSeen[ord]=true
++  coords:=make([]uint64,len(grid));v:=ord;for i:=len(grid)-1;i>=0;i--{if i==unlim{continue};coords[i]=v%grid[i];v/=grid[i]};if v>=grid[unlim]{return fmt.Errorf("HDF5 modern extensible array: swizzled ordinal")};coords[unlim]=v;normal:=uint64(0);for i,x:=range coords{normal=normal*grid[i]+x};return add(normal,off,sz,mask)
++ }
++ for i:=uint64(0);i<idxElems;i++{if e=entry(header[14+i*es:],i);e!=nil{return 0,0,0,e}}
++ checked:=func(off,body uint64,sig string,stored uint64)([]byte,error){
++  if off>uint64(h.size)||body>uint64(math.MaxInt64)-4||body+4>uint64(h.size)-off||seen[off]||nodes>=maxNodes{return nil,fmt.Errorf("HDF5 modern extensible array: node budget or extent")};seen[off]=true;nodes++;z,e:=h.readAt(int64(off),int64(body)+4);if e!=nil{return nil,e};if !hdf5ModernChecked(z){return nil,fmt.Errorf("HDF5 modern extensible array: node checksum")};if sig!=""&&(len(z)<14+offBytes+4||string(z[:4])!=sig||z[4]!=0||z[5]!=1||u(z[6:])!=uint64(addr)||hdf5ModernU(z[14:14+offBytes])!=stored){return nil,fmt.Errorf("HDF5 modern extensible array: block identity")};meta+=int64(len(z));return z,nil
++ }
++ prefix:=uint64(14+offBytes)
++ block:=func(off,ne,stored,ordinal uint64,bitmap []byte,bitstart uint64)error{
++  if e:=ctx.Err();e!=nil{return e};dataSeen++;if ne<=pageElems{if ne>(math.MaxUint64-prefix)/es{return fmt.Errorf("HDF5 modern extensible array: data extent")};z,e:=checked(off,prefix+ne*es,"EADB",stored);if e!=nil{return e};for i:=uint64(0);i<ne;i++{if e=entry(z[prefix+i*es:],satAdd(ordinal,i));e!=nil{return e}};return nil}
++  if ne%pageElems!=0||pageElems>(math.MaxUint64-4)/es{return fmt.Errorf("HDF5 modern extensible array: page geometry")};_,e:=checked(off,prefix,"EADB",stored);if e!=nil{return e};step:=pageElems*es+4
++  for j:=uint64(0);j<ne/pageElems;j++{bit:=satAdd(bitstart,j);if bit/8>=uint64(len(bitmap)){return fmt.Errorf("HDF5 modern extensible array: page bitmap")};if bitmap[bit/8]&(128>>uint(bit%8))==0{continue};if off>math.MaxUint64-prefix-4||j>(math.MaxUint64-off-prefix-4)/step{return fmt.Errorf("HDF5 modern extensible array: page extent")};z,e:=checked(off+prefix+4+j*step,pageElems*es,"",0);if e!=nil{return e};pages++;for i:=uint64(0);i<pageElems;i++{if e=entry(z[i*es:],satAdd(ordinal,j*pageElems+i));e!=nil{return e}}};return nil
++ }
++ po:=uint64(14)+idxElems*es
++ for _,g:=range groups[:first]{for j:=uint64(0);j<g.blocks;j++{off:=u(header[po+(g.first+j)*8:]);if off==math.MaxUint64{continue};if g.first+j>math.MaxUint64/g.elements||j>math.MaxUint64/g.elements{return fail("direct geometry")};stored:=satAdd(g.start,(g.first+j)*g.elements);ord:=satAdd(satAdd(idxElems,g.start),j*g.elements);if e=block(off,g.elements,stored,ord,nil,0);e!=nil{return 0,0,0,e}}}
++ for j,g:=range groups[first:]{off:=u(header[po+(direct+uint64(j))*8:]);if off==math.MaxUint64{continue};secSeen++;npages:=uint64(0);if g.elements>pageElems{if g.elements%pageElems!=0{return fail("secondary page geometry")};npages=g.elements/pageElems};perBitmap:=(npages+7)/8;if g.blocks>math.MaxUint64/(perBitmap+8)||g.blocks*(perBitmap+8)>math.MaxUint64-prefix{return fail("secondary extent")};bitmapLen:=g.blocks*perBitmap;z,e:=checked(off,prefix+bitmapLen+g.blocks*8,"EASB",g.start);if e!=nil{return 0,0,0,e};bitmap:=z[prefix:prefix+bitmapLen]
++  for k:=uint64(0);k<g.blocks;k++{a:=u(z[prefix+bitmapLen+k*8:]);if a==math.MaxUint64{continue};if k>math.MaxUint64/g.elements||npages>0&&k>math.MaxUint64/npages{return fail("secondary geometry")};stored:=satAdd(g.start,k*g.elements);ord:=satAdd(idxElems,stored);if e=block(a,g.elements,stored,ord,bitmap,k*npages);e!=nil{return 0,0,0,e}}
++ }
++ if secSeen!=expectedSec||dataSeen!=expectedData{return fail("allocated block cardinality")};return nodes,pages,meta,nil
++}

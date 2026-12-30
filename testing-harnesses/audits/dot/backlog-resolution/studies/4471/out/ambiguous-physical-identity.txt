@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4471/producer.py", line 33, in <module>
+    matches=physical[sha(expected.tobytes())];assert len(matches)==1,(fn,coord,"ambiguous raw identity");entry,wire=matches[0]
+                                                     ^^^^^^^^^^^^^^^
+AssertionError: ('secondary.h5', (0, 0), 'ambiguous raw identity')

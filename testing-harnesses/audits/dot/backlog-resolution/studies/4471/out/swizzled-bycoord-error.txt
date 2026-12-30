@@ -1,0 +1,7 @@
+secondary.h5 12 1536
+paged.h5 14 150000
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4471/producer.py", line 24, in <module>
+    coords=(HS*rank)(*coord);mask=U();off=HS();size=HS();ck(getinfo(ds,coords,C.byref(mask),C.byref(off),C.byref(size)));assert size.value>0;z=C.create_string_buffer(size.value);mask2=U();ck(readchunk(ds,0,coords,C.byref(mask2),z));wire=z.raw;assert mask.value==mask2.value and wire==data[off.value:off.value+size.value]
+                                                                                                                                ^^^^^^^^^^^^
+AssertionError
