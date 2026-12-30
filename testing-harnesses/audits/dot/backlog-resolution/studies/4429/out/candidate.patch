@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "28e48b3b99764aea552203fcc800b2b70070a2e6b5e79b985dd38c34e9ad5b9a"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,130 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// JPEG2000PhysicalLimits bound exact physical indexing and verified reads.
++// This view does not decode packets, wavelets, color or clinical values.
++type JPEG2000PhysicalLimits struct{ SourceBytes,HeaderBytes,TilePartBytes,ReadBytes,VerifyBytes int64; Tiles,TileParts,Markers,Boxes,Components int }
++type JPEG2000Component struct{ Precision int; Signed bool; XSub,YSub int }
++type JPEG2000Geometry struct{ Rsiz int; Width,Height,XSize,YSize,XOrigin,YOrigin,TileWidth,TileHeight,TileXOrigin,TileYOrigin int64; Grid [2]int64; Components []JPEG2000Component }
++type JPEG2000Coding struct{ Style,Progression,Layers,MCT,Decomposition,CodeblockWidth,CodeblockHeight,CodeblockStyle,Transform int }
++type JPEG2000Marker struct{ Marker int; Offset,Length int64; SHA [32]byte }
++type JPEG2000Box struct{ Type string; Offset,Header,Length int64; SHA,BodySHA [32]byte }
++type JPEG2000TilePart struct{ Tile,Part,Total int; Offset,Length,HeaderBytes,BodyOffset,BodyBytes,Psot int64; SHA,HeaderSHA,BodySHA [32]byte; Markers []JPEG2000Marker }
++type JPEG2000Codestream struct{ Offset,Length int64; SHA,MainSHA [32]byte; Size JPEG2000Geometry; Coding JPEG2000Coding; Main []JPEG2000Marker; Parts []JPEG2000TilePart }
++type JPEG2000PhysicalView struct{ mu sync.RWMutex; source io.ReaderAt; tree *FileTreeReader; closed bool; lim JPEG2000PhysicalLimits; boxes,headerBoxes []JPEG2000Box; stream JPEG2000Codestream }
++type jpeg2000PhysicalScanner struct{ctx context.Context;source io.ReaderAt;size,pos,headers int64; markers,boxes int; whole hash.Hash; scratch []byte; lim JPEG2000PhysicalLimits}
++func j2kPhysicalDigest(h hash.Hash)(d [32]byte){copy(d[:],h.Sum(nil));return}
++func j2kPhysicalRead(ctx context.Context,src io.ReaderAt,b []byte,off int64)error{if e:=ctx.Err();e!=nil{return e};if len(b)==0{return nil};n,e:=src.ReadAt(b,off);if n!=len(b){return io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return e};return nil}
++func(s *jpeg2000PhysicalScanner) take(n int64,hs ...hash.Hash)([]byte,error){
++ if n<0||n>s.size-s.pos||n>65536{return nil,fmt.Errorf("J2K: small extent")}
++ b:=make([]byte,int(n));if e:=j2kPhysicalRead(s.ctx,s.source,b,s.pos);e!=nil{return nil,e};s.whole.Write(b);for _,h:=range hs{h.Write(b)};s.pos+=n;return b,nil
++}
++func(s *jpeg2000PhysicalScanner) transfer(n int64,hs ...hash.Hash)error{
++ if n<0||n>s.size-s.pos{return fmt.Errorf("J2K: transfer extent")}
++ for n>0{k:=min(n,int64(len(s.scratch)));p:=s.scratch[:int(k)];if e:=j2kPhysicalRead(s.ctx,s.source,p,s.pos);e!=nil{return e};s.whole.Write(p);for _,h:=range hs{h.Write(p)};s.pos+=k;n-=k};return nil
++}
++func(s *jpeg2000PhysicalScanner) peek(limit int64)(uint16,error){if limit-s.pos<2{return 0,io.ErrUnexpectedEOF};var b [2]byte;if e:=j2kPhysicalRead(s.ctx,s.source,b[:],s.pos);e!=nil{return 0,e};return binary.BigEndian.Uint16(b[:]),nil}
++func(s *jpeg2000PhysicalScanner) headerBudget(n int64)error{if n<0||n>s.lim.HeaderBytes-s.headers||s.markers>=s.lim.Markers{return fmt.Errorf("J2K: header or marker budget")};s.headers+=n;s.markers++;return nil}
++func(s *jpeg2000PhysicalScanner) segment(limit int64,hs ...hash.Hash)(JPEG2000Marker,[]byte,error){
++ var q JPEG2000Marker;q.Offset=s.pos
++ if limit-s.pos<4{return q,nil,io.ErrUnexpectedEOF};a,e:=s.take(4,hs...);if e!=nil{return q,nil,e};code:=int(a[1]);n:=int64(binary.BigEndian.Uint16(a[2:4]));q.Marker=code;q.Length=n+2
++ if a[0]!=255||code==0||code==255||code==0x4f||code==0x90||code==0x93||code==0xd9||code>=0x30&&code<=0x3f||n<2||n-2>limit-s.pos{return q,nil,fmt.Errorf("J2K: segment framing")}
++ if e:=s.headerBudget(n+2);e!=nil{return q,nil,e};b,e:=s.take(n-2,hs...);if e!=nil{return q,nil,e};h:=sha256.New();h.Write(a);h.Write(b);q.SHA=j2kPhysicalDigest(h);return q,b,nil
++}
++func jpeg2000Geometry(z []byte,maxComponents,maxTiles int)(JPEG2000Geometry,error){
++ fail:=func()(JPEG2000Geometry,error){return JPEG2000Geometry{},fmt.Errorf("J2K: SIZ geometry")}
++ if len(z)<36{return fail()};nc:=int(binary.BigEndian.Uint16(z[34:36]));if nc<=0||nc>maxComponents||len(z)!=36+3*nc{return fail()}
++ r:=func(i int)int64{return int64(binary.BigEndian.Uint32(z[2+4*i:]))}
++ xs,ys,xo,yo,xt,yt,xto,yto:=r(0),r(1),r(2),r(3),r(4),r(5),r(6),r(7)
++ if xs<=xo||ys<=yo||xt<=0||yt<=0||xto>xo||yo<yto||xo>=xto+xt||yo>=yto+yt{return fail()}
++ gx,gy:=1+(xs-xto-1)/xt,1+(ys-yto-1)/yt;if gx<=0||gy<=0||gx>65535/gy||gx>int64(maxTiles)/gy{return fail()}
++ q:=JPEG2000Geometry{Rsiz:int(binary.BigEndian.Uint16(z[:2])),Width:xs-xo,Height:ys-yo,XSize:xs,YSize:ys,XOrigin:xo,YOrigin:yo,TileWidth:xt,TileHeight:yt,TileXOrigin:xto,TileYOrigin:yto,Grid:[2]int64{gx,gy},Components:make([]JPEG2000Component,nc)}
++ for i:=range q.Components{a:=z[36+3*i:39+3*i];if a[1]==0||a[2]==0{return fail()};q.Components[i]=JPEG2000Component{int(a[0]&127)+1,a[0]&128!=0,int(a[1]),int(a[2])}}
++ return q,nil
++}
++func jpeg2000Coding(z []byte)(JPEG2000Coding,error){
++ if len(z)<10||z[1]>4||binary.BigEndian.Uint16(z[2:4])==0||z[6]>8||z[7]>8{return JPEG2000Coding{},fmt.Errorf("J2K: COD geometry")}
++ return JPEG2000Coding{int(z[0]),int(z[1]),int(binary.BigEndian.Uint16(z[2:4])),int(z[4]),int(z[5]),1<<uint(z[6]+2),1<<uint(z[7]+2),int(z[8]),int(z[9])},nil
++}
++func(s *jpeg2000PhysicalScanner) codestream(end int64,parents ...hash.Hash)(JPEG2000Codestream,error){
++ fail:=func(msg string)(JPEG2000Codestream,error){return JPEG2000Codestream{},fmt.Errorf("J2K: %s",msg)}
++ q:=JPEG2000Codestream{Offset:s.pos,Length:end-s.pos};if q.Length<4{return fail("codestream extent")};whole,main:=sha256.New(),sha256.New()
++ sh:=append(append([]hash.Hash(nil),parents...),whole);mh:=append(append([]hash.Hash(nil),sh...),main)
++ b,e:=s.take(2,mh...);if e!=nil{return JPEG2000Codestream{},e};if binary.BigEndian.Uint16(b)!=0xff4f{return fail("SOC")}
++ sizeSeen,codeSeen:=false,false
++ for s.pos<end-2{mark,e:=s.peek(end-2);if e!=nil{return JPEG2000Codestream{},e};if mark==0xff90{break}
++  m,z,e:=s.segment(end-2,mh...);if e!=nil{return JPEG2000Codestream{},e};if len(q.Main)==0&&m.Marker!=0x51{return fail("first SIZ")}
++  if m.Marker==0x51{if sizeSeen{return fail("duplicate SIZ")};q.Size,e=jpeg2000Geometry(z,s.lim.Components,s.lim.Tiles);if e!=nil{return JPEG2000Codestream{},e};sizeSeen=true}
++  if m.Marker==0x52{if codeSeen{return fail("duplicate COD")};q.Coding,e=jpeg2000Coding(z);if e!=nil{return JPEG2000Codestream{},e};codeSeen=true}
++  q.Main=append(q.Main,m)
++ }
++ if !sizeSeen||!codeSeen{return fail("main header")};q.MainSHA=j2kPhysicalDigest(main)
++ tiles:=int(q.Size.Grid[0]*q.Size.Grid[1]);seen,totals:=make([]int,tiles),make([]int,tiles);unique:=0
++ for s.pos<end-2{
++  if len(q.Parts)>=s.lim.TileParts||end-2-s.pos<12{return fail("tile-part budget or extent")}
++  t:=JPEG2000TilePart{Offset:s.pos};th,hh,bh:=sha256.New(),sha256.New(),sha256.New();tHash:=append(append([]hash.Hash(nil),sh...),th);hHash:=append(append([]hash.Hash(nil),tHash...),hh)
++  a,e:=s.take(12,hHash...);if e!=nil{return JPEG2000Codestream{},e};if binary.BigEndian.Uint16(a[:2])!=0xff90||binary.BigEndian.Uint16(a[2:4])!=10{return fail("SOT")}
++  if e=s.headerBudget(12);e!=nil{return JPEG2000Codestream{},e}
++  t.Tile=int(binary.BigEndian.Uint16(a[4:6]));t.Psot=int64(binary.BigEndian.Uint32(a[6:10]));t.Part=int(a[10]);t.Total=int(a[11])
++  if t.Tile>=tiles||t.Part!=seen[t.Tile]{return fail("tile-part sequence")};if t.Part==0{unique++};seen[t.Tile]++
++  if t.Total!=0{if t.Part>=t.Total||totals[t.Tile]!=0&&totals[t.Tile]!=t.Total{return fail("tile-part total")};totals[t.Tile]=t.Total}
++  stop:=end-2;if t.Psot!=0{if t.Psot>end-2-t.Offset{return fail("tile-part extent")};stop=t.Offset+t.Psot}else if t.Total!=0&&t.Part+1!=t.Total{return fail("terminal tile-part")}
++  t.Length=stop-t.Offset;if t.Length<14||t.Length>s.lim.TilePartBytes{return fail("tile-part extent or budget")}
++  for s.pos<stop{mark,e:=s.peek(stop);if e!=nil{return JPEG2000Codestream{},e};if mark==0xff93{break};m,_,e:=s.segment(stop,hHash...);if e!=nil{return JPEG2000Codestream{},e};if m.Marker==0x51{return fail("tile SIZ")};t.Markers=append(t.Markers,m)}
++  if stop-s.pos<2{return fail("SOD extent")};a,e=s.take(2,hHash...);if e!=nil{return JPEG2000Codestream{},e};if binary.BigEndian.Uint16(a)!=0xff93{return fail("SOD")};if e=s.headerBudget(2);e!=nil{return JPEG2000Codestream{},e}
++  t.BodyOffset=s.pos;t.HeaderBytes=s.pos-t.Offset;t.BodyBytes=stop-s.pos;t.HeaderSHA=j2kPhysicalDigest(hh);bodyHash:=append(append([]hash.Hash(nil),tHash...),bh)
++  if e=s.transfer(t.BodyBytes,bodyHash...);e!=nil{return JPEG2000Codestream{},e};t.SHA=j2kPhysicalDigest(th);t.BodySHA=j2kPhysicalDigest(bh);q.Parts=append(q.Parts,t)
++ }
++ if s.pos!=end-2||unique!=tiles||len(q.Parts)==0{return fail("tile coverage")};for i,n:=range totals{if n!=0&&n!=seen[i]{return fail("declared tile-part coverage")}}
++ a,e:=s.take(2,sh...);if e!=nil{return JPEG2000Codestream{},e};if binary.BigEndian.Uint16(a)!=0xffd9{return fail("EOC")};q.SHA=j2kPhysicalDigest(whole);return q,nil
++}
++func(s *jpeg2000PhysicalScanner) boxHeader(end int64,parents ...hash.Hash)(JPEG2000Box,hash.Hash,hash.Hash,error){
++ q:=JPEG2000Box{Offset:s.pos,Header:8};full,body:=sha256.New(),sha256.New()
++ if s.boxes>=s.lim.Boxes||end-s.pos<8{return q,full,body,fmt.Errorf("JP2: box budget or extent")}
++ hs:=append(append([]hash.Hash(nil),parents...),full);a,e:=s.take(8,hs...);if e!=nil{return q,full,body,e};n:=uint64(binary.BigEndian.Uint32(a[:4]));q.Type=string(a[4:8])
++ if n==1{if end-s.pos<8{return q,full,body,io.ErrUnexpectedEOF};a,e=s.take(8,hs...);if e!=nil{return q,full,body,e};n=binary.BigEndian.Uint64(a);q.Header=16}else if n==0{n=uint64(end-q.Offset)}
++ if n<uint64(q.Header)||n>uint64(end-q.Offset)||n>math.MaxInt64{return q,full,body,fmt.Errorf("JP2: box length")};q.Length=int64(n);s.boxes++;return q,full,body,nil
++}
++func OpenJPEG2000Physical(ctx context.Context,src io.ReaderAt,size int64,expected [32]byte,l JPEG2000PhysicalLimits)(*JPEG2000PhysicalView,error){
++ fail:=func(x string)(*JPEG2000PhysicalView,error){return nil,fmt.Errorf("J2K physical: %s",x)}
++ if src==nil||size<=0||size>l.SourceBytes||expected==([32]byte{})||l.HeaderBytes<=0||l.TilePartBytes<=0||l.ReadBytes<=0||l.ReadBytes>int64(math.MaxInt)||l.VerifyBytes<=0||l.Tiles<=0||l.TileParts<=0||l.Markers<=0||l.Boxes<=0||l.Components<=0{return fail("source or limits")}
++ s:=&jpeg2000PhysicalScanner{ctx:ctx,source:src,size:size,whole:sha256.New(),scratch:make([]byte,65536),lim:l};v:=&JPEG2000PhysicalView{source:src,lim:l}
++ mark,e:=s.peek(size);if e!=nil{return nil,e}
++ if mark==0xff4f{v.stream,e=s.codestream(size);if e!=nil{return nil,e}}else{
++  headerSeen,streamSeen:=false,false;var iw,ih int64;var ic int
++  for s.pos<size{
++   q,fh,bh,e:=s.boxHeader(size);if e!=nil{return nil,e};end:=q.Offset+q.Length;hs:=[]hash.Hash{fh,bh}
++   if len(v.boxes)==0&&q.Type!="jP  "{return fail("JP2 first signature")}
++   switch q.Type{
++   case "jP  ":if len(v.boxes)!=0||q.Length-q.Header!=4{return fail("JP2 signature")};b,e:=s.take(4,hs...);if e!=nil{return nil,e};if string(b)!="\r\n\x87\n"{return fail("JP2 signature bytes")}
++   case "jp2h":
++    if headerSeen{return fail("duplicate JP2 header")};headerSeen=true
++    for s.pos<end{h,hf,hb,e:=s.boxHeader(end,hs...);if e!=nil{return nil,e};inner:=[]hash.Hash{fh,bh,hf,hb}
++     if len(v.headerBoxes)==0&&h.Type!="ihdr"{return fail("JP2 first image header")}
++     if h.Type=="ihdr"{if len(v.headerBoxes)!=0||h.Length-h.Header!=14{return fail("JP2 image header")};z,e:=s.take(14,inner...);if e!=nil{return nil,e};ih=int64(binary.BigEndian.Uint32(z[:4]));iw=int64(binary.BigEndian.Uint32(z[4:8]));ic=int(binary.BigEndian.Uint16(z[8:10]))}else{if e=s.transfer(h.Length-h.Header,inner...);e!=nil{return nil,e}}
++     h.SHA=j2kPhysicalDigest(hf);h.BodySHA=j2kPhysicalDigest(hb);v.headerBoxes=append(v.headerBoxes,h)
++    };if len(v.headerBoxes)==0{return fail("empty JP2 header")}
++   case "jp2c":if streamSeen{return fail("multiple codestreams")};streamSeen=true;v.stream,e=s.codestream(end,hs...);if e!=nil{return nil,e}
++   default:if e=s.transfer(q.Length-q.Header,hs...);e!=nil{return nil,e}
++   }
++   if s.pos!=end{return fail("box coverage")};q.SHA=j2kPhysicalDigest(fh);q.BodySHA=j2kPhysicalDigest(bh);v.boxes=append(v.boxes,q)
++  }
++  if !headerSeen||!streamSeen||iw!=v.stream.Size.Width||ih!=v.stream.Size.Height||ic!=len(v.stream.Size.Components){return fail("JP2 geometry identity")}
++ }
++ if s.pos!=size||j2kPhysicalDigest(s.whole)!=expected{return fail("source identity")};return v,nil
++}
++func(s *Store) FileTreeOpenJPEG2000Physical(ctx context.Context,id string,gen uint64,path string,root,source [32]byte,size int64,l JPEG2000PhysicalLimits)(v *JPEG2000PhysicalView,err error){
++ if gen==0||root==([32]byte{}){return nil,fmt.Errorf("J2K physical: tree identity")};rd,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e};defer func(){if err!=nil{rd.Close()}}()
++ if rd.root.Commitment()!=root{return nil,fmt.Errorf("J2K physical: root identity")};f,e:=rd.Open(path);if e!=nil{return nil,e};if f.Info.Size!=size{return nil,fmt.Errorf("J2K physical: file size")}
++ v,e=OpenJPEG2000Physical(ctx,f,size,source,l);if e!=nil{return nil,e};v.tree=rd;return v,nil
++}
++func(v *JPEG2000PhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;if v.tree!=nil{return v.tree.Close()};return nil}
++func(v *JPEG2000PhysicalView) Directory()(boxes,headers []JPEG2000Box,stream JPEG2000Codestream){boxes=append([]JPEG2000Box(nil),v.boxes...);headers=append([]JPEG2000Box(nil),v.headerBoxes...);stream=v.stream;stream.Size.Components=append([]JPEG2000Component(nil),stream.Size.Components...);stream.Main=append([]JPEG2000Marker(nil),stream.Main...);stream.Parts=append([]JPEG2000TilePart(nil),stream.Parts...);for i:=range stream.Parts{stream.Parts[i].Markers=append([]JPEG2000Marker(nil),stream.Parts[i].Markers...)};return}
++func(v *JPEG2000PhysicalView) ReadTilePart(ctx context.Context,i int,body bool,off,n int64)([]byte,error){
++ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("J2K physical: %s",s)};if e:=ctx.Err();e!=nil{return nil,e};v.mu.RLock();defer v.mu.RUnlock()
++ if v.closed||i<0||i>=len(v.stream.Parts){return fail("closed or part index")};p:=v.stream.Parts[i];start,size,digest:=p.Offset,p.Length,p.SHA;if body{start,size,digest=p.BodyOffset,p.BodyBytes,p.BodySHA}
++ if off<0||n<0||off>size||n>size-off||n>v.lim.ReadBytes||size>v.lim.VerifyBytes{return fail("part range or budget")};out:=make([]byte,int(n));buf:=make([]byte,65536);h:=sha256.New()
++ for at:=int64(0);at<size;{k:=min(size-at,int64(len(buf)));z:=buf[:int(k)];if e:=j2kPhysicalRead(ctx,v.source,z,start+at);e!=nil{return nil,e};h.Write(z);lo,hi:=max(at,off),min(at+k,off+n);if lo<hi{copy(out[lo-off:hi-off],z[lo-at:hi-at])};at+=k}
++ if j2kPhysicalDigest(h)!=digest{return fail("part identity")};return out,nil
++}

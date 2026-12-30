@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4594/producer.py", line 7, in <module>
+    raw=bytes(hdr)+b''.join(z for _,z in order);p=out/(name+'.sparseimage');p.write_bytes(raw);v=pymodi.handle();v.open(str(p));size=v.get_media_size();assert size==total*512
+                                                                                                                 ^^^^^^^^^^^^^^
+OSError: pymodi_handle_open: unable to open handle. libmodi_sparse_image_header_read_data: invalid bands table data size value out of bounds. libmodi_sparse_image_header_read_file_io_handle: unable to read sparse image header. libmodi_internal_handle_open_read_sparse_image: unable to read sparse image header at offset: 0 (0x00000000). libmodi_internal_handle_open_read: unable to read sparse image from file IO handle. libmodi_handle_open_file_io_handle: unable to read from file IO handle. libmodi_handle_open: unable to open handle from file: /workspace/scratch/59970b1bf780/zs-sparse4594/large-sparse.sparseimage.
