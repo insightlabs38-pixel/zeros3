@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96548,10 +96548,37 @@
+ 		}
+ 		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
+ 	}
+-	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+-		down := t.levels[level+1]
+-		for n := range t.levels[level] {
+-			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++	// Sparse initial scopes leave the same dense zero-valued levels in place,
++	// but need only hash parents with verified nonempty child leaves. A sorted
++	// list shrinks in place through each level; dense construction stays stock.
++	if len(t.leaves) <= 256 {
++		var active [256]int
++		ids := active[:0]
++		for n := range t.leaves {
++			ids = append(ids, n)
++		}
++		slices.Sort(ids)
++		for level := namespaceProjectionDepth - 1; level >= 0; level-- {
++			down := t.levels[level+1]
++			parents := ids[:0]
++			prev := -1
++			for _, n := range ids {
++				parent := n / namespaceProjectionWidth
++				if parent == prev {
++					continue
++				}
++				t.levels[level][parent] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[parent*namespaceProjectionWidth:]))
++				parents = append(parents, parent)
++				prev = parent
++			}
++			ids = parents
++		}
++	} else {
++		for level := namespaceProjectionDepth - 1; level >= 0; level-- {
++			down := t.levels[level+1]
++			for n := range t.levels[level] {
++				t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++			}
+ 		}
+ 	}
+ 	t.rows = len(rows)
+@@ -159262,7 +159289,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "e65ff8e4455208feddd81ca5b7d5c0d899658f1aacf4caf999273ef9b8551a13"
+ 
+ // END rgProducerSource
+ 

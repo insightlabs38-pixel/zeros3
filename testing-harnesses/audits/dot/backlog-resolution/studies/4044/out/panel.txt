@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeSparseProjectionBuild4044
+    regression_test.go:88: actual rows=0 occupied=0 baselineNS=1324568 candidateNS=244840 root=0000000000000000000000000000000000000000000000000000000000000000
+    regression_test.go:88: actual rows=16 occupied=16 baselineNS=1664756 candidateNS=374795 root=faf2d3d3fbbb14f4fb3904ceb68c8385bbb3c6054a9850dbf02c41185f12d334
+    regression_test.go:88: actual rows=128 occupied=128 baselineNS=1596778 candidateNS=889447 root=9add3a2680d1b5c9eaaf4fe239c32e2bbfffddaf0eb3535a9a8738837c3ae1de
+    regression_test.go:88: actual rows=256 occupied=256 baselineNS=1586332 candidateNS=1154366 root=9291f588e11effecead6ba7f5c7cc6d98769a5bafd63910b1ae4a23af9d6c869
+    regression_test.go:88: actual rows=257 occupied=257 baselineNS=1572702 candidateNS=2197003 root=b262f3b913262c611b1ee304af1f5131ddbe898962963fb8629168c554bd40e9
+    regression_test.go:88: actual rows=512 occupied=511 baselineNS=2203222 candidateNS=4268817 root=2cd7ad28eb251479c860adc9c1ae6c71a757711e9c6636b51d2867ab4ab0df7b
+    regression_test.go:88: actual rows=4096 occupied=3964 baselineNS=10202036 candidateNS=11164171 root=0b0f71dfb94b9b64302039068cffcb77e1e1aa2d77ed0616a9bd2751be537cd2
+    regression_test.go:88: actual rows=8705 occupied=8146 baselineNS=18922085 candidateNS=21135944 root=588948939bad465e487dfd74122aa5e484d5d20ea3f3fd5efaf49a493e98f66b
+--- PASS: TestBacklogNativeSparseProjectionBuild4044 (4.18s)
+PASS
