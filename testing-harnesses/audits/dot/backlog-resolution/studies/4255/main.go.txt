@@ -1,0 +1,57 @@
+package main
+import("bytes";"compress/zlib";"crypto/sha256";"encoding/binary";"encoding/json";"fmt";"math/rand";"os";"path/filepath";"sort")
+type fixture struct{File,SHA string;Size int;Rows,RowBytes,DataOffset int;Columns []struct{Width,Offset int}}
+type chunk struct{start,end,stored int;sum [32]byte}
+type stream struct{data []byte;cuts []int;chunks []chunk}
+type cost struct{Refs,Unique,PlainUnique,StoredEstimate,ReferenceCharge,Charged int;Query []query}
+type query struct{Mode string;SelectedBytes,Chunks,PlainChunkBytes,StoredEstimate int}
+type arm struct{Source,Mode string;Group int;Cost cost}
+func main(){
+ root:=os.Args[1];raw,e:=os.ReadFile(os.Args[2]);if e!=nil{panic(e)};var files []fixture;if json.Unmarshal(raw,&files)!=nil{panic("manifest")}
+ modes:=[]struct{name string;group int;family [][]int}{{"ordinary",0,nil},{"rows512",512,[][]int{makeCols()}},{"rows4096",4096,[][]int{makeCols()}},{"column-stream",0,singleCols()},{"column512",512,singleCols()},{"column4096",4096,singleCols()},{"family512",512,[][]int{{0,2,7,8,9},{1,3,4,5,6},{10,11,12,13,14,15,16,17,18,19}}},{"family4096",4096,[][]int{{0,2,7,8,9},{1,3,4,5,6},{10,11,12,13,14,15,16,17,18,19}}}}
+ var out []arm
+ for _,f:=range files{
+  b,e:=os.ReadFile(filepath.Join(root,f.File));if e!=nil||fmt.Sprintf("%x",sha256.Sum256(b))!=f.SHA{panic("source")}
+  original:=b[f.DataOffset:f.DataOffset+f.Rows*f.RowBytes]
+  for _,m:=range modes{
+   var streams []stream;group:=m.group;if group==0{group=f.Rows}
+   colStream:=make([]int,len(f.Columns));colOffset:=make([]int,len(f.Columns));streamWidth:=make([]int,len(m.family));rebuild:=make([]byte,len(original))
+   if m.name=="ordinary"{streams=[]stream{{data:b,cuts:[]int{len(b)}}};copy(rebuild,original)}else{
+    streams=make([]stream,len(m.family)+2);streams[len(m.family)]=stream{data:b[:f.DataOffset],cuts:[]int{f.DataOffset}};tail:=b[f.DataOffset+len(original):];streams[len(m.family)+1]=stream{data:tail,cuts:[]int{len(tail)}}
+    for j,fs:=range m.family{for _,c:=range fs{colStream[c]=j;colOffset[c]=streamWidth[j];streamWidth[j]+=f.Columns[c].Width}}
+    for at:=0;at<f.Rows;at+=group{n:=min(group,f.Rows-at)
+     for j,fs:=range m.family{
+      if m.name=="rows512"||m.name=="rows4096"{p:=original[at*f.RowBytes:(at+n)*f.RowBytes];streams[j].data=append(streams[j].data,p...);copy(rebuild[at*f.RowBytes:],p)}else{
+       for _,k:=range fs{c:=f.Columns[k];for r:=at;r<at+n;r++{p:=original[r*f.RowBytes+c.Offset:r*f.RowBytes+c.Offset+c.Width];streams[j].data=append(streams[j].data,p...);copy(rebuild[r*f.RowBytes+c.Offset:],p)}}
+      }
+      streams[j].cuts=append(streams[j].cuts,len(streams[j].data))
+     }
+    }
+   }
+   if !bytes.Equal(rebuild,original){panic("exact raw table geometry")}
+   unique:=map[[32]byte]chunk{};refs:=0
+   for j,s:=range streams{at:=0;for _,end:=range s.cuts{for at<end{
+    n:=findCDCBoundary(s.data[at:end]);if n<=0||n>end-at{panic("CDC")};p:=s.data[at:at+n];h:=sha256.Sum256(p);c,ok:=unique[h]
+    if !ok{var z bytes.Buffer;w,_:=zlib.NewWriterLevel(&z,3);w.Write(p);w.Close();c=chunk{0,n,min(n,z.Len()),h};unique[h]=c}
+    streams[j].chunks=append(streams[j].chunks,chunk{at,at+n,c.stored,h});refs++;at+=n
+   }};if at!=len(s.data){panic("coverage")}}
+   o:=cost{Refs:refs,Unique:len(unique),ReferenceCharge:refs*48};for _,c:=range unique{o.PlainUnique+=c.end-c.start;o.StoredEstimate+=c.stored};o.Charged=o.StoredEstimate+o.ReferenceCharge+len(unique)*40
+   rng:=rand.New(rand.NewSource(4255));selected:=[]int{0,7,9}
+   for _,q:=range []struct{name string;n int;random bool}{{"tiny",32,false},{"window",256,false},{"large",4096,false},{"random",64,true},{"full",f.Rows,false}}{
+    ord:=make([]int,q.n);if q.random{for i:=range ord{ord[i]=rng.Intn(f.Rows)}}else{start:=(f.Rows-q.n)/2;for i:=range ord{ord[i]=start+i}}
+    seen:=map[[32]byte]chunk{};x:=query{Mode:q.name}
+    for _,r:=range ord{for _,k:=range selected{c:=f.Columns[k];x.SelectedBytes+=c.Width;var j,at int
+     if m.name=="ordinary"{at=f.DataOffset+r*f.RowBytes+c.Offset}else if m.name=="rows512"||m.name=="rows4096"{at=r*f.RowBytes+c.Offset}else{j=colStream[k];start:=r/group*group;ln:=min(group,f.Rows-start);at=start*streamWidth[j]+colOffset[k]*ln+(r-start)*c.Width}
+     s:=streams[j];if !bytes.Equal(s.data[at:at+c.Width],original[r*f.RowBytes+c.Offset:r*f.RowBytes+c.Offset+c.Width]){panic("selected exact")}
+     i:=sort.Search(len(s.chunks),func(i int)bool{return s.chunks[i].end>at})
+     for ;i<len(s.chunks)&&s.chunks[i].start<at+c.Width;i++{d:=s.chunks[i];seen[d.sum]=d}
+    }}
+    x.Chunks=len(seen);for _,c:=range seen{x.PlainChunkBytes+=c.end-c.start;x.StoredEstimate+=c.stored};o.Query=append(o.Query,x)
+   }
+   out=append(out,arm{f.File,m.name,m.group,o})
+  }
+ }
+ b,e:=json.Marshal(out);if e!=nil{panic(e)};fmt.Println(string(b))
+}
+func makeCols()[]int{r:=make([]int,20);for i:=range r{r[i]=i};return r}
+func singleCols()[][]int{r:=make([][]int,20);for i:=range r{r[i]=[]int{i}};return r}
