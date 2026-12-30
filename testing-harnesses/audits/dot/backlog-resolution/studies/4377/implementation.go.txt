@@ -1,0 +1,128 @@
+// GRIBPhysicalLimits are explicit caller budgets. The physical directory
+// supports edition 1 ordinary lengths and edition 2 section framing, plus
+// exact zero padding to 120-byte physical record boundaries. It does not
+// infer meteorological semantics, decompress fields, search for lost magic,
+// or interpret legacy edition-1 extended-length conventions.
+type GRIBPhysicalLimits struct { SourceBytes, MessageBytes, ReadBytes, VerifyBytes int64; Messages, Sections, Fields int }
+type GRIBPhysicalSpan struct { Offset, Length int64; SHA [32]byte }
+type GRIBPhysicalSection struct { Number int; GRIBPhysicalSpan }
+type GRIBPhysicalField struct {
+ Product,Grid,Representation,Bitmap,BitmapRef,Data int64
+ Packing,BitmapType,GridTemplate,ProductTemplate int
+ Values,Points int64
+}
+type GRIBPhysicalMessage struct {
+ GRIBPhysicalSpan
+ Edition int
+ IndicatorSHA,EndSHA [32]byte
+ Sections []GRIBPhysicalSection
+ Fields []GRIBPhysicalField
+}
+type GRIBPhysicalView struct {
+ mu sync.RWMutex
+ tree *FileTreeReader
+ closed bool
+ source io.ReaderAt
+ size int64
+ sourceSHA [32]byte
+ lim GRIBPhysicalLimits
+ messages []GRIBPhysicalMessage
+ padding []GRIBPhysicalSpan
+}
+func gribPhysicalRead(ctx context.Context, src io.ReaderAt, p []byte, off int64)error{
+ if e:=ctx.Err();e!=nil{return e}
+ n,e:=src.ReadAt(p,off);if n!=len(p){return io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return e};return nil
+}
+func gribPhysicalDigest(h hash.Hash)(d [32]byte){copy(d[:],h.Sum(nil));return}
+func OpenGRIBPhysical(ctx context.Context,src io.ReaderAt,size int64,expected [32]byte,l GRIBPhysicalLimits)(*GRIBPhysicalView,error){
+ fail:=func(s string)(*GRIBPhysicalView,error){return nil,fmt.Errorf("GRIB physical: %s",s)}
+ if src==nil||size<=0||expected==([32]byte{})||l.SourceBytes<=0||size>l.SourceBytes||l.MessageBytes<=0||l.ReadBytes<=0||l.ReadBytes>int64(math.MaxInt)||l.VerifyBytes<=0||l.Messages<=0||l.Sections<=0||l.Fields<=0{return fail("source or budgets")}
+ v:=&GRIBPhysicalView{source:src,size:size,sourceSHA:expected,lim:l}
+ whole:=sha256.New();scratch:=make([]byte,65536);var pos int64;ns,nf:=0,0
+ transfer:=func(n int64,hs ...hash.Hash)error{
+  if n<0||n>size-pos{return fmt.Errorf("GRIB physical: transfer extent")}
+  for n>0{k:=min(n,int64(len(scratch)));p:=scratch[:int(k)];if e:=gribPhysicalRead(ctx,src,p,pos);e!=nil{return e};whole.Write(p);for _,h:=range hs{h.Write(p)};pos+=k;n-=k};return nil
+ }
+ u24:=func(b []byte)int64{return int64(b[0])<<16|int64(b[1])<<8|int64(b[2])}
+ var head [21]byte
+ for pos<size{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  remaining:=size-pos
+  if remaining>=4{if e:=gribPhysicalRead(ctx,src,head[:4],pos);e!=nil{return nil,e}}
+  if remaining<4||string(head[:4])!="GRIB"{
+   if len(v.messages)==0{return fail("first indicator")}
+   n:=(120-pos%120)%120
+   if n<=0||n>remaining{return fail("padding extent")}
+   if e:=gribPhysicalRead(ctx,src,scratch[:int(n)],pos);e!=nil{return nil,e};for _,b:=range scratch[:int(n)]{if b!=0{return fail("nonzero padding")}}
+   q:=GRIBPhysicalSpan{Offset:pos,Length:n,SHA:sha256.Sum256(scratch[:int(n)])};whole.Write(scratch[:int(n)]);pos+=n;v.padding=append(v.padding,q);continue
+  }
+  if len(v.messages)>=l.Messages||remaining<8{return fail("message count or indicator")}
+  if e:=gribPhysicalRead(ctx,src,head[:8],pos);e!=nil{return nil,e}
+  ed:=int(head[7]);ind:=int64(8);n:=u24(head[4:7])
+  if ed==2{ind=16;if remaining<ind{return fail("indicator extent")};if e:=gribPhysicalRead(ctx,src,head[:16],pos);e!=nil{return nil,e};u:=binary.BigEndian.Uint64(head[8:16]);if u>math.MaxInt64{return fail("message length")};n=int64(u)}else if ed!=1||n>=1<<23{return fail("edition or legacy length")}
+  if string(head[:4])!="GRIB"||int(head[7])!=ed||n<ind+4||n>remaining||n>l.MessageBytes{return fail("message extent")}
+  msg:=GRIBPhysicalMessage{GRIBPhysicalSpan:GRIBPhysicalSpan{Offset:pos,Length:n},Edition:ed}
+  mh:=sha256.New();indicator:=head[:int(ind)];msg.IndicatorSHA=sha256.Sum256(indicator);whole.Write(indicator);mh.Write(indicator);pos+=ind;end:=msg.Offset+n-4
+  take:=func(num int,length int64,prefix []byte)(GRIBPhysicalSection,error){
+   if ns>=l.Sections||length<3||length< int64(len(prefix))||length>end-pos{return GRIBPhysicalSection{},fmt.Errorf("GRIB physical: section extent or budget")}
+   q:=GRIBPhysicalSection{Number:num,GRIBPhysicalSpan:GRIBPhysicalSpan{Offset:pos,Length:length}};h:=sha256.New();whole.Write(prefix);mh.Write(prefix);h.Write(prefix);pos+=int64(len(prefix));if e:=transfer(length-int64(len(prefix)),mh,h);e!=nil{return q,e};q.SHA=gribPhysicalDigest(h);msg.Sections=append(msg.Sections,q);ns++;return q,nil
+  }
+  newfield:=func()GRIBPhysicalField{return GRIBPhysicalField{Product:-1,Grid:-1,Representation:-1,Bitmap:-1,BitmapRef:-1,Data:-1,Packing:-1,BitmapType:-1,GridTemplate:-1,ProductTemplate:-1,Values:-1,Points:-1}}
+  if ed==1{
+   f:=newfield();if end-pos<8{return fail("PDS")};if e:=gribPhysicalRead(ctx,src,head[:8],pos);e!=nil{return nil,e};length:=u24(head[:3]);flags:=head[7];if length<28{return fail("PDS extent")};q,e:=take(1,length,head[:8]);if e!=nil{return nil,e};f.Product=q.Offset
+   for _,s:=range []struct{flag byte;num int}{{128,2},{64,3}}{if flags&s.flag==0{continue};if end-pos<3{return fail("optional section")};if e:=gribPhysicalRead(ctx,src,head[:3],pos);e!=nil{return nil,e};length=u24(head[:3]);if length<6{return fail("optional extent")};q,e=take(s.num,length,head[:3]);if e!=nil{return nil,e};if s.num==2{f.Grid=q.Offset}else{f.Bitmap=q.Offset}}
+   if end-pos<4{return fail("BDS")};if e:=gribPhysicalRead(ctx,src,head[:4],pos);e!=nil{return nil,e};length=u24(head[:3]);if length<11{return fail("BDS extent")};f.Packing=int(head[3]>>4);q,e=take(4,length,head[:4]);if e!=nil{return nil,e};f.Data=q.Offset
+   if nf>=l.Fields{return fail("field budget")};msg.Fields=append(msg.Fields,f);nf++
+  }else{
+   last:=0;grid,previousBitmap:=int64(-1),int64(-1);gridTemplate:=-1;points:=int64(-1);f:=newfield()
+   for pos<end{
+    if end-pos<5{return fail("section header")};if e:=gribPhysicalRead(ctx,src,head[:5],pos);e!=nil{return nil,e};length,num:=int64(binary.BigEndian.Uint32(head[:4])),int(head[4])
+    if num<1||num>7{return fail("section number")}
+    minlen:=[]int64{0,21,5,14,9,11,6,5}[num]
+    if length<minlen||length>end-pos{return fail("section extent")}
+    valid:=false;switch last{case 0:valid=num==1;case 1,7:valid=num==2||num==3||num==4&&grid>=0;case 2:valid=num==3||num==4&&grid>=0;case 3:valid=num==4;default:valid=num==last+1}
+    if !valid{return fail("section order")}
+    if e:=gribPhysicalRead(ctx,src,head[:int(minlen)],pos);e!=nil{return nil,e}
+    if int(head[4])!=num||int64(binary.BigEndian.Uint32(head[:4]))!=length{return fail("section header changed")}
+    switch num{
+    case 3:grid=pos;gridTemplate=int(binary.BigEndian.Uint16(head[12:14]));points=int64(binary.BigEndian.Uint32(head[6:10]))
+    case 4:f=newfield();f.Grid=grid;f.GridTemplate=gridTemplate;f.Points=points;f.Product=pos;f.ProductTemplate=int(binary.BigEndian.Uint16(head[7:9]))
+    case 5:f.Representation=pos;f.Packing=int(binary.BigEndian.Uint16(head[9:11]));f.Values=int64(binary.BigEndian.Uint32(head[5:9]))
+    case 6:f.Bitmap=pos;f.BitmapType=int(head[5]);if f.BitmapType==0{previousBitmap=pos};if f.BitmapType==0||f.BitmapType==254{if previousBitmap<0{return fail("bitmap reference")};f.BitmapRef=previousBitmap}
+    case 7:f.Data=pos;if nf>=l.Fields{return fail("field budget")};msg.Fields=append(msg.Fields,f);nf++
+    }
+    if _,e:=take(num,length,head[:int(minlen)]);e!=nil{return nil,e};last=num
+   }
+   if last!=7{return fail("incomplete field")}
+  }
+  if pos!=end||len(msg.Fields)==0{return fail("message coverage")};if e:=gribPhysicalRead(ctx,src,head[:4],pos);e!=nil{return nil,e};if string(head[:4])!="7777"{return fail("terminator")}
+  msg.EndSHA=sha256.Sum256(head[:4]);whole.Write(head[:4]);mh.Write(head[:4]);pos+=4;msg.SHA=gribPhysicalDigest(mh);v.messages=append(v.messages,msg)
+ }
+ if len(v.messages)==0||gribPhysicalDigest(whole)!=expected{return fail("source identity")};return v,nil
+}
+// FileTreeOpenGRIBPhysical pins the exact tree generation and source identity.
+func(s *Store) FileTreeOpenGRIBPhysical(ctx context.Context,id string,gen uint64,path string,root,sourceSHA [32]byte,size int64,l GRIBPhysicalLimits)(v *GRIBPhysicalView,err error){
+ if gen==0||root==([32]byte{}){return nil,fmt.Errorf("GRIB physical: tree identity")}
+ rd,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e};defer func(){if err!=nil{rd.Close()}}()
+ if rd.root.Commitment()!=root{return nil,fmt.Errorf("GRIB physical: root identity")}
+ f,e:=rd.Open(path);if e!=nil{return nil,e};if f.Info.Size!=size{return nil,fmt.Errorf("GRIB physical: file size")}
+ v,e=OpenGRIBPhysical(ctx,f,size,sourceSHA,l);if e!=nil{return nil,e};v.tree=rd;return v,nil
+}
+func(v *GRIBPhysicalView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;if v.tree!=nil{return v.tree.Close()};return nil}
+func(v *GRIBPhysicalView) Messages()[]GRIBPhysicalMessage{
+ out:=append([]GRIBPhysicalMessage(nil),v.messages...)
+ for i:=range out{out[i].Sections=append([]GRIBPhysicalSection(nil),out[i].Sections...);out[i].Fields=append([]GRIBPhysicalField(nil),out[i].Fields...)}
+ return out
+}
+func(v *GRIBPhysicalView) Padding()[]GRIBPhysicalSpan{return append([]GRIBPhysicalSpan(nil),v.padding...)}
+// ReadSection verifies the full selected physical section under VerifyBytes,
+// returning only the requested bytes. No claim that a subrange alone is authenticated.
+func(v *GRIBPhysicalView) ReadSection(ctx context.Context,message,section int,off,n int64)([]byte,error){
+ fail:=func(s string)([]byte,error){return nil,fmt.Errorf("GRIB physical: %s",s)}
+ v.mu.RLock();defer v.mu.RUnlock();if v.closed{return fail("closed")}
+ if message<0||message>=len(v.messages)||section<0||section>=len(v.messages[message].Sections){return fail("section index")}
+ q:=v.messages[message].Sections[section];if off<0||n<0||off>q.Length||n>q.Length-off||n>v.lim.ReadBytes||q.Length>v.lim.VerifyBytes{return fail("selected range or budget")}
+ out:=make([]byte,int(n));buf:=make([]byte,65536);h:=sha256.New()
+ for at:=int64(0);at<q.Length;{k:=min(q.Length-at,int64(len(buf)));p:=buf[:int(k)];if e:=gribPhysicalRead(ctx,v.source,p,q.Offset+at);e!=nil{return nil,e};h.Write(p);l,r:=max(at,off),min(at+k,off+n);if l<r{copy(out[l-off:r-off],p[l-at:r-at])};at+=k}
+ if gribPhysicalDigest(h)!=q.SHA{return fail("section identity")};return out,nil
+}

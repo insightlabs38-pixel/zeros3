@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4375/reference.py", line 55, in <module>
+    b=(root/f['file']).read_bytes();assert sha(b)==f['sha'];m=messages(b);assert sum(x['length'] for x in m)==len(b)
+                                                              ^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4375/reference.py", line 8, in messages
+    assert b[pos:pos+4]==b'GRIB' and len(b)-pos>=8,('indicator',pos)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('indicator', 49957)
