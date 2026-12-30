@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "38f7e513c898e05dd959ce893d2619307eb1f88323f58630c93d7cf05c20b01d"
++const rgProducerSource = "66dd246711800ad5782737a86dbff1d66837d25507516686688c3d6bf6774418"
+ 
+ // END rgProducerSource
+ 
+@@ -342520,3 +342520,60 @@
+  out:=make([]FITSNumericValue,int(count));for i:=range out{if e:=ctx.Err();e!=nil{return nil,e};out[i]=fitsNumericDecode(v.metadata,b[i*v.metadata.Width:(i+1)*v.metadata.Width])}
+  return out,nil
+ }
++
++// FITSNumericProjectionView groups immutable fixed-width row reads across
++// explicitly selected numerical columns. Caller order, including duplicates,
++// is preserved. Variable heap cells retain their separate bounded API.
++type FITSNumericProjectionView struct{table *FITSBinaryTableView; cols []*FITSNumericView; geometry []FITSBinaryColumn; lo,hi,perRow int64}
++type FITSNumericBatchLimits struct{ Rows int; Values,ReadBytes,WindowBytes int64 }
++type FITSNumericBatchColumn struct{Column int; Metadata FITSNumericMetadata; Repeat int64; Values []FITSNumericValue}
++type FITSNumericBatchReceipt struct{ Rows,ReadCalls int; Values,ReadBytes int64 }
++func(v *FITSBinaryTableView) NumericProjection(ctx context.Context,cols []int,maxColumns int,maxHeaderBytes int64)(*FITSNumericProjectionView,error){
++ fail:=func()(*FITSNumericProjectionView,error){return nil,fmt.Errorf("FITS numeric projection: unsupported column or bounds")}
++ if len(cols)==0||len(cols)>maxColumns{return fail()}
++ p:=&FITSNumericProjectionView{table:v,lo:v.geometry.RowBytes}
++ for _,col:=range cols{
++  c,e:=v.Column(col);if e!=nil{return nil,e};if c.Repeat<=0||c.Code=='P'||c.Code=='Q'||c.Repeat>math.MaxInt64-p.perRow{return fail()}
++  n,e:=v.NumericColumn(ctx,col,maxHeaderBytes);if e!=nil{return nil,e}
++  p.lo=min(p.lo,c.Offset);p.hi=max(p.hi,c.Offset+c.Size);p.perRow+=c.Repeat;p.cols=append(p.cols,n);p.geometry=append(p.geometry,c)
++ }
++ if p.lo>=p.hi||p.perRow<=0{return fail()};return p,nil
++}
++// ProjectRows groups consecutive selected row ordinals, preserves caller
++// order, and validates total logical source work and retained value counts
++// before allocating output or reading row contents.
++func(p *FITSNumericProjectionView) ProjectRows(ctx context.Context,rows []int64,l FITSNumericBatchLimits)([]FITSNumericBatchColumn,FITSNumericBatchReceipt,error){
++ fail:=func()([]FITSNumericBatchColumn,FITSNumericBatchReceipt,error){return nil,FITSNumericBatchReceipt{},fmt.Errorf("FITS numeric projection: selection bounds")}
++ if e:=ctx.Err();e!=nil{return nil,FITSNumericBatchReceipt{},e}
++ if _,e:=p.table.parent.ReadRange(ctx,p.table.hdu,"data",0,0);e!=nil{return nil,FITSNumericBatchReceipt{},e}
++ if l.Rows<0||len(rows)>l.Rows||l.Values<0||l.ReadBytes<0||l.WindowBytes<0||int64(len(rows))>l.Values/p.perRow||int64(len(rows))>int64(int(^uint(0)>>1))/128/p.perRow{return fail()}
++ g:=p.table.geometry;span:=p.hi-p.lo;window:=min(l.WindowBytes,p.table.parent.lim.ReadBytes)
++ if len(rows)>0&&window<span{return fail()}
++ type request struct{ordinal int64;out int}
++ order:=make([]request,len(rows))
++ for i,r:=range rows{if r<0||r>=g.TableRows{return fail()};order[i]=request{r,i}}
++ sort.Slice(order,func(i,j int)bool{return order[i].ordinal<order[j].ordinal})
++ type group struct{first,last int; start,length int64}
++ var groups []group;var demand int64
++ for i:=0;i<len(order);{
++  start:=order[i].ordinal;last:=start;j:=i+1
++  for j<len(order){next:=order[j].ordinal;if next>last+1||next-start>(window-span)/g.RowBytes{break};last=next;j++}
++  length:=(last-start)*g.RowBytes+span
++  if length>l.ReadBytes-demand{return fail()}
++  groups=append(groups,group{i,j,start,length});demand+=length;i=j
++ }
++ out:=make([]FITSNumericBatchColumn,len(p.cols))
++ for j,c:=range p.cols{n:=p.geometry[j].Repeat;out[j]=FITSNumericBatchColumn{Column:c.col,Metadata:c.metadata,Repeat:n,Values:make([]FITSNumericValue,int(int64(len(rows))*n))}}
++ for _,q:=range groups{
++  if e:=ctx.Err();e!=nil{return nil,FITSNumericBatchReceipt{},e}
++  raw,e:=p.table.parent.ReadRange(ctx,p.table.hdu,"data",q.start*g.RowBytes+p.lo,q.length);if e!=nil{return nil,FITSNumericBatchReceipt{},e}
++  for _,r:=range order[q.first:q.last]{
++   if e:=ctx.Err();e!=nil{return nil,FITSNumericBatchReceipt{},e};base:=(r.ordinal-q.start)*g.RowBytes-p.lo
++   for j,c:=range p.cols{f:=p.geometry[j];w:=int64(c.metadata.Width)
++    for k:=int64(0);k<f.Repeat;k++{off:=base+f.Offset+k*w;out[j].Values[int64(r.out)*f.Repeat+k]=fitsNumericDecode(c.metadata,raw[off:off+w])}
++   }
++  }
++ }
++ if e:=ctx.Err();e!=nil{return nil,FITSNumericBatchReceipt{},e}
++ return out,FITSNumericBatchReceipt{Rows:len(rows),ReadCalls:len(groups),Values:int64(len(rows))*p.perRow,ReadBytes:demand},nil
++}
