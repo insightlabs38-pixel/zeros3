@@ -1,0 +1,2 @@
+# Actual equal-hash index reference
+Independent full checked modern name/creation B-tree and managed-heap traversal verifies all518 actual named links, and the equal-hash names resolve to distinct actual target object addresses358 and732. Hash comparison alone is insufficient; match exact link name within authenticated candidate records. Replay0. Same pending native4479 extended holdout extracted0 (no second accepted slot).

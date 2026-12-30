@@ -15,3 +15,9 @@ func TestBacklogNativeHDF5Dense4479(t *testing.T){
  }
  if paths!=4616{t.Fatal("inventory",paths)};t.Logf("exact actual dense links=%d selected metadata bytes=%d full-file bytes each lookup baseline=%d",paths,meta,full)
 }
+func TestBacklogNativeHDF5DenseCollision4479(t *testing.T){
+ ctx:=context.Background();var panel struct{Rows []struct{File,FileSHA string;Collision struct{Names []string;Hash uint32};CollisionTargets []int64}}
+ b,e:=os.ReadFile("/tmp/zs-resume/studies/4481/out/result.json");if e!=nil{t.Fatal(e)};if e=json.Unmarshal(b,&panel);e!=nil{t.Fatal(e)};if len(panel.Rows)!=1{t.Fatal("fixture")};q:=panel.Rows[0];b,e=os.ReadFile(filepath.Join(os.Getenv("ZS4480_INPUT"),q.File));if e!=nil{t.Fatal(e)};wh:=sha256.Sum256(b);if hex.EncodeToString(wh[:])!=q.FileSHA||len(q.Collision.Names)!=2||q.CollisionTargets[0]==q.CollisionTargets[1]{t.Fatal("fixture identity")}
+ for i,name:=range q.Collision.Names{if hdf5ModernChecksum([]byte(name))!=q.Collision.Hash{t.Fatal("shared name hash")};d,e:=BuildHDF5ModernPhysicalDirectory(ctx,bytes.NewReader(b),int64(len(b)),wh,"observations/"+name,int64(len(b)),1<<20,1<<20,100000,1000,20000);if e!=nil||d.Physical.ObjectHeader!=q.CollisionTargets[i]{t.Fatal("distinct colliding hard link",i,e)}}
+ t.Log("actual HDF5 name-index equal-hash pair independently resolves distinct target objects")
+}

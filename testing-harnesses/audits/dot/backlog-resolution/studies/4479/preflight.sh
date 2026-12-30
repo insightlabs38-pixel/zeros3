@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd /tmp/zs-resume;base=/workspace/scratch/59970b1bf780
-export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp" ZS4477_INPUT="$base/zs-hdf4477" GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS=2
+export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp" ZS4477_INPUT="$base/zs-hdf4477" ZS4480_INPUT="$base/zs-hdf4480" GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS=2
 w=$(mktemp -d "$TMPDIR/hdf4479.XXXXXX");trap 'rm -rf "$w"' EXIT
 python - "$w/hdf.go" <<'PY'
 import pathlib,sys

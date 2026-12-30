@@ -1,5 +1,8 @@
 === RUN   TestBacklogNativeHDF5Dense4479
     regression_test.go:16: exact actual dense links=4616 selected metadata bytes=134437760 full-file bytes each lookup baseline=4513880512
---- PASS: TestBacklogNativeHDF5Dense4479 (0.29s)
+--- PASS: TestBacklogNativeHDF5Dense4479 (0.59s)
+=== RUN   TestBacklogNativeHDF5DenseCollision4479
+    regression_test.go:22: actual HDF5 name-index equal-hash pair independently resolves distinct target objects
+--- PASS: TestBacklogNativeHDF5DenseCollision4479 (0.00s)
 PASS
-ok  	command-line-arguments	0.304s
+ok  	command-line-arguments	0.610s

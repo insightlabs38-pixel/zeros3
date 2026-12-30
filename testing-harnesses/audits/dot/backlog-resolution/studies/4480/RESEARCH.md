@@ -1,0 +1,2 @@
+# Actual equal-name-hash HDF5 dense group control
+One real source-derived modern dense group with 518 hard links. Independently chosen two distinct benign names share the on-disk noncryptographic name hash, and link to two different actual dataset objects. External HDF5 logical alias read and physical extent prove distinct correct values/source identities; complete name and creation sequences exact. Complete source file replay deterministic. Local correctness fixture only.

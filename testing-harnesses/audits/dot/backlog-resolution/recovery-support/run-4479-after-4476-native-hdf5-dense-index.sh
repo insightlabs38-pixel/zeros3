@@ -9,7 +9,7 @@ test "$(cat studies/4476/out/qualification.exit)" = 0
 test "$(cat studies/4479/out/preflight.exit)" = 0
 python studies/4374/acquire.py "$base/zs-grib4374"
 w=$(mktemp -d "$TMPDIR/hdf4479.XXXXXX");trap 'rm -rf "$w"' EXIT
-export ZS4407_INPUT="$w/actual" ZS4443_INPUT="$w/hdf" ZS4451_INPUT="$w/typed" ZS4446_INPUT="$w/upstream" ZS4461_INPUT="$w/ranked" ZS4463_INPUT="$w/modern" ZS4465_INPUT="$w/paged" ZS4468_INPUT="$w/btree" ZS4471_INPUT="$w/ea" ZS4474_INPUT="$w/groups" ZS4477_INPUT="$w/large-groups"
+export ZS4407_INPUT="$w/actual" ZS4443_INPUT="$w/hdf" ZS4451_INPUT="$w/typed" ZS4446_INPUT="$w/upstream" ZS4461_INPUT="$w/ranked" ZS4463_INPUT="$w/modern" ZS4465_INPUT="$w/paged" ZS4468_INPUT="$w/btree" ZS4471_INPUT="$w/ea" ZS4474_INPUT="$w/groups" ZS4477_INPUT="$w/large-groups" ZS4480_INPUT="$w/collision"
 python studies/4376/acquire.py "$base/zs-grib4376-lib" > "$w/wheels.txt";cmp studies/4376/out/acquire.txt "$w/wheels.txt"
 python studies/4407/producer.py "$base/zs-grib4374" "$ZS4407_INPUT" > "$w/actual.json";cmp studies/4407/out/result.json "$w/actual.json"
 python studies/4443/producer.py "$ZS4407_INPUT" "$ZS4443_INPUT" > "$w/hdf.json";cmp studies/4443/out/result.json "$w/hdf.json"
@@ -31,7 +31,9 @@ python studies/4474/producer.py "$ZS4407_INPUT" "$ZS4474_INPUT" > "$w/groups.jso
 python studies/4475/reference.py "$ZS4474_INPUT" > "$w/groups-ref.json";cmp studies/4475/out/result.json "$w/groups-ref.json"
 python studies/4477/producer.py "$ZS4407_INPUT" "$ZS4477_INPUT" > "$w/large-groups.json";cmp studies/4477/out/result.json "$w/large-groups.json"
 python studies/4478/reference.py "$ZS4477_INPUT" > "$w/large-groups-ref.json";cmp studies/4478/out/result.json "$w/large-groups-ref.json"
+python studies/4480/producer.py "$ZS4407_INPUT" "$ZS4480_INPUT" > "$w/collision.json";cmp studies/4480/out/result.json "$w/collision.json"
+python studies/4481/reference.py "$ZS4480_INPUT" > "$w/collision-ref.json";cmp studies/4481/out/result.json "$w/collision-ref.json"
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/4460/out/candidate.patch;patch --fuzz=0 -p1 </tmp/zs-resume/studies/4467/out/candidate.patch;patch --fuzz=0 -p1 </tmp/zs-resume/studies/4470/out/candidate.patch;patch --fuzz=0 -p1 </tmp/zs-resume/studies/4473/out/candidate.patch;patch --fuzz=0 -p1 </tmp/zs-resume/studies/4476/out/candidate.patch)
 blob=$(cat studies/4476/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
 python studies/4479/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/4479 '^TestBacklogNativeHDF5(Group4476|Dense4479)$' producer_guard235_test.go owner_helpers1467_test.go studies/4479/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/4479 '^TestBacklogNativeHDF5(Group4476|Dense(Collision)?4479)$' producer_guard235_test.go owner_helpers1467_test.go studies/4479/out
