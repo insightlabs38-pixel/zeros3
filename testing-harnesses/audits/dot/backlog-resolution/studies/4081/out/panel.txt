@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeORCIntegerBatch4081
+    regression_test.go:162: source=java-0.11-NONE.orc groups=48 batches=12 totalLogicalOld=440330 batch=86939 decodedOld=726506 batch=386451
+    regression_test.go:162: source=java-0.11-ZSTD.orc groups=48 batches=12 totalLogicalOld=328920 batch=65924 decodedOld=726958 batch=386537
+    regression_test.go:162: source=java-0.12-NONE.orc groups=48 batches=12 totalLogicalOld=322584 batch=64202 decodedOld=608856 batch=363738
+    regression_test.go:162: source=java-0.12-ZSTD.orc groups=48 batches=12 totalLogicalOld=283580 batch=56904 decodedOld=609272 batch=363818
+    regression_test.go:162: source=pyorc-NONE.orc groups=54 batches=18 totalLogicalOld=281842 batch=76558 decodedOld=546930 batch=367566
+    regression_test.go:162: source=pyorc-ZSTD.orc groups=42 batches=6 totalLogicalOld=355250 batch=50750 decodedOld=734971 batch=366445
+    regression_test.go:162: source=mixed-0-NONE.orc groups=4 batches=4 totalLogicalOld=23123 batch=23123 decodedOld=59855 batch=59855
+    regression_test.go:162: source=mixed-0-ZSTD.orc groups=4 batches=4 totalLogicalOld=10797 batch=10797 decodedOld=59855 batch=59855
+    regression_test.go:162: source=mixed-1000-NONE.orc groups=8 batches=4 totalLogicalOld=47096 batch=23548 decodedOld=82768 batch=60108
+    regression_test.go:162: source=mixed-1000-ZSTD.orc groups=8 batches=4 totalLogicalOld=22280 batch=11140 decodedOld=82796 batch=60122
+--- PASS: TestBacklogNativeORCIntegerBatch4081 (0.22s)
+PASS
