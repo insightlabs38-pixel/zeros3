@@ -1,0 +1,266 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -343066,3 +343066,263 @@
+ 	}
+ 	return err
+ }
++
++// FASTAFileImportSource explicitly identifies original file bytes. Name is
++// descriptive; it is never interpreted as a host filesystem path.
++type FASTAFileImportSource struct {
++	Name   string
++	Reader io.Reader
++	Size   int64
++	SHA    [32]byte
++}
++type FASTAFileImportLimits struct {
++	FileBytes, TotalFileBytes, RecordBytes, TotalEncodedBytes, TotalLayoutBytes int64
++	Files, Records, Runs, LineBytes                                             int
++}
++type FASTAFileImportEntry struct {
++	Name, LayoutPath     string
++	SourceSize           int64
++	SourceSHA, LayoutSHA [32]byte
++}
++type FASTAFileImportCatalog struct {
++	Version int
++	Entries []FASTAFileImportEntry
++}
++type FASTAFileImportReceipt struct {
++	Root        *FileTreeRoot
++	CatalogPath string
++	CatalogSHA  [32]byte
++	Entries     []FASTAFileImportEntry
++}
++
++// fastaExactLineSplit retains exactly one line ending. A CR at the end of
++// the current buffer is not classified until the next byte or EOF.
++func fastaExactLineSplit(data []byte, eof bool) (advance int, token []byte, err error) {
++	for i, b := range data {
++		if b == '\n' {
++			return i + 1, data[:i+1], nil
++		}
++		if b == '\r' {
++			if i+1 == len(data) && !eof {
++				return 0, nil, nil
++			}
++			n := i + 1
++			if n < len(data) && data[n] == '\n' {
++				n++
++			}
++			return n, data[:n], nil
++		}
++	}
++	if eof && len(data) > 0 {
++		return len(data), data, nil
++	}
++	return 0, nil, nil
++}
++func fastaExactEnding(line []byte) ([]byte, string) {
++	if bytes.HasSuffix(line, []byte{'\r', '\n'}) {
++		return line[:len(line)-2], "\r\n"
++	}
++	if len(line) > 0 && (line[len(line)-1] == '\r' || line[len(line)-1] == '\n') {
++		return line[:len(line)-1], string(line[len(line)-1:])
++	}
++	return line, ""
++}
++
++// parseExactFASTAFile emits provisional records. Only a private staged
++// caller may consume them: the complete original file is verified at EOF.
++func parseExactFASTAFile(ctx context.Context, src FASTAFileImportSource, capRecord int64, capLine, capRecords, capRuns int, emit func([]byte, []byte, []FASTAFileLineRun) error) (int, int, error) {
++	if src.Reader == nil || src.Size <= 0 || src.Size == math.MaxInt64 || src.SHA == ([32]byte{}) || capRecord <= 0 || capLine <= 0 || capLine > math.MaxInt-2 || capRecords <= 0 || capRuns < 0 {
++		return 0, 0, fmt.Errorf("FASTA import: source or bounds")
++	}
++	scanner := bufio.NewScanner(io.LimitReader(src.Reader, src.Size+1))
++	scanner.Split(fastaExactLineSplit)
++	scanner.Buffer(make([]byte, min(capLine+2, 65536)), capLine+2)
++	sha := sha256.New()
++	var total int64
++	var header, body []byte
++	var runs []FASTAFileLineRun
++	records, runCount := 0, 0
++	finish := func() error {
++		if header == nil {
++			return nil
++		}
++		if records >= capRecords {
++			return fmt.Errorf("FASTA import: record bound")
++		}
++		if e := emit(header, body, runs); e != nil {
++			return e
++		}
++		records++
++		header = nil
++		body = nil
++		runs = nil
++		return nil
++	}
++	for scanner.Scan() {
++		if e := ctx.Err(); e != nil {
++			return 0, 0, e
++		}
++		line := scanner.Bytes()
++		if len(line) > capLine || int64(len(line)) > src.Size-total {
++			return 0, 0, fmt.Errorf("FASTA import: line or source extent")
++		}
++		sha.Write(line)
++		total += int64(len(line))
++		if len(line) > 0 && line[0] == '>' {
++			if e := finish(); e != nil {
++				return 0, 0, e
++			}
++			header = bytes.Clone(line)
++			continue
++		}
++		if header == nil {
++			return 0, 0, fmt.Errorf("FASTA import: data before record header")
++		}
++		b, end := fastaExactEnding(line)
++		if int64(len(b)) > capRecord-int64(len(body)) {
++			return 0, 0, fmt.Errorf("FASTA import: record byte bound")
++		}
++		body = append(body, b...)
++		if n := len(runs); n > 0 && runs[n-1].LineBytes == int64(len(b)) && runs[n-1].Ending == end {
++			runs[n-1].Count++
++		} else {
++			if runCount >= capRuns {
++				return 0, 0, fmt.Errorf("FASTA import: layout run bound")
++			}
++			runs = append(runs, FASTAFileLineRun{LineBytes: int64(len(b)), Count: 1, Ending: end})
++			runCount++
++		}
++	}
++	if e := scanner.Err(); e != nil {
++		return 0, 0, e
++	}
++	if e := ctx.Err(); e != nil {
++		return 0, 0, e
++	}
++	var got [32]byte
++	copy(got[:], sha.Sum(nil))
++	if total != src.Size || got != src.SHA {
++		return 0, 0, fmt.Errorf("FASTA import: source identity")
++	}
++	if e := finish(); e != nil {
++		return 0, 0, e
++	}
++	if records == 0 {
++		return 0, 0, fmt.Errorf("FASTA import: no records")
++	}
++	return records, runCount, nil
++}
++
++// FileTreeImportExactFASTA creates one new generation containing all source
++// layouts and the exact source catalog. The writer is never committed on a
++// parser, identity, budget or staging failure. A name is not a host path.
++func (s *Store) FileTreeImportExactFASTA(ctx context.Context, sources []FASTAFileImportSource, lim FASTAFileImportLimits) (out FASTAFileImportReceipt, err error) {
++	fail := func(msg string) (FASTAFileImportReceipt, error) {
++		return FASTAFileImportReceipt{}, fmt.Errorf("FASTA import: %s", msg)
++	}
++	if len(sources) == 0 || len(sources) > lim.Files || lim.FileBytes <= 0 || lim.TotalFileBytes <= 0 || lim.RecordBytes <= 0 || lim.TotalEncodedBytes <= 0 || lim.TotalLayoutBytes <= 0 || lim.Records <= 0 || lim.Runs < 0 || lim.LineBytes <= 0 {
++		return fail("explicit source and bounds")
++	}
++	var total, nameBytes int64
++	names := map[string]bool{}
++	for _, src := range sources {
++		if src.Name == "" || !utf8.ValidString(src.Name) || int64(len(src.Name)) > lim.TotalLayoutBytes-nameBytes || names[src.Name] || src.Size <= 0 || src.Size > lim.FileBytes || src.Size > lim.TotalFileBytes-total || src.Reader == nil || src.SHA == ([32]byte{}) {
++			return fail("source declaration")
++		}
++		names[src.Name] = true
++		nameBytes += int64(len(src.Name))
++		total += src.Size
++	}
++	w, e := s.fileTreeNew()
++	if e != nil {
++		return out, e
++	}
++	defer w.Close()
++	seen := map[string]bool{}
++	var encoded, layoutBytes int64
++	records, runs := 0, 0
++	put := func(path string, data []byte) error {
++		op := FileTreeOp{Op: "put", Path: path, Data: data}
++		return w.Apply(&op)
++	}
++	object := func(kind string, data []byte) (string, [32]byte, error) {
++		h := sha256.Sum256(data)
++		p := fmt.Sprintf("/%s-%x", kind, h)
++		if seen[p] {
++			return p, h, nil
++		}
++		if int64(len(data)) > lim.TotalEncodedBytes-encoded {
++			return "", h, fmt.Errorf("FASTA import: encoded byte budget")
++		}
++		if e := put(p, data); e != nil {
++			return "", h, e
++		}
++		seen[p] = true
++		encoded += int64(len(data))
++		return p, h, nil
++	}
++	catalog := FASTAFileImportCatalog{Version: 1}
++	for _, src := range sources {
++		if e = ctx.Err(); e != nil {
++			return out, e
++		}
++		layout := FASTAFileLayout{Version: 1}
++		n, m, e := parseExactFASTAFile(ctx, src, lim.RecordBytes, lim.LineBytes, lim.Records-records, lim.Runs-runs, func(header, body []byte, run []FASTAFileLineRun) error {
++			enc, e := EncodeExactFASTARecord(body, lim.RecordBytes)
++			if e != nil {
++				return e
++			}
++			r := FASTAFileRecordLayout{Header: header, CanonicalSHA: enc.CoreSHA, OriginalSHA: enc.OriginalSHA, Runs: run}
++			r.CorePath, r.CoreWireSHA, e = object("core", enc.Core)
++			if e != nil {
++				return e
++			}
++			if len(enc.Case) > 0 {
++				r.CasePath, r.CaseWireSHA, e = object("case", enc.Case)
++				if e != nil {
++					return e
++				}
++			}
++			layout.Records = append(layout.Records, r)
++			return nil
++		})
++		if e != nil {
++			return out, e
++		}
++		records += n
++		runs += m
++		b, e := json.Marshal(layout)
++		if e != nil {
++			return out, e
++		}
++		if int64(len(b)) > lim.TotalLayoutBytes-layoutBytes {
++			return fail("layout byte budget")
++		}
++		k := sha256.Sum256([]byte(src.Name))
++		path := fmt.Sprintf("/layout-%x", k)
++		if e = put(path, b); e != nil {
++			return out, e
++		}
++		layoutBytes += int64(len(b))
++		catalog.Entries = append(catalog.Entries, FASTAFileImportEntry{Name: src.Name, LayoutPath: path, SourceSize: src.Size, SourceSHA: src.SHA, LayoutSHA: sha256.Sum256(b)})
++	}
++	b, e := json.Marshal(catalog)
++	if e != nil {
++		return out, e
++	}
++	if int64(len(b)) > lim.TotalLayoutBytes-layoutBytes {
++		return fail("catalog byte budget")
++	}
++	const catalogPath = "/fasta-catalog-v1.json"
++	if e = put(catalogPath, b); e != nil {
++		return out, e
++	}
++	if e = ctx.Err(); e != nil {
++		return out, e
++	}
++	root, e := w.Commit()
++	if e != nil {
++		return out, e
++	}
++	return FASTAFileImportReceipt{Root: root, CatalogPath: catalogPath, CatalogSHA: sha256.Sum256(b), Entries: catalog.Entries}, nil
++}

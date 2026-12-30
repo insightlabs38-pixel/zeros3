@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeFAI4122
+    regression_test.go:338: 26 actual/control source layouts, 4160 exact selected queries plus complete source proof, reopen, generation, cap and identity controls; openNS=347006423 queryNS=595314070
+--- PASS: TestBacklogNativeFAI4122 (1.31s)
+=== RUN   TestBacklogNativeFAIControls4122
+=== RUN   TestBacklogNativeFAIControls4122/single_LF
+=== RUN   TestBacklogNativeFAIControls4122/single_CRLF
+=== RUN   TestBacklogNativeFAIControls4122/embedded_space
+=== RUN   TestBacklogNativeFAIControls4122/embedded_tab
+=== RUN   TestBacklogNativeFAIControls4122/ambiguous_header_within_body
+=== RUN   TestBacklogNativeFAIControls4122/duplicate
+=== RUN   TestBacklogNativeFAIControls4122/empty
+=== RUN   TestBacklogNativeFAIControls4122/CR_only
+--- PASS: TestBacklogNativeFAIControls4122 (0.29s)
+    --- PASS: TestBacklogNativeFAIControls4122/single_LF (0.02s)
+    --- PASS: TestBacklogNativeFAIControls4122/single_CRLF (0.02s)
+    --- PASS: TestBacklogNativeFAIControls4122/embedded_space (0.02s)
+    --- PASS: TestBacklogNativeFAIControls4122/embedded_tab (0.02s)
+    --- PASS: TestBacklogNativeFAIControls4122/ambiguous_header_within_body (0.02s)
+    --- PASS: TestBacklogNativeFAIControls4122/duplicate (0.03s)
+    --- PASS: TestBacklogNativeFAIControls4122/empty (0.04s)
+    --- PASS: TestBacklogNativeFAIControls4122/CR_only (0.11s)
+PASS
