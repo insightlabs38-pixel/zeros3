@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeNonGlobalCache4206
+=== RUN   TestBacklogNativeNonGlobalCache4206/source-small
+    regression_test.go:172: actual source-small workers=1 roots=192 distinct=192 admitted=180 stockNS=337873188 observedNS=247896593 cache={Miss:48 InFlight:0 Hit:630 Newest:0 Peak:48 Scanned:14274 Moved:1944 GuardScanned:14904 Depth:[0 10 580 32 8 0 0 0]}
+    regression_test.go:172: actual source-small workers=4 roots=192 distinct=192 admitted=180 stockNS=337873188 observedNS=326911453 cache={Miss:48 InFlight:0 Hit:630 Newest:13 Peak:48 Scanned:14470 Moved:1671 GuardScanned:14783 Depth:[13 60 548 1 8 0 0 0]}
+=== RUN   TestBacklogNativeNonGlobalCache4206/source-medium
+    regression_test.go:172: actual source-medium workers=1 roots=48 distinct=48 admitted=43 stockNS=1593642979 observedNS=3376152112 cache={Miss:24 InFlight:0 Hit:118 Newest:0 Peak:11 Scanned:765 Moved:344 GuardScanned:883 Depth:[0 5 105 8 0 0 0 0]}
+    regression_test.go:172: actual source-medium workers=4 roots=48 distinct=48 admitted=43 stockNS=1593642979 observedNS=2851230290 cache={Miss:24 InFlight:0 Hit:118 Newest:6 Peak:11 Scanned:817 Moved:277 GuardScanned:887 Depth:[6 22 88 2 0 0 0 0]}
+=== RUN   TestBacklogNativeNonGlobalCache4206/sqlite-history
+    regression_test.go:172: actual sqlite-history workers=1 roots=48 distinct=30 admitted=22 stockNS=1041911354 observedNS=2763465667 cache={Miss:23 InFlight:0 Hit:33 Newest:1 Peak:23 Scanned:269 Moved:129 GuardScanned:297 Depth:[1 5 11 12 4 0 0 0]}
+    regression_test.go:172: actual sqlite-history workers=4 roots=48 distinct=30 admitted=22 stockNS=1041911354 observedNS=939945332 cache={Miss:23 InFlight:0 Hit:33 Newest:4 Peak:22 Scanned:280 Moved:90 GuardScanned:256 Depth:[4 10 10 6 3 0 0 0]}
+--- PASS: TestBacklogNativeNonGlobalCache4206 (16.11s)
+    --- PASS: TestBacklogNativeNonGlobalCache4206/source-small (1.49s)
+    --- PASS: TestBacklogNativeNonGlobalCache4206/source-medium (9.68s)
+    --- PASS: TestBacklogNativeNonGlobalCache4206/sqlite-history (4.89s)
+PASS
