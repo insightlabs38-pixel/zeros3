@@ -1,0 +1,2 @@
+# Independent CFITSIO actual schema producer boundary
+Actual native CFITSIO creates four columns including two legally representable duplicate labels, apostrophe quoted name and slash/quote inside unit, TDIM (2,3) and (1,2), zero-width field and absent unit. Exact complete producer replay SHA and independent CFITSIO card metadata source bytes. Combined actual original schema witness 36 HDUs324 fields562 original metadata cards. Direct exact-name selector must refuse duplicate, not silently choose. No requirement to infer scientific calibration.
