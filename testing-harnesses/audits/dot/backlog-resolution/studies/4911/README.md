@@ -1,0 +1,2 @@
+# External pgvector payload producer
+Actual disposable PostgreSQL 17 with pgvector 0.8.0: three tables containing 15 rows, including seven plain external TOAST datums, five inline datums, and three SQL NULLs. Dense dimensions reach 16,000; sparse dimension reaches one billion without allocating a dense vector. Original heap/TOAST forks and independently emitted SQL send bytes are archived with source and gzip SHA-256 identities. Restore verifies both.

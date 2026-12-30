@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "9b78075c07c18e9588c0a017f27c788bfce7a393795968ac24f7270d79e3413d"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,49 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// LMDB09Directory verifies one selected current LMDB 0.9 x86-64 native
++// little-endian snapshot. Original named DB metadata, ordered logical
++// record digests, overflow and duplicate page identities, and disjoint
++// current reachable/free-page coverage are retained. No database mutation.
++type LMDB09DB struct{Pad uint32;Flags,Depth uint16;Branch,Leaf,Overflow,Entries,Root uint64}
++type LMDB09Meta struct{Page,MapSize,Last,TxnID uint64;SHA [32]byte;Free,Main LMDB09DB}
++type LMDB09Page struct{Page uint64;Kind string;Span,Logical uint64;Items int;SHA [32]byte}
++type LMDB09CatalogEntry struct{Name string;Bytes int;SHA [32]byte;DB LMDB09DB}
++type LMDB09LogicalDB struct{Name string;Count,LogicalBytes uint64;SHA [32]byte}
++type LMDB09Directory struct{SourceSHA [32]byte;SourceBytes,PhysicalBytes int64;PageBytes uint32;Metas []LMDB09Meta;Current uint64;Named []LMDB09CatalogEntry;DBs []LMDB09LogicalDB;ReachablePages,FreePages,InlineDupSubpages uint64;Pages []LMDB09Page}
++type lmdb09Item struct{key,value []byte;flags uint16;child uint64}
++func lmdb09DBAt(b []byte)LMDB09DB{o:=binary.LittleEndian;return LMDB09DB{o.Uint32(b),o.Uint16(b[4:]),o.Uint16(b[6:]),o.Uint64(b[8:]),o.Uint64(b[16:]),o.Uint64(b[24:]),o.Uint64(b[32:]),o.Uint64(b[40:])}}
++func BuildLMDB09Directory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,maxSource,maxPhysical,maxValue int64,maxPages,maxRecords,maxDepth int)(*LMDB09Directory,error){
++ fail:=func(msg string)(*LMDB09Directory,error){return nil,fmt.Errorf("LMDB current snapshot: %s",msg)}
++ if size<8192||size>maxSource||maxPhysical<8192||maxValue<0||maxPages<2||maxRecords<=0||maxDepth<=0||expected==([32]byte{}){return fail("source or budget")};h:=sha256.New();scratch:=make([]byte,32768);for at:=int64(0);at<size;{if e:=ctx.Err();e!=nil{return nil,e};p:=scratch[:min(int64(len(scratch)),size-at)];n,e:=r.ReadAt(p,at);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(p){return nil,io.ErrUnexpectedEOF};h.Write(p);at+=int64(n)};var proof [32]byte;copy(proof[:],h.Sum(nil));if proof!=expected{return fail("source SHA")}
++ d:=&LMDB09Directory{SourceSHA:expected,SourceBytes:size};read:=func(off,n int64)([]byte,error){if e:=ctx.Err();e!=nil{return nil,e};if off<0||n<0||off>size||n>size-off||n>maxPhysical-d.PhysicalBytes||n>int64(math.MaxInt){return nil,fmt.Errorf("LMDB snapshot: physical budget")};p:=make([]byte,n);k,e:=r.ReadAt(p,off);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(p){return nil,io.ErrUnexpectedEOF};d.PhysicalBytes+=n;return p,nil}
++ o:=binary.LittleEndian;first,e:=read(0,152);if e!=nil{return nil,e};ps:=uint64(o.Uint32(first[40:]));if ps!=4096||uint64(size)%ps!=0{return fail("4KiB page profile")};d.PageBytes=uint32(ps)
++ for i:=uint64(0);i<2;i++{p,e:=read(int64(i*ps),int64(ps));if e!=nil{return nil,e};if o.Uint64(p)!=i||o.Uint16(p[10:])!=8||o.Uint32(p[16:])!=0xbeefc0de||o.Uint32(p[20:])!=1||o.Uint32(p[40:])!=uint32(ps){return fail("meta page identity")};m:=LMDB09Meta{Page:i,MapSize:o.Uint64(p[32:]),Last:o.Uint64(p[136:]),TxnID:o.Uint64(p[144:]),SHA:sha256.Sum256(p),Free:lmdb09DBAt(p[40:]),Main:lmdb09DBAt(p[88:])};d.Metas=append(d.Metas,m)}
++ current:=d.Metas[0];if d.Metas[1].TxnID>current.TxnID{current=d.Metas[1]};if current.TxnID==0||current.Page!=current.TxnID%2||current.Last>=uint64(maxPages)||current.Last>=math.MaxInt64/ps||current.MapSize<(current.Last+1)*ps{return fail("current meta geometry")};d.Current=current.Page
++ reached:=map[uint64]bool{0:true,1:true};freePages:=map[uint64]bool{};named:=map[string]LMDB09DB{};logicalCount:=0
++ page:=func(pg uint64)([]byte,error){if pg<2||pg>current.Last||reached[pg]||pg>math.MaxInt64/ps{return nil,fmt.Errorf("LMDB snapshot: repeated/page range")};p,e:=read(int64(pg*ps),int64(ps));if e!=nil{return nil,e};if o.Uint64(p)!=pg{return nil,fmt.Errorf("LMDB snapshot: page identity")};reached[pg]=true;return p,nil}
++ nodes:=func(b []byte,inline bool)([]lmdb09Item,error){bad:=func()([]lmdb09Item,error){return nil,fmt.Errorf("LMDB snapshot: node extent")};if len(b)<16{return bad()};flag,lower,upper:=o.Uint16(b[10:]),int(o.Uint16(b[12:])),int(o.Uint16(b[14:]));if lower<16||upper<lower||upper>len(b)||(lower-16)%2!=0{return bad()};count:=(lower-16)/2;if count>maxRecords{return bad()};out:=make([]lmdb09Item,0,count)
++  if flag&32!=0{k:=int(o.Uint16(b[8:]));if flag&2==0||k==0||count>(len(b)-16)/k{return bad()};for i:=0;i<count;i++{out=append(out,lmdb09Item{key:b[16+i*k:16+(i+1)*k]})};return out,nil}
++  type span struct{lo,hi int};spans:=make([]span,0,count);for i:=0;i<count;i++{off:=int(o.Uint16(b[16+2*i:]));if off<upper||off>len(b)-8{return bad()};p:=b[off:];lo,hi,flags,ks:=o.Uint16(p),o.Uint16(p[2:]),o.Uint16(p[4:]),int(o.Uint16(p[6:]));if ks>len(p)-8{return bad()};k:=p[8:8+ks];n:=8+ks;item:=lmdb09Item{key:k}
++   if flag&1!=0{item.child=uint64(lo)|uint64(hi)<<16|uint64(flags)<<32}else{if flags&^uint16(7)!=0{return bad()};sz:=uint64(lo)|uint64(hi)<<16;if sz>uint64(maxValue){return bad()};item.flags=flags;if flags&1!=0{if inline||len(p)-n<8{return bad()};pg:=o.Uint64(p[n:]);n+=8;first,e:=page(pg);if e!=nil{return nil,e};if o.Uint16(first[10:])!=4{return bad()};num:=uint64(o.Uint32(first[12:]));if num==0||num-1>current.Last-pg||num>math.MaxInt64/ps||sz>num*ps-16||num*ps>uint64(math.MaxInt){return bad()};raw:=make([]byte,int(num*ps));copy(raw,first);for j:=uint64(1);j<num;j++{if reached[pg+j]{return bad()};x,e:=read(int64((pg+j)*ps),int64(ps));if e!=nil{return nil,e};copy(raw[j*ps:],x);reached[pg+j]=true};item.value=raw[16:16+sz];d.Pages=append(d.Pages,LMDB09Page{Page:pg,Kind:"overflow",Span:num,Logical:sz,SHA:sha256.Sum256(raw)})
++    }else{if sz>uint64(len(p)-n){return bad()};item.value=p[n:n+int(sz)];n+=int(sz)}}
++   if n>len(b)-off{return bad()};end:=off+(n+1)&^1;if end>len(b){return bad()};spans=append(spans,span{off,end});out=append(out,item)
++  };sort.Slice(spans,func(i,j int)bool{return spans[i].lo<spans[j].lo});for i:=1;i<len(spans);i++{if spans[i].lo<spans[i-1].hi{return bad()}};return out,nil
++ }
++ type emitFunc func([]byte,[]byte,uint16)error
++ var walk func(LMDB09DB,string,int,emitFunc)error
++ walk=func(desc LMDB09DB,mode string,nesting int,emit emitFunc)error{bad:=func()error{return fmt.Errorf("LMDB snapshot: tree geometry")};if nesting>maxDepth||int(desc.Depth)>maxDepth{return bad()};if desc.Depth==0{if desc.Entries!=0||desc.Root!=math.MaxUint64{return bad()};return nil};var count uint64;output:=func(k,v []byte,flags uint16)error{if logicalCount>=maxRecords{return bad()};logicalCount++;count++;return emit(k,v,flags)};var rec func(uint64,int)error
++  rec=func(pg uint64,level int)error{p,e:=page(pg);if e!=nil{return e};flag:=o.Uint16(p[10:]);items,e:=nodes(p,false);if e!=nil{return e};kind:="leaf";if flag&1!=0{kind="branch"}else if flag&32!=0{kind="leaf2"};d.Pages=append(d.Pages,LMDB09Page{Page:pg,Kind:kind,Items:len(items),SHA:sha256.Sum256(p)})
++   if level>1{if flag!=1||len(items)==0||len(items[0].key)!=0{return bad()};for _,x:=range items{if e=rec(x.child,level-1);e!=nil{return e}};return nil};if flag!=2&&flag!=34{return bad()}
++   for _,x:=range items{if x.flags&6==6{if len(x.value)!=48{return bad()};if e=walk(lmdb09DBAt(x.value),"duplicates",nesting+1,func(k,v []byte,f uint16)error{return output(x.key,k,0)});e!=nil{return e}
++    }else if x.flags&4!=0{if x.flags&1!=0||len(x.value)<16||o.Uint16(x.value[10:])&64==0{return bad()};sub,e:=nodes(x.value,true);if e!=nil{return e};d.InlineDupSubpages++;for _,v:=range sub{if e=output(x.key,v.key,0);e!=nil{return e}}
++    }else if x.flags&2!=0{if mode!="main"||len(x.value)!=48{return bad()};name:=string(x.key);if _,ok:=named[name];ok{return bad()};named[name]=lmdb09DBAt(x.value);d.Named=append(d.Named,LMDB09CatalogEntry{name,len(x.value),sha256.Sum256(x.value),named[name]});if e=output(x.key,x.value,x.flags);e!=nil{return e}
++    }else if e=output(x.key,x.value,x.flags);e!=nil{return e}
++   };return nil
++  };if e:=rec(desc.Root,int(desc.Depth));e!=nil{return e};if count!=desc.Entries{return bad()};return nil
++ }
++ digest:=func(name string,desc LMDB09DB)(LMDB09LogicalDB,error){v:=LMDB09LogicalDB{Name:name};h:=sha256.New();e:=walk(desc,name,0,func(k,p []byte,f uint16)error{if name=="main"&&f&2!=0{return nil};var lengths [16]byte;o.PutUint64(lengths[:],uint64(len(k)));o.PutUint64(lengths[8:],uint64(len(p)));h.Write(lengths[:]);h.Write(k);h.Write(p);v.Count++;v.LogicalBytes+=uint64(len(k))+uint64(len(p));return nil});copy(v.SHA[:],h.Sum(nil));return v,e}
++ main,e:=digest("main",current.Main);if e!=nil{return nil,e};d.DBs=append(d.DBs,main);names:=make([]string,0,len(named));for name:=range named{names=append(names,name)};sort.Strings(names);for _,name:=range names{v,e:=digest(name,named[name]);if e!=nil{return nil,e};d.DBs=append(d.DBs,v)}
++ e=walk(current.Free,"free",0,func(k,v []byte,f uint16)error{if len(k)!=8||len(v)<8||len(v)%8!=0||o.Uint64(v)!=uint64(len(v)/8-1){return fmt.Errorf("LMDB free IDL extent")};var prev uint64=math.MaxUint64;for at:=8;at<len(v);at+=8{pg:=o.Uint64(v[at:]);if pg<2||pg>current.Last||pg>=prev||freePages[pg]||reached[pg]{return fmt.Errorf("LMDB free page identity")};freePages[pg]=true;prev=pg};return nil});if e!=nil{return nil,e};if uint64(len(reached)+len(freePages))!=current.Last+1{return fail("complete page ownership")};d.ReachablePages,d.FreePages=uint64(len(reached)),uint64(len(freePages));return d,nil
++}

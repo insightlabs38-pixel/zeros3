@@ -1,0 +1,15 @@
+// PostgresExternalDenseVectorProof binds a fully verified uncompressed
+// externally stored pgvector 0.8.0 dense varlena. A later selected component
+// range uses the original TOAST page/chunk proof with no full-vector decode.
+type PostgresExternalDenseVectorProof struct{SourceSHA,RawSHA [32]byte;Pointer PostgresToastPointer;Width,Dimension int}
+func BuildPostgresExternalDenseVectorProof(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,p PostgresToastPointer,width,maxDim int,maxPhysical,maxOutput int64)(*PostgresExternalDenseVectorProof,error){
+ bad:=func(msg string)(*PostgresExternalDenseVectorProof,error){return nil,fmt.Errorf("PostgreSQL external dense vector: %s",msg)}
+ if d==nil||a==nil||(width!=2&&width!=4)||maxDim<1||p.ExternalBytes<4||p.RawBytes<4||p.RawBytes-4!=p.ExternalBytes||int64(p.ExternalBytes)>maxOutput{return bad("pointer profile or budget")}
+ x,e:=ReadPostgresToastRange(ctx,r,d,a,p,0,int64(p.ExternalBytes),maxPhysical,maxOutput);if e!=nil{return nil,e};o:=binary.LittleEndian;dim:=int(o.Uint16(x.Data));if dim<1||dim>16000||dim>maxDim||o.Uint16(x.Data[2:])!=0||len(x.Data)!=4+dim*width{return bad("vector geometry")}
+ for i:=4;i<len(x.Data);i+=width{if width==4{if o.Uint32(x.Data[i:])&0x7f800000==0x7f800000{return bad("nonfinite float32")}}else if o.Uint16(x.Data[i:])&0x7c00==0x7c00{return bad("nonfinite float16")}}
+ return &PostgresExternalDenseVectorProof{SourceSHA:d.SourceSHA,RawSHA:x.SHA,Pointer:p,Width:width,Dimension:dim},nil
+}
+func ReadPostgresExternalDenseVectorRange(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,v *PostgresExternalDenseVectorProof,off,n int64,maxPhysical,maxOutput int64)(PostgresToastRange,error){
+ if d==nil||a==nil||v==nil||v.SourceSHA!=d.SourceSHA||(v.Width!=2&&v.Width!=4)||v.Dimension<1||v.Dimension>16000||off<0||n<0||off>int64(v.Dimension)||n>int64(v.Dimension)-off||n>maxOutput/int64(v.Width)||maxOutput<0||uint64(v.Pointer.ExternalBytes)!=4+uint64(v.Dimension)*uint64(v.Width){return PostgresToastRange{},fmt.Errorf("PostgreSQL external dense vector range: identity or budget")}
+ return ReadPostgresToastRange(ctx,r,d,a,v.Pointer,4+off*int64(v.Width),n*int64(v.Width),maxPhysical,maxOutput)
+}

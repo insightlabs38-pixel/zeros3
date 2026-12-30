@@ -1,0 +1,2 @@
+# Native external sparse vector ordinal selection
+Exact 4799-only parent, independent of dense candidate. Proof validates sparse index order and values once; range reads selected ordinals from the two stored planes, retaining original bits. Real 10 intervals, 65,536 proof physical bytes; 180,224 selected versus 262,144 whole physical bytes for nonempty intervals. Extracted preflight passed; full native qualification conditional. No claim of semantic SQL visibility or dense conversion.

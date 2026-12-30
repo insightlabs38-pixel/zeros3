@@ -9777,3 +9777,13 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 - 4904–4907 actual pgvector SQL send→external Zarr3.1.3 typed dataset,160 rows422 nonnull58 SQL null,22 arrays144 files142658 element B,199001 physical logical file B, sparse logical max1e9 without dense allocation. Group by dimension and exact IEEE bits; sparse CSR offsets/indices/dim/IDs + explicit null IDs. Actual external reopen reconstructs all original send wires byte-identical. Native stock ArrayImportDir/ArrayRead/Check reference4906 queued, no native result or accepted slot.
 
 - 4908 exact4877-only native typed dataset plan from actual original verified pgvector rows:160 rows422 nonnull58 null22 arrays142658 element bytes exact external genuine Zarr3 digests, bounded group/CSR/null identity. Extracted0. 4909 exact4908-only atomic native FileTree Zarr hierarchy candidate syntax0, actual regression full digests/complete reads/one generation/cancelled publication proof queued; no result claim until full native.
+
+- 4910 exact4908-only native validated immutable typed vector plan reverse index, exact actual422 original send wires58 null and absent key, repeated after caller plan data/shape mutation. Sorted/unique coverage and sparse CSR terminal bounds, no dense expansion or persisted index. Extracted0 full conditional, sibling4909.
+
+- **#970 ACCEPTED4691 direct DF235 native LMDB0.9 source-bound directory** normal/producer/race/replay all0. Actual four original/compact-copy profiles3616 reachable pages662 free512 inline duplicate subpages, current metadata and exact ordered named DB hashes. Final5bd8aeef1f532700233d3f31a4a81e468d987984 SHA f23c3d5b6260ea701bdb0044aedff444059c1a9bcfa5c629da51d6071748e428 candidate9a107bc2fcfb984b40128fde33aac965219f40ed. No mutation/old-meta or arbitrary profile claim.
+
+- 4911–4913 actual pgvector default external TOAST composition: 15 physical rows,7 external plain/5 inline/3 null,180748 raw bytes exact SQL send bits,237568 selected physical. Actual large dense/half 16000 and sparse dimension1e9. Isolated extracted native reference0, not production qualification.
+
+- 4914/4915 exact4799-only dense/half external coordinate proof and selection,5 actual external values25 intervals,172032 proof physical then294912 selected vs688128 whole physical for nonempty ranges. Full conditional.
+
+- 4916/4917 exact4799-only sparse external ordinal proof and selection,2 actual vectors1000/5000 NNZ dim1e9,10 intervals,65536 proof then180224 selected vs262144 whole physical; exact index/value bit representation, no dense allocation. Full conditional.

@@ -1,0 +1,18 @@
+// PostgresExternalSparseVectorProof binds an original uncompressed external
+// pgvector sparsevec value. A logical dimension up to one billion remains
+// metadata; only selected stored nonzero ordinals are materialized.
+type PostgresExternalSparseVectorProof struct{SourceSHA,RawSHA [32]byte;Pointer PostgresToastPointer;Dimension,Nonzero uint32}
+type PostgresSparseOrdinalRange struct{Indices,FloatBits []uint32;SHA [32]byte;PhysicalBytes int64}
+func BuildPostgresExternalSparseVectorProof(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,p PostgresToastPointer,maxDim,maxValues uint32,maxPhysical,maxOutput int64)(*PostgresExternalSparseVectorProof,error){
+ bad:=func(msg string)(*PostgresExternalSparseVectorProof,error){return nil,fmt.Errorf("PostgreSQL external sparse vector: %s",msg)}
+ if d==nil||a==nil||p.ExternalBytes<12||p.RawBytes<4||p.RawBytes-4!=p.ExternalBytes||int64(p.ExternalBytes)>maxOutput{return bad("pointer profile")}
+ x,e:=ReadPostgresToastRange(ctx,r,d,a,p,0,int64(p.ExternalBytes),maxPhysical,maxOutput);if e!=nil{return nil,e};o:=binary.LittleEndian;dim,n:=o.Uint32(x.Data),o.Uint32(x.Data[4:]);if dim==0||dim>1000000000||dim>maxDim||n>dim||n>16000||n>maxValues||o.Uint32(x.Data[8:])!=0||uint64(len(x.Data))!=12+8*uint64(n){return bad("vector geometry")};var prev uint32
+ for i:=uint32(0);i<n;i++{at:=12+4*i;idx:=o.Uint32(x.Data[at:]);if idx>=dim||i>0&&idx<=prev{return bad("sparse index order")};prev=idx;v:=o.Uint32(x.Data[at+4*n:]);if v&0x7fffffff==0||v&0x7f800000==0x7f800000{return bad("sparse value")}}
+ return &PostgresExternalSparseVectorProof{SourceSHA:d.SourceSHA,RawSHA:x.SHA,Pointer:p,Dimension:dim,Nonzero:n},nil
+}
+func ReadPostgresExternalSparseOrdinalRange(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,v *PostgresExternalSparseVectorProof,off,n int64,maxPhysical,maxOutput int64)(PostgresSparseOrdinalRange,error){
+ bad:=func(msg string)(PostgresSparseOrdinalRange,error){return PostgresSparseOrdinalRange{},fmt.Errorf("PostgreSQL sparse ordinal range: %s",msg)}
+ if d==nil||a==nil||v==nil||v.SourceSHA!=d.SourceSHA||v.Dimension==0||v.Dimension>1000000000||v.Nonzero>16000||v.Nonzero>v.Dimension||uint64(v.Pointer.ExternalBytes)!=12+8*uint64(v.Nonzero)||off<0||n<0||off>int64(v.Nonzero)||n>int64(v.Nonzero)-off||maxPhysical<0||maxOutput<0||n>maxOutput/8{return bad("identity/range budget")}
+ x,e:=ReadPostgresToastRange(ctx,r,d,a,v.Pointer,12+4*off,4*n,maxPhysical,maxOutput);if e!=nil{return PostgresSparseOrdinalRange{},e};y,e:=ReadPostgresToastRange(ctx,r,d,a,v.Pointer,12+4*int64(v.Nonzero)+4*off,4*n,maxPhysical-x.PhysicalBytes,maxOutput-4*n);if e!=nil{return PostgresSparseOrdinalRange{},e}
+ out:=PostgresSparseOrdinalRange{Indices:make([]uint32,int(n)),FloatBits:make([]uint32,int(n)),PhysicalBytes:x.PhysicalBytes+y.PhysicalBytes};o:=binary.LittleEndian;h:=sha256.New();var b [8]byte;for i:=range out.Indices{out.Indices[i]=o.Uint32(x.Data[4*i:]);out.FloatBits[i]=o.Uint32(y.Data[4*i:]);o.PutUint32(b[:4],out.Indices[i]);o.PutUint32(b[4:],out.FloatBits[i]);h.Write(b[:])};copy(out.SHA[:],h.Sum(nil));return out,nil
+}

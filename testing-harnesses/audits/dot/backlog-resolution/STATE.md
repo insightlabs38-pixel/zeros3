@@ -6993,3 +6993,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~21:38 staging2155: 4908 native vector dataset plan extracted0 exact22 Zarr array digests; 4909 atomic native publication syntax0 full conditional. Queue2155;2149 verification pending.
 
 - Verified staging2149 ed52370ca513a20bf267392b676e2e0e7a6329a3 122/122 branch identical,968 accepted. Next #969 and vector→typed array/atomic native candidate. Reclaimed generated cache older60 minutes after tmpfs 56MB free; no sources or evidence removed.
+
+- Actual UTC ~21:41 staging2158: 4910 native extracted reverse typed vector dataset exact422/58 after caller data mutation. Queue2158. 2155 snapshot uploading.
+
+- Actual UTC ~21:39: #970 native4691 all0 actual LMDB0.9 4 originals/copies 3616 reachable pages and ordered DB content. Next publish after #969.
+
+- Staging2201: 4911–4917 original pgvector external TOAST producer and independent exact dense/sparse range references, extracted0, queue2201; full native conditional on4799. #970 remains locally qualified awaiting publication.
+
+- Verified staging2155 e86039d8f5cffb6e63cff5e649cef89fd40c4b19 212/212 branch identical,969 independent accepted. 970 ready. Next publish original TOAST and inverse array studies.

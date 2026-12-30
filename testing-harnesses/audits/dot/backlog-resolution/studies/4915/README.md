@@ -1,0 +1,2 @@
+# Native external dense and half-vector selection
+Exact 4799-only parent. Whole-source/typed payload proof first, then coordinate range from bounded plain TOAST slice. Five actual external values, 25 selected intervals including empty and whole, 172,032 physical proof bytes; nonempty ranges cost 294,912 versus 688,128 physical bytes for repeated whole reads. Extracted preflight passed. Full native qualification remains conditional; no compressed external or SQL visibility promise.
