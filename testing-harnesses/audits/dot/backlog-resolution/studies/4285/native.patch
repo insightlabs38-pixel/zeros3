@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342413,3 +342413,65 @@
+  return v.parent.ReadRange(ctx,v.hdu,"data",v.geometry.HeapOffset+d.Offset+off,n)
+ }
+ func(v *FITSBinaryTableView) ReadVariable(ctx context.Context,row int64,col int)([]byte,error){d,e:=v.Descriptor(ctx,row,col);if e!=nil{return nil,e};return v.ReadVariableRange(ctx,row,col,0,d.Size)}
++
++// FITSCompressedTableDirectory represents tiled binary tables (ZTABLE),
++// not tiled images. Physical compressed parts and original logical column
++// geometry remain separate; no opacity or unknown algorithm is silently
++// interpreted as decoded original values.
++type FITSCompressedTableDirectory struct {
++ table *FITSBinaryTableView
++ originalRows,originalRowBytes,originalPCount,originalHeapOffset,tileRows int64
++ columns []FITSCompressedTableColumn
++}
++type FITSCompressedTableColumn struct{Original FITSBinaryColumn; Algorithm string}
++type FITSCompressedTableTile struct{Row,OriginalStart,OriginalRows int64}
++func fitsCompressedTableKeyword(k string)bool{
++ switch k{case "ZTABLE","ZNAXIS1","ZNAXIS2","ZPCOUNT","ZTHEAP","ZTILELEN":return true}
++ for _,p:=range []string{"ZFORM","ZCTYP"}{if !strings.HasPrefix(k,p)||len(k)==len(p){continue};ok:=true;for _,c:=range k[len(p):]{if c<'0'||c>'9'{ok=false;break}};if ok{return true}}
++ return false
++}
++func(v *FITSPhysicalView) CompressedTable(ctx context.Context,i,maxColumns int)(*FITSCompressedTableDirectory,error){
++ fail:=func(msg string)(*FITSCompressedTableDirectory,error){return nil,fmt.Errorf("FITS compressed table: %s",msg)}
++ q,e:=v.Info(i);if e!=nil{return nil,e};if q.Kind!="BINTABLE"||q.ZImage{return fail("table layout")}
++ tbl,e:=v.BinaryTable(ctx,i,maxColumns);if e!=nil{return nil,e}
++ m:=map[string]string{};ended:=false
++ for at:=int64(0);at<q.DataOffset-q.HeaderOffset&&!ended;at+=2880{
++  b,e:=v.ReadRange(ctx,i,"header",at,2880);if e!=nil{return nil,e}
++  for j:=0;j<2880;j+=80{
++   p:=b[j:j+80];k:=strings.TrimRight(string(p[:8])," ");if k=="END"{ended=true;break};if !fitsCompressedTableKeyword(k){continue}
++   if p[8]!='='||p[9]!=' '{return fail("schema card")}
++   s:=strings.TrimSpace(string(p[10:]));if strings.HasPrefix(k,"ZFORM")||strings.HasPrefix(k,"ZCTYP"){
++    if len(s)==0||s[0]!='\''{return fail("column form or algorithm quote")};end:=strings.IndexByte(s[1:],'\'');if end<0{return fail("column quote")};s=strings.TrimSpace(s[1:end+1])
++   }else{s=strings.TrimSpace(strings.SplitN(s,"/",2)[0])}
++   if old,ok:=m[k];ok&&old!=s{return fail("ambiguous schema")};m[k]=s
++  }
++ }
++ if m["ZTABLE"]!="T"{return fail("not a tiled table")}
++ d:=&FITSCompressedTableDirectory{table:tbl}
++ if d.originalRows,e=fitsPhysicalInteger(m,"ZNAXIS2",false,0);e!=nil||d.originalRows<0{return fail("source rows")}
++ if d.originalRowBytes,e=fitsPhysicalInteger(m,"ZNAXIS1",false,0);e!=nil||d.originalRowBytes<0{return fail("source row width")}
++ if d.originalPCount,e=fitsPhysicalInteger(m,"ZPCOUNT",false,0);e!=nil||d.originalPCount<0{return fail("source heap extent")}
++ if d.tileRows,e=fitsPhysicalInteger(m,"ZTILELEN",false,0);e!=nil||d.tileRows<=0{return fail("tile length")}
++ main,e:=fitsPhysicalProduct(d.originalRows,d.originalRowBytes);if e!=nil||d.originalPCount>math.MaxInt64-main{return fail("source extent overflow")}
++ if d.originalHeapOffset,e=fitsPhysicalInteger(m,"ZTHEAP",true,main);e!=nil||d.originalHeapOffset<main||d.originalHeapOffset-main>d.originalPCount{return fail("source heap offset")}
++ tiles:=d.originalRows/d.tileRows;if d.originalRows%d.tileRows!=0{tiles++};if tiles!=tbl.Rows(){return fail("tile count")}
++ var offset int64
++ for c:=0;c<tbl.Columns();c++{
++  if e:=ctx.Err();e!=nil{return nil,e};on,e:=tbl.Column(c);if e!=nil{return nil,e};if on.Repeat!=1||on.Code!='Q'||on.Element!='B'{return fail("compressed byte descriptor")}
++  key:=strconv.Itoa(c+1);orig,e:=fitsBinaryForm(m["ZFORM"+key]);if e!=nil{return nil,e};if orig.Size>d.originalRowBytes-offset{return fail("original column extent")}
++  orig.Index,orig.Offset=c,offset;offset+=orig.Size;alg:=m["ZCTYP"+key];if alg==""{return fail("missing column algorithm")}
++  d.columns=append(d.columns,FITSCompressedTableColumn{orig,alg})
++ }
++ if offset!=d.originalRowBytes{return fail("source row width mismatch")}
++ return d,nil
++}
++func(d *FITSCompressedTableDirectory) OriginalGeometry()(rows,rowBytes,pcount,heapOffset int64){return d.originalRows,d.originalRowBytes,d.originalPCount,d.originalHeapOffset}
++func(d *FITSCompressedTableDirectory) Tiles()int64{return d.table.Rows()}
++func(d *FITSCompressedTableDirectory) Columns()int{return len(d.columns)}
++func(d *FITSCompressedTableDirectory) Column(i int)(FITSCompressedTableColumn,error){if i<0||i>=len(d.columns){return FITSCompressedTableColumn{},fmt.Errorf("FITS compressed table: column")};return d.columns[i],nil}
++func(d *FITSCompressedTableDirectory) Tile(row int64)(FITSCompressedTableTile,error){
++ if row<0||row>=d.Tiles(){return FITSCompressedTableTile{},fmt.Errorf("FITS compressed table: tile")}
++ start:=row*d.tileRows;return FITSCompressedTableTile{row,start,min(d.tileRows,d.originalRows-start)},nil
++}
++func(d *FITSCompressedTableDirectory) Part(ctx context.Context,row int64,col int)(FITSBinaryDescriptor,error){return d.table.Descriptor(ctx,row,col)}
++func(d *FITSCompressedTableDirectory) ReadPart(ctx context.Context,row int64,col int,offset,count int64)([]byte,error){return d.table.ReadVariableRange(ctx,row,col,offset,count)}
