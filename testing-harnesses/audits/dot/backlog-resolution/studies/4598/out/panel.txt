@@ -1,0 +1,12 @@
+=== RUN   TestUDIFDirectory4596
+    large_holdout_test.go:16: actual UDIF parts=7 runs=13 mismatch=1 selected=68 zero-read=11 physical=265747 derived strict control exact
+--- PASS: TestUDIFDirectory4596 (1.18s)
+=== RUN   TestUDIFReaderAt4598
+    regression_test.go:10: cache limit=0 physical=831984 decoded=155453952 hits=0 retained=0
+    regression_test.go:10: cache limit=32768 physical=831906 decoded=155453440 hits=1 retained=18432
+    regression_test.go:10: cache limit=131072 physical=831798 decoded=155452416 hits=3 retained=55296
+    regression_test.go:10: cache limit=1048576 physical=12108 decoded=2114560 hits=150 retained=1047552
+    regression_test.go:10: cache limit=2097152 physical=6498 decoded=1084416 hits=153 retained=1084416
+    regression_test.go:13: actual full virtual+128 selected+tail: no cache physical=831984 inflate=155453952; bounded cache physical=6498 inflate=1084416 hits=153 retained=1084416
+--- PASS: TestUDIFReaderAt4598 (1.38s)
+PASS

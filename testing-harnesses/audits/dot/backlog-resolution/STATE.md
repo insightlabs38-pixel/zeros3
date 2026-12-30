@@ -7117,3 +7117,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC23:17: 4961 exact4598-only immutable UDIF retained proof correction, full prior actual extracted controls and mutation/forged/changed-source0. Conditional full native same slot after4598. Queue2328.
 
 - Verified staging2325 3d5d3f09ee5768541a78f23411c9aa3ac02d81ed 8/8 identical,980 accepted. User/recovery updated actual23:17. Next publish4961 and native result if any.
+
+- Actual UTC23:18: #981 native4598 exact4596-only all0, actual original bounded run caching and128 concurrent selection, exact dependency replay. Pending publication after2328.
