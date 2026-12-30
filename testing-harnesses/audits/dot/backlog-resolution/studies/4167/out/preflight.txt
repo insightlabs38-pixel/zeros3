@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeCBORWire4166
+    previous_test.go:242: actual derived sequence 230081 bytes, 133 roots, 43459 independent exact wire directory entries, 1024 selected item and range queries, openNS=9830086
+--- PASS: TestBacklogNativeCBORWire4166 (0.16s)
+=== RUN   TestBacklogNativeCBORCompact4167
+    regression_test.go:19: repeated actual source cohort compact=true items=695344 roots=2128 backing=25804800 totalAlloc=131637560 retainedDelta=25825576 elapsedNS=929388646
+    regression_test.go:19: repeated actual source cohort compact=false items=695344 roots=2128 backing=54198216 totalAlloc=272707832 retainedDelta=54218400 elapsedNS=320014098
+--- PASS: TestBacklogNativeCBORCompact4167 (1.55s)
+PASS
+ok  	command-line-arguments	1.735s

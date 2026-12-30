@@ -1,0 +1,58 @@
+// Every item occupies at least one source byte. If the original source is
+// smaller than 2^32-1 bytes, offsets, item ordinals and subtree bounds fit
+// in uint32 with one reserved parent sentinel. Wider sources keep the
+// incumbent full-width directory rather than being artificially rejected.
+type cborCompactWireItem struct {
+	argument                            uint64
+	offset, size, parent, children, end uint32
+	header                              byte
+}
+type cborWireDirectory struct {
+	compact bool
+	small   []cborCompactWireItem
+	wide    []CBORWireItem
+}
+
+func (d *cborWireDirectory) count() int {
+	if d.compact {
+		return len(d.small)
+	}
+	return len(d.wide)
+}
+func cborWirePack(q CBORWireItem) cborCompactWireItem {
+	parent := uint32(math.MaxUint32)
+	if q.Parent >= 0 {
+		parent = uint32(q.Parent)
+	}
+	return cborCompactWireItem{argument: q.Argument, offset: uint32(q.Offset), size: uint32(q.Size), parent: parent, children: uint32(q.Children), end: uint32(q.SubtreeEnd), header: q.Major<<5 | q.Additional}
+}
+func (d *cborWireDirectory) append(q CBORWireItem) {
+	if d.compact {
+		d.small = append(d.small, cborWirePack(q))
+	} else {
+		d.wide = append(d.wide, q)
+	}
+}
+func (d *cborWireDirectory) set(i int, q CBORWireItem) {
+	if d.compact {
+		d.small[i] = cborWirePack(q)
+	} else {
+		d.wide[i] = q
+	}
+}
+func (d *cborWireDirectory) at(i int) CBORWireItem {
+	if !d.compact {
+		return d.wide[i]
+	}
+	q := d.small[i]
+	parent := -1
+	if q.parent != math.MaxUint32 {
+		parent = int(q.parent)
+	}
+	major, ai := q.header>>5, q.header&31
+	head := int64(1)
+	if ai >= 24 && ai <= 27 {
+		head += 1 << uint(ai-24)
+	}
+	return CBORWireItem{Offset: int64(q.offset), Size: int64(q.size), HeadBytes: head, Major: major, Additional: ai, Argument: q.argument, Indefinite: ai == 31, Parent: parent, Children: int(q.children), SubtreeEnd: int(q.end)}
+}

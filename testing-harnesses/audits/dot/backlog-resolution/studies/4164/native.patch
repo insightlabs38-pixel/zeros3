@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133894,6 +133894,7 @@
+ 	buf    []byte
+ 	tr     *repCodecTrace
+ 	narrow bool // request-scoped explicit plaintext extents
++	forceNarrow bool // explicit typed source policy; never inherited by ordinary codec views
+ }
+ 
+ const (
+@@ -134119,7 +134120,7 @@
+ 		}
+ 	}
+ 	buckets := repIRBucketReplay()
+-	pw.narrow = buckets && b-a <= 64<<10
++	pw.narrow = pw.forceNarrow || buckets && b-a <= 64<<10
+ 	tk := &gzTokens{z: z, c: c, pw: pw, tr: tr, buckets: buckets}
+ 	defer tk.carry.release()
+ 	u0, startBit, known := z.restartFor(a)
+@@ -343963,6 +343964,10 @@
+ // readAtTrace is request-local. The immutable source and fully checked seek
+ // index are shared; decoded plaintext and token windows are not.
+ func (v *ExactGzipSourceView) readAtTrace(p []byte, off int64, tr *repCodecTrace) (int, error) {
++	return v.readAtTracePolicy(p, off, tr, len(p)<=4096)
++}
++
++func (v *ExactGzipSourceView) readAtTracePolicy(p []byte, off int64, tr *repCodecTrace, forceNarrow bool) (int, error) {
+ 	v.mu.RLock()
+ 	defer v.mu.RUnlock()
+ 	if v.closed || v.seek == nil {
+@@ -343990,7 +343995,7 @@
+ 		z := min(end, tail)
+ 		w := &exactGzipSliceWriter{p: p[n : n+int(z-off)]}
+ 		c := &repCall{trace: tr}
+-		pw := &repPlainWin{body: exactGzipRangeSource{v.source}, size: v.recipe.Source.Size, tr: tr}
++		pw := &repPlainWin{body: exactGzipRangeSource{v.source}, size: v.recipe.Source.Size, tr: tr, forceNarrow: forceNarrow}
+ 		if e := v.seek.deflate(c, off-head, z-head, w, pw); e != nil {
+ 			return n + w.n, e
+ 		}

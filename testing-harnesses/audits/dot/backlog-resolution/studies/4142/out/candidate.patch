@@ -1,0 +1,407 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "0b21d4eb0d5806b5713012c2181560dd50369dab946aee7da472a90bd825152d"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,395 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// FASTQBlockLimits bound one independently decodable exact-byte block.
++// The optional field representation never interprets numerical quality scores.
++type FASTQBlockLimits struct {
++	RawBytes, WireBytes, WorkBytes int64
++	Records, Runs, LineBytes       int
++}
++
++type fastqExactLine struct {
++	data   []byte
++	ending byte
++}
++type fastqExactColumns struct{ meta, headers, seq, qual []byte }
++
++// Retain all LF/CRLF/CR and final unterminated-line distinctions.
++func fastqExactLineAt(b []byte, p *int, lim int) (fastqExactLine, bool) {
++	if *p >= len(b) {
++		return fastqExactLine{}, false
++	}
++	s := *p
++	i := s
++	for i < len(b) && b[i] != '\n' && b[i] != '\r' {
++		if i-s >= lim {
++			return fastqExactLine{}, false
++		}
++		i++
++	}
++	r := fastqExactLine{data: b[s:i]}
++	if i < len(b) {
++		if b[i] == '\n' {
++			r.ending = 1
++			i++
++		} else {
++			i++
++			r.ending = 3
++			if i < len(b) && b[i] == '\n' {
++				r.ending = 2
++				i++
++			}
++		}
++	}
++	*p = i
++	return r, true
++}
++func fastqGraphic(b []byte) bool {
++	for _, c := range b {
++		if c < 33 || c > 126 {
++			return false
++		}
++	}
++	return true
++}
++func fastqBounds(l FASTQBlockLimits) bool {
++	return l.RawBytes > 0 && l.RawBytes <= int64(math.MaxInt) && l.WireBytes > 0 && l.WireBytes <= int64(math.MaxInt) && l.WorkBytes > 0 && l.WorkBytes <= int64(math.MaxInt) && l.Records > 0 && l.Runs > 0 && l.LineBytes > 0
++}
++func fastqColumns(ctx context.Context, b []byte, l FASTQBlockLimits) (fastqExactColumns, error) {
++	var c fastqExactColumns
++	p, records, runs := 0, 0, 0
++	var meta []byte
++	var ends = func(dst []byte, r fastqExactLine) []byte {
++		dst = binary.AppendUvarint(dst, uint64(len(r.data)))
++		return append(dst, r.ending)
++	}
++	for p < len(b) {
++		if e := ctx.Err(); e != nil {
++			return c, e
++		}
++		if records >= l.Records {
++			return c, fmt.Errorf("FASTQ: record bound")
++		}
++		h, ok := fastqExactLineAt(b, &p, l.LineBytes)
++		if !ok || len(h.data) == 0 || h.data[0] != '@' || h.ending == 0 {
++			return c, fmt.Errorf("FASTQ: header")
++		}
++		var a, q []fastqExactLine
++		var plus fastqExactLine
++		n := 0
++		for {
++			r, ok := fastqExactLineAt(b, &p, l.LineBytes)
++			if !ok {
++				return c, fmt.Errorf("FASTQ: sequence")
++			}
++			if len(r.data) > 0 && r.data[0] == '+' {
++				plus = r
++				break
++			}
++			if !fastqGraphic(r.data) || runs >= l.Runs {
++				return c, fmt.Errorf("FASTQ: sequence geometry")
++			}
++			runs++
++			a = append(a, r)
++			n += len(r.data)
++		}
++		if len(a) == 0 || plus.ending == 0 || len(plus.data) > 1 && !bytes.Equal(plus.data[1:], h.data[1:]) {
++			return c, fmt.Errorf("FASTQ: separator")
++		}
++		m := 0
++		for m < n || len(q) == 0 {
++			r, ok := fastqExactLineAt(b, &p, l.LineBytes)
++			if !ok || !fastqGraphic(r.data) || runs >= l.Runs || len(r.data) > n-m {
++				return c, fmt.Errorf("FASTQ: quality geometry")
++			}
++			runs++
++			q = append(q, r)
++			m += len(r.data)
++		}
++		meta = ends(meta, h)
++		meta = ends(meta, plus)
++		meta = binary.AppendUvarint(meta, uint64(len(a)))
++		for _, r := range a {
++			meta = ends(meta, r)
++			c.seq = append(c.seq, r.data...)
++		}
++		meta = binary.AppendUvarint(meta, uint64(len(q)))
++		for _, r := range q {
++			meta = ends(meta, r)
++			c.qual = append(c.qual, r.data...)
++		}
++		c.headers = append(c.headers, h.data...)
++		c.headers = append(c.headers, plus.data...)
++		if int64(len(meta))+int64(len(c.headers))+int64(len(c.seq))+int64(len(c.qual))+10 > l.WorkBytes {
++			return c, fmt.Errorf("FASTQ: transform work bound")
++		}
++		records++
++	}
++	if records == 0 {
++		return c, fmt.Errorf("FASTQ: no records")
++	}
++	c.meta = binary.AppendUvarint(nil, uint64(records))
++	c.meta = append(c.meta, meta...)
++	return c, nil
++}
++
++func fastqFrame(ctx context.Context, mode byte, raw []byte, streams [][]byte, l FASTQBlockLimits) ([]byte, error) {
++	out := append([]byte("FQF1"), mode)
++	out = binary.AppendUvarint(out, uint64(len(raw)))
++	id := sha256.Sum256(raw)
++	out = append(out, id[:]...)
++	for _, stream := range streams {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		var compressed bytes.Buffer
++		z, e := flate.NewWriter(&compressed, 6)
++		if e != nil {
++			return nil, e
++		}
++		if _, e = z.Write(stream); e != nil {
++			z.Close()
++			return nil, e
++		}
++		if e = z.Close(); e != nil {
++			return nil, e
++		}
++		out = binary.AppendUvarint(out, uint64(len(stream)))
++		out = binary.AppendUvarint(out, uint64(compressed.Len()))
++		if int64(len(out))+int64(compressed.Len()) > l.WireBytes {
++			return nil, fmt.Errorf("FASTQ: encoded bound")
++		}
++		out = append(out, compressed.Bytes()...)
++	}
++	return out, nil
++}
++
++// EncodeExactFASTQBlock emits a bounded raw-deflate lane for opaque bytes or
++// a four-stream field lane when the exact structural parser and measured wire
++// size justify it. Both lanes retain the entire supplied byte identity.
++func EncodeExactFASTQBlock(ctx context.Context, raw []byte, l FASTQBlockLimits) ([]byte, error) {
++	if !fastqBounds(l) || int64(len(raw)) > l.RawBytes || int64(len(raw)) > l.WorkBytes {
++		return nil, fmt.Errorf("FASTQ: block bounds")
++	}
++	plain, plainErr := fastqFrame(ctx, 0, raw, [][]byte{raw}, l)
++	if ctx.Err() != nil {
++		return nil, ctx.Err()
++	}
++	cols, e := fastqColumns(ctx, raw, l)
++	if e != nil {
++		if ctx.Err() != nil {
++			return nil, ctx.Err()
++		}
++		return plain, plainErr
++	}
++	split, e := fastqFrame(ctx, 1, raw, [][]byte{cols.meta, cols.headers, cols.seq, cols.qual}, l)
++	if e == nil && (plainErr != nil || len(split) < len(plain)) {
++		return split, nil
++	}
++	if ctx.Err() != nil {
++		return nil, ctx.Err()
++	}
++	return plain, plainErr
++}
++
++type fastqWireCursor struct {
++	b []byte
++	p int
++}
++
++func (c *fastqWireCursor) take(n int) ([]byte, error) {
++	if n < 0 || n > len(c.b)-c.p {
++		return nil, io.ErrUnexpectedEOF
++	}
++	b := c.b[c.p : c.p+n]
++	c.p += n
++	return b, nil
++}
++func (c *fastqWireCursor) read(max int64) (int, error) {
++	n, k := binary.Uvarint(c.b[c.p:])
++	if k <= 0 || n > uint64(max) || k != len(binary.AppendUvarint(nil, n)) {
++		return 0, fmt.Errorf("FASTQ: bounded varint")
++	}
++	c.p += k
++	return int(n), nil
++}
++func fastqInflate(p []byte, n int) ([]byte, error) {
++	src := bytes.NewReader(p)
++	r := flate.NewReader(src)
++	defer r.Close()
++	b := make([]byte, n)
++	if _, e := io.ReadFull(r, b); e != nil {
++		return nil, e
++	}
++	var t [1]byte
++	m, e := r.Read(t[:])
++	if m != 0 || e != io.EOF || src.Len() != 0 {
++		return nil, fmt.Errorf("FASTQ: DEFLATE extent")
++	}
++	return b, nil
++}
++func fastqJoin(ctx context.Context, streams [][]byte, rawSize int, l FASTQBlockLimits) ([]byte, error) {
++	meta := fastqWireCursor{b: streams[0]}
++	heads := fastqWireCursor{b: streams[1]}
++	seq := fastqWireCursor{b: streams[2]}
++	qual := fastqWireCursor{b: streams[3]}
++	count, e := meta.read(int64(l.Records))
++	if e != nil || count == 0 {
++		return nil, fmt.Errorf("FASTQ: record count")
++	}
++	out := make([]byte, 0, rawSize)
++	runs := 0
++	line := func(c *fastqWireCursor) ([]byte, byte, error) {
++		n, e := meta.read(int64(l.LineBytes))
++		if e != nil {
++			return nil, 0, e
++		}
++		q, e := meta.take(1)
++		if e != nil || q[0] > 3 {
++			return nil, 0, fmt.Errorf("FASTQ: line ending")
++		}
++		b, e := c.take(n)
++		if e != nil {
++			return nil, 0, e
++		}
++		endings := []string{"", "\n", "\r\n", "\r"}
++		if n > rawSize-len(out) || len(endings[q[0]]) > rawSize-len(out)-n {
++			return nil, 0, fmt.Errorf("FASTQ: output extent")
++		}
++		out = append(out, b...)
++		out = append(out, endings[q[0]]...)
++		return b, q[0], nil
++	}
++	// Metadata lists both headers before data runs, but the original plus
++	// line occurs after the sequence. Decode the header descriptors separately.
++	for i := 0; i < count; i++ {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		h, he, e := line(&heads)
++		if e != nil || len(h) == 0 || h[0] != '@' || he == 0 || bytes.IndexAny(h, "\r\n") >= 0 {
++			return nil, fmt.Errorf("FASTQ: header")
++		}
++		pn, e := meta.read(int64(l.LineBytes))
++		if e != nil {
++			return nil, e
++		}
++		pe, e := meta.take(1)
++		if e != nil || pe[0] < 1 || pe[0] > 3 {
++			return nil, fmt.Errorf("FASTQ: separator ending")
++		}
++		plus, e := heads.take(pn)
++		if e != nil || len(plus) == 0 || plus[0] != '+' || bytes.IndexAny(plus, "\r\n") >= 0 || len(plus) > 1 && !bytes.Equal(plus[1:], h[1:]) {
++			return nil, fmt.Errorf("FASTQ: separator")
++		}
++		ns, e := meta.read(int64(l.Runs - runs))
++		if e != nil || ns == 0 {
++			return nil, fmt.Errorf("FASTQ: sequence count")
++		}
++		runs += ns
++		n := 0
++		for j := 0; j < ns; j++ {
++			b, end, e := line(&seq)
++			if e != nil || end == 0 || !fastqGraphic(b) || len(b) > 0 && b[0] == '+' {
++				return nil, fmt.Errorf("FASTQ: sequence line")
++			}
++			n += len(b)
++		}
++		ending := []string{"", "\n", "\r\n", "\r"}[pe[0]]
++		if pn > rawSize-len(out) || len(ending) > rawSize-len(out)-pn {
++			return nil, fmt.Errorf("FASTQ: separator extent")
++		}
++		out = append(out, plus...)
++		out = append(out, ending...)
++		nq, e := meta.read(int64(l.Runs - runs))
++		if e != nil || nq == 0 {
++			return nil, fmt.Errorf("FASTQ: quality count")
++		}
++		runs += nq
++		m := 0
++		for j := 0; j < nq; j++ {
++			b, end, e := line(&qual)
++			if e != nil || !fastqGraphic(b) || len(b) > n-m || end == 0 && (i != count-1 || j != nq-1) {
++				return nil, fmt.Errorf("FASTQ: quality line")
++			}
++			m += len(b)
++			if m == n && j != nq-1 {
++				return nil, fmt.Errorf("FASTQ: extra quality lines")
++			}
++		}
++		if m != n {
++			return nil, fmt.Errorf("FASTQ: quality extent")
++		}
++	}
++	for _, c := range []*fastqWireCursor{&meta, &heads, &seq, &qual} {
++		if c.p != len(c.b) {
++			return nil, fmt.Errorf("FASTQ: stream residue")
++		}
++	}
++	if len(out) != rawSize {
++		return nil, fmt.Errorf("FASTQ: original extent")
++	}
++	return out, nil
++}
++
++// DecodeExactFASTQBlock checks every stream extent, reconstructs exact line
++// bytes, and proves an independently supplied source identity before exposing
++// any result. The encoded checksum is not a substitute for that identity.
++func DecodeExactFASTQBlock(ctx context.Context, wire []byte, expected [32]byte, l FASTQBlockLimits) ([]byte, error) {
++	if !fastqBounds(l) || int64(len(wire)) > l.WireBytes || len(wire) < 5 || string(wire[:4]) != "FQF1" || wire[4] > 1 || expected == ([32]byte{}) {
++		return nil, fmt.Errorf("FASTQ: block identity")
++	}
++	c := fastqWireCursor{b: wire, p: 5}
++	n, e := c.read(l.RawBytes)
++	if e != nil {
++		return nil, e
++	}
++	id, e := c.take(32)
++	if e != nil || !bytes.Equal(id, expected[:]) {
++		return nil, fmt.Errorf("FASTQ: declared source identity")
++	}
++	count := 1
++	if wire[4] == 1 {
++		count = 4
++	}
++	streams := make([][]byte, 0, count)
++	var total int64
++	for i := 0; i < count; i++ {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		size, e := c.read(l.WorkBytes - total)
++		if e != nil {
++			return nil, e
++		}
++		total += int64(size)
++		z, e := c.read(int64(len(wire) - c.p))
++		if e != nil {
++			return nil, e
++		}
++		p, e := c.take(z)
++		if e != nil {
++			return nil, e
++		}
++		b, e := fastqInflate(p, size)
++		if e != nil {
++			return nil, e
++		}
++		streams = append(streams, b)
++	}
++	if c.p != len(wire) {
++		return nil, fmt.Errorf("FASTQ: wire residue")
++	}
++	raw := streams[0]
++	if count == 4 {
++		raw, e = fastqJoin(ctx, streams, n, l)
++		if e != nil {
++			return nil, e
++		}
++	}
++	if len(raw) != n || sha256.Sum256(raw) != expected {
++		return nil, fmt.Errorf("FASTQ: source proof")
++	}
++	return raw, nil
++}

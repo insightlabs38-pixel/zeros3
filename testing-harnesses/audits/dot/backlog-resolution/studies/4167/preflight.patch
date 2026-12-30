@@ -1,0 +1,264 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16,7 +16,7 @@
+ 	mu     sync.RWMutex
+ 	tree   *FileTreeReader
+ 	source *FileTreeFileReader
+-	items  []CBORWireItem
++	directory cborWireDirectory
+ 	roots  []int
+ 	lim    CBORWireLimits
+ 	closed bool
+@@ -118,6 +118,10 @@
+ // original RFC 8742 sequence, or enforces exactly one item when single=true.
+ // No input value, floating bit pattern, tag or map-key encoding is rewritten.
+ func (s *Store) FileTreeOpenCBORWire(ctx context.Context, id string, gen uint64, path string, root, sourceSHA [32]byte, size int64, single bool, l CBORWireLimits) (v *CBORWireView, err error) {
++	return s.fileTreeOpenCBORWireDirectory(ctx, id, gen, path, root, sourceSHA, size, single, l, size>=0 && size<math.MaxUint32)
++}
++
++func (s *Store) fileTreeOpenCBORWireDirectory(ctx context.Context, id string, gen uint64, path string, root, sourceSHA [32]byte, size int64, single bool, l CBORWireLimits, compact bool) (v *CBORWireView, err error) {
+ 	fail := func(msg string) (*CBORWireView, error) { return nil, fmt.Errorf("CBOR wire: %s", msg) }
+ 	if gen == 0 || root == ([32]byte{}) || sourceSHA == ([32]byte{}) || size < 0 || size > l.SourceBytes || l.SourceBytes < 0 || l.ItemBytes <= 0 || l.ReadBytes <= 0 || l.ReadBytes > int64(math.MaxInt) || l.Items < 0 || l.Roots < 0 || l.Depth < 0 {
+ 		return fail("identity or bounds")
+@@ -143,12 +147,13 @@
+ 	}
+ 	h := sha256.New()
+ 	c := cborWireCursor{r: bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(f, 0, size), h), 65536), size: size}
+-	view := &CBORWireView{tree: rd, source: f, lim: l}
++	view := &CBORWireView{tree: rd, source: f, lim: l, directory: cborWireDirectory{compact: compact && size>=0 && size<math.MaxUint32}}
+ 	var stack []cborWireFrame
+ 	finish := func(i int) error {
+-		q := &view.items[i]
++		q := view.directory.at(i)
+ 		q.Size = c.pos - q.Offset
+-		q.SubtreeEnd = len(view.items)
++		q.SubtreeEnd = view.directory.count()
++		view.directory.set(i,q)
+ 		if q.Size <= 0 || q.Size > l.ItemBytes {
+ 			return fmt.Errorf("CBOR wire: item byte bound")
+ 		}
+@@ -159,11 +164,11 @@
+ 			return nil, e
+ 		}
+ 		if len(stack) > 0 {
+-			if c.pos-view.items[stack[0].index].Offset > l.ItemBytes {
++			if c.pos-view.directory.at(stack[0].index).Offset > l.ItemBytes {
+ 				return fail("container byte bound")
+ 			}
+ 			top := &stack[len(stack)-1]
+-			q := &view.items[top.index]
++			q := view.directory.at(top.index)
+ 			if top.indefinite {
+ 				p, e := c.r.Peek(1)
+ 				if e != nil {
+@@ -192,7 +197,7 @@
+ 		} else if c.pos == size {
+ 			break
+ 		}
+-		if c.pos >= size || len(view.items) >= l.Items || len(stack) > l.Depth {
++		if c.pos >= size || view.directory.count() >= l.Items || len(stack) > l.Depth {
+ 			return fail("item/depth or source extent")
+ 		}
+ 		start := c.pos
+@@ -208,7 +213,7 @@
+ 		if len(stack) > 0 {
+ 			top := &stack[len(stack)-1]
+ 			parent = top.index
+-			q := &view.items[parent]
++			q := view.directory.at(parent)
+ 			if q.Indefinite && (q.Major == 2 || q.Major == 3) && (major != q.Major || indefinite) {
+ 				return fail("indefinite string chunk")
+ 			}
+@@ -216,14 +221,15 @@
+ 				top.remain--
+ 			}
+ 			q.Children++
++			view.directory.set(parent,q)
+ 		} else {
+ 			if len(view.roots) >= l.Roots || single && len(view.roots) > 0 {
+ 				return fail("root count or sequence tail")
+ 			}
+-			view.roots = append(view.roots, len(view.items))
+-		}
+-		i := len(view.items)
+-		view.items = append(view.items, CBORWireItem{Offset: start, HeadBytes: c.pos - start, Major: major, Additional: ai, Argument: arg, Indefinite: indefinite, Parent: parent})
++			view.roots = append(view.roots, view.directory.count())
++		}
++		i := view.directory.count()
++		view.directory.append(CBORWireItem{Offset: start, HeadBytes: c.pos - start, Major: major, Additional: ai, Argument: arg, Indefinite: indefinite, Parent: parent})
+ 		switch major {
+ 		case 0, 1, 7:
+ 			if e = finish(i); e != nil {
+@@ -234,7 +240,7 @@
+ 				stack = append(stack, cborWireFrame{index: i, indefinite: true})
+ 				continue
+ 			}
+-			if view.items[i].HeadBytes > l.ItemBytes || arg > uint64(l.ItemBytes-view.items[i].HeadBytes) {
++			if view.directory.at(i).HeadBytes > l.ItemBytes || arg > uint64(l.ItemBytes-view.directory.at(i).HeadBytes) {
+ 				return fail("string byte bound")
+ 			}
+ 			if e = c.payload(ctx, arg, major == 3); e != nil {
+@@ -250,12 +256,12 @@
+ 			}
+ 			if !indefinite {
+ 				if major == 5 {
+-					if remaining > uint64(l.Items-len(view.items))/2 {
++					if remaining > uint64(l.Items-view.directory.count())/2 {
+ 						return fail("map child bound")
+ 					}
+ 					remaining *= 2
+ 				}
+-				if remaining > uint64(l.Items-len(view.items)) || remaining > uint64(size-c.pos) {
++				if remaining > uint64(l.Items-view.directory.count()) || remaining > uint64(size-c.pos) {
+ 					return fail("child count bound")
+ 				}
+ 			}
+@@ -270,7 +276,7 @@
+ 	}
+ 	return view, nil
+ }
+-func (v *CBORWireView) Items() int { return len(v.items) }
++func (v *CBORWireView) Items() int { return v.directory.count() }
+ func (v *CBORWireView) Roots() int { return len(v.roots) }
+ func (v *CBORWireView) Root(i int) (int, error) {
+ 	if i < 0 || i >= len(v.roots) {
+@@ -279,18 +285,18 @@
+ 	return v.roots[i], nil
+ }
+ func (v *CBORWireView) Info(i int) (CBORWireItem, error) {
+-	if i < 0 || i >= len(v.items) {
++	if i < 0 || i >= v.directory.count() {
+ 		return CBORWireItem{}, fmt.Errorf("CBOR wire: item index")
+ 	}
+-	return v.items[i], nil
++	return v.directory.at(i), nil
+ }
+ func (v *CBORWireView) Child(i, ordinal int) (int, error) {
+-	if i < 0 || i >= len(v.items) || ordinal < 0 || ordinal >= v.items[i].Children {
++	if i < 0 || i >= v.directory.count() || ordinal < 0 || ordinal >= v.directory.at(i).Children {
+ 		return 0, fmt.Errorf("CBOR wire: child index")
+ 	}
+ 	j := i + 1
+ 	for k := 0; k < ordinal; k++ {
+-		j = v.items[j].SubtreeEnd
++		j = v.directory.at(j).SubtreeEnd
+ 	}
+ 	return j, nil
+ }
+@@ -298,10 +304,10 @@
+ 	if e := ctx.Err(); e != nil {
+ 		return nil, e
+ 	}
+-	if v.closed || i < 0 || i >= len(v.items) || off < 0 || n < 0 || n > v.lim.ReadBytes {
++	if v.closed || i < 0 || i >= v.directory.count() || off < 0 || n < 0 || n > v.lim.ReadBytes {
+ 		return nil, fmt.Errorf("CBOR wire: selection bounds")
+ 	}
+-	q := v.items[i]
++	q := v.directory.at(i)
+ 	if off > q.Size || n > q.Size-off {
+ 		return nil, fmt.Errorf("CBOR wire: item extent")
+ 	}
+@@ -320,10 +326,10 @@
+ func (v *CBORWireView) ReadItem(ctx context.Context, i int) ([]byte, error) {
+ 	v.mu.RLock()
+ 	defer v.mu.RUnlock()
+-	if i < 0 || i >= len(v.items) {
++	if i < 0 || i >= v.directory.count() {
+ 		return nil, fmt.Errorf("CBOR wire: item index")
+ 	}
+-	return v.read(ctx, i, 0, v.items[i].Size)
++	return v.read(ctx, i, 0, v.directory.at(i).Size)
+ }
+ 
+ // FindEncodedMapKey returns every matching value item by raw encoded key
+@@ -332,15 +338,15 @@
+ func (v *CBORWireView) FindEncodedMapKey(ctx context.Context, i int, key []byte, maxMatches int) ([]int, error) {
+ 	v.mu.RLock()
+ 	defer v.mu.RUnlock()
+-	if v.closed || i < 0 || i >= len(v.items) || v.items[i].Major != 5 || len(key) == 0 || int64(len(key)) > v.lim.ReadBytes || maxMatches < 0 {
++	if v.closed || i < 0 || i >= v.directory.count() || v.directory.at(i).Major != 5 || len(key) == 0 || int64(len(key)) > v.lim.ReadBytes || maxMatches < 0 {
+ 		return nil, fmt.Errorf("CBOR wire: map selection")
+ 	}
+ 	var out []int
+-	for j := i + 1; j < v.items[i].SubtreeEnd; {
++	for j := i + 1; j < v.directory.at(i).SubtreeEnd; {
+ 		if e := ctx.Err(); e != nil {
+ 			return nil, e
+ 		}
+-		k := v.items[j]
++		k := v.directory.at(j)
+ 		value := k.SubtreeEnd
+ 		if k.Size == int64(len(key)) {
+ 			b, e := v.read(ctx, j, 0, k.Size)
+@@ -354,7 +360,7 @@
+ 				out = append(out, value)
+ 			}
+ 		}
+-		j = v.items[value].SubtreeEnd
++		j = v.directory.at(value).SubtreeEnd
+ 	}
+ 	return out, nil
+ }
+@@ -367,3 +373,62 @@
+ 	v.closed = true
+ 	return v.tree.Close()
+ }
++
++// Every item occupies at least one source byte. If the original source is
++// smaller than 2^32-1 bytes, offsets, item ordinals and subtree bounds fit
++// in uint32 with one reserved parent sentinel. Wider sources keep the
++// incumbent full-width directory rather than being artificially rejected.
++type cborCompactWireItem struct {
++	argument                            uint64
++	offset, size, parent, children, end uint32
++	header                              byte
++}
++type cborWireDirectory struct {
++	compact bool
++	small   []cborCompactWireItem
++	wide    []CBORWireItem
++}
++
++func (d *cborWireDirectory) count() int {
++	if d.compact {
++		return len(d.small)
++	}
++	return len(d.wide)
++}
++func cborWirePack(q CBORWireItem) cborCompactWireItem {
++	parent := uint32(math.MaxUint32)
++	if q.Parent >= 0 {
++		parent = uint32(q.Parent)
++	}
++	return cborCompactWireItem{argument: q.Argument, offset: uint32(q.Offset), size: uint32(q.Size), parent: parent, children: uint32(q.Children), end: uint32(q.SubtreeEnd), header: q.Major<<5 | q.Additional}
++}
++func (d *cborWireDirectory) append(q CBORWireItem) {
++	if d.compact {
++		d.small = append(d.small, cborWirePack(q))
++	} else {
++		d.wide = append(d.wide, q)
++	}
++}
++func (d *cborWireDirectory) set(i int, q CBORWireItem) {
++	if d.compact {
++		d.small[i] = cborWirePack(q)
++	} else {
++		d.wide[i] = q
++	}
++}
++func (d *cborWireDirectory) at(i int) CBORWireItem {
++	if !d.compact {
++		return d.wide[i]
++	}
++	q := d.small[i]
++	parent := -1
++	if q.parent != math.MaxUint32 {
++		parent = int(q.parent)
++	}
++	major, ai := q.header>>5, q.header&31
++	head := int64(1)
++	if ai >= 24 && ai <= 27 {
++		head += 1 << uint(ai-24)
++	}
++	return CBORWireItem{Offset: int64(q.offset), Size: int64(q.size), HeadBytes: head, Major: major, Additional: ai, Argument: q.argument, Indefinite: ai == 31, Parent: parent, Children: int(q.children), SubtreeEnd: int(q.end)}
++}
