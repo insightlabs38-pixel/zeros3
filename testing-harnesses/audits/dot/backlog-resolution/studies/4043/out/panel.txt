@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeProjectionScopeCache4043
+    regression_test.go:100: actual scope shrink 512→16 currentRoot=01faa403552762032f753d2986d593ee1ffc2944bc3be40e76ae7122d7130999 occupiedLeaves=16 denseLeafBytes=2097152 nativeCacheAdvance=7.02957ms
+    regression_test.go:108: actual scope regrow 16→128 occupiedLeaves=128 advance=1.680332ms
+--- PASS: TestBacklogNativeProjectionScopeCache4043 (7.40s)
+PASS
