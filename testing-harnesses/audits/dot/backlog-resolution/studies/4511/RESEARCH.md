@@ -1,0 +1,2 @@
+# Actual four-byte modern HDF5 producer with zero and 8192-byte userblocks
+12 genuine weather-source-derived external HDF5 files; 534 physical chunks, 92,326 original stored bytes, 10,284 logically absent chunks. Paged fixed array, sparse/dense fixed, single, implicit, B-tree2; external complete array and physical receipts exact. Deterministic complete producer replay. Four-byte EA external reopen held from 4508. No independent-width/mixed-width claim.
