@@ -7029,3 +7029,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC22:04: reclaimed aged generated Go cache files >60min (~630MiB, no original source/evidence) after tmpfs 151MiB. Native4719 active. 4935/4936 native bounded sparse transpose prepared; first actual large dimension case span64 directory budget proper refusal, explicit2^20 geometry and precheck before dest. Pending4933 zero-axis refinement (prior source separately retained) extracted0, 4934 rerun0, final4936 full expanded preflight0. Queue2219.
 
 - Verified staging2216 6e4ab860ffa53696b8380e503a731b1e45d38d02 48/48 branch identical,973 independent accepted, user/Activity/automated checkpoint updated actual22:05. 4936 genuine11 profile transpose plus zero-axis/huge controls extracted0; cursor pending full native. Next publish corrected pending4933, 4934 rerun and transpose.
+
+- Actual UTC22:08 staging2222: 4937 external-memory sparse transpose direct4933-only test candidate, actual11 profiles exact source and spool counts, 43/90 runs one/two merge passes, peaked9.957/30.117MB. Structural identity-codec0 with actual staged IO; native full conditional. Queue2222. Stage2219 commit verification pending.
+
+- Verified staging2219 6a2dde64bae6426f6aea2f44c3aef33e9ba2df03 28/28 branch identical,973 accepted. #974 native4719 direct all0 DuckDB plaintext physical checkpoint directory actual6 sources107 blocks12 selected metadata slots20 free. Next publish with4937 external transpose and4938 actual Matrix Market precision/duplicate semantics.
