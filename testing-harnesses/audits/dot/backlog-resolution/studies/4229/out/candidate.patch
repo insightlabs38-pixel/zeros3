@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "34565482d8073acca9ebaf38d3e2aa0f016ad761b3e1a2a7a3910984bfc7b907"
++const rgProducerSource = "2e57abf93fba8e84f40cfe6ad56a2bb914963c6c63642aeab2a0fdd04a3c1f07"
+ 
+ // END rgProducerSource
+ 
+@@ -342274,17 +342274,18 @@
+ 
+ // LASPointBox uses exact raw signed little-endian integer XYZ coordinates.
+ type LASPointBox struct { Min,Max [3]int32 }
+-type LASPointIndexLimits struct { LAS LASPhysicalLimits; GroupRows,Groups int; GroupBytes int64 }
++type LASPointIndexLimits struct { LAS LASPhysicalLimits; GroupRows,Groups int; GroupBytes int64; OccupancyBytes int64 }
+ type LASPointQueryLimits struct { Rows int; CandidateBytes,OutputBytes int64 }
+ type LASPointQueryStats struct { Groups int; CandidateBytes,OutputBytes int64; CandidateRows uint64 }
+ type LASPointSelection struct { Ordinal uint64; Raw []byte }
+ type lasPointGroup struct { first,count uint64; min,max [3]int32 }
+-type LASPointIndex struct { mu sync.RWMutex; las *LASPhysicalView; groupRows int; groups []lasPointGroup; closed bool }
++type LASPointIndex struct { mu sync.RWMutex; las *LASPhysicalView; groupRows int; groups []lasPointGroup;
++ occupancy [][8]uint64; closed bool }
+ func lasPointCoordinates(raw []byte)(q [3]int32){for i:=range q{q[i]=int32(binary.LittleEndian.Uint32(raw[4*i:]))};return q}
+ func lasPointGroupOverlap(g lasPointGroup,b LASPointBox)bool{for i:=range g.min{if g.min[i]>b.Max[i]||g.max[i]<b.Min[i]{return false}};return true}
+ func(s *Store) FileTreeOpenLASPointIndex(ctx context.Context,id string,gen uint64,path string,root,sourceSHA [32]byte,size int64,l LASPointIndexLimits)(v *LASPointIndex,err error){
+  fail:=func(msg string)(*LASPointIndex,error){return nil,fmt.Errorf("LAS point index: %s",msg)}
+- if l.Groups<=0||l.GroupRows<0||l.GroupBytes<=0||l.GroupBytes>int64(math.MaxInt){return fail("limits")}
++ if l.Groups<=0||l.GroupRows<0||l.OccupancyBytes< -1||l.GroupBytes<=0||l.GroupBytes>int64(math.MaxInt){return fail("limits")}
+  las,e:=s.FileTreeOpenLASPhysical(ctx,id,gen,path,root,sourceSHA,size,l.LAS);if e!=nil{return nil,e};defer func(){if err!=nil{las.Close()}}()
+  q,e:=las.Layout();if e!=nil{return nil,e};if q.Compressed{return fail("compressed point data")}
+  groupRows:=l.GroupRows
+@@ -342298,6 +342299,7 @@
+  n:=uint64(0);if q.Points>0{n=(q.Points-1)/uint64(groupRows)+1}
+  if n>uint64(l.Groups){return fail("group count")}
+  v=&LASPointIndex{las:las,groupRows:groupRows,groups:make([]lasPointGroup,0,int(n))}
++ occBudget:=l.OccupancyBytes;if occBudget==0&&groupRows>=1024{occBudget=1<<20};if occBudget>0&&n>0&&n<=uint64(occBudget/64){v.occupancy=make([][8]uint64,0,int(n))}
+  // The source is already pinned and proved. Re-read one bounded group at a
+  // time to derive private exact integer coordinate bounds; no cached state
+  // is accepted as source identity.
+@@ -342307,7 +342309,8 @@
+   if e:=lasPhysicalRead(las,p,q.PointOffset+int64(first)*int64(q.PointBytes));e!=nil{return nil,e}
+   xyz:=lasPointCoordinates(p);g:=lasPointGroup{first,count,xyz,xyz}
+   for i:=0;i<len(p);i+=q.PointBytes{if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}};xyz:=lasPointCoordinates(p[i:]);for j,x:=range xyz{g.min[j]=min(g.min[j],x);g.max[j]=max(g.max[j],x)}}
+-  v.groups=append(v.groups,g);first+=count
++  v.groups=append(v.groups,g)
++ if v.occupancy!=nil{bits,e:=lasPointOccupancy4229(ctx,p,q.PointBytes,g);if e!=nil{return nil,e};v.occupancy=append(v.occupancy,bits)};first+=count
+  }
+  return v,nil
+ }
+@@ -342320,13 +342323,13 @@
+  if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e};if v.closed||l.Rows<=0||l.CandidateBytes<0||l.OutputBytes<0{return fail("limits")}
+  for i:=range box.Min{if box.Min[i]>box.Max[i]{return fail("coordinate bounds")}}
+  q:=v.las.layout;var stats LASPointQueryStats;var maxScratch int64
+- for _,g:=range v.groups{
++ for gi,g:=range v.groups{
+   if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e}
+-  if lasPointGroupOverlap(g,box){n:=int64(g.count)*int64(q.PointBytes);if n>l.CandidateBytes-stats.CandidateBytes{return fail("candidate byte budget")};stats.Groups++;stats.CandidateRows+=g.count;stats.CandidateBytes+=n;maxScratch=max(maxScratch,n)}
++  if v.lasPointGroupOverlap4229(gi,g,box){n:=int64(g.count)*int64(q.PointBytes);if n>l.CandidateBytes-stats.CandidateBytes{return fail("candidate byte budget")};stats.Groups++;stats.CandidateRows+=g.count;stats.CandidateBytes+=n;maxScratch=max(maxScratch,n)}
+  }
+  scratch:=make([]byte,maxScratch);var out []LASPointSelection
+- for _,g:=range v.groups{
+-  if !lasPointGroupOverlap(g,box){continue}
++ for gi,g:=range v.groups{
++  if !v.lasPointGroupOverlap4229(gi,g,box){continue}
+   if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e};p:=scratch[:int64(g.count)*int64(q.PointBytes)]
+   if e:=lasPhysicalRead(v.las,p,q.PointOffset+int64(g.first)*int64(q.PointBytes));e!=nil{return nil,LASPointQueryStats{},e}
+   for i:=0;i<len(p);i+=q.PointBytes{
+@@ -342337,3 +342340,28 @@
+  if e:=ctx.Err();e!=nil{return nil,LASPointQueryStats{},e};return out,stats,nil
+ }
+ func(v *LASPointIndex) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.las.Close()}
++
++// Exact local monotone 8-cell quantization. Differences of signed int32
++// coordinates and seven times their range are representable in int64.
++func lasPointCell4229(x,lo,hi int32)uint {
++ if x<=lo||hi==lo{return 0};if x>=hi{return 7}
++ return uint((int64(x)-int64(lo))*7/(int64(hi)-int64(lo)))
++}
++func lasPointOccupancy4229(ctx context.Context,raw []byte,row int,g lasPointGroup)(bits [8]uint64,err error){
++ for at:=0;at<len(raw);at+=row{
++  if e:=ctx.Err();e!=nil{return bits,e};a:=lasPointCoordinates(raw[at:])
++  x,y,z:=lasPointCell4229(a[0],g.min[0],g.max[0]),lasPointCell4229(a[1],g.min[1],g.max[1]),lasPointCell4229(a[2],g.min[2],g.max[2])
++  bits[x]|=uint64(1)<<(y*8+z)
++ };return bits,nil
++}
++// Keep full exact min/max and exact row check. Occupancy only vetoes an
++// impossible group within this private, fully verified immutable source.
++func(v *LASPointIndex) lasPointGroupOverlap4229(i int,g lasPointGroup,q LASPointBox)bool{
++ if !lasPointGroupOverlap(g,q){return false};if v.occupancy==nil{return true}
++ var lo,hi [3]uint;for j:=range lo{lo[j]=lasPointCell4229(q.Min[j],g.min[j],g.max[j]);hi[j]=lasPointCell4229(q.Max[j],g.min[j],g.max[j])}
++ row:=(uint64(1)<<(hi[2]-lo[2]+1)-1)<<lo[2];var mask uint64
++ for y:=lo[1];y<=hi[1];y++{mask|=row<<(8*y)}
++ for x:=lo[0];x<=hi[0];x++{if v.occupancy[i][x]&mask!=0{return true}};return false
++}
++// OccupancyCharge returns exact fixed backing bytes, not allocator/RSS.
++func(v *LASPointIndex) OccupancyCharge()(int64,error){v.mu.RLock();defer v.mu.RUnlock();if v.closed{return 0,fmt.Errorf("LAS point index: closed")};return int64(len(v.occupancy))*64,nil}

@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeDICOMCanonicalCarrier4310
+=== RUN   TestBacklogNativeDICOMCanonicalCarrier4310/same-six-source-syntaxes/false
+    regression_test.go:36: actual cohort=same-six-source-syntaxes carrier=false files=6 originalBytes=49162 logicalStored=49162 allocatedBytes=151552 uniquePixels=0 directoryBytes=0
+=== RUN   TestBacklogNativeDICOMCanonicalCarrier4310/same-six-source-syntaxes/true
+    regression_test.go:36: actual cohort=same-six-source-syntaxes carrier=true files=6 originalBytes=49162 logicalStored=33862 allocatedBytes=135168 uniquePixels=1 directoryBytes=1084
+=== RUN   TestBacklogNativeDICOMCanonicalCarrier4310/large-paired-reversible-irreversible/false
+    regression_test.go:36: actual cohort=large-paired-reversible-irreversible carrier=false files=12 originalBytes=37696246 logicalStored=37696246 allocatedBytes=37810176 uniquePixels=0 directoryBytes=0
+=== RUN   TestBacklogNativeDICOMCanonicalCarrier4310/large-paired-reversible-irreversible/true
+    regression_test.go:36: actual cohort=large-paired-reversible-irreversible carrier=true files=12 originalBytes=37696246 logicalStored=37698311 allocatedBytes=37814272 uniquePixels=6 directoryBytes=2065
+--- PASS: TestBacklogNativeDICOMCanonicalCarrier4310 (2.63s)
+    --- PASS: TestBacklogNativeDICOMCanonicalCarrier4310/same-six-source-syntaxes/false (0.08s)
+    --- PASS: TestBacklogNativeDICOMCanonicalCarrier4310/same-six-source-syntaxes/true (1.21s)
+    --- PASS: TestBacklogNativeDICOMCanonicalCarrier4310/large-paired-reversible-irreversible/false (0.84s)
+    --- PASS: TestBacklogNativeDICOMCanonicalCarrier4310/large-paired-reversible-irreversible/true (0.42s)
+PASS

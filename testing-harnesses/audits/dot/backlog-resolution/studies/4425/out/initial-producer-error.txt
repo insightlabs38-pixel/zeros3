@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4425/producer.py", line 15, in <module>
+    decoded=np.asarray(Image.open(p));assert decoded.shape==x.shape and np.array_equal(decoded,x)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

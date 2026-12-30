@@ -1,0 +1,2 @@
+# Externally decoded alternate valid terminal JPEG2000 physical framing
+Four exact externally validated variants from two actual source-derived FFmpeg reversible tiled outputs: terminal Psot zero for raw/boxed, and JP2 codestream XLBox extended length/length-to-end. Exact independent decoded output vs source original, original physical wire identity separate; no magic scanning or hypothetical missing tile reconstruction. Native physical compatibility should preserve these legal representations.

@@ -1,0 +1,20 @@
+alternate-scanning.grib-grid_jpeg-order0.grib.j2k 1
+regular_ll_msl.grib-grid_jpeg-order0.grib.j2k 1
+regular_gg_ml_g2.grib-grid_jpeg-order0.grib.j2k 1
+hpa_and_pa.grib-grid_jpeg-order0.grib.j2k 1
+cfrzr_and_cprat.grib-grid_jpeg-order0.grib.j2k 1
+step_60m.grib-grid_jpeg-order0.grib.j2k 1
+regular_ll_wrong_increment.grib-grid_jpeg-order0.grib.j2k 1
+MR_small_jp2klossless.dcm-0.j2k 1
+JPEG2000.dcm-0.j2k 1
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4427/reference.py", line 63, in <module>
+    b=(root/q['file']).read_bytes();assert sha(b)==q['wireSHA'];boxes,nested,stream=parse(b)
+                                                                                    ^^^^^^^^
+  File "/tmp/zs-resume/studies/4427/reference.py", line 52, in parse
+    if b[:2]==b'\xff\x4f':return [],[],codestream(b,0,len(b))
+                                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4427/reference.py", line 27, in codestream
+    gx=(xs-xto+xt-1)//xt;gy=(ys-yto+yt-1)//yt;assert gx*gy<=65535
+                                                     ^^^^^^^^^^^^
+AssertionError

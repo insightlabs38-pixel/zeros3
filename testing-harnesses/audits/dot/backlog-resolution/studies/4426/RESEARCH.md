@@ -1,0 +1,2 @@
+# Independent FFmpeg reversible tiled source-value controls
+Six outputs from three genuine quantized weather source rasters (8/16bit), native FFmpeg JPEG2000 reversible DWT5/3, explicit tile grids, LRCP/RPCL, SOP/EPH packet marker configuration, J2K raw and JP2 boxed. Independent FFmpeg decoder checks exact complete raw quantized source identity all six, including16bit where another external producer differed. Physical original wire identity preserved, no native decoded JPEG2000 claim.

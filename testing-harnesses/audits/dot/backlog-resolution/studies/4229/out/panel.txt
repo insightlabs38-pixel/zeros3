@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeLASOccupancy4229
+    regression_test.go:167: actual width=128 old={bytes:59027443 output:28414415 charge:0 openNS:128998541 queryNS:206060439 groups:14335 queries:872} occupancy={bytes:46800216 output:28414415 charge:397440 openNS:75698672 queryNS:186780066 groups:11446 queries:872}
+    regression_test.go:167: actual width=1024 old={bytes:112773186 output:28414415 charge:0 openNS:64017390 queryNS:178573666 groups:3629 queries:872} occupancy={bytes:80849519 output:28414415 charge:51968 openNS:81588498 queryNS:176551965 groups:2639 queries:872}
+    regression_test.go:167: actual width=4096 old={bytes:136909836 output:28414415 charge:0 openNS:1759269699 queryNS:537032475 groups:1507 queries:872} occupancy={bytes:102222733 output:28414415 charge:14848 openNS:66058796 queryNS:193110255 groups:1169 queries:872}
+--- PASS: TestBacklogNativeLASOccupancy4229 (4.28s)
+PASS

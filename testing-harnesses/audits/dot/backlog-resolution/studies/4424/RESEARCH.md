@@ -1,0 +1,2 @@
+# Actual original JPEG2000 codestream acquisition cross-domain
+Seven genuine source-value-equivalent GRIB JPEG2000 producer messages and three public pydicom original encoded JPEG2000 frames,10 exact raw codestream source spans148,350B. Original containing source and selected frame identity retained, optional DICOM even-byte trailing pad distinct. One public deliberately invalid declared geometric fixture remains opaque on independent typed physical inspection; no clinical semantics, no reconstruction of missing parts.
