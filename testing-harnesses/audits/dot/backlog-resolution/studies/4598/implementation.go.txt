@@ -1,0 +1,21 @@
+// UDIFReaderAt exposes independently verified original virtual bytes through
+// a bounded per-source decoded-run cache. The caller selects cache and per-call
+// physical/inflate budgets; source and virtual receipts are copied by value.
+type UDIFReadStats struct{PhysicalBytes,DecodedBytes,CacheHits,CacheMisses,RetainedBytes int64}
+type udifCachedRun struct{index int;data []byte}
+type UDIFReaderAt struct{mu sync.Mutex;ctx context.Context;r io.ReaderAt;sourceBytes,virtualBytes,maxResult,maxRead,maxInflate,cacheLimit int64;runs []UDIFRun;entries map[int]*list.Element;lru list.List;stats UDIFReadStats}
+func OpenUDIFReaderAt(ctx context.Context,r io.ReaderAt,d *UDIFDirectory,maxResult,maxRead,maxInflate,cacheBytes int64)(*UDIFReaderAt,error){
+ if d==nil||r==nil||d.SourceSHA==([32]byte{})||d.VirtualSHA==([32]byte{})||d.HasCRCMismatch&&!d.ExternalVirtualProof||d.SourceBytes<=0||d.VirtualBytes<=0||maxResult<0||maxRead<0||maxInflate<0||cacheBytes<0{return nil,fmt.Errorf("UDIF view: receipt or budget")}
+ v:=&UDIFReaderAt{ctx:ctx,r:r,sourceBytes:d.SourceBytes,virtualBytes:d.VirtualBytes,maxResult:maxResult,maxRead:maxRead,maxInflate:maxInflate,cacheLimit:cacheBytes,runs:append([]UDIFRun(nil),d.Runs...),entries:map[int]*list.Element{}}
+ var at int64;for _,p:=range v.runs{if p.Logical!=at||p.Bytes<=0||p.Bytes>v.virtualBytes-at||p.Offset<0||p.Offset>v.sourceBytes||p.Stored<0||p.Stored>v.sourceBytes-p.Offset||p.StoredSHA==([32]byte{})||p.LogicalSHA==([32]byte{}){return nil,fmt.Errorf("UDIF view: run geometry")};switch p.Type{case 0,2:if p.Stored!=0{return nil,fmt.Errorf("UDIF view: sparse stored")};case 1,0x80000005:if p.Stored<=0{return nil,fmt.Errorf("UDIF view: missing stored data")};default:return nil,fmt.Errorf("UDIF view: unsupported codec")};at+=p.Bytes};if at!=v.virtualBytes{return nil,fmt.Errorf("UDIF view: incomplete coverage")};return v,nil
+}
+func(v *UDIFReaderAt)Stats()UDIFReadStats{v.mu.Lock();defer v.mu.Unlock();return v.stats}
+func(v *UDIFReaderAt)Size()int64{return v.virtualBytes}
+func(v *UDIFReaderAt)retain(index int,z []byte){n:=int64(len(z));if n>v.cacheLimit||n==0{return};if e:=v.entries[index];e!=nil{v.lru.MoveToFront(e);return};for v.stats.RetainedBytes>v.cacheLimit-n{e:=v.lru.Back();if e==nil{return};p:=e.Value.(udifCachedRun);v.stats.RetainedBytes-=int64(len(p.data));delete(v.entries,p.index);v.lru.Remove(e)};v.entries[index]=v.lru.PushFront(udifCachedRun{index,z});v.stats.RetainedBytes+=n}
+func(v *UDIFReaderAt)ReadAt(p []byte,off int64)(int,error){
+ v.mu.Lock();defer v.mu.Unlock();if e:=v.ctx.Err();e!=nil{return 0,e};if off<0{return 0,fmt.Errorf("UDIF view: negative offset")};if len(p)==0&&off<=v.virtualBytes{return 0,nil};if off>=v.virtualBytes{return 0,io.EOF};n:=min(int64(len(p)),v.virtualBytes-off);if n>v.maxResult{return 0,fmt.Errorf("UDIF view: result budget")};end:=off+n;i:=sort.Search(len(v.runs),func(i int)bool{return v.runs[i].Logical+v.runs[i].Bytes>off})
+ type item struct{index int;data []byte};var plan []item;var cost,inflate int64
+ for ;i<len(v.runs)&&v.runs[i].Logical<end;i++{r:=v.runs[i];if r.Type==0||r.Type==2{continue};if e:=v.entries[i];e!=nil{plan=append(plan,item{i,e.Value.(udifCachedRun).data});continue};if r.Stored>v.maxRead-cost||r.Bytes>v.maxInflate-inflate{return 0,fmt.Errorf("UDIF view: physical or decode budget")};cost+=r.Stored;inflate+=r.Bytes;plan=append(plan,item{index:i})}
+ a:=&udifReader{v.ctx,v.r,v.sourceBytes,v.maxRead,0};for k:=range plan{x:=&plan[k];r:=v.runs[x.index];if x.data!=nil{v.stats.CacheHits++;if e:=v.entries[x.index];e!=nil{v.lru.MoveToFront(e)};continue};z,e:=a.at(r.Offset,r.Stored);if e!=nil{return 0,e};v.stats.PhysicalBytes+=r.Stored;v.stats.CacheMisses++;if sha256.Sum256(z)!=r.StoredSHA{return 0,fmt.Errorf("UDIF view: stored proof")};decoded,e:=udifDecode(z,r.Type,r.Bytes);if e!=nil{return 0,e};v.stats.DecodedBytes+=r.Bytes;if sha256.Sum256(decoded)!=r.LogicalSHA{return 0,fmt.Errorf("UDIF view: decoded proof")};x.data=decoded;v.retain(x.index,decoded)}
+ clear(p[:n]);for _,x:=range plan{r:=v.runs[x.index];lo,hi:=max(off,r.Logical),min(end,r.Logical+r.Bytes);copy(p[lo-off:hi-off],x.data[lo-r.Logical:hi-r.Logical])};if n<int64(len(p)){return int(n),io.EOF};return int(n),nil
+}
