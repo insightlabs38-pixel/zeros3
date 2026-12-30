@@ -1,0 +1,44 @@
+--- a/hdf.go
++++ b/hdf.go
+@@ -81,8 +81,12 @@
+ func BuildHDF5ModernPhysicalDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,name string,maxFile,maxMeta,maxChunkBytes,maxLogical int64,maxPages,maxChunks int)(*HDF5ModernDirectory,error){
+  fail:=func(s string)(*HDF5ModernDirectory,error){return nil,fmt.Errorf("HDF5 modern: %s",s)}
+  if size<48||size>maxFile||maxMeta<0||maxChunkBytes<=0||maxLogical<=0||maxPages<=0||maxChunks<=0||name==""||strings.Contains(name,"/")||expected==([32]byte{}){return fail("profile or budget")};actual,e:=hdf5LegacyDigest(ctx,r,0,size);if e!=nil{return nil,e};if actual!=expected{return fail("source proof")}
+- h:=hdf5LegacyReader{ctx:ctx,r:r,size:size,budget:maxMeta};b,e:=h.readAt(0,48);if e!=nil{return nil,e};u:=binary.LittleEndian.Uint64
+- if !bytes.Equal(b[:8],[]byte{137,72,68,70,13,10,26,10})||(b[8]!=2&&b[8]!=3)||b[9]!=8||b[10]!=8||u(b[12:])!=0||u(b[28:])!=uint64(size)||u(b[36:])>math.MaxInt64||!hdf5ModernChecked(b){return fail("superblock")}
++ sourceSize:=size;h:=hdf5LegacyReader{ctx:ctx,r:r,size:size,budget:maxMeta};b,e:=h.readAt(0,48);if e!=nil{return nil,e};u:=binary.LittleEndian.Uint64
++ sig:=[]byte{137,72,68,70,13,10,26,10};base:=int64(0)
++ if !bytes.Equal(b[:8],sig){for at:=int64(512);at<=sourceSize-48;{z,e:=h.readAt(at,48);if e!=nil{return nil,e};if bytes.Equal(z[:8],sig){base=at;b=z;break};if at>(sourceSize-48)/2{break};at*=2};if base==0{return fail("superblock signature")}}
++ if base>0{size=sourceSize-base;r=io.NewSectionReader(r,base,size);h.r=r;h.size=size}
++
++ if !bytes.Equal(b[:8],[]byte{137,72,68,70,13,10,26,10})||(b[8]!=2&&b[8]!=3)||b[9]!=8||b[10]!=8||u(b[12:])!=uint64(base)||u(b[28:])!=uint64(sourceSize)||u(b[36:])>math.MaxInt64||!hdf5ModernChecked(b){return fail("superblock")}
+  root:=int64(u(b[36:]));rm,e:=h.modernMessages(root);if e!=nil{return nil,e};link:=rm[6];if len(link)<11||link[0]!=1||link[1]!=0||len(link)!=3+int(link[2])+8||string(link[3:3+int(link[2])])!=name||u(link[3+int(link[2]):])>math.MaxInt64{return fail("root compact link")}
+  ds:=int64(u(link[3+int(link[2]):]));m,e:=h.modernMessages(ds);if e!=nil{return nil,e};d,l,dt:=m[1],m[8],m[3];if len(d)<4||d[0]!=2||d[1]<1||d[1]>32||d[3]!=1||len(l)<6||l[0]!=4||l[1]!=2||l[3]!=d[1]+1||l[4]<1||l[4]>8||len(dt)<8{return fail("layout profile")}
+  rank:=int(d[1]);n:=int(l[4]);if len(d)<4+8*rank||len(l)<6+(rank+1)*n{return fail("layout extent")};idx:=l[5+(rank+1)*n];shape,maxshape,chunk,grid:=make([]uint64,rank),make([]uint64,rank),make([]uint64,rank),make([]uint64,rank);logical,raw:=uint64(1),uint64(1)
+@@ -90,7 +94,7 @@
+  elem:=hdf5ModernU(l[5+n*rank:5+n*(rank+1)]);if elem==0||elem>math.MaxUint32||uint64(binary.LittleEndian.Uint32(dt[4:]))!=elem||elem>uint64(maxChunkBytes)/raw{return fail("element geometry")};raw*=elem
+  tail:=l[6+(rank+1)*n:];var params []uint32
+  if f:=m[11];f!=nil{if len(f)!=24||f[0]!=2||f[1]!=1||binary.LittleEndian.Uint16(f[2:])!=4||binary.LittleEndian.Uint16(f[6:])!=4{return fail("filter pipeline")};params=make([]uint32,4);for i:=range params{params[i]=binary.LittleEndian.Uint32(f[8+4*i:])}}
+- p:=&HDF5LegacyDirectory{Name:name,ObjectHeader:ds,RootGroup:root,Shape:shape,Chunk:chunk,ElementBytes:uint32(elem),FilterParameters:params,SourceSHA:expected,SourceBytes:size}
++ p:=&HDF5LegacyDirectory{Name:name,ObjectHeader:ds,RootGroup:root,Shape:shape,Chunk:chunk,ElementBytes:uint32(elem),FilterParameters:params,SourceSHA:expected,SourceBytes:sourceSize}
+  out:=&HDF5ModernDirectory{Physical:p,IndexType:idx,IndexAddress:-1,MaxShape:maxshape}
+  add:=func(ord,off,bytesN uint64,mask uint32)error{if e:=ctx.Err();e!=nil{return e};if ord>=logical||off>uint64(size)||bytesN==0||bytesN>uint64(maxChunkBytes)||bytesN>uint64(size)-off||mask>1||len(p.Chunks)>=maxChunks{return fmt.Errorf("HDF5 modern: chunk extent or budget")};coords:=make([]uint64,rank);x:=ord;for i:=rank-1;i>=0;i--{coords[i]=(x%grid[i])*chunk[i];x/=grid[i]};digest,e:=hdf5LegacyDigest(ctx,r,int64(off),int64(bytesN));if e!=nil{return e};p.Chunks=append(p.Chunks,HDF5LegacyChunk{coords,int64(off),int64(bytesN),mask,digest});return nil}
+  switch idx{
+@@ -112,7 +116,9 @@
+  default:return fail("unsupported modern index")
+  }
+  // Exact source proof plus pairwise non-overlap of physical extents.
+- sort.Slice(p.Chunks,func(i,j int)bool{return p.Chunks[i].Offset<p.Chunks[j].Offset});for i:=1;i<len(p.Chunks);i++{if p.Chunks[i-1].Offset+p.Chunks[i-1].Bytes>p.Chunks[i].Offset{return fail("overlap")}};sort.Slice(p.Chunks,func(i,j int)bool{return hdf5LegacyCoordinatesCompare(p.Chunks[i].Coordinates,p.Chunks[j].Coordinates)<0});p.MetadataBytes=h.read;return out,nil
++ sort.Slice(p.Chunks,func(i,j int)bool{return p.Chunks[i].Offset<p.Chunks[j].Offset});for i:=1;i<len(p.Chunks);i++{if p.Chunks[i-1].Offset+p.Chunks[i-1].Bytes>p.Chunks[i].Offset{return fail("overlap")}};sort.Slice(p.Chunks,func(i,j int)bool{return hdf5LegacyCoordinatesCompare(p.Chunks[i].Coordinates,p.Chunks[j].Coordinates)<0});p.MetadataBytes=h.read
++ if base!=0{p.RootGroup+=base;p.ObjectHeader+=base;if p.ChunkTree>0{p.ChunkTree+=base};if out.IndexAddress>=0{out.IndexAddress+=base};for i:=range p.Chunks{p.Chunks[i].Offset+=base}}
++ return out,nil
+ }
+ func ReadHDF5ModernChunkCoordinates(ctx context.Context,r io.ReaderAt,d *HDF5ModernDirectory,coords []uint64,maxRead int64)([]byte,error){if d==nil{return nil,fmt.Errorf("HDF5 modern: missing directory")};return ReadHDF5LegacyChunkCoordinates(ctx,r,d.Physical,coords,maxRead)}
+ 
+@@ -179,3 +185,6 @@
+  }
+  if secSeen!=expectedSec||dataSeen!=expectedData{return fail("allocated block cardinality")};return nodes,pages,meta,nil
+ }
++
++// HDF5 userblock support is integrated in the existing directory constructor;
++// the original source commitment and absolute physical receipts stay unchanged.

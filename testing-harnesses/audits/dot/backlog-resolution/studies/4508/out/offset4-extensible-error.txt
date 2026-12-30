@@ -1,0 +1,51 @@
+single-ub512-o8.h5 1 1
+single-ub4096-o8.h5 1 1
+single-ub512-o4.h5 1 1
+fixed-dense-ub512-o8.h5 3 96
+fixed-dense-ub4096-o8.h5 3 96
+fixed-dense-ub512-o4.h5 3 96
+fixed-sparse-ub512-o8.h5 3 25
+fixed-sparse-ub4096-o8.h5 3 25
+fixed-sparse-ub512-o4.h5 3 25
+extensible-ub512-o8.h5 4 24
+extensible-ub4096-o8.h5 4 24
+HDF5-DIAG: Error detected in HDF5 (1.14.5) thread 1:
+  #000: ../../../src/H5D.c line 398 in H5Dopen2(): unable to synchronously open dataset
+    major: Dataset
+    minor: Can't open object
+  #001: ../../../src/H5D.c line 360 in H5D__open_api_common(): unable to open dataset
+    major: Dataset
+    minor: Can't open object
+  #002: ../../../src/H5VLcallback.c line 1967 in H5VL_dataset_open(): dataset open failed
+    major: Virtual Object Layer
+    minor: Can't open object
+  #003: ../../../src/H5VLcallback.c line 1934 in H5VL__dataset_open(): dataset open failed
+    major: Virtual Object Layer
+    minor: Can't open object
+  #004: ../../../src/H5VLnative_dataset.c line 332 in H5VL__native_dataset_open(): unable to open dataset
+    major: Dataset
+    minor: Can't open object
+  #005: ../../../src/H5Dint.c line 1437 in H5D__open_name(): can't open dataset
+    major: Dataset
+    minor: Unable to initialize object
+  #006: ../../../src/H5Dint.c line 1499 in H5D_open(): not found
+    major: Dataset
+    minor: Object not found
+  #007: ../../../src/H5Dint.c line 1718 in H5D__open_oid(): can't get layout/pline/efl info
+    major: Dataset
+    minor: Can't get value
+  #008: ../../../src/H5Dlayout.c line 629 in H5D__layout_oh_read(): unable to initialize layout information
+    major: Dataset
+    minor: Unable to initialize object
+  #009: ../../../src/H5Dchunk.c line 959 in H5D__chunk_init(): can't initialize indexing information
+    major: Dataset
+    minor: Unable to initialize object
+  #010: ../../../src/H5Dearray.c line 768 in H5D__earray_idx_init(): didn't find unlimited dimension
+    major: Dataset
+    minor: Information is uinitialized
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4508/producer.py", line 30, in <module>
+    f=ck(openfile(str(path).encode(),0,0));ds=ck(opends(f,b'weather',0));cp=ck(getprop(ds));t=I();ck(idx(ds,C.byref(t)));params=[]
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 5, in ck
+AssertionError: -1
