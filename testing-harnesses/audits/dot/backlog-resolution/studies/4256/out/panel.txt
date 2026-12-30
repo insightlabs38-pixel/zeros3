@@ -1,0 +1,63 @@
+=== RUN   TestBacklogNativeFITSTESSColumnStore4256
+=== RUN   TestBacklogNativeFITSTESSColumnStore4256/ordinary
+    ref_4256_test.go:69: actual ordinary tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=tiny calls=96 uniqueReferenced=1 storedGeometry=6004 elapsedNS=264139
+    ref_4256_test.go:69: actual ordinary tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=window calls=768 uniqueReferenced=1 storedGeometry=6004 elapsedNS=1171410
+    ref_4256_test.go:69: actual ordinary tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=large calls=12288 uniqueReferenced=10 storedGeometry=152881 elapsedNS=27523561
+    ref_4256_test.go:69: actual ordinary tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=random calls=192 uniqueReferenced=21 storedGeometry=612988 elapsedNS=457491
+    ref_4256_test.go:69: actual ordinary tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=tiny calls=96 uniqueReferenced=1 storedGeometry=5041 elapsedNS=90887
+    ref_4256_test.go:69: actual ordinary tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=window calls=768 uniqueReferenced=1 storedGeometry=5041 elapsedNS=947060
+    ref_4256_test.go:69: actual ordinary tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=large calls=12288 uniqueReferenced=6 storedGeometry=140973 elapsedNS=23210876
+    ref_4256_test.go:69: actual ordinary tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=random calls=192 uniqueReferenced=20 storedGeometry=608158 elapsedNS=427846
+    ref_4256_test.go:69: actual ordinary tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=tiny calls=96 uniqueReferenced=1 storedGeometry=53297 elapsedNS=165109
+    ref_4256_test.go:69: actual ordinary tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=window calls=768 uniqueReferenced=1 storedGeometry=53297 elapsedNS=1060902
+    ref_4256_test.go:69: actual ordinary tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=large calls=12288 uniqueReferenced=4 storedGeometry=106978 elapsedNS=15070201
+    ref_4256_test.go:69: actual ordinary tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=random calls=192 uniqueReferenced=47 storedGeometry=1842104 elapsedNS=353053
+    ref_4256_test.go:72: actual native layout ordinary refs=175 allocatedInitial=15224832 allocatedRawPacked=15224832 allocatedCompressed=5468160
+=== RUN   TestBacklogNativeFITSTESSColumnStore4256/column-stream
+    ref_4256_test.go:69: actual column-stream tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=tiny calls=96 uniqueReferenced=3 storedGeometry=18954 elapsedNS=727959
+    ref_4256_test.go:69: actual column-stream tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=window calls=768 uniqueReferenced=3 storedGeometry=18954 elapsedNS=811185
+    ref_4256_test.go:69: actual column-stream tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=large calls=12288 uniqueReferenced=4 storedGeometry=35634 elapsedNS=20266249
+    ref_4256_test.go:69: actual column-stream tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=random calls=192 uniqueReferenced=6 storedGeometry=47237 elapsedNS=3784096
+    ref_4256_test.go:69: actual column-stream tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=tiny calls=96 uniqueReferenced=3 storedGeometry=30301 elapsedNS=667709
+    ref_4256_test.go:69: actual column-stream tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=window calls=768 uniqueReferenced=3 storedGeometry=30301 elapsedNS=1018148
+    ref_4256_test.go:69: actual column-stream tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=large calls=12288 uniqueReferenced=3 storedGeometry=30301 elapsedNS=23606053
+    ref_4256_test.go:69: actual column-stream tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=random calls=192 uniqueReferenced=6 storedGeometry=50704 elapsedNS=1566005
+    ref_4256_test.go:69: actual column-stream tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=tiny calls=96 uniqueReferenced=3 storedGeometry=63212 elapsedNS=1922253
+    ref_4256_test.go:69: actual column-stream tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=window calls=768 uniqueReferenced=3 storedGeometry=63212 elapsedNS=837214
+    ref_4256_test.go:69: actual column-stream tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=large calls=12288 uniqueReferenced=3 storedGeometry=63212 elapsedNS=25712924
+    ref_4256_test.go:69: actual column-stream tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=random calls=192 uniqueReferenced=24 storedGeometry=343122 elapsedNS=8825735
+    ref_4256_test.go:72: actual native layout column-stream refs=220 allocatedInitial=14729216 allocatedRawPacked=12943360 allocatedCompressed=5259264
+=== RUN   TestBacklogNativeFITSTESSColumnStore4256/column4096
+    ref_4256_test.go:69: actual column4096 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=tiny calls=96 uniqueReferenced=3 storedGeometry=9308 elapsedNS=1993491
+    ref_4256_test.go:69: actual column4096 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=window calls=768 uniqueReferenced=3 storedGeometry=9308 elapsedNS=4003006
+    ref_4256_test.go:69: actual column4096 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=large calls=12288 uniqueReferenced=6 storedGeometry=18219 elapsedNS=34817816
+    ref_4256_test.go:69: actual column4096 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=random calls=192 uniqueReferenced=16 storedGeometry=49193 elapsedNS=1847810
+    ref_4256_test.go:69: actual column4096 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=tiny calls=96 uniqueReferenced=3 storedGeometry=9802 elapsedNS=266533
+    ref_4256_test.go:69: actual column4096 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=window calls=768 uniqueReferenced=3 storedGeometry=9802 elapsedNS=3780410
+    ref_4256_test.go:69: actual column4096 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=large calls=12288 uniqueReferenced=6 storedGeometry=18970 elapsedNS=41651041
+    ref_4256_test.go:69: actual column4096 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=random calls=192 uniqueReferenced=16 storedGeometry=52115 elapsedNS=1188225
+    ref_4256_test.go:69: actual column4096 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=tiny calls=96 uniqueReferenced=3 storedGeometry=4036 elapsedNS=278841
+    ref_4256_test.go:69: actual column4096 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=window calls=768 uniqueReferenced=3 storedGeometry=4036 elapsedNS=921091
+    ref_4256_test.go:69: actual column4096 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=large calls=12288 uniqueReferenced=6 storedGeometry=5867 elapsedNS=37763907
+    ref_4256_test.go:69: actual column4096 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=random calls=192 uniqueReferenced=71 storedGeometry=291788 elapsedNS=4520808
+    ref_4256_test.go:72: actual native layout column4096 refs=796 allocatedInitial=15552512 allocatedRawPacked=11755520 allocatedCompressed=5332992
+=== RUN   TestBacklogNativeFITSTESSColumnStore4256/family512
+    ref_4256_test.go:69: actual family512 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=tiny calls=96 uniqueReferenced=1 storedGeometry=2857 elapsedNS=242416
+    ref_4256_test.go:69: actual family512 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=window calls=768 uniqueReferenced=2 storedGeometry=3445 elapsedNS=958338
+    ref_4256_test.go:69: actual family512 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=large calls=12288 uniqueReferenced=9 storedGeometry=27054 elapsedNS=19847211
+    ref_4256_test.go:69: actual family512 tess2022217014003-s0055-0000000272943843-0242-s_lc.fits query=random calls=192 uniqueReferenced=34 storedGeometry=106613 elapsedNS=1313845
+    ref_4256_test.go:69: actual family512 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=tiny calls=96 uniqueReferenced=1 storedGeometry=119 elapsedNS=127282
+    ref_4256_test.go:69: actual family512 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=window calls=768 uniqueReferenced=1 storedGeometry=119 elapsedNS=2344712
+    ref_4256_test.go:69: actual family512 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=large calls=12288 uniqueReferenced=9 storedGeometry=26560 elapsedNS=23060283
+    ref_4256_test.go:69: actual family512 tess2018206045859-s0001-0000000060110897-0120-s_lc.fits query=random calls=192 uniqueReferenced=33 storedGeometry=106552 elapsedNS=1808832
+    ref_4256_test.go:69: actual family512 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=tiny calls=96 uniqueReferenced=1 storedGeometry=220 elapsedNS=170848
+    ref_4256_test.go:69: actual family512 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=window calls=768 uniqueReferenced=1 storedGeometry=220 elapsedNS=775231
+    ref_4256_test.go:69: actual family512 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=large calls=12288 uniqueReferenced=9 storedGeometry=9213 elapsedNS=17639997
+    ref_4256_test.go:69: actual family512 tess2025232030459-s0096-0000002055849178-0293-a_fast-lc.fits query=random calls=192 uniqueReferenced=54 storedGeometry=205501 elapsedNS=1946841
+    ref_4256_test.go:72: actual native layout family512 refs=937 allocatedInitial=20500480 allocatedRawPacked=15032320 allocatedCompressed=6234112
+--- PASS: TestBacklogNativeFITSTESSColumnStore4256 (26.34s)
+    --- PASS: TestBacklogNativeFITSTESSColumnStore4256/ordinary (9.27s)
+    --- PASS: TestBacklogNativeFITSTESSColumnStore4256/column-stream (4.33s)
+    --- PASS: TestBacklogNativeFITSTESSColumnStore4256/column4096 (6.28s)
+    --- PASS: TestBacklogNativeFITSTESSColumnStore4256/family512 (6.46s)
+PASS

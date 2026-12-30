@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeLAZRootComposition4245
+=== RUN   TestBacklogNativeLAZRootComposition4245/range-reuse=false
+    ref_4245_test.go:43: actual LAZ root composition reuse=false sourceBodies=12 outputs=9 outputBytes=9498169 named=0 copied=0 baseAllocated=3723264 initialAllocated=5980160 rawPacked=5980160 compressedAllocated=1765376 publishNS=185615312
+=== RUN   TestBacklogNativeLAZRootComposition4245/range-reuse=true
+    ref_4245_test.go:43: actual LAZ root composition reuse=true sourceBodies=12 outputs=9 outputBytes=9498169 named=9492183 copied=0 baseAllocated=3723264 initialAllocated=3788800 rawPacked=3788800 compressedAllocated=1802240 publishNS=116374621
+--- PASS: TestBacklogNativeLAZRootComposition4245 (10.65s)
+    --- PASS: TestBacklogNativeLAZRootComposition4245/range-reuse=false (7.87s)
+    --- PASS: TestBacklogNativeLAZRootComposition4245/range-reuse=true (2.77s)
+PASS

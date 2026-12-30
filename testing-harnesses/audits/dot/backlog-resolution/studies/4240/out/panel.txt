@@ -1,0 +1,191 @@
+=== RUN   TestBacklogNativeLAZHistoryCuts4240
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/ordinary
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary base generation=1 source=569244 allocated=667648 publishNS=56998120
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary repeat generation=2 source=569244 allocated=675840 publishNS=11391060
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary classification generation=3 source=571383 allocated=1007616 publishNS=14472743
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary intensity generation=4 source=569243 allocated=1339392 publishNS=15036751
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary Z generation=5 source=569244 allocated=1761280 publishNS=10780247
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary gps_time generation=6 source=570894 allocated=2338816 publishNS=14091116
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary append generation=7 source=578728 allocated=2531328 publishNS=9557596
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz ordinary drop-first generation=8 source=569238 allocated=3108864 publishNS=10471530
+    ref_4240_test.go:50: actual summary pdal/lone-star.copc.laz ordinary roots=8 references=86 allocatedInitial=3108864 allocatedRaw=3108864 allocatedCompressed=2142208 selectedExact=3363996 selectedNS=1142175 wholeNS=16395783
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/chunk
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk base generation=1 source=569244 allocated=815104 publishNS=25124877
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk repeat generation=2 source=569244 allocated=823296 publishNS=9937663
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk classification generation=3 source=571383 allocated=1273856 publishNS=8142293
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk intensity generation=4 source=569243 allocated=1613824 publishNS=8712303
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk Z generation=5 source=569244 allocated=2142208 publishNS=9822890
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk gps_time generation=6 source=570894 allocated=2879488 publishNS=14020120
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk append generation=7 source=578728 allocated=3031040 publishNS=7825278
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz chunk drop-first generation=8 source=569238 allocated=3723264 publishNS=23793850
+    ref_4240_test.go:50: actual summary pdal/lone-star.copc.laz chunk roots=8 references=111 allocatedInitial=3723264 allocatedRaw=3055616 allocatedCompressed=2146304 selectedExact=3363996 selectedNS=1266435 wholeNS=25436036
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/layer16k
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k base generation=1 source=569244 allocated=876544 publishNS=31598704
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k repeat generation=2 source=569244 allocated=884736 publishNS=10799500
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k classification generation=3 source=571383 allocated=991232 publishNS=9983063
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k intensity generation=4 source=569243 allocated=1216512 publishNS=7630470
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k Z generation=5 source=569244 allocated=1429504 publishNS=11494169
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k gps_time generation=6 source=570894 allocated=2244608 publishNS=17615686
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k append generation=7 source=578728 allocated=2383872 publishNS=17585955
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz layer16k drop-first generation=8 source=569238 allocated=3133440 publishNS=1293672085
+    ref_4240_test.go:50: actual summary pdal/lone-star.copc.laz layer16k roots=8 references=172 allocatedInitial=3133440 allocatedRaw=2232320 allocatedCompressed=2215936 selectedExact=3363996 selectedNS=1200892 wholeNS=9747714
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/all-layer
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer base generation=1 source=569244 allocated=876544 publishNS=28721574
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer repeat generation=2 source=569244 allocated=884736 publishNS=12502408
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer classification generation=3 source=571383 allocated=991232 publishNS=17846114
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer intensity generation=4 source=569243 allocated=1216512 publishNS=11454931
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer Z generation=5 source=569244 allocated=1429504 publishNS=10474400
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer gps_time generation=6 source=570894 allocated=2244608 publishNS=17380410
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer append generation=7 source=578728 allocated=2383872 publishNS=14505438
+    ref_4240_test.go:31: actual generation pdal/lone-star.copc.laz all-layer drop-first generation=8 source=569238 allocated=3133440 publishNS=15546826
+    ref_4240_test.go:50: actual summary pdal/lone-star.copc.laz all-layer roots=8 references=172 allocatedInitial=3133440 allocatedRaw=2232320 allocatedCompressed=2215936 selectedExact=3363996 selectedNS=1121792 wholeNS=9591115
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/ordinary
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary base generation=1 source=597624 allocated=696320 publishNS=31467912
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary repeat generation=2 source=597624 allocated=704512 publishNS=8724352
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary classification generation=3 source=598495 allocated=1126400 publishNS=11711673
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary intensity generation=4 source=597624 allocated=1449984 publishNS=27040701
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary Z generation=5 source=597784 allocated=1871872 publishNS=23919290
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary rgb generation=6 source=597886 allocated=2318336 publishNS=20138055
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary gps_time generation=7 source=600702 allocated=2928640 publishNS=17245551
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary append generation=8 source=607511 allocated=3104768 publishNS=14932518
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las ordinary drop-first generation=9 source=599633 allocated=3710976 publishNS=14139220
+    ref_4240_test.go:50: actual summary pdal/autzen_trim_7.las ordinary roots=9 references=89 allocatedInitial=3710976 allocatedRaw=3710976 allocatedCompressed=2125824 selectedExact=2668522 selectedNS=1990670 wholeNS=19760977
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/chunk
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk base generation=1 source=597624 allocated=827392 publishNS=24607896
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk repeat generation=2 source=597624 allocated=835584 publishNS=19249212
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk classification generation=3 source=598495 allocated=1257472 publishNS=13068323
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk intensity generation=4 source=597624 allocated=1642496 publishNS=13341956
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk Z generation=5 source=597784 allocated=2080768 publishNS=18763570
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk rgb generation=6 source=597886 allocated=2621440 publishNS=17112886
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk gps_time generation=7 source=600702 allocated=3280896 publishNS=16505949
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk append generation=8 source=607511 allocated=3383296 publishNS=18779708
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las chunk drop-first generation=9 source=599633 allocated=4100096 publishNS=24663765
+    ref_4240_test.go:50: actual summary pdal/autzen_trim_7.las chunk roots=9 references=118 allocatedInitial=4100096 allocatedRaw=3375104 allocatedCompressed=2117632 selectedExact=2668522 selectedNS=799522 wholeNS=17827254
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/layer16k
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k base generation=1 source=597624 allocated=937984 publishNS=760117727
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k repeat generation=2 source=597624 allocated=946176 publishNS=450978966
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k classification generation=3 source=598495 allocated=1097728 publishNS=36732979
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k intensity generation=4 source=597624 allocated=1294336 publishNS=18977462
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k Z generation=5 source=597784 allocated=1536000 publishNS=12138464
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k rgb generation=6 source=597886 allocated=1806336 publishNS=22979767
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k gps_time generation=7 source=600702 allocated=2428928 publishNS=16709477
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k append generation=8 source=607511 allocated=2555904 publishNS=22872906
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las layer16k drop-first generation=9 source=599633 allocated=3379200 publishNS=37793040
+    ref_4240_test.go:50: actual summary pdal/autzen_trim_7.las layer16k roots=9 references=211 allocatedInitial=3379200 allocatedRaw=2416640 allocatedCompressed=2117632 selectedExact=2668522 selectedNS=953719 wholeNS=14357986
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/all-layer
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer base generation=1 source=597624 allocated=1073152 publishNS=36235201
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer repeat generation=2 source=597624 allocated=1081344 publishNS=12158899
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer classification generation=3 source=598495 allocated=1187840 publishNS=10562788
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer intensity generation=4 source=597624 allocated=1331200 publishNS=17182011
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer Z generation=5 source=597784 allocated=1527808 publishNS=15884996
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer rgb generation=6 source=597886 allocated=1773568 publishNS=16669872
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer gps_time generation=7 source=600702 allocated=2396160 publishNS=17056345
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer append generation=8 source=607511 allocated=2584576 publishNS=12213447
+    ref_4240_test.go:31: actual generation pdal/autzen_trim_7.las all-layer drop-first generation=9 source=599633 allocated=3489792 publishNS=17424021
+    ref_4240_test.go:50: actual summary pdal/autzen_trim_7.las all-layer roots=9 references=325 allocatedInitial=3489792 allocatedRaw=2207744 allocatedCompressed=2191360 selectedExact=2668522 selectedNS=2574582 wholeNS=15990392
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/ordinary
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary base generation=1 source=185258 allocated=282624 publishNS=322838756
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary repeat generation=2 source=185258 allocated=290816 publishNS=172877923
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary classification generation=3 source=185389 allocated=483328 publishNS=401566186
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary intensity generation=4 source=185258 allocated=675840 publishNS=589906361
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary Z generation=5 source=185262 allocated=868352 publishNS=360226470
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary rgb generation=6 source=185748 allocated=1060864 publishNS=55046898
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary gps_time generation=7 source=187347 allocated=1253376 publishNS=35054003
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary append generation=8 source=203628 allocated=1462272 publishNS=88385927
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz ordinary drop-first generation=9 source=188328 allocated=1658880 publishNS=64346234
+    ref_4240_test.go:50: actual summary laspy/append-bug.laz ordinary roots=9 references=21 allocatedInitial=1658880 allocatedRaw=1658880 allocatedCompressed=737280 selectedExact=638043 selectedNS=166735 wholeNS=14399795
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/chunk
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk base generation=1 source=185258 allocated=327680 publishNS=40338985
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk repeat generation=2 source=185258 allocated=335872 publishNS=10732915
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk classification generation=3 source=185389 allocated=479232 publishNS=9694698
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk intensity generation=4 source=185258 allocated=692224 publishNS=21798623
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk Z generation=5 source=185262 allocated=831488 publishNS=10316161
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk rgb generation=6 source=185748 allocated=1085440 publishNS=17199221
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk gps_time generation=7 source=187347 allocated=1339392 publishNS=14808160
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk append generation=8 source=203628 allocated=1593344 publishNS=12356542
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz chunk drop-first generation=9 source=188328 allocated=1835008 publishNS=9066167
+    ref_4240_test.go:50: actual summary laspy/append-bug.laz chunk roots=9 references=39 allocatedInitial=1835008 allocatedRaw=1507328 allocatedCompressed=737280 selectedExact=638043 selectedNS=123475 wholeNS=7505546
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/layer16k
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k base generation=1 source=185258 allocated=393216 publishNS=49617488
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k repeat generation=2 source=185258 allocated=401408 publishNS=23304698
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k classification generation=3 source=185389 allocated=462848 publishNS=33712166
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k intensity generation=4 source=185258 allocated=512000 publishNS=31608970
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k Z generation=5 source=185262 allocated=581632 publishNS=27393854
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k rgb generation=6 source=185748 allocated=692224 publishNS=38137334
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k gps_time generation=7 source=187347 allocated=888832 publishNS=393812621
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k append generation=8 source=203628 allocated=1216512 publishNS=612218495
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz layer16k drop-first generation=9 source=188328 allocated=1531904 publishNS=436946603
+    ref_4240_test.go:50: actual summary laspy/append-bug.laz layer16k roots=9 references=93 allocatedInitial=1531904 allocatedRaw=970752 allocatedCompressed=745472 selectedExact=638043 selectedNS=494498 wholeNS=9044188
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/all-layer
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer base generation=1 source=185258 allocated=430080 publishNS=57460719
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer repeat generation=2 source=185258 allocated=438272 publishNS=19809068
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer classification generation=3 source=185389 allocated=499712 publishNS=13000108
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer intensity generation=4 source=185258 allocated=548864 publishNS=31225637
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer Z generation=5 source=185262 allocated=618496 publishNS=15983179
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer rgb generation=6 source=185748 allocated=729088 publishNS=22860517
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer gps_time generation=7 source=187347 allocated=925696 publishNS=7605907
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer append generation=8 source=203628 allocated=1277952 publishNS=11577035
+    ref_4240_test.go:31: actual generation laspy/append-bug.laz all-layer drop-first generation=9 source=188328 allocated=1589248 publishNS=10993744
+    ref_4240_test.go:50: actual summary laspy/append-bug.laz all-layer roots=9 references=118 allocatedInitial=1589248 allocatedRaw=966656 allocatedCompressed=745472 selectedExact=638043 selectedNS=248457 wholeNS=3010627
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/ordinary
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary base generation=1 source=198795 allocated=294912 publishNS=32430520
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary repeat generation=2 source=198795 allocated=303104 publishNS=10281789
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary classification generation=3 source=199490 allocated=380928 publishNS=11466007
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary intensity generation=4 source=198796 allocated=458752 publishNS=10838550
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary Z generation=5 source=198795 allocated=528384 publishNS=10969286
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary rgb generation=6 source=198845 allocated=708608 publishNS=21398439
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary gps_time generation=7 source=199139 allocated=888832 publishNS=22648658
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary append generation=8 source=235899 allocated=1105920 publishNS=16165444
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz ordinary drop-first generation=9 source=198781 allocated=1310720 publishNS=12250272
+    ref_4240_test.go:50: actual summary laspy/fullwave.laz ordinary roots=9 references=38 allocatedInitial=1310720 allocatedRaw=1310720 allocatedCompressed=679936 selectedExact=336514 selectedNS=74793 wholeNS=5857729
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/chunk
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk base generation=1 source=198795 allocated=360448 publishNS=38809426
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk repeat generation=2 source=198795 allocated=368640 publishNS=11521491
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk classification generation=3 source=199490 allocated=475136 publishNS=6300516
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk intensity generation=4 source=198796 allocated=589824 publishNS=11510895
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk Z generation=5 source=198795 allocated=667648 publishNS=9323661
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk rgb generation=6 source=198845 allocated=876544 publishNS=830906861
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk gps_time generation=7 source=199139 allocated=1077248 publishNS=327875204
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk append generation=8 source=235899 allocated=1363968 publishNS=21751352
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz chunk drop-first generation=9 source=198781 allocated=1638400 publishNS=11623471
+    ref_4240_test.go:50: actual summary laspy/fullwave.laz chunk roots=9 references=56 allocatedInitial=1638400 allocatedRaw=1286144 allocatedCompressed=679936 selectedExact=336514 selectedNS=84921 wholeNS=4385474
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/layer16k
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k base generation=1 source=198795 allocated=389120 publishNS=36155787
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k repeat generation=2 source=198795 allocated=397312 publishNS=30637633
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k classification generation=3 source=199490 allocated=487424 publishNS=32138130
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k intensity generation=4 source=198796 allocated=577536 publishNS=11518196
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k Z generation=5 source=198795 allocated=630784 publishNS=18887658
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k rgb generation=6 source=198845 allocated=720896 publishNS=25761012
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k gps_time generation=7 source=199139 allocated=847872 publishNS=14149220
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k append generation=8 source=235899 allocated=1105920 publishNS=10720461
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz layer16k drop-first generation=9 source=198781 allocated=1384448 publishNS=14102609
+    ref_4240_test.go:50: actual summary laspy/fullwave.laz layer16k roots=9 references=82 allocatedInitial=1384448 allocatedRaw=921600 allocatedCompressed=675840 selectedExact=336514 selectedNS=243147 wholeNS=3802793
+=== RUN   TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/all-layer
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer base generation=1 source=198795 allocated=409600 publishNS=28421090
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer repeat generation=2 source=198795 allocated=417792 publishNS=13916338
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer classification generation=3 source=199490 allocated=471040 publishNS=31307438
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer intensity generation=4 source=198796 allocated=540672 publishNS=28070130
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer Z generation=5 source=198795 allocated=569344 publishNS=35446035
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer rgb generation=6 source=198845 allocated=659456 publishNS=12598598
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer gps_time generation=7 source=199139 allocated=798720 publishNS=24174071
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer append generation=8 source=235899 allocated=1064960 publishNS=24487183
+    ref_4240_test.go:31: actual generation laspy/fullwave.laz all-layer drop-first generation=9 source=198781 allocated=1339392 publishNS=31336087
+    ref_4240_test.go:50: actual summary laspy/fullwave.laz all-layer roots=9 references=101 allocatedInitial=1339392 allocatedRaw=827392 allocatedCompressed=679936 selectedExact=336514 selectedNS=422267 wholeNS=14426819
+--- PASS: TestBacklogNativeLAZHistoryCuts4240 (30.89s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/ordinary (3.24s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/chunk (1.27s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/layer16k (2.23s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/lone-star.copc.laz/all-layer (0.51s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/ordinary (3.04s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/chunk (1.40s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/layer16k (3.37s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/pdal/autzen_trim_7.las/all-layer (0.63s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/ordinary (2.88s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/chunk (0.68s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/layer16k (3.54s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/append-bug.laz/all-layer (0.76s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/ordinary (0.54s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/chunk (2.21s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/layer16k (0.78s)
+    --- PASS: TestBacklogNativeLAZHistoryCuts4240/laspy/fullwave.laz/all-layer (3.81s)
+PASS

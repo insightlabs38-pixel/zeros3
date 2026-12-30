@@ -1,0 +1,63 @@
+// Exact in-memory nominal interval index for a verified miniSEED3 physical
+// directory. Integer nanosecond query endpoints permit flooring the last
+// rational sample instant for rejection without rounding a selected index.
+// Store each max-end witness as an entry ordinal, not a duplicate big integer.
+type miniSEED3NominalEntry struct{record int;count uint32;first,last *big.Int;period *big.Rat}
+type miniSEED3NominalNode struct{lo,hi,maxEntry,left,right int}
+type miniSEED3NominalGroup struct{entries []miniSEED3NominalEntry;nodes []miniSEED3NominalNode;opaque []int}
+type MiniSEED3NominalIndex struct{sourceSHA [32]byte;groups map[string]*miniSEED3NominalGroup;records int}
+type MiniSEED3NominalStats struct{Entries,NodesVisited,LeavesChecked int}
+func BuildMiniSEED3NominalIndex(ctx context.Context,view *MiniSEED3View,maxRecords int)(*MiniSEED3NominalIndex,error){
+ if view==nil||view.SourceSHA==([32]byte{})||maxRecords<=0||len(view.Records)>maxRecords||len(view.Records)>math.MaxInt/2{return nil,fmt.Errorf("miniSEED3 nominal index limits")}
+ idx:=&MiniSEED3NominalIndex{sourceSHA:view.SourceSHA,groups:make(map[string]*miniSEED3NominalGroup),records:len(view.Records)}
+ billion:=new(big.Rat).SetInt64(1000000000)
+ for i,r:=range view.Records{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  g:=idx.groups[r.SID];if g==nil{g=&miniSEED3NominalGroup{};idx.groups[r.SID]=g}
+  first,ok:=miniSEED3NominalStart(r);rate:=math.Float64frombits(r.RateBits)
+  if !ok||r.Samples==0||rate==0||math.IsNaN(rate)||math.IsInf(rate,0)||r.Encoding==0||!(r.Encoding==1||r.Encoding==3||r.Encoding==4||r.Encoding==5||r.Encoding==10||r.Encoding==11){g.opaque=append(g.opaque,i);continue}
+  period:=new(big.Rat).SetFloat64(rate);if rate>0{period.Quo(billion,period)}else{period.Neg(period);period.Mul(period,billion)}
+  start:=miniSEED3InstantBig(first)
+  span:=new(big.Int).Mul(period.Num(),new(big.Int).SetUint64(uint64(r.Samples-1)));span.Quo(span,period.Denom())
+  last:=new(big.Int).Add(start,span);g.entries=append(g.entries,miniSEED3NominalEntry{i,r.Samples,start,last,period})
+ }
+ for _,g:=range idx.groups{
+  if e:=ctx.Err();e!=nil{return nil,e}
+  sort.Slice(g.entries,func(i,j int)bool{a,b:=g.entries[i],g.entries[j];c:=a.first.Cmp(b.first);if c!=0{return c<0};return a.record<b.record})
+  if len(g.entries)==0{continue};g.nodes=make([]miniSEED3NominalNode,0,2*len(g.entries)-1)
+  var build func(lo,hi int)int
+  build=func(lo,hi int)int{
+   at:=len(g.nodes);g.nodes=append(g.nodes,miniSEED3NominalNode{lo:lo,hi:hi,maxEntry:lo,left:-1,right:-1})
+   if hi-lo==1{return at}
+   mid:=lo+(hi-lo)/2;a,b:=build(lo,mid),build(mid,hi);x,y:=g.nodes[a].maxEntry,g.nodes[b].maxEntry
+   if g.entries[x].last.Cmp(g.entries[y].last)<0{x=y}
+   g.nodes[at].left,g.nodes[at].right,g.nodes[at].maxEntry=a,b,x;return at
+  };build(0,len(g.entries))
+ }
+ return idx,nil
+}
+func (idx *MiniSEED3NominalIndex) Query(ctx context.Context,sid string,lo,hi MiniSEED3Instant,maxSamples int64)(MiniSEED3NominalPlan,MiniSEED3NominalStats,error){
+ fail:=func(s string)(MiniSEED3NominalPlan,MiniSEED3NominalStats,error){return MiniSEED3NominalPlan{},MiniSEED3NominalStats{},fmt.Errorf("miniSEED3 indexed nominal query: %s",s)}
+ if e:=ctx.Err();e!=nil{return MiniSEED3NominalPlan{},MiniSEED3NominalStats{},e}
+ if idx==nil||idx.sourceSHA==([32]byte{})||sid==""||lo.Nanoseconds>=1000000000||hi.Nanoseconds>=1000000000||maxSamples<0{return fail("limits")}
+ low,high:=miniSEED3InstantBig(lo),miniSEED3InstantBig(hi);if low.Cmp(high)>=0{return fail("half-open interval")}
+ g:=idx.groups[sid];if g==nil{return MiniSEED3NominalPlan{},MiniSEED3NominalStats{},nil}
+ result:=MiniSEED3NominalPlan{Opaque:append([]int(nil),g.opaque...)};st:=MiniSEED3NominalStats{Entries:len(g.entries)}
+ upper:=sort.Search(len(g.entries),func(i int)bool{return g.entries[i].first.Cmp(high)>=0})
+ var walk func(at int)error
+ walk=func(at int)error{
+  if e:=ctx.Err();e!=nil{return e}
+  st.NodesVisited++;node:=g.nodes[at]
+  if node.lo>=upper||g.entries[node.maxEntry].last.Cmp(low)<0{return nil}
+  if node.hi-node.lo==1{
+   st.LeavesChecked++;r:=g.entries[node.lo]
+   a:=miniSEED3CeilRatioClamped(new(big.Int).Sub(low,r.first),r.period,r.count);b:=miniSEED3CeilRatioClamped(new(big.Int).Sub(high,r.first),r.period,r.count)
+   if a<b{n:=int64(b-a);if n>maxSamples-result.Samples{return fmt.Errorf("miniSEED3 selected sample budget")};result.Ranges=append(result.Ranges,MiniSEED3NominalRange{r.record,a,b});result.Samples+=n}
+   return nil
+  }
+  if e:=walk(node.left);e!=nil{return e};return walk(node.right)
+ }
+ if len(g.nodes)!=0{if e:=walk(0);e!=nil{return MiniSEED3NominalPlan{},MiniSEED3NominalStats{},e}}
+ sort.Slice(result.Ranges,func(i,j int)bool{return result.Ranges[i].Record<result.Ranges[j].Record})
+ return result,st,nil
+}
