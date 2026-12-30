@@ -1,0 +1,2 @@
+Original MA73 was already held in2019 actual12 stock/candidate native pairs: genuine owner read delta -0.029%, Lance unchanged, controlled repeat -30.25%. New reference is substantially same upper-bound mechanism, no need to repeat native graph.
+Native reference session was cancelled while waiting for the serial lock before compilation. No new measured native result. Source and extracted/producer results preserved.

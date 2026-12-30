@@ -1,0 +1,2 @@
+Original MA64-03 was already held on unit102 after actual four-source native planner identities and timing reversals. Extracted new formula is the same approach, no distinct mechanism. Defer to integration only if future evidence warrants.
+Native reference session was cancelled while waiting for the serial lock before compilation. No new measured native result. Source and extracted/producer results preserved.

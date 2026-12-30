@@ -7077,3 +7077,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~22:58: #979 native4434 exact4432-only JPEG2000 rectangular grid normal/producer/race/replay all0, exact owner dependency chain replay, actual152 derivatives. Pending next publication.
 
 - Verified staging2258 8bde77c99548604aa526b6e162459f1fe4a096c7 40/40 branch identical,978 accepted; Activity and recovery updated actual22:59. Next #979 and original MA64/MA80 references.
+
+- Actual UTC23:00 owner rechecked via connector compare: research/next still identical to exact DF235 b811b52aa4a26b1c205571c9ff08f15621f937ce.
+
+- Actual UTC23:02: original MA73-IDEA-01 native ZW3 exact winning-score bound test-only4959 instrument source0; real/controlled windows and non-memory control, queue2307.
+
+- Verified staging2304 23ef9b56a566bc97b08fdf28b4f625347746763a 42/42 branch identical,979 accepted. User/Activity/recovery updated actual23:02. Native4438 active, original MA64/MA80/MA73 reference sessions queued under same lock. Next publish4959.
+
+- Actual UTC23:03 historical alias reconciliation: 4957/4958/4959 correspond to already held102, accepted103, held2019 respectively. Cancelled all three waiting lock sessions before start (exit130), no native test lost. Preserve supplemental source and extracted/producer evidence and explicit HOLD; queue2310 removes duplicate obligations. Other native queue continues.

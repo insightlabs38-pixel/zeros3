@@ -1,0 +1,2 @@
+Original MA80-02 already independently accepted unit103 with seven actual Arrow/LogHub files, cold allocations and full/range/retire/race proof; DF235 still lacks that independently archived patch by design. Do not repeat qualification or count a new slot; new actual Arrow sources are supplemental only, retain for eventual integration.
+Native reference session was cancelled while waiting for the serial lock before compilation. No new measured native result. Source and extracted/producer results preserved.
