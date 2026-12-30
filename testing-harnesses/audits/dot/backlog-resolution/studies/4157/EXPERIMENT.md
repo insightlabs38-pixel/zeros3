@@ -1,0 +1,3 @@
+# Supplemental exact same-source GLB virtual sparse scale
+
+4148 actual 8 upstream GLB and 2 controls, 631 full independent accessor SHA and 20,192 exact selected native normal/race all0. Its already launched runner retained the original actual cohort selector rather than newly added sparse-scale test, so exercise that separate control on exact final 4148 candidate (no new code, no repeat of earlier actual cohort/producer/race). 1,073,741,824 virtual scalar elements, 4GiB logical from 384B original source, exact selected zeros and stored points, selected cap, invalid sparse order and unknown extension opaque. Initial extracted stub was exact; no native scale claim until supplemental normal result.

@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeGLBAccessor4148
+    regression_test.go:199: actual/control GLB Box--Box.glb accessors=3 exact full projection bytes=648 openAndSelectedNS=11579924
+    regression_test.go:199: actual/control GLB BoxInterleaved--BoxInterleaved.glb accessors=3 exact full projection bytes=648 openAndSelectedNS=404791
+    regression_test.go:199: actual/control GLB BrainStem--BrainStem.glb accessors=372 exact full projection bytes=3105104 openAndSelectedNS=46228240
+    regression_test.go:199: actual/control GLB CesiumMan--CesiumMan.glb accessors=83 exact full projection bytes=252664 openAndSelectedNS=10170496
+    regression_test.go:199: actual/control GLB DamagedHelmet--DamagedHelmet.glb accessors=4 exact full projection bytes=558504 openAndSelectedNS=12340693
+    regression_test.go:199: actual/control GLB Fox--Fox.glb accessors=71 exact full projection bytes=119904 openAndSelectedNS=5801370
+    regression_test.go:199: actual/control GLB MorphPrimitivesTest--MorphPrimitivesTest.glb accessors=10 exact full projection bytes=1512 openAndSelectedNS=1287754
+    regression_test.go:199: actual/control GLB RiggedFigure--RiggedFigure.glb accessors=82 exact full projection bytes=22184 openAndSelectedNS=6143256
+    regression_test.go:199: actual/control GLB matrix-pad-control.glb accessors=1 exact full projection bytes=36 openAndSelectedNS=115845
+    regression_test.go:199: actual/control GLB sparse-source-derived.glb accessors=2 exact full projection bytes=240 openAndSelectedNS=181644
+    regression_test.go:209: actual 8 GLB plus 2 explicit derived/padding controls, 631 accessors, 20192 exact selected, 4061444 full projected bytes
+--- PASS: TestBacklogNativeGLBAccessor4148 (0.22s)
+PASS

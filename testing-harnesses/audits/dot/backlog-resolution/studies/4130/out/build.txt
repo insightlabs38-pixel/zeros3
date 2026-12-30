@@ -1,0 +1,8 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:295:6: no new variables on left side of :=
+./regression_test.go:295:9: cannot use make([]byte, 7) (value of type []byte) as string value in assignment
+./regression_test.go:296:11: cannot use 1st function result (value of type int) as int64 value in multiple assignment
+./regression_test.go:296:20: cannot use p (variable of type string) as []byte value in argument to v.ReadAt
+./regression_test.go:297:46: cannot use p[:n] (value of type string) as []byte value in argument to bytes.Equal
+./regression_test.go:300:14: cannot use 1st function result (value of type int) as int64 value in multiple assignment
+./regression_test.go:300:23: cannot use p (variable of type string) as []byte value in argument to v.ReadAt

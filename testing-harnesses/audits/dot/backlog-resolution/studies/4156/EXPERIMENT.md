@@ -1,0 +1,3 @@
+# 4130 fixture-only corrected exact original gzip selected wire view
+
+4130 native build failed test-local name collision between existing string path and new EOF range buffer, and existing int64 WriteTo count and io.ReaderAt int count. Preserve original failed receipt. Same production patch byte-for-byte c315b5528b4825ff44497dfe374fd434a73ce025, exact 4128-only dependency; rename only EOF/negative test-local variables and explicitly test closed selected read. No changed algorithm, proof, selected bytes, budget or acceptance standards. Actual three original streams, actual 192 selected gzip-wire ranges plus literal/header/trailer EOF/concurrency, normal/producer/race/replay required.
