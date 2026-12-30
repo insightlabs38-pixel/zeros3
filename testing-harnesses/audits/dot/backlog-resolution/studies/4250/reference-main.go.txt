@@ -1,0 +1,28 @@
+package main
+import("crypto/sha256";"encoding/binary";"fmt";"io/fs";"os";"path/filepath";"runtime";"sort";"strings";"time";"math/rand")
+type backupInventoryLine struct{path string}
+func main(){
+ root:=os.Args[1];var rows []backupInventoryLine;h:=sha256.New()
+ err:=filepath.WalkDir(root,func(p string,d fs.DirEntry,e error)error{if e!=nil{return e};if p==root{return nil};rel,e:=filepath.Rel(root,p);if e!=nil{return e};rel=filepath.ToSlash(rel);rows=append(rows,backupInventoryLine{rel});fmt.Fprintln(h,rel);return nil});if err!=nil{panic(err)}
+ sort.Slice(rows,func(i,j int)bool{return cmp(rows[i].path,rows[j].path)<0})
+ fmt.Printf("actual installed source paths=%d walkSHA=%x\n",len(rows),h.Sum(nil))
+ offsets:=make([]int,len(rows));for i:=range offsets{offsets[i]=i}
+ r:=rand.New(rand.NewSource(4250));var queries []string
+ for i:=0;i<10000;i++{p:=rows[r.Intn(len(rows))].path;if i%3==0{p+=".missing-4250"};queries=append(queries,p)}
+ start:=time.Now();var a,b runtime.MemStats;runtime.ReadMemStats(&a);mph,ok:=buildBackup4249MPH(rows,offsets);if !ok{panic("mph build")};runtime.ReadMemStats(&b);fmt.Printf("MPH build salt=%d slots=%d backedBytes=%d allocation=%d ns=%d\n",mph.salt,len(mph.g),cap(mph.g)*4+cap(mph.offsets)*8,b.TotalAlloc-a.TotalAlloc,time.Since(start).Nanoseconds())
+ start=time.Now();runtime.ReadMemStats(&a);dict:=make(map[string]int,len(rows));for i,r:=range rows{dict[r.path]=i};runtime.ReadMemStats(&b);fmt.Printf("map build ns=%d allocation=%d\n",time.Since(start).Nanoseconds(),b.TotalAlloc-a.TotalAlloc);expected:=make([]int,len(queries));for i,p:=range queries{q,ok:=dict[p];expected[i]=-1;if ok{expected[i]=q}}
+ if len(rows)>=65536{panic("holdout too large for packed arm")};g16:=make([]uint16,len(mph.g));o32:=make([]uint32,len(mph.offsets));for i,v:=range mph.g{g16[i]=uint16(v)};for i,v:=range mph.offsets{o32[i]=uint32(v)}
+ fmt.Printf("packed backingBytes=%d\n",cap(g16)*2+cap(o32)*4)
+ methods:=[]string{"sorted","mph","packed-mph","map"};for round:=0;round<6;round++{for j:=0;j<len(methods);j++{name:=methods[(j+round)%len(methods)]
+  start=time.Now();runtime.ReadMemStats(&a);hits:=0;var ordinalSum uint64
+  for j,p:=range queries{var i int;var valid bool
+   switch name{case "sorted":i=sort.Search(len(rows),func(i int)bool{return cmp(rows[i].path,p)>=0});valid=i<len(rows)&&rows[i].path==p
+   case "mph":i=mph.ordinal([]byte(p));valid=rows[i].path==p
+   case "packed-mph":v:=backup4249Vertices(mph.salt,[]byte(p),mph.part);j:=(int(g16[v[0]])+int(g16[v[1]])+int(g16[v[2]]))%len(o32);i=int(o32[j]);valid=rows[i].path==p
+   case "map":i,valid=dict[p]}
+   want:=expected[j];if valid!=(want>=0)||valid&&want!=i{panic("exactness")};if valid{hits++;ordinalSum+=uint64(i)}
+  }
+  runtime.ReadMemStats(&b);fmt.Printf("actual round=%d method=%s queries=%d hits=%d ordinalSum=%d allocation=%d ns=%d\n",round,name,len(queries),hits,ordinalSum,b.TotalAlloc-a.TotalAlloc,time.Since(start).Nanoseconds())
+ }}
+}
+func cmp(a,b string)int{for{ac,ar,aok:=strings.Cut(a,"/");bc,br,bok:=strings.Cut(b,"/");if n:=strings.Compare(ac,bc);n!=0{return n};if !aok||!bok{if aok{return 1};if bok{return -1};return 0};a,b=ar,br}}
