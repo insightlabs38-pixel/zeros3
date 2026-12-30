@@ -6885,3 +6885,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 2026-12-30T2018Z: PG Btree4797 and external TOAST4799 original native extracted0 six physical indexes47346 TIDs204 postings36 ranges; TOAST82 values414 chunks410 selected exact. Conditional queue. 2014 publication verification in flight. No cumulative.
 
 - 2026-12-30T2023Z: 2014 verified 661991dfa52d17b2e98e6686d08a7df185ed4f53 172/172 branch identical,960 accepted. Compressed PostgreSQL actual PGLZ/LZ4 native direct4802/4803 extracted0, queue2023, all originals replayable. No cumulative.
+
+- 2026-12-30T2028Z: #961 native4483 all0 finalefcdb15f1d014fd12d33f952487174e3c2a7f5e2 SHA d160bf9ff7ef47e191a56b8b259208793139883b26ba50e66b823f711bcf9df1, actual229 datasets/7748 physical entries/23244 positive queries. Native4804 extracted0 36 actual typed values; conditional. 2023 snapshot in upload, queue2028. No cumulative.
+
+- 2026-12-30T2031Z: 2023 verified496d03fcf942830159f299bf7d15eee1a2292d15 71/71 branch identical,960 published. #961 full native4483 pending publication; 4804–4807 extracted physical stored datum/VM and exact SQL states2118. Queue2031. No cumulative.

@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c6526945f79e09b0e1a1108a03d9aa2e0927a569abea816be84fae3806505a2a"
++const rgProducerSource = "b7f0bdb801df4b6665e439d763a4d192e50b7a047e1f6fdc88626825e5cc7515"
+ 
+ // END rgProducerSource
+ 
+@@ -342233,3 +342233,48 @@
+  if len(coordinates)!=len(d.Shape){return nil,fmt.Errorf("HDF5 legacy: coordinate rank")};i:=sort.Search(len(d.Chunks),func(i int)bool{return hdf5LegacyCoordinatesCompare(d.Chunks[i].Coordinates,coordinates)>=0});if i>=len(d.Chunks){return nil,fmt.Errorf("HDF5 legacy: absent chunk")};c:=d.Chunks[i];if hdf5LegacyCoordinatesCompare(c.Coordinates,coordinates)!=0||c.Bytes<=0||c.Bytes>maxRead||c.Bytes>int64(math.MaxInt)||c.Offset<0||c.Offset>d.SourceBytes||c.Bytes>d.SourceBytes-c.Offset||c.SHA==([32]byte{}){return nil,fmt.Errorf("HDF5 legacy: selected extent")}
+  b:=make([]byte,c.Bytes);n,e:=r.ReadAt(b,c.Offset);if e!=nil&&e!=io.EOF{return nil,e};if n!=len(b){return nil,io.ErrUnexpectedEOF};if sha256.Sum256(b)!=c.SHA{return nil,fmt.Errorf("HDF5 legacy: selected proof")};return b,nil
+ }
++
++// HCD2 is a compact authenticated receipt for an already verified immutable
++// physical directory. Its SHA is a trusted locator commitment, not source
++// authorization. An expected source extent is retained by the caller.
++const hcdHeader=60
++const hcdIndex=68
++func hcdOrdinal(shape,chunk,coords []uint64)(uint64,error){
++ if len(shape)==0||len(shape)>32||len(chunk)!=len(shape)||len(coords)!=len(shape){return 0,fmt.Errorf("HDF5 receipt: rank")};v:=uint64(0)
++ for i,n:=range shape{k,x:=chunk[i],coords[i];if n==0||k==0||x>=n||x%k!=0{return 0,fmt.Errorf("HDF5 receipt: coordinate")};g:=1+(n-1)/k;u:=x/k;if v>(math.MaxUint64-u)/g{return 0,fmt.Errorf("HDF5 receipt: ordinal overflow")};v=v*g+u};return v,nil
++}
++// BuildHDF5PhysicalReceipt serializes sorted physical coordinates, signed
++// offset deltas, lengths, masks and original chunk identities in pages.
++func BuildHDF5PhysicalReceipt(ctx context.Context,d *HDF5LegacyDirectory,group,maxRecords int,maxBytes int64)([]byte,[32]byte,error){
++ fail:=func(s string)([]byte,[32]byte,error){return nil,[32]byte{},fmt.Errorf("HDF5 receipt: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,[32]byte{},e};if d==nil||group<=0||uint64(group)>math.MaxUint32||maxRecords<0||len(d.Chunks)>maxRecords||d.SourceBytes<0||d.SourceSHA==([32]byte{})||len(d.Shape)==0||len(d.Shape)>32||len(d.Shape)!=len(d.Chunk)||maxBytes<0{return fail("profile or budget")};for i:=range d.Shape{if d.Shape[i]==0||d.Chunk[i]==0{return fail("shape")}}
++ n:=len(d.Chunks);pages:=0;if n>0{pages=1+(n-1)/group};head:=hcdHeader+16*len(d.Shape);if pages>(math.MaxInt-head)/hcdIndex{return fail("directory extent")};dirSize:=head+pages*hcdIndex;if int64(dirSize)>maxBytes{return fail("directory budget")}
++ out:=make([]byte,dirSize);copy(out,"HCD2");binary.BigEndian.PutUint32(out[4:],uint32(len(d.Shape)));binary.BigEndian.PutUint32(out[8:],uint32(group));binary.BigEndian.PutUint64(out[12:],uint64(n));binary.BigEndian.PutUint64(out[20:],uint64(pages));copy(out[28:60],d.SourceSHA[:]);for i:=range d.Shape{binary.BigEndian.PutUint64(out[hcdHeader+i*16:],d.Shape[i]);binary.BigEndian.PutUint64(out[hcdHeader+i*16+8:],d.Chunk[i])}
++ var previous uint64
++ for page:=0;page<pages;page++{if e:=ctx.Err();e!=nil{return nil,[32]byte{},e};firstIdx:=page*group;end:=firstIdx+min(group,n-firstIdx);var prevOrd,first uint64;var prevOff int64;begin:=len(out)
++  for i:=firstIdx;i<end;i++{c:=d.Chunks[i];ord,e:=hcdOrdinal(d.Shape,d.Chunk,c.Coordinates);if e!=nil{return nil,[32]byte{},e};if i>0&&ord<=previous||c.Offset<0||c.Bytes<=0||c.Offset>d.SourceBytes||c.Bytes>d.SourceBytes-c.Offset||c.SHA==([32]byte{}){return fail("physical entry")};if i==firstIdx{first=ord};delta:=c.Offset-prevOff;var zz uint64;if delta>=0{zz=uint64(delta)<<1}else{zz=(uint64(-(delta+1))<<1)|1};var scratch [72]byte;z:=scratch[:0];z=binary.AppendUvarint(z,ord-prevOrd);z=binary.AppendUvarint(z,zz);z=binary.AppendUvarint(z,uint64(c.Bytes));z=binary.AppendUvarint(z,uint64(c.FilterMask));z=append(z,c.SHA[:]...);if int64(len(z))>maxBytes-int64(len(out))||len(z)>math.MaxInt-len(out){return fail("body budget")};out=append(out,z...);prevOrd=ord;previous=ord;prevOff=c.Offset}
++  entry:=out[head+page*hcdIndex:];binary.BigEndian.PutUint64(entry,first);binary.BigEndian.PutUint64(entry[8:],prevOrd);binary.BigEndian.PutUint64(entry[16:],uint64(begin));binary.BigEndian.PutUint64(entry[24:],uint64(len(out)-begin));binary.BigEndian.PutUint32(entry[32:],uint32(end-firstIdx));digest:=sha256.Sum256(out[begin:]);copy(entry[36:68],digest[:])
++ }
++ return out,sha256.Sum256(out[:dirSize]),nil
++}
++func hcdRead(ctx context.Context,r io.ReaderAt,off,n,size,limit int64)([]byte,error){
++ if e:=ctx.Err();e!=nil{return nil,e};if off<0||n<0||off>size||n>size-off||n>limit||n>int64(math.MaxInt){return nil,fmt.Errorf("HDF5 receipt: extent or budget")};b:=make([]byte,n);k,e:=r.ReadAt(b,off);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(b){return nil,io.ErrUnexpectedEOF};return b,nil
++}
++// LookupHDF5PhysicalReceipt verifies the trusted compact directory and only
++// the selected sparse page. Absent coordinates return nil,nil; no physical
++// fill bytes or source identity are invented.
++func LookupHDF5PhysicalReceipt(ctx context.Context,r io.ReaderAt,receiptBytes int64,dirSHA,sourceSHA [32]byte,sourceBytes int64,coords []uint64,maxDir,maxPage int64,maxRecords,maxPages int)(*HDF5LegacyChunk,int64,error){
++ fail:=func(s string)(*HDF5LegacyChunk,int64,error){return nil,0,fmt.Errorf("HDF5 receipt: %s",s)}
++ if sourceBytes<0||dirSHA==([32]byte{})||sourceSHA==([32]byte{})||maxDir<0||maxPage<0||maxRecords<0||maxPages<=0{return fail("profile or budget")};b,e:=hcdRead(ctx,r,0,hcdHeader,receiptBytes,maxDir);if e!=nil{return nil,0,e};read:=int64(len(b));u:=binary.BigEndian.Uint64
++ if string(b[:4])!="HCD2"||!bytes.Equal(b[28:60],sourceSHA[:]){return fail("header identity")};rank:=uint64(binary.BigEndian.Uint32(b[4:]));group:=uint64(binary.BigEndian.Uint32(b[8:]));n,pages:=u(b[12:]),u(b[20:]);if rank<1||rank>32||group==0||n>uint64(maxRecords)||pages>uint64(maxPages)||pages>uint64((math.MaxInt-hcdHeader-16*int(rank))/hcdIndex)||n==0&&pages!=0||n>0&&pages!=1+(n-1)/group{return fail("directory geometry")}
++ head:=hcdHeader+16*int(rank);dirLen:=int64(head)+int64(pages)*hcdIndex;if dirLen>maxDir{return fail("directory budget")};tail,e:=hcdRead(ctx,r,hcdHeader,dirLen-hcdHeader,receiptBytes,maxDir-hcdHeader);if e!=nil{return nil,0,e};read+=int64(len(tail));d:=append(b,tail...);if sha256.Sum256(d)!=dirSHA{return fail("directory proof")}
++ shape,chunk:=make([]uint64,rank),make([]uint64,rank);for i:=range shape{shape[i]=u(d[hcdHeader+i*16:]);chunk[i]=u(d[hcdHeader+i*16+8:])};ord,e:=hcdOrdinal(shape,chunk,coords);if e!=nil{return nil,0,e};var prevLast uint64;end:=uint64(dirLen)
++ var selected []byte
++ for j:=uint64(0);j<pages;j++{a:=d[head+int(j)*hcdIndex:];first,last,off,ln,count:=u(a),u(a[8:]),u(a[16:]),u(a[24:]),uint64(binary.BigEndian.Uint32(a[32:]));if first>last||j>0&&first<=prevLast||off!=end||ln==0||off>uint64(receiptBytes)||ln>uint64(receiptBytes)-off||count!=min(group,n-j*group){return fail("page extent")};if ord>=first&&ord<=last{selected=a};prevLast=last;end=off+ln}
++ if end!=uint64(receiptBytes){return fail("receipt coverage")};if selected==nil{return nil,read,nil}
++ off,ln,count:=u(selected[16:]),u(selected[24:]),uint64(binary.BigEndian.Uint32(selected[32:]));z,e:=hcdRead(ctx,r,int64(off),int64(ln),receiptBytes,maxPage);if e!=nil{return nil,0,e};read+=int64(len(z));proof:=sha256.Sum256(z);if !bytes.Equal(proof[:],selected[36:68]){return fail("page proof")}
++ at:=0;next:=func()(uint64,error){v,n:=binary.Uvarint(z[at:]);if n<=0{return 0,fmt.Errorf("HDF5 receipt: varint extent")};var tmp [10]byte;if binary.PutUvarint(tmp[:],v)!=n{return 0,fmt.Errorf("HDF5 receipt: noncanonical varint")};at+=n;return v,nil}
++ var previous uint64;var prevOff int64;var result *HDF5LegacyChunk
++ for i:=uint64(0);i<count;i++{if e:=ctx.Err();e!=nil{return nil,0,e};x,e:=next();if e!=nil{return nil,0,e};y,e:=next();if e!=nil{return nil,0,e};n,e:=next();if e!=nil{return nil,0,e};m,e:=next();if e!=nil{return nil,0,e};if x>math.MaxUint64-previous||i>0&&x==0||len(z)-at<32||n==0||n>math.MaxInt64||m>math.MaxUint32{return fail("entry extent")};o:=previous+x;delta:=int64(y>>1);if y&1!=0{delta=^delta};if delta< -prevOff||delta>math.MaxInt64-prevOff{return fail("offset extent")};a:=prevOff+delta;if a>sourceBytes||int64(n)>sourceBytes-a{return fail("source extent")};var h [32]byte;copy(h[:],z[at:at+32]);at+=32;if h==([32]byte{})||i==0&&o!=u(selected)||i==count-1&&o!=u(selected[8:]){return fail("page coverage")};if o==ord{result=&HDF5LegacyChunk{append([]uint64(nil),coords...),a,int64(n),uint32(m),h}};previous=o;prevOff=a}
++ if at!=len(z){return fail("trailing page")};return result,read,nil
++}

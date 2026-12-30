@@ -1,0 +1,32 @@
+// PostgresStoredDatum describes a typed BIGINT,TEXT original physical value.
+// StoredBytes is distinct from RawBytes (which excludes the varlena header).
+// Inline compressed data includes the tcinfo word; external data is resolved
+// only through the bound TOAST directory. No MVCC visibility is inferred.
+type PostgresStoredDatum struct {
+ Key int64
+ Mode string
+ Codec int
+ RawBytes,StoredBytes uint32
+ ValueID,ToastOID uint32
+ Inline []byte
+}
+func ParsePostgresStoredDatum(t PostgresHeapTupleReceipt,oid uint32)(PostgresStoredDatum,error){
+ bad:=func()(PostgresStoredDatum,error){return PostgresStoredDatum{},fmt.Errorf("PostgreSQL stored datum: typed geometry")}
+ if t.Item.State!=1||t.Item.InfoMask2&2047!=2||len(t.Data)<8||oid==0{return bad()}
+ o:=binary.LittleEndian;d:=PostgresStoredDatum{Key:int64(o.Uint64(t.Data)),Codec:-1}
+ if len(t.Item.NullBits)>0{if t.Item.NullBits[0]&1==0{return bad()};if t.Item.NullBits[0]&2==0{if len(t.Data)!=8{return bad()};d.Mode="null";return d,nil}}
+ p:=t.Data[8:];if len(p)==0{return bad()}
+ if p[0]==1{if len(p)!=18||p[1]!=18{return bad()};raw,ext:=o.Uint32(p[2:]),o.Uint32(p[6:]);d.ValueID,d.ToastOID=o.Uint32(p[10:]),o.Uint32(p[14:]);if raw<4||d.ValueID==0||d.ToastOID!=oid{return bad()};d.RawBytes=raw-4;d.StoredBytes=ext&0x3fffffff;method:=int(ext>>30);if d.StoredBytes==d.RawBytes&&method==0{d.Mode="external-plain"}else if d.StoredBytes>=5&&d.StoredBytes<d.RawBytes&&method<=1{d.Mode="external-compressed";d.Codec=method}else{return bad()};return d,nil}
+ if p[0]&1!=0{n:=int(p[0]>>1);if n!=len(p)||n<1{return bad()};d.Mode="inline-short";d.RawBytes=uint32(n-1);d.StoredBytes=d.RawBytes;d.Inline=bytes.Clone(p[1:]);return d,nil}
+ if len(p)<4{return bad()};v:=o.Uint32(p);if v>>2!=uint32(len(p)){return bad()};d.Inline=bytes.Clone(p[4:]);d.StoredBytes=uint32(len(d.Inline));switch v&3{case 0:d.Mode="inline-plain";d.RawBytes=d.StoredBytes;case 2:if len(d.Inline)<5{return bad()};tc:=o.Uint32(d.Inline);d.RawBytes=tc&0x3fffffff;d.Codec=int(tc>>30);if d.Codec>1||d.RawBytes<=d.StoredBytes{return bad()};d.Mode="inline-compressed";default:return bad()};return d,nil
+}
+func ReadPostgresStoredDatum(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,a *PostgresToastDirectory,v PostgresStoredDatum,maxPhysical,maxOutput int64)(PostgresToastRange,error){
+ bad:=func()(PostgresToastRange,error){return PostgresToastRange{},fmt.Errorf("PostgreSQL stored datum: mode or budget")}
+ if ctx==nil||maxPhysical<0||maxOutput<0||int64(v.StoredBytes)>maxOutput{return bad()};if e:=ctx.Err();e!=nil{return PostgresToastRange{},e}
+ var x PostgresToastRange;var e error
+ switch v.Mode{case "external-plain","external-compressed":if v.ToastOID==0||v.ValueID==0||len(v.Inline)!=0{return bad()};x,e=postgresReadStoredToastRange(ctx,r,d,a,v.ToastOID,v.ValueID,v.StoredBytes,0,int64(v.StoredBytes),maxPhysical,maxOutput);if e!=nil{return PostgresToastRange{},e}
+ case "inline-short","inline-plain","inline-compressed":if uint32(len(v.Inline))!=v.StoredBytes||v.ToastOID!=0||v.ValueID!=0{return bad()};x.Data=bytes.Clone(v.Inline);x.SHA=sha256.Sum256(x.Data)
+ default:return bad()}
+ if v.Mode=="external-compressed"||v.Mode=="inline-compressed"{if len(x.Data)<5||v.Codec<0||v.Codec>1||v.StoredBytes>=v.RawBytes{return bad()};tc:=binary.LittleEndian.Uint32(x.Data);if tc&0x3fffffff!=v.RawBytes||int(tc>>30)!=v.Codec{return bad()}}else if v.Codec!=-1||v.RawBytes!=v.StoredBytes{return bad()}
+ return x,nil
+}

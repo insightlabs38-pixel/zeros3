@@ -1,0 +1,18 @@
+// PostgresVisibilityRange presents original visibility-map states (0 clear,
+// 1 all-visible, 3 all-visible and frozen) for a caller-bound heap extent.
+// This is a physical checkpoint hint, not an arbitrary transaction snapshot.
+type PostgresVisibilityRange struct{States []byte; SHA [32]byte; PhysicalBytes int64; MappedPages, MissingPages, Clear, VisibleOnly, Frozen int}
+func ReadPostgresVisibilityRange(ctx context.Context,r io.ReaderAt,d *PostgresPageDirectory,heapPages,off,n,maxPhysical,maxOutput int64)(PostgresVisibilityRange,error){
+ bad:=func(msg string)(PostgresVisibilityRange,error){return PostgresVisibilityRange{},fmt.Errorf("PostgreSQL VM: %s",msg)}
+ if ctx==nil||r==nil||d==nil||d.FirstBlock!=0||heapPages<0||off<0||n<0||off>heapPages||n>heapPages-off||n>maxOutput||n>int64(math.MaxInt)||maxPhysical<0||d.SourceBytes!=int64(len(d.Pages))*8192{return bad("identity or range budget")}
+ if e:=ctx.Err();e!=nil{return PostgresVisibilityRange{},e};out:=PostgresVisibilityRange{States:make([]byte,int(n))}
+ const coverage int64=(8192-24)*4
+ for i:=int64(0);i<n;{
+  if e:=ctx.Err();e!=nil{return PostgresVisibilityRange{},e};block,within:=(off+i)/coverage,(off+i)%coverage;take:=min(n-i,coverage-within)
+  if block>=int64(len(d.Pages)){out.MissingPages++;out.Clear+=int(take);i+=take;continue}
+  p:=d.Pages[block];x,e:=ReadPostgresPageRange(ctx,r,d,block*8192,8192,maxPhysical-out.PhysicalBytes,8192);if e!=nil{return PostgresVisibilityRange{},e};out.MappedPages++;out.PhysicalBytes+=x.PhysicalBytes
+  if p.Zero{out.Clear+=int(take);i+=take;continue}
+  if p.Lower!=24||p.Upper!=8192||p.Special!=8192{return bad("visibility fork geometry")}
+  for j:=int64(0);j<take;j++{at:=within+j;v:=(x.Data[24+at/4]>>uint((at%4)*2))&3;switch v{case 0:out.Clear++;case 1:out.VisibleOnly++;case 3:out.Frozen++;default:return bad("unsupported visibility state")};out.States[i+j]=v};i+=take
+ };out.SHA=sha256.Sum256(out.States);return out,nil
+}
