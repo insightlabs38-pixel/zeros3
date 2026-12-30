@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "682192461c86d75f9bccb89a83d1ac3f830d40932e4f5bafc114eb9bfdd5d310"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,52 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// DuckDBBitpackDirectory describes an immutable caller-bound original
++// DuckDB bitpacking segment (physical type width and row count are supplied
++// by the trusted catalog). Raw bit patterns retain signed/unsigned identity.
++type DuckDBBitpackGroup struct{Mode byte;Offset,Limit,Used int64;Width int;Count int;SHA [32]byte}
++type DuckDBBitpackDirectory struct{SourceSHA [32]byte;SourceBytes int64;Rows,PhysicalWidth int;Boolean bool;Groups []DuckDBBitpackGroup}
++type DuckDBBitpackRange struct{Data []byte;SHA [32]byte;PhysicalBytes int64;Groups int}
++func duckDBBitpackWidth(n int)bool{return n==1||n==2||n==4||n==8}
++func duckDBBitpackU(p []byte,w int)uint64{switch w{case 1:return uint64(p[0]);case 2:return uint64(binary.LittleEndian.Uint16(p));case 4:return uint64(binary.LittleEndian.Uint32(p));default:return binary.LittleEndian.Uint64(p)}}
++func duckDBBitpackMask(w int)uint64{if w==8{return math.MaxUint64};return uint64(1)<<uint(w*8)-1}
++func duckDBBitpackGroupGeometry(p []byte,w,count int,mode byte)(int,int64,error){
++ bad:=func()(int,int64,error){return 0,0,fmt.Errorf("DuckDB bitpack: group geometry")}
++ if !duckDBBitpackWidth(w)||count<=0||count>2048||len(p)<w{return bad()}
++ switch mode{case 2:return 0,int64(w),nil;case 3:if len(p)<2*w{return bad()};return 0,int64(2*w),nil
++ case 4,5:header:=2*w;if mode==4{header=3*w};if len(p)<header{return bad()};bw:=duckDBBitpackU(p[w:],w);if bw>uint64(w*8){return bad()};used:=int64(header)+int64((count+31)/32)*4*int64(bw);if used>int64(len(p)){return bad()};return int(bw),used,nil
++ default:return bad()}
++}
++func duckDBBitpackReadBits(p []byte,bit,bw int)uint64{
++ var out uint64;shift:=0
++ for bw>0{at,k:=bit/8,bit%8;n:=min(bw,8-k);out|=uint64((p[at]>>uint(k))&byte((1<<uint(n))-1))<<uint(shift);bit+=n;bw-=n;shift+=n};return out
++}
++func duckDBBitpackValueRange(p []byte,g DuckDBBitpackGroup,w,off,n int,boolean bool,dst []byte)error{
++ if off<0||n<0||off>g.Count||n>g.Count-off||len(dst)!=n*w{return fmt.Errorf("DuckDB bitpack: logical range")};bw,used,e:=duckDBBitpackGroupGeometry(p,w,g.Count,g.Mode);if e!=nil||bw!=g.Width||used!=g.Used{return fmt.Errorf("DuckDB bitpack: group receipt geometry")}
++ mask:=duckDBBitpackMask(w);a:=duckDBBitpackU(p,w);var delta,prev uint64;header:=0
++ switch g.Mode{case 3:delta=duckDBBitpackU(p[w:],w);case 4:header=3*w;prev=duckDBBitpackU(p[2*w:],w);case 5:header=2*w}
++ begin:=off;if g.Mode==4{begin=0}
++ for i:=begin;i<off+n;i++{var v uint64;switch g.Mode{case 2:v=a;case 3:v=a+uint64(i)*delta;case 4:prev=(prev+a+duckDBBitpackReadBits(p[header:used],i*bw,bw))&mask;v=prev;case 5:v=a+duckDBBitpackReadBits(p[header:used],i*bw,bw)};v&=mask;if boolean&&v>1{return fmt.Errorf("DuckDB bitpack: boolean value")};if i<off{continue};q:=dst[(i-off)*w:];switch w{case 1:q[0]=byte(v);case 2:binary.LittleEndian.PutUint16(q,uint16(v));case 4:binary.LittleEndian.PutUint32(q,uint32(v));case 8:binary.LittleEndian.PutUint64(q,v)}
++ };return nil
++}
++func BuildDuckDBBitpackDirectory(ctx context.Context,r io.ReaderAt,size int64,expected [32]byte,rows,w int,boolean bool,maxSource int64,maxRows,maxGroups int)(*DuckDBBitpackDirectory,error){
++ bad:=func(msg string)(*DuckDBBitpackDirectory,error){return nil,fmt.Errorf("DuckDB bitpack: %s",msg)}
++ if !duckDBBitpackWidth(w)||boolean&&w!=1||rows<=0||rows>maxRows||maxGroups<=0||size<12||size>maxSource||size>int64(math.MaxInt)||expected==([32]byte{}){return bad("source or budget")};if e:=ctx.Err();e!=nil{return nil,e}
++ n:=1+(rows-1)/2048;if n>maxGroups||int64(n)>(size-8)/4{return bad("group budget")};p:=make([]byte,int(size));k,e:=r.ReadAt(p,0);if e!=nil&&e!=io.EOF{return nil,e};if k!=len(p)||sha256.Sum256(p)!=expected{return bad("source identity")}
++ end:=binary.LittleEndian.Uint64(p);if end!=uint64(size){return bad("segment extent")};mt:=size-int64(n)*4;d:=&DuckDBBitpackDirectory{SourceSHA:expected,SourceBytes:size,Rows:rows,PhysicalWidth:w,Boolean:boolean}
++ descriptor:=func(i int)uint32{return binary.LittleEndian.Uint32(p[size-4*int64(i+1):])}
++ for i:=0;i<n;i++{if e:=ctx.Err();e!=nil{return nil,e};a:=descriptor(i);start,stop:=int64(a&0xffffff),mt;if i+1<n{stop=int64(descriptor(i+1)&0xffffff)};if start<8||start>=stop||stop>mt{return bad("group offsets")};count:=min(2048,rows-i*2048);mode:=byte(a>>24);group:=p[start:stop];bw,used,e:=duckDBBitpackGroupGeometry(group,w,count,mode);if e!=nil{return nil,e};g:=DuckDBBitpackGroup{mode,start,stop,used,bw,count,sha256.Sum256(group)}
++  if boolean{scratch:=make([]byte,count);if e=duckDBBitpackValueRange(group,g,w,0,count,true,scratch);e!=nil{return nil,e}}
++  d.Groups=append(d.Groups,g)
++ };return d,nil
++}
++func ReadDuckDBBitpackRange(ctx context.Context,r io.ReaderAt,d *DuckDBBitpackDirectory,off,n int,maxPhysical,maxOutput int64)(DuckDBBitpackRange,error){
++ var out DuckDBBitpackRange
++ bad:=func(msg string)(DuckDBBitpackRange,error){return DuckDBBitpackRange{},fmt.Errorf("DuckDB bitpack range: %s",msg)}
++ if d==nil||!duckDBBitpackWidth(d.PhysicalWidth)||off<0||n<0||off>d.Rows||n>d.Rows-off||maxPhysical<0||maxOutput<0||int64(n)>maxOutput/int64(d.PhysicalWidth)||n>math.MaxInt/d.PhysicalWidth{return bad("range or budget")};w:=d.PhysicalWidth;out.Data=make([]byte,n*w)
++ if n==0{out.SHA=sha256.Sum256(nil);return out,nil};first,last:=off/2048,(off+n-1)/2048;if last>=len(d.Groups){return bad("group receipt")}
++ for i:=first;i<=last;i++{g:=d.Groups[i];if g.Offset<0||g.Limit<=g.Offset||g.Limit>d.SourceBytes||g.Limit-g.Offset>maxPhysical-out.PhysicalBytes{return bad("source group budget")};if e:=ctx.Err();e!=nil{return DuckDBBitpackRange{},e};p:=make([]byte,int(g.Limit-g.Offset));k,e:=r.ReadAt(p,g.Offset);if e!=nil&&e!=io.EOF{return DuckDBBitpackRange{},e};if k!=len(p)||sha256.Sum256(p)!=g.SHA{return bad("source group changed")};out.PhysicalBytes+=int64(k);out.Groups++
++  lo,hi:=max(off,i*2048),min(off+n,i*2048+g.Count);if e=duckDBBitpackValueRange(p,g,w,lo-i*2048,hi-lo,d.Boolean,out.Data[(lo-off)*w:(hi-off)*w]);e!=nil{return DuckDBBitpackRange{},e}
++ };out.SHA=sha256.Sum256(out.Data);return out,nil
++}

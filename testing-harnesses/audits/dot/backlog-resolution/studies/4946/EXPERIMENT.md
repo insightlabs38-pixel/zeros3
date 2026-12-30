@@ -1,0 +1,2 @@
+# Wider disjoint real-source symmetry holdout
+Pinned actual KOS f32 and NIPS f64 library-prepared source matrices. Select 768 source documents excluded from prior192 fixed sample with new fixed seed 41821; real Gram and square selected-column skew difference lower triangles assembled with exact mirror values. Actual SciPy real symmetric/skew writer and independent expanded bit oracle, precision9/17, deliberate negative-zero skew control. Source-derived, not original external NIST matrix. No full source text data redistribution.

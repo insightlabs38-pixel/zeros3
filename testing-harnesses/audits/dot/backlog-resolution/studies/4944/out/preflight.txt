@@ -1,0 +1,14 @@
+=== RUN   TestSparseFloatMatrixMarketCompact4944
+    regression_test.go:69: kos-f32-symmetric stored=17892 expanded=35592 original=391448 compact=332687
+    regression_test.go:69: kos-f32-skew-symmetric stored=4845 expanded=9690 original=110113 compact=93067
+    regression_test.go:69: kos-f64-symmetric stored=17892 expanded=35592 original=534584 compact=489100
+    regression_test.go:69: kos-f64-skew-symmetric stored=4845 expanded=9690 original=148873 compact=135291
+    regression_test.go:69: nips-f32-symmetric stored=18474 expanded=36756 original=404155 compact=337914
+    regression_test.go:69: nips-f32-skew-symmetric stored=14357 expanded=28714 original=323850 compact=282562
+    regression_test.go:69: nips-f64-symmetric stored=18474 expanded=36756 original=551947 compact=498702
+    regression_test.go:69: nips-f64-skew-symmetric stored=14357 expanded=28714 original=438706 compact=407624
+--- PASS: TestSparseFloatMatrixMarketCompact4944 (0.59s)
+=== RUN   TestSparseFloatMatrixMarketCompactLimits4944
+--- PASS: TestSparseFloatMatrixMarketCompactLimits4944 (0.00s)
+PASS
+ok  	command-line-arguments	0.600s
