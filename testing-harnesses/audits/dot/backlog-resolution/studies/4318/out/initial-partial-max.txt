@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4318/reference.py", line 14, in <module>
+    a,shape,stats=dec.decode(b);got=bytes(a) if r['word']==2 else bytes(a.tolist());assert got==raw,(r['name'],sha(got),sha(raw))
+                  ^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4312/reference.py", line 117, in decode
+    m=r.golomb(k,limit,qbpp)
+      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4312/reference.py", line 49, in golomb
+    while self.bit()==0:
+          ^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4312/reference.py", line 35, in bit
+    assert self.i<len(self.b),'entropy exhausted'
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: entropy exhausted
