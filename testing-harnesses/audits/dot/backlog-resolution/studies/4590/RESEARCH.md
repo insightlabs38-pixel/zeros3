@@ -1,0 +1,2 @@
+# Exact original Apple container GPT-to-HFS partition extracts
+The independently decoded original DMG and sparseimage contain actual protective MBR, reciprocal GPT primary/backup headers and identical CRC-verified partition arrays. Each contains one Apple HFS partition at sector 40: DMG 1,916,928 bytes and sparseimage 4,153,344 bytes. Exact source virtual and partition SHA retained. The outer DMG actual logical CRC discrepancy remains visible; it is not silently converted into a claim that the container has valid logical CRC.

@@ -1,0 +1,2 @@
+# Pinned external Apple disk image reader
+libmodi 20260902 CPython 3.12 wheel, exact SHA and PyPI URL, extracted in scratch. Primary project format documentation: https://github.com/libyal/libmodi/blob/main/documentation/Mac%20OS%20disk%20image%20types.asciidoc . Actual original block tables confirm the count is at byte 200 and entries at 204, despite the inconsistent offset listing in the working documentation.

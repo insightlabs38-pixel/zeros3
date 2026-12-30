@@ -1,0 +1,2 @@
+# Exact unchanged 4586-only two original HFS+ holdouts
+Reuses the exact native HFS+ candidate with distinct original HFS+ partitions decoded from the actual DMG and sparseimage, no new production patch. Extracted0 on 22 rows, 26 fork receipts and two inline attributes, 777 total logical bytes, 247 selected queries/6,873 physical B, four explicitly private rows. Full unchanged native reference only after 4586. Preserve outer CRC boundary rather than claim disk-wide integrity.

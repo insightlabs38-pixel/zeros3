@@ -1,0 +1,10 @@
+=== RUN   TestHFSPlusPartitionControls4593
+=== RUN   TestHFSPlusPartitionControls4593/hfsplus_zlib.dmg
+    regression_test.go:21: actual HFS+ rows=9 original fork receipts=10 private rows=2 attrs=1 logical=253 selected=95 physical=2430
+=== RUN   TestHFSPlusPartitionControls4593/hfsplus.sparseimage
+    regression_test.go:21: actual HFS+ rows=13 original fork receipts=16 private rows=2 attrs=1 logical=524 selected=152 physical=4443
+--- PASS: TestHFSPlusPartitionControls4593 (0.02s)
+    --- PASS: TestHFSPlusPartitionControls4593/hfsplus_zlib.dmg (0.01s)
+    --- PASS: TestHFSPlusPartitionControls4593/hfsplus.sparseimage (0.01s)
+PASS
+ok  	command-line-arguments	0.024s

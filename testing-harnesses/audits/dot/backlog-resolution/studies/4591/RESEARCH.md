@@ -1,0 +1,2 @@
+# External original HFS+ typed values in two other image containers
+The original decoded DMG and sparseimage HFS+ partitions independently opened by pinned libfshfs without mounting. Nine and 13 source rows respectively, data/resource fork, inline xattr and literal link digest. Distinct original partitions, not byte replicas of hfsplus.raw. The external readback corroborates partition semantics, not the outer DMG's mismatched logical CRC.

@@ -1,0 +1,2 @@
+# Independent actual two-partition HFS+ catalog proof
+Exact independent catalog/threads, direct fork and attribute leaf physical reference on the two original outer-container extractions. DMG and sparseimage have 9 and 13 exact rows respectively, distinct physical system-fork allocations, two private namespace rows each. All ordinary semantic values independently match external libfshfs. Reference/replay0.
