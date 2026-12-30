@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeFITSBinary4181
+    regression_test.go:22: actual binary tables=32 columns=260 fixed=1158 variableDescriptors=1326 selectedNonempty=1157 elapsedNS=57329234
+--- PASS: TestBacklogNativeFITSBinary4181 (0.08s)
+=== RUN   TestBacklogNativeFITSPhysical4179
+    physical_test.go:45: actual sources=43 HDUs=104 sourceBytes=14993280 selected=2832 oldPinnedConcurrent=256 elapsedNS=73334032
+--- PASS: TestBacklogNativeFITSPhysical4179 (0.12s)
+PASS
+ok  	command-line-arguments	0.207s

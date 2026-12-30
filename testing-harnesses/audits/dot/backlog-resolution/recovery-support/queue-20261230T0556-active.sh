@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -uo pipefail
+cd /tmp/zs-resume
+run(){ local n=$1;shift;test ! -f "studies/$n/out/qualification.exit"||return 0;for st in build panel producer-update race-build race;do if test -f "studies/$n/out/$st.exit" && test "$(cat "studies/$n/out/$st.exit")" != 0;then echo "Preserve explicit failed $n $st";return 0;fi;done;bash "$@" || echo "Candidate $n unfinished/failed; preserve evidence and continue";}
+run 4112 recovery-support/run-4112-native-fasta-wide-range-reference.sh
+run 4110 recovery-support/run-4110-after-4099-native-csi-bed.sh
+run 4113 recovery-support/run-4113-after-4099-native-tabix-buffer-reference.sh
+run 4114 recovery-support/run-4114-native-fasta-record-codec.sh
+run 4115 recovery-support/run-4115-after-4114-native-fasta-record-view.sh
+run 4116 recovery-support/run-4116-native-price-job-reference.sh
+run 4118 recovery-support/run-4118-after-4110-native-tabix-buffer.sh
+run 4119 recovery-support/run-4119-after-4115-native-fasta-file-view.sh
+run 4120 recovery-support/run-4120-after-4119-native-fasta-import.sh
+run 4129 recovery-support/run-4129-after-4119-native-fasta-import.sh
+run 4122 recovery-support/run-4122-after-4119-native-fai.sh
+run 4125 recovery-support/run-4125-after-4120-native-composite-tar.sh
+run 4126 recovery-support/run-4126-native-gzip-ir-reference.sh
+run 4127 recovery-support/run-4127-native-paced-compiled.sh
+run 4131 recovery-support/run-4131-after-4127-native-compiled-apply.sh
+run 4135 recovery-support/run-4135-after-4129-native-short-scale.sh
+run 4128 recovery-support/run-4128-after-4125-native-gzip-source.sh
+run 4130 recovery-support/run-4130-after-4128-native-gzip-ranges.sh
+run 4136 recovery-support/run-4136-after-4129-native-compact-layout.sh
+run 4138 recovery-support/run-4138-after-4129-native-shared-reader.sh
+run 4139 recovery-support/run-4139-after-4129-native-proof-buffers.sh
+run 4140 recovery-support/run-4140-after-4129-native-grouped-record-reference.sh
+run 4142 recovery-support/run-4142-native-exact-fastq-block.sh
+if test "$(cat studies/4142/out/qualification.exit 2>/dev/null)" = 0; then run 4143 recovery-support/run-4143-after-4142-native-fastq-file.sh; fi
+run 4149 recovery-support/run-4149-after-4138-native-generation-holdout.sh
+run 4148 recovery-support/run-4148-native-glb-accessors.sh
+run 4150 recovery-support/run-4150-after-4125-native-glb-family-reference.sh
+run 4152 recovery-support/run-4152-native-meshopt-index-sequence.sh
+run 4153 recovery-support/run-4153-native-meshopt-triangles.sh
+run 4156 recovery-support/run-4156-after-4128-native-gzip-ranges.sh
+run 4157 recovery-support/run-4157-after-4148-native-glb-sparse-scale.sh
+run 4154 recovery-support/run-4154-after-4136-native-grouped-fasta.sh
+run 4158 recovery-support/run-4158-native-meshopt-attributes.sh
+run 4160 recovery-support/run-4160-native-meshopt-attribute-recipe.sh
+run 4161 recovery-support/run-4161-native-meshopt-postfilters.sh
+if test "$(cat studies/4160/out/qualification.exit 2>/dev/null)" = 0; then run 4163 recovery-support/run-4163-after-4160-native-meshopt-recipe-view.sh; fi
+if test "$(cat studies/4156/out/qualification.exit 2>/dev/null)" = 0; then run 4164 recovery-support/run-4164-after-4156-native-gzip-narrow-source.sh; fi
+run 4166 recovery-support/run-4166-native-cbor-wire.sh
+if test "$(cat studies/4166/out/qualification.exit 2>/dev/null)" = 0; then run 4167 recovery-support/run-4167-after-4166-native-cbor-compact.sh; fi
+if test "$(cat studies/4166/out/qualification.exit 2>/dev/null)" = 0; then run 4168 recovery-support/run-4168-after-4166-native-cbor-roots.sh; fi
+run 4170 recovery-support/run-4170-after-4136-native-grouped-fasta.sh
+if test "$(cat studies/4168/out/qualification.exit 2>/dev/null)" = 0; then run 4169 recovery-support/run-4169-after-4168-native-cbor-root-depth.sh; fi
+run 4173 recovery-support/run-4173-after-4125-native-arrow-partition-reference.sh
+run 4174 recovery-support/run-4174-after-4125-native-composite-compact.sh
+run 4175 recovery-support/run-4175-after-4125-native-composite-family.sh
+if test "$(cat studies/4161/out/qualification.exit 2>/dev/null)" = 0; then run 4177 recovery-support/run-4177-after-4161-native-meshopt-quaternion-rounding.sh; fi
+run 4179 recovery-support/run-4179-native-fits-physical.sh
+if test "$(cat studies/4179/out/qualification.exit 2>/dev/null)" = 0; then run 4181 recovery-support/run-4181-after-4179-native-fits-binary.sh; fi
+run 4183 recovery-support/run-4183-native-fits-rice.sh

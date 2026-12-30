@@ -1,0 +1,385 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "45e3be93f965f68d7dca25ba6ef455f7e76ce9b068af4e963e794691d333bc56"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,373 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// CBORWireLimits bound one immutable RFC 8949 structural wire directory.
++// This is not a deterministic/canonical CBOR, DAG-CBOR or semantic tag
++// validator: nonpreferred forms and encoded map ordering remain exact.
++type CBORWireLimits struct {
++	SourceBytes, ItemBytes, ReadBytes int64
++	Items, Roots, Depth               int
++}
++type CBORWireItem struct {
++	Offset, Size, HeadBytes      int64
++	Major, Additional            byte
++	Argument                     uint64
++	Indefinite                   bool
++	Parent, Children, SubtreeEnd int
++}
++type CBORWireView struct {
++	mu     sync.RWMutex
++	tree   *FileTreeReader
++	source *FileTreeFileReader
++	items  []CBORWireItem
++	roots  []int
++	lim    CBORWireLimits
++	closed bool
++}
++type cborWireCursor struct {
++	r         *bufio.Reader
++	pos, size int64
++	scratch   []byte
++}
++
++func (c *cborWireCursor) read(b []byte) error {
++	if int64(len(b)) > c.size-c.pos {
++		return io.ErrUnexpectedEOF
++	}
++	n, e := io.ReadFull(c.r, b)
++	c.pos += int64(n)
++	return e
++}
++func (c *cborWireCursor) byte() (byte, error) { var b [1]byte; e := c.read(b[:]); return b[0], e }
++func (c *cborWireCursor) head() (major, ai byte, arg uint64, err error) {
++	h, e := c.byte()
++	if e != nil {
++		return 0, 0, 0, e
++	}
++	major, ai = h>>5, h&31
++	if ai < 24 {
++		return major, ai, uint64(ai), nil
++	}
++	if ai > 27 {
++		if ai == 31 {
++			return major, ai, 0, nil
++		}
++		return 0, 0, 0, fmt.Errorf("CBOR wire: reserved argument")
++	}
++	var b [8]byte
++	n := 1 << uint(ai-24)
++	if e = c.read(b[:n]); e != nil {
++		return 0, 0, 0, e
++	}
++	for _, v := range b[:n] {
++		arg = arg<<8 | uint64(v)
++	}
++	if major == 7 && ai == 24 && arg < 32 {
++		return 0, 0, 0, fmt.Errorf("CBOR wire: invalid simple value")
++	}
++	return
++}
++func (c *cborWireCursor) payload(ctx context.Context, n uint64, text bool) error {
++	if n > uint64(c.size-c.pos) {
++		return io.ErrUnexpectedEOF
++	}
++	if c.scratch == nil {
++		c.scratch = make([]byte, 32768+3)
++	}
++	carry := 0
++	for n > 0 {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		take := int(min(n, 32768))
++		p := c.scratch[carry : carry+take]
++		if e := c.read(p); e != nil {
++			return e
++		}
++		n -= uint64(take)
++		if !text {
++			continue
++		}
++		b := c.scratch[:carry+take]
++		i := 0
++		for i < len(b) {
++			if !utf8.FullRune(b[i:]) {
++				break
++			}
++			r, k := utf8.DecodeRune(b[i:])
++			if r == utf8.RuneError && k == 1 {
++				return fmt.Errorf("CBOR wire: invalid UTF-8")
++			}
++			i += k
++		}
++		carry = copy(c.scratch, b[i:])
++		if carry > 3 {
++			return fmt.Errorf("CBOR wire: UTF-8 extent")
++		}
++	}
++	if text && carry != 0 {
++		return fmt.Errorf("CBOR wire: truncated UTF-8")
++	}
++	return nil
++}
++
++type cborWireFrame struct {
++	index      int
++	remain     uint64
++	indefinite bool
++}
++
++// FileTreeOpenCBORWire builds a preorder directory from the exact immutable
++// original RFC 8742 sequence, or enforces exactly one item when single=true.
++// No input value, floating bit pattern, tag or map-key encoding is rewritten.
++func (s *Store) FileTreeOpenCBORWire(ctx context.Context, id string, gen uint64, path string, root, sourceSHA [32]byte, size int64, single bool, l CBORWireLimits) (v *CBORWireView, err error) {
++	fail := func(msg string) (*CBORWireView, error) { return nil, fmt.Errorf("CBOR wire: %s", msg) }
++	if gen == 0 || root == ([32]byte{}) || sourceSHA == ([32]byte{}) || size < 0 || size > l.SourceBytes || l.SourceBytes < 0 || l.ItemBytes <= 0 || l.ReadBytes <= 0 || l.ReadBytes > int64(math.MaxInt) || l.Items < 0 || l.Roots < 0 || l.Depth < 0 {
++		return fail("identity or bounds")
++	}
++	rd, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	defer func() {
++		if err != nil {
++			rd.Close()
++		}
++	}()
++	if rd.root.Commitment() != root {
++		return fail("root identity")
++	}
++	f, e := rd.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if f.Info.Size != size {
++		return fail("source extent")
++	}
++	h := sha256.New()
++	c := cborWireCursor{r: bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(f, 0, size), h), 65536), size: size}
++	view := &CBORWireView{tree: rd, source: f, lim: l}
++	var stack []cborWireFrame
++	finish := func(i int) error {
++		q := &view.items[i]
++		q.Size = c.pos - q.Offset
++		q.SubtreeEnd = len(view.items)
++		if q.Size <= 0 || q.Size > l.ItemBytes {
++			return fmt.Errorf("CBOR wire: item byte bound")
++		}
++		return nil
++	}
++	for {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		if len(stack) > 0 {
++			if c.pos-view.items[stack[0].index].Offset > l.ItemBytes {
++				return fail("container byte bound")
++			}
++			top := &stack[len(stack)-1]
++			q := &view.items[top.index]
++			if top.indefinite {
++				p, e := c.r.Peek(1)
++				if e != nil {
++					return nil, e
++				}
++				if p[0] == 0xff {
++					if q.Major == 5 && q.Children%2 != 0 {
++						return fail("map missing value")
++					}
++					if _, e = c.byte(); e != nil {
++						return nil, e
++					}
++					if e = finish(top.index); e != nil {
++						return nil, e
++					}
++					stack = stack[:len(stack)-1]
++					continue
++				}
++			} else if top.remain == 0 {
++				if e = finish(top.index); e != nil {
++					return nil, e
++				}
++				stack = stack[:len(stack)-1]
++				continue
++			}
++		} else if c.pos == size {
++			break
++		}
++		if c.pos >= size || len(view.items) >= l.Items || len(stack) > l.Depth {
++			return fail("item/depth or source extent")
++		}
++		start := c.pos
++		major, ai, arg, e := c.head()
++		if e != nil {
++			return nil, e
++		}
++		indefinite := ai == 31
++		if indefinite && (major < 2 || major > 5) {
++			return fail("unexpected break/indefinite argument")
++		}
++		parent := -1
++		if len(stack) > 0 {
++			top := &stack[len(stack)-1]
++			parent = top.index
++			q := &view.items[parent]
++			if q.Indefinite && (q.Major == 2 || q.Major == 3) && (major != q.Major || indefinite) {
++				return fail("indefinite string chunk")
++			}
++			if !top.indefinite {
++				top.remain--
++			}
++			q.Children++
++		} else {
++			if len(view.roots) >= l.Roots || single && len(view.roots) > 0 {
++				return fail("root count or sequence tail")
++			}
++			view.roots = append(view.roots, len(view.items))
++		}
++		i := len(view.items)
++		view.items = append(view.items, CBORWireItem{Offset: start, HeadBytes: c.pos - start, Major: major, Additional: ai, Argument: arg, Indefinite: indefinite, Parent: parent})
++		switch major {
++		case 0, 1, 7:
++			if e = finish(i); e != nil {
++				return nil, e
++			}
++		case 2, 3:
++			if indefinite {
++				stack = append(stack, cborWireFrame{index: i, indefinite: true})
++				continue
++			}
++			if view.items[i].HeadBytes > l.ItemBytes || arg > uint64(l.ItemBytes-view.items[i].HeadBytes) {
++				return fail("string byte bound")
++			}
++			if e = c.payload(ctx, arg, major == 3); e != nil {
++				return nil, e
++			}
++			if e = finish(i); e != nil {
++				return nil, e
++			}
++		case 4, 5, 6:
++			remaining := arg
++			if major == 6 {
++				remaining = 1
++			}
++			if !indefinite {
++				if major == 5 {
++					if remaining > uint64(l.Items-len(view.items))/2 {
++						return fail("map child bound")
++					}
++					remaining *= 2
++				}
++				if remaining > uint64(l.Items-len(view.items)) || remaining > uint64(size-c.pos) {
++					return fail("child count bound")
++				}
++			}
++			stack = append(stack, cborWireFrame{i, remaining, indefinite})
++		}
++	}
++	if single && len(view.roots) != 1 {
++		return fail("single item required")
++	}
++	if !bytes.Equal(h.Sum(nil), sourceSHA[:]) {
++		return fail("complete source identity")
++	}
++	return view, nil
++}
++func (v *CBORWireView) Items() int { return len(v.items) }
++func (v *CBORWireView) Roots() int { return len(v.roots) }
++func (v *CBORWireView) Root(i int) (int, error) {
++	if i < 0 || i >= len(v.roots) {
++		return 0, fmt.Errorf("CBOR wire: root index")
++	}
++	return v.roots[i], nil
++}
++func (v *CBORWireView) Info(i int) (CBORWireItem, error) {
++	if i < 0 || i >= len(v.items) {
++		return CBORWireItem{}, fmt.Errorf("CBOR wire: item index")
++	}
++	return v.items[i], nil
++}
++func (v *CBORWireView) Child(i, ordinal int) (int, error) {
++	if i < 0 || i >= len(v.items) || ordinal < 0 || ordinal >= v.items[i].Children {
++		return 0, fmt.Errorf("CBOR wire: child index")
++	}
++	j := i + 1
++	for k := 0; k < ordinal; k++ {
++		j = v.items[j].SubtreeEnd
++	}
++	return j, nil
++}
++func (v *CBORWireView) read(ctx context.Context, i int, off, n int64) ([]byte, error) {
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	if v.closed || i < 0 || i >= len(v.items) || off < 0 || n < 0 || n > v.lim.ReadBytes {
++		return nil, fmt.Errorf("CBOR wire: selection bounds")
++	}
++	q := v.items[i]
++	if off > q.Size || n > q.Size-off {
++		return nil, fmt.Errorf("CBOR wire: item extent")
++	}
++	b := make([]byte, int(n))
++	k, e := v.source.ReadAt(b, q.Offset+off)
++	if k != len(b) || e != nil && e != io.EOF {
++		return nil, fmt.Errorf("CBOR wire: selected read")
++	}
++	return b, nil
++}
++func (v *CBORWireView) ReadItemRange(ctx context.Context, i int, off, n int64) ([]byte, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	return v.read(ctx, i, off, n)
++}
++func (v *CBORWireView) ReadItem(ctx context.Context, i int) ([]byte, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if i < 0 || i >= len(v.items) {
++		return nil, fmt.Errorf("CBOR wire: item index")
++	}
++	return v.read(ctx, i, 0, v.items[i].Size)
++}
++
++// FindEncodedMapKey returns every matching value item by raw encoded key
++// equality. It intentionally does not collapse semantic duplicate keys or
++// equate alternative nonpreferred encodings.
++func (v *CBORWireView) FindEncodedMapKey(ctx context.Context, i int, key []byte, maxMatches int) ([]int, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed || i < 0 || i >= len(v.items) || v.items[i].Major != 5 || len(key) == 0 || int64(len(key)) > v.lim.ReadBytes || maxMatches < 0 {
++		return nil, fmt.Errorf("CBOR wire: map selection")
++	}
++	var out []int
++	for j := i + 1; j < v.items[i].SubtreeEnd; {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		k := v.items[j]
++		value := k.SubtreeEnd
++		if k.Size == int64(len(key)) {
++			b, e := v.read(ctx, j, 0, k.Size)
++			if e != nil {
++				return nil, e
++			}
++			if bytes.Equal(b, key) {
++				if len(out) >= maxMatches {
++					return nil, fmt.Errorf("CBOR wire: matches bound")
++				}
++				out = append(out, value)
++			}
++		}
++		j = v.items[value].SubtreeEnd
++	}
++	return out, nil
++}
++func (v *CBORWireView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	return v.tree.Close()
++}
