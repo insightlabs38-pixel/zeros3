@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "baff9d896c8a9f8c3d4b93671bc66d05b3a11ec27e5395c9090820f566789a41"
++const rgProducerSource = "7269a698c0080d716d790a7ff25cea6f493238ef832307b41c057f6c531bb480"
+ 
+ // END rgProducerSource
+ 
+@@ -342303,7 +342303,7 @@
+ // JPEG2000PacketSpan is a physical packet framed by declared SOP/EPH
+ // markers. Packet layer/resolution/codeblock semantics are not inferred.
+ type JPEG2000PacketSpan struct{ Seq int; Offset,Length,HeaderOffset,HeaderBytes,BodyOffset,BodyBytes int64; SHA,HeaderSHA,BodySHA [32]byte }
+-type JPEG2000PacketDirectory struct{ view *JPEG2000PhysicalView; packets []JPEG2000PacketSpan }
++type JPEG2000PacketDirectory struct{ view *JPEG2000PhysicalView; part int; packets []JPEG2000PacketSpan }
+ // PacketDirectory streams one exact physical tile-part payload, requiring
+ // explicitly declared SOP and EPH and no packed/overridden header grammar.
+ // Marker boundaries, order and original body identity must all agree.
+@@ -342326,7 +342326,7 @@
+    if _,e:=consume(1,packet,part);e!=nil{return e}
+   };if required{return fmt.Errorf("J2K packet: missing marker")};return nil
+  }
+- out:=&JPEG2000PacketDirectory{view:v};seq:=0
++ out:=&JPEG2000PacketDirectory{view:v,part:part};seq:=0
+  for at<end{
+   if len(out.packets)>=maxPackets{return fail("packet budget")};q:=JPEG2000PacketSpan{Seq:seq&65535,Offset:at};ph,hh,bh:=sha256.New(),sha256.New(),sha256.New()
+   a,e:=consume(6,ph);if e!=nil{return nil,e};if binary.BigEndian.Uint16(a[:2])!=0xff91||binary.BigEndian.Uint16(a[2:4])!=4||int(binary.BigEndian.Uint16(a[4:6]))!=q.Seq{return fail("SOP sequence")}
+@@ -342348,3 +342348,58 @@
+  for at:=int64(0);at<size;{k:=min(size-at,int64(len(buf)));b:=buf[:int(k)];if e:=j2kPhysicalRead(ctx,v.source,b,start+at);e!=nil{return nil,e};h.Write(b);lo,hi:=max(at,off),min(at+k,off+n);if lo<hi{copy(out[lo-off:hi-off],b[lo-at:hi-at])};at+=k}
+  if j2kPhysicalDigest(h)!=digest{return fail("packet identity")};return out,nil
+ }
++
++// JPEG2000ReducedTile is a valid raw reduced-resolution derivative. Packet
++// bytes above the requested resolution are replaced with legal empty packets.
++// The raw source tile coordinate/crop remains explicit; optional normalization
++// translates by a complete transform period, not an arbitrary phase change.
++type JPEG2000ReducedTile struct{ Bytes []byte; X,Y,Width,Height int64; Reduction,Retained int; VerifiedSourceBytes int64; Normalized bool }
++// ReducedTile uses the authenticated declared packet directory to read only
++// the low-resolution packet prefix and original main/tile headers. It does
++// not entropy-decode pixels. Only the independently qualified simple packet
++// geometry (one layer, one component, one default precinct, LRCP/RPCL,
++// one tile part, aligned tile phase) is interpreted.
++func(d *JPEG2000PacketDirectory) ReducedTile(ctx context.Context,reduce int,normalize bool,maxOutput,maxRead int64)(JPEG2000ReducedTile,error){
++ fail:=func(s string)(JPEG2000ReducedTile,error){return JPEG2000ReducedTile{},fmt.Errorf("J2K reduced tile: %s",s)}
++ if e:=ctx.Err();e!=nil{return JPEG2000ReducedTile{},e}
++ v:=d.view;v.mu.RLock();defer v.mu.RUnlock();if v.closed||maxOutput<0||maxRead<0{return fail("closed or budget")}
++ stream:=v.stream;g,c:=stream.Size,stream.Coding
++ if reduce<1||reduce>c.Decomposition||c.Decomposition>30||c.Layers!=1||c.MCT!=0||c.Style&1!=0||c.Style&6!=6||(c.Progression!=0&&c.Progression!=2)||len(g.Components)!=1||g.Components[0].XSub!=1||g.Components[0].YSub!=1||d.part<0||d.part>=len(stream.Parts){return fail("unqualified packet geometry")}
++ p:=stream.Parts[d.part];if p.Part!=0||(p.Total!=0&&p.Total!=1)||len(p.Markers)!=0{return fail("unqualified tile part")}
++ for i,r:=range stream.Parts{if i!=d.part&&r.Tile==p.Tile{return fail("multiple tile parts")}}
++ for _,m:=range stream.Main{switch m.Marker{case 0x51,0x52,0x5c,0x64:default:return fail("unqualified main marker")}}
++ tx,ty:=int64(p.Tile)%g.Grid[0],int64(p.Tile)/g.Grid[0];cx,cy:=g.TileXOrigin+tx*g.TileWidth,g.TileYOrigin+ty*g.TileHeight
++ x,y:=max(cx,g.XOrigin),max(cy,g.YOrigin);X,Y:=min(cx+g.TileWidth,g.XSize),min(cy+g.TileHeight,g.YSize)
++ period:=int64(1)<<uint(c.Decomposition);if X<=x||Y<=y||x%period!=0||y%period!=0||normalize&&(cx!=x||cy!=y){return fail("unqualified tile phase")}
++ ceil:=func(x,k int64)int64{return x/k+int64(boolToJ2KInt(x%k!=0))}
++ resolutions:=make([]int,0,c.Decomposition+1)
++ for level:=0;level<=c.Decomposition;level++{
++  step:=int64(1)<<uint(c.Decomposition-level);x0,x1:=ceil(x,step),ceil(X,step);y0,y1:=ceil(y,step),ceil(Y,step)
++  if x1>x0&&y1>y0{if (x1-1)/32768!=x0/32768||(y1-1)/32768!=y0/32768{return fail("multiple precincts")};resolutions=append(resolutions,level)}
++ }
++ if len(resolutions)!=len(d.packets){return fail("packet count vs resolution geometry")}
++ mainBytes:=stream.Parts[0].Offset-stream.Offset;headBytes:=p.HeaderBytes
++ if mainBytes<=0||headBytes<14||mainBytes>v.lim.VerifyBytes||headBytes>v.lim.VerifyBytes||mainBytes>maxOutput-2||headBytes>maxOutput-2-mainBytes||mainBytes>maxRead||headBytes>maxRead-mainBytes{return fail("header budget")}
++ total:=mainBytes+headBytes+2;read:=mainBytes+headBytes;retained:=0;cut:=c.Decomposition-reduce
++ for i,q:=range d.packets{
++  n:=int64(9)
++  if resolutions[i]<=cut{n=q.Length;if n>v.lim.VerifyBytes||n>maxRead-read{return fail("packet read budget")};read+=n;retained++}
++  if n>maxOutput-total{return fail("output budget")};total+=n
++ }
++ if total>int64(math.MaxInt)||total-mainBytes-2>math.MaxUint32{return fail("derived extent")}
++ out:=JPEG2000ReducedTile{Bytes:make([]byte,int(total)),X:x-g.XOrigin,Y:y-g.YOrigin,Width:X-x,Height:Y-y,Reduction:reduce,Retained:retained,VerifiedSourceBytes:read,Normalized:normalize}
++ mh:=out.Bytes[:mainBytes];if e:=j2kPhysicalRead(ctx,v.source,mh,stream.Offset);e!=nil{return JPEG2000ReducedTile{},e};if sha256.Sum256(mh)!=stream.MainSHA{return fail("main header identity")}
++ th:=out.Bytes[mainBytes:mainBytes+headBytes];if e:=j2kPhysicalRead(ctx,v.source,th,p.Offset);e!=nil{return JPEG2000ReducedTile{},e};if sha256.Sum256(th)!=p.HeaderSHA{return fail("tile header identity")}
++ start:=stream.Main[0].Offset-stream.Offset+6;if start<0||start+32>mainBytes{return fail("SIZ extent")}
++ dx,dy:=int64(0),int64(0);if normalize{dx,dy=x,y}
++ for i,n:=range []int64{X-dx,Y-dy,x-dx,y-dy,g.TileWidth,g.TileHeight,cx-dx,cy-dy}{if n<0||n>math.MaxUint32{return fail("normalized geometry")};binary.BigEndian.PutUint32(mh[start+4*int64(i):],uint32(n))}
++ binary.BigEndian.PutUint16(th[4:6],0);binary.BigEndian.PutUint32(th[6:10],uint32(total-mainBytes-2))
++ at:=mainBytes+headBytes
++ for i,q:=range d.packets{
++  if resolutions[i]<=cut{z:=out.Bytes[at:at+q.Length];if e:=j2kPhysicalRead(ctx,v.source,z,q.Offset);e!=nil{return JPEG2000ReducedTile{},e};if sha256.Sum256(z)!=q.SHA{return fail("selected packet identity")};at+=q.Length}else{
++   z:=out.Bytes[at:at+9];binary.BigEndian.PutUint16(z[:2],0xff91);binary.BigEndian.PutUint16(z[2:4],4);binary.BigEndian.PutUint16(z[4:6],uint16(q.Seq));z[6]=0;binary.BigEndian.PutUint16(z[7:9],0xff92);at+=9
++  }
++ }
++ if at+2!=total{return fail("derived coverage")};binary.BigEndian.PutUint16(out.Bytes[at:],0xffd9);return out,nil
++}
++func boolToJ2KInt(b bool)int{if b{return 1};return 0}

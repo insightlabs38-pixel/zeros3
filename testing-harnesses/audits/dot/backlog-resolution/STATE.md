@@ -7095,3 +7095,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Queue2316 calls the narrow4467 resource-only retry wrapper directly, rather than generic run() that intentionally refuses any explicit failed stage; wrapper itself verifies exact compiler-killed receipt and all success prefix gates before archiving and retrying. Clinical test failures remain refused. Current 40 eligible plus97 dependency-waiting pending references after excluding three superseded fixture failures.
 
 - Verified staging2310 828ebe60fd54909c18372533ad1920dba988f423 14/14 identical,979 accepted. Recovery automation updated actual23:06, next scheduled00:04 UTC. Local4467 exact failed-resource retry prefix and queue2316 to next publish.
+
+- Before starting any original-label pass, search numeric alias forms (MA64-03, MA64-IDEA-03, MA64 plus native symbol), prior IDEAS/STATE dispositions and historical study receipt, not merely exact heading text. A prior held experiment needs materially distinct mechanism or new evidence to reopen; accepted independent patch remains a single slot until eventual integration.
+
+- Actual UTC23:08: #980 native4438 exact4436-only all0, 117 reduced derivative wire/external images, exact dependency replay. Exact final-hash census caught typo in #979 ledger; corrected only text to exact final from its qualified replay, code/patch unchanged. Next publish both.
+
+- Exact local qualified-final census found #979 typo and #980 just finished; now zero unmatched qualified source hashes across actual local marker+candidate+final receipts.
