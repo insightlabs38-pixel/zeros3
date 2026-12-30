@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a1feb298a6bfa1dac4911193ea7847e0ebcdb51230d0e667f40d757b52044898"
++const rgProducerSource = "dbbbda1240033ccefd9bd866717d37ccbb562f17cd5e605c2a452a87abbe7c66"
+ 
+ // END rgProducerSource
+ 
+@@ -342299,10 +342299,10 @@
+ func gribComplexPageLayout(ctx context.Context,descriptor []byte,p GRIBComplexPacking,wireSHA [32]byte,wireBytes int64,pageGroups,maxGroups,maxPages int)(*GRIBComplexPageDirectory,error){
+  fail:=func(s string)(*GRIBComplexPageDirectory,error){return nil,fmt.Errorf("GRIB group pages: %s",s)}
+  if e:=ctx.Err();e!=nil{return nil,e}
+- if p.Order!=0||pageGroups<=0||maxPages<=0||p.Groups<=0||p.Groups>maxGroups||1+(p.Groups-1)/pageGroups>maxPages||1+(p.Groups-1)/pageGroups>(math.MaxInt-124)/32||wireBytes<0||wireBytes>math.MaxInt64/8||int64(len(descriptor))>wireBytes||wireSHA==([32]byte{}){return fail("packing, extent, or page budget")}
++ if pageGroups<=0||maxPages<=0||p.Groups<=0||p.Groups>maxGroups||1+(p.Groups-1)/pageGroups>maxPages||1+(p.Groups-1)/pageGroups>(math.MaxInt-124)/32||wireBytes<0||wireBytes>math.MaxInt64/8||int64(len(descriptor))>wireBytes||wireSHA==([32]byte{}){return fail("packing, extent, or page budget")}
+  groups,_,_,end,e:=gribComplexPlan(ctx,descriptor,p,maxGroups);if e!=nil{return nil,e};if end!=int64(len(descriptor)){return fail("descriptor extent")}
+  d:=&GRIBComplexPageDirectory{p:p,descriptor:append([]byte(nil),descriptor...),rawWireSHA:wireSHA,descriptorSHA:sha256.Sum256(descriptor),packingSHA:gribComplexPackingIdentity(p),wireBytes:wireBytes,pageGroups:pageGroups}
+- align:=func(x int64)int64{return (x+7)&^7};d.widthBase=align(int64(p.Groups)*int64(p.RefBits));d.lengthBase=align(d.widthBase+int64(p.Groups)*int64(p.WidthBits))
++ align:=func(x int64)int64{return (x+7)&^7};d.refBase=int64((p.Order+1)*p.Extra)*8;d.widthBase=align(d.refBase+int64(p.Groups)*int64(p.RefBits));d.lengthBase=align(d.widthBase+int64(p.Groups)*int64(p.WidthBits))
+  bit,point:=end*8,int64(0)
+  for i,g:=range groups{
+   if i&4095==0{if e:=ctx.Err();e!=nil{return nil,e}}
+@@ -342335,7 +342335,7 @@
+ func OpenGRIBComplexPageDirectory(ctx context.Context,descriptor,serialized []byte,p GRIBComplexPacking,expectedWire,expectedDirectory [32]byte,maxGroups,maxPages int,maxWire,maxDescriptor,maxDirectory int64)(*GRIBComplexPageDirectory,error){
+  fail:=func(s string)(*GRIBComplexPageDirectory,error){return nil,fmt.Errorf("GRIB group pages: %s",s)}
+  if e:=ctx.Err();e!=nil{return nil,e}
+- if len(serialized)<124||(len(serialized)-124)%32!=0||int64(len(serialized))>maxDirectory||int64(len(descriptor))>maxDescriptor||expectedDirectory==([32]byte{})||expectedWire==([32]byte{})||sha256.Sum256(serialized)!=expectedDirectory||string(serialized[:4])!="GCP2"{return fail("directory proof or extent")}
++ if p.Order!=0||len(serialized)<124||(len(serialized)-124)%32!=0||int64(len(serialized))>maxDirectory||int64(len(descriptor))>maxDescriptor||expectedDirectory==([32]byte{})||expectedWire==([32]byte{})||sha256.Sum256(serialized)!=expectedDirectory||string(serialized[:4])!="GCP2"{return fail("directory proof or extent")}
+  var wh,dh,ph [32]byte;copy(wh[:],serialized[4:36]);copy(dh[:],serialized[36:68]);copy(ph[:],serialized[68:100])
+  if wh!=expectedWire||dh!=sha256.Sum256(descriptor)||ph!=gribComplexPackingIdentity(p){return fail("descriptor or packing identity")}
+  wb,g,pg:=binary.BigEndian.Uint64(serialized[100:108]),binary.BigEndian.Uint64(serialized[108:116]),binary.BigEndian.Uint64(serialized[116:124])
+@@ -342382,3 +342382,79 @@
+ func gribPhysicalPageRead(ctx context.Context,src io.ReaderAt,p []byte,off int64)error{
+  if e:=ctx.Err();e!=nil{return e};if len(p)==0{return nil};n,e:=src.ReadAt(p,off);if n!=len(p){return io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return e};return nil
+ }
++
++// GRIBSpatialPageDirectory authenticates independent group pages plus their
++// recurrence starting state. A trusted whole-directory digest is required
++// for reopening; an unchecked self-consistent checkpoint is not sufficient.
++type gribSpatialState struct{ seen uint64; prev,last uint32 }
++type GRIBSpatialPageDirectory struct{base *GRIBComplexPageDirectory; states []gribSpatialState; first []uint32; minimum int64}
++func gribSpatialStep(r *gribComplexBits,g gribComplexGroup,p GRIBComplexPacking,state *gribSpatialState,first []uint32,minimum int64)(uint32,byte,float64,error){
++ x,e:=r.read(int(g.width));if e!=nil{return 0,0,0,e}
++ m:=byte(0);if p.MissingMode>0{mark,width:=x,g.width;if width==0{mark,width=g.ref,uint64(p.RefBits)};top:=(uint64(1)<<uint(width))-1;if mark==top{m=1}else if p.MissingMode==2&&width>0&&mark==top-1{m=2}}
++ if m!=0{return 0,m,p.MissingValue,nil}
++ stored:=int64(g.ref+x);var c int64
++ if state.seen<uint64(p.Order){c=int64(first[state.seen])}else if p.Order==1{c=stored+minimum+int64(state.last)}else{c=stored+minimum+2*int64(state.last)-int64(state.prev)}
++ if c<0||c>math.MaxUint32{return 0,0,0,fmt.Errorf("GRIB spatial pages: code extent")}
++ out:=uint32(c);v:=gribComplexScaled(out,p);if math.IsNaN(v)||math.IsInf(v,0){return 0,0,0,fmt.Errorf("GRIB spatial pages: nonfinite value")}
++ state.prev,state.last=state.last,out;state.seen++;return out,0,v,nil
++}
++// BuildGRIBSpatialPageDirectory validates the complete original wire and
++// semantic code/missing/value proofs in one streamed recurrence to establish
++// states. Caller explicitly bounds full proof points and metadata.
++func BuildGRIBSpatialPageDirectory(ctx context.Context,wire []byte,p GRIBComplexPacking,wireSHA,codesSHA,maskSHA,valuesSHA [32]byte,pageGroups,maxGroups,maxPages int,maxWire,maxDescriptor,maxProofPoints int64)(*GRIBSpatialPageDirectory,error){
++ fail:=func(s string)(*GRIBSpatialPageDirectory,error){return nil,fmt.Errorf("GRIB spatial pages: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if p.Order<1||p.Order>2||p.Count<0||p.Count>maxProofPoints||int64(len(wire))>maxWire||wireSHA==([32]byte{})||codesSHA==([32]byte{})||maskSHA==([32]byte{})||valuesSHA==([32]byte{})||sha256.Sum256(wire)!=wireSHA{return fail("source or proof budget")}
++ gs,first,minimum,offset,e:=gribComplexPlan(ctx,wire,p,maxGroups);if e!=nil{return nil,e};if offset>maxDescriptor{return fail("descriptor budget")}
++ d,e:=gribComplexPageLayout(ctx,wire[:offset],p,wireSHA,int64(len(wire)),pageGroups,maxGroups,maxPages);if e!=nil{return nil,e}
++ if len(d.pages)>(math.MaxInt-124)/48{return fail("directory extent")}
++ out:=&GRIBSpatialPageDirectory{base:d,states:make([]gribSpatialState,len(d.pages)),first:first,minimum:minimum}
++ r:=gribComplexBits{b:wire,at:offset*8};state:=gribSpatialState{};ch,mh,vh:=sha256.New(),sha256.New(),sha256.New();var tmp [8]byte;var at int64
++ for i,g:=range gs{
++  if i%pageGroups==0{j:=i/pageGroups;out.states[j]=state;q:=&d.pages[j];q.digest=sha256.Sum256(wire[q.lo:q.hi])}
++  for j:=uint64(0);j<g.length;j++{
++   if at&4095==0{if e:=ctx.Err();e!=nil{return nil,e}}
++   c,m,v,e:=gribSpatialStep(&r,g,p,&state,first,minimum);if e!=nil{return nil,e};binary.BigEndian.PutUint32(tmp[:4],c);ch.Write(tmp[:4]);tmp[0]=m;mh.Write(tmp[:1]);binary.BigEndian.PutUint64(tmp[:],math.Float64bits(v));vh.Write(tmp[:]);at++
++  }
++ }
++ if at!=p.Count||state.seen<uint64(p.Order){return fail("field coverage")};if e:=r.align();e!=nil{return nil,e};if r.at!=int64(len(wire))*8{return fail("wire extent")}
++ var a,b,c [32]byte;copy(a[:],ch.Sum(nil));copy(b[:],mh.Sum(nil));copy(c[:],vh.Sum(nil));if a!=codesSHA||b!=maskSHA||c!=valuesSHA{return fail("semantic proof")};return out,nil
++}
++func(d *GRIBSpatialPageDirectory) MarshalBinary()[]byte{
++ b:=d.base;out:=make([]byte,124+48*len(b.pages));copy(out,"GCS1");copy(out[4:36],b.rawWireSHA[:]);copy(out[36:68],b.descriptorSHA[:]);copy(out[68:100],b.packingSHA[:]);binary.BigEndian.PutUint64(out[100:108],uint64(b.wireBytes));binary.BigEndian.PutUint64(out[108:116],uint64(b.p.Groups));binary.BigEndian.PutUint64(out[116:124],uint64(b.pageGroups))
++ for i,p:=range b.pages{off:=124+48*i;q:=d.states[i];binary.BigEndian.PutUint64(out[off:off+8],q.seen);binary.BigEndian.PutUint32(out[off+8:off+12],q.prev);binary.BigEndian.PutUint32(out[off+12:off+16],q.last);copy(out[off+16:off+48],p.digest[:])};return out
++}
++func OpenGRIBSpatialPageDirectory(ctx context.Context,descriptor,serialized []byte,p GRIBComplexPacking,expectedWire,expectedDirectory [32]byte,maxGroups,maxPages int,maxWire,maxDescriptor,maxDirectory int64)(*GRIBSpatialPageDirectory,error){
++ fail:=func(s string)(*GRIBSpatialPageDirectory,error){return nil,fmt.Errorf("GRIB spatial pages: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if p.Order<1||p.Order>2||len(serialized)<124||(len(serialized)-124)%48!=0||int64(len(serialized))>maxDirectory||int64(len(descriptor))>maxDescriptor||expectedDirectory==([32]byte{})||expectedWire==([32]byte{})||sha256.Sum256(serialized)!=expectedDirectory||string(serialized[:4])!="GCS1"{return fail("directory proof or extent")}
++ var wh,dh,ph [32]byte;copy(wh[:],serialized[4:36]);copy(dh[:],serialized[36:68]);copy(ph[:],serialized[68:100]);if wh!=expectedWire||dh!=sha256.Sum256(descriptor)||ph!=gribComplexPackingIdentity(p){return fail("descriptor or packing identity")}
++ wb,g,pg:=binary.BigEndian.Uint64(serialized[100:108]),binary.BigEndian.Uint64(serialized[108:116]),binary.BigEndian.Uint64(serialized[116:124]);if wb>math.MaxInt64||int64(wb)>maxWire||p.Groups<=0||g!=uint64(p.Groups)||pg==0||pg>uint64(math.MaxInt){return fail("directory geometry")}
++ _,first,minimum,end,e:=gribComplexPlan(ctx,descriptor,p,maxGroups);if e!=nil{return nil,e};if end!=int64(len(descriptor)){return fail("descriptor extent")}
++ d,e:=gribComplexPageLayout(ctx,descriptor,p,expectedWire,int64(wb),int(pg),maxGroups,maxPages);if e!=nil{return nil,e};if (len(serialized)-124)/48!=len(d.pages){return fail("page count")}
++ out:=&GRIBSpatialPageDirectory{base:d,states:make([]gribSpatialState,len(d.pages)),first:first,minimum:minimum}
++ var lastSeen uint64
++ for i,q:=range d.pages{off:=124+48*i;s:=gribSpatialState{seen:binary.BigEndian.Uint64(serialized[off:off+8]),prev:binary.BigEndian.Uint32(serialized[off+8:off+12]),last:binary.BigEndian.Uint32(serialized[off+12:off+16])}
++  if s.seen<uint64(lastSeen)||s.seen>uint64(q.point)||s.seen==0&&(s.prev!=0||s.last!=0)||s.seen==1&&s.prev!=0||i==0&&s.seen!=0{return fail("checkpoint state")};lastSeen=s.seen;out.states[i]=s;copy(d.pages[i].digest[:],serialized[off+16:off+48])
++ };return out,nil
++}
++// ReadRange returns selected points after verifying each covered page and
++// advancing its trusted recurrence checkpoint, with separate bounds for
++// verified payload bytes, decoded recurrence points and returned storage.
++func(d *GRIBSpatialPageDirectory) ReadRange(ctx context.Context,src io.ReaderAt,off,count,maxRead,maxWork,maxOutput int64)(GRIBComplexValues,int64,int64,error){
++ fail:=func(s string)(GRIBComplexValues,int64,int64,error){return GRIBComplexValues{},0,0,fmt.Errorf("GRIB spatial pages: %s",s)}
++ if e:=ctx.Err();e!=nil{return GRIBComplexValues{},0,0,e};b:=d.base
++ if src==nil||off<0||count<0||off>b.p.Count||count>b.p.Count-off||maxRead<0||maxWork<0||maxOutput<0||count>maxOutput/13||count>int64(math.MaxInt/13){return fail("range or budget")}
++ if count==0{return GRIBComplexValues{Codes:[]uint32{},Missing:[]byte{},Values:[]float64{}},0,0,nil}
++ end:=off+count;first:=sort.Search(len(b.pages),func(i int)bool{return b.pages[i].endPoint>off});last:=sort.Search(len(b.pages),func(i int)bool{return b.pages[i].point>=end})
++ var volume,plannedWork int64
++ for _,q:=range b.pages[first:last]{n:=q.hi-q.lo;if n>maxRead-volume||n>int64(math.MaxInt){return fail("read budget")};volume+=n;pt:=q.point
++  for i:=q.first;i<q.last&&pt<end;i++{g,e:=b.group(i);if e!=nil{return GRIBComplexValues{},0,0,e};if int64(g.length)>maxWork-plannedWork{return fail("recurrence budget")};plannedWork+=int64(g.length);pt+=int64(g.length)}
++ }
++ out:=GRIBComplexValues{Codes:make([]uint32,int(count)),Missing:make([]byte,int(count)),Values:make([]float64,int(count))};var buf []byte;var work,covered int64
++ for j:=first;j<last;j++{q:=b.pages[j];n:=int(q.hi-q.lo);if cap(buf)<n{buf=make([]byte,n)}else{buf=buf[:n]};if e:=gribPhysicalPageRead(ctx,src,buf,q.lo);e!=nil{return GRIBComplexValues{},0,0,e};if sha256.Sum256(buf)!=q.digest{return fail("selected page identity")}
++  state:=d.states[j];r:=gribComplexBits{b:buf,at:q.bit-q.lo*8};pt:=q.point
++  for i:=q.first;i<q.last&&pt<end;i++{g,e:=b.group(i);if e!=nil{return GRIBComplexValues{},0,0,e};for k:=uint64(0);k<g.length;k++{if work&4095==0{if e:=ctx.Err();e!=nil{return GRIBComplexValues{},0,0,e}};c,m,v,e:=gribSpatialStep(&r,g,b.p,&state,d.first,d.minimum);if e!=nil{return GRIBComplexValues{},0,0,e};if pt>=off&&pt<end{x:=int(pt-off);out.Codes[x]=c;out.Missing[x]=m;out.Values[x]=v;covered++};pt++;work++}}
++ }
++ if work!=plannedWork||covered!=count{return fail("selected coverage")};return out,volume,work,nil
++}

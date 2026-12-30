@@ -1,0 +1,24 @@
+// PostgresScalarKind describes a caller-confirmed physical PostgreSQL 17
+// attribute layout. Missing-value catalog semantics, TOAST/compressed
+// varlena and arbitrary user types require distinct adapters.
+type PostgresScalarKind uint8
+const(
+ PostgresScalarInt8 PostgresScalarKind=iota+1
+ PostgresScalarInt4
+ PostgresScalarInt2
+ PostgresScalarBool
+ PostgresScalarInlineBytes
+)
+type PostgresScalar struct{Kind PostgresScalarKind;Null bool;Bits uint64;Bytes []byte}
+// ProjectPostgresHeapScalars validates the complete supplied layout, even
+// unselected fields, and returns selected values in original column order.
+// It never infers SQL visibility from physical tuple headers.
+func ProjectPostgresHeapScalars(t PostgresHeapTupleReceipt,kinds []PostgresScalarKind,selected []bool,maxOutput int64)([]PostgresScalar,error){
+ bad:=func(msg string)([]PostgresScalar,error){return nil,fmt.Errorf("PostgreSQL scalar projection: %s",msg)}
+ if t.Item.State!=1||len(kinds)!=int(t.Item.InfoMask2&2047)||len(kinds)!=len(selected)||maxOutput<0||t.Item.HeaderBytes%8!=0||sha256.Sum256(t.Data)!=t.Item.DataSHA{return bad("tuple identity or schema")};p:=t.Data;mask:=t.Item.NullBits;if len(mask)>0&&len(mask)*8<len(kinds){return bad("null bitmap extent")};out:=make([]PostgresScalar,0,len(kinds));at:=0;var charge int64;o:=binary.LittleEndian
+ for i,k:=range kinds{v:=PostgresScalar{Kind:k};if k<PostgresScalarInt8||k>PostgresScalarInlineBytes{return bad("unsupported type")};if len(mask)>0&&mask[i/8]&(1<<uint(i%8))==0{v.Null=true;if selected[i]{out=append(out,v)};continue}
+  var width int;switch k{case PostgresScalarInt8:width=8;case PostgresScalarInt4:width=4;case PostgresScalarInt2:width=2;case PostgresScalarBool:width=1}
+  if width!=0{at=(at+width-1)&^(width-1);if at>len(p)-width{return bad("fixed extent")};switch k{case PostgresScalarInt8:v.Bits=o.Uint64(p[at:]);case PostgresScalarInt4:v.Bits=uint64(int64(int32(o.Uint32(p[at:]))));case PostgresScalarInt2:v.Bits=uint64(int64(int16(o.Uint16(p[at:]))));case PostgresScalarBool:if p[at]>1{return bad("boolean value")};v.Bits=uint64(p[at])};at+=width;if selected[i]{if int64(width)>maxOutput-charge{return bad("output budget")};charge+=int64(width);out=append(out,v)};continue}
+  if at>=len(p){return bad("varlena extent")};start,n:=0,0;if p[at]&1!=0{n=int(p[at]>>1);if n<1||n>len(p)-at{return bad("short or external varlena")};start=at+1;at+=n;n--}else{at=(at+3)&^3;if at>len(p)-4{return bad("long varlena extent")};h:=o.Uint32(p[at:]);if h&3!=0||h>>2<4||uint64(h>>2)>uint64(len(p)-at){return bad("unsupported long varlena")};n=int(h>>2)-4;start=at+4;at+=n+4};if selected[i]{if int64(n)>maxOutput-charge{return bad("output budget")};charge+=int64(n);v.Bytes=bytes.Clone(p[start:start+n]);out=append(out,v)}
+ };if at!=len(p){return bad("unconsumed tuple bytes")};return out,nil
+}

@@ -1,0 +1,2 @@
+# Control-selected physical page compatibility profile
+Test-only isolated extracted composition of native control receipt4824 and explicit page profile4851/4794. Actual two independent disposable cluster identities, four original captures and 176 page receipts. Profile selected from exact same-capture pg_control checksum version and verified against source manifest, not guessed from zero fields. No claim that a heap page contains the cluster system ID or that selected files establish a complete database backup. No cumulative production patch or accepted slot.

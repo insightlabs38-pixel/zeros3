@@ -6933,3 +6933,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~20:53 staging2103: 4844–4848 native extracted bounded capture walk and shared source-qualified page cache all0, 7731 original records. #964 ready, 2057 verification in flight. Queue2103.
 
 - Verified staging2057 b062917f2f9a2056fa0dac488cddb3b7437cd233 66/66 branch identical,963 accepted. Next #964 plus 4838–4848 original continuous WAL and bounded walk.
+
+- Actual UTC ~20:56 staging2106: 4849–4851 real checked/unchecked source profile, native extracted0. Queue2106. 2103 snapshot pending #964 publication.
+
+- Actual UTC ~20:56: 4852 test-only control/profile composition extracted0; 4401 native race underway. 2103 publication pending verification.
+
+- Actual UTC ~20:58 staging2108: #965 native4401 all0 exact4399-only, actual1704 queries2264936 exact points. Native4854 typed scalar rows22946 extracted0, conditional. 2103 commit verification in progress; 965 next.
+
+- Actual UTC ~20:58: verified staging2103 4680b2e19ff43d495a596084375d54ad1e443620 108/108 branch identical,964 accepted. Next965.
