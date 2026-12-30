@@ -1,0 +1,2 @@
+# Independent original NTFS selected record and stream proof
+Both actual source images: boot, backup boot, MFT bootstrap/runlist, original record update sequence and fixed-up record proof, explicit known inode/parent/name and alternate data stream. Ten selected MFT records14 streams1,174,056 logical B. Exact external readback and retained archive replay. No full filesystem namespace, compression, attribute-list, encrypted stream or repair claim.

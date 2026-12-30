@@ -1,0 +1,2 @@
+# Actual NTFS sparse extension and initialized size control
+Official ntfstruncate on owned scratch original NTFS file, 113 real original source bytes extended to4MiB. Actual external ntfscat returns original113 B plus zeros. Secondary ntfsfallocate tool attempt failed; retained external error only, no compatibility or tool bug investigation claim. Successful original sparse image archived byte-exact with source/zip SHA.
