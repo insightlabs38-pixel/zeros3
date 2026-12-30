@@ -1,0 +1,53 @@
+package main
+import("bufio";"bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"fmt";"io";"math";"os";"path/filepath";"reflect";"testing")
+type FileTreeRoot struct{}
+type FASTAFileLineRun struct{LineBytes,Count int64;Ending string}
+type short4120 struct{r *bytes.Reader;step int}
+func(r *short4120)Read(p []byte)(int,error){return r.r.Read(p[:min(len(p),r.step)])}
+func TestExactFASTAParser4120(t *testing.T){
+ must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ type pathRecord struct{Path,SHA string}
+ type mp struct{Header,Record string;Layout [][]json.RawMessage}
+ files,records:=0,0
+ for _,kind:=range []string{"unmasked","masked"}{
+    root:=filepath.Join(os.Getenv("ZS4120_INPUT"),kind)
+    b,e:=os.ReadFile(filepath.Join(os.Getenv("ZS4120_INPUT"),kind+".json"));must(e)
+    var x struct{Sources []struct{Raw,Map pathRecord}};must(json.Unmarshal(b,&x))
+    for _,q:=range x.Sources{
+      raw,e:=os.ReadFile(filepath.Join(root,q.Raw.Path));must(e);if fmt.Sprintf("%x",sha256.Sum256(raw))!=q.Raw.SHA{t.Fatal("actual file")}
+      m,e:=os.ReadFile(filepath.Join(root,q.Map.Path));must(e);if fmt.Sprintf("%x",sha256.Sum256(m))!=q.Map.SHA{t.Fatal("actual map")}
+      var maps []mp;if kind=="unmasked"{must(json.Unmarshal(m,&maps))}else{var r mp;must(json.Unmarshal(m,&r));maps=[]mp{r}}
+      var rebuilt []byte;at:=0
+      src:=FASTAFileImportSource{q.Raw.Path,&short4120{bytes.NewReader(raw),4093},int64(len(raw)),sha256.Sum256(raw)}
+      n,_,e:=parseExactFASTAFile(context.Background(),src,32<<20,1<<20,128,100000,func(h,b []byte,runs []FASTAFileLineRun)error{
+        if at>=len(maps){return fmt.Errorf("record count")}
+        r:=maps[at];head,e:=hex.DecodeString(r.Header);must(e)
+        if !bytes.Equal(head,h){t.Fatal("record header")}
+        if r.Record!=""&&fmt.Sprintf("%x",sha256.Sum256(b))!=r.Record{t.Fatal("actual record")}
+        var want []FASTAFileLineRun
+        for _,z:=range r.Layout{var l,c int64;var s string;must(json.Unmarshal(z[0],&l));must(json.Unmarshal(z[1],&s));must(json.Unmarshal(z[2],&c));e,err:=hex.DecodeString(s);must(err);want=append(want,FASTAFileLineRun{l,c,string(e)})}
+        if !reflect.DeepEqual(want,runs){t.Fatal("layout",q.Raw.Path,at)}
+        rebuilt=append(rebuilt,h...);off:=0
+        for _,z:=range runs{for j:=int64(0);j<z.Count;j++{rebuilt=append(rebuilt,b[off:off+int(z.LineBytes)]...);off+=int(z.LineBytes);rebuilt=append(rebuilt,z.Ending...)}}
+        if off!=len(b){t.Fatal("body extent")};at++;return nil
+      });must(e);if n!=len(maps)||at!=n||!bytes.Equal(rebuilt,raw){t.Fatal("whole source")};files++;records+=n
+    }
+ }
+ raw:=[]byte(">empty\r\n\r\n>mixed\naC\r\nG\rt\n\nNNNN")
+ for step:=1;step<16;step++{
+   var rebuilt []byte
+   src:=FASTAFileImportSource{"control",&short4120{bytes.NewReader(raw),step},int64(len(raw)),sha256.Sum256(raw)}
+   n,_,e:=parseExactFASTAFile(context.Background(),src,64,64,4,20,func(h,b []byte,r []FASTAFileLineRun)error{rebuilt=append(rebuilt,h...);off:=0;for _,z:=range r{for i:=int64(0);i<z.Count;i++{rebuilt=append(rebuilt,b[off:off+int(z.LineBytes)]...);off+=int(z.LineBytes);rebuilt=append(rebuilt,z.Ending...)}};if off!=len(b){t.Fatal("body")};return nil});must(e);if n!=2||!bytes.Equal(rebuilt,raw){t.Fatal("short reads",step)}
+ }
+ emit:=func([]byte,[]byte,[]FASTAFileLineRun)error{return nil}
+ mk:=func(p []byte)FASTAFileImportSource{return FASTAFileImportSource{"control",bytes.NewReader(p),int64(len(p)),sha256.Sum256(p)}}
+ reject:=func(src FASTAFileImportSource,rec int64,line,records,runs int){t.Helper();if _,_,e:=parseExactFASTAFile(context.Background(),src,rec,line,records,runs,emit);e==nil{t.Fatal("unexpected acceptance")}}
+ q:=mk(raw);q.SHA=[32]byte{1};reject(q,64,64,4,20)
+ q=mk(raw);q.Size--;reject(q,64,64,4,20)
+ q=mk(raw);q.Size++;reject(q,64,64,4,20)
+ reject(mk(raw),1,64,4,20);reject(mk(raw),64,2,4,20);reject(mk(raw),64,64,1,20);reject(mk(raw),64,64,4,1);reject(mk([]byte("data\n>record\nA")),64,64,4,20)
+ // Exact maximum line and record bounds (line length includes ending).
+ q=mk([]byte(">x\nACGT\r\n"));if n,_,e:=parseExactFASTAFile(context.Background(),q,4,6,1,1,emit);e!=nil||n!=1{t.Fatal("exact bound",e)}
+ t.Logf("actual files=%d records=%d, exact independent layout and raw restoration, 15 short-read geometries, size/hash/line/record/run refusals",files,records)
+}
+var _ io.Reader=(*short4120)(nil)

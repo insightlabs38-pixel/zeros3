@@ -1,0 +1,55 @@
+=== RUN   TestBacklogNativePriceJobs4116
+=== RUN   TestBacklogNativePriceJobs4116/owner
+    regression_test.go:126: observed-serial bytes=11212395 sha=f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69 pieces=116 rawOccurrences=116 rawUnique=116 jobs=116 workers=4 coldNS=216911127 warmNS=580406 receiptBytes=342
+    regression_test.go:126: native-parallel-0 bytes=11212395 sha=f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69 pieces=116 rawOccurrences=116 rawUnique=116 jobs=0 workers=4 coldNS=88875451 warmNS=521507 receiptBytes=342
+    regression_test.go:126: native-parallel-1 bytes=11212395 sha=f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69 pieces=116 rawOccurrences=116 rawUnique=116 jobs=0 workers=4 coldNS=83331830 warmNS=416619 receiptBytes=342
+    regression_test.go:126: native-parallel-2 bytes=11212395 sha=f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69 pieces=116 rawOccurrences=116 rawUnique=116 jobs=0 workers=4 coldNS=97255248 warmNS=485864 receiptBytes=342
+    regression_test.go:189: tracked reference rep=0 grouped=false dispatched=116 attempts=116 completed=116 verifiedLogicalBytes=11212395 ns=310805212
+    regression_test.go:189: tracked reference rep=0 grouped=true dispatched=116 attempts=116 completed=116 verifiedLogicalBytes=11212395 ns=474469372
+    regression_test.go:189: tracked reference rep=1 grouped=true dispatched=116 attempts=116 completed=116 verifiedLogicalBytes=11212395 ns=638615076
+    regression_test.go:189: tracked reference rep=1 grouped=false dispatched=116 attempts=116 completed=116 verifiedLogicalBytes=11212395 ns=524738775
+    regression_test.go:189: tracked reference rep=2 grouped=false dispatched=116 attempts=116 completed=116 verifiedLogicalBytes=11212395 ns=356526375
+    regression_test.go:189: tracked reference rep=2 grouped=true dispatched=116 attempts=116 completed=116 verifiedLogicalBytes=11212395 ns=80555730
+    regression_test.go:192: runtime processors=4 repeatedRawOccurrences=0
+=== RUN   TestBacklogNativePriceJobs4116/compiler-prefix
+    regression_test.go:126: observed-serial bytes=16777216 sha=45d6b24dc0c454d7f5df2304503ae4beb7522d56fa5978ba5817e681438c7ed3 pieces=180 rawOccurrences=180 rawUnique=180 jobs=180 workers=4 coldNS=416141283 warmNS=639937 receiptBytes=525
+    regression_test.go:126: native-parallel-0 bytes=16777216 sha=45d6b24dc0c454d7f5df2304503ae4beb7522d56fa5978ba5817e681438c7ed3 pieces=180 rawOccurrences=180 rawUnique=180 jobs=0 workers=4 coldNS=196920662 warmNS=2927431 receiptBytes=525
+    regression_test.go:126: native-parallel-1 bytes=16777216 sha=45d6b24dc0c454d7f5df2304503ae4beb7522d56fa5978ba5817e681438c7ed3 pieces=180 rawOccurrences=180 rawUnique=180 jobs=0 workers=4 coldNS=112768519 warmNS=955903 receiptBytes=525
+    regression_test.go:126: native-parallel-2 bytes=16777216 sha=45d6b24dc0c454d7f5df2304503ae4beb7522d56fa5978ba5817e681438c7ed3 pieces=180 rawOccurrences=180 rawUnique=180 jobs=0 workers=4 coldNS=117203542 warmNS=785166 receiptBytes=525
+    regression_test.go:189: tracked reference rep=0 grouped=false dispatched=180 attempts=180 completed=180 verifiedLogicalBytes=16777216 ns=129022146
+    regression_test.go:189: tracked reference rep=0 grouped=true dispatched=180 attempts=180 completed=180 verifiedLogicalBytes=16777216 ns=198098639
+    regression_test.go:189: tracked reference rep=1 grouped=true dispatched=180 attempts=180 completed=180 verifiedLogicalBytes=16777216 ns=483417720
+    regression_test.go:189: tracked reference rep=1 grouped=false dispatched=180 attempts=180 completed=180 verifiedLogicalBytes=16777216 ns=806927301
+    regression_test.go:189: tracked reference rep=2 grouped=false dispatched=180 attempts=180 completed=180 verifiedLogicalBytes=16777216 ns=706779337
+    regression_test.go:189: tracked reference rep=2 grouped=true dispatched=180 attempts=180 completed=180 verifiedLogicalBytes=16777216 ns=549970171
+    regression_test.go:192: runtime processors=4 repeatedRawOccurrences=0
+=== RUN   TestBacklogNativePriceJobs4116/controlled-appended-owner
+    regression_test.go:126: observed-serial bytes=16777216 sha=ed0d0b00c71ee2ea1b6b3faa63755368feb2989c7e45b25deb107aeb09a27c1a pieces=185 rawOccurrences=185 rawUnique=48 jobs=185 workers=4 coldNS=139365779 warmNS=951507 receiptBytes=544
+    regression_test.go:126: native-parallel-0 bytes=16777216 sha=ed0d0b00c71ee2ea1b6b3faa63755368feb2989c7e45b25deb107aeb09a27c1a pieces=185 rawOccurrences=185 rawUnique=48 jobs=0 workers=4 coldNS=37210818 warmNS=516180 receiptBytes=544
+    regression_test.go:126: native-parallel-1 bytes=16777216 sha=ed0d0b00c71ee2ea1b6b3faa63755368feb2989c7e45b25deb107aeb09a27c1a pieces=185 rawOccurrences=185 rawUnique=48 jobs=0 workers=4 coldNS=42158350 warmNS=1581209 receiptBytes=544
+    regression_test.go:126: native-parallel-2 bytes=16777216 sha=ed0d0b00c71ee2ea1b6b3faa63755368feb2989c7e45b25deb107aeb09a27c1a pieces=185 rawOccurrences=185 rawUnique=48 jobs=0 workers=4 coldNS=35403128 warmNS=731665 receiptBytes=544
+    regression_test.go:189: tracked reference rep=0 grouped=false dispatched=185 attempts=51 completed=51 verifiedLogicalBytes=4898070 ns=32100926
+    regression_test.go:189: tracked reference rep=0 grouped=true dispatched=48 attempts=48 completed=48 verifiedLogicalBytes=4290361 ns=28389806
+    regression_test.go:189: tracked reference rep=1 grouped=true dispatched=48 attempts=48 completed=48 verifiedLogicalBytes=4290361 ns=28064204
+    regression_test.go:189: tracked reference rep=1 grouped=false dispatched=185 attempts=51 completed=51 verifiedLogicalBytes=4898070 ns=30676980
+    regression_test.go:189: tracked reference rep=2 grouped=false dispatched=185 attempts=51 completed=51 verifiedLogicalBytes=4898070 ns=29346691
+    regression_test.go:189: tracked reference rep=2 grouped=true dispatched=48 attempts=48 completed=48 verifiedLogicalBytes=4290361 ns=28471730
+    regression_test.go:192: runtime processors=4 repeatedRawOccurrences=137
+=== RUN   TestBacklogNativePriceJobs4116/controlled-sparse-regions
+    regression_test.go:126: observed-serial bytes=16777216 sha=668aa424896f94cd8ee9b0390d17a899f969f91189481e06c304fe3a756222f8 pieces=125 rawOccurrences=125 rawUnique=50 jobs=125 workers=4 coldNS=78053131 warmNS=265921 receiptBytes=369
+    regression_test.go:126: native-parallel-0 bytes=16777216 sha=668aa424896f94cd8ee9b0390d17a899f969f91189481e06c304fe3a756222f8 pieces=125 rawOccurrences=125 rawUnique=50 jobs=0 workers=4 coldNS=41508598 warmNS=733508 receiptBytes=369
+    regression_test.go:126: native-parallel-1 bytes=16777216 sha=668aa424896f94cd8ee9b0390d17a899f969f91189481e06c304fe3a756222f8 pieces=125 rawOccurrences=125 rawUnique=50 jobs=0 workers=4 coldNS=43219162 warmNS=297900 receiptBytes=369
+    regression_test.go:126: native-parallel-2 bytes=16777216 sha=668aa424896f94cd8ee9b0390d17a899f969f91189481e06c304fe3a756222f8 pieces=125 rawOccurrences=125 rawUnique=50 jobs=0 workers=4 coldNS=34276407 warmNS=281224 receiptBytes=369
+    regression_test.go:189: tracked reference rep=0 grouped=false dispatched=125 attempts=55 completed=55 verifiedLogicalBytes=6010393 ns=35024366
+    regression_test.go:189: tracked reference rep=0 grouped=true dispatched=50 attempts=50 completed=50 verifiedLogicalBytes=4814649 ns=40254564
+    regression_test.go:189: tracked reference rep=1 grouped=true dispatched=50 attempts=50 completed=50 verifiedLogicalBytes=4814649 ns=37167312
+    regression_test.go:189: tracked reference rep=1 grouped=false dispatched=125 attempts=55 completed=55 verifiedLogicalBytes=6010393 ns=33917835
+    regression_test.go:189: tracked reference rep=2 grouped=false dispatched=125 attempts=55 completed=55 verifiedLogicalBytes=6010393 ns=35869773
+    regression_test.go:189: tracked reference rep=2 grouped=true dispatched=50 attempts=50 completed=50 verifiedLogicalBytes=4814649 ns=28256784
+    regression_test.go:192: runtime processors=4 repeatedRawOccurrences=75
+--- PASS: TestBacklogNativePriceJobs4116 (9.76s)
+    --- PASS: TestBacklogNativePriceJobs4116/owner (3.58s)
+    --- PASS: TestBacklogNativePriceJobs4116/compiler-prefix (4.54s)
+    --- PASS: TestBacklogNativePriceJobs4116/controlled-appended-owner (0.86s)
+    --- PASS: TestBacklogNativePriceJobs4116/controlled-sparse-regions (0.64s)
+PASS
