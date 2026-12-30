@@ -5,35 +5,7 @@ func (c *verifiedBodyCache) putLocked(key verifiedReplayRevision, data []byte, e
 		return
 	}
 	if c.size > c.limit-n || len(c.cache) >= verifiedBodyMaxEntries {
-		// Unique oldest unpriced victim is identical to the full comparator.
-		// Retain its existing sort for ties, priced admission and multiple victims.
-		single := false
-		if price == nil {
-			var victim verifiedReplayRevision
-			var body *verifiedBody
-			tie := false
-			for k, b := range c.cache {
-				if b.refs > 0 {
-					continue
-				}
-				if body == nil || b.seq < body.seq {
-					victim, body, tie = k, b, false
-				} else if b.seq == body.seq {
-					tie = true
-				}
-			}
-			if body == nil {
-				c.stats.Refused++
-				return
-			}
-			if !tie && c.size-cap(body.data) <= c.limit-n && len(c.cache)-1 < verifiedBodyMaxEntries {
-				delete(c.cache, victim)
-				c.size -= cap(body.data)
-				c.stats.Evicted++
-				single = true
-			}
-		}
-		if !single && !c.reclaimVerifiedBodiesLocked(key, n, elapsed, price) {
+		if !c.reclaimVerifiedBodiesLocked(key, n, elapsed, price) {
 			c.stats.Refused++
 			return
 		}
@@ -45,8 +17,10 @@ func (c *verifiedBodyCache) putLocked(key verifiedReplayRevision, data []byte, e
 	c.stats.Peak = max(c.stats.Peak, c.size)
 }
 
-// The full ranked fallback is isolated from no-pressure and single-victim
-// calls. The ordinary cache has at most 128 entries, so caller-local scratch
+// Pressure handling is isolated from no-pressure calls. The scan tracks
+// a unique oldest unpriced body while collecting ranked fallback candidates,
+// so multiple-victim inputs do not pay a second map traversal. The ordinary
+// cache has at most 128 entries, so caller-local scratch
 // avoids a heap allocation without adding retained indexing state.
 func (c *verifiedBodyCache) reclaimVerifiedBodiesLocked(key verifiedReplayRevision, n int, elapsed int64, price func(verifiedReplayRevision, int64, int) float64) bool {
 	type candidate struct {
@@ -56,6 +30,8 @@ func (c *verifiedBodyCache) reclaimVerifiedBodiesLocked(key verifiedReplayRevisi
 	}
 	var scratch [verifiedBodyMaxEntries]candidate
 	victims := scratch[:0]
+	oldest := -1
+	tie := false
 	if len(c.cache) > len(scratch) {
 		victims = make([]candidate, 0, len(c.cache))
 	}
@@ -68,7 +44,29 @@ func (c *verifiedBodyCache) reclaimVerifiedBodiesLocked(key verifiedReplayRevisi
 			rank = price(k, body.buildNS, cap(body.data))
 		}
 		victims = append(victims, candidate{k, body, rank})
+		if price == nil {
+			if oldest < 0 || body.seq < victims[oldest].body.seq {
+				oldest = len(victims) - 1
+				tie = false
+			} else if body.seq == victims[oldest].body.seq {
+				tie = true
+			}
+		}
 	}
+	if len(victims) == 0 {
+		return false
+	}
+	if price == nil && !tie && oldest >= 0 {
+		v := victims[oldest]
+		n0 := cap(v.body.data)
+		if c.size-n0 <= c.limit-n && len(c.cache)-1 < verifiedBodyMaxEntries {
+			delete(c.cache, v.key)
+			c.stats.Evicted++
+			c.size -= n0
+			return true
+		}
+	}
+
 	slices.SortFunc(victims, func(a, b candidate) int {
 		if a.rank < b.rank || a.rank == b.rank && a.body.seq < b.body.seq {
 			return -1

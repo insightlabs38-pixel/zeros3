@@ -119,3 +119,42 @@ func TestVerifiedBodyVictimAlloc4952(t *testing.T) {
 		t.Logf("%s stock allocations %.0f candidate %.0f", arm.name, x, y)
 	}
 }
+
+func BenchmarkVerifiedBodyVictim4952(b *testing.B) {
+	for _, arm := range []struct {
+		name         string
+		n, pin, size int
+		priced       bool
+	}{{"single", 128, 0, 128, false}, {"multi", 128, 4, 16384, false}, {"all-pinned", 128, 1, 1024, false}, {"priced", 128, 4, 8192, true}} {
+		f := cache4952Fixture(arm.n, 23, arm.pin)
+		data := make([]byte, arm.size)
+		key := cache4952Key(999)
+		var price func(verifiedReplayRevision, int64, int) float64
+		if arm.priced {
+			price = func(k verifiedReplayRevision, ns int64, n int) float64 { return float64(k.cacheEpoch) }
+		}
+		for _, stock := range []bool{true, false} {
+			name := "candidate"
+			if stock {
+				name = "stock"
+			}
+			b.Run(arm.name+"/"+name, func(b *testing.B) {
+				c := newVerifiedBodyCache(f.limit)
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					clear(c.cache)
+					for k, v := range f.cache {
+						c.cache[k] = v
+					}
+					c.size, c.clock, c.stats = f.size, f.clock, f.stats
+					if stock {
+						c.putLockedStock4952(key, data, 0, price)
+					} else {
+						c.putLocked(key, data, 0, price)
+					}
+				}
+			})
+		}
+	}
+}

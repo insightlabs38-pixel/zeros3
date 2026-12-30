@@ -60,6 +60,8 @@ func TestMA13PairedReplayAdmission4953(t *testing.T) {
 	must(e)
 	defer s.Close()
 	must(s.CreateBucket("replay4951"))
+	must(s.ensureFeature(agFeature))
+	plannedTotal, rawTotal := 0, 0
 	type item struct {
 		key      string
 		body     []byte
@@ -88,15 +90,40 @@ func TestMA13PairedReplayAdmission4953(t *testing.T) {
 		_, sm, e := s.headServed("replay4951", key)
 		must(e)
 		sum := sha256.Sum256(body)
-		bm := manifestV1{ObjectSHA256: hex.EncodeToString(sum[:]), TotalLength: int64(len(body))}
-		for off := 0; off < len(body); off += 16384 {
-			part := body[off:min(off+16384, len(body))]
+		baseBody := body
+		mode := "exact"
+		if i%2 != 0 {
+			var base bytes.Buffer
+			gz, e := gzip.NewWriterLevel(&base, 1)
+			must(e)
+			gz.Name = fmt.Sprintf("basis-%d", i)
+			_, e = gz.Write(raw[off : off+n])
+			must(e)
+			must(gz.Close())
+			baseBody = base.Bytes()
+			mode = "distance-corrected"
+		}
+		baseSum := sha256.Sum256(baseBody)
+		bm := manifestV1{ObjectSHA256: hex.EncodeToString(baseSum[:]), TotalLength: int64(len(baseBody))}
+		for off := 0; off < len(baseBody); off += 16384 {
+			part := baseBody[off:min(off+16384, len(baseBody))]
 			h := sha256.Sum256(part)
 			bm.Chunks = append(bm.Chunks, chunkRef{SHA256: hex.EncodeToString(h[:]), Length: int64(len(part))})
 		}
-		c, e := prepareCompiledAuthority(ctx, bm, sm.man, body, body, "exact")
+		c, e := prepareCompiledAuthority(ctx, bm, sm.man, baseBody, body, mode)
 		if e != nil {
 			t.Fatal("actual forced deflate profile", key, len(body), e)
+		}
+		rep, e := unmarshalRep(c.records[c.root.Rep], repProdLimits)
+		must(e)
+		idx, e := parseDeflateTranslate(rep.Recipe)
+		must(e)
+		for _, f := range idx.index.Frames {
+			if f.Raw {
+				rawTotal++
+			} else {
+				plannedTotal++
+			}
 		}
 		must(s.stageCompiledAuthority(ctx, c, 0))
 		r := &authRecord{SHA: sum, Size: int64(len(body)), Gen: 1, Form: authFormRep, Root: c.root}
@@ -114,6 +141,17 @@ func TestMA13PairedReplayAdmission4953(t *testing.T) {
 			t.Fatal(key, e)
 		}
 		items = append(items, item{key, body, cap(got)})
+	}
+	_, e = s.finishAuthorityArchive(ctx, 0)
+	must(e)
+	t.Logf("actual mixed compiler native frames planned=%d raw=%d", plannedTotal, rawTotal)
+	for _, x := range items {
+		_, sm, e := s.headServed("replay4951", x.key)
+		must(e)
+		_, plan := planVerifiedDeflateReplay(s, "replay4951", x.key, sm)
+		if plan == nil {
+			t.Fatal("post-archive eligibility", x.key)
+		}
 	}
 	deep, e := s.Verify(true)
 	must(e)

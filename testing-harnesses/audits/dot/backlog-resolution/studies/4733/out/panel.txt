@@ -1,0 +1,45 @@
+=== RUN   TestDuckDBPhysicalChunkEconomics4733
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v1.5.0-65536-8192-updated/ordinary
+    regression_test.go:15: base=v1.5.0-65536-8192-base target=v1.5.0-65536-8192-updated mode=ordinary logicalSame=false baseAllocated=1224704 bothAllocated=2256896 incrementalAllocated=1032192 originalBase=1126400 originalTarget=1847296 observedBase=84.89446ms observedUpdate=60.453227ms observedReopenDeep=50.487235ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v1.5.0-65536-8192-updated/physical
+    regression_test.go:15: base=v1.5.0-65536-8192-base target=v1.5.0-65536-8192-updated mode=physical logicalSame=false baseAllocated=1228800 bothAllocated=2031616 incrementalAllocated=802816 originalBase=1126400 originalTarget=1847296 observedBase=37.394692ms observedUpdate=28.085395ms observedReopenDeep=15.524039ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-65536-8192-updated/ordinary
+    regression_test.go:15: base=v2.0.0-65536-8192-base target=v2.0.0-65536-8192-updated mode=ordinary logicalSame=false baseAllocated=1224704 bothAllocated=2191360 incrementalAllocated=966656 originalBase=1126400 originalTarget=1781760 observedBase=75.968093ms observedUpdate=17.810411ms observedReopenDeep=11.544691ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-65536-8192-updated/physical
+    regression_test.go:15: base=v2.0.0-65536-8192-base target=v2.0.0-65536-8192-updated mode=physical logicalSame=false baseAllocated=1228800 bothAllocated=1966080 incrementalAllocated=737280 originalBase=1126400 originalTarget=1781760 observedBase=47.445807ms observedUpdate=23.225968ms observedReopenDeep=8.562969ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-262144-16384-base--v2.0.0-262144-16384-updated/ordinary
+    regression_test.go:15: base=v2.0.0-262144-16384-base target=v2.0.0-262144-16384-updated mode=ordinary logicalSame=false baseAllocated=1945600 bothAllocated=3465216 incrementalAllocated=1519616 originalBase=1847296 originalTarget=2895872 observedBase=26.999035ms observedUpdate=58.258543ms observedReopenDeep=26.869339ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-262144-16384-base--v2.0.0-262144-16384-updated/physical
+    regression_test.go:15: base=v2.0.0-262144-16384-base target=v2.0.0-262144-16384-updated mode=physical logicalSame=false baseAllocated=1949696 bothAllocated=3276800 incrementalAllocated=1327104 originalBase=1847296 originalTarget=2895872 observedBase=44.028718ms observedUpdate=24.384557ms observedReopenDeep=15.118677ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v2.0.0-65536-8192-base/ordinary
+    regression_test.go:15: base=v1.5.0-65536-8192-base target=v2.0.0-65536-8192-base mode=ordinary logicalSame=true baseAllocated=1224704 bothAllocated=1519616 incrementalAllocated=294912 originalBase=1126400 originalTarget=1126400 observedBase=39.065594ms observedUpdate=33.412108ms observedReopenDeep=11.460945ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v2.0.0-65536-8192-base/physical
+    regression_test.go:15: base=v1.5.0-65536-8192-base target=v2.0.0-65536-8192-base mode=physical logicalSame=true baseAllocated=1228800 bothAllocated=1318912 incrementalAllocated=90112 originalBase=1126400 originalTarget=1126400 observedBase=51.10654ms observedUpdate=24.06181ms observedReopenDeep=11.030625ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-updated--v2.0.0-65536-8192-updated/ordinary
+    regression_test.go:15: base=v1.5.0-65536-8192-updated target=v2.0.0-65536-8192-updated mode=ordinary logicalSame=true baseAllocated=1945600 bothAllocated=2637824 incrementalAllocated=692224 originalBase=1847296 originalTarget=1781760 observedBase=49.518758ms observedUpdate=29.225441ms observedReopenDeep=12.445702ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-updated--v2.0.0-65536-8192-updated/physical
+    regression_test.go:15: base=v1.5.0-65536-8192-updated target=v2.0.0-65536-8192-updated mode=physical logicalSame=true baseAllocated=1949696 bothAllocated=2105344 incrementalAllocated=155648 originalBase=1847296 originalTarget=1781760 observedBase=40.485682ms observedUpdate=18.840522ms observedReopenDeep=11.390442ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-262144-16384-base/ordinary
+    regression_test.go:15: base=v2.0.0-65536-8192-base target=v2.0.0-262144-16384-base mode=ordinary logicalSame=true baseAllocated=1224704 bothAllocated=3080192 incrementalAllocated=1855488 originalBase=1126400 originalTarget=1847296 observedBase=44.909325ms observedUpdate=67.524724ms observedReopenDeep=17.275489ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-262144-16384-base/physical
+    regression_test.go:15: base=v2.0.0-65536-8192-base target=v2.0.0-262144-16384-base mode=physical logicalSame=true baseAllocated=1228800 bothAllocated=3088384 incrementalAllocated=1859584 originalBase=1126400 originalTarget=1847296 observedBase=90.21343ms observedUpdate=73.163276ms observedReopenDeep=9.884352ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-updated--v2.0.0-262144-16384-updated/ordinary
+    regression_test.go:15: base=v2.0.0-65536-8192-updated target=v2.0.0-262144-16384-updated mode=ordinary logicalSame=true baseAllocated=1880064 bothAllocated=4784128 incrementalAllocated=2904064 originalBase=1781760 originalTarget=2895872 observedBase=356.302297ms observedUpdate=809.701241ms observedReopenDeep=76.892475ms
+=== RUN   TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-updated--v2.0.0-262144-16384-updated/physical
+    regression_test.go:15: base=v2.0.0-65536-8192-updated target=v2.0.0-262144-16384-updated mode=physical logicalSame=true baseAllocated=1884160 bothAllocated=4792320 incrementalAllocated=2908160 originalBase=1781760 originalTarget=2895872 observedBase=52.872654ms observedUpdate=33.922015ms observedReopenDeep=50.933695ms
+--- PASS: TestDuckDBPhysicalChunkEconomics4733 (3.62s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v1.5.0-65536-8192-updated/ordinary (0.25s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v1.5.0-65536-8192-updated/physical (0.11s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-65536-8192-updated/ordinary (0.13s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-65536-8192-updated/physical (0.10s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-262144-16384-base--v2.0.0-262144-16384-updated/ordinary (0.13s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-262144-16384-base--v2.0.0-262144-16384-updated/physical (0.12s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v2.0.0-65536-8192-base/ordinary (0.12s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-base--v2.0.0-65536-8192-base/physical (0.11s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-updated--v2.0.0-65536-8192-updated/ordinary (0.15s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v1.5.0-65536-8192-updated--v2.0.0-65536-8192-updated/physical (0.10s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-262144-16384-base/ordinary (0.15s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-base--v2.0.0-262144-16384-base/physical (0.25s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-updated--v2.0.0-262144-16384-updated/ordinary (1.32s)
+    --- PASS: TestDuckDBPhysicalChunkEconomics4733/v2.0.0-65536-8192-updated--v2.0.0-262144-16384-updated/physical (0.17s)
+PASS

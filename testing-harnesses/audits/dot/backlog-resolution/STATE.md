@@ -7055,3 +7055,11 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual UTC ~22:36: unchanged native4593 HFS+ two actual embedded original partition reference0, exact distinct rows/fork/selected control; no acceptance slot. Reclaimed aged generated Go cache (~630MiB) after tmpfs135MiB, no source/evidence removed. 4951 direct runner queued under same serial lock, latest queue2243.
 
 - Verified staging2234 3c2f83184eb0e2a2828c971c87f3a7469fe37bd9 50/50 branch identical,976 independent accepted. Next #977 and new MA13 paired evidence sources, 4950 held hierarchy, refined4949 source-bound view, unchanged native HFS+4593 holdout.
+
+- Actual UTC ~22:40: 4952 one-scan refinement extracted0, prior two-pass draft retained, direct fixed-iteration allocation/time screen recorded. 4951 real fixture refined after exact historical1303 archive read (actual basis level mix, authority finish, planned/raw frame census); latest source to next publication after2243.
+
+- Actual UTC ~22:43: original MA25-02 already accepted1472/1483/#299, MA29-03 #835 held; not repeated. Original I-003 locality answered unit021, adjacent current ZMF4 redundant sole chunk digest decode test-only4954 prepared with actual mixed signed service and exact grammar, queue2246.
+
+- Actual UTC ~22:47: 4733 unchanged native real DuckDB physical vs default CDC storage result0 (same geometry material, cross-geometry essentially no benefit). 4955 exact4719-only atomic typed checkpoint tree publisher, automatic advisory block geometry selection, exact staged source identity both paths; extracted helper0, full native seven pairs queued. Queue2249.
+
+- Verified staging2243 fe2c0f6bf1b7d413fa180c37e4b8d157152efadf 66/66 branch identical,977 independent accepted. User/Activity/automation updated actual22:47 with actual DuckDB physical reference, latest local queue2249. Next publish 4733 result, 4951–4953 refinements, 4954 original I-003 and 4955 atomic source publisher.

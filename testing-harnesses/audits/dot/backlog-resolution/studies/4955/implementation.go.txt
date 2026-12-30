@@ -1,0 +1,185 @@
+// DuckDBCheckpointTreeLimits separately bounds complete source verification,
+// source staging, metadata and published piece count.
+type DuckDBCheckpointTreeLimits struct {
+	MaxSource, MaxPhysical, MaxMetadata    int64
+	MaxBlocks, MaxSlots, MaxPhysicalPieces int
+}
+type DuckDBCheckpointTreeReceipt struct {
+	SourceSHA                  [32]byte
+	SourceBytes, PhysicalBytes int64
+	AllocationBytes            uint64
+	Layout                     string
+	Pieces                     int
+	Applied                    FileTreeApplied
+}
+
+// The ordinary FileTree ingest consumes this reader directly. A failed
+// digest or early end is a non-EOF error, including on the next read when
+// io.ReadFull swallowed an error paired with a full final buffer.
+type duckDBCheckpointVerifiedReader struct {
+	ctx       context.Context
+	r         io.Reader
+	h         hash.Hash
+	remaining int64
+	expected  [32]byte
+	verified  *bool
+	terminal  error
+}
+
+func (r *duckDBCheckpointVerifiedReader) Read(p []byte) (int, error) {
+	if r.terminal != nil {
+		return 0, r.terminal
+	}
+	if e := r.ctx.Err(); e != nil {
+		return 0, e
+	}
+	if r.remaining == 0 {
+		return 0, io.EOF
+	}
+	if int64(len(p)) > r.remaining {
+		p = p[:int(r.remaining)]
+	}
+	n, e := r.r.Read(p)
+	if n > 0 {
+		r.h.Write(p[:n])
+		r.remaining -= int64(n)
+	}
+	if e != nil && e != io.EOF {
+		r.terminal = e
+		return n, e
+	}
+	if r.remaining == 0 {
+		var sum [32]byte
+		copy(sum[:], r.h.Sum(nil))
+		if sum != r.expected {
+			r.terminal = fmt.Errorf("DuckDB checkpoint CDC source changed")
+			return n, r.terminal
+		}
+		*r.verified = true
+		return n, nil
+	}
+	if e == io.EOF {
+		r.terminal = fmt.Errorf("DuckDB checkpoint CDC source truncated")
+		return n, r.terminal
+	}
+	return n, e
+}
+func duckDBCheckpointLayout(mode string, prior, current uint64) (string, error) {
+	switch mode {
+	case "", "auto":
+		if prior == 0 || prior == current {
+			return "physical", nil
+		}
+		return "cdc", nil
+	case "physical", "cdc":
+		return mode, nil
+	default:
+		return "", fmt.Errorf("DuckDB checkpoint unknown layout")
+	}
+}
+
+// PublishDuckDBCheckpointTree verifies the complete original plaintext
+// checkpoint, then stages exact immutable bytes and atomically publishes one
+// FileTree file. Auto uses physical blocks with unchanged declared previous
+// geometry; a changed geometry uses ordinary native CDC admission. The
+// previous geometry is only an advisory layout hint; correctness is always
+// established by the independent expected source hash.
+func (s *Store) PublishDuckDBCheckpointTree(ctx context.Context, r io.ReaderAt, size int64, expected [32]byte, tree, where, mode string, priorAllocation uint64, opt FileTreeApplyOptions, l DuckDBCheckpointTreeLimits) (DuckDBCheckpointTreeReceipt, error) {
+	var out DuckDBCheckpointTreeReceipt
+	bad := func(msg string) (DuckDBCheckpointTreeReceipt, error) {
+		return out, fmt.Errorf("DuckDB checkpoint tree: %s", msg)
+	}
+	if s == nil || ctx == nil || r == nil || size < 12288 || size > l.MaxSource || l.MaxPhysical < size || l.MaxPhysicalPieces < 0 || tree == "" || where == "" || expected == ([32]byte{}) {
+		return bad("admission")
+	}
+	if e := ctx.Err(); e != nil {
+		return out, e
+	}
+	if _, e := duckDBCheckpointLayout(mode, priorAllocation, 0); e != nil {
+		return out, e
+	}
+	d, e := BuildDuckDBPlainDirectory(ctx, r, size, expected, l.MaxSource, l.MaxPhysical-size, l.MaxMetadata, l.MaxBlocks, l.MaxSlots)
+	if e != nil {
+		return out, e
+	}
+	layout, e := duckDBCheckpointLayout(mode, priorAllocation, d.AllocationBytes)
+	if e != nil {
+		return out, e
+	}
+	// Hold the native operation epoch over staging and root publication. Chunks
+	// may become durable before a failed root operation but are then ordinary
+	// unreachable arrival content; no incomplete FileTree generation is named.
+	defer s.beginOp()()
+	adm, e := s.space.admit(s.root, size)
+	if e != nil {
+		return out, e
+	}
+	defer adm.release()
+	var pieces []FileTreePiece
+	if layout == "physical" {
+		if len(d.Blocks) > l.MaxPhysicalPieces-3 || l.MaxPhysicalPieces < 3 {
+			return bad("physical piece budget")
+		}
+		sink := s.newArrivalSink(size)
+		defer sink.Abort()
+		h := sha256.New()
+		buf := make([]byte, int(max(d.AllocationBytes, 4096)))
+		var at int64
+		for i := 0; i < 3+len(d.Blocks); i++ {
+			if e := ctx.Err(); e != nil {
+				return out, e
+			}
+			n := int(d.AllocationBytes)
+			if i < 3 {
+				n = 4096
+			}
+			p := buf[:n]
+			k, e := r.ReadAt(p, at)
+			if e != nil && e != io.EOF {
+				return out, e
+			}
+			if k != n {
+				return out, io.ErrUnexpectedEOF
+			}
+			h.Write(p)
+			sha := sha256.Sum256(p)
+			if i >= 3 && d.Blocks[i-3].SHA != sha {
+				return bad("source block changed after proof")
+			}
+			if e := sink.Put(sha, p); e != nil {
+				return out, e
+			}
+			pieces = append(pieces, FileTreePiece{SHA256: hex.EncodeToString(sha[:]), Length: int64(n)})
+			at += int64(n)
+		}
+		var actual [32]byte
+		copy(actual[:], h.Sum(nil))
+		if at != size || actual != expected {
+			return bad("source changed after proof")
+		}
+		if e := sink.Flush(); e != nil {
+			return out, e
+		}
+	}
+	verifiedCDC := false
+	if e := ctx.Err(); e != nil {
+		return out, e
+	}
+	applied, e := s.FileTreeApply(tree, opt, func(fn func(n int, op *FileTreeOp) error) error {
+		if e := ctx.Err(); e != nil {
+			return e
+		}
+		op := &FileTreeOp{Op: "put", Path: where, Chunks: pieces}
+		if layout == "cdc" {
+			op.src = &duckDBCheckpointVerifiedReader{ctx: ctx, r: io.NewSectionReader(r, 0, size), h: sha256.New(), remaining: size, expected: expected, verified: &verifiedCDC}
+		}
+		return fn(1, op)
+	})
+	if e != nil {
+		return out, e
+	}
+	if applied.Root == nil || applied.Status != "committed" && applied.Status != "unchanged" || layout == "cdc" && !verifiedCDC {
+		return bad("publication incomplete")
+	}
+	return DuckDBCheckpointTreeReceipt{SourceSHA: expected, SourceBytes: size, PhysicalBytes: d.PhysicalBytes + size, AllocationBytes: d.AllocationBytes, Layout: layout, Pieces: len(pieces), Applied: applied}, nil
+}

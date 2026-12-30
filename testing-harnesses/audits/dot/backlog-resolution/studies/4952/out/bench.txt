@@ -1,0 +1,45 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkVerifiedBodyVictim4952/single/stock-2         	    1000	    108964 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/stock-2         	    1000	    101225 ns/op	   18561 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/stock-2         	    1000	    105800 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/stock-2         	    1000	    125527 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/stock-2         	    1000	    100362 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/candidate-2     	    1000	     55403 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/candidate-2     	    1000	     34230 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/candidate-2     	    1000	     30652 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/candidate-2     	    1000	     31839 ns/op	     129 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/single/candidate-2     	    1000	     25437 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/stock-2          	    1000	     99075 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/stock-2          	    1000	    128343 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/stock-2          	    1000	     97168 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/stock-2          	    1000	    117808 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/stock-2          	    1000	    103832 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/candidate-2      	    1000	     46685 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/candidate-2      	    1000	     46886 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/candidate-2      	    1000	     51065 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/candidate-2      	    1000	     51216 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/multi/candidate-2      	    1000	     98708 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/stock-2     	    1000	     41347 ns/op	   18508 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/stock-2     	    1000	     32986 ns/op	   18508 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/stock-2     	    1000	     26529 ns/op	   18508 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/stock-2     	    1000	     23267 ns/op	   18508 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/stock-2     	    1000	     30716 ns/op	   18508 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/candidate-2 	    1000	     21600 ns/op	      76 B/op	       0 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/candidate-2 	    1000	     17026 ns/op	      76 B/op	       0 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/candidate-2 	    1000	     15305 ns/op	      76 B/op	       0 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/candidate-2 	    1000	     14207 ns/op	      76 B/op	       0 allocs/op
+BenchmarkVerifiedBodyVictim4952/all-pinned/candidate-2 	    1000	     18713 ns/op	      76 B/op	       0 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/stock-2         	    1000	     62355 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/stock-2         	    1000	     57901 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/stock-2         	    1000	     60755 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/stock-2         	    1000	     79419 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/stock-2         	    1000	     65164 ns/op	   18556 B/op	       2 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/candidate-2     	    1000	     42375 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/candidate-2     	    1000	     41905 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/candidate-2     	    1000	     43829 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/candidate-2     	    1000	     50814 ns/op	     124 B/op	       1 allocs/op
+BenchmarkVerifiedBodyVictim4952/priced/candidate-2     	    1000	     44529 ns/op	     124 B/op	       1 allocs/op
+PASS
+ok  	command-line-arguments	2.664s
