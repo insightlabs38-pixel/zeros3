@@ -6,6 +6,8 @@ from collections import defaultdict
 from statistics import median
 import sys
 
+crossing='--crossing' in sys.argv
+if crossing:sys.argv[sys.argv.index('--crossing')]='--partner'
 partner='--partner' in sys.argv
 if partner:sys.argv.remove('--partner')
 early_route='--routefirst' in sys.argv
@@ -33,7 +35,12 @@ def report(path):
             work='opened claimed launched submitted taskBytes immediate drained declines expanded raw logical charged'.split()
             if early_route:work+=['routed','denied']
             if partner:work='routed pipeline submitted taskBytes started taken discarded produced used expanded raw waitNS logical charged'.split()
+            if crossing:work+=['pages','forward','reserved']
             for k in work:r[k]=int(r[k])
+            if crossing:
+                assert r['reserved']==r['pages']*262144
+                assert r['started']+r['forward']<=r['pages']*64
+                if r['mode']!='2':assert r['pages']==0
             if early_route:
                 if r['mode']=='2':
                     assert 0<=r['denied']<=r['routed']<=r['denied']+r['opened']
@@ -59,7 +66,7 @@ def report(path):
             if name=='mixed':assert r['matched']=='burst'
             for k in work:r[k]/=n
             cells[r['spec']].append(r)
-    assert len(cells)==dict(native=4,held=2,mixed=1,early=2)[name]
+    assert len(cells)==dict(native=4,held=2,mixed=1,early=2,lone=1,cut=2,other=1)[name]
     for spec,rows in cells.items():
         assert [int(r['turn']) for r in rows]==list(range(21))
         assert ''.join(r['mode'] for r in rows)=='012012120201210102021'
@@ -68,6 +75,7 @@ def report(path):
         rest='opened claimed launched submitted immediate drained declines charged diskR diskW gcRuns throttledUS'.split()
         if early_route:rest+=['routed','denied']
         if partner:rest='routed pipeline submitted started taken discarded produced used waitUS charged diskR diskW gcRuns throttledUS'.split()
+        if crossing:rest+=["pages","forward","reserved"]
         labels=[k+'Calls' if k in ('drained','immediate') else k for k in rest]
         print(name,spec,'turn mode',*fields,*labels)
         for r in rows:print(name,spec,r['turn'],r['mode'],*(round(float(r[k]),4) for k in fields+rest))

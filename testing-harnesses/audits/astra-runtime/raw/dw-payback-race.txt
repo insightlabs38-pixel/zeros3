@@ -1,0 +1,17 @@
+TestAstraPackPrefix
+TestAstraPrefixFeedback
+TestDF134PurgePoints
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraPackPrefix
+2026/12/31 09:56:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/31 09:57:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestAstraPackPrefix/adaptive_bypass
+--- PASS: TestAstraPackPrefix (64.12s)
+    --- PASS: TestAstraPackPrefix/adaptive_bypass (2.19s)
+=== RUN   TestAstraPrefixFeedback
+--- PASS: TestAstraPrefixFeedback (0.00s)
+=== RUN   TestDF134PurgePoints
+--- PASS: TestDF134PurgePoints (0.16s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (2.50s)
+PASS
