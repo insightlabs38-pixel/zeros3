@@ -1,0 +1,99 @@
+=== RUN   TestDuckDBMixedGeometry4960
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/cdc
+    regression_test.go:137: policy=cdc step=0 source=v2.0.0-65536-8192-base mode=cdc allocated=1155072 incremental=1142784 input=1126400 observed=43.984097ms
+    regression_test.go:137: policy=cdc step=1 source=v2.0.0-262144-16384-base mode=cdc allocated=3010560 incremental=1855488 input=1847296 observed=21.017478ms
+    regression_test.go:137: policy=cdc step=2 source=v2.0.0-262144-16384-updated mode=cdc allocated=4530176 incremental=1519616 input=2895872 observed=15.497456ms
+    regression_test.go:137: policy=cdc step=3 source=v2.0.0-65536-8192-updated mode=cdc allocated=5496832 incremental=966656 input=1781760 observed=6.028446ms
+    regression_test.go:137: policy=cdc step=4 source=v2.0.0-65536-8192-base mode=cdc allocated=5505024 incremental=8192 input=1126400 observed=3.988744ms
+    regression_test.go:189: policy=cdc step=0 source=v2.0.0-65536-8192-base nativeRefs=11 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=cdc step=1 source=v2.0.0-262144-16384-base nativeRefs=14 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=cdc step=2 source=v2.0.0-262144-16384-updated nativeRefs=20 uniqueLogicalChunkBytes=2895872 adjacentReusable=1385165 historyReusable=1385165
+    regression_test.go:189: policy=cdc step=3 source=v2.0.0-65536-8192-updated nativeRefs=15 uniqueLogicalChunkBytes=1781760 adjacentReusable=0 historyReusable=822241
+    regression_test.go:189: policy=cdc step=4 source=v2.0.0-65536-8192-base nativeRefs=11 uniqueLogicalChunkBytes=1126400 adjacentReusable=822241 historyReusable=1126400
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/physical
+    regression_test.go:137: policy=physical step=0 source=v2.0.0-65536-8192-base mode=physical allocated=1159168 incremental=1146880 input=1126400 observed=5.17616ms
+    regression_test.go:137: policy=physical step=1 source=v2.0.0-262144-16384-base mode=physical allocated=3018752 incremental=1859584 input=1847296 observed=4.002187ms
+    regression_test.go:137: policy=physical step=2 source=v2.0.0-262144-16384-updated mode=physical allocated=4345856 incremental=1327104 input=2895872 observed=3.431312ms
+    regression_test.go:137: policy=physical step=3 source=v2.0.0-65536-8192-updated mode=physical allocated=5083136 incremental=737280 input=1781760 observed=5.449469ms
+    regression_test.go:137: policy=physical step=4 source=v2.0.0-65536-8192-base mode=physical allocated=5091328 incremental=8192 input=1126400 observed=1.296922ms
+    regression_test.go:189: policy=physical step=0 source=v2.0.0-65536-8192-base nativeRefs=20 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=physical step=1 source=v2.0.0-262144-16384-base nativeRefs=10 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=physical step=2 source=v2.0.0-262144-16384-updated nativeRefs=14 uniqueLogicalChunkBytes=2895872 adjacentReusable=1581056 historyReusable=1581056
+    regression_test.go:189: policy=physical step=3 source=v2.0.0-65536-8192-updated nativeRefs=30 uniqueLogicalChunkBytes=1781760 adjacentReusable=0 historyReusable=1056768
+    regression_test.go:189: policy=physical step=4 source=v2.0.0-65536-8192-base nativeRefs=20 uniqueLogicalChunkBytes=1126400 adjacentReusable=1056768 historyReusable=1126400
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/geometry-auto
+    regression_test.go:137: policy=geometry-auto step=0 source=v2.0.0-65536-8192-base mode=physical allocated=1159168 incremental=1146880 input=1126400 observed=2.434319ms
+    regression_test.go:137: policy=geometry-auto step=1 source=v2.0.0-262144-16384-base mode=cdc allocated=3014656 incremental=1855488 input=1847296 observed=9.211206ms
+    regression_test.go:137: policy=geometry-auto step=2 source=v2.0.0-262144-16384-updated mode=physical allocated=5922816 incremental=2908160 input=2895872 observed=4.507032ms
+    regression_test.go:137: policy=geometry-auto step=3 source=v2.0.0-65536-8192-updated mode=cdc allocated=7712768 incremental=1789952 input=1781760 observed=7.187927ms
+    regression_test.go:137: policy=geometry-auto step=4 source=v2.0.0-65536-8192-base mode=physical allocated=7720960 incremental=8192 input=1126400 observed=1.145899ms
+    regression_test.go:189: policy=geometry-auto step=0 source=v2.0.0-65536-8192-base nativeRefs=20 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=1 source=v2.0.0-262144-16384-base nativeRefs=14 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=2 source=v2.0.0-262144-16384-updated nativeRefs=14 uniqueLogicalChunkBytes=2895872 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=3 source=v2.0.0-65536-8192-updated nativeRefs=15 uniqueLogicalChunkBytes=1781760 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=4 source=v2.0.0-65536-8192-base nativeRefs=20 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=1126400
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/sticky-cdc
+    regression_test.go:137: policy=sticky-cdc step=0 source=v2.0.0-65536-8192-base mode=physical allocated=1159168 incremental=1146880 input=1126400 observed=2.490151ms
+    regression_test.go:137: policy=sticky-cdc step=1 source=v2.0.0-262144-16384-base mode=cdc allocated=3014656 incremental=1855488 input=1847296 observed=6.370124ms
+    regression_test.go:137: policy=sticky-cdc step=2 source=v2.0.0-262144-16384-updated mode=cdc allocated=4534272 incremental=1519616 input=2895872 observed=6.585313ms
+    regression_test.go:137: policy=sticky-cdc step=3 source=v2.0.0-65536-8192-updated mode=cdc allocated=6324224 incremental=1789952 input=1781760 observed=6.174623ms
+    regression_test.go:137: policy=sticky-cdc step=4 source=v2.0.0-65536-8192-base mode=cdc allocated=6635520 incremental=311296 input=1126400 observed=3.857318ms
+    regression_test.go:189: policy=sticky-cdc step=0 source=v2.0.0-65536-8192-base nativeRefs=20 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=sticky-cdc step=1 source=v2.0.0-262144-16384-base nativeRefs=14 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=sticky-cdc step=2 source=v2.0.0-262144-16384-updated nativeRefs=20 uniqueLogicalChunkBytes=2895872 adjacentReusable=1385165 historyReusable=1385165
+    regression_test.go:189: policy=sticky-cdc step=3 source=v2.0.0-65536-8192-updated nativeRefs=15 uniqueLogicalChunkBytes=1781760 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=sticky-cdc step=4 source=v2.0.0-65536-8192-base nativeRefs=11 uniqueLogicalChunkBytes=1126400 adjacentReusable=822241 historyReusable=822241
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/cdc
+    regression_test.go:137: policy=cdc step=0 source=v2.0.0-262144-16384-base mode=cdc allocated=1875968 incremental=1863680 input=1847296 observed=6.182436ms
+    regression_test.go:137: policy=cdc step=1 source=v2.0.0-65536-8192-base mode=cdc allocated=3010560 incremental=1134592 input=1126400 observed=3.445298ms
+    regression_test.go:137: policy=cdc step=2 source=v2.0.0-65536-8192-updated mode=cdc allocated=3977216 incremental=966656 input=1781760 observed=4.007711ms
+    regression_test.go:137: policy=cdc step=3 source=v2.0.0-262144-16384-updated mode=cdc allocated=5496832 incremental=1519616 input=2895872 observed=7.093537ms
+    regression_test.go:137: policy=cdc step=4 source=v2.0.0-262144-16384-base mode=cdc allocated=5505024 incremental=8192 input=1847296 observed=2.77241ms
+    regression_test.go:189: policy=cdc step=0 source=v2.0.0-262144-16384-base nativeRefs=14 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=cdc step=1 source=v2.0.0-65536-8192-base nativeRefs=11 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=cdc step=2 source=v2.0.0-65536-8192-updated nativeRefs=15 uniqueLogicalChunkBytes=1781760 adjacentReusable=822241 historyReusable=822241
+    regression_test.go:189: policy=cdc step=3 source=v2.0.0-262144-16384-updated nativeRefs=20 uniqueLogicalChunkBytes=2895872 adjacentReusable=0 historyReusable=1385165
+    regression_test.go:189: policy=cdc step=4 source=v2.0.0-262144-16384-base nativeRefs=14 uniqueLogicalChunkBytes=1847296 adjacentReusable=1385165 historyReusable=1847296
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/physical
+    regression_test.go:137: policy=physical step=0 source=v2.0.0-262144-16384-base mode=physical allocated=1880064 incremental=1867776 input=1847296 observed=4.03987ms
+    regression_test.go:137: policy=physical step=1 source=v2.0.0-65536-8192-base mode=physical allocated=3018752 incremental=1138688 input=1126400 observed=2.051541ms
+    regression_test.go:137: policy=physical step=2 source=v2.0.0-65536-8192-updated mode=physical allocated=3756032 incremental=737280 input=1781760 observed=2.177909ms
+    regression_test.go:137: policy=physical step=3 source=v2.0.0-262144-16384-updated mode=physical allocated=5083136 incremental=1327104 input=2895872 observed=3.970837ms
+    regression_test.go:137: policy=physical step=4 source=v2.0.0-262144-16384-base mode=physical allocated=5091328 incremental=8192 input=1847296 observed=1.573503ms
+    regression_test.go:189: policy=physical step=0 source=v2.0.0-262144-16384-base nativeRefs=10 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=physical step=1 source=v2.0.0-65536-8192-base nativeRefs=20 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=physical step=2 source=v2.0.0-65536-8192-updated nativeRefs=30 uniqueLogicalChunkBytes=1781760 adjacentReusable=1056768 historyReusable=1056768
+    regression_test.go:189: policy=physical step=3 source=v2.0.0-262144-16384-updated nativeRefs=14 uniqueLogicalChunkBytes=2895872 adjacentReusable=0 historyReusable=1581056
+    regression_test.go:189: policy=physical step=4 source=v2.0.0-262144-16384-base nativeRefs=10 uniqueLogicalChunkBytes=1847296 adjacentReusable=1581056 historyReusable=1847296
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/geometry-auto
+    regression_test.go:137: policy=geometry-auto step=0 source=v2.0.0-262144-16384-base mode=physical allocated=1880064 incremental=1867776 input=1847296 observed=3.418137ms
+    regression_test.go:137: policy=geometry-auto step=1 source=v2.0.0-65536-8192-base mode=cdc allocated=3014656 incremental=1134592 input=1126400 observed=5.826477ms
+    regression_test.go:137: policy=geometry-auto step=2 source=v2.0.0-65536-8192-updated mode=physical allocated=4808704 incremental=1794048 input=1781760 observed=3.141758ms
+    regression_test.go:137: policy=geometry-auto step=3 source=v2.0.0-262144-16384-updated mode=cdc allocated=7712768 incremental=2904064 input=2895872 observed=8.524428ms
+    regression_test.go:137: policy=geometry-auto step=4 source=v2.0.0-262144-16384-base mode=physical allocated=7720960 incremental=8192 input=1847296 observed=2.05437ms
+    regression_test.go:189: policy=geometry-auto step=0 source=v2.0.0-262144-16384-base nativeRefs=10 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=1 source=v2.0.0-65536-8192-base nativeRefs=11 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=2 source=v2.0.0-65536-8192-updated nativeRefs=30 uniqueLogicalChunkBytes=1781760 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=3 source=v2.0.0-262144-16384-updated nativeRefs=20 uniqueLogicalChunkBytes=2895872 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=geometry-auto step=4 source=v2.0.0-262144-16384-base nativeRefs=10 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=1847296
+=== RUN   TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/sticky-cdc
+    regression_test.go:137: policy=sticky-cdc step=0 source=v2.0.0-262144-16384-base mode=physical allocated=1880064 incremental=1867776 input=1847296 observed=4.202982ms
+    regression_test.go:137: policy=sticky-cdc step=1 source=v2.0.0-65536-8192-base mode=cdc allocated=3014656 incremental=1134592 input=1126400 observed=6.77588ms
+    regression_test.go:137: policy=sticky-cdc step=2 source=v2.0.0-65536-8192-updated mode=cdc allocated=3981312 incremental=966656 input=1781760 observed=6.844598ms
+    regression_test.go:137: policy=sticky-cdc step=3 source=v2.0.0-262144-16384-updated mode=cdc allocated=6885376 incremental=2904064 input=2895872 observed=12.195585ms
+    regression_test.go:137: policy=sticky-cdc step=4 source=v2.0.0-262144-16384-base mode=cdc allocated=7356416 incremental=471040 input=1847296 observed=5.184506ms
+    regression_test.go:189: policy=sticky-cdc step=0 source=v2.0.0-262144-16384-base nativeRefs=10 uniqueLogicalChunkBytes=1847296 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=sticky-cdc step=1 source=v2.0.0-65536-8192-base nativeRefs=11 uniqueLogicalChunkBytes=1126400 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=sticky-cdc step=2 source=v2.0.0-65536-8192-updated nativeRefs=15 uniqueLogicalChunkBytes=1781760 adjacentReusable=822241 historyReusable=822241
+    regression_test.go:189: policy=sticky-cdc step=3 source=v2.0.0-262144-16384-updated nativeRefs=20 uniqueLogicalChunkBytes=2895872 adjacentReusable=0 historyReusable=0
+    regression_test.go:189: policy=sticky-cdc step=4 source=v2.0.0-262144-16384-base nativeRefs=14 uniqueLogicalChunkBytes=1847296 adjacentReusable=1385165 historyReusable=1385165
+--- PASS: TestDuckDBMixedGeometry4960 (0.93s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/cdc (0.12s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/physical (0.05s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/geometry-auto (0.04s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-65536-8192-base/sticky-cdc (0.04s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/cdc (0.04s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/physical (0.03s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/geometry-auto (0.05s)
+    --- PASS: TestDuckDBMixedGeometry4960/v2.0.0-262144-16384-base/sticky-cdc (0.06s)
+PASS

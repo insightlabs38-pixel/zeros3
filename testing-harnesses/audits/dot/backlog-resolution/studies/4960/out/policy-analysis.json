@@ -1,0 +1,744 @@
+[
+  {
+    "order": "v2.0.0-262144-16384-base",
+    "policies": {
+      "cdc": {
+        "final": 5505024,
+        "sumSettled": 19865600,
+        "worst": 1863680,
+        "reuseHistory": 4054702,
+        "reuseAdjacent": 2207406,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "cdc",
+            "allocated": 1875968,
+            "incremental": 1863680,
+            "input": 1847296
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "cdc",
+            "allocated": 3010560,
+            "incremental": 1134592,
+            "input": 1126400
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "cdc",
+            "allocated": 3977216,
+            "incremental": 966656,
+            "input": 1781760
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "cdc",
+            "allocated": 5496832,
+            "incremental": 1519616,
+            "input": 2895872
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "cdc",
+            "allocated": 5505024,
+            "incremental": 8192,
+            "input": 1847296
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 14,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 11,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 15,
+            "unique": 1781760,
+            "adjacent": 822241,
+            "historical": 822241
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 20,
+            "unique": 2895872,
+            "adjacent": 0,
+            "historical": 1385165
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 14,
+            "unique": 1847296,
+            "adjacent": 1385165,
+            "historical": 1847296
+          }
+        ]
+      },
+      "physical": {
+        "final": 5091328,
+        "sumSettled": 18829312,
+        "worst": 1867776,
+        "reuseHistory": 4485120,
+        "reuseAdjacent": 2637824,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "physical",
+            "allocated": 1880064,
+            "incremental": 1867776,
+            "input": 1847296
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "physical",
+            "allocated": 3018752,
+            "incremental": 1138688,
+            "input": 1126400
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "physical",
+            "allocated": 3756032,
+            "incremental": 737280,
+            "input": 1781760
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "physical",
+            "allocated": 5083136,
+            "incremental": 1327104,
+            "input": 2895872
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "physical",
+            "allocated": 5091328,
+            "incremental": 8192,
+            "input": 1847296
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 10,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 20,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 30,
+            "unique": 1781760,
+            "adjacent": 1056768,
+            "historical": 1056768
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 14,
+            "unique": 2895872,
+            "adjacent": 0,
+            "historical": 1581056
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 10,
+            "unique": 1847296,
+            "adjacent": 1581056,
+            "historical": 1847296
+          }
+        ]
+      },
+      "geometry-auto": {
+        "final": 7720960,
+        "sumSettled": 25137152,
+        "worst": 2904064,
+        "reuseHistory": 1847296,
+        "reuseAdjacent": 0,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "physical",
+            "allocated": 1880064,
+            "incremental": 1867776,
+            "input": 1847296
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "cdc",
+            "allocated": 3014656,
+            "incremental": 1134592,
+            "input": 1126400
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "physical",
+            "allocated": 4808704,
+            "incremental": 1794048,
+            "input": 1781760
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "cdc",
+            "allocated": 7712768,
+            "incremental": 2904064,
+            "input": 2895872
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "physical",
+            "allocated": 7720960,
+            "incremental": 8192,
+            "input": 1847296
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 10,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 11,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 30,
+            "unique": 1781760,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 20,
+            "unique": 2895872,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 10,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 1847296
+          }
+        ]
+      },
+      "sticky-cdc": {
+        "final": 7356416,
+        "sumSettled": 23117824,
+        "worst": 2904064,
+        "reuseHistory": 2207406,
+        "reuseAdjacent": 2207406,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "physical",
+            "allocated": 1880064,
+            "incremental": 1867776,
+            "input": 1847296
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "cdc",
+            "allocated": 3014656,
+            "incremental": 1134592,
+            "input": 1126400
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "cdc",
+            "allocated": 3981312,
+            "incremental": 966656,
+            "input": 1781760
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "cdc",
+            "allocated": 6885376,
+            "incremental": 2904064,
+            "input": 2895872
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "cdc",
+            "allocated": 7356416,
+            "incremental": 471040,
+            "input": 1847296
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 10,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 11,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 15,
+            "unique": 1781760,
+            "adjacent": 822241,
+            "historical": 822241
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 20,
+            "unique": 2895872,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 14,
+            "unique": 1847296,
+            "adjacent": 1385165,
+            "historical": 1385165
+          }
+        ]
+      }
+    },
+    "lowestFinal": "physical",
+    "lowestCumulativeSettled": "physical"
+  },
+  {
+    "order": "v2.0.0-65536-8192-base",
+    "policies": {
+      "cdc": {
+        "final": 5505024,
+        "sumSettled": 19697664,
+        "worst": 1855488,
+        "reuseHistory": 3333806,
+        "reuseAdjacent": 2207406,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "cdc",
+            "allocated": 1155072,
+            "incremental": 1142784,
+            "input": 1126400
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "cdc",
+            "allocated": 3010560,
+            "incremental": 1855488,
+            "input": 1847296
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "cdc",
+            "allocated": 4530176,
+            "incremental": 1519616,
+            "input": 2895872
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "cdc",
+            "allocated": 5496832,
+            "incremental": 966656,
+            "input": 1781760
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "cdc",
+            "allocated": 5505024,
+            "incremental": 8192,
+            "input": 1126400
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 11,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 14,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 20,
+            "unique": 2895872,
+            "adjacent": 1385165,
+            "historical": 1385165
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 15,
+            "unique": 1781760,
+            "adjacent": 0,
+            "historical": 822241
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 11,
+            "unique": 1126400,
+            "adjacent": 822241,
+            "historical": 1126400
+          }
+        ]
+      },
+      "physical": {
+        "final": 5091328,
+        "sumSettled": 18698240,
+        "worst": 1859584,
+        "reuseHistory": 3764224,
+        "reuseAdjacent": 2637824,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "physical",
+            "allocated": 1159168,
+            "incremental": 1146880,
+            "input": 1126400
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "physical",
+            "allocated": 3018752,
+            "incremental": 1859584,
+            "input": 1847296
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "physical",
+            "allocated": 4345856,
+            "incremental": 1327104,
+            "input": 2895872
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "physical",
+            "allocated": 5083136,
+            "incremental": 737280,
+            "input": 1781760
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "physical",
+            "allocated": 5091328,
+            "incremental": 8192,
+            "input": 1126400
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 20,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 10,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 14,
+            "unique": 2895872,
+            "adjacent": 1581056,
+            "historical": 1581056
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 30,
+            "unique": 1781760,
+            "adjacent": 0,
+            "historical": 1056768
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 20,
+            "unique": 1126400,
+            "adjacent": 1056768,
+            "historical": 1126400
+          }
+        ]
+      },
+      "geometry-auto": {
+        "final": 7720960,
+        "sumSettled": 25530368,
+        "worst": 2908160,
+        "reuseHistory": 1126400,
+        "reuseAdjacent": 0,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "physical",
+            "allocated": 1159168,
+            "incremental": 1146880,
+            "input": 1126400
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "cdc",
+            "allocated": 3014656,
+            "incremental": 1855488,
+            "input": 1847296
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "physical",
+            "allocated": 5922816,
+            "incremental": 2908160,
+            "input": 2895872
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "cdc",
+            "allocated": 7712768,
+            "incremental": 1789952,
+            "input": 1781760
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "physical",
+            "allocated": 7720960,
+            "incremental": 8192,
+            "input": 1126400
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 20,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 14,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 14,
+            "unique": 2895872,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 15,
+            "unique": 1781760,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 20,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 1126400
+          }
+        ]
+      },
+      "sticky-cdc": {
+        "final": 6635520,
+        "sumSettled": 21667840,
+        "worst": 1855488,
+        "reuseHistory": 2207406,
+        "reuseAdjacent": 2207406,
+        "steps": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "physical",
+            "allocated": 1159168,
+            "incremental": 1146880,
+            "input": 1126400
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "mode": "cdc",
+            "allocated": 3014656,
+            "incremental": 1855488,
+            "input": 1847296
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "mode": "cdc",
+            "allocated": 4534272,
+            "incremental": 1519616,
+            "input": 2895872
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "mode": "cdc",
+            "allocated": 6324224,
+            "incremental": 1789952,
+            "input": 1781760
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "mode": "cdc",
+            "allocated": 6635520,
+            "incremental": 311296,
+            "input": 1126400
+          }
+        ],
+        "logical": [
+          {
+            "step": 0,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 20,
+            "unique": 1126400,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 1,
+            "source": "v2.0.0-262144-16384-base",
+            "refs": 14,
+            "unique": 1847296,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 2,
+            "source": "v2.0.0-262144-16384-updated",
+            "refs": 20,
+            "unique": 2895872,
+            "adjacent": 1385165,
+            "historical": 1385165
+          },
+          {
+            "step": 3,
+            "source": "v2.0.0-65536-8192-updated",
+            "refs": 15,
+            "unique": 1781760,
+            "adjacent": 0,
+            "historical": 0
+          },
+          {
+            "step": 4,
+            "source": "v2.0.0-65536-8192-base",
+            "refs": 11,
+            "unique": 1126400,
+            "adjacent": 822241,
+            "historical": 822241
+          }
+        ]
+      }
+    },
+    "lowestFinal": "physical",
+    "lowestCumulativeSettled": "physical"
+  }
+]
