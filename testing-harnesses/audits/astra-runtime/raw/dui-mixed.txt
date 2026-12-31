@@ -1,0 +1,358 @@
+diagnostic=mixed
+probe=before zlib=1.3.2 MiB=96 cpuMS=134.888 wallMS=135.075
+2026/12/30 23:48:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/30 23:48:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+migrated=4 pinned=0
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/30 23:48:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+history4=3 depth=2 bases=1
+turn=0 mode=0 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=3 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=564 drained=0 declines=3 expanded=168413209 raw=8192
+cohort=exe/0/7/29 shares=0 logical=328710243 capacities=0 groups=59 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5570 copies=0 avoidedB=0
+chunkHits=1459 misses=332 admits=69 evictions=0 keptB=4415672 budgetB=33554432
+records=252 storedB=18709336 logicalB=18709336 recordReadNS=13757567 recordDecodeNS=22516504 winReads=0 winB=0
+gcRuns=1 gcPauseUS=562
+periods=11 throttled=6 throttledUS=247465
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=8816 p95=126182 p99=127857 max=127857
+side=long-hist4 n=29 rps=25.4 p50=4916 p95=43902 p99=90824 max=90824
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1553 p95=67091 p99=106303 max=106303
+side=tiny n=29 rps=25.4 p50=664 p95=51219 p99=79210 max=79210
+matched=burst fgFinish=704568 historyFinish=1124039 tinyFinish=1141075 fgStart95=387445 fgDue50=386208 fgDue95=615872 fgDue99=704568
+case=exe/0/7/29 MBs=435.7 wallMS=1141.08 cpuUSop=51482.9 first50=3897 first95=25438 p50=143220 p95=223676 p99=229663 heapBop=3526924 allocOp=1433 rssKiB=234088 packBop=3593644 preads=2.28 syscr=11368 syscw=5875 diskR=0 diskW=0 scrub=0
+turn=1 mode=1 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=0 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=0 drained=0 declines=0 expanded=128309923 raw=0
+cohort=exe/0/7/29 shares=0 logical=368813529 capacities=0 groups=66 charged=96468992 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1596 misses=200 admits=2 evictions=0 keptB=4459935 budgetB=33554432
+records=113 storedB=9841779 logicalB=9841779 recordReadNS=5104267 recordDecodeNS=30739182 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=12 throttled=4 throttledUS=182382
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5350 p95=25728 p99=45313 max=45313
+side=long-hist4 n=29 rps=25.4 p50=5104 p95=25719 p99=43811 max=43811
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1196 p95=35360 p99=41337 max=41337
+side=tiny n=29 rps=25.4 p50=534 p95=22385 p99=35144 max=35144
+matched=burst fgFinish=528401 historyFinish=1125934 tinyFinish=1141238 fgStart95=357568 fgDue50=349301 fgDue95=451570 fgDue99=528401
+case=exe/0/7/29 MBs=435.6 wallMS=1141.24 cpuUSop=39112.6 first50=4625 first95=44935 p50=101663 p95=141552 p99=145650 heapBop=779912 allocOp=1361 rssKiB=240232 packBop=3694002 preads=1.79 syscr=11577 syscw=5877 diskR=0 diskW=0 scrub=0
+turn=2 mode=2 spec=exe/0/7/29
+work routed=3 denied=1
+work opened=2 claimed=1 launched=2 submitted=3 taskBytes=7575994 immediate=188 drained=93 declines=4 expanded=197957736 raw=0
+cohort=exe/0/7/29 shares=0 logical=299165716 capacities=0 groups=57 charged=125304832 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=100352267 recordDecodeNS=9156057 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=8 throttledUS=564217
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=32727 p95=217752 p99=246909 max=246909
+side=long-hist4 n=29 rps=25.4 p50=11116 p95=108758 p99=109324 max=109324
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=13777 p95=107529 p99=125271 max=125271
+side=tiny n=29 rps=25.4 p50=6731 p95=73223 p99=75650 max=75650
+matched=burst fgFinish=851550 historyFinish=1125513 tinyFinish=1140922 fgStart95=724482 fgDue50=590656 fgDue95=851532 fgDue99=851550
+case=exe/0/7/29 MBs=435.7 wallMS=1140.93 cpuUSop=56526.0 first50=25244 first95=56077 p50=134314 p95=380573 p99=380983 heapBop=1881226 allocOp=1352 rssKiB=272104 packBop=5070047 preads=2.76 syscr=9879 syscw=5877 diskR=0 diskW=0 scrub=0
+turn=3 mode=0 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=2 claimed=2 launched=4 submitted=10 taskBytes=24481899 immediate=0 drained=93 declines=3 expanded=132785146 raw=0
+cohort=exe/0/7/29 shares=0 logical=364338306 capacities=0 groups=66 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=15020469 recordDecodeNS=8430637 winReads=0 winB=0
+gcRuns=1 gcPauseUS=835
+periods=12 throttled=5 throttledUS=359002
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=6394 p95=38494 p99=38949 max=38949
+side=long-hist4 n=29 rps=25.4 p50=5271 p95=34260 p99=38896 max=38896
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1409 p95=46003 p99=52678 max=52678
+side=tiny n=29 rps=25.4 p50=566 p95=13952 p99=51368 max=51368
+matched=burst fgFinish=563476 historyFinish=1124006 tinyFinish=1141310 fgStart95=389532 fgDue50=384120 fgDue95=498478 fgDue99=563476
+case=exe/0/7/29 MBs=435.6 wallMS=1141.32 cpuUSop=43561.0 first50=5685 first95=46637 p50=116858 p95=153464 p99=154152 heapBop=2083169 allocOp=1353 rssKiB=292584 packBop=4845844 preads=2.66 syscr=10193 syscw=5888 diskR=0 diskW=0 scrub=0
+turn=4 mode=1 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=0 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=0 drained=0 declines=0 expanded=123705011 raw=0
+cohort=exe/0/7/29 shares=0 logical=373418441 capacities=0 groups=66 charged=99090432 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=145 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=8816944 recordDecodeNS=9383753 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=2 throttledUS=147611
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5377 p95=62067 p99=89049 max=89049
+side=long-hist4 n=29 rps=25.4 p50=4710 p95=22463 p99=87509 max=87509
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1427 p95=25320 p99=57314 max=57314
+side=tiny n=29 rps=25.4 p50=561 p95=9854 p99=49338 max=49338
+matched=burst fgFinish=491713 historyFinish=1125629 tinyFinish=1140723 fgStart95=262249 fgDue50=248463 fgDue95=440373 fgDue99=491713
+case=exe/0/7/29 MBs=435.8 wallMS=1140.73 cpuUSop=37820.6 first50=3874 first95=8941 p50=86200 p95=176958 p99=187981 heapBop=1458035 allocOp=1345 rssKiB=292840 packBop=3808708 preads=1.83 syscr=11822 syscw=5878 diskR=0 diskW=0 scrub=0
+turn=5 mode=2 spec=exe/0/7/29
+work routed=3 denied=1
+work opened=2 claimed=1 launched=2 submitted=7 taskBytes=16905905 immediate=188 drained=0 declines=2 expanded=117351693 raw=0
+cohort=exe/0/7/29 shares=0 logical=379771759 capacities=0 groups=67 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=6676521 recordDecodeNS=8596993 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=4 throttledUS=202040
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=8089 p95=26640 p99=36617 max=36617
+side=long-hist4 n=29 rps=25.4 p50=7758 p95=25954 p99=36239 max=36239
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1163 p95=14435 p99=33132 max=33132
+side=tiny n=29 rps=25.4 p50=619 p95=14382 p99=15096 max=15096
+matched=burst fgFinish=550046 historyFinish=1127408 tinyFinish=1141687 fgStart95=389547 fgDue50=376223 fgDue95=497668 fgDue99=550046
+case=exe/0/7/29 MBs=435.4 wallMS=1141.69 cpuUSop=43635.2 first50=4448 first95=20872 p50=119314 p95=151618 p99=155072 heapBop=1443502 allocOp=1354 rssKiB=317032 packBop=3239011 preads=1.86 syscr=11853 syscw=5866 diskR=0 diskW=0 scrub=0
+turn=6 mode=1 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=0 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=0 drained=0 declines=0 expanded=138395851 raw=0
+cohort=exe/0/7/29 shares=0 logical=358727601 capacities=0 groups=66 charged=99090432 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=145 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=7267515 recordDecodeNS=9908691 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=12 throttled=6 throttledUS=369021
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=8378 p95=69486 p99=87433 max=87433
+side=long-hist4 n=29 rps=25.4 p50=6944 p95=42326 p99=86218 max=86218
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1354 p95=44861 p99=71589 max=71589
+side=tiny n=29 rps=25.4 p50=584 p95=25728 p99=33765 max=33765
+matched=burst fgFinish=695443 historyFinish=1127059 tinyFinish=1141354 fgStart95=526211 fgDue50=443956 fgDue95=619273 fgDue99=695443
+case=exe/0/7/29 MBs=435.6 wallMS=1141.36 cpuUSop=46571.9 first50=13121 first95=57603 p50=104596 p95=312691 p99=322589 heapBop=1441371 allocOp=1345 rssKiB=344424 packBop=4614299 preads=2.17 syscr=10801 syscw=5877 diskR=0 diskW=0 scrub=0
+turn=7 mode=2 spec=exe/0/7/29
+work routed=2 denied=1
+work opened=1 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=188 drained=0 declines=1 expanded=140092380 raw=0
+cohort=exe/0/7/29 shares=0 logical=357031072 capacities=0 groups=65 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=142 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=9849379 recordDecodeNS=25055208 winReads=0 winB=0
+gcRuns=1 gcPauseUS=383
+periods=11 throttled=5 throttledUS=242757
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=8926 p95=70585 p99=76906 max=76906
+side=long-hist4 n=29 rps=25.4 p50=6805 p95=33933 p99=38197 max=38197
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1651 p95=31266 p99=49529 max=49529
+side=tiny n=29 rps=25.4 p50=642 p95=21200 p99=27890 max=27890
+matched=burst fgFinish=633403 historyFinish=1125744 tinyFinish=1140831 fgStart95=393970 fgDue50=389423 fgDue95=525879 fgDue99=633403
+case=exe/0/7/29 MBs=435.7 wallMS=1140.92 cpuUSop=49422.2 first50=4282 first95=35245 p50=127352 p95=166356 p99=198946 heapBop=1453878 allocOp=1362 rssKiB=359144 packBop=4723796 preads=2.41 syscr=10725 syscw=5883 diskR=0 diskW=0 scrub=0
+turn=8 mode=0 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=1 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=188 drained=0 declines=1 expanded=155372639 raw=0
+cohort=exe/0/7/29 shares=0 logical=341750813 capacities=0 groups=62 charged=96468992 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=142 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=6643718 recordDecodeNS=8219543 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=12 throttled=5 throttledUS=397164
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=6131 p95=64162 p99=64506 max=64506
+side=long-hist4 n=29 rps=25.4 p50=5681 p95=37485 p99=44834 max=44834
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1358 p95=55201 p99=57172 max=57172
+side=tiny n=29 rps=25.4 p50=595 p95=43141 p99=43379 max=43379
+matched=burst fgFinish=638304 historyFinish=1124929 tinyFinish=1141183 fgStart95=463998 fgDue50=436483 fgDue95=560331 fgDue99=638304
+case=exe/0/7/29 MBs=435.6 wallMS=1141.19 cpuUSop=45542.8 first50=15415 first95=56647 p50=127939 p95=186906 p99=189719 heapBop=1803234 allocOp=1361 rssKiB=359144 packBop=5051305 preads=2.59 syscr=10239 syscw=5894 diskR=0 diskW=0 scrub=0
+turn=9 mode=2 spec=exe/0/7/29
+work routed=1 denied=0
+work opened=1 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=188 drained=0 declines=1 expanded=172845733 raw=0
+cohort=exe/0/7/29 shares=0 logical=324277719 capacities=0 groups=61 charged=104857600 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=142 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=5679227 recordDecodeNS=8132728 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=6 throttledUS=317511
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=7521 p95=46129 p99=50322 max=50322
+side=long-hist4 n=29 rps=25.4 p50=6689 p95=41137 p99=48881 max=48881
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=2726 p95=63845 p99=76350 max=76350
+side=tiny n=29 rps=25.4 p50=788 p95=26458 p99=51302 max=51302
+matched=burst fgFinish=620288 historyFinish=1125035 tinyFinish=1140845 fgStart95=418727 fgDue50=387713 fgDue95=558320 fgDue99=620288
+case=exe/0/7/29 MBs=435.7 wallMS=1140.86 cpuUSop=47290.7 first50=8806 first95=51528 p50=130489 p95=176664 p99=191724 heapBop=1507737 allocOp=1360 rssKiB=359144 packBop=5288059 preads=2.69 syscr=9812 syscw=5874 diskR=0 diskW=0 scrub=0
+turn=10 mode=0 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=2 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=376 drained=0 declines=2 expanded=204992220 raw=0
+cohort=exe/0/7/29 shares=0 logical=292131232 capacities=0 groups=55 charged=96468992 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=16449039 recordDecodeNS=8125809 winReads=0 winB=0
+gcRuns=1 gcPauseUS=300
+periods=11 throttled=7 throttledUS=527276
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=14420 p95=75509 p99=80783 max=80783
+side=long-hist4 n=29 rps=25.4 p50=10720 p95=62264 p99=66379 max=66379
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=9167 p95=74129 p99=94004 max=94004
+side=tiny n=29 rps=25.4 p50=6851 p95=59873 p99=74113 max=74113
+matched=burst fgFinish=817518 historyFinish=1126676 tinyFinish=1140808 fgStart95=550711 fgDue50=446280 fgDue95=762275 fgDue99=817518
+case=exe/0/7/29 MBs=435.8 wallMS=1140.81 cpuUSop=59200.9 first50=18123 first95=63764 p50=180434 p95=220784 p99=222878 heapBop=1443966 allocOp=1358 rssKiB=359144 packBop=5485421 preads=2.97 syscr=9586 syscw=5875 diskR=0 diskW=0 scrub=0
+turn=11 mode=1 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=0 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=0 drained=0 declines=0 expanded=128281671 raw=0
+cohort=exe/0/7/29 shares=0 logical=368841781 capacities=0 groups=65 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=145 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=5707428 recordDecodeNS=9127833 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=12 throttled=4 throttledUS=94603
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5539 p95=45009 p99=81034 max=81034
+side=long-hist4 n=29 rps=25.4 p50=5024 p95=30451 p99=71765 max=71765
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1330 p95=30854 p99=52031 max=52031
+side=tiny n=29 rps=25.4 p50=629 p95=26221 p99=29992 max=29992
+matched=burst fgFinish=520465 historyFinish=1125346 tinyFinish=1141276 fgStart95=303655 fgDue50=301835 fgDue95=450731 fgDue99=520465
+case=exe/0/7/29 MBs=435.6 wallMS=1141.28 cpuUSop=39580.9 first50=11116 first95=31636 p50=102831 p95=139119 p99=147357 heapBop=1450634 allocOp=1347 rssKiB=359144 packBop=3960778 preads=1.90 syscr=12039 syscw=5875 diskR=0 diskW=0 scrub=0
+turn=12 mode=2 spec=exe/0/7/29
+work routed=3 denied=0
+work opened=3 claimed=1 launched=2 submitted=7 taskBytes=16905905 immediate=376 drained=0 declines=2 expanded=184349526 raw=0
+cohort=exe/0/7/29 shares=0 logical=312773926 capacities=0 groups=57 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=136 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=4926381 recordDecodeNS=8394602 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=6 throttledUS=397022
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5941 p95=58646 p99=91731 max=91731
+side=long-hist4 n=29 rps=25.4 p50=5248 p95=50549 p99=83592 max=83592
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=2756 p95=64475 p99=64678 max=64678
+side=tiny n=29 rps=25.4 p50=952 p95=55088 p99=58419 max=58419
+matched=burst fgFinish=686460 historyFinish=1125941 tinyFinish=1141480 fgStart95=434372 fgDue50=414197 fgDue95=617210 fgDue99=686460
+case=exe/0/7/29 MBs=435.5 wallMS=1141.49 cpuUSop=51181.7 first50=10818 first95=26558 p50=130027 p95=199745 p99=204760 heapBop=1463270 allocOp=1352 rssKiB=359144 packBop=5258037 preads=3.03 syscr=9915 syscw=5894 diskR=0 diskW=0 scrub=0
+turn=13 mode=1 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=0 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=0 drained=0 declines=0 expanded=117992884 raw=0
+cohort=exe/0/7/29 shares=0 logical=379130568 capacities=0 groups=67 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=145 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=6190199 recordDecodeNS=11081154 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=12 throttled=3 throttledUS=92999
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5968 p95=30915 p99=33616 max=33616
+side=long-hist4 n=29 rps=25.4 p50=5232 p95=13175 p99=19902 max=19902
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1264 p95=13667 p99=30771 max=30771
+side=tiny n=29 rps=25.4 p50=639 p95=13126 p99=13404 max=13404
+matched=burst fgFinish=536230 historyFinish=1125176 tinyFinish=1141264 fgStart95=318162 fgDue50=297237 fgDue95=452685 fgDue99=536230
+case=exe/0/7/29 MBs=435.6 wallMS=1141.27 cpuUSop=38716.9 first50=10661 first95=26239 p50=105609 p95=154917 p99=155165 heapBop=1442388 allocOp=1351 rssKiB=359244 packBop=4074848 preads=1.93 syscr=12371 syscw=5865 diskR=0 diskW=0 scrub=0
+turn=14 mode=0 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=2 claimed=1 launched=2 submitted=7 taskBytes=16905905 immediate=188 drained=0 declines=1 expanded=134569719 raw=0
+cohort=exe/0/7/29 shares=0 logical=362553733 capacities=0 groups=65 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=4921765 recordDecodeNS=8818027 winReads=0 winB=0
+gcRuns=1 gcPauseUS=221
+periods=11 throttled=4 throttledUS=130859
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5764 p95=24443 p99=34690 max=34690
+side=long-hist4 n=29 rps=25.4 p50=5023 p95=16078 p99=27939 max=27939
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=988 p95=12159 p99=34572 max=34572
+side=tiny n=29 rps=25.4 p50=562 p95=8497 p99=22682 max=22682
+matched=burst fgFinish=502817 historyFinish=1124679 tinyFinish=1140652 fgStart95=347364 fgDue50=344900 fgDue95=449528 fgDue99=502817
+case=exe/0/7/29 MBs=435.8 wallMS=1140.68 cpuUSop=40635.6 first50=8594 first95=39397 p50=104279 p95=138227 p99=138758 heapBop=1732101 allocOp=1355 rssKiB=359244 packBop=4309058 preads=2.38 syscr=11932 syscw=5872 diskR=0 diskW=0 scrub=0
+turn=15 mode=1 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=0 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=0 drained=0 declines=0 expanded=199141915 raw=0
+cohort=exe/0/7/29 shares=0 logical=297981537 capacities=0 groups=58 charged=156762112 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=145 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=4530855 recordDecodeNS=8513858 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=12 throttled=6 throttledUS=443536
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=13684 p95=106328 p99=136817 max=136817
+side=long-hist4 n=29 rps=25.4 p50=8800 p95=70662 p99=104697 max=104697
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=4855 p95=77653 p99=94356 max=94356
+side=tiny n=29 rps=25.4 p50=992 p95=63810 p99=66514 max=66514
+matched=burst fgFinish=724190 historyFinish=1127876 tinyFinish=1141075 fgStart95=497266 fgDue50=361885 fgDue95=689696 fgDue99=724190
+case=exe/0/7/29 MBs=435.7 wallMS=1141.08 cpuUSop=53660.3 first50=15368 first95=67936 p50=148753 p95=251428 p99=292233 heapBop=1705092 allocOp=1347 rssKiB=361036 packBop=5799397 preads=2.76 syscr=9784 syscw=5886 diskR=0 diskW=0 scrub=0
+turn=16 mode=0 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=2 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=376 drained=0 declines=2 expanded=200637097 raw=0
+cohort=exe/0/7/29 shares=0 logical=296486355 capacities=0 groups=57 charged=132644864 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=6773945 recordDecodeNS=8438909 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=7 throttledUS=372293
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=14226 p95=166925 p99=173672 max=173672
+side=long-hist4 n=29 rps=25.4 p50=5977 p95=77339 p99=135623 max=135623
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1523 p95=131032 p99=131762 max=131762
+side=tiny n=29 rps=25.4 p50=650 p95=65734 p99=77848 max=77848
+matched=burst fgFinish=776963 historyFinish=1124937 tinyFinish=1141049 fgStart95=557520 fgDue50=466216 fgDue95=714923 fgDue99=776963
+case=exe/0/7/29 MBs=435.7 wallMS=1141.06 cpuUSop=54716.6 first50=17724 first95=104277 p50=157340 p95=307152 p99=311687 heapBop=1561019 allocOp=1350 rssKiB=361036 packBop=4974083 preads=2.72 syscr=10659 syscw=5893 diskR=0 diskW=0 scrub=0
+turn=17 mode=2 spec=exe/0/7/29
+work routed=2 denied=0
+work opened=2 claimed=1 launched=2 submitted=7 taskBytes=16905905 immediate=188 drained=0 declines=1 expanded=206123277 raw=0
+cohort=exe/0/7/29 shares=0 logical=291000175 capacities=0 groups=56 charged=104857600 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=42119824 recordDecodeNS=35373621 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=7 throttledUS=485841
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=30287 p95=159111 p99=175002 max=175002
+side=long-hist4 n=29 rps=25.4 p50=9097 p95=84855 p99=101196 max=101196
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=15249 p95=94719 p99=111520 max=111520
+side=tiny n=29 rps=25.4 p50=8002 p95=58083 p99=63817 max=63817
+matched=burst fgFinish=775545 historyFinish=1126095 tinyFinish=1140866 fgStart95=594703 fgDue50=579774 fgDue95=716669 fgDue99=775545
+case=exe/0/7/29 MBs=435.7 wallMS=1140.87 cpuUSop=57090.4 first50=21766 first95=50924 p50=172794 p95=248693 p99=276564 heapBop=1441603 allocOp=1345 rssKiB=363724 packBop=5144088 preads=2.79 syscr=9370 syscw=5921 diskR=0 diskW=0 scrub=0
+turn=18 mode=0 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=2 claimed=1 launched=2 submitted=7 taskBytes=16905905 immediate=188 drained=0 declines=1 expanded=138303738 raw=0
+cohort=exe/0/7/29 shares=0 logical=358819714 capacities=0 groups=65 charged=96468992 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=32919416 recordDecodeNS=13313796 winReads=0 winB=0
+gcRuns=1 gcPauseUS=23366
+periods=12 throttled=3 throttledUS=246046
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5592 p95=122895 p99=132940 max=132940
+side=long-hist4 n=29 rps=25.4 p50=4534 p95=35306 p99=103344 max=103344
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1395 p95=67655 p99=70952 max=70952
+side=tiny n=29 rps=25.4 p50=563 p95=31335 p99=66808 max=66808
+matched=burst fgFinish=526398 historyFinish=1124308 tinyFinish=1141525 fgStart95=402043 fgDue50=399318 fgDue95=487075 fgDue99=526398
+case=exe/0/7/29 MBs=435.5 wallMS=1141.56 cpuUSop=39893.1 first50=6462 first95=44352 p50=87756 p95=211005 p99=218936 heapBop=1731918 allocOp=1353 rssKiB=363852 packBop=4046734 preads=2.28 syscr=11462 syscw=5872 diskR=0 diskW=0 scrub=0
+turn=19 mode=2 spec=exe/0/7/29
+work routed=2 denied=0
+work opened=2 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=376 drained=0 declines=2 expanded=141480857 raw=0
+cohort=exe/0/7/29 shares=0 logical=355642595 capacities=0 groups=64 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=139 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=5275891 recordDecodeNS=8658469 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=4 throttledUS=246185
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=6528 p95=58075 p99=67446 max=67446
+side=long-hist4 n=29 rps=25.4 p50=4706 p95=49798 p99=59032 max=59032
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1531 p95=48400 p99=55188 max=55188
+side=tiny n=29 rps=25.4 p50=642 p95=43698 p99=52930 max=52930
+matched=burst fgFinish=547015 historyFinish=1123965 tinyFinish=1141196 fgStart95=332170 fgDue50=317067 fgDue95=476447 fgDue99=547015
+case=exe/0/7/29 MBs=435.6 wallMS=1141.20 cpuUSop=41648.0 first50=7820 first95=38173 p50=110180 p95=155831 p99=159380 heapBop=1586239 allocOp=1350 rssKiB=363852 packBop=5679893 preads=3.03 syscr=10180 syscw=5896 diskR=0 diskW=0 scrub=0
+turn=20 mode=1 spec=exe/0/7/29
+work routed=0 denied=0
+work opened=0 claimed=0 launched=0 submitted=0 taskBytes=0 immediate=0 drained=0 declines=0 expanded=121331132 raw=0
+cohort=exe/0/7/29 shares=0 logical=375792320 capacities=0 groups=67 charged=90177536 refused=0
+control=exe/0/7/29 previewB=0 striped=false
+decode=exe/0/7/29 records=5568 copies=0 avoidedB=0
+chunkHits=1651 misses=145 admits=0 evictions=0 keptB=4459935 budgetB=33554432
+records=58 storedB=8627645 logicalB=8627645 recordReadNS=6666088 recordDecodeNS=38101408 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=12 throttled=4 throttledUS=193454
+paced=long-hist4 periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=5652 p95=45114 p99=46519 max=46519
+side=long-hist4 n=29 rps=25.4 p50=4611 p95=38643 p99=44922 max=44922
+paced=tiny periodUS=40000 scheduled=29 completed=29 outstanding=0 p50=1473 p95=20686 p99=36482 max=36482
+side=tiny n=29 rps=25.4 p50=582 p95=15566 p99=20788 max=20788
+matched=burst fgFinish=551888 historyFinish=1125360 tinyFinish=1141552 fgStart95=365371 fgDue50=349201 fgDue95=479757 fgDue99=551888
+case=exe/0/7/29 MBs=435.5 wallMS=1141.56 cpuUSop=41210.4 first50=14122 first95=54787 p50=113561 p95=159532 p99=164072 heapBop=1443665 allocOp=1354 rssKiB=365132 packBop=3517411 preads=1.66 syscr=11658 syscw=5872 diskR=0 diskW=0 scrub=0
+PASS
+process utime=27.521512 stime=8.406351 maxrss=365132 minflt=95819 majflt=0 inblock=80 oublock=138496 nvcsw=57507 nivcsw=23428
+guestCPUs=3 endCPUs=3 ticks=8674 stealTicks=373
+probe=after zlib=1.3.2 MiB=96 cpuMS=135.885 wallMS=135.943
