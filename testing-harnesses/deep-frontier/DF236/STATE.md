@@ -1,7 +1,7 @@
 # DF236 state
 
-- Status: ACTIVE (handoff checkpoint; a new DF236 thread continues from it). Contributor slot 1 of group DF236-DF239; DF239 integrates, qualifies and publishes.
-- Owner token: df236-64c5bce04e0b. Lease claimed 2026-12-27T16:29:50Z, expires 2026-12-31T21:34:04Z (renewed by commits on research/df236).
+- Status: ACTIVE (continued from handoff checkpoint f4c4856c by a new DF236 thread, same owner token). Contributor slot 1 of group DF236-DF239; DF239 integrates, qualifies and publishes.
+- Owner token: df236-64c5bce04e0b. Lease claimed 2026-12-27T16:29:50Z, expires 2026-12-31T23:40:00Z (renewed by commits on research/df236).
 - Baseline pin: research/next b811b52aa4a26b1c205571c9ff08f15621f937ce (DF232_COMPLETE DF233_COMPLETE DF234_COMPLETE DF235_COMPLETE
   DF232_DF233_DF234_DF235_INTEGRATED, all leases released; DF235 gates fast PASS 569 s, authority PASS 2325 s on 7151b02b, engine 1baf52ab).
 - Predecessor slot DF232: DF232_READY b27dfd8d, released, integrated in the pin. No recovery needed.
