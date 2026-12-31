@@ -164,9 +164,9 @@ type df236Arm struct {
 	name  string
 	dir   string
 	s     *Store
-	id    string   // rec
+	id    string    // rec
 	ft    *FileTree // tree
-	snaps []string // obj
+	snaps []string  // obj
 	gens  int
 	times []time.Duration
 	grew  []int64 // bytes on disk each generation added
