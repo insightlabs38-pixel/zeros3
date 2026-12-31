@@ -1,0 +1,4706 @@
+[
+  {
+    "family": "src/cmd/compile/internal/ssa",
+    "pattern": "scatter",
+    "edits": 100,
+    "sourceSHA": "ef29d3ac93f28d556700dc69fe304d66481e555a26fd6292a2fb9bff4be4d0ae",
+    "retainedGenerations": 2,
+    "recordCharge": 64,
+    "recipeMapping": 40,
+    "history": [
+      {
+        "gen": 0,
+        "canonicalRoot": "278cbbf3cb31952f58eadbaa22d83abf60eecb59fba02cdea0cef4b6c33f7fa0",
+        "liveLogicalNodes": 782,
+        "policies": {
+          "physical": {
+            "liveCharge": 842477,
+            "newWriteCharge": 842477,
+            "cumulativeWriteCharge": 842477,
+            "peakLiveCharge": 842477,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 842477,
+            "newWriteCharge": 842477,
+            "cumulativeWriteCharge": 842477,
+            "peakLiveCharge": 842477,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 842477,
+            "newWriteCharge": 842477,
+            "cumulativeWriteCharge": 842477,
+            "peakLiveCharge": 842477,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "canonicalRoot": "56b9aef51820ead40f11a180fe0bd367dbb3b247039f6223d70d8d8d7a4d7207",
+        "liveLogicalNodes": 882,
+        "policies": {
+          "physical": {
+            "liveCharge": 1005201,
+            "newWriteCharge": 162724,
+            "cumulativeWriteCharge": 1005201,
+            "peakLiveCharge": 1005201,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 893240,
+            "newWriteCharge": 50763,
+            "cumulativeWriteCharge": 893240,
+            "peakLiveCharge": 893240,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 88,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 893240,
+            "newWriteCharge": 50763,
+            "cumulativeWriteCharge": 893240,
+            "peakLiveCharge": 893240,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 88,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 469011,
+                "fetches": 300,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 474652,
+                "fetches": 349,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 474652,
+                "fetches": 349,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 450755,
+                "fetches": 291,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 454334,
+                "fetches": 337,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 454334,
+                "fetches": 337,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 314579,
+                "fetches": 225,
+                "p95Payload": 3309,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 305511,
+                "fetches": 252,
+                "p95Payload": 3028,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 305511,
+                "fetches": 252,
+                "p95Payload": 3028,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 437532,
+                "fetches": 300,
+                "p95Payload": 4094,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 462631,
+                "fetches": 519,
+                "p95Payload": 4186,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 462631,
+                "fetches": 519,
+                "p95Payload": 4186,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 402747,
+                "fetches": 269,
+                "p95Payload": 4094,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 427014,
+                "fetches": 472,
+                "p95Payload": 4186,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 427014,
+                "fetches": 472,
+                "p95Payload": 4186,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 200928,
+                "fetches": 139,
+                "p95Payload": 2867,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 152165,
+                "fetches": 182,
+                "p95Payload": 2555,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 152165,
+                "fetches": 182,
+                "p95Payload": 2555,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "canonicalRoot": "24e6e4cb355ce83dadaf15f16008aaf84b63ee90f81344805c5d7ced068c2814",
+        "liveLogicalNodes": 887,
+        "policies": {
+          "physical": {
+            "liveCharge": 1025579,
+            "newWriteCharge": 182848,
+            "cumulativeWriteCharge": 1188049,
+            "peakLiveCharge": 1025579,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 913621,
+            "newWriteCharge": 51837,
+            "cumulativeWriteCharge": 945077,
+            "peakLiveCharge": 913621,
+            "extraBaseNodes": 88,
+            "extraBaseCharge": 131014,
+            "liveRecipes": 181,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 898157,
+            "newWriteCharge": 140564,
+            "cumulativeWriteCharge": 1033804,
+            "peakLiveCharge": 898157,
+            "extraBaseNodes": 18,
+            "extraBaseCharge": 42499,
+            "liveRecipes": 111,
+            "prospectiveConversions": 0,
+            "existingConversions": 70,
+            "netImmediateRelease": 15464
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 494655,
+                "fetches": 300,
+                "p95Payload": 4167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 504199,
+                "fetches": 390,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 500764,
+                "fetches": 356,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 479486,
+                "fetches": 291,
+                "p95Payload": 4167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 485763,
+                "fetches": 379,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 482424,
+                "fetches": 346,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 339301,
+                "fetches": 223,
+                "p95Payload": 3338,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 323879,
+                "fetches": 283,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 319319,
+                "fetches": 256,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 500083,
+                "fetches": 300,
+                "p95Payload": 4167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 526165,
+                "fetches": 526,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 525692,
+                "fetches": 521,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 448909,
+                "fetches": 271,
+                "p95Payload": 4167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 479916,
+                "fetches": 489,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 479443,
+                "fetches": 484,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 241409,
+                "fetches": 150,
+                "p95Payload": 3309,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 181225,
+                "fetches": 203,
+                "p95Payload": 3006,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 180752,
+                "fetches": 198,
+                "p95Payload": 2990,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "canonicalRoot": "0a0287fa51d8a6de1ab0188886f7b245fa7db9add0ddf8baceb1947ce2781ec5",
+        "liveLogicalNodes": 885,
+        "policies": {
+          "physical": {
+            "liveCharge": 1009347,
+            "newWriteCharge": 166385,
+            "cumulativeWriteCharge": 1354434,
+            "peakLiveCharge": 1025579,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 931793,
+            "newWriteCharge": 53259,
+            "cumulativeWriteCharge": 998336,
+            "peakLiveCharge": 931793,
+            "extraBaseNodes": 163,
+            "extraBaseCharge": 239634,
+            "liveRecipes": 254,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 900443,
+            "newWriteCharge": 157113,
+            "cumulativeWriteCharge": 1190917,
+            "peakLiveCharge": 900443,
+            "extraBaseNodes": 23,
+            "extraBaseCharge": 46797,
+            "liveRecipes": 114,
+            "prospectiveConversions": 0,
+            "existingConversions": 70,
+            "netImmediateRelease": 15231
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 490626,
+                "fetches": 300,
+                "p95Payload": 4094,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 504297,
+                "fetches": 422,
+                "p95Payload": 4186,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 496216,
+                "fetches": 351,
+                "p95Payload": 4094,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 476584,
+                "fetches": 294,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 495994,
+                "fetches": 416,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 482063,
+                "fetches": 344,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 316079,
+                "fetches": 222,
+                "p95Payload": 2993,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 338162,
+                "fetches": 314,
+                "p95Payload": 3268,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 315470,
+                "fetches": 258,
+                "p95Payload": 3114,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 437593,
+                "fetches": 300,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 466827,
+                "fetches": 532,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 461872,
+                "fetches": 507,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 405593,
+                "fetches": 272,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 429383,
+                "fetches": 492,
+                "p95Payload": 3122,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 424171,
+                "fetches": 466,
+                "p95Payload": 3122,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 217031,
+                "fetches": 151,
+                "p95Payload": 2783,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 174795,
+                "fetches": 218,
+                "p95Payload": 2555,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 171778,
+                "fetches": 198,
+                "p95Payload": 2456,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "canonicalRoot": "e6ab3761cb501fefd3756ba8b0a7b979670f74ca34e41a73152dfb77c5111d78",
+        "liveLogicalNodes": 888,
+        "policies": {
+          "physical": {
+            "liveCharge": 1019382,
+            "newWriteCharge": 174322,
+            "cumulativeWriteCharge": 1528756,
+            "peakLiveCharge": 1025579,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 945490,
+            "newWriteCharge": 53615,
+            "cumulativeWriteCharge": 1051951,
+            "peakLiveCharge": 945490,
+            "extraBaseNodes": 215,
+            "extraBaseCharge": 305415,
+            "liveRecipes": 309,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 900214,
+            "newWriteCharge": 155071,
+            "cumulativeWriteCharge": 1345988,
+            "peakLiveCharge": 900443,
+            "extraBaseNodes": 19,
+            "extraBaseCharge": 32427,
+            "liveRecipes": 113,
+            "prospectiveConversions": 0,
+            "existingConversions": 72,
+            "netImmediateRelease": 16620
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 468074,
+                "fetches": 300,
+                "p95Payload": 4167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 485746,
+                "fetches": 447,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 474007,
+                "fetches": 352,
+                "p95Payload": 4167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 455953,
+                "fetches": 292,
+                "p95Payload": 4096,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 476905,
+                "fetches": 440,
+                "p95Payload": 4278,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 459143,
+                "fetches": 343,
+                "p95Payload": 4167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 332305,
+                "fetches": 227,
+                "p95Payload": 3346,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 346435,
+                "fetches": 343,
+                "p95Payload": 3435,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 320897,
+                "fetches": 261,
+                "p95Payload": 3340,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 450262,
+                "fetches": 300,
+                "p95Payload": 3343,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 481819,
+                "fetches": 546,
+                "p95Payload": 3445,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 476721,
+                "fetches": 518,
+                "p95Payload": 3445,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 401009,
+                "fetches": 270,
+                "p95Payload": 3332,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 434755,
+                "fetches": 503,
+                "p95Payload": 3436,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 427383,
+                "fetches": 471,
+                "p95Payload": 3436,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 225412,
+                "fetches": 156,
+                "p95Payload": 2843,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 177356,
+                "fetches": 224,
+                "p95Payload": 2588,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 173759,
+                "fetches": 200,
+                "p95Payload": 2588,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "canonicalRoot": "50ba9be010be1da6171d3ab122c667defc27afe792880f2f3cd584a18b249480",
+        "liveLogicalNodes": 881,
+        "policies": {
+          "physical": {
+            "liveCharge": 1027742,
+            "newWriteCharge": 184421,
+            "cumulativeWriteCharge": 1713177,
+            "peakLiveCharge": 1027742,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 957230,
+            "newWriteCharge": 52925,
+            "cumulativeWriteCharge": 1104876,
+            "peakLiveCharge": 957230,
+            "extraBaseNodes": 266,
+            "extraBaseCharge": 370233,
+            "liveRecipes": 353,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 898185,
+            "newWriteCharge": 161591,
+            "cumulativeWriteCharge": 1507579,
+            "peakLiveCharge": 900443,
+            "extraBaseNodes": 16,
+            "extraBaseCharge": 34536,
+            "liveRecipes": 103,
+            "prospectiveConversions": 0,
+            "existingConversions": 78,
+            "netImmediateRelease": 17534
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 460493,
+                "fetches": 300,
+                "p95Payload": 3707,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 480911,
+                "fetches": 469,
+                "p95Payload": 3871,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 466781,
+                "fetches": 354,
+                "p95Payload": 3707,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 447454,
+                "fetches": 292,
+                "p95Payload": 3432,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 472269,
+                "fetches": 459,
+                "p95Payload": 3871,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 451861,
+                "fetches": 342,
+                "p95Payload": 3456,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 355993,
+                "fetches": 241,
+                "p95Payload": 3342,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 371105,
+                "fetches": 379,
+                "p95Payload": 3445,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 339289,
+                "fetches": 275,
+                "p95Payload": 3268,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 527928,
+                "fetches": 300,
+                "p95Payload": 4266,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 565744,
+                "fetches": 560,
+                "p95Payload": 4406,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 557911,
+                "fetches": 527,
+                "p95Payload": 4406,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 486441,
+                "fetches": 279,
+                "p95Payload": 4266,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 510449,
+                "fetches": 523,
+                "p95Payload": 4327,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 503046,
+                "fetches": 491,
+                "p95Payload": 4249,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 249027,
+                "fetches": 147,
+                "p95Payload": 3432,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 201462,
+                "fetches": 226,
+                "p95Payload": 3078,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 186780,
+                "fetches": 195,
+                "p95Payload": 2986,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "canonicalRoot": "0af2a38cbeaee85df6ebcb85e53e7ed5bb5d3a8483b8b97856f7261f698f3f31",
+        "liveLogicalNodes": 884,
+        "policies": {
+          "physical": {
+            "liveCharge": 993965,
+            "newWriteCharge": 150426,
+            "cumulativeWriteCharge": 1863603,
+            "peakLiveCharge": 1027742,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 968884,
+            "newWriteCharge": 53225,
+            "cumulativeWriteCharge": 1158101,
+            "peakLiveCharge": 968884,
+            "extraBaseNodes": 310,
+            "extraBaseCharge": 429852,
+            "liveRecipes": 401,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 897243,
+            "newWriteCharge": 181927,
+            "cumulativeWriteCharge": 1689506,
+            "peakLiveCharge": 900443,
+            "extraBaseNodes": 12,
+            "extraBaseCharge": 22094,
+            "liveRecipes": 103,
+            "prospectiveConversions": 0,
+            "existingConversions": 75,
+            "netImmediateRelease": 16995
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 492719,
+                "fetches": 300,
+                "p95Payload": 3707,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 520081,
+                "fetches": 500,
+                "p95Payload": 3871,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 498834,
+                "fetches": 353,
+                "p95Payload": 3707,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 477380,
+                "fetches": 294,
+                "p95Payload": 3435,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 514688,
+                "fetches": 495,
+                "p95Payload": 3871,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 483243,
+                "fetches": 347,
+                "p95Payload": 3518,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 325750,
+                "fetches": 224,
+                "p95Payload": 3332,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 347002,
+                "fetches": 375,
+                "p95Payload": 3445,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 316990,
+                "fetches": 256,
+                "p95Payload": 3332,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 396130,
+                "fetches": 300,
+                "p95Payload": 3333,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 432603,
+                "fetches": 556,
+                "p95Payload": 3486,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 423522,
+                "fetches": 515,
+                "p95Payload": 3442,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 356004,
+                "fetches": 274,
+                "p95Payload": 3270,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 395615,
+                "fetches": 510,
+                "p95Payload": 3442,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 386735,
+                "fetches": 469,
+                "p95Payload": 3442,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 196521,
+                "fetches": 152,
+                "p95Payload": 2603,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 157709,
+                "fetches": 229,
+                "p95Payload": 2326,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 151849,
+                "fetches": 197,
+                "p95Payload": 2295,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "family": "src/cmd/compile/internal/ssa",
+    "pattern": "dense",
+    "edits": 1000,
+    "sourceSHA": "ef29d3ac93f28d556700dc69fe304d66481e555a26fd6292a2fb9bff4be4d0ae",
+    "retainedGenerations": 2,
+    "recordCharge": 64,
+    "recipeMapping": 40,
+    "history": [
+      {
+        "gen": 0,
+        "canonicalRoot": "278cbbf3cb31952f58eadbaa22d83abf60eecb59fba02cdea0cef4b6c33f7fa0",
+        "liveLogicalNodes": 782,
+        "policies": {
+          "physical": {
+            "liveCharge": 842477,
+            "newWriteCharge": 842477,
+            "cumulativeWriteCharge": 842477,
+            "peakLiveCharge": 842477,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 842477,
+            "newWriteCharge": 842477,
+            "cumulativeWriteCharge": 842477,
+            "peakLiveCharge": 842477,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 842477,
+            "newWriteCharge": 842477,
+            "cumulativeWriteCharge": 842477,
+            "peakLiveCharge": 842477,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "canonicalRoot": "8879a368628125569c7ab799da2b3225905ccc20c8fda422f68646ed51fbb869",
+        "liveLogicalNodes": 814,
+        "policies": {
+          "physical": {
+            "liveCharge": 875408,
+            "newWriteCharge": 32931,
+            "cumulativeWriteCharge": 875408,
+            "peakLiveCharge": 875408,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 872947,
+            "newWriteCharge": 30470,
+            "cumulativeWriteCharge": 872947,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 872947,
+            "newWriteCharge": 30470,
+            "cumulativeWriteCharge": 872947,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 468835,
+                "fetches": 300,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 468835,
+                "fetches": 300,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 468835,
+                "fetches": 300,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 445949,
+                "fetches": 290,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 445949,
+                "fetches": 290,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 445949,
+                "fetches": 290,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 301838,
+                "fetches": 221,
+                "p95Payload": 2972,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 301838,
+                "fetches": 221,
+                "p95Payload": 2972,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 301838,
+                "fetches": 221,
+                "p95Payload": 2972,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 381072,
+                "fetches": 300,
+                "p95Payload": 2115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 383346,
+                "fetches": 306,
+                "p95Payload": 2115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 383346,
+                "fetches": 306,
+                "p95Payload": 2115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 260317,
+                "fetches": 210,
+                "p95Payload": 2115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 263646,
+                "fetches": 217,
+                "p95Payload": 2115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 263646,
+                "fetches": 217,
+                "p95Payload": 2115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 102134,
+                "fetches": 81,
+                "p95Payload": 1741,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 102892,
+                "fetches": 83,
+                "p95Payload": 1741,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 102892,
+                "fetches": 83,
+                "p95Payload": 1741,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "canonicalRoot": "d3b1b1c178a56c8e98d7746351a74cc448724e9f80f019d6c174c0c8520ed152",
+        "liveLogicalNodes": 804,
+        "policies": {
+          "physical": {
+            "liveCharge": 868084,
+            "newWriteCharge": 28187,
+            "cumulativeWriteCharge": 903595,
+            "peakLiveCharge": 875408,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 870851,
+            "newWriteCharge": 27119,
+            "cumulativeWriteCharge": 900066,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 5,
+            "extraBaseCharge": 6296,
+            "liveRecipes": 7,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 867881,
+            "newWriteCharge": 31414,
+            "cumulativeWriteCharge": 904361,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 1,
+            "prospectiveConversions": 4,
+            "existingConversions": 2,
+            "netImmediateRelease": 2970
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 494569,
+                "fetches": 300,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 494914,
+                "fetches": 301,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 494569,
+                "fetches": 300,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 470699,
+                "fetches": 288,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 472893,
+                "fetches": 290,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 470699,
+                "fetches": 288,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 310192,
+                "fetches": 213,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 310537,
+                "fetches": 214,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 310192,
+                "fetches": 213,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 380870,
+                "fetches": 300,
+                "p95Payload": 2325,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 441948,
+                "fetches": 355,
+                "p95Payload": 4428,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 384426,
+                "fetches": 307,
+                "p95Payload": 2325,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 205468,
+                "fetches": 184,
+                "p95Payload": 2303,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 235840,
+                "fetches": 216,
+                "p95Payload": 2325,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 208008,
+                "fetches": 189,
+                "p95Payload": 2303,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 84261,
+                "fetches": 75,
+                "p95Payload": 1499,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 86269,
+                "fetches": 79,
+                "p95Payload": 1499,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 84769,
+                "fetches": 76,
+                "p95Payload": 1499,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "canonicalRoot": "8d3a3de4ef7eb1efd9a29c3ce6799308965c72d7355047089cf29ed7ae888958",
+        "liveLogicalNodes": 796,
+        "policies": {
+          "physical": {
+            "liveCharge": 863635,
+            "newWriteCharge": 24767,
+            "cumulativeWriteCharge": 928362,
+            "peakLiveCharge": 875408,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 872275,
+            "newWriteCharge": 22804,
+            "cumulativeWriteCharge": 922870,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 12,
+            "extraBaseCharge": 12219,
+            "liveRecipes": 15,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 863306,
+            "newWriteCharge": 25265,
+            "cumulativeWriteCharge": 929626,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 7,
+            "existingConversions": 1,
+            "netImmediateRelease": 4086
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 490349,
+                "fetches": 300,
+                "p95Payload": 4090,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 492387,
+                "fetches": 304,
+                "p95Payload": 4090,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 490349,
+                "fetches": 300,
+                "p95Payload": 4090,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 476327,
+                "fetches": 294,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 478365,
+                "fetches": 298,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 476327,
+                "fetches": 294,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 310921,
+                "fetches": 219,
+                "p95Payload": 2984,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 312959,
+                "fetches": 223,
+                "p95Payload": 2984,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 310921,
+                "fetches": 219,
+                "p95Payload": 2984,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 444051,
+                "fetches": 300,
+                "p95Payload": 2703,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 557035,
+                "fetches": 390,
+                "p95Payload": 5210,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 537962,
+                "fetches": 350,
+                "p95Payload": 5210,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 206020,
+                "fetches": 162,
+                "p95Payload": 2650,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 235337,
+                "fetches": 199,
+                "p95Payload": 2703,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 209553,
+                "fetches": 166,
+                "p95Payload": 2703,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 84682,
+                "fetches": 67,
+                "p95Payload": 1714,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 87591,
+                "fetches": 74,
+                "p95Payload": 1647,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 84273,
+                "fetches": 67,
+                "p95Payload": 1647,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "canonicalRoot": "a3665357ce5c63d54c33b10aa004e38751026e2a144fcf3c5a6eecc448c0be51",
+        "liveLogicalNodes": 795,
+        "policies": {
+          "physical": {
+            "liveCharge": 864616,
+            "newWriteCharge": 26962,
+            "cumulativeWriteCharge": 955324,
+            "peakLiveCharge": 875408,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 877528,
+            "newWriteCharge": 26539,
+            "cumulativeWriteCharge": 949409,
+            "peakLiveCharge": 877528,
+            "extraBaseNodes": 14,
+            "extraBaseCharge": 16711,
+            "liveRecipes": 16,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 864193,
+            "newWriteCharge": 30977,
+            "cumulativeWriteCharge": 960603,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 0,
+            "existingConversions": 2,
+            "netImmediateRelease": 4163
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 471472,
+                "fetches": 300,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 474503,
+                "fetches": 302,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 473819,
+                "fetches": 301,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 452363,
+                "fetches": 290,
+                "p95Payload": 4090,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 455394,
+                "fetches": 292,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 454710,
+                "fetches": 291,
+                "p95Payload": 4162,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 315587,
+                "fetches": 220,
+                "p95Payload": 3329,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 318618,
+                "fetches": 222,
+                "p95Payload": 3338,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 317934,
+                "fetches": 221,
+                "p95Payload": 3338,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 503077,
+                "fetches": 300,
+                "p95Payload": 2710,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 558196,
+                "fetches": 332,
+                "p95Payload": 4814,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 543385,
+                "fetches": 322,
+                "p95Payload": 4644,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 197860,
+                "fetches": 153,
+                "p95Payload": 2649,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 215957,
+                "fetches": 167,
+                "p95Payload": 2858,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 206574,
+                "fetches": 161,
+                "p95Payload": 2649,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 81433,
+                "fetches": 64,
+                "p95Payload": 1588,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 84885,
+                "fetches": 66,
+                "p95Payload": 1588,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 80930,
+                "fetches": 64,
+                "p95Payload": 1588,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "canonicalRoot": "dd360ce8e561fc522a694bea1bf189e637e4c0980a7925e5900b892b81806e47",
+        "liveLogicalNodes": 792,
+        "policies": {
+          "physical": {
+            "liveCharge": 862106,
+            "newWriteCharge": 25762,
+            "cumulativeWriteCharge": 981086,
+            "peakLiveCharge": 875408,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 879404,
+            "newWriteCharge": 24144,
+            "cumulativeWriteCharge": 973553,
+            "peakLiveCharge": 879404,
+            "extraBaseNodes": 18,
+            "extraBaseCharge": 22398,
+            "liveRecipes": 18,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 862106,
+            "newWriteCharge": 29240,
+            "cumulativeWriteCharge": 989843,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 3,
+            "existingConversions": 2,
+            "netImmediateRelease": 5424
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 463868,
+                "fetches": 300,
+                "p95Payload": 3704,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 472412,
+                "fetches": 305,
+                "p95Payload": 3873,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 463868,
+                "fetches": 300,
+                "p95Payload": 3704,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 445608,
+                "fetches": 290,
+                "p95Payload": 3362,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 454152,
+                "fetches": 295,
+                "p95Payload": 3704,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 445608,
+                "fetches": 290,
+                "p95Payload": 3362,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 330818,
+                "fetches": 231,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 336764,
+                "fetches": 235,
+                "p95Payload": 3329,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 330818,
+                "fetches": 231,
+                "p95Payload": 3139,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 398662,
+                "fetches": 300,
+                "p95Payload": 2210,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 422684,
+                "fetches": 338,
+                "p95Payload": 2210,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 398662,
+                "fetches": 300,
+                "p95Payload": 2210,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 168538,
+                "fetches": 139,
+                "p95Payload": 2055,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 197644,
+                "fetches": 169,
+                "p95Payload": 2105,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 168538,
+                "fetches": 139,
+                "p95Payload": 2055,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 74650,
+                "fetches": 63,
+                "p95Payload": 1328,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 77207,
+                "fetches": 67,
+                "p95Payload": 1381,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 74650,
+                "fetches": 63,
+                "p95Payload": 1328,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "canonicalRoot": "f154aad42357da9dda557bc503e6b1f80e9d68bdb3c69343ea34489cba041010",
+        "liveLogicalNodes": 791,
+        "policies": {
+          "physical": {
+            "liveCharge": 862221,
+            "newWriteCharge": 27358,
+            "cumulativeWriteCharge": 1008444,
+            "peakLiveCharge": 875408,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 879242,
+            "newWriteCharge": 25238,
+            "cumulativeWriteCharge": 998791,
+            "peakLiveCharge": 879404,
+            "extraBaseNodes": 20,
+            "extraBaseCharge": 24134,
+            "liveRecipes": 22,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 861018,
+            "newWriteCharge": 26155,
+            "cumulativeWriteCharge": 1015998,
+            "peakLiveCharge": 872947,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 3,
+            "existingConversions": 0,
+            "netImmediateRelease": 1759
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 497030,
+                "fetches": 300,
+                "p95Payload": 3704,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 503137,
+                "fetches": 304,
+                "p95Payload": 4019,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 497030,
+                "fetches": 300,
+                "p95Payload": 3704,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 480001,
+                "fetches": 292,
+                "p95Payload": 3432,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 487137,
+                "fetches": 297,
+                "p95Payload": 3873,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 480001,
+                "fetches": 292,
+                "p95Payload": 3432,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 315534,
+                "fetches": 218,
+                "p95Payload": 3309,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 320980,
+                "fetches": 221,
+                "p95Payload": 3334,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 315534,
+                "fetches": 218,
+                "p95Payload": 3309,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 391178,
+                "fetches": 300,
+                "p95Payload": 1955,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 447003,
+                "fetches": 352,
+                "p95Payload": 3368,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 437386,
+                "fetches": 334,
+                "p95Payload": 3368,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 211146,
+                "fetches": 175,
+                "p95Payload": 1912,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 235461,
+                "fetches": 205,
+                "p95Payload": 1912,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 220550,
+                "fetches": 185,
+                "p95Payload": 1912,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 86528,
+                "fetches": 73,
+                "p95Payload": 1562,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 87105,
+                "fetches": 77,
+                "p95Payload": 1545,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 85245,
+                "fetches": 73,
+                "p95Payload": 1457,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "family": "src/cmd/compile/internal/types2",
+    "pattern": "scatter",
+    "edits": 100,
+    "sourceSHA": "0d289360f3cf2776c98916e2bb8df24f0e93682dbfdc91def855c748500e92db",
+    "retainedGenerations": 2,
+    "recordCharge": 64,
+    "recipeMapping": 40,
+    "history": [
+      {
+        "gen": 0,
+        "canonicalRoot": "b049c81a19fed3b4427bcac034ca4eb4bef8bb87d2f797fc834f54cafde3e018",
+        "liveLogicalNodes": 331,
+        "policies": {
+          "physical": {
+            "liveCharge": 488889,
+            "newWriteCharge": 488889,
+            "cumulativeWriteCharge": 488889,
+            "peakLiveCharge": 488889,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 488889,
+            "newWriteCharge": 488889,
+            "cumulativeWriteCharge": 488889,
+            "peakLiveCharge": 488889,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 488889,
+            "newWriteCharge": 488889,
+            "cumulativeWriteCharge": 488889,
+            "peakLiveCharge": 488889,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "canonicalRoot": "e7760cb463540b37b0ccc7682002deb45fc39ddf7fd9d15107ebdab344a8860e",
+        "liveLogicalNodes": 420,
+        "policies": {
+          "physical": {
+            "liveCharge": 674371,
+            "newWriteCharge": 185482,
+            "cumulativeWriteCharge": 674371,
+            "peakLiveCharge": 674371,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 519857,
+            "newWriteCharge": 30968,
+            "cumulativeWriteCharge": 519857,
+            "peakLiveCharge": 519857,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 83,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 519857,
+            "newWriteCharge": 30968,
+            "cumulativeWriteCharge": 519857,
+            "peakLiveCharge": 519857,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 83,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 627350,
+                "fetches": 300,
+                "p95Payload": 3851,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 636744,
+                "fetches": 389,
+                "p95Payload": 3932,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 636744,
+                "fetches": 389,
+                "p95Payload": 3932,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 578978,
+                "fetches": 283,
+                "p95Payload": 3851,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 594543,
+                "fetches": 366,
+                "p95Payload": 3932,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 594543,
+                "fetches": 366,
+                "p95Payload": 3932,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 355812,
+                "fetches": 186,
+                "p95Payload": 3436,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 309877,
+                "fetches": 217,
+                "p95Payload": 3227,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 309877,
+                "fetches": 217,
+                "p95Payload": 3227,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 626233,
+                "fetches": 300,
+                "p95Payload": 4113,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 649940,
+                "fetches": 522,
+                "p95Payload": 4280,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 649940,
+                "fetches": 522,
+                "p95Payload": 4280,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 540713,
+                "fetches": 264,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 591775,
+                "fetches": 476,
+                "p95Payload": 4280,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 591775,
+                "fetches": 476,
+                "p95Payload": 4280,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 258052,
+                "fetches": 131,
+                "p95Payload": 3362,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 194888,
+                "fetches": 173,
+                "p95Payload": 3115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 194888,
+                "fetches": 173,
+                "p95Payload": 3115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "canonicalRoot": "4af8774d6c6e48955b27d237ff4b3aaeaedb1c0946e4689bf6e765e088019a3a",
+        "liveLogicalNodes": 420,
+        "policies": {
+          "physical": {
+            "liveCharge": 661315,
+            "newWriteCharge": 172322,
+            "cumulativeWriteCharge": 846693,
+            "peakLiveCharge": 674371,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 538617,
+            "newWriteCharge": 32177,
+            "cumulativeWriteCharge": 552034,
+            "peakLiveCharge": 538617,
+            "extraBaseNodes": 83,
+            "extraBaseCharge": 171961,
+            "liveRecipes": 166,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 527845,
+            "newWriteCharge": 125463,
+            "cumulativeWriteCharge": 645320,
+            "peakLiveCharge": 527845,
+            "extraBaseNodes": 32,
+            "extraBaseCharge": 78717,
+            "liveRecipes": 115,
+            "prospectiveConversions": 0,
+            "existingConversions": 51,
+            "netImmediateRelease": 10772
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 611266,
+                "fetches": 300,
+                "p95Payload": 3851,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 629393,
+                "fetches": 459,
+                "p95Payload": 3932,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 623578,
+                "fetches": 404,
+                "p95Payload": 3875,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 571796,
+                "fetches": 285,
+                "p95Payload": 3851,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 591056,
+                "fetches": 441,
+                "p95Payload": 3875,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 579982,
+                "fetches": 386,
+                "p95Payload": 3851,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 338863,
+                "fetches": 186,
+                "p95Payload": 3268,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 304162,
+                "fetches": 261,
+                "p95Payload": 3216,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 299831,
+                "fetches": 229,
+                "p95Payload": 3143,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 609993,
+                "fetches": 300,
+                "p95Payload": 4877,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 639775,
+                "fetches": 546,
+                "p95Payload": 5045,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 638997,
+                "fetches": 539,
+                "p95Payload": 5045,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 528651,
+                "fetches": 262,
+                "p95Payload": 4296,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 562608,
+                "fetches": 492,
+                "p95Payload": 4280,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 561830,
+                "fetches": 485,
+                "p95Payload": 4127,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 258562,
+                "fetches": 135,
+                "p95Payload": 3040,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 194521,
+                "fetches": 195,
+                "p95Payload": 2995,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 193743,
+                "fetches": 188,
+                "p95Payload": 2995,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "canonicalRoot": "1fde5580550be8317231f024e01a2552d48c5142624bbca6b793670a4a37e389",
+        "liveLogicalNodes": 419,
+        "policies": {
+          "physical": {
+            "liveCharge": 659254,
+            "newWriteCharge": 170180,
+            "cumulativeWriteCharge": 1016873,
+            "peakLiveCharge": 674371,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 551637,
+            "newWriteCharge": 33174,
+            "cumulativeWriteCharge": 585208,
+            "peakLiveCharge": 551637,
+            "extraBaseNodes": 134,
+            "extraBaseCharge": 252006,
+            "liveRecipes": 216,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 527547,
+            "newWriteCharge": 124502,
+            "cumulativeWriteCharge": 769822,
+            "peakLiveCharge": 527845,
+            "extraBaseNodes": 28,
+            "extraBaseCharge": 66433,
+            "liveRecipes": 110,
+            "prospectiveConversions": 0,
+            "existingConversions": 55,
+            "netImmediateRelease": 12270
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 623627,
+                "fetches": 300,
+                "p95Payload": 4298,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 649820,
+                "fetches": 488,
+                "p95Payload": 4465,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 638332,
+                "fetches": 400,
+                "p95Payload": 4465,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 593703,
+                "fetches": 288,
+                "p95Payload": 4298,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 624405,
+                "fetches": 475,
+                "p95Payload": 4465,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 607757,
+                "fetches": 386,
+                "p95Payload": 4465,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 308996,
+                "fetches": 178,
+                "p95Payload": 3268,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 295937,
+                "fetches": 270,
+                "p95Payload": 3220,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 289936,
+                "fetches": 223,
+                "p95Payload": 3220,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 563670,
+                "fetches": 300,
+                "p95Payload": 4113,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 598572,
+                "fetches": 557,
+                "p95Payload": 4280,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 591429,
+                "fetches": 521,
+                "p95Payload": 4113,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 505195,
+                "fetches": 268,
+                "p95Payload": 3686,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 537344,
+                "fetches": 507,
+                "p95Payload": 4001,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 526497,
+                "fetches": 472,
+                "p95Payload": 3686,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 248178,
+                "fetches": 137,
+                "p95Payload": 3362,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 190411,
+                "fetches": 208,
+                "p95Payload": 3039,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 186563,
+                "fetches": 185,
+                "p95Payload": 3011,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "canonicalRoot": "1bf7aa9b37b8b54098709525822c3b128ee41a4d78fffaf44d6728e0eaea63e7",
+        "liveLogicalNodes": 415,
+        "policies": {
+          "physical": {
+            "liveCharge": 663429,
+            "newWriteCharge": 174344,
+            "cumulativeWriteCharge": 1191217,
+            "peakLiveCharge": 674371,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 559888,
+            "newWriteCharge": 33392,
+            "cumulativeWriteCharge": 618600,
+            "peakLiveCharge": 559888,
+            "extraBaseNodes": 164,
+            "extraBaseCharge": 293951,
+            "liveRecipes": 242,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 529000,
+            "newWriteCharge": 112297,
+            "cumulativeWriteCharge": 882119,
+            "peakLiveCharge": 529000,
+            "extraBaseNodes": 31,
+            "extraBaseCharge": 76670,
+            "liveRecipes": 109,
+            "prospectiveConversions": 0,
+            "existingConversions": 51,
+            "netImmediateRelease": 10959
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 635671,
+                "fetches": 300,
+                "p95Payload": 3988,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 666913,
+                "fetches": 522,
+                "p95Payload": 4223,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 651373,
+                "fetches": 405,
+                "p95Payload": 4164,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 617216,
+                "fetches": 291,
+                "p95Payload": 3988,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 649913,
+                "fetches": 514,
+                "p95Payload": 4127,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 622137,
+                "fetches": 391,
+                "p95Payload": 4008,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 341907,
+                "fetches": 181,
+                "p95Payload": 3515,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 306900,
+                "fetches": 292,
+                "p95Payload": 3325,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 293831,
+                "fetches": 219,
+                "p95Payload": 3325,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 673379,
+                "fetches": 300,
+                "p95Payload": 4117,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 716359,
+                "fetches": 566,
+                "p95Payload": 4430,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 709375,
+                "fetches": 540,
+                "p95Payload": 4357,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 577243,
+                "fetches": 265,
+                "p95Payload": 3988,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 652915,
+                "fetches": 529,
+                "p95Payload": 4406,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 639439,
+                "fetches": 499,
+                "p95Payload": 4336,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 260719,
+                "fetches": 130,
+                "p95Payload": 3431,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 190418,
+                "fetches": 194,
+                "p95Payload": 3216,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 186645,
+                "fetches": 174,
+                "p95Payload": 3140,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "canonicalRoot": "4da54b5a85f93103b5d9f8390cb9ef613bc2b0a102fb97483ba7221944cbc38e",
+        "liveLogicalNodes": 415,
+        "policies": {
+          "physical": {
+            "liveCharge": 659266,
+            "newWriteCharge": 170109,
+            "cumulativeWriteCharge": 1361326,
+            "peakLiveCharge": 674371,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 570862,
+            "newWriteCharge": 36458,
+            "cumulativeWriteCharge": 655058,
+            "peakLiveCharge": 570862,
+            "extraBaseNodes": 193,
+            "extraBaseCharge": 340526,
+            "liveRecipes": 270,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 528854,
+            "newWriteCharge": 138330,
+            "cumulativeWriteCharge": 1020449,
+            "peakLiveCharge": 529000,
+            "extraBaseNodes": 21,
+            "extraBaseCharge": 57088,
+            "liveRecipes": 98,
+            "prospectiveConversions": 0,
+            "existingConversions": 57,
+            "netImmediateRelease": 13557
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 616732,
+                "fetches": 300,
+                "p95Payload": 3681,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 655062,
+                "fetches": 551,
+                "p95Payload": 3992,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 629234,
+                "fetches": 386,
+                "p95Payload": 3895,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 567667,
+                "fetches": 281,
+                "p95Payload": 3677,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 625686,
+                "fetches": 528,
+                "p95Payload": 3992,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 584271,
+                "fetches": 365,
+                "p95Payload": 3830,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 347086,
+                "fetches": 186,
+                "p95Payload": 3371,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 337708,
+                "fetches": 327,
+                "p95Payload": 3407,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 308132,
+                "fetches": 222,
+                "p95Payload": 3227,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 610977,
+                "fetches": 300,
+                "p95Payload": 3681,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 657073,
+                "fetches": 574,
+                "p95Payload": 3992,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 646024,
+                "fetches": 538,
+                "p95Payload": 3895,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 536582,
+                "fetches": 267,
+                "p95Payload": 3681,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 585896,
+                "fetches": 531,
+                "p95Payload": 3992,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 574837,
+                "fetches": 495,
+                "p95Payload": 3895,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 250419,
+                "fetches": 130,
+                "p95Payload": 3221,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 190052,
+                "fetches": 199,
+                "p95Payload": 3167,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 184716,
+                "fetches": 174,
+                "p95Payload": 3111,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "canonicalRoot": "8884abf1f5fc0fa349f7a75c90c2aa0d69afce52e70f3097bd8ed6cdf10852e3",
+        "liveLogicalNodes": 414,
+        "policies": {
+          "physical": {
+            "liveCharge": 657099,
+            "newWriteCharge": 168236,
+            "cumulativeWriteCharge": 1529562,
+            "peakLiveCharge": 674371,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 576418,
+            "newWriteCharge": 34858,
+            "cumulativeWriteCharge": 689916,
+            "peakLiveCharge": 576418,
+            "extraBaseNodes": 219,
+            "extraBaseCharge": 375120,
+            "liveRecipes": 297,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 526148,
+            "newWriteCharge": 126499,
+            "cumulativeWriteCharge": 1146948,
+            "peakLiveCharge": 529000,
+            "extraBaseNodes": 21,
+            "extraBaseCharge": 59007,
+            "liveRecipes": 99,
+            "prospectiveConversions": 0,
+            "existingConversions": 56,
+            "netImmediateRelease": 12570
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 615559,
+                "fetches": 300,
+                "p95Payload": 4110,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 657398,
+                "fetches": 553,
+                "p95Payload": 4448,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 631514,
+                "fetches": 404,
+                "p95Payload": 4110,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 577207,
+                "fetches": 284,
+                "p95Payload": 3989,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 632657,
+                "fetches": 533,
+                "p95Payload": 4448,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 597442,
+                "fetches": 386,
+                "p95Payload": 4073,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 313772,
+                "fetches": 172,
+                "p95Payload": 3360,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 312121,
+                "fetches": 306,
+                "p95Payload": 3386,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 293508,
+                "fetches": 216,
+                "p95Payload": 3221,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 592186,
+                "fetches": 300,
+                "p95Payload": 3988,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 639509,
+                "fetches": 579,
+                "p95Payload": 4223,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 624398,
+                "fetches": 529,
+                "p95Payload": 4017,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 533264,
+                "fetches": 266,
+                "p95Payload": 3988,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 580330,
+                "fetches": 534,
+                "p95Payload": 4223,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 560234,
+                "fetches": 475,
+                "p95Payload": 4017,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 257332,
+                "fetches": 134,
+                "p95Payload": 3058,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 192853,
+                "fetches": 210,
+                "p95Payload": 3062,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 184594,
+                "fetches": 174,
+                "p95Payload": 2973,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "family": "src/cmd/compile/internal/types2",
+    "pattern": "dense",
+    "edits": 1000,
+    "sourceSHA": "0d289360f3cf2776c98916e2bb8df24f0e93682dbfdc91def855c748500e92db",
+    "retainedGenerations": 2,
+    "recordCharge": 64,
+    "recipeMapping": 40,
+    "history": [
+      {
+        "gen": 0,
+        "canonicalRoot": "b049c81a19fed3b4427bcac034ca4eb4bef8bb87d2f797fc834f54cafde3e018",
+        "liveLogicalNodes": 331,
+        "policies": {
+          "physical": {
+            "liveCharge": 488889,
+            "newWriteCharge": 488889,
+            "cumulativeWriteCharge": 488889,
+            "peakLiveCharge": 488889,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 488889,
+            "newWriteCharge": 488889,
+            "cumulativeWriteCharge": 488889,
+            "peakLiveCharge": 488889,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 488889,
+            "newWriteCharge": 488889,
+            "cumulativeWriteCharge": 488889,
+            "peakLiveCharge": 488889,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "canonicalRoot": "4943a863e71c8549dfc650e0195cadd0259ccdfa77d3e519ec8d264e898a875f",
+        "liveLogicalNodes": 345,
+        "policies": {
+          "physical": {
+            "liveCharge": 511019,
+            "newWriteCharge": 22130,
+            "cumulativeWriteCharge": 511019,
+            "peakLiveCharge": 511019,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 508517,
+            "newWriteCharge": 19628,
+            "cumulativeWriteCharge": 508517,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 508517,
+            "newWriteCharge": 19628,
+            "cumulativeWriteCharge": 508517,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 632071,
+                "fetches": 300,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 632488,
+                "fetches": 301,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 632488,
+                "fetches": 301,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 579508,
+                "fetches": 282,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 582883,
+                "fetches": 284,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 582883,
+                "fetches": 284,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 305926,
+                "fetches": 170,
+                "p95Payload": 3241,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 306343,
+                "fetches": 171,
+                "p95Payload": 3241,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 306343,
+                "fetches": 171,
+                "p95Payload": 3241,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 645472,
+                "fetches": 300,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 647719,
+                "fetches": 306,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 647719,
+                "fetches": 306,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 200376,
+                "fetches": 115,
+                "p95Payload": 2838,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 211133,
+                "fetches": 125,
+                "p95Payload": 2838,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 211133,
+                "fetches": 125,
+                "p95Payload": 2838,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 91605,
+                "fetches": 49,
+                "p95Payload": 2014,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 90318,
+                "fetches": 50,
+                "p95Payload": 2014,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 90318,
+                "fetches": 50,
+                "p95Payload": 2014,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "canonicalRoot": "59241e01446c3057126c534cc98a95079e661bbf88db9823ee1454845b91c44f",
+        "liveLogicalNodes": 348,
+        "policies": {
+          "physical": {
+            "liveCharge": 509511,
+            "newWriteCharge": 22038,
+            "cumulativeWriteCharge": 533057,
+            "peakLiveCharge": 511019,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 508052,
+            "newWriteCharge": 19622,
+            "cumulativeWriteCharge": 528139,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 2,
+            "extraBaseCharge": 3459,
+            "liveRecipes": 5,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 507213,
+            "newWriteCharge": 23154,
+            "cumulativeWriteCharge": 531671,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 1,
+            "existingConversions": 2,
+            "netImmediateRelease": 839
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 615519,
+                "fetches": 300,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 617339,
+                "fetches": 302,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 617339,
+                "fetches": 302,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 552111,
+                "fetches": 278,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 553931,
+                "fetches": 280,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 553931,
+                "fetches": 280,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 294672,
+                "fetches": 169,
+                "p95Payload": 3115,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 295582,
+                "fetches": 170,
+                "p95Payload": 3220,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 295582,
+                "fetches": 170,
+                "p95Payload": 3220,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 421926,
+                "fetches": 300,
+                "p95Payload": 2559,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 485790,
+                "fetches": 355,
+                "p95Payload": 3847,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 445938,
+                "fetches": 326,
+                "p95Payload": 3469,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 150260,
+                "fetches": 116,
+                "p95Payload": 2004,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 167987,
+                "fetches": 136,
+                "p95Payload": 2584,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 161139,
+                "fetches": 127,
+                "p95Payload": 2532,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 94133,
+                "fetches": 61,
+                "p95Payload": 1997,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 92014,
+                "fetches": 62,
+                "p95Payload": 2004,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 91755,
+                "fetches": 61,
+                "p95Payload": 1997,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "canonicalRoot": "793d2ee97186a93ed6e5fe086b9097a6ff4edfe0b7b372bfbfd0c8e8f456fd8a",
+        "liveLogicalNodes": 344,
+        "policies": {
+          "physical": {
+            "liveCharge": 507074,
+            "newWriteCharge": 20548,
+            "cumulativeWriteCharge": 553605,
+            "peakLiveCharge": 511019,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 511408,
+            "newWriteCharge": 19088,
+            "cumulativeWriteCharge": 547227,
+            "peakLiveCharge": 511408,
+            "extraBaseNodes": 6,
+            "extraBaseCharge": 9133,
+            "liveRecipes": 7,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 505908,
+            "newWriteCharge": 23711,
+            "cumulativeWriteCharge": 555382,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 1,
+            "prospectiveConversions": 2,
+            "existingConversions": 2,
+            "netImmediateRelease": 3082
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 627467,
+                "fetches": 300,
+                "p95Payload": 4291,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 632808,
+                "fetches": 305,
+                "p95Payload": 4291,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 627778,
+                "fetches": 301,
+                "p95Payload": 4291,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 577799,
+                "fetches": 282,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 581262,
+                "fetches": 286,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 578110,
+                "fetches": 283,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 286068,
+                "fetches": 168,
+                "p95Payload": 3263,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 289531,
+                "fetches": 172,
+                "p95Payload": 3274,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 286379,
+                "fetches": 169,
+                "p95Payload": 3263,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 549341,
+                "fetches": 300,
+                "p95Payload": 3436,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 560380,
+                "fetches": 317,
+                "p95Payload": 3436,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 549341,
+                "fetches": 300,
+                "p95Payload": 3436,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 130493,
+                "fetches": 94,
+                "p95Payload": 2552,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 147330,
+                "fetches": 110,
+                "p95Payload": 2854,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 130493,
+                "fetches": 94,
+                "p95Payload": 2552,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 80471,
+                "fetches": 54,
+                "p95Payload": 1797,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 82195,
+                "fetches": 57,
+                "p95Payload": 1797,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 80471,
+                "fetches": 54,
+                "p95Payload": 1797,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "canonicalRoot": "88fbcd984825d80d5b366ff07545636c24c777117a628c18d3ca8077259e5232",
+        "liveLogicalNodes": 342,
+        "policies": {
+          "physical": {
+            "liveCharge": 507810,
+            "newWriteCharge": 22498,
+            "cumulativeWriteCharge": 576103,
+            "peakLiveCharge": 511019,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 513963,
+            "newWriteCharge": 19840,
+            "cumulativeWriteCharge": 567067,
+            "peakLiveCharge": 513963,
+            "extraBaseNodes": 9,
+            "extraBaseCharge": 12010,
+            "liveRecipes": 10,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 506487,
+            "newWriteCharge": 22734,
+            "cumulativeWriteCharge": 578116,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 1,
+            "prospectiveConversions": 3,
+            "existingConversions": 1,
+            "netImmediateRelease": 2990
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 644040,
+                "fetches": 300,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 653317,
+                "fetches": 309,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 647034,
+                "fetches": 303,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 598213,
+                "fetches": 283,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 607490,
+                "fetches": 292,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 601207,
+                "fetches": 286,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 289795,
+                "fetches": 162,
+                "p95Payload": 3263,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 294256,
+                "fetches": 167,
+                "p95Payload": 3320,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 290793,
+                "fetches": 163,
+                "p95Payload": 3274,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 533167,
+                "fetches": 300,
+                "p95Payload": 3504,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 576149,
+                "fetches": 353,
+                "p95Payload": 3504,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 540153,
+                "fetches": 307,
+                "p95Payload": 3504,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 158109,
+                "fetches": 109,
+                "p95Payload": 2322,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 174079,
+                "fetches": 132,
+                "p95Payload": 2560,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 159070,
+                "fetches": 112,
+                "p95Payload": 2225,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 89453,
+                "fetches": 56,
+                "p95Payload": 1855,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 90664,
+                "fetches": 60,
+                "p95Payload": 1983,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 88090,
+                "fetches": 56,
+                "p95Payload": 1664,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "canonicalRoot": "b744567a24ffb26649570602882a3eb26e4a8f247dfe02f90e6e8e9e20b54ac6",
+        "liveLogicalNodes": 337,
+        "policies": {
+          "physical": {
+            "liveCharge": 502432,
+            "newWriteCharge": 18995,
+            "cumulativeWriteCharge": 595098,
+            "peakLiveCharge": 511019,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 509838,
+            "newWriteCharge": 17109,
+            "cumulativeWriteCharge": 584176,
+            "peakLiveCharge": 513963,
+            "extraBaseNodes": 10,
+            "extraBaseCharge": 13983,
+            "liveRecipes": 12,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 501025,
+            "newWriteCharge": 19974,
+            "cumulativeWriteCharge": 598090,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 1,
+            "existingConversions": 1,
+            "netImmediateRelease": 1752
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 627293,
+                "fetches": 300,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 636814,
+                "fetches": 309,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 627293,
+                "fetches": 300,
+                "p95Payload": 3979,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 568571,
+                "fetches": 278,
+                "p95Payload": 3688,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 580924,
+                "fetches": 288,
+                "p95Payload": 3845,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 568571,
+                "fetches": 278,
+                "p95Payload": 3688,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 303505,
+                "fetches": 170,
+                "p95Payload": 3241,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 309886,
+                "fetches": 176,
+                "p95Payload": 3274,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 303505,
+                "fetches": 170,
+                "p95Payload": 3241,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 585037,
+                "fetches": 300,
+                "p95Payload": 3088,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 606675,
+                "fetches": 333,
+                "p95Payload": 3220,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 594229,
+                "fetches": 316,
+                "p95Payload": 3088,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 145353,
+                "fetches": 84,
+                "p95Payload": 3082,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 151969,
+                "fetches": 95,
+                "p95Payload": 3088,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 147337,
+                "fetches": 89,
+                "p95Payload": 3082,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 85242,
+                "fetches": 47,
+                "p95Payload": 2108,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 85299,
+                "fetches": 49,
+                "p95Payload": 2108,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 83755,
+                "fetches": 47,
+                "p95Payload": 2108,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "canonicalRoot": "6a8587423dbc30e18066c8d7585a68cc4a77991c61878bfd124f3e5f14d2ef77",
+        "liveLogicalNodes": 341,
+        "policies": {
+          "physical": {
+            "liveCharge": 504840,
+            "newWriteCharge": 22389,
+            "cumulativeWriteCharge": 617487,
+            "peakLiveCharge": 511019,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 0,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-static": {
+            "liveCharge": 514111,
+            "newWriteCharge": 20329,
+            "cumulativeWriteCharge": 604505,
+            "peakLiveCharge": 514111,
+            "extraBaseNodes": 13,
+            "extraBaseCharge": 16585,
+            "liveRecipes": 16,
+            "prospectiveConversions": 0,
+            "existingConversions": 0,
+            "netImmediateRelease": 0
+          },
+          "depth1-adaptive": {
+            "liveCharge": 503827,
+            "newWriteCharge": 24153,
+            "cumulativeWriteCharge": 622243,
+            "peakLiveCharge": 508517,
+            "extraBaseNodes": 0,
+            "extraBaseCharge": 0,
+            "liveRecipes": 2,
+            "prospectiveConversions": 3,
+            "existingConversions": 2,
+            "netImmediateRelease": 2573
+          }
+        },
+        "demand": {
+          "uniform": {
+            "0": {
+              "physical": {
+                "payloadBytes": 624206,
+                "fetches": 300,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 638042,
+                "fetches": 314,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 626332,
+                "fetches": 302,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 583353,
+                "fetches": 283,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 597867,
+                "fetches": 297,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 585479,
+                "fetches": 285,
+                "p95Payload": 4185,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 283016,
+                "fetches": 160,
+                "p95Payload": 3241,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 291622,
+                "fetches": 169,
+                "p95Payload": 3263,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 284079,
+                "fetches": 161,
+                "p95Payload": 3241,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          },
+          "hot-edits": {
+            "0": {
+              "physical": {
+                "payloadBytes": 469504,
+                "fetches": 300,
+                "p95Payload": 2800,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-static": {
+                "payloadBytes": 538489,
+                "fetches": 375,
+                "p95Payload": 2800,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 488141,
+                "fetches": 319,
+                "p95Payload": 2800,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 0
+              }
+            },
+            "65536": {
+              "physical": {
+                "payloadBytes": 206370,
+                "fetches": 133,
+                "p95Payload": 2800,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-static": {
+                "payloadBytes": 235565,
+                "fetches": 162,
+                "p95Payload": 2800,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 213600,
+                "fetches": 142,
+                "p95Payload": 2800,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 65536
+              }
+            },
+            "1048576": {
+              "physical": {
+                "payloadBytes": 107003,
+                "fetches": 64,
+                "p95Payload": 2317,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-static": {
+                "payloadBytes": 108665,
+                "fetches": 68,
+                "p95Payload": 2426,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              },
+              "depth1-adaptive": {
+                "payloadBytes": 107157,
+                "fetches": 65,
+                "p95Payload": 2426,
+                "queries": 300,
+                "verifiedDecodedCacheBudget": 1048576
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+]
