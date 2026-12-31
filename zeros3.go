@@ -203782,7 +203782,7 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 	}
 	w.recycle(bufs)
 	fireTestHook(hookVolumeBlocksStored)
-	r = &VolumeRoot{Volume: w.vol, Gen: w.head.Gen + 1, Size: w.size, Created: time.Now().UTC(), geo: w.view.geo,
+	r = &VolumeRoot{Volume: w.vol, Gen: w.head.Gen + 1, Size: w.size, Created: ftNow().UTC(), geo: w.view.geo, // the clock of trees (DF241: of tests)
 		tree: w.view.tree.ref, Data: w.view.tree.data, Zero: w.view.tree.zero, runs: w.refs, rows: counts,
 		OriginVol: w.head.OriginVol, OriginGen: w.head.OriginGen, Origin: w.head.Origin, Note: w.note}
 	if w.head.Gen > 0 {
@@ -326598,7 +326598,7 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 	if err := k.flush(); err != nil {
 		return nil, err
 	}
-	r := &RecordsRoot{ID: head.ID, Gen: head.Gen + 1, Created: time.Now().UTC(), ParentGen: head.Gen, Parent: head.commit,
+	r := &RecordsRoot{ID: head.ID, Gen: head.Gen + 1, Created: ftNow().UTC(), ParentGen: head.Gen, Parent: head.commit,
 		OriginID: head.OriginID, OriginGen: head.OriginGen, Origin: head.Origin, Records: next.Records, KeyBytes: next.KeyBytes,
 		ValueBytes: next.ValueBytes, Note: b.Note, tree: next.tree}
 	if err := s.recPublish(r); err != nil {
