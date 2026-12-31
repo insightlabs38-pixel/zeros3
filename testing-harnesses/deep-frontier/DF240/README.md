@@ -40,7 +40,7 @@ Patches: 1.5 GB applied with 16.8 MB of client memory in 11.8 s (pin: refused; 9
 - No soft memory limit is set from the cgroup; GOMEMLIMIT stays the operator's. One host, loopback; no cgroup with a quota was available to test.
 - **Tree client not changed.** Its memory is the batch's work records (124 MB of small contents, 117 MB of records for 200k files) and the map held as rows;
   bounding it needs batches spooled as they are made and a map read by digest from the kept file. DF210's in-memory application of patches by the client is gone;
-  DF211's single core is gone for idle servers.
+  DF211's single core is gone for idle servers, its memory is not reduced (a loan adds about 88 MB).
 
 ## Proof
 - 5 tests (TestDF240Lender, HostMemory, ArchiveLent, OnlineExports, PatchStream) and 20 neighbours, both storage modes, race on the lender, loans and exports (raw/tests.txt).

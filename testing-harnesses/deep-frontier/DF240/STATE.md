@@ -1,7 +1,7 @@
 # DF240 state
 
-- Status: ACTIVE (claimed). Contributor slot 1 of group DF240-DF243; DF243 integrates, qualifies and publishes.
-- Owner token: df240-13af36d30602. Lease claimed 2026-12-31T22:01:56Z, expires 2027-01-01T01:30:00Z (renewed by checkpoint commits).
+- Status: **DF240_READY**. Report: README.md. Contributor slot 1 of group DF240-DF243; DF243 integrates, qualifies and publishes.
+- Owner token: df240-13af36d30602. Lease claimed 2026-12-31T22:01:56Z, RELEASED 2026-12-31T23:40:43Z; renewal stopped.
 - Baseline pin: research/next 04a606878c3af11953cc58790b31e7f6a3842b97 (DF236_COMPLETE DF237_COMPLETE DF238_COMPLETE DF239_COMPLETE
   DF236_DF237_DF238_DF239_INTEGRATED, all leases released). Tested source 50c87e6e, engine blob 3f1561c4; DF239 raw/gate.txt:
   fast PASS 194 s, authority PASS 974 s on 50c87e6e.
@@ -35,4 +35,16 @@
   of its size.
 - Seam: archiveOrdered gains a lender; DF243 adds a records root kind to writeArchive (15n): no shared function changed beyond the
   worker count. DF241 (lifecycle) and DF242 (Iceberg) do not touch these.
-- Next: implement lender + exports; lab of latency; patch streaming; tests.
+
+## Outcome (READY)
+- Candidate: ba2d4f1d1292679c63a162db5348e6be65413dcd, zeros3.go blob c047ba2d (sha256 4f8260c7d08a29e1), zeros3_df240_test.go blob fccd27b5;
+  docs/OPERATIONS.md (archives: cores of a running server; patches: limits), docs/ZEROS3_PROTOCOL.md (discovery host, patch_max_bytes),
+  testing-harnesses/z4/c1/srcmap.py (entry 16zz5). The commits after it hold only this batch's report and state.
+- Implemented as selected, with one change of policy found by the lab: loans also wait until no S3 request has begun within lendQuiet
+  (100 ms); the scheduler signal alone let small GETs reach p99 29 ms. Patch streaming as selected; server limit 1 TiB, bounded by free space.
+- Evidence: raw/export_ab.jsonl (export alone 79-83 s pin, 24-25 s lent, byte-identical; S3 GET p99 0.50-0.67 pin, 0.63-0.67 lent, 27-30 ms
+  always-lend), raw/patch_stream.txt, raw/costmap.txt, raw/tests.txt (25 tests normal, 9 retire-all, 4 race), raw/defects.txt (12 of 12).
+- Not done (measured, in README limits): bounded file tree client (DF197 supplementary item: batch work records and map rows held whole);
+  DF211's memory of incremental archives is not reduced (each loan adds about 88 MB, within the budget rule); no soft memory limit
+  from cgroups. Nothing else of the assignment remains.
+- For DF243: TestDF45ProducerIdentity needs ZEROS3_PRODUCER_UPDATE=1 on the combined tree; costs of the 5 new tests in raw/tests.txt; no gate run.
