@@ -1,0 +1,10 @@
+Patches applied by stream (DF240). Host 4 vCPU, 15 GiB, Go 1.27.5, loopback; server -store on ext4. Peak RSS by getrusage (ru.py).
+Patch made of random bytes with `patch create -raw` (no base: literal content), applied to volume:new. MB = 10^6 bytes.
+  pin  client, 900 MB patch:   peak RSS 1735.9 MB (the patch held whole, then sent from memory)
+  pin  client, 1.5 GB patch:   refused before sending ("servers take at most 1073741824")
+  new  client, 900 MB patch:   6.1 s, peak RSS 17.1 MB
+  new  client, 1.5 GB patch:   11.8 s, peak RSS 16.8 MB; from stdin (spooled to a nameless file) 12.3 s, 46.5 MB
+  server (new) peak RSS over these applications: 164.9 MB (spooled in tmp, as before)
+  both 1.5 GB volumes exported again: sha256 183d9b54fc68d0991ddef0e44cb3382abd07b2b55311c2746041822cf53584e2 = the source file
+  local apply of the 1.5 GB patch to a file: see the next line
+  local file apply (no server), 1.5 GB patch: 2.9 s, peak RSS 33.2 MB, sha256 equal (unchanged path; it already streamed)

@@ -153,6 +153,7 @@ ents = [
  ("Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)", "// 16zz2. Tables"),
  ("Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)", "// 16zz3. Arrays"),
  ("Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)", "// 16zz4. Record collections"),
+ ("Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)", "// 16zz5. Host budgets"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]
