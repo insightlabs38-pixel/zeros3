@@ -1,7 +1,7 @@
 # DF237 state
 
 - Status: active. Contributor slot 2 of group DF236-DF239; DF239 integrates, qualifies and publishes.
-- Owner token: df237-da69fd012dd3. Lease claimed 2026-12-27T16:29:26Z, expires 2026-12-31T22:06:49Z (renewed before expiry).
+- Owner token: df237-da69fd012dd3. Lease claimed 2026-12-27T16:29:26Z, expires 2026-12-31T22:08:11Z (renewed before expiry).
 - Baseline pin: research/next b811b52aa4a26b1c205571c9ff08f15621f937ce (DF232_COMPLETE DF233_COMPLETE DF234_COMPLETE DF235_COMPLETE
   DF232_DF233_DF234_DF235_INTEGRATED, all leases released; FF from 7db1c913). Gates (DF235 raw/gate.txt): fast PASS 569 s, authority PASS 2325 s on 7151b02b.
 - Predecessor slot DF233: COMPLETE, READY d8903dc9 and released, published at the pin. No recovery needed.
@@ -39,3 +39,4 @@
   (2) splice zeros3_iv_dev.go into zeros3.go, add the srcmap.py row ("// 16zj10. Interval collections" after 16zj9), gofmt;
   (3) rerun the focused tests (normal mode; -race on TestDF237Race) and record names, times and source hashes in raw/tests.txt;
   (4) docs and README/IDEAS; (5) DF237_READY with pin, candidate hashes, lease released. Do not run validate.sh (DF239 does).
+- 2026-12-31T20:08:11Z: handoff taken by the continuing DF237 thread (original session stopped after abaebb0e); same token kept.
