@@ -321714,7 +321714,8 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   retain ID -keep N                 delete all but the newest N generations
   drop ID [-gen N]                  delete one generation, or (no -gen) the collection
   export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
-  import FILE [-as-new]             a file that export wrote`
+  import FILE [-as-new]             a file that export wrote
+Flags may come anywhere; after -- everything is an argument (a key or value that begins with "-").`
 
 func recordsFail(err error) {
 	if err != nil {
@@ -321750,17 +321751,30 @@ func runRecords(args []string) {
 	cond := f.String("if", "", "put, delete: absent or present")
 	ifSum := f.String("if-sha256", "", "put, delete: the present value has this SHA-256")
 	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
-	from, to, prefix, after := f.String("from", "", "scan: first key"), f.String("to", "", "scan: keys before this one"),
+	from, to, prefix, after := f.String("from", "", "scan: first key"), f.String("to", "", "scan: keys before this one; diff: the second generation (none: the head)"),
 		f.String("prefix", "", "scan: keys that begin so"), f.String("after", "", "scan: go on after (descending: before) this key")
 	reverse, values := f.Bool("reverse", false, "scan: descending"), f.Bool("values", false, "scan, diff: with the values")
 	limit := f.Int("limit", 0, "scan: at most so many records (0: the most one scan gives)")
-	toGen, toID := f.Uint64("to", 0, "diff: the second generation (0: the head)"), f.String("to-id", "", "diff: of this collection")
+	toID := f.String("to-id", "", "diff: of this collection")
 	keep := f.Int("keep", 0, "retain: generations that stay")
 	out := f.String("out", "", "export: write the file here")
 	base := f.Uint64("base", 0, "export: build on this generation, which the file does not hold")
 	asNew := f.Bool("as-new", false, "import: as a new collection")
-	f.Parse(args[1:])
-	arg := f.Args()
+	// Flags may come before, between or after the arguments (records put ID KEY VALUE -if absent); after "--" all is arguments,
+	// for a key or value that begins with "-".
+	var arg []string
+	for rest := args[1:]; ; {
+		f.Parse(rest)
+		a := f.Args()
+		if len(a) == 0 {
+			break
+		}
+		if i := len(rest) - len(a); i > 0 && rest[i-1] == "--" {
+			arg = append(arg, a...)
+			break
+		}
+		arg, rest = append(arg, a[0]), a[1:]
+	}
 	if len(arg) < n || cmd == "retain" && *keep < 1 || cmd == "export" && *out == "" {
 		usage()
 	}
@@ -321833,7 +321847,14 @@ func runRecords(args []string) {
 	case "diff":
 		op = "GET diff"
 		num("gen", *gen)
-		num("to", *toGen)
+		if *to != "" { // one flag: a key bound for scan, a generation for diff
+			g, err := strconv.ParseUint(*to, 10, 64)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "zeros3: records diff: -to is a generation: %v\n", err)
+				usage()
+			}
+			num("to", g)
+		}
 		set("to_id", *toID)
 		if *values {
 			q.Set("values", "1")
@@ -321884,7 +321905,8 @@ func runRecords(args []string) {
 			return err
 		}
 	} else {
-		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil {
+		creates := cmd == "create" || cmd == "import" // as volume and tree create: a new store may begin with them
+		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
 			recordsFail(err)
 		}
 		writes := op[0] != 'G'

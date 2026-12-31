@@ -966,3 +966,84 @@ func TestDF236RecordsRemote(t *testing.T) {
 	}
 	t.Logf("offloaded %d packs (%d bytes); %d bytes read back from the remote for %d generations", rep.Packs, rep.PackBytes, link.got.Load()-got0, len(models))
 }
+
+// The command line as OPERATIONS documents it, on an offline store: flags after the arguments, conditions, a file value, a
+// batch of JSON lines, reads at old generations, scan and diff lines, export, import as new into a new store, retention.
+func TestDF236RecordsCLI(t *testing.T) {
+	bin := buildZeros3Binary(t)
+	dir, dir2 := filepath.Join(t.TempDir(), "st"), filepath.Join(t.TempDir(), "st2")
+	run := func(want int, args ...string) string {
+		t.Helper()
+		out, errOut, code := runZeros3CLI(t, bin, append([]string{"records"}, args...)...)
+		if code != want {
+			t.Fatalf("records %v: exit %d, want %d: %s %s", args, code, want, out, errOut)
+		}
+		return out
+	}
+	var root struct {
+		ID  string `json:"id"`
+		Gen uint64 `json:"generation"`
+	}
+	mustOK(t, json.Unmarshal([]byte(run(0, "create", "-store", dir, "-note", "orders")), &root)) // a new store begins with it
+	id := root.ID
+	run(0, "put", id, "order/0001", `{"status":"new"}`, "-store", dir, "-if", "absent")
+	run(1, "put", id, "order/0001", `{"status":"again"}`, "-if", "absent", "-store", dir) // the condition fails: nothing written
+	run(0, "put", "-store", dir, id, "order/0001", `{"status":"paid"}`, "-if", "present")
+	big := bytes.Repeat([]byte("0123456789abcdef"), 300)
+	f := filepath.Join(t.TempDir(), "v")
+	mustOK(t, os.WriteFile(f, big, 0o644))
+	run(0, "put", id, "blob", "-file", f, "-store", dir)
+	run(0, "put", id, "neg", "-store", dir, "--", "-5") // a value that begins with "-"
+	ops := filepath.Join(t.TempDir(), "ops.jsonl")
+	mustOK(t, os.WriteFile(ops, []byte(`{"op":"put","key":"order/0002","value":"{}"}
+{"op":"check","key":"order/0001","if":"present"}
+{"op":"delete","key":"neg"}
+`), 0o644))
+	run(1, "batch", id, ops, "-expect", "3", "-store", dir) // the head is 5
+	run(0, "batch", id, ops, "-expect", "5", "-store", dir)
+	if got := run(0, "get", id, "order/0001", "-store", dir); got != `{"status":"paid"}` {
+		t.Fatalf("get: %q", got)
+	}
+	if got := run(0, "get", id, "order/0001", "-gen", "2", "-store", dir); got != `{"status":"new"}` {
+		t.Fatalf("get at 2: %q", got)
+	}
+	if got := run(0, "get", id, "blob", "-store", dir); got != string(big) {
+		t.Fatal("get of the file value differs")
+	}
+	if got := run(0, "get", id, "neg", "-gen", "5", "-store", dir); got != "-5" {
+		t.Fatalf("get neg: %q", got)
+	}
+	run(1, "get", id, "neg", "-store", dir) // deleted at the head
+	lines := func(s string) (n int) {
+		for _, l := range strings.Split(strings.TrimSpace(s), "\n") {
+			var m map[string]any
+			mustOK(t, json.Unmarshal([]byte(l), &m))
+			n++
+		}
+		return n
+	}
+	if n := lines(run(0, "scan", id, "-prefix", "order/", "-values", "-store", dir)); n != 2 {
+		t.Fatalf("scan: %d lines", n)
+	}
+	if n := lines(run(0, "scan", id, "-from", "a", "-to", "order/0002", "-store", dir)); n != 2 { // blob, order/0001
+		t.Fatalf("scan of a range: %d lines", n)
+	}
+	if n := lines(run(0, "diff", id, "-gen", "2", "-to", "6", "-store", dir)); n != 3 { // order/0001 changed, blob and order/0002 new
+		t.Fatalf("diff: %d lines", n)
+	}
+	exp := filepath.Join(t.TempDir(), "all.zrx")
+	run(0, "export", id, "-out", exp, "-store", dir)
+	run(0, "import", exp, "-as-new", "-store", dir2) // a new store begins with it too
+	var list []struct {
+		Gens int `json:"generations"`
+	}
+	mustOK(t, json.Unmarshal([]byte(run(0, "list", "-store", dir2)), &list))
+	if len(list) != 1 || list[0].Gens != 6 {
+		t.Fatalf("imported: %+v", list)
+	}
+	run(0, "fork", id, "-gen", "4", "-store", dir)
+	run(0, "retain", id, "-keep", "2", "-store", dir)
+	run(1, "get", id, "order/0001", "-gen", "2", "-store", dir) // no longer retained
+	run(0, "drop", id, "-gen", "5", "-store", dir)
+	run(2, "diff", id, "-to", "x", "-store", dir) // -to of a diff is a generation
+}

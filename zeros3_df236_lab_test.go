@@ -14,6 +14,7 @@ package main
 //	rec, rec2   a record collection, a batch per generation (rec2: the same again, the A/A of timing)
 //	obj         an object per key, a snapshot of the bucket per generation (catalogs, DF182)
 //	file        one object per generation holding every record (sorted, length-prefixed): a file rewritten per change
+//	tree        a file tree (DF150, the same node map) with a file per key, a commit per generation
 //	rec-2k/16k  orders only: the collection with other node sizes (format bounds)
 //
 // It prints per arm: bytes on disk after all generations and after keeping only the last one and collecting, time per
@@ -164,6 +165,7 @@ type df236Arm struct {
 	dir   string
 	s     *Store
 	id    string   // rec
+	ft    *FileTree // tree
 	snaps []string // obj
 	gens  int
 	times []time.Duration
@@ -222,6 +224,15 @@ func (a *df236Arm) apply(t *testing.T, g df236Gen) {
 		}
 		_, err := a.s.PutObject("b", fmt.Sprintf("gen/%04d", a.gens), buf.Bytes(), "application/octet-stream", nil)
 		mustOK(t, err)
+	case a.name == "tree":
+		for _, k := range slices.Sorted(maps.Keys(g.puts)) {
+			mustOK(t, a.ft.MkdirAll(filepath.Dir("/"+k), 0o755))
+			df150Put(t, a.ft, "/"+k, g.puts[k])
+		}
+		for _, k := range g.dels {
+			mustOK(t, a.ft.Remove("/"+k))
+		}
+		df150Commit(t, a.ft)
 	}
 	a.times = append(a.times, time.Since(t0))
 	a.grew = append(a.grew, df236DiskBytes(a.dir)-before)
@@ -256,8 +267,8 @@ func TestDF236Lab(t *testing.T) {
 		gens func() []df236Gen
 		arms []string
 	}{
-		{"repo", func() []df236Gen { return df236RepoGens(t, 60) }, []string{"rec", "rec2", "obj", "file"}},
-		{"orders", df236OrderGens, []string{"rec", "rec2", "obj", "file", "rec-2k", "rec-16k"}},
+		{"repo", func() []df236Gen { return df236RepoGens(t, 60) }, []string{"rec", "rec2", "obj", "file", "tree"}},
+		{"orders", df236OrderGens, []string{"rec", "rec2", "obj", "file", "tree", "rec-2k", "rec-16k"}},
 	} {
 		gens := w.gens()
 		var logical int64
@@ -281,6 +292,8 @@ func TestDF236Lab(t *testing.T) {
 				r, err := s.RecordsCreate("")
 				mustOK(t, err)
 				a.id = r.ID
+			} else if name == "tree" {
+				a.ft = df150New(t, s)
 			} else {
 				mustOK(t, s.CreateBucket("b"))
 			}
@@ -347,6 +360,44 @@ func TestDF236Lab(t *testing.T) {
 					mustOK(t, err)
 				}
 				scan = time.Since(t0)
+			case a.name == "tree":
+				read := func(k string) []byte {
+					h, err := a.ft.OpenFile("/"+k, os.O_RDONLY, 0)
+					mustOK(t, err)
+					defer h.Close()
+					st, err := h.Stat()
+					mustOK(t, err)
+					b := make([]byte, st.Size)
+					if n, err := h.ReadAt(b, 0); n != len(b) && err != nil {
+						t.Fatalf("tree: read %q: %v", k, err)
+					}
+					return b
+				}
+				t0 := time.Now()
+				for range 500 {
+					k := keys[r.IntN(len(keys))]
+					if !bytes.Equal(read(k), a.cur[k]) {
+						t.Fatalf("tree: get %q", k)
+					}
+				}
+				get = time.Since(t0) / 500
+				// a range of 1000 from the middle: list the directory of the middle key, read the files after it in order
+				t0 = time.Now()
+				from := keys[len(keys)/2]
+				ents, err := a.ft.ReadDir(filepath.Dir("/" + from))
+				mustOK(t, err)
+				n := 0
+				for _, e := range ents {
+					p := strings.TrimPrefix(filepath.Join(filepath.Dir("/"+from), filepath.Base(e.Path)), "/")
+					if e.Type == 0 && p >= from && n < 1000 {
+						read(p)
+						n++
+					}
+				}
+				scan = time.Since(t0)
+				if n < 1000 {
+					t.Logf("tree: the range read %d files (only the middle key's directory)", n)
+				}
 			}
 			if a.reset != nil {
 				a.reset()
@@ -360,6 +411,10 @@ func TestDF236Lab(t *testing.T) {
 				for _, id := range a.snaps[:len(a.snaps)-1] {
 					mustOK(t, a.s.deleteSnapshot(id))
 				}
+			case a.name == "tree":
+				_, err := a.s.FileTreeRetain(a.ft.id, 1)
+				mustOK(t, err)
+				mustOK(t, a.ft.Close())
 			case a.name == "file":
 				for i := range a.gens - 1 {
 					mustOK(t, a.s.DeleteObject("b", fmt.Sprintf("gen/%04d", i)))
