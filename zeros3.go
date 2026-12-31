@@ -43685,6 +43685,19 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 	}
 
 	rawPayloadHeader := r.Header.Get("X-Amz-Content-Sha256")
+	if len(rawPayloadHeader) == 44 && strings.HasPrefix(rawPath, zeros3IcebergPrefix) { // Iceberg's Java signer puts the body's digest in base64 here (DF242)
+		if d, err := base64.StdEncoding.DecodeString(rawPayloadHeader); err == nil && len(d) == sha256.Size {
+			body, err := readAllLimited(r.Body, iceMaxSigned)
+			if err != nil {
+				return signedPayload{}, &authError{code: "InvalidRequest", msg: "failed to read request body"}
+			}
+			r.Body = io.NopCloser(bytes.NewReader(body))
+			if h := sha256.Sum256(body); !bytes.Equal(h[:], d) {
+				return signedPayload{}, &authError{code: "XAmzContentSHA256Mismatch", msg: "the body's digest is another one"}
+			}
+			rawPayloadHeader = hex.EncodeToString(d) // the canonical request has the hex digest, its header line what was sent
+		}
+	}
 	byBody := rawPayloadHeader == "" && strings.HasPrefix(rawPath, zeros3IcebergPrefix)
 	if byBody { // SigV4 as it is for services but S3: the signature covers the body's digest, and no header says it
 		body, err := readAllLimited(r.Body, iceMaxSigned)
@@ -43737,7 +43750,16 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 	}
 
 	if err := srv.sigv4VerifyCore(r, rawPath, canonicalQuery, auth, amzDate, hashedPayload, "AuthorizationHeaderMalformed"); err != nil {
-		return signedPayload{}, err
+		// SigV4 of services other than S3 encodes the path twice: so does Iceberg's Java signer, whatever its signing name (DF242)
+		var twice []byte
+		if strings.HasPrefix(rawPath, zeros3IcebergPrefix) && strings.Contains(rawPath, "%") {
+			if once, err := sigv4AppendCanonicalURI(nil, rawPath); err == nil {
+				twice = bytes.ReplaceAll(once, []byte("%"), []byte("%25")) // which verifying decodes once and encodes again
+			}
+		}
+		if twice == nil || srv.sigv4VerifyCore(r, string(twice), canonicalQuery, auth, amzDate, hashedPayload, "AuthorizationHeaderMalformed") != nil {
+			return signedPayload{}, err
+		}
 	}
 
 	if auth.accessKeyID != srv.creds.AccessKeyID {
@@ -314469,11 +314491,15 @@ const (
 	tableDeleted = 2
 )
 
-// tableFile is an entry of a manifest: one data file.
+// tableFile is an entry of a manifest: one data file, or a file of deletes (content 1: positions, 2: equal values, DF242).
 type tableFile struct {
 	status         int
+	content        int
+	inherit        bool // the manifest had no data sequence number for it
 	snap, seq, fsq int64
 	path, format   string
+	eq             []int  // content 2: the fields whose values match
+	ref            string // content 1: the one data file that all its deletes are of (referenced_data_file)
 	part           [][]byte
 	rows, size     int64
 	sizes          []iceCount // of columns, by field, as those below
@@ -314511,7 +314537,7 @@ type tableLeaf struct {
 	charge  int64
 }
 
-func tableManifestSchema(spec *iceSpec, types []*iceType) string {
+func tableManifestSchema(spec *iceSpec, types []*iceType, deletes bool) string {
 	var parts []string
 	for i, f := range spec.Fields {
 		t, js := types[i], ""
@@ -314549,7 +314575,9 @@ func tableManifestSchema(spec *iceSpec, types []*iceType) string {
 		m("column_sizes", 108, 117, 118, "long") + "," + m("value_counts", 109, 119, 120, "long") + "," + m("null_value_counts", 110, 121, 122, "long") + "," +
 		m("nan_value_counts", 137, 138, 139, "long") + "," + m("lower_bounds", 125, 126, 127, "bytes") + "," + m("upper_bounds", 128, 129, 130, "bytes") +
 		`,{"name":"split_offsets","type":["null",{"type":"array","items":"long","element-id":133}],"default":null,"field-id":132},` +
-		`{"name":"sort_order_id","type":["null","int"],"default":null,"field-id":140}]},"field-id":2}]}`
+		map[bool]string{true: `{"name":"equality_ids","type":["null",{"type":"array","items":"int","element-id":136}],"default":null,"field-id":135},`}[deletes] +
+		`{"name":"sort_order_id","type":["null","int"],"default":null,"field-id":140}` +
+		map[bool]string{true: `,{"name":"referenced_data_file","type":["null","string"],"default":null,"field-id":143}`}[deletes] + `]},"field-id":2}]}`
 }
 
 // iceDecimalSize is the least number of bytes that hold every decimal of p digits.
@@ -314571,7 +314599,7 @@ func (f *tableFile) append(b []byte, types []*iceType) []byte {
 	opt(f.snap, true)
 	opt(f.seq, true)
 	opt(f.fsq, true)
-	b = avBytes(avBytes(append(b, 0), f.path), f.format)
+	b = avBytes(avBytes(binary.AppendVarint(b, int64(f.content)), f.path), f.format)
 	for i, t := range types {
 		v := f.part[i]
 		if b = avOpt(b, v != nil); v == nil {
@@ -314628,16 +314656,31 @@ func (f *tableFile) append(b []byte, types []*iceType) []byte {
 		}
 		b = append(b, 0)
 	}
+	if f.content != 0 { // a manifest of deletes has these fields
+		if b = avOpt(b, len(f.eq) > 0); len(f.eq) > 0 {
+			b = binary.AppendVarint(b, int64(len(f.eq)))
+			for _, x := range f.eq {
+				b = binary.AppendVarint(b, int64(x))
+			}
+			b = append(b, 0)
+		}
+	}
 	opt(int64(f.sort), f.sort >= 0)
+	if f.content != 0 {
+		if b = avOpt(b, f.ref != ""); f.ref != "" {
+			b = avBytes(b, f.ref)
+		}
+	}
 	return b
 }
 
-// tableEncodeLeaf writes a manifest. The entries' paths are what the file says: whole addresses.
+// tableEncodeLeaf writes a manifest. The entries' paths are what the file says: whole addresses. A manifest has data files or deletes, not both.
 func tableEncodeLeaf(files []tableFile, schema *iceSchema, spec *iceSpec, types []*iceType) []byte {
 	js, _ := json.Marshal(schema)
 	fields, _ := json.Marshal(append([]icePart{}, spec.Fields...))
-	w := newAvWriter(tableManifestSchema(spec, types), 1<<20, [][2]string{{"schema", string(js)}, {"schema-id", strconv.Itoa(schema.id)},
-		{"partition-spec", string(fields)}, {"partition-spec-id", strconv.Itoa(spec.ID)}, {"format-version", "2"}, {"content", "data"}})
+	deletes := len(files) > 0 && files[0].content != 0
+	w := newAvWriter(tableManifestSchema(spec, types, deletes), 1<<20, [][2]string{{"schema", string(js)}, {"schema-id", strconv.Itoa(schema.id)},
+		{"partition-spec", string(fields)}, {"partition-spec-id", strconv.Itoa(spec.ID)}, {"format-version", "2"}, {"content", map[bool]string{false: "data", true: "deletes"}[deletes]}})
 	for i := range files {
 		w.block = files[i].append(w.block, types)
 		w.end()
@@ -314688,7 +314731,7 @@ func tableParseLeaf(b []byte, m *tableManifest, types []*iceType) (*tableLeaf, e
 		f := tableFile{sort: -1, part: make([][]byte, len(types))}
 		var snap, seq, fsq bool
 		content := int64(0)
-		var keyed bool
+		var keyed, puffin bool
 		for i := range t.fields {
 			x := &t.fields[i]
 			switch x.id {
@@ -314749,6 +314792,16 @@ func tableParseLeaf(b []byte, m *tableManifest, types []*iceType) (*tableLeaf, e
 						if v, ok := r.num(y.typ); ok {
 							f.sort = int(v)
 						}
+					case 135:
+						if s := r.pick(y.typ); s != nil && s.kind == "array" {
+							r.items(func() { v, _ := r.num(s.of[0]); f.eq = append(f.eq, int(v)) })
+						}
+					case 143:
+						f.ref = string(r.data(y.typ))
+					case 144, 145:
+						if _, ok := r.num(y.typ); ok {
+							puffin = true
+						}
 					default:
 						r.skip(y.typ)
 					}
@@ -314763,6 +314816,17 @@ func tableParseLeaf(b []byte, m *tableManifest, types []*iceType) (*tableLeaf, e
 		if keyed || content != 0 && m.content == 0 {
 			return tableErr("%s is encrypted or no data file", f.path)
 		}
+		switch f.content = int(content); {
+		case m.content == 0:
+		case m.content != 1 || content != 1 && content != 2:
+			return fmt.Errorf("%w: a manifest of deletes with an entry of content %d", errTableFile, content)
+		case puffin || strings.EqualFold(f.format, "puffin"):
+			return tableErr("%s is a deletion vector (format version 3), which is not known here", f.path)
+		case content == 2 && len(f.eq) == 0:
+			return fmt.Errorf("%w: equality deletes %s without their fields", errTableFile, f.path)
+		case content == 1 && len(f.eq) > 0:
+			f.eq = nil
+		}
 		if f.status < tableKept || f.status > tableDeleted || f.path == "" || f.rows < 0 || f.size < 0 {
 			return fmt.Errorf("%w: manifest entry", errTableFile)
 		}
@@ -314770,13 +314834,13 @@ func tableParseLeaf(b []byte, m *tableManifest, types []*iceType) (*tableLeaf, e
 			f.snap = m.snap
 		}
 		if !seq {
-			f.seq = m.seq
+			f.seq, f.inherit = m.seq, true
 		}
 		if !fsq {
 			f.fsq = m.seq
 		}
 		l.files = append(l.files, f)
-		l.charge += int64(len(f.path)) + 320
+		l.charge += int64(len(f.path)+len(f.ref)+8*len(f.eq)) + 320
 		return nil
 	})
 	if err != nil {
@@ -316108,6 +316172,7 @@ type TableChange struct {
 
 	Ref           string            `json:"ref,omitempty"` // the branch whose files change (main)
 	Add           []TableAdd        `json:"add,omitempty"`
+	AddDeletes    []TableAddDelete  `json:"add_deletes,omitempty"` // files of row-level deletes (DF242)
 	Remove        []string          `json:"remove,omitempty"`       // paths of files
 	RemoveWhere   []TableTerm       `json:"remove_where,omitempty"` // all files whose every row matches; one that matches in part refuses the change
 	RemoveAll     bool              `json:"remove_all,omitempty"`
@@ -316121,7 +316186,8 @@ type TableChange struct {
 	Keep   int              `json:"keep_generations,omitempty"` // then delete generations of the tree but the newest so many
 	DryRun bool             `json:"dry_run,omitempty"`
 
-	ice *iceCommit // what a commit from Iceberg's catalog has beside
+	ice  *iceCommit // what a commit from Iceberg's catalog has beside
+	dels []*tableDelSource
 }
 
 // TableIf are the conditions of a change.
@@ -316166,6 +316232,7 @@ type TableAdd struct {
 
 	part       [][]byte // the partition as values
 	rows, size int64    // what a manifest says
+	seq        int64    // the data sequence number that a writer gave (0: the snapshot's)
 }
 
 // TableRefChange makes, moves or removes a branch or tag.
@@ -316204,6 +316271,9 @@ type TableCommit struct {
 	AddedRows      int64    `json:"records_added,omitempty"`
 	RemovedRows    int64    `json:"records_removed,omitempty"`
 	Unmapped       []string `json:"unmapped_columns,omitempty"`
+	DeletesAdded   int      `json:"delete_files_added,omitempty"` // DF242
+	DeletesRemoved int      `json:"delete_files_removed,omitempty"`
+	RowsDeleted    int64    `json:"deletes_added,omitempty"` // rows of the delete files added: positions, or values
 	Manifests      int      `json:"manifests_written"`
 	Reused         int      `json:"manifests_reused"`
 	MetadataBytes  int64    `json:"metadata_bytes"` // of the files written, before chunks are shared
@@ -316317,6 +316387,11 @@ func (s *Store) tableSources(ctx context.Context, x *TableChange) (out []tableSo
 			return nil, err
 		}
 	}
+	if len(x.AddDeletes) > 0 {
+		if x.dels, err = s.tableDelSources(ctx, x, x.AddDeletes); err != nil {
+			return nil, err
+		}
+	}
 	return out, nil
 }
 
@@ -316403,7 +316478,7 @@ func (v *tableView) plan(ctx context.Context, x *TableChange, src []tableSource)
 			steps[2] = func() error {
 				for i := range x.ice.snaps {
 					n, y := &x.ice.snaps[i], *x
-					y.Add, y.Remove, e.x, e.as = n.add, n.remove, &y, n.snap
+					y.Add, y.Remove, y.dels, e.x, e.as = n.add, n.remove, n.dels, &y, n.snap
 					if err := e.files(ctx, ref, n.src); err != nil {
 						return err
 					}
@@ -316987,7 +317062,7 @@ func (e *tableEdit) files(ctx context.Context, ref string, src []tableSource) er
 	}
 	adds := make([]tableFile, 0, len(src))
 	for i := range src {
-		f := tableFile{status: tableAdded, format: "PARQUET"}
+		f := tableFile{status: tableAdded, format: "PARQUET", seq: src[i].add.seq}
 		exact := matches[i].fill(&f)
 		if f.part, err = e.partition(spec, types, matches[i], exact, src[i].add); err != nil {
 			return where(i, err)
@@ -317014,13 +317089,377 @@ func (e *tableEdit) files(ctx context.Context, ref string, src []tableSource) er
 		f.path = e.at(rel)
 		adds = append(adds, f)
 	}
-	if e.as == nil && len(adds) == 0 && len(x.Remove) == 0 && len(x.RemoveWhere) == 0 && !x.RemoveAll {
+	if e.as == nil && len(adds) == 0 && len(x.dels) == 0 && len(x.Remove) == 0 && len(x.RemoveWhere) == 0 && !x.RemoveAll {
 		if x.SameRows {
 			return tableErr("same_rows needs files that go and files that come")
 		}
 		return nil
 	}
-	return e.commit(ctx, ref, adds)
+	return e.commit(ctx, ref, adds, x.dels)
+}
+
+// ---- row-level deletes (DF242) ---------------------------------------------------------------
+//
+// A table has, beside its data files, files of deletes in Iceberg's form (format version 2): position deletes say which rows of which
+// data files are gone (file_path, pos), equality deletes which values of some columns are. They are in manifests of their own (content 1),
+// placed and divided like those of data files. A position delete file applies to the data files that it names, in its partition, of the
+// same or an older sequence number; an equality delete file to the older data files of its partition, or of all if its specification is
+// unpartitioned. Plans name with each data file the deletes that apply to it; selections (section 16ze2) leave the deleted rows out.
+//
+// What a delete file says is proven where it can be. Every data file that a position delete file names is in the branch, or comes with the
+// change, and in the delete file's partition; the entry names the one data file if there is one (referenced_data_file) and bounds its
+// paths, so that plans need not read it. Values of equality deletes cannot prove a partition: theirs is taken as given, as the writer's.
+// Deletion vectors (format version 3) are not known.
+
+// TableAddDelete is a file of row-level deletes: a Parquet file of any root, which keeps its bytes.
+type TableAddDelete struct {
+	From      ComposeSource      `json:"from"`
+	Path      string             `json:"path,omitempty"`      // in the table ("": below data/, by its partition)
+	Equality  []string           `json:"equality,omitempty"`  // columns whose values match: equality deletes; none: positions
+	Spec      *int               `json:"spec_id,omitempty"`   // equality: the specification of Partition (the default one)
+	Partition map[string]*string `json:"partition,omitempty"` // equality: taken as given; an unpartitioned specification has none
+
+	cat        bool // from the catalog: content, fields, specification and partition as its manifest says
+	content    int
+	eq         []int
+	spec       int
+	part       [][]byte
+	rows, size int64
+}
+
+const tableMaxDelete = 256 << 20 // the bytes of a position delete file, which is read whole
+
+// tableDelSource is a delete file to add, looked at.
+type tableDelSource struct {
+	add   *TableAddDelete
+	src   tableSource
+	file  tableFile
+	spec  int
+	paths []string // positions: the data files it names, each once, in order
+	body  []byte   // positions: the file, as it will be stored
+	moved bool     // body names other addresses than the source does
+	rel   string
+}
+
+// tableDelSources opens the delete files of a change and reads what they say.
+func (s *Store) tableDelSources(ctx context.Context, x *TableChange, adds []TableAddDelete) (out []*tableDelSource, err error) {
+	if len(adds) == 0 {
+		return nil, nil
+	}
+	one := TableChange{}
+	for i := range adds {
+		a := &adds[i]
+		if a.From.Key == "" && a.From.Path == "" && a.From.Volume == "" {
+			return nil, tableErr("a delete file is named by its key or path")
+		}
+		one.Add = append(one.Add, TableAdd{From: a.From})
+	}
+	src, err := s.tableSources(ctx, &one)
+	if err != nil {
+		return nil, err
+	}
+	h := s.rootSources()
+	defer h.held.close()
+	for i := range src {
+		a := &adds[i]
+		d := &tableDelSource{add: a, src: src[i]}
+		info := src[i].info
+		content := 1
+		if len(a.Equality) > 0 || len(a.eq) > 0 {
+			content = 2
+		}
+		if a.cat {
+			content = a.content
+		}
+		d.file = tableFile{status: tableAdded, content: content, format: "PARQUET", rows: info.rows, size: info.size, sort: -1}
+		if a.cat && (info.rows != a.rows || info.size != a.size) {
+			return nil, iceErr("%s has %d rows and %d bytes, and its manifest says %d and %d", cmp.Or(src[i].from.Key, src[i].from.Path), info.rows, info.size, a.rows, a.size)
+		}
+		where := func(err error) error { return fmt.Errorf("%s: %w", cmp.Or(src[i].from.Key, src[i].from.Path, src[i].from.Volume), err) }
+		if content == 1 {
+			fp, ps := tableDelColumn(info, tableDelPath, "file_path"), tableDelColumn(info, tableDelPos, "pos")
+			if fp == nil || ps == nil || fp.typ == nil || fp.typ.kind != "string" || ps.typ == nil || ps.typ.kind != "long" || !fp.required || !ps.required {
+				return nil, where(tableErr("a position delete file has the columns file_path (a required string) and pos (a required long)"))
+			}
+			if info.size > tableMaxDelete {
+				return nil, where(tableErr("a position delete file of %d bytes; at most %d are read", info.size, tableMaxDelete))
+			}
+			in, _, err := h.held.open(&d.src.from)
+			if err != nil {
+				return nil, where(err)
+			}
+			b, err := iceReadAll(in)
+			if err != nil {
+				return nil, where(err)
+			}
+			last := ""
+			if _, err := pqMapText(b, "file_path", func(p string) (string, error) { return p, nil }, func(p string) error {
+				if p < last {
+					return tableErr("its rows are not ordered by file_path")
+				}
+				if p != last || len(d.paths) == 0 {
+					d.paths = append(d.paths, p)
+				}
+				last = p
+				return nil
+			}); err != nil {
+				return nil, where(err)
+			}
+			if info.rows > 0 && len(d.paths) == 0 {
+				return nil, where(tableErr("a position delete file without names of data files"))
+			}
+			d.body = b
+		} else {
+			d.file.eq = slices.Clone(a.eq) // or by names, against the schema of the change: proveDeletes
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
+
+const (
+	tableDelPath = 2147483546 // file_path of a position delete file
+	tableDelPos  = 2147483545
+)
+
+// tableDelColumn finds a top-level column by its field number, or by its name if the file has no numbers.
+func tableDelColumn(p *pqInfo, id int, name string) *icePQColumn {
+	for _, c := range p.columns {
+		if c.id == id || c.id < 0 && c.name == name {
+			return c
+		}
+	}
+	return nil
+}
+
+// proveDeletes places the delete files of a change: which partition, which data files, under what name.
+func (e *tableEdit) proveDeletes(work []*tableEditLeaf, adds []tableFile, removed []tableRemoved, in []*tableDelSource) (dels []*tableDelSource, err error) {
+	if len(in) == 0 {
+		return nil, nil
+	}
+	for _, d := range in { // a plan may be made again: what it finds is its own
+		c := *d
+		c.file.eq = slices.Clone(d.file.eq)
+		dels = append(dels, &c)
+	}
+	m := e.m
+	gone := map[string]bool{}
+	for _, r := range removed {
+		gone[r.file.path] = true
+	}
+	type place struct {
+		spec int
+		part [][]byte
+	}
+	known := map[string]place{} // data files of the branch that are needed, and those that come
+	for i := range adds {
+		known[adds[i].path] = place{m.DefaultSpec, adds[i].part}
+	}
+	want := map[string]bool{}
+	for _, d := range dels {
+		for _, p := range d.paths {
+			if _, ok := known[p]; !ok {
+				want[p] = true
+			}
+		}
+	}
+	if len(want) > 0 {
+		for _, l := range work {
+			if l.del {
+				continue
+			}
+			if err := e.load(l); err != nil {
+				return nil, err
+			}
+			for i := range l.files {
+				if f := &l.files[i]; want[f.path] {
+					known[f.path] = place{l.spec.ID, f.part}
+				}
+			}
+		}
+	}
+	for _, d := range dels {
+		a, f := d.add, &d.file
+		where := func(err error) error {
+			return fmt.Errorf("%s: %w", cmp.Or(d.src.from.Key, d.src.from.Path, d.src.from.Volume), err)
+		}
+		switch f.content {
+		case 1:
+			var at *place
+			for _, p := range d.paths {
+				k, ok := known[p]
+				switch {
+				case gone[p]:
+					return nil, where(tableConflict("it deletes rows of %s, which the change removes", p))
+				case !ok:
+					return nil, where(tableConflict("it deletes rows of %s, which is no data file of the branch", p))
+				case at == nil:
+					at = &k
+				}
+				sp := m.spec(k.spec)
+				types, err := m.partTypes(sp)
+				if err != nil {
+					return nil, err
+				}
+				if at.spec != k.spec || icePartCompare(types, at.part, k.part) != 0 {
+					return nil, where(tableErr("its data files are in more than one partition; a position delete file is of one"))
+				}
+			}
+			if at == nil { // no rows: of the default specification and no partition
+				at = &place{m.DefaultSpec, nil}
+				types, _ := m.partTypes(m.spec(m.DefaultSpec))
+				at.part = make([][]byte, len(types))
+			}
+			if a.cat {
+				sp := m.spec(a.spec)
+				types, err := m.partTypes(sp)
+				if err != nil {
+					return nil, err
+				}
+				if len(d.paths) > 0 && (a.spec != at.spec || icePartCompare(types, a.part, at.part) != 0) {
+					return nil, where(iceErr("its manifest says partition %s of specification %d, and its data files are in %s of %d", sp.dirOf(m, a.part), a.spec, m.spec(at.spec).dirOf(m, at.part), at.spec))
+				}
+			}
+			d.spec, f.part = at.spec, at.part
+			if len(d.paths) == 1 {
+				f.ref = d.paths[0]
+			}
+			if len(d.paths) > 0 {
+				f.lower = []iceBound{{tableDelPath, []byte(d.paths[0])}}
+				f.upper = []iceBound{{tableDelPath, []byte(d.paths[len(d.paths)-1])}}
+			}
+		case 2:
+			if !a.cat {
+				f.eq = f.eq[:0]
+				for _, name := range a.Equality {
+					l, i := e.schema().find(name)
+					if l == nil || (*l)[i].typ.nested() {
+						return nil, where(tableErr("the table has no column %q of a type that values match", name))
+					}
+					f.eq = append(f.eq, (*l)[i].id)
+				}
+			}
+			for _, id := range f.eq {
+				c := m.column(id)
+				fc := (*icePQColumn)(nil)
+				for _, x := range d.src.info.columns {
+					if x.id == id {
+						fc = x
+					}
+				}
+				if c == nil || fc == nil {
+					return nil, where(tableErr("equality deletes by field %d, which the table or the file lacks", id))
+				}
+				if fc.typ == nil || fc.typ.kind != c.typ.kind && !c.typ.widens(fc.typ) {
+					return nil, where(tableErr("equality deletes by column %s, which is a %s in the file and a %s in the table", c.name, fc.typ, c.typ))
+				}
+			}
+			if a.cat {
+				d.spec, f.part = a.spec, a.part
+				break
+			}
+			sid := m.DefaultSpec
+			if a.Spec != nil {
+				sid = *a.Spec
+			}
+			sp := m.spec(sid)
+			if sp == nil {
+				return nil, where(tableErr("there is no partition specification %d", sid))
+			}
+			types, err := m.partTypes(sp)
+			if err != nil {
+				return nil, err
+			}
+			part := make([][]byte, len(types))
+			for name := range a.Partition {
+				if !slices.ContainsFunc(sp.Fields, func(p icePart) bool { return p.Name == name }) {
+					return nil, where(tableErr("the specification has no partition field %q", name))
+				}
+			}
+			for i := range sp.Fields {
+				p := &sp.Fields[i]
+				given, has := a.Partition[p.Name]
+				if p.Transform == "void" {
+					continue
+				}
+				if !has {
+					return nil, where(tableErr("equality deletes are in one partition, which is given: %s is missing", p.Name))
+				}
+				if given != nil {
+					v, err := p.read(types[i], *given)
+					if err != nil {
+						return nil, where(err)
+					}
+					if v == nil {
+						v = []byte{}
+					}
+					part[i] = v
+				}
+			}
+			d.spec, f.part = sid, part
+		}
+		sp := m.spec(d.spec)
+		types, _ := m.partTypes(sp)
+		rel := a.Path
+		if rel == "" {
+			rel = "data/" + sp.dir(types, f.part) + d.src.name
+		} else if !strings.HasPrefix(rel, "data/") || path.Clean(rel) != rel || !utf8.ValidString(rel) || len(rel) > 1024 {
+			return nil, where(tableErr("a delete file lies below data/, not at %q", rel))
+		}
+		if e.here[rel] {
+			return nil, where(tableConflict("the change has %s twice", rel))
+		}
+		if e.v.rd != nil {
+			if _, err := e.v.rd.Stat(rel); err == nil {
+				return nil, where(tableConflict("the table has the file %s already, in this or in another snapshot", rel))
+			} else if !errors.Is(err, fs.ErrNotExist) {
+				return nil, where(err)
+			}
+		}
+		e.here[rel], e.dirs[path.Dir(rel)] = true, true
+		d.rel, f.path = rel, e.at(rel)
+		if d.moved {
+			e.data = append(e.data, FileTreeOp{Op: "put", Path: rel, Data: d.body})
+			f.size = int64(len(d.body))
+		} else {
+			from := d.src.from
+			e.data = append(e.data, FileTreeOp{Op: "compose", Path: rel, From: &from, least: tableChunk})
+		}
+	}
+	return dels, nil
+}
+
+// dangling takes out the position deletes of one data file each that the change removes.
+func (e *tableEdit) dangling(work []*tableEditLeaf, removed []tableRemoved) (out []tableRemoved, err error) {
+	gone := map[string]bool{}
+	for _, r := range removed {
+		if r.file.content == 0 {
+			gone[r.file.path] = true
+		}
+	}
+	if len(gone) == 0 {
+		return nil, nil
+	}
+	for _, l := range work {
+		if !l.del || l.row != nil && l.row.live() == 0 {
+			continue
+		}
+		if err := e.load(l); err != nil {
+			return nil, err
+		}
+		kept := l.files[:0]
+		for _, f := range l.files {
+			if f.content == 1 && f.ref != "" && gone[f.ref] {
+				l.gone, l.dirty = append(l.gone, f), true
+				g := f
+				out = append(out, tableRemoved{&g, l.spec.ID})
+				continue
+			}
+			kept = append(kept, f)
+		}
+		l.files = kept
+	}
+	return out, nil
 }
 
 // merge adds what files have and the schema has not.
@@ -317184,6 +317623,7 @@ func (e *tableEdit) partition(spec *iceSpec, types []*iceType, mt *tableMatch, e
 // tableEditLeaf is a manifest while a change edits it.
 type tableEditLeaf struct {
 	row    *tableManifest // as it was; nil: a new one
+	del    bool           // of deletes
 	spec   *iceSpec
 	types  []*iceType
 	files  []tableFile // what is alive in it, once it is read
@@ -317248,10 +317688,10 @@ func icePartCompare(types []*iceType, a, b [][]byte) int { // null comes first
 	return 0
 }
 
-func (e *tableEdit) editLeaf(m *tableManifest, spec *iceSpec) (*tableEditLeaf, error) {
+func (e *tableEdit) editLeaf(m *tableManifest, spec *iceSpec, del bool) (*tableEditLeaf, error) {
 	types, err := e.m.partTypes(spec)
 	n := len(types)
-	l := &tableEditLeaf{row: m, spec: spec, types: types, lo: make([][]byte, n), hi: make([][]byte, n), null: make([]bool, n), read: m == nil, dirty: m == nil}
+	l := &tableEditLeaf{row: m, del: del, spec: spec, types: types, lo: make([][]byte, n), hi: make([][]byte, n), null: make([]bool, n), read: m == nil, dirty: m == nil}
 	if m == nil || err != nil {
 		return l, err
 	}
@@ -317295,8 +317735,9 @@ func (e *tableEdit) load(l *tableEditLeaf) error {
 	return nil
 }
 
-// commit makes the next snapshot of a branch out of its last one, the files that come, and what the change removes.
-func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) error {
+// commit makes the next snapshot of a branch out of its last one, the files that come, and what the change removes. Data files and
+// deletes are in leaves of their own, as Iceberg has it (DF242).
+func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile, dels []*tableDelSource) error {
 	x, m, v := e.x, e.m, e.v
 	b, there := m.Refs[ref]
 	if !there && ref != "main" {
@@ -317313,8 +317754,8 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 	var work []*tableEditLeaf
 	for i := range rows {
 		r := &rows[i]
-		if r.content != 0 {
-			return tableErr("snapshot %d has delete files, which are not known here", parent.ID)
+		if r.content != 0 && r.content != 1 {
+			return fmt.Errorf("%w: a manifest of content %d", errTableFile, r.content)
 		}
 		if r.live() == 0 {
 			continue // it said what an older snapshot removed
@@ -317323,7 +317764,7 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 		if spec == nil {
 			return fmt.Errorf("%w: partition specification %d", errTableFile, r.spec)
 		}
-		l, err := e.editLeaf(r, spec)
+		l, err := e.editLeaf(r, spec, r.content == 1)
 		if err != nil {
 			return err
 		}
@@ -317342,27 +317783,74 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 	if err != nil {
 		return err
 	}
-	if len(adds)+len(removed) == 0 && e.as == nil {
+	if dels, err = e.proveDeletes(work, adds, removed, dels); err != nil {
+		return err
+	}
+	if e.x.ice == nil && len(removed) > 0 { // deletes of files that went apply to nothing; those of one file go with it
+		more, err := e.dangling(work, removed)
+		if err != nil {
+			return err
+		}
+		removed = append(removed, more...)
+	}
+	if len(adds)+len(removed)+len(dels) == 0 && e.as == nil {
 		return nil
 	}
 	var in, out, inBytes, outBytes int64
+	var dIn, dOut [3]int64 // deletes by content: files, rows; bytes in [0]
+	var dInBytes, dOutBytes int64
 	parts := map[string]bool{}
 	note := func(f *tableFile, spec int, rows, size *int64) {
 		*rows, *size = *rows+f.rows, *size+f.size
 		parts[fmt.Sprintf("%d %x", spec, f.part)] = true
 	}
 	for i := range adds {
-		adds[i].snap, adds[i].seq, adds[i].fsq = id, seq, seq
+		adds[i].snap, adds[i].fsq = id, seq
+		if adds[i].seq == 0 || adds[i].seq > seq { // a writer may say that the rows are older (a rewrite that started earlier)
+			adds[i].seq = seq
+		}
 		note(&adds[i], m.DefaultSpec, &in, &inBytes)
 	}
-	for _, f := range removed {
-		note(f.file, f.spec, &out, &outBytes)
+	var delFiles []tableFile
+	nDel := [3]int64{}
+	for _, d := range dels {
+		f := &d.file
+		f.snap, f.seq, f.fsq = id, seq, seq
+		dInBytes += f.size
+		nDel[f.content]++
+		dIn[f.content] += f.rows
+		parts[fmt.Sprintf("%d %x", d.spec, f.part)] = true
+		delFiles = append(delFiles, *f)
 	}
-	if x.SameRows && (len(removed) == 0 || in != out) {
+	var outDel [3]int64
+	n := 0
+	for _, f := range removed {
+		if f.file.content != 0 {
+			outDel[f.file.content]++
+			dOut[f.file.content] += f.file.rows
+			dOutBytes += f.file.size
+			parts[fmt.Sprintf("%d %x", f.spec, f.file.part)] = true
+			continue
+		}
+		note(f.file, f.spec, &out, &outBytes)
+		removed[n] = f
+		n++
+	}
+	dataRemoved := removed[:n]
+	if x.SameRows && (len(dataRemoved) == 0 || in != out) {
 		return tableErr("same_rows: the files that go have %d rows and those that come %d", out, in)
 	}
-	if work, err = e.place(work, adds); err != nil {
+	if work, err = e.place(work, adds, m.spec(m.DefaultSpec), false); err != nil {
 		return err
+	}
+	bySpec := map[int][]tableFile{}
+	for i, d := range dels {
+		bySpec[d.spec] = append(bySpec[d.spec], delFiles[i])
+	}
+	for _, sp := range slices.Sorted(maps.Keys(bySpec)) {
+		if work, err = e.place(work, bySpec[sp], m.spec(sp), true); err != nil {
+			return err
+		}
 	}
 	if len(removed) > 0 {
 		if work, err = e.join(work); err != nil {
@@ -317392,7 +317880,7 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 	case e.as != nil:
 	case x.SameRows:
 		op = "replace"
-	case len(removed) > 0 && len(adds) > 0:
+	case len(dels) > 0 || len(removed) > 0 && len(adds) > 0:
 		op = "overwrite"
 	case len(removed) > 0:
 		op = "delete"
@@ -317410,35 +317898,54 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 	some("added-data-files", int64(len(adds)))
 	some("added-records", in)
 	some("added-files-size", inBytes)
-	some("deleted-data-files", int64(len(removed)))
+	some("deleted-data-files", int64(len(dataRemoved)))
 	some("deleted-records", out)
-	some("removed-files-size", outBytes)
+	some("added-delete-files", nDel[1]+nDel[2])
+	some("added-position-delete-files", nDel[1])
+	some("added-equality-delete-files", nDel[2])
+	some("added-position-deletes", dIn[1])
+	some("added-equality-deletes", dIn[2])
+	some("removed-delete-files", outDel[1]+outDel[2])
+	some("removed-position-delete-files", outDel[1])
+	some("removed-equality-delete-files", outDel[2])
+	some("removed-position-deletes", dOut[1])
+	some("removed-equality-deletes", dOut[2])
+	some("added-files-size", inBytes+dInBytes)
+	some("removed-files-size", outBytes+dOutBytes)
 	set("changed-partition-count", int64(len(parts)))
-	files, records, size := int64(0), int64(0), int64(0)
+	files, records, size, delFilesN := int64(0), int64(0), int64(0), int64(0)
 	for i := range list {
+		if list[i].content != 0 {
+			delFilesN += int64(list[i].live())
+			continue
+		}
 		files, records = files+int64(list[i].live()), records+list[i].rAdded+list[i].rKept
 	}
 	sized := true
+	was := func(k string) int64 { n, _ := strconv.ParseInt(parent.Summary[k], 10, 64); return n }
+	var pos, eq int64
 	if parent != nil {
 		s.Parent = &parent.ID
 		if size, err = strconv.ParseInt(parent.Summary["total-files-size"], 10, 64); err != nil {
 			sized = false
 		}
+		pos, eq = was("total-position-deletes"), was("total-equality-deletes")
 	}
 	set("total-data-files", files)
 	set("total-records", records)
-	for _, k := range []string{"total-delete-files", "total-position-deletes", "total-equality-deletes"} {
-		set(k, 0)
-	}
+	set("total-delete-files", delFilesN)
+	set("total-position-deletes", max(0, pos+dIn[1]-dOut[1]))
+	set("total-equality-deletes", max(0, eq+dIn[2]-dOut[2]))
 	if sized {
-		set("total-files-size", size+inBytes-outBytes)
+		set("total-files-size", size+inBytes+dInBytes-outBytes-dOutBytes)
 	}
 	rel, _ := strings.CutPrefix(s.List, m.Location+"/")
 	e.put(rel, tableEncodeList(list, id, b.ID, seq))
 	m.Snapshots, m.LastSeq, e.dirty = append(m.Snapshots, s), seq, true
 	e.point(ref, id, "branch")
 	r := e.res
-	r.Snapshot, r.Seq, r.Added, r.Removed, r.AddedRows, r.RemovedRows = id, seq, len(adds), len(removed), in, out
+	r.Snapshot, r.Seq, r.Added, r.Removed, r.AddedRows, r.RemovedRows = id, seq, len(adds), len(dataRemoved), in, out
+	r.DeletesAdded, r.DeletesRemoved, r.RowsDeleted = len(dels), len(removed)-len(dataRemoved), dIn[1]+dIn[2]
 	return nil
 }
 
@@ -317486,7 +317993,7 @@ func (e *tableEdit) remove(ctx context.Context, work []*tableEditLeaf) (out []ta
 	var todo []*tableManifest
 	of := map[*tableManifest]*tableEditLeaf{}
 	for _, l := range work {
-		if x.RemoveAll || len(want) > 0 || f.manifest(l.row) {
+		if x.RemoveAll || len(want) > 0 || !l.del && f.manifest(l.row) { // deletes go by name, or with all
 			of[l.row] = l
 			todo = append(todo, l.row)
 		}
@@ -317520,7 +318027,7 @@ func (e *tableEdit) remove(ctx context.Context, work []*tableEditLeaf) (out []ta
 					delete(want, rel)
 				}
 			}
-			if !goes && f != nil && f.file(&d, l.spec, false) {
+			if !goes && f != nil && !l.del && f.file(&d, l.spec, false) {
 				if goes = f.file(&d, l.spec, true); !goes {
 					partly = append(partly, d.path)
 				}
@@ -317554,13 +318061,13 @@ func (e *tableEdit) remove(ctx context.Context, work []*tableEditLeaf) (out []ta
 	return out, nil
 }
 
-// place puts new files into leaves: where their partition is, or next to it, while there is room; then into new ones.
-func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEditLeaf, error) {
+// place puts new files of one specification into leaves: where their partition is, or next to it, while there is room; then into new ones.
+// Deletes go into leaves of deletes.
+func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile, spec *iceSpec, del bool) ([]*tableEditLeaf, error) {
 	if len(adds) == 0 {
 		return work, nil
 	}
-	spec := e.m.spec(e.m.DefaultSpec)
-	fresh, err := e.editLeaf(nil, spec)
+	fresh, err := e.editLeaf(nil, spec, del)
 	if err != nil {
 		return nil, err
 	}
@@ -317572,7 +318079,7 @@ func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEdit
 	}
 	each /= int64(len(adds))
 	for _, l := range work {
-		if l.spec == spec {
+		if l.spec == spec && l.del == del {
 			sizes[l] = l.size(each)
 		}
 	}
@@ -317589,7 +318096,7 @@ func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEdit
 		var best, full, near *tableEditLeaf
 		width, fullWidth := 0, 0
 		for _, l := range work {
-			if l.spec != spec {
+			if l.spec != spec || l.del != del {
 				continue
 			}
 			if ok, wide := l.covers(part); ok {
@@ -317615,7 +318122,7 @@ func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEdit
 		best.extra += size
 		best.span(part)
 		if best == fresh && room(best) <= 0 {
-			if fresh, err = e.editLeaf(nil, spec); err != nil {
+			if fresh, err = e.editLeaf(nil, spec, del); err != nil {
 				return nil, err
 			}
 		}
@@ -317638,7 +318145,7 @@ func (e *tableEdit) join(work []*tableEditLeaf) ([]*tableEditLeaf, error) {
 		var best *tableEditLeaf // the last one before it that has room, or any
 		before := func(o *tableEditLeaf) bool { return icePartCompare(l.types, o.lo, l.lo) <= 0 }
 		for _, o := range work {
-			if o == l || o.spec != l.spec || o.read && len(o.files) == 0 || o.size(each)+mine > tableLeafBytes*3/4 {
+			if o == l || o.spec != l.spec || o.del != l.del || o.read && len(o.files) == 0 || o.size(each)+mine > tableLeafBytes*3/4 {
 				continue
 			}
 			if best == nil || before(o) && (!before(best) || icePartCompare(l.types, o.lo, best.lo) > 0) {
@@ -317695,7 +318202,7 @@ func (e *tableEdit) write(work []*tableEditLeaf, id, seq int64) (out []tableMani
 					files = append(files, f)
 				}
 			}
-			row := tableManifest{path: e.at(fmt.Sprintf("%s%d-m%d.avro", tableMeta, id, n)), spec: l.spec.ID, seq: seq, minSeq: seq, snap: id}
+			row := tableManifest{path: e.at(fmt.Sprintf("%s%d-m%d.avro", tableMeta, id, n)), spec: l.spec.ID, seq: seq, minSeq: seq, snap: id, content: map[bool]int{true: 1}[l.del]}
 			n++
 			row.count(files, l.types)
 			b := tableEncodeLeaf(files, e.schema(), l.spec, l.types)
@@ -318443,6 +318950,8 @@ type TableScan struct {
 type TablePlanStats struct {
 	Manifests     int   `json:"manifests"`
 	ManifestsRead int   `json:"manifests_read"`
+	DeleteFiles   int   `json:"delete_files,omitempty"` // that apply to the files returned
+	Deleted       int64 `json:"deletes,omitempty"`      // their rows: positions, or values
 	Files         int   `json:"files"`        // of the state
 	FilesLooked   int   `json:"files_looked"` // entries of the manifests read
 	Records       int64 `json:"records"`      // in the files returned
@@ -318462,8 +318971,21 @@ type TableDataFile struct {
 	Snapshot  int64                       `json:"snapshot_id"`         // that added it
 	Seq       int64                       `json:"sequence_number"`
 	Columns   map[string]TableColumnStats `json:"columns,omitempty"`
+	Deletes   []TableDeleteFile           `json:"deletes,omitempty"` // that apply to its rows (DF242)
 
 	entry *tableFile // for readers in the engine
+}
+
+// TableDeleteFile is a file of deletes that applies to a data file.
+type TableDeleteFile struct {
+	Path     string `json:"path"`
+	Content  string `json:"content"` // position or equality
+	Records  int64  `json:"records"`
+	Size     int64  `json:"size"`
+	Seq      int64  `json:"sequence_number"`
+	Equality []int  `json:"equality_ids,omitempty"`
+
+	entry *tableFile
 }
 
 // TableColumnStats is what the manifest says of a column. Bounds of text are cut, so that all values lie between them.
@@ -318512,14 +319034,24 @@ func (v *tableView) scan(opt TableScanOptions) (*TableScan, error) {
 		if r.live() == 0 {
 			return false
 		}
-		p.Manifests++
-		p.Files += r.live()
+		if p.Manifests++; r.content == 0 {
+			p.Files += r.live()
+		}
 		return f.manifest(r)
 	})
-	if i := slices.IndexFunc(todo, func(r *tableManifest) bool { return r.content != 0 }); i >= 0 {
-		return nil, tableErr("snapshot %d has delete files, which are not known here", snap.ID)
-	}
 	p.ManifestsRead = len(todo)
+	var dels []*tableManifest
+	todo = slices.DeleteFunc(todo, func(r *tableManifest) bool {
+		if r.content == 0 {
+			return false
+		}
+		dels = append(dels, r)
+		return true
+	})
+	ix, err := v.deleteIndex(dels, f)
+	if err != nil {
+		return nil, err
+	}
 	names := map[int]string{}
 	iceWalk(out.Schema.fields, "", func(path string, f *iceField, _ *iceType) bool { names[f.id] = path; return true })
 	err = v.leaves(todo, func(r *tableManifest, l *tableLeaf) error {
@@ -318543,6 +319075,15 @@ func (v *tableView) scan(opt TableScanOptions) (*TableScan, error) {
 			p.Records += d.rows
 			p.Bytes += d.size
 			x := TableDataFile{Path: rel, Records: d.rows, Size: d.size, Format: d.format, Spec: r.spec, Snapshot: d.snap, Seq: d.seq, entry: d}
+			for _, g := range ix.apply(r.spec, d) {
+				gr, err := v.rel(g.path)
+				if err != nil {
+					return err
+				}
+				p.DeleteFiles++
+				p.Deleted += g.rows
+				x.Deletes = append(x.Deletes, TableDeleteFile{Path: gr, Content: map[int]string{1: "position", 2: "equality"}[g.content], Records: g.rows, Size: g.size, Seq: g.seq, Equality: g.eq, entry: g})
+			}
 			for j := range spec.Fields {
 				if x.Partition == nil {
 					x.Partition = map[string]*string{}
@@ -318581,6 +319122,92 @@ func (v *tableView) scan(opt TableScanOptions) (*TableScan, error) {
 	return out, err
 }
 
+// tableDeleteIndex finds the deletes that apply to a data file (Iceberg's rules of scan planning, format version 2).
+type tableDeleteIndex struct {
+	pos, eq map[string][]*tableFile // by specification and partition, ordered by sequence number
+	global  []*tableFile            // equality deletes of an unpartitioned specification
+}
+
+func tableDeleteKey(spec int, part [][]byte) string {
+	var b []byte
+	b = binary.AppendVarint(b, int64(spec))
+	for _, v := range part {
+		if b = binary.AppendVarint(b, int64(len(v))-1); v != nil { // null: -1
+			b = append(b, v...)
+		}
+	}
+	return string(b)
+}
+
+// deleteIndex reads the manifests of deletes. f leaves out equality deletes that match no row of the plan (and so no row that it returns).
+func (v *tableView) deleteIndex(l []*tableManifest, f *tableFilter) (*tableDeleteIndex, error) {
+	ix := &tableDeleteIndex{pos: map[string][]*tableFile{}, eq: map[string][]*tableFile{}}
+	if len(l) == 0 {
+		return ix, nil
+	}
+	var mu sync.Mutex
+	err := v.leaves(l, func(r *tableManifest, leaf *tableLeaf) error {
+		sp := v.meta.spec(r.spec)
+		if sp == nil {
+			return fmt.Errorf("%w: partition specification %d", errTableFile, r.spec)
+		}
+		unpart := !slices.ContainsFunc(sp.Fields, func(p icePart) bool { return p.Transform != "void" })
+		mu.Lock()
+		defer mu.Unlock()
+		for i := range leaf.files {
+			d := &leaf.files[i]
+			switch {
+			case d.status == tableDeleted:
+			case d.content == 1:
+				k := tableDeleteKey(r.spec, d.part)
+				ix.pos[k] = append(ix.pos[k], d)
+			case d.content == 2 && f != nil && !f.file(d, sp, false):
+			case d.content == 2 && unpart:
+				ix.global = append(ix.global, d)
+			case d.content == 2:
+				k := tableDeleteKey(r.spec, d.part)
+				ix.eq[k] = append(ix.eq[k], d)
+			}
+		}
+		return nil
+	})
+	byPath := func(a, b *tableFile) int { return cmp.Or(cmp.Compare(a.seq, b.seq), strings.Compare(a.path, b.path)) }
+	for _, l := range ix.pos {
+		slices.SortFunc(l, byPath)
+	}
+	for _, l := range ix.eq {
+		slices.SortFunc(l, byPath)
+	}
+	slices.SortFunc(ix.global, byPath)
+	return ix, err
+}
+
+// apply returns the deletes of a data file: positions of it, of the same or a later sequence number, in its partition; values, of a later
+// one, in its partition or of an unpartitioned specification.
+func (ix *tableDeleteIndex) apply(spec int, d *tableFile) (out []*tableFile) {
+	k := tableDeleteKey(spec, d.part)
+	for _, g := range ix.pos[k] {
+		if g.seq < d.seq || g.ref != "" && g.ref != d.path {
+			continue
+		}
+		if lo := iceBoundOf(g.lower, tableDelPath); lo != nil && d.path < string(lo) {
+			continue
+		}
+		if hi := iceBoundOf(g.upper, tableDelPath); hi != nil && d.path > string(hi) && !strings.HasPrefix(d.path, string(hi)) {
+			continue // a bound may be cut: what begins with it can lie below what it was
+		}
+		out = append(out, g)
+	}
+	for _, l := range [][]*tableFile{ix.eq[k], ix.global} {
+		for _, g := range l {
+			if g.seq > d.seq {
+				out = append(out, g)
+			}
+		}
+	}
+	return out
+}
+
 // TableInfo is what `table show` prints.
 type TableInfo struct {
 	Table      string              `json:"table"`
@@ -318589,9 +319216,11 @@ type TableInfo struct {
 	Commitment string              `json:"commitment"`
 	Location   string              `json:"location"`
 	Metadata   string              `json:"metadata"`
-	Records    int64               `json:"records"`
+	Records    int64               `json:"records"` // of the data files, deleted rows among them
 	Files      int64               `json:"files"`
 	Bytes      int64               `json:"bytes"`
+	Deletes    int64               `json:"delete_files,omitempty"` // DF242
+	Deleted    int64               `json:"deletes,omitempty"`      // their rows: positions and values
 	Snapshot   int64               `json:"snapshot_id,omitempty"`
 	Schema     *iceSchema          `json:"schema,omitempty"`
 	Spec       *iceSpec            `json:"partition,omitempty"`
@@ -318610,6 +319239,10 @@ func (v *tableView) info(whole bool) TableInfo {
 		i.Records, _ = strconv.ParseInt(s["total-records"], 10, 64)
 		i.Files, _ = strconv.ParseInt(s["total-data-files"], 10, 64)
 		i.Bytes, _ = strconv.ParseInt(s["total-files-size"], 10, 64)
+		i.Deletes, _ = strconv.ParseInt(s["total-delete-files"], 10, 64)
+		p, _ := strconv.ParseInt(s["total-position-deletes"], 10, 64)
+		q, _ := strconv.ParseInt(s["total-equality-deletes"], 10, 64)
+		i.Deleted = p + q
 	}
 	if whole {
 		i.Schema, i.Spec, i.Properties, i.Refs, i.Snapshots = m.schema(m.CurrentSchema), m.spec(m.DefaultSpec), m.Properties, m.Refs, m.Snapshots
@@ -318697,7 +319330,15 @@ func (s *Store) TableCheck(id string, gen uint64, deep bool) (*TableCheck, error
 			continue
 		}
 		live, inSnap := int64(0), map[string]bool{}
-		records := int64(0)
+		records, dlive, dpos, deq := int64(0), int64(0), int64(0), int64(0)
+		var mu sync.Mutex
+		type delAt struct {
+			f    *tableFile
+			spec int
+			rel  string
+		}
+		var dels []delAt
+		where := map[string]string{} // data file: its specification and partition
 		var ok []*tableManifest
 		for i := range rows {
 			if name(rows[i].path, "manifest", rows[i].length) != "" {
@@ -318726,24 +319367,47 @@ func (s *Store) TableCheck(id string, gen uint64, deep bool) (*TableCheck, error
 					bad("snapshot %d: manifest %s has partitions that its list leaves out", sn.ID, r.path)
 				}
 			}
+			mu.Lock()
+			defer mu.Unlock()
 			for i := range l.files {
 				f := &l.files[i]
 				if f.status == tableDeleted {
 					continue
 				}
-				live, records = live+1, records+f.rows
+				if (f.content != 0) != (r.content != 0) {
+					bad("snapshot %d: manifest %s has data files and deletes", sn.ID, r.path)
+				}
+				switch f.content {
+				case 0:
+					live, records = live+1, records+f.rows
+					where[f.path] = tableDeleteKey(r.spec, f.part)
+				case 1:
+					dlive, dpos = dlive+1, dpos+f.rows
+				default:
+					dlive, deq = dlive+1, deq+f.rows
+				}
 				if inSnap[f.path] {
 					bad("snapshot %d has the file %s twice", sn.ID, f.path)
 				}
 				inSnap[f.path] = true
-				if files[f.path] == nil {
+				first := files[f.path] == nil
+				if first {
 					files[f.path] = f
 					c.Files++
-					if rel := name(f.path, "data file", f.size); rel != "" && deep && f.format == "PARQUET" {
-						c.Footers++
-						if err := v.footer(rel, f, spec, types); err != nil {
-							bad("data file %s: %v", rel, err)
-						}
+				}
+				what := map[bool]string{false: "data file", true: "delete file"}[f.content != 0]
+				rel := ""
+				if first || f.content == 1 {
+					rel = name(f.path, what, f.size)
+				}
+				switch {
+				case rel == "" || !deep || f.format != "PARQUET":
+				case f.content != 0:
+					dels = append(dels, delAt{f, r.spec, rel})
+				case first:
+					c.Footers++
+					if err := v.footer(rel, f, spec, types); err != nil {
+						bad("data file %s: %v", rel, err)
 					}
 				}
 			}
@@ -318752,9 +319416,28 @@ func (s *Store) TableCheck(id string, gen uint64, deep bool) (*TableCheck, error
 			bad("snapshot %d: %v", sn.ID, err)
 			continue
 		}
-		for k, n := range map[string]int64{"total-data-files": live, "total-records": records} {
+		for k, n := range map[string]int64{"total-data-files": live, "total-records": records, "total-delete-files": dlive, "total-position-deletes": dpos, "total-equality-deletes": deq} {
 			if x := sn.Summary[k]; x != "" && x != strconv.FormatInt(n, 10) {
 				bad("snapshot %d: %s is %d, not %s", sn.ID, k, n, x)
+			}
+		}
+		for _, d := range dels { // what a delete file says, against the data files of the snapshot
+			if d.f.content == 2 || files[d.f.path] == d.f {
+				c.Footers++
+			}
+			paths, err := v.deleteFooter(d.rel, d.f)
+			if err != nil {
+				bad("delete file %s: %v", d.rel, err)
+				continue
+			}
+			k := tableDeleteKey(d.spec, d.f.part)
+			for _, p := range paths {
+				switch at, ok := where[p]; {
+				case !ok:
+					bad("snapshot %d: delete file %s names %s, which is no data file of it", sn.ID, d.rel, p)
+				case at != k:
+					bad("snapshot %d: delete file %s names %s, which is in another partition", sn.ID, d.rel, p)
+				}
 			}
 		}
 	}
@@ -318765,6 +319448,59 @@ func (s *Store) TableCheck(id string, gen uint64, deep bool) (*TableCheck, error
 	}
 	slices.Sort(c.Unused)
 	return c, nil
+}
+
+// deleteFooter reads a delete file: its rows, its columns, and of positions the data files it names, which lie between its bounds.
+func (v *tableView) deleteFooter(rel string, f *tableFile) ([]string, error) {
+	h, err := v.rd.Open(rel)
+	if err != nil {
+		return nil, err
+	}
+	read := func(off, n int64) ([]byte, error) {
+		b := make([]byte, n)
+		if k, err := h.ReadAt(b, off); k < len(b) {
+			return nil, cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		return b, nil
+	}
+	p, err := pqRead(h.Info.Size, read)
+	if err != nil {
+		return nil, err
+	}
+	if p.rows != f.rows {
+		return nil, fmt.Errorf("it has %d rows, not %d", p.rows, f.rows)
+	}
+	if f.content == 2 {
+		for _, id := range f.eq {
+			if !slices.ContainsFunc(p.columns, func(c *icePQColumn) bool { return c.id == id }) {
+				return nil, fmt.Errorf("it has no column of field %d", id)
+			}
+		}
+		return nil, nil
+	}
+	if h.Info.Size > tableMaxDelete {
+		return nil, fmt.Errorf("%d bytes; at most %d are read", h.Info.Size, tableMaxDelete)
+	}
+	b, err := read(0, h.Info.Size)
+	if err != nil {
+		return nil, err
+	}
+	var paths []string
+	if _, err := pqMapText(b, "file_path", func(p string) (string, error) { return p, nil }, func(p string) error {
+		if len(paths) == 0 || paths[len(paths)-1] != p {
+			paths = append(paths, p)
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	lo, hi := iceBoundOf(f.lower, tableDelPath), iceBoundOf(f.upper, tableDelPath)
+	for _, x := range paths {
+		if f.ref != "" && x != f.ref || lo != nil && x < string(lo) || hi != nil && x > string(hi) && !strings.HasPrefix(x, string(hi)) {
+			return nil, fmt.Errorf("it names %s, which its entry leaves out", x)
+		}
+	}
+	return paths, nil
 }
 
 // footer reads a data file's own account of itself and compares.
@@ -319622,6 +320358,7 @@ type iceSnap struct {
 	add    []TableAdd
 	src    []tableSource
 	remove []string
+	dels   []*tableDelSource
 }
 
 func iceErr(format string, a ...any) error { return tableErr("catalog: "+format, a...) }
@@ -319963,26 +320700,29 @@ func (s *Store) iceChange(ctx context.Context, id, stage string, require []iceRe
 		if err != nil {
 			return x, nil, err
 		}
-		files := func(l, other []tableManifest) (map[string]*tableFile, error) {
+		type entry struct {
+			f    *tableFile
+			spec int
+		}
+		files := func(l, other []tableManifest) (map[string]entry, error) {
 			had := map[string]bool{}
 			for k := range other {
 				had[other[k].path] = true
 			}
-			out := map[string]*tableFile{}
+			out := map[string]entry{}
 			err := w.leaves(tablePointers(l, func(r *tableManifest) bool { return !had[r.path] }), func(r *tableManifest, leaf *tableLeaf) error {
 				for k := range leaf.files {
-					if f := &leaf.files[k]; f.status != tableDeleted {
-						if out[f.path] = f; f.status == tableAdded && r.spec != spec.ID && !slices.EqualFunc(w.meta.spec(r.spec).Fields, spec.Fields, func(a, b icePart) bool { return a.Source == b.Source && a.Transform == b.Transform }) {
-							return iceErr("%s is of the partition specification %d, not of the present one", f.path, r.spec)
-						}
+					f := &leaf.files[k]
+					if f.status == tableDeleted {
+						continue
+					}
+					if out[f.path] = (entry{f, r.spec}); f.content == 0 && f.status == tableAdded && r.spec != spec.ID && !slices.EqualFunc(w.meta.spec(r.spec).Fields, spec.Fields, func(a, b icePart) bool { return a.Source == b.Source && a.Transform == b.Transform }) {
+						return iceErr("%s is of the partition specification %d, not of the present one", f.path, r.spec)
 					}
 				}
 				return nil
 			})
 			return out, err
-		}
-		if k := slices.IndexFunc(after, func(r tableManifest) bool { return r.content != 0 && r.live() > 0 }); k >= 0 {
-			return x, nil, iceErr("delete files are not known here; let the writer write the files anew (copy-on-write)")
 		}
 		old, err := files(before, after)
 		if err != nil {
@@ -319993,7 +320733,7 @@ func (s *Store) iceChange(ctx context.Context, id, stage string, require []iceRe
 			return x, nil, err
 		}
 		for p := range old {
-			if new[p] == nil {
+			if new[p].f == nil {
 				rel, err := v.rel(p)
 				if err != nil {
 					if rel = adopted[p]; rel == "" {
@@ -320004,9 +320744,10 @@ func (s *Store) iceChange(ctx context.Context, id, stage string, require []iceRe
 			}
 		}
 		slices.Sort(n.remove)
+		var dels []TableAddDelete
 		for _, p := range slices.Sorted(maps.Keys(new)) {
-			f := new[p]
-			if old[p] != nil {
+			f, sid := new[p].f, new[p].spec
+			if old[p].f != nil {
 				continue
 			}
 			if !strings.HasPrefix(p, stage+"/") {
@@ -320022,7 +320763,14 @@ func (s *Store) iceChange(ctx context.Context, id, stage string, require []iceRe
 			if !seen[p] {
 				seen[p], staged = true, append(staged, ComposeSource{Bucket: b, Key: k})
 			}
+			if f.content != 0 {
+				dels = append(dels, TableAddDelete{From: ComposeSource{Bucket: b, Key: k}, cat: true, content: f.content, eq: f.eq, spec: sid, part: f.part, rows: f.rows, size: f.size})
+				continue
+			}
 			a := TableAdd{From: ComposeSource{Bucket: b, Key: k}, Trust: true, part: f.part, rows: f.rows, size: f.size}
+			if !f.inherit && f.seq > 0 { // rows older than the snapshot, as a rewrite that began before other changes says
+				a.seq = f.seq
+			}
 			n.add = append(n.add, a)
 		}
 		one := TableChange{Add: n.add}
@@ -320035,6 +320783,35 @@ func (s *Store) iceChange(ctx context.Context, id, stage string, require []iceRe
 			}
 			q := &n.src[k]
 			adopted["s3://"+q.from.Bucket+"/"+q.from.Key] = "data/" + spec.dirOf(w.meta, q.add.part) + q.name
+		}
+		if n.dels, err = s.tableDelSources(ctx, &one, dels); err != nil {
+			return x, nil, err
+		}
+		for _, d := range n.dels { // positions of files that come with the commit: under the names they get
+			if !slices.ContainsFunc(d.paths, func(p string) bool { return adopted[p] != "" }) {
+				continue
+			}
+			move := func(p string) string {
+				if rel := adopted[p]; rel != "" {
+					return tableLocation(id) + "/" + rel
+				}
+				return p
+			}
+			var names []string
+			last := ""
+			if d.body, err = pqMapText(d.body, "file_path", func(p string) (string, error) { return move(p), nil }, func(p string) error {
+				if p < last {
+					return iceErr("the position deletes of %s would not be in order under the names of the files", d.src.from.Key)
+				}
+				if p != last || len(names) == 0 {
+					names = append(names, p)
+				}
+				last = p
+				return nil
+			}); err != nil {
+				return x, nil, err
+			}
+			d.paths, d.moved = names, true
 		}
 		before, at = after, n.snap.ID
 	}
@@ -320267,6 +321044,9 @@ func (s *Store) iceberg(ctx context.Context, method, path, rawQuery string, body
 		return loaded(res.Table)
 	case len(rest) == 3:
 		n, err := name(rest[0], rest[2])
+		if err != nil && (method == "GET" || method == "HEAD") { // there is none: so engines look for a table's metadata tables (DF242)
+			return 0, nil, fmt.Errorf("%w: %v", errNoSuchTable, err)
+		}
 		if err != nil {
 			return 0, nil, err
 		}
