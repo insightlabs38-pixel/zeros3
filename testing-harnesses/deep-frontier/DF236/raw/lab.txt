@@ -1,0 +1,22 @@
+=== RUN   TestDF236Lab
+    zeros3_df236_lab_test.go:292: == repo: 60 generations, 97803890 bytes of values put, 6743 records at the end
+    zeros3_df236_lab_test.go:293: arm             disk   disk-last      load  rest-med  rest-max  grew-med   grew-sum  get-head  scan-1000
+    zeros3_df236_lab_test.go:372: rec         98258838    42409255     387ms   2.012ms      53ms      9077     721031      90µs   90.638ms
+    zeros3_df236_lab_test.go:372: rec2        98258838    42409255     339ms   1.787ms     135ms      9077     721031     147µs   94.835ms
+    zeros3_df236_lab_test.go:372: obj        102992654    60725471    3.169s  17.166ms      30ms     15857    1079657     168µs  155.998ms
+    zeros3_df236_lab_test.go:372: file       106502869    57697897     537ms 231.025ms     559ms    145340    9232262        0s         0s
+    zeros3_df236_lab_test.go:412: rec export: 61 generations, 98080845 bytes (626 nodes 1724433 B, 5515 chunks 96113770 B) in 316ms; import 306ms; last 10 generations: 250023 bytes (33 nodes 48592 B, 40 chunks 196002 B)
+    zeros3_df236_lab_test.go:423: rec diff: last two generations 1 changes, 6 nodes read, 117µs; the load and the last 92 changes, 18 nodes read, 0s
+    zeros3_df236_lab_test.go:292: == orders: 28 generations, 13814959 bytes of values put, 55000 records at the end
+    zeros3_df236_lab_test.go:293: arm             disk   disk-last      load  rest-med  rest-max  grew-med   grew-sum  get-head  scan-1000
+    zeros3_df236_lab_test.go:372: rec         29798307    30191037     121ms   5.627ms      84ms    172998   21295471      10µs      492µs
+    zeros3_df236_lab_test.go:372: rec2        29798307    30191037     116ms   5.427ms      72ms    172998   21295471      10µs      709µs
+    zeros3_df236_lab_test.go:372: obj         89397666    50801830   11.418s 132.084ms    4.619s    119273   52581337     106µs   97.958ms
+    zeros3_df236_lab_test.go:372: file        64575765     7391213      64ms  67.931ms     136ms   1790466   55709493        0s         0s
+    zeros3_df236_lab_test.go:372: rec-2k      28440873    29192871     107ms   7.792ms     106ms    106364   19757098       5µs      744µs
+    zeros3_df236_lab_test.go:372: rec-16k     35651554     2906417      85ms    6.02ms      60ms    455962   27132348       3µs      398µs
+    zeros3_df236_lab_test.go:412: rec export: 31 generations, 29955490 bytes (7673 nodes 29663694 B, 0 chunks 0 B) in 326ms; import 187ms; last 10 generations: 1720391 bytes (333 nodes 1705342 B, 0 chunks 0 B)
+    zeros3_df236_lab_test.go:423: rec diff: last two generations 20 changes, 71 nodes read, 1.15ms; the load and the last 45319 changes, 3418 nodes read, 69ms
+--- PASS: TestDF236Lab (141.11s)
+PASS
+ok  	zeros3	141.137s

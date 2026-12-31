@@ -10,8 +10,10 @@ import (
 	"math/rand/v2"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -633,4 +635,264 @@ func TestDF236RecordsServer(t *testing.T) {
 	}
 	call("DELETE", "delete", "id="+id, nil, 200)
 	call("GET", "show", "id="+id, nil, 404)
+}
+
+// Batches, forks, retention and readers go on while online maintenance collects and repacks: every head reads back as its
+// writer's model, the live graph's usages match the full walk, and verify is clean after the last pass.
+func TestDF236RecordsOnline(t *testing.T) {
+	df49Verify(t)
+	s := b4OpenMaint(t, t.TempDir())
+	defer s.Close()
+	const writers, steps = 3, 25
+	ids := make([]string, writers)
+	models := make([]df236Model, writers)
+	for i := range ids {
+		r, err := s.RecordsCreate("")
+		mustOK(t, err)
+		ids[i], models[i] = r.ID, df236Model{}
+	}
+	fail := make(chan error, 2*writers+2)
+	stop := make(chan struct{})
+	var bg, ws sync.WaitGroup
+	for w := range writers {
+		ws.Go(func() {
+			r := rand.New(rand.NewPCG(uint64(w), 9))
+			for step := range steps {
+				var b RecordBatch
+				seen := map[string]bool{}
+				for range 1 + r.IntN(30) {
+					k := df236Key(r, 400)
+					if seen[k] {
+						continue
+					}
+					seen[k] = true
+					if _, had := models[w][k]; had && r.IntN(3) == 0 {
+						b.Ops = append(b.Ops, RecordOp{Op: "delete", Key: k})
+					} else {
+						b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: df236Value(r, w*1000+step)})
+					}
+				}
+				if _, err := s.RecordsCommit(ids[w], &b); err != nil {
+					fail <- err
+					return
+				}
+				for _, o := range b.Ops {
+					if o.Op == "put" {
+						models[w][o.Key] = o.Value
+					} else {
+						delete(models[w], o.Key)
+					}
+				}
+				if step%5 == 4 {
+					f, err := s.RecordsFork(ids[w], 0, "")
+					if err == nil {
+						err = s.RecordsDelete(f.ID)
+					}
+					if _, rerr := s.RecordsRetain(ids[w], 2); err != nil || rerr != nil {
+						fail <- errors.Join(err, rerr)
+						return
+					}
+				}
+			}
+		})
+	}
+	bg.Go(func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			if rep, err := s.maintainOnline(t.Context(), b4Opts()); err != nil && !errors.Is(err, errMaintWait) {
+				fail <- fmt.Errorf("%w %+v", err, rep.Issues)
+				return
+			}
+			s.purgeReadCaches()
+		}
+	})
+	bg.Go(func() {
+		r := rand.New(rand.NewPCG(7, 7))
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			rd, err := s.RecordsOpen(ids[r.IntN(writers)], 0)
+			if err != nil {
+				fail <- err
+				return
+			}
+			_, err = rd.Scan(RecordsScan{Values: true, Limit: 50}, func(Record) error { return nil })
+			rd.Close()
+			if err != nil {
+				fail <- err
+				return
+			}
+		}
+	})
+	ws.Wait()
+	close(stop)
+	bg.Wait()
+	close(fail)
+	for err := range fail {
+		t.Fatal(err)
+	}
+	for range 2 {
+		_, err := s.maintainOnline(t.Context(), b4Opts())
+		mustOK(t, err)
+	}
+	s.purgeReadCaches()
+	for i := range ids {
+		df236Check(t, s, ids[i], 0, models[i])
+	}
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() || v.UnreachableChunks != 0 || v.RecordsRootCount != 2*writers {
+		t.Fatalf("verify: %d roots, %d unreachable, %+v", v.RecordsRootCount, v.UnreachableChunks, v.Issues)
+	}
+}
+
+// A batch cut off before its root has its name leaves the head before it, after a reopen, and what it stored is collected.
+func TestDF236RecordsCrash(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	root, err := s.RecordsCreate("")
+	mustOK(t, err)
+	id := root.ID
+	m := df236Model{}
+	r := rand.New(rand.NewPCG(5, 5))
+	b := RecordBatch{}
+	for i := range 200 {
+		k, v := fmt.Sprintf("k%04d", i), df236Value(r, i)
+		m[k] = v
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: v})
+	}
+	_, err = s.RecordsCommit(id, &b)
+	mustOK(t, err)
+	cut := errors.New("cut off")
+	func() {
+		defer func() {
+			if x := recover(); x != cut {
+				t.Fatalf("recovered %v", x)
+			}
+		}()
+		withTestHook(t, func(p string) {
+			if p == hookVolumeRootStaged {
+				panic(cut)
+			}
+		})
+		s.RecordsCommit(id, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "lost", Value: bytes.Repeat([]byte("L"), 300<<10)}, {Op: "delete", Key: "k0001"}}})
+	}()
+	testHook = nil
+	s.Close()
+	_, err = gcCollect(dir, true)
+	mustOK(t, err)
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	if gens, _ := s.RecordsGenerations(id); !slices.Equal(gens, []uint64{1, 2}) {
+		t.Fatalf("generations after the cut: %v", gens)
+	}
+	df236Check(t, s, id, 0, m)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() || v.UnreachableChunks != 0 {
+		t.Fatalf("verify: %d unreachable, %+v", v.UnreachableChunks, v.Issues)
+	}
+	res, err := s.RecordsCommit(id, &RecordBatch{Expect: 2, Ops: []RecordOp{{Op: "put", Key: "after", Value: []byte("x")}}})
+	mustOK(t, err)
+	if res.Root.Gen != 3 {
+		t.Fatalf("the next batch: %+v", res.Root)
+	}
+}
+
+// The metadata kept beside a store (DF201) covers the roots of collections: a root damaged or gone comes back byte for byte.
+func TestDF236RecordsMend(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "S")
+	s, err := OpenStore(root)
+	mustOK(t, err)
+	c, err := s.RecordsCreate("")
+	mustOK(t, err)
+	m := df236Model{}
+	r := rand.New(rand.NewPCG(1, 201))
+	for step := range 3 {
+		var b RecordBatch
+		for i := range 40 {
+			k, v := fmt.Sprintf("s%d/%02d", step, i), df236Value(r, step*40+i)
+			m[k] = v
+			b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: v})
+		}
+		_, err := s.RecordsCommit(c.ID, &b)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	mustOK(t, protectInit(root, protInitOptions{M: 2, SegmentCopies: true}))
+	if rep := df156Sync(t, root); rep.Meta == nil || !rep.Meta.Published || len(rep.Bad) > 0 {
+		t.Fatalf("no generation beside the store: %+v", rep)
+	}
+	if why, _ := protMetaClass(recordsDir + "/" + c.ID + "/0000000000000002" + recRootExt); why != "" {
+		t.Fatalf("a root of a collection is %q to the metadata's protection", why)
+	}
+	for _, g := range []uint64{2, 4} {
+		p := filepath.Join(root, recordsDir, c.ID, fmt.Sprintf("%016x%s", g, recRootExt))
+		want := df141Read(t, p)
+		for _, bad := range [][]byte{slices.Concat(want[:40], []byte{^want[40]}, want[41:]), want[:30]} {
+			mustOK(t, os.WriteFile(p, bad, 0o644))
+			rep, err := mendStore(root, nil, mendOptions{apply: true})
+			mustOK(t, err)
+			if got := df141Read(t, p); !bytes.Equal(got, want) || len(rep.Unrepaired) > 0 {
+				t.Fatalf("generation %d: not the same root again: %+v", g, rep)
+			}
+		}
+	}
+	s, err = OpenStore(root)
+	mustOK(t, err)
+	defer s.Close()
+	df236Check(t, s, c.ID, 0, m)
+}
+
+// The decoders of roots, records and export files refuse what they cannot take and never panic; what they take is canonical.
+func FuzzDF236Decode(f *testing.F) {
+	s, err := OpenStore(f.TempDir())
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Cleanup(func() { s.Close() })
+	root, err := s.RecordsCreate("seed")
+	if err != nil {
+		f.Fatal(err)
+	}
+	b := RecordBatch{Ops: []RecordOp{{Op: "put", Key: "a", Value: []byte("1")}, {Op: "put", Key: "big", Value: bytes.Repeat([]byte("v"), 70<<10)}}}
+	for i := range 300 {
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: fmt.Sprintf("k%03d", i), Value: bytes.Repeat([]byte{byte(i)}, i%40)})
+	}
+	res, err := s.RecordsCommit(root.ID, &b)
+	if err != nil {
+		f.Fatal(err)
+	}
+	var exp bytes.Buffer
+	if _, err := s.RecordsExport(&exp, root.ID, 0, 0); err != nil {
+		f.Fatal(err)
+	}
+	node, _ := s.volLoad(res.Root.tree, nil)
+	f.Add(res.Root.raw)
+	f.Add(node)
+	f.Add(exp.Bytes()[:min(exp.Len(), 4096)])
+	f.Add(append([]byte{recFormChunked}, bytes.Repeat([]byte{1}, 80)...))
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if r, err := parseRecordsRoot(data); err == nil && !bytes.Equal(r.raw, data) {
+			t.Fatal("a root taken is not its canonical form")
+		}
+		if v, err := recDecode(data); err == nil && !bytes.Equal(v.encode(), data) {
+			t.Fatal("a value taken is not its canonical form")
+		}
+		if len(data) > 4 {
+			if n, err := recMap.parse(data, data[4]); err == nil && !bytes.Equal(n.encode(), data) {
+				t.Fatal("a node taken is not its canonical form")
+			}
+		}
+		s.RecordsImport(bytes.NewReader(data), false)
+	})
 }

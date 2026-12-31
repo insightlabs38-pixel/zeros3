@@ -109538,6 +109538,9 @@ func printVerifyHuman(w io.Writer, r VerifyResult) {
 	if r.FileTreeRootCount > 0 {
 		fmt.Fprintf(w, "file trees       %d generations | %d map nodes (volumes' included)\n", r.FileTreeRootCount, r.VolumeNodesChecked)
 	}
+	if r.RecordsRootCount > 0 {
+		fmt.Fprintf(w, "record colls.    %d generations\n", r.RecordsRootCount)
+	}
 	fmt.Fprintf(w, "manifests        %d checked\n", r.ManifestsChecked)
 	fmt.Fprintf(w, "chunks           %d checked\n", r.ChunksChecked)
 	if r.PacksChecked > 0 {
@@ -111607,6 +111610,9 @@ func printGCHuman(w io.Writer, r GCResult) {
 	}
 	if r.FileTreeRootCount > 0 {
 		fmt.Fprintf(w, "file trees       %d generations\n", r.FileTreeRootCount)
+	}
+	if r.RecordsRootCount > 0 {
+		fmt.Fprintf(w, "record colls.    %d generations\n", r.RecordsRootCount)
 	}
 	fmt.Fprintf(w, "live set         ok=%v\n", r.LiveSetOK)
 	fmt.Fprintf(w, "chunks           %d scanned | %d reachable | %d unreachable\n", r.ChunksScanned, r.ChunksReachable, r.ChunksUnreachable)
@@ -193324,7 +193330,7 @@ func protectRepairGone(root string, o protRepairOptions, rep *protRepairReport) 
 	}
 	n, err := drop(func(rel string) bool {
 		top, _, _ := strings.Cut(rel, "/")
-		if top != "snapshots" && top != volumesDir && top != fileTreesDir {
+		if top != "snapshots" && top != volumesDir && top != fileTreesDir && top != recordsDir {
 			return false
 		}
 		rep.Mend.Unrepaired = append(rep.Mend.Unrepaired, rel+": what it names is not all there: not put back")
@@ -193803,7 +193809,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 	base := rel[strings.LastIndexByte(rel, '/')+1:]
 	switch top {
 	case "FORMAT.json", tierPolicyFileName, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
-		segDirName, "bodies", "representations", fileTreesDir, "tiers", "packs", remoteConfigName, remoteManagedName:
+		segDirName, "bodies", "representations", fileTreesDir, recordsDir, "tiers", "packs", remoteConfigName, remoteManagedName:
 		if (top == "packs" || top == "tiers" && strings.Contains(rel, "/packs/")) && base != "packs" {
 			if strings.HasSuffix(base, remoteSidecarSuffix) || strings.HasSuffix(base, remoteRetiredSuffix) {
 				return "", true // what names an offloaded body (DF233); its stub is judged by its magic (protCapture.walk)
@@ -195128,7 +195134,7 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 	for at, try := len(c.ents), 1; cut == nil; try++ {
 		c.ents = c.ents[:at]
 		installs := s.vols.txns.installs.Load()
-		for _, dir := range []string{volumesDir, fileTreesDir} {
+		for _, dir := range []string{volumesDir, fileTreesDir, recordsDir} {
 			if err := c.roots(dir); err != nil {
 				return nil, err
 			}
@@ -196476,6 +196482,13 @@ func mendJudgeAt(root, rel string, r io.ReaderAt, size, need int64) error {
 			}
 		}
 		return named(rel == fmt.Sprintf("%s/%s/%016x%s", top, id, gen, ext), err)
+	case top == recordsDir && ext == recRootExt:
+		b, err := whole(recRootFixed + recMaxNote)
+		if err != nil {
+			return err
+		}
+		r, err := parseRecordsRoot(b)
+		return named(err == nil && rel == fmt.Sprintf("%s/%s/%016x%s", top, r.ID, r.Gen, ext), err)
 	case top == volumesDir && ext == volLogExt:
 		b, err := whole(1 << 32)
 		if err != nil {
@@ -197258,7 +197271,7 @@ func (m *mender) absent(e *protMetaEnt) error {
 	case "snapshots", tierPolicyFileName:
 		m.rep.list(&m.rep.Absent, e.path)
 		put = m.opt.missing
-	case volumesDir, fileTreesDir:
+	case volumesDir, fileTreesDir, recordsDir:
 		if !m.newest(e.path) {
 			return nil // retired by a newer generation, or by its retention
 		}

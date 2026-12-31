@@ -1,0 +1,28 @@
+=== RUN   TestDF236RecordsModel
+--- PASS: TestDF236RecordsModel (1.14s)
+=== RUN   TestDF236RecordsBatchConditions
+--- PASS: TestDF236RecordsBatchConditions (0.02s)
+=== RUN   TestDF236RecordsLifecycle
+--- PASS: TestDF236RecordsLifecycle (0.20s)
+=== RUN   TestDF236RecordsExport
+--- PASS: TestDF236RecordsExport (1.28s)
+=== RUN   TestDF236RecordsServer
+--- PASS: TestDF236RecordsServer (0.03s)
+=== RUN   TestDF236RecordsOnline
+    zeros3_df49_test.go:58: pack usages: 13 incremental, verified against the full walk
+--- PASS: TestDF236RecordsOnline (9.92s)
+=== RUN   TestDF236RecordsCrash
+--- PASS: TestDF236RecordsCrash (0.08s)
+=== RUN   TestDF236RecordsMend
+--- PASS: TestDF236RecordsMend (0.10s)
+=== RUN   FuzzDF236Decode
+=== RUN   FuzzDF236Decode/seed#0
+=== RUN   FuzzDF236Decode/seed#1
+=== RUN   FuzzDF236Decode/seed#2
+=== RUN   FuzzDF236Decode/seed#3
+--- PASS: FuzzDF236Decode (0.01s)
+    --- PASS: FuzzDF236Decode/seed#0 (0.00s)
+    --- PASS: FuzzDF236Decode/seed#1 (0.00s)
+    --- PASS: FuzzDF236Decode/seed#2 (0.00s)
+    --- PASS: FuzzDF236Decode/seed#3 (0.00s)
+PASS

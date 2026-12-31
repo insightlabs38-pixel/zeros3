@@ -3081,6 +3081,40 @@ zeros3 stream state get -from 2026-12-01T10:00:00Z -to 2026-12-01T11:00:00Z per-
   entry. A state does not pin the stream: if retention drops bytes it has not read, `build` refuses, and `-skip-gap` goes on and counts them.
 - One builder at a time; a second one fails with a conflict and leaves nothing. Builds may run while the stream is appended to.
 
+## Record collections: ordered keys and values with history
+
+A record collection keeps what an application would keep in an embedded key/value store (`zeros3 records`, DF236): keys of 1 to
+4096 bytes in byte order, values of 0 to 16 MiB, both kept exactly. Every batch is a generation, and every retained generation can be
+read, compared and exported:
+
+```bash
+zeros3 records create -note "orders"                                  # prints the collection and its ID
+zeros3 records put ID order/0001 '{"status":"paid"}' -if absent
+zeros3 records batch ID ops.jsonl -expect 7                           # {"op":"put","key":"k","value":"v"}, delete, check
+zeros3 records get ID order/0001 -gen 3                               # the value as it was at generation 3
+zeros3 records scan ID -prefix order/ -limit 100 [-after KEY] [-reverse] [-values]
+zeros3 records diff ID -gen 3 -to 7                                   # puts, changes and deletes, by key
+zeros3 records fork ID -gen 3 ; zeros3 records retain ID -keep 30 ; zeros3 records drop ID [-gen N]
+zeros3 records export ID -out f.zrx [-base N] ; zeros3 records import f.zrx [-as-new]
+```
+
+- **Batches.** A batch is all of one new generation or nothing: at most 131072 operations and 256 MiB of keys and values, each key
+  once. `-if absent|present`, `-if-sha256` and `check` operations are read at the head under the collection's lock; one that fails
+  writes nothing (HTTP 412 with the operation). `-expect N` refuses any other head (409). Acknowledged means the generation is named
+  and its directory synced. One batch at a time per collection.
+- **Reads** take any retained generation (`-gen`, 0: the head) and hold it against deletion while they read. A scan gives at most
+  65536 records; its last line `{"next":...}` is the `-after` of the next one.
+- **Contents.** `show` prints `contents`, a digest of the records alone: equal records have it equal, in any collection or store,
+  whatever their history; `commitment` also covers lineage and note. A diff reads only the nodes in which two generations differ.
+- **Storage.** Records share nodes between generations and forks; a value over 1 KiB is cut as an object is, so it shares chunks with
+  objects of the same bytes. A sparse batch rewrites the nodes on the paths it touches (a few KiB per key); dense batches cost about
+  what they change. Collection, verify, usage, handoff and metadata protection count collections as they count file trees.
+- **Export.** A file holds generations with each node and chunk once and checks itself; `-base N` holds only what came after N, and
+  imports onto a store whose head is that same generation. `-as-new` makes a new collection that names where it came from.
+- Not yet: owners' endpoints, captures, archives and transactions over several roots do not take collections; export them instead.
+- The first collection marks the store with `records`, which older builds refuse. HTTP: `/_zeros3/v1/records/` (list, create, show,
+  get, scan, batch, diff, fork, retain, delete, export, import).
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.
