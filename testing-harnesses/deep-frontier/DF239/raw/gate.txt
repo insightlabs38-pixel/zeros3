@@ -8,3 +8,17 @@ format, go vet, toc_check (Source map 139, Test map 40) passed; t1run normal -fa
   own slice serves the file tree API there for the owner's trees (the supplementary item); the fixture predates it. Passes on the pin b811b52a.
   Correction: the fixture now expects 200 and an empty list for an owner without trees; that sync is not announced there is still asserted.
   TestDF197* then: ok (4.3 s). The candidate changed (a test file only), so fast runs again on the corrected candidate below.
+
+## scripts/validate.sh fast on candidate 50c87e6ebd069f6a848cfff0c335636cb5ea4cc6 (the correction above, test file only): PASS (exit 0, 194 s)
+format, go vet, toc_check (Source map 139, Test map 40), t1run normal -fast:
+  t1run: 309 of 3346 selected tests have no recorded cost (9.2%, below the 10% limit)
+  t1run normal (subset, non-strict): 3346 selected of 3958, 3346 fresh, 0 reused: 3054 pass, 292 skip; 0 unexpected skips, 0 failing; build 3.6s wall 189.8s run=20261231T213754Z-0c3965170769
+
+## scripts/validate.sh authority, once, after fast, same candidate 50c87e6e: PASS (exit 0, 974 s)
+  t1run authority (subset, strict): 3833 selected of 3958, 3833 fresh, 0 reused: 3551 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.7s wall 921.2s (peak rss 4857 MiB) run=20261231T214118Z-5f26db45c065
+  t1run normal (subset, strict): 125 selected of 3958, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; wall 52.3s run=20261231T215639Z-dd3d37becf5b
+  retired lane first (ZEROS3_G1_RETIRE_ALL, strict), then the native lane; 76 native results reused from fast under their full identity.
+
+Qualifying runs: fast and authority clean on 50c87e6e. The fast run on d33243ae failed (above) and is not counted as clean. Skips are those of the
+skip policy. Not run: race and other stages (not required by the gate policy; a targeted race is in tests.txt). The publication commit changes
+only DF239's records (this file, README, STATE).

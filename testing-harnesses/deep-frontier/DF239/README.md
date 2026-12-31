@@ -36,7 +36,10 @@ bases kept by retention). Pin research/next b811b52a (DF232-DF235). Host 4 vCPU,
   oracle over the directories (1 conflict, zeros3.go); beside import 0.07-0.10 s, plan 3 ms, apply 4 ms against restoring three
   directories 0.79 s before any comparison; the pin refuses the import. An identical re-put of an object counts as an attribute change,
   and beside a content change as a conflict (the lab now puts changed objects only, as a sync does).
-- defects.txt: own slice 8 of 8; integration slice 10 of 10 (after one gap closed). tests.txt: targeted lanes, race, costs, gates.
+- defects.txt: own slice 8 of 8; integration slice 10 of 10 (after one gap closed). tests.txt: targeted lanes, race, costs.
+- gate.txt: fast on d33243ae FAILED (TestDF197Lifecycle expected no tree API below an owner's prefix, which this slice serves; fixture
+  corrected, pin passes). On the corrected candidate 50c87e6e: **fast PASS** (3054 pass, 292 skip, 0 failing, 194 s; 309 of 3346 without a
+  cost) then **authority PASS** (retired 3551 pass, native 114 pass, 0 failing, 974 s). Source map, producer sums and 29 costs regenerated.
 
 ## Limits
 Collections in archives and in transactions over several roots; workspaces, revert and transfer of series with collections; workspace

@@ -1,7 +1,8 @@
 # DF239 state
 
-- Status: ACTIVE (resumed 2026-12-31T20:1xZ by the new DF239 integrator session from the handoff commit aac1bbc8; same token). Integrator/publisher of DF236-DF239 (DF236, DF237, DF238 contributors); sole gate owner.
-- Owner token: df239-45e786b6162e. Lease claimed 2026-12-27T16:29:49Z, expires 2027-01-01T01:20:00Z (renewed 2026-12-31T21:20:00Z).
+- Status: COMPLETE. DF236_COMPLETE DF237_COMPLETE DF238_COMPLETE DF239_COMPLETE DF236_DF237_DF238_DF239_INTEGRATED. Integrator/publisher of
+  DF236-DF239; sole gate owner. Published to research/next by fast-forward. Report: README.md.
+- Owner token: df239-45e786b6162e. Lease claimed 2026-12-27T16:29:49Z, RELEASED at publication 2026-12-31; renewal stopped.
 - Baseline pin: research/next b811b52aa4a26b1c205571c9ff08f15621f937ce (DF232_COMPLETE DF233_COMPLETE DF234_COMPLETE DF235_COMPLETE
   DF232_DF233_DF234_DF235_INTEGRATED, all leases released; FF from 7db1c913). Tested source 7151b02b, engine blob
   1baf52ab. Gates there (DF235 raw/gate.txt): fast PASS 569 s, then authority PASS 2325 s.
@@ -28,7 +29,9 @@
   DF238_READY 7a99bb83 (merged ac5bdf15). All on pin b811b52a, leases released, author/committer insightlabs38-pixel. Slice ported 7b24cf25.
 - Done: slice, TestDF239Compose, retention beside branch bases (WorkspaceCopies), defects 10/10 (raw/defects.txt), source map, producer
   sums, 29 costs, race (raw/tests.txt), docs (OPERATIONS records/captures/derivations, PROTOCOL capture/derive/owners), README, IDEAS.
-- Next: freeze candidate; neighbour lane on it; scripts/validate.sh fast, then authority, once each; publish with markers; release lease.
+- Tested source 50c87e6ebd069f6a848cfff0c335636cb5ea4cc6, engine blob of zeros3.go 3f1561c4500a972652d94a89d621b5d12eca2a33. Gates (raw/gate.txt):
+  fast FAIL on d33243ae (DF197 fixture, corrected), then on 50c87e6e fast PASS 194 s and authority PASS 974 s. Remaining: none of the
+  assignment; limits in README (collections in archives and transactions, workspaces of series with collections).
 - Selected (on a scratch merge of the peers' heads, ported once each is READY): (1) owner scope of the new kinds: record collections
   are a fifth owner kind ("records"; rows, show/list counts, delete, checkpoint rows), the records API below an owner's prefix (list
   cut to the owner's, create/fork/import claim first, an import there holds all it names: no node or chunk by digest from the store,

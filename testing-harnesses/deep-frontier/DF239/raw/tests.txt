@@ -10,3 +10,5 @@ go test -run '^(TestDF18[4-7][A-Za-z]*|TestDF231[A-Za-z]*|TestDF219[A-Za-z]*|Tes
 t1run -mode normal -tests <the group's 29 new tests and fuzz targets> -add-costs: 29 pass, 29 entries added, none changed (38 s)
 ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated, then plain ok (6 s). srcmap.py zeros3.go twice; toc_check Source map 139 PASS, Test map 40 PASS.
 go test -race -run '^(TestDF239Compose|TestDF236RecordsOnline|TestDF239Owners)$': ok 105.6s (shared state the slice changed: holds and owner rows under a server)
+go test -run '<the 151 tests of the two lanes above, with TestDF45ProducerIdentity>' on the frozen candidate d33243ae: ok 93.7s
+TestDF197* after the fixture correction (50c87e6e): ok 4.3s; on the pin b811b52a TestDF197Lifecycle: ok
