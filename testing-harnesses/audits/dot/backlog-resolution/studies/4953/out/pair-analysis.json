@@ -1,0 +1,96 @@
+{
+  "pairs": [
+    {
+      "pair": 0,
+      "stock": {
+        "calls": 30,
+        "admissionNS": 144214,
+        "allocated": 2726024,
+        "elapsedNS": 15270623.0,
+        "medianNS": 114309.0,
+        "p95NS": 1049746.0
+      },
+      "candidate": {
+        "calls": 30,
+        "admissionNS": 388986,
+        "allocated": 2417384,
+        "elapsedNS": 15042780.0,
+        "medianNS": 126107.0,
+        "p95NS": 954385.0
+      },
+      "stockAdmissionShare": 0.009443884509492507,
+      "savedAdmissionNS": -244772,
+      "ratios": {
+        "admissionNS": 2.6972832041271997,
+        "allocated": 0.8867801604094462,
+        "elapsedNS": 0.9850796526114226,
+        "medianNS": 1.1032114706628524,
+        "p95NS": 0.909158024893641
+      }
+    },
+    {
+      "pair": 1,
+      "stock": {
+        "calls": 30,
+        "admissionNS": 105116,
+        "allocated": 2155912,
+        "elapsedNS": 14414660.0,
+        "medianNS": 111034.0,
+        "p95NS": 741758.0
+      },
+      "candidate": {
+        "calls": 30,
+        "admissionNS": 217842,
+        "allocated": 2688424,
+        "elapsedNS": 14597380.0,
+        "medianNS": 153497.0,
+        "p95NS": 840265.0
+      },
+      "stockAdmissionShare": 0.007292298257468438,
+      "savedAdmissionNS": -112726,
+      "ratios": {
+        "admissionNS": 2.0723962099014424,
+        "allocated": 1.2470008052276715,
+        "elapsedNS": 1.012675984032922,
+        "medianNS": 1.3824324080912154,
+        "p95NS": 1.1328020729132682
+      }
+    },
+    {
+      "pair": 2,
+      "stock": {
+        "calls": 30,
+        "admissionNS": 54843,
+        "allocated": 2153384,
+        "elapsedNS": 11684753.0,
+        "medianNS": 115521.0,
+        "p95NS": 691424.0
+      },
+      "candidate": {
+        "calls": 30,
+        "admissionNS": 14970159,
+        "allocated": 2415544,
+        "elapsedNS": 146386324.0,
+        "medianNS": 67450.0,
+        "p95NS": 1642313.0
+      },
+      "stockAdmissionShare": 0.00469355235835965,
+      "savedAdmissionNS": -14915316,
+      "ratios": {
+        "admissionNS": 272.9638969421804,
+        "allocated": 1.1217432654835366,
+        "elapsedNS": 12.527977613219552,
+        "medianNS": 0.5838765246145723,
+        "p95NS": 2.375261778590272
+      }
+    }
+  ],
+  "medians": {
+    "admissionNS": 2.6972832041271997,
+    "allocated": 1.1217432654835366,
+    "elapsedNS": 1.012675984032922,
+    "medianNS": 1.1032114706628524,
+    "p95NS": 1.1328020729132682
+  },
+  "stockMedianAdmissionShare": 0.007292298257468438
+}

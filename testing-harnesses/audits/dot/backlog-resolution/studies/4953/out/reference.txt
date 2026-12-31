@@ -1,0 +1,24 @@
+=== RUN   TestMA13PairedReplayAdmission4953
+    reference_test.go:58: actual source SHA=98c466a7ce435af42efdb685b0c6509c3d14c4b88d3229fb1c65319a53c9a52d
+    reference_test.go:147: actual mixed compiler native frames planned=23 raw=75
+    reference_test.go:176: actual eligible bodies=18 budget=13952 capacities=[2304 3456 6144 3456 8192 6144 4864 3200 6528 6144 2304 896 4864 2688 2304 3200 5376 6144]
+    reference_test.go:272: signed requests=51 pinned=1 zero=30 single=16 multi=5 refused=0 stats={Hits:3 Misses:30 Inserted:30 Evicted:26 Refused:0 RangeHits:19 RangeMisses:0 Resident:12544 Peak:13952} flights={Producers:30 Joined:0 WaitersHigh:1 ActiveHigh:1 PlaysCanceled:0 AdmissionNS:727707}
+    reference_test.go:275: pair=0 stock=true admission calls=30 ns=144214 total alloc bytes=2726024 elapsed=15.270623ms median=114.309µs p95=1.049746ms
+    reference_test.go:176: actual eligible bodies=18 budget=13952 capacities=[2304 3456 6144 3456 8192 6144 4864 3200 6528 6144 2304 896 4864 2688 2304 3200 5376 6144]
+    reference_test.go:272: signed requests=51 pinned=1 zero=30 single=16 multi=5 refused=0 stats={Hits:3 Misses:30 Inserted:30 Evicted:26 Refused:0 RangeHits:19 RangeMisses:0 Resident:12544 Peak:13952} flights={Producers:30 Joined:0 WaitersHigh:1 ActiveHigh:1 PlaysCanceled:0 AdmissionNS:587611}
+    reference_test.go:275: pair=0 stock=false admission calls=30 ns=388986 total alloc bytes=2417384 elapsed=15.04278ms median=126.107µs p95=954.385µs
+    reference_test.go:176: actual eligible bodies=18 budget=13952 capacities=[2304 3456 6144 3456 8192 6144 4864 3200 6528 6144 2304 896 4864 2688 2304 3200 5376 6144]
+    reference_test.go:272: signed requests=51 pinned=1 zero=30 single=16 multi=5 refused=0 stats={Hits:3 Misses:30 Inserted:30 Evicted:26 Refused:0 RangeHits:19 RangeMisses:0 Resident:12544 Peak:13952} flights={Producers:30 Joined:0 WaitersHigh:1 ActiveHigh:1 PlaysCanceled:0 AdmissionNS:375696}
+    reference_test.go:275: pair=1 stock=false admission calls=30 ns=217842 total alloc bytes=2688424 elapsed=14.59738ms median=153.497µs p95=840.265µs
+    reference_test.go:176: actual eligible bodies=18 budget=13952 capacities=[2304 3456 6144 3456 8192 6144 4864 3200 6528 6144 2304 896 4864 2688 2304 3200 5376 6144]
+    reference_test.go:272: signed requests=51 pinned=1 zero=30 single=16 multi=5 refused=0 stats={Hits:3 Misses:30 Inserted:30 Evicted:26 Refused:0 RangeHits:19 RangeMisses:0 Resident:12544 Peak:13952} flights={Producers:30 Joined:0 WaitersHigh:1 ActiveHigh:1 PlaysCanceled:0 AdmissionNS:434355}
+    reference_test.go:275: pair=1 stock=true admission calls=30 ns=105116 total alloc bytes=2155912 elapsed=14.41466ms median=111.034µs p95=741.758µs
+    reference_test.go:176: actual eligible bodies=18 budget=13952 capacities=[2304 3456 6144 3456 8192 6144 4864 3200 6528 6144 2304 896 4864 2688 2304 3200 5376 6144]
+    reference_test.go:272: signed requests=51 pinned=1 zero=30 single=16 multi=5 refused=0 stats={Hits:3 Misses:30 Inserted:30 Evicted:26 Refused:0 RangeHits:19 RangeMisses:0 Resident:12544 Peak:13952} flights={Producers:30 Joined:0 WaitersHigh:1 ActiveHigh:1 PlaysCanceled:0 AdmissionNS:263077}
+    reference_test.go:275: pair=2 stock=true admission calls=30 ns=54843 total alloc bytes=2153384 elapsed=11.684753ms median=115.521µs p95=691.424µs
+    reference_test.go:176: actual eligible bodies=18 budget=13952 capacities=[2304 3456 6144 3456 8192 6144 4864 3200 6528 6144 2304 896 4864 2688 2304 3200 5376 6144]
+    reference_test.go:272: signed requests=51 pinned=1 zero=30 single=16 multi=5 refused=0 stats={Hits:3 Misses:30 Inserted:30 Evicted:26 Refused:0 RangeHits:19 RangeMisses:0 Resident:12544 Peak:13952} flights={Producers:30 Joined:0 WaitersHigh:1 ActiveHigh:1 PlaysCanceled:0 AdmissionNS:1174632}
+    reference_test.go:275: pair=2 stock=false admission calls=30 ns=14970159 total alloc bytes=2415544 elapsed=146.386324ms median=67.45µs p95=1.642313ms
+--- PASS: TestMA13PairedReplayAdmission4953 (0.46s)
+PASS
+ok  	command-line-arguments	0.475s

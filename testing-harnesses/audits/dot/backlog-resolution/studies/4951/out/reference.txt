@@ -1,0 +1,9 @@
+=== RUN   TestMA13VerifiedReplaySigned4951
+    reference_test.go:57: actual source SHA=98c466a7ce435af42efdb685b0c6509c3d14c4b88d3229fb1c65319a53c9a52d
+    reference_test.go:146: actual mixed compiler native frames planned=23 raw=75
+    reference_test.go:168: actual eligible bodies=18 budget=13952 capacities=[2304 3456 6144 3456 8192 6144 4864 3200 6528 6144 2304 896 4864 2688 2304 3200 5376 6144]
+    reference_test.go:264: signed requests=51 pinned=1 zero=30 single=16 multi=5 refused=0 stats={Hits:3 Misses:30 Inserted:30 Evicted:26 Refused:0 RangeHits:19 RangeMisses:0 Resident:12544 Peak:13952} flights={Producers:30 Joined:0 WaitersHigh:1 ActiveHigh:1 PlaysCanceled:0 AdmissionNS:320487}
+    reference_test.go:266: in-process signed reference median=137.243µs p95=697.763µs
+--- PASS: TestMA13VerifiedReplaySigned4951 (0.25s)
+PASS
+ok  	command-line-arguments	0.261s
