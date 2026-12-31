@@ -106077,6 +106077,7 @@ type archivePinned struct {
 	trees map[string]*FileTreeReader
 
 	scopes map[string]*scopeState
+	recs   map[string]*RecordsReader // of captures only (DF239): no archive holds a collection
 }
 
 func (h *archivePinned) close() {
@@ -106087,6 +106088,9 @@ func (h *archivePinned) close() {
 		v.Close()
 	}
 	for _, v := range h.trees {
+		v.Close()
+	}
+	for _, v := range h.recs {
 		v.Close()
 	}
 }
@@ -106141,12 +106145,23 @@ func (h *archivePinned) open(s *Store, r *archiveRoot) (created time.Time, err e
 			h.trees[volKey(r.ID, r.Generation)] = v
 		}
 		return v.root.Created, nil
+	case "records":
+		v, err := s.RecordsOpen(r.ID, r.Generation)
+		if err != nil {
+			return created, fmt.Errorf("records %s: %w", r.ID, err)
+		}
+		if r.Generation = v.root.Gen; h.recs[volKey(r.ID, r.Generation)] != nil {
+			v.Close()
+		} else {
+			h.recs[volKey(r.ID, r.Generation)] = v
+		}
+		return v.root.Created, nil
 	}
 	return created, fmt.Errorf("archive: unknown kind of root %q", r.Kind)
 }
 
 func newArchivePinned() *archivePinned {
-	return &archivePinned{map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}, map[string]*scopeState{}}
+	return &archivePinned{map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}, map[string]*scopeState{}, map[string]*RecordsReader{}}
 }
 
 // archiveRoots lists every snapshot, volume generation and tree generation of the store, and an archive's histories.
@@ -223903,6 +223918,13 @@ func writeComposeError(w http.ResponseWriter, err error) {
 // typedRoot reads one generation's root (gen 0: the head).
 func (s *Store) typedRoot(k *rootKind, id string, gen uint64) (r *bundleRoot, err error) {
 	r = &bundleRoot{kind: k}
+	if k == recordKind { // only its identity: no volume or tree (captures, DF239)
+		x, err := s.RecordsRootAt(id, gen)
+		if err == nil {
+			r.id, r.gen, r.commit = x.ID, x.Gen, x.commit
+		}
+		return r, err
+	}
 	if k == volumeKind {
 		if r.vol, err = s.VolumeRootAt(id, gen); err == nil {
 			r.id, r.gen, r.commit = r.vol.Volume, r.vol.Gen, r.vol.commit
@@ -248663,7 +248685,7 @@ var errCaptureMoved = fmt.Errorf("%w: the members kept changing", errVolumeConfl
 // CaptureMember names one root of an application and, in a record, what was captured of it.
 type CaptureMember struct {
 	Name   string `json:"name"`
-	Kind   string `json:"kind"` // snapshot, volume or tree
+	Kind   string `json:"kind"` // snapshot, volume, tree or records (a record collection, section 16zz4, DF239)
 	Bucket string `json:"bucket,omitempty"`
 	Prefix string `json:"prefix,omitempty"`
 	// ID is the volume or tree; in a record also the snapshot that was made.
@@ -248696,7 +248718,18 @@ func (m *CaptureMember) root() archiveRoot {
 }
 
 func (m *CaptureMember) rootKind() *rootKind {
-	return map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[m.Kind]
+	return map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records": recordKind}[m.Kind]
+}
+
+// captureRecordsMember is the reason an operation refuses a capture with a record collection among its members: captures name
+// a collection's generation, keep it from retention, verify and restore it (as its export file), and nothing else yet (DF239).
+func captureRecordsMember(ms []CaptureMember) error {
+	for i := range ms {
+		if ms[i].Kind == "records" {
+			return capErr("member %s is a record collection, which a capture names, keeps, verifies and restores, and nothing else yet", ms[i].Name)
+		}
+	}
+	return nil
 }
 
 // CaptureRecord is capture.json.
@@ -248763,8 +248796,8 @@ func captureCheckMembers(ms []CaptureMember) error {
 	for i := range ms {
 		m := &ms[i]
 		low := strings.ToLower(m.Name)
-		if !validBuildJob(m.Name) || low == captureFile || strings.HasSuffix(low, ".img") || seen[low] {
-			return capErr("member name %q: want up to 64 letters, digits, '.', '_' or '-', once, not ending in .img", m.Name)
+		if !validBuildJob(m.Name) || low == captureFile || strings.HasSuffix(low, ".img") || strings.HasSuffix(low, ".records") || seen[low] {
+			return capErr("member name %q: want up to 64 letters, digits, '.', '_' or '-', once, not ending in .img or .records", m.Name)
 		}
 		seen[low] = true
 		switch m.Kind {
@@ -248773,12 +248806,12 @@ func captureCheckMembers(ms []CaptureMember) error {
 				return capErr("member %s needs a bucket", m.Name)
 			}
 			m.Prefix = strings.Trim(m.Prefix, "/")
-		case "volume", "tree":
+		case "volume", "tree", "records":
 			if !validSnapshotUUID(m.ID) || m.Bucket != "" || m.Prefix != "" {
 				return capErr("member %s needs the ID of a %s", m.Name, m.Kind)
 			}
-			if m.Kind == "volume" && m.Expect != "" {
-				return capErr("member %s: a volume has no files to expect", m.Name)
+			if m.Kind != "tree" && m.Expect != "" {
+				return capErr("member %s: a %s has no files to expect", m.Name, m.Kind)
 			}
 		default:
 			return capErr("member %s: unknown kind %q", m.Name, m.Kind)
@@ -249326,8 +249359,12 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 			m.Generation, m.Commitment, m.Made = r.gen, hex.EncodeToString(r.commit[:]), c.frozen[m.ID] != nil || c.taken[m.ID]
 			if r.tree != nil {
 				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
-			} else {
+			} else if r.vol != nil {
 				m.Bytes = r.vol.Size
+			} else if x, err := s.RecordsRootAt(m.ID, r.gen); err != nil { // held below, by its reader
+				return nil, fmt.Errorf("member %s: %w", m.Name, err)
+			} else {
+				m.Files, m.Bytes = x.Records, x.KeyBytes+x.ValueBytes
 			}
 			if m.Made {
 				made = append(made, *m)
@@ -249454,6 +249491,8 @@ func (s *Store) captureDropFor(m *CaptureMember, by string) error {
 	switch m.Kind {
 	case "snapshot":
 		return s.deleteSnapshot(m.ID)
+	case "records": // never made by a capture; a collection's generations go by its own retention
+		return nil
 	case "volume":
 		gens, err := s.VolumeGenerations(m.ID)
 		if err != nil {
@@ -250440,6 +250479,9 @@ func sendCapture(cfg rootTransferConfig) (out CaptureSent, err error) {
 		return out, fmt.Errorf("the source no longer has all of capture %s: %s", volKey(c.Series, c.Generation), strings.Join(c.Missing, "; "))
 	}
 	out.Series, out.Generation = c.Series, c.Generation
+	if err := captureRecordsMember(c.Members); err != nil { // a collection moves by its own export (DF239)
+		return out, err
+	}
 	since := map[string]string{} // the snapshots of the capture before
 	if cfg.Before > 0 && cfg.Before < c.Generation {
 		if was, err := captureGet(cfg.Dest, cfg.ID, cfg.Before, false); err == nil {
@@ -250662,7 +250704,7 @@ func (s *Store) CaptureRestore(series string, gen uint64, out string, parts []Ca
 		}
 		m := &c.Members[i]
 		p.Path = strings.Trim(p.Path, "/")
-		if seen[p.Member] || p.Path != "" && (m.Kind == "volume" || !fs.ValidPath(p.Path)) {
+		if seen[p.Member] || p.Path != "" && (m.Kind == "volume" || m.Kind == "records" || !fs.ValidPath(p.Path)) {
 			return res, capErr("member %s: give it once, and a path only for files or objects", p.Member)
 		}
 		seen[p.Member] = true
@@ -250695,6 +250737,8 @@ func (s *Store) CaptureRestore(series string, gen uint64, out string, parts []Ca
 		r := CaptureRestoredMember{Name: j.m.Name, Path: j.path, File: j.m.Name, Status: "restored"}
 		if j.m.Kind == "volume" {
 			r.File += ".img"
+		} else if j.m.Kind == "records" {
+			r.File += ".records" // its export file up to the captured generation, which records import reads (section 16zz4)
 		}
 		dst, part := filepath.Join(stage, r.File), filepath.Join(stage, "."+r.File+".part")
 		if _, lerr := os.Lstat(dst); lerr == nil {
@@ -250740,6 +250784,17 @@ func captureNames(ms []CaptureMember) (out []string) {
 
 func (s *Store) captureRestoreMember(m *CaptureMember, path, part, dst string, owners bool, r *CaptureRestoredMember) error {
 	switch m.Kind {
+	case "records":
+		f, err := os.OpenFile(part, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
+		if err != nil {
+			return err
+		}
+		st, err := s.RecordsExport(f, m.ID, 0, m.Generation)
+		if err = errors.Join(err, f.Sync(), f.Close()); err != nil {
+			return err
+		}
+		r.Files, r.Written = 1, st.Bytes
+		return errors.Join(os.Rename(part, dst), syncDir(filepath.Dir(dst)))
 	case "volume":
 		_, n, kept, err := s.volumeExportRaw(m.ID, m.Generation, part, true)
 		if r.Files, r.Written, r.Kept = 1, n, kept; err != nil {
@@ -250787,6 +250842,8 @@ func (s *Store) CaptureVerify(series string, gen uint64) (*CaptureResult, error)
 			_, _, err = s.VolumeDigest(m.ID, m.Generation)
 		case m.Kind == "tree":
 			_, err = hold.trees[volKey(m.ID, m.Generation)].Digest()
+		case m.Kind == "records": // every node and chunk read and checked, as an export reads them
+			_, err = s.RecordsExport(io.Discard, m.ID, 0, m.Generation)
 		default:
 			var d snapshotDescriptorV1
 			if d, err = s.readSnapshot(m.ID); err != nil {
@@ -251204,6 +251261,9 @@ func (s *Store) captureSideAt(series string, gen uint64) (*captureSide, error) {
 
 // captureSideOf opens the members that a record names.
 func (s *Store) captureSideOf(name string, members []CaptureMember) (_ *captureSide, err error) {
+	if err := captureRecordsMember(members); err != nil { // compared, forked, applied, reverted, sent: not yet (DF239)
+		return nil, err
+	}
 	x := &captureSide{name: name, members: members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(members)), open: make([]bool, len(members))}
 	for i := range x.members {
 		m := &x.members[i]
@@ -251223,6 +251283,9 @@ func (s *Store) captureSideOf(name string, members []CaptureMember) (_ *captureS
 
 // captureSideNow opens what the store has of the members at one moment, with nothing made.
 func (s *Store) captureSideNow(plan []CaptureMember) (_ *captureSide, err error) {
+	if err := captureRecordsMember(plan); err != nil {
+		return nil, err
+	}
 	x := &captureSide{name: captureNow, members: make([]CaptureMember, len(plan)), hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(plan)), open: make([]bool, len(plan))}
 	c := &captureCut{views: make([]*nsView[*objectEntry], len(plan))}
 	defer func() {
@@ -280155,7 +280218,7 @@ const (
 var (
 	errNoSuchOwner  = errors.New("no such owner")
 	errOwner        = errors.New("owner")
-	ownerKinds      = []string{"bucket", "volume", "tree", "snapshot"}
+	ownerKinds      = []string{"bucket", "volume", "tree", "snapshot", "records"} // record collections (section 16zz4) since DF239
 	errOwnerSame    = errors.New("the object is there already")
 	errOwnerChanged = errors.New("an object changed after the checkpoint")
 )
@@ -280224,7 +280287,7 @@ func parseOwnKey(x string) (k ownKey, err error) {
 	if kind == "bucket" && id != "" && id != "." && id != ".." || slices.Contains(ownerKinds[1:], kind) && validSnapshotUUID(id) && !isOwnerID(id) {
 		return ownKey{kind, id}, nil
 	}
-	return k, fmt.Errorf("%w: %q is not bucket:NAME, volume:UUID, tree:UUID or snapshot:UUID", errVolumeArgument, x)
+	return k, fmt.Errorf("%w: %q is not bucket:NAME, volume:UUID, tree:UUID, snapshot:UUID or records:UUID", errVolumeArgument, x)
 }
 
 // owner is a loaded record. rec and rows are replaced or changed under owners.idx.
@@ -280718,7 +280781,7 @@ func (s *Store) ownLive(k ownKey, r *ownRow) bool {
 }
 
 func ownRootKind(kind string) *rootKind {
-	return map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[kind]
+	return map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records": recordKind}[kind]
 }
 
 // ---- operations -------------------------------------------------------------------
@@ -280777,6 +280840,8 @@ type OwnerReport struct {
 	Blockers []string `json:"blockers,omitempty"`
 	// Archive names the generations and snapshots that together are the owner, for an archive.
 	Archive []string `json:"archive,omitempty"`
+	// Apart are the owner's record collections, which an archive does not hold; each moves by its own export (DF239).
+	Apart []string `json:"apart,omitempty"`
 }
 
 // OwnerList is every owner, and how much has none.
@@ -280826,7 +280891,7 @@ func (s *Store) Owners(unowned bool) (*OwnerList, error) {
 	for _, b := range s.ListBuckets() {
 		free = append(free, ownKey{"bucket", b.name})
 	}
-	for _, kind := range ownerKinds[1:3] {
+	for _, kind := range []string{"volume", "tree", "records"} {
 		ids, err := s.rootIDs(ownRootKind(kind))
 		if err != nil {
 			return nil, err
@@ -280916,6 +280981,12 @@ func (s *Store) OwnerShow(x string) (*OwnerReport, error) {
 			}
 			if x.Count, x.Head = len(gens), h.gen; h.vol != nil {
 				x.Created, x.Bytes = &h.vol.Created, h.vol.Size
+			} else if k.kind == "records" { // a collection's root (DF239)
+				r, err := s.RecordsRootAt(k.id, h.gen)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", k, err)
+				}
+				x.Created, x.Bytes, x.Objects = &r.Created, r.KeyBytes+r.ValueBytes, r.Records
 			} else {
 				x.Created, x.Bytes = &h.tree.Created, h.tree.Counts.Bytes
 			}
@@ -280988,6 +281059,7 @@ func (s *Store) OwnerDo(q OwnerRequest) (*OwnerReport, error) {
 		}
 		r := s.ownReport(o)
 		r.Archive, err = s.ownArchive(o)
+		r.Apart = s.ownApart(o)
 		return r, err
 	case "detach":
 		if err = want(ownerAttached, ownerDetaching); err == nil {
@@ -281243,7 +281315,18 @@ func (s *Store) ownCheckpoint(o *owner, state string) error {
 	return nil
 }
 
-// ownArchive names all that an archive of the owner needs, the record last.
+// ownApart names the owner's record collections, which no archive holds: each goes by its own export (section 16zz4).
+func (s *Store) ownApart(o *owner) (out []string) {
+	keys, rows := s.ownRows(o, "records")
+	for _, k := range keys {
+		if s.ownLive(k, rows[k]) {
+			out = append(out, k.String())
+		}
+	}
+	return out
+}
+
+// ownArchive names all that an archive of the owner needs, the record last. Record collections are not among them (ownApart).
 func (s *Store) ownArchive(o *owner) (out []string, err error) {
 	keys, rows := s.ownRows(o, "")
 	for _, k := range keys {
@@ -281257,6 +281340,7 @@ func (s *Store) ownArchive(o *owner) (out []string, err error) {
 			}
 		case k.kind == "snapshot":
 			out = append(out, k.String())
+		case k.kind == "records": // an archive holds no collection (section 15n); ownApart names them
 		default:
 			gens, err := s.rootGenerations(ownRootKind(k.kind), k.id)
 			if err != nil {
@@ -281659,12 +281743,14 @@ func (s *Store) ownDelete(o *owner, plan bool) (*OwnerReport, error) {
 			err = s.VolumeDelete(k.id)
 		case "tree":
 			err = s.FileTreeDelete(k.id)
+		case "records":
+			err = s.RecordsDelete(k.id)
 		case "snapshot":
 			if err = s.poolKeepsSnapshot(k.id); err == nil {
 				err = s.dropSnapshot(k.id)
 			}
 		}
-		if err != nil && !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) && !errors.Is(err, errNoSuchSnapshot) {
+		if err != nil && !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) && !errors.Is(err, errNoSuchSnapshot) && !errors.Is(err, errNoSuchRecords) {
 			return nil, fmt.Errorf("%s: %w (the same command goes on)", k, err)
 		}
 		fireTestHook(hookOwnerStep)
@@ -281899,6 +281985,9 @@ func (s *Store) ownIn(from *Store, x string) error {
 	if err != nil {
 		return err
 	}
+	if apart := s.ownApart(o); len(apart) > 0 {
+		return ownErr("%s has record collections, which archives do not hold (%s): move each by records export, then release or drop it", o.rec.Name, strings.Join(apart, ", "))
+	}
 	switch st := s.ownState(o); st {
 	case ownerDetached:
 	case ownerAttached:
@@ -281982,6 +282071,13 @@ var ownerOps = map[string]bool{
 	// interval collections (16zj10) of the owner's trees, from the owner's sources (DF237)
 	"GET " + zeros3IntervalsPath: true, "POST " + zeros3IntervalsPath: true, "GET " + zeros3IntervalsPath + "/export": true,
 	"GET " + zeros3IntervalsPath + "/show": true, "GET " + zeros3IntervalsPath + "/verify": true, "GET " + zeros3IntervalsPath + "/diff": true,
+	// record collections (16zz4) of the owner, and derivations (16zu2) of its trees and buckets (DF239); each checked by ownRecords
+	// and ownDerive once the body is read
+	"GET " + zeros3RecordsPrefix + "list": true, "POST " + zeros3RecordsPrefix + "create": true, "GET " + zeros3RecordsPrefix + "show": true,
+	"GET " + zeros3RecordsPrefix + "get": true, "GET " + zeros3RecordsPrefix + "scan": true, "POST " + zeros3RecordsPrefix + "batch": true,
+	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
+	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
+	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
 
 // ownerTreeOps are the operations of the file tree API (section 16za) below an owner's prefix, on its trees (DF239). handleTree checks
@@ -282041,6 +282137,73 @@ func (s *Store) ownTree(o *owner, op, rawQuery string, body []byte) error {
 	}
 	if op == "GET diff" && with != "" {
 		return s.ownHas(o, "tree", with, errNoSuchFileTree)
+	}
+	return nil
+}
+
+// ownRecords checks a request to the record collections API (section 16zz4) below an owner's prefix by its query (DF239): every
+// collection it names is the owner's. list answers with the owner's alone; create, fork and import claim what they make for it
+// (recordsOp, recordsImport).
+func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
+	if o == nil {
+		return nil
+	}
+	q, _ := url.ParseQuery(rawQuery)
+	switch op {
+	case "GET list", "POST create", "POST import":
+		return nil
+	case "GET diff":
+		if to := q.Get("to_id"); to != "" {
+			if err := s.ownHas(o, "records", to, errNoSuchRecords); err != nil {
+				return err
+			}
+		}
+	}
+	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
+}
+
+// ownDerive checks a run of a derivation (section 16zu2) below an owner's prefix (DF239): the series is the owner's, or new and
+// claimed for it, and every input of the recipe that the run reads, given or recorded, is the owner's tree or bucket. The output
+// tree and the snapshots that a run makes are the owner's by derivation (Derive, captureStore).
+func (s *Store) ownDerive(o *owner, req *DeriveRequest) error {
+	if o == nil {
+		return nil
+	}
+	recipe, claim := req.Recipe, false
+	if req.New {
+		if req.Series == "" { // named as Derive names it, so a request sent again finds the series it made
+			req.Series = req.Operation
+		}
+		if !validSnapshotUUID(req.Series) {
+			return nil // refused by the operation
+		}
+		if !s.ownLive(ownKey{"tree", req.Series}, nil) {
+			claim = true
+		} else if err := s.ownHas(o, "tree", req.Series, errNoSuchFileTree); err != nil {
+			return err
+		}
+	} else if err := s.ownHas(o, "tree", req.Series, errNoSuchFileTree); err != nil {
+		return err
+	} else if recipe == nil {
+		last, _, _, err := s.deriveAt(req.Series, 0, false)
+		if err != nil {
+			return err
+		}
+		recipe = &last.Recipe
+	}
+	if recipe != nil {
+		for _, in := range recipe.Inputs {
+			kind, id, none := "tree", in.Tree, errNoSuchFileTree
+			if in.Tree == "" {
+				kind, id, none = "bucket", in.Bucket, errNoSuchBucket
+			}
+			if err := s.ownHas(o, kind, id, none); err != nil {
+				return fmt.Errorf("input %s: %w", in.Name, err)
+			}
+		}
+	}
+	if claim && !req.Plan {
+		return s.ownClaims([]ownClaim{{o, ownKey{"tree", req.Series}}})
 	}
 	return nil
 }
@@ -282203,6 +282366,10 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 		if r.Method == http.MethodGet {
 			need("tree", q.Get("tree"), errNoSuchFileTree)
 		}
+	case zeros3DerivePath: // a record of a derivation; a run is checked by ownDerive (DF239)
+		if r.Method == http.MethodGet {
+			need("tree", q.Get("series"), errNoSuchFileTree)
+		}
 	case zeros3CapturePath:
 		need("tree", q.Get("series"), errNoSuchFileTree)
 		if with, _, other := strings.Cut(q.Get("with"), "@"); other { // compared with another series (section 16zj2)
@@ -282211,7 +282378,9 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 	case zeros3ExportPath:
 		if q.Get("all") == "1" { // of the owner
 			var l []string
-			if l, err = s.ownArchive(o); err == nil {
+			if apart := s.ownApart(o); len(apart) > 0 { // not all of it, then (DF239)
+				err = fmt.Errorf("%w: an archive holds no record collections (%s): export the rest by name, each collection by records export", errVolumeArgument, strings.Join(apart, ", "))
+			} else if l, err = s.ownArchive(o); err == nil {
 				q.Del("all")
 				for _, x := range l[:len(l)-1] {
 					kind, id, _ := strings.Cut(x, ":")
@@ -282341,7 +282510,7 @@ func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
 	}
 	for i := range q.Members {
 		m := &q.Members[i]
-		kind, id, none := m.Kind, m.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree}[m.Kind]
+		kind, id, none := m.Kind, m.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree, "records": errNoSuchRecords}[m.Kind]
 		if kind == "snapshot" {
 			kind, id, none = "bucket", m.Bucket, errNoSuchBucket
 		}
@@ -282648,6 +282817,7 @@ func (srv *Server) handleOwner(w http.ResponseWriter, r *http.Request, rawQuery 
 			var o *owner
 			if o, err = s.ownFind(x.ID); err == nil {
 				x.Archive, err = s.ownArchive(o)
+				x.Apart = s.ownApart(o)
 			}
 		}
 		res = x
@@ -282779,6 +282949,7 @@ func runOwner(args []string) {
 					var o *owner
 					if o, err = s.ownFind(x); err == nil {
 						r.Archive, err = s.ownArchive(o)
+						r.Apart = s.ownApart(o)
 					}
 				}
 				return nil, err
@@ -300129,6 +300300,9 @@ func (rn *deriveRun) run(ctx context.Context, req *DeriveRequest, last *DeriveRe
 		if rn.out, err = s.fileTreeNew(); err != nil {
 			return nil, err
 		}
+		if err = s.ownDerived("tree", req.Series, "tree", rn.out.id); err != nil { // the output is the series' owner's (DF239)
+			return nil, err
+		}
 	}
 	rn.x = rn.out.composer()
 	if !trusted {
@@ -301630,6 +301804,9 @@ func (srv *Server) handleDerive(w http.ResponseWriter, r *http.Request, rawQuery
 	case r.Method == http.MethodPost:
 		var req DeriveRequest
 		if err = volJSON(body, &req); err == nil {
+			err = s.ownDerive(ownScope(r), &req) // below an owner's prefix (DF239)
+		}
+		if err == nil {
 			res, err = s.Derive(r.Context(), &req)
 		}
 	default:
@@ -325304,16 +325481,26 @@ func (s *Store) recLock(id string) func() {
 
 // RecordsCreate publishes generation 1 of a new, empty collection.
 func (s *Store) RecordsCreate(note string) (*RecordsRoot, error) {
+	return s.recordsCreateAs(newUUIDv7(), note)
+}
+
+// recordsCreateAs is RecordsCreate of an ID that the caller made (an owner's row is there first, DF239).
+func (s *Store) recordsCreateAs(id, note string) (*RecordsRoot, error) {
 	if len(note) > recMaxNote {
 		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
 	}
 	defer s.beginOp()()
-	r := &RecordsRoot{ID: newUUIDv7(), Gen: 1, Created: time.Now().UTC(), Note: note}
+	r := &RecordsRoot{ID: id, Gen: 1, Created: time.Now().UTC(), Note: note}
 	return r, s.recPublish(r)
 }
 
 // RecordsFork publishes generation gen (0: the head) of a collection as generation 1 of a new one. Nothing is copied.
 func (s *Store) RecordsFork(id string, gen uint64, note string) (*RecordsRoot, error) {
+	return s.recordsForkAs(newUUIDv7(), id, gen, note)
+}
+
+// recordsForkAs is RecordsFork to an ID that the caller made.
+func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsRoot, error) {
 	if len(note) > recMaxNote {
 		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
 	}
@@ -325324,7 +325511,7 @@ func (s *Store) RecordsFork(id string, gen uint64, note string) (*RecordsRoot, e
 	defer rd.Close()
 	defer s.beginOp()()
 	src := rd.root
-	r := &RecordsRoot{ID: newUUIDv7(), Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
+	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
 		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree}
 	return r, s.recPublish(r)
 }
@@ -325342,7 +325529,7 @@ func (s *Store) RecordsDeleteGeneration(id string, gen uint64) error {
 	if !slices.Contains(gens, gen) {
 		return errNoSuchRecords
 	}
-	return s.removeRootsIf(recordKind, id, []uint64{gen}, false, nil)
+	return s.expRemove(recordKind, id, []uint64{gen}, false, nil) // not one that a capsule keeps (section 16zj6, DF239)
 }
 
 // RecordsRetain deletes the generations older than the keep newest, except those with a reader, and says how many it deleted.
@@ -325352,16 +325539,7 @@ func (s *Store) RecordsRetain(id string, keep int) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := 0
-	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
-		switch err := s.removeRootsIf(recordKind, id, []uint64{g}, false, nil); {
-		case err == nil:
-			n++
-		case !errors.Is(err, errVolumeBusy):
-			return n, err
-		}
-	}
-	return n, nil
+	return s.retainRoots(recordKind, id, gens[:max(0, len(gens)-max(keep, 1))]) // not those that a capture names (DF239)
 }
 
 // RecordsDelete removes a collection, oldest generation first, so a crash leaves the head in place.
@@ -325371,7 +325549,7 @@ func (s *Store) RecordsDelete(id string) error {
 	if err != nil {
 		return err
 	}
-	if err := s.removeRootsIf(recordKind, id, gens, true, nil); err != nil {
+	if err := s.expRemove(recordKind, id, gens, true, nil); err != nil { // not while a capsule keeps a generation (DF239)
 		return err
 	}
 	return s.recDropDir(id)
@@ -326437,6 +326615,13 @@ type RecordsImportResult struct {
 // a base as a new collection, its generations renumbered from 1, each recording what it was imported from. Nothing gets a name
 // before the whole file is read and checked.
 func (s *Store) RecordsImport(src io.Reader, asNew bool) (*RecordsImportResult, error) {
+	return s.recordsImport(src, asNew, nil)
+}
+
+// recordsImport is RecordsImport, below an owner's prefix for o (DF239): the collection is the owner's, or new and claimed for it
+// before a root is published, and the file holds every node and chunk that its roots name. What the store holds beside it is not
+// looked for, so a file cannot name the content of another owner by its digest (DF231's rule).
+func (s *Store) recordsImport(src io.Reader, asNew bool, o *owner) (*RecordsImportResult, error) {
 	if s.sharedOpen {
 		return nil, errors.New("records: the store is open read-only")
 	}
@@ -326457,7 +326642,10 @@ func (s *Store) RecordsImport(src io.Reader, asNew bool) (*RecordsImportResult, 
 	if asNew && head.Base != 0 {
 		return nil, bad("a file with a base continues its collection; it cannot make a new one")
 	}
-	in := &recImport{head: &head, held: map[[32]byte][]byte{}}
+	in := &recImport{head: &head, held: map[[32]byte][]byte{}, owner: o}
+	if o != nil && head.Base != 0 {
+		return nil, fmt.Errorf("%w: below an owner's prefix an import file holds all its generations name: export it with base 0", errRecords)
+	}
 	for {
 		mark, err := x.read(8)
 		if err != nil {
@@ -326566,6 +326754,7 @@ type recImport struct {
 	nodes, chunks [][32]byte
 	bytes         int64
 	res           *RecordsImportResult
+	owner         *owner // below its prefix (DF239)
 }
 
 // recImportChecked checks the roots' lineage and that every node and chunk they name is in the file or the store, stores
@@ -326581,6 +326770,11 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 	have, err := s.RecordsGenerations(id)
 	if err != nil && !errors.Is(err, errNoSuchRecords) {
 		return err
+	}
+	if o := in.owner; o != nil && len(have) > 0 {
+		if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+			return err
+		}
 	}
 	var at *RecordsRoot // the store's head, which the file must continue
 	if len(have) > 0 {
@@ -326637,6 +326831,9 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 		}
 		ok[ref.sum] = true
 		b, inFile := in.held[ref.sum]
+		if !inFile && in.owner != nil {
+			return fmt.Errorf("%w: node %x is not in the file, which below an owner's prefix holds all it names", errRecords, ref.sum)
+		}
 		if !inFile {
 			s.mpin(ref.sum) // before the presence check (section 13d2)
 			if _, err := s.casStatPut(ref.sum); err != nil {
@@ -326675,6 +326872,9 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 					}
 					continue
 				}
+				if in.owner != nil {
+					return fmt.Errorf("%w: chunk %x is not in the file, which below an owner's prefix holds all it names", errRecords, c.sum)
+				}
 				s.mpin(c.sum)
 				if n, err := s.casStatPut(c.sum); err != nil || n != c.n {
 					return fmt.Errorf("%w: chunk %x is neither in the file nor in the store", errRecords, c.sum)
@@ -326685,6 +326885,11 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 	}
 	for _, r := range todo {
 		if err := walk(r.tree); err != nil {
+			return err
+		}
+	}
+	if o := in.owner; o != nil && len(have) == 0 && len(todo) > 0 { // the row first, as for any new root of an owner
+		if err := s.ownClaims([]ownClaim{{o, ownKey{"records", id}}}); err != nil {
 			return err
 		}
 	}
@@ -326778,8 +326983,12 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		if err != nil {
 			return nil, err
 		}
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		out := []RecordsListRow{}
 		for _, id := range ids {
+			if s.ownHas(o, "records", id, errNoSuchRecords) != nil { // below an owner's prefix only its own (DF239)
+				continue
+			}
 			gens, err := s.RecordsGenerations(id)
 			if errors.Is(err, errNoSuchRecords) {
 				continue
@@ -326798,6 +327007,13 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		q := parseVolQuery(rawQuery, "note")
 		if q.err != nil {
 			return nil, q.err
+		}
+		if o, _ := ctx.Value(ownScopeKey{}).(*owner); o != nil { // the row first (DF239)
+			id := newUUIDv7()
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", id}}}); err != nil {
+				return nil, err
+			}
+			return s.recordsCreateAs(id, q.q.Get("note"))
 		}
 		return s.RecordsCreate(q.q.Get("note"))
 	case "GET show":
@@ -326873,6 +327089,13 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		if q.err != nil {
 			return nil, q.err
 		}
+		if o, _ := ctx.Value(ownScopeKey{}).(*owner); o != nil { // ownRecords checked the source; the fork's row first (DF239)
+			to := newUUIDv7()
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", to}}}); err != nil {
+				return nil, err
+			}
+			return s.recordsForkAs(to, id, gen, q.q.Get("note"))
+		}
 		return s.RecordsFork(id, gen, q.q.Get("note"))
 	case "POST retain":
 		q := parseVolQuery(rawQuery, "id", "keep")
@@ -326897,7 +327120,8 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		if q.err != nil {
 			return nil, q.err
 		}
-		return s.RecordsImport(bytes.NewReader(body), asNew)
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		return s.recordsImport(bytes.NewReader(body), asNew, o)
 	}
 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
 }
@@ -326927,6 +327151,10 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 // handleRecords serves zeros3RecordsPrefix.
 func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
 	op := r.Method + " " + strings.TrimPrefix(rawPath, zeros3RecordsPrefix)
+	if err := srv.store.ownRecords(ownScope(r), op, rawQuery); err != nil { // below an owner's prefix (DF239)
+		writeRecordsError(w, err)
+		return
+	}
 	if op == "GET export" {
 		q, id, gen := recordsQuery(rawQuery, "base")
 		base := uint64(q.num("base", false))
