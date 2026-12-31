@@ -1,7 +1,7 @@
 # DF237 state
 
-- Status: active. Contributor slot 2 of group DF236-DF239; DF239 integrates, qualifies and publishes.
-- Owner token: df237-da69fd012dd3. Lease claimed 2026-12-27T16:29:26Z, expires 2026-12-31T22:08:11Z (renewed before expiry).
+- Status: **DF237_READY**. Contributor slot 2 of group DF236-DF239; DF239 integrates, qualifies and publishes. Report: README.md.
+- Owner token: df237-da69fd012dd3. Lease RELEASED 2026-12-31T20:41:06Z; renewal stopped. Handoff from the original session at abaebb0e.
 - Baseline pin: research/next b811b52aa4a26b1c205571c9ff08f15621f937ce (DF232_COMPLETE DF233_COMPLETE DF234_COMPLETE DF235_COMPLETE
   DF232_DF233_DF234_DF235_INTEGRATED, all leases released; FF from 7db1c913). Gates (DF235 raw/gate.txt): fast PASS 569 s, authority PASS 2325 s on 7151b02b.
 - Predecessor slot DF233: COMPLETE, READY d8903dc9 and released, published at the pin. No recovery needed.
@@ -18,8 +18,16 @@
   function of the exported content, so an incremental generation equals a fresh import of its own export.
 - Seam for DF239: owner routes beside 16zj7 packages; trees, so archives, retention, captures and transfer are those of 16za.
 - 2026-12-31: resumed own interrupted work (all four sessions stopped 2026-12-27 ~17:19Z); same token, branch unchanged since 76aa5da7.
+- Candidate: commit 1cb3755fd5d68773dc03607ead345ff630aad252; zeros3.go d5071013192ab9910afffe451693b5318ac1b0b0, zeros3_df237_test.go
+  deaaaf7cf053554ab2be9e020ca1afd85e7bd329, zeros3_df237_lab_test.go a632886c44095957f26a3b4a4ab6842ab0654fe2 (tag df237lab), testdata/fuzz/FuzzDF237Import.
+  The commits after it change only this directory. zeros3_iv_dev.go spliced into zeros3.go as section 16zj10 and deleted.
+- Also changed: docs ZEROS3_PROTOCOL (Interval collections), OPERATIONS, ARCHITECTURE, STATUS; testing-harnesses/z4/c1/srcmap.py row 16zj10.
+- Focused tests: raw/tests.txt (7 DF237 tests in both modes, race, fuzz, 3 hook tests). Lab: raw/lab.jsonl (906 regions, all exact).
+- Not run, by assignment: scripts/validate.sh fast and authority, or any blanket suite. Not regenerated: source map (toc_check fails until
+  then), producer sums (TestDF45ProducerIdentity fails until then), test costs (timings in raw/tests.txt).
+- Interfaces: README.md, "For DF239". Remaining obligations: none.
 
-## Handoff (2026-12-31, checkpoint; not READY)
+## Handoff (2026-12-31, checkpoint before READY; kept for history, all steps done)
 
 - Finished: interval collections in zeros3_iv_dev.go (section 16zj10, still a separate file: splice it into zeros3.go before section 16zk
   and delete the file); hooks already in zeros3.go (route, discovery `intervals`, ownerOps and ownAdmit cases, `zeros3 intervals` dispatch).

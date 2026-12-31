@@ -1,0 +1,24 @@
+Focused tests of the frozen candidate 1cb3755fd5d68773dc03607ead345ff630aad252 (zeros3.go d5071013192ab9910afffe451693b5318ac1b0b0,
+zeros3_df237_test.go deaaaf7cf053554ab2be9e020ca1afd85e7bd329); Go 1.27.5, 4 vCPU, 15 GiB. zeros3.go identical to ffe4c20a (tested there).
+Not run, by assignment: scripts/validate.sh fast or authority, or any blanket suite.
+
+Selection: ^(TestDF237Model|TestDF237Service|TestDF237Refused|TestDF237Lasting|TestDF237Race|TestDF237ExportBreaksOff|FuzzDF237Import)$
+(every DF237 test, `go test -list DF237`), and the existing tests that read the hooks DF237 added outside its section:
+^(TestDF184View|TestSync_Discovery_Supported|TestB7DiscoveryDeterministic)$ (TestDF184View tries every /_zeros3 path of zeros3.go below an
+owner and checks ownerOps; the other two the discovery document, which gains "intervals").
+- normal: 7 PASS, 0 FAIL, 3 s wall.   retire-all (ZEROS3_G1_RETIRE_ALL=1): 7 PASS, 0 FAIL, 4 s wall.
+- hooks: 3 PASS, normal, 3 s wall.
+- race: TestDF237Race -race PASS (116 s wall, mostly the race build).
+- fuzz: FuzzDF237Import 180 s, 246k inputs, PASS on 76aa5da7 (one found input, names that are not UTF-8, fixed and kept in testdata/fuzz);
+  the importer is unchanged since. Seeds run in the selection above.
+- TestDF237ExportBreaksOff FAILS on the handler before this candidate (checked by reverting the fix once: a 200 answer ending cleanly with other
+  bytes) and passes on it: 0 refused, 3 broken off of 3 changed pack bytes.
+- TestDF45ProducerIdentity, run once: FAIL as expected, "rgProducerSource is stale" (producer sums are the integrator's to regenerate).
+- testing-harnesses toc_check: FAIL as expected after the new section (entries 135, 136 moved); source map not regenerated (srcmap.py row added).
+
+Seconds of the new tests (normal / retire-all), for the test-cost file:
+TestDF237Model 0.42/1.04, TestDF237Service 0.02/0.02, TestDF237Refused 0.02/0.01, TestDF237Lasting 0.09/0.18, TestDF237Race 0.05/0.05
+(race 0.14), TestDF237ExportBreaksOff 0.16/0.54, FuzzDF237Import seeds 0.01/0.01.
+
+Lab (tag df237lab, not a regression test): DF237_DATA=DIR DF237_OUT=raw DF237_SETS=bed:hg38.genes.bed,gff:hg38.genes.gtf,vcf:1kg.chr22.16-21M.sites.vcf
+go test -tags df237lab -run 'TestDF237Lab$' -timeout 2h .  -> PASS, 73 s, raw/lab.jsonl (69 lines), run alone on the host, on ffe4c20a's sources.
