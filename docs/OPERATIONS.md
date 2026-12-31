@@ -1958,8 +1958,9 @@ zeros3 tree merge -store ./data -resolve etc/app.conf=theirs TREE "$FORK"       
   tree that is changed. For a content that is neither, take one and write the file afterwards in the branch.
 - `-track FILE` makes a sync follow renames of files and directories in the working copy, by the numbers that the host's file system gives them. Without it a renamed file is a removed and a new one, and
   a change of it in the tree is a conflict. A sync with it is refused if the branch has another generation than the directory has seen: make a new export, or say `-expect`. On hosts that do not say when a file was made it follows none.
-- **Keep the common generation.** `tree retain -keep N` and `sync -keep N` can delete what both sides go back to; then a merge is refused. The first generation of the branch does for the
-  one that it was forked from, and after a merge the merged generation of the branch is the common one.
+- **The common generation is kept.** `tree retain -keep N` and `sync -keep N` leave out the newest generation that a tree and a branch of it both go back to, for as long as both are there,
+  so a merge stays possible (DF238). After a merge or a sync the hold moves to the new common generation and the old one goes with the next retention. The first generation of the branch does for
+  the one it was forked from where that is gone. Deleting a generation by its number still works and still breaks the merge.
 - To undo a merge use `tree revert`. The branch counts as merged all the same: merging it again brings only what is new in it since.
 - Forks made by builds before DF208 can be merged once. The first merge marks the store with `treemerge`, which older builds refuse.
 - With several trees that belong together, or an object that names the state, put `"merge": {}` beside `from` in a transaction ([protocol](./ZEROS3_PROTOCOL.md#merging-branches-of-a-tree)).
@@ -2518,6 +2519,42 @@ zeros3 capture revert -endpoint "$URL" $SERIES@3                   # all members
   again: what is there and has the right digests is kept. Extra space is one file or chunk at a time. To put documents back into a bucket use `snapshot restore` with the member's ID.
   A running server's capture is restored from an archive of it, or from a copy.
   `zeros3 view open capture:SERIES` and `view copy` do it without either (below).
+
+## Derivations: archives unpacked once, and kept up
+
+Release tarballs, wheels and dataset shards are stored as objects, but nobody can list, mount, sync or diff what is in them
+until they are unpacked, and the next release is unpacked again from the start. A derivation declares that work once and keeps
+its result, a file tree, up to date with its inputs:
+
+```bash
+cat > recipe.json <<'R'
+{"version":1,"inputs":[{"name":"rel","bucket":"pypi","prefix":"botocore"}],
+ "steps":[{"input":"rel","op":"unpack","include":["*.whl","*.tar.gz"],"to":"unpacked"},
+          {"input":"rel","op":"copy","include":["*.txt"],"to":"notes"}]}
+R
+zeros3 derive run -endpoint "$URL" -recipe recipe.json -name botocore   # prints the record; its series is the derivation
+zeros3 derive run -endpoint "$URL" $SERIES -keep 10                     # again after new releases: only what changed is made
+zeros3 derive run -endpoint "$URL" $SERIES -plan                        # what it would keep, move, make and remove
+zeros3 derive verify -endpoint "$URL" $SERIES@3                         # decode again from the recorded inputs, compare every file
+zeros3 derive show -endpoint "$URL" $SERIES                             # the record: recipe, inputs, units, output generation
+zeros3 derive prune -endpoint "$URL" $SERIES -keep 3
+```
+
+- **A recipe is data.** Inputs are a tree (`"tree": ID`, optionally `"generation"` and `"path"`) or the objects below a bucket's prefix.
+  Steps select files of one input by glob (`include`, `exclude`) and `copy` them or `unpack` them: tar, tar.gz, tar.bz2, zip, whl, jar,
+  gz, each archive into a directory named by its path without the suffix, `strip` dropping leading components. Nothing else runs.
+- **What is reused.** Each selected file of a step is a unit, keyed by operator, version, parameters and the file's own SHA-256. A unit whose
+  key is at its place stays as it is; one found elsewhere in any kept record is copied by naming its chunks; only new keys are made. A zip that
+  changed takes members whose compressed bytes are known from before. Members of uncompressed tars and stored zip members name the input's chunks
+  (short pieces are copied, as composition does); compressed members are decoded and stored.
+- **Exact and reproducible.** The output depends on the recipe and the inputs only: directories the archives do not name are 0755 with time 0, and
+  a fresh derivation of the same inputs makes a tree with the same content digest. Two units that would write one place, or one into another,
+  are conflicts; unsafe names (`..`, absolute), hard links out of the unit, unknown formats and broken archives are refused. Either way nothing is published.
+  Symbolic links are kept as written, as `tar x` does. `-plan` and a resent request (same operation) write nothing; a second run beside one that writes is refused with `VolumeBusy`.
+- **Records keep what they name.** Each run is a capture of the series (section 16zj): its members are the input generations, a snapshot of
+  the object prefix, and the output generation. Retention leaves them out while the record is kept; `prune -keep N` ends that, and outputs and
+  snapshots that only old records made go with them. `capture send`, `archive`, `restore` and `view` take a derivation like any capture.
+- **Long runs** commit a partial generation and record every GiB made (`complete` false). They are usable as they are, and the next run goes on from there.
 
 ## Views: reading one state while everything goes on
 

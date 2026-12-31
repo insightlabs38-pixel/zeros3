@@ -1,0 +1,35 @@
+# DF238 focused regression, 2026-12-31T20:51:35Z, go1.27.5 linux/amd64, 4 cores; source: research/df238 working tree after 7d7d025d (this commit)
+## normal: go test -count=1 -run 'TestDF238|FuzzDF238|TestDF208Lineage|TestDF200GenerationTiers' -v .
+--- PASS: TestDF200GenerationTiers (0.98s)
+--- PASS: TestDF208Lineage (0.09s)
+--- PASS: TestDF238Server (0.06s)
+--- PASS: TestDF238Concurrent (0.16s)
+--- PASS: TestDF238Derive (0.26s)
+--- PASS: TestDF238Refused (0.01s)
+--- PASS: TestDF238Trees (0.16s)
+--- PASS: TestDF238BranchBase (0.03s)
+--- PASS: FuzzDF238Decode (0.01s)
+ok  	zeros3	1.836s
+## retire-all: ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run 'TestDF238|TestDF208Lineage' -v .
+--- PASS: TestDF208Lineage (0.10s)
+--- PASS: TestDF238Server (0.09s)
+--- PASS: TestDF238Concurrent (0.21s)
+--- PASS: TestDF238Derive (0.37s)
+--- PASS: TestDF238Refused (0.03s)
+--- PASS: TestDF238Trees (0.19s)
+--- PASS: TestDF238BranchBase (0.04s)
+ok  	zeros3	1.070s
+## race: go test -count=3 -race -run 'TestDF238(Concurrent|BranchBase|Derive)$' .  -> ok 10.1 s
+## fuzz: go test -run '^$' -fuzz '^FuzzDF238Decode$' -fuzztime 90s: found a zip whose member offset is negative (deriveRA.ReadAt
+##   read before 0: panic in the test's reader; fixed by refusing negative offsets), seed kept in testdata/fuzz/FuzzDF238Decode;
+##   then -fuzztime 120s: 169398 execs, PASS
+## retention neighbours (tests that call tree/volume retention, 36 named, normal): ok 29.0 s
+##   TestDF149API TestDF150CLI TestDF162Damage TestDF162Maintained TestDF162Topologies TestDF162WovenEdits TestDF175GroupLifecycle TestDF175Trim
+##   TestDF190NothingToGain TestDF197Commands TestDF197Lifecycle TestDF205Concurrent TestDF205Life TestDF205OneCut TestDF206Roots TestDF207Back
+##   TestDF207GroupLifecycle TestDF207Keep TestDF207Revert TestDF212Crash TestDF212Model TestDF212Refused TestDF212Space TestDF214Crash TestDF214Histories
+##   TestDF217Pyramid TestDF219GroupCorpus TestDF219Kept TestDF219Race TestDF223GroupOwnerRegistry TestDF223GroupPackages TestDF223Release TestDF229Custody
+##   TestDF231GroupMemberLoss TestDF46ConsolidationNotSplit TestDF47RawCarry
+##   also TestDF150GraphFollowsTrees TestDF150SharedHandles TestDF150UnlinkedOpenFile TestDF200OldGenerationsLeave TestDF179Series TestDF208* TestDF211*: ok
+## fixture changes (behavior DF238 changes on purpose): TestDF208Lineage deletes the kept base by number to reach the same assertions;
+##   TestDF200GenerationTiers deletes the kept common generations by number before "heads only".
+## CLI by hand (-store): derive run -recipe, run SERIES -keep 2 (present), -plan, run, verify SERIES@1, show, prune -keep 1: as documented

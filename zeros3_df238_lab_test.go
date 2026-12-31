@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"runtime/pprof"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -396,4 +397,32 @@ func TestDF238Profile(t *testing.T) {
 	recipe := &DeriveRecipe{Version: 1, Inputs: []DeriveInput{{Name: "pypi", Bucket: "pypi", Prefix: "botocore"}}, Steps: []DeriveStep{{Input: "pypi", Op: "unpack", To: "out"}}}
 	res, _, d := df238Derive(t, s, &DeriveRequest{Version: 1, New: true, Recipe: recipe, Operation: newUUIDv7()})
 	df238Emit(t, df238Row{"row": "profile", "ms": d.Milliseconds(), "work": res.Work})
+}
+
+// TestDF238LabMem is B cold tar alone in its process: the lab's peak column also holds what earlier rows of the same process left.
+func TestDF238LabMem(t *testing.T) {
+	data := os.Getenv("DF238_DATA")
+	if data == "" {
+		t.Skip("DF238_DATA")
+	}
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("src"))
+	for _, v := range []string{"3.12.6", "3.12.7", "3.12.8"} {
+		df238Put(t, s, "src", "cpython/cpython-"+v+".tar", filepath.Join(data, "B", "cpython-"+v+".tar"))
+	}
+	runtime.GC()
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	t.Logf("before: inuse %d MB", m.HeapInuse>>20)
+	recipe := &DeriveRecipe{Version: 1, Inputs: []DeriveInput{{Name: "src", Bucket: "src", Prefix: "cpython"}}, Steps: []DeriveStep{{Input: "src", Op: "unpack", To: "out"}}}
+	res, peak, d := df238Derive(t, s, &DeriveRequest{Version: 1, New: true, Recipe: recipe, Operation: newUUIDv7()})
+	t.Logf("derive %v peak %d MB made %d", d, peak>>20, res.Work.Made)
+	runtime.GC()
+	runtime.ReadMemStats(&m)
+	t.Logf("after: inuse %d MB", m.HeapInuse>>20)
+	if p := os.Getenv("MEMPROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.Lookup("heap").WriteTo(f, 0)
+		f.Close()
+	}
 }

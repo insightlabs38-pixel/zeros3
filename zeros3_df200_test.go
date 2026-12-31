@@ -275,6 +275,13 @@ func TestDF200GenerationTiers(t *testing.T) {
 		_, err := s.FileTreeRetain(w.id, 1)
 		mustOK(t, err)
 	}
+	for _, w := range trees { // retention keeps the common generation of a tree and its fork (DF238); by number it goes
+		gens, err := s.FileTreeGenerations(w.id)
+		mustOK(t, err)
+		for _, g := range gens[:len(gens)-1] {
+			mustOK(t, s.FileTreeDeleteGeneration(w.id, g))
+		}
+	}
 	history = func(string) tier { t.Fatal("history is left"); return 0 }
 	mark("heads only", true, "delta")
 	mark("heads audited", false, "audit")

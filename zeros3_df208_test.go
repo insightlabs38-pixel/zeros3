@@ -964,16 +964,20 @@ func TestDF208Lineage(t *testing.T) {
 	if has(main, "a") || !has(main, "a2") || has(main, "b") || must2(df208Stat(s, main, "b2")).Mode != 0 {
 		t.Fatal("what was merged before came again")
 	}
-	// The common generation of the way back is gone: main's old one, but the fork's first generation is the same.
+	// Retention keeps the common generation of the way back while both trees are there (DF238). Deleted by its number it is gone:
+	// main's old one, but the fork's first generation is the same; the next one has nothing that stands for it.
+	base := must2(s.FileTreeRootAt(main, 0)).Gen
 	d := df208Branch(t, s, main, 0)
 	df208Put(t, s, main, "m2", "m")
 	mustOK2(s.FileTreeRetain(main, 1))
+	mustOK(t, s.FileTreeDeleteGeneration(main, base))
 	if m := must2(df208Try(t, s, d, main)); m.Status != "fast-forward" || m.Base != d+"@1" {
 		t.Fatalf("%+v", m)
 	}
 	df208Put(t, s, d, "d", "d")
 	df208Put(t, s, main, "m3", "m")
 	mustOK2(s.FileTreeRetain(main, 1))
+	mustOK(t, s.FileTreeDeleteGeneration(main, base+1))
 	fails("the base is gone", main, d, "no longer there")
 	// Each took the other's state while both went on.
 	e := df208Branch(t, s, main, 0)

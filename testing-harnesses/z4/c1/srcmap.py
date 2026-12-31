@@ -141,6 +141,7 @@ ents = [
  ("Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)", "// 16zs3. Change feeds"),
  ("Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)", "// 16zt. Container images"),
  ("Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)", "// 16zu. Composition"),
+ ("Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)", "// 16zu2. Derivations"),
  ("File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)", "// 16zv. File trees"),
  ("Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)", "// 16zw. Host systems"),
  ("Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)", "// 16zx. Transactions that publish"),

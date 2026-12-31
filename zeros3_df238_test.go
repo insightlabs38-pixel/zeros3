@@ -12,6 +12,7 @@ import (
 	"io"
 	"io/fs"
 	"math/rand/v2"
+	"os"
 	"path"
 	"slices"
 	"strings"
@@ -306,7 +307,8 @@ func TestDF238Derive(t *testing.T) {
 	x.put(t, "z-latest.whl", x.objs["w-1.0.whl"])
 
 	res := df238Run(t, s, "", df238Recipe(), 0)
-	if !res.Complete || res.Work.Made != 5 || res.Work.Moved != 1 || res.Work.Kept != 0 || res.Work.Named < 300<<10 {
+	retired := os.Getenv("ZEROS3_G1_RETIRE_ALL") != "" // retired manifests have no chunks to name: their bytes are copied
+	if !res.Complete || res.Work.Made != 5 || res.Work.Moved != 1 || res.Work.Kept != 0 || res.Work.Named < 300<<10 && !retired {
 		t.Fatalf("first run: %+v", res.Work)
 	}
 	df238Check(t, x, res)
