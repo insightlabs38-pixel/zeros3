@@ -68,7 +68,9 @@ func TestDF243ArchiveRecords(t *testing.T) {
 		return must2(writeArchive(s, b, roots, f, archiveOptions{codec: archLZMA}))
 	}
 	first := write(one, nil, must2(s.archiveSelect(true, nil, nil)))
-	if !slices.ContainsFunc(first.Roots, func(r archiveRoot) bool { return r.Kind == "records" && r.ID == c.ID && r.Generation == 2 && r.Keys == 4 }) ||
+	if !slices.ContainsFunc(first.Roots, func(r archiveRoot) bool {
+		return r.Kind == "records" && r.ID == c.ID && r.Generation == 2 && r.Keys == 4
+	}) ||
 		!slices.ContainsFunc(first.Roots, func(r archiveRoot) bool { return r.Kind == "tree" && r.ID == tree.Tree }) {
 		t.Fatalf("-all: %+v", first.Roots)
 	}
