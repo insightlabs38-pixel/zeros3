@@ -1,0 +1,25 @@
+# go test -tags df236lab -count=1 -run '^TestDF236Lab$' -v . (zeros3.go sha256 432a193013991182, 4 cores, alone on the host)
+    zeros3_df236_lab_test.go:307: == repo: 60 generations, 97823793 bytes of values put, 6751 records at the end
+    zeros3_df236_lab_test.go:308: arm             disk   disk-last      load  rest-med  rest-max  grew-med   grew-sum  get-head  scan-1000
+    zeros3_df236_lab_test.go:432: rec         98272848    42468061     329ms   1.767ms       4ms      9322     721973     101µs  108.369ms
+    zeros3_df236_lab_test.go:432: rec2        98272848    42468061     353ms   1.768ms       9ms      9322     721973     143µs  124.264ms
+    zeros3_df236_lab_test.go:432: obj        102971772    44897762    2.553s  16.195ms      91ms     16062    1088867     161µs  182.842ms
+    zeros3_df236_lab_test.go:432: file       106474972    42402684     337ms 258.354ms     383ms    145215    9191646        0s         0s
+    zeros3_df236_lab_test.go:399: tree: the range read 8 files (only the middle key's directory)
+    zeros3_df236_lab_test.go:432: tree        98292541    42350999     284ms   1.534ms      12ms      9021     769031      94µs      611µs
+    zeros3_df236_lab_test.go:472: rec export: 61 generations, 98094752 bytes (626 nodes 1717607 B, 5520 chunks 96134318 B) in 392ms; import 391ms; last 10 generations: 181099 bytes (36 nodes 46391 B, 35 chunks 129353 B)
+    zeros3_df236_lab_test.go:483: rec diff: last two generations 6 changes, 6 nodes read, 156µs; the load and the last 95 changes, 18 nodes read, 0s
+    zeros3_df236_lab_test.go:307: == orders: 28 generations, 13814959 bytes of values put, 55000 records at the end
+    zeros3_df236_lab_test.go:308: arm             disk   disk-last      load  rest-med  rest-max  grew-med   grew-sum  get-head  scan-1000
+    zeros3_df236_lab_test.go:432: rec         29798307     1976398     118ms   5.205ms      78ms    172998   21295471       3µs      405µs
+    zeros3_df236_lab_test.go:432: rec2        29798307     1976398     105ms   4.818ms      76ms    172998   21295471       3µs      445µs
+    zeros3_df236_lab_test.go:432: obj         89399964    39670680   11.612s  122.78ms    4.424s    119233   52583635      11µs     9.99ms
+    zeros3_df236_lab_test.go:432: file        64575764     7439741      97ms  78.356ms     108ms   1790466   55709493        0s         0s
+    zeros3_df236_lab_test.go:432: tree        31970892     2046334     575ms   2.784ms     400ms      8624   21659293      24µs   70.295ms
+    zeros3_df236_lab_test.go:432: rec-2k      28440873     2415436     106ms   6.149ms     130ms    106364   19757098       3µs      516µs
+    zeros3_df236_lab_test.go:432: rec-16k     35651554     2931652     113ms   5.468ms      76ms    455962   27132348       3µs      408µs
+    zeros3_df236_lab_test.go:472: rec export: 31 generations, 29955490 bytes (7673 nodes 29663694 B, 0 chunks 0 B) in 451ms; import 253ms; last 10 generations: 1720391 bytes (333 nodes 1705342 B, 0 chunks 0 B)
+    zeros3_df236_lab_test.go:483: rec diff: last two generations 20 changes, 71 nodes read, 915µs; the load and the last 45319 changes, 3418 nodes read, 69ms
+--- PASS: TestDF236Lab (189.76s)
+PASS
+ok  	zeros3	189.785s

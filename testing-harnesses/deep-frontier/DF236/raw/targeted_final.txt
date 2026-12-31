@@ -1,0 +1,30 @@
+# normal mode, zeros3.go sha256 256abd48f79c8656, ZEROS3_TEST_BIN prebuilt; go test -count=1 -run '^(TestDF236.*|FuzzDF236Decode)$' -v .
+--- PASS: TestDF236RecordsModel (1.42s)
+--- PASS: TestDF236RecordsBatchConditions (0.02s)
+--- PASS: TestDF236RecordsLifecycle (0.26s)
+--- PASS: TestDF236RecordsExport (1.59s)
+--- PASS: TestDF236RecordsServer (0.03s)
+--- PASS: TestDF236RecordsOnline (8.44s)
+--- PASS: TestDF236RecordsCrash (0.10s)
+--- PASS: TestDF236RecordsMend (0.13s)
+--- PASS: TestDF236RecordsRemote (0.90s)
+--- PASS: TestDF236RecordsCLI (0.25s)
+--- PASS: FuzzDF236Decode (0.01s)
+PASS
+ok  	zeros3	13.163s
+wall 15 s incl. build
+# retire mode, zeros3.go sha256 256abd48f79c8656, ZEROS3_TEST_BIN prebuilt; go test -count=1 -run '^(TestDF236.*|FuzzDF236Decode)$' -v .
+--- PASS: TestDF236RecordsModel (1.41s)
+--- PASS: TestDF236RecordsBatchConditions (0.04s)
+--- PASS: TestDF236RecordsLifecycle (0.27s)
+--- PASS: TestDF236RecordsExport (1.58s)
+--- PASS: TestDF236RecordsServer (0.03s)
+--- PASS: TestDF236RecordsOnline (9.22s)
+--- PASS: TestDF236RecordsCrash (0.10s)
+--- PASS: TestDF236RecordsMend (0.12s)
+--- PASS: TestDF236RecordsRemote (7.08s)
+--- PASS: TestDF236RecordsCLI (0.25s)
+--- PASS: FuzzDF236Decode (0.01s)
+PASS
+ok  	zeros3	20.134s
+wall 24 s incl. build

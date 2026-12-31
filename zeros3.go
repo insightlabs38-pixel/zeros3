@@ -45897,6 +45897,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleTable(w, r, rawPath, rawQuery, check)
 		return
 	}
+	if strings.HasPrefix(rawPath, zeros3RecordsPrefix) {
+		srv.handleRecords(w, r, rawPath, rawQuery, check)
+		return
+	}
 	if strings.HasPrefix(rawPath, zeros3ArrayPrefix) {
 		srv.handleArray(w, r, rawPath, rawQuery, check)
 		return
@@ -52721,6 +52725,7 @@ type reachabilityResult struct {
 	SnapshotRootCount   int
 	VolumeRootCount     int        // committed volume generations (section 16z)
 	FileTreeRootCount   int        // committed file tree generations (section 16za)
+	RecordsRootCount    int        // committed generations of record collections (section 16zz4)
 	VolumeNodes         int        // distinct volume and file tree nodes read (a graph mark: became live or dead)
 	volumeNodesUnread   [][32]byte // volume map and chunk list nodes without a readable copy: what they name is unknown
 	JournalRootCount    int        // online maintenance: roots of the reconciled journal frames
@@ -54514,6 +54519,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	rep.GraphVolumeReads += gv.reads
 	res.VolumeNodes = gv.reads
 	res.VolumeRootCount, res.FileTreeRootCount = vols.rootCounts()
+	res.RecordsRootCount = vols.recordsCount()
 
 	// Manifests whose count reaches or leaves zero are read and verified; their closures move.
 	type change = graphChange
@@ -58556,6 +58562,7 @@ type VerifyResult struct {
 	SnapshotRootCount   int `json:"snapshot_root_count"`
 	VolumeRootCount     int `json:"volume_root_count,omitempty"`    // committed volume generations (section 16z)
 	FileTreeRootCount   int `json:"filetree_root_count,omitempty"`  // committed file tree generations (section 16za)
+	RecordsRootCount    int `json:"records_root_count,omitempty"`   // committed generations of record collections (section 16zz4)
 	VolumeNodesChecked  int `json:"volume_nodes_checked,omitempty"` // the distinct map nodes of both, each read and hashed
 
 	issueTracker
@@ -58630,6 +58637,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
 	res.MultipartRootCount = rr.MultipartRootCount
 	res.SnapshotRootCount = rr.SnapshotRootCount
 	res.VolumeRootCount, res.FileTreeRootCount, res.VolumeNodesChecked = rr.VolumeRootCount, rr.FileTreeRootCount, rr.VolumeNodes
+	res.RecordsRootCount = rr.RecordsRootCount
 	res.Missing = rr.Missing
 	res.Corrupt = rr.Corrupt
 	res.Invalid = rr.Invalid
@@ -59504,6 +59512,7 @@ type GCResult struct {
 	SnapshotRootCount   int `json:"snapshot_root_count"`
 	VolumeRootCount     int `json:"volume_root_count,omitempty"`   // committed volume generations (section 16z)
 	FileTreeRootCount   int `json:"filetree_root_count,omitempty"` // committed file tree generations (section 16za)
+	RecordsRootCount    int `json:"records_root_count,omitempty"`  // committed generations of record collections (section 16zz4)
 
 	LiveSetOK bool          `json:"live_set_ok"`
 	Issues    []VerifyIssue `json:"issues,omitempty"`
@@ -59588,6 +59597,7 @@ func (store *Store) gcOffline(apply bool) (GCResult, error) {
 		SnapshotRootCount:   rr.SnapshotRootCount,
 		VolumeRootCount:     rr.VolumeRootCount,
 		FileTreeRootCount:   rr.FileTreeRootCount,
+		RecordsRootCount:    rr.RecordsRootCount,
 		LiveSetOK:           rr.OK(),
 		Issues:              rr.Issues,
 		Damage:              damageClass(rr),
@@ -73373,6 +73383,9 @@ func (s *Store) summarizeTargets(rr *reachabilityResult, tg *tierTargets, res *R
 	if rr.VolumeRootCount > 0 {
 		res.RootCounts["volume"] = rr.VolumeRootCount
 	}
+	if rr.RecordsRootCount > 0 {
+		res.RootCounts["records"] = rr.RecordsRootCount
+	}
 	if rr.FileTreeRootCount > 0 {
 		res.RootCounts["filetree"] = rr.FileTreeRootCount
 	}
@@ -84218,7 +84231,7 @@ var handoffKnown = []string{
 	"FORMAT.json", "journal", "chunks", "manifests", "tmp", "snapshots", snapshotPagesDir,
 	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
-	volumesDir, fileTreesDir, // roots; their nodes and blocks are chunks (sections 16z, 16za)
+	volumesDir, fileTreesDir, recordsDir, // roots; their nodes and blocks are chunks (sections 16z, 16za, 16zz4)
 	viewsDir,                     // read sessions, which go on at the destination (section 16zx2)
 	decisionDir,                  // acceptor state: the store moves, and stays one acceptor (section 16zl2)
 	followersDir,                 // followers, which go on at the destination with their cursors (section 16zl3)
@@ -87161,6 +87174,8 @@ type syncDiscoveryResponse struct {
 	Tables int `json:"tables,omitempty"`
 	// Arrays (DF217) is the version of the operations on Zarr arrays below zeros3ArrayPrefix (section 16zz3).
 	Arrays int `json:"arrays,omitempty"`
+	// Records (DF236) is the version of the operations on record collections below zeros3RecordsPrefix (section 16zz4).
+	Records int `json:"records,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
 	// Actions (DF221) is the version of messages zeros3ActionsPath speaks (section 16zf2).
@@ -88564,6 +88579,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
+	d.Records = recAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
@@ -109532,6 +109548,9 @@ func printVerifyHuman(w io.Writer, r VerifyResult) {
 	if r.FileTreeRootCount > 0 {
 		fmt.Fprintf(w, "file trees       %d generations | %d map nodes (volumes' included)\n", r.FileTreeRootCount, r.VolumeNodesChecked)
 	}
+	if r.RecordsRootCount > 0 {
+		fmt.Fprintf(w, "record colls.    %d generations\n", r.RecordsRootCount)
+	}
 	fmt.Fprintf(w, "manifests        %d checked\n", r.ManifestsChecked)
 	fmt.Fprintf(w, "chunks           %d checked\n", r.ChunksChecked)
 	if r.PacksChecked > 0 {
@@ -111601,6 +111620,9 @@ func printGCHuman(w io.Writer, r GCResult) {
 	}
 	if r.FileTreeRootCount > 0 {
 		fmt.Fprintf(w, "file trees       %d generations\n", r.FileTreeRootCount)
+	}
+	if r.RecordsRootCount > 0 {
+		fmt.Fprintf(w, "record colls.    %d generations\n", r.RecordsRootCount)
 	}
 	fmt.Fprintf(w, "live set         ok=%v\n", r.LiveSetOK)
 	fmt.Fprintf(w, "chunks           %d scanned | %d reachable | %d unreachable\n", r.ChunksScanned, r.ChunksReachable, r.ChunksUnreachable)
@@ -148018,7 +148040,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature // so do volume and file tree roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -184133,7 +184155,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
 			return x
 		}
 	}
@@ -193318,7 +193340,7 @@ func protectRepairGone(root string, o protRepairOptions, rep *protRepairReport) 
 	}
 	n, err := drop(func(rel string) bool {
 		top, _, _ := strings.Cut(rel, "/")
-		if top != "snapshots" && top != volumesDir && top != fileTreesDir {
+		if top != "snapshots" && top != volumesDir && top != fileTreesDir && top != recordsDir {
 			return false
 		}
 		rep.Mend.Unrepaired = append(rep.Mend.Unrepaired, rel+": what it names is not all there: not put back")
@@ -193797,7 +193819,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 	base := rel[strings.LastIndexByte(rel, '/')+1:]
 	switch top {
 	case "FORMAT.json", tierPolicyFileName, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
-		segDirName, "bodies", "representations", fileTreesDir, "tiers", "packs", remoteConfigName, remoteManagedName:
+		segDirName, "bodies", "representations", fileTreesDir, recordsDir, "tiers", "packs", remoteConfigName, remoteManagedName:
 		if (top == "packs" || top == "tiers" && strings.Contains(rel, "/packs/")) && base != "packs" {
 			if strings.HasSuffix(base, remoteSidecarSuffix) || strings.HasSuffix(base, remoteRetiredSuffix) {
 				return "", true // what names an offloaded body (DF233); its stub is judged by its magic (protCapture.walk)
@@ -195122,7 +195144,7 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 	for at, try := len(c.ents), 1; cut == nil; try++ {
 		c.ents = c.ents[:at]
 		installs := s.vols.txns.installs.Load()
-		for _, dir := range []string{volumesDir, fileTreesDir} {
+		for _, dir := range []string{volumesDir, fileTreesDir, recordsDir} {
 			if err := c.roots(dir); err != nil {
 				return nil, err
 			}
@@ -196470,6 +196492,13 @@ func mendJudgeAt(root, rel string, r io.ReaderAt, size, need int64) error {
 			}
 		}
 		return named(rel == fmt.Sprintf("%s/%s/%016x%s", top, id, gen, ext), err)
+	case top == recordsDir && ext == recRootExt:
+		b, err := whole(recRootFixed + recMaxNote)
+		if err != nil {
+			return err
+		}
+		r, err := parseRecordsRoot(b)
+		return named(err == nil && rel == fmt.Sprintf("%s/%s/%016x%s", top, r.ID, r.Gen, ext), err)
 	case top == volumesDir && ext == volLogExt:
 		b, err := whole(1 << 32)
 		if err != nil {
@@ -197252,7 +197281,7 @@ func (m *mender) absent(e *protMetaEnt) error {
 	case "snapshots", tierPolicyFileName:
 		m.rep.list(&m.rep.Absent, e.path)
 		put = m.opt.missing
-	case volumesDir, fileTreesDir:
+	case volumesDir, fileTreesDir, recordsDir:
 		if !m.newest(e.path) {
 			return nil // retired by a newer generation, or by its retention
 		}
@@ -201265,10 +201294,11 @@ type volState struct {
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
 
-	published uint64              // counts generations of trees that got their names
-	captured  map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
-	expHeld   map[string][]string // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
-	txns      rootTxns            // transactions that publish roots (section 16zx)
+	published uint64                 // counts generations of trees that got their names
+	captured  map[string][]string    // by a tree's generation: the generations its capture names, none if it is not one
+	expHeld   map[string][]string    // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
+	txns      rootTxns               // transactions that publish roots (section 16zx)
+	recLocks  map[string]*sync.Mutex // per record collection: one batch, fork or deletion at a time (section 16zz4)
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -201799,7 +201829,7 @@ func (s *Store) eachNode(p *remotePlanner, refs []volRef, geo func(i int) volGeo
 			hi = lo + p.start(ws[lo:], p.bulk(), true)
 			var maybe []remoteWant // patches are nodes of volumes
 			for i := lo; i < hi && p.group.started() > begun; i++ {
-				if g := geo(i); g != (volGeo{}) && g != snapGeo && refs[i].level != volRunLevel {
+				if g := geo(i); g != (volGeo{}) && g != snapGeo && g != recGeo && refs[i].level != volRunLevel {
 					maybe = append(maybe, ws[i])
 				}
 			}
@@ -201842,8 +201872,8 @@ func (s *Store) newMapAhead(p *remotePlanner, geo volGeo, tree volRef, whole boo
 	for level[0].level > 0 {
 		below := make([][]volRef, len(level))
 		s.eachNode(p, level, func(int) volGeo { return geo }, func(h *packHandles, i int) {
-			if geo == (volGeo{}) {
-				if n, err := s.ftNode(level[i]); err == nil {
+			if geo == (volGeo{}) || geo == recGeo {
+				if n, err := s.mapNode(cmp.Or(map[volGeo]*ftMapKind{recGeo: recMap}[geo], ftTreeMap), level[i]); err == nil {
 					below[i] = n.kids
 				}
 			} else if n, err := s.volNodeH(level[i], geo, h); err == nil {
@@ -201895,7 +201925,7 @@ func (a *mapAhead) plan(i int) {
 	begun := a.p.group.started()
 	n := a.p.start(a.ws[i:], a.win, true)
 	a.from, a.mid, a.next = i, i+(n+1)/2, i+n
-	if a.geo != (volGeo{}) && a.p.group.started() > begun {
+	if a.geo != (volGeo{}) && a.geo != recGeo && a.p.group.started() > begun {
 		a.s.planBases(a.p, a.ws[i:a.next])
 	}
 }
@@ -203675,14 +203705,26 @@ func (g volGeo) kind() string {
 		return "filetree"
 	case snapGeo:
 		return "snapshot"
+	case recGeo:
+		return "records"
 	}
 	return "volume"
+}
+
+// recordsCount counts the committed generations of record collections.
+func (c *volCapture) recordsCount() (n int) {
+	for i := range c.roots {
+		if c.roots[i].geo == recGeo {
+			n++
+		}
+	}
+	return n
 }
 
 // rootCounts counts the committed roots of each kind.
 func (c *volCapture) rootCounts() (volumes, trees int) {
 	for i := range c.roots {
-		if r := &c.roots[i]; strings.HasSuffix(r.key, "/uncommitted") || r.geo == snapGeo {
+		if r := &c.roots[i]; strings.HasSuffix(r.key, "/uncommitted") || r.geo == snapGeo || r.geo == recGeo {
 			continue
 		} else if r.kind() == "volume" {
 			volumes++
@@ -203761,6 +203803,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 	}
 	s.captureFileTrees(c, known, removed)
 	s.captureSnapCatalogs(c, known, removed)
+	s.captureRecords(c, known, removed)
 	slices.SortFunc(c.roots, func(a, b volRootRefs) int { return cmp.Compare(a.key, b.key) })
 	for i := range c.roots { // generations are fixed-width hex, and "uncommitted" sorts after them
 		id, _, _ := strings.Cut(c.roots[i].key, "/")
@@ -203844,6 +203887,9 @@ func (s *Store) volParse(ref volRef, geo volGeo, h *packHandles) (p volParsed, e
 	}
 	if geo == snapGeo {
 		return snapParseEdges(b, ref.level)
+	}
+	if geo == recGeo {
+		return recParseEdges(b, ref.level)
 	}
 	rows := []volRow(nil)
 	if ref.level == volRunLevel {
@@ -204099,6 +204145,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		}
 	}
 	res.VolumeRootCount, res.FileTreeRootCount = c.rootCounts()
+	res.RecordsRootCount = c.recordsCount()
 	o.owners.typedRoots(c)
 	var refs []chunkRef
 	s.volWalk(walk, c.roots, func(n *volWalkNode, p volParsed, err error) {
@@ -204318,6 +204365,13 @@ func (d *graphVolDelta) apply(g *liveGraph) {
 
 // volRootRefsAt reads one committed root again, a volume's or (geo zero) a file tree's.
 func (s *Store) volRootRefsAt(id string, gen uint64, geo volGeo) (volRootRefs, error) {
+	if geo == recGeo {
+		r, err := s.RecordsRootAt(id, gen)
+		if err != nil {
+			return volRootRefs{}, err
+		}
+		return volRootRefs{size: r.KeyBytes + r.ValueBytes, key: volKey(id, gen), refs: r.refs(), geo: recGeo}, nil
+	}
 	if geo == snapGeo {
 		c, err := s.snapCatalogAt(id)
 		if os.IsNotExist(err) {
@@ -204422,7 +204476,8 @@ func (s *Store) graphAuditVolumes(g *liveGraph, c *volCapture) string {
 func (s *Store) repairLevels(cfg repairConfig, ctx context.Context, st *repairStats) error {
 	vols, err := s.Volumes()
 	trees, terr := s.FileTrees()
-	if (err != nil || len(vols) == 0) && (terr != nil || len(trees) == 0) && !slices.Contains(s.formatSnapshot().Features, manifestPagesFeature) && !slices.Contains(s.formatSnapshot().Features, snapCatFeature) {
+	if (err != nil || len(vols) == 0) && (terr != nil || len(trees) == 0) && !slices.Contains(s.formatSnapshot().Features, manifestPagesFeature) && !slices.Contains(s.formatSnapshot().Features, snapCatFeature) &&
+		!slices.Contains(s.formatSnapshot().Features, recFeature) {
 		return nil // an unreadable listing fails the verify that follows
 	}
 	for range 2 + 64/4 {
@@ -223885,6 +223940,9 @@ func (r *bundleRoot) origin() (id string, gen uint64, commit [32]byte) {
 func (k *rootKind) name() string {
 	if k == volumeKind {
 		return "volume"
+	}
+	if k == recordKind {
+		return "records"
 	}
 	return "tree"
 }
@@ -283322,6 +283380,8 @@ func (u *ownerMarks) typedRoots(c *volCapture) {
 			kind, k := "volume", volumeKind
 			if r.geo == (volGeo{}) {
 				kind, k = "tree", fileTreeKind
+			} else if r.geo == recGeo {
+				kind, k = "records", recordKind
 			}
 			id, gen, _ := strings.Cut(r.key, "/")
 			class := uint8(usageCurrent) // the newest generation: the roots are sorted
@@ -283701,7 +283761,7 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 			}
 		case "manifests", "snapshots", "representations":
 			root(rel, n)
-		case volumesDir, fileTreesDir:
+		case volumesDir, fileTreesDir, recordsDir:
 			if set, ok := u.logs[rel[:len(rel)-len(base)-1]]; ok && u.files[rel] == 0 {
 				owned(set, n)
 			} else {
@@ -322304,6 +322364,2405 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 }
 
 // =============================================================================
+// 16zz4. Record collections: ordered keys and opaque values in generations, ranges, conditional batches, history (`zeros3 records`, DF236)
+//
+// A record collection is an ordered map from keys to values with immutable generations. A key is 1 to recMaxKey bytes and
+// orders as bytes; a value is 0 to recMaxValue bytes. Both are opaque and come back exactly. A collection is not a bucket
+// (a key is not an object, and nothing in the namespace names it) nor a file tree (no paths, inodes or modes): it is what an
+// application would keep in an embedded store (LMDB, RocksDB, SQLite's tables), kept by this one, so that every retained
+// generation stays readable and what generations, forks and other stores share is stored once.
+//
+// Map. The nodes are those of file trees and catalogs (sections 16za, 16zm), with their magic "ZRN1" and a record per row:
+// its key, and as value one byte of form followed by the value itself (inline, at most recInlineMax bytes) or by the value's
+// SHA-256, its size and its chunks, cut as an object's bytes are cut (chunked), so a value shares chunks with an object or
+// another value of the same bytes. Which row ends a node follows from the keys and the rows' sizes alone, so equal
+// collections have equal trees whatever their history was, in any store: the digest of the top node (Contents) commits to
+// the records, and two generations, or two stores, differ only below nodes that differ. There are no overlay runs: a run
+// would keep what it replaces reachable and make the digest a function of the history (DF236 raw/lab.txt prices both).
+//
+// Root. records/<uuid>/<generation, 16 hex digits>.zrc is one generation, written once after everything it names is durable;
+// its rename is the commit point, the greatest generation the head, and its SHA-256 the commitment (of the representation:
+// lineage and note included, so equal contents may have different commitments). Integers little-endian:
+//
+//	"ZS3RECRT" | u16 version | 6 zero bytes | UUID | u64 generation | i64 created (Unix ns) | u64 parent generation |
+//	its commitment | origin UUID | u64 origin generation | its commitment | u64 records | u64 key bytes | u64 value bytes |
+//	tree reference (digest, u32 bytes, u8 level) | u16 note bytes | note | CRC32C of everything before it
+//
+// Batch. A batch is a list of puts, deletes and checks, at most recBatchOps of them and recBatchBytes of keys and values,
+// each key once, and optionally the head it is for. Checks (absent, present, a value's SHA-256) are read at the head under
+// the collection's lock; if one fails nothing is written. Otherwise the batch becomes the next generation, all of it or none:
+// value chunks and nodes are stored, then the root gets its name. A batch on a head other than the one it expects is refused.
+// The durability of a batch is that of a generation: acknowledged means renamed and the directory synced.
+//
+// Reads. get, scan (a range [from, to) or a prefix, ascending or descending, with a limit and a key to go on after) and diff
+// (what two generations, of one collection or of two, hold differently, by key, without reading what they share) at any
+// retained generation. A reader holds its generation against deletion while it reads.
+//
+// Lifetime. Every generation is a root until it is deleted (delete -gen, retain, delete); the head cannot be, nor one with a
+// reader. Reachability, the live graph, verify, usage and handoff count the nodes and chunks as those of trees. fork publishes
+// a generation as generation 1 of a new collection, copying nothing. export writes generations of a collection (all, or
+// those after a base generation) as one self-checking file of roots, nodes and chunks, each once; import checks every digest,
+// commitment and lineage, stores, and only then gives the roots their names.
+//
+// The store feature "records" is recorded before the first root, so builds that would not see these roots refuse the store.
+// Not here: owners' endpoints, captures, archives and transactions over several roots name volumes and trees only.
+// =============================================================================
+
+const (
+	recordsDir     = "records"
+	recFeature     = "records"
+	recRootExt     = ".zrc"
+	recRootMagic   = "ZS3RECRT"
+	recRootVersion = 1
+	recNodeMagic   = "ZRN1"
+	recRootFixed   = 16 + 16 + 8 + 8 + 8 + 32 + 16 + 8 + 32 + 3*8 + 37 + 2 + 4
+	recMaxKey      = 4 << 10
+	recMaxValue    = 16 << 20 // in at most recMaxChunks chunks of at least the chunker's least size
+	recMaxChunks   = recMaxValue / cdcMinChunkSize
+	recMaxNote     = 1 << 10
+	recFormInline  = 0
+	recFormChunked = 1
+	recAPIVersion  = 1
+	recExportMagic = "ZS3RECX1\n"
+	recExportEnd   = "ZS3RECXE"
+
+	recBatchOps   = 1 << 17
+	recBatchBytes = int64(256 << 20)
+	recScanMax    = 1 << 16 // records of one scan
+	recDiffMax    = 1 << 20 // differences of one diff
+)
+
+// Bounds; variables so that tests and the lab can move them. They are a part of the format: a collection's nodes are cut
+// by them, and a value of at most recInlineMax bytes is inline (and only then).
+var (
+	recInlineMax  = 1 << 10
+	recNodeMin    = 1 << 10  // key and value bytes from which a node may end
+	recNodeTarget = 4 << 10  // expected size
+	recNodeMax    = 32 << 10 // a node ends here at the latest
+)
+
+var (
+	errRecords         = errors.New("records: invalid argument")
+	errNoSuchRecords   = errors.New("records: no such collection or generation")
+	errRecordsRoot     = errors.New("records: corrupt root")
+	errRecordsNode     = errors.New("records: corrupt record")
+	errRecordsConflict = errors.New("records: the head generation is not the expected one")
+	errRecordsCheck    = errors.New("records: a condition of the batch does not hold")
+	errNoSuchRecord    = errors.New("records: no such key")
+)
+
+var recMap = &ftMapKind{recNodeMagic, 1, recMaxKey, &recNodeMin, &recNodeTarget, &recNodeMax, recCheckRow}
+
+var recordKind = &rootKind{recordsDir, recRootExt, recFeature, errNoSuchRecords, errRecordsRoot}
+
+// recGeo marks the roots and nodes of record collections among those of volumes, file trees and catalogs.
+var recGeo = volGeo{fanLog: 0xfe}
+
+// ---- rows ---------------------------------------------------------------------
+
+// recVal is a record's value as its row says: inline bytes, or the chunks of a value.
+type recVal struct {
+	inline []byte // form inline
+	sha    [32]byte
+	size   int64
+	chunks []chunkSum // form chunked
+}
+
+func (v *recVal) chunked() bool { return v.chunks != nil }
+
+func (v *recVal) sum() [32]byte {
+	if v.chunked() {
+		return v.sha
+	}
+	return sha256.Sum256(v.inline)
+}
+
+func (v *recVal) length() int64 {
+	if v.chunked() {
+		return v.size
+	}
+	return int64(len(v.inline))
+}
+
+func (v *recVal) encode() []byte {
+	if !v.chunked() {
+		return append([]byte{recFormInline}, v.inline...)
+	}
+	b := make([]byte, 0, 1+32+20+36*len(v.chunks))
+	b = append(b, recFormChunked)
+	b = append(b, v.sha[:]...)
+	b = binary.AppendUvarint(b, uint64(v.size))
+	b = binary.AppendUvarint(b, uint64(len(v.chunks)))
+	for _, c := range v.chunks {
+		b = append(b, c.sum[:]...)
+		b = binary.AppendUvarint(b, uint64(c.n))
+	}
+	return b
+}
+
+// recDecode parses a row's value; it is canonical: inline exactly when the value has at most recInlineMax bytes.
+func recDecode(b []byte) (v recVal, err error) {
+	bad := func(why string) (recVal, error) { return recVal{}, fmt.Errorf("%w: %s", errRecordsNode, why) }
+	if len(b) == 0 {
+		return bad("no form")
+	}
+	switch b[0] {
+	case recFormInline:
+		if len(b)-1 > recInlineMax {
+			return bad("inline value too long")
+		}
+		return recVal{inline: b[1:]}, nil
+	case recFormChunked:
+	default:
+		return bad("form")
+	}
+	r := ftReader{b: b[1:]}
+	copy(v.sha[:], r.take(32))
+	v.size = int64(r.uint(recMaxValue))
+	n := int(r.uint(recMaxChunks))
+	if r.bad || n == 0 || v.size <= int64(recInlineMax) {
+		return bad("chunked value")
+	}
+	v.chunks = make([]chunkSum, n)
+	var total int64
+	for i := range v.chunks {
+		copy(v.chunks[i].sum[:], r.take(32))
+		v.chunks[i].n = int64(r.uint(cdcMaxChunkSize))
+		total += v.chunks[i].n
+		if r.bad || v.chunks[i].n == 0 {
+			return bad("chunk")
+		}
+	}
+	if len(r.b) != 0 || total != v.size {
+		return bad("chunks and size")
+	}
+	return v, nil
+}
+
+func recCheckRow(k string, v []byte) error {
+	if len(k) > recMaxKey {
+		return fmt.Errorf("%w: key of %d bytes", errRecordsNode, len(k))
+	}
+	_, err := recDecode(v)
+	return err
+}
+
+// recParseEdges lists what a node names, for reachability: children and the chunks of values.
+func recParseEdges(b []byte, level uint8) (p volParsed, err error) {
+	n, err := recMap.parse(b, level)
+	if err != nil {
+		return p, err
+	}
+	p.nodes = n.kids
+	for _, raw := range n.vals {
+		if len(raw) > 0 && raw[0] == recFormChunked {
+			v, err := recDecode(raw)
+			if err != nil {
+				return p, err
+			}
+			p.blocks = append(p.blocks, v.chunks...)
+		}
+	}
+	return p, nil
+}
+
+// ---- roots --------------------------------------------------------------------
+
+// RecordsRoot is one generation of a collection.
+type RecordsRoot struct {
+	ID         string    `json:"id"`
+	Gen        uint64    `json:"generation"`
+	Created    time.Time `json:"created"`
+	ParentGen  uint64    `json:"parent_generation,omitempty"`
+	Parent     [32]byte  `json:"-"`
+	OriginID   string    `json:"origin,omitempty"` // forked or imported as new from this collection
+	OriginGen  uint64    `json:"origin_generation,omitempty"`
+	Origin     [32]byte  `json:"-"`
+	Records    int64     `json:"records"`
+	KeyBytes   int64     `json:"key_bytes"`
+	ValueBytes int64     `json:"value_bytes"`
+	Note       string    `json:"note,omitempty"`
+
+	tree   volRef
+	raw    []byte
+	commit [32]byte
+}
+
+func (r *RecordsRoot) Commitment() [32]byte { return r.commit }
+
+// Contents is the digest of the map: equal for equal records, whatever generation, collection or store holds them, and zero
+// for none.
+func (r *RecordsRoot) Contents() [32]byte { return r.tree.sum }
+
+func (r *RecordsRoot) MarshalJSON() ([]byte, error) {
+	type plain RecordsRoot
+	v := struct {
+		*plain
+		Commitment string `json:"commitment"`
+		Contents   string `json:"contents"`
+		Parent     string `json:"parent,omitempty"`
+		Origin     string `json:"origin_commitment,omitempty"`
+		NodeBytes  uint32 `json:"top_node_bytes,omitempty"`
+		Levels     int    `json:"levels"`
+	}{plain: (*plain)(r), Commitment: hex.EncodeToString(r.commit[:]), Contents: hex.EncodeToString(r.tree.sum[:]), NodeBytes: r.tree.n}
+	if r.tree.n > 0 {
+		v.Levels = int(r.tree.level) + 1
+	}
+	if r.ParentGen > 0 {
+		v.Parent = hex.EncodeToString(r.Parent[:])
+	}
+	if r.OriginGen > 0 {
+		v.Origin = hex.EncodeToString(r.Origin[:])
+	}
+	return json.Marshal(v)
+}
+
+func (r *RecordsRoot) refs() []volRef {
+	if r.tree.n == 0 {
+		return nil
+	}
+	return []volRef{r.tree}
+}
+
+func (r *RecordsRoot) seal() {
+	le := binary.LittleEndian
+	b := make([]byte, 0, recRootFixed+len(r.Note))
+	b = append(b, recRootMagic...)
+	b = append(le.AppendUint16(b, recRootVersion), 0, 0, 0, 0, 0, 0)
+	u := volUUIDBytes(r.ID)
+	b = append(b, u[:]...)
+	b = le.AppendUint64(b, r.Gen)
+	b = le.AppendUint64(b, uint64(r.Created.UnixNano()))
+	b = le.AppendUint64(b, r.ParentGen)
+	b = append(b, r.Parent[:]...)
+	var o [16]byte
+	if r.OriginID != "" {
+		o = volUUIDBytes(r.OriginID)
+	}
+	b = append(b, o[:]...)
+	b = le.AppendUint64(b, r.OriginGen)
+	b = append(b, r.Origin[:]...)
+	b = le.AppendUint64(b, uint64(r.Records))
+	b = le.AppendUint64(b, uint64(r.KeyBytes))
+	b = le.AppendUint64(b, uint64(r.ValueBytes))
+	b = r.tree.append(b)
+	b = le.AppendUint16(b, uint16(len(r.Note)))
+	b = append(b, r.Note...)
+	r.raw = le.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+	r.commit = sha256.Sum256(r.raw)
+}
+
+func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
+	bad := func(why string) (*RecordsRoot, error) { return nil, fmt.Errorf("%w: %s", errRecordsRoot, why) }
+	le := binary.LittleEndian
+	if len(b) < recRootFixed || len(b) > recRootFixed+recMaxNote || string(b[:8]) != recRootMagic {
+		return bad("header")
+	}
+	if crc32.Checksum(b[:len(b)-4], castagnoliTable) != le.Uint32(b[len(b)-4:]) {
+		return bad("checksum")
+	}
+	if v := le.Uint16(b[8:]); v != recRootVersion {
+		return bad(fmt.Sprintf("version %d (this build reads %d)", v, recRootVersion))
+	}
+	p := b[16 : len(b)-4]
+	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
+	u64 := func() uint64 { return le.Uint64(take(8)) }
+	id := func(u []byte) string { return string(nsAppendUUID(nil, u)) }
+	r := &RecordsRoot{ID: id(take(16)), Gen: u64()}
+	r.Created = time.Unix(0, int64(u64())).UTC()
+	r.ParentGen = u64()
+	copy(r.Parent[:], take(32))
+	if o := take(16); [16]byte(o) != ([16]byte{}) {
+		r.OriginID = id(o)
+	}
+	r.OriginGen = u64()
+	copy(r.Origin[:], take(32))
+	r.Records, r.KeyBytes, r.ValueBytes = int64(u64()), int64(u64()), int64(u64())
+	copy(r.tree.sum[:], take(32))
+	r.tree.n, r.tree.level = le.Uint32(take(4)), take(1)[0]
+	if n := int(le.Uint16(take(2))); n != len(p) {
+		return bad("note")
+	}
+	r.Note = string(p)
+	switch {
+	case !validSnapshotUUID(r.ID) || r.Gen == 0:
+		return bad("identity")
+	case r.ParentGen >= r.Gen, (r.ParentGen == 0) != (r.Parent == [32]byte{}), (r.OriginID == "") != (r.OriginGen == 0),
+		r.OriginID != "" && !validSnapshotUUID(r.OriginID):
+		return bad("lineage")
+	case r.tree.n == 0 && r.tree != (volRef{}), r.tree.n > cdcMaxChunkSize, r.tree.level > ftMaxLevel, r.tree.n > 0 && r.tree.n <= ftNodeHeader:
+		return bad("tree reference")
+	case r.Records < 0 || r.KeyBytes < 0 || r.ValueBytes < 0, (r.Records == 0) != (r.tree.n == 0), r.KeyBytes < r.Records:
+		return bad("counts")
+	}
+	raw := bytes.Clone(b)
+	if r.seal(); !bytes.Equal(raw, r.raw) {
+		return bad("not canonical")
+	}
+	return r, nil
+}
+
+// Records lists the IDs of the collections, sorted.
+func (s *Store) Records() ([]string, error) { return s.rootIDs(recordKind) }
+
+// RecordsGenerations lists the generations of a collection, oldest first.
+func (s *Store) RecordsGenerations(id string) ([]uint64, error) {
+	if !validSnapshotUUID(id) {
+		return nil, errNoSuchRecords
+	}
+	g, err := s.rootGenerations(recordKind, id)
+	if err == nil && len(g) == 0 {
+		err = errNoSuchRecords
+	}
+	return g, err
+}
+
+// RecordsRootAt reads and checks one generation's root (gen 0: the head).
+func (s *Store) RecordsRootAt(id string, gen uint64) (*RecordsRoot, error) {
+	if !validSnapshotUUID(id) {
+		return nil, errNoSuchRecords
+	}
+	if gen == 0 {
+		gens, err := s.RecordsGenerations(id)
+		if err != nil {
+			return nil, err
+		}
+		gen = gens[len(gens)-1]
+	}
+	if s.bundles != nil {
+		return nil, errNoSuchRecords
+	}
+	b, err := s.readRootFile(recordKind, id, gen)
+	if os.IsNotExist(err) {
+		return nil, errNoSuchRecords
+	}
+	if err != nil {
+		return nil, err
+	}
+	r, err := parseRecordsRoot(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", volKey(id, gen), err)
+	}
+	if r.ID != id || r.Gen != gen {
+		return nil, fmt.Errorf("%w: %s holds %s", errRecordsRoot, volKey(id, gen), volKey(r.ID, r.Gen))
+	}
+	return r, nil
+}
+
+func (s *Store) recPublish(r *RecordsRoot) error {
+	if s.sharedOpen {
+		return errors.New("records: the store is open read-only")
+	}
+	r.seal()
+	return s.publishRoot(recordKind, r.ID, r.Gen, r.raw, nil)
+}
+
+// recLock serializes the batches, forks of a head and deletions of one collection in this process; one writer process has a
+// store (section 13).
+func (s *Store) recLock(id string) func() {
+	s.vols.mu.Lock()
+	if s.vols.recLocks == nil {
+		s.vols.recLocks = map[string]*sync.Mutex{}
+	}
+	m := s.vols.recLocks[id]
+	if m == nil {
+		m = &sync.Mutex{}
+		s.vols.recLocks[id] = m
+	}
+	s.vols.mu.Unlock()
+	m.Lock()
+	return m.Unlock
+}
+
+// RecordsCreate publishes generation 1 of a new, empty collection.
+func (s *Store) RecordsCreate(note string) (*RecordsRoot, error) {
+	if len(note) > recMaxNote {
+		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+	}
+	defer s.beginOp()()
+	r := &RecordsRoot{ID: newUUIDv7(), Gen: 1, Created: time.Now().UTC(), Note: note}
+	return r, s.recPublish(r)
+}
+
+// RecordsFork publishes generation gen (0: the head) of a collection as generation 1 of a new one. Nothing is copied.
+func (s *Store) RecordsFork(id string, gen uint64, note string) (*RecordsRoot, error) {
+	if len(note) > recMaxNote {
+		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+	}
+	rd, err := s.RecordsOpen(id, gen) // the source stays live until the fork names the same nodes
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	defer s.beginOp()()
+	src := rd.root
+	r := &RecordsRoot{ID: newUUIDv7(), Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
+		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree}
+	return r, s.recPublish(r)
+}
+
+// RecordsDeleteGeneration removes one generation: not the head, nor one with a reader.
+func (s *Store) RecordsDeleteGeneration(id string, gen uint64) error {
+	defer s.recLock(id)()
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return err
+	}
+	if gen == gens[len(gens)-1] {
+		return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, gen)
+	}
+	if !slices.Contains(gens, gen) {
+		return errNoSuchRecords
+	}
+	return s.removeRootsIf(recordKind, id, []uint64{gen}, false, nil)
+}
+
+// RecordsRetain deletes the generations older than the keep newest, except those with a reader, and says how many it deleted.
+func (s *Store) RecordsRetain(id string, keep int) (int, error) {
+	defer s.recLock(id)()
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
+		switch err := s.removeRootsIf(recordKind, id, []uint64{g}, false, nil); {
+		case err == nil:
+			n++
+		case !errors.Is(err, errVolumeBusy):
+			return n, err
+		}
+	}
+	return n, nil
+}
+
+// RecordsDelete removes a collection, oldest generation first, so a crash leaves the head in place.
+func (s *Store) RecordsDelete(id string) error {
+	defer s.recLock(id)()
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return err
+	}
+	if err := s.removeRootsIf(recordKind, id, gens, true, nil); err != nil {
+		return err
+	}
+	return s.recDropDir(id)
+}
+
+func (s *Store) recDropDir(id string) error {
+	err := os.Remove(s.rootDir(recordKind, id))
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return syncDir(filepath.Join(s.root, recordsDir))
+}
+
+// captureRecords adds every committed generation to a capture; batches are operations (beginOp) and so are drained before
+// one is taken. Held: vols.mu.
+func (s *Store) captureRecords(c *volCapture, known map[string]volRootRefs, removed map[string]bool) {
+	ids, err := s.Records()
+	if err != nil {
+		c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: recordsDir + "/", Detail: err.Error()})
+	}
+	for _, id := range ids {
+		gens, err := s.rootGenerations(recordKind, id)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: "records:" + id, Detail: err.Error()})
+			continue
+		}
+		commits := map[uint64][32]byte{}
+		var read []*RecordsRoot
+		for _, g := range gens {
+			key := volKey(id, g)
+			if k, ok := known[key]; ok && !removed[key] {
+				c.roots = append(c.roots, k)
+				continue
+			}
+			r, err := s.RecordsRootAt(id, g)
+			if errors.Is(err, errNoSuchRecords) {
+				continue
+			}
+			if err != nil {
+				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "records:" + key, Detail: err.Error()})
+				continue
+			}
+			c.roots = append(c.roots, volRootRefs{size: r.KeyBytes + r.ValueBytes, key: key, refs: r.refs(), geo: recGeo})
+			commits[g] = r.commit
+			read = append(read, r)
+		}
+		for _, r := range read {
+			if p, ok := commits[r.ParentGen]; ok && r.ParentGen > 0 && p != r.Parent {
+				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "records:" + volKey(id, r.Gen), Detail: "the parent generation's commitment is not the recorded one"})
+			}
+		}
+	}
+}
+
+// ---- reading ------------------------------------------------------------------
+
+// RecordsReader reads one generation and holds it against deletion until Close.
+type RecordsReader struct {
+	s      *Store
+	root   *RecordsRoot
+	view   ftView
+	closed bool
+}
+
+// RecordsOpen opens generation gen (0: the head).
+func (s *Store) RecordsOpen(id string, gen uint64) (*RecordsReader, error) {
+	defer s.beginRead()()
+	s.vols.mu.Lock()
+	r, err := s.RecordsRootAt(id, gen)
+	if err == nil {
+		if s.vols.readers == nil {
+			s.vols.readers = map[string]int{}
+		}
+		s.vols.readers[volKey(r.ID, r.Gen)]++
+	}
+	s.vols.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	s.planRefs(r.refs())
+	return &RecordsReader{s: s, root: r, view: ftView{s: s, kind: recMap, tree: r.tree}}, nil
+}
+
+func (rd *RecordsReader) Root() *RecordsRoot { return rd.root }
+
+func (rd *RecordsReader) Close() error {
+	s := rd.s
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	if rd.closed {
+		return nil
+	}
+	rd.closed = true
+	k := volKey(rd.root.ID, rd.root.Gen)
+	if s.vols.readers[k]--; s.vols.readers[k] <= 0 {
+		delete(s.vols.readers, k)
+	}
+	return nil
+}
+
+func recKeyOK(k string) error {
+	if len(k) == 0 || len(k) > recMaxKey {
+		return fmt.Errorf("%w: a key has 1 to %d bytes", errRecords, recMaxKey)
+	}
+	return nil
+}
+
+// row returns the row of key, if there is one.
+func (rd *RecordsReader) row(key string) (recVal, bool, error) {
+	raw, ok, err := rd.view.get(key)
+	if err != nil || !ok {
+		return recVal{}, false, err
+	}
+	v, err := recDecode(raw)
+	return v, err == nil, err
+}
+
+// Get returns the value of key; ok is false when there is none.
+func (rd *RecordsReader) Get(key string) (val []byte, ok bool, err error) {
+	defer rd.s.beginRead()()
+	if err := recKeyOK(key); err != nil {
+		return nil, false, err
+	}
+	v, ok, err := rd.row(key)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	val, err = rd.s.recValue(&v)
+	return val, err == nil, err
+}
+
+// recValue returns a value's bytes, every chunk verified, and the whole checked against its SHA-256.
+func (s *Store) recValue(v *recVal) ([]byte, error) {
+	if !v.chunked() {
+		return v.inline, nil
+	}
+	out := make([]byte, 0, v.size)
+	for _, c := range v.chunks {
+		b, err := s.casReadH(c.sum, nil, nil)
+		if err != nil {
+			return nil, fmt.Errorf("records: value chunk %x: %w", c.sum, err)
+		}
+		if int64(len(b)) != c.n {
+			return nil, fmt.Errorf("%w: chunk %x is %d bytes, the record says %d", errRecordsNode, c.sum, len(b), c.n)
+		}
+		out = append(out, b...)
+	}
+	if sha256.Sum256(out) != v.sha {
+		return nil, fmt.Errorf("%w: a value is not the one its record names", errRecordsNode)
+	}
+	return out, nil
+}
+
+// RecordsScan selects records: keys in [From, To) (To empty: no end) that begin with Prefix, after After (ascending) or before
+// it (descending), at most Limit.
+type RecordsScan struct {
+	From, To, Prefix, After string
+	Reverse                 bool
+	Limit                   int
+	Values                  bool // read the values, not only their sizes and digests
+}
+
+// Record is one record as a scan, a get or a diff gives it.
+type Record struct {
+	Key    string
+	Value  []byte // when asked for
+	Size   int64
+	SHA256 [32]byte
+}
+
+func (rec *Record) UnmarshalJSON(b []byte) error {
+	var v struct {
+		Key    *string `json:"key"`
+		Key64  []byte  `json:"key_base64"`
+		Size   int64   `json:"size"`
+		SHA256 string  `json:"sha256"`
+		Value  *string `json:"value"`
+		Val64  []byte  `json:"value_base64"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return err
+	}
+	*rec = Record{Key: string(v.Key64), Size: v.Size, Value: v.Val64}
+	if v.Key != nil {
+		rec.Key = *v.Key
+	}
+	if v.Value != nil {
+		rec.Value = []byte(*v.Value)
+	}
+	if v.SHA256 != "" {
+		sum, err := decodeHexSHA256(v.SHA256)
+		if err != nil {
+			return err
+		}
+		rec.SHA256 = sum
+	}
+	return nil
+}
+
+func (rec Record) MarshalJSON() ([]byte, error) {
+	v := struct {
+		Key    string  `json:"key,omitempty"`
+		Key64  []byte  `json:"key_base64,omitempty"`
+		Size   int64   `json:"size"`
+		SHA256 string  `json:"sha256"`
+		Value  *string `json:"value,omitempty"`
+		Val64  []byte  `json:"value_base64,omitempty"`
+	}{Size: rec.Size, SHA256: hex.EncodeToString(rec.SHA256[:])}
+	if utf8.ValidString(rec.Key) {
+		v.Key = rec.Key
+	} else {
+		v.Key64 = []byte(rec.Key)
+	}
+	if rec.Value != nil {
+		if utf8.Valid(rec.Value) {
+			s := string(rec.Value)
+			v.Value = &s
+		} else {
+			v.Val64 = rec.Value
+		}
+	}
+	return json.Marshal(v)
+}
+
+// bounds returns the scan's range as [lo, hi) with hi "" for none.
+func (q *RecordsScan) bounds() (lo, hi string) {
+	lo, hi = q.From, q.To
+	if q.Prefix != "" {
+		lo = max(lo, q.Prefix)
+		if end, ok := recPrefixEnd(q.Prefix); ok && (hi == "" || end < hi) {
+			hi = end
+		}
+	}
+	return lo, hi
+}
+
+// recPrefixEnd is the least key after every key that begins with p; false: there is none.
+func recPrefixEnd(p string) (string, bool) {
+	b := []byte(p)
+	for i := len(b) - 1; i >= 0; i-- {
+		if b[i] < 0xff {
+			b[i]++
+			return string(b[:i+1]), true
+		}
+	}
+	return "", false
+}
+
+// Scan calls fn for the selected records in order; it returns the key after which a scan goes on ("" at the end).
+func (rd *RecordsReader) Scan(q RecordsScan, fn func(Record) error) (next string, err error) {
+	defer rd.s.beginRead()()
+	lo, hi := q.bounds()
+	limit := cmp.Or(q.Limit, recScanMax)
+	if limit < 0 || limit > recScanMax {
+		return "", fmt.Errorf("%w: a scan has at most %d records", errRecords, recScanMax)
+	}
+	n, last := 0, ""
+	emit := func(k string, raw []byte) (bool, error) {
+		if n == limit {
+			return false, nil
+		}
+		v, err := recDecode(raw)
+		if err != nil {
+			return false, err
+		}
+		rec := Record{Key: k, Size: v.length(), SHA256: v.sum()}
+		if q.Values {
+			if rec.Value, err = rd.s.recValue(&v); err != nil {
+				return false, err
+			}
+			if rec.Value == nil {
+				rec.Value = []byte{}
+			}
+		}
+		n, last = n+1, k
+		return true, fn(rec)
+	}
+	more := false
+	if !q.Reverse {
+		from := lo
+		if q.After != "" && q.After >= from {
+			from = q.After + "\x00"
+		}
+		it := rd.view.iter(from)
+		for it.next() {
+			if hi != "" && it.key >= hi {
+				break
+			}
+			ok, err := emit(it.key, it.val)
+			if err != nil {
+				return "", err
+			}
+			if !ok {
+				more = true
+				break
+			}
+		}
+		if err := it.err(); err != nil {
+			return "", err
+		}
+	} else {
+		before := hi
+		if q.After != "" && (before == "" || q.After < before) {
+			before = q.After
+		}
+		stop := errors.New("stop")
+		err := rd.s.recDescend(rd.root.tree, before, func(k string, raw []byte) error {
+			if k < lo {
+				return stop
+			}
+			ok, err := emit(k, raw)
+			if err == nil && !ok {
+				more = true
+				return stop
+			}
+			return err
+		})
+		if err != nil && err != stop {
+			return "", err
+		}
+	}
+	if more {
+		return last, nil
+	}
+	return "", nil
+}
+
+// recDescend calls fn for the rows below ref whose keys are before before ("": all), greatest first.
+func (s *Store) recDescend(ref volRef, before string, fn func(k string, raw []byte) error) error {
+	if ref.n == 0 {
+		return nil
+	}
+	n, err := s.mapNode(recMap, ref)
+	if err != nil {
+		return err
+	}
+	i := len(n.keys) - 1
+	if before != "" {
+		i, _ = slices.BinarySearch(n.keys, before)
+		i-- // the last key, or child, that begins before it
+	}
+	for ; i >= 0; i-- {
+		if n.kids != nil {
+			if err := s.recDescend(n.kids[i], before, fn); err != nil {
+				return err
+			}
+		} else if err := fn(n.keys[i], n.vals[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ---- batches ------------------------------------------------------------------
+
+// RecordOp is one change or check of a batch. Key and Value are bytes; in JSON as text or as base64.
+type RecordOp struct {
+	Op     string // put | delete | check
+	Key    string
+	Value  []byte
+	If     string // put, delete, check: "absent", "present" or "" (put and delete: no condition)
+	SHA256 string // a condition: the key's value has this SHA-256 (hex)
+}
+
+func (o *RecordOp) UnmarshalJSON(b []byte) error {
+	var v struct {
+		Op     string  `json:"op"`
+		Key    *string `json:"key"`
+		Key64  []byte  `json:"key_base64"`
+		Value  *string `json:"value"`
+		Val64  []byte  `json:"value_base64"`
+		If     string  `json:"if"`
+		SHA256 string  `json:"if_sha256"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&v); err != nil {
+		return fmt.Errorf("%w: %v", errRecords, err)
+	}
+	if (v.Key != nil) == (v.Key64 != nil) || v.Value != nil && v.Val64 != nil {
+		return fmt.Errorf("%w: an operation has key or key_base64, and value or value_base64", errRecords)
+	}
+	*o = RecordOp{Op: v.Op, If: v.If, SHA256: v.SHA256, Value: v.Val64}
+	if v.Key != nil {
+		o.Key = *v.Key
+	} else {
+		o.Key = string(v.Key64)
+	}
+	if v.Value != nil {
+		o.Value = []byte(*v.Value)
+	}
+	if o.Op == "put" && o.Value == nil {
+		o.Value = []byte{}
+	}
+	return nil
+}
+
+func (o RecordOp) MarshalJSON() ([]byte, error) {
+	v := map[string]any{"op": o.Op}
+	if utf8.ValidString(o.Key) {
+		v["key"] = o.Key
+	} else {
+		v["key_base64"] = []byte(o.Key)
+	}
+	if o.Op == "put" {
+		if utf8.Valid(o.Value) {
+			v["value"] = string(o.Value)
+		} else {
+			v["value_base64"] = o.Value
+		}
+	}
+	if o.If != "" {
+		v["if"] = o.If
+	}
+	if o.SHA256 != "" {
+		v["if_sha256"] = o.SHA256
+	}
+	return json.Marshal(v)
+}
+
+// RecordBatch is one atomic change: every operation takes effect in one new generation, or none does.
+type RecordBatch struct {
+	Version int        `json:"version,omitempty"`
+	Expect  uint64     `json:"expect,omitempty"` // the head the batch is for (0: whichever)
+	Note    string     `json:"note,omitempty"`
+	Ops     []RecordOp `json:"ops"`
+}
+
+// RecordBatchResult says what a batch did.
+type RecordBatchResult struct {
+	Root       *RecordsRoot `json:"root"`
+	Committed  bool         `json:"committed"` // false: only checks, and no generation
+	Put        int          `json:"put"`       // records set: new ones and changed ones
+	New        int          `json:"new"`
+	Unchanged  int          `json:"unchanged"` // puts of the value the key had
+	Deleted    int          `json:"deleted"`
+	Absent     int          `json:"absent"` // deletes of keys there were not
+	NodesNew   int64        `json:"nodes_new"`
+	NodeBytes  int64        `json:"node_bytes"`
+	ChunksNew  int64        `json:"chunks_new"`
+	ChunkBytes int64        `json:"chunk_bytes"`
+}
+
+// RecordsFailed is a condition that did not hold; nothing was written.
+type RecordsFailed struct {
+	Index int    `json:"index"`
+	Key   string `json:"key"`
+	Why   string `json:"why"`
+}
+
+func (e *RecordsFailed) Error() string {
+	return fmt.Sprintf("%v: operation %d (key %q): %s", errRecordsCheck, e.Index, e.Key, e.Why)
+}
+
+func (e *RecordsFailed) Unwrap() error { return errRecordsCheck }
+
+func (b *RecordBatch) check() error {
+	if b.Version != 0 && b.Version != recAPIVersion {
+		return fmt.Errorf("%w: version %d (this build speaks %d)", errRecords, b.Version, recAPIVersion)
+	}
+	if len(b.Ops) == 0 || len(b.Ops) > recBatchOps {
+		return fmt.Errorf("%w: a batch has 1 to %d operations", errRecords, recBatchOps)
+	}
+	if len(b.Note) > recMaxNote {
+		return fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+	}
+	var total int64
+	seen := make(map[string]struct{}, len(b.Ops))
+	for i := range b.Ops {
+		o := &b.Ops[i]
+		if err := recKeyOK(o.Key); err != nil {
+			return fmt.Errorf("operation %d: %w", i, err)
+		}
+		if _, dup := seen[o.Key]; dup {
+			return fmt.Errorf("%w: operation %d: key %q is in the batch twice", errRecords, i, o.Key)
+		}
+		seen[o.Key] = struct{}{}
+		switch o.Op {
+		case "put":
+			if len(o.Value) > recMaxValue {
+				return fmt.Errorf("%w: operation %d: a value has at most %d bytes", errRecords, i, recMaxValue)
+			}
+		case "delete":
+			if o.Value != nil {
+				return fmt.Errorf("%w: operation %d: a delete has no value", errRecords, i)
+			}
+		case "check":
+			if o.Value != nil || o.If == "" && o.SHA256 == "" {
+				return fmt.Errorf("%w: operation %d: a check has a condition and no value", errRecords, i)
+			}
+		default:
+			return fmt.Errorf("%w: operation %d: op is put, delete or check", errRecords, i)
+		}
+		if o.If != "" && o.If != "absent" && o.If != "present" || o.SHA256 != "" && (o.If == "absent" || !isHexDigest(o.SHA256)) {
+			return fmt.Errorf("%w: operation %d: if is absent or present; if_sha256 is 64 hexadecimal digits", errRecords, i)
+		}
+		if total += int64(len(o.Key) + len(o.Value)); total > recBatchBytes {
+			return fmt.Errorf("%w: a batch has at most %d bytes of keys and values", errRecords, recBatchBytes)
+		}
+	}
+	return nil
+}
+
+func isHexDigest(s string) bool {
+	_, err := decodeHexSHA256(s)
+	return err == nil
+}
+
+// recCut cuts a value as an object's bytes are cut; its chunks go to the sink.
+func recCut(k *volSink, b []byte) (recVal, error) {
+	if len(b) <= recInlineMax {
+		return recVal{inline: b}, nil
+	}
+	v := recVal{sha: sha256.Sum256(b), size: int64(len(b))}
+	c := newOwnedCDCChunker(bytes.NewReader(b), len(b)) // not released: the sink keeps the chunks until it is flushed
+	for {
+		ch, err := c.nextView()
+		if len(ch) > 0 {
+			sum := sha256.Sum256(ch)
+			if err := k.put(sum, ch, false); err != nil {
+				return recVal{}, err
+			}
+			v.chunks = append(v.chunks, chunkSum{sum, int64(len(ch))})
+		}
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return recVal{}, err
+		}
+	}
+	if len(v.chunks) > recMaxChunks {
+		return recVal{}, fmt.Errorf("%w: a value cut into %d chunks", errRecords, len(v.chunks))
+	}
+	return v, nil
+}
+
+// RecordsCommit applies a batch to the head of a collection as one new generation.
+func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, error) {
+	if err := b.check(); err != nil {
+		return nil, err
+	}
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	defer s.recLock(id)()
+	defer s.beginOp()()
+	rd, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	head := rd.root
+	if b.Expect != 0 && b.Expect != head.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, head.Gen, b.Expect)
+	}
+	ops := slices.Clone(b.Ops)
+	slices.SortFunc(ops, func(x, y RecordOp) int { return strings.Compare(x.Key, y.Key) })
+	index := make(map[string]int, len(b.Ops))
+	for i := range b.Ops {
+		index[b.Ops[i].Key] = i
+	}
+	res := &RecordBatchResult{Root: head}
+	old := make([]recVal, len(ops))
+	had := make([]bool, len(ops))
+	var expect int64
+	changes := false
+	it := rd.view.iter(ops[0].Key) // one pass through the head in key order: each node on the way is read once
+	have := it.next()
+	for i := range ops {
+		o := &ops[i]
+		for have && it.key < o.Key {
+			have = it.next()
+		}
+		if err := it.err(); err != nil {
+			return nil, err
+		}
+		if have && it.key == o.Key {
+			if old[i], err = recDecode(it.val); err != nil {
+				return nil, err
+			}
+			had[i] = true
+		}
+		fail := func(why string) error { return &RecordsFailed{index[o.Key], o.Key, why} }
+		switch {
+		case o.If == "absent" && had[i]:
+			return nil, fail("the key is present")
+		case o.If == "present" && !had[i]:
+			return nil, fail("the key is absent")
+		case o.SHA256 != "" && !had[i]:
+			return nil, fail("the key is absent")
+		case o.SHA256 != "":
+			if want, _ := decodeHexSHA256(o.SHA256); old[i].sum() != want {
+				return nil, fail("the value has another SHA-256")
+			}
+		}
+		if o.Op != "check" {
+			changes = true
+			expect += int64(len(o.Value))
+		}
+	}
+	if !changes {
+		return res, nil
+	}
+	st := VolumeCommitStats{}
+	k := s.newVolSink(expect, &st)
+	defer k.abort()
+	rows := make([]ftRow, 0, len(ops))
+	next := *head
+	for i := range ops {
+		o := &ops[i]
+		switch o.Op {
+		case "put":
+			v, err := recCut(k, o.Value)
+			if err != nil {
+				return nil, err
+			}
+			enc := v.encode()
+			if had[i] {
+				if bytes.Equal(enc, old[i].encode()) {
+					res.Unchanged++
+					continue
+				}
+				next.ValueBytes -= old[i].length()
+			} else {
+				res.New++
+				next.Records++
+				next.KeyBytes += int64(len(o.Key))
+			}
+			next.ValueBytes += v.length()
+			res.Put++
+			rows = append(rows, ftRow{key: o.Key, val: enc})
+		case "delete":
+			if !had[i] {
+				res.Absent++
+				continue
+			}
+			res.Deleted++
+			next.Records--
+			next.KeyBytes -= int64(len(o.Key))
+			next.ValueBytes -= old[i].length()
+			rows = append(rows, ftRow{key: o.Key})
+		}
+	}
+	if next.tree, err = recMap.edit(s, k, head.tree, rows); err != nil {
+		return nil, err
+	}
+	if err := k.flush(); err != nil {
+		return nil, err
+	}
+	r := &RecordsRoot{ID: head.ID, Gen: head.Gen + 1, Created: time.Now().UTC(), ParentGen: head.Gen, Parent: head.commit,
+		OriginID: head.OriginID, OriginGen: head.OriginGen, Origin: head.Origin, Records: next.Records, KeyBytes: next.KeyBytes,
+		ValueBytes: next.ValueBytes, Note: b.Note, tree: next.tree}
+	if err := s.recPublish(r); err != nil {
+		return nil, err
+	}
+	res.Root, res.Committed = r, true
+	res.NodesNew, res.NodeBytes, res.ChunksNew, res.ChunkBytes = st.NodesNew, st.NodeBytes, st.BlocksNew, st.BlockBytes
+	return res, nil
+}
+
+// ---- differences ----------------------------------------------------------------
+
+// RecordChange is one key that two generations hold differently.
+type RecordChange struct {
+	Op       string `json:"op"` // put (only the second has it), delete (only the first), change
+	Key      string `json:"-"`
+	From, To *Record
+}
+
+func (c RecordChange) MarshalJSON() ([]byte, error) {
+	v := struct {
+		Op    string  `json:"op"`
+		Key   string  `json:"key,omitempty"`
+		Key64 []byte  `json:"key_base64,omitempty"`
+		From  *Record `json:"from,omitempty"`
+		To    *Record `json:"to,omitempty"`
+	}{Op: c.Op, From: c.From, To: c.To}
+	if utf8.ValidString(c.Key) {
+		v.Key = c.Key
+	} else {
+		v.Key64 = []byte(c.Key)
+	}
+	return json.Marshal(v)
+}
+
+// RecordsDiffResult is what a diff found and what it read.
+type RecordsDiffResult struct {
+	From      *RecordsRoot   `json:"from"`
+	To        *RecordsRoot   `json:"to"`
+	Same      bool           `json:"same"` // equal contents
+	Changes   []RecordChange `json:"changes"`
+	NodesRead int            `json:"nodes_read"`
+	Shared    int            `json:"nodes_shared"` // subtrees not read because both name them
+}
+
+// recDiffTrees lists the rows of a that b does not hold the same, and those of b that a does not, in key order, without
+// reading a subtree that both trees name: equal entries name equal subtrees (the map is a function of its rows), and a key
+// below a subtree that both name is below it in both. fn gets the two rows (nil: none).
+func (s *Store) recDiffTrees(a, b volRef, st *RecordsDiffResult, fn func(key string, x, y []byte) error) error {
+	if a == b {
+		return nil
+	}
+	sa, sb := map[[32]byte]volRef{}, map[[32]byte]volRef{}
+	if a.n > 0 {
+		sa[a.sum] = a
+	}
+	if b.n > 0 {
+		sb[b.sum] = b
+	}
+	var rowsA, rowsB []ftRow
+	expand := func(set map[[32]byte]volRef, level int, rows *[]ftRow) (map[[32]byte]volRef, error) {
+		out := map[[32]byte]volRef{}
+		for sum, ref := range set {
+			if int(ref.level) != level {
+				out[sum] = ref // a lower top waits for the other tree to come down to it
+				continue
+			}
+			n, err := s.mapNode(recMap, ref)
+			if err != nil {
+				return nil, err
+			}
+			st.NodesRead++
+			if level == 0 {
+				*rows = append(*rows, n.rows()...)
+				continue
+			}
+			for _, k := range n.kids {
+				out[k.sum] = k
+			}
+		}
+		return out, nil
+	}
+	for level := max(int(a.level), int(b.level)); len(sa) > 0 || len(sb) > 0; level-- {
+		for sum, ra := range sa {
+			if rb, ok := sb[sum]; ok && ra.level == rb.level {
+				delete(sa, sum)
+				delete(sb, sum)
+				st.Shared++
+			}
+		}
+		if level < 0 {
+			break
+		}
+		var err error
+		if sa, err = expand(sa, level, &rowsA); err != nil {
+			return err
+		}
+		if sb, err = expand(sb, level, &rowsB); err != nil {
+			return err
+		}
+	}
+	cmpRow := func(x, y ftRow) int { return strings.Compare(x.key, y.key) }
+	slices.SortFunc(rowsA, cmpRow)
+	slices.SortFunc(rowsB, cmpRow)
+	for i, j := 0, 0; i < len(rowsA) || j < len(rowsB); {
+		switch {
+		case j == len(rowsB) || i < len(rowsA) && rowsA[i].key < rowsB[j].key:
+			if err := fn(rowsA[i].key, rowsA[i].val, nil); err != nil {
+				return err
+			}
+			i++
+		case i == len(rowsA) || rowsB[j].key < rowsA[i].key:
+			if err := fn(rowsB[j].key, nil, rowsB[j].val); err != nil {
+				return err
+			}
+			j++
+		default:
+			if !bytes.Equal(rowsA[i].val, rowsB[j].val) {
+				if err := fn(rowsA[i].key, rowsA[i].val, rowsB[j].val); err != nil {
+					return err
+				}
+			}
+			i, j = i+1, j+1
+		}
+	}
+	return nil
+}
+
+// RecordsDiff compares two generations, of one collection or of two (toID "": the same).
+func (s *Store) RecordsDiff(id string, from uint64, toID string, to uint64, values bool) (*RecordsDiffResult, error) {
+	ra, err := s.RecordsOpen(id, from)
+	if err != nil {
+		return nil, err
+	}
+	defer ra.Close()
+	rb, err := s.RecordsOpen(cmp.Or(toID, id), to)
+	if err != nil {
+		return nil, err
+	}
+	defer rb.Close()
+	defer s.beginRead()()
+	res := &RecordsDiffResult{From: ra.root, To: rb.root, Same: ra.root.tree == rb.root.tree, Changes: []RecordChange{}}
+	rec := func(key string, raw []byte) (*Record, error) {
+		if raw == nil {
+			return nil, nil
+		}
+		v, err := recDecode(raw)
+		if err != nil {
+			return nil, err
+		}
+		r := &Record{Key: key, Size: v.length(), SHA256: v.sum()}
+		if values {
+			if r.Value, err = s.recValue(&v); err == nil && r.Value == nil {
+				r.Value = []byte{}
+			}
+		}
+		return r, err
+	}
+	err = s.recDiffTrees(ra.root.tree, rb.root.tree, res, func(key string, x, y []byte) error {
+		if len(res.Changes) == recDiffMax {
+			return fmt.Errorf("%w: more than %d differences: export the generations instead", errRecords, recDiffMax)
+		}
+		c := RecordChange{Key: key, Op: "change"}
+		var err error
+		if c.From, err = rec(key, x); err != nil {
+			return err
+		}
+		if c.To, err = rec(key, y); err != nil {
+			return err
+		}
+		if c.From == nil {
+			c.Op = "put"
+		} else if c.To == nil {
+			c.Op = "delete"
+		}
+		res.Changes = append(res.Changes, c)
+		return nil
+	})
+	return res, err
+}
+
+// ---- export and import ----------------------------------------------------------
+
+// The export file: recExportMagic, a line of JSON (RecordsExportHead), then entries u8 kind | u32 length | 32-byte digest
+// (of the bytes: a node or chunk; of the root's bytes for a root) | the bytes, and last recExportEnd and the SHA-256 of all
+// bytes before the digest. Entries come in an order an import can take as they are: chunks and nodes before the roots that need
+// them, roots in ascending generations. Each node and chunk is in the file once.
+const (
+	recExNode  = 1
+	recExChunk = 2
+	recExRoot  = 3
+)
+
+// RecordsExportHead describes an export file.
+type RecordsExportHead struct {
+	Version     int      `json:"version"`
+	ID          string   `json:"id"`
+	Base        uint64   `json:"base,omitempty"` // the generation the file builds on, which it does not hold
+	BaseCommit  string   `json:"base_commitment,omitempty"`
+	Generations []uint64 `json:"generations"`
+}
+
+// RecordsExportStats says what an export wrote.
+type RecordsExportStats struct {
+	Head       RecordsExportHead `json:"head"`
+	Nodes      int               `json:"nodes"`
+	NodeBytes  int64             `json:"node_bytes"`
+	Chunks     int               `json:"chunks"`
+	ChunkBytes int64             `json:"chunk_bytes"`
+	Bytes      int64             `json:"bytes"`
+}
+
+type recExportWriter struct {
+	w   io.Writer
+	h   hash.Hash
+	n   int64
+	err error
+}
+
+func (x *recExportWriter) write(b []byte) {
+	if x.err != nil {
+		return
+	}
+	x.h.Write(b)
+	_, x.err = x.w.Write(b)
+	x.n += int64(len(b))
+}
+
+func (x *recExportWriter) entry(kind byte, sum [32]byte, b []byte) {
+	var h [5]byte
+	h[0] = kind
+	binary.LittleEndian.PutUint32(h[1:], uint32(len(b)))
+	x.write(h[:])
+	x.write(sum[:])
+	x.write(b)
+}
+
+// RecordsExport writes the generations of a collection after base (0: all) up to gen (0: the head), with what they name and
+// base does not. Every generation between them that is retained is in the file.
+func (s *Store) RecordsExport(w io.Writer, id string, base, gen uint64) (*RecordsExportStats, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, err
+	}
+	if gen == 0 {
+		gen = gens[len(gens)-1]
+	}
+	if base >= gen || !slices.Contains(gens, gen) || base != 0 && !slices.Contains(gens, base) {
+		return nil, fmt.Errorf("%w: the generations are not retained, or the base is not before the last", errRecords)
+	}
+	var readers []*RecordsReader
+	defer func() {
+		for _, rd := range readers {
+			rd.Close()
+		}
+	}()
+	open := func(g uint64) (*RecordsReader, error) {
+		rd, err := s.RecordsOpen(id, g)
+		if err == nil {
+			readers = append(readers, rd)
+		}
+		return rd, err
+	}
+	st := &RecordsExportStats{Head: RecordsExportHead{Version: recAPIVersion, ID: id, Base: base}}
+	seen := map[[32]byte]bool{} // nodes and chunks the file holds, or the base names
+	if base != 0 {
+		rd, err := open(base)
+		if err != nil {
+			return nil, err
+		}
+		st.Head.BaseCommit = hex.EncodeToString(rd.root.commit[:])
+		if err := s.recNames(rd.root.tree, seen, false, false, nil); err != nil {
+			return nil, err
+		}
+	}
+	var roots []*RecordsRoot
+	for _, g := range gens {
+		if g > base && g <= gen {
+			rd, err := open(g)
+			if err != nil {
+				return nil, err
+			}
+			roots = append(roots, rd.root)
+			st.Head.Generations = append(st.Head.Generations, g)
+		}
+	}
+	defer s.beginRead()()
+	x := &recExportWriter{w: w, h: sha256.New()}
+	head, _ := json.Marshal(st.Head)
+	x.write([]byte(recExportMagic))
+	x.write(append(head, '\n'))
+	emit := func(kind byte, sum [32]byte, b []byte) {
+		x.entry(kind, sum, b)
+		if kind == recExNode {
+			st.Nodes++
+			st.NodeBytes += int64(len(b))
+		} else {
+			st.Chunks++
+			st.ChunkBytes += int64(len(b))
+		}
+	}
+	prev := volRef{}
+	if base != 0 {
+		prev = readers[0].root.tree
+	}
+	for _, r := range roots {
+		// A chunk the generation before names is in the file or the base already; the others are in records it changed.
+		// With nothing before it, the walk itself gives the chunks of every leaf.
+		if prev.n > 0 {
+			err := s.recDiffTrees(prev, r.tree, &RecordsDiffResult{}, func(_ string, _, y []byte) error {
+				return s.recChunks(y, seen, func(c chunkSum, b []byte) { emit(recExChunk, c.sum, b) })
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+		if err := s.recNames(r.tree, seen, true, prev.n == 0, emit); err != nil {
+			return nil, err
+		}
+		x.entry(recExRoot, r.commit, r.raw)
+		prev = r.tree
+	}
+	if x.err != nil {
+		return nil, x.err
+	}
+	x.write([]byte(recExportEnd))
+	x.write(x.h.Sum(nil))
+	st.Bytes = x.n
+	return st, x.err
+}
+
+// recNames walks the map below ref and skips what seen holds; with full it gives every new node to fn, children before the
+// node that names them, and with chunks the chunks of values before their leaf. Without full only the inner levels are read
+// (the base of an export: its leaves are named by the level above them).
+func (s *Store) recNames(ref volRef, seen map[[32]byte]bool, full, chunks bool, fn func(kind byte, sum [32]byte, b []byte)) error {
+	if ref.n == 0 || seen[ref.sum] {
+		return nil
+	}
+	seen[ref.sum] = true
+	if !full && ref.level == 0 {
+		return nil
+	}
+	b, err := s.volLoad(ref, nil)
+	if err != nil {
+		return err
+	}
+	n, err := recMap.parse(b, ref.level)
+	if err != nil {
+		return err
+	}
+	for _, k := range n.kids {
+		if err := s.recNames(k, seen, full, chunks, fn); err != nil {
+			return err
+		}
+	}
+	if !full {
+		return nil
+	}
+	for _, raw := range n.vals {
+		if chunks {
+			if err := s.recChunks(raw, seen, func(c chunkSum, b []byte) { fn(recExChunk, c.sum, b) }); err != nil {
+				return err
+			}
+		}
+	}
+	fn(recExNode, ref.sum, b)
+	return nil
+}
+
+// recChunks gives fn the chunks of a row's value that seen does not hold, verified.
+func (s *Store) recChunks(raw []byte, seen map[[32]byte]bool, fn func(c chunkSum, b []byte)) error {
+	if len(raw) == 0 || raw[0] != recFormChunked {
+		return nil
+	}
+	v, err := recDecode(raw)
+	if err != nil {
+		return err
+	}
+	for _, c := range v.chunks {
+		if seen[c.sum] {
+			continue
+		}
+		seen[c.sum] = true
+		cb, err := s.casReadH(c.sum, nil, nil)
+		if err != nil {
+			return fmt.Errorf("records: value chunk %x: %w", c.sum, err)
+		}
+		if int64(len(cb)) != c.n || sha256.Sum256(cb) != c.sum {
+			return fmt.Errorf("%w: value chunk %x", errRecordsNode, c.sum)
+		}
+		fn(c, cb)
+	}
+	return nil
+}
+
+// RecordsImportResult says what an import did.
+type RecordsImportResult struct {
+	ID          string       `json:"id"`
+	Generations []uint64     `json:"generations"`
+	Present     int          `json:"present"` // generations the store held already, with the same commitments
+	Head        *RecordsRoot `json:"head"`
+	NodesNew    int64        `json:"nodes_new"`
+	ChunksNew   int64        `json:"chunks_new"`
+	Bytes       int64        `json:"bytes"`
+}
+
+// RecordsImport reads an export file. Its collection is made (no base) or continued (its head must be the base, with the
+// same commitment); generations the store has with the same commitments are taken as they are. asNew imports a file without
+// a base as a new collection, its generations renumbered from 1, each recording what it was imported from. Nothing gets a name
+// before the whole file is read and checked.
+func (s *Store) RecordsImport(src io.Reader, asNew bool) (*RecordsImportResult, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	x := &recExportReader{r: bufio.NewReaderSize(src, 1<<16), h: sha256.New()}
+	bad := func(why string) error { return fmt.Errorf("%w: export file: %s", errRecords, why) }
+	if b, err := x.read(len(recExportMagic)); err != nil || string(b) != recExportMagic {
+		return nil, bad("not an export of records")
+	}
+	line, err := x.line(1 << 20)
+	if err != nil {
+		return nil, bad("header")
+	}
+	var head RecordsExportHead
+	if json.Unmarshal(line, &head) != nil || head.Version != recAPIVersion || !validSnapshotUUID(head.ID) || len(head.Generations) == 0 ||
+		head.Base != 0 && !isHexDigest(head.BaseCommit) {
+		return nil, bad("header")
+	}
+	if asNew && head.Base != 0 {
+		return nil, bad("a file with a base continues its collection; it cannot make a new one")
+	}
+	in := &recImport{head: &head, held: map[[32]byte][]byte{}}
+	for {
+		mark, err := x.read(8)
+		if err != nil {
+			return nil, bad("truncated")
+		}
+		if string(mark) == recExportEnd {
+			break
+		}
+		rest, err := x.read(29)
+		if err != nil {
+			return nil, bad("truncated")
+		}
+		eh := append(slices.Clone(mark), rest...)
+		kind, size := eh[0], binary.LittleEndian.Uint32(eh[1:5])
+		sum := [32]byte(eh[5:37])
+		if kind < recExNode || kind > recExRoot || size == 0 || size > cdcMaxChunkSize {
+			return nil, bad("entry")
+		}
+		if in.bytes += int64(size); in.bytes > 4*recBatchBytes {
+			return nil, bad("larger than one import holds")
+		}
+		b, err := x.read(int(size))
+		if err != nil {
+			return nil, bad("truncated")
+		}
+		if sha256.Sum256(b) != sum {
+			return nil, bad(fmt.Sprintf("entry %x is not what its digest says", sum))
+		}
+		switch kind {
+		case recExRoot:
+			r, err := parseRecordsRoot(b)
+			if err != nil {
+				return nil, err
+			}
+			if n := len(in.roots); r.ID != head.ID || n == len(head.Generations) || r.Gen != head.Generations[n] || n > 0 && r.Gen <= in.roots[n-1].Gen {
+				return nil, bad("roots out of order")
+			}
+			in.roots = append(in.roots, r)
+		case recExNode:
+			if len(b) < 5 {
+				return nil, bad("node")
+			}
+			if _, err := recMap.parse(b, b[4]); err != nil {
+				return nil, err
+			}
+			in.held[sum] = b
+			in.nodes = append(in.nodes, sum)
+		default:
+			in.held[sum] = b
+			in.chunks = append(in.chunks, sum)
+		}
+	}
+	whole := x.h.Sum(nil)
+	trailer, err := x.read(32)
+	if err != nil {
+		return nil, bad("truncated")
+	}
+	if !bytes.Equal(trailer, whole) {
+		return nil, bad("its digest does not match")
+	}
+	if len(in.roots) != len(head.Generations) {
+		return nil, bad("roots missing")
+	}
+	in.res = &RecordsImportResult{ID: head.ID, Bytes: x.n}
+	return in.res, s.recImportChecked(in, asNew)
+}
+
+type recExportReader struct {
+	r *bufio.Reader
+	h hash.Hash
+	n int64
+}
+
+func (x *recExportReader) read(n int) ([]byte, error) {
+	b := make([]byte, n)
+	if _, err := io.ReadFull(x.r, b); err != nil {
+		return nil, err
+	}
+	x.h.Write(b)
+	x.n += int64(n)
+	return b, nil
+}
+
+func (x *recExportReader) line(limit int) ([]byte, error) {
+	var out []byte
+	for len(out) < limit {
+		c, err := x.r.ReadByte()
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+		if c == '\n' {
+			x.h.Write(out)
+			x.n += int64(len(out))
+			return out, nil
+		}
+	}
+	return nil, errors.New("line too long")
+}
+
+// recImport is an export file read and checked entry by entry.
+type recImport struct {
+	head          *RecordsExportHead
+	roots         []*RecordsRoot
+	held          map[[32]byte][]byte
+	nodes, chunks [][32]byte
+	bytes         int64
+	res           *RecordsImportResult
+}
+
+// recImportChecked checks the roots' lineage and that every node and chunk they name is in the file or the store, stores
+// what the store lacks, and publishes the roots in order.
+func (s *Store) recImportChecked(in *recImport, asNew bool) error {
+	head := in.head
+	id := head.ID
+	if asNew {
+		id = newUUIDv7()
+	}
+	defer s.recLock(id)()
+	defer s.beginOp()()
+	have, err := s.RecordsGenerations(id)
+	if err != nil && !errors.Is(err, errNoSuchRecords) {
+		return err
+	}
+	var at *RecordsRoot // the store's head, which the file must continue
+	if len(have) > 0 {
+		if at, err = s.RecordsRootAt(id, have[len(have)-1]); err != nil {
+			return err
+		}
+	}
+	// What the store holds of the file's generations must be the same; the rest must follow the store's head.
+	start := 0
+	for start < len(in.roots) && slices.Contains(have, in.roots[start].Gen) && !asNew {
+		r, err := s.RecordsRootAt(id, in.roots[start].Gen)
+		if err != nil {
+			return err
+		}
+		if r.commit != in.roots[start].commit {
+			return fmt.Errorf("%w: the store holds a different generation %s", errRecordsConflict, volKey(id, r.Gen))
+		}
+		start++
+	}
+	in.res.Present = start
+	todo := in.roots[start:]
+	prev := (*RecordsRoot)(nil)
+	if start > 0 {
+		prev = in.roots[start-1]
+	}
+	if len(todo) > 0 && !asNew {
+		switch {
+		case at == nil && head.Base != 0:
+			return fmt.Errorf("%w: the file builds on generation %d, which the store does not hold", errNoSuchRecords, head.Base)
+		case at != nil && (prev == nil && (head.Base == 0 || at.Gen != head.Base || hex.EncodeToString(at.commit[:]) != head.BaseCommit) ||
+			prev != nil && at.commit != prev.commit):
+			return fmt.Errorf("%w: the store's head %d is not the generation the file continues", errRecordsConflict, at.Gen)
+		}
+	}
+	// Lineage: each root names its parent, the one before it in the file, or the base.
+	parentOf := map[uint64][32]byte{}
+	if at != nil {
+		parentOf[at.Gen] = at.commit
+	}
+	for _, r := range in.roots {
+		if r.ParentGen != 0 {
+			if p, ok := parentOf[r.ParentGen]; ok && p != r.Parent {
+				return fmt.Errorf("%w: generation %d names another parent", errRecordsRoot, r.Gen)
+			}
+		}
+		parentOf[r.Gen] = r.commit
+	}
+	// Everything the new roots name is in the file or in the store.
+	ok := map[[32]byte]bool{}
+	var walk func(ref volRef) error
+	walk = func(ref volRef) error {
+		if ref.n == 0 || ok[ref.sum] {
+			return nil
+		}
+		ok[ref.sum] = true
+		b, inFile := in.held[ref.sum]
+		if !inFile {
+			s.mpin(ref.sum) // before the presence check (section 13d2)
+			if _, err := s.casStatPut(ref.sum); err != nil {
+				return fmt.Errorf("%w: node %x is neither in the file nor in the store", errRecords, ref.sum)
+			}
+			return nil // the store's own map below it is whole (verify says otherwise)
+		}
+		if int(ref.n) != len(b) {
+			return fmt.Errorf("%w: node %x has another length", errRecords, ref.sum)
+		}
+		n, err := recMap.parse(b, ref.level)
+		if err != nil {
+			return err
+		}
+		for _, k := range n.kids {
+			if err := walk(k); err != nil {
+				return err
+			}
+		}
+		for _, raw := range n.vals {
+			if len(raw) == 0 || raw[0] != recFormChunked {
+				continue
+			}
+			v, err := recDecode(raw)
+			if err != nil {
+				return err
+			}
+			for _, c := range v.chunks {
+				if ok[c.sum] {
+					continue
+				}
+				ok[c.sum] = true
+				if cb, inFile := in.held[c.sum]; inFile {
+					if int64(len(cb)) != c.n {
+						return fmt.Errorf("%w: chunk %x has another length", errRecords, c.sum)
+					}
+					continue
+				}
+				s.mpin(c.sum)
+				if n, err := s.casStatPut(c.sum); err != nil || n != c.n {
+					return fmt.Errorf("%w: chunk %x is neither in the file nor in the store", errRecords, c.sum)
+				}
+			}
+		}
+		return nil
+	}
+	for _, r := range todo {
+		if err := walk(r.tree); err != nil {
+			return err
+		}
+	}
+	st := VolumeCommitStats{}
+	k := s.newVolSink(in.bytes, &st)
+	defer k.abort()
+	for _, sum := range in.chunks {
+		if ok[sum] {
+			if err := k.put(sum, in.held[sum], false); err != nil {
+				return err
+			}
+		}
+	}
+	for _, sum := range in.nodes {
+		if ok[sum] {
+			if err := k.put(sum, in.held[sum], true); err != nil {
+				return err
+			}
+		}
+	}
+	if err := k.flush(); err != nil {
+		return err
+	}
+	in.res.NodesNew, in.res.ChunksNew = st.NodesNew, st.BlocksNew
+	renumber := map[uint64][32]byte{}
+	for i, r := range todo {
+		if asNew {
+			n := &RecordsRoot{ID: id, Gen: uint64(i + 1), Created: r.Created, OriginID: r.ID, OriginGen: r.Gen, Origin: r.commit,
+				Records: r.Records, KeyBytes: r.KeyBytes, ValueBytes: r.ValueBytes, Note: r.Note, tree: r.tree}
+			if i > 0 {
+				n.ParentGen, n.Parent = uint64(i), renumber[uint64(i)]
+			}
+			r = n
+		}
+		if err := s.recPublish(r); err != nil {
+			return err
+		}
+		renumber[r.Gen] = r.commit
+		in.res.Generations = append(in.res.Generations, r.Gen)
+		in.res.Head = r
+	}
+	in.res.ID = id
+	if in.res.Head == nil {
+		in.res.Head = in.roots[len(in.roots)-1]
+	}
+	return nil
+}
+
+// ---- the API ----------------------------------------------------------------------
+
+const (
+	zeros3RecordsPrefix = "/_zeros3/v1/records/"
+	recBodyMax          = recBatchBytes + recBatchBytes/2 // a batch in JSON, base64 included
+)
+
+// RecordsListRow is one collection in a list.
+type RecordsListRow struct {
+	ID          string       `json:"id"`
+	Generations int          `json:"generations"`
+	Head        *RecordsRoot `json:"head"`
+}
+
+// RecordsShow is a collection's generations, and one of them.
+type RecordsShow struct {
+	Root        *RecordsRoot `json:"root"`
+	Generations []uint64     `json:"generations"`
+}
+
+// RecordsScanReply is a part of a scan: Next, when set, is the After of the next part.
+type RecordsScanReply struct {
+	Generation uint64   `json:"generation"`
+	Records    []Record `json:"records"`
+	Next       *Record  `json:"next,omitempty"` // only its key
+}
+
+// recordsQuery reads the parameters common to reads: the collection and its generation.
+func recordsQuery(raw string, more ...string) (*volQuery, string, uint64) {
+	q := parseVolQuery(raw, append([]string{"id", "gen"}, more...)...)
+	return q, q.q.Get("id"), uint64(q.num("gen", false))
+}
+
+// recordsOp carries out one operation of zeros3RecordsPrefix ("GET scan" and the like) for the server and the offline CLI.
+func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte) (any, error) {
+	switch op {
+	case "GET list":
+		q := parseVolQuery(rawQuery)
+		if q.err != nil {
+			return nil, q.err
+		}
+		ids, err := s.Records()
+		if err != nil {
+			return nil, err
+		}
+		out := []RecordsListRow{}
+		for _, id := range ids {
+			gens, err := s.RecordsGenerations(id)
+			if errors.Is(err, errNoSuchRecords) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			r, err := s.RecordsRootAt(id, gens[len(gens)-1])
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, RecordsListRow{id, len(gens), r})
+		}
+		return out, nil
+	case "POST create":
+		q := parseVolQuery(rawQuery, "note")
+		if q.err != nil {
+			return nil, q.err
+		}
+		return s.RecordsCreate(q.q.Get("note"))
+	case "GET show":
+		q, id, gen := recordsQuery(rawQuery)
+		if q.err != nil {
+			return nil, q.err
+		}
+		gens, err := s.RecordsGenerations(id)
+		if err != nil {
+			return nil, err
+		}
+		r, err := s.RecordsRootAt(id, gen)
+		return &RecordsShow{r, gens}, err
+	case "GET get":
+		q, id, gen := recordsQuery(rawQuery, "key")
+		if q.err != nil {
+			return nil, q.err
+		}
+		rd, err := s.RecordsOpen(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer rd.Close()
+		key := q.q.Get("key")
+		v, ok, err := rd.Get(key)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, fmt.Errorf("%w: %q at generation %d", errNoSuchRecord, key, rd.root.Gen)
+		}
+		if v == nil {
+			v = []byte{}
+		}
+		return &RecordsScanReply{Generation: rd.root.Gen, Records: []Record{{Key: key, Value: v, Size: int64(len(v)), SHA256: sha256.Sum256(v)}}}, nil
+	case "GET scan":
+		q, id, gen := recordsQuery(rawQuery, "from", "to", "prefix", "after", "reverse", "limit", "values")
+		x := RecordsScan{From: q.q.Get("from"), To: q.q.Get("to"), Prefix: q.q.Get("prefix"), After: q.q.Get("after"), Reverse: q.flag("reverse"),
+			Limit: int(q.num("limit", false)), Values: q.flag("values")}
+		if q.err != nil {
+			return nil, q.err
+		}
+		rd, err := s.RecordsOpen(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer rd.Close()
+		out := &RecordsScanReply{Generation: rd.root.Gen, Records: []Record{}}
+		next, err := rd.Scan(x, func(r Record) error { out.Records = append(out.Records, r); return ctx.Err() })
+		if next != "" {
+			out.Next = &Record{Key: next}
+		}
+		return out, err
+	case "POST batch":
+		q := parseVolQuery(rawQuery, "id")
+		if q.err != nil {
+			return nil, q.err
+		}
+		var b RecordBatch
+		if err := volJSON(body, &b); err != nil {
+			return nil, err
+		}
+		return s.RecordsCommit(q.q.Get("id"), &b)
+	case "GET diff":
+		q, id, gen := recordsQuery(rawQuery, "to_id", "to", "values")
+		to, values := uint64(q.num("to", false)), q.flag("values")
+		if q.err != nil {
+			return nil, q.err
+		}
+		return s.RecordsDiff(id, gen, q.q.Get("to_id"), to, values)
+	case "POST fork":
+		q, id, gen := recordsQuery(rawQuery, "note")
+		if q.err != nil {
+			return nil, q.err
+		}
+		return s.RecordsFork(id, gen, q.q.Get("note"))
+	case "POST retain":
+		q := parseVolQuery(rawQuery, "id", "keep")
+		keep := q.num("keep", true)
+		if q.err != nil {
+			return nil, q.err
+		}
+		n, err := s.RecordsRetain(q.q.Get("id"), int(keep))
+		return map[string]int{"deleted": n}, err
+	case "DELETE delete":
+		q, id, gen := recordsQuery(rawQuery)
+		if q.err != nil {
+			return nil, q.err
+		}
+		if gen == 0 {
+			return map[string]string{"deleted": id}, s.RecordsDelete(id)
+		}
+		return map[string]uint64{"deleted_generation": gen}, s.RecordsDeleteGeneration(id, gen)
+	case "POST import":
+		q := parseVolQuery(rawQuery, "as_new")
+		asNew := q.flag("as_new")
+		if q.err != nil {
+			return nil, q.err
+		}
+		return s.RecordsImport(bytes.NewReader(body), asNew)
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+func writeRecordsError(w http.ResponseWriter, err error) {
+	for _, c := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
+		{errRecordsCheck, http.StatusPreconditionFailed, "RecordsConditionFailed"},
+		{errRecords, http.StatusBadRequest, "InvalidArgument"},
+		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
+		{errNoSuchRecord, http.StatusNotFound, "NoSuchKey"},
+		{errRecordsRoot, http.StatusInternalServerError, "DamagedRecords"},
+		{errRecordsNode, http.StatusInternalServerError, "DamagedRecords"},
+	} {
+		if errors.Is(err, c.err) {
+			writeSyncError(w, c.status, c.code, err.Error())
+			return
+		}
+	}
+	writeVolumeError(w, err)
+}
+
+// handleRecords serves zeros3RecordsPrefix.
+func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
+	op := r.Method + " " + strings.TrimPrefix(rawPath, zeros3RecordsPrefix)
+	if op == "GET export" {
+		q, id, gen := recordsQuery(rawQuery, "base")
+		base := uint64(q.num("base", false))
+		if q.err != nil {
+			writeRecordsError(w, q.err)
+			return
+		}
+		if _, err := srv.store.RecordsRootAt(id, gen); err != nil {
+			writeRecordsError(w, err)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		srv.store.RecordsExport(w, id, base, gen) // a failure mid-way leaves the file without its end, which an import refuses
+		return
+	}
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, recBodyMax)
+	if !ok {
+		return
+	}
+	reply, err := srv.store.recordsOp(r.Context(), op, rawQuery, body)
+	if err != nil {
+		var failed *RecordsFailed
+		if errors.As(err, &failed) {
+			writeSyncJSON(w, http.StatusPreconditionFailed, map[string]any{"code": "RecordsConditionFailed", "message": err.Error(), "failed": failed})
+			return
+		}
+		writeRecordsError(w, err)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, reply)
+}
+
+// ---- the command ------------------------------------------------------------------
+
+const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL] ...
+  list                              collections and their heads
+  create [-note TEXT]               a new collection; prints its root
+  show ID [-gen N]                  a generation (0: the head) and the list of generations
+  put ID KEY [VALUE] [-file F] [-if absent|present] [-if-sha256 HEX] [-expect N] [-note TEXT]
+  delete ID KEY [-if present] [-if-sha256 HEX] [-expect N]
+  batch ID FILE [-expect N] [-note TEXT]   operations as JSON lines: {"op":"put","key":"k","value":"v"}, "delete", "check"
+  get ID KEY [-gen N]               the value, as it is, on standard output
+  scan ID [-gen N] [-from K] [-to K] [-prefix P] [-after K] [-reverse] [-limit N] [-values]   records as JSON lines
+  diff ID [-gen N] [-to N] [-to-id ID2] [-values]   what changed between two generations, as JSON lines
+  fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
+  retain ID -keep N                 delete all but the newest N generations
+  drop ID [-gen N]                  delete one generation, or (no -gen) the collection
+  export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
+  import FILE [-as-new]             a file that export wrote
+Flags may come anywhere; after -- everything is an argument (a key or value that begins with "-").`
+
+func recordsFail(err error) {
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: records: %s\n", strings.TrimPrefix(err.Error(), "records: "))
+		os.Exit(1)
+	}
+}
+
+func runRecords(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, recordsUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	need := map[string]int{"list": 0, "create": 0, "show": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1,
+		"retain": 1, "drop": 1, "export": 1, "import": 1}
+	n, known := need[cmd]
+	if !known {
+		fmt.Fprintf(os.Stderr, "zeros3: records: unknown command %q\n", cmd)
+		usage()
+	}
+	f := flag.NewFlagSet("records "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), recordsUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	note := f.String("note", "", "a note kept with the new generation")
+	file := f.String("file", "", "put: the value is this file's bytes")
+	cond := f.String("if", "", "put, delete: absent or present")
+	ifSum := f.String("if-sha256", "", "put, delete: the present value has this SHA-256")
+	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
+	from, to, prefix, after := f.String("from", "", "scan: first key"), f.String("to", "", "scan: keys before this one; diff: the second generation (none: the head)"),
+		f.String("prefix", "", "scan: keys that begin so"), f.String("after", "", "scan: go on after (descending: before) this key")
+	reverse, values := f.Bool("reverse", false, "scan: descending"), f.Bool("values", false, "scan, diff: with the values")
+	limit := f.Int("limit", 0, "scan: at most so many records (0: the most one scan gives)")
+	toID := f.String("to-id", "", "diff: of this collection")
+	keep := f.Int("keep", 0, "retain: generations that stay")
+	out := f.String("out", "", "export: write the file here")
+	base := f.Uint64("base", 0, "export: build on this generation, which the file does not hold")
+	asNew := f.Bool("as-new", false, "import: as a new collection")
+	// Flags may come before, between or after the arguments (records put ID KEY VALUE -if absent); after "--" all is arguments,
+	// for a key or value that begins with "-".
+	var arg []string
+	for rest := args[1:]; ; {
+		f.Parse(rest)
+		a := f.Args()
+		if len(a) == 0 {
+			break
+		}
+		if i := len(rest) - len(a); i > 0 && rest[i-1] == "--" {
+			arg = append(arg, a...)
+			break
+		}
+		arg, rest = append(arg, a[0]), a[1:]
+	}
+	if len(arg) < n || cmd == "retain" && *keep < 1 || cmd == "export" && *out == "" {
+		usage()
+	}
+	q := url.Values{}
+	set := func(k, v string) {
+		if v != "" {
+			q.Set(k, v)
+		}
+	}
+	num := func(k string, v uint64) {
+		if v != 0 {
+			q.Set(k, strconv.FormatUint(v, 10))
+		}
+	}
+	if n > 0 && cmd != "import" {
+		set("id", arg[0])
+	}
+	var op string
+	var body []byte
+	switch cmd {
+	case "list":
+		op = "GET list"
+	case "create":
+		op = "POST create"
+		set("note", *note)
+	case "show":
+		op = "GET show"
+		num("gen", *gen)
+	case "put", "delete":
+		o := RecordOp{Op: cmd, Key: arg[1], If: *cond, SHA256: *ifSum}
+		if cmd == "put" {
+			switch {
+			case *file != "" && len(arg) == 2:
+				b, err := os.ReadFile(*file)
+				recordsFail(err)
+				o.Value = b
+			case *file == "" && len(arg) == 3:
+				o.Value = []byte(arg[2])
+			default:
+				usage()
+			}
+		}
+		b, err := json.Marshal(RecordBatch{Expect: *expect, Note: *note, Ops: []RecordOp{o}})
+		recordsFail(err)
+		op, body = "POST batch", b
+	case "batch":
+		b, err := recordsReadOps(arg[1], *expect, *note)
+		recordsFail(err)
+		op, body = "POST batch", b
+	case "get":
+		op = "GET get"
+		num("gen", *gen)
+		set("key", arg[1])
+	case "scan":
+		op = "GET scan"
+		num("gen", *gen)
+		set("from", *from)
+		set("to", *to)
+		set("prefix", *prefix)
+		set("after", *after)
+		if *reverse {
+			q.Set("reverse", "1")
+		}
+		if *values {
+			q.Set("values", "1")
+		}
+		if *limit > 0 {
+			q.Set("limit", strconv.Itoa(*limit))
+		}
+	case "diff":
+		op = "GET diff"
+		num("gen", *gen)
+		if *to != "" { // one flag: a key bound for scan, a generation for diff
+			g, err := strconv.ParseUint(*to, 10, 64)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "zeros3: records diff: -to is a generation: %v\n", err)
+				usage()
+			}
+			num("to", g)
+		}
+		set("to_id", *toID)
+		if *values {
+			q.Set("values", "1")
+		}
+	case "fork":
+		op = "POST fork"
+		num("gen", *gen)
+		set("note", *note)
+	case "retain":
+		op = "POST retain"
+		q.Set("keep", strconv.Itoa(*keep))
+	case "drop":
+		op = "DELETE delete"
+		num("gen", *gen)
+	case "export":
+		op = "GET export"
+		num("gen", *gen)
+		num("base", *base)
+	case "import":
+		b, err := os.ReadFile(arg[0])
+		recordsFail(err)
+		op, body = "POST import", b
+		if *asNew {
+			q.Set("as_new", "1")
+		}
+	}
+	var call func() (json.RawMessage, error)
+	var export func(w io.Writer) error
+	closeStore := func() error { return nil }
+	if cfg, ok := online(); ok {
+		path := zeros3RecordsPrefix + strings.SplitN(op, " ", 2)[1]
+		if len(q) > 0 {
+			path += "?" + q.Encode()
+		}
+		method := strings.SplitN(op, " ", 2)[0]
+		call = func() (json.RawMessage, error) {
+			resp, data, err := cfg.signAndDo(context.Background(), method, path, body, nil)
+			if err == nil {
+				err = volReplyError(cmd, resp, data)
+			}
+			return data, err
+		}
+		export = func(w io.Writer) error {
+			data, err := call()
+			if err == nil {
+				_, err = w.Write(data)
+			}
+			return err
+		}
+	} else {
+		creates := cmd == "create" || cmd == "import" // as volume and tree create: a new store may begin with them
+		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
+			recordsFail(err)
+		}
+		writes := op[0] != 'G'
+		lock, err := acquireStoreLock(*dir, writes)
+		recordsFail(err)
+		defer lock.release()
+		open := OpenStoreShared
+		if writes {
+			open = OpenStore
+		}
+		s, err := open(*dir)
+		recordsFail(err)
+		closeStore = s.Close
+		call = func() (json.RawMessage, error) {
+			v, err := s.recordsOp(context.Background(), op, q.Encode(), body)
+			if err != nil {
+				return nil, err
+			}
+			return json.Marshal(v)
+		}
+		export = func(w io.Writer) error {
+			_, err := s.RecordsExport(w, arg[0], *base, *gen)
+			return err
+		}
+	}
+	err := recordsCommand(cmd, *out, call, export)
+	if cerr := closeStore(); err == nil {
+		err = cerr
+	}
+	recordsFail(err)
+}
+
+// recordsReadOps reads a batch: JSON lines of operations, or a whole RecordBatch.
+func recordsReadOps(path string, expect uint64, note string) ([]byte, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var x RecordBatch
+	if t := bytes.TrimSpace(b); len(t) > 0 && t[0] == '{' && json.Unmarshal(t, &x) == nil && x.Ops != nil {
+	} else {
+		x = RecordBatch{}
+		for i, l := range bytes.Split(b, []byte("\n")) {
+			if len(bytes.TrimSpace(l)) == 0 {
+				continue
+			}
+			var o RecordOp
+			if err := json.Unmarshal(l, &o); err != nil {
+				return nil, fmt.Errorf("%s:%d: %w", path, i+1, err)
+			}
+			x.Ops = append(x.Ops, o)
+		}
+	}
+	if expect != 0 {
+		x.Expect = expect
+	}
+	if note != "" {
+		x.Note = note
+	}
+	return json.Marshal(x)
+}
+
+// recordsCommand prints what an operation answered: JSON, or for get the value itself, for scan and diff JSON lines.
+func recordsCommand(cmd, out string, call func() (json.RawMessage, error), export func(io.Writer) error) error {
+	if cmd == "export" {
+		f, err := os.Create(out)
+		if err != nil {
+			return err
+		}
+		if err = export(f); err == nil {
+			err = f.Sync()
+		}
+		return errors.Join(err, f.Close())
+	}
+	data, err := call()
+	if err != nil {
+		return err
+	}
+	switch cmd {
+	case "get":
+		var r struct {
+			Records []struct {
+				Value *string `json:"value"`
+				Val64 []byte  `json:"value_base64"`
+			} `json:"records"`
+		}
+		if err := json.Unmarshal(data, &r); err != nil || len(r.Records) != 1 {
+			return fmt.Errorf("records: unexpected reply: %v", err)
+		}
+		v := r.Records[0].Val64
+		if r.Records[0].Value != nil {
+			v = []byte(*r.Records[0].Value)
+		}
+		_, err := os.Stdout.Write(v)
+		return err
+	case "scan", "diff":
+		var r struct {
+			Records []json.RawMessage `json:"records"`
+			Changes []json.RawMessage `json:"changes"`
+			Next    json.RawMessage   `json:"next"`
+		}
+		if err := json.Unmarshal(data, &r); err != nil {
+			return err
+		}
+		w := bufio.NewWriter(os.Stdout)
+		for _, x := range append(r.Records, r.Changes...) {
+			w.Write(append(x, '\n'))
+		}
+		if len(r.Next) > 0 {
+			fmt.Fprintf(w, "{\"next\":%s}\n", r.Next)
+		}
+		return w.Flush()
+	}
+	var v any
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	b, _ := json.MarshalIndent(v, "", "  ")
+	_, err = os.Stdout.Write(append(b, '\n'))
+	return err
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -322473,6 +324932,8 @@ func main() {
 		runOCI(args)
 	case "stream":
 		runStream(args)
+	case "records":
+		runRecords(args)
 	case "consume":
 		runConsume(args)
 	case "capture":

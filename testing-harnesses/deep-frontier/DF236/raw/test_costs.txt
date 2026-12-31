@@ -1,0 +1,12 @@
+# DF236 focused tests, seconds, on the final source (raw/targeted_final.txt, normal; retire-all there too), 4 vCPU
+TestDF236RecordsModel           1.42
+TestDF236RecordsBatchConditions 0.02
+TestDF236RecordsLifecycle       0.26
+TestDF236RecordsExport          1.59
+TestDF236RecordsServer          0.03
+TestDF236RecordsOnline          8.44
+TestDF236RecordsCrash           0.10
+TestDF236RecordsMend            0.13
+TestDF236RecordsRemote          0.90 (7.08 under retire-all)
+TestDF236RecordsCLI             0.25 (with ZEROS3_TEST_BIN prebuilt; it builds the binary otherwise, ~35 s)
+FuzzDF236Decode (seeds)         0.01

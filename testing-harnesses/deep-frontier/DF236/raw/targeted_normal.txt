@@ -1,0 +1,22 @@
+# normal mode, zeros3.go sha256 432a193013991182, go test -count=1 -run '^(TestDF236.*|FuzzDF236Decode|TestDF49GraphMatchesFullScan|TestDF49UsageFollowsFlips|TestDF150GraphFollowsTrees|TestDF182Tiers|TestDF201EveryFile|TestDF201RootsThatAreGone|TestDF140FeatureFence|TestDF200GenerationTiers)$' -v .
+--- PASS: TestDF140FeatureFence (0.01s)
+--- PASS: TestDF150GraphFollowsTrees (0.33s)
+--- PASS: TestDF182Tiers (0.08s)
+--- PASS: TestDF200GenerationTiers (0.91s)
+--- PASS: TestDF201EveryFile (0.75s)
+--- PASS: TestDF201RootsThatAreGone (0.79s)
+--- PASS: TestDF236RecordsModel (1.50s)
+--- PASS: TestDF236RecordsBatchConditions (0.03s)
+--- PASS: TestDF236RecordsLifecycle (0.30s)
+--- PASS: TestDF236RecordsExport (1.73s)
+--- PASS: TestDF236RecordsServer (0.03s)
+--- PASS: TestDF236RecordsOnline (9.27s)
+--- PASS: TestDF236RecordsCrash (0.14s)
+--- PASS: TestDF236RecordsMend (0.15s)
+--- PASS: TestDF236RecordsRemote (0.86s)
+--- PASS: TestDF49GraphMatchesFullScan (1.20s)
+--- PASS: TestDF49UsageFollowsFlips (0.18s)
+--- PASS: FuzzDF236Decode (0.01s)
+PASS
+ok  	zeros3	18.292s
+wall 21 s incl. build
