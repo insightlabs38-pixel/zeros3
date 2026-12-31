@@ -1,0 +1,8 @@
+Native normal panel vs actual 4931 external Zstd3 analytical model (not an equivalent engine bench):
+KOS-f32 native=1507045 external_varint=1518100 external_EF=1483273 native/varint=0.9927 native/EF=1.0160
+KOS-f64 native=2668383 external_varint=2704406 external_EF=2666029 native/varint=0.9867 native/EF=1.0009
+NIPS-f32 native=3077862 external_varint=3035763 external_EF=3002529 native/varint=1.0139 native/EF=1.0251
+NIPS-f64 native=5397605 external_varint=5402143 external_EF=5397126 native/varint=0.9992 native/EF=1.0001
+PG-KOS native=41405 external_varint=42883 external_EF=41698 native/varint=0.9655 native/EF=0.9930
+PG-NIPS native=116169 external_varint=116374 external_EF=114573 native/varint=0.9982 native/EF=1.0139
+Native feature provides independently authenticated selected group access, exact source identity and archive decoding; external models are distinct framing/codec paths. No generic storage advantage inferred. EF marginal; retain beyond-mission adaptive coordinate/row-span idea only when proven with actual selection and history.
