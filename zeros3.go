@@ -105145,8 +105145,8 @@ func printExportConflicts(res SnapshotExportResult, err error) {
 // 15n. Portable archives: many roots over one record set (`zeros3 archive`, DF158)
 //
 // A bundle (sections 16b, 16c, 16z, 16za) moves one root and codes every chunk alone. An archive is
-// for keeping: one file with any number of snapshots, volume generations and file tree generations,
-// each chunk once, meant to be read long after the store and this program are gone.
+// for keeping: one file with any number of snapshots, volume generations, file tree generations and (DF243) generations of
+// record collections, each chunk once, meant to be read long after the store and this program are gone.
 //
 // The file is an ordinary POSIX tar (archiveReadme is its format text, and its first member):
 //
@@ -105158,8 +105158,9 @@ func printExportConflicts(res SnapshotExportResult, err error) {
 //	index.bin                   place, size and SHA-256 of every member before it
 //	end.json                    512 bytes at a fixed distance from the end: where the index is
 //
-//   - The records are the content chunks and, byte for byte, the native metadata (manifests, map nodes, volume
-//     and tree roots). A snapshot's descriptor is what its catalog lines and manifests say, encoded again and
+//   - The records are the content chunks and, byte for byte, the native metadata (manifests, map nodes, volume,
+//     tree and record collection roots). A collection's values are content, as a file's bytes are; its catalog lines list
+//     every record of a generation, or with a base what changed (feature "records", which older readers refuse). A snapshot's descriptor is what its catalog lines and manifests say, encoded again and
 //     checked against the digest in archive.json. An importing store gets its roots back exactly. The catalog
 //     says what everything is without any native format; verification derives it from the native records.
 //   - Chunks are numbered by key or path, then by place in the file, then by version: what one version has where
@@ -106077,13 +106078,15 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 }
 
 // archiveRecLine is a record of a collection's generation in the catalog (DF243): "k" the key ("k64": base64 of one that is
-// not UTF-8), its value's size and SHA-256, the value as "data" (a small one, base64) or as rows "x" of records, as a file's.
+// not UTF-8), its value's size and SHA-256, the value as "v" (a small one that is UTF-8, as text), "data" (another small one,
+// base64) or rows "x" of records, as a file's. Text keeps the catalog small: values are often JSON, and base64 is a third more.
 type archiveRecLine struct {
 	T     string  `json:"t"`
 	Key   string  `json:"k"`
 	Key64 []byte  `json:"k64,omitempty"`
 	Size  int64   `json:"size"`
 	SHA   string  `json:"sha256"`
+	Text  string  `json:"v,omitempty"`
 	Data  []byte  `json:"data,omitempty"`
 	Map   [][]any `json:"x,omitempty"`
 }
@@ -106124,7 +106127,9 @@ func (p *archivePlanner) collection(r, base *RecordsReader) error {
 		sum := v.sum()
 		rl := archiveRecLine{T: "rec", Size: v.length(), SHA: hex.EncodeToString(sum[:])}
 		rl.Key, rl.Key64 = key(k)
-		if !v.chunked() {
+		if !v.chunked() && utf8.Valid(v.inline) {
+			rl.Text = string(v.inline)
+		} else if !v.chunked() {
 			rl.Data = v.inline
 		} else {
 			p.group("records "+x.ID+"/"+k, int(x.Gen))
@@ -108411,8 +108416,8 @@ UTF-8 text, one JSON object per line. The lines of all "file" objects come first
             in archive.json: the bucket's settings at that instant (feature "settings" where either is not "").
   records   (feature "records") a generation of a record collection, an ordered map of keys to values: "id", "gen", "created",
             "records" (how many), "key_bytes", "value_bytes". "rec" and "gone" lines follow, one per key: "k" the key ("k64":
-            base64 of a key that is not UTF-8), "size" and "sha256" of its value, which is "data" (base64) or the rows "x", as a
-            file's. Keys order as bytes. With "base", the generation of that number comes first and these lines change it.
+            base64 of a key that is not UTF-8), "size" and "sha256" of its value, which is "v" (text, a value that is UTF-8),
+            "data" (base64) or the rows "x", as a file's. Keys order as bytes. With "base", the generation of that number comes first and these lines change it.
 A base snapshot or generation is in this archive before it, or in a base archive's catalog. File numbers count in
 their own archive.
 
@@ -108769,7 +108774,7 @@ def main():
 
 
 def value(rd, a, l):  # a record's value, checked
-    b = node_bytes(rd, a, l)
+    b = l["v"].encode() if "v" in l else node_bytes(rd, a, l)
     if hashlib.sha256(b).hexdigest() != l["sha256"]:
         raise ValueError("a value does not have its digest")
     return b
@@ -248902,11 +248907,11 @@ func (m *CaptureMember) rootKind() *rootKind {
 }
 
 // captureRecordsMember is the reason an operation refuses a capture with a record collection among its members: captures name
-// a collection's generation, keep it from retention, verify and restore it (as its export file), and nothing else yet (DF239).
+// a collection's generation, keep it from retention, verify, archive (DF243) and restore it (as its export file), and nothing else yet (DF239).
 func captureRecordsMember(ms []CaptureMember) error {
 	for i := range ms {
 		if ms[i].Kind == "records" {
-			return capErr("member %s is a record collection, which a capture names, keeps, verifies and restores, and nothing else yet", ms[i].Name)
+			return capErr("member %s is a record collection, which a capture names, keeps, verifies, archives and restores, and nothing else yet", ms[i].Name)
 		}
 	}
 	return nil
@@ -325270,7 +325275,8 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 // commitment and lineage, stores, and only then gives the roots their names.
 //
 // The store feature "records" is recorded before the first root, so builds that would not see these roots refuse the store.
-// Not here: owners' endpoints, captures, archives and transactions over several roots name volumes and trees only.
+// Owners and captures take collections since DF239, archives (section 15n) since DF243: a generation is an archive root, its
+// root and nodes records, its values content, with a catalog that lists the records. Not here: transactions over several roots.
 // =============================================================================
 
 const (

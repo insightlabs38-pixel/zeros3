@@ -1813,7 +1813,7 @@ goes by the greatest epoch, then `seq`, that any member shows. A reader refuses 
 ## Owners
 
 `"owners": 1` announces `/_zeros3/v1/owner`. `GET` lists all owners with the number of roots that have none (`unowned=1` names those), `GET ?owner=NAME-or-ID` shows one with
-its roots, with `archive=1` also the generations and snapshots that an archive of it needs, and under `apart` its record collections, which no archive holds (DF239). `POST` runs one operation:
+its roots, with `archive=1` also the generations and snapshots that an archive of it needs, record collections included since DF243 (`records:ID@GEN`). `POST` runs one operation:
 
 ```json
 {"version": 1, "op": "adopt", "owner": "shop", "roots": ["bucket:docs", "volume:UUID=label"], "from": "other", "with_snapshots": true}

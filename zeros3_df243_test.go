@@ -121,6 +121,30 @@ func TestDF243ArchiveRecords(t *testing.T) {
 			t.Fatalf("again: %+v", again)
 		}
 	}
+	// Cut after its first root: the rerun adds the rest, and the store has exactly the archive's generations.
+	cut := t.TempDir()
+	func() {
+		n := 0
+		withTestHook(t, func(point string) {
+			if point == hookArchiveRoot {
+				if n++; n == 1 {
+					panic("cut")
+				}
+			}
+		})
+		defer func() { recover() }()
+		importArchiveFiles(cut, []string{all}, nil)
+	}()
+	withTestHook(t, nil)
+	if res := must2(importArchiveFiles(cut, []string{all}, nil)); len(res.Present) != 1 || len(res.Imported) == 0 {
+		t.Fatalf("the rerun: %+v", res)
+	}
+	y := df163Open(t, cut)
+	if g := must2(y.RecordsGenerations(c.ID)); len(g) != 3 || must2(y.RecordsRootAt(c.ID, 3)).commit != must2(s.RecordsRootAt(c.ID, 3)).commit {
+		t.Fatalf("after the rerun: %v", g)
+	}
+	y.Close()
+
 	// A store with another generation under the same number refuses.
 	x := df163Open(t, t.TempDir())
 	must2(x.recordsCreateAs(c.ID, "another"))

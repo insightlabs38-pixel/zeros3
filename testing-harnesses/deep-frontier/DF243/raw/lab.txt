@@ -1,0 +1,15 @@
+# DF243 lab (code/lab.py), 2026-12-31T23:00Z, host 4 vCPU 15 GiB, Go 1.27.5, restic 0.18.1 (release binary, SHA256SUMS checked)
+# candidate: b9367600 + text catalog values (worktree; source as committed next), pin 04a60687 build, restic.
+# Data: ravel (held out: another repository) revisions 8f9351f 8694f97 ad2485f f69688e (git archive, 1.4k-1.7k files, 48 MB in all);
+# control: 4 generations of 150 random files 8-64 KiB (5.5 MB each, nothing shared, incompressible).
+# Application: a tree (tree sync per generation) and a record index file/PATH -> {"sha256","size"} (batch of changed rows).
+# Copies: candidate = one archive -all (LZMA); pin = tree archive @all + records export (pin cannot archive collections);
+# restic = 4 snapshots of files + SQLite index (backup is ingest and copy at once). Restore into nothing, every generation
+# checked file by file and record by record (exact=true for all 12 runs). Two rounds; see lab.jsonl.
+# kept bytes: ravel candidate 3,948,544 | pin 4,157,440 | restic 8,359,936; control 22,155,264 | 22,151,168 | 22,163,456
+# copy wall/CPU s: ravel candidate 3.40-3.58 / 7.3-8.1 | pin 2.84-2.91 / 6.8-6.9 | restic 3.30-3.34 / 3.4; control 0.18 | 0.14 | 2.4-3.1
+# restore wall s: ravel candidate 0.39-0.46 | pin 0.40-0.44 | restic 3.35-3.42; control 0.09 | 0.10 | 2.3-3.1
+# peak RSS MiB: copy candidate 166-184 | pin 174-185 | restic 91; restore 84 | 79 | 61
+# The candidate's extra copy time is LZMA over the collection's metadata: records alone 0.47 s (lzma, 339 KB) vs 0.04 s (off,
+# 1.46 MB: catalog 795 KB with values as text + nodes 616 KB); records export 0.03 s. Before text values (base64 "data") the
+# catalog was 1.8 MB and the archive 4.27 MB (first runs, with a generation stamp in every row: every row changed every time).

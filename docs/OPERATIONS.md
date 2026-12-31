@@ -2519,7 +2519,8 @@ zeros3 capture revert -endpoint "$URL" $SERIES@3                   # all members
   copy continues the history, so keep the last capture that was sent. A member that was written at the destination takes no further captures.
   `zeros3 transfer -snapshot ID` moves a single snapshot the same way, under its ID.
 - **A record collection** (`found=records:ID`, DF239) is a member, too: its head at that instant. `restore` writes it as `found.records`,
-  its export file; `diff`, `revert`, `send`, `archive` and workspaces refuse a series with one (see Record collections).
+  its export file; `capture archive` holds it as an archive root (DF243); `diff`, `revert`, `send` and workspaces refuse a series
+  with one (see Record collections).
 - **`restore`** works in `OUT.restoring-...` and renames that at the end. After an interruption run the same command
   again: what is there and has the right digests is kept. Extra space is one file or chunk at a time. To put documents back into a bucket use `snapshot restore` with the member's ID.
   A running server's capture is restored from an archive of it, or from a copy.
@@ -3182,8 +3183,14 @@ zeros3 records export ID -out f.zrx [-base N] ; zeros3 records import f.zrx [-as
 - A capture takes a collection as a member (`found=records:ID`): its head at the capture's instant, kept from `retain` while a capture
   names it and from deletion while a capsule does, checked by `capture verify`, and restored as `found.records`, the export file that
   `records import` reads. `diff`, `fork`, `apply`, `revert`, `send` and workspaces refuse such a series, naming the member.
-- Not yet: archives (15n) and transactions over several roots do not take collections; an owner's report lists them under `apart`,
-  and `owner archive` and `export -all` of an owner with collections refuse: export each collection by itself.
+- **Archives** (DF243) hold generations of collections as roots: `archive create -records ID[@GEN|@all]`, and `-all`, which takes every
+  generation of every collection. Values are content (each chunk once, shared with objects and files of the same bytes), the nodes
+  and the root are records, and the catalog lists every record (`rec` lines), so `zs3archive.py ls|cat|extract` reads them without
+  this program. Import gives each generation its commitment back. `capture archive`, `owner archive`, `export -all` below an
+  owner's prefix (the owner's collections only), `owner delete -archived` and recovery plans (`zeros3 recovery`) include them.
+  Such an archive has the feature `records`, which older builds and readers refuse. A running server does not take one by
+  `archive import -endpoint`: import it with `-store`.
+- Not yet: transactions over several roots do not take collections, so neither do a capture's `revert`, `apply` or workspaces.
 - The first collection marks the store with `records`, which older builds refuse. HTTP: `/_zeros3/v1/records/` (list, create, show,
   get, scan, batch, diff, fork, retain, delete, export, import).
 

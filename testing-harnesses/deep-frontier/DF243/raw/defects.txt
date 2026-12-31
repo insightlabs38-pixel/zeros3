@@ -1,0 +1,10 @@
+M1 -all without collections: CAUGHT zeros3_df243_test.go:73: -all: [{Kind:tree ID:01a2ce43-97a5-70a6-bee1-71eb6e76cf50 Generation:1 Created:2026-12-31 22:41:05.957061019 +0000 UTC Base: 
+M4 owner export of another owner's collection: CAUGHT zeros3_df243_test.go:298: another owner archived the owner's collection: map[format:[archive] records:[01a2ce44-ad96-70c3-987a-796d88c28402]]
+M5 plan names collections without generation: CAUGHT zeros3_df243_test.go:343: recovery: {Plan:2866e77173d9a8c50f3e74558d43af5445fd5a82f9bb957d5336f3f8262021f9 Store:01a2ce45-be08-7753-98ff-00d52b46800a 
+M6 plan sources do not cover collections: CAUGHT zeros3_df243_test.go:333: records root 01a2ce46-c4bc-7c55-9364-e862ccab765e@1 not covered
+M7 import does not see a collection it has: CAUGHT panic: archive import: records 01a2ce47-d8d6-7cce-bf90-d4cae5858d37: volume: the head generation is not the expected one: generation 01a2ce47-d8d6-7cc
+M8 Python reader refuses the feature: CAUGHT zeros3_df243_test.go:142: [verify /tmp/TestDF243ArchiveRecords3336125884/002/all.zsa]: exit status 1 zs3archive: /tmp/TestDF243ArchiveRecords333612588
+M9 no feature fence: CAUGHT zeros3_df243_test.go:99: features []: an older reader would not refuse the archive
+M10 owner archive leaves collections out: CAUGHT zeros3_df239_compose_test.go:262: owner: {ID:7a336f77-52a0-8ac1-980b-2eb983de5ad8 Name:team Note: State:attached Created:2026-12-31 22:49:35.906507175
+M11 recovery plan omits collections: CAUGHT zeros3_df243_test.go:338: plan: 0 record roots, uncovered []
+M12 import publishes nothing for collections: CAUGHT panic: records: no such collection or generation [recovered, repanicked]
