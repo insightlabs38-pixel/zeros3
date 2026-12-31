@@ -1,0 +1,95 @@
+{
+  "pairs": [
+    {
+      "pair": 0,
+      "stock": {
+        "calls": 32,
+        "single": 22,
+        "multi": 10,
+        "encodeNS": 66452,
+        "wholeNS": 74863882.0,
+        "allocated": 47652624,
+        "p95NS": 4747401.0
+      },
+      "candidate": {
+        "calls": 32,
+        "single": 22,
+        "multi": 10,
+        "encodeNS": 322805,
+        "wholeNS": 64703773.99999999,
+        "allocated": 46506696,
+        "p95NS": 2364522.0
+      },
+      "stockEncodeShare": 0.0008876376461482454,
+      "ratios": {
+        "encodeNS": 4.8577168482513695,
+        "wholeNS": 0.8642855843355811,
+        "allocated": 0.9759524680109956,
+        "p95NS": 0.49806662634987015
+      }
+    },
+    {
+      "pair": 1,
+      "stock": {
+        "calls": 32,
+        "single": 22,
+        "multi": 10,
+        "encodeNS": 58593,
+        "wholeNS": 56807824.0,
+        "allocated": 43995312,
+        "p95NS": 2490729.0
+      },
+      "candidate": {
+        "calls": 32,
+        "single": 22,
+        "multi": 10,
+        "encodeNS": 225593,
+        "wholeNS": 56959239.0,
+        "allocated": 42878360,
+        "p95NS": 3090918.0
+      },
+      "stockEncodeShare": 0.0010314248262704095,
+      "ratios": {
+        "encodeNS": 3.850169815506972,
+        "wholeNS": 1.0026653898941809,
+        "allocated": 0.9746120222991032,
+        "p95NS": 1.2409692102191767
+      }
+    },
+    {
+      "pair": 2,
+      "stock": {
+        "calls": 32,
+        "single": 22,
+        "multi": 10,
+        "encodeNS": 300186,
+        "wholeNS": 52899405.0,
+        "allocated": 45281080,
+        "p95NS": 3617869.0
+      },
+      "candidate": {
+        "calls": 32,
+        "single": 22,
+        "multi": 10,
+        "encodeNS": 114087,
+        "wholeNS": 61384313.0,
+        "allocated": 47101920,
+        "p95NS": 5506921.0
+      },
+      "stockEncodeShare": 0.005674657399265644,
+      "ratios": {
+        "encodeNS": 0.3800543662928984,
+        "wholeNS": 1.1603970403825903,
+        "allocated": 1.0402119384078294,
+        "p95NS": 1.5221449422298043
+      }
+    }
+  ],
+  "medians": {
+    "encodeNS": 3.850169815506972,
+    "wholeNS": 1.0026653898941809,
+    "allocated": 0.9759524680109956,
+    "p95NS": 1.2409692102191767
+  },
+  "stockMedianEncodeShare": 0.0010314248262704095
+}

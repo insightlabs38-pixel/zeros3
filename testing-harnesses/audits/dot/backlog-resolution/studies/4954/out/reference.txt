@@ -1,0 +1,11 @@
+=== RUN   TestBacklogManifestDigestWhole4954
+    reference_test.go:41: actual compiler source SHA=d7248bf848b257ba71e9ac421afa3a61f22b7f86c1eee97d9519d4f82d6db85c
+    reference_test.go:96: pair0 stock=true manifest calls=32 single=22 multi=10 encode ns=66452 whole=74.863882ms alloc=47652624 put p95=4.747401ms
+    reference_test.go:96: pair0 stock=false manifest calls=32 single=22 multi=10 encode ns=322805 whole=64.703774ms alloc=46506696 put p95=2.364522ms
+    reference_test.go:96: pair1 stock=false manifest calls=32 single=22 multi=10 encode ns=225593 whole=56.959239ms alloc=42878360 put p95=3.090918ms
+    reference_test.go:96: pair1 stock=true manifest calls=32 single=22 multi=10 encode ns=58593 whole=56.807824ms alloc=43995312 put p95=2.490729ms
+    reference_test.go:96: pair2 stock=true manifest calls=32 single=22 multi=10 encode ns=300186 whole=52.899405ms alloc=45281080 put p95=3.617869ms
+    reference_test.go:96: pair2 stock=false manifest calls=32 single=22 multi=10 encode ns=114087 whole=61.384313ms alloc=47101920 put p95=5.506921ms
+--- PASS: TestBacklogManifestDigestWhole4954 (0.49s)
+PASS
+ok  	command-line-arguments	0.498s
