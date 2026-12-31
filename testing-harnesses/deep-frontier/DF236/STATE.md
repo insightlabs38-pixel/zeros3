@@ -1,7 +1,7 @@
 # DF236 state
 
-- Status: ACTIVE (continued from handoff checkpoint f4c4856c by a new DF236 thread, same owner token). Contributor slot 1 of group DF236-DF239; DF239 integrates, qualifies and publishes.
-- Owner token: df236-64c5bce04e0b. Lease claimed 2026-12-27T16:29:50Z, expires 2026-12-31T23:40:00Z (renewed by commits on research/df236).
+- Status: **DF236_READY**. Report: README.md. Contributor slot 1 of group DF236-DF239; DF239 integrates, qualifies and publishes.
+- Owner token: df236-64c5bce04e0b. Lease RELEASED 2026-12-31T21:00:00Z; renewal stopped (claimed 2026-12-27T16:29:50Z, renewed by checkpoints).
 - Baseline pin: research/next b811b52aa4a26b1c205571c9ff08f15621f937ce (DF232_COMPLETE DF233_COMPLETE DF234_COMPLETE DF235_COMPLETE
   DF232_DF233_DF234_DF235_INTEGRATED, all leases released; DF235 gates fast PASS 569 s, authority PASS 2325 s on 7151b02b, engine 1baf52ab).
 - Predecessor slot DF232: DF232_READY b27dfd8d, released, integrated in the pin. No recovery needed.
@@ -26,40 +26,15 @@
   is collected.
 - Seam for DF239: archives (15n), transactions over typed roots (16zx), owners and captures take collections at integration;
   DF237 (graph/interval) may key its collections on the same map kind.
-- Interruption: the session stopped at a platform usage limit 2026-12-27T17:18Z and resumed 2026-12-31T20:00Z; by the owner's
-  instruction (2026-12-29) the work continues in a new thread from this checkpoint. Lease renewed here for that hand-over; the
-  owner token is the one above.
-
-## Handoff
-
-Finished (in this checkpoint, all tests pass, raw/tests_wip.txt; candidate source is zeros3.go of this commit):
-- Section 16zz4 in zeros3.go (before "17. Lifecycle / main"): RecordsRoot format (records/<uuid>/<gen>.zrc, ZS3RECRT), map kind
-  recMap ("ZRN1" nodes of ftMapKind, no overlay runs), values inline (<= recInlineMax 1 KiB) or CDC chunks with SHA-256; feature
-  "records" registered (unknownFeature list, authority-revert keep list, repairLevels).
-- RecordsCreate/Fork/Commit (conditional batch: absent/present/if_sha256, expect head, bounded ops/bytes), Get, Scan (range, prefix,
-  reverse, after, limit, values), Diff (by shared subtrees, across collections), Retain/DeleteGeneration/Delete, Export/Import
-  (self-checking file, incremental from a base, -as-new), recordsOp + handleRecords (/_zeros3/v1/records/), CLI `zeros3 records`.
-- Reachability hooks: captureRecords in captureVolumes, recGeo in volParse/eachNode/newMapAhead/volRootRefsAt, usage typedRoots and
-  usageDirectory, handoffKnown, protMetaClass/protectCapture/mendJudgeAt/mender.absent/protectRepairGone, RecordsRootCount in
-  reachability, verify, gc and their text output. Docs: OPERATIONS "Record collections", STATUS format rows and feature.
-- Tests zeros3_df236_test.go: Model, BatchConditions, Lifecycle (offline gc), Export, Server, Online (maintenance race), Crash,
-  Mend (DF201), FuzzDF236Decode (seeds only so far). Lab zeros3_df236_lab_test.go (tag df236lab), result raw/lab.txt.
-
-Lab so far (raw/lab.txt, same host, interleaved arms): repo history (60 commits, 97.8 MB put): disk rec 98.3 MB vs obj 103.0 MB vs
-file 106.5 MB; per sparse generation rec grows 9.1 KB median vs obj 15.9 KB vs file 145 KB, 2.0 ms vs 18 ms vs 229 ms. Orders (50k
-rows, 28 gens): rec 29.8 MB vs obj 89.4 MB vs file 64.6 MB; point get 10 us vs 106 us; scan of 1000 0.5 ms vs 98 ms. Export of the
-whole repo history 98.1 MB in 0.33 s, import 0.32 s; diff of adjacent generations reads 6 nodes. Measured negative: after
-retain -keep 1 and two online passes, rec (default and 2 KiB nodes) settled to ~30 MB on orders while rec-16k and file settled to
-2.9 / 7.4 MB: dead small nodes in segments are not reclaimed by those passes; investigate (repack thresholds for segments, or node
-size default) before reporting.
-
-Half-done / next steps:
-1. Diagnose the settled-bytes negative above (orders arm, disk-last): which records stay (segments vs packs), whether more passes or
-   repack options reclaim them; fix if contained (e.g. node size bounds, segment reclamation) or report precisely.
-2. Run FuzzDF236Decode briefly (-fuzztime 60s) and a targeted race run of TestDF236RecordsOnline/Model (-race); record in raw/.
-3. Interop/external reader on local data: e.g. a small python script in code/ that reads an export file and checks digests.
-4. Targeted existing tests for touched paths (a small named set: DF150 lifecycle, DF182 catalogs graph, DF201 EveryFile, DF49
-   graph usage, handoff known-entries), receipts with elapsed time in raw/; no validate.sh.
-5. Write README.md (25-50 lines), IDEAS.md, code/lab.sh; costs of the 9 new tests for the integrator; review the final diff and
-   identity (insightlabs38-pixel author and committer, no trailers).
-6. Push DF236_READY with pin, candidate and source hashes, evidence, lease RELEASED; reply "Done:" in the DF236 thread.
+- Interruption: the first session stopped at a platform usage limit 2026-12-27T17:18Z; by the owner's instruction (2026-12-29) a new
+  thread continued from its handoff checkpoint f4c4856c (2026-12-31T20:04Z) with the same token.
+- Candidate: 3ff4315027f95460898dfec879bc0f3458cd410a, zeros3.go f051a115 (sha256 256abd48f79c8656), zeros3_df236_test.go 8c664ed3,
+  zeros3_df236_lab_test.go b862de1f (tag df236lab). The READY commit adds only this state.
+- Evidence: raw/targeted_final.txt (10 tests + fuzz seeds, normal 13 s and retire-all 20 s, on the candidate's zeros3.go),
+  raw/targeted_normal.txt and raw/targeted_retire.txt (with the touched existing tests, 18 s), raw/race.txt, raw/fuzz.txt (60 s),
+  raw/external_reader.txt, raw/lab.txt; the last four on source 432a1930, which differs only in the CLI. No validate.sh run (DF239's).
+- Done after the handoff: the settled-bytes negative explained (a lab artifact: three online passes reclaim the active segment);
+  fuzz and race; independent Python reader of exports; remote-backed test; file-tree arm in the lab (measured negative: sparse small
+  batches write ~20x a file tree's runs); CLI defect fixed (duplicate -to flag panicked) and CLI test; source map row 16zz4.
+- Remaining for DF239 (not this slot): owner-scoped endpoints, captures, archives and 16zx transactions over collections; the
+  canonical source/test maps (toc) on the combined tree; test costs in raw/test_costs.txt.
