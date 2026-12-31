@@ -1089,6 +1089,16 @@ they lie; pages of a few thousand records end where an ID's digest says, so a ch
 Lineage (sources, parents, a declared derivation) is beside the root, so two histories that reach the same samples reach the same root. Orders are functions of the root, a seed and an epoch, and a rank's share of an order, so a
 reader resumes by position and nothing about a reader is stored. Builds compare their sources by the catalogs' structure (section 16zm) or trees' generations and read only what differs.
 
+### Interval collections
+
+Annotations and variant calls are sorted text files whose readers want the records over a region. Section 16zj10 (DF237) keeps such a file as a file tree generation: the
+input byte for byte, taken by reference, beside a head that cuts the records into pages. A page ends where a line's FNV-1a hash says (or at a contig's end or a size
+bound), so the cuts depend only on content; the head gives each page its contig, first and last begin, largest end and SHA-256. A query reads the pages of the contig whose
+first begin is before its end and whose largest end is past its begin, and checks each line by tabix's rules, so long features cost the pages they span, not a scan. A
+change rewrites only the pages it falls in, and the following ones until a new cut meets an old one. The root is a function of the exported bytes, so a changed generation
+has the root of a fresh import of its own export, and an independent program (DF237's code/verify.py) computes it. The pages are layout, not a derived index to rebuild:
+they are checked against the root on verify and kept by every path that keeps a tree.
+
 ### Views
 
 A view (section 16zx2, DF205) is a read session over one cut of many roots. Four identities are kept apart: the cut, a SHA-256 over names, IDs, generations and commitments of the members; the

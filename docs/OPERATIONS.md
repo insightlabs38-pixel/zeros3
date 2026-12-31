@@ -3089,6 +3089,23 @@ zeros3 stream state get -from 2026-12-01T10:00:00Z -to 2026-12-01T11:00:00Z per-
   entry. A state does not pin the stream: if retention drops bytes it has not read, `build` refuses, and `-skip-gap` goes on and counts them.
 - One builder at a time; a second one fails with a conflict and leaves nothing. Builds may run while the stream is appended to.
 
+## Interval collections: annotations and variant calls read by region
+
+```bash
+zeros3 intervals import -create -endpoint URL -layout gtf TREE lab/genes.gtf       # a sorted file, kept byte for byte, by reference
+zeros3 intervals query -endpoint URL TREE chr1:1000000-2000000 chrX                # the lines that overlap, as tabix gives them
+zeros3 intervals change -endpoint URL -add new.gtf -remove gone.txt -remove-region chr2:5000-6000 TREE
+zeros3 intervals export -endpoint URL -out genes.gtf TREE@1                        # the generation's file, byte for byte
+zeros3 intervals verify -endpoint URL TREE ; zeros3 intervals diff -endpoint URL TREE@1 2
+```
+
+- Coordinates are tabix's: BED from 0, GFF/GTF and VCF from 1 (VCF's END of INFO as htslib reads it), `tsv:SEQ,BEGIN[,END][,0]` for other layouts. A region is
+  NAME, NAME:BEGIN or NAME:BEGIN-END from 1, both ends inside. The input must be sorted as for tabix (each contig one run, begins not going down): an unsorted file is refused with its line.
+- A collection is a file tree: retention, captures, archives, transfer and owners treat it as one. Retention frees the bytes of removed records only when no
+  generation still names their item: the imported file stays while any page refers to it.
+- Each generation rewrites the head (0.3-1.3% of the file's size for the lab's files). Changes spread over most pages rewrite most pages' descriptions, though not their bytes.
+- Served below an owner's prefix as well. Not done: BAM/CRAM, compressed input (decompress first), GFF3's ##FASTA part, a tabix index of an export.
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.

@@ -1690,6 +1690,29 @@ The root is the SHA-256 of `"zeros3-packages 1\n"`, then for each member in orde
 `"file " PATH " " KIND " " SIZE " " SHA-256 "\n"`, then for each lock in order of names `"lock " NAME " " SHA-256 "\n"`. A Go member's name is its module path, a Python member's its PEP 503 normalized name.
 Kinds: `zip`, `mod`, `info`, `wheel`, `sdist`, `metadata`. `h1` is golang.org/x/mod/sumdb/dirhash.Hash1 of the zip's files, or of `go.mod` alone.
 
+## Interval collections
+
+`"intervals": 1` announces `/_zeros3/v1/intervals` ([operations](./OPERATIONS.md#interval-collections-annotations-and-variant-calls-read-by-region); section 16zj10). A collection is a file tree; each generation has
+`intervals.json` (the head: layout, contigs, header, trailer, pages with their runs of items, items) and `data/SHA256` items (the imported file, and files of added lines). Also served below an owner's address.
+
+`POST` makes the next generation: an import (`layout`, `source`) or changes of the head:
+
+```json
+{"intervals_version": 1, "tree": "UUID", "create": true, "expect": 0, "layout": {"preset": "tsv", "seq": 1, "begin": 2, "end": 3, "zero_based": false, "meta": "#"},
+ "source": {"bucket": "lab", "key": "genes.gtf"}, "add": ["BASE64"], "add_from": [{"tree": "UUID", "generation": 2, "path": "more.vcf"}], "remove": ["LINE"],
+ "remove_regions": ["chr1:1-1000"], "header": "BASE64", "parents": [{"tree": "UUID", "generation": 1}], "derivation": {"by": "ci"}, "dry_run": false}
+```
+
+The answer has `status` (`committed`, `unchanged`, `planned`), `generation`, `base`, `commitment`, `root`, `records`, `bytes`, `contigs`, `pages`, `pages_read`, `pages_written`, `added`,
+`removed`, `head_bytes`, `item_bytes`, `items`. 400 `InvalidArgument`: an unsorted input (with its line), a line that names no interval, a name that is not UTF-8, a bound passed; 404 `NoSuchTree`; 409 `VolumeConflict`: `expect` is not the head, another change came first, or bytes that their digest does not name.
+
+- `GET ?tree=UUID[&generation=G][&commitment=HEX]&region=R...[&header=1]` the lines that overlap each region, in order, each region's in turn; `&count=1` instead `regions` with `records`, `pages_read`, `bytes_read`.
+- `GET /export` the generation's file; `/show[?pages=1]` the head; `/verify` every item and page against its digest, the order and the cuts; `/diff?tree=UUID&generation=G&with_generation=G[&with=UUID][&limit=N]` records added and removed (1,000 listed by default).
+
+The root is the SHA-256 of `"zeros3-intervals 1\n"`, `"layout "` JSON `"\n"`, `"header "` SHA-256 `" "` bytes `"\n"`, for each contig `"contig "` length `":"` name `"\n"`, for each page
+`"page "` contig first last max_end records bytes SHA-256 `"\n"`, then `"trailer "` SHA-256 `" "` bytes `"\n"`. A page ends at a contig's end, after a line (with its terminator) whose FNV-1a 64
+modulo 65,536 is below its length, or at 8,192 records or 1 MiB.
+
 ## Histories: a scope with its versions
 
 `"history"` in `root_transfer` announces that a server takes what a bucket or prefix holds, with all retained versions. The content goes
