@@ -125,6 +125,7 @@ ents = [
  ("Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)", "// 16zj7. Package sets"),
  ("Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)", "// 16zj8. Software in capsules"),
  ("Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)", "// 16zj9. Consumers"),
+ ("Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)", "// 16zj10. Interval collections"),
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
  ("Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)", "// 16zl2. Decisions"),

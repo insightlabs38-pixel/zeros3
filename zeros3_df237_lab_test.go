@@ -143,7 +143,7 @@ type df237Ans struct {
 
 func df237Py(t *testing.T, args ...string) []df237Ans {
 	t.Helper()
-	cmd := exec.Command("python3", append([]string{"-I", "-c", "import sys; sys.path.append('/root/.local/lib/python3.13/site-packages'); exec(open(sys.argv[1]).read())"}, args...)...)
+	cmd := exec.Command("python3", append([]string{"-I"}, args...)...)
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	mustOK(t, err)
@@ -303,7 +303,10 @@ func TestDF237Lab(t *testing.T) {
 
 		// The export, and a whole GET of the object.
 		t0 = time.Now()
-		resp, body, err := l.cfg.signAndDo(ctx, "GET", zeros3IntervalsPath+"/export?"+url.Values{"tree": {tree}}.Encode(), nil, nil)
+		resp, err := l.cfg.signAndDoStream(ctx, "GET", zeros3IntervalsPath+"/export?"+url.Values{"tree": {tree}}.Encode(), nil, nil)
+		mustOK(t, err)
+		body, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
 		mustOK(t, err)
 		ex := time.Since(t0)
 		if resp.StatusCode != 200 || !bytes.Equal(body, raw) {
@@ -323,7 +326,7 @@ func TestDF237Lab(t *testing.T) {
 
 		// tabix: bgzip and index made by htslib, kept as two objects.
 		gz := filepath.Join(t.TempDir(), "in.gz")
-		cmd := exec.Command("python3", "-I", "-c", "import sys; sys.path.append('/root/.local/lib/python3.13/site-packages'); import pysam, shutil; shutil.copy(sys.argv[1], sys.argv[2][:-3]); pysam.tabix_index(sys.argv[2][:-3], preset=sys.argv[3], force=True)", src, gz, preset)
+		cmd := exec.Command("python3", "-I", "-c", "import sys; import pysam, shutil; shutil.copy(sys.argv[1], sys.argv[2][:-3]); pysam.tabix_index(sys.argv[2][:-3], preset=sys.argv[3], force=True)", src, gz, preset)
 		cmd.Stderr = os.Stderr
 		mustOK(t, cmd.Run())
 		gzb, err := os.ReadFile(gz)
@@ -453,9 +456,15 @@ func TestDF237Lab(t *testing.T) {
 		_, err = l.s.IntervalsExport(ctx, tree, 0, "", &nb2, nil)
 		mustOK(t, err)
 		next := nb2.Bytes()
-		_, err = l.s.PutObject("lab", "next", next, "", nil)
+		// The incumbent first: the new file as a new version of the object (the old one stays in history), measured before anything
+		// else holds its bytes; the fresh import then takes that version.
+		d0 := df237Alloc(l.dir)
+		_, err = l.s.PutObject("lab", "in", next, "", nil)
 		mustOK(t, err)
-		fr, err := l.s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: newUUIDv7(), Create: true, Layout: &lay, Source: &ComposeSource{Bucket: "lab", Key: "next"}})
+		l.close()
+		l.open()
+		d1 := df237Alloc(l.dir)
+		fr, err := l.s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: newUUIDv7(), Create: true, Layout: &lay, Source: &ComposeSource{Bucket: "lab", Key: "in"}})
 		mustOK(t, err)
 		if got := pyRoot(ng0(t, next)); got != ch.Root {
 			t.Fatalf("verify.py of the export: root %s, the change's %s", got, ch.Root)
@@ -465,16 +474,11 @@ func TestDF237Lab(t *testing.T) {
 		}
 		l.emit("change", map[string]any{"removed": ch.Removed, "added": ch.Added, "change_s": cht.Seconds(), "pages": ch.Pages, "pages_read": ch.PagesRead, "pages_written": ch.PagesWritten,
 			"item_bytes": ch.ItemBytes, "head_bytes": ch.HeadBytes, "alloc": a6 - a5, "export_bytes": len(next)})
-		// The incumbents: the new file as an object (beside the old one), its bgzip and index.
-		d0 := df237Alloc(l.dir)
-		_, err = l.s.PutObject("lab", "in", next, "", nil) // a new version of the object; the old one stays in history
-		mustOK(t, err)
-		l.close()
-		l.open()
-		d1 := df237Alloc(l.dir)
+		// The other incumbent: a new bgzip file and index.
+		d1 = df237Alloc(l.dir)
 		ng := filepath.Join(t.TempDir(), "next")
 		mustOK(t, os.WriteFile(ng, next, 0o644))
-		cmd = exec.Command("python3", "-I", "-c", "import sys; sys.path.append('/root/.local/lib/python3.13/site-packages'); import pysam; pysam.tabix_index(sys.argv[1], preset=sys.argv[2], force=True)", ng, preset)
+		cmd = exec.Command("python3", "-I", "-c", "import sys; import pysam; pysam.tabix_index(sys.argv[1], preset=sys.argv[2], force=True)", ng, preset)
 		mustOK(t, cmd.Run())
 		ngz, _ := os.ReadFile(ng + ".gz")
 		ntbi, _ := os.ReadFile(ng + ".gz.tbi")
