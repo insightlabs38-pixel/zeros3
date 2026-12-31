@@ -81,6 +81,12 @@ func TestDF243ArchiveRecords(t *testing.T) {
 		t.Fatalf("the generation after the base: %+v", st)
 	}
 	write(all, nil, must2(s.archiveSelect(true, nil, nil)))
+	// From a running server, with what its lender gives (DF240): the same bytes.
+	srv := df145Serve(t, s)
+	online := must2(df239Call(srv, http.MethodGet, zeros3ExportPath, url.Values{"all": {"1"}, "format": {"archive"}}, nil, nil))
+	if !bytes.Equal(online, must2(os.ReadFile(all))) {
+		t.Fatal("the server's archive of all differs from the store's")
+	}
 	if _, err := verifyArchives([]string{inc, one}); err != nil {
 		t.Fatal(err)
 	}
