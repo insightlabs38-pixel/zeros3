@@ -1,0 +1,69 @@
+Focused tests of DF240 (contributor: no validate.sh, by assignment). Host 4 vCPU, 15 GiB, Go 1.27.5.
+Candidate ba2d4f1d (zeros3.go blob c047ba2d, sha256 4f8260c7d08a29e1...); zeros3_df240_test.go blob fccd27b5.
+ba2d4f1d differs from 595f61b2 only by two comment lines of the Source map; the runs on 595f61b2 below hold for it.
+
+## normal, on 595f61b2: go test -count=1 -run 'TestDF240|TestDF210|TestDF211(Server|Lifecycle|GroupMerge|Race)$|TestDF158(Online|Archive)$|TestDF184View$|TestDF239WorkspaceCopies$' -v .
+   25 selected (5 new; neighbours: patches DF210, workspace changes DF211/DF239, archives online DF158, owner discovery DF184): 25 pass
+--- PASS: TestDF158Archive (10.46s)
+--- PASS: TestDF158Online (46.78s)
+--- PASS: TestDF184View (0.29s)
+--- PASS: TestDF210Exact (1.92s)
+--- PASS: TestDF210Xdelta (0.99s)
+--- PASS: TestDF210Surfaces (2.71s)
+--- PASS: TestDF210InPlace (0.87s)
+--- PASS: TestDF210Sparse (0.66s)
+--- PASS: TestDF210Rows (5.58s)
+--- PASS: TestDF210NotInPlace (0.16s)
+--- PASS: TestDF210Refusals (0.50s)
+--- PASS: TestDF210Receipt (0.02s)
+--- PASS: TestDF210Owner (0.02s)
+--- PASS: TestDF210Optimized (2.68s)
+--- PASS: TestDF210Files (0.55s)
+--- PASS: TestDF211GroupMerge (0.45s)
+--- PASS: TestDF211Lifecycle (0.56s)
+--- PASS: TestDF211Race (0.36s)
+--- PASS: TestDF211Server (0.38s)
+--- PASS: TestDF239WorkspaceCopies (0.36s)
+--- PASS: TestDF240Lender (0.00s)
+--- PASS: TestDF240HostMemory (0.00s)
+--- PASS: TestDF240ArchiveLent (0.37s)
+--- PASS: TestDF240OnlineExports (7.11s)
+--- PASS: TestDF240PatchStream (0.33s)
+ok  	zeros3	84.226s
+real	1m26.446s
+
+## ZEROS3_G1_RETIRE_ALL=1, on 595f61b2: -run 'TestDF240|TestDF211Server$|TestDF158Online$|TestDF210(Exact|Surfaces)$': 9 pass
+--- PASS: TestDF158Online (20.78s)
+--- PASS: TestDF210Exact (2.01s)
+--- PASS: TestDF210Surfaces (5.13s)
+--- PASS: TestDF211Server (0.90s)
+--- PASS: TestDF240Lender (0.00s)
+--- PASS: TestDF240HostMemory (0.00s)
+--- PASS: TestDF240ArchiveLent (0.36s)
+--- PASS: TestDF240OnlineExports (8.46s)
+--- PASS: TestDF240PatchStream (1.28s)
+ok  	zeros3	39.009s
+real	0m41.452s
+
+## -race, on 595f61b2: -run 'TestDF240(Lender|ArchiveLent|OnlineExports|PatchStream)$' (shared lender state, workers and loans)
+--- PASS: TestDF240Lender (0.01s)
+--- PASS: TestDF240ArchiveLent (0.38s)
+--- PASS: TestDF240OnlineExports (91.25s)
+--- PASS: TestDF240PatchStream (2.13s)
+ok  	zeros3	94.842s
+real	3m42.586s
+
+## normal, on ba2d4f1d: -run TestDF240
+--- PASS: TestDF240Lender (0.00s)
+--- PASS: TestDF240HostMemory (0.00s)
+--- PASS: TestDF240ArchiveLent (0.38s)
+--- PASS: TestDF240OnlineExports (7.54s)
+--- PASS: TestDF240PatchStream (0.34s)
+ok  	zeros3	8.284s
+
+vet, gofmt, toc_check (Source map 140 entries) pass on ba2d4f1d.
+TestDF45ProducerIdentity fails on the candidate as on every contributor tree that changes zeros3.go (rgProducerSource stale):
+the integrator regenerates it with ZEROS3_PRODUCER_UPDATE=1 on the combined tree.
+
+Costs of the new tests (normal, s): TestDF240Lender 0.00, TestDF240HostMemory 0.00, TestDF240ArchiveLent 0.38, TestDF240OnlineExports 7.5, TestDF240PatchStream 0.34;
+retire-all: 0.00, 0.00, 0.26, 10.6, 1.3 (earlier run) / see above.
