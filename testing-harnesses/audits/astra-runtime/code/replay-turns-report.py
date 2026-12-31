@@ -6,6 +6,8 @@ from pathlib import Path
 from statistics import median
 from itertools import permutations
 import sys
+payback=sys.argv[1:2]==['--payback']
+counts='direct directNS hit hitNS unseeded slower avoid demote recover peer stale'.split() if payback else []
 def parse(path):
     rows=[]
     ok=False
@@ -33,7 +35,16 @@ def parse(path):
             if r['mode']=='0':
                 assert r['prefix']==r['tail']==r['staged']==r['active']==0
             assert r['resumed']<=r['cloned']
-            if r['mode']!='2':assert r['resumed']==r['saved']==0
+            if r['mode']=='0' or not payback and r['mode']=='1':
+                assert r['resumed']==r['saved']==0
+            if payback:
+                for k in counts:r[k]=int(r[k])
+                if r['mode']!='2':assert all(r[k]==0 for k in counts)
+                assert 2*r['demote']<=r['slower']<=r['hit']
+                assert r['unseeded']<=r['hit'] and r['recover']<=r['demote']
+                assert r['avoid']<=r['direct']+r['stale']
+                for k in ('direct','hit'):
+                    r[k+'US']=r[k+'NS']/1000/max(1,r[k])
             r['hash']=r['private']+r['tail']
             r['fraction']=int(r['throttled'])/max(int(r['periods']),1)
             rows.append(r)
@@ -45,7 +56,7 @@ def parse(path):
             after=True
     assert ok and after and len(rows)==24
     fields='fgFinish cpuUSop first95 p99 long-hist4_p99 tiny_p99 wallMS heapBop packBop decoded compressed'.split()
-    extra='prefix private cloned tail hash staged displaced active resumed saved logical preads diskR diskW fraction'.split()
+    extra='prefix private cloned tail hash staged displaced active resumed saved logical preads diskR diskW fraction'.split()+counts+(['directUS','hitUS'] if payback else [])
     print('set block turn mode case',*fields,*extra)
     blocks=[]
     seen=set()
@@ -64,5 +75,5 @@ def parse(path):
             if any(float(m[b][k])==0 for m in blocks):continue
             ratios=[float(m[a][k])/float(m[b][k]) for m in blocks]
             print(name,a+'/'+b,k,'median',round(median(ratios),3),'all',*[round(x,3) for x in ratios])
-for f in sys.argv[1:]:
+for f in sys.argv[1+payback:]:
     parse(Path(f))

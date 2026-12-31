@@ -35,6 +35,8 @@ case "$2" in
  restart-race) sel='^(TestAstraLiteralRestart|TestDF50ConcurrentPurge|TestDF74InflateConcurrent)$'; n=3;;
  matched) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams)$'; n=7;;
  matched-race) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
+ payback) sel='^(TestAstraPrefixFeedback|TestAstraPackPrefix|TestAstraPrefixBudget|TestAstraSpareAdmission|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
+ payback-race) sel='^(TestAstraPrefixFeedback|TestAstraPackPrefix|TestDF134PurgePoints|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  repeat) sel='^(TestAstraPackPrefix|TestAstraPrefixBudget|TestAstraSpareAdmission|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  repeat-retired) sel='^(TestDF42ServedReadsExact|TestAstraServedOutput)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  repeat-race) sel='^(TestAstraPackPrefix|TestDF134PurgePoints|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
