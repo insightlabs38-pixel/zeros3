@@ -1,0 +1,31 @@
+TestAstraRepeatedEdges
+TestAstraOutputCredit
+TestAstraServedOutput
+TestAstraSpareAdmission
+TestAstraExtentKeys
+TestAstraInteriorSpans
+TestAstraLongTrial
+TestDF134Long
+=== RUN   TestAstraRepeatedEdges
+--- PASS: TestAstraRepeatedEdges (0.44s)
+=== RUN   TestAstraOutputCredit
+--- PASS: TestAstraOutputCredit (0.12s)
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/direct
+=== RUN   TestAstraServedOutput/concurrent_direct
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (0.84s)
+    --- PASS: TestAstraServedOutput/direct (0.05s)
+    --- PASS: TestAstraServedOutput/concurrent_direct (0.01s)
+    --- PASS: TestAstraServedOutput/age (0.01s)
+=== RUN   TestAstraSpareAdmission
+--- PASS: TestAstraSpareAdmission (0.01s)
+=== RUN   TestAstraExtentKeys
+--- PASS: TestAstraExtentKeys (0.00s)
+=== RUN   TestAstraInteriorSpans
+--- PASS: TestAstraInteriorSpans (0.18s)
+=== RUN   TestAstraLongTrial
+--- PASS: TestAstraLongTrial (0.03s)
+=== RUN   TestDF134Long
+--- PASS: TestDF134Long (0.66s)
+PASS

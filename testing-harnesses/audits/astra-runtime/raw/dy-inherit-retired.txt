@@ -1,0 +1,17 @@
+TestAstraServedOutput
+TestAstraInteriorSpans
+TestDF42ServedReadsExact
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/direct
+=== RUN   TestAstraServedOutput/concurrent_direct
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (0.98s)
+    --- PASS: TestAstraServedOutput/direct (0.04s)
+    --- PASS: TestAstraServedOutput/concurrent_direct (0.01s)
+    --- PASS: TestAstraServedOutput/age (0.02s)
+=== RUN   TestAstraInteriorSpans
+--- PASS: TestAstraInteriorSpans (0.10s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:268 Bytes:1921732 Budget:16777216 Hits:4489 First:534 Misses:535 Admits:535 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (1.11s)
+PASS
