@@ -1,7 +1,7 @@
 # DF238 state
 
-- Status: ACTIVE. Contributor slot 3 of group DF236-DF239 (DF239 integrates, qualifies and publishes).
-- Owner token: df238-c1faf8072b17. Lease until 2026-12-31T22:03:57Z (renewed 2026-12-31 for the handoff; the next DF238 session takes this token and renews).
+- Status: ACTIVE (continued from handoff 66b23524). Contributor slot 3 of group DF236-DF239 (DF239 integrates, qualifies and publishes).
+- Owner token: df238-c1faf8072b17. Lease until 2027-01-01T00:15:00Z (renewed 2026-12-31T20:12Z by the continuing DF238 session after the handoff).
 - Baseline pin: research/next b811b52aa4a26b1c205571c9ff08f15621f937ce (DF232_COMPLETE DF233_COMPLETE DF234_COMPLETE DF235_COMPLETE DF232_DF233_DF234_DF235_INTEGRATED, all leases released), source 7151b02b, engine blob 1baf52aba7b0f17a40d9b176629462465becff13.
   Pin gates (DF235 raw/gate.txt): fast PASS 569 s, then authority PASS 2325 s, on 7151b02b (host ~2.5x slower, A/B shows no code cost).
 - Predecessor slot DF234: READY dc19df41, released, integrated at the pin. No recovery needed.
