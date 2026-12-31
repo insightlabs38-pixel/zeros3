@@ -23,6 +23,22 @@
   tree API and workspace fork/apply/beside/delete, derived buckets with their owner's row. Tests TestDF239{CopiesApart,WorkspaceCopies,Owners}.
 - Next: wait for DF236/DF237/DF238 READY (poll 5 min); then captures over record collections, owner routes of the three APIs, composed test.
 
+## Integration slice (second session, 2026-12-31; selected from the handoff plan)
+- Peers: DF237_READY 17601a72 merged (c6a5116a); DF236, DF238 still ACTIVE (poll 5 min).
+- Selected (on a scratch merge of the peers' heads, ported once each is READY): (1) owner scope of the new kinds: record collections
+  are a fifth owner kind ("records"; rows, show/list counts, delete, checkpoint rows), the records API below an owner's prefix (list
+  cut to the owner's, create/fork/import claim first, an import there holds all it names: no node or chunk by digest from the store,
+  DF231's rule), derivations below a prefix (series claimed or the owner's, inputs the owner's trees and buckets, output tree by
+  derivation); archives hold no collection: OwnerReport.apart names them, export all and the archive proof of ownIn refuse by name.
+  (2) a record collection as a capture member (kind records): taken at the capture's instant (heads under vols.mu, as publication),
+  held by the capture's reader, kept from RecordsRetain (retainRoots) and from deletes while a capsule holds it (expRemove), verified
+  (export read to discard), restored as NAME.records (its export file). Diff, fork, beside, apply, revert, keep and send refuse it
+  by name (they need transactions and archives that know collections: left, in STATE as remaining). (3) TestDF239Compose: intervals
+  + derivation + records + objects of one owner, captured, kept, verified, restored and read by another store; rival refused.
+- Invariant: below an owner's prefix nothing of another owner's collections, derivations or trees is named, read or linked by digest;
+  a capture's records member is exactly the generation and commitment that was the head at the capture's instant, and stays readable
+  while a capture names it.
+
 ## Handoff (2026-12-31, from the first DF239 session; the work stalled 2026-12-27 ~17:15Z on an outage)
 - Finished (own slice + DF239 supplementary items, on the pin, not yet integrated with peers):
   - Tree lineage of another copy (ftCommon/ftElsewhere/ftApart): a branch made from another copy of a tree, past this store's
