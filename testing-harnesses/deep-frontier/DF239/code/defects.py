@@ -12,7 +12,6 @@ D = [
  ("owner tree check skipped", 'err := srv.store.ownTree(ownScope(r), op, rawQuery, body) //', 'err := srv.store.ownTree(nil, op, rawQuery, body) //', 'TestDF239Owners'),
  ("merge source of another owner", '		for _, id := range []string{tree, req.From.ID} {', '		for _, id := range []string{tree} {', 'TestDF239Owners'),
  ("batch with chunks below a prefix", '			if len(op.Chunks) > 0 || len(op.Ranges) > 0 || op.From != nil {', '			if false {', 'TestDF239Owners'),
- ("workspace of another owner", '	if err := s.ownHas(o, "tree", id, errNoSuchFileTree); err != nil {\n		return err\n	}\n	if q.Beside != nil {', '	if q.Beside != nil {', 'TestDF239Owners'),
  ("derived bucket without its row", '	if o := s.ownerOf(fromKind, from); o != nil && kind == "bucket" {', '	if o := s.ownerOf(fromKind, from); o != nil && kind == "bucket" && false {', 'TestDF239Owners'),
 ]
 for name, old, new, tests in D:

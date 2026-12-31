@@ -192,8 +192,10 @@ func TestDF239Owners(t *testing.T) {
 			t.Fatalf("another owner: %s %v %+v", x[1], err, list)
 		}
 	}
-	var own FileTreeRoot
-	mustOK(t, rc.do(http.MethodPost, "create", nil, nil, &own))
+	var x bytes.Buffer // a branch of the owner's tree that the other owner was given
+	must2(s.FileTreeBundleExport(made.Tree, 0, 0, &x))
+	own := must2(s.FileTreeBundleImport(&x, true)).Root
+	mustOK(t, s.ownClaims([]ownClaim{{must2(s.ownFind("rival")), ownKey{"tree", own.Tree}}}))
 	if err := rc.do(http.MethodPost, "merge", url.Values{"tree": {own.Tree}}, body, nil); err == nil {
 		t.Fatal("another owner merged the owner's branch into its own tree")
 	}
