@@ -1,0 +1,21 @@
+{
+ "rules": [
+  {
+   "id": "trees",
+   "kind": "tree",
+   "noncurrent_days": 90,
+   "newer_noncurrent": 2
+  },
+  {
+   "id": "ci",
+   "owner": "ci",
+   "noncurrent_days": 30,
+   "newer_noncurrent": 1
+  },
+  {
+   "id": "volumes",
+   "kind": "volume",
+   "noncurrent_days": 60
+  }
+ ]
+}

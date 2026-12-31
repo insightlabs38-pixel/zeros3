@@ -351,6 +351,9 @@ func df241Released(t *testing.T, x *df241Store, ends map[string]bool) (n int64) 
 	gone, stay := map[[32]byte]int64{}, map[[32]byte]bool{}
 	for kind, k := range map[string]*rootKind{"tree": fileTreeKind, "volume": volumeKind, "records": recordKind} {
 		ents, err := os.ReadDir(filepath.Join(x.dir, k.dir))
+		if os.IsNotExist(err) { // a store without roots of the kind
+			continue
+		}
 		mustOK(t, err)
 		for _, e := range ents {
 			for _, g := range x.onDisk(t, k, e.Name()) {
