@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 4, "derive": 1, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 2, "actions": 1, "lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1, "packages": 1, "checkpoint_groups": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 2, "actions": 1, "lifecycle": 1, "generation_lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1, "packages": 1, "checkpoint_groups": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1986,6 +1986,27 @@ POST /_zeros3/v1/lifecycle?plan=    {"bucket", "rules": {"Rules": [...]}, "at"} 
 `rules` (the JSON of the AWS command line) and `at` are optional: the bucket's rules, and now. A report is `{"bucket", "at", "plan", "rules": [{"rule", "objects", "object_bytes", "versions", "version_bytes",
 "delete_markers", "uploads", "upload_bytes"}], "scanned", "changed", "refused", "skipped", "next", "ms", "error"}`, with one entry for every enabled rule; zeros are left out except in `scanned` and `ms`.
 A plan counts what is there now: an object that expires is not counted as a version as well. None of this is served below an owner's path; `?lifecycle` is.
+Where rules have transitions (DF241) a plan also has `classes`: `{"STANDARD_IA": {"tier", "objects", "object_bytes", "versions", "version_bytes"}, ...}`, what
+has each class other than `STANDARD` at the instant.
+
+### Lifecycle of generations
+
+Rules of generations of volumes, trees and record collections (DF241; [OPERATIONS](OPERATIONS.md#lifecycle-of-generations)). Discovery: `generation_lifecycle` 1.
+
+```text
+GET    /_zeros3/v1/lifecycle/generations          {"rules": {"format", "version", "rules": [...]}, "last": run, "next", "error"}
+PUT    /_zeros3/v1/lifecycle/generations          the rules -> the rules as kept; 400 InvalidArgument and nothing changes
+DELETE /_zeros3/v1/lifecycle/generations          204: no rules
+POST   /_zeros3/v1/lifecycle/generations?plan=    {"rules", "at", "measure"} -> plan; changes nothing
+POST   /_zeros3/v1/lifecycle/generations?run=     {"plan", "max", "at"} -> run
+```
+
+A rule is `{"id", "status": "Enabled"|"Disabled", "kind": "volume"|"tree"|"records", "owner": NAME, "root": ID, "noncurrent_days" (1 or more),
+"newer_noncurrent"}`. A plan is `{"format": "zeros3-generation-plan", "version": 1, "store_id", "at", "rules_sha256", "roots": [{"kind", "id", "owner", "rule",
+"generations", "head", "end": [gen], "held": [gen], "kept_as_newer", "not_due", "next"}], "ends", "held", "next", "released": {"unique_bytes",
+"local_allocated_bytes", "local_coding_bytes", "remote_recorded_bytes", "protection_allocated_bytes"}, "released_complete", "issues"}`, where a gen is
+`{"generation", "commitment", "created", "replaced", "due", "bytes", "why"}`. A run is `{"at", "rules_sha256", "by_plan", "removed": [{"kind", "id",
+"generation"}], "kept": [{"kind", "id", "generation", "why"}], "left", "next", "ms"}`. A run with a plan of another store is refused. Not served below an owner's path.
 
 ## Change feeds
 

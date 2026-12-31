@@ -333,8 +333,12 @@ func normIssues(r reachabilityResult) []string {
 func compareReachability(t *testing.T, s *Store, deep bool, what string) {
 	t.Helper()
 	var o1, o2 []p3Obs
-	ref, err1 := s.referenceReachability(deep, func(sc rootScope, b, k string, _ rootAge, c []chunkRef) { o1 = append(o1, p3Obs{sc, b, k, slices.Clone(c)}) })
-	got, err2 := s.computeReachabilityObserved(deep, func(sc rootScope, b, k string, _ rootAge, c []chunkRef) { o2 = append(o2, p3Obs{sc, b, k, slices.Clone(c)}) })
+	ref, err1 := s.referenceReachability(deep, func(sc rootScope, b, k string, _ rootAge, c []chunkRef) {
+		o1 = append(o1, p3Obs{sc, b, k, slices.Clone(c)})
+	})
+	got, err2 := s.computeReachabilityObserved(deep, func(sc rootScope, b, k string, _ rootAge, c []chunkRef) {
+		o2 = append(o2, p3Obs{sc, b, k, slices.Clone(c)})
+	})
 	if err1 != nil || err2 != nil {
 		t.Fatalf("%s: errors %v / %v", what, err1, err2)
 	}

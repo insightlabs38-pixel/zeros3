@@ -84350,7 +84350,7 @@ func handoffPath(dir string) (string, error) {
 // identity (device, inode, path). Until then a store that has it is refused.
 var handoffKnown = []string{
 	"FORMAT.json", "journal", "chunks", "manifests", "tmp", "snapshots", snapshotPagesDir,
-	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
+	"packs", "tiers", tierPolicyFileName, genRulesFile, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
 	volumesDir, fileTreesDir, recordsDir, // roots; their nodes and blocks are chunks (sections 16z, 16za, 16zz4)
 	viewsDir,                     // read sessions, which go on at the destination (section 16zx2)
@@ -193959,7 +193959,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 	top, rest, _ := strings.Cut(rel, "/")
 	base := rel[strings.LastIndexByte(rel, '/')+1:]
 	switch top {
-	case "FORMAT.json", tierPolicyFileName, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
+	case "FORMAT.json", tierPolicyFileName, genRulesFile, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
 		segDirName, "bodies", "representations", fileTreesDir, recordsDir, "tiers", "packs", remoteConfigName, remoteManagedName:
 		if (top == "packs" || top == "tiers" && strings.Contains(rel, "/packs/")) && base != "packs" {
 			if strings.HasSuffix(base, remoteSidecarSuffix) || strings.HasSuffix(base, remoteRetiredSuffix) {
@@ -195324,7 +195324,7 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 		}
 	}
 	// A feature is recorded before its first use, so the format read now fits what was read before.
-	for _, name := range []string{tierPolicyFileName, remoteConfigName, remoteManagedName, protConfigName, "FORMAT.json"} {
+	for _, name := range []string{tierPolicyFileName, genRulesFile, remoteConfigName, remoteManagedName, protConfigName, "FORMAT.json"} {
 		if known[name] {
 			if err := c.file(name); err != nil {
 				return nil, err
@@ -197180,7 +197180,7 @@ func (m *mender) file(e *protMetaEnt) error {
 	if why == nil {
 		return nil // written since
 	}
-	if e.path == tierPolicyFileName && errors.Is(why, errMendUnknown) {
+	if (e.path == tierPolicyFileName || e.path == genRulesFile) && errors.Is(why, errMendUnknown) {
 		return nil // replaced at will, and still readable
 	}
 	if errors.Is(why, errMendUnknown) {
@@ -197419,7 +197419,7 @@ func (m *mender) absent(e *protMetaEnt) error {
 		}
 	case protConfigName: // only beside the store; in domains the owner's inode is a part of it
 		put = !protExists(filepath.Join(m.root, protConfigName)) && protExists(filepath.Join(m.root, protLocalDir, protMetaDir))
-	case "snapshots", tierPolicyFileName:
+	case "snapshots", tierPolicyFileName, genRulesFile:
 		m.rep.list(&m.rep.Absent, e.path)
 		put = m.opt.missing
 	case volumesDir, fileTreesDir, recordsDir:
@@ -288386,6 +288386,9 @@ type RecoverySettings struct {
 	Owners     []RecoveryOwner     `json:"owners,omitempty"`
 	TierPolicy string              `json:"tier_policy,omitempty"` // TIER_POLICY.json, canonical; "" none
 	Protection *RecoveryProtection `json:"protection,omitempty"`
+	// GenRules is GENERATION_RULES.json, canonical (DF241); "" none. Older builds refuse a plan with it, which is what they should do:
+	// they would restore a store that keeps what its source let go.
+	GenRules string `json:"generation_rules,omitempty"`
 }
 
 type RecoveryBucket struct {
@@ -288526,6 +288529,15 @@ func (s *Store) recoveryState() (*RecoveryPlan, error) {
 	}
 	if set.TierPolicy, err = recoveryTierPolicy(tp); err != nil {
 		return nil, err
+	}
+	if g, err := loadGenRules(s.root); err != nil {
+		return nil, err
+	} else if g != nil {
+		b, err := json.Marshal(g.file)
+		if err != nil {
+			return nil, err
+		}
+		set.GenRules = string(b)
 	}
 	if c, err := readProtectConfig(s.root); err == nil && c != nil {
 		set.Protection = &RecoveryProtection{K: c.K, M: c.M, Domains: len(c.Domains), Version: c.FormatVersion, Shared: c.SharedDevice,
@@ -288707,7 +288719,7 @@ func (p *RecoveryPlan) finish() {
 	}
 	set := &p.Settings
 	need := map[string]bool{"buckets": slices.ContainsFunc(p.Uncovered, func(n string) bool { return strings.HasPrefix(n, "bucket:") }),
-		"owners": len(set.Owners) > 0, "tier_policy": set.TierPolicy != "", "protection": set.Protection != nil}
+		"owners": len(set.Owners) > 0, "tier_policy": set.TierPolicy != "", "protection": set.Protection != nil, "generation_rules": set.GenRules != ""}
 	for _, b := range set.Buckets { // a source carries them by bucket
 		need["versioning"] = need["versioning"] || b.Versioning && !carried["settings:"+b.Name]
 		need["lifecycle"] = need["lifecycle"] || b.Lifecycle != "" && !carried["settings:"+b.Name]
@@ -288839,6 +288851,7 @@ func (p *RecoveryPlan) compare(got *RecoveryPlan, accept ...string) RecoveryChec
 		diff("owner "+o.Name, x.State+" "+strings.Join(x.Buckets, ","), o.State+" "+strings.Join(o.Buckets, ","))
 	}
 	diff("tier policy", recoveryShort(got.Settings.TierPolicy), recoveryShort(p.Settings.TierPolicy))
+	diff("generation rules", recoveryShort(got.Settings.GenRules), recoveryShort(p.Settings.GenRules))
 	prot := func(x *RecoveryProtection) string {
 		if x == nil {
 			return ""
@@ -289036,6 +289049,19 @@ func (p *RecoveryPlan) applySettings(dir string, o recoveryOptions) (applied, re
 				return applied, rehomed, err
 			}
 			applied = append(applied, "tier policy")
+		}
+	}
+	if set.GenRules != "" { // DF241
+		if g, err := loadGenRules(dir); err != nil {
+			return applied, rehomed, err
+		} else if g == nil {
+			if g, err = parseGenRules([]byte(set.GenRules)); err != nil {
+				return applied, rehomed, recErr("generation rules: %v", err)
+			}
+			if err := saveGenRules(dir, g); err != nil {
+				return applied, rehomed, err
+			}
+			applied = append(applied, "generation rules")
 		}
 	}
 	s, err := openStoreWith(dir, true, true, false)

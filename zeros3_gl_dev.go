@@ -216,32 +216,35 @@ func (s *Store) SetGenRules(g *genRules) error {
 		return genErr("the store is open read-only")
 	}
 	s.genMu.Lock()
-	defer s.genMu.Unlock()
-	path := filepath.Join(s.root, genRulesFile)
+	err := saveGenRules(s.root, g)
+	s.genMu.Unlock()
+	if err == nil {
+		s.lifecycleRun.Load().poke(false)
+	}
+	return err
+}
+
+// saveGenRules writes the rules of the store at root, or removes them (nil).
+func saveGenRules(root string, g *genRules) error {
+	path := filepath.Join(root, genRulesFile)
 	if g == nil {
 		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
-		return syncDir(s.root)
+		return syncDir(root)
 	}
 	b, err := json.MarshalIndent(g.file, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp := filepath.Join(s.root, "tmp")
+	tmp := filepath.Join(root, "tmp")
 	if err := os.MkdirAll(tmp, 0o755); err != nil {
 		return err
 	}
 	if err := writeFileDurable(tmp, path, append(b, '\n')); err != nil {
 		return err
 	}
-	if err := syncDir(s.root); err != nil {
-		return err
-	}
-	if r := s.lifecycleRun.Load(); r != nil {
-		r.poke(false)
-	}
-	return nil
+	return syncDir(root)
 }
 
 // ---- holds: what keeps a generation, said ----------------------------------------------
@@ -621,8 +624,10 @@ func (s *Store) RunGenLifecycle(ctx context.Context, plan *GenPlan, now time.Tim
 			run.Next = pr.Next
 		}
 		for _, x := range pr.Held {
-			if plan == nil || named[pr.Kind+":"+volKeyOf(pr.ID, x.Gen)].named {
+			key := pr.Kind + ":" + volKeyOf(pr.ID, x.Gen)
+			if plan == nil || named[key].named {
 				kept(pr, x.Gen, strings.Join(x.Why, "; "))
+				delete(named, key)
 			}
 		}
 		for _, x := range pr.End {

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"maps"
 	"math/rand/v2"
@@ -465,5 +466,183 @@ func TestDF241Generations(t *testing.T) {
 			}
 			return
 		}
+	}
+}
+
+// A plan is a bound, never an authority: rules changed since, a view opened since, a run cut after any generation and a run bounded by
+// -max end exactly what both the plan and the rules in force end, and nothing that something holds. The server does the same by itself.
+func TestDF241GenerationRuns(t *testing.T) {
+	x := newDF241Store(t)
+	s := x.s
+	all := df241Rules(t, GenRule{ID: "all", Days: 1})
+	mustOK(t, s.SetGenRules(all))
+	now := time.Now().Add(72 * time.Hour)
+	plan := must2(s.PlanGenLifecycle(nil, now, false))
+	var pinned GenPlanGen
+	ends := map[string]bool{}
+	for _, r := range plan.Roots {
+		for _, g := range r.End {
+			ends[r.Kind+":"+volKeyOf(r.ID, g.Gen)] = true
+			if r.ID == x.vols[0] && g.Gen == 2 {
+				pinned = g
+			}
+		}
+	}
+	if pinned.Gen == 0 || len(ends) < 20 {
+		t.Fatalf("%d ends", len(ends))
+	}
+	// Since the plan: trees are kept ten days, and a view reads generation 2 of volume 0.
+	mustOK(t, s.SetGenRules(df241Rules(t, GenRule{ID: "all", Days: 1}, GenRule{ID: "trees", Kind: "tree", Days: 10})))
+	v := must2(s.ViewOpen(ViewRequest{Version: 1, View: newUUIDv7(), TTL: 3600, Members: []ViewMember{{Name: "d", Kind: "volume", ID: x.vols[0], Generation: pinned.Gen}}}, nil))
+	want := map[string]bool{}
+	for k := range ends {
+		if !strings.HasPrefix(k, "tree:") && k != "volume:"+volKeyOf(x.vols[0], pinned.Gen) {
+			want[k] = true
+		}
+	}
+	// A run cut after its second removal, as by a crash: the copy of the store then is run again by the same plan.
+	var copied string
+	n := 0
+	withTestHook(t, func(point string) {
+		if point == hookGenerationRemove {
+			if n++; n == 3 {
+				copied = df122Copy(t, x.dir)
+			}
+		}
+	})
+	first := must2(s.RunGenLifecycle(t.Context(), plan, now, 4))
+	if len(first.Removed) != 4 || first.Left != len(want)-4 {
+		t.Fatalf("bounded: %d removed, %d left of %d", len(first.Removed), first.Left, len(want))
+	}
+	why := map[string]string{}
+	for _, k := range first.Kept {
+		why[k.Kind+":"+volKeyOf(k.ID, k.Gen)] = k.Why
+	}
+	if !strings.Contains(why["volume:"+volKeyOf(x.vols[0], pinned.Gen)], "view "+v.View) {
+		t.Fatalf("the viewed generation: %q", why["volume:"+volKeyOf(x.vols[0], pinned.Gen)])
+	}
+	for k := range ends {
+		if strings.HasPrefix(k, "tree:") && why[k] != "the rules in force do not end it now" {
+			t.Fatalf("%s: %q", k, why[k])
+		}
+	}
+	second := must2(s.RunGenLifecycle(t.Context(), plan, now, 0))
+	if len(second.Removed) != len(want)-4 || second.Left != 0 {
+		t.Fatalf("second: %d removed, %d left", len(second.Removed), second.Left)
+	}
+	left := func(dir string) map[string]bool {
+		out := map[string]bool{}
+		for kind, k := range genKinds {
+			ents, err := os.ReadDir(filepath.Join(dir, k.dir))
+			mustOK(t, err)
+			for _, e := range ents {
+				for _, g := range (&df241Store{dir: dir}).onDisk(t, k, e.Name()) {
+					out[kind+":"+volKeyOf(e.Name(), g)] = true
+				}
+			}
+		}
+		return out
+	}
+	here := left(x.dir)
+	for k := range ends {
+		if here[k] == want[k] {
+			t.Fatalf("%s: there %v", k, here[k])
+		}
+	}
+	withTestHook(t, func(string) {})
+	c := df163Open(t, copied)
+	again := must2(c.RunGenLifecycle(t.Context(), plan, now, 0)) // its view is in views/, so it holds there too
+	if len(again.Removed) != len(want)-2 || !maps.Equal(left(copied), here) {
+		t.Fatalf("the copy: %d removed of %d, %v", len(again.Removed), len(want)-2, again.Kept)
+	}
+	mustOK(t, s.ViewEnd(v.View, nil))
+
+	// The server, by itself, on a later day: what the rules end goes, the capture's generation and the branch base stay.
+	mustOK(t, s.SetGenRules(all))
+	later := time.Now().Add(96 * time.Hour)
+	s.startLifecycle(func() time.Time { return later })
+	defer s.lifecycleRun.Load().stop()
+	deadline := time.Now().Add(20 * time.Second)
+	for {
+		s.genSeen.mu.Lock()
+		last := s.genSeen.last
+		s.genSeen.mu.Unlock()
+		if last != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("no pass")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	p := must2(s.PlanGenLifecycle(nil, later, false))
+	if p.Ends != 0 || p.Held != 3 {
+		t.Fatalf("after the server's pass: %d end, %d held %+v", p.Ends, p.Held, p.Roots)
+	}
+	for _, k := range []string{"tree:" + volKeyOf(x.trees[1], x.captured), "tree:" + volKeyOf(x.trees[3], x.baseGen), "volume:" + volKeyOf(x.vols[1], x.viewed)} {
+		if !left(x.dir)[k] {
+			t.Fatalf("%s is gone", k)
+		}
+	}
+}
+
+// What is not a rule is refused, and the file keeps what it had.
+func TestDF241GenerationRulesRefused(t *testing.T) {
+	for _, bad := range []string{`{"rules":[]}`, `{"rules":[{"noncurrent_days":0}]}`, `{"rules":[{"kind":"bucket","noncurrent_days":1}]}`,
+		`{"rules":[{"root":"x","noncurrent_days":1}]}`, `{"rules":[{"id":"a","noncurrent_days":1},{"id":"a","noncurrent_days":2}]}`,
+		`{"rules":[{"kind":"tree","noncurrent_days":1},{"kind":"tree","noncurrent_days":2}]}`, `{"rules":[{"noncurrent_days":1,"newer_noncurrent":-1}]}`,
+		`{"rules":[{"noncurrent_days":1,"status":"On"}]}`, `{"rules":[{"noncurrent_days":1,"keep":3}]}`, `{"format":"x","version":1,"rules":[{"noncurrent_days":1}]}`,
+		`{"rules":[{"root":"01a2ce4b-dd0f-7f34-b2ee-8de924a2fec1","owner":"ci","noncurrent_days":1}]}`, `{"rules":[{"noncurrent_days":1}]} {}`} {
+		if _, err := parseGenRules([]byte(bad)); !errors.Is(err, errGenRules) {
+			t.Fatalf("%s: %v", bad, err)
+		}
+	}
+}
+
+// The rules, plans and runs through the server's route, as the CLI sends them; nothing of it below an owner's path.
+func TestDF241GenerationServer(t *testing.T) {
+	x := newDF241Store(t)
+	l := newDF203Lab(t, x.s)
+	path := zeros3GenRulesPath
+	l.want(404, "POST", path+"?plan=", "{}")
+	rules := `{"rules":[{"id":"all","noncurrent_days":1},{"id":"ci","owner":"ci","noncurrent_days":5,"newer_noncurrent":1}]}`
+	l.want(400, "PUT", path, `{"rules":[{"noncurrent_days":0}]}`)
+	l.want(200, "PUT", path, rules)
+	var st GenStatus
+	mustOK(t, json.Unmarshal(l.want(200, "GET", path, "").Body.Bytes(), &st))
+	if st.Rules == nil || len(st.Rules.Rules) != 2 || st.Rules.Format != genRulesFormat {
+		t.Fatalf("%+v %+v", st, st.Rules)
+	}
+	at := time.Now().Add(72 * time.Hour)
+	q, _ := json.Marshal(genRequest{At: &at})
+	var p GenPlan
+	mustOK(t, json.Unmarshal(l.want(200, "POST", path+"?plan=", string(q)).Body.Bytes(), &p))
+	if p.Ends < 20 || p.Released == nil || p.Released.Unique == 0 {
+		t.Fatalf("plan: %d ends, %+v", p.Ends, p.Released)
+	}
+	for _, r := range p.Roots {
+		if r.ID == x.trees[2] && (r.Rule != "ci" || len(r.End) != 0) { // five days for the owner's tree
+			t.Fatalf("%+v", r)
+		}
+	}
+	q, _ = json.Marshal(genRequest{Plan: &p, Max: 5, At: &at})
+	var run GenRun
+	mustOK(t, json.Unmarshal(l.want(200, "POST", path+"?run=", string(q)).Body.Bytes(), &run))
+	if len(run.Removed) != 5 || run.Left != p.Ends-5 || !run.Plan {
+		t.Fatalf("%+v", run)
+	}
+	other := p
+	other.Store = newUUIDv7()
+	q, _ = json.Marshal(genRequest{Plan: &other})
+	l.want(400, "POST", path+"?run=", string(q))
+	l.want(404, "GET", zeros3OwnerPrefix+"ci"+strings.TrimPrefix(path, "/_zeros3"), "")
+	l.want(204, "DELETE", path, "")
+	st = GenStatus{}
+	mustOK(t, json.Unmarshal(l.want(200, "GET", path, "").Body.Bytes(), &st))
+	if st.Rules != nil {
+		t.Fatalf("%+v", st)
+	}
+	if _, err := os.Stat(filepath.Join(x.dir, genRulesFile)); !os.IsNotExist(err) {
+		t.Fatal(err)
 	}
 }

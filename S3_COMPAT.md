@@ -82,7 +82,7 @@ is not part of the S3 contract.
 | `ListObjects` | `GET /bucket` without `list-type` | as ListObjectsV2, going on from `marker`; `NextMarker` is given whenever the page is truncated |
 | `ListObjectVersions` | `GET /bucket?versions` | versions and delete markers by key, the newest first; prefix, delimiter, max-keys, `key-marker`, `version-id-marker`, `encoding-type=url` |
 | `PutBucketVersioning`, `GetBucketVersioning` | `PUT`, `GET /bucket?versioning` | `Enabled`; `Suspended` and MFA delete are refused |
-| `PutBucketLifecycleConfiguration`, `GetBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `PUT`, `GET`, `DELETE /bucket?lifecycle` | rules by prefix and size, carried out by the server; tags and transitions are refused |
+| `PutBucketLifecycleConfiguration`, `GetBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `PUT`, `GET`, `DELETE /bucket?lifecycle` | rules by prefix and size, carried out by the server; transitions to `STANDARD_IA`, `ONEZONE_IA` and `GLACIER_IR` as tiers; tags are refused |
 | `CopyObject` | `PUT /bucket/key` + `x-amz-copy-source` | COPY/REPLACE metadata, cross/same bucket, source ETag preconditions |
 | `CreateMultipartUpload` | `POST /bucket/key?uploads` | persistent journal-backed upload |
 | `UploadPart` | `PUT /bucket/key?partNumber=N&uploadId=ID` | replaceable part number, normal content integrity |
@@ -149,12 +149,20 @@ The first such bucket marks the store with the feature `objectversions`; builds 
 | `Expiration` with `ExpiredObjectDeleteMarker` | removes a delete marker as soon as it is all that is left of its key |
 | `NoncurrentVersionExpiration` | removes versions for good `NoncurrentDays` after they were replaced, except the newest `NewerNoncurrentVersions` (1 to 100) |
 | `AbortIncompleteMultipartUpload` | aborts uploads that began `DaysAfterInitiation` ago |
+| `Transition` with `Days` (0 or more) or `Date` | from then on the object asks the tier policy for the class's tier: `STANDARD_IA` and `ONEZONE_IA` warm, `GLACIER_IR` cold (DF241) |
+| `NoncurrentVersionTransition` | the same for retained versions, `NoncurrentDays` after they were replaced |
 
 - **When.** As in S3 an age counts to the midnight UTC after the days have passed: made on the 1st at 10:30 with `Days` 3, an object goes at 00:00 on the 5th. The server
   acts within a minute of that, and at once on what is overdue when rules are set. `Date` is such a midnight, and goes on applying to what is written later. If several rules cover an object, the earliest counts.
 - **Filters** are `Prefix`, `ObjectSizeGreaterThan`, `ObjectSizeLessThan`, and these in `And`; also the older `Prefix` outside of a filter. A size does not go with
   `ExpiredObjectDeleteMarker` or `AbortIncompleteMultipartUpload`, and `NoncurrentVersionExpiration` with a size leaves delete markers alone.
-- **What ZeroS3 does not have is refused** with 501 `NotImplemented`, and the bucket keeps the rules it had: `Tag`, `Transition`, `NoncurrentVersionTransition`, and any element it does not know. Ignored, they would delete too much.
+- **What ZeroS3 does not have is refused** with 501 `NotImplemented`, and the bucket keeps the rules it had: `Tag`, transitions to `GLACIER`, `DEEP_ARCHIVE` and
+  `INTELLIGENT_TIERING` (S3 makes clients restore the first two before a read, and this store keeps every object readable: clients would skip them),
+  `NewerNoncurrentVersions` in a `NoncurrentVersionTransition`, and any element it does not know. Ignored, they would delete too much.
+- **Transitions move bytes, never objects** (DF241). An object or version whose transition is due asks for the colder of its tier policy's tier and the class's;
+  the bytes move with the next placement pass (`serve -maintenance-placement`, `tier rebalance`), chunks that a younger object shares stay at the hotter tier, and
+  reads are as before. ListObjects, ListObjectVersions and the `x-amz-storage-class` of GET and HEAD give the class that the rules give the object now. Without a warm
+  or cold tier nothing moves. The first rules with a transition mark the store with the feature `lifecycletransition`: builds before DF241 refuse it.
 - GET, HEAD, PutObject, CopyObject and CompleteMultipartUpload return `x-amz-expiration` for an object that a rule will end; CreateMultipartUpload and ListParts return
   `x-amz-abort-date` and `x-amz-abort-rule-id`.
 - **A write wins.** What is overwritten, restored or no longer covered when its deletion is committed stays.
@@ -488,8 +496,10 @@ Current intentional deviations include:
 - **Same-key COPY self-copy is accepted.** ZeroS3 can publish a new current
   manifest/version rather than reproducing AWS's narrower rejection behavior.
 - **Multi-range GET is absent.**
-- **StorageClass renders as `STANDARD`.** ZeroS3 physical hot/warm/cold tiers
-  are internal physical placement and are not S3 StorageClass values.
+- **StorageClass renders as `STANDARD`** unless a lifecycle transition gives
+  the object another class (DF241). Hot/warm/cold tiers are physical placement;
+  a class is only what the rules ask of it, and `x-amz-storage-class` on a PUT
+  is not taken.
 - **Virtual-hosted style is opt-in for one configured base domain.**
 - **ListMultipartUploads does not implement `encoding-type=url`.**
 - **AbortMultipartUpload is not idempotent.** A repeated abort reports
@@ -521,7 +531,7 @@ The current implementation does not provide:
 - KMS/SSE or object encryption;
 - S3 storage classes;
 - Object Lock/legal hold;
-- lifecycle transitions and rules by tag;
+- lifecycle transitions to classes that must be restored before a read, and rules by tag;
 - bucket/object tagging APIs;
 - CORS;
 - static website hosting;

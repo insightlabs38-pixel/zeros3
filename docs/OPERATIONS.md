@@ -1033,6 +1033,41 @@ zeros3 lifecycle status -endpoint "$URL"                                        
 - Ages are measured with the clock of the host. One that is far ahead ends things too early.
 - `-maintenance-keep-versions` and `-maintenance-abort-multipart-*` go on working beside rules.
 - The first rules mark the store with `objectlifecycle`: builds before DF203 refuse it.
+- **Transitions** (DF241) send what they cover to a tier: `{"Transitions": [{"Days": 30, "StorageClass": "STANDARD_IA"}]}` to warm, `GLACIER_IR` to cold,
+  `NoncurrentVersionTransitions` the same for retained versions. Nothing is rewritten when it falls due: the next placement pass (`serve -maintenance-placement`,
+  `tier rebalance -apply`) moves the bytes, and `lifecycle plan` counts what has each class (`classes`). Once a day the placement graph is built again for the new
+  day, a full scan. Clients see the class in listings and in `x-amz-storage-class`. `GLACIER` and `DEEP_ARCHIVE` are refused: this store keeps objects readable.
+
+### Lifecycle of generations
+
+Old generations of volumes, file trees and record collections can end by rules, as objects do (DF241). The rules are a file of the store; `serve` carries
+them out at midnights UTC and when they are set:
+
+```sh
+cat > generations.json <<'EOF2'
+{"rules": [
+  {"id": "trees",  "kind": "tree",   "noncurrent_days": 30, "newer_noncurrent": 5},
+  {"id": "ci",     "owner": "ci",    "noncurrent_days": 7},
+  {"id": "golden", "root": "VOLUME-UUID", "noncurrent_days": 365}]}
+EOF2
+zeros3 lifecycle generations plan -endpoint "$URL" -rules generations.json -out plan.json   # what would end, what stays and why, what that releases
+zeros3 lifecycle generations put  -endpoint "$URL" generations.json
+zeros3 lifecycle generations run  -endpoint "$URL" -plan plan.json -max 100               # or let the server do it; then gc and repack
+zeros3 lifecycle generations status -endpoint "$URL"
+```
+
+- **Which rule.** The most specific one that selects a root: by its ID, then by owner and kind, by owner, by kind, then a rule for all. A generation ends at the midnight
+  UTC after `noncurrent_days` have passed since the next one was published; the newest `newer_noncurrent` older ones stay. The newest generation never ends.
+  Capture series are left to `capture prune`, and owners' records to their owners.
+- **What stays, and why.** A generation that a capture names (also a capsule, a workspace's or a derivation's capture), that a tree has in common with a branch of
+  it, that a pool keeps here, or that a view or another reader reads now stays; the plan names each with its reason (`held`), and a run decides again at each
+  removal. A plan made by a second process beside a server does not see that server's readers; the run does.
+- **What it releases.** `released` is measured by the scan of `zeros3 usage` with the ending generations as one owner: `unique_bytes` exactly, and the local and
+  remote bytes the store allocates to those records now, which `gc` and `repack` give back. Nothing in a plan is a prediction. `-measure=false` leaves the scan out.
+- **A plan is a bound.** `run -plan` removes only what the plan named and the rules in force still end, at the commitments the plan saw; what changed since is
+  reported as `kept`, with its reason. `-max N` bounds a run; any run can be cut and run again.
+- The rules are `GENERATION_RULES.json`; older builds see no rules and keep everything. They travel in recovery plans, handoffs and the metadata copies of `protect`,
+  not in archives or bundles (which hold roots, not stores).
 
 ### Following changes
 
