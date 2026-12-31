@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 4, "pool": 1, "owners": 1,
+  "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 4, "derive": 1, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 2, "actions": 1, "lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1, "packages": 1, "checkpoint_groups": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1566,6 +1566,24 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
 - `GET ?series=UUID&generation=N&with=base` compares a workspace (N = 0: as it is now) with the newest state that came from what it was forked from.
 - `GET /_zeros3/v1/export?format=changes&changes=SERIES&generation=N[&since=K|&full=1][&compression=lzma|gzip|off]` streams a file of changes: the container of an archive with the feature `changes` (its README.txt has the format).
   A client imports it with the requests for roots, snapshots and chunks.
+
+## Derivations
+
+`"derive": 1` announces `/_zeros3/v1/derive` ([operations](./OPERATIONS.md#derivations-archives-unpacked-once-and-kept-up)).
+
+```json
+{"version": 1, "new": true, "series": "<UUID>", "operation": "<UUID>", "name": "botocore", "keep": 10, "plan": false,
+ "recipe": {"version": 1, "inputs": [{"name": "rel", "bucket": "pypi", "prefix": "botocore"}, {"name": "src", "tree": "<UUID>", "generation": 0, "path": "dist"}],
+            "steps": [{"input": "rel", "op": "unpack", "include": ["*.whl"], "exclude": [], "to": "unpacked", "strip": 0}]}}
+```
+
+`POST` runs it. Without `new` the series exists and its recorded recipe is used unless `recipe` is given; without `series` a new derivation is named by its operation. A repeated operation answers with
+the record it made and `present`, as does a run whose recipe and inputs are those of the last complete record. The answer is the record, `derive.json` in the series' generation beside `capture.json`
+and `derive-units.jsonl`: `recipe`, `recipe_id` (SHA-256 of the canonical recipe), `operators` with versions, `inputs` (`kind` tree or snapshot, `id`, `generation`, `commitment`, of a snapshot `content`),
+`inputs_id`, `output` (`tree`, `generation`, `commitment`, counts), `complete`, `units`, `units_sha256` and `work` (`kept`, `moved`, `made`, `removed`, `members_reused`, bytes `named`, `decoded`, `written`,
+`read`). `plan` says what a run would do and writes nothing. 409 `DeriveConflict` or `DeriveRefused` lists what kept the run from publishing anything, 409 `VolumeBusy` a writer of the output or the series that
+is open. `GET ?series=UUID[&generation=N]` returns a record, with `verify=1` the check: `{"ok", "entries", "bytes", "bytes_decoded", "differences", "missing"}`. Pruning is that of captures
+(`POST /_zeros3/v1/capture?series=UUID&prune=N`).
 
 ## Views
 

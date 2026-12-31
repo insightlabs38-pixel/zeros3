@@ -929,6 +929,14 @@ same comparison on that copy as an offline sync runs on the store; what it does 
 like those of a composed object. Where an object ingests the bytes, a tree or volume takes rows that name the same chunks, as a clone, `copy_file_range` or an imported object
 does, so roots share content without knowing of each other. Pieces too short to be worth a whole chunk, and content without chunks of its own, are copied.
 
+**Derivations** (section 16zu2, DF238) make a tree out of immutable inputs by a recipe that is data: inputs are tree generations or the objects below a prefix, and each step copies or unpacks
+(tar, gzip, bzip2, zip) the files that its patterns select. Nothing runs that the recipe could name. A unit is one selected file of one step, keyed by operator version, parameters and the file's
+SHA-256, and the record of a run lists every unit's key, place and outcome. A derivation is a series of captures, so its records keep their input generations, the snapshot of the prefix and the
+output generation from retention, and `prune` ends that. The next run starts from the last output: units with the same key at the same place are untouched, keys found in any kept record are copied
+by naming chunks, zip members are reused by the SHA-256 of their compressed bytes, and only the rest is decoded; uncompressed tar members and stored zip members name the input's chunks. The output is a function
+of recipe and inputs alone (directories that no archive names are 0755, time 0), conflicts and unsafe members publish nothing, and `verify` decodes the recorded inputs again and compares every entry.
+Branches use the same kind of dependency: retention keeps the newest common generation of a tree and a tree that took from it, while both exist.
+
 **Patches** (section 16zz, DF210) carry a difference between stores, and between kinds of roots, without any identity but that of bytes. Two contents are compared by their rows: first at equal places, then
 the rest by digest, so equal chunks and shared holes are never read, in whatever form the store has them. What the target lacks is matched against what it took from no place of the base. The result is written as VCDIFF: windows that are made
 independently of each other, in memory that does not grow with the contents. Applying is a composition whose ranges are decoded as they are needed; a chunk of the base is named by the new root, and a range that is in its place
