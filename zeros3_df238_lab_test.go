@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/pprof"
+	"slices"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -424,5 +425,35 @@ func TestDF238LabMem(t *testing.T) {
 		f, _ := os.Create(p)
 		pprof.Lookup("heap").WriteTo(f, 0)
 		f.Close()
+	}
+}
+
+// TestDF238LabRetain is the price of keeping branch bases: retention of one tree reads the head of every tree to find its relatives.
+func TestDF238LabRetain(t *testing.T) {
+	for _, n := range []int{10, 300, 2000} {
+		s := df163Open(t, t.TempDir())
+		main := must2(s.FileTreeCreate()).Tree
+		for i := range 5 {
+			df208Put(t, s, main, fmt.Sprint("f", i), "x")
+		}
+		fork := df208Branch(t, s, main, 0)
+		df208Put(t, s, fork, "g", "y")
+		for range n {
+			must2(s.FileTreeCreate())
+		}
+		var times []time.Duration
+		for range 5 {
+			df208Put(t, s, main, "h", fmt.Sprint(time.Now().UnixNano()))
+			start := time.Now()
+			must2(s.FileTreeRetain(main, 1))
+			times = append(times, time.Since(start))
+		}
+		start := time.Now()
+		holds, err := s.ftHolds(main)
+		mustOK(t, err)
+		hd := time.Since(start)
+		slices.Sort(times)
+		df238Emit(t, df238Row{"row": "retain with branch bases", "trees": n + 2, "retain_median_us": times[2].Microseconds(), "holds_us": hd.Microseconds(), "holds": len(holds)})
+		s.Close()
 	}
 }
