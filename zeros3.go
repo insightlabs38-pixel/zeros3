@@ -103675,7 +103675,8 @@ func (v *bundleView) loadedSnap(id string) *bundleSnap {
 	return nil
 }
 
-// bundleRoot is one generation of a volume or a file tree.
+// bundleRoot is one generation of a volume, a file tree or (of archives, DF243) a record collection, whose root is in the
+// view's recs by its commitment.
 type bundleRoot struct {
 	kind   *rootKind
 	id     string
@@ -103693,10 +103694,11 @@ type bundleView struct {
 	nodes    map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
 	roots    map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
 	loadMu   sync.Mutex
-	loaded   []*bundleSnap           // newest last
-	archives []*archiveFile          // section 15n
-	scopes   map[string]*bundleScope // section 15n2
-	last     any                     // the *bundleSnap or *bundleRoot of the last file named
+	loaded   []*bundleSnap             // newest last
+	archives []*archiveFile            // section 15n
+	scopes   map[string]*bundleScope   // section 15n2
+	recs     map[[32]byte]*RecordsRoot // roots of record collections' generations in archives, by commitment (DF243)
+	last     any                       // the *bundleSnap or *bundleRoot of the last file named
 	scratch  string
 }
 
@@ -103767,7 +103769,7 @@ func (v *bundleView) root(k *rootKind, id string, gen uint64) *bundleRoot {
 
 func newBundleView() *bundleView {
 	return &bundleView{snaps: map[string]*bundleSnap{}, scopes: map[string]*bundleScope{}, mans: map[string]bundleSpan{}, nodes: map[[32]byte][]byte{},
-		roots: map[*rootKind]map[string][]*bundleRoot{volumeKind: {}, fileTreeKind: {}}}
+		roots: map[*rootKind]map[string][]*bundleRoot{volumeKind: {}, fileTreeKind: {}, recordKind: {}}, recs: map[[32]byte]*RecordsRoot{}}
 }
 
 func (v *bundleView) close() error {
@@ -105200,6 +105202,7 @@ const ( // record kinds
 	archManifest
 	archVolumeRoot
 	archTreeRoot
+	archRecordsRoot // a record collection's root (DF243, feature "records")
 )
 
 const ( // member types in the index
@@ -105237,6 +105240,7 @@ type archiveRoot struct {
 	Objects    int       `json:"objects,omitempty"`
 	Bytes      int64     `json:"logical_bytes,omitempty"`
 	Descriptor string    `json:"descriptor_sha256,omitempty"`
+	Keys       int64     `json:"keys,omitempty"` // of a record collection's generation (DF243), which has Bytes: of keys and values
 
 	// Of a history (section 15n2), which has Bucket, Prefix and Bytes too.
 	Versions int             `json:"versions,omitempty"`
@@ -106072,6 +106076,131 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 	return nil
 }
 
+// archiveRecLine is a record of a collection's generation in the catalog (DF243): "k" the key ("k64": base64 of one that is
+// not UTF-8), its value's size and SHA-256, the value as "data" (a small one, base64) or as rows "x" of records, as a file's.
+type archiveRecLine struct {
+	T     string  `json:"t"`
+	Key   string  `json:"k"`
+	Key64 []byte  `json:"k64,omitempty"`
+	Size  int64   `json:"size"`
+	SHA   string  `json:"sha256"`
+	Data  []byte  `json:"data,omitempty"`
+	Map   [][]any `json:"x,omitempty"`
+}
+
+// collection adds one generation of a record collection: its records where it differs from base (nil: all of them), then its
+// nodes. A collection is a map (section 16zz4): the native nodes are records, the values' chunks content, grouped by key.
+func (p *archivePlanner) collection(r, base *RecordsReader) error {
+	type line struct {
+		T          string    `json:"t"`
+		ID         string    `json:"id"`
+		Gen        uint64    `json:"gen"`
+		Created    time.Time `json:"created"`
+		Base       uint64    `json:"base,omitempty"`
+		Records    int64     `json:"records"`
+		KeyBytes   int64     `json:"key_bytes"`
+		ValueBytes int64     `json:"value_bytes"`
+	}
+	x := r.root
+	l := line{T: "records", ID: x.ID, Gen: x.Gen, Created: x.Created, Records: x.Records, KeyBytes: x.KeyBytes, ValueBytes: x.ValueBytes}
+	if base != nil {
+		l.Base = base.root.Gen
+	}
+	p.line(l)
+	if !slices.Contains(p.hdr.Features, archiveRecords) {
+		p.hdr.Features = append(p.hdr.Features, archiveRecords) // older readers would not see the collections
+	}
+	key := func(k string) (string, []byte) {
+		if utf8.ValidString(k) {
+			return k, nil
+		}
+		return "", []byte(k)
+	}
+	add := func(k string, raw []byte) error {
+		v, err := recDecode(raw)
+		if err != nil {
+			return err
+		}
+		sum := v.sum()
+		rl := archiveRecLine{T: "rec", Size: v.length(), SHA: hex.EncodeToString(sum[:])}
+		rl.Key, rl.Key64 = key(k)
+		if !v.chunked() {
+			rl.Data = v.inline
+		} else {
+			p.group("records "+x.ID+"/"+k, int(x.Gen))
+			var m archiveMap
+			off := int64(0)
+			for _, c := range v.chunks {
+				p.at(off, v.size)
+				m.data(off, c.n, p.ref(c.sum, uint32(c.n)), 0, true)
+				off += c.n
+			}
+			rl.Map = m.rows
+		}
+		p.line(rl)
+		return nil
+	}
+	var err error
+	if base == nil {
+		it := r.view.iter("")
+		for err == nil && it.next() {
+			err = add(it.key, it.val)
+		}
+		err = cmp.Or(err, it.err())
+	} else {
+		err = p.s.recDiffTrees(base.root.tree, x.tree, &RecordsDiffResult{}, func(k string, _, y []byte) error {
+			if y != nil {
+				return add(k, y)
+			}
+			g := struct {
+				T     string `json:"t"`
+				Key   string `json:"k"`
+				Key64 []byte `json:"k64,omitempty"`
+			}{T: "gone"}
+			g.Key, g.Key64 = key(k)
+			p.line(g)
+			return nil
+		})
+	}
+	if err != nil {
+		return err
+	}
+	var walk func(ref volRef) error
+	walk = func(ref volRef) error {
+		if added, err := p.node(ref); err != nil || !added {
+			return err
+		}
+		n, err := p.s.mapNode(recMap, ref)
+		if err != nil {
+			return err
+		}
+		if ref.level != 0 {
+			for _, k := range n.kids {
+				if err := walk(k); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		for _, raw := range n.vals {
+			v, err := recDecode(raw)
+			if err != nil {
+				return err
+			}
+			for _, c := range v.chunks {
+				p.ref(c.sum, uint32(c.n))
+			}
+		}
+		return nil
+	}
+	for _, ref := range x.refs() {
+		if err := walk(ref); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // archivePinned holds the roots of an archive open while it is planned and written.
 type archivePinned struct {
 	snaps map[string]*SnapshotView
@@ -106079,7 +106208,7 @@ type archivePinned struct {
 	trees map[string]*FileTreeReader
 
 	scopes map[string]*scopeState
-	recs   map[string]*RecordsReader // of captures only (DF239): no archive holds a collection
+	recs   map[string]*RecordsReader // generations of record collections (DF243)
 }
 
 func (h *archivePinned) close() {
@@ -106180,7 +106309,7 @@ func (s *Store) archiveRoots() (out []archiveRoot, err error) {
 	for _, id := range snaps {
 		out = append(out, archiveRoot{Kind: "snapshot", ID: id})
 	}
-	for _, k := range []*rootKind{volumeKind, fileTreeKind} {
+	for _, k := range []*rootKind{volumeKind, fileTreeKind, recordKind} { // record collections since DF243
 		ids, err := s.rootIDs(k)
 		if err != nil {
 			return nil, err
@@ -106191,7 +106320,7 @@ func (s *Store) archiveRoots() (out []archiveRoot, err error) {
 				return nil, err
 			}
 			for _, g := range gens {
-				out = append(out, archiveRoot{Kind: map[*rootKind]string{volumeKind: "volume", fileTreeKind: "tree"}[k], ID: id, Generation: g})
+				out = append(out, archiveRoot{Kind: map[*rootKind]string{volumeKind: "volume", fileTreeKind: "tree", recordKind: "records"}[k], ID: id, Generation: g})
 			}
 		}
 	}
@@ -106432,10 +106561,7 @@ func (p *archivePlanner) roots(roots []archiveRoot, fixed bool, hold, baseHold *
 		if r.Kind == "snapshot" || r.Kind == "history" {
 			continue
 		}
-		k := volumeKind
-		if r.Kind == "tree" {
-			k = fileTreeKind
-		}
+		k := map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records": recordKind}[r.Kind]
 		var err error
 		from, src, pins := uint64(0), p.s, hold
 		if i > 0 && roots[i-1].Kind == r.Kind && roots[i-1].ID == r.ID && roots[i-1].Generation < r.Generation {
@@ -106463,10 +106589,15 @@ func (p *archivePlanner) roots(roots []archiveRoot, fixed bool, hold, baseHold *
 		}
 		r.Line = uint64(p.lines)
 		done := p.s.beginRead()
-		if k == volumeKind {
+		switch k {
+		case volumeKind:
 			err = p.volume(hold.vols[volKey(r.ID, r.Generation)], pins.vols[volKey(r.ID, from)])
-		} else {
+		case fileTreeKind:
 			err = p.tree(hold.trees[volKey(r.ID, r.Generation)], pins.trees[volKey(r.ID, from)])
+		default:
+			rd := hold.recs[volKey(r.ID, r.Generation)]
+			r.Keys, r.Bytes = rd.root.Records, rd.root.KeyBytes+rd.root.ValueBytes
+			err = p.collection(rd, pins.recs[volKey(r.ID, from)])
 		}
 		done()
 		if err != nil {
@@ -106474,10 +106605,13 @@ func (p *archivePlanner) roots(roots []archiveRoot, fixed bool, hold, baseHold *
 		}
 		r.Lines = uint64(p.lines) - r.Line
 		kind, raw := uint8(archVolumeRoot), []byte(nil)
-		if k == volumeKind {
+		switch k {
+		case volumeKind:
 			raw = hold.vols[volKey(r.ID, r.Generation)].root.raw
-		} else {
+		case fileTreeKind:
 			kind, raw = archTreeRoot, hold.trees[volKey(r.ID, r.Generation)].root.raw
+		default:
+			kind, raw = archRecordsRoot, hold.recs[volKey(r.ID, r.Generation)].root.raw
 		}
 		sum := sha256.Sum256(raw)
 		if _, err := p.native(kind, sum, func() ([]byte, error) { return raw, nil }); err != nil {
@@ -107070,7 +107204,7 @@ func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err er
 	case h.Version != archiveVersion:
 		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
 	case slices.ContainsFunc(h.Features, func(f string) bool {
-		return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta && f != changesFeature && f != archiveSettings
+		return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta && f != changesFeature && f != archiveSettings && f != archiveRecords
 	}):
 		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
 	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
@@ -107175,7 +107309,16 @@ func (v *bundleView) addArchive(b *bundleFile) (root any, err error) {
 			if err != nil {
 				return nil, err
 			}
-			x, err := parseBundleRoot(map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[r.Kind], data)
+			var x *bundleRoot
+			if r.Kind == "records" {
+				var c *RecordsRoot
+				if c, err = parseRecordsRoot(data); err == nil {
+					x = &bundleRoot{kind: recordKind, id: c.ID, gen: c.Gen, commit: c.commit}
+					v.recs[c.commit] = c
+				}
+			} else {
+				x, err = parseBundleRoot(map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[r.Kind], data)
+			}
 			if err == nil && (x.id != r.ID || x.gen != r.Generation) {
 				err = archErr("the root record is of %s", volKey(x.id, x.gen))
 			}
@@ -107457,6 +107600,15 @@ func (s *Store) archiveMissing(v *bundleView, r archiveRoot) (bool, error) {
 			return
 		}
 	}
+	if r.Kind == "records" { // DF243: a collection continues as a tree does, generations in order
+		k, at = recordKind, func(gen uint64) (g uint64, c [32]byte, err error) {
+			x, err := s.RecordsRootAt(r.ID, gen)
+			if err == nil {
+				g, c = x.Gen, x.commit
+			}
+			return
+		}
+	}
 	if _, c, err := at(r.Generation); err == nil {
 		if c != v.root(k, r.ID, r.Generation).commit {
 			err = fmt.Errorf("%w: the store holds a different generation %s", errVolumeConflict, volKey(r.ID, r.Generation))
@@ -107657,6 +107809,9 @@ func (s *Store) importArchives(from *Store, roots []archiveRoot) (res ArchiveImp
 		case "tree":
 			x := *hold.trees[volKey(r.ID, r.Generation)].root
 			err = s.ftPublish(&x, nil)
+		case "records": // its own bytes: the commitment stays (DF243)
+			x := hold.recs[volKey(r.ID, r.Generation)].root
+			err = s.publishRoot(recordKind, x.ID, x.Gen, x.raw, nil)
 		}
 		if err != nil {
 			return res, fmt.Errorf("archive import: %s %s: %w", r.Kind, r.ID, err)
@@ -107703,10 +107858,11 @@ func importArchiveFiles(dir string, names []string, roots []archiveRoot, scopes 
 // ---- CLI ----------------------------------------------------------------------
 
 const archiveUsage = `usage: zeros3 archive COMMAND [flags] [FILE...]
-One tar file with many snapshots, volume generations and file tree generations, each content once. It can be read
-without a store and without this program (README.txt and zs3archive.py inside).
+One tar file with many snapshots, volume generations, file tree generations and generations of record collections, each
+content once. It can be read without a store and without this program (README.txt and zs3archive.py inside).
   create {-store DIR | -endpoint URL | -from FILE...} {-all | ROOT...} {-out FILE|- | -plan}
-         ROOT: -snapshot ID, -volume ID[@GEN|@all], -tree ID[@GEN|@all]; each may be repeated, without a generation the head
+         ROOT: -snapshot ID, -volume ID[@GEN|@all], -tree ID[@GEN|@all], -records ID[@GEN|@all] (a record collection);
+         each may be repeated, without a generation the head
          -scope s3://BUCKET[/PREFIX]   all a bucket or prefix holds at one instant: objects, retained versions, its snapshots
          -history ID     what -scope takes, as it was when the snapshot ID was taken; name the snapshot too to keep it as one
          -all            every snapshot and generation; a bucket's present objects and versions only by -scope
@@ -107866,7 +108022,7 @@ func runArchive(args []string) {
 		geometry := f.String("geometry", "tape", "")
 		var roots []archiveRoot
 		var whole []string
-		for _, k := range []string{"snapshot", "history", "volume", "tree"} {
+		for _, k := range []string{"snapshot", "history", "volume", "tree", "records"} {
 			f.Var(archiveRootFlag{k, &roots, &whole}, k, "")
 		}
 		f.Func("scope", "", scopeFlag(&whole))
@@ -107939,7 +108095,7 @@ func runArchive(args []string) {
 		var whole []string
 		f.Var(&from, "from", "")
 		f.Var(&base, "base", "")
-		for _, k := range []string{"snapshot", "history", "volume", "tree"} {
+		for _, k := range []string{"snapshot", "history", "volume", "tree", "records"} {
 			f.Var(archiveRootFlag{k, &roots, &whole}, k, "")
 		}
 		f.Func("scope", "", scopeFlag(&whole))
@@ -108045,7 +108201,7 @@ func (s *Store) archiveSelect(all bool, roots []archiveRoot, whole []string) ([]
 func (s *Store) exportArchive(q url.Values, w io.Writer, release func()) error {
 	var roots []archiveRoot
 	var whole []string
-	for _, k := range []string{"snapshot", "history", "volume", "tree"} {
+	for _, k := range []string{"snapshot", "history", "volume", "tree", "records"} {
 		for _, x := range q[k] {
 			if err := (archiveRootFlag{k, &roots, &whole}).Set(x); err != nil {
 				return fmt.Errorf("%w: %s=%q: %v", errVolumeArgument, k, x, err)
@@ -108180,8 +108336,8 @@ func createArchive(dir string, from, base []string, all bool, roots []archiveRoo
 // archiveReadme is README.txt of every archive: the format, normative.
 const archiveReadme = `ZEROS3 ARCHIVE, FORMAT VERSION 1
 
-This file is a tar archive. It holds snapshots and histories of object buckets, generations of block volumes
-and generations of file trees, with every piece of content stored once. This text says how to read it with
+This file is a tar archive. It holds snapshots and histories of object buckets, generations of block volumes,
+of file trees and of record collections, with every piece of content stored once. This text says how to read it with
 common tools. The program that wrote it is not needed; zs3archive.py, the next member, is a complete
 reader for Python 3.6 or later without other packages:
 
@@ -108203,7 +108359,7 @@ RECORDS
 A record is a string of bytes with a number. records.bin has for each: its SHA-256 (32 bytes), its length
 (4), its kind (1), a base archive (1), two zero bytes. All integers in .bin members are unsigned and
 big-endian. Kinds: 1 content; the others are the writer's own metadata, needed only to put the roots back into
-a ZeroS3 store: 2 map node, 3 object manifest, 4 volume root, 5 tree root. First come the records in this file, as many as "records" in archive.json says, content first, numbered
+a ZeroS3 store: 2 map node, 3 object manifest, 4 volume root, 5 tree root, 6 record collection root. First come the records in this file, as many as "records" in archive.json says, content first, numbered
 from 0. Then come "external_records" records that a base archive holds: number -1 is the first
 of them, -2 the second. Their base byte is 1 for the first archive in "bases", 2 for the second. Look one up
 in the base's own records.bin by its SHA-256.
@@ -108253,6 +108409,10 @@ UTF-8 text, one JSON object per line. The lines of all "file" objects come first
             "archived_at", "reason", objects the first six, as JSON without spaces, each line with its line end.
             A history of a whole bucket also has "versioning" ("Enabled" or "") and "lifecycle" (the rules as JSON, "" none)
             in archive.json: the bucket's settings at that instant (feature "settings" where either is not "").
+  records   (feature "records") a generation of a record collection, an ordered map of keys to values: "id", "gen", "created",
+            "records" (how many), "key_bytes", "value_bytes". "rec" and "gone" lines follow, one per key: "k" the key ("k64":
+            base64 of a key that is not UTF-8), "size" and "sha256" of its value, which is "data" (base64) or the rows "x", as a
+            file's. Keys order as bytes. With "base", the generation of that number comes first and these lines change it.
 A base snapshot or generation is in this archive before it, or in a base archive's catalog. File numbers count in
 their own archive.
 
@@ -108275,8 +108435,8 @@ const archiveReader = `#!/usr/bin/env python3
 
   zs3archive.py list    ARCHIVE [BASE...]              the roots
   zs3archive.py ls      ARCHIVE [BASE...] -r ROOT      the keys or paths of one
-  zs3archive.py cat     ARCHIVE [BASE...] -r ROOT -k KEY    one file to stdout; of a history with -v VERSION
-  zs3archive.py extract ARCHIVE [BASE...] -r ROOT -o NEW    a directory, or a raw image for a volume
+  zs3archive.py cat     ARCHIVE [BASE...] -r ROOT -k KEY    one file or value to stdout; of a history with -v VERSION
+  zs3archive.py extract ARCHIVE [BASE...] -r ROOT -o NEW    a directory, a raw image for a volume, JSON lines for records
   zs3archive.py verify  ARCHIVE [BASE...]              every byte
 ROOT is an ID, or ID@GENERATION; without -r it is the archive's last. BASE: the archives it names as its bases.
 """
@@ -108312,7 +108472,7 @@ class Archive:
                 self.head = json.loads(self.stored(r).decode())
             elif r[0] == RECORDS:
                 self.recs = self.stored(r)
-        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history", "treemeta", "settings"}:
+        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history", "treemeta", "settings", "records"}:
             raise ValueError(name + ": made for a newer reader")
         self.blocks = sorted((r[3], r) for r in self.rows if r[0] == BLOCK)
         self.cache, self.places = collections.OrderedDict(), None
@@ -108428,7 +108588,7 @@ class Reader:
             files = {}
             for l in a.lines():
                 t = l["t"]
-                if t in ("snapshot", "volume", "tree", "history"):
+                if t in ("snapshot", "volume", "tree", "history", "records"):
                     cur = (l["id"], l.get("gen", 0))
                     if cur in chain:
                         head = l if cur == want else head
@@ -108444,8 +108604,10 @@ class Reader:
                     items[(l["k"].encode(), len(items), l["id"])] = (a, dict(files[l["f"]], v=l))
                 elif t == "node":
                     items[raw(l, "p")] = (a, l)
+                elif t == "rec":
+                    items[raw(l, "k")] = (a, l)
                 elif t == "gone":
-                    del items[l["k"].encode() if "k" in l else raw(l, "p")]
+                    del items[raw(l, "k") if "k" in l or "k64" in l else raw(l, "p")]
                 elif t == "map":
                     rows += [(a, r) for r in l["rows"]]
         return head, rows if head["t"] == "volume" else items
@@ -108580,11 +108742,17 @@ def main():
         if head["t"] == "volume":
             sys.exit("extract a volume with -o")
         a, l = items[os.fsencode(o.k)]
-        for b in rd.file(a, l) if head["t"] == "snapshot" else [node_bytes(rd, a, l)]:
+        for b in rd.file(a, l) if head["t"] == "snapshot" else [value(rd, a, l) if head["t"] == "records" else node_bytes(rd, a, l)]:
             sys.stdout.buffer.write(b)
         return
     if not o.o:
         sys.exit("extract needs -o NEW")
+    if head["t"] == "records":
+        with open(o.o, "x") as f:
+            for k in sorted(items):
+                v = value(rd, *items[k])
+                f.write(json.dumps({"key_base64": base64.b64encode(k).decode(), "value_base64": base64.b64encode(v).decode()}) + "\n")
+        return
     if head["t"] == "volume":
         with open(o.o, "xb") as f:
             f.truncate(head["size"])
@@ -108598,6 +108766,13 @@ def main():
     if head["t"] == "snapshot":
         return extract_keys(rd, items, top)
     extract_tree(rd, items, top)
+
+
+def value(rd, a, l):  # a record's value, checked
+    b = node_bytes(rd, a, l)
+    if hashlib.sha256(b).hexdigest() != l["sha256"]:
+        raise ValueError("a value does not have its digest")
+    return b
 
 
 def node_bytes(rd, a, l):
@@ -108708,6 +108883,8 @@ def verify(rd):
             if l["t"] == "file" and "sha256" in l:
                 for _ in rd.file(a, l):
                     pass
+            elif l["t"] == "rec":
+                value(rd, a, l)
         print("%s: ok, %d records, archive %s" % (a.name, a.head["records"], a.id))
 
 
@@ -108748,6 +108925,7 @@ if __name__ == "__main__":
 const (
 	archiveHistory  = "history"  // the archive feature
 	archiveSettings = "settings" // a history of a bucket with versioning or rules (DF234)
+	archiveRecords  = "records"  // generations of record collections (DF243)
 	scopeURI        = "s3://"
 	scopeMaxRows    = 1 << 30
 )
@@ -251128,10 +251306,7 @@ func runCapture(args []string) {
 				if err == nil && len(c.Missing) > 0 {
 					err = fmt.Errorf("not all of capture %s is there: %s", a, strings.Join(c.Missing, "; "))
 				}
-				if err == nil {
-					err = captureRecordsMember(c.Members) // an archive holds no collection (DF239)
-				}
-				if err != nil {
+				if err != nil { // record collections are archive roots since DF243
 					return nil, err
 				}
 				for i := range c.Members {
@@ -280847,8 +281022,6 @@ type OwnerReport struct {
 	Blockers []string `json:"blockers,omitempty"`
 	// Archive names the generations and snapshots that together are the owner, for an archive.
 	Archive []string `json:"archive,omitempty"`
-	// Apart are the owner's record collections, which an archive does not hold; each moves by its own export (DF239).
-	Apart []string `json:"apart,omitempty"`
 }
 
 // OwnerList is every owner, and how much has none.
@@ -281066,7 +281239,6 @@ func (s *Store) OwnerDo(q OwnerRequest) (*OwnerReport, error) {
 		}
 		r := s.ownReport(o)
 		r.Archive, err = s.ownArchive(o)
-		r.Apart = s.ownApart(o)
 		return r, err
 	case "detach":
 		if err = want(ownerAttached, ownerDetaching); err == nil {
@@ -281322,18 +281494,7 @@ func (s *Store) ownCheckpoint(o *owner, state string) error {
 	return nil
 }
 
-// ownApart names the owner's record collections, which no archive holds: each goes by its own export (section 16zz4).
-func (s *Store) ownApart(o *owner) (out []string) {
-	keys, rows := s.ownRows(o, "records")
-	for _, k := range keys {
-		if s.ownLive(k, rows[k]) {
-			out = append(out, k.String())
-		}
-	}
-	return out
-}
-
-// ownArchive names all that an archive of the owner needs, the record last. Record collections are not among them (ownApart).
+// ownArchive names all that an archive of the owner needs, the record last; record collections are roots of archives since DF243.
 func (s *Store) ownArchive(o *owner) (out []string, err error) {
 	keys, rows := s.ownRows(o, "")
 	for _, k := range keys {
@@ -281347,7 +281508,6 @@ func (s *Store) ownArchive(o *owner) (out []string, err error) {
 			}
 		case k.kind == "snapshot":
 			out = append(out, k.String())
-		case k.kind == "records": // an archive holds no collection (section 15n); ownApart names them
 		default:
 			gens, err := s.rootGenerations(ownRootKind(k.kind), k.id)
 			if err != nil {
@@ -281992,9 +282152,6 @@ func (s *Store) ownIn(from *Store, x string) error {
 	if err != nil {
 		return err
 	}
-	if apart := s.ownApart(o); len(apart) > 0 {
-		return ownErr("%s has record collections, which archives do not hold (%s): move each by records export, then release or drop it", o.rec.Name, strings.Join(apart, ", "))
-	}
 	switch st := s.ownState(o); st {
 	case ownerDetached:
 	case ownerAttached:
@@ -282385,9 +282542,7 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 	case zeros3ExportPath:
 		if q.Get("all") == "1" { // of the owner
 			var l []string
-			if apart := s.ownApart(o); len(apart) > 0 { // not all of it, then (DF239)
-				err = fmt.Errorf("%w: an archive holds no record collections (%s): export the rest by name, each collection by records export", errVolumeArgument, strings.Join(apart, ", "))
-			} else if l, err = s.ownArchive(o); err == nil {
+			if l, err = s.ownArchive(o); err == nil { // record collections too, since DF243
 				q.Del("all")
 				for _, x := range l[:len(l)-1] {
 					kind, id, _ := strings.Cut(x, ":")
@@ -282396,8 +282551,8 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 				r.URL.RawQuery = q.Encode()
 			}
 		}
-		for kind, none := range map[string]error{"snapshot": errNoSuchSnapshot, "volume": errNoSuchVolume, "tree": errNoSuchFileTree} {
-			for _, x := range q[kind] {
+		for kind, none := range map[string]error{"snapshot": errNoSuchSnapshot, "volume": errNoSuchVolume, "tree": errNoSuchFileTree, "records": errNoSuchRecords} {
+			for _, x := range q[kind] { // record collections are roots of archives since DF243: the owner's only
 				id, _, _ := strings.Cut(x, "@")
 				need(kind, id, none)
 			}
@@ -282824,7 +282979,6 @@ func (srv *Server) handleOwner(w http.ResponseWriter, r *http.Request, rawQuery 
 			var o *owner
 			if o, err = s.ownFind(x.ID); err == nil {
 				x.Archive, err = s.ownArchive(o)
-				x.Apart = s.ownApart(o)
 			}
 		}
 		res = x
@@ -282956,7 +283110,6 @@ func runOwner(args []string) {
 					var o *owner
 					if o, err = s.ownFind(x); err == nil {
 						r.Archive, err = s.ownArchive(o)
-						r.Apart = s.ownApart(o)
 					}
 				}
 				return nil, err
@@ -288208,7 +288361,7 @@ func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
 // A plan says all of that in one small file, which is kept with the copies, and a restore is driven and checked by it.
 //
 // A plan has three parts:
-//   - Roots: every snapshot, every generation of every volume and file tree, and the whole history of every bucket (its objects and
+//   - Roots: every snapshot, every generation of every volume, file tree and record collection (DF243), and the whole history of every bucket (its objects and
 //     retained versions as section 15n2 takes them), each with its commitment: of a snapshot the SHA-256 of its descriptor, of a
 //     generation its root's, of a bucket the digest of its history. Open uploads are counted; no copy holds them.
 //   - Settings: of every bucket its creation instant, versioning and rules; owners, attached or not, with the buckets they hold;
@@ -288363,7 +288516,7 @@ func (s *Store) recoveryState() (*RecoveryPlan, error) {
 		p.Roots = append(p.Roots, RecoveryRoot{Kind: "snapshot", ID: d.SnapshotID, Commitment: hex.EncodeToString(sum[:]), Bucket: d.SourceBucket,
 			Prefix: d.SourcePrefix, Objects: d.ObjectCount})
 	}
-	for _, k := range []*rootKind{volumeKind, fileTreeKind} {
+	for _, k := range []*rootKind{volumeKind, fileTreeKind, recordKind} { // record collections since DF243, which archives hold
 		ids, err := s.rootIDs(k)
 		if err != nil {
 			return nil, err
@@ -288513,7 +288666,7 @@ func (r *RecoveryRoot) held(ar archiveRoot) bool {
 	switch ar.Kind {
 	case "snapshot":
 		return r.Kind == "snapshot" && r.ID == ar.ID && (ar.Descriptor == "" || ar.Descriptor == r.Commitment)
-	case "volume", "tree":
+	case "volume", "tree", "records":
 		return r.Kind == ar.Kind && r.ID == ar.ID && r.Generation == ar.Generation
 	case "history":
 		return r.Kind == "bucket" && r.ID == ar.Bucket && ar.Prefix == "" && ar.State == r.Commitment
@@ -325441,7 +325594,10 @@ func (s *Store) RecordsRootAt(id string, gen uint64) (*RecordsRoot, error) {
 		}
 		gen = gens[len(gens)-1]
 	}
-	if s.bundles != nil {
+	if s.bundles != nil { // of archives (DF243)
+		if r := s.bundles.root(recordKind, id, gen); r != nil {
+			return s.bundles.recs[r.commit], nil
+		}
 		return nil, errNoSuchRecords
 	}
 	b, err := s.readRootFile(recordKind, id, gen)

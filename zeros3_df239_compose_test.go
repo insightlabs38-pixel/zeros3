@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -245,7 +246,8 @@ func TestDF239Compose(t *testing.T) {
 		t.Fatal("the intervals' export is not the input")
 	}
 
-	// What captures do not do with a collection yet is refused, by name; what archives do not hold is named apart.
+	// What captures do not do with a collection yet is refused, by name. Archives hold collections since DF243: the owner's
+	// archive names every generation of it, an archive of all of the owner is written, and it proves to hold the owner.
 	if _, err := s.CaptureDiff(series, 0, "", 10); err == nil || !strings.Contains(err.Error(), "record collection") {
 		t.Fatalf("diff: %v", err)
 	}
@@ -255,14 +257,20 @@ func TestDF239Compose(t *testing.T) {
 	}
 	var show OwnerReport
 	must2(df239Call(c, http.MethodGet, zeros3OwnerPath, url.Values{"owner": {"team"}, "archive": {"1"}}, nil, &show))
-	if len(show.Apart) != 1 || show.Apart[0] != "records:"+rc.ID || show.Counts["records"] != 1 || strings.Contains(strings.Join(show.Archive, " "), rc.ID) {
+	top := must2(s.RecordsRootAt(rc.ID, 0))
+	if show.Counts["records"] != 1 || !slices.Contains(show.Archive, fmt.Sprintf("records:%s@%d", rc.ID, top.Gen)) {
 		t.Fatalf("owner: %+v", show)
 	}
-	if _, err := df239Call(at, http.MethodGet, zeros3ExportPath, url.Values{"all": {"1"}}, nil, nil); err == nil || !strings.Contains(err.Error(), "record collections") {
-		t.Fatalf("an archive of all of the owner: %v", err)
+	whole := must2(df239Call(at, http.MethodGet, zeros3ExportPath, url.Values{"all": {"1"}, "format": {"archive"}}, nil, nil))
+	file := filepath.Join(t.TempDir(), "team.zsa")
+	mustOK(t, os.WriteFile(file, whole, 0o644))
+	from := must2(openBundles([]string{file}, false))
+	defer closeBundles(from)
+	if r := from.bundles.root(recordKind, rc.ID, top.Gen); r == nil || r.commit != top.commit {
+		t.Fatal("the owner's archive does not hold its collection's head")
 	}
-	if err := s.ownIn(d, "team"); err == nil || !errors.Is(err, errOwner) {
-		t.Fatalf("a proof that archives hold an owner with collections: %v", err)
+	if err := s.ownIn(from, "team"); err == nil || !errors.Is(err, errOwner) { // before a checkpoint no history of the bucket
+		t.Fatalf("a proof against an archive without the bucket's versions: %v", err)
 	}
 
 	// A checkpoint of the owner names the collection's head; a deleted owner's collections go with it.
@@ -270,6 +278,22 @@ func TestDF239Compose(t *testing.T) {
 	keys, rows := s.ownRows(team, "records")
 	if now := must2(s.RecordsRootAt(rc.ID, 0)); len(keys) != 1 || rows[keys[0]].Generation != now.Gen || rows[keys[0]].Commitment != hex.EncodeToString(now.commit[:]) {
 		t.Fatalf("checkpoint rows: %v %+v", keys, rows)
+	}
+	show = OwnerReport{} // as `owner archive` writes it: every root the store-level show names, the owner's record last
+	must2(df239Call(c, http.MethodGet, zeros3OwnerPath, url.Values{"owner": {"team"}, "archive": {"1"}}, nil, &show))
+	var roots []archiveRoot
+	for _, x := range show.Archive {
+		kind, id, _ := strings.Cut(x, ":")
+		mustOK(t, archiveRootFlag{kind: kind, to: &roots}.Set(id))
+	}
+	file = filepath.Join(t.TempDir(), "team-checkpoint.zsa")
+	w := must2(os.Create(file))
+	must2(writeArchive(s, nil, roots, w, archiveOptions{codec: archRaw}))
+	mustOK(t, w.Close())
+	checked := must2(openBundles([]string{file}, false))
+	defer closeBundles(checked)
+	if err := s.ownIn(checked, "team"); err != nil { // DF243: the collection is among what the archive is proved to hold
+		t.Fatalf("a proof that the archive holds the owner with its collection: %v", err)
 	}
 	must2(s.OwnerDo(OwnerRequest{Version: ownerVersion, Op: "delete", Owner: "rival"}))
 	for _, id := range []string{mine.ID, copied.ID} {
