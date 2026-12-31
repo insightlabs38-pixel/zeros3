@@ -53,7 +53,11 @@ type df237W struct {
 	n int64
 }
 
-func (w *df237W) Write(b []byte) (int, error) { k, err := w.ResponseWriter.Write(b); w.n += int64(k); return k, err }
+func (w *df237W) Write(b []byte) (int, error) {
+	k, err := w.ResponseWriter.Write(b)
+	w.n += int64(k)
+	return k, err
+}
 func (w *df237W) Flush() {
 	if f, ok := w.ResponseWriter.(http.Flusher); ok {
 		f.Flush()
@@ -153,6 +157,12 @@ func df237Py(t *testing.T, args ...string) []df237Ans {
 	return l
 }
 
+func ng0(t *testing.T, b []byte) string {
+	f := filepath.Join(t.TempDir(), "export")
+	mustOK(t, os.WriteFile(f, b, 0o644))
+	return f
+}
+
 func df237Quant(x []float64, q float64) float64 {
 	if len(x) == 0 {
 		return 0
@@ -197,6 +207,16 @@ func TestDF237Lab(t *testing.T) {
 		l.close()
 		l.open()
 		a2 := df237Alloc(l.dir)
+		pyRoot := func(file string) string {
+			cmd := exec.Command("python3", "-I", filepath.Join(code, "verify.py"), preset, file)
+			cmd.Stderr = os.Stderr
+			b, err := cmd.Output()
+			mustOK(t, err)
+			return strings.Fields(string(b))[0]
+		}
+		if got := pyRoot(src); got != res.Root {
+			t.Fatalf("verify.py: root %s, the collection's %s", got, res.Root)
+		}
 		l.emit("ingest", map[string]any{"bytes": len(raw), "sha256": hex.EncodeToString(sum[:]), "records": res.Records, "contigs": res.Contigs, "pages": res.Pages,
 			"head_bytes": res.HeadBytes, "put_s": put.Seconds(), "import_s": imp.Seconds(), "alloc_object": a1 - a0, "alloc_collection": a2 - a1})
 
@@ -437,6 +457,9 @@ func TestDF237Lab(t *testing.T) {
 		mustOK(t, err)
 		fr, err := l.s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: newUUIDv7(), Create: true, Layout: &lay, Source: &ComposeSource{Bucket: "lab", Key: "next"}})
 		mustOK(t, err)
+		if got := pyRoot(ng0(t, next)); got != ch.Root {
+			t.Fatalf("verify.py of the export: root %s, the change's %s", got, ch.Root)
+		}
 		if fr.Root != ch.Root {
 			t.Fatalf("the change's root %s, a fresh import's %s", ch.Root, fr.Root)
 		}
