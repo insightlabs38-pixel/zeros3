@@ -8,7 +8,7 @@ d=$(mktemp -d "${TMPDIR:?}/workers.XXXXXX")
 case "$3" in
  early) export PREVIEW_KIB=309 ZEROS3_CHUNK_CACHE_MIB=0 CASES='exe/0/1/93 exe/309/1/93';order='CF S DZ A A DZ S CF';;
  sampled) export SAMPLE_RSS=1 NOTRACE=1 FOOTPRINT=1 CASES='exe/0/1/19 exe/0/7/47';order='DZ S CF CF S DZ';;
- profile) export NOTRACE=1 CASES='exe/0/1/41';order='A DZ CF S S CF DZ A';;
+ profile) export NOTRACE=1 CASES='exe/0/1/41 exe/0/2/57';order='A DZ CF S S CF DZ A';;
  held)
     mkdir "$d/bin"
     ln -s "$(go env GOROOT)/pkg/tool/linux_amd64/vet" "$d/bin/go"
