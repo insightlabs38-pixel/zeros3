@@ -77,13 +77,12 @@ if cur is not None:
     pages.append(cur)
 layout = {"preset": preset, "meta": "#"}
 x = hashlib.sha256()
-x.write = x.update
-x.write(b"zeros3-intervals 1\n")
-x.write(b"layout " + json.dumps(layout, separators=(",", ":")).encode() + b"\n")
-x.write(b"header %s %d\n" % (hashlib.sha256(header).hexdigest().encode(), len(header)))
+x.update(b"zeros3-intervals 1\n")
+x.update(b"layout " + json.dumps(layout, separators=(",", ":")).encode() + b"\n")
+x.update(b"header %s %d\n" % (hashlib.sha256(header).hexdigest().encode(), len(header)))
 for c in contigs:
-    x.write(b"contig %d:%s\n" % (len(c), c))
+    x.update(b"contig %d:%s\n" % (len(c), c))
 for p in pages:
-    x.write(b"page %d %d %d %d %d %d %s\n" % (p["contig"], p["first"], p["last"], p["max_end"], p["records"], p["bytes"], p["h"].hexdigest().encode()))
-x.write(b"trailer %s %d\n" % (hashlib.sha256(pending).hexdigest().encode(), len(pending)))
+    x.update(b"page %d %d %d %d %d %d %s\n" % (p["contig"], p["first"], p["last"], p["max_end"], p["records"], p["bytes"], p["h"].hexdigest().encode()))
+x.update(b"trailer %s %d\n" % (hashlib.sha256(pending).hexdigest().encode(), len(pending)))
 print(x.hexdigest(), len(pages))
