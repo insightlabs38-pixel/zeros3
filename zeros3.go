@@ -288461,7 +288461,7 @@ type RecoveryRoot struct {
 }
 
 func (r *RecoveryRoot) name() string {
-	if r.Kind == "volume" || r.Kind == "tree" {
+	if r.Kind == "volume" || r.Kind == "tree" || r.Kind == "records" { // generations of collections since DF243
 		return fmt.Sprintf("%s:%s@%d", r.Kind, r.ID, r.Generation)
 	}
 	return r.Kind + ":" + r.ID
