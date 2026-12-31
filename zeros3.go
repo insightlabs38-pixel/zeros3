@@ -241,8 +241,8 @@ import (
 //   320448    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
 //   325184    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
 //   327634    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
-//   327869    CLI dispatch, HTTP server/startup, and main
-//   348637    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   327877    CLI dispatch, HTTP server/startup, and main
+//   348645    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
