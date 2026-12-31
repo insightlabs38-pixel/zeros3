@@ -17,3 +17,21 @@ owner tree check skipped: caught by TestDF239Owners
 merge source of another owner: caught by TestDF239Owners
 batch with chunks below a prefix: caught by TestDF239Owners
 derived bucket without its row: caught by TestDF239Owners
+
+# defects.py WORKTREE new on 7b24cf25+ (integration slice; 2026-12-31): first run 6 caught, 1 MISSED, 3 NOT BUILT (defect texts that did not compile), 8m31s
+records list not cut to the owner's: NOT BUILT
+records request not checked: caught by TestDF239Compose
+owner import names store nodes: MISSED by TestDF239Compose
+derive inputs of another owner: NOT BUILT
+derive output without the owner: caught by TestDF239Compose
+captures do not hold collections: caught by TestDF239Compose
+records retention ignores captures: caught by TestDF239Compose
+collections not named apart: NOT BUILT
+fork of a capture with a collection: caught by TestDF239Compose
+new collection without the owner's row: caught by TestDF239Compose
+# after the test named an owner's import of a file without its nodes (df239Hollow) and three defect texts were made to build, on 5dce976f: 4m26s
+records list not cut to the owner's: caught by TestDF239Compose
+owner import names store nodes: caught by TestDF239Compose
+derive inputs of another owner: caught by TestDF239Compose
+collections not named apart: caught by TestDF239Compose
+# result: 10 of 10 caught
