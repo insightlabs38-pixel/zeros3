@@ -3188,8 +3188,9 @@ zeros3 records export ID -out f.zrx [-base N] ; zeros3 records import f.zrx [-as
   and the root are records, and the catalog lists every record (`rec` lines), so `zs3archive.py ls|cat|extract` reads them without
   this program. Import gives each generation its commitment back. `capture archive`, `owner archive`, `export -all` below an
   owner's prefix (the owner's collections only), `owner delete -archived` and recovery plans (`zeros3 recovery`) include them.
-  Such an archive has the feature `records`, which older builds and readers refuse. A running server does not take one by
-  `archive import -endpoint`: import it with `-store`.
+  Such an archive has the feature `records`, which older builds and readers refuse. `archive import -endpoint` gives a running
+  server each collection as one export file of its archived generations, which its records import checks whole; generations it
+  holds already are present, and a head that went on elsewhere is refused.
 - Not yet: transactions over several roots do not take collections, so neither do a capture's `revert`, `apply` or workspaces.
 - The first collection marks the store with `records`, which older builds refuse. HTTP: `/_zeros3/v1/records/` (list, create, show,
   get, scan, batch, diff, fork, retain, delete, export, import).

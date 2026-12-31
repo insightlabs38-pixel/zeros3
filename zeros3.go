@@ -288062,11 +288062,26 @@ func restoreRoots(cfg rootTransferConfig, from *Store, roots []archiveRoot) (res
 		return res, err
 	}
 	sd, dd := *cfg.Source.found, *cfg.Dest.found
+	var colls []archiveRoot // record collections go by their export file into the server's records import (DF243), after the rest
+	roots = slices.DeleteFunc(roots, func(r archiveRoot) bool {
+		if r.Kind == "records" {
+			colls = append(colls, r)
+		}
+		return r.Kind == "records"
+	})
 	for _, r := range roots {
 		if !slices.Contains(dd.RootTransfer, r.Kind) {
 			return res, fmt.Errorf("restore: the server does not take a %s; stop it and import with -store", r.Kind)
 		}
 	}
+	if len(colls) > 0 && dd.Records == 0 {
+		return res, errors.New("restore: the server does not take record collections; stop it and import with -store")
+	}
+	defer func() {
+		if err == nil {
+			err = restoreCollections(cfg, from, colls, &res)
+		}
+	}()
 	// What it has, and what cannot be: before anything is sent.
 	refused := func(err error) error { return fmt.Errorf("destination: %w", err) }
 	var have map[string]bool
@@ -288186,6 +288201,49 @@ func restoreRoots(cfg rootTransferConfig, from *Store, roots []archiveRoot) (res
 		}
 	}
 	return res, nil
+}
+
+// restoreCollections brings the archived generations of record collections into a running server: of each collection one export
+// file of the generations the archives hold (base 0: all it names is in it, as an import below an owner's prefix needs), which the
+// server's records import checks whole, takes where it holds the same generations and refuses where its head does not lead there.
+func restoreCollections(cfg rootTransferConfig, from *Store, colls []archiveRoot, res *RestoreResult) error {
+	last := map[string]uint64{}
+	for _, r := range colls {
+		if r.Generation == 0 {
+			return archErr("import needs a generation of %s", r.ID)
+		}
+		last[r.ID] = max(last[r.ID], r.Generation)
+	}
+	for _, id := range slices.Sorted(maps.Keys(last)) {
+		var b bytes.Buffer
+		st, err := from.RecordsExport(&b, id, 0, last[id])
+		if err != nil {
+			return fmt.Errorf("records %s: %w", id, err)
+		}
+		resp, data, err := cfg.Dest.signAndDo(context.Background(), http.MethodPost, zeros3RecordsPrefix+"import", b.Bytes(), nil)
+		if err == nil {
+			err = volReplyError("records import", resp, data)
+		}
+		var got RecordsImportResult
+		if err == nil {
+			err = json.Unmarshal(data, &got)
+		}
+		if err != nil {
+			return fmt.Errorf("destination: records %s: %w", id, err)
+		}
+		for _, r := range colls {
+			if r.ID != id {
+				continue
+			}
+			if at := slices.Index(st.Head.Generations, r.Generation); at >= 0 && at < got.Present { // the file's first ones it held
+				res.Present = append(res.Present, r.key())
+			} else {
+				res.Imported = append(res.Imported, r.key())
+			}
+		}
+		res.Bytes += int64(b.Len())
+	}
+	return nil
 }
 
 // sendManifests sends the manifests of all planned snapshots and histories that the destination has no copy of, with the

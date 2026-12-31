@@ -401,12 +401,31 @@ func TestDF243Workflow(t *testing.T) {
 		t.Fatal("a deleted report came back")
 	}
 
-	// Not supported: a capture's revert with a collection among its members, and archives with collections into a running server.
+	// Into a running server: an archive with a collection goes in by the server's records import, once; then it is present.
+	srv := df163Open(t, t.TempDir())
+	sc := df145Serve(t, srv)
+	if res := must2(restoreFiles(rootTransferConfig{Dest: sc, Workers: 1}, []string{control})); len(res.Imported) != len(nroots) {
+		t.Fatalf("into a running server: %+v", res)
+	}
+	for _, r := range nroots {
+		if must2(srv.RecordsRootAt(noise.ID, r.Generation)).commit != must2(s.RecordsRootAt(noise.ID, r.Generation)).commit {
+			t.Fatalf("the server's generation %d", r.Generation)
+		}
+	}
+	if res := must2(restoreFiles(rootTransferConfig{Dest: sc, Workers: 1}, []string{control})); len(res.Present) != len(nroots) || len(res.Imported) != 0 {
+		t.Fatalf("again into the server: %+v", res)
+	}
+	must2(srv.RecordsCommit(noise.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "server", Value: []byte("went on")}}}))
+	must2(s.RecordsCommit(noise.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "source", Value: []byte("went on too")}}}))
+	moved := filepath.Join(dir, "control2.zsa")
+	write(moved, []archiveRoot{{Kind: "records", ID: noise.ID}})
+	if _, err := restoreFiles(rootTransferConfig{Dest: sc, Workers: 1}, []string{moved}); err == nil {
+		t.Fatal("a generation that the server's own head does not lead to went in")
+	}
+
+	// Not supported: a capture's revert with a collection among its members (it needs transactions that take collections).
 	if _, err := s.CaptureRevert(context.Background(), CaptureRequest{Version: 1, Series: series243, Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: 1}}, 0); err == nil || !strings.Contains(err.Error(), "record collection") {
 		t.Fatalf("revert: %v", err)
-	}
-	if _, err := restoreFiles(rootTransferConfig{Dest: c, Workers: 1}, []string{control}); err == nil || !strings.Contains(err.Error(), "records") {
-		t.Fatalf("an archive with a collection into a running server: %v", err)
 	}
 }
 
