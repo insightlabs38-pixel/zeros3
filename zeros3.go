@@ -32555,6 +32555,7 @@ type Store struct {
 	rep             repState
 	win             atomic.Pointer[winCache] // B9 decoded-window cache (nil: off)
 	fg              fgGate                   // requests in flight; deferred construction yields to them
+	lender          coreLender               // section 16zz5: workers lent to large movements of a server
 	space           spaceGate                // DF26: payload admission above a free-space floor
 	ingestSlots     slotGate                 // DF26: concurrent payload ingests
 	budgets         atomic.Pointer[budgets]  // section 16zp; nil: none
@@ -45687,6 +45688,9 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if srv.store.backgroundYield == "" || !strings.HasPrefix(rawPath, "/_zeros3/") {
 		srv.store.fg.enter()
 		defer srv.store.fg.exit()
+	}
+	if !strings.HasPrefix(rawPath, "/_zeros3/") {
+		defer srv.store.lender.s3()()
 	}
 	op := srv.store.ops.enter()
 	defer func() {
@@ -87212,6 +87216,10 @@ type syncDiscoveryResponse struct {
 	Intervals int `json:"intervals,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
+	// Host (DF240): the cores and memory the server may use, and the workers it lends to exports (section 16zz5). Not below an owner's prefix.
+	Host *HostBudget `json:"host,omitempty"`
+	// PatchMax (DF240): the longest patch a compose request takes; patches are streamed, the server spools them (section 16zz).
+	PatchMax int64 `json:"patch_max_bytes,omitempty"`
 	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
 	// generation needs, zeros3RootMendPath replaces damaged chunks, and captures list their generations (section 16zl).
 	Replica int `json:"replica,omitempty"`
@@ -88604,8 +88612,12 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
+	d.PatchMax = patchMaxBytes
 	if d.Owners = ownerVersion; o != nil {
 		d.ownDiscovery(o.id)
+	} else {
+		h := srv.store.lender.budget()
+		d.Host = &h
 	}
 	writeSyncJSON(w, http.StatusOK, d)
 }
@@ -105435,6 +105447,12 @@ func (p *archiveSpool) finish() []*archiveBlock {
 // archiveOrdered runs work for 0..n-1 on a few goroutines and emit on the results in order, with at most ahead
 // results waiting. The first error stops it; every goroutine has ended when it returns.
 func archiveOrdered[T any](n, workers, ahead int, work func(worker, i int) (T, error), emit func(i int, v T) error) error {
+	return archiveLent(n, workers, ahead, nil, work, emit)
+}
+
+// archiveLent is archiveOrdered where every worker but the first takes a job only while lend lends it one (section 16zz5); give
+// returns the loan once the job is done. Waiting workers ask again every lendRetry until the last result is emitted.
+func archiveLent[T any](n, workers, ahead int, lend func() (give func(), ok bool), work func(worker, i int) (T, error), emit func(i int, v T) error) error {
 	type result struct {
 		i    int
 		v    T
@@ -105458,11 +105476,51 @@ func archiveOrdered[T any](n, workers, ahead int, work func(worker, i int) (T, e
 	})
 	for w := range workers {
 		wg.Go(func() {
-			for r := range jobs {
-				select {
-				case <-quit:
-				default:
-					r.v, r.err = work(w, r.i)
+			for {
+				var give func()
+				for w > 0 && lend != nil && give == nil {
+					var ok bool
+					if give, ok = lend(); ok {
+						break
+					}
+					t := time.NewTimer(lendRetry)
+					select {
+					case <-quit:
+						t.Stop()
+						return
+					case <-t.C:
+					}
+				}
+				var r *result
+				var ok bool
+				if give == nil {
+					r, ok = <-jobs
+				} else { // a loan is not kept while there is nothing to do
+					t := time.NewTimer(lendRetry)
+					select {
+					case r, ok = <-jobs:
+						t.Stop()
+					case <-t.C:
+						give()
+						continue
+					case <-quit:
+						t.Stop()
+						give()
+						return
+					}
+				}
+				if ok {
+					select {
+					case <-quit:
+					default:
+						r.v, r.err = work(w, r.i)
+					}
+				}
+				if give != nil {
+					give()
+				}
+				if !ok {
+					return
 				}
 				close(r.done)
 			}
@@ -106523,6 +106581,9 @@ type archiveOptions struct {
 	workers int
 	pinned  func() // called once the roots are held, before any content is read
 	plan    bool   // only say what would be written
+	// lent more workers code content blocks while lend lends them (section 16zz5).
+	lent int
+	lend func() (func(), bool)
 }
 
 // writeArchive writes the roots of s to w.
@@ -106593,6 +106654,7 @@ func writeArchive(s, bases *Store, roots []archiveRoot, w io.Writer, opt archive
 	}
 	st.MetadataBytes = p.hdr.Bytes - st.ContentBytes
 	cuts = append(cuts, len(p.data))
+	workers += opt.lent
 	handles := make([]packHandles, workers)
 	bufs := make([][]byte, workers)
 	defer func() {
@@ -106600,7 +106662,7 @@ func writeArchive(s, bases *Store, roots []archiveRoot, w io.Writer, opt archive
 			handles[i].close()
 		}
 	}()
-	err = archiveOrdered(max(0, len(cuts)-1), workers, 2*workers, func(w, i int) (*archiveBlock, error) {
+	err = archiveLent(max(0, len(cuts)-1), workers, 2*workers, opt.lend, func(w, i int) (*archiveBlock, error) {
 		handles[w].scratch = true
 		raw := bufs[w][:0]
 		for _, r := range p.data[cuts[i]:cuts[i+1]] {
@@ -108069,7 +108131,12 @@ func (s *Store) exportArchive(q url.Values, w io.Writer, release func()) error {
 	if err != nil {
 		return err
 	}
-	st, err := writeArchive(s, nil, roots, w, archiveOptions{codec: codec, workers: 1, pinned: release, plan: q.Get("plan") == "1"}) // one worker, as for bundles
+	// One worker, as for bundles, and those the server lends (section 16zz5).
+	opt := archiveOptions{codec: codec, workers: 1, pinned: release, plan: q.Get("plan") == "1"}
+	if !opt.plan {
+		opt.lent, opt.lend = s.lender.most(), s.lender.lend(codec)
+	}
+	st, err := writeArchive(s, nil, roots, w, opt)
 	if err == nil && q.Get("plan") == "1" {
 		err = json.NewEncoder(w).Encode(st)
 	}
@@ -254000,6 +254067,11 @@ func (p *changesPlan) snapshot(s *Store, m *CaptureMember, old, now []snapshotEn
 // ExportChanges writes what capture gen of a series (0: the newest) has and its base has not: for a workspace what it was forked from or last
 // updated to, with since an older capture of the series, with full nothing. release is called once the roots are held.
 func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec uint8, workers int, w io.Writer, release func()) (st ChangesStats, err error) {
+	return s.exportChangesLent(series, gen, since, full, codec, workers, nil, w, release)
+}
+
+// exportChangesLent is ExportChanges where workers but the first code blocks while lend lends them (section 16zz5).
+func (s *Store) exportChangesLent(series string, gen, since uint64, full bool, codec uint8, workers int, lend func() (func(), bool), w io.Writer, release func()) (st ChangesStats, err error) {
 	c, err := s.CaptureAt(series, gen, false)
 	if err != nil {
 		return st, err
@@ -254097,7 +254169,7 @@ func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec
 			handles[i].close()
 		}
 	}()
-	if err := archiveOrdered(len(cuts)-1, workers, 2*workers, func(w, i int) (*archiveBlock, error) {
+	if err := archiveLent(len(cuts)-1, workers, 2*workers, lend, func(w, i int) (*archiveBlock, error) {
 		defer s.beginRead()()
 		raw, dict := bufs[w][0][:0], bufs[w][1][:0]
 		defer func() { bufs[w] = [2][]byte{raw, dict} }()
@@ -254652,7 +254724,11 @@ func (s *Store) exportChanges(q url.Values, w io.Writer, release func()) error {
 		return fmt.Errorf("%w: changes takes a series, generation, since or full=1, and compression lzma, gzip or off", errVolumeArgument)
 	}
 	workers, _ := strconv.Atoi(q.Get("workers"))
-	_, err := s.ExportChanges(q.Get("changes"), n[0], n[1], full, codec, min(max(workers, 1), runtime.GOMAXPROCS(0)), w, release)
+	var lend func() (func(), bool)
+	if !q.Has("workers") { // a client afar: one worker and those the server lends (section 16zz5)
+		workers, lend = 1+s.lender.most(), s.lender.lend(codec)
+	}
+	_, err := s.exportChangesLent(q.Get("changes"), n[0], n[1], full, codec, min(max(workers, 1), runtime.GOMAXPROCS(0)), lend, w, release)
 	return err
 }
 
@@ -311652,6 +311728,8 @@ type patchMaker struct {
 	lost   [][2]int64 // parts of the base that no segment is copied from
 	idx    *dwDcoreIndex
 	shared bool // idx, over lost, is for all windows
+
+	lend func() (func(), bool) // a server's: windows but those of the first worker wait for a loan (section 16zz5)
 }
 
 func (m *patchMaker) bytes(in *composeInput, off, n int64) ([]byte, error) {
@@ -312239,7 +312317,7 @@ func (m *patchMaker) run(ctx context.Context, h *patchHeader, out io.Writer, inf
 	workers := min(maintWorkers(), 4)
 	var begun [3]bool
 	var buf []byte
-	err = archiveOrdered(len(jobs), workers, 2*workers, func(_, i int) (patchMade, error) {
+	err = archiveLent(len(jobs), workers, 2*workers, m.lend, func(_, i int) (patchMade, error) {
 		if err := ctx.Err(); err != nil {
 			return patchMade{}, err
 		}
@@ -312295,7 +312373,7 @@ func (s *Store) PatchCreate(ctx context.Context, from *ComposeSource, to Compose
 	defer s.beginRead()()
 	held := &composeHeld{s, map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}}
 	defer held.close()
-	m := &patchMaker{opt: opt}
+	m := &patchMaker{opt: opt, lend: s.lender.lend(archLZMA)}
 	h := patchHeader{Version: patchVersion}
 	open := func(src *ComposeSource, sum *string) (*composeInput, *ComposeResolved, error) {
 		if src.Tar {
@@ -327523,6 +327601,241 @@ func recordsCommand(cmd, out string, call func() (json.RawMessage, error), expor
 	b, _ := json.MarshalIndent(v, "", "  ")
 	_, err = os.Stdout.Write(append(b, '\n'))
 	return err
+}
+
+// =============================================================================
+// 16zz5. Host budgets: cores and memory a running store lends to large movements (DF240)
+//
+// A server is one process on one host. What it may use is not what the host has: a container's CPU quota and memory limit,
+// GOMEMLIMIT, and what the S3 clients of the moment need. Online exports in an archive's container (section 15n: archives,
+// captures, workspaces' changes) used to code their blocks on one core whatever the host had, so that one client could not take
+// the cores of the others; patches were made on up to four, whether or not anybody else waited. Offline the same work takes
+// every core. On a host of four cores an export of a workspace's changes took 64 s where the same bytes take 22 s offline.
+//
+// hostBudget is what the process may use: cores as the runtime counts them (GOMAXPROCS, which follows a cgroup's CPU quota), and
+// memory as the least of GOMEMLIMIT, the cgroup's limit (v2 memory.max, v1 memory.limit_in_bytes, the process's own group and
+// its parents) and the host's memory. Discovery says it, so a client knows what to expect of the server it talks to.
+//
+// The lender. Each such movement keeps its one worker of old: nothing waits for a loan. More workers are lent, one block at a
+// time, from the cores that are left (all but the one a movement already has, at most cores-1 at once over all movements), and
+// only while
+//   - the Go scheduler is calm: in the last sample (runtime/metrics /sched/latencies, at most every lendSample), fewer than
+//     lendBusyShare of the goroutines that became runnable waited lendLatency or more for a processor. S3 requests that need
+//     the cores make that share grow, and then no more workers are lent until it falls; lent workers end with their block;
+//   - memory allows it: the live heap and the loans, at lendCost per worker of the codec, stay below half of the budget.
+// What is coded does not depend on who coded it: blocks are emitted in their order (archiveOrdered), so the file is the same
+// byte for byte with one worker or many. A movement started offline, or with workers named, does not borrow.
+// =============================================================================
+
+// Variables for tests.
+var (
+	lendSample    = 50 * time.Millisecond // the scheduler is sampled at most this often
+	lendLatency   = time.Millisecond      // a goroutine that waited this long for a processor was held up
+	lendBusyShare = 0.02                  // of those that became runnable in a sample; more: lend nothing
+	lendRetry     = 100 * time.Millisecond
+	lendQuiet     = 100 * time.Millisecond // since the last S3 request began
+	lendKeep      = 0                      // cores no loan takes
+)
+
+// lendCost is what a lent worker may hold: the block, its dictionary, the coder's tables, chunks read for it.
+func lendCost(codec uint8) int64 {
+	if codec == archLZMA {
+		return 96 << 20
+	}
+	return 24 << 20
+}
+
+// HostBudget is what discovery and stats say of the process.
+type HostBudget struct {
+	CPUs       int    `json:"cpus"`             // GOMAXPROCS
+	Memory     int64  `json:"memory_bytes"`     // the budget; 0: unknown
+	MemoryFrom string `json:"memory_from"`      // gomemlimit, cgroup, physical or unknown
+	Lendable   int    `json:"lendable_workers"` // at most lent at once
+	Lent       int    `json:"lent_workers"`     // lent now
+	Granted    uint64 `json:"lent_blocks"`      // blocks coded by lent workers since the start
+	Busy       uint64 `json:"declined_s3"`      // loans not made: S3 requests were served
+	Declined   uint64 `json:"declined_busy"`    // loans not made: the scheduler was busy
+	Short      uint64 `json:"declined_memory"`  // loans not made: memory
+}
+
+// hostMemory finds the memory budget of this process.
+func hostMemory() (int64, string) {
+	limit, from := int64(0), "unknown"
+	take := func(n int64, src string) {
+		if n > 0 && (limit == 0 || n < limit) {
+			limit, from = n, src
+		}
+	}
+	if v := debug.SetMemoryLimit(-1); v != math.MaxInt64 {
+		take(v, "gomemlimit")
+	}
+	take(cgroupMemory("/proc/self/cgroup", "/sys/fs/cgroup"), "cgroup")
+	if b, err := os.ReadFile("/proc/meminfo"); err == nil {
+		for line := range strings.Lines(string(b)) {
+			if f := strings.Fields(line); len(f) >= 2 && f[0] == "MemTotal:" {
+				if kb, err := strconv.ParseInt(f[1], 10, 64); err == nil {
+					take(kb<<10, "physical")
+				}
+			}
+		}
+	}
+	return limit, from
+}
+
+// cgroupMemory is the least memory limit of the groups of this process that sys shows: cgroup v2 memory.max of its group and of
+// each parent, or v1 memory.limit_in_bytes of its memory group (where the group is not shown, as in a container, the top's). 0: none.
+func cgroupMemory(self, sys string) int64 {
+	b, err := os.ReadFile(self)
+	if err != nil {
+		return 0
+	}
+	least := int64(0)
+	read := func(name string) {
+		x, err := os.ReadFile(name)
+		if err != nil {
+			return
+		}
+		s := strings.TrimSpace(string(x))
+		if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > 0 && n < 1<<60 && (least == 0 || n < least) {
+			least = n
+		}
+	}
+	for line := range strings.Lines(string(b)) {
+		f := strings.SplitN(strings.TrimSpace(line), ":", 3)
+		if len(f) != 3 || !strings.HasPrefix(f[2], "/") {
+			continue
+		}
+		switch {
+		case f[0] == "0" && f[1] == "":
+			for p := path.Clean(f[2]); ; p = path.Dir(p) {
+				read(filepath.Join(sys, p, "memory.max"))
+				if p == "/" {
+					break
+				}
+			}
+		case slices.Contains(strings.Split(f[1], ","), "memory"):
+			read(filepath.Join(sys, "memory", path.Clean(f[2]), "memory.limit_in_bytes"))
+			read(filepath.Join(sys, "memory", "memory.limit_in_bytes"))
+		}
+	}
+	return least
+}
+
+// coreLender lends workers to movements of a running store. The zero value is ready.
+type coreLender struct {
+	once     sync.Once
+	mu       sync.Mutex
+	cpus     int
+	mem      int64
+	from     string
+	lent     int
+	held     int64 // lendCost of what is lent
+	granted  uint64
+	declined uint64
+	short    uint64
+	sampled  time.Time
+	calm     bool
+	live     int64
+	prev     []uint64 // /sched/latencies counts of the last sample
+	samples  []metrics.Sample
+	busy     uint64 // loans not made: S3 requests
+
+	inflight atomic.Int64 // S3 requests
+	last     atomic.Int64 // when the last one began, unix nanoseconds
+}
+
+// s3 notes an S3 request until the function it returns is called.
+func (l *coreLender) s3() func() {
+	l.inflight.Add(1)
+	l.last.Store(time.Now().UnixNano())
+	return func() { l.inflight.Add(-1) }
+}
+
+func (l *coreLender) init() {
+	l.once.Do(func() {
+		l.cpus = runtime.GOMAXPROCS(0)
+		l.mem, l.from = hostMemory()
+		l.samples = []metrics.Sample{{Name: "/sched/latencies:seconds"}, {Name: "/gc/heap/live:bytes"}}
+	})
+}
+
+// most is how many workers may be lent at once.
+func (l *coreLender) most() int { return max(0, l.cpus-1-lendKeep) }
+
+// sample reads the scheduler, under mu.
+func (l *coreLender) sample(now time.Time) {
+	if now.Sub(l.sampled) < lendSample && l.prev != nil {
+		return
+	}
+	l.sampled = now
+	metrics.Read(l.samples)
+	if l.samples[1].Value.Kind() == metrics.KindUint64 {
+		l.live = int64(l.samples[1].Value.Uint64())
+	}
+	if l.samples[0].Value.Kind() != metrics.KindFloat64Histogram {
+		l.calm = true
+		return
+	}
+	h := l.samples[0].Value.Float64Histogram()
+	var all, late uint64
+	for i, c := range h.Counts {
+		if l.prev != nil && i < len(l.prev) {
+			c -= min(c, l.prev[i])
+		}
+		all += c
+		if h.Buckets[i] >= lendLatency.Seconds() {
+			late += c
+		}
+	}
+	l.calm = l.prev == nil || all == 0 || float64(late) < lendBusyShare*float64(all)
+	l.prev = append(l.prev[:0], h.Counts...)
+}
+
+// borrow lends one worker for the work of one block of codec, or says no. give returns it.
+func (l *coreLender) borrow(codec uint8) (give func(), ok bool) {
+	l.init()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.lent >= l.most() {
+		return nil, false
+	}
+	now := time.Now()
+	if l.inflight.Load() > 0 || now.UnixNano()-l.last.Load() < int64(lendQuiet) {
+		l.busy++
+		return nil, false
+	}
+	l.sample(now)
+	if !l.calm {
+		l.declined++
+		return nil, false
+	}
+	cost := lendCost(codec)
+	if l.mem > 0 && l.live+l.held+cost > l.mem/2 {
+		l.short++
+		return nil, false
+	}
+	l.lent, l.held = l.lent+1, l.held+cost
+	l.granted++
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			l.mu.Lock()
+			l.lent, l.held = l.lent-1, l.held-cost
+			l.mu.Unlock()
+		})
+	}, true
+}
+
+// lend is borrow as archiveOrdered takes it.
+func (l *coreLender) lend(codec uint8) func() (func(), bool) {
+	return func() (func(), bool) { return l.borrow(codec) }
+}
+
+func (l *coreLender) budget() HostBudget {
+	l.init()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return HostBudget{CPUs: l.cpus, Memory: l.mem, MemoryFrom: l.from, Lendable: l.most(), Lent: l.lent, Granted: l.granted, Busy: l.busy, Declined: l.declined, Short: l.short}
 }
 
 // =============================================================================
