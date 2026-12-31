@@ -316172,7 +316172,7 @@ type TableChange struct {
 
 	Ref           string            `json:"ref,omitempty"` // the branch whose files change (main)
 	Add           []TableAdd        `json:"add,omitempty"`
-	AddDeletes    []TableAddDelete  `json:"add_deletes,omitempty"` // files of row-level deletes (DF242)
+	AddDeletes    []TableAddDelete  `json:"add_deletes,omitempty"`  // files of row-level deletes (DF242)
 	Remove        []string          `json:"remove,omitempty"`       // paths of files
 	RemoveWhere   []TableTerm       `json:"remove_where,omitempty"` // all files whose every row matches; one that matches in part refuses the change
 	RemoveAll     bool              `json:"remove_all,omitempty"`
@@ -316412,6 +316412,8 @@ type tableEdit struct {
 	here map[string]bool  // data files that come
 	res  *TableCommit
 	as   *tableSnapshot // the snapshot has this number and summary
+
+	repos map[string]*tableFile // position delete files written for new addresses
 }
 
 func (e *tableEdit) at(rel string) string { return e.m.Location + "/" + rel }
@@ -317175,7 +317177,9 @@ func (s *Store) tableDelSources(ctx context.Context, x *TableChange, adds []Tabl
 		if a.cat && (info.rows != a.rows || info.size != a.size) {
 			return nil, iceErr("%s has %d rows and %d bytes, and its manifest says %d and %d", cmp.Or(src[i].from.Key, src[i].from.Path), info.rows, info.size, a.rows, a.size)
 		}
-		where := func(err error) error { return fmt.Errorf("%s: %w", cmp.Or(src[i].from.Key, src[i].from.Path, src[i].from.Volume), err) }
+		where := func(err error) error {
+			return fmt.Errorf("%s: %w", cmp.Or(src[i].from.Key, src[i].from.Path, src[i].from.Volume), err)
+		}
 		if content == 1 {
 			fp, ps := tableDelColumn(info, tableDelPath, "file_path"), tableDelColumn(info, tableDelPos, "pos")
 			if fp == nil || ps == nil || fp.typ == nil || fp.typ.kind != "string" || ps.typ == nil || ps.typ.kind != "long" || !fp.required || !ps.required {
@@ -317460,6 +317464,472 @@ func (e *tableEdit) dangling(work []*tableEditLeaf, removed []tableRemoved) (out
 		l.files = kept
 	}
 	return out, nil
+}
+
+// ---- Parquet columns, row by row (DF242) ---------------------------------------------------------
+//
+// Deletes are read row by row, and a row group that has deleted rows is written anew without them. pqFlat decodes a column chunk whose
+// column is not repeated: a definition level for each row, the values that are there in their PLAIN form (texts with their lengths, a
+// boolean as one byte). Encodings: plain, dictionary, RLE booleans, byte stream split and the three delta encodings; every codec that
+// selections read. pqFlatChunk writes one again, uncompressed and plain, in pages of about a MiB.
+
+type pqFlat struct {
+	spec repPQcolSpec
+	defs []uint8 // nil: every row has a value
+	vals repPQrecs
+	rows int
+}
+
+const pqFlatMax = 512 << 20 // values of one column chunk, decoded
+
+type pqReaderAt func(off, n int64) ([]byte, error)
+
+func (f pqReaderAt) ReadAt(p []byte, off int64) (int, error) {
+	b, err := f(off, int64(len(p)))
+	if err != nil {
+		return 0, err
+	}
+	return copy(p, b), nil
+}
+
+func pqDecodeFlat(r io.ReaderAt, f *repPQFile, c *repPQChunk) (*pqFlat, error) {
+	col := f.Columns[c.Col]
+	spec := repPQcolSpec{Phys: col.Phys, TypeLen: col.TypeLen, MaxDef: col.MaxDef, MaxRep: col.MaxRep}
+	if spec.MaxRep > 0 {
+		return nil, pqRefuse("column %s is repeated", strings.Join(col.Path, "."))
+	}
+	if c.FilePath != "" {
+		return nil, pqRefuse("a column chunk is in another file")
+	}
+	lim := repStructuredParquetLimits()
+	out := &pqFlat{spec: spec, vals: repPQnewRecs(spec)}
+	var dict *repPQdict
+	err := f.Pages(r, c, func(p *repPQPage, _ []byte) error {
+		if p.Type == repPQPageIndex {
+			return nil
+		}
+		payload, err := repPQReadPayload(r, p)
+		if err != nil {
+			return err
+		}
+		var levels, values []byte
+		switch p.Type {
+		case repPQPageDict:
+			body, err := pqPlain(int64(c.Codec), payload, int(p.Uncomp), nil)
+			if err != nil {
+				return err
+			}
+			rec, used, err := repPQdecodePlain(spec, body, int(p.NumValues), lim)
+			if err != nil || used != len(body) {
+				return cmpErr(err, errPQDamaged)
+			}
+			dict = repPQnewDict(rec)
+			return nil
+		case repPQPageDataV2:
+			lv := int64(p.RepLen) + int64(p.DefLen)
+			if p.RepLen != 0 || p.DefLen < 0 || lv > int64(len(payload)) {
+				return errPQDamaged
+			}
+			levels, values = payload[:lv], payload[lv:]
+			if p.IsComp {
+				if values, err = pqPlain(int64(c.Codec), values, int(int64(p.Uncomp)-lv), nil); err != nil {
+					return err
+				}
+			}
+		case repPQPageData:
+			body, err := pqPlain(int64(c.Codec), payload, int(p.Uncomp), nil)
+			if err != nil {
+				return err
+			}
+			if spec.MaxDef > 0 && p.DefEnc != repPQEncRLE {
+				return pqRefuse("definition levels in %s", repPQEncodingName(p.DefEnc))
+			}
+			if levels, values, err = repPQsplitV1(spec, body); err != nil {
+				return err
+			}
+		default:
+			return errPQDamaged
+		}
+		n := int(p.NumValues)
+		present := n
+		if spec.MaxDef > 0 {
+			hb := levels
+			if p.Type == repPQPageData {
+				hb = levels[4:]
+			}
+			dv, _, _, _, err := repPQhybridDecode(hb, bits.Len(uint(spec.MaxDef)), n)
+			if err != nil {
+				return err
+			}
+			present = 0
+			for _, v := range dv {
+				if int(v) > spec.MaxDef {
+					return errPQDamaged
+				}
+				if out.defs = append(out.defs, uint8(v)); int(v) == spec.MaxDef {
+					present++
+				}
+			}
+		}
+		out.rows += n
+		before := out.vals.n
+		switch {
+		case p.Enc == repPQEncDeltaBin && (spec.Phys == repPQTInt32 || spec.Phys == repPQTInt64):
+			if _, err := pqDeltas(values, present, spec.Phys == repPQTInt32, func(x int64) error {
+				var b [8]byte
+				binary.LittleEndian.PutUint64(b[:], uint64(x))
+				out.vals.add(b[:spec.width()])
+				return nil
+			}); err != nil {
+				return err
+			}
+		case p.Enc == repPQEncDeltaBA && (spec.Phys == repPQTByteArr || spec.Phys == repPQTFixedLen):
+			if err := pqDeltaTexts(values, present, true, func(x []byte) error {
+				if spec.Phys == repPQTFixedLen {
+					if len(x) != spec.TypeLen {
+						return errPQDamaged
+					}
+					out.vals.add(x)
+					return nil
+				}
+				out.vals.add(append(binary.LittleEndian.AppendUint32(nil, uint32(len(x))), x...))
+				return nil
+			}); err != nil {
+				return err
+			}
+		default:
+			if !repPQencodingSupported(spec, p.Enc) {
+				return pqRefuse("values in %s", repPQEncodingName(p.Enc))
+			}
+			q := *p
+			q.Type, q.NumValues = repPQPageData, int32(present) // the levels are taken already
+			pc, _, err := repPQdecodePage(&q, repPQcolSpec{Phys: spec.Phys, TypeLen: spec.TypeLen}, dict, nil, values, lim)
+			if err == nil && pc.vals.n != present {
+				err = errPQDamaged
+			}
+			if err != nil {
+				return err
+			}
+			for i := range pc.vals.n {
+				out.vals.add(pc.vals.at(i))
+			}
+		}
+		if out.vals.n-before != present || len(out.vals.buf) > pqFlatMax {
+			return pqRefuse("a column chunk of more than %d bytes, or damaged", pqFlatMax)
+		}
+		return nil
+	})
+	if err == nil && int64(out.rows) != c.NumValues {
+		err = errPQDamaged
+	}
+	return out, err
+}
+
+// value returns the value of a row, nil if it is null; at is the place of the row's value among those there.
+func (c *pqFlat) value(row int, at *int) []byte {
+	if c.defs != nil && int(c.defs[row]) != c.spec.MaxDef {
+		return nil
+	}
+	v := c.vals.at(*at)
+	*at++
+	return v
+}
+
+// pqFlatChunk writes the rows of c that keep says, as a column chunk of its own: pages, and the chunk's metadata after the old one, whose offsets
+// are of the chunk's beginning.
+func pqFlatChunk(c *pqFlat, keep func(row int) bool, md *tcFields) ([]byte, *tcFields, error) {
+	var out []byte
+	bw := bits.Len(uint(c.spec.MaxDef))
+	var defs []uint8
+	var vals []byte
+	rows, plain, at := 0, int64(0), 0
+	flush := func() {
+		if rows == 0 {
+			return
+		}
+		var body []byte
+		if c.spec.MaxDef > 0 {
+			var lv []byte
+			for i := 0; i < len(defs); {
+				j := i
+				for j < len(defs) && defs[j] == defs[i] {
+					j++
+				}
+				lv = binary.AppendUvarint(lv, uint64(j-i)<<1)
+				for k := 0; k < (bw+7)/8; k++ {
+					lv = append(lv, byte(uint(defs[i])>>(8*k)))
+				}
+				i = j
+			}
+			body = append(binary.LittleEndian.AppendUint32(body, uint32(len(lv))), lv...)
+		}
+		body = append(body, vals...)
+		h := &tcFields{}
+		dh := &tcFields{}
+		dh.set(1, tcI32, int64(rows))
+		dh.set(2, tcI32, int64(repPQEncPlain))
+		dh.set(3, tcI32, int64(repPQEncRLE))
+		dh.set(4, tcI32, int64(repPQEncRLE))
+		h.set(1, tcI32, int64(repPQPageData))
+		h.set(2, tcI32, int64(len(body)))
+		h.set(3, tcI32, int64(len(body)))
+		h.set(5, tcStruct, dh)
+		head := tcAppendFields(nil, h)
+		out = append(append(out, head...), body...)
+		plain += int64(len(head) + len(body))
+		rows, defs, vals = 0, defs[:0], vals[:0]
+	}
+	bools := 0
+	for row := 0; row < c.rows; row++ {
+		v := c.value(row, &at)
+		if !keep(row) {
+			continue
+		}
+		if c.spec.MaxDef > 0 {
+			d := uint8(c.spec.MaxDef)
+			if v == nil {
+				d = c.defs[row]
+			}
+			defs = append(defs, d)
+		}
+		if v != nil {
+			if c.spec.Phys == repPQTBoolean { // PLAIN booleans are bits
+				if bools%8 == 0 {
+					vals = append(vals, 0)
+				}
+				vals[len(vals)-1] |= (v[0] & 1) << (bools % 8)
+				bools++
+			} else {
+				vals = append(vals, v...)
+			}
+		}
+		if rows++; len(vals) >= 1<<20 && c.spec.Phys != repPQTBoolean || rows >= 1<<20 {
+			flush()
+			bools = 0
+		}
+	}
+	flush()
+	m := &tcFields{}
+	for _, x := range *md {
+		switch x.id {
+		case 1, 3: // type, path in the schema
+			m.set(x.id, x.t, x.v)
+		}
+	}
+	n := int64(0)
+	for row := 0; row < c.rows; row++ {
+		if keep(row) {
+			n++
+		}
+	}
+	m.set(2, tcListType, &tcList{t: tcI32, items: []any{int64(repPQEncPlain), int64(repPQEncRLE)}})
+	m.set(4, tcI32, int64(repPQCodecNone))
+	m.set(5, tcI64, n)
+	m.set(6, tcI64, plain)
+	m.set(7, tcI64, int64(len(out)))
+	m.set(9, tcI64, int64(0))
+	return out, m, nil
+}
+
+// ---- files of position deletes ----------------------------------------------------------------------------
+
+type tablePosition struct {
+	path string
+	pos  int64
+}
+
+// tableReadPositions reads a position delete file: its rows, in its order. of keeps those of some data files only (nil: all).
+func tableReadPositions(r io.ReaderAt, size int64, of func(path string) bool) ([]tablePosition, error) {
+	f, err := repPQOpen(r, size, repStructuredParquetLimits())
+	if err != nil {
+		return nil, err
+	}
+	fp, ps := -1, -1
+	for i, c := range f.Columns {
+		if len(c.Path) == 1 && c.Path[0] == "file_path" && c.Phys == repPQTByteArr {
+			fp = i
+		}
+		if len(c.Path) == 1 && c.Path[0] == "pos" && c.Phys == repPQTInt64 {
+			ps = i
+		}
+	}
+	if fp < 0 || ps < 0 {
+		return nil, tableErr("a position delete file has the columns file_path and pos")
+	}
+	var out []tablePosition
+	for g := range f.RowGroups {
+		var cols [2]*pqFlat
+		for k, i := range []int{fp, ps} {
+			if cols[k], err = pqDecodeFlat(r, f, &f.RowGroups[g].Chunks[i]); err != nil {
+				return nil, err
+			}
+			if cols[k].defs != nil && slices.ContainsFunc(cols[k].defs, func(d uint8) bool { return int(d) != cols[k].spec.MaxDef }) {
+				return nil, tableErr("a position delete file with nulls")
+			}
+		}
+		if cols[0].rows != cols[1].rows {
+			return nil, errPQDamaged
+		}
+		last, keep := "", false
+		for i := range cols[0].rows {
+			b := cols[0].vals.at(i)[4:]
+			if string(b) != last || i == 0 {
+				last = string(b)
+				keep = of == nil || of(last)
+			}
+			if keep {
+				out = append(out, tablePosition{last, int64(binary.LittleEndian.Uint64(cols[1].vals.at(i)))})
+			}
+		}
+	}
+	return out, nil
+}
+
+// tableWritePositions writes a position delete file of Iceberg's form: rows ordered by file_path, then pos; names by a dictionary.
+func tableWritePositions(l []tablePosition) []byte {
+	slices.SortFunc(l, func(a, b tablePosition) int {
+		return cmp.Or(strings.Compare(a.path, b.path), cmp.Compare(a.pos, b.pos))
+	})
+	l = slices.CompactFunc(l, func(a, b tablePosition) bool { return a == b })
+	out := []byte("PAR1")
+	var groups []any
+	const rowsPer = 1 << 20
+	elem := func(name string, typ, conv, id int64, required bool) *tcFields {
+		f := &tcFields{}
+		f.set(1, tcI32, typ)
+		f.set(3, tcI32, map[bool]int64{true: 0, false: 1}[required])
+		f.set(4, tcBinary, []byte(name))
+		if conv >= 0 {
+			f.set(6, tcI32, conv)
+		}
+		f.set(9, tcI32, id)
+		return f
+	}
+	for start := 0; start < len(l) || start == 0 && len(groups) == 0; start += rowsPer {
+		part := l[start:min(len(l), start+rowsPer)]
+		var dict []string
+		var ix []uint32
+		for i, p := range part {
+			if i == 0 || p.path != part[i-1].path {
+				dict = append(dict, p.path)
+			}
+			ix = append(ix, uint32(len(dict)-1))
+		}
+		page := func(typ int64, n int, body []byte, enc int64) []byte {
+			h := &tcFields{}
+			h.set(1, tcI32, typ)
+			h.set(2, tcI32, int64(len(body)))
+			h.set(3, tcI32, int64(len(body)))
+			x := &tcFields{}
+			x.set(1, tcI32, int64(n))
+			x.set(2, tcI32, enc)
+			if typ == repPQPageDict {
+				h.set(7, tcStruct, x)
+			} else {
+				x.set(3, tcI32, int64(repPQEncRLE))
+				x.set(4, tcI32, int64(repPQEncRLE))
+				h.set(5, tcStruct, x)
+			}
+			return append(tcAppendFields(nil, h), body...)
+		}
+		var chunks []any
+		rowStart := int64(len(out))
+		for k := range 2 {
+			at := int64(len(out))
+			var b, dictPage []byte
+			md := &tcFields{}
+			if k == 0 {
+				var d []byte
+				for _, s := range dict {
+					d = append(binary.LittleEndian.AppendUint32(d, uint32(len(s))), s...)
+				}
+				dictPage = page(repPQPageDict, len(dict), d, repPQEncPlain)
+				w := bits.Len(uint(len(dict) - 1))
+				v := []byte{byte(w)}
+				for i := 0; i < len(ix); {
+					j := i
+					for j < len(ix) && ix[j] == ix[i] {
+						j++
+					}
+					v = binary.AppendUvarint(v, uint64(j-i)<<1)
+					for q := 0; q < (w+7)/8; q++ {
+						v = append(v, byte(ix[i]>>(8*q)))
+					}
+					i = j
+				}
+				b = append(dictPage, page(repPQPageData, len(part), v, repPQEncRLEDict)...)
+				md.set(1, tcI32, int64(repPQTByteArr))
+				md.set(2, tcListType, &tcList{t: tcI32, items: []any{int64(repPQEncPlain), int64(repPQEncRLE), int64(repPQEncRLEDict)}})
+				md.set(3, tcListType, &tcList{t: tcBinary, items: []any{[]byte("file_path")}})
+				md.set(11, tcI64, at)
+				md.set(9, tcI64, at+int64(len(dictPage)))
+			} else {
+				var v []byte
+				for _, p := range part {
+					v = binary.LittleEndian.AppendUint64(v, uint64(p.pos))
+				}
+				b = page(repPQPageData, len(part), v, repPQEncPlain)
+				md.set(1, tcI32, int64(repPQTInt64))
+				md.set(2, tcListType, &tcList{t: tcI32, items: []any{int64(repPQEncPlain), int64(repPQEncRLE)}})
+				md.set(3, tcListType, &tcList{t: tcBinary, items: []any{[]byte("pos")}})
+				md.set(9, tcI64, at)
+			}
+			md.set(4, tcI32, int64(repPQCodecNone))
+			md.set(5, tcI64, int64(len(part)))
+			md.set(6, tcI64, int64(len(b)))
+			md.set(7, tcI64, int64(len(b)))
+			if len(part) > 0 { // bounds, as Iceberg reads them
+				st := &tcFields{}
+				if k == 0 {
+					st.set(5, tcBinary, []byte(part[len(part)-1].path))
+					st.set(6, tcBinary, []byte(part[0].path))
+				} else {
+					lo, hi := part[0].pos, part[0].pos
+					for _, p := range part {
+						lo, hi = min(lo, p.pos), max(hi, p.pos)
+					}
+					st.set(5, tcBinary, binary.LittleEndian.AppendUint64(nil, uint64(hi)))
+					st.set(6, tcBinary, binary.LittleEndian.AppendUint64(nil, uint64(lo)))
+				}
+				st.set(3, tcI64, int64(0))
+				md.set(12, tcStruct, st)
+			}
+			out = append(out, b...)
+			cc := &tcFields{}
+			cc.set(2, tcI64, at)
+			cc.set(3, tcStruct, md)
+			chunks = append(chunks, cc)
+		}
+		g := &tcFields{}
+		g.set(1, tcListType, &tcList{t: tcStruct, items: chunks})
+		g.set(2, tcI64, int64(len(out))-rowStart)
+		g.set(3, tcI64, int64(len(part)))
+		g.set(5, tcI64, rowStart)
+		g.set(6, tcI64, int64(len(out))-rowStart)
+		groups = append(groups, g)
+		if len(l) == 0 {
+			break
+		}
+	}
+	root := &tcFields{}
+	root.set(4, tcBinary, []byte("table"))
+	root.set(5, tcI32, int64(2))
+	meta := &tcFields{}
+	meta.set(1, tcI32, int64(1))
+	meta.set(2, tcListType, &tcList{t: tcStruct, items: []any{root, elem("file_path", repPQTByteArr, 0, tableDelPath, true), elem("pos", repPQTInt64, -1, tableDelPos, true)}})
+	meta.set(3, tcI64, int64(len(l)))
+	meta.set(4, tcListType, &tcList{t: tcStruct, items: groups})
+	kv := &tcFields{}
+	kv.set(1, tcBinary, []byte("iceberg.schema"))
+	kv.set(2, tcBinary, []byte(`{"type":"struct","schema-id":0,"fields":[{"id":2147483546,"name":"file_path","required":true,"type":"string"},{"id":2147483545,"name":"pos","required":true,"type":"long"}]}`))
+	meta.set(5, tcListType, &tcList{t: tcStruct, items: []any{kv}})
+	meta.set(6, tcBinary, []byte("zeros3"))
+	order := &tcFields{}
+	order.set(1, tcStruct, &tcFields{}) // the order of the type, so that readers believe min and max
+	meta.set(7, tcListType, &tcList{t: tcStruct, items: []any{order, order}})
+	js := tcAppendFields(nil, meta)
+	out = append(out, js...)
+	return append(binary.LittleEndian.AppendUint32(out, uint32(len(js))), "PAR1"...)
 }
 
 // merge adds what files have and the schema has not.
@@ -318494,19 +318964,25 @@ func (e *tableEdit) rebase(old *tableMetadata, from *tableView, place func(f *ta
 	}
 	done, n := map[string]*tableManifest{}, 0
 	stem := fmt.Sprintf("%sr%x", tableMeta, tableRandomID()&0xffffffffff)
+	moved := map[string]string{} // data files: old address, new one
 	for i, s := range m.Snapshots {
 		rows, err := from.manifests(s)
 		if err != nil {
 			return err
 		}
-		for j := range rows {
+		order := make([]int, len(rows)) // data files first: position deletes name them under their new addresses (DF242)
+		for j := range order {
+			order[j] = j
+		}
+		slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(rows[a].content, rows[b].content) })
+		for _, j := range order {
 			r := &rows[j]
 			if d := done[r.path]; d != nil {
 				*r = *d
 				continue
 			}
-			if r.content != 0 {
-				return tableErr("snapshot %d has delete files, which are not known here", s.ID)
+			if r.content != 0 && r.content != 1 {
+				return fmt.Errorf("%w: a manifest of content %d", errTableFile, r.content)
 			}
 			spec := old.spec(r.spec)
 			leaf, err := from.leaf(r)
@@ -318520,11 +318996,18 @@ func (e *tableEdit) rebase(old *tableMetadata, from *tableView, place func(f *ta
 			files := slices.Clone(leaf.files)
 			for k := range files {
 				f := &files[k]
+				was := f.path
 				rel, rerr := from.rel(f.path)
 				if rel, err = place(f, rel, rerr == nil); err != nil {
 					return err
 				}
-				f.path = e.at(rel)
+				if f.path = e.at(rel); f.content == 0 {
+					moved[was] = f.path
+				} else if f.content == 1 && f.status != tableDeleted {
+					if err := e.reposition(from, was, rel, f, moved); err != nil {
+						return fmt.Errorf("%s: %w", was, err)
+					}
+				}
 			}
 			was := r.path
 			b := tableEncodeLeaf(files, m.schema(m.CurrentSchema), spec, types)
@@ -318558,6 +319041,55 @@ func (e *tableEdit) rebase(old *tableMetadata, from *tableView, place func(f *ta
 			}
 		}
 	}
+	return nil
+}
+
+// reposition writes a position delete file again for the new addresses of its data files, once for each path.
+func (e *tableEdit) reposition(from *tableView, at, rel string, f *tableFile, moved map[string]string) error {
+	if e.repos == nil {
+		e.repos = map[string]*tableFile{}
+	}
+	if d := e.repos[rel]; d != nil {
+		f.rows, f.size, f.ref, f.lower, f.upper = d.rows, d.size, d.ref, d.lower, d.upper
+		return nil
+	}
+	b, err := from.file(at)
+	if err != nil {
+		return err
+	}
+	if int64(len(b)) > tableMaxDelete {
+		return tableErr("a position delete file of %d bytes; at most %d are read", len(b), tableMaxDelete)
+	}
+	l, err := tableReadPositions(bytes.NewReader(b), int64(len(b)), nil)
+	if err != nil {
+		return err
+	}
+	same := true
+	for i := range l {
+		if to := moved[l[i].path]; to != "" { // one that is not there any more stays as it was, of no file
+			same = same && to == l[i].path
+			l[i].path = to
+		}
+	}
+	if !same {
+		b = tableWritePositions(l) // which orders and leaves out repeats: l too
+		l = slices.CompactFunc(l, func(a, b tablePosition) bool { return a == b })
+		e.data = append(e.data, FileTreeOp{Op: "put", Path: rel, Data: b})
+		e.here[rel], e.dirs[path.Dir(rel)] = true, true
+		f.rows, f.size = int64(len(l)), int64(len(b))
+	}
+	f.ref, f.lower, f.upper = "", nil, nil
+	if len(l) > 0 {
+		lo, hi := l[0].path, l[0].path
+		for _, p := range l {
+			lo, hi = min(lo, p.path), max(hi, p.path)
+		}
+		if lo == hi {
+			f.ref = lo
+		}
+		f.lower, f.upper = []iceBound{{tableDelPath, []byte(lo)}}, []iceBound{{tableDelPath, []byte(hi)}}
+	}
+	e.repos[rel] = f
 	return nil
 }
 
@@ -318952,10 +319484,10 @@ type TablePlanStats struct {
 	ManifestsRead int   `json:"manifests_read"`
 	DeleteFiles   int   `json:"delete_files,omitempty"` // that apply to the files returned
 	Deleted       int64 `json:"deletes,omitempty"`      // their rows: positions, or values
-	Files         int   `json:"files"`        // of the state
-	FilesLooked   int   `json:"files_looked"` // entries of the manifests read
-	Records       int64 `json:"records"`      // in the files returned
-	Bytes         int64 `json:"bytes"`        // ... their size
+	Files         int   `json:"files"`                  // of the state
+	FilesLooked   int   `json:"files_looked"`           // entries of the manifests read
+	Records       int64 `json:"records"`                // in the files returned
+	Bytes         int64 `json:"bytes"`                  // ... their size
 	MetadataFiles int64 `json:"metadata_files"`
 	MetadataBytes int64 `json:"metadata_bytes"`
 }
@@ -319433,8 +319965,7 @@ func (s *Store) TableCheck(id string, gen uint64, deep bool) (*TableCheck, error
 			k := tableDeleteKey(d.spec, d.f.part)
 			for _, p := range paths {
 				switch at, ok := where[p]; {
-				case !ok:
-					bad("snapshot %d: delete file %s names %s, which is no data file of it", sn.ID, d.rel, p)
+				case !ok: // a file that went: the deletes of it apply to nothing (Iceberg leaves them, as after a rewrite)
 				case at != k:
 					bad("snapshot %d: delete file %s names %s, which is in another partition", sn.ID, d.rel, p)
 				}
