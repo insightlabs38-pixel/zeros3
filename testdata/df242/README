@@ -1,0 +1,5 @@
+Parquet files of other writers, from Apache parquet-testing (https://github.com/apache/parquet-testing, data/, Apache License 2.0, LICENSE.txt), unchanged:
+byte_stream_split.zstd.parquet, datapage_v2.snappy.parquet, delta_binary_packed.parquet, delta_byte_array.parquet, delta_length_byte_array.parquet.
+expect.json has, per file, column and row group, the rows and a digest of the values as pyarrow 27.0.0 reads them (testing-harnesses/deep-frontier/DF242/code/expect.py, digest as
+df242Digest computes it). TestDF242Columns decodes each column chunk and compares; FuzzDF242Flat starts from some of them. SHA-256 in
+testing-harnesses/deep-frontier/DF242/raw/data.txt.

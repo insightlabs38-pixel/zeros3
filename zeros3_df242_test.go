@@ -6,13 +6,13 @@ import (
 	"bytes"
 	"cmp"
 	"context"
-	"errors"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -157,7 +157,9 @@ func TestDF242Positions(t *testing.T) {
 	b := tableWritePositions(slices.Clone(l))
 	got := must2(tableReadPositions(bytes.NewReader(b), int64(len(b)), nil))
 	want := slices.Clone(l)
-	slices.SortFunc(want, func(a, b tablePosition) int { return cmp.Or(strings.Compare(a.path, b.path), cmp.Compare(a.pos, b.pos)) })
+	slices.SortFunc(want, func(a, b tablePosition) int {
+		return cmp.Or(strings.Compare(a.path, b.path), cmp.Compare(a.pos, b.pos))
+	})
 	want = slices.Compact(want)
 	if !slices.Equal(got, want) {
 		t.Fatalf("%d of %d", len(got), len(want))
@@ -183,7 +185,9 @@ type df242Rows struct {
 	nullEvery int64
 }
 
-func (d df242Rows) v(id int64) (int32, bool) { return int32(id % 97), d.nullEvery == 0 || id%d.nullEvery != 0 }
+func (d df242Rows) v(id int64) (int32, bool) {
+	return int32(id % 97), d.nullEvery == 0 || id%d.nullEvery != 0
+}
 
 // bytes writes the file: real pages, as pqFlatChunk writes them, and field numbers 1 to 3.
 func (d df242Rows) bytes() []byte {
@@ -415,7 +419,7 @@ func TestDF242Deletes(t *testing.T) {
 		t.Fatal(err)
 	}
 	rel, _ := strings.CutPrefix(addr["c"], tableLocation(id)+"/")
-	if err := try(TableChange{Table: id, Remove: []string{rel}, AddDeletes: []TableAddDelete{pos("p2", tablePosition{addr["c"], 1})}}); !isConflict(err) {
+	if err := try(TableChange{Table: id, Remove: []string{rel}, AddDeletes: []TableAddDelete{pos("p2", tablePosition{addr["c"], 1})}}); !isConflict(err) || !strings.Contains(err.Error(), "which the change removes") {
 		t.Fatal(err)
 	}
 	// Positions of a, two files of them; values of b (v, nulls among them), and of all (id, an unpartitioned specification is global).
@@ -510,6 +514,58 @@ func TestDF242Deletes(t *testing.T) {
 	}
 	if ck := must2(s.TableCheck(id, 0, true)); len(ck.Problems)+len(ck.Unused) > 0 {
 		t.Fatalf("%+v", ck)
+	}
+}
+
+// TestDF242Rules: which delete files a scan plans for a data file, by sequence number, partition, referenced file and the bounds of file_path.
+func TestDF242Rules(t *testing.T) {
+	pa, pb := [][]byte{[]byte("a")}, [][]byte{[]byte("b")}
+	data := func(path string, seq int64, part [][]byte) *tableFile {
+		return &tableFile{path: path, seq: seq, part: part}
+	}
+	pos := func(name string, seq int64, part [][]byte, ref string, paths ...string) *tableFile {
+		f := &tableFile{path: name, content: 1, seq: seq, part: part, ref: ref}
+		if len(paths) > 0 {
+			f.lower, f.upper = []iceBound{{tableDelPath, []byte(paths[0])}}, []iceBound{{tableDelPath, []byte(paths[len(paths)-1])}}
+		}
+		return f
+	}
+	eq := func(name string, seq int64, part [][]byte) *tableFile {
+		return &tableFile{path: name, content: 2, seq: seq, part: part, eq: []int{1}}
+	}
+	ix := &tableDeleteIndex{pos: map[string][]*tableFile{}, eq: map[string][]*tableFile{}}
+	for _, f := range []*tableFile{
+		pos("ref", 5, pa, "d/a2"),                  // names d/a2 only; no bounds, as some writers leave them out
+		pos("wide", 5, pa, "", "d/a1", "d/a3"),     // d/a1 to d/a3
+		pos("bounded", 5, pa, "", "d/a4", "d/a4x"), // d/a4 to d/a4x
+		pos("other", 5, pb, "", "d/a1", "d/a9"),    // of another partition
+	} {
+		k := tableDeleteKey(0, f.part)
+		ix.pos[k] = append(ix.pos[k], f)
+	}
+	ix.eq[tableDeleteKey(0, pa)] = []*tableFile{eq("eq5", 5, pa)}
+	ix.global = []*tableFile{eq("all7", 7, nil)}
+	for _, c := range []struct {
+		d    *tableFile
+		want string
+	}{
+		{data("d/a1", 4, pa), "wide eq5 all7"},
+		{data("d/a2", 5, pa), "ref wide all7"}, // the same sequence number: positions, not values
+		{data("d/a2", 6, pa), "all7"},          // a later file: neither
+		{data("d/a3", 7, pa), ""},
+		{data("d/a4", 1, pa), "bounded eq5 all7"},
+		{data("d/a4x5", 1, pa), "bounded eq5 all7"}, // a cut upper bound holds what begins with it
+		{data("d/a5", 1, pa), "eq5 all7"},
+		{data("d/a0", 1, pa), "eq5 all7"},
+		{data("d/a2", 1, pb), "other all7"},
+	} {
+		var got []string
+		for _, g := range ix.apply(0, c.d) {
+			got = append(got, g.path)
+		}
+		if strings.Join(got, " ") != c.want {
+			t.Errorf("%s at %d in %s: %q, want %q", c.d.path, c.d.seq, c.d.part[0], got, c.want)
+		}
 	}
 }
 
@@ -659,7 +715,9 @@ func TestDF242Catalog(t *testing.T) {
 		}
 		return M{"action": "add-snapshot", "snapshot": x}
 	}
-	ref := func(snap int64) M { return M{"action": "set-snapshot-ref", "ref-name": "main", "type": "branch", "snapshot-id": snap} }
+	ref := func(snap int64) M {
+		return M{"action": "set-snapshot-ref", "ref-name": "main", "type": "branch", "snapshot-id": snap}
+	}
 	a, b := file(0), file(1)
 	call("POST", "wh/namespaces/n/tables/u", M{"requirements": []M{{"type": "assert-create"}}, "updates": []M{{"action": "assign-uuid", "uuid": id}, {"action": "upgrade-format-version", "format-version": 2},
 		{"action": "add-schema", "schema": schema}, {"action": "set-current-schema", "schema-id": -1}, {"action": "add-spec", "spec": create["partition-spec"]}, {"action": "set-default-spec", "spec-id": -1},
@@ -783,4 +841,53 @@ func TestDF242Signing(t *testing.T) {
 			t.Errorf("%+v: %d", c, got)
 		}
 	}
+}
+
+// FuzzDF242Flat gives arbitrary bytes to the readers of deletes: as a Parquet file whose columns are decoded row by row and written
+// again, and as a position delete file. Each refuses or reads; what it reads it writes again as the same rows, and nothing panics.
+func FuzzDF242Flat(f *testing.F) {
+	for _, name := range []string{"datapage_v2.snappy.parquet", "delta_binary_packed.parquet", "delta_byte_array.parquet"} {
+		if b, err := os.ReadFile(filepath.Join("testdata/df242", name)); err == nil && len(b) < 1<<16 {
+			f.Add(b)
+		}
+	}
+	f.Add(tableWritePositions([]tablePosition{{"s3://b/data/a.parquet", 3}, {"s3://b/data/a.parquet", 9}, {"s3://b/data/c.parquet", 0}}))
+	f.Add(tableWritePositions(nil))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		r := bytes.NewReader(b)
+		if p, err := tableReadPositions(r, int64(len(b)), nil); err == nil {
+			again := tableWritePositions(slices.Clone(p))
+			q, err := tableReadPositions(bytes.NewReader(again), int64(len(again)), nil)
+			want := slices.Clone(p)
+			slices.SortFunc(want, func(a, b tablePosition) int {
+				return cmp.Or(strings.Compare(a.path, b.path), cmp.Compare(a.pos, b.pos))
+			})
+			if err != nil || !slices.Equal(q, slices.Compact(want)) {
+				t.Fatalf("positions written again: %v", err)
+			}
+		}
+		pf, err := repPQOpen(r, int64(len(b)), repStructuredParquetLimits())
+		if err != nil {
+			return
+		}
+		for g := range pf.RowGroups {
+			for i := range pf.RowGroups[g].Chunks {
+				x, err := pqDecodeFlat(r, pf, &pf.RowGroups[g].Chunks[i])
+				if err != nil {
+					continue
+				}
+				at := 0
+				for row := range x.rows {
+					x.value(row, &at)
+				}
+				md, _ := tcGet[*tcFields](pf.metaChunk(g, i), 3)
+				if md == nil {
+					continue
+				}
+				if _, _, err := pqFlatChunk(x, func(row int) bool { return row%2 == 0 }, md); err != nil {
+					continue
+				}
+			}
+		}
+	})
 }

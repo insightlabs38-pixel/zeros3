@@ -1115,7 +1115,7 @@ its state. Paths are below `/_zeros3/v1/table/`; they are served below an owner'
 | `GET list` | `tables`: ID, name, generation, metadata address, records, files, bytes |
 | `GET show?table=&generation=` | the same with schema, partition fields, properties, branches and tags, snapshots |
 | `GET metadata?table=&generation=` | Iceberg's metadata file as it is |
-| `GET files?table=&generation=&snapshot=&ref=&as_of=&where=&stats=1` | the data files of one state, and what the plan cost |
+| `GET files?table=&generation=&snapshot=&ref=&as_of=&where=&stats=1` | the data files of one state with their `deletes`, and what the plan cost |
 | `GET check?table=&generation=&deep=1` | problems, and files that nothing names; `deep` reads the footers |
 | `POST fork?table=&generation=` | a table of its own with the same snapshots and files |
 | `POST commit` | one change; the body is a `TableChange` |
@@ -1127,6 +1127,7 @@ its state. Paths are below `/_zeros3/v1/table/`; they are served below an owner'
  "properties": {"zeros3.name": "sales.trips", "old": null},
  "remove_where": [{"column": "at", "op": ">=", "value": "2024-05-05T00:00:00Z"}, {"column": "at", "op": "<", "value": "2024-05-06T00:00:00Z"}],
  "add": [{"from": {"bucket": "in", "key": "a.parquet"}}, {"from": {"bucket": "in", "prefix": "day=5/"}}],
+ "add_deletes": [{"from": {"bucket": "in", "key": "pos.parquet"}}, {"from": {"bucket": "in", "key": "eq.parquet"}, "equality": ["id"], "partition": {"at_day": "2024-05-05"}}],
  "refs": [{"name": "before-load", "type": "tag", "snapshot": 812}], "expire": {"keep": 5}, "keep_generations": 1}
 ```
 
@@ -1136,6 +1137,9 @@ its state. Paths are below `/_zeros3/v1/table/`; they are served below an owner'
   (null for null); they must agree with the file, and one that the file does not prove needs `trust_partition`.
 - `remove` names files by their paths, `remove_all` takes all of the branch. `remove_where` takes files whose every row matches all terms, and refuses the change if one matches in part.
   With `same_rows` the files that come must have as many rows as those that go; the snapshot is a `replace`.
+- `add_deletes` adds delete files of format version 2 after the removals (DF242). Without `equality` a file has Iceberg's position deletes (`file_path`, `pos`, ordered), of data files of the branch or of `add`
+  in one partition, none that `remove` takes. With `equality` its columns are those, matched to the table's, and `partition` (and `spec_id`) gives its partition, all of whose fields are needed. `path` as in `add`.
+  The snapshot is an `overwrite`; the reply counts `delete_files_added`, `delete_files_removed` and `deletes_added`. Removing a data file removes the position delete files that name it alone.
 - `merge_schema` adds columns that files have, and widens. A name that differs from another one only in case is refused: rename that one, or say what is meant by `evolve`. `allow_unmapped` leaves what the table has no column or type for in the file; the reply lists it in `unmapped_columns`.
 - `create` takes `schema` (Iceberg's JSON) or the columns of the first file, all of which can then be null; or `import`: `{"metadata": "s3://B/K.metadata.json", "history": "all"|"current", "moved": {"hdfs://old/": "s3://B/"}}`.
 - `refs` makes, moves (`snapshot`, or `from` another one; `fast_forward`, `if_snapshot`) and removes branches and tags. Moving `main` to an older snapshot is a rollback.
@@ -1157,8 +1161,11 @@ of the store. Writers get a location below `s3://BUCKET/_tables/` and put files 
 - All requirements of the protocol for format version 2 are checked, while no other change can get in. A commit that lost answers 409 `CommitFailedException`, and clients repeat it.
 - A snapshot's files are found by comparing its manifests with those before. New ones must be Parquet below the writers' location; rows, sizes and partitions are compared with their footers.
   The table keeps its own manifests and the snapshot's number and summary.
-- Refused: snapshots with delete files (merge-on-read), statistics files, format versions other than 2, views, renames, namespaces of several levels, an owner's prefix.
-- Requests are signed as all others, with the service name `s3`. Only here a body of at most 4 MiB may leave out `x-amz-content-sha256`, whose value is then computed from the body.
+- Delete manifests (merge-on-read) of format version 2 are taken like data: each position delete file must name data files of the branch, or of the same commit, in the partition its manifest gives;
+  names below the writers' location are written anew in it. Each data file keeps the sequence number its writer gave. Snapshots that a commit expires keep their metadata until the next change.
+- Refused: deletion vectors (version 3), statistics files, format versions other than 2, views, renames, namespaces of several levels (404 for a metadata table such as `t.files`), an owner's prefix.
+- Requests are signed as all others, with the service name `s3`. Only here a body of at most 4 MiB may leave out `x-amz-content-sha256`, whose value is then computed from the body; it may also be the
+  SHA-256 in base64, as Iceberg's Java signer sends it, and a path with `%` may be signed encoded twice.
 
 ## Array endpoints
 
@@ -1609,7 +1616,7 @@ is open. `GET ?series=UUID[&generation=N]` returns a record, with `verify=1` the
 - `GET /_zeros3/v1/view/extents?view=ID&path=P[&offset=N]` returns `size` and up to 4096 `extents`, `[offset, length]`, of a volume or sparse file; the rest reads as zeros. `next` is where to go on.
 - **Selections** (views 2). `"select": {"MEMBER": {"columns": ["a"], "where": "a > 5", "statistics": false}}` in the request has a member show its Parquet files by columns and row groups
   ([operations](./OPERATIONS.md#selections-only-the-row-groups-that-matter) has the conditions). The member's record repeats it as `select`, and `selected` counts files, row groups, rows and bytes, before and after; `digest` is of the
-  names, sizes and ETags that are shown. The cut depends on `select`. With `from` or `capture` members are named as they are there; one that has a selection takes no other. The ETag of a file is of its content's description, `HEX-1`;
+  names, sizes and ETags that are shown; for a table it counts `rows_deleted`, `row_groups_deleted` and `row_groups_rewritten` too. The cut depends on `select`. With `from` or `capture` members are named as they are there; one that has a selection takes no other. The ETag of a file is of its content's description, `HEX-1`;
   one whose columns and row groups are all kept is the source with its ETag.
 - `GET /_zeros3/v1/view/plan?view=ID&member=NAME[&after=PATH]` returns up to 1000 `files` in order of path, and `next`: `path`, `size` and `etag` of the source, `state` (`rows`; `empty`: its schema only; `omitted`; `unread`: Parquet that is
   shown whole; `other`), `row_groups` of the source, `keep`, their numbers from 0, `rows`, `rows_kept`, `shown_size` and `shown_etag`. A reader that can take row groups by number needs nothing else from the view.

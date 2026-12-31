@@ -226096,6 +226096,7 @@ func parseRowGroups(s string) (out []int, err error) {
 //   - Facts are derived: a store without them has lost nothing, and makes them again. They are bounded, and no root.
 //   - Files are not written. A file of a selection is the ranges of its source and a new footer (pqProject), made when it is read.
 //     It has an ETag of its own and stays the same for the life of the view, also over a restart, or cannot be read any more.
+//     The exception is a table of this store with row-level deletes (DF242): a row group that has deleted rows is written anew without them.
 //   - Files that are not Parquet, are encrypted or cannot be understood are shown as they are.
 //
 // Conditions. AND, OR and parentheses over: COLUMN = != <> < <= > >= LITERAL, [NOT] IN (...), [NOT] BETWEEN a AND b, IS [NOT] NULL. A comparison with null is
@@ -313719,8 +313720,9 @@ func patchCreateCmd(cfg syncClientConfig, base, to, out string, opt PatchOptions
 // Plans (TableScan) leave out manifests by the partitions in the list, then files by their partition and the bounds of their columns. What is left may
 // have rows that match; what is left out has none. As in Iceberg no comparison holds for null or for what is no number.
 //
-// The catalog of Iceberg's REST protocol lets engines write (below). Merge-on-read deletes are not known and refused: a snapshot with delete files is
-// neither imported nor committed. So are format versions 1 and 3, and files that are not Parquet, except in imported tables.
+// The catalog of Iceberg's REST protocol lets engines write (below). Row-level deletes of version 2 are known (DF242): position and equality delete
+// files in manifests of their own, proven like data files when they come, applied by plans, checks and selections. Deletion vectors (version 3) are
+// refused, and so are format versions 1 and 3 and files that are not Parquet, except in imported tables.
 //
 // Prior art: Iceberg's specification (field numbers, manifests, one swap of the metadata, partition evolution, branches and tags); B-trees with copy on
 // write for the leaves. New here is only that one immutable root covers all of it.

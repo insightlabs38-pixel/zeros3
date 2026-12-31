@@ -2305,7 +2305,13 @@ RestCatalog("z", uri=URL + "/_zeros3/v1/iceberg", warehouse="BUCKET", **{"rest.s
   is refused (DF218).
 - **Copies.** `transfer -tree`, captures, archives and bundles carry a table with all its snapshots, and it keeps its address. `table fork` makes another one that shares the files. After `tree fork` or
   in a workspace the first change writes the metadata anew; until then its addresses are those of the first table.
-- **DuckDB's `DELETE` and `UPDATE`** write delete files, which are refused: replace files instead. pyiceberg's `delete` and `overwrite` write files anew and work.
+- **Row-level deletes** (DF242). Spark's `DELETE`, `UPDATE` and `MERGE` in merge-on-read mode, and Iceberg's Java API, commit position and equality delete files of format version 2 through the catalog;
+  `add_deletes` in a commit adds them natively (`zeros3 table` has no command for it yet). A position delete file names data files of the branch in one partition, none that the same change removes;
+  equality deletes name their columns and are of one partition, which is given. Plans list each data file's deletes by Iceberg's rules (`files` prints them, `table show` counts them), `check -deep` reads
+  them, and forks, imports and `table import` write the names in position delete files anew. Removing a data file takes the position deletes that name it alone. Spark's `rewrite_position_delete_files`,
+  `rewrite_data_files` and `expire_snapshots` work; metadata that a catalog commit expires is deleted with the next change, since the writer may still read it.
+- **Limits of deletes.** Deletion vectors (version 3) are refused, and so are position delete files above 256 MiB, which are read whole. A data file's path never comes back, so a position delete names it only.
+  DuckDB here was not tried (its Iceberg extension could not be loaded); pyiceberg reads the deletes, and its `delete` and `overwrite` write files anew.
 
 ### Arrays
 
@@ -2451,7 +2457,7 @@ zeros3 iceberg clean -endpoint "$URL" -older-than 72h $M                        
 - **The file** is an [archive](#archives-many-roots-in-one-file): `archive verify`, `protect`, `repair` and `extract` work on it, and its own Python reader gets all files out, below `table/`, with `table/table.json`
   as the list of names, roles and SHA-256.
 - Buckets with S3 versioning are refused as destinations, as by transactions.
-- **Tables of this store** (`zeros3 table`) are taken as `s3://tree-TABLE`, so `clone` and `export` make ordinary tables of them, and `table import` makes a native one out of an imported or published table without delete files.
+- **Tables of this store** (`zeros3 table`) are taken as `s3://tree-TABLE`, so `clone` and `export` make ordinary tables of them, and `table import` makes a native one out of an imported or published table, with its delete files (no deletion vectors).
   A clone out of a tree reads all files once, and shares their chunks.
 
 `zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID | -snapshot ID}` copies a generation or a snapshot between two running servers. The
@@ -2617,7 +2623,9 @@ zeros3 view run -endpoint "$URL" -where "id = 'x17'" -of sel all=s3://lake/t sel
   `-trust-statistics` decodes nothing and believes footers instead; a selection without it reports footers that its facts contradict (`statistics_wrong`).
 - **Space.** Facts are in `plan-cache/facts` and `facts.old`, at most 64 MiB each; those not used go first. Delete them at any time.
 - **Limits.** 200,000 files of a member; footers of up to 2 million values, larger files are shown whole; 256 MiB of new footers in one selection. Opening waits for the decoding, and online maintenance waits for the opening. A selection
-  of a table in a format with a catalog of its own (Iceberg, Delta) sees files, not that catalog: name a prefix whose files are all current. A default that the catalog gives a column for older files is not known either: they count as null.
+  of a table in a format with a catalog of its own (Iceberg, Delta) sees files, not that catalog: name a prefix whose files are all current. A table of this store (`t=tree:TABLE`) is the exception: its current files are shown,
+  and a row group that its deletes touch is left out or written anew without the deleted rows (uncompressed and plain; `rows_deleted`, `row_groups_deleted`, `row_groups_rewritten`). That needs columns that are
+  not repeated in such a row group, and equality deletes by top-level columns of one type; otherwise the selection is refused. At most 64 MiB of deletes in one selection. A default that the catalog gives a column for older files is not known either: they count as null.
 
 ### A release as a group, and back
 

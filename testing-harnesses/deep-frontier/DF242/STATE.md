@@ -1,7 +1,7 @@
 # DF242 state
 
 - Status: ACTIVE (claimed). Contributor slot 3 of group DF240-DF243; DF243 integrates, qualifies and publishes.
-- Owner token: df242-a2e3bea9a947. Lease claimed 2026-12-31T22:04Z, renewed 2026-12-31T23:05Z, expires 2027-01-01T00:35Z (renewed by checkpoint commits).
+- Owner token: df242-a2e3bea9a947. Lease claimed 2026-12-31T22:04Z, renewed 2026-12-31T23:35Z, expires 2027-01-01T01:05Z (renewed by checkpoint commits).
 - Baseline pin: research/next 04a606878c3af11953cc58790b31e7f6a3842b97 (DF236_COMPLETE DF237_COMPLETE DF238_COMPLETE DF239_COMPLETE
   DF236_DF237_DF238_DF239_INTEGRATED, all leases released). Tested source 50c87e6e, engine blob 3f1561c4; DF239 raw/gate.txt:
   fast PASS 194 s, authority PASS 974 s on 50c87e6e.
@@ -23,5 +23,6 @@
   live row is missing. Seams for DF243: TableAddDelete, TableDataFile.Deletes, TableSelected rows_deleted; no store feature, format,
   root kind or journal record is new. Nonoverlap: DF240 hardware/I/O, DF241 operations; no shared function changed with them.
 - Done so far (research/df242): engine and tests; Spark DELETE/UPDATE/MERGE, compaction and expire_snapshots through the catalog;
-  selections equal to Spark with position and equality deletes. Next: measurements on a real corpus, planted defects, fuzz target,
-  CLI for native delete files, docs, README, READY.
+  selections equal to Spark with position and equality deletes; OWID corpus, 3 rounds (raw/lab_owid.jsonl); fuzz target; docs.
+  Planted defects: a first pass missed five scan-rule defects (masked by each other: references and bounds); TestDF242Rules was
+  added for them. Next: defects again, receipts, README, READY.

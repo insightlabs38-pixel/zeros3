@@ -1,0 +1,15 @@
+# Inputs of DF242's lab and tests (fetched 2026-12-31)
+https://raw.githubusercontent.com/owid/covid-19-data/master/public/data/owid-covid-data.csv (Our World in Data, CC BY 4.0)
+8473d0f0fdf962e1ffbd5b85b18726fc96a49bab109e271186c339725a12b10c  owid-covid-data.csv
+lines 429436
+https://raw.githubusercontent.com/apache/parquet-testing/master/data/ (Apache License 2.0), in testdata/df242:
+64df58cf9a13672749cf8c852840553301f48cc45604c68b62ea8dc9437671b5  byte_stream_split.zstd.parquet
+44f29191b5fa8cfe0ab848495bd8ef89344ac0d8f87b3dff12e267631e2b5c03  datapage_v2.snappy.parquet
+d1c2173fe97255959e3d087b3fa5b7b5c27b2aac135337b2896772d7bbdc31b4  delta_binary_packed.parquet
+a400b789aef5cde88551f25cdd9bba8f0ff0fe01c48ddc5303c26edf119ee279  delta_byte_array.parquet
+efef768997748d27596a5c001ccd24eae42adf2825ca4d909e8fa8eb1d89f386  delta_length_byte_array.parquet
+Spark 3.5.7 (pyspark), Iceberg 1.10.0 jars from Maven Central:
+568a0630442613a4d211b72668cc48713b7d335e  iceberg-aws-bundle-1.10.0.jar
+e9e56f219ee65d302a96d598470365733b824018  iceberg-spark-runtime-3.5_2.12-1.10.0.jar
+pyiceberg 0.12.0 pyarrow 27.0.0 pyspark 3.5.7
+openjdk version "21.0.13.1" 2026-11-17

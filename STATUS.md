@@ -88,7 +88,8 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Branches of file trees:** `zeros3 tree merge`, `tree diff` (DF208) bring forks of a tree together by file identity, with a common generation found from the roots, conflicts listed and nothing
   published until they are settled. Whole files only: contents are never merged. `sync -track` follows renames in a working copy.
 - **Tables:** snapshots of immutable Parquet files with schema and partition evolution, branches and tags, stored as a file tree in Iceberg's format
-  version 2; plans by partitions and column bounds; a part of Iceberg's REST catalog for other writers (`zeros3 table`, DF212). No delete files.
+  version 2; plans by partitions and column bounds; a part of Iceberg's REST catalog for other writers (`zeros3 table`, DF212). Row-level deletes of format version 2 (position and equality delete files) from Spark, Iceberg's Java API or `add_deletes`,
+  applied by plans, checks, forks, imports and selections (DF242); no deletion vectors (version 3).
 - **Arrays:** Zarr hierarchies (format 3) as generations of a file tree, read by zarr-python and TensorStore at the tree's S3 name; selections, box writes, re-layout into or out of shards that keep
   inner chunks' bytes, multiscale levels (OME-NGFF 0.5) that a refresh recomputes only where the source changed, comparison and checks by elements (`zeros3 array`, DF217). Other codecs and extensions are kept, not decoded.
 - **Action caches:** Bazel's HTTP remote cache (`/ac/`, `/cas/`) over generations of a file tree: a result is published and offered only while every blob it names, through its trees, is there in its size;
