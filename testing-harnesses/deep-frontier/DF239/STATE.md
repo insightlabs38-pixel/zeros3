@@ -24,7 +24,11 @@
 - Next: wait for DF236/DF237/DF238 READY (poll 5 min); then captures over record collections, owner routes of the three APIs, composed test.
 
 ## Integration slice (second session, 2026-12-31; selected from the handoff plan)
-- Peers: DF237_READY 17601a72 merged (c6a5116a); DF236, DF238 still ACTIVE (poll 5 min).
+- Peers: DF237_READY 17601a72 (merged c6a5116a), DF236_READY 38499809 (merged b6d30952; docs/OPERATIONS conflict: both sections kept),
+  DF238_READY 7a99bb83 (merged ac5bdf15). All on pin b811b52a, leases released, author/committer insightlabs38-pixel. Slice ported 7b24cf25.
+- Done: slice, TestDF239Compose, retention beside branch bases (WorkspaceCopies), defects 10/10 (raw/defects.txt), source map, producer
+  sums, 29 costs, race (raw/tests.txt), docs (OPERATIONS records/captures/derivations, PROTOCOL capture/derive/owners), README, IDEAS.
+- Next: freeze candidate; neighbour lane on it; scripts/validate.sh fast, then authority, once each; publish with markers; release lease.
 - Selected (on a scratch merge of the peers' heads, ported once each is READY): (1) owner scope of the new kinds: record collections
   are a fifth owner kind ("records"; rows, show/list counts, delete, checkpoint rows), the records API below an owner's prefix (list
   cut to the owner's, create/fork/import claim first, an import there holds all it names: no node or chunk by digest from the store,

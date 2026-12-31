@@ -2,3 +2,11 @@
 go test -run '^(TestDF208[A-Za-z]*|TestDF211[A-Za-z]*)$' after the lineage fix: ok  	zeros3	15.268s
 go test -run '^(TestDF239[A-Za-z]*|TestDF208[A-Za-z]*|TestDF211[A-Za-z]*|TestDF184[A-Za-z]*|TestDF214[A-Za-z]*|TestDF223Group(OwnerRegistry|Owners)|TestDF231OwnerTransfer|TestDF209ChangesOfOwners)$' on 972962755: ok  	zeros3	20.041s
 TestDF239Owners after the rival-branch change: ok (2026-12-31)
+# second session, combined tree (DF236_READY 38499809, DF237_READY 17601a72, DF238_READY 7a99bb83 merged), normal mode
+go test -run '^(TestDF239[A-Za-z]*|TestDF236[A-Za-z]*|TestDF237[A-Za-z]*|TestDF238[A-Za-z]*|TestDF179[A-Za-z]*)$' after the port (7b24cf25 worktree): ok 16.4s
+go test -run '^(TestDF18[4-7][A-Za-z]*|TestDF231[A-Za-z]*|TestDF219[A-Za-z]*|TestDF211[A-Za-z]*|TestDF208[A-Za-z]*|TestDF209ChangesOfOwners|TestDF223Group(OwnerRegistry|Owners)|TestDF200GenerationTiers|TestDF201[A-Za-z]*|TestDF49[A-Za-z]*|TestDF150[A-Za-z]*)$' on 7b24cf25: ok 65.0s
+  (owners, budgets, transfer between owners, capsules, workspaces, merges, changes of owners, registries of owners, tiers, mend, graph/usage; the paths the slice touches)
+  on DF238's branch alone (7d7d025d) TestDF208Lineage failed (kept base); DF238 changed the fixture before READY; passes on the combined tree.
+t1run -mode normal -tests <the group's 29 new tests and fuzz targets> -add-costs: 29 pass, 29 entries added, none changed (38 s)
+ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated, then plain ok (6 s). srcmap.py zeros3.go twice; toc_check Source map 139 PASS, Test map 40 PASS.
+go test -race -run '^(TestDF239Compose|TestDF236RecordsOnline|TestDF239Owners)$': ok 105.6s (shared state the slice changed: holds and owner rows under a server)
