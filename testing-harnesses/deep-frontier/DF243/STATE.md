@@ -6,7 +6,6 @@
   DF236_DF237_DF238_DF239_INTEGRATED, all leases released; FF from b811b52a). Tested source 50c87e6e. Gates there (DF239
   raw/gate.txt): fast PASS 194 s (after test-only fix of TestDF197Lifecycle on d33243ae), then authority PASS 974 s.
 - Predecessor slot DF239: COMPLETE, released, published at the pin. No recovery needed.
-- Next: read current source, DF204-242 reports and peers' STATE; select the compound application workflow slice.
 
 ## Selection (own slice, on the pin)
 - Cost map (source and a probe on the pin, /tmp probe p1): an application's state across objects, trees, volumes and record
@@ -25,3 +24,17 @@
 - Compound workflow (TestDF243Workflow): one owner's scientific collection (objects, a data tree, a record index naming files
   by commitment), captured, archived with its capture, protected, restored into an independent store, verified record for record;
   a hostile control (random values) and an unsupported case (capture revert of a records series, refused by name).
+
+## Own slice: done on the pin (commits 4e688d50..553b67c0)
+- Archives (15n): kind "records" roots (archRecordsRoot 6, feature "records"), catalog "records"/"rec"/"gone" lines (values as
+  text "v", base64 "data" or rows "x"), base-relative generations, bundle view of collections (bundleView.recs by commitment),
+  import with IDs and commitments (archiveMissing continues heads), `-records ID[@GEN|@all]`, `-all` takes every generation,
+  zs3archive.py ls/cat/extract/verify. Captures: `capture archive` holds a records member; restore from the archive gives
+  NAME.records. Owners: ownArchive names collection generations, export -all below a prefix holds them (and refuses another
+  owner's by `records=`), ownIn proves them; OwnerReport.apart removed. Recovery plans count collections by generation.
+  `archive import -endpoint`: each collection as one export file into the server's records import (restoreCollections).
+- Tests: TestDF243ArchiveRecords, TestDF243Workflow; TestDF239Compose's owner block now asserts the new contract.
+  raw/tests.txt (lanes), raw/defects.txt (10 of 10 planted defects caught), raw/lab.txt + lab.jsonl (pin, Restic 0.18.1).
+- Next: wait for DF240/DF241/DF242 READY (poll 5 min); merge; interaction checks (DF241 lifecycle of generations vs captures
+  and archives holding collections; DF240 core lending in archive export with records; DF242 tables in the workflow); maps,
+  producer sums, costs; fast then authority; publish.
