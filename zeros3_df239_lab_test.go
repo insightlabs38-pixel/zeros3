@@ -11,6 +11,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -59,7 +60,7 @@ func TestDF239Lab(t *testing.T) {
 		mustOK(t, w.Close())
 		m := ms["docs"]
 		for p, v := range rev[k] {
-			if strings.HasPrefix(p, "docs/") {
+			if was, ok := rev["base"][p]; strings.HasPrefix(p, "docs/") && (k == "base" || !ok || was != v) { // as a sync would: changed files only
 				must2(s.PutObject(m.Bucket, m.listPrefix()+strings.TrimPrefix(p, "docs/"), []byte(v), "", nil))
 			}
 		}
@@ -88,7 +89,10 @@ func TestDF239Lab(t *testing.T) {
 
 	// The other copy's work as a file, against the capture that both have; and what fork-twice would send instead.
 	t0 := time.Now()
-	back, bst := df211Export(t, away, ws.Series, 0, 2, false)
+	var bb bytes.Buffer // the same codec as below, not df211Export's choice by generation
+	bst := must2(away.ExportChanges(ws.Series, 0, 2, false, archLZMA, 2, &bb, nil))
+	back := filepath.Join(dir, "changes.tar")
+	mustOK(t, os.WriteFile(back, bb.Bytes(), 0o600))
 	res["changes_file_bytes"], res["export_s"] = bst.FileBytes, time.Since(t0).Seconds()
 	var full bytes.Buffer
 	fst := must2(away.ExportChanges(ws.Series, 0, 0, false, archLZMA, 2, &full, nil))
@@ -136,6 +140,7 @@ func TestDF239Lab(t *testing.T) {
 	var listed []string
 	for _, m := range plan.Members {
 		for _, c := range m.Conflicts {
+			t.Logf("member %s: conflict %+v", m.Name, c)
 			if m.Name == "docs" {
 				listed = append(listed, "docs/"+c.Path)
 			} else {
@@ -173,10 +178,14 @@ func TestDF239Lab(t *testing.T) {
 	}
 	_ = ours
 
-	// The ordinary way with directories: both copies restored as files and compared by paths with the base, by a program.
+	// The ordinary way with directories: the base and both copies restored as files, to be compared by paths by a program.
+	mustOK(t, os.MkdirAll(filepath.Join(dir, "dirs"), 0o755))
 	t0 = time.Now()
-	for _, x := range []string{ws.Series, got.Beside.Series} {
-		must2(home.CaptureRestore(x, 1, filepath.Join(dir, "dirs", x), nil, false))
+	for i, x := range []struct {
+		series string
+		gen    uint64
+	}{{ws.Series, 2}, {ws.Series, 3}, {got.Beside.Series, 0}} {
+		must2(home.CaptureRestore(x.series, x.gen, filepath.Join(dir, "dirs", fmt.Sprint(i)), nil, false))
 	}
 	res["directories_restore_s"] = time.Since(t0).Seconds()
 	enc, _ := json.Marshal(res)
