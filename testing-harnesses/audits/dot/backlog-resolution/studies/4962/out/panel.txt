@@ -1,0 +1,26 @@
+=== RUN   TestDuckDBCheckpointReader4962
+--- PASS: TestDuckDBCheckpointReader4962 (0.00s)
+=== RUN   TestDuckDBCheckpointTree4962
+=== RUN   TestDuckDBCheckpointTree4962/v1.5.0-65536-8192-base--v1.5.0-65536-8192-updated
+    regression_test.go:182: actual same geometry=true auto=physical pieces=31 verified/staged physical=3760128 root=2
+=== RUN   TestDuckDBCheckpointTree4962/v2.0.0-65536-8192-base--v2.0.0-65536-8192-updated
+    regression_test.go:182: actual same geometry=true auto=physical pieces=30 verified/staged physical=3629056 root=2
+=== RUN   TestDuckDBCheckpointTree4962/v2.0.0-262144-16384-base--v2.0.0-262144-16384-updated
+    regression_test.go:182: actual same geometry=true auto=physical pieces=14 verified/staged physical=6053888 root=2
+=== RUN   TestDuckDBCheckpointTree4962/v1.5.0-65536-8192-base--v2.0.0-65536-8192-base
+    regression_test.go:182: actual same geometry=true auto=physical pieces=20 verified/staged physical=2318336 root=2
+=== RUN   TestDuckDBCheckpointTree4962/v1.5.0-65536-8192-updated--v2.0.0-65536-8192-updated
+    regression_test.go:182: actual same geometry=true auto=physical pieces=30 verified/staged physical=3629056 root=2
+=== RUN   TestDuckDBCheckpointTree4962/v2.0.0-65536-8192-base--v2.0.0-262144-16384-base
+    regression_test.go:182: actual same geometry=false auto=physical pieces=10 verified/staged physical=3956736 root=2
+=== RUN   TestDuckDBCheckpointTree4962/v2.0.0-65536-8192-updated--v2.0.0-262144-16384-updated
+    regression_test.go:182: actual same geometry=false auto=physical pieces=14 verified/staged physical=6053888 root=2
+--- PASS: TestDuckDBCheckpointTree4962 (1.66s)
+    --- PASS: TestDuckDBCheckpointTree4962/v1.5.0-65536-8192-base--v1.5.0-65536-8192-updated (0.74s)
+    --- PASS: TestDuckDBCheckpointTree4962/v2.0.0-65536-8192-base--v2.0.0-65536-8192-updated (0.24s)
+    --- PASS: TestDuckDBCheckpointTree4962/v2.0.0-262144-16384-base--v2.0.0-262144-16384-updated (0.14s)
+    --- PASS: TestDuckDBCheckpointTree4962/v1.5.0-65536-8192-base--v2.0.0-65536-8192-base (0.06s)
+    --- PASS: TestDuckDBCheckpointTree4962/v1.5.0-65536-8192-updated--v2.0.0-65536-8192-updated (0.09s)
+    --- PASS: TestDuckDBCheckpointTree4962/v2.0.0-65536-8192-base--v2.0.0-262144-16384-base (0.16s)
+    --- PASS: TestDuckDBCheckpointTree4962/v2.0.0-65536-8192-updated--v2.0.0-262144-16384-updated (0.22s)
+PASS
