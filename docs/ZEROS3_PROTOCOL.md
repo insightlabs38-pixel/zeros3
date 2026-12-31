@@ -1543,7 +1543,9 @@ The client chooses both UUIDs; an operation that was done answers with its captu
 `members` they are those of its last capture. The answer is the record, which is also the file `capture.json` of the series' generation:
 each member with `id`, `generation`, `commitment` (of a snapshot the SHA-256 of its descriptor), `made`, and `expected` if it has a list. `GET ?series=UUID[&generation=N][&check=1]`
 returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N,
-`DELETE ?series=UUID` the whole series.
+`DELETE ?series=UUID` the whole series. A member `{"kind": "records", "id": "UUID"}` (DF239) is a record collection: its head at the instant, with
+`files` its records and `bytes` those of its keys and values; a capture keeps it from retention, `check` and restore take it, and comparisons,
+`revert`, `fork`, `beside`, `apply`, `of` and transfers refuse a series with one (400 `InvalidArgument`, naming the member).
 
 - `GET ?series=UUID&generation=N&with=[SERIES@]M&limit=100` compares two captures, `with=now` one with the present state: `{"from", "to", "equal", "needs_bytes", "members": [{"name",
   "kind", "status": "equal|changed|added|removed|replaced", "added", "removed", "changed", "renamed", "bytes", "to_bytes", "differing_bytes", "changes": [{"path", "change", "was", "size", "old_size"}], "ranges": [{"offset", "length"}], "more"}]}`.
@@ -1583,7 +1585,7 @@ and `derive-units.jsonl`: `recipe`, `recipe_id` (SHA-256 of the canonical recipe
 `inputs_id`, `output` (`tree`, `generation`, `commitment`, counts), `complete`, `units`, `units_sha256` and `work` (`kept`, `moved`, `made`, `removed`, `members_reused`, bytes `named`, `decoded`, `written`,
 `read`). `plan` says what a run would do and writes nothing. 409 `DeriveConflict` or `DeriveRefused` lists what kept the run from publishing anything, 409 `VolumeBusy` a writer of the output or the series that
 is open. `GET ?series=UUID[&generation=N]` returns a record, with `verify=1` the check: `{"ok", "entries", "bytes", "bytes_decoded", "differences", "missing"}`. Pruning is that of captures
-(`POST /_zeros3/v1/capture?series=UUID&prune=N`).
+(`POST /_zeros3/v1/capture?series=UUID&prune=N`). Below an owner's prefix as well (DF239).
 
 ## Views
 
@@ -1811,7 +1813,7 @@ goes by the greatest epoch, then `seq`, that any member shows. A reader refuses 
 ## Owners
 
 `"owners": 1` announces `/_zeros3/v1/owner`. `GET` lists all owners with the number of roots that have none (`unowned=1` names those), `GET ?owner=NAME-or-ID` shows one with
-its roots, with `archive=1` also the generations and snapshots that an archive of it needs. `POST` runs one operation:
+its roots, with `archive=1` also the generations and snapshots that an archive of it needs, and under `apart` its record collections, which no archive holds (DF239). `POST` runs one operation:
 
 ```json
 {"version": 1, "op": "adopt", "owner": "shop", "roots": ["bucket:docs", "volume:UUID=label"], "from": "other", "with_snapshots": true}
@@ -1821,11 +1823,11 @@ its roots, with `archive=1` also the generations and snapshots that an archive o
 old names to new) or `delete` (`plan`). Refusals are `404 NoSuchOwner` and `409 OwnerConflict`. An interrupted `detach`, `attach` or `delete` is finished by the same request.
 
 **A view of one owner.** Any request may be sent to `/_zeros3/owner/NAME-or-ID` + path, signed as sent. Roots of others do not exist there (404), a bucket name that the store has is `409 BucketAlreadyExists`,
-and what is made is the owner's. Served are S3, `volume/*`, `capture`, `compose`, `export`, `append`, `operation`, `ranges`, `object`, `checkpoint`, `snapshot/{list,show,create,create-id,delete}` and `GET owner`; all else answers `501`.
+and what is made is the owner's. Served are S3, `volume/*`, `capture`, `compose`, `export`, `append`, `operation`, `ranges`, `object`, `checkpoint`, `snapshot/{list,show,create,create-id,delete}`, `records/*` and `derive` (DF239: a list shows the owner's collections, an import there holds all it names; a run's series, inputs and output are the owner's) and `GET owner`; all else answers `501`.
 Discovery there names `owner` and leaves out what is not served, `delta_sync` too. Ownership is looked up when a request begins. A detached owner has no view: `403` for S3, `409` for native requests.
 
 **Record.** File tree with a version 8 UUID that begins `7a336f77`: `owner.json` (`format` "zeros3-owner", `version`, `id`, `name`, `note`, `created`, `state`, `store`, `checkpoint`), and per root a file `bucket/NAME` (percent-encoded),
-`volume/ID`, `tree/ID` or `snapshot/ID`: empty, or JSON with `label`, `created` (a bucket's, which is part of its identity) and what the last checkpoint found: `snapshot`, `generation`, `commitment`, `objects`. Other files in it are kept.
+`volume/ID`, `tree/ID`, `snapshot/ID` or `records/ID` (DF239): empty, or JSON with `label`, `created` (a bucket's, which is part of its identity) and what the last checkpoint found: `snapshot`, `generation`, `commitment`, `objects`. Other files in it are kept.
 `store` is the store whose namespace has the buckets; in any other the owner is detached.
 
 ## Replicas: differences, checks, mending

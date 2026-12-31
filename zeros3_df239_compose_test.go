@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -38,6 +39,23 @@ func df239Call(cfg syncClientConfig, method, path string, q url.Values, body, ou
 		err = json.Unmarshal(data, out)
 	}
 	return data, err
+}
+
+// df239Hollow is an export file of records without its nodes and chunks: one that names content by digest only.
+func df239Hollow(b []byte) []byte {
+	rest := b[len(recExportMagic):]
+	nl := bytes.IndexByte(rest, '\n')
+	out := append([]byte(recExportMagic), rest[:nl+1]...)
+	for rest = rest[nl+1:]; string(rest[:8]) != recExportEnd; {
+		size := 37 + int(binary.LittleEndian.Uint32(rest[1:5]))
+		if rest[0] == recExRoot {
+			out = append(out, rest[:size]...)
+		}
+		rest = rest[size:]
+	}
+	out = append(out, recExportEnd...)
+	sum := sha256.Sum256(out)
+	return append(out, sum[:]...)
 }
 
 type df239Recs struct {
@@ -167,6 +185,11 @@ func TestDF239Compose(t *testing.T) {
 	if _, err := df239Call(rival, http.MethodPost, zeros3RecordsPrefix+"import", nil, full.Bytes(), nil); err == nil {
 		t.Fatal("another owner imported into the owner's collection")
 	}
+	hollow := df239Hollow(full.Bytes()) // the store holds what it names: as a whole store's import it goes in
+	if _, err := df239Call(rival, http.MethodPost, zeros3RecordsPrefix+"import", url.Values{"as_new": {"1"}}, hollow, nil); err == nil {
+		t.Fatal("below an owner's prefix an import took nodes of the store by digest")
+	}
+	must2(s.RecordsImport(bytes.NewReader(hollow), true))
 	var copied RecordsImportResult
 	must2(df239Call(rival, http.MethodPost, zeros3RecordsPrefix+"import", url.Values{"as_new": {"1"}}, full.Bytes(), &copied))
 	if o := s.ownerOf("records", copied.ID); o == nil || o.rec.Name != "rival" {

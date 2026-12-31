@@ -250914,6 +250914,8 @@ func parseCaptureMember(x string) (m CaptureMember, err error) {
 		m.Kind, m.ID = "volume", id
 	} else if id, is := strings.CutPrefix(root, "tree:"); is {
 		m.Kind, m.ID = "tree", id
+	} else if id, is := strings.CutPrefix(root, "records:"); is { // a record collection (DF239)
+		m.Kind, m.ID = "records", id
 	} else if rest, is := strings.CutPrefix(root, "s3://"); is {
 		m.Kind = "snapshot"
 		m.Bucket, m.Prefix, _ = strings.Cut(rest, "/")
@@ -250921,7 +250923,7 @@ func parseCaptureMember(x string) (m CaptureMember, err error) {
 		ok = false
 	}
 	if !ok {
-		return m, fmt.Errorf("%q is not MEMBER=s3://BUCKET[/PREFIX], MEMBER=volume:UUID or MEMBER=tree:UUID", x)
+		return m, fmt.Errorf("%q is not MEMBER=s3://BUCKET[/PREFIX], MEMBER=volume:UUID, MEMBER=tree:UUID or MEMBER=records:UUID", x)
 	}
 	return m, nil
 }
@@ -251123,6 +251125,9 @@ func runCapture(args []string) {
 				}
 				if err == nil && len(c.Missing) > 0 {
 					err = fmt.Errorf("not all of capture %s is there: %s", a, strings.Join(c.Missing, "; "))
+				}
+				if err == nil {
+					err = captureRecordsMember(c.Members) // an archive holds no collection (DF239)
 				}
 				if err != nil {
 					return nil, err

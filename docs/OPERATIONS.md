@@ -2518,6 +2518,8 @@ zeros3 capture revert -endpoint "$URL" $SERIES@3                   # all members
 - **`send`** brings the members first and the record last: where the record is, everything is. After an interruption run it again. The
   copy continues the history, so keep the last capture that was sent. A member that was written at the destination takes no further captures.
   `zeros3 transfer -snapshot ID` moves a single snapshot the same way, under its ID.
+- **A record collection** (`found=records:ID`, DF239) is a member, too: its head at that instant. `restore` writes it as `found.records`,
+  its export file; `diff`, `revert`, `send`, `archive` and workspaces refuse a series with one (see Record collections).
 - **`restore`** works in `OUT.restoring-...` and renames that at the end. After an interruption run the same command
   again: what is there and has the right digests is kept. Extra space is one file or chunk at a time. To put documents back into a bucket use `snapshot restore` with the member's ID.
   A running server's capture is restored from an archive of it, or from a copy.
@@ -2558,6 +2560,8 @@ zeros3 derive prune -endpoint "$URL" $SERIES -keep 3
   the object prefix, and the output generation. Retention leaves them out while the record is kept; `prune -keep N` ends that, and outputs and
   snapshots that only old records made go with them. `capture send`, `archive`, `restore` and `view` take a derivation like any capture.
 - **Long runs** commit a partial generation and record every GiB made (`complete` false). They are usable as they are, and the next run goes on from there.
+- **Below an owner's prefix** (DF239) a run's series is the owner's, or new and made the owner's, its inputs must be the owner's trees and buckets,
+  and the output tree and the snapshot of the prefix are the owner's; another owner neither reads nor runs it.
 
 ## Views: reading one state while everything goes on
 
@@ -3173,7 +3177,13 @@ zeros3 records export ID -out f.zrx [-base N] ; zeros3 records import f.zrx [-as
   what they change. Collection, verify, usage, handoff and metadata protection count collections as they count file trees.
 - **Export.** A file holds generations with each node and chunk once and checks itself; `-base N` holds only what came after N, and
   imports onto a store whose head is that same generation. `-as-new` makes a new collection that names where it came from.
-- Not yet: owners' endpoints, captures, archives and transactions over several roots do not take collections; export them instead.
+- Below an owner's prefix (DF239) every operation works on the owner's collections: `list` shows only those, `create`, `fork` and
+  `import` make the owner's, and an import there must hold all that it names (export with base 0): nothing is taken from the store by digest.
+- A capture takes a collection as a member (`found=records:ID`): its head at the capture's instant, kept from `retain` while a capture
+  names it and from deletion while a capsule does, checked by `capture verify`, and restored as `found.records`, the export file that
+  `records import` reads. `diff`, `fork`, `apply`, `revert`, `send` and workspaces refuse such a series, naming the member.
+- Not yet: archives (15n) and transactions over several roots do not take collections; an owner's report lists them under `apart`,
+  and `owner archive` and `export -all` of an owner with collections refuse: export each collection by itself.
 - The first collection marks the store with `records`, which older builds refuse. HTTP: `/_zeros3/v1/records/` (list, create, show,
   get, scan, batch, diff, fork, retain, delete, export, import).
 
