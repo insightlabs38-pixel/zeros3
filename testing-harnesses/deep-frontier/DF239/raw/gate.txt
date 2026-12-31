@@ -1,0 +1,10 @@
+Gates of the DF236-DF239 integration (DF239 the sole gate owner). Host 4 vCPU, 15 GiB, Go 1.27.5. Sequential, never concurrent.
+
+## scripts/validate.sh fast on candidate d33243ae223c9ef1996a69648fe8d282b17ad9d8 (zeros3.go 3f1561c4500a972652d94a89d621b5d12eca2a33): FAIL (exit 1, 236 s)
+format, go vet, toc_check (Source map 139, Test map 40) passed; t1run normal -fast:
+  t1run: 309 of 3346 selected tests have no recorded cost
+  t1run normal (subset, non-strict): 3346 selected of 3958, 3346 fresh, 0 reused: 3053 pass, 292 skip, 1 fail; build 3.8s wall 231.9s run=20261231T213108Z-360ce51e2034
+  FAIL TestDF197Lifecycle (zeros3_df197_test.go:1046): it expected GET /_zeros3/v1/tree/list below an owner's prefix to answer 501. DF239's
+  own slice serves the file tree API there for the owner's trees (the supplementary item); the fixture predates it. Passes on the pin b811b52a.
+  Correction: the fixture now expects 200 and an empty list for an owner without trees; that sync is not announced there is still asserted.
+  TestDF197* then: ok (4.3 s). The candidate changed (a test file only), so fast runs again on the corrected candidate below.

@@ -1036,14 +1036,16 @@ func TestDF197Lifecycle(t *testing.T) {
 	if res := df197Sync(t, cfg); res.Status != "unchanged" || df197Root(t, res.Root) != r {
 		t.Fatalf("%+v", res)
 	}
-	// Below an owner's prefix the operations are not served, and not announced.
+	// Below an owner's prefix the file tree API serves the owner's trees alone (DF239): none of these; sync is not announced there.
 	if _, err := a.OwnerDo(OwnerRequest{Version: 1, Op: "create", Name: "team"}); err != nil {
 		t.Fatal(err)
 	}
 	own := ca
 	own.Endpoint += zeros3OwnerPrefix + "team"
-	if resp, _, err := own.signAndDo(context.Background(), http.MethodGet, zeros3TreePrefix+"list", nil, nil); err != nil || resp.StatusCode != http.StatusNotImplemented {
-		t.Fatal(resp, err)
+	var mine struct{ Trees []FileTreeRoot }
+	if resp, data, err := own.signAndDo(context.Background(), http.MethodGet, zeros3TreePrefix+"list", nil, nil); err != nil || resp.StatusCode != http.StatusOK ||
+		json.Unmarshal(data, &mine) != nil || len(mine.Trees) != 0 {
+		t.Fatal(resp, err, mine)
 	}
 	if _, err := newTreeSend(own, 1, 0); err == nil {
 		t.Fatal("announced")
