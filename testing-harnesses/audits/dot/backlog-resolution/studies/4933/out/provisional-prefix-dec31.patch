@@ -1,0 +1,499 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "57b5c2ba1445d6e808f73289f7acd815a9719b2cae8f72c37e50eaee64ccbee9"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,487 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// SparseFloatArchiveSpec describes explicit IEEE bit patterns in a sparse
++// row-major matrix. An absent coordinate is implicit positive zero; an
++// explicit entry (including signed zero or nonfinite bits) is preserved.
++type SparseFloatArchiveSpec struct{ Rows, Dimensions, Width, GroupSpan uint64 }
++type SparseFloatArchiveLimits struct {
++	MaxRows, MaxDimensions, MaxGroups, MaxEntries                       uint64
++	MaxRawFrameBytes, MaxFrameBytes, MaxDirectoryBytes, MaxArchiveBytes int64
++}
++type SparseFloatArchiveValue struct{ Coordinate, Bits uint64 }
++type SparseFloatArchiveRow struct {
++	Row    uint64
++	Values []SparseFloatArchiveValue
++}
++type SparseFloatArchiveReceipt struct {
++	Spec            SparseFloatArchiveSpec
++	SourceSHA       [32]byte
++	Entries, Groups uint64
++	Bytes           int64
++}
++type sparseFloatArchiveFrame struct {
++	group, rows, entries uint64
++	off, wire, raw       int64
++	wireSHA, rawSHA      [32]byte
++}
++type SparseFloatArchive struct {
++	r       io.ReaderAt
++	receipt SparseFloatArchiveReceipt
++	limits  SparseFloatArchiveLimits
++	frames  []sparseFloatArchiveFrame
++}
++
++const sparseFloatArchiveHeader = 176
++const sparseFloatArchiveDirectoryEntry = 112
++
++var sparseFloatArchiveMagic = [8]byte{'Z', 'S', 'F', 'C', 'S', 'R', '1', 0}
++
++func sparseFloatArchiveSpecOK(s SparseFloatArchiveSpec, l SparseFloatArchiveLimits) bool {
++	return (s.Width == 4 || s.Width == 8) && s.GroupSpan > 0 && s.Rows <= l.MaxRows && s.Dimensions <= l.MaxDimensions && l.MaxRawFrameBytes > 0 && l.MaxRawFrameBytes <= int64(math.MaxInt) && l.MaxFrameBytes > 0 && l.MaxFrameBytes <= int64(math.MaxInt) && l.MaxDirectoryBytes >= 0 && l.MaxDirectoryBytes <= int64(math.MaxInt) && l.MaxArchiveBytes >= sparseFloatArchiveHeader
++}
++func sparseFloatArchiveHash(s SparseFloatArchiveSpec) hash.Hash {
++	h := sha256.New()
++	h.Write([]byte("ZeroS3 sparse float bits v1\x00"))
++	var p [24]byte
++	binary.LittleEndian.PutUint64(p[:8], s.Rows)
++	binary.LittleEndian.PutUint64(p[8:16], s.Dimensions)
++	binary.LittleEndian.PutUint64(p[16:], s.Width)
++	h.Write(p[:])
++	return h
++}
++func sparseFloatArchiveHashValue(h hash.Hash, row, coord, v uint64) {
++	var p [24]byte
++	binary.LittleEndian.PutUint64(p[:8], row)
++	binary.LittleEndian.PutUint64(p[8:16], coord)
++	binary.LittleEndian.PutUint64(p[16:], v)
++	h.Write(p[:])
++}
++func sparseFloatArchivePut(w io.Writer, p []byte) error {
++	n, e := w.Write(p)
++	if e == nil && n != len(p) {
++		return io.ErrShortWrite
++	}
++	return e
++}
++func sparseFloatArchiveRead(r io.ReaderAt, off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 || n > int64(math.MaxInt) {
++		return nil, fmt.Errorf("sparse float physical range")
++	}
++	p := make([]byte, int(n))
++	if n == 0 {
++		return p, nil
++	}
++	k, e := r.ReadAt(p, off)
++	if k != len(p) {
++		if e == nil {
++			e = io.ErrUnexpectedEOF
++		}
++		return nil, e
++	}
++	if e != nil && e != io.EOF {
++		return nil, e
++	}
++	return p, nil
++}
++func sparseFloatArchiveFrameBytes(f sparseFloatArchiveFrame) []byte {
++	p := make([]byte, sparseFloatArchiveDirectoryEntry)
++	for i, v := range []uint64{f.group, uint64(f.off), uint64(f.wire), uint64(f.raw), f.rows, f.entries} {
++		binary.LittleEndian.PutUint64(p[8*i:], v)
++	}
++	copy(p[48:80], f.wireSHA[:])
++	copy(p[80:112], f.rawSHA[:])
++	return p
++}
++func sparseFloatArchiveShuffle(v []byte, w int) []byte {
++	n := len(v) / w
++	out := make([]byte, len(v))
++	for i := 0; i < n; i++ {
++		for j := 0; j < w; j++ {
++			out[j*n+i] = v[i*w+j]
++		}
++	}
++	return out
++}
++func sparseFloatArchiveFrameRaw(coords, values []byte, rows uint64, mode byte) []byte {
++	p := []byte{mode}
++	p = binary.AppendUvarint(p, rows)
++	p = binary.AppendUvarint(p, uint64(len(coords)))
++	p = append(p, coords...)
++	return append(p, values...)
++}
++
++// BuildSparseFloatArchive consumes strictly increasing nonempty rows from a
++// caller-owned source. The output is an unpublished staging file until the
++// caller observes success. Each frame chooses raw/shuffled value order by
++// actual native wire length; logical identity is independent of that choice.
++func BuildSparseFloatArchive(ctx context.Context, w io.WriteSeeker, s SparseFloatArchiveSpec, l SparseFloatArchiveLimits, next func() (SparseFloatArchiveRow, error)) (SparseFloatArchiveReceipt, error) {
++	bad := func(e error) (SparseFloatArchiveReceipt, error) { return SparseFloatArchiveReceipt{}, e }
++	if s.GroupSpan == 0 {
++		s.GroupSpan = 64
++	}
++	if ctx == nil || w == nil || next == nil || !sparseFloatArchiveSpecOK(s, l) {
++		return bad(fmt.Errorf("sparse float geometry/budget"))
++	}
++	if n, e := w.Seek(0, io.SeekCurrent); e != nil || n != 0 {
++		return bad(fmt.Errorf("sparse float staging offset"))
++	}
++	if n, e := w.Seek(0, io.SeekEnd); e != nil || n != 0 {
++		return bad(fmt.Errorf("sparse float staging nonempty"))
++	}
++	if _, e := w.Seek(sparseFloatArchiveHeader, io.SeekStart); e != nil {
++		return bad(e)
++	}
++	out := SparseFloatArchiveReceipt{Spec: s}
++	h := sparseFloatArchiveHash(s)
++	pos := int64(sparseFloatArchiveHeader)
++	var dir, coords, values []byte
++	var gid, groupRows, groupEntries, previous uint64
++	seen := false
++	flush := func() error {
++		if groupRows == 0 {
++			return nil
++		}
++		if out.Groups >= l.MaxGroups || int64(sparseFloatArchiveDirectoryEntry) > l.MaxDirectoryBytes-int64(len(dir)) {
++			return fmt.Errorf("sparse float directory budget")
++		}
++		if int64(len(coords))+int64(len(values)) > l.MaxRawFrameBytes-21 {
++			return fmt.Errorf("sparse float frame budget")
++		}
++		raw := sparseFloatArchiveFrameRaw(coords, values, groupRows, 0)
++		wire := arrayZstd(raw, true)
++		alt := sparseFloatArchiveFrameRaw(coords, sparseFloatArchiveShuffle(values, int(s.Width)), groupRows, 1)
++		aw := arrayZstd(alt, true)
++		if len(aw) < len(wire) {
++			raw, wire = alt, aw
++		}
++		f := sparseFloatArchiveFrame{group: gid, rows: groupRows, entries: groupEntries, off: pos, wire: int64(len(wire)), raw: int64(len(raw)), wireSHA: sha256.Sum256(wire), rawSHA: sha256.Sum256(raw)}
++		if f.wire <= 0 || f.wire > l.MaxFrameBytes || f.raw > l.MaxRawFrameBytes || f.wire > l.MaxArchiveBytes-pos {
++			return fmt.Errorf("sparse float frame extent")
++		}
++		if e := sparseFloatArchivePut(w, wire); e != nil {
++			return e
++		}
++		dir = append(dir, sparseFloatArchiveFrameBytes(f)...)
++		pos += f.wire
++		out.Groups++
++		coords = nil
++		values = nil
++		groupRows, groupEntries = 0, 0
++		return nil
++	}
++	for {
++		if e := ctx.Err(); e != nil {
++			return bad(e)
++		}
++		r, e := next()
++		if e == io.EOF {
++			if len(r.Values) != 0 {
++				return bad(fmt.Errorf("sparse float row at EOF"))
++			}
++			break
++		}
++		if e != nil {
++			return bad(e)
++		}
++		if r.Row >= s.Rows || len(r.Values) == 0 || seen && r.Row <= previous || uint64(len(r.Values)) > l.MaxEntries-out.Entries {
++			return bad(fmt.Errorf("sparse float noncanonical row or entry budget"))
++		}
++		g := r.Row / s.GroupSpan
++		if groupRows != 0 && g != gid {
++			if e := flush(); e != nil {
++				return bad(e)
++			}
++		}
++		gid = g
++		d := r.Row%s.GroupSpan + 1
++		if groupRows != 0 {
++			d = r.Row - previous
++		}
++		if int64(len(coords))+int64(len(values)) > l.MaxRawFrameBytes-41 {
++			return bad(fmt.Errorf("sparse float row budget"))
++		}
++		coords = binary.AppendUvarint(coords, d)
++		coords = binary.AppendUvarint(coords, uint64(len(r.Values)))
++		var last uint64
++		for i, v := range r.Values {
++			if e := ctx.Err(); e != nil {
++				return bad(e)
++			}
++			if v.Coordinate >= s.Dimensions || i > 0 && v.Coordinate <= last || s.Width == 4 && v.Bits > math.MaxUint32 {
++				return bad(fmt.Errorf("sparse float noncanonical coordinate/bits"))
++			}
++			if int64(len(coords))+int64(len(values)) > l.MaxRawFrameBytes-31-int64(s.Width) {
++				return bad(fmt.Errorf("sparse float value budget"))
++			}
++			d = v.Coordinate + 1
++			if i > 0 {
++				d = v.Coordinate - last
++			}
++			coords = binary.AppendUvarint(coords, d)
++			if s.Width == 4 {
++				values = binary.LittleEndian.AppendUint32(values, uint32(v.Bits))
++			} else {
++				values = binary.LittleEndian.AppendUint64(values, v.Bits)
++			}
++			sparseFloatArchiveHashValue(h, r.Row, v.Coordinate, v.Bits)
++			last = v.Coordinate
++		}
++		out.Entries += uint64(len(r.Values))
++		groupEntries += uint64(len(r.Values))
++		groupRows++
++		previous = r.Row
++		seen = true
++	}
++	if e := flush(); e != nil {
++		return bad(e)
++	}
++	dirOff := pos
++	if int64(len(dir)) > l.MaxArchiveBytes-pos {
++		return bad(fmt.Errorf("sparse float encoded directory budget"))
++	}
++	if e := sparseFloatArchivePut(w, dir); e != nil {
++		return bad(e)
++	}
++	pos += int64(len(dir))
++	header := make([]byte, sparseFloatArchiveHeader)
++	copy(header, sparseFloatArchiveMagic[:])
++	for i, v := range []uint64{s.Rows, s.Dimensions, s.Width, s.GroupSpan, out.Groups, out.Entries, uint64(dirOff), uint64(len(dir))} {
++		binary.LittleEndian.PutUint64(header[8+8*i:], v)
++	}
++	copy(out.SourceSHA[:], h.Sum(nil))
++	copy(header[72:104], out.SourceSHA[:])
++	ds := sha256.Sum256(dir)
++	copy(header[104:136], ds[:])
++	hs := sha256.Sum256(header[:144])
++	copy(header[144:], hs[:])
++	if _, e := w.Seek(0, io.SeekStart); e != nil {
++		return bad(e)
++	}
++	if e := sparseFloatArchivePut(w, header); e != nil {
++		return bad(e)
++	}
++	if _, e := w.Seek(pos, io.SeekStart); e != nil {
++		return bad(e)
++	}
++	out.Bytes = pos
++	return out, nil
++}
++func OpenSparseFloatArchive(r io.ReaderAt, size int64, l SparseFloatArchiveLimits) (*SparseFloatArchive, error) {
++	bad := func(s string) (*SparseFloatArchive, error) { return nil, fmt.Errorf("sparse float archive: %s", s) }
++	if r == nil || size < sparseFloatArchiveHeader || size > l.MaxArchiveBytes {
++		return bad("size budget")
++	}
++	h, e := sparseFloatArchiveRead(r, 0, sparseFloatArchiveHeader)
++	if e != nil {
++		return nil, e
++	}
++	hs := sha256.Sum256(h[:144])
++	if !bytes.Equal(h[:8], sparseFloatArchiveMagic[:]) || !bytes.Equal(hs[:], h[144:]) || binary.LittleEndian.Uint64(h[136:144]) != 0 {
++		return bad("header")
++	}
++	v := make([]uint64, 8)
++	for i := range v {
++		v[i] = binary.LittleEndian.Uint64(h[8+i*8:])
++	}
++	s := SparseFloatArchiveSpec{v[0], v[1], v[2], v[3]}
++	ng, nnz := v[4], v[5]
++	off, n := int64(v[6]), int64(v[7])
++	if !sparseFloatArchiveSpecOK(s, l) || ng > l.MaxGroups || nnz > l.MaxEntries || ng > nnz || ng > uint64(l.MaxDirectoryBytes/sparseFloatArchiveDirectoryEntry) || off < sparseFloatArchiveHeader || off > size || n != int64(ng)*sparseFloatArchiveDirectoryEntry || n != size-off {
++		return bad("directory geometry")
++	}
++	dir, e := sparseFloatArchiveRead(r, off, n)
++	if e != nil {
++		return nil, e
++	}
++	ds := sha256.Sum256(dir)
++	if !bytes.Equal(ds[:], h[104:136]) {
++		return bad("directory identity")
++	}
++	a := &SparseFloatArchive{r: r, limits: l, receipt: SparseFloatArchiveReceipt{Spec: s, Entries: nnz, Groups: ng, Bytes: size}}
++	copy(a.receipt.SourceSHA[:], h[72:104])
++	pos := int64(sparseFloatArchiveHeader)
++	var prev, total uint64
++	for i := uint64(0); i < ng; i++ {
++		p := dir[i*sparseFloatArchiveDirectoryEntry : (i+1)*sparseFloatArchiveDirectoryEntry]
++		f := sparseFloatArchiveFrame{group: binary.LittleEndian.Uint64(p), off: int64(binary.LittleEndian.Uint64(p[8:])), wire: int64(binary.LittleEndian.Uint64(p[16:])), raw: int64(binary.LittleEndian.Uint64(p[24:])), rows: binary.LittleEndian.Uint64(p[32:]), entries: binary.LittleEndian.Uint64(p[40:])}
++		copy(f.wireSHA[:], p[48:80])
++		copy(f.rawSHA[:], p[80:112])
++		if s.Rows == 0 || f.group > (s.Rows-1)/s.GroupSpan || i > 0 && f.group <= prev || f.rows == 0 || f.rows > min(s.GroupSpan, s.Rows-f.group*s.GroupSpan) || f.entries < f.rows || f.entries > nnz-total || f.off != pos || f.wire <= 0 || f.wire > l.MaxFrameBytes || f.wire > off-pos || f.raw <= 0 || f.raw > l.MaxRawFrameBytes {
++			return bad("frame geometry")
++		}
++		pos += f.wire
++		total += f.entries
++		prev = f.group
++		a.frames = append(a.frames, f)
++	}
++	if pos != off || total != nnz {
++		return bad("extent total")
++	}
++	return a, nil
++}
++func (a *SparseFloatArchive) Receipt() SparseFloatArchiveReceipt { return a.receipt }
++func sparseFloatArchiveUV(p []byte, at *int) (uint64, error) {
++	if *at < 0 || *at >= len(p) {
++		return 0, io.ErrUnexpectedEOF
++	}
++	v, n := binary.Uvarint(p[*at:])
++	if n <= 0 || n != len(binary.AppendUvarint(nil, v)) {
++		return 0, fmt.Errorf("sparse float noncanonical varint")
++	}
++	*at += n
++	return v, nil
++}
++func (a *SparseFloatArchive) eachFrame(ctx context.Context, f sparseFloatArchiveFrame, fn func(row, coord, v uint64) error) error {
++	wire, e := sparseFloatArchiveRead(a.r, f.off, f.wire)
++	if e != nil {
++		return e
++	}
++	if sha256.Sum256(wire) != f.wireSHA {
++		return fmt.Errorf("sparse float compressed identity")
++	}
++	p, e := arrayUnzstd(wire, f.raw)
++	if e != nil {
++		return e
++	}
++	if int64(len(p)) != f.raw || sha256.Sum256(p) != f.rawSHA || len(p) < 3 || p[0] > 1 {
++		return fmt.Errorf("sparse float raw identity")
++	}
++	mode := p[0]
++	at := 1
++	rows, e := sparseFloatArchiveUV(p, &at)
++	if e != nil || rows != f.rows {
++		return fmt.Errorf("sparse float frame rows")
++	}
++	cn, e := sparseFloatArchiveUV(p, &at)
++	if e != nil || cn > uint64(len(p)-at) {
++		return fmt.Errorf("sparse float coordinate extent")
++	}
++	coords, values := p[at:at+int(cn)], p[at+int(cn):]
++	s := a.receipt.Spec
++	if f.entries > uint64(len(values))/s.Width || uint64(len(values)) != f.entries*s.Width {
++		return fmt.Errorf("sparse float value extent")
++	}
++	start := f.group * s.GroupSpan
++	end := start + min(s.GroupSpan, s.Rows-start)
++	at = 0
++	var prev, total uint64
++	for i := uint64(0); i < rows; i++ {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		d, e := sparseFloatArchiveUV(coords, &at)
++		if e != nil || d == 0 {
++			return fmt.Errorf("sparse float row delta")
++		}
++		var row uint64
++		if i == 0 {
++			if d-1 >= end-start {
++				return fmt.Errorf("sparse float row extent")
++			}
++			row = start + d - 1
++		} else {
++			if d >= end-prev {
++				return fmt.Errorf("sparse float row extent")
++			}
++			row = prev + d
++		}
++		n, e := sparseFloatArchiveUV(coords, &at)
++		if e != nil || n == 0 || n > s.Dimensions || n > f.entries-total {
++			return fmt.Errorf("sparse float row entries")
++		}
++		var last uint64
++		for j := uint64(0); j < n; j++ {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			d, e := sparseFloatArchiveUV(coords, &at)
++			if e != nil || d == 0 {
++				return fmt.Errorf("sparse float coordinate delta")
++			}
++			var c uint64
++			if j == 0 {
++				c = d - 1
++				if c >= s.Dimensions {
++					return fmt.Errorf("sparse float coordinate extent")
++				}
++			} else {
++				if d >= s.Dimensions-last {
++					return fmt.Errorf("sparse float coordinate extent")
++				}
++				c = last + d
++			}
++			var v uint64
++			if mode == 0 {
++				if s.Width == 4 {
++					v = uint64(binary.LittleEndian.Uint32(values[(total+j)*s.Width:]))
++				} else {
++					v = binary.LittleEndian.Uint64(values[(total+j)*s.Width:])
++				}
++			} else {
++				for k := uint64(0); k < s.Width; k++ {
++					v |= uint64(values[k*f.entries+total+j]) << (8 * k)
++				}
++			}
++			if e := fn(row, c, v); e != nil {
++				return e
++			}
++			last = c
++		}
++		total += n
++		prev = row
++	}
++	if at != len(coords) || total != f.entries {
++		return fmt.Errorf("sparse float trailing coordinate data")
++	}
++	return nil
++}
++func (a *SparseFloatArchive) ReadRow(ctx context.Context, row uint64, maxEntries uint64) (SparseFloatArchiveRow, error) {
++	out := SparseFloatArchiveRow{Row: row}
++	if a == nil || ctx == nil || row >= a.receipt.Spec.Rows {
++		return SparseFloatArchiveRow{}, fmt.Errorf("sparse float row range")
++	}
++	if e := ctx.Err(); e != nil {
++		return SparseFloatArchiveRow{}, e
++	}
++	g := row / a.receipt.Spec.GroupSpan
++	i := sort.Search(len(a.frames), func(i int) bool { return a.frames[i].group >= g })
++	if i == len(a.frames) || a.frames[i].group != g {
++		return out, nil
++	}
++	e := a.eachFrame(ctx, a.frames[i], func(r, c, v uint64) error {
++		if r == row {
++			if uint64(len(out.Values)) >= maxEntries {
++				return fmt.Errorf("sparse float selected entries budget")
++			}
++			out.Values = append(out.Values, SparseFloatArchiveValue{c, v})
++		}
++		return nil
++	})
++	if e != nil {
++		return SparseFloatArchiveRow{}, e
++	}
++	return out, nil
++}
++func (a *SparseFloatArchive) Verify(ctx context.Context, expected *[32]byte) error {
++	if a == nil || ctx == nil {
++		return fmt.Errorf("sparse float archive verification input")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	h := sparseFloatArchiveHash(a.receipt.Spec)
++	var n uint64
++	for _, f := range a.frames {
++		if e := a.eachFrame(ctx, f, func(row, c, v uint64) error { sparseFloatArchiveHashValue(h, row, c, v); n++; return nil }); e != nil {
++			return e
++		}
++	}
++	var sha [32]byte
++	copy(sha[:], h.Sum(nil))
++	if n != a.receipt.Entries || sha != a.receipt.SourceSHA || expected != nil && sha != *expected {
++		return fmt.Errorf("sparse float source identity")
++	}
++	return nil
++}
