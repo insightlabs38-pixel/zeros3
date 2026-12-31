@@ -37,6 +37,8 @@ case "$2" in
  matched-race) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
  partner) sel='^(TestAstraPairedRecords|TestAstraPairedStream|TestAstraSerialPages|TestAstraSerialWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=9;;
  partner-race) sel='^(TestAstraPairedRecords|TestAstraPairedStream|TestAstraSerialPages|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
+ regional) sel='^(TestAstraScanClock|TestP2_ChunkCacheBoundedAndScanResistant|TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics|TestDF50PurgeFences|TestDF50AuthorityAndPresence|TestP2_RangeReadsMatchReferenceOnEveryLayout|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
+ regional-race) sel='^(TestAstraScanClock|TestDF50ConcurrentPurge|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  bands) sel='^(TestAstraRecordFront|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=6;;
  bands-race) sel='^(TestAstraRecordFront|TestDF134PurgePoints|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  payback) sel='^(TestAstraPrefixFeedback|TestAstraPackPrefix|TestAstraPrefixBudget|TestAstraSpareAdmission|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
