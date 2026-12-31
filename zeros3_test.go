@@ -40519,11 +40519,11 @@ func TestLocality_FirstReferenceRanking(t *testing.T) {
 	// history: a b x y, plus u1/u2 that no root references.
 	a, b, c, d, e, f, g, h, p, q, x, y, u1, u2 := s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11], s[12], s[13]
 	walk := func(obs rootObserver) error {
-		obs(scopeCurrent, "b", "A", localityRefs(a, b, c, d))
-		obs(scopeCurrent, "b", "B", localityRefs(e, f, g))
-		obs(scopeMultipart, "b", "M", localityRefs(h))
-		obs(scopeSnapshot, "b", "S", localityRefs(c, d, p, q))
-		obs(scopeHistory, "b", "A", localityRefs(a, b, x, y))
+		obs(scopeCurrent, "b", "A", rootAge{}, localityRefs(a, b, c, d))
+		obs(scopeCurrent, "b", "B", rootAge{}, localityRefs(e, f, g))
+		obs(scopeMultipart, "b", "M", rootAge{}, localityRefs(h))
+		obs(scopeSnapshot, "b", "S", rootAge{}, localityRefs(c, d, p, q))
+		obs(scopeHistory, "b", "A", rootAge{}, localityRefs(a, b, x, y))
 		return nil
 	}
 	want := [][32]byte{a, b, c, d, e, f, g, h, p, q, x, y}
@@ -40656,7 +40656,7 @@ func TestLocality_RootObservationOrder(t *testing.T) {
 	var first []obsRec
 	for trial := 0; trial < 8; trial++ { // map iteration must not leak into the order
 		var recs []obsRec
-		_, err := s.computeReachabilityObserved(false, func(sc rootScope, bucket, key string, chunks []chunkRef) {
+		_, err := s.computeReachabilityObserved(false, func(sc rootScope, bucket, key string, _ rootAge, chunks []chunkRef) {
 			recs = append(recs, obsRec{sc, bucket + "/" + key, chunks[0].SHA256})
 		})
 		if err != nil {
@@ -41014,7 +41014,7 @@ func TestLocalityScale_Planner(t *testing.T) {
 				rs := localityTestSum(perm[(o*7+k)%n])
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(rs[:])})
 			}
-			obs(scopeCurrent, "b", fmt.Sprintf("k%04d", o), refs)
+			obs(scopeCurrent, "b", fmt.Sprintf("k%04d", o), rootAge{}, refs)
 		}
 		return nil
 	}

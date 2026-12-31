@@ -32341,6 +32341,11 @@ type bucketEntry struct {
 	lifecycle *lifecycle // the rules by which its contents expire (section 16zs2)
 }
 
+// age is what a transition needs of the row (DF241).
+func (e *historyVersionEntry) age() rootAge {
+	return rootAge{id: e.manifestUUID, archived: e.archivedAt.UnixMilli(), size: e.size}
+}
+
 // historyVersionEntry is one retained, immutable historical object state
 // (section 7c). Like objectEntry, it is never mutated in place after
 // construction -- archiving always appends a fresh pointer -- so sharing
@@ -49817,13 +49822,14 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		h.close()
 		h.buf, h.out = nil, nil
 	}()
+	rules, _ := srv.store.lifecycleOf(bucket)
 	writeListPage(w, bucket, prefix, delimiter, continuationToken, encodingType, maxKeys, &page, first, func(i int) (time.Time, error) {
 		at, err := srv.store.manifestCreatedAt(page.contents[i].entry, h)
 		if cap(h.buf)+cap(h.out) > 256<<10 {
 			h.buf, h.out = nil, nil
 		}
 		return at, err
-	})
+	}, rules)
 }
 
 // listFirst is where a listing began at the client's word, and which of the two operations it is.
@@ -49855,7 +49861,7 @@ func parseListFirst(rawQuery, listType, token string) (first listFirst, _, after
 }
 
 // writeListPage answers ListObjects or ListObjectsV2 with a page; created gives the time of its i-th object.
-func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, first listFirst, created func(i int) (time.Time, error)) {
+func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, first listFirst, created func(i int) (time.Time, error), rules ...*lifecycle) {
 	// The body is the ListBucketResult schema above, appended directly; a
 	// manifest error discards it before any status is written.
 	urlKeys := encodingType == "url"
@@ -49895,6 +49901,7 @@ func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuatio
 	} else if page.truncated {
 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
 	}
+	now := time.Now()
 	for i, obj := range page.contents {
 		createdAt, merr := created(i)
 		if merr != nil {
@@ -49905,7 +49912,11 @@ func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuatio
 		b = appendISO8601(append(b, "<LastModified>"...), createdAt)
 		b = xmlAppendETag(append(b, "</LastModified>"...), obj.entry.etag)
 		b = xmlAppendInt(b, "Size", obj.entry.size)
-		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
+		class := "STANDARD"
+		if len(rules) > 0 { // of the bucket's lifecycle rules (DF241)
+			class = lifecycleClassOfRoot(rules[0], false, obj.key, obj.entry, time.Time{}, now)
+		}
+		b = append(xmlAppendElem(b, "StorageClass", class), "</Contents>"...)
 	}
 	for _, cp := range page.commonPrefixes {
 		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
@@ -52904,7 +52915,7 @@ func (r rootScope) String() string {
 // readable, which bucket/key it names and which chunks it references. Tier
 // planning observes the same roots GC treats as authoritative instead of
 // walking them a second time.
-type rootObserver func(scope rootScope, bucket, key string, chunks []chunkRef)
+type rootObserver func(scope rootScope, bucket, key string, age rootAge, chunks []chunkRef)
 
 // computeReachabilityObserved is computeReachability that also reports every
 // live root to obs (nil observes nothing).
@@ -53333,7 +53344,7 @@ func newGraphTiers(pol tierPolicy) *graphTiers {
 
 // same reports that the projection resolves roots by policy p.
 func (gt *graphTiers) same(p tierPolicy) bool {
-	return slices.Equal(gt.pol.rules, p.rules)
+	return slices.Equal(gt.pol.rules, p.rules) && gt.pol.cut.Equal(p.cut) && maps.EqualFunc(gt.pol.shifts, p.shifts, func(a, b *lifecycle) bool { return a.record() == b.record() })
 }
 
 func (gt *graphTiers) uuidHW(id string) tierHW {
@@ -53962,6 +53973,14 @@ func (g *liveGraph) rootTier(sc rootScope, bucket, key string) tier {
 	return g.tiers.rs.resolve(sc, bucket, key)
 }
 
+// rootTierAge is rootTier for a root of the namespace, with what a transition needs of it (DF241).
+func (g *liveGraph) rootTierAge(sc rootScope, bucket, key string, a rootAge) tier {
+	if g.tiers == nil {
+		return tierCold
+	}
+	return g.tiers.rs.resolveAge(sc, bucket, key, a)
+}
+
 // snapTiers sets the requested tier of each kept snapshot root (key(i) is root i's key).
 func (g *liveGraph) snapTiers(gs *graphSnap, bucket string, key func(int) string) {
 	if g.tiers == nil {
@@ -54447,12 +54466,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	slices.Sort(objKeys)
 	slices.Sort(histKeys)
 	objKeys, histKeys = slices.Compact(objKeys), slices.Compact(histKeys)
-	ckTier := func(sc rootScope, ck string) tier {
+	ckTier := func(sc rootScope, ck string, a rootAge) tier {
 		if g.tiers == nil {
 			return tierCold
 		}
 		bucket, key, _ := strings.Cut(ck, "\x00")
-		return g.rootTier(sc, bucket, key)
+		return g.rootTierAge(sc, bucket, key, a)
 	}
 	for _, ck := range objKeys {
 		o, err := g.cap.object(ck)
@@ -54462,12 +54481,11 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 				if o == n {
 					continue
 				}
-				t := ckTier(scopeCurrent, ck)
-				if o != nil {
-					d.root(o.manifestSHA256, o.manifestUUID, -1, t)
+				if o != nil { // a root's tier is that of its age, which in one graph is fixed (DF241)
+					d.root(o.manifestSHA256, o.manifestUUID, -1, ckTier(scopeCurrent, ck, rootAge{id: o.manifestUUID, size: o.size}))
 				}
 				if n != nil {
-					d.root(n.manifestSHA256, n.manifestUUID, 1, t)
+					d.root(n.manifestSHA256, n.manifestUUID, 1, ckTier(scopeCurrent, ck, rootAge{id: n.manifestUUID, size: n.size}))
 				}
 				continue
 			}
@@ -54480,12 +54498,11 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		if err == nil {
 			var n []*historyVersionEntry
 			if n, err = c.history(ck); err == nil {
-				t := ckTier(scopeHistory, ck)
 				for _, e := range o {
-					d.root(e.manifestSHA256, e.manifestUUID, -1, t)
+					d.root(e.manifestSHA256, e.manifestUUID, -1, ckTier(scopeHistory, ck, e.age()))
 				}
 				for _, e := range n {
-					d.root(e.manifestSHA256, e.manifestUUID, 1, t)
+					d.root(e.manifestSHA256, e.manifestUUID, 1, ckTier(scopeHistory, ck, e.age()))
 				}
 				continue
 			}
@@ -54854,7 +54871,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, "journal root"
 		}
 		res.JournalRootCount++
-		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID, t: g.rootTier(scopeCurrent, r.Bucket, r.Key)})
+		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID, t: g.rootTierAge(scopeCurrent, r.Bucket, r.Key, rootAge{id: r.ManifestUUID, size: r.Size})})
 	}
 	var trT map[[32]byte]tier // DF117
 	foldT := func(sum [32]byte, t tier) {
@@ -56483,15 +56500,16 @@ var reachBlock = 32768 // a variable so tests can shrink it
 
 // reachStep is one live root, in the order the scan visits roots, as a rootLogCursor reads it.
 type reachStep struct {
-	kind  uint8 // stepManifest, stepMultipart or stepIssue
-	scope rootScope
-	jr    bool  // a root of a reconciled journal frame (online maintenance)
-	aux   int32 // manifest roots: position among the distinct manifests; issue steps: index into the issues
-	sha   [32]byte
-	size  int64          // current roots: the size the namespace records
-	name  []byte         // the root's bucket, a NUL and its key
-	key2  []byte         // history and snapshot roots: the version ID (nil: the manifest's UUID) or the snapshot ID
-	cur   *rootLogCursor // names are strings only when somebody asks
+	kind     uint8 // stepManifest, stepMultipart or stepIssue
+	scope    rootScope
+	jr       bool  // a root of a reconciled journal frame (online maintenance)
+	aux      int32 // manifest roots: position among the distinct manifests; issue steps: index into the issues
+	sha      [32]byte
+	size     int64          // current roots: the size the namespace records; history roots: the row's (DF241)
+	archived int64          // history roots: when the version was retained, in milliseconds (DF241)
+	name     []byte         // the root's bucket, a NUL and its key
+	key2     []byte         // history and snapshot roots: the version ID (nil: the manifest's UUID) or the snapshot ID
+	cur      *rootLogCursor // names are strings only when somebody asks
 }
 
 const (
@@ -56665,7 +56683,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				return reachabilityResult{}, fmt.Errorf("reachability: journal root %s/%s: %w", r.Bucket, r.Key, herr)
 			}
 			res.JournalRootCount++
-			roots.root(scopeCurrent, true, named(r.Bucket, r.Key), "", r.ManifestUUID, sha, 0)
+			roots.root(scopeCurrent, true, named(r.Bucket, r.Key), "", r.ManifestUUID, sha, r.Size) // the size for transitions (DF241)
 		}
 		uploads = append(slices.Clip(o.mark.ep.uploads), o.mark.parts...)
 	} else {
@@ -56807,7 +56825,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			slices.SortStableFunc(list, func(a, b *historyVersionEntry) int { return cmp.Compare(b.seq, a.seq) })
 		}
 		for _, e := range list {
-			roots.root(scopeHistory, false, hist.key, e.versionID, e.manifestUUID, e.manifestSHA256, 0)
+			roots.rootAt(scopeHistory, false, hist.key, e.versionID, e.manifestUUID, e.manifestSHA256, e.size, e.archivedAt.UnixMilli()) // for transitions (DF241)
 		}
 	}
 	if err = s.nsFailed(cmp.Or(err, hist.err)); err != nil {
@@ -56925,7 +56943,12 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 		}
 		return refs
 	}
+	var ageSt *reachStep // the step whose root is wanted, for transitions (DF241)
 	want := func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef, direct bool) {
+		var age rootAge
+		if obs != nil && ageSt != nil && (scope == scopeCurrent || scope == scopeHistory) {
+			age = rootAge{id: ageSt.uuid(), archived: ageSt.archived, size: ageSt.size}
+		}
 		add := func(sum [32]byte, length int64) {
 			if own == nil {
 				tbl.put(sum, length)
@@ -56945,7 +56968,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev)
 			}
 			if obs != nil {
-				obs(scope, bucket, key, m.chunkRefs())
+				obs(scope, bucket, key, age, m.chunkRefs())
 			}
 			return
 		}
@@ -56955,13 +56978,14 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 			}
 		}
 		if obs != nil {
-			obs(scope, bucket, key, refs)
+			obs(scope, bucket, key, age, refs)
 		}
 	}
 	// mergeSteps merges the steps up to the first that names a manifest not analysed so far (ue is their number).
 	at := rootLogCursor{l: roots}
 	more := at.next()
 	st := &at.st
+	ageSt = st
 	mergeSteps := func(ue int) {
 		for ; more && (st.kind != stepManifest || int(st.aux) < ue); more = at.next() {
 			switch st.kind {
@@ -57104,7 +57128,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 					}
 				}
 				if o.graph != nil && !st.jr {
-					o.graph.root(ui, st.sha, uuid, v, handled, o.graph.g.rootTier(st.scope, bucket, key))
+					o.graph.root(ui, st.sha, uuid, v, handled, o.graph.g.rootTierAge(st.scope, bucket, key, rootAge{id: uuid, archived: st.archived, size: st.size}))
 				}
 				// The optional representation of a live manifest is part of the same root:
 				// its chunks are wanted (and observed) beside the manifest's own.
@@ -57821,6 +57845,12 @@ func sharedPrefix[A, B string | []byte](a A, b B) int {
 
 // root appends a root: name is its bucket, a NUL and its key.
 func (l *rootLog) root(scope rootScope, journal bool, name []byte, key2, uuid string, sha [32]byte, size int64) {
+	l.rootAt(scope, journal, name, key2, uuid, sha, size, 0)
+}
+
+// rootAt is root with the instant a retained version was retained at, in milliseconds (DF241: transitions of retained versions count
+// from it); it is kept for history roots only.
+func (l *rootLog) rootAt(scope rootScope, journal bool, name []byte, key2, uuid string, sha [32]byte, size, archived int64) {
 	p, fresh := l.mans.add(uuid, sha)
 	if fresh {
 		l.refs = append(l.refs, 0)
@@ -57850,6 +57880,9 @@ func (l *rootLog) root(scope rootScope, journal bool, name []byte, key2, uuid st
 		b = append(b, sha[:]...)
 	}
 	b = binary.AppendUvarint(b, uint64(size))
+	if scope == scopeHistory {
+		b = binary.AppendUvarint(b, uint64(max(archived, 0)))
+	}
 	n := sharedPrefix(l.name, name)
 	b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(n)), uint64(len(name)-n))
 	b = append(b, name[n:]...)
@@ -57917,6 +57950,10 @@ func (c *rootLogCursor) next() bool {
 		st.sha = c.l.mans.shas[st.aux]
 	}
 	st.size = int64(c.uv())
+	st.archived = 0
+	if st.scope == scopeHistory {
+		st.archived = int64(c.uv())
+	}
 	st.name = c.front(st.name)
 	if tag&rootTagSameID != 0 {
 		st.key2 = nil
@@ -59951,7 +59988,7 @@ func localityOrder(cands []compactCandidate, walk func(rootObserver) error) (int
 		cands[i].rank = 0
 	}
 	var next uint32
-	obs := func(_ rootScope, _, _ string, chunks []chunkRef) {
+	obs := func(_ rootScope, _, _ string, _ rootAge, chunks []chunkRef) {
 		for _, c := range chunks {
 			if int(next) == len(cands) {
 				return
@@ -70343,7 +70380,7 @@ const placeMinMisplacedPercent = 25
 // maintPlacementTargets loads the policy for one pass; a malformed policy or
 // tier root disables placement for the pass, never the rest of it.
 func (s *Store) maintPlacementTargets(pr *PlacementReport) (*tierTargets, rootObserver) {
-	pol, err := loadTierPolicy(s.root)
+	pol, err := s.tierPolicyAt(tierClock())
 	if err == nil {
 		err = s.checkTierRoots()
 	}
@@ -72801,8 +72838,14 @@ type tierPolicyFile struct {
 	Rules         []tierPolicyRule `json:"rules"`
 }
 
-// tierPolicy is the validated, canonically ordered rule set.
-type tierPolicy struct{ rules []tierPolicyRule }
+// tierPolicy is the validated, canonically ordered rule set, and the transitions of buckets' lifecycle rules as they are at
+// cut, the midnight UTC that began the day (DF241): an object asks for the colder of its rule's tier and that of a transition
+// due by then. A new day, or a change of rules, is another policy, so a graph that tracked the old one is built again.
+type tierPolicy struct {
+	rules  []tierPolicyRule
+	shifts map[string]*lifecycle // by bucket: those that have transitions
+	cut    time.Time
+}
 
 func (p *tierPolicy) canonicalize() {
 	scopeIdx := func(r tierPolicyRule) rootScope { sc, _ := parseScope(r.Scope); return sc }
@@ -72852,6 +72895,34 @@ func loadTierPolicy(root string) (tierPolicy, error) {
 	return p, nil
 }
 
+// tierClock is the clock of placement: the day it says decides which transitions are due. A variable for tests.
+var tierClock = time.Now
+
+// tierPolicyAt is the policy of the file with the transitions of buckets' lifecycle rules as they are on the day of now (DF241).
+// Placement passes and `tier rebalance` resolve roots by it; the file alone says nothing of transitions.
+func (s *Store) tierPolicyAt(now time.Time) (tierPolicy, error) {
+	p, err := loadTierPolicy(s.root)
+	if err != nil {
+		return p, err
+	}
+	if s.anyLifecycle.Load() { // a follower's buckets too: where its bytes lie is its own affair
+		s.mu.Lock()
+		for name, b := range s.buckets {
+			if b.lifecycle.shifting() {
+				if p.shifts == nil {
+					p.shifts = map[string]*lifecycle{}
+				}
+				p.shifts[name] = b.lifecycle
+			}
+		}
+		s.mu.Unlock()
+	}
+	if p.shifts != nil {
+		p.cut = now.UTC().Truncate(lifecycleDay)
+	}
+	return p, nil
+}
+
 // saveTierPolicy replaces the policy file durably: stage, fsync, rename,
 // fsync the store root. A crash leaves the old or the new complete file.
 func saveTierPolicy(root string, p tierPolicy) error {
@@ -72877,10 +72948,14 @@ type resolvedRule struct {
 }
 
 // tierResolver maps one root (scope, bucket, key) to its requested tier.
-type tierResolver struct{ rules [numScopes][]resolvedRule }
+type tierResolver struct {
+	rules  [numScopes][]resolvedRule
+	shifts map[string]*lifecycle
+	cut    time.Time
+}
 
 func (p tierPolicy) resolver() tierResolver {
-	var rs tierResolver
+	rs := tierResolver{shifts: p.shifts, cut: p.cut}
 	for _, r := range p.rules {
 		sc, _ := parseScope(r.Scope)
 		t, _ := parseTier(r.Tier)
@@ -72921,6 +72996,35 @@ type chunkWant struct {
 	mask uint8
 }
 
+// rootAge is what a transition needs of an object's root (DF241): the ID of its manifest, which has the time it was made, for a
+// retained version the instant it was retained, in milliseconds, and the size. Other roots have none.
+type rootAge struct {
+	id       string
+	archived int64
+	size     int64
+}
+
+// resolveAge is resolve for a root of the namespace: also what a transition of the bucket's rules asks for, if it is colder.
+// A root whose time is not in its ID (one of a store from before UUIDv7) takes no transition.
+func (rs tierResolver) resolveAge(scope rootScope, bucket, key string, a rootAge) tier {
+	t := rs.resolve(scope, bucket, key)
+	l := rs.shifts[bucket]
+	if l == nil || scope != scopeCurrent && scope != scopeHistory {
+		return t
+	}
+	at, ok := uuidTime(a.id)
+	if scope == scopeHistory {
+		at, ok = time.UnixMilli(a.archived).UTC(), a.archived > 0
+	}
+	if !ok {
+		return t
+	}
+	if x, ok := l.shiftAt(scope == scopeHistory, key, a.size, at, rs.cut); ok && x.t > t {
+		return x.t
+	}
+	return t
+}
+
 // tierTargets is the derived chunk -> effective tier map. It is rebuilt from
 // policy and live roots on every use and never persisted.
 //
@@ -72939,8 +73043,8 @@ type tierTargets struct {
 // depend on map or root order and a colder reference never downgrades a
 // chunk a hotter root needs.
 func (tt *tierTargets) observer(rs tierResolver) rootObserver {
-	return func(scope rootScope, bucket, key string, chunks []chunkRef) {
-		t := rs.resolve(scope, bucket, key)
+	return func(scope rootScope, bucket, key string, age rootAge, chunks []chunkRef) {
+		t := rs.resolveAge(scope, bucket, key, age)
 		for _, c := range chunks {
 			w, ok := tt.want[c.SHA256]
 			if !ok {
@@ -73722,6 +73826,9 @@ func tierRebalance(storeDir string, opt rebalanceOptions) (RebalanceResult, erro
 				return RebalanceResult{}, errors.New("tier rebalance: the store has a remote but ZEROS3_REMOTE_ACCESS_KEY_ID/ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set (or pass -offload=false); nothing was changed")
 			}
 		}
+	}
+	if pol, err = s.tierPolicyAt(tierClock()); err != nil { // with the transitions of lifecycle rules (DF241)
+		return RebalanceResult{}, err
 	}
 	tg := &tierTargets{want: map[string]chunkWant{}}
 	rr, err := s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
@@ -78460,7 +78567,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
 	owners := map[int32]map[string]struct{}{}
 	keptEpoch := s.offloadRootsEpoch.Load()
-	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, _ rootAge, chunks []chunkRef) {
 		if skipCohorts {
 			return
 		}
@@ -148064,7 +148171,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
@@ -184181,7 +184288,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
 			return x
 		}
 	}
@@ -204212,13 +204319,13 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			for _, c := range base {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
 			}
-			o.obs(scopeCurrent, volTierBucket, "", refs)
+			o.obs(scopeCurrent, volTierBucket, "", rootAge{}, refs)
 			refs = refs[:0]
 			for _, c := range content {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
 			}
 			if len(refs) > 0 {
-				walk.each(n, func(scope rootScope, id string) { o.obs(scope, volTierBucket, id, refs) })
+				walk.each(n, func(scope rootScope, id string) { o.obs(scope, volTierBucket, id, rootAge{}, refs) })
 			}
 		}
 	})
@@ -204232,7 +204339,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			for _, b := range bs {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(b.sum[:]), Length: b.n})
 			}
-			o.obs(scopeCurrent, volTierBucket, id, refs)
+			o.obs(scopeCurrent, volTierBucket, id, rootAge{}, refs)
 		})
 	}
 }
@@ -289745,7 +289852,8 @@ type listedVersion struct {
 	key            string
 	e              *objectEntry
 	latest, marker bool
-	prefix         bool // key is a common prefix
+	prefix         bool      // key is a common prefix
+	retained       time.Time // of a retained version: when (DF241: transitions count from it)
 }
 
 type listVersionsPage struct {
@@ -289848,7 +289956,7 @@ func (s *Store) listVersions(bucket, prefix, delimiter, keyMarker, idMarker stri
 					break
 				}
 				if versionShown(e) && e.versionID != id && versionMinted(e.versionID) <= behind {
-					add(listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: e == newest && versionMarker(e)})
+					add(listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: e == newest && versionMarker(e), retained: e.archivedAt})
 				}
 			}
 		}
@@ -289884,6 +289992,8 @@ func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery st
 		writeBucketOrInternalError(w, err, res)
 		return
 	}
+	rules, _ := srv.store.lifecycleOf(bucket)
+	now := time.Now()
 	id := func(v *listedVersion) string {
 		if !versions {
 			return "null"
@@ -289937,7 +290047,7 @@ func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery st
 		b = append(appendISO8601(append(b, "<LastModified>"...), at), "</LastModified>"...)
 		if !v.marker {
 			b = xmlAppendInt(xmlAppendETag(b, v.e.etag), "Size", v.e.size)
-			b = append(b, "<StorageClass>STANDARD</StorageClass>"...)
+			b = xmlAppendElem(b, "StorageClass", lifecycleClassOfRoot(rules, !v.latest, v.key, v.e, v.retained, now))
 		}
 		b = append(append(append(b, "</"...), name...), '>')
 	}
@@ -289983,6 +290093,7 @@ func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery st
 
 const (
 	objectLifecycleFeature = "objectlifecycle"
+	lifecycleShiftFeature  = "lifecycletransition" // rules with transitions (DF241): an older build would refuse to read them
 	zeros3LifecyclePath    = "/_zeros3/v1/lifecycle"
 	lifecycleMaxBody       = 1 << 20
 	lifecycleMaxRules      = 1000
@@ -290023,7 +290134,24 @@ type lifecycleSpec struct {
 	Expiration *lifecycleExpiration  `xml:"Expiration" json:",omitempty"`
 	Noncurrent *lifecycleNoncurrent  `xml:"NoncurrentVersionExpiration" json:"NoncurrentVersionExpiration,omitempty"`
 	Abort      *lifecycleAbortUpload `xml:"AbortIncompleteMultipartUpload" json:"AbortIncompleteMultipartUpload,omitempty"`
-	Rest       []lifecycleRest       `xml:",any" json:"-"`
+	// Transitions to storage classes, which are tiers here (DF241); absent from the record unless set.
+	Shifts    []lifecycleShiftSpec    `xml:"Transition" json:"Transitions,omitempty"`
+	OldShifts []lifecycleOldShiftSpec `xml:"NoncurrentVersionTransition" json:"NoncurrentVersionTransitions,omitempty"`
+	Rest      []lifecycleRest         `xml:",any" json:"-"`
+}
+
+type lifecycleShiftSpec struct {
+	Days  *int            `xml:"Days" json:",omitempty"`
+	Date  string          `xml:"Date,omitempty" json:",omitempty"`
+	Class string          `xml:"StorageClass" json:"StorageClass"`
+	Rest  []lifecycleRest `xml:",any" json:"-"`
+}
+
+type lifecycleOldShiftSpec struct {
+	Days  *int            `xml:"NoncurrentDays" json:"NoncurrentDays,omitempty"`
+	Newer *int            `xml:"NewerNoncurrentVersions" json:"NewerNoncurrentVersions,omitempty"`
+	Class string          `xml:"StorageClass" json:"StorageClass"`
+	Rest  []lifecycleRest `xml:",any" json:"-"`
 }
 
 type lifecycleFilter struct {
@@ -290081,7 +290209,17 @@ type lifecycleRule struct {
 	oldDays     int // NoncurrentVersionExpiration
 	newer       int
 	uploadsDays int
-	index       int // among the configuration's rules
+	index       int              // among the configuration's rules
+	shifts      []lifecycleShift // Transition: of objects, by their age
+	oldShifts   []lifecycleShift // NoncurrentVersionTransition: of retained versions, by the time they were replaced
+}
+
+// lifecycleShift is a transition: from the midnight UTC after days (or at date) on, what it covers asks for tier t, and S3 clients see class.
+type lifecycleShift struct {
+	days  int
+	date  time.Time
+	class string
+	t     tier
 }
 
 func parseLifecycleXML(b []byte) (*lifecycle, error) {
@@ -290190,8 +290328,55 @@ func newLifecycle(c lifecycleConfig) (*lifecycle, error) {
 		if more != nil && *more < 0 || less != nil && *less < 1 || more != nil && less != nil && *less-1 <= *more {
 			return bad("InvalidArgument", "rule %q: no object has such a size", r.ID)
 		}
-		if r.Expiration == nil && r.Noncurrent == nil && r.Abort == nil {
+		if r.Expiration == nil && r.Noncurrent == nil && r.Abort == nil && len(r.Shifts) == 0 && len(r.OldShifts) == 0 {
 			return bad("InvalidRequest", "rule %q: at least one action needs to be specified", r.ID)
+		}
+		for j := range r.Shifts {
+			x := &r.Shifts[j]
+			if err := unknown(x.Rest); err != nil {
+				return nil, err
+			}
+			sh, err := lifecycleClassOf(r.ID, x.Class)
+			if err != nil {
+				return nil, err
+			}
+			switch {
+			case (x.Days != nil) == (x.Date != ""):
+				return bad("MalformedXML", "rule %q: a Transition has one of Days and Date", r.ID)
+			case x.Days != nil && (*x.Days < 0 || *x.Days > lifecycleMaxDays):
+				return bad("InvalidArgument", "rule %q: Transition Days must be from 0 to %d", r.ID, lifecycleMaxDays)
+			case x.Days != nil:
+				sh.days = *x.Days
+			default:
+				if sh.date, err = parseLifecycleDate(x.Date); err != nil {
+					return nil, err
+				}
+				x.Date = sh.date.Format(time.RFC3339)
+			}
+			if slices.ContainsFunc(out.shifts, func(o lifecycleShift) bool { return o.class == sh.class }) {
+				return bad("InvalidArgument", "rule %q: two Transitions to %s", r.ID, sh.class)
+			}
+			out.shifts = append(out.shifts, sh)
+		}
+		for j := range r.OldShifts {
+			x := &r.OldShifts[j]
+			if err := unknown(x.Rest); err != nil {
+				return nil, err
+			}
+			sh, err := lifecycleClassOf(r.ID, x.Class)
+			if err != nil {
+				return nil, err
+			}
+			if x.Newer != nil {
+				return bad("NotImplemented", "rule %q: NewerNoncurrentVersions in a NoncurrentVersionTransition is not supported by ZeroS3; the bucket's rules are as they were", r.ID)
+			}
+			if x.Days == nil || *x.Days < 0 || *x.Days > lifecycleMaxDays {
+				return bad("InvalidArgument", "rule %q: NoncurrentDays of a NoncurrentVersionTransition must be from 0 to %d", r.ID, lifecycleMaxDays)
+			}
+			if sh.days = *x.Days; slices.ContainsFunc(out.oldShifts, func(o lifecycleShift) bool { return o.class == sh.class }) {
+				return bad("InvalidArgument", "rule %q: two NoncurrentVersionTransitions to %s", r.ID, sh.class)
+			}
+			out.oldShifts = append(out.oldShifts, sh)
 		}
 		if e := r.Expiration; e != nil {
 			if err := unknown(e.Rest); err != nil {
@@ -290304,6 +290489,75 @@ func (r *lifecycleRule) objectDue(created time.Time) (time.Time, bool) {
 		return lifecycleMidnight(created, r.days), true
 	}
 	return r.date, !r.date.IsZero()
+}
+
+// lifecycleClassOf is the tier of an S3 storage class that this store keeps readable as it is (DF241). The classes that S3 makes
+// clients restore before a read (GLACIER, DEEP_ARCHIVE) are refused rather than shown: a client would not read them.
+func lifecycleClassOf(rule, class string) (lifecycleShift, error) {
+	switch class {
+	case "STANDARD_IA", "ONEZONE_IA":
+		return lifecycleShift{class: class, t: tierWarm}, nil
+	case "GLACIER_IR":
+		return lifecycleShift{class: class, t: tierCold}, nil
+	case "GLACIER", "DEEP_ARCHIVE", "INTELLIGENT_TIERING", "STANDARD", "REDUCED_REDUNDANCY", "EXPRESS_ONEZONE", "OUTPOSTS", "SNOW":
+		return lifecycleShift{}, &lifecycleError{"NotImplemented", fmt.Sprintf("rule %q: transitions to %s are not supported by ZeroS3, whose objects stay readable as they are: "+
+			"use STANDARD_IA or ONEZONE_IA (the warm tier) or GLACIER_IR (the cold tier); the bucket's rules are as they were", rule, class)}
+	}
+	return lifecycleShift{}, &lifecycleError{"InvalidStorageClass", fmt.Sprintf("rule %q: %q is no storage class", rule, class)}
+}
+
+// due is the first instant at which the transition applies to what was made (or replaced) at t.
+func (x *lifecycleShift) due(t time.Time) time.Time {
+	if !x.date.IsZero() {
+		return x.date
+	}
+	return lifecycleMidnight(t, x.days) // t and the days, rounded up to a midnight UTC, as in S3
+}
+
+// shifting says whether some enabled rule has a transition.
+func (l *lifecycle) shifting() bool {
+	return l != nil && slices.ContainsFunc(l.rules, func(r lifecycleRule) bool { return len(r.shifts)+len(r.oldShifts) > 0 })
+}
+
+// shiftAt is the coldest transition that rules give an object (old: a retained version) of key and size, made (or replaced) at t,
+// at the instant now; ok false: none.
+func (l *lifecycle) shiftAt(old bool, key string, size int64, t, now time.Time) (x lifecycleShift, ok bool) {
+	if l == nil {
+		return x, false
+	}
+	for i := range l.rules {
+		r := &l.rules[i]
+		if !strings.HasPrefix(key, r.prefix) || !r.fits(size) {
+			continue
+		}
+		l := r.shifts
+		if old {
+			l = r.oldShifts
+		}
+		for _, y := range l {
+			if !y.due(t).After(now) && (!ok || y.t > x.t) {
+				x, ok = y, true
+			}
+		}
+	}
+	return x, ok
+}
+
+// lifecycleClassOfRoot is the storage class that S3 clients are told of an object (old: a version retained at retained) by rules at
+// now (DF241): that of the coldest transition due, which the tier policy then asks for, or STANDARD. The bytes move with the next
+// placement pass (`serve -maintenance-placement`, `tier rebalance`). The time is that in the manifest's ID, as for the tiers.
+func lifecycleClassOfRoot(rules *lifecycle, old bool, key string, e *objectEntry, retained, now time.Time) string {
+	if !rules.shifting() || e == nil {
+		return "STANDARD"
+	}
+	at, ok := uuidTime(e.manifestUUID)
+	if old {
+		at, ok = retained, !retained.IsZero()
+	}
+	if x, due := rules.shiftAt(old, key, e.size, at, now); ok && due {
+		return x.class
+	}
+	return "STANDARD"
 }
 
 // objectDue is the first instant at which one of rules, whose prefixes key may or may not have, ends an object, and that rule.
@@ -290469,6 +290723,18 @@ type LifecycleReport struct {
 	Next    *time.Time       `json:"next,omitempty"`    // nothing of what there is falls due before
 	Millis  int64            `json:"ms"`
 	Error   string           `json:"error,omitempty"`
+	// Classes is a plan's count of what transitions give a class other than STANDARD at the instant (DF241): its tier is asked
+	// for from then on, and the bytes move with the next placement pass.
+	Classes map[string]*LifecycleClass `json:"classes,omitempty"`
+}
+
+// LifecycleClass is what has one storage class by the rules (DF241).
+type LifecycleClass struct {
+	Tier         string `json:"tier"`
+	Objects      int64  `json:"objects,omitempty"`
+	ObjectBytes  int64  `json:"object_bytes,omitempty"`
+	Versions     int64  `json:"versions,omitempty"`
+	VersionBytes int64  `json:"version_bytes,omitempty"`
 }
 
 type lifecyclePass struct {
@@ -290974,6 +291240,11 @@ func (s *Store) setLifecycle(bucket string, l *lifecycle, attaching bool) error 
 			if err := cmp.Or(s.ensureStoreFormat(storeFormatVersionHistoryPrune), s.ensureFeature(objectLifecycleFeature)); err != nil {
 				return err
 			}
+			if l.shifting() { // older builds would not read such a record (DF241)
+				if err := s.ensureFeature(lifecycleShiftFeature); err != nil {
+					return err
+				}
+			}
 		}
 		text := l.record()
 		payload, err := json.Marshal(journalCreateBucketPayload{Bucket: bucket, CreatedAt: b.createdAt, Lifecycle: &text})
@@ -291302,6 +291573,12 @@ func (srv *Server) setExpirationOf(w http.ResponseWriter, bucket, key string, e 
 func (srv *Server) setExpirationRead(w http.ResponseWriter, r *http.Request, bucket, key string, e *objectEntry, man *servedManifest) {
 	if srv.store.anyLifecycle.Load() && !strings.Contains(r.URL.RawQuery, "versionId=") {
 		srv.setExpiration(w, bucket, key, e.size, func() (time.Time, error) { return man.man.CreatedAt, nil })
+		// and the class that a transition gives it, as S3 tells it (DF241); STANDARD is not told
+		if l, err := srv.store.lifecycleOf(bucket); err == nil && l.shifting() {
+			if c := lifecycleClassOfRoot(l, false, key, e, time.Time{}, time.Now()); c != "STANDARD" {
+				w.Header().Set("X-Amz-Storage-Class", c)
+			}
+		}
 	}
 }
 
@@ -291345,7 +291622,72 @@ func (s *Store) planLifecycle(ctx context.Context, req lifecycleRequest) (Lifecy
 	if req.At != nil {
 		now = *req.At
 	}
-	return s.runLifecycle(ctx, req.Bucket, l, now, true, nil)
+	rep, err := s.runLifecycle(ctx, req.Bucket, l, now, true, nil)
+	if err == nil && l.shifting() {
+		rep.Classes, err = s.lifecycleClasses(ctx, req.Bucket, l, now)
+	}
+	return rep, err
+}
+
+// lifecycleClasses counts the objects and retained versions of bucket that rules give a class other than STANDARD at now (DF241).
+// Like ListObjectVersions it reads views of one moment; what is gone by the time is gone from the plan, too.
+func (s *Store) lifecycleClasses(ctx context.Context, bucket string, l *lifecycle, now time.Time) (map[string]*LifecycleClass, error) {
+	out := map[string]*LifecycleClass{}
+	add := func(class string) *LifecycleClass {
+		if out[class] == nil {
+			x, _ := lifecycleClassOf("", class)
+			out[class] = &LifecycleClass{Tier: x.t.String()}
+		}
+		return out[class]
+	}
+	lo := nsKey(bucket, "")
+	s.mu.Lock()
+	objs, release, err := s.nsObjectView(lo)
+	if err != nil {
+		s.mu.Unlock()
+		return nil, err
+	}
+	defer release()
+	hist, release2, err := s.nsHistoryView(lo)
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	defer release2()
+	for n := 0; objs.next() && bytes.HasPrefix(objs.key, []byte(lo)); n++ {
+		if n%4096 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		e, err := objs.value()
+		if err != nil {
+			return nil, s.nsFailed(err)
+		}
+		if c := lifecycleClassOfRoot(l, false, string(objs.key[len(lo):]), e, time.Time{}, now); c != "STANDARD" {
+			x := add(c)
+			x.Objects++
+			x.ObjectBytes += e.size
+		}
+	}
+	for n := 0; hist.next() && bytes.HasPrefix(hist.key, []byte(lo)); n++ {
+		if n%4096 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		rows, err := hist.value()
+		if err != nil {
+			return nil, s.nsFailed(err)
+		}
+		for _, e := range rows {
+			if versionMarker(e) {
+				continue
+			}
+			if c := lifecycleClassOfRoot(l, true, string(hist.key[len(lo):]), versionEntry(e), e.archivedAt, now); c != "STANDARD" {
+				x := add(c)
+				x.Versions++
+				x.VersionBytes += e.size
+			}
+		}
+	}
+	return out, nil
 }
 
 // handleLifecycle: GET is the state of the rules, POST carries them out now, POST ?plan says what a pass would do.

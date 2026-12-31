@@ -77,7 +77,7 @@ func df185Reach(t testing.TB, s *Store, owner func(UsageRoot) string) map[[32]by
 			m[o] = class
 		}
 	}
-	_, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+	_, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, _ rootAge, chunks []chunkRef) {
 		if bucket == volTierBucket || scope == scopeSnapshot {
 			return // without the root's name
 		}
