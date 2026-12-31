@@ -140,6 +140,21 @@ func TestDF239WorkspaceCopies(t *testing.T) {
 	if again := must2(df211Apply(home, w.Series, x.Series)); again.Capture != nil {
 		t.Fatalf("%+v", again)
 	}
+	// Retention beside branch bases (section 16zu2): a copy of another store is no branch of this one's trees, so at most one common
+	// generation each is held, and the work stays (DF239 with DF238).
+	for _, series := range []string{w.Series, x.Series} {
+		for _, m := range df211Members(t, home, series) {
+			if m.Kind != "tree" {
+				continue
+			}
+			holds := must2(home.ftHolds(m.ID))
+			if trees := must2(home.rootIDs(fileTreeKind)); len(holds) >= len(trees) {
+				t.Fatalf("%s holds %v", m.Name, holds)
+			}
+			must2(home.FileTreeRetain(m.ID, 1))
+		}
+	}
+	df211Same(t, "after retention", df211State(t, home, w.Series, 0), want)
 	must2(home.WorkspaceDelete(x.Series))
 	mustOK(t, home.Close())
 	home = df163Open(t, dir+"/home")
