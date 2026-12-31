@@ -380,3 +380,20 @@ func TestDF238Lab(t *testing.T) {
 		s.Close()
 	}
 }
+
+// TestDF238Profile runs the cold derivation of A once, for a CPU profile (-cpuprofile).
+func TestDF238Profile(t *testing.T) {
+	data := os.Getenv("DF238_DATA")
+	if data == "" {
+		t.Skip("DF238_DATA")
+	}
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("pypi"))
+	es, _ := os.ReadDir(filepath.Join(data, "A"))
+	for _, e := range es {
+		df238Put(t, s, "pypi", "botocore/"+e.Name(), filepath.Join(data, "A", e.Name()))
+	}
+	recipe := &DeriveRecipe{Version: 1, Inputs: []DeriveInput{{Name: "pypi", Bucket: "pypi", Prefix: "botocore"}}, Steps: []DeriveStep{{Input: "pypi", Op: "unpack", To: "out"}}}
+	res, _, d := df238Derive(t, s, &DeriveRequest{Version: 1, New: true, Recipe: recipe, Operation: newUUIDv7()})
+	df238Emit(t, df238Row{"row": "profile", "ms": d.Milliseconds(), "work": res.Work})
+}

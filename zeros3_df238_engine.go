@@ -789,8 +789,9 @@ type deriveRun struct {
 	since   int64 // bytes made since the last commit
 	every   int64
 	done    []deriveUnit
-	dirs    map[string]bool         // directories without attributes of their own, whose times are to be set
+	dirs    map[string]bool        // directories without attributes of their own, whose times are to be set
 	made    map[string]*deriveUnit // units made by this run, by key
+	buf     []byte
 }
 
 // Derive runs a derivation.
@@ -1236,7 +1237,7 @@ func (rn *deriveRun) unit(u *derivePlanned) error {
 	}
 	rn.work.Named += rn.x.named - before
 	rn.work.Written += rn.x.copied - copied
-	rn.since += u.Bytes
+	rn.since += u.Bytes // bytes made since the last commit, named or stored
 	return nil
 }
 
@@ -1421,7 +1422,11 @@ func (r *deriveRA) ReadAt(p []byte, off int64) (int, error) {
 		if r.block == nil || o < r.at || o >= r.at+int64(len(r.block)) {
 			at := o - o%deriveBlock
 			want := min(int64(deriveBlock), r.in.size-at)
-			b := make([]byte, want)
+			b := r.block
+			if cap(b) < int(want) {
+				b = make([]byte, deriveBlock)
+			}
+			b = b[:want]
 			rd := r.in.open(at, want)
 			_, err := io.ReadFull(rd, b)
 			rd.Close()
@@ -1780,14 +1785,16 @@ func (w *deriveWriter) file(name string, h deriveHeader, data io.Reader, in *com
 			return fmt.Errorf("%s: %w", name, err)
 		}
 		rn.work.Named += rn.x.named - before
-		rn.since += h.size - (rn.x.named - before)
 		return w.xattrs(full, h)
 	}
 	f, err := rn.out.OpenFile(full, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		return err
 	}
-	buf := make([]byte, 1<<20)
+	if rn.buf == nil {
+		rn.buf = make([]byte, 1<<20)
+	}
+	buf := rn.buf[:min(int64(len(rn.buf)), max(h.size, 4096))] // one buffer for the run: members are mostly small
 	at := int64(0)
 	for {
 		k, rerr := io.ReadFull(data, buf)
@@ -1808,7 +1815,6 @@ func (w *deriveWriter) file(name string, h deriveHeader, data io.Reader, in *com
 	}
 	rn.work.Decoded += at
 	rn.work.Written += at
-	rn.since += at
 	w.bytes += at - h.size
 	err = f.finish("", h.attr())
 	if err = errors.Join(err, f.Close()); err != nil {
@@ -1947,11 +1953,12 @@ func deriveXattrs(xs []FileTreeXattr) string {
 
 // deriveExpect builds what the output of one unit should be, without writing.
 type deriveExpect struct {
-	u       *deriveUnit
-	strip   int
-	want    map[string]*deriveEntry
+	u        *deriveUnit
+	strip    int
+	want     map[string]*deriveEntry
 	explicit map[string]bool
-	decoded int64
+	decoded  int64
+	buf      []byte
 }
 
 func (e *deriveExpect) path(name string) (string, error) {
@@ -1998,7 +2005,10 @@ func (e *deriveExpect) file(name string, h deriveHeader, data io.Reader, _ *comp
 		return err
 	}
 	d := sha256.New()
-	n, err := io.CopyBuffer(d, data, make([]byte, 1<<20))
+	if e.buf == nil {
+		e.buf = make([]byte, 1<<20)
+	}
+	n, err := io.CopyBuffer(d, data, e.buf)
 	if err != nil {
 		return fmt.Errorf("%s: %w", name, err)
 	}
