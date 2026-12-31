@@ -32411,6 +32411,8 @@ type Store struct {
 	anyVersions                   atomic.Bool      // section 16zs: a bucket keeps versions, or did
 	anyLifecycle                  atomic.Bool      // section 16zs2: a bucket has rules, or had
 	lifecycleRun                  atomic.Pointer[lifecycleRunner]
+	genMu                         sync.Mutex // section 16zs4: one pass, or a change of the rules, at a time
+	genSeen                       genSeen    // its server's last pass
 	// DF146: receipts of roots that appends replaced (section 10a-ter), and of transactions.
 	superseded   supersededRoots
 	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
@@ -45896,6 +45898,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3LifecyclePath {
 		srv.handleLifecycle(w, r, rawQuery, check)
+		return
+	}
+	if rawPath == zeros3GenRulesPath {
+		srv.handleGenLifecycle(w, r, rawQuery, check)
 		return
 	}
 	if strings.HasPrefix(rawPath, zeros3TreePrefix) {
@@ -87297,6 +87303,8 @@ type syncDiscoveryResponse struct {
 	Actions int `json:"actions,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
 	Lifecycle int `json:"lifecycle,omitempty"`
+	// GenLifecycle (DF241) is the version of requests zeros3GenRulesPath answers: rules of generations, plans, runs (section 16zs4).
+	GenLifecycle int `json:"generation_lifecycle,omitempty"`
 	// Changes (DF224) is the version of feeds zeros3ChangesPath answers (section 16zs3).
 	Changes int `json:"changes,omitempty"`
 	// Follow (DF230) is the version of requests zeros3FollowPath answers: followers, their sources' states (section 16zl3).
@@ -88700,7 +88708,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Records = recAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
-	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
+	d.Lifecycle, d.Stage, d.Views, d.GenLifecycle = 1, stageVersion, viewSelectVersion, 1
 	d.Dataset = datasetAPI
 	d.Changes = changesAPI
 	d.Follow = followAPI
@@ -283501,7 +283509,7 @@ func (u *ownerMarks) leafGroups() func(*snapCatalog) string {
 		if u.name == nil {
 			return c.bucket
 		}
-		return c.bucket + "\x00" + u.name(UsageRoot{"snapshot", c.id, c.bucket, ""})
+		return c.bucket + "\x00" + u.name(UsageRoot{Kind: "snapshot", ID: c.id, Bucket: c.bucket})
 	}
 }
 
@@ -283527,7 +283535,7 @@ func (u *ownerMarks) begin(roots *rootLog) {
 	for c := (rootLogCursor{l: roots}); c.next(); {
 		if st := &c.st; st.kind == stepManifest {
 			bucket, key := st.names()
-			root, class := UsageRoot{"bucket", bucket, bucket, key}, uint8(usageRetained)
+			root, class := UsageRoot{Kind: "bucket", ID: bucket, Bucket: bucket, Key: key}, uint8(usageRetained)
 			switch st.scope {
 			case scopeCurrent:
 				class = usageCurrent
@@ -283539,7 +283547,7 @@ func (u *ownerMarks) begin(roots *rootLog) {
 	}
 	u.vers.settle(u.sets)
 	for _, sn := range u.snapshots {
-		u.files["snapshots/"+sn[0]+".snap"] = u.sets.push(0, u.owner(UsageRoot{"snapshot", sn[0], sn[1], ""}), usageRetained)
+		u.files["snapshots/"+sn[0]+".snap"] = u.sets.push(0, u.owner(UsageRoot{Kind: "snapshot", ID: sn[0], Bucket: sn[1]}), usageRetained)
 	}
 }
 
@@ -283581,7 +283589,7 @@ func (u *ownerMarks) version(ui int32, st *reachStep, v *reachManifest) {
 // part begins the merge of an open upload's part.
 func (u *ownerMarks) part(bucket, key string, size int64) {
 	if u != nil {
-		u.at = u.sets.push(0, u.owner(UsageRoot{"bucket", bucket, bucket, key}), usagePending)
+		u.at = u.sets.push(0, u.owner(UsageRoot{Kind: "bucket", ID: bucket, Bucket: bucket, Key: key}), usagePending)
 		a := u.amount(u.at)
 		a[usageVersions]++
 		a[usageLogical] += size
@@ -283675,7 +283683,7 @@ func (u *ownerMarks) typedRoots(c *volCapture) {
 		r := &c.roots[i]
 		var set uint32
 		if r.snap != nil {
-			set = u.sets.push(0, u.owner(UsageRoot{"snapshot", r.snap.id, r.snap.bucket, r.snap.prefix}), usageRetained)
+			set = u.sets.push(0, u.owner(UsageRoot{Kind: "snapshot", ID: r.snap.id, Bucket: r.snap.bucket, Key: r.snap.prefix}), usageRetained)
 			u.files["snapshots/"+r.snap.id+".snap"] = set
 		} else {
 			kind, k := "volume", volumeKind
@@ -283692,7 +283700,11 @@ func (u *ownerMarks) typedRoots(c *volCapture) {
 					class = usageRetained
 				}
 			}
-			owner := u.owner(UsageRoot{Kind: kind, ID: id})
+			var g uint64
+			if gen != "uncommitted" {
+				g, _ = strconv.ParseUint(gen, 16, 64)
+			}
+			owner := u.owner(UsageRoot{Kind: kind, ID: id, Gen: g})
 			set = u.sets.push(0, owner, class)
 			if gen != "uncommitted" {
 				u.files[k.dir+"/"+r.key+k.ext] = set
@@ -283838,6 +283850,7 @@ type UsageRoot struct {
 	ID     string // the bucket's name, or a UUID
 	Bucket string // also of a snapshot
 	Key    string
+	Gen    uint64 // of a volume, tree or record collection: the generation (0: what a writer has not committed); DF241
 }
 
 // own is the root that is its own owner if nobody else is: a snapshot belongs to its bucket.
@@ -291442,6 +291455,9 @@ func (r *lifecycleRunner) loop(ctx context.Context) {
 		if at := r.s.stageSweep(ctx, r.now()); !at.IsZero() && (next.IsZero() || at.Before(next)) {
 			next = at
 		}
+		if at := r.s.genSweep(ctx, r.now()); !at.IsZero() && (next.IsZero() || at.Before(next)) { // generations (section 16zs4)
+			next = at
+		}
 		var wake <-chan time.Time
 		if len(names) > 0 { // look again, but never without a rest
 			wake = time.After(time.Second)
@@ -291760,6 +291776,10 @@ func runLifecycleCLI(args []string) {
 	usage := func() { fmt.Fprintln(os.Stderr, lifecycleUsage); os.Exit(2) }
 	if len(args) == 0 {
 		usage()
+	}
+	if args[0] == "generations" { // section 16zs4
+		runGenLifecycleCLI(args[1:])
+		return
 	}
 	f := flag.NewFlagSet("lifecycle "+args[0], flag.ExitOnError)
 	f.Usage = func() { fmt.Fprintln(f.Output(), lifecycleUsage) }

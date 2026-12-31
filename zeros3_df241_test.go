@@ -1,9 +1,14 @@
 package main
 
 import (
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"maps"
 	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -143,7 +148,7 @@ func TestDF241Transitions(t *testing.T) {
 			if err != nil || !rr.OK() {
 				t.Fatalf("day %d: %v %+v", offset, err, rr.Issues)
 			}
-			marks[strings.TrimSuffix(strings.Fields(rep.GraphMark+" -")[0], ":")]++
+			marks[strings.TrimSuffix(strings.Fields(rep.GraphMark + " -")[0], ":")]++
 			for c, w := range want {
 				seen[w]++
 				if got, live := tg.of(c); !live || got.t != w {
@@ -208,4 +213,257 @@ func slicesDeleteKey(roots []df241Root, key string) []df241Root {
 		}
 	}
 	return out
+}
+
+// df241Store is a store of typed roots with six generations each and the holds that retention knows: a capture, a view, a branch, an
+// owner's tree, a record collection.
+type df241Store struct {
+	s                         *Store
+	dir                       string
+	trees                     []string // plain, captured, owned, forked from (the branch base)
+	branch                    string
+	vols                      []string // plain, viewed
+	recs                      string
+	series                    string
+	captured, viewed, baseGen uint64
+	view                      string
+}
+
+func newDF241Store(t *testing.T) *df241Store {
+	t.Helper()
+	x := &df241Store{dir: t.TempDir()}
+	x.s = df163Open(t, x.dir)
+	s := x.s
+	rng := rand.New(rand.NewPCG(241, 2))
+	shared := df150Bytes(rng, 50_000) // in every generation of every tree: never released
+	for i := range 4 {
+		ft := df150New(t, s)
+		for g := range 6 {
+			df150Put(t, ft, "shared", shared)
+			df150Put(t, ft, fmt.Sprintf("g%d", g), df150Bytes(rng, 30_000+i*1000+g)) // stays in later generations
+			df150Put(t, ft, "edit", df150Bytes(rng, 20_000+g))                       // replaced by every generation
+			df150Commit(t, ft)
+			if i == 1 && g == 1 { // generation 2 of tree 1 is captured
+				c := df179Take(t, s, "", CaptureMember{Name: "t", Kind: "tree", ID: ft.id})
+				if x.series, x.captured = c.Series, c.Members[0].Generation; x.captured != 2 {
+					t.Fatalf("captured %+v", c.Members[0])
+				}
+			}
+		}
+		x.trees = append(x.trees, ft.id)
+		mustOK(t, ft.Close())
+	}
+	x.baseGen = 3
+	fork := must2(s.FileTreeFork(x.trees[3], x.baseGen))
+	x.branch = fork.Tree
+	bw := must2(s.FileTreeOpen(x.branch, 0))
+	df150Put(t, bw, "edit", df150Bytes(rng, 7000))
+	df150Commit(t, bw)
+	mustOK(t, bw.Close())
+	for range 2 {
+		vol := df179Volume(t, s, 4<<20)
+		w := must2(s.VolumeOpenWriter(vol, 0))
+		for g := range 6 {
+			must2(w.WriteAt(df150Bytes(rng, 40_000), int64(g)*65536))
+			must2(w.Commit())
+		}
+		mustOK(t, w.Close())
+		x.vols = append(x.vols, vol)
+	}
+	r := must2(s.RecordsCreate(""))
+	x.recs = r.ID
+	for g := range 5 { // and the first, empty, generation
+		must2(s.RecordsCommit(x.recs, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: fmt.Sprintf("k%d", g), Value: df150Bytes(rng, 10_000)}, {Op: "put", Key: "same", Value: df150Bytes(rng, 9000)}}}))
+	}
+	// Generation 3 of volume 1 is read by a view, tree 2 is the owner ci's, a branch was made of generation 3 of tree 3.
+	x.viewed = 3
+	v := must2(s.ViewOpen(ViewRequest{Version: 1, View: newUUIDv7(), TTL: 3600, Members: []ViewMember{{Name: "d", Kind: "volume", ID: x.vols[1], Generation: x.viewed}}}, nil))
+	x.view = v.View
+	df184Do(t, s, OwnerRequest{Op: "create", Name: "ci"})
+	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "ci", Roots: []string{"tree:" + x.trees[2]}})
+	return x
+}
+
+// onDisk lists the generations of a root from the store's directory, not by the engine.
+func (x *df241Store) onDisk(t *testing.T, k *rootKind, id string) (gens []uint64) {
+	t.Helper()
+	ents, err := os.ReadDir(filepath.Join(x.dir, k.dir, id))
+	mustOK(t, err)
+	for _, e := range ents {
+		var g uint64
+		if n, _ := fmt.Sscanf(e.Name(), "%016x"+k.ext, &g); n == 1 && strings.HasSuffix(e.Name(), k.ext) {
+			gens = append(gens, g)
+		}
+	}
+	return gens
+}
+
+func df241Rules(t *testing.T, rules ...GenRule) *genRules {
+	t.Helper()
+	b, err := json.Marshal(GenRules{Rules: rules})
+	mustOK(t, err)
+	g, err := parseGenRules(b)
+	mustOK(t, err)
+	return g
+}
+
+// The model of a plan: by the rules alone, which generations of each root end at now, and which are held. Every generation was
+// published on day made (UTC), so each ends at the midnight after days have passed since it.
+func df241Expect(x *df241Store, made, now time.Time, rule func(kind, id string) (days, newer int, ok bool)) (ends, held map[string]bool) {
+	ends, held = map[string]bool{}, map[string]bool{}
+	for kind, ids := range map[string][]string{"tree": append(slices.Clone(x.trees), x.branch), "volume": x.vols, "records": {x.recs}} {
+		for _, id := range ids {
+			days, newer, ok := rule(kind, id)
+			if !ok {
+				continue
+			}
+			gens := []uint64{1, 2, 3, 4, 5, 6}
+			switch {
+			case id == x.branch:
+				gens = []uint64{1, 2}
+			case kind == "volume": // VolumeCreate publishes generation 1
+				gens = append(gens, 7)
+			}
+			due := made.UTC().Truncate(24 * time.Hour).Add(time.Duration(days+1) * 24 * time.Hour)
+			for i, g := range gens[:len(gens)-1] {
+				if nth := len(gens) - 1 - i; nth <= newer || due.After(now) {
+					continue
+				}
+				key := kind + ":" + volKeyOf(id, g)
+				switch {
+				case kind == "tree" && id == x.trees[1] && g == x.captured, kind == "volume" && id == x.vols[1] && g == x.viewed,
+					kind == "tree" && id == x.trees[3] && g == x.baseGen:
+					held[key] = true
+				default:
+					ends[key] = true
+				}
+			}
+		}
+	}
+	return ends, held
+}
+
+// df241Released is what ending the generations releases, from the closures of every generation of every typed root, read one by one:
+// the records that ends reach and no other generation does. Unique bytes, before compression.
+func df241Released(t *testing.T, x *df241Store, ends map[string]bool) (n int64) {
+	t.Helper()
+	gone, stay := map[[32]byte]int64{}, map[[32]byte]bool{}
+	for kind, k := range map[string]*rootKind{"tree": fileTreeKind, "volume": volumeKind, "records": recordKind} {
+		ents, err := os.ReadDir(filepath.Join(x.dir, k.dir))
+		mustOK(t, err)
+		for _, e := range ents {
+			for _, g := range x.onDisk(t, k, e.Name()) {
+				add := func(sha [32]byte, n int64) {
+					if ends[kind+":"+volKeyOf(e.Name(), g)] {
+						gone[sha] = n
+					} else {
+						stay[sha] = true
+					}
+				}
+				if k == recordKind { // map nodes and the chunks of values
+					r := must2(x.s.RecordsRootAt(e.Name(), g))
+					mustOK(t, x.s.recNames(r.tree, map[[32]byte]bool{}, true, true, func(_ byte, sum [32]byte, b []byte) { add(sum, int64(len(b))) }))
+					continue
+				}
+				need, err := x.s.poolNeeds(&PoolPart{Kind: kind, ID: e.Name(), Generation: g}, nil)
+				mustOK(t, err)
+				for _, c := range need {
+					add(c.sha, int64(c.length))
+				}
+			}
+		}
+	}
+	for sha, l := range gone {
+		if !stay[sha] {
+			n += l
+		}
+	}
+	return n
+}
+
+// Rules of every kind and precedence over six days: the plan ends what the model ends, keeps what holds keep and says why, and what it
+// says ending releases is what the closures of all generations say. A run by the plan leaves on disk what the model leaves.
+func TestDF241Generations(t *testing.T) {
+	t0 := time.Now()
+	x := newDF241Store(t)
+	if t0.UTC().Truncate(24*time.Hour) != time.Now().UTC().Truncate(24*time.Hour) {
+		t.Skip("the generations were published on two days")
+	}
+	s := x.s
+	rules := df241Rules(t,
+		GenRule{ID: "trees", Kind: "tree", Days: 2, Newer: 1},
+		GenRule{ID: "ci", Owner: "ci", Days: 1},
+		GenRule{ID: "one", Root: x.vols[0], Days: 3},
+		GenRule{ID: "vols", Kind: "volume", Days: 1, Newer: 2},
+		GenRule{ID: "recs", Kind: "records", Days: 1},
+		GenRule{ID: "off", Root: x.trees[0], Days: 1, Status: "Disabled"})
+	rule := func(kind, id string) (int, int, bool) {
+		switch {
+		case id == x.vols[0]:
+			return 3, 0, true
+		case id == x.trees[2]:
+			return 1, 0, true
+		case kind == "tree":
+			return 2, 1, true
+		case kind == "volume":
+			return 1, 2, true
+		}
+		return 1, 0, true
+	}
+	for day := range 6 {
+		now := t0.Add(time.Duration(day) * 24 * time.Hour)
+		p := must2(s.PlanGenLifecycle(rules, now, day == 3))
+		ends, held := df241Expect(x, t0, now, rule)
+		got, gotHeld := map[string]bool{}, map[string]bool{}
+		for _, r := range p.Roots {
+			if r.ID == x.series || isOwnerID(r.ID) {
+				t.Fatalf("day %d: %s %s is planned", day, r.Kind, r.ID)
+			}
+			for _, g := range r.End {
+				got[r.Kind+":"+volKeyOf(r.ID, g.Gen)] = true
+			}
+			for _, g := range r.Held {
+				key := r.Kind + ":" + volKeyOf(r.ID, g.Gen)
+				gotHeld[key] = true
+				why := strings.Join(g.Why, ";")
+				if r.ID == x.trees[1] && !strings.Contains(why, "capture "+x.series+"@1") || r.ID == x.vols[1] && !strings.Contains(why, "view "+x.view) ||
+					r.ID == x.trees[3] && !strings.Contains(why, "branch base") {
+					t.Fatalf("day %d: %s held for %q", day, key, why)
+				}
+			}
+		}
+		if !maps.Equal(got, ends) || !maps.Equal(gotHeld, held) || p.Ends != len(ends) || p.Held != len(held) {
+			t.Fatalf("day %d: ends %v held %v, want %v and %v", day, slices.Sorted(maps.Keys(got)), slices.Sorted(maps.Keys(gotHeld)), slices.Sorted(maps.Keys(ends)), slices.Sorted(maps.Keys(held)))
+		}
+		if day == 3 {
+			if len(ends) < 10 || p.Released == nil || !p.Exact || len(p.Issues) > 0 {
+				t.Fatalf("%d ends, %+v %v %v", len(ends), p.Released, p.Exact, p.Issues)
+			}
+			if want := df241Released(t, x, ends); p.Released.Unique != want || want == 0 {
+				t.Fatalf("released %d unique bytes, the closures say %d", p.Released.Unique, want)
+			}
+			// What the plan says goes, goes, and nothing else.
+			mustOK(t, s.SetGenRules(rules))
+			b := must2(json.Marshal(p))
+			var back GenPlan
+			mustOK(t, json.Unmarshal(b, &back))
+			run := must2(s.RunGenLifecycle(t.Context(), &back, now, 0))
+			if len(run.Removed) != len(ends) || len(run.Kept) != 0 { // a plan names no generation that it saw held
+				t.Fatalf("removed %d kept %v, want %d and %d", len(run.Removed), run.Kept, len(ends), len(held))
+			}
+			for kind, ids := range map[string][]string{"tree": append(slices.Clone(x.trees), x.branch), "volume": x.vols, "records": {x.recs}} {
+				for _, id := range ids {
+					for _, g := range x.onDisk(t, genKinds[kind], id) {
+						if ends[kind+":"+volKeyOf(id, g)] {
+							t.Fatalf("%s %s@%d is still there", kind, id, g)
+						}
+					}
+				}
+			}
+			if after := must2(s.PlanGenLifecycle(rules, now, false)); after.Ends != 0 || after.Held != len(held) {
+				t.Fatalf("after the run: %d end, %d held", after.Ends, after.Held)
+			}
+			return
+		}
+	}
 }
