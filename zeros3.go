@@ -225192,6 +225192,15 @@ type pqMeta struct {
 	read    func(off, n int64) ([]byte, error)
 	rename  map[string]string // project: top-level columns shown under other names (DF218)
 	none    bool              // project: no columns is none, not all
+	swap    map[int]*pqSwap   // project: row groups written anew without the rows that a table deletes (DF242)
+}
+
+// pqSwap is a row group that is shown with fewer rows.
+type pqSwap struct {
+	rows int64
+	keep func(row int) bool // of the group's rows
+	file *repPQFile
+	r    io.ReaderAt
 }
 
 // pqTop is a top-level column: a subtree of the schema, which is a tree in depth-first order, with a run of leaves.
@@ -225410,11 +225419,38 @@ func (m *pqMeta) project(read func(off, n int64) ([]byte, error), columns []stri
 		}
 		var chunks []*tcFields
 		start, plain := total, int64(0)
+		sw := m.swap[gi]
 		for _, l := range leaves {
 			cc := cols[l]
 			md, ok := tcGet[*tcFields](cc, 3)
 			if cc.index(1) >= 0 || cc.index(8) >= 0 || cc.index(9) >= 0 || !ok {
 				return refuse("a column chunk is encrypted or in another file")
+			}
+			if sw != nil { // written anew: pages of its own, no indexes, no statistics
+				flat, err := pqDecodeFlat(sw.r, sw.file, &sw.file.RowGroups[gi].Chunks[l])
+				if err != nil {
+					return nil, 0, err
+				}
+				b, nmd, err := pqFlatChunk(flat, sw.keep, md)
+				if err != nil {
+					return nil, 0, err
+				}
+				if to := renamed[l]; to != "" {
+					if p, ok := tcGet[*tcList](nmd, 3); ok && len(p.items) > 0 {
+						items := slices.Clone(p.items)
+						items[0] = []byte(to)
+						nmd.set(3, tcListType, &tcList{t: p.t, items: items})
+					}
+				}
+				nmd.set(9, tcI64, total)
+				nc := &tcFields{}
+				nc.set(2, tcI64, total)
+				nc.set(3, tcStruct, nmd)
+				literal(b)
+				u, _ := tcGet[int64](nmd, 6)
+				plain += u
+				chunks = append(chunks, nc)
+				continue
 			}
 			off, ok1 := tcGet[int64](md, 9)
 			n, ok2 := tcGet[int64](md, 7)
@@ -225448,6 +225484,9 @@ func (m *pqMeta) project(read func(off, n int64) ([]byte, error), columns []stri
 		}
 		g.set(1, tcListType, tcListOf(chunks))
 		g.set(2, tcI64, plain)
+		if sw != nil {
+			g.set(3, tcI64, sw.rows)
+		}
 		if g.index(5) >= 0 {
 			g.set(5, tcI64, start)
 		}
@@ -226122,6 +226161,10 @@ type TableSelected struct {
 	Wrong        int64  `json:"statistics_wrong"`              // column chunks whose footer claims what the values contradict
 	Digest       string `json:"digest"`                        // of what it shows
 	WrongFile    string `json:"statistics_wrong_in,omitempty"` // the first
+
+	DeletedRows   int64 `json:"rows_deleted,omitempty"`       // of a table: rows of kept row groups that its deletes delete (DF242)
+	DeletedGroups int   `json:"row_groups_deleted,omitempty"` // ... row groups without a row left
+	Rewritten     int   `json:"row_groups_rewritten,omitempty"`
 }
 
 // SelectionFile is a file of a selection as readers of the original files need it.
@@ -228201,6 +228244,7 @@ type selFile struct {
 	of     int
 	rows   int64
 	kept   int64
+	del    *selDeletes // of a table (DF242)
 }
 
 type selection struct {
@@ -228521,6 +228565,9 @@ type selPlanner struct {
 	memory  int64
 	largest int       // values in a footer
 	table   *selTable // the member is a table: columns are fields (DF218)
+
+	dels     *selDelCache
+	delBytes int64
 }
 
 // facts returns what is known about a column chunk, and finds it out if nothing is.
@@ -228711,10 +228758,12 @@ func (r *viewRoot) selectFiles() (*selection, error) {
 		return nil, err
 	}
 	p.table = table
+	p.dels = &selDelCache{pos: map[string]map[string][]int64{}, eq: map[string]*selEqSet{}}
 	out := &selection{}
 	for i, o := range l.page.contents {
-		if live == nil || live[strings.TrimPrefix(o.key, r.at)] {
-			out.files = append(out.files, selFile{path: o.key, src: o.entry, at: l.times[i]})
+		d, ok := live[strings.TrimPrefix(o.key, r.at)]
+		if live == nil || ok {
+			out.files = append(out.files, selFile{path: o.key, src: o.entry, at: l.times[i], del: d})
 			p.sum.SourceBytes += o.entry.size
 		}
 	}
@@ -228770,7 +228819,7 @@ func (r *viewRoot) selectFiles() (*selection, error) {
 // snapshots. Files keep the names that columns had when they were written; the table says which field each one is, by the file's field numbers
 // or by its name mapping. So a selection asks for fields by their names now, finds each in every file under the name it has there, and shows it
 // under the name it has now: a column that was renamed is one column, and one whose name another column had is not that one (DF218).
-func (r *viewRoot) tableFiles() (map[string]bool, *selTable, error) {
+func (r *viewRoot) tableFiles() (map[string]*selDeletes, *selTable, error) {
 	if r.m.Kind != "tree" {
 		return nil, nil, nil
 	}
@@ -228801,11 +228850,301 @@ func (r *viewRoot) tableFiles() (map[string]bool, *selTable, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	live := map[string]bool{}
+	live := map[string]*selDeletes{}
 	for _, f := range scan.Files {
-		live[f.Path] = true
+		live[f.Path] = &selDeletes{at: f.entry.path, dels: f.Deletes}
 	}
 	return live, x, nil
+}
+
+// ---- deletes of a table's files in a selection (DF242) -------------------------------------------------
+//
+// A selection of a table shows its data files without the rows that the table's delete files delete. A row group that has none of them is a
+// range of its source as before; one that has some is written anew without them, plain and uncompressed, and one that they delete whole is not
+// shown. Only row groups that the condition keeps are written. Equality deletes compare the values of their columns as the files store them:
+// two files of other types for one field (after a column was widened) refuse the selection, as do repeated columns of a group that is written.
+
+// selDeletes are what the table deletes of one data file.
+type selDeletes struct {
+	at   string // the data file's address, as position deletes name it
+	dels []TableDeleteFile
+}
+
+// selDelCache holds the delete files that a selection has read.
+type selDelCache struct {
+	mu  sync.Mutex
+	pos map[string]map[string][]int64 // file: data file's address: positions, in order
+	eq  map[string]*selEqSet
+}
+
+type selEqSet struct {
+	ids   []int
+	types []*tcFields // the columns' schema elements, as the delete file has them
+	keys  map[string]bool
+}
+
+const selDeleteMax = 64 << 20 // bytes of deletes that a selection holds
+
+func (r *viewRoot) deleteFile(rel string) (io.ReaderAt, int64, error) {
+	if r.tree == nil {
+		return nil, 0, viewErr("member %s: deletes of a table are read from its tree", r.m.Name)
+	}
+	h, err := r.tree.Open(rel)
+	if err != nil {
+		return nil, 0, err
+	}
+	return h, h.Info.Size, nil
+}
+
+func (p *selPlanner) positions(rel, at string) ([]int64, error) {
+	c := p.dels
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if m, ok := c.pos[rel]; ok {
+		return m[at], nil
+	}
+	ra, size, err := p.r.deleteFile(rel)
+	if err != nil {
+		return nil, err
+	}
+	l, err := tableReadPositions(ra, size, nil)
+	if err != nil {
+		return nil, fmt.Errorf("delete file %s: %w", rel, err)
+	}
+	m := map[string][]int64{}
+	for _, x := range l {
+		m[x.path] = append(m[x.path], x.pos)
+	}
+	for k := range m {
+		slices.Sort(m[k])
+		m[k] = slices.Compact(m[k])
+	}
+	if p.delBytes += 16 * int64(len(l)); p.delBytes > selDeleteMax {
+		return nil, viewErr("the deletes of this selection take more than %d bytes", selDeleteMax)
+	}
+	c.pos[rel] = m
+	return m[at], nil
+}
+
+// selTopLeaf finds the leaf of a top-level column of single values by its field number (or, without numbers, by the name that maps to it).
+func (m *pqMeta) selTopLeaf(id int, byName map[string]int) (int, *tcFields, bool) {
+	for _, n := range m.names {
+		top := m.have[n]
+		el := m.schema[top.from]
+		fid, ok := tcGet[int64](el, 9)
+		if !ok && byName != nil {
+			fid = int64(byName[n])
+		}
+		if int(fid) != id || id == 0 {
+			continue
+		}
+		if top.leaves != 1 || top.to-top.from != 1 {
+			return 0, nil, false
+		}
+		if rep, _ := tcGet[int64](el, 3); rep == 2 {
+			return 0, nil, false
+		}
+		return top.leaf, el, true
+	}
+	return 0, nil, false
+}
+
+func selSameType(a, b *tcFields) bool {
+	for _, id := range []int16{1, 2, 6, 7, 8, 10} {
+		var x, y []byte
+		if i := a.index(id); i >= 0 {
+			x = tcAppendValue(nil, (*a)[i].t, (*a)[i].v)
+		}
+		if i := b.index(id); i >= 0 {
+			y = tcAppendValue(nil, (*b)[i].t, (*b)[i].v)
+		}
+		if !bytes.Equal(x, y) {
+			return false
+		}
+	}
+	return true
+}
+
+func selEqKey(b []byte, cols []*pqFlat, at []int, row int) []byte {
+	b = b[:0]
+	for k, c := range cols {
+		if c == nil { // a column that the file lacks: null
+			b = append(b, 0)
+		} else if v := c.value(row, &at[k]); v == nil {
+			b = append(b, 0)
+		} else {
+			b = binary.AppendUvarint(append(b, 1), uint64(len(v)))
+			b = append(b, v...)
+		}
+	}
+	return b
+}
+
+func (p *selPlanner) equality(d *TableDeleteFile) (*selEqSet, error) {
+	c := p.dels
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if x := c.eq[d.Path]; x != nil {
+		return x, nil
+	}
+	ra, size, err := p.r.deleteFile(d.Path)
+	if err != nil {
+		return nil, err
+	}
+	read := func(off, n int64) ([]byte, error) {
+		b := make([]byte, n)
+		if k, err := ra.ReadAt(b, off); k < len(b) {
+			return nil, cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		return b, nil
+	}
+	m, err := pqReadMeta(size, read, selValuesMax)
+	if err == nil {
+		err = m.check()
+	}
+	if err != nil {
+		return nil, fmt.Errorf("delete file %s: %w", d.Path, err)
+	}
+	f, err := repPQOpen(ra, size, repStructuredParquetLimits())
+	if err != nil {
+		return nil, fmt.Errorf("delete file %s: %w", d.Path, err)
+	}
+	x := &selEqSet{ids: d.Equality, keys: map[string]bool{}}
+	var leaves []int
+	for _, id := range d.Equality {
+		l, el, ok := m.selTopLeaf(id, nil)
+		if !ok {
+			return nil, viewErr("delete file %s has no column of single values for field %d", d.Path, id)
+		}
+		leaves, x.types = append(leaves, l), append(x.types, el)
+	}
+	var key []byte
+	for g := range f.RowGroups {
+		cols := make([]*pqFlat, len(leaves))
+		for k, l := range leaves {
+			if cols[k], err = pqDecodeFlat(ra, f, &f.RowGroups[g].Chunks[l]); err != nil {
+				return nil, fmt.Errorf("delete file %s: %w", d.Path, err)
+			}
+		}
+		at := make([]int, len(cols))
+		for row := 0; len(cols) > 0 && row < cols[0].rows; row++ {
+			key = selEqKey(key, cols, at, row)
+			if !x.keys[string(key)] {
+				x.keys[string(key)] = true
+				if p.delBytes += int64(len(key)) + 48; p.delBytes > selDeleteMax {
+					return nil, viewErr("the deletes of this selection take more than %d bytes", selDeleteMax)
+				}
+			}
+		}
+	}
+	c.eq[d.Path] = x
+	return x, nil
+}
+
+// deletes takes out of the row groups of x that the selection keeps the rows that the table deletes.
+func (p *selPlanner) deletes(x *selSource) error {
+	f, m := x.f, x.meta
+	if f.del == nil || len(f.del.dels) == 0 || len(f.groups) == 0 {
+		return nil
+	}
+	starts := make([]int64, len(m.groups))
+	for g := 1; g < len(m.groups); g++ {
+		starts[g] = starts[g-1] + m.groups[g-1].rows
+	}
+	var pos []int64
+	var eqs []*selEqSet
+	for i := range f.del.dels {
+		d := &f.del.dels[i]
+		if d.Content == "position" {
+			l, err := p.positions(d.Path, f.del.at)
+			if err != nil {
+				return err
+			}
+			pos = append(pos, l...)
+			continue
+		}
+		e, err := p.equality(d)
+		if err != nil {
+			return err
+		}
+		eqs = append(eqs, e)
+	}
+	slices.Sort(pos)
+	ra := pqReaderAt(m.read)
+	var file *repPQFile
+	if len(eqs) > 0 || len(pos) > 0 {
+		var err error
+		if file, err = repPQOpen(ra, m.size, repStructuredParquetLimits()); err != nil {
+			return err
+		}
+		if len(file.RowGroups) != len(m.groups) {
+			return errPQDamaged
+		}
+	}
+	kept := f.groups[:0]
+	f.kept = 0
+	var key []byte
+	for _, g := range f.groups {
+		rows := m.groups[g].rows
+		gone := map[int]bool{}
+		lo, _ := slices.BinarySearch(pos, starts[g])
+		for _, q := range pos[lo:] {
+			if q >= starts[g]+rows {
+				break
+			}
+			gone[int(q-starts[g])] = true
+		}
+		for _, e := range eqs {
+			cols := make([]*pqFlat, len(e.ids))
+			for k, id := range e.ids {
+				l, el, ok := m.selTopLeaf(id, x.tableNames(p))
+				if !ok {
+					if slices.ContainsFunc(m.names, func(n string) bool { id2, _ := tcGet[int64](m.schema[m.have[n].from], 9); return int(id2) == id }) {
+						return viewErr("equality deletes compare field %d, which %s has in a nested or repeated column", id, f.path)
+					}
+					continue // the file lacks the column: its rows have null there
+				}
+				if !selSameType(el, e.types[k]) {
+					return viewErr("equality deletes compare field %d, which %s stores otherwise than its delete file", id, f.path)
+				}
+				var err error
+				if cols[k], err = pqDecodeFlat(ra, file, &file.RowGroups[g].Chunks[l]); err != nil {
+					return err
+				}
+			}
+			at := make([]int, len(cols))
+			for row := range int(rows) {
+				if key = selEqKey(key, cols, at, row); e.keys[string(key)] { // a column that the file lacks is null in every row
+					gone[row] = true
+				}
+			}
+		}
+		switch n := int64(len(gone)); {
+		case n == rows:
+			p.sum.DeletedGroups++
+			p.sum.DeletedRows += n
+			continue
+		case n > 0:
+			if m.swap == nil {
+				m.swap = map[int]*pqSwap{}
+			}
+			m.swap[g] = &pqSwap{rows: rows - n, keep: func(row int) bool { return !gone[row] }, file: file, r: ra}
+			p.sum.Rewritten++
+			p.sum.DeletedRows += n
+		}
+		kept = append(kept, g)
+		f.kept += rows - int64(len(gone))
+	}
+	f.groups = kept
+	return nil
+}
+
+// tableNames is the name mapping of the table, for files without field numbers.
+func (x *selSource) tableNames(p *selPlanner) map[string]int {
+	if p.table == nil {
+		return nil
+	}
+	return p.table.byName
 }
 
 // selTable is what a selection of a table knows of its fields.
@@ -228873,6 +229212,9 @@ func (p *selPlanner) batch(files []selFile) error {
 	workers := maintWorkers()
 	parallelFor(len(files), workers, 1, func(i int) { src[i], errs[i] = p.open(&files[i]) })
 	for i, err := range errs {
+		if err == nil && src[i] == nil && files[i].del != nil && len(files[i].del.dels) > 0 { // shown as it is, its deleted rows would come back
+			err = viewErr("the table deletes rows of it, and it cannot be read here: %s", cmp.Or(files[i].why, files[i].state))
+		}
 		if err != nil {
 			return fmt.Errorf("%s: %w", files[i].path, err)
 		}
@@ -228913,6 +229255,13 @@ func (p *selPlanner) batch(files []selFile) error {
 			f.groups, f.kept = append(f.groups, j.group), f.kept+g.rows
 			if unsure[i] {
 				p.sum.Unjudged++
+			}
+		}
+	}
+	for _, x := range src {
+		if x != nil {
+			if err := p.deletes(x); err != nil {
+				return fmt.Errorf("%s: %w", x.f.path, err)
 			}
 		}
 	}
@@ -229042,7 +229391,7 @@ func (p *selPlanner) project(x *selSource) error {
 		renamed = renamed || n != c && (len(columns) == 0 || slices.Contains(columns, n))
 	}
 	m.none = x.to != nil && len(columns) == 0 // a file of a table with no column that is a field now shows none
-	if len(f.groups) == len(m.groups) && (len(columns) == 0 && !m.none || len(columns) == len(m.names)) && !renamed {
+	if len(f.groups) == len(m.groups) && (len(columns) == 0 && !m.none || len(columns) == len(m.names)) && !renamed && len(m.swap) == 0 {
 		return nil
 	}
 	m.rename = x.to
@@ -229055,6 +229404,9 @@ func (p *selPlanner) project(x *selSource) error {
 	}, columns, append([]int{}, f.groups...))
 	if rerr != nil {
 		return rerr
+	}
+	if err != nil && len(m.swap) > 0 || err != nil && f.del != nil && len(f.del.dels) > 0 {
+		return fmt.Errorf("the deletes of the table cannot be applied to it: %w", err)
 	}
 	if err != nil {
 		f.state, f.why, f.groups, f.kept = "unread", strings.TrimPrefix(err.Error(), "parquet: "), nil, 0
@@ -314443,7 +314795,8 @@ const (
 	tableVersions = "write.metadata.previous-versions-max"
 	tableNameProp = "zeros3.name"
 	tableOpKey    = "zeros3.operation-id"
-	tableChunk    = 512 // a file's chunks of so many bytes are named, shorter ones copied: it is never edited, and small columns are chunks
+	tableExpired  = "zeros3.expired-metadata" // property: manifests and lists of snapshots that a writer expired, removed with the next change (DF242)
+	tableChunk    = 512                       // a file's chunks of so many bytes are named, shorter ones copied: it is never edited, and small columns are chunks
 )
 
 // Bounds; variables for tests and the lab.
@@ -316472,6 +316825,18 @@ func (v *tableView) plan(ctx context.Context, x *TableChange, src []tableSource)
 		}
 	}
 	e.now = max(time.Now().UnixMilli(), e.m.LastUpdated)
+	if l := e.m.Properties[tableExpired]; l != "" && !x.Create { // what an earlier expiry left to its writer goes now
+		var rels []string
+		if json.Unmarshal([]byte(l), &rels) == nil && v.rd != nil {
+			for _, rel := range rels {
+				if i, err := v.rd.Stat(rel); err == nil {
+					e.drop[rel] = i.Size
+				}
+			}
+		}
+		delete(e.m.Properties, tableExpired)
+		e.dirty = true
+	}
 	v.meta = e.m // paths and numbers are looked up in the new one from here on; it has all that the old one had
 	steps := []func() error{e.properties, func() error { return e.evolve(x.Evolve) }, func() error { return e.files(ctx, ref, src) }, e.refs, e.expire}
 	if x.ice != nil {
@@ -318913,15 +319278,29 @@ func (e *tableEdit) expire() error {
 		}
 		return err
 	}
+	var later []string // a writer that expires reads them afterwards, to find the files it is to delete (Spark's expire_snapshots)
+	lag := func(at string, size int64) error {
+		if e.x.ice == nil {
+			return drop(at, size)
+		}
+		rel, err := e.v.rel(at)
+		later = append(later, rel)
+		return err
+	}
 	for _, r := range dead {
-		if err := drop(r.path, r.length); err != nil {
+		if err := lag(r.path, r.length); err != nil {
 			return err
 		}
 	}
 	for _, s := range gone {
-		if err := drop(s.List, 0); err != nil {
+		if err := lag(s.List, 0); err != nil {
 			return err
 		}
+	}
+	if len(later) > 0 {
+		slices.Sort(later)
+		b, _ := json.Marshal(later)
+		m.Properties[tableExpired] = string(b)
 	}
 	for p, size := range files {
 		if err := drop(p, size); err != nil {
@@ -319850,6 +320229,12 @@ func (s *Store) TableCheck(id string, gen uint64, deep bool) (*TableCheck, error
 	}
 	for _, l := range m.MetadataLog {
 		name(l.File, "metadata file", -1)
+	}
+	var later []string
+	if json.Unmarshal([]byte(m.Properties[tableExpired]), &later) == nil {
+		for _, rel := range later {
+			used[rel] = true
+		}
 	}
 	seen, files := map[string]bool{}, map[string]*tableFile{}
 	for _, sn := range m.Snapshots {
@@ -321153,8 +321538,11 @@ func (s *Store) iceChange(ctx context.Context, id, stage string, require []iceRe
 		case "remove-snapshot-ref":
 			x.Refs = append(x.Refs, TableRefChange{Name: u.Ref, Remove: true})
 		case "remove-snapshots":
-			if len(u.SnapshotIDs) > 0 {
-				x.Expire = &TableExpire{Snapshots: u.SnapshotIDs}
+			if len(u.SnapshotIDs) > 0 { // a writer may say so once for each (DF242)
+				if x.Expire == nil {
+					x.Expire = &TableExpire{}
+				}
+				x.Expire.Snapshots = append(x.Expire.Snapshots, u.SnapshotIDs...)
 			}
 		default:
 			return x, nil, iceErr("update %q is not known", u.Action)
