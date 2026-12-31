@@ -1,0 +1,11 @@
+# DF243 own slice, targeted lanes on source 3dfe9ab4 (and its parent for the race run, same zeros3.go archive paths)
+normal, 64 s: TestDF158Archive TestDF155ArchivesThatRepeat TestDF217Archive TestDF201ProtectedArchive TestDF201RecoveryFile TestDF234Media
+  TestDF234Recall TestDF234Settings TestDF234OwnerSettings TestDF235RecoveryArchive TestDF236Records{Export,Lifecycle,Server,CLI}
+  TestDF239Compose TestDF239Owners TestDF231OwnerTransfer TestDF204Recovery TestDF243ArchiveRecords TestDF243Workflow: ok
+  (why these: archive writer/reader/import, protection and media of archives, recovery plans, records export/lifecycle, owners)
+retire-all (ZEROS3_G1_RETIRE_ALL=1), 16 s: TestDF158Archive TestDF235RecoveryArchive TestDF239Compose TestDF243ArchiveRecords TestDF243Workflow: ok
+race, 175 s build+run: -race TestDF243ArchiveRecords TestDF243Workflow: ok (archive planning workers, readers held while served)
+fuzz: none; no new decoder (archive records roots parse with DF236's parseRecordsRoot, catalog lines are written, not parsed, by Go)
+crash/reopen: TestDF243ArchiveRecords cuts an import after its first published root (hookArchiveRoot); the rerun completes exactly
+TestDF239Compose: assertion of DF239's limit (owner archive without collections) replaced by the new contract: the owner's
+  archive names each generation, export -all below the prefix holds the collection, ownIn proves the store-level owner archive
