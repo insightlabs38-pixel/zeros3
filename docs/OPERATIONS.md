@@ -395,6 +395,11 @@ member explains the format, the second is a reader that needs only Python.
 - **Compression:** LZMA (`.lzma` members) by default, 1 to 5 MB of
   content per second and core. `-compression gzip` takes a tenth of the CPU or less
   and gives files 1.7 to 3.2 times as large where versions resemble each other.
+- **Cores of a running server (DF240):** an export with `-endpoint` (archives, `capture archive`, `workspace export`, `patch create`) codes on one
+  core and on those the server lends it, one block at a time: all but one of its cores (GOMAXPROCS, which follows a container's CPU quota), while no S3
+  request has begun within 100 ms and the Go scheduler shows no waiting, and while the live heap and the loans stay below half of its memory budget
+  (the least of GOMEMLIMIT, the cgroup's limit and the host's memory; about 96 MB a loan for LZMA). The file is the same, byte for byte. While S3 clients
+  are served an export goes on at one core. Discovery's `host` says the budget and how many loans were made and declined.
 - **Damage:** a damaged block costs what lies in it, up to 4 MiB of content; reads
   of it fail and all others still work. There is no redundancy inside. Keep a recovery file (below) or two
   copies: `archive repair -out NEW FILE COPY` writes the archive again, byte for
@@ -2192,7 +2197,8 @@ zeros3 patch create -endpoint "$A" -out all.vcdiff s3://b/key                   
   Patches that `xdelta3 -e` wrote apply too, except those with `-S djw` or `-S fgk`.
 - **Which way to take:** `transfer`, bundles and archives keep IDs, generations and versions, and need the same root on both sides. A patch keeps the bytes only and needs just these. Where `xdelta3` is used today, patches are
   of a similar size (0.8 to 1.3 times; a few hundred bytes more for tiny ones), and neither side downloads anything.
-- Limits: patches of up to 1 GiB are applied, held in the client's memory; the server keeps them in its `tmp` directory while it works. One content each: for directories use `tree sync` or `compose`.
+- Limits: a patch is read from its file as it is sent (from standard input it goes to a temporary file first), so the client needs a few MB whatever its length; the server keeps it in its `tmp` directory
+  while it works and takes as much as its free space allows (`patch_max_bytes` in discovery; servers before DF240 take 1 GiB). One content each: for directories use `tree sync` or `compose`.
 
 ### Changing many objects at once
 

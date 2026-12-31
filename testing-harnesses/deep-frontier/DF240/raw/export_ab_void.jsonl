@@ -1,0 +1,48 @@
+{"label": "r1 pin noexport small", "n": 14749, "p50_ms": 0.25, "p90_ms": 0.38, "p99_ms": 0.52, "max_ms": 2.59, "MBps": 241.6}
+{"label": "r1 pin export small", "n": 9865, "p50_ms": 0.24, "p90_ms": 0.37, "p99_ms": 13.79, "max_ms": 40.75, "MBps": 107.8}
+{"label": "r1 pin export mid", "n": 192, "p50_ms": 60.46, "p90_ms": 89.22, "p99_ms": 123.58, "max_ms": 136.75, "MBps": 512.0}
+{"label": "r1 pin export", "rc": 0, "wall": 23.528, "cpu": 0.153, "maxrss_mb": 39.1, "err": ""}
+{"label":"r1 pin identical"}
+grep: /proc/15192/status: No such file or directory
+{"label": "r1 pin host", "host": {"cpus": 4, "memory_bytes": 14338285568, "memory_from": "cgroup", "lendable_workers": 3, "lent_workers": 0, "lent_blocks": 24, "declined_busy": 9, "declined_memory": 0}}
+./ab.sh: line 16: kill: (15192) - No such process
+{"label": "r1 lent noexport small", "n": 14224, "p50_ms": 0.25, "p90_ms": 0.4, "p99_ms": 0.53, "max_ms": 3.66, "MBps": 233.0}
+{"label": "r1 lent export small", "n": 5245, "p50_ms": 0.23, "p90_ms": 0.38, "p99_ms": 35.51, "max_ms": 41.22, "MBps": 57.3}
+{"label": "r1 lent export mid", "n": 284, "p50_ms": 31.09, "p90_ms": 77.03, "p99_ms": 108.27, "max_ms": 145.04, "MBps": 757.3}
+{"label": "r1 lent export", "rc": 0, "wall": 23.187, "cpu": 0.15, "maxrss_mb": 39.5, "err": ""}
+{"label":"r1 lent identical"}
+grep: /proc/15226/status: No such file or directory
+{"label": "r1 lent host", "host": {"cpus": 4, "memory_bytes": 14338285568, "memory_from": "cgroup", "lendable_workers": 3, "lent_workers": 0, "lent_blocks": 47, "declined_busy": 63, "declined_memory": 0}}
+./ab.sh: line 16: kill: (15226) - No such process
+{"label": "r1 all noexport small", "n": 15892, "p50_ms": 0.23, "p90_ms": 0.33, "p99_ms": 0.47, "max_ms": 2.36, "MBps": 260.4}
+{"label": "r1 all export small", "n": 7446, "p50_ms": 0.24, "p90_ms": 0.34, "p99_ms": 18.98, "max_ms": 207.07, "MBps": 81.3}
+{"label": "r1 all export mid", "n": 320, "p50_ms": 25.58, "p90_ms": 75.38, "p99_ms": 121.04, "max_ms": 128.74, "MBps": 853.3}
+{"label": "r1 all export", "rc": 0, "wall": 23.425, "cpu": 0.147, "maxrss_mb": 38.0, "err": ""}
+{"label":"r1 all identical"}
+grep: /proc/15261/status: No such file or directory
+{"label": "r1 all host", "host": {"cpus": 4, "memory_bytes": 14338285568, "memory_from": "cgroup", "lendable_workers": 3, "lent_workers": 0, "lent_blocks": 70, "declined_busy": 131, "declined_memory": 0}}
+./ab.sh: line 16: kill: (15261) - No such process
+{"label": "r2 pin noexport small", "n": 14598, "p50_ms": 0.25, "p90_ms": 0.38, "p99_ms": 0.5, "max_ms": 2.36, "MBps": 239.2}
+{"label": "r2 pin export small", "n": 7002, "p50_ms": 0.23, "p90_ms": 0.32, "p99_ms": 23.8, "max_ms": 247.18, "MBps": 76.5}
+{"label": "r2 pin export mid", "n": 345, "p50_ms": 24.6, "p90_ms": 68.41, "p99_ms": 101.74, "max_ms": 123.08, "MBps": 920.0}
+{"label": "r2 pin export", "rc": 0, "wall": 23.671, "cpu": 0.142, "maxrss_mb": 40.6, "err": ""}
+{"label":"r2 pin identical"}
+grep: /proc/15294/status: No such file or directory
+{"label": "r2 pin host", "host": {"cpus": 4, "memory_bytes": 14338285568, "memory_from": "cgroup", "lendable_workers": 3, "lent_workers": 0, "lent_blocks": 93, "declined_busy": 219, "declined_memory": 0}}
+./ab.sh: line 16: kill: (15294) - No such process
+{"label": "r2 lent noexport small", "n": 14911, "p50_ms": 0.25, "p90_ms": 0.37, "p99_ms": 0.51, "max_ms": 2.4, "MBps": 244.3}
+{"label": "r2 lent export small", "n": 6597, "p50_ms": 0.24, "p90_ms": 0.37, "p99_ms": 22.34, "max_ms": 247.51, "MBps": 72.1}
+{"label": "r2 lent export mid", "n": 322, "p50_ms": 25.01, "p90_ms": 76.3, "p99_ms": 105.35, "max_ms": 120.54, "MBps": 858.7}
+{"label": "r2 lent export", "rc": 0, "wall": 23.194, "cpu": 0.146, "maxrss_mb": 40.2, "err": ""}
+{"label":"r2 lent identical"}
+grep: /proc/15328/status: No such file or directory
+{"label": "r2 lent host", "host": {"cpus": 4, "memory_bytes": 14338285568, "memory_from": "cgroup", "lendable_workers": 3, "lent_workers": 0, "lent_blocks": 116, "declined_busy": 291, "declined_memory": 0}}
+./ab.sh: line 16: kill: (15328) - No such process
+{"label": "r2 all noexport small", "n": 14961, "p50_ms": 0.24, "p90_ms": 0.37, "p99_ms": 0.5, "max_ms": 2.62, "MBps": 245.1}
+{"label": "r2 all export small", "n": 7434, "p50_ms": 0.24, "p90_ms": 0.36, "p99_ms": 19.9, "max_ms": 45.9, "MBps": 81.2}
+{"label": "r2 all export mid", "n": 268, "p50_ms": 42.37, "p90_ms": 80.7, "p99_ms": 111.42, "max_ms": 121.11, "MBps": 714.7}
+{"label": "r2 all export", "rc": 0, "wall": 23.423, "cpu": 0.135, "maxrss_mb": 41.8, "err": ""}
+{"label":"r2 all identical"}
+grep: /proc/15362/status: No such file or directory
+{"label": "r2 all host", "host": {"cpus": 4, "memory_bytes": 14338285568, "memory_from": "cgroup", "lendable_workers": 3, "lent_workers": 0, "lent_blocks": 140, "declined_busy": 333, "declined_memory": 0}}
+./ab.sh: line 16: kill: (15362) - No such process

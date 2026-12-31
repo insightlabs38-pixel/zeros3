@@ -1,0 +1,21 @@
+Cost map probes (pin 04a60687 engine unless "new"; /home/user/lab, ru.py = wall, CPU and peak RSS by getrusage). Host 4 vCPU, 15 GiB, ext4, loopback.
+Data: 200 000 files of 10-4000 bytes in 400 directories (786 MB on disk); workspace of that tree with 33 400 files rewritten (text).
+
+Online exports in an archive's container
+  workspace export -endpoint (lzma), pin server: 63.8 s wall, server CPU 64.6 s (one core); file 37.5 MB; server peak RSS 447 MB
+  CPU profile of that export: 87% in the LZRC encoder (lzrcEncoder.parse/find), ExportChanges' block workers
+  same file offline: GOMAXPROCS=1 73.9 s, 353 MB; 4 workers 21.8 s, 617 MB; byte-identical (cmp)
+  new server, same export: 18.8 s, byte-identical to the offline file
+  (raw/export_ab.jsonl: interleaved arms with S3 load; raw/export_ab_schedonly.jsonl: the first policy, scheduler signal only;
+   raw/export_ab_void.jsonl: a void run where one stray server answered every arm, kept as such)
+
+Patch application -endpoint: raw/patch_stream.txt
+
+File tree client (DF197), not changed
+  tree import -endpoint: 8.8 s, 922.7 MB (offline import -store: 16.2 s, 223.5 MB)
+  tree sync -endpoint after one change: 1.26 s, 345.9 MB; unchanged 348.0 MB; -map-cache "" 352.6 MB (offline: 232.3 / 105.3 MB)
+  heap of the online import near its end (inuse, after GC, 381 MB live): treeSend.content 124 MB (contents of files up to ftInlineMax held
+  for the batch, retries and the kept map), treeSend.file 117 MB (one treeWork per file: operation, FileInfo, pieces), os.lstat 34 MB,
+  the deflated batch 32 MB, ftRows 23 MB. The sync holds the whole map as rows of an in-memory overlay (treePeer.load).
+
+Loopback volume export, 900 MB raw: 2.58 s (350 MB/s); cp of the exported file from page cache 0.28 s.

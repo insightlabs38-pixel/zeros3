@@ -1,0 +1,15 @@
+Planted defects (code/defects.py DIR [NAME...]: each in a copy of the candidate's zeros3.go, then go test -run TestDF240 .)
+caught: loans while S3 is served: TestDF240Lender
+caught: no memory bound: TestDF240Lender
+caught: scheduler never busy: TestDF240Lender
+caught: a loan for every core: TestDF240Lender TestDF240OnlineExports
+caught: give back counts twice: TestDF240Lender   (first plant did not compile; corrected plant)
+caught: lent workers do not ask: TestDF240ArchiveLent TestDF240OnlineExports
+caught: idle loan kept: TestDF240ArchiveLent      (MISSED on the first run; the case "a slow reader holds the jobs back" was added)
+caught: cgroup v2 parents not read: TestDF240HostMemory
+caught: v1 memory group not read: TestDF240HostMemory
+caught: old server limit unknown: TestDF240PatchStream
+caught: request digest of the JSON only: TestDF240PatchStream
+caught: lent workers share the first one's buffers: TestDF240ArchiveLent TestDF240OnlineExports
+  (replaces a first plant, "emit(len(queue)*0+r.i)", which changed nothing and so was no defect)
+12 of 12 caught on the final tests.

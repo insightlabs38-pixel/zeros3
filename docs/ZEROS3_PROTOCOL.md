@@ -72,6 +72,11 @@ Response JSON currently has this shape:
 The bulk fields are additive and optional. A client talking to an older
 ZeroS3 server must treat absent bulk fields as "v1 per-chunk transport only."
 
+`host` (DF240; not below an owner's prefix) says what the server may use and lends: `cpus` (GOMAXPROCS, which follows a
+cgroup's CPU quota), `memory_bytes` and `memory_from` (`gomemlimit`, `cgroup`, `physical` or `unknown`: the least of them),
+`lendable_workers`, `lent_workers`, and counts since the start: `lent_blocks`, `declined_s3`, `declined_busy`, `declined_memory`.
+`patch_max_bytes` (DF240) is the longest patch a compose request takes; absent: 1073741824.
+
 A generic S3 endpoint is not expected to implement this path.
 
 The built-in:
@@ -1278,7 +1283,8 @@ for other compositions: `bucket` and `key`, or `into`; conditions, operation IDs
 
 - The base is the head of the volume or tree file in `into`: what stays in place is not written, and the volume takes the size of the result.
 - 412 `SourceChanged`: the base has another size or, being an object, another SHA-256. 409 `ResultMismatch`: the bytes made are others; nothing is published. 400 `InvalidArgument`: a damaged patch, or one this server cannot
-  read (windows over 64 MiB, `VCD_TARGET`, code tables, compressors other than `lzma`, more than 1 GiB).
+  read (windows over 64 MiB, `VCD_TARGET`, code tables, compressors other than `lzma`, more than `patch_max_bytes`). The patch is spooled as it arrives, so
+  its length is bounded by the store's free space above the reserve, not by memory (DF240; 1 GiB before).
 - The application header is JSON with `zeros3_patch` (1), `size`, `sha256`, `base` (`size`, `sha256`), `content_type`, `metadata`, `mode`, `mtime`, with `/` escaped. Other headers are ignored. Secondary compressor 2 is one xz stream for each
   kind of section, as xdelta3 writes it.
 

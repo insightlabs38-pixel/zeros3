@@ -104,144 +104,145 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      734    Content-defined chunking (CDC)
-//     1523    Content-addressed chunk storage (CAS)
-//     3719    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13309    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14634    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15844    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17678    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18976    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21130    Code records: machine code by the fields of its instructions (DF193)
-//    24538    Small-object segments (inline manifests, store level 11)
-//    26290    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27120    Manifests (immutable, JSON)
-//    28082    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29655    Visibility journal (append-only, checksummed)
-//    32277    Store: format, namespace, and object CRUD
-//    33284    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36214    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37754    Folded journal history: runs of what a range still means (DF144)
-//    42098    Version history/restore, history pruning, ListObjectsV2
-//    42950    SigV4 authentication (header and presigned-URL)
-//    44248    Request payload checksums and S3-shaped XML error/response types
-//    44982    HTTP routing and S3 operation handlers
-//    46230    Conditional operations (PUT/GET/HEAD preconditions)
-//    46454    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47632    Durable operation receipts (DF146)
-//    49934    CopyObject
-//    50259    Multipart upload
-//    52404    Stats and reachability scanning
-//    58538    Verify
-//    59424    Store locking and safe offline GC
-//    59776    Offline compaction (`zeros3 compact`)
-//    61573    Pack reclamation and repacking (`zeros3 repack`)
-//    64390    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64850    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70819    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71771    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72723    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73998    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    84027    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85320    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85971    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86984    Delta sync client, credentials, and parallel transfer
-//    91949    Bulk logical-chunk transport (v2)
-//    92912    Recursive directory sync
-//    93877    Remote replication (`zeros3 replicate`)
-//    95259    Peer-assisted corruption repair (`zeros3 repair`)
-//    96245    Namespace (prefix/bucket) replication
-//    99177    Copy-on-write namespace fork (`zeros3 fork`)
-//    99385    Snapshots and restore
-//   102216    Structural diff and inspect (introspection)
-//   102784    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103555    Bundles read in place, tar streams, online export (DF151)
-//   105143    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108722    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111798    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113201    Portable snapshot bundles (`zeros3 bundle`)
-//   115219    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116104    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136349    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137223    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152113    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161238    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162446    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163561    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   164784    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165117    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   166688    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   167925    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169380    Verified decoded-window cache (B9)
-//   172153    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173498    Windowed and estimated similarity deltas (extracted dcore)
-//   176187    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184378    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   190650    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   193764    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   196054    Metadata mended in place, and kept beside a store without domains (DF201)
-//   197868    Recovery files: redundancy for archives and other kept files (DF201)
-//   198394    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
-//   199198    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   200398    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   205873    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   208459    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   209924    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   216038    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   218210    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   220149    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   223054    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   224905    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   226022    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   229134    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   232570    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   234604    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   236679    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   239680    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   242324    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   243233    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   245241    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   247355    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   248624    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   251175    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   252517    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   254943    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   257883    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261082    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   263195    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   266303    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   267373    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   268577    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   270871    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274028    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   275928    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277079    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   278936    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   280173    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283075    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   284362    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   285604    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   287331    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   288202    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   289116    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   289953    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   291542    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   293320    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   298243    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   299321    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   301839    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   303367    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   303616    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   305061    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   307386    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   309427    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   311167    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   313300    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   320343    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   325079    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   327529    CLI dispatch, HTTP server/startup, and main
-//   348297    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      735    Content-defined chunking (CDC)
+//     1524    Content-addressed chunk storage (CAS)
+//     3720    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13310    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14635    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15845    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17679    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18977    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21131    Code records: machine code by the fields of its instructions (DF193)
+//    24539    Small-object segments (inline manifests, store level 11)
+//    26291    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27121    Manifests (immutable, JSON)
+//    28083    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29656    Visibility journal (append-only, checksummed)
+//    32278    Store: format, namespace, and object CRUD
+//    33286    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36216    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37756    Folded journal history: runs of what a range still means (DF144)
+//    42100    Version history/restore, history pruning, ListObjectsV2
+//    42952    SigV4 authentication (header and presigned-URL)
+//    44250    Request payload checksums and S3-shaped XML error/response types
+//    44984    HTTP routing and S3 operation handlers
+//    46235    Conditional operations (PUT/GET/HEAD preconditions)
+//    46459    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47637    Durable operation receipts (DF146)
+//    49939    CopyObject
+//    50264    Multipart upload
+//    52409    Stats and reachability scanning
+//    58543    Verify
+//    59429    Store locking and safe offline GC
+//    59781    Offline compaction (`zeros3 compact`)
+//    61578    Pack reclamation and repacking (`zeros3 repack`)
+//    64395    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64855    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70824    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71776    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72728    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    74003    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80340    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    84032    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85325    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85976    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86989    Delta sync client, credentials, and parallel transfer
+//    91962    Bulk logical-chunk transport (v2)
+//    92925    Recursive directory sync
+//    93890    Remote replication (`zeros3 replicate`)
+//    95272    Peer-assisted corruption repair (`zeros3 repair`)
+//    96258    Namespace (prefix/bucket) replication
+//    99190    Copy-on-write namespace fork (`zeros3 fork`)
+//    99398    Snapshots and restore
+//   102229    Structural diff and inspect (introspection)
+//   102797    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103568    Bundles read in place, tar streams, online export (DF151)
+//   105156    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108790    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111866    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113269    Portable snapshot bundles (`zeros3 bundle`)
+//   115287    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116172    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136417    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137291    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152181    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161306    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162514    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163629    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   164852    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165185    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   166756    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   167993    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169448    Verified decoded-window cache (B9)
+//   172221    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173566    Windowed and estimated similarity deltas (extracted dcore)
+//   176255    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184446    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   190718    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   193832    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   196122    Metadata mended in place, and kept beside a store without domains (DF201)
+//   197936    Recovery files: redundancy for archives and other kept files (DF201)
+//   198462    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   199266    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   200466    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   205941    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   208527    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   209992    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   216106    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   218278    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   220217    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   223122    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   224973    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   226090    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   229202    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   232638    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   234672    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   236747    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   239748    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   242392    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   243301    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   245309    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   247423    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   248692    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   251243    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   252585    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255020    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   257960    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261159    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   263272    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   266380    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   267450    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   268654    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   270948    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274105    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276005    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277156    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279013    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   280250    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   283152    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   284439    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   285681    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   287408    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   288279    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   289193    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   290030    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   291619    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   293397    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   298320    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   299398    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   301916    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   303444    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   303693    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   305138    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   307463    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   309504    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   311244    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   313405    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   320448    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   325184    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   327634    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
+//   327877    CLI dispatch, HTTP server/startup, and main
+//   348645    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -32555,6 +32556,7 @@ type Store struct {
 	rep             repState
 	win             atomic.Pointer[winCache] // B9 decoded-window cache (nil: off)
 	fg              fgGate                   // requests in flight; deferred construction yields to them
+	lender          coreLender               // section 16zz5: workers lent to large movements of a server
 	space           spaceGate                // DF26: payload admission above a free-space floor
 	ingestSlots     slotGate                 // DF26: concurrent payload ingests
 	budgets         atomic.Pointer[budgets]  // section 16zp; nil: none
@@ -45687,6 +45689,9 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if srv.store.backgroundYield == "" || !strings.HasPrefix(rawPath, "/_zeros3/") {
 		srv.store.fg.enter()
 		defer srv.store.fg.exit()
+	}
+	if !strings.HasPrefix(rawPath, "/_zeros3/") {
+		defer srv.store.lender.s3()()
 	}
 	op := srv.store.ops.enter()
 	defer func() {
@@ -87212,6 +87217,10 @@ type syncDiscoveryResponse struct {
 	Intervals int `json:"intervals,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
+	// Host (DF240): the cores and memory the server may use, and the workers it lends to exports (section 16zz5). Not below an owner's prefix.
+	Host *HostBudget `json:"host,omitempty"`
+	// PatchMax (DF240): the longest patch a compose request takes; patches are streamed, the server spools them (section 16zz).
+	PatchMax int64 `json:"patch_max_bytes,omitempty"`
 	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
 	// generation needs, zeros3RootMendPath replaces damaged chunks, and captures list their generations (section 16zl).
 	Replica int `json:"replica,omitempty"`
@@ -88604,8 +88613,12 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
+	d.PatchMax = patchMaxBytes
 	if d.Owners = ownerVersion; o != nil {
 		d.ownDiscovery(o.id)
+	} else {
+		h := srv.store.lender.budget()
+		d.Host = &h
 	}
 	writeSyncJSON(w, http.StatusOK, d)
 }
@@ -105440,6 +105453,12 @@ func (p *archiveSpool) finish() []*archiveBlock {
 // archiveOrdered runs work for 0..n-1 on a few goroutines and emit on the results in order, with at most ahead
 // results waiting. The first error stops it; every goroutine has ended when it returns.
 func archiveOrdered[T any](n, workers, ahead int, work func(worker, i int) (T, error), emit func(i int, v T) error) error {
+	return archiveLent(n, workers, ahead, nil, work, emit)
+}
+
+// archiveLent is archiveOrdered where every worker but the first takes a job only while lend lends it one (section 16zz5); give
+// returns the loan once the job is done. Waiting workers ask again every lendRetry until the last result is emitted.
+func archiveLent[T any](n, workers, ahead int, lend func() (give func(), ok bool), work func(worker, i int) (T, error), emit func(i int, v T) error) error {
 	type result struct {
 		i    int
 		v    T
@@ -105463,11 +105482,51 @@ func archiveOrdered[T any](n, workers, ahead int, work func(worker, i int) (T, e
 	})
 	for w := range workers {
 		wg.Go(func() {
-			for r := range jobs {
-				select {
-				case <-quit:
-				default:
-					r.v, r.err = work(w, r.i)
+			for {
+				var give func()
+				for w > 0 && lend != nil && give == nil {
+					var ok bool
+					if give, ok = lend(); ok {
+						break
+					}
+					t := time.NewTimer(lendRetry)
+					select {
+					case <-quit:
+						t.Stop()
+						return
+					case <-t.C:
+					}
+				}
+				var r *result
+				var ok bool
+				if give == nil {
+					r, ok = <-jobs
+				} else { // a loan is not kept while there is nothing to do
+					t := time.NewTimer(lendRetry)
+					select {
+					case r, ok = <-jobs:
+						t.Stop()
+					case <-t.C:
+						give()
+						continue
+					case <-quit:
+						t.Stop()
+						give()
+						return
+					}
+				}
+				if ok {
+					select {
+					case <-quit:
+					default:
+						r.v, r.err = work(w, r.i)
+					}
+				}
+				if give != nil {
+					give()
+				}
+				if !ok {
+					return
 				}
 				close(r.done)
 			}
@@ -106662,6 +106721,9 @@ type archiveOptions struct {
 	workers int
 	pinned  func() // called once the roots are held, before any content is read
 	plan    bool   // only say what would be written
+	// lent more workers code content blocks while lend lends them (section 16zz5).
+	lent int
+	lend func() (func(), bool)
 }
 
 // writeArchive writes the roots of s to w.
@@ -106732,6 +106794,7 @@ func writeArchive(s, bases *Store, roots []archiveRoot, w io.Writer, opt archive
 	}
 	st.MetadataBytes = p.hdr.Bytes - st.ContentBytes
 	cuts = append(cuts, len(p.data))
+	workers += opt.lent
 	handles := make([]packHandles, workers)
 	bufs := make([][]byte, workers)
 	defer func() {
@@ -106739,7 +106802,7 @@ func writeArchive(s, bases *Store, roots []archiveRoot, w io.Writer, opt archive
 			handles[i].close()
 		}
 	}()
-	err = archiveOrdered(max(0, len(cuts)-1), workers, 2*workers, func(w, i int) (*archiveBlock, error) {
+	err = archiveLent(max(0, len(cuts)-1), workers, 2*workers, opt.lend, func(w, i int) (*archiveBlock, error) {
 		handles[w].scratch = true
 		raw := bufs[w][:0]
 		for _, r := range p.data[cuts[i]:cuts[i+1]] {
@@ -108230,7 +108293,12 @@ func (s *Store) exportArchive(q url.Values, w io.Writer, release func()) error {
 	if err != nil {
 		return err
 	}
-	st, err := writeArchive(s, nil, roots, w, archiveOptions{codec: codec, workers: 1, pinned: release, plan: q.Get("plan") == "1"}) // one worker, as for bundles
+	// One worker, as for bundles, and those the server lends (section 16zz5).
+	opt := archiveOptions{codec: codec, workers: 1, pinned: release, plan: q.Get("plan") == "1"}
+	if !opt.plan {
+		opt.lent, opt.lend = s.lender.most(), s.lender.lend(codec)
+	}
+	st, err := writeArchive(s, nil, roots, w, opt)
 	if err == nil && q.Get("plan") == "1" {
 		err = json.NewEncoder(w).Encode(st)
 	}
@@ -254180,6 +254248,11 @@ func (p *changesPlan) snapshot(s *Store, m *CaptureMember, old, now []snapshotEn
 // ExportChanges writes what capture gen of a series (0: the newest) has and its base has not: for a workspace what it was forked from or last
 // updated to, with since an older capture of the series, with full nothing. release is called once the roots are held.
 func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec uint8, workers int, w io.Writer, release func()) (st ChangesStats, err error) {
+	return s.exportChangesLent(series, gen, since, full, codec, workers, nil, w, release)
+}
+
+// exportChangesLent is ExportChanges where workers but the first code blocks while lend lends them (section 16zz5).
+func (s *Store) exportChangesLent(series string, gen, since uint64, full bool, codec uint8, workers int, lend func() (func(), bool), w io.Writer, release func()) (st ChangesStats, err error) {
 	c, err := s.CaptureAt(series, gen, false)
 	if err != nil {
 		return st, err
@@ -254277,7 +254350,7 @@ func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec
 			handles[i].close()
 		}
 	}()
-	if err := archiveOrdered(len(cuts)-1, workers, 2*workers, func(w, i int) (*archiveBlock, error) {
+	if err := archiveLent(len(cuts)-1, workers, 2*workers, lend, func(w, i int) (*archiveBlock, error) {
 		defer s.beginRead()()
 		raw, dict := bufs[w][0][:0], bufs[w][1][:0]
 		defer func() { bufs[w] = [2][]byte{raw, dict} }()
@@ -254832,7 +254905,11 @@ func (s *Store) exportChanges(q url.Values, w io.Writer, release func()) error {
 		return fmt.Errorf("%w: changes takes a series, generation, since or full=1, and compression lzma, gzip or off", errVolumeArgument)
 	}
 	workers, _ := strconv.Atoi(q.Get("workers"))
-	_, err := s.ExportChanges(q.Get("changes"), n[0], n[1], full, codec, min(max(workers, 1), runtime.GOMAXPROCS(0)), w, release)
+	var lend func() (func(), bool)
+	if !q.Has("workers") { // a client afar: one worker and those the server lends (section 16zz5)
+		workers, lend = 1+s.lender.most(), s.lender.lend(codec)
+	}
+	_, err := s.exportChangesLent(q.Get("changes"), n[0], n[1], full, codec, min(max(workers, 1), runtime.GOMAXPROCS(0)), lend, w, release)
 	return err
 }
 
@@ -311415,7 +311492,7 @@ const (
 	patchBytesHeader = "X-Zeros3-Patch-Bytes" // a compose request: how many bytes after the JSON are a patch
 	patchInfoHeader  = "X-Zeros3-Patch"       // the answer to a patch request: PatchInfo
 
-	patchMaxBytes   = 1 << 30  // of a patch that is applied
+	patchMaxBytes   = 1 << 40  // of a patch that is applied: streamed and spooled, so bounded by free space (DF240; 1 GiB before)
 	patchSpoolMem   = 8 << 20  // of a patch in memory
 	patchMaxHeader  = 1 << 20  // the application header
 	patchMaxWindow  = 64 << 20 // target bytes of a window: xdelta3's bound
@@ -311868,6 +311945,8 @@ type patchMaker struct {
 	lost   [][2]int64 // parts of the base that no segment is copied from
 	idx    *dwDcoreIndex
 	shared bool // idx, over lost, is for all windows
+
+	lend func() (func(), bool) // a server's: windows but those of the first worker wait for a loan (section 16zz5)
 }
 
 func (m *patchMaker) bytes(in *composeInput, off, n int64) ([]byte, error) {
@@ -312455,7 +312534,7 @@ func (m *patchMaker) run(ctx context.Context, h *patchHeader, out io.Writer, inf
 	workers := min(maintWorkers(), 4)
 	var begun [3]bool
 	var buf []byte
-	err = archiveOrdered(len(jobs), workers, 2*workers, func(_, i int) (patchMade, error) {
+	err = archiveLent(len(jobs), workers, 2*workers, m.lend, func(_, i int) (patchMade, error) {
 		if err := ctx.Err(); err != nil {
 			return patchMade{}, err
 		}
@@ -312511,7 +312590,7 @@ func (s *Store) PatchCreate(ctx context.Context, from *ComposeSource, to Compose
 	defer s.beginRead()()
 	held := &composeHeld{s, map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}}
 	defer held.close()
-	m := &patchMaker{opt: opt}
+	m := &patchMaker{opt: opt, lend: s.lender.lend(archLZMA)}
 	h := patchHeader{Version: patchVersion}
 	open := func(src *ComposeSource, sum *string) (*composeInput, *ComposeResolved, error) {
 		if src.Tar {
@@ -313303,6 +313382,12 @@ func patchFetch(cfg syncClientConfig, q PatchRequest, out io.Writer) (info Patch
 
 // patchSend has a server apply a patch. req has the destination and, as its source, the base.
 func patchSend(cfg syncClientConfig, req *ComposeRequest, patch []byte, headers map[string]string) (res ComposeResult, err error) {
+	return patchSendFrom(cfg, req, io.NewSectionReader(bytes.NewReader(patch), 0, int64(len(patch))), headers)
+}
+
+// patchSendFrom reads the patch twice, for the request's SHA-256 and then as it is sent, and never holds it: a client needs no memory
+// for its size (DF240).
+func patchSendFrom(cfg syncClientConfig, req *ComposeRequest, patch *io.SectionReader, headers map[string]string) (res ComposeResult, err error) {
 	d, err := discoverZeroS3(cfg)
 	if err != nil {
 		return res, err
@@ -313310,13 +313395,38 @@ func patchSend(cfg syncClientConfig, req *ComposeRequest, patch []byte, headers 
 	if req.Version = 4; d.Compose < req.Version {
 		return res, errors.New("the server applies no patches")
 	}
+	if most := cmp.Or(d.PatchMax, 1<<30); patch.Size() > most { // a server before DF240 takes 1 GiB
+		return res, patchErr("%d bytes; the server takes at most %d", patch.Size(), most)
+	}
 	body, err := json.Marshal(req)
 	if err != nil {
 		return res, err
 	}
-	h := map[string]string{"Content-Type": "application/json", patchBytesHeader: strconv.Itoa(len(patch))}
-	maps.Copy(h, headers)
-	resp, data, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3ComposePath, append(body, patch...), h)
+	sum := sha256.New()
+	sum.Write(body)
+	if _, err := io.Copy(sum, io.NewSectionReader(patch, 0, patch.Size())); err != nil {
+		return res, err
+	}
+	rq, err := http.NewRequestWithContext(context.Background(), http.MethodPost, strings.TrimRight(cfg.Endpoint, "/")+zeros3ComposePath,
+		io.MultiReader(bytes.NewReader(body), io.NewSectionReader(patch, 0, patch.Size())))
+	if err != nil {
+		return res, err
+	}
+	rq.ContentLength = int64(len(body)) + patch.Size()
+	rq.Header.Set("Content-Type", "application/json")
+	rq.Header.Set(patchBytesHeader, strconv.FormatInt(patch.Size(), 10))
+	for k, v := range headers {
+		rq.Header.Set(k, v)
+	}
+	if err := signSigV4Request(rq, cfg.Creds, cfg.Region, hex.EncodeToString(sum.Sum(nil)), time.Now()); err != nil {
+		return res, err
+	}
+	resp, err := cfg.client().Do(rq)
+	if err != nil {
+		return res, err
+	}
+	defer resp.Body.Close()
+	data, err := readAllLimited(resp.Body, 16<<20)
 	if err != nil {
 		return res, err
 	}
@@ -313386,10 +313496,12 @@ func runPatch(args []string) {
 	}
 	var r io.ReaderAt
 	var n int64
-	if f.Arg(0) == "-" {
-		b, err := readAllLimited(os.Stdin, patchMaxBytes)
+	if f.Arg(0) == "-" { // kept in a nameless file, not in memory (DF240)
+		spool := &patchSpool{dir: os.TempDir()}
+		defer spool.Close()
+		_, err := io.Copy(spool, os.Stdin)
 		fail(err)
-		r, n = bytes.NewReader(b), int64(len(b))
+		r, n = spool, spool.n
 	} else {
 		x := open(f.Arg(0))
 		st, err := x.Stat()
@@ -313450,14 +313562,7 @@ func runPatch(args []string) {
 	if *ifNone {
 		h["If-None-Match"] = "*"
 	}
-	if n > patchMaxBytes {
-		fail(patchErr("%d bytes; servers take at most %d", n, patchMaxBytes))
-	}
-	b := make([]byte, n)
-	if _, err := r.ReadAt(b, 0); err != io.EOF {
-		fail(err)
-	}
-	res, err := patchSend(cfg, &req, b, h)
+	res, err := patchSendFrom(cfg, &req, io.NewSectionReader(r, 0, n), h)
 	fail(err)
 	volPrint(res)
 }
@@ -327743,6 +327848,249 @@ func recordsCommand(cmd, out string, call func() (json.RawMessage, error), expor
 	b, _ := json.MarshalIndent(v, "", "  ")
 	_, err = os.Stdout.Write(append(b, '\n'))
 	return err
+}
+
+// =============================================================================
+// 16zz5. Host budgets: cores and memory a running store lends to large movements (DF240)
+//
+// A server is one process on one host. What it may use is not what the host has: a container's CPU quota and memory limit,
+// GOMEMLIMIT, and what the S3 clients of the moment need. Online exports in an archive's container (section 15n: archives,
+// captures, workspaces' changes) used to code their blocks on one core whatever the host had, so that one client could not take
+// the cores of the others; patches were made on up to four, whether or not anybody else waited. Offline the same work takes
+// every core. On a host of four cores an export of a workspace's changes took 64 s where the same bytes take 22 s offline.
+//
+// hostBudget is what the process may use: cores as the runtime counts them (GOMAXPROCS, which follows a cgroup's CPU quota), and
+// memory as the least of GOMEMLIMIT, the cgroup's limit (v2 memory.max, v1 memory.limit_in_bytes, the process's own group and
+// its parents) and the host's memory. Discovery says it, so a client knows what to expect of the server it talks to.
+//
+// The lender. Each such movement keeps its one worker of old: nothing waits for a loan. More workers are lent, one block at a
+// time, from the cores that are left (all but the one a movement already has, at most cores-1 at once over all movements), and
+// only while
+//   - the Go scheduler is calm: in the last sample (runtime/metrics /sched/latencies, at most every lendSample), fewer than
+//     lendBusyShare of the goroutines that became runnable waited lendLatency or more for a processor. S3 requests that need
+//     the cores make that share grow, and then no more workers are lent until it falls; lent workers end with their block;
+//   - memory allows it: the live heap and the loans, at lendCost per worker of the codec, stay below half of the budget.
+// What is coded does not depend on who coded it: blocks are emitted in their order (archiveOrdered), so the file is the same
+// byte for byte with one worker or many. A movement started offline, or with workers named, does not borrow.
+// =============================================================================
+
+// Variables for tests.
+var (
+	lendSample    = 50 * time.Millisecond // the scheduler is sampled at most this often
+	lendLatency   = time.Millisecond      // a goroutine that waited this long for a processor was held up
+	lendBusyShare = 0.02                  // of those that became runnable in a sample; more: lend nothing
+	lendRetry     = 100 * time.Millisecond
+	lendQuiet     = 100 * time.Millisecond // since the last S3 request began
+	lendKeep      = 0                      // cores no loan takes
+)
+
+// lendCost is what a lent worker may hold: the block, its dictionary, the coder's tables, chunks read for it.
+func lendCost(codec uint8) int64 {
+	if codec == archLZMA {
+		return 96 << 20
+	}
+	return 24 << 20
+}
+
+// HostBudget is what discovery and stats say of the process.
+type HostBudget struct {
+	CPUs       int    `json:"cpus"`             // GOMAXPROCS
+	Memory     int64  `json:"memory_bytes"`     // the budget; 0: unknown
+	MemoryFrom string `json:"memory_from"`      // gomemlimit, cgroup, physical or unknown
+	Lendable   int    `json:"lendable_workers"` // at most lent at once
+	Lent       int    `json:"lent_workers"`     // lent now
+	Granted    uint64 `json:"lent_blocks"`      // blocks coded by lent workers since the start
+	Busy       uint64 `json:"declined_s3"`      // loans not made: S3 requests were served
+	Declined   uint64 `json:"declined_busy"`    // loans not made: the scheduler was busy
+	Short      uint64 `json:"declined_memory"`  // loans not made: memory
+}
+
+// hostMemory finds the memory budget of this process.
+func hostMemory() (int64, string) {
+	limit, from := int64(0), "unknown"
+	take := func(n int64, src string) {
+		if n > 0 && (limit == 0 || n < limit) {
+			limit, from = n, src
+		}
+	}
+	if v := debug.SetMemoryLimit(-1); v != math.MaxInt64 {
+		take(v, "gomemlimit")
+	}
+	take(cgroupMemory("/proc/self/cgroup", "/sys/fs/cgroup"), "cgroup")
+	if b, err := os.ReadFile("/proc/meminfo"); err == nil {
+		for line := range strings.Lines(string(b)) {
+			if f := strings.Fields(line); len(f) >= 2 && f[0] == "MemTotal:" {
+				if kb, err := strconv.ParseInt(f[1], 10, 64); err == nil {
+					take(kb<<10, "physical")
+				}
+			}
+		}
+	}
+	return limit, from
+}
+
+// cgroupMemory is the least memory limit of the groups of this process that sys shows: cgroup v2 memory.max of its group and of
+// each parent, or v1 memory.limit_in_bytes of its memory group (where the group is not shown, as in a container, the top's). 0: none.
+func cgroupMemory(self, sys string) int64 {
+	b, err := os.ReadFile(self)
+	if err != nil {
+		return 0
+	}
+	least := int64(0)
+	read := func(name string) {
+		x, err := os.ReadFile(name)
+		if err != nil {
+			return
+		}
+		s := strings.TrimSpace(string(x))
+		if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > 0 && n < 1<<60 && (least == 0 || n < least) {
+			least = n
+		}
+	}
+	for line := range strings.Lines(string(b)) {
+		f := strings.SplitN(strings.TrimSpace(line), ":", 3)
+		if len(f) != 3 || !strings.HasPrefix(f[2], "/") {
+			continue
+		}
+		switch {
+		case f[0] == "0" && f[1] == "":
+			for p := path.Clean(f[2]); ; p = path.Dir(p) {
+				read(filepath.Join(sys, p, "memory.max"))
+				if p == "/" {
+					break
+				}
+			}
+		case slices.Contains(strings.Split(f[1], ","), "memory"):
+			read(filepath.Join(sys, "memory", path.Clean(f[2]), "memory.limit_in_bytes"))
+			read(filepath.Join(sys, "memory", "memory.limit_in_bytes"))
+		}
+	}
+	return least
+}
+
+// coreLender lends workers to movements of a running store. The zero value is ready.
+type coreLender struct {
+	once     sync.Once
+	mu       sync.Mutex
+	cpus     int
+	mem      int64
+	from     string
+	lent     int
+	held     int64 // lendCost of what is lent
+	granted  uint64
+	declined uint64
+	short    uint64
+	sampled  time.Time
+	calm     bool
+	live     int64
+	prev     []uint64 // /sched/latencies counts of the last sample
+	samples  []metrics.Sample
+	busy     uint64 // loans not made: S3 requests
+	fixed    bool   // cpus is a test's
+
+	inflight atomic.Int64 // S3 requests
+	last     atomic.Int64 // when the last one began, unix nanoseconds
+}
+
+// s3 notes an S3 request until the function it returns is called.
+func (l *coreLender) s3() func() {
+	l.inflight.Add(1)
+	l.last.Store(time.Now().UnixNano())
+	return func() { l.inflight.Add(-1) }
+}
+
+func (l *coreLender) init() {
+	l.once.Do(func() {
+		l.cpus = runtime.GOMAXPROCS(0)
+		l.mem, l.from = hostMemory()
+		l.samples = []metrics.Sample{{Name: "/sched/latencies:seconds"}, {Name: "/gc/heap/live:bytes"}}
+	})
+}
+
+// most is how many workers may be lent at once. GOMAXPROCS can change while the process runs (a cgroup's quota does), so it is read again.
+func (l *coreLender) most() int { return max(0, l.cores()-1-lendKeep) }
+
+func (l *coreLender) cores() int {
+	if l.init(); l.fixed {
+		return l.cpus
+	}
+	return runtime.GOMAXPROCS(0)
+}
+
+// sample reads the scheduler, under mu.
+func (l *coreLender) sample(now time.Time) {
+	if now.Sub(l.sampled) < lendSample && l.prev != nil {
+		return
+	}
+	l.sampled = now
+	metrics.Read(l.samples)
+	if l.samples[1].Value.Kind() == metrics.KindUint64 {
+		l.live = int64(l.samples[1].Value.Uint64())
+	}
+	if l.samples[0].Value.Kind() != metrics.KindFloat64Histogram {
+		l.calm = true
+		return
+	}
+	h := l.samples[0].Value.Float64Histogram()
+	var all, late uint64
+	for i, c := range h.Counts {
+		if l.prev != nil && i < len(l.prev) {
+			c -= min(c, l.prev[i])
+		}
+		all += c
+		if h.Buckets[i] >= lendLatency.Seconds() {
+			late += c
+		}
+	}
+	l.calm = l.prev == nil || all == 0 || float64(late) < lendBusyShare*float64(all)
+	l.prev = append(l.prev[:0], h.Counts...)
+}
+
+// borrow lends one worker for the work of one block of codec, or says no. give returns it.
+func (l *coreLender) borrow(codec uint8) (give func(), ok bool) {
+	l.init()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.lent >= l.most() {
+		return nil, false
+	}
+	now := time.Now()
+	if l.inflight.Load() > 0 || now.UnixNano()-l.last.Load() < int64(lendQuiet) {
+		l.busy++
+		return nil, false
+	}
+	l.sample(now)
+	if !l.calm {
+		l.declined++
+		return nil, false
+	}
+	cost := lendCost(codec)
+	if l.mem > 0 && l.live+l.held+cost > l.mem/2 {
+		l.short++
+		return nil, false
+	}
+	l.lent, l.held = l.lent+1, l.held+cost
+	l.granted++
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			l.mu.Lock()
+			l.lent, l.held = l.lent-1, l.held-cost
+			l.mu.Unlock()
+		})
+	}, true
+}
+
+// lend is borrow as archiveOrdered takes it.
+func (l *coreLender) lend(codec uint8) func() (func(), bool) {
+	return func() (func(), bool) { return l.borrow(codec) }
+}
+
+func (l *coreLender) budget() HostBudget {
+	l.init()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return HostBudget{CPUs: l.cores(), Memory: l.mem, MemoryFrom: l.from, Lendable: l.most(), Lent: l.lent, Granted: l.granted, Busy: l.busy, Declined: l.declined, Short: l.short}
 }
 
 // =============================================================================
