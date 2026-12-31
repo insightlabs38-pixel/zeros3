@@ -35,6 +35,8 @@ case "$2" in
  restart-race) sel='^(TestAstraLiteralRestart|TestDF50ConcurrentPurge|TestDF74InflateConcurrent)$'; n=3;;
  matched) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams)$'; n=7;;
  matched-race) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
+ bands) sel='^(TestAstraRecordFront|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=6;;
+ bands-race) sel='^(TestAstraRecordFront|TestDF134PurgePoints|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  payback) sel='^(TestAstraPrefixFeedback|TestAstraPackPrefix|TestAstraPrefixBudget|TestAstraSpareAdmission|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
  payback-race) sel='^(TestAstraPrefixFeedback|TestAstraPackPrefix|TestDF134PurgePoints|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  repeat) sel='^(TestAstraPackPrefix|TestAstraPrefixBudget|TestAstraSpareAdmission|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;

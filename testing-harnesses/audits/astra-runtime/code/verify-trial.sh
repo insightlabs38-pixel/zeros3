@@ -74,6 +74,7 @@ case "$1" in
  DE) patch=DE-wire; name=wire; stamp=de; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CS) patch=CS-cutover; name=cutover; stamp=cs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CQ) patch=CQ-forward; name=forward; stamp=cq; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ DY) patch=DY-borrowed; name=inherit; stamp=dy; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  DT) patch=DT-latefill; name=inherit; stamp=dt; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  DI) patch=DI-mosaic; name=inherit; stamp=di; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  DB) patch=DB-resident; name=inherit; stamp=db; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;

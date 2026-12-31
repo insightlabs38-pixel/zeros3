@@ -13,6 +13,7 @@ src=$(realpath "$1")
 files=(zeros3.go zeros3_astra_repeat_test.go)
 case ${4:-ci} in
  ci) stamp=ci ;;
+ dx) stamp=dx; files=(zeros3.go zeros3_astra_bands_test.go) ;;
  cp) stamp=cp ;;
  cw) stamp=cw ;;
  dd) stamp=dd ;;
