@@ -896,3 +896,73 @@ func FuzzDF236Decode(f *testing.F) {
 		s.RecordsImport(bytes.NewReader(data), false)
 	})
 }
+
+// A remote-backed store (DF22, DF167): every generation of a collection, values and map nodes moved to the cold tier and
+// offloaded, reads back exactly after a restart with nothing local but stubs and metadata, and the collection goes on.
+func TestDF236RecordsRemote(t *testing.T) {
+	oldTarget, oldSeal := segTargetBytes, segMinSealBytes
+	segTargetBytes, segMinSealBytes = 256<<10, 1 // segments roll and are sealed at close: packs to offload
+	t.Cleanup(func() { segTargetBytes, segMinSealBytes = oldTarget, oldSeal })
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	root, err := s.RecordsCreate("remote")
+	mustOK(t, err)
+	r := rand.New(rand.NewPCG(236, 22))
+	models := map[uint64]df236Model{}
+	m := df236Model{}
+	for g := range 8 {
+		b := RecordBatch{}
+		seen := map[string]bool{}
+		for range 30 + 200*(g%4/3) { // sparse batches, a dense one every fourth
+			k := df236Key(r, 400)
+			if seen[k] {
+				continue
+			}
+			seen[k] = true
+			if _, ok := m[k]; ok && r.IntN(5) == 0 {
+				b.Ops = append(b.Ops, RecordOp{Op: "delete", Key: k})
+				delete(m, k)
+				continue
+			}
+			v := df236Value(r, g*1000+len(b.Ops))
+			b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: v})
+			m[k] = v
+		}
+		res, err := s.RecordsCommit(root.ID, &b)
+		mustOK(t, err)
+		models[res.Root.Gen] = m.clone()
+	}
+	mustOK(t, s.Close())
+	_, err = tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true})
+	mustOK(t, err)
+	rem := newDF22Remote(t)
+	link := &df167Link{upstream: rem.url}
+	mustOK(t, RemoteInit(dir, remoteConfig{Endpoint: httptestServer(t, link), Bucket: rem.bucket, Prefix: "df236", Region: "us-east-1"}))
+	s = df167Open(t, dir)
+	rep, err := s.remoteOffload(df167Opt())
+	mustOK(t, err)
+	if rep.Packs == 0 {
+		t.Fatalf("nothing offloaded: %+v", rep)
+	}
+	mustOK(t, s.Close())
+	s = df167Open(t, dir) // a restart: nothing local but stubs and metadata
+	got0 := link.got.Load()
+	for g, m := range models {
+		df236Check(t, s, root.ID, g, m)
+	}
+	if link.got.Load() == got0 {
+		t.Fatal("nothing came from the remote")
+	}
+	after := df236Value(r, 9)
+	res, err := s.RecordsCommit(root.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "after", Value: after}}})
+	mustOK(t, err)
+	m["after"] = after
+	df236Check(t, s, root.ID, res.Root.Gen, m)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() || v.RecordsRootCount != len(models)+2 {
+		t.Fatalf("verify: %d generations, %+v", v.RecordsRootCount, v.Issues)
+	}
+	t.Logf("offloaded %d packs (%d bytes); %d bytes read back from the remote for %d generations", rep.Packs, rep.PackBytes, link.got.Load()-got0, len(models))
+}

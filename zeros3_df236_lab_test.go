@@ -18,10 +18,12 @@ package main
 //
 // It prints per arm: bytes on disk after all generations and after keeping only the last one and collecting, time per
 // generation (median and largest), point reads and a range scan at the head, and for rec the export and import of the history.
+// disk-last is after three online passes (section 13d2), the store then closed.
 
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -363,7 +365,10 @@ func TestDF236Lab(t *testing.T) {
 					mustOK(t, a.s.DeleteObject("b", fmt.Sprintf("gen/%04d", i)))
 				}
 			}
-			for range 2 { // online collection and repacking, as a serving store has them
+			// online collection and repacking, as a serving store has them: three passes, because records written in the
+			// active segment are reclaimed only after it is sealed (the first pass looks at it, the second seals it as
+			// quiet, DF72, the third repacks the sealed pack); with two the orders arm kept its 30 MB segment
+			for range 3 {
 				_, err := a.s.maintainOnline(t.Context(), b4Opts())
 				mustOK(t, err)
 			}
@@ -424,5 +429,132 @@ func TestDF236Lab(t *testing.T) {
 			len(df.Changes), df.NodesRead, adj.Round(time.Microsecond), len(dl.Changes), dl.NodesRead, time.Since(t0).Round(time.Millisecond))
 		mustOK(t, s.Close())
 		mustOK(t, d.Close())
+	}
+}
+
+// TestDF236ExternalReader (go test -tags df236lab -run TestDF236ExternalReader -v): an independent reader, code/zrx_read.py
+// (Python standard library, no zeros3 code), decodes a full export file of a local collection and must give every
+// generation's records exactly as the store's own scans do: mixed key and value lengths (empty, inline, just past the inline
+// bound, chunked, a value shared by keys), binary keys, sparse and dense updates, deletes, a deleted generation.
+func TestDF236ExternalReader(t *testing.T) {
+	py, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("no python3")
+	}
+	s, err := OpenStore(t.TempDir())
+	mustOK(t, err)
+	defer s.Close()
+	root, err := s.RecordsCreate("external reader")
+	mustOK(t, err)
+	r := rand.New(rand.NewPCG(236, 7))
+	val := func() []byte {
+		var n int
+		switch r.IntN(6) {
+		case 0:
+			n = 0
+		case 1:
+			n = 1 << 10 // the inline bound
+		case 2:
+			n = 1<<10 + 1
+		case 3:
+			n = 64<<10 + r.IntN(200<<10)
+		default:
+			n = r.IntN(300)
+		}
+		b := make([]byte, n)
+		for i := range b {
+			b[i] = byte(r.Uint32())
+		}
+		return b
+	}
+	shared := val()
+	keys := []string{}
+	for gen := range 12 {
+		b := RecordBatch{}
+		switch {
+		case gen == 0 || gen == 6: // dense
+			for i := range 1500 {
+				k := fmt.Sprintf("row/%05d", i)
+				if gen == 0 {
+					keys = append(keys, k)
+				}
+				b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: val()})
+			}
+			b.Ops = append(b.Ops, RecordOp{Op: "put", Key: "\x00bin\xff" + fmt.Sprint(gen), Value: shared},
+				RecordOp{Op: "put", Key: "same/" + fmt.Sprint(gen), Value: shared})
+		default: // sparse: a few puts and deletes
+			seen := map[string]bool{}
+			for range 20 {
+				k := keys[r.IntN(len(keys))]
+				if seen[k] {
+					continue
+				}
+				seen[k] = true
+				if r.IntN(4) == 0 {
+					b.Ops = append(b.Ops, RecordOp{Op: "delete", Key: k})
+				} else {
+					b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: val()})
+				}
+			}
+		}
+		_, err := s.RecordsCommit(root.ID, &b)
+		mustOK(t, err)
+	}
+	gens, err := s.RecordsGenerations(root.ID)
+	mustOK(t, err)
+	mustOK(t, s.RecordsDeleteGeneration(root.ID, gens[3]))
+	var want strings.Builder
+	gens, _ = s.RecordsGenerations(root.ID)
+	for _, g := range gens {
+		rd, err := s.RecordsOpen(root.ID, g)
+		mustOK(t, err)
+		h := sha256.New()
+		var n, kb, vb int64
+		after := ""
+		for {
+			next, err := rd.Scan(RecordsScan{After: after, Values: true}, func(rec Record) error {
+				var w [8]byte
+				binary.LittleEndian.PutUint32(w[:4], uint32(len(rec.Key)))
+				h.Write(w[:4])
+				h.Write([]byte(rec.Key))
+				binary.LittleEndian.PutUint64(w[:], uint64(len(rec.Value)))
+				h.Write(w[:])
+				h.Write(rec.Value)
+				n, kb, vb = n+1, kb+int64(len(rec.Key)), vb+int64(len(rec.Value))
+				return nil
+			})
+			mustOK(t, err)
+			if next == "" {
+				break
+			}
+			after = next
+		}
+		rd.Close()
+		fmt.Fprintf(&want, "%d %d %d %d %x\n", g, n, kb, vb, h.Sum(nil))
+	}
+	f := filepath.Join(t.TempDir(), "c.zrx")
+	out, err := os.Create(f)
+	mustOK(t, err)
+	st, err := s.RecordsExport(out, root.ID, 0, 0)
+	mustOK(t, err)
+	mustOK(t, out.Close())
+	script, err := filepath.Abs("testing-harnesses/deep-frontier/DF236/code/zrx_read.py")
+	mustOK(t, err)
+	t0 := time.Now()
+	got, err := exec.Command(py, "-I", script, f).CombinedOutput()
+	if err != nil {
+		t.Fatalf("zrx_read.py: %v\n%s", err, got)
+	}
+	if string(got) != want.String() {
+		t.Fatalf("the external reader disagrees:\n%s\nwant\n%s", got, want.String())
+	}
+	t.Logf("external reader: %d generations, %d bytes (%d nodes, %d chunks) decoded in %v, every record equal", len(gens), st.Bytes, st.Nodes, st.Chunks, time.Since(t0).Round(time.Millisecond))
+	// a damaged byte anywhere is refused
+	b, err := os.ReadFile(f)
+	mustOK(t, err)
+	b[len(b)/2] ^= 1
+	mustOK(t, os.WriteFile(f, b, 0o644))
+	if got, err := exec.Command(py, "-I", script, f).CombinedOutput(); err == nil {
+		t.Fatalf("a damaged export was read: %s", got)
 	}
 }
