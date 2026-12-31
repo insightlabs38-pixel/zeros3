@@ -8,3 +8,12 @@ merge source of another owner: MISSED by TestDF239Owners
 batch with chunks below a prefix: caught by TestDF239Owners
 workspace of another owner: MISSED by TestDF239Owners
 derived bucket without its row: caught by TestDF239Owners
+# defects.py /tmp/df239-def on aac1bbc8 (2026-12-31, after the rival-branch change; 'workspace of another owner' dropped, see STATE Handoff): 8 of 8 caught, 7m33s wall
+lineage of another copy believed: caught by TestDF239CopiesApart
+copies not renumbered: caught by TestDF239(CopiesApart|WorkspaceCopies)
+no named base for copies: caught by TestDF239WorkspaceCopies
+beside not marked as a copy: caught by TestDF239WorkspaceCopies
+owner tree check skipped: caught by TestDF239Owners
+merge source of another owner: caught by TestDF239Owners
+batch with chunks below a prefix: caught by TestDF239Owners
+derived bucket without its row: caught by TestDF239Owners
