@@ -1,0 +1,1358 @@
+[
+  {
+    "family": "src/cmd/compile/internal/ssa",
+    "pattern": "scatter",
+    "edits": 100,
+    "sourceSHA": "ef29d3ac93f28d556700dc69fe304d66481e555a26fd6292a2fb9bff4be4d0ae",
+    "modelRecordCharge": 64,
+    "modelRecipeMappingCharge": 40,
+    "generations": [
+      {
+        "gen": 0,
+        "root": "278cbbf3cb31952f58eadbaa22d83abf60eecb59fba02cdea0cef4b6c33f7fa0",
+        "freshNodes": 782,
+        "rawNew": 2490736,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 864346,
+            "newRecipeCharge": 864346,
+            "newPhysicalCodec": 814298,
+            "newRecipeCodec": 814298,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 864346,
+            "retainedAllRecipe": 864346,
+            "lastTwoPhysical": 864346,
+            "lastTwoRecipe": 864346,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 842477,
+            "newRecipeCharge": 842477,
+            "newPhysicalCodec": 792429,
+            "newRecipeCodec": 792429,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 842477,
+            "retainedAllRecipe": 842477,
+            "lastTwoPhysical": 842477,
+            "lastTwoRecipe": 842477,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 807599,
+            "newRecipeCharge": 807599,
+            "newPhysicalCodec": 757551,
+            "newRecipeCodec": 757551,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 807599,
+            "retainedAllRecipe": 807599,
+            "lastTwoPhysical": 807599,
+            "lastTwoRecipe": 807599,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "root": "56b9aef51820ead40f11a180fe0bd367dbb3b247039f6223d70d8d8d7a4d7207",
+        "freshNodes": 100,
+        "rawNew": 424642,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 167204,
+            "newRecipeCharge": 50785,
+            "newPhysicalCodec": 160804,
+            "newRecipeCodec": 40865,
+            "recipeNodes": 88,
+            "retainedAllPhysical": 1031550,
+            "retainedAllRecipe": 915131,
+            "lastTwoPhysical": 1031550,
+            "lastTwoRecipe": 915131,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 162724,
+            "newRecipeCharge": 50763,
+            "newPhysicalCodec": 156324,
+            "newRecipeCodec": 40843,
+            "recipeNodes": 88,
+            "retainedAllPhysical": 1005201,
+            "retainedAllRecipe": 893240,
+            "lastTwoPhysical": 1005201,
+            "lastTwoRecipe": 893240,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 156195,
+            "newRecipeCharge": 50759,
+            "newPhysicalCodec": 149795,
+            "newRecipeCodec": 40839,
+            "recipeNodes": 88,
+            "retainedAllPhysical": 963794,
+            "retainedAllRecipe": 858358,
+            "lastTwoPhysical": 963794,
+            "lastTwoRecipe": 858358,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "root": "24e6e4cb355ce83dadaf15f16008aaf84b63ee90f81344805c5d7ced068c2814",
+        "freshNodes": 105,
+        "rawNew": 444552,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 188178,
+            "newRecipeCharge": 51840,
+            "newPhysicalCodec": 181458,
+            "newRecipeCodec": 41400,
+            "recipeNodes": 93,
+            "retainedAllPhysical": 1219728,
+            "retainedAllRecipe": 966971,
+            "lastTwoPhysical": 1052774,
+            "lastTwoRecipe": 935515,
+            "extraPinnedBaseNodes": 88,
+            "extraPinnedBaseCharge": 135498
+          },
+          "3": {
+            "newPhysicalCharge": 182848,
+            "newRecipeCharge": 51837,
+            "newPhysicalCodec": 176128,
+            "newRecipeCodec": 41397,
+            "recipeNodes": 93,
+            "retainedAllPhysical": 1188049,
+            "retainedAllRecipe": 945077,
+            "lastTwoPhysical": 1025579,
+            "lastTwoRecipe": 913621,
+            "extraPinnedBaseNodes": 88,
+            "extraPinnedBaseCharge": 131014
+          },
+          "9": {
+            "newPhysicalCharge": 176303,
+            "newRecipeCharge": 51835,
+            "newPhysicalCodec": 169583,
+            "newRecipeCodec": 41395,
+            "recipeNodes": 93,
+            "retainedAllPhysical": 1140097,
+            "retainedAllRecipe": 910193,
+            "lastTwoPhysical": 984164,
+            "lastTwoRecipe": 878737,
+            "extraPinnedBaseNodes": 88,
+            "extraPinnedBaseCharge": 124477
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "root": "0a0287fa51d8a6de1ab0188886f7b245fa7db9add0ddf8baceb1947ce2781ec5",
+        "freshNodes": 103,
+        "rawNew": 422607,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 171130,
+            "newRecipeCharge": 53280,
+            "newPhysicalCodec": 164538,
+            "newRecipeCodec": 43048,
+            "recipeNodes": 91,
+            "retainedAllPhysical": 1390858,
+            "retainedAllRecipe": 1020251,
+            "lastTwoPhysical": 1035939,
+            "lastTwoRecipe": 953708,
+            "extraPinnedBaseNodes": 163,
+            "extraPinnedBaseCharge": 247817
+          },
+          "3": {
+            "newPhysicalCharge": 166385,
+            "newRecipeCharge": 53259,
+            "newPhysicalCodec": 159793,
+            "newRecipeCodec": 43027,
+            "recipeNodes": 91,
+            "retainedAllPhysical": 1354434,
+            "retainedAllRecipe": 998336,
+            "lastTwoPhysical": 1009347,
+            "lastTwoRecipe": 931793,
+            "extraPinnedBaseNodes": 163,
+            "extraPinnedBaseCharge": 239634
+          },
+          "9": {
+            "newPhysicalCharge": 160269,
+            "newRecipeCharge": 53253,
+            "newPhysicalCodec": 153677,
+            "newRecipeCodec": 43021,
+            "recipeNodes": 91,
+            "retainedAllPhysical": 1300366,
+            "retainedAllRecipe": 963446,
+            "lastTwoPhysical": 968352,
+            "lastTwoRecipe": 896903,
+            "extraPinnedBaseNodes": 163,
+            "extraPinnedBaseCharge": 228758
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "root": "e6ab3761cb501fefd3756ba8b0a7b979670f74ca34e41a73152dfb77c5111d78",
+        "freshNodes": 105,
+        "rawNew": 436812,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 179594,
+            "newRecipeCharge": 53687,
+            "newPhysicalCodec": 172874,
+            "newRecipeCodec": 43247,
+            "recipeNodes": 93,
+            "retainedAllPhysical": 1570452,
+            "retainedAllRecipe": 1073938,
+            "lastTwoPhysical": 1046567,
+            "lastTwoRecipe": 967474,
+            "extraPinnedBaseNodes": 215,
+            "extraPinnedBaseCharge": 315657
+          },
+          "3": {
+            "newPhysicalCharge": 174322,
+            "newRecipeCharge": 53615,
+            "newPhysicalCodec": 167602,
+            "newRecipeCodec": 43175,
+            "recipeNodes": 93,
+            "retainedAllPhysical": 1528756,
+            "retainedAllRecipe": 1051951,
+            "lastTwoPhysical": 1019382,
+            "lastTwoRecipe": 945490,
+            "extraPinnedBaseNodes": 215,
+            "extraPinnedBaseCharge": 305415
+          },
+          "9": {
+            "newPhysicalCharge": 167904,
+            "newRecipeCharge": 53600,
+            "newPhysicalCodec": 161184,
+            "newRecipeCodec": 43200,
+            "recipeNodes": 92,
+            "retainedAllPhysical": 1468270,
+            "retainedAllRecipe": 1017046,
+            "lastTwoPhysical": 978023,
+            "lastTwoRecipe": 910586,
+            "extraPinnedBaseNodes": 215,
+            "extraPinnedBaseCharge": 291962
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "root": "50ba9be010be1da6171d3ab122c667defc27afe792880f2f3cd584a18b249480",
+        "freshNodes": 99,
+        "rawNew": 484024,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 189633,
+            "newRecipeCharge": 52992,
+            "newPhysicalCodec": 183297,
+            "newRecipeCodec": 43176,
+            "recipeNodes": 87,
+            "retainedAllPhysical": 1760085,
+            "retainedAllRecipe": 1126930,
+            "lastTwoPhysical": 1054779,
+            "lastTwoRecipe": 979253,
+            "extraPinnedBaseNodes": 266,
+            "extraPinnedBaseCharge": 382634
+          },
+          "3": {
+            "newPhysicalCharge": 184421,
+            "newRecipeCharge": 52925,
+            "newPhysicalCodec": 178085,
+            "newRecipeCodec": 43109,
+            "recipeNodes": 87,
+            "retainedAllPhysical": 1713177,
+            "retainedAllRecipe": 1104876,
+            "lastTwoPhysical": 1027742,
+            "lastTwoRecipe": 957230,
+            "extraPinnedBaseNodes": 266,
+            "extraPinnedBaseCharge": 370233
+          },
+          "9": {
+            "newPhysicalCharge": 177347,
+            "newRecipeCharge": 52920,
+            "newPhysicalCodec": 171011,
+            "newRecipeCodec": 43104,
+            "recipeNodes": 87,
+            "retainedAllPhysical": 1645617,
+            "retainedAllRecipe": 1069966,
+            "lastTwoPhysical": 985728,
+            "lastTwoRecipe": 922073,
+            "extraPinnedBaseNodes": 265,
+            "extraPinnedBaseCharge": 353688
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "root": "0af2a38cbeaee85df6ebcb85e53e7ed5bb5d3a8483b8b97856f7261f698f3f31",
+        "freshNodes": 102,
+        "rawNew": 401588,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 154138,
+            "newRecipeCharge": 53274,
+            "newPhysicalCodec": 147610,
+            "newRecipeCodec": 43106,
+            "recipeNodes": 91,
+            "retainedAllPhysical": 1914223,
+            "retainedAllRecipe": 1180204,
+            "lastTwoPhysical": 1019447,
+            "lastTwoRecipe": 990936,
+            "extraPinnedBaseNodes": 310,
+            "extraPinnedBaseCharge": 444009
+          },
+          "3": {
+            "newPhysicalCharge": 150426,
+            "newRecipeCharge": 53225,
+            "newPhysicalCodec": 143898,
+            "newRecipeCodec": 43057,
+            "recipeNodes": 91,
+            "retainedAllPhysical": 1863603,
+            "retainedAllRecipe": 1158101,
+            "lastTwoPhysical": 993965,
+            "lastTwoRecipe": 968884,
+            "extraPinnedBaseNodes": 310,
+            "extraPinnedBaseCharge": 429852
+          },
+          "9": {
+            "newPhysicalCharge": 144672,
+            "newRecipeCharge": 53213,
+            "newPhysicalCodec": 138144,
+            "newRecipeCodec": 43045,
+            "recipeNodes": 91,
+            "retainedAllPhysical": 1790289,
+            "retainedAllRecipe": 1123179,
+            "lastTwoPhysical": 953224,
+            "lastTwoRecipe": 933720,
+            "extraPinnedBaseNodes": 309,
+            "extraPinnedBaseCharge": 410604
+          }
+        }
+      }
+    ]
+  },
+  {
+    "family": "src/cmd/compile/internal/ssa",
+    "pattern": "dense",
+    "edits": 1000,
+    "sourceSHA": "ef29d3ac93f28d556700dc69fe304d66481e555a26fd6292a2fb9bff4be4d0ae",
+    "modelRecordCharge": 64,
+    "modelRecipeMappingCharge": 40,
+    "generations": [
+      {
+        "gen": 0,
+        "root": "278cbbf3cb31952f58eadbaa22d83abf60eecb59fba02cdea0cef4b6c33f7fa0",
+        "freshNodes": 782,
+        "rawNew": 2490736,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 864346,
+            "newRecipeCharge": 864346,
+            "newPhysicalCodec": 814298,
+            "newRecipeCodec": 814298,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 864346,
+            "retainedAllRecipe": 864346,
+            "lastTwoPhysical": 864346,
+            "lastTwoRecipe": 864346,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 842477,
+            "newRecipeCharge": 842477,
+            "newPhysicalCodec": 792429,
+            "newRecipeCodec": 792429,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 842477,
+            "retainedAllRecipe": 842477,
+            "lastTwoPhysical": 842477,
+            "lastTwoRecipe": 842477,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 807599,
+            "newRecipeCharge": 807599,
+            "newPhysicalCodec": 757551,
+            "newRecipeCodec": 757551,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 807599,
+            "retainedAllRecipe": 807599,
+            "lastTwoPhysical": 807599,
+            "lastTwoRecipe": 807599,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "root": "8879a368628125569c7ab799da2b3225905ccc20c8fda422f68646ed51fbb869",
+        "freshNodes": 32,
+        "rawNew": 116014,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 33533,
+            "newRecipeCharge": 31011,
+            "newPhysicalCodec": 31485,
+            "newRecipeCodec": 28883,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 897879,
+            "retainedAllRecipe": 895357,
+            "lastTwoPhysical": 897879,
+            "lastTwoRecipe": 895357,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 32931,
+            "newRecipeCharge": 30470,
+            "newPhysicalCodec": 30883,
+            "newRecipeCodec": 28342,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 875408,
+            "retainedAllRecipe": 872947,
+            "lastTwoPhysical": 875408,
+            "lastTwoRecipe": 872947,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 31722,
+            "newRecipeCharge": 29421,
+            "newPhysicalCodec": 29674,
+            "newRecipeCodec": 27293,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 839321,
+            "retainedAllRecipe": 837020,
+            "lastTwoPhysical": 839321,
+            "lastTwoRecipe": 837020,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "root": "d3b1b1c178a56c8e98d7746351a74cc448724e9f80f019d6c174c0c8520ed152",
+        "freshNodes": 28,
+        "rawNew": 86094,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 28714,
+            "newRecipeCharge": 27561,
+            "newPhysicalCodec": 26922,
+            "newRecipeCodec": 25569,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 926593,
+            "retainedAllRecipe": 922918,
+            "lastTwoPhysical": 890450,
+            "lastTwoRecipe": 893187,
+            "extraPinnedBaseNodes": 5,
+            "extraPinnedBaseCharge": 6412
+          },
+          "3": {
+            "newPhysicalCharge": 28187,
+            "newRecipeCharge": 27119,
+            "newPhysicalCodec": 26395,
+            "newRecipeCodec": 25127,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 903595,
+            "retainedAllRecipe": 900066,
+            "lastTwoPhysical": 868084,
+            "lastTwoRecipe": 870851,
+            "extraPinnedBaseNodes": 5,
+            "extraPinnedBaseCharge": 6296
+          },
+          "9": {
+            "newPhysicalCharge": 26922,
+            "newRecipeCharge": 25938,
+            "newPhysicalCodec": 25130,
+            "newRecipeCodec": 23946,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 866243,
+            "retainedAllRecipe": 862958,
+            "lastTwoPhysical": 831971,
+            "lastTwoRecipe": 834651,
+            "extraPinnedBaseNodes": 5,
+            "extraPinnedBaseCharge": 5965
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "root": "8d3a3de4ef7eb1efd9a29c3ce6799308965c72d7355047089cf29ed7ae888958",
+        "freshNodes": 22,
+        "rawNew": 69651,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 25327,
+            "newRecipeCharge": 23237,
+            "newPhysicalCodec": 23919,
+            "newRecipeCodec": 21469,
+            "recipeNodes": 9,
+            "retainedAllPhysical": 951920,
+            "retainedAllRecipe": 946155,
+            "lastTwoPhysical": 886138,
+            "lastTwoRecipe": 894782,
+            "extraPinnedBaseNodes": 12,
+            "extraPinnedBaseCharge": 12441
+          },
+          "3": {
+            "newPhysicalCharge": 24767,
+            "newRecipeCharge": 22804,
+            "newPhysicalCodec": 23359,
+            "newRecipeCodec": 21036,
+            "recipeNodes": 9,
+            "retainedAllPhysical": 928362,
+            "retainedAllRecipe": 922870,
+            "lastTwoPhysical": 863635,
+            "lastTwoRecipe": 872275,
+            "extraPinnedBaseNodes": 12,
+            "extraPinnedBaseCharge": 12219
+          },
+          "9": {
+            "newPhysicalCharge": 23740,
+            "newRecipeCharge": 21942,
+            "newPhysicalCodec": 22332,
+            "newRecipeCodec": 20214,
+            "recipeNodes": 8,
+            "retainedAllPhysical": 889983,
+            "retainedAllRecipe": 884900,
+            "lastTwoPhysical": 827878,
+            "lastTwoRecipe": 836219,
+            "extraPinnedBaseNodes": 12,
+            "extraPinnedBaseCharge": 11623
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "root": "a3665357ce5c63d54c33b10aa004e38751026e2a144fcf3c5a6eecc448c0be51",
+        "freshNodes": 23,
+        "rawNew": 67853,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 27486,
+            "newRecipeCharge": 27024,
+            "newPhysicalCodec": 26014,
+            "newRecipeCodec": 25472,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 979406,
+            "retainedAllRecipe": 973179,
+            "lastTwoPhysical": 887068,
+            "lastTwoRecipe": 900086,
+            "extraPinnedBaseNodes": 14,
+            "extraPinnedBaseCharge": 17072
+          },
+          "3": {
+            "newPhysicalCharge": 26962,
+            "newRecipeCharge": 26539,
+            "newPhysicalCodec": 25490,
+            "newRecipeCodec": 24987,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 955324,
+            "retainedAllRecipe": 949409,
+            "lastTwoPhysical": 864616,
+            "lastTwoRecipe": 877528,
+            "extraPinnedBaseNodes": 14,
+            "extraPinnedBaseCharge": 16711
+          },
+          "9": {
+            "newPhysicalCharge": 26067,
+            "newRecipeCharge": 25683,
+            "newPhysicalCodec": 24595,
+            "newRecipeCodec": 24131,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 916050,
+            "retainedAllRecipe": 910583,
+            "lastTwoPhysical": 828979,
+            "lastTwoRecipe": 838848,
+            "extraPinnedBaseNodes": 13,
+            "extraPinnedBaseCharge": 13357
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "root": "dd360ce8e561fc522a694bea1bf189e637e4c0980a7925e5900b892b81806e47",
+        "freshNodes": 22,
+        "rawNew": 66798,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 26233,
+            "newRecipeCharge": 24534,
+            "newPhysicalCodec": 24825,
+            "newRecipeCodec": 23006,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 1005639,
+            "retainedAllRecipe": 997713,
+            "lastTwoPhysical": 884541,
+            "lastTwoRecipe": 902004,
+            "extraPinnedBaseNodes": 18,
+            "extraPinnedBaseCharge": 22870
+          },
+          "3": {
+            "newPhysicalCharge": 25762,
+            "newRecipeCharge": 24144,
+            "newPhysicalCodec": 24354,
+            "newRecipeCodec": 22616,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 981086,
+            "retainedAllRecipe": 973553,
+            "lastTwoPhysical": 862106,
+            "lastTwoRecipe": 879404,
+            "extraPinnedBaseNodes": 18,
+            "extraPinnedBaseCharge": 22398
+          },
+          "9": {
+            "newPhysicalCharge": 24740,
+            "newRecipeCharge": 23258,
+            "newPhysicalCodec": 23332,
+            "newRecipeCodec": 21730,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 940790,
+            "retainedAllRecipe": 933841,
+            "lastTwoPhysical": 826429,
+            "lastTwoRecipe": 840503,
+            "extraPinnedBaseNodes": 17,
+            "extraPinnedBaseCharge": 18765
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "root": "f154aad42357da9dda557bc503e6b1f80e9d68bdb3c69343ea34489cba041010",
+        "freshNodes": 23,
+        "rawNew": 70674,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 27863,
+            "newRecipeCharge": 25657,
+            "newPhysicalCodec": 26391,
+            "newRecipeCodec": 23985,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 1033502,
+            "retainedAllRecipe": 1023370,
+            "lastTwoPhysical": 884679,
+            "lastTwoRecipe": 901826,
+            "extraPinnedBaseNodes": 20,
+            "extraPinnedBaseCharge": 24641
+          },
+          "3": {
+            "newPhysicalCharge": 27358,
+            "newRecipeCharge": 25238,
+            "newPhysicalCodec": 25886,
+            "newRecipeCodec": 23566,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 1008444,
+            "retainedAllRecipe": 998791,
+            "lastTwoPhysical": 862221,
+            "lastTwoRecipe": 879242,
+            "extraPinnedBaseNodes": 20,
+            "extraPinnedBaseCharge": 24134
+          },
+          "9": {
+            "newPhysicalCharge": 26324,
+            "newRecipeCharge": 24346,
+            "newPhysicalCodec": 24852,
+            "newRecipeCodec": 22674,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 967114,
+            "retainedAllRecipe": 958187,
+            "lastTwoPhysical": 826616,
+            "lastTwoRecipe": 840395,
+            "extraPinnedBaseNodes": 19,
+            "extraPinnedBaseCharge": 20354
+          }
+        }
+      }
+    ]
+  },
+  {
+    "family": "src/cmd/compile/internal/types2",
+    "pattern": "scatter",
+    "edits": 100,
+    "sourceSHA": "0d289360f3cf2776c98916e2bb8df24f0e93682dbfdc91def855c748500e92db",
+    "modelRecordCharge": 64,
+    "modelRecipeMappingCharge": 40,
+    "generations": [
+      {
+        "gen": 0,
+        "root": "b049c81a19fed3b4427bcac034ca4eb4bef8bb87d2f797fc834f54cafde3e018",
+        "freshNodes": 331,
+        "rawNew": 981228,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 505880,
+            "newRecipeCharge": 505880,
+            "newPhysicalCodec": 484696,
+            "newRecipeCodec": 484696,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 505880,
+            "retainedAllRecipe": 505880,
+            "lastTwoPhysical": 505880,
+            "lastTwoRecipe": 505880,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 488889,
+            "newRecipeCharge": 488889,
+            "newPhysicalCodec": 467705,
+            "newRecipeCodec": 467705,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 488889,
+            "retainedAllRecipe": 488889,
+            "lastTwoPhysical": 488889,
+            "lastTwoRecipe": 488889,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 475746,
+            "newRecipeCharge": 475746,
+            "newPhysicalCodec": 454562,
+            "newRecipeCodec": 454562,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 475746,
+            "retainedAllRecipe": 475746,
+            "lastTwoPhysical": 475746,
+            "lastTwoRecipe": 475746,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "root": "e7760cb463540b37b0ccc7682002deb45fc39ddf7fd9d15107ebdab344a8860e",
+        "freshNodes": 89,
+        "rawNew": 386485,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 192590,
+            "newRecipeCharge": 30972,
+            "newPhysicalCodec": 186894,
+            "newRecipeCodec": 21956,
+            "recipeNodes": 83,
+            "retainedAllPhysical": 698470,
+            "retainedAllRecipe": 536852,
+            "lastTwoPhysical": 698470,
+            "lastTwoRecipe": 536852,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 185482,
+            "newRecipeCharge": 30968,
+            "newPhysicalCodec": 179786,
+            "newRecipeCodec": 21952,
+            "recipeNodes": 83,
+            "retainedAllPhysical": 674371,
+            "retainedAllRecipe": 519857,
+            "lastTwoPhysical": 674371,
+            "lastTwoRecipe": 519857,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 179963,
+            "newRecipeCharge": 30968,
+            "newPhysicalCodec": 174267,
+            "newRecipeCodec": 21952,
+            "recipeNodes": 83,
+            "retainedAllPhysical": 655709,
+            "retainedAllRecipe": 506714,
+            "lastTwoPhysical": 655709,
+            "lastTwoRecipe": 506714,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "root": "4af8774d6c6e48955b27d237ff4b3aaeaedb1c0946e4689bf6e765e088019a3a",
+        "freshNodes": 89,
+        "rawNew": 352099,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 178585,
+            "newRecipeCharge": 32194,
+            "newPhysicalCodec": 172889,
+            "newRecipeCodec": 23178,
+            "recipeNodes": 83,
+            "retainedAllPhysical": 877055,
+            "retainedAllRecipe": 569046,
+            "lastTwoPhysical": 684548,
+            "lastTwoRecipe": 555629,
+            "extraPinnedBaseNodes": 83,
+            "extraPinnedBaseCharge": 179090
+          },
+          "3": {
+            "newPhysicalCharge": 172322,
+            "newRecipeCharge": 32177,
+            "newPhysicalCodec": 166626,
+            "newRecipeCodec": 23161,
+            "recipeNodes": 83,
+            "retainedAllPhysical": 846693,
+            "retainedAllRecipe": 552034,
+            "lastTwoPhysical": 661315,
+            "lastTwoRecipe": 538617,
+            "extraPinnedBaseNodes": 83,
+            "extraPinnedBaseCharge": 171961
+          },
+          "9": {
+            "newPhysicalCharge": 167406,
+            "newRecipeCharge": 32175,
+            "newPhysicalCodec": 161710,
+            "newRecipeCodec": 23159,
+            "recipeNodes": 83,
+            "retainedAllPhysical": 823115,
+            "retainedAllRecipe": 538889,
+            "lastTwoPhysical": 643252,
+            "lastTwoRecipe": 525472,
+            "extraPinnedBaseNodes": 83,
+            "extraPinnedBaseCharge": 166446
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "root": "1fde5580550be8317231f024e01a2552d48c5142624bbca6b793670a4a37e389",
+        "freshNodes": 88,
+        "rawNew": 345318,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 176418,
+            "newRecipeCharge": 33195,
+            "newPhysicalCodec": 170786,
+            "newRecipeCodec": 24283,
+            "recipeNodes": 82,
+            "retainedAllPhysical": 1053473,
+            "retainedAllRecipe": 602241,
+            "lastTwoPhysical": 682468,
+            "lastTwoRecipe": 568670,
+            "extraPinnedBaseNodes": 134,
+            "extraPinnedBaseCharge": 261897
+          },
+          "3": {
+            "newPhysicalCharge": 170180,
+            "newRecipeCharge": 33174,
+            "newPhysicalCodec": 164548,
+            "newRecipeCodec": 24262,
+            "recipeNodes": 82,
+            "retainedAllPhysical": 1016873,
+            "retainedAllRecipe": 585208,
+            "lastTwoPhysical": 659254,
+            "lastTwoRecipe": 551637,
+            "extraPinnedBaseNodes": 134,
+            "extraPinnedBaseCharge": 252006
+          },
+          "9": {
+            "newPhysicalCharge": 165313,
+            "newRecipeCharge": 33173,
+            "newPhysicalCodec": 159681,
+            "newRecipeCodec": 24261,
+            "recipeNodes": 82,
+            "retainedAllPhysical": 988428,
+            "retainedAllRecipe": 572062,
+            "lastTwoPhysical": 641264,
+            "lastTwoRecipe": 538491,
+            "extraPinnedBaseNodes": 134,
+            "extraPinnedBaseCharge": 244301
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "root": "1bf7aa9b37b8b54098709525822c3b128ee41a4d78fffaf44d6728e0eaea63e7",
+        "freshNodes": 84,
+        "rawNew": 358573,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 181170,
+            "newRecipeCharge": 33423,
+            "newPhysicalCodec": 175794,
+            "newRecipeCodec": 24927,
+            "recipeNodes": 78,
+            "retainedAllPhysical": 1234643,
+            "retainedAllRecipe": 635664,
+            "lastTwoPhysical": 687210,
+            "lastTwoRecipe": 576946,
+            "extraPinnedBaseNodes": 164,
+            "extraPinnedBaseCharge": 305296
+          },
+          "3": {
+            "newPhysicalCharge": 174344,
+            "newRecipeCharge": 33392,
+            "newPhysicalCodec": 168968,
+            "newRecipeCodec": 24896,
+            "recipeNodes": 78,
+            "retainedAllPhysical": 1191217,
+            "retainedAllRecipe": 618600,
+            "lastTwoPhysical": 663429,
+            "lastTwoRecipe": 559888,
+            "extraPinnedBaseNodes": 164,
+            "extraPinnedBaseCharge": 293951
+          },
+          "9": {
+            "newPhysicalCharge": 169235,
+            "newRecipeCharge": 33378,
+            "newPhysicalCodec": 163859,
+            "newRecipeCodec": 24882,
+            "recipeNodes": 78,
+            "retainedAllPhysical": 1157663,
+            "retainedAllRecipe": 605440,
+            "lastTwoPhysical": 645202,
+            "lastTwoRecipe": 546728,
+            "extraPinnedBaseNodes": 164,
+            "extraPinnedBaseCharge": 285222
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "root": "4da54b5a85f93103b5d9f8390cb9ef613bc2b0a102fb97483ba7221944cbc38e",
+        "freshNodes": 84,
+        "rawNew": 345933,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 176115,
+            "newRecipeCharge": 36628,
+            "newPhysicalCodec": 170739,
+            "newRecipeCodec": 28172,
+            "recipeNodes": 77,
+            "retainedAllPhysical": 1410758,
+            "retainedAllRecipe": 672292,
+            "lastTwoPhysical": 682219,
+            "lastTwoRecipe": 588070,
+            "extraPinnedBaseNodes": 193,
+            "extraPinnedBaseCharge": 353727
+          },
+          "3": {
+            "newPhysicalCharge": 170109,
+            "newRecipeCharge": 36458,
+            "newPhysicalCodec": 164733,
+            "newRecipeCodec": 28002,
+            "recipeNodes": 77,
+            "retainedAllPhysical": 1361326,
+            "retainedAllRecipe": 655058,
+            "lastTwoPhysical": 659266,
+            "lastTwoRecipe": 570862,
+            "extraPinnedBaseNodes": 193,
+            "extraPinnedBaseCharge": 340526
+          },
+          "9": {
+            "newPhysicalCharge": 165454,
+            "newRecipeCharge": 36344,
+            "newPhysicalCodec": 160078,
+            "newRecipeCodec": 27888,
+            "recipeNodes": 77,
+            "retainedAllPhysical": 1323117,
+            "retainedAllRecipe": 641784,
+            "lastTwoPhysical": 641513,
+            "lastTwoRecipe": 557591,
+            "extraPinnedBaseNodes": 193,
+            "extraPinnedBaseCharge": 330534
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "root": "8884abf1f5fc0fa349f7a75c90c2aa0d69afce52e70f3097bd8ed6cdf10852e3",
+        "freshNodes": 84,
+        "rawNew": 344144,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 174600,
+            "newRecipeCharge": 34897,
+            "newPhysicalCodec": 169224,
+            "newRecipeCodec": 26401,
+            "recipeNodes": 78,
+            "retainedAllPhysical": 1585358,
+            "retainedAllRecipe": 707189,
+            "lastTwoPhysical": 680369,
+            "lastTwoRecipe": 593535,
+            "extraPinnedBaseNodes": 219,
+            "extraPinnedBaseCharge": 389426
+          },
+          "3": {
+            "newPhysicalCharge": 168236,
+            "newRecipeCharge": 34858,
+            "newPhysicalCodec": 162860,
+            "newRecipeCodec": 26362,
+            "recipeNodes": 78,
+            "retainedAllPhysical": 1529562,
+            "retainedAllRecipe": 689916,
+            "lastTwoPhysical": 657099,
+            "lastTwoRecipe": 576418,
+            "extraPinnedBaseNodes": 219,
+            "extraPinnedBaseCharge": 375120
+          },
+          "9": {
+            "newPhysicalCharge": 163423,
+            "newRecipeCharge": 34849,
+            "newPhysicalCodec": 158047,
+            "newRecipeCodec": 26353,
+            "recipeNodes": 78,
+            "retainedAllPhysical": 1486540,
+            "retainedAllRecipe": 676633,
+            "lastTwoPhysical": 639181,
+            "lastTwoRecipe": 563240,
+            "extraPinnedBaseNodes": 219,
+            "extraPinnedBaseCharge": 364224
+          }
+        }
+      }
+    ]
+  },
+  {
+    "family": "src/cmd/compile/internal/types2",
+    "pattern": "dense",
+    "edits": 1000,
+    "sourceSHA": "0d289360f3cf2776c98916e2bb8df24f0e93682dbfdc91def855c748500e92db",
+    "modelRecordCharge": 64,
+    "modelRecipeMappingCharge": 40,
+    "generations": [
+      {
+        "gen": 0,
+        "root": "b049c81a19fed3b4427bcac034ca4eb4bef8bb87d2f797fc834f54cafde3e018",
+        "freshNodes": 331,
+        "rawNew": 981228,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 505880,
+            "newRecipeCharge": 505880,
+            "newPhysicalCodec": 484696,
+            "newRecipeCodec": 484696,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 505880,
+            "retainedAllRecipe": 505880,
+            "lastTwoPhysical": 505880,
+            "lastTwoRecipe": 505880,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 488889,
+            "newRecipeCharge": 488889,
+            "newPhysicalCodec": 467705,
+            "newRecipeCodec": 467705,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 488889,
+            "retainedAllRecipe": 488889,
+            "lastTwoPhysical": 488889,
+            "lastTwoRecipe": 488889,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 475746,
+            "newRecipeCharge": 475746,
+            "newPhysicalCodec": 454562,
+            "newRecipeCodec": 454562,
+            "recipeNodes": 0,
+            "retainedAllPhysical": 475746,
+            "retainedAllRecipe": 475746,
+            "lastTwoPhysical": 475746,
+            "lastTwoRecipe": 475746,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 1,
+        "root": "4943a863e71c8549dfc650e0195cadd0259ccdfa77d3e519ec8d264e898a875f",
+        "freshNodes": 14,
+        "rawNew": 56631,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 22911,
+            "newRecipeCharge": 20311,
+            "newPhysicalCodec": 22015,
+            "newRecipeCodec": 19335,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 528791,
+            "retainedAllRecipe": 526191,
+            "lastTwoPhysical": 528791,
+            "lastTwoRecipe": 526191,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "3": {
+            "newPhysicalCharge": 22130,
+            "newRecipeCharge": 19628,
+            "newPhysicalCodec": 21234,
+            "newRecipeCodec": 18652,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 511019,
+            "retainedAllRecipe": 508517,
+            "lastTwoPhysical": 511019,
+            "lastTwoRecipe": 508517,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          },
+          "9": {
+            "newPhysicalCharge": 21097,
+            "newRecipeCharge": 18756,
+            "newPhysicalCodec": 20201,
+            "newRecipeCodec": 17780,
+            "recipeNodes": 2,
+            "retainedAllPhysical": 496843,
+            "retainedAllRecipe": 494502,
+            "lastTwoPhysical": 496843,
+            "lastTwoRecipe": 494502,
+            "extraPinnedBaseNodes": 0,
+            "extraPinnedBaseCharge": 0
+          }
+        }
+      },
+      {
+        "gen": 2,
+        "root": "59241e01446c3057126c534cc98a95079e661bbf88db9823ee1454845b91c44f",
+        "freshNodes": 19,
+        "rawNew": 40535,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 22681,
+            "newRecipeCharge": 20082,
+            "newPhysicalCodec": 21465,
+            "newRecipeCodec": 18706,
+            "recipeNodes": 4,
+            "retainedAllPhysical": 551472,
+            "retainedAllRecipe": 546273,
+            "lastTwoPhysical": 527084,
+            "lastTwoRecipe": 525481,
+            "extraPinnedBaseNodes": 2,
+            "extraPinnedBaseCharge": 3596
+          },
+          "3": {
+            "newPhysicalCharge": 22038,
+            "newRecipeCharge": 19622,
+            "newPhysicalCodec": 20822,
+            "newRecipeCodec": 18286,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 533057,
+            "retainedAllRecipe": 528139,
+            "lastTwoPhysical": 509511,
+            "lastTwoRecipe": 508052,
+            "extraPinnedBaseNodes": 2,
+            "extraPinnedBaseCharge": 3459
+          },
+          "9": {
+            "newPhysicalCharge": 21528,
+            "newRecipeCharge": 19234,
+            "newPhysicalCodec": 20312,
+            "newRecipeCodec": 17898,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 518371,
+            "retainedAllRecipe": 513736,
+            "lastTwoPhysical": 495896,
+            "lastTwoRecipe": 494531,
+            "extraPinnedBaseNodes": 2,
+            "extraPinnedBaseCharge": 3270
+          }
+        }
+      },
+      {
+        "gen": 3,
+        "root": "793d2ee97186a93ed6e5fe086b9097a6ff4edfe0b7b372bfbfd0c8e8f456fd8a",
+        "freshNodes": 16,
+        "rawNew": 38246,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 21185,
+            "newRecipeCharge": 19671,
+            "newPhysicalCodec": 20161,
+            "newRecipeCodec": 18527,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 572657,
+            "retainedAllRecipe": 565944,
+            "lastTwoPhysical": 524629,
+            "lastTwoRecipe": 531186,
+            "extraPinnedBaseNodes": 7,
+            "extraPinnedBaseCharge": 11634
+          },
+          "3": {
+            "newPhysicalCharge": 20548,
+            "newRecipeCharge": 19088,
+            "newPhysicalCodec": 19524,
+            "newRecipeCodec": 17944,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 553605,
+            "retainedAllRecipe": 547227,
+            "lastTwoPhysical": 507074,
+            "lastTwoRecipe": 511408,
+            "extraPinnedBaseNodes": 6,
+            "extraPinnedBaseCharge": 9133
+          },
+          "9": {
+            "newPhysicalCharge": 20049,
+            "newRecipeCharge": 18641,
+            "newPhysicalCodec": 19025,
+            "newRecipeCodec": 17497,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 538420,
+            "retainedAllRecipe": 532377,
+            "lastTwoPhysical": 493577,
+            "lastTwoRecipe": 497775,
+            "extraPinnedBaseNodes": 6,
+            "extraPinnedBaseCharge": 8762
+          }
+        }
+      },
+      {
+        "gen": 4,
+        "root": "88fbcd984825d80d5b366ff07545636c24c777117a628c18d3ca8077259e5232",
+        "freshNodes": 16,
+        "rawNew": 39009,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 23170,
+            "newRecipeCharge": 20351,
+            "newPhysicalCodec": 22146,
+            "newRecipeCodec": 19167,
+            "recipeNodes": 4,
+            "retainedAllPhysical": 595827,
+            "retainedAllRecipe": 586295,
+            "lastTwoPhysical": 525351,
+            "lastTwoRecipe": 533735,
+            "extraPinnedBaseNodes": 10,
+            "extraPinnedBaseCharge": 14572
+          },
+          "3": {
+            "newPhysicalCharge": 22498,
+            "newRecipeCharge": 19840,
+            "newPhysicalCodec": 21474,
+            "newRecipeCodec": 18656,
+            "recipeNodes": 4,
+            "retainedAllPhysical": 576103,
+            "retainedAllRecipe": 567067,
+            "lastTwoPhysical": 507810,
+            "lastTwoRecipe": 513963,
+            "extraPinnedBaseNodes": 9,
+            "extraPinnedBaseCharge": 12010
+          },
+          "9": {
+            "newPhysicalCharge": 22089,
+            "newRecipeCharge": 19523,
+            "newPhysicalCodec": 21065,
+            "newRecipeCodec": 18339,
+            "recipeNodes": 4,
+            "retainedAllPhysical": 560509,
+            "retainedAllRecipe": 551900,
+            "lastTwoPhysical": 494426,
+            "lastTwoRecipe": 500410,
+            "extraPinnedBaseNodes": 9,
+            "extraPinnedBaseCharge": 11571
+          }
+        }
+      },
+      {
+        "gen": 5,
+        "root": "b744567a24ffb26649570602882a3eb26e4a8f247dfe02f90e6e8e9e20b54ac6",
+        "freshNodes": 14,
+        "rawNew": 34662,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 19691,
+            "newRecipeCharge": 17706,
+            "newPhysicalCodec": 18795,
+            "newRecipeCodec": 16690,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 615518,
+            "retainedAllRecipe": 604001,
+            "lastTwoPhysical": 519910,
+            "lastTwoRecipe": 529565,
+            "extraPinnedBaseNodes": 11,
+            "extraPinnedBaseCharge": 16613
+          },
+          "3": {
+            "newPhysicalCharge": 18995,
+            "newRecipeCharge": 17109,
+            "newPhysicalCodec": 18099,
+            "newRecipeCodec": 16093,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 595098,
+            "retainedAllRecipe": 584176,
+            "lastTwoPhysical": 502432,
+            "lastTwoRecipe": 509838,
+            "extraPinnedBaseNodes": 10,
+            "extraPinnedBaseCharge": 13983
+          },
+          "9": {
+            "newPhysicalCharge": 18533,
+            "newRecipeCharge": 16713,
+            "newPhysicalCodec": 17637,
+            "newRecipeCodec": 15697,
+            "recipeNodes": 3,
+            "retainedAllPhysical": 579042,
+            "retainedAllRecipe": 568613,
+            "lastTwoPhysical": 489041,
+            "lastTwoRecipe": 496240,
+            "extraPinnedBaseNodes": 10,
+            "extraPinnedBaseCharge": 13473
+          }
+        }
+      },
+      {
+        "gen": 6,
+        "root": "6a8587423dbc30e18066c8d7585a68cc4a77991c61878bfd124f3e5f14d2ef77",
+        "freshNodes": 19,
+        "rawNew": 41753,
+        "levels": {
+          "1": {
+            "newPhysicalCharge": 23127,
+            "newRecipeCharge": 20892,
+            "newPhysicalCodec": 21911,
+            "newRecipeCodec": 19436,
+            "recipeNodes": 6,
+            "retainedAllPhysical": 638645,
+            "retainedAllRecipe": 624893,
+            "lastTwoPhysical": 522250,
+            "lastTwoRecipe": 533748,
+            "extraPinnedBaseNodes": 14,
+            "extraPinnedBaseCharge": 19294
+          },
+          "3": {
+            "newPhysicalCharge": 22389,
+            "newRecipeCharge": 20329,
+            "newPhysicalCodec": 21173,
+            "newRecipeCodec": 18913,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 617487,
+            "retainedAllRecipe": 604505,
+            "lastTwoPhysical": 504840,
+            "lastTwoRecipe": 514111,
+            "extraPinnedBaseNodes": 13,
+            "extraPinnedBaseCharge": 16585
+          },
+          "9": {
+            "newPhysicalCharge": 21833,
+            "newRecipeCharge": 19831,
+            "newPhysicalCodec": 20617,
+            "newRecipeCodec": 18415,
+            "recipeNodes": 5,
+            "retainedAllPhysical": 600875,
+            "retainedAllRecipe": 588444,
+            "lastTwoPhysical": 491415,
+            "lastTwoRecipe": 500439,
+            "extraPinnedBaseNodes": 13,
+            "extraPinnedBaseCharge": 16024
+          }
+        }
+      }
+    ]
+  }
+]

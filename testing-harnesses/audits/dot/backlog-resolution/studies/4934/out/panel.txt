@@ -1,0 +1,14 @@
+=== RUN   TestSparseFloatArchiveBatch4934
+    regression_test.go:189: kos-f32 rows=3398 batch=72 entries=8894 shared/split physical=401079/2067666
+    regression_test.go:189: kos-f64 rows=3398 batch=72 entries=8894 shared/split physical=712502/3678648
+    regression_test.go:189: kos-signed-f32 rows=3398 batch=72 entries=8894 shared/split physical=421034/2170533
+    regression_test.go:189: nips-f32 rows=1468 batch=72 entries=35814 shared/split physical=2541092/9650034
+    regression_test.go:189: nips-f64 rows=1468 batch=72 entries=35814 shared/split physical=4461919/16954323
+    regression_test.go:189: nips-signed-f32 rows=1468 batch=72 entries=35814 shared/split physical=2631859/9994188
+    regression_test.go:193: pg-real-kos rows=48 batch=72 entries=13551 shared/split physical=41117/2960424
+    regression_test.go:193: pg-real-nips rows=48 batch=72 entries=41421 shared/split physical=115881/8343432
+    regression_test.go:197: pg-mutation-a rows=10 batch=72 entries=271689 shared/split physical=544/39168
+    regression_test.go:197: pg-mutation-b rows=8 batch=72 entries=302193 shared/split physical=422/30384
+    regression_test.go:197: pg-mutation-c rows=8 batch=72 entries=350343 shared/split physical=411/29592
+--- PASS: TestSparseFloatArchiveBatch4934 (13.73s)
+PASS
