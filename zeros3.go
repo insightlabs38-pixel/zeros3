@@ -315172,7 +315172,7 @@ func tableParseLeaf(b []byte, m *tableManifest, types []*iceType) (*tableLeaf, e
 		switch f.content = int(content); {
 		case m.content == 0:
 		case m.content != 1 || content != 1 && content != 2:
-			return fmt.Errorf("%w: a manifest of deletes with an entry of content %d", errTableFile, content)
+			return tableErr("%s: a manifest of deletes with an entry of content %d", m.path, content)
 		case puffin || strings.EqualFold(f.format, "puffin"):
 			return tableErr("%s is a deletion vector (format version 3), which is not known here", f.path)
 		case content == 2 && len(f.eq) == 0:
@@ -318209,7 +318209,10 @@ func tableWritePositions(l []tablePosition) []byte {
 					d = append(binary.LittleEndian.AppendUint32(d, uint32(len(s))), s...)
 				}
 				dictPage = page(repPQPageDict, len(dict), d, repPQEncPlain)
-				w := bits.Len(uint(len(dict) - 1))
+				w := 0
+				if len(dict) > 1 {
+					w = bits.Len(uint(len(dict) - 1))
+				}
 				v := []byte{byte(w)}
 				for i := 0; i < len(ix); {
 					j := i
