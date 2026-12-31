@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -211,6 +213,182 @@ func TestRecordBatchVerifiedLeaf4963(t *testing.T) {
 			must(e)
 			if !vfy.OK() {
 				t.Fatal(vfy.Issues)
+			}
+		})
+	}
+
+	t.Run("canonical-inline-model4964", verifyCanonicalInline4964)
+}
+
+// This independent second subtest qualifies the separate 4964 canonical raw
+// node model against actual native roots, not a new production representation.
+// It runs stock precheck (test-only candidate not used) and compares exact
+// raw node identity/byte accounting, not physical CAS cost.
+func verifyCanonicalInline4964(t *testing.T) {
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	var fixtures []struct {
+		Family               string
+		Count                int
+		SourceSHA, BaseRoot  string
+		BaseNodes, BaseBytes int
+		Cases                []struct {
+			Count                                         int
+			Pattern, Edit, NewRoot                        string
+			NewNodes, NewLeafNodes, CanonicalNewWireBytes int
+		}
+	}
+	b, e := os.ReadFile("/tmp/zs-resume/studies/4964/out/reference.json")
+	must(e)
+	must(json.Unmarshal(b, &fixtures))
+	if len(fixtures) != 2 {
+		t.Fatal("model corpus count")
+	}
+	for _, fx := range fixtures {
+		t.Run(filepath.Base(fx.Family), func(t *testing.T) {
+			recordBatchStock4963 = true
+			root := os.Getenv("ZS_GO_ROOT")
+			var paths []string
+			must(filepath.WalkDir(filepath.Join(root, fx.Family), func(p string, d os.DirEntry, e error) error {
+				if e != nil {
+					return e
+				}
+				if !d.IsDir() && strings.HasSuffix(p, ".go") {
+					paths = append(paths, p)
+				}
+				return nil
+			}))
+			slices.Sort(paths)
+			vals := make([][]byte, 0, fx.Count)
+			h := sha256.New()
+			for _, p := range paths {
+				v, e := os.ReadFile(p)
+				must(e)
+				for _, line := range bytes.Split(v, []byte{'\n'}) {
+					line = bytes.TrimSuffix(line, []byte{'\r'})
+					if len(line) == 0 || len(line) > 1024 {
+						continue
+					}
+					vals = append(vals, bytes.Clone(line))
+					h.Write(binary.AppendUvarint(nil, uint64(len(line))))
+					h.Write(line)
+					if len(vals) == fx.Count {
+						break
+					}
+				}
+				if len(vals) == fx.Count {
+					break
+				}
+			}
+			if len(vals) != fx.Count || fmt.Sprintf("%x", h.Sum(nil)) != fx.SourceSHA {
+				t.Fatal("inline corpus identity", len(vals), fmt.Sprintf("%x", h.Sum(nil)), fx.SourceSHA)
+			}
+			key := func(i int) string { return fmt.Sprintf("record/%09d", i*2) }
+			st, e := OpenStore(t.TempDir())
+			must(e)
+			defer st.Close()
+			r, e := st.RecordsCreate("canonical model actual source")
+			must(e)
+			seed := &RecordBatch{Expect: r.Gen}
+			for i, v := range vals {
+				seed.Ops = append(seed.Ops, RecordOp{Op: "put", Key: key(i), Value: v})
+			}
+			got, e := st.RecordsCommit(r.ID, seed)
+			must(e)
+			base := got.Root
+			if fmt.Sprintf("%x", base.Contents()) != fx.BaseRoot {
+				t.Fatal("base canonical root", fmt.Sprintf("%x", base.Contents()), fx.BaseRoot)
+			}
+			type info struct {
+				n    int
+				leaf bool
+			}
+			collect := func(rt *RecordsRoot) map[[32]byte]info {
+				out := map[[32]byte]info{}
+				var walk func(volRef)
+				walk = func(ref volRef) {
+					if ref.n == 0 {
+						return
+					}
+					if _, ok := out[ref.sum]; ok {
+						return
+					}
+					node, e := st.mapNode(recMap, ref)
+					must(e)
+					wire := node.encode()
+					if sha256.Sum256(wire) != ref.sum || len(wire) != int(ref.n) {
+						t.Fatal("node source identity")
+					}
+					out[ref.sum] = info{len(wire), ref.level == 0}
+					for _, child := range node.kids {
+						walk(child)
+					}
+				}
+				walk(rt.tree)
+				return out
+			}
+			old := collect(base)
+			raw := 0
+			for _, i := range old {
+				raw += i.n
+			}
+			if len(old) != fx.BaseNodes || raw != fx.BaseBytes {
+				t.Fatal("base node charge", len(old), raw, fx.BaseNodes, fx.BaseBytes)
+			}
+			for _, c := range fx.Cases {
+				// Four discriminating cases from the independent 12-way model per family.
+				wanted := c.Count == 20 && c.Edit == "same" || c.Count == 100 && c.Pattern == "scatter" && c.Edit == "variable" || c.Count == 1000 && c.Pattern == "dense" && c.Edit == "variable"
+				if !wanted {
+					continue
+				}
+				fork, e := st.RecordsFork(base.ID, base.Gen, "model case")
+				must(e)
+				ops := make([]RecordOp, 0, c.Count)
+				for j := 0; j < c.Count; j++ {
+					i := fx.Count/3 + j
+					if c.Pattern == "scatter" {
+						i = j * (fx.Count - 1) / (c.Count - 1)
+					}
+					v := bytes.Clone(vals[i])
+					if c.Edit == "same" {
+						v[0] ^= 1
+					} else if len(v) > 1 {
+						v = v[:max(1, len(v)/2)]
+					} else {
+						v = append(v, 'x')
+					}
+					ops = append(ops, RecordOp{Op: "put", Key: key(i), Value: v})
+				}
+				got, e := st.RecordsCommit(fork.ID, &RecordBatch{Expect: fork.Gen, Ops: ops})
+				must(e)
+				if fmt.Sprintf("%x", got.Root.Contents()) != c.NewRoot {
+					t.Fatal("changed root exact", c.Count, c.Pattern, c.Edit, fmt.Sprintf("%x", got.Root.Contents()), c.NewRoot)
+				}
+				after := collect(got.Root)
+				n, leaf, raw := 0, 0, 0
+				for k, v := range after {
+					if _, ok := old[k]; ok {
+						continue
+					}
+					n++
+					raw += v.n
+					if v.leaf {
+						leaf++
+					}
+				}
+				if n != c.NewNodes || leaf != c.NewLeafNodes || raw != c.CanonicalNewWireBytes {
+					t.Fatal("raw node accounting", n, leaf, raw, c.NewNodes, c.NewLeafNodes, c.CanonicalNewWireBytes)
+				}
+				t.Logf("canonical native/model matched family=%s changes=%d pattern=%s edit=%s raw=%d nodes=%d leaves=%d", fx.Family, c.Count, c.Pattern, c.Edit, raw, n, leaf)
+			}
+			verify, e := st.Verify(true)
+			must(e)
+			if !verify.OK() {
+				t.Fatal(verify.Issues)
 			}
 		})
 	}
