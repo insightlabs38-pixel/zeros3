@@ -356,6 +356,21 @@
   "cpu": 0.12,
   "rss_mib": 38
  },
+ "FuzzDF236Decode": {
+  "s": 0.02,
+  "cpu": 0.01,
+  "rss_mib": 29
+ },
+ "FuzzDF237Import": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 33
+ },
+ "FuzzDF238Decode": {
+  "s": 0.01,
+  "cpu": 0.02,
+  "rss_mib": 29
+ },
  "FuzzDF23LZRCDecode": {
   "s": 0.01,
   "cpu": 0.01,
@@ -8633,6 +8648,136 @@
   "s": 0.12,
   "cpu": 0.1,
   "rss_mib": 39
+ },
+ "TestDF236RecordsBatchConditions": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 33
+ },
+ "TestDF236RecordsCLI": {
+  "s": 0.19,
+  "cpu": 0.14,
+  "rss_mib": 29
+ },
+ "TestDF236RecordsCrash": {
+  "s": 0.09,
+  "cpu": 0.08,
+  "rss_mib": 55
+ },
+ "TestDF236RecordsExport": {
+  "s": 1.27,
+  "cpu": 1.11,
+  "rss_mib": 213
+ },
+ "TestDF236RecordsLifecycle": {
+  "s": 0.2,
+  "cpu": 0.19,
+  "rss_mib": 76
+ },
+ "TestDF236RecordsMend": {
+  "s": 0.11,
+  "cpu": 0.09,
+  "rss_mib": 50
+ },
+ "TestDF236RecordsModel": {
+  "s": 1.23,
+  "cpu": 1.05,
+  "rss_mib": 107
+ },
+ "TestDF236RecordsOnline": {
+  "s": 6.16,
+  "cpu": 6.36,
+  "rss_mib": 167
+ },
+ "TestDF236RecordsRemote": {
+  "s": 0.88,
+  "cpu": 0.82,
+  "rss_mib": 176
+ },
+ "TestDF236RecordsServer": {
+  "s": 0.04,
+  "cpu": 0.02,
+  "rss_mib": 32
+ },
+ "TestDF237ExportBreaksOff": {
+  "s": 0.25,
+  "cpu": 0.25,
+  "rss_mib": 86
+ },
+ "TestDF237Lasting": {
+  "s": 0.17,
+  "cpu": 0.13,
+  "rss_mib": 55
+ },
+ "TestDF237Model": {
+  "s": 0.61,
+  "cpu": 0.47,
+  "rss_mib": 51
+ },
+ "TestDF237Race": {
+  "s": 0.09,
+  "cpu": 0.09,
+  "rss_mib": 44
+ },
+ "TestDF237Refused": {
+  "s": 0.04,
+  "cpu": 0.03,
+  "rss_mib": 36
+ },
+ "TestDF237Service": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 37
+ },
+ "TestDF238BranchBase": {
+  "s": 0.04,
+  "cpu": 0.02,
+  "rss_mib": 29
+ },
+ "TestDF238Concurrent": {
+  "s": 0.13,
+  "cpu": 0.11,
+  "rss_mib": 56
+ },
+ "TestDF238Derive": {
+  "s": 0.22,
+  "cpu": 0.2,
+  "rss_mib": 52
+ },
+ "TestDF238Refused": {
+  "s": 0.02,
+  "cpu": 0.01,
+  "rss_mib": 29
+ },
+ "TestDF238Server": {
+  "s": 0.05,
+  "cpu": 0.05,
+  "rss_mib": 38
+ },
+ "TestDF238Trees": {
+  "s": 0.17,
+  "cpu": 0.16,
+  "rss_mib": 66
+ },
+ "TestDF239Compose": {
+  "s": 0.1,
+  "cpu": 0.06,
+  "rss_mib": 40
+ },
+ "TestDF239CopiesApart": {
+  "s": 0.04,
+  "cpu": 0.02,
+  "rss_mib": 34
+ },
+ "TestDF239Owners": {
+  "s": 0.07,
+  "cpu": 0.04,
+  "rss_mib": 40
+ },
+ "TestDF239WorkspaceCopies": {
+  "s": 0.28,
+  "cpu": 0.27,
+  "rss_mib": 147
  },
  "TestDF23BenchCodecs": {
   "s": 0,
