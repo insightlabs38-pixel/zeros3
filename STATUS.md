@@ -81,6 +81,8 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Consumers:** `zeros3 stream consume` (DF226) reads on from a receipt that any copy of the stream proves (restores, tiers), with holds against
   retention; `zeros3 consume` (DF227) keeps a keyed projection of a stream or a change feed together with its place as one tree generation, published by a
   transaction that expects the head: reading at least once, application idempotent (by offset or operation ID), publication atomic; `consume check` replays.
+- **Interval collections:** `zeros3 intervals` (DF237) keeps sorted BED, GFF3/GTF, VCF or tab-separated files as tree generations: region reads on the server that give tabix's lines,
+  changes that rewrite only the pages they touch, the input exported byte for byte, roots that a fresh import of the export reproduces. Sorted text only: no BAM/CRAM, compressed input or tabix index of an export.
 - **File trees changed online:** `zeros3 tree ... -endpoint` (DF197) syncs directories and edits trees on a running server, one atomic generation per command,
   sending only what the server lacks; trees keep devices, FIFOs, extended attributes, ACLs and capabilities. Not below an owner's address, nor while mounted for writing.
 - **Branches of file trees:** `zeros3 tree merge`, `tree diff` (DF208) bring forks of a tree together by file identity, with a common generation found from the roots, conflicts listed and nothing

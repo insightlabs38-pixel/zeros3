@@ -9,6 +9,8 @@ import (
 	"io"
 	"math/rand/v2"
 	"net/url"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -749,4 +751,54 @@ func FuzzDF237Import(f *testing.F) {
 			t.Fatalf("verify: %+v %v", v, err)
 		}
 	})
+}
+
+// TestDF237ExportBreaksOff: an export is streamed, so an error found after bytes went out must break the answer off; it must
+// never end cleanly with other bytes (an error added to a 200 answer). A byte of the stored pack is changed at a few offsets in turn.
+func TestDF237ExportBreaksOff(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	cfg := df145Serve(t, s)
+	mustOK(t, s.CreateBucket("lab"))
+	m := df237Fixture(rand.New(rand.NewPCG(11, 237)), "gff", 30000)
+	data := m.bytes()
+	_, err := s.PutObject("lab", "genes.gff3", data, "", nil)
+	mustOK(t, err)
+	tree := newUUIDv7()
+	gff := IntervalsLayout{Preset: "gff"}
+	must2(s.IntervalsChange(context.Background(), IntervalsChange{Version: intervalsAPI, Tree: tree, Create: true, Layout: &gff, Source: &ComposeSource{Bucket: "lab", Key: "genes.gff3"}}))
+	packs, err := filepath.Glob(filepath.Join(dir, "packs", "*.pack"))
+	mustOK(t, err)
+	if len(packs) != 1 {
+		t.Fatalf("%d packs", len(packs))
+	}
+	f, err := os.OpenFile(packs[0], os.O_RDWR, 0)
+	mustOK(t, err)
+	defer f.Close()
+	fi, err := f.Stat()
+	mustOK(t, err)
+	broken, refused := 0, 0
+	for _, frac := range []float64{0.5, 0.75, 0.95} {
+		at := int64(frac * float64(fi.Size()))
+		var b [1]byte
+		must2(f.ReadAt(b[:], at))
+		must2(f.WriteAt([]byte{b[0] ^ 0x5a}, at))
+		resp, err := cfg.signAndDoStream(context.Background(), "GET", zeros3IntervalsPath+"/export?"+url.Values{"tree": {tree}}.Encode(), nil, nil)
+		mustOK(t, err)
+		got, rerr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		switch {
+		case resp.StatusCode != 200:
+			refused++
+		case rerr != nil:
+			broken++
+		case !bytes.Equal(got, data):
+			t.Fatalf("a byte changed at %d of the pack: a complete 200 answer of other bytes: %s", at, df237Differ(got, data))
+		}
+		must2(f.WriteAt(b[:], at))
+	}
+	t.Logf("%d answers refused, %d broken off", refused, broken)
+	if broken == 0 {
+		t.Fatal("no changed byte broke an answer off: the case is not exercised")
+	}
 }
