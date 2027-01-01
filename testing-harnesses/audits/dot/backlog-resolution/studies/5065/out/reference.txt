@@ -1,0 +1,11 @@
+pypi arm=0 rows=21559 projected_bytes=1203304 sha=2c6fc6e64b343ae7a169cb163ae128e93798ab0245fd0aae651183f60b8763c2 alloc=20960632 wall_ms=201.718 exact=true
+pypi arm=1 rows=21559 projected_bytes=1203304 sha=2c6fc6e64b343ae7a169cb163ae128e93798ab0245fd0aae651183f60b8763c2 alloc=5523648 wall_ms=220.255 exact=true
+record arm=0 rows=16000 projected_bytes=1200000 sha=9dfc6822c0c3b68b858ea5a3c2834bafc62565af63161f27d8f3c290f467aa95 alloc=16021848 wall_ms=166.525 exact=true
+record arm=1 rows=16000 projected_bytes=1200000 sha=9dfc6822c0c3b68b858ea5a3c2834bafc62565af63161f27d8f3c290f467aa95 alloc=2344072 wall_ms=152.207 exact=true
+sidecar arm=0 rows=8000 projected_bytes=1379232 sha=7498fd85b14e0c70a925f3105f34b7748ff57210d2636c7bc8c7345d878b8818 alloc=8549568 wall_ms=126.653 exact=true
+sidecar arm=1 rows=8000 projected_bytes=1379232 sha=7498fd85b14e0c70a925f3105f34b7748ff57210d2636c7bc8c7345d878b8818 alloc=3561392 wall_ms=80.101 exact=true
+control input={"a":null,"b":1e+1000,"c":"x"} output={"a":null,"b":1e+1000,"c":"x"}
+control input={"a":1,"\u0061":-0.0001e+30,"b":123456789012345678901234567890} output={"a":-0.0001e+30,"b":123456789012345678901234567890}
+control input={"a":{"x": [1, null, "λ"]},"b":true,"c":"\u00e9"} output={"a":{"x": [1, null, "λ"]},"b":true,"c":"\u00e9"}
+control input={"a":false,"a":null,"b":[1,2]} output={"a":null,"b":[1,2]}
+control input={"b":"\\"} output={"b":"\\"}
