@@ -1,0 +1,16 @@
+=== RUN   TestStateSlidingNativePanes4987
+    reference_test.go:173: lateness_days=nil width_days=28 step_days=1 native_decoded_panes=6668 verified_windows=46998 duplicates=1120 late=0 exact=true
+    reference_test.go:173: lateness_days=nil width_days=28 step_days=7 native_decoded_panes=2951 verified_windows=6714 duplicates=1120 late=0 exact=true
+    reference_test.go:173: lateness_days=nil width_days=30 step_days=7 native_decoded_panes=6668 verified_windows=6939 duplicates=1120 late=0 exact=true
+    reference_test.go:173: lateness_days=nil width_days=90 step_days=1 native_decoded_panes=6668 verified_windows=71035 duplicates=1120 late=0 exact=true
+    reference_test.go:173: lateness_days=1 width_days=28 step_days=1 native_decoded_panes=6668 verified_windows=46998 duplicates=1120 late=3999 exact=true
+    reference_test.go:173: lateness_days=1 width_days=28 step_days=7 native_decoded_panes=2951 verified_windows=6714 duplicates=1120 late=3999 exact=true
+    reference_test.go:173: lateness_days=1 width_days=30 step_days=7 native_decoded_panes=6668 verified_windows=6939 duplicates=1120 late=3999 exact=true
+    reference_test.go:173: lateness_days=1 width_days=90 step_days=1 native_decoded_panes=6668 verified_windows=71035 duplicates=1120 late=3999 exact=true
+    reference_test.go:173: lateness_days=7 width_days=28 step_days=1 native_decoded_panes=6668 verified_windows=46998 duplicates=1120 late=1348 exact=true
+    reference_test.go:173: lateness_days=7 width_days=28 step_days=7 native_decoded_panes=2951 verified_windows=6714 duplicates=1120 late=1348 exact=true
+    reference_test.go:173: lateness_days=7 width_days=30 step_days=7 native_decoded_panes=6668 verified_windows=6939 duplicates=1120 late=1348 exact=true
+    reference_test.go:173: lateness_days=7 width_days=90 step_days=1 native_decoded_panes=6668 verified_windows=71035 duplicates=1120 late=1348 exact=true
+--- PASS: TestStateSlidingNativePanes4987 (12.77s)
+PASS
+ok  	command-line-arguments	12.797s

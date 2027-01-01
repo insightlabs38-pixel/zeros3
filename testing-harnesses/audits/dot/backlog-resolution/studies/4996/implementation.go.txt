@@ -1,0 +1,190 @@
+
+// Experiment attestations are detached DSSE envelopes. They authenticate
+// exact statement bytes and their ordered set, not the truth of a caller's
+// builder declaration. The experiment format and unsigned historical
+// statements are unchanged. The operator supplies signing/trusted keys;
+// private signing keys are never written into the store.
+const expDSSEStatementType = "application/vnd.in-toto+json"
+const expDSSESetType = "application/vnd.zeros3.experiment-provenance-set.v1+json"
+
+type ExperimentAttestationPolicy struct {
+ Trusted []ed25519.PublicKey
+ Threshold int
+ MaxSignatures int
+ MaxBytes int64
+}
+type ExperimentAttestationReceipt struct {
+ Series string `json:"series"`
+ Generation uint64 `json:"generation"`
+ Commitment string `json:"commitment"`
+ RecordSHA256 string `json:"record_sha256"`
+ StatementsSHA256 string `json:"statements_sha256"`
+ Statements int `json:"statements"`
+ MinTrustedSignatures int `json:"min_trusted_signatures"`
+}
+type expDSSESig struct{KeyID string `json:"keyid,omitempty"`;Sig string `json:"sig"`}
+type expDSSEEnvelope struct{
+ PayloadType string `json:"payloadType"`
+ Payload string `json:"payload"`
+ Signatures []expDSSESig `json:"signatures"`
+}
+type expDSSESet struct{
+ Series string `json:"series"`
+ Generation uint64 `json:"generation"`
+ Commitment string `json:"commitment"`
+ RecordSHA256 string `json:"record_sha256"`
+ StatementsSHA256 string `json:"statements_sha256"`
+ Statements int `json:"statements"`
+}
+type expDSSEPayload struct{typ string;b []byte}
+
+func expDSSEPAE(t string,b []byte)[]byte{
+ p:=[]byte("DSSEv1 ")
+ p=strconv.AppendInt(p,int64(len(t)),10)
+ p=append(p,' ');p=append(p,t...);p=append(p,' ')
+ p=strconv.AppendInt(p,int64(len(b)),10);p=append(p,' ')
+ return append(p,b...)
+}
+func expDSSEHash(b []byte)string{x:=sha256.Sum256(b);return hex.EncodeToString(x[:])}
+func expDSSEPayloads(x *ExperimentResult)([]expDSSEPayload,expDSSESet,error){
+ var set expDSSESet
+ if x==nil||x.Capture==nil||len(x.Available)!=len(x.Parts)||len(x.Parts)==0{return nil,set,expErr("attestation needs a fully verified capsule")}
+ for _,p:=range x.Available{if !p.Ready||p.Data!="verified"{return nil,set,expErr("attestation requires verified part %s",p.Member)}}
+ if x.Problem!=""{return nil,set,expErr("attestation: %s",x.Problem)}
+ record,e:=json.MarshalIndent(&x.ExperimentRecord,""," ");if e!=nil{return nil,set,e};record=append(record,'\n')
+ statements,e:=expStatementsOf(&x.ExperimentRecord);if e!=nil{return nil,set,e}
+ var result []expDSSEPayload
+ for line:=range bytes.SplitAfterSeq(statements,[]byte{'\n'}){
+  if len(line)==0{continue}
+  if line[len(line)-1]!='\n'||len(line)==1{return nil,set,expErr("invalid generated statement framing")}
+  result=append(result,expDSSEPayload{expDSSEStatementType,line[:len(line)-1]})
+ }
+ if len(result)==0{return nil,set,expErr("capsule has no provenance statements")}
+ set=expDSSESet{x.Series,x.Generation,x.Capture.Commitment,expDSSEHash(record),expDSSEHash(statements),len(result)}
+ b,e:=json.Marshal(set);if e!=nil{return nil,set,e}
+ result=append(result,expDSSEPayload{expDSSESetType,b})
+ return result,set,nil
+}
+func expDSSEKeys(p ExperimentAttestationPolicy)([]ed25519.PublicKey,error){
+ if p.Threshold<1||p.Threshold>len(p.Trusted)||p.MaxSignatures<p.Threshold||p.MaxBytes<1{return nil,expErr("invalid attestation trust or resource policy")}
+ seen:=map[[32]byte]bool{};out:=make([]ed25519.PublicKey,0,len(p.Trusted))
+ for _,k:=range p.Trusted{
+  if len(k)!=ed25519.PublicKeySize{return nil,expErr("invalid Ed25519 public key")}
+  id:=sha256.Sum256(k);if seen[id]{return nil,expErr("duplicate trusted public key")};seen[id]=true
+  out=append(out,bytes.Clone(k))
+ }
+ return out,nil
+}
+// Decode one JSON object strictly, including duplicate field detection.
+func expDSSEObject(raw []byte,take func(string,*json.Decoder)error)error{
+ d:=json.NewDecoder(bytes.NewReader(raw))
+ t,e:=d.Token();if e!=nil||t!=json.Delim('{'){return expErr("invalid attestation object")}
+ seen:=map[string]bool{}
+ for d.More(){t,e:=d.Token();k,ok:=t.(string);if e!=nil||!ok||seen[k]{return expErr("invalid or repeated attestation field")};seen[k]=true;if e=take(k,d);e!=nil{return e}}
+ t,e=d.Token();if e!=nil||t!=json.Delim('}'){return expErr("invalid attestation object end")}
+ if _,e=d.Token();e!=io.EOF{return expErr("trailing attestation JSON")}
+ return nil
+}
+func expDSSEDecode(line []byte,maxSignatures int)(expDSSEEnvelope,error){
+ var out expDSSEEnvelope
+ e:=expDSSEObject(line,func(k string,d *json.Decoder)error{
+  switch k{
+  case "payloadType":return d.Decode(&out.PayloadType)
+  case "payload":return d.Decode(&out.Payload)
+  case "signatures":
+   t,e:=d.Token();if e!=nil||t!=json.Delim('['){return expErr("invalid attestation signatures")}
+   for d.More(){
+    if len(out.Signatures)>=maxSignatures{return expErr("attestation signature budget")}
+    var raw json.RawMessage;if e=d.Decode(&raw);e!=nil{return e}
+    var sig expDSSESig
+    if e=expDSSEObject(raw,func(k string,d *json.Decoder)error{switch k{case "keyid":return d.Decode(&sig.KeyID);case "sig":return d.Decode(&sig.Sig);default:return expErr("unsupported signature field")}});e!=nil{return e}
+    if sig.Sig==""{return expErr("missing signature")}
+    out.Signatures=append(out.Signatures,sig)
+   }
+   t,e=d.Token();if e!=nil||t!=json.Delim(']'){return expErr("invalid signature array end")}
+   return nil
+  default:return expErr("unsupported envelope field")
+  }
+ })
+ if e!=nil||out.PayloadType==""||out.Payload==""||len(out.Signatures)==0{if e==nil{e=expErr("incomplete attestation envelope")};return out,e}
+ return out,nil
+}
+func expDSSEBase64(s string)([]byte,error){
+ if strings.ContainsAny(s,"\r\n\t "){return nil,expErr("invalid attestation base64")}
+ for _,enc:=range []*base64.Encoding{base64.StdEncoding,base64.RawStdEncoding,base64.URLEncoding,base64.RawURLEncoding}{if b,e:=enc.Strict().DecodeString(s);e==nil{return b,nil}}
+ return nil,expErr("invalid attestation base64")
+}
+func expDSSEVerify(want []expDSSEPayload,raw []byte,policy ExperimentAttestationPolicy)(int,error){
+ pubs,e:=expDSSEKeys(policy);if e!=nil{return 0,e}
+ if int64(len(raw))>policy.MaxBytes{return 0,expErr("attestation byte budget")}
+ minimum:=len(pubs);i:=0
+ for line:=range bytes.SplitAfterSeq(raw,[]byte{'\n'}){
+  if len(line)==0{continue}
+  if line[len(line)-1]!='\n'||i>=len(want){return 0,expErr("attestation statement set framing or count")}
+  env,e:=expDSSEDecode(line[:len(line)-1],policy.MaxSignatures);if e!=nil{return 0,e}
+  if env.PayloadType!=want[i].typ{return 0,expErr("attestation payload type")}
+  // Bound base64 before allocating decoded content by the size of the
+  // independently generated expected payload.
+  if len(env.Payload)>base64.StdEncoding.EncodedLen(len(want[i].b)){return 0,expErr("attestation payload size")}
+  body,e:=expDSSEBase64(env.Payload);if e!=nil{return 0,e}
+  msg:=expDSSEPAE(env.PayloadType,body);seen:=map[[32]byte]bool{}
+  for _,sig:=range env.Signatures{
+   if len(sig.Sig)>base64.StdEncoding.EncodedLen(ed25519.SignatureSize){return 0,expErr("invalid signature length")}
+   b,e:=expDSSEBase64(sig.Sig);if e!=nil||len(b)!=ed25519.SignatureSize{return 0,expErr("invalid Ed25519 signature")}
+   for _,key:=range pubs{
+    id:=sha256.Sum256(key)
+    if !seen[id]&&ed25519.Verify(key,msg,b){seen[id]=true;break}
+   }
+  }
+  if len(seen)<policy.Threshold{return 0,expErr("insufficient distinct trusted signatures")}
+  if !bytes.Equal(body,want[i].b){return 0,expErr("signed bytes are not the expected statement")}
+  minimum=min(minimum,len(seen));i++
+ }
+ if i!=len(want){return 0,expErr("missing attestation statements or set receipt")}
+ return minimum,nil
+}
+
+// ExperimentAttest returns detached JSON-lines envelopes for a verified
+// capsule. The caller owns the output and signers; nothing is persisted.
+func (s *Store) ExperimentAttest(series string,gen uint64,signers []crypto.Signer,maxBytes int64)([]byte,ExperimentAttestationReceipt,error){
+ var receipt ExperimentAttestationReceipt
+ if len(signers)==0||maxBytes<=0||int64(len(signers))>maxBytes/int64(base64.StdEncoding.EncodedLen(ed25519.SignatureSize)){return nil,receipt,expErr("attestation needs signers and a byte budget")}
+ pubs:=make([]ed25519.PublicKey,0,len(signers))
+ seen:=map[[32]byte]bool{}
+ for _,signer:=range signers{
+  if signer==nil{return nil,receipt,expErr("nil signer")}
+  key,ok:=signer.Public().(ed25519.PublicKey);if !ok||len(key)!=ed25519.PublicKeySize{return nil,receipt,expErr("attestation requires Ed25519 signer")}
+  id:=sha256.Sum256(key);if seen[id]{return nil,receipt,expErr("duplicate signer key")};seen[id]=true;pubs=append(pubs,bytes.Clone(key))
+ }
+ x,e:=s.ExperimentShow(series,gen,true);if e!=nil{return nil,receipt,e}
+ parts,set,e:=expDSSEPayloads(x);if e!=nil{return nil,receipt,e}
+ var out bytes.Buffer
+ for _,p:=range parts{
+  if int64(base64.StdEncoding.EncodedLen(len(p.b)))>maxBytes-int64(out.Len()){return nil,receipt,expErr("attestation byte budget")}
+  env:=expDSSEEnvelope{PayloadType:p.typ,Payload:base64.StdEncoding.EncodeToString(p.b)}
+  msg:=expDSSEPAE(p.typ,p.b)
+  for i,signer:=range signers{
+   sig,e:=signer.Sign(cryptorand.Reader,msg,crypto.Hash(0));if e!=nil{return nil,receipt,e}
+   if len(sig)!=ed25519.SignatureSize||!ed25519.Verify(pubs[i],msg,sig){return nil,receipt,expErr("signer did not return a valid Ed25519 signature")}
+   env.Signatures=append(env.Signatures,expDSSESig{expDSSEHash(pubs[i]),base64.StdEncoding.EncodeToString(sig)})
+  }
+  line,e:=json.Marshal(env);if e!=nil{return nil,receipt,e}
+  if int64(len(line))+1>maxBytes-int64(out.Len()){return nil,receipt,expErr("attestation byte budget")}
+  out.Write(line);out.WriteByte('\n')
+ }
+ receipt=ExperimentAttestationReceipt{set.Series,set.Generation,set.Commitment,set.RecordSHA256,set.StatementsSHA256,set.Statements,len(pubs)}
+ return out.Bytes(),receipt,nil
+}
+
+// ExperimentVerifyAttestation uses separately supplied trusted public keys
+// and regenerates the exact expected statement set from verified capsule
+// data. Signature validity is separate from the builder's asserted identity.
+func(s *Store)ExperimentVerifyAttestation(series string,gen uint64,raw []byte,policy ExperimentAttestationPolicy)(ExperimentAttestationReceipt,error){
+ var receipt ExperimentAttestationReceipt
+ if _,e:=expDSSEKeys(policy);e!=nil{return receipt,e}
+ if int64(len(raw))>policy.MaxBytes{return receipt,expErr("attestation byte budget")}
+ x,e:=s.ExperimentShow(series,gen,true);if e!=nil{return receipt,e}
+ parts,set,e:=expDSSEPayloads(x);if e!=nil{return receipt,e}
+ n,e:=expDSSEVerify(parts,raw,policy);if e!=nil{return receipt,e}
+ return ExperimentAttestationReceipt{set.Series,set.Generation,set.Commitment,set.RecordSHA256,set.StatementsSHA256,set.Statements,n},nil
+}

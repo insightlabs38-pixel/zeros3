@@ -1,0 +1,28 @@
+=== RUN   TestIntervalLiveCompaction4968
+=== RUN   TestIntervalLiveCompaction4968/hg38/scatter/ranges
+    reference_test.go:320: name=hg38 mode=scatter arm=ranges input_sha=05ff36fcd337ecad49f6756cafead556db51d5099ffc93381ab45087c25d9ff4 export_sha=8605f5ad4b9b4b1087bb33acb23bc523edbaf8422801f51e2f235447d3e3b844 source=8662441 removed=576 logical_before=8662441 after=8578909 old_items=1 items=9 ranges=585 old_head=99775 head=90754 wall_ms=90 chunks_before=89 after=191 decoded_chunk_charge_before=8662441 after=12983876 inline_before=0 after=0 extents_before=89 after=236 exact=true
+=== RUN   TestIntervalLiveCompaction4968/hg38/scatter/put
+    reference_test.go:320: name=hg38 mode=scatter arm=put input_sha=05ff36fcd337ecad49f6756cafead556db51d5099ffc93381ab45087c25d9ff4 export_sha=8605f5ad4b9b4b1087bb33acb23bc523edbaf8422801f51e2f235447d3e3b844 source=8662441 removed=576 logical_before=8662441 after=8578909 old_items=1 items=9 ranges=0 old_head=99775 head=90754 wall_ms=867 chunks_before=89 after=94 decoded_chunk_charge_before=8662441 after=8578909 inline_before=0 after=0 extents_before=89 after=94 exact=true
+=== RUN   TestIntervalLiveCompaction4968/hg38/dense/ranges
+    reference_test.go:320: name=hg38 mode=dense arm=ranges input_sha=05ff36fcd337ecad49f6756cafead556db51d5099ffc93381ab45087c25d9ff4 export_sha=d99f880a404b8a5a0ed74d1c51e2a44f82d93f16182af467a2fed6ab6381fdb0 source=8662441 removed=5825 logical_before=8662441 after=7800564 old_items=1 items=8 ranges=9 old_head=83563 head=84384 wall_ms=27 chunks_before=89 after=82 decoded_chunk_charge_before=8662441 after=7896369 inline_before=0 after=0 extents_before=89 after=87 exact=true
+=== RUN   TestIntervalLiveCompaction4968/hg38/dense/put
+    reference_test.go:320: name=hg38 mode=dense arm=put input_sha=05ff36fcd337ecad49f6756cafead556db51d5099ffc93381ab45087c25d9ff4 export_sha=d99f880a404b8a5a0ed74d1c51e2a44f82d93f16182af467a2fed6ab6381fdb0 source=8662441 removed=5825 logical_before=8662441 after=7800564 old_items=1 items=8 ranges=0 old_head=83563 head=84384 wall_ms=42 chunks_before=89 after=85 decoded_chunk_charge_before=8662441 after=7800564 inline_before=0 after=0 extents_before=89 after=85 exact=true
+=== RUN   TestIntervalLiveCompaction4968/mm10/scatter/ranges
+    reference_test.go:320: name=mm10 mode=scatter arm=ranges input_sha=d61060dc24fd557e0b31a470e94186d49ed3121ec1b5e2afe1d4eb785e8dd4a4 export_sha=bb5e616b7c5b3f5e3543d474df04c6ad8755540e9218e62f582f0cfefb1ce470 source=5203234 removed=347 logical_before=5203234 after=5149304 old_items=1 items=6 ranges=353 old_head=30020 head=24766 wall_ms=51 chunks_before=75 after=133 decoded_chunk_charge_before=5203234 after=7115406 inline_before=0 after=0 extents_before=75 after=159 exact=true
+=== RUN   TestIntervalLiveCompaction4968/mm10/scatter/put
+    reference_test.go:320: name=mm10 mode=scatter arm=put input_sha=d61060dc24fd557e0b31a470e94186d49ed3121ec1b5e2afe1d4eb785e8dd4a4 export_sha=bb5e616b7c5b3f5e3543d474df04c6ad8755540e9218e62f582f0cfefb1ce470 source=5203234 removed=347 logical_before=5203234 after=5149304 old_items=1 items=6 ranges=0 old_head=30020 head=24766 wall_ms=37 chunks_before=75 after=75 decoded_chunk_charge_before=5203234 after=5149304 inline_before=0 after=0 extents_before=75 after=75 exact=true
+=== RUN   TestIntervalLiveCompaction4968/mm10/dense/ranges
+    reference_test.go:320: name=mm10 mode=dense arm=ranges input_sha=d61060dc24fd557e0b31a470e94186d49ed3121ec1b5e2afe1d4eb785e8dd4a4 export_sha=12aaf388f0d8ff8455ac10adfeadc97b8c7c253a9da99a1df8b34ef2b3daed03 source=5203234 removed=3511 logical_before=5203234 after=4674756 old_items=1 items=5 ranges=6 old_head=22934 head=23517 wall_ms=18 chunks_before=75 after=71 decoded_chunk_charge_before=5203234 after=4836392 inline_before=0 after=0 extents_before=75 after=73 exact=true
+=== RUN   TestIntervalLiveCompaction4968/mm10/dense/put
+    reference_test.go:320: name=mm10 mode=dense arm=put input_sha=d61060dc24fd557e0b31a470e94186d49ed3121ec1b5e2afe1d4eb785e8dd4a4 export_sha=12aaf388f0d8ff8455ac10adfeadc97b8c7c253a9da99a1df8b34ef2b3daed03 source=5203234 removed=3511 logical_before=5203234 after=4674756 old_items=1 items=5 ranges=0 old_head=22934 head=23517 wall_ms=27 chunks_before=75 after=70 decoded_chunk_charge_before=5203234 after=4674756 inline_before=0 after=0 extents_before=75 after=70 exact=true
+--- PASS: TestIntervalLiveCompaction4968 (5.14s)
+    --- PASS: TestIntervalLiveCompaction4968/hg38/scatter/ranges (1.13s)
+    --- PASS: TestIntervalLiveCompaction4968/hg38/scatter/put (1.42s)
+    --- PASS: TestIntervalLiveCompaction4968/hg38/dense/ranges (0.41s)
+    --- PASS: TestIntervalLiveCompaction4968/hg38/dense/put (0.41s)
+    --- PASS: TestIntervalLiveCompaction4968/mm10/scatter/ranges (0.35s)
+    --- PASS: TestIntervalLiveCompaction4968/mm10/scatter/put (0.81s)
+    --- PASS: TestIntervalLiveCompaction4968/mm10/dense/ranges (0.33s)
+    --- PASS: TestIntervalLiveCompaction4968/mm10/dense/put (0.25s)
+PASS
+ok  	command-line-arguments	5.167s
