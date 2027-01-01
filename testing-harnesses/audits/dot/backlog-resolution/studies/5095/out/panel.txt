@@ -1,0 +1,16 @@
+=== RUN   TestTypedJoinNative5095
+=== RUN   TestTypedJoinNative5095/id
+    regression_test.go:152: profile=id full pairs=16000 budget=0 peak_group_descriptor_estimate=179 replayed=0 alloc=21214704 elapsed=39.845425ms oracle=true
+    regression_test.go:152: profile=id full pairs=16000 budget=1 peak_group_descriptor_estimate=0 replayed=16000 alloc=30469512 elapsed=61.734856ms oracle=true
+    regression_test.go:182: profile=id paginated prefix=2500 exact SQLite digest, budget1024 replayed=0
+=== RUN   TestTypedJoinNative5095/size
+    regression_test.go:152: profile=size full pairs=16084 budget=0 peak_group_descriptor_estimate=234 replayed=0 alloc=11824000 elapsed=32.169413ms oracle=true
+    regression_test.go:152: profile=size full pairs=16084 budget=1 peak_group_descriptor_estimate=0 replayed=15967 alloc=18908360 elapsed=69.443586ms oracle=true
+    regression_test.go:182: profile=size paginated prefix=2500 exact SQLite digest, budget1024 replayed=0
+=== RUN   TestTypedJoinNative5095/project
+    regression_test.go:182: profile=project paginated prefix=2500 exact SQLite digest, budget1024 replayed=10
+--- PASS: TestTypedJoinNative5095 (2.72s)
+    --- PASS: TestTypedJoinNative5095/id (0.56s)
+    --- PASS: TestTypedJoinNative5095/size (1.57s)
+    --- PASS: TestTypedJoinNative5095/project (0.32s)
+PASS

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5106/reference.py", line 101, in <module>
+    tab=pq.read_table(p);tab.validate(full=True);ids=iter(range(1,1000000));root=Node(0,'root','struct',tuple(schema_node(f,ids) for f in tab.schema));print(json.dumps(check(src['name'],root,tab.to_pylist())))
+                                                                                                                                                                                               ^^^^^^^^^^^^^^^
+  File "pyarrow/table.pxi", line 2342, in pyarrow.lib._Tabular.to_pylist
+  File "pyarrow/table.pxi", line 2305, in pyarrow.lib._Tabular.to_pydict
+  File "pyarrow/table.pxi", line 1387, in pyarrow.lib.ChunkedArray.to_pylist
+  File "pyarrow/array.pxi", line 1877, in pyarrow.lib.Array.to_pylist
+  File "pyarrow/array.pxi", line 4384, in pyarrow.lib.StructArray._getitem_py
+  File "pyarrow/array.pxi", line 2510, in pyarrow.lib.NumericArray._getitem_py
+  File "pyarrow/array.pxi", line 1884, in pyarrow.lib.Array._getitem_py
+  File "pyarrow/scalar.pxi", line 838, in pyarrow.lib.TimestampScalar.as_py
+  File "pyarrow/scalar.pxi", line 727, in pyarrow.lib._datetime_from_int
+OverflowError: date value out of range
