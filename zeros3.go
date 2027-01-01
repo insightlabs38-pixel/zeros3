@@ -282927,7 +282927,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
-	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, // DF247, DF250
+	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "relate": true, // DF247, DF250, DF257
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
@@ -283023,7 +283023,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST query", "POST nearest", "POST relate", "POST typed/nearest", "POST vectors/query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
@@ -331518,6 +331518,8 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			}
 		}
 		return s.queryReply(ctx, &x)
+	case "POST relate": // section 16zz19, on a store that is not served: the server streams it (handleRecords)
+		return nil, bagErr("a relation is an answer in lines")
 	case "POST nearest": // section 16zz12
 		q := parseVolQuery(rawQuery)
 		if q.err != nil {
@@ -331651,6 +331653,11 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 		{errQueryToken, http.StatusBadRequest, "InvalidToken"},
 		{errQueryBudget, http.StatusBadRequest, "QueryTooBroad"},
 		{errQueryRow, http.StatusConflict, "RowsAreNotAsDeclared"},
+		{errBag, http.StatusBadRequest, "InvalidArgument"},
+		{errBagBusy, http.StatusServiceUnavailable, "SlowDown"},
+		{errBagMemory, http.StatusBadRequest, "MemoryBudgetTooSmall"},
+		{errBagSpill, http.StatusInsufficientStorage, "SpillBudgetExhausted"},
+		{errBagOverflow, http.StatusUnprocessableEntity, "SumOverflow"},
 		{errRecordsCheck, http.StatusPreconditionFailed, "RecordsConditionFailed"},
 		{errRecordsTyped, http.StatusConflict, "RecordsTyped"},
 		{errRecords, http.StatusBadRequest, "InvalidArgument"},
@@ -331722,6 +331729,10 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 	if !ok {
 		return
 	}
+	if op == "POST relate" {
+		srv.handleRelate(w, r, body)
+		return
+	}
 	reply, err := srv.store.recordsOp(r.Context(), op, rawQuery, body)
 	if err != nil {
 		var failed *RecordsFailed
@@ -331756,6 +331767,9 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   nearest ID FILE [-gen N]          the k nearest of the rows that a predicate selects, as JSON lines {"distance":D,"row":{...}}, by a request in
                                     FILE (-: standard input): {"near":FIELD,"vector":[...],"metric":"l2sq|ip|cosine","k":N,"where":...,
                                     "select":[...],"approximate":true}; how it was found, and if it is complete, goes to standard error
+  relate FILE                       rows of a tree of operators over collections (scan, join, group, distinct, order, filter, pick), as JSON lines:
+                                    {"plan":{"join":{"left":{"scan":{"from":{"id":ID},"as":"a"}},"right":...,"on":[["a.x","b.y"]]}},"memory":N};
+                                    what each operator did goes to standard error
   fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
   revert ID -gen N [-expect N] [-note TEXT]   the records of generation N as the next generation
   retain ID -keep N                 delete all but the newest N generations
@@ -331785,7 +331799,7 @@ func runRecords(args []string) {
 		runIndex(args[1:])
 		return
 	}
-	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2,
+	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2, "relate": 1,
 		"retain": 1, "drop": 1, "export": 1, "import": 1}
 	n, known := need[cmd]
 	if !known {
@@ -331828,6 +331842,10 @@ func runRecords(args []string) {
 		if v != 0 {
 			q.Set(k, strconv.FormatUint(v, 10))
 		}
+	}
+	if cmd == "relate" {
+		recordsFail(relateFile(arg[0], *dir, online))
+		return
 	}
 	if n > 0 && cmd != "import" {
 		set("id", arg[0])
@@ -361225,6 +361243,5351 @@ func (s *Store) VectorPlaces(source, field string, gen uint64) (out []VectorPlac
 		}
 	}
 	return out, nil
+}
+
+// =============================================================================
+// 16zz19. Relations: joins, groups, distinct rows and order over batches, within a budget of memory (`zeros3 records relate`, DF257)
+//
+// An operator gives batches of typed columns (those of section 16zz9) and takes them from the operators below it. It is pulled: next
+// gives a batch that is valid until the next call, and nil at the end; close lets go of everything and may come at any time. Fields go
+// by place. One goroutine pulls a tree of operators.
+//
+// Meaning. A relation is a bag: a row is in it as often as it was made. A field has a value or is null; one that a stored row lacks is
+// null from the scan on. Keys of a join that are null match nothing; for groups and distinct rows null is one value. -0 equals 0 and NaN
+// equals NaN, and a group shows 0. Integers of all widths compare by value, floats of both too; decimals if they have the same scale.
+//
+//	join    pairs of rows with equal keys for which the condition (if any) is true. left, right, full: and the rows of that side that
+//	        have no pair, with nulls for the other. semi, anti: rows of the left side with and without a pair, each once. anti with
+//	        nullaware is NOT IN: nothing if the right side has a null, and a row with a null key only if the right side is empty.
+//	group   count (of rows, or of values), sum, min, max, avg, each also over distinct values. Nulls are passed over; without a value the
+//	        result is null, and a count 0. Without keys there is one group, also of no rows. Sums are exact: of integers and decimals as
+//	        decimal(38), and one that does not fit is refused, however it came about; of floats rounded once. avg is a float64.
+//	sort    by fields, up or down, nulls first or last. What is equal in them is ordered by all other fields, ascending. So rows that
+//	        are equal in the order are equal, and an answer in order is a function of the relation alone: not of the way or the budget.
+//
+// No other operator promises an order, and what it gives may come in another order the next time.
+//
+// Memory. A query has one budget (bagMem), charged with what is allocated, not with what is used of it: pages of rows, tables, columns of
+// batches. Rows wait in pages as bytes, in the form in which they are also written to disk. When a page is wanted and there is none, the
+// operator that can free the most lets go of a part, whichever operator asked. Nothing is refused for being large as long as the spill
+// file may grow; a budget below what the operators need at the least (some pages each) is refused, and so is a full spill file.
+//
+//	hash join   the built side in 16 parts by the hash of the key. Parts are let go one by one, and rows of the other side that belong to
+//	            them wait too (a hybrid hash join: Kuiper et al., Saving Private Hash Join, 2025). Parts on disk are joined one after the other: in
+//	            memory if the smaller side of them fits, whichever side that is; else in 16 again; and if that does not divide them (one
+//	            key that is most of the rows) in chunks of the one side, each against all of the other. Pairs are given as they are found.
+//	merge join  of inputs that are in the order of the key. It holds the rows of one key of one side.
+//	group       groups with their states so far in 16 parts; a part that is let go leaves its states, and states of one group are added up
+//	            later. Of an input in the order of the keys one group is held.
+//	sort        sorted runs, merged; with a limit no more rows than that are kept.
+//
+// Spill file. One per query, in the store's tmp directory, without a name from the moment it is made: it ends with the process that has it
+// open, whatever happens to that, and nothing ever looks for one. It is not synced and proves nothing; a page carries its CRC-32C so
+// that a bad disk is an error and not an answer. A query that is cut is asked again.
+// =============================================================================
+
+const (
+	bagParts     = 16
+	bagPartBits  = 4
+	bagMaxLevel  = 8
+	bagBatchRows = 1024
+	bagPageMeta  = 96 // of a page beside its bytes
+	bagHead      = 16 // of a row in a page: u64 hash or link | u32 bytes | u32 bytes of the key and flags
+	bagNullKey   = 1 << 31
+	bagMarked    = 1 << 30
+	bagKeyMask   = bagMarked - 1
+)
+
+// Variables for tests.
+var (
+	bagPageBytes = 64 << 10 // at most 64 KiB: a place in a page has 16 bits
+	bagWeakHash  = ^uint64(0)
+	bagPoison    = false // fill pages that are given back
+)
+
+var (
+	errBag         = errors.New("relation: invalid argument")
+	errBagMemory   = errors.New("relation: the memory budget is too small for this query")
+	errBagSpill    = errors.New("relation: the spill file may not grow further")
+	errBagOverflow = errors.New("relation: a sum has more than 38 digits")
+	errBagOrder    = errors.New("relation: an input is not in the order it was said to have")
+	errBagDamaged  = errors.New("relation: a page of the spill file is not what was written")
+)
+
+func bagErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errBag}, a...)...)
+}
+
+// bagBatch is some rows of a relation. sel lists the rows that are meant, ascending; nil: all n.
+type bagBatch struct {
+	n    int
+	cols []tqCol
+	sel  []int32
+}
+
+func (b *bagBatch) rows() int {
+	if b.sel != nil {
+		return len(b.sel)
+	}
+	return b.n
+}
+
+func (b *bagBatch) at(i int) int {
+	if b.sel != nil {
+		return int(b.sel[i])
+	}
+	return i
+}
+
+// bagOp is an operator. ordered says in which order its rows come: fields with values ascending (or descending), compared as keys are.
+type bagOp interface {
+	fields() []tqField
+	ordered() []tqOrdered
+	next() (*bagBatch, error)
+	close()
+	stats() *BagStats
+}
+
+// BagStats is what an operator did.
+type BagStats struct {
+	Op       string      `json:"op"`
+	How      string      `json:"how,omitempty"`
+	Rows     int64       `json:"rows"` // given
+	Batches  int64       `json:"batches"`
+	Read     int64       `json:"rows_read,omitempty"`     // of a scan
+	Built    int64       `json:"rows_held,omitempty"`     // rows or groups that were put into pages
+	Spilled  int64       `json:"spilled_bytes,omitempty"` // written to the spill file
+	Parts    int64       `json:"spilled_parts,omitempty"` // parts or sorted runs there
+	Screened int64       `json:"screened,omitempty"`      // rows that did not go there since they match nothing
+	Levels   int         `json:"levels,omitempty"`        // how often rows were divided
+	Chunks   int64       `json:"chunks,omitempty"`        // of parts that did not divide
+	Inputs   []*BagStats `json:"inputs,omitempty"`
+}
+
+// ---- memory and the spill file -----------------------------------------------------
+
+// bagSpiller is an operator that holds pages. spillable is how many bytes spill can free now.
+type bagSpiller interface {
+	spillable() int64
+	spill() error
+}
+
+// bagMem is the budget of one query.
+type bagMem struct {
+	ctx         context.Context
+	mu          sync.Mutex // of limit, used and peak: scans may charge from other goroutines
+	size        int        // of a page
+	limit, used int64
+	peak        int64
+	free        [][]byte // pages, charged
+	ops         []bagSpiller
+	scratch     []byte // one page for writing, charged
+	merges      int    // merge joins: so many more operators give rows at the same time
+	seed        [2]maphash.Seed
+
+	dir        string
+	f          *os.File
+	name       string // of f, where it could not be unlinked at once
+	most       int64  // bytes the file may have
+	end        int64
+	holes      map[int32][]int64
+	written    int64
+	read       int64
+	nextStatfs int64
+	failWrite  func() error // for tests
+}
+
+// bagMemory readies a budget of limit bytes, spilling to a file of at most most bytes in dir ("" or 0: nowhere).
+func bagMemory(ctx context.Context, limit int64, dir string, most int64) (*bagMem, error) {
+	m := &bagMem{ctx: ctx, limit: limit, dir: dir, most: most, holes: map[int32][]int64{}}
+	for m.size = bagPageBytes; m.size > 4<<10 && int64(m.size) > limit/256; {
+		m.size /= 2
+	}
+	m.seed[0], m.seed[1] = maphash.MakeSeed(), maphash.MakeSeed()
+	if !m.take(int64(m.size)) {
+		return nil, errBagMemory
+	}
+	m.scratch = make([]byte, 0, m.size)
+	return m, nil
+}
+
+// hash is the hash of a key at a depth of partition: other bits say its part at each, and keys that are equal in all bits at one depth are
+// not at the next.
+func (m *bagMem) hash(key []byte, level int) uint64 {
+	if level&1 == 0 {
+		return bits.RotateLeft64(maphash.Bytes(m.seed[0], key)&bagWeakHash, level/2*bagPartBits)
+	}
+	return bits.RotateLeft64(maphash.Bytes(m.seed[1], key), level/2*bagPartBits)
+}
+
+// take charges n bytes if they are left.
+func (m *bagMem) take(n int64) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.used+n > m.limit {
+		return false
+	}
+	m.used += n
+	m.peak = max(m.peak, m.used)
+	return true
+}
+
+// charge charges what cannot wait: the few bytes that say where a page is. give is negative n.
+func (m *bagMem) charge(n int64) {
+	m.mu.Lock()
+	m.used += n
+	m.peak = max(m.peak, m.used)
+	m.mu.Unlock()
+}
+
+// avail is what can be taken without letting go of anything.
+func (m *bagMem) avail() int64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.limit - m.used + int64(len(m.free)*m.size)
+}
+
+// need charges n bytes, and has operators let go of pages until there is room. Only the goroutine that pulls calls it.
+func (m *bagMem) need(n int64) error {
+	for !m.take(n) {
+		if l := len(m.free); l > 0 {
+			m.free[l-1] = nil
+			m.free = m.free[:l-1]
+			m.charge(-int64(m.size))
+		} else if err := m.evict(n); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// evict has the operator that can free the most let go of a part.
+func (m *bagMem) evict(n int64) error {
+	var best bagSpiller
+	most := int64(0)
+	for _, op := range m.ops {
+		if x := op.spillable(); x > most {
+			best, most = op, x
+		}
+	}
+	if best == nil {
+		return fmt.Errorf("%w: it is %d bytes, and %d more are wanted", errBagMemory, m.limit, n-m.avail())
+	}
+	before := m.avail()
+	if err := best.spill(); err != nil {
+		return err
+	}
+	if m.avail() <= before {
+		return fmt.Errorf("%w: it is %d bytes", errBagMemory, m.limit)
+	}
+	return nil
+}
+
+// page gives an empty page for a row of n bytes: larger than others if the row is.
+func (m *bagMem) page(n int) ([]byte, error) {
+	if n > m.size {
+		n = (n + 8191) &^ 8191
+		if err := m.need(int64(n)); err != nil {
+			return nil, err
+		}
+		return make([]byte, 0, n), nil
+	}
+	for {
+		if l := len(m.free); l > 0 {
+			b := m.free[l-1]
+			m.free = m.free[:l-1]
+			return b[:0], nil
+		}
+		if m.take(int64(m.size)) {
+			return make([]byte, 0, m.size), nil
+		}
+		if err := m.evict(int64(m.size)); err != nil {
+			return nil, err
+		}
+	}
+}
+
+// give takes a page back.
+func (m *bagMem) give(b []byte) {
+	if bagPoison {
+		for i := range b[:cap(b)] {
+			b[:cap(b)][i] = 0xdb
+		}
+	}
+	if cap(b) == m.size {
+		m.free = append(m.free, b[:0])
+	} else if b != nil {
+		m.charge(-int64(cap(b)))
+	}
+}
+
+func (m *bagMem) close() {
+	if m.f != nil {
+		m.f.Close()
+		if m.name != "" {
+			os.Remove(m.name)
+		}
+		m.f = nil
+	}
+	m.charge(-int64(len(m.free)*m.size + cap(m.scratch)))
+	m.free, m.scratch, m.ops = nil, nil, nil
+}
+
+func (m *bagMem) leave(op bagSpiller) {
+	m.ops = slices.DeleteFunc(m.ops, func(x bagSpiller) bool { return x == op })
+}
+
+const bagBlock = 4 << 10 // places in the spill file are multiples of this
+
+// write puts a page into the spill file.
+func (m *bagMem) write(b []byte) (at int64, sum uint32, err error) {
+	if err := m.ctx.Err(); err != nil {
+		return 0, 0, err
+	}
+	if m.failWrite != nil {
+		if err := m.failWrite(); err != nil {
+			return 0, 0, err
+		}
+	}
+	if m.f == nil {
+		if m.dir == "" || m.most <= 0 {
+			return 0, 0, fmt.Errorf("%w (it may not spill)", errBagMemory)
+		}
+		f, err := os.CreateTemp(m.dir, "zs3-relation-*.tmp")
+		if err != nil {
+			return 0, 0, fmt.Errorf("%w: %w", errBagSpill, err)
+		}
+		if m.f = f; os.Remove(f.Name()) != nil {
+			m.name = f.Name()
+		}
+	}
+	size := int32((len(b) + bagBlock - 1) / bagBlock)
+	if l := m.holes[size]; len(l) > 0 {
+		at, m.holes[size] = l[len(l)-1], l[:len(l)-1]
+	} else {
+		at = m.end
+		end := at + int64(size)*bagBlock
+		if end > m.most {
+			return 0, 0, fmt.Errorf("%w: %d bytes", errBagSpill, m.most)
+		}
+		if end > m.nextStatfs { // the store needs room for its own writes
+			if left, total, err := statfsSpace(m.dir); err == nil && left < 2*spaceFloorAuto(total)+64<<20 {
+				return 0, 0, fmt.Errorf("%w: %d bytes are free in %s", errBagSpill, left, m.dir)
+			}
+			m.nextStatfs = end + 64<<20
+		}
+		m.end = end
+	}
+	if _, err := m.f.WriteAt(b, at); err != nil {
+		return 0, 0, fmt.Errorf("%w: %w", errBagSpill, err)
+	}
+	m.written += int64(len(b))
+	return at, crc32.Checksum(b, castagnoliTable), nil
+}
+
+func (m *bagMem) hole(at int64, n int) {
+	size := int32((n + bagBlock - 1) / bagBlock)
+	m.holes[size] = append(m.holes[size], at)
+}
+
+// ---- rows in pages --------------------------------------------------------------------
+
+type bagPage struct {
+	b    []byte // nil: on disk only
+	at   int64  // in the file, if disk
+	n    int32  // bytes
+	rows int32
+	sum  uint32
+	disk bool
+}
+
+// bagRun is rows in pages, in the order in which they were put there. A row begins with its length, at bagHead's place for it.
+type bagRun struct {
+	m     *bagMem
+	st    *BagStats
+	pages []bagPage
+	rows  int64
+	bytes int64
+	out   bool // full pages go to disk
+}
+
+// room adds n bytes for a row, to be filled at once, and says where they are.
+func (r *bagRun) room(n int) (b []byte, ref uint64, err error) {
+	l := len(r.pages) - 1
+	if l < 0 || r.pages[l].b == nil || cap(r.pages[l].b)-len(r.pages[l].b) < n {
+		var page []byte
+		if r.out && l >= 0 && r.pages[l].b != nil {
+			if page, err = r.shed(l); err != nil {
+				return nil, 0, err
+			}
+			if cap(page) < n || cap(page) != r.m.size {
+				r.m.give(page)
+				page = nil
+			}
+		}
+		if page == nil {
+			if page, err = r.m.page(n); err != nil { // this run may have been let go meanwhile
+				return nil, 0, err
+			}
+		}
+		if r.out && l >= 0 && r.pages[l].b != nil {
+			old, err := r.shed(l)
+			if err != nil {
+				r.m.give(page)
+				return nil, 0, err
+			}
+			r.m.give(old)
+		}
+		r.m.charge(bagPageMeta)
+		r.pages = append(r.pages, bagPage{b: page[:0]})
+		l = len(r.pages) - 1
+	}
+	p := &r.pages[l]
+	at := len(p.b)
+	p.b = p.b[:at+n]
+	p.n += int32(n)
+	p.rows++
+	r.rows++
+	r.bytes += int64(n)
+	return p.b[at:], uint64(l+1)<<16 | uint64(at), nil
+}
+
+// shed writes page i, if the file does not have it, and gives its memory.
+func (r *bagRun) shed(i int) ([]byte, error) {
+	p := &r.pages[i]
+	if !p.disk {
+		at, sum, err := r.m.write(p.b)
+		if err != nil {
+			return nil, err
+		}
+		p.at, p.sum, p.disk = at, sum, true
+		r.st.Spilled += int64(len(p.b))
+	}
+	b := p.b
+	p.b = nil
+	return b[:0], nil
+}
+
+// letGo writes all pages but, with tail, the last.
+func (r *bagRun) letGo(tail bool) error {
+	for i := range r.pages {
+		if r.pages[i].b == nil || tail && i == len(r.pages)-1 {
+			continue
+		}
+		b, err := r.shed(i)
+		if err != nil {
+			return err
+		}
+		r.m.give(b)
+	}
+	return nil
+}
+
+// drop frees page i, in memory and in the file.
+func (r *bagRun) drop(i int) {
+	p := &r.pages[i]
+	if p.b != nil {
+		r.m.give(p.b)
+	}
+	if p.disk {
+		r.m.hole(p.at, int(p.n))
+	}
+	if p.b != nil || p.disk {
+		r.m.charge(-bagPageMeta)
+	}
+	*p = bagPage{}
+}
+
+func (r *bagRun) clear() {
+	for i := range r.pages {
+		r.drop(i)
+	}
+	r.pages, r.rows, r.bytes = nil, 0, 0
+}
+
+// held is the memory of the pages, but not of the last with tail.
+func (r *bagRun) held(tail bool) (n int64) {
+	for i := range r.pages {
+		if !tail || i < len(r.pages)-1 {
+			n += int64(cap(r.pages[i].b))
+		}
+	}
+	return n
+}
+
+// row is the row at ref, from there to the end of its page.
+func (r *bagRun) row(ref uint64) []byte {
+	p := &r.pages[ref>>16-1]
+	return p.b[ref&0xffff:]
+}
+
+// read fills buf, which has room, with page i.
+func (r *bagRun) read(i int, buf []byte) ([]byte, error) {
+	if err := r.m.ctx.Err(); err != nil {
+		return nil, err
+	}
+	p := &r.pages[i]
+	buf = buf[:p.n]
+	if _, err := r.m.f.ReadAt(buf, p.at); err != nil {
+		return nil, fmt.Errorf("%w: %w", errBagDamaged, err)
+	}
+	if crc32.Checksum(buf, castagnoliTable) != p.sum {
+		return nil, errBagDamaged
+	}
+	r.m.read += int64(len(buf))
+	return buf, nil
+}
+
+// load brings page i into memory that was charged already, or that page gives.
+func (r *bagRun) load(i int) error {
+	if r.pages[i].b != nil {
+		return nil
+	}
+	b, err := r.m.page(int(r.pages[i].n))
+	if err != nil {
+		return err
+	}
+	if r.pages[i].b != nil { // nothing else loads it
+		panic("relation: a page was loaded twice")
+	}
+	x, err := r.read(i, b)
+	if err != nil {
+		r.m.give(b)
+		return err
+	}
+	r.pages[i].b = x
+	return nil
+}
+
+// bagReader reads a run from its beginning, one page in memory at a time. With eat it frees what it has passed.
+type bagReader struct {
+	r    *bagRun
+	i    int    // the page after cur
+	cur  []byte // of page i-1
+	off  int
+	buf  []byte // memory of cur, if it is not the run's
+	eat  bool
+	mark bool // cur was changed, and is written back
+}
+
+func (x *bagReader) advance() (bool, error) {
+	if err := x.leave(); err != nil {
+		return false, err
+	}
+	for x.i < len(x.r.pages) && x.r.pages[x.i].n == 0 {
+		x.i++
+	}
+	if x.i >= len(x.r.pages) {
+		return false, nil
+	}
+	p := &x.r.pages[x.i]
+	if p.b != nil {
+		x.cur = p.b
+	} else {
+		if cap(x.buf) < int(p.n) {
+			x.r.m.give(x.buf)
+			x.buf = nil
+			b, err := x.r.m.page(int(p.n))
+			if err != nil {
+				return false, err
+			}
+			x.buf = b
+		}
+		b, err := x.r.read(x.i, x.buf)
+		if err != nil {
+			return false, err
+		}
+		x.cur = b
+	}
+	x.i++
+	x.off = 0
+	return true, nil
+}
+
+// leave ends the use of the current page.
+func (x *bagReader) leave() error {
+	if x.cur == nil {
+		return nil
+	}
+	p := &x.r.pages[x.i-1]
+	if x.mark && p.disk && p.b == nil {
+		if _, err := x.r.m.f.WriteAt(x.cur, p.at); err != nil {
+			return fmt.Errorf("%w: %w", errBagSpill, err)
+		}
+		p.sum = crc32.Checksum(x.cur, castagnoliTable)
+		x.r.m.written += int64(len(x.cur))
+	}
+	x.cur, x.mark = nil, false
+	if x.eat {
+		x.r.drop(x.i - 1)
+	}
+	return nil
+}
+
+// next gives the next row, valid until the call after; nil at the end.
+func (x *bagReader) next() ([]byte, error) {
+	for x.cur == nil || x.off >= len(x.cur) {
+		if ok, err := x.advance(); err != nil || !ok {
+			return nil, err
+		}
+	}
+	b := x.cur[x.off:]
+	b = b[:bagLen(b)]
+	x.off += len(b)
+	return b, nil
+}
+
+// more reports that the page has another row.
+func (x *bagReader) more() bool { return x.cur != nil && x.off < len(x.cur) }
+
+func (x *bagReader) close() {
+	if x.buf != nil {
+		x.r.m.give(x.buf)
+	}
+	x.cur, x.buf = nil, nil
+}
+
+// bagWriter appends rows to a run through the page that the budget keeps for that, so that memory is let go of without asking for any.
+type bagWriter struct {
+	r   *bagRun
+	own []byte // another page, where the writer lives while others may let go of something
+}
+
+func (w *bagWriter) buf() *[]byte {
+	if w.own != nil {
+		return &w.own
+	}
+	return &w.r.m.scratch
+}
+
+func (w *bagWriter) room(n int) ([]byte, error) {
+	m, buf := w.r.m, w.buf()
+	if len(*buf)+n > cap(*buf) {
+		if err := w.end(); err != nil {
+			return nil, err
+		}
+	}
+	w.r.rows++
+	w.r.bytes += int64(n)
+	if n > cap(*buf) { // larger than a page: by itself, which the operator that has such a row may hold twice
+		big := make([]byte, n)
+		w.r.pages = append(w.r.pages, bagPage{b: big, n: int32(n), rows: 1})
+		m.charge(bagPageMeta + int64(n))
+		return big, nil
+	}
+	at := len(*buf)
+	*buf = (*buf)[:at+n]
+	return (*buf)[at:], nil
+}
+
+// end writes what there is; the last rows of a run are in the file only after it.
+func (w *bagWriter) end() error {
+	m, buf := w.r.m, w.buf()
+	if l := len(w.r.pages) - 1; l >= 0 && w.r.pages[l].b != nil {
+		n := len(w.r.pages[l].b)
+		if _, err := w.r.shed(l); err != nil {
+			return err
+		}
+		m.charge(-int64(n))
+	}
+	if len(*buf) == 0 {
+		return nil
+	}
+	at, sum, err := m.write(*buf)
+	if err != nil {
+		return err
+	}
+	rows := int32(0)
+	for b := *buf; len(b) > 0; b = b[bagLen(b):] {
+		rows++
+	}
+	w.r.st.Spilled += int64(len(*buf))
+	w.r.pages = append(w.r.pages, bagPage{at: at, sum: sum, n: int32(len(*buf)), rows: rows, disk: true})
+	m.charge(bagPageMeta)
+	*buf = (*buf)[:0]
+	return nil
+}
+
+func bagLen(b []byte) int           { return int(binary.LittleEndian.Uint32(b[8:])) }
+func bagFlags(b []byte) uint32      { return binary.LittleEndian.Uint32(b[12:]) }
+func bagKey(b []byte) []byte        { return b[bagHead : bagHead+int(bagFlags(b)&bagKeyMask)] }
+func bagBody(b []byte) []byte       { return b[bagHead+int(bagFlags(b)&bagKeyMask) : bagLen(b)] }
+func bagHash(b []byte) uint64       { return binary.LittleEndian.Uint64(b) }
+func bagSetMark(b []byte)           { binary.LittleEndian.PutUint32(b[12:], bagFlags(b)|bagMarked) }
+func bagSetHash(b []byte, h uint64) { binary.LittleEndian.PutUint64(b, h) }
+
+func bagPutHead(b []byte, hash uint64, key int, flags uint32) {
+	binary.LittleEndian.PutUint64(b, hash)
+	binary.LittleEndian.PutUint32(b[8:], uint32(len(b)))
+	binary.LittleEndian.PutUint32(b[12:], uint32(key)|flags)
+}
+
+// bagPart is the part of a hash.
+func bagPart(h uint64) int { return int(h >> (64 - bagPartBits)) }
+
+// ---- values as bytes --------------------------------------------------------------------
+
+// bagAppendKey appends a value so that equal ones have equal bytes, and bytes compare as values do; null is the least.
+func bagAppendKey(b []byte, f *tqField, c *tqCol, r int) []byte {
+	if c.state[r] != TypedPresent {
+		return append(b, 2)
+	}
+	switch f.class {
+	case tqClassInt:
+		if f.Type.Kind == TypedBool {
+			return append(b, 0x3a+byte(c.n[r].lo))
+		}
+		return bagAppendInt(b, c.n[r])
+	case tqClassFloat:
+		x := c.f[r]
+		if x == 0 {
+			x = 0 // not -0
+		}
+		return bagAppendFloat(b, x)
+	}
+	return bagAppendBytes(b, f, c.b[r])
+}
+
+func bagAppendInt(b []byte, x typedI128) []byte {
+	if x.hi == 0 && x.lo < 1<<56 { // as TypedAppendOrder, for most
+		n := (bits.Len64(x.lo) + 7) / 8
+		var m [8]byte
+		binary.BigEndian.PutUint64(m[:], x.lo<<(64-8*max(n, 1)))
+		return append(append(b, 0x20+byte(n)), m[:n]...)
+	}
+	return TypedAppendOrder(b, TypedType{Kind: TypedInt64}, &TypedValue{State: TypedPresent, Num: x})
+}
+
+func bagAppendFloat(b []byte, x float64) []byte {
+	if x != x {
+		x = math.Float64frombits(typedNaN)
+	}
+	return TypedAppendOrder(b, TypedType{Kind: TypedFloat64}, &TypedValue{State: TypedPresent, F: x})
+}
+
+func bagAppendBytes(b []byte, f *tqField, x []byte) []byte {
+	kind := f.Type.Kind
+	if kind != TypedText {
+		kind = TypedBinary
+	}
+	return TypedAppendOrder(b, TypedType{Kind: kind}, &TypedValue{State: TypedPresent, B: x})
+}
+
+// bagReadKey reads a value of bagAppendKey, or of an order, where null may have other bytes, into row r of c. Bytes go to a.
+func bagReadKey(b []byte, f *tqField, c *tqCol, r int, a *bagArena) ([]byte, error) {
+	if len(b) > 0 && (b[0] <= 2 || b[0] >= 0xfe) {
+		c.state[r] = TypedNull
+		return b[1:], nil
+	}
+	t := f.Type
+	switch {
+	case f.class == tqClassFloat:
+		t = TypedType{Kind: TypedFloat64}
+	case f.class == tqClassVector || t.Kind == TypedText: // text was checked when it was written
+		t = TypedType{Kind: TypedBinary}
+		if len(b) > 0 && b[0] == 5 {
+			return bagReadBytes(b, c, r, a)
+		}
+	case f.class == tqClassInt && t.Kind != TypedBool:
+		if len(b) > 0 && b[0] >= 0x20 && b[0] <= 0x28 && len(b) > int(b[0]-0x20) {
+			n := int(b[0] - 0x20)
+			var x uint64
+			for _, y := range b[1 : 1+n] {
+				x = x<<8 | uint64(y)
+			}
+			c.state[r], c.n[r] = TypedPresent, typedI128{0, x}
+			return b[1+n:], nil
+		}
+		t = TypedType{Kind: TypedDecimal, Precision: 38}
+	}
+	v, rest, ok := typedReadOrder(b, t)
+	if !ok {
+		return nil, errBagDamaged
+	}
+	v.B = a.put(v.B)
+	c.set(f.class, r, &v)
+	return rest, nil
+}
+
+func bagReadBytes(b []byte, c *tqCol, r int, a *bagArena) ([]byte, error) {
+	at := len(a.b)
+	for b = b[1:]; ; {
+		i := bytes.IndexByte(b, 0)
+		if i < 0 {
+			return nil, errBagDamaged
+		}
+		a.b = append(a.b, b[:i]...)
+		if i+1 < len(b) && b[i+1] == 0xff {
+			a.b, b = append(a.b, 0), b[i+2:]
+			continue
+		}
+		c.state[r], c.b[r] = TypedPresent, a.b[at:len(a.b):len(a.b)]
+		return b[i+1:], nil
+	}
+}
+
+// bagArena holds the bytes of one batch. What is put there fits: its rows were counted before.
+type bagArena struct{ b []byte }
+
+func (a *bagArena) put(x []byte) []byte {
+	if len(x) == 0 {
+		return []byte{}
+	}
+	at := len(a.b)
+	a.b = append(a.b, x...)
+	return a.b[at:len(a.b):len(a.b)]
+}
+
+// bagCodec puts fields of rows into bytes: a bit for each that is null, then the others.
+type bagCodec struct {
+	fields []tqField
+	places []int // in a batch
+}
+
+func (x *bagCodec) append(b []byte, cols []tqCol, r int) []byte {
+	at := len(b)
+	for range (len(x.places) + 7) / 8 {
+		b = append(b, 0)
+	}
+	for i, p := range x.places {
+		c := &cols[p]
+		if c.state[r] != TypedPresent {
+			b[at+i>>3] |= 1 << (i & 7)
+			continue
+		}
+		switch x.fields[i].class {
+		case tqClassInt:
+			if n := c.n[r]; n.hi == int64(n.lo)>>63 {
+				b = binary.AppendUvarint(b, n.lo<<1^uint64(n.hi))
+			} else {
+				b = typedAppendUvarint(b, typedZigzag(n))
+			}
+		case tqClassFloat:
+			b = binary.LittleEndian.AppendUint64(b, math.Float64bits(c.f[r]))
+		default:
+			b = append(binary.AppendUvarint(b, uint64(len(c.b[r]))), c.b[r]...)
+		}
+	}
+	return b
+}
+
+// read puts the fields of b into row r of cols (by place); want says which, nil: all. Bytes go to a, or with no a stay in b.
+func (x *bagCodec) read(b []byte, cols []tqCol, r int, a *bagArena, want []bool) error {
+	null := b
+	b = b[(len(x.places)+7)/8:]
+	for i, p := range x.places {
+		c := &cols[p]
+		skip := want != nil && !want[i]
+		if null[i>>3]>>(i&7)&1 != 0 {
+			if !skip {
+				c.state[r] = TypedNull
+			}
+			continue
+		}
+		switch x.fields[i].class {
+		case tqClassInt:
+			if len(b) > 0 && b[0] < 0x80 {
+				if !skip {
+					c.state[r], c.n[r] = TypedPresent, typedOfInt(int64(b[0]>>1)^-int64(b[0]&1))
+				}
+				b = b[1:]
+				continue
+			}
+			u, n := binary.Uvarint(b)
+			if n > 0 {
+				if b = b[n:]; !skip {
+					c.state[r], c.n[r] = TypedPresent, typedOfInt(int64(u>>1)^-int64(u&1))
+				}
+				continue
+			}
+			w := typedBuf{b: b}
+			v := typedUnzigzag(w.wide())
+			if w.bad {
+				return errBagDamaged
+			}
+			if b = w.b; !skip {
+				c.state[r], c.n[r] = TypedPresent, v
+			}
+		case tqClassFloat:
+			if len(b) < 8 {
+				return errBagDamaged
+			}
+			if !skip {
+				c.state[r], c.f[r] = TypedPresent, math.Float64frombits(binary.LittleEndian.Uint64(b))
+			}
+			b = b[8:]
+		default:
+			u, n := binary.Uvarint(b)
+			if n <= 0 || u > uint64(len(b)-n) {
+				return errBagDamaged
+			}
+			if !skip {
+				v := b[n : n+int(u) : n+int(u)]
+				if a != nil {
+					v = a.put(v)
+				}
+				c.state[r], c.b[r] = TypedPresent, v
+			}
+			b = b[n+int(u):]
+		}
+	}
+	return nil
+}
+
+// bagOut is the batch that an operator gives, with memory of its own.
+type bagOut struct {
+	m     *bagMem
+	fs    []tqField
+	batch bagBatch
+	size  int // rows
+	arena bagArena
+	cost  int64
+}
+
+func bagRowCost(fs []tqField) (n int64) {
+	for i := range fs {
+		switch n++; fs[i].class {
+		case tqClassInt:
+			n += 16
+		case tqClassFloat:
+			n += 8
+		default:
+			n += 24
+		}
+	}
+	return n
+}
+
+// open takes the memory of a batch: of fewer rows where the budget is small.
+func (o *bagOut) open(m *bagMem, fs []tqField) error {
+	o.m, o.fs = m, fs
+	o.size = int(min(bagBatchRows, max(32, m.limit/64/max(bagRowCost(fs), 1))))
+	cost := bagRowCost(fs)*int64(o.size) + int64(m.size)
+	if err := m.need(cost); err != nil {
+		return err
+	}
+	o.cost = cost
+	o.arena.b = make([]byte, 0, m.size)
+	o.batch.cols = make([]tqCol, len(fs))
+	for i := range fs {
+		o.batch.cols[i].reset(fs[i].class, o.size)
+	}
+	return nil
+}
+
+// reset empties the batch, whose strings may then have n bytes.
+func (o *bagOut) reset(n int) error {
+	o.batch.sel = nil
+	o.batch.n = 0
+	if n > cap(o.arena.b) {
+		n = (n + 8191) &^ 8191
+		more := int64(n - cap(o.arena.b))
+		if err := o.m.need(more); err != nil {
+			return err
+		}
+		o.cost += more
+		o.arena.b = make([]byte, 0, n)
+	}
+	o.arena.b = o.arena.b[:0]
+	return nil
+}
+
+func (o *bagOut) close() {
+	if o.m != nil {
+		o.m.charge(-o.cost)
+	}
+	*o = bagOut{}
+}
+
+// bagGather copies rows of a column: row from[i] becomes row i.
+func bagGather(class uint8, to, c *tqCol, from []int32) {
+	state := to.state[:len(from)]
+	for i, r := range from {
+		state[i] = c.state[r]
+	}
+	switch class {
+	case tqClassInt:
+		for i, r := range from {
+			if state[i] == TypedPresent {
+				to.n[i] = c.n[r]
+			}
+		}
+	case tqClassFloat:
+		for i, r := range from {
+			if state[i] == TypedPresent {
+				to.f[i] = c.f[r]
+			}
+		}
+	default:
+		for i, r := range from {
+			if state[i] == TypedPresent {
+				to.b[i] = c.b[r]
+			}
+		}
+	}
+}
+
+func bagNulls(c *tqCol, n int) {
+	for i := range c.state[:n] {
+		c.state[i] = TypedNull
+	}
+}
+
+func bagFields(fs []tqField, places []int) []tqField {
+	out := make([]tqField, len(places))
+	for i, p := range places {
+		out[i] = fs[p]
+		out[i].Key = 0
+	}
+	return out
+}
+
+func bagAllPlaces(n int) []int {
+	out := make([]int, n)
+	for i := range out {
+		out[i] = i
+	}
+	return out
+}
+
+// ---- joins ------------------------------------------------------------------------------
+
+// BagJoinKind is a kind of join.
+type BagJoinKind uint8
+
+const (
+	BagInner BagJoinKind = iota
+	BagLeft
+	BagRight
+	BagFull
+	BagSemi
+	BagAnti
+	BagNotIn // anti, aware of nulls
+)
+
+var bagJoinKinds = [...]string{"inner", "left", "right", "full", "semi", "anti", "notin"}
+
+// bagCond is a condition on rows: eval sets out, by place in sel, to its truth (tqTrue and others) for these rows of cols.
+type bagCond struct {
+	uses []int // places
+	eval func(cols []tqCol, sel []int32, out []uint8) error
+}
+
+// bagJoinSpec says what is joined. Left[i] equals Right[i]; places in on and out count the left fields, then the right ones.
+type bagJoinSpec struct {
+	kind        BagJoinKind
+	left, right []int
+	on          *bagCond
+	out         []int // nil: all fields of both sides, or for semi and anti of the left
+	build       int   // the side to hold: 0 left, 1 right
+}
+
+// bagPairs is what both joins share: which rows each kind gives, and how pairs become a batch.
+type bagPairs struct {
+	m      *bagMem
+	spec   bagJoinSpec
+	in     [2]bagOp
+	nl     int
+	all    []tqField // of both sides
+	outs   []tqField
+	place  []int   // of the output
+	pairs  bool    // they are given
+	lone   [2]bool // rows of this side without a pair are
+	met    [2]bool // rows of this side with one are, once
+	key    [2][]int
+	codec  [2]bagCodec // what is wanted of a side's rows; places in all
+	wide   bagOut      // all fields that are wanted, by place in all: the others have no memory
+	given  bagBatch
+	st     BagStats
+	truth  []uint8
+	from   []int32  // pairs: rows of the batch that is asked for
+	held   [][]byte // and the held rows
+	bytes  int      // of these
+	keyOf  [2][]tqField
+	wanted []bool
+	row    []byte // scratch
+}
+
+func (x *bagPairs) open(m *bagMem, l, r bagOp, spec bagJoinSpec) error {
+	x.m, x.spec, x.in = m, spec, [2]bagOp{l, r}
+	lf, rf := l.fields(), r.fields()
+	x.nl = len(lf)
+	x.all = append(slices.Clone(lf), rf...)
+	if len(spec.left) != len(spec.right) {
+		return bagErr("a join has as many keys on the left as on the right")
+	}
+	if spec.kind > BagNotIn || spec.build&^1 != 0 {
+		return bagErr("unknown kind of join")
+	}
+	for i := range spec.left {
+		if spec.left[i] >= len(lf) || spec.right[i] >= len(rf) || spec.left[i] < 0 || spec.right[i] < 0 {
+			return bagErr("a key of a join is not a field")
+		}
+		a, b := &lf[spec.left[i]], &rf[spec.right[i]]
+		if !a.like(b) || a.class == tqClassVector {
+			return bagErr("fields %q (%s) and %q (%s) do not compare", a.Name, a.Type, b.Name, b.Type)
+		}
+	}
+	if spec.kind == BagNotIn && (len(spec.left) != 1 || spec.on != nil) {
+		return bagErr("notin has one key and no condition")
+	}
+	x.key = [2][]int{spec.left, spec.right}
+	x.keyOf = [2][]tqField{bagFields(lf, spec.left), bagFields(rf, spec.right)}
+	one := false // only fields of the left side are given
+	switch spec.kind {
+	case BagInner:
+		x.pairs = true
+	case BagLeft:
+		x.pairs, x.lone[0] = true, true
+	case BagRight:
+		x.pairs, x.lone[1] = true, true
+	case BagFull:
+		x.pairs, x.lone = true, [2]bool{true, true}
+	case BagSemi:
+		x.met[0], one = true, true
+	default:
+		x.lone[0], one = true, true
+	}
+	if x.place = spec.out; x.place == nil {
+		if x.place = bagAllPlaces(len(x.all)); one {
+			x.place = x.place[:x.nl]
+		}
+	}
+	x.wanted = make([]bool, len(x.all))
+	for _, p := range x.place {
+		if p < 0 || p >= len(x.all) || one && p >= x.nl {
+			return bagErr("the join does not give field %d", p)
+		}
+		x.wanted[p] = true
+	}
+	if spec.on != nil {
+		for _, p := range spec.on.uses {
+			x.wanted[p] = true
+		}
+	}
+	x.outs = bagFields(x.all, x.place)
+	var fs []tqField
+	for p, w := range x.wanted {
+		s := b2i(p >= x.nl)
+		if w {
+			x.codec[s].places = append(x.codec[s].places, p)
+			x.codec[s].fields = append(x.codec[s].fields, x.all[p])
+			fs = append(fs, x.all[p])
+		}
+	}
+	if err := x.wide.open(m, fs); err != nil {
+		return err
+	}
+	cols, k := make([]tqCol, len(x.all)), 0
+	for p, w := range x.wanted {
+		if w {
+			cols[p] = x.wide.batch.cols[k]
+			k++
+		}
+	}
+	x.wide.batch.cols = cols
+	x.truth = make([]uint8, x.wide.size)
+	return nil
+}
+
+func (x *bagPairs) fields() []tqField { return x.outs }
+
+func (j *bagPairs) keys(cols []tqCol, side int, r int, b []byte) ([]byte, bool) {
+	null := false
+	for i, p := range j.key[side] {
+		c := &cols[p]
+		null = null || c.state[r] != TypedPresent
+		b = bagAppendKey(b, &j.keyOf[side][i], c, r)
+	}
+	return b, null
+}
+
+// shifted gives the columns of a side's batch by place in all.
+func (j *bagPairs) shifted(cols []tqCol, side int) []tqCol {
+	if side == 0 {
+		return cols
+	}
+	return append(make([]tqCol, j.nl, len(j.all)), cols...)
+}
+
+// buildRow makes the bytes of row r of a side's batch; wide is its columns by place in all. They are valid until the next.
+func (j *bagPairs) buildRow(cols, wide []tqCol, side, r, level int) []byte {
+	b := append(j.row[:0], make([]byte, bagHead)...)
+	b, null := j.keys(cols, side, r, b)
+	k := len(b) - bagHead
+	h, flags := uint64(0), uint32(0)
+	if level >= 0 {
+		h = j.m.hash(b[bagHead:], level)
+	}
+	if null {
+		flags = bagNullKey
+	}
+	b = j.codec[side].append(b, wide, r)
+	bagPutHead(b, h, k, flags)
+	j.row = b
+	return b
+}
+
+// add notes a pair, and reports that no more fit.
+func (x *bagPairs) add(r int32, held []byte) (full bool) {
+	x.from, x.held = append(x.from, r), append(x.held, held)
+	x.bytes += bagLen(held)
+	return len(x.from) >= x.wide.size
+}
+
+// fits reports that a held row can be added to what is there.
+func (x *bagPairs) fits(held []byte) bool {
+	return len(x.from) == 0 || x.bytes+bagLen(held) <= cap(x.wide.arena.b)
+}
+
+// make turns the pairs into the wide batch and judges them. Rows from are those of cols, which are side's fields. Without pairs to give,
+// only truth counts. It returns how many pairs are true; sel of the batch lists them.
+func (x *bagPairs) make(cols []tqCol, side int) (int, error) {
+	n := len(x.from)
+	w := &x.wide.batch
+	w.n = n
+	x.wide.arena.b = x.wide.arena.b[:0]
+	off := side * x.nl
+	for i, p := range x.codec[side].places {
+		bagGather(x.codec[side].fields[i].class, &w.cols[p], &cols[p-off], x.from)
+	}
+	other := &x.codec[1-side]
+	for i, h := range x.held {
+		if err := other.read(bagBody(h), w.cols, i, &x.wide.arena, nil); err != nil {
+			return 0, err
+		}
+	}
+	x.held, x.bytes = x.held[:0], 0
+	if w.sel = nil; x.spec.on == nil {
+		return n, nil
+	}
+	sel := tqAll(n)
+	if err := x.spec.on.eval(w.cols, sel, x.truth[:n]); err != nil {
+		return 0, err
+	}
+	k := 0
+	for i := range sel {
+		if x.truth[i] == tqTrue {
+			sel[k] = int32(i)
+			k++
+		}
+	}
+	w.sel = sel[:k]
+	return k, nil
+}
+
+// give is the output's view of a batch whose columns are by place in all.
+func (x *bagPairs) give(n int, sel []int32) *bagBatch {
+	x.given.n, x.given.sel = n, sel
+	x.given.cols = x.given.cols[:0]
+	for _, p := range x.place {
+		x.given.cols = append(x.given.cols, x.wide.batch.cols[p])
+	}
+	x.st.Batches++
+	x.st.Rows += int64(x.given.rows())
+	return &x.given
+}
+
+// alone gives rows of one side as they are, with nulls for the other.
+func (x *bagPairs) alone(cols []tqCol, n int, side int, sel []int32) *bagBatch {
+	off := side * x.nl
+	w := x.wide.batch.cols
+	x.given.n, x.given.sel, x.given.cols = n, sel, x.given.cols[:0]
+	nulls := false
+	var none tqCol
+	for _, p := range x.place {
+		if b2i(p >= x.nl) == side {
+			x.given.cols = append(x.given.cols, cols[p-off])
+			continue
+		}
+		if !nulls {
+			none = w[p]
+			if len(none.state) < n {
+				none.state = make([]TypedState, n)
+			}
+			nulls = true
+			for i := range none.state[:n] {
+				none.state[i] = TypedNull
+			}
+		}
+		x.given.cols = append(x.given.cols, tqCol{state: none.state})
+	}
+	x.st.Batches++
+	x.st.Rows += int64(x.given.rows())
+	return &x.given
+}
+
+// heldRows fills the wide batch with held rows of a side that carry a mark or do not, as next gives them; nil rows end it. hold is the
+// row that did not fit any more.
+func (x *bagPairs) heldRows(side int, marked bool, hold *[]byte, next func() ([]byte, error)) (*bagBatch, error) {
+	w := &x.wide
+	n, size := 0, 0
+	w.arena.b = w.arena.b[:0]
+	for n < w.size {
+		b := *hold
+		if *hold = nil; b == nil {
+			var err error
+			if b, err = next(); err != nil {
+				return nil, err
+			}
+			if b == nil {
+				break
+			}
+			if bagFlags(b)&bagMarked != 0 != marked {
+				continue
+			}
+		}
+		if size += bagLen(b); size > cap(w.arena.b) {
+			if n > 0 {
+				*hold = b
+				break
+			}
+			if err := w.reset(size); err != nil {
+				return nil, err
+			}
+		}
+		if err := x.codec[side].read(bagBody(b), w.batch.cols, n, &w.arena, nil); err != nil {
+			return nil, err
+		}
+		n++
+	}
+	if n == 0 {
+		return nil, nil
+	}
+	for _, p := range x.place {
+		if b2i(p >= x.nl) != side {
+			bagNulls(&w.batch.cols[p], n)
+		}
+	}
+	return x.give(n, nil), nil
+}
+
+// ---- hash join ---------------------------------------------------------------------------
+
+// bagJoinPart is one part of the held side, and the rows of the other side that wait for it.
+type bagJoinPart struct {
+	rows  bagRun
+	wait  bagRun
+	slots []uint64 // the tag of a hash in 16 bits, a place in 48; 0: empty
+	gone  bool     // let go: rows go to wait
+}
+
+// bagJoinTask is a part that was let go: rows of both sides, by side.
+type bagJoinTask struct {
+	run   [2]*bagRun
+	level int
+	whole bool // dividing it again is of no use
+}
+
+// bagAsk is a batch of the side that is not held.
+type bagAsk struct {
+	cols  []tqCol
+	n     int
+	rows  []int32
+	raw   [][]byte // rows as a run has them, if it comes from one
+	key   []byte   // all keys
+	ends  []int
+	hash  []uint64
+	null  []bool
+	done  []bool // it waits with its part, or was answered
+	met   []bool
+	i     int // in rows
+	began bool
+	chain uint64
+	part  int
+}
+
+type bagJoin struct {
+	bagPairs
+	parts  [bagParts]bagJoinPart
+	level  int
+	side   int // that is held
+	nulls  int64
+	count  int64 // rows of the held side
+	state  int   // 0 build, 1 ask, 2 what is left of an asked batch, 3 held rows, 4 next task, 5 end, 6 all asked rows
+	ask    bagAsk
+	tasks  []bagJoinTask
+	task   bagJoinTask
+	source *bagReader // of asked rows, if they come from a run
+	rest   *bagReader // of held rows: the next chunk
+	chunk  bool
+	built  bool // all held rows are in their parts
+	scan   *bagReader
+	scanAt int
+	hold   []byte
+	work   bagOut // rows of a run as columns
+	bloom  []uint64
+	pinned int  // the part that a chain is in, or -1
+	once   bool // the one chunk is all of the held side
+	open   [2]bool
+	atRow  []int32 // scratch
+	marks  [][]byte
+}
+
+func bagHashJoin(m *bagMem, l, r bagOp, spec bagJoinSpec) (*bagJoin, error) {
+	j := &bagJoin{pinned: -1}
+	j.st = BagStats{Op: "join " + bagJoinKinds[min(spec.kind, BagNotIn)], How: "hash", Inputs: []*BagStats{l.stats(), r.stats()}}
+	if spec.kind == BagNotIn {
+		spec.build = 1
+	}
+	j.side = spec.build
+	j.open = [2]bool{true, true}
+	if err := j.bagPairs.open(m, l, r, spec); err != nil {
+		j.close()
+		return nil, err
+	}
+	j.reset()
+	m.ops = append(m.ops, j)
+	return j, nil
+}
+
+func (j *bagJoin) ordered() []tqOrdered { return nil }
+func (j *bagJoin) stats() *BagStats     { return &j.st }
+
+func (j *bagJoin) reset() {
+	for i := range j.parts {
+		p := &j.parts[i]
+		*p = bagJoinPart{rows: bagRun{m: j.m, st: &j.st}, wait: bagRun{m: j.m, st: &j.st, out: true}}
+	}
+}
+
+func (j *bagJoin) shut(side int) {
+	if j.open[side] {
+		j.open[side] = false
+		j.in[side].close()
+	}
+}
+
+func (j *bagJoin) close() {
+	j.shut(0)
+	j.shut(1)
+	if j.m == nil {
+		return
+	}
+	j.m.leave(j)
+	for i := range j.parts {
+		j.dropPart(&j.parts[i], true)
+	}
+	for _, t := range append(j.tasks, j.task) {
+		for _, r := range t.run {
+			if r != nil {
+				r.clear()
+			}
+		}
+	}
+	for _, x := range []*bagReader{j.source, j.rest, j.scan} {
+		if x != nil {
+			x.close()
+		}
+	}
+	j.tasks, j.task, j.source, j.rest, j.scan = nil, bagJoinTask{}, nil, nil, nil
+	j.dropBloom()
+	j.work.close()
+	j.wide.close()
+	j.m, j.state = nil, 5
+}
+
+func (j *bagJoin) dropPart(p *bagJoinPart, wait bool) {
+	p.rows.clear()
+	if wait {
+		p.wait.clear()
+	}
+	j.m.charge(-int64(8 * len(p.slots)))
+	p.slots = nil
+}
+
+func (j *bagJoin) dropBloom() {
+	j.m.charge(-int64(8 * len(j.bloom)))
+	j.bloom = nil
+}
+
+// ---- letting go
+
+func (j *bagJoin) victim() (best int, most int64) {
+	best = -1
+	if j.chunk {
+		return
+	}
+	for i := range j.parts {
+		p := &j.parts[i]
+		if i == j.pinned || p.gone && p.slots == nil {
+			continue
+		}
+		if n := p.rows.held(!j.built) + int64(8*len(p.slots)); n > most {
+			best, most = i, n
+		}
+	}
+	return
+}
+
+func (j *bagJoin) spillable() int64 {
+	_, n := j.victim()
+	return n
+}
+
+// spill lets go of the largest part. Its rows keep their marks; asked rows that belong to it wait from now on.
+func (j *bagJoin) spill() error {
+	i, _ := j.victim()
+	if i < 0 {
+		return nil
+	}
+	p := &j.parts[i]
+	if !p.gone {
+		for k := range p.rows.pages {
+			for b := p.rows.pages[k].b; len(b) > 0; b = b[bagLen(b):] {
+				if p.slots != nil { // the table made links of the hashes
+					bagSetHash(b, j.m.hash(bagKey(b), j.level))
+				}
+				if bagFlags(b)&bagNullKey == 0 {
+					j.screen(bagHash(b))
+				}
+			}
+		}
+		j.st.Parts++
+	}
+	p.gone, p.rows.out = true, true
+	j.m.charge(-int64(8 * len(p.slots)))
+	p.slots = nil
+	return p.rows.letGo(!j.built)
+}
+
+// screen notes a hash that is in a part on disk.
+func (j *bagJoin) screen(h uint64) {
+	if j.bloom != nil {
+		w, bits := bagBloom(h, len(j.bloom))
+		j.bloom[w] |= bits
+	}
+}
+
+// bagBloom gives the word of a hash and its four bits.
+func bagBloom(h uint64, n int) (int, uint64) {
+	h *= 0x9e3779b97f4a7c15
+	w, _ := bits.Mul64(h, uint64(n))
+	h = bits.RotateLeft64(h, 32) * 0xbf58476d1ce4e5b9
+	return int(w), 1<<(h>>58) | 1<<(h>>52&63) | 1<<(h>>46&63) | 1<<(h>>40&63)
+}
+
+// ---- the held side
+
+// keep puts a row of the held side into its part.
+func (j *bagJoin) keep(row []byte) error {
+	h := bagHash(row)
+	p := &j.parts[bagPart(h)]
+	b, _, err := p.rows.room(len(row))
+	if err != nil {
+		return err
+	}
+	copy(b, row)
+	if p.gone && bagFlags(row)&bagNullKey == 0 {
+		j.screen(h)
+	}
+	j.st.Built++
+	return nil
+}
+
+// roomForScreen takes memory for the filter while there is some: once the held rows are an eighth of the budget.
+func (j *bagJoin) roomForScreen() {
+	if j.bloom != nil || j.m.used < j.m.limit/4 {
+		return
+	}
+	for i := range j.parts {
+		if j.parts[i].gone {
+			return
+		}
+	}
+	if n := j.m.limit / 32 / 8; n >= 64 && j.m.take(8*n) {
+		j.bloom = make([]uint64, n)
+	}
+}
+
+func (j *bagJoin) build() error {
+	s := j.side
+	for {
+		b, err := j.in[s].next()
+		if err != nil {
+			return err
+		}
+		if b == nil {
+			break
+		}
+		if err := j.m.ctx.Err(); err != nil {
+			return err
+		}
+		wide := j.shifted(b.cols, s)
+		for i := range b.rows() {
+			row := j.buildRow(b.cols, wide, s, b.at(i), j.level)
+			if j.count++; bagFlags(row)&bagNullKey != 0 {
+				if j.nulls++; !j.lone[s] {
+					continue
+				}
+			}
+			if err := j.keep(row); err != nil {
+				return err
+			}
+		}
+		j.roomForScreen()
+	}
+	j.shut(s)
+	return j.tables()
+}
+
+// tables makes the tables of the parts that are in memory. That may let go of others.
+func (j *bagJoin) tables() error {
+	j.built = true // parts on disk need no page to go on
+	for i := range j.parts {
+		p := &j.parts[i]
+		if p.gone {
+			if err := p.rows.letGo(false); err != nil {
+				return err
+			}
+		}
+		if p.gone || p.rows.rows == 0 {
+			continue
+		}
+		n := bagSlots(p.rows.rows)
+		if err := j.m.need(int64(8 * n)); err != nil {
+			return err
+		}
+		if p.gone {
+			j.m.charge(-int64(8 * n))
+			continue
+		}
+		p.slots = make([]uint64, n)
+		bagTable(p)
+	}
+	return nil
+}
+
+func bagSlots(rows int64) int { return max(8, 1<<bits.Len64(uint64(rows+rows/2))) }
+
+// bagTable fills slots: one per key, which leads to the last row with it, and that to the one before.
+func bagTable(p *bagJoinPart) {
+	mask := uint64(len(p.slots) - 1)
+	for i := range p.rows.pages {
+		b := p.rows.pages[i].b
+		for off := 0; off < len(b); {
+			row := b[off:]
+			ref := uint64(i+1)<<16 | uint64(off)
+			off += bagLen(row)
+			if bagFlags(row)&bagNullKey != 0 {
+				bagSetHash(row, 0)
+				continue
+			}
+			h := bagHash(row)
+			key := bagKey(row)
+			tag := h >> 32 << 48
+			for at := h & mask; ; at = (at + 1) & mask {
+				x := p.slots[at]
+				if x == 0 {
+					p.slots[at] = tag | ref
+					bagSetHash(row, 0)
+					break
+				}
+				if x&^(1<<48-1) == tag && bytes.Equal(bagKey(p.rows.row(x&(1<<48-1))), key) {
+					bagSetHash(row, x&(1<<48-1))
+					p.slots[at] = tag | ref
+					break
+				}
+			}
+		}
+	}
+}
+
+func (p *bagJoinPart) find(h uint64, key []byte) uint64 {
+	mask := uint64(len(p.slots) - 1)
+	tag := h >> 32 << 48
+	for at := h & mask; ; at = (at + 1) & mask {
+		x := p.slots[at]
+		if x == 0 {
+			return 0
+		}
+		if x&^(1<<48-1) == tag {
+			if ref := x & (1<<48 - 1); bytes.Equal(bagKey(p.rows.row(ref)), key) {
+				return ref
+			}
+		}
+	}
+}
+
+// ---- the other side
+
+// fetch readies the next batch of asked rows; false at their end.
+func (j *bagJoin) fetch() (bool, error) {
+	a := &j.ask
+	s := 1 - j.side
+	if err := j.m.ctx.Err(); err != nil {
+		return false, err
+	}
+	a.key, a.ends, a.hash, a.null, a.met, a.done, a.raw, a.rows = a.key[:0], a.ends[:0], a.hash[:0], a.null[:0], a.met[:0], a.done[:0], a.raw[:0], a.rows[:0]
+	a.i, a.chain, a.began = 0, 0, false
+	if j.source != nil {
+		x := j.source
+		cols := j.work.batch.cols
+		n := 0
+		for n < j.work.size {
+			if n > 0 && !x.more() { // the rows of a batch are in one page
+				break
+			}
+			b, err := x.next()
+			if err != nil {
+				return false, err
+			}
+			if b == nil {
+				break
+			}
+			fl := bagFlags(b)
+			h, screened := j.m.hash(bagKey(b), j.level), false
+			if !j.chunk {
+				bagSetHash(b, h)
+				if p := &j.parts[bagPart(h)]; p.gone && fl&bagNullKey == 0 {
+					waits, err := j.wait(p, h, b)
+					if err != nil {
+						return false, err
+					}
+					if waits {
+						continue
+					}
+					screened = true
+				}
+			}
+			if err := j.codec[s].read(bagBody(b), cols, n, nil, nil); err != nil {
+				return false, err
+			}
+			a.raw, a.rows = append(a.raw, b), append(a.rows, int32(n))
+			a.hash, a.null, a.met, a.done = append(a.hash, h), append(a.null, screened || fl&bagNullKey != 0), append(a.met, fl&bagMarked != 0), append(a.done, false)
+			n++
+		}
+		a.cols, a.n = cols, n
+		if s == 1 {
+			a.cols = cols[j.nl:]
+		}
+		return n > 0 || x.cur != nil, nil
+	}
+	b, err := j.in[s].next()
+	if err != nil || b == nil {
+		return false, err
+	}
+	a.cols, a.n = b.cols, b.n
+	var wide []tqCol
+	for i := range b.rows() {
+		r := b.at(i)
+		at := len(a.key)
+		k, null := j.keys(b.cols, s, r, a.key)
+		h := j.m.hash(k[at:], j.level)
+		if p := &j.parts[bagPart(h)]; p.gone && !null {
+			if a.key = k[:at]; !j.screened(h) {
+				if wide == nil {
+					wide = j.shifted(b.cols, s)
+				}
+				if _, err := j.wait(p, h, j.buildRow(b.cols, wide, s, r, j.level)); err != nil {
+					return false, err
+				}
+				continue
+			}
+			j.st.Screened++
+			null = true // it matches nothing
+			k = a.key
+		}
+		a.key = k
+		a.rows, a.ends, a.hash = append(a.rows, int32(r)), append(a.ends, len(k)), append(a.hash, h)
+		a.null, a.met, a.done = append(a.null, null), append(a.met, false), append(a.done, false)
+	}
+	return true, nil
+}
+
+// screened reports that no row on disk has this hash.
+func (j *bagJoin) screened(h uint64) bool {
+	if j.bloom == nil {
+		return false
+	}
+	w, b := bagBloom(h, len(j.bloom))
+	return j.bloom[w]&b != b
+}
+
+// wait puts an asked row beside the part that it belongs to, unless it matches nothing there.
+func (j *bagJoin) wait(p *bagJoinPart, h uint64, row []byte) (bool, error) {
+	if j.screened(h) {
+		j.st.Screened++
+		return false, nil
+	}
+	b, _, err := p.wait.room(len(row))
+	if err != nil {
+		return false, err
+	}
+	copy(b, row)
+	return true, nil
+}
+
+func (a *bagAsk) keyAt(i int) []byte {
+	if len(a.raw) > 0 {
+		return bagKey(a.raw[i])
+	}
+	from := 0
+	if i > 0 {
+		from = a.ends[i-1]
+	}
+	return a.key[from:a.ends[i]]
+}
+
+// match goes on with the asked batch until pairs fill a batch, which it gives, or all rows are through (nil).
+func (j *bagJoin) match() (*bagBatch, error) {
+	a := &j.ask
+	s := 1 - j.side
+	marks := j.lone[j.side] || j.met[j.side]
+	only := !j.pairs && j.spec.on == nil
+	flush := func() (*bagBatch, error) {
+		if len(j.from) == 0 {
+			return nil, nil
+		}
+		// from has places in rows until here
+		j.atRow = slices.Grow(j.atRow[:0], len(j.from))[:len(j.from)]
+		at := j.atRow
+		for i, k := range j.from {
+			at[i], j.from[i] = k, a.rows[k]
+		}
+		if marks {
+			j.marks = append(j.marks[:0], j.held...)
+		}
+		n, err := j.make(a.cols, s)
+		if err != nil {
+			return nil, err
+		}
+		for i := range n {
+			if j.wide.batch.sel != nil {
+				i = int(j.wide.batch.sel[i])
+			}
+			a.met[at[i]] = true
+			if marks {
+				bagSetMark(j.marks[i])
+			}
+		}
+		total := len(j.from)
+		j.from = j.from[:0]
+		if !j.pairs || n == 0 {
+			return nil, nil
+		}
+		return j.give(total, j.wide.batch.sel), nil
+	}
+	for a.i < len(a.rows) {
+		i := a.i
+		if !a.began {
+			if a.null[i] || a.done[i] || a.met[i] && only && !marks {
+				a.i++
+				continue
+			}
+			pi := 0
+			if !j.chunk {
+				pi = bagPart(a.hash[i])
+			}
+			p := &j.parts[pi]
+			if p.gone { // since the batch was fetched
+				if len(j.from) > 0 {
+					if b, err := flush(); b != nil || err != nil {
+						return b, err
+					}
+				}
+				var row []byte
+				if len(a.raw) > 0 {
+					if row = a.raw[i]; a.met[i] {
+						bagSetMark(row)
+					}
+				} else {
+					row = j.buildRow(a.cols, j.shifted(a.cols, s), s, int(a.rows[i]), j.level)
+				}
+				waits, err := j.wait(p, a.hash[i], row)
+				if err != nil {
+					return nil, err
+				}
+				a.done[i] = waits
+				a.i++
+				continue
+			}
+			if len(p.slots) == 0 {
+				a.i++
+				continue
+			}
+			ref := p.find(a.hash[i], a.keyAt(i))
+			if ref == 0 {
+				a.i++
+				continue
+			}
+			if only {
+				a.met[i] = true
+				if marks {
+					for head := p.rows.row(ref); bagFlags(head)&bagMarked == 0; {
+						bagSetMark(head)
+						if ref = bagHash(head); ref == 0 {
+							break
+						}
+						head = p.rows.row(ref)
+					}
+				}
+				a.i++
+				continue
+			}
+			a.began, a.chain, a.part, j.pinned = true, ref, pi, pi
+		}
+		p := &j.parts[a.part]
+		for a.chain != 0 {
+			if !j.pairs && !marks && a.met[i] {
+				break
+			}
+			row := p.rows.row(a.chain)
+			if !j.fits(row) {
+				b, err := flush()
+				if b != nil || err != nil {
+					return b, err
+				}
+			}
+			if bagLen(row) > cap(j.wide.arena.b) {
+				if err := j.wide.reset(bagLen(row)); err != nil {
+					return nil, err
+				}
+			}
+			a.chain = bagHash(row)
+			if j.add(int32(i), row[:bagLen(row)]) {
+				if a.chain == 0 {
+					a.began, j.pinned = false, -1
+					a.i++
+				}
+				b, err := flush()
+				if b != nil || err != nil {
+					return b, err
+				}
+				if a.chain == 0 {
+					break
+				}
+			}
+		}
+		if a.i == i {
+			a.began, j.pinned = false, -1
+			a.i++
+		}
+	}
+	return flush()
+}
+
+// left gives those rows of the asked batch that are given alone, once all of the held side was seen.
+func (j *bagJoin) left() *bagBatch {
+	a := &j.ask
+	s := 1 - j.side
+	if !j.lone[s] && !j.met[s] {
+		return nil
+	}
+	var sel []int32
+	for i, r := range a.rows {
+		if a.done[i] || a.met[i] != j.met[s] {
+			continue
+		}
+		if j.spec.kind == BagNotIn && a.null[i] && j.count > 0 && j.nullKey(i) {
+			continue
+		}
+		sel = append(sel, r)
+	}
+	if len(sel) == 0 {
+		return nil
+	}
+	return j.alone(a.cols, a.n, s, sel)
+}
+
+// nullKey reports that the key is null, not only without a match.
+func (j *bagJoin) nullKey(i int) bool {
+	if len(j.ask.raw) > 0 {
+		return bagFlags(j.ask.raw[i])&bagNullKey != 0
+	}
+	return j.ask.cols[j.key[1-j.side][0]].state[j.ask.rows[i]] != TypedPresent
+}
+
+// ---- the course
+
+func (j *bagJoin) next() (*bagBatch, error) {
+	if j.m == nil {
+		return nil, nil
+	}
+	for {
+		switch j.state {
+		case 0:
+			if err := j.build(); err != nil {
+				return nil, err
+			}
+			j.state = 1
+			if s := 1 - j.side; j.count == 0 && !j.lone[s] || j.spec.kind == BagNotIn && j.nulls > 0 {
+				j.shut(s)
+				j.state = 5
+			}
+		case 1:
+			ok, err := j.fetch()
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				if j.source == nil {
+					j.shut(1 - j.side)
+				}
+				j.state, j.scanAt = 3, 0
+				continue
+			}
+			j.state = 2
+		case 2:
+			b, err := j.match()
+			if b != nil || err != nil {
+				return b, err
+			}
+			j.state = 1
+			if j.chunk && !j.once { // rows are given when they have seen every chunk
+				if s := 1 - j.side; j.lone[s] || j.met[s] {
+					for i, r := range j.ask.raw {
+						if j.ask.met[i] && bagFlags(r)&bagMarked == 0 {
+							bagSetMark(r)
+							j.source.mark = true
+						}
+					}
+				}
+				continue
+			}
+			if b := j.left(); b != nil {
+				return b, nil
+			}
+		case 3: // held rows with or without a mark
+			b, err := j.marked()
+			if b != nil || err != nil {
+				return b, err
+			}
+			if err := j.passed(); err != nil {
+				return nil, err
+			}
+		case 4:
+			if len(j.tasks) == 0 {
+				j.state = 5
+				continue
+			}
+			if err := j.begin(); err != nil {
+				return nil, err
+			}
+		case 6: // asked rows, after all chunks
+			s := 1 - j.side
+			b, err := j.heldRows(s, j.met[s], &j.hold, j.scan.next)
+			if b != nil || err != nil {
+				return b, err
+			}
+			j.scan.close()
+			j.scan = nil
+			j.endTask()
+		default:
+			j.ask = bagAsk{}
+			return nil, nil
+		}
+	}
+}
+
+// marked gives held rows of the parts in memory.
+func (j *bagJoin) marked() (*bagBatch, error) {
+	s := j.side
+	if !j.lone[s] && !j.met[s] {
+		return nil, nil
+	}
+	for ; j.scanAt < bagParts; j.scanAt++ {
+		p := &j.parts[j.scanAt]
+		if p.gone || p.rows.rows == 0 {
+			continue
+		}
+		if j.scan == nil {
+			j.scan = &bagReader{r: &p.rows}
+		}
+		j.pinned = j.scanAt
+		b, err := j.heldRows(s, j.met[s], &j.hold, j.scan.next)
+		if b != nil || err != nil {
+			return b, err
+		}
+		j.scan, j.pinned = nil, -1
+	}
+	return nil, nil
+}
+
+// passed ends a pass over the asked rows.
+func (j *bagJoin) passed() error {
+	if !j.chunk {
+		total := int64(0)
+		if j.task.run[0] != nil {
+			total = j.task.run[j.side].bytes
+		} else {
+			for i := range j.parts {
+				total += j.parts[i].rows.bytes
+			}
+		}
+		for i := range j.parts {
+			p := &j.parts[i]
+			if !p.gone {
+				j.dropPart(p, true)
+				continue
+			}
+			for _, r := range []*bagRun{&p.rows, &p.wait} { // the last pages too: other parts need the memory
+				if err := r.letGo(false); err != nil {
+					return err
+				}
+			}
+			held, wait := p.rows, p.wait
+			t := bagJoinTask{level: j.level + 1, whole: j.level+1 >= bagMaxLevel || held.bytes > total/4*3}
+			t.run[j.side], t.run[1-j.side] = &held, &wait
+			j.tasks = append(j.tasks, t)
+			p.rows, p.wait = bagRun{}, bagRun{}
+		}
+		j.reset()
+		j.dropBloom()
+		if j.source != nil {
+			j.source.close()
+			j.source = nil
+		}
+		j.endTask()
+		return nil
+	}
+	j.dropPart(&j.parts[0], true)
+	j.parts[0].rows = bagRun{m: j.m, st: &j.st}
+	if !j.once {
+		if ok, err := j.nextChunk(); err != nil || ok {
+			return err
+		}
+		if s := 1 - j.side; j.lone[s] || j.met[s] {
+			j.source.close()
+			j.source = nil
+			j.scan, j.state = &bagReader{r: j.task.run[s], eat: true}, 6
+			return nil
+		}
+	}
+	j.endTask()
+	return nil
+}
+
+func (j *bagJoin) endTask() {
+	if j.rest != nil {
+		j.rest.close()
+		j.rest = nil
+	}
+	if j.source != nil {
+		j.source.close()
+		j.source = nil
+	}
+	for _, r := range j.task.run {
+		if r != nil {
+			r.clear()
+		}
+	}
+	j.task, j.chunk, j.once = bagJoinTask{}, false, false
+	j.state = 4
+}
+
+// begin takes up a part that was let go.
+func (j *bagJoin) begin() error {
+	t := j.tasks[len(j.tasks)-1]
+	j.tasks = j.tasks[:len(j.tasks)-1]
+	j.task, j.level = t, t.level
+	j.st.Levels = max(j.st.Levels, t.level)
+	a, b := t.run[0], t.run[1]
+	if j.spec.kind != BagNotIn {
+		if j.side = 0; b.bytes < a.bytes {
+			j.side = 1
+		}
+	}
+	s := 1 - j.side
+	held, asked := t.run[j.side], t.run[s]
+	if held.rows == 0 && !j.lone[s] && !j.met[s] || asked.rows == 0 && !j.lone[j.side] && !j.met[j.side] {
+		j.endTask()
+		return nil
+	}
+	if j.work.m == nil {
+		if err := j.openWork(); err != nil {
+			return err
+		}
+	}
+	mem := held.bytes + int64(len(held.pages))*int64(j.m.size)/8 + int64(8*bagSlots(held.rows))
+	if t.whole || mem <= j.room() {
+		j.rest = &bagReader{r: held, eat: true}
+		j.chunk, j.once = true, false
+		ok, err := j.nextChunk()
+		if err == nil && !ok { // no rows are held
+			j.source = &bagReader{r: asked, eat: true}
+			j.once, j.state = true, 1
+		}
+		return err
+	}
+	x := &bagReader{r: held, eat: true}
+	j.rest, j.built = x, false
+	for {
+		row, err := x.next()
+		if err != nil {
+			return err
+		}
+		if row == nil {
+			break
+		}
+		bagSetHash(row, j.m.hash(bagKey(row), j.level))
+		if err := j.keep(row); err != nil {
+			return err
+		}
+		if !x.more() {
+			j.roomForScreen()
+		}
+	}
+	x.close()
+	j.rest = nil
+	if err := j.tables(); err != nil {
+		return err
+	}
+	j.source, j.state = &bagReader{r: asked, eat: true}, 1
+	return nil
+}
+
+// room is the memory that a chunk may take: not all, since operators above need some while it is there.
+func (j *bagJoin) room() int64 {
+	return (j.m.avail() - 4*int64(j.m.size)) * 3 / 4 / int64(1+j.m.merges)
+}
+
+// nextChunk holds the next rows of the task, as many as there is memory for, and begins the asked rows anew.
+func (j *bagJoin) nextChunk() (bool, error) {
+	p := &j.parts[0]
+	room := j.room()
+	x := j.rest
+	for x.i < len(x.r.pages) {
+		n := int64(x.r.pages[x.i].n)
+		more := p.rows.held(false) + max(n, int64(j.m.size)) + int64(8*bagSlots(p.rows.rows+int64(x.r.pages[x.i].rows)))
+		if len(p.rows.pages) > 0 && more > room {
+			break
+		}
+		if err := x.r.load(x.i); err != nil {
+			return false, err
+		}
+		q := &x.r.pages[x.i]
+		j.m.hole(q.at, int(q.n))
+		p.rows.pages = append(p.rows.pages, *q)
+		l := &p.rows.pages[len(p.rows.pages)-1]
+		l.disk = false
+		p.rows.rows += int64(q.rows)
+		p.rows.bytes += int64(q.n)
+		*q = bagPage{}
+		x.i++
+	}
+	if len(p.rows.pages) == 0 {
+		return false, nil
+	}
+	for i := range p.rows.pages {
+		for b := p.rows.pages[i].b; len(b) > 0; b = b[bagLen(b):] {
+			bagSetHash(b, j.m.hash(bagKey(b), j.level))
+		}
+	}
+	n := bagSlots(p.rows.rows)
+	if err := j.m.need(int64(8 * n)); err != nil {
+		return false, err
+	}
+	p.slots = make([]uint64, n)
+	bagTable(p)
+	j.st.Chunks++
+	last := x.i >= len(x.r.pages)
+	first := j.source == nil
+	s := 1 - j.side
+	if j.source != nil {
+		j.source.close()
+	}
+	j.source = &bagReader{r: j.task.run[s], eat: first && last}
+	j.once = first && last
+	j.state = 1
+	return true, nil
+}
+
+// openWork readies the columns for rows that come from disk, of either side.
+func (j *bagJoin) openWork() error {
+	fs := append(slices.Clone(j.codec[0].fields), j.codec[1].fields...)
+	if err := j.work.open(j.m, fs); err != nil {
+		return err
+	}
+	cols := make([]tqCol, len(j.all))
+	for i, p := range append(slices.Clone(j.codec[0].places), j.codec[1].places...) {
+		cols[p] = j.work.batch.cols[i]
+	}
+	j.work.batch.cols = cols
+	return nil
+}
+
+// ---- merge join ------------------------------------------------------------------------------
+
+// bagMerge joins inputs that come in the order of their keys. It holds the rows of one key of one side, which may go to disk.
+type bagMerge struct {
+	bagPairs
+	side  int // that is held
+	open  [2]bool
+	state int
+	then  int // the state after bagMergeLeave
+
+	group bagRun // rows with one key
+	gkey  []byte
+	have  bool
+	every bool // all rows of the group have a match
+	scan  *bagReader
+	hold  []byte
+	cur   []byte // the row that is paired now
+	rest  *bagBatch
+	at    int // in rest
+	done  bool
+	last  []byte // the key of the group before
+
+	ask     *bagBatch
+	keyb    []byte
+	ends    []int
+	null    []bool
+	seen    []bool // it has a match
+	prev    []byte // the last key
+	i, j, k int    // rows i to j have the group's key; k is next for cur
+	atRow   []int32
+	marks   [][]byte
+}
+
+const (
+	bagMergeAsk   = iota // take a batch
+	bagMergeRows         // go on in it
+	bagMergePairs        // pairs of rows i to j and the group
+	bagMergeLeave        // what the group gives when it goes
+	bagMergeAlone        // what the batch gives when it goes
+	bagMergeRest         // groups after the last batch
+	bagMergeEnd
+)
+
+func bagMergeJoin(m *bagMem, l, r bagOp, spec bagJoinSpec) (*bagMerge, error) {
+	j := &bagMerge{side: spec.build, open: [2]bool{true, true}}
+	j.st = BagStats{Op: "join " + bagJoinKinds[min(spec.kind, BagNotIn)], How: "merge", Inputs: []*BagStats{l.stats(), r.stats()}}
+	j.in = [2]bagOp{l, r}
+	err := error(nil)
+	if spec.kind == BagNotIn || len(spec.left) == 0 {
+		err = bagErr("notin and joins without keys are hash joins")
+	} else if !bagInOrder(l, spec.left) || !bagInOrder(r, spec.right) {
+		err = bagErr("the inputs of a merge join are not in the order of its keys")
+	} else {
+		err = j.bagPairs.open(m, l, r, spec)
+	}
+	if err != nil {
+		j.close()
+		return nil, err
+	}
+	j.group = bagRun{m: m, st: &j.st}
+	m.ops = append(m.ops, j)
+	m.merges++
+	return j, nil
+}
+
+// bagInOrder reports that an operator gives its rows in the ascending order of these fields.
+func bagInOrder(x bagOp, places []int) bool {
+	o := x.ordered()
+	if len(o) < len(places) {
+		return false
+	}
+	for i, p := range places {
+		if o[i].field != p || o[i].desc {
+			return false
+		}
+	}
+	return true
+}
+
+// ordered: pairs and rows of the asked side come as that side does, but for single rows, which come after the pairs of their batch.
+func (j *bagMerge) ordered() (out []tqOrdered) {
+	s := 1 - j.side
+	if j.pairs && j.lone[s] || j.lone[j.side] || j.met[j.side] {
+		return nil
+	}
+	for i, k := range j.key[s] {
+		at := slices.Index(j.place, k+s*j.nl)
+		if at < 0 {
+			break
+		}
+		out = append(out, tqOrdered{field: at})
+		if j.keyOf[s][i].class == tqClassFloat {
+			break
+		}
+	}
+	return out
+}
+
+func (j *bagMerge) stats() *BagStats { return &j.st }
+
+func (j *bagMerge) shut(s int) {
+	if j.open[s] {
+		j.open[s] = false
+		j.in[s].close()
+	}
+}
+
+func (j *bagMerge) close() {
+	j.shut(0)
+	j.shut(1)
+	if j.m == nil {
+		return
+	}
+	if j.group.m != nil {
+		j.m.merges--
+		j.m.leave(j)
+		j.endScan()
+		j.group.clear()
+	}
+	j.wide.close()
+	j.m, j.state = nil, bagMergeEnd
+}
+
+func (j *bagMerge) endScan() {
+	if j.scan != nil {
+		j.scan.close()
+		j.scan = nil
+	}
+}
+
+func (j *bagMerge) inUse(i int) bool { return j.scan != nil && i == j.scan.i-1 }
+
+func (j *bagMerge) spillable() (n int64) {
+	for i := range j.group.pages {
+		if !j.inUse(i) {
+			n += int64(cap(j.group.pages[i].b))
+		}
+	}
+	return n
+}
+
+func (j *bagMerge) spill() error {
+	if !j.group.out {
+		j.st.Parts++
+	}
+	j.group.out = true
+	for i := range j.group.pages {
+		if j.group.pages[i].b == nil || j.inUse(i) {
+			continue
+		}
+		b, err := j.group.shed(i)
+		if err != nil {
+			return err
+		}
+		j.m.give(b)
+	}
+	return nil
+}
+
+// peek gives the key of the next row of the held side; a row with a null key is passed over unless it is given alone.
+func (j *bagMerge) peek() (key []byte, null, ok bool, err error) {
+	s := j.side
+	for !j.done {
+		if j.rest == nil || j.at >= j.rest.rows() {
+			if err = j.m.ctx.Err(); err == nil {
+				j.rest, err = j.in[s].next()
+			}
+			if err != nil {
+				return nil, false, false, err
+			}
+			if j.at = 0; j.rest == nil {
+				j.done = true
+				j.shut(s)
+			}
+			continue
+		}
+		j.row, null = j.keys(j.rest.cols, s, j.rest.at(j.at), j.row[:0])
+		if !null || j.lone[s] {
+			return j.row, null, true, nil
+		}
+		j.at++
+	}
+	return nil, false, false, nil
+}
+
+// load holds the next group; false: there is none.
+func (j *bagMerge) load() (bool, error) {
+	j.group.clear()
+	j.group.out, j.every, j.have = false, false, false
+	key, null, ok, err := j.peek()
+	if err != nil || !ok {
+		return false, err
+	}
+	if !null {
+		if j.last != nil && bytes.Compare(key, j.last) < 0 {
+			return false, errBagOrder
+		}
+		j.last = append(j.last[:0], key...)
+	}
+	j.gkey = append(j.gkey[:0], key...)
+	for ok && bytes.Equal(key, j.gkey) {
+		row := j.buildRow(j.rest.cols, j.shifted(j.rest.cols, j.side), j.side, j.rest.at(j.at), -1)
+		b, _, err := j.group.room(len(row))
+		if err != nil {
+			return false, err
+		}
+		copy(b, row)
+		j.st.Built++
+		j.at++
+		if key, _, ok, err = j.peek(); err != nil {
+			return false, err
+		}
+	}
+	j.have = true
+	return true, nil
+}
+
+// take gets the next batch of the asked side and its keys.
+func (j *bagMerge) take() (bool, error) {
+	s := 1 - j.side
+	if err := j.m.ctx.Err(); err != nil {
+		return false, err
+	}
+	b, err := j.in[s].next()
+	if err != nil || b == nil {
+		return false, err
+	}
+	j.ask, j.keyb, j.ends, j.null, j.seen, j.i = b, j.keyb[:0], j.ends[:0], j.null[:0], j.seen[:0], 0
+	for i := range b.rows() {
+		at := len(j.keyb)
+		k, null := j.keys(b.cols, s, b.at(i), j.keyb)
+		if !null {
+			if j.prev != nil && bytes.Compare(k[at:], j.prev) < 0 {
+				return false, errBagOrder
+			}
+			j.prev = append(j.prev[:0], k[at:]...)
+		}
+		j.keyb, j.ends, j.null, j.seen = k, append(j.ends, len(k)), append(j.null, null), append(j.seen, false)
+	}
+	return true, nil
+}
+
+func (j *bagMerge) keyAt(i int) []byte {
+	from := 0
+	if i > 0 {
+		from = j.ends[i-1]
+	}
+	return j.keyb[from:j.ends[i]]
+}
+
+// judge turns the pairs so far into a batch, which is given if pairs are.
+func (j *bagMerge) judge() (*bagBatch, error) {
+	if len(j.from) == 0 {
+		return nil, nil
+	}
+	j.atRow = append(j.atRow[:0], j.from...)
+	for i, k := range j.from {
+		j.from[i] = int32(j.ask.at(int(k)))
+	}
+	heldOut := j.lone[j.side] || j.met[j.side]
+	if heldOut {
+		j.marks = append(j.marks[:0], j.held...)
+	}
+	n, err := j.make(j.ask.cols, 1-j.side)
+	if err != nil {
+		return nil, err
+	}
+	for i := range n {
+		if j.wide.batch.sel != nil {
+			i = int(j.wide.batch.sel[i])
+		}
+		if j.seen[j.atRow[i]] = true; heldOut {
+			bagSetMark(j.marks[i])
+			j.scan.mark = true
+		}
+	}
+	total := len(j.from)
+	if j.from = j.from[:0]; !j.pairs || n == 0 {
+		return nil, nil
+	}
+	return j.give(total, j.wide.batch.sel), nil
+}
+
+// pairUp pairs rows i to j with the group until a batch is full, which it gives. At the end scan is nil.
+func (j *bagMerge) pairUp() (*bagBatch, error) {
+	x := j.scan
+	for {
+		if j.cur == nil {
+			if !x.more() { // the page is left: pairs of its rows first
+				if b, err := j.judge(); b != nil || err != nil {
+					return b, err
+				}
+			}
+			b, err := x.next()
+			if err != nil {
+				return nil, err
+			}
+			if b == nil {
+				j.endScan()
+				return nil, nil
+			}
+			j.cur, j.k = b, j.i
+		}
+		for j.k < j.j {
+			if !j.fits(j.cur) {
+				if b, err := j.judge(); b != nil || err != nil {
+					return b, err
+				}
+			}
+			if bagLen(j.cur) > cap(j.wide.arena.b) {
+				if err := j.wide.reset(bagLen(j.cur)); err != nil {
+					return nil, err
+				}
+			}
+			j.k++
+			if j.add(int32(j.k-1), j.cur) {
+				if b, err := j.judge(); b != nil || err != nil {
+					return b, err
+				}
+			}
+		}
+		j.cur = nil
+	}
+}
+
+func (j *bagMerge) next() (*bagBatch, error) {
+	if j.m == nil {
+		return nil, nil
+	}
+	s := 1 - j.side
+	for {
+		switch j.state {
+		case bagMergeAsk:
+			ok, err := j.take()
+			if err != nil {
+				return nil, err
+			}
+			if j.state = bagMergeRows; !ok {
+				j.shut(s)
+				j.ask = nil
+				if !j.lone[j.side] && !j.have || !j.lone[j.side] && !j.met[j.side] {
+					j.state = bagMergeEnd
+				} else if j.state, j.then = bagMergeRest, bagMergeRest; j.have {
+					j.state = bagMergeLeave
+				}
+			}
+		case bagMergeRows:
+			for j.i < len(j.ends) && j.null[j.i] {
+				j.i++
+			}
+			if j.i >= len(j.ends) {
+				j.state = bagMergeAlone
+				continue
+			}
+			if !j.have {
+				ok, err := j.load()
+				if err != nil {
+					return nil, err
+				}
+				if !ok {
+					j.i = len(j.ends)
+				}
+				continue
+			}
+			key := j.keyAt(j.i)
+			if c := bytes.Compare(j.gkey, key); c < 0 {
+				j.state, j.then = bagMergeLeave, bagMergeRows
+				continue
+			} else if c > 0 {
+				j.i++
+				continue
+			}
+			for j.j = j.i + 1; j.j < len(j.ends) && !j.null[j.j] && bytes.Equal(j.keyAt(j.j), key); {
+				j.j++
+			}
+			if j.spec.on == nil {
+				j.every = true
+				if !j.pairs {
+					for ; j.i < j.j; j.i++ {
+						j.seen[j.i] = true
+					}
+					continue
+				}
+			}
+			j.scan, j.cur, j.state = &bagReader{r: &j.group}, nil, bagMergePairs
+		case bagMergePairs:
+			b, err := j.pairUp()
+			if b != nil || err != nil {
+				return b, err
+			}
+			j.i, j.state = j.j, bagMergeRows
+		case bagMergeLeave:
+			if j.met[j.side] || j.lone[j.side] && !j.every {
+				if j.scan == nil {
+					j.scan = &bagReader{r: &j.group}
+				}
+				b, err := j.heldRows(j.side, j.met[j.side], &j.hold, func() ([]byte, error) {
+					b, err := j.scan.next()
+					if b != nil && j.every {
+						bagSetMark(b)
+					}
+					return b, err
+				})
+				if b != nil || err != nil {
+					return b, err
+				}
+				j.endScan()
+			}
+			j.have, j.state = false, j.then
+		case bagMergeAlone:
+			if j.state = bagMergeAsk; j.done && !j.have && !j.lone[s] {
+				j.state = bagMergeEnd // nothing matches any more
+			}
+			if j.lone[s] || j.met[s] {
+				var sel []int32
+				for i, m := range j.seen {
+					if m == j.met[s] {
+						sel = append(sel, int32(j.ask.at(i)))
+					}
+				}
+				if len(sel) > 0 {
+					return j.alone(j.ask.cols, j.ask.n, s, sel), nil
+				}
+			}
+		case bagMergeRest:
+			ok, err := j.load()
+			if err != nil {
+				return nil, err
+			}
+			if j.state = bagMergeLeave; !ok {
+				j.state = bagMergeEnd
+			}
+		default:
+			return nil, nil
+		}
+	}
+}
+
+// ---- groups --------------------------------------------------------------------------------------
+
+// bagAggSpec is one aggregate: count (of rows if field is -1), sum, min, max or avg of a field, of each value once if distinct.
+type bagAggSpec struct {
+	op       string
+	field    int
+	distinct bool
+	name     string
+}
+
+// How an aggregate keeps its state.
+const (
+	bagCount   = iota // u64 n
+	bagSumInt         // u64 n | 192 bits, little-endian
+	bagSumReal        // u64 n | u8 how many parts, or bagReal* | 7 bytes | 3 floats, or a blob
+	bagLeast          // u64 n | a value: 16 bytes, or 8, or a blob
+)
+
+const (
+	bagRealWide = 4 // parts: the sum is a tqFloatSum in a blob
+	bagWideLen  = 67*8 + 8
+	bagRefLen   = 16 // of a blob: u64 place | u32 length | u32 room
+)
+
+// bagAgg is an aggregate with its place in a state.
+type bagAgg struct {
+	bagAggSpec
+	kind  int
+	max   bool
+	class uint8
+	at    int // in the state
+	typ   TypedType
+	scale uint8 // of its field
+	wide  bool  // it has blobs
+}
+
+// bagAggsOf checks aggregates and lays out their states.
+func bagAggsOf(fs []tqField, specs []bagAggSpec) (out []bagAgg, size int, err error) {
+	for _, s := range specs {
+		a := bagAgg{bagAggSpec: s, at: size}
+		var t TypedType
+		if s.field >= len(fs) || s.field < 0 && s.op != "count" {
+			return nil, 0, bagErr("%s needs a field", s.op)
+		}
+		if s.field >= 0 {
+			a.class, t = fs[s.field].class, fs[s.field].Type
+			a.scale = t.Scale
+			if a.class == tqClassVector && (s.op != "count" || s.distinct) {
+				return nil, 0, bagErr("field %q is %s: it can only be counted", fs[s.field].Name, t)
+			}
+		} else if s.distinct {
+			return nil, 0, bagErr("count of distinct rows needs a field")
+		}
+		switch s.op {
+		case "count":
+			a.typ, size = TypedType{Kind: TypedInt64}, size+8
+		case "sum", "avg":
+			if a.class == tqClassBytes || t.Kind == TypedTimestamp || t.Kind == TypedBool {
+				return nil, 0, bagErr("field %q is %s: no %s", fs[s.field].Name, t, s.op)
+			}
+			if a.kind, size = bagSumInt, size+32; a.class == tqClassFloat {
+				a.kind, a.wide, size = bagSumReal, true, size+8
+			}
+			a.typ = TypedType{Kind: TypedFloat64}
+			if s.op == "sum" && a.kind == bagSumInt {
+				a.typ = TypedType{Kind: TypedDecimal, Precision: 38, Scale: t.Scale}
+			}
+		case "min", "max":
+			a.kind, a.max, a.typ, size = bagLeast, s.op == "max", t, size+24
+			a.wide = a.class == tqClassBytes
+			a.distinct = false // the same
+		default:
+			return nil, 0, bagErr("unknown aggregate %q", s.op)
+		}
+		out = append(out, a)
+	}
+	return out, size, nil
+}
+
+// bagTablePart is a part of the groups: rows of head, key and state, and among them blobs (bagNullKey in their flags).
+type bagTablePart struct {
+	rows   bagRun
+	slots  []uint64 // as in bagJoinPart
+	groups int64
+	out    bagRun // groups that were let go
+}
+
+// bagGroups is groups with their states.
+type bagGroups struct {
+	m      *bagMem
+	st     *BagStats
+	aggs   []bagAgg
+	size   int // of a state
+	level  int
+	parts  [bagParts]bagTablePart
+	pinned int
+}
+
+func bagGroupsOf(m *bagMem, st *BagStats, aggs []bagAgg, size, level int) *bagGroups {
+	t := &bagGroups{m: m, st: st, aggs: aggs, size: size, level: level, pinned: -1}
+	for i := range t.parts {
+		t.parts[i].rows, t.parts[i].out = bagRun{m: m, st: st}, bagRun{m: m, st: st}
+	}
+	m.ops = append(m.ops, t)
+	return t
+}
+
+func (t *bagGroups) close() {
+	t.m.leave(t)
+	for i := range t.parts {
+		p := &t.parts[i]
+		t.empty(p)
+		p.out.clear()
+	}
+}
+
+func (t *bagGroups) empty(p *bagTablePart) {
+	p.rows.clear()
+	t.m.charge(-int64(8 * len(p.slots)))
+	p.slots, p.groups = nil, 0
+}
+
+func (t *bagGroups) victim() (best int, most int64) {
+	best = -1
+	for i := range t.parts {
+		if p := &t.parts[i]; i != t.pinned && p.groups > 0 { // one without has just been given room for the first
+			if n := p.rows.held(false) + int64(8*len(p.slots)); n > most {
+				best, most = i, n
+			}
+		}
+	}
+	return
+}
+
+func (t *bagGroups) spillable() int64 {
+	_, n := t.victim()
+	return n
+}
+
+// spill writes the groups of the largest part with their states, each with its blobs behind it, and forgets them.
+func (t *bagGroups) spill() error {
+	if i, _ := t.victim(); i >= 0 {
+		return t.letGo(&t.parts[i])
+	}
+	return nil
+}
+
+func (t *bagGroups) letGo(p *bagTablePart) error {
+	if p.out.rows == 0 {
+		t.st.Parts++
+	}
+	w := bagWriter{r: &p.out}
+	for i := range p.rows.pages {
+		for b := p.rows.pages[i].b; len(b) > 0; b = b[bagLen(b):] {
+			if bagFlags(b)&bagNullKey != 0 {
+				continue
+			}
+			row := b[:bagLen(b)]
+			n := len(row)
+			for k := range t.aggs {
+				if a := &t.aggs[k]; a.wide {
+					n += len(t.blob(p, a, t.state(row)))
+				}
+			}
+			to, err := w.room(n)
+			if err != nil {
+				return err
+			}
+			copy(to, row)
+			binary.LittleEndian.PutUint32(to[8:], uint32(n))
+			at := len(row)
+			for k := range t.aggs {
+				if a := &t.aggs[k]; a.wide {
+					at += copy(to[at:], t.blob(p, a, t.state(row)))
+				}
+			}
+		}
+	}
+	if err := w.end(); err != nil {
+		return err
+	}
+	t.empty(p)
+	return nil
+}
+
+// state is the part of a row behind its key.
+func (t *bagGroups) state(row []byte) []byte {
+	k := bagHead + int(bagFlags(row)&bagKeyMask)
+	return row[k : k+t.size]
+}
+
+// blob gives the bytes that an aggregate's state has elsewhere: nil if it has none.
+func (t *bagGroups) blob(p *bagTablePart, a *bagAgg, state []byte) []byte {
+	s := state[a.at:]
+	if a.kind == bagSumReal {
+		if s[8] != bagRealWide {
+			return nil
+		}
+		s = s[8:]
+	} else if binary.LittleEndian.Uint64(s) == 0 {
+		return nil
+	}
+	ref, n := binary.LittleEndian.Uint64(s[8:]), binary.LittleEndian.Uint32(s[16:])
+	if ref == 0 {
+		return nil
+	}
+	return p.rows.row(ref)[bagHead : bagHead+int(n)]
+}
+
+// putBlob sets it; reserve made the room.
+func (t *bagGroups) putBlob(p *bagTablePart, ref []byte, x []byte) []byte {
+	if at, room := binary.LittleEndian.Uint64(ref), binary.LittleEndian.Uint32(ref[12:]); at != 0 && len(x) <= int(room) {
+		b := p.rows.row(at)[bagHead:][:room]
+		binary.LittleEndian.PutUint32(ref[8:], uint32(copy(b, x)))
+		return b
+	}
+	b, at, err := p.rows.room(bagHead + len(x))
+	if err != nil {
+		panic(err) // reserved
+	}
+	p.rows.rows--
+	bagPutHead(b, 0, 0, bagNullKey)
+	copy(b[bagHead:], x)
+	binary.LittleEndian.PutUint64(ref, at)
+	binary.LittleEndian.PutUint32(ref[8:], uint32(len(x)))
+	binary.LittleEndian.PutUint32(ref[12:], uint32(len(x)))
+	return b[bagHead:]
+}
+
+// reserve makes sure that n bytes of rows and one more group fit into part i without asking for memory.
+func (t *bagGroups) reserve(i, n int) error {
+	p := &t.parts[i]
+	for {
+		if 3*(p.groups+1) > 2*int64(len(p.slots)) {
+			slots := max(64, 2*len(p.slots))
+			if err := t.m.need(int64(8 * slots)); err != nil {
+				return err
+			}
+			if 3*(p.groups+1) <= 2*int64(slots) && slots > len(p.slots) {
+				t.m.charge(-int64(8 * len(p.slots)))
+				p.slots = make([]uint64, slots)
+				t.rehash(p)
+			} else {
+				t.m.charge(-int64(8 * slots))
+			}
+			continue
+		}
+		if l := len(p.rows.pages) - 1; l >= 0 && cap(p.rows.pages[l].b)-len(p.rows.pages[l].b) >= n {
+			return nil
+		}
+		page, err := t.m.page(n)
+		if err != nil {
+			return err
+		}
+		t.m.charge(bagPageMeta)
+		p.rows.pages = append(p.rows.pages, bagPage{b: page})
+	}
+}
+
+func (t *bagGroups) rehash(p *bagTablePart) {
+	mask := uint64(len(p.slots) - 1)
+	for i := range p.rows.pages {
+		b := p.rows.pages[i].b
+		for off := 0; off < len(b); off += bagLen(b[off:]) {
+			if bagFlags(b[off:])&bagNullKey != 0 {
+				continue
+			}
+			h := bagHash(b[off:])
+			at := h & mask
+			for p.slots[at] != 0 {
+				at = (at + 1) & mask
+			}
+			p.slots[at] = h>>32<<48 | uint64(i+1)<<16 | uint64(off)
+		}
+	}
+}
+
+// find gives the state of a group, made if it is new. more is what its blobs may need. It is valid until the next call.
+func (t *bagGroups) find(key []byte, more int) (p *bagTablePart, state []byte, fresh bool, err error) {
+	h := t.m.hash(key, t.level)
+	i := bagPart(h)
+	p = &t.parts[i]
+	n := bagHead + len(key) + t.size
+	if err := t.reserve(i, n+more); err != nil {
+		return nil, nil, false, err
+	}
+	mask, tag := uint64(len(p.slots)-1), h>>32<<48
+	for at := h & mask; ; at = (at + 1) & mask {
+		x := p.slots[at]
+		if x == 0 {
+			b, ref, err := p.rows.room(n)
+			if err != nil {
+				return nil, nil, false, err
+			}
+			bagPutHead(b, h, len(key), 0)
+			copy(b[bagHead:], key)
+			state = b[bagHead+len(key):]
+			clear(state)
+			p.slots[at] = tag | ref
+			p.groups++
+			t.st.Built++
+			return p, state, true, nil
+		}
+		if x&^(1<<48-1) == tag {
+			if row := p.rows.row(x & (1<<48 - 1)); bytes.Equal(bagKey(row), key) {
+				return p, t.state(row), false, nil
+			}
+		}
+	}
+}
+
+// ---- states
+
+func bagAdd192(s []byte, lo, mid, hi uint64) {
+	a, c := bits.Add64(binary.LittleEndian.Uint64(s), lo, 0)
+	b, c := bits.Add64(binary.LittleEndian.Uint64(s[8:]), mid, c)
+	binary.LittleEndian.PutUint64(s, a)
+	binary.LittleEndian.PutUint64(s[8:], b)
+	binary.LittleEndian.PutUint64(s[16:], binary.LittleEndian.Uint64(s[16:])+hi+c)
+}
+
+// room says how many bytes of blobs a row may add to a state.
+func (a *bagAgg) room(cols []tqCol, r int) int {
+	if !a.wide || cols[a.field].state[r] != TypedPresent {
+		return 0
+	}
+	if a.kind == bagSumReal {
+		return bagHead + bagWideLen
+	}
+	return bagHead + len(cols[a.field].b[r])
+}
+
+// add counts row r of cols into a state.
+func (t *bagGroups) add(p *bagTablePart, a *bagAgg, state []byte, cols []tqCol, r int) {
+	s := state[a.at:]
+	if a.field >= 0 && cols[a.field].state[r] != TypedPresent {
+		return
+	}
+	n := binary.LittleEndian.Uint64(s)
+	binary.LittleEndian.PutUint64(s, n+1)
+	switch a.kind {
+	case bagSumInt:
+		x := cols[a.field].n[r]
+		bagAdd192(s[8:], x.lo, uint64(x.hi), uint64(x.hi>>63))
+	case bagSumReal:
+		t.addReal(p, s[8:], cols[a.field].f[r])
+	case bagLeast:
+		c := &cols[a.field]
+		switch a.class {
+		case tqClassInt:
+			x := c.n[r]
+			y := typedI128{int64(binary.LittleEndian.Uint64(s[16:])), binary.LittleEndian.Uint64(s[8:])}
+			if d := x.cmp(y); n == 0 || d < 0 && !a.max || d > 0 && a.max {
+				binary.LittleEndian.PutUint64(s[8:], x.lo)
+				binary.LittleEndian.PutUint64(s[16:], uint64(x.hi))
+			}
+		case tqClassFloat:
+			x, y := TypedValue{State: TypedPresent, F: c.f[r]}, TypedValue{State: TypedPresent, F: math.Float64frombits(binary.LittleEndian.Uint64(s[8:]))}
+			if d := tqCompare(tqClassFloat, &x, &y); n == 0 || d < 0 && !a.max || d > 0 && a.max {
+				binary.LittleEndian.PutUint64(s[8:], math.Float64bits(x.F))
+			}
+		default:
+			t.least(p, a, s, n, c.b[r])
+		}
+	}
+}
+
+func (t *bagGroups) least(p *bagTablePart, a *bagAgg, s []byte, n uint64, x []byte) {
+	if n > 0 {
+		at := binary.LittleEndian.Uint64(s[8:])
+		old := p.rows.row(at)[bagHead:][:binary.LittleEndian.Uint32(s[16:])]
+		if d := bytes.Compare(x, old); d == 0 || d > 0 != a.max {
+			return
+		}
+	}
+	t.putBlob(p, s[8:], x)
+}
+
+// addReal adds x to an exact sum: up to three floats that do not overlap (Shewchuk, 1997), and when that is not enough all digits.
+func (t *bagGroups) addReal(p *bagTablePart, s []byte, x float64) {
+	n := int(s[0])
+	if n == bagRealWide {
+		w := bagReadWide(p.rows.row(binary.LittleEndian.Uint64(s[8:]))[bagHead:])
+		w.add(x)
+		t.putWide(p, s, &w)
+		return
+	}
+	var parts [4]float64
+	y, k := x, 0
+	ok := math.Abs(x) < 0x1p1000
+	for i := 0; i < n && ok; i++ {
+		z := math.Float64frombits(binary.LittleEndian.Uint64(s[8+8*i:]))
+		if math.Abs(y) < math.Abs(z) {
+			y, z = z, y
+		}
+		sum := y + z
+		if rest := z - (sum - y); rest != 0 {
+			parts[k] = rest
+			k++
+		}
+		y = sum
+		ok = math.Abs(y) < 0x1p1000
+	}
+	if y != 0 && ok {
+		parts[k] = y
+		k++
+	}
+	if ok && k <= 3 {
+		s[0] = byte(k)
+		for i, z := range parts[:k] {
+			binary.LittleEndian.PutUint64(s[8+8*i:], math.Float64bits(z))
+		}
+		return
+	}
+	w := bagSmallSum(s)
+	w.add(x)
+	clear(s[8:32])
+	t.putWide(p, s, &w)
+}
+
+// bagSmallSum is the sum of a state that has no blob.
+func bagSmallSum(s []byte) (w tqFloatSum) {
+	for i := range int(s[0]) {
+		w.add(math.Float64frombits(binary.LittleEndian.Uint64(s[8+8*i:])))
+	}
+	return w
+}
+
+func bagReadWide(b []byte) (w tqFloatSum) {
+	for i := range w.digit {
+		w.digit[i] = int64(binary.LittleEndian.Uint64(b[8*i:]))
+	}
+	x := b[8*len(w.digit):]
+	w.pos, w.neg, w.nan = x[0]&1 != 0, x[0]&2 != 0, x[0]&4 != 0
+	return w
+}
+
+// putWide keeps a sum with its carries done.
+func (t *bagGroups) putWide(p *bagTablePart, s []byte, w *tqFloatSum) {
+	var b [bagWideLen]byte
+	c, last := int64(0), len(w.digit)-1
+	for i, d := range w.digit {
+		if d += c; i < last {
+			c = d >> 32
+			d &= 1<<32 - 1
+		}
+		binary.LittleEndian.PutUint64(b[8*i:], uint64(d))
+	}
+	b[8*len(w.digit)] = byte(b2i(w.pos) | b2i(w.neg)<<1 | b2i(w.nan)<<2)
+	t.putBlob(p, s[8:], b[:])
+	s[0] = bagRealWide
+}
+
+// merge adds a state that was let go, with its blobs in the order of the aggregates, to another of the same group.
+func (t *bagGroups) merge(p *bagTablePart, state, from, blobs []byte) {
+	for k := range t.aggs {
+		a := &t.aggs[k]
+		s, f := state[a.at:], from[a.at:]
+		n, m := binary.LittleEndian.Uint64(s), binary.LittleEndian.Uint64(f)
+		binary.LittleEndian.PutUint64(s, n+m)
+		if m == 0 {
+			continue
+		}
+		switch a.kind {
+		case bagSumInt:
+			bagAdd192(s[8:], binary.LittleEndian.Uint64(f[8:]), binary.LittleEndian.Uint64(f[16:]), binary.LittleEndian.Uint64(f[24:]))
+		case bagSumReal:
+			if f[8] != bagRealWide {
+				for i := range int(f[8]) {
+					t.addReal(p, s[8:], math.Float64frombits(binary.LittleEndian.Uint64(f[16+8*i:])))
+				}
+				continue
+			}
+			w := bagReadWide(blobs)
+			blobs = blobs[bagWideLen:]
+			var own tqFloatSum
+			if s[8] == bagRealWide {
+				own = bagReadWide(p.rows.row(binary.LittleEndian.Uint64(s[16:]))[bagHead:])
+			} else {
+				own = bagSmallSum(s[8:])
+				clear(s[16:40])
+			}
+			for i := range w.digit {
+				w.digit[i] += own.digit[i]
+			}
+			w.pos, w.neg, w.nan = w.pos || own.pos, w.neg || own.neg, w.nan || own.nan
+			t.putWide(p, s[8:], &w)
+		case bagLeast:
+			switch a.class {
+			case tqClassInt:
+				x := typedI128{int64(binary.LittleEndian.Uint64(f[16:])), binary.LittleEndian.Uint64(f[8:])}
+				if d := x.cmp(typedI128{int64(binary.LittleEndian.Uint64(s[16:])), binary.LittleEndian.Uint64(s[8:])}); n == 0 || d < 0 && !a.max || d > 0 && a.max {
+					copy(s[8:24], f[8:24])
+				}
+			case tqClassFloat:
+				x, y := TypedValue{State: TypedPresent, F: math.Float64frombits(binary.LittleEndian.Uint64(f[8:]))}, TypedValue{State: TypedPresent, F: math.Float64frombits(binary.LittleEndian.Uint64(s[8:]))}
+				if d := tqCompare(tqClassFloat, &x, &y); n == 0 || d < 0 && !a.max || d > 0 && a.max {
+					copy(s[8:16], f[8:16])
+				}
+			default:
+				l := binary.LittleEndian.Uint32(f[16:])
+				t.least(p, a, s, n, blobs[:l])
+				blobs = blobs[l:]
+			}
+		}
+	}
+}
+
+// result puts the value of an aggregate into row r of c.
+func (t *bagGroups) result(p *bagTablePart, a *bagAgg, state []byte, c *tqCol, r int, arena *bagArena) error {
+	s := state[a.at:]
+	n := binary.LittleEndian.Uint64(s)
+	if a.op == "count" {
+		c.state[r], c.n[r] = TypedPresent, typedI128{0, n}
+		return nil
+	}
+	if c.state[r] = TypedNull; n == 0 {
+		return nil
+	}
+	c.state[r] = TypedPresent
+	switch a.kind {
+	case bagSumInt:
+		x := typedI128{int64(binary.LittleEndian.Uint64(s[16:])), binary.LittleEndian.Uint64(s[8:])}
+		fits := int64(binary.LittleEndian.Uint64(s[24:])) == x.hi>>63
+		if a.op == "sum" {
+			if !fits || a.typ.holds(&TypedValue{State: TypedPresent, Num: x}) != nil {
+				return errBagOverflow
+			}
+			c.n[r] = x
+			return nil
+		}
+		v := tqBig(x)
+		if !fits {
+			v = new(big.Int).Lsh(big.NewInt(int64(binary.LittleEndian.Uint64(s[24:]))), 64)
+			v.Add(v, new(big.Int).SetUint64(uint64(x.hi)))
+			v.Add(v.Lsh(v, 64), new(big.Int).SetUint64(x.lo))
+		}
+		c.f[r] = bagMean(v, n, int(a.scale))
+	case bagSumReal:
+		x := 0.0
+		switch parts := s[8]; {
+		case parts == bagRealWide:
+			w := bagReadWide(t.blob(p, a, state))
+			x = w.value()
+		case parts == 3:
+			w := bagSmallSum(s[8:])
+			x = w.value()
+		default: // one addition rounds once
+			for i := range int(parts) {
+				x += math.Float64frombits(binary.LittleEndian.Uint64(s[16+8*i:]))
+			}
+		}
+		if a.op == "avg" {
+			x /= float64(n)
+		}
+		c.f[r] = x
+	case bagLeast:
+		switch a.class {
+		case tqClassInt:
+			c.n[r] = typedI128{int64(binary.LittleEndian.Uint64(s[16:])), binary.LittleEndian.Uint64(s[8:])}
+		case tqClassFloat:
+			c.f[r] = math.Float64frombits(binary.LittleEndian.Uint64(s[8:]))
+		default:
+			c.b[r] = arena.put(t.blob(p, a, state))
+		}
+	}
+	return nil
+}
+
+// bagMean is the float next to sum / (n * 10^scale).
+func bagMean(sum *big.Int, n uint64, scale int) float64 {
+	d := new(big.Int).Mul(new(big.Int).SetUint64(n), tqBig(typedPow10[scale]))
+	if sum.BitLen() <= 53 && d.BitLen() <= 53 {
+		return float64(sum.Int64()) / float64(d.Int64())
+	}
+	x, _ := new(big.Rat).SetFrac(sum, d).Float64()
+	return x
+}
+
+// ---- giving groups
+
+// bagDrain gives the groups of a table, each once with its whole state, and empties it.
+type bagDrain struct {
+	t    *bagGroups
+	i    int // a part
+	in   bool
+	page int
+	off  int
+	sub  *bagDrain
+}
+
+func (d *bagDrain) close() {
+	if d.sub != nil {
+		d.sub.close()
+		d.sub = nil
+	}
+	d.t.close()
+}
+
+// next gives a group; row is nil at the end. It is valid until the next call.
+func (d *bagDrain) next() (t *bagGroups, p *bagTablePart, row []byte, err error) {
+	t = d.t
+	for {
+		if d.sub != nil {
+			if t, p, row, err := d.sub.next(); row != nil || err != nil {
+				return t, p, row, err
+			}
+			d.sub.close()
+			d.sub = nil
+			d.i++
+		}
+		if d.i >= bagParts {
+			t.pinned = -1
+			return nil, nil, nil, nil
+		}
+		p = &t.parts[d.i]
+		if !d.in && p.out.rows > 0 {
+			if err := d.again(p); err != nil {
+				return nil, nil, nil, err
+			}
+			continue
+		}
+		if !d.in {
+			d.in, d.page, d.off, t.pinned = true, 0, 0, d.i
+		}
+		for d.page < len(p.rows.pages) {
+			b := p.rows.pages[d.page].b[d.off:]
+			if len(b) == 0 {
+				d.page, d.off = d.page+1, 0
+				continue
+			}
+			d.off += bagLen(b)
+			if bagFlags(b)&bagNullKey == 0 {
+				return t, p, b[:bagLen(b)], nil
+			}
+		}
+		t.empty(p)
+		d.in, t.pinned = false, -1
+		d.i++
+	}
+}
+
+// again makes a table of a part that was let go: states of one group come together in it.
+func (d *bagDrain) again(p *bagTablePart) error {
+	t := d.t
+	if t.level > 4*bagMaxLevel {
+		return errBagMemory
+	}
+	if err := t.letGo(p); err != nil {
+		return err
+	}
+	u := bagGroupsOf(t.m, t.st, t.aggs, t.size, t.level+1)
+	d.sub = &bagDrain{t: u}
+	t.st.Levels = max(t.st.Levels, u.level)
+	x := &bagReader{r: &p.out, eat: true}
+	defer x.close()
+	for {
+		row, err := x.next()
+		if err != nil {
+			return err
+		}
+		if row == nil {
+			break
+		}
+		key := bagKey(row)
+		at := bagHead + len(key) + t.size
+		more := len(row) - at
+		for k := range t.aggs { // sums of a few floats may become long ones together
+			if t.aggs[k].kind == bagSumReal {
+				more += bagHead + bagWideLen
+			} else if t.aggs[k].wide {
+				more += bagHead
+			}
+		}
+		q, state, _, err := u.find(key, more)
+		if err != nil {
+			return err
+		}
+		u.merge(q, state, row[at-t.size:at], row[at:])
+	}
+	p.out.clear()
+	return nil
+}
+
+// bagGroup is the operator: hashed, or of an input in the order of its keys.
+type bagGroup struct {
+	m      *bagMem
+	in     bagOp
+	keys   []int
+	keyOf  []tqField
+	aggs   []bagAgg
+	fs     []tqField
+	size   int
+	stream bool
+	open   bool
+	st     BagStats
+	out    bagOut
+	t      *bagGroups
+	once   []*bagGroups // values that were counted, by field
+	onceOf []int
+	drain  *bagDrain
+	wait   struct {
+		t   *bagGroups
+		p   *bagTablePart
+		row []byte
+	}
+	state   int // 0 read, 1 give, 2 end
+	key     []byte
+	last    []byte // the key of the last group, in a stream
+	begun   bool
+	b       *bagBatch
+	i       int
+	page    int // in a stream: the groups that are given
+	off     int
+	stateAt uint64
+}
+
+// bagGroupBy groups the rows of in by keys; its fields are the keys and then the aggregates. Without aggregates it gives distinct keys.
+func bagGroupBy(m *bagMem, in bagOp, keys []int, specs []bagAggSpec, hashed bool) (*bagGroup, error) {
+	g := &bagGroup{m: m, in: in, keys: keys, open: true}
+	g.st = BagStats{Op: "group", How: "hash", Inputs: []*BagStats{in.stats()}}
+	if len(specs) == 0 {
+		g.st.Op = "distinct"
+	}
+	err := g.ready(specs, hashed)
+	if err != nil {
+		g.close()
+		return nil, err
+	}
+	return g, nil
+}
+
+func (g *bagGroup) ready(specs []bagAggSpec, hashed bool) (err error) {
+	fs := g.in.fields()
+	for _, k := range g.keys {
+		if k < 0 || k >= len(fs) {
+			return bagErr("a key of a group is not a field")
+		}
+		if fs[k].class == tqClassVector {
+			return bagErr("field %q is %s: it is no key of a group", fs[k].Name, fs[k].Type)
+		}
+	}
+	g.keyOf = bagFields(fs, g.keys)
+	if g.aggs, g.size, err = bagAggsOf(fs, specs); err != nil {
+		return err
+	}
+	g.fs = slices.Clone(g.keyOf)
+	for _, a := range g.aggs {
+		f := tqField{Name: a.name, Type: a.typ}
+		if f.Name == "" {
+			if f.Name = a.op; a.field >= 0 {
+				f.Name += "_" + fs[a.field].Name
+			}
+		}
+		f.seal()
+		g.fs = append(g.fs, f)
+		if a.distinct && !slices.Contains(g.onceOf, a.field) {
+			g.onceOf = append(g.onceOf, a.field)
+		}
+	}
+	g.stream = !hashed && len(g.keys) > 0 && len(g.onceOf) == 0 && bagGrouped(g.in, g.keys)
+	if err := g.out.open(g.m, g.fs); err != nil {
+		return err
+	}
+	g.t = bagGroupsOf(g.m, &g.st, g.aggs, g.size, 0)
+	if g.stream { // it holds one batch of groups
+		g.st.How = "stream"
+		g.m.leave(g.t)
+	}
+	for range g.onceOf {
+		g.once = append(g.once, bagGroupsOf(g.m, &g.st, nil, 0, 0))
+	}
+	return nil
+}
+
+// bagGrouped reports that rows with equal values of these fields come one after the other.
+func bagGrouped(x bagOp, places []int) bool {
+	o := x.ordered()
+	if len(o) < len(places) {
+		return false
+	}
+	for _, y := range o[:len(places)] {
+		if !slices.Contains(places, y.field) {
+			return false
+		}
+	}
+	return true
+}
+
+func (g *bagGroup) fields() []tqField { return g.fs }
+func (g *bagGroup) stats() *BagStats  { return &g.st }
+
+func (g *bagGroup) ordered() (out []tqOrdered) {
+	if !g.stream {
+		return nil
+	}
+	for _, o := range g.in.ordered() {
+		i := slices.Index(g.keys, o.field)
+		if i < 0 {
+			break
+		}
+		out = append(out, tqOrdered{i, o.desc})
+	}
+	return out
+}
+
+func (g *bagGroup) shut() {
+	if g.open {
+		g.open = false
+		g.in.close()
+	}
+}
+
+func (g *bagGroup) close() {
+	g.shut()
+	if g.drain != nil {
+		g.drain.close()
+	} else if g.t != nil {
+		g.t.close()
+	}
+	for _, t := range g.once {
+		t.close()
+	}
+	g.out.close()
+	g.t, g.once, g.drain, g.state = nil, nil, nil, 2
+}
+
+func (g *bagGroup) next() (*bagBatch, error) {
+	if g.stream {
+		return g.nextStream()
+	}
+	if g.state == 0 {
+		if err := g.read(); err != nil {
+			return nil, err
+		}
+		g.state, g.drain = 1, &bagDrain{t: g.t}
+	}
+	if g.state == 2 {
+		return nil, nil
+	}
+	return g.give(func() (t *bagGroups, p *bagTablePart, row []byte, err error) {
+		if g.wait.row != nil {
+			t, p, row, g.wait.row = g.wait.t, g.wait.p, g.wait.row, nil
+			return
+		}
+		return g.drain.next()
+	}, func(t *bagGroups, p *bagTablePart, row []byte) { g.wait.t, g.wait.p, g.wait.row = t, p, row })
+}
+
+// keyBytes is the key of a row.
+func (g *bagGroup) keyBytes(b *bagBatch, r int) []byte {
+	k := g.key[:0]
+	for i, p := range g.keys {
+		k = bagAppendKey(k, &g.keyOf[i], &b.cols[p], r)
+	}
+	g.key = k
+	return k
+}
+
+func (g *bagGroup) read() error {
+	if len(g.keys) == 0 && len(g.aggs) > 0 { // one group, also of nothing
+		if _, _, _, err := g.t.find(nil, 0); err != nil {
+			return err
+		}
+	}
+	fs := g.in.fields()
+	for {
+		if err := g.m.ctx.Err(); err != nil {
+			return err
+		}
+		b, err := g.in.next()
+		if err != nil {
+			return err
+		}
+		if b == nil {
+			break
+		}
+		for i := range b.rows() {
+			r := b.at(i)
+			key := g.keyBytes(b, r)
+			more := 0
+			for k := range g.aggs {
+				if !g.aggs[k].distinct {
+					more += g.aggs[k].room(b.cols, r)
+				}
+			}
+			p, state, _, err := g.t.find(key, more)
+			if err != nil {
+				return err
+			}
+			for k := range g.aggs {
+				if !g.aggs[k].distinct {
+					g.t.add(p, &g.aggs[k], state, b.cols, r)
+				}
+			}
+			for k, f := range g.onceOf {
+				if b.cols[f].state[r] != TypedPresent {
+					continue
+				}
+				g.key = bagAppendKey(key[:len(key):cap(key)], &fs[f], &b.cols[f], r)
+				if _, _, _, err := g.once[k].find(g.key, 0); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	g.shut()
+	for k, f := range g.onceOf {
+		if err := g.countOnce(k, f, &fs[f]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// countOnce adds the distinct values of field f to their groups.
+func (g *bagGroup) countOnce(k, f int, of *tqField) error {
+	d := &bagDrain{t: g.once[k]}
+	defer d.close()
+	cols := make([]tqCol, len(g.in.fields()))
+	cols[f].reset(of.class, 1)
+	arena := bagArena{}
+	for n := 0; ; n++ {
+		if n&1023 == 0 && g.m.ctx.Err() != nil {
+			return g.m.ctx.Err()
+		}
+		_, _, row, err := d.next()
+		if err != nil || row == nil {
+			return err
+		}
+		key := bagKey(row)
+		at := 0
+		for range g.keys {
+			at += bagKeyLen(key[at:])
+		}
+		if need := len(key) - at; cap(arena.b) < need {
+			arena.b = make([]byte, 0, 2*need)
+		}
+		arena.b = arena.b[:0]
+		if _, err := bagReadKey(key[at:], of, &cols[f], 0, &arena); err != nil {
+			return err
+		}
+		more := 0
+		for i := range g.aggs {
+			if a := &g.aggs[i]; a.distinct && a.field == f {
+				more += a.room(cols, 0)
+			}
+		}
+		p, state, _, err := g.t.find(key[:at], more)
+		if err != nil {
+			return err
+		}
+		for i := range g.aggs {
+			if a := &g.aggs[i]; a.distinct && a.field == f {
+				g.t.add(p, a, state, cols, 0)
+			}
+		}
+	}
+}
+
+// bagKeyLen is the length of the first value of a key.
+func bagKeyLen(b []byte) int { return bagKeyLenOf(b, 0) }
+
+// bagKeyLenOf is that of a value whose bytes were xored with flip.
+func bagKeyLenOf(b []byte, flip byte) int {
+	if b[0] <= 2 || b[0] >= 0xfe {
+		return 1
+	}
+	switch t := b[0] ^ flip; {
+	case t == 0x3a || t == 0x3b:
+		return 1
+	case t == 0x38:
+		return 5
+	case t == 0x39:
+		return 9
+	case t == 4 || t == 5:
+		for i := 1; ; i++ {
+			if b[i]^flip == 0 {
+				if i+1 < len(b) && b[i+1]^flip == 0xff {
+					i++
+					continue
+				}
+				return i + 1
+			}
+		}
+	case t < 0x20:
+		return 1 + 0x20 - int(t)
+	default:
+		return 1 + int(t) - 0x20
+	}
+}
+
+// give fills a batch with groups; back takes one that did not fit.
+func (g *bagGroup) give(next func() (*bagGroups, *bagTablePart, []byte, error), back func(*bagGroups, *bagTablePart, []byte)) (*bagBatch, error) {
+	o := &g.out
+	if err := g.m.ctx.Err(); err != nil {
+		return nil, err
+	}
+	o.batch.sel, o.arena.b = nil, o.arena.b[:0]
+	n, size := 0, 0
+	for n < o.size {
+		t, p, row, err := next()
+		if err != nil {
+			return nil, err
+		}
+		if row == nil {
+			break
+		}
+		state := t.state(row)
+		more := len(row)
+		for k := range g.aggs {
+			if a := &g.aggs[k]; a.kind == bagLeast && a.wide {
+				more += len(t.blob(p, a, state))
+			}
+		}
+		if size += more; size > cap(o.arena.b) {
+			if n > 0 {
+				back(t, p, row)
+				break
+			}
+			if err := o.reset(size); err != nil {
+				return nil, err
+			}
+		}
+		key := bagKey(row)
+		for i := range g.keyOf {
+			if key, err = bagReadKey(key, &g.keyOf[i], &o.batch.cols[i], n, &o.arena); err != nil {
+				return nil, err
+			}
+		}
+		for k := range g.aggs {
+			if err := t.result(p, &g.aggs[k], state, &o.batch.cols[len(g.keys)+k], n, &o.arena); err != nil {
+				return nil, fmt.Errorf("%w (%s)", err, g.fs[len(g.keys)+k].Name)
+			}
+		}
+		n++
+	}
+	if o.batch.n = n; n == 0 {
+		return nil, nil
+	}
+	g.st.Rows += int64(n)
+	g.st.Batches++
+	return &o.batch, nil
+}
+
+// nextStream reads until a batch of groups is complete.
+func (g *bagGroup) nextStream() (*bagBatch, error) {
+	p := &g.parts0().rows
+	for {
+		if g.state == 1 { // give groups
+			b, err := g.give(func() (*bagGroups, *bagTablePart, []byte, error) {
+				for g.page < len(p.pages) {
+					b := p.pages[g.page].b[g.off:]
+					if len(b) == 0 {
+						g.page, g.off = g.page+1, 0
+						continue
+					}
+					g.off += bagLen(b)
+					if bagFlags(b)&bagNullKey == 0 {
+						return g.t, g.parts0(), b[:bagLen(b)], nil
+					}
+				}
+				return nil, nil, nil, nil
+			}, func(_ *bagGroups, _ *bagTablePart, row []byte) { g.off -= len(row) })
+			if b != nil || err != nil {
+				return b, err
+			}
+			p.clear()
+			g.page, g.off, g.begun = 0, 0, false
+			if g.state = 0; !g.open {
+				g.state = 2
+			}
+		}
+		if g.state == 2 {
+			return nil, nil
+		}
+		var state []byte
+		for g.state == 0 {
+			if g.b == nil || g.i >= g.b.rows() {
+				err := g.m.ctx.Err()
+				if err == nil {
+					g.b, err = g.in.next()
+				}
+				if err != nil {
+					return nil, err
+				}
+				if g.i = 0; g.b == nil {
+					g.shut()
+					g.state = 1
+				}
+				continue
+			}
+			r := g.b.at(g.i)
+			key := g.keyBytes(g.b, r)
+			more := 0
+			for k := range g.aggs {
+				more += g.aggs[k].room(g.b.cols, r)
+			}
+			if fresh := !g.begun || !bytes.Equal(key, g.last); fresh {
+				if p.rows >= int64(g.out.size) || p.bytes >= int64(g.m.size) {
+					g.state = 1
+					continue
+				}
+				if err := g.t.reserve(0, bagHead+len(key)+g.size+more); err != nil {
+					return nil, err
+				}
+				b, ref, err := p.room(bagHead + len(key) + g.size)
+				if err != nil {
+					return nil, err
+				}
+				bagPutHead(b, 0, len(key), 0)
+				copy(b[bagHead:], key)
+				clear(b[bagHead+len(key):])
+				g.stateAt, g.begun = ref, true
+				g.last = append(g.last[:0], key...)
+				g.st.Built++
+				state = nil
+			} else if more > 0 {
+				if err := g.t.reserve(0, more); err != nil {
+					return nil, err
+				}
+			}
+			if state == nil {
+				state = g.t.state(p.row(g.stateAt))
+			}
+			for k := range g.aggs {
+				g.t.add(g.parts0(), &g.aggs[k], state, g.b.cols, r)
+			}
+			g.i++
+		}
+	}
+}
+
+func (g *bagGroup) parts0() *bagTablePart {
+	if g.t == nil {
+		return &bagTablePart{}
+	}
+	return &g.t.parts[0]
+}
+
+// ---- order --------------------------------------------------------------------------------------
+
+// bagOrder is a field to order by.
+type bagOrder struct {
+	field int
+	desc  bool
+	last  bool // nulls come after the values
+}
+
+type bagSortRef struct{ first, ref uint64 }
+
+// bagSort orders rows by some fields and, where these are equal, by all others. It holds rows as bytes that compare as rows do.
+type bagSort struct {
+	m      *bagMem
+	in     bagOp
+	fs     []tqField
+	by     []bagOrder // all fields
+	keep   int64      // rows that can be given; -1: all
+	skip   int64
+	open   bool
+	state  int // 0 read, 1 give from memory, 2 give from runs, 3 end
+	rows   bagRun
+	refs   []bagSortRef
+	same   int // so many bytes behind the head are the same in all rows held
+	bound  []byte
+	busy   bool
+	sorted bool
+	i      int
+	given  int64
+	late   bool // the rows went to disk while they were given
+	runs   []*bagRun
+	heads  bagHeads
+	out    bagOut
+	row    []byte
+	flip   []byte
+	st     BagStats
+}
+
+// bagSortBy orders the rows of in. limit (-1: none) is how many are given after the first skip.
+func bagSortBy(m *bagMem, in bagOp, by []bagOrder, limit, skip int64) (*bagSort, error) {
+	x := &bagSort{m: m, in: in, fs: in.fields(), keep: -1, skip: skip, open: true}
+	x.st = BagStats{Op: "sort", How: "memory", Inputs: []*BagStats{in.stats()}}
+	if limit >= 0 {
+		x.keep = limit + skip
+		x.st.How = "first"
+	}
+	err := func() error {
+		if skip < 0 || limit < -1 || limit > math.MaxInt64-skip {
+			return bagErr("a limit is not negative")
+		}
+		has := make([]bool, len(x.fs))
+		for _, o := range by {
+			if o.field < 0 || o.field >= len(x.fs) {
+				return bagErr("a key of an order is not a field")
+			}
+			if f := &x.fs[o.field]; f.class == tqClassVector {
+				return bagErr("field %q is %s: nothing is ordered by it", f.Name, f.Type)
+			}
+			if !has[o.field] {
+				x.by = append(x.by, o)
+			}
+			has[o.field] = true
+		}
+		for i := range x.fs {
+			if !has[i] {
+				x.by = append(x.by, bagOrder{field: i})
+			}
+		}
+		return x.out.open(m, x.fs)
+	}()
+	if err != nil {
+		x.close()
+		return nil, err
+	}
+	x.rows = bagRun{m: m, st: &x.st}
+	m.ops = append(m.ops, x)
+	return x, nil
+}
+
+func (x *bagSort) fields() []tqField { return x.fs }
+func (x *bagSort) stats() *BagStats  { return &x.st }
+
+func (x *bagSort) ordered() (out []tqOrdered) {
+	for _, o := range x.by {
+		out = append(out, tqOrdered{o.field, o.desc})
+		if c := x.fs[o.field].class; c == tqClassFloat || c == tqClassVector { // -0 is before 0 here, and the same in a key
+			break
+		}
+	}
+	return out
+}
+
+func (x *bagSort) shut() {
+	if x.open {
+		x.open = false
+		x.in.close()
+	}
+}
+
+func (x *bagSort) close() {
+	x.shut()
+	if x.state == 3 {
+		return
+	}
+	if x.state = 3; x.rows.m == nil {
+		x.out.close()
+		return
+	}
+	x.m.leave(x)
+	x.empty()
+	x.heads.close()
+	for _, r := range x.runs {
+		r.clear()
+	}
+	x.runs = nil
+	x.out.close()
+}
+
+func (x *bagSort) empty() {
+	x.rows.clear()
+	x.m.charge(-int64(16 * cap(x.refs)))
+	x.refs, x.same, x.sorted, x.i = nil, 0, false, 0
+}
+
+func (x *bagSort) spillable() int64 {
+	if x.busy || x.state > 1 || len(x.refs) == 0 {
+		return 0
+	}
+	return x.rows.held(false) + int64(16*cap(x.refs))
+}
+
+// spill writes what is in memory as a sorted run.
+func (x *bagSort) spill() error {
+	x.sort()
+	refs := x.refs[x.i:]
+	if x.keep >= 0 && int64(len(refs)) > x.keep {
+		refs = refs[:x.keep]
+	}
+	r := &bagRun{m: x.m, st: &x.st}
+	x.runs = append(x.runs, r)
+	w := bagWriter{r: r}
+	for _, y := range refs {
+		row := x.rows.row(y.ref)
+		row = row[:bagLen(row)]
+		b, err := w.room(len(row))
+		if err != nil {
+			return err
+		}
+		copy(b, row)
+	}
+	if err := w.end(); err != nil {
+		return err
+	}
+	x.st.Parts++
+	x.st.How = "runs"
+	x.empty()
+	if x.state == 1 {
+		x.state, x.late = 2, true
+	}
+	return nil
+}
+
+func (x *bagSort) sort() {
+	if x.sorted {
+		return
+	}
+	x.sorted = true
+	at := bagHead + x.same
+	for i := range x.refs {
+		row := x.rows.row(x.refs[i].ref)
+		row = row[at:bagLen(row)]
+		if len(row) >= 8 {
+			x.refs[i].first = binary.BigEndian.Uint64(row)
+		} else {
+			var b [8]byte
+			copy(b[:], row)
+			x.refs[i].first = binary.BigEndian.Uint64(b[:])
+		}
+	}
+	slices.SortFunc(x.refs, func(a, b bagSortRef) int {
+		if a.first != b.first {
+			return cmp.Compare(a.first, b.first)
+		}
+		p, q := x.rows.row(a.ref), x.rows.row(b.ref)
+		return bytes.Compare(p[at:bagLen(p)], q[at:bagLen(q)])
+	})
+}
+
+// encode makes the bytes of a row.
+func (x *bagSort) encode(cols []tqCol, r int) []byte {
+	b := append(x.row[:0], make([]byte, bagHead)...)
+	for _, o := range x.by {
+		c, f := &cols[o.field], &x.fs[o.field]
+		if c.state[r] != TypedPresent {
+			b = append(b, 1+byte(b2i(o.last))*0xfd)
+			continue
+		}
+		at := len(b)
+		if f.class == tqClassFloat { // -0 before 0
+			b = bagAppendFloat(b, c.f[r])
+		} else {
+			b = bagAppendKey(b, f, c, r)
+		}
+		if o.desc {
+			idxFlip(b[at:])
+		}
+	}
+	bagPutHead(b, 0, len(b)-bagHead, 0)
+	x.row = b
+	return b
+}
+
+// decode puts a row into row r of the batch, whose arena has room for it.
+func (x *bagSort) decode(b []byte, r int) (err error) {
+	b = b[bagHead:bagLen(b)]
+	for _, o := range x.by {
+		c, f := &x.out.batch.cols[o.field], &x.fs[o.field]
+		if !o.desc {
+			if b, err = bagReadKey(b, f, c, r, &x.out.arena); err != nil {
+				return err
+			}
+			continue
+		}
+		n := bagKeyLenOf(b, 0xff)
+		if x.flip = append(x.flip[:0], b[:n]...); n > 1 || b[0] > 2 && b[0] < 0xfe {
+			idxFlip(x.flip)
+		}
+		if _, err = bagReadKey(x.flip, f, c, r, &x.out.arena); err != nil {
+			return err
+		}
+		b = b[n:]
+	}
+	return nil
+}
+
+func (x *bagSort) put(row []byte) error {
+	if x.bound != nil && bytes.Compare(row[bagHead:], x.bound) >= 0 {
+		return nil
+	}
+	for { // either may let go of all that is there, the other included
+		if len(x.refs) == cap(x.refs) {
+			n := max(256, 2*cap(x.refs))
+			if err := x.m.need(int64(16 * n)); err != nil {
+				return err
+			}
+			x.m.charge(-int64(16 * cap(x.refs)))
+			refs := make([]bagSortRef, len(x.refs), n)
+			copy(refs, x.refs)
+			x.refs = refs
+			continue
+		}
+		if l := len(x.rows.pages) - 1; l >= 0 && cap(x.rows.pages[l].b)-len(x.rows.pages[l].b) >= len(row) {
+			break
+		}
+		page, err := x.m.page(len(row))
+		if err != nil {
+			return err
+		}
+		x.m.charge(bagPageMeta)
+		x.rows.pages = append(x.rows.pages, bagPage{b: page})
+	}
+	b, ref, err := x.rows.room(len(row))
+	if err != nil {
+		return err
+	}
+	copy(b, row)
+	if len(x.refs) == 0 {
+		x.same = len(row) - bagHead
+	} else {
+		first := x.rows.row(x.refs[0].ref)[bagHead:]
+		n := 0
+		for n < x.same && first[n] == row[bagHead+n] {
+			n++
+		}
+		x.same = n
+	}
+	x.refs = append(x.refs, bagSortRef{ref: ref})
+	x.sorted = false
+	x.st.Built++
+	if x.keep >= 0 && int64(len(x.refs)) >= 2*x.keep+1024 {
+		return x.prune()
+	}
+	return nil
+}
+
+// prune drops rows that are not among the first.
+func (x *bagSort) prune() error {
+	x.sort()
+	x.refs = x.refs[:x.keep]
+	if x.keep == 0 {
+		x.bound = []byte{}
+		x.empty()
+		return nil
+	}
+	last := x.rows.row(x.refs[x.keep-1].ref)
+	x.bound = append(x.bound[:0], last[bagHead:bagLen(last)]...)
+	size := int64(0)
+	for _, r := range x.refs {
+		size += int64(bagLen(x.rows.row(r.ref)))
+	}
+	if size+size/4+2*int64(x.m.size) > x.m.avail() {
+		return x.spill()
+	}
+	x.busy = true
+	defer func() { x.busy = false }()
+	rows := bagRun{m: x.m, st: &x.st}
+	for i, r := range x.refs {
+		row := x.rows.row(r.ref)
+		b, ref, err := rows.room(bagLen(row))
+		if err != nil {
+			rows.clear()
+			return err
+		}
+		copy(b, row)
+		x.refs[i].ref = ref
+	}
+	x.rows.clear()
+	x.rows = rows
+	return nil
+}
+
+// bagHeads is runs that are merged, each at its next row.
+type bagHeads struct {
+	l    []*bagReader
+	rows [][]byte
+}
+
+func (h *bagHeads) Len() int { return len(h.l) }
+func (h *bagHeads) Less(i, j int) bool {
+	return bytes.Compare(h.rows[i][bagHead:], h.rows[j][bagHead:]) < 0
+}
+func (h *bagHeads) Swap(i, j int) {
+	h.l[i], h.l[j], h.rows[i], h.rows[j] = h.l[j], h.l[i], h.rows[j], h.rows[i]
+}
+func (h *bagHeads) Push(any) {}
+func (h *bagHeads) Pop() any {
+	n := len(h.l) - 1
+	h.l, h.rows = h.l[:n], h.rows[:n]
+	return nil
+}
+
+func (h *bagHeads) close() {
+	for _, x := range h.l {
+		x.close()
+	}
+	h.l, h.rows = nil, nil
+}
+
+func (h *bagHeads) begin(runs []*bagRun) error {
+	for _, r := range runs {
+		x := &bagReader{r: r, eat: true}
+		row, err := x.next()
+		if err != nil {
+			x.close()
+			return err
+		}
+		if row != nil {
+			h.l, h.rows = append(h.l, x), append(h.rows, row)
+		}
+	}
+	heap.Init(h)
+	return nil
+}
+
+// pass goes on to the row after the least.
+func (h *bagHeads) pass() error {
+	row, err := h.l[0].next()
+	if err != nil {
+		return err
+	}
+	if h.rows[0] = row; row == nil {
+		h.l[0].close()
+		heap.Pop(h)
+		return nil
+	}
+	heap.Fix(h, 0)
+	return nil
+}
+
+// fan is how many runs are merged at once: a page each, and no more than a part of what there is, as operators above need some.
+func (x *bagSort) fan() int {
+	return int(min(max(x.m.avail()/int64(4*(1+x.m.merges)*x.m.size), 2), 128))
+}
+
+func (x *bagSort) read() error {
+	for {
+		if err := x.m.ctx.Err(); err != nil {
+			return err
+		}
+		b, err := x.in.next()
+		if err != nil {
+			return err
+		}
+		if b == nil {
+			break
+		}
+		if x.keep == 0 {
+			break
+		}
+		for i := range b.rows() {
+			if err := x.put(x.encode(b.cols, b.at(i))); err != nil {
+				return err
+			}
+		}
+	}
+	x.shut()
+	if len(x.runs) == 0 {
+		x.sort()
+		x.state = 1
+		return nil
+	}
+	if len(x.refs) > 0 {
+		if err := x.spill(); err != nil {
+			return err
+		}
+	}
+	x.state = 2
+	for len(x.runs) > x.fan() { // the smallest first
+		slices.SortStableFunc(x.runs, func(a, b *bagRun) int { return cmp.Compare(a.bytes, b.bytes) })
+		n := min(x.fan(), len(x.runs)-x.fan()+1)
+		n = max(n, 2)
+		if err := x.join(n); err != nil {
+			return err
+		}
+	}
+	return x.heads.begin(x.runs)
+}
+
+// join merges the first n runs into one.
+func (x *bagSort) join(n int) error {
+	page, err := x.m.page(1)
+	if err != nil {
+		return err
+	}
+	r := &bagRun{m: x.m, st: &x.st}
+	w := bagWriter{r: r, own: page}
+	defer func() { x.m.give(w.own) }()
+	x.runs = append(x.runs, r)
+	if err := x.heads.begin(x.runs[:n]); err != nil {
+		return err
+	}
+	x.st.Levels++
+	for len(x.heads.l) > 0 && (x.keep < 0 || r.rows < x.keep) {
+		row := x.heads.rows[0]
+		b, err := w.room(len(row))
+		if err != nil {
+			return err
+		}
+		copy(b, row)
+		if err := x.heads.pass(); err != nil {
+			return err
+		}
+	}
+	if err := w.end(); err != nil {
+		return err
+	}
+	x.heads.close()
+	for _, old := range x.runs[:n] {
+		old.clear()
+	}
+	x.runs = slices.Delete(x.runs, 0, n)
+	return nil
+}
+
+func (x *bagSort) next() (*bagBatch, error) {
+	if x.state == 0 {
+		if err := x.read(); err != nil {
+			return nil, err
+		}
+	}
+	o := &x.out
+	if x.state == 3 {
+		return nil, nil
+	}
+	if err := x.m.ctx.Err(); err != nil {
+		return nil, err
+	}
+	o.batch.sel, o.arena.b = nil, o.arena.b[:0]
+	n, size := 0, 0
+	for n < o.size && (x.keep < 0 || x.given < x.keep) {
+		if x.late {
+			x.late = false
+			if err := x.heads.begin(x.runs); err != nil {
+				return nil, err
+			}
+		}
+		var row []byte
+		if x.state == 1 {
+			if x.i >= len(x.refs) {
+				break
+			}
+			row = x.rows.row(x.refs[x.i].ref)
+		} else {
+			if len(x.heads.l) == 0 {
+				break
+			}
+			row = x.heads.rows[0]
+		}
+		if x.given >= x.skip {
+			if size += bagLen(row); size > cap(o.arena.b) {
+				if n > 0 {
+					break
+				}
+				state := x.state
+				if err := o.reset(size); err != nil {
+					return nil, err
+				}
+				if size = 0; x.state != state { // the rows went to disk for it
+					continue
+				}
+				size = bagLen(row)
+			}
+			if err := x.decode(row, n); err != nil {
+				return nil, err
+			}
+			n++
+		}
+		x.given++
+		if x.state == 1 {
+			x.i++
+		} else if err := x.heads.pass(); err != nil {
+			return nil, err
+		}
+	}
+	if o.batch.n = n; n == 0 {
+		return nil, nil
+	}
+	x.st.Rows += int64(n)
+	x.st.Batches++
+	return &o.batch, nil
+}
+
+// ---- sources and small operators --------------------------------------------------------------------
+
+// bagScan gives the rows of a plan of section 16zz9: those that its expression selects, and of them the fields of its selection.
+type bagScan struct {
+	m     *bagMem
+	p     *tqPlan
+	done  func()
+	fs    []tqField
+	batch bagBatch
+	pull  func() (*tqBatch, bool)
+	stop  func()
+	sel   []int32
+	err   error
+	st    BagStats
+	cost  int64
+}
+
+func bagScanOf(m *bagMem, p *tqPlan, done func()) (*bagScan, error) {
+	x := &bagScan{m: m, p: p, done: done, fs: bagFields(p.fields, p.sel)}
+	x.st = BagStats{Op: "scan", How: p.res.Stats.Path}
+	if p.sorted || p.q.Limit > 0 || p.q.After != "" || len(p.aggs) > 0 || p.q.Explain {
+		x.close()
+		return nil, bagErr("a scan has no order, limit or aggregate")
+	}
+	cost := bagRowCost(p.fields) * tqBatchRows
+	if err := m.need(cost); err != nil {
+		x.close()
+		return nil, err
+	}
+	x.cost = cost
+	x.batch.cols = make([]tqCol, len(p.sel))
+	return x, nil
+}
+
+func (x *bagScan) fields() []tqField { return x.fs }
+func (x *bagScan) stats() *BagStats  { return &x.st }
+
+func (x *bagScan) ordered() (out []tqOrdered) {
+	if x.p.by != nil || x.p.back {
+		return nil
+	}
+	for k := 1; ; k++ {
+		i := slices.IndexFunc(x.p.sel, func(f int) bool { return x.p.fields[f].Key == k })
+		if i < 0 {
+			return out
+		}
+		if out = append(out, tqOrdered{field: i}); x.fs[i].class == tqClassFloat { // -0 and 0 are two keys there, and one value here
+			return out
+		}
+	}
+}
+
+func (x *bagScan) start() {
+	p := x.p
+	x.pull, x.stop = iter.Pull(func(yield func(*tqBatch) bool) {
+		scan := p.src.scan
+		if p.by != nil {
+			scan = p.by.scan
+		}
+		for _, r := range p.ranges {
+			stopped := false
+			err := scan(x.m.ctx, r, p.back && p.by == nil, tqBatchRows, func(b *tqBatch) (bool, error) {
+				if err := x.m.ctx.Err(); err != nil {
+					return true, err
+				}
+				if x.st.Read += int64(len(b.keys)); p.q.MaxRead > 0 && x.st.Read > p.q.MaxRead {
+					return true, fmt.Errorf("%w (%d; read by %s)", errQueryBudget, p.q.MaxRead, p.res.Stats.Path)
+				}
+				sel, err := p.judge(b, x.sel)
+				if x.sel = sel; err != nil || len(sel) == 0 {
+					return err != nil, err
+				}
+				if err := p.decode(b, sel, p.sel); err != nil {
+					return true, err
+				}
+				stopped = !yield(b)
+				return stopped, nil
+			})
+			if x.err = err; err != nil || stopped {
+				return
+			}
+		}
+	})
+}
+
+func (x *bagScan) next() (*bagBatch, error) {
+	if x.done == nil {
+		return nil, x.err
+	}
+	if x.pull == nil {
+		x.start()
+	}
+	b, ok := x.pull()
+	if !ok {
+		err := x.err
+		x.close()
+		return nil, err
+	}
+	x.batch.n, x.batch.sel = len(b.keys), x.sel
+	for i, f := range x.p.sel {
+		c := b.cols[f]
+		for _, r := range x.sel {
+			if c.state[r] == TypedMissing {
+				c.state[r] = TypedNull
+			}
+		}
+		x.batch.cols[i] = c
+	}
+	x.st.Batches++
+	x.st.Rows += int64(len(x.sel))
+	return &x.batch, nil
+}
+
+func (x *bagScan) close() {
+	if x.done == nil {
+		return
+	}
+	if x.stop != nil {
+		x.stop()
+	}
+	x.m.charge(-x.cost)
+	x.done()
+	x.done = nil
+}
+
+// bagFilter gives the rows for which a condition is true.
+type bagFilter struct {
+	in    bagOp
+	cond  *bagCond
+	batch bagBatch
+	sel   []int32
+	truth []uint8
+	st    BagStats
+}
+
+func bagFilterBy(in bagOp, cond *bagCond) *bagFilter {
+	return &bagFilter{in: in, cond: cond, st: BagStats{Op: "filter", Inputs: []*BagStats{in.stats()}}}
+}
+
+func (x *bagFilter) fields() []tqField    { return x.in.fields() }
+func (x *bagFilter) ordered() []tqOrdered { return x.in.ordered() }
+func (x *bagFilter) stats() *BagStats     { return &x.st }
+func (x *bagFilter) close()               { x.in.close() }
+
+func (x *bagFilter) next() (*bagBatch, error) {
+	for {
+		b, err := x.in.next()
+		if b == nil || err != nil {
+			return nil, err
+		}
+		x.sel = x.sel[:0]
+		for i := range b.rows() {
+			x.sel = append(x.sel, int32(b.at(i)))
+		}
+		x.truth = slices.Grow(x.truth[:0], len(x.sel))[:len(x.sel)]
+		if err := x.cond.eval(b.cols, x.sel, x.truth); err != nil {
+			return nil, err
+		}
+		k := 0
+		for i, r := range x.sel {
+			if x.truth[i] == tqTrue {
+				x.sel[k] = r
+				k++
+			}
+		}
+		if k == 0 {
+			continue
+		}
+		x.batch = bagBatch{n: b.n, cols: b.cols, sel: x.sel[:k]}
+		x.st.Batches++
+		x.st.Rows += int64(k)
+		return &x.batch, nil
+	}
+}
+
+// bagPick gives some of the fields, in the order asked for, each under a name.
+type bagPick struct {
+	in     bagOp
+	places []int
+	fs     []tqField
+	batch  bagBatch
+}
+
+func (x *bagPick) fields() []tqField { return x.fs }
+func (x *bagPick) stats() *BagStats  { return x.in.stats() }
+func (x *bagPick) close()            { x.in.close() }
+
+func (x *bagPick) ordered() (out []tqOrdered) {
+	for _, o := range x.in.ordered() {
+		i := slices.Index(x.places, o.field)
+		if i < 0 {
+			break
+		}
+		out = append(out, tqOrdered{i, o.desc})
+	}
+	return out
+}
+
+func (x *bagPick) next() (*bagBatch, error) {
+	b, err := x.in.next()
+	if b == nil || err != nil {
+		return nil, err
+	}
+	x.batch.n, x.batch.sel, x.batch.cols = b.n, b.sel, x.batch.cols[:0]
+	for _, p := range x.places {
+		x.batch.cols = append(x.batch.cols, b.cols[p])
+	}
+	return &x.batch, nil
+}
+
+// bagCondOf compiles an expression of section 16zz9 over fields.
+func bagCondOf(fs []tqField, e *QueryExpr) (*bagCond, error) {
+	c := tqCompiler{fields: fs, byName: map[string]int{}}
+	for i := range fs {
+		c.byName[fs[i].Name] = i
+	}
+	n, err := c.expr(e, 1)
+	if err != nil {
+		return nil, err
+	}
+	var scratch [][]uint8
+	return &bagCond{uses: n.uses, eval: func(cols []tqCol, sel []int32, out []uint8) error {
+		n.eval(&tqBatch{cols: cols}, sel, out, &scratch)
+		return nil
+	}}, nil
+}
+
+// ---- plans as requests --------------------------------------------------------------------------------
+
+// Relation is a request: a tree of operators, fields by name.
+type Relation struct {
+	Version  int          `json:"version"`
+	Plan     RelationNode `json:"plan"`
+	Memory   int64        `json:"memory,omitempty"`    // bytes; 0: bagDefaultMemory, or what the host has left
+	MaxSpill *int64       `json:"max_spill,omitempty"` // bytes of the spill file; none: bagDefaultSpill; 0: it may not spill
+}
+
+// RelationNode is one operator: exactly one of its fields.
+type RelationNode struct {
+	Scan     *RelationScan  `json:"scan,omitempty"`
+	Join     *RelationJoin  `json:"join,omitempty"`
+	Group    *RelationGroup `json:"group,omitempty"`
+	Distinct *RelationPick  `json:"distinct,omitempty"` // rows of some fields, each once
+	Order    *RelationOrder `json:"order,omitempty"`
+	Filter   *RelationWhere `json:"filter,omitempty"`
+	Pick     *RelationPick  `json:"pick,omitempty"`
+}
+
+// RelationScan reads a generation of a collection, as RecordsQuery does.
+type RelationScan struct {
+	From    RecordsAt  `json:"from"`
+	Fields  []tqField  `json:"fields,omitempty"`
+	Where   *QueryExpr `json:"where,omitempty"`
+	Select  []string   `json:"select,omitempty"`
+	Index   string     `json:"index,omitempty"`
+	MaxRead int64      `json:"max_read,omitempty"`
+	As      string     `json:"as,omitempty"` // its fields are as.NAME
+}
+
+// RelationJoin joins Left and Right where the fields of each pair in On are equal and Where, over the fields of both, is true.
+type RelationJoin struct {
+	Kind   string       `json:"kind,omitempty"` // inner (none), left, right, full, semi, anti or notin
+	Left   RelationNode `json:"left"`
+	Right  RelationNode `json:"right"`
+	On     [][2]string  `json:"on,omitempty"`
+	Where  *QueryExpr   `json:"where,omitempty"`
+	Select []string     `json:"select,omitempty"`
+	Method string       `json:"method,omitempty"` // merge (inputs are put in order if they are not), hash; none: merge if they are in order
+	Hold   string       `json:"hold,omitempty"`   // left or right (none): the side that is held, best the smaller one
+}
+
+// RelationGroup groups the rows of Of by fields.
+type RelationGroup struct {
+	Of        RelationNode        `json:"of"`
+	By        []string            `json:"by,omitempty"`
+	Aggregate []RelationAggregate `json:"aggregate,omitempty"`
+	Method    string              `json:"method,omitempty"` // sort (then it is given in order), hash; none: as they come if that is in order, else hash
+}
+
+// RelationAggregate is a value of a group: count, sum, min, max or avg.
+type RelationAggregate struct {
+	Op       string `json:"op"`
+	Field    string `json:"field,omitempty"`
+	Distinct bool   `json:"distinct,omitempty"`
+	As       string `json:"as,omitempty"` // none: OP or OP_FIELD
+}
+
+type RelationWhere struct {
+	Of    RelationNode `json:"of"`
+	Where *QueryExpr   `json:"where"`
+}
+
+type RelationPick struct {
+	Of     RelationNode `json:"of"`
+	Fields []string     `json:"fields,omitempty"` // none: all
+	As     []string     `json:"as,omitempty"`     // their new names
+}
+
+type RelationOrder struct {
+	Of    RelationNode      `json:"of"`
+	By    []RelationOrderBy `json:"by,omitempty"`
+	Limit *int64            `json:"limit,omitempty"`
+	Skip  int64             `json:"skip,omitempty"`
+}
+
+type RelationOrderBy struct {
+	Field string `json:"field"`
+	Desc  bool   `json:"desc,omitempty"`
+	Nulls string `json:"nulls,omitempty"` // first or last; none: first, and last with desc
+}
+
+func (q *Relation) UnmarshalJSON(b []byte) error {
+	type plain Relation
+	return exactJSON(b, (*plain)(q))
+}
+
+const (
+	relationVersion    = 1
+	relationDepth      = 64
+	bagDefaultMemory   = 256 << 20
+	bagLeastMemory     = 4 << 20
+	bagDefaultSpill    = 64 << 30
+	relationFlushBytes = 64 << 10
+)
+
+// scans calls fn for every scan below n.
+func (n *RelationNode) scans(depth int, fn func(*RelationScan) error) error {
+	if depth > relationDepth {
+		return bagErr("a plan is at most %d operators deep", relationDepth)
+	}
+	var below []*RelationNode
+	switch {
+	case n.Scan != nil:
+		return fn(n.Scan)
+	case n.Join != nil:
+		below = []*RelationNode{&n.Join.Left, &n.Join.Right}
+	case n.Group != nil:
+		below = []*RelationNode{&n.Group.Of}
+	case n.Distinct != nil:
+		below = []*RelationNode{&n.Distinct.Of}
+	case n.Order != nil:
+		below = []*RelationNode{&n.Order.Of}
+	case n.Filter != nil:
+		below = []*RelationNode{&n.Filter.Of}
+	case n.Pick != nil:
+		below = []*RelationNode{&n.Pick.Of}
+	}
+	for _, x := range below {
+		if err := x.scans(depth+1, fn); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func bagPlace(fs []tqField, name string) (int, error) {
+	i := slices.IndexFunc(fs, func(f tqField) bool { return f.Name == name })
+	if i < 0 {
+		return 0, bagErr("there is no field %q", name)
+	}
+	return i, nil
+}
+
+func bagPlaces(fs []tqField, names []string) (out []int, err error) {
+	for _, n := range names {
+		i, err := bagPlace(fs, n)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Contains(out, i) {
+			return nil, bagErr("field %q is named twice", n)
+		}
+		out = append(out, i)
+	}
+	return out, nil
+}
+
+// relation makes the operators of a plan. What they read is added to from.
+func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp, err error) {
+	kinds := b2i(n.Scan != nil) + b2i(n.Join != nil) + b2i(n.Group != nil) + b2i(n.Distinct != nil) + b2i(n.Order != nil) + b2i(n.Filter != nil) + b2i(n.Pick != nil)
+	if kinds != 1 {
+		return nil, bagErr("an operator of a plan is one of scan, join, group, distinct, order, filter and pick")
+	}
+	// of makes the operator below; until the next one has it, an error closes it.
+	of := func(n *RelationNode) (bagOp, error) { return s.relation(m, n, from) }
+	keep := func(below bagOp, err error) error {
+		if err != nil {
+			below.close()
+		}
+		return err
+	}
+	switch {
+	case n.Scan != nil:
+		q := n.Scan
+		p, _, done, err := s.tqOpen(&RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Where: q.Where, Select: q.Select, Index: q.Index, MaxRead: q.MaxRead})
+		if err != nil {
+			return nil, err
+		}
+		y, err := bagScanOf(m, p, done)
+		if err != nil {
+			return nil, err
+		}
+		if *from = append(*from, p.res.Root); q.As != "" {
+			for i := range y.fs {
+				y.fs[i].Name = q.As + "." + y.fs[i].Name
+			}
+		}
+		return y, nil
+	case n.Join != nil:
+		return s.relationJoin(m, n.Join, of)
+	case n.Group != nil, n.Distinct != nil:
+		g := n.Group
+		if g == nil {
+			g = &RelationGroup{Of: n.Distinct.Of, By: n.Distinct.Fields}
+			if len(n.Distinct.As) > 0 {
+				return nil, bagErr("distinct gives no names")
+			}
+		}
+		in, err := of(&g.Of)
+		if err != nil {
+			return nil, err
+		}
+		fs := in.fields()
+		by, err := bagPlaces(fs, g.By)
+		if n.Distinct != nil && len(g.By) == 0 {
+			by = bagAllPlaces(len(fs))
+		}
+		var aggs []bagAggSpec
+		for _, a := range g.Aggregate {
+			y := bagAggSpec{op: a.Op, field: -1, distinct: a.Distinct, name: a.As}
+			if a.Field != "" && err == nil {
+				y.field, err = bagPlace(fs, a.Field)
+			}
+			aggs = append(aggs, y)
+		}
+		if err == nil && n.Group != nil && len(aggs)+len(by) == 0 {
+			err = bagErr("a group has keys or aggregates")
+		}
+		if err == nil && g.Method != "" && g.Method != "sort" && g.Method != "hash" {
+			err = bagErr("unknown method %q of a group", g.Method)
+		}
+		if keep(in, err) != nil {
+			return nil, err
+		}
+		if g.Method == "sort" && len(by) > 0 && !bagGrouped(in, by) {
+			if in, err = bagInto(m, in, by); err != nil {
+				return nil, err
+			}
+		}
+		y, err := bagGroupBy(m, in, by, aggs, g.Method == "hash")
+		if err != nil {
+			return nil, err
+		}
+		return relationNames(y)
+	case n.Order != nil:
+		o := n.Order
+		in, err := of(&o.Of)
+		if err != nil {
+			return nil, err
+		}
+		var by []bagOrder
+		for _, f := range o.By {
+			var i int
+			if i, err = bagPlace(in.fields(), f.Field); err == nil && f.Nulls != "" && f.Nulls != "first" && f.Nulls != "last" {
+				err = bagErr("nulls are first or last")
+			}
+			if keep(in, err) != nil {
+				return nil, err
+			}
+			by = append(by, bagOrder{field: i, desc: f.Desc, last: f.Nulls == "last" || f.Nulls == "" && f.Desc})
+		}
+		limit := int64(-1)
+		if o.Limit != nil {
+			if limit = *o.Limit; limit < 0 {
+				in.close()
+				return nil, bagErr("a limit is not negative")
+			}
+		}
+		y, err := bagSortBy(m, in, by, limit, o.Skip)
+		if err != nil {
+			return nil, err
+		}
+		return y, nil
+	case n.Filter != nil:
+		in, err := of(&n.Filter.Of)
+		if err != nil {
+			return nil, err
+		}
+		if n.Filter.Where == nil {
+			in.close()
+			return nil, bagErr("a filter has an expression")
+		}
+		c, err := bagCondOf(in.fields(), n.Filter.Where)
+		if keep(in, err) != nil {
+			return nil, err
+		}
+		return bagFilterBy(in, c), nil
+	}
+	in, err := of(&n.Pick.Of)
+	if err != nil {
+		return nil, err
+	}
+	places, err := bagPlaces(in.fields(), n.Pick.Fields)
+	if len(n.Pick.Fields) == 0 {
+		places = bagAllPlaces(len(in.fields()))
+	}
+	if err == nil && len(n.Pick.As) > 0 && len(n.Pick.As) != len(places) {
+		err = bagErr("pick names all of its fields or none")
+	}
+	if keep(in, err) != nil {
+		return nil, err
+	}
+	y := &bagPick{in: in, places: places, fs: bagFields(in.fields(), places)}
+	for i, name := range n.Pick.As {
+		y.fs[i].Name = name
+	}
+	return relationNames(y)
+}
+
+// relationNames refuses fields of one name.
+func relationNames(x bagOp) (bagOp, error) {
+	seen := map[string]bool{}
+	for _, f := range x.fields() {
+		if f.Name == "" || seen[f.Name] {
+			x.close()
+			return nil, bagErr("two fields have the name %q: give the scans names (as), or the fields", f.Name)
+		}
+		seen[f.Name] = true
+	}
+	return x, nil
+}
+
+// bagInto puts rows in the order of some fields.
+func bagInto(m *bagMem, in bagOp, places []int) (bagOp, error) {
+	var by []bagOrder
+	for _, p := range places {
+		by = append(by, bagOrder{field: p})
+	}
+	x, err := bagSortBy(m, in, by, -1, 0)
+	if err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+func (s *Store) relationJoin(m *bagMem, q *RelationJoin, of func(*RelationNode) (bagOp, error)) (bagOp, error) {
+	kind := slices.Index(bagJoinKinds[:], cmp.Or(q.Kind, "inner"))
+	if kind < 0 {
+		return nil, bagErr("unknown kind of join %q", q.Kind)
+	}
+	if q.Hold != "" && q.Hold != "left" && q.Hold != "right" || q.Method != "" && q.Method != "merge" && q.Method != "hash" {
+		return nil, bagErr("a join holds left or right, and its method is merge or hash")
+	}
+	l, err := of(&q.Left)
+	if err != nil {
+		return nil, err
+	}
+	r, err := of(&q.Right)
+	if err != nil {
+		l.close()
+		return nil, err
+	}
+	fail := func(err error) (bagOp, error) {
+		l.close()
+		r.close()
+		return nil, err
+	}
+	spec := bagJoinSpec{kind: BagJoinKind(kind), build: b2i(q.Hold != "left")}
+	all := append(slices.Clone(l.fields()), r.fields()...)
+	seen := map[string]bool{}
+	for _, f := range all {
+		if seen[f.Name] {
+			return fail(bagErr("both sides have a field %q: give the scans names (as)", f.Name))
+		}
+		seen[f.Name] = true
+	}
+	for _, on := range q.On {
+		a, err := bagPlace(l.fields(), on[0])
+		if err != nil {
+			return fail(err)
+		}
+		b, err := bagPlace(r.fields(), on[1])
+		if err != nil {
+			return fail(err)
+		}
+		spec.left, spec.right = append(spec.left, a), append(spec.right, b)
+	}
+	if q.Where != nil {
+		if spec.on, err = bagCondOf(all, q.Where); err != nil {
+			return fail(err)
+		}
+	}
+	if len(q.Select) > 0 {
+		if spec.out, err = bagPlaces(all, q.Select); err != nil {
+			return fail(err)
+		}
+	}
+	bagAlign(l, r, &spec)
+	ready := len(q.On) > 0 && spec.kind != BagNotIn && bagInOrder(l, spec.left) && bagInOrder(r, spec.right)
+	if q.Method == "merge" && !ready && len(q.On) > 0 && spec.kind != BagNotIn {
+		if !bagInOrder(l, spec.left) {
+			if l, err = bagInto(m, l, spec.left); err != nil {
+				r.close()
+				return nil, err
+			}
+		}
+		if !bagInOrder(r, spec.right) {
+			if r, err = bagInto(m, r, spec.right); err != nil {
+				l.close()
+				return nil, err
+			}
+		}
+	}
+	if q.Method == "merge" || q.Method == "" && ready {
+		x, err := bagMergeJoin(m, l, r, spec)
+		if err != nil {
+			return nil, err
+		}
+		return x, nil
+	}
+	x, err := bagHashJoin(m, l, r, spec)
+	if err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// bagAlign puts the pairs of keys in the order in which a side comes, if all of them are its first fields: then a merge can use it.
+func bagAlign(l, r bagOp, spec *bagJoinSpec) {
+	for s, x := range []bagOp{l, r} {
+		o, keys := x.ordered(), [2][]int{spec.left, spec.right}
+		if len(o) < len(keys[s]) {
+			continue
+		}
+		var at []int
+		for _, y := range o[:len(keys[s])] {
+			if i := slices.Index(keys[s], y.field); i >= 0 && !slices.Contains(at, i) {
+				at = append(at, i)
+			}
+		}
+		if len(at) != len(keys[s]) {
+			continue
+		}
+		left, right := make([]int, len(at)), make([]int, len(at))
+		for to, i := range at {
+			left[to], right[to] = spec.left[i], spec.right[i]
+		}
+		if spec.left, spec.right = left, right; bagInOrder(l, left) && bagInOrder(r, right) {
+			return
+		}
+	}
+}
+
+// bagGrants is the memory that queries of this process have been given.
+var bagGrants struct {
+	sync.Mutex
+	host, held int64
+}
+
+// bagGrant gives a query memory: what it wants, or if less is left half of that. Queries together have at most a quarter of the host's.
+// A smaller budget spills more and answers the same.
+func bagGrant(want int64) (int64, error) {
+	g := &bagGrants
+	g.Lock()
+	defer g.Unlock()
+	if g.host == 0 {
+		if n, _ := hostMemory(); n > 0 {
+			g.host = max(n/4, 2*bagLeastMemory)
+		} else {
+			g.host = 1 << 30
+		}
+	}
+	left := g.host - g.held
+	n := want
+	if want > left {
+		n = max(left/2, min(want, bagLeastMemory))
+	}
+	if n > left {
+		return 0, fmt.Errorf("%w: other queries have the %d bytes there are", errBagBusy, g.host)
+	}
+	g.held += n
+	return n, nil
+}
+
+var errBagBusy = errors.New("relation: no memory is left for another query")
+
+// RelationResult is an answer without its rows.
+type RelationResult struct {
+	From    []RecordsAt `json:"from"`
+	Rows    int64       `json:"rows"`
+	Memory  int64       `json:"memory"` // the budget
+	Peak    int64       `json:"peak"`   // of what was charged
+	Spilled int64       `json:"spilled_bytes"`
+	Reread  int64       `json:"spill_read_bytes"`
+	File    int64       `json:"spill_file_bytes"`
+	Plan    *BagStats   `json:"plan"`
+}
+
+// Relate carries a plan out. begin gets the fields once all of the plan is known to be right, emit the batches.
+func (s *Store) Relate(ctx context.Context, q *Relation, begin func([]tqField, []RecordsAt) error, emit func(*bagBatch) error) (*RelationResult, error) {
+	if q.Version != relationVersion {
+		return nil, bagErr("version %d (this build speaks %d)", q.Version, relationVersion)
+	}
+	if q.Memory < 0 || q.MaxSpill != nil && *q.MaxSpill < 0 {
+		return nil, bagErr("a negative budget")
+	}
+	if err := q.Plan.scans(1, func(*RelationScan) error { return nil }); err != nil {
+		return nil, err
+	}
+	limit, err := bagGrant(cmp.Or(q.Memory, bagDefaultMemory))
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		bagGrants.Lock()
+		bagGrants.held -= limit
+		bagGrants.Unlock()
+	}()
+	most := int64(bagDefaultSpill)
+	if q.MaxSpill != nil {
+		most = *q.MaxSpill
+	}
+	m, err := bagMemory(ctx, limit, filepath.Join(s.root, "tmp"), most)
+	if err != nil {
+		return nil, err
+	}
+	defer m.close()
+	res := &RelationResult{From: []RecordsAt{}, Memory: limit}
+	x, err := s.relation(m, &q.Plan, &res.From)
+	if err != nil {
+		return nil, err
+	}
+	defer x.close()
+	if err := begin(x.fields(), res.From); err != nil {
+		return nil, err
+	}
+	for {
+		b, err := x.next()
+		if err != nil {
+			return nil, err
+		}
+		if b == nil {
+			break
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		res.Rows += int64(b.rows())
+		if err := emit(b); err != nil {
+			return nil, err
+		}
+	}
+	res.Plan = x.stats()
+	res.Peak, res.Spilled, res.Reread, res.File = m.peak, m.written, m.read, m.end
+	return res, nil
+}
+
+// relateTo writes an answer as lines of JSON: {"fields":[...],"from":[...]}, then rows, each an array of its values, and at the end
+// {"end":...}, without which an answer is not whole, or {"error":...}. flush is called after the first rows and then every so often. An
+// error before the first line is returned, and nothing is written.
+func (s *Store) relateTo(ctx context.Context, q *Relation, w io.Writer, flush func() error) error {
+	var b []byte
+	var fs []tqField
+	began, first := false, true
+	write := func() error {
+		_, err := w.Write(b)
+		if b = b[:0]; err == nil && flush != nil {
+			err = flush()
+		}
+		return err
+	}
+	res, err := s.Relate(ctx, q, func(f []tqField, from []RecordsAt) error {
+		x, err := json.Marshal(map[string]any{"fields": f, "from": from})
+		fs, b = f, append(x, '\n')
+		return err
+	}, func(x *bagBatch) error {
+		began = true
+		for i := range x.rows() {
+			r := x.at(i)
+			b = append(b, '[')
+			for k := range fs {
+				if k > 0 {
+					b = append(b, ',')
+				}
+				v := x.cols[k].get(fs[k].class, r)
+				b = fs[k].Type.appendJSON(b, &v)
+			}
+			if b = append(b, ']', '\n'); len(b) >= relationFlushBytes {
+				if err := write(); err != nil {
+					return err
+				}
+			}
+		}
+		if first {
+			first = false
+			return write()
+		}
+		return nil
+	})
+	if err != nil && !began {
+		return err
+	}
+	last := map[string]any{"end": res}
+	if err != nil {
+		last = map[string]any{"error": err.Error()}
+	}
+	x, jerr := json.Marshal(last)
+	if jerr != nil {
+		return jerr
+	}
+	b = append(append(b, x...), '\n')
+	return write()
+}
+
+// handleRelate answers a relation with lines (relateTo). Below an owner's prefix all that it reads is the owner's.
+func (srv *Server) handleRelate(w http.ResponseWriter, r *http.Request, body []byte) {
+	var q Relation
+	err := volJSON(body, &q)
+	if o := ownScope(r); err == nil {
+		err = q.Plan.scans(1, func(x *RelationScan) error {
+			for _, id := range []string{x.From.ID, x.Index} {
+				if id == "" || id == "none" {
+					continue
+				}
+				if err := srv.store.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
+	if err == nil {
+		w.Header().Set("Content-Type", "application/x-ndjson")
+		err = srv.store.relateTo(r.Context(), &q, w, http.NewResponseController(w).Flush)
+	}
+	if err != nil {
+		w.Header().Del("Content-Type")
+		writeRecordsError(w, err)
+	}
+}
+
+// relateFile asks a relation in a file (-: standard input) of a store or a server, and prints its rows.
+func relateFile(name, dir string, online func() (syncClientConfig, bool)) (err error) {
+	in := os.Stdin
+	if name != "-" {
+		if in, err = os.Open(name); err != nil {
+			return err
+		}
+		defer in.Close()
+	}
+	body, err := io.ReadAll(in)
+	if err != nil {
+		return err
+	}
+	q := Relation{Version: relationVersion}
+	if err := volJSON(body, &q); err != nil {
+		return err
+	}
+	out := &relationPrinter{w: bufio.NewWriterSize(os.Stdout, 1<<16)}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if cfg, ok := online(); ok {
+		if body, err = json.Marshal(&q); err != nil {
+			return err
+		}
+		resp, err := cfg.signAndDoStream(ctx, http.MethodPost, zeros3RecordsPrefix+"relate", body, nil)
+		if err != nil {
+			return err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+			return volReplyError("relate", resp, data)
+		}
+		_, err = io.Copy(out, resp.Body)
+		return out.close(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil {
+		return err
+	}
+	lock, err := acquireStoreLock(dir, false)
+	if err != nil {
+		return err
+	}
+	defer lock.release()
+	s, err := OpenStoreShared(dir)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	return out.close(s.relateTo(ctx, &q, out, nil))
+}
+
+// relationPrinter turns such lines into rows as JSON objects, one a line, and keeps the end.
+type relationPrinter struct {
+	w     *bufio.Writer
+	rest  []byte
+	names [][]byte
+	end   json.RawMessage
+}
+
+func (x *relationPrinter) Write(p []byte) (int, error) {
+	n := len(p)
+	for {
+		i := bytes.IndexByte(p, '\n')
+		if i < 0 {
+			x.rest = append(x.rest, p...)
+			return n, nil
+		}
+		l := p[:i]
+		if p = p[i+1:]; len(x.rest) > 0 {
+			x.rest = append(x.rest, l...)
+			l = x.rest
+		}
+		if err := x.line(l); err != nil {
+			return 0, err
+		}
+		x.rest = x.rest[:0]
+	}
+}
+
+// close says whether the answer was whole, and what it was made of.
+func (x *relationPrinter) close(err error) error {
+	if err = errors.Join(err, x.w.Flush()); err != nil {
+		return err
+	}
+	if x.end == nil {
+		return errors.New("relation: the answer ends before its last line: it is not whole")
+	}
+	_, err = fmt.Fprintf(os.Stderr, "%s\n", x.end)
+	return err
+}
+
+func (x *relationPrinter) line(l []byte) error {
+	if len(l) > 0 && l[0] == '{' {
+		var h struct {
+			Fields []struct{ Name string }
+			End    json.RawMessage
+			Error  string
+		}
+		if err := json.Unmarshal(l, &h); err != nil {
+			return err
+		}
+		if h.Error != "" {
+			return errors.New(h.Error)
+		}
+		for _, f := range h.Fields {
+			b, err := json.Marshal(f.Name)
+			if err != nil {
+				return err
+			}
+			x.names = append(x.names, b)
+		}
+		x.end = h.End
+		return nil
+	}
+	var row []json.RawMessage
+	if err := json.Unmarshal(l, &row); err != nil || len(row) != len(x.names) {
+		return fmt.Errorf("relation: a line of the answer is not a row: %v", err)
+	}
+	x.w.WriteByte('{')
+	for i, v := range row {
+		if i > 0 {
+			x.w.WriteByte(',')
+		}
+		x.w.Write(x.names[i])
+		x.w.WriteByte(':')
+		x.w.Write(v)
+	}
+	_, err := x.w.WriteString("}\n")
+	return err
 }
 
 // =============================================================================
