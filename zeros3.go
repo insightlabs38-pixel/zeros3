@@ -329823,7 +329823,7 @@ func (s *Store) recValue(v *recVal) ([]byte, error) {
 		}
 		out = append(out, b...)
 	}
-	if sha256.Sum256(out) != v.sha {
+	if len(v.chunks) == 1 && v.chunks[0].sum != v.sha || len(v.chunks) > 1 && sha256.Sum256(out) != v.sha { // one chunk was hashed when it was read
 		return nil, fmt.Errorf("%w: a value is not the one its record names", errRecordsNode)
 	}
 	return out, nil
@@ -332479,7 +332479,7 @@ const (
 	typedMaxTuple   = recMaxKey - 5
 	typedBatchOps   = 1 << 17 // rows of a batch; a row may be several records
 	typedScanBytes  = 64 << 20
-	typedAPIVersion = 1
+	typedAPIVersion = 2 // 1: no vectors (DF248)
 )
 
 // Bounds of rows; variables so that the lab can move them. They are a part of the format.
@@ -343220,7 +343220,7 @@ func (t TypedType) vecAppendJSON(b, v []byte) []byte {
 
 // ---- blocks -------------------------------------------------------------------
 
-// vecBlock is a decoded block. Nothing in it changes once it is made, but the norms, which the first who needs them computes.
+// vecBlock is a decoded block. Nothing in it changes once it is made, but the norms, which who needs one computes.
 type vecBlock struct {
 	typ   TypedType
 	keys  []string // tuples
@@ -343230,8 +343230,7 @@ type vecBlock struct {
 	idx   []uint32 // sparse: indices
 	cost  int64
 
-	once  sync.Once
-	norms []float64
+	norms []atomic.Uint64 // the bits of |x| and 1 more; 0: not computed yet
 }
 
 func vecKey(id uint32, tuple string) string {
@@ -343244,21 +343243,8 @@ func vecWidth(code byte) int { return [...]int{0, 1, 4, 8}[code] }
 func (t TypedType) vecEncode(keys []string, vals [][]byte) []byte {
 	code, size := byte(vecU8), 12
 	for i, v := range vals {
-		_, elems, n := t.vecParts(v)
-		for j := 0; j < n && code < vecF64; j++ {
-			x := t.vecElem(elems, j)
-			if code == vecU8 && !(x >= 0 && x <= 255 && x == math.Trunc(x) && !(x == 0 && math.Signbit(x))) {
-				code = vecF32
-			}
-			if code == vecF32 {
-				if t.Elem == TypedFloat32 {
-					break
-				}
-				if float64(float32(x)) != x {
-					code = vecF64
-				}
-			}
-		}
+		_, elems, _ := t.vecParts(v)
+		code = max(code, t.vecLeast(elems, code))
 		size += len(keys[i]) + 8 + len(v)
 	}
 	b := append(make([]byte, 0, size), vecMagic...)
@@ -343295,6 +343281,10 @@ func (t TypedType) vecEncode(keys []string, vals [][]byte) []byte {
 			for j := range n {
 				b = binary.LittleEndian.AppendUint32(b, math.Float32bits(float32(t.vecElem(elems, j))))
 			}
+		case t.Elem == TypedFloat32:
+			for ; len(elems) >= 4; elems = elems[4:] {
+				b = append(b, byte(int32(math.Float32frombits(binary.LittleEndian.Uint32(elems)))))
+			}
 		default:
 			for j := range n {
 				b = append(b, byte(t.vecElem(elems, j)))
@@ -343302,6 +343292,32 @@ func (t TypedType) vecEncode(keys []string, vals [][]byte) []byte {
 		}
 	}
 	return b
+}
+
+// vecLeast is the least coding, from code on, that has every element.
+func (t TypedType) vecLeast(e []byte, code byte) byte {
+	if t.Elem == TypedFloat32 {
+		if code == vecU8 {
+			for ; len(e) >= 4; e = e[4:] { // by bits: -0 is no byte
+				u := binary.LittleEndian.Uint32(e)
+				if n := int32(math.Float32frombits(u)); uint32(n) > 255 || math.Float32bits(float32(n)) != u {
+					return vecF32
+				}
+			}
+		}
+		return code
+	}
+	for ; len(e) >= 8 && code < vecF64; e = e[8:] {
+		u := binary.LittleEndian.Uint64(e)
+		x := math.Float64frombits(u)
+		if n := int32(x); code == vecU8 && (uint32(n) > 255 || math.Float64bits(float64(n)) != u) {
+			code = vecF32
+		}
+		if code == vecF32 && float64(float32(x)) != x {
+			code = vecF64
+		}
+	}
+	return code
 }
 
 // vecParseBlock reads a block; it keeps b. What only a check needs (that the coding is the least, that elements are finite) it does not look at.
@@ -343316,7 +343332,7 @@ func (t TypedType) vecParseBlock(b []byte) (*vecBlock, error) {
 	if n == 0 || n > (len(b)-12)/3 {
 		return bad("rows")
 	}
-	x := &vecBlock{typ: t, code: b[4], keys: make([]string, n)}
+	x := &vecBlock{typ: t, code: b[4], keys: make([]string, n), norms: make([]atomic.Uint64, n)}
 	r := typedBuf{b: b[12:]}
 	var key []byte
 	prev := ""
@@ -343406,9 +343422,15 @@ func (b *vecBlock) bytes(i int) []byte {
 	if vecWidth(b.code) == b.typ.elemSize() {
 		return append(out, e...)
 	}
+	if b.code == vecU8 && b.typ.Elem == TypedFloat32 {
+		for _, x := range e {
+			out = binary.LittleEndian.AppendUint32(out, math.Float32bits(float32(x)))
+		}
+		return out
+	}
 	if b.code == vecU8 {
 		for _, x := range e {
-			out = b.typ.vecAppendElem(out, float64(x))
+			out = binary.LittleEndian.AppendUint64(out, math.Float64bits(float64(x)))
 		}
 		return out
 	}
@@ -343684,12 +343706,27 @@ func (s *Store) vecLoad(t TypedType, v *recVal) (b *vecBlock, read int64, err er
 	if b = s.vols.vecs.get(k); b != nil {
 		return b, 0, nil
 	}
-	raw, err := s.recValue(v)
-	if err != nil {
-		return nil, 0, err
-	}
-	if !v.chunked() {
-		raw = bytes.Clone(raw) // not the whole node
+	var raw []byte
+	if v.chunked() {
+		for i, c := range v.chunks { // each is checked by its digest; what they are together was checked when the root got its name
+			p, err := s.casReadH(c.sum, nil, nil)
+			if err != nil {
+				return nil, 0, fmt.Errorf("records: value chunk %x: %w", c.sum, err)
+			}
+			if int64(len(p)) != c.n {
+				return nil, 0, fmt.Errorf("%w: chunk %x is %d bytes, the record says %d", errRecordsNode, c.sum, len(p), c.n)
+			}
+			if len(v.chunks) == 1 {
+				raw = p
+				break
+			}
+			if i == 0 {
+				raw = make([]byte, 0, v.size)
+			}
+			raw = append(raw, p...)
+		}
+	} else {
+		raw = bytes.Clone(v.inline) // not the whole node
 	}
 	if b, err = t.vecParseBlock(raw); err != nil {
 		return nil, 0, err
@@ -344126,27 +344163,25 @@ func (p *VectorProbe) widen() {
 // vecScratch is what one goroutine needs to compute distances.
 type vecScratch struct{ f []float64 }
 
-// norm returns |x| of row i; all of the block's are computed once.
-func (b *vecBlock) norm(i int) float64 {
-	b.once.Do(func() {
-		n := make([]float64, len(b.keys))
-		var f []float64
-		for i := range n {
-			e, idx := b.row(i)
-			f = vecFloats(f[:0], b.code, e)
-			if idx == nil && b.typ.Kind == TypedVector {
-				n[i] = math.Sqrt(b.dot(f, e))
-				continue
-			}
-			var a [8]float64
-			for j, x := range f {
-				a[idx[j]%8] += float64(x * x)
-			}
-			n[i] = math.Sqrt(vecSum(&a))
+// norm returns |x| of row i.
+func (b *vecBlock) norm(i int, s *vecScratch) float64 {
+	if n := b.norms[i].Load(); n != 0 {
+		return math.Float64frombits(n - 1)
+	}
+	e, idx := b.row(i)
+	s.f = vecFloats(s.f[:0], b.code, e)
+	var n float64
+	if b.typ.Kind == TypedVector {
+		n = math.Sqrt(b.dot(s.f, e))
+	} else {
+		var a [8]float64
+		for j, x := range s.f {
+			a[idx[j]%8] += float64(x * x)
 		}
-		b.norms = n
-	})
-	return b.norms[i]
+		n = math.Sqrt(vecSum(&a))
+	}
+	b.norms[i].Store(math.Float64bits(n) + 1)
+	return n
 }
 
 func (b *vecBlock) dot(q []float64, e []byte) float64 {
@@ -344180,7 +344215,7 @@ func (b *vecBlock) distance(p *VectorProbe, i int, most float64, s *vecScratch) 
 		if p.metric == VectorIP {
 			return 0 - xy, true
 		}
-		n := b.norm(i)
+		n := b.norm(i, s)
 		if n == 0 {
 			return 0, false
 		}
@@ -344210,7 +344245,7 @@ func (b *vecBlock) distance(p *VectorProbe, i int, most float64, s *vecScratch) 
 	if p.metric == VectorIP {
 		return 0 - xy, true
 	}
-	n := b.norm(i)
+	n := b.norm(i, s)
 	if n == 0 {
 		return 0, false
 	}
@@ -344530,8 +344565,7 @@ func (t *TypedReader) vecTasks(id uint32, only []string) (out []vecTask, err err
 			have = it.next()
 			continue
 		}
-		n, found := slices.BinarySearch(only, x.last)
-		if n += b2i(found); n > 0 {
+		if n := vecUpTo(only, x.last); n > 0 {
 			x.only, only = only[:n:n], only[n:]
 			out = append(out, x)
 		}
@@ -344547,6 +344581,17 @@ func (t *TypedReader) vecTasks(id uint32, only []string) (out []vecTask, err err
 		}
 	}
 	return out, it.err()
+}
+
+// vecUpTo counts the strings of an ascending list that are at most k; few are looked at if few are.
+func vecUpTo(l []string, k string) int {
+	n := 1
+	for n < len(l) && l[n-1] <= k {
+		n *= 2
+	}
+	from := n / 2
+	i, found := slices.BinarySearch(l[from:min(n, len(l))], k)
+	return from + i + b2i(found)
 }
 
 // vectorField returns a field of vectors.
@@ -344660,7 +344705,7 @@ func (t *TypedReader) Nearest(ctx context.Context, q *VectorSearch) (out [][]Vec
 			if q.Metric == VectorCosine {
 				n := 0
 				for _, i := range sel {
-					if sel[n] = i; b.norm(i) != 0 {
+					if sel[n] = i; b.norm(i, &scratch) != 0 {
 						n++
 					}
 				}
@@ -344734,7 +344779,7 @@ type VectorRows struct {
 func (r *VectorRows) Len() int               { return len(r.b.keys) }
 func (r *VectorRows) Tuple(i int) string     { return r.b.keys[i] }
 func (r *VectorRows) Bytes(i int) []byte     { return r.b.bytes(i) }
-func (r *VectorRows) Norm(i int) float64     { return r.b.norm(i) }
+func (r *VectorRows) Norm(i int) float64     { return r.b.norm(i, &r.s) }
 func (r *VectorRows) Floats(i int) []float64 { e, _ := r.b.row(i); return vecFloats(nil, r.b.code, e) } // a sparse one's without its zeros
 
 // Distance is the exact distance of row i from the probe, unless it is above most: then it is some number above most. ok is false where cosine
@@ -344770,7 +344815,7 @@ func (t *TypedReader) Vectors(ctx context.Context, field, after string, fn func(
 
 // from is the block without its first n rows.
 func (b *vecBlock) from(n int) *vecBlock {
-	x := &vecBlock{typ: b.typ, keys: b.keys[n:], code: b.code, elems: b.elems, idx: b.idx, cost: b.cost}
+	x := &vecBlock{typ: b.typ, keys: b.keys[n:], code: b.code, elems: b.elems, idx: b.idx, cost: b.cost, norms: b.norms[n:]}
 	if b.at != nil {
 		x.at = b.at[n:]
 	} else {
@@ -344808,6 +344853,7 @@ type VectorRequest struct {
 	Within  *float64          `json:"within,omitempty"`
 	Where   *QueryExpr        `json:"where,omitempty"`    // only these rows (section 16zz9)
 	MaxRead int64             `json:"max_read,omitempty"` // of Where
+	Index   string            `json:"index,omitempty"`    // for Where: as in a query, "none" or one that must be used
 	Fields  []string          `json:"fields,omitempty"`   // of the rows found; none: their keys and distances alone
 	Base64  bool              `json:"base64,omitempty"`   // vectors among them by their bytes
 }
@@ -344870,19 +344916,33 @@ func (s *Store) VectorNearest(ctx context.Context, q *VectorRequest) (*VectorRep
 		}
 		x.Queries = append(x.Queries, v.B)
 	}
+	if q.Where == nil && (q.Index != "" || q.MaxRead != 0) {
+		return nil, fmt.Errorf("%w: nearest: index and max_read are for where", errRecords)
+	}
 	if q.Where != nil {
 		x.Only = []string{}
-		r, err := s.RecordsQuery(ctx, &RecordsQuery{Version: tqVersion, From: out.From, Select: []string{t.schema.Fields[t.schema.key[0]].Name},
-			Where: q.Where, MaxRead: q.MaxRead}, func(_ *QueryResult, row *QueryRow) (bool, error) {
-			x.Only = append(x.Only, strings.TrimPrefix(row.key, typedPartRow))
-			return false, nil
-		})
-		if err != nil {
-			return nil, err
+		ask := &RecordsQuery{Version: tqVersion, From: out.From, Select: []string{t.schema.Fields[t.schema.key[0]].Name}, Where: q.Where, MaxRead: q.MaxRead, Index: q.Index}
+		out.Filter = &QueryStats{}
+		for { // rows in the order of their keys; found by an index, so many at a time
+			r, err := s.RecordsQuery(ctx, ask, func(_ *QueryResult, row *QueryRow) (bool, error) {
+				x.Only = append(x.Only, strings.TrimPrefix(row.key, typedPartRow))
+				return false, nil
+			})
+			if err != nil {
+				return nil, err
+			}
+			was := *out.Filter
+			*out.Filter = r.Stats
+			out.Filter.RowsRead += was.RowsRead
+			out.Filter.Selected += was.Selected
+			out.Filter.Decoded += was.Decoded
+			out.Filter.Batches += was.Batches
+			if ask.After = r.Next; r.Next == "" {
+				break
+			}
 		}
-		slices.Sort(x.Only) // an index gives them in its order
 		n := int64(len(x.Only))
-		out.Selected, out.Filter = &n, &r.Stats
+		out.Selected = &n
 	}
 	found, st, err := t.Nearest(ctx, x)
 	if err != nil {
@@ -344935,8 +344995,13 @@ func (s *Store) vectorReply(ctx context.Context, rawQuery string, body []byte) (
 		return nil, err
 	}
 	o, _ := ctx.Value(ownScopeKey{}).(*owner)
-	if err := s.ownHas(o, "records", q.From.ID, errNoSuchRecords); err != nil {
-		return nil, err
+	for _, id := range []string{q.From.ID, q.Index} {
+		if id == "" || id == "none" {
+			continue
+		}
+		if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+			return nil, err
+		}
 	}
 	return s.VectorNearest(ctx, &q)
 }
