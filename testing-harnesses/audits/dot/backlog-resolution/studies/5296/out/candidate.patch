@@ -1,0 +1,839 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159722,7 +159722,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20a4dc8d366cfcfe880ecd51adf0537c124a6e9a305f9799e4e9a629a06626c7"
++const rgProducerSource = "a17b9f24e287ddd6f7df2558c914f01ed762b71381ff6120111ca2332191643d"
+ 
+ // END rgProducerSource
+ 
+@@ -215999,6 +215999,7 @@
+                                           bring what BRANCH, a fork, did into TREE as its next generation; with
+                                           conflicts, which are listed, nothing changes
+   check TREE | digest TREE
++  cdf-read TREE PATH [-var NAME -lo A,B -hi C,D]  classic NetCDF raw selection or directory
+   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
+ -gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
+ -expect N refuses a change unless the head is generation N. Flags come before the arguments.`
+@@ -216045,6 +216046,10 @@
+ }
+ 
+ func runTree(args []string) {
++	if len(args) > 0 && args[0] == "cdf-read" {
++		runClassicCDFRead(args[1:])
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprintln(os.Stderr, treeUsage)
+ 		os.Exit(2)
+@@ -374798,3 +374803,808 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++type CDFDimension struct {
++	Name   string
++	Length int64
++}
++type CDFAttribute struct {
++	Name  string
++	Type  uint32
++	Count int64
++	Raw   []byte
++}
++type CDFPadding struct {
++	Kind   string
++	Offset int64
++	Bytes  []byte
++}
++type CDFVariable struct {
++	Name                       string
++	IDs                        []int64
++	Type                       uint32
++	Attrs                      []CDFAttribute
++	Raw, Padded, Begin, Stride int64
++	Record                     bool
++	Shape                      []int64
++	Dimensions                 []string
++}
++type CDFMetadata struct {
++	Version                            byte
++	HeaderBytes, Records, RecordStride int64
++	Dimensions                         []CDFDimension
++	Attributes                         []CDFAttribute
++	Variables                          []CDFVariable
++	NonzeroPadding                     []CDFPadding
++}
++type cdfParser struct {
++	r              io.ReaderAt
++	size, cap, pos int64
++	width          int
++	meta           CDFMetadata
++}
++
++func cdfErr(s string) error { return errors.New("classic CDF: " + s) }
++func cdfAdd(a, b int64) (int64, error) {
++	if a < 0 || b < 0 || a > math.MaxInt64-b {
++		return 0, cdfErr("extent overflow")
++	}
++	return a + b, nil
++}
++func cdfMul(a, b int64) (int64, error) {
++	if a < 0 || b < 0 || (b > 0 && a > math.MaxInt64/b) {
++		return 0, cdfErr("extent overflow")
++	}
++	return a * b, nil
++}
++func cdfPad(n int64) (int64, error) { x, e := cdfAdd(n, 3); return x &^ 3, e }
++func cdfTypeSize(typ uint32, version byte) (int64, error) {
++	if typ > 6 && version != 5 {
++		return 0, cdfErr("type not supported in version")
++	}
++	switch typ {
++	case 1, 2, 7:
++		return 1, nil
++	case 3, 8:
++		return 2, nil
++	case 4, 5, 9:
++		return 4, nil
++	case 6, 10, 11:
++		return 8, nil
++	}
++	return 0, cdfErr("invalid type")
++}
++func (p *cdfParser) read(n int64) ([]byte, error) {
++	if n < 0 || n > p.cap-p.pos || n > p.size-p.pos || n > math.MaxInt {
++		return nil, cdfErr("header extent or budget")
++	}
++	b := make([]byte, int(n))
++	if n > 0 {
++		k, e := p.r.ReadAt(b, p.pos)
++		if k != len(b) || e != nil {
++			return nil, errors.Join(e, io.ErrUnexpectedEOF)
++		}
++	}
++	p.pos += n
++	return b, nil
++}
++func (p *cdfParser) number(w int) (uint64, error) {
++	b, e := p.read(int64(w))
++	if e != nil {
++		return 0, e
++	}
++	if w == 4 {
++		return uint64(binary.BigEndian.Uint32(b)), nil
++	}
++	return binary.BigEndian.Uint64(b), nil
++}
++func (p *cdfParser) num() (int64, error) {
++	u, e := p.number(p.width)
++	if e != nil {
++		return 0, e
++	}
++	if u > math.MaxInt64 {
++		return 0, cdfErr("metadata count overflow")
++	}
++	return int64(u), nil
++}
++func (p *cdfParser) padded(n int64, kind string) ([]byte, error) {
++	k, e := cdfPad(n)
++	if e != nil {
++		return nil, e
++	}
++	off := p.pos
++	b, e := p.read(k)
++	if e != nil {
++		return nil, e
++	}
++	for _, v := range b[n:] {
++		if v != 0 {
++			p.meta.NonzeroPadding = append(p.meta.NonzeroPadding, CDFPadding{kind, off + n, append([]byte(nil), b[n:]...)})
++			break
++		}
++	}
++	return b[:n:n], nil
++}
++func (p *cdfParser) name() (string, error) {
++	n, e := p.num()
++	if e != nil {
++		return "", e
++	}
++	b, e := p.padded(n, "name")
++	if e != nil {
++		return "", e
++	}
++	if len(b) == 0 || !utf8.Valid(b) {
++		return "", cdfErr("invalid name")
++	}
++	return string(b), nil
++}
++func (p *cdfParser) list(tag uint64, fn func() error) error {
++	t, e := p.number(4)
++	if e != nil {
++		return e
++	}
++	n, e := p.num()
++	if e != nil {
++		return e
++	}
++	if t == 0 && n == 0 {
++		return nil
++	}
++	if t != tag || n > (p.cap-p.pos)/int64(p.width) {
++		return cdfErr("list tag or budget")
++	}
++	for i := int64(0); i < n; i++ {
++		if e = fn(); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++func (p *cdfParser) attributes() ([]CDFAttribute, error) {
++	var a []CDFAttribute
++	seen := map[string]bool{}
++	e := p.list(12, func() error {
++		name, e := p.name()
++		if e != nil {
++			return e
++		}
++		if seen[name] {
++			return cdfErr("duplicate attribute")
++		}
++		seen[name] = true
++		t, e := p.number(4)
++		if e != nil {
++			return e
++		}
++		size, e := cdfTypeSize(uint32(t), p.meta.Version)
++		if e != nil {
++			return e
++		}
++		count, e := p.num()
++		if e != nil {
++			return e
++		}
++		n, e := cdfMul(count, size)
++		if e != nil {
++			return e
++		}
++		raw, e := p.padded(n, "attribute")
++		if e != nil {
++			return e
++		}
++		a = append(a, CDFAttribute{name, uint32(t), count, raw})
++		return nil
++	})
++	return a, e
++}
++func (p *cdfParser) variable() (CDFVariable, error) {
++	var v CDFVariable
++	var e error
++	v.Name, e = p.name()
++	if e != nil {
++		return v, e
++	}
++	rank, e := p.num()
++	if e != nil {
++		return v, e
++	}
++	if rank > (p.cap-p.pos)/int64(p.width) {
++		return v, cdfErr("rank budget")
++	}
++	raw := int64(1)
++	for i := int64(0); i < rank; i++ {
++		id, e := p.num()
++		if e != nil {
++			return v, e
++		}
++		if id >= int64(len(p.meta.Dimensions)) {
++			return v, cdfErr("dimension id")
++		}
++		dim := p.meta.Dimensions[id]
++		v.IDs = append(v.IDs, id)
++		v.Dimensions = append(v.Dimensions, dim.Name)
++		if dim.Length == 0 {
++			if i != 0 {
++				return v, cdfErr("unlimited dimension position")
++			}
++			v.Record = true
++			v.Shape = append(v.Shape, p.meta.Records)
++		} else {
++			raw, e = cdfMul(raw, dim.Length)
++			if e != nil {
++				return v, e
++			}
++			v.Shape = append(v.Shape, dim.Length)
++		}
++	}
++	v.Attrs, e = p.attributes()
++	if e != nil {
++		return v, e
++	}
++	t, e := p.number(4)
++	if e != nil {
++		return v, e
++	}
++	v.Type = uint32(t)
++	width, e := cdfTypeSize(v.Type, p.meta.Version)
++	if e != nil {
++		return v, e
++	}
++	v.Raw, e = cdfMul(raw, width)
++	if e != nil {
++		return v, e
++	}
++	v.Padded, e = cdfPad(v.Raw)
++	if e != nil {
++		return v, e
++	}
++	vs, e := p.num()
++	if e != nil {
++		return v, e
++	}
++	expect := v.Padded
++	if p.width == 4 && expect > 0xfffffffc {
++		expect = 0xffffffff
++	}
++	if vs != expect {
++		return v, cdfErr("inconsistent variable size")
++	}
++	bw := 8
++	if p.meta.Version == 1 {
++		bw = 4
++	}
++	b, e := p.number(bw)
++	if e != nil {
++		return v, e
++	}
++	if b > math.MaxInt64 {
++		return v, cdfErr("begin overflow")
++	}
++	v.Begin = int64(b)
++	return v, nil
++}
++func ParseClassicCDF(r io.ReaderAt, size, maxHeader int64) (CDFMetadata, error) {
++	var empty CDFMetadata
++	if r == nil || size < 4 || maxHeader < 4 {
++		return empty, cdfErr("size or header budget")
++	}
++	p := cdfParser{r: r, size: size, cap: min(size, maxHeader), width: 4}
++	b, e := p.read(4)
++	if e != nil {
++		return empty, e
++	}
++	if string(b[:3]) != "CDF" || (b[3] != 1 && b[3] != 2 && b[3] != 5) {
++		return empty, cdfErr("signature")
++	}
++	p.meta.Version = b[3]
++	if b[3] == 5 {
++		p.width = 8
++	}
++	records, e := p.number(p.width)
++	if e != nil {
++		return empty, e
++	}
++	if (p.width == 4 && records == math.MaxUint32) || records == math.MaxUint64 {
++		return empty, cdfErr("indeterminate record count")
++	}
++	if records > math.MaxInt64 {
++		return empty, cdfErr("record count")
++	}
++	p.meta.Records = int64(records)
++	seen := map[string]bool{}
++	unlimited := false
++	e = p.list(10, func() error {
++		n, e := p.name()
++		if e != nil {
++			return e
++		}
++		if seen[n] {
++			return cdfErr("duplicate dimension")
++		}
++		seen[n] = true
++		d, e := p.num()
++		if e != nil {
++			return e
++		}
++		if d == 0 {
++			if unlimited {
++				return cdfErr("multiple unlimited dimensions")
++			}
++			unlimited = true
++		}
++		p.meta.Dimensions = append(p.meta.Dimensions, CDFDimension{n, d})
++		return nil
++	})
++	if e != nil {
++		return empty, e
++	}
++	p.meta.Attributes, e = p.attributes()
++	if e != nil {
++		return empty, e
++	}
++	seen = map[string]bool{}
++	e = p.list(11, func() error {
++		v, e := p.variable()
++		if e != nil {
++			return e
++		}
++		if seen[v.Name] {
++			return cdfErr("duplicate variable")
++		}
++		seen[v.Name] = true
++		p.meta.Variables = append(p.meta.Variables, v)
++		return nil
++	})
++	if e != nil {
++		return empty, e
++	}
++	p.meta.HeaderBytes = p.pos
++	var fixed, rec []*CDFVariable
++	for i := range p.meta.Variables {
++		v := &p.meta.Variables[i]
++		if v.Begin < p.pos {
++			return empty, cdfErr("header overlap")
++		}
++		if v.Record {
++			rec = append(rec, v)
++			p.meta.RecordStride, e = cdfAdd(p.meta.RecordStride, v.Padded)
++			if e != nil {
++				return empty, e
++			}
++		} else {
++			fixed = append(fixed, v)
++		}
++	}
++	if len(rec) == 1 {
++		p.meta.RecordStride = rec[0].Raw
++	}
++	sort.Slice(fixed, func(i, j int) bool { return fixed[i].Begin < fixed[j].Begin })
++	sort.Slice(rec, func(i, j int) bool { return rec[i].Begin < rec[j].Begin })
++	var end int64
++	for _, v := range fixed {
++		if v.Begin < end {
++			return empty, cdfErr("fixed extent overlap")
++		}
++		end, e = cdfAdd(v.Begin, v.Raw)
++		if e != nil || end > size {
++			return empty, cdfErr("fixed extent outside file")
++		}
++	}
++	if len(rec) > 0 && rec[0].Begin < end {
++		return empty, cdfErr("record overlaps fixed extent")
++	}
++	for i, v := range rec {
++		v.Stride = p.meta.RecordStride
++		if i > 0 {
++			prev := rec[i-1]
++			want, e := cdfAdd(prev.Begin, prev.Padded)
++			if e != nil || v.Begin != want {
++				return empty, cdfErr("record slab geometry")
++			}
++		}
++		if p.meta.Records > 0 {
++			off, e := cdfMul(p.meta.Records-1, v.Stride)
++			if e != nil {
++				return empty, e
++			}
++			end, e = cdfAdd(v.Begin, off)
++			if e != nil {
++				return empty, e
++			}
++			end, e = cdfAdd(end, v.Raw)
++			if e != nil || end > size {
++				return empty, cdfErr("record outside file")
++			}
++		}
++	}
++	return p.meta, nil
++}
++func (v CDFVariable) PointExtent(version byte, point []int64) (int64, int64, error) {
++	if len(point) != len(v.Shape) || (v.Record && len(point) == 0) {
++		return 0, 0, cdfErr("rank mismatch")
++	}
++	for i, x := range point {
++		if x < 0 || x >= v.Shape[i] {
++			return 0, 0, cdfErr("coordinate out of shape")
++		}
++	}
++	start := 0
++	if v.Record {
++		start = 1
++	}
++	off := int64(0)
++	for i := start; i < len(point); i++ {
++		var e error
++		off, e = cdfMul(off, v.Shape[i])
++		if e != nil {
++			return 0, 0, e
++		}
++		off, e = cdfAdd(off, point[i])
++		if e != nil {
++			return 0, 0, e
++		}
++	}
++	width, e := cdfTypeSize(v.Type, version)
++	if e != nil {
++		return 0, 0, e
++	}
++	off, e = cdfMul(off, width)
++	if e != nil {
++		return 0, 0, e
++	}
++	off, e = cdfAdd(v.Begin, off)
++	if e != nil {
++		return 0, 0, e
++	}
++	if v.Record {
++		extra, e := cdfMul(point[0], v.Stride)
++		if e != nil {
++			return 0, 0, e
++		}
++		off, e = cdfAdd(off, extra)
++		if e != nil {
++			return 0, 0, e
++		}
++	}
++	return off, width, nil
++}
++func ReadCDFPoint(r io.ReaderAt, size int64, version byte, v CDFVariable, point []int64) ([]byte, error) {
++	if r == nil || size < 0 {
++		return nil, cdfErr("point source")
++	}
++	off, n, e := v.PointExtent(version, point)
++	if e != nil {
++		return nil, e
++	}
++	if off > size || n > size-off {
++		return nil, cdfErr("point source extent")
++	}
++	b := make([]byte, int(n))
++	k, e := r.ReadAt(b, off)
++	if e != nil || k != len(b) {
++		return nil, fmt.Errorf("classic CDF point: %w", errors.Join(e, io.ErrUnexpectedEOF))
++	}
++	return b, nil
++}
++
++// CDFReadWindow streams exact stored, big-endian row-major array bytes. It
++// deliberately does not apply CF scale/mask conventions. Each callback's slice
++// is valid until the next callback; callers retaining it must copy it.
++func CDFReadWindow(ctx context.Context, r io.ReaderAt, size int64, version byte, v CDFVariable, lo, hi []int64, maxBytes int64, emit func([]byte) error) error {
++	if ctx == nil || r == nil || emit == nil || size < 0 || maxBytes < 0 || len(lo) != len(v.Shape) || len(hi) != len(v.Shape) {
++		return cdfErr("window arguments")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	n := int64(1)
++	empty := false
++	for i, d := range v.Shape {
++		if lo[i] < 0 || hi[i] < lo[i] || hi[i] > d {
++			return cdfErr("window bounds")
++		}
++		if lo[i] == hi[i] {
++			empty = true
++		}
++	}
++	if empty {
++		return nil
++	}
++	for i := range lo {
++		var e error
++		n, e = cdfMul(n, hi[i]-lo[i])
++		if e != nil {
++			return e
++		}
++	}
++	width, e := cdfTypeSize(v.Type, version)
++	if e != nil {
++		return e
++	}
++	total, e := cdfMul(n, width)
++	if e != nil {
++		return e
++	}
++	if maxBytes > 0 && total > maxBytes {
++		return cdfErr("window output budget")
++	}
++	if len(lo) == 0 {
++		b, e := ReadCDFPoint(r, size, version, v, nil)
++		if e != nil {
++			return e
++		}
++		return emit(b)
++	}
++	point := append([]int64(nil), lo...)
++	last := len(point) - 1
++	// For a rank-one record variable the last dimension is the record dimension,
++	// so adjacent values are separated by the complete record stride.
++	span := width
++	if !(v.Record && last == 0) {
++		span, e = cdfMul(hi[last]-lo[last], width)
++		if e != nil {
++			return e
++		}
++	}
++	buf := make([]byte, int(min(int64(1<<20), span)))
++	for {
++		if e = ctx.Err(); e != nil {
++			return e
++		}
++		off, _, e := v.PointExtent(version, point)
++		if e != nil {
++			return e
++		}
++		if off > size || span > size-off {
++			return cdfErr("window source extent")
++		}
++		for pos := int64(0); pos < span; {
++			if e = ctx.Err(); e != nil {
++				return e
++			}
++			k := int(min(int64(len(buf)), span-pos))
++			got, x := r.ReadAt(buf[:k], off+pos)
++			if x != nil || got != k {
++				return errors.Join(x, io.ErrUnexpectedEOF)
++			}
++			if e = emit(buf[:k]); e != nil {
++				return e
++			}
++			pos += int64(k)
++		}
++		if v.Record && last == 0 {
++			point[0]++
++			if point[0] >= hi[0] {
++				break
++			}
++			continue
++		}
++		i := last - 1
++		for ; i >= 0; i-- {
++			point[i]++
++			if point[i] < hi[i] {
++				break
++			}
++			point[i] = lo[i]
++		}
++		if i < 0 {
++			break
++		}
++	}
++	return nil
++}
++
++type cdfFileHeader struct {
++	ctx         context.Context
++	r           io.ReaderAt
++	limit, base int64
++	cache       []byte
++}
++
++func (h *cdfFileHeader) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 || off > h.limit || int64(len(p)) > h.limit-off {
++		return 0, io.EOF
++	}
++	done := 0
++	for len(p) > 0 {
++		if e := h.ctx.Err(); e != nil {
++			return done, e
++		}
++		if h.cache == nil || off < h.base || off >= h.base+int64(len(h.cache)) {
++			h.base = off / 1024 * 1024
++			n := min(int64(1024), h.limit-h.base)
++			h.cache = make([]byte, int(n))
++			k, e := h.r.ReadAt(h.cache, h.base)
++			if k != len(h.cache) || e != nil {
++				return done, errors.Join(e, io.ErrUnexpectedEOF)
++			}
++		}
++		k := copy(p, h.cache[off-h.base:])
++		done += k
++		off += int64(k)
++		p = p[k:]
++	}
++	return done, nil
++}
++
++type ClassicCDFInfo struct {
++	Tree, TreeCommitment, Path string
++	TreeGeneration             uint64
++	FileBytes                  int64
++	Metadata                   CDFMetadata
++}
++type ClassicCDFReader struct {
++	mu     sync.RWMutex
++	reader *FileTreeReader
++	file   *FileTreeFileReader
++	info   ClassicCDFInfo
++}
++
++// FileTreeOpenClassicCDF pins the exact native generation and validates the
++// immutable file's classic CDF directory. Selected bytes are verified through
++// the FileTree reader, not interpreted as a full-object digest proof.
++func (s *Store) FileTreeOpenClassicCDF(ctx context.Context, tree string, gen uint64, p string, maxHeaderBytes int64) (*ClassicCDFReader, error) {
++	if ctx == nil {
++		return nil, cdfErr("context required")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	if maxHeaderBytes == 0 {
++		maxHeaderBytes = 32 << 20
++	}
++	if maxHeaderBytes < 4 {
++		return nil, cdfErr("header budget")
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return nil, e
++	}
++	good := false
++	defer func() {
++		if !good {
++			r.Close()
++		}
++	}()
++	f, e := r.Open(p)
++	if e != nil {
++		return nil, e
++	}
++	h := cdfFileHeader{ctx: ctx, r: f, limit: min(f.Info.Size, maxHeaderBytes)}
++	m, e := ParseClassicCDF(&h, f.Info.Size, maxHeaderBytes)
++	if e != nil {
++		return nil, e
++	}
++	good = true
++	return &ClassicCDFReader{reader: r, file: f, info: ClassicCDFInfo{Tree: r.root.Tree, TreeGeneration: r.root.Gen, TreeCommitment: fmt.Sprintf("%x", r.root.commit), Path: p, FileBytes: f.Info.Size, Metadata: m}}, nil
++}
++func cdfCloneAttrs(a []CDFAttribute) []CDFAttribute {
++	b := append([]CDFAttribute(nil), a...)
++	for i := range b {
++		b[i].Raw = append([]byte(nil), b[i].Raw...)
++	}
++	return b
++}
++func (c *ClassicCDFReader) Info() ClassicCDFInfo {
++	c.mu.RLock()
++	defer c.mu.RUnlock()
++	i := c.info
++	m := &i.Metadata
++	m.Dimensions = append([]CDFDimension(nil), m.Dimensions...)
++	m.Attributes = cdfCloneAttrs(m.Attributes)
++	m.Variables = append([]CDFVariable(nil), m.Variables...)
++	for k := range m.Variables {
++		v := &m.Variables[k]
++		v.IDs = append([]int64(nil), v.IDs...)
++		v.Shape = append([]int64(nil), v.Shape...)
++		v.Dimensions = append([]string(nil), v.Dimensions...)
++		v.Attrs = cdfCloneAttrs(v.Attrs)
++	}
++	m.NonzeroPadding = append([]CDFPadding(nil), m.NonzeroPadding...)
++	for k := range m.NonzeroPadding {
++		m.NonzeroPadding[k].Bytes = append([]byte(nil), m.NonzeroPadding[k].Bytes...)
++	}
++	return i
++}
++func (c *ClassicCDFReader) Close() error {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if c.reader == nil {
++		return nil
++	}
++	e := c.reader.Close()
++	c.reader = nil
++	c.file = nil
++	return e
++}
++func (c *ClassicCDFReader) ReadWindow(ctx context.Context, name string, lo, hi []int64, maxBytes int64, emit func([]byte) error) error {
++	c.mu.RLock()
++	defer c.mu.RUnlock()
++	if c.file == nil {
++		return cdfErr("closed view")
++	}
++	for _, v := range c.info.Metadata.Variables {
++		if v.Name == name {
++			return CDFReadWindow(ctx, c.file, c.info.FileBytes, c.info.Metadata.Version, v, lo, hi, maxBytes, emit)
++		}
++	}
++	return cdfErr("unknown variable")
++}
++func cdfCoordinates(s string) ([]int64, error) {
++	if s == "" {
++		return nil, nil
++	}
++	var out []int64
++	for _, x := range strings.Split(s, ",") {
++		v, e := strconv.ParseInt(x, 10, 64)
++		if e != nil || v < 0 {
++			return nil, cdfErr("coordinate")
++		}
++		out = append(out, v)
++	}
++	return out, nil
++}
++func runClassicCDFRead(args []string) {
++	f := flag.NewFlagSet("tree cdf-read", flag.ExitOnError)
++	db := f.String("store", "./zeros3-data", "offline native store")
++	gen := f.Uint64("gen", 0, "pinned native generation")
++	variable := f.String("var", "", "variable name; omit for directory receipt")
++	low := f.String("lo", "", "inclusive comma-separated coordinates")
++	high := f.String("hi", "", "exclusive comma-separated coordinates")
++	header := f.Int64("max-header-bytes", 0, "header resource budget")
++	output := f.Int64("max-output-bytes", 0, "optional selected raw output budget")
++	av := recordsArgs(f, args)
++	if len(av) != 2 {
++		treeFail(cdfErr("provide TREE PATH"))
++	}
++	treeFail(func() error {
++		if _, e := os.Stat(filepath.Join(*db, "FORMAT.json")); e != nil {
++			return e
++		}
++		lock, e := acquireStoreLock(*db, false)
++		if e != nil {
++			return e
++		}
++		defer lock.release()
++		s, e := OpenStoreShared(*db)
++		if e != nil {
++			return e
++		}
++		defer s.Close()
++		c, e := s.FileTreeOpenClassicCDF(context.Background(), av[0], *gen, av[1], *header)
++		if e != nil {
++			return e
++		}
++		defer c.Close()
++		info := c.Info()
++		if *variable == "" {
++			return ckShow(os.Stdout, info)
++		}
++		lo, e := cdfCoordinates(*low)
++		if e != nil {
++			return e
++		}
++		hi, e := cdfCoordinates(*high)
++		if e != nil {
++			return e
++		}
++		if *low == "" && *high == "" {
++			for _, v := range info.Metadata.Variables {
++				if v.Name == *variable {
++					lo = make([]int64, len(v.Shape))
++					hi = v.Shape
++					break
++				}
++			}
++		}
++		return c.ReadWindow(context.Background(), *variable, lo, hi, *output, func(b []byte) error {
++			n, e := os.Stdout.Write(b)
++			if n != len(b) && e == nil {
++				return io.ErrShortWrite
++			}
++			return e
++		})
++	}())
++}

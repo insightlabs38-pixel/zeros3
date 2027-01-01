@@ -1,0 +1,2 @@
+# Native sparse 64-bit classic CDF holdout
+Test-only exact5296 qualified singleton once terminal. Genuine NetCDF-C no-fill CDF5 width >2^32 and CDF2 last large variable with sentinel vsize; 2 actual sparse4.295GB files (8192 allocated each), six external selected raw queries including4 above 32-bit physical offsets. Native sparse import via existing SyncDir, exact prefix/read/source identity, selected bounded output and whole-output cap refusal. No full 8.59GB hash, no claims about undefined unfilled data or multi-variable producer scaling.
