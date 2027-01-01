@@ -1,0 +1,28 @@
+# code/files.sh: the released command alone; code/check.py answers: the lab's answers; NumPy 2.5.3, no engine code
+fashion.train.npy: 60000 vectors in 2935 blocks (codings {1: 2935}), 787.7 bytes each, equal to the source of 60000
+  exported (60000, 784) float32 equal to the source
+fashion: 50000 neighbours of 500 queries, 50000 are the published ones; the distances differ by at most 0.00012 (float32 there; the others tie)
+nips.npz: 1500 vectors in 103 blocks (codings {1: 103}), 1007.5 bytes each, equal to the source of 1500
+  exported CSR equal to the source
+kos.npz: 3430 vectors in 40 blocks (codings {1: 40}), 225.0 bytes each, equal to the source of 3430
+  exported CSR equal to the source
+dbpedia.f64.npy: 38462 vectors in 7635 blocks (codings {2: 7635}), 6149.8 bytes each, equal to the source of 38462
+  exported (38462, 1536) float64 equal to the source
+sift.train.npy: 1000000 vectors in 8026 blocks (codings {1: 8026}), 131.1 bytes each, equal to the source of 1000000
+  exported (1000000, 128) float32 equal to the source
+sift: 100000 neighbours of 1000 queries, 99989 are the published ones; the distances differ by at most 1.5e-05 (float32 there; the others tie)
+glove.train.npy: 1183514 vectors in 7482 blocks (codings {2: 7482}), 403.1 bytes each, equal to the source of 1183514
+  exported (1183514, 100) float32 equal to the source
+glove: 20000 neighbours of 200 queries, 20000 are the published ones; the distances differ by at most 3.8e-08 (float32 there; the others tie)
+# answers of raw/lab.jsonl
+nips: 5 queries over 934 rows, cosine: the same rows, order and bits
+fashion: 20 queries over 58000 rows, l2sq: the same rows, order and bits
+dbpedia: 20 queries over 36362 rows, cosine: the same rows, order and bits
+sift: 20 queries over 998000 rows, l2sq: the same rows, order and bits
+glove: 5 queries over 1181514 rows, cosine: the same rows, order and bits
+kos: 5 queries over 2220 rows, cosine: the same rows, order and bits
+# code/faiss_flat.py, Faiss 1.16.1 IndexFlat, same host and rows
+sift 998000 x 128, 487 MiB in memory: 1 threads: p50 41.7 ms, 100 together 4216 ms; 4 threads: p50 42.6 ms, 100 together 103 ms
+fashion 58000 x 784, 173 MiB in memory: 1 threads: p50 13.9 ms, 100 together 1371 ms; 4 threads: p50 8.2 ms, 100 together 24 ms
+glove 1181514 x 100, 450 MiB in memory: 1 threads: p50 39.0 ms, 100 together 3892 ms; 4 threads: p50 18.8 ms, 100 together 74 ms
+dbpedia 36362 x 1536, 213 MiB in memory: 1 threads: p50 15.1 ms, 100 together 95 ms; 4 threads: p50 6.8 ms, 100 together 25 ms
