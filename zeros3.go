@@ -211413,7 +211413,7 @@ func (kind *ftMapKind) editLevel(s *Store, sink *volSink, root volRef, level int
 
 // ftTouched adds the bytes of the leaves that sorted keys fall in to total, and stops past limit.
 func (v *ftView) ftTouched(keys []string, total, limit int64) (int64, error) {
-	cur := ftCursor{s: v.s, root: v.tree, level: 1}
+	cur := ftCursor{s: v.s, kind: v.kind, root: v.tree, level: 1}
 	for i := 0; i < len(keys) && total <= limit; {
 		cur.seek(keys[i])
 		if !cur.valid() {
@@ -282840,6 +282840,9 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "get": true, "GET " + zeros3RecordsPrefix + "scan": true, "POST " + zeros3RecordsPrefix + "batch": true,
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
+	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
+	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
+	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
 
@@ -282915,6 +282918,10 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	switch op {
 	case "GET list", "POST create", "POST import":
 		return nil
+	case "GET index-list": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
+		if q.Get("id") == "" {
+			return nil
+		}
 	case "GET diff":
 		if to := q.Get("to_id"); to != "" {
 			if err := s.ownHas(o, "records", to, errNoSuchRecords); err != nil {
@@ -329028,6 +329035,9 @@ func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsR
 	defer rd.Close()
 	defer s.beginOp()()
 	src := rd.root
+	if _, _, is := idxNoteParse(src.Note); is && note == "" {
+		note = src.Note // a fork of an index is an index of the same source (section 16zz7)
+	}
 	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
 		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree}
 	return r, s.recPublish(r)
@@ -329496,6 +329506,9 @@ type RecordBatch struct {
 	Expect  uint64     `json:"expect,omitempty"` // the head the batch is for (0: whichever)
 	Note    string     `json:"note,omitempty"`
 	Ops     []RecordOp `json:"ops"`
+
+	index bool         // made by an index's refresh (section 16zz7)
+	over  *RecordsRoot // the records that the batch changes, when not the head's
 }
 
 // RecordBatchResult says what a batch did.
@@ -329533,8 +329546,8 @@ func (b *RecordBatch) check() error {
 	if len(b.Ops) == 0 || len(b.Ops) > recBatchOps {
 		return fmt.Errorf("%w: a batch has 1 to %d operations", errRecords, recBatchOps)
 	}
-	if len(b.Note) > recMaxNote {
-		return fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+	if len(b.Note) > recMaxNote || !b.index && strings.HasPrefix(b.Note, idxNote) {
+		return fmt.Errorf("%w: a note has at most %d bytes and does not begin with %q", errRecords, recMaxNote, idxNote)
 	}
 	var total int64
 	seen := make(map[string]struct{}, len(b.Ops))
@@ -329626,6 +329639,14 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 	if b.Expect != 0 && b.Expect != head.Gen {
 		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, head.Gen, b.Expect)
 	}
+	if _, _, is := idxNoteParse(head.Note); is && !b.index {
+		return nil, fmt.Errorf("%w: %s", errIndexRecords, id)
+	}
+	from := head
+	if b.over != nil {
+		from = b.over
+		rd.view.tree = from.tree
+	}
 	ops := slices.Clone(b.Ops)
 	slices.SortFunc(ops, func(x, y RecordOp) int { return strings.Compare(x.Key, y.Key) })
 	index := make(map[string]int, len(b.Ops))
@@ -329641,7 +329662,10 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 	have := it.next()
 	for i := range ops {
 		o := &ops[i]
-		for have && it.key < o.Key {
+		for n := 0; have && it.key < o.Key; n++ {
+			if n == 64 { // a gap: go down to the key instead (DF245)
+				it = rd.view.iter(o.Key)
+			}
 			have = it.next()
 		}
 		if err := it.err(); err != nil {
@@ -329678,7 +329702,7 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 	k := s.newVolSink(expect, &st)
 	defer k.abort()
 	rows := make([]ftRow, 0, len(ops))
-	next := *head
+	next := *from
 	for i := range ops {
 		o := &ops[i]
 		switch o.Op {
@@ -329714,7 +329738,7 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 			rows = append(rows, ftRow{key: o.Key})
 		}
 	}
-	if next.tree, err = recMap.edit(s, k, head.tree, rows); err != nil {
+	if next.tree, err = recMap.edit(s, k, from.tree, rows); err != nil {
 		return nil, err
 	}
 	if err := k.flush(); err != nil {
@@ -330640,6 +330664,10 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		return s.recordsImport(bytes.NewReader(body), asNew, o)
 	}
+	if _, name, _ := strings.Cut(op, " "); strings.HasPrefix(name, "index-") { // section 16zz7
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		return s.indexOp(ctx, o, op, rawQuery, body)
+	}
 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
 }
 
@@ -330654,6 +330682,14 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 		{errRecords, http.StatusBadRequest, "InvalidArgument"},
 		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
 		{errNoSuchRecord, http.StatusNotFound, "NoSuchKey"},
+		{errIndexStale, http.StatusConflict, "IndexStale"},
+		{errIndexUnique, http.StatusConflict, "IndexNotUnique"},
+		{errIndexValue, http.StatusUnprocessableEntity, "IndexValueType"},
+		{errIndexToken, http.StatusBadRequest, "InvalidToken"},
+		{errIndexRecords, http.StatusConflict, "RecordsAreIndex"},
+		{errNoIndex, http.StatusBadRequest, "NotAnIndex"},
+		{errIndex, http.StatusBadRequest, "InvalidArgument"},
+		{errIndexCorrupt, http.StatusInternalServerError, "DamagedIndex"},
 		{errRecordsRoot, http.StatusInternalServerError, "DamagedRecords"},
 		{errRecordsNode, http.StatusInternalServerError, "DamagedRecords"},
 	} {
@@ -330721,6 +330757,7 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   drop ID [-gen N]                  delete one generation, or (no -gen) the collection
   export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
   import FILE [-as-new]             a file that export wrote
+  index COMMAND                     secondary indexes by values of the records (records index: its commands)
 Flags may come anywhere; after -- everything is an argument (a key or value that begins with "-").`
 
 func recordsFail(err error) {
@@ -330739,6 +330776,10 @@ func runRecords(args []string) {
 		usage()
 	}
 	cmd := args[0]
+	if cmd == "index" {
+		runIndex(args[1:])
+		return
+	}
 	need := map[string]int{"list": 0, "create": 0, "show": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1,
 		"retain": 1, "drop": 1, "export": 1, "import": 1}
 	n, known := need[cmd]
@@ -330766,21 +330807,7 @@ func runRecords(args []string) {
 	out := f.String("out", "", "export: write the file here")
 	base := f.Uint64("base", 0, "export: build on this generation, which the file does not hold")
 	asNew := f.Bool("as-new", false, "import: as a new collection")
-	// Flags may come before, between or after the arguments (records put ID KEY VALUE -if absent); after "--" all is arguments,
-	// for a key or value that begins with "-".
-	var arg []string
-	for rest := args[1:]; ; {
-		f.Parse(rest)
-		a := f.Args()
-		if len(a) == 0 {
-			break
-		}
-		if i := len(rest) - len(a); i > 0 && rest[i-1] == "--" {
-			arg = append(arg, a...)
-			break
-		}
-		arg, rest = append(arg, a[0]), a[1:]
-	}
+	arg := recordsArgs(f, args[1:])
 	if len(arg) < n || cmd == "retain" && *keep < 1 || cmd == "export" && *out == "" {
 		usage()
 	}
@@ -330887,62 +330914,86 @@ func runRecords(args []string) {
 			q.Set("as_new", "1")
 		}
 	}
-	var call func() (json.RawMessage, error)
-	var export func(w io.Writer) error
-	closeStore := func() error { return nil }
+	call, s, closeStore, err := recordsCaller(cmd, op, q, body, *dir, online, cmd == "create" || cmd == "import")
+	recordsFail(err)
+	export := func(w io.Writer) error {
+		if s != nil {
+			_, err := s.RecordsExport(w, arg[0], *base, *gen)
+			return err
+		}
+		data, err := call()
+		if err == nil {
+			_, err = w.Write(data)
+		}
+		return err
+	}
+	err = recordsCommand(cmd, *out, call, export)
+	if cerr := closeStore(); err == nil {
+		err = cerr
+	}
+	recordsFail(err)
+}
+
+// recordsArgs parses flags that come before, between or after the arguments (records put ID KEY VALUE -if absent); after "--" all is
+// arguments, for a key or value that begins with "-".
+func recordsArgs(f *flag.FlagSet, rest []string) (arg []string) {
+	for {
+		f.Parse(rest)
+		a := f.Args()
+		if len(a) == 0 {
+			return arg
+		}
+		if i := len(rest) - len(a); i > 0 && rest[i-1] == "--" {
+			return append(arg, a...)
+		}
+		arg, rest = append(arg, a[0]), a[1:]
+	}
+}
+
+// recordsCaller readies one operation: on a running server, or on the store in dir, which is then given too. creates: a new store may
+// begin with it, as with volume and tree create.
+func recordsCaller(cmd, op string, q url.Values, body []byte, dir string, online func() (syncClientConfig, bool), creates bool) (call func() (json.RawMessage, error), s *Store, done func() error, err error) {
+	done = func() error { return nil }
+	method, name, _ := strings.Cut(op, " ")
 	if cfg, ok := online(); ok {
-		path := zeros3RecordsPrefix + strings.SplitN(op, " ", 2)[1]
+		path := zeros3RecordsPrefix + name
 		if len(q) > 0 {
 			path += "?" + q.Encode()
 		}
-		method := strings.SplitN(op, " ", 2)[0]
-		call = func() (json.RawMessage, error) {
+		return func() (json.RawMessage, error) {
 			resp, data, err := cfg.signAndDo(context.Background(), method, path, body, nil)
 			if err == nil {
 				err = volReplyError(cmd, resp, data)
 			}
 			return data, err
-		}
-		export = func(w io.Writer) error {
-			data, err := call()
-			if err == nil {
-				_, err = w.Write(data)
-			}
-			return err
-		}
-	} else {
-		creates := cmd == "create" || cmd == "import" // as volume and tree create: a new store may begin with them
-		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
-			recordsFail(err)
-		}
-		writes := op[0] != 'G'
-		lock, err := acquireStoreLock(*dir, writes)
-		recordsFail(err)
-		defer lock.release()
-		open := OpenStoreShared
-		if writes {
-			open = OpenStore
-		}
-		s, err := open(*dir)
-		recordsFail(err)
-		closeStore = s.Close
-		call = func() (json.RawMessage, error) {
+		}, nil, done, nil
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
+		return nil, nil, done, err
+	}
+	writes := method != "GET"
+	lock, err := acquireStoreLock(dir, writes)
+	if err != nil {
+		return nil, nil, done, err
+	}
+	open := OpenStoreShared
+	if writes {
+		open = OpenStore
+	}
+	if s, err = open(dir); err != nil {
+		lock.release()
+		return nil, nil, done, err
+	}
+	return func() (json.RawMessage, error) {
 			v, err := s.recordsOp(context.Background(), op, q.Encode(), body)
 			if err != nil {
 				return nil, err
 			}
 			return json.Marshal(v)
-		}
-		export = func(w io.Writer) error {
-			_, err := s.RecordsExport(w, arg[0], *base, *gen)
-			return err
-		}
-	}
-	err := recordsCommand(cmd, *out, call, export)
-	if cerr := closeStore(); err == nil {
-		err = cerr
-	}
-	recordsFail(err)
+		}, s, func() error {
+			defer lock.release()
+			return s.Close()
+		}, nil
 }
 
 // recordsReadOps reads a batch: JSON lines of operations, or a whole RecordBatch.
@@ -331276,6 +331327,2804 @@ func (l *coreLender) budget() HostBudget {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return HostBudget{CPUs: l.cores(), Memory: l.mem, MemoryFrom: l.from, Lendable: l.most(), Lent: l.lent, Granted: l.granted, Busy: l.busy, Declined: l.declined, Short: l.short}
+}
+
+// =============================================================================
+// 16zz7. Secondary indexes of record collections: generation-bound postings, maintained from differences (`zeros3 records index`, DF245)
+//
+// An index orders the records of a collection (section 16zz4) by typed values that their bytes hold, so that an equality, a range
+// or an ordered page is answered without reading every record. It is derived: the records are the authority, an index can always
+// be made again, and it answers for exactly one state of its source, the one it was made from.
+//
+// Definition. IndexDef: the source collection, the format that says how a record's bytes are read and the schema (a digest the
+// format may check), the indexed fields in order, each with a type and a direction, fields whose values the postings carry
+// (Include), and whether two records may have equal tuples (Unique). Its SHA-256 over canonical JSON is the definition's identity.
+//
+// Values. A field is missing, null, or a value of its type. Its encoding is an element of a typed tuple as typed collections have
+// them in their keys (section 16zz6, DF244): it orders as the value does, missing < null < values, and carries its own length:
+//
+//	missing 01, null 02      bool 3a, 3b      float32 38, float64 39 | the bits, the sign's flipped, or all if negative (-0 < +0, NaN last)
+//	int, uint, timestamp (us since 1970), decimal (unscaled)   20+n or 20-n | magnitude, n bytes big-endian, inverted if negative
+//	binary 04, text 05 | the bytes with 00 as 00 ff | 00       text orders as its UTF-8 bytes
+//
+// and a descending field has every byte inverted. A record whose field cannot be read as its type makes the index refuse the
+// generation, naming the record: leaving it out would be a wrong answer later.
+//
+// Form. An index is itself a record collection, so everything that keeps, moves, checks and deletes collections does so with
+// indexes (archives, owners, captures, generation rules, verify, export, root transactions). Its keys:
+//
+//	00 'd'                 the definition (JSON)            00 's'   the state (JSON): the binding, the runs, what is covered
+//	01 run(u32) posting    a run of edits: 00 (the posting went) or 01 and the included values
+//	02 posting             the base: 01 and the included values
+//	03 SHA-256(posting)    a posting too long for a key: uvarint length, posting, included values; at most idxLongMax of them
+//
+// where a posting is the elements of the tuple, 01, and the record's key. (What follows an element is never 00 or ff, which go on with
+// a text, so all with the same first elements e are those in [e 01, e ff).) Equal tuples differ by the key, so duplicates are ordinary, and
+// every record has exactly one posting. What the index holds is the base under the runs, the newest run first.
+//
+// Binding. The state names the source generation, its commitment and its contents (the digest of the source's map). An index
+// answers only where the contents are equal: postings are a function of records and definition alone, so a fork or an import
+// with the same records is served too, and the answer says which it was. Root, state and postings are one commitment. The note of
+// the root says what it is ("zeros3.index/1 ready ..."), and RecordsCommit refuses ordinary batches on such a collection; a build
+// that does not know indexes writes a generation without that note, which is then no index any more, never a wrong one.
+//
+// Making and maintaining are one thing: the difference from the state the index has (nothing, at first) to the wanted source
+// generation, in source key order, without reading subtrees that both share (idxDiff, bounded memory). Steps of at most idxStepRows
+// edits each become a run and a generation whose state says up to which source key it covers; such a generation is "partial" and
+// answers nothing. After an interruption the next run goes on after that key. The last step checks Unique and says "ready".
+//
+// Runs. Sorted edits that touch a few leaves each would rewrite one node path per edit (DF236 raw/lab.txt: 173 KB for 20 puts), so a
+// small refresh writes them side by side as a run. A new run takes in the newest runs while they are at most idxTier times what it
+// has (so the runs grow geometrically and a read looks at few), and when it has taken them all and the base's leaves that it
+// touches are at most idxFoldBytes per edit, it goes into the base instead. Edits that fall together go there at once.
+//
+// Reads. Equality on leading fields, a range or a text prefix on the next, either direction, a limit, and a token to go on after, bound
+// to definition, query and source contents. Values of records come from the source generation; each record read is checked against
+// its posting. IndexSelect may scan the source instead when the index would read so many records that a scan is cheaper (an estimate
+// decides only this, never which records are in the answer), with the same records, order and tokens, and, if asked to, when no
+// index generation answers for the wanted source generation; otherwise that is an error.
+//
+// Unique. With Unique no two records have equal tuples without a missing or null value. A refresh to a generation that breaks this
+// fails and the index stays where it was. IndexCommit is the enforcement: it checks a batch against the index of the very head the
+// batch is conditioned on, so no other batch can come between check and commit; then it commits, and brings the indexes up to date.
+// Plain batches on the source stay possible; an index then lags, or refuses, and never claims.
+// =============================================================================
+
+const (
+	idxVersion    = 1
+	idxNote       = "zeros3.index/1 "
+	idxKeyDef     = "\x00d"
+	idxKeyState   = "\x00s"
+	idxRun        = "\x01"
+	idxBase       = "\x02"
+	idxLong       = "\x03"
+	idxFieldsMax  = 16
+	idxKeyField   = "$key" // the path that means the record's key
+	hookIndexStep = "index-step"
+)
+
+// Variables for tests and the lab; none is a part of the format.
+var (
+	idxStepRows  = 1<<16 - 1<<10   // edits of one generation: two operations each at most, and a few more
+	idxStepBytes = int64(64 << 20) // and their bytes
+	idxTier      = int64(3)        // a new run takes in newer runs of at most so many times its rows
+	idxFoldBytes = int64(1 << 10)  // bytes of base leaves rewritten per edit that a fold may cost
+	idxLongMax   = int64(1024)     // postings too long for a key
+	idxLongBytes = int64(16 << 20) // and their bytes
+	idxFetch     = 1024            // records fetched together
+	idxScanShare = 0.35            // of the source's records: an index that reads more is not chosen
+	idxRebuild   = 0.5             // edits per record of the source from which a refresh starts over
+)
+
+var (
+	errIndex        = errors.New("index: invalid argument")
+	errNoIndex      = errors.New("index: the collection is not an index")
+	errIndexStale   = errors.New("index: no generation of the index answers for this generation of its source")
+	errIndexValue   = errors.New("index: a record does not have the definition's types")
+	errIndexUnique  = errors.New("index: two records have the same unique tuple")
+	errIndexCorrupt = errors.New("index: corrupt")
+	errIndexToken   = errors.New("index: the token is of another query, definition or source generation")
+	errIndexPaused  = errors.New("index: stopped after the given steps; another refresh goes on")
+	errIndexRecords = errors.New("records: the collection is an index (records index): it changes by refresh only")
+)
+
+// ---- values -------------------------------------------------------------------
+
+// IndexValue is one element of a typed tuple in its canonical encoding, ascending: equal values are ==, and < orders them.
+type IndexValue string
+
+const (
+	IndexMissing IndexValue = "\x01" // the record does not have the field
+	IndexNull    IndexValue = "\x02"
+)
+
+// idxTypes are the types of fields, by the first and last tag of their values.
+var idxTypes = map[string][2]byte{"bool": {0x3a, 0x3b}, "int": {0x10, 0x30}, "uint": {0x20, 0x30}, "timestamp": {0x10, 0x30}, "decimal": {0x10, 0x30},
+	"float32": {0x38, 0x38}, "float64": {0x39, 0x39}, "binary": {4, 4}, "text": {5, 5}}
+
+// Absent reports a missing or null value.
+func (v IndexValue) Absent() bool { return v == IndexMissing || v == IndexNull }
+
+func (v IndexValue) is(typ string) bool {
+	t, n := idxTypes[typ], idxLen(string(v), 0)
+	return n == len(v) && n > 0 && (v.Absent() || v[0] >= t[0] && v[0] <= t[1])
+}
+
+func IndexBool(x bool) IndexValue {
+	if x {
+		return "\x3b"
+	}
+	return "\x3a"
+}
+
+// IndexInt is an int, a uint (neg false), or a timestamp in microseconds.
+func IndexInt(neg bool, magnitude uint64) IndexValue {
+	n := (bits.Len64(magnitude) + 7) / 8
+	b := binary.BigEndian.AppendUint64(nil, magnitude)[8-n:]
+	tag := byte(0x20 + n)
+	if neg {
+		tag = byte(0x20 - n)
+		for i := range b {
+			b[i] = ^b[i]
+		}
+	}
+	return IndexValue(append([]byte{tag}, b...))
+}
+
+func IndexInt64(x int64) IndexValue {
+	if x < 0 {
+		return IndexInt(true, -uint64(x))
+	}
+	return IndexInt(false, uint64(x))
+}
+
+func IndexFloat64(f float64) IndexValue {
+	if f != f {
+		f = math.NaN()
+	}
+	u := math.Float64bits(f)
+	if u>>63 != 0 {
+		u = ^u
+	} else {
+		u |= 1 << 63
+	}
+	return IndexValue(binary.BigEndian.AppendUint64([]byte{0x39}, u))
+}
+
+func IndexText(s string) IndexValue   { return IndexValue(append(idxEscape([]byte{5}, s), 0)) }
+func IndexBinary(s string) IndexValue { return IndexValue(append(idxEscape([]byte{4}, s), 0)) }
+
+func idxEscape(b []byte, s string) []byte {
+	for {
+		i := strings.IndexByte(s, 0)
+		if i < 0 {
+			return append(b, s...)
+		}
+		b = append(append(b, s[:i]...), 0, 0xff)
+		s = s[i+1:]
+	}
+}
+
+// bytes is the content of a text or binary value.
+func (v IndexValue) bytes() string {
+	return strings.ReplaceAll(string(v[1:len(v)-1]), "\x00\xff", "\x00")
+}
+
+// idxLen is the length of the element at the start of b, whose bytes are each xor flip; 0: there is none.
+func idxLen(b string, flip byte) int {
+	if b == "" {
+		return 0
+	}
+	n := 1
+	switch t := b[0] ^ flip; {
+	case t == 1 || t == 2 || t == 0x3a || t == 0x3b:
+	case t >= 0x10 && t <= 0x30:
+		n += max(int(t)-0x20, 0x20-int(t))
+	case t == 0x38:
+		n = 5
+	case t == 0x39:
+		n = 9
+	case t == 4 || t == 5:
+		for {
+			i := strings.IndexByte(b[n:], flip)
+			if i < 0 {
+				return 0
+			}
+			if n += i + 1; n == len(b) || b[n]^flip != 0xff {
+				return n
+			}
+			n++
+		}
+	default:
+		return 0
+	}
+	if n > len(b) {
+		return 0
+	}
+	return n
+}
+
+func idxFlip(b []byte) {
+	for i := range b {
+		b[i] = ^b[i]
+	}
+}
+
+// append is the element as a field of a tuple has it.
+func (v IndexValue) append(b []byte, desc bool) []byte {
+	at := len(b)
+	if b = append(b, v...); desc {
+		idxFlip(b[at:])
+	}
+	return b
+}
+
+// idxTake reads the element at the start of b; n is its length, 0 when there is none.
+func idxTake(b string, desc bool) (v IndexValue, n int) {
+	if !desc {
+		n = idxLen(b, 0)
+		return IndexValue(b[:n]), n
+	}
+	n = idxLen(b, 0xff)
+	x := []byte(b[:n])
+	idxFlip(x)
+	return IndexValue(x), n
+}
+
+// ---- definitions --------------------------------------------------------------
+
+// IndexField names a field of the source's records: by path as the format understands it, or by the ID the schema gives it.
+type IndexField struct {
+	ID   uint32 `json:"id,omitempty"`
+	Path string `json:"path,omitempty"`
+	Type string `json:"type"`
+	Desc bool   `json:"descending,omitempty"`
+}
+
+// IndexDef defines an index.
+type IndexDef struct {
+	Version int          `json:"version"`
+	Source  string       `json:"source"`
+	Format  string       `json:"format"`           // how a record's bytes are read: a key of idxFormats
+	Schema  string       `json:"schema,omitempty"` // the schema's digest, for formats that have one
+	Fields  []IndexField `json:"fields"`
+	Include []IndexField `json:"include,omitempty"`
+	Unique  bool         `json:"unique,omitempty"`
+}
+
+// Hash is the definition's identity.
+func (d *IndexDef) Hash() [32]byte {
+	b, _ := json.Marshal(d)
+	return sha256.Sum256(b)
+}
+
+// idxFormat is a way to read records, compiled for a definition.
+type idxFormat struct {
+	part  string                        // the rows of the source's map whose keys begin so are the records, with what follows as their keys
+	count func(root *RecordsRoot) int64 // how many records a generation has
+	val   bool                          // extract needs a row's value
+	// extract reads the values of the definition's fields, then those of its included ones, from a row of src into out. They must
+	// be a function of the row, what it names, and the definition; not of other rows nor of a schema that the generation has gained since.
+	extract func(src *RecordsReader, key string, val []byte, out []IndexValue) error
+}
+
+// idxFormats compile a definition for a format, or say why they cannot.
+var idxFormats = map[string]func(d *IndexDef) (*idxFormat, error){"json": idxJSON}
+
+// check validates a definition and fills in what it leaves open.
+func (d *IndexDef) check() error {
+	bad := func(f string, a ...any) error { return fmt.Errorf("%w: %s", errIndex, fmt.Sprintf(f, a...)) }
+	if d.Version == 0 {
+		d.Version = idxVersion
+	}
+	d.Format = cmp.Or(d.Format, "json")
+	switch {
+	case d.Version != idxVersion:
+		return bad("definition of version %d (this build speaks %d)", d.Version, idxVersion)
+	case !validSnapshotUUID(d.Source):
+		return bad("the source is a collection's ID")
+	case len(d.Fields) == 0 || len(d.Fields)+len(d.Include) > idxFieldsMax:
+		return bad("an index has 1 to %d fields", idxFieldsMax)
+	case d.Schema != "" && !isHexDigest(d.Schema):
+		return bad("a schema is named by 64 hexadecimal digits")
+	}
+	for i, f := range slices.Concat(d.Fields, d.Include) {
+		if _, ok := idxTypes[f.Type]; !ok {
+			return bad("field %d: type %q is not bool, int, uint, float32, float64, decimal, timestamp, text or binary", i, f.Type)
+		}
+		if f.Path == "" && f.ID == 0 || len(f.Path) > recMaxNote {
+			return bad("field %d has no path or ID, or a path of more than %d bytes", i, recMaxNote)
+		}
+		if i >= len(d.Fields) && f.Desc {
+			return bad("field %d: included fields have no direction", i)
+		}
+	}
+	return nil
+}
+
+// idxPlan is a definition made ready.
+type idxPlan struct {
+	*idxFormat
+	def   IndexDef
+	hash  [32]byte
+	types []string // of Fields, then Include
+	desc  []bool   // of Fields
+}
+
+func (d IndexDef) plan() (*idxPlan, error) {
+	if err := d.check(); err != nil {
+		return nil, err
+	}
+	mk := idxFormats[d.Format]
+	if mk == nil {
+		return nil, fmt.Errorf("%w: this build does not read records of format %q", errIndex, d.Format)
+	}
+	p := &idxPlan{def: d, hash: d.Hash()}
+	for _, f := range d.Fields {
+		p.types, p.desc = append(p.types, f.Type), append(p.desc, f.Desc)
+	}
+	for _, f := range d.Include {
+		p.types = append(p.types, f.Type)
+	}
+	var err error
+	p.idxFormat, err = mk(&p.def)
+	return p, err
+}
+
+// idxEdit is a posting to put (val: 01 and the included values) or to take away (val: 00).
+type idxEdit struct {
+	key string
+	val []byte
+}
+
+func (e *idxEdit) gone() bool { return len(e.val) > 0 && e.val[0] == 0 }
+
+var idxGone = []byte{0}
+
+// posting is the posting of one record, a row of src.
+func (p *idxPlan) posting(src *RecordsReader, key string, val []byte) (idxEdit, error) {
+	var buf [idxFieldsMax]IndexValue
+	vs := buf[:len(p.types)]
+	if err := p.extract(src, key, val, vs); err != nil {
+		return idxEdit{}, fmt.Errorf("%w: record %q: %w", errIndexValue, key, err)
+	}
+	b := make([]byte, 0, 12*len(p.desc)+len(key)+16)
+	e := idxEdit{val: []byte{1}}
+	for i, v := range vs {
+		if !v.is(p.types[i]) {
+			return e, fmt.Errorf("%w: record %q: field %d is not a canonical value of its type", errIndexValue, key, i)
+		}
+		if i < len(p.desc) {
+			b = v.append(b, p.desc[i])
+		} else {
+			e.val = append(e.val, v...)
+		}
+	}
+	e.key = string(append(append(b, 1), key...))
+	return e, nil
+}
+
+// split finds where the tuple of a posting ends; whole: no value of it is missing or null.
+func (p *idxPlan) split(posting string, out []IndexValue) (at int, whole bool, err error) {
+	whole = true
+	for i := range p.desc {
+		v, n := idxTake(posting[at:], p.desc[i])
+		if n == 0 {
+			break
+		}
+		if at += n; v.Absent() {
+			whole = false
+		}
+		if out != nil {
+			out[i] = v
+		}
+		if i == len(p.desc)-1 && at+1 < len(posting) && posting[at] == 1 {
+			return at, whole, nil
+		}
+	}
+	return 0, false, fmt.Errorf("%w: posting %x", errIndexCorrupt, posting[:min(len(posting), 64)])
+}
+
+// ---- JSON records -------------------------------------------------------------
+
+// idxJSON reads fields of records that are JSON objects: a path is a member's name, or, when it begins with "/", a JSON pointer
+// through objects. A timestamp is RFC 3339 text of whole microseconds, binary is base64 text, an int is a number without a fraction. Of members with the same
+// name the last counts, as encoding/json has it.
+func idxJSON(d *IndexDef) (*idxFormat, error) {
+	fields := slices.Concat(d.Fields, d.Include)
+	paths := make([][]string, len(fields))
+	parse := false
+	for i, f := range fields {
+		switch {
+		case f.Path == "":
+			return nil, fmt.Errorf("%w: fields of JSON records have paths", errIndex)
+		case f.Type == "decimal" || f.Type == "float32":
+			return nil, fmt.Errorf("%w: JSON records have no %s", errIndex, f.Type)
+		case f.Path == idxKeyField:
+			if f.Type != "text" && f.Type != "binary" {
+				return nil, fmt.Errorf("%w: %s is text or binary", errIndex, idxKeyField)
+			}
+		case f.Path[0] == '/':
+			for _, x := range strings.Split(f.Path[1:], "/") {
+				paths[i] = append(paths[i], strings.ReplaceAll(strings.ReplaceAll(x, "~1", "/"), "~0", "~"))
+			}
+			parse = true
+		default:
+			paths[i], parse = []string{f.Path}, true
+		}
+	}
+	if d.Schema != "" {
+		return nil, fmt.Errorf("%w: JSON records have no schema", errIndex)
+	}
+	return &idxFormat{val: parse, count: func(r *RecordsRoot) int64 { return r.Records }, extract: func(_ *RecordsReader, key string, val []byte, out []IndexValue) error {
+		if parse && (!utf8.Valid(val) || !json.Valid(val)) {
+			return errors.New("the value is not JSON")
+		}
+		for i := range fields {
+			if paths[i] == nil {
+				if out[i] = IndexBinary(key); fields[i].Type == "text" {
+					if out[i] = IndexText(key); !utf8.ValidString(key) {
+						return errors.New("the key is not text")
+					}
+				}
+				continue
+			}
+			raw := bytes.TrimLeft(val, " \t\r\n")
+			if raw[0] != '{' {
+				return errors.New("the value is not a JSON object")
+			}
+			for _, name := range paths[i] {
+				if raw = idxMember(raw, name); raw == nil {
+					break
+				}
+			}
+			var err error
+			if out[i], err = idxJSONValue(raw, fields[i].Type); err != nil {
+				return fmt.Errorf("field %s: %w", fields[i].Path, err)
+			}
+		}
+		return nil
+	}}, nil
+}
+
+// idxSkip is the length of the valid JSON value at the start of b.
+func idxSkip(b []byte) int {
+	switch b[0] {
+	case '"':
+		for i := 1; ; i++ {
+			if b[i] == '\\' {
+				i++
+			} else if b[i] == '"' {
+				return i + 1
+			}
+		}
+	case '{', '[':
+		depth := 0
+		for i := 0; ; i++ {
+			switch b[i] {
+			case '"':
+				i += idxSkip(b[i:]) - 1
+			case '{', '[':
+				depth++
+			case '}', ']':
+				if depth--; depth == 0 {
+					return i + 1
+				}
+			}
+		}
+	}
+	for i, c := range b {
+		if c <= ' ' || c == ',' || c == '}' || c == ']' {
+			return i
+		}
+	}
+	return len(b)
+}
+
+// idxMember is the value of the last member of this name in a valid JSON object; nil: there is none, or b is no object.
+func idxMember(b []byte, name string) (found []byte) {
+	if b[0] != '{' {
+		return nil
+	}
+	space := func() { b = bytes.TrimLeft(b, " \t\r\n") }
+	for b = b[1:]; ; b = b[1:] { // past '{' or ','
+		if space(); b[0] == '}' {
+			return found
+		}
+		n := idxSkip(b)
+		same := string(b[1:n-1]) == name
+		if bytes.IndexByte(b[:n], '\\') >= 0 {
+			var s string
+			same = json.Unmarshal(b[:n], &s) == nil && s == name
+		}
+		b = b[n:]
+		space()
+		b = b[1:] // ':'
+		space()
+		if n = idxSkip(b); same {
+			found = b[:n]
+		}
+		b = b[n:]
+		if space(); b[0] == '}' {
+			return found
+		}
+	}
+}
+
+// idxJSONValue reads a value of a type from valid JSON; nil: missing.
+func idxJSONValue(raw []byte, typ string) (IndexValue, error) {
+	if raw == nil {
+		return IndexMissing, nil
+	}
+	if raw[0] == 'n' {
+		return IndexNull, nil
+	}
+	no := func() (IndexValue, error) { return "", fmt.Errorf("%.64s is not of the type %s", raw, typ) }
+	var text string
+	isText := raw[0] == '"'
+	if isText {
+		if bytes.IndexByte(raw, '\\') < 0 {
+			text = string(raw[1 : len(raw)-1])
+		} else if json.Unmarshal(raw, &text) != nil {
+			return no()
+		}
+	}
+	number := raw[0] == '-' || raw[0] >= '0' && raw[0] <= '9'
+	switch typ {
+	case "bool":
+		if raw[0] == 't' || raw[0] == 'f' {
+			return IndexBool(raw[0] == 't'), nil
+		}
+	case "int", "uint":
+		if !number {
+			break
+		}
+		digits, neg := strings.CutPrefix(string(raw), "-")
+		u, err := strconv.ParseUint(digits, 10, 64)
+		if errors.Is(err, strconv.ErrRange) {
+			break
+		}
+		if err != nil { // 1.0, 1e3: exact below 2^53
+			f, err := strconv.ParseFloat(digits, 64)
+			if err != nil || f != math.Trunc(f) || f >= 1<<53 {
+				break
+			}
+			u = uint64(f)
+		}
+		if neg = neg && u > 0; neg && (typ == "uint" || u > 1<<63) || !neg && typ == "int" && u >= 1<<63 {
+			break
+		}
+		return IndexInt(neg, u), nil
+	case "float64":
+		s := string(raw)
+		if isText && (text == "NaN" || text == "Infinity" || text == "-Infinity") { // as idxToJSON writes them
+			s, number = text, true
+		}
+		if f, err := strconv.ParseFloat(s, 64); number && err == nil {
+			return IndexFloat64(f), nil
+		}
+	case "timestamp":
+		t, err := time.Parse(time.RFC3339Nano, text)
+		if isText && err == nil && t.Nanosecond()%1000 == 0 {
+			return IndexInt64(t.UnixMicro()), nil
+		}
+	case "text":
+		if isText {
+			return IndexText(text), nil
+		}
+	case "binary":
+		if b, err := base64.StdEncoding.DecodeString(text); isText && err == nil {
+			return IndexBinary(string(b)), nil
+		}
+	}
+	return no()
+}
+
+// idxToJSON writes a value as records have it; a missing one as {"missing":true}, a decimal as its unscaled integer.
+func idxToJSON(v IndexValue, typ string) json.RawMessage {
+	mk := func(x any) json.RawMessage { b, _ := json.Marshal(x); return b }
+	switch {
+	case v == IndexMissing:
+		return json.RawMessage(`{"missing":true}`)
+	case v == IndexNull:
+		return json.RawMessage("null")
+	case v[0] == 0x3a || v[0] == 0x3b:
+		return mk(v[0] == 0x3b)
+	case v[0] == 4:
+		return mk([]byte(v.bytes()))
+	case v[0] == 5:
+		return mk(v.bytes())
+	case v[0] == 0x38 || v[0] == 0x39:
+		b := []byte(v[1:])
+		if b[0]>>7 == 0 {
+			idxFlip(b)
+		} else {
+			b[0] &= 0x7f
+		}
+		var f float64
+		if v[0] == 0x38 {
+			f = float64(math.Float32frombits(binary.BigEndian.Uint32(b)))
+		} else {
+			f = math.Float64frombits(binary.BigEndian.Uint64(b))
+		}
+		switch {
+		case f != f:
+			return mk("NaN")
+		case math.IsInf(f, 0):
+			return mk(map[bool]string{true: "Infinity", false: "-Infinity"}[f > 0])
+		}
+		return mk(f)
+	}
+	b := []byte(v[1:])
+	if v[0] < 0x20 {
+		idxFlip(b)
+	}
+	n := new(big.Int).SetBytes(b)
+	if v[0] < 0x20 {
+		n.Neg(n)
+	}
+	if typ == "timestamp" && n.IsInt64() {
+		return mk(time.UnixMicro(n.Int64()).UTC())
+	}
+	return json.RawMessage(n.String())
+}
+
+// ---- state --------------------------------------------------------------------
+
+// IndexBinding names the source generation that an index generation was made from.
+type IndexBinding struct {
+	Source     string `json:"source"`
+	Gen        uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Contents   string `json:"contents"`
+	Records    int64  `json:"records"`
+}
+
+func (p *idxPlan) binding(r *RecordsRoot) IndexBinding {
+	return IndexBinding{r.ID, r.Gen, hex.EncodeToString(r.commit[:]), hex.EncodeToString(r.tree.sum[:]), p.count(r)}
+}
+
+// IndexRun is a run of edits over the base.
+type IndexRun struct {
+	N    uint32 `json:"n"`
+	Rows int64  `json:"rows"`
+}
+
+// IndexState is an index generation's state.
+type IndexState struct {
+	IndexBinding
+	Complete  bool          `json:"complete"`
+	From      *IndexBinding `json:"from,omitempty"`    // partial: the state the edits since then start from (none: empty)
+	Covered   []byte        `json:"covered,omitempty"` // partial: edits of source keys up to this one are in
+	Next      uint32        `json:"next_run"`
+	Runs      []IndexRun    `json:"runs,omitempty"` // oldest first
+	Long      int64         `json:"long,omitempty"` // postings too long for a key
+	LongBytes int64         `json:"long_bytes,omitempty"`
+}
+
+func (st *IndexState) runRows() (n int64) {
+	for _, r := range st.Runs {
+		n += r.Rows
+	}
+	return n
+}
+
+// clone is a copy to change.
+func (st *IndexState) clone() IndexState {
+	x := *st
+	x.Runs = slices.Clone(st.Runs)
+	return x
+}
+
+// idxNoteOf is the note of an index generation's root.
+func idxNoteOf(hash [32]byte, st *IndexState) string {
+	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", idxNote, map[bool]string{true: "ready", false: "partial"}[st.Complete],
+		hash[:8], st.Source, st.Gen, st.Contents)
+}
+
+// idxNoteParse reads such a note.
+func idxNoteParse(note string) (b IndexBinding, ready, ok bool) {
+	rest, ok := strings.CutPrefix(note, idxNote)
+	f := strings.Fields(rest)
+	if !ok || len(f) != 4 {
+		return b, false, false
+	}
+	src, gen, _ := strings.Cut(strings.TrimPrefix(f[2], "source="), "@")
+	n, err := strconv.ParseUint(gen, 10, 64)
+	return IndexBinding{Source: src, Gen: n, Contents: strings.TrimPrefix(f[3], "contents=")}, f[0] == "ready", err == nil
+}
+
+// IndexReader reads one generation of an index and holds it until Close.
+type IndexReader struct {
+	*idxPlan
+	rd   *RecordsReader
+	st   IndexState
+	long []idxEdit // sorted
+}
+
+// IndexOpen opens generation gen (0: the head) of an index, complete or not.
+func (s *Store) IndexOpen(id string, gen uint64) (*IndexReader, error) {
+	rd, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	ix, err := idxRead(rd)
+	if err != nil {
+		rd.Close()
+		return nil, fmt.Errorf("%w (%s)", err, volKey(id, rd.root.Gen))
+	}
+	return ix, nil
+}
+
+func idxRead(rd *RecordsReader) (*IndexReader, error) {
+	b, ready, ok := idxNoteParse(rd.root.Note)
+	if !ok {
+		return nil, errNoIndex
+	}
+	corrupt := func(why string) (*IndexReader, error) { return nil, fmt.Errorf("%w: %s", errIndexCorrupt, why) }
+	ix := &IndexReader{rd: rd}
+	var def IndexDef
+	for _, x := range []struct {
+		key string
+		to  any
+	}{{idxKeyDef, &def}, {idxKeyState, &ix.st}} {
+		raw, ok, err := rd.Get(x.key)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || volJSON(raw, x.to) != nil {
+			return corrupt("its definition or state")
+		}
+	}
+	var err error
+	if ix.idxPlan, err = def.plan(); err != nil {
+		return nil, err
+	}
+	st := &ix.st
+	if idxNoteOf(ix.hash, st) != rd.root.Note || ready != st.Complete || b.Source != def.Source || st.Source != def.Source ||
+		st.Long < 0 || st.Long > idxLongMax || st.LongBytes > idxLongBytes+recMaxValue ||
+		!slices.IsSortedFunc(st.Runs, func(x, y IndexRun) int { return cmp.Compare(x.N, y.N) }) {
+		return corrupt("its note and state differ")
+	}
+	if st.Long > 0 {
+		n := int64(0)
+		_, err := rd.Scan(RecordsScan{Prefix: idxLong, Values: true}, func(r Record) error {
+			k, w := binary.Uvarint(r.Value)
+			if n++; w <= 0 || k > uint64(len(r.Value)-w) {
+				return fmt.Errorf("%w: a long posting", errIndexCorrupt)
+			}
+			e := idxEdit{string(r.Value[w : w+int(k)]), r.Value[w+int(k):]}
+			if idxLongKey(e.key) != r.Key || len(e.val) == 0 || e.val[0] != 1 {
+				return fmt.Errorf("%w: a long posting", errIndexCorrupt)
+			}
+			ix.long = append(ix.long, e)
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		if n != st.Long {
+			return corrupt("its long postings")
+		}
+		slices.SortFunc(ix.long, idxCmp)
+	}
+	return ix, nil
+}
+
+func idxCmp(x, y idxEdit) int { return strings.Compare(x.key, y.key) }
+
+func idxLongKey(posting string) string {
+	h := sha256.Sum256([]byte(posting))
+	return idxLong + string(h[:])
+}
+
+func idxFits(posting string) bool { return len(posting) <= recMaxKey-5 }
+
+func idxRunKey(n uint32) string { return string(binary.BigEndian.AppendUint32([]byte(idxRun), n)) }
+
+func (ix *IndexReader) Close() error       { return ix.rd.Close() }
+func (ix *IndexReader) Root() *RecordsRoot { return ix.rd.root }
+func (ix *IndexReader) Def() IndexDef      { return ix.def }
+func (ix *IndexReader) State() IndexState  { return ix.st.clone() }
+
+// Answers says whether the index answers for a source generation: "generation" when it is the one it was made from, "contents" when
+// it holds the same records, "" when it does not answer for it.
+func (ix *IndexReader) Answers(src *RecordsRoot) string {
+	b := ix.binding(src)
+	switch {
+	case !ix.st.Complete || b.Contents != ix.st.Contents || b.Records != ix.st.Records:
+		return ""
+	case b == ix.st.IndexBinding:
+		return "generation"
+	}
+	return "contents"
+}
+
+// IndexFor opens the newest generation of an index that answers for a source generation.
+func (s *Store) IndexFor(id string, src *RecordsRoot) (*IndexReader, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, err
+	}
+	want := hex.EncodeToString(src.tree.sum[:])
+	any := false
+	for i := len(gens) - 1; i >= 0; i-- {
+		r, err := s.RecordsRootAt(id, gens[i])
+		if errors.Is(err, errNoSuchRecords) {
+			continue // deleted since
+		}
+		if err != nil {
+			return nil, err
+		}
+		b, ready, ok := idxNoteParse(r.Note)
+		any = any || ok
+		if !ok || !ready || b.Contents != want {
+			continue
+		}
+		ix, err := s.IndexOpen(id, gens[i])
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if ix.Answers(src) != "" {
+			return ix, nil
+		}
+		ix.Close()
+	}
+	if !any {
+		return nil, errNoIndex
+	}
+	return nil, fmt.Errorf("%w: %s, index %s", errIndexStale, volKey(src.ID, src.Gen), id)
+}
+
+// ---- the merged view ----------------------------------------------------------
+
+// idxDown walks the rows of a map from the greatest before a key down.
+type idxDown struct {
+	s     *Store
+	stack []ftFrame // the next row, or at the lower levels the child that holds it
+	err   error
+}
+
+func (s *Store) idxDownFrom(root volRef, before string) *idxDown {
+	d := &idxDown{s: s}
+	for ref := root; ref.n > 0; {
+		n, err := s.mapNode(recMap, ref)
+		if err != nil {
+			d.err = err
+			return d
+		}
+		i, _ := slices.BinarySearch(n.keys, before)
+		d.stack = append(d.stack, ftFrame{n, i - 1}) // a child that begins at before or after it holds nothing before it
+		if n.kids == nil || i == 0 {
+			break
+		}
+		ref = n.kids[i-1]
+	}
+	return d
+}
+
+func (d *idxDown) next() (k string, raw []byte, ok bool) {
+	for d.err == nil && len(d.stack) > 0 {
+		f := &d.stack[len(d.stack)-1]
+		if f.i < 0 {
+			if d.stack = d.stack[:len(d.stack)-1]; len(d.stack) > 0 {
+				d.stack[len(d.stack)-1].i--
+			}
+			continue
+		}
+		if f.n.kids == nil {
+			f.i--
+			return f.n.keys[f.i+1], f.n.vals[f.i+1], true
+		}
+		n, err := d.s.mapNode(recMap, f.n.kids[f.i])
+		if d.err = err; err == nil {
+			d.stack = append(d.stack, ftFrame{n, len(n.keys) - 1})
+		}
+	}
+	return "", nil, false
+}
+
+// idxSource is one sorted source of a merge: a run, the base, the long postings, or edits in memory.
+type idxSource struct {
+	key  string
+	raw  []byte // a row's value as its node has it; in memory: the edit's own
+	rank int    // the newer of equal postings has the less
+	mem  bool
+	step func() (key string, raw []byte, ok bool, err error)
+}
+
+// idxMerge yields the newest edit of each posting in [lo, hi) (hi "": no end) in order, or from the last down.
+type idxMerge struct {
+	s    *Store
+	src  []*idxSource // by their keys in the merge's order, then by rank
+	down bool
+	over string // the posting given last: older edits of it are passed over
+	any  bool
+	err  error
+}
+
+func (m *idxMerge) before(x, y *idxSource) int {
+	c := strings.Compare(x.key, y.key)
+	if m.down {
+		c = -c
+	}
+	return cmp.Or(c, cmp.Compare(x.rank, y.rank))
+}
+
+// advance moves a source on and puts it back in its place.
+func (m *idxMerge) advance(x *idxSource) {
+	k, raw, ok, err := x.step()
+	if err != nil {
+		m.err = err
+	}
+	if !ok || err != nil {
+		return
+	}
+	x.key, x.raw = k, raw
+	i, _ := slices.BinarySearchFunc(m.src, x, m.before)
+	m.src = slices.Insert(m.src, i, x)
+}
+
+// pop gives the next row of any source: the newest of its posting (fresh), or an older one that the newest hides, without its value.
+func (m *idxMerge) pop() (e idxEdit, rank int, fresh, ok bool) {
+	if m.err != nil || len(m.src) == 0 {
+		return e, 0, false, false
+	}
+	x := m.src[0]
+	m.src = m.src[:copy(m.src, m.src[1:])]
+	e.key, rank = x.key, x.rank
+	if fresh = !m.any || e.key != m.over; fresh {
+		if e.val = x.raw; !x.mem {
+			if e.val, m.err = m.s.idxRowValue(x.raw); m.err != nil {
+				return e, 0, false, false
+			}
+		}
+		m.over, m.any = e.key, true
+	}
+	m.advance(x)
+	return e, rank, fresh, m.err == nil
+}
+
+// next gives the newest edit of the next posting.
+func (m *idxMerge) next() (e idxEdit, ok bool) {
+	for {
+		e, _, fresh, ok := m.pop()
+		if !ok || fresh {
+			return e, ok
+		}
+	}
+}
+
+// live is next without the postings that went.
+func (m *idxMerge) live() (e idxEdit, ok bool) {
+	for {
+		if e, ok = m.next(); !ok || !e.gone() {
+			return e, ok
+		}
+	}
+}
+
+func (s *Store) idxRowValue(raw []byte) ([]byte, error) {
+	v, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	b, err := s.recValue(&v)
+	if err == nil && len(b) == 0 {
+		err = fmt.Errorf("%w: an empty posting row", errIndexCorrupt)
+	}
+	return b, err
+}
+
+// region is a source over the rows of the index whose keys begin with prefix.
+func (ix *IndexReader) region(prefix, lo, hi string, down bool, rank int) *idxSource {
+	s := ix.rd.s
+	end := prefix + hi
+	if hi == "" {
+		end, _ = recPrefixEnd(prefix)
+	}
+	x := &idxSource{rank: rank}
+	if down {
+		d := s.idxDownFrom(ix.rd.root.tree, end)
+		x.step = func() (string, []byte, bool, error) {
+			k, raw, ok := d.next()
+			if !ok || k < prefix+lo {
+				return "", nil, false, d.err
+			}
+			return k[len(prefix):], raw, true, nil
+		}
+		return x
+	}
+	it := ix.rd.view.iter(prefix + lo)
+	x.step = func() (string, []byte, bool, error) {
+		if !it.next() || it.key >= end {
+			return "", nil, false, it.err()
+		}
+		return it.key[len(prefix):], it.val, true, nil
+	}
+	return x
+}
+
+func idxMem(edits []idxEdit, lo, hi string, down bool, rank int) *idxSource {
+	i, _ := slices.BinarySearchFunc(edits, idxEdit{key: lo}, idxCmp)
+	j := len(edits)
+	if hi != "" {
+		j, _ = slices.BinarySearchFunc(edits, idxEdit{key: hi}, idxCmp)
+	}
+	edits = edits[i:max(i, j)]
+	return &idxSource{rank: rank, mem: true, step: func() (string, []byte, bool, error) {
+		if len(edits) == 0 {
+			return "", nil, false, nil
+		}
+		e := edits[0]
+		if down {
+			e, edits = edits[len(edits)-1], edits[:len(edits)-1]
+		} else {
+			edits = edits[1:]
+		}
+		return e.key, e.val, true, nil
+	}}
+}
+
+// merge is the view of the index with pending edits over it.
+func (ix *IndexReader) merge(pend []idxEdit, lo, hi string, down bool) *idxMerge {
+	n := len(ix.st.Runs)
+	m := ix.mergeRuns(pend, n, lo, hi, down)
+	if hi == "" || lo < hi {
+		m.advance(ix.region(idxBase, lo, hi, down, n+1))
+		m.advance(idxMem(ix.long, lo, hi, down, n+2))
+	}
+	return m
+}
+
+// mergeRuns is merge of pend and the newest n runs only. Ranks: 0 pend, 1 the newest run and so on.
+func (ix *IndexReader) mergeRuns(pend []idxEdit, n int, lo, hi string, down bool) *idxMerge {
+	m := &idxMerge{s: ix.rd.s, down: down}
+	if hi != "" && lo >= hi {
+		return m
+	}
+	m.advance(idxMem(pend, lo, hi, down, 0))
+	for i := range n {
+		m.advance(ix.region(idxRunKey(ix.st.Runs[len(ix.st.Runs)-1-i].N), lo, hi, down, 1+i))
+	}
+	return m
+}
+
+// ---- differences, streamed ----------------------------------------------------
+
+// idxDiff yields the rows that two maps hold differently in key order, without reading a subtree that both name where their
+// walks meet, in the memory of one path of nodes each. (recDiffTrees keeps all differing rows; it is for small ones.)
+type idxDiff struct {
+	s    *Store
+	a, b []ftFrame // the next entry of each; at the end: empty
+	read int       // nodes
+	skip int       // subtrees
+	err  error
+}
+
+// idxDiffFrom begins at a key ("": at the start).
+func (s *Store) idxDiffFrom(a, b volRef, from string) *idxDiff {
+	d := &idxDiff{s: s}
+	if a == b {
+		return d
+	}
+	open := func(ref volRef) (st []ftFrame) {
+		for ref.n > 0 {
+			n := d.node(ref)
+			if n == nil {
+				return nil
+			}
+			i := 0
+			if from != "" && n.kids != nil {
+				i = n.at(from)
+			} else if from != "" {
+				i, _ = slices.BinarySearch(n.keys, from)
+			}
+			st = append(st, ftFrame{n, i})
+			if n.kids == nil || from == "" {
+				break
+			}
+			ref = n.kids[i]
+		}
+		return idxSettle(st)
+	}
+	d.a, d.b = open(a), open(b)
+	return d
+}
+
+func (d *idxDiff) node(ref volRef) *ftNode {
+	n, err := d.s.mapNode(recMap, ref)
+	if err != nil {
+		d.err = err
+		return nil
+	}
+	d.read++
+	return n
+}
+
+// idxSettle moves past nodes whose entries are used up.
+func idxSettle(st []ftFrame) []ftFrame {
+	for len(st) > 0 && st[len(st)-1].i >= len(st[len(st)-1].n.keys) {
+		if st = st[:len(st)-1]; len(st) > 0 {
+			st[len(st)-1].i++
+		}
+	}
+	return st
+}
+
+// next gives the next key with its two rows (nil: none).
+func (d *idxDiff) next() (key string, x, y []byte, ok bool) {
+	pass := func(st *[]ftFrame) { (*st)[len(*st)-1].i++; *st = idxSettle(*st) }
+	into := func(st *[]ftFrame) {
+		f := (*st)[len(*st)-1]
+		if n := d.node(f.n.kids[f.i]); n != nil {
+			*st = append(*st, ftFrame{n: n})
+		}
+	}
+	for d.err == nil && (len(d.a) > 0 || len(d.b) > 0) {
+		var fa, fb ftFrame
+		c := 0 // which of the two comes first
+		if len(d.a) > 0 {
+			fa = d.a[len(d.a)-1]
+		} else {
+			c = 1
+		}
+		if len(d.b) > 0 {
+			fb = d.b[len(d.b)-1]
+		} else {
+			c = -1
+		}
+		if c == 0 {
+			c = strings.Compare(fa.n.keys[fa.i], fb.n.keys[fb.i])
+		}
+		switch {
+		case c < 0 && fa.n.kids != nil:
+			into(&d.a)
+		case c > 0 && fb.n.kids != nil:
+			into(&d.b)
+		case c < 0:
+			pass(&d.a)
+			return fa.n.keys[fa.i], fa.n.vals[fa.i], nil, true
+		case c > 0:
+			pass(&d.b)
+			return fb.n.keys[fb.i], nil, fb.n.vals[fb.i], true
+		case fa.n.kids == nil && fb.n.kids == nil:
+			pass(&d.a)
+			pass(&d.b)
+			if !bytes.Equal(fa.n.vals[fa.i], fb.n.vals[fb.i]) {
+				return fa.n.keys[fa.i], fa.n.vals[fa.i], fb.n.vals[fb.i], true
+			}
+		case fa.n.level > fb.n.level:
+			into(&d.a)
+		case fb.n.level > fa.n.level:
+			into(&d.b)
+		case fa.n.kids[fa.i] == fb.n.kids[fb.i]:
+			d.skip++
+			pass(&d.a)
+			pass(&d.b)
+		default:
+			into(&d.a)
+			if d.err == nil {
+				into(&d.b)
+			}
+		}
+	}
+	return "", nil, nil, false
+}
+
+// ---- making and maintaining ---------------------------------------------------
+
+// IndexRefreshOptions says what a refresh is to do.
+type IndexRefreshOptions struct {
+	Gen     uint64 // the source generation (0: the head)
+	Rebuild bool   // from the records alone, whatever the index holds
+	Steps   int    // stop after so many generations of the index (0: when done), with errIndexPaused when there is more to do
+}
+
+// IndexResult says what making or refreshing an index did.
+type IndexResult struct {
+	ID        string       `json:"id"`
+	Root      *RecordsRoot `json:"root"`
+	State     IndexState   `json:"state"`
+	How       string       `json:"how"`     // current, resumed, built, refreshed or rebuilt
+	Changes   int64        `json:"changes"` // source records that differed
+	Edits     int64        `json:"edits"`   // of postings
+	Steps     int          `json:"steps"`   // generations written
+	Folded    int64        `json:"folded"`  // edits that went from runs into the base
+	NodesRead int          `json:"source_nodes_read"`
+	Shared    int          `json:"source_subtrees_shared"`
+	NodesNew  int64        `json:"nodes_new"`
+	NodeBytes int64        `json:"node_bytes"`
+}
+
+// IndexCreate makes an index of generation gen (0: the head) of the definition's source, as a new collection.
+func (s *Store) IndexCreate(def IndexDef, o IndexRefreshOptions) (*IndexResult, error) {
+	return s.indexCreateAs(newUUIDv7(), def, o)
+}
+
+func (s *Store) indexCreateAs(id string, def IndexDef, o IndexRefreshOptions) (*IndexResult, error) {
+	p, err := def.plan()
+	if err != nil {
+		return nil, err
+	}
+	src, err := s.RecordsOpen(def.Source, o.Gen) // and it stays while the index is made
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	if _, _, is := idxNoteParse(src.root.Note); is {
+		return nil, fmt.Errorf("%w: the source is an index", errIndex)
+	}
+	if err := s.ownDerived("records", def.Source, "records", id); err != nil { // an owner's index is the owner's
+		return nil, err
+	}
+	if _, err := s.recordsCreateAs(id, ""); err != nil {
+		return nil, err
+	}
+	st := IndexState{IndexBinding: p.binding(src.root)}
+	d, _ := json.Marshal(p.def)
+	b := &RecordBatch{Ops: []RecordOp{{Op: "put", Key: idxKeyDef, Value: d}, idxStateOp(&st)}, Note: idxNoteOf(p.hash, &st), index: true}
+	if _, err := s.RecordsCommit(id, b); err != nil {
+		return nil, err
+	}
+	o.Gen = src.root.Gen
+	res, err := s.IndexRefresh(id, o)
+	if err != nil && !errors.Is(err, errIndexPaused) {
+		if derr := s.RecordsDelete(id); derr != nil {
+			err = errors.Join(err, derr)
+		}
+	} else if err == nil {
+		err = s.idxTidy(id, 1) // the empty generation too
+	}
+	return res, err
+}
+
+func idxStateOp(st *IndexState) RecordOp {
+	b, _ := json.Marshal(st)
+	return RecordOp{Op: "put", Key: idxKeyState, Value: b}
+}
+
+// IndexRefresh brings an index to a generation of its source.
+func (s *Store) IndexRefresh(id string, o IndexRefreshOptions) (res *IndexResult, err error) {
+	ix, err := s.IndexOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { ix.Close() }()
+	src, err := s.RecordsOpen(ix.def.Source, o.Gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	res = &IndexResult{ID: id, Root: ix.rd.root, How: "current"}
+	first := ix.rd.root.Gen
+	defer func() {
+		if err == nil || errors.Is(err, errIndexPaused) {
+			res.Root, res.State = ix.rd.root, ix.State()
+			if err == nil {
+				err = s.idxTidy(id, first)
+			}
+		}
+	}()
+	// step publishes one generation and reopens the index there.
+	step := func(b *RecordBatch) error {
+		r, err := s.RecordsCommit(id, b)
+		if err != nil {
+			return err
+		}
+		res.Steps++
+		res.NodesNew, res.NodeBytes = res.NodesNew+r.NodesNew+r.ChunksNew, res.NodeBytes+r.NodeBytes+r.ChunkBytes
+		next, err := s.IndexOpen(id, r.Root.Gen)
+		if err != nil {
+			return err
+		}
+		ix.Close()
+		ix = next
+		fireTestHook(hookIndexStep)
+		if o.Steps > 0 && res.Steps >= o.Steps {
+			return errIndexPaused
+		}
+		return nil
+	}
+	pass := func(to *RecordsReader, how string, over *RecordsRoot) error {
+		res.How = how
+		more := true
+		for more {
+			var b *RecordBatch
+			var err error
+			if b, more, err = s.idxStep(ix, to, over, res); err != nil {
+				return err
+			}
+			b.over, over = over, nil
+			if err = step(b); err != nil && (more || !errors.Is(err, errIndexPaused)) {
+				return err
+			}
+		}
+		return nil
+	}
+	rebuild := func(how string) error { return pass(src, how, &RecordsRoot{}) }
+	if !ix.st.Complete && !o.Rebuild { // go on with what was interrupted, if the two generations are still there
+		if to := ix.bound(&ix.st.IndexBinding); to != nil {
+			var base *RecordsReader
+			if ix.st.From != nil {
+				base = ix.bound(ix.st.From)
+			}
+			if ix.st.From == nil || base != nil {
+				err = pass(to, "resumed", nil)
+			}
+			to.Close()
+			if base != nil {
+				base.Close()
+			}
+			if err != nil {
+				return res, err
+			}
+		}
+	}
+	switch b := ix.binding(src.root); {
+	case o.Rebuild || !ix.st.Complete:
+		how := "rebuilt"
+		if ix.st.From == nil && !ix.st.Complete {
+			how = "built"
+		}
+		err = rebuild(how)
+	case b == ix.st.IndexBinding:
+	case b.Contents == ix.st.Contents && b.Records == ix.st.Records: // the same records: only the binding moves
+		st := ix.st.clone()
+		st.IndexBinding = b
+		res.How = "refreshed"
+		err = step(&RecordBatch{Ops: []RecordOp{idxStateOp(&st)}, Note: idxNoteOf(ix.hash, &st), Expect: ix.rd.root.Gen, index: true})
+	default:
+		from := ix.bound(&ix.st.IndexBinding)
+		if from == nil { // what the postings were made from is gone, so what went cannot be known
+			err = rebuild("rebuilt")
+			break
+		}
+		if err = pass(src, "refreshed", nil); err == errIdxDense {
+			err = rebuild("rebuilt")
+		}
+		from.Close()
+	}
+	if err != nil {
+		return res, err
+	}
+	for fold := ix.foldable(ix.st.runRows()); fold && len(ix.st.Runs) > 0; { // more than one step could take
+		b, n, err := ix.fold(nil, &ix.st)
+		if err != nil {
+			return res, err
+		}
+		res.Folded += n
+		if err := step(b); err != nil && (len(ix.st.Runs) > 0 || !errors.Is(err, errIndexPaused)) {
+			return res, err
+		}
+	}
+	return res, nil
+}
+
+var errIdxDense = errors.New("index: the difference is as large as the source")
+
+// idxBound opens the generation that a binding names, nil when it is gone or another one.
+func (ix *IndexReader) bound(b *IndexBinding) *RecordsReader {
+	rd, err := ix.rd.s.RecordsOpen(b.Source, b.Gen)
+	if err != nil {
+		return nil
+	}
+	if ix.binding(rd.root) != *b {
+		rd.Close()
+		return nil
+	}
+	return rd
+}
+
+// idxStep makes the next generation on the way to a source generation: what differs, as edits, from where the state stands.
+func (s *Store) idxStep(ix *IndexReader, to *RecordsReader, over *RecordsRoot, res *IndexResult) (b *RecordBatch, more bool, err error) {
+	defer s.beginRead()()
+	st := ix.st.clone()
+	if over != nil { // from nothing, as if the index had been made now
+		st = IndexState{}
+		ix = &IndexReader{idxPlan: ix.idxPlan, rd: &RecordsReader{s: s, root: &RecordsRoot{Gen: ix.rd.root.Gen}, view: ftView{s: s, kind: recMap}}}
+	} else if st.Complete {
+		base := st.IndexBinding
+		st.From, st.Covered = &base, nil
+	}
+	st.IndexBinding, st.Complete = ix.binding(to.root), false
+	old := &RecordsReader{s: s, root: &RecordsRoot{}}
+	if st.From != nil {
+		if old, err = s.RecordsOpen(st.From.Source, st.From.Gen); err != nil {
+			return nil, false, err
+		}
+		defer old.Close()
+	}
+	first := st.Covered == nil
+	from := ix.part
+	if !first {
+		from += string(st.Covered) + "\x00"
+	}
+	d := s.idxDiffFrom(old.root.tree, to.root.tree, from)
+	var pend []idxEdit
+	var size int64
+	dense := int64(math.MaxInt64)
+	if st.From != nil && res.How == "refreshed" {
+		dense = max(int64(idxRebuild*float64(st.Records)), 64)
+	}
+	last := ""
+	for {
+		key, x, y, ok := d.next()
+		if ok {
+			key, ok = strings.CutPrefix(key, ix.part)
+		}
+		if !ok {
+			break
+		}
+		res.Changes++
+		at := len(pend)
+		if pend, err = ix.edits(pend, key, old, x, to, y); err != nil {
+			return nil, false, err
+		}
+		for _, e := range pend[at:] {
+			size += int64(len(e.key) + len(e.val) + 40)
+		}
+		if last = key; res.Edits+int64(len(pend)) >= dense {
+			return nil, false, errIdxDense
+		}
+		if len(pend) >= idxStepRows || size >= idxStepBytes {
+			more = true
+			break
+		}
+	}
+	res.NodesRead += d.read
+	res.Shared += d.skip
+	if d.err != nil {
+		return nil, false, d.err
+	}
+	res.Edits += int64(len(pend))
+	slices.SortFunc(pend, idxCmp)
+	b, err = ix.batch(pend, &st, more, last, first, res)
+	if over != nil && err == nil {
+		def, _ := json.Marshal(ix.def)
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: idxKeyDef, Value: def})
+	}
+	return b, more, err
+}
+
+// change appends what one changed record does to the postings: it had the value old in from, unless
+// that is nil, and has new in to, unless that is nil.
+func (p *idxPlan) change(pend []idxEdit, key string, from *RecordsReader, old []byte, to *RecordsReader, new []byte) ([]idxEdit, error) {
+	var was, is idxEdit
+	var err error
+	had, has := from != nil, to != nil
+	if had {
+		if was, err = p.posting(from, key, old); err != nil {
+			return pend, err
+		}
+	}
+	if has {
+		if is, err = p.posting(to, key, new); err != nil {
+			return pend, err
+		}
+	}
+	if had && (!has || was.key != is.key) {
+		pend = append(pend, idxEdit{was.key, idxGone})
+	}
+	if has && !(had && was.key == is.key && bytes.Equal(was.val, is.val)) {
+		pend = append(pend, is)
+	}
+	return pend, nil
+}
+
+// edits is change for the record's row x in from and y in to (nil: none).
+func (ix *IndexReader) edits(pend []idxEdit, key string, from *RecordsReader, x []byte, to *RecordsReader, y []byte) ([]idxEdit, error) {
+	var vals [2][]byte
+	for i, raw := range [][]byte{x, y} {
+		if raw == nil {
+			if i == 0 {
+				from = nil
+			} else {
+				to = nil
+			}
+		} else if ix.val {
+			v, err := recDecode(raw)
+			if err == nil {
+				vals[i], err = ix.rd.s.recValue(&v)
+			}
+			if err != nil {
+				return pend, err
+			}
+		}
+	}
+	return ix.change(pend, key, from, vals[0], to, vals[1])
+}
+
+// baseBytes is about what the base takes: everything that is not in runs.
+func (ix *IndexReader) baseBytes() int64 {
+	r := ix.rd.root
+	if r.Records == 0 {
+		return 0
+	}
+	return (r.KeyBytes + r.ValueBytes) * max(0, r.Records-ix.st.runRows()) / r.Records
+}
+
+// foldable: rows edits all over the base cost at most idxFoldBytes each.
+func (ix *IndexReader) foldable(rows int64) bool { return ix.baseBytes() <= rows*idxFoldBytes }
+
+// batch is the generation of the index that takes sorted edits in, as one batch on its head. st is the state it will have but for
+// runs and long postings; with more it is partial, covered up to the source key last. DF246's transactions can commit the
+// batch together with the source's own: to do so st needs the new source root, sealed, and nothing else of it.
+func (ix *IndexReader) batch(pend []idxEdit, st *IndexState, more bool, last string, first bool, res *IndexResult) (*RecordBatch, error) {
+	var ops []RecordOp
+	short := make([]idxEdit, 0, len(pend))
+	for _, e := range pend {
+		if idxFits(e.key) {
+			short = append(short, e)
+			continue
+		}
+		k := idxLongKey(e.key)
+		at, had := slices.BinarySearchFunc(ix.long, e, idxCmp)
+		if had {
+			st.Long, st.LongBytes = st.Long-1, st.LongBytes-int64(len(ix.long[at].key)+len(ix.long[at].val))
+		}
+		if e.gone() {
+			ops = append(ops, RecordOp{Op: "delete", Key: k})
+			continue
+		}
+		st.Long, st.LongBytes = st.Long+1, st.LongBytes+int64(len(e.key)+len(e.val))
+		ops = append(ops, RecordOp{Op: "put", Key: k, Value: append(append(binary.AppendUvarint(nil, uint64(len(e.key))), e.key...), e.val...)})
+	}
+	if st.Long > idxLongMax || st.LongBytes > idxLongBytes {
+		return nil, fmt.Errorf("%w: more than %d records (or %d bytes) have values and keys of together more than %d bytes: index a shorter field",
+			errIndex, idxLongMax, idxLongBytes, recMaxKey)
+	}
+	if more {
+		st.Covered = []byte(last)
+		ops = ix.addRun(short, ops, st)
+	} else {
+		if ix.def.Unique {
+			if err := ix.unique(pend, first && st.From != nil); err != nil {
+				return nil, err
+			}
+		}
+		st.Complete, st.From, st.Covered = true, nil, nil
+		rows, take := int64(len(short)), 0
+		all := rows + st.runRows()
+		cheap := all <= int64(idxStepRows) && ix.foldable(all)
+		if !cheap { // the runs that the new one takes in, newest first
+			for i := len(st.Runs) - 1; i >= 0 && st.Runs[i].Rows <= idxTier*rows && rows+st.Runs[i].Rows <= int64(idxStepRows); i-- {
+				rows += st.Runs[i].Rows
+				take++
+			}
+		}
+		merged := short
+		if !cheap && take > 0 {
+			m := ix.mergeRuns(short, take, "", "", false)
+			merged = make([]idxEdit, 0, rows)
+			for e, ok := m.next(); ok; e, ok = m.next() {
+				merged = append(merged, e)
+			}
+			if m.err != nil {
+				return nil, m.err
+			}
+		}
+		if !cheap && take == len(st.Runs) && len(merged) <= 4096 { // edits that fall together are cheap too
+			keys := make([]string, len(merged))
+			for i, e := range merged {
+				keys[i] = idxBase + e.key
+			}
+			limit := int64(len(merged)) * idxFoldBytes
+			n, err := ix.rd.view.ftTouched(keys, 0, limit)
+			if err != nil {
+				return nil, err
+			}
+			cheap = n <= limit
+		}
+		if cheap {
+			b, n, err := ix.fold(short, st)
+			if err != nil {
+				return nil, err
+			}
+			res.Folded += n
+			b.Ops = append(b.Ops, ops...)
+			return b, nil
+		}
+		if len(merged) > 0 {
+			keep := len(st.Runs) - take
+			drop, err := ix.dropRuns(st.Runs[keep:])
+			if err != nil {
+				return nil, err
+			}
+			st.Runs = st.Runs[:keep]
+			ops = ix.addRun(merged, append(ops, drop...), st)
+		}
+	}
+	ops = append(ops, idxStateOp(st))
+	return &RecordBatch{Ops: ops, Note: idxNoteOf(ix.hash, st), Expect: ix.rd.root.Gen, index: true}, nil
+}
+
+// addRun writes edits as a new run.
+func (ix *IndexReader) addRun(edits []idxEdit, ops []RecordOp, st *IndexState) []RecordOp {
+	if len(edits) == 0 {
+		return ops
+	}
+	p := idxRunKey(st.Next)
+	for _, e := range edits {
+		ops = append(ops, RecordOp{Op: "put", Key: p + e.key, Value: e.val})
+	}
+	st.Runs = append(st.Runs, IndexRun{st.Next, int64(len(edits))})
+	st.Next++
+	return ops
+}
+
+// dropRuns deletes the rows of runs.
+func (ix *IndexReader) dropRuns(runs []IndexRun) (ops []RecordOp, err error) {
+	for _, r := range runs {
+		p := idxRunKey(r.N)
+		x := ix.region(p, "", "", false, 0)
+		for {
+			k, _, ok, err := x.step()
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				break
+			}
+			ops = append(ops, RecordOp{Op: "delete", Key: p + k})
+		}
+	}
+	return ops, nil
+}
+
+// fold is a batch that puts pending edits and the least idxStepRows or so postings of the runs into the base. The index says the same
+// before and after; the runs that are used up go from the state.
+func (ix *IndexReader) fold(pend []idxEdit, was *IndexState) (*RecordBatch, int64, error) {
+	defer ix.rd.s.beginRead()()
+	st := was.clone()
+	var ops []RecordOp
+	left := map[uint32]int64{}
+	n := len(ix.st.Runs)
+	for _, r := range st.Runs {
+		left[r.N] = r.Rows
+	}
+	m := ix.mergeRuns(pend, n, "", "", false)
+	took, folded := 0, int64(0)
+	for pend != nil || took < idxStepRows || len(m.src) > 0 && m.src[0].key == m.over { // never between the edits of one posting
+		e, rank, fresh, ok := m.pop()
+		if !ok {
+			break
+		}
+		if rank > 0 {
+			run := ix.st.Runs[n-rank].N
+			ops = append(ops, RecordOp{Op: "delete", Key: idxRunKey(run) + e.key})
+			left[run]--
+			took++
+		}
+		switch {
+		case !fresh:
+		case e.gone():
+			folded++
+			ops = append(ops, RecordOp{Op: "delete", Key: idxBase + e.key})
+		default:
+			folded++
+			ops = append(ops, RecordOp{Op: "put", Key: idxBase + e.key, Value: e.val})
+		}
+	}
+	if m.err != nil {
+		return nil, 0, m.err
+	}
+	runs := st.Runs[:0]
+	for _, r := range st.Runs {
+		if r.Rows = left[r.N]; r.Rows < 0 {
+			return nil, 0, fmt.Errorf("%w: run %d has more rows than its state says", errIndexCorrupt, r.N)
+		}
+		if r.Rows > 0 {
+			runs = append(runs, r)
+		}
+	}
+	if st.Runs = runs; len(runs) == 0 {
+		st.Runs = nil
+	}
+	ops = append(ops, idxStateOp(&st))
+	return &RecordBatch{Ops: ops, Note: idxNoteOf(ix.hash, &st), Expect: ix.rd.root.Gen, index: true}, folded, nil
+}
+
+// unique checks that no two postings, pend over the index, have the same tuple without missing or null values: only those of pend when
+// the index was right before it (some), else all.
+func (ix *IndexReader) unique(pend []idxEdit, some bool) error {
+	dup := func(a, b string, at int) error {
+		vs := make([]IndexValue, len(ix.desc))
+		ix.split(a, vs)
+		t, _ := json.Marshal(ix.tuple(vs))
+		return fmt.Errorf("%w: %.200s: records %q and %q", errIndexUnique, t, a[at+1:], b[at+1:])
+	}
+	if some {
+		for _, e := range pend {
+			if e.gone() {
+				continue
+			}
+			at, whole, err := ix.split(e.key, nil)
+			if err != nil {
+				return err
+			}
+			if !whole {
+				continue
+			}
+			if other, err := ix.holder(pend, e.key[:at], e.key); err != nil {
+				return err
+			} else if other != "" {
+				return dup(e.key, other, at)
+			}
+		}
+		return nil
+	}
+	m := ix.merge(pend, "", "", false)
+	prev, prevAt := "", 0
+	for e, ok := m.live(); ok; e, ok = m.live() {
+		at, whole, err := ix.split(e.key, nil)
+		if err != nil {
+			return err
+		}
+		if !whole {
+			prev = ""
+			continue
+		}
+		if prev != "" && prevAt == at && prev[:at] == e.key[:at] {
+			return dup(prev, e.key, at)
+		}
+		prev, prevAt = e.key, at
+	}
+	return m.err
+}
+
+// holder is a posting of this tuple other than but, "" for none.
+func (ix *IndexReader) holder(pend []idxEdit, tuple, but string) (string, error) {
+	m := ix.merge(pend, tuple+"\x01", tuple+"\xff", false)
+	for e, ok := m.live(); ok; e, ok = m.live() {
+		if e.key != but {
+			return e.key, nil
+		}
+	}
+	return "", m.err
+}
+
+// idxTidy deletes the generations of an index since first that nothing wants: partial ones, and those whose source contents a later
+// one answers for. Readers and captures keep theirs.
+func (s *Store) idxTidy(id string, first uint64) error {
+	defer s.recLock(id)()
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	var drop []uint64
+	for i := len(gens) - 1; i >= 0 && gens[i] >= first; i-- {
+		r, err := s.RecordsRootAt(id, gens[i])
+		if err != nil {
+			return err
+		}
+		b, ready, ok := idxNoteParse(r.Note)
+		if i < len(gens)-1 && (!ok || !ready || seen[b.Contents]) {
+			drop = append(drop, gens[i])
+		}
+		seen[b.Contents] = seen[b.Contents] || ok && ready
+	}
+	slices.Reverse(drop)
+	_, err = s.retainRoots(recordKind, id, drop)
+	return err
+}
+
+// IndexPrune deletes the generations of an index that answer for no generation its source still has, never the head; n is how many.
+func (s *Store) IndexPrune(id string) (n int, err error) {
+	ix, err := s.IndexOpen(id, 0)
+	if err != nil {
+		return 0, err
+	}
+	src := ix.def.Source
+	ix.Close()
+	have := map[string]bool{}
+	gens, err := s.RecordsGenerations(src)
+	if err != nil && !errors.Is(err, errNoSuchRecords) {
+		return 0, err
+	}
+	for _, g := range gens {
+		r, err := s.RecordsRootAt(src, g)
+		if err != nil {
+			return 0, err
+		}
+		have[hex.EncodeToString(r.tree.sum[:])] = true
+	}
+	defer s.recLock(id)()
+	if gens, err = s.RecordsGenerations(id); err != nil {
+		return 0, err
+	}
+	var drop []uint64
+	for _, g := range gens[:len(gens)-1] {
+		r, err := s.RecordsRootAt(id, g)
+		if err != nil {
+			return 0, err
+		}
+		if b, ready, ok := idxNoteParse(r.Note); !ok || !ready || !have[b.Contents] {
+			drop = append(drop, g)
+		}
+	}
+	return s.retainRoots(recordKind, id, drop)
+}
+
+// ---- reading ------------------------------------------------------------------
+
+// IndexBound is an end of a range.
+type IndexBound struct {
+	Value     IndexValue
+	Exclusive bool
+}
+
+// IndexQuery selects records by their tuples: Eq are the values of the leading fields; From and To, or Prefix (text, bytes), bound the
+// field after them, in the order of its values whatever its direction. A range with To and without From begins at the values: a
+// missing or null field is in it only when From says so. Without a range every record with the leading values is selected.
+type IndexQuery struct {
+	Eq       []IndexValue
+	From, To *IndexBound
+	Prefix   *string
+	Reverse  bool   // from the last in the index's order
+	Limit    int    // 0: recScanMax
+	After    string // the token of the page before
+	Values   bool   // with the records
+	Plan     string // "index", "scan", or "" for the cheaper one
+	Fallback bool   // scan when no generation of the index answers for the source generation
+}
+
+// IndexEntry is one selected record.
+type IndexEntry struct {
+	Key     string
+	Tuple   []IndexValue
+	Include []IndexValue
+	Record  *Record // with Values
+
+	plan *idxPlan
+}
+
+func (e IndexEntry) MarshalJSON() ([]byte, error) {
+	v := struct {
+		Key     string            `json:"key,omitempty"`
+		Key64   []byte            `json:"key_base64,omitempty"`
+		Tuple   []json.RawMessage `json:"tuple"`
+		Include []json.RawMessage `json:"include,omitempty"`
+		Record  *Record           `json:"record,omitempty"`
+	}{Tuple: e.plan.tuple(e.Tuple), Include: e.plan.tuple(append(slices.Clone(e.Tuple), e.Include...))[len(e.Tuple):], Record: e.Record}
+	if utf8.ValidString(e.Key) {
+		v.Key = e.Key
+	} else {
+		v.Key64 = []byte(e.Key)
+	}
+	return json.Marshal(v)
+}
+
+// tuple is values of the first fields in JSON.
+func (p *idxPlan) tuple(vs []IndexValue) []json.RawMessage {
+	out := make([]json.RawMessage, len(vs))
+	for i, v := range vs {
+		out[i] = idxToJSON(v, p.types[i])
+	}
+	return out
+}
+
+// IndexAnswer says how a query was answered.
+type IndexAnswer struct {
+	Source   IndexBinding `json:"source"`
+	Plan     string       `json:"plan"` // index or scan
+	Why      string       `json:"why"`
+	IndexGen uint64       `json:"index_generation,omitempty"`
+	Match    string       `json:"match,omitempty"` // generation, or contents: another generation with the same records
+	Estimate int64        `json:"estimate"`        // records in the range, about
+	Rows     int          `json:"rows"`
+	Read     int64        `json:"source_records_read"`
+	Next     string       `json:"next,omitempty"` // the token of the next page
+}
+
+// bounds is the range of postings [lo, hi) that a query selects (hi "": no end).
+func (p *idxPlan) bounds(q *IndexQuery) (lo, hi string, err error) {
+	bad := func(f string, a ...any) (string, string, error) {
+		return "", "", fmt.Errorf("%w: %s", errIndex, fmt.Sprintf(f, a...))
+	}
+	n := len(q.Eq)
+	if n > len(p.desc) {
+		return bad("%d values for %d fields", n, len(p.desc))
+	}
+	var b []byte
+	for i, v := range q.Eq {
+		if !v.is(p.types[i]) {
+			return bad("value %d is not of the field's type %s", i, p.types[i])
+		}
+		b = v.append(b, p.desc[i])
+	}
+	pre := string(b)
+	if n > 0 {
+		lo, hi = pre+"\x01", pre+"\xff"
+	}
+	if q.From == nil && q.To == nil && q.Prefix == nil {
+		return lo, hi, nil
+	}
+	if n == len(p.desc) {
+		return bad("no field is left for a range")
+	}
+	desc, typ := p.desc[n], p.types[n]
+	if q.Prefix != nil {
+		if typ != "text" && typ != "binary" || q.From != nil || q.To != nil {
+			return bad("a prefix is of a text or binary field, and without a range")
+		}
+		b = idxEscape(append(b, idxTypes[typ][0]), *q.Prefix)
+		if desc {
+			idxFlip(b[len(pre):])
+		}
+		hi, _ = recPrefixEnd(string(b))
+		return string(b), hi, nil
+	}
+	first, last := q.From, q.To // in the order of the postings, where a descending field has its greatest values first
+	if desc {
+		first, last = last, first
+	}
+	for _, x := range []*IndexBound{first, last} {
+		if x != nil && !x.Value.is(typ) {
+			return bad("a bound is not of the field's type %s", typ)
+		}
+	}
+	at := func(x *IndexBound, after bool) string { // the place before or after all that have the bound's value
+		return pre + string(append(x.Value.append(nil, desc), map[bool]byte{true: 0xff, false: 1}[after]))
+	}
+	if first != nil {
+		lo = at(first, first.Exclusive)
+	} else if !desc && !last.Value.Absent() {
+		lo = pre + "\x03" // after missing and null
+	}
+	if last != nil {
+		hi = at(last, !last.Exclusive)
+	} else if desc && !first.Value.Absent() {
+		hi = pre + "\xfd" // before null and missing, inverted
+	}
+	return lo, hi, nil
+}
+
+// token is the place after a posting, for this definition, query and source contents alone.
+func (p *idxPlan) tokenHead(q *IndexQuery, contents string) []byte {
+	b, _ := json.Marshal([]any{hex.EncodeToString(p.hash[:]), contents, q.Eq, q.From, q.To, q.Prefix, q.Reverse})
+	h := sha256.Sum256(b)
+	return h[:8]
+}
+
+func (p *idxPlan) after(q *IndexQuery, contents, lo, hi string) (string, error) {
+	if q.After == "" {
+		return "", nil
+	}
+	b, err := base64.RawURLEncoding.DecodeString(q.After)
+	if err != nil || len(b) <= 8 || !bytes.Equal(b[:8], p.tokenHead(q, contents)) {
+		return "", errIndexToken
+	}
+	at := string(b[8:])
+	if at < lo || hi != "" && at >= hi {
+		return "", errIndexToken
+	}
+	return at, nil
+}
+
+// idxRank is about which part of a map's rows are before key.
+func (s *Store) idxRank(ref volRef, key string) (float64, error) {
+	base, width := 0.0, 1.0
+	for ref.n > 0 {
+		n, err := s.mapNode(recMap, ref)
+		if err != nil {
+			return 0, err
+		}
+		width /= float64(len(n.keys))
+		i, ok := slices.BinarySearch(n.keys, key)
+		if n.kids == nil || i == 0 {
+			return base + width*float64(i), nil
+		}
+		if !ok {
+			i--
+		}
+		base += width * float64(i)
+		ref = n.kids[i]
+	}
+	return base, nil
+}
+
+// estimate is about how many postings are in a range, from the nodes on the way to its ends.
+func (ix *IndexReader) estimate(lo, hi string) (int64, error) {
+	s, root := ix.rd.s, ix.rd.root
+	total := 0.0
+	part := func(prefix string) error {
+		end := prefix + hi
+		if hi == "" {
+			end, _ = recPrefixEnd(prefix)
+		}
+		a, err := s.idxRank(root.tree, prefix+lo)
+		if err != nil {
+			return err
+		}
+		b, err := s.idxRank(root.tree, end)
+		total += max(0, b-a) * float64(root.Records)
+		return err
+	}
+	err := part(idxBase)
+	for _, r := range ix.st.Runs {
+		err = cmp.Or(err, part(idxRunKey(r.N)))
+	}
+	return min(int64(total+0.5), ix.st.Records), err
+}
+
+// entry decodes a posting.
+func (p *idxPlan) entry(e idxEdit) (IndexEntry, error) {
+	out := IndexEntry{Tuple: make([]IndexValue, len(p.desc)), plan: p}
+	at, _, err := p.split(e.key, out.Tuple)
+	if err != nil {
+		return out, err
+	}
+	out.Key = e.key[at+1:]
+	rest := string(e.val[1:])
+	for range p.types[len(p.desc):] {
+		v, n := idxTake(rest, false)
+		if n == 0 {
+			return out, fmt.Errorf("%w: included values of record %q", errIndexCorrupt, out.Key)
+		}
+		out.Include, rest = append(out.Include, v), rest[n:]
+	}
+	if rest != "" {
+		return out, fmt.Errorf("%w: included values of record %q", errIndexCorrupt, out.Key)
+	}
+	return out, nil
+}
+
+// IndexSelect answers a query on generation gen (0: the head) of an index's source: fn gets the selected records in the index's
+// order, or from the last with Reverse.
+func (s *Store) IndexSelect(ctx context.Context, id string, gen uint64, q IndexQuery, fn func(IndexEntry) error) (*IndexAnswer, error) {
+	ix, err := s.IndexOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { ix.Close() }()
+	src, err := s.RecordsOpen(ix.def.Source, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	defer s.beginRead()()
+	if q.Limit < 0 || q.Limit > recScanMax || q.Plan != "" && q.Plan != "index" && q.Plan != "scan" {
+		return nil, fmt.Errorf("%w: a page has at most %d records, and the plan is index or scan", errIndex, recScanMax)
+	}
+	limit, records := cmp.Or(q.Limit, recScanMax), ix.count(src.root)
+	ans := &IndexAnswer{Source: ix.binding(src.root), Plan: "index"}
+	lo, hi, err := ix.bounds(&q)
+	if err != nil {
+		return nil, err
+	}
+	after, err := ix.after(&q, ans.Source.Contents, lo, hi)
+	if err != nil {
+		return nil, err
+	}
+	if after != "" {
+		if q.Reverse {
+			hi = after
+		} else {
+			lo = after + "\x00"
+		}
+	}
+	if q.Plan == "scan" {
+		ans.Plan, ans.Why = "scan", "asked for"
+	} else {
+		if ix.Answers(src.root) == "" {
+			other, err := s.IndexFor(id, src.root)
+			switch {
+			case err == nil:
+				ix.Close()
+				ix = other
+			case errors.Is(err, errIndexStale) && q.Fallback && q.Plan == "":
+				ans.Plan, ans.Why = "scan", "no generation of the index answers for this source generation"
+			default:
+				return nil, err
+			}
+		}
+		if ans.Plan == "index" {
+			if ans.Estimate, err = ix.estimate(lo, hi); err != nil {
+				return nil, err
+			}
+			ans.IndexGen, ans.Match, ans.Why = ix.rd.root.Gen, ix.Answers(src.root), "asked for"
+			if q.Plan == "" {
+				need := min(ans.Estimate, int64(limit))
+				if ans.Why = "the postings have all that is asked for"; q.Values {
+					ans.Why = fmt.Sprintf("reads about %d of %d records", need, records)
+					if float64(need) > idxScanShare*float64(records) && need > 64 {
+						ans.Plan, ans.IndexGen, ans.Match = "scan", 0, ""
+					}
+				}
+			}
+		}
+	}
+	var page []idxEdit
+	more := false
+	give := func() error {
+		out := make([]IndexEntry, len(page))
+		for i, e := range page {
+			var err error
+			if out[i], err = ix.entry(e); err != nil {
+				return err
+			}
+		}
+		if q.Values { // in the order of their keys: each node of the source is gone to once
+			order := make([]int, len(page))
+			for i := range order {
+				order[i] = i
+			}
+			slices.SortFunc(order, func(a, b int) int { return strings.Compare(out[a].Key, out[b].Key) })
+			for _, i := range order {
+				v, ok, err := src.row(ix.part + out[i].Key)
+				if err != nil {
+					return err
+				}
+				var b []byte
+				if ok {
+					if b, err = s.recValue(&v); err != nil {
+						return err
+					}
+				}
+				if ans.Plan == "index" {
+					ans.Read++
+					is, err := ix.posting(src, out[i].Key, b)
+					if !ok || err != nil || is.key != page[i].key || !bytes.Equal(is.val, page[i].val) {
+						return fmt.Errorf("%w: record %q is not what its posting says", errIndexCorrupt, out[i].Key)
+					}
+				}
+				if b == nil {
+					b = []byte{}
+				}
+				out[i].Record = &Record{Key: out[i].Key, Value: b, Size: v.length(), SHA256: v.sum()}
+			}
+		}
+		for _, e := range out {
+			if err := cmp.Or(ctx.Err(), fn(e)); err != nil {
+				return err
+			}
+			ans.Rows++
+		}
+		return nil
+	}
+	last := ""
+	if ans.Plan == "index" {
+		m := ix.merge(nil, lo, hi, q.Reverse)
+		for n := 0; ; n++ {
+			e, ok := m.live()
+			if !ok {
+				break
+			}
+			if more = n == limit; more {
+				break
+			}
+			page, last = append(page, e), e.key
+			if len(page) == idxFetch {
+				if err := give(); err != nil {
+					return nil, err
+				}
+				page = page[:0]
+			}
+		}
+		if m.err != nil {
+			return nil, m.err
+		}
+	} else {
+		order := idxCmp
+		if q.Reverse {
+			order = func(x, y idxEdit) int { return idxCmp(y, x) }
+		}
+		keep := func() { // the first limit, and one to know of more
+			if slices.SortFunc(page, order); len(page) > limit+1 {
+				clear(page[limit+1:])
+				page = page[:limit+1]
+			}
+		}
+		it := src.view.iter(ix.part)
+		for it.next() && strings.HasPrefix(it.key, ix.part) {
+			if ans.Read++; ans.Read%1024 == 0 && ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			at := len(page)
+			if page, err = ix.edits(page, it.key[len(ix.part):], nil, nil, src, it.val); err != nil {
+				return nil, err
+			}
+			if k := page[at].key; k < lo || hi != "" && k >= hi {
+				page = page[:at]
+			} else if len(page) >= 2*limit+1024 {
+				keep()
+			}
+		}
+		if err := it.err(); err != nil {
+			return nil, err
+		}
+		if keep(); len(page) > limit {
+			more, page = true, page[:limit]
+		}
+		if len(page) > 0 {
+			last = page[len(page)-1].key
+		}
+	}
+	if err := give(); err != nil {
+		return nil, err
+	}
+	if more {
+		ans.Next = base64.RawURLEncoding.EncodeToString(append(ix.tokenHead(&q, ans.Source.Contents), last...))
+	}
+	return ans, nil
+}
+
+// get is the live posting's value, nil when there is none.
+func (ix *IndexReader) get(posting string) ([]byte, error) {
+	if !idxFits(posting) {
+		if i, ok := slices.BinarySearchFunc(ix.long, idxEdit{key: posting}, idxCmp); ok {
+			return ix.long[i].val, nil
+		}
+		return nil, nil
+	}
+	for i := len(ix.st.Runs); i >= 0; i-- {
+		p := idxBase
+		if i > 0 {
+			p = idxRunKey(ix.st.Runs[i-1].N)
+		}
+		raw, ok, err := ix.rd.view.get(p + posting)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		v, err := ix.rd.s.idxRowValue(raw)
+		if err != nil || v[0] == 0 {
+			return nil, err
+		}
+		return v, nil
+	}
+	return nil, nil
+}
+
+// IndexCheck is what IndexVerify found.
+type IndexCheck struct {
+	Root    *RecordsRoot `json:"root"`
+	State   IndexState   `json:"state"`
+	Records int64        `json:"records"` // of the source, each with its posting
+}
+
+// IndexVerify proves generation gen (0: the head) of an index against the source generation that it names: as many live postings as
+// records, in strict order, every record's posting there with its included values, run lengths as stated, and uniqueness.
+func (s *Store) IndexVerify(ctx context.Context, id string, gen uint64) (*IndexCheck, error) {
+	ix, err := s.IndexOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer ix.Close()
+	if !ix.st.Complete {
+		return nil, fmt.Errorf("%w: generation %d is partial", errIndexStale, ix.rd.root.Gen)
+	}
+	src := ix.bound(&ix.st.IndexBinding)
+	if src == nil {
+		return nil, fmt.Errorf("%w: the source generation %d is gone", errIndexStale, ix.st.Gen)
+	}
+	defer src.Close()
+	defer s.beginRead()()
+	bad := func(f string, a ...any) (*IndexCheck, error) {
+		return nil, fmt.Errorf("%w: %s", errIndexCorrupt, fmt.Sprintf(f, a...))
+	}
+	for _, r := range ix.st.Runs {
+		ops, err := ix.dropRuns([]IndexRun{r})
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(ops)) != r.Rows {
+			return bad("run %d has %d rows, its state says %d", r.N, len(ops), r.Rows)
+		}
+	}
+	n, records := int64(0), ix.count(src.root)
+	m := ix.merge(nil, "", "", false)
+	for e, ok := m.live(); ok; e, ok = m.live() {
+		if _, err := ix.entry(e); err != nil {
+			return nil, err
+		}
+		if n++; n%4096 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+	}
+	if m.err != nil {
+		return nil, m.err
+	}
+	if n != records {
+		return bad("%d postings for %d records", n, records)
+	}
+	it := src.view.iter(ix.part)
+	var page []idxEdit
+	check := func() error {
+		slices.SortFunc(page, idxCmp)
+		for _, e := range page {
+			v, err := ix.get(e.key)
+			if err != nil {
+				return err
+			}
+			if !bytes.Equal(v, e.val) {
+				return fmt.Errorf("%w: the posting %x of a record is not there, or with other included values", errIndexCorrupt, e.key[:min(len(e.key), 64)])
+			}
+		}
+		page = page[:0]
+		return ctx.Err()
+	}
+	for it.next() && strings.HasPrefix(it.key, ix.part) {
+		if page, err = ix.edits(page, it.key[len(ix.part):], nil, nil, src, it.val); err != nil {
+			return nil, err
+		}
+		if len(page) >= idxStepRows {
+			if err := check(); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if err := cmp.Or(it.err(), check()); err != nil {
+		return nil, err
+	}
+	if ix.def.Unique {
+		if err := ix.unique(nil, false); err != nil {
+			return nil, err
+		}
+	}
+	return &IndexCheck{ix.rd.root, ix.State(), n}, nil
+}
+
+// IndexInfo is one index in a list.
+type IndexInfo struct {
+	ID    string       `json:"id"`
+	Root  *RecordsRoot `json:"root"`
+	Def   IndexDef     `json:"definition"`
+	State IndexState   `json:"state"`
+}
+
+// Indexes lists the indexes of a collection ("": of all) by their heads.
+func (s *Store) Indexes(source string) ([]IndexInfo, error) {
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	out := []IndexInfo{}
+	for _, id := range ids {
+		r, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if b, _, ok := idxNoteParse(r.Note); !ok || source != "" && b.Source != source {
+			continue
+		}
+		ix, err := s.IndexOpen(id, r.Gen)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, IndexInfo{id, r, ix.def, ix.State()})
+		ix.Close()
+	}
+	return out, nil
+}
+
+// ---- batches with indexes -----------------------------------------------------
+
+// IndexCommitResult is what IndexCommit did: the batch, and each index after it.
+type IndexCommitResult struct {
+	*RecordBatchResult
+	Indexes []*IndexResult    `json:"indexes"`
+	Behind  map[string]string `json:"behind,omitempty"` // indexes that could not follow, and why; the batch is committed
+}
+
+// IndexCommit commits a batch on a collection if the indexes can take it: every record has the types of their definitions, and no
+// unique tuple would be there twice. The check is made against indexes of the very head that the batch is then conditioned on, so
+// nothing comes between: a batch that wins that race makes this one fail with errRecordsConflict, and it can be sent again.
+// The indexes follow in commits of their own; one that an interruption leaves behind is brought up to date by the next use.
+func (s *Store) IndexCommit(id string, b *RecordBatch, indexes []string) (*IndexCommitResult, error) {
+	if err := b.check(); err != nil {
+		return nil, err
+	}
+	rd, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	if b.Expect != 0 && b.Expect != rd.root.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, rd.root.Gen, b.Expect)
+	}
+	check := func(one string) error {
+		ix, err := s.IndexFor(one, rd.root)
+		if errors.Is(err, errIndexStale) {
+			if _, err = s.IndexRefresh(one, IndexRefreshOptions{Gen: rd.root.Gen}); err == nil {
+				ix, err = s.IndexFor(one, rd.root)
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("index %s: %w", one, err)
+		}
+		defer ix.Close()
+		if ix.def.Source != id {
+			return fmt.Errorf("%w: %s is an index of %s", errIndex, one, ix.def.Source)
+		}
+		var pend []idxEdit
+		for i := range b.Ops {
+			o := &b.Ops[i]
+			key, ok := strings.CutPrefix(o.Key, ix.part)
+			if o.Op == "check" || !ok {
+				continue
+			}
+			old, had, err := rd.Get(o.Key)
+			if err != nil {
+				return err
+			}
+			from, to := rd, rd
+			if !had {
+				from = nil
+			}
+			if o.Op == "delete" {
+				to = nil
+			}
+			if pend, err = ix.change(pend, key, from, old, to, o.Value); err != nil {
+				return fmt.Errorf("index %s: %w", one, err)
+			}
+		}
+		if slices.SortFunc(pend, idxCmp); ix.def.Unique {
+			if err := ix.unique(pend, true); err != nil {
+				return fmt.Errorf("index %s: %w", one, err)
+			}
+		}
+		return nil
+	}
+	for _, one := range indexes {
+		if err := check(one); err != nil {
+			return nil, err
+		}
+	}
+	x := *b
+	x.Expect = rd.root.Gen
+	done, err := s.RecordsCommit(id, &x)
+	if err != nil {
+		return nil, err
+	}
+	res := &IndexCommitResult{RecordBatchResult: done, Indexes: []*IndexResult{}}
+	for _, one := range indexes {
+		r, err := s.IndexRefresh(one, IndexRefreshOptions{Gen: done.Root.Gen})
+		if err != nil {
+			if res.Behind == nil {
+				res.Behind = map[string]string{}
+			}
+			res.Behind[one] = err.Error()
+			continue
+		}
+		res.Indexes = append(res.Indexes, r)
+	}
+	return res, nil
+}
+
+// ---- the API ------------------------------------------------------------------
+
+// idxQueryJSON is a query as clients write it: values as records have them, a missing one as {"missing":true}.
+type idxQueryJSON struct {
+	Eq       []json.RawMessage `json:"eq,omitempty"`
+	GE       json.RawMessage   `json:"ge,omitempty"`
+	GT       json.RawMessage   `json:"gt,omitempty"`
+	LE       json.RawMessage   `json:"le,omitempty"`
+	LT       json.RawMessage   `json:"lt,omitempty"`
+	Prefix   *string           `json:"prefix,omitempty"`
+	Reverse  bool              `json:"reverse,omitempty"`
+	Limit    int               `json:"limit,omitempty"`
+	After    string            `json:"after,omitempty"`
+	Values   bool              `json:"values,omitempty"`
+	Plan     string            `json:"plan,omitempty"`
+	Fallback bool              `json:"fallback,omitempty"`
+}
+
+func (j *idxQueryJSON) query(d *IndexDef) (q IndexQuery, err error) {
+	q = IndexQuery{Prefix: j.Prefix, Reverse: j.Reverse, Limit: j.Limit, After: j.After, Values: j.Values, Plan: j.Plan, Fallback: j.Fallback}
+	value := func(i int, raw json.RawMessage) IndexValue {
+		if i >= len(d.Fields) {
+			err = fmt.Errorf("%w: more values than the index has fields", errIndex)
+			return IndexMissing
+		}
+		raw = bytes.TrimSpace(raw)
+		if raw[0] == '{' && string(idxMember(raw, "missing")) == "true" {
+			return IndexMissing
+		}
+		v, verr := idxJSONValue(raw, d.Fields[i].Type)
+		if verr != nil {
+			err = fmt.Errorf("%w: value of field %d: %v", errIndex, i, verr)
+		}
+		return v
+	}
+	for i, raw := range j.Eq {
+		q.Eq = append(q.Eq, value(i, raw))
+	}
+	for _, x := range []struct {
+		raw json.RawMessage
+		to  **IndexBound
+		ex  bool
+	}{{j.GE, &q.From, false}, {j.GT, &q.From, true}, {j.LE, &q.To, false}, {j.LT, &q.To, true}} {
+		if x.raw == nil {
+			continue
+		}
+		if *x.to != nil {
+			return q, fmt.Errorf("%w: two bounds for one end", errIndex)
+		}
+		*x.to = &IndexBound{value(len(j.Eq), x.raw), x.ex}
+	}
+	return q, err
+}
+
+// IndexPage is a page of a query's answer.
+type IndexPage struct {
+	*IndexAnswer
+	Entries []IndexEntry `json:"entries"`
+}
+
+// idxCommitJSON is a batch with the indexes that are to follow it.
+type idxCommitJSON struct {
+	Indexes []string    `json:"indexes"`
+	Batch   RecordBatch `json:"batch"`
+}
+
+// indexOp carries out the operations of records index ("POST index-create" and the like). o is the owner whose prefix the request is
+// below, or nil: ownRecords checked id, and what an index names besides is checked here, so that no index, an imported one say,
+// reads another owner's records.
+func (s *Store) indexOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
+	q := parseVolQuery(rawQuery, "id", "gen", "rebuild", "steps", "q")
+	id, gen := q.q.Get("id"), uint64(q.num("gen", false))
+	opt := IndexRefreshOptions{Gen: gen, Rebuild: q.flag("rebuild"), Steps: int(q.num("steps", false))}
+	if q.err != nil {
+		return nil, q.err
+	}
+	mine := func(index string) error {
+		if err := s.ownHas(o, "records", index, errNoSuchRecords); err != nil || o == nil {
+			return err
+		}
+		ix, err := s.IndexOpen(index, 0)
+		if err != nil {
+			return err
+		}
+		defer ix.Close()
+		return s.ownHas(o, "records", ix.def.Source, errNoSuchRecords)
+	}
+	paused := func(r *IndexResult, err error) (any, error) {
+		if errors.Is(err, errIndexPaused) { // its state says partial
+			err = nil
+		}
+		return r, err
+	}
+	if op != "GET index-list" && op != "POST index-create" && op != "POST index-commit" {
+		if err := mine(id); err != nil {
+			return nil, err
+		}
+	}
+	switch op {
+	case "GET index-list":
+		all, err := s.Indexes(id)
+		if err != nil {
+			return nil, err
+		}
+		return slices.DeleteFunc(all, func(x IndexInfo) bool { return mine(x.ID) != nil }), nil
+	case "POST index-create":
+		var d IndexDef
+		if err := volJSON(body, &d); err != nil {
+			return nil, err
+		}
+		if d.Source = cmp.Or(d.Source, id); d.Source != id {
+			return nil, fmt.Errorf("%w: the definition is of another source than the request", errIndex)
+		}
+		return paused(s.IndexCreate(d, opt))
+	case "POST index-refresh":
+		return paused(s.IndexRefresh(id, opt))
+	case "POST index-commit":
+		var c idxCommitJSON
+		if err := volJSON(body, &c); err != nil {
+			return nil, err
+		}
+		for _, x := range c.Indexes {
+			if err := mine(x); err != nil {
+				return nil, err
+			}
+		}
+		return s.IndexCommit(id, &c.Batch, c.Indexes)
+	case "POST index-prune":
+		n, err := s.IndexPrune(id)
+		return map[string]int{"deleted": n}, err
+	case "GET index-show", "GET index-query":
+		ix, err := s.IndexOpen(id, map[bool]uint64{true: gen}[op == "GET index-show"])
+		if err != nil {
+			return nil, err
+		}
+		defer ix.Close()
+		if op == "GET index-show" {
+			return IndexInfo{id, ix.rd.root, ix.def, ix.State()}, nil
+		}
+		var j idxQueryJSON
+		if err := volJSON([]byte(cmp.Or(q.q.Get("q"), "{}")), &j); err != nil {
+			return nil, err
+		}
+		x, err := j.query(&ix.def)
+		if err != nil {
+			return nil, err
+		}
+		page := &IndexPage{Entries: []IndexEntry{}}
+		page.IndexAnswer, err = s.IndexSelect(ctx, id, gen, x, func(e IndexEntry) error { page.Entries = append(page.Entries, e); return nil })
+		return page, err
+	case "GET index-verify":
+		return s.IndexVerify(ctx, id, gen)
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+// ---- the command --------------------------------------------------------------
+
+const indexUsage = `usage: zeros3 records index COMMAND [-store DIR | -endpoint URL] ...
+  create SOURCE -field SPEC ... [-include SPEC ...] [-unique] [-gen N] [-steps N]   an index of generation N (0: the head)
+  refresh INDEX [-gen N] [-rebuild] [-steps N]   bring it to a generation of its source, or go on with a build that was stopped
+  list [SOURCE]                     indexes and what they answer for
+  show INDEX [-gen N]               a generation of the index
+  query INDEX [-gen N] [-eq V ...] [-ge V | -gt V] [-le V | -lt V] [-prefix TEXT] [-reverse] [-limit N] [-after TOKEN] [-values]
+        [-plan index|scan] [-fallback]   records of generation N of the source, in the index's order, as JSON lines
+  commit SOURCE FILE -index ID ...  a batch (as records batch) that keeps the indexes' types and unique tuples, and they follow it
+  verify INDEX [-gen N]             prove it against its source, record by record
+  prune INDEX                       delete its generations whose source generations are gone
+SPEC is PATH:TYPE or PATH:TYPE:desc. PATH is a member of records that are JSON objects, a JSON pointer (/a/b), or $key for the
+record's key; TYPE is bool, int, uint, float64, timestamp (RFC 3339), text or binary (base64). V is JSON: 5, "x", null, {"missing":true}.
+-eq may be repeated: values of the leading fields, in order.`
+
+type idxList []string
+
+func (l *idxList) String() string     { return strings.Join(*l, ",") }
+func (l *idxList) Set(s string) error { *l = append(*l, s); return nil }
+
+// idxSpec reads PATH:TYPE[:desc]; a path may have colons.
+func idxSpec(s string) (f IndexField, err error) {
+	s, f.Desc = strings.CutSuffix(s, ":desc")
+	i := strings.LastIndexByte(s, ':')
+	if i < 1 {
+		return f, fmt.Errorf("%w: a field is PATH:TYPE or PATH:TYPE:desc, not %q", errIndex, s)
+	}
+	f.Path, f.Type = s[:i], s[i+1:]
+	return f, nil
+}
+
+func runIndex(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, indexUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	need, known := map[string]int{"create": 1, "refresh": 1, "list": 0, "show": 1, "query": 1, "commit": 2, "verify": 1, "prune": 1}[cmd]
+	if !known {
+		fmt.Fprintf(os.Stderr, "zeros3: records index: unknown command %q\n", cmd)
+		usage()
+	}
+	f := flag.NewFlagSet("records index "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), indexUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	var fields, include, eq, indexes idxList
+	f.Var(&fields, "field", "create: an indexed field, PATH:TYPE[:desc]; in order")
+	f.Var(&include, "include", "create: a field whose value the postings carry, PATH:TYPE")
+	f.Var(&eq, "eq", "query: the value of the next leading field, as JSON")
+	f.Var(&indexes, "index", "commit: an index to keep")
+	unique := f.Bool("unique", false, "create: no two records have the same tuple")
+	rebuild := f.Bool("rebuild", false, "refresh: from the records alone")
+	steps := f.Int("steps", 0, "create, refresh: stop after so many generations of the index")
+	ge, gt, le, lt := f.String("ge", "", "query: least value of the field after -eq"), f.String("gt", "", "query: values after this one"),
+		f.String("le", "", "query: greatest value"), f.String("lt", "", "query: values before this one")
+	prefix, after := f.String("prefix", "", "query: text that begins so"), f.String("after", "", "query: the token that the page before ended with")
+	reverse, values := f.Bool("reverse", false, "query: from the last"), f.Bool("values", false, "query: with the records")
+	limit := f.Int("limit", 0, "query: at most so many records")
+	plan, fallback := f.String("plan", "", "query: index or scan (none: the cheaper)"),
+		f.Bool("fallback", false, "query: scan the source when the index does not answer for the generation")
+	expect := f.Uint64("expect", 0, "commit: refuse unless the head is this generation")
+	note := f.String("note", "", "commit: a note kept with the new generation")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) < need || cmd == "create" && len(fields) == 0 {
+		usage()
+	}
+	q := url.Values{}
+	if len(arg) > 0 {
+		q.Set("id", arg[0])
+	}
+	if *gen > 0 {
+		q.Set("gen", strconv.FormatUint(*gen, 10))
+	}
+	if *steps > 0 {
+		q.Set("steps", strconv.Itoa(*steps))
+	}
+	method := "POST"
+	var body []byte
+	var err error
+	switch cmd {
+	case "create":
+		d := IndexDef{Version: idxVersion, Source: arg[0], Format: "json", Unique: *unique}
+		for i, x := range slices.Concat(fields, include) {
+			s, err := idxSpec(x)
+			recordsFail(err)
+			if i < len(fields) {
+				d.Fields = append(d.Fields, s)
+			} else {
+				d.Include = append(d.Include, s)
+			}
+		}
+		recordsFail(d.check())
+		body, err = json.Marshal(d)
+	case "refresh":
+		if *rebuild {
+			q.Set("rebuild", "1")
+		}
+	case "commit":
+		c := idxCommitJSON{Indexes: indexes}
+		var b []byte
+		if b, err = recordsReadOps(arg[1], *expect, *note); err == nil {
+			if err = json.Unmarshal(b, &c.Batch); err == nil {
+				body, err = json.Marshal(c)
+			}
+		}
+	case "query":
+		j := idxQueryJSON{Reverse: *reverse, Limit: *limit, After: *after, Values: *values, Plan: *plan, Fallback: *fallback}
+		for _, x := range eq {
+			j.Eq = append(j.Eq, json.RawMessage(x))
+		}
+		for _, x := range []struct {
+			s  string
+			to *json.RawMessage
+		}{{*ge, &j.GE}, {*gt, &j.GT}, {*le, &j.LE}, {*lt, &j.LT}} {
+			if x.s != "" {
+				*x.to = json.RawMessage(x.s)
+			}
+		}
+		if *prefix != "" {
+			j.Prefix = prefix
+		}
+		var b []byte
+		if b, err = json.Marshal(j); err != nil {
+			err = fmt.Errorf("%w: a value is not JSON: %v", errIndex, err)
+		}
+		q.Set("q", string(b))
+		method = "GET"
+	case "list", "show", "verify":
+		method = "GET"
+	}
+	recordsFail(err)
+	call, _, closeStore, err := recordsCaller("index "+cmd, method+" index-"+cmd, q, body, *dir, online, false)
+	recordsFail(err)
+	data, err := call()
+	if cerr := closeStore(); err == nil {
+		err = cerr
+	}
+	recordsFail(err)
+	if cmd != "query" {
+		var out bytes.Buffer
+		recordsFail(json.Indent(&out, data, "", "  "))
+		fmt.Println(out.String())
+		return
+	}
+	var page struct {
+		Entries []json.RawMessage `json:"entries"`
+	}
+	var rest map[string]json.RawMessage
+	recordsFail(cmp.Or(json.Unmarshal(data, &page), json.Unmarshal(data, &rest)))
+	w := bufio.NewWriter(os.Stdout)
+	for _, e := range page.Entries {
+		w.Write(append(e, '\n'))
+	}
+	recordsFail(w.Flush())
+	delete(rest, "entries")
+	b, _ := json.Marshal(rest)
+	fmt.Fprintln(os.Stderr, string(b)) // how it was answered, and the token of the next page
 }
 
 // =============================================================================

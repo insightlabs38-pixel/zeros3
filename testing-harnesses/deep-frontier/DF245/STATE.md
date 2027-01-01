@@ -1,7 +1,7 @@
 # DF245 state
 
 - Status: ACTIVE. Contributor slot 2 of DF244-DF247; DF247 integrates, qualifies and publishes.
-- Owner token: df245-. Lease claimed 2027-01-01T02:08:16Z, expires 2027-01-01T05:08:16Z.
+- Owner token: df245-5b09c9e4703f. Lease claimed 2027-01-01T02:08:16Z, expires 2027-01-01T05:08:16Z.
 - Baseline pin: research/next fb8fe5649107d1bd2f06633dc3c3a3bb07aae2e5 (DF240-DF243 COMPLETE and INTEGRATED, all leases released),
   engine blob 6f5741f0. Gates there (DF243 raw/gate.txt): fast PASS 276 s; authority FAIL on one fixture race, then a focused correction.
 - Predecessor slot DF241: DF241_READY e8f3b049, lease released, integrated in the pin. No recovery needed.
