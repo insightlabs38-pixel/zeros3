@@ -133,8 +133,8 @@ func TestDF254AnnParts(t *testing.T) {
 		w := df254Sound(t, s, one.ID, 0)
 		whole := df254Recall(t, s, one.ID, id, rows, c.metric, 64, c.ask)
 		t.Logf("%s: %d steps, links %d and %d, twins %d, recall %.3f, in one piece %.3f", c.name, x.Steps, v.Links, w.Links, v.Twins, recall, whole)
-		if i == 0 && v.Links < w.Links*95/100 {
-			t.Errorf("%s: %d links, in one piece %d", c.name, v.Links, w.Links)
+		if c.name == "products" && recall < .88 { // .83 without the links that another part found for a border
+			t.Errorf("%s: recall %.3f", c.name, recall)
 		}
 		if recall < whole-.06 || v.Twins != w.Twins || one.Steps != 2 {
 			t.Errorf("%s: recall %.3f, in one piece %.3f; twins %d, %d", c.name, recall, whole, v.Twins, w.Twins)
@@ -782,4 +782,47 @@ func TestDF254AnnRepair(t *testing.T) {
 	if got := df254Recall(t, s, x.ID, id, rows, "l2sq", 20, func(int) []float32 { return q }); got != 1 {
 		t.Errorf("beside a tail that is near: recall %.2f", got)
 	}
+}
+
+// The same through the operations that the CLI and the server have: an index made by steps says how far it is, is measured when it is done, is made anew beside itself, or not.
+func TestDF254Vectors(t *testing.T) {
+	df254Small(t, 400*400)
+	s := newTestStore(t)
+	r := rand.New(rand.NewPCG(254, 7))
+	id := must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
+	df251Load(t, s, id, df251Islands(r, 1500), VectorLoad{})
+	op := func(name, query, body string) *VectorIndexStatus {
+		t.Helper()
+		x, err := s.vectorsOp(t.Context(), nil, name, query, []byte(body))
+		if err != nil {
+			t.Fatalf("%s?%s: %v", name, query, err)
+		}
+		return x.(*VectorIndexStatus)
+	}
+	x := op("POST vectors/index-build", "id="+id, `{"field":"emb","steps":2,"tune":{"sample":40}}`)
+	if x.Ready || x.Head || x.Measured || x.Building == nil || x.Building.Parts < 3 || x.Building.Rows == 0 {
+		t.Fatalf("%+v", x)
+	}
+	at := x.ID
+	calls := 0
+	for ; x.Building != nil; calls++ {
+		x = op("POST vectors/index-refresh", "steps=2&id="+at, "")
+	}
+	if calls < 4 || !x.Ready || !x.Head || !x.Measured || len(x.Recall) == 0 || x.Recall[0].Questions != 40 {
+		t.Fatalf("after %d calls: %+v", calls, x)
+	}
+	x = op("POST vectors/index-refresh", "steps=3&rebuild=1&id="+at, "")
+	if !x.Ready || !x.Head || !x.Measured || x.Building == nil {
+		t.Fatalf("beside itself: %+v", x)
+	}
+	if l := must2(s.vectorsOp(t.Context(), nil, "GET vectors/index-status", "id="+id, nil)).([]VectorIndexStatus); len(l) != 1 || l[0].Building == nil || l[0].ID != at {
+		t.Fatalf("%+v", l)
+	}
+	if x = op("POST vectors/index-refresh", "abandon=1&id="+at, ""); !x.Ready || !x.Measured || x.Building != nil {
+		t.Fatalf("given up: %+v", x)
+	}
+	if x = op("POST vectors/index-refresh", "rebuild=1&id="+at, ""); !x.Ready || !x.Measured || x.Building != nil || x.Dead != 0 {
+		t.Fatalf("at once: %+v", x)
+	}
+	df254Sound(t, s, at, 0)
 }

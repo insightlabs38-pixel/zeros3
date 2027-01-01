@@ -350,3 +350,15 @@ func df254Knobs() {
 	}
 	num("DF254_SHARE", &annRepairShare)
 }
+
+func df254Older(t *testing.T, x *df254Lab) {
+	annPartBytes = 1 << 20
+	res := must2(x.s.AnnCreate(VectorIndexDef{Source: x.id, Field: IndexField{Path: "v"}, Dim: 24, Metric: "l2sq"}, AnnRefreshOptions{}))
+	x.ann = res.ID
+	fmt.Printf("built in %d steps\n", res.Steps)
+}
+
+func df254Beside(t *testing.T, x *df254Lab) {
+	res, err := x.s.AnnRefresh(x.ann, AnnRefreshOptions{Rebuild: true, Steps: 4})
+	fmt.Printf("beside it: %v, %+v\n", err, res.Stage)
+}

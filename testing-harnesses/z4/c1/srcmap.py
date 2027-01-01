@@ -163,6 +163,7 @@ ents = [
  ("Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)", "// 16zz11. Vector indexes"),
  ("Nearest rows that a predicate selects: exact, or a walk through the predicate's part of a graph (`zeros3 records nearest`, DF250)", "// 16zz12. The nearest rows"),
  ("Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)", "// 16zz13. Vector collections"),
+ ("Vector indexes at scale: builds in parts that go on where they were cut, beside an index that answers; repair of links, packing (DF254)", "// 16zz16. Vector indexes at scale"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

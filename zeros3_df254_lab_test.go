@@ -305,3 +305,56 @@ func TestDF254LabChurn(t *testing.T) {
 	show(gens)
 	mustOK(t, s.Close())
 }
+
+// TestDF254LabOlder: DF254_WRITE: an index built in parts, repaired, and one with a build beside it, in DF254_DIR; otherwise this engine, an older one, checks them, asks, and goes on.
+func TestDF254LabOlder(t *testing.T) {
+	dir := os.Getenv("DF254_DIR")
+	if dir == "" {
+		t.Skip("DF254_DIR")
+	}
+	s := must2(openStoreWith(dir, true, true, true))
+	defer s.Close()
+	x := &df254Lab{t: t, s: s, metric: "l2sq"}
+	r := rand.New(rand.NewPCG(1, 1))
+	vec := func() []float32 {
+		v := make([]float32, 24)
+		for i := range v {
+			v[i] = float32(r.NormFloat64())
+		}
+		return v
+	}
+	if os.Getenv("DF254_WRITE") != "" {
+		x.create(24)
+		rows, del := map[int64][]float32{}, []int64(nil)
+		for i := range 6000 {
+			rows[int64(i)] = vec()
+		}
+		x.put(rows, nil)
+		df254Older(t, x)
+		for i := range 700 {
+			del = append(del, int64(i))
+		}
+		x.put(nil, del)
+		must2(s.AnnRefresh(x.ann, AnnRefreshOptions{}))
+		df254Beside(t, x)
+		mustOK(t, os.WriteFile(dir+".id", []byte(x.id+" "+x.ann), 0o600))
+		return
+	}
+	b := must2(os.ReadFile(dir + ".id"))
+	x.id, x.ann, _ = strings.Cut(string(b), " ")
+	x.schema = df244Schema(t, `{"fields":[{"name":"id","type":"int64"},{"name":"v","type":"vector(float32,24)"}],"key":["id"]}`)
+	check := func(when string) {
+		c := must2(s.AnnVerify(x.ann, 0))
+		src := must2(s.RecordsOpen(x.id, 0))
+		defer src.Close()
+		a, _, err := s.AnnNearest(t.Context(), x.ann, src, AnnQuery{Vector: vec(), K: 10}, false)
+		mustOK(t, err)
+		fmt.Printf("%s: %d problems, %d rows, dead %d; %d hits by %s\n", when, len(c.Problems), c.State.Rows, c.State.Dead, len(a.Hits), a.How)
+	}
+	check("as it was left")
+	x.put(map[int64][]float32{9000: vec(), 9001: vec()}, []int64{5000})
+	res := must2(s.AnnRefresh(x.ann, AnnRefreshOptions{}))
+	check("after " + res.How)
+	res = must2(s.AnnRefresh(x.ann, AnnRefreshOptions{Rebuild: true}))
+	check("after " + res.How)
+}
