@@ -1,0 +1,520 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -216000,6 +216000,7 @@
+                                           conflicts, which are listed, nothing changes
+   check TREE | digest TREE
+   neuroglancer-read TREE [PATH] [-scale N] [-from X,Y,Z -to X,Y,Z] [-receipt]  offline pinned selected volume
++  neuroglancer-points TREE [PATH] -points JSON [-receipt]  ordered offline selected points
+   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
+ -gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
+ -expect N refuses a change unless the head is generation N. Flags come before the arguments.`
+@@ -216046,7 +216047,15 @@
+ }
+ 
+ func runTree(args []string) {
+- if len(args)>0&&args[0]=="neuroglancer-read"{runNeuroglancerRead(args[1:]);return}
++	if len(args) > 0 && args[0] == "neuroglancer-points" {
++		runNeuroglancerPoints(args[1:])
++		return
++	}
++
++	if len(args) > 0 && args[0] == "neuroglancer-read" {
++		runNeuroglancerRead(args[1:])
++		return
++	}
+ 
+ 	usage := func() {
+ 		fmt.Fprintln(os.Stderr, treeUsage)
+@@ -375324,47 +375333,10 @@
+ // external fill semantics. It does not modify the source or assert that a
+ // missing chunk was originally written.
+ func (r *FileTreeReader) NeuroglancerRead(dir string, opt NeuroglancerReadOptions) ([]byte, *NeuroglancerReadReceipt, error) {
+-	if dir != "" && !safeNG(dir) {
+-		return nil, nil, ngErr("database directory")
+-	}
+-	join := func(p string) string {
+-		if dir == "" {
+-			return p
+-		}
+-		return dir + "/" + p
+-	}
+-	info := func(p string) (FileTreeInfo, error) {
+-		if !safeNG(p) {
+-			return FileTreeInfo{}, ngErr("physical path")
+-		}
+-		i, e := r.Stat(join(p))
+-		if e != nil {
+-			return i, e
+-		}
+-		if i.Type != 0 {
+-			return i, ngErr("physical path is not regular")
+-		}
+-		return i, nil
++	access, e := r.ngNativeSource(dir)
++	if e != nil {
++		return nil, nil, e
+ 	}
+-	access := srcNG{size: func(p string) (int64, error) { i, e := info(p); return i.Size, e }, read: func(p string, o, n int64) ([]byte, error) {
+-		i, e := info(p)
+-		if e != nil {
+-			return nil, e
+-		}
+-		if o < 0 || n < 0 || n > math.MaxInt || o > i.Size || n > i.Size-o {
+-			return nil, ngErr("native physical span")
+-		}
+-		f, e := r.Open(join(p))
+-		if e != nil {
+-			return nil, e
+-		}
+-		b := make([]byte, int(n))
+-		k, e := f.ReadAt(b, o)
+-		if e != nil || k != len(b) {
+-			return nil, errors.Join(e, io.ErrUnexpectedEOF)
+-		}
+-		return b, nil
+-	}}
+ 	if opt.MaxQueryInputBytes == 0 {
+ 		opt.MaxQueryInputBytes = 128 << 20
+ 	}
+@@ -375469,6 +375441,441 @@
+ 		if e != nil {
+ 			return e
+ 		}
++		if *receipt {
++			return ckShow(os.Stdout, p)
++		}
++		n, e := os.Stdout.Write(b)
++		if e == nil && n != len(b) {
++			return io.ErrShortWrite
++		}
++		return e
++	}())
++}
++
++func (r *FileTreeReader) ngNativeSource(dir string) (srcNG, error) {
++	if dir != "" && !safeNG(dir) {
++		return srcNG{}, ngErr("database directory")
++	}
++	join := func(p string) string {
++		if dir == "" {
++			return p
++		}
++		return dir + "/" + p
++	}
++	info := func(p string) (FileTreeInfo, error) {
++		if !safeNG(p) {
++			return FileTreeInfo{}, ngErr("physical path")
++		}
++		i, e := r.Stat(join(p))
++		if e != nil {
++			return i, e
++		}
++		if i.Type != 0 {
++			return i, ngErr("physical path is not regular")
++		}
++		return i, nil
++	}
++	access := srcNG{size: func(p string) (int64, error) { i, e := info(p); return i.Size, e }, read: func(p string, o, n int64) ([]byte, error) {
++		i, e := info(p)
++		if e != nil {
++			return nil, e
++		}
++		if o < 0 || n < 0 || n > math.MaxInt || o > i.Size || n > i.Size-o {
++			return nil, ngErr("native physical span")
++		}
++		f, e := r.Open(join(p))
++		if e != nil {
++			return nil, e
++		}
++		b := make([]byte, int(n))
++		k, e := f.ReadAt(b, o)
++		if e != nil || k != len(b) {
++			return nil, errors.Join(e, io.ErrUnexpectedEOF)
++		}
++		return b, nil
++	}}
++	return access, nil
++}
++
++type keyPointNG struct {
++	path   string
++	off, n int64
++}
++type cachePointNG struct {
++	k      keyPointNG
++	b      []byte
++	charge int64
++}
++type pointsNG struct {
++	r                                      *readerNG
++	exact                                  map[keyPointNG]*list.Element
++	order                                  *list.List
++	rawCharge, rawPeak, rawCap             int64
++	decoded                                map[[3]int64][]byte
++	decodedCharge, decodedPeak, decodedCap int64
++	encodedOnly, freeze                    bool
++	rawHits, decodedHits                   int
++}
++
++func newPointsNG(r *readerNG, rawCap, decodedCap int64) *pointsNG {
++	r.stats = statsNG{}
++	r.cache = map[string]map[uint64]rangeNG{}
++	r.cacheCharge = 0
++	return &pointsNG{r: r, exact: map[keyPointNG]*list.Element{}, order: list.New(), rawCap: rawCap, decoded: map[[3]int64][]byte{}, decodedCap: decodedCap}
++}
++func (p *pointsNG) read(path string, off, n int64) ([]byte, error) {
++	k := keyPointNG{path, off, n}
++	if e := p.exact[k]; e != nil {
++		p.rawHits++
++		p.order.MoveToFront(e)
++		return e.Value.(cachePointNG).b, nil
++	}
++	b, e := p.r.read(path, off, n)
++	if e != nil {
++		return nil, e
++	}
++	cost := n + int64(len(path)) + 96
++	if cost > 0 && cost <= p.rawCap && (!p.freeze || cost <= p.rawCap-p.rawCharge) {
++		for p.rawCharge > p.rawCap-cost {
++			last := p.order.Back()
++			v := last.Value.(cachePointNG)
++			delete(p.exact, v.k)
++			p.rawCharge -= v.charge
++			p.order.Remove(last)
++		}
++		p.exact[k] = p.order.PushFront(cachePointNG{k, b, cost})
++		p.rawCharge += cost
++		p.rawPeak = max(p.rawPeak, p.rawCharge)
++	}
++	return b, nil
++}
++func (p *pointsNG) point(pos [3]int64) ([]byte, error) {
++	r := p.r
++	var g, local, start, shape [3]int64
++	for i := range 3 {
++		if pos[i] < 0 || pos[i] >= r.scale.Size[i] {
++			return nil, ngErr("point bounds")
++		}
++		g[i] = pos[i] / r.scale.Chunks[0][i]
++		start[i] = g[i] * r.scale.Chunks[0][i]
++		local[i] = pos[i] - start[i]
++		shape[i] = min(r.scale.Size[i]-start[i], r.scale.Chunks[0][i])
++	}
++	if r.scale.Sharding != nil && r.scale.Sharding.DataCodec == "gzip" {
++		b, ok := p.decoded[g]
++		if ok {
++			p.decodedHits++
++		} else {
++			var e error
++			missingBefore := r.stats.Missing
++			if p.encodedOnly {
++				path, span, found, er := r.locate(g)
++				if er != nil {
++					return nil, er
++				}
++				if !found {
++					r.stats.Missing++
++					n, er := mulNG(shape[0], shape[1], shape[2], r.elem, r.channels)
++					if er != nil || n > r.decodeLimit || n > math.MaxInt {
++						return nil, ngErr("missing chunk size")
++					}
++					b = make([]byte, int(n))
++				} else {
++					raw, er := p.read(path, span.off, span.n)
++					if er != nil {
++						return nil, er
++					}
++					b, er = decodeNG(raw, r.scale.Sharding.DataCodec, r.decodeLimit)
++					if er != nil {
++						return nil, er
++					}
++					if r.scale.Encoding == "compressed_segmentation" {
++						b, er = rawSegNG(b, shape, r.scale.Block, r.elem, r.decodeLimit)
++						if er != nil {
++							return nil, er
++						}
++					}
++					n, er := mulNG(shape[0], shape[1], shape[2], r.channels, r.elem)
++					if er != nil || int64(len(b)) != n {
++						return nil, ngErr("chunk size")
++					}
++				}
++			} else {
++				b, shape, e = r.chunk(g)
++				if e != nil {
++					return nil, e
++				}
++			}
++			cost := int64(len(b)) + 96
++			if !p.encodedOnly && r.stats.Missing == missingBefore && cost <= p.decodedCap-p.decodedCharge {
++				p.decoded[g] = b
++				p.decodedCharge += cost
++				p.decodedPeak = max(p.decodedPeak, p.decodedCharge)
++			}
++		}
++		n, e := mulNG(r.elem, r.channels)
++		if e != nil || n > math.MaxInt {
++			return nil, ngErr("point width")
++		}
++		out := make([]byte, int(n))
++		for c := int64(0); c < r.channels; c++ {
++			i := r.elem * (local[0] + shape[0]*(local[1]+shape[1]*(local[2]+shape[2]*c)))
++			copy(out[c*r.elem:(c+1)*r.elem], b[i:i+r.elem])
++		}
++		return out, nil
++	}
++	var path string
++	var s rangeNG
++	if r.scale.Sharding != nil {
++		var ok bool
++		var e error
++		path, s, ok, e = r.locate(g)
++		if e != nil {
++			return nil, e
++		}
++		if !ok {
++			r.stats.Missing++
++			return make([]byte, int(r.channels*r.elem)), nil
++		}
++	} else {
++		end := [3]int64{start[0] + shape[0], start[1] + shape[1], start[2] + shape[2]}
++		o := r.scale.Offset
++		path = r.scale.Key + "/" + fmt.Sprintf("%d-%d_%d-%d_%d-%d", start[0]+o[0], end[0]+o[0], start[1]+o[1], end[1]+o[1], start[2]+o[2], end[2]+o[2])
++		size, e := r.src.size(path)
++		if errors.Is(e, os.ErrNotExist) {
++			r.stats.Missing++
++			return make([]byte, int(r.channels*r.elem)), nil
++		}
++		if e != nil {
++			return nil, e
++		}
++		s = rangeNG{0, size}
++	}
++	part := func(o, n int64) ([]byte, error) {
++		if o < 0 || n < 0 || o > s.n || n > s.n-o {
++			return nil, ngErr("point chunk span")
++		}
++		return p.read(path, s.off+o, n)
++	}
++	if r.scale.Encoding == "raw" {
++		need, e := mulNG(shape[0], shape[1], shape[2], r.channels, r.elem)
++		if e != nil || need != s.n {
++			return nil, ngErr("raw point chunk size")
++		}
++		out := make([]byte, int(r.channels*r.elem))
++		for c := int64(0); c < r.channels; c++ {
++			o := r.elem * (local[0] + shape[0]*(local[1]+shape[1]*(local[2]+shape[2]*c)))
++			b, e := part(o, r.elem)
++			if e != nil {
++				return nil, e
++			}
++			copy(out[c*r.elem:(c+1)*r.elem], b)
++		}
++		return out, nil
++	}
++	h, e := part(0, 4)
++	if e != nil || binary.LittleEndian.Uint32(h) != 1 {
++		return nil, ngErr("channel header")
++	}
++	block := r.scale.Block
++	var grid, bc, lc [3]int64
++	for i := range 3 {
++		grid[i] = 1 + (shape[i]-1)/block[i]
++		bc[i] = local[i] / block[i]
++		lc[i] = local[i] % block[i]
++	}
++	headers, e := mulNG(grid[0], grid[1], grid[2], 8)
++	if e != nil || headers > s.n-4 {
++		return nil, ngErr("block grid")
++	}
++	h, e = part(4+8*(bc[0]+grid[0]*(bc[1]+grid[1]*bc[2])), 8)
++	if e != nil {
++		return nil, e
++	}
++	a, b := binary.LittleEndian.Uint32(h), binary.LittleEndian.Uint32(h[4:])
++	lut := int64(a&0xffffff) * 4
++	width := int64(a >> 24)
++	values := int64(b) * 4
++	if width != 0 && width != 1 && width != 2 && width != 4 && width != 8 && width != 16 && width != 32 || lut < headers || lut > s.n-4-r.elem {
++		return nil, ngErr("block header")
++	}
++	var idx uint64
++	if width > 0 {
++		n, e := mulNG(block[0], block[1], block[2], width)
++		if e != nil || n > math.MaxInt64-31 || values < headers || values > s.n-4-4*((n+31)/32) {
++			return nil, ngErr("block indices")
++		}
++		bit := width * (lc[0] + block[0]*(lc[1]+block[1]*lc[2]))
++		word, e := part(4+values+4*(bit/32), 4)
++		if e != nil {
++			return nil, e
++		}
++		idx = (uint64(binary.LittleEndian.Uint32(word)) >> uint(bit%32)) & maskNG(int(width))
++	}
++	return part(4+lut+int64(idx)*r.elem, r.elem)
++}
++
++type NeuroglancerPointsOptions struct {
++	Scale                                                                              int
++	MaxPoints, MaxQueryInputBytes, MaxDecodedChunkBytes, MaxResultBytes, MaxCacheBytes int64
++	CacheMode                                                                          string
++	RequireStored                                                                      bool
++}
++type NeuroglancerPointsReceipt struct {
++	Tree                                                                                           string `json:"tree"`
++	TreeGeneration                                                                                 uint64 `json:"tree_generation"`
++	TreeCommitment                                                                                 string `json:"tree_commitment"`
++	Scale                                                                                          int
++	ScaleKey, DType, Encoding, CacheMode, Scope                                                    string
++	Origin                                                                                         [3]int64
++	Channels                                                                                       int64
++	Points                                                                                         int
++	InfoBytes, QueryInputBytes, ResultBytes, IndexCacheBytes, EncodedCacheBytes, DecodedCacheBytes int64
++	RangeReads, MissingPoints, ExactCacheHits, DecodedCacheHits                                    int
++	ResultSHA256                                                                                   string
++}
++
++func (r *FileTreeReader) NeuroglancerPoints(dir string, positions [][3]int64, o NeuroglancerPointsOptions) ([]byte, *NeuroglancerPointsReceipt, error) {
++	access, e := r.ngNativeSource(dir)
++	if e != nil {
++		return nil, nil, e
++	}
++	if o.MaxPoints == 0 {
++		o.MaxPoints = 65536
++	}
++	if o.MaxQueryInputBytes == 0 {
++		o.MaxQueryInputBytes = 128 << 20
++	}
++	if o.MaxDecodedChunkBytes == 0 {
++		o.MaxDecodedChunkBytes = 64 << 20
++	}
++	if o.MaxResultBytes == 0 {
++		o.MaxResultBytes = 64 << 20
++	}
++	if o.MaxCacheBytes == 0 {
++		o.MaxCacheBytes = 16 << 20
++	}
++	if o.CacheMode == "" {
++		o.CacheMode = "encoded-freeze"
++	}
++	if o.MaxPoints < 1 || int64(len(positions)) > o.MaxPoints || o.MaxQueryInputBytes < 1 || o.MaxDecodedChunkBytes < 1 || o.MaxDecodedChunkBytes >= math.MaxInt64 || o.MaxResultBytes < 1 || o.MaxCacheBytes < 0 {
++		return nil, nil, ngErr("point budget")
++	}
++	switch o.CacheMode {
++	case "none":
++		o.MaxCacheBytes = 0
++	case "encoded-freeze", "encoded-lru", "decoded":
++	default:
++		return nil, nil, ngErr("point cache mode")
++	}
++	d, e := openNG(access, o.Scale, o.MaxQueryInputBytes)
++	if e != nil {
++		return nil, nil, e
++	}
++	d.decodeLimit = o.MaxDecodedChunkBytes
++	d.resultLimit = o.MaxResultBytes
++	width, e := mulNG(d.elem, d.channels)
++	if e != nil || width > math.MaxInt || width > o.MaxResultBytes {
++		return nil, nil, ngErr("point width")
++	}
++	size, e := mulNG(width, int64(len(positions)))
++	if e != nil || size > math.MaxInt || size > o.MaxResultBytes {
++		return nil, nil, ngErr("point result budget")
++	}
++	// Validate all bounds before allocating or reading selected physical data.
++	for _, p := range positions {
++		for i := range 3 {
++			if p[i] < 0 || p[i] >= d.scale.Size[i] {
++				return nil, nil, ngErr("point bounds")
++			}
++		}
++	}
++	indexCap := o.MaxCacheBytes / 2
++	dataCap := o.MaxCacheBytes - indexCap
++	d.cacheLimit = indexCap
++	p := newPointsNG(d, dataCap, dataCap)
++	p.encodedOnly = o.CacheMode != "decoded"
++	p.freeze = o.CacheMode == "encoded-freeze"
++	out := make([]byte, 0, int(size))
++	for _, pos := range positions {
++		x, e := p.point(pos)
++		if e != nil {
++			return nil, nil, e
++		}
++		if int64(len(x)) != width {
++			return nil, nil, ngErr("point size")
++		}
++		if o.RequireStored && d.stats.Missing > 0 {
++			return nil, nil, ngErr("missing selected point")
++		}
++		out = append(out, x...)
++	}
++	if p.rawPeak+p.decodedPeak+d.cacheCharge > o.MaxCacheBytes {
++		return nil, nil, ngErr("point cache charge")
++	}
++	scope := "selected verified source ranges only"
++	if d.scale.Sharding != nil && d.scale.Sharding.DataCodec == "gzip" {
++		scope = "complete selected gzip chunk decode"
++	}
++	receipt := &NeuroglancerPointsReceipt{Tree: r.root.Tree, TreeGeneration: r.root.Gen, TreeCommitment: fmt.Sprintf("%x", r.root.commit), Scale: o.Scale, ScaleKey: d.scale.Key, DType: d.dtype, Encoding: d.scale.Encoding, CacheMode: o.CacheMode, Scope: scope, Origin: d.scale.Offset, Channels: d.channels, Points: len(positions), InfoBytes: d.infoBytes, QueryInputBytes: d.stats.Bytes, ResultBytes: int64(len(out)), IndexCacheBytes: d.cacheCharge, EncodedCacheBytes: p.rawPeak, DecodedCacheBytes: p.decodedPeak, RangeReads: d.stats.Reads, MissingPoints: d.stats.Missing, ExactCacheHits: p.rawHits, DecodedCacheHits: p.decodedHits, ResultSHA256: fmt.Sprintf("%x", sha256.Sum256(out))}
++	return out, receipt, nil
++}
++func runNeuroglancerPoints(args []string) {
++	f := flag.NewFlagSet("tree neuroglancer-points", flag.ExitOnError)
++	db := f.String("store", "./zeros3-data", "offline native store")
++	gen := f.Uint64("gen", 0, "pinned native generation")
++	positions := f.String("points", "", "JSON coordinate array")
++	receipt := f.Bool("receipt", false, "print receipt instead of ordered raw point values")
++	var o NeuroglancerPointsOptions
++	f.IntVar(&o.Scale, "scale", 0, "external scale index")
++	f.Int64Var(&o.MaxPoints, "max-points", 0, "point count budget")
++	f.Int64Var(&o.MaxQueryInputBytes, "max-input-bytes", 0, "query physical input budget")
++	f.Int64Var(&o.MaxDecodedChunkBytes, "max-decoded-bytes", 0, "per decoded chunk/index budget")
++	f.Int64Var(&o.MaxResultBytes, "max-result-bytes", 0, "point output budget")
++	f.Int64Var(&o.MaxCacheBytes, "max-cache-bytes", 0, "estimated total cache budget")
++	f.StringVar(&o.CacheMode, "cache-mode", "", "none, encoded-freeze, encoded-lru, decoded")
++	f.BoolVar(&o.RequireStored, "require-stored", false, "reject virtual points")
++	av := recordsArgs(f, args)
++	if len(av) < 1 || len(av) > 2 || *positions == "" {
++		treeFail(ngErr("provide TREE [PATH] and -points JSON"))
++	}
++	dir := ""
++	if len(av) == 2 {
++		dir = av[1]
++	}
++	// Dynamic slices prevent the fixed-array JSON decoder from silently padding or dropping coordinate fields.
++	var rows [][]int64
++	treeFail(json.Unmarshal([]byte(*positions), &rows))
++	q := make([][3]int64, len(rows))
++	for i, v := range rows {
++		if len(v) != 3 {
++			treeFail(ngErr("point coordinate triple"))
++		}
++		copy(q[i][:], v)
++	}
++	treeFail(func() error {
++		if _, e := os.Stat(filepath.Join(*db, "FORMAT.json")); e != nil {
++			return e
++		}
++		lock, e := acquireStoreLock(*db, false)
++		if e != nil {
++			return e
++		}
++		defer lock.release()
++		s, e := OpenStoreShared(*db)
++		if e != nil {
++			return e
++		}
++		defer s.Close()
++		r, e := s.FileTreeOpenReader(av[0], *gen)
++		if e != nil {
++			return e
++		}
++		defer r.Close()
++		b, p, e := r.NeuroglancerPoints(dir, q, o)
++		if e != nil {
++			return e
++		}
+ 		if *receipt {
+ 			return ckShow(os.Stdout, p)
+ 		}
