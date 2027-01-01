@@ -1,0 +1,149 @@
+--- a/ledger.go
++++ b/ledger.go
+@@ -10,6 +10,7 @@
+ 	"math"
+ 	"os"
+ 	"path/filepath"
++	"sync"
+ 	"syscall"
+ )
+ 
+@@ -151,6 +152,9 @@
+ 	if e = os.MkdirAll(filepath.Join(l.Dir, "parts"), 0700); e != nil {
+ 		return e
+ 	}
++	if e = os.MkdirAll(filepath.Join(l.Dir, "pins"), 0700); e != nil {
++		return e
++	}
+ 	for _, name := range []string{"state.tmp", "parts/payload.tmp"} {
+ 		e = os.Remove(filepath.Join(l.Dir, name))
+ 		if e != nil && !os.IsNotExist(e) {
+@@ -202,13 +206,14 @@
+ 	}
+ 	var token uint64
+ 	e := l.locked(capacity, func(s *State) error {
+-		for id, v := range s.Entries {
+-			if v.Until <= now {
+-				delete(s.Entries, id)
+-			}
++		if e := l.pruneExpired(s, now); e != nil {
++			return e
+ 		}
+ 		id := key(spec)
+ 		if old, ok := s.Entries[id]; ok {
++			if old.Until <= now {
++				return errors.New("expired version still borrowed")
++			}
+ 			if digest(canonical(old.Spec)) != digest(canonical(spec)) {
+ 				return errors.New("different receipt")
+ 			}
+@@ -357,10 +362,8 @@
+ }
+ func (l Ledger) Expire(capacity, now int64) error {
+ 	if e := l.locked(capacity, func(s *State) error {
+-		for k, a := range s.Entries {
+-			if a.Until <= now {
+-				delete(s.Entries, k)
+-			}
++		if e := l.pruneExpired(s, now); e != nil {
++			return e
+ 		}
+ 		return l.save(s)
+ 	}); e != nil {
+@@ -368,3 +371,96 @@
+ 	}
+ 	return l.locked(capacity, func(*State) error { return nil })
+ }
++
++// pinLocked is used only under the ledger state lock. The lock filename is
++// kept stable; never unlink a possibly open lock inode.
++func (l Ledger) pinLocked(id string, flags int) (*os.File, error) {
++	f, e := os.OpenFile(filepath.Join(l.Dir, "pins", id), os.O_CREATE|os.O_RDWR, 0600)
++	if e != nil {
++		return nil, e
++	}
++	if e = syscall.Flock(int(f.Fd()), flags); e != nil {
++		f.Close()
++		return nil, e
++	}
++	return f, nil
++}
++func (l Ledger) pruneExpired(s *State, now int64) error {
++	for id, a := range s.Entries {
++		if a.Until <= now {
++			f, e := l.pinLocked(id, syscall.LOCK_EX|syscall.LOCK_NB)
++			if errors.Is(e, syscall.EWOULDBLOCK) {
++				continue
++			}
++			if e != nil {
++				return e
++			}
++			delete(s.Entries, id)
++			f.Close()
++		}
++	}
++	return nil
++}
++
++// WithLeaseRead holds a shared lease-specific pin until the callback has
++// completed all reads. It never retains the global ledger lock during data IO.
++func (l Ledger) WithLeaseRead(capacity, now int64, spec Spec, token uint64, fn func(func(Part, io.Writer) error) error) error {
++	if fn == nil {
++		return errors.New("read callback required")
++	}
++	var pin *os.File
++	var a Entry
++	e := l.locked(capacity, func(s *State) error {
++		var e error
++		a, e = checked(s, spec, token, now)
++		if e != nil {
++			return e
++		}
++		if !a.Ready {
++			return errors.New("not ready")
++		}
++		pin, e = l.pinLocked(key(spec), syscall.LOCK_SH)
++		return e
++	})
++	if e != nil {
++		return e
++	}
++	var mu sync.Mutex
++	closed := false
++	defer func() { mu.Lock(); closed = true; pin.Close(); mu.Unlock() }()
++	read := func(p Part, w io.Writer) error {
++		mu.Lock()
++		defer mu.Unlock()
++		if closed || w == nil {
++			return errors.New("read outside pin")
++		}
++		found := false
++		for _, q := range a.Spec.Parts {
++			if p == q {
++				found = true
++				break
++			}
++		}
++		if !found {
++			return errors.New("unowned part")
++		}
++		path := filepath.Join(l.Dir, "parts", p.id())
++		if e := verify(path, p); e != nil {
++			return e
++		}
++		f, e := os.Open(path)
++		if e != nil {
++			return e
++		}
++		defer f.Close()
++		n, e := io.Copy(w, f)
++		if e != nil {
++			return e
++		}
++		if n != p.Length {
++			return io.ErrUnexpectedEOF
++		}
++		return nil
++	}
++	return fn(read)
++}

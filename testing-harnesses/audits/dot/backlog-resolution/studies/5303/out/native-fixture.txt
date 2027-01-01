@@ -1,0 +1,23 @@
+=== RUN   TestLeaseUnionAndExpiry
+    ledger_test.go:176: versions=5 reserved_union=1393123 logical=4541900 saved=3148777 all_lifetimes_exact=true
+--- PASS: TestLeaseUnionAndExpiry (0.05s)
+=== RUN   TestLeaseCutHelper
+--- PASS: TestLeaseCutHelper (0.00s)
+=== RUN   TestLeaseCrashBoundaries
+    ledger_test.go:277: 10 subprocess exits across reserve, staging, ready, expiry; restart receipts exact
+--- PASS: TestLeaseCrashBoundaries (0.33s)
+=== RUN   TestSourceMismatchNoPublication
+--- PASS: TestSourceMismatchNoPublication (0.02s)
+=== RUN   TestConcurrentReservations
+    ledger_test.go:380: 16 independent simultaneous alias reservations; one winner for competing distinct payloads
+--- PASS: TestConcurrentReservations (0.31s)
+=== RUN   TestReadPinExpiry5303
+    pin_test.go:86: two simultaneous exact readers, unrelated shared-alias staging, expired retention=1049204 bytes until last pin released
+--- PASS: TestReadPinExpiry5303 (0.06s)
+=== RUN   TestReadPinExitHelper5303
+--- PASS: TestReadPinExitHelper5303 (0.00s)
+=== RUN   TestReadPinExit5303
+    pin_test.go:131: child terminated with a borrowed actual part; next expiry reclaimed exact closure
+--- PASS: TestReadPinExit5303 (0.04s)
+PASS
+ok  	command-line-arguments	0.833s
