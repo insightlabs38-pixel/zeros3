@@ -1,0 +1,7 @@
+=== RUN   TestPositionPathRuns5046
+    reference_test.go:332: profile=plain mode=run-stream source_bytes=293882433 metered_bytes=274997980 source_rows=2367358 exact_distinct_paths=3090 exact_run_counts=true alloc=277456656 wall_ms=799.381
+    reference_test.go:332: profile=zstd mode=run-stream source_bytes=3682777 metered_bytes=145755 source_rows=2367358 exact_distinct_paths=3090 exact_run_counts=true alloc=28157240 wall_ms=20.955
+    reference_test.go:332: profile=zstd mode=incumbent-path-set source_bytes=3682777 metered_bytes=3682777 source_rows=2367358 exact_distinct_paths=3090 exact_run_counts=false alloc=413285584 wall_ms=219.703
+--- PASS: TestPositionPathRuns5046 (1.10s)
+PASS
+ok  	command-line-arguments	1.438s

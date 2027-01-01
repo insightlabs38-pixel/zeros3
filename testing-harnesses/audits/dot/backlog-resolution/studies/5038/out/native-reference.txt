@@ -1,0 +1,7 @@
+=== RUN   TestRecordCatalogRebuild5038
+    reference_test.go:288: label=base generation=2 records=16000 key_bytes=1024000 value_bytes=4533009 root=16c3ca9b863da99bf80c7176cc4951c6071ad673122adcabde98bc5fce72ae1b tree=41701866d2a534c7fa887cf896e57979f06adfff54eb2cd7525adb3662e6426c node_raw=5761243 nodes=1519 metadata_block_wire=1558536 catalog_raw=7749178 catalog_wire=2071034 archive_bytes=3728896 total_alloc=51653176 reconstruct_ms=974 exact=true
+    reference_test.go:288: label=settled generation=3 records=16153 key_bytes=1033792 value_bytes=4579730 root=b0297fbae4647c0cb9f8865ff09decd2082b0a98edeb368b0dd4b1241c7a4e73 tree=efed6da6f6f364078303ad32944ec7f143dc440d123bf8fd1623db185ccaabe3 node_raw=5819328 nodes=1530 metadata_block_wire=1574504 catalog_raw=7827084 catalog_wire=2091430 archive_bytes=3766784 total_alloc=52081216 reconstruct_ms=534 exact=true
+    reference_test.go:288: label=source-holdout generation=4 records=16411 key_bytes=1044945 value_bytes=6135436 root=42c0dedaf9c7307a425d4ce46aac34673c8dd5733f94cecde17eae5ced76ec84 tree=5b3e28a72724cca2e3c43de263a03db3eb5de9620a298fbef49731167ea03753 node_raw=5895305 nodes=1554 metadata_block_wire=1594650 catalog_raw=7936072 catalog_wire=2116683 archive_bytes=4125184 total_alloc=56832192 reconstruct_ms=1025 exact=true
+--- PASS: TestRecordCatalogRebuild5038 (66.81s)
+PASS
+ok  	command-line-arguments	66.835s

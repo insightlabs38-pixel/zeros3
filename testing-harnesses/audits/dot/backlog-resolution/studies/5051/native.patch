@@ -1,0 +1,256 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -319908,6 +319908,214 @@
+ }
+ 
+ // tableReadPositions reads a position delete file: its rows, in its order. of keeps those of some data files only (nil: all).
++func tablePathIndices(b []byte, n int, visit func(uint32, int64) error) error {
++	if len(b) == 0 || b[0] > 32 || n < 0 || n > repPQMaxPageValues {
++		return errPQDamaged
++	}
++	bw := int(b[0])
++	b = b[1:]
++	left := uint64(n)
++	vb := (bw + 7) / 8
++	for left > 0 {
++		h, k := repPQreadUv(b)
++		if k <= 0 || h > 1<<32-1 || h>>1 == 0 {
++			return errPQDamaged
++		}
++		b = b[k:]
++		if h&1 == 0 {
++			count := h >> 1
++			if count > left || len(b) < vb {
++				return errPQDamaged
++			}
++			var v uint32
++			for i := 0; i < vb; i++ {
++				v |= uint32(b[i]) << uint(8*i)
++			}
++			b = b[vb:]
++			if bw < 32 && v>>uint(bw) != 0 {
++				return errPQDamaged
++			}
++			if e := visit(v, int64(count)); e != nil {
++				return e
++			}
++			left -= count
++		} else {
++			groups := h >> 1
++			if groups > (left+7)/8 || bw > 0 && groups > uint64(len(b)/bw) {
++				return errPQDamaged
++			}
++			need := int(groups) * bw
++			p := b[:need]
++			b = b[need:]
++			count := min(left, groups*8)
++			if bw == 0 {
++				if e := visit(0, int64(count)); e != nil {
++					return e
++				}
++			} else {
++				var prev uint32
++				var run int64
++				for i := 0; i < int(count); i++ {
++					v := repPQunpack(p, i, bw)
++					if run > 0 && v != prev {
++						if e := visit(prev, run); e != nil {
++							return e
++						}
++						run = 0
++					}
++					prev = v
++					run++
++				}
++				if run > 0 {
++					if e := visit(prev, run); e != nil {
++						return e
++					}
++				}
++			}
++			left -= count
++		}
++	}
++	if len(b) != 0 {
++		return errPQDamaged
++	}
++	return nil
++}
++func tablePlainPaths(b []byte, n int, limit int64, visit func([]byte) error) error {
++	if n < 0 || n > repPQMaxPageValues {
++		return errPQDamaged
++	}
++	for range n {
++		if len(b) < 4 {
++			return errPQDamaged
++		}
++		l := int64(binary.LittleEndian.Uint32(b))
++		b = b[4:]
++		if l > limit || l > int64(len(b)) {
++			return errPQDamaged
++		}
++		if e := visit(b[:l]); e != nil {
++			return e
++		}
++		b = b[l:]
++	}
++	if len(b) != 0 {
++		return errPQDamaged
++	}
++	return nil
++}
++
++// tablePathRuns avoids expanding repeated required path values while retaining
++// the existing decoded-column budget and complete page/row validation.
++var errTablePathRunFallback = errors.New("position path run encoding needs ordinary reader")
++
++type tablePathRun struct {
++	path  string
++	count int
++}
++
++func tablePathRuns(r io.ReaderAt, f *repPQFile, chunk *repPQChunk) ([]tablePathRun, error) {
++	lim := repStructuredParquetLimits()
++	var runs []tablePathRun
++	maxRuns := int(min(int64(65536), max(int64(1024), chunk.NumValues/4)))
++	var rows, charged int64
++	push := func(v []byte, n int64) error {
++		if n <= 0 || n > chunk.NumValues-rows || int64(len(v)+4) > (pqFlatMax-charged)/n {
++			return errPQDamaged
++		}
++		charged += int64(len(v)+4) * n
++		if len(runs) > 0 && runs[len(runs)-1].path == string(v) {
++			runs[len(runs)-1].count += int(n)
++		} else {
++			if len(runs) >= maxRuns {
++				return errTablePathRunFallback
++			}
++			runs = append(runs, tablePathRun{string(v), int(n)})
++		}
++		rows += n
++		return nil
++	}
++	var dict [][]byte
++	var e error
++	e = f.Pages(r, chunk, func(p *repPQPage, _ []byte) error {
++		if p.Type == repPQPageIndex {
++			return nil
++		}
++		payload, e := repPQReadPayload(r, p)
++		if e != nil {
++			return e
++		}
++		if p.HasCRC && crc32.ChecksumIEEE(payload) != uint32(p.CRC) {
++			return errPQDamaged
++		}
++		n := int(p.NumValues)
++		if n < 0 || n > repPQMaxPageValues {
++			return errPQDamaged
++		}
++		var b []byte
++		switch p.Type {
++		case repPQPageDict, repPQPageData:
++			b, e = pqPlain(int64(chunk.Codec), payload, int(p.Uncomp), nil)
++		case repPQPageDataV2:
++			if p.RepLen != 0 || p.DefLen != 0 {
++				return errPQDamaged
++			}
++			if p.IsComp {
++				b, e = pqPlain(int64(chunk.Codec), payload, int(p.Uncomp), nil)
++			} else {
++				b = payload
++				if len(b) != int(p.Uncomp) {
++					return errPQDamaged
++				}
++			}
++		default:
++			return errPQDamaged
++		}
++		if e != nil {
++			return e
++		}
++		if p.Type == repPQPageDict {
++			if dict != nil || (p.Enc != repPQEncPlain && p.Enc != repPQEncPlainDict) {
++				return errTablePathRunFallback
++			}
++			if int64(len(b)) > lim.MaxDict {
++				return errPQDamaged
++			}
++			dict = make([][]byte, 0, n)
++			return tablePlainPaths(b, n, int64(lim.MaxValue), func(x []byte) error { dict = append(dict, x); return nil })
++		}
++		switch {
++		case p.Enc == repPQEncPlain:
++			return tablePlainPaths(b, n, int64(lim.MaxValue), func(x []byte) error { return push(x, 1) })
++		case repPQdictEnc(p.Enc):
++			if dict == nil {
++				return errPQDamaged
++			}
++			var decoded int64
++			return tablePathIndices(b, n, func(ix uint32, k int64) error {
++				if int(ix) >= len(dict) {
++					return errPQDamaged
++				}
++				v := dict[ix]
++				charge := int64(len(v)+4) * k
++				if charge > lim.MaxPage-decoded {
++					return errPQDamaged
++				}
++				decoded += charge
++				return push(v, k)
++			})
++		default:
++			return errTablePathRunFallback
++		}
++	})
++	if e != nil {
++		return nil, e
++	}
++	if rows != chunk.NumValues {
++		return nil, errPQDamaged
++	}
++	return runs, nil
++}
++
+ func tableReadPositions(r io.ReaderAt, size int64, of func(path string) bool) ([]tablePosition, error) {
+ 	f, err := repPQOpen(r, size, repStructuredParquetLimits())
+ 	if err != nil {
+@@ -319927,6 +320135,38 @@
+ 	}
+ 	var out []tablePosition
+ 	for g := range f.RowGroups {
++		if f.Columns[fp].MaxDef == 0 && f.Columns[fp].MaxRep == 0 && f.RowGroups[g].Chunks[fp].DictOff > 0 && f.RowGroups[g].Chunks[fp].NumValues >= 4096 {
++			runs, pathErr := tablePathRuns(r, f, &f.RowGroups[g].Chunks[fp])
++			if pathErr == nil {
++				pos, err := pqDecodeFlat(r, f, &f.RowGroups[g].Chunks[ps])
++				if err != nil {
++					return nil, err
++				}
++				if pos.defs != nil && slices.ContainsFunc(pos.defs, func(d uint8) bool { return int(d) != pos.spec.MaxDef }) {
++					return nil, tableErr("a position delete file with nulls")
++				}
++				var rows int
++				for _, run := range runs {
++					rows += run.count
++				}
++				if rows != pos.rows {
++					return nil, errPQDamaged
++				}
++				at := 0
++				for _, run := range runs {
++					if of == nil || of(run.path) {
++						for j := at; j < at+run.count; j++ {
++							out = append(out, tablePosition{run.path, int64(binary.LittleEndian.Uint64(pos.vals.at(j)))})
++						}
++					}
++					at += run.count
++				}
++				continue
++			}
++			if !errors.Is(pathErr, errTablePathRunFallback) {
++				return nil, pathErr
++			}
++		}
+ 		var cols [2]*pqFlat
+ 		for k, i := range []int{fp, ps} {
+ 			if cols[k], err = pqDecodeFlat(r, f, &f.RowGroups[g].Chunks[i]); err != nil {
