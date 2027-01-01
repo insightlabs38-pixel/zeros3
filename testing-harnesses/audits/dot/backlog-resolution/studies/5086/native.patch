@@ -101,7 +101,7 @@
  }
  
  func (s *Store) typedMergeOf(base, ours, theirs *RecordsRoot) (*typedMerge, error) {
-@@ -339749,6 +339785,61 @@
+@@ -339749,6 +339785,53 @@
  	return true
  }
  
@@ -145,15 +145,7 @@
 +	for _, j := range take {
 +		f := &m.schema.Fields[m.schema.vals[j]]
 +		v := rows[2].Values[j]
-+		if v.Size > recBatchBytes-m.autoBytes {
-+			return TypedOp{}, false, fmt.Errorf("%w: independent field materialization exceeds the typed batch byte budget", errRecords)
-+		}
-+		m.autoBytes += v.Size
-+		if v.State == TypedUnread {
-+			if err := sels[2].fetch(f.ID, tuple, &v); err != nil {
-+				return TypedOp{}, false, err
-+			}
-+		}
++		// A referenced large value is fetched only after the whole merge is conflict-free.
 +		v.B = bytes.Clone(v.B)
 +		op.Set = append(op.Set, TypedCell{f.ID, v})
 +	}
@@ -163,7 +155,7 @@
  // show puts a conflict's key and rows into words that a client reads; large values by their digests.
  func (m *typedMerge) show(c *RecordConflict, raws ...[]byte) error {
  	c.Tuple = json.RawMessage(m.schema.keyText(c.Key[1:]))
-@@ -339787,8 +339878,11 @@
+@@ -339787,8 +339870,31 @@
  	}
  	m.fresh = map[int][]byte{}
  	values := map[string][]byte{}
@@ -174,6 +166,26 @@
 +			return nil, fmt.Errorf("%w: merged rows exceed the typed batch operation budget", errRecords)
 +		}
 +		b := &TypedBatch{Ops: slices.Clone(m.auto)}
++		for i := range b.Ops {
++			o := &b.Ops[i]
++			tuple, err := m.schema.wholeKey(o.Key)
++			if err != nil {
++				return nil, err
++			}
++			sel := &typedSel{t: m.read[2]}
++			for j := range o.Set {
++				c := &o.Set[j]
++				if c.Size > recBatchBytes-m.autoBytes {
++					return nil, fmt.Errorf("%w: independent field materialization exceeds the typed batch byte budget", errRecords)
++				}
++				m.autoBytes += c.Size
++				if c.State == TypedUnread {
++					if err := sel.fetch(c.ID, tuple, &c.TypedValue); err != nil {
++						return nil, err
++					}
++				}
++			}
++		}
  		for _, at := range m.ops {
  			r := &q.Resolve[at]
  			vals, err := m.schema.keyJSON(r.Tuple)

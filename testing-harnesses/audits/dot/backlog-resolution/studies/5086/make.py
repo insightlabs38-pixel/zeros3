@@ -83,15 +83,7 @@ func (m *typedMerge) independentEdit(key string, base, ours, theirs []byte) (Typ
 	for _, j := range take {
 		f := &m.schema.Fields[m.schema.vals[j]]
 		v := rows[2].Values[j]
-		if v.Size > recBatchBytes-m.autoBytes {
-			return TypedOp{}, false, fmt.Errorf("%w: independent field materialization exceeds the typed batch byte budget", errRecords)
-		}
-		m.autoBytes += v.Size
-		if v.State == TypedUnread {
-			if err := sels[2].fetch(f.ID, tuple, &v); err != nil {
-				return TypedOp{}, false, err
-			}
-		}
+		// A referenced large value is fetched only after the whole merge is conflict-free.
 		v.B = bytes.Clone(v.B)
 		op.Set = append(op.Set, TypedCell{f.ID, v})
 	}
@@ -99,5 +91,5 @@ func (m *typedMerge) independentEdit(key string, base, ours, theirs []byte) (Typ
 }
 
 // show puts a conflict's key and rows into words that a client reads; large values by their digests.''')
-sub('if len(m.ops) > 0 {\n\t\tb := &TypedBatch{}','if len(m.ops)+len(m.auto) > 0 {\n\t\tif len(m.ops)+len(m.auto) > recBatchOps {\n\t\t\treturn nil, fmt.Errorf("%w: merged rows exceed the typed batch operation budget", errRecords)\n\t\t}\n\t\tb := &TypedBatch{Ops: slices.Clone(m.auto)}')
+sub('if len(m.ops) > 0 {\n\t\tb := &TypedBatch{}','if len(m.ops)+len(m.auto) > 0 {\n\t\tif len(m.ops)+len(m.auto) > recBatchOps {\n\t\t\treturn nil, fmt.Errorf("%w: merged rows exceed the typed batch operation budget", errRecords)\n\t\t}\n\t\tb := &TypedBatch{Ops: slices.Clone(m.auto)}\n\t\tfor i := range b.Ops {\n\t\t\to := &b.Ops[i]\n\t\t\ttuple, err := m.schema.wholeKey(o.Key)\n\t\t\tif err != nil { return nil, err }\n\t\t\tsel := &typedSel{t: m.read[2]}\n\t\t\tfor j := range o.Set {\n\t\t\t\tc := &o.Set[j]\n\t\t\t\tif c.Size > recBatchBytes-m.autoBytes { return nil, fmt.Errorf("%w: independent field materialization exceeds the typed batch byte budget", errRecords) }\n\t\t\t\tm.autoBytes += c.Size\n\t\t\t\tif c.State == TypedUnread { if err := sel.fetch(c.ID, tuple, &c.TypedValue); err != nil { return nil, err } }\n\t\t\t}\n\t\t}')
 p.write_text(s)
