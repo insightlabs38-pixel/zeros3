@@ -1,0 +1,11 @@
+TestAstraServedOutput
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/program_charge
+=== RUN   TestAstraServedOutput/spare_program_space
+    zeros3_astra_inherit_test.go:328: missing primary reload 6291456
+=== RUN   TestAstraServedOutput/age
+--- FAIL: TestAstraServedOutput (1.07s)
+    --- PASS: TestAstraServedOutput/program_charge (0.19s)
+    --- FAIL: TestAstraServedOutput/spare_program_space (0.31s)
+    --- PASS: TestAstraServedOutput/age (0.01s)
+FAIL
