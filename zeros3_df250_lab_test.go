@@ -4,6 +4,8 @@ package main
 
 import (
 	"bufio"
+	"cmp"
+	"context"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -32,6 +34,20 @@ func df250Floats(t *testing.T, f string) []float32 {
 }
 
 func df250Emit(v any) { b, _ := json.Marshal(v); fmt.Printf("%s\n", b) }
+
+var df250Sel = func() (l []float64) {
+	for _, x := range strings.Split(cmp.Or(os.Getenv("DF250_SEL"), "0.0001,0.001,0.01,0.03,0.1,0.3,1"), ",") {
+		f, _ := strconv.ParseFloat(x, 64)
+		l = append(l, f)
+	}
+	return l
+}()
+
+// On a tree that has a native index of vectors: how one is made (once for a store), and another answer to the same request, for comparison.
+var (
+	df250Make  func(t *testing.T, s *Store, source string, dim int)
+	df250Other func(t *testing.T, s *Store, q *RecordsNearest) *NearestResult
+)
 
 func TestDF250Lab(t *testing.T) {
 	name := os.Getenv("DF250_DATA")
@@ -81,26 +97,10 @@ func TestDF250Lab(t *testing.T) {
 		}
 	}
 	at := RecordsAt{ID: id}
-	// the graph
-	g := &df250Lab{df250Graph{at: map[string]uint32{}}}
-	raw, err := os.ReadFile(name + ".graph")
-	mustOK(t, err)
-	u := func() uint32 { x := binary.LittleEndian.Uint32(raw); raw = raw[4:]; return x }
-	g.start = u()
-	for i := range n {
-		to := make([]uint32, u())
-		for j := range to {
-			to[j] = u()
-		}
-		v := TypedBytes(ids[i])
-		k := typedPartRow + string(TypedAppendOrder(nil, TypedType{Kind: TypedText}, &v))
-		g.to, g.key, g.vec, g.at[k] = append(g.to, to), append(g.key, k), append(g.vec, vecs[i*dim:(i+1)*dim]), uint32(i)
-	}
-	nearGraphOf = func(r *nearRun, _ *tqField) (nearGraph, string, error) {
-		x := *g
-		x.q = nearVector{metric: r.q.Metric}
-		err := json.Unmarshal(r.q.Vector, &x.q.v)
-		return &x, "", err
+	if df250Make != nil {
+		df250Make(t, s, id, dim)
+	} else {
+		df250Load(t, name, ids, vecs, dim)
 	}
 	from, _ := strconv.Atoi(os.Getenv("DF250_FROM"))
 	nq := 20
@@ -128,7 +128,7 @@ func TestDF250Lab(t *testing.T) {
 	js := func(v any) json.RawMessage { b, _ := json.Marshal(v); return b }
 	only := strings.Split(os.Getenv("DF250_PART"), ",")
 	part := func(x string) bool { return slices.Contains(only, x) }
-	for _, sel := range []float64{0.0001, 0.001, 0.01, 0.03, 0.1, 0.3, 1} {
+	for _, sel := range df250Sel {
 		for _, corr := range []string{"near", "none", "far"} {
 			if sel == 1 && corr != "none" || sel < 0.01 && corr == "far" {
 				continue
@@ -180,6 +180,7 @@ func TestDF250Lab(t *testing.T) {
 					w = &QueryExpr{And: []QueryExpr{{Field: "cat", Op: "in", Values: in}, {Field: "day", Op: "ge", Value: js(l[len(l)-want])}}}
 				}
 				var truth []json.RawMessage
+				ask := s.RecordsNearest
 				run := func(name string, q RecordsNearest) {
 					a := arms[name]
 					if a == nil {
@@ -189,7 +190,7 @@ func TestDF250Lab(t *testing.T) {
 					var m0, m1 runtime.MemStats
 					runtime.ReadMemStats(&m0)
 					at := time.Now()
-					res, err := s.RecordsNearest(t.Context(), &q)
+					res, err := ask(t.Context(), &q)
 					us := time.Since(at).Microseconds()
 					runtime.ReadMemStats(&m1)
 					mustOK(t, err)
@@ -217,6 +218,11 @@ func TestDF250Lab(t *testing.T) {
 				}
 				q.Approximate = true
 				run("approximate", q)
+				if df250Other != nil {
+					ask = func(_ context.Context, q *RecordsNearest) (*NearestResult, error) { return df250Other(t, s, q), nil }
+					run("the index's own search", q)
+					ask = s.RecordsNearest
+				}
 				if part("forced") {
 					was := nearExact
 					nearExact = 0
@@ -230,7 +236,7 @@ func TestDF250Lab(t *testing.T) {
 					nearSetRows = was
 				}
 			}
-			for _, name := range []string{"exact", "exact again", "exact, by a scan", "approximate", "walk whatever the number", "judged one by one"} {
+			for _, name := range []string{"exact", "exact again", "exact, by a scan", "approximate", "walk whatever the number", "judged one by one", "the index's own search"} {
 				if a := arms[name]; a != nil {
 					slices.Sort(a.us)
 					z := int64(len(a.us))
@@ -260,4 +266,28 @@ func (g *df250Lab) measure(of []uint32, out []float64) (bool, error) {
 		out[i] = s[0] + s[1] + (s[2] + s[3])
 	}
 	return true, nil
+}
+
+// df250Load makes the graph of code/walk a request's.
+func df250Load(t *testing.T, name string, ids []string, vecs []float32, dim int) {
+	g := &df250Lab{df250Graph{at: map[string]uint32{}}}
+	raw, err := os.ReadFile(name + ".graph")
+	mustOK(t, err)
+	u := func() uint32 { x := binary.LittleEndian.Uint32(raw); raw = raw[4:]; return x }
+	g.start = u()
+	for i := range ids {
+		to := make([]uint32, u())
+		for j := range to {
+			to[j] = u()
+		}
+		v := TypedBytes(ids[i])
+		k := typedPartRow + string(TypedAppendOrder(nil, TypedType{Kind: TypedText}, &v))
+		g.to, g.key, g.vec, g.at[k] = append(g.to, to), append(g.key, k), append(g.vec, vecs[i*dim:(i+1)*dim]), uint32(i)
+	}
+	nearGraphOf = func(r *nearRun, _ *tqField) (nearGraph, string, error) {
+		x := *g
+		x.q = nearVector{metric: r.q.Metric}
+		err := json.Unmarshal(r.q.Vector, &x.q.v)
+		return &x, "", err
+	}
 }
