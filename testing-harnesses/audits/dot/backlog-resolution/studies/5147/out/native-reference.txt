@@ -1,0 +1,21 @@
+=== RUN   TestCurrentWarmMetadataPlacement5147
+=== RUN   TestCurrentWarmMetadataPlacement5147/distinct-base
+    reference_test.go:292: restore arm=stock loss=[] available_domains=6
+    reference_test.go:292: restore arm=stock loss=[a b] available_domains=4
+    reference_test.go:292: restore arm=warm loss=[] available_domains=6
+    reference_test.go:292: restore arm=warm loss=[a b] available_domains=4
+    reference_test.go:324: actual_generation=1 data_packs=1 metadata_packs=1 table_entries=21 group_loss_cases=22 full_restores=4 strongest_m=2 common_group_tolerance=2 full_restore_group_tolerance=2 logical_bytes=119905/148767 allocated_bytes=155648/172032 cold_bytes=44610/0
+=== RUN   TestCurrentWarmMetadataPlacement5147/distinct-strongest
+    reference_test.go:292: restore arm=stock loss=[] available_domains=8
+    reference_test.go:292: restore arm=stock loss=[a b c] available_domains=5
+    reference_test.go:292: restore arm=warm loss=[] available_domains=8
+    reference_test.go:292: restore arm=warm loss=[a b c] available_domains=5
+    reference_test.go:324: actual_generation=1 data_packs=1 metadata_packs=1 table_entries=21 group_loss_cases=93 full_restores=4 strongest_m=3 common_group_tolerance=3 full_restore_group_tolerance=3 logical_bytes=144416/280428 allocated_bytes=188416/294912 cold_bytes=68496/0
+=== RUN   TestCurrentWarmMetadataPlacement5147/skew-warm
+    reference_test.go:148: warm placement rejected, full metadata retained packs=1 groups=1 full_tolerance=1 strongest_m=2
+--- PASS: TestCurrentWarmMetadataPlacement5147 (2.44s)
+    --- PASS: TestCurrentWarmMetadataPlacement5147/distinct-base (1.59s)
+    --- PASS: TestCurrentWarmMetadataPlacement5147/distinct-strongest (0.78s)
+    --- PASS: TestCurrentWarmMetadataPlacement5147/skew-warm (0.06s)
+PASS
+ok  	command-line-arguments	2.466s
