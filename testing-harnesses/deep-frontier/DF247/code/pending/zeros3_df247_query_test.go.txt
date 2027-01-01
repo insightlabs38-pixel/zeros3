@@ -351,10 +351,8 @@ func TestDF247QueryModel(t *testing.T) {
 			old = append(old, df247Index(t, s, tr.ID, false, l...).ID)
 		}
 		jx := df247Index(t, s, root.ID, false, IndexField{Path: "city", Type: "text"}, IndexField{Path: "qty", Type: "int", Desc: true})
-		_ = old
 		_, err = s.RecordsCommit(root.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "k000", Value: []byte("no JSON")}}}) // the queries do not see it
 		mustOK(t, err)
-		_ = jx
 		for n := range 60 {
 			q := RecordsQuery{Version: 1, From: at, Fields: df247Fields}
 			if n%3 > 0 {
@@ -383,6 +381,22 @@ func TestDF247QueryModel(t *testing.T) {
 				fields = append(fields, df247Fields[f].Name)
 			}
 			q.Select = fields
+			if n%3 == 2 || n%6 == 0 { // and by an index that it would not choose, if that can answer
+				if q.Index = jx.ID; n%3 == 2 {
+					q.Index = old[r.IntN(len(old))]
+				}
+				if p, err := s.RecordsQuery(t.Context(), func() *RecordsQuery { x := q; x.Explain = true; return &x }(), nil); errors.Is(err, errQuery) {
+					q.Index = "none"
+				} else if err != nil || p.Stats.Path != "index" && p.Stats.Path != "none" {
+					t.Fatalf("%s: %+v %v", text, p, err)
+				}
+			}
+			if n%12 == 0 { // in the order of the index on records: cities are few, so its pages end between records of one city
+				q.Order = []QueryOrder{{"city", false}, {"qty", true}}
+				slices.Sort(want)
+				want = ref.order(want, q.Order)
+				text, _ = json.Marshal(q)
+			}
 			q.Limit = []int{0, 1, 7, 64, 1000}[r.IntN(5)]
 			var got []string
 			for page := 0; ; page++ {
@@ -604,5 +618,35 @@ func TestDF247QueryRefused(t *testing.T) {
 	call(`{"aggregate":[{"op":"count"}]}`, 200, `"aggregates":[3001]`)
 	if _, err := s.RecordsQuery(t.Context(), &RecordsQuery{Version: 1, From: RecordsAt{ID: root.ID, Generation: 2, Commitment: strings.Repeat("0", 64)}, Fields: df247Fields}, nil); !errors.Is(err, errRecordsConflict) {
 		t.Fatalf("another commitment: %v", err)
+	}
+}
+
+// A page by an index ends between records of equal values, one key of which begins the next: nothing is left out or given twice.
+func TestDF247IndexPages(t *testing.T) {
+	s := newTestStore(t)
+	root, err := s.RecordsCreate("")
+	mustOK(t, err)
+	b := &RecordBatch{}
+	want := []string{"a", "a\x00", "a0", "a00", "aa", "b"}
+	for _, k := range want {
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: []byte(`{"city":"x"}`)})
+	}
+	_, err = s.RecordsCommit(root.ID, b)
+	mustOK(t, err)
+	ix := df247Index(t, s, root.ID, false, IndexField{Path: "city", Type: "text"})
+	for _, order := range [][]QueryOrder{nil, {{"city", false}}} {
+		q := RecordsQuery{Version: 1, From: RecordsAt{ID: root.ID}, Fields: []tqField{{Name: "city", Type: TypedType{Kind: TypedText}}}, Index: ix.ID, Limit: 1, Order: order,
+			Where: &QueryExpr{Field: "city", Op: "ge", Value: json.RawMessage(`"x"`)}}
+		var got []string
+		for {
+			res, err := s.RecordsQuery(t.Context(), &q, func(_ *QueryResult, r *QueryRow) (bool, error) { got = append(got, r.key); return false, nil })
+			mustOK(t, err)
+			if q.After = res.Next; q.After == "" {
+				break
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("order %v: %q", order, got)
+		}
 	}
 }

@@ -349,8 +349,21 @@ func TestDF247Atomic(t *testing.T) {
 		t.Fatalf("an index that is behind answered: %v", err)
 	}
 	step++
+	n = edit()
+	_, err = s.Transact(t.Context(), change(n, byStatus, byItem)) // named again, it takes in what it missed
+	mustOK(t, err)
+	m = n
+	check("caught up", s, m, step)
+	step++
+	n = edit()
+	_, err = s.Transact(t.Context(), change(n, byItem))
+	mustOK(t, err)
+	m = n
+	_, err = s.RecordsRetain(id, 1) // and the generation that the other index stands at goes
+	mustOK(t, err)
+	step++
 	if _, err := s.Transact(t.Context(), change(edit(), byStatus)); !errors.Is(err, errIndexStale) {
-		t.Fatalf("an index that is behind went on: %v", err)
+		t.Fatalf("an index whose generation is gone went on: %v", err)
 	}
 	step--
 	_, err = s.IndexRefresh(byStatus, IndexRefreshOptions{})
@@ -608,7 +621,20 @@ func TestDF247Workspace(t *testing.T) {
 	// Both sides go on.
 	theirs, ours := edit(m0, 40), edit(m0, 40)
 	commit(wid, m0, theirs, wStatus, wItem)
-	commit(id, m0, ours, byStatus) // and leaves one index behind
+	commit(id, m0, ours, byStatus)        // and leaves one index behind
+	behind := df211Fork(t, s, app.Series) // with the index that stayed behind: the fork's has nothing, and says so, until it is refreshed
+	bm := df211Members(t, s, behind.Series)
+	if x, err := s.IndexOpen(bm["by-item"].ID, 0); err != nil || x.State().Complete || x.Root().Records != 2 {
+		t.Fatalf("the fork of an index that was behind: %+v %v", x.State(), err)
+	} else {
+		x.Close()
+	}
+	df247Agree(t, "a fork with an index behind", s, bm["orders"].ID, 0, ours, bm["by-status"].ID, "")
+	_, err = s.IndexRefresh(bm["by-item"].ID, IndexRefreshOptions{})
+	mustOK(t, err)
+	df247Agree(t, "a fork with an index refreshed", s, bm["orders"].ID, 0, ours, bm["by-status"].ID, bm["by-item"].ID)
+	_, err = s.WorkspaceDelete(behind.Series)
+	mustOK(t, err)
 	stocked(wStock, "bolt", "11", "washer", "5", "\xffodd", "41")
 	stocked(stock.ID, "nut", "19")
 	put(workBucket+work.Series, "docs/c", "three")
@@ -814,6 +840,8 @@ func TestDF247Owners(t *testing.T) {
 	}
 	row := `"typed":{"ops":[{"op":"insert","row":{"region":"eu","id":1,"item":"nut","serial":1,"price":"1.00","status":"open"}}]}`
 	mustOK(t, txn(team, `{"transaction_version":3,"roots":[{"records":"`+a+`",`+row+`,"indexes":["`+ai+`"]}]}`))
+	// The rival has the very same rows, so its index would answer for the team's: it is still not the team's to use.
+	mustOK(t, txn(rival, `{"transaction_version":3,"roots":[{"records":"`+b+`",`+row+`,"indexes":["`+bi+`"]}]}`))
 	for what, body := range map[string]string{
 		"another's collection": `{"transaction_version":3,"roots":[{"records":"` + b + `",` + row + `}]}`,
 		"another's index":      `{"transaction_version":3,"roots":[{"records":"` + a + `",` + strings.Replace(row, `"id":1`, `"id":2`, 1) + `,"indexes":["` + bi + `"]}]}`,
@@ -859,5 +887,161 @@ func TestDF247Owners(t *testing.T) {
 	}
 	if out, err = ask(team, w.Members[0].ID, w.Members[1].ID); err != nil || !strings.Contains(out, `"rows":[{"id":1}]`) {
 		t.Fatalf("%s %v", out, err)
+	}
+}
+
+// The commands: a query page after page from a file or standard input, a merge that exits saying what is in conflict, a plan that writes
+// nothing, a transaction with typed rows and an index, a workspace whose conflicts a file decides.
+func TestDF247CLI(t *testing.T) {
+	bin := buildZeros3Binary(t)
+	tmp := t.TempDir()
+	dir := filepath.Join(tmp, "st")
+	file := func(text string) string {
+		f, err := os.CreateTemp(tmp, "")
+		mustOK(t, err)
+		_, err = f.WriteString(text)
+		mustOK(t, errors.Join(err, f.Close()))
+		return f.Name()
+	}
+	run := func(want int, args ...string) string {
+		t.Helper()
+		out, errOut, code := runZeros3CLI(t, bin, args...)
+		if code != want {
+			t.Fatalf("%v: exit %d, want %d: %s %s", args, code, want, out, errOut)
+		}
+		return out
+	}
+	id := func(out string) string {
+		t.Helper()
+		var r struct{ ID string }
+		mustOK(t, json.Unmarshal([]byte(out), &r))
+		return r.ID
+	}
+	mustOK(t, os.Mkdir(dir, 0o755))
+	a := id(run(0, "typed", "create", file(df247Schema), "-store", dir))
+	ix := id(run(0, "records", "index", "create", a, "-field", "item", "-field", "serial:desc", "-store", dir))
+	m := df247Orders{}
+	r := rand.New(rand.NewPCG(5, 5))
+	for i := range int64(40) {
+		o := df247Random(r, i)
+		m[o.key()] = o
+	}
+	ops, err := json.Marshal(df247Ops(df247Orders{}, m).Raw)
+	mustOK(t, err)
+	out := run(0, "transaction", "-store", dir, file(`{"transaction_version":3,"roots":[{"records":"`+a+`","typed":{"ops":`+string(ops)+`},"indexes":["`+ix+`"]}]}`))
+	if !strings.Contains(out, fmt.Sprintf(`"inserted": %d`, len(m))) {
+		t.Fatal(out)
+	}
+	want := m.rows(false, func(o df247Order) bool { return o.Item == "nut" })
+	q := file(`{"where":{"field":"item","op":"eq","value":"nut"}}`)
+	lines := func(out string) (l []string) {
+		for _, x := range strings.Split(strings.TrimSpace(out), "\n") {
+			var v map[string]any
+			mustOK(t, json.Unmarshal([]byte(x), &v))
+			b, _ := json.Marshal(v)
+			l = append(l, string(b))
+		}
+		return l
+	}
+	if got := lines(run(0, "records", "query", a, q, "-store", dir)); !slices.Equal(got, want) {
+		t.Fatalf("%s, want %s", got, want)
+	}
+	if out := run(0, "records", "query", a, file(`{"where":{"field":"item","op":"eq","value":"nut"},"explain":true,"index":"`+ix+`"}`), "-store", dir); !strings.Contains(out, `"path":"index"`) {
+		t.Fatal(out)
+	}
+	if out := run(0, "records", "query", a, file(`{"aggregate":[{"op":"count"}]}`), "-store", dir); strings.TrimSpace(out) != fmt.Sprintf("[%d]", len(m)) {
+		t.Fatal(out)
+	}
+	run(1, "records", "query", a, file(`{"where":{"field":"none","op":"eq","value":1}}`), "-store", dir)
+	series := strings.Fields(run(0, "capture", "create", "-store", dir, "-name", "app", "orders=records:"+a, "ix=records:"+ix))[0]
+	if strings.HasPrefix(series, "{") {
+		var c CaptureResult
+		mustOK(t, json.Unmarshal([]byte(run(0, "capture", "list", "-store", dir)), &[]*CaptureResult{&c}))
+		series = c.Series
+	}
+	var w struct {
+		Series string            `json:"series"`
+		At     map[string]string `json:"at"`
+	}
+	mustOK(t, json.Unmarshal([]byte(run(0, "workspace", "create", "-store", dir, series)), &w))
+	b := strings.TrimPrefix(w.At["orders"], "records:")
+	var k df247Order
+	for _, o := range m {
+		k = o
+	}
+	put := func(id, status string) {
+		o := k
+		o.Status = status
+		run(0, "typed", "batch", id, file(`{"op":"put","row":`+o.json(false)+`}`), "-store", dir)
+	}
+	put(a, "ours")
+	put(b, "theirs")
+	out = run(3, "workspace", "apply", "-store", dir, w.Series)
+	if !strings.Contains(out, `"status": "theirs"`) || !strings.Contains(out, `"status": "ours"`) {
+		t.Fatal(out)
+	}
+	key, _ := json.Marshal([]any{k.Region, k.ID})
+	res := file(`{"key":` + string(key) + `,"take":"theirs"}`)
+	before := run(0, "records", "show", a, "-store", dir)
+	if out := run(0, "records", "merge", a, b, "-plan", "-resolve", res, "-store", dir); !strings.Contains(out, `"resolved": 1`) || run(0, "records", "show", a, "-store", dir) != before {
+		t.Fatal(out)
+	}
+	run(0, "workspace", "apply", "-store", dir, "-resolve", "orders="+res, w.Series)
+	if out := run(0, "typed", "get", a, string(key), "-store", dir); !strings.Contains(out, `"theirs"`) {
+		t.Fatal(out)
+	}
+}
+
+// An index that is not finished answers nothing, and one whose postings are not those of the rows is found out by the first row that it
+// gives: a wrong answer comes from neither.
+func TestDF247IndexDoubted(t *testing.T) {
+	s := newTestStore(t)
+	id := df247Collection(t, s)
+	r := rand.New(rand.NewPCG(3, 247))
+	m := df247Orders{}
+	for i := range int64(120) {
+		o := df247Random(r, i)
+		m[o.key()] = o
+	}
+	_, err := s.TypedCommit(id, df247Ops(df247Orders{}, m))
+	mustOK(t, err)
+	rows := idxStepRows
+	idxStepRows = 20
+	part, err := s.IndexCreate(IndexDef{Source: id, Fields: []IndexField{{Path: "status"}}}, IndexRefreshOptions{Steps: 1})
+	idxStepRows = rows
+	if !errors.Is(err, errIndexPaused) || part.State.Complete {
+		t.Fatalf("%+v %v", part, err)
+	}
+	q := RecordsQuery{Version: 1, From: RecordsAt{ID: id}, Where: &QueryExpr{Field: "status", Op: "eq", Value: json.RawMessage(`"open"`)}}
+	want := m.rows(false, func(o df247Order) bool { return o.Status == "open" })
+	got, res := df247Rows(t, s, q)
+	if !slices.Equal(got, want) || res.Stats.Path == "index" || len(res.Stats.Why) != 1 {
+		t.Fatalf("%d rows, want %d; %+v", len(got), len(want), res.Stats)
+	}
+	q.Index = part.ID
+	none := func(*QueryResult, *QueryRow) (bool, error) { return false, nil }
+	if _, err := s.RecordsQuery(t.Context(), &q, none); !errors.Is(err, errIndexStale) {
+		t.Fatalf("a partial index answered: %v", err)
+	}
+	_, err = s.IndexRefresh(part.ID, IndexRefreshOptions{})
+	mustOK(t, err)
+	if got, _ = df247Rows(t, s, q); !slices.Equal(got, want) {
+		t.Fatalf("%d rows, want %d", len(got), len(want))
+	}
+	// A posting under another value, in an index that says all is well.
+	rd, err := s.RecordsOpen(part.ID, 0)
+	mustOK(t, err)
+	var ops []RecordOp
+	_, err = rd.Scan(RecordsScan{Prefix: idxBase + string(IndexText("paid")), Limit: 1, Values: true}, func(x Record) error {
+		ops = []RecordOp{{Op: "delete", Key: x.Key}, {Op: "put", Key: strings.Replace(x.Key, "paid", "open", 1), Value: x.Value}}
+		return nil
+	})
+	mustOK(t, err)
+	note := rd.root.Note
+	rd.Close()
+	_, err = s.RecordsCommit(part.ID, &RecordBatch{Ops: ops, Note: note, index: true})
+	mustOK(t, err)
+	if _, err := s.RecordsQuery(t.Context(), &q, none); !errors.Is(err, errIndexCorrupt) {
+		t.Fatalf("a posting that is not its row's was believed: %v", err)
 	}
 }

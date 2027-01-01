@@ -231,8 +231,20 @@ func (s *Store) tqIndexes(rd *RecordsReader, src tqSource, q *RecordsQuery) (out
 	return out, why, nil
 }
 
+// idxKnown remembers which collections are indexes, and of what, so that a query does not look at every collection of the store. It is a
+// hint: one that is missed is not used, and one that is there is opened and asked whether it answers.
+type idxKnown struct {
+	at uint64              // volState.idxSeq when it was made
+	in map[string]string   // index to source
+	of map[string][]string // and back
+}
+
 // indexesOf lists the collections whose heads say that they are indexes of a source.
-func (s *Store) indexesOf(source string) (out []string, err error) {
+func (s *Store) indexesOf(source string) ([]string, error) {
+	if k := s.vols.idxKnown.Load(); k != nil && k.at == s.vols.idxSeq.Load() {
+		return k.of[source], nil
+	}
+	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}}
 	ids, err := s.Records()
 	if err != nil {
 		return nil, err
@@ -245,11 +257,24 @@ func (s *Store) indexesOf(source string) (out []string, err error) {
 		if err != nil {
 			return nil, err
 		}
-		if b, _, ok := idxNoteParse(r.Note); ok && b.Source == source {
-			out = append(out, id)
+		if b, _, ok := idxNoteParse(r.Note); ok {
+			k.in[id] = b.Source
+			k.of[b.Source] = append(k.of[b.Source], id)
 		}
 	}
-	return out, nil
+	if !s.sharedOpen { // another process writes what a shared open reads
+		s.vols.idxKnown.Store(k)
+	}
+	return k.of[source], nil
+}
+
+// idxNamed is told of every generation of a collection that got its name.
+func (s *Store) idxNamed(r *RecordsRoot) {
+	b, _, is := idxNoteParse(r.Note)
+	k := s.vols.idxKnown.Load()
+	if k == nil && is || k != nil && k.in[r.ID] != b.Source {
+		s.vols.idxSeq.Add(1)
+	}
 }
 
 // index chooses between the source and its indexes by about how many rows each would read. It changes how an answer is found, not
@@ -259,7 +284,7 @@ func (p *tqPlan) index(l []*tqIndex, fixed func(int) bool) error {
 	if st.Path == "count" || st.Path == "none" || len(l) == 0 {
 		return nil
 	}
-	const fetch = 4 // a row by its key against one of a scan
+	const fetch = 16 // a row by its posting against one of a scan (DF247 raw/lab.txt: they meet where an index gives 5% of the rows)
 	s, root := l[0].rd.s, l[0].rd.root
 	rows := float64(p.src.count())
 	if st.Path == "keys" {

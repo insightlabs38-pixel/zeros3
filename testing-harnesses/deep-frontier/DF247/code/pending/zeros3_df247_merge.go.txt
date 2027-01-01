@@ -758,6 +758,9 @@ func (s *Store) RecordsMerge(id string, q *RecordsMergeRequest) (*RecordsMerged,
 	if err := k.flush(); err != nil {
 		return nil, err
 	}
+	if err := s.recAdmit(r); err != nil { // of a typed collection: what the merge changed is checked as what an import brings
+		return nil, err
+	}
 	if err := s.recPublish(r); err != nil {
 		return nil, err
 	}

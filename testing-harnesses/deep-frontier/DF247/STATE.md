@@ -1,7 +1,7 @@
 # DF247 state
 
 - Status: ACTIVE. Integrator/publisher of DF244-DF247 (DF244, DF245, DF246 contributors); sole final gate owner.
-- Owner token: df247-7329fb63821c. Lease claimed 2027-01-01T02:04:22Z, renewed 2027-01-01T03:07:27Z, expires 2027-01-01T06:07:27Z.
+- Owner token: df247-7329fb63821c. Lease claimed 2027-01-01T02:04:22Z, renewed 2027-01-01T03:25:27Z, expires 2027-01-01T06:25:27Z.
 - Baseline pin: research/next fb8fe5649107d1bd2f06633dc3c3a3bb07aae2e5 (DF240_COMPLETE DF241_COMPLETE DF242_COMPLETE DF243_COMPLETE
   DF240_DF241_DF242_DF243_INTEGRATED, all leases released), engine blob 6f5741f0. Gates there (DF243 raw/gate.txt): fast PASS 276 s;
   authority FAIL on one test (TestDF236RecordsOnline, fixture, 4/20 at the older pin), then a focused correction (40 of 40): not a

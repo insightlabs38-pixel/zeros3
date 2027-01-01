@@ -5,24 +5,6 @@ def sub(a,b,n=1):
     global cur
     if cur.count(a)!=n: raise SystemExit('PATTERN %d: %s'%(cur.count(a),a))
     cur=cur.replace(a,b)
-# a typed row's bytes, decoded without their record
-sub('''	b, err := t.rd.s.recValue(&v)
-	if err != nil {
-		return err
-	}
-	r.tuple, r.raw = key[1:], b
-''','''	b, err := t.rd.s.recValue(&v)
-	if err != nil {
-		return err
-	}
-	return c.decode(key[1:], b, r)
-}
-
-// decode decodes a row's bytes into r.
-func (c *typedSel) decode(tuple string, b []byte, r *TypedRow) (err error) {
-	t := c.t
-	r.tuple, r.raw = tuple, b
-''')
 # an index of a typed collection
 sub('''	p, err := def.plan()
 	if err != nil {
@@ -68,7 +50,7 @@ sub('''			r.Tree, r.Records, r.Batch = "", p.id, p.changed
 			}
 ''')
 sub('''		return slices.ContainsFunc(q.Roots, func(r TransactionRoot) bool { return r.Records''','') if 0 else None
-sub('''k != recordKind && (r.Batch != nil || r.next != nil):''','''k != recordKind && (r.Batch != nil || r.next != nil || r.Typed != nil || r.Bring != nil || r.Indexes != nil):''')
+sub('''k != recordKind && (r.Batch != nil || r.next != nil || r.lastBatch != nil):''','''k != recordKind && (r.Batch != nil || r.next != nil || r.lastBatch != nil || r.Typed != nil || r.Bring != nil || r.Indexes != nil):''')
 sub('''		if r.Merge != nil && r.Merge.Base != nil {
 			if err := has(k, r.Merge.Base.ID); err != nil {
 				return fmt.Errorf("root %d: %w", i, err)
@@ -412,4 +394,33 @@ sub('''		recordsFail(d.check())
 		body, err = json.Marshal(d)
 ''','''		body, err = json.Marshal(d) // checked where the source is: a typed one says its fields' types
 ''')
+open(p,'w').write(cur)
+
+cur=open(p).read()
+sub('''type volState struct {
+''','''type volState struct {
+	idxSeq   atomic.Uint64 // changes when another collection is an index than idxKnown has (DF247)
+	idxKnown atomic.Pointer[idxKnown]
+''')
+sub('''	return s.publishRoot(recordKind, r.ID, r.Gen, r.raw, nil)
+}''','''	err := s.publishRoot(recordKind, r.ID, r.Gen, r.raw, nil)
+	s.idxNamed(r)
+	return err
+}''')
+sub('&bundleRoot{recordKind, next.ID, next.Gen, next.commit, nil, nil, next}, nil)','&bundleRoot{recordKind, next.ID, next.Gen, next.commit, nil, nil, next}, func() { s.idxNamed(next) })')
+open(p,'w').write(cur)
+
+cur=open(p).read()
+i=cur.index('func (p *rootPart) fillRecords('); j=cur.index('\n}\n',i); f=cur[i:j]
+a='''	next.seal()
+'''
+assert f.count(a)==1,f
+f=f.replace(a,'''	if q.Bring != nil { // a merge of typed rows is checked before it has a name, as an import is (section 16zz6)
+		if err := s.recAdmit(next); err != nil {
+			return err
+		}
+	}
+	next.seal()
+''')
+cur=cur[:i]+f+cur[j:]
 open(p,'w').write(cur)

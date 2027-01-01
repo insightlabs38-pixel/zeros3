@@ -16,7 +16,8 @@ import (
 // nothing of the transaction happens. After it, or after a crash in it, a collection and its index are both the old or both the new.
 //
 // A change that does not name an index leaves it behind. That is no wrong answer: an index answers only for a source with the contents
-// it was made from, so a query then reads the rows, and says why; a refresh, or naming it again after one, brings it back.
+// it was made from, so a query then reads the rows, and says why. The next change that names it takes in what it missed, while the
+// generation that it stands at is there; after that a refresh makes it anew.
 
 var errRecordsTxn = fmt.Errorf("%w: transaction", errRecords)
 
@@ -178,16 +179,19 @@ func indexNext(s *Store, at int, source string) rootNext {
 			return nil, err
 		}
 		defer was.Close()
-		if ix.Answers(was.root) == "" {
-			return nil, fmt.Errorf("%w: index %s, source %s: refresh it first", errIndexStale, head.root.ID, volKey(source, was.root.Gen))
+		to := made[at].reader(s)
+		var b *RecordBatch
+		if ix.Answers(was.root) == "contents" { // the same records under another number, as after going back: from there, not from a generation that may be gone
+			more := false
+			ix.st.IndexBinding = ix.binding(was.root)
+			if b, more, err = s.idxStep(ix, to, nil, &IndexResult{}); err == nil && more {
+				err = fmt.Errorf("%w: more than %d changes of postings at once", errIndex, idxStepRows)
+			}
+		} else {
+			b, err = s.idxFollow(head, to)
 		}
-		ix.st.IndexBinding = ix.binding(was.root) // the same records, maybe under an older number
-		b, more, err := s.idxStep(ix, made[at].reader(s), nil, &IndexResult{})
 		if err != nil {
 			return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
-		}
-		if more {
-			return nil, fmt.Errorf("%w: %s: too many changes for one transaction: leave the index out, and refresh it", errIndex, head.root.ID)
 		}
 		return s.recPut(head.root, head.root, b, sink)
 	}
@@ -345,7 +349,11 @@ func (x *captureSide) followIndexes(s *Store, t *TransactionRequest, next map[in
 			return fmt.Errorf("member %s: %w", m.Name, err)
 		}
 		if ix.Answers(x.records(j)) == "" {
-			continue
+			from := ix.bound(&ix.st.IndexBinding)
+			if !ix.st.Complete || from == nil {
+				continue
+			}
+			from.Close()
 		}
 		next[i] = len(t.Roots)
 		t.Roots = append(t.Roots, TransactionRoot{Records: m.ID, Expect: m.Generation, Commitment: m.Commitment, next: indexNext(s, at, ix.def.Source)})
