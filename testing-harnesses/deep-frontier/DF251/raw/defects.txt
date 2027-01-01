@@ -1,0 +1,51 @@
+# code/defects.py. Round 1 on the trial merge (DF248 c4c63a79, DF249 d2488eb0, DF250 0065e574): 27 planted, 23 caught, 2 missed, 2 did not compile
+0 caught a part that is there is added again TestDF251LoadModel
+1 caught a gap between parts TestDF251LoadRefused
+2 caught a key twice in a replacement TestDF251LoadRefused
+3 caught a replacement keeps old rows TestDF251LoadModel
+4 caught a moved head is overwritten TestDF251LoadModel
+5 caught a fixed load merges TestDF251LoadRefused
+6 caught the generation names its stage as origin TestDF251LoadModel
+7 caught a stage is taken for a collection TestDF251LoadRefused
+8 caught a load of other rows goes on TestDF251LoadRefused
+9 caught the count of a load that changes nothing stays TestDF251CLI
+10 caught runs are merged by their first rows only TestDF251Runs
+11 caught a row finds itself TestDF251QueryModel
+12 caught another distance counts as the same TestDF251QueryModel
+13 caught a recall that was not measured TestDF251Choice
+14 caught the mean is promised, not its bound TestDF251Choice
+15 caught auto does not ask wider TestDF251Choice
+16 caught approx does TestDF251Choice
+17 MISSED an approximate answer says complete 
+18 caught the expression is not asked of an index TestDF251Choice
+19 DOES NOT COMPILE the index does not go on with the load # zeros3 [zeros3.test]
+./zz_df251.go:467:5: declared and not used: head
+
+20 caught it keeps the name of the stage TestDF251Course
+21 DOES NOT COMPILE a build is not measured again # zeros3 [zeros3.test]
+./zz_df251g.go:545:2: declared and not used: res
+
+22 MISSED a measurement of an earlier build counts 
+23 caught anything is dropped as an index TestDF251Course
+24 caught another owner's index is asked TestDF251Owners
+25 caught a vector of NaN is refused TestDF251CLI
+26 caught rows that lack vectors pass TestDF251CLI
+missed or not planted: [17, 19, 21, 22]
+# Round 2, tests extended, the two planted otherwise: one more missed. Looking for its test showed the defect of AnnList that the README names
+17 caught an approximate answer says complete TestDF251Choice
+19 MISSED the index does not go on with the load 
+21 caught a build is not measured again TestDF251Course
+22 caught a measurement of an earlier build counts TestDF251Course
+missed or not planted: [19]
+# Round 3, on the combined tree of the three READY heads (engine as the candidate's): all whose code the merge touched, and those missed before
+6 caught the generation names its stage as origin TestDF251LoadModel
+15 caught auto does not ask wider TestDF251Choice
+16 caught approx does TestDF251Choice
+17 caught an approximate answer says complete TestDF251Choice
+18 caught the expression is not asked of an index TestDF251Choice
+19 caught the index does not go on with the load TestDF251Course
+20 caught it keeps the name of the stage TestDF251Course
+21 caught a build is not measured again TestDF251Course
+22 caught a measurement of an earlier build counts TestDF251Course
+23 caught anything is dropped as an index TestDF251Course
+missed or not planted: []

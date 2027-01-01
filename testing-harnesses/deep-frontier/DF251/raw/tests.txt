@@ -1,0 +1,10 @@
+# DF251 targeted lanes on the combined tree. Go 1.27.5, 4 vCPU
+Selection, 115 tests: all of DF244-DF251 (not their labs); of what the merge changes besides: TestDF204Meaning*, DF206 (stages), DF211 (workspaces), DF239 Compose and Owners,
+DF243 ArchiveRecords and Workflow (archives of collections), DF45ProducerIdentity.
+normal: 115 of 115 pass, 117 s. retire-all (ZEROS3_G1_RETIRE_ALL=1): 115 of 115 pass, 97 s. Engine f474a361; after it only: an answer that measured all selected rows says exact, two prices of
+16zz12 became variables, tests for both. Run again on that engine (c6317f4a): DF250 all, DF251 Course, Choice; and the 39 new tests below.
+t1run -mode normal -tests <39 new tests of the group> -add-costs: 39 pass, 39 entries added, none changed, test wall 38 s.
+race, same engine: TestDF251 LoadModel, Choice, Beside, Course; TestDF250NearestModel; TestDF249AnnConcurrent; TestDF248Cache: pass.
+fuzz: FuzzDF251Decode 30 s, no finding.
+ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated. srcmap.py, toc_check: 149 entries.
+go vet with the tags df248lab, df249lab, df250lab: clean.
