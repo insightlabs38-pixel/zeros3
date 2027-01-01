@@ -1,0 +1,7 @@
+=== RUN   TestBaseLineageCache5219
+    reference_test.go:176: dense roots=64 selected=64 exact=true stock_wall=42.191662618s candidate_wall=240.828519ms stock_alloc=3936411552 candidate_alloc=39709400 cached=63 hits=87297 reads=63 fallback=0
+    reference_test.go:176: new-observation-after-delete-and-write roots=63 selected=4 exact=true stock_wall=1.707580137s candidate_wall=124.02947ms stock_alloc=175661504 candidate_alloc=8177688 cached=62 hits=3533 reads=310 fallback=248
+    reference_test.go:176: sparse-forest roots=127 selected=64 exact=true stock_wall=19.564064ms candidate_wall=8.219956ms stock_alloc=2170928 candidate_alloc=1087216 cached=48 hits=272 reads=48 fallback=0
+--- PASS: TestBaseLineageCache5219 (44.81s)
+PASS
+ok  	command-line-arguments	44.889s
