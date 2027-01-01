@@ -13,3 +13,13 @@
 3. Execution on the operators of DF256-DF258; until they are READY a small executor behind the same seam.
 4. Streamed answers, and answers published as a typed collection that names its cut and query.
 5. Judge: DuckDB 2.0.1 (TPC-H, mixed tables and collections), and an interpreter in the tests that shares no code with the engine.
+
+## Wanted from peers (16zz21 compiles a bound SELECT onto these; adapters are mine, names are yours)
+- All: a source is **handed in open and pinned** (RecordsReader, tableView with its snapshot), never opened by ID inside an operator. Operators are pulled, closed once, stop on ctx, and charge one shared budget
+  (memory, spill). Columns go by place, not by name. State missing counts as null from the scan on; bag semantics, no order promised but by a sort.
+- **DF256** expressions over places: + - * on integers and decimals (checked: overflow is an error; scales add for *, the greater for + -, at most 38 digits), / (integers truncate to zero; decimals and floats give float64;
+  by zero is an error), comparisons between unlike numbers, and/or/not, CASE, COALESCE, LIKE with escape, substring, EXTRACT(year, month, day), CAST, IN list, IS NULL, typed literals.
+  Types besides TypedType's: date (Iceberg), and text/decimal/date columns of Parquet. Row deletes of tables applied. Which conjuncts a scan took is not trusted: it judges them exactly or says so.
+- **DF257** joins inner, left, semi, anti, null-aware anti (NOT IN), on places with a residual expression over both sides; nulls never match. Groups by places (null is one group) with count(*), count, sum (exact; decimals
+  128 bits checked, floats rounded once), min, max, avg (float64 of the exact sum), each also DISTINCT; no groups: one row. Sort by places with desc and nulls first/last, with a limit. Spill.
+- **DF258** given relations (with pushed conjuncts), equalities between them and residual conditions: an order of joins and which side is built; the estimate of each step. Left, semi and anti joins stay where I put them unless proven.
