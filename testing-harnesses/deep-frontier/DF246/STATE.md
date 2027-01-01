@@ -1,7 +1,7 @@
 # DF246 state
 
-- Status: @STATUS@
-- Owner token: df246-308ff1c2d86c. Lease claimed 2027-01-01T02:10:20Z, expires 2027-01-01T05:10:20Z.
+- Status: DF246_READY. Contributor slot 3 of DF244-DF247; DF247 integrates, qualifies and publishes. Not the final qualifier.
+- Owner token: df246-308ff1c2d86c. Lease claimed 2027-01-01T02:10:20Z, expires 2027-01-01T05:10:20Z; RELEASED 2027-01-01 with this READY checkpoint (no renewal follows).
 - Baseline pin: research/next fb8fe5649107d1bd2f06633dc3c3a3bb07aae2e5 (DF240-DF243 COMPLETE and INTEGRATED, all leases released),
   engine blob 6f5741f0. Gates there (DF243 raw/gate.txt): fast PASS 276 s; authority FAIL on one fixture race (TestDF236RecordsOnline),
   then a focused correction (40 of 40): not a clean authority run.
@@ -37,3 +37,10 @@
 3. DF245's `b.over`: `recPlan(over.tree)` and `over.as(head.succeed(note))`. The binding in the Note needs `next`, not lastBatch. From drops the
    note, so an index that went back is none until it is refreshed.
 4. Literals of bundleRoot have a seventh field, rec. Captures' revert, fork and apply of collections: From, Create+From, next.
+
+## Candidate
+- Commit 53e1bb7a7af0d2f739531f0b14d697cdc1a53780 on research/df246 (from the pin; the READY commit changes only this file). zeros3.go blob c1515e21, sha256
+  bbe620789da1ab3191898118bae8ecb264645c4cca4f0e9b74132239c3cdc1fe; zeros3_df246_test.go sha256 c0f63cb7526b1ee35c76a763332063702130838ef6942b6d2085c08daafcdf47. Also changed: one expectation each in
+  zeros3_df188_test.go and zeros3_df204_test.go (API version), and bundleRoot literals in the latter.
+- Evidence: README.md; raw/tests.txt (62 tests, both modes; race; fuzz; seconds of the 12 new tests), raw/defects.txt (25 of 25), raw/lab.jsonl.
+- Not run, by assignment: scripts/validate.sh in any form. Not regenerated: source map lines, producer sums (TestDF45ProducerIdentity), test costs.
