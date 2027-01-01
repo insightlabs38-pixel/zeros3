@@ -1,0 +1,8 @@
+=== RUN   TestTypedDerivedRootPublication5133
+    reference_test.go:234: phase=0 source_gen=12 head_gen=13 output_gen=2 rows=21559 changed_shards=43 retained_shards=0 changed_payload_bytes=345202 source_logical_read_bytes=1144256
+    reference_test.go:234: phase=1 source_gen=13 head_gen=13 output_gen=3 rows=21559 changed_shards=0 retained_shards=43 changed_payload_bytes=0 source_logical_read_bytes=1144416
+    reference_test.go:234: phase=2 source_gen=14 head_gen=14 output_gen=4 rows=21559 changed_shards=4 retained_shards=39 changed_payload_bytes=32792 source_logical_read_bytes=1144409
+    reference_test.go:341: exact historical source capture retained after reopen and cleanup; ordinary head-capture mismatch controlled
+--- PASS: TestTypedDerivedRootPublication5133 (0.53s)
+PASS
+ok  	command-line-arguments	0.556s

@@ -8,9 +8,9 @@ if ! flock -n /tmp/native-stage-0329.lock true;then echo "Native worker already 
 base=/workspace/scratch/59970b1bf780
 if [[ -L /tmp/zs-resume ]];then [[ "$(realpath /tmp/zs-resume)" == "$r" ]] || { echo "Existing recovery path differs"; exit 75; }; elif [[ ! -e /tmp/zs-resume ]];then ln -s "$r" /tmp/zs-resume;fi
 toolchain="$base/zs-dot.xdz0Ui/toolchain"
-catalog="${5:-recovery-support/active-source-catalog-20270101T1011.json}"
+catalog="${5:-recovery-support/active-source-catalog-20270101T1017.json}"
 if [[ -n ${3:-} ]];then python recovery-support/restore-active-source-20270101T0940.py --revision "$3" --catalog "$catalog" || echo "Partial source restore; remaining stages validate their own inputs";fi
-if [[ -n ${4:-} ]];then python recovery-support/restore-active-outcomes-20270101T0940.py --revision "$4" --catalog "$catalog" || { echo "Outcome recovery incomplete: verify current remote receipts before starting native stages";exit 75; };fi
+if [[ -n ${4:-} ]];then python recovery-support/restore-active-outcomes-20270101T1017.py --revision "$4" --catalog "$catalog" || { echo "Outcome recovery incomplete: verify current remote receipts before starting native stages";exit 75; };fi
 # Use exact durable archives not a new PyPI API snapshot. Ref can be a
 # verified immutable commit containing the archived fixture paths.
 python recovery-support/restore-active-fixtures-20270101T0935.py --revision "${2:-audit/dot}" --toolchain "$toolchain" || echo "Some exact fixture recovery failed; unrelated stages may still run"
@@ -37,7 +37,7 @@ PYR
 )
 [[ ${#runners[@]} -gt 0 ]] || exit 75
 for script in "${runners[@]}";do
- if [[ "$script" == run-5140-* && "$pyarrow_ok" != 1 ]];then echo "Defer $script until pinned PyArrow is available";continue;fi
+ if [[ ( "$script" == run-5140-* || "$script" == run-5151-* ) && "$pyarrow_ok" != 1 ]];then echo "Defer $script until pinned PyArrow is available";continue;fi
  if [[ "$script" == run-5142-* && "$zstd_ok" != 1 ]];then echo "Defer $script until pinned Zstd1.5.7 is available";continue;fi
  echo "Resume $script";set +e;bash "recovery-support/$script";rc=$?;set -e;echo "Result $script $rc"
 done
