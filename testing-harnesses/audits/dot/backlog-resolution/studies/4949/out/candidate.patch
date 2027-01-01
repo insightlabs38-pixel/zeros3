@@ -1,0 +1,695 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ec2a442c29b1d382444f7fc7544a5ec30caae76888b564e077353ebfb9bd3624"
++const rgProducerSource = "86c364e439f07a9cfc95a8a1d5858aec57246ccb0cb62f59de1c8255e7fb94f2"
+ 
+ // END rgProducerSource
+ 
+@@ -342750,3 +342750,683 @@
+ 	}
+ 	return out, nil
+ }
++
++// SparseTriangleTileSpec stores only the unique lower triangular entries of
++// a square sparse IEEE-bit matrix. Span bounds the on-disk occupancy masks,
++// not logical dimensions. Skew mirrors by exact sign-bit inversion.
++type SparseTriangleTileSpec struct {
++	Dimension, Width, Span uint64
++	Skew                   bool
++}
++type SparseTriangleTileLimits struct {
++	SparseFloatArchiveLimits
++	MaxTileRowRawBytes int64
++}
++type SparseTriangleTileReceipt struct {
++	Spec                                 SparseTriangleTileSpec
++	LowerSHA                             [32]byte
++	LowerEntries, ExpandedEntries, Tiles uint64
++	Bytes                                int64
++}
++type sparseTriangleTileMask [2]uint64
++
++func (m *sparseTriangleTileMask) set(i uint64) { m[i/64] |= uint64(1) << (i % 64) }
++func (m sparseTriangleTileMask) has(i uint64) bool {
++	return i < 128 && m[i/64]&(uint64(1)<<(i%64)) != 0
++}
++func (m sparseTriangleTileMask) count() uint64 {
++	return uint64(bits.OnesCount64(m[0]) + bits.OnesCount64(m[1]))
++}
++func (m sparseTriangleTileMask) valid(n uint64) bool {
++	if n > 128 {
++		return false
++	}
++	for i := n; i < 128; i++ {
++		if m.has(i) {
++			return false
++		}
++	}
++	return m.count() > 0
++}
++
++type sparseTriangleTileFrame struct {
++	tr, tc, entries, diag uint64
++	off, wire, raw        int64
++	wireSHA, rawSHA       [32]byte
++	rows, cols            sparseTriangleTileMask
++}
++type SparseTriangleTileArchive struct {
++	r       io.ReaderAt
++	receipt SparseTriangleTileReceipt
++	limits  SparseTriangleTileLimits
++	frames  []sparseTriangleTileFrame
++	byBlock map[uint64][]int
++}
++type sparseTriangleTileBuffer struct {
++	coords, values               []byte
++	rows, entries, diag, lastRow uint64
++	rm, cm                       sparseTriangleTileMask
++}
++
++const sparseTriangleTileHeader = 192
++
++func sparseTriangleTileDirBytes(span uint64) int64 { return 120 + 2*int64((span+7)/8) }
++
++var sparseTriangleTileMagic = [8]byte{'Z', 'S', 'T', 'R', 'I', '0', '1', 0}
++
++func sparseTriangleTileSpecOK(s SparseTriangleTileSpec, l SparseTriangleTileLimits) bool {
++	return s.Span >= 1 && s.Span <= 128 && sparseFloatArchiveSpecOK(SparseFloatArchiveSpec{Rows: s.Dimension, Dimensions: s.Dimension, Width: s.Width, GroupSpan: s.Span}, l.SparseFloatArchiveLimits) && l.MaxArchiveBytes >= sparseTriangleTileHeader && l.MaxTileRowRawBytes > 0
++}
++func sparseTriangleTileFrameBytes(f sparseTriangleTileFrame, span uint64) []byte {
++	p := make([]byte, sparseTriangleTileDirBytes(span))
++	for i, v := range []uint64{f.tr, f.tc, uint64(f.off), uint64(f.wire), uint64(f.raw), f.entries, f.diag} {
++		binary.LittleEndian.PutUint64(p[8*i:], v)
++	}
++	copy(p[56:88], f.wireSHA[:])
++	copy(p[88:120], f.rawSHA[:])
++	n := int((span + 7) / 8)
++	var rm, cm [16]byte
++	binary.LittleEndian.PutUint64(rm[:8], f.rows[0])
++	binary.LittleEndian.PutUint64(rm[8:], f.rows[1])
++	binary.LittleEndian.PutUint64(cm[:8], f.cols[0])
++	binary.LittleEndian.PutUint64(cm[8:], f.cols[1])
++	copy(p[120:120+n], rm[:n])
++	copy(p[120+n:], cm[:n])
++	return p
++}
++func sparseTriangleTileHash(s SparseTriangleTileSpec) hash.Hash {
++	return sparseFloatArchiveHash(SparseFloatArchiveSpec{Rows: s.Dimension, Dimensions: s.Dimension, Width: s.Width, GroupSpan: s.Span})
++}
++
++// BuildSparseTriangleTileArchive consumes strictly ordered nonempty lower
++// rows. Current tile-row staging is bounded independently from frame bytes.
++// Each original bit pattern is stored once; mirror semantics are explicit.
++func BuildSparseTriangleTileArchive(ctx context.Context, w io.WriteSeeker, s SparseTriangleTileSpec, l SparseTriangleTileLimits, next func() (SparseFloatArchiveRow, error)) (SparseTriangleTileReceipt, error) {
++	bad := func(e error) (SparseTriangleTileReceipt, error) { return SparseTriangleTileReceipt{}, e }
++	if s.Span == 0 {
++		s.Span = 64
++	}
++	if ctx == nil || w == nil || next == nil || !sparseTriangleTileSpecOK(s, l) {
++		return bad(fmt.Errorf("triangle tile geometry/budget"))
++	}
++	if n, e := w.Seek(0, io.SeekCurrent); e != nil || n != 0 {
++		return bad(fmt.Errorf("triangle tile staging offset"))
++	}
++	if n, e := w.Seek(0, io.SeekEnd); e != nil || n != 0 {
++		return bad(fmt.Errorf("triangle tile staging nonempty"))
++	}
++	if _, e := w.Seek(sparseTriangleTileHeader, io.SeekStart); e != nil {
++		return bad(e)
++	}
++	out := SparseTriangleTileReceipt{Spec: s}
++	h := sparseTriangleTileHash(s)
++	pos := int64(sparseTriangleTileHeader)
++	var dir []byte
++	tiles := map[uint64]*sparseTriangleTileBuffer{}
++	var tr, previous uint64
++	seen := false
++	var staged int64
++	flush := func() error {
++		keys := make([]uint64, 0, len(tiles))
++		for k := range tiles {
++			keys = append(keys, k)
++		}
++		sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
++		for _, tc := range keys {
++			if out.Tiles >= l.MaxGroups || sparseTriangleTileDirBytes(s.Span) > l.MaxDirectoryBytes-int64(len(dir)) {
++				return fmt.Errorf("triangle tile directory budget")
++			}
++			b := tiles[tc]
++			raw := sparseFloatArchiveFrameRaw(b.coords, b.values, b.rows, 0)
++			wire := arrayZstd(raw, true)
++			alt := sparseFloatArchiveFrameRaw(b.coords, sparseFloatArchiveShuffle(b.values, int(s.Width)), b.rows, 1)
++			aw := arrayZstd(alt, true)
++			if len(aw) < len(wire) {
++				raw, wire = alt, aw
++			}
++			f := sparseTriangleTileFrame{tr: tr, tc: tc, entries: b.entries, diag: b.diag, off: pos, wire: int64(len(wire)), raw: int64(len(raw)), wireSHA: sha256.Sum256(wire), rawSHA: sha256.Sum256(raw), rows: b.rm, cols: b.cm}
++			if f.wire <= 0 || f.wire > l.MaxFrameBytes || f.raw > l.MaxRawFrameBytes || f.wire > l.MaxArchiveBytes-pos {
++				return fmt.Errorf("triangle tile frame budget")
++			}
++			if e := sparseFloatArchivePut(w, wire); e != nil {
++				return e
++			}
++			dir = append(dir, sparseTriangleTileFrameBytes(f, s.Span)...)
++			pos += f.wire
++			out.Tiles++
++		}
++		tiles = map[uint64]*sparseTriangleTileBuffer{}
++		staged = 0
++		return nil
++	}
++	appendUV := func(b *sparseTriangleTileBuffer, v uint64) error {
++		var p [binary.MaxVarintLen64]byte
++		n := binary.PutUvarint(p[:], v)
++		if int64(n) > l.MaxTileRowRawBytes-staged || int64(n) > l.MaxRawFrameBytes-21-int64(len(b.coords))-int64(len(b.values)) {
++			return fmt.Errorf("triangle tile coordinate budget")
++		}
++		b.coords = append(b.coords, p[:n]...)
++		staged += int64(n)
++		return nil
++	}
++	for {
++		if e := ctx.Err(); e != nil {
++			return bad(e)
++		}
++		r, e := next()
++		if e == io.EOF {
++			if len(r.Values) != 0 {
++				return bad(fmt.Errorf("triangle tile row at EOF"))
++			}
++			break
++		}
++		if e != nil {
++			return bad(e)
++		}
++		if r.Row >= s.Dimension || len(r.Values) == 0 || seen && r.Row <= previous {
++			return bad(fmt.Errorf("triangle tile row order"))
++		}
++		g := r.Row / s.Span
++		if len(tiles) > 0 && g != tr {
++			if e := flush(); e != nil {
++				return bad(e)
++			}
++		}
++		tr = g
++		var last uint64
++		for i := 0; i < len(r.Values); {
++			v := r.Values[i]
++			tc := v.Coordinate / s.Span
++			j := i + 1
++			for j < len(r.Values) && r.Values[j].Coordinate/s.Span == tc {
++				j++
++			}
++			b := tiles[tc]
++			if b == nil {
++				if uint64(len(tiles)) >= l.MaxGroups-out.Tiles || int64(len(tiles)+1) > (l.MaxDirectoryBytes-int64(len(dir)))/sparseTriangleTileDirBytes(s.Span) {
++					return bad(fmt.Errorf("triangle tile staging directory budget"))
++				}
++				b = &sparseTriangleTileBuffer{}
++				tiles[tc] = b
++			}
++			lr := r.Row % s.Span
++			d := lr + 1
++			if b.rows > 0 {
++				d = lr - b.lastRow
++			}
++			if e := appendUV(b, d); e != nil {
++				return bad(e)
++			}
++			if e := appendUV(b, uint64(j-i)); e != nil {
++				return bad(e)
++			}
++			b.rows++
++			b.lastRow = lr
++			b.rm.set(lr)
++			var localPrev uint64
++			for k := i; k < j; k++ {
++				if e := ctx.Err(); e != nil {
++					return bad(e)
++				}
++				v := r.Values[k]
++				if v.Coordinate > r.Row || s.Skew && v.Coordinate == r.Row || k > 0 && v.Coordinate <= last || s.Width == 4 && v.Bits > math.MaxUint32 {
++					return bad(fmt.Errorf("triangle tile coordinate/bits"))
++				}
++				add := uint64(2)
++				if v.Coordinate == r.Row {
++					add = 1
++					b.diag++
++				}
++				if add > l.MaxEntries-out.ExpandedEntries {
++					return bad(fmt.Errorf("triangle tile expanded budget"))
++				}
++				out.ExpandedEntries += add
++				out.LowerEntries++
++				b.entries++
++				lc := v.Coordinate % s.Span
++				d := lc + 1
++				if k > i {
++					d = lc - localPrev
++				}
++				if e := appendUV(b, d); e != nil {
++					return bad(e)
++				}
++				if int64(s.Width) > l.MaxTileRowRawBytes-staged || int64(s.Width) > l.MaxRawFrameBytes-21-int64(len(b.coords))-int64(len(b.values)) {
++					return bad(fmt.Errorf("triangle tile value budget"))
++				}
++				if s.Width == 4 {
++					b.values = binary.LittleEndian.AppendUint32(b.values, uint32(v.Bits))
++				} else {
++					b.values = binary.LittleEndian.AppendUint64(b.values, v.Bits)
++				}
++				staged += int64(s.Width)
++				b.cm.set(lc)
++				sparseFloatArchiveHashValue(h, r.Row, v.Coordinate, v.Bits)
++				last = v.Coordinate
++				localPrev = lc
++			}
++			i = j
++		}
++		previous = r.Row
++		seen = true
++	}
++	if e := flush(); e != nil {
++		return bad(e)
++	}
++	dirOff := pos
++	if int64(len(dir)) > l.MaxArchiveBytes-pos {
++		return bad(fmt.Errorf("triangle tile encoded directory budget"))
++	}
++	if e := sparseFloatArchivePut(w, dir); e != nil {
++		return bad(e)
++	}
++	pos += int64(len(dir))
++	p := make([]byte, sparseTriangleTileHeader)
++	copy(p, sparseTriangleTileMagic[:])
++	mode := uint64(0)
++	if s.Skew {
++		mode = 1
++	}
++	for i, v := range []uint64{s.Dimension, s.Width, s.Span, mode, out.Tiles, out.LowerEntries, out.ExpandedEntries, uint64(dirOff), uint64(len(dir))} {
++		binary.LittleEndian.PutUint64(p[8+8*i:], v)
++	}
++	copy(out.LowerSHA[:], h.Sum(nil))
++	copy(p[80:112], out.LowerSHA[:])
++	ds := sha256.Sum256(dir)
++	copy(p[112:144], ds[:])
++	hs := sha256.Sum256(p[:160])
++	copy(p[160:], hs[:])
++	if _, e := w.Seek(0, io.SeekStart); e != nil {
++		return bad(e)
++	}
++	if e := sparseFloatArchivePut(w, p); e != nil {
++		return bad(e)
++	}
++	if _, e := w.Seek(pos, io.SeekStart); e != nil {
++		return bad(e)
++	}
++	out.Bytes = pos
++	return out, nil
++}
++func OpenSparseTriangleTileArchive(r io.ReaderAt, size int64, l SparseTriangleTileLimits) (*SparseTriangleTileArchive, error) {
++	bad := func(s string) (*SparseTriangleTileArchive, error) {
++		return nil, fmt.Errorf("triangle tile archive: %s", s)
++	}
++	if r == nil || size < sparseTriangleTileHeader || size > l.MaxArchiveBytes {
++		return bad("size")
++	}
++	p, e := sparseFloatArchiveRead(r, 0, sparseTriangleTileHeader)
++	if e != nil {
++		return nil, e
++	}
++	hs := sha256.Sum256(p[:160])
++	if !bytes.Equal(p[:8], sparseTriangleTileMagic[:]) || !bytes.Equal(hs[:], p[160:]) || binary.LittleEndian.Uint64(p[144:152]) != 0 || binary.LittleEndian.Uint64(p[152:160]) != 0 {
++		return bad("header")
++	}
++	v := make([]uint64, 9)
++	for i := range v {
++		v[i] = binary.LittleEndian.Uint64(p[8+8*i:])
++	}
++	s := SparseTriangleTileSpec{Dimension: v[0], Width: v[1], Span: v[2], Skew: v[3] == 1}
++	n, lower, expanded := v[4], v[5], v[6]
++	off, dn := int64(v[7]), int64(v[8])
++	if v[3] > 1 || !sparseTriangleTileSpecOK(s, l) || n > l.MaxGroups || n > lower || lower > expanded || expanded > l.MaxEntries || n > uint64(l.MaxDirectoryBytes/sparseTriangleTileDirBytes(s.Span)) || off < sparseTriangleTileHeader || off > size || dn != int64(n)*sparseTriangleTileDirBytes(s.Span) || dn != size-off {
++		return bad("directory geometry")
++	}
++	dir, e := sparseFloatArchiveRead(r, off, dn)
++	if e != nil {
++		return nil, e
++	}
++	ds := sha256.Sum256(dir)
++	if !bytes.Equal(ds[:], p[112:144]) {
++		return bad("directory identity")
++	}
++	a := &SparseTriangleTileArchive{r: r, limits: l, receipt: SparseTriangleTileReceipt{Spec: s, LowerEntries: lower, ExpandedEntries: expanded, Tiles: n, Bytes: size}, byBlock: map[uint64][]int{}}
++	copy(a.receipt.LowerSHA[:], p[80:112])
++	pos := int64(sparseTriangleTileHeader)
++	var pl, pe, pr, pc uint64
++	for i := uint64(0); i < n; i++ {
++		b := dir[int64(i)*sparseTriangleTileDirBytes(s.Span) : int64(i+1)*sparseTriangleTileDirBytes(s.Span)]
++		f := sparseTriangleTileFrame{tr: binary.LittleEndian.Uint64(b), tc: binary.LittleEndian.Uint64(b[8:]), off: int64(binary.LittleEndian.Uint64(b[16:])), wire: int64(binary.LittleEndian.Uint64(b[24:])), raw: int64(binary.LittleEndian.Uint64(b[32:])), entries: binary.LittleEndian.Uint64(b[40:]), diag: binary.LittleEndian.Uint64(b[48:])}
++		copy(f.wireSHA[:], b[56:88])
++		copy(f.rawSHA[:], b[88:120])
++		maskN := int((s.Span + 7) / 8)
++		var rm, cm [16]byte
++		copy(rm[:], b[120:120+maskN])
++		copy(cm[:], b[120+maskN:])
++		f.rows = sparseTriangleTileMask{binary.LittleEndian.Uint64(rm[:8]), binary.LittleEndian.Uint64(rm[8:])}
++		f.cols = sparseTriangleTileMask{binary.LittleEndian.Uint64(cm[:8]), binary.LittleEndian.Uint64(cm[8:])}
++		if s.Dimension == 0 || f.tr > (s.Dimension-1)/s.Span || f.tc > f.tr || i > 0 && (f.tr < pr || f.tr == pr && f.tc <= pc) || f.off != pos || f.wire <= 0 || f.wire > l.MaxFrameBytes || f.wire > off-pos || f.raw <= 0 || f.raw > l.MaxRawFrameBytes || f.entries == 0 || f.entries > lower-pl || f.diag > f.entries || f.diag > 0 && (f.tr != f.tc || s.Skew) {
++			return bad("tile extent")
++		}
++		rn, cn := min(s.Span, s.Dimension-f.tr*s.Span), min(s.Span, s.Dimension-f.tc*s.Span)
++		if !f.rows.valid(rn) || !f.cols.valid(cn) || f.entries < max(f.rows.count(), f.cols.count()) || f.entries > f.rows.count()*f.cols.count() || f.diag > min(f.rows.count(), f.cols.count()) {
++			return bad("tile occupancy")
++		}
++		add := f.entries + (f.entries - f.diag)
++		if add > expanded-pe {
++			return bad("expanded count")
++		}
++		pe += add
++		pl += f.entries
++		pos += f.wire
++		pr, pc = f.tr, f.tc
++		a.byBlock[f.tr] = append(a.byBlock[f.tr], int(i))
++		if f.tc != f.tr {
++			a.byBlock[f.tc] = append(a.byBlock[f.tc], int(i))
++		}
++		a.frames = append(a.frames, f)
++	}
++	if pos != off || pl != lower || pe != expanded {
++		return bad("extent totals")
++	}
++	return a, nil
++}
++func (a *SparseTriangleTileArchive) Receipt() SparseTriangleTileReceipt { return a.receipt }
++func (a *SparseTriangleTileArchive) eachTile(ctx context.Context, f sparseTriangleTileFrame, fn func(row, c, v uint64) error) error {
++	wire, e := sparseFloatArchiveRead(a.r, f.off, f.wire)
++	if e != nil {
++		return e
++	}
++	if sha256.Sum256(wire) != f.wireSHA {
++		return fmt.Errorf("triangle tile compressed identity")
++	}
++	p, e := arrayUnzstd(wire, f.raw)
++	if e != nil {
++		return e
++	}
++	if int64(len(p)) != f.raw || sha256.Sum256(p) != f.rawSHA || len(p) < 3 || p[0] > 1 {
++		return fmt.Errorf("triangle tile raw identity")
++	}
++	mode := p[0]
++	at := 1
++	rows, e := sparseFloatArchiveUV(p, &at)
++	if e != nil || rows != f.rows.count() {
++		return fmt.Errorf("triangle tile row count")
++	}
++	cn, e := sparseFloatArchiveUV(p, &at)
++	if e != nil || cn > uint64(len(p)-at) {
++		return fmt.Errorf("triangle tile coordinate bytes")
++	}
++	coords, values := p[at:at+int(cn)], p[at+int(cn):]
++	s := a.receipt.Spec
++	if f.entries > uint64(len(values))/s.Width || uint64(len(values)) != f.entries*s.Width {
++		return fmt.Errorf("triangle tile value extent")
++	}
++	rs, cs := f.tr*s.Span, f.tc*s.Span
++	rn, cl := min(s.Span, s.Dimension-rs), min(s.Span, s.Dimension-cs)
++	var rm, cm sparseTriangleTileMask
++	var prev, total, diag uint64
++	at = 0
++	for i := uint64(0); i < rows; i++ {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		d, e := sparseFloatArchiveUV(coords, &at)
++		if e != nil || d == 0 {
++			return fmt.Errorf("triangle tile row delta")
++		}
++		var row uint64
++		if i == 0 {
++			row = d - 1
++			if row >= rn {
++				return fmt.Errorf("triangle tile row extent")
++			}
++		} else {
++			if d >= rn-prev {
++				return fmt.Errorf("triangle tile row extent")
++			}
++			row = prev + d
++		}
++		rm.set(row)
++		n, e := sparseFloatArchiveUV(coords, &at)
++		if e != nil || n == 0 || n > cl || n > f.entries-total {
++			return fmt.Errorf("triangle tile row entries")
++		}
++		var last uint64
++		for j := uint64(0); j < n; j++ {
++			d, e := sparseFloatArchiveUV(coords, &at)
++			if e != nil || d == 0 {
++				return fmt.Errorf("triangle tile column delta")
++			}
++			var c uint64
++			if j == 0 {
++				c = d - 1
++				if c >= cl {
++					return fmt.Errorf("triangle tile column extent")
++				}
++			} else {
++				if d >= cl-last {
++					return fmt.Errorf("triangle tile column extent")
++				}
++				c = last + d
++			}
++			r0, c0 := rs+row, cs+c
++			if c0 > r0 || s.Skew && r0 == c0 {
++				return fmt.Errorf("triangle tile noncanonical triangle")
++			}
++			if r0 == c0 {
++				diag++
++			}
++			cm.set(c)
++			var v uint64
++			if mode == 0 {
++				if s.Width == 4 {
++					v = uint64(binary.LittleEndian.Uint32(values[(total+j)*s.Width:]))
++				} else {
++					v = binary.LittleEndian.Uint64(values[(total+j)*s.Width:])
++				}
++			} else {
++				for k := uint64(0); k < s.Width; k++ {
++					v |= uint64(values[k*f.entries+total+j]) << (8 * k)
++				}
++			}
++			if e := fn(r0, c0, v); e != nil {
++				return e
++			}
++			last = c
++		}
++		total += n
++		prev = row
++	}
++	if at != len(coords) || total != f.entries || diag != f.diag || rm != f.rows || cm != f.cols {
++		return fmt.Errorf("triangle tile occupancy or trailing data")
++	}
++	return nil
++}
++
++// ReadRows verifies each relevant physical tile once using authenticated
++// directory occupancy. Returned rows preserve request order and duplicates.
++func (a *SparseTriangleTileArchive) ReadRows(ctx context.Context, requested []uint64, maxRows, maxTileSelections int, maxEntries uint64, maxPhysical int64) (SparseFloatArchiveBatch, error) {
++	bad := func(s string) (SparseFloatArchiveBatch, error) {
++		return SparseFloatArchiveBatch{}, fmt.Errorf("triangle tile rows: %s", s)
++	}
++	if a == nil || ctx == nil || maxRows < 0 || len(requested) > maxRows || maxTileSelections < 0 || maxPhysical < 0 {
++		return bad("request budget")
++	}
++	if e := ctx.Err(); e != nil {
++		return SparseFloatArchiveBatch{}, e
++	}
++	s := a.receipt.Spec
++	out := SparseFloatArchiveBatch{Rows: make([]SparseFloatArchiveRow, len(requested))}
++	wanted := map[uint64][]int{}
++	selected := map[int]bool{}
++	selections := 0
++	for i, r := range requested {
++		if r >= s.Dimension {
++			return bad("row range")
++		}
++		out.Rows[i].Row = r
++		if _, ok := wanted[r]; !ok {
++			b, lr := r/s.Span, r%s.Span
++			for _, j := range a.byBlock[b] {
++				f := a.frames[j]
++				if f.tr == b && f.rows.has(lr) || f.tc == b && f.cols.has(lr) {
++					if selections >= maxTileSelections {
++						return bad("tile selection budget")
++					}
++					selections++
++					selected[j] = true
++				}
++			}
++		}
++		wanted[r] = append(wanted[r], i)
++	}
++	ids := make([]int, 0, len(selected))
++	for j := range selected {
++		ids = append(ids, j)
++	}
++	sort.Ints(ids)
++	var total uint64
++	sign := uint64(1) << (s.Width*8 - 1)
++	emit := func(row, c, v uint64) error {
++		xs := wanted[row]
++		if uint64(len(xs)) > maxEntries-total {
++			return fmt.Errorf("triangle tile output entries budget")
++		}
++		total += uint64(len(xs))
++		for _, i := range xs {
++			out.Rows[i].Values = append(out.Rows[i].Values, SparseFloatArchiveValue{c, v})
++		}
++		return nil
++	}
++	for _, j := range ids {
++		if e := ctx.Err(); e != nil {
++			return SparseFloatArchiveBatch{}, e
++		}
++		f := a.frames[j]
++		if f.wire > maxPhysical-out.PhysicalBytes {
++			return bad("physical budget")
++		}
++		if e := a.eachTile(ctx, f, func(r, c, v uint64) error {
++			if e := emit(r, c, v); e != nil {
++				return e
++			}
++			if r != c {
++				if s.Skew {
++					v ^= sign
++				}
++				return emit(c, r, v)
++			}
++			return nil
++		}); e != nil {
++			return SparseFloatArchiveBatch{}, e
++		}
++		out.PhysicalBytes += f.wire
++	}
++	for i := range out.Rows {
++		v := out.Rows[i].Values
++		sort.Slice(v, func(i, j int) bool { return v[i].Coordinate < v[j].Coordinate })
++		for j := 1; j < len(v); j++ {
++			if v[j].Coordinate <= v[j-1].Coordinate {
++				return bad("duplicate expanded coordinate")
++			}
++		}
++	}
++	return out, nil
++}
++
++// VerifyExpanded checks the complete lower and expanded source commitments in
++// canonical row order, streaming one tile-row's active logical rows at a
++// time. Compressed bytes charged include repeated tile access across mirrored
++// row blocks; no dense shape allocation.
++func (a *SparseTriangleTileArchive) VerifyExpanded(ctx context.Context, expected *[32]byte, maxTileSelections int, maxBatchEntries uint64, maxPhysical int64) ([32]byte, int64, error) {
++	var zero [32]byte
++	if a == nil || ctx == nil || maxPhysical < 0 || maxTileSelections < 0 {
++		return zero, 0, fmt.Errorf("triangle tile verification input")
++	}
++	if e := ctx.Err(); e != nil {
++		return zero, 0, e
++	}
++	s := a.receipt.Spec
++	lower, expanded := sparseTriangleTileHash(s), sparseTriangleTileHash(s)
++	keys := make([]uint64, 0, len(a.byBlock))
++	for k := range a.byBlock {
++		keys = append(keys, k)
++	}
++	sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
++	var ln, en uint64
++	var physical int64
++	for _, b := range keys {
++		var mask sparseTriangleTileMask
++		for _, j := range a.byBlock[b] {
++			f := a.frames[j]
++			if f.tr == b {
++				mask[0] |= f.rows[0]
++				mask[1] |= f.rows[1]
++			}
++			if f.tc == b {
++				mask[0] |= f.cols[0]
++				mask[1] |= f.cols[1]
++			}
++		}
++		var rows []uint64
++		for i := uint64(0); i < s.Span; i++ {
++			if mask.has(i) {
++				rows = append(rows, b*s.Span+i)
++			}
++		}
++		q, e := a.ReadRows(ctx, rows, int(s.Span), maxTileSelections, maxBatchEntries, maxPhysical-physical)
++		if e != nil {
++			return zero, 0, e
++		}
++		physical += q.PhysicalBytes
++		for _, r := range q.Rows {
++			for _, v := range r.Values {
++				sparseFloatArchiveHashValue(expanded, r.Row, v.Coordinate, v.Bits)
++				en++
++				if r.Row >= v.Coordinate {
++					sparseFloatArchiveHashValue(lower, r.Row, v.Coordinate, v.Bits)
++					ln++
++				}
++			}
++		}
++	}
++	var lsum, esum [32]byte
++	copy(lsum[:], lower.Sum(nil))
++	copy(esum[:], expanded.Sum(nil))
++	if ln != a.receipt.LowerEntries || en != a.receipt.ExpandedEntries || lsum != a.receipt.LowerSHA || expected != nil && esum != *expected {
++		return zero, 0, fmt.Errorf("triangle tile canonical source identity")
++	}
++	return esum, physical, nil
++}
++
++// VerifiedSparseTriangleTileView is a source-bound selection view. It can
++// only be constructed after complete lower/expanded proof against an
++// independent expected canonical identity. The retained directory is private;
++// subsequent selected reads reverify each touched original compressed tile.
++type VerifiedSparseTriangleTileView struct {
++	archive            *SparseTriangleTileArchive
++	sourceSHA          [32]byte
++	proofPhysicalBytes int64
++}
++
++func OpenVerifiedSparseTriangleTileArchive(ctx context.Context, r io.ReaderAt, size int64, l SparseTriangleTileLimits, expected [32]byte, maxTileSelections int, maxBatchEntries uint64, maxPhysical int64) (*VerifiedSparseTriangleTileView, error) {
++	if ctx == nil {
++		return nil, fmt.Errorf("triangle tile verified context")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	a, e := OpenSparseTriangleTileArchive(r, size, l)
++	if e != nil {
++		return nil, e
++	}
++	h, n, e := a.VerifyExpanded(ctx, &expected, maxTileSelections, maxBatchEntries, maxPhysical)
++	if e != nil {
++		return nil, e
++	}
++	return &VerifiedSparseTriangleTileView{archive: a, sourceSHA: h, proofPhysicalBytes: n}, nil
++}
++func (v *VerifiedSparseTriangleTileView) Proof() ([32]byte, int64) {
++	if v == nil {
++		return [32]byte{}, 0
++	}
++	return v.sourceSHA, v.proofPhysicalBytes
++}
++func (v *VerifiedSparseTriangleTileView) ReadRows(ctx context.Context, rows []uint64, maxRows, maxTileSelections int, maxEntries uint64, maxPhysical int64) (SparseFloatArchiveBatch, error) {
++	if v == nil || v.archive == nil {
++		return SparseFloatArchiveBatch{}, fmt.Errorf("triangle tile verified view input")
++	}
++	return v.archive.ReadRows(ctx, rows, maxRows, maxTileSelections, maxEntries, maxPhysical)
++}
