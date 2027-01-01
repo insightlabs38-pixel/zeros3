@@ -1,0 +1,25 @@
+=== RUN   TestRecordLockLifecycle5099
+--- PASS: TestRecordLockLifecycle5099 (0.00s)
+=== RUN   TestRecordLockScale5099
+    regression_test.go:267: mode=hot rep=0 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=1.180829ms
+    regression_test.go:267: mode=hot rep=0 arm=1 operations=20000 idle_registry=66 alloc=1200000 elapsed=8.142165ms
+    regression_test.go:267: mode=hot rep=1 arm=1 operations=20000 idle_registry=66 alloc=1200000 elapsed=9.37443ms
+    regression_test.go:267: mode=hot rep=1 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=2.553374ms
+    regression_test.go:267: mode=hot rep=2 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=1.716123ms
+    regression_test.go:267: mode=hot rep=2 arm=1 operations=20000 idle_registry=66 alloc=1200000 elapsed=26.107423ms
+    regression_test.go:267: mode=transient rep=0 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=732.458854ms
+    regression_test.go:267: mode=transient rep=0 arm=1 operations=20000 idle_registry=1024 alloc=4501936 elapsed=15.440262ms
+    regression_test.go:267: mode=transient rep=1 arm=1 operations=20000 idle_registry=1024 alloc=4400016 elapsed=9.282413ms
+    regression_test.go:267: mode=transient rep=1 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=27.962447ms
+    regression_test.go:267: mode=transient rep=2 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=10.793923ms
+    regression_test.go:267: mode=transient rep=2 arm=1 operations=20000 idle_registry=1024 alloc=4400016 elapsed=22.1604ms
+--- PASS: TestRecordLockScale5099 (1.23s)
+=== RUN   TestRecordLockActualHot5099
+    regression_test.go:362: actual hot rep=0 arm=0 commits=256 alloc=10154880 elapsed=55.984065ms exact=true
+    regression_test.go:362: actual hot rep=0 arm=1 commits=256 alloc=10297704 elapsed=53.171142ms exact=true
+    regression_test.go:362: actual hot rep=1 arm=1 commits=256 alloc=10306000 elapsed=42.482226ms exact=true
+    regression_test.go:362: actual hot rep=1 arm=0 commits=256 alloc=10302040 elapsed=45.281799ms exact=true
+    regression_test.go:362: actual hot rep=2 arm=0 commits=256 alloc=10228112 elapsed=43.492837ms exact=true
+    regression_test.go:362: actual hot rep=2 arm=1 commits=256 alloc=10305392 elapsed=67.700516ms exact=true
+--- PASS: TestRecordLockActualHot5099 (0.44s)
+PASS

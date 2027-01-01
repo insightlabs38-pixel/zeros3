@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "81343cb1464e1ee9548ab1ce34d491be8f354d9f978d751781f41eec79053888"
+ 
+ // END rgProducerSource
+ 
+@@ -201720,11 +201720,14 @@
+ 	// a volume's generation number with other content, so the graph must not take its old references for it
+ 	cache volCache
+ 
+-	published uint64                   // counts generations of trees that got their names
+-	captured  map[string][]string      // by a tree's generation: the generations its capture names, none if it is not one
+-	expHeld   map[string][]string      // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
+-	txns      rootTxns                 // transactions that publish roots (section 16zx)
+-	recLocks  map[string]chan struct{} // per record collection: one batch, fork or deletion at a time (section 16zz4)
++	published                uint64              // counts generations of trees that got their names
++	captured                 map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
++	expHeld                  map[string][]string // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
++	txns                     rootTxns            // transactions that publish roots (section 16zx)
++	recLocksMu               sync.Mutex          // only live and recently idle collection locks
++	recLocks                 map[string]*recLockSlot
++	recIdleHead, recIdleTail *recLockSlot
++	recIdleCount             int
+ }
+ 
+ // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
+@@ -329527,22 +329530,92 @@
+ 	return unlock
+ }
+ 
+-// recLockFor is recLock, unless ctx ends before.
++// recLockSlot has one reference for each active holder or waiter. Slots
++// with no references are a bounded idle LRU, not historical collection entries.
++// No slot is reassigned to a different collection.
++type recLockSlot struct {
++	ch         chan struct{}
++	id         string
++	refs       int
++	prev, next *recLockSlot
++}
++
++const recLockIdleMax = 1024
++
++func (st *volState) recIdleRemove(m *recLockSlot) {
++	if m.prev != nil {
++		m.prev.next = m.next
++	} else {
++		st.recIdleHead = m.next
++	}
++	if m.next != nil {
++		m.next.prev = m.prev
++	} else {
++		st.recIdleTail = m.prev
++	}
++	m.prev, m.next = nil, nil
++	st.recIdleCount--
++}
++func (st *volState) recIdleAdd(m *recLockSlot) {
++	m.prev, m.next = st.recIdleTail, nil
++	if st.recIdleTail != nil {
++		st.recIdleTail.next = m
++	} else {
++		st.recIdleHead = m
++	}
++	st.recIdleTail = m
++	st.recIdleCount++
++	if st.recIdleCount > recLockIdleMax {
++		x := st.recIdleHead
++		st.recIdleRemove(x)
++		delete(st.recLocks, x.id)
++	}
++}
++
++// recLockFor keeps stable lock identity under contention, bounded idle
++// cache retention and observable cancellation before starting work.
+ func (s *Store) recLockFor(ctx context.Context, id string) (func(), error) {
+-	s.vols.mu.Lock()
+-	if s.vols.recLocks == nil {
+-		s.vols.recLocks = map[string]chan struct{}{}
++	if err := ctx.Err(); err != nil {
++		return nil, err
+ 	}
+-	m := s.vols.recLocks[id]
++	st := &s.vols
++	st.recLocksMu.Lock()
++	if st.recLocks == nil {
++		st.recLocks = map[string]*recLockSlot{}
++	}
++	m := st.recLocks[id]
+ 	if m == nil {
+-		m = make(chan struct{}, 1)
+-		s.vols.recLocks[id] = m
++		m = &recLockSlot{ch: make(chan struct{}, 1), id: id}
++		st.recLocks[id] = m
++	} else if m.refs == 0 {
++		st.recIdleRemove(m)
++	}
++	m.refs++
++	st.recLocksMu.Unlock()
++	drop := func() {
++		st.recLocksMu.Lock()
++		m.refs--
++		if m.refs == 0 {
++			st.recIdleAdd(m)
++		}
++		st.recLocksMu.Unlock()
+ 	}
+-	s.vols.mu.Unlock()
+ 	select {
+-	case m <- struct{}{}:
+-		return func() { <-m }, nil
++	case m.ch <- struct{}{}:
++		if err := ctx.Err(); err != nil {
++			<-m.ch
++			drop()
++			return nil, err
++		}
++		var released atomic.Bool
++		return func() {
++			if !released.Swap(true) {
++				<-m.ch
++				drop()
++			}
++		}, nil
+ 	case <-ctx.Done():
++		drop()
+ 		return nil, ctx.Err()
+ 	}
+ }

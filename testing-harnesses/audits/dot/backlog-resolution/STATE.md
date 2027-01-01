@@ -7332,3 +7332,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - At07:25 reclaimed three reproducible generated replay-only engine copies after verifying exact Git IDs cf2f3af4,ff2b90c8,23b412f9 and completed 5092/5080/5074 receipts; no original evidence or patch removed. Pending dependency replays5090/5093/5097/5098 retained. No cumulative.
 
 - Actual 07:25: #1021 5098 all0 pending publish, finaleb2687ce..., 5110 exact5098-only queued56415,5111 exact5097-only HTTP/CLI Arrow queued19978. 5099 normal/producer0 actual stock/candidate hot commit alloc close, race pending. Prior verified06c07c83 70/70,1020; automation07:19, user07:10:51. Reset-only successor0725. No cumulative.
+
+- Actual 07:28: verified391bdc8f429a78151cfee38de29f6522a9d37dcf tree65526ffc36c75d3242e15eb6312134d8be06f4a9 51/51,1021. User informed1021 at07:27:31, Activity1021. 5112 alternative native lock draft queued46526;5099 normal/producer/race-build0, race active; remaining native single lock. Reset-only successor0729. Automation07:19 next08:04. No cumulative.
+
+- Actual 07:29: 5099 native all0 but held mixed actual and significant hot isolated overhead, no count; 5112 alternative queued. 5100 native record capture transfer next/active. Current verified391bdc8...51/51,1021. No cumulative.
+
+- Actual 07:31: owner research/next still exact DF2479df15d5785cf8b538df4eba2d986efd1df62c1fb. 5113 actual legacy nested projection reference queued86807; 5099 held,5112 alternative queued;5100 active/next. User last informed1021 07:27:31, verified391bdc8...51/51. Reset-only successor0731. No cumulative.
