@@ -387,3 +387,50 @@ func TestDF252Together(t *testing.T) {
 		}
 	}
 }
+
+// TestDF252Refresh changes a copy of a store: 20 new rows, then 1% new and 1% gone, each followed by a refresh of both indexes; then recall at held-out questions.
+func TestDF252Refresh(t *testing.T) {
+	in, set, dir := os.Getenv("DF252_IN"), os.Getenv("DF252_SET"), os.Getenv("DF252_DIR")
+	to := t.TempDir() + "/s"
+	mustOK(t, os.CopyFS(to, os.DirFS(dir+"/"+set)))
+	ids := map[string]string{}
+	mustOK(t, json.Unmarshal(must2(os.ReadFile(dir+"/"+set+".json")), &ids))
+	s := must2(OpenStore(to))
+	defer s.Close()
+	base, qs := df252Read(t, in+"/"+set+".base"), df252Read(t, in+"/"+set+".query")[500:700]
+	n := len(base)
+	for step, many := range []int{20, n / 100} {
+		rows, del := df249Model{}, []int64(nil)
+		for i := range many { // new rows are means of two old ones
+			a, b := base[(i*7919+step)%n], base[(i*104729+step)%n]
+			v := make([]float32, len(a))
+			for j := range v {
+				v[j] = (a[j] + b[j]) / 2
+			}
+			rows[int64(n+step*100000+i)] = v
+			if step == 1 {
+				del = append(del, int64(i*97))
+			}
+		}
+		df252Put(t, s, ids["source"], rows, del)
+		for _, layout := range []string{"cells", "graph"} {
+			t0 := time.Now()
+			x := must2(s.AnnRefresh(ids[layout], AnnRefreshOptions{}))
+			fmt.Printf("%s %s: %d new, %d gone: %.0f ms, %s, %d entered, chunks %.0f KB, nodes %.0f KB\n", set, layout, x.Added, x.Gone, float64(time.Since(t0).Microseconds())/1000, x.How, x.Linked, float64(x.Bytes)/1e3, float64(x.NodeBytes)/1e3)
+		}
+	}
+	src := must2(s.RecordsOpen(ids["source"], 0))
+	defer src.Close()
+	truth := df252Truth(t, s, ids["source"], t.TempDir()+"/t", df252Metric(set), qs)
+	for _, layout := range []string{"cells", "graph"} {
+		x := must2(s.AnnFor(ids[layout], src.root))
+		found := 0
+		for i, q := range qs {
+			for _, h := range must2(x.Search(t.Context(), src, AnnQuery{Vector: q, K: 10})).Hits {
+				found += b2i(h.Distance <= truth[i][9]*(1+1e-12)+1e-12)
+			}
+		}
+		x.Close()
+		fmt.Printf("%s %s: recall afterwards %.3f\n", set, layout, float64(found)/float64(10*len(qs)))
+	}
+}

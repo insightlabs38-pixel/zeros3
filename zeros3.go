@@ -345753,7 +345753,8 @@ func (v *vecFlags) store(call vecCall, arg []string, gen uint64) (out json.RawMe
 // made from is gone, all rows are read and compared with the codes instead.
 //
 // Reads. AnnFor opens the newest generation of an index that answers for a source generation. Pages are read when a walk needs them,
-// checked by digest and form, and kept decoded (annCache); generations share those that are equal. Search gives candidates by codes, reads
+// checked by digest and form, and kept decoded (annCache; when it is full, others go in turn); generations share those that are equal. Where packs
+// are remote, a walk asks for the pages of its nearest vertices together (annGraph.ahead), which changes no answer. Search gives candidates by codes, reads
 // them from the source, except those that are too far for any error that a code may have (annGraph.least), and sorts by distance, then key. A filter says which rows may be given: walks pass through the others. When a
 // walk would compare more than half of all vertices, all codes are compared instead. An answer that read every row it could give says complete.
 // =============================================================================
@@ -352350,7 +352351,8 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 //
 // Questions. Effort is how many cells are read. Pages come from a cache of at most cellCacheBytes for the whole store, by digest, so generations
 // share them; two questions that want a page at the same time read it once. What the cache lacks is asked for together (recLoad): one
-// round trip where packs are remote. Then the rows that may be among the nearest, by the error that codes can have, are asked for together too. With a filter
+// round trip where packs are remote, or as many as the store's request slots make of it. Then the rows that may be among the nearest, by the error that
+// codes can have, are asked for together too, and measured exactly: a field of section 16zz10 by its blocks, another by the row. With a filter
 // more cells are read until as many selected rows were seen as a question without one sees, or all cells were.
 // A page that is missing or damaged ends the question with an error; it is never passed over.
 // =============================================================================

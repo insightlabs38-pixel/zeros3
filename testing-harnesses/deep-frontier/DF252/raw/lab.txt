@@ -1,0 +1,152 @@
+# TestDF252Ask (zeros3_df252_lab_test.go, tag df252lab); k = 10, questions 500-699 (40 of them cold, 100 or as said remote); those before 200 chose the layout. R: recall. dev: bytes from the block device.
+# heap: of the process after a collection, the store's own caches included. first: the first question of an opened store. One process an arm, nothing beside it. lastfm had no part in any choice.
+## cold: nothing in the system's cache nor in the store's, index open
+fashion  cells cold             e16   R 0.965 p50     5.86 p95     7.83 pages    16    517K rows  11 dev   1130K heap   11M first 0
+fashion  cells cold             e64   R 0.998 p50     8.90 p95    11.94 pages    64   1941K rows  11 dev   2842K heap   13M first 0
+fashion  cells cold             e256  R 1.000 p50    21.12 p95    27.12 pages   256   7124K rows  11 dev   8649K heap   21M first 0
+fashion  graph cold             e40   R 1.000 p50    21.15 p95    31.38 pages   232   2869K rows  11 dev   4454K heap   13M first 0
+fashion  graph cold             e80   R 1.000 p50    27.93 p95    41.70 pages   299   3614K rows  11 dev   5248K heap   15M first 0
+fashion  graph cold             e320  R 1.000 p50    41.93 p95    59.58 pages   499   5808K rows  11 dev   7764K heap   21M first 0
+sift     cells cold             e16   R 0.820 p50     4.52 p95     7.67 pages    16    172K rows  12 dev    761K heap    7M first 0
+sift     cells cold             e64   R 0.965 p50     6.63 p95     7.75 pages    64    677K rows  12 dev   1455K heap    9M first 0
+sift     cells cold             e256  R 1.000 p50    14.60 p95    17.21 pages   256   2677K rows  12 dev   4172K heap   15M first 0
+sift     graph cold             e40   R 0.980 p50    34.13 p95    51.99 pages   350   2985K rows  12 dev   5406K heap   18M first 0
+sift     graph cold             e80   R 0.998 p50    41.22 p95    67.80 pages   493   4135K rows  12 dev   6871K heap   25M first 0
+sift     graph cold             e320  R 1.000 p50    72.97 p95    99.30 pages   880   7050K rows  12 dev  10431K heap   37M first 0
+nyt      cells cold             e16   R 0.843 p50     8.87 p95    17.12 pages    16    684K rows  14 dev   2965K heap   10M first 0
+nyt      cells cold             e64   R 0.915 p50    13.73 p95    16.79 pages    64   2637K rows  13 dev   5308K heap   14M first 0
+nyt      cells cold             e256  R 0.978 p50    34.90 p95    41.40 pages   256  10470K rows  13 dev  15433K heap   26M first 0
+nyt      graph cold             e40   R 0.840 p50    53.35 p95   104.76 pages   577   4811K rows  12 dev  10090K heap   21M first 0
+nyt      graph cold             e80   R 0.900 p50    78.74 p95   157.23 pages   948   7825K rows  13 dev  14823K heap   32M first 0
+nyt      graph cold             e320  R 0.943 p50   216.33 p95   314.94 pages  2644  21497K rows  13 dev  35106K heap   82M first 0
+lastfm   cells cold             e16   R 0.905 p50     6.54 p95     8.58 pages    16    156K rows  10 dev   1836K heap   10M first 0
+lastfm   cells cold             e64   R 0.993 p50     9.33 p95    11.63 pages    64    616K rows  11 dev   2552K heap   11M first 0
+lastfm   cells cold             e256  R 1.000 p50    17.25 p95    20.69 pages   256   2347K rows  11 dev   5140K heap   14M first 0
+lastfm   graph cold             e40   R 0.955 p50    15.76 p95    23.75 pages   107    919K rows  10 dev   3176K heap    7M first 0
+lastfm   graph cold             e80   R 0.970 p50    19.62 p95    27.56 pages   153   1262K rows  11 dev   3613K heap    7M first 0
+lastfm   graph cold             e320  R 1.000 p50    36.19 p95    51.69 pages   334   2583K rows  11 dev   5450K heap   10M first 0
+glove1m  cells cold             e16   R 0.705 p50     9.10 p95    12.64 pages    16    175K rows  14 dev   2554K heap   22M first 0
+glove1m  cells cold             e64   R 0.858 p50    11.34 p95    16.71 pages    64    683K rows  15 dev   3276K heap   25M first 0
+glove1m  cells cold             e256  R 0.953 p50    19.12 p95    26.01 pages   256   2689K rows  14 dev   6167K heap   31M first 0
+glove1m  graph cold             e40   R 0.738 p50    62.62 p95   105.69 pages   486   6597K rows  15 dev  11945K heap   32M first 0
+glove1m  graph cold             e80   R 0.820 p50    79.23 p95   175.97 pages   743   9928K rows  15 dev  16252K heap   47M first 0
+glove1m  graph cold             e320  R 0.925 p50   163.40 p95   379.09 pages  1701  22058K rows  15 dev  32172K heap   80M first 0
+## warm: caches filled by the same questions; cells keep 64 MiB of pages, graph 512 MiB; the arms twice (A/A)
+sift     cells warm             e64   R 0.967 p50     1.32 p95     1.72 pages     4     44K rows  12 dev      0K heap  128M first 13
+sift     cells warm             e256  R 1.000 p50     2.99 p95     3.70 pages    14    142K rows  13 dev      0K heap  156M first 8
+sift     graph warm             e80   R 0.994 p50     0.96 p95     1.22 pages     0      0K rows  12 dev      0K heap  145M first 23
+sift     graph warm             e320  R 1.000 p50     2.49 p95     3.34 pages     0      0K rows  13 dev      0K heap  181M first 32
+glove1m  cells warm             e64   R 0.815 p50     2.59 p95     3.51 pages    51    571K rows  15 dev      0K heap  375M first 20
+glove1m  cells warm             e256  R 0.935 p50     5.49 p95     6.88 pages   201   2164K rows  15 dev      0K heap  377M first 18
+glove1m  graph warm             e80   R 0.765 p50     1.46 p95     2.27 pages     0      0K rows  15 dev      0K heap  609M first 56
+glove1m  graph warm             e320  R 0.866 p50     3.91 p95     6.25 pages     0      0K rows  15 dev      0K heap  679M first 108
+nyt      cells warm             e64   R 0.858 p50     3.60 p95     4.54 pages    42   1709K rows  13 dev      0K heap  229M first 14
+nyt      cells warm             e256  R 0.957 p50    11.43 p95    14.36 pages   172   6897K rows  13 dev      0K heap  231M first 17
+nyt      graph warm             e80   R 0.854 p50     1.25 p95     2.08 pages     0      0K rows  13 dev      0K heap  267M first 19
+nyt      graph warm             e320  R 0.918 p50     3.95 p95     5.38 pages     0      0K rows  13 dev      0K heap  335M first 40
+sift     cells warm             e64   R 0.967 p50     1.15 p95     1.46 pages     4     44K rows  12 dev      0K heap  126M first 9
+sift     cells warm             e256  R 1.000 p50     2.92 p95     3.44 pages    14    142K rows  13 dev      0K heap  162M first 8
+sift     graph warm             e80   R 0.994 p50     0.99 p95     1.26 pages     0      0K rows  12 dev      0K heap  145M first 23
+sift     graph warm             e320  R 1.000 p50     2.46 p95     3.33 pages     0      0K rows  13 dev      0K heap  180M first 31
+glove1m  cells warm             e64   R 0.815 p50     2.58 p95     3.09 pages    51    571K rows  15 dev      0K heap  374M first 19
+glove1m  cells warm             e256  R 0.935 p50     5.50 p95     7.71 pages   201   2164K rows  15 dev      0K heap  379M first 18
+glove1m  graph warm             e80   R 0.765 p50     1.42 p95     2.12 pages     0      0K rows  15 dev      0K heap  605M first 56
+glove1m  graph warm             e320  R 0.866 p50     3.85 p95     6.08 pages     0      0K rows  15 dev      0K heap  674M first 108
+nyt      cells warm             e64   R 0.858 p50     3.87 p95     5.10 pages    42   1709K rows  13 dev      0K heap  229M first 13
+nyt      cells warm             e256  R 0.957 p50    13.47 p95    16.92 pages   172   6897K rows  13 dev      0K heap  232M first 21
+nyt      graph warm             e80   R 0.854 p50     1.46 p95     2.34 pages     0      0K rows  13 dev      0K heap  265M first 22
+nyt      graph warm             e320  R 0.918 p50     4.85 p95     6.78 pages     0      0K rows  13 dev      0K heap  334M first 41
+## 16 MiB for each cache, before pages of a graph went in turn (engine of 2027-01-01 13:05Z)
+sift     cells local        16  e64   R 0.967 p50     3.28 p95     6.95 pages    47    505K rows  12 dev    416K heap   80M first 16
+sift     cells local        16  e128  R 0.994 p50     3.22 p95     5.15 pages    94   1000K rows  13 dev      3K heap   79M first 7
+sift     graph local        16  e80   R 0.994 p50    38.73 p95    55.45 pages  1246  10121K rows  12 dev    209K heap   61M first 42
+sift     graph local        16  e320  R 1.000 p50   114.89 p95   181.87 pages  3936  31360K rows  13 dev      1K heap   70M first 31
+glove1m  cells local        16  e64   R 0.815 p50    12.34 p95    19.49 pages    60    671K rows  15 dev   2535K heap   95M first 41
+glove1m  cells local        16  e128  R 0.885 p50     8.16 p95    11.65 pages   121   1313K rows  15 dev    321K heap   98M first 19
+glove1m  graph local        16  e80   R 0.765 p50    87.97 p95   137.36 pages  1914  25410K rows  15 dev    901K heap   71M first 110
+glove1m  graph local        16  e320  R 0.866 p50   264.07 p95   364.31 pages  5973  78057K rows  15 dev    124K heap   72M first 190
+## the same, candidate
+sift     cells local        16  e64   R 0.967 p50     2.38 p95     3.96 pages    47    505K rows  12 dev      0K heap   59M first 12
+sift     cells local        16  e128  R 0.994 p50     3.36 p95     6.36 pages    94   1000K rows  13 dev      0K heap   61M first 8
+sift     graph local        16  e80   R 0.994 p50    13.57 p95    26.31 pages   450   3661K rows  12 dev      0K heap   57M first 26
+sift     graph local        16  e320  R 1.000 p50    33.30 p95    65.68 pages   997   7815K rows  13 dev      0K heap   53M first 29
+glove1m  cells local        16  e64   R 0.815 p50     5.79 p95     8.17 pages    60    671K rows  15 dev      0K heap   69M first 25
+glove1m  cells local        16  e128  R 0.885 p50     6.63 p95     9.68 pages   121   1313K rows  15 dev      0K heap   75M first 19
+glove1m  graph local        16  e80   R 0.765 p50    39.85 p95    88.52 pages   974  12845K rows  15 dev      0K heap   54M first 73
+glove1m  graph local        16  e320  R 0.866 p50   143.38 p95   273.18 pages  3257  41958K rows  15 dev      0K heap   55M first 196
+## remote tier (loopback S3, 20 ms a request, 64 MiB page cache, no disk cache), first version: rows and blocks asked for, 40 questions
+sift     cells remote           e16   R 0.820 p50   197.39 p95   326.94 pages    13    150K rows  12 dev      0K heap  128M first 490 | gets 28.2 waves 7.4 934K first 19w 58g
+sift     cells remote           e64   R 0.965 p50   196.21 p95   388.85 pages    43    455K rows  12 dev      5K heap  185M first 483 | gets 32.2 waves 7.3 1363K first 17w 61g
+sift     cells remote           e256  R 1.000 p50   197.90 p95   418.20 pages    81    848K rows  12 dev      0K heap  249M first 505 | gets 31.2 waves 7.6 1542K first 18w 73g
+sift     graph remote           e40   R 0.980 p50   284.29 p95  1266.10 pages   115    837K rows  12 dev      0K heap  231M first 1190 | gets 53.1 waves 15.2 1607K first 38w 212g
+sift     graph remote           e80   R 0.998 p50   284.87 p95  1376.31 pages   122    862K rows  12 dev      0K heap  272M first 1356 | gets 54.5 waves 17.0 1602K first 46w 246g
+nyt      cells remote           e16   R 0.843 p50   348.83 p95  1144.41 pages    14    595K rows  14 dev      0K heap  247M first 675 | gets 51.8 waves 17.1 3594K first 28w 77g
+nyt      cells remote           e64   R 0.915 p50   413.98 p95   822.54 pages    45   1834K rows  13 dev      2K heap  311M first 762 | gets 69.9 waves 16.3 5122K first 29w 101g
+nyt      cells remote           e256  R 0.978 p50   744.54 p95  1150.08 pages   175   7099K rows  13 dev      0K heap  320M first 1136 | gets 175.2 waves 18.8 11305K first 31w 239g
+nyt      graph remote           e40   R 0.840 p50   646.79 p95  2416.99 pages   179   1338K rows  12 dev      0K heap  326M first 1656 | gets 125.0 waves 29.9 4430K first 48w 367g
+nyt      graph remote           e80   R 0.900 p50   651.29 p95  2605.70 pages   186   1358K rows  13 dev      3K heap  359M first 1870 | gets 122.9 waves 32.9 4385K first 52w 437g
+glove1m  cells remote           e16   R 0.705 p50   485.63 p95   761.65 pages    15    165K rows  14 dev      0K heap  259M first 1012 | gets 59.9 waves 18.6 3774K first 40w 127g
+glove1m  cells remote           e64   R 0.858 p50   569.78 p95   785.99 pages    55    595K rows  15 dev      0K heap  330M first 622 | gets 75.3 waves 20.1 4970K first 21w 96g
+glove1m  cells remote           e256  R 0.953 p50   677.90 p95   916.39 pages   195   2082K rows  14 dev      0K heap  398M first 661 | gets 109.3 waves 21.4 7775K first 23w 113g
+## remote tier, candidate, 100 questions; remote32: 32 request slots instead of 8
+sift     cells remote           e16   R 0.822 p50    45.05 p95    87.15 pages    12    140K rows  12 dev      0K heap  163M first 287 | gets 13.2 waves 1.9 524K first 13w 39g
+sift     cells remote           e64   R 0.969 p50    45.88 p95    89.30 pages    30    321K rows  12 dev      0K heap  224M first 284 | gets 13.2 waves 1.6 677K first 10w 44g
+sift     cells remote           e256  R 1.000 p50    45.66 p95    91.97 pages    41    430K rows  12 dev      0K heap  262M first 334 | gets 10.6 waves 1.3 646K first 12w 56g
+sift     graph remote           e40   R 0.976 p50    89.21 p95   567.67 pages    58    381K rows  12 dev      0K heap  249M first 985 | gets 21.8 waves 5.3 690K first 34w 193g
+sift     graph remote           e80   R 0.996 p50    69.87 p95   631.59 pages    61    391K rows  12 dev      0K heap  292M first 1155 | gets 21.9 waves 5.9 678K first 40w 228g
+sift     cells remote32         e64   R 0.969 p50    46.08 p95    71.72 pages    30    321K rows  12 dev      0K heap  215M first 254 | gets 14.7 waves 2.1 644K first 11w 42g
+sift     cells remote32         e256  R 1.000 p50    46.40 p95    71.15 pages    41    430K rows  12 dev      0K heap  247M first 270 | gets 12.1 waves 1.7 640K first 12w 60g
+sift     graph remote32         e80   R 0.996 p50    69.34 p95   603.10 pages    61    391K rows  12 dev      0K heap  253M first 914 | gets 21.3 waves 6.2 660K first 40w 216g
+nyt      cells remote           e16   R 0.774 p50    89.08 p95   153.98 pages    12    535K rows  14 dev      0K heap  300M first 291 | gets 24.1 waves 1.8 2007K first 13w 40g
+nyt      cells remote           e64   R 0.862 p50   136.18 p95   221.52 pages    44   1793K rows  13 dev      0K heap  333M first 357 | gets 44.5 waves 2.7 3750K first 10w 66g
+nyt      cells remote           e256  R 0.959 p50   418.93 p95   505.11 pages   175   6989K rows  13 dev      0K heap  341M first 722 | gets 142.0 waves 4.8 9571K first 13w 201g
+nyt      graph remote           e40   R 0.776 p50   134.09 p95   893.71 pages    81    573K rows  13 dev      0K heap  347M first 1282 | gets 45.8 waves 9.3 1875K first 31w 333g
+nyt      graph remote           e80   R 0.870 p50   112.99 p95   909.65 pages    83    579K rows  13 dev      0K heap  395M first 1458 | gets 44.2 waves 9.4 1848K first 41w 402g
+nyt      cells remote32         e64   R 0.862 p50    70.17 p95   136.50 pages    44   1793K rows  13 dev      0K heap  329M first 284 | gets 45.6 waves 2.2 3552K first 12w 63g
+nyt      cells remote32         e256  R 0.959 p50   139.87 p95   189.37 pages   175   6989K rows  13 dev      0K heap  341M first 409 | gets 133.9 waves 2.5 9584K first 12w 237g
+nyt      graph remote32         e80   R 0.870 p50   112.26 p95   777.22 pages    83    579K rows  13 dev      0K heap  351M first 826 | gets 43.4 waves 9.4 1828K first 27w 424g
+glove1m  cells remote           e16   R 0.638 p50   111.44 p95   178.50 pages    15    166K rows  14 dev      0K heap  307M first 407 | gets 28.7 waves 2.5 2270K first 14w 79g
+glove1m  cells remote           e64   R 0.811 p50   153.65 p95   261.93 pages    53    583K rows  15 dev      0K heap  408M first 387 | gets 44.3 waves 3.2 3448K first 14w 75g
+glove1m  cells remote           e256  R 0.934 p50   246.89 p95   462.03 pages   199   2126K rows  15 dev      0K heap  441M first 464 | gets 82.2 waves 3.9 6503K first 15w 95g
+## remote tier, candidate, 40 questions; plainremote: without any planning of this batch (the incumbent's reads), 20 (sift) and 5 questions (glove1m)
+glove1m  graph remote           e80   R 0.820 p50   894.68 p95  3071.82 pages   258   2939K rows  15 dev   7465K heap  539M first 3705 | gets 207.7 waves 41.4 7491K first 89w 843g
+glove1m  graph remote           e320  R 0.925 p50  1224.76 p95  5018.01 pages   325   3137K rows  15 dev    746K heap  588M first 8589 | gets 246.4 waves 66.9 7906K first 285w 1721g
+sift     cells plainremote      e64   R 0.955 p50   451.99 p95   694.98 pages    47    495K rows  12 dev   2225K heap  102M first 944 | gets 44.6 waves 15.2 1176K first 37w 86g
+sift     graph plainremote      e80   R 1.000 p50  1159.16 p95  7594.76 pages   181   1388K rows  12 dev   1720K heap  181M first 7349 | gets 92.1 waves 89.8 2051K first 341w 345g
+glove1m  cells plainremote      e64   R 0.960 p50  1032.35 p95  1328.70 pages    47    527K rows  14 dev   2904K heap   87M first 1775 | gets 71.6 waves 33.2 3369K first 71w 153g
+glove1m  graph plainremote      e80   R 0.920 p50  7601.73 p95 14197.75 pages   398   5099K rows  16 dev     49K heap  229M first 20307 | gets 348.8 waves 341.6 10214K first 946w 958g
+## remote tier with its disk cache filled by the same 60 questions, then a restart
+sift     cells disk             e64   R 0.968 p50     2.67 p95     4.04 pages    39    411K rows  12 dev      0K heap  186M first 7 | gets 0.4 waves 0.0 17K first 0w 0g
+sift     graph disk             e80   R 0.997 p50     4.24 p95    16.33 pages    91    614K rows  12 dev      0K heap  264M first 19 | gets 0.1 waves 0.1 2K first 0w 0g
+glove1m  cells disk             e64   R 0.827 p50     5.92 p95     9.55 pages    55    586K rows  15 dev      1K heap  303M first 27 | gets 0.1 waves 0.1 12K first 0w 0g
+glove1m  graph disk             e80   R 0.780 p50    13.59 p95    40.89 pages   198   2146K rows  15 dev      0K heap  554M first 64 | gets 0.0 waves 0.0 0K first 1w 2g
+## refresh (TestDF252Refresh)
+sift cells: 20 new, 0 gone: 9 ms, refreshed, 0 entered, chunks 0 KB, nodes 38 KB
+sift graph: 20 new, 0 gone: 2 ms, refreshed, 0 entered, chunks 5 KB, nodes 25 KB
+sift cells: 2500 new, 2500 gone: 553 ms, refreshed, 2520 entered, chunks 35219 KB, nodes 4279 KB
+sift graph: 2500 new, 2500 gone: 1372 ms, refreshed, 2520 entered, chunks 14170 KB, nodes 2270 KB
+sift cells: recall afterwards 0.970
+sift graph: recall afterwards 0.988
+nyt cells: 20 new, 0 gone: 9 ms, refreshed, 0 entered, chunks 0 KB, nodes 32 KB
+nyt graph: 20 new, 0 gone: 4 ms, refreshed, 0 entered, chunks 11 KB, nodes 24 KB
+nyt cells: 1998 new, 1998 gone: 1009 ms, refreshed, 2018 entered, chunks 147940 KB, nodes 4122 KB
+nyt graph: 1998 new, 1998 gone: 1500 ms, refreshed, 2018 entered, chunks 12962 KB, nodes 1821 KB
+nyt cells: recall afterwards 0.856
+nyt graph: recall afterwards 0.831
+## four readers at once over sift, 64 cells (TestDF252Together; medians of three alternating rounds)
+cache none   questions alone sharing off: per_s 593, p50 1.59, p95 2.6, p99 3.09, cpu_ms 3.75, pages 64
+cache none   questions alone sharing on : per_s 588, p50 1.56, p95 2.73, p99 3.5, cpu_ms 3.91, pages 64
+cache none   questions own   sharing off: per_s 1193, p50 2.83, p95 6.45, p99 8.68, cpu_ms 3.26, pages 64
+cache none   questions own   sharing on : per_s 1202, p50 2.79, p95 6.26, p99 8.52, cpu_ms 3.2, pages 61.9
+cache none   questions half  sharing off: per_s 1206, p50 2.79, p95 6.35, p99 8.63, cpu_ms 3.24, pages 64
+cache none   questions half  sharing on : per_s 1300, p50 2.7, p95 5.71, p99 7.5, cpu_ms 2.97, pages 56
+cache none   questions same  sharing off: per_s 1215, p50 2.79, p95 6.29, p99 9.02, cpu_ms 3.19, pages 64
+cache none   questions same  sharing on : per_s 1544, p50 2.23, p95 4.93, p99 6.94, cpu_ms 2.49, pages 43.5
+cache 64 MiB questions alone sharing off: per_s 686, p50 1.37, p95 2.04, p99 3.35, cpu_ms 2.64, pages 31.2
+cache 64 MiB questions alone sharing on : per_s 692, p50 1.34, p95 2.02, p99 2.63, cpu_ms 2.75, pages 31.2
+cache 64 MiB questions own   sharing off: per_s 2888, p50 0.97, p95 3.22, p99 6.82, cpu_ms 1.32, pages 11.9
+cache 64 MiB questions own   sharing on : per_s 2936, p50 1, p95 3, p99 5.41, cpu_ms 1.31, pages 11.6
+cache 64 MiB questions half  sharing off: per_s 2864, p50 1.02, p95 3.13, p99 7.04, cpu_ms 1.38, pages 13.4
+cache 64 MiB questions half  sharing on : per_s 3015, p50 0.99, p95 2.9, p99 4.91, cpu_ms 1.21, pages 9.9
+cache 64 MiB questions same  sharing off: per_s 2092, p50 1.62, p95 4.19, p99 7.05, cpu_ms 1.83, pages 25.3
+cache 64 MiB questions same  sharing on : per_s 3072, p50 1.16, p95 2.35, p99 4.26, cpu_ms 1.14, pages 7.8

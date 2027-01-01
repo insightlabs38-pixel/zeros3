@@ -24,9 +24,9 @@ D = [  # what it does, the code, the code with cellD(%d) where the defect is wan
  ("the record of what was gone is left", "		if err := w.del(cellGoneKey + key); err != nil {", "		if cellD(%d) {\n			continue\n		}\n		if err := w.del(cellGoneKey + key); err != nil {", "CellsModel"),
  ("a page that another question lost is taken as empty", "if out[i] = e.page; out[i] == nil {", "if out[i] = e.page; out[i] == nil && cellD(%d) {\n			out[i] = &cellPage{}\n		} else if out[i] == nil {", "CellsShared"),
  ("a damaged page is passed over", "	if err != nil {\n		return nil, err\n	}\n	for ; settled < len(mine); settled++ {", "	if cellD(%d) {\n		for j := range got {\n			if got[j] == nil {\n				got[j] = &cellPage{}\n			}\n		}\n	} else if err != nil {\n		return nil, err\n	}\n	for ; settled < len(mine); settled++ {", "Remote|TestDF252CellsRefusals"),
- ("a question that is given up goes on", "		err := ctx.Err()\n		if err == nil {\n			if roll", "		err := ctx.Err()\n		if err == nil || cellD(%d) {\n			if roll", "Remote"),
+ ("a question that is given up goes on", "		err := ctx.Err()\n		if err == nil {\n			if roll", "		err := ctx.Err()\n		if err == nil || cellD(%d) {\n			if roll", "CellsLifecycle"),
  ("the cache keeps more than it may", "at != nil && c.bytes > cellCacheBytes; {", "at != nil && c.bytes > cellCacheBytes*int64(1+9*b2i(cellD(%d))); {", "CellsConcurrent"),
- ("pages are asked for one after the other", "		roll = p.roll(ws, true)\n", "		if roll = p.roll(ws, true); cellD(%d) {\n			roll, workers = nil, 1\n		}\n", "Remote"),
+ ("pages are asked for one after the other", "		roll = p.roll(ws, true)\n", "		if workers = 1; !cellD(%d) {\n			roll, workers = p.roll(ws, true), cellReaders\n		}\n", "Remote"),
  ("rows are asked for one after the other", "	r.plan.start(ws, r.plan.bulk(), true)\n	return nil", "	if !cellD(%d) {\n		r.plan.start(ws, r.plan.bulk(), true)\n	}\n	return nil", "Remote"),
  ("a walk asks for one vertex at a time", "		if len(vs) == annBeam {", "		if len(vs) == annBeam || cellD(%d) {", "Remote"),
  ("chance depends on the cores", "	some = some[:min(len(some), 64*k)]\n", "	some = some[:min(len(some), 64*k)]\n	if cellD(%d) && runtime.GOMAXPROCS(0) == 1 {\n		some = some[:len(some)/2]\n	}\n", "CellsBuild"),
@@ -56,10 +56,16 @@ def run(x):
     r = subprocess.run([d + "/t.bin", "-test.timeout", "100s", "-test.run", "^(TestDF252%s)$" % tests], capture_output=True, text=True, errors="replace", env=dict(os.environ, DF252_DEFECT=str(i)))
     why = [l.strip() for l in (r.stdout + r.stderr).split("\n") if "_test.go:" in l and "recall" not in l or "panic:" in l][:1]
     return i, "%-6s %s (TestDF252%s): %s" % ("caught" if r.returncode else "MISSED" if i >= 0 else "passes", name, tests, (why or [""])[0][:170])
+only = [int(x) for x in sys.argv[2:]]  # numbers of defects: these alone, and what their tests say
 with tempfile.TemporaryDirectory() as d:
     open(d + "/z.go", "w").write(src)
     json.dump({"Replace": {os.path.abspath("zeros3.go"): d + "/z.go"}}, open(d + "/o.json", "w"))
     subprocess.run(["go", "test", "-overlay", d + "/o.json", "-c", "-o", d + "/t.bin", "."], check=True)
+    for i in only:
+        r = subprocess.run([d + "/t.bin", "-test.v", "-test.run", "^(TestDF252%s)$" % D[i][3]], capture_output=True, text=True, env=dict(os.environ, DF252_DEFECT=str(i)))
+        print(D[i][0], r.returncode, *[l for l in r.stdout.split("\n") if "_test.go" in l], sep="\n  ")
+    if only:
+        sys.exit()
     with ThreadPoolExecutor(3) as p:
         lines = [l for _, l in sorted(p.map(run, list(enumerate(D)) + [(-1, ("no defect", "", "", ".*"))]))]
 open(sys.argv[1], "w").write("\n".join(lines) + "\n")

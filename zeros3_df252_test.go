@@ -98,6 +98,9 @@ func df252Check(t *testing.T, s *Store, ann, id string, gen uint64, m df249Model
 			if a.How != "cells" && a.How != "codes" || o.Scan && !a.Complete || len(a.Hits) > k {
 				t.Fatalf("%+v of %+v", a, o)
 			}
+			if rows := max(o.Read, annEffort(k)); a.Complete && len(truth) > rows {
+				t.Fatalf("complete, of %d rows, and it kept %d: %+v", len(truth), rows, a)
+			}
 			if want := min(k, len(truth)); a.Complete && len(a.Hits) != want || len(a.Hits) < want && a.Cells < x.State().Cells {
 				t.Fatalf("%d hits of %d: %+v", len(a.Hits), want, a)
 			}
@@ -303,12 +306,17 @@ func TestDF252CellsBuild(t *testing.T) {
 		def := VectorIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: metric, Layout: "cells"}
 		x := must2(s.AnnCreate(def, AnnRefreshOptions{}))
 		st := x.State
-		if st.Cells < 50 || st.Recent != 0 || st.Entered < st.Rows || st.Entered > 4*st.Rows || x.How != "built" {
+		if st.Cells < 50 || st.Recent != 0 || st.Entered <= st.Rows+50 || st.Entered > 4*st.Rows || x.How != "built" {
 			t.Fatalf("%s: %+v", metric, st)
 		}
 		ask := func() []float32 { return df249Vec(r, 24, [][]float32{centers[r.IntN(len(centers))]}, 1) }
 		src := must2(s.RecordsOpen(id, 0))
 		rd := must2(s.AnnFor(x.ID, src.root))
+		for i := range rd.g.cells.centres {
+			if c := &rd.g.cells.centres[i]; metric == "cosine" && math.Abs(c.pt.norm-1) > .02 {
+				t.Fatalf("centre %d has the squared length %v", i, c.pt.norm)
+			}
+		}
 		found := 0
 		for range 100 {
 			q := ask()
@@ -402,6 +410,12 @@ func TestDF252CellsLifecycle(t *testing.T) {
 	}
 	if a := must2(rd.Search(t.Context(), src, AnnQuery{Vector: rows[17], K: 1, Effort: 1})); a.Hits[0].Key != df249Key(17) || a.Cells != 1 {
 		t.Fatalf("a recent row: %+v", a)
+	}
+	// Nothing more is read for who has given up.
+	late, stop := context.WithCancel(t.Context())
+	stop()
+	if err := s.recLoad(late, 50, func(i int) *recVal { return &rd.g.cells.refs[i] }, func(int, []byte) error { t.Error("a page was read"); return nil }); !errors.Is(err, context.Canceled) {
+		t.Errorf("given up: %v", err)
 	}
 	// A budget ends the question early and says so; one that is too small still reads a cell.
 	full := must2(rd.Search(t.Context(), src, AnnQuery{Vector: rows[40], K: 5, Effort: 20}))
@@ -583,7 +597,7 @@ func TestDF252Remote(t *testing.T) {
 	}
 	mustOK(t, s.Close())
 	l := df252Far(t, dir)
-	l.rtt.Store(int64(3 * time.Millisecond))
+	l.rtt.Store(int64(8 * time.Millisecond))
 	waves := map[string]float64{}
 	for _, ann := range []string{cells, graph} {
 		for _, arm := range []string{"planned", "one by one", "small caches"} {
@@ -598,18 +612,31 @@ func TestDF252Remote(t *testing.T) {
 					t.Fatalf("%s: other answers than the local store's:\n%v\n%v", arm, got, want[ann])
 				}
 				name := map[string]string{cells: "cells", graph: "graph"}[ann] + ", " + arm
-				waves[name] = each[1]
+				waves[name], waves[name+", first"] = each[1], first[1]
 				t.Logf("%s: the first question %.0f requests in %.0f waves, %.0f KiB; others %.1f in %.1f, %.0f KiB", name, first[0], first[1], first[2]/1024, each[0], each[1], each[2]/1024)
 			}()
 		}
 	}
-	if waves["cells, planned"] > 4 || waves["cells, one by one"] < 2*waves["cells, planned"] || waves["graph, planned"] > .5*waves["graph, one by one"] {
+	if waves["cells, planned"] > 4 || waves["cells, one by one"] < 2*waves["cells, planned"] || waves["graph, planned"] > .5*waves["graph, one by one"] || waves["graph, planned, first"] > .4*waves["graph, one by one, first"] {
 		t.Errorf("waves: %v", waves)
 	}
 	// Damage, and a question that is given up.
 	s = df167Open(t, dir)
 	src := must2(s.RecordsOpen(id, 0))
 	x := must2(s.AnnFor(cells, src.root))
+	var far []uint32 // cells that do not lie side by side
+	for c := 0; c < x.State().Cells; c += 9 {
+		far = append(far, uint32(c))
+	}
+	l.take()
+	must2(x.g.cellPages(t.Context(), far, &annIO{}))
+	if n, w, _ := l.take(); w > 4 || len(far) < 15 {
+		t.Errorf("%d pages in %d requests and %d waves", len(far), n, w)
+	}
+	mustOK(t, s.Close())
+	s = df167Open(t, dir)
+	src = must2(s.RecordsOpen(id, 0))
+	x = must2(s.AnnFor(cells, src.root))
 	l.bad.Store(true)
 	if _, err := x.Search(t.Context(), src, AnnQuery{Vector: qs[0], K: 10, Effort: 12}); err == nil || !strings.Contains(err.Error(), "corrupt") && !strings.Contains(err.Error(), "sha256") && !strings.Contains(err.Error(), "digest") {
 		t.Fatalf("damaged pages gave %v", err)
@@ -818,6 +845,9 @@ func TestDF252CellsRefusals(t *testing.T) {
 	old.Version, old.Layout = 2, ""
 	if _, err := old.plan(); !errors.Is(err, errAnn) {
 		t.Errorf("version 2 without cells: %v", err)
+	}
+	if _, err := cellPageOf(page(func(p *cellPage) { p.keys[0], p.keys[1] = p.keys[1], p.keys[0] }), 40, 8); !errors.Is(err, errAnnCorrupt) {
+		t.Errorf("a page out of order: %v", err)
 	}
 	// A page that is missing, or damaged where it lies.
 	c, _ := recDecode(df252Row(rd.view.get(annPageKey(cellPageKey, at))))
