@@ -1,0 +1,12 @@
+=== RUN   TestTypedVirtualLeafRecipe5114
+    reference_test.go:382: phase=0 raw_records=37560 changes=20 base_descriptor_scan=12902936 native_written_nodes=145962 leaf_raw=91592 inner_raw=54370 recipe=9596 selected=9596 run=7911 read_sources=91572 unique_sources=91572 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:383: phase=0 standalone_codec=30940 recipe_codec=7148 selected_codec=7148 selected_recipes=20 selected_source_bytes=91572 exact=true
+    reference_test.go:382: phase=1 raw_records=37560 changes=22 base_descriptor_scan=12902956 native_written_nodes=190619 leaf_raw=127860 inner_raw=62759 recipe=10117 selected=10117 run=8264 read_sources=127823 unique_sources=127823 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:383: phase=1 standalone_codec=42564 recipe_codec=7618 selected_codec=7618 selected_recipes=22 selected_source_bytes=127823 exact=true
+    reference_test.go:382: phase=2 raw_records=37560 changes=2048 base_descriptor_scan=12902993 native_written_nodes=845472 leaf_raw=834325 inner_raw=11147 recipe=843111 selected=830137 run=826647 read_sources=23542 unique_sources=23542 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:383: phase=2 standalone_codec=290063 recipe_codec=295756 selected_codec=289016 selected_recipes=1 selected_source_bytes=21801 exact=true
+    reference_test.go:382: phase=3 raw_records=37561 changes=22 base_descriptor_scan=12905037 native_written_nodes=187381 leaf_raw=129549 inner_raw=57832 recipe=10102 selected=10102 run=8260 read_sources=129686 unique_sources=129686 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:383: phase=3 standalone_codec=42682 recipe_codec=7539 selected_codec=7539 selected_recipes=22 selected_source_bytes=129686 exact=true
+--- PASS: TestTypedVirtualLeafRecipe5114 (3.08s)
+PASS
+ok  	command-line-arguments	3.166s
