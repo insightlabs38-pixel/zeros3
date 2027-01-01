@@ -1,0 +1,9 @@
+=== RUN   TestCDFPromotedPacking5378
+    regression_test.go:138: lattice.nc u1_f4_i1 expected valid10 mask01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca data31a89f7c11fa089b5abbe70d8a6bceb69017eb8e67f41dd9270135a1727057a7 actual9 52807a4607ea5debf0b7d4ccb452f4af03e16b06a8e0aa0dfe177db1ff02123d eb8fe28d65f92d2933c1bea0a2be45125b810e90147d136448a6077867a29cd2 error<nil>
+--- FAIL: TestCDFPromotedPacking5378 (0.04s)
+=== RUN   TestClassicNumericNative5354
+    stock_oracle_test.go:227: actual source vars107 samples3097 strict88 compatible97 refused plans29 complete admitted values checked7741249
+--- PASS: TestClassicNumericNative5354 (1.73s)
+=== RUN   TestClassicNumericPinBudget5354
+--- PASS: TestClassicNumericPinBudget5354 (0.04s)
+FAIL

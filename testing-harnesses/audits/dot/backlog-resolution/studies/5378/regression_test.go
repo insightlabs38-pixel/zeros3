@@ -146,5 +146,25 @@ func TestCDFPromotedPacking5378(t *testing.T) {
 	if _, e := NewCDFNumericPlan(CDFVariable{Type: 3}, CDFNumericOptions{Packing: "unknown"}); e == nil {
 		t.Fatal("unknown profile")
 	}
+	// The compatibility policy must not change the prior default, explicit
+	// fill values, or stored-domain validity bounds for unsigned bytes.
+	for _, tc := range []struct {
+		packing string
+		attrs   []CDFAttribute
+		want    byte
+	}{
+		{"", nil, 1}, {"netcdf4-float", nil, 0},
+		{"netcdf4-float", []CDFAttribute{{Name: "_FillValue", Type: 7, Count: 1, Raw: []byte{255}}}, 1},
+		{"netcdf4-float", []CDFAttribute{{Name: "valid_max", Type: 7, Count: 1, Raw: []byte{254}}}, 1},
+	} {
+		plan, e := NewCDFNumericPlan(CDFVariable{Type: 7, Attrs: tc.attrs}, CDFNumericOptions{Packing: tc.packing})
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, mask, e := plan.Decode([]byte{254, 255}, 0)
+		if e != nil || len(mask) != 2 || mask[0] != 0 || mask[1] != tc.want {
+			t.Fatal("unsigned byte fill policy", tc, mask, e)
+		}
+	}
 	t.Logf("actual admitted %d refused %d exact valid%d", ok, refused, values)
 }

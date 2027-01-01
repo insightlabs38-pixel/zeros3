@@ -85,7 +85,19 @@
  	if cdfNumericSize(v.Type) == 0 {
  		return fail("unsupported numeric")
  	}
-@@ -375864,6 +375925,63 @@
+@@ -375827,7 +375888,10 @@
+ 			}
+ 		}
+ 	}
+-	if _, ok := attrs["_FillValue"]; !ok {
++	// Explicit netCDF4 compatibility treats byte types as fully valid unless
++	// an explicit fill/missing value or validity bound is present. Preserve
++	// the original declared-profile behavior for unsigned bytes.
++	if _, ok := attrs["_FillValue"]; !ok && !(options.Packing == "netcdf4-float" && v.Type == 7) {
+ 		if x, yes := cdfNumericDefaultFill(v.Type); yes {
+ 			x.t = p.domain
+ 			p.missing[x.key()] = true
+@@ -375864,6 +375928,63 @@
  	if p.lo != nil && p.lo.nan() || p.hi != nil && p.hi.nan() || p.lo != nil && p.hi != nil && p.hi.less(*p.lo) {
  		return fail("invalid range")
  	}
@@ -149,7 +161,7 @@
  	for _, name := range []string{"scale_factor", "add_offset"} {
  		if a, ok := attrs[name]; ok {
  			x, e := unpack(a, false)
-@@ -375911,6 +376029,24 @@
+@@ -375911,6 +376032,24 @@
  			mask[i] = 1
  			continue
  		}
@@ -174,7 +186,7 @@
  		if p.scale == nil && p.offset == nil {
  			copy(data[i*ow:], raw[i*w:i*w+w])
  			continue
-@@ -375940,6 +376076,7 @@
+@@ -375940,6 +376079,7 @@
  }
  
  // OutputType reports the projected numeric type without reading any data.

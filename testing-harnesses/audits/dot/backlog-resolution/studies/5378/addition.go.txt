@@ -349,7 +349,10 @@ func NewCDFNumericPlan(v CDFVariable, options CDFNumericOptions) (CDFNumericPlan
 			}
 		}
 	}
-	if _, ok := attrs["_FillValue"]; !ok {
+	// Explicit netCDF4 compatibility treats byte types as fully valid unless
+	// an explicit fill/missing value or validity bound is present. Preserve
+	// the original declared-profile behavior for unsigned bytes.
+	if _, ok := attrs["_FillValue"]; !ok && !(options.Packing == "netcdf4-float" && v.Type == 7) {
 		if x, yes := cdfNumericDefaultFill(v.Type); yes {
 			x.t = p.domain
 			p.missing[x.key()] = true
