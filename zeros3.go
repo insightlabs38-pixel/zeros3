@@ -282920,6 +282920,8 @@ var ownerOps = map[string]bool{
 	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
 	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
+	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
+	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "GET " + zeros3RecordsPrefix + "vectors/export": true,
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
 
@@ -282995,7 +282997,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	switch op {
 	case "GET list", "POST create", "POST import", "POST typed/create":
 		return nil
-	case "GET index-list": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
+	case "GET index-list", "GET vectors/loads": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
 		if q.Get("id") == "" {
 			return nil
 		}
@@ -306086,6 +306088,7 @@ type TransactionRoot struct {
 	Bring   *RecordsMergeRequest `json:"bring,omitempty"`
 	Indexes []string             `json:"indexes,omitempty"`
 	did     *recDid
+	line    bool // from and bring name a stage of this program's own: the generation keeps the origin that the collection has
 
 	// next gives a collection's next generation instead of From and Batch, once the others without last or next are staged, and those
 	// with it that come before it in the request. head is the head (of a new collection: nil), held, and made the roots
@@ -306584,6 +306587,9 @@ func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) er
 		if p.src.id != p.id { // not an older state of its own
 			next.OriginID, next.OriginGen, next.Origin = p.src.id, p.src.gen, p.src.commit
 		}
+	}
+	if q.line {
+		next.OriginID, next.OriginGen, next.Origin = head.OriginID, head.OriginGen, head.Origin
 	}
 	if len(q.Batch) > 0 {
 		if err := cmp.Or(ctx.Err(), head.plain(q.lastBatch != nil), next.plain(q.lastBatch != nil)); err != nil {
@@ -331548,6 +331554,10 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 	if strings.Contains(op, " typed/") {
 		return s.typedOp(ctx, op, rawQuery, body)
 	}
+	if strings.Contains(op, " vectors/") { // section 16zz13
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		return s.vectorsOp(ctx, o, op, rawQuery, body)
+	}
 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
 }
 
@@ -331570,6 +331580,8 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
 		{errNoSuchRecord, http.StatusNotFound, "NoSuchKey"},
 		{errIndexStale, http.StatusConflict, "IndexStale"},
+		{errVectors, http.StatusBadRequest, "InvalidArgument"},
+		{errVectorsNoLoad, http.StatusNotFound, "NoSuchLoad"},
 		{errIndexUnique, http.StatusConflict, "IndexNotUnique"},
 		{errIndexValue, http.StatusUnprocessableEntity, "IndexValueType"},
 		{errIndexToken, http.StatusBadRequest, "InvalidToken"},
@@ -331634,6 +331646,11 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 			return
 		}
 		writeRecordsError(w, err)
+		return
+	}
+	if b, ok := reply.(recRaw); ok {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Write(b)
 		return
 	}
 	writeSyncJSON(w, http.StatusOK, reply)
@@ -335706,6 +335723,9 @@ func recordsTarget(cmd, dir string, online func() (syncClientConfig, bool), writ
 			v, err := s.recordsOp(context.Background(), op, q.Encode(), body)
 			if err != nil {
 				return nil, err
+			}
+			if b, ok := v.(recRaw); ok {
+				return json.RawMessage(b), nil
 			}
 			return json.Marshal(v)
 		}, func() error {
@@ -342681,6 +342701,8 @@ func main() {
 		runRecords(args)
 	case "typed":
 		runTyped(args)
+	case "vectors":
+		runVectors(args)
 	case "consume":
 		runConsume(args)
 	case "capture":
