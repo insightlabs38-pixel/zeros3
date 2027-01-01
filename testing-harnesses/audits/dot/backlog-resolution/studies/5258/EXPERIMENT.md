@@ -1,0 +1,2 @@
+# Actual typed N5 producer panel
+Official pinned TensorStore 0.1.87 on real digits values, gzip N5 numeric mode0, ten dtypes (signed/unsigned 8/16/32/64-bit; float32 and float64). Floating controls include negative zero, infinities and NaN, compare exact bytes rather than numerical equality. Actual full and 24 selected queries per dtype, independently read through same portable Go N5 core; fresh hash-verified physical archive. Native candidate must preserve exact bit identity.

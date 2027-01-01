@@ -1,0 +1,21 @@
+=== RUN   TestActualN5Independent
+    reader_test.go:69: bzip2 whole=460032 physical=103115 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: gzip whole=460032 physical=109243 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: gzip-resize-default whole=460032 physical=103565 decoded=611940 chunks=348 missing=19
+    reader_test.go:69: gzip-resize-default-shrink whole=435968 physical=103565 decoded=611940 chunks=330 missing=1
+    reader_test.go:69: gzip-resize-metadata whole=460032 physical=109243 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: gzip-resize-metadata-shrink whole=435968 physical=103565 decoded=611940 chunks=330 missing=1
+    reader_test.go:69: raw whole=460032 physical=652360 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: raw-resize-default whole=460032 physical=618520 decoded=611940 chunks=348 missing=19
+    reader_test.go:69: raw-resize-default-shrink whole=435968 physical=618520 decoded=611940 chunks=330 missing=1
+    reader_test.go:69: raw-resize-metadata whole=460032 physical=652360 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: raw-resize-metadata-shrink whole=435968 physical=618520 decoded=611940 chunks=330 missing=1
+    reader_test.go:69: xz whole=460032 physical=132324 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: zlib whole=460032 physical=105079 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: zstd whole=460032 physical=117924 decoded=645420 chunks=348 missing=1
+    reader_test.go:69: raw/data whole=460032 physical=465112 decoded=458172 chunks=348 missing=1
+    reader_test.go:69: gzip/data whole=460032 physical=101606 decoded=458172 chunks=348 missing=1
+    reader_test.go:90: 16 complete datasets, 600 independent queries exact
+--- PASS: TestActualN5Independent (8.18s)
+PASS
+ok  	command-line-arguments	8.192s

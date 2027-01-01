@@ -1,0 +1,9 @@
+=== RUN   TestActualXZFrame
+    frame_test.go:65: actual N5 chunks=347 blocks=347 maximum dictionary=4194304
+    frame_test.go:77: none real source bytes=2097152 wire=597840 blocks=8 dictionary=4194304
+    frame_test.go:77: crc32 real source bytes=2097152 wire=597872 blocks=8 dictionary=4194304
+    frame_test.go:77: crc64 real source bytes=2097152 wire=597904 blocks=8 dictionary=4194304
+    frame_test.go:77: sha256 real source bytes=2097152 wire=598096 blocks=8 dictionary=4194304
+--- PASS: TestActualXZFrame (20.46s)
+PASS
+ok  	command-line-arguments	20.469s

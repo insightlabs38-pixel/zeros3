@@ -1,0 +1,2 @@
+# Actual ten dtype N5 producer holdout
+Actual pinned TensorStore produced gzip mode0 datasets for all ten scalar numeric dtypes; exact original read-back and 240 selected queries, including bitwise float negatives, signed zero, infinities and NaN. Fresh archive 242 files exact, SHA1c84e7082e97baa03bdc23ae3fbcedd258edf04256802d913a6abf9c64767926. Independent Go portable reader outputs all ten whole digests and 240 selected matches in 0.30s. Native candidate 5259 must pass separately.
