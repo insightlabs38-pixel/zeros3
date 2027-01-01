@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -351404,10 +351404,10 @@
+ 	best := -1
+ 	for i, x := range l {
+ 		if q.Effort > 0 {
+-			if x.Effort <= q.Effort && x.K >= min(k, x.K) && (best < 0 || x.Effort > l[best].Effort) {
++			if x.Effort <= q.Effort && x.K == k && (best < 0 || x.Effort > l[best].Effort) {
+ 				best = i
+ 			}
+-		} else if x.K >= k && x.Least >= want && (best < 0 || x.Effort < l[best].Effort) {
++		} else if x.K == k && x.Least >= want && (best < 0 || x.Effort < l[best].Effort) {
+ 			best = i
+ 		}
+ 	}

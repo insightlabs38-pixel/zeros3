@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60062,12 +60062,38 @@
+ // planPackBatches splits candidates (already in deterministic order) into
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
++// The packing planners work in nonnegative signed-byte counts. Saturate
++// derived upper bounds rather than making an otherwise representable target
++// wrap negative or artificially limiting its configured range.
++func packBudgetAdd(a, b int64) int64 {
++	if b > math.MaxInt64-a {
++		return math.MaxInt64
++	}
++	return a + b
++}
++func packBudgetMul(a, b int64) int64 {
++	if a == 0 || b == 0 {
++		return 0
++	}
++	if a > math.MaxInt64/b {
++		return math.MaxInt64
++	}
++	return a * b
++}
++func packCeilCount(n, d int64) int64 {
++	q := n / d
++	if n%d != 0 {
++		q++
++	}
++	return q
++}
++
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+ 	var cur []compactCandidate
+ 	var curBytes int64
+ 	for _, c := range cands {
+ 		cur = append(cur, c)
+-		curBytes += c.size + packRecordHeaderSize
++		curBytes = packBudgetAdd(curBytes, packBudgetAdd(c.size, packRecordHeaderSize))
+ 		if curBytes >= target {
+ 			batches = append(batches, cur)
+ 			cur, curBytes = nil, 0
+@@ -64298,7 +64324,7 @@
+ 		if liveRecords > 0 {
+ 			res.RecordsCopied, res.BytesRead = liveRecords, liveLogical
+ 			res.BytesWritten = liveBytes + int64(liveRecords)*s.newPackRecordBytes() + packFixedBytes
+-			res.PacksWritten = int((res.BytesWritten + opt.TargetBytes - 1) / opt.TargetBytes)
++			res.PacksWritten = int(packCeilCount(res.BytesWritten, opt.TargetBytes))
+ 			res.BytesWritten += int64(res.PacksWritten-1) * packFixedBytes
+ 		}
+ 		res.PacksDeleted, res.BytesDeleted = len(sel), oldBytes
+@@ -68576,11 +68602,11 @@
+ 	var in []bool
+ 	var gain []float64
+ 	if groups {
+-		group = similarPacks(cs, 2*opt.TargetBytes) // a family becomes a pack of its own (relatedRecords)
++		group = similarPacks(cs, packBudgetMul(opt.TargetBytes, 2)) // a family becomes a pack of its own (relatedRecords)
+ 	}
+ 	if n := len(group); n > 1 {
+ 		costs, dead, size, fix := make([]map[uint64]float64, n), make([]int64, n), make([]int64, n), make([]bool, n)
+-		lim := repeatLimits{packs: min(most, sketchMerge), room: 2 * opt.TargetBytes, bytes: bytes, content: make([]int64, n)}
++		lim := repeatLimits{packs: min(most, sketchMerge), room: packBudgetMul(opt.TargetBytes, 2), bytes: bytes, content: make([]int64, n)}
+ 		for i, c := range group {
+ 			c.cost = make(map[uint64]float64, len(c.segs))
+ 			for _, g := range c.segs {
+@@ -69356,7 +69382,7 @@
+ 		}
+ 	}
+ 	target := max(opt.TargetBytes, 1<<20)
+-	maxBytes := target * int64(max(opt.MaxSourcePacks, 1))
++	maxBytes := packBudgetMul(target, int64(max(opt.MaxSourcePacks, 1)))
+ 	now := maintNow()
+ 	rent := archiveMinBenefit * float64(segMinSealBytes) * segRotateRentHours // byte-hours (DF85)
+ 	var batch []compactCandidate
+@@ -159718,7 +159744,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "9f5e925bbad57fefe67d79c5e320cfa5e7ec1158eb120f1455e108175431099f"
+ 
+ // END rgProducerSource
+ 

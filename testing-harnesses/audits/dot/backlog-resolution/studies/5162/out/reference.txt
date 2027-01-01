@@ -1,0 +1,19 @@
+=== RUN   TestCalibrationRankIdentity5162
+    reference_test.go:8: explicit at exact k k=10 source 16 0.990 "", exact-K reference 16 0.990 ""
+    reference_test.go:8: explicit under unseen k k=1 source 16 0.990 "", exact-K reference 16 0.000 ""
+    reference_test.go:8: explicit over unseen k k=100 source 16 0.990 "", exact-K reference 16 0.000 ""
+    reference_test.go:8: explicit existing second calibration k k=50 source 16 0.990 "", exact-K reference 16 0.920 ""
+    reference_test.go:8: explicit unmeasured effort k=10 source 17 0.000 "", exact-K reference 17 0.000 ""
+    reference_test.go:8: recall exact k k=10 source 16 0.990 "", exact-K reference 16 0.990 ""
+    reference_test.go:8: recall unseen smaller rank k=1 source 16 0.990 "", exact-K reference 0 0.000 "no effort that was measured gives a recall of 0.95 at k 1"
+    reference_test.go:8: recall unseen larger rank k=100 source 0 0.000 "no effort that was measured gives a recall of 0.95 at k 100", exact-K reference 0 0.000 "no effort that was measured gives a recall of 0.95 at k 100"
+    reference_test.go:8: recall measured low k insufficient k=50 source 0 0.000 "no effort that was measured gives a recall of 0.95 at k 50", exact-K reference 0 0.000 "no effort that was measured gives a recall of 0.95 at k 50"
+    reference_test.go:27: ordered witness recall@1 0.000
+    reference_test.go:27: ordered witness recall@2 0.500
+    reference_test.go:27: ordered witness recall@10 0.900
+    reference_test.go:27: ordered witness recall@50 0.980
+    reference_test.go:27: ordered witness recall@100 0.990
+    reference_test.go:37: matching-rank identical decision panels 140
+--- PASS: TestCalibrationRankIdentity5162 (0.00s)
+PASS
+ok  	command-line-arguments	0.008s
