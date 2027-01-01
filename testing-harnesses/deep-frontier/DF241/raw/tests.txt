@@ -35,3 +35,4 @@ go test -race -count=3 -run 'TestDF241|TestDF238Concurrent|TestDF238BranchBase' 
 toc_check (testing-harnesses: go run ./harness/toc_check -file ../zeros3.go): PASS, 140 entries (after srcmap.py, run twice)
 go vet . and go vet -tags df241lab .: clean; gofmt: clean
 Planted defects: raw/mutations.txt (7, all caught). Lab: raw/lab.md. A/B: raw/ab.jsonl. Plan and run cost: raw/plan-roots.txt.
+A/B pin binary: built at 54cb8f9a (the claim commit: STATE.md only over 04a60687, engine identical).
