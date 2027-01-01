@@ -28,11 +28,14 @@ type gmEdge struct {
 	rank     int // in the order of names
 	from, to int // vertices; -1: there is none
 	w        int
+	both     bool // it has no direction
 }
 
 type gmGraph struct {
 	verts []gmVert
 	edges []gmEdge
+
+	labels, types [][]string // what patterns ask for; nil: nothing
 }
 
 type gmElem struct {
@@ -50,7 +53,11 @@ type gmPattern struct {
 }
 
 func (e *gmElem) fits(label string, w *int) bool {
-	return (len(e.labels) == 0 || slices.Contains(e.labels, label)) && (e.most < 0 || w != nil && *w <= e.most)
+	some := len(e.labels) == 0
+	for _, l := range strings.Split(label, ":") { // a vertex of a graph of the store can have several
+		some = some || slices.Contains(e.labels, l)
+	}
+	return some && (e.most < 0 || w != nil && *w <= e.most)
 }
 
 func (p *gmPattern) text(name string) string {
@@ -92,10 +99,11 @@ func (g *gmGraph) hops(v int, e *gmElem) (out [][2]int) {
 		if x.from < 0 || x.to < 0 || !e.fits(x.label, &x.w) {
 			continue
 		}
-		if e.dir >= 0 && x.from == v {
+		both := e.dir == 0 || x.both
+		if (both || e.dir > 0) && x.from == v {
 			out = append(out, [2]int{i, x.to})
 		}
-		if e.dir <= 0 && x.to == v && !(e.dir == 0 && x.from == x.to) {
+		if (both || e.dir < 0) && x.to == v && !(both && x.from == x.to) {
 			out = append(out, [2]int{i, x.from})
 		}
 	}
@@ -270,7 +278,7 @@ func (g *gmGraph) ids(p gmPath, edges bool) string {
 // gmMake makes a random graph: two kinds of vertices with keys of one type, and one with a key of two fields; edges between them, some of which hang, lead
 // back to where they begin, or are there twice. The same as collections.
 func gmMake(t *testing.T, s *Store, rnd *rand.Rand, n, m int) (*gmGraph, map[string]SQLFrom) {
-	g := &gmGraph{}
+	g := &gmGraph{labels: [][]string{{"A"}, {"B"}, {"A", "B"}, {"A"}, {"C"}, nil}, types: [][]string{{"R"}, {"S"}, {"T"}, {"R", "S", "T"}, {"S", "T"}, {"R", "U"}, nil}}
 	rows := map[string][]string{}
 	put := func(tab, row string) { rows[tab] = append(rows[tab], `{"op":"insert","row":`+row+`}`) }
 	at := map[string]int{}
@@ -376,8 +384,8 @@ func gmMake(t *testing.T, s *Store, rnd *rand.Rand, n, m int) (*gmGraph, map[str
 	return g, from
 }
 
-// gmPatterns makes up patterns that the engine does not refuse: all vertices that a variable can be have keys of one length.
-func gmPatterns(rnd *rand.Rand) []*gmPattern {
+// patterns makes up patterns.
+func (g *gmGraph) patterns(rnd *rand.Rand) []*gmPattern {
 	n := 0
 	var verts []gmElem
 	vertex := func() gmElem {
@@ -385,7 +393,7 @@ func gmPatterns(rnd *rand.Rand) []*gmPattern {
 			return gmElem{name: verts[rnd.IntN(len(verts))].name, most: -1}
 		}
 		n++
-		e := gmElem{name: fmt.Sprintf("v%d", n), most: -1, labels: [][]string{{"A"}, {"B"}, {"A", "B"}, {"A"}, {"C"}, nil}[rnd.IntN(6)]}
+		e := gmElem{name: fmt.Sprintf("v%d", n), most: -1, labels: g.labels[rnd.IntN(len(g.labels))]}
 		if rnd.IntN(2) == 0 {
 			e.most = rnd.IntN(10)
 		}
@@ -413,7 +421,7 @@ func gmPatterns(rnd *rand.Rand) []*gmPattern {
 		p.elems = append(p.elems, vertex())
 		for range links {
 			n++
-			e := gmElem{name: fmt.Sprintf("e%d", n), most: -1, dir: rnd.IntN(3) - 1, labels: [][]string{{"R"}, {"S"}, {"T"}, {"R", "S", "T"}, {"S", "T"}, {"R", "U"}, nil}[rnd.IntN(7)], min: 1, max: 1}
+			e := gmElem{name: fmt.Sprintf("e%d", n), most: -1, dir: rnd.IntN(3) - 1, labels: g.types[rnd.IntN(len(g.types))], min: 1, max: 1}
 			if rnd.IntN(3) == 0 {
 				e.most = rnd.IntN(10)
 			}
@@ -433,6 +441,12 @@ func gmPatterns(rnd *rand.Rand) []*gmPattern {
 
 // Answers are those of the model, whichever way they are found.
 func TestDF263Patterns(t *testing.T) {
+	gmCheck(t, 263, func(t *testing.T, s *Store, rnd *rand.Rand) (*gmGraph, map[string]SQLFrom) {
+		return gmMake(t, s, rnd, 6+rnd.IntN(8), 8+rnd.IntN(10))
+	})
+}
+
+func gmCheck(t *testing.T, salt uint64, make func(*testing.T, *Store, *rand.Rand) (*gmGraph, map[string]SQLFrom)) {
 	defer func() { gtForce, sqlEager = 0, false }()
 	graphs, each := 3, 60
 	if *df263Long > 0 {
@@ -440,12 +454,12 @@ func TestDF263Patterns(t *testing.T) {
 	}
 	for seed := range graphs {
 		t.Run(strconv.Itoa(seed), func(t *testing.T) {
-			rnd := rand.New(rand.NewPCG(uint64(seed), 263))
+			rnd := rand.New(rand.NewPCG(uint64(seed), salt))
 			s := newTestStore(t)
-			g, from := gmMake(t, s, rnd, 6+rnd.IntN(8), 8+rnd.IntN(10))
+			g, from := make(t, s, rnd)
 			some := 0
 			for i := 0; i < each; i++ {
-				ps := gmPatterns(rnd)
+				ps := g.patterns(rnd)
 				var cols []string
 				var vs, es []string
 				var texts []string
