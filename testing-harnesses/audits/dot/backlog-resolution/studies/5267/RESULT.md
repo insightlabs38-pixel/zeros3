@@ -1,2 +1,4 @@
 # Direct native NIfTI candidate pending
 Exact DF251 independent preflight replay fde45074581665a3e5fbde89607063c9f773cbf3 SHA a3a152a111af21cbec718f39d4270435c540730bb73745d25ca4002d136a0e54. Earlier external/portable actual13 images and416 selected raw/scaled reference0. Native local immutable FileTree raw and explicit scaled float64 selection, exact header/extension descriptors, old pin/new missing, CLI, bounds and budgets, no external processes. Native 13 full plus416 each raw and scaled checks queued; no acceptance before all native gates.
+
+Additional actual 5268 two NIfTI-2 sparse wide files (>2GiB logical dimensions, >4GiB physical voxel offset); exact portable 16 selected points at545 requested bytes each. Added separate large native holdout before native runner starts, updated runner/inputs with original preserved, unchanged engine patch. Native sparse import BytesRead cap, exact high-offset reads and one-under input/full result control.
