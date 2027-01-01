@@ -1,0 +1,79 @@
+=== RUN   TestRecordLockActualPostChurn5159
+=== RUN   TestRecordLockActualPostChurn5159/stable-after-churn
+    reference_test.go:130: profile=stable-after-churn rep=0 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10470264 elapsed=69.903359ms process_cpu_us=83930 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=0 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10401664 elapsed=61.66244ms process_cpu_us=65993 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=1 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10449544 elapsed=59.550528ms process_cpu_us=75001 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=1 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10315968 elapsed=65.679458ms process_cpu_us=84479 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=2 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10249032 elapsed=1.731411186s process_cpu_us=2745327 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=2 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10336592 elapsed=43.851694ms process_cpu_us=51694 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=3 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10443280 elapsed=46.405181ms process_cpu_us=54874 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=3 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10324024 elapsed=66.627877ms process_cpu_us=82282 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=4 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10380840 elapsed=88.385528ms process_cpu_us=114264 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=4 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10467456 elapsed=79.04238ms process_cpu_us=90651 exact=true
+=== RUN   TestRecordLockActualPostChurn5159/dynamic-after-churn
+    reference_test.go:130: profile=dynamic-after-churn rep=0 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10261920 elapsed=39.533518ms process_cpu_us=50160 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=0 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10348344 elapsed=70.233783ms process_cpu_us=81948 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=1 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10455944 elapsed=72.968588ms process_cpu_us=85302 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=1 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10394200 elapsed=119.303103ms process_cpu_us=139036 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=2 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10385504 elapsed=46.881055ms process_cpu_us=59813 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=2 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10389952 elapsed=51.53705ms process_cpu_us=60432 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=3 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10529904 elapsed=66.429792ms process_cpu_us=79023 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=3 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10188392 elapsed=60.072473ms process_cpu_us=74736 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=4 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10271136 elapsed=63.430346ms process_cpu_us=80553 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=4 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10276184 elapsed=967.58729ms process_cpu_us=1332614 exact=true
+=== RUN   TestRecordLockActualPostChurn5159/dynamic-interleaved-churn
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=0 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10316448 elapsed=66.436017ms process_cpu_us=85974 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=0 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10409048 elapsed=111.311663ms process_cpu_us=141090 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=1 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10557824 elapsed=115.359176ms process_cpu_us=141851 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=1 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10383512 elapsed=133.967337ms process_cpu_us=181653 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=2 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10389880 elapsed=106.02978ms process_cpu_us=152865 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=2 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10697992 elapsed=57.562525ms process_cpu_us=73938 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=3 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10541592 elapsed=97.318136ms process_cpu_us=114881 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=3 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10472840 elapsed=101.575462ms process_cpu_us=125952 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=4 arm=0 actual_commits=256 idle_after_churn=20002 alloc=10390232 elapsed=83.909757ms process_cpu_us=105567 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=4 arm=1 actual_commits=256 idle_after_churn=1024 alloc=10515696 elapsed=101.573518ms process_cpu_us=120031 exact=true
+--- PASS: TestRecordLockActualPostChurn5159 (7.34s)
+    --- PASS: TestRecordLockActualPostChurn5159/stable-after-churn (2.96s)
+    --- PASS: TestRecordLockActualPostChurn5159/dynamic-after-churn (2.62s)
+    --- PASS: TestRecordLockActualPostChurn5159/dynamic-interleaved-churn (1.76s)
+PASS
+ok  	command-line-arguments	7.374s
+=== RUN   TestRecordLockActualPostChurn5159
+=== RUN   TestRecordLockActualPostChurn5159/stable-after-churn
+    reference_test.go:130: profile=stable-after-churn rep=0 arm=0 actual_commits=256 idle_after_churn=20002 alloc=15431216 elapsed=1.839689419s process_cpu_us=2590155 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=0 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15600544 elapsed=280.954407ms process_cpu_us=349158 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=1 arm=1 actual_commits=256 idle_after_churn=1024 alloc=14848952 elapsed=300.541022ms process_cpu_us=348244 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=1 arm=0 actual_commits=256 idle_after_churn=20002 alloc=14321424 elapsed=350.327923ms process_cpu_us=376634 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=2 arm=0 actual_commits=256 idle_after_churn=20002 alloc=15259888 elapsed=324.561698ms process_cpu_us=359204 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=2 arm=1 actual_commits=256 idle_after_churn=1024 alloc=14455904 elapsed=284.651172ms process_cpu_us=316821 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=3 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15289744 elapsed=313.007309ms process_cpu_us=352024 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=3 arm=0 actual_commits=256 idle_after_churn=20002 alloc=15027552 elapsed=240.730914ms process_cpu_us=258402 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=4 arm=0 actual_commits=256 idle_after_churn=20002 alloc=15176032 elapsed=292.183894ms process_cpu_us=319446 exact=true
+    reference_test.go:130: profile=stable-after-churn rep=4 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15204456 elapsed=2.777277426s process_cpu_us=3522179 exact=true
+=== RUN   TestRecordLockActualPostChurn5159/dynamic-after-churn
+    reference_test.go:130: profile=dynamic-after-churn rep=0 arm=0 actual_commits=256 idle_after_churn=20002 alloc=15243280 elapsed=179.201792ms process_cpu_us=202034 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=0 arm=1 actual_commits=256 idle_after_churn=1024 alloc=14241944 elapsed=486.456328ms process_cpu_us=529587 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=1 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15561472 elapsed=403.523097ms process_cpu_us=456051 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=1 arm=0 actual_commits=256 idle_after_churn=20002 alloc=14935080 elapsed=291.438282ms process_cpu_us=325008 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=2 arm=0 actual_commits=256 idle_after_churn=20002 alloc=14091768 elapsed=1.37009043s process_cpu_us=1593326 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=2 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15113576 elapsed=329.225249ms process_cpu_us=363612 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=3 arm=1 actual_commits=256 idle_after_churn=1024 alloc=14807120 elapsed=1.494825444s process_cpu_us=1728795 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=3 arm=0 actual_commits=256 idle_after_churn=20002 alloc=14925608 elapsed=337.771976ms process_cpu_us=363633 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=4 arm=0 actual_commits=256 idle_after_churn=20002 alloc=16031144 elapsed=285.252753ms process_cpu_us=329282 exact=true
+    reference_test.go:130: profile=dynamic-after-churn rep=4 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15522616 elapsed=241.32566ms process_cpu_us=283767 exact=true
+=== RUN   TestRecordLockActualPostChurn5159/dynamic-interleaved-churn
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=0 arm=0 actual_commits=256 idle_after_churn=20002 alloc=14840784 elapsed=261.992377ms process_cpu_us=277861 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=0 arm=1 actual_commits=256 idle_after_churn=1024 alloc=16239368 elapsed=290.647916ms process_cpu_us=315643 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=1 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15904056 elapsed=162.855839ms process_cpu_us=188540 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=1 arm=0 actual_commits=256 idle_after_churn=20002 alloc=15102408 elapsed=153.39864ms process_cpu_us=170660 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=2 arm=0 actual_commits=256 idle_after_churn=20002 alloc=15117472 elapsed=289.419817ms process_cpu_us=313320 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=2 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15188648 elapsed=346.337532ms process_cpu_us=399545 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=3 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15570464 elapsed=465.476916ms process_cpu_us=507129 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=3 arm=0 actual_commits=256 idle_after_churn=20002 alloc=14839280 elapsed=459.604681ms process_cpu_us=490052 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=4 arm=0 actual_commits=256 idle_after_churn=20002 alloc=14963400 elapsed=475.963093ms process_cpu_us=521301 exact=true
+    reference_test.go:130: profile=dynamic-interleaved-churn rep=4 arm=1 actual_commits=256 idle_after_churn=1024 alloc=15563256 elapsed=400.585192ms process_cpu_us=448723 exact=true
+--- PASS: TestRecordLockActualPostChurn5159 (32.23s)
+    --- PASS: TestRecordLockActualPostChurn5159/stable-after-churn (11.99s)
+    --- PASS: TestRecordLockActualPostChurn5159/dynamic-after-churn (9.67s)
+    --- PASS: TestRecordLockActualPostChurn5159/dynamic-interleaved-churn (10.55s)
+PASS
