@@ -1,0 +1,39 @@
+=== RUN   TestNativeNestedProjectionEconomics5130
+    reference_test.go:344: phase=0 vertical=false full_rows=3534 logical=4207184 alloc=23804960 elapsed=57.479087ms
+    reference_test.go:383: phase=0 vertical=false span=[0 3534] selected_rows=3534 logical=4207184 alloc=24579136 elapsed=39.431346ms
+    reference_test.go:383: phase=0 vertical=false span=[1178 1194] selected_rows=16 logical=5896 alloc=24232 elapsed=429.175µs
+    reference_test.go:383: phase=0 vertical=false span=[3529 3534] selected_rows=5 logical=24388 alloc=160880 elapsed=2.722643ms
+    reference_test.go:413: phase=0 vertical=false store_logical=4384751 store_allocated=4460544
+    reference_test.go:344: phase=0 vertical=true full_rows=3534 logical=4222408 alloc=18816720 elapsed=54.434699ms
+    reference_test.go:383: phase=0 vertical=true span=[0 3534] selected_rows=3534 logical=1504517 alloc=12635312 elapsed=16.749451ms
+    reference_test.go:383: phase=0 vertical=true span=[1178 1194] selected_rows=16 logical=5818 alloc=15352 elapsed=269.97µs
+    reference_test.go:383: phase=0 vertical=true span=[3529 3534] selected_rows=5 logical=2278 alloc=85536 elapsed=160.017µs
+    reference_test.go:413: phase=0 vertical=true store_logical=4512731 store_allocated=4587520
+    reference_test.go:344: phase=1 vertical=false full_rows=3534 logical=4207184 alloc=23804832 elapsed=1.022692196s
+    reference_test.go:383: phase=1 vertical=false span=[0 3534] selected_rows=3534 logical=4207184 alloc=24578832 elapsed=137.790474ms
+    reference_test.go:383: phase=1 vertical=false span=[1178 1194] selected_rows=16 logical=5896 alloc=23928 elapsed=98.727µs
+    reference_test.go:383: phase=1 vertical=false span=[3529 3534] selected_rows=5 logical=24388 alloc=160880 elapsed=305.953µs
+    reference_test.go:413: phase=1 vertical=false store_logical=4476407 store_allocated=4554752
+    reference_test.go:344: phase=1 vertical=true full_rows=3534 logical=4222408 alloc=18816720 elapsed=74.934232ms
+    reference_test.go:383: phase=1 vertical=true span=[0 3534] selected_rows=3534 logical=1504517 alloc=12635024 elapsed=22.99476ms
+    reference_test.go:383: phase=1 vertical=true span=[1178 1194] selected_rows=16 logical=5818 alloc=15352 elapsed=94.57µs
+    reference_test.go:383: phase=1 vertical=true span=[3529 3534] selected_rows=5 logical=2278 alloc=85232 elapsed=365.532µs
+    reference_test.go:413: phase=1 vertical=true store_logical=4604048 store_allocated=4681728
+    reference_test.go:344: phase=2 vertical=false full_rows=3534 logical=4207184 alloc=23804992 elapsed=59.515503ms
+    reference_test.go:383: phase=2 vertical=false span=[0 3534] selected_rows=3534 logical=4207184 alloc=24578848 elapsed=45.459985ms
+    reference_test.go:383: phase=2 vertical=false span=[1178 1194] selected_rows=16 logical=5896 alloc=23928 elapsed=164.593µs
+    reference_test.go:383: phase=2 vertical=false span=[3529 3534] selected_rows=5 logical=24388 alloc=160880 elapsed=319.583µs
+    reference_test.go:413: phase=2 vertical=false store_logical=8622331 store_allocated=8716288
+    reference_test.go:344: phase=2 vertical=true full_rows=3534 logical=4222408 alloc=18816720 elapsed=41.987741ms
+    reference_test.go:383: phase=2 vertical=true span=[0 3534] selected_rows=3534 logical=1504517 alloc=12635312 elapsed=21.282883ms
+    reference_test.go:383: phase=2 vertical=true span=[1178 1194] selected_rows=16 logical=5818 alloc=15048 elapsed=97.495µs
+    reference_test.go:383: phase=2 vertical=true span=[3529 3534] selected_rows=5 logical=2278 alloc=85232 elapsed=198.915µs
+    reference_test.go:413: phase=2 vertical=true store_logical=8402045 store_allocated=8495104
+    reference_test.go:344: phase=3 vertical=false full_rows=3534 logical=4207184 alloc=23804976 elapsed=69.271895ms
+    reference_test.go:344: phase=4 vertical=false full_rows=3534 logical=4207184 alloc=25566024 elapsed=78.118144ms
+    reference_test.go:344: phase=3 vertical=true full_rows=3534 logical=4222408 alloc=18816304 elapsed=35.447283ms
+    reference_test.go:344: phase=4 vertical=true full_rows=3534 logical=4222408 alloc=21610592 elapsed=49.652809ms
+    reference_test.go:435: source_events=21559 original_group_rows=3531 canonical_sha=255a765fc73cca911fc3b623ac89d2e54a5e76b72a050ec5e0ec4cf07be2e021
+--- PASS: TestNativeNestedProjectionEconomics5130 (2.86s)
+PASS
+ok  	command-line-arguments	2.887s
