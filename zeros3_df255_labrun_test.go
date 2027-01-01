@@ -1,0 +1,108 @@
+//go:build df255lab
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type atomicInt = atomic.Int64
+
+const df255Addr, df255URL = "127.0.0.1:39255", "http://127.0.0.1:39255"
+
+func df255Listen() (net.Listener, error) { return net.Listen("tcp", df255Addr) }
+
+func df255Run(t *testing.T, dir, data string, lab df255Lab, link *df255Link, metric string, asks int, say func(any)) {
+	remoteDiskCacheBytes = 0
+	Q := df255Load(t, data+".query", 1000)
+	ctx := context.Background()
+	var local int64
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err == nil && !fi.IsDir() {
+			local += allocatedSize(p)
+		}
+		return nil
+	})
+	say(map[string]any{"step": "store", "local_bytes": local, "gens": lab.Gens})
+	ways := []string{"exact", "codes", "approx", "auto"}
+	for _, gen := range []uint64{lab.Gens[len(lab.Gens)-1], lab.Gens[1]} {
+		truth := map[int][]VectorHit{}
+		for _, how := range ways {
+			for _, warm := range []bool{false, true} {
+				var ms []float64
+				var gets, bytes, most, charged, chargedKB, rounds, measured int64
+				found, of := 0, 0
+				way := map[string]int{}
+				closeRemoteStore(dir)
+				s := must2(OpenStore(dir))
+				m, first := asks, 0
+				if !warm {
+					m = min(asks, df255Env("COLD", 3))
+				}
+				var price []string
+				for i := range m {
+					if !warm && i > 0 {
+						s.Close()
+						closeRemoteStore(dir)
+						s = must2(OpenStore(dir))
+					}
+					link.gets.Store(0)
+					link.bytes.Store(0)
+					link.most.Store(0)
+					q := &VectorQuery{Version: 1, From: RecordsAt{ID: lab.Source, Generation: gen}, Field: "v", Metric: VectorMetric(metric), K: 10, Vectors: df251Asks(Q[i]), Mode: map[string]string{"codes": "complete", "walk": "approx"}[how], Select: []string{"tag"}}
+					if q.Mode == "" {
+						q.Mode = how
+					}
+					vtOnly = map[string]string{"codes": "codes"}[how]
+					if i == 0 || !warm {
+						q.Explain = true
+						for _, w := range must2(s.VectorsQuery(ctx, q)).Stats.Ways {
+							price = append(price, fmt.Sprintf("%s %.0f ms %d/%d KB", w.Way, w.MS, w.Reads.Requests, w.Reads.Remote/1024))
+						}
+						q.Explain = false
+					}
+					began := time.Now()
+					a := must2(s.VectorsQuery(ctx, q))
+					d := float64(time.Since(began).Microseconds()) / 1000
+					if how == "exact" {
+						truth[i] = a.Hits[0]
+					}
+					if warm && i == 0 {
+						first = int(d)
+					}
+					ms = append(ms, d)
+					way[a.Stats.Way]++
+					measured += int64(a.Stats.Measured)
+					gets, bytes, most = gets+link.gets.Load(), bytes+link.bytes.Load(), max(most, link.most.Load())
+					if r := a.Stats.Reads; r != nil {
+						charged, chargedKB, rounds = charged+r.Requests, chargedKB+r.Remote/1024, rounds+r.Rounds
+					}
+					for _, h := range a.Hits[0] {
+						of++
+						found += b2i(h.Distance <= truth[i][len(truth[i])-1].Distance)
+					}
+				}
+				s.Close()
+				slices.Sort(ms)
+				n := int64(m)
+				fmt.Printf("gen %d %-7s warm %-5v p50 %7.1f max %7.1f first %5d | gets %4d kb %6d | charged %4d kb %6d rounds %d par %d | recall %.3f measured %d %v | %v\n", gen, how, warm, ms[len(ms)/2], ms[len(ms)-1], first, gets/n, bytes/n/1024, charged/n, chargedKB/n, rounds/n, most,
+					float64(found)/float64(of), measured/n, way, price[:min(3, len(price))])
+			}
+		}
+	}
+}
+
+func df255First[A, B any](a A, _ B, err error) A {
+	if err != nil {
+		panic(err)
+	}
+	return a
+}
