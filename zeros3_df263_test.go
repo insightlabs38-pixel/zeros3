@@ -463,7 +463,22 @@ func TestDF263Patterns(t *testing.T) {
 				for _, v := range append(vs, es...) {
 					cols = append(cols, fmt.Sprintf("element_id(%s) AS id_%s, %s.w AS w_%s, label(%s) AS l_%s", v, v, v, v, v, v))
 				}
-				text := "SELECT * FROM GRAPH_TABLE (g MATCH " + strings.Join(texts, ", ") + " COLUMNS (" + strings.Join(cols, ", ") + "))"
+				rows, step := 0, ""
+				if len(ps) == 1 {
+					if rows = rnd.IntN(4); rows == 2 || rows == 3 && len(ps[0].elems) == 1 {
+						rows = 0
+					}
+				}
+				switch rows {
+				case 1:
+					step = " ONE ROW PER VERTEX (x)"
+					cols = append(cols, "element_number(x) AS nx, element_id(x) AS ix, x.w AS wx, label(x) AS lx")
+				case 3:
+					step = " ONE ROW PER STEP (x, y, z)"
+					cols = append(cols, "element_number(x) AS nx, element_id(x) AS ix, x.w AS wx, label(x) AS lx, element_number(y) AS ny, element_id(y) AS iy, y.w AS wy, label(y) AS ly",
+						"element_number(z) AS nz, element_id(z) AS iz, z.w AS wz, label(z) AS lz")
+				}
+				text := "SELECT * FROM GRAPH_TABLE (g MATCH " + strings.Join(texts, ", ") + step + " COLUMNS (" + strings.Join(cols, ", ") + "))"
 				var want []string
 				g.match(ps, func(vars map[string]int, paths []gmPath) {
 					var r []any
@@ -482,7 +497,32 @@ func TestDF263Patterns(t *testing.T) {
 						x := &g.edges[vars[e]]
 						r = append(r, x.id, x.w, x.label)
 					}
-					want = append(want, fmt.Sprint(r))
+					if rows == 0 {
+						want = append(want, fmt.Sprint(r))
+						return
+					}
+					vertex := func(i int) []any {
+						x := &g.verts[paths[0].v[i]]
+						var w any
+						if x.w != nil {
+							w = *x.w
+						}
+						return []any{2*i + 1, x.id, w, x.label}
+					}
+					for i := range paths[0].v {
+						y := append(slices.Clone(r), vertex(i)...)
+						if rows == 3 {
+							if i < len(paths[0].e) {
+								e := &g.edges[paths[0].e[i]]
+								y = append(append(y, 2*i+2, e.id, e.w, e.label), vertex(i+1)...)
+							} else if i > 0 {
+								break
+							} else {
+								y = append(y, nil, nil, nil, nil, nil, nil, nil, nil)
+							}
+						}
+						want = append(want, fmt.Sprint(y))
+					}
 				})
 				if len(want) > 20000 {
 					continue
