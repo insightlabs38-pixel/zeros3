@@ -37741,7 +37741,7 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		// Rolled back: no fence, and no automatic seal on the next maintenance.
 		format.JournalSeal, format.JournalFold = "", ""
 		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool {
-			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature)
+			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature || f == recTxnFeature)
 		})
 		if len(format.Features) == 0 {
 			format.Features = nil
@@ -103826,8 +103826,8 @@ func (v *bundleView) loadedSnap(id string) *bundleSnap {
 	return nil
 }
 
-// bundleRoot is one generation of a volume, a file tree or (of archives, DF243) a record collection, whose root is in the
-// view's recs by its commitment.
+// bundleRoot is one generation of a volume, a file tree or a record collection (in an archive, DF243, that one's root is in the
+// view's recs by its commitment).
 type bundleRoot struct {
 	kind   *rootKind
 	id     string
@@ -103835,6 +103835,7 @@ type bundleRoot struct {
 	commit [32]byte
 	vol    *VolumeRoot
 	tree   *FileTreeRoot
+	rec    *RecordsRoot
 }
 
 // bundleView is the content of an open set of bundles. It is immutable once open.
@@ -148453,7 +148454,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
@@ -184570,7 +184571,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
 			return x
 		}
 	}
@@ -201709,11 +201710,11 @@ type volState struct {
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
 
-	published uint64                 // counts generations of trees that got their names
-	captured  map[string][]string    // by a tree's generation: the generations its capture names, none if it is not one
-	expHeld   map[string][]string    // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
-	txns      rootTxns               // transactions that publish roots (section 16zx)
-	recLocks  map[string]*sync.Mutex // per record collection: one batch, fork or deletion at a time (section 16zz4)
+	published uint64                   // counts generations of trees that got their names
+	captured  map[string][]string      // by a tree's generation: the generations its capture names, none if it is not one
+	expHeld   map[string][]string      // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
+	txns      rootTxns                 // transactions that publish roots (section 16zx)
+	recLocks  map[string]chan struct{} // per record collection: one batch, fork or deletion at a time (section 16zz4)
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -201917,7 +201918,7 @@ func (s *Store) volPublishIn(part *rootPart, r *VolumeRoot, commit func()) error
 	}
 	if part != nil {
 		tmp, err := s.stageRoot(r.raw)
-		return part.stage(tmp, err, &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}, commit)
+		return part.stage(tmp, err, &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil, nil}, commit)
 	}
 	return s.publishRoot(volumeKind, r.Volume, r.Gen, r.raw, commit)
 }
@@ -202112,7 +202113,7 @@ func (s *Store) removeRootsIf(k *rootKind, vol string, gens []uint64, all bool, 
 	s.maintTouch()
 	if all {
 		s.ownEvent(k, vol)
-		s.ownGone(map[*rootKind]string{volumeKind: "volume", fileTreeKind: "tree"}[k], vol)
+		s.ownGone(k.name(), vol)
 	}
 	if err != nil {
 		return err
@@ -211721,7 +211722,7 @@ func (s *Store) ftPublishIn(part *rootPart, r *FileTreeRoot, commit func()) erro
 	}
 	if part != nil {
 		tmp, err := s.stageRoot(r.raw)
-		return part.stage(tmp, err, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, commit)
+		return part.stage(tmp, err, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}, commit)
 	}
 	return s.publishRoot(fileTreeKind, r.Tree, r.Gen, r.raw, commit)
 }
@@ -214253,7 +214254,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		}
 	}
 	if t.part != nil {
-		err = t.part.stage(tmp, terr, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, named)
+		err = t.part.stage(tmp, terr, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}, named)
 	} else {
 		err = s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, named)
 	}
@@ -224309,10 +224310,9 @@ func writeComposeError(w http.ResponseWriter, err error) {
 // typedRoot reads one generation's root (gen 0: the head).
 func (s *Store) typedRoot(k *rootKind, id string, gen uint64) (r *bundleRoot, err error) {
 	r = &bundleRoot{kind: k}
-	if k == recordKind { // only its identity: no volume or tree (captures, DF239)
-		x, err := s.RecordsRootAt(id, gen)
-		if err == nil {
-			r.id, r.gen, r.commit = x.ID, x.Gen, x.commit
+	if k == recordKind { // no volume or tree (captures, DF239)
+		if r.rec, err = s.RecordsRootAt(id, gen); err == nil {
+			r.id, r.gen, r.commit = r.rec.ID, r.rec.Gen, r.rec.commit
 		}
 		return r, err
 	}
@@ -224328,16 +224328,19 @@ func (s *Store) typedRoot(k *rootKind, id string, gen uint64) (r *bundleRoot, er
 
 func parseTypedRoot(raw []byte) (*bundleRoot, error) {
 	if v, err := parseVolumeRoot(raw); err == nil {
-		return &bundleRoot{volumeKind, v.Volume, v.Gen, v.commit, v, nil}, nil
+		return &bundleRoot{volumeKind, v.Volume, v.Gen, v.commit, v, nil, nil}, nil
 	}
 	t, err := parseFileTreeRoot(raw)
 	if err != nil {
 		return nil, fmt.Errorf("%w: neither a volume's root nor a file tree's", errVolumeArgument)
 	}
-	return &bundleRoot{fileTreeKind, t.Tree, t.Gen, t.commit, nil, t}, nil
+	return &bundleRoot{fileTreeKind, t.Tree, t.Gen, t.commit, nil, t, nil}, nil
 }
 
 func (r *bundleRoot) raw() []byte {
+	if r.rec != nil {
+		return r.rec.raw
+	}
 	if r.vol != nil {
 		return r.vol.raw
 	}
@@ -224345,6 +224348,9 @@ func (r *bundleRoot) raw() []byte {
 }
 
 func (r *bundleRoot) refs() volRootRefs {
+	if r.rec != nil {
+		return volRootRefs{refs: r.rec.refs(), geo: recGeo}
+	}
 	if r.vol != nil {
 		return volRootRefs{refs: r.vol.refs(), geo: r.vol.geo}
 	}
@@ -224353,6 +224359,9 @@ func (r *bundleRoot) refs() volRootRefs {
 
 // origin is the generation r was made from under another ID.
 func (r *bundleRoot) origin() (id string, gen uint64, commit [32]byte) {
+	if r.rec != nil {
+		return r.rec.OriginID, r.rec.OriginGen, r.rec.Origin
+	}
 	if r.vol != nil {
 		return r.vol.OriginVol, r.vol.OriginGen, r.vol.Origin
 	}
@@ -275496,6 +275505,9 @@ func rootDescends(cfg rootTransferConfig, r, h *bundleRoot) error {
 }
 
 func (r *bundleRoot) parent() (uint64, [32]byte) {
+	if r.rec != nil {
+		return r.rec.ParentGen, r.rec.Parent
+	}
 	if r.vol != nil {
 		return r.vol.ParentGen, r.vol.Parent
 	}
@@ -286407,7 +286419,7 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 
 const (
 	zeros3TransactionPath = "/_zeros3/v1/transaction"
-	transactionVersionAPI = 2 // 1: objects only (DF188)
+	transactionVersionAPI = 3 // 1: objects only (DF188); 2: file trees and volumes (DF204); 3: record collections (DF246)
 	transactionFeature    = "objecttxn"
 	transactionMagic      = "ZJT1"
 
@@ -286902,7 +286914,7 @@ type TransactionRequest struct {
 	Version int                    `json:"transaction_version"`
 	If      []TransactionCondition `json:"if,omitempty"`
 	Do      []TransactionChange    `json:"do,omitempty"`
-	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes (section 16zx)
+	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes, 3: and of record collections (section 16zx)
 	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
 
 	op     *operation
@@ -286922,11 +286934,17 @@ type TransactionCondition struct {
 	Prefix    string `json:"prefix,omitempty"`
 	Snapshot  string `json:"snapshot,omitempty"` // of Prefix: every object below it is the version in this snapshot, and none is missing
 
-	// Version 2: the newest generation of a tree or volume that the transaction does not change.
+	// Version 2: the newest generation of a tree or volume that the transaction does not change. Version 3: or of a record collection.
 	Tree       string `json:"tree,omitempty"`
 	Volume     string `json:"volume,omitempty"`
+	Records    string `json:"records,omitempty"`
 	Generation uint64 `json:"generation,omitempty"`
 	Commitment string `json:"commitment,omitempty"`
+	// Instead of its newest generation, what some of a collection's records are, whatever happens to the others: Check as in a
+	// batch, or that no record with a key in Ranges is another one than at generation Since (its commitment in Commitment).
+	Check  []RecordOp     `json:"check,omitempty"`
+	Since  uint64         `json:"since,omitempty"`
+	Ranges []RecordsRange `json:"ranges,omitempty"`
 }
 
 // TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
@@ -287026,7 +287044,7 @@ func (q *TransactionRequest) check() error {
 	}
 	for i := range q.If {
 		c := &q.If[i]
-		if c.Tree+c.Volume != "" {
+		if c.typed() {
 			continue
 		}
 		facts := 0
@@ -287239,7 +287257,7 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 			}
 			continue
 		}
-		if c.Tree+c.Volume != "" {
+		if c.typed() {
 			continue // rootTxn.reserve asks them
 		}
 		if c.Empty != "" {
@@ -287873,8 +287891,8 @@ func (srv *Server) handleTransaction(w http.ResponseWriter, r *http.Request, che
 	}
 	var req TransactionRequest
 	err := volJSON(body, &req) // an unknown field could be a condition
-	if err == nil && (req.Version < 1 || req.Version > transactionVersionAPI || req.Version < 2 && req.typed()) {
-		err = txnErr("transaction_version must be 1 or, with roots, %d", transactionVersionAPI)
+	if err == nil && (req.Version < 1 || req.Version > transactionVersionAPI || req.Version < req.needs()) {
+		err = txnErr("transaction_version must be 1, with trees and volumes at least 2, with record collections 3")
 	}
 	if err == nil {
 		if o := ownScope(r); o != nil {
@@ -287962,6 +287980,8 @@ func writeTransactionError(w http.ResponseWriter, err error) {
 		writeSyncError(w, http.StatusConflict, operationErrorCode(err), err.Error())
 	case operationErrorCode(err) != "":
 		writeSyncError(w, http.StatusBadRequest, operationErrorCode(err), err.Error())
+	case slices.ContainsFunc([]error{errRecords, errNoSuchRecords, errRecordsRoot, errRecordsNode, errRecordsConflict, errRecordsCheck}, func(e error) bool { return errors.Is(err, e) }):
+		writeRecordsError(w, err)
 	default:
 		writeTreeError(w, err)
 	}
@@ -287973,11 +287993,11 @@ func postTransaction(cfg syncClientConfig, req *TransactionRequest, id string) (
 	if err != nil {
 		return res, err
 	}
-	if req.Version = 1; req.typed() {
-		req.Version = 2
-	}
+	req.Version = req.needs()
 	if d.Transaction < 1 {
 		return res, errors.New("the server does not change several objects in one transaction")
+	} else if d.Transaction == 2 && req.Version == 3 {
+		return res, errors.New("the server publishes no generations of record collections in transactions")
 	} else if d.Transaction < req.Version {
 		return res, errors.New("the server publishes no generations of trees and volumes in transactions")
 	}
@@ -288005,10 +288025,32 @@ func postTransaction(cfg syncClientConfig, req *TransactionRequest, id string) (
 	}
 }
 
+// transactOffline carries out a request on a store that no server has.
+func transactOffline(dir, id string, req *TransactionRequest) (res TransactionResult, err error) {
+	if id != "" {
+		return res, txnErr("an operation ID belongs to a request to a server")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil {
+		return res, err
+	}
+	lock, err := acquireStoreLock(dir, true)
+	if err != nil {
+		return res, err
+	}
+	defer lock.release()
+	s, err := OpenStore(dir)
+	if err != nil {
+		return res, err
+	}
+	res, err = s.Transact(context.Background(), *req)
+	return res, cmp.Or(err, s.Close())
+}
+
 func transactionCommand(args []string, name, usage string, more func(*flag.FlagSet) func() (*TransactionRequest, error)) {
 	f := flag.NewFlagSet(name, flag.ExitOnError)
 	endpoint, accessKey, secretKey, region := snapshotClientFlags(f)
 	id := f.String("operation-id", "", operationIDUsage)
+	dir := f.String("store", "", "work on this offline store instead of a server; without an operation ID, since nothing is lost between them")
 	dry := f.Bool("dry-run", false, "check the conditions and count what would change")
 	request := more(f)
 	f.Usage = func() {
@@ -288025,6 +288067,10 @@ func transactionCommand(args []string, name, usage string, more func(*flag.FlagS
 	var res TransactionResult
 	if err == nil {
 		req.DryRun = req.DryRun || *dry
+	}
+	if err == nil && *dir != "" {
+		res, err = transactOffline(*dir, *id, req)
+	} else if err == nil {
 		cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
 		res, err = postTransaction(cfg, req, *id)
 	}
@@ -305818,6 +305864,25 @@ func hostBootID() []byte {
 // If the append fails and may yet have reached the disk, or a staged file cannot get its name, nobody knows the outcome until
 // the next open. The journal then refuses changes, as after any such failure, and so do the participants; nothing is collected.
 //
+// Record collections (section 16zz4) take part since DF246: a root names records, with a batch of its own (batch), or from as above,
+// or both, the batch then over what from gives. expect may be left out with a batch alone: the head is whichever it is once the
+// collection's lock is held, and the number is in the answer.
+//   - Writer. The collection's lock (recLock) is taken in step 1, in the same order as the other writers, and held to the end, so
+//     batches, imports, retention and deletion of this collection wait; its readers do not. vols.mu guards names, not writers.
+//   - Meaning. A batch is read and its conditions are decided on the head that the lock holds still; that is the state the
+//     generation follows, so there is nothing in between. One generation always follows, also where no record changed.
+//   - Conditions (if) on a collection that does not change: its newest generation, or only what is asked of some of its records: keys
+//     (check), or key ranges in which nothing changed after a generation that the client read (since, ranges). These let
+//     other batches of the collection go on. They are looked at twice: before the queue, so that a request that cannot succeed stores
+//     nothing and the nodes are in memory, and in the queue, with the head reserved, only if the head is another one by then.
+//     With the ranges that a client scanned as conditions, what it wrote is as if it had read and written in one moment. Without
+//     them it is a snapshot read and a blind write, and the client has to know that two such can each miss the other.
+//   - Recovery is that of step 5. The intent holds the root's bytes, and a row of kind 3 in the journal its commitment. Builds that do not know
+//     the kind refuse the store by the feature "recordstxn", which journal unseal takes away with the rows.
+//
+// Code of this program that makes a collection's next generation by itself (a typed batch, an index, a merge) sets next instead of batch:
+// it gets the head, what the roots before it became, and the sink, and returns what the generation holds.
+//
 // Why not otherwise. A capture (16zj) records an instant of roots that are published already, each at its own time; its record is
 // one more root, for readers that look there first. Iceberg's catalogs do the same with one conditional swap, and readers of
 // the plain names see every intermediate state. Rows for every generation in the journal would give one log for all, and every
@@ -305826,12 +305891,15 @@ func hostBootID() []byte {
 
 const (
 	rootTxnFeature = "roottxn"
+	recTxnFeature  = "recordstxn" // the journal may have rows of record collections (DF246)
 	rootTxnMagic   = "ZRP1"
 	rootTxnPrefix  = "roots-"
 	rootTxnExt     = ".zrp"
-	rootTxnMax     = 32 // participants
-	rootTxnFacts   = 64 // conditions on trees and volumes
-	rootTxnStagers = 4  // participants of one transaction that are stored at the same time
+	rootTxnMax     = 32   // participants
+	rootTxnFacts   = 64   // conditions on trees and volumes
+	rootTxnStagers = 4    // participants of one transaction that are stored at the same time
+	rootTxnChecks  = 4096 // keys of record collections in the conditions of one transaction
+	rootTxnRanges  = 256  // and key ranges
 
 	hookRootTxnStaged    = "root-txn-staged"    // the intent is durable
 	hookRootTxnDecided   = "root-txn-decided"   // the frame is, nothing has its name
@@ -305854,7 +305922,7 @@ type rootTxns struct {
 
 // rootTxnRow is the journal's row of a published root.
 type rootTxnRow struct {
-	kind   byte // 1 a volume, 2 a file tree
+	kind   byte // 1 a volume, 2 a file tree, 3 a record collection
 	id     [16]byte
 	gen    uint64
 	commit [32]byte
@@ -305867,7 +305935,7 @@ func (r *rootTxnRow) read(b *binaryManifestReader) {
 	copy(r.id[:], b.take(16))
 	r.gen = b.uvarint(math.MaxUint64)
 	copy(r.commit[:], b.take(32))
-	if b.err == nil && (r.kind < 1 || r.kind > 2 || r.gen == 0) {
+	if b.err == nil && (r.kind < 1 || r.kind > 3 || r.gen == 0) {
 		b.err = errors.New("impossible root")
 	}
 }
@@ -305880,7 +305948,7 @@ func (r *rootTxnRow) append(b []byte) []byte {
 func rootTxnKey(k *rootKind, id string) string { return k.dir + "/" + id }
 
 func (r *bundleRoot) txnRow() rootTxnRow {
-	return rootTxnRow{map[*rootKind]byte{volumeKind: 1, fileTreeKind: 2}[r.kind], volUUIDBytes(r.id), r.gen, r.commit}
+	return rootTxnRow{map[*rootKind]byte{volumeKind: 1, fileTreeKind: 2, recordKind: 3}[r.kind], volUUIDBytes(r.id), r.gen, r.commit}
 }
 
 // await returns once no transaction has the root reserved, with an error if its state is in doubt. Held: v.mu, which it
@@ -305912,10 +305980,11 @@ func (s *Store) readRootFile(k *rootKind, id string, gen uint64) ([]byte, error)
 
 // ---- requests --------------------------------------------------------------------------
 
-// TransactionRoot is the next generation of one file tree or volume. Exactly one of Tree and Volume is set.
+// TransactionRoot is the next generation of one file tree, volume or record collection. Exactly one of Tree, Volume and Records is set.
 type TransactionRoot struct {
 	Tree       string `json:"tree,omitempty"`
 	Volume     string `json:"volume,omitempty"`
+	Records    string `json:"records,omitempty"`    // version 3
 	Create     bool   `json:"create,omitempty"`     // there is none of this ID, which the client made
 	Expect     uint64 `json:"expect,omitempty"`     // the head; needed unless Create
 	Commitment string `json:"commitment,omitempty"` // of that generation: refuse any other
@@ -305926,13 +305995,18 @@ type TransactionRoot struct {
 	Do    []FileTreeOp       `json:"do,omitempty"`    // tree: what a batch has
 	Write []TransactionWrite `json:"write,omitempty"` // volume
 	Size  int64              `json:"size,omitempty"`  // volume: its size from now on
-	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit
+	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit; records: a string
+	Batch []RecordOp         `json:"batch,omitempty"` // records: puts, deletes and checks, over the head or what From gives
 
 	// Table (section 16zz2) is a change of the table that the tree is, instead of the rest. Expect may be left out.
 	Table *TableChange `json:"table,omitempty"`
 
 	// last gives Do of one root once the others are staged: what a record of them says.
 	last func(made []TransactionRooted) ([]FileTreeOp, error)
+	// next gives a collection's next generation instead of From and Batch, once the others without last or next are staged, and those
+	// with it that come before it in the request. head is the head (of a new collection: nil), held, and made the roots
+	// so far (TransactionRooted.reader). What the generation names is in the store or given to sink; its identity is set by the caller.
+	next func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error)
 }
 
 // TransactionFrom names a generation of the same kind whose content the new one has.
@@ -305959,13 +306033,33 @@ type TransactionWrite struct {
 type TransactionRooted struct {
 	Tree       string `json:"tree,omitempty"`
 	Volume     string `json:"volume,omitempty"`
+	Records    string `json:"records,omitempty"`
 	Generation uint64 `json:"generation"`
 	Commitment string `json:"commitment"`
+	// Batch counts what the batch of a collection did.
+	Batch *RecordsChanged `json:"batch,omitempty"`
 
 	root *bundleRoot
 }
 
+// RecordsChanged counts records as RecordBatchResult does.
+type RecordsChanged struct {
+	Put       int `json:"put"`
+	New       int `json:"new"`
+	Unchanged int `json:"unchanged"`
+	Deleted   int `json:"deleted"`
+	Absent    int `json:"absent"`
+}
+
+// reader reads a collection's generation that has no name yet. The transaction that makes it must be under way; Close does nothing.
+func (r *TransactionRooted) reader(s *Store) *RecordsReader {
+	return &RecordsReader{s: s, root: r.root.rec, view: ftView{s: s, kind: recMap, tree: r.root.rec.tree}, closed: true}
+}
+
 func (r *TransactionRoot) root() (*rootKind, string) {
+	if r.Records != "" {
+		return recordKind, r.Records
+	}
 	if r.Volume != "" {
 		return volumeKind, r.Volume
 	}
@@ -305973,12 +306067,29 @@ func (r *TransactionRoot) root() (*rootKind, string) {
 }
 
 func (c *TransactionCondition) root() (*rootKind, string) {
-	return (&TransactionRoot{Tree: c.Tree, Volume: c.Volume}).root()
+	return (&TransactionRoot{Tree: c.Tree, Volume: c.Volume, Records: c.Records}).root()
 }
 
-// typed reports whether the request concerns trees or volumes.
-func (q *TransactionRequest) typed() bool {
-	return len(q.Roots) > 0 || slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.Tree+c.Volume != "" })
+func (c *TransactionCondition) typed() bool { return c.Tree+c.Volume+c.Records != "" }
+
+// keyed reports whether the condition is about some records of a collection, and not about its head.
+func (c *TransactionCondition) keyed() bool {
+	return len(c.Check) > 0 || len(c.Ranges) > 0 || c.Since != 0
+}
+
+// typed reports whether the request concerns trees, volumes or record collections.
+func (q *TransactionRequest) typed() bool { return q.needs() > 1 }
+
+// needs is the least version that has what the request says.
+func (q *TransactionRequest) needs() int {
+	if slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.Records != "" || c.keyed() }) ||
+		slices.ContainsFunc(q.Roots, func(r TransactionRoot) bool { return r.Records != "" || r.Batch != nil }) {
+		return 3
+	}
+	if len(q.Roots) > 0 || slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.typed() }) {
+		return 2
+	}
+	return 1
 }
 
 func rootCommitment(x string) bool {
@@ -305987,24 +306098,38 @@ func rootCommitment(x string) bool {
 }
 
 func (q *TransactionRequest) checkRoots() error {
-	facts := 0
+	facts, checks, ranges := 0, 0, 0
 	for i := range q.If {
 		c := &q.If[i]
-		if c.Tree+c.Volume == "" {
-			if c.Generation != 0 || c.Commitment != "" {
-				return txnErr("condition %d: a generation belongs to a tree or volume", i)
+		if !c.typed() {
+			if c.Generation != 0 || c.Commitment != "" || c.keyed() {
+				return txnErr("condition %d: a generation belongs to a tree, volume or record collection, and checks to the last", i)
 			}
 			continue
 		}
 		_, id := c.root()
-		if c.Tree != "" && c.Volume != "" || c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || !validSnapshotUUID(id) ||
+		if c.Records != "" && c.keyed() {
+			if c.Tree+c.Volume+c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || c.Generation != 0 || !validSnapshotUUID(id) ||
+				(c.Since != 0) != (len(c.Ranges) > 0) || c.Since == 0 && c.Commitment != "" || !rootCommitment(c.Commitment) {
+				return txnErr("condition %d on records has checks, or ranges with the generation (since) after which nothing changed in them", i)
+			}
+			if err := recChecks(c.Check, c.Ranges); err != nil {
+				return fmt.Errorf("condition %d: %w", i, err)
+			}
+			facts, checks, ranges = facts+1, checks+len(c.Check), ranges+len(c.Ranges)
+			continue
+		}
+		if c.keyed() || c.Records != "" && c.Tree+c.Volume != "" || c.Tree != "" && c.Volume != "" || c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || !validSnapshotUUID(id) ||
 			c.Generation == 0 || !rootCommitment(c.Commitment) {
-			return txnErr("condition %d needs the UUID of a tree or a volume and its generation", i)
+			return txnErr("condition %d needs the UUID of a tree, a volume or a record collection and its generation", i)
 		}
 		facts++
 	}
 	if len(q.Roots) > rootTxnMax || facts > rootTxnFacts {
 		return txnErr("more than %d trees and volumes, or %d conditions on some", rootTxnMax, rootTxnFacts)
+	}
+	if checks > rootTxnChecks || ranges > rootTxnRanges {
+		return txnErr("conditions on more than %d keys or %d key ranges", rootTxnChecks, rootTxnRanges)
 	}
 	seen := map[string]bool{}
 	for i := range q.Roots {
@@ -306014,13 +306139,17 @@ func (q *TransactionRequest) checkRoots() error {
 			return txnErr("root %d: "+format, append([]any{i}, a...)...)
 		}
 		switch {
-		case r.Tree != "" && r.Volume != "" || !validSnapshotUUID(id) || isOwnerID(id):
-			return bad("needs the UUID of a tree or of a volume")
+		case b2i(r.Tree != "")+b2i(r.Volume != "")+b2i(r.Records != "") != 1 || !validSnapshotUUID(id) || isOwnerID(id):
+			return bad("needs the UUID of a tree, of a volume or of a record collection")
 		case seen[rootTxnKey(k, id)]:
 			return bad("%s %s is there twice", k.name(), id)
 		case r.Table != nil:
 			return bad("a table changes in a transaction, not here")
-		case r.Create == (r.Expect != 0) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
+		case k == recordKind && r.Expect == 0 && !r.Create && (r.From != nil || r.Commitment != ""):
+			return bad("from and commitment need the generation that is followed (expect)")
+		case k == recordKind && (r.Do != nil || r.Write != nil || r.Size != 0 || r.Merge != nil), k != recordKind && (r.Batch != nil || r.next != nil):
+			return bad("a record collection has a batch, and nothing else has one")
+		case r.Create == (r.Expect != 0) && (k != recordKind || r.Create) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
 			return bad("needs the generation it follows (expect), or create")
 		case k == volumeKind && r.Do != nil || k == fileTreeKind && (r.Write != nil || r.Size != 0 || r.Note != nil):
 			return bad("a tree has operations (do), a volume ranges to write, a size and a note")
@@ -306034,6 +306163,16 @@ func (q *TransactionRequest) checkRoots() error {
 			return bad("%v", treeMergeCheck(r.Merge.Base, r.Merge.Prefer, r.Merge.Resolve))
 		case r.Size < 0 || k == volumeKind && r.Create && r.From == nil && r.Size == 0:
 			return bad("a new volume needs its size")
+		}
+		if k == recordKind {
+			if _, err := recNote(r.Note); err != nil {
+				return bad("%v", err)
+			}
+			if len(r.Batch) > 0 {
+				if err := (&RecordBatch{Ops: r.Batch}).check(); err != nil {
+					return fmt.Errorf("root %d: %w", i, err)
+				}
+			}
 		}
 		seen[rootTxnKey(k, id)] = true
 		for j := range r.Do {
@@ -306129,6 +306268,11 @@ type rootPart struct {
 	saved   *ftSaved
 	touched [][2]uint64 // (directory, inode) of every name an operation concerns, with names in names
 	names   []string
+	// recs is a collection's head, held (nil: a new one), rsrc the generation that it is made from, unlock ends its writer.
+	recs, rsrc *RecordsReader
+	unlock     func()
+	changed    *RecordsChanged
+
 	resumed bool            // the session goes on from the new generation
 	doubt   error           // of the transaction, when it ends
 	rd      *FileTreeReader // its reader, of a tree
@@ -306181,14 +306325,16 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			} else {
 				p.mount, p.tree, p.saved = m, m.w, m.w.save()
 				r := p.tree.Head()
-				p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+				p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}
 				if q.From != nil {
 					return fmt.Errorf("%w: tree %s is mounted for writing; it takes operations, not the content of another generation", errVolumeBusy, p.id)
 				}
 			}
 		}
 	}
-	if p.kind == fileTreeKind && p.mount != nil {
+	if p.kind == recordKind {
+		err = p.openRecords(ctx)
+	} else if p.kind == fileTreeKind && p.mount != nil {
 		// the mount's writer
 	} else if p.kind == fileTreeKind {
 		p.tree, err = composeWriter(ctx, func() bool { return s.treeMounted(p.id) }, func() (*FileTree, error) {
@@ -306199,7 +306345,7 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 		})
 		if err == nil && !q.Create {
 			r := p.tree.Head()
-			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}
 		}
 	} else {
 		if !q.Create {
@@ -306208,7 +306354,7 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 					d.mu.RLock()
 					h := d.head
 					d.mu.RUnlock()
-					p.sess, p.vol, p.head = d, d.w, &bundleRoot{volumeKind, h.Volume, h.Gen, h.commit, h, nil}
+					p.sess, p.vol, p.head = d, d.w, &bundleRoot{volumeKind, h.Volume, h.Gen, h.commit, h, nil, nil}
 				} else if !errors.Is(err, errVolumeClosed) {
 					return err
 				}
@@ -306242,18 +306388,18 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			})
 			if err == nil && !q.Create {
 				r := p.vol.Head()
-				p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
+				p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil, nil}
 			}
 		}
 	}
 	if err != nil || p.head == nil {
 		return err
 	}
-	if p.head.gen != q.Expect { // the open completed a checkpoint that a crash had cut off
-		return fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, p.head.gen, q.Expect)
+	if p.head.gen != q.Expect && (p.kind != recordKind || q.Expect != 0) { // the open completed a checkpoint that a crash had cut off
+		return fmt.Errorf("%w: head is %d, expected %d", p.stale(), p.head.gen, q.Expect)
 	}
 	if err := composeCommitment(q.Commitment, p.head.commit); err != nil {
-		return fmt.Errorf("%w: generation %d: %v", errVolumeConflict, p.head.gen, err)
+		return fmt.Errorf("%w: generation %d: %v", p.stale(), p.head.gen, err)
 	}
 	if p.src != nil && p.vol != nil {
 		if p.src.vol.geo != p.head.vol.geo {
@@ -306267,6 +306413,87 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 		}
 	}
 	return nil
+}
+
+// stale is what a head that is not the expected one is refused with.
+func (p *rootPart) stale() error {
+	if p.kind == recordKind {
+		return errRecordsConflict
+	}
+	return errVolumeConflict
+}
+
+// openRecords takes the collection's lock, which keeps every other batch, import, retention and deletion away, and its head.
+func (p *rootPart) openRecords(ctx context.Context) (err error) {
+	if p.unlock, err = p.s.recLockFor(ctx, p.id); err != nil {
+		return err
+	}
+	rd, err := p.s.RecordsOpen(p.id, 0)
+	switch {
+	case p.q.Create && err == nil:
+		rd.Close()
+		return fmt.Errorf("%w: collection %s exists", errRecordsConflict, p.id)
+	case p.q.Create && errors.Is(err, errNoSuchRecords):
+		return nil
+	case err != nil:
+		return err
+	}
+	p.recs, p.head = rd, &bundleRoot{recordKind, p.id, rd.root.Gen, rd.root.commit, nil, nil, rd.root}
+	return nil
+}
+
+// fillRecords stores the next generation of a collection.
+func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) error {
+	s, q := p.s, p.q
+	note, err := recNote(q.Note)
+	if err != nil {
+		return err
+	}
+	var size int64
+	for i := range q.Batch {
+		size += int64(len(q.Batch[i].Value))
+	}
+	st := VolumeCommitStats{}
+	k := s.newVolSink(size, &st)
+	defer k.abort()
+	head := &RecordsRoot{ID: p.id}
+	if p.recs != nil {
+		head = p.recs.root
+	}
+	next := head.succeed(note)
+	if q.next != nil {
+		x, err := q.next(p.recs, made, k)
+		if err != nil {
+			return err
+		}
+		next = x.as(next)
+		next.Note = cmp.Or(note, x.Note)
+		next.OriginID, next.OriginGen, next.Origin = x.OriginID, x.OriginGen, x.Origin
+	} else if p.rsrc != nil {
+		next = p.rsrc.root.as(next)
+		if p.src.id != p.id { // not an older state of its own
+			next.OriginID, next.OriginGen, next.Origin = p.src.id, p.src.gen, p.src.commit
+		}
+	}
+	if len(q.Batch) > 0 {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		x, err := s.recPlan(next.tree, q.Batch)
+		if err != nil {
+			return err
+		}
+		if err := x.apply(s, k, next); err != nil {
+			return err
+		}
+		p.changed = &x.RecordsChanged
+	}
+	if err := k.flush(); err != nil {
+		return err
+	}
+	next.seal()
+	tmp, err := s.stageRoot(next.raw)
+	return p.stage(tmp, err, &bundleRoot{recordKind, next.ID, next.Gen, next.commit, nil, nil, next}, nil)
 }
 
 // treeTxnMount returns the writable mount of a tree, if any.
@@ -306443,21 +306670,27 @@ func (p *rootPart) resume() {
 // source holds the generation that the new one is made from.
 func (p *rootPart) source() error {
 	f := p.q.From
-	if p.kind == volumeKind {
+	if p.kind == recordKind {
+		rd, err := p.s.RecordsOpen(f.ID, f.Generation)
+		if err != nil {
+			return err
+		}
+		p.src, p.rsrc, p.free = &bundleRoot{recordKind, f.ID, rd.root.Gen, rd.root.commit, nil, nil, rd.root}, rd, rd.Close
+	} else if p.kind == volumeKind {
 		rd, err := p.s.VolumeOpenReader(f.ID, f.Generation)
 		if err != nil {
 			return err
 		}
-		p.src, p.free = &bundleRoot{volumeKind, f.ID, rd.root.Gen, rd.root.commit, rd.root, nil}, rd.Close
+		p.src, p.free = &bundleRoot{volumeKind, f.ID, rd.root.Gen, rd.root.commit, rd.root, nil, nil}, rd.Close
 	} else {
 		rd, err := p.s.FileTreeOpenReader(f.ID, f.Generation)
 		if err != nil {
 			return err
 		}
-		p.src, p.rd, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root}, rd, rd.Close
+		p.src, p.rd, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root, nil}, rd, rd.Close
 	}
 	if err := composeCommitment(f.Commitment, p.src.commit); err != nil {
-		return fmt.Errorf("%w: from %s: %v", errVolumeConflict, volKey(f.ID, f.Generation), err)
+		return fmt.Errorf("%w: from %s: %v", p.stale(), volKey(f.ID, f.Generation), err)
 	}
 	return nil
 }
@@ -306465,6 +306698,9 @@ func (p *rootPart) source() error {
 // fill stores the next generation.
 func (p *rootPart) fill(ctx context.Context) error {
 	q := p.q
+	if p.kind == recordKind {
+		return p.fillRecords(ctx, nil)
+	}
 	if x := q.Merge; x != nil {
 		return p.merge(&TreeMergeRequest{Base: x.Base, Prefer: x.Prefer, Resolve: x.Resolve})
 	}
@@ -306612,16 +306848,24 @@ func (p *rootPart) close() {
 	if p.free != nil {
 		p.free()
 	}
+	if p.recs != nil {
+		p.recs.Close()
+	}
+	if p.unlock != nil {
+		p.unlock()
+	}
 }
 
-// revertRequest makes the next generation of a tree or volume out of an older one of its own (`tree revert`, `volume revert`).
+// revertRequest makes the next generation of a tree, volume or record collection out of an older one of its own (`tree revert`, `volume revert`).
 func revertRequest(r TransactionRoot, gen uint64) (TransactionRequest, error) {
 	k, id := r.root()
 	if gen == 0 || gen >= r.Expect {
 		return TransactionRequest{}, txnErr("going back needs -gen, a generation of the %s before its newest, %d", k.name(), r.Expect)
 	}
 	r.From = &TransactionFrom{ID: id, Generation: gen}
-	return TransactionRequest{Version: 2, Roots: []TransactionRoot{r}}, nil
+	q := TransactionRequest{Roots: []TransactionRoot{r}}
+	q.Version = q.needs()
+	return q, nil
 }
 
 func (cfg syncClientConfig) revert(r TransactionRoot, gen uint64, head func() (uint64, error), out *json.RawMessage) (err error) {
@@ -306646,11 +306890,61 @@ type rootTxn struct {
 	s      *Store
 	parts  []*rootPart // in the order in which they are opened
 	asked  []*rootPart // the same as in the request
-	conds  []TransactionCondition
+	conds  []*rootCond
 	intent string // its path; "": nothing is to be published
 	kept   []string
 	done   bool  // decided, and in place
 	doubt  error // whether it was decided, or whether all of it is in place, is not known
+}
+
+// rootCond is a condition on a root; one on some records of a collection was found to hold at the head with commitment seen.
+type rootCond struct {
+	*TransactionCondition
+	seen  [32]byte
+	since *RecordsReader
+}
+
+// holds looks at a condition on some records of a collection whose head is r. The caller sees to it that r stays readable.
+func (c *rootCond) holds(s *Store, r *RecordsRoot) error {
+	no := func(format string, a ...any) error {
+		return fmt.Errorf("%w on records %s@%d: "+format, append([]any{errTransactionCond, r.ID, r.Gen}, a...)...)
+	}
+	if len(c.Check) > 0 {
+		var failed *RecordsFailed
+		if _, err := s.recPlan(r.tree, c.Check); errors.As(err, &failed) {
+			return no("key %q: %s", failed.Key, failed.Why)
+		} else if err != nil {
+			return err
+		}
+	}
+	if c.since != nil {
+		key, changed, err := s.recChangedIn(c.since.root.tree, r.tree, c.Ranges)
+		if err != nil {
+			return err
+		} else if changed {
+			return no("key %q changed after generation %d", key, c.Since)
+		}
+	}
+	c.seen = r.commit
+	return nil
+}
+
+// look is the first look at a condition on records.
+func (c *rootCond) look(s *Store) (err error) {
+	rd, err := s.RecordsOpen(c.Records, 0)
+	if err != nil {
+		return err
+	}
+	defer rd.Close()
+	if c.Since != 0 {
+		if c.since, err = s.RecordsOpen(c.Records, c.Since); err != nil { // held until the end
+			return fmt.Errorf("since %d: %w", c.Since, err)
+		}
+		if err := composeCommitment(c.Commitment, c.since.root.commit); err != nil {
+			return fmt.Errorf("%w: generation %d: %v", errRecordsConflict, c.Since, err)
+		}
+	}
+	return c.holds(s, rd.root)
 }
 
 // stageRoots does what comes before the queue. The caller ends the result.
@@ -306666,8 +306960,13 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 		}
 	}()
 	for i := range q.If {
-		if q.If[i].Tree+q.If[i].Volume != "" {
-			x.conds = append(x.conds, q.If[i])
+		if q.If[i].typed() {
+			c := &rootCond{TransactionCondition: &q.If[i]}
+			if x.conds = append(x.conds, c); c.keyed() {
+				if err := c.look(s); err != nil {
+					return x, err
+				}
+			}
 		}
 	}
 	if len(q.Roots) == 0 {
@@ -306704,7 +307003,7 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	var wg sync.WaitGroup
 	slots := make(chan struct{}, rootTxnStagers)
 	for i, p := range x.asked {
-		if p.q.last != nil {
+		if p.q.last != nil || p.q.next != nil {
 			continue
 		}
 		slots <- struct{}{}
@@ -306720,6 +307019,12 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 		return x, err
 	}
 	for i, p := range x.asked {
+		if p.q.next != nil {
+			if err := p.fillRecords(ctx, x.results()); err != nil {
+				return x, fmt.Errorf("root %d: %w", i, err)
+			}
+			continue
+		}
 		if p.q.last == nil {
 			continue
 		}
@@ -306753,6 +307058,11 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	if err := cmp.Or(s.ensureFeature(transactionFeature), s.ensureFeature(rootTxnFeature)); err != nil {
 		return x, err
 	}
+	if slices.ContainsFunc(x.parts, func(p *rootPart) bool { return p.kind == recordKind }) {
+		if err := s.ensureFeature(recTxnFeature); err != nil {
+			return x, err
+		}
+	}
 	s.vols.txns.open.Add(1) // before the end of the journal is looked at: from here on nothing after it folds
 	x.intent = filepath.Join(s.root, "journal", rootTxnPrefix+newUUIDv7()+rootTxnExt)
 	roots := make([]*bundleRoot, len(x.parts))
@@ -306779,6 +307089,8 @@ func (x *rootTxn) results() (out []TransactionRooted) {
 		r := TransactionRooted{Tree: p.id, Generation: p.next.gen, Commitment: hex.EncodeToString(p.next.commit[:]), root: p.next}
 		if p.kind == volumeKind {
 			r.Tree, r.Volume = "", p.id
+		} else if p.kind == recordKind {
+			r.Tree, r.Records, r.Batch = "", p.id, p.changed
 		}
 		out = append(out, r)
 	}
@@ -306792,6 +307104,26 @@ func (x *rootTxn) reserve() error {
 	if x == nil {
 		return nil
 	}
+	again, err := x.reserveHeads()
+	if err != nil {
+		return err
+	}
+	// The heads stay as they are now, and the nodes below them as long as the transaction runs.
+	for _, a := range again {
+		if err := a.c.holds(x.s, a.r); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+type rootCondAt struct {
+	c *rootCond
+	r *RecordsRoot
+}
+
+// reserveHeads is reserve but for the conditions on records of collections that have another head than when they were looked at.
+func (x *rootTxn) reserveHeads() (again []rootCondAt, _ error) {
 	s := x.s
 	v := &s.vols
 	v.mu.Lock()
@@ -306812,29 +307144,35 @@ func (x *rootTxn) reserve() error {
 		return nil
 	}
 	for i := range x.conds {
-		c := &x.conds[i]
+		c := x.conds[i]
 		k, id := c.root()
 		if err := keep(k, id); err != nil {
-			return err
+			return nil, err
 		}
 		r, err := s.typedRoot(k, id, 0)
 		if err != nil {
-			return err
+			return nil, err
+		}
+		if c.keyed() {
+			if r.commit != c.seen {
+				again = append(again, rootCondAt{c, r.rec})
+			}
+			continue
 		}
 		if err := composeCommitment(c.Commitment, r.commit); err != nil || r.gen != c.Generation {
-			return fmt.Errorf("%w: the head of %s %s is generation %d (%x)", errTransactionCond, k.name(), id, r.gen, r.commit[:4])
+			return nil, fmt.Errorf("%w: the head of %s %s is generation %d (%x)", errTransactionCond, k.name(), id, r.gen, r.commit[:4])
 		}
 	}
 	for _, p := range x.parts {
 		if err := keep(p.kind, p.id); err != nil {
-			return err
+			return nil, err
 		}
 		// Its writer sees to it that the head is what it was, so no directory is listed here, where all other changes wait.
 		if _, err := os.Lstat(p.path()); !os.IsNotExist(err) {
-			return cmp.Or(err, fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(p.id, p.next.gen)))
+			return nil, cmp.Or(err, fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(p.id, p.next.gen)))
 		}
 	}
-	return nil
+	return again, nil
 }
 
 func (x *rootTxn) rows(w *transactionWriter) {
@@ -306956,6 +307294,11 @@ func (x *rootTxn) end() {
 		p.doubt = x.doubt
 		p.close()
 	}
+	for _, c := range x.conds {
+		if c.since != nil {
+			c.since.Close()
+		}
+	}
 }
 
 // sync makes the new names durable, and then removes the intent, durably: once a participant can be removed, nothing may
@@ -306994,6 +307337,18 @@ func encodeRootIntent(end int64, roots []*bundleRoot) []byte {
 	return append(b, sum[:]...)
 }
 
+// parseTxnRoot is parseTypedRoot for a root that may also be a record collection's.
+func parseTxnRoot(raw []byte) (*bundleRoot, error) {
+	if !bytes.HasPrefix(raw, []byte(recRootMagic)) {
+		return parseTypedRoot(raw)
+	}
+	r, err := parseRecordsRoot(raw)
+	if err != nil {
+		return nil, err
+	}
+	return &bundleRoot{recordKind, r.ID, r.Gen, r.commit, nil, nil, r}, nil
+}
+
 func parseRootIntent(b []byte) (end int64, roots []*bundleRoot, err error) {
 	n := len(b) - sha256.Size
 	if n < len(rootTxnMagic) || string(b[:len(rootTxnMagic)]) != rootTxnMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
@@ -307003,7 +307358,7 @@ func parseRootIntent(b []byte) (end int64, roots []*bundleRoot, err error) {
 	end = int64(r.uvarint(math.MaxInt64))
 	seen := map[string]bool{}
 	for range r.count(rootTxnMax) {
-		x, err := parseTypedRoot(r.take(r.count(volRootMaxSize)))
+		x, err := parseTxnRoot(r.take(r.count(volRootMaxSize)))
 		if err = cmp.Or(r.err, err); err != nil {
 			return 0, nil, fmt.Errorf("intent: %w", err)
 		}
@@ -307089,7 +307444,7 @@ func (s *Store) rootInPlace(r *bundleRoot) (ok, gone bool, err error) {
 		if bytes.Equal(b, r.raw()) {
 			return true, false, nil
 		}
-		if x, perr := parseTypedRoot(b); perr == nil {
+		if x, perr := parseTxnRoot(b); perr == nil {
 			return false, false, fmt.Errorf("%s %s is another generation (%x) than the decided one (%x)", r.kind.name(), volKey(r.id, r.gen), x.commit[:4], r.commit[:4])
 		}
 		return false, false, nil // damaged: the intent has it whole
@@ -328624,7 +328979,8 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 //
 // The store feature "records" is recorded before the first root, so builds that would not see these roots refuse the store.
 // Owners and captures take collections since DF239, archives (section 15n) since DF243: a generation is an archive root, its
-// root and nodes records, its values content, with a catalog that lists the records. Not here: transactions over several roots.
+// root and nodes records, its values content, with a catalog that lists the records. Transactions (section 16zx) publish
+// generations of collections together with objects, trees, volumes and other collections since DF246.
 // =============================================================================
 
 const (
@@ -328979,21 +329335,32 @@ func (s *Store) recPublish(r *RecordsRoot) error {
 	return s.publishRoot(recordKind, r.ID, r.Gen, r.raw, nil)
 }
 
-// recLock serializes the batches, forks of a head and deletions of one collection in this process; one writer process has a
-// store (section 13).
+// recLock serializes the batches, imports, retention and deletions of one collection in this process, and the transactions that
+// change it (section 16zx); one writer process has a store (section 13). Order: recLock, then the namespace's queue, then vols.mu. A
+// transaction takes those of its collections in the order of its participants, before the queue.
 func (s *Store) recLock(id string) func() {
+	unlock, _ := s.recLockFor(context.Background(), id)
+	return unlock
+}
+
+// recLockFor is recLock, unless ctx ends before.
+func (s *Store) recLockFor(ctx context.Context, id string) (func(), error) {
 	s.vols.mu.Lock()
 	if s.vols.recLocks == nil {
-		s.vols.recLocks = map[string]*sync.Mutex{}
+		s.vols.recLocks = map[string]chan struct{}{}
 	}
 	m := s.vols.recLocks[id]
 	if m == nil {
-		m = &sync.Mutex{}
+		m = make(chan struct{}, 1)
 		s.vols.recLocks[id] = m
 	}
 	s.vols.mu.Unlock()
-	m.Lock()
-	return m.Unlock
+	select {
+	case m <- struct{}{}:
+		return func() { <-m }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
 // RecordsCreate publishes generation 1 of a new, empty collection.
@@ -329626,109 +329993,327 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 	if b.Expect != 0 && b.Expect != head.Gen {
 		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, head.Gen, b.Expect)
 	}
-	ops := slices.Clone(b.Ops)
-	slices.SortFunc(ops, func(x, y RecordOp) int { return strings.Compare(x.Key, y.Key) })
-	index := make(map[string]int, len(b.Ops))
-	for i := range b.Ops {
-		index[b.Ops[i].Key] = i
+	p, err := s.recPlan(head.tree, b.Ops)
+	if err != nil {
+		return nil, err
 	}
-	res := &RecordBatchResult{Root: head}
-	old := make([]recVal, len(ops))
-	had := make([]bool, len(ops))
-	var expect int64
-	changes := false
-	it := rd.view.iter(ops[0].Key) // one pass through the head in key order: each node on the way is read once
-	have := it.next()
-	for i := range ops {
-		o := &ops[i]
-		for have && it.key < o.Key {
-			have = it.next()
-		}
-		if err := it.err(); err != nil {
-			return nil, err
-		}
-		if have && it.key == o.Key {
-			if old[i], err = recDecode(it.val); err != nil {
-				return nil, err
-			}
-			had[i] = true
-		}
-		fail := func(why string) error { return &RecordsFailed{index[o.Key], o.Key, why} }
-		switch {
-		case o.If == "absent" && had[i]:
-			return nil, fail("the key is present")
-		case o.If == "present" && !had[i]:
-			return nil, fail("the key is absent")
-		case o.SHA256 != "" && !had[i]:
-			return nil, fail("the key is absent")
-		case o.SHA256 != "":
-			if want, _ := decodeHexSHA256(o.SHA256); old[i].sum() != want {
-				return nil, fail("the value has another SHA-256")
-			}
-		}
-		if o.Op != "check" {
-			changes = true
-			expect += int64(len(o.Value))
-		}
-	}
-	if !changes {
-		return res, nil
+	if !p.changes {
+		return &RecordBatchResult{Root: head}, nil
 	}
 	st := VolumeCommitStats{}
-	k := s.newVolSink(expect, &st)
+	k := s.newVolSink(p.size, &st)
 	defer k.abort()
-	rows := make([]ftRow, 0, len(ops))
-	next := *head
-	for i := range ops {
-		o := &ops[i]
-		switch o.Op {
-		case "put":
-			v, err := recCut(k, o.Value)
-			if err != nil {
-				return nil, err
-			}
-			enc := v.encode()
-			if had[i] {
-				if bytes.Equal(enc, old[i].encode()) {
-					res.Unchanged++
-					continue
-				}
-				next.ValueBytes -= old[i].length()
-			} else {
-				res.New++
-				next.Records++
-				next.KeyBytes += int64(len(o.Key))
-			}
-			next.ValueBytes += v.length()
-			res.Put++
-			rows = append(rows, ftRow{key: o.Key, val: enc})
-		case "delete":
-			if !had[i] {
-				res.Absent++
-				continue
-			}
-			res.Deleted++
-			next.Records--
-			next.KeyBytes -= int64(len(o.Key))
-			next.ValueBytes -= old[i].length()
-			rows = append(rows, ftRow{key: o.Key})
-		}
-	}
-	if next.tree, err = recMap.edit(s, k, head.tree, rows); err != nil {
+	r := head.succeed(b.Note)
+	if err := p.apply(s, k, r); err != nil {
 		return nil, err
 	}
 	if err := k.flush(); err != nil {
 		return nil, err
 	}
-	r := &RecordsRoot{ID: head.ID, Gen: head.Gen + 1, Created: ftNow().UTC(), ParentGen: head.Gen, Parent: head.commit,
-		OriginID: head.OriginID, OriginGen: head.OriginGen, Origin: head.Origin, Records: next.Records, KeyBytes: next.KeyBytes,
-		ValueBytes: next.ValueBytes, Note: b.Note, tree: next.tree}
 	if err := s.recPublish(r); err != nil {
 		return nil, err
 	}
-	res.Root, res.Committed = r, true
-	res.NodesNew, res.NodeBytes, res.ChunksNew, res.ChunkBytes = st.NodesNew, st.NodeBytes, st.BlocksNew, st.BlockBytes
-	return res, nil
+	c := &p.RecordsChanged
+	return &RecordBatchResult{Root: r, Committed: true, Put: c.Put, New: c.New, Unchanged: c.Unchanged, Deleted: c.Deleted, Absent: c.Absent,
+		NodesNew: st.NodesNew, NodeBytes: st.NodeBytes, ChunksNew: st.BlocksNew, ChunkBytes: st.BlockBytes}, nil
+}
+
+// succeed returns the generation after r with the same content, yet without commitment. r without a generation is no collection yet.
+func (r *RecordsRoot) succeed(note string) *RecordsRoot {
+	n := *r
+	n.Gen, n.Created, n.ParentGen, n.Parent, n.Note = r.Gen+1, ftNow().UTC(), r.Gen, r.commit, note
+	n.raw, n.commit = nil, [32]byte{}
+	return &n
+}
+
+// as returns the content of r under the identity, lineage and note of o.
+func (r *RecordsRoot) as(o *RecordsRoot) *RecordsRoot {
+	n := *r
+	n.ID, n.Gen, n.Created, n.ParentGen, n.Parent, n.Note = o.ID, o.Gen, o.Created, o.ParentGen, o.Parent, o.Note
+	n.OriginID, n.OriginGen, n.Origin = o.OriginID, o.OriginGen, o.Origin
+	n.raw, n.commit = nil, [32]byte{}
+	return &n
+}
+
+// recNote reads a note given as JSON.
+func recNote(raw json.RawMessage) (note string, err error) {
+	if len(raw) > 0 {
+		err = json.Unmarshal(raw, &note)
+	}
+	if err != nil || len(note) > recMaxNote {
+		return "", fmt.Errorf("%w: a note is a string of at most %d bytes", errRecords, recMaxNote)
+	}
+	return note, nil
+}
+
+// recSeeker finds rows for ascending keys; each node on the way to them is read once, and none between them.
+type recSeeker struct {
+	cur  ftCursor
+	used bool
+}
+
+func (s *Store) recSeeker(tree volRef) *recSeeker {
+	return &recSeeker{cur: ftCursor{s: s, kind: recMap, root: tree}}
+}
+
+// row returns the row of key as it is encoded, nil if there is none.
+func (x *recSeeker) row(key string) ([]byte, error) {
+	c := &x.cur
+	if !x.used {
+		x.used = true
+		c.seek(key)
+	} else if c.valid() && c.key() < key {
+		f := c.top()
+		if j, _ := slices.BinarySearch(f.n.keys[f.i:], key); f.i+j < len(f.n.keys) {
+			f.i += j
+		} else {
+			c.seek(key)
+		}
+	}
+	if c.err != nil || !c.valid() || c.key() != key {
+		return nil, c.err
+	}
+	return c.val(), nil
+}
+
+// recPlan is a batch in key order with the rows it finds below tree; its conditions hold there.
+type recPlan struct {
+	RecordsChanged
+	ops     []RecordOp
+	old     []recVal
+	had     []bool
+	size    int64 // of the values to put
+	changes bool  // it is not checks alone
+}
+
+func (s *Store) recPlan(tree volRef, l []RecordOp) (*recPlan, error) {
+	p := &recPlan{ops: slices.Clone(l), old: make([]recVal, len(l)), had: make([]bool, len(l))}
+	slices.SortFunc(p.ops, func(x, y RecordOp) int { return strings.Compare(x.Key, y.Key) })
+	at := s.recSeeker(tree)
+	for i := range p.ops {
+		o := &p.ops[i]
+		raw, err := at.row(o.Key)
+		if err != nil {
+			return nil, err
+		}
+		if raw != nil {
+			if p.old[i], err = recDecode(raw); err != nil {
+				return nil, err
+			}
+			p.had[i] = true
+		}
+		fail := func(why string) error {
+			return &RecordsFailed{slices.IndexFunc(l, func(x RecordOp) bool { return x.Key == o.Key }), o.Key, why}
+		}
+		switch {
+		case o.If == "absent" && p.had[i]:
+			return nil, fail("the key is present")
+		case o.If == "present" && !p.had[i]:
+			return nil, fail("the key is absent")
+		case o.SHA256 != "" && !p.had[i]:
+			return nil, fail("the key is absent")
+		case o.SHA256 != "":
+			if want, _ := decodeHexSHA256(o.SHA256); p.old[i].sum() != want {
+				return nil, fail("the value has another SHA-256")
+			}
+		}
+		if o.Op != "check" {
+			p.changes = true
+			p.size += int64(len(o.Value))
+		}
+	}
+	return p, nil
+}
+
+// apply gives the new values and nodes to the sink, and r, which has the content that the plan was made for, the new one.
+func (p *recPlan) apply(s *Store, k *volSink, r *RecordsRoot) (err error) {
+	rows := make([]ftRow, 0, len(p.ops))
+	for i := range p.ops {
+		o := &p.ops[i]
+		switch o.Op {
+		case "put":
+			v, err := recCut(k, o.Value)
+			if err != nil {
+				return err
+			}
+			enc := v.encode()
+			if p.had[i] {
+				if bytes.Equal(enc, p.old[i].encode()) {
+					p.Unchanged++
+					continue
+				}
+				r.ValueBytes -= p.old[i].length()
+			} else {
+				p.New++
+				r.Records++
+				r.KeyBytes += int64(len(o.Key))
+			}
+			r.ValueBytes += v.length()
+			p.Put++
+			rows = append(rows, ftRow{key: o.Key, val: enc})
+		case "delete":
+			if !p.had[i] {
+				p.Absent++
+				continue
+			}
+			p.Deleted++
+			r.Records--
+			r.KeyBytes -= int64(len(o.Key))
+			r.ValueBytes -= p.old[i].length()
+			rows = append(rows, ftRow{key: o.Key})
+		}
+	}
+	r.tree, err = recMap.edit(s, k, r.tree, rows)
+	return err
+}
+
+// RecordsRange is the keys in [From, To) (To empty: no end) that begin with Prefix. In JSON as text or as base64.
+type RecordsRange struct{ From, To, Prefix string }
+
+func (r *RecordsRange) UnmarshalJSON(b []byte) error {
+	var v struct {
+		From     *string `json:"from"`
+		To       *string `json:"to"`
+		Prefix   *string `json:"prefix"`
+		From64   []byte  `json:"from_base64"`
+		To64     []byte  `json:"to_base64"`
+		Prefix64 []byte  `json:"prefix_base64"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&v); err != nil {
+		return fmt.Errorf("%w: %v", errRecords, err)
+	}
+	*r = RecordsRange{}
+	for _, x := range []struct {
+		out  *string
+		text *string
+		raw  []byte
+	}{{&r.From, v.From, v.From64}, {&r.To, v.To, v.To64}, {&r.Prefix, v.Prefix, v.Prefix64}} {
+		if x.text != nil && x.raw != nil {
+			return fmt.Errorf("%w: a bound is text or base64", errRecords)
+		}
+		if *x.out = string(x.raw); x.text != nil {
+			*x.out = *x.text
+		}
+	}
+	return nil
+}
+
+func (r RecordsRange) MarshalJSON() ([]byte, error) {
+	v := map[string]any{}
+	for name, x := range map[string]string{"from": r.From, "to": r.To, "prefix": r.Prefix} {
+		if x == "" {
+		} else if utf8.ValidString(x) {
+			v[name] = x
+		} else {
+			v[name+"_base64"] = []byte(x)
+		}
+	}
+	return json.Marshal(v)
+}
+
+func (r *RecordsRange) bounds() (lo, hi string) {
+	return (&RecordsScan{From: r.From, To: r.To, Prefix: r.Prefix}).bounds()
+}
+
+// recChecks checks the form of a condition on records.
+func recChecks(l []RecordOp, ranges []RecordsRange) error {
+	for i := range l {
+		if l[i].Op != "check" {
+			return fmt.Errorf("%w: a condition only checks", errRecords)
+		}
+	}
+	if len(l) > 0 {
+		if err := (&RecordBatch{Ops: l}).check(); err != nil {
+			return err
+		}
+	}
+	for i := range ranges {
+		if lo, hi := ranges[i].bounds(); max(len(ranges[i].From), len(ranges[i].To), len(ranges[i].Prefix)) > recMaxKey || hi != "" && lo >= hi {
+			return fmt.Errorf("%w: range %d has no keys", errRecords, i)
+		}
+	}
+	return nil
+}
+
+// recChangedIn reports whether two maps differ in a key within ranges, and the first one. As in recDiffTrees what both name is not read;
+// nor is what lies outside of the ranges.
+func (s *Store) recChangedIn(a, b volRef, ranges []RecordsRange) (key string, changed bool, err error) {
+	if a == b {
+		return "", false, nil
+	}
+	type bound struct{ lo, hi string } // hi "": no end
+	in := make([]bound, len(ranges))
+	for i := range ranges {
+		in[i].lo, in[i].hi = ranges[i].bounds()
+	}
+	// meets: some range has keys in [lo, hi). holds: key is in one.
+	meets := func(lo, hi string) bool {
+		return slices.ContainsFunc(in, func(r bound) bool { return (hi == "" || r.lo < hi) && (r.hi == "" || lo < r.hi) })
+	}
+	holds := func(key string) bool {
+		return slices.ContainsFunc(in, func(r bound) bool { return key >= r.lo && (r.hi == "" || key < r.hi) })
+	}
+	type span struct {
+		ref volRef
+		end string // keys below ref are before it ("": no end)
+	}
+	var sides [2]map[[32]byte]span
+	var rows [2]map[string][]byte
+	for i, ref := range []volRef{a, b} {
+		sides[i], rows[i] = map[[32]byte]span{}, map[string][]byte{}
+		if ref.n > 0 {
+			sides[i][ref.sum] = span{ref: ref}
+		}
+	}
+	for level := max(int(a.level), int(b.level)); level >= 0; level-- {
+		for sum, x := range sides[0] {
+			if y, ok := sides[1][sum]; ok && x.ref == y.ref {
+				delete(sides[0], sum)
+				delete(sides[1], sum)
+			}
+		}
+		for i := range sides {
+			out := map[[32]byte]span{}
+			for sum, x := range sides[i] {
+				if int(x.ref.level) != level {
+					out[sum] = x // waits for the other tree to come down to it
+					continue
+				}
+				n, err := s.mapNode(recMap, x.ref)
+				if err != nil {
+					return "", false, err
+				}
+				if level == 0 {
+					for j, k := range n.keys {
+						if holds(k) {
+							rows[i][k] = n.vals[j]
+						}
+					}
+					continue
+				}
+				for j, kid := range n.kids {
+					end := x.end
+					if j+1 < len(n.keys) {
+						end = n.keys[j+1]
+					}
+					if meets(n.keys[j], end) {
+						out[kid.sum] = span{kid, end}
+					}
+				}
+			}
+			sides[i] = out
+		}
+	}
+	for i := range rows {
+		for k, v := range rows[i] {
+			if w, ok := rows[1-i][k]; (!ok || !bytes.Equal(v, w)) && (!changed || k < key) {
+				key, changed = k, true
+			}
+		}
+	}
+	return key, changed, nil
 }
 
 // ---- differences ----------------------------------------------------------------
@@ -330594,6 +331179,29 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			return nil, err
 		}
 		return s.RecordsCommit(q.q.Get("id"), &b)
+	case "POST revert": // an older generation's records as the next one (section 16zx)
+		q, id, gen := recordsQuery(rawQuery, "expect", "note")
+		expect := uint64(q.num("expect", false))
+		if q.err != nil {
+			return nil, q.err
+		}
+		if expect == 0 {
+			head, err := s.RecordsRootAt(id, 0)
+			if err != nil {
+				return nil, err
+			}
+			expect = head.Gen
+		}
+		root := TransactionRoot{Records: id, Expect: expect}
+		if note := q.q.Get("note"); note != "" {
+			root.Note, _ = json.Marshal(note)
+		}
+		t, err := revertRequest(root, gen)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", errRecords, err)
+		}
+		res, err := s.Transact(ctx, t)
+		return &res, err
 	case "GET diff":
 		q, id, gen := recordsQuery(rawQuery, "to_id", "to", "values")
 		to, values := uint64(q.num("to", false)), q.flag("values")
@@ -330717,6 +331325,7 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   scan ID [-gen N] [-from K] [-to K] [-prefix P] [-after K] [-reverse] [-limit N] [-values]   records as JSON lines
   diff ID [-gen N] [-to N] [-to-id ID2] [-values]   what changed between two generations, as JSON lines
   fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
+  revert ID -gen N [-expect N] [-note TEXT]   the records of generation N as the next generation
   retain ID -keep N                 delete all but the newest N generations
   drop ID [-gen N]                  delete one generation, or (no -gen) the collection
   export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
@@ -330739,7 +331348,7 @@ func runRecords(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	need := map[string]int{"list": 0, "create": 0, "show": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1,
+	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1,
 		"retain": 1, "drop": 1, "export": 1, "import": 1}
 	n, known := need[cmd]
 	if !known {
@@ -330868,6 +331477,11 @@ func runRecords(args []string) {
 	case "fork":
 		op = "POST fork"
 		num("gen", *gen)
+		set("note", *note)
+	case "revert":
+		op = "POST revert"
+		num("gen", *gen)
+		num("expect", *expect)
 		set("note", *note)
 	case "retain":
 		op = "POST retain"
