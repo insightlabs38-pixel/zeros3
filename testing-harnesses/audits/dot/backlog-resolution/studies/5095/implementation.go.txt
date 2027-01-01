@@ -1,0 +1,165 @@
+// TypedJoinScan is an ascending inner equi-join on an equal typed leading
+// primary-key prefix. Join equality is exact ordered key identity (not SQL's
+// numeric coercion or null semantics). Projection order matches Scan.
+type TypedJoinScan struct {
+	PrefixFields int
+	LeftFields,RightFields []string
+	Sizes bool
+	Limit int64 // zero streams all matches
+	MaxGroupBytes int64 // zero 16 MiB; descriptor caching target, excess is replayed
+	After string
+}
+
+type TypedJoined struct {
+	Pairs int64
+	Next string
+	PeakGroupBytes int64
+	ReplayedGroups int64
+}
+
+type typedJoinPosition struct {
+	Left, Right, Query string
+	L, R []byte
+}
+
+type typedJoinCursor struct {
+	r *TypedReader
+	it *ftIter
+	fields int
+	key,prefix string
+	raw []byte
+	ok bool
+}
+
+func typedJoinStart(t *TypedReader, fields int, from string) (*typedJoinCursor,error) {
+	c:=&typedJoinCursor{r:t,it:t.rd.view.iter(typedPartRow+from),fields:fields}
+	return c,c.step()
+}
+
+func typedJoinPrefix(x *TypedSchema,key string,fields int) (string,error) {
+	b:=[]byte(key)
+	for _,i:=range x.key[:fields]{
+		v,rest,ok:=typedReadOrder(b,x.Fields[i].Type)
+		if !ok||v.State!=TypedPresent {return "",fmt.Errorf("%w: join key prefix",errRecordsNode)}
+		b=rest
+	}
+	return key[:len(key)-len(b)],nil
+}
+
+func (c *typedJoinCursor) step() error {
+	c.ok=false
+	if !c.it.next() || !strings.HasPrefix(c.it.key,typedPartRow){return c.it.err()}
+	c.key,c.raw = c.it.key[1:],c.it.val
+	p,err:=typedJoinPrefix(c.r.schema,c.key,c.fields)
+	if err!=nil{return err}
+	c.prefix,c.ok=p,true
+	return nil
+}
+
+// ScanJoin joins two already pinned typed readers, emitting borrowed projected
+// read-only rows in left-major order, then increasing right primary key. A small right
+// group is cached as exact immutable row descriptors; larger groups are replayed
+// using the map's prefix iterator instead of being rejected or unboundedly held.
+// A token binds both commitments and the exact prefix/projection/sizes request.
+func (t *TypedReader) ScanJoin(ctx context.Context,right *TypedReader,q TypedJoinScan,fn func(left,right *TypedRow)error) (st TypedJoined,err error) {
+	if right==nil || fn==nil || q.PrefixFields<=0 || q.PrefixFields>min(len(t.schema.key),len(right.schema.key)) || q.Limit<0 || q.MaxGroupBytes<0 {
+		return st,fmt.Errorf("%w: join needs two typed readers, a common leading key prefix, callback and nonnegative budgets",errRecords)
+	}
+	for i:=0;i<q.PrefixFields;i++{
+		if t.schema.Fields[t.schema.key[i]].Type!=right.schema.Fields[right.schema.key[i]].Type{
+			return st,fmt.Errorf("%w: join prefix field %d has different types",errRecords,i)
+		}
+	}
+	if err=ctx.Err();err!=nil{return st,err}
+	defer t.rd.s.beginRead()()
+	if right.rd.s!=t.rd.s{defer right.rd.s.beginRead()()}
+	leftSel,err:=t.pick(q.LeftFields,q.Sizes);if err!=nil{return st,err}
+	rightSel,err:=right.pick(q.RightFields,q.Sizes);if err!=nil{return st,err}
+	wire,_:=json.Marshal(struct{Prefix int;Left,Right []string;Sizes bool}{q.PrefixFields,q.LeftFields,q.RightFields,q.Sizes})
+	sum:=sha256.Sum256(wire)
+	pos:=typedJoinPosition{Left:hex.EncodeToString(t.rd.root.commit[:]),Right:hex.EncodeToString(right.rd.root.commit[:]),Query:hex.EncodeToString(sum[:])}
+	var afterL,afterR string
+	if q.After!="" {
+		if len(q.After)>8*typedMaxTuple+1024{return st,fmt.Errorf("%w: join token length",errRecords)}
+		b,e:=base64.RawURLEncoding.DecodeString(q.After)
+		var a typedJoinPosition
+		if e!=nil||exactJSON(b,&a)!=nil||a.Left!=pos.Left||a.Right!=pos.Right||a.Query!=pos.Query||len(a.L)==0||len(a.R)==0{
+			return st,fmt.Errorf("%w: join token belongs to another scan",errRecords)
+		}
+		afterL,afterR=string(a.L),string(a.R)
+		_,e=t.schema.readTuple(a.L,nil);if e!=nil{return st,e}
+		_,e=right.schema.readTuple(a.R,nil);if e!=nil{return st,e}
+		x,e:=typedJoinPrefix(t.schema,afterL,q.PrefixFields);if e!=nil{return st,e}
+		y,e:=typedJoinPrefix(right.schema,afterR,q.PrefixFields);if e!=nil||x!=y{return st,fmt.Errorf("%w: join token pair",errRecords)}
+	}
+	left,err:=typedJoinStart(t,q.PrefixFields,afterL);if err!=nil{return st,err}
+	rightFrom:=""
+	if afterR!=""{rightFrom,err=typedJoinPrefix(right.schema,afterR,q.PrefixFields);if err!=nil{return st,err}}
+	rc,err:=typedJoinStart(right,q.PrefixFields,rightFrom);if err!=nil{return st,err}
+	budget:=cmp.Or(q.MaxGroupBytes,16<<20)
+	type rowRef struct{key string;raw []byte}
+	var lp,rp TypedRow
+	var decodedLeft,lastLeft,lastRight string
+	stop:=errors.New("typed join page complete")
+	emit:=func(l *typedJoinCursor,r rowRef)error{
+		if l.key==afterL && r.key<=afterR{return nil}
+		if q.Limit!=0 && st.Pairs==q.Limit {
+			pos.L,pos.R=[]byte(lastLeft),[]byte(lastRight)
+			b,_:=json.Marshal(pos);st.Next=base64.RawURLEncoding.EncodeToString(b)
+			return stop
+		}
+		if e:=ctx.Err();e!=nil{return e}
+		if decodedLeft!=l.key {
+			if e:=leftSel.row(typedPartRow+l.key,l.raw,&lp);e!=nil{return e}
+			decodedLeft=l.key
+		}
+		if e:=rightSel.row(typedPartRow+r.key,r.raw,&rp);e!=nil{return e}
+		if st.Pairs==math.MaxInt64{return fmt.Errorf("%w: join pair count overflows",errRecords)}
+		if e:=fn(&lp,&rp);e!=nil{return e}
+		st.Pairs++
+		lastLeft,lastRight=l.key,r.key
+		return nil
+	}
+	for left.ok&&rc.ok{
+		if err=ctx.Err();err!=nil{return st,err}
+		if left.prefix<rc.prefix{if err=left.step();err!=nil{return st,err};continue}
+		if left.prefix>rc.prefix{if err=rc.step();err!=nil{return st,err};continue}
+		if q.Limit!=0 && st.Pairs==q.Limit {
+			pos.L,pos.R=[]byte(lastLeft),[]byte(lastRight)
+			b,_:=json.Marshal(pos);st.Next=base64.RawURLEncoding.EncodeToString(b)
+			return st,nil
+		}
+		prefix:=left.prefix
+		var group []rowRef
+		var held int64
+		replay:=false
+		for rc.ok&&rc.prefix==prefix{
+			if err=ctx.Err();err!=nil{return st,err}
+			n:=int64(len(rc.key))+int64(len(rc.raw))+32
+			if !replay{
+				if n>budget-held{
+					group=nil;replay=true
+					st.ReplayedGroups++
+				}else{
+					group=append(group,rowRef{strings.Clone(rc.key),bytes.Clone(rc.raw)})
+					held+=n;st.PeakGroupBytes=max(st.PeakGroupBytes,held)
+				}
+			}
+			if err=rc.step();err!=nil{return st,err}
+		}
+		for left.ok&&left.prefix==prefix{
+			if replay{
+				c,e:=typedJoinStart(right,q.PrefixFields,prefix);if e!=nil{return st,e}
+				for c.ok&&c.prefix==prefix{
+					if e=emit(left,rowRef{c.key,c.raw});e==stop{return st,nil}else if e!=nil{return st,e}
+					if e=c.step();e!=nil{return st,e}
+				}
+			}else{
+				for _,r:=range group{if e:=emit(left,r);e==stop{return st,nil}else if e!=nil{return st,e}}
+			}
+			if err=left.step();err!=nil{return st,err}
+		}
+	}
+	return st,nil
+}
+

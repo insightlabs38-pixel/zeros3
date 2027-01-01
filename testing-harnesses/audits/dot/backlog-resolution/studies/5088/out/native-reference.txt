@@ -1,0 +1,22 @@
+=== RUN   TestTypedJoinReference5088
+=== RUN   TestTypedJoinReference5088/id
+    reference_test.go:261: profile=id repetition=0 arm=0 matched=16000 left_only=0 right_only=5559 retained_ids_estimate=2 allocations=22107000 wall=70.859136ms oracle=true
+    reference_test.go:261: profile=id repetition=0 arm=1 matched=16000 left_only=0 right_only=5559 retained_ids_estimate=21560 allocations=23853128 wall=80.229908ms oracle=true
+    reference_test.go:261: profile=id repetition=1 arm=1 matched=16000 left_only=0 right_only=5559 retained_ids_estimate=21560 allocations=23853112 wall=106.125349ms oracle=true
+    reference_test.go:261: profile=id repetition=1 arm=0 matched=16000 left_only=0 right_only=5559 retained_ids_estimate=2 allocations=22105768 wall=1.213061869s oracle=true
+=== RUN   TestTypedJoinReference5088/size
+    reference_test.go:261: profile=size repetition=0 arm=0 matched=16084 left_only=0 right_only=5541 retained_ids_estimate=4 allocations=11888856 wall=50.898578ms oracle=true
+    reference_test.go:261: profile=size repetition=0 arm=1 matched=16084 left_only=0 right_only=5541 retained_ids_estimate=21560 allocations=13635592 wall=55.638859ms oracle=true
+    reference_test.go:261: profile=size repetition=1 arm=1 matched=16084 left_only=0 right_only=5541 retained_ids_estimate=21560 allocations=13635592 wall=45.380028ms oracle=true
+    reference_test.go:261: profile=size repetition=1 arm=0 matched=16084 left_only=0 right_only=5541 retained_ids_estimate=4 allocations=11888408 wall=39.887187ms oracle=true
+=== RUN   TestTypedJoinReference5088/project
+    reference_test.go:261: profile=project repetition=0 arm=0 matched=58519460 left_only=0 right_only=0 retained_ids_estimate=8814 allocations=10671664 wall=32.484046ms oracle=true
+    reference_test.go:261: profile=project repetition=0 arm=1 matched=58519460 left_only=0 right_only=0 retained_ids_estimate=25329 allocations=10671176 wall=26.4309ms oracle=true
+    reference_test.go:261: profile=project repetition=1 arm=1 matched=58519460 left_only=0 right_only=0 retained_ids_estimate=25329 allocations=10671192 wall=24.261772ms oracle=true
+    reference_test.go:261: profile=project repetition=1 arm=0 matched=58519460 left_only=0 right_only=0 retained_ids_estimate=8814 allocations=10671680 wall=27.130277ms oracle=true
+--- PASS: TestTypedJoinReference5088 (3.93s)
+    --- PASS: TestTypedJoinReference5088/id (2.21s)
+    --- PASS: TestTypedJoinReference5088/size (0.78s)
+    --- PASS: TestTypedJoinReference5088/project (0.51s)
+PASS
+ok  	command-line-arguments	3.968s
