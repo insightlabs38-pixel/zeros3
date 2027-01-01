@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -338600,9 +338600,20 @@
+ 	ID    int32
+ 	State uint8
+ }
++
++// Exact optional LogicalType union tag for a schema path component.
++// State 0 absent, 1 a single typed union member, 2 ambiguous annotation.
++// VariantVersion is the optional signed i8 in VariantType; nil is distinct.
++type repPQLogicalMark struct {
++	ID         int16
++	State      uint8
++	Version    int8
++	HasVersion bool
++}
+ type repPQColumn struct {
+ 	Path           []string
+-	PathIDs        []repPQFieldID // same path cardinality; nil when all IDs absent
++	PathIDs        []repPQFieldID     // same path cardinality; nil when all IDs absent
++	PathLogical    []repPQLogicalMark // full group/leaf ancestry; nil when absent
+ 	Name           string
+ 	Phys           int
+ 	TypeLen        int
+@@ -338714,6 +338725,7 @@
+ 	logical                      string
+ 	hasType, hasRep              bool
+ 	fieldID                      repPQFieldID
++	logicalMark                  repPQLogicalMark
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+@@ -338839,13 +338851,55 @@
+ 				e.fieldID = repPQFieldID{State: 2}
+ 				err = r.Skip(t)
+ 			}
+-		case id == 10 && t == repTCStruct:
++		case id == 10:
++			previous := e.logicalMark.State != 0
++			if t != repTCStruct {
++				e.logicalMark = repPQLogicalMark{State: 2}
++				err = r.Skip(t)
++				break
++			}
++			var mark repPQLogicalMark
++			count := 0
+ 			err = r.Struct(func(uid int16, ut repTCType) error {
++				// Preserve incumbent scalar interpretation exactly.
+ 				if n, ok := repPQlogicalNames[uid]; ok && e.logical == "" {
+ 					e.logical = n
+ 				}
+-				return r.Skip(ut)
++				count++
++				if count != 1 || ut != repTCStruct {
++					mark = repPQLogicalMark{State: 2}
++					return r.Skip(ut)
++				}
++				mark = repPQLogicalMark{ID: uid, State: 1}
++				if uid != 16 {
++					return r.Skip(ut)
++				}
++				seen := false
++				return r.Struct(func(id int16, t repTCType) error {
++					if id != 1 {
++						return r.Skip(t)
++					}
++					if seen || t != repTCByte {
++						seen = true
++						mark.State = 2
++						mark.HasVersion = false
++						mark.Version = 0
++						return r.Skip(t)
++					}
++					seen = true
++					v, e := r.Byte()
++					if e != nil {
++						return e
++					}
++					mark.Version = v
++					mark.HasVersion = true
++					return nil
++				})
+ 			})
++			if previous || count != 1 {
++				mark = repPQLogicalMark{State: 2}
++			}
++			e.logicalMark = mark
+ 		default:
+ 			err = r.Skip(t)
+ 		}
+@@ -338871,11 +338925,13 @@
+ 	stack := []frame{{left: root.nch}}
+ 	var path []string // names of the open groups: len(path) == len(stack)-1
+ 	var pathIDs []repPQFieldID
++	var pathLogical []repPQLogicalMark
+ 	for i := 1; i < len(el); i++ {
+ 		for len(stack) > 1 && stack[len(stack)-1].left == 0 {
+ 			stack = stack[:len(stack)-1]
+ 			path = path[:len(path)-1]
+ 			pathIDs = pathIDs[:len(pathIDs)-1]
++			pathLogical = pathLogical[:len(pathLogical)-1]
+ 		}
+ 		if stack[len(stack)-1].left == 0 {
+ 			return repPQcorrupt("schema element %d is outside the tree", i)
+@@ -338904,6 +338960,7 @@
+ 			stack = append(stack, frame{left: e.nch, def: def, rep: rep})
+ 			path = append(path, e.name)
+ 			pathIDs = append(pathIDs, e.fieldID)
++			pathLogical = append(pathLogical, e.logicalMark)
+ 			continue
+ 		}
+ 		if !e.hasType {
+@@ -338917,7 +338974,11 @@
+ 		if e.fieldID.State != 0 || slices.ContainsFunc(pathIDs, func(x repPQFieldID) bool { return x.State != 0 }) {
+ 			ids = append(append(make([]repPQFieldID, 0, len(pathIDs)+1), pathIDs...), e.fieldID)
+ 		}
+-		f.Columns = append(f.Columns, repPQColumn{Path: p, PathIDs: ids, Name: strings.Join(p, "."), Phys: int(e.typ), TypeLen: int(e.typeLen), MaxDef: def, MaxRep: rep, Converted: e.conv, Logical: e.logical})
++		var logical []repPQLogicalMark
++		if e.logicalMark.State != 0 || slices.ContainsFunc(pathLogical, func(x repPQLogicalMark) bool { return x.State != 0 }) {
++			logical = append(append(make([]repPQLogicalMark, 0, len(pathLogical)+1), pathLogical...), e.logicalMark)
++		}
++		f.Columns = append(f.Columns, repPQColumn{Path: p, PathIDs: ids, PathLogical: logical, Name: strings.Join(p, "."), Phys: int(e.typ), TypeLen: int(e.typeLen), MaxDef: def, MaxRep: rep, Converted: e.conv, Logical: e.logical})
+ 	}
+ 	for len(stack) > 0 && stack[len(stack)-1].left == 0 {
+ 		stack = stack[:len(stack)-1]

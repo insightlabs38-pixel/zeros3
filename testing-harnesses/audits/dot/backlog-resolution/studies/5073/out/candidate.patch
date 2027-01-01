@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159709,7 +159709,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "66ee117eb29a7222403f3831614a5ae83a88c13088c7324741f631586cfa051c"
++const rgProducerSource = "6164315fc7e9b109d52f947b645374b1495d74f592932073849e7841b5bf83dc"
+ 
+ // END rgProducerSource
+ 
+@@ -338593,8 +338593,16 @@
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+ // Column is one leaf column of the schema.
++// One path component's optional Parquet SchemaElement.field_id. State 0
++// is missing, 1 an exact signed i32, 2 an ambiguous duplicate/wrong type.
++// Generic readers retain opaque geometry; field-ID consumers must require state 1.
++type repPQFieldID struct {
++	ID    int32
++	State uint8
++}
+ type repPQColumn struct {
+ 	Path           []string
++	PathIDs        []repPQFieldID // same path cardinality; nil when all IDs absent
+ 	Name           string
+ 	Phys           int
+ 	TypeLen        int
+@@ -338705,6 +338713,7 @@
+ 	name                         string
+ 	logical                      string
+ 	hasType, hasRep              bool
++	fieldID                      repPQFieldID
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+@@ -338817,6 +338826,19 @@
+ 			e.nch, err = r.I32()
+ 		case id == 6 && t == repTCI32:
+ 			e.conv, err = r.I32()
++		case id == 9:
++			if t == repTCI32 {
++				idv, e2 := r.I32()
++				err = e2
++				if e.fieldID.State == 0 {
++					e.fieldID = repPQFieldID{ID: idv, State: 1}
++				} else {
++					e.fieldID = repPQFieldID{State: 2}
++				}
++			} else {
++				e.fieldID = repPQFieldID{State: 2}
++				err = r.Skip(t)
++			}
+ 		case id == 10 && t == repTCStruct:
+ 			err = r.Struct(func(uid int16, ut repTCType) error {
+ 				if n, ok := repPQlogicalNames[uid]; ok && e.logical == "" {
+@@ -338848,10 +338870,12 @@
+ 	}
+ 	stack := []frame{{left: root.nch}}
+ 	var path []string // names of the open groups: len(path) == len(stack)-1
++	var pathIDs []repPQFieldID
+ 	for i := 1; i < len(el); i++ {
+ 		for len(stack) > 1 && stack[len(stack)-1].left == 0 {
+ 			stack = stack[:len(stack)-1]
+ 			path = path[:len(path)-1]
++			pathIDs = pathIDs[:len(pathIDs)-1]
+ 		}
+ 		if stack[len(stack)-1].left == 0 {
+ 			return repPQcorrupt("schema element %d is outside the tree", i)
+@@ -338879,6 +338903,7 @@
+ 			}
+ 			stack = append(stack, frame{left: e.nch, def: def, rep: rep})
+ 			path = append(path, e.name)
++			pathIDs = append(pathIDs, e.fieldID)
+ 			continue
+ 		}
+ 		if !e.hasType {
+@@ -338888,7 +338913,11 @@
+ 			return repPQlimitErr("more than %d columns", f.lim.MaxColumns)
+ 		}
+ 		p := append(append([]string(nil), path...), e.name)
+-		f.Columns = append(f.Columns, repPQColumn{Path: p, Name: strings.Join(p, "."), Phys: int(e.typ), TypeLen: int(e.typeLen), MaxDef: def, MaxRep: rep, Converted: e.conv, Logical: e.logical})
++		var ids []repPQFieldID
++		if e.fieldID.State != 0 || slices.ContainsFunc(pathIDs, func(x repPQFieldID) bool { return x.State != 0 }) {
++			ids = append(append(make([]repPQFieldID, 0, len(pathIDs)+1), pathIDs...), e.fieldID)
++		}
++		f.Columns = append(f.Columns, repPQColumn{Path: p, PathIDs: ids, Name: strings.Join(p, "."), Phys: int(e.typ), TypeLen: int(e.typeLen), MaxDef: def, MaxRep: rep, Converted: e.conv, Logical: e.logical})
+ 	}
+ 	for len(stack) > 0 && stack[len(stack)-1].left == 0 {
+ 		stack = stack[:len(stack)-1]
