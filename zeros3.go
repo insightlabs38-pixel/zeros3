@@ -342675,6 +342675,8 @@ var (
 	nearSetRows = int64(1 << 20) // rows read for a set without asking first whether the walk can do without
 	nearJudge   = int64(80)      // rows that a pass reads while one is judged by its key
 	nearLocal   = int64(80)      // price of a row of nearBinary
+	nearSplit   = int64(1 << 15) // rows of a pass that one core makes alone
+	nearParts   = 64             // about, of a longer one
 )
 
 // Prices are in the time that measuring one row takes whose vector is in memory among others, 0.11 us on four cores (DF250 raw/lab.txt).
@@ -343118,19 +343120,100 @@ func (r *nearRun) find(ctx context.Context, take func(keys []string) error) erro
 		keys = []string{}
 		return err
 	}
-	r.p.q.each = func(l []string, sel []int32) error {
-		for _, i := range sel {
-			keys = append(keys, l[i])
+	parts, err := r.split()
+	if err == nil && len(parts) > 1 {
+		err = r.findParts(ctx, parts, func(l []string) error {
+			if keys = append(keys, l...); len(keys) > nearMaxSet {
+				return flush()
+			}
+			return nil
+		})
+	} else if err == nil {
+		r.p.q.each = func(l []string, sel []int32) error {
+			for _, i := range sel {
+				keys = append(keys, l[i])
+			}
+			if len(keys) > nearMaxSet {
+				return flush()
+			}
+			return nil
 		}
-		if len(keys) > nearMaxSet {
-			return flush()
-		}
-		return nil
+		_, err = r.p.run(ctx, nil)
 	}
-	if _, err := r.p.run(ctx, nil); err != nil || len(keys) == 0 {
+	if err != nil || len(keys) == 0 {
 		return err
 	}
 	return flush()
+}
+
+// split cuts a long pass over the rows themselves into parts for several cores, in the order of keys; nil: it is short, or must stop at
+// max_read, or an index gives the rows.
+func (r *nearRun) split() (out []tqRange, err error) {
+	if r.p.by != nil || r.q.MaxRead > 0 || r.reads < nearSplit || runtime.GOMAXPROCS(0) < 2 {
+		return nil, nil
+	}
+	s, refs := r.rd.s, []volRef{r.rd.root.tree}
+	var cuts []string
+	for len(cuts) < nearParts && len(refs) > 0 { // the keys of a level of the map that has enough of them
+		cuts = cuts[:0]
+		var kids []volRef
+		for _, ref := range refs {
+			n, err := s.mapNode(recMap, ref)
+			if err != nil {
+				return nil, err
+			}
+			cuts, kids = append(cuts, n.keys...), append(kids, n.kids...)
+		}
+		refs = kids
+	}
+	cuts = nearSpread(cuts, nearParts)
+	for _, x := range r.p.ranges {
+		for _, k := range cuts {
+			if k > x.lo && (x.hi == "" || k < x.hi) {
+				out = append(out, tqRange{x.lo, k})
+				x.lo = k
+			}
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+// findParts is the pass over parts of the rows. One worker is this request's own; others are lent (section 16zz5), so that a pass does not
+// take the cores that S3 requests need. take gets what each part selects, in order.
+func (r *nearRun) findParts(ctx context.Context, parts []tqRange, take func(keys []string) error) error {
+	workers := min(runtime.GOMAXPROCS(0), len(parts))
+	plans, got := make([]*tqPlan, workers), make([][]string, workers)
+	work := func(w, i int) ([]string, error) {
+		p := plans[w]
+		if p == nil { // what decodes rows is a worker's own
+			q := *r.p.q
+			src, err := r.rd.s.tqSourceOf(r.rd, &q)
+			if err != nil {
+				return nil, err
+			}
+			q.each = func(l []string, sel []int32) error {
+				for _, i := range sel {
+					got[w] = append(got[w], l[i])
+				}
+				return nil
+			}
+			p = &tqPlan{src: src, q: &q, fields: r.p.fields, conj: r.p.conj}
+			plans[w] = p
+		}
+		got[w], p.ranges = nil, parts[i:i+1]
+		_, err := p.run(ctx, nil)
+		return got[w], err
+	}
+	err := archiveLent(len(parts), workers, 2*workers, r.rd.s.lender.lend(0), work, func(_ int, l []string) error { return take(l) })
+	st := &r.p.res.Stats
+	for _, p := range plans {
+		if p != nil {
+			x := &p.res.Stats
+			st.RowsRead, st.Selected, st.Decoded, st.Batches = st.RowsRead+x.RowsRead, st.Selected+x.Selected, st.Decoded+x.Decoded, st.Batches+x.Batches
+		}
+	}
+	return err
 }
 
 // ---- the walk ----------------------------------------------------------------------
@@ -343304,10 +343387,6 @@ func (w *nearWalk) find(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	r.set = make(map[string]struct{}, len(r.keys))
-	for _, k := range r.keys {
-		r.set[k] = struct{}{}
-	}
 	return nil
 }
 
@@ -343339,12 +343418,18 @@ func (w *nearWalk) judge(ctx context.Context, l []uint32) error {
 		}
 		return nil
 	}
-	if r.set == nil && nearJudge*(r.res.Stats.Judged+int64(len(ask))) > r.reads {
+	if r.keys == nil && nearJudge*(r.res.Stats.Judged+int64(len(ask))) > r.reads {
 		if err := w.find(ctx); err != nil {
 			return err
 		}
 	}
-	if r.set != nil {
+	if r.keys != nil {
+		if r.set == nil {
+			r.set = make(map[string]struct{}, len(r.keys))
+			for _, k := range r.keys {
+				r.set[k] = struct{}{}
+			}
+		}
 		for i, x := range ask {
 			if _, ok := r.set[w.keys[i]]; ok {
 				w.selected.set(x)

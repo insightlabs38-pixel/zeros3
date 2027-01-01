@@ -130,7 +130,9 @@ func (x *df250Priced) price(rows int64) int64 { return rows * x.each }
 // df250Use gives requests the graph g. exact is nearExact; set is nearSetRows, 0: no set is made; price is that of a row.
 func df250Use(t *testing.T, g *df250Graph, exact, set, price int64) {
 	was, v, x, n, j, sp := nearGraphOf, nearVectorsOf, nearExact, nearSetRows, nearJudge, nearSparse
-	t.Cleanup(func() { nearGraphOf, nearVectorsOf, nearExact, nearSetRows, nearJudge, nearSparse = was, v, x, n, j, sp })
+	t.Cleanup(func() {
+		nearGraphOf, nearVectorsOf, nearExact, nearSetRows, nearJudge, nearSparse = was, v, x, n, j, sp
+	})
 	nearSparse = math.MaxInt64 // the collections are small
 	nearVectorsOf = func(r *nearRun, f *tqField) (nearVectors, error) {
 		y, err := v(r, f)
@@ -167,6 +169,7 @@ func df250Lines(t *testing.T, res *NearestResult) (l []df250Line) {
 func TestDF250NearestModel(t *testing.T) {
 	s := newTestStore(t)
 	paths := map[string]int{}
+	defer func(n int64) { nearSplit = n }(nearSplit)
 	fields := append(slices.Clone(df247Fields), tqField{Name: "vec", Type: TypedType{Kind: TypedBinary}})
 	for seed := range 6 {
 		r := rand.New(rand.NewPCG(uint64(seed), 250))
@@ -241,6 +244,7 @@ func TestDF250NearestModel(t *testing.T) {
 			plain.at[string(v.B)] = uint32(i)
 		}
 		for n := range 120 {
+			nearSplit = []int64{1, 1 << 40}[r.IntN(2)] // a pass in parts, and whole
 			q := RecordsNearest{Version: 1, From: at, Fields: fields, Near: "vec", Metric: []string{"l2sq", "cosine", "ip"}[r.IntN(3)], K: []int{1, 3, 10, 400}[r.IntN(4)]}
 			qv := vec()
 			use := plain
