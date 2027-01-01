@@ -1,0 +1,15 @@
+=== RUN   TestExactRowPositions5044
+    reference_test.go:387: family=owid predicate=null-or-range source_rows=32768 deletes=4534 native_wire=36892 external_wire=14386 pos_sha=65f7c32288023a1afac01ad963613b374c1fd15edc2f3227ac9f2f3d24ebfe44 exact=true
+    reference_test.go:387: family=owid predicate=country-in source_rows=32768 deletes=5022 native_wire=40796 external_wire=15752 pos_sha=549de37c35f5d2b57e69788faf86999e56f1bbb01fe58bac95323f3f1b338181 exact=true
+    reference_test.go:387: family=owid predicate=between source_rows=32768 deletes=29452 native_wire=236243 external_wire=87710 pos_sha=c9819b6f0d171fd510f8c696bf5ad4fa37735b510c90e2dad0219649dc929094 exact=true
+    reference_test.go:387: family=owid predicate=not-in source_rows=32768 deletes=3504 native_wire=28652 external_wire=11505 pos_sha=b2238a37c9455a850c5b4b710b889e7d637ba3ff1647f564f2a9542b96dddaa0 exact=true
+    reference_test.go:387: family=owid predicate=fraction source_rows=32768 deletes=14278 native_wire=114851 external_wire=42906 pos_sha=a7b1c768760bc3497d792a8ceb056937520eaf283a86dd019ffc5969c7689693 exact=true
+    reference_test.go:387: family=owid predicate=null source_rows=32768 deletes=25294 native_wire=202979 external_wire=75558 pos_sha=36106e9afff14773a84f54eadd7d2e816fecadad31bc718f61bd669f63e06d34 exact=true
+    reference_test.go:387: family=go predicate=range source_rows=8078 deletes=2361 native_wire=19496 external_wire=8193 pos_sha=0b20d95497c119870909dd0a906b31c8d523eb9b0b335a04042e5b4ebb8a6d94 exact=true
+    reference_test.go:387: family=go predicate=boolean-and source_rows=8078 deletes=1044 native_wire=8960 external_wire=4355 pos_sha=16d92eec47f78ebf8b321a476ce30bb900c075fb6366c52fcb6378bac5d3ac72 exact=true
+    reference_test.go:387: family=go predicate=null source_rows=8078 deletes=1 native_wire=599 external_wire=1186 pos_sha=326f2eb62d4d837a10030b66502d90b4743b79f79b7938cb0210b2b459953312 exact=true
+    reference_test.go:387: family=go predicate=string-range source_rows=8078 deletes=35 native_wire=875 external_wire=1260 pos_sha=3eb67723262a342a162c03353f1dd3a99bfeaa735dc8087744ea62c633c2d8cd exact=true
+    reference_test.go:387: family=go predicate=not-equal source_rows=8078 deletes=8077 native_wire=65224 external_wire=24562 pos_sha=3cf9514a6873238a23c972d4bd739b1f234cbb64510eb10e8ff47ec56867daef exact=true
+--- PASS: TestExactRowPositions5044 (0.47s)
+PASS
+ok  	command-line-arguments	0.483s
