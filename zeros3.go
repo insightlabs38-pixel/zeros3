@@ -383490,7 +383490,6 @@ const (
 	trvParts         = 8       // fields of a vertex's ID
 	trvRoots         = 1 << 16 // vertices that a request names
 	trvDefaultMemory = 256 << 20
-	trvAhead         = 256 // vertices whose edges walks read together, at most
 	trvNone          = math.MaxUint32
 )
 
@@ -383539,7 +383538,7 @@ type TraverseSource interface {
 	Vertex(id []byte) (uint32, error)
 	ID(v uint32) []byte
 	Size() int64           // of what it holds in memory
-	Access(in bool) string // keys, index or load
+	Access(in bool) string // keys, index, memory, or load: one scan of all edges, and then memory
 	// Edges makes a reader of the edges that begin (in: end) at the vertices it is asked for.
 	Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error)
 	// Vertices gives fields of vertices, in any order. One without a row is an error.
@@ -383826,7 +383825,23 @@ func (g *trvRecords) Graph() TraverseGraph   { return g.from }
 func (g *trvRecords) EdgeFields() []RelField { return g.edges.fields }
 func (g *trvRecords) VertexID() []RelField   { return g.parts }
 func (g *trvRecords) ID(v uint32) []byte     { return g.ids.id(v) }
-func (g *trvRecords) Access(in bool) string  { return g.way[b2i(in)] }
+
+func (g *trvRecords) Access(in bool) string {
+	if way := g.way[b2i(in)]; way != "load" || g.all == nil || g.all.list[0] == nil {
+		return way
+	}
+	return "memory"
+}
+
+// Need says before a search which fields of edges it will ask for, and how much memory the edges may take.
+func (g *trvRecords) Need(fields []int, memory int64) {
+	if g.all == nil {
+		g.all = &trvLoaded{g: g}
+	}
+	g.all.limit = memory
+	g.all.need(fields)
+}
+
 func (g *trvRecords) VertexFields() []RelField {
 	if g.verts == nil {
 		return nil
@@ -384014,7 +384029,7 @@ func (g *trvRecords) Edges(in bool, fields []int, labels []TypedValue) (Traverse
 	side := b2i(in)
 	if g.way[side] == "load" {
 		if g.all == nil {
-			g.all = &trvLoaded{g: g}
+			g.Need(nil, 0)
 		}
 		g.all.need(fields)
 		return &trvLoadedSide{l: g.all, side: side, fields: fields}, nil
@@ -385003,7 +385018,7 @@ func (x *trvSide) advance() error {
 					continue
 				}
 				if x.all || x.better(u, v, func() []byte { return e.ID(i) }) {
-					at, err := r.keep.put(back && u != v, e.ID(i))
+					at, err := r.keep.put(back, e.ID(i))
 					if err != nil {
 						return err
 					}
@@ -385597,7 +385612,7 @@ func (x *trvNear) expand(u uint32, see func(u, v uint32, w trvCost, id []byte, b
 					return err
 				}
 			}
-			at, err := r.keep.put(back && u != v, e.ID(i))
+			at, err := r.keep.put(back, e.ID(i))
 			if err != nil {
 				return err
 			}
@@ -385716,7 +385731,7 @@ func (r *trvRun) cheapest(p *trvStep, w *trvWeigh, from, to []uint32, both bool,
 					with = with[:0]
 				}
 			}
-			at, err := r.keep.put(back && u != v, id)
+			at, err := r.keep.put(back, id)
 			if err != nil {
 				return err
 			}
@@ -385991,22 +386006,19 @@ type trvWalks struct {
 	edges  trvIDs
 	known  map[uint64][]trvHop // by vertex and step
 	held   int64
-	ahead  int
 }
 
 func (x *trvWalks) key(v uint32, k int) uint64 { return uint64(v)<<8 | uint64(k) }
 
-// load reads the edges of vertices that step k may take.
-func (x *trvWalks) load(l []uint32, k int) error {
+// load reads the edges of a vertex that step k may take.
+func (x *trvWalks) load(v uint32, k int) error {
 	r := x.r
 	if x.held > max(r.mem/2, 1<<20) { // lists that are in use stay with whoever uses them
 		x.known, x.held = map[uint64][]trvHop{}, 0
 	}
-	for _, v := range l {
-		x.known[x.key(v, k)] = nil
-	}
+	var l []trvHop
 	p := x.p.steps[k]
-	if err := p.read(l, false, func(e *TraverseEdges, sel []int32, back bool) error {
+	if err := p.read([]uint32{v}, false, func(e *TraverseEdges, sel []int32, back bool) error {
 		if p.vconj != nil {
 			ask := make([]uint32, 0, len(sel))
 			for _, i := range sel {
@@ -386024,17 +386036,15 @@ func (x *trvWalks) load(l []uint32, k int) error {
 			if err != nil {
 				return err
 			}
-			at := x.key(e.From[i], k)
-			x.known[at] = append(x.known[at], trvHop{edge: n, to: e.To[i], back: back && e.To[i] != e.From[i]})
+			l = append(l, trvHop{edge: n, to: e.To[i], back: back && e.To[i] != e.From[i]})
 			x.held += 24
 		}
 		return r.room(x.held + int64(len(x.known))*48 + x.edges.size())
 	}); err != nil {
 		return err
 	}
-	for _, v := range l {
-		slices.SortFunc(x.known[x.key(v, k)], x.cmp)
-	}
+	slices.SortFunc(l, x.cmp)
+	x.known[x.key(v, k)] = l
 	return nil
 }
 
@@ -386053,8 +386063,8 @@ func (x *trvWalks) cmp(a, b trvHop) int {
 	return bytes.Compare(x.edges.id(a.edge), x.edges.id(b.edge))
 }
 
-// hops are the edges on from a vertex in the order of their IDs. rest are vertices that will be asked for after it, if the walks go on for so long: they are read with it.
-func (x *trvWalks) hops(v uint32, set uint64, rest []trvHop, left int) ([]trvHop, error) {
+// hops are the edges on from a vertex in the order of their IDs, without those after which at most left-1 steps do not lead to where the walk has to end.
+func (x *trvWalks) hops(v uint32, set uint64, left int) ([]trvHop, error) {
 	var out []trvHop
 	for k := range x.p.steps {
 		to := x.p.move(k, set)
@@ -386063,20 +386073,7 @@ func (x *trvWalks) hops(v uint32, set uint64, rest []trvHop, left int) ([]trvHop
 		}
 		l, ok := x.known[x.key(v, k)]
 		if !ok {
-			ask := []uint32{v}
-			var seen trvBits
-			seen.set(v)
-			for _, h := range rest {
-				if len(ask) >= x.ahead {
-					break
-				}
-				if _, ok := x.known[x.key(h.to, k)]; !ok && !seen.has(h.to) && x.p.move(k, h.set) != 0 && x.near(h.to, left) {
-					seen.set(h.to)
-					ask = append(ask, h.to)
-				}
-			}
-			x.ahead = min(2*x.ahead, trvAhead)
-			if err := x.load(ask, k); err != nil {
+			if err := x.load(v, k); err != nil {
 				return nil, err
 			}
 			l = x.known[x.key(v, k)]
@@ -386128,7 +386125,7 @@ func (x *trvWalks) run(from []uint32, emit func(verts []uint32, hops []trvHop) (
 		hops []trvHop
 		i    int
 	}
-	x.known, x.ahead = map[uint64][]trvHop{}, 1
+	x.known = map[uint64][]trvHop{}
 	for _, s := range slices.Compact(trvByID(x.r.src, from)) {
 		if !x.near(s, x.p.most) {
 			continue
@@ -386138,7 +386135,6 @@ func (x *trvWalks) run(from []uint32, emit func(verts []uint32, hops []trvHop) (
 		onV.set(s)
 		set := uint64(1)
 		var stack []frame
-		var rest []trvHop
 		for n := 0; ; n++ {
 			if n&1023 == 0 {
 				if err := x.r.room(x.held + int64(len(x.known))*48 + x.edges.size() + int64(len(path))*64); err != nil {
@@ -386151,7 +386147,7 @@ func (x *trvWalks) run(from []uint32, emit func(verts []uint32, hops []trvHop) (
 					return "limit", err
 				}
 			}
-			hops, err := x.hops(v, set, rest, x.p.most-len(path))
+			hops, err := x.hops(v, set, x.p.most-len(path))
 			if err != nil {
 				return "", err
 			}
@@ -386182,7 +386178,6 @@ func (x *trvWalks) run(from []uint32, emit func(verts []uint32, hops []trvHop) (
 			t := &stack[len(stack)-1]
 			h := t.hops[t.i]
 			t.i++
-			rest = t.hops[t.i:]
 			path, verts, set = append(path, h), append(verts, h.to), h.set
 			onE.set(h.edge)
 			onV.set(h.to)
@@ -386318,16 +386313,8 @@ func traverseAsk(ctx context.Context, src TraverseSource, q *TraverseRequest) (*
 	if x.vf, x.vn, err = pick(q.VertexFields, src.VertexFields(), "vertices"); err != nil {
 		return nil, err
 	}
-	if g, ok := src.(*trvRecords); ok {
-		if g.all != nil {
-			g.all.limit = q.Memory
-		}
-		if g.edges.rd == nil || g.all != nil {
-			if g.all == nil {
-				g.all = &trvLoaded{g: g, limit: q.Memory}
-			}
-			g.all.need(x.ef)
-		}
+	if g, ok := src.(interface{ Need([]int, int64) }); ok {
+		g.Need(x.ef, q.Memory)
 	}
 	if walks {
 		if x.pattern, err = trvPatternOf(q.Steps); err != nil {
@@ -386684,10 +386671,9 @@ func (r *trvRun) reach(p *trvStep, w *trvWeigh, from []uint32, most int, witness
 
 // sides says whether steps can be taken without a scan of all edges, which a search the other way is not worth.
 func (x *trvAsked) sides(steps []*trvStep, reverse bool) bool {
-	g, _ := x.r.src.(*trvRecords)
 	for _, p := range steps {
 		for side, on := range []bool{p.out, p.in} {
-			if at := side ^ b2i(reverse); on && x.r.src.Access(at == 1) == "load" && (g == nil || g.all == nil || g.all.list[0] == nil) {
+			if at := side ^ b2i(reverse); on && x.r.src.Access(at == 1) == "load" {
 				return false
 			}
 		}
@@ -386730,11 +386716,16 @@ func (s *Store) Traverse(ctx context.Context, q *TraverseRequest, head func(*Tra
 	defer src.Close()
 	own := *q
 	own.Memory = limit
-	x, err := traverseAsk(ctx, src, &own)
+	return TraverseOn(ctx, src, &own, head, emit)
+}
+
+// TraverseOn is Traverse on a graph that is open, whoever reads it; q.Graph is not looked at, and q.Memory is what there is (0: no bound).
+func TraverseOn(ctx context.Context, src TraverseSource, q *TraverseRequest, head func(*TraverseHead) error, emit func(row []byte) error) (*TraverseEnd, error) {
+	x, err := traverseAsk(ctx, src, q)
 	if err != nil {
 		return nil, err
 	}
-	h := &TraverseHead{Graph: src.Graph(), Out: src.Access(false), In: src.Access(true), Memory: limit}
+	h := &TraverseHead{Graph: src.Graph(), Out: src.Access(false), In: src.Access(true), Memory: q.Memory}
 	if x.w != nil {
 		h.Cost = x.w.typ.String()
 	}

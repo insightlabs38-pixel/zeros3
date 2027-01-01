@@ -36,12 +36,20 @@ type df262Edge struct {
 type df262Model struct {
 	edges []df262Edge // by ID
 	color map[int]string
-	zones int // >0: a vertex is (zone, number)
+	zones int  // >0: a vertex is (zone, number)
+	text  bool // a vertex is a text, of which many begin with another one
 }
+
+// df262Name is a text for a vertex: "a", "a\x00", "a\x00\x00", "b", ...
+func df262Name(v int) string { return string(rune('a'+v/3)) + strings.Repeat("\x00", v%3) }
 
 func (m *df262Model) vertex(v int) string {
 	if m.zones > 0 {
 		return fmt.Sprintf(`["z%d",%d]`, v%m.zones, v)
+	}
+	if m.text {
+		b, _ := json.Marshal(df262Name(v))
+		return string(b)
 	}
 	return strconv.Itoa(v)
 }
@@ -310,6 +318,14 @@ func df262Put(t *testing.T, s *Store, r *rand.Rand, form string, m *df262Model) 
 		row = func(e *df262Edge) string {
 			return fmt.Sprintf(`{"eid":%s,"src":%d,"dst":%d,"kind":%q,"w":%d,"p":%s,"sz":"z%d","dz":"z%d"}`, num(e), e.src, e.dst, e.kind, e.w, null(e.p), e.src%3, e.dst%3)
 		}
+	case "text":
+		m.text = true
+		schema = strings.Replace(strings.Replace(strings.Replace(schema, `"src","type":"int32"`, `"src","type":"text"`, 1), `"dst","type":"int64"`, `"dst","type":"text"`, 1), `["eid"]`, `["src","eid"]`, 1)
+		id = func(e *df262Edge) string { return fmt.Sprintf(`[%s,%s]`, m.vertex(e.src), num(e)) }
+		order = func(a, b *df262Edge) int { return cmp.Or(a.src-b.src, b.n-a.n) }
+		row = func(e *df262Edge) string {
+			return fmt.Sprintf(`{"eid":%s,"src":%s,"dst":%s,"kind":%q,"w":%d,"p":%s}`, num(e), m.vertex(e.src), m.vertex(e.dst), e.kind, e.w, null(e.p))
+		}
 	case "json":
 		id = func(e *df262Edge) string { return fmt.Sprintf(`"e%04d"`, 1000-7*e.n) }
 	}
@@ -333,7 +349,7 @@ func df262Put(t *testing.T, s *Store, r *rand.Rand, form string, m *df262Model) 
 		e := df262Edge{n: 100 + i, src: r.IntN(6), dst: r.IntN(6), kind: "a", p: -1}
 		first = append(first, `{"op":"put","row":`+row(&e)+`}`)
 		key := "[" + num(&e) + "]"
-		if form == "keys" || form == "label" || form == "load" {
+		if form == "keys" || form == "label" || form == "load" || form == "text" {
 			key = id(&e)
 		}
 		then = append(then, `{"op":"delete","key":`+key+`}`)
@@ -355,7 +371,12 @@ func df262Put(t *testing.T, s *Store, r *rand.Rand, form string, m *df262Model) 
 		case "keys":
 			ix = []string{df262Index(t, s, g.Edges.ID, []string{"w", "dst"}, nil), df262Index(t, s, g.Edges.ID, []string{"dst"}, []string{"w", "p"})}
 		case "label":
-			ix = []string{df262Index(t, s, g.Edges.ID, []string{"dst", "kind"}, nil), df262Index(t, s, g.Edges.ID, []string{"dst:desc"}, nil)}
+			ix = []string{df262Index(t, s, g.Edges.ID, []string{"dst:desc"}, nil)}
+			if r.IntN(3) > 0 {
+				ix = append(ix, df262Index(t, s, g.Edges.ID, []string{"dst", "kind"}, nil))
+			}
+		case "text":
+			ix = []string{df262Index(t, s, g.Edges.ID, []string{"dst", "src"}, []string{"w"})}
 		case "ids":
 			ix = []string{df262Index(t, s, g.Edges.ID, []string{"dst"}, []string{"src", "w"}), df262Index(t, s, g.Edges.ID, []string{"src", "kind"}, nil)}
 		case "zones":
@@ -376,6 +397,13 @@ func df262Put(t *testing.T, s *Store, r *rand.Rand, form string, m *df262Model) 
 	if m.zones > 0 {
 		vs = `{"fields":[{"name":"zone","type":"text"},{"name":"id","type":"int32"},{"name":"color","type":"text","nullable":true}],"key":["zone","id"]}`
 	}
+	if m.text {
+		vs = strings.Replace(vs, "int32", "text", 1)
+	}
+	name := strconv.Itoa
+	if m.text {
+		name = m.vertex
+	}
 	var rows []string
 	for v, c := range m.color {
 		if m.zones > 0 {
@@ -385,7 +413,7 @@ func df262Put(t *testing.T, s *Store, r *rand.Rand, form string, m *df262Model) 
 		if c != "" {
 			color = strconv.Quote(c)
 		}
-		rows = append(rows, fmt.Sprintf(`{"op":"put","row":{%s"id":%d,"color":%s}}`, key, v, color))
+		rows = append(rows, fmt.Sprintf(`{"op":"put","row":{%s"id":%s,"color":%s}}`, key, name(v), color))
 	}
 	g.Vertices = &RelFrom{Kind: "records", ID: df262Typed(t, s, vs, rows)}
 	return g
@@ -450,196 +478,246 @@ func df262Steps(r *rand.Rand) df262Step {
 
 // Random graphs in each form, random questions, every way, against the model: rows, witnesses, order and ends.
 func TestDF262Model(t *testing.T) {
-	forms := []string{"keys", "label", "load", "ids", "zones", "json"}
-	for _, form := range forms {
+	for _, form := range []string{"keys", "label", "load", "ids", "zones", "text", "json"} {
 		t.Run(form, func(t *testing.T) {
 			t.Parallel()
-			seeds, _ := strconv.ParseUint(cmp.Or(os.Getenv("ZEROS3_DF262_SEEDS"), "6"), 10, 64)
-			for seed := range seeds {
-				r := rand.New(rand.NewPCG(seed, 262))
-				s := newTestStore(t)
-				m := df262Random(r, 5+r.IntN(4), 6+r.IntN(12))
-				g := df262Put(t, s, r, form, m)
-				n := len(m.color)
-				pick := func(k int) (out []int) {
-					for range k {
-						out = append(out, r.IntN(n))
-					}
-					return out
-				}
-				names := func(l []int) (out []json.RawMessage) {
-					for _, v := range l {
-						out = append(out, json.RawMessage(m.vertex(v)))
-					}
-					return out
-				}
-				for i := range 60 {
-					from, to, step := pick(1+r.IntN(2)), pick(1+r.IntN(2)), df262Steps(r)
-					q := map[string]any{"graph": g, "from": names(from)}
-					var want []string
-					end := "exhausted"
-					check := func(what string) {
-						t.Helper()
-						a, err := df262Ask(t.Context(), s, q)
-						if err != nil || !slices.Equal(a.rows, want) || a.end.End != end || a.end.Rows != int64(len(want)) {
-							b, _ := json.Marshal(q)
-							t.Fatalf("%s %d %d %s: %v, end %+v, want %s\n got %s\nwant %s\n%s\nedges %+v\ncolors %v", form, seed, i, what, err, a.end, end, strings.Join(a.rows, "\n     "), strings.Join(want, "\n     "), b, m.edges, m.color)
-						}
-					}
-					switch i % 4 {
-					case 0: // reach
-						weighted := r.IntN(2) == 0
-						best := m.best(step, from, weighted)
-						var l []df262Path
-						most, over := int64(r.IntN(5)), false
-						for _, p := range best {
-							if at := int64(len(p.hops)); !weighted && at > most || weighted && p.cost > most {
-								over = true
-								continue
-							}
-							l = append(l, p)
-						}
-						slices.SortFunc(l, func(a, b df262Path) int {
-							return cmp.Or(cmp.Compare(a.cost*int64(b2i(weighted)), b.cost*int64(b2i(weighted))), len(a.hops)-len(b.hops), m.vcmp(a.end(), b.end()))
-						})
-						deepest := 0
-						for _, p := range l {
-							line := fmt.Sprintf(`{"vertex":%s,"depth":%d`, m.vertex(p.end()), len(p.hops))
-							deepest = len(p.hops)
-							if weighted {
-								line += fmt.Sprintf(`,"cost":%d`, p.cost)
-							}
-							if n := len(p.hops); n > 0 {
-								h, u := p.hops[n-1], p.from
-								if n > 1 {
-									u = p.hops[n-2].to
-								}
-								if line += fmt.Sprintf(`,"before":%s,"edge":%s`, m.vertex(u), h.e.id); h.back {
-									line += `,"against":true`
-								}
-								line += fmt.Sprintf(`,"edge_fields":{"w":%d}`, h.e.w)
-							}
-							color := "null"
-							if c := m.color[p.end()]; c != "" {
-								color = strconv.Quote(c)
-							}
-							want = append(want, line+`,"vertex_fields":{"color":`+color+`}}`)
-						}
-						q["find"], q["step"], q["witness"], q["edge_fields"], q["vertex_fields"] = "reach", step.json(false), true, []string{"w"}, []string{"color"}
-						if weighted {
-							q["weight"], q["max_cost"] = map[string]any{"field": "w"}, most
-							if over {
-								end = "max_cost"
-							}
-						} else if q["max_depth"] = most; over || deepest == int(most) { // it does not look whether the last ones have edges
-							end = "max_depth"
-						}
-						check("reach")
-					case 1, 2: // path
-						weighted := i%4 == 2
-						var best *df262Path
-						for v, p := range m.best(step, from, weighted) {
-							if slices.Contains(to, v) && (best == nil || m.less(p, *best, weighted)) {
-								best = &p
-							}
-						}
-						q["find"], q["step"], q["to"] = "path", step.json(false), names(to)
-						if weighted {
-							q["weight"] = map[string]any{"field": "w"}
-						}
-						if best != nil {
-							end = "found"
-							want = []string{m.line(*best, weighted)}
-						}
-						for _, way := range []string{"one", "both", ""} {
-							q["way"] = way
-							check("path " + way)
-						}
-						if best == nil {
-							continue
-						}
-						bound := "max_depth"
-						if weighted {
-							bound = "max_cost"
-						}
-						least := int64(len(best.hops))
-						if weighted {
-							least = best.cost
-						}
-						q[bound] = least
-						for _, q["way"] = range []string{"one", "both"} {
-							check("path, just so far")
-						}
-						if least > 0 {
-							q[bound] = least - 1
-							end, want = bound, nil
-							for _, q["way"] = range []string{"one", "both"} {
-								a, err := df262Ask(t.Context(), s, q)
-								if err != nil || len(a.rows) != 0 || a.end.End != bound {
-									t.Fatalf("%s %d %d: a path of %d within %d: %v, %+v, %v", form, seed, i, least, least-1, a.rows, a.end, err)
-								}
-							}
-						}
-						if weighted {
-							continue
-						}
-						delete(q, bound)
-						same := step
-						same.min, same.max = len(best.hops), max(1, len(best.hops))
-						var all []df262Path
-						for _, p := range m.walks([]df262Step{same}, from, to, "none") {
-							if len(p.hops) == len(best.hops) {
-								all = append(all, p)
-							}
-						}
-						want = nil
-						for _, p := range all {
-							want = append(want, m.line(p, false))
-						}
-						q["all"], end = true, "found"
-						for _, q["way"] = range []string{"one", "both"} {
-							check("all paths")
-							a, _ := df262Ask(t.Context(), s, q)
-							if a.end.Count != strconv.Itoa(len(all)) {
-								t.Fatalf("%s %d %d: %s paths counted, not %d", form, seed, i, a.end.Count, len(all))
-							}
-						}
-						q["limit"] = 1
-						end, want = "limit", want[:1]
-						check("first path")
-					case 3: // walks
-						unique := []string{"edge", "vertex", "none"}[r.IntN(3)]
-						steps := []df262Step{step}
-						for range r.IntN(3) {
-							steps = append(steps, df262Steps(r))
-						}
-						var js []any
-						for k := range steps {
-							steps[k].min = r.IntN(3)
-							if steps[k].max = max(1, steps[k].min+r.IntN(2)); unique == "vertex" && r.IntN(3) == 0 {
-								steps[k].max = -1
-							}
-							js = append(js, steps[k].json(true))
-						}
-						q["find"], q["steps"], q["unique"] = "walks", js, unique
-						if r.IntN(2) == 0 {
-							to = nil
-						} else {
-							q["to"] = names(to)
-						}
-						l := m.walks(steps, from, to, unique)
-						if len(l) > 300 {
-							l, end = l[:300], "limit"
-							q["limit"] = 300
-						}
-						for _, p := range l {
-							want = append(want, m.line(p, false))
-						}
-						check("walks")
-					}
+			df262Check(t, form, 6, false)
+		})
+	}
+}
+
+// Graphs in which nearly everything is a tie, between several ends: few vertices, many edges, weights of 0 and 1.
+func TestDF262Ties(t *testing.T) {
+	for form, seeds := range map[string]uint64{"ids": 20, "keys": 5} {
+		t.Run(form, func(t *testing.T) {
+			t.Parallel()
+			df262Check(t, form, seeds, true)
+		})
+	}
+}
+
+// Indexes whose newest postings lie beside the base.
+func TestDF262Runs(t *testing.T) {
+	fold, over := idxFoldBytes, idxRebuild
+	idxFoldBytes, idxRebuild = -1, 1e9
+	defer func() { idxFoldBytes, idxRebuild = fold, over }()
+	for _, form := range []string{"ids", "label", "zones"} {
+		df262Check(t, form, 3, false)
+	}
+}
+
+func df262Check(t *testing.T, form string, seeds uint64, ties bool) {
+	if n, err := strconv.ParseUint(os.Getenv("ZEROS3_DF262_SEEDS"), 10, 64); err == nil {
+		seeds = n
+	}
+	runs := 0
+	for seed := range seeds {
+		r := rand.New(rand.NewPCG(seed, 262))
+		s := newTestStore(t)
+		m := df262Random(r, 5+r.IntN(4), 6+r.IntN(12))
+		ends, questions := 2, 60
+		if ties {
+			m = df262Random(r, 6+r.IntN(3), 16+r.IntN(10))
+			for i := range m.edges {
+				m.edges[i].w = int64(r.IntN(3) / 2)
+			}
+			ends, questions = 4, 30
+		}
+		g := df262Put(t, s, r, form, m)
+		if idxFoldBytes < 0 {
+			src := must2(s.TraverseOpen(g)).(*trvRecords)
+			for _, ix := range src.ix {
+				if ix != nil {
+					runs += len(ix.st.Runs)
 				}
 			}
-		})
+			mustOK(t, src.Close())
+		}
+		n := len(m.color)
+		pick := func(k int) (out []int) {
+			for range k {
+				out = append(out, r.IntN(n))
+			}
+			return out
+		}
+		names := func(l []int) (out []json.RawMessage) {
+			for _, v := range l {
+				out = append(out, json.RawMessage(m.vertex(v)))
+			}
+			return out
+		}
+		for i := range questions {
+			from, to, step := pick(1+r.IntN(ends)), pick(1+r.IntN(ends)), df262Steps(r)
+			if ties {
+				i = 1 + i%2
+				step.color, step.kinds, step.least, step.p = "", nil, 0, -1
+			}
+			q := map[string]any{"graph": g, "from": names(from)}
+			var want []string
+			end := "exhausted"
+			check := func(what string) {
+				t.Helper()
+				a, err := df262Ask(t.Context(), s, q)
+				if err != nil || !slices.Equal(a.rows, want) || a.end.End != end || a.end.Rows != int64(len(want)) {
+					b, _ := json.Marshal(q)
+					t.Fatalf("%s %d %d %s: %v, end %+v, want %s\n got %s\nwant %s\n%s\nedges %+v\ncolors %v", form, seed, i, what, err, a.end, end, strings.Join(a.rows, "\n     "), strings.Join(want, "\n     "), b, m.edges, m.color)
+				}
+			}
+			switch i % 4 {
+			case 0: // reach
+				weighted := r.IntN(2) == 0
+				best := m.best(step, from, weighted)
+				var l []df262Path
+				most, over := int64(r.IntN(5)), false
+				for _, p := range best {
+					if at := int64(len(p.hops)); !weighted && at > most || weighted && p.cost > most {
+						over = true
+						continue
+					}
+					l = append(l, p)
+				}
+				slices.SortFunc(l, func(a, b df262Path) int {
+					return cmp.Or(cmp.Compare(a.cost*int64(b2i(weighted)), b.cost*int64(b2i(weighted))), len(a.hops)-len(b.hops), m.vcmp(a.end(), b.end()))
+				})
+				deepest := 0
+				for _, p := range l {
+					line := fmt.Sprintf(`{"vertex":%s,"depth":%d`, m.vertex(p.end()), len(p.hops))
+					deepest = len(p.hops)
+					if weighted {
+						line += fmt.Sprintf(`,"cost":%d`, p.cost)
+					}
+					if n := len(p.hops); n > 0 {
+						h, u := p.hops[n-1], p.from
+						if n > 1 {
+							u = p.hops[n-2].to
+						}
+						if line += fmt.Sprintf(`,"before":%s,"edge":%s`, m.vertex(u), h.e.id); h.back {
+							line += `,"against":true`
+						}
+						line += fmt.Sprintf(`,"edge_fields":{"w":%d}`, h.e.w)
+					}
+					color := "null"
+					if c := m.color[p.end()]; c != "" {
+						color = strconv.Quote(c)
+					}
+					want = append(want, line+`,"vertex_fields":{"color":`+color+`}}`)
+				}
+				q["find"], q["step"], q["witness"], q["edge_fields"], q["vertex_fields"] = "reach", step.json(false), true, []string{"w"}, []string{"color"}
+				if weighted {
+					q["weight"], q["max_cost"] = map[string]any{"field": "w"}, most
+					if over {
+						end = "max_cost"
+					}
+				} else if q["max_depth"] = most; over || deepest == int(most) { // it does not look whether the last ones have edges
+					end = "max_depth"
+				}
+				check("reach")
+			case 1, 2: // path
+				weighted := i%4 == 2
+				var best *df262Path
+				for v, p := range m.best(step, from, weighted) {
+					if slices.Contains(to, v) && (best == nil || m.less(p, *best, weighted)) {
+						best = &p
+					}
+				}
+				q["find"], q["step"], q["to"] = "path", step.json(false), names(to)
+				if weighted {
+					q["weight"] = map[string]any{"field": "w"}
+				}
+				if best != nil {
+					end = "found"
+					want = []string{m.line(*best, weighted)}
+				}
+				for _, way := range []string{"one", "both", ""} {
+					q["way"] = way
+					check("path " + way)
+				}
+				if best == nil {
+					continue
+				}
+				bound := "max_depth"
+				if weighted {
+					bound = "max_cost"
+				}
+				least := int64(len(best.hops))
+				if weighted {
+					least = best.cost
+				}
+				q[bound] = least
+				for _, q["way"] = range []string{"one", "both"} {
+					check("path, just so far")
+				}
+				if least > 0 {
+					q[bound] = least - 1
+					end, want = bound, nil
+					for _, q["way"] = range []string{"one", "both"} {
+						a, err := df262Ask(t.Context(), s, q)
+						if err != nil || len(a.rows) != 0 || a.end.End != bound {
+							t.Fatalf("%s %d %d: a path of %d within %d: %v, %+v, %v", form, seed, i, least, least-1, a.rows, a.end, err)
+						}
+					}
+				}
+				if weighted {
+					continue
+				}
+				delete(q, bound)
+				same := step
+				same.min, same.max = len(best.hops), max(1, len(best.hops))
+				var all []df262Path
+				for _, p := range m.walks([]df262Step{same}, from, to, "none") {
+					if len(p.hops) == len(best.hops) {
+						all = append(all, p)
+					}
+				}
+				want = nil
+				for _, p := range all {
+					want = append(want, m.line(p, false))
+				}
+				q["all"], end = true, "found"
+				for _, q["way"] = range []string{"one", "both"} {
+					check("all paths")
+					a, _ := df262Ask(t.Context(), s, q)
+					if a.end.Count != strconv.Itoa(len(all)) {
+						t.Fatalf("%s %d %d: %s paths counted, not %d", form, seed, i, a.end.Count, len(all))
+					}
+				}
+				q["limit"] = 1
+				end, want = "limit", want[:1]
+				check("first path")
+			case 3: // walks
+				unique := []string{"edge", "vertex", "none"}[r.IntN(3)]
+				steps := []df262Step{step}
+				for range r.IntN(3) {
+					steps = append(steps, df262Steps(r))
+				}
+				var js []any
+				for k := range steps {
+					steps[k].min = r.IntN(3)
+					if steps[k].max = max(1, steps[k].min+r.IntN(2)); unique == "vertex" && r.IntN(3) == 0 {
+						steps[k].max = -1
+					}
+					js = append(js, steps[k].json(true))
+				}
+				q["find"], q["steps"], q["unique"] = "walks", js, unique
+				if r.IntN(2) == 0 {
+					to = nil
+				} else {
+					q["to"] = names(to)
+				}
+				l := m.walks(steps, from, to, unique)
+				if len(l) > 300 {
+					l, end = l[:300], "limit"
+					q["limit"] = 300
+				}
+				for _, p := range l {
+					want = append(want, m.line(p, false))
+				}
+				check("walks")
+			}
+		}
+	}
+	if idxFoldBytes < 0 && runs == 0 {
+		t.Error("no index has a run")
 	}
 }
 
@@ -1117,11 +1195,12 @@ func TestDF262Pinned(t *testing.T) {
 	}
 	must(append(gone, `{"op":"put","row":{"eid":1,"src":0,"dst":5,"kind":"a","w":0,"p":0}}`)...)
 	q := &TraverseRequest{Find: "reach", Witness: true, From: []json.RawMessage{json.RawMessage("0"), json.RawMessage("1")}}
-	x, err := traverseAsk(t.Context(), src, q)
-	mustOK(t, err)
 	var open []string
-	_, err = x.run(func(b []byte) error { open = append(open, string(b)); return nil })
-	mustOK(t, err)
+	for range 2 {
+		open = nil
+		_, err := TraverseOn(t.Context(), src, q, nil, func(b []byte) error { open = append(open, string(b)); return nil })
+		mustOK(t, err)
+	}
 	old := g
 	old.Edges.Generation = head
 	if now := reach(old); !slices.Equal(open, before) || !slices.Equal(now, before) || len(before) < 4 {
@@ -1221,6 +1300,30 @@ func TestDF262Operators(t *testing.T) {
 		op, err := TraverseExpand(t.Context(), src, RelRows(fields, in, 1+r.IntN(20)), []string{"v"}, st, []string{"kind", "p"}, "e_", 1<<20)
 		if got := rows(op, err); !slices.Equal(got, want) {
 			t.Errorf("%d: %+v expanded\n %s\nwant\n %s", seed, step, strings.Join(got, "\n "), strings.Join(want, "\n "))
+		}
+		if seed == 0 { // a vertex of more edges than a batch has, twice
+			var ops []string
+			for i := range 2500 {
+				ops = append(ops, fmt.Sprintf(`{"op":"put","row":{"a":%d,"b":%d}}`, i/2400, 10000-i))
+			}
+			star := must2(s.TraverseOpen(TraverseGraph{Edges: RelFrom{Kind: "records", ID: df262Typed(t, s, `{"fields":[{"name":"a","type":"int32"},{"name":"b","type":"int32"}],"key":["a","b"]}`, ops)}, Source: []string{"a"}, Target: []string{"b"}}))
+			op, err := TraverseExpand(t.Context(), star, RelRows(fields, [][]TypedValue{{TypedInt(1), TypedInt(0)}, {TypedInt(2), TypedInt(1)}, {TypedInt(3), TypedInt(0)}}, 9), []string{"v"}, TraverseStep{}, nil, "", 1<<20)
+			var want []string
+			for _, x := range [][3]int{{1, 0, 7601}, {2, 1, 7501}, {3, 0, 7601}} {
+				for b := x[2]; b <= 10000 && b < x[2]+2400-2300*x[1]; b++ {
+					want = append(want, fmt.Sprint(x[0], x[1], b))
+				}
+			}
+			if got := rows(op, err); !slices.Equal(got, want) {
+				t.Errorf("a star: %d rows, want %d", len(got), len(want))
+			}
+			for _, in := range []string{"out", "in"} {
+				op, err := TraverseReach(t.Context(), star, [][]TypedValue{{TypedInt(0)}, {TypedInt(9999)}}, TraverseStep{Direction: in}, nil, 1, 0)
+				if got := rows(op, err); len(got) != map[string]int{"out": 2401, "in": 2}[in] {
+					t.Errorf("a star, %s: %d rows", in, len(got))
+				}
+			}
+			star.Close()
 		}
 		if _, err := TraverseExpand(t.Context(), src, RelRows(fields, in, 9), []string{"nope"}, st, nil, "", 0); !errors.Is(err, errTraverse) {
 			t.Errorf("a field that is not there: %v", err)

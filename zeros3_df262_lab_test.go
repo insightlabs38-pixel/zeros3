@@ -5,8 +5,10 @@ package main
 // Lab of DF262: graphs as they were published, in a store; searches by several ways. ZEROS3_DF262_LAB names a directory with prepared lines (code/prep.py).
 import (
 	"bufio"
+	"bytes"
 	"cmp"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
@@ -262,6 +264,47 @@ func TestDF262LabFronts(t *testing.T) {
 				}
 				fmt.Printf("%s from %s, %-6s %8.1f ms, %7d vertices, %8d edges, %6d nodes read, %5.1f MB; front:ms%s\n", name, p[0], way, float64(time.Since(at).Microseconds())/1000, n, r.st.Edges, l.s.vols.loads.Load()-loads, float64(r.st.Memory)/1e6, line)
 				src.Close()
+			}
+		}
+	}
+}
+
+// Walks between two vertices: with what is known of the way to the end, and with the same walks made and thrown away.
+func TestDF262LabWalks(t *testing.T) {
+	l := df262LabOpen(t)
+	for _, name := range strings.Split(os.Getenv("ZEROS3_DF262_GRAPHS"), ",") {
+		for _, most := range []int{2, 3} {
+			runs := map[string]*df262Run{"to": {}, "all, filtered": {}}
+			rows := 0
+			for _, p := range df262LabPairs(t, l, name)[:30] {
+				had := ""
+				for _, way := range []string{"to", "all, filtered"} {
+					q := &TraverseRequest{Graph: l.Graph[name], Find: "walks", From: []json.RawMessage{json.RawMessage(p[0])}, Steps: []TraverseStep{{Max: &most}}, Unique: "vertex", Memory: 1 << 30}
+					if strings.HasPrefix(way, "to") {
+						q.To = []json.RawMessage{json.RawMessage(p[1])}
+					}
+					n, got := 0, ""
+					end := "," + p[1] + `],"edges"`
+					runs[way].time(t, l.s, func() (*TraverseEnd, error) {
+						return l.s.Traverse(t.Context(), q, nil, func(b []byte) error {
+							if q.To != nil || bytes.Contains(b, []byte(end)) {
+								n++
+								got = fmt.Sprintf("%x", sha256.Sum256(append([]byte(got), b...)))
+							}
+							return nil
+						})
+					})
+					if way == "to" {
+						had = got
+						rows += n
+					}
+					if got != had {
+						t.Errorf("%s %v: %s gives other walks", name, p, way)
+					}
+				}
+			}
+			for _, way := range []string{"to", "all, filtered"} {
+				fmt.Printf("%-8s up to %d edges, %7d walks, %-20s %s\n", name, most, rows, way, runs[way])
 			}
 		}
 	}
