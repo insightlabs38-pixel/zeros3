@@ -17,7 +17,7 @@ name), a choice by estimates (a part on disk is joined by the side that turned o
   made, checked by CRC-32C, bounded, and leaves the store its free space.
 
 ## Evidence (raw/)
-- judges.txt: 14 relations on TPC-H 0.1 and 9 on OpenFlights and wiki-Vote (11M pairs by skew, nulls, NOT IN), at 256 and 4 MiB: **46 of 46 equal** to DuckDB, 7 of the real ones also to SQLite, one to exact sums in Python.
+- judges.txt: 14 relations on TPC-H 0.1 and 9 on OpenFlights and wiki-Vote (11M pairs by skew, nulls, NOT IN), at 256 and 4 MiB: **46 of 46 answers equal**: 22 relations to DuckDB, 6 of them to SQLite too, one to exact sums in Python.
 - costs.txt, TPC-H 1, medians of 3 in turns; equal work twice differs by up to 5%:
 
 | | budget MiB | s | CPU s | first rows s | charged MiB | heap MiB | spilled MiB |
