@@ -416,6 +416,26 @@ func TestDF258Facts(t *testing.T) {
 				return -1
 			}
 		}
+		if r.IntN(10) == 0 { // the two zeros are equal
+			z := []float64{0, math.Copysign(0, -1)}
+			v, w := z[r.IntN(2)], z[r.IntN(2)]
+			for _, k := range ref.keys {
+				ref.rows[k]["ratio"] = v
+			}
+			g := df258Field("ratio")
+			x := must2(g.value(df247JSON("ratio", v)))
+			col := &tqCol{}
+			col.reset(tqClassFloat, 1)
+			col.set(tqClassFloat, 0, &x)
+			f := qpFactOf(g.Type, tqClassFloat, col, 0, 1)
+			known[c.byName["ratio"]], all[c.byName["ratio"]] = &f, &f
+			op := []string{"eq", "le", "ge", "in", "lt", "gt", "ne"}[r.IntN(7)]
+			e = QueryExpr{Field: "ratio", Op: op, Value: df247JSON("ratio", w)}
+			if op == "in" {
+				e.Value, e.Values = nil, []json.RawMessage{df247JSON("ratio", w)}
+			}
+			truth = func(df247Row) int { return 2*b2i(op == "eq" || op == "le" || op == "ge" || op == "in") - 1 }
+		}
 		c.nodes = 0
 		n, err := c.expr(&e, 1)
 		mustOK(t, err)
@@ -889,4 +909,72 @@ func TestDF258Concurrent(t *testing.T) {
 		}
 	}
 	wg.Wait()
+}
+
+// The order for operators that are not ours: from the same samples it is that of a plan; conditions are judged once, as soon as they can be; and nothing known
+// is an order as well.
+func TestDF258Order(t *testing.T) {
+	s := newTestStore(t)
+	load := func(n, mod int) (*RecordsReader, tqSource) {
+		root := df258Load(t, s, df258Events, n, func(i int) string { return fmt.Sprintf(`{"id":%d,"at":%d,"kind":%d,"note":null}`, i, i*31%mod, i%50) })
+		rd := must2(s.RecordsOpen(root.ID, 0))
+		t.Cleanup(func() { rd.Close() })
+		return rd, must2(s.tqSourceOf(rd, &RecordsQuery{}))
+	}
+	var in []PlanInput
+	text := `{"version":1,"prices":"fixed","explain":true,"force":{"join":"hash"},"aggregate":[{"op":"count"}],"join":[{"left":"b.at","right":"m.id"},{"left":"m.at","right":"s.id"}],"tables":[`
+	for i, x := range []struct {
+		name   string
+		n, mod int
+	}{{"b", 20_000, 3000}, {"m", 3000, 200}, {"s", 200, 200}} {
+		rd, src := load(x.n, x.mod)
+		y := PlanInput{Name: x.name, Fields: src.fields(), Rows: float64(src.count()), Key: []int{0}, Sample: must2(s.PlanSampleOf(rd, src, []int{0, 1, 2}))}
+		if x.name == "s" { // its condition is known to the caller alone
+			for r := range y.Sample.Cols[2].n {
+				y.Sample.Hit = append(y.Sample.Hit, float64(b2i(y.Sample.Cols[2].n[r].lo == 7)))
+			}
+		}
+		in = append(in, y)
+		text += fmt.Sprintf(`%s{"as":%q,"from":{"id":%q}%s}`, map[bool]string{true: ","}[i > 0], x.name, rd.root.ID, map[bool]string{true: `,"where":{"field":"kind","op":"eq","value":7}`}[x.name == "s"])
+	}
+	edges := []PlanEdge{{0, 1, 1, 0}, {1, 1, 2, 0}}
+	_, res := df258One(t, s, `%s]}`, text)
+	var of func(n *PlanNode) string
+	of = func(n *PlanNode) string {
+		if n.Op == "scan" {
+			return n.Table
+		}
+		return "(" + of(n.Probe) + " " + of(n.Build) + ")"
+	}
+	var say func(x *PlanStep) string
+	say = func(x *PlanStep) string {
+		if x.Input >= 0 {
+			return in[x.Input].Name
+		}
+		return "(" + say(x.Probe) + " " + say(x.Build) + ")" + map[bool]string{true: "?"}[len(x.Filters) > 0]
+	}
+	x := must2(s.PlanOrder(in, edges, nil, 0, true))
+	if say(x) != "(b (m s))" || of(res.Plan) != say(x) {
+		t.Fatalf("%s, and as a plan %s", say(x), of(res.Plan))
+	}
+	if x.Rows[0] > 400 || x.Rows[2] < 400 || x.Rows[1] < 100 || x.Rows[1] > 1600 { // it has 400
+		t.Fatalf("%v rows", x.Rows)
+	}
+	if x = must2(s.PlanOrder(in, edges, []PlanFilter{{Inputs: []int{1, 2}, Part: PlanRange{.01, .02, .05}}, {Inputs: []int{0, 2}}}, 0, true)); say(x) != "(b (m s)?)?" || x.Filters[0] != 1 {
+		t.Fatalf("with conditions %s %v", say(x), x.Filters)
+	}
+	for i := range in {
+		in[i].Sample = nil
+	}
+	if x = must2(s.PlanOrder(in, edges, nil, 0, true)); x.Rows[0] != 0 || strings.Count(say(x), "(") != 2 {
+		t.Fatalf("of nothing known %s %v", say(x), x.Rows)
+	}
+	if _, err := s.PlanOrder(in, edges[:1], nil, 0, true); !errors.Is(err, errPlanApart) {
+		t.Fatal(err)
+	}
+	for _, e := range []PlanEdge{{0, 1, 1, 3}, {0, 9, 1, 0}, {0, 0, 0, 1}, {0, 0, 3, 0}} {
+		if _, err := s.PlanOrder(in, append(edges[:2:2], e), nil, 0, true); !errors.Is(err, errQuery) {
+			t.Fatalf("%v: %v", e, err)
+		}
+	}
 }

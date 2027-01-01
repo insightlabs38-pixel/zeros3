@@ -362679,6 +362679,7 @@ type qpTab struct {
 	worth   []int // fields of which facts would leave out many leaves
 	why     []string
 	noted   []string // of the indexes that cannot be used at all
+	given   bool     // PlanOrder: it is not read here
 }
 
 // qpPath is a way to the rows that a table's expression selects.
@@ -362730,28 +362731,29 @@ type qpNode struct {
 }
 
 type qpPlanner struct {
-	s      *Store
-	q      *PlanRequest
-	tabs   []*qpTab
-	edges  []qpEdge
-	pairs  map[[2]int]PlanRange // part of all combinations of two tables' rows that their edges leave
-	slots  []qpSlot
-	sel    []int // slots of the answer
-	order  []int // slots
-	desc   []bool
-	aggs   []*tqAgg
-	aggAt  []int // slots, or -1
-	price  [qpWorks]float64
-	share  int64 // memory of each hash table
-	memory int64
-	sizes  map[uint32]PlanRange
-	root   *qpNode
-	ties   bool // rows are in order of keys where nothing else decides
-	stream bool
-	res    PlanResult
-	reads  *vecReads
-	far    map[[2]int]float64 // ns of a remote large value, by table and field
-	need   map[[2]int]bool    // fields, by table, that decide something
+	s       *Store
+	q       *PlanRequest
+	tabs    []*qpTab
+	edges   []qpEdge
+	pairs   map[[2]int]PlanRange // part of all combinations of two tables' rows that their edges leave
+	slots   []qpSlot
+	sel     []int // slots of the answer
+	order   []int // slots
+	desc    []bool
+	aggs    []*tqAgg
+	aggAt   []int // slots, or -1
+	price   [qpWorks]float64
+	share   int64 // memory of each hash table
+	memory  int64
+	sizes   map[uint32]PlanRange
+	root    *qpNode
+	ties    bool // rows are in order of keys where nothing else decides
+	stream  bool
+	res     PlanResult
+	reads   *vecReads
+	far     map[[2]int]float64 // ns of a remote large value, by table and field
+	need    map[[2]int]bool    // fields, by table, that decide something
+	filters []PlanFilter
 }
 
 func (p *qpPlanner) slot(t, f int) int {
@@ -362856,7 +362858,6 @@ func (s *Store) qpOpen(q *PlanRequest) (p *qpPlanner, err error) {
 		}
 		p.res.Tables = append(p.res.Tables, RecordsAt{t.rd.root.ID, t.rd.root.Gen, hex.EncodeToString(t.rd.root.commit[:])})
 	}
-	joined := uint32(1)
 	for _, j := range q.Join {
 		var e qpEdge
 		for i, n := range []string{j.Left, j.Right} {
@@ -362877,15 +362878,8 @@ func (s *Store) qpOpen(q *PlanRequest) (p *qpPlanner, err error) {
 		}
 		p.edges = append(p.edges, e)
 	}
-	for range p.tabs {
-		for _, e := range p.edges {
-			if m := uint32(1)<<e.t[0] | 1<<e.t[1]; joined&m != 0 {
-				joined |= m
-			}
-		}
-	}
-	if joined != 1<<len(p.tabs)-1 {
-		return nil, tqErr("the joins leave a table apart from the others: all combinations of rows are not made")
+	if !p.connected() {
+		return nil, errPlanApart
 	}
 	// What is wanted.
 	for _, a := range q.Aggregate {
@@ -363393,7 +363387,7 @@ func (p *qpPlanner) pair(a, b int, edges []int) (PlanRange, error) {
 			y := *k
 			if key[i] {
 				y.d, y.some, y.top = qpExactly(rows[i]), 1, nil
-			} else if len(fields) == 1 && !x.smp.all {
+			} else if len(fields) == 1 && !x.smp.all && !x.given {
 				if d, ok := p.s.qpSketched(x.rd.root.tree, x.ids[fields[0]]); ok {
 					y.d = PlanRange{max(y.d[0], d*.95), d, d * 1.05}
 				}
@@ -363580,6 +363574,9 @@ func (p *qpPlanner) named(mask uint32) [32]byte {
 func (p *qpPlanner) twice(mask uint32) bool {
 	seen := map[string]bool{}
 	for t, x := range p.tabs {
+		if x.given { // it has no name at all
+			return true
+		}
 		if mask>>t&1 != 0 {
 			k := string(x.rd.root.tree.sum[:]) + string(x.idsAll[:]) + x.where
 			if seen[k] {
@@ -363640,6 +363637,14 @@ func (p *qpPlanner) size(mask uint32) PlanRange {
 				if news {
 					r = r.times(x)
 				}
+			}
+		}
+		for _, f := range p.filters {
+			if p.covers(mask, f.Inputs) {
+				if f.Part == (PlanRange{}) {
+					f.Part = PlanRange{0, 1. / 3, 1}
+				}
+				r = r.times(f.Part)
 			}
 		}
 		r[2] = min(r[2], most)
@@ -363820,7 +363825,7 @@ func (p *qpPlanner) search(k int) (*qpNode, error) {
 		}
 		if b&(b-1) == 0 && force.Join != "hash" {
 			t := bits.TrailingZeros32(b)
-			if force.Access[p.tabs[t].as] == "" {
+			if force.Access[p.tabs[t].as] == "" && !p.tabs[t].given {
 				looks, err := p.looks(t, edges)
 				if err != nil {
 					return out, err
@@ -364002,6 +364007,17 @@ func (p *qpPlanner) choose(n int) error {
 		t.stats.Likely = t.sel[:]
 		p.res.Statistics = append(p.res.Statistics, t.stats)
 	}
+	if err := p.pick(); err != nil {
+		return err
+	}
+	p.stream = p.root.op == "scan" && p.root.path.stream
+	p.later()
+	p.settle()
+	return nil
+}
+
+// pick estimates the joins, looks for the best order three times, and takes the one of least regret.
+func (p *qpPlanner) pick() error {
 	by := map[[2]int][]int{}
 	for i, e := range p.edges {
 		x := [2]int{min(e.t[0], e.t[1]), max(e.t[0], e.t[1])}
@@ -364028,9 +364044,6 @@ func (p *qpPlanner) choose(n int) error {
 	least, worst := qpRegret([][3]float64{cost[1], cost[0], cost[2]}) // the likely one first, if they are as good
 	i := []int{1, 0, 2}[least]
 	p.root, p.res.Worst = found[i], math.Round(worst*100)/100
-	p.stream = p.root.op == "scan" && p.root.path.stream
-	p.later()
-	p.settle()
 	return nil
 }
 
@@ -365586,6 +365599,210 @@ func runPlan(q *PlanRequest, explain bool, out, side io.Writer, data []byte) err
 }
 
 func (r *PlanRange) UnmarshalJSON(b []byte) error { return json.Unmarshal(b, (*[3]float64)(r)) }
+
+// ---- orders for other operators -------------------------------------------------------------------
+
+// PlanInput is a relation that somebody else reads and joins: a table in Parquet files, a collection with conditions that section 16zz9 does not have, or the
+// result of other operators. Nothing of it is opened here.
+type PlanInput struct {
+	Name   string
+	Fields []tqField
+	Rows   float64     // about how many it has before its condition
+	Key    []int       // fields that no two rows have alike
+	Sample *PlanSample // nil: nothing is known of its values
+	Select *PlanRange  // the part that its condition selects, if the sample does not say it
+	Read   float64     // ns to read it and judge its condition; 0: as rows of a collection cost
+}
+
+// PlanSample are some rows of it with the fields that decide something decoded, in groups that lie together (a leaf, a page, a row group); a
+// group stands for Weight of those there are. Hit says what the relation's own condition says of each row: 1, 0, or .5 if that is not known.
+type PlanSample struct {
+	Cols   []tqCol // by field
+	Have   []bool  // those that are there
+	Hit    []float64
+	Groups []PlanGroup
+	Of     float64 // about how many groups there are
+	Whole  bool    // these are all rows
+}
+
+// PlanGroup is rows [From, To) of a sample.
+type PlanGroup struct {
+	From, To int
+	Weight   float64
+}
+
+// PlanEdge is an equality of fields of two inputs, by their places.
+type PlanEdge struct{ Left, LeftField, Right, RightField int }
+
+// PlanFilter is a condition over several inputs, which a join judges as soon as it has them all.
+type PlanFilter struct {
+	Inputs []int
+	Part   PlanRange // of the combinations that it leaves; zero: a third, or anything
+}
+
+// PlanStep is an input, or a join of two steps: Build is put in memory, Probe passes it.
+type PlanStep struct {
+	Input        int // -1: a join
+	Probe, Build *PlanStep
+	Edges        []int     // equalities that it joins by
+	Filters      []int     // conditions that can be judged here first
+	Rows         PlanRange // that it gives
+	Cost         float64   // ns, likely, with what is below
+}
+
+// qpGiven is the source of a relation that is not read here.
+type qpGiven struct {
+	fs   []tqField
+	rows float64
+}
+
+func (x *qpGiven) fields() []tqField { return x.fs }
+func (x *qpGiven) whole() tqRange    { return tqRange{} }
+func (x *qpGiven) count() int64      { return int64(x.rows) }
+func (x *qpGiven) tuple([]byte, int, *TypedValue, bool) (r tqRange, next []byte, ok bool) {
+	return r, nil, false
+}
+func (x *qpGiven) decode(*tqBatch, []int32, []int) error {
+	return tqErr("a sample lacks a field that decides something")
+}
+func (x *qpGiven) scan(context.Context, tqRange, bool, int, func(*tqBatch) (bool, error)) error {
+	return tqErr("a relation is not read here")
+}
+
+// PlanSampleOf takes a sample of an open collection with the given fields decoded, large values left unread. The caller fills Hit, or not at all: then every row counts.
+func (s *Store) PlanSampleOf(rd *RecordsReader, src tqSource, fields []int) (*PlanSample, error) {
+	_, all, err := qpIDs(src)
+	if err != nil {
+		return nil, err
+	}
+	m, err := s.qpSampleOf(rd, src, all, qpSampleLeaves)
+	if err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if err := m.decode(src, fields); err != nil {
+		return nil, err
+	}
+	out := &PlanSample{Cols: make([]tqCol, len(m.b.cols)), Have: make([]bool, len(m.b.cols)), Of: m.of, Whole: m.all}
+	for _, f := range fields { // others may be decoded meanwhile
+		out.Cols[f], out.Have[f] = m.b.cols[f], true
+	}
+	for _, l := range m.leaves {
+		out.Groups = append(out.Groups, PlanGroup{l.from, l.to, l.w})
+	}
+	return out, nil
+}
+
+// PlanOrder chooses in which order inputs are joined and which side of each join is kept in memory, by the samples, estimates and prices of this section. memory is what
+// all hash tables may take (0: as plans here have it). fixed: by the prices that plans begin with, so that the same question has the same answer.
+func (s *Store) PlanOrder(in []PlanInput, edges []PlanEdge, filters []PlanFilter, memory int64, fixed bool) (*PlanStep, error) {
+	if len(in) == 0 || len(in) > qpMaxTables || len(edges) > qpMaxJoins {
+		return nil, tqErr("an order is of 1 to %d relations and at most %d equalities", qpMaxTables, qpMaxJoins)
+	}
+	p := &qpPlanner{s: s, q: &PlanRequest{Sample: -1}, pairs: map[[2]int]PlanRange{}, sizes: map[uint32]PlanRange{}, memory: max(cmp.Or(memory, qpMemory), 1), filters: filters}
+	p.price = s.vols.plans.prices.now(fixed)
+	for i := range in {
+		x := &in[i]
+		fs := slices.Clone(x.Fields)
+		for f := range fs {
+			fs[f].seal()
+			fs[f].Key = slices.Index(x.Key, f) + 1
+		}
+		if x.Rows < 0 || x.Rows != x.Rows {
+			return nil, tqErr("relation %s has %v rows", x.Name, x.Rows)
+		}
+		t := &qpTab{as: x.Name, src: &qpGiven{fs, x.Rows}, fields: fs, rows: x.Rows, sel: qpUnknown, given: true}
+		if y := x.Sample; y != nil {
+			n := 0
+			for _, g := range y.Groups {
+				if g.From != n || g.To < g.From {
+					return nil, tqErr("relation %s: the groups of its sample are not one after the other", x.Name)
+				}
+				n = g.To
+			}
+			if y.Hit != nil && len(y.Hit) != n || len(y.Cols) != len(fs) || len(y.Have) != len(fs) {
+				return nil, tqErr("relation %s: its sample has %d rows of %d fields", x.Name, n, len(fs))
+			}
+			t.smp = &qpSample{all: y.Whole, of: y.Of, large: map[int][2]int64{}, keys: map[string]*qpKeys{}, b: tqBatch{keys: make([]string, n), cols: y.Cols, have: y.Have}}
+			for _, g := range y.Groups {
+				t.smp.leaves = append(t.smp.leaves, qpPicked{g.From, g.To, g.Weight})
+			}
+			if t.sel = qpExactly(1); y.Hit != nil {
+				t.sel = t.smp.part(y.Hit, nil)
+			}
+		}
+		if x.Select != nil {
+			t.sel = *x.Select
+		}
+		path := &qpPath{kind: "given", read: qpExactly(x.Rows)}
+		for k := range 3 {
+			path.got[k] = t.sel[k] * x.Rows
+			path.cost[k] = cmp.Or(x.Read, x.Rows*(p.price[qpRow]+4*p.price[qpField])) + path.got[k]*3*p.price[qpField]
+		}
+		t.paths, t.leaves = []*qpPath{path}, 1
+		p.tabs = append(p.tabs, t)
+	}
+	for i, e := range edges {
+		for _, x := range [][2]int{{e.Left, e.LeftField}, {e.Right, e.RightField}} {
+			if x[0] < 0 || x[0] >= len(in) || x[1] < 0 || x[1] >= len(in[x[0]].Fields) {
+				return nil, tqErr("equality %d is of a field that is not there", i)
+			}
+		}
+		a, b := &p.tabs[e.Left].fields[e.LeftField], &p.tabs[e.Right].fields[e.RightField]
+		if e.Left == e.Right || !a.like(b) {
+			return nil, tqErr("equality %d is not one of comparable fields of two relations", i)
+		}
+		p.edges = append(p.edges, qpEdge{t: [2]int{e.Left, e.Right}, f: [2]int{e.LeftField, e.RightField}})
+		for _, x := range [][2]int{{e.Left, e.LeftField}, {e.Right, e.RightField}} {
+			p.tabs[x[0]].wide += p.weight(p.tabs[x[0]], x[1])
+		}
+	}
+	if !p.connected() {
+		return nil, errPlanApart
+	}
+	if err := p.pick(); err != nil {
+		return nil, err
+	}
+	judged := uint32(0)
+	var step func(n *qpNode) *PlanStep
+	step = func(n *qpNode) *PlanStep {
+		x := &PlanStep{Input: -1, Rows: p.size(n.mask), Cost: p.costOf(n, 1)}
+		if n.op == "scan" {
+			x.Input = n.t
+			return x
+		}
+		x.Probe, x.Build, x.Edges = step(n.a), step(n.b), n.edges
+		for i, f := range filters {
+			if judged>>i&1 == 0 && p.covers(n.mask, f.Inputs) {
+				judged |= 1 << i
+				x.Filters = append(x.Filters, i)
+			}
+		}
+		return x
+	}
+	return step(p.root), nil
+}
+
+func (p *qpPlanner) covers(mask uint32, l []int) bool {
+	return !slices.ContainsFunc(l, func(t int) bool { return mask>>t&1 == 0 })
+}
+
+// connected reports that the equalities leave no table apart.
+func (p *qpPlanner) connected() bool {
+	joined := uint32(1)
+	for range p.tabs {
+		for _, e := range p.edges {
+			if m := uint32(1)<<e.t[0] | 1<<e.t[1]; joined&m != 0 {
+				joined |= m
+			}
+		}
+	}
+	return joined == 1<<len(p.tabs)-1
+}
+
+// errPlanApart: a caller that has an operator for all combinations plans each part for itself.
+var errPlanApart = fmt.Errorf("%w: the joins leave a table apart from the others: all combinations of rows are not made", errQuery)
 
 // =============================================================================
 // 17. Lifecycle / main
