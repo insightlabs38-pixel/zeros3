@@ -67,7 +67,7 @@ def want(M, recs, q, k, lo, metric='l2'):
     return [keys[i].item() if hasattr(keys[i], 'item') else keys[i] for i in o], d[o]
 def ask(gen, Q, k, lo, *more, show=None):
     np.save(WORK+'/q.npy', Q)
-    a = ['vectors', 'query', ID, '-field', 'emb', '-vectors', WORK+'/q.npy', '-k', k, '-gen', gen, '-select', key, *more]
+    a = ['vectors', 'query', ID, '-field', 'emb', '-vectors', WORK+'/q.npy', '-k', k, *(['-gen', gen] if gen else []), '-select', key, *more]
     if lo is not None: a += ['-where', json.dumps({'field': num, 'op': 'ge', 'value': lo})]
     p = run(show, *a, show=show is not None)
     got = [[] for _ in Q]
@@ -87,4 +87,39 @@ for gen, M, recs in ((V1, V, rows), (V2, W, rows), (V3, W, new), (V4, V, rows)):
         say('exact', generation=gen, where=lo, equal=ok, of=len(Q), **{k: st[k] for k in ('compared', 'find_ms', 'fetch_ms')})
 run('export', 'typed', 'export-vectors', ID, 'emb', WORK+'/o.npy', '-rows', WORK+'/o.jsonl', '-gen', V2)
 say('export equal', vectors=bool((np.load(WORK+'/o.npy') == W[order]).all()), rows=[json.loads(l) for l in open(WORK+'/o.jsonl')] == [rows[i] for i in order])
+
+# An index: made, measured by itself; then asked what it was not measured with (rows moved a little, and means of two rows), against numpy.
+before = disk()
+ix = json.loads(run('index build and measure', 'vectors', 'index-build', ID, '-field', 'emb', '-gen', V4).stdout)
+say('index', bytes_mb=round(ix['bytes']/1e6, 1), disk_mb=round(disk()-before, 1), recall=[(r['effort'], round(r['recall'], 4), round(r['recall_least'], 4), round(r['compared'])) for r in ix['recall']])
+run('index again, unmeasured', 'vectors', 'index-build', ID, '-field', 'emb', '-metric', 'cosine', '-gen', V4, '-unmeasured')
+pick = rng.choice(n, (100, 2), False)
+near = V[pick[:, 0]] + rng.normal(0, .01, (100, dim)).astype('f4')
+mid = ((V[pick[:, 0]] + V[pick[:, 1]])/2).astype('f4')
+def truth(Q, keep):
+    M = V.astype('f8'); sq = (M*M).sum(1); out = []
+    for q in Q.astype('f8'):
+        d = sq - 2*(M@q) + q@q; d[~keep] = np.inf
+        kth = np.sort(d)[min(9, keep.sum()-1)]; out.append(kth)
+    return np.array(out)
+have = np.array([-1e300 if r[num] is None else r[num] for r in rows])
+for what, Q in (('near rows', near), ('between rows', mid)):
+    for share in (1, .5, .1, .01):
+        lo = None if share == 1 else float(np.quantile(have, 1-share))
+        keep = np.ones(n, bool) if lo is None else have >= lo
+        kth = truth(Q, keep)
+        for more in (['-mode', 'exact'], [], ['-recall', '0.9'], ['-effort', '256']):
+            got, st = ask(V4, Q, 10, lo, *more)
+            hit = sum(sum(d <= kth[i]*(1+1e-9)+1e-9 for _, d in got[i]) for i in range(len(Q)))
+            say('ask', questions=what, selected=int(keep.sum()), how=' '.join(more) or 'auto', mode=st['mode'], complete=st['complete'], effort=st.get('effort'), promised=st.get('recall_measured'),
+                recall=round(hit/(10*len(Q)), 4), compared=st['compared']//len(Q), ms=round(st['find_ms']/len(Q), 3))
+one, st = ask(V4, near[:1], 10, None); say('one question, a new process', mode=st['mode'], ms=st['find_ms'])
+one, st = ask(V4, near[:1], 10, None, '-mode', 'exact'); say('one question, a new process', mode=st['mode'], ms=st['find_ms'])
+# Going on: the same correction with the index, and without one.
+a = ['vectors', 'load', ID, WORK+'/correct 1% of the vectors.jsonl', '-vectors', WORK+'/correct 1% of the vectors.npy', '-field', 'emb', '-op', 'update']
+b0 = disk(); run('correct 1%, the indexes go on', *a, '-index', 'all')
+say('grew', mb=round(disk()-b0, 1))
+got, st = ask(0, near, 10, None); say('the new head', mode=st['mode'], effort=st.get('effort'), ms=round(st['find_ms']/100, 3))
+run('index rebuild', 'vectors', 'index-refresh', ix['id'], '-rebuild')
+say('end', disk_mb=disk())
 json.dump({'id': ID, 'gens': [V1, V2, V3, V4]}, open(WORK+'/ids.json', 'w'))

@@ -106,7 +106,7 @@ func (s *Store) annUsable(t *TypedReader, field *TypedField, metric VectorMetric
 		out = append(out, x)
 	}
 	if len(l) == 0 {
-		why = append(why, "there is no vector index")
+		why = append(why, "there is no index of vectors")
 	}
 	return out, why, nil
 }
@@ -114,7 +114,7 @@ func (s *Store) annUsable(t *TypedReader, field *TypedField, metric VectorMetric
 func nearAnnOf(r *nearRun, field *tqField) (nearGraph, string, error) {
 	x, ok := r.by.(*nearTyped)
 	if !ok {
-		return nil, "an index of vectors is of a field with that type", nil
+		return nil, "there is no index of vectors: one is of a field of that type", nil
 	}
 	f, _ := x.t.schema.Field(field.Name)
 	l, why, err := r.rd.s.annUsable(x.t, f, x.m, r.q.Graph)

@@ -345904,7 +345904,7 @@ type nearRun struct {
 }
 
 // nearOpen makes a request ready: its generation, its predicate, its vectors.
-func (s *Store) nearOpen(q *RecordsNearest) (r *nearRun, done func(), err error) {
+func (s *Store) nearOpen(q *RecordsNearest) (r *nearRun, free func(), err error) {
 	switch {
 	case q.Version != nearVersion:
 		return nil, nil, tqErr("version %d (this build speaks %d)", q.Version, nearVersion)

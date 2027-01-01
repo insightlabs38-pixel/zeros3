@@ -297,6 +297,9 @@ func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int
 	}
 	for _, x := range l {
 		effort, measured, no := vqEffort(x.tuned(), q, q.K)
+		if k > nearMaxK {
+			no = fmt.Sprintf("k is more than %d", nearMaxK-1)
+		}
 		if no != "" {
 			st.Why = append(st.Why, x.name()+": "+no)
 			continue

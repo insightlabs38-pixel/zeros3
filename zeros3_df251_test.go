@@ -1125,3 +1125,220 @@ func TestDF251Beside(t *testing.T) {
 		t.Fatalf("verify: %+v", v.Issues)
 	}
 }
+
+func df251Islands(r *rand.Rand, n int) (out []df251Row) { // rows around some points
+	var at [][]float32
+	for range 12 {
+		at = append(at, []float32{r.Float32() * 9, r.Float32() * 9, r.Float32() * 9, r.Float32() * 9, r.Float32() * 9})
+	}
+	for i := range n {
+		x := df251Row{Tag: "a", ID: int64(i), N: int64(r.IntN(20))}
+		if i%40 > 0 {
+			x.Emb = slices.Clone(at[r.IntN(len(at))])
+			for j := range x.Emb {
+				x.Emb[j] += r.Float32()
+			}
+		}
+		out = append(out, x)
+	}
+	return out
+}
+
+func df251Map(l []df251Row) df251Rows {
+	m := df251Rows{}
+	for _, x := range l {
+		m[x.key()] = x
+	}
+	return m
+}
+
+// The course of an application: a load, an index that is measured, questions; a correction that the index goes on with; both generations asked;
+// a change that leaves the index behind, which costs time and no rows; a refresh, an interrupted build, a rebuild; the whole in an archive elsewhere,
+// where answers and exact distances are the same; the index taken away.
+func TestDF251Course(t *testing.T) {
+	flat := annFlat
+	annFlat = 200
+	defer func() { annFlat = flat }()
+	s := newTestStore(t)
+	r := rand.New(rand.NewPCG(251, 9))
+	id := must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
+	rows := df251Islands(r, 1500)
+	one := df251Load(t, s, id, rows, VectorLoad{}).Root
+	ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "emb", Tune: VectorTune{Sample: 60}}))
+	if !ix.Ready || !ix.Head || !ix.Measured || ix.Rows != 1500-38 || len(ix.Recall) == 0 || ix.Recall[len(ix.Recall)-1].Recall < 0.99 || ix.Recall[0].Questions != 60 || !slices.Equal(ix.Answers, []uint64{one.Gen}) {
+		t.Fatalf("%+v", ix)
+	}
+	asks := [][]float32{rows[7].Emb, rows[90].Emb, {1, 2, 3, 4, 5}, {9, 0, 9, 0, 9}}
+	models := map[uint64]df251Rows{one.Gen: df251Map(rows)}
+	ask := func(s *Store, root *RecordsRoot, f func(*VectorQuery), keep func(df251Row) bool) *VectorAnswers {
+		t.Helper()
+		q := VectorQuery{Version: 1, From: df251At(root), Field: "emb", K: 8, Vectors: df251Asks(asks...), Recall: 0.8}
+		f(&q)
+		a := must2(s.VectorsQuery(t.Context(), &q))
+		if keep == nil {
+			keep = func(df251Row) bool { return true }
+		}
+		found, all := 0, 0
+		for i, v := range asks {
+			want := df251Want(models[root.Gen].nearest("l2sq", v, q.K, keep))
+			got := df251Hits(a.Hits[i])
+			if a.Stats.Complete && !slices.Equal(got, want) {
+				t.Fatalf("%+v: a complete answer\n%v, want\n%v", a.Stats, got, want)
+			}
+			for _, h := range a.Hits[i] { // what is shown is true, whoever found it
+				var k []any
+				mustOK(t, json.Unmarshal(h.Key, &k))
+				row, ok := models[root.Gen][df251Row{Tag: k[0].(string), ID: int64(k[1].(float64))}.key()]
+				if !ok || !keep(row) || h.Distance != df251Exact("l2sq", v, row.Emb) {
+					t.Fatalf("%+v is not in the answer to %+v", h, q)
+				}
+			}
+			for _, w := range want {
+				found += b2i(slices.Contains(got, w))
+			}
+			all += len(want)
+		}
+		if 10*found < 8*all {
+			t.Fatalf("%+v: %d of %d of the nearest rows", a.Stats, found, all)
+		}
+		return a
+	}
+	none := func(*VectorQuery) {}
+	if a := ask(s, one, none, nil); a.Stats.Mode != "approx" || a.Stats.Recall < 0.8 || !strings.HasPrefix(a.Stats.Index, ix.ID) {
+		t.Fatalf("%+v", a.Stats)
+	}
+	// A correction with the index: it answers for the new generation from its first moment, and for the one before.
+	fixed := slices.Clone(rows[100:160])
+	for i := range fixed {
+		fixed[i].Emb = []float32{9, 0, 9, 0, 9 + float32(i)/8}
+	}
+	load := df251Load(t, s, id, fixed, VectorLoad{Op: "update"})
+	if got := must2(s.VectorIndexes(id)); got[0].Head {
+		t.Fatalf("an index that nobody named went on: %+v", got[0])
+	}
+	two := load.Root
+	m := maps.Clone(models[one.Gen])
+	maps.Copy(m, df251Map(fixed))
+	models[two.Gen] = m
+	if a := ask(s, two, none, nil); a.Stats.Mode != "exact" || len(a.Stats.Why) != 1 || !strings.Contains(a.Stats.Why[0], "answers for this generation") {
+		t.Fatalf("an index that is behind: %+v", a.Stats)
+	}
+	if _, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: df251At(two), Field: "emb", K: 1, Vectors: df251Asks(asks[0]), Mode: "approx"}); !errors.Is(err, errIndexStale) {
+		t.Fatalf("an approximate answer without an index: %v", err)
+	}
+	if x := must2(s.VectorIndexRefresh(t.Context(), ix.ID, 0, false)); !x.Head || !slices.Equal(x.Answers, []uint64{one.Gen, two.Gen}) || !x.Measured {
+		t.Fatalf("%+v", x)
+	}
+	moved := ask(s, one, func(q *VectorQuery) { q.Against = two.Gen }, nil)
+	if moved.Stats.Mode != "approx" || moved.AgStats.Mode != "approx" || len(moved.Moved[3].Came) < 6 || len(moved.Moved[2].Came) > 2 {
+		t.Fatalf("%+v %+v", moved.AgStats, moved.Moved)
+	}
+	again := slices.Clone(rows[200:230])
+	for i := range again {
+		again[i].N, again[i].Emb = 3, nil // the numbers alone: no vector moves
+	}
+	l := VectorLoad{To: id, Op: "update", Source: "numbers"}
+	at := must2(s.VectorLoadBegin(l))
+	must2(s.VectorLoadPart(at.Stage, df251Part(0, again, true)))
+	res := must2(s.VectorLoadCommit(t.Context(), at.Stage, 30, "", []string{"all"}))
+	three := res.Root
+	m = maps.Clone(m)
+	for _, x := range again {
+		x.Emb = m[x.key()].Emb
+		m[x.key()] = x
+	}
+	models[three.Gen] = m
+	if x := must2(s.VectorIndexes(id))[0]; !x.Head || len(res.Behind) > 0 || x.Source != three.Gen || x.Dead != 59 {
+		t.Fatalf("the index did not go on with the load: %+v %v", x, res.Behind)
+	}
+	// With an expression: the index or the rows, and then only selected ones.
+	for _, n := range []int64{1, 3, 15} {
+		keep := func(x df251Row) bool { return x.N >= 0 && x.N < n }
+		ask(s, three, func(q *VectorQuery) {
+			q.Where = &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage(fmt.Sprint(n))}
+		}, keep)
+	}
+	like := must2(s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: df251At(three), Field: "emb", K: 3, Like: []json.RawMessage{json.RawMessage(`["a",7]`)}, Recall: 0.8}))
+	if like.Stats.Mode != "approx" || len(like.Hits[0]) != 3 || slices.ContainsFunc(like.Hits[0], func(h VectorHit) bool { return string(h.Key) == `["a",7]` }) {
+		t.Fatalf("%+v", like)
+	}
+	// Readers and writers of both kinds of index in one decision.
+	byN := must2(s.IndexCreate(IndexDef{Source: id, Fields: []IndexField{{Path: "n"}}}, IndexRefreshOptions{})).ID
+	x := df251Row{Tag: "a", ID: 9000, N: 4, Emb: []float32{1, 2, 3, 4, 5}}
+	at = must2(s.VectorLoadBegin(VectorLoad{To: id, Op: "insert", Field: "emb", Source: "one"}))
+	must2(s.VectorLoadPart(at.Stage, df251Part(0, []df251Row{x}, false)))
+	four := must2(s.VectorLoadCommit(t.Context(), at.Stage, 1, "", []string{ix.ID, byN})).Root
+	m = maps.Clone(m)
+	m[x.key()] = x
+	models[four.Gen] = m
+	must2(s.IndexFor(byN, four)).Close()
+	if a := ask(s, four, none, nil); a.Stats.Mode != "approx" || string(a.Hits[2][0].Key) != `["a",9000]` {
+		t.Fatalf("%+v", a)
+	}
+	// Elsewhere: an archive of everything. The rows, the index and what was measured are there.
+	name := filepath.Join(t.TempDir(), "a.zsa")
+	f := must2(os.Create(name))
+	must2(writeArchive(s, nil, must2(s.archiveSelect(true, nil, nil)), f, archiveOptions{codec: archLZMA}))
+	mustOK(t, f.Close())
+	d := t.TempDir()
+	must2(importArchiveFiles(d, []string{name}, nil))
+	y := must2(OpenStore(d))
+	defer y.Close()
+	for _, root := range []*RecordsRoot{one, two, three, four} {
+		a, b := ask(s, root, none, nil), ask(y, root, none, nil)
+		a.Stats, b.Stats = VectorFound{Mode: a.Stats.Mode}, VectorFound{Mode: b.Stats.Mode}
+		if got, want := must2(json.Marshal(b)), must2(json.Marshal(a)); !bytes.Equal(got, want) {
+			t.Fatalf("generation %d elsewhere:\n%s\n%s", root.Gen, got, want)
+		}
+	}
+	if c := must2(y.AnnVerify(ix.ID, 0)); len(c.Problems) > 0 {
+		t.Fatalf("%+v", c)
+	}
+	// A build that stops: what is there says so, answers nothing, and a refresh makes it.
+	stop := errors.New("stop")
+	func() {
+		defer func() {
+			testHook = nil
+			if e := recover(); e != stop {
+				t.Fatalf("%v", e)
+			}
+		}()
+		withTestHook(t, func(p string) {
+			if p == hookIndexStep {
+				panic(stop)
+			}
+		})
+		y.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "emb", Metric: "cosine"})
+	}()
+	mustOK(t, y.Close())
+	y = must2(OpenStore(d))
+	var half string
+	for _, x := range must2(y.VectorIndexes(id)) {
+		if !x.Ready {
+			half = x.ID
+		}
+	}
+	if a := must2(y.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: df251At(four), Field: "emb", Metric: "cosine", K: 2, Vectors: df251Asks(asks[2])})); half == "" || a.Stats.Mode != "exact" || len(a.Stats.Why) != 2 {
+		t.Fatalf("%q %+v", half, a.Stats)
+	}
+	if x := must2(y.VectorIndexRefresh(t.Context(), half, 0, false)); !x.Ready || !x.Head || x.Measured {
+		t.Fatalf("%+v", x)
+	}
+	if x := must2(y.VectorIndexMeasure(t.Context(), half, VectorTune{K: 5, Vectors: df251Asks(asks...)})); !x.Measured || x.Recall[0].Questions != 4 || x.Recall[0].K != 5 {
+		t.Fatalf("%+v", x)
+	}
+	// Made anew it is measured anew; taken away, answers are those of the rows.
+	if x := must2(y.VectorIndexRefresh(t.Context(), ix.ID, 0, true)); !x.Measured || x.Dead != 0 || x.Recall[0].Questions != 60 {
+		t.Fatalf("%+v", x)
+	}
+	mustOK(t, y.VectorIndexDrop(ix.ID))
+	if err := y.VectorIndexDrop(id); !errors.Is(err, errNoAnn) {
+		t.Fatalf("dropping a collection as an index: %v", err)
+	}
+	if a := ask(y, four, none, nil); a.Stats.Mode != "exact" {
+		t.Fatalf("%+v", a.Stats)
+	}
+	if v := must2(y.Verify(true)); !v.OK() {
+		t.Fatalf("verify: %+v", v.Issues)
+	}
+}
