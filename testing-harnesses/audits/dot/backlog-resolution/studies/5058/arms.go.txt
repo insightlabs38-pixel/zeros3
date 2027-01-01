@@ -1,0 +1,34 @@
+        var stockDigest [32]byte
+        for _,mode:=range []string{"stock","cascade"}{
+            dest,e:=OpenStore(t.TempDir());must(e)
+            runtime.GC()
+            var before,after runtime.MemStats;runtime.ReadMemStats(&before)
+            start:=time.Now()
+            stats:=VolumeCommitStats{}
+            sink:=dest.newVolSink(head.ValueBytes,&stats)
+            h:=sha256.New()
+            var tree volRef
+            var rows []ftRow
+            c:=newCascade5058(dest,sink)
+            nr,kb,vb:=catalogVisit5058(t,a,ar,sink,func(row ftRow){
+                rowDigest5058(h,row.key,row.val)
+                if mode=="stock"{rows=append(rows,row)}else{must(c.add(row))}
+            })
+            if nr!=head.Records||kb!=head.KeyBytes||vb!=head.ValueBytes{t.Fatal("catalog counts")}
+            if mode=="stock"{tree,e=recMap.edit(dest,sink,volRef{},rows)}else{tree,e=c.finish()}
+            must(e);must(sink.flush());sink.abort()
+            if tree!=head.tree{t.Fatal("canonical tree",mode,tree,head.tree)}
+            clone:=*recorded;clone.tree=tree;clone.seal()
+            if clone.commit!=head.commit||!bytes.Equal(clone.raw,head.raw){t.Fatal("root")}
+            expected:=[32]byte(h.Sum(nil));if mode=="stock"{stockDigest=expected}else if expected!=stockDigest{t.Fatal("source row identity")}
+            it:=(&ftView{s:dest,kind:recMap,tree:tree}).iter("")
+            actual:=sha256.New();var count int64
+            for it.next(){rowDigest5058(actual,it.key,it.val);count++}
+            must(it.err());if count!=nr||[32]byte(actual.Sum(nil))!=expected{t.Fatal("native readback")}
+            elapsed:=time.Since(start);runtime.ReadMemStats(&after)
+            var nodeRaw int64;var nodeCount int
+            for i:=0;i<int(a.hdr.Records);i++{if a.rec(i)[36]==archNode{nodeRaw+=int64(a.recLen(i));nodeCount++}}
+            if nodeRaw!=stats.NodeBytes||int64(nodeCount)!=stats.NodesNew{t.Fatal("exact node bytes/count")}
+            t.Logf("label=%s mode=%s records=%d node_raw=%d nodes=%d archive_bytes=%d total_alloc=%d wall_ms=%.3f exact=true",label,mode,nr,nodeRaw,nodeCount,st.ArchiveBytes,after.TotalAlloc-before.TotalAlloc,float64(elapsed.Microseconds())/1000)
+            must(dest.Close())
+        }

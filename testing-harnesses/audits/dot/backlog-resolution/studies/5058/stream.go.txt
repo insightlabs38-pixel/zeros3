@@ -1,0 +1,49 @@
+// Each level holds at most one prospective final child, or its ordinary
+// ftBuilder's unfinished node. Drain completed output immediately instead of
+// retaining every lower-level entry. Exact boundary function stays native.
+type level5058 struct{pending *ftEnt; builder *ftBuilder}
+type cascade5058 struct{s *Store;sink *volSink;levels []*level5058;leaf ftBuilder}
+func newCascade5058(s *Store,k *volSink)*cascade5058{
+ c:=&cascade5058{s:s,sink:k};c.leaf=ftBuilder{s:s,kind:recMap,sink:k};return c
+}
+func(c *cascade5058)drain(b *ftBuilder)error{
+ for _,e:=range b.out{if err:=c.forward(b.level+1,e);err!=nil{return err}}
+ b.out=b.out[:0];return nil
+}
+func(c *cascade5058)forward(level int,e ftEnt)error{
+ if level>ftMaxLevel+1{return fmt.Errorf("tree depth")}
+ for len(c.levels)<level{c.levels=append(c.levels,&level5058{})}
+ q:=c.levels[level-1]
+ if q.builder==nil&&q.pending==nil{q.pending=&e;return nil}
+ if q.builder==nil{
+  if level>ftMaxLevel{return fmt.Errorf("tree depth")}
+  q.builder=&ftBuilder{s:c.s,kind:recMap,sink:c.sink,level:level}
+  if err:=q.builder.add(*q.pending);err!=nil{return err};q.pending=nil
+  if err:=c.drain(q.builder);err!=nil{return err}
+ }
+ if err:=q.builder.add(e);err!=nil{return err};return c.drain(q.builder)
+}
+func(c *cascade5058)add(e ftRow)error{
+ if err:=c.leaf.add(ftEnt{key:e.key,val:e.val});err!=nil{return err}
+ return c.drain(&c.leaf)
+}
+func(c *cascade5058)finish()(volRef,error){
+ if e:=c.leaf.flush();e!=nil{return volRef{},e}
+ if e:=c.drain(&c.leaf);e!=nil{return volRef{},e}
+ for level:=0;level<len(c.levels);level++{
+  q:=c.levels[level]
+  if q.builder==nil{
+   if q.pending==nil{return volRef{},fmt.Errorf("missing level")}
+   top:=q.pending.kid
+   for top.level>0{n,e:=c.s.mapNode(recMap,top);if e!=nil{return volRef{},e};if len(n.kids)>1{break};top=n.kids[0]}
+   return top,nil
+  }
+  if e:=q.builder.flush();e!=nil{return volRef{},e}
+  if e:=c.drain(q.builder);e!=nil{return volRef{},e}
+ }
+ return volRef{},nil
+}
+func rowDigest5058(h hash.Hash,k string,v []byte){
+ var b [8]byte;binary.LittleEndian.PutUint64(b[:],uint64(len(k)));h.Write(b[:]);h.Write([]byte(k))
+ binary.LittleEndian.PutUint64(b[:],uint64(len(v)));h.Write(b[:]);h.Write(v)
+}

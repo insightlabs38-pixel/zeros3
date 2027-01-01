@@ -1,0 +1,7 @@
+=== RUN   TestGenerationLifecycleRepack5041
+=== RUN   TestGenerationLifecycleRepack5041/delta
+    reference_test.go:207: arm=delta removed=9 newly_dead_packs=4 newly_dead_bytes=3507366 before_disk=20725760 post_gc_disk=20692992 final_disk=18497536 selected=2 carry_read=3958100 written=3986468 reclaimed=2193945 exact=true
+--- PASS: TestGenerationLifecycleRepack5041 (2.64s)
+    --- PASS: TestGenerationLifecycleRepack5041/delta (2.64s)
+PASS
+ok  	command-line-arguments	2.655s
