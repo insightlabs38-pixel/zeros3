@@ -1,0 +1,244 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "74551132d69c00a3a99cfee2290f3d651d1bd8507c6fb53e16745661d6a3cf72"
+ 
+ // END rgProducerSource
+ 
+@@ -307743,11 +307743,12 @@
+ 	zeros3ViewReadPath    = "/_zeros3/v1/view/read"
+ 	zeros3ViewExtentsPath = "/_zeros3/v1/view/extents"
+ 
+-	viewsDir          = "views"
+-	viewBucketPrefix  = "view-"
+-	viewFormat        = "zeros3-view"
+-	viewVersion       = 1
+-	viewSelectVersion = 2 // of the file of a view with a selection, which older builds would not show
++	viewsDir           = "views"
++	viewBucketPrefix   = "view-"
++	viewFormat         = "zeros3-view"
++	viewVersion        = 1
++	viewSelectVersion  = 2 // of the file of a view with a selection, which older builds would not show
++	viewRecordsVersion = 3 // views containing record collections; older builds must not infer a file root
+ 
+ 	viewsMax       = 256 // of a store
+ 	viewsMaxOwner  = 64  // of one owner
+@@ -307783,7 +307784,7 @@
+ // ID, and Generation 0 means the state at the instant. Commitment, if given, must be the member's.
+ type ViewMember struct {
+ 	Name       string `json:"name"`
+-	Kind       string `json:"kind"` // snapshot, volume or tree
++	Kind       string `json:"kind"` // snapshot, volume, tree or records
+ 	Bucket     string `json:"bucket,omitempty"`
+ 	Prefix     string `json:"prefix,omitempty"`
+ 	ID         string `json:"id,omitempty"`
+@@ -307793,6 +307794,8 @@
+ 	Path       string `json:"path,omitempty"` // in the view: "NAME/", or "NAME.img" of a volume
+ 	Files      int64  `json:"files,omitempty"`
+ 	Bytes      int64  `json:"bytes,omitempty"`
++	Records    int64  `json:"records,omitempty"`
++	Rows       int64  `json:"rows,omitempty"`
+ 	// Select is set for a member that shows a selection (section 16ze2), and Selected says what that has. Commitment, Files and Bytes are the root's.
+ 	Select   *TableSelect   `json:"select,omitempty"`
+ 	Selected *TableSelected `json:"selected,omitempty"`
+@@ -307889,6 +307892,8 @@
+ func (m *ViewMember) setPath() {
+ 	if m.Path = m.Name + "/"; m.Kind == "volume" {
+ 		m.Path = m.Name + ".img"
++	} else if m.Kind == "records" {
++		m.Path = "" // read through the record interfaces, not a virtual S3 file
+ 	}
+ }
+ 
+@@ -307922,7 +307927,7 @@
+ 		case "snapshot":
+ 			ok = m.Generation == 0 && (ok && m.Bucket == "" && m.Prefix == "" || m.ID == "" && m.Bucket != "")
+ 			m.Prefix = strings.Trim(m.Prefix, "/")
+-		case "volume", "tree":
++		case "volume", "tree", "records":
+ 			ok = ok && m.Bucket == "" && m.Prefix == ""
+ 		default:
+ 			ok = false
+@@ -307936,7 +307941,7 @@
+ 		if !ok {
+ 			return viewErr("member %s: want a snapshot with a bucket or an ID, or a volume or tree with an ID; a commitment goes with a fixed one", m.Name)
+ 		}
+-		m.Files, m.Bytes = 0, 0
++		m.Files, m.Bytes, m.Records, m.Rows = 0, 0, 0, 0
+ 		m.setPath()
+ 	}
+ 	return nil
+@@ -308140,10 +308145,13 @@
+ 	}
+ 	var live []CaptureMember
+ 	var at []int
++	if slices.ContainsFunc(rec.Members, func(m ViewMember) bool { return m.Kind == "records" }) {
++		x.lease.Version = viewRecordsVersion
++	}
+ 	for i := range rec.Members {
+ 		m := &rec.Members[i]
+ 		if !m.live() {
+-			for kind, none := range map[string]error{"snapshot": errNoSuchSnapshot, "volume": errNoSuchVolume, "tree": errNoSuchFileTree} {
++			for kind, none := range map[string]error{"snapshot": errNoSuchSnapshot, "volume": errNoSuchVolume, "tree": errNoSuchFileTree, "records": errNoSuchRecords} {
+ 				if m.Kind == kind && s.ownHas(o, kind, m.ID, none) != nil {
+ 					return fmt.Errorf("member %s: %w", m.Name, none)
+ 				}
+@@ -308154,7 +308162,7 @@
+ 			continue
+ 		}
+ 		c := CaptureMember{Name: m.Name, Kind: m.Kind, ID: m.ID, Bucket: m.Bucket, Prefix: m.Prefix}
+-		kind, id, none := m.Kind, m.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree}[m.Kind]
++		kind, id, none := m.Kind, m.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree, "records": errNoSuchRecords}[m.Kind]
+ 		if kind == "snapshot" {
+ 			kind, id, none = "bucket", m.Bucket, errNoSuchBucket
+ 		}
+@@ -308183,11 +308191,14 @@
+ 		if i < 0 {
+ 			return viewErr("no member %q to select from", name)
+ 		}
++		if rec.Members[i].Kind == "records" {
++			return viewErr("member %s is a record collection, not a file selection", name)
++		}
+ 		if rec.Members[i].Select != nil {
+ 			return viewErr("member %s shows a selection already", name)
+ 		}
+ 		rec.Members[i].Select = &sel
+-		x.lease.Version = viewSelectVersion
++		x.lease.Version = max(x.lease.Version, viewSelectVersion)
+ 		if q.From != "" {
+ 			x.lease.Plan = "" // that was the other view's
+ 		}
+@@ -308262,7 +308273,7 @@
+ 	x.pins = append(x.pins, s.viewPinned(m))
+ 	if captured {
+ 		c := CaptureMember{Kind: m.Kind, ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}
+-		if err := s.captureHas(&c); errors.Is(err, errNoSuchSnapshot) || errors.Is(err, errNoSuchVolume) || errors.Is(err, errNoSuchFileTree) {
++		if err := s.captureHas(&c); errors.Is(err, errNoSuchSnapshot) || errors.Is(err, errNoSuchVolume) || errors.Is(err, errNoSuchFileTree) || errors.Is(err, errNoSuchRecords) {
+ 			return err
+ 		} else if err != nil {
+ 			return fmt.Errorf("%w: %w", errVolumeConflict, err)
+@@ -308302,6 +308313,8 @@
+ 		k := volumeKind
+ 		if m.Kind == "tree" {
+ 			k = fileTreeKind
++		} else if m.Kind == "records" {
++			k = recordKind
+ 		}
+ 		r, err := s.typedRoot(k, m.ID, m.Generation)
+ 		if err != nil {
+@@ -308317,7 +308330,9 @@
+ 
+ func (m *ViewMember) describe(r *bundleRoot) {
+ 	m.Generation, m.Commitment = r.gen, hex.EncodeToString(r.commit[:])
+-	if r.tree != nil {
++	if r.rec != nil {
++		m.Records, m.Rows, m.Bytes = r.rec.Records, r.rec.Rows, r.rec.ValueBytes
++	} else if r.tree != nil {
+ 		m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
+ 	} else {
+ 		m.Bytes = r.vol.Size
+@@ -308485,7 +308500,7 @@
+ 			err = json.Unmarshal(b, &x.lease)
+ 		}
+ 		l := &x.lease
+-		if err == nil && (l.Format != viewFormat || l.Version != viewVersion && l.Version != viewSelectVersion || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
++		if err == nil && (l.Format != viewFormat || l.Version != viewVersion && l.Version != viewSelectVersion && l.Version != viewRecordsVersion || l.Version != viewRecordsVersion && slices.ContainsFunc(l.Record.Members, func(m ViewMember) bool { return m.Kind == "records" }) || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
+ 			err = errors.New("not a view of this build")
+ 		}
+ 		if err != nil { // it may be a later build's
+@@ -308830,6 +308845,9 @@
+ 
+ func (x *view) roots() {
+ 	for _, m := range x.lease.Record.Members {
++		if m.Kind == "records" {
++			continue
++		}
+ 		x.by[m.Path] = &viewRoot{s: x.s, m: m, at: m.Path}
+ 	}
+ }
+@@ -309215,6 +309233,69 @@
+ 
+ // ---- native requests ---------------------------------------------------------------------
+ 
++// viewRecords opens the collection of this immutable cut, while holding the view.
++// The caller must close the reader before releasing the use.
++func (s *Store) viewRecords(id, name string, o *owner) (ViewMember, *RecordsReader, func(), error) {
++	x, done, err := s.views.use(id, o)
++	if err != nil {
++		return ViewMember{}, nil, nil, err
++	}
++	for _, m := range x.lease.Record.Members {
++		if m.Name != name || m.Kind != "records" {
++			continue
++		}
++		rd, err := s.RecordsOpen(m.ID, m.Generation)
++		if err != nil {
++			done()
++			return ViewMember{}, nil, nil, err
++		}
++		if hex.EncodeToString(rd.root.commit[:]) != m.Commitment {
++			rd.Close()
++			done()
++			return ViewMember{}, nil, nil, errVolumeConflict
++		}
++		return m, rd, done, nil
++	}
++	done()
++	return ViewMember{}, nil, nil, viewErr("no record member %q", name)
++}
++
++// ViewRecordsScan reads native records of one named member at the cut, using
++// the ordinary record-scan semantics and borrowed callback values.
++func (s *Store) ViewRecordsScan(id, name string, o *owner, q RecordsScan, fn func(Record) error) (ViewMember, string, error) {
++	if fn == nil {
++		return ViewMember{}, "", viewErr("records scan needs a callback")
++	}
++	m, rd, done, err := s.viewRecords(id, name, o)
++	if err != nil {
++		return m, "", err
++	}
++	defer done()
++	defer rd.Close()
++	next, err := rd.Scan(q, fn)
++	return m, next, err
++}
++
++// ViewTypedScan reads typed rows of a named member at precisely the same cut
++// as the view's other members. The existing scan token binds the generation.
++func (s *Store) ViewTypedScan(id, name string, o *owner, q TypedScan, fn func(*TypedRow) error) (ViewMember, TypedScanned, error) {
++	if fn == nil {
++		return ViewMember{}, TypedScanned{}, viewErr("typed scan needs a callback")
++	}
++	m, rd, done, err := s.viewRecords(id, name, o)
++	if err != nil {
++		return m, TypedScanned{}, err
++	}
++	defer done()
++	defer rd.Close()
++	tr, err := typedReaderOf(rd)
++	if err != nil {
++		return m, TypedScanned{}, err
++	}
++	st, err := tr.Scan(q, fn)
++	return m, st, err
++}
++
+ // ViewRead is a range of a file of a view. Length 0 asks for the file's size and ETag only.
+ type ViewRead struct {
+ 	Path   string `json:"path"`
+@@ -309546,6 +309627,11 @@
+ 			return res, fmt.Errorf("view: no member %q", n)
+ 		}
+ 	}
++	for _, m := range rec.Members {
++		if m.Kind == "records" && (len(only) == 0 || slices.Contains(only, m.Name)) {
++			return res, fmt.Errorf("view: member %s is a record collection; copy files with an explicit member list, export records separately", m.Name)
++		}
++	}
+ 	defer keepView(cfg, &rec)()
+ 	res.View, res.Cut, res.Out = rec.View, rec.Cut, filepath.Clean(out)
+ 	if _, err := os.Lstat(res.Out); err == nil {
