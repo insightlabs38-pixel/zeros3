@@ -1,0 +1,58 @@
+=== RUN   TestNativeIndexGroupedPages5154
+    reference_test.go:253: phase=0 runs=0 native_index_rows=21568 native_index_value_bytes=1106280 grouped_rows=1941 generic_bytes=2525203 adaptive_bytes=1842380 binary_groups=1935 changed_groups=1941 group_node_bytes=605538 native_refresh_node_bytes=2638019
+    reference_test.go:359: phase=0 query=0 page=0 rows=17 groups=2 decoded_postings=23 group_value_bytes=2152 exact_token=true
+    reference_test.go:359: phase=0 query=0 page=1 rows=17 groups=2 decoded_postings=22 group_value_bytes=1898 exact_token=true
+    reference_test.go:359: phase=0 query=0 page=2 rows=17 groups=3 decoded_postings=34 group_value_bytes=3157 exact_token=true
+    reference_test.go:359: phase=0 query=0 page=3 rows=17 groups=2 decoded_postings=26 group_value_bytes=2466 exact_token=true
+    reference_test.go:359: phase=0 query=1 page=0 rows=64 groups=6 decoded_postings=80 group_value_bytes=7468 exact_token=true
+    reference_test.go:359: phase=0 query=1 page=1 rows=64 groups=5 decoded_postings=91 group_value_bytes=8520 exact_token=true
+    reference_test.go:359: phase=0 query=1 page=2 rows=64 groups=5 decoded_postings=102 group_value_bytes=9546 exact_token=true
+    reference_test.go:359: phase=0 query=1 page=3 rows=64 groups=4 decoded_postings=76 group_value_bytes=6883 exact_token=true
+    reference_test.go:359: phase=0 query=2 page=0 rows=31 groups=7 decoded_postings=40 group_value_bytes=3378 exact_token=true
+    reference_test.go:359: phase=0 query=2 page=1 rows=31 groups=4 decoded_postings=57 group_value_bytes=5105 exact_token=true
+    reference_test.go:359: phase=0 query=2 page=2 rows=31 groups=3 decoded_postings=42 group_value_bytes=3689 exact_token=true
+    reference_test.go:359: phase=0 query=2 page=3 rows=31 groups=3 decoded_postings=45 group_value_bytes=3946 exact_token=true
+    reference_test.go:359: phase=0 query=3 page=0 rows=127 groups=12 decoded_postings=135 group_value_bytes=12527 exact_token=true
+    reference_test.go:359: phase=0 query=3 page=1 rows=127 groups=13 decoded_postings=139 group_value_bytes=13093 exact_token=true
+    reference_test.go:359: phase=0 query=3 page=2 rows=127 groups=13 decoded_postings=139 group_value_bytes=12780 exact_token=true
+    reference_test.go:359: phase=0 query=3 page=3 rows=127 groups=14 decoded_postings=131 group_value_bytes=12444 exact_token=true
+    reference_test.go:359: phase=0 query=4 page=0 rows=0 groups=0 decoded_postings=0 group_value_bytes=0 exact_token=true
+    reference_test.go:253: phase=1 runs=1 native_index_rows=21606 native_index_value_bytes=1107418 grouped_rows=1940 generic_bytes=2525364 adaptive_bytes=1842539 binary_groups=1934 changed_groups=37 group_node_bytes=181394 native_refresh_node_bytes=11233
+    reference_test.go:359: phase=1 query=0 page=0 rows=17 groups=2 decoded_postings=23 group_value_bytes=2152 exact_token=true
+    reference_test.go:359: phase=1 query=0 page=1 rows=17 groups=2 decoded_postings=22 group_value_bytes=1898 exact_token=true
+    reference_test.go:359: phase=1 query=0 page=2 rows=17 groups=3 decoded_postings=34 group_value_bytes=3157 exact_token=true
+    reference_test.go:359: phase=1 query=0 page=3 rows=17 groups=2 decoded_postings=26 group_value_bytes=2466 exact_token=true
+    reference_test.go:359: phase=1 query=1 page=0 rows=64 groups=5 decoded_postings=65 group_value_bytes=6064 exact_token=true
+    reference_test.go:359: phase=1 query=1 page=1 rows=64 groups=5 decoded_postings=90 group_value_bytes=8447 exact_token=true
+    reference_test.go:359: phase=1 query=1 page=2 rows=64 groups=5 decoded_postings=102 group_value_bytes=9546 exact_token=true
+    reference_test.go:359: phase=1 query=1 page=3 rows=64 groups=4 decoded_postings=76 group_value_bytes=6883 exact_token=true
+    reference_test.go:359: phase=1 query=2 page=0 rows=31 groups=7 decoded_postings=40 group_value_bytes=3378 exact_token=true
+    reference_test.go:359: phase=1 query=2 page=1 rows=31 groups=4 decoded_postings=57 group_value_bytes=5105 exact_token=true
+    reference_test.go:359: phase=1 query=2 page=2 rows=31 groups=3 decoded_postings=42 group_value_bytes=3689 exact_token=true
+    reference_test.go:359: phase=1 query=2 page=3 rows=31 groups=3 decoded_postings=45 group_value_bytes=3946 exact_token=true
+    reference_test.go:359: phase=1 query=3 page=0 rows=127 groups=12 decoded_postings=135 group_value_bytes=12527 exact_token=true
+    reference_test.go:359: phase=1 query=3 page=1 rows=127 groups=13 decoded_postings=140 group_value_bytes=13179 exact_token=true
+    reference_test.go:359: phase=1 query=3 page=2 rows=127 groups=13 decoded_postings=137 group_value_bytes=12629 exact_token=true
+    reference_test.go:359: phase=1 query=3 page=3 rows=127 groups=14 decoded_postings=130 group_value_bytes=12357 exact_token=true
+    reference_test.go:359: phase=1 query=4 page=0 rows=0 groups=0 decoded_postings=0 group_value_bytes=0 exact_token=true
+    reference_test.go:253: phase=2 runs=1 native_index_rows=23475 native_index_value_bytes=1169110 grouped_rows=1941 generic_bytes=2533581 adaptive_bytes=1850738 binary_groups=1935 changed_groups=1108 group_node_bytes=613411 native_refresh_node_bytes=206880
+    reference_test.go:359: phase=2 query=0 page=0 rows=17 groups=2 decoded_postings=22 group_value_bytes=2092 exact_token=true
+    reference_test.go:359: phase=2 query=0 page=1 rows=17 groups=3 decoded_postings=29 group_value_bytes=2538 exact_token=true
+    reference_test.go:359: phase=2 query=0 page=2 rows=17 groups=2 decoded_postings=22 group_value_bytes=2135 exact_token=true
+    reference_test.go:359: phase=2 query=0 page=3 rows=17 groups=3 decoded_postings=40 group_value_bytes=3745 exact_token=true
+    reference_test.go:359: phase=2 query=1 page=0 rows=64 groups=5 decoded_postings=66 group_value_bytes=6168 exact_token=true
+    reference_test.go:359: phase=2 query=1 page=1 rows=64 groups=5 decoded_postings=89 group_value_bytes=8367 exact_token=true
+    reference_test.go:359: phase=2 query=1 page=2 rows=64 groups=4 decoded_postings=78 group_value_bytes=7358 exact_token=true
+    reference_test.go:359: phase=2 query=1 page=3 rows=64 groups=5 decoded_postings=93 group_value_bytes=8589 exact_token=true
+    reference_test.go:359: phase=2 query=2 page=0 rows=31 groups=7 decoded_postings=39 group_value_bytes=3351 exact_token=true
+    reference_test.go:359: phase=2 query=2 page=1 rows=31 groups=4 decoded_postings=55 group_value_bytes=4970 exact_token=true
+    reference_test.go:359: phase=2 query=2 page=2 rows=31 groups=3 decoded_postings=43 group_value_bytes=3769 exact_token=true
+    reference_test.go:359: phase=2 query=2 page=3 rows=31 groups=3 decoded_postings=47 group_value_bytes=4111 exact_token=true
+    reference_test.go:359: phase=2 query=3 page=0 rows=127 groups=12 decoded_postings=132 group_value_bytes=12272 exact_token=true
+    reference_test.go:359: phase=2 query=3 page=1 rows=127 groups=14 decoded_postings=148 group_value_bytes=13798 exact_token=true
+    reference_test.go:359: phase=2 query=3 page=2 rows=127 groups=13 decoded_postings=139 group_value_bytes=12837 exact_token=true
+    reference_test.go:359: phase=2 query=3 page=3 rows=127 groups=14 decoded_postings=136 group_value_bytes=12933 exact_token=true
+    reference_test.go:359: phase=2 query=4 page=0 rows=0 groups=0 decoded_postings=0 group_value_bytes=0 exact_token=true
+--- PASS: TestNativeIndexGroupedPages5154 (2.92s)
+PASS
+ok  	command-line-arguments	2.954s

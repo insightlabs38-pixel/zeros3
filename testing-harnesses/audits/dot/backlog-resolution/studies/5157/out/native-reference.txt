@@ -1,0 +1,6 @@
+=== RUN   TestRetiredRecordPackHints5157
+    reference_test.go:279: stage=0 removed=2 candidate_meta_nodes=8 candidate_raw_bytes=10142 removed_unique_refs=70 newly_dead_refs=3 packs=1 newly_dead_stored_bytes=4889 full_pre_ms=1.995 pre_alloc=571744 hint_ms=0.580 hint_alloc=76088 hint_eval_ms=0.004 post_ms=2.366 exact=true
+    reference_test.go:279: stage=1 removed=1 candidate_meta_nodes=4 candidate_raw_bytes=5079 removed_unique_refs=70 newly_dead_refs=65 packs=1 newly_dead_stored_bytes=1373705 full_pre_ms=6.332 pre_alloc=535856 hint_ms=0.083 hint_alloc=37384 hint_eval_ms=0.008 post_ms=4.594 exact=true
+--- PASS: TestRetiredRecordPackHints5157 (0.25s)
+PASS
+ok  	command-line-arguments	0.287s

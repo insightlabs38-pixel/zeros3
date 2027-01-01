@@ -1,0 +1,15 @@
+=== RUN   TestActualArchiveVersionClosure5155
+    reference_test.go:165: version=0 namespace=versioned logical=1048576 native_auth=false closure_chunks=7 closure_raw_bytes=1048576 selected_packs=1 selected_pack_bytes=1049132 loose=0
+    reference_test.go:165: version=1 namespace=alias-a logical=1048576 native_auth=false closure_chunks=7 closure_raw_bytes=1048576 selected_packs=1 selected_pack_bytes=1049132 loose=0
+    reference_test.go:165: version=2 namespace=versioned logical=1048576 native_auth=false closure_chunks=14 closure_raw_bytes=1048576 selected_packs=2 selected_pack_bytes=1473070 loose=0
+    reference_test.go:165: version=3 namespace=independent logical=340603 native_auth=false closure_chunks=2 closure_raw_bytes=340603 selected_packs=1 selected_pack_bytes=344779 loose=0
+    reference_test.go:165: version=4 namespace=alias-b logical=1048576 native_auth=false closure_chunks=14 closure_raw_bytes=1048576 selected_packs=2 selected_pack_bytes=1473070 loose=0
+    reference_test.go:307: restore_version=0 new_whole_pack_copy=1049132 new_verified_raw_chunk_copy=1048576 ready_versions=1
+    reference_test.go:307: restore_version=1 new_whole_pack_copy=0 new_verified_raw_chunk_copy=0 ready_versions=2
+    reference_test.go:307: restore_version=2 new_whole_pack_copy=423938 new_verified_raw_chunk_copy=423246 ready_versions=3
+    reference_test.go:307: restore_version=4 new_whole_pack_copy=0 new_verified_raw_chunk_copy=0 ready_versions=4
+    reference_test.go:307: restore_version=3 new_whole_pack_copy=344779 new_verified_raw_chunk_copy=340603 ready_versions=5
+    reference_test.go:341: verified actual versions=5 total_unique_whole_pack_copy=1817849 total_unique_raw_chunk_copy=1812425 aliases independent, no native head change
+--- PASS: TestActualArchiveVersionClosure5155 (0.16s)
+PASS
+ok  	command-line-arguments	0.199s

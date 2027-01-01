@@ -1,0 +1,13 @@
+=== RUN   TestLocalNegotiatedRecordTransfer5156
+=== RUN   TestLocalNegotiatedRecordTransfer5156/receiver_has_0
+    reference_test.go:204: receiver_source_rows=0 receiver_verified_chunks=0 inventory_bytes=0 full_wire=10323323 filtered_wire=10323323 skipped_chunks=0 saved_wire=0 net_after_inventory=0 source_root_exact=true
+=== RUN   TestLocalNegotiatedRecordTransfer5156/receiver_has_128
+    reference_test.go:204: receiver_source_rows=128 receiver_verified_chunks=131 inventory_bytes=5240 full_wire=10323323 filtered_wire=7682828 skipped_chunks=131 saved_wire=2640495 net_after_inventory=2635255 source_root_exact=true
+=== RUN   TestLocalNegotiatedRecordTransfer5156/receiver_has_230
+    reference_test.go:204: receiver_source_rows=230 receiver_verified_chunks=240 inventory_bytes=9600 full_wire=10323323 filtered_wire=4825810 skipped_chunks=240 saved_wire=5497513 net_after_inventory=5487913 source_root_exact=true
+--- PASS: TestLocalNegotiatedRecordTransfer5156 (2.24s)
+    --- PASS: TestLocalNegotiatedRecordTransfer5156/receiver_has_0 (0.24s)
+    --- PASS: TestLocalNegotiatedRecordTransfer5156/receiver_has_128 (0.18s)
+    --- PASS: TestLocalNegotiatedRecordTransfer5156/receiver_has_230 (0.17s)
+PASS
+ok  	command-line-arguments	2.271s
