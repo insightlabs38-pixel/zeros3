@@ -17,6 +17,8 @@ case ${4:-ci} in
  ed) stamp=ed; files=(zeros3.go zeros3_astra_islands_test.go) ;;
  dx) stamp=dx; files=(zeros3.go zeros3_astra_bands_test.go) ;;
  ec) stamp=ec; files=(zeros3.go zeros3_astra_crossing_test.go) ;;
+ eg) stamp=eg; files=(zeros3.go zeros3_astra_detached_test.go) ;;
+ egh) stamp=egh; files=(zeros3.go zeros3_astra_detached_test.go zeros3_astra_repeat_test.go) ;;
  ef) stamp=ef; files=(zeros3.go zeros3_astra_earned_test.go) ;;
  dz) stamp=dz; files=(zeros3.go zeros3_astra_partner_test.go) ;;
  cp) stamp=cp ;;
@@ -29,7 +31,7 @@ diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}")
 # Only reflection names differ from the BR control. Retain both generated hashes.
 diff -u <(tail -3 "$D/raw/bvc-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
 sed -i -e 's/"OutputGroups"/"SerialPeers"/g' -e 's/"OutputCharged"/"SerialCapacity"/g' -e 's/"OutputRefused"/"SerialRefused"/g' -e 's/"OutputBytes"/"SerialShared"/g' "$d/lab.go"
-if [[ $stamp == cp || $stamp == cw || $stamp == dd || $stamp == dw ]];then
+if [[ $stamp == cp || $stamp == cw || $stamp == egh || $stamp == dd || $stamp == dw ]];then
  # Expose copied SHA work through the existing optional lab counters.
  diff -u <(tail -3 "$D/raw/ci-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
  sed -i '/g0, b0, d0 := counter/i\        joined0:=counter("PrefixJoined")
