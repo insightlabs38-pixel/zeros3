@@ -379977,7 +379977,7 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 			}
 		}
 		for i := range l {
-			l[i] = p.push(l[i], down[i])
+			l[i] = p.push(p.among(l, down, between, i), down[i])
 		}
 		j := p.order(p, l, between)
 		if !slices.Equal(j.out, r.out) {
@@ -379999,6 +379999,9 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 		r.in[0], r.in[1], r.conj = p.push(r.in[0], down), p.push(r.in[1], own), rest
 		return over(r, stay)
 	}
+	if x := p.early(r, conj); x != nil {
+		return x
+	}
 	down, stay := part(conj, within(left)) // semi, anti: they have the left side's columns
 	own, rest := part(r.conj, within(right))
 	if r.kind == "antinull" {
@@ -380019,6 +380022,135 @@ func part0(conj []*sqlExpr, i int) []*sqlExpr {
 		}
 	}
 	return nil
+}
+
+// sqlEager has rewrites done wherever they are right, whether they pay or not. A variable for tests.
+var sqlEager bool
+
+// early has a semi or anti join done by the one relation whose columns it asks for, before that is joined to others, if it would have fewer rows
+// to ask for than the joins give. It only leaves rows out, and by what the relation says alone.
+func (p *sqlPlanner) early(r *sqlRel, conj []*sqlExpr) *sqlRel {
+	if in := r.in[0]; in.op != "filter" && (in.op != "join" || in.kind != "inner") {
+		return nil
+	}
+	var asks []*sqlExpr
+	for _, e := range r.eq {
+		asks = append(asks, e[0])
+	}
+	inner := sqlSetOf(r.in[1].out)
+	for _, e := range r.conj {
+		sqlWalk(e, func(x *sqlExpr) {
+			if x.op == "col" && !inner[x.col] {
+				asks = append(asks, x)
+			}
+		})
+		if e.risky {
+			return nil
+		}
+	}
+	// The place of the relation, below filters and inner joins.
+	var put func(x *sqlRel) (*sqlRel, *sqlRel)
+	put = func(x *sqlRel) (was, now *sqlRel) {
+		if x.op == "filter" || x.op == "join" && x.kind == "inner" {
+			for i, in := range x.in {
+				set := sqlSetOf(in.out)
+				if slices.ContainsFunc(asks, func(e *sqlExpr) bool { some, all := sqlUses(e, set); return !some || !all }) {
+					continue
+				}
+				was, below := put(in)
+				if was == nil {
+					return nil, nil
+				}
+				c := *x
+				c.in = slices.Clone(x.in)
+				c.in[i] = below
+				return was, &c
+			}
+			return nil, nil
+		}
+		c := *r
+		c.in, c.out = []*sqlRel{x, r.in[1]}, x.out
+		return x, &c
+	}
+	if len(asks) == 0 {
+		return nil
+	}
+	_, now := put(r.in[0])
+	if now == nil {
+		return nil
+	}
+	late := p.push(r.in[0], conj)
+	set := sqlSetOf()
+	for _, e := range asks {
+		sqlWalk(e, func(x *sqlExpr) {
+			if x.op == "col" {
+				set[x.col] = true
+			}
+		})
+	}
+	rows := 0.0 // of the relation with its own conditions, as the joins were planned
+	var find func(x *sqlRel)
+	find = func(x *sqlRel) {
+		if x.op == "join" && x.kind == "inner" || x.op == "filter" {
+			for _, in := range x.in {
+				find(in)
+			}
+		} else if slices.ContainsFunc(x.out, func(id int) bool { return set[id] }) {
+			a, _ := sqlRows(x)
+			rows += a
+		}
+	}
+	find(late)
+	if all, _ := sqlRows(late); rows >= all/2 && !sqlEager {
+		return nil
+	}
+	return p.push(now, conj)
+}
+
+// among has relation i, if it is a group, made only of rows with keys that a relation beside it has: one that is read from a source with a condition
+// that leaves little of it, and that the group's key is joined to. It is read twice then, and the group's rows are those that the join would
+// have kept.
+func (p *sqlPlanner) among(l []*sqlRel, down [][]*sqlExpr, between []*sqlExpr, i int) *sqlRel {
+	g := l[i]
+	if g.op != "group" || len(g.exprs) == 0 {
+		return g
+	}
+	own := sqlSetOf(g.out[:len(g.exprs)])
+	most, _ := sqlRead(g)
+	for _, e := range between {
+		for j, x := range l {
+			if j == i || x.op != "scan" {
+				continue
+			}
+			k := sqlLink(e, own, sqlSetOf(x.out))
+			if k == nil || k[0].op != "col" {
+				continue
+			}
+			part := 1.0
+			for _, c := range slices.Concat(x.conj, down[j]) {
+				part *= sqlGuess(c)
+			}
+			if key := g.exprs[slices.Index(g.out, k[0].col)]; (part < 0.15 && float64(x.src.rows) < most/4 || sqlEager) && !key.risky {
+				c, y := *g, *x
+				y.conj = slices.Concat(x.conj, down[j])
+				c.in = []*sqlRel{{op: "join", kind: "semi", in: []*sqlRel{g.in[0], &y}, out: g.in[0].out, eq: [][2]*sqlExpr{{key, k[1]}}}}
+				return &c
+			}
+		}
+	}
+	return g
+}
+
+// sqlRead is how many rows a plan reads from its sources.
+func sqlRead(r *sqlRel) (rows float64, scans int) {
+	if r.op == "scan" {
+		return float64(r.src.rows), 1
+	}
+	for _, in := range r.in {
+		a, n := sqlRead(in)
+		rows, scans = rows+a, scans+n
+	}
+	return rows, scans
 }
 
 // flatten collects the relations of inner joins that touch, and every condition between them.
@@ -380225,7 +380357,14 @@ func sqlRows(r *sqlRel) (rows, whole float64) {
 	case "join":
 		rows, whole = sqlRows(r.in[0])
 		b, _ := sqlRows(r.in[1])
-		rows, whole = max(rows, b), max(whole, b)
+		switch rows, whole = max(rows, b), max(whole, b); r.kind {
+		case "semi", "anti", "antinull":
+			rows, whole = sqlRows(r.in[0])
+			rows *= 0.3
+			if r.kind != "semi" {
+				rows *= 2
+			}
+		}
 	case "group":
 		rows, whole = sqlRows(r.in[0])
 		if len(r.exprs) == 0 {
@@ -381123,6 +381262,7 @@ type sqlExec struct {
 // sqlScanned is what a scan says of itself.
 type sqlScanned struct {
 	Source string `json:"source"`
+	Index  string `json:"index,omitempty"` // that gave the rows
 	*RelStats
 	plan *relPlan
 }
@@ -381583,7 +381723,7 @@ func sqlColsOf(fs []tqField) *sqlCols {
 	return a
 }
 
-// set takes n places of cols, those in places (nil: all) of its fields, for the rows of sel.
+// set takes n rows of the columns of cols that places lists, for the rows of sel.
 func (a *sqlCols) set(cols []tqCol, n int, sel []int32, places []int) {
 	a.b.N, a.b.Sel = n, sel
 	one := func(i int) {
@@ -381606,19 +381746,15 @@ func (a *sqlCols) set(cols []tqCol, n int, sel []int32, places []int) {
 			d.B = c.b
 		}
 	}
-	if places == nil {
-		for i := range cols {
-			one(i)
-		}
-	}
 	for _, i := range places {
 		one(i)
 	}
 }
 
 type sqlToRel struct {
-	in bagOp
-	a  *sqlCols
+	in  bagOp
+	a   *sqlCols
+	all []int
 }
 
 func (a *sqlToRel) Fields() []RelField { return a.a.fields }
@@ -381631,13 +381767,13 @@ func (a *sqlToRel) Next(ctx context.Context) (*RelBatch, error) {
 	if b == nil || err != nil {
 		return nil, err
 	}
-	a.a.set(b.cols, b.n, b.sel, nil)
+	a.a.set(b.cols, b.n, b.sel, a.all)
 	return &a.a.b, nil
 }
 
 func (x *sqlExec) toRel(f *sqlFlow) RelOp {
 	if f.rel == nil {
-		f.rel, f.bag = &sqlToRel{f.bag, sqlColsOf(f.bag.fields())}, nil
+		f.rel, f.bag = &sqlToRel{f.bag, sqlColsOf(f.bag.fields()), bagAllPlaces(len(f.bag.fields()))}, nil
 	}
 	return f.rel
 }
@@ -381794,14 +381930,44 @@ func (x *sqlExec) nodes(conj []*sqlExpr, at map[int]int) (out []*relNode, err er
 	return out, nil
 }
 
+// known has the values of queries that ran before in the conditions of a scan, where one is compared with a column as a value of its type:
+// keys, indexes and row groups are found by them.
+func (x *sqlExec) known(conj []*sqlExpr) []*sqlExpr {
+	out := slices.Clone(conj)
+	for i, e := range out {
+		out[i], _ = sqlMap(e, func(y *sqlExpr) (*sqlExpr, error) {
+			if len(y.kids) != 2 || !slices.Contains([]string{"=", "<>", "<", "<=", ">", ">="}, y.op) {
+				return nil, nil
+			}
+			c := *y
+			c.kids = slices.Clone(y.kids)
+			for k, z := range y.kids {
+				if z.op == "param" {
+					c.kids[k] = sqlLit(z.typ, x.params[z.col])
+					if v, ok := sqlLitAs(c.kids[k], y.kids[1-k].typ); ok {
+						c.kids[k] = v
+					}
+				}
+			}
+			return &c, nil
+		})
+	}
+	return out
+}
+
 func (x *sqlExec) scan(r *sqlRel) (*sqlFlow, error) {
 	t := r.src.handle.(*Relation)
+	c := *r
+	r, c.conj = &c, x.known(r.conj)
 	at := map[int]int{}
 	for i, id := range r.out {
 		at[id] = r.fields[i]
 	}
 	if _, err := x.nodes(r.conj, at); err != nil {
 		return nil, err
+	}
+	if f, err := x.byIndex(r, t, at); f != nil || err != nil {
+		return f, err
 	}
 	o := RelScanOptions{Workers: x.workers, Bytes: x.bytes, conj: func() []*relNode {
 		l, _ := x.nodes(r.conj, at) // each worker has its own
@@ -381834,6 +382000,144 @@ func (x *sqlExec) scan(r *sqlRel) (*sqlFlow, error) {
 	}
 	x.scans = append(x.scans, y)
 	return &sqlFlow{rel: op, at: to, st: &BagStats{Op: "scan", How: r.src.name}}, nil
+}
+
+// ask is e as an expression of section 16zz9, whose planner knows indexes; at says which field of the source a column is. ok is false if it
+// cannot be said there.
+func (x *sqlExec) ask(e *sqlExpr, fields []RelField, at map[int]int) (q QueryExpr, ok bool) {
+	lit := func(y *sqlExpr) (json.RawMessage, bool) {
+		n, err := x.node(y, nil)
+		if err != nil || n.op != "value" || n.val.State != TypedPresent || n.typ.vector() {
+			return nil, false
+		}
+		return n.typ.appendJSON(nil, &n.val), true
+	}
+	field := func(y *sqlExpr) (RelField, bool) {
+		if y.op != "col" {
+			return RelField{}, false
+		}
+		return fields[at[y.col]], true
+	}
+	kids := func() (l []QueryExpr, ok bool) {
+		for _, k := range e.kids {
+			q, ok := x.ask(k, fields, at)
+			if !ok {
+				return nil, false
+			}
+			l = append(l, q)
+		}
+		return l, true
+	}
+	switch e.op {
+	case "and":
+		q.And, ok = kids()
+	case "or":
+		q.Or, ok = kids()
+	case "=", "<", "<=", ">", ">=":
+		op := map[string]string{"=": "eq", "<": "lt", "<=": "le", ">": "gt", ">=": "ge"}[e.op]
+		a, b := e.kids[0], e.kids[1]
+		if a.op != "col" {
+			a, b, op = b, a, map[string]string{"eq": "eq", "lt": "gt", "le": "ge", "gt": "lt", "ge": "le"}[op]
+		}
+		f, is := field(a)
+		v, has := json.RawMessage(nil), false
+		if is && (b.op == "lit" || b.op == "param") && sqlPhys(b.typ) == f.Type {
+			v, has = lit(b)
+		}
+		q, ok = QueryExpr{Field: f.Name, Op: op, Value: v}, has
+	case "in":
+		f, is := field(e.kids[0])
+		q = QueryExpr{Field: f.Name, Op: "in"}
+		for _, k := range e.kids[1:] {
+			v, has := lit(k)
+			if is = is && has && k.typ == e.kids[0].typ; is {
+				q.Values = append(q.Values, v)
+			}
+		}
+		ok = is
+	case "like":
+		f, is := field(e.kids[0])
+		if is && e.kids[1].op == "lit" && e.kids[1].val.State == TypedPresent {
+			p, err := sqlPattern(string(e.kids[1].val.B), e.text)
+			if err == nil && len(p) == 2 && p[0].text != "" && p[1].many {
+				v, _ := json.Marshal(p[0].text)
+				return QueryExpr{Field: f.Name, Op: "prefix", Value: v}, true
+			}
+		}
+	}
+	return q, ok
+}
+
+// byIndex reads a collection by an index, if one answers for exactly this generation and section 16zz9 expects it to read less than a scan does.
+// Every row is compared with its posting there, and judged by all conditions here. nil: there is no such index.
+func (x *sqlExec) byIndex(r *sqlRel, t *Relation, at map[int]int) (*sqlFlow, error) {
+	if t.rd == nil || len(r.conj) == 0 {
+		return nil, nil
+	}
+	q := &RecordsQuery{Version: tqVersion, From: RecordsAt{t.from.ID, t.from.Generation, t.from.Commitment}, Fields: t.query.Fields,
+		each: func([]string, []int32) error { return nil }} // all rows, in any order
+	var conj []QueryExpr
+	var rest []*sqlExpr
+	for _, e := range r.conj {
+		if y, ok := x.ask(e, t.fields, at); ok {
+			conj = append(conj, y)
+		} else {
+			rest = append(rest, e)
+		}
+	}
+	if len(conj) == 0 {
+		return nil, nil
+	}
+	q.Where = &QueryExpr{And: conj}
+	ids := slices.Clone(r.want)
+	for _, e := range rest {
+		sqlWalk(e, func(y *sqlExpr) {
+			if y.op == "col" && !slices.Contains(ids, y.col) {
+				ids = append(ids, y.col)
+			}
+		})
+	}
+	to := map[int]int{}
+	for _, id := range ids {
+		name := t.fields[at[id]].Name
+		k := slices.Index(q.Select, name)
+		if k < 0 {
+			k = len(q.Select)
+			q.Select = append(q.Select, name)
+		}
+		to[id] = k
+	}
+	if len(q.Select) == 0 { // rows alone: a field of the condition stands for them
+		sqlWalk(r.conj[0], func(y *sqlExpr) {
+			if y.op == "col" && len(q.Select) == 0 {
+				q.Select = []string{t.fields[at[y.col]].Name}
+			}
+		})
+	}
+	if l, err := x.s.indexesOf(t.from.ID); err != nil || len(l) == 0 {
+		return nil, err
+	}
+	p, _, done, err := x.s.tqOpen(q)
+	if err != nil {
+		return nil, err
+	}
+	if p.res.Stats.Path != "index" {
+		done()
+		return nil, nil
+	}
+	var once sync.Once
+	op, err := bagScanOf(x.m, p, func() { once.Do(done) })
+	if err != nil {
+		return nil, err
+	}
+	x.leaves = append(x.leaves, op.close)
+	op.st.How = "index " + p.res.Stats.Index
+	x.scans = append(x.scans, &sqlScanned{Source: r.src.name, Index: p.res.Stats.Index, RelStats: &RelStats{}})
+	f := &sqlFlow{bag: op, at: to, st: &op.st}
+	if len(rest) > 0 {
+		return x.where(f, rest)
+	}
+	return f, nil
 }
 
 // side readies an input of a join: each key is a column of it.
@@ -381976,7 +382280,7 @@ func sqlOpOf[T bagOp](op T, err error) (bagOp, error) {
 
 // cond is a condition for section 16zz19.
 func (x *sqlExec) cond(fs []tqField, nodes []*relNode) *bagCond {
-	c := &bagCond{uses: []int{}} // none is not all
+	c := &bagCond{}
 	for _, n := range nodes {
 		for _, k := range n.uses {
 			if !slices.Contains(c.uses, k) {

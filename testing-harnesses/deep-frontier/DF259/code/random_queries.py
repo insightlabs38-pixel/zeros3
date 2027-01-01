@@ -25,7 +25,7 @@ def val(sc,t,d=2):
     if t=='n':
         x=R.randrange(3)
         if x==0: return f'({val(sc,"n",d-1)} {R.choice("+-*")} {val(sc,R.choice("in"),d-1)})'
-        if x==1: return f'-{val(sc,"n",0)}' if col(sc,'n') else lit('n')
+        if x==1: return f'(- {val(sc,"n",0)})' if col(sc,'n') else lit('n')
     if t=='t':
         x=R.randrange(3)
         if x==0: return f'({val(sc,"t",d-1)} || {val(sc,"t",d-1)})'
@@ -118,3 +118,22 @@ def sel(g,d,top=False):
 for i in range(n):
     q,cs=sel(G(),2,True)
     open(f'{out}/{i:04d}.sql','w').write(q)
+# joins of three to five sources with conditions between any, and aggregates that depend on the row
+def many(g):
+    sc=[];s=''
+    for i in range(R.randrange(3,6)):
+        a=g.alias();n=R.choice('aacc');y=(a,T[n])
+        s+=('' if i==0 else ', ')+f'{n} {a}';sc.append(y)
+    w=[eq([R.choice(sc[:i])],[sc[i]]) for i in range(1,len(sc))]+[f'{x[0]}.id < {R.randrange(8,25)}' for x in sc]
+    for _ in range(R.randrange(0,3)): w.append(cond(R.sample(sc,2),1))
+    for _ in range(R.randrange(0,3)):
+        o=R.choice(sc);a=g.alias();n=R.choice('ac');s2=[(a,T[n])];t=R.choice('in');c=col(s2,t)
+        x=eq([o],s2)
+        k=R.randrange(3)
+        if k==0: w.append(f'{val([o],t,1)} {R.choice(["<","=","<=",">="])} (select {R.choice(["min","max","sum"])}({c}) from {n} {a} where {x})')
+        elif k==1: w.append(f'{R.choice(["","not "])}exists (select 1 from {n} {a} where {x} and {cond(s2+[o],1)})')
+        else: w.append(f'{col([o],"i")} {R.choice(["","not "])}in (select {col(s2,"i")} from {n} {a} where {cond(s2,1)})')
+    its=[val(sc,t,1) for t in 'int']
+    return f'select count(*), sum({its[0]}), min({its[2]}), max({its[1]}) from {s} where '+' and '.join(w) if R.random()<.5 else f'select {", ".join(its)} from {s} where '+' and '.join(w)
+if len(sys.argv)>4:
+    for i in range(n): open(f'{out}/{i:04d}.sql','w').write(many(G()))

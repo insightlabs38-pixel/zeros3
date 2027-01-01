@@ -11,6 +11,7 @@ import (
 	"maps"
 	"math"
 	"math/big"
+	"math/rand/v2"
 	"net/http"
 	"net/url"
 	"os"
@@ -684,6 +685,12 @@ type df259Golden struct {
 		Ordered bool    `json:"ordered"`
 		Rows    [][]any `json:"rows"`
 	} `json:"queries"`
+	Tabled []struct { // over the table t as well
+		SQL     string  `json:"sql"`
+		Ordered bool    `json:"ordered"`
+		Rows    [][]any `json:"rows"`
+		First   [][]any `json:"first"` // while it had its first file only
+	} `json:"tabled"`
 }
 
 func df259Read(t testing.TB) (g df259Golden) {
@@ -841,7 +848,9 @@ func TestDF259Golden(t *testing.T) {
 	s := newTestStore(t)
 	g := df259Read(t)
 	from := df259Load(t, s, &g)
-	for _, q := range g.Queries {
+	defer func() { sqlEager = false }()
+	for i, q := range g.Queries {
+		sqlEager = i%2 == 0
 		req := &SQLRequest{Version: sqlVersion, SQL: q.SQL, From: from}
 		a, err := df259Ask(t.Context(), s, req)
 		if err != nil || !df259Same(a, q.Rows, q.Ordered) {
@@ -880,6 +889,8 @@ func TestDF259Queries(t *testing.T) {
 	if dir == "" {
 		t.Skip("DF259_QUERIES names no directory")
 	}
+	sqlEager = os.Getenv("DF259_EAGER") != ""
+	defer func() { sqlEager = false }()
 	s := newTestStore(t)
 	g := df259Read(t)
 	from := df259Load(t, s, &g)
@@ -947,6 +958,203 @@ func df259SameModel(x *sqlQuestion, a *df259Answer, want [][]TypedValue) bool {
 		return l
 	}
 	return slices.Equal(text(a.rows), text(df259Shown(x, want)))
+}
+
+// Queries that code/golden.py asked DuckDB, in the directory that DF259_GOLDEN names: as many as one likes, which this repository does not keep.
+func TestDF259Judged(t *testing.T) {
+	dir := os.Getenv("DF259_GOLDEN")
+	if dir == "" {
+		t.Skip("DF259_GOLDEN names no directory")
+	}
+	defer func() { sqlEager = false }()
+	b, err := os.ReadFile(dir + "/golden.json")
+	mustOK(t, err)
+	var g df259Golden
+	mustOK(t, json.Unmarshal(b, &g))
+	s := newTestStore(t)
+	from := df259Load(t, s, &g)
+	some := 0
+	for i, q := range g.Queries {
+		some += b2i(len(q.Rows) > 0)
+		for _, sqlEager = range []bool{false, true} {
+			if a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: q.SQL, From: from}); err != nil || !df259Same(a, q.Rows, q.Ordered) {
+				t.Errorf("%d: %s\n%v, eager %v, got %.300v\nwant %.300v", i, q.SQL, err, sqlEager, a.rows, q.Rows)
+			}
+		}
+	}
+	t.Logf("%d queries, %d with rows", len(g.Queries), some)
+}
+
+// Tables beside collections, by DuckDB's answers: dates, wide decimals, nulls, dictionaries; the table as it is and as its first snapshot was.
+func TestDF259Tables(t *testing.T) {
+	s := newTestStore(t)
+	g := df259Read(t)
+	from := df259Load(t, s, &g)
+	mustOK(t, s.CreateBucket("in"))
+	add := func(i int) TableAdd {
+		b, err := os.ReadFile(fmt.Sprintf("testdata/df259/t-%d.parquet", i))
+		mustOK(t, err)
+		return df212Put(t, s, "in", fmt.Sprintf("t-%d.parquet", i), b)
+	}
+	first := df212Do(t, s, TableChange{Create: true, Add: []TableAdd{add(0)}})
+	from["t"] = SQLFrom{Table: first.Table}
+	a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: "select count(*) from t", From: from})
+	mustOK(t, err)
+	snap, cut := a.head.From[0].Snapshot, a.head.Cut
+	old := maps.Clone(from)
+	old["t"] = SQLFrom{Table: first.Table, Generation: a.head.From[0].Generation, Commitment: a.head.From[0].Commitment}
+	df212Do(t, s, TableChange{Table: first.Table, Add: []TableAdd{add(1)}})
+	for _, q := range g.Tabled {
+		for _, x := range []struct {
+			sql    string
+			from   map[string]SQLFrom
+			memory int64
+			want   [][]any
+		}{{q.SQL, from, 0, q.Rows}, {q.SQL, from, 5 << 20, q.Rows}, {q.SQL, old, 0, q.First},
+			{"with t as (select * from s for system_version as of " + fmt.Sprint(snap) + ") " + q.SQL, map[string]SQLFrom{"s": from["t"], "a": from["a"], "c": from["c"]}, 0, q.First}} {
+			if a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: x.sql, From: x.from, Memory: x.memory}); err != nil || !df259Same(a, x.want, q.Ordered) {
+				t.Errorf("%s: %v\n got %v\nwant %v", x.sql, err, a.rows, x.want)
+			}
+		}
+	}
+	if a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: "select count(*) from t", From: old, Cut: cut}); err != nil || a.text() != "320" || a.head.At.IsZero() == false {
+		t.Errorf("the first cut: %v, %v", a.rows, err)
+	}
+	a, err = df259Ask(t.Context(), s, &SQLRequest{SQL: "select d, sum(v) v from t where d is not null group by d", From: from, Into: &SQLInto{Key: []string{"d"}, Current: true}})
+	mustOK(t, err)
+	from["kept"] = SQLFrom{Records: a.end.Into.Records}
+	a, err = df259Ask(t.Context(), s, &SQLRequest{SQL: "select count(*) from kept join (select d, sum(v) v from t where d is not null group by d) x on kept.d = x.d and (kept.v = x.v or kept.v is null and x.v is null)", From: from})
+	b, err2 := df259Ask(t.Context(), s, &SQLRequest{SQL: "select count(distinct d) from t", From: from})
+	if err != nil || err2 != nil || a.text() != b.text() {
+		t.Errorf("dates that were kept: %v of %v (%v, %v)", a.rows, b.rows, err, err2)
+	}
+}
+
+// An index that answers for the generation is used where it reads less, and changes no answer; one that is behind is not.
+func TestDF259Index(t *testing.T) {
+	s := newTestStore(t)
+	var ops []string
+	for i := range 20000 {
+		ops = append(ops, fmt.Sprintf(`{"op":"insert","row":{"id":%d,"k":%d,"s":"%c%d","f":%d.5}}`, i, i*7919%5000, 'a'+i%26, i%1000, i%9))
+	}
+	id := df259New(t, s, `{"fields":[{"name":"id","type":"int64"},{"name":"k","type":"int32","nullable":true},{"name":"s","type":"text"},{"name":"f","type":"float64"}],"key":["id"]}`, ops...)
+	from := map[string]SQLFrom{"t": {Records: id}}
+	ask := func(q string, index bool) *df259Answer {
+		t.Helper()
+		a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: q, From: from})
+		mustOK(t, err)
+		if used := strings.Contains(string(a.end.Stats), `"index":`); used != index {
+			t.Errorf("%s: by an index: %v, want %v\n%s", q, used, index, a.end.Stats)
+		}
+		return a
+	}
+	queries := []string{
+		"select id, s from t where k = 77 order by id", "select count(*) from t where k in (5, 6, 4999)", "select id from t where s like 'c10%' and f > 2 order by id",
+		"select id from t where k between 100 and 103 and length(s) > 3 order by id", "select count(*) from t x join t y on x.k = y.k where x.k = 9 and y.k = 9", "select id from t where k = (select min(k) + 3 from t) order by id",
+	}
+	var want []string
+	for _, q := range queries {
+		want = append(want, ask(q, false).text())
+	}
+	var ix []string
+	for _, f := range []string{"k", "s"} {
+		r, err := s.IndexCreate(IndexDef{Source: id, Fields: []IndexField{{Path: f}}}, IndexRefreshOptions{})
+		mustOK(t, err)
+		ix = append(ix, r.ID)
+	}
+	for i, q := range queries {
+		if got := ask(q, true).text(); got != want[i] || got == "" {
+			t.Errorf("%s: %s, want %s", q, got, want[i])
+		}
+	}
+	ask("select count(*) from t where k > 10", false)
+	df259Put(t, s, id, `{"op":"update","row":{"id":3,"k":77}}`)
+	if got := ask(queries[0], false).text(); got == want[0] || !strings.HasPrefix(got, "3 d3") {
+		t.Errorf("a change that the index does not know: %s", got)
+	}
+}
+
+// Within little memory a query spills and answers the same; what may not spill, or not so much, is refused; nothing is left of any, nor of one that is cancelled.
+func TestDF259Limits(t *testing.T) {
+	s := newTestStore(t)
+	from := map[string]SQLFrom{}
+	r := rand.New(rand.NewPCG(2, 59))
+	for _, name := range []string{"x", "y"} {
+		var ops []string
+		for i := range 40000 {
+			ops = append(ops, fmt.Sprintf(`{"op":"insert","row":{"id":%d,"k":%d,"s":"%032x"}}`, i, r.IntN(30000), r.Uint64()))
+		}
+		from[name] = SQLFrom{Records: df259New(t, s, `{"fields":[{"name":"id","type":"int64"},{"name":"k","type":"int32"},{"name":"s","type":"text"}],"key":["id"]}`, ops...)}
+	}
+	files := func() int {
+		l, err := os.ReadDir(s.root + "/tmp")
+		mustOK(t, err)
+		return len(l)
+	}
+	was, held := files(), bagGrants.held
+	for n, q := range []string{ // the last two fit
+		"select x.k, y.s, x.s from x join y on x.k = y.k order by y.s, x.s, x.k", "select s, count(*), min(k) from (select s, k from x union all select s, k from y) z group by s order by s",
+		"select count(*), sum(x.k) from x where not exists (select 1 from y where y.k = x.k and y.s < x.s)", "select count(distinct s), count(distinct k) from x",
+	} {
+		var texts [2]string
+		for i, m := range []int64{0, 5 << 20} {
+			a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: q, From: from, Memory: m})
+			mustOK(t, err)
+			texts[i] = a.text()
+			var st sqlStats
+			mustOK(t, json.Unmarshal(a.end.Stats, &st))
+			if spilled := st.Spilled > 0; spilled != (i == 1 && n < 2) || st.Peak > st.Memory+st.Memory/4 {
+				t.Errorf("%s: %d bytes of %d, %d spilled", q, st.Peak, st.Memory, st.Spilled)
+			}
+		}
+		if texts[0] != texts[1] || texts[0] == "" {
+			t.Errorf("%s: little memory gives another answer", q)
+		}
+	}
+	const big = "select x.k, y.s, x.s from x join y on x.k = y.k order by y.s, x.s, x.k"
+	if _, err := df259Ask(t.Context(), s, &SQLRequest{SQL: big, From: from, Memory: 5 << 20, Spill: 64 << 10}); !errors.Is(err, errBagSpill) {
+		t.Errorf("a small spill file: %v", err)
+	}
+	if _, err := df259Ask(t.Context(), s, &SQLRequest{SQL: big, From: from, Memory: 1000}); !errors.Is(err, errBagMemory) {
+		t.Errorf("no memory: %v", err)
+	}
+	for _, after := range []int{0, 1, 500} { // rows
+		ctx, cancel := context.WithCancel(t.Context())
+		n := 0
+		_, err := s.SQL(ctx, &SQLRequest{Version: sqlVersion, SQL: big, From: from, Memory: 5 << 20}, func(*SQLHead) error {
+			if after == 0 {
+				cancel()
+			}
+			return nil
+		}, func([]byte) error {
+			if n++; n == after {
+				cancel()
+			}
+			return nil
+		})
+		cancel()
+		if !errors.Is(err, context.Canceled) {
+			t.Errorf("cancelled after %d rows: %v", after, err)
+		}
+	}
+	stop := errors.New("stop")
+	if _, err := s.SQL(t.Context(), &SQLRequest{Version: sqlVersion, SQL: big, From: from}, func(*SQLHead) error { return nil }, func([]byte) error { return stop }); err != stop {
+		t.Errorf("a client that is gone: %v", err)
+	}
+	if n := len(s.vols.readers); files() != was || n != 0 || bagGrants.held != held {
+		t.Errorf("left: %d files, were %d; %d generations held; %d bytes granted, were %d", files(), was, n, bagGrants.held, held)
+	}
+	// Many at once.
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Go(func() {
+			a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: "select count(*), sum(x.k) from x join y on x.k = y.k and x.id % 8 <> 9", From: from, Memory: int64(5+i) << 20})
+			if b, err2 := df259Ask(t.Context(), s, &SQLRequest{SQL: "select count(*), sum(x.k) from y join x on x.k = y.k", From: from}); err != nil || err2 != nil || a.text() != b.text() {
+				t.Errorf("%v %v %v %v", a.rows, b.rows, err, err2)
+			}
+		})
+	}
+	wg.Wait()
 }
 
 // What is not offered, and what means nothing, is refused with its place.
