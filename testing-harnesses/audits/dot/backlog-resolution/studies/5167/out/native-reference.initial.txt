@@ -1,0 +1,12 @@
+=== RUN   TestNativeIncrementalDerivedParquet5167
+    reference_test.go:520: phase=0 codec=none arm=0 parquet_new_referenced_raw=6842602 unique_extents=85
+    reference_test.go:520: phase=0 codec=none arm=1 parquet_new_referenced_raw=6842602 unique_extents=85
+    reference_test.go:522: phase=0 codec=none changed=6 diff_callbacks=0 stock_rows=21559 alt_rows=21559 stock_scan=7313198 alt_scan=7313198 whole=6842602 literal=6842602 prefix=0 named=0 copied=0 manifest=4970
+    reference_test.go:520: phase=0 codec=zstd arm=0 parquet_new_referenced_raw=2338170 unique_extents=41
+    reference_test.go:520: phase=0 codec=zstd arm=1 parquet_new_referenced_raw=2338170 unique_extents=41
+    reference_test.go:522: phase=0 codec=zstd changed=6 diff_callbacks=0 stock_rows=21559 alt_rows=21559 stock_scan=7313198 alt_scan=7313198 whole=2338170 literal=2338170 prefix=0 named=0 copied=0 manifest=4960
+    reference_test.go:527: volume: invalid argument: capture: a series needs a name of letters, digits, '.', '_' and '-'
+--- FAIL: TestNativeIncrementalDerivedParquet5167 (4.28s)
+FAIL
+FAIL	command-line-arguments	4.305s
+FAIL

@@ -1,0 +1,569 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103850,6 +103850,7 @@
+ 
+ // bundleView is the content of an open set of bundles. It is immutable once open.
+ type bundleView struct {
++	derived  *archiveDerivedNodes
+ 	files    []*bundleFile
+ 	snaps    map[string]*bundleSnap
+ 	mans     map[string]bundleSpan                  // by manifest UUID
+@@ -103866,6 +103867,11 @@
+ 
+ // chunk returns the verified bytes of one chunk.
+ func (v *bundleView) chunk(sum [32]byte) ([]byte, error) {
++	if v.derived != nil {
++		if b, ok, e := v.derived.read(sum); ok {
++			return b, e
++		}
++	}
+ 	if b := v.nodes[sum]; b != nil {
+ 		return b, nil
+ 	}
+@@ -103935,6 +103941,9 @@
+ }
+ 
+ func (v *bundleView) close() error {
++	if v.derived != nil {
++		defer v.derived.close()
++	}
+ 	for _, b := range v.files {
+ 		b.f.Close()
+ 	}
+@@ -105713,10 +105722,11 @@
+ // archivePlanner turns roots into numbered records, catalog lines and coded metadata. Reading the same roots from
+ // the store or from an archive of them gives the same plan, which is how an archive is verified.
+ type archivePlanner struct {
+-	s       *Store
+-	bases   *Store  // the base archives, opened together; nil: none
+-	baseNum []uint8 // of each open base archive: 1 + its place in the header
+-	hdr     archiveHeader
++	compactRecords bool
++	s              *Store
++	bases          *Store  // the base archives, opened together; nil: none
++	baseNum        []uint8 // of each open base archive: 1 + its place in the header
++	hdr            archiveHeader
+ 
+ 	data    []archiveRec
+ 	places  []archivePlace // of data, in the first of two passes; then nil
+@@ -106321,6 +106331,10 @@
+ 	if !slices.Contains(p.hdr.Features, archiveRecords) {
+ 		p.hdr.Features = append(p.hdr.Features, archiveRecords) // older readers would not see the collections
+ 	}
++	var builder *archRecCascade
++	if p.compactRecords {
++		builder = newArchRecCascade(nil)
++	}
+ 	key := func(k string) (string, []byte) {
+ 		if utf8.ValidString(k) {
+ 			return k, nil
+@@ -106351,6 +106365,9 @@
+ 			rl.Map = m.rows
+ 		}
+ 		p.line(rl)
++		if builder != nil {
++			return builder.add(k, raw)
++		}
+ 		return nil
+ 	}
+ 	var err error
+@@ -106378,6 +106395,19 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	if builder != nil {
++		got, e := builder.finish()
++		if e != nil {
++			return e
++		}
++		if got != x.tree {
++			return archErr("collection cannot be reconstructed canonically")
++		}
++		if !slices.Contains(p.hdr.Features, archiveCompactRecords) {
++			p.hdr.Features = append(p.hdr.Features, archiveCompactRecords)
++		}
++		return nil
++	}
+ 	var walk func(ref volRef) error
+ 	walk = func(ref volRef) error {
+ 		if added, err := p.node(ref); err != nil || !added {
+@@ -106557,7 +106587,7 @@
+ 
+ // planArchive plans the roots. With fixed, their order and bases are taken as they are (from an archive.json);
+ // otherwise they are put in order and each gets the best base there is.
+-func planArchive(s, bases *Store, roots []archiveRoot, fixed bool, codec uint8, workers int, hold, baseHold *archivePinned, pinned func()) (p *archivePlanner, err error) {
++func planArchive(s, bases *Store, roots []archiveRoot, fixed bool, codec uint8, workers int, hold, baseHold *archivePinned, pinned func(), compact ...bool) (p *archivePlanner, err error) {
+ 	p = &archivePlanner{s: s, bases: bases, num: map[[32]byte]int64{}, metaNum: map[[32]byte]uint32{}, files: map[string]archiveFileRef{}, names: map[string]string{}, groups: map[string]uint32{},
+ 		records: newArchiveSpool(codec, workers, archiveBlockBytes/4), catalog: newArchiveSpool(codec, workers, archiveBlockBytes),
+ 		hdr: archiveHeader{Format: archiveFormat, Version: archiveVersion, Features: []string{}, Hash: "sha256", Bases: []string{}}}
+@@ -106601,6 +106631,12 @@
+ 	if len(roots) == 0 {
+ 		return nil, errors.New("archive: no roots: name a snapshot, volume or tree")
+ 	}
++	if len(compact) > 0 && compact[0] {
++		if bases != nil || len(roots) != 1 || roots[0].Kind != "records" || roots[0].Base != "" {
++			return nil, archErr("compact records requires one standalone collection")
++		}
++		p.compactRecords = true
++	}
+ 	if pinned != nil {
+ 		pinned()
+ 	}
+@@ -106866,10 +106902,11 @@
+ }
+ 
+ type archiveOptions struct {
+-	codec   uint8
+-	workers int
+-	pinned  func() // called once the roots are held, before any content is read
+-	plan    bool   // only say what would be written
++	compactRecords bool
++	codec          uint8
++	workers        int
++	pinned         func() // called once the roots are held, before any content is read
++	plan           bool   // only say what would be written
+ 	// lent more workers code content blocks while lend lends them (section 16zz5).
+ 	lent int
+ 	lend func() (func(), bool)
+@@ -106884,7 +106921,7 @@
+ 	if opt.plan {
+ 		opt.codec = archDiscard
+ 	}
+-	p, err := planArchive(s, bases, roots, false, opt.codec, workers, hold, baseHold, opt.pinned)
++	p, err := planArchive(s, bases, roots, false, opt.codec, workers, hold, baseHold, opt.pinned, opt.compactRecords)
+ 	if err != nil {
+ 		return st, err
+ 	}
+@@ -107421,7 +107458,7 @@
+ 	case h.Version != archiveVersion:
+ 		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
+ 	case slices.ContainsFunc(h.Features, func(f string) bool {
+-		return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta && f != changesFeature && f != archiveSettings && f != archiveRecords
++		return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta && f != changesFeature && f != archiveSettings && f != archiveRecords && f != archiveCompactRecords
+ 	}):
+ 		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
+ 	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
+@@ -107449,6 +107486,20 @@
+ 	if !slices.Contains(h.Features, changesFeature) && slices.ContainsFunc(a.rows, func(r archiveRow) bool { return r.codec > archLZMA }) {
+ 		return bad("bad index")
+ 	}
++	if slices.Contains(h.Features, archiveCompactRecords) {
++		if len(h.Roots) != 1 || h.Roots[0].Kind != "records" || h.Roots[0].Base != "" || h.Roots[0].Record == nil || *h.Roots[0].Record+1 != h.Records || len(h.Bases) != 0 || h.External != 0 || !slices.Contains(h.Features, archiveRecords) || h.Records == 0 {
++			return bad("compact records root geometry")
++		}
++		for i := uint64(0); i < h.Records; i++ {
++			want := uint8(archChunk)
++			if i+1 == h.Records {
++				want = archRecordsRoot
++			}
++			if a.rec(int(i))[36] != want {
++				return bad("compact record kind")
++			}
++		}
++	}
+ 	a.content = int(h.Records)
+ 	a.byDig = make([]uint32, h.Records)
+ 	for i := range a.byDig {
+@@ -107531,6 +107582,11 @@
+ 				var c *RecordsRoot
+ 				if c, err = parseRecordsRoot(data); err == nil {
+ 					x = &bundleRoot{kind: recordKind, id: c.ID, gen: c.Gen, commit: c.commit}
++					if slices.Contains(a.hdr.Features, archiveCompactRecords) {
++						if err = v.rebuildCompact(a, r, c); err != nil {
++							return nil, err
++						}
++					}
+ 					v.recs[c.commit] = c
+ 				}
+ 			} else {
+@@ -107555,6 +107611,11 @@
+ 
+ // stat returns the length of what chunk returns.
+ func (v *bundleView) stat(sum [32]byte) (int64, error) {
++	if v.derived != nil {
++		if sp, ok := v.derived.spans[sum]; ok {
++			return int64(sp.n), nil
++		}
++	}
+ 	if b := v.nodes[sum]; b != nil {
+ 		return int64(len(b)), nil
+ 	}
+@@ -107657,7 +107718,7 @@
+ 	hold, baseHold := newArchivePinned(), newArchivePinned()
+ 	defer hold.close()
+ 	defer baseHold.close()
+-	p, err := planArchive(s, bases, a.hdr.Roots, true, archDiscard, 1, hold, baseHold, nil)
++	p, err := planArchive(s, bases, a.hdr.Roots, true, archDiscard, 1, hold, baseHold, nil, slices.Contains(a.hdr.Features, archiveCompactRecords))
+ 	if err != nil {
+ 		return fmt.Errorf("%s: %w", a.name, err)
+ 	}
+@@ -107910,6 +107971,7 @@
+ 		recs  []want
+ 	}
+ 	var jobs []job
++	var generated []archiveRec
+ 	byBlock := map[[2]int]int{}
+ 	var payload, stored int64
+ 	for _, l := range [][]archiveRec{p.data, p.meta} {
+@@ -107919,6 +107981,18 @@
+ 			}
+ 			payload += int64(l[i].n)
+ 			k := slices.IndexFunc(v.archives, func(a *archiveFile) bool { _, ok := a.find(&l[i].sum); return ok })
++			if k < 0 {
++				if v.derived == nil || l[i].kind != archNode {
++					return res, archErr("missing archive record %x", l[i].sum)
++				}
++				sp, ok := v.derived.spans[l[i].sum]
++				if !ok || sp.n != l[i].n {
++					return res, archErr("missing derived node %x", l[i].sum)
++				}
++				generated = append(generated, l[i])
++				stored += int64(sp.n)
++				continue
++			}
+ 			a := v.archives[k] // the plan has just read or listed it from there
+ 			rec, _ := a.find(&l[i].sum)
+ 			b := a.blockOf(rec)
+@@ -107999,6 +108073,26 @@
+ 		return nil
+ 	})
+ 	if err == nil {
++		comp := newCompressor(true)
++		for _, g := range generated {
++			data, _, e := v.derived.read(g.sum)
++			if e != nil {
++				err = e
++				break
++			}
++			payload, codec := comp.encode(data)
++			if codec == packCodecRaw {
++				payload = data
++			} else {
++				payload = bytes.Clone(payload)
++			}
++			s.mpin(g.sum)
++			if err = im.record(g.sum, data, payload, codec); err != nil {
++				break
++			}
++		}
++	}
++	if err == nil {
+ 		err = im.settle()
+ 	}
+ 	res.ChunksImported, res.ChunksReused, res.ChunksRepaired, res.LogicalBytes = im.res.ChunksImported, im.res.ChunksReused, im.res.ChunksRepaired, im.res.LogicalBytes
+@@ -211208,6 +211302,7 @@
+ 
+ // ftBuilder cuts a sequence of entries into the nodes of one level.
+ type ftBuilder struct {
++	emit  func(volRef, *ftNode, []byte) error
+ 	s     *Store
+ 	kind  *ftMapKind
+ 	sink  *volSink
+@@ -211261,10 +211356,16 @@
+ 		return fmt.Errorf("tree: node of %d bytes", len(enc))
+ 	}
+ 	ref := volRef{sum: sha256.Sum256(enc), n: uint32(len(enc)), level: uint8(b.level)}
+-	if err := b.sink.put(ref.sum, enc, true); err != nil {
+-		return err
++	if b.emit != nil {
++		if err := b.emit(ref, n, enc); err != nil {
++			return err
++		}
++	} else {
++		if err := b.sink.put(ref.sum, enc, true); err != nil {
++			return err
++		}
++		b.s.vols.cache.put(ref.sum, volCached{ft: n.charge()})
+ 	}
+-	b.s.vols.cache.put(ref.sum, volCached{ft: n.charge()})
+ 	b.out = append(b.out, ftEnt{key: n.keys[0], kid: ref})
+ 	return nil
+ }
+@@ -374798,3 +374899,287 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++const archiveCompactRecords = "records-catalog-tree-v1"
++
++// The same canonical boundary and node encoder, drained level by level. Only
++// the unfinished node and one potential final child of each level are live.
++type archRecLayer struct {
++	pending *ftEnt
++	builder *ftBuilder
++}
++type archRecCascade struct {
++	leaf           ftBuilder
++	layers         []*archRecLayer
++	emitted, unary [ftMaxLevel + 1]volRef
++	write          func(volRef, []byte) error
++}
++
++func newArchRecCascade(write func(volRef, []byte) error) *archRecCascade {
++	c := &archRecCascade{write: write}
++	c.leaf = ftBuilder{kind: recMap, emit: c.emit}
++	return c
++}
++func (c *archRecCascade) emit(ref volRef, n *ftNode, b []byte) error {
++	c.emitted[ref.level] = ref
++	c.unary[ref.level] = volRef{}
++	if len(n.kids) == 1 {
++		c.unary[ref.level] = n.kids[0]
++	}
++	if c.write != nil {
++		return c.write(ref, b)
++	}
++	return nil
++}
++func (c *archRecCascade) drain(b *ftBuilder) error {
++	for _, e := range b.out {
++		if err := c.forward(b.level+1, e); err != nil {
++			return err
++		}
++	}
++	clear(b.out)
++	b.out = b.out[:0]
++	return nil
++}
++func (c *archRecCascade) forward(level int, e ftEnt) error {
++	if level > ftMaxLevel+1 {
++		return archErr("catalog tree depth")
++	}
++	for len(c.layers) < level {
++		c.layers = append(c.layers, &archRecLayer{})
++	}
++	q := c.layers[level-1]
++	if q.pending == nil && q.builder == nil {
++		q.pending = &e
++		return nil
++	}
++	if q.builder == nil {
++		if level > ftMaxLevel {
++			return archErr("catalog tree depth")
++		}
++		q.builder = &ftBuilder{kind: recMap, level: level, emit: c.emit}
++		if err := q.builder.add(*q.pending); err != nil {
++			return err
++		}
++		q.pending = nil
++		if err := c.drain(q.builder); err != nil {
++			return err
++		}
++	}
++	if err := q.builder.add(e); err != nil {
++		return err
++	}
++	return c.drain(q.builder)
++}
++func (c *archRecCascade) add(k string, b []byte) error {
++	if err := c.leaf.add(ftEnt{key: k, val: b}); err != nil {
++		return err
++	}
++	return c.drain(&c.leaf)
++}
++func (c *archRecCascade) finish() (volRef, error) {
++	if err := c.leaf.flush(); err != nil {
++		return volRef{}, err
++	}
++	if err := c.drain(&c.leaf); err != nil {
++		return volRef{}, err
++	}
++	for i := 0; i < len(c.layers); i++ {
++		q := c.layers[i]
++		if q.builder == nil {
++			if q.pending == nil {
++				return volRef{}, archErr("catalog missing level")
++			}
++			top := q.pending.kid
++			for top.level > 0 && c.emitted[top.level] == top && c.unary[top.level].n != 0 {
++				top = c.unary[top.level]
++			}
++			return top, nil
++		}
++		if err := q.builder.flush(); err != nil {
++			return volRef{}, err
++		}
++		if err := c.drain(q.builder); err != nil {
++			return volRef{}, err
++		}
++	}
++	return volRef{}, nil
++}
++
++type archiveDerivedSpan struct {
++	off int64
++	n   uint32
++}
++type archiveDerivedNodes struct {
++	f     *os.File
++	spans map[[32]byte]archiveDerivedSpan
++	at    int64
++}
++
++func newArchiveDerivedNodes() (*archiveDerivedNodes, error) {
++	f, e := os.CreateTemp("", "zeros3-archive-derived-*")
++	if e != nil {
++		return nil, e
++	}
++	return &archiveDerivedNodes{f: f, spans: map[[32]byte]archiveDerivedSpan{}}, nil
++}
++func (d *archiveDerivedNodes) close() { d.f.Close(); os.Remove(d.f.Name()) }
++func (d *archiveDerivedNodes) put(ref volRef, b []byte) error {
++	if n, ok := d.spans[ref.sum]; ok {
++		if n.n != ref.n {
++			return archErr("derived node length")
++		}
++		return nil
++	}
++	if int64(len(b)) > math.MaxInt64-d.at {
++		return archErr("derived node size")
++	}
++	n, e := d.f.WriteAt(b, d.at)
++	if e != nil {
++		return e
++	}
++	if n != len(b) {
++		return io.ErrShortWrite
++	}
++	d.spans[ref.sum] = archiveDerivedSpan{d.at, ref.n}
++	d.at += int64(n)
++	return nil
++}
++func (d *archiveDerivedNodes) read(sum [32]byte) ([]byte, bool, error) {
++	sp, ok := d.spans[sum]
++	if !ok {
++		return nil, false, nil
++	}
++	b := make([]byte, sp.n)
++	if _, e := d.f.ReadAt(b, sp.off); e != nil {
++		return nil, true, e
++	}
++	if sha256.Sum256(b) != sum {
++		return nil, true, archErr("derived node digest")
++	}
++	return b, true, nil
++}
++
++// Decode just the exact catalogue representation if eligible. Native root hash
++// binds all reconstructed map bytes; content chunks remain physically indexed.
++func (v *bundleView) rebuildCompact(a *archiveFile, ar archiveRoot, r *RecordsRoot) error {
++	if ar.Line != 0 || ar.Lines == 0 || ar.Lines-1 != uint64(r.Records) || ar.Keys != r.Records || ar.Bytes != r.KeyBytes+r.ValueBytes {
++		return archErr("compact records catalogue geometry")
++	}
++	if v.derived == nil {
++		var e error
++		v.derived, e = newArchiveDerivedNodes()
++		if e != nil {
++			return e
++		}
++	}
++	c := newArchRecCascade(v.derived.put)
++	var prev string
++	var kb, vb int64
++	for i := uint64(1); i < ar.Lines; i++ {
++		b, e := a.line(i)
++		if e != nil {
++			return e
++		}
++		var l struct {
++			T     string    `json:"t"`
++			Key   string    `json:"k"`
++			Key64 []byte    `json:"k64"`
++			Size  int64     `json:"size"`
++			SHA   string    `json:"sha256"`
++			Text  string    `json:"v"`
++			Data  []byte    `json:"data"`
++			Map   [][]int64 `json:"x"`
++		}
++		if e = exactJSON(b, &l); e != nil {
++			return e
++		}
++		if l.T != "rec" || l.Size < 0 {
++			return archErr("compact record line")
++		}
++		k := l.Key
++		if l.Key64 != nil {
++			if k != "" || utf8.Valid(l.Key64) {
++				return archErr("compact key encoding")
++			}
++			k = string(l.Key64)
++		}
++		if e = recKeyOK(k); e != nil {
++			return e
++		}
++		if i > 1 && k <= prev {
++			return archErr("compact key order")
++		}
++		prev = k
++		want, e := decodeHexSHA256(l.SHA)
++		if e != nil {
++			return e
++		}
++		var val recVal
++		if l.Map == nil {
++			if l.Data != nil {
++				if l.Text != "" || utf8.Valid(l.Data) {
++					return archErr("compact inline encoding")
++				}
++				val.inline = l.Data
++			} else {
++				val.inline = []byte(l.Text)
++			}
++		} else {
++			if l.Data != nil || l.Text != "" || l.Size == 0 {
++				return archErr("compact chunked value")
++			}
++			val = recVal{sha: want, size: l.Size, chunks: []chunkSum{}}
++			var off int64
++			h := sha256.New()
++			for _, x := range l.Map {
++				if len(x) != 4 || x[0] != off || x[1] <= 0 || x[1] > l.Size-off || x[2] < 0 || x[3] != 0 {
++					return archErr("compact chunk map")
++				}
++				for rec, left := x[2], x[1]; left > 0; rec++ {
++					if rec >= int64(a.content) {
++						return archErr("compact content record")
++					}
++					n := int64(a.recLen(int(rec)))
++					if n <= 0 || n > left {
++						return archErr("compact chunk bounds")
++					}
++					data, e := a.record(int(rec))
++					if e != nil {
++						return e
++					}
++					if int64(len(data)) != n {
++						return archErr("compact chunk length")
++					}
++					h.Write(data)
++					val.chunks = append(val.chunks, chunkSum{[32]byte(a.rec(int(rec))), n})
++					left -= n
++					off += n
++				}
++			}
++			if off != l.Size || !bytes.Equal(h.Sum(nil), want[:]) {
++				return archErr("compact chunked digest")
++			}
++		}
++		if val.length() != l.Size || val.sum() != want || int64(len(k)) > math.MaxInt64-kb || l.Size > math.MaxInt64-vb {
++			return archErr("compact record identity")
++		}
++		kb += int64(len(k))
++		vb += l.Size
++		raw := val.encode()
++		if _, e := recDecode(raw); e != nil {
++			return e
++		}
++		if e := c.add(k, raw); e != nil {
++			return e
++		}
++	}
++	tree, e := c.finish()
++	if e != nil {
++		return e
++	}
++	if tree != r.tree || kb != r.KeyBytes || vb != r.ValueBytes {
++		return archErr("compact reconstructed root mismatch")
++	}
++	return nil
++}

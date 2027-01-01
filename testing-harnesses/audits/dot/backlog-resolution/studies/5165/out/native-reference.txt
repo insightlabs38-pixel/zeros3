@@ -1,0 +1,176 @@
+=== RUN   TestLZRCWorkFrontier5165
+    reference_test.go:124: label=source run=0 input=4194304 rawsha=a0f51492db90e13baf27c617316dbee7ac5f7fd29396c6e4f05e5858c0d40bc4 encodedsha=362caf0621b2ea5586ad9097669eca7e90b4b6dead016d8f14db293270b92c8d codec=2 boundaries=3857849 stock_ms=9446.320 counted_ms=8623.645 exact=true
+    reference_test.go:126: label=source run=0 counter=nodes total=3852819 max_boundary_delta=1
+    reference_test.go:126: label=source run=0 counter=reset total=5162423 max_boundary_delta=273
+    reference_test.go:126: label=source run=0 counter=find_steps total=67484349 max_boundary_delta=19
+    reference_test.go:126: label=source run=0 counter=find_common total=10525621 max_boundary_delta=18
+    reference_test.go:126: label=source run=0 counter=find_logical_matched total=63400559 max_boundary_delta=577
+    reference_test.go:126: label=source run=0 counter=rep_calls total=26426978 max_boundary_delta=26
+    reference_test.go:126: label=source run=0 counter=rep_common total=2078650 max_boundary_delta=10
+    reference_test.go:126: label=source run=0 counter=rep_logical_matched total=13693240 max_boundary_delta=275
+    reference_test.go:126: label=source run=0 counter=rep_relax total=10584289 max_boundary_delta=272
+    reference_test.go:126: label=source run=0 counter=match_relax total=22255697 max_boundary_delta=272
+    reference_test.go:126: label=source run=0 counter=tail_calls total=13276692 max_boundary_delta=23
+    reference_test.go:126: label=source run=0 counter=tail_accepted total=213892 max_boundary_delta=6
+    reference_test.go:126: label=source run=0 counter=skip_insert total=341485 max_boundary_delta=272
+    reference_test.go:131: label=source run=0 top_wall_window=1338961..1339025 ms=261.484 work=[64 64 1154 197 1544 477 48 445 397 501 268 0 0]
+    reference_test.go:131: label=source run=0 top_wall_window=1339025..1339089 ms=210.718 work=[64 64 1130 144 1530 440 54 626 572 431 239 0 0]
+    reference_test.go:131: label=source run=0 top_wall_window=2675798..2675862 ms=209.521 work=[64 64 1141 161 1564 418 53 972 919 211 217 0 0]
+    reference_test.go:131: label=source run=0 top_wall_window=2675990..2676054 ms=151.838 work=[64 64 1191 141 987 427 41 231 190 421 220 0 0]
+    reference_test.go:131: label=source run=0 top_wall_window=3710917..3710981 ms=141.348 work=[64 64 1216 194 1304 435 46 353 306 407 230 1 0]
+    reference_test.go:137: label=source run=0 top_work=find_steps range=3308623..3308687 units=1216 observed_ms=0.040
+    reference_test.go:137: label=source run=0 top_work=find_logical_matched range=3232038..3232102 units=15991 observed_ms=0.081
+    reference_test.go:137: label=source run=0 top_work=rep_logical_matched range=3232038..3232102 units=15200 observed_ms=0.081
+    reference_test.go:137: label=source run=0 top_work=rep_relax range=3232038..3232102 units=2976 observed_ms=0.081
+    reference_test.go:137: label=source run=0 top_work=match_relax range=1315484..1315968 units=1339 observed_ms=0.051
+    reference_test.go:124: label=source run=1 input=4194304 rawsha=a0f51492db90e13baf27c617316dbee7ac5f7fd29396c6e4f05e5858c0d40bc4 encodedsha=362caf0621b2ea5586ad9097669eca7e90b4b6dead016d8f14db293270b92c8d codec=2 boundaries=3857849 stock_ms=9446.320 counted_ms=7705.048 exact=true
+    reference_test.go:126: label=source run=1 counter=nodes total=3852819 max_boundary_delta=1
+    reference_test.go:126: label=source run=1 counter=reset total=5162423 max_boundary_delta=273
+    reference_test.go:126: label=source run=1 counter=find_steps total=67484349 max_boundary_delta=19
+    reference_test.go:126: label=source run=1 counter=find_common total=10525621 max_boundary_delta=18
+    reference_test.go:126: label=source run=1 counter=find_logical_matched total=63400559 max_boundary_delta=577
+    reference_test.go:126: label=source run=1 counter=rep_calls total=26426978 max_boundary_delta=26
+    reference_test.go:126: label=source run=1 counter=rep_common total=2078650 max_boundary_delta=10
+    reference_test.go:126: label=source run=1 counter=rep_logical_matched total=13693240 max_boundary_delta=275
+    reference_test.go:126: label=source run=1 counter=rep_relax total=10584289 max_boundary_delta=272
+    reference_test.go:126: label=source run=1 counter=match_relax total=22255697 max_boundary_delta=272
+    reference_test.go:126: label=source run=1 counter=tail_calls total=13276692 max_boundary_delta=23
+    reference_test.go:126: label=source run=1 counter=tail_accepted total=213892 max_boundary_delta=6
+    reference_test.go:126: label=source run=1 counter=skip_insert total=341485 max_boundary_delta=272
+    reference_test.go:131: label=source run=1 top_wall_window=2378837..2378901 ms=144.374 work=[64 64 1181 176 833 433 21 118 96 271 208 1 0]
+    reference_test.go:131: label=source run=1 top_wall_window=3262917..3262981 ms=140.224 work=[64 64 1147 179 840 432 20 71 50 324 206 1 0]
+    reference_test.go:131: label=source run=1 top_wall_window=2378517..2378581 ms=119.396 work=[64 64 1118 169 900 433 24 87 63 312 212 0 0]
+    reference_test.go:131: label=source run=1 top_wall_window=2379029..2379093 ms=102.099 work=[64 0 1207 204 929 444 18 72 54 329 217 0 0]
+    reference_test.go:131: label=source run=1 top_wall_window=2560120..2560246 ms=101.558 work=[63 335 1061 164 1413 424 36 186 140 782 211 2 63]
+    reference_test.go:137: label=source run=1 top_work=find_steps range=3308623..3308687 units=1216 observed_ms=0.038
+    reference_test.go:137: label=source run=1 top_work=find_logical_matched range=3232038..3232102 units=15991 observed_ms=0.081
+    reference_test.go:137: label=source run=1 top_work=rep_logical_matched range=3232038..3232102 units=15200 observed_ms=0.081
+    reference_test.go:137: label=source run=1 top_work=rep_relax range=3232038..3232102 units=2976 observed_ms=0.081
+    reference_test.go:137: label=source run=1 top_work=match_relax range=1315484..1315968 units=1339 observed_ms=0.038
+    reference_test.go:124: label=elf run=0 input=4194304 rawsha=da33d50046dc9015b7058f29bb5d768b97d5fff1597c7ae5f830638ed3bd89d8 encodedsha=ec52adf89153da43b266d76c9f90c5fa62af9b7fcf5bc1d6c865faa0ab36d061 codec=2 boundaries=3888962 stock_ms=11992.042 counted_ms=9467.255 exact=true
+    reference_test.go:126: label=elf run=0 counter=nodes total=3884557 max_boundary_delta=1
+    reference_test.go:126: label=elf run=0 counter=reset total=4966059 max_boundary_delta=273
+    reference_test.go:126: label=elf run=0 counter=find_steps total=65330010 max_boundary_delta=19
+    reference_test.go:126: label=elf run=0 counter=find_common total=9199428 max_boundary_delta=18
+    reference_test.go:126: label=elf run=0 counter=find_logical_matched total=48452532 max_boundary_delta=632
+    reference_test.go:126: label=elf run=0 counter=rep_calls total=25247849 max_boundary_delta=26
+    reference_test.go:126: label=elf run=0 counter=rep_common total=3856848 max_boundary_delta=22
+    reference_test.go:126: label=elf run=0 counter=rep_logical_matched total=27472981 max_boundary_delta=1092
+    reference_test.go:126: label=elf run=0 counter=rep_relax total=13661995 max_boundary_delta=1088
+    reference_test.go:126: label=elf run=0 counter=match_relax total=12882912 max_boundary_delta=272
+    reference_test.go:126: label=elf run=0 counter=tail_calls total=11748087 max_boundary_delta=23
+    reference_test.go:126: label=elf run=0 counter=tail_accepted total=1684879 max_boundary_delta=20
+    reference_test.go:126: label=elf run=0 counter=skip_insert total=309747 max_boundary_delta=272
+    reference_test.go:131: label=elf run=0 top_wall_window=713128..713192 ms=96.415 work=[64 64 893 139 490 387 28 82 38 155 151 10 0]
+    reference_test.go:131: label=elf run=0 top_wall_window=713192..713256 ms=85.049 work=[64 64 821 103 413 387 81 650 177 52 171 41 0]
+    reference_test.go:131: label=elf run=0 top_wall_window=713320..713384 ms=83.008 work=[64 64 828 96 358 407 91 440 255 68 188 21 0]
+    reference_test.go:131: label=elf run=0 top_wall_window=2004735..2004799 ms=44.580 work=[64 64 1129 167 613 407 37 93 18 212 171 23 0]
+    reference_test.go:131: label=elf run=0 top_wall_window=2544741..2544805 ms=38.994 work=[64 64 1166 127 1139 411 82 1197 757 145 205 31 0]
+    reference_test.go:137: label=elf run=0 top_work=find_steps range=3735121..3735185 units=1216 observed_ms=0.139
+    reference_test.go:137: label=elf run=0 top_work=find_logical_matched range=2878232..2878348 units=4807 observed_ms=0.566
+    reference_test.go:137: label=elf run=0 top_work=rep_logical_matched range=2936395..2936516 units=11192 observed_ms=0.100
+    reference_test.go:137: label=elf run=0 top_work=rep_relax range=1811..4008 units=8325 observed_ms=0.172
+    reference_test.go:137: label=elf run=0 top_work=match_relax range=3587371..3587435 units=1182 observed_ms=0.032
+    reference_test.go:124: label=elf run=1 input=4194304 rawsha=da33d50046dc9015b7058f29bb5d768b97d5fff1597c7ae5f830638ed3bd89d8 encodedsha=ec52adf89153da43b266d76c9f90c5fa62af9b7fcf5bc1d6c865faa0ab36d061 codec=2 boundaries=3888962 stock_ms=11992.042 counted_ms=10227.877 exact=true
+    reference_test.go:126: label=elf run=1 counter=nodes total=3884557 max_boundary_delta=1
+    reference_test.go:126: label=elf run=1 counter=reset total=4966059 max_boundary_delta=273
+    reference_test.go:126: label=elf run=1 counter=find_steps total=65330010 max_boundary_delta=19
+    reference_test.go:126: label=elf run=1 counter=find_common total=9199428 max_boundary_delta=18
+    reference_test.go:126: label=elf run=1 counter=find_logical_matched total=48452532 max_boundary_delta=632
+    reference_test.go:126: label=elf run=1 counter=rep_calls total=25247849 max_boundary_delta=26
+    reference_test.go:126: label=elf run=1 counter=rep_common total=3856848 max_boundary_delta=22
+    reference_test.go:126: label=elf run=1 counter=rep_logical_matched total=27472981 max_boundary_delta=1092
+    reference_test.go:126: label=elf run=1 counter=rep_relax total=13661995 max_boundary_delta=1088
+    reference_test.go:126: label=elf run=1 counter=match_relax total=12882912 max_boundary_delta=272
+    reference_test.go:126: label=elf run=1 counter=tail_calls total=11748087 max_boundary_delta=23
+    reference_test.go:126: label=elf run=1 counter=tail_accepted total=1684879 max_boundary_delta=20
+    reference_test.go:126: label=elf run=1 counter=skip_insert total=309747 max_boundary_delta=272
+    reference_test.go:131: label=elf run=1 top_wall_window=4052233..4052297 ms=91.693 work=[64 64 1216 174 818 441 113 535 92 269 223 77 0]
+    reference_test.go:131: label=elf run=1 top_wall_window=1306623..1306687 ms=63.517 work=[64 64 1042 145 599 406 59 201 58 198 180 35 0]
+    reference_test.go:131: label=elf run=1 top_wall_window=3217994..3218058 ms=59.180 work=[64 64 1180 161 734 418 36 127 44 293 188 14 0]
+    reference_test.go:131: label=elf run=1 top_wall_window=1597299..1597420 ms=56.304 work=[63 335 1065 138 678 407 82 525 270 153 196 33 58]
+    reference_test.go:131: label=elf run=1 top_wall_window=2908341..2908405 ms=39.929 work=[64 64 1187 199 666 413 22 52 22 202 177 8 0]
+    reference_test.go:137: label=elf run=1 top_work=find_steps range=3735121..3735185 units=1216 observed_ms=0.146
+    reference_test.go:137: label=elf run=1 top_work=find_logical_matched range=2878232..2878348 units=4807 observed_ms=0.330
+    reference_test.go:137: label=elf run=1 top_work=rep_logical_matched range=2936395..2936516 units=11192 observed_ms=0.050
+    reference_test.go:137: label=elf run=1 top_work=rep_relax range=1811..4008 units=8325 observed_ms=0.056
+    reference_test.go:137: label=elf run=1 top_work=match_relax range=3587371..3587435 units=1182 observed_ms=0.093
+    reference_test.go:124: label=pypi-json run=0 input=4194304 rawsha=3971187c7127beaccd58c8cab9b001bbe8e9deddcfe240c935d46417b7bffcac encodedsha=65cf2861f11c4bf768ce18112daafa3ea78efa3b75e818f49426c301a0252836 codec=2 boundaries=3166331 stock_ms=9428.932 counted_ms=10103.162 exact=true
+    reference_test.go:126: label=pypi-json run=0 counter=nodes total=3147775 max_boundary_delta=1
+    reference_test.go:126: label=pypi-json run=0 counter=reset total=8194686 max_boundary_delta=273
+    reference_test.go:126: label=pypi-json run=0 counter=find_steps total=53785486 max_boundary_delta=19
+    reference_test.go:126: label=pypi-json run=0 counter=find_common total=10345712 max_boundary_delta=18
+    reference_test.go:126: label=pypi-json run=0 counter=find_logical_matched total=57965261 max_boundary_delta=470
+    reference_test.go:126: label=pypi-json run=0 counter=rep_calls total=21246002 max_boundary_delta=15
+    reference_test.go:126: label=pypi-json run=0 counter=rep_common total=2009965 max_boundary_delta=10
+    reference_test.go:126: label=pypi-json run=0 counter=rep_logical_matched total=23987146 max_boundary_delta=329
+    reference_test.go:126: label=pypi-json run=0 counter=rep_relax total=17404585 max_boundary_delta=232
+    reference_test.go:126: label=pypi-json run=0 counter=match_relax total=14773624 max_boundary_delta=120
+    reference_test.go:126: label=pypi-json run=0 counter=tail_calls total=9528877 max_boundary_delta=12
+    reference_test.go:126: label=pypi-json run=0 counter=tail_accepted total=380487 max_boundary_delta=6
+    reference_test.go:126: label=pypi-json run=0 counter=skip_insert total=1046529 max_boundary_delta=120
+    reference_test.go:131: label=pypi-json run=0 top_wall_window=3402071..3402199 ms=104.056 work=[63 335 1187 226 767 408 1 2 1 287 156 0 65]
+    reference_test.go:131: label=pypi-json run=0 top_wall_window=2657094..2657214 ms=57.458 work=[63 335 1176 223 831 407 2 58 55 246 155 1 57]
+    reference_test.go:131: label=pypi-json run=0 top_wall_window=1977372..1977436 ms=42.543 work=[64 64 1167 161 1464 432 68 870 774 335 219 1 0]
+    reference_test.go:131: label=pypi-json run=0 top_wall_window=2995487..2995551 ms=36.253 work=[64 64 1198 208 1128 444 56 947 608 379 207 7 0]
+    reference_test.go:131: label=pypi-json run=0 top_wall_window=3402199..3402263 ms=31.323 work=[64 64 1206 216 797 414 10 42 31 266 167 1 0]
+    reference_test.go:137: label=pypi-json run=0 top_work=find_steps range=3978029..3978093 units=1216 observed_ms=0.464
+    reference_test.go:137: label=pypi-json run=0 top_work=find_logical_matched range=955049..955113 units=8609 observed_ms=0.032
+    reference_test.go:137: label=pypi-json run=0 top_work=rep_logical_matched range=474439..474503 units=6715 observed_ms=0.042
+    reference_test.go:137: label=pypi-json run=0 top_work=rep_relax range=855929..855993 units=3900 observed_ms=0.640
+    reference_test.go:137: label=pypi-json run=0 top_work=match_relax range=3152279..3152343 units=1240 observed_ms=0.045
+    reference_test.go:124: label=pypi-json run=1 input=4194304 rawsha=3971187c7127beaccd58c8cab9b001bbe8e9deddcfe240c935d46417b7bffcac encodedsha=65cf2861f11c4bf768ce18112daafa3ea78efa3b75e818f49426c301a0252836 codec=2 boundaries=3166331 stock_ms=9428.932 counted_ms=11617.289 exact=true
+    reference_test.go:126: label=pypi-json run=1 counter=nodes total=3147775 max_boundary_delta=1
+    reference_test.go:126: label=pypi-json run=1 counter=reset total=8194686 max_boundary_delta=273
+    reference_test.go:126: label=pypi-json run=1 counter=find_steps total=53785486 max_boundary_delta=19
+    reference_test.go:126: label=pypi-json run=1 counter=find_common total=10345712 max_boundary_delta=18
+    reference_test.go:126: label=pypi-json run=1 counter=find_logical_matched total=57965261 max_boundary_delta=470
+    reference_test.go:126: label=pypi-json run=1 counter=rep_calls total=21246002 max_boundary_delta=15
+    reference_test.go:126: label=pypi-json run=1 counter=rep_common total=2009965 max_boundary_delta=10
+    reference_test.go:126: label=pypi-json run=1 counter=rep_logical_matched total=23987146 max_boundary_delta=329
+    reference_test.go:126: label=pypi-json run=1 counter=rep_relax total=17404585 max_boundary_delta=232
+    reference_test.go:126: label=pypi-json run=1 counter=match_relax total=14773624 max_boundary_delta=120
+    reference_test.go:126: label=pypi-json run=1 counter=tail_calls total=9528877 max_boundary_delta=12
+    reference_test.go:126: label=pypi-json run=1 counter=tail_accepted total=380487 max_boundary_delta=6
+    reference_test.go:126: label=pypi-json run=1 counter=skip_insert total=1046529 max_boundary_delta=120
+    reference_test.go:131: label=pypi-json run=1 top_wall_window=1954445..1954509 ms=113.300 work=[64 64 1198 244 2118 429 41 430 349 606 207 4 0]
+    reference_test.go:131: label=pypi-json run=1 top_wall_window=2814193..2814257 ms=110.800 work=[64 64 1199 213 1059 451 48 539 374 333 209 9 0]
+    reference_test.go:131: label=pypi-json run=1 top_wall_window=1477463..1477640 ms=91.934 work=[63 335 1127 205 995 448 59 328 244 384 215 11 114]
+    reference_test.go:131: label=pypi-json run=1 top_wall_window=3220403..3220467 ms=80.777 work=[64 64 1209 226 811 450 37 226 188 242 201 1 0]
+    reference_test.go:131: label=pypi-json run=1 top_wall_window=3127861..3127989 ms=65.031 work=[63 335 1194 265 1610 444 44 592 548 240 208 0 65]
+    reference_test.go:137: label=pypi-json run=1 top_work=find_steps range=3978029..3978093 units=1216 observed_ms=0.147
+    reference_test.go:137: label=pypi-json run=1 top_work=find_logical_matched range=955049..955113 units=8609 observed_ms=0.033
+    reference_test.go:137: label=pypi-json run=1 top_work=rep_logical_matched range=474439..474503 units=6715 observed_ms=0.047
+    reference_test.go:137: label=pypi-json run=1 top_work=rep_relax range=855929..855993 units=3900 observed_ms=0.037
+    reference_test.go:137: label=pypi-json run=1 top_work=match_relax range=3152279..3152343 units=1240 observed_ms=0.034
+    reference_test.go:124: label=pypi-gzip run=0 input=2133795 rawsha=f04870220dda2b97d2489ac914d9614429a93c25c724f8ecc7adb340a71f50c4 encodedsha=f04870220dda2b97d2489ac914d9614429a93c25c724f8ecc7adb340a71f50c4 codec=0 boundaries=0 stock_ms=13.132 counted_ms=18.978 exact=true
+    reference_test.go:126: label=pypi-gzip run=0 counter=nodes total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=reset total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=find_steps total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=find_common total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=find_logical_matched total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=rep_calls total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=rep_common total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=rep_logical_matched total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=rep_relax total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=match_relax total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=tail_calls total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=tail_accepted total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=0 counter=skip_insert total=0 max_boundary_delta=0
+    reference_test.go:124: label=pypi-gzip run=1 input=2133795 rawsha=f04870220dda2b97d2489ac914d9614429a93c25c724f8ecc7adb340a71f50c4 encodedsha=f04870220dda2b97d2489ac914d9614429a93c25c724f8ecc7adb340a71f50c4 codec=0 boundaries=0 stock_ms=13.132 counted_ms=21.159 exact=true
+    reference_test.go:126: label=pypi-gzip run=1 counter=nodes total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=reset total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=find_steps total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=find_common total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=find_logical_matched total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=rep_calls total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=rep_common total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=rep_logical_matched total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=rep_relax total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=match_relax total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=tail_calls total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=tail_accepted total=0 max_boundary_delta=0
+    reference_test.go:126: label=pypi-gzip run=1 counter=skip_insert total=0 max_boundary_delta=0
+--- PASS: TestLZRCWorkFrontier5165 (90.09s)
+PASS
+ok  	command-line-arguments	90.113s

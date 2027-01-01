@@ -1,0 +1,31 @@
+from pathlib import Path
+import hashlib,sys
+p=Path(sys.argv[1]);s=p.read_text()
+assert hashlib.sha256(s.encode()).hexdigest()=='fe52c5a3770d51fdefb808aeb18a7dd10b1547a103d59877e0af5833fbe23ea4'
+def replace(a,b):
+ global s
+ assert s.count(a)==1,(a[:150],s.count(a))
+ s=s.replace(a,b)
+replace('type ftBuilder struct {\n','type ftBuilder struct {\n emit func(volRef, *ftNode, []byte) error\n')
+replace('if err := b.sink.put(ref.sum, enc, true); err != nil {\n\t\treturn err\n\t}\n\tb.s.vols.cache.put(ref.sum, volCached{ft: n.charge()})','if b.emit != nil {\n if err := b.emit(ref,n,enc); err != nil {return err}\n } else {\n if err := b.sink.put(ref.sum, enc, true); err != nil { return err }; b.s.vols.cache.put(ref.sum, volCached{ft: n.charge()})\n }')
+replace('type archivePlanner struct {\n','type archivePlanner struct {\n compactRecords bool\n')
+replace('pinned func()) (p *archivePlanner, err error) {','pinned func(), compact ...bool) (p *archivePlanner, err error) {')
+replace('if pinned != nil {\n\t\tpinned()\n\t}\n\tp.quiet = true','if len(compact)>0 && compact[0] {\n if bases!=nil || len(roots)!=1 || roots[0].Kind!="records" || roots[0].Base!="" {return nil,archErr("compact records requires one standalone collection")}; p.compactRecords=true\n }\n if pinned != nil {\n\t\tpinned()\n\t}\n\tp.quiet = true')
+replace('key := func(k string) (string, []byte) {\n\t\tif utf8.ValidString(k)', 'var builder *archRecCascade\n if p.compactRecords { builder=newArchRecCascade(nil) }\n key := func(k string) (string, []byte) {\n\t\tif utf8.ValidString(k)')
+replace('p.line(rl)\n\t\treturn nil\n\t}\n\tvar err error\n\tif base == nil {','p.line(rl)\n if builder!=nil {return builder.add(k,raw)}\n\t\treturn nil\n\t}\n\tvar err error\n\tif base == nil {')
+replace('var walk func(ref volRef) error\n\twalk = func(ref volRef) error {\n\t\tif added, err := p.node(ref); err != nil || !added {\n\t\t\treturn err\n\t\t}\n\t\tn, err := p.s.mapNode(recMap, ref)', 'if builder!=nil {\n got,e:=builder.finish(); if e!=nil{return e}; if got!=x.tree{return archErr("collection cannot be reconstructed canonically")}; if !slices.Contains(p.hdr.Features,archiveCompactRecords){p.hdr.Features=append(p.hdr.Features,archiveCompactRecords)};return nil\n }\n var walk func(ref volRef) error\n\twalk = func(ref volRef) error {\n\t\tif added, err := p.node(ref); err != nil || !added {\n\t\t\treturn err\n\t\t}\n\t\tn, err := p.s.mapNode(recMap, ref)')
+replace('type archiveOptions struct {\n','type archiveOptions struct {\n compactRecords bool\n')
+replace('workers, hold, baseHold, opt.pinned)','workers, hold, baseHold, opt.pinned,opt.compactRecords)')
+replace('a.hdr.Roots, true, archDiscard, 1, hold, baseHold, nil)','a.hdr.Roots, true, archDiscard, 1, hold, baseHold, nil,slices.Contains(a.hdr.Features,archiveCompactRecords))')
+replace('&& f != archiveRecords\n','&& f != archiveRecords && f != archiveCompactRecords\n')
+replace('a.content = int(h.Records)\n','if slices.Contains(h.Features,archiveCompactRecords) {\n if len(h.Roots)!=1 || h.Roots[0].Kind!="records" || h.Roots[0].Base!="" || h.Roots[0].Record==nil || *h.Roots[0].Record+1!=h.Records || len(h.Bases)!=0 || h.External!=0 || !slices.Contains(h.Features,archiveRecords) || h.Records==0{return bad("compact records root geometry")}\n for i:=uint64(0);i<h.Records;i++ {want:=uint8(archChunk);if i+1==h.Records{want=archRecordsRoot}; if a.rec(int(i))[36]!=want{return bad("compact record kind")}}\n }\n a.content = int(h.Records)\n')
+replace('type bundleView struct {\n','type bundleView struct {\n derived *archiveDerivedNodes\n')
+replace('func (v *bundleView) close() error {\n','func (v *bundleView) close() error {\n if v.derived!=nil {defer v.derived.close()}\n')
+replace('func (v *bundleView) chunk(sum [32]byte) ([]byte, error) {\n','func (v *bundleView) chunk(sum [32]byte) ([]byte, error) {\n if v.derived!=nil {if b,ok,e:=v.derived.read(sum);ok{return b,e}}\n')
+replace('func (v *bundleView) stat(sum [32]byte) (int64, error) {\n','func (v *bundleView) stat(sum [32]byte) (int64, error) {\n if v.derived!=nil {if sp,ok:=v.derived.spans[sum];ok{return int64(sp.n),nil}}\n')
+replace('v.recs[c.commit] = c\n','if slices.Contains(a.hdr.Features,archiveCompactRecords) {if err=v.rebuildCompact(a,r,c);err!=nil{return nil,err}}\n v.recs[c.commit] = c\n')
+replace('var jobs []job\n\tbyBlock := map[[2]int]int{}','var jobs []job\n var generated []archiveRec\n\tbyBlock := map[[2]int]int{}')
+replace('a := v.archives[k] // the plan has just read or listed it from there','if k<0 {if v.derived==nil || l[i].kind!=archNode {return res, archErr("missing archive record %x",l[i].sum)}; sp,ok:=v.derived.spans[l[i].sum];if !ok || sp.n!=l[i].n{return res,archErr("missing derived node %x",l[i].sum)}; generated=append(generated,l[i]);stored+=int64(sp.n);continue}\n a := v.archives[k] // the plan has just read or listed it from there')
+replace('if err == nil {\n\t\terr = im.settle()\n\t}\n\tres.ChunksImported, res.ChunksReused, res.ChunksRepaired, res.LogicalBytes = im.res.ChunksImported, im.res.ChunksReused, im.res.ChunksRepaired, im.res.LogicalBytes','if err==nil { comp:=newCompressor(true);for _,g:=range generated {data,_,e:=v.derived.read(g.sum);if e!=nil{err=e;break};payload,codec:=comp.encode(data);if codec==packCodecRaw{payload=data}else{payload=bytes.Clone(payload)};s.mpin(g.sum);if err=im.record(g.sum,data,payload,codec);err!=nil{break}}}\n if err == nil {\n\t\terr = im.settle()\n\t}\n\tres.ChunksImported, res.ChunksReused, res.ChunksRepaired, res.LogicalBytes = im.res.ChunksImported, im.res.ChunksReused, im.res.ChunksRepaired, im.res.LogicalBytes')
+s += '\n'+Path('studies/5175/native.inc').read_text()
+Path(sys.argv[2]).write_text(s)

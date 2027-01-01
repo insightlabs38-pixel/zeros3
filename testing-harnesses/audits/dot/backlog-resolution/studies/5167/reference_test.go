@@ -523,7 +523,7 @@ func TestNativeIncrementalDerivedParquet5167(t *testing.T) {
 			members = append(members, CaptureMember{Name: "stock-" + a.codec, Kind: "tree", ID: a.stock.Tree}, CaptureMember{Name: "alt-" + a.codec, Kind: "tree", ID: a.alt.Tree})
 		}
 		must(rd.Close())
-		cap, e := s.CaptureTake(CaptureRequest{Version: captureVersion, Series: series, New: phase == 0, Name: "typed incremental Parquet proof", Operation: newUUIDv7(), Members: members}, nil)
+		cap, e := s.CaptureTake(CaptureRequest{Version: captureVersion, Series: series, New: phase == 0, Name: "typed-incremental-Parquet-proof", Operation: newUUIDv7(), Members: members}, nil)
 		must(e)
 		if len(cap.Missing) != 0 || len(cap.Members) != 5 || member(cap, "source").Commitment != hex.EncodeToString(head.commit[:]) {
 			t.Fatal("capture source")
