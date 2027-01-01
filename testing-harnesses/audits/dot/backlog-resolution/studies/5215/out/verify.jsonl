@@ -1,0 +1,3 @@
+{"explicit": [0, 0], "file": ["initial.parquet", 0, 1, 1], "rows": [[10, "old-10", 0, 1], [20, "old-20", 1, 1], [30, "old-30", 2, 1], [40, "old-40", 3, 1]], "seq": 1, "snapshot": 3645148408749689381}
+{"explicit": [3, 2], "file": ["updated.parquet", 4, 2, 2], "rows": [[10, "old-10", 0, 1], [30, "modified-30", 2, 2], [40, "old-40", 3, 1], [50, "new-50", 7, 2]], "seq": 2, "snapshot": 1157984932608073264}
+{"explicit": [4, 4], "file": ["reordered.parquet", 8, 3, 3], "rows": [[50, "new-50", 7, 2], [40, "old-40", 3, 1], [30, "modified-30", 2, 2], [10, "old-10", 0, 1]], "seq": 3, "snapshot": 7295576565993183996}
