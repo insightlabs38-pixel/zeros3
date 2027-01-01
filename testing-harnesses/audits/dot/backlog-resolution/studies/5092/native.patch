@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -331651,7 +331651,8 @@
+   get ID KEY [-gen N]               the value, as it is, on standard output
+   scan ID [-gen N] [-from K] [-to K] [-prefix P] [-after K] [-reverse] [-limit N] [-values]   records as JSON lines
+   diff ID [-gen N] [-to N] [-to-id ID2] [-values]   what changed between two generations, as JSON lines
+-  merge ID FROM [-gen N] [-base ID@N] [-prefer ours|theirs] [-resolve FILE] [-expect N] [-plan] [-note TEXT]
++  merge ID FROM [-gen N] [-base ID@N] [-prefer ours|theirs] [-resolve FILE] [-independent-fields IDS] [-expect N] [-plan] [-note TEXT]
++                                    independent-fields: comma-separated non-key field IDs, identical typed schemas, no -prefer
+                                     bring what collection FROM changed since the base into ID, key by key; conflicts are listed, as JSON
+                                     lines of {"key","base","ours","theirs"}, and FILE decides them: lines of {"key","take","value"},
+                                     take being ours, theirs, delete or value
+@@ -331714,8 +331715,12 @@
+ 	baseArg := f.String("base", "", "export: build on this generation, which the file does not hold; merge: ID@N, what both sides went on from")
+ 	prefer, resolve := f.String("prefer", "", "merge: ours or theirs, for records that both sides changed"), f.String("resolve", "", "merge: a file with a decision for each")
+ 	plan := f.Bool("plan", false, "merge: only say what it would do")
++	independent := f.String("independent-fields", "", "merge: comma-separated independent typed field IDs")
+ 	asNew := f.Bool("as-new", false, "import: as a new collection")
+ 	arg := recordsArgs(f, args[1:])
++	if *independent != "" && cmd != "merge" {
++		recordsFail(fmt.Errorf("%w: independent-fields is a merge option", errRecords))
++	}
+ 	if len(arg) < n || cmd == "retain" && *keep < 1 || cmd == "export" && *out == "" {
+ 		usage()
+ 	}
+@@ -331811,6 +331816,15 @@
+ 		}
+ 	case "merge":
+ 		m := RecordsMergeRequest{From: RecordsAt{ID: arg[1], Generation: *gen}, Expect: *expect, Prefer: *prefer, Plan: *plan, Note: *note}
++		if *independent != "" {
++			for _, val := range strings.Split(*independent, ",") {
++				id, err := strconv.ParseUint(strings.TrimSpace(val), 10, 32)
++				if err != nil || id == 0 {
++					recordsFail(fmt.Errorf("%w: independent-fields needs nonzero uint32 field IDs", errRecords))
++				}
++				m.IndependentFields = append(m.IndependentFields, uint32(id))
++			}
++		}
+ 		if *baseArg != "" {
+ 			id, n, err := captureArg(*baseArg)
+ 			recordsFail(err)

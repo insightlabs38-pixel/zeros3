@@ -1,0 +1,200 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "6e744533b52e88937dc24d9af0009faf12700b0724dc242012b938a3e7335b06"
+ 
+ // END rgProducerSource
+ 
+@@ -338819,15 +338819,16 @@
+ 
+ // RecordsMergeRequest brings generation From into the head of a collection.
+ type RecordsMergeRequest struct {
+-	Version int              `json:"version,omitempty"`
+-	From    RecordsAt        `json:"from"`
+-	Expect  uint64           `json:"expect,omitempty"`  // refuse unless the head is this generation
+-	Base    *RecordsAt       `json:"base,omitempty"`    // none: the newest generation that both include
+-	Prefer  string           `json:"prefer,omitempty"`  // ours or theirs, for every conflict that Resolve does not name
+-	Resolve []RecordsResolve `json:"resolve,omitempty"` // each must name a record in conflict
+-	Plan    bool             `json:"plan,omitempty"`    // say what it would do
+-	Note    string           `json:"note,omitempty"`
+-	Limit   int              `json:"limit,omitempty"` // conflicts listed
++	Version           int              `json:"version,omitempty"`
++	From              RecordsAt        `json:"from"`
++	Expect            uint64           `json:"expect,omitempty"`             // refuse unless the head is this generation
++	Base              *RecordsAt       `json:"base,omitempty"`               // none: the newest generation that both include
++	Prefer            string           `json:"prefer,omitempty"`             // ours or theirs, for every conflict that Resolve does not name
++	Resolve           []RecordsResolve `json:"resolve,omitempty"`            // each must name a record in conflict
++	IndependentFields []uint32         `json:"independent_fields,omitempty"` // explicit non-key fields whose changes may be combined on matching typed schemas
++	Plan              bool             `json:"plan,omitempty"`               // say what it would do
++	Note              string           `json:"note,omitempty"`
++	Limit             int              `json:"limit,omitempty"` // conflicts listed
+ }
+ 
+ // RecordConflict is a record that both sides changed since the base, and not to the same. Of a typed collection it has the key's
+@@ -339178,6 +339179,9 @@
+ 	if q.Prefer != "" && q.Prefer != "ours" && q.Prefer != "theirs" {
+ 		return bad("prefer is ours or theirs")
+ 	}
++	if len(q.IndependentFields) > tqMaxFields || len(q.IndependentFields) > 0 && q.Prefer != "" {
++		return bad("independent_fields cannot be combined with prefer, and may have at most %d entries", tqMaxFields)
++	}
+ 	if len(q.Note) > recMaxNote || q.Limit < 0 || len(q.Resolve) > recBatchOps {
+ 		return bad("a note of more than %d bytes, a negative limit, or more than %d resolutions", recMaxNote, recBatchOps)
+ 	}
+@@ -339212,6 +339216,19 @@
+ 			return nil, err
+ 		}
+ 	}
++	if len(q.IndependentFields) > 0 {
++		if p.typed == nil || p.typed.read[0] == nil || base.SchemaHash != ours.SchemaHash || ours.SchemaHash != theirs.SchemaHash {
++			return nil, fmt.Errorf("%w: independent_fields needs three identical typed schemas", errRecords)
++		}
++		p.typed.independent = make(map[uint32]bool, len(q.IndependentFields))
++		for _, id := range q.IndependentFields {
++			i, ok := p.typed.schema.byID(id)
++			if !ok || slices.Contains(p.typed.schema.key, i) || p.typed.independent[id] {
++				return nil, fmt.Errorf("%w: independent field %d is unknown, a key, or repeated", errRecords, id)
++			}
++			p.typed.independent[id] = true
++		}
++	}
+ 	resolve := map[string]int{}
+ 	for i := range q.Resolve {
+ 		r := &q.Resolve[i]
+@@ -339286,6 +339303,22 @@
+ 			take = q.Resolve[i].Take
+ 			delete(resolve, t.key)
+ 		}
++		if !named && p.typed != nil && len(p.typed.independent) > 0 {
++			op, ok, err := p.typed.independentEdit(t.key, t.from, o.to, t.to)
++			if err != nil {
++				return nil, err
++			}
++			if ok {
++				if len(op.Set) != 0 {
++					if len(p.typed.auto)+len(p.typed.ops) >= recBatchOps {
++						return nil, fmt.Errorf("%w: independently merged rows exceed the typed batch operation budget", errRecords)
++					}
++					p.typed.auto = append(p.typed.auto, op)
++				}
++				p.Resolved++
++				continue
++			}
++		}
+ 		switch take {
+ 		case "ours":
+ 		case "theirs":
+@@ -339666,12 +339699,15 @@
+ // typedMerge is what a merge of typed collections needs beside recMergePlan: the schema of the result, and the records that are not
+ // rows, which follow the rows' sides.
+ type typedMerge struct {
+-	read   [3]*TypedReader          // base, ours, theirs
+-	schema *TypedSchema             // of the result
+-	large  [2]map[string][]recDelta // ours, theirs: changed large values by the row's tuple
+-	parts  []ftRow                  // of theirs' schemas
+-	ops    []int                    // places in Resolve of what gives a row, or none
+-	fresh  map[int][]byte           // places in the rows of values that are not in the store
++	read        [3]*TypedReader          // base, ours, theirs
++	schema      *TypedSchema             // of the result
++	large       [2]map[string][]recDelta // ours, theirs: changed large values by the row's tuple
++	parts       []ftRow                  // of theirs' schemas
++	ops         []int                    // places in Resolve of what gives a row, or none
++	fresh       map[int][]byte           // places in the rows of values that are not in the store
++	independent map[uint32]bool          // explicitly permitted fields, exact schema only
++	auto        []TypedOp                // independently merged updates, staged against ours
++	autoBytes   int64                    // selected value materialization before staging
+ }
+ 
+ func (s *Store) typedMergeOf(base, ours, theirs *RecordsRoot) (*typedMerge, error) {
+@@ -339749,6 +339785,53 @@
+ 	return true
+ }
+ 
++// independentEdit combines non-overlapping changes only when every changed field is explicitly independent.
++// The caller validated the three identical schemas and gives a real conflict. Insertion/deletion and same-field
++// disagreement remain conflicts. Compare native state and values, materializing only a chosen remote large value.
++func (m *typedMerge) independentEdit(key string, base, ours, theirs []byte) (TypedOp, bool, error) {
++	if base == nil || ours == nil || theirs == nil {
++		return TypedOp{}, false, nil
++	}
++	var rows [3]TypedRow
++	var sels [3]*typedSel
++	for i, raw := range [][]byte{base, ours, theirs} {
++		sels[i] = &typedSel{t: m.read[i], want: m.schema.vals, plans: map[uint32]*typedPlan{}, sizes: true}
++		if err := sels[i].row(key, raw, &rows[i]); err != nil {
++			return TypedOp{}, false, err
++		}
++	}
++	var take []int
++	for j, i := range m.schema.vals {
++		f := &m.schema.Fields[i]
++		b, o, t := &rows[0].Values[j], &rows[1].Values[j], &rows[2].Values[j]
++		oc, tc := !f.Type.equal(b, o), !f.Type.equal(b, t)
++		if (oc || tc) && !m.independent[f.ID] || oc && tc && !f.Type.equal(o, t) {
++			return TypedOp{}, false, nil
++		}
++		if tc && !oc {
++			take = append(take, j)
++		}
++	}
++	if len(take) == 0 {
++		// Theirs is a semantic subset of ours; the explicit policy permits keeping ours.
++		return TypedOp{}, true, nil
++	}
++	tuple := key[1:]
++	ks, err := m.schema.readTuple([]byte(tuple), nil)
++	if err != nil {
++		return TypedOp{}, false, err
++	}
++	op := TypedOp{Op: "update", Key: ks}
++	for _, j := range take {
++		f := &m.schema.Fields[m.schema.vals[j]]
++		v := rows[2].Values[j]
++		// A referenced large value is fetched only after the whole merge is conflict-free.
++		v.B = bytes.Clone(v.B)
++		op.Set = append(op.Set, TypedCell{f.ID, v})
++	}
++	return op, true, nil
++}
++
+ // show puts a conflict's key and rows into words that a client reads; large values by their digests.
+ func (m *typedMerge) show(c *RecordConflict, raws ...[]byte) error {
+ 	c.Tuple = json.RawMessage(m.schema.keyText(c.Key[1:]))
+@@ -339787,8 +339870,31 @@
+ 	}
+ 	m.fresh = map[int][]byte{}
+ 	values := map[string][]byte{}
+-	if len(m.ops) > 0 {
+-		b := &TypedBatch{}
++	if len(m.ops)+len(m.auto) > 0 {
++		if len(m.ops)+len(m.auto) > recBatchOps {
++			return nil, fmt.Errorf("%w: merged rows exceed the typed batch operation budget", errRecords)
++		}
++		b := &TypedBatch{Ops: slices.Clone(m.auto)}
++		for i := range b.Ops {
++			o := &b.Ops[i]
++			tuple, err := m.schema.wholeKey(o.Key)
++			if err != nil {
++				return nil, err
++			}
++			sel := &typedSel{t: m.read[2]}
++			for j := range o.Set {
++				c := &o.Set[j]
++				if c.Size > recBatchBytes-m.autoBytes {
++					return nil, fmt.Errorf("%w: independent field materialization exceeds the typed batch byte budget", errRecords)
++				}
++				m.autoBytes += c.Size
++				if c.State == TypedUnread {
++					if err := sel.fetch(c.ID, tuple, &c.TypedValue); err != nil {
++						return nil, err
++					}
++				}
++			}
++		}
+ 		for _, at := range m.ops {
+ 			r := &q.Resolve[at]
+ 			vals, err := m.schema.keyJSON(r.Tuple)
