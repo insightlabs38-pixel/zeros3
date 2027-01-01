@@ -1,6 +1,6 @@
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -365680,3 +365680,415 @@
+@@ -365680,3 +365680,422 @@
  	}
  	return out, json.Unmarshal(b, &out)
  }
@@ -226,6 +226,13 @@
 +	}
 +	defer pr.Close()
 +	target := pr.Root()
++	live, e := s.FileTreeRootAt(req.Tree, 0)
++	if e != nil {
++		return res, e
++	}
++	if live.Gen != target.Gen || live.commit != target.commit {
++		return res, typedPQTreeBad("stale target generation")
++	}
 +	var prior typedPQTreeManifest
 +	changed := make([]bool, int(n))
 +	for i := range changed {

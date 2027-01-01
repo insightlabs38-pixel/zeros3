@@ -103,6 +103,7 @@ func(s *Store) TypedParquetTree(req TypedParquetTreeRequest)(res TypedParquetTre
  if _,e=typedParquetFields(rd,TypedScan{Fields:req.Fields});e!=nil{return res,e}
  pr,e:=s.FileTreeOpenReader(req.Tree,req.TreeGeneration);if e!=nil{return res,e};defer pr.Close()
  target:=pr.Root()
+ live,e:=s.FileTreeRootAt(req.Tree,0);if e!=nil{return res,e};if live.Gen!=target.Gen||live.commit!=target.commit{return res,typedPQTreeBad("stale target generation")}
  var prior typedPQTreeManifest;changed:=make([]bool,int(n))
  for i:=range changed{changed[i]=true}
  if req.PriorCommitment=="" {

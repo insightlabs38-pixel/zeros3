@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"compress/gzip"
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -160,6 +159,21 @@ func TestNativeParquetTree5183(t *testing.T) {
 				t.Fatal("unselected source read")
 			}
 			a.head = res.Root
+
+			if phase > 0 {
+				stale := req
+				stale.Generation = head.ParentGen
+				stale.TreeGeneration = old.Gen
+				stale.PriorCommitment = hex.EncodeToString(old.commit[:])
+				if _, e = s.TypedParquetTree(stale); e == nil {
+					t.Fatal("stale no-op against retained prior target accepted")
+				}
+				live, e := s.FileTreeRootAt(a.head.Tree, 0)
+				must(e)
+				if live.commit != a.head.commit {
+					t.Fatal("stale no-op changed target")
+				}
+			}
 			rr, e := s.FileTreeOpenReader(a.head.Tree, a.head.Gen)
 			must(e)
 			mf, e := rr.Open("manifest.json")
@@ -220,6 +234,5 @@ func TestNativeParquetTree5183(t *testing.T) {
 	if !v.OK() {
 		t.Fatal(v)
 	}
-	_ = sha256.Size
 	t.Logf("actual_native_files=%d", len(receipts))
 }
