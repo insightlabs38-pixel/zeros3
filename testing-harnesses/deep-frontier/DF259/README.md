@@ -56,4 +56,4 @@ other; **one instant, by the capture's way (16zj), pinned until the last row**. 
 - Refused: windows, FULL JOIN, INTERSECT, EXCEPT, GROUPING SETS, recursion, LATERAL, EXISTS or IN below OR, values of subqueries that depend on the row other than one aggregate found by equality. Types: no time of day, intervals or nested columns.
 - Collections have no dates: a kept date is a timestamp. LIMIT without ORDER BY gives any rows.
 - One store; the instant is that of its roots, and says nothing of two servers.
-- Gates: raw/gate.txt.
+- Gates, raw/gate.txt: the first fast run failed one test (TestDF229Interrupted, a fixture as old as the pin, which fails there too); repaired, then fast (245 s) and authority (1312 s) pass in full on one binary.

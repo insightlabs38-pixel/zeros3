@@ -1,0 +1,14 @@
+# DF259 final gates on the combined tree of DF256-DF259 (zeros3.go blob d73fae90; 4 vCPU, 15 GiB, Go 1.27.5). VALIDATE_LOG_DIR=/tmp/v259
+1. fast, candidate 14ff6f92: **FAIL** rc=1, 267 s. 3491 selected of 4160, all fresh: 3198 pass, 292 skip, **1 fail**, 0 unexpected skips; 309 without a recorded cost (8.9%).
+   bin e398a230e5c1 run 20270101T220748Z-1aaf2e6687da.
+     TestDF229Interrupted: "volume:..@3 is verified at b".
+   Cause: the test cuts a source after two requests for chunks, counted over two members, and wants no verified copy. Each member needs two: one that had both before the other asked was whole, and rightly verified.
+   It was there before this group: the pin f8d58d95 fails in the same way in 1 of 12 runs, and in 12 of 12 if the member that asks first is held up for 300 ms.
+   Repair: the cut comes after one request (zeros3_df229_test.go, one number and its comment). No assertion, no engine code changed. With and without the delay: 48 of 48 pass on the pin; here 25 of 25; TestDF229* in both modes.
+2. fast again in full, candidate 9f60d09c (the same zeros3.go blob; the repair above): PASS rc=0, 245 s. 3491 selected of 4160, all fresh: 3199 pass, 292 skip, 0 unexpected skips, 0 failing. bin 1e1adb77cbf2
+   run 20270101T221745Z-8049d16c6099.
+3. authority, after fast, same candidate and binary: PASS rc=0, 1312 s, first run.
+   Retired lane: 4035 selected, all fresh: 3753 pass, 282 skip, 0 unexpected skips, 0 failing. run 20270101T222145Z-b417979ebdc4.
+   Native lane: 125 selected, 49 fresh, 76 reused from fast (same binary and mode): 114 pass, 11 skip, 0 failing. run 20270101T224237Z-7a9668af28b4.
+Not run: authority-race, the full race lane, root-qualify, normal, all.
+After candidate 9f60d09c only files of this directory changed (this one, README, STATE).
