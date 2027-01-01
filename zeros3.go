@@ -332409,7 +332409,7 @@ const (
 	typedMaxTuple   = recMaxKey - 5
 	typedBatchOps   = 1 << 17 // rows of a batch; a row may be several records
 	typedScanBytes  = 64 << 20
-	typedAPIVersion = 1
+	typedAPIVersion = 2 // 1: no vectors (DF248)
 )
 
 // Bounds of rows; variables so that the lab can move them. They are a part of the format.
