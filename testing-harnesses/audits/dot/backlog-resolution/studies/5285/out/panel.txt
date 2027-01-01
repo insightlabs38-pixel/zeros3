@@ -1,0 +1,12 @@
+=== RUN   TestZstdSeekableNative5285
+    regression_test.go:171: owner-go-262144-1.zst decoded=12284426 frames=47 skip=0 empty=0 actual queries=48
+    regression_test.go:171: go-elf-slice-262144-1.zst decoded=2097152 frames=8 skip=0 empty=0 actual queries=48
+    regression_test.go:171: photo-nifti-262144-1.zst decoded=1640224 frames=7 skip=0 empty=0 actual queries=48
+    regression_test.go:171: cifti-small-262144-1.zst decoded=1888 frames=1 skip=0 empty=0 actual queries=48
+    regression_test.go:171: mixed-check.zst decoded=1048576 frames=81 skip=9 empty=8 actual queries=64
+    regression_test.go:171: mixed-nocheck.zst decoded=1048576 frames=81 skip=9 empty=8 actual queries=64
+    regression_test.go:171: mixed-unused-bits.zst decoded=1048576 frames=81 skip=9 empty=8 actual queries=64
+--- PASS: TestZstdSeekableNative5285 (2.49s)
+=== RUN   TestZstdSeekableCLIHelper5285
+--- PASS: TestZstdSeekableCLIHelper5285 (0.00s)
+PASS
