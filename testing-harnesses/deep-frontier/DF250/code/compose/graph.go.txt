@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 )
 
@@ -11,6 +12,7 @@ type nearAnn struct {
 	r    *AnnReader
 	ask  func([]uint32, []float64) error
 	part string
+	io   annIO
 }
 
 func init() {
@@ -50,7 +52,7 @@ func init() {
 				x.Close()
 				return nil, "", err
 			}
-			return &nearAnn{x, ask, x.g.p.part()}, "", nil
+			return &nearAnn{r: x, ask: ask, part: x.g.p.part()}, "", nil
 		}
 		return nil, why, nil
 	}
@@ -63,18 +65,38 @@ func (g *nearAnn) node(key string) (uint32, bool, error) {
 	return g.r.Node(strings.TrimPrefix(key, g.part))
 }
 func (g *nearAnn) measure(of []uint32, out []float64) (bool, error) { return false, g.ask(of, out) }
-func (g *nearAnn) links(of []uint32, each func(int, []uint32) error) (err error) {
-	i := 0
-	return errors.Join(g.r.Links(of, func(_ uint32, l []uint32) { err = errors.Join(err, each(i, l)); i++ }), err)
+
+// AnnReader.Links and Tuples, with the pages counted that were not in memory: a page is read, hashed and decoded in about 60 us.
+func (g *nearAnn) read() int64 { return int64(g.io.pages) * 550 }
+
+func (g *nearAnn) links(of []uint32, each func(int, []uint32) error) error {
+	for i, v := range of {
+		var l, twins []uint32
+		var err error
+		if int(v) < g.r.g.st.Linked { // the tail has none
+			_, l, twins, err = g.r.g.linksOf(v, &g.io)
+		}
+		if err == nil {
+			err = each(i, slices.Concat(l, twins))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
+
 func (g *nearAnn) keys(of []uint32, out []string) error {
-	keys, live, err := g.r.Tuples(of)
-	for i, k := range keys {
-		if out[i] = ""; live[i] {
+	for i, v := range of {
+		k, err := g.r.g.key(v, &g.io)
+		if err != nil {
+			return err
+		}
+		if out[i] = ""; !g.r.g.isDead(v) {
 			out[i] = g.part + k
 		}
 	}
-	return err
+	return nil
 }
 
 type nearFloats32 []float32

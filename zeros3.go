@@ -342741,6 +342741,7 @@ type nearGraph interface {
 	keys(of []uint32, out []string) error                         // the stored keys of their rows
 	node(key string) (n uint32, ok bool, err error)               // and back
 	measure(of []uint32, out []float64) (exact bool, err error)   // distances, perhaps of shortened vectors
+	read() int64                                                  // price of what was not in memory and had to be read for this request so far
 	Close() error
 }
 
@@ -343438,7 +343439,7 @@ func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err 
 		if len(w.best.l) >= list && w.near.l[0].d > w.best.l[0].d {
 			return true, nil
 		}
-		if st.Walked*nearNodePrice+st.Links*nearLinkPrice >= w.budget {
+		if st.Walked*nearNodePrice+st.Links*nearLinkPrice+w.g.read() >= w.budget {
 			return false, nil
 		}
 		x := heap.Pop(&w.near).(nearNode)

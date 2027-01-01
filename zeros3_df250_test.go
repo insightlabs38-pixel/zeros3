@@ -53,6 +53,7 @@ type df250Graph struct {
 	noise float64 // of measure
 	hurt  func(to []uint32) []uint32
 	q     nearVector // of the request
+	cost  int64      // that it says it had to read
 }
 
 func df250GraphOf(r *rand.Rand, keys []string, vecs [][]float32, near, far int) *df250Graph {
@@ -90,6 +91,7 @@ func df250GraphOf(r *rand.Rand, keys []string, vecs [][]float32, near, far int) 
 func (g *df250Graph) nodes() int                          { return len(g.key) }
 func (g *df250Graph) entries() ([]uint32, error)          { return []uint32{g.start}, nil }
 func (g *df250Graph) Close() error                        { return nil }
+func (g *df250Graph) read() int64                         { return g.cost }
 func (g *df250Graph) node(k string) (uint32, bool, error) { n, ok := g.at[k]; return n, ok, nil }
 func (g *df250Graph) keys(of []uint32, out []string) error {
 	for i, n := range of {
@@ -447,6 +449,12 @@ func TestDF250GraphDoubted(t *testing.T) {
 		df250Use(t, &out, 1, set)
 		if _, err := s.RecordsNearest(t.Context(), q()); !errors.Is(err, errIndexCorrupt) {
 			t.Fatalf("a link to nowhere: %v", err)
+		}
+		dear := *g // it had to read more than all rows cost
+		dear.cost = 1 << 40
+		df250Use(t, &dear, 1, set)
+		if res, err = s.RecordsNearest(t.Context(), q()); err != nil || !res.Complete || res.Stats.Path != "walk, exact" {
+			t.Fatalf("a walk that costs too much: %+v %v", res, err)
 		}
 		cut := *g // no links at all
 		cut.hurt = func([]uint32) []uint32 { return nil }
