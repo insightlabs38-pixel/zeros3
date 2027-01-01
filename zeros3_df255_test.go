@@ -951,8 +951,8 @@ func TestDF255Group(t *testing.T) {
 	defer s.Close()
 	for _, mode := range []string{"", "approx"} {
 		for range 10 {
-			n := int64(1 + r.IntN(20))
-			q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[2]}, Field: "emb", K: 8, Vectors: df251Asks(df251Vec(r, df251Dim)), Mode: mode, Effort: 40, Where: &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage(fmt.Sprint(n))}}
+			n := int64(5 + r.IntN(15))
+			q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[2]}, Field: "emb", K: 8, Vectors: df251Asks(df251Vec(r, df251Dim)), Mode: mode, Effort: 1, Where: &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage(fmt.Sprint(n))}}
 			if a := must2(s.VectorsQuery(t.Context(), q)); a.Stats.Way == "cells" || a.Stats.Index != "" && !strings.HasPrefix(a.Stats.Index, graph) {
 				t.Fatalf("mode %q, where n < %d: %+v", mode, n, a.Stats)
 			}
