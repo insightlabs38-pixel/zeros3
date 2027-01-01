@@ -1,0 +1,43 @@
+=== RUN   TestNativeStreamingRecordDiff5122
+    reference_test.go:349: case=0 repeat=0 rows=0 depth=2/2 reads=0 shared=0 old_alloc=0 new_alloc=0 old_ms=0.009 new_ms=0.010 borrowed_leaf_pair_raw_peak=0 exact=true
+    reference_test.go:349: case=0 repeat=1 rows=0 depth=2/2 reads=0 shared=0 old_alloc=0 new_alloc=0 old_ms=0.009 new_ms=0.013 borrowed_leaf_pair_raw_peak=0 exact=true
+    reference_test.go:349: case=0 repeat=2 rows=0 depth=2/2 reads=0 shared=0 old_alloc=0 new_alloc=0 old_ms=0.018 new_ms=0.009 borrowed_leaf_pair_raw_peak=0 exact=true
+    reference_test.go:349: case=1 repeat=0 rows=37560 depth=0/2 reads=3336 shared=0 old_alloc=11733208 new_alloc=3154952 old_ms=53.553 new_ms=64.949 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=1 repeat=1 rows=37560 depth=0/2 reads=3336 shared=0 old_alloc=11732104 new_alloc=3154952 old_ms=63.685 new_ms=45.116 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=1 repeat=2 rows=37560 depth=0/2 reads=3336 shared=0 old_alloc=12448616 new_alloc=3154952 old_ms=52.484 new_ms=48.943 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=2 repeat=0 rows=37560 depth=2/0 reads=3336 shared=0 old_alloc=12055392 new_alloc=2761648 old_ms=53.661 new_ms=21.695 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=2 repeat=1 rows=37560 depth=2/0 reads=3336 shared=0 old_alloc=12063920 new_alloc=2761648 old_ms=42.689 new_ms=31.069 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=2 repeat=2 rows=37560 depth=2/0 reads=3336 shared=0 old_alloc=12064528 new_alloc=2761648 old_ms=530.467 new_ms=22.692 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=3 repeat=0 rows=37539 depth=1/2 reads=3333 shared=4 old_alloc=12457064 new_alloc=3155816 old_ms=49.396 new_ms=35.194 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=3 repeat=1 rows=37539 depth=1/2 reads=3333 shared=4 old_alloc=11732712 new_alloc=3155816 old_ms=42.537 new_ms=20.681 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=3 repeat=2 rows=37539 depth=1/2 reads=3333 shared=4 old_alloc=11732264 new_alloc=3155816 old_ms=40.237 new_ms=21.289 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=4 repeat=0 rows=37539 depth=2/1 reads=3333 shared=4 old_alloc=12064608 new_alloc=2762896 old_ms=40.877 new_ms=23.828 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=4 repeat=1 rows=37539 depth=2/1 reads=3333 shared=4 old_alloc=12065072 new_alloc=2762896 old_ms=51.604 new_ms=18.137 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=4 repeat=2 rows=37539 depth=2/1 reads=3333 shared=4 old_alloc=12054864 new_alloc=2762896 old_ms=53.501 new_ms=32.792 borrowed_leaf_pair_raw_peak=21801 exact=true
+    reference_test.go:349: case=5 repeat=0 rows=20 depth=2/2 reads=60 shared=1214 old_alloc=761608 new_alloc=823400 old_ms=0.722 new_ms=0.581 borrowed_leaf_pair_raw_peak=25679 exact=true
+    reference_test.go:349: case=5 repeat=1 rows=20 depth=2/2 reads=60 shared=1214 old_alloc=762440 new_alloc=823400 old_ms=0.669 new_ms=0.912 borrowed_leaf_pair_raw_peak=25679 exact=true
+    reference_test.go:349: case=5 repeat=2 rows=20 depth=2/2 reads=60 shared=1214 old_alloc=769656 new_alloc=823400 old_ms=1.053 new_ms=0.554 borrowed_leaf_pair_raw_peak=25679 exact=true
+    reference_test.go:349: case=6 repeat=0 rows=20 depth=2/2 reads=60 shared=1214 old_alloc=769896 new_alloc=823400 old_ms=0.858 new_ms=0.622 borrowed_leaf_pair_raw_peak=25679 exact=true
+    reference_test.go:349: case=6 repeat=1 rows=20 depth=2/2 reads=60 shared=1214 old_alloc=761352 new_alloc=823400 old_ms=0.762 new_ms=0.899 borrowed_leaf_pair_raw_peak=25679 exact=true
+    reference_test.go:349: case=6 repeat=2 rows=20 depth=2/2 reads=60 shared=1214 old_alloc=746504 new_alloc=823400 old_ms=0.771 new_ms=0.623 borrowed_leaf_pair_raw_peak=25679 exact=true
+    reference_test.go:349: case=7 repeat=0 rows=22 depth=2/2 reads=72 shared=1230 old_alloc=784424 new_alloc=823464 old_ms=1.073 new_ms=1.327 borrowed_leaf_pair_raw_peak=24485 exact=true
+    reference_test.go:349: case=7 repeat=1 rows=22 depth=2/2 reads=72 shared=1230 old_alloc=784840 new_alloc=823464 old_ms=0.992 new_ms=0.710 borrowed_leaf_pair_raw_peak=24485 exact=true
+    reference_test.go:349: case=7 repeat=2 rows=22 depth=2/2 reads=72 shared=1230 old_alloc=791496 new_alloc=823464 old_ms=0.739 new_ms=0.877 borrowed_leaf_pair_raw_peak=24485 exact=true
+    reference_test.go:349: case=8 repeat=0 rows=22 depth=2/2 reads=72 shared=1230 old_alloc=791624 new_alloc=823464 old_ms=0.717 new_ms=0.601 borrowed_leaf_pair_raw_peak=24485 exact=true
+    reference_test.go:349: case=8 repeat=1 rows=22 depth=2/2 reads=72 shared=1230 old_alloc=795400 new_alloc=823464 old_ms=1.217 new_ms=0.516 borrowed_leaf_pair_raw_peak=24485 exact=true
+    reference_test.go:349: case=8 repeat=2 rows=22 depth=2/2 reads=72 shared=1230 old_alloc=800712 new_alloc=823464 old_ms=1.073 new_ms=0.874 borrowed_leaf_pair_raw_peak=24485 exact=true
+    reference_test.go:349: case=9 repeat=0 rows=2048 depth=2/2 reads=426 shared=86 old_alloc=1075784 new_alloc=374088 old_ms=3.984 new_ms=2.516 borrowed_leaf_pair_raw_peak=43645 exact=true
+    reference_test.go:349: case=9 repeat=1 rows=2048 depth=2/2 reads=426 shared=86 old_alloc=921672 new_alloc=374088 old_ms=3.490 new_ms=3.086 borrowed_leaf_pair_raw_peak=43645 exact=true
+    reference_test.go:349: case=9 repeat=2 rows=2048 depth=2/2 reads=426 shared=86 old_alloc=965640 new_alloc=374088 old_ms=4.543 new_ms=2.773 borrowed_leaf_pair_raw_peak=43645 exact=true
+    reference_test.go:349: case=10 repeat=0 rows=2048 depth=2/2 reads=426 shared=86 old_alloc=1020344 new_alloc=374088 old_ms=4.361 new_ms=2.714 borrowed_leaf_pair_raw_peak=43645 exact=true
+    reference_test.go:349: case=10 repeat=1 rows=2048 depth=2/2 reads=426 shared=86 old_alloc=1021256 new_alloc=374088 old_ms=3.709 new_ms=2.813 borrowed_leaf_pair_raw_peak=43645 exact=true
+    reference_test.go:349: case=10 repeat=2 rows=2048 depth=2/2 reads=426 shared=86 old_alloc=975176 new_alloc=374088 old_ms=3.575 new_ms=2.675 borrowed_leaf_pair_raw_peak=43645 exact=true
+    reference_test.go:349: case=11 repeat=0 rows=22 depth=2/2 reads=72 shared=1661 old_alloc=790120 new_alloc=823464 old_ms=1.384 new_ms=0.848 borrowed_leaf_pair_raw_peak=20154 exact=true
+    reference_test.go:349: case=11 repeat=1 rows=22 depth=2/2 reads=72 shared=1661 old_alloc=793896 new_alloc=823464 old_ms=1.059 new_ms=0.807 borrowed_leaf_pair_raw_peak=20154 exact=true
+    reference_test.go:349: case=11 repeat=2 rows=22 depth=2/2 reads=72 shared=1661 old_alloc=792968 new_alloc=823464 old_ms=1.004 new_ms=0.793 borrowed_leaf_pair_raw_peak=20154 exact=true
+    reference_test.go:349: case=12 repeat=0 rows=22 depth=2/2 reads=72 shared=1661 old_alloc=782472 new_alloc=823464 old_ms=1.253 new_ms=0.990 borrowed_leaf_pair_raw_peak=20154 exact=true
+    reference_test.go:349: case=12 repeat=1 rows=22 depth=2/2 reads=72 shared=1661 old_alloc=782568 new_alloc=823464 old_ms=1.004 new_ms=0.801 borrowed_leaf_pair_raw_peak=20154 exact=true
+    reference_test.go:349: case=12 repeat=2 rows=22 depth=2/2 reads=72 shared=1661 old_alloc=777096 new_alloc=823464 old_ms=0.971 new_ms=0.688 borrowed_leaf_pair_raw_peak=20154 exact=true
+--- PASS: TestNativeStreamingRecordDiff5122 (3.34s)
+PASS
+ok  	command-line-arguments	3.372s

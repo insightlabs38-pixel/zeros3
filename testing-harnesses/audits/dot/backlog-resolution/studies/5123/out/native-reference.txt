@@ -1,0 +1,21 @@
+=== RUN   TestNativeSelectiveZstdUnits5123
+    reference_test.go:401: family=compiler-cgo raw=188625 plain=4661848 blocks=57 modeled=57 base_unit_price=89451 budget=4472 uniform_selected=2 planned_delta=3551 proxy=1962537/1705960 hot_selected=2 planned_delta=4018 proxy=2738852/2364761 parse_ms=405.387 uniform_plan_ms=978.508 hot_plan_ms=153.871 raw_sha=6b87dd0a7d2d20570456a74136a7c0cf279a6657ff4bcee7c02cb004104c8e97
+=== RUN   TestNativeSelectiveZstdUnits5123/compiler-cgo/model
+    reference_test.go:516: family=compiler-cgo arm=model profile=0 repeat=0 cache_hits=0 stored_fetch=54717728 logical_fetch=54711136 chunks=412 plain=45457314 unit_bytes=204112 rebuilt=210428 ms=802.380 exact=true
+    reference_test.go:516: family=compiler-cgo arm=model profile=0 repeat=1 cache_hits=16 stored_fetch=28415543 logical_fetch=28411751 chunks=237 plain=21449500 unit_bytes=230401 rebuilt=240542 ms=368.105 exact=true
+    reference_test.go:516: family=compiler-cgo arm=model profile=0 repeat=2 cache_hits=22 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=745.242 exact=true
+    reference_test.go:516: family=compiler-cgo arm=model profile=1 repeat=0 cache_hits=0 stored_fetch=56585373 logical_fetch=56577325 chunks=503 plain=50506634 unit_bytes=199501 rebuilt=233346 ms=1094.582 exact=true
+    reference_test.go:516: family=compiler-cgo arm=model profile=1 repeat=1 cache_hits=10 stored_fetch=30385035 logical_fetch=30380827 chunks=263 plain=25047467 unit_bytes=202315 rebuilt=222665 ms=528.113 exact=true
+    reference_test.go:516: family=compiler-cgo arm=model profile=1 repeat=2 cache_hits=17 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=20.988 exact=true
+    reference_test.go:537: family=compiler-cgo arm=model drift_phase=0 cache_hits=15 stored_fetch=31587629 logical_fetch=31583469 chunks=260 plain=24589827 ms=1219.099 exact=true
+    reference_test.go:537: family=compiler-cgo arm=model drift_phase=1 cache_hits=31 stored_fetch=8180022 logical_fetch=8178854 chunks=73 plain=7103216 ms=163.646 exact=true
+    reference_test.go:537: family=compiler-cgo arm=model drift_phase=2 cache_hits=40 stored_fetch=0 logical_fetch=0 chunks=0 plain=0 ms=2.181 exact=true
+=== NAME  TestNativeSelectiveZstdUnits5123
+    reference_test.go:555: maintenance: the store was not opened for online maintenance
+=== NAME  TestNativeSelectiveZstdUnits5123/compiler-cgo/model
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestNativeSelectiveZstdUnits5123 (7.43s)
+    --- FAIL: TestNativeSelectiveZstdUnits5123/compiler-cgo/model (5.75s)
+FAIL
+FAIL	command-line-arguments	7.496s
+FAIL
