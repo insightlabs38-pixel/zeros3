@@ -159,6 +159,7 @@ ents = [
  ("Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)", "// 16zz7. Secondary indexes"),
  ("Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)", "// 16zz8. Record collections merged"),
  ("Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)", "// 16zz9. Typed queries"),
+ ("Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)", "// 16zz11. Vector indexes"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

@@ -181,6 +181,19 @@ func df249Check(t *testing.T, s *Store, ann, id string, gen uint64, m df249Model
 			if how == "scan" && !a.Complete {
 				t.Fatal("a scan is complete")
 			}
+			if how != "scan" { // rows that were not read could not have changed the answer
+				aq.Read = 60
+				c, _, err := x.Candidates(&aq, 60)
+				mustOK(t, err)
+				var all AnnAnswer
+				for _, y := range c {
+					k := must2(x.g.key(y.v, &annIO{}))
+					all.add(aq.K, AnnHit{k, at[k]})
+				}
+				if !slices.Equal(all.Hits, a.Hits) || a.Read > len(c) {
+					t.Fatalf("%s: read %d of %d, and the others matter", how, a.Read, len(c))
+				}
+			}
 			if how == "walk" {
 				found, of = found+good, of+want
 			}
@@ -243,6 +256,9 @@ func TestDF249AnnModel(t *testing.T) {
 			if step == 4 || step == 30 {
 				n = 150
 			}
+			if step == 8 || step == 38 { // in a transaction
+				n = 50
+			}
 			for range n {
 				k := int64(r.IntN(700))
 				switch {
@@ -303,6 +319,16 @@ func TestDF249AnnModel(t *testing.T) {
 					must2(s.AnnRefresh(res.ID, AnnRefreshOptions{}))
 				}
 				how["transaction"]++
+				if build, link := df249State(s, res.ID).due(1); build || link { // left to a refresh, though the index answers
+					was := df249State(s, res.ID)
+					x := must2(s.AnnRefresh(res.ID, AnnRefreshOptions{}))
+					if build, link := x.State.due(1); build || link || x.Steps == 0 || x.State.Gen != was.Gen {
+						t.Fatalf("due, and refreshed to %+v", x)
+					}
+					how["left to a refresh"]++
+				} else if x := must2(s.AnnRefresh(res.ID, AnnRefreshOptions{})); x.How != "current" || x.Steps != 0 {
+					t.Fatalf("nothing due: %+v", x)
+				}
 			} else {
 				df249Put(t, s, id, rows, del)
 				src := must2(s.RecordsOpen(id, 0))
@@ -346,7 +372,7 @@ func TestDF249AnnModel(t *testing.T) {
 		if recall/float64(rounds) < .97 {
 			t.Errorf("%s: recall %v", metric, recall/float64(rounds))
 		}
-		for _, k := range []string{"refreshed by difference", "refreshed by rows", "rebuilt by rows", "linked", "transaction"} {
+		for _, k := range []string{"refreshed by difference", "refreshed by rows", "rebuilt by rows", "linked", "transaction", "left to a refresh"} {
 			if how[k] == 0 {
 				t.Errorf("%s: never %s", metric, k)
 			}
@@ -658,6 +684,8 @@ func TestDF249AnnRefusals(t *testing.T) {
 			slices.Sort(l)
 			return annPutList(nil, slices.Compact(l))
 		}()),
+		"front":      put(annFrontKey, func() []byte { b := get(annFrontKey); b[len(b)-3] ^= 64; return b }()),
+		"front gone": {{Op: "delete", Key: annFrontKey}},
 		"dead gone":  {{Op: "delete", Key: annPageKey(annDeadKey, 0)}},
 		"state":      put(annKeyState, []byte(`{}`)),
 		"definition": put(annKeyDef, []byte(`{"version":9}`)),
@@ -862,6 +890,11 @@ func TestDF249AnnLifecycle(t *testing.T) {
 	if y = must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})); y.Changes != 0 || y.State.Source != id {
 		t.Fatalf("the same rows under another name: %+v", y)
 	}
+	// Generations that no generation of the source needs go.
+	must2(s.RecordsRetain(id, 1))
+	if n := must2(s.AnnPrune(x.ID)); n == 0 || len(must2(s.RecordsGenerations(x.ID))) != 1 {
+		t.Fatalf("pruned %d, left %v", n, must2(s.RecordsGenerations(x.ID)))
+	}
 	// In a file, to another store.
 	o := newTestStore(t)
 	for _, c := range []string{id, x.ID} {
@@ -941,6 +974,12 @@ func (y *AnnResult) def(t *testing.T, s *Store) VectorIndexDef {
 	r := must2(s.AnnOpen(y.ID, 0))
 	defer r.Close()
 	return r.Def()
+}
+
+func df249State(s *Store, id string) *AnnState {
+	r := must2(s.AnnOpen(id, 0))
+	defer r.Close()
+	return new(r.State())
 }
 
 // df249GC collects what nothing names, three times: what a pass retires a later one deletes.
