@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159709,7 +159709,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "66ee117eb29a7222403f3831614a5ae83a88c13088c7324741f631586cfa051c"
++const rgProducerSource = "9ea27b11b5b0957f9c21939a72da4748e4792297d48ceada0eec1f352ae220ba"
+ 
+ // END rgProducerSource
+ 
+@@ -319808,11 +319808,12 @@
+ // are of the chunk's beginning.
+ func pqFlatChunk(c *pqFlat, keep func(row int) bool, md *tcFields) ([]byte, *tcFields, error) {
+ 	var out []byte
++	codec := int64(repPQCodecNone)
+ 	bw := bits.Len(uint(c.spec.MaxDef))
+ 	var defs []uint8
+ 	var vals []byte
+ 	rows, plain, at := 0, int64(0), 0
+-	flush := func() {
++	flush := func(last bool) {
+ 		if rows == 0 {
+ 			return
+ 		}
+@@ -319833,6 +319834,16 @@
+ 			body = append(binary.LittleEndian.AppendUint32(body, uint32(len(lv))), lv...)
+ 		}
+ 		body = append(body, vals...)
++		payload := body
++		// Only select a compressed codec when the complete output is one
++		// page; later pages cannot force a mistaken chunk-wide choice.
++		if last && len(out) == 0 && len(body) >= 1024 {
++			packed := repSNEncodeFragments(body, repSNEncodeRef)
++			if len(body)-len(packed) >= max(32, len(body)/20) {
++				codec = int64(repPQCodecSnappy)
++				payload = packed
++			}
++		}
+ 		h := &tcFields{}
+ 		dh := &tcFields{}
+ 		dh.set(1, tcI32, int64(rows))
+@@ -319841,10 +319852,10 @@
+ 		dh.set(4, tcI32, int64(repPQEncRLE))
+ 		h.set(1, tcI32, int64(repPQPageData))
+ 		h.set(2, tcI32, int64(len(body)))
+-		h.set(3, tcI32, int64(len(body)))
++		h.set(3, tcI32, int64(len(payload)))
+ 		h.set(5, tcStruct, dh)
+ 		head := tcAppendFields(nil, h)
+-		out = append(append(out, head...), body...)
++		out = append(append(out, head...), payload...)
+ 		plain += int64(len(head) + len(body))
+ 		rows, defs, vals = 0, defs[:0], vals[:0]
+ 	}
+@@ -319873,11 +319884,11 @@
+ 			}
+ 		}
+ 		if rows++; len(vals) >= 1<<20 && c.spec.Phys != repPQTBoolean || rows >= 1<<20 {
+-			flush()
++			flush(row == c.rows-1)
+ 			bools = 0
+ 		}
+ 	}
+-	flush()
++	flush(true)
+ 	m := &tcFields{}
+ 	for _, x := range *md {
+ 		switch x.id {
+@@ -319892,7 +319903,7 @@
+ 		}
+ 	}
+ 	m.set(2, tcListType, &tcList{t: tcI32, items: []any{int64(repPQEncPlain), int64(repPQEncRLE)}})
+-	m.set(4, tcI32, int64(repPQCodecNone))
++	m.set(4, tcI32, codec)
+ 	m.set(5, tcI64, n)
+ 	m.set(6, tcI64, plain)
+ 	m.set(7, tcI64, int64(len(out)))
