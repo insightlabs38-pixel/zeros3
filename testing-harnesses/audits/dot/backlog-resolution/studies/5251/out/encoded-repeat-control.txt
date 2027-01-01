@@ -1,0 +1,40 @@
+=== RUN   TestActualDirectPoints5251
+    point_test.go:69: actual u32-raw official64 cache=0 points=64 bytes=11856 reads=384 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u32-raw official64 cache=16384 points=64 bytes=8680 reads=346 exact_cache=8095 decoded_cache=0 index_cache=8128 hits=2/0 exact=true
+    point_test.go:69: actual u32-raw official64 cache=65536 points=64 bytes=6488 reads=317 exact_cache=28615 decoded_cache=0 index_cache=14656 hits=5/0 exact=true
+    point_test.go:69: actual u32-raw cluster96 cache=0 points=96 bytes=21888 reads=576 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u32-raw cluster96 cache=16384 points=96 bytes=564 reads=87 exact_cache=8152 decoded_cache=0 index_cache=576 hits=299/0 exact=true
+    point_test.go:69: actual u32-raw cluster96 cache=65536 points=96 bytes=552 reads=84 exact_cache=9282 decoded_cache=0 index_cache=576 hits=302/0 exact=true
+    point_test.go:69: actual u32-raw repeat96 cache=0 points=96 bytes=19200 reads=576 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u32-raw repeat96 cache=16384 points=96 bytes=2400 reads=72 exact_cache=5472 decoded_cache=0 index_cache=6016 hits=336/0 exact=true
+    point_test.go:69: actual u32-raw repeat96 cache=65536 points=96 bytes=2400 reads=72 exact_cache=5472 decoded_cache=0 index_cache=6016 hits=336/0 exact=true
+    point_test.go:69: actual u32-gzip official64 cache=0 points=64 bytes=41810 reads=192 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u32-gzip official64 cache=16384 points=64 bytes=39869 reads=160 exact_cache=8191 decoded_cache=0 index_cache=8064 hits=2/0 exact=true
+    point_test.go:69: actual u32-gzip official64 cache=65536 points=64 bytes=38267 reads=133 exact_cache=32730 decoded_cache=0 index_cache=16576 hits=3/0 exact=true
+    point_test.go:69: actual u32-gzip cluster96 cache=0 points=96 bytes=86400 reads=288 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u32-gzip cluster96 cache=16384 points=96 bytes=900 reads=3 exact_cache=938 decoded_cache=0 index_cache=448 hits=95/0 exact=true
+    point_test.go:69: actual u32-gzip cluster96 cache=65536 points=96 bytes=900 reads=3 exact_cache=938 decoded_cache=0 index_cache=448 hits=95/0 exact=true
+    point_test.go:69: actual u32-gzip repeat96 cache=0 points=96 bytes=64368 reads=288 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u32-gzip repeat96 cache=16384 points=96 bytes=58112 reads=116 exact_cache=8105 decoded_cache=0 index_cache=4608 hits=0/0 exact=true
+    point_test.go:69: actual u32-gzip repeat96 cache=65536 points=96 bytes=7894 reads=32 exact_cache=8482 decoded_cache=0 index_cache=4608 hits=84/0 exact=true
+    point_test.go:69: actual u64-raw official64 cache=0 points=64 bytes=13216 reads=384 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u64-raw official64 cache=16384 points=64 bytes=10256 reads=352 exact_cache=8167 decoded_cache=0 index_cache=8064 hits=2/0 exact=true
+    point_test.go:69: actual u64-raw official64 cache=65536 points=64 bytes=7440 reads=323 exact_cache=28871 decoded_cache=0 index_cache=16576 hits=5/0 exact=true
+    point_test.go:69: actual u64-raw cluster96 cache=0 points=96 bytes=17664 reads=576 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u64-raw cluster96 cache=16384 points=96 bytes=712 reads=88 exact_cache=8191 decoded_cache=0 index_cache=448 hits=298/0 exact=true
+    point_test.go:69: actual u64-raw cluster96 cache=65536 points=96 bytes=684 reads=84 exact_cache=9462 decoded_cache=0 index_cache=448 hits=302/0 exact=true
+    point_test.go:69: actual u64-raw repeat96 cache=0 points=96 bytes=18624 reads=576 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u64-raw repeat96 cache=16384 points=96 bytes=1936 reads=68 exact_cache=5520 decoded_cache=0 index_cache=4608 hits=336/0 exact=true
+    point_test.go:69: actual u64-raw repeat96 cache=65536 points=96 bytes=1936 reads=68 exact_cache=5520 decoded_cache=0 index_cache=4608 hits=336/0 exact=true
+    point_test.go:69: actual u64-gzip official64 cache=0 points=64 bytes=42506 reads=192 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u64-gzip official64 cache=16384 points=64 bytes=40503 reads=154 exact_cache=8150 decoded_cache=0 index_cache=8128 hits=2/0 exact=true
+    point_test.go:69: actual u64-gzip official64 cache=65536 points=64 bytes=39088 reads=127 exact_cache=32742 decoded_cache=0 index_cache=14656 hits=3/0 exact=true
+    point_test.go:69: actual u64-gzip cluster96 cache=0 points=96 bytes=90144 reads=288 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u64-gzip cluster96 cache=16384 points=96 bytes=939 reads=3 exact_cache=975 decoded_cache=0 index_cache=576 hits=95/0 exact=true
+    point_test.go:69: actual u64-gzip cluster96 cache=65536 points=96 bytes=939 reads=3 exact_cache=975 decoded_cache=0 index_cache=576 hits=95/0 exact=true
+    point_test.go:69: actual u64-gzip repeat96 cache=0 points=96 bytes=65984 reads=288 exact_cache=0 decoded_cache=0 index_cache=0 hits=0/0 exact=true
+    point_test.go:69: actual u64-gzip repeat96 cache=16384 points=96 bytes=60342 reads=120 exact_cache=8187 decoded_cache=0 index_cache=6016 hits=0/0 exact=true
+    point_test.go:69: actual u64-gzip repeat96 cache=65536 points=96 bytes=8248 reads=36 exact_cache=8750 decoded_cache=0 index_cache=6016 hits=84/0 exact=true
+--- PASS: TestActualDirectPoints5251 (0.78s)
+PASS
+ok  	command-line-arguments	0.825s
