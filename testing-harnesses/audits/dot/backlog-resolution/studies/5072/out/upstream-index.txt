@@ -1,0 +1,8 @@
+commit 48a7c10ade6e8dca61350c122de780409e3a4a29
+1357 testdata/data/iceberg_test/iceberg_v3/iceberg_v3_row_lineage(_orc):
+1359 sql("create table iceberg_v3_row_lineage (i int) using iceberg options('format-version'='3')").collect()
+1360 sql("create table iceberg_v3_row_lineage_orc (i int) using iceberg options('format-version'='3', 'write.format.default'='orc')").collect()
+1362 sql("insert into iceberg_v3_row_lineage values(1)").collect()
+1363 sql("insert into iceberg_v3_row_lineage values(2)").collect()
+1364 sql("insert into iceberg_v3_row_lineage values(3)").collect()
+1365 sql("CALL spark_catalog.system.rewrite_data_files('iceberg_v3_row_lineage', options => map('min-input-files', '2'))").show()

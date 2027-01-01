@@ -1,0 +1,4 @@
+{"case": "source-derived nested child absent", "physical_bytes": 813, "results": [{"f1": -1, "f2": "hello"}, null], "sha256": "abe5fe0b120f422bcd8e160106a071637dca1be74095a258dddc1bb9ec7773c5", "source": "test_complex_default/data/00000-2-e8bd1d55-a8ab-41a1-a581-f8c8fb49ef11-0-00001.parquet"}
+{"actual": null, "case": "source-derived partition value precedence", "missing_partition_default": -1, "partition": null, "sha256": "98fc8facfe06c26abda6bd29d49fa38897bb6604a2549a3ddf26066059b5462b", "source": "test_default_part/data/j=null/00000-15-160d8949-4a73-4e64-980c-9139ea31874e-0-00001.parquet"}
+{"actual": 10, "case": "source-derived partition value precedence", "missing_partition_default": -1, "partition": 10, "sha256": "f4249df6c8c6d340a3bbb652d39e1c899654eb947025961a1107902fe2384fc4", "source": "test_default_part/data/j=10/00000-13-154f9db4-fe9f-433c-ad9b-e6556ca6c828-0-00002.parquet"}
+actual default fixture explicit expected assertion0

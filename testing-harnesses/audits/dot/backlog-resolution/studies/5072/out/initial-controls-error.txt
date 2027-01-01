@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5072/controls.py", line 17, in <module>
+    q=pa.Table.from_arrays([a],schema=schema);dest=out/'nested_missing.parquet';pq.write_table(q,dest,row_group_size=1)
+                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 2055, in write_table
+    writer.write_table(table, row_group_size=row_group_size)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1216, in write_table
+    self.writer.write_table(table, row_group_size=row_group_size)
+  File "pyarrow/_parquet.pyx", line 2473, in pyarrow._parquet.ParquetWriter.write_table
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+pyarrow.lib.ArrowInvalid: Column 'f2' is declared non-nullable but contains nulls

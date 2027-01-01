@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5072/reference.py", line 128, in <module>
+    for c in ('iceberg_v3_row_lineage','iceberg_v3_row_lineage_orc','iceberg_v3_dv_multi_partition','iceberg_v3_default_value','test_complex_default','test_default_part'):read_case(c)
+                                                                                                                                                                           ^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5072/reference.py", line 119, in read_case
+    assert sorted(exp,key=dumps)==rows,(seq,rows,bindings)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (2, [{'p': 1, 'i': 10, 's': 'a'}, {'p': 2, 'i': 20, 's': 'c'}], [{'path': '00001-1-2c4b3f59-2f55-4da7-b2a4-4662b719595e-00001-deletes.puffin', 'offset': 4, 'length': 42, 'physical_size': 808, 'footer_blobs': 2, 'partition': {'p': 1}, 'positions': [1], 'data': '00001-1-4313693d-74a9-41e3-a0a8-6acc05a2e6da-00001.parquet', 'data_sequence': 1, 'delete_sequence': 2}, {'path': '00001-1-2c4b3f59-2f55-4da7-b2a4-4662b719595e-00001-deletes.puffin', 'offset': 46, 'length': 42, 'physical_size': 808, 'footer_blobs': 2, 'partition': {'p': 2}, 'positions': [1], 'data': '00001-1-7ccf5fe1-afd5-4312-b02f-c5bcfd266094-00001.parquet', 'data_sequence': 1, 'delete_sequence': 2}])
