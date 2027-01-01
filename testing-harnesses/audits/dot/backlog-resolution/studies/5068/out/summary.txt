@@ -1,0 +1,16 @@
+go-source every-callback callbacks 5030 observations 5031 p95 6.419 max 1439.417 stock/traced 10084.591 10785.164
+go-source 64KiB callbacks 5030 observations 64 p95 464.439 max 1655.793 stock/traced 10084.591 10785.164
+go-source 20ms callbacks 5030 observations 319 p95 39.428 max 1439.417 stock/traced 10084.591 10785.164
+go-source 20ms/64KiB callbacks 5030 observations 319 p95 39.428 max 1439.417 stock/traced 10084.591 10785.164
+go-elf every-callback callbacks 4406 observations 4407 p95 11.296 max 618.386 stock/traced 10152.254 13079.458
+go-elf 64KiB callbacks 4406 observations 63 p95 506.654 max 774.001 stock/traced 10152.254 13079.458
+go-elf 20ms callbacks 4406 observations 424 p95 44.409 max 618.386 stock/traced 10152.254 13079.458
+go-elf 20ms/64KiB callbacks 4406 observations 424 p95 44.409 max 618.386 stock/traced 10152.254 13079.458
+position-plain every-callback callbacks 15426 observations 15427 p95 0.011 max 2.782 stock/traced 150.996 90.994
+position-plain 64KiB callbacks 15426 observations 64 p95 2.194 max 3.731 stock/traced 150.996 90.994
+position-plain 20ms callbacks 15426 observations 5 p95 20.004 max 20.385 stock/traced 150.996 90.994
+position-plain 20ms/64KiB callbacks 15426 observations 64 p95 2.194 max 3.731 stock/traced 150.996 90.994
+position-zstd every-callback callbacks 15175 observations 15176 p95 0.706 max 311.174 stock/traced 3375.872 3705.473
+position-zstd 64KiB callbacks 15175 observations 56 p95 118.875 max 428.001 stock/traced 3375.872 3705.473
+position-zstd 20ms callbacks 15175 observations 145 p95 33.822 max 317.300 stock/traced 3375.872 3705.473
+position-zstd 20ms/64KiB callbacks 15175 observations 146 p95 33.822 max 317.300 stock/traced 3375.872 3705.473

@@ -1,0 +1,6 @@
+=== RUN   TestRecordIncrementalPriorRow5069
+    regression_test.go:129: phase=0 stock_wire=4664830 candidate_wire=643614 stock_chunk=4661848 candidate_chunk=641631 exact_nodes=1331 root=5d7bfc79b14fb7002c7b9787e68c9005e5322621e3c8cd9b2bf25d0c8af3f5ee
+    regression_test.go:129: phase=1 stock_wire=4664834 candidate_wire=643618 stock_chunk=4661848 candidate_chunk=641631 exact_nodes=1335 root=074f929526d304ffa3f4c9c470b0d452b1494534c8d7efdc1b3f39b61eb5dde9
+    regression_test.go:159: multi stock_wire=5205896 candidate_wire=1184680 stock_chunk=5202553 candidate_chunk=1182336 exact_nodes=1331
+--- PASS: TestRecordIncrementalPriorRow5069 (0.43s)
+PASS
