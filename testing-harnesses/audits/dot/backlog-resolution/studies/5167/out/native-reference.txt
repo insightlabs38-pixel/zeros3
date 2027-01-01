@@ -1,0 +1,35 @@
+=== RUN   TestNativeIncrementalDerivedParquet5167
+    reference_test.go:520: phase=0 codec=none arm=0 parquet_new_referenced_raw=6842602 unique_extents=85
+    reference_test.go:520: phase=0 codec=none arm=1 parquet_new_referenced_raw=6842602 unique_extents=85
+    reference_test.go:522: phase=0 codec=none changed=6 diff_callbacks=0 stock_rows=21559 alt_rows=21559 stock_scan=7313198 alt_scan=7313198 whole=6842602 literal=6842602 prefix=0 named=0 copied=0 manifest=4970
+    reference_test.go:520: phase=0 codec=zstd arm=0 parquet_new_referenced_raw=2338170 unique_extents=41
+    reference_test.go:520: phase=0 codec=zstd arm=1 parquet_new_referenced_raw=2338170 unique_extents=41
+    reference_test.go:522: phase=0 codec=zstd changed=6 diff_callbacks=0 stock_rows=21559 alt_rows=21559 stock_scan=7313198 alt_scan=7313198 whole=2338170 literal=2338170 prefix=0 named=0 copied=0 manifest=4960
+    reference_test.go:520: phase=1 codec=none arm=0 parquet_new_referenced_raw=461903 unique_extents=85
+    reference_test.go:520: phase=1 codec=none arm=1 parquet_new_referenced_raw=49590 unique_extents=90
+    reference_test.go:522: phase=1 codec=none changed=0 diff_callbacks=20 stock_rows=21559 alt_rows=0 stock_scan=7313358 alt_scan=0 whole=6842602 literal=43204 prefix=6799398 named=6793012 copied=6386 manifest=4970
+    reference_test.go:520: phase=1 codec=zstd arm=0 parquet_new_referenced_raw=179820 unique_extents=41
+    reference_test.go:520: phase=1 codec=zstd arm=1 parquet_new_referenced_raw=75796 unique_extents=44
+    reference_test.go:522: phase=1 codec=zstd changed=0 diff_callbacks=20 stock_rows=21559 alt_rows=0 stock_scan=7313358 alt_scan=0 whole=2338170 literal=43020 prefix=2295150 named=2262374 copied=32776 manifest=4960
+    reference_test.go:520: phase=2 codec=none arm=0 parquet_new_referenced_raw=618803 unique_extents=86
+    reference_test.go:520: phase=2 codec=none arm=1 parquet_new_referenced_raw=276228 unique_extents=90
+    reference_test.go:522: phase=2 codec=none changed=1 diff_callbacks=20 stock_rows=21559 alt_rows=4096 stock_scan=7313361 alt_scan=1356132 whole=6842606 literal=1321066 prefix=5521540 named=5515154 copied=6386 manifest=4970
+    reference_test.go:520: phase=2 codec=zstd arm=0 parquet_new_referenced_raw=268463 unique_extents=41
+    reference_test.go:520: phase=2 codec=zstd arm=1 parquet_new_referenced_raw=204954 unique_extents=43
+    reference_test.go:522: phase=2 codec=zstd changed=1 diff_callbacks=20 stock_rows=21559 alt_rows=4096 stock_scan=7313361 alt_scan=1356132 whole=2338170 literal=476388 prefix=1861782 named=1829006 copied=32776 manifest=4960
+    reference_test.go:520: phase=3 codec=none arm=0 parquet_new_referenced_raw=1290417 unique_extents=85
+    reference_test.go:520: phase=3 codec=none arm=1 parquet_new_referenced_raw=1006025 unique_extents=88
+    reference_test.go:522: phase=3 codec=none changed=2 diff_callbacks=2 stock_rows=21559 alt_rows=5175 stock_scan=7313323 alt_scan=1732527 whole=6842595 literal=1666436 prefix=5176159 named=5169773 copied=6386 manifest=4970
+    reference_test.go:520: phase=3 codec=zstd arm=0 parquet_new_referenced_raw=572650 unique_extents=41
+    reference_test.go:520: phase=3 codec=zstd arm=1 parquet_new_referenced_raw=509141 unique_extents=43
+    reference_test.go:522: phase=3 codec=zstd changed=2 diff_callbacks=2 stock_rows=21559 alt_rows=5175 stock_scan=7313323 alt_scan=1732527 whole=2338147 literal=591407 prefix=1746740 named=1728623 copied=18117 manifest=4960
+    reference_test.go:520: phase=4 codec=none arm=0 parquet_new_referenced_raw=462176 unique_extents=85
+    reference_test.go:520: phase=4 codec=none arm=1 parquet_new_referenced_raw=462176 unique_extents=85
+    reference_test.go:522: phase=4 codec=none changed=6 diff_callbacks=0 stock_rows=21559 alt_rows=21559 stock_scan=7313323 alt_scan=7313323 whole=6842595 literal=6842595 prefix=0 named=0 copied=0 manifest=4970
+    reference_test.go:520: phase=4 codec=zstd arm=0 parquet_new_referenced_raw=150373 unique_extents=41
+    reference_test.go:520: phase=4 codec=zstd arm=1 parquet_new_referenced_raw=150373 unique_extents=41
+    reference_test.go:522: phase=4 codec=zstd changed=6 diff_callbacks=0 stock_rows=21559 alt_rows=21559 stock_scan=7313323 alt_scan=7313323 whole=2338147 literal=2338147 prefix=0 named=0 copied=0 manifest=4960
+    reference_test.go:564: files=60 actual native capture generations=5
+--- PASS: TestNativeIncrementalDerivedParquet5167 (11.28s)
+PASS
+ok  	command-line-arguments	11.330s
