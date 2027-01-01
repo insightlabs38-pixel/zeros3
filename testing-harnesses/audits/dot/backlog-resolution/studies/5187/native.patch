@@ -230,7 +230,7 @@
 +		if n == 0 || n > math.MaxInt64 {
 +			return nil, false
 +		}
-+		v.Chunks = append(v.Chunks, RecordsKnownChunk{[32]byte(x), int64(n)})
++		v.Chunks = append(v.Chunks, RecordsKnownChunk{[32]byte(x[:32]), int64(n)})
 +	}
 +	slices.SortFunc(v.Chunks, func(a, b RecordsKnownChunk) int { return bytes.Compare(a.SHA[:], b.SHA[:]) })
 +	d, e := rskReceipt(&v)

@@ -23,7 +23,7 @@ func rskSet(v *RecordsKnownInventory)(map[rskTuple]bool,error){
 func rskExact(h recordsSketchHeader,m map[rskTuple]bool)(*RecordsKnownInventory,bool){
  if len(m)!=h.Inventory.Count{return nil,false}
  v:=h.Inventory;v.Chunks=make([]RecordsKnownChunk,0,len(m))
- for x:=range m{n:=binary.LittleEndian.Uint64(x[32:]);if n==0||n>math.MaxInt64{return nil,false};v.Chunks=append(v.Chunks,RecordsKnownChunk{[32]byte(x),int64(n)})}
+ for x:=range m{n:=binary.LittleEndian.Uint64(x[32:]);if n==0||n>math.MaxInt64{return nil,false};v.Chunks=append(v.Chunks,RecordsKnownChunk{[32]byte(x[:32]),int64(n)})}
  slices.SortFunc(v.Chunks,func(a,b RecordsKnownChunk)int{return bytes.Compare(a.SHA[:],b.SHA[:])})
  d,e:=rskReceipt(&v);if e!=nil||hex.EncodeToString(d[:])!=h.Receipt{return nil,false};return &v,true
 }

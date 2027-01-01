@@ -1,0 +1,7 @@
+{"case": "prefix exact", "exact": true, "status": "exact native normal/producer prefix recovered; race pending"}
+{"case": "no producer", "exact": true, "status": "no exact native normal/producer prefix"}
+{"case": "wrong source", "exact": true, "status": "source differs; do not recover native prefix"}
+{"case": "wrong verifier", "exact": true, "status": "source differs; do not recover native prefix"}
+{"case": "wrong replay", "exact": true, "status": "incomplete native replay or guard receipt; do not skip"}
+{"case": "missing panel PASS", "exact": true, "status": "incomplete native replay or guard receipt; do not skip"}
+{"case": "explicit failed race", "exact": true, "status": "published failed race prefix; do not retry"}
