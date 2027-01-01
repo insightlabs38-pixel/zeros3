@@ -1,0 +1,19 @@
+=== RUN   TestTypedImmutableMinMaxReference5104
+    reference_test.go:249: phase=0 stock queries=48 read=44149627 alloc=65288 elapsed=33.590363ms
+    reference_test.go:265: phase=0 cycle=0 nodes=3570 reused=3768 decoded=38474 raw=14114414 memo=3358 alloc=1400488 elapsed=22.941353ms exact=true
+    reference_test.go:265: phase=0 cycle=1 nodes=212 reused=3981 decoded=940 raw=1061030 memo=3358 alloc=8512 elapsed=4.393226ms exact=true
+    reference_test.go:249: phase=1 stock queries=48 read=44130322 alloc=65288 elapsed=88.059299ms
+    reference_test.go:265: phase=1 cycle=0 nodes=248 reused=6009 decoded=1395 raw=1286594 memo=3394 alloc=10400 elapsed=2.692733ms exact=true
+    reference_test.go:265: phase=1 cycle=1 nodes=212 reused=3980 decoded=940 raw=1060240 memo=3394 alloc=8512 elapsed=2.893585ms exact=true
+    reference_test.go:249: phase=2 stock queries=48 read=44129556 alloc=65592 elapsed=102.376296ms
+    reference_test.go:265: phase=2 cycle=0 nodes=225 reused=5035 decoded=1068 raw=1144992 memo=3407 alloc=9360 elapsed=3.017258ms exact=true
+    reference_test.go:265: phase=2 cycle=1 nodes=212 reused=3980 decoded=939 raw=1060201 memo=3407 alloc=8512 elapsed=1.475695ms exact=true
+    reference_test.go:249: phase=3 stock queries=48 read=41905656 alloc=6423944 elapsed=112.147536ms
+    reference_test.go:265: phase=3 cycle=0 nodes=1955 reused=5113 decoded=27675 raw=9683463 memo=5152 alloc=1260672 elapsed=16.059522ms exact=true
+    reference_test.go:265: phase=3 cycle=1 nodes=210 reused=3938 decoded=967 raw=1042262 memo=5152 alloc=8592 elapsed=1.939973ms exact=true
+    reference_test.go:249: phase=4 stock queries=48 read=41905656 alloc=66088 elapsed=33.255432ms
+    reference_test.go:265: phase=4 cycle=0 nodes=3407 reused=3661 decoded=38501 raw=13446262 memo=8349 alloc=2491264 elapsed=15.382038ms exact=true
+    reference_test.go:265: phase=4 cycle=1 nodes=210 reused=3938 decoded=967 raw=1042370 memo=8349 alloc=8592 elapsed=1.302079ms exact=true
+--- PASS: TestTypedImmutableMinMaxReference5104 (2.80s)
+PASS
+ok  	command-line-arguments	2.841s

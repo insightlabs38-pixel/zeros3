@@ -1,0 +1,12 @@
+=== RUN   TestRecordChangesHistoricalClosure5102
+    reference_test.go:283: typed=false arm=0 raw_content=4391001 standalone_codec=130964 based_codec=130964 base_dict_bytes=0 exact=true
+    reference_test.go:283: typed=false arm=1 raw_content=441529 standalone_codec=43121 based_codec=42981 base_dict_bytes=2681977 exact=true
+    reference_test.go:331: typed=false necessary_union=443719 target_only=102079 delivered=443719 missing_target_descriptors=4 base_dictionary_chunks=19 exact=true
+    reference_test.go:371: typed=false full_target_bytes=4322398 exact=true
+    reference_test.go:283: typed=true arm=0 raw_content=4391001 standalone_codec=130964 based_codec=130964 base_dict_bytes=0 exact=true
+    reference_test.go:283: typed=true arm=1 raw_content=441529 standalone_codec=43121 based_codec=42981 base_dict_bytes=2681977 exact=true
+    reference_test.go:331: typed=true necessary_union=444202 target_only=102254 delivered=444202 missing_target_descriptors=4 base_dictionary_chunks=19 exact=true
+    reference_test.go:371: typed=true full_target_bytes=4322573 exact=true
+--- PASS: TestRecordChangesHistoricalClosure5102 (3.09s)
+PASS
+ok  	command-line-arguments	3.120s

@@ -1,0 +1,16 @@
+=== RUN   TestRecordHeadReservationReference5105
+=== RUN   TestRecordHeadReservationReference5105/reserve=false/slow=false
+    reference_test.go:232: reserved=false slow=false successful=0 conflicts=120 per_client=[0 0 0 0] writer_commits=32 wall=51.179189ms p50=1.228034ms p95=4.652566ms reservation_wait_p95=0s exact=true
+=== RUN   TestRecordHeadReservationReference5105/reserve=true/slow=false
+    reference_test.go:232: reserved=true slow=false successful=120 conflicts=0 per_client=[30 30 30 30] writer_commits=31 wall=91.651727ms p50=2.469168ms p95=6.827608ms reservation_wait_p95=5.991239ms exact=true
+=== RUN   TestRecordHeadReservationReference5105/reserve=false/slow=true
+    reference_test.go:232: reserved=false slow=true successful=1 conflicts=119 per_client=[0 1 0 0] writer_commits=152 wall=107.402317ms p50=2.97821ms p95=6.914271ms reservation_wait_p95=0s exact=true
+=== RUN   TestRecordHeadReservationReference5105/reserve=true/slow=true
+    reference_test.go:232: reserved=true slow=true successful=120 conflicts=0 per_client=[30 30 30 30] writer_commits=35 wall=318.631031ms p50=8.416756ms p95=21.847354ms reservation_wait_p95=17.047255ms exact=true
+--- PASS: TestRecordHeadReservationReference5105 (0.89s)
+    --- PASS: TestRecordHeadReservationReference5105/reserve=false/slow=false (0.18s)
+    --- PASS: TestRecordHeadReservationReference5105/reserve=true/slow=false (0.14s)
+    --- PASS: TestRecordHeadReservationReference5105/reserve=false/slow=true (0.13s)
+    --- PASS: TestRecordHeadReservationReference5105/reserve=true/slow=true (0.36s)
+PASS
+ok  	command-line-arguments	1.715s

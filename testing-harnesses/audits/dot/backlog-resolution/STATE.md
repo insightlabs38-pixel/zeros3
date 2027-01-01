@@ -7344,3 +7344,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual 07:37: verifiedf9fd58d7c981a8d72aedc609a485207a89d8e3d0 tree8c107c238d845302f76cdaafe8c7348f75bc18e9 24/24,1021. 5100 corrected HTTP status candidate queued92226; 5114 actual canonical recipe/overlay reference queued2220. 5101 normal/producer/race-build0 race active. User last informed1021 07:27:31; automation07:19 next08:04. Reset-only successor0737. No cumulative.
 
 - Actual 07:39: #1022 5101 normal/producer/race/replay all0 exact5093 dependency, final471dbc6ce958793ac998bad4eb7578b86d77a759, pending publication. 5102 pre-build full-target/dictionary controls,5114 codec comparison added. Prior verifiedf9fd58d7...24/24,1021. Reset-only successor0739. No cumulative.
+
+- Actual 07:47: verified86d3f02c947c80b3f12dd439833cfc45d695dac7 treefe57bd6afa097b18e292d475024b02d5c9beab09 39/39,1022. User informed1022 07:41:16; Activity1022; automation07:41 next08:04. 5102 actual native historical typed/opaque closure0;5104 actual native scalar aggregate0.5115 exact5095-only join modes queued17008;5116 direct range summary queued91725. 5105 reference build active; remaining one worker. Reset-only successor0747. No cumulative.
+
+- Actual 07:50: 5105 actual native reservation reference0,5117 direct native local transform candidate queued48739, corrected pre-build test assembly; 5102/5104 actual0;5115/5116 pending. Prior verified86d3f02...39/39,1022; user07:41:16; automation07:41 next08:04. 5107 active/next. Reset-only successor0750. No cumulative.
