@@ -319,10 +319,10 @@ func TestDF249AnnModel(t *testing.T) {
 					must2(s.AnnRefresh(res.ID, AnnRefreshOptions{}))
 				}
 				how["transaction"]++
-				if build, link := df249State(s, res.ID).due(1); build || link { // left to a refresh, though the index answers
+				if df254Wants(s, res.ID) { // left to a refresh, though the index answers
 					was := df249State(s, res.ID)
 					x := must2(s.AnnRefresh(res.ID, AnnRefreshOptions{}))
-					if build, link := x.State.due(1); build || link || x.Steps == 0 || x.State.Gen != was.Gen {
+					if df254Wants(s, res.ID) || x.Steps == 0 || x.State.Gen != was.Gen {
 						t.Fatalf("due, and refreshed to %+v", x)
 					}
 					how["left to a refresh"]++

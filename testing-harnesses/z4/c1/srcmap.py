@@ -165,7 +165,7 @@ ents = [
  ("Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)", "// 16zz13. Vector collections"),
  ("Cells: vector indexes whose pages are read in few steps, for stores larger than memory or far away, reads asked for together (`zeros3 vectors index-build -kind cells`, DF252)", "// 16zz14. Cells"),
  ("Compact vector indexes: cells of rows, codes of 1 to 8 bits with sure and likely bounds, exact distances from the rows (`zeros3 vectors index-build -kind quant`, DF253)", "// 16zz15. Compact vector indexes"),
- ("Vector indexes at scale: builds in parts that go on where they were cut, repair of links, pages without holes (DF254)", "// 16zz16. Vector indexes at scale"),
+ ("Vector indexes at scale: builds in parts that go on where they were cut, beside an index that answers; repair of links, packing (DF254)", "// 16zz16. Vector indexes at scale"),
  ("Vectors in tiers: ways to an answer priced by where the content is, complete answers by codes, budgets of remote reads, vector snapshots (`zeros3 vectors`, DF255)", "// 16zz17. Vectors in tiers"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
