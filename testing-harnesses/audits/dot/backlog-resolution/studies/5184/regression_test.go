@@ -302,6 +302,33 @@ func TestArchiveCompactProduction5184(t *testing.T) {
 		t.Fatal("repair identity")
 	}
 	cli("verify", repaired)
+	// Real independent media: a catalogue-only mount can inspect and plan,
+	// then two surviving columns must recover the selected records exactly.
+	mediaDirs := []string{filepath.Join(dir, "m0"), filepath.Join(dir, "m1"), filepath.Join(dir, "m2")}
+	for _, d := range mediaDirs {
+		must(os.MkdirAll(d, 0700))
+	}
+	ms, e := writeMedia(compact, 2, 1, mediaDirs, "compact records media")
+	must(e)
+	if len(ms.Media) != 3 || ms.Bootstrap <= 0 {
+		t.Fatal("media geometry", ms)
+	}
+	cli("inspect", ms.Media[0])
+	cli("recall", "-plan", "-records", root, ms.Media[0])
+	job := filepath.Join(dir, "recall-job")
+	cli("recall", "-job", job, "-records", root, "-lost", "1", ms.Media[0])
+	var status RecallStatus
+	must(json.Unmarshal(cli("recall", "-job", job, ms.Media[2]), &status))
+	if status.Status != "complete" {
+		t.Fatal("recall", status)
+	}
+	recalled := filepath.Join(dir, "recalled")
+	cli("import", "-store", recalled, job)
+	rm, e := OpenStore(recalled)
+	must(e)
+	check(rm)
+	must(rm.Close())
+	t.Logf("actual three-media selective recall exact, bootstrap=%d staged=%d rebuilt=%d", ms.Bootstrap, status.Staged, status.Rebuilt)
 	// Verify local derived spool is owned by this view and released on close.
 	must(closeBundles(bundle))
 	if _, e = os.Stat(spool); !os.IsNotExist(e) {
