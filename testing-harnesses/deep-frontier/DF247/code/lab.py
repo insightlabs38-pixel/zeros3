@@ -116,16 +116,17 @@ ask(ID, gens[1], 'g1', 'history', index=False)
 
 # One decision over rows, indexes, object and tree.
 TREE = json.loads(run('tree', 'create'))['tree']
-def heads(*ids, store=ST): return [json.loads(run('records', 'show', i, store=store))['generation'] for i in ids]
+def heads(*ids, store=ST): return [json.loads(run('records', 'show', i, store=store))['root']['generation'] for i in ids]
 def transact(col, ixs, ops, note, extra=()):
     q = {'transaction_version': 3, 'roots': [{'records': col, 'typed': {'ops': ops}, 'indexes': ixs}, *extra], 'do': [{'put': 's3://catalog/summary.json', 'text': note}]}
     return json.loads(run('transaction', '-store', ST, put('txn.json', json.dumps(q)), store=None))
 import random
 rnd = random.Random(247)
-srv = subprocess.Popen([Z, 'serve', '-store', ST, '-addr', '127.0.0.1:19247'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # a bucket is made by S3
+srv = subprocess.Popen([Z, 'serve', '-store', ST, '-addr', '127.0.0.1:19247', '-access-key', 'AKIALAB247', '-secret-key', 'lab247secretlab247secret'],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # a bucket is made by S3
 for _ in range(100):
     time.sleep(.1)
-    if subprocess.run(['curl', '-sf', '-X', 'PUT', '--aws-sigv4', 'aws:amz:us-east-1:s3', '-u', 'AKIAZEROS3EXAMPLE01:zeros3exampleSecretKeyForM1TestingOnly01', 'http://127.0.0.1:19247/catalog'],
+    if subprocess.run(['curl', '-sf', '-X', 'PUT', '--aws-sigv4', 'aws:amz:us-east-1:s3', '-u', 'AKIALAB247:lab247secretlab247secret', 'http://127.0.0.1:19247/catalog'],
                       env={**os.environ, 'NO_PROXY': '*'}).returncode == 0: break
 srv.terminate(); srv.wait()
 rows = {r['id']: r for q in quarters for r in q}
@@ -167,7 +168,7 @@ for k in sorted(rows1):
     if o == b or len(conflict) % 2:
         if t: want[k] = t
         else: want.pop(k, None)
-r = run('workspace', 'apply', '-store', ST, '-limit', '100000', WS, ok=False, store=None)
+r = run('workspace', 'apply', '-store', ST, '-limit', '10000', WS, ok=False, store=None)
 out = json.loads(r.stdout)
 listed = [c['key'][0] for m in out['members'] for c in m.get('records', [])]
 bad += listed != conflict or r.returncode != 3
@@ -185,7 +186,7 @@ for i in IX.values(): run('records', 'index', 'verify', i)
 run('archive', 'create', '-all', '-out', W + '/all.zsa')
 say(step='archive', ms=round(run.ms), bytes=os.path.getsize(W + '/all.zsa'), store=size())
 E2 = W + '/elsewhere'
-run('archive', 'import', W + '/all.zsa', store=E2)
+run('archive', 'import', '-store', E2, W + '/all.zsa', store=None)
 say(step='import', ms=round(run.ms))
 ask(ID, G, 'g12', 'elsewhere', store=E2)
 for st in (ST, E2): run('verify', '-deep', store=st)

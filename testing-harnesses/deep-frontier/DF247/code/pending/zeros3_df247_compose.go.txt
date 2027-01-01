@@ -1,0 +1,583 @@
+package main
+
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+	"sync"
+)
+
+// ---- typed collections as a source -------------------------------------------------------------
+
+// tqTypedRows are the rows of a typed collection (section 16zz6): all of its schema's fields, the key's among them.
+type tqTypedRows struct {
+	t    *TypedReader
+	fs   []tqField
+	sels map[string]*typedSel
+}
+
+func (s *Store) tqSourceOf(rd *RecordsReader, q *RecordsQuery) (tqSource, error) {
+	if rd.root.Schema == 0 {
+		return s.tqJSONSource(rd, q.Fields)
+	}
+	if len(q.Fields) > 0 {
+		return nil, tqErr("collection %s has a schema: a query declares no fields", rd.root.ID)
+	}
+	t, err := typedReaderOf(rd)
+	if err != nil {
+		return nil, err
+	}
+	x := &tqTypedRows{t: t, sels: map[string]*typedSel{}}
+	for i := range t.schema.Fields {
+		f := &t.schema.Fields[i]
+		y := tqField{Name: f.Name, Type: f.Type, Key: slices.Index(t.schema.key, i) + 1}
+		y.seal()
+		x.fs = append(x.fs, y)
+	}
+	return x, nil
+}
+
+func (x *tqTypedRows) fields() []tqField { return x.fs }
+func (x *tqTypedRows) whole() tqRange    { return tqRange{typedPartRow, tqKeyEnd(typedPartRow)} }
+func (x *tqTypedRows) count() int64      { return x.t.rd.root.Rows }
+
+func (x *tqTypedRows) tuple(prefix []byte, field int, v *TypedValue, part bool) (r tqRange, next []byte, ok bool) {
+	if x.fs[field].Key == 0 {
+		return r, nil, false
+	}
+	r, next = tqElement(prefix, x.fs[field].Type, v, part, false)
+	return r, next, true
+}
+
+// tqElement is tqSource.tuple for elements of typed tuples, in a key or an index, where desc inverts them. A text that goes on after e
+// has e 00 ff, or inverted e ff 00, where e ends; what follows a whole element e is neither 00 nor ff. So all with this element, and no
+// longer text, are in [e, e ff), or inverted [e 01, e ff).
+func tqElement(prefix []byte, t TypedType, v *TypedValue, part, desc bool) (r tqRange, next []byte) {
+	enc := func(v *TypedValue) []byte {
+		b := TypedAppendOrder(bytes.Clone(prefix), t, v)
+		if part {
+			b = b[:len(b)-1] // without the byte that ends it
+		}
+		if desc {
+			idxFlip(b[len(prefix):])
+		}
+		return b
+	}
+	whole := func(a, b []byte) tqRange {
+		if part {
+			return tqRange{string(a), tqKeyEnd(string(a))}
+		} else if desc {
+			a = append(bytes.Clone(a), 1)
+		}
+		return tqRange{string(a), string(b) + "\xff"}
+	}
+	first := enc(v)
+	if v.State == TypedPresent && v.F == 0 && (t.Kind == TypedFloat32 || t.Kind == TypedFloat64) { // -0 and 0 are equal, and neighbours
+		a, b := *v, *v
+		a.F, b.F = math.Copysign(0, -1), 0
+		if desc {
+			a, b = b, a
+		}
+		return whole(enc(&a), enc(&b)), nil
+	}
+	return whole(first, first), first
+}
+
+func (x *tqTypedRows) scan(ctx context.Context, r tqRange, reverse bool, max int, fn func(*tqBatch) (bool, error)) error {
+	return x.t.rd.s.recBatches(x.t.rd, r, reverse, max, fn)
+}
+
+func (x *tqTypedRows) decode(b *tqBatch, sel []int32, fields []int) error {
+	id := fmt.Sprint(fields)
+	c := x.sels[id]
+	if c == nil {
+		names := make([]string, len(fields))
+		for i, f := range fields {
+			names[i] = x.fs[f].Name
+		}
+		var err error
+		if c, err = x.t.pick(names, false); err != nil {
+			return err
+		}
+		x.sels[id] = c
+	}
+	for _, f := range fields {
+		b.cols[f].reset(x.fs[f].class, len(b.keys))
+	}
+	var row TypedRow
+	for _, r := range sel {
+		if err := c.row(b.keys[r], b.rows[r], &row); err != nil {
+			return err
+		}
+		for i, f := range fields {
+			b.cols[f].set(x.fs[f].class, int(r), &row.Values[i])
+		}
+	}
+	return nil
+}
+
+// ---- rows by an index ---------------------------------------------------------------------------
+
+// tqIndex is an index (section 16zz7) that answers for the source generation: its records are the same. It says which rows may be
+// selected, and gives them in its order; each is read from the source, compared with its posting, and judged by the whole expression.
+type tqIndex struct {
+	ix     *IndexReader
+	rd     *RecordsReader
+	fields []tqOrdered // of the source, as the index has them
+	types  []TypedType
+}
+
+// idxKindOf is the name that an index has for a type.
+func idxKindOf(t TypedType) string {
+	switch t.Kind {
+	case TypedInt32, TypedInt64:
+		return "int"
+	case TypedUint32, TypedUint64:
+		return "uint"
+	}
+	if t.Kind == TypedDecimal {
+		return "decimal"
+	}
+	return t.String()
+}
+
+// tqIndexes opens the indexes that a query may use. An index that does not answer for exactly these records is never used; why says so.
+func (s *Store) tqIndexes(rd *RecordsReader, src tqSource, q *RecordsQuery) (out []*tqIndex, why []string, err error) {
+	if q.Index == "none" {
+		return nil, nil, nil
+	}
+	var ids []string
+	if q.Index != "" {
+		ids = []string{q.Index}
+	} else if q.Where == nil && len(q.Order) == 0 {
+		return nil, nil, nil
+	} else if ids, err = s.indexesOf(rd.root.ID); err != nil {
+		return nil, nil, err
+	}
+	no := func(id, reason string, err error) error {
+		if q.Index != "" {
+			if err == nil {
+				err = tqErr("index %s: %s", id, reason)
+			}
+			return err
+		}
+		why = append(why, id+": "+reason)
+		return nil
+	}
+	typed := rd.root.Schema > 0
+	for _, id := range ids {
+		ix, err := s.IndexFor(id, rd.root)
+		if errors.Is(err, errIndexStale) || errors.Is(err, errNoIndex) || errors.Is(err, errNoSuchRecords) {
+			if err = no(id, "no generation of it answers for this generation of the source", err); err != nil {
+				return out, why, err
+			}
+			continue
+		}
+		if err != nil {
+			return out, why, err
+		}
+		x := &tqIndex{ix: ix, rd: rd}
+		reason := ""
+		if typed != (ix.def.Format == "typed") || !typed && ix.def.Format != "json" {
+			reason = "it reads the records otherwise"
+		}
+		fs := src.fields()
+		for i := 0; i < len(ix.def.Fields) && reason == ""; i++ {
+			f := &ix.def.Fields[i]
+			at := slices.IndexFunc(fs, func(g tqField) bool {
+				if g.Key > 0 && !typed {
+					return f.Path == idxKeyField
+				}
+				return !typed && g.Name == f.Path && !strings.HasPrefix(f.Path, "/")
+			})
+			if typed {
+				if k, ok := src.(*tqTypedRows).t.schema.byID(f.ID); ok {
+					at = k
+				}
+			}
+			switch {
+			case at < 0 && i == 0:
+				reason = "the query does not declare its first field"
+			case at < 0:
+			case idxKindOf(fs[at].Type) != f.Type || !typed && f.Type == "decimal": // an index on JSON keeps no scale
+				if i == 0 {
+					reason = fmt.Sprintf("its field %q is %s", fs[at].Name, f.Type)
+				}
+				at = -1
+			}
+			if at < 0 {
+				x.fields = append(x.fields, tqOrdered{-1, f.Desc})
+				x.types = append(x.types, TypedType{})
+				continue
+			}
+			x.fields, x.types = append(x.fields, tqOrdered{at, f.Desc}), append(x.types, fs[at].Type)
+		}
+		if reason != "" {
+			ix.Close()
+			if err := no(id, reason, nil); err != nil {
+				return out, why, err
+			}
+			continue
+		}
+		out = append(out, x)
+	}
+	return out, why, nil
+}
+
+// indexesOf lists the collections whose heads say that they are indexes of a source.
+func (s *Store) indexesOf(source string) (out []string, err error) {
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range ids {
+		r, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if b, _, ok := idxNoteParse(r.Note); ok && b.Source == source {
+			out = append(out, id)
+		}
+	}
+	return out, nil
+}
+
+// index chooses between the source and its indexes by about how many rows each would read. It changes how an answer is found, not
+// which it is: without an index the plan is complete.
+func (p *tqPlan) index(l []*tqIndex, fixed func(int) bool) error {
+	st := &p.res.Stats
+	if st.Path == "count" || st.Path == "none" || len(l) == 0 {
+		return nil
+	}
+	const fetch = 4 // a row by its key against one of a scan
+	s, root := l[0].rd.s, l[0].rd.root
+	rows := float64(p.src.count())
+	if st.Path == "keys" {
+		rows = 0
+		for i, r := range p.ranges {
+			if i == 64 {
+				rows *= float64(len(p.ranges)) / 64
+				break
+			}
+			a, err := s.idxRank(root.tree, r.lo)
+			if err != nil {
+				return err
+			}
+			b := 1.0
+			if r.hi != "" {
+				if b, err = s.idxRank(root.tree, r.hi); err != nil {
+					return err
+				}
+			}
+			rows += max(0, b-a) * float64(root.Records)
+		}
+	}
+	best := rows
+	if p.sorted == false && p.q.Limit > 0 && len(p.conj) == 0 {
+		best = min(best, float64(p.q.Limit))
+	}
+	if p.q.Index != "" {
+		best = math.Inf(1)
+	}
+	for _, x := range l {
+		name := volKey(x.ix.rd.root.ID, x.ix.rd.root.Gen)
+		ranges, n := tqRanges(p.conj, x.fields, nil, x.tuple)
+		// In its order: what the query orders by is exactly what the index has besides fixed fields.
+		var free []tqOrdered
+		for _, f := range x.fields {
+			if f.field < 0 || !fixed(f.field) {
+				free = append(free, f)
+			}
+		}
+		ordered := !p.back && len(free) == len(p.order)
+		for i := 0; ordered && i < len(free); i++ {
+			ordered = free[i].field == p.order[i] && free[i].desc == p.desc[i]
+		}
+		if n == 0 && !ordered {
+			st.Why = append(st.Why, name+": the expression does not bound its first field")
+			if p.q.Index != "" {
+				return tqErr("index %s: the expression does not bound its first field, and the order is not its own", x.ix.rd.root.ID)
+			}
+			continue
+		}
+		est := 0.0
+		for i, r := range ranges {
+			if i == 64 {
+				est *= float64(len(ranges)) / 64
+				break
+			}
+			k, err := x.ix.estimate(r.lo, r.hi)
+			if err != nil {
+				return err
+			}
+			est += float64(k)
+		}
+		cost := est * fetch
+		if ordered && p.q.Limit > 0 && len(p.aggs) == 0 && n >= len(p.conj) { // stops at the limit
+			cost = min(est, float64(p.q.Limit)) * fetch
+		}
+		if !ordered && len(p.aggs) == 0 && (p.q.Limit == 0 && est > tqMaxLimit/2 || p.q.Limit > tqMaxLimit) && p.q.Index == "" {
+			st.Why = append(st.Why, fmt.Sprintf("%s: about %.0f rows, to be sorted", name, est))
+			continue
+		}
+		if cost >= best {
+			st.Why = append(st.Why, fmt.Sprintf("%s: about %.0f rows by it, %.0f without", name, est, rows))
+			continue
+		}
+		best = cost
+		p.by, p.ranges, p.sorted = x, ranges, !ordered && len(p.aggs) == 0
+		st.Path, st.Index, st.Ranges, st.Estimate = "index", name, len(ranges), int64(est+0.5)
+	}
+	return nil
+}
+
+func (x *tqIndex) tuple(prefix []byte, field int, v *TypedValue, part bool) (r tqRange, next []byte, ok bool) {
+	i := slices.IndexFunc(x.fields, func(f tqOrdered) bool { return f.field == field })
+	if i < 0 {
+		return r, nil, false
+	}
+	r, next = tqElement(prefix, x.types[i], v, part, x.fields[i].desc)
+	return r, next, true
+}
+
+// place is the posting after that of the row where an answer stopped, in the order of the index.
+func (x *tqIndex) place(p *tqPlan) string {
+	var b []byte
+	k := 0
+	for i, f := range x.fields {
+		var v TypedValue
+		if k < len(p.order) && p.order[k] == f.field {
+			v = p.after.sort[k]
+			k++
+		} else {
+			n := p.conj[slices.IndexFunc(p.conj, func(n *tqNode) bool { return n.op == "eq" && n.field == f.field && n.other < 0 })]
+			v = n.val
+		}
+		at := len(b)
+		if b = TypedAppendOrder(b, x.types[i], &v); f.desc {
+			idxFlip(b[at:])
+		}
+	}
+	return string(append(b, 1)) + strings.TrimPrefix(p.after.key, x.ix.part) + "\x00"
+}
+
+func (x *tqIndex) scan(ctx context.Context, r tqRange, _ bool, max int, fn func(*tqBatch) (bool, error)) error {
+	s := x.rd.s
+	defer s.beginRead()()
+	if r.hi != "" && r.lo >= r.hi {
+		return nil
+	}
+	m := x.ix.merge(nil, r.lo, r.hi, false)
+	b := &tqBatch{}
+	var posts []idxEdit
+	var order []int
+	for done := false; !done; {
+		posts, b.keys, b.rows, order = posts[:0], b.keys[:0], b.rows[:0], order[:0]
+		for len(posts) < max {
+			e, ok := m.live()
+			if !ok {
+				done = true
+				break
+			}
+			at, _, err := x.ix.split(e.key, nil)
+			if err != nil {
+				return err
+			}
+			order = append(order, len(posts))
+			posts, b.keys, b.rows = append(posts, e), append(b.keys, x.ix.part+e.key[at+1:]), append(b.rows, nil)
+		}
+		if m.err != nil {
+			return m.err
+		}
+		if len(posts) == 0 {
+			return nil
+		}
+		slices.SortFunc(order, func(i, j int) int { return strings.Compare(b.keys[i], b.keys[j]) }) // each node is gone to once
+		at := s.recSeeker(x.rd.root.tree)
+		for _, i := range order {
+			raw, err := at.row(b.keys[i])
+			if err != nil {
+				return err
+			}
+			var is []idxEdit
+			if raw != nil {
+				is, err = x.ix.edits(nil, b.keys[i][len(x.ix.part):], nil, nil, x.rd, raw)
+			}
+			if err != nil || len(is) != 1 || is[0].key != posts[i].key || !bytes.Equal(is[0].val, posts[i].val) {
+				return fmt.Errorf("%w: record %q is not what its posting says", errIndexCorrupt, b.keys[i])
+			}
+			b.rows[i] = raw
+		}
+		stop, err := fn(b)
+		if err != nil || stop {
+			return err
+		}
+		max = tqBatchRows
+	}
+	return ctx.Err()
+}
+
+// ---- typed rows in indexes ------------------------------------------------------------------------
+
+// Format "typed" of indexes: fields by the IDs of the schema that the definition names. An ID keeps its meaning whatever the schema
+// becomes: a renamed field is the same field, one that is dropped is missing from rows written since, and one that a row is too old for has its
+// initial value. So what is indexed is a function of the row and the definition. A float32 that became a float64 is the exception: a
+// value that is no float32 makes the index refuse the generation.
+func init() { idxFormats["typed"] = idxTypedFormat }
+
+// idxTypedView reads rows of one generation for an index.
+type idxTypedView struct {
+	src  *RecordsReader
+	cur  *TypedSchema // of the generation: how keys are read
+	sel  *typedSel
+	keys []int // by field of the definition: its place in the key, or -1
+	vals []int // or its place in sel
+}
+
+func idxTypedFormat(d *IndexDef) (*idxFormat, error) {
+	fields := slices.Concat(d.Fields, d.Include)
+	for i, f := range fields {
+		if f.ID == 0 || d.Schema == "" {
+			return nil, fmt.Errorf("%w: field %d: an index of a typed collection names its schema and its fields by ID", errIndex, i)
+		}
+	}
+	var mu sync.Mutex
+	var views []*idxTypedView // a refresh reads two generations
+	view := func(src *RecordsReader) (*idxTypedView, error) {
+		for _, v := range views {
+			if v.src == src {
+				return v, nil
+			}
+		}
+		t, err := typedReaderOf(src)
+		if err != nil {
+			return nil, err
+		}
+		def := t.schema
+		for def.Number > 1 && hex.EncodeToString(def.hash[:]) != d.Schema {
+			if def, err = t.schemaAt(def.Number - 1); err != nil {
+				return nil, err
+			}
+		}
+		if hex.EncodeToString(def.hash[:]) != d.Schema {
+			return nil, fmt.Errorf("%w: the source has never had the schema %.16s of the definition", errIndex, d.Schema)
+		}
+		v := &idxTypedView{src: src, cur: t.schema, sel: &typedSel{t: &TypedReader{rd: src, schema: def, schemas: t.schemas}, plans: map[uint32]*typedPlan{}}}
+		for i, f := range fields {
+			at, ok := def.byID(f.ID)
+			if !ok || idxKindOf(def.Fields[at].Type) != f.Type {
+				return nil, fmt.Errorf("%w: field %d: schema %d has no field %d of type %s", errIndex, i, def.Number, f.ID, f.Type)
+			}
+			if k := slices.Index(def.Key, f.ID); k >= 0 {
+				v.keys, v.vals = append(v.keys, k), append(v.vals, -1)
+				continue
+			}
+			k := slices.Index(v.sel.want, at)
+			if k < 0 {
+				k = len(v.sel.want)
+				v.sel.want = append(v.sel.want, at)
+			}
+			v.keys, v.vals = append(v.keys, -1), append(v.vals, k)
+		}
+		if views = append(views, v); len(views) > 2 {
+			views = views[1:]
+		}
+		return v, nil
+	}
+	return &idxFormat{part: typedPartRow, count: func(r *RecordsRoot) int64 { return r.Rows }, val: true,
+		extract: func(src *RecordsReader, key string, val []byte, out []IndexValue) error {
+			mu.Lock()
+			defer mu.Unlock()
+			v, err := view(src)
+			if err != nil {
+				return err
+			}
+			tuple, err := v.cur.readTuple([]byte(key), nil)
+			if err != nil {
+				return err
+			}
+			var row TypedRow
+			if err := v.sel.decode(key, val, &row); err != nil {
+				return err
+			}
+			for i, f := range fields {
+				at, _ := v.sel.t.schema.byID(f.ID)
+				t := v.sel.t.schema.Fields[at].Type
+				var x *TypedValue
+				if v.keys[i] >= 0 {
+					x = &tuple[v.keys[i]]
+				} else {
+					x = &row.Values[v.vals[i]]
+				}
+				if t.Kind == TypedFloat32 && x.State == TypedPresent && x.F == x.F && float64(float32(x.F)) != x.F {
+					return fmt.Errorf("field %q has a value that is no float32, as the index has it", v.sel.t.schema.Fields[at].Name)
+				}
+				out[i] = IndexValue(TypedAppendOrder(nil, t, x))
+			}
+			return nil
+		}}, nil
+}
+
+// idxTypedDef completes a definition on a typed collection: fields may be given by name, the schema is that of the generation.
+func (s *Store) idxTypedDef(d *IndexDef, gen uint64) error {
+	if !validSnapshotUUID(d.Source) {
+		return nil // refused as a definition
+	}
+	r, err := s.RecordsRootAt(d.Source, gen)
+	if err != nil {
+		return err
+	}
+	if r.Schema == 0 {
+		if d.Format == "typed" {
+			return fmt.Errorf("%w: the source has no schema", errIndex)
+		}
+		return nil
+	}
+	if d.Format != "" && d.Format != "typed" {
+		return fmt.Errorf("%w: the source is a typed collection, which has one format, typed", errIndex)
+	}
+	t, err := s.TypedOpen(d.Source, r.Gen)
+	if err != nil {
+		return err
+	}
+	defer t.Close()
+	d.Format = "typed"
+	if d.Schema != "" && d.Schema != hex.EncodeToString(t.schema.hash[:]) {
+		return fmt.Errorf("%w: the source's schema is %x", errIndex, t.schema.hash)
+	}
+	d.Schema = hex.EncodeToString(t.schema.hash[:])
+	d.Fields, d.Include = slices.Clone(d.Fields), slices.Clone(d.Include)
+	for _, l := range [][]IndexField{d.Fields, d.Include} {
+		for i := range l {
+			f := &l[i]
+			at, ok := 0, false
+			if f.ID != 0 {
+				at, ok = t.schema.byID(f.ID)
+			} else {
+				at, ok = t.schema.names[f.Path]
+			}
+			if !ok {
+				return fmt.Errorf("%w: the schema has no field %q (%d)", errIndex, f.Path, f.ID)
+			}
+			g := &t.schema.Fields[at]
+			if kind := idxKindOf(g.Type); cmp.Or(f.Type, kind) != kind {
+				return fmt.Errorf("%w: field %q is %s", errIndex, g.Name, kind)
+			} else {
+				f.ID, f.Path, f.Type = g.ID, g.Name, kind
+			}
+		}
+	}
+	return nil
+}
+
+var _ = json.Valid
