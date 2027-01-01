@@ -344758,17 +344758,28 @@ func (s *Store) VectorNearest(ctx context.Context, q *VectorRequest) (*VectorRep
 	}
 	if q.Where != nil {
 		x.Only = []string{}
-		r, err := s.RecordsQuery(ctx, &RecordsQuery{Version: tqVersion, From: out.From, Select: []string{t.schema.Fields[t.schema.key[0]].Name},
-			Where: q.Where, MaxRead: q.MaxRead, Index: q.Index}, func(_ *QueryResult, row *QueryRow) (bool, error) {
-			x.Only = append(x.Only, strings.TrimPrefix(row.key, typedPartRow))
-			return false, nil
-		})
-		if err != nil {
-			return nil, err
+		ask := &RecordsQuery{Version: tqVersion, From: out.From, Select: []string{t.schema.Fields[t.schema.key[0]].Name}, Where: q.Where, MaxRead: q.MaxRead, Index: q.Index}
+		out.Filter = &QueryStats{}
+		for { // rows in the order of their keys; found by an index, so many at a time
+			r, err := s.RecordsQuery(ctx, ask, func(_ *QueryResult, row *QueryRow) (bool, error) {
+				x.Only = append(x.Only, strings.TrimPrefix(row.key, typedPartRow))
+				return false, nil
+			})
+			if err != nil {
+				return nil, err
+			}
+			was := *out.Filter
+			*out.Filter = r.Stats
+			out.Filter.RowsRead += was.RowsRead
+			out.Filter.Selected += was.Selected
+			out.Filter.Decoded += was.Decoded
+			out.Filter.Batches += was.Batches
+			if ask.After = r.Next; r.Next == "" {
+				break
+			}
 		}
-		slices.Sort(x.Only) // an index gives them in its order
 		n := int64(len(x.Only))
-		out.Selected, out.Filter = &n, &r.Stats
+		out.Selected = &n
 	}
 	found, st, err := t.Nearest(ctx, x)
 	if err != nil {

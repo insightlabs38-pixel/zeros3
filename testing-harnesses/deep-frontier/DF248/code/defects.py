@@ -8,7 +8,7 @@ D = [  # name, what is there, what a defect makes of it (@: the defect is on)
  ("an edit stops at the first old cut", "if b != nil && len(cut.keys) == 0 {", "if b != nil && (len(cut.keys) == 0 || @ && len(l) == 0) {"),
  ("old blocks are left beside new ones", "		for k := range read {\n			ops", "		for k := range read {\nif @ {\ncontinue\n}\n			ops"),
  ("a deleted row's vector stays", "				vecs.add(r.id, r.typ, vecEdit{tuple: e.tuple, gone: true})", "				if !@ {\nvecs.add(r.id, r.typ, vecEdit{tuple: e.tuple, gone: true})\n}"),
- ("cuts depend on the history", "	return size >= vecBlockMax || size >= vecBlockMin", "	return size >= vecBlockMax || (size >= vecBlockMin || @ && size > vecBlockMin/2 && len(tuple)%2 == 0)"),
+ ("old cuts are kept", "				if b, err = at.next(); err != nil {", "				if @ {\ncut.flush()\n}\n				if b, err = at.next(); err != nil {"),
  ("-0 is coded as a byte", "math.Float32bits(float32(n)) != u {", "math.Float32bits(float32(n)) != u && !(@ && u == 1<<31) {"),
  ("a float64 is rounded to float32", "if code == vecF32 && float64(float32(x)) != x {", "if code == vecF32 && float64(float32(x)) != x && !(@ && math.Abs(float64(float32(x))-x) < 1e-9) {"),
  ("sums are added in another order", "	return ((a[0] + a[4]) + (a[2] + a[6])) + ((a[1] + a[5]) + (a[3] + a[7]))", "	if @ {\nreturn a[0] + a[1] + a[2] + a[3] + a[4] + a[5] + a[6] + a[7]\n}\n	return ((a[0] + a[4]) + (a[2] + a[6])) + ((a[1] + a[5]) + (a[3] + a[7]))"),
@@ -23,9 +23,9 @@ D = [  # name, what is there, what a defect makes of it (@: the defect is on)
  ("the cosine is not held to its bounds", "1 - max(-1, min(1, dot/float64(x*y)))", "1 - max(-1, min(map[bool]float64{true: 2, false: 1}[@], dot/float64(x*y)))"),
  ("infinite elements are taken", "		if !(math.Abs(x) <= vecMost) {", "		if !(math.Abs(x) <= vecMost) && !@ {"),
  ("zeros of a sparse vector are taken", "if x == 0 && t.Kind == TypedSparse {\n			return fmt", "if x == 0 && t.Kind == TypedSparse && !@ {\n			return fmt"),
- ("the filter leaves out the last row of a block", "		if n := vecUpTo(only, x.last); n > 0 {", "		if n := vecUpTo(only, x.last) - b2i(@ && len(only) > 3); n > 0 {"),
- ("far blocks are not sought", "		if have && it.key < prefix+only[0] {\n			it =", "		if have && it.key < prefix+only[0] && !@ {\n			it ="),
- ("an index's order is taken for the keys'", "		slices.Sort(x.Only) // an index", "		if !@ {\nslices.Sort(x.Only)\n} // an index"),
+ ("the filter leaves out the last row of a block", "			x.only, only = only[:n:n], only[n:]", "			x.only, only = only[:n-b2i(@ && n > 3)], only[n:]"),
+ ("the first of the far blocks is passed over", "			it = t.rd.view.iter(prefix + only[0])\n", "			it = t.rd.view.iter(prefix + only[0])\nif @ {\nit.next()\n}\n"),
+ ("rows beyond a page of the filter are forgotten", "			if ask.After = r.Next; r.Next == \"\" {", "			if ask.After = r.Next; r.Next == \"\" || @ {"),
  ("a wrong vector is handed out", "	if b == nil || int64(len(v.B)) != v.Size || sha256.Sum256(v.B) != *v.SHA256 {", "	if b == nil || int64(len(v.B)) != v.Size || sha256.Sum256(v.B) != *v.SHA256 && !@ {"),
  ("blocks need not be the least", "err == nil && sha256.Sum256(typ.vecEncode(b.keys, vals)) != v.sum() {", "err == nil && sha256.Sum256(typ.vecEncode(b.keys, vals)) != v.sum() && !@ {"),
  ("blocks may end anywhere", "i == len(a.keys)-1 && !vecEnds(k, w, size) {", "i == len(a.keys)-1 && !vecEnds(k, w, size) && !@ {"),
@@ -55,10 +55,11 @@ for i, (name, a, b) in enumerate(D, 1):
 t += '\nvar df248Defect, _ = strconv.Atoi(os.Getenv("DF248_DEFECT"))\n'
 open(work + "/zeros3.go", "w").write(t)
 subprocess.run(["go", "test", "-c", "-o", "t", "."], cwd=work, check=True)
-def run(i, names="Model|Kernels|Values|Admission|Merge|Together|Cache|UpTo|Dropped"):
-    r = subprocess.run(["./t", "-test.run", "^TestDF248(%s)$" % names, "-test.timeout", "60s"], cwd=work, env=dict(os.environ, DF248_DEFECT=str(i)), capture_output=True, text=True)
+def run(i, names="Model|Kernels|Values|Admission|Merge|Together|Cache|UpTo|Dropped|Selected"):
+    r = subprocess.run(["./t", "-test.run", "^TestDF248(%s)$" % names, "-test.timeout", "150s"], cwd=work, env=dict(os.environ, DF248_DEFECT=str(i)), capture_output=True, text=True)
+    assert "test timed out" not in r.stdout + r.stderr, "slow machine, or a hang: " + D[i-1][0]
     if r.returncode == 0 and names[0] == "M" and i: return run(i, "CLI") # slower: only if the others are content
-    return r.returncode, sorted(set(re.findall(r"^--- FAIL: (\S+)", r.stdout, re.M))) or ["a panic or a hang"]
+    return r.returncode, sorted(set(re.findall(r"^--- FAIL: (\S+)", r.stdout, re.M))) or ["a panic"]
 assert run(0)[0] == 0, run(0)
 with ThreadPoolExecutor(4) as ex: res = list(ex.map(run, range(1, len(D) + 1)))
 for (name, _, _), (rc, by) in zip(D, res): print("%-50s %s" % (name, "found by " + ", ".join(by) if rc else "NOT FOUND"))

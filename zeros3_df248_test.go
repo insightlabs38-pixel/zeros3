@@ -78,6 +78,10 @@ func df248Vec(r *rand.Rand, field string) []float64 {
 	f := df248Fields[field]
 	out := make([]float64, f.dim)
 	kind := r.IntN(6)
+	if field != "s" && r.IntN(8) == 0 { // whole numbers, and a zero that is not the one of a byte
+		out[0], out[1] = 7, math.Copysign(0, -1)
+		return out
+	}
 	for i := range out {
 		x := float64(r.IntN(4)) // ties and duplicates
 		switch {
@@ -1207,6 +1211,26 @@ func TestDF248Dropped(t *testing.T) {
 		}
 		if i == 0 {
 			df248Put(t, s, id, ops...)
+		}
+	}
+}
+
+// More rows than a query sorts at once, found by an index: none of them is left out.
+func TestDF248Selected(t *testing.T) {
+	s := newTestStore(t)
+	id := must2(s.TypedCreate(df244Schema(t, `{"fields":[{"name":"k","type":"int32"},{"name":"n","type":"int32"},{"name":"v","type":"vector(float32,1)"}],"key":["k"]}`), "")).ID
+	const rows = tqMaxLimit + 5000
+	b := &TypedBatch{}
+	for i := range rows {
+		b.Ops = append(b.Ops, TypedOp{Op: "put", Key: []TypedValue{TypedInt(int64(i))}, Set: []TypedCell{{2, TypedInt(int64(rows - i))}, {3, must2(VectorValue(TypedType{Kind: TypedVector, Elem: TypedFloat32, Dim: 1}, []float32{float32(i)}))}}})
+	}
+	must2(s.TypedCommit(id, b))
+	index := df247Index(t, s, id, false, IndexField{Path: "n"}).ID
+	for _, by := range []string{index, "none"} {
+		r := must2(s.VectorNearest(t.Context(), &VectorRequest{Version: 1, From: RecordsAt{ID: id}, Field: "v", Metric: VectorL2, K: 2, Vectors: []json.RawMessage{json.RawMessage(`[1e6]`)},
+			Where: &QueryExpr{Field: "n", Op: "gt", Value: json.RawMessage(`1`)}, Index: by}))
+		if *r.Selected != rows-1 || r.Stats.Vectors != rows-1 || string(r.Answers[0][0].Key) != fmt.Sprintf("[%d]", rows-2) || (r.Filter.Path == "index") != (by == index) {
+			t.Fatalf("by %s: %d selected, %d looked at, %s first, %+v", by, *r.Selected, r.Stats.Vectors, r.Answers[0][0].Key, r.Filter)
 		}
 	}
 }

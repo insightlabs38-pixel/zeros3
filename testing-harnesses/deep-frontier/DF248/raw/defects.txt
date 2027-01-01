@@ -1,0 +1,41 @@
+a block is not reopened for appends                found by TestDF248Model
+an edit stops at the first old cut                 found by TestDF248Model
+old blocks are left beside new ones                found by TestDF248Merge, TestDF248Model
+a deleted row's vector stays                       found by TestDF248Model
+old cuts are kept                                  found by TestDF248Model
+-0 is coded as a byte                              found by TestDF248Model
+a float64 is rounded to float32                    found by TestDF248Model
+sums are added in another order                    found by TestDF248Kernels, TestDF248Merge, TestDF248Model
+a tail goes to the wrong sums                      found by TestDF248Kernels
+a sparse element goes to the wrong sum             found by TestDF248Kernels, TestDF248Model
+the rest of a sparse vector is left out            found by TestDF248Kernels, TestDF248Model
+a search stops at the kth distance                 found by TestDF248Model
+ties go by whoever came first                      found by TestDF248Merge, TestDF248Model, TestDF248Together
+the bound is set before k are found                found by TestDF248Merge, TestDF248Model, TestDF248Together
+a vector of length 0 is near to all                found by TestDF248Merge, TestDF248Model, TestDF248Together
+a query of length 0 is taken                       found by TestDF248Kernels, TestDF248Together
+the cosine is not held to its bounds               found by TestDF248Kernels, TestDF248Merge, TestDF248Model
+infinite elements are taken                        found by TestDF248Values
+zeros of a sparse vector are taken                 found by TestDF248Values
+the filter leaves out the last row of a block      found by TestDF248Merge, TestDF248Model, TestDF248Selected, TestDF248Together
+the first of the far blocks is passed over         found by TestDF248Together
+rows beyond a page of the filter are forgotten     found by TestDF248Selected
+a wrong vector is handed out                       found by TestDF248Admission
+blocks need not be the least                       found by TestDF248Admission
+blocks may end anywhere                            found by TestDF248Admission
+blocks may go on after their end                   found by TestDF248Admission
+blocks may overlap                                 found by TestDF248Admission
+vectors without a row are let in                   found by TestDF248Admission
+and after a base too                               found by TestDF248Admission
+a row that lets its vector go is not looked at     found by TestDF248Admission
+a block that went is not looked at                 found by TestDF248Admission
+a merge takes rows without their vectors           found by TestDF248Merge
+a merge leaves ours' vectors                       found by TestDF248Merge
+a dropped field's root forgets its vectors         found by TestDF248Dropped
+the feature is not recorded                        found by TestDF248Model
+an index of another owner is let in                found by TestDF248Together
+workers are not given back                         found by TestDF248Together
+the cache gives up what is in use                  found by TestDF248Cache
+a stream begins with the row it goes on after      found by TestDF248Together
+an import rounds without a word                    found by TestDF248CLI
+40 of 40 found
