@@ -211,6 +211,12 @@ func TestDF250Lab(t *testing.T) {
 				q := RecordsNearest{Version: 1, From: at, Near: "vec", Vector: df250JSON(v), Metric: "l2sq", K: 10, Where: w}
 				run("exact", q)
 				run("exact again", q)
+				if part("serial") && w != nil {
+					was := nearSplit
+					nearSplit = math.MaxInt64
+					run("exact, pass on one core", q)
+					nearSplit = was
+				}
 				if part("scan") {
 					x := q
 					x.Index = "none"
@@ -241,7 +247,7 @@ func TestDF250Lab(t *testing.T) {
 					nearSetRows = was
 				}
 			}
-			for _, name := range []string{"exact", "exact again", "exact, by a scan", "approximate", "walk whatever the number", "judged one by one", "the index's own search"} {
+			for _, name := range []string{"exact", "exact again", "exact, pass on one core", "exact, by a scan", "approximate", "walk whatever the number", "judged one by one", "the index's own search"} {
 				if a := arms[name]; a != nil {
 					slices.Sort(a.us)
 					z := int64(len(a.us))

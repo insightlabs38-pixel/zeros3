@@ -54,6 +54,7 @@ type df250Graph struct {
 	hurt  func(to []uint32) []uint32
 	q     nearVector // of the request
 	cost  int64      // that it says it had to read
+	told  map[uint32]bool
 }
 
 func df250GraphOf(r *rand.Rand, keys []string, vecs [][]float32, near, far int) *df250Graph {
@@ -96,6 +97,11 @@ func (g *df250Graph) node(k string) (uint32, bool, error) { n, ok := g.at[k]; re
 func (g *df250Graph) keys(of []uint32, out []string) error {
 	for i, n := range of {
 		out[i] = g.key[n]
+		if g.told != nil && g.told[n] { // asked again, it names the next row
+			out[i] = g.key[(int(n)+1)%len(g.key)]
+		} else if g.told != nil {
+			g.told[n] = true
+		}
 	}
 	return nil
 }
@@ -336,12 +342,13 @@ func TestDF250NearestModel(t *testing.T) {
 	}
 }
 
-// df250Clusters is a typed collection of rows around centres: group g at 10g on every axis, and a graph of it.
+// df250Clusters is a typed collection of rows around centres, group g at 10g on every axis, and tenth, which has nothing to do with where
+// they are; and a graph of near links alone, which does not lead from one group to another.
 func df250Clusters(t *testing.T, s *Store, n, groups, dim int) (RecordsAt, [][]float32, *df250Graph) {
 	t.Helper()
 	r := rand.New(rand.NewPCG(1, 250))
 	x := &TypedSchema{}
-	mustOK(t, x.UnmarshalJSON([]byte(`{"key":["id"],"fields":[{"name":"id","type":"int64"},{"name":"grp","type":"int32"},{"name":"vec","type":"binary","nullable":true}]}`)))
+	mustOK(t, x.UnmarshalJSON([]byte(`{"key":["id"],"fields":[{"name":"id","type":"int64"},{"name":"grp","type":"int32"},{"name":"tenth","type":"int32"},{"name":"vec","type":"binary","nullable":true}]}`)))
 	root, err := s.TypedCreate(x, "")
 	mustOK(t, err)
 	b := &TypedBatch{}
@@ -354,11 +361,11 @@ func df250Clusters(t *testing.T, s *Store, n, groups, dim int) (RecordsAt, [][]f
 		}
 		id := TypedInt(int64(i))
 		keys, vecs = append(keys, typedPartRow+string(TypedAppendOrder(nil, TypedType{Kind: TypedInt64}, &id))), append(vecs, v)
-		b.Raw = append(b.Raw, json.RawMessage(fmt.Sprintf(`{"op":"insert","row":{"id":%d,"grp":%d,"vec":%q}}`, i, i%groups, base64.StdEncoding.EncodeToString(df250Raw(v)))))
+		b.Raw = append(b.Raw, json.RawMessage(fmt.Sprintf(`{"op":"insert","row":{"id":%d,"grp":%d,"tenth":%d,"vec":%q}}`, i, i%groups, i/groups%10, base64.StdEncoding.EncodeToString(df250Raw(v)))))
 	}
 	res, err := s.TypedCommit(root.ID, b)
 	mustOK(t, err)
-	return RecordsAt{ID: root.ID, Generation: res.Root.Gen}, vecs, df250GraphOf(r, keys, vecs, 8, 2)
+	return RecordsAt{ID: root.ID, Generation: res.Root.Gen}, vecs, df250GraphOf(r, keys, vecs, 10, 0)
 }
 
 // The filter takes away the part of the graph that the vector and the graph's own start are in. Whatever way the walk goes, it
@@ -372,9 +379,10 @@ func TestDF250Correlation(t *testing.T) {
 	r := rand.New(rand.NewPCG(2, 250))
 	for _, c := range []struct {
 		where string
-		in    func(grp int) bool
-	}{{`{"field":"grp","op":"ge","value":1}`, func(g int) bool { return g >= 1 }}, {`{"field":"grp","op":"eq","value":5}`, func(g int) bool { return g == 5 }},
-		{`{"field":"grp","op":"in","values":[2,4]}`, func(g int) bool { return g == 2 || g == 4 }}, {`{"not":{"field":"grp","op":"eq","value":3}}`, func(g int) bool { return g != 3 }}} {
+		in    func(grp, tenth int) bool
+	}{{`{"field":"grp","op":"ge","value":1}`, func(g, _ int) bool { return g >= 1 }}, {`{"field":"grp","op":"eq","value":5}`, func(g, _ int) bool { return g == 5 }},
+		{`{"field":"grp","op":"in","values":[2,4]}`, func(g, _ int) bool { return g == 2 || g == 4 }},
+		{`{"field":"tenth","op":"eq","value":3}`, func(_, x int) bool { return x == 3 }}} {
 		for _, set := range []int64{0, 1 << 20} { // rows judged as they are met; a set
 			hit, total, exact, walked := 0, 0, 0, int64(0)
 			for range 12 {
@@ -393,8 +401,9 @@ func TestDF250Correlation(t *testing.T) {
 					t.Fatalf("%s: %d and %d rows", c.where, len(truth.Rows), len(res.Rows))
 				}
 				for _, x := range df250Lines(t, res) {
-					if g, _ := strconv.Atoi(string(x.Row["grp"])); !c.in(g) {
-						t.Fatalf("%s gave a row of group %d", c.where, g)
+					g, _ := strconv.Atoi(string(x.Row["grp"]))
+					if y, _ := strconv.Atoi(string(x.Row["tenth"])); !c.in(g, y) {
+						t.Fatalf("%s gave a row of group %d, %d", c.where, g, y)
 					}
 				}
 				for _, x := range res.Rows {
@@ -408,6 +417,9 @@ func TestDF250Correlation(t *testing.T) {
 					if fmt.Sprintf("%s", res.Rows) != fmt.Sprintf("%s", truth.Rows) {
 						t.Fatalf("%s: complete, and another answer", c.where)
 					}
+				}
+				if !res.Complete && res.Stats.Rounds < 2 { // one list says nothing of what a longer one finds
+					t.Fatalf("%s: %+v", c.where, res.Stats)
 				}
 				if (set == 0) != (res.Stats.Judged > 0) || res.Stats.Walked > res.Stats.Matches {
 					t.Fatalf("%s: %+v", c.where, res.Stats)
@@ -465,6 +477,12 @@ func TestDF250GraphDoubted(t *testing.T) {
 		df250Use(t, &out, 1, set, 200)
 		if _, err := s.RecordsNearest(t.Context(), q()); !errors.Is(err, errIndexCorrupt) {
 			t.Fatalf("a link to nowhere: %v", err)
+		}
+		fickle := *g // the row that it names at last is not the one that was judged
+		fickle.told = map[uint32]bool{}
+		df250Use(t, &fickle, 1, set, 200)
+		if _, err := s.RecordsNearest(t.Context(), q()); !errors.Is(err, errIndexCorrupt) {
+			t.Fatalf("another row than the one judged: %v", err)
 		}
 		dear := *g // it had to read more than all rows cost
 		dear.cost = 1 << 40
