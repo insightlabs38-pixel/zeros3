@@ -583,6 +583,27 @@ func TestDF248Admission(t *testing.T) {
 		{"a root that denies its vectors", []RecordOp{put(typedPartRow+tuple(900), row)}, with(func(m *recTyped) { m.rows++; m.vectors = false })},
 		{"a key cut short", []RecordOp{put("\x30\x00\x00", raw)}, mark},
 	}
+	for _, b := range blocks[1:] { // a row that an earlier block has, too, where the block may still end
+		k, v := rows(b)
+		k, v = append([]string{tuple(0)}, k...), append([][]byte{blocks[0].bytes(0)}, v...)
+		size, early := 0, false
+		for i := range k {
+			w := vecWeight(k[i], len(v[i]))
+			size += w
+			early = early || i < len(k)-1 && vecEnds(k[i], w, size)
+		}
+		if !early {
+			cases = append(cases, struct {
+				name string
+				ops  []RecordOp
+				mark recTyped
+			}{"blocks that overlap", []RecordOp{block(k, v)}, mark})
+			break
+		}
+	}
+	if cases[len(cases)-1].name != "blocks that overlap" {
+		t.Fatal("no block can take a row more")
+	}
 	// A coding wider than needed: whole numbers as float32.
 	{
 		k, v := rows(blocks[3])
@@ -760,6 +781,15 @@ func TestDF248Together(t *testing.T) {
 		{Records: id, Typed: &TypedBatch{Raw: []json.RawMessage{json.RawMessage(m2[5].op("put", 5))}}, Indexes: []string{byTag}}}}))
 	df248Check(t, s, id, 3, m2, r)
 	df248Check(t, s, id, 2, m, r)
+	// An index gives rows in its order, which is not that of the keys.
+	f := must2(s.RecordsFork(id, 3, "")).ID
+	df248Put(t, s, f, `{"op":"update","row":{"id":9,"tag":"y3"}}`, `{"op":"update","row":{"id":99,"tag":"y2"}}`, `{"op":"update","row":{"id":299,"tag":"y1"}}`)
+	byOrder := df247Index(t, s, f, false, IndexField{Path: "tag"}).ID
+	far := must2(s.VectorNearest(t.Context(), &VectorRequest{Version: 1, From: RecordsAt{ID: f}, Field: "e", Metric: VectorL2, K: 9, Index: byOrder, Vectors: []json.RawMessage{json.RawMessage(`[1,2,3,4,5]`)},
+		Where: &QueryExpr{Field: "tag", Op: "prefix", Value: json.RawMessage(`"y"`)}}))
+	if len(far.Answers[0]) != 3 || far.Filter.Path != "index" {
+		t.Fatalf("rows by an index: %+v %+v", far.Answers, far.Filter)
+	}
 	must2(s.TypedCheck(id, 0))
 	ask := func(x string) *VectorRequest {
 		q := &VectorRequest{Version: 1, From: RecordsAt{ID: id}, Field: "e", Metric: VectorL2, K: 1, Vectors: []json.RawMessage{json.RawMessage(`[1,2,3,4,5]`)}}
@@ -819,6 +849,7 @@ func TestDF248Together(t *testing.T) {
 	bad(func(q *VectorRequest) { q.Vectors[0] = json.RawMessage(`null`) })
 	bad(func(q *VectorRequest) { q.Metric, q.Vectors[0] = VectorCosine, json.RawMessage(`[0,0,0,0,0]`) })
 	bad(func(q *VectorRequest) { q.Fields = []string{"nope"} })
+	bad(func(q *VectorRequest) { q.Index = byTag })
 	bad(func(q *VectorRequest) { q.From.Commitment = strings.Repeat("0", 64) })
 	bad(func(q *VectorRequest) { q.From.Generation = 77 })
 	bad(func(q *VectorRequest) {
@@ -859,9 +890,9 @@ func TestDF248Together(t *testing.T) {
 	}
 	// An archive.
 	name := filepath.Join(t.TempDir(), "a.zsa")
-	f := must2(os.Create(name))
-	must2(writeArchive(s, nil, must2(s.archiveSelect(true, nil, nil)), f, archiveOptions{codec: archLZMA}))
-	mustOK(t, f.Close())
+	file := must2(os.Create(name))
+	must2(writeArchive(s, nil, must2(s.archiveSelect(true, nil, nil)), file, archiveOptions{codec: archLZMA}))
+	mustOK(t, file.Close())
 	d := t.TempDir()
 	must2(importArchiveFiles(d, []string{name}, nil))
 	x := must2(OpenStore(d))
@@ -892,6 +923,7 @@ func TestDF248Together(t *testing.T) {
 		t.Fatalf("nearest: %s", data)
 	}
 	call(two, "POST", "typed/nearest", nil, body, 404)
+	call(one, "POST", "typed/nearest", nil, strings.Replace(body, `"k":3`, `"k":3,"where":{"field":"tag","op":"eq","value":"z"},"index":"`+byTag+`"`, 1), 404)
 	call(one, "POST", "typed/nearest", nil, strings.Replace(body, `"k":3`, `"k":3,"nope":1`, 1), 400)
 	call(one, "POST", "typed/nearest", nil, strings.Replace(body, `"cosine"`, `"l1"`, 1), 400)
 	// Searches beside batches: each sees one generation. A batch moves every vector of a row by one and the same.
@@ -1139,6 +1171,42 @@ func TestDF248UpTo(t *testing.T) {
 		}
 		if got := vecUpTo(l, k); got != want {
 			t.Fatalf("%q in %q: %d, want %d", k, l, got, want)
+		}
+	}
+}
+
+// The only field of vectors goes: the collection still says that it has some, until nothing of them can be left, which is never.
+func TestDF248Dropped(t *testing.T) {
+	df248Blocks(t)
+	s := newTestStore(t)
+	id := must2(s.TypedCreate(df244Schema(t, `{"fields":[{"name":"k","type":"int64"},{"name":"v","type":"vector(float32,2)"}],"key":["k"]}`), "")).ID
+	var ops []string
+	for i := range 100 {
+		ops = append(ops, fmt.Sprintf(`{"op":"put","row":{"k":%d,"v":[%d,1]}}`, i, i))
+	}
+	df248Put(t, s, id, ops...)
+	blocks := func() (n int) {
+		rd := must2(s.RecordsOpen(id, 0))
+		defer rd.Close()
+		must2(rd.Scan(RecordsScan{Prefix: typedPartVector}, func(Record) error { n++; return nil }))
+		return n
+	}
+	before := blocks()
+	must2(s.TypedCommit(id, df247Evolve(`{"op":"drop","name":"v"}`)))
+	for i, want := range []int{before, 0} {
+		c := must2(s.TypedCheck(id, 0))
+		if !c.Root.Vectors || blocks() != want || int(c.Vectors) != 100-100*i {
+			t.Fatalf("%d blocks, want %d: %+v", blocks(), want, c)
+		}
+		var b bytes.Buffer
+		must2(s.RecordsExport(&b, id, 0, 0))
+		must2(newTestStore(t).RecordsImport(&b, false))
+		ops = ops[:0]
+		for i := range 100 { // rows written anew have no vector any more
+			ops = append(ops, fmt.Sprintf(`{"op":"delete","key":[%d]}`, i))
+		}
+		if i == 0 {
+			df248Put(t, s, id, ops...)
 		}
 	}
 }

@@ -344690,6 +344690,7 @@ type VectorRequest struct {
 	Within  *float64          `json:"within,omitempty"`
 	Where   *QueryExpr        `json:"where,omitempty"`    // only these rows (section 16zz9)
 	MaxRead int64             `json:"max_read,omitempty"` // of Where
+	Index   string            `json:"index,omitempty"`    // for Where: as in a query, "none" or one that must be used
 	Fields  []string          `json:"fields,omitempty"`   // of the rows found; none: their keys and distances alone
 	Base64  bool              `json:"base64,omitempty"`   // vectors among them by their bytes
 }
@@ -344752,10 +344753,13 @@ func (s *Store) VectorNearest(ctx context.Context, q *VectorRequest) (*VectorRep
 		}
 		x.Queries = append(x.Queries, v.B)
 	}
+	if q.Where == nil && (q.Index != "" || q.MaxRead != 0) {
+		return nil, fmt.Errorf("%w: nearest: index and max_read are for where", errRecords)
+	}
 	if q.Where != nil {
 		x.Only = []string{}
 		r, err := s.RecordsQuery(ctx, &RecordsQuery{Version: tqVersion, From: out.From, Select: []string{t.schema.Fields[t.schema.key[0]].Name},
-			Where: q.Where, MaxRead: q.MaxRead}, func(_ *QueryResult, row *QueryRow) (bool, error) {
+			Where: q.Where, MaxRead: q.MaxRead, Index: q.Index}, func(_ *QueryResult, row *QueryRow) (bool, error) {
 			x.Only = append(x.Only, strings.TrimPrefix(row.key, typedPartRow))
 			return false, nil
 		})
@@ -344817,8 +344821,13 @@ func (s *Store) vectorReply(ctx context.Context, rawQuery string, body []byte) (
 		return nil, err
 	}
 	o, _ := ctx.Value(ownScopeKey{}).(*owner)
-	if err := s.ownHas(o, "records", q.From.ID, errNoSuchRecords); err != nil {
-		return nil, err
+	for _, id := range []string{q.From.ID, q.Index} {
+		if id == "" || id == "none" {
+			continue
+		}
+		if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+			return nil, err
+		}
 	}
 	return s.VectorNearest(ctx, &q)
 }

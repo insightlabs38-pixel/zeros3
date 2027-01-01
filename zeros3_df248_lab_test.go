@@ -131,8 +131,8 @@ func TestDF248Lab(t *testing.T) {
 		qs, vecs = vecs[len(vecs)-nq:], vecs[:len(vecs)-nq]
 	}
 	rows := len(vecs) - min(hold, len(vecs)/3)
-	vecs, extra := vecs[:rows], vecs[rows:]
-	for len(extra) < hold { // of small sets some go in more than once
+	vecs, extra := vecs[:rows], slices.Clip(vecs[rows:]) // the queries may follow
+	for len(extra) < hold {                              // of small sets some go in more than once
 		extra = append(extra, extra...)
 	}
 	out := map[string]any{"set": set, "layout": layout, "target_kib": must2(strconv.Atoi(arm[2])), "rows": len(vecs), "type": typ.String(), "metric": metric}
