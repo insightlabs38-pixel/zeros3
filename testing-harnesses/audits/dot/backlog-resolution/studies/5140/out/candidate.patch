@@ -1,0 +1,223 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f7c1cc068cbf6b0907a45d34e94acb2f39e13ef29d3ade9696ea0a108db2c407"
++const rgProducerSource = "67056214011454d6be732bff9b15a102ca015cb7fe05b72c1c9ae808d5cfcd0f"
+ 
+ // END rgProducerSource
+ 
+@@ -282918,7 +282918,7 @@
+ 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
+ 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
+ 	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
+-	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
++	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true, "GET " + zeros3RecordsPrefix + "typed/parquet": true,
+ 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
+ 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
+ }
+@@ -331635,6 +331635,30 @@
+ 		srv.store.RecordsExport(w, id, base, gen) // a failure mid-way leaves the file without its end, which an import refuses
+ 		return
+ 	}
++	if op == "GET typed/parquet" {
++		body, ok := readBufferedBodyLimit(w, r, rawPath, check, recBodyMax)
++		if !ok {
++			return
++		}
++		if len(body) != 0 {
++			writeRecordsError(w, fmt.Errorf("%w: Parquet scan has no request body", errRecords))
++			return
++		}
++		stream := &typedParquetHTTPWriter{ctx: r.Context(), w: w}
++		st, e := srv.store.typedParquetScan(r.Context(), rawQuery, stream)
++		if e != nil {
++			if !stream.started {
++				writeRecordsError(w, e)
++			} else {
++				w.Header().Set("X-Zeros3-Scan-Complete", "false")
++			}
++			return
++		}
++		w.Header().Set("X-Zeros3-Scan-Complete", "true")
++		w.Header().Set("X-Zeros3-Next", st.Next)
++		w.Header().Set("X-Zeros3-Rows", strconv.Itoa(st.Rows))
++		return
++	}
+ 	if op == "GET typed/field" {
+ 		b, size, sum, err := srv.store.typedPart(rawQuery)
+ 		if err != nil {
+@@ -335997,6 +336021,125 @@
+ 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+ }
+ 
++// typedParquetScan emits one standard Parquet scan page with an exact retained
++// generation and the same typed selection and cursor as the JSON endpoint.
++func (s *Store) typedParquetScan(ctx context.Context, rawQuery string, w io.Writer) (TypedScanned, error) {
++	v, id, gen := recordsQuery(rawQuery, "q", "compression")
++	if v.err != nil {
++		return TypedScanned{}, v.err
++	}
++	compression := cmp.Or(v.q.Get("compression"), "snappy")
++	if compression != "none" && compression != "snappy" && compression != "zstd" {
++		return TypedScanned{}, fmt.Errorf("%w: unknown Parquet compression %q", errRecords, compression)
++	}
++	q, err := parseTypedQuery(v.q.Get("q"))
++	if err != nil {
++		return TypedScanned{}, err
++	}
++	if q.After != "" {
++		c, e := parseTypedCursor(q.After)
++		if e != nil {
++			return TypedScanned{}, e
++		}
++		if gen = cmp.Or(gen, c.gen); gen != c.gen {
++			return TypedScanned{}, fmt.Errorf("%w: after belongs to generation %d", errRecords, c.gen)
++		}
++	}
++	if e := ctx.Err(); e != nil {
++		return TypedScanned{}, e
++	}
++	t, err := s.TypedOpen(id, gen)
++	if err != nil {
++		return TypedScanned{}, err
++	}
++	defer t.Close()
++	x := TypedScan{Fields: q.Fields, Reverse: q.Reverse, Limit: q.Limit, MaxBytes: q.MaxBytes, Sizes: q.Sizes, After: q.After}
++	for _, b := range []struct {
++		raw json.RawMessage
++		to  *[]TypedValue
++	}{{q.From, &x.From}, {q.To, &x.To}, {q.Prefix, &x.Prefix}} {
++		if *b.to, err = t.schema.keyJSON(b.raw); err != nil {
++			return TypedScanned{}, err
++		}
++	}
++	return t.WriteParquet(&typedParquetContextWriter{ctx: ctx, w: w}, x, 2048, 16<<20, compression)
++}
++
++type typedParquetContextWriter struct {
++	ctx context.Context
++	w   io.Writer
++}
++
++func (w *typedParquetContextWriter) Write(b []byte) (int, error) {
++	if e := w.ctx.Err(); e != nil {
++		return 0, e
++	}
++	return w.w.Write(b)
++}
++
++type typedParquetHTTPWriter struct {
++	ctx     context.Context
++	w       http.ResponseWriter
++	started bool
++}
++
++func (w *typedParquetHTTPWriter) Write(b []byte) (int, error) {
++	if e := w.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if !w.started {
++		w.w.Header().Set("Content-Type", "application/vnd.apache.parquet")
++		w.w.Header().Set("Cache-Control", "no-store")
++		w.w.Header().Add("Trailer", "X-Zeros3-Scan-Complete, X-Zeros3-Next, X-Zeros3-Rows")
++		w.started = true
++	}
++	return w.w.Write(b)
++}
++
++// typedParquetCLI writes one complete standard file per scan page, with the
++// continuation separately. A partial online stream is never accepted as success.
++func typedParquetCLI(ctx context.Context, dir string, online func() (syncClientConfig, bool), q url.Values, w io.Writer) (next string, err error) {
++	if cfg, ok := online(); ok {
++		r, e := cfg.signAndDoStream(ctx, http.MethodGet, zeros3RecordsPrefix+"typed/parquet?"+q.Encode(), nil, nil)
++		if e != nil {
++			return "", e
++		}
++		defer r.Body.Close()
++		if r.StatusCode != http.StatusOK {
++			b, e := io.ReadAll(io.LimitReader(r.Body, 1<<20))
++			if e != nil {
++				return "", e
++			}
++			return "", volReplyError("typed parquet", r, b)
++		}
++		if r.Header.Get("Content-Type") != "application/vnd.apache.parquet" {
++			return "", fmt.Errorf("%w: server did not return Parquet", errRecords)
++		}
++		if _, e = io.Copy(w, r.Body); e != nil {
++			return "", e
++		}
++		if r.Trailer.Get("X-Zeros3-Scan-Complete") != "true" {
++			return "", fmt.Errorf("%w: incomplete Parquet scan (missing success trailer)", errRecords)
++		}
++		return r.Trailer.Get("X-Zeros3-Next"), nil
++	}
++	if _, e := os.Stat(filepath.Join(dir, "FORMAT.json")); e != nil {
++		return "", e
++	}
++	lock, e := acquireStoreLock(dir, false)
++	if e != nil {
++		return "", e
++	}
++	defer lock.release()
++	s, e := OpenStoreShared(dir)
++	if e != nil {
++		return "", e
++	}
++	defer func() { err = errors.Join(err, s.Close()) }()
++	st, e := s.typedParquetScan(ctx, q.Encode(), w)
++	return st.Next, e
++}
++
+ // typedPart answers "GET typed/field": bytes of one text or binary field.
+ func (s *Store) typedPart(rawQuery string) (b []byte, size int64, sum [32]byte, err error) {
+ 	v, id, gen := recordsQuery(rawQuery, "q")
+@@ -336032,6 +336175,8 @@
+   get ID KEY [-gen N] [-fields A,B] [-sizes]    the row of a key: a JSON array of its values, as [17] or ["a",3]
+   scan ID [-gen N] [-fields A,B] [-from KEY] [-to KEY] [-prefix KEY] [-reverse] [-limit N] [-sizes] [-after NEXT]   rows as JSON lines;
+                                     with -limit, what goes on after them is the last line of standard error
++  parquet ID [-gen N] [-fields A,B] [-from KEY] [-to KEY] [-prefix KEY] [-limit N] [-after NEXT] [-compression snappy|none|zstd]
++                                    one standard Parquet file; continuation on standard error
+   field ID KEY FIELD [-gen N] [-offset N] [-length N]   the bytes of a text or binary field
+   diff ID -gen N [-to N] [-to-id ID2] [-fields A,B] [-sizes]   rows that two generations hold differently, as JSON lines
+   check ID [-gen N]                 read and check every row of a generation
+@@ -336053,11 +336198,15 @@
+ 		usage()
+ 	}
+ 	cmd := args[0]
+-	n, known := map[string]int{"create": 1, "schema": 1, "evolve": 2, "load": 2, "batch": 2, "get": 2, "scan": 1, "field": 3, "diff": 1, "check": 1}[cmd]
++	n, known := map[string]int{"create": 1, "schema": 1, "evolve": 2, "load": 2, "batch": 2, "get": 2, "scan": 1, "parquet": 1, "field": 3, "diff": 1, "check": 1}[cmd]
+ 	if !known {
+ 		usage()
+ 	}
+ 	f := flag.NewFlagSet("typed "+cmd, flag.ExitOnError)
++	var compression *string
++	if cmd == "parquet" {
++		compression = f.String("compression", "snappy", "Parquet page compression: snappy, none, zstd")
++	}
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), typedUsage) }
+ 	dir := f.String("store", "./zeros3-data", "path to an offline store")
+ 	online := snapshotExportFlags(f)
+@@ -336094,6 +336243,19 @@
+ 		}
+ 		return json.RawMessage(s)
+ 	}
++	if cmd == "parquet" {
++		ask.From, ask.To, ask.Prefix = raw(*from), raw(*to), raw(*prefix)
++		b, e := json.Marshal(ask)
++		fail(e)
++		q.Set("q", string(b))
++		q.Set("compression", *compression)
++		next, e := typedParquetCLI(context.Background(), *dir, online, q, os.Stdout)
++		fail(e)
++		if next != "" {
++			fmt.Fprintln(os.Stderr, next)
++		}
++		return
++	}
+ 	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "create" || cmd == "evolve" || cmd == "load" || cmd == "batch", cmd == "create", fail)
+ 	json1 := func(op string, body []byte) json.RawMessage {
+ 		data, err := call(op, q, body)
