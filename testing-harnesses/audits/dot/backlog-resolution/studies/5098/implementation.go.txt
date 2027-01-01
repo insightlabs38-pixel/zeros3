@@ -1,0 +1,88 @@
+// typedCountMemo caches exact positive or zero row counts of immutable record
+// map nodes. The two bounded generations are a cache only; eviction causes
+// recomputation and never limits the size of a collection or a query.
+type typedCountMemo struct {
+	mu sync.RWMutex
+	cur,old map[volRef]int64
+}
+const typedCountMemoEntries = 32768
+func(m *typedCountMemo) get(ref volRef)(int64,bool){
+	m.mu.RLock();n,ok:=m.cur[ref];if !ok{n,ok=m.old[ref]};m.mu.RUnlock();return n,ok
+}
+func(m *typedCountMemo) put(ref volRef,n int64){
+	m.mu.Lock();defer m.mu.Unlock()
+	if _,ok:=m.cur[ref];ok{return}
+	if m.cur==nil||len(m.cur)>=typedCountMemoEntries{m.old,m.cur=m.cur,map[volRef]int64{}}
+	m.cur[ref]=n
+}
+
+// TypedRangeCount selects the same primary-key range and prefix as TypedScan,
+// but computes its complete cardinality, without reading or projecting rows.
+type TypedRangeCount struct { From,To,Prefix []TypedValue }
+type TypedCounted struct{
+	Rows int64
+	NodesRead int64 // logical map-node lookups, including cache
+	CountHits int64 // subtree counts reused by immutable node identity
+}
+
+func(t *TypedReader) countNode(ctx context.Context,ref volRef,st *TypedCounted)(int64,error){
+	if err:=ctx.Err();err!=nil{return 0,err}
+	if ref.n==0{return 0,nil}
+	if n,ok:=t.rd.s.vols.typedCounts.get(ref);ok{st.CountHits++;return n,nil}
+	node,err:=t.rd.s.mapNode(recMap,ref);if err!=nil{return 0,err};st.NodesRead++
+	var n int64
+	if ref.level==0{
+		lo,hi:=sort.SearchStrings(node.keys,typedPartRow),sort.SearchStrings(node.keys,"\x11")
+		n=int64(hi-lo)
+	}else{
+		for _,child:=range node.kids{
+			q,e:=t.countNode(ctx,child,st);if e!=nil{return 0,e}
+			if q>math.MaxInt64-n{return 0,fmt.Errorf("%w: row count overflow",errRecordsNode)}
+			n+=q
+		}
+	}
+	t.rd.s.vols.typedCounts.put(ref,n)
+	return n,nil
+}
+
+func(t *TypedReader) rankNode(ctx context.Context,ref volRef,bound string,st *TypedCounted)(int64,error){
+	if err:=ctx.Err();err!=nil{return 0,err}
+	if ref.n==0||bound<=typedPartRow{return 0,nil}
+	node,err:=t.rd.s.mapNode(recMap,ref);if err!=nil{return 0,err};st.NodesRead++
+	if ref.level==0{
+		a,z:=sort.SearchStrings(node.keys,typedPartRow),sort.SearchStrings(node.keys,min(bound,"\x11"))
+		return int64(max(0,z-a)),nil
+	}
+	var n int64
+	for i,key:=range node.keys{
+		if bound<=key{break}
+		var q int64
+		var e error
+		if i+1<len(node.keys)&&bound>=node.keys[i+1]{q,e=t.countNode(ctx,node.kids[i],st)}else{q,e=t.rankNode(ctx,node.kids[i],bound,st)}
+		if e!=nil{return 0,e}
+		if q>math.MaxInt64-n{return 0,fmt.Errorf("%w: row rank overflow",errRecordsNode)}
+		n+=q
+		if i+1==len(node.keys)||bound<node.keys[i+1]{break}
+	}
+	return n,nil
+}
+
+// CountRows returns exact cardinality for a typed key range. The full range
+// uses the root's native row count; partial ranges use rank differences and
+// immutable-node memoization, skipping schema and large-value map partitions.
+func(t *TypedReader) CountRows(ctx context.Context,q TypedRangeCount)(st TypedCounted,err error){
+	if err=ctx.Err();err!=nil{return st,err}
+	defer t.rd.s.beginRead()()
+	lo,hi,err:=t.bounds(&TypedScan{From:q.From,To:q.To,Prefix:q.Prefix})
+	if err!=nil||lo>=hi{return st,err}
+	rank:=func(b string)(int64,error){
+		if b<=typedPartRow{return 0,nil}
+		if b>="\x11"{return t.rd.root.Rows,nil}
+		return t.rankNode(ctx,t.rd.root.tree,b,&st)
+	}
+	a,err:=rank(lo);if err!=nil{return st,err}
+	z,err:=rank(hi);if err!=nil{return st,err}
+	if z<a||z>t.rd.root.Rows{return st,fmt.Errorf("%w: typed row rank disagrees with root",errRecordsNode)}
+	st.Rows=z-a;return st,nil
+}
+

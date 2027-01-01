@@ -1,0 +1,8 @@
+=== RUN   TestTypedOrderStatisticsReference5084
+    reference_test.go:259: phase=0 generation=20 exact_rows=37559 newly_built_nodes=3336 reused_subtrees=0 build_raw_node_bytes=12902936 build_ms=2.028 cache_entries=3336 cache_raw_estimate=126805 queries=75 rank_nodes=438 rank_raw_node_bytes=1825359 native_scan_row_bytes=55941755 scan_alloc=1404488 rank_alloc=2944 scan_ms=33.534 rank_ms=1.184 exact=true
+    reference_test.go:259: phase=1 generation=21 exact_rows=37559 newly_built_nodes=38 reused_subtrees=2119 build_raw_node_bytes=204031 build_ms=0.128 cache_entries=3374 cache_raw_estimate=128268 queries=75 rank_nodes=438 rank_raw_node_bytes=1825304 native_scan_row_bytes=55940871 scan_alloc=1404792 rank_alloc=2336 scan_ms=41.107 rank_ms=1.177 exact=true
+    reference_test.go:259: phase=2 generation=22 exact_rows=37563 newly_built_nodes=24 reused_subtrees=1153 build_raw_node_bytes=138242 build_ms=0.298 cache_entries=3398 cache_raw_estimate=129191 queries=75 rank_nodes=438 rank_raw_node_bytes=1813112 native_scan_row_bytes=55935145 scan_alloc=1404824 rank_alloc=2336 scan_ms=886.157 rank_ms=2.084 exact=true
+    reference_test.go:259: phase=3 generation=23 exact_rows=37563 newly_built_nodes=198 reused_subtrees=100 build_raw_node_bytes=844032 build_ms=0.498 cache_entries=3596 cache_raw_estimate=136720 queries=75 rank_nodes=438 rank_raw_node_bytes=1810537 native_scan_row_bytes=55947983 scan_alloc=1978232 rank_alloc=2336 scan_ms=60.685 rank_ms=1.275 exact=true
+--- PASS: TestTypedOrderStatisticsReference5084 (1.45s)
+PASS
+ok  	command-line-arguments	1.465s

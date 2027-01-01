@@ -1,0 +1,17 @@
+=== RUN   TestRecordLockLifecycle5091
+--- PASS: TestRecordLockLifecycle5091 (0.01s)
+=== RUN   TestRecordLockScale5091
+    regression_test.go:263: mode=hot rep=0 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=4.168876ms
+    regression_test.go:263: mode=hot rep=0 arm=1 operations=20000 idle_registry=0 alloc=2720832 elapsed=18.212582ms
+    regression_test.go:263: mode=hot rep=1 arm=1 operations=20000 idle_registry=0 alloc=2720832 elapsed=25.487889ms
+    regression_test.go:263: mode=hot rep=1 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=5.06528ms
+    regression_test.go:263: mode=hot rep=2 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=3.366462ms
+    regression_test.go:263: mode=hot rep=2 arm=1 operations=20000 idle_registry=0 alloc=2720528 elapsed=12.049605ms
+    regression_test.go:263: mode=transient rep=0 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=19.146748ms
+    regression_test.go:263: mode=transient rep=0 arm=1 operations=20000 idle_registry=0 alloc=2720656 elapsed=10.674176ms
+    regression_test.go:263: mode=transient rep=1 arm=1 operations=20000 idle_registry=0 alloc=2720656 elapsed=10.194329ms
+    regression_test.go:263: mode=transient rep=1 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=14.55554ms
+    regression_test.go:263: mode=transient rep=2 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=9.043147ms
+    regression_test.go:263: mode=transient rep=2 arm=1 operations=20000 idle_registry=0 alloc=2720960 elapsed=10.117511ms
+--- PASS: TestRecordLockScale5091 (0.45s)
+PASS

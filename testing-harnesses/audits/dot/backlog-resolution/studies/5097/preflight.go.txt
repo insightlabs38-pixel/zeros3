@@ -1,0 +1,184 @@
+package main
+import("encoding/binary";"encoding/json";"fmt";"io";"math";"os";"strconv";"strings")
+type TypedKind uint8
+const(TypedInt32 TypedKind=iota;TypedUint32;TypedInt64;TypedUint64;TypedTimestamp;TypedFloat32;TypedFloat64;TypedDecimal;TypedText;TypedBinary;TypedBool)
+type TypedState uint8
+const(TypedMissing TypedState=iota;TypedNull;TypedPresent)
+type TypedType struct{Kind TypedKind;Precision,Scale uint8}
+type TypedColumn struct{ID uint32;Name string;Type TypedType;Optional,Nullable bool;State,Validity,Offsets,Data []byte}
+type TypedColumnBatch struct{Rows int;Columns []TypedColumn}
+// typedArrowFB emits the small, forward-only subset of FlatBuffers needed for
+// Arrow V5 IPC schema and record-batch metadata. No external runtime or generic
+// decoder is used. Table offsets follow the official Arrow format schemas.
+type typedArrowFB struct{ b []byte }
+func (f *typedArrowFB) pad(a int){for len(f.b)%a!=0{f.b=append(f.b,0)}}
+func (f *typedArrowFB) u16(i int,v uint16){binary.LittleEndian.PutUint16(f.b[i:],v)}
+func (f *typedArrowFB) u32(i int,v uint32){binary.LittleEndian.PutUint32(f.b[i:],v)}
+func (f *typedArrowFB) u64(i int,v uint64){binary.LittleEndian.PutUint64(f.b[i:],v)}
+func (f *typedArrowFB) off(i,j int){f.u32(i,uint32(j-i))}
+func (f *typedArrowFB) table(width ...int)(int,[]int){
+	align,size:=4,4
+	slot:=make([]int,len(width))
+	for i,w:=range width{if w!=0{align=max(align,w);size=(size+w-1)&^(w-1);slot[i]=size;size+=w}}
+	size=(size+align-1)&^(align-1)
+	f.pad(2);vt:=len(f.b)
+	f.b=binary.LittleEndian.AppendUint16(f.b,uint16(4+2*len(width)))
+	f.b=binary.LittleEndian.AppendUint16(f.b,uint16(size))
+	for _,v:=range slot{f.b=binary.LittleEndian.AppendUint16(f.b,uint16(v))}
+	f.pad(align);at:=len(f.b);f.b=append(f.b,make([]byte,size)...);f.u32(at,uint32(at-vt))
+	for i,v:=range slot{if v!=0{slot[i]+=at}}
+	return at,slot
+}
+func(f *typedArrowFB) str(v string)int{
+	f.pad(4);at:=len(f.b);f.b=binary.LittleEndian.AppendUint32(f.b,uint32(len(v)));f.b=append(f.b,v...);f.b=append(f.b,0);return at
+}
+func(f *typedArrowFB) offsets(n int,build func(int)int)int{
+	f.pad(4);at:=len(f.b);f.b=binary.LittleEndian.AppendUint32(f.b,uint32(n));f.b=append(f.b,make([]byte,4*n)...)
+	for i:=0;i<n;i++{j:=build(i);f.off(at+4+4*i,j)}
+	return at
+}
+func(f *typedArrowFB) pairs(v [][2]int64)int{
+	f.pad(4);if (len(f.b)+4)%8!=0{f.b=append(f.b,0,0,0,0)}
+	at:=len(f.b);f.b=binary.LittleEndian.AppendUint32(f.b,uint32(len(v)))
+	for _,p:=range v{f.b=binary.LittleEndian.AppendUint64(f.b,uint64(p[0]));f.b=binary.LittleEndian.AppendUint64(f.b,uint64(p[1]))}
+	return at
+}
+func(f *typedArrowFB) metadata(v [][2]string)int{
+	return f.offsets(len(v),func(i int)int{
+		t,s:=f.table(4,4);a:=f.str(v[i][0]);f.off(s[0],a);b:=f.str(v[i][1]);f.off(s[1],b);return t
+	})
+}
+
+type typedArrowField struct{
+	ID uint32
+	Name,State string
+	Type TypedType
+	Nullable bool
+}
+
+func typedArrowFields(cols []TypedColumn)[]typedArrowField{
+	fields:=make([]typedArrowField,len(cols));used:=map[string]bool{}
+	for _,c:=range cols{used[c.Name]=true}
+	for i,c:=range cols{
+		n:="__zs_state_"+strconv.FormatUint(uint64(c.ID),10)
+		for used[n]{n+="_"};used[n]=true
+		fields[i]=typedArrowField{ID:c.ID,Name:c.Name,State:n,Type:c.Type,Nullable:c.Nullable||c.Optional}
+	}
+	return fields
+}
+
+// Arrow Type union: Int=2, FloatingPoint=3, Binary=4, Utf8=5, Bool=6,
+// Decimal=7, Timestamp=10. State companions are UInt8.
+func(f *typedArrowFB) field(x typedArrowField,state bool)int{
+	t,s:=f.table(4,1,1,4,0,4,4)
+	name:=x.Name
+	if state{name=x.State}else if x.Nullable{f.b[s[1]]=1}
+	n:=f.str(name);f.off(s[0],n)
+	var ty int
+	if state{
+		f.b[s[2]]=2;var a []int;ty,a=f.table(4,1);f.u32(a[0],8)
+	}else{
+		switch x.Type.Kind{
+		case TypedInt32,TypedUint32,TypedInt64,TypedUint64:
+			f.b[s[2]]=2;var a []int;ty,a=f.table(4,1)
+			width:=uint32(64);if x.Type.Kind==TypedInt32||x.Type.Kind==TypedUint32{width=32};f.u32(a[0],width)
+			if x.Type.Kind==TypedInt32||x.Type.Kind==TypedInt64{f.b[a[1]]=1}
+		case TypedFloat32,TypedFloat64:
+			f.b[s[2]]=3;var a []int;ty,a=f.table(2)
+			v:=uint16(2);if x.Type.Kind==TypedFloat32{v=1};f.u16(a[0],v)
+		case TypedBinary:f.b[s[2]]=4;ty,_=f.table()
+		case TypedText:f.b[s[2]]=5;ty,_=f.table()
+		case TypedBool:f.b[s[2]]=6;ty,_=f.table()
+		case TypedDecimal:
+			f.b[s[2]]=7;var a []int;ty,a=f.table(4,4,4);f.u32(a[0],uint32(x.Type.Precision));f.u32(a[1],uint32(x.Type.Scale));f.u32(a[2],128)
+		case TypedTimestamp:
+			f.b[s[2]]=10;var a []int;ty,a=f.table(2,4);f.u16(a[0],2);v:=f.str("UTC");f.off(a[1],v)
+		}
+	}
+	f.off(s[3],ty)
+	v:=f.offsets(0,nil);f.off(s[5],v)
+	var meta [][2]string
+	if !state{meta=[][2]string{{"zeros3.field_id",strconv.FormatUint(uint64(x.ID),10)},{"zeros3.state_column",x.State}}}
+	v=f.metadata(meta);f.off(s[6],v)
+	return t
+}
+func typedArrowMessage(kind byte,body int64,build func(*typedArrowFB)int)[]byte{
+	f:=&typedArrowFB{b:make([]byte,4)}
+	t,s:=f.table(2,1,4,8,0);f.off(0,t);f.u16(s[0],4);f.b[s[1]]=kind;f.u64(s[3],uint64(body))
+	v:=build(f);f.off(s[2],v);return f.b
+}
+func typedArrowSchema(fields []typedArrowField,meta [][2]string)[]byte{
+	return typedArrowMessage(1,0,func(f *typedArrowFB)int{
+		t,s:=f.table(2,4,4,0)
+		v:=f.offsets(2*len(fields),func(i int)int{return f.field(fields[i%len(fields)],i>=len(fields))})
+		f.off(s[1],v);v=f.metadata(meta);f.off(s[2],v);return t
+	})
+}
+
+func typedArrowWrite(w io.Writer,b []byte)error{
+	if len(b)==0{return nil}
+	n,err:=w.Write(b);if err==nil&&n!=len(b){err=io.ErrShortWrite};return err
+}
+func typedArrowWriteMetadata(w io.Writer,b []byte)error{
+	if int64(len(b))>math.MaxInt32-7{return fmt.Errorf("typed arrow: metadata size is not representable")}
+	n:=(len(b)+7)&^7
+	var header [8]byte;binary.LittleEndian.PutUint32(header[:],0xffffffff);binary.LittleEndian.PutUint32(header[4:],uint32(n))
+	var pad [8]byte
+	if e:=typedArrowWrite(w,header[:]);e!=nil{return e}
+	if e:=typedArrowWrite(w,b);e!=nil{return e}
+	return typedArrowWrite(w,pad[:n-len(b)])
+}
+func typedArrowRecordBatch(w io.Writer,b *TypedColumnBatch)error{
+	var nodes,buffers [][2]int64
+	var parts [][]byte
+	var body int64
+	add:=func(v []byte)error{
+		n:=int64(len(v));if n>math.MaxInt64-body-7{return fmt.Errorf("typed arrow: body size is not representable")}
+		buffers=append(buffers,[2]int64{body,n});parts=append(parts,v);body=(body+n+7)&^7;return nil
+	}
+	for _,c:=range b.Columns{
+		var nulls int64
+		for _,st:=range c.State{if TypedState(st)!=TypedPresent{nulls++}}
+		nodes=append(nodes,[2]int64{int64(b.Rows),nulls})
+		if err:=add(c.Validity);err!=nil{return err}
+		if c.Type.Kind==TypedText||c.Type.Kind==TypedBinary{if err:=add(c.Offsets);err!=nil{return err}}
+		if err:=add(c.Data);err!=nil{return err}
+	}
+	for _,c:=range b.Columns{
+		nodes=append(nodes,[2]int64{int64(b.Rows),0})
+		if err:=add(nil);err!=nil{return err}
+		if err:=add(c.State);err!=nil{return err}
+	}
+	msg:=typedArrowMessage(3,body,func(f *typedArrowFB)int{
+		t,s:=f.table(8,4,4,0,0);f.u64(s[0],uint64(b.Rows))
+		a:=f.pairs(nodes);f.off(s[1],a);a=f.pairs(buffers);f.off(s[2],a);return t
+	})
+	if err:=typedArrowWriteMetadata(w,msg);err!=nil{return err}
+	var pad [8]byte
+	for _,p:=range parts{
+		if err:=typedArrowWrite(w,p);err!=nil{return err}
+		if err:=typedArrowWrite(w,pad[:(-len(p))&7]);err!=nil{return err}
+	}
+	return nil
+}
+
+func typedArrowEOS(w io.Writer)error{return typedArrowWrite(w,[]byte{255,255,255,255,0,0,0,0})}
+
+
+func main(){
+ for _,label:=range []string{"sqlite","pypi"}{
+  in,e:=os.Open("/tmp/zs-typed5090/"+label+".column");if e!=nil{panic(e)}
+  out,e:=os.Create("/tmp/zs-arrow5097-preflight/"+label+".arrow");if e!=nil{panic(e)}
+  read:=func(n uint32)[]byte{b:=make([]byte,n);_,e:=io.ReadFull(in,b);if e!=nil{panic(e)};return b}
+  u32:=func()uint32{return binary.LittleEndian.Uint32(read(4))}
+  var fields []struct{ID uint32 `json:"id"`;Name,Type string;Precision,Scale uint8}
+  if e=json.Unmarshal(read(u32()),&fields);e!=nil{panic(e)}
+  cols:=make([]TypedColumn,len(fields))
+  kinds:=map[string]TypedKind{"int32":TypedInt32,"uint32":TypedUint32,"int64":TypedInt64,"uint64":TypedUint64,"timestamp":TypedTimestamp,"float32":TypedFloat32,"float64":TypedFloat64,"text":TypedText,"binary":TypedBinary,"bool":TypedBool}
+  for i,x:=range fields{k,ok:=kinds[x.Type];if strings.HasPrefix(x.Type,"decimal"){k=TypedDecimal;ok=true};if !ok{panic(x.Type)};cols[i]=TypedColumn{ID:x.ID,Name:x.Name,Type:TypedType{k,x.Precision,x.Scale},Nullable:true}}
+  if e=typedArrowWriteMetadata(out,typedArrowSchema(typedArrowFields(cols),[][2]string{{"zeros3.state_encoding","0 missing;1 null;2 present"}}));e!=nil{panic(e)}
+  rows,batches:=0,0
+  for n:=u32();n!=0;n=u32(){for i:=range cols{c:=&cols[i];c.State,c.Validity,c.Offsets,c.Data=read(u32()),read(u32()),read(u32()),read(u32())};if e=typedArrowRecordBatch(out,&TypedColumnBatch{Rows:int(n),Columns:cols});e!=nil{panic(e)};rows+=int(n);batches++}
+  if e=typedArrowEOS(out);e!=nil{panic(e)};in.Close();out.Close();fmt.Println(label,rows,batches)
+ }
+}
