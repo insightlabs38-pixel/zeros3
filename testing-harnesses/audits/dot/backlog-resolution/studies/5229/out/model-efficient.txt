@@ -1,0 +1,57 @@
+{
+  "actual_next_step_replays": 128,
+  "actual_producer": {
+    "1": {
+      "body_bytes": 115440,
+      "part_bytes": [
+        57720,
+        58064
+      ],
+      "sha": [
+        "3739de02307af91d3ea26e707b814d59154f58ff52502fcebe6322e461f3878c",
+        "303588c63f8fde1045394ae3cddab09ac128d5b4ad59c01427046e7ca2fc309e"
+      ],
+      "target": "02cc8f3a03188146424294f46bd80fbcb8f07c7158dcdb35cf0b8f69ff6d70f1"
+    },
+    "2": {
+      "body_bytes": 115440,
+      "part_bytes": [
+        57720,
+        58072
+      ],
+      "sha": [
+        "0460ffb2ed7122aef626949e5b177752aad9151a82b9ffe4caa13eadf6259fdb",
+        "315dfd1b60041d7f15bf335b5932c232b9a6b6cd663511fad6ef5b6ec167a24a"
+      ],
+      "target": "2772fbad37484f9ffe76e7a26d9c8eea750095f2ac671a89201252cd1573e343"
+    },
+    "3": {
+      "body_bytes": 115440,
+      "part_bytes": [
+        57720,
+        58073
+      ],
+      "sha": [
+        "0d8ace124ebbd6c242c8b8302ef835891edf612c16bb57dc83660261af12bccb",
+        "b16fb2b98d3f29ef2063a6c35f3661d09cb5eb2afa901e2606cc46c08f26184d"
+      ],
+      "target": "e4ff4c283bc066da327fc8d1842ad0ebb2fc204a686077d02b3ca460a4b98f1e"
+    }
+  },
+  "disk_bfs": {
+    "complete": true,
+    "edges": 71956,
+    "frontier_peak": 2218,
+    "states": 19070
+  },
+  "memory_bfs": {
+    "complete": true,
+    "edges": 86,
+    "frontier_peak": 8,
+    "states": 43
+  },
+  "numpy": "2.3.5",
+  "random_actions": 13770,
+  "recoverable_cuts": 13973,
+  "scope": "bounded abstract model, not native runtime/RDMA/formal theorem"
+}
