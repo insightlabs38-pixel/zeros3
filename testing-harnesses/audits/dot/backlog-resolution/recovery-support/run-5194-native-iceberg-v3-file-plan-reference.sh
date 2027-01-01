@@ -26,6 +26,7 @@ sha256sum -c studies/5072/out/inputs.sha256 >/dev/null
 python studies/5195/restore_fixture.py
 python studies/5196/restore_fixture.py
 python studies/5198/restore_fixture.py
+python studies/5200/restore_fixture.py
 sha256sum -c "$out/inputs.sha256"
 tool=/tmp/zs-go1275
 if [[ ! -x "$tool/go/bin/go" ]];then

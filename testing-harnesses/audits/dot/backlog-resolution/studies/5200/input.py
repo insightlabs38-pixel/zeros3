@@ -1,0 +1,5 @@
+from pathlib import Path
+import pyarrow as pa,pyarrow.parquet as pq,sys
+source=Path('fixtures/impala5072/iceberg_v3_row_lineage/data');names=['00000-0-153001a8-dc43-4e8b-ad61-b691a1754e16-0-00001.parquet','00000-1-e55b64a3-1aa3-4a3c-87a1-cd3d2988c499-0-00001.parquet','00000-2-d67e29ee-b654-4420-a7a5-9d7964ffd9c9-0-00001.parquet'];values=[pq.ParquetFile(source/n).read()['i'][0].as_py() for n in names];assert values==[1,2,3]
+root=Path(sys.argv[1]);root.mkdir(parents=True,exist_ok=True);schema=pa.schema([pa.field('i',pa.int32(),nullable=False,metadata={b'PARQUET:field_id':b'1'})]);pq.write_table(pa.Table.from_pydict({'i':values},schema=schema),root/'a.parquet');pq.write_table(pa.Table.from_pydict({'i':[values[2],values[0],values[1]]},schema=schema),root/'b.parquet')
+base='memory://warehouse/proof/dv_precedence/data/';ps=pa.schema([pa.field('file_path',pa.string(),nullable=False,metadata={b'PARQUET:field_id':b'2147483546'}),pa.field('pos',pa.int64(),nullable=False,metadata={b'PARQUET:field_id':b'2147483545'})]);pq.write_table(pa.Table.from_pylist([{'file_path':base+'a.parquet','pos':0},{'file_path':base+'b.parquet','pos':1}],schema=ps),root/'shared.parquet')

@@ -1,0 +1,76 @@
+=== RUN   TestCatalogueBlockGeometry5189
+    reference_test.go:338: name=sqlite-base target=65536 catalogue_members=119 old_catalogue_framed=2408080 new_catalogue_framed=2559352 old_metadata_framed=1898928 retained_metadata_framed=117832 directory_framed=71752 estimated_total_archive_reduction=1616952 original_archive=4400128
+    reference_test.go:350: name=sqlite-base target=65536 pattern=one leaves=1 stock_input=342679 derived_input=20528 calls=1 derived_wall=1.299364ms exact=true
+    reference_test.go:350: name=sqlite-base target=65536 pattern=cluster16 leaves=16 stock_input=344898 derived_input=20809 calls=1 derived_wall=4.959736ms exact=true
+    reference_test.go:350: name=sqlite-base target=65536 pattern=random16 leaves=16 stock_input=1549830 derived_input=330832 calls=16 derived_wall=11.57681ms exact=true
+    reference_test.go:350: name=sqlite-base target=65536 pattern=random64 leaves=64 stock_input=1894241 derived_input=1426852 calls=69 derived_wall=33.745798ms exact=true
+    reference_test.go:350: name=sqlite-base target=65536 pattern=all_ordered leaves=1476 stock_input=1894241 derived_input=2451650 calls=119 derived_wall=242.916603ms exact=true
+    reference_test.go:338: name=sqlite-base target=262144 catalogue_members=30 old_catalogue_framed=2408080 new_catalogue_framed=2442864 old_metadata_framed=1898928 retained_metadata_framed=117832 directory_framed=71752 estimated_total_archive_reduction=1733440 original_archive=4400128
+    reference_test.go:350: name=sqlite-base target=262144 pattern=one leaves=1 stock_input=342679 derived_input=81304 calls=1 derived_wall=4.525754ms exact=true
+    reference_test.go:350: name=sqlite-base target=262144 pattern=cluster16 leaves=16 stock_input=344898 derived_input=81675 calls=1 derived_wall=3.807841ms exact=true
+    reference_test.go:350: name=sqlite-base target=262144 pattern=random16 leaves=16 stock_input=1549830 derived_input=1306864 calls=16 derived_wall=40.548888ms exact=true
+    reference_test.go:350: name=sqlite-base target=262144 pattern=random64 leaves=64 stock_input=1894241 derived_input=4949601 calls=61 derived_wall=256.228171ms exact=true
+    reference_test.go:350: name=sqlite-base target=262144 pattern=all_ordered leaves=1476 stock_input=1894241 derived_input=2416918 calls=30 derived_wall=304.562482ms exact=true
+    reference_test.go:338: name=sqlite-base target=1048576 catalogue_members=8 old_catalogue_framed=2408080 new_catalogue_framed=2414656 old_metadata_framed=1898928 retained_metadata_framed=117832 directory_framed=71752 estimated_total_archive_reduction=1761648 original_archive=4400128
+    reference_test.go:350: name=sqlite-base target=1048576 pattern=one leaves=1 stock_input=342679 derived_input=325200 calls=1 derived_wall=11.713491ms exact=true
+    reference_test.go:350: name=sqlite-base target=1048576 pattern=cluster16 leaves=16 stock_input=344898 derived_input=325376 calls=1 derived_wall=9.752241ms exact=true
+    reference_test.go:350: name=sqlite-base target=1048576 pattern=random16 leaves=16 stock_input=1549830 derived_input=3256837 calls=10 derived_wall=92.132044ms exact=true
+    reference_test.go:350: name=sqlite-base target=1048576 pattern=random64 leaves=64 stock_input=1894241 derived_input=11655972 calls=37 derived_wall=2.681921708s exact=true
+    reference_test.go:350: name=sqlite-base target=1048576 pattern=all_ordered leaves=1476 stock_input=1894241 derived_input=2408321 calls=8 derived_wall=317.242626ms exact=true
+    reference_test.go:338: name=sqlite-base target=4194304 catalogue_members=2 old_catalogue_framed=2408080 new_catalogue_framed=2408080 old_metadata_framed=1898928 retained_metadata_framed=117832 directory_framed=71752 estimated_total_archive_reduction=1768224 original_archive=4400128
+    reference_test.go:350: name=sqlite-base target=4194304 pattern=one leaves=1 stock_input=342679 derived_input=1104418 calls=1 derived_wall=41.902288ms exact=true
+    reference_test.go:350: name=sqlite-base target=4194304 pattern=cluster16 leaves=16 stock_input=344898 derived_input=1301568 calls=1 derived_wall=44.95525ms exact=true
+    reference_test.go:350: name=sqlite-base target=4194304 pattern=random16 leaves=16 stock_input=1549830 derived_input=2405986 calls=2 derived_wall=67.646278ms exact=true
+    reference_test.go:350: name=sqlite-base target=4194304 pattern=random64 leaves=64 stock_input=1894241 derived_input=2405986 calls=2 derived_wall=83.91459ms exact=true
+    reference_test.go:350: name=sqlite-base target=4194304 pattern=all_ordered leaves=1476 stock_input=1894241 derived_input=2405986 calls=2 derived_wall=2.160854159s exact=true
+    reference_test.go:338: name=sqlite-settled target=65536 catalogue_members=120 old_catalogue_framed=2431632 new_catalogue_framed=2585536 old_metadata_framed=1918384 retained_metadata_framed=118856 directory_framed=72264 estimated_total_archive_reduction=1632752 original_archive=4443648
+    reference_test.go:350: name=sqlite-settled target=65536 pattern=one leaves=1 stock_input=345598 derived_input=20635 calls=1 derived_wall=457.338µs exact=true
+    reference_test.go:350: name=sqlite-settled target=65536 pattern=cluster16 leaves=16 stock_input=344631 derived_input=20529 calls=1 derived_wall=817.713µs exact=true
+    reference_test.go:350: name=sqlite-settled target=65536 pattern=random16 leaves=16 stock_input=1570176 derived_input=412644 calls=20 derived_wall=55.91671ms exact=true
+    reference_test.go:350: name=sqlite-settled target=65536 pattern=random64 leaves=64 stock_input=1913313 derived_input=1402477 calls=68 derived_wall=2.018011521s exact=true
+    reference_test.go:350: name=sqlite-settled target=65536 pattern=all_ordered leaves=1488 stock_input=1913313 derived_input=2476370 calls=120 derived_wall=422.413316ms exact=true
+    reference_test.go:338: name=sqlite-settled target=262144 catalogue_members=30 old_catalogue_framed=2431632 new_catalogue_framed=2466416 old_metadata_framed=1918384 retained_metadata_framed=118856 directory_framed=72264 estimated_total_archive_reduction=1751872 original_archive=4443648
+    reference_test.go:350: name=sqlite-settled target=262144 pattern=one leaves=1 stock_input=345598 derived_input=81648 calls=1 derived_wall=2.014318ms exact=true
+    reference_test.go:350: name=sqlite-settled target=262144 pattern=cluster16 leaves=16 stock_input=344631 derived_input=81154 calls=1 derived_wall=2.365599ms exact=true
+    reference_test.go:350: name=sqlite-settled target=262144 pattern=random16 leaves=16 stock_input=1570176 derived_input=1305296 calls=16 derived_wall=31.578313ms exact=true
+    reference_test.go:350: name=sqlite-settled target=262144 pattern=random64 leaves=64 stock_input=1913313 derived_input=4790188 calls=59 derived_wall=159.325533ms exact=true
+    reference_test.go:350: name=sqlite-settled target=262144 pattern=all_ordered leaves=1488 stock_input=1913313 derived_input=2441119 calls=30 derived_wall=252.533657ms exact=true
+    reference_test.go:338: name=sqlite-settled target=1048576 catalogue_members=8 old_catalogue_framed=2431632 new_catalogue_framed=2438720 old_metadata_framed=1918384 retained_metadata_framed=118856 directory_framed=72264 estimated_total_archive_reduction=1779568 original_archive=4443648
+    reference_test.go:350: name=sqlite-settled target=1048576 pattern=one leaves=1 stock_input=345598 derived_input=325942 calls=1 derived_wall=16.380439ms exact=true
+    reference_test.go:350: name=sqlite-settled target=1048576 pattern=cluster16 leaves=16 stock_input=344631 derived_input=325006 calls=1 derived_wall=8.420991ms exact=true
+    reference_test.go:350: name=sqlite-settled target=1048576 pattern=random16 leaves=16 stock_input=1570176 derived_input=2930498 calls=9 derived_wall=93.587227ms exact=true
+    reference_test.go:350: name=sqlite-settled target=1048576 pattern=random64 leaves=64 stock_input=1913313 derived_input=11680891 calls=38 derived_wall=1.519202095s exact=true
+    reference_test.go:350: name=sqlite-settled target=1048576 pattern=all_ordered leaves=1488 stock_input=1913313 derived_input=2432153 calls=8 derived_wall=305.224042ms exact=true
+    reference_test.go:338: name=sqlite-settled target=4194304 catalogue_members=2 old_catalogue_framed=2431632 new_catalogue_framed=2431632 old_metadata_framed=1918384 retained_metadata_framed=118856 directory_framed=72264 estimated_total_archive_reduction=1786656 original_archive=4443648
+    reference_test.go:350: name=sqlite-settled target=4194304 pattern=one leaves=1 stock_input=345598 derived_input=1301151 calls=1 derived_wall=30.196861ms exact=true
+    reference_test.go:350: name=sqlite-settled target=4194304 pattern=cluster16 leaves=16 stock_input=344631 derived_input=1301151 calls=1 derived_wall=27.447413ms exact=true
+    reference_test.go:350: name=sqlite-settled target=4194304 pattern=random16 leaves=16 stock_input=1570176 derived_input=2429820 calls=2 derived_wall=84.526658ms exact=true
+    reference_test.go:350: name=sqlite-settled target=4194304 pattern=random64 leaves=64 stock_input=1913313 derived_input=2429820 calls=2 derived_wall=94.1304ms exact=true
+    reference_test.go:350: name=sqlite-settled target=4194304 pattern=all_ordered leaves=1488 stock_input=1913313 derived_input=2429820 calls=2 derived_wall=295.824615ms exact=true
+    reference_test.go:338: name=typed-vector target=65536 catalogue_members=35 old_catalogue_framed=937544 new_catalogue_framed=996824 old_metadata_framed=614032 retained_metadata_framed=13384 directory_framed=16456 estimated_total_archive_reduction=538224 original_archive=1663488
+    reference_test.go:350: name=typed-vector target=65536 pattern=one leaves=1 stock_input=480905 derived_input=28159 calls=1 derived_wall=1.953787ms exact=true
+    reference_test.go:350: name=typed-vector target=65536 pattern=cluster16 leaves=16 stock_input=480905 derived_input=57397 calls=2 derived_wall=7.557245ms exact=true
+    reference_test.go:350: name=typed-vector target=65536 pattern=random16 leaves=16 stock_input=612385 derived_input=473658 calls=17 derived_wall=17.149328ms exact=true
+    reference_test.go:350: name=typed-vector target=65536 pattern=random64 leaves=64 stock_input=612385 derived_input=1742243 calls=63 derived_wall=68.781632ms exact=true
+    reference_test.go:350: name=typed-vector target=65536 pattern=all_ordered leaves=325 stock_input=612385 derived_input=966999 calls=35 derived_wall=128.572936ms exact=true
+    reference_test.go:338: name=typed-vector target=262144 catalogue_members=9 old_catalogue_framed=937544 new_catalogue_framed=951944 old_metadata_framed=614032 retained_metadata_framed=13384 directory_framed=16456 estimated_total_archive_reduction=583104 original_archive=1663488
+    reference_test.go:350: name=typed-vector target=262144 pattern=one leaves=1 stock_input=480905 derived_input=109061 calls=1 derived_wall=8.706059ms exact=true
+    reference_test.go:350: name=typed-vector target=262144 pattern=cluster16 leaves=16 stock_input=480905 derived_input=112211 calls=1 derived_wall=4.33618ms exact=true
+    reference_test.go:350: name=typed-vector target=262144 pattern=random16 leaves=16 stock_input=612385 derived_input=1089355 calls=10 derived_wall=43.620917ms exact=true
+    reference_test.go:350: name=typed-vector target=262144 pattern=random64 leaves=64 stock_input=612385 derived_input=4615769 calls=43 derived_wall=108.730935ms exact=true
+    reference_test.go:350: name=typed-vector target=262144 pattern=all_ordered leaves=325 stock_input=612385 derived_input=943949 calls=9 derived_wall=47.783059ms exact=true
+    reference_test.go:338: name=typed-vector target=1048576 catalogue_members=3 old_catalogue_framed=937544 new_catalogue_framed=940760 old_metadata_framed=614032 retained_metadata_framed=13384 directory_framed=16456 estimated_total_archive_reduction=594288 original_archive=1663488
+    reference_test.go:350: name=typed-vector target=1048576 pattern=one leaves=1 stock_input=480905 derived_input=434047 calls=1 derived_wall=9.350204ms exact=true
+    reference_test.go:350: name=typed-vector target=1048576 pattern=cluster16 leaves=16 stock_input=480905 derived_input=434047 calls=1 derived_wall=13.992276ms exact=true
+    reference_test.go:350: name=typed-vector target=1048576 pattern=random16 leaves=16 stock_input=612385 derived_input=866366 calls=2 derived_wall=16.967648ms exact=true
+    reference_test.go:350: name=typed-vector target=1048576 pattern=random64 leaves=64 stock_input=612385 derived_input=938373 calls=3 derived_wall=36.11597ms exact=true
+    reference_test.go:350: name=typed-vector target=1048576 pattern=all_ordered leaves=325 stock_input=612385 derived_input=938373 calls=3 derived_wall=56.103204ms exact=true
+    reference_test.go:338: name=typed-vector target=4194304 catalogue_members=1 old_catalogue_framed=937544 new_catalogue_framed=937544 old_metadata_framed=614032 retained_metadata_framed=13384 directory_framed=16456 estimated_total_archive_reduction=597504 original_archive=1663488
+    reference_test.go:350: name=typed-vector target=4194304 pattern=one leaves=1 stock_input=480905 derived_input=936582 calls=1 derived_wall=21.432599ms exact=true
+    reference_test.go:350: name=typed-vector target=4194304 pattern=cluster16 leaves=16 stock_input=480905 derived_input=936582 calls=1 derived_wall=19.434534ms exact=true
+    reference_test.go:350: name=typed-vector target=4194304 pattern=random16 leaves=16 stock_input=612385 derived_input=936582 calls=1 derived_wall=24.872949ms exact=true
+    reference_test.go:350: name=typed-vector target=4194304 pattern=random64 leaves=64 stock_input=612385 derived_input=936582 calls=1 derived_wall=47.303634ms exact=true
+    reference_test.go:350: name=typed-vector target=4194304 pattern=all_ordered leaves=325 stock_input=612385 derived_input=936582 calls=1 derived_wall=52.922832ms exact=true
+--- PASS: TestCatalogueBlockGeometry5189 (24.12s)
+PASS
+ok  	command-line-arguments	25.737s
