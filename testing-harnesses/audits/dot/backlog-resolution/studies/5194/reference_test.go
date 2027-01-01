@@ -56,6 +56,7 @@ type plan5194 struct {
 func TestNativeIcebergV3FilePlan5194(t *testing.T) {
 	checkFilePlans5194(t, "fixtures/impala5072", "studies/5194/out/oracle.jsonl", 17, 35, 35, 2, [3]int{0, 37, 6})
 	checkFilePlans5194(t, "fixtures/iceberg5195", "studies/5195/out/plan-oracle.jsonl", 12, 18, 26, 0, [3]int{14, 12, 2})
+	checkFilePlans5194(t, "fixtures/iceberg5196", "studies/5196/out/plan-oracle.jsonl", 4, 9, 9, 0, [3]int{0, 9, 0})
 }
 func checkFilePlans5194(t *testing.T, fixture, oracle string, wantCount, wantMan, wantData, wantDV int, wantStatuses [3]int) {
 	root := os.Getenv("ZS_ROOT5194")
@@ -76,7 +77,7 @@ func checkFilePlans5194(t *testing.T, fixture, oracle string, wantCount, wantMan
 		count++
 		caseRoot := filepath.Join(root, fixture, want.Case)
 		var latest string
-		if fixture == "fixtures/iceberg5195" {
+		if fixture == "fixtures/iceberg5195" || fixture == "fixtures/iceberg5196" {
 			pointer, e := os.ReadFile(filepath.Join(caseRoot, "metadata/current.txt"))
 			if e != nil {
 				t.Fatal(e)

@@ -4,7 +4,7 @@ import pyarrow.parquet as pq
 import json,urllib.parse,hashlib,sys
 root=Path(sys.argv[1]);source=Path('fixtures/impala5072/iceberg_v3_row_lineage/data')
 java={}
-for line in Path('studies/5195/out/java-scan.tsv').read_text().splitlines():
+for line in Path(sys.argv[2] if len(sys.argv)>2 else 'studies/5195/out/java-scan.tsv').read_text().splitlines():
  case,sid,seq,files=line.split('\t');java[(case,int(sid))]=(int(seq),dict((n,(None if f=='null' else int(f),int(ds),int(fs))) for n,f,ds,fs in (x.rsplit(':',3) for x in files.split(','))))
 def av(p):
  with p.open('rb') as f:return list(reader(f))
