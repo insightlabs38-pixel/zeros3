@@ -1,0 +1,11 @@
+# DF255 final gates on the combined tree of DF252-DF255 (zeros3.go blob 462a6a2a; 4 vCPU, 15 GiB, Go 1.27.5). VALIDATE_LOG_DIR=/tmp/v255
+1. fast, candidate 1e221a2f: PASS rc=0, 343 s, first run. 3448 selected of 4106, all fresh: 3156 pass, 292 skip, 0 unexpected skips, 0 failing; 309 without a recorded cost (9.0%).
+   bin bf60e8d7bbb6 run 20270101T183340Z-787fe8f37e64.
+2. authority, same candidate and binary: **FAIL** rc=1, 1459 s.
+   Retired lane: 3981 selected, all fresh: 3698 pass, 282 skip, **1 fail**. run 20270101T183913Z-414303540d5b.
+     TestDF228Partition: every assertion passed, then "TempDir RemoveAll cleanup: ... directory not empty".
+   Native lane: 125 selected, 49 fresh, 76 reused from fast: 114 pass, 11 skip, 0 failing. run 20270101T190214Z-252175b03c76.
+   Cause: a client of section DF228 returns with the answers of a majority; in the test's network the message to the third member could still write that member's file after the test had ended.
+   It was there before this group: test file and decision code are those of the pin. With that message delayed by 10 ms the pin 7498f738 fails in the same way in each of 4 processes.
+   Repair: 15 lines in the network of zeros3_df228_test.go: a test that ends waits for messages that are being answered, and later ones are lost. No assertion, no engine code changed.
+   With the same delay: 48 of 48 pass. TestDF228* then: normal twice, retire-all, race: PASS. gofmt, go vet: clean.

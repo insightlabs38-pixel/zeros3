@@ -27,6 +27,8 @@ type df228Net struct {
 	mu     sync.Mutex
 	rng    *rand.Rand
 	down   []bool
+	over   sync.RWMutex // held by a message while a member answers it
+	ended  bool         // the test is over: messages are lost
 	// chances, in thousandths
 	lose, loseReply, twice int
 	delay                  time.Duration
@@ -41,6 +43,13 @@ func df228Cluster(t *testing.T, n int, seed uint64) *df228Net {
 		x.dirs = append(x.dirs, dir)
 		x.stores = append(x.stores, df163Open(t, dir))
 	}
+	// A client goes on with the answers of a majority: the message to the last member may still be on its way when a test ends, and write into a
+	// directory that is being removed. Runs before the stores are closed.
+	t.Cleanup(func() {
+		x.over.Lock()
+		x.ended = true
+		x.over.Unlock()
+	})
 	return x
 }
 
@@ -92,10 +101,16 @@ func (x *df228Net) client(cfg DecisionConfig) *DecisionClient {
 		if err := volJSON(b, &in); err != nil {
 			return DecisionReply{}, err
 		}
+		x.over.RLock()
+		if x.ended {
+			x.over.RUnlock()
+			return DecisionReply{}, errDF228Lost
+		}
 		res, err := s.DecisionAnswer(in)
 		if x.roll(func() int { return x.twice }) { // a retry that got through as well
 			res, err = s.DecisionAnswer(in)
 		}
+		x.over.RUnlock()
 		x.wait()
 		if err != nil {
 			return DecisionReply{}, err
