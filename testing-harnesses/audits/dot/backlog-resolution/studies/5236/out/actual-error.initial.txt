@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 134, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 130, in main
+    rows=d.snapshot(g);store=ts.KvStore.open({'driver':'ocdbt','base':b,'version':g}).result();keys=sorted(store.list().result());req(keys==[k for k,v in rows],('external keys',mode,g));h=hashlib.sha256()
+         ^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 123, in snapshot
+    out,tree,ind=self.btree(r,h);req(len(out)==n and tree==t and ind==ib,'root statistics');req(all(a[0]<b[0] for a,b in zip(out,out[1:])),'global order');return out
+                 ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 104, in btree
+    c=self.meta(r,0x0cdb20de);height=c.byte();req(height==h,'B+tree height');files=self.table(c,r.base);n=c.count();keys,common=self.keys(c,n,h>0)
+      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 70, in meta
+    b=self.get(r);self.frames[(r.path,r.offset,r.length)]=(magic,sha(b))
+      ^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 47, in get
+    q=self.path(r.path);req(0<=r.offset<=r.offset+r.length<=q.stat().st_size and r.length<=MAX,'physical extent')
+      ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 43, in path
+    req(p and b'\\' not in p and b'\0' not in p,'local path')
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5236/read.py", line 6, in req
+    if not x:raise ValueError(msg)
+             ^^^^^^^^^^^^^^^^^^^^^
+ValueError: local path
