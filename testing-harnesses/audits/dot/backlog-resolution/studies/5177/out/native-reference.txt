@@ -1,0 +1,11 @@
+=== RUN   TestOfflineAuthorityLeaseRehydrate5177
+    reference_test.go:90: native migration objects=3 admitted=1 pinned=0 keptCDC=2 added=2555
+    reference_test.go:263: version=0 authoritative=true records=1 chunks=7 native_wire=1049157 exact=true ranges=3
+    reference_test.go:263: version=1 authoritative=true records=1 chunks=7 native_wire=1049157 exact=true ranges=3
+    reference_test.go:263: version=2 authoritative=true records=2 chunks=8 native_wire=1051357 exact=true ranges=3
+    reference_test.go:279: version=3 authoritative=false chunks=2 exact=true
+    reference_test.go:263: version=4 authoritative=true records=2 chunks=8 native_wire=1051357 exact=true ranges=3
+    reference_test.go:286: source_closed=true exact_independent_targets=5 union_chunks=10 union_chunk_bytes=1391096 union_authority_records=2 union_metadata_bytes=542
+--- PASS: TestOfflineAuthorityLeaseRehydrate5177 (0.52s)
+PASS
+ok  	command-line-arguments	0.540s
