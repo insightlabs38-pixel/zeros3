@@ -2,6 +2,7 @@
 set -euo pipefail
 r=$(realpath "$(dirname "$0")/..");cd "$r"
 out=studies/5259/out
+if [[ -f "$out/withdrawn.txt" ]];then cat "$out/withdrawn.txt";exit 0;fi
 export GOCACHE=/tmp/zs-dec31-gocache TMPDIR=/tmp/zs-native-stage-dec31 GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS=2 GOGC=35 ZS_ROOT_N5_5259="$r" ZS_N5_TS_5259=/tmp/zs-native-n5-5259-ts ZS_N5_JAVA_5259=/tmp/zs-native-n5-5259-java ZS_N5_TYPES_5259=/tmp/zs-native-n5-5259-types
 mkdir -p "$GOCACHE" "$TMPDIR" "$out"
 exec 9>/tmp/native-stage-0329.lock;flock 9
