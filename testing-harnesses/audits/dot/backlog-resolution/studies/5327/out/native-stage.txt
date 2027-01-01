@@ -1,0 +1,18 @@
+=== RUN   TestNativeCellPhysical5327
+    reference_test.go:152: input root 202c9c5612bb8fa5f6c7b3c2ff8e7733b7e1a2cda02ab5260b33878c5b654f0a blocks 96 encoded payload 1311382 build+verify 127.70105ms
+    reference_test.go:222: input probes 4 batch 1 blocks 6712 logical encoded block bytes 102998139
+    reference_test.go:222: input probes 4 batch 4 blocks 2332 logical encoded block bytes 32294686
+    reference_test.go:222: input probes 4 batch 16 blocks 670 logical encoded block bytes 9162878
+    reference_test.go:222: input probes 16 batch 1 blocks 9206 logical encoded block bytes 128274021
+    reference_test.go:222: input probes 16 batch 4 blocks 2399 logical encoded block bytes 32780081
+    reference_test.go:222: input probes 16 batch 16 blocks 672 logical encoded block bytes 9179674
+    reference_test.go:152: cell root 89062c078c596f6d4c41bb7373be4e71379c72f845fd62777ce33d04bfb107e7 blocks 96 encoded payload 1311382 build+verify 148.547386ms
+    reference_test.go:222: cell probes 4 batch 1 blocks 579 logical encoded block bytes 10047707
+    reference_test.go:222: cell probes 4 batch 4 blocks 495 logical encoded block bytes 8270122
+    reference_test.go:222: cell probes 4 batch 16 blocks 352 logical encoded block bytes 5574944
+    reference_test.go:222: cell probes 16 batch 1 blocks 2033 logical encoded block bytes 34694406
+    reference_test.go:222: cell probes 16 batch 4 blocks 1336 logical encoded block bytes 21194804
+    reference_test.go:222: cell probes 16 batch 16 blocks 581 logical encoded block bytes 8350322
+--- PASS: TestNativeCellPhysical5327 (2.24s)
+PASS
+ok  	command-line-arguments	2.259s
