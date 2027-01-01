@@ -24,8 +24,48 @@ type df247Ref struct {
 	rows map[string]df247Row
 }
 
-var df247Fields = []tqField{{Name: "id", Type: "text", Key: 1}, {Name: "qty", Type: "int64"}, {Name: "price", Type: "decimal(12,2)"},
-	{Name: "ratio", Type: "float64"}, {Name: "city", Type: "text"}, {Name: "blob", Type: "binary"}, {Name: "open", Type: "bool"}, {Name: "big", Type: "uint64"}}
+var df247Fields = []tqField{{Name: "id", Type: TypedType{Kind: TypedText}, Key: 1}, {Name: "qty", Type: TypedType{Kind: TypedInt64}},
+	{Name: "price", Type: TypedType{TypedDecimal, 12, 2}}, {Name: "ratio", Type: TypedType{Kind: TypedFloat64}}, {Name: "city", Type: TypedType{Kind: TypedText}},
+	{Name: "blob", Type: TypedType{Kind: TypedBinary}}, {Name: "open", Type: TypedType{Kind: TypedBool}}, {Name: "big", Type: TypedType{Kind: TypedUint64}}}
+
+// df247Typed is a typed collection with the same rows as an opaque one.
+func df247Typed(t *testing.T, s *Store, ref *df247Ref) *RecordsRoot {
+	t.Helper()
+	x := &TypedSchema{}
+	text := `{"key":["id"],"fields":[`
+	for i, f := range df247Fields {
+		if i > 0 {
+			text += ","
+		}
+		text += fmt.Sprintf(`{"name":%q,"type":%q,"nullable":%t,"optional":%t}`, f.Name, f.Type, i > 0, i > 0)
+	}
+	mustOK(t, x.UnmarshalJSON([]byte(text+"]}")))
+	root, err := s.TypedCreate(x, "")
+	mustOK(t, err)
+	b := &TypedBatch{}
+	for _, k := range ref.keys {
+		b.Raw = append(b.Raw, df247Put1(ref.rows[k]))
+	}
+	res, err := s.TypedCommit(root.ID, b)
+	mustOK(t, err)
+	return res.Root
+}
+
+func df247Put1(row df247Row) json.RawMessage {
+	j := row.json()
+	sep := ","
+	if len(j) == 2 {
+		sep = ""
+	}
+	return json.RawMessage(`{"op":"put","row":{"id":` + string(df247JSON("id", row["id"])) + sep + string(j[1:]) + `}`)
+}
+
+func df247Index(t *testing.T, s *Store, source string, unique bool, fields ...IndexField) *IndexResult {
+	t.Helper()
+	x, err := s.IndexCreate(IndexDef{Source: source, Fields: fields, Unique: unique}, IndexRefreshOptions{})
+	mustOK(t, err)
+	return x
+}
 
 // df247Cmp compares reference values: *big.Rat, float64, string, bool.
 func df247Cmp(a, b any) int {
@@ -303,10 +343,21 @@ func TestDF247QueryModel(t *testing.T) {
 		res, err := s.RecordsCommit(root.ID, b)
 		mustOK(t, err)
 		at := RecordsAt{ID: root.ID, Generation: res.Root.Gen, Commitment: fmt.Sprintf("%x", res.Root.commit)}
+		// The same rows with a schema, and indexes of both: whatever way a query takes, the answer is one.
+		tr := df247Typed(t, s, ref)
+		tat := RecordsAt{ID: tr.ID, Generation: tr.Gen, Commitment: fmt.Sprintf("%x", tr.commit)}
+		var old []string
+		for _, l := range [][]IndexField{{{Path: "qty"}}, {{Path: "city"}, {Path: "price", Desc: true}}, {{Path: "ratio", Desc: true}}, {{Path: "open"}, {Path: "big"}, {Path: "city", Desc: true}}} {
+			old = append(old, df247Index(t, s, tr.ID, false, l...).ID)
+		}
+		jx := df247Index(t, s, root.ID, false, IndexField{Path: "city", Type: "text"}, IndexField{Path: "qty", Type: "int", Desc: true})
 		_, err = s.RecordsCommit(root.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "k000", Value: []byte("no JSON")}}}) // the queries do not see it
 		mustOK(t, err)
-		for range 40 {
+		for n := range 60 {
 			q := RecordsQuery{Version: 1, From: at, Fields: df247Fields}
+			if n%3 > 0 {
+				q.From, q.Fields = tat, nil
+			}
 			e, truth := df247Expr(r, 3)
 			if r.IntN(10) > 0 {
 				q.Where = &e
@@ -330,12 +381,35 @@ func TestDF247QueryModel(t *testing.T) {
 				fields = append(fields, df247Fields[f].Name)
 			}
 			q.Select = fields
+			if n%3 == 2 || n%6 == 0 { // and by an index that it would not choose, if that can answer
+				if q.Index = jx.ID; n%3 == 2 {
+					q.Index = old[r.IntN(len(old))]
+				}
+				if p, err := s.RecordsQuery(t.Context(), func() *RecordsQuery { x := q; x.Explain = true; return &x }(), nil); errors.Is(err, errQuery) {
+					q.Index = "none"
+				} else if err != nil || p.Stats.Path != "index" && p.Stats.Path != "none" {
+					t.Fatalf("%s: %+v %v", text, p, err)
+				}
+			}
+			if n%12 == 0 { // in the order of the index on records: cities are few, so its pages end between records of one city
+				q.Order = []QueryOrder{{"city", false}, {"qty", true}}
+				slices.Sort(want)
+				want = ref.order(want, q.Order)
+				text, _ = json.Marshal(q)
+			}
 			q.Limit = []int{0, 1, 7, 64, 1000}[r.IntN(5)]
 			var got []string
 			for page := 0; ; page++ {
 				stop := 1 + r.IntN(1+count)
 				res, err := s.RecordsQuery(t.Context(), &q, func(x *QueryResult, row *QueryRow) (bool, error) {
-					got = append(got, row.key)
+					key := row.key
+					if q.Fields == nil { // the key of a typed row is its tuple
+						v, _, ok := typedReadOrder([]byte(key[1:]), df247Fields[0].Type)
+						if key = string(v.B); !ok {
+							return true, errors.New("no tuple")
+						}
+					}
+					got = append(got, key)
 					var m map[string]json.RawMessage
 					line := x.AppendRow(nil, row)
 					if err := json.Unmarshal(line, &m); err != nil {
@@ -343,23 +417,23 @@ func TestDF247QueryModel(t *testing.T) {
 					}
 					n := 0
 					for _, f := range fields {
-						v, ok := ref.rows[row.key][f]
+						v, ok := ref.rows[key][f]
 						if !ok {
 							continue
 						}
 						n++
 						f := df247Fields[slices.IndexFunc(df247Fields, func(x tqField) bool { return x.Name == f })]
-						mustOK(t, f.parse())
+						f.seal()
 						a, err := f.value(m[f.Name])
 						mustOK(t, err)
 						w, err := f.value(df247JSON(f.Name, v))
 						mustOK(t, err)
-						if a.state != w.state || tqCompare(f.class, &a, &w) != 0 {
-							return true, fmt.Errorf("row %s field %s: %s, want %v", row.key, f.Name, m[f.Name], v)
+						if a.State != w.State || tqCompare(f.class, &a, &w) != 0 {
+							return true, fmt.Errorf("row %s field %s: %s, want %v", key, f.Name, m[f.Name], v)
 						}
 					}
 					if n != len(m) {
-						return true, fmt.Errorf("row %s has other fields than %v: %s", row.key, fields, line)
+						return true, fmt.Errorf("row %s has other fields than %v: %s", key, fields, line)
 					}
 					stop--
 					return stop == 0, nil
@@ -368,6 +442,9 @@ func TestDF247QueryModel(t *testing.T) {
 					t.Fatalf("seed %d: %s: %v", seed, text, err)
 				}
 				paths[res.Stats.Path]++
+				if res.Stats.Path == "index" && !res.Stats.Sorted {
+					paths["in order"]++
+				}
 				if q.After = res.Next; q.After == "" {
 					break
 				}
@@ -387,7 +464,7 @@ func TestDF247QueryModel(t *testing.T) {
 				}
 			}
 			for _, desc := range []bool{false, true} {
-				x := RecordsQuery{Version: 1, From: at, Fields: df247Fields, Order: []QueryOrder{{"id", desc}}, Where: &QueryExpr{And: []QueryExpr{
+				x := RecordsQuery{Version: 1, From: q.From, Fields: q.Fields, Index: "none", Order: []QueryOrder{{"id", desc}}, Where: &QueryExpr{And: []QueryExpr{
 					{Field: "id", Op: "gt", Value: df247JSON("id", lo)}, {Field: "id", Op: "le", Value: df247JSON("id", hi)}}}}
 				n := 0
 				res, err := s.RecordsQuery(t.Context(), &x, func(*QueryResult, *QueryRow) (bool, error) { n++; return false, nil })
@@ -395,7 +472,7 @@ func TestDF247QueryModel(t *testing.T) {
 					t.Fatalf("keys in (%q, %q]: %d of %d, %+v %v", lo, hi, n, in, res.Stats, err)
 				}
 			}
-			a := RecordsQuery{Version: 1, From: at, Fields: df247Fields, Where: q.Where, Aggregate: []QueryAggregate{{Op: "count"}, {"count", "qty"}, {"sum", "qty"}, {"sum", "price"},
+			a := RecordsQuery{Version: 1, From: q.From, Fields: q.Fields, Where: q.Where, Aggregate: []QueryAggregate{{Op: "count"}, {"count", "qty"}, {"sum", "qty"}, {"sum", "price"},
 				{"min", "city"}, {"max", "price"}, {"sum", "big"}, {"max", "ratio"}}}
 			ares, err := s.RecordsQuery(t.Context(), &a, nil)
 			if err != nil {
@@ -441,7 +518,7 @@ func TestDF247QueryModel(t *testing.T) {
 			}
 		}
 	}
-	for _, p := range []string{"keys", "all", "none"} {
+	for _, p := range []string{"keys", "all", "none", "index", "in order"} {
 		if paths[p] == 0 {
 			t.Fatalf("no query read %s: %v", p, paths)
 		}
@@ -541,5 +618,35 @@ func TestDF247QueryRefused(t *testing.T) {
 	call(`{"aggregate":[{"op":"count"}]}`, 200, `"aggregates":[3001]`)
 	if _, err := s.RecordsQuery(t.Context(), &RecordsQuery{Version: 1, From: RecordsAt{ID: root.ID, Generation: 2, Commitment: strings.Repeat("0", 64)}, Fields: df247Fields}, nil); !errors.Is(err, errRecordsConflict) {
 		t.Fatalf("another commitment: %v", err)
+	}
+}
+
+// A page by an index ends between records of equal values, one key of which begins the next: nothing is left out or given twice.
+func TestDF247IndexPages(t *testing.T) {
+	s := newTestStore(t)
+	root, err := s.RecordsCreate("")
+	mustOK(t, err)
+	b := &RecordBatch{}
+	want := []string{"a", "a\x00", "a0", "a00", "aa", "b"}
+	for _, k := range want {
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: []byte(`{"city":"x"}`)})
+	}
+	_, err = s.RecordsCommit(root.ID, b)
+	mustOK(t, err)
+	ix := df247Index(t, s, root.ID, false, IndexField{Path: "city", Type: "text"})
+	for _, order := range [][]QueryOrder{nil, {{"city", false}}} {
+		q := RecordsQuery{Version: 1, From: RecordsAt{ID: root.ID}, Fields: []tqField{{Name: "city", Type: TypedType{Kind: TypedText}}}, Index: ix.ID, Limit: 1, Order: order,
+			Where: &QueryExpr{Field: "city", Op: "ge", Value: json.RawMessage(`"x"`)}}
+		var got []string
+		for {
+			res, err := s.RecordsQuery(t.Context(), &q, func(_ *QueryResult, r *QueryRow) (bool, error) { got = append(got, r.key); return false, nil })
+			mustOK(t, err)
+			if q.After = res.Next; q.After == "" {
+				break
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("order %v: %q", order, got)
+		}
 	}
 }

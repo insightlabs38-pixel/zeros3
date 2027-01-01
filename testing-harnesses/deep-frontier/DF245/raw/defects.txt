@@ -1,0 +1,16 @@
+passes no defect (TestDF245(IndexModel|IndexUnique|IndexRefusals|Diff|IndexServer|IndexResume|IndexValues)): 
+caught an older run hides a newer one (TestDF245IndexModel): zeros3_df245_test.go:454: index: corrupt: run 2 has more rows than its state says
+caught postings that went are given (TestDF245IndexModel): zeros3_df245_test.go:461: generation 3: the index holds 505 records in its order, the model 504 in another
+caught the difference skips leaves with the same first key (TestDF245Diff): zeros3_df245_test.go:879: generations 1 and 3 from "": 0 rows, want 2
+caught a build goes on a little too late (TestDF245IndexResume|TestDF245IndexModel): zeros3_df245_test.go:461: generation 8: the index holds 679 records in its order, the model 680 in another
+caught a partial index answers (TestDF245IndexResume): zeros3_df245_test.go:549: a partial index answered: <nil>
+caught unique looks at the batch only (TestDF245IndexUnique): zeros3_df245_test.go:633: another record's value: <nil>, generation 2 to 3
+caught an exclusive bound is inclusive (TestDF245IndexModel): zeros3_df245_test.go:461: generation 2, query {Eq:[] From:0x3255e5cccbb8 To:<nil> Prefix:<nil> Reverse:false Limit:20 After: Values:true Plan:index Fallback:false} by ind
+caught a token is good for any source (TestDF245IndexRefusals): zeros3_df245_test.go:757: a token of the generation before: <nil>, want index: the token is of another query, definition or source generation
+caught an index reads another owner's source (TestDF245IndexServer): zeros3_df245_test.go:1045: an index that names another owner's collection: not refused
+caught a fold forgets deletions (TestDF245IndexModel): zeros3_df245_test.go:461: generation 4: the index holds 509 records in its order, the model 508 in another
+caught records are not checked against postings (TestDF245IndexRefusals): zeros3_df245_test.go:793: records by a moved posting: <nil>, want index: corrupt
+caught a batch is not tied to the head it was checked on (TestDF245IndexUnique): zeros3_df245_test.go:657: m0 has w3/0 and w0/0
+caught changed included values are not written (TestDF245IndexModel): zeros3_df245_test.go:461: record "k00368": ok is 3b
+caught a batch may write an index (TestDF245IndexRefusals): zeros3_df245_test.go:712: a batch on an index: <nil>, want records: the collection is an index (records index): it changes by refresh only
+caught a zero in a text is written like its end (TestDF245IndexValues): zeros3_df245_test.go:131: text: a and a are 05610000 and 05610000

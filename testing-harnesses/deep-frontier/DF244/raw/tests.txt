@@ -1,0 +1,54 @@
+# zeros3.go blob ff063a38, zeros3_df244_test.go ad6006ae. Selection: all DF244 tests; DF236's (batch path, roots, import changed), DF239 Compose/Owners (captures, owners' routes), DF243 (archives import changed)
+## normal, one binary, 50 s
+--- PASS: TestDF236RecordsModel (1.14s)
+--- PASS: TestDF236RecordsBatchConditions (0.02s)
+--- PASS: TestDF236RecordsLifecycle (0.19s)
+--- PASS: TestDF236RecordsExport (1.36s)
+--- PASS: TestDF236RecordsServer (0.03s)
+    zeros3_df49_test.go:58: pack usages: 10 incremental, verified against the full walk
+--- PASS: TestDF236RecordsOnline (7.15s)
+--- PASS: TestDF236RecordsCrash (0.07s)
+--- PASS: TestDF236RecordsMend (0.09s)
+    zeros3_df236_test.go:972: offloaded 8 packs (20113636 bytes); 40204562 bytes read back from the remote for 8 generations
+--- PASS: TestDF236RecordsRemote (0.64s)
+--- PASS: TestDF236RecordsCLI (29.65s)
+--- PASS: TestDF239Compose (0.09s)
+--- PASS: TestDF239Owners (0.04s)
+--- PASS: TestDF243ArchiveRecords (0.63s)
+--- PASS: TestDF243Workflow (1.20s)
+--- PASS: TestDF243Lifecycle (0.04s)
+--- PASS: TestDF244Order (0.24s)
+--- PASS: TestDF244Model (0.64s)
+--- PASS: TestDF244Refusals (0.01s)
+--- PASS: TestDF244Evolution (0.01s)
+--- PASS: TestDF244Large (0.06s)
+--- PASS: TestDF244Admission (0.37s)
+--- PASS: TestDF244Continuation (0.02s)
+--- PASS: TestDF244Crash (0.01s)
+--- PASS: TestDF244Online (0.12s)
+--- PASS: TestDF244Elsewhere (0.04s)
+--- PASS: TestDF244CLI (1.76s)
+--- PASS: FuzzDF236Decode (0.01s)
+--- PASS: FuzzDF244Decode (0.01s)
+PASS
+## retire-all (ZEROS3_G1_RETIRE_ALL=1), 5 s
+--- PASS: TestDF236RecordsModel (1.07s)
+--- PASS: TestDF236RecordsLifecycle (0.19s)
+--- PASS: TestDF236RecordsExport (1.18s)
+--- PASS: TestDF236RecordsCrash (0.07s)
+--- PASS: TestDF239Compose (0.10s)
+--- PASS: TestDF243ArchiveRecords (0.56s)
+--- PASS: TestDF244Model (0.64s)
+--- PASS: TestDF244Large (0.07s)
+--- PASS: TestDF244Admission (0.39s)
+--- PASS: TestDF244Crash (0.01s)
+--- PASS: TestDF244Online (0.18s)
+--- PASS: TestDF244Elsewhere (0.05s)
+PASS
+## -race TestDF244(Online|Model|Elsewhere|Large), same zeros3.go, tests before their last strengthening:
+PASS
+## fuzz 60 s, same zeros3.go
+fuzz: elapsed: 1m1s, execs: 149871 (0/sec), new interesting: 310 (total: 377)
+PASS
+ok  	zeros3	61.053s
+Not run: fast, authority (DF247's); TestDF45ProducerIdentity (producer sums are regenerated on the combined tree).

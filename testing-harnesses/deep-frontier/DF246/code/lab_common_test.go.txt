@@ -1,0 +1,278 @@
+package main
+
+// DF246 lab, both for the pin and for the candidate: copy into a tree as zeros3_df246_lab_test.go (the candidate also lab_new). Run by lab.sh.
+
+import (
+	"bytes"
+	"encoding/csv"
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+var labTxn func(t *testing.T, s *Store, x *labRev, ids [3]string) // the candidate's
+
+func labOut(t *testing.T, v map[string]any) {
+	v["arm"] = os.Getenv("LAB_ARM")
+	b, _ := json.Marshal(v)
+	fmt.Printf("LAB %s\n", b)
+}
+
+func labCPU() time.Duration {
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	return time.Duration(u.Utime.Nano() + u.Stime.Nano())
+}
+
+func labWritten() int64 {
+	b, _ := os.ReadFile("/proc/self/io")
+	_, x, _ := strings.Cut(string(b), "\nwrite_bytes: ")
+	n, _ := strconv.ParseInt(strings.Fields(x)[0], 10, 64)
+	return n
+}
+
+func labMed(l []time.Duration, p float64) float64 {
+	l = slices.Sorted(slices.Values(l))
+	return float64(l[min(len(l)-1, int(p*float64(len(l))))].Microseconds()) / 1000
+}
+
+// labRev is one published revision of the data set as changes of the one before: rows, an index by emissions per head, the files, a pointer.
+type labRev struct {
+	n          int
+	rows, ix   []RecordOp
+	tree       []FileTreeOp
+	pointer    string
+	wantR, all map[string]string
+}
+
+func labRevs(t *testing.T) (out []*labRev) {
+	dirs, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_DATA"), "rev*"))
+	was, wasIx := map[string]string{}, map[string]string{}
+	diff := func(a, b map[string]string) (ops []RecordOp) {
+		for k, v := range b {
+			if w, ok := a[k]; !ok || w != v {
+				ops = append(ops, RecordOp{Op: "put", Key: k, Value: []byte(v)})
+			}
+		}
+		for k := range a {
+			if _, ok := b[k]; !ok {
+				ops = append(ops, RecordOp{Op: "delete", Key: k})
+			}
+		}
+		slices.SortFunc(ops, func(a, b RecordOp) int { return strings.Compare(a.Key, b.Key) })
+		return ops
+	}
+	for i, d := range dirs {
+		x := &labRev{n: i + 1, pointer: fmt.Sprintf(`{"revision":%d}`, i+1)}
+		rows, ix := map[string]string{}, map[string]string{}
+		for _, f := range []string{"README.md", "owid-co2-codebook.csv", "owid-co2-data.csv"} {
+			b, err := os.ReadFile(filepath.Join(d, f))
+			mustOK(t, err)
+			text := string(b)
+			x.tree = append(x.tree, FileTreeOp{Op: "put", Path: f, Text: &text})
+			if f != "owid-co2-data.csv" {
+				continue
+			}
+			l, err := csv.NewReader(bytes.NewReader(b)).ReadAll()
+			mustOK(t, err)
+			for _, r := range l[1:] {
+				v := map[string]string{}
+				for j, c := range r {
+					if c != "" {
+						v[l[0][j]] = c
+					}
+				}
+				j, _ := json.Marshal(v)
+				k := v["country"] + "/" + v["year"]
+				rows[k] = string(j)
+				if p, err := strconv.ParseFloat(v["co2_per_capita"], 64); err == nil {
+					ix[fmt.Sprintf("%012.4f/%s", p, k)] = ""
+				}
+			}
+		}
+		rows["~revision"], ix["~revision"] = x.pointer, x.pointer // so that every revision changes both
+		x.rows, x.ix = diff(was, rows), diff(wasIx, ix)
+		was, wasIx = rows, ix
+		x.wantR = rows
+		out = append(out, x)
+	}
+	return out
+}
+
+// TestLab246Revisions publishes every revision, one step after the other or as one transaction, and with LAB_LOOK watches at one instant each.
+func TestLab246Revisions(t *testing.T) {
+	revs := labRevs(t)
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	rows, err := s.RecordsCreate("")
+	mustOK(t, err)
+	ix, err := s.RecordsCreate("")
+	mustOK(t, err)
+	tr, err := s.FileTreeCreate()
+	mustOK(t, err)
+	ids := [3]string{rows.ID, ix.ID, tr.Tree}
+	steps := func(x *labRev) {
+		_, err := s.RecordsCommit(ids[0], &RecordBatch{Ops: x.rows})
+		mustOK(t, err)
+		_, err = s.RecordsCommit(ids[1], &RecordBatch{Ops: x.ix})
+		mustOK(t, err)
+		_, _, err = df199Batch(s, ids[2], x.tree...)
+		mustOK(t, err)
+		_, err = s.PutObject("b", "current", []byte(x.pointer), "", nil)
+		mustOK(t, err)
+	}
+	stop := make(chan bool)
+	looks, mixed := 0, 0
+	var wg sync.WaitGroup
+	if os.Getenv("LAB_LOOK") != "" {
+		wg.Go(func() {
+			for {
+				select {
+				case <-stop:
+					return
+				case <-time.After(200 * time.Microsecond):
+				}
+				s.vols.mu.Lock()
+				a, e1 := s.RecordsRootAt(ids[0], 0)
+				b, e2 := s.RecordsRootAt(ids[1], 0)
+				c, e3 := s.FileTreeRootAt(ids[2], 0)
+				_, man, e4 := s.HeadObject("b", "current")
+				s.vols.mu.Unlock()
+				if e1 != nil || e2 != nil || e3 != nil {
+					t.Error(e1, e2, e3)
+					return
+				}
+				n := uint64(1)
+				if e4 == nil {
+					b, _ := s.manifestBytes(man)
+					var p struct{ Revision uint64 }
+					json.Unmarshal(b, &p)
+					n = p.Revision + 1
+				}
+				looks++
+				if a.Gen != n || b.Gen != n || c.Gen != n {
+					mixed++
+				}
+			}
+		})
+	}
+	var wall, cpu time.Duration
+	var each []float64
+	w0 := labWritten()
+	for _, x := range revs {
+		c0, t0 := labCPU(), time.Now()
+		if strings.HasSuffix(os.Getenv("LAB_ARM"), "txn") {
+			labTxn(t, s, x, ids)
+		} else {
+			steps(x)
+		}
+		d := time.Since(t0)
+		wall, cpu = wall+d, cpu+labCPU()-c0
+		each = append(each, float64(d.Microseconds())/1000)
+	}
+	written := labWritten() - w0
+	close(stop)
+	wg.Wait()
+	// Every revision is read back.
+	r0 := time.Now()
+	for _, x := range revs {
+		rd, err := s.RecordsOpen(ids[0], uint64(x.n+1))
+		mustOK(t, err)
+		n := 0
+		_, err = rd.Scan(RecordsScan{Values: true, Limit: recScanMax}, func(r Record) error {
+			if x.wantR[r.Key] != string(r.Value) {
+				return fmt.Errorf("revision %d: %q", x.n, r.Key)
+			}
+			n++
+			return nil
+		})
+		mustOK(t, err)
+		if n != len(x.wantR) {
+			t.Fatal(x.n, n, len(x.wantR))
+		}
+		rd.Close()
+	}
+	read := time.Since(r0)
+	for range 3 * b2i(os.Getenv("LAB_SETTLE") != "") { // a minute and a half: once per arm
+		s.sealSegments()
+		_, err := s.maintainOnline(t.Context(), b4Opts())
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	var disk int64
+	filepath.Walk(dir, func(_ string, fi os.FileInfo, err error) error {
+		if err == nil && fi.Mode().IsRegular() {
+			disk += fi.Size()
+		}
+		return nil
+	})
+	labOut(t, map[string]any{"lab": "revisions", "wall_ms": wall.Milliseconds(), "cpu_ms": cpu.Milliseconds(), "written": written, "settled": disk, "each_ms": each,
+		"read_all_ms": read.Milliseconds(), "looks": looks, "mixed": mixed, "rows_last": len(revs[len(revs)-1].wantR)})
+}
+
+func labBig(t *testing.T, s *Store, n int) string {
+	r, err := s.RecordsCreate("")
+	mustOK(t, err)
+	for at := 0; at < n; at += 100000 {
+		ops := make([]RecordOp, min(100000, n-at))
+		for i := range ops {
+			ops[i] = RecordOp{Op: "put", Key: fmt.Sprintf("k%08d", at+i), Value: fmt.Appendf(nil, "value of record %d, which has about eighty bytes as rows of a small table do %d", at+i, at)}
+		}
+		_, err := s.RecordsCommit(r.ID, &RecordBatch{Ops: ops})
+		mustOK(t, err)
+	}
+	return r.ID
+}
+
+// TestLab246Batches: a collection's own batches, by shape.
+func TestLab246Batches(t *testing.T) {
+	const n = 300000
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	id := labBig(t, s, n)
+	rng := rand.New(rand.NewPCG(246, 1))
+	out := map[string]any{"lab": "batches"}
+	for _, x := range []struct {
+		name      string
+		n, rounds int
+		dense     bool
+	}{{"two at the ends", 2, 40, false}, {"20 scattered", 20, 40, false}, {"1000 scattered", 1000, 8, false}, {"1000 in a row", 1000, 30, true}, {"50000 in a row", 50000, 6, true}} {
+		var lat []time.Duration
+		c0 := labCPU()
+		for round := range x.rounds {
+			seen := map[int]bool{}
+			var ops []RecordOp
+			at := rng.IntN(n - x.n)
+			for i := range x.n {
+				k := rng.IntN(n)
+				if x.dense {
+					k = at + i
+				} else if i < 2 {
+					k = i*(n-50) + round
+				}
+				if !seen[k] {
+					seen[k] = true
+					ops = append(ops, RecordOp{Op: "put", Key: fmt.Sprintf("k%08d", k), Value: fmt.Appendf(nil, "changed in round %d of %s, about as long as before, or a little less %d", round, x.name, k)})
+				}
+			}
+			t0 := time.Now()
+			_, err := s.RecordsCommit(id, &RecordBatch{Ops: ops})
+			mustOK(t, err)
+			lat = append(lat, time.Since(t0))
+		}
+		out[x.name] = []float64{labMed(lat, .5), labMed(lat, .9), float64((labCPU() - c0).Microseconds()/int64(x.rounds)) / 1000}
+	}
+	labOut(t, out)
+	s.Close()
+}

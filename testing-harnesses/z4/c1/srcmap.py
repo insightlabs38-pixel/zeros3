@@ -155,6 +155,10 @@ ents = [
  ("Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)", "// 16zz3. Arrays"),
  ("Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)", "// 16zz4. Record collections"),
  ("Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)", "// 16zz5. Host budgets"),
+ ("Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)", "// 16zz6. Typed record collections"),
+ ("Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)", "// 16zz7. Secondary indexes"),
+ ("Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)", "// 16zz8. Record collections merged"),
+ ("Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)", "// 16zz9. Typed queries"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

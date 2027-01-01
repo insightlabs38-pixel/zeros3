@@ -1139,7 +1139,7 @@ func TestDF204Requests(t *testing.T) {
 	}
 	cfg := df145Serve(t, l.srv.store)
 	d, err := discoverZeroS3(cfg)
-	if err != nil || d.Transaction != 2 {
+	if err != nil || d.Transaction != 3 {
 		t.Fatal(d.Transaction, err)
 	}
 	res, err := postTransaction(cfg, &TransactionRequest{Roots: []TransactionRoot{{Tree: tree, Expect: 1}}}, "")
@@ -1283,12 +1283,12 @@ func TestDF204Metadata(t *testing.T) {
 func FuzzDF204Decode(f *testing.F) {
 	r := &FileTreeRoot{Tree: newUUIDv7(), Gen: 1, Created: time.Unix(5, 0), nextIno: 2, Counts: FileTreeCounts{}}
 	r.seal()
-	f.Add(encodeRootIntent(77, []*bundleRoot{{fileTreeKind, r.Tree, 1, r.commit, nil, r}}))
+	f.Add(encodeRootIntent(77, []*bundleRoot{{fileTreeKind, r.Tree, 1, r.commit, nil, r, nil}}))
 	v := &VolumeRoot{Volume: newUUIDv7(), Gen: 1, Size: 4096, Created: time.Unix(5, 0), geo: volGeo{12, 6}}
 	v.seal()
-	f.Add(encodeRootIntent(0, []*bundleRoot{{volumeKind, v.Volume, 1, v.commit, v, nil}}))
+	f.Add(encodeRootIntent(0, []*bundleRoot{{volumeKind, v.Volume, 1, v.commit, v, nil, nil}}))
 	w := transactionWriter{head: transactionHead{sec: 5}}
-	w.addRoot((&bundleRoot{volumeKind, v.Volume, 1, v.commit, v, nil}).txnRow())
+	w.addRoot((&bundleRoot{volumeKind, v.Volume, 1, v.commit, v, nil, nil}).txnRow())
 	recs, _ := w.frames()
 	f.Add(recs[0].payload)
 	f.Fuzz(func(t *testing.T, b []byte) {

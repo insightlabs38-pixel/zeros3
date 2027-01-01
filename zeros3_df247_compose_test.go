@@ -6,11 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -369,6 +371,30 @@ func TestDF247Atomic(t *testing.T) {
 	_, err = s.IndexRefresh(byStatus, IndexRefreshOptions{})
 	mustOK(t, err)
 	check("refreshed", s, m, step)
+	// Back by one generation, rows and indexes: they say a source generation that then goes, and hold the records of the head all the same.
+	was := m
+	step++
+	n = edit()
+	_, err = s.Transact(t.Context(), change(n, byStatus, byItem))
+	mustOK(t, err)
+	back := TransactionRequest{Version: 3}
+	for _, x := range []string{id, byStatus, byItem} {
+		h, err := s.RecordsRootAt(x, 0)
+		mustOK(t, err)
+		back.Roots = append(back.Roots, TransactionRoot{Records: x, Expect: h.Gen, From: &TransactionFrom{ID: x, Generation: h.ParentGen}})
+	}
+	_, err = s.Transact(t.Context(), back)
+	mustOK(t, err)
+	m = was
+	check("gone back", s, m, step)
+	_, err = s.RecordsRetain(id, 1)
+	mustOK(t, err)
+	step++
+	n = edit()
+	_, err = s.Transact(t.Context(), change(n, byStatus, byItem))
+	mustOK(t, err)
+	m = n
+	check("on from there", s, m, step)
 	// Plain batches and merges do not reach what has a schema or is an index.
 	for _, x := range []string{id, byItem} {
 		b := []RecordOp{{Op: "put", Key: "\x10x", Value: []byte("y")}}
@@ -377,6 +403,16 @@ func TestDF247Atomic(t *testing.T) {
 		}
 		if _, err := s.Transact(t.Context(), TransactionRequest{Version: 3, Roots: []TransactionRoot{{Records: x, Batch: b}}}); err == nil {
 			t.Fatal("a plain batch in a transaction on a typed collection or an index")
+		}
+	}
+	// Nor does one kind of collection become the other.
+	for _, x := range [][2]string{{id, log.ID}, {log.ID, id}} {
+		h, err := s.RecordsRootAt(x[0], 0)
+		mustOK(t, err)
+		f, err := s.RecordsRootAt(x[1], 0)
+		mustOK(t, err)
+		if _, err := s.Transact(t.Context(), TransactionRequest{Version: 3, Roots: []TransactionRoot{{Records: x[0], Expect: h.Gen, From: &TransactionFrom{ID: x[1], Generation: f.Gen}}}}); !errors.Is(err, errRecordsTyped) {
+			t.Fatalf("a typed collection and an opaque one: %v", err)
 		}
 	}
 	mustOK(t, s.Close())
@@ -528,6 +564,32 @@ func TestDF247TypedMerge(t *testing.T) {
 	}
 	if all < 24 {
 		t.Fatalf("%d conflicts in all", all)
+	}
+	// In a transaction a conflict refuses all of it, and says which.
+	{
+		a := df247Collection(t, s)
+		o := df247Order{Region: "eu", ID: 1, Item: "nut", Serial: 1}
+		commit(a, df247Orders{}, df247Orders{o.key(): o})
+		f, err := s.RecordsFork(a, 0, "")
+		mustOK(t, err)
+		for i, id := range []string{a, f.ID} {
+			p := o
+			p.Cents = int64(i + 1)
+			commit(id, df247Orders{o.key(): o}, df247Orders{o.key(): p})
+		}
+		head, err := s.RecordsRootAt(a, 0)
+		mustOK(t, err)
+		q := TransactionRequest{Version: 3, Roots: []TransactionRoot{{Records: a, Expect: head.Gen, Bring: &RecordsMergeRequest{From: RecordsAt{ID: f.ID}}}}}
+		var refused *RecordsUnmerged
+		if _, err := s.Transact(t.Context(), q); !errors.As(err, &refused) || refused.ConflictCount != 1 || string(refused.Conflicts[0].Tuple) != `["eu",1]` {
+			t.Fatalf("a merge with a conflict: %v", err)
+		}
+		q.Roots[0].Bring.Prefer = "theirs"
+		res, err := s.Transact(t.Context(), q)
+		mustOK(t, err)
+		if x := res.Roots[0].Merged; x == nil || x.Resolved != 1 || x.Root.Gen != head.Gen+1 {
+			t.Fatalf("%+v", res.Roots[0])
+		}
 	}
 	// Two schemas that both went on are not one.
 	a := df247Collection(t, s)
@@ -1028,6 +1090,15 @@ func TestDF247IndexDoubted(t *testing.T) {
 	if got, _ = df247Rows(t, s, q); !slices.Equal(got, want) {
 		t.Fatalf("%d rows, want %d", len(got), len(want))
 	}
+	// An index made after the store was last looked through is known to the next query; one of another collection is none of this one's.
+	df247Index(t, s, id, false, IndexField{Path: "status"}, IndexField{Path: "serial"})
+	other := df247Collection(t, s)
+	df247Index(t, s, other, false, IndexField{Path: "status"})
+	q.Index = ""
+	if _, res := df247Rows(t, s, q); len(res.Stats.Why)+b2i(res.Stats.Path == "index") != 2 {
+		t.Fatalf("two indexes: %+v", res.Stats)
+	}
+	q.Index = part.ID
 	// A posting under another value, in an index that says all is well.
 	rd, err := s.RecordsOpen(part.ID, 0)
 	mustOK(t, err)
@@ -1043,5 +1114,169 @@ func TestDF247IndexDoubted(t *testing.T) {
 	mustOK(t, err)
 	if _, err := s.RecordsQuery(t.Context(), &q, none); !errors.Is(err, errIndexCorrupt) {
 		t.Fatalf("a posting that is not its row's was believed: %v", err)
+	}
+}
+
+// Money moves between rows, and is in every generation the same sum. Queries of whatever head there is, by index, by scan, and page after
+// page over one generation while others are made, and a workspace's fork, never see another, while retention and online collection run.
+func TestDF247Beside(t *testing.T) {
+	s := b4OpenMaint(t, t.TempDir())
+	defer s.Close()
+	x := &TypedSchema{}
+	mustOK(t, x.UnmarshalJSON([]byte(`{"key":["id"],"fields":[{"name":"id","type":"int64"},{"name":"cents","type":"int64"},{"name":"kind","type":"text"}]}`)))
+	root, err := s.TypedCreate(x, "")
+	mustOK(t, err)
+	id := root.ID
+	const rows, each = 400, 1000
+	b := &TypedBatch{}
+	for i := range rows {
+		b.Raw = append(b.Raw, json.RawMessage(fmt.Sprintf(`{"op":"put","row":{"id":%d,"cents":%d,"kind":"k%d"}}`, i, each, i%8)))
+	}
+	_, err = s.TypedCommit(id, b)
+	mustOK(t, err)
+	byKind := df247Index(t, s, id, false, IndexField{Path: "kind"}).ID
+	byCents := df247Index(t, s, id, false, IndexField{Path: "cents", Desc: true}).ID
+	ctx := t.Context()
+	stop := make(chan struct{})
+	fail := make(chan error, 8)
+	var readers, writers sync.WaitGroup
+	stopped := func() bool {
+		select {
+		case <-stop:
+			return true
+		default:
+			return false
+		}
+	}
+	sum := func(q RecordsQuery) (int, error) {
+		q.Version, q.Aggregate = 1, []QueryAggregate{{"sum", "cents"}}
+		res, err := s.RecordsQuery(ctx, &q, nil)
+		if err != nil {
+			return 0, err
+		}
+		var n int
+		return n, json.Unmarshal(res.Aggregates[0], &n)
+	}
+	for w := range 2 {
+		readers.Go(func() {
+			r := rand.New(rand.NewPCG(uint64(w), 77))
+			for !stopped() {
+				if n, err := sum(RecordsQuery{From: RecordsAt{ID: id}}); err != nil || n != rows*each {
+					fail <- fmt.Errorf("the head: %d %v", n, err)
+					return
+				}
+				// One generation, held, in pages by an index of its contents.
+				h, err := s.RecordsOpen(id, 0)
+				if err != nil {
+					fail <- err
+					return
+				}
+				n, last := 0, int64(math.MaxInt64)
+				q := RecordsQuery{Version: 1, From: RecordsAt{ID: id, Generation: h.root.Gen}, Order: []QueryOrder{{"cents", true}}, Limit: 1 + r.IntN(150), Index: []string{"", "none"}[r.IntN(2)]}
+				for more := true; more && err == nil; more = q.After != "" {
+					var res *QueryResult
+					res, err = s.RecordsQuery(ctx, &q, func(_ *QueryResult, row *QueryRow) (bool, error) {
+						v := row.vals[1].Int()
+						if n += int(v); v > last {
+							return true, fmt.Errorf("%d after %d", v, last)
+						}
+						last = v
+						return false, nil
+					})
+					if err == nil {
+						q.After = res.Next
+					}
+				}
+				h.Close()
+				if err != nil || n != rows*each {
+					fail <- fmt.Errorf("pages of generation %d (%q): %d %v", q.From.Generation, q.Index, n, err)
+					return
+				}
+			}
+		})
+	}
+	readers.Go(func() {
+		for !stopped() {
+			if rep, err := s.maintainOnline(ctx, b4Opts()); err != nil && !errors.Is(err, errMaintWait) {
+				fail <- fmt.Errorf("maintenance: %w %+v", err, rep.Issues)
+				return
+			}
+			s.purgeReadCaches()
+		}
+	})
+	series := df179Take(t, s, "", CaptureMember{Name: "rows", Kind: "records", ID: id}, CaptureMember{Name: "kind", Kind: "records", ID: byKind}).Series
+	for w := range 2 {
+		writers.Go(func() {
+			r := rand.New(rand.NewPCG(uint64(w), 78))
+			for step := range 40 {
+				for try := 0; ; try++ {
+					rd, err := s.TypedOpen(id, 0)
+					if err != nil {
+						fail <- err
+						return
+					}
+					a, b, k := r.Int64N(rows), r.Int64N(rows), r.Int64N(50)
+					var was [2]int64
+					for i, key := range []int64{a, b} {
+						row, _, gerr := rd.Get([]TypedValue{TypedInt(key)}, []string{"cents"}, false)
+						if err = errors.Join(err, gerr); err == nil {
+							was[i] = row.Values[0].Int()
+						}
+					}
+					gen := rd.Root().Gen
+					rd.Close()
+					if a == b || err != nil {
+						if err != nil {
+							fail <- err
+							return
+						}
+						continue
+					}
+					ops := []json.RawMessage{json.RawMessage(fmt.Sprintf(`{"op":"update","row":{"id":%d,"cents":%d}}`, a, was[0]-k)), json.RawMessage(fmt.Sprintf(`{"op":"update","row":{"id":%d,"cents":%d}}`, b, was[1]+k))}
+					_, err = s.Transact(ctx, TransactionRequest{Version: 3, Roots: []TransactionRoot{{Records: id, Expect: gen, Typed: &TypedBatch{Raw: ops}, Indexes: []string{byKind, byCents}}}})
+					if errors.Is(err, errRecordsConflict) && try < 1000 {
+						continue
+					}
+					if err != nil {
+						fail <- fmt.Errorf("writer: %w", err)
+						return
+					}
+					break
+				}
+				if step%10 == 9 {
+					_, err := s.RecordsRetain(id, 3)
+					work, ferr := s.captureFork(ctx, &CaptureRequest{Version: captureVersion, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "w", Fork: &CaptureForkRequest{Of: series}})
+					if err = errors.Join(err, ferr); err == nil {
+						m := work.Members[slices.IndexFunc(work.Members, func(m CaptureMember) bool { return m.Name == "rows" })]
+						var n int
+						if n, err = sum(RecordsQuery{From: RecordsAt{ID: m.ID}}); err == nil && n != rows*each {
+							err = fmt.Errorf("a fork: %d", n)
+						}
+						_, derr := s.WorkspaceDelete(work.Series)
+						err = errors.Join(err, derr)
+					}
+					if err != nil {
+						fail <- fmt.Errorf("fork: %w", err)
+						return
+					}
+				}
+			}
+		})
+	}
+	writers.Wait()
+	close(stop)
+	readers.Wait()
+	select {
+	case err := <-fail:
+		t.Fatal(err)
+	default:
+	}
+	for _, ix := range []string{byKind, byCents} {
+		if _, err := s.IndexVerify(ctx, ix, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if h, err := s.RecordsRootAt(id, 0); err != nil || h.Gen != 2+80 {
+		t.Fatalf("generation %d %v", h.Gen, err)
 	}
 }

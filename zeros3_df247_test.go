@@ -112,6 +112,12 @@ func TestDF247RecordsMergeModel(t *testing.T) {
 			keys := []string{}
 			for _, c := range got.Conflicts {
 				keys = append(keys, c.Key)
+				var back RecordConflict
+				b, err := json.Marshal(c)
+				mustOK(t, err)
+				if again, err := b, json.Unmarshal(b, &back); err != nil || back.Key != c.Key || (back.Ours == nil) != (c.Ours == nil) {
+					t.Fatalf("%s: %+v %v", again, back, err)
+				}
 				x, xok := base[c.Key]
 				if (c.Base != nil) != xok || xok && c.Base.Size != int64(len(x)) {
 					t.Fatalf("conflict %q: base %+v", c.Key, c.Base)

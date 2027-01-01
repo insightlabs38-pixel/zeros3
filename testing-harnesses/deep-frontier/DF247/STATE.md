@@ -24,9 +24,9 @@
   compare collections (`recCompare`). Fork, revert, apply of such captures wait for DF246's participant.
 - Sections: DF244 16zz6, DF245 16zz7, DF247 16zz8 (merge, captures) and 16zz9 (typed queries).
 
-## Integration, prepared on the peers' active heads (code/pending; not yet merged: waits for their READY)
-- `integrate.py MINE R246 R245 R244 OUT` combines the four zeros3.go over the pin (own sections lifted, seven small conflicts by rule, one
-  recApply over DF246's recPlan); `hooks.py OUT` attaches the compositions; `*.go.txt` are this slot's sections and tests on that tree.
-- Built and passing there: typed source and index source of queries, format "typed" of indexes, transactions with typed, bring and indexes,
-  typed merges, workspaces with collections and indexes, owners. Lab code/lab.py: 147 of 147 answers equal to SQLite, also elsewhere.
-- Next: CLI test, in-process timing, planted defects, then at READY: merge, maps, producer sums, costs, freeze, fast, authority, publish.
+## Integration (on the combined tree)
+- Merged in one commit with four parents: DF244_READY 975a359f, DF245_READY 1c92de24, DF246_READY 8011d3a6, all on pin fb8fe564, leases
+  released, identities checked. RecordsCommit: one `recApply` (DF244) over DF246's `recPlan`/`apply`, with DF245's `over` and refusal
+  (`RecordsRoot.plain`, also for batches in transactions); features of a root in DF246's `recFeatures`; merge by key is 16zz8 (DF246 left its
+  own out). Lab and integration scripts of the peers kept in their directories.
+- Next: interaction lanes (normal, retire-all, race), costs of the new tests, report, freeze, fast, authority, publication.

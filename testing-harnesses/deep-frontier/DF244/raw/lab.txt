@@ -1,0 +1,55 @@
+# DF244_IN=... go test -tags df236lab,df244lab -run TestDF244Lab/NAME -v, one at a time, alone on the host (4 vCPU, 15 GiB, ext4, Go 1.27.5); zeros3.go blob ff063a38
+== orders: 28 generations, 55000 rows at the end, 13814959 bytes of JSON put; projection [status total_cents]
+arm               disk   disk-last     load  rest-med   grew-med |  get-p50  get-p95 pget-p50 |  scan-all  proj-all proj-bytes
+typed         14266475     1462489    244ms    2.53ms     153499 |    3.4µs      5µs    1.5µs |      10ms       4ms    3821192
+typed2        14266475     1462489    202ms    2.36ms     153499 |    3.1µs    4.5µs    1.4µs |      10ms       5ms    3821192
+typed-1       14266475     1462489    207ms    2.37ms     153499 |    3.1µs    4.5µs    1.4µs |       9ms       4ms    3821192
+typed-256     14266475     1462489    179ms    2.17ms     153499 |      3µs    4.3µs    1.4µs |      10ms       5ms    3821192
+json          30058455     2026035     69ms    2.13ms     182127 |      5µs   12.8µs      5µs |     166ms     114ms    8911560
+file          62639533     3811399     31ms   32.78ms    1804792 |        -        -        - |        0s     141ms    8966560
+    --- PASS: TestDF244Lab/orders (12.41s)
+== repo: 60 generations, 6866 rows at the end, 131987495 bytes of JSON put; projection [ext size]
+arm               disk   disk-last     load  rest-med   grew-med |  get-p50  get-p95 pget-p50 |  scan-all  proj-all proj-bytes
+typed         99514248    43520978    550ms    1.75ms      19923 |   14.9µs  105.4µs      2µs |     211ms       1ms    1572676
+typed2        99514248    43520978    544ms    1.53ms      19923 |   14.5µs    118µs    1.7µs |     189ms       1ms    1572676
+typed-1       98899415    43012192    500ms     1.3ms      13458 |   12.5µs   98.2µs    8.6µs |     194ms     182ms   97876361
+typed-256     99816121    43866063    499ms    1.38ms      23811 |   14.2µs  108.1µs      2µs |     195ms       1ms     739504
+json         132655006    52601014    354ms    1.17ms      20039 |   19.7µs  205.4µs   19.7µs |     423ms     428ms  130645099
+file         148764479    51476763    438ms   276.1ms     197582 |        -        -        - |        0s     550ms  130651965
+    --- PASS: TestDF244Lab/repo (134.71s)
+== hist-beer: 32 generations, 3925 rows at the end, 4080976 bytes of JSON put; projection [title revisions]
+arm               disk   disk-last     load  rest-med   grew-med |  get-p50  get-p95 pget-p50 |  scan-all  proj-all proj-bytes
+typed          5648203     5640043     38ms    2.22ms      85008 |      3µs   12.5µs    1.4µs |       9ms       1ms    1540623
+typed2         5648203     5640043     36ms    2.04ms      85008 |      3µs   12.6µs    1.4µs |      10ms       1ms    1540623
+typed-1        5116319     5108159     33ms    1.91ms      68593 |    3.1µs   12.9µs    1.6µs |      11ms       6ms    3308454
+typed-256      6224437     6216277     38ms    2.07ms      89813 |    4.4µs     14µs    1.4µs |      10ms       1ms     412400
+json           5636783     5630031     14ms     1.1ms      75552 |    6.6µs   23.1µs    6.6µs |      33ms      27ms    3783345
+file          19043435     5535014     15ms    10.5ms     466028 |        -        -        - |        0s      26ms    3787270
+    --- PASS: TestDF244Lab/hist-beer (7.40s)
+== hist-cg: 32 generations, 8245 rows at the end, 13907712 bytes of JSON put; projection [title revisions]
+arm               disk   disk-last     load  rest-med   grew-med |  get-p50  get-p95 pget-p50 |  scan-all  proj-all proj-bytes
+typed         15136064     9802708    108ms    4.23ms     187764 |    5.2µs   18.2µs    1.5µs |      34ms       2ms    3010455
+typed2        15136064     9802708    104ms    4.31ms     187764 |    5.6µs   18.2µs    1.5µs |      33ms       3ms    3010455
+typed-1       14417558     9256847    101ms    3.91ms     169137 |    6.9µs   17.3µs    4.6µs |      35ms      29ms   12293047
+typed-256     15367071     9945779    110ms    4.15ms     186640 |    7.1µs   17.5µs    1.5µs |      35ms       1ms     956003
+json          15546510     9647811     48ms    1.79ms     165260 |   12.6µs   34.4µs   12.6µs |     115ms      87ms   13575912
+file          25428591     8781131     50ms   29.99ms     449338 |        -        -        - |        0s      80ms   13584157
+    --- PASS: TestDF244Lab/hist-cg (16.07s)
+== taxi: 26 generations, 104000 rows at the end, 59620726 bytes of JSON put; projection [total_amount PULocationID]
+arm               disk   disk-last     load  rest-med   grew-med |  get-p50  get-p95 pget-p50 |  scan-all  proj-all proj-bytes
+typed         15255775     3129866    753ms    3.37ms     170293 |      6µs     13µs    2.1µs |      40ms      25ms    5877669
+typed2        15255775     3129866    632ms       3ms     170293 |    5.8µs   12.7µs    2.1µs |      39ms      25ms    5877669
+typed-1       15255775     3129866    665ms    2.97ms     170293 |    5.7µs   11.7µs      2µs |      39ms      26ms    5877669
+typed-256     15255775     3129866    590ms    3.09ms     170293 |    5.8µs   12.8µs      2µs |      40ms      26ms    5877669
+json         101769903     7797588    257ms     4.1ms     236290 |   17.5µs   34.8µs   17.5µs |    1.035s     788ms   46144554
+file         407997677    17784987    193ms  133.59ms   11099133 |        -        -        - |        0s     746ms   46248554
+    --- PASS: TestDF244Lab/taxi (75.91s)
+== co2: 26 generations, 56269 rows at the end, 164078205 bytes of JSON put; projection [population co2]
+arm               disk   disk-last     load  rest-med   grew-med |  get-p50  get-p95 pget-p50 |  scan-all  proj-all proj-bytes
+typed         15789803     4207173   1.151s    4.08ms     150205 |   13.4µs     24µs    2.7µs |      53ms       7ms    7026816
+typed2        15789803     4207173   1.132s    4.03ms     150205 |   13.1µs   21.1µs    3.2µs |      55ms       7ms    7026816
+typed-1       15789803     4207173    803ms     3.9ms     150205 |   13.6µs   23.3µs    2.7µs |      60ms       7ms    7026816
+typed-256     15789803     4207173    860ms     3.6ms     150205 |   13.5µs   26.2µs    3.3µs |      55ms       7ms    7026816
+json         179998881    16398105    494ms     2.4ms     191535 |   37.7µs   57.4µs   37.7µs |    1.924s    1.807s  127637412
+file         811733405    31772983    519ms  303.77ms   28090376 |        -        -        - |        0s    1.708s  127693681
+    --- PASS: TestDF244Lab/co2 (118.89s)

@@ -104,146 +104,150 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      736    Content-defined chunking (CDC)
-//     1525    Content-addressed chunk storage (CAS)
-//     3721    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13311    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14636    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15846    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17680    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18978    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21132    Code records: machine code by the fields of its instructions (DF193)
-//    24540    Small-object segments (inline manifests, store level 11)
-//    26292    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27122    Manifests (immutable, JSON)
-//    28084    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29657    Visibility journal (append-only, checksummed)
-//    32279    Store: format, namespace, and object CRUD
-//    33294    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36224    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37764    Folded journal history: runs of what a range still means (DF144)
-//    42108    Version history/restore, history pruning, ListObjectsV2
-//    42960    SigV4 authentication (header and presigned-URL)
-//    44280    Request payload checksums and S3-shaped XML error/response types
-//    45014    HTTP routing and S3 operation handlers
-//    46269    Conditional operations (PUT/GET/HEAD preconditions)
-//    46493    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47671    Durable operation receipts (DF146)
-//    49979    CopyObject
-//    50304    Multipart upload
-//    52449    Stats and reachability scanning
-//    58609    Verify
-//    59495    Store locking and safe offline GC
-//    59847    Offline compaction (`zeros3 compact`)
-//    61644    Pack reclamation and repacking (`zeros3 repack`)
-//    64461    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64921    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70890    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71842    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72794    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    74139    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80476    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    84168    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85461    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    86112    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    87125    Delta sync client, credentials, and parallel transfer
-//    92100    Bulk logical-chunk transport (v2)
-//    93063    Recursive directory sync
-//    94028    Remote replication (`zeros3 replicate`)
-//    95410    Peer-assisted corruption repair (`zeros3 repair`)
-//    96396    Namespace (prefix/bucket) replication
-//    99328    Copy-on-write namespace fork (`zeros3 fork`)
-//    99536    Snapshots and restore
-//   102367    Structural diff and inspect (introspection)
-//   102935    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103706    Bundles read in place, tar streams, online export (DF151)
-//   105296    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   109110    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   112187    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113590    Portable snapshot bundles (`zeros3 bundle`)
-//   115608    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116493    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136738    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137612    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152502    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161627    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162835    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163950    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   165173    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   167077    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   168314    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169769    Verified decoded-window cache (B9)
-//   172542    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173887    Windowed and estimated similarity deltas (extracted dcore)
-//   176576    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184767    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   191039    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   194153    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   196443    Metadata mended in place, and kept beside a store without domains (DF201)
-//   198257    Recovery files: redundancy for archives and other kept files (DF201)
-//   198783    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
-//   199587    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   200787    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   206262    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   208848    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   210313    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   216427    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   218599    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   220538    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   223443    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   225294    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   226450    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   229876    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   233312    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   235346    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   237421    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   240422    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   243066    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   243975    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   245983    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   248097    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   249366    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   251914    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   253282    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   255717    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   258657    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261856    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   263969    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   267077    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   268147    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   269351    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   271645    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274802    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   276702    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277853    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   279710    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   280947    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283827    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   285119    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   286361    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   288088    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   289017    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   289957    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   290797    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   292626    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   294404    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
-//   295432    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   300355    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   301433    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   303988    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   305516    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   305765    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   307210    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   309535    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   311576    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   313316    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   315477    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   323849    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   328585    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   331039    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
-//   331282    CLI dispatch, HTTP server/startup, and main
-//   352050    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      740    Content-defined chunking (CDC)
+//     1529    Content-addressed chunk storage (CAS)
+//     3725    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13315    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14640    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15850    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17684    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18982    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21136    Code records: machine code by the fields of its instructions (DF193)
+//    24544    Small-object segments (inline manifests, store level 11)
+//    26296    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27126    Manifests (immutable, JSON)
+//    28088    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29661    Visibility journal (append-only, checksummed)
+//    32283    Store: format, namespace, and object CRUD
+//    33298    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36228    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37768    Folded journal history: runs of what a range still means (DF144)
+//    42112    Version history/restore, history pruning, ListObjectsV2
+//    42964    SigV4 authentication (header and presigned-URL)
+//    44284    Request payload checksums and S3-shaped XML error/response types
+//    45018    HTTP routing and S3 operation handlers
+//    46273    Conditional operations (PUT/GET/HEAD preconditions)
+//    46497    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47675    Durable operation receipts (DF146)
+//    49983    CopyObject
+//    50308    Multipart upload
+//    52453    Stats and reachability scanning
+//    58613    Verify
+//    59499    Store locking and safe offline GC
+//    59851    Offline compaction (`zeros3 compact`)
+//    61648    Pack reclamation and repacking (`zeros3 repack`)
+//    64465    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64925    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70894    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71846    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72798    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    74143    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80480    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    84172    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85465    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    86116    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    87129    Delta sync client, credentials, and parallel transfer
+//    92106    Bulk logical-chunk transport (v2)
+//    93069    Recursive directory sync
+//    94034    Remote replication (`zeros3 replicate`)
+//    95416    Peer-assisted corruption repair (`zeros3 repair`)
+//    96402    Namespace (prefix/bucket) replication
+//    99334    Copy-on-write namespace fork (`zeros3 fork`)
+//    99542    Snapshots and restore
+//   102373    Structural diff and inspect (introspection)
+//   102941    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103712    Bundles read in place, tar streams, online export (DF151)
+//   105303    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   109119    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   112196    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113599    Portable snapshot bundles (`zeros3 bundle`)
+//   115617    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116502    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136747    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137621    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152511    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161636    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162844    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163959    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   165182    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165515    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   167086    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   168323    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169778    Verified decoded-window cache (B9)
+//   172551    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173896    Windowed and estimated similarity deltas (extracted dcore)
+//   176585    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184776    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   191048    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   194162    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   196452    Metadata mended in place, and kept beside a store without domains (DF201)
+//   198266    Recovery files: redundancy for archives and other kept files (DF201)
+//   198792    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   199596    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   200796    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   206273    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   208859    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   210324    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   216438    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   218610    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   220549    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   223454    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   225313    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   226469    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   229895    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   233331    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   235365    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   237440    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   240441    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   243085    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   243994    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   246002    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   248116    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   249385    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   251936    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   253308    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255784    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   258724    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261923    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   264036    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   267144    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   268214    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   269418    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   271712    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274869    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276774    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277925    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279782    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   281019    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   283913    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   285205    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   286447    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   288212    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   289141    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   290081    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   290921    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   292750    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   294528    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
+//   295556    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   300479    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   301557    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   304112    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   305640    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   305889    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   307700    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   310025    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   312080    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   313820    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   315981    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   324353    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   329089    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   332051    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
+//   332294    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
+//   335882    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
+//   338718    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
+//   339852    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
+//   342484    CLI dispatch, HTTP server/startup, and main
+//   363254    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -37741,7 +37745,7 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		// Rolled back: no fence, and no automatic seal on the next maintenance.
 		format.JournalSeal, format.JournalFold = "", ""
 		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool {
-			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature)
+			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature || f == recTxnFeature)
 		})
 		if len(format.Features) == 0 {
 			format.Features = nil
@@ -87325,6 +87329,8 @@ type syncDiscoveryResponse struct {
 	Arrays int `json:"arrays,omitempty"`
 	// Records (DF236) is the version of the operations on record collections below zeros3RecordsPrefix (section 16zz4).
 	Records int `json:"records,omitempty"`
+	// TypedRecords (DF244) is the version of the operations on typed collections below zeros3RecordsPrefix + "typed/" (section 16zz6).
+	TypedRecords int `json:"typed_records,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
 	// Actions (DF221) is the version of messages zeros3ActionsPath speaks (section 16zf2).
@@ -88737,7 +88743,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
 	d.Derive = deriveAPI
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
-	d.Records = recAPIVersion
+	d.Records, d.TypedRecords = recAPIVersion, typedAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views, d.GenLifecycle = 1, stageVersion, viewSelectVersion, 1
@@ -103826,8 +103832,8 @@ func (v *bundleView) loadedSnap(id string) *bundleSnap {
 	return nil
 }
 
-// bundleRoot is one generation of a volume, a file tree or (of archives, DF243) a record collection, whose root is in the
-// view's recs by its commitment.
+// bundleRoot is one generation of a volume, a file tree or a record collection (in an archive, DF243, that one's root is in the
+// view's recs by its commitment).
 type bundleRoot struct {
 	kind   *rootKind
 	id     string
@@ -103835,6 +103841,7 @@ type bundleRoot struct {
 	commit [32]byte
 	vol    *VolumeRoot
 	tree   *FileTreeRoot
+	rec    *RecordsRoot
 }
 
 // bundleView is the content of an open set of bundles. It is immutable once open.
@@ -108017,7 +108024,9 @@ func (s *Store) importArchives(from *Store, roots []archiveRoot) (res ArchiveImp
 			err = s.ftPublish(&x, nil)
 		case "records": // its own bytes: the commitment stays (DF243)
 			x := hold.recs[volKey(r.ID, r.Generation)].root
-			err = s.publishRoot(recordKind, x.ID, x.Gen, x.raw, nil)
+			if err = s.recAdmit(x); err == nil { // a typed one is checked first (DF244)
+				err = s.recPublish(x)
+			}
 		}
 		if err != nil {
 			return res, fmt.Errorf("archive import: %s %s: %w", r.Kind, r.ID, err)
@@ -148453,9 +148462,9 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature // so do volume, file tree and record roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -159709,7 +159718,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "66ee117eb29a7222403f3831614a5ae83a88c13088c7324741f631586cfa051c"
+const rgProducerSource = "2d98635adca264a5277ad64769ff69c19ebefeda0ca771edc913c2aad94edb8f"
 
 // END rgProducerSource
 
@@ -184570,7 +184579,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature {
 			return x
 		}
 	}
@@ -196908,7 +196917,7 @@ func mendJudgeAt(root, rel string, r io.ReaderAt, size, need int64) error {
 		}
 		return named(rel == fmt.Sprintf("%s/%s/%016x%s", top, id, gen, ext), err)
 	case top == recordsDir && ext == recRootExt:
-		b, err := whole(recRootFixed + recMaxNote)
+		b, err := whole(recRootFixed + recTypedFixed + recMaxNote)
 		if err != nil {
 			return err
 		}
@@ -201701,19 +201710,21 @@ func (r *VolumeRoot) refs() []volRef {
 // volState is the volume part of an open store. mu orders root publication and removal, writer state and reader
 // pins against each other and against volCapture; no block or node is read or written while it is held.
 type volState struct {
-	mu      sync.Mutex
-	writers map[string]*VolumeWriter
-	trees   map[string]*FileTree // open file tree writers (section 16za)
-	readers map[string]int       // open readers per generation key
-	removed map[string]bool      // keys removed since the live graph's last capture: a bundle import can bring back
+	idxSeq   atomic.Uint64 // changes when another collection is an index than idxKnown has (DF247)
+	idxKnown atomic.Pointer[idxKnown]
+	mu       sync.Mutex
+	writers  map[string]*VolumeWriter
+	trees    map[string]*FileTree // open file tree writers (section 16za)
+	readers  map[string]int       // open readers per generation key
+	removed  map[string]bool      // keys removed since the live graph's last capture: a bundle import can bring back
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
 
-	published uint64                 // counts generations of trees that got their names
-	captured  map[string][]string    // by a tree's generation: the generations its capture names, none if it is not one
-	expHeld   map[string][]string    // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
-	txns      rootTxns               // transactions that publish roots (section 16zx)
-	recLocks  map[string]*sync.Mutex // per record collection: one batch, fork or deletion at a time (section 16zz4)
+	published uint64                   // counts generations of trees that got their names
+	captured  map[string][]string      // by a tree's generation: the generations its capture names, none if it is not one
+	expHeld   map[string][]string      // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
+	txns      rootTxns                 // transactions that publish roots (section 16zx)
+	recLocks  map[string]chan struct{} // per record collection: one batch, fork or deletion at a time (section 16zz4)
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -201917,7 +201928,7 @@ func (s *Store) volPublishIn(part *rootPart, r *VolumeRoot, commit func()) error
 	}
 	if part != nil {
 		tmp, err := s.stageRoot(r.raw)
-		return part.stage(tmp, err, &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}, commit)
+		return part.stage(tmp, err, &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil, nil}, commit)
 	}
 	return s.publishRoot(volumeKind, r.Volume, r.Gen, r.raw, commit)
 }
@@ -202112,7 +202123,7 @@ func (s *Store) removeRootsIf(k *rootKind, vol string, gens []uint64, all bool, 
 	s.maintTouch()
 	if all {
 		s.ownEvent(k, vol)
-		s.ownGone(map[*rootKind]string{volumeKind: "volume", fileTreeKind: "tree"}[k], vol)
+		s.ownGone(k.name(), vol)
 	}
 	if err != nil {
 		return err
@@ -211413,7 +211424,7 @@ func (kind *ftMapKind) editLevel(s *Store, sink *volSink, root volRef, level int
 
 // ftTouched adds the bytes of the leaves that sorted keys fall in to total, and stops past limit.
 func (v *ftView) ftTouched(keys []string, total, limit int64) (int64, error) {
-	cur := ftCursor{s: v.s, root: v.tree, level: 1}
+	cur := ftCursor{s: v.s, kind: v.kind, root: v.tree, level: 1}
 	for i := 0; i < len(keys) && total <= limit; {
 		cur.seek(keys[i])
 		if !cur.valid() {
@@ -211721,7 +211732,7 @@ func (s *Store) ftPublishIn(part *rootPart, r *FileTreeRoot, commit func()) erro
 	}
 	if part != nil {
 		tmp, err := s.stageRoot(r.raw)
-		return part.stage(tmp, err, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, commit)
+		return part.stage(tmp, err, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}, commit)
 	}
 	return s.publishRoot(fileTreeKind, r.Tree, r.Gen, r.raw, commit)
 }
@@ -214253,7 +214264,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		}
 	}
 	if t.part != nil {
-		err = t.part.stage(tmp, terr, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, named)
+		err = t.part.stage(tmp, terr, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}, named)
 	} else {
 		err = s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, named)
 	}
@@ -224309,10 +224320,9 @@ func writeComposeError(w http.ResponseWriter, err error) {
 // typedRoot reads one generation's root (gen 0: the head).
 func (s *Store) typedRoot(k *rootKind, id string, gen uint64) (r *bundleRoot, err error) {
 	r = &bundleRoot{kind: k}
-	if k == recordKind { // only its identity: no volume or tree (captures, DF239)
-		x, err := s.RecordsRootAt(id, gen)
-		if err == nil {
-			r.id, r.gen, r.commit = x.ID, x.Gen, x.commit
+	if k == recordKind { // no volume or tree (captures, DF239)
+		if r.rec, err = s.RecordsRootAt(id, gen); err == nil {
+			r.id, r.gen, r.commit = r.rec.ID, r.rec.Gen, r.rec.commit
 		}
 		return r, err
 	}
@@ -224328,16 +224338,19 @@ func (s *Store) typedRoot(k *rootKind, id string, gen uint64) (r *bundleRoot, er
 
 func parseTypedRoot(raw []byte) (*bundleRoot, error) {
 	if v, err := parseVolumeRoot(raw); err == nil {
-		return &bundleRoot{volumeKind, v.Volume, v.Gen, v.commit, v, nil}, nil
+		return &bundleRoot{volumeKind, v.Volume, v.Gen, v.commit, v, nil, nil}, nil
 	}
 	t, err := parseFileTreeRoot(raw)
 	if err != nil {
 		return nil, fmt.Errorf("%w: neither a volume's root nor a file tree's", errVolumeArgument)
 	}
-	return &bundleRoot{fileTreeKind, t.Tree, t.Gen, t.commit, nil, t}, nil
+	return &bundleRoot{fileTreeKind, t.Tree, t.Gen, t.commit, nil, t, nil}, nil
 }
 
 func (r *bundleRoot) raw() []byte {
+	if r.rec != nil {
+		return r.rec.raw
+	}
 	if r.vol != nil {
 		return r.vol.raw
 	}
@@ -224345,6 +224358,9 @@ func (r *bundleRoot) raw() []byte {
 }
 
 func (r *bundleRoot) refs() volRootRefs {
+	if r.rec != nil {
+		return volRootRefs{refs: r.rec.refs(), geo: recGeo}
+	}
 	if r.vol != nil {
 		return volRootRefs{refs: r.vol.refs(), geo: r.vol.geo}
 	}
@@ -224353,6 +224369,9 @@ func (r *bundleRoot) refs() volRootRefs {
 
 // origin is the generation r was made from under another ID.
 func (r *bundleRoot) origin() (id string, gen uint64, commit [32]byte) {
+	if r.rec != nil {
+		return r.rec.OriginID, r.rec.OriginGen, r.rec.Origin
+	}
 	if r.vol != nil {
 		return r.vol.OriginVol, r.vol.OriginGen, r.vol.Origin
 	}
@@ -249417,7 +249436,7 @@ const (
 
 	captureFormat  = "zeros3-capture"
 	captureVersion = 1 // of requests and records
-	captureAPI     = 5 // 1: neither with, of, revert nor DELETE (section 16zj2); 2: neither fork nor apply (16zj3); 3: no experiment (16zj6); 4: no beside (DF239)
+	captureAPI     = 6 // 1: neither with, of, revert nor DELETE (section 16zj2); 2: neither fork nor apply (16zj3); 3: no experiment (16zj6); 4: no beside (DF239); 5: no record collections in fork, apply, revert and beside (DF247)
 	captureFile    = "capture.json"
 	captureMax     = 8 << 20 // bytes of a record or a request
 	captureMembers = 256
@@ -249465,12 +249484,13 @@ func (m *CaptureMember) rootKind() *rootKind {
 	return map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records": recordKind}[m.Kind]
 }
 
-// captureRecordsMember is the reason an operation refuses a capture with a record collection among its members: captures name
-// a collection's generation, keep it from retention, verify, archive (DF243), compare (DF247) and restore it (as its export file).
+// captureRecordsMember is the reason an operation refuses a capture with a record collection among its members: what moves captures
+// between servers, and a workspace's changes as a file, do not know collections. An archive does (DF243), and so does all that stays in
+// the store: compare, keep, go back, fork and apply (DF247).
 func captureRecordsMember(ms []CaptureMember) error {
 	for i := range ms {
 		if ms[i].Kind == "records" {
-			return capErr("member %s is a record collection, which a capture names, keeps, verifies, archives, compares and restores, and nothing else yet", ms[i].Name)
+			return capErr("member %s is a record collection: move it in an archive (capture archive) or by its export, not by capture send or workspace export", ms[i].Name)
 		}
 	}
 	return nil
@@ -251278,6 +251298,8 @@ func captureCall(cfg syncClientConfig, method string, q url.Values, req, out any
 		return errors.New("the server does not know workspaces")
 	case d.Capture < 4 && x.Experiment != nil:
 		return errors.New("the server does not know experiments")
+	case d.Capture < 6 && x.Apply != nil && x.Apply.Resolve != nil:
+		return errors.New("the server does not resolve conflicts by record")
 	case d.Capture < 5 && x.Beside != nil:
 		return errors.New("the server does not take a copy of a workspace beside its own")
 	}
@@ -252906,7 +252928,7 @@ func (s *Store) CaptureRevert(ctx context.Context, req CaptureRequest, limit int
 	}
 	for try := 1; ; try++ {
 		res, err := s.captureRevert(ctx, &req, limit)
-		if err == nil || v.Expect != 0 || try == captureRevertTries || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
+		if err == nil || v.Expect != 0 || try == captureRevertTries || !rootsInUse(err) && !errors.Is(err, errTransactionCond) {
 			return res, err
 		}
 	}
@@ -252955,9 +252977,6 @@ func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit in
 	}
 	if v.Commitment != "" && !strings.EqualFold(v.Commitment, c.Commitment) {
 		return nil, fmt.Errorf("%w: capture %s has commitment %s", errVolumeConflict, to.name, c.Commitment)
-	}
-	if err := captureRecordsMember(to.members); err != nil {
-		return nil, err
 	}
 	out := &CaptureReverted{Restores: to.name}
 
@@ -253012,17 +253031,15 @@ func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit in
 		}
 		if was.state(i) == to.state(j) {
 			c := TransactionCondition{Generation: m.Generation, Commitment: m.Commitment}
-			if m.Kind == "volume" {
-				c.Volume = m.ID
-			} else {
-				c.Tree = m.ID
-			}
+			c.name(m)
 			q.If = append(q.If, c)
 			continue
 		}
 		r := TransactionRoot{Expect: m.Generation, Commitment: m.Commitment, From: &TransactionFrom{ID: m.ID, Generation: old.Generation, Commitment: old.Commitment}}
 		if m.Kind == "volume" {
 			r.Volume = m.ID
+		} else if m.Kind == "records" {
+			r.Records = m.ID
 		} else {
 			r.Tree = m.ID
 		}
@@ -253373,10 +253390,11 @@ type CaptureForkRequest struct {
 
 // CaptureApply asks to bring what series Of has since the last common state into the series of the request.
 type CaptureApply struct {
-	Of     string            `json:"of"`               // SERIES@N, or SERIES for its state now
-	Expect uint64            `json:"expect,omitempty"` // the capture that the members must be as now
-	Take   map[string]string `json:"take,omitempty"`   // member: ours or theirs, where both sides changed the same thing
-	DryRun bool              `json:"dry_run,omitempty"`
+	Of      string                      `json:"of"`                // SERIES@N, or SERIES for its state now
+	Expect  uint64                      `json:"expect,omitempty"`  // the capture that the members must be as now
+	Take    map[string]string           `json:"take,omitempty"`    // member: ours or theirs, where both sides changed the same thing
+	Resolve map[string][]RecordsResolve `json:"resolve,omitempty"` // member, a record collection: what records that both changed shall be
+	DryRun  bool                        `json:"dry_run,omitempty"`
 }
 
 // CaptureApplied is the answer. With Refused nothing was changed.
@@ -253398,13 +253416,15 @@ type MemberMerge struct {
 	Name   string `json:"name"`
 	Kind   string `json:"kind"`
 	Status string `json:"status"` // kept, taken, merged or conflict
-	// Of a snapshot, keys: taken from the other side, and changed on this side only.
+	// Of a snapshot, keys, and of a collection, records: taken from the other side, and changed on this side only.
 	Taken     int             `json:"taken,omitempty"`
 	Own       int             `json:"own,omitempty"`
 	Conflicts []MergeConflict `json:"conflicts,omitempty"`
 	More      bool            `json:"more,omitempty"`
+	// Records are the conflicts of a record collection again: the record, or row, at the base and on both sides.
+	Records []RecordConflict `json:"records,omitempty"`
 
-	more int // conflicts of a tree that are not listed
+	more int // conflicts of a tree or a collection that are not listed
 }
 
 // MergeConflict is something that both sides changed, and not in the same way.
@@ -253496,14 +253516,12 @@ func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *Capt
 		return nil, err
 	}
 	defer from.hold.close()
-	if err := captureRecordsMember(from.members); err != nil {
-		return nil, err
-	}
 	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: cmp.Or(req.Name, c.Name), Series: req.Series, Generation: 1,
 		Operation: req.Operation, Created: time.Now().UTC(), Declared: req.Declared, Fork: &CaptureFork{Of: from.name, Commitment: c.Commitment}}
 	t := TransactionRequest{Version: 2}
 	made := map[string]int{} // a root's place in t.Roots
 	at := []int{}            // the same by member; -1: objects
+	var indexes [][2]int     // members that are collections, and their places
 	bucket := workBucket + req.Series
 	var snaps []CaptureMember
 	defer func() {
@@ -253539,6 +253557,9 @@ func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *Capt
 			r := TransactionRoot{Create: true, From: &TransactionFrom{ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}}
 			if m.Kind == "volume" {
 				r.Volume = newUUIDv7()
+			} else if m.Kind == "records" {
+				r.Records = newUUIDv7()
+				indexes = append(indexes, [2]int{i, k}) // maybe; its source may come later
 			} else {
 				r.Tree = newUUIDv7()
 			}
@@ -253552,7 +253573,12 @@ func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *Capt
 		}
 	}
 	if len(t.Roots) >= rootTxnMax {
-		return nil, workspaceErr("more than %d trees and volumes", rootTxnMax-1)
+		return nil, workspaceErr("more than %d trees, volumes and record collections", rootTxnMax-1)
+	}
+	for _, x := range indexes {
+		if err := from.forkRecords(s, x[0], made, &t.Roots[x[1]]); err != nil {
+			return nil, err
+		}
 	}
 	if err := s.ownDerived("tree", c.Series, "tree", req.Series); err != nil {
 		return nil, err
@@ -253561,7 +253587,7 @@ func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *Capt
 		for i, k := range at {
 			if k >= 0 {
 				m := &rec.Members[i]
-				m.ID, m.Generation, m.Commitment, m.Made = next[k].Tree+next[k].Volume, next[k].Generation, next[k].Commitment, true
+				m.ID, m.Generation, m.Commitment, m.Made = next[k].Tree+next[k].Volume+next[k].Records, next[k].Generation, next[k].Commitment, true
 			}
 		}
 		return rec.put()
@@ -253649,9 +253675,11 @@ func (s *Store) captureBeside(ctx context.Context, req *CaptureRequest) (res *Ca
 			snaps = append(snaps, m)
 			place := "s3://" + bucket + "/" + m.listPrefix()
 			t.If, t.Do = append(t.If, TransactionCondition{Empty: place}), append(t.Do, TransactionChange{RestorePrefix: place, Snapshot: m.ID})
-		case "tree", "volume":
+		case "tree", "volume", "records":
 			var commit [32]byte
-			if m.Kind == "tree" {
+			if m.Kind == "records" {
+				commit = got.records(i).commit
+			} else if m.Kind == "tree" {
 				r := got.hold.trees[volKey(m.ID, m.Generation)].root
 				commit, m.Files, m.Bytes = r.commit, r.Counts.Files, r.Counts.Bytes
 			} else {
@@ -253662,11 +253690,7 @@ func (s *Store) captureBeside(ctx context.Context, req *CaptureRequest) (res *Ca
 			}
 			m.Commitment, m.Made = hex.EncodeToString(commit[:]), false
 			cond := TransactionCondition{Generation: m.Generation, Commitment: m.Commitment}
-			if m.Kind == "volume" {
-				cond.Volume = m.ID
-			} else {
-				cond.Tree = m.ID
-			}
+			cond.name(&m)
 			t.If = append(t.If, cond)
 		default:
 			return nil, workspaceErr("member %s: unknown kind %q", m.Name, m.Kind)
@@ -253733,6 +253757,8 @@ func (s *Store) WorkspaceDelete(series string) (res WorkspaceDropped, err error)
 		}
 		if k == volumeKind {
 			err = s.VolumeDelete(m.ID)
+		} else if k == recordKind {
+			err = s.RecordsDelete(m.ID)
 		} else {
 			err = s.FileTreeDelete(m.ID)
 		}
@@ -254035,9 +254061,10 @@ func (x *MemberMerge) conflict(c MergeConflict) {
 // mergedMember says what the state after an application has of one member.
 type mergedMember struct {
 	MemberMerge
-	rows []snapshotEntryV1 // of objects that differ from ours
-	from *CaptureMember    // a tree or volume: the generation to take
-	mix  *TransactionMerge // a tree: to merge it instead
+	rows  []snapshotEntryV1    // of objects that differ from ours
+	from  *CaptureMember       // a tree, volume or collection: the generation to take
+	mix   *TransactionMerge    // a tree: to merge it instead
+	bring *RecordsMergeRequest // a collection: the merge
 }
 
 // mergeTree finds out what a merge of member j of theirs into member o of ours would do.
@@ -254071,7 +254098,7 @@ func (s *Store) mergeTree(x *mergedMember, ours, theirs *captureSide, o, j int, 
 }
 
 // mergeMember compares member j of theirs with what base and ours have under its name.
-func (s *Store) mergeMember(base, ours, theirs *captureSide, j int, take string) (*mergedMember, error) {
+func (s *Store) mergeMember(base, ours, theirs *captureSide, j int, take string, resolve []RecordsResolve, limit int) (*mergedMember, error) {
 	m := &theirs.members[j]
 	x := &mergedMember{MemberMerge: MemberMerge{Name: m.Name, Kind: m.Kind, Status: "kept"}}
 	b, o := base.at(m.Name), ours.at(m.Name)
@@ -254097,6 +254124,12 @@ func (s *Store) mergeMember(base, ours, theirs *captureSide, j int, take string)
 			x.rows = []snapshotEntryV1{}
 		}
 		return x, nil
+	}
+	if resolve != nil && m.Kind != "records" {
+		return nil, workspaceErr("member %s is no record collection: nothing to resolve by record", m.Name)
+	}
+	if m.Kind == "records" {
+		return x, s.mergeRecords(x, base, ours, theirs, b, o, j, take, resolve, limit)
 	}
 	was, now, next := base.state(b), ours.state(o), theirs.state(j)
 	switch {
@@ -254132,7 +254165,7 @@ func (s *Store) CaptureApply(ctx context.Context, req CaptureRequest, limit int)
 	}
 	for try := 1; ; try++ {
 		res, err := s.captureApply(ctx, &req, limit)
-		if err == nil || q.Expect != 0 || try == captureRevertTries || errors.Is(err, errWorkspaceBase) || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
+		if err == nil || q.Expect != 0 || try == captureRevertTries || errors.Is(err, errWorkspaceBase) || !rootsInUse(err) && !errors.Is(err, errTransactionCond) {
 			return res, err
 		}
 	}
@@ -254183,7 +254216,7 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 	plan := func(ours *captureSide) (l []*mergedMember, change bool, err error) {
 		out.Members, out.Conflicts = out.Members[:0], 0
 		for j := range theirs.members {
-			x, err := s.mergeMember(base, ours, theirs, j, q.Take[theirs.members[j].Name])
+			x, err := s.mergeMember(base, ours, theirs, j, q.Take[theirs.members[j].Name], q.Resolve[theirs.members[j].Name], limit)
 			if err != nil {
 				return nil, false, err
 			}
@@ -254212,9 +254245,6 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 	}
 	if !change || q.DryRun {
 		return out, nil
-	}
-	if err := captureRecordsMember(head.Members); err != nil {
-		return nil, err
 	}
 	ours, head, err := s.captureLeft(head, now, q.Expect, "before "+theirs.name+" is applied")
 	if err != nil {
@@ -254261,17 +254291,15 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 		}
 		if x == nil || x.from == nil {
 			c := TransactionCondition{Generation: m.Generation, Commitment: m.Commitment}
-			if m.Kind == "volume" {
-				c.Volume = m.ID
-			} else {
-				c.Tree = m.ID
-			}
+			c.name(m)
 			t.If = append(t.If, c)
 			continue
 		}
 		r := TransactionRoot{Expect: m.Generation, Commitment: m.Commitment, From: &TransactionFrom{ID: x.from.ID, Generation: x.from.Generation, Commitment: x.from.Commitment}}
 		if m.Kind == "volume" {
 			r.Volume = m.ID
+		} else if m.Kind == "records" {
+			r.Records, r.From, r.Bring = m.ID, nil, x.bring
 		} else {
 			r.Tree, r.Merge = m.ID, x.mix
 		}
@@ -254279,12 +254307,17 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 		t.Roots = append(t.Roots, r)
 		m.Files, m.Bytes, m.Expected = x.from.Files, x.from.Bytes, nil
 	}
+	if err := ours.followIndexes(s, &t, next); err != nil {
+		return nil, err
+	}
 	t.Roots = append(t.Roots, TransactionRoot{Tree: req.Series, Expect: head.Generation, Commitment: head.Commitment, last: func(made []TransactionRooted) ([]FileTreeOp, error) {
 		for i, k := range next {
 			m := &rec.Members[i]
 			m.Generation, m.Commitment, m.Made = made[k].Generation, made[k].Commitment, true
 			if r := made[k].root; r != nil && r.tree != nil {
 				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
+			} else if r != nil && r.rec != nil {
+				m.Bytes = r.rec.KeyBytes + r.rec.ValueBytes
 			}
 		}
 		return rec.put()
@@ -254787,6 +254820,9 @@ func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec
 func (s *Store) exportChangesLent(series string, gen, since uint64, full bool, codec uint8, workers int, lend func() (func(), bool), w io.Writer, release func()) (st ChangesStats, err error) {
 	c, err := s.CaptureAt(series, gen, false)
 	if err != nil {
+		return st, err
+	}
+	if err := captureRecordsMember(c.Members); err != nil {
 		return st, err
 	}
 	now, err := s.captureSideAt(series, c.Generation)
@@ -255509,9 +255545,10 @@ A copy of an application's captured state (zeros3 capture) to work in: trees, vo
                                  but with N=0 as it is, which is faster and larger until the next repack
   import -beside FILE            of another copy of W that went on from capture N of it here (export -since N there): a new series beside W;
                                  apply it to bring that copy's work into W, with what both copies changed listed as conflicts
-  apply [-plan] [-take M=ours|theirs]... [-expect-generation N] W[@N]   into the application it came from, all at once
-  update [-plan] [-take M=ours|theirs]... W   bring what changed in the application since into W
-  delete W                       its trees, volumes, bucket and captures; what was applied stays
+  apply [-plan] [-take M=ours|theirs]... [-resolve M=FILE]... [-expect-generation N] W[@N]   into the application it came from, all at once
+  update [-plan] [-take M=ours|theirs]... [-resolve M=FILE]... W   bring what changed in the application since into W
+                                 FILE decides records of the collection M that both changed, as records merge -resolve has it
+  delete W                       its trees, volumes, collections, bucket and captures; what was applied stays
 A conflict is what both sides changed since the last state they had in common. Then nothing changes, all are listed, and the command exits with 3.
 Where: -endpoint URL (a running server) or -store DIR (stopped).`
 
@@ -255579,9 +255616,10 @@ func runWorkspace(args []string) {
 	f := flag.NewFlagSet("workspace "+cmd, flag.ExitOnError)
 	f.Usage = func() { fmt.Fprintln(f.Output(), workspaceUsage) }
 	dir, name, declared, out := f.String("store", "", ""), f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", "")
-	var only, take stringsFlag
+	var only, take, resolve stringsFlag
 	f.Var(&only, "member", "")
 	f.Var(&take, "take", "")
+	f.Var(&resolve, "resolve", "")
 	since, expect := f.Uint64("since", 0, ""), f.Uint64("expect-generation", 0, "")
 	full, plan, compression := f.Bool("full", false, ""), f.Bool("plan", false, ""), f.String("compression", "lzma", "")
 	beside := f.Bool("beside", false, "")
@@ -255701,6 +255739,20 @@ func runWorkspace(args []string) {
 			return inspectChanges(*out, false) // it was checked as it arrived
 		case "apply", "update":
 			req := CaptureRequest{Series: of, Apply: &CaptureApply{Of: f.Arg(0), Expect: *expect, Take: takes, DryRun: *plan}}
+			for _, x := range resolve {
+				m, file, ok := strings.Cut(x, "=")
+				if !ok {
+					usage()
+				}
+				l, err := readResolutions(file)
+				if err != nil {
+					return nil, err
+				}
+				if req.Apply.Resolve == nil {
+					req.Apply.Resolve = map[string][]RecordsResolve{}
+				}
+				req.Apply.Resolve[m] = append(req.Apply.Resolve[m], l...)
+			}
 			if cmd == "update" {
 				req.Series, req.Apply.Of = series, of
 			}
@@ -275511,6 +275563,9 @@ func rootDescends(cfg rootTransferConfig, r, h *bundleRoot) error {
 }
 
 func (r *bundleRoot) parent() (uint64, [32]byte) {
+	if r.rec != nil {
+		return r.rec.ParentGen, r.rec.Parent
+	}
 	if r.vol != nil {
 		return r.vol.ParentGen, r.vol.Parent
 	}
@@ -275861,6 +275916,8 @@ func (s *Store) CheckRoot(ctx context.Context, root, since archiveRoot, read *at
 	k := volumeKind
 	if root.Kind == "tree" {
 		k = fileTreeKind
+	} else if root.Kind == "records" { // of a stage (DF246)
+		k = recordKind
 	}
 	open := func(gen uint64) (*bundleRoot, func() error, error) {
 		r, err := s.typedRoot(k, root.ID, gen)
@@ -282854,7 +282911,15 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "list": true, "POST " + zeros3RecordsPrefix + "create": true, "GET " + zeros3RecordsPrefix + "show": true,
 	"GET " + zeros3RecordsPrefix + "get": true, "GET " + zeros3RecordsPrefix + "scan": true, "POST " + zeros3RecordsPrefix + "batch": true,
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
+	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
+	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, // DF247
+	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
+	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
+	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
+	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
+	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
+	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
 
@@ -282928,9 +282993,13 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	}
 	q, _ := url.ParseQuery(rawQuery)
 	switch op {
-	case "GET list", "POST create", "POST import":
+	case "GET list", "POST create", "POST import", "POST typed/create":
 		return nil
-	case "GET diff":
+	case "GET index-list": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
+		if q.Get("id") == "" {
+			return nil
+		}
+	case "GET diff", "GET typed/diff":
 		if to := q.Get("to_id"); to != "" {
 			if err := s.ownHas(o, "records", to, errNoSuchRecords); err != nil {
 				return err
@@ -286424,7 +286493,7 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 
 const (
 	zeros3TransactionPath = "/_zeros3/v1/transaction"
-	transactionVersionAPI = 2 // 1: objects only (DF188)
+	transactionVersionAPI = 3 // 1: objects only (DF188); 2: file trees and volumes (DF204); 3: record collections (DF246)
 	transactionFeature    = "objecttxn"
 	transactionMagic      = "ZJT1"
 
@@ -286919,7 +286988,7 @@ type TransactionRequest struct {
 	Version int                    `json:"transaction_version"`
 	If      []TransactionCondition `json:"if,omitempty"`
 	Do      []TransactionChange    `json:"do,omitempty"`
-	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes (section 16zx)
+	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes, 3: and of record collections (section 16zx)
 	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
 
 	op     *operation
@@ -286939,11 +287008,17 @@ type TransactionCondition struct {
 	Prefix    string `json:"prefix,omitempty"`
 	Snapshot  string `json:"snapshot,omitempty"` // of Prefix: every object below it is the version in this snapshot, and none is missing
 
-	// Version 2: the newest generation of a tree or volume that the transaction does not change.
+	// Version 2: the newest generation of a tree or volume that the transaction does not change. Version 3: or of a record collection.
 	Tree       string `json:"tree,omitempty"`
 	Volume     string `json:"volume,omitempty"`
+	Records    string `json:"records,omitempty"`
 	Generation uint64 `json:"generation,omitempty"`
 	Commitment string `json:"commitment,omitempty"`
+	// Instead of its newest generation, what some of a collection's records are, whatever happens to the others: Check as in a
+	// batch, or that no record with a key in Ranges is another one than at generation Since (its commitment in Commitment).
+	Check  []RecordOp     `json:"check,omitempty"`
+	Since  uint64         `json:"since,omitempty"`
+	Ranges []RecordsRange `json:"ranges,omitempty"`
 }
 
 // TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
@@ -287043,7 +287118,7 @@ func (q *TransactionRequest) check() error {
 	}
 	for i := range q.If {
 		c := &q.If[i]
-		if c.Tree+c.Volume != "" {
+		if c.typed() {
 			continue
 		}
 		facts := 0
@@ -287256,7 +287331,7 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 			}
 			continue
 		}
-		if c.Tree+c.Volume != "" {
+		if c.typed() {
 			continue // rootTxn.reserve asks them
 		}
 		if c.Empty != "" {
@@ -287515,6 +287590,9 @@ func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res Trans
 			return res, err
 		}
 		res.Tables = tables
+	}
+	if err := req.compose(s); err != nil {
+		return res, err
 	}
 	if err := req.check(); err != nil {
 		return res, err
@@ -287890,8 +287968,8 @@ func (srv *Server) handleTransaction(w http.ResponseWriter, r *http.Request, che
 	}
 	var req TransactionRequest
 	err := volJSON(body, &req) // an unknown field could be a condition
-	if err == nil && (req.Version < 1 || req.Version > transactionVersionAPI || req.Version < 2 && req.typed()) {
-		err = txnErr("transaction_version must be 1 or, with roots, %d", transactionVersionAPI)
+	if err == nil && (req.Version < 1 || req.Version > transactionVersionAPI || req.Version < req.needs()) {
+		err = txnErr("transaction_version must be 1, with trees and volumes at least 2, with record collections 3")
 	}
 	if err == nil {
 		if o := ownScope(r); o != nil {
@@ -287979,6 +288057,9 @@ func writeTransactionError(w http.ResponseWriter, err error) {
 		writeSyncError(w, http.StatusConflict, operationErrorCode(err), err.Error())
 	case operationErrorCode(err) != "":
 		writeSyncError(w, http.StatusBadRequest, operationErrorCode(err), err.Error())
+	case slices.ContainsFunc([]error{errRecords, errNoSuchRecords, errRecordsRoot, errRecordsNode, errRecordsConflict, errRecordsCheck,
+		errRecordsMerge, errRecordsTyped, errIndex, errIndexStale, errIndexUnique, errIndexValue, errNoIndex, errIndexCorrupt, errIndexRecords}, func(e error) bool { return errors.Is(err, e) }):
+		writeRecordsError(w, err)
 	default:
 		writeTreeError(w, err)
 	}
@@ -287990,11 +288071,11 @@ func postTransaction(cfg syncClientConfig, req *TransactionRequest, id string) (
 	if err != nil {
 		return res, err
 	}
-	if req.Version = 1; req.typed() {
-		req.Version = 2
-	}
+	req.Version = req.needs()
 	if d.Transaction < 1 {
 		return res, errors.New("the server does not change several objects in one transaction")
+	} else if d.Transaction == 2 && req.Version == 3 {
+		return res, errors.New("the server publishes no generations of record collections in transactions")
 	} else if d.Transaction < req.Version {
 		return res, errors.New("the server publishes no generations of trees and volumes in transactions")
 	}
@@ -288022,10 +288103,32 @@ func postTransaction(cfg syncClientConfig, req *TransactionRequest, id string) (
 	}
 }
 
+// transactOffline carries out a request on a store that no server has.
+func transactOffline(dir, id string, req *TransactionRequest) (res TransactionResult, err error) {
+	if id != "" {
+		return res, txnErr("an operation ID belongs to a request to a server")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil {
+		return res, err
+	}
+	lock, err := acquireStoreLock(dir, true)
+	if err != nil {
+		return res, err
+	}
+	defer lock.release()
+	s, err := OpenStore(dir)
+	if err != nil {
+		return res, err
+	}
+	res, err = s.Transact(context.Background(), *req)
+	return res, cmp.Or(err, s.Close())
+}
+
 func transactionCommand(args []string, name, usage string, more func(*flag.FlagSet) func() (*TransactionRequest, error)) {
 	f := flag.NewFlagSet(name, flag.ExitOnError)
 	endpoint, accessKey, secretKey, region := snapshotClientFlags(f)
 	id := f.String("operation-id", "", operationIDUsage)
+	dir := f.String("store", "", "work on this offline store instead of a server; without an operation ID, since nothing is lost between them")
 	dry := f.Bool("dry-run", false, "check the conditions and count what would change")
 	request := more(f)
 	f.Usage = func() {
@@ -288042,6 +288145,10 @@ func transactionCommand(args []string, name, usage string, more func(*flag.FlagS
 	var res TransactionResult
 	if err == nil {
 		req.DryRun = req.DryRun || *dry
+	}
+	if err == nil && *dir != "" {
+		res, err = transactOffline(*dir, *id, req)
+	} else if err == nil {
 		cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
 		res, err = postTransaction(cfg, req, *id)
 	}
@@ -305835,6 +305942,25 @@ func hostBootID() []byte {
 // If the append fails and may yet have reached the disk, or a staged file cannot get its name, nobody knows the outcome until
 // the next open. The journal then refuses changes, as after any such failure, and so do the participants; nothing is collected.
 //
+// Record collections (section 16zz4) take part since DF246: a root names records, with a batch of its own (batch), or from as above,
+// or both, the batch then over what from gives. expect may be left out with a batch alone: the head is whichever it is once the
+// collection's lock is held, and the number is in the answer.
+//   - Writer. The collection's lock (recLock) is taken in step 1, in the same order as the other writers, and held to the end, so
+//     batches, imports, retention and deletion of this collection wait; its readers do not. vols.mu guards names, not writers.
+//   - Meaning. A batch is read and its conditions are decided on the head that the lock holds still; that is the state the
+//     generation follows, so there is nothing in between. One generation always follows, also where no record changed.
+//   - Conditions (if) on a collection that does not change: its newest generation, or only what is asked of some of its records: keys
+//     (check), or key ranges in which nothing changed after a generation that the client read (since, ranges). These let
+//     other batches of the collection go on. They are looked at twice: before the queue, so that a request that cannot succeed stores
+//     nothing and the nodes are in memory, and in the queue, with the head reserved, only if the head is another one by then.
+//     With the ranges that a client scanned as conditions, what it wrote is as if it had read and written in one moment. Without
+//     them it is a snapshot read and a blind write, and the client has to know that two such can each miss the other.
+//   - Recovery is that of step 5. The intent holds the root's bytes, and a row of kind 3 in the journal its commitment. Builds that do not know
+//     the kind refuse the store by the feature "recordstxn", which journal unseal takes away with the rows.
+//
+// Code of this program can make a collection's next generation once it sees what the other roots became: lastBatch gives a batch (an
+// index), next the whole content (a typed batch, a merge).
+//
 // Why not otherwise. A capture (16zj) records an instant of roots that are published already, each at its own time; its record is
 // one more root, for readers that look there first. Iceberg's catalogs do the same with one conditional swap, and readers of
 // the plain names see every intermediate state. Rows for every generation in the journal would give one log for all, and every
@@ -305843,12 +305969,15 @@ func hostBootID() []byte {
 
 const (
 	rootTxnFeature = "roottxn"
+	recTxnFeature  = "recordstxn" // the journal may have rows of record collections (DF246)
 	rootTxnMagic   = "ZRP1"
 	rootTxnPrefix  = "roots-"
 	rootTxnExt     = ".zrp"
-	rootTxnMax     = 32 // participants
-	rootTxnFacts   = 64 // conditions on trees and volumes
-	rootTxnStagers = 4  // participants of one transaction that are stored at the same time
+	rootTxnMax     = 32   // participants
+	rootTxnFacts   = 64   // conditions on trees and volumes
+	rootTxnStagers = 4    // participants of one transaction that are stored at the same time
+	rootTxnChecks  = 4096 // keys of record collections in the conditions of one transaction
+	rootTxnRanges  = 256  // and key ranges
 
 	hookRootTxnStaged    = "root-txn-staged"    // the intent is durable
 	hookRootTxnDecided   = "root-txn-decided"   // the frame is, nothing has its name
@@ -305871,7 +306000,7 @@ type rootTxns struct {
 
 // rootTxnRow is the journal's row of a published root.
 type rootTxnRow struct {
-	kind   byte // 1 a volume, 2 a file tree
+	kind   byte // 1 a volume, 2 a file tree, 3 a record collection
 	id     [16]byte
 	gen    uint64
 	commit [32]byte
@@ -305884,7 +306013,7 @@ func (r *rootTxnRow) read(b *binaryManifestReader) {
 	copy(r.id[:], b.take(16))
 	r.gen = b.uvarint(math.MaxUint64)
 	copy(r.commit[:], b.take(32))
-	if b.err == nil && (r.kind < 1 || r.kind > 2 || r.gen == 0) {
+	if b.err == nil && (r.kind < 1 || r.kind > 3 || r.gen == 0) {
 		b.err = errors.New("impossible root")
 	}
 }
@@ -305897,7 +306026,7 @@ func (r *rootTxnRow) append(b []byte) []byte {
 func rootTxnKey(k *rootKind, id string) string { return k.dir + "/" + id }
 
 func (r *bundleRoot) txnRow() rootTxnRow {
-	return rootTxnRow{map[*rootKind]byte{volumeKind: 1, fileTreeKind: 2}[r.kind], volUUIDBytes(r.id), r.gen, r.commit}
+	return rootTxnRow{map[*rootKind]byte{volumeKind: 1, fileTreeKind: 2, recordKind: 3}[r.kind], volUUIDBytes(r.id), r.gen, r.commit}
 }
 
 // await returns once no transaction has the root reserved, with an error if its state is in doubt. Held: v.mu, which it
@@ -305929,10 +306058,11 @@ func (s *Store) readRootFile(k *rootKind, id string, gen uint64) ([]byte, error)
 
 // ---- requests --------------------------------------------------------------------------
 
-// TransactionRoot is the next generation of one file tree or volume. Exactly one of Tree and Volume is set.
+// TransactionRoot is the next generation of one file tree, volume or record collection. Exactly one of Tree, Volume and Records is set.
 type TransactionRoot struct {
 	Tree       string `json:"tree,omitempty"`
 	Volume     string `json:"volume,omitempty"`
+	Records    string `json:"records,omitempty"`    // version 3
 	Create     bool   `json:"create,omitempty"`     // there is none of this ID, which the client made
 	Expect     uint64 `json:"expect,omitempty"`     // the head; needed unless Create
 	Commitment string `json:"commitment,omitempty"` // of that generation: refuse any other
@@ -305943,13 +306073,26 @@ type TransactionRoot struct {
 	Do    []FileTreeOp       `json:"do,omitempty"`    // tree: what a batch has
 	Write []TransactionWrite `json:"write,omitempty"` // volume
 	Size  int64              `json:"size,omitempty"`  // volume: its size from now on
-	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit
+	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit; records: a string
+	Batch []RecordOp         `json:"batch,omitempty"` // records: puts, deletes and checks, over the head or what From gives
 
 	// Table (section 16zz2) is a change of the table that the tree is, instead of the rest. Expect may be left out.
 	Table *TableChange `json:"table,omitempty"`
 
 	// last gives Do of one root once the others are staged: what a record of them says.
 	last func(made []TransactionRooted) ([]FileTreeOp, error)
+	// Of a record collection, instead of from and batch: typed rows, or a merge; and its indexes that go on with it (section 16zz9).
+	Typed   *TypedBatch          `json:"typed,omitempty"`
+	Bring   *RecordsMergeRequest `json:"bring,omitempty"`
+	Indexes []string             `json:"indexes,omitempty"`
+	did     *recDid
+
+	// next gives a collection's next generation instead of From and Batch, once the others without last or next are staged, and those
+	// with it that come before it in the request. head is the head (of a new collection: nil), held, and made the roots
+	// so far (TransactionRooted.reader). What the generation names is in the store or given to sink; its identity is set by the caller.
+	next func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error)
+	// lastBatch gives only Batch, at that time: what an index has to say of the generation that its source gets.
+	lastBatch func(head *RecordsReader, made []TransactionRooted) ([]RecordOp, error)
 }
 
 // TransactionFrom names a generation of the same kind whose content the new one has.
@@ -305976,26 +306119,78 @@ type TransactionWrite struct {
 type TransactionRooted struct {
 	Tree       string `json:"tree,omitempty"`
 	Volume     string `json:"volume,omitempty"`
+	Records    string `json:"records,omitempty"`
 	Generation uint64 `json:"generation"`
 	Commitment string `json:"commitment"`
+	// Batch counts what the batch of a collection did.
+	Batch *RecordsChanged `json:"batch,omitempty"`
+	// Typed and Merged say what typed and bring did.
+	Typed  *TypedBatchResult `json:"typed,omitempty"`
+	Merged *RecordsMerged    `json:"merged,omitempty"`
 
 	root *bundleRoot
 }
 
+// RecordsChanged counts records as RecordBatchResult does.
+type RecordsChanged struct {
+	Put       int `json:"put"`
+	New       int `json:"new"`
+	Unchanged int `json:"unchanged"`
+	Deleted   int `json:"deleted"`
+	Absent    int `json:"absent"`
+}
+
+// reader reads a collection's generation that has no name yet. The transaction that makes it must be under way; Close does nothing.
+func (r *TransactionRooted) reader(s *Store) *RecordsReader {
+	return &RecordsReader{s: s, root: r.root.rec, view: ftView{s: s, kind: recMap, tree: r.root.rec.tree}, closed: true}
+}
+
 func (r *TransactionRoot) root() (*rootKind, string) {
+	if r.Records != "" {
+		return recordKind, r.Records
+	}
 	if r.Volume != "" {
 		return volumeKind, r.Volume
 	}
 	return fileTreeKind, r.Tree
 }
 
-func (c *TransactionCondition) root() (*rootKind, string) {
-	return (&TransactionRoot{Tree: c.Tree, Volume: c.Volume}).root()
+// name makes the condition one on a member of a capture that is no snapshot.
+func (c *TransactionCondition) name(m *CaptureMember) {
+	switch m.Kind {
+	case "volume":
+		c.Volume = m.ID
+	case "records":
+		c.Records = m.ID
+	default:
+		c.Tree = m.ID
+	}
 }
 
-// typed reports whether the request concerns trees or volumes.
-func (q *TransactionRequest) typed() bool {
-	return len(q.Roots) > 0 || slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.Tree+c.Volume != "" })
+func (c *TransactionCondition) root() (*rootKind, string) {
+	return (&TransactionRoot{Tree: c.Tree, Volume: c.Volume, Records: c.Records}).root()
+}
+
+func (c *TransactionCondition) typed() bool { return c.Tree+c.Volume+c.Records != "" }
+
+// keyed reports whether the condition is about some records of a collection, and not about its head.
+func (c *TransactionCondition) keyed() bool {
+	return len(c.Check) > 0 || len(c.Ranges) > 0 || c.Since != 0
+}
+
+// typed reports whether the request concerns trees, volumes or record collections.
+func (q *TransactionRequest) typed() bool { return q.needs() > 1 }
+
+// needs is the least version that has what the request says.
+func (q *TransactionRequest) needs() int {
+	if slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.Records != "" || c.keyed() }) ||
+		slices.ContainsFunc(q.Roots, func(r TransactionRoot) bool { return r.Records != "" || r.Batch != nil }) {
+		return 3
+	}
+	if len(q.Roots) > 0 || slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.typed() }) {
+		return 2
+	}
+	return 1
 }
 
 func rootCommitment(x string) bool {
@@ -306004,24 +306199,38 @@ func rootCommitment(x string) bool {
 }
 
 func (q *TransactionRequest) checkRoots() error {
-	facts := 0
+	facts, checks, ranges := 0, 0, 0
 	for i := range q.If {
 		c := &q.If[i]
-		if c.Tree+c.Volume == "" {
-			if c.Generation != 0 || c.Commitment != "" {
-				return txnErr("condition %d: a generation belongs to a tree or volume", i)
+		if !c.typed() {
+			if c.Generation != 0 || c.Commitment != "" || c.keyed() {
+				return txnErr("condition %d: a generation belongs to a tree, volume or record collection, and checks to the last", i)
 			}
 			continue
 		}
 		_, id := c.root()
-		if c.Tree != "" && c.Volume != "" || c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || !validSnapshotUUID(id) ||
+		if c.Records != "" && c.keyed() {
+			if c.Tree+c.Volume+c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || c.Generation != 0 || !validSnapshotUUID(id) ||
+				(c.Since != 0) != (len(c.Ranges) > 0) || c.Since == 0 && c.Commitment != "" || !rootCommitment(c.Commitment) {
+				return txnErr("condition %d on records has checks, or ranges with the generation (since) after which nothing changed in them", i)
+			}
+			if err := recChecks(c.Check, c.Ranges); err != nil {
+				return fmt.Errorf("condition %d: %w", i, err)
+			}
+			facts, checks, ranges = facts+1, checks+len(c.Check), ranges+len(c.Ranges)
+			continue
+		}
+		if c.keyed() || c.Records != "" && c.Tree+c.Volume != "" || c.Tree != "" && c.Volume != "" || c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || !validSnapshotUUID(id) ||
 			c.Generation == 0 || !rootCommitment(c.Commitment) {
-			return txnErr("condition %d needs the UUID of a tree or a volume and its generation", i)
+			return txnErr("condition %d needs the UUID of a tree, a volume or a record collection and its generation", i)
 		}
 		facts++
 	}
 	if len(q.Roots) > rootTxnMax || facts > rootTxnFacts {
 		return txnErr("more than %d trees and volumes, or %d conditions on some", rootTxnMax, rootTxnFacts)
+	}
+	if checks > rootTxnChecks || ranges > rootTxnRanges {
+		return txnErr("conditions on more than %d keys or %d key ranges", rootTxnChecks, rootTxnRanges)
 	}
 	seen := map[string]bool{}
 	for i := range q.Roots {
@@ -306031,13 +306240,17 @@ func (q *TransactionRequest) checkRoots() error {
 			return txnErr("root %d: "+format, append([]any{i}, a...)...)
 		}
 		switch {
-		case r.Tree != "" && r.Volume != "" || !validSnapshotUUID(id) || isOwnerID(id):
-			return bad("needs the UUID of a tree or of a volume")
+		case b2i(r.Tree != "")+b2i(r.Volume != "")+b2i(r.Records != "") != 1 || !validSnapshotUUID(id) || isOwnerID(id):
+			return bad("needs the UUID of a tree, of a volume or of a record collection")
 		case seen[rootTxnKey(k, id)]:
 			return bad("%s %s is there twice", k.name(), id)
 		case r.Table != nil:
 			return bad("a table changes in a transaction, not here")
-		case r.Create == (r.Expect != 0) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
+		case k == recordKind && r.Expect == 0 && !r.Create && (r.From != nil || r.Commitment != ""):
+			return bad("from and commitment need the generation that is followed (expect)")
+		case k == recordKind && (r.Do != nil || r.Write != nil || r.Size != 0 || r.Merge != nil), k != recordKind && (r.Batch != nil || r.next != nil || r.lastBatch != nil || r.Typed != nil || r.Bring != nil || r.Indexes != nil):
+			return bad("a record collection has a batch, and nothing else has one")
+		case r.Create == (r.Expect != 0) && (k != recordKind || r.Create) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
 			return bad("needs the generation it follows (expect), or create")
 		case k == volumeKind && r.Do != nil || k == fileTreeKind && (r.Write != nil || r.Size != 0 || r.Note != nil):
 			return bad("a tree has operations (do), a volume ranges to write, a size and a note")
@@ -306051,6 +306264,16 @@ func (q *TransactionRequest) checkRoots() error {
 			return bad("%v", treeMergeCheck(r.Merge.Base, r.Merge.Prefer, r.Merge.Resolve))
 		case r.Size < 0 || k == volumeKind && r.Create && r.From == nil && r.Size == 0:
 			return bad("a new volume needs its size")
+		}
+		if k == recordKind {
+			if _, err := recNote(r.Note); err != nil {
+				return bad("%v", err)
+			}
+			if len(r.Batch) > 0 {
+				if err := (&RecordBatch{Ops: r.Batch}).check(); err != nil {
+					return fmt.Errorf("root %d: %w", i, err)
+				}
+			}
 		}
 		seen[rootTxnKey(k, id)] = true
 		for j := range r.Do {
@@ -306106,6 +306329,9 @@ func (s *Store) ownRoots(o *owner, q *TransactionRequest) error {
 				return fmt.Errorf("root %d: %w", i, err)
 			}
 		}
+		if err := r.ownCompose(has); err != nil {
+			return fmt.Errorf("root %d: %w", i, err)
+		}
 		for j := range r.Do {
 			if f := r.Do[j].From; f != nil {
 				src = append(src, *f)
@@ -306146,6 +306372,11 @@ type rootPart struct {
 	saved   *ftSaved
 	touched [][2]uint64 // (directory, inode) of every name an operation concerns, with names in names
 	names   []string
+	// recs is a collection's head, held (nil: a new one), rsrc the generation that it is made from, unlock ends its writer.
+	recs, rsrc *RecordsReader
+	unlock     func()
+	changed    *RecordsChanged
+
 	resumed bool            // the session goes on from the new generation
 	doubt   error           // of the transaction, when it ends
 	rd      *FileTreeReader // its reader, of a tree
@@ -306198,14 +306429,16 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			} else {
 				p.mount, p.tree, p.saved = m, m.w, m.w.save()
 				r := p.tree.Head()
-				p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+				p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}
 				if q.From != nil {
 					return fmt.Errorf("%w: tree %s is mounted for writing; it takes operations, not the content of another generation", errVolumeBusy, p.id)
 				}
 			}
 		}
 	}
-	if p.kind == fileTreeKind && p.mount != nil {
+	if p.kind == recordKind {
+		err = p.openRecords(ctx)
+	} else if p.kind == fileTreeKind && p.mount != nil {
 		// the mount's writer
 	} else if p.kind == fileTreeKind {
 		p.tree, err = composeWriter(ctx, func() bool { return s.treeMounted(p.id) }, func() (*FileTree, error) {
@@ -306216,7 +306449,7 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 		})
 		if err == nil && !q.Create {
 			r := p.tree.Head()
-			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r, nil}
 		}
 	} else {
 		if !q.Create {
@@ -306225,7 +306458,7 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 					d.mu.RLock()
 					h := d.head
 					d.mu.RUnlock()
-					p.sess, p.vol, p.head = d, d.w, &bundleRoot{volumeKind, h.Volume, h.Gen, h.commit, h, nil}
+					p.sess, p.vol, p.head = d, d.w, &bundleRoot{volumeKind, h.Volume, h.Gen, h.commit, h, nil, nil}
 				} else if !errors.Is(err, errVolumeClosed) {
 					return err
 				}
@@ -306259,18 +306492,18 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			})
 			if err == nil && !q.Create {
 				r := p.vol.Head()
-				p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
+				p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil, nil}
 			}
 		}
 	}
 	if err != nil || p.head == nil {
 		return err
 	}
-	if p.head.gen != q.Expect { // the open completed a checkpoint that a crash had cut off
-		return fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, p.head.gen, q.Expect)
+	if p.head.gen != q.Expect && (p.kind != recordKind || q.Expect != 0) { // the open completed a checkpoint that a crash had cut off
+		return fmt.Errorf("%w: head is %d, expected %d", p.stale(), p.head.gen, q.Expect)
 	}
 	if err := composeCommitment(q.Commitment, p.head.commit); err != nil {
-		return fmt.Errorf("%w: generation %d: %v", errVolumeConflict, p.head.gen, err)
+		return fmt.Errorf("%w: generation %d: %v", p.stale(), p.head.gen, err)
 	}
 	if p.src != nil && p.vol != nil {
 		if p.src.vol.geo != p.head.vol.geo {
@@ -306284,6 +306517,101 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 		}
 	}
 	return nil
+}
+
+// stale is what a head that is not the expected one is refused with.
+func (p *rootPart) stale() error {
+	if p.kind == recordKind {
+		return errRecordsConflict
+	}
+	return errVolumeConflict
+}
+
+// openRecords takes the collection's lock, which keeps every other batch, import, retention and deletion away, and its head.
+func (p *rootPart) openRecords(ctx context.Context) (err error) {
+	if p.unlock, err = p.s.recLockFor(ctx, p.id); err != nil {
+		return err
+	}
+	rd, err := p.s.RecordsOpen(p.id, 0)
+	switch {
+	case p.q.Create && err == nil:
+		rd.Close()
+		return fmt.Errorf("%w: collection %s exists", errRecordsConflict, p.id)
+	case p.q.Create && errors.Is(err, errNoSuchRecords):
+		return nil
+	case err != nil:
+		return err
+	}
+	p.recs, p.head = rd, &bundleRoot{recordKind, p.id, rd.root.Gen, rd.root.commit, nil, nil, rd.root}
+	return nil
+}
+
+// fillRecords stores the next generation of a collection.
+func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) error {
+	s, q := p.s, p.q
+	note, err := recNote(q.Note)
+	if err != nil {
+		return err
+	}
+	var size int64
+	for i := range q.Batch {
+		size += int64(len(q.Batch[i].Value))
+	}
+	st := VolumeCommitStats{}
+	k := s.newVolSink(size, &st)
+	defer k.abort()
+	head := &RecordsRoot{ID: p.id}
+	if p.recs != nil {
+		head = p.recs.root
+	}
+	next := head.succeed(note)
+	if q.next != nil {
+		x, err := q.next(p.recs, made, k)
+		if err != nil {
+			return err
+		}
+		next = x.as(next)
+		next.Note = cmp.Or(note, x.Note)
+		next.OriginID, next.OriginGen, next.Origin = x.OriginID, x.OriginGen, x.Origin
+	} else if p.rsrc != nil {
+		if p.recs != nil && (p.recs.root.Schema == 0) != (p.rsrc.root.Schema == 0) {
+			return fmt.Errorf("%w: %s and %s: a collection is typed from its first generation or never", errRecordsTyped, p.id, p.src.id)
+		}
+		next = p.rsrc.root.as(next)
+		if _, _, is := idxNoteParse(p.rsrc.root.Note); is && note == "" { // an index is one by its note (section 16zz7)
+			next.Note = p.rsrc.root.Note
+		}
+		if p.src.id != p.id { // not an older state of its own
+			next.OriginID, next.OriginGen, next.Origin = p.src.id, p.src.gen, p.src.commit
+		}
+	}
+	if len(q.Batch) > 0 {
+		if err := cmp.Or(ctx.Err(), head.plain(q.lastBatch != nil), next.plain(q.lastBatch != nil)); err != nil {
+			return err
+		}
+		x, err := s.recPlan(next.tree, q.Batch)
+		if err != nil {
+			return err
+		}
+		if err := x.apply(s, k, next); err != nil {
+			return err
+		}
+		p.changed = &x.RecordsChanged
+	}
+	if err := k.flush(); err != nil {
+		return err
+	}
+	if q.Bring != nil { // a merge of typed rows is checked before it has a name, as an import is (section 16zz6)
+		if err := s.recAdmit(next); err != nil {
+			return err
+		}
+	}
+	next.seal()
+	if err := s.recFeatures(next); err != nil {
+		return err
+	}
+	tmp, err := s.stageRoot(next.raw)
+	return p.stage(tmp, err, &bundleRoot{recordKind, next.ID, next.Gen, next.commit, nil, nil, next}, func() { s.idxNamed(next) })
 }
 
 // treeTxnMount returns the writable mount of a tree, if any.
@@ -306460,21 +306788,27 @@ func (p *rootPart) resume() {
 // source holds the generation that the new one is made from.
 func (p *rootPart) source() error {
 	f := p.q.From
-	if p.kind == volumeKind {
+	if p.kind == recordKind {
+		rd, err := p.s.RecordsOpen(f.ID, f.Generation)
+		if err != nil {
+			return err
+		}
+		p.src, p.rsrc, p.free = &bundleRoot{recordKind, f.ID, rd.root.Gen, rd.root.commit, nil, nil, rd.root}, rd, rd.Close
+	} else if p.kind == volumeKind {
 		rd, err := p.s.VolumeOpenReader(f.ID, f.Generation)
 		if err != nil {
 			return err
 		}
-		p.src, p.free = &bundleRoot{volumeKind, f.ID, rd.root.Gen, rd.root.commit, rd.root, nil}, rd.Close
+		p.src, p.free = &bundleRoot{volumeKind, f.ID, rd.root.Gen, rd.root.commit, rd.root, nil, nil}, rd.Close
 	} else {
 		rd, err := p.s.FileTreeOpenReader(f.ID, f.Generation)
 		if err != nil {
 			return err
 		}
-		p.src, p.rd, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root}, rd, rd.Close
+		p.src, p.rd, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root, nil}, rd, rd.Close
 	}
 	if err := composeCommitment(f.Commitment, p.src.commit); err != nil {
-		return fmt.Errorf("%w: from %s: %v", errVolumeConflict, volKey(f.ID, f.Generation), err)
+		return fmt.Errorf("%w: from %s: %v", p.stale(), volKey(f.ID, f.Generation), err)
 	}
 	return nil
 }
@@ -306482,6 +306816,9 @@ func (p *rootPart) source() error {
 // fill stores the next generation.
 func (p *rootPart) fill(ctx context.Context) error {
 	q := p.q
+	if p.kind == recordKind {
+		return p.fillRecords(ctx, nil)
+	}
 	if x := q.Merge; x != nil {
 		return p.merge(&TreeMergeRequest{Base: x.Base, Prefer: x.Prefer, Resolve: x.Resolve})
 	}
@@ -306629,16 +306966,24 @@ func (p *rootPart) close() {
 	if p.free != nil {
 		p.free()
 	}
+	if p.recs != nil {
+		p.recs.Close()
+	}
+	if p.unlock != nil {
+		p.unlock()
+	}
 }
 
-// revertRequest makes the next generation of a tree or volume out of an older one of its own (`tree revert`, `volume revert`).
+// revertRequest makes the next generation of a tree, volume or record collection out of an older one of its own (`tree revert`, `volume revert`).
 func revertRequest(r TransactionRoot, gen uint64) (TransactionRequest, error) {
 	k, id := r.root()
 	if gen == 0 || gen >= r.Expect {
 		return TransactionRequest{}, txnErr("going back needs -gen, a generation of the %s before its newest, %d", k.name(), r.Expect)
 	}
 	r.From = &TransactionFrom{ID: id, Generation: gen}
-	return TransactionRequest{Version: 2, Roots: []TransactionRoot{r}}, nil
+	q := TransactionRequest{Roots: []TransactionRoot{r}}
+	q.Version = q.needs()
+	return q, nil
 }
 
 func (cfg syncClientConfig) revert(r TransactionRoot, gen uint64, head func() (uint64, error), out *json.RawMessage) (err error) {
@@ -306663,11 +307008,61 @@ type rootTxn struct {
 	s      *Store
 	parts  []*rootPart // in the order in which they are opened
 	asked  []*rootPart // the same as in the request
-	conds  []TransactionCondition
+	conds  []*rootCond
 	intent string // its path; "": nothing is to be published
 	kept   []string
 	done   bool  // decided, and in place
 	doubt  error // whether it was decided, or whether all of it is in place, is not known
+}
+
+// rootCond is a condition on a root; one on some records of a collection was found to hold at the head with commitment seen.
+type rootCond struct {
+	*TransactionCondition
+	seen  [32]byte
+	since *RecordsReader
+}
+
+// holds looks at a condition on some records of a collection whose head is r. The caller sees to it that r stays readable.
+func (c *rootCond) holds(s *Store, r *RecordsRoot) error {
+	no := func(format string, a ...any) error {
+		return fmt.Errorf("%w on records %s@%d: "+format, append([]any{errTransactionCond, r.ID, r.Gen}, a...)...)
+	}
+	if len(c.Check) > 0 {
+		var failed *RecordsFailed
+		if _, err := s.recPlan(r.tree, c.Check); errors.As(err, &failed) {
+			return no("key %q: %s", failed.Key, failed.Why)
+		} else if err != nil {
+			return err
+		}
+	}
+	if c.since != nil {
+		key, changed, err := s.recChangedIn(c.since.root.tree, r.tree, c.Ranges)
+		if err != nil {
+			return err
+		} else if changed {
+			return no("key %q changed after generation %d", key, c.Since)
+		}
+	}
+	c.seen = r.commit
+	return nil
+}
+
+// look is the first look at a condition on records.
+func (c *rootCond) look(s *Store) (err error) {
+	rd, err := s.RecordsOpen(c.Records, 0)
+	if err != nil {
+		return err
+	}
+	defer rd.Close()
+	if c.Since != 0 {
+		if c.since, err = s.RecordsOpen(c.Records, c.Since); err != nil { // held until the end
+			return fmt.Errorf("since %d: %w", c.Since, err)
+		}
+		if err := composeCommitment(c.Commitment, c.since.root.commit); err != nil {
+			return fmt.Errorf("%w: generation %d: %v", errRecordsConflict, c.Since, err)
+		}
+	}
+	return c.holds(s, rd.root)
 }
 
 // stageRoots does what comes before the queue. The caller ends the result.
@@ -306683,8 +307078,13 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 		}
 	}()
 	for i := range q.If {
-		if q.If[i].Tree+q.If[i].Volume != "" {
-			x.conds = append(x.conds, q.If[i])
+		if q.If[i].typed() {
+			c := &rootCond{TransactionCondition: &q.If[i]}
+			if x.conds = append(x.conds, c); c.keyed() {
+				if err := c.look(s); err != nil {
+					return x, err
+				}
+			}
 		}
 	}
 	if len(q.Roots) == 0 {
@@ -306721,7 +307121,7 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	var wg sync.WaitGroup
 	slots := make(chan struct{}, rootTxnStagers)
 	for i, p := range x.asked {
-		if p.q.last != nil {
+		if p.q.last != nil || p.q.next != nil || p.q.lastBatch != nil {
 			continue
 		}
 		slots <- struct{}{}
@@ -306737,6 +307137,21 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 		return x, err
 	}
 	for i, p := range x.asked {
+		if p.q.next != nil || p.q.lastBatch != nil {
+			made := x.results()
+			if p.q.lastBatch != nil {
+				if p.q.Batch, err = p.q.lastBatch(p.recs, made); err == nil && len(p.q.Batch) > 0 {
+					err = (&RecordBatch{Ops: p.q.Batch}).check()
+				}
+			}
+			if err == nil {
+				err = p.fillRecords(ctx, made)
+			}
+			if err != nil {
+				return x, fmt.Errorf("root %d: %w", i, err)
+			}
+			continue
+		}
 		if p.q.last == nil {
 			continue
 		}
@@ -306770,6 +307185,11 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	if err := cmp.Or(s.ensureFeature(transactionFeature), s.ensureFeature(rootTxnFeature)); err != nil {
 		return x, err
 	}
+	if slices.ContainsFunc(x.parts, func(p *rootPart) bool { return p.kind == recordKind }) {
+		if err := s.ensureFeature(recTxnFeature); err != nil {
+			return x, err
+		}
+	}
 	s.vols.txns.open.Add(1) // before the end of the journal is looked at: from here on nothing after it folds
 	x.intent = filepath.Join(s.root, "journal", rootTxnPrefix+newUUIDv7()+rootTxnExt)
 	roots := make([]*bundleRoot, len(x.parts))
@@ -306796,6 +307216,16 @@ func (x *rootTxn) results() (out []TransactionRooted) {
 		r := TransactionRooted{Tree: p.id, Generation: p.next.gen, Commitment: hex.EncodeToString(p.next.commit[:]), root: p.next}
 		if p.kind == volumeKind {
 			r.Tree, r.Volume = "", p.id
+		} else if p.kind == recordKind {
+			r.Tree, r.Records, r.Batch = "", p.id, p.changed
+			if did := p.q.did; did != nil {
+				if r.Typed = did.typed; r.Typed != nil {
+					r.Typed.Root = p.next.rec
+				}
+				if r.Merged = did.merged; r.Merged != nil {
+					r.Merged.Root = p.next.rec
+				}
+			}
 		}
 		out = append(out, r)
 	}
@@ -306809,6 +307239,26 @@ func (x *rootTxn) reserve() error {
 	if x == nil {
 		return nil
 	}
+	again, err := x.reserveHeads()
+	if err != nil {
+		return err
+	}
+	// The heads stay as they are now, and the nodes below them as long as the transaction runs.
+	for _, a := range again {
+		if err := a.c.holds(x.s, a.r); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+type rootCondAt struct {
+	c *rootCond
+	r *RecordsRoot
+}
+
+// reserveHeads is reserve but for the conditions on records of collections that have another head than when they were looked at.
+func (x *rootTxn) reserveHeads() (again []rootCondAt, _ error) {
 	s := x.s
 	v := &s.vols
 	v.mu.Lock()
@@ -306829,29 +307279,35 @@ func (x *rootTxn) reserve() error {
 		return nil
 	}
 	for i := range x.conds {
-		c := &x.conds[i]
+		c := x.conds[i]
 		k, id := c.root()
 		if err := keep(k, id); err != nil {
-			return err
+			return nil, err
 		}
 		r, err := s.typedRoot(k, id, 0)
 		if err != nil {
-			return err
+			return nil, err
+		}
+		if c.keyed() {
+			if r.commit != c.seen {
+				again = append(again, rootCondAt{c, r.rec})
+			}
+			continue
 		}
 		if err := composeCommitment(c.Commitment, r.commit); err != nil || r.gen != c.Generation {
-			return fmt.Errorf("%w: the head of %s %s is generation %d (%x)", errTransactionCond, k.name(), id, r.gen, r.commit[:4])
+			return nil, fmt.Errorf("%w: the head of %s %s is generation %d (%x)", errTransactionCond, k.name(), id, r.gen, r.commit[:4])
 		}
 	}
 	for _, p := range x.parts {
 		if err := keep(p.kind, p.id); err != nil {
-			return err
+			return nil, err
 		}
 		// Its writer sees to it that the head is what it was, so no directory is listed here, where all other changes wait.
 		if _, err := os.Lstat(p.path()); !os.IsNotExist(err) {
-			return cmp.Or(err, fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(p.id, p.next.gen)))
+			return nil, cmp.Or(err, fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(p.id, p.next.gen)))
 		}
 	}
-	return nil
+	return again, nil
 }
 
 func (x *rootTxn) rows(w *transactionWriter) {
@@ -306973,6 +307429,11 @@ func (x *rootTxn) end() {
 		p.doubt = x.doubt
 		p.close()
 	}
+	for _, c := range x.conds {
+		if c.since != nil {
+			c.since.Close()
+		}
+	}
 }
 
 // sync makes the new names durable, and then removes the intent, durably: once a participant can be removed, nothing may
@@ -307011,6 +307472,18 @@ func encodeRootIntent(end int64, roots []*bundleRoot) []byte {
 	return append(b, sum[:]...)
 }
 
+// parseTxnRoot is parseTypedRoot for a root that may also be a record collection's.
+func parseTxnRoot(raw []byte) (*bundleRoot, error) {
+	if !bytes.HasPrefix(raw, []byte(recRootMagic)) {
+		return parseTypedRoot(raw)
+	}
+	r, err := parseRecordsRoot(raw)
+	if err != nil {
+		return nil, err
+	}
+	return &bundleRoot{recordKind, r.ID, r.Gen, r.commit, nil, nil, r}, nil
+}
+
 func parseRootIntent(b []byte) (end int64, roots []*bundleRoot, err error) {
 	n := len(b) - sha256.Size
 	if n < len(rootTxnMagic) || string(b[:len(rootTxnMagic)]) != rootTxnMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
@@ -307020,7 +307493,7 @@ func parseRootIntent(b []byte) (end int64, roots []*bundleRoot, err error) {
 	end = int64(r.uvarint(math.MaxInt64))
 	seen := map[string]bool{}
 	for range r.count(rootTxnMax) {
-		x, err := parseTypedRoot(r.take(r.count(volRootMaxSize)))
+		x, err := parseTxnRoot(r.take(r.count(volRootMaxSize)))
 		if err = cmp.Or(r.err, err); err != nil {
 			return 0, nil, fmt.Errorf("intent: %w", err)
 		}
@@ -307106,7 +307579,7 @@ func (s *Store) rootInPlace(r *bundleRoot) (ok, gone bool, err error) {
 		if bytes.Equal(b, r.raw()) {
 			return true, false, nil
 		}
-		if x, perr := parseTypedRoot(b); perr == nil {
+		if x, perr := parseTxnRoot(b); perr == nil {
 			return false, false, fmt.Errorf("%s %s is another generation (%x) than the decided one (%x)", r.kind.name(), volKey(r.id, r.gen), x.commit[:4], r.commit[:4])
 		}
 		return false, false, nil // damaged: the intent has it whole
@@ -309562,7 +310035,7 @@ func runView(args []string) {
 //	           any client puts them, with multipart, delta sync, copies; they are durable, counted and seen as they come
 //	deletions  empty objects under .stage/gone/BUCKET/KEY
 //	scopes     what the stage may change, each with a snapshot of it at the start, the base: the expected old heads
-//	roots      new generations of trees and volumes: a staged root of its own ID, the root it is for, and the head expected there
+//	roots      new generations of trees, volumes and record collections: a staged root of its own ID, the root it is for, and the head expected there
 //	record     .stage/record.json: identity, times, state, all of the above but the payload
 //
 // The ID is the caller's, so creating, committing and discarding can be repeated: it is the operation's identity, whatever
@@ -309576,7 +310049,7 @@ func runView(args []string) {
 //
 // Typed roots are participants of the same transaction (section 16zx): each target gets its next generation, whose content is the staged
 // one's, and the staged heads are conditions, so what was acknowledged there is in the commit or refuses it. Objects, trees and
-// volumes of a stage are therefore decided together, up to stageRootsMax roots.
+// volumes of a stage are therefore decided together, up to stageRootsMax roots, and record collections since DF246.
 //
 // Reclaim. Nothing of a stage is hidden: its bucket, bases and staged roots are listed as others are. discard aborts its uploads and removes
 // payload, history, bases and the staged roots that it made. A commit removes the same, and leaves the record for a day as
@@ -310585,11 +311058,11 @@ func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) 
 // stageTyped adds a new generation of a volume or tree to the stage: a fork of the target's head, which the client then
 // changes as any other, or one that is there.
 func (s *Store) stageTyped(r *StageRecord, q StageRequest) (*StageReport, error) {
-	if q.Root == nil || q.Root.Kind != "volume" && q.Root.Kind != "tree" || !validSnapshotUUID(q.Root.Target) || isOwnerID(q.Root.Target) ||
+	if q.Root == nil || ownRootKind(q.Root.Kind) == nil || !validSnapshotUUID(q.Root.Target) || isOwnerID(q.Root.Target) ||
 		q.Root.Staged != "" && !validSnapshotUUID(q.Root.Staged) || q.Root.Staged == q.Root.Target {
-		return nil, fmt.Errorf("%w: a root is a volume or tree, its target, and optionally the ID of the new one", errVolumeArgument)
+		return nil, fmt.Errorf("%w: a root is a volume, tree or record collection (records), its target, and optionally the ID of the new one", errVolumeArgument)
 	}
-	k, x := ownRootKind(q.Root.Kind), *q.Root
+	k, x := ownRootKind(q.Root.Kind), *q.Root // a record collection since DF246
 	head, err := s.typedRoot(k, x.Target, 0)
 	if err != nil {
 		return nil, err
@@ -310643,6 +311116,15 @@ func (s *Store) stageFork(k *rootKind, x *StageRoot) error {
 	defer s.beginOp()()
 	var err error
 	var was *bundleRoot
+	if k == recordKind {
+		if _, err = s.RecordsRootAt(x.Target, x.Generation); err == nil {
+			err = s.ownDerived(x.Kind, x.Target, x.Kind, x.Staged)
+		}
+		if err == nil {
+			_, err = s.recordsForkAs(x.Staged, x.Target, x.Generation, "")
+		}
+		return err
+	}
 	if k == volumeKind {
 		rd, oerr := s.VolumeOpenReader(x.Target, x.Generation)
 		if oerr != nil {
@@ -310698,6 +311180,8 @@ func (s *Store) stagePrepared(r *StageRecord, x *stagePlan) (string, Transaction
 		still := TransactionCondition{Tree: o.id, Generation: o.gen, Commitment: commit} // or a change that was acknowledged would be lost
 		if o.kind == volumeKind {
 			root.Tree, root.Volume, still.Tree, still.Volume = "", y.Target, "", o.id
+		} else if o.kind == recordKind {
+			root.Tree, root.Records, still.Tree, still.Records = "", y.Target, "", o.id
 		}
 		q.Roots, q.If = append(q.Roots, root), append(q.If, still)
 	}
@@ -310838,7 +311322,7 @@ func (s *Store) stageCommit(ctx context.Context, r *StageRecord, q StageRequest)
 		}
 		if errors.Is(err, errTransactionCond) { // of the staged roots; those of names are errStageConflict
 			err = fmt.Errorf("%w: %v", errStageMoved, err)
-		} else if errors.Is(err, errVolumeConflict) {
+		} else if errors.Is(err, errVolumeConflict) || errors.Is(err, errRecordsConflict) {
 			err = fmt.Errorf("%w: %v", errStageConflict, err)
 		}
 		if !again || !errors.Is(err, errStageMoved) {
@@ -310953,13 +311437,15 @@ func (s *Store) stageDropRoots(r *StageRecord) (roots, snaps int, err error) {
 		}
 		if x.Kind == "volume" {
 			err = s.VolumeDelete(x.Staged)
+		} else if x.Kind == "records" {
+			err = s.RecordsDelete(x.Staged)
 		} else {
 			err = s.FileTreeDelete(x.Staged)
 		}
 		if err == nil {
 			roots++
 			fireTestHook(hookStageStep)
-		} else if !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) {
+		} else if !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) && !errors.Is(err, errNoSuchRecords) {
 			return roots, snaps, fmt.Errorf("%s %s: %w", x.Kind, x.Staged, err)
 		}
 	}
@@ -311440,7 +311926,7 @@ func stageImport(cfg rootTransferConfig, id string, files []string, snap, prefix
 }
 
 const stageUsage = `usage: zeros3 stage COMMAND -endpoint URL [flags] ...
-A stage prepares a change of many objects, or of one volume or tree, beside what is there, and commits it at once or gives it back.
+A stage prepares a change of many objects, or of volumes, trees and record collections, beside what is there, and commits it at once or gives it back.
   new                             print a new ID; creating, committing and discarding with it can be repeated
   create [-id ID] [-ttl 168h] [-note TEXT] [s3://BUCKET[/PREFIX]...]   what objects it may change; notes what is there now. Prints the ID
   put [-mirror] ID DIR s3://BUCKET[/PREFIX]    stage files; run again it goes on. -mirror: what DIR lacks is deleted
@@ -311449,6 +311935,7 @@ A stage prepares a change of many objects, or of one volume or tree, beside what
   delete [-prefix] ID s3://BUCKET/KEY...
   tree ID TREE [STAGED]           stage a new generation of a tree: prints a fork to change (zeros3 tree), or takes STAGED
   volume ID VOLUME [STAGED]       the same for a volume
+  records ID COLLECTION [STAGED]  the same for a record collection (zeros3 records)
   list                            all stages
   show ID                         state, and what is staged; changes ID: every row of it
   check ID                        read and verify all of it: would it commit now? Prints "prepared"
@@ -311557,7 +312044,7 @@ func runStage(args []string) {
 			q.Delete = a[1:]
 		}
 		call()
-	case "tree", "volume":
+	case "tree", "volume", "records":
 		want(len(a) == 2 || len(a) == 3)
 		q.Op, q.Root = "root", &StageRoot{Kind: cmd, Target: a[1]}
 		if len(a) == 3 {
@@ -328621,7 +329108,8 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 //
 //	"ZS3RECRT" | u16 version | 6 zero bytes | UUID | u64 generation | i64 created (Unix ns) | u64 parent generation |
 //	its commitment | origin UUID | u64 origin generation | its commitment | u64 records | u64 key bytes | u64 value bytes |
-//	tree reference (digest, u32 bytes, u8 level) | u16 note bytes | note | CRC32C of everything before it
+//	tree reference (digest, u32 bytes, u8 level) | version 2, a typed collection (section 16zz6): u32 schema number, schema digest, u64 rows |
+//	u16 note bytes | note | CRC32C of everything before it
 //
 // Batch. A batch is a list of puts, deletes and checks, at most recBatchOps of them and recBatchBytes of keys and values,
 // each key once, and optionally the head it is for. Checks (absent, present, a value's SHA-256) are read at the head under
@@ -328641,7 +329129,8 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 //
 // The store feature "records" is recorded before the first root, so builds that would not see these roots refuse the store.
 // Owners and captures take collections since DF239, archives (section 15n) since DF243: a generation is an archive root, its
-// root and nodes records, its values content, with a catalog that lists the records. Not here: transactions over several roots.
+// root and nodes records, its values content, with a catalog that lists the records. Transactions (section 16zx) publish
+// generations of collections together with objects, trees, volumes and other collections since DF246.
 // =============================================================================
 
 const (
@@ -328818,6 +329307,9 @@ type RecordsRoot struct {
 	KeyBytes   int64     `json:"key_bytes"`
 	ValueBytes int64     `json:"value_bytes"`
 	Note       string    `json:"note,omitempty"`
+	Schema     uint32    `json:"schema,omitempty"` // the number of its schema: a typed collection (section 16zz6, DF244); 0: opaque
+	SchemaHash [32]byte  `json:"-"`
+	Rows       int64     `json:"rows,omitempty"` // of a typed one; Records counts its schemas and large values too
 
 	tree   volRef
 	raw    []byte
@@ -328838,11 +329330,15 @@ func (r *RecordsRoot) MarshalJSON() ([]byte, error) {
 		Contents   string `json:"contents"`
 		Parent     string `json:"parent,omitempty"`
 		Origin     string `json:"origin_commitment,omitempty"`
+		SchemaHash string `json:"schema_hash,omitempty"`
 		NodeBytes  uint32 `json:"top_node_bytes,omitempty"`
 		Levels     int    `json:"levels"`
 	}{plain: (*plain)(r), Commitment: hex.EncodeToString(r.commit[:]), Contents: hex.EncodeToString(r.tree.sum[:]), NodeBytes: r.tree.n}
 	if r.tree.n > 0 {
 		v.Levels = int(r.tree.level) + 1
+	}
+	if r.Schema > 0 {
+		v.SchemaHash = hex.EncodeToString(r.SchemaHash[:])
 	}
 	if r.ParentGen > 0 {
 		v.Parent = hex.EncodeToString(r.Parent[:])
@@ -328862,9 +329358,9 @@ func (r *RecordsRoot) refs() []volRef {
 
 func (r *RecordsRoot) seal() {
 	le := binary.LittleEndian
-	b := make([]byte, 0, recRootFixed+len(r.Note))
+	b := make([]byte, 0, recRootFixed+recTypedFixed+len(r.Note))
 	b = append(b, recRootMagic...)
-	b = append(le.AppendUint16(b, recRootVersion), 0, 0, 0, 0, 0, 0)
+	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0))), 0, 0, 0, 0, 0, 0)
 	u := volUUIDBytes(r.ID)
 	b = append(b, u[:]...)
 	b = le.AppendUint64(b, r.Gen)
@@ -328882,6 +329378,9 @@ func (r *RecordsRoot) seal() {
 	b = le.AppendUint64(b, uint64(r.KeyBytes))
 	b = le.AppendUint64(b, uint64(r.ValueBytes))
 	b = r.tree.append(b)
+	if r.Schema > 0 {
+		b = le.AppendUint64(append(le.AppendUint32(b, r.Schema), r.SchemaHash[:]...), uint64(r.Rows))
+	}
 	b = le.AppendUint16(b, uint16(len(r.Note)))
 	b = append(b, r.Note...)
 	r.raw = le.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
@@ -328891,14 +329390,15 @@ func (r *RecordsRoot) seal() {
 func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 	bad := func(why string) (*RecordsRoot, error) { return nil, fmt.Errorf("%w: %s", errRecordsRoot, why) }
 	le := binary.LittleEndian
-	if len(b) < recRootFixed || len(b) > recRootFixed+recMaxNote || string(b[:8]) != recRootMagic {
+	if len(b) < recRootFixed || len(b) > recRootFixed+recTypedFixed+recMaxNote || string(b[:8]) != recRootMagic {
 		return bad("header")
 	}
 	if crc32.Checksum(b[:len(b)-4], castagnoliTable) != le.Uint32(b[len(b)-4:]) {
 		return bad("checksum")
 	}
-	if v := le.Uint16(b[8:]); v != recRootVersion {
-		return bad(fmt.Sprintf("version %d (this build reads %d)", v, recRootVersion))
+	version := le.Uint16(b[8:])
+	if version != recRootVersion && version != recRootVersion+1 || version != recRootVersion && len(b) < recRootFixed+recTypedFixed {
+		return bad(fmt.Sprintf("version %d (this build reads %d and %d)", version, recRootVersion, recRootVersion+1))
 	}
 	p := b[16 : len(b)-4]
 	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
@@ -328916,6 +329416,14 @@ func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 	r.Records, r.KeyBytes, r.ValueBytes = int64(u64()), int64(u64()), int64(u64())
 	copy(r.tree.sum[:], take(32))
 	r.tree.n, r.tree.level = le.Uint32(take(4)), take(1)[0]
+	if version != recRootVersion {
+		r.Schema = le.Uint32(take(4))
+		copy(r.SchemaHash[:], take(32))
+		r.Rows = int64(u64())
+		if r.Schema == 0 || r.Schema > typedMaxSchemas || r.Rows < 0 || r.Rows > r.Records-int64(r.Schema) {
+			return bad("schema")
+		}
+	}
 	if n := int(le.Uint16(take(2))); n != len(p) {
 		return bad("note")
 	}
@@ -328988,29 +329496,55 @@ func (s *Store) RecordsRootAt(id string, gen uint64) (*RecordsRoot, error) {
 	return r, nil
 }
 
+// recFeatures records what a root needs of its reader, before anything publishes it: recPublish, and transactions (section 16zx).
+func (s *Store) recFeatures(r *RecordsRoot) error {
+	if r.Schema > 0 {
+		if err := s.ensureFeature(recTypedFeature); err != nil {
+			return err
+		}
+	}
+	return s.ensureFeature(recFeature)
+}
+
 func (s *Store) recPublish(r *RecordsRoot) error {
 	if s.sharedOpen {
 		return errors.New("records: the store is open read-only")
 	}
 	r.seal()
-	return s.publishRoot(recordKind, r.ID, r.Gen, r.raw, nil)
+	if err := s.recFeatures(r); err != nil {
+		return err
+	}
+	err := s.publishRoot(recordKind, r.ID, r.Gen, r.raw, nil)
+	s.idxNamed(r)
+	return err
 }
 
-// recLock serializes the batches, forks of a head and deletions of one collection in this process; one writer process has a
-// store (section 13).
+// recLock serializes the batches, imports, retention and deletions of one collection in this process, and the transactions that
+// change it (section 16zx); one writer process has a store (section 13). Order: recLock, then the namespace's queue, then vols.mu. A
+// transaction takes those of its collections in the order of its participants, before the queue.
 func (s *Store) recLock(id string) func() {
+	unlock, _ := s.recLockFor(context.Background(), id)
+	return unlock
+}
+
+// recLockFor is recLock, unless ctx ends before.
+func (s *Store) recLockFor(ctx context.Context, id string) (func(), error) {
 	s.vols.mu.Lock()
 	if s.vols.recLocks == nil {
-		s.vols.recLocks = map[string]*sync.Mutex{}
+		s.vols.recLocks = map[string]chan struct{}{}
 	}
 	m := s.vols.recLocks[id]
 	if m == nil {
-		m = &sync.Mutex{}
+		m = make(chan struct{}, 1)
 		s.vols.recLocks[id] = m
 	}
 	s.vols.mu.Unlock()
-	m.Lock()
-	return m.Unlock
+	select {
+	case m <- struct{}{}:
+		return func() { <-m }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
 // RecordsCreate publishes generation 1 of a new, empty collection.
@@ -329045,8 +329579,12 @@ func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsR
 	defer rd.Close()
 	defer s.beginOp()()
 	src := rd.root
+	if _, _, is := idxNoteParse(src.Note); is && note == "" {
+		note = src.Note // a fork of an index is an index of the same source (section 16zz7)
+	}
 	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
-		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree}
+		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree,
+		Schema: src.Schema, SchemaHash: src.SchemaHash, Rows: src.Rows}
 	return r, s.recPublish(r)
 }
 
@@ -329513,6 +330051,9 @@ type RecordBatch struct {
 	Expect  uint64     `json:"expect,omitempty"` // the head the batch is for (0: whichever)
 	Note    string     `json:"note,omitempty"`
 	Ops     []RecordOp `json:"ops"`
+
+	index bool         // made by an index's refresh (section 16zz7)
+	over  *RecordsRoot // the records that the batch changes, when not the head's
 }
 
 // RecordBatchResult says what a batch did.
@@ -329550,8 +330091,8 @@ func (b *RecordBatch) check() error {
 	if len(b.Ops) == 0 || len(b.Ops) > recBatchOps {
 		return fmt.Errorf("%w: a batch has 1 to %d operations", errRecords, recBatchOps)
 	}
-	if len(b.Note) > recMaxNote {
-		return fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+	if len(b.Note) > recMaxNote || !b.index && strings.HasPrefix(b.Note, idxNote) {
+		return fmt.Errorf("%w: a note has at most %d bytes and does not begin with %q", errRecords, recMaxNote, idxNote)
 	}
 	var total int64
 	seen := make(map[string]struct{}, len(b.Ops))
@@ -329639,113 +330180,368 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 		return nil, err
 	}
 	defer rd.Close()
+	if err := rd.root.plain(b.index); err != nil {
+		return nil, err
+	}
+	if b.Expect != 0 && b.Expect != rd.root.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, rd.root.Gen, b.Expect)
+	}
+	return s.recApply(rd, b, nil)
+}
+
+// plain refuses ordinary batches on what they would spoil: a typed collection, whose rows would not be checked, and (index: this
+// batch is not its own) an index.
+func (r *RecordsRoot) plain(index bool) error {
+	if r.Schema > 0 {
+		return fmt.Errorf("%w: change it by typed batches", errRecordsTyped)
+	}
+	if _, _, is := idxNoteParse(r.Note); is && !index {
+		return fmt.Errorf("%w: %s", errIndexRecords, r.ID)
+	}
+	return nil
+}
+
+// recTyped is what the root of a typed collection says of its schema and rows (section 16zz6).
+type recTyped struct {
+	schema uint32
+	hash   [32]byte
+	rows   int64
+}
+
+// recApply makes the generation after the one rd reads, the head, by a batch that was checked. Held: the collection's lock.
+func (s *Store) recApply(rd *RecordsReader, b *RecordBatch, typed *recTyped) (*RecordBatchResult, error) {
 	head := rd.root
-	if b.Expect != 0 && b.Expect != head.Gen {
-		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, head.Gen, b.Expect)
+	from := head
+	if b.over != nil {
+		from = b.over
 	}
-	ops := slices.Clone(b.Ops)
-	slices.SortFunc(ops, func(x, y RecordOp) int { return strings.Compare(x.Key, y.Key) })
-	index := make(map[string]int, len(b.Ops))
-	for i := range b.Ops {
-		index[b.Ops[i].Key] = i
+	p, err := s.recPlan(from.tree, b.Ops)
+	if err != nil {
+		return nil, err
 	}
-	res := &RecordBatchResult{Root: head}
-	old := make([]recVal, len(ops))
-	had := make([]bool, len(ops))
-	var expect int64
-	changes := false
-	it := rd.view.iter(ops[0].Key) // one pass through the head in key order: each node on the way is read once
-	have := it.next()
-	for i := range ops {
-		o := &ops[i]
-		for have && it.key < o.Key {
-			have = it.next()
-		}
-		if err := it.err(); err != nil {
-			return nil, err
-		}
-		if have && it.key == o.Key {
-			if old[i], err = recDecode(it.val); err != nil {
-				return nil, err
-			}
-			had[i] = true
-		}
-		fail := func(why string) error { return &RecordsFailed{index[o.Key], o.Key, why} }
-		switch {
-		case o.If == "absent" && had[i]:
-			return nil, fail("the key is present")
-		case o.If == "present" && !had[i]:
-			return nil, fail("the key is absent")
-		case o.SHA256 != "" && !had[i]:
-			return nil, fail("the key is absent")
-		case o.SHA256 != "":
-			if want, _ := decodeHexSHA256(o.SHA256); old[i].sum() != want {
-				return nil, fail("the value has another SHA-256")
-			}
-		}
-		if o.Op != "check" {
-			changes = true
-			expect += int64(len(o.Value))
-		}
-	}
-	if !changes {
-		return res, nil
+	if !p.changes {
+		return &RecordBatchResult{Root: head}, nil
 	}
 	st := VolumeCommitStats{}
-	k := s.newVolSink(expect, &st)
+	k := s.newVolSink(p.size, &st)
 	defer k.abort()
-	rows := make([]ftRow, 0, len(ops))
-	next := *head
-	for i := range ops {
-		o := &ops[i]
-		switch o.Op {
-		case "put":
-			v, err := recCut(k, o.Value)
-			if err != nil {
-				return nil, err
-			}
-			enc := v.encode()
-			if had[i] {
-				if bytes.Equal(enc, old[i].encode()) {
-					res.Unchanged++
-					continue
-				}
-				next.ValueBytes -= old[i].length()
-			} else {
-				res.New++
-				next.Records++
-				next.KeyBytes += int64(len(o.Key))
-			}
-			next.ValueBytes += v.length()
-			res.Put++
-			rows = append(rows, ftRow{key: o.Key, val: enc})
-		case "delete":
-			if !had[i] {
-				res.Absent++
-				continue
-			}
-			res.Deleted++
-			next.Records--
-			next.KeyBytes -= int64(len(o.Key))
-			next.ValueBytes -= old[i].length()
-			rows = append(rows, ftRow{key: o.Key})
-		}
+	r := head.succeed(b.Note)
+	r.tree, r.Records, r.KeyBytes, r.ValueBytes = from.tree, from.Records, from.KeyBytes, from.ValueBytes
+	if typed != nil {
+		r.Schema, r.SchemaHash, r.Rows = typed.schema, typed.hash, typed.rows
 	}
-	if next.tree, err = recMap.edit(s, k, head.tree, rows); err != nil {
+	if err := p.apply(s, k, r); err != nil {
 		return nil, err
 	}
 	if err := k.flush(); err != nil {
 		return nil, err
 	}
-	r := &RecordsRoot{ID: head.ID, Gen: head.Gen + 1, Created: ftNow().UTC(), ParentGen: head.Gen, Parent: head.commit,
-		OriginID: head.OriginID, OriginGen: head.OriginGen, Origin: head.Origin, Records: next.Records, KeyBytes: next.KeyBytes,
-		ValueBytes: next.ValueBytes, Note: b.Note, tree: next.tree}
 	if err := s.recPublish(r); err != nil {
 		return nil, err
 	}
-	res.Root, res.Committed = r, true
-	res.NodesNew, res.NodeBytes, res.ChunksNew, res.ChunkBytes = st.NodesNew, st.NodeBytes, st.BlocksNew, st.BlockBytes
-	return res, nil
+	c := &p.RecordsChanged
+	return &RecordBatchResult{Root: r, Committed: true, Put: c.Put, New: c.New, Unchanged: c.Unchanged, Deleted: c.Deleted, Absent: c.Absent,
+		NodesNew: st.NodesNew, NodeBytes: st.NodeBytes, ChunksNew: st.BlocksNew, ChunkBytes: st.BlockBytes}, nil
+}
+
+// succeed returns the generation after r with the same content, yet without commitment. r without a generation is no collection yet.
+func (r *RecordsRoot) succeed(note string) *RecordsRoot {
+	n := *r
+	n.Gen, n.Created, n.ParentGen, n.Parent, n.Note = r.Gen+1, ftNow().UTC(), r.Gen, r.commit, note
+	n.raw, n.commit = nil, [32]byte{}
+	return &n
+}
+
+// as returns the content of r under the identity, lineage and note of o.
+func (r *RecordsRoot) as(o *RecordsRoot) *RecordsRoot {
+	n := *r
+	n.ID, n.Gen, n.Created, n.ParentGen, n.Parent, n.Note = o.ID, o.Gen, o.Created, o.ParentGen, o.Parent, o.Note
+	n.OriginID, n.OriginGen, n.Origin = o.OriginID, o.OriginGen, o.Origin
+	n.raw, n.commit = nil, [32]byte{}
+	return &n
+}
+
+// recNote reads a note given as JSON.
+func recNote(raw json.RawMessage) (note string, err error) {
+	if len(raw) > 0 {
+		err = json.Unmarshal(raw, &note)
+	}
+	if err != nil || len(note) > recMaxNote {
+		return "", fmt.Errorf("%w: a note is a string of at most %d bytes", errRecords, recMaxNote)
+	}
+	return note, nil
+}
+
+// recSeeker finds rows for ascending keys; each node on the way to them is read once, and none between them.
+type recSeeker struct {
+	cur  ftCursor
+	used bool
+}
+
+func (s *Store) recSeeker(tree volRef) *recSeeker {
+	return &recSeeker{cur: ftCursor{s: s, kind: recMap, root: tree}}
+}
+
+// row returns the row of key as it is encoded, nil if there is none.
+func (x *recSeeker) row(key string) ([]byte, error) {
+	c := &x.cur
+	if !x.used {
+		x.used = true
+		c.seek(key)
+	} else if c.valid() && c.key() < key {
+		f := c.top()
+		if f.i+1 < len(f.n.keys) && f.n.keys[f.i+1] >= key { // as in a batch of neighbours
+			f.i++
+		} else if j, _ := slices.BinarySearch(f.n.keys[f.i:], key); f.i+j < len(f.n.keys) {
+			f.i += j
+		} else {
+			c.seek(key)
+		}
+	}
+	if c.err != nil || !c.valid() || c.key() != key {
+		return nil, c.err
+	}
+	return c.val(), nil
+}
+
+// recPlan is a batch in key order with the rows it finds below tree; its conditions hold there.
+type recPlan struct {
+	RecordsChanged
+	ops     []RecordOp
+	old     []recVal
+	had     []bool
+	size    int64 // of the values to put
+	changes bool  // it is not checks alone
+}
+
+func (s *Store) recPlan(tree volRef, l []RecordOp) (*recPlan, error) {
+	p := &recPlan{ops: slices.Clone(l), old: make([]recVal, len(l)), had: make([]bool, len(l))}
+	slices.SortFunc(p.ops, func(x, y RecordOp) int { return strings.Compare(x.Key, y.Key) })
+	at := s.recSeeker(tree)
+	for i := range p.ops {
+		o := &p.ops[i]
+		raw, err := at.row(o.Key)
+		if err != nil {
+			return nil, err
+		}
+		if raw != nil {
+			if p.old[i], err = recDecode(raw); err != nil {
+				return nil, err
+			}
+			p.had[i] = true
+		}
+		fail := func(why string) error {
+			return &RecordsFailed{slices.IndexFunc(l, func(x RecordOp) bool { return x.Key == o.Key }), o.Key, why}
+		}
+		switch {
+		case o.If == "absent" && p.had[i]:
+			return nil, fail("the key is present")
+		case o.If == "present" && !p.had[i]:
+			return nil, fail("the key is absent")
+		case o.SHA256 != "" && !p.had[i]:
+			return nil, fail("the key is absent")
+		case o.SHA256 != "":
+			if want, _ := decodeHexSHA256(o.SHA256); p.old[i].sum() != want {
+				return nil, fail("the value has another SHA-256")
+			}
+		}
+		if o.Op != "check" {
+			p.changes = true
+			p.size += int64(len(o.Value))
+		}
+	}
+	return p, nil
+}
+
+// apply gives the new values and nodes to the sink, and r, which has the content that the plan was made for, the new one.
+func (p *recPlan) apply(s *Store, k *volSink, r *RecordsRoot) (err error) {
+	rows := make([]ftRow, 0, len(p.ops))
+	for i := range p.ops {
+		o := &p.ops[i]
+		switch o.Op {
+		case "put":
+			v, err := recCut(k, o.Value)
+			if err != nil {
+				return err
+			}
+			enc := v.encode()
+			if p.had[i] {
+				if bytes.Equal(enc, p.old[i].encode()) {
+					p.Unchanged++
+					continue
+				}
+				r.ValueBytes -= p.old[i].length()
+			} else {
+				p.New++
+				r.Records++
+				r.KeyBytes += int64(len(o.Key))
+			}
+			r.ValueBytes += v.length()
+			p.Put++
+			rows = append(rows, ftRow{key: o.Key, val: enc})
+		case "delete":
+			if !p.had[i] {
+				p.Absent++
+				continue
+			}
+			p.Deleted++
+			r.Records--
+			r.KeyBytes -= int64(len(o.Key))
+			r.ValueBytes -= p.old[i].length()
+			rows = append(rows, ftRow{key: o.Key})
+		}
+	}
+	r.tree, err = recMap.edit(s, k, r.tree, rows)
+	return err
+}
+
+// RecordsRange is the keys in [From, To) (To empty: no end) that begin with Prefix. In JSON as text or as base64.
+type RecordsRange struct{ From, To, Prefix string }
+
+func (r *RecordsRange) UnmarshalJSON(b []byte) error {
+	var v struct {
+		From     *string `json:"from"`
+		To       *string `json:"to"`
+		Prefix   *string `json:"prefix"`
+		From64   []byte  `json:"from_base64"`
+		To64     []byte  `json:"to_base64"`
+		Prefix64 []byte  `json:"prefix_base64"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&v); err != nil {
+		return fmt.Errorf("%w: %v", errRecords, err)
+	}
+	*r = RecordsRange{}
+	for _, x := range []struct {
+		out  *string
+		text *string
+		raw  []byte
+	}{{&r.From, v.From, v.From64}, {&r.To, v.To, v.To64}, {&r.Prefix, v.Prefix, v.Prefix64}} {
+		if x.text != nil && x.raw != nil {
+			return fmt.Errorf("%w: a bound is text or base64", errRecords)
+		}
+		if *x.out = string(x.raw); x.text != nil {
+			*x.out = *x.text
+		}
+	}
+	return nil
+}
+
+func (r RecordsRange) MarshalJSON() ([]byte, error) {
+	v := map[string]any{}
+	for name, x := range map[string]string{"from": r.From, "to": r.To, "prefix": r.Prefix} {
+		if x == "" {
+		} else if utf8.ValidString(x) {
+			v[name] = x
+		} else {
+			v[name+"_base64"] = []byte(x)
+		}
+	}
+	return json.Marshal(v)
+}
+
+func (r *RecordsRange) bounds() (lo, hi string) {
+	return (&RecordsScan{From: r.From, To: r.To, Prefix: r.Prefix}).bounds()
+}
+
+// recChecks checks the form of a condition on records.
+func recChecks(l []RecordOp, ranges []RecordsRange) error {
+	for i := range l {
+		if l[i].Op != "check" {
+			return fmt.Errorf("%w: a condition only checks", errRecords)
+		}
+	}
+	if len(l) > 0 {
+		if err := (&RecordBatch{Ops: l}).check(); err != nil {
+			return err
+		}
+	}
+	for i := range ranges {
+		if lo, hi := ranges[i].bounds(); max(len(ranges[i].From), len(ranges[i].To), len(ranges[i].Prefix)) > recMaxKey || hi != "" && lo >= hi {
+			return fmt.Errorf("%w: range %d has no keys", errRecords, i)
+		}
+	}
+	return nil
+}
+
+// recChangedIn reports whether two maps differ in a key within ranges, and the first one. As in recDiffTrees what both name is not read;
+// nor is what lies outside of the ranges.
+func (s *Store) recChangedIn(a, b volRef, ranges []RecordsRange) (key string, changed bool, err error) {
+	if a == b {
+		return "", false, nil
+	}
+	type bound struct{ lo, hi string } // hi "": no end
+	in := make([]bound, len(ranges))
+	for i := range ranges {
+		in[i].lo, in[i].hi = ranges[i].bounds()
+	}
+	// meets: some range has keys in [lo, hi). holds: key is in one.
+	meets := func(lo, hi string) bool {
+		return slices.ContainsFunc(in, func(r bound) bool { return (hi == "" || r.lo < hi) && (r.hi == "" || lo < r.hi) })
+	}
+	holds := func(key string) bool {
+		return slices.ContainsFunc(in, func(r bound) bool { return key >= r.lo && (r.hi == "" || key < r.hi) })
+	}
+	type span struct {
+		ref volRef
+		end string // keys below ref are before it ("": no end)
+	}
+	var sides [2]map[[32]byte]span
+	var rows [2]map[string][]byte
+	for i, ref := range []volRef{a, b} {
+		sides[i], rows[i] = map[[32]byte]span{}, map[string][]byte{}
+		if ref.n > 0 {
+			sides[i][ref.sum] = span{ref: ref}
+		}
+	}
+	for level := max(int(a.level), int(b.level)); level >= 0; level-- {
+		for sum, x := range sides[0] {
+			if y, ok := sides[1][sum]; ok && x.ref == y.ref {
+				delete(sides[0], sum)
+				delete(sides[1], sum)
+			}
+		}
+		for i := range sides {
+			out := map[[32]byte]span{}
+			for sum, x := range sides[i] {
+				if int(x.ref.level) != level {
+					out[sum] = x // waits for the other tree to come down to it
+					continue
+				}
+				n, err := s.mapNode(recMap, x.ref)
+				if err != nil {
+					return "", false, err
+				}
+				if level == 0 {
+					for j, k := range n.keys {
+						if holds(k) {
+							rows[i][k] = n.vals[j]
+						}
+					}
+					continue
+				}
+				for j, kid := range n.kids {
+					end := x.end
+					if j+1 < len(n.keys) {
+						end = n.keys[j+1]
+					}
+					if meets(n.keys[j], end) {
+						out[kid.sum] = span{kid, end}
+					}
+				}
+			}
+			sides[i] = out
+		}
+	}
+	for i := range rows {
+		for k, v := range rows[i] {
+			if w, ok := rows[1-i][k]; (!ok || !bytes.Equal(v, w)) && (!changed || k < key) {
+				key, changed = k, true
+			}
+		}
+	}
+	return key, changed, nil
 }
 
 // ---- differences ----------------------------------------------------------------
@@ -330476,11 +331272,15 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 	for i, r := range todo {
 		if asNew {
 			n := &RecordsRoot{ID: id, Gen: uint64(i + 1), Created: r.Created, OriginID: r.ID, OriginGen: r.Gen, Origin: r.commit,
-				Records: r.Records, KeyBytes: r.KeyBytes, ValueBytes: r.ValueBytes, Note: r.Note, tree: r.tree}
+				Records: r.Records, KeyBytes: r.KeyBytes, ValueBytes: r.ValueBytes, Note: r.Note, tree: r.tree,
+				Schema: r.Schema, SchemaHash: r.SchemaHash, Rows: r.Rows}
 			if i > 0 {
 				n.ParentGen, n.Parent = uint64(i), renumber[uint64(i)]
 			}
 			r = n
+		}
+		if err := s.recAdmit(r); err != nil {
+			return err
 		}
 		if err := s.recPublish(r); err != nil {
 			return err
@@ -330645,8 +331445,13 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			return nil, err
 		}
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
-		if err := s.ownHas(o, "records", x.From.ID, errNoSuchRecords); err != nil {
-			return nil, err
+		for _, id := range []string{x.From.ID, x.Index} {
+			if id == "" || id == "none" {
+				continue
+			}
+			if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+				return nil, err
+			}
 		}
 		return s.queryReply(ctx, &x)
 	case "POST merge":
@@ -330667,6 +331472,29 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			}
 		}
 		return s.RecordsMerge(q.q.Get("id"), &m)
+	case "POST revert": // an older generation's records as the next one (section 16zx)
+		q, id, gen := recordsQuery(rawQuery, "expect", "note")
+		expect := uint64(q.num("expect", false))
+		if q.err != nil {
+			return nil, q.err
+		}
+		if expect == 0 {
+			head, err := s.RecordsRootAt(id, 0)
+			if err != nil {
+				return nil, err
+			}
+			expect = head.Gen
+		}
+		root := TransactionRoot{Records: id, Expect: expect}
+		if note := q.q.Get("note"); note != "" {
+			root.Note, _ = json.Marshal(note)
+		}
+		t, err := revertRequest(root, gen)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", errRecords, err)
+		}
+		res, err := s.Transact(ctx, t)
+		return &res, err
 	case "GET diff":
 		q, id, gen := recordsQuery(rawQuery, "to_id", "to", "values")
 		to, values := uint64(q.num("to", false)), q.flag("values")
@@ -330713,6 +331541,13 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		return s.recordsImport(bytes.NewReader(body), asNew, o)
 	}
+	if _, name, _ := strings.Cut(op, " "); strings.HasPrefix(name, "index-") { // section 16zz7
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		return s.indexOp(ctx, o, op, rawQuery, body)
+	}
+	if strings.Contains(op, " typed/") {
+		return s.typedOp(ctx, op, rawQuery, body)
+	}
 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
 }
 
@@ -330723,15 +331558,25 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 		code   string
 	}{
 		{errRecordsBase, http.StatusConflict, "NoMergeBase"},
+		{errRecordsMerge, http.StatusConflict, "RecordsMergeConflict"},
 		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
 		{errQuery, http.StatusBadRequest, "InvalidArgument"},
 		{errQueryToken, http.StatusBadRequest, "InvalidToken"},
 		{errQueryBudget, http.StatusBadRequest, "QueryTooBroad"},
 		{errQueryRow, http.StatusConflict, "RowsAreNotAsDeclared"},
 		{errRecordsCheck, http.StatusPreconditionFailed, "RecordsConditionFailed"},
+		{errRecordsTyped, http.StatusConflict, "RecordsTyped"},
 		{errRecords, http.StatusBadRequest, "InvalidArgument"},
 		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
 		{errNoSuchRecord, http.StatusNotFound, "NoSuchKey"},
+		{errIndexStale, http.StatusConflict, "IndexStale"},
+		{errIndexUnique, http.StatusConflict, "IndexNotUnique"},
+		{errIndexValue, http.StatusUnprocessableEntity, "IndexValueType"},
+		{errIndexToken, http.StatusBadRequest, "InvalidToken"},
+		{errIndexRecords, http.StatusConflict, "RecordsAreIndex"},
+		{errNoIndex, http.StatusBadRequest, "NotAnIndex"},
+		{errIndex, http.StatusBadRequest, "InvalidArgument"},
+		{errIndexCorrupt, http.StatusInternalServerError, "DamagedIndex"},
 		{errRecordsRoot, http.StatusInternalServerError, "DamagedRecords"},
 		{errRecordsNode, http.StatusInternalServerError, "DamagedRecords"},
 	} {
@@ -330763,6 +331608,18 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
 		srv.store.RecordsExport(w, id, base, gen) // a failure mid-way leaves the file without its end, which an import refuses
+		return
+	}
+	if op == "GET typed/field" {
+		b, size, sum, err := srv.store.typedPart(rawQuery)
+		if err != nil {
+			writeRecordsError(w, err)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("X-Zeros3-Value-Size", strconv.FormatInt(size, 10))
+		w.Header().Set("X-Zeros3-Value-Sha256", hex.EncodeToString(sum[:]))
+		w.Write(b)
 		return
 	}
 	body, ok := readBufferedBodyLimit(w, r, rawPath, check, recBodyMax)
@@ -330801,10 +331658,12 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   query ID FILE [-gen N]            rows that a request in FILE (-: standard input) selects, as JSON lines: {"where":...,"select":[...],
                                     "order":[...],"limit":N} or {"aggregate":[...]}
   fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
+  revert ID -gen N [-expect N] [-note TEXT]   the records of generation N as the next generation
   retain ID -keep N                 delete all but the newest N generations
   drop ID [-gen N]                  delete one generation, or (no -gen) the collection
   export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
   import FILE [-as-new]             a file that export wrote
+  index COMMAND                     secondary indexes by values of the records (records index: its commands)
 Flags may come anywhere; after -- everything is an argument (a key or value that begins with "-").`
 
 func recordsFail(err error) {
@@ -330823,7 +331682,11 @@ func runRecords(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	need := map[string]int{"list": 0, "create": 0, "show": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2,
+	if cmd == "index" {
+		runIndex(args[1:])
+		return
+	}
+	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2,
 		"retain": 1, "drop": 1, "export": 1, "import": 1}
 	n, known := need[cmd]
 	if !known {
@@ -330852,21 +331715,7 @@ func runRecords(args []string) {
 	prefer, resolve := f.String("prefer", "", "merge: ours or theirs, for records that both sides changed"), f.String("resolve", "", "merge: a file with a decision for each")
 	plan := f.Bool("plan", false, "merge: only say what it would do")
 	asNew := f.Bool("as-new", false, "import: as a new collection")
-	// Flags may come before, between or after the arguments (records put ID KEY VALUE -if absent); after "--" all is arguments,
-	// for a key or value that begins with "-".
-	var arg []string
-	for rest := args[1:]; ; {
-		f.Parse(rest)
-		a := f.Args()
-		if len(a) == 0 {
-			break
-		}
-		if i := len(rest) - len(a); i > 0 && rest[i-1] == "--" {
-			arg = append(arg, a...)
-			break
-		}
-		arg, rest = append(arg, a[0]), a[1:]
-	}
+	arg := recordsArgs(f, args[1:])
 	if len(arg) < n || cmd == "retain" && *keep < 1 || cmd == "export" && *out == "" {
 		usage()
 	}
@@ -330968,17 +331817,9 @@ func runRecords(args []string) {
 			m.Base = &RecordsAt{ID: id, Generation: n}
 		}
 		if *resolve != "" {
-			b, err := os.ReadFile(*resolve)
+			var err error
+			m.Resolve, err = readResolutions(*resolve)
 			recordsFail(err)
-			for dec := json.NewDecoder(bytes.NewReader(b)); ; {
-				var x RecordsResolve
-				err := dec.Decode(&x)
-				if err == io.EOF {
-					break
-				}
-				recordsFail(err)
-				m.Resolve = append(m.Resolve, x)
-			}
 		}
 		b, err := json.Marshal(&m)
 		recordsFail(err)
@@ -331004,6 +331845,11 @@ func runRecords(args []string) {
 		op = "POST fork"
 		num("gen", *gen)
 		set("note", *note)
+	case "revert":
+		op = "POST revert"
+		num("gen", *gen)
+		num("expect", *expect)
+		set("note", *note)
 	case "retain":
 		op = "POST retain"
 		q.Set("keep", strconv.Itoa(*keep))
@@ -331022,58 +331868,19 @@ func runRecords(args []string) {
 			q.Set("as_new", "1")
 		}
 	}
-	var call func() (json.RawMessage, error)
-	var export func(w io.Writer) error
-	closeStore := func() error { return nil }
-	if cfg, ok := online(); ok {
-		path := zeros3RecordsPrefix + strings.SplitN(op, " ", 2)[1]
-		if len(q) > 0 {
-			path += "?" + q.Encode()
-		}
-		method := strings.SplitN(op, " ", 2)[0]
-		call = func() (json.RawMessage, error) {
-			resp, data, err := cfg.signAndDo(context.Background(), method, path, body, nil)
-			if err == nil {
-				err = volReplyError(cmd, resp, data)
-			}
-			return data, err
-		}
-		export = func(w io.Writer) error {
-			data, err := call()
-			if err == nil {
-				_, err = w.Write(data)
-			}
-			return err
-		}
-	} else {
-		creates := cmd == "create" || cmd == "import" // as volume and tree create: a new store may begin with them
-		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
-			recordsFail(err)
-		}
-		writes := op[0] != 'G' && query == nil && !(cmd == "merge" && *plan)
-		lock, err := acquireStoreLock(*dir, writes)
-		recordsFail(err)
-		defer lock.release()
-		open := OpenStoreShared
-		if writes {
-			open = OpenStore
-		}
-		s, err := open(*dir)
-		recordsFail(err)
-		closeStore = s.Close
-		call = func() (json.RawMessage, error) {
-			v, err := s.recordsOp(context.Background(), op, q.Encode(), body)
-			if err != nil {
-				return nil, err
-			}
-			return json.Marshal(v)
-		}
-		export = func(w io.Writer) error {
+	call, s, closeStore, err := recordsCaller(cmd, op, q, &body, *dir, online, cmd == "create" || cmd == "import")
+	recordsFail(err)
+	export := func(w io.Writer) error {
+		if s != nil {
 			_, err := s.RecordsExport(w, arg[0], base, *gen)
 			return err
 		}
+		data, err := call()
+		if err == nil {
+			_, err = w.Write(data)
+		}
+		return err
 	}
-	var err error
 	if query != nil {
 		err = queryPages(query, os.Stdout, func(b []byte) (json.RawMessage, error) { body = b; return call() })
 	} else {
@@ -331083,6 +331890,71 @@ func runRecords(args []string) {
 		err = cerr
 	}
 	recordsFail(err)
+}
+
+// recordsArgs parses flags that come before, between or after the arguments (records put ID KEY VALUE -if absent); after "--" all is
+// arguments, for a key or value that begins with "-".
+func recordsArgs(f *flag.FlagSet, rest []string) (arg []string) {
+	for {
+		f.Parse(rest)
+		a := f.Args()
+		if len(a) == 0 {
+			return arg
+		}
+		if i := len(rest) - len(a); i > 0 && rest[i-1] == "--" {
+			return append(arg, a...)
+		}
+		arg, rest = append(arg, a[0]), a[1:]
+	}
+}
+
+// recordsCaller readies one operation: on a running server, or on the store in dir, which is then given too. creates: a new store may
+// begin with it, as with volume and tree create. Each call sends the body as it is then.
+func recordsCaller(cmd, op string, q url.Values, body *[]byte, dir string, online func() (syncClientConfig, bool), creates bool) (call func() (json.RawMessage, error), s *Store, done func() error, err error) {
+	done = func() error { return nil }
+	method, name, _ := strings.Cut(op, " ")
+	if cfg, ok := online(); ok {
+		path := zeros3RecordsPrefix + name
+		if len(q) > 0 {
+			path += "?" + q.Encode()
+		}
+		return func() (json.RawMessage, error) {
+			resp, data, err := cfg.signAndDo(context.Background(), method, path, *body, nil)
+			if err == nil {
+				err = volReplyError(cmd, resp, data)
+			}
+			return data, err
+		}, nil, done, nil
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
+		return nil, nil, done, err
+	}
+	var only struct {
+		Plan bool `json:"plan"`
+	}
+	writes := method != "GET" && op != "POST query" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
+	lock, err := acquireStoreLock(dir, writes)
+	if err != nil {
+		return nil, nil, done, err
+	}
+	open := OpenStoreShared
+	if writes {
+		open = OpenStore
+	}
+	if s, err = open(dir); err != nil {
+		lock.release()
+		return nil, nil, done, err
+	}
+	return func() (json.RawMessage, error) {
+			v, err := s.recordsOp(context.Background(), op, q.Encode(), *body)
+			if err != nil {
+				return nil, err
+			}
+			return json.Marshal(v)
+		}, s, func() error {
+			defer lock.release()
+			return s.Close()
+		}, nil
 }
 
 // recordsReadOps reads a batch: JSON lines of operations, or a whole RecordBatch.
@@ -331419,6 +332291,10196 @@ func (l *coreLender) budget() HostBudget {
 }
 
 // =============================================================================
+// 16zz6. Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
+//
+// A typed collection is a record collection (section 16zz4) whose generations name a schema: fields with an ID, a name and a type,
+// and a primary key of some of them. Rows are checked against the schema when they are written and come back as values. Keys order
+// as typed values, one field or a few are read without the rest of a row, and the schema changes without rewriting rows. Everything
+// that holds for a collection holds for a typed one (generations, forks, export, archives, captures, retention, gc, mend), since it
+// is one: schema and rows are one map below one root, so the rename that commits a batch commits both or neither.
+//
+// Root. A typed generation is a records root of version 2: version 1 with, between the tree reference and the note,
+//
+//	u32 schema number | SHA-256 of the schema | u64 rows
+//
+// Only such a root is typed. An opaque collection is never read as typed, whatever its keys look like, and its bytes are what they
+// were. A collection is typed from its first generation or never is; the batch of section 16zz4 refuses a typed one. The store
+// feature "recordstyped" is recorded before the first typed root, so builds that do not know the schema refuse the store.
+//
+// Map. The first byte of a key says what the record is; a key that begins with another byte is refused:
+//
+//	00 | u32 n, big-endian                  schema number n, for every n from 1 to the root's
+//	10 | tuple                              a row; the tuple is its primary key
+//	20 | u32 field ID, big-endian | tuple   the bytes of a large field of that row
+//
+// Tuple. The key fields in key order, coded so that bytes order as values do, each value ending itself:
+//
+//	integers, timestamps (microseconds), decimals (the unscaled integer): one byte 20+n, or 20-n for a negative number (hexadecimal;
+//	    n is the number of bytes of the magnitude, 0 to 16), then the magnitude big-endian, complemented for a negative number
+//	float32 38, float64 39, then the IEEE bits big-endian with the sign flipped, or all bits for a negative number
+//	false 3a, true 3b
+//	binary 04, text 05, then the bytes with 00 as 00 ff, then 00
+//	in indexes only: missing 01, null 02
+//
+// So integers of every width and sign share one order, and widening a key field moves nothing. Floats order as -Infinity .. -0, +0 ..
+// +Infinity, NaN: -0 and +0 are two values, and every NaN is the one NaN 7ff8000000000000.
+//
+// Row. uvarint schema number | states | values, of the fields outside the key in ascending ID order, by the schema it was written with.
+// A field is missing (if optional), null (if nullable) or has a value: no bit if it is neither, one bit if one of them (1: a value),
+// two bits if both (0 missing, 1 null, 2 a value), from the least significant bit on, the last byte filled with zeros. Values:
+//
+//	int32, int64, timestamp, decimal: zigzag uvarint (decimal up to 128 bits)     uint32, uint64: uvarint     bool: one byte
+//	float32: 4 bytes, little-endian
+//	float64: a byte e from 0 to 22 and the zigzag uvarint m, when the value is m / 10^e (the nearest float64) with |m| < 10^15, e the
+//	    least such; else ff and 8 bytes, little-endian. Prices, rates and counts are such numbers.
+//	text, binary: uvarint 2*length, the bytes; a large one: uvarint 2*length+1, its SHA-256
+//
+// While a row would be longer than typedRowInline bytes, its longest text or binary of more than typedLargeMin bytes (of equal ones
+// the lowest ID) becomes large: its bytes go to a record of their own, which shares chunks with objects of the same bytes. Rows
+// stay small and dense, a projection that leaves large fields out never reads them, and an update that keeps one does not write it.
+// Integers have their shortest form, so a row's bytes are a function of its values and its schema, and key and row commit to all of it.
+//
+// Evolution. A batch may change the schema and rows together. Fields are added, renamed, dropped, widened (int32 to int64, uint32 to
+// uint64, float32 to float64, a decimal to a greater precision), allowed to be null or missing, and given another default. An ID is never used
+// twice, and every schema stays in the map: a row is always decoded by the schema it names and then resolved by field ID. A field younger
+// than a row reads as its initial value, which never changes, or as missing. What would give old rows another meaning is refused.
+//
+// Trust. A writer encodes only what it checked. Roots that come from elsewhere (import, archives) are checked before they get a
+// name: schemas, every row's canonical form, every large field's presence, size and digest (typedAdmit). `typed check` does it again.
+// =============================================================================
+
+const (
+	recTypedFeature  = "recordstyped"
+	recTypedFixed    = 4 + 32 + 8
+	typedSchemaMagic = "ZTS1"
+	typedPartSchema  = "\x00"
+	typedPartRow     = "\x10"
+	typedPartLarge   = "\x20"
+
+	typedMaxFields  = 4096
+	typedMaxKey     = 16
+	typedMaxName    = 255
+	typedMaxDefault = 1 << 10
+	typedMaxSchemas = 1 << 16
+	typedMaxTuple   = recMaxKey - 5
+	typedBatchOps   = 1 << 17 // rows of a batch; a row may be several records
+	typedScanBytes  = 64 << 20
+	typedAPIVersion = 1
+)
+
+// Bounds of rows; variables so that the lab can move them. They are a part of the format.
+var (
+	typedRowInline = 1 << 10 // as recInlineMax: a longer row is a record of its own chunks
+	typedLargeMin  = 128
+)
+
+var errRecordsTyped = errors.New("records: the collection has a schema (typed)")
+
+// ---- types and values -----------------------------------------------------------
+
+// TypedKind is a scalar type.
+type TypedKind uint8
+
+const (
+	TypedInt32 TypedKind = 1 + iota
+	TypedInt64
+	TypedUint32
+	TypedUint64
+	TypedBool
+	TypedFloat32
+	TypedFloat64
+	TypedText
+	TypedBinary
+	TypedTimestamp
+	TypedDecimal
+)
+
+var typedKinds = [...]string{"", "int32", "int64", "uint32", "uint64", "bool", "float32", "float64", "text", "binary", "timestamp", "decimal"}
+
+// TypedType is a field's type; a decimal has at most Precision digits, Scale of them after the point.
+type TypedType struct {
+	Kind             TypedKind
+	Precision, Scale uint8
+}
+
+func (t TypedType) String() string {
+	if t.Kind == TypedDecimal {
+		return fmt.Sprintf("decimal(%d,%d)", t.Precision, t.Scale)
+	}
+	if int(t.Kind) < len(typedKinds) {
+		return typedKinds[t.Kind]
+	}
+	return fmt.Sprintf("type %d", t.Kind)
+}
+
+func (t TypedType) MarshalText() ([]byte, error) { return []byte(t.String()), nil }
+
+func (t *TypedType) UnmarshalText(b []byte) error {
+	s := string(b)
+	if k := slices.Index(typedKinds[1:], s); k >= 0 && s != "decimal" {
+		*t = TypedType{Kind: TypedKind(k + 1)}
+		return nil
+	}
+	if in, ok := strings.CutPrefix(s, "decimal("); ok && strings.HasSuffix(in, ")") {
+		p, q, _ := strings.Cut(strings.TrimSuffix(in, ")"), ",")
+		a, err := strconv.ParseUint(p, 10, 8)
+		c, err2 := strconv.ParseUint(strings.TrimSpace(q), 10, 8)
+		if x := (TypedType{TypedDecimal, uint8(a), uint8(c)}); err == nil && err2 == nil && x.valid() {
+			*t = x
+			return nil
+		}
+	}
+	return fmt.Errorf("%w: type %q (int32, int64, uint32, uint64, bool, float32, float64, text, binary, timestamp, decimal(precision 1-38, scale))", errRecords, s)
+}
+
+func (t TypedType) valid() bool {
+	if t.Kind == TypedDecimal {
+		return t.Precision >= 1 && t.Precision <= 38 && t.Scale <= t.Precision
+	}
+	return t.Kind >= TypedInt32 && t.Kind < TypedDecimal && t.Precision|t.Scale == 0
+}
+
+func (t TypedType) bytes() bool { return t.Kind == TypedText || t.Kind == TypedBinary }
+
+// typedI128 is a two's complement integer of 128 bits.
+type typedI128 struct {
+	hi int64
+	lo uint64
+}
+
+func typedOfInt(v int64) typedI128 { return typedI128{v >> 63, uint64(v)} }
+
+func (x typedI128) neg() typedI128 {
+	lo, c := bits.Add64(^x.lo, 1, 0)
+	return typedI128{int64(uint64(^x.hi) + c), lo}
+}
+
+func (x typedI128) abs() (hi, lo uint64) {
+	if x.hi < 0 {
+		x = x.neg()
+	}
+	return uint64(x.hi), x.lo
+}
+
+func (x typedI128) cmp(y typedI128) int {
+	return cmp.Or(cmp.Compare(x.hi, y.hi), cmp.Compare(x.lo, y.lo))
+}
+
+// typedPow10 is 10^n for n up to 38.
+var typedPow10 = func() (p [39]typedI128) {
+	p[0].lo = 1
+	for i := 1; i < len(p); i++ {
+		hi, lo := bits.Mul64(p[i-1].lo, 10)
+		p[i] = typedI128{p[i-1].hi*10 + int64(hi), lo}
+	}
+	return p
+}()
+
+// TypedState says whether a field of a row has a value.
+type TypedState uint8
+
+const (
+	TypedMissing TypedState = iota // the row does not have the field
+	TypedNull
+	TypedPresent
+	TypedUnread // a large value that the read left out: only Size and SHA256 are known
+)
+
+// TypedValue is one field of a row. Num holds integers, timestamps (microseconds since 1970-01-01T00:00:00Z), unscaled decimals
+// and booleans; F floats of both widths; B the bytes of text and binary, which a reader lends until its callback returns.
+type TypedValue struct {
+	State  TypedState
+	Num    typedI128
+	F      float64
+	B      []byte
+	Size   int64     // of B
+	SHA256 *[32]byte // of a large value
+}
+
+func TypedInt(v int64) TypedValue   { return TypedValue{State: TypedPresent, Num: typedOfInt(v)} }
+func TypedUint(v uint64) TypedValue { return TypedValue{State: TypedPresent, Num: typedI128{0, v}} }
+func TypedBoolean(v bool) TypedValue {
+	return TypedValue{State: TypedPresent, Num: typedI128{0, uint64(b2i(v))}}
+}
+func TypedFloat(v float64) TypedValue {
+	if v != v {
+		v = math.Float64frombits(typedNaN)
+	}
+	return TypedValue{State: TypedPresent, F: v}
+}
+func TypedBytes[T string | []byte](v T) TypedValue {
+	return TypedValue{State: TypedPresent, B: []byte(v), Size: int64(len(v))}
+}
+func TypedTime(t time.Time) TypedValue { return TypedInt(t.UnixMicro()) }
+
+// Int returns an integer, a timestamp or an unscaled decimal that fits an int64.
+func (v *TypedValue) Int() int64 { return int64(v.Num.lo) }
+
+// Uint returns an unsigned integer.
+func (v *TypedValue) Uint() uint64 { return v.Num.lo }
+
+const typedNaN = 0x7ff8000000000000
+
+var (
+	typedTimeMin = time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC).UnixMicro()
+	typedTimeMax = time.Date(9999, 12, 31, 23, 59, 59, 999999000, time.UTC).UnixMicro()
+)
+
+// holds says why v is not a value of type t (nil: it is).
+func (t TypedType) holds(v *TypedValue) error {
+	n := v.Num
+	ok := true
+	switch t.Kind {
+	case TypedInt32:
+		ok = n == typedOfInt(int64(int32(n.lo)))
+	case TypedInt64:
+		ok = n == typedOfInt(int64(n.lo))
+	case TypedUint32:
+		ok = n.hi == 0 && n.lo <= math.MaxUint32
+	case TypedUint64:
+		ok = n.hi == 0
+	case TypedBool:
+		ok = n.hi == 0 && n.lo <= 1
+	case TypedFloat32:
+		ok = v.F != v.F || float64(float32(v.F)) == v.F
+	case TypedText:
+		if !utf8.Valid(v.B) {
+			return fmt.Errorf("%w: text is not valid UTF-8", errRecords)
+		}
+		fallthrough
+	case TypedBinary:
+		if len(v.B) > recMaxValue {
+			return fmt.Errorf("%w: a value has at most %d bytes", errRecords, recMaxValue)
+		}
+	case TypedTimestamp:
+		ok = n == typedOfInt(int64(n.lo)) && int64(n.lo) >= typedTimeMin && int64(n.lo) <= typedTimeMax
+	case TypedDecimal:
+		hi, lo := n.abs()
+		ok = typedI128{int64(hi), lo}.cmp(typedPow10[t.Precision]) < 0 && hi>>63 == 0
+	}
+	if !ok {
+		return fmt.Errorf("%w: a value is out of the range of %s", errRecords, t)
+	}
+	return nil
+}
+
+// typedEqual: the same state and value, floats by their bits (NaN equals NaN, -0 is not +0), large values by size and digest.
+func (t TypedType) equal(a, b *TypedValue) bool {
+	sa, sb := min(a.State, TypedPresent), min(b.State, TypedPresent)
+	if sa != sb || sa != TypedPresent {
+		return sa == sb
+	}
+	switch {
+	case t.bytes():
+		if a.Size != b.Size {
+			return false
+		}
+		if a.State == TypedPresent && b.State == TypedPresent && a.B != nil && b.B != nil {
+			return bytes.Equal(a.B, b.B)
+		}
+		return a.digest() == b.digest()
+	case t.Kind == TypedFloat32 || t.Kind == TypedFloat64:
+		return math.Float64bits(a.F) == math.Float64bits(b.F)
+	}
+	return a.Num == b.Num
+}
+
+func (v *TypedValue) digest() [32]byte {
+	if v.SHA256 != nil {
+		return *v.SHA256
+	}
+	return sha256.Sum256(v.B)
+}
+
+// ---- values as JSON and text ------------------------------------------------------
+
+// typedJSONText refuses a JSON text that a decoder would repair without saying so: bytes that are not UTF-8, and \u escapes of half a
+// surrogate pair, both of which encoding/json turns into U+FFFD.
+func typedJSONText(b []byte) error {
+	if !utf8.Valid(b) {
+		return fmt.Errorf("%w: the JSON text is not valid UTF-8", errRecords)
+	}
+	hex4 := func(i int) int {
+		if i+6 > len(b) || b[i] != '\\' || b[i+1] != 'u' {
+			return -1
+		}
+		n, err := strconv.ParseUint(string(b[i+2:i+6]), 16, 16)
+		if err != nil {
+			return -1
+		}
+		return int(n)
+	}
+	for i := 0; i < len(b); i++ {
+		j := bytes.IndexByte(b[i:], '\\')
+		if j < 0 {
+			break
+		}
+		i += j
+		switch u := hex4(i); {
+		case u >= 0xdc00 && u < 0xe000:
+			return fmt.Errorf("%w: a JSON string has half a surrogate pair", errRecords)
+		case u >= 0xd800 && u < 0xdc00:
+			if l := hex4(i + 6); l < 0xdc00 || l >= 0xe000 {
+				return fmt.Errorf("%w: a JSON string has half a surrogate pair", errRecords)
+			}
+			i += 11
+		case u >= 0:
+			i += 5
+		default:
+			i++
+		}
+	}
+	return nil
+}
+
+// parse reads a value of type t from JSON: a literal of the type, or its text as a string. null is TypedNull.
+func (t TypedType) parse(raw json.RawMessage) (v TypedValue, err error) {
+	s := string(bytes.TrimSpace(raw))
+	if s == "null" {
+		return TypedValue{State: TypedNull}, nil
+	}
+	quoted := strings.HasPrefix(s, `"`)
+	if quoted {
+		if s, err = strconv.Unquote(s); err != nil || strings.Contains(string(raw), `\`) {
+			if err = json.Unmarshal(raw, &s); err != nil { // JSON's escapes are not Go's
+				return v, fmt.Errorf("%w: %v", errRecords, err)
+			}
+		}
+	} else if s == "" || s[0] == '{' || s[0] == '[' || t.bytes() || t.Kind == TypedTimestamp || (s == "true" || s == "false") != (t.Kind == TypedBool) {
+		return v, fmt.Errorf("%w: %.40q is not a value of %s", errRecords, s, t)
+	}
+	return t.text(s)
+}
+
+// text reads a value of type t from its text.
+func (t TypedType) text(s string) (v TypedValue, err error) {
+	bad := func() (TypedValue, error) { return v, fmt.Errorf("%w: %.60q is not a value of %s", errRecords, s, t) }
+	switch t.Kind {
+	case TypedInt32, TypedInt64:
+		n, err := strconv.ParseInt(s, 10, 64)
+		if err != nil || s[0] == '+' {
+			return bad()
+		}
+		v = TypedInt(n)
+	case TypedUint32, TypedUint64:
+		n, err := strconv.ParseUint(s, 10, 64)
+		if err != nil {
+			return bad()
+		}
+		v = TypedUint(n)
+	case TypedBool:
+		if s != "true" && s != "false" {
+			return bad()
+		}
+		v = TypedBoolean(s == "true")
+	case TypedFloat32, TypedFloat64:
+		switch s {
+		case "NaN":
+			return TypedFloat(math.NaN()), nil
+		case "Infinity":
+			return TypedFloat(math.Inf(1)), nil
+		case "-Infinity":
+			return TypedFloat(math.Inf(-1)), nil
+		}
+		f, err := strconv.ParseFloat(s, map[bool]int{true: 32, false: 64}[t.Kind == TypedFloat32])
+		if err != nil || strings.Trim(s, "0123456789+-.eE") != "" || s[0] == '+' { // no names of other languages, hexadecimal, or overflow
+			return bad()
+		}
+		v = TypedFloat(f)
+	case TypedText:
+		v = TypedBytes(s)
+	case TypedBinary:
+		b, err := base64.StdEncoding.Strict().DecodeString(s)
+		if err != nil || strings.ContainsAny(s, "\r\n") {
+			return bad()
+		}
+		v = TypedBytes(b)
+	case TypedTimestamp:
+		at, err := time.Parse(time.RFC3339Nano, s)
+		if i := strings.IndexAny(s, ".,"); err == nil && i >= 0 { // no digit beyond the microsecond is dropped silently
+			for j := i + 1; j < len(s) && s[j] >= '0' && s[j] <= '9'; j++ {
+				if j > i+6 && s[j] != '0' {
+					return bad()
+				}
+			}
+		}
+		if err != nil {
+			return bad()
+		}
+		v = TypedTime(at)
+	case TypedDecimal:
+		n, ok := typedParseDecimal(s, int(t.Scale))
+		if !ok {
+			return bad()
+		}
+		v = TypedValue{State: TypedPresent, Num: n}
+	}
+	return v, t.holds(&v)
+}
+
+// typedParseDecimal reads [-]digits[.digits] as an integer of 10^-scale; digits that the scale cannot hold are refused, not rounded.
+func typedParseDecimal(s string, scale int) (x typedI128, ok bool) {
+	d, neg := strings.CutPrefix(s, "-")
+	whole, frac, point := strings.Cut(d, ".")
+	if whole == "" || point && frac == "" {
+		return x, false
+	}
+	frac = strings.TrimRight(frac, "0")
+	if len(frac) > scale {
+		return x, false
+	}
+	digits := strings.TrimLeft(whole+frac+strings.Repeat("0", scale-len(frac)), "0")
+	if len(digits) > 38 || strings.Trim(whole+frac, "0123456789") != "" {
+		return x, false
+	}
+	for _, c := range digits {
+		hi, lo := bits.Mul64(x.lo, 10)
+		lo, carry := bits.Add64(lo, uint64(c-'0'), 0)
+		x = typedI128{x.hi*10 + int64(hi+carry), lo}
+	}
+	if neg {
+		x = x.neg()
+	}
+	return x, true
+}
+
+func typedDecimalText(x typedI128, scale int) string {
+	hi, lo := x.abs()
+	const e19 = 10000000000000000000
+	q1, r := bits.Div64(0, hi, e19)
+	q0, r0 := bits.Div64(r, lo, e19)
+	var s string
+	if q1 == 0 && q0 == 0 {
+		s = strconv.FormatUint(r0, 10)
+	} else { // below 10^38: q1 is 0
+		s = fmt.Sprintf("%d%019d", q0, r0)
+	}
+	if scale > 0 {
+		if len(s) <= scale {
+			s = strings.Repeat("0", scale+1-len(s)) + s
+		}
+		s = s[:len(s)-scale] + "." + s[len(s)-scale:]
+	}
+	if x.hi < 0 {
+		s = "-" + s
+	}
+	return s
+}
+
+// appendJSON appends a value as parse reads it: integers, finite floats and booleans as literals, the rest as strings. What was left
+// out of a read is an object with its size and digest.
+func (t TypedType) appendJSON(b []byte, v *TypedValue) []byte {
+	switch v.State {
+	case TypedMissing, TypedNull:
+		return append(b, "null"...)
+	case TypedUnread:
+		return fmt.Appendf(b, `{"size":%d,"sha256":"%x"}`, v.Size, v.digest())
+	}
+	switch t.Kind {
+	case TypedInt32, TypedInt64:
+		return strconv.AppendInt(b, v.Int(), 10)
+	case TypedUint32, TypedUint64:
+		return strconv.AppendUint(b, v.Uint(), 10)
+	case TypedBool:
+		return strconv.AppendBool(b, v.Num.lo == 1)
+	case TypedFloat32, TypedFloat64:
+		switch {
+		case v.F != v.F:
+			return append(b, `"NaN"`...)
+		case math.IsInf(v.F, 0):
+			return append(b, map[bool]string{true: `"Infinity"`, false: `"-Infinity"`}[v.F > 0]...)
+		}
+		width := 64
+		if t.Kind == TypedFloat32 {
+			width = 32
+		}
+		form := byte('g')
+		if a := math.Abs(v.F); a >= 1e-6 && a < 1e21 || a == 0 {
+			form = 'f'
+		}
+		at := len(b)
+		if b = strconv.AppendFloat(b, v.F, form, -1, width); !bytes.ContainsAny(b[at:], ".e") {
+			b = append(b, ".0"...) // a reader of JSON keeps it a float, and keeps -0
+		}
+		return b
+	case TypedText:
+		x, _ := json.Marshal(string(v.B))
+		return append(b, x...)
+	case TypedBinary:
+		return append(base64.StdEncoding.AppendEncode(append(b, '"'), v.B), '"')
+	case TypedTimestamp:
+		return append(time.UnixMicro(v.Int()).UTC().AppendFormat(append(b, '"'), "2006-01-02T15:04:05.999999Z"), '"')
+	case TypedDecimal:
+		return append(append(append(b, '"'), typedDecimalText(v.Num, int(t.Scale))...), '"')
+	}
+	return b
+}
+
+// ---- order-preserving coding ------------------------------------------------------
+
+// TypedAppendOrder appends v so that bytes compare as values do. Missing sorts before null, and null before every value; a primary key
+// has neither. The value must be one of type t.
+func TypedAppendOrder(b []byte, t TypedType, v *TypedValue) []byte {
+	switch {
+	case v.State == TypedMissing:
+		return append(b, 1)
+	case v.State == TypedNull:
+		return append(b, 2)
+	}
+	switch t.Kind {
+	case TypedBool:
+		return append(b, 0x3a+byte(v.Num.lo))
+	case TypedFloat32:
+		u := math.Float32bits(float32(v.F))
+		if v.F != v.F {
+			u = 0x7fc00000
+		}
+		if u>>31 != 0 {
+			u = ^u
+		} else {
+			u |= 1 << 31
+		}
+		return binary.BigEndian.AppendUint32(append(b, 0x38), u)
+	case TypedFloat64:
+		u := math.Float64bits(v.F)
+		if u>>63 != 0 {
+			u = ^u
+		} else {
+			u |= 1 << 63
+		}
+		return binary.BigEndian.AppendUint64(append(b, 0x39), u)
+	case TypedText, TypedBinary:
+		b = append(b, 4+byte(b2i(t.Kind == TypedText)))
+		for s := v.B; ; {
+			i := bytes.IndexByte(s, 0)
+			if i < 0 {
+				return append(append(b, s...), 0)
+			}
+			b = append(append(b, s[:i]...), 0, 0xff)
+			s = s[i+1:]
+		}
+	}
+	hi, lo := v.Num.abs()
+	n := (bits.Len64(lo) + 7) / 8
+	if hi != 0 {
+		n = 8 + (bits.Len64(hi)+7)/8
+	}
+	var m [16]byte
+	tag := byte(0x20 + n)
+	if v.Num.hi < 0 {
+		hi, lo, tag = ^hi, ^lo, byte(0x20-n)
+	}
+	binary.BigEndian.PutUint64(m[:], hi)
+	binary.BigEndian.PutUint64(m[8:], lo)
+	return append(append(b, tag), m[16-n:]...)
+}
+
+// typedReadOrder reads what TypedAppendOrder wrote; anything else is refused. B may be a part of b.
+func typedReadOrder(b []byte, t TypedType) (v TypedValue, rest []byte, ok bool) {
+	if len(b) == 0 {
+		return v, nil, false
+	}
+	tag := b[0]
+	b = b[1:]
+	if tag == 1 || tag == 2 {
+		v.State = TypedState(tag - 1)
+		return v, b, true
+	}
+	v.State = TypedPresent
+	switch t.Kind {
+	case TypedBool:
+		v.Num.lo = uint64(tag - 0x3a)
+		return v, b, tag == 0x3a || tag == 0x3b
+	case TypedFloat32:
+		if tag != 0x38 || len(b) < 4 {
+			return v, nil, false
+		}
+		u := binary.BigEndian.Uint32(b)
+		if u>>31 != 0 {
+			u &^= 1 << 31
+		} else {
+			u = ^u
+		}
+		if v.F = float64(math.Float32frombits(u)); v.F != v.F {
+			v.F = math.Float64frombits(typedNaN)
+			return v, b[4:], u == 0x7fc00000
+		}
+		return v, b[4:], true
+	case TypedFloat64:
+		if tag != 0x39 || len(b) < 8 {
+			return v, nil, false
+		}
+		u := binary.BigEndian.Uint64(b)
+		if u>>63 != 0 {
+			u &^= 1 << 63
+		} else {
+			u = ^u
+		}
+		v.F = math.Float64frombits(u)
+		return v, b[8:], v.F == v.F || u == typedNaN
+	case TypedText, TypedBinary:
+		if tag != 4+byte(b2i(t.Kind == TypedText)) {
+			return v, nil, false
+		}
+		var own []byte // the bytes without escapes, once there is one
+		for at := 0; ; {
+			i := bytes.IndexByte(b[at:], 0)
+			if i < 0 {
+				return v, nil, false
+			}
+			i += at
+			if i+1 < len(b) && b[i+1] == 0xff {
+				own = append(append(own, b[at:i]...), 0)
+				at = i + 2
+				continue
+			}
+			if v.B = b[:i:i]; own != nil {
+				v.B = append(own, b[at:i]...)
+			}
+			v.Size = int64(len(v.B))
+			return v, b[i+1:], t.Kind == TypedBinary || utf8.Valid(v.B)
+		}
+	}
+	n := int(tag) - 0x20
+	neg := n < 0
+	if neg {
+		n = -n
+	}
+	if n > 16 || len(b) < n {
+		return v, nil, false
+	}
+	var hi, lo uint64
+	for _, c := range b[:n] {
+		if neg {
+			c = ^c
+		}
+		hi, lo = hi<<8|lo>>56, lo<<8|uint64(c)
+	}
+	if n > 0 && (neg && b[0] == 0xff || !neg && b[0] == 0) || hi>>63 != 0 { // not the shortest form
+		return v, nil, false
+	}
+	if v.Num = (typedI128{int64(hi), lo}); neg {
+		v.Num = v.Num.neg()
+	}
+	return v, b[n:], t.holds(&v) == nil
+}
+
+// ---- row values ---------------------------------------------------------------------
+
+func typedZigzag(x typedI128) typedI128 {
+	s := uint64(x.hi >> 63)
+	return typedI128{int64((uint64(x.hi)<<1 | x.lo>>63) ^ s), x.lo<<1 ^ s}
+}
+
+func typedUnzigzag(x typedI128) typedI128 {
+	s := -(x.lo & 1)
+	return typedI128{int64(uint64(x.hi)>>1 ^ s), (x.lo>>1 | uint64(x.hi)<<63) ^ s}
+}
+
+func typedAppendUvarint(b []byte, x typedI128) []byte {
+	for x.hi != 0 {
+		b = append(b, byte(x.lo)|0x80)
+		x = typedI128{int64(uint64(x.hi) >> 7), x.lo>>7 | uint64(x.hi)<<57}
+	}
+	return binary.AppendUvarint(b, x.lo)
+}
+
+// typedFloatPow holds 10^0 to 10^22, which float64 has exactly.
+var typedFloatPow = [...]float64{1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22}
+
+// typedFloatDecimal finds the least e and the m with v = m / 10^e, |m| < 10^15. Two such decimals of at most 15 digits are never the same
+// float64, so m is the one integer next to v * 10^e, and division of two exact numbers gives v back on every machine.
+func typedFloatDecimal(v float64) (e int, m int64, ok bool) {
+	if v == 0 {
+		return 0, 0, !math.Signbit(v)
+	}
+	for e, p := range typedFloatPow {
+		x := v * p
+		if !(math.Abs(x) < 1e15) { // also NaN and the infinities
+			return 0, 0, false
+		}
+		if r := math.RoundToEven(x); r/p == v && math.Abs(r) < 1e15 {
+			return e, int64(r), true
+		}
+	}
+	return 0, 0, false
+}
+
+func (t TypedType) appendValue(b []byte, v *TypedValue) []byte {
+	switch t.Kind {
+	case TypedUint32, TypedUint64:
+		return binary.AppendUvarint(b, v.Num.lo)
+	case TypedBool:
+		return append(b, byte(v.Num.lo))
+	case TypedFloat32:
+		u := math.Float32bits(float32(v.F))
+		if v.F != v.F {
+			u = 0x7fc00000
+		}
+		return binary.LittleEndian.AppendUint32(b, u)
+	case TypedFloat64:
+		if e, m, ok := typedFloatDecimal(v.F); ok {
+			return typedAppendUvarint(append(b, byte(e)), typedZigzag(typedOfInt(m)))
+		}
+		return binary.LittleEndian.AppendUint64(append(b, 0xff), math.Float64bits(v.F))
+	case TypedText, TypedBinary:
+		if v.State == TypedUnread {
+			sum := v.digest()
+			return append(binary.AppendUvarint(b, uint64(v.Size)<<1|1), sum[:]...)
+		}
+		return append(binary.AppendUvarint(b, uint64(len(v.B))<<1), v.B...)
+	}
+	return typedAppendUvarint(b, typedZigzag(v.Num))
+}
+
+// typedBuf reads a row. After a failure every read gives zeros.
+type typedBuf struct {
+	b   []byte
+	bad bool
+}
+
+func (r *typedBuf) take(n int) []byte {
+	if n < 0 || n > len(r.b) {
+		r.bad, r.b = true, nil
+		return nil
+	}
+	x := r.b[:n:n]
+	r.b = r.b[n:]
+	return x
+}
+
+// uvarint reads the shortest form of a number of at most 64 bits.
+func (r *typedBuf) uvarint() uint64 {
+	if len(r.b) > 0 && r.b[0] < 0x80 {
+		x := r.b[0]
+		r.b = r.b[1:]
+		return uint64(x)
+	}
+	x, n := binary.Uvarint(r.b)
+	if n <= 0 || r.b[n-1] == 0 {
+		r.bad, r.b = true, nil
+		return 0
+	}
+	r.b = r.b[n:]
+	return x
+}
+
+func (r *typedBuf) wide() (x typedI128) {
+	for i := 0; i < 19 && i < len(r.b); i++ {
+		c := r.b[i]
+		p := uint64(c & 0x7f)
+		if s := uint(7 * i); s < 64 {
+			x.lo |= p << s
+			if s > 57 {
+				x.hi |= int64(p >> (64 - s))
+			}
+		} else {
+			x.hi |= int64(p << (s - 64))
+			if i == 18 && c > 3 {
+				break
+			}
+		}
+		if c < 0x80 {
+			if c == 0 && i > 0 {
+				break
+			}
+			r.b = r.b[i+1:]
+			return x
+		}
+	}
+	r.bad, r.b = true, nil
+	return typedI128{}
+}
+
+// value reads one value of type t. With skip it only passes it.
+func (r *typedBuf) value(t TypedType, v *TypedValue, skip bool) {
+	*v = TypedValue{State: TypedPresent}
+	switch t.Kind {
+	case TypedUint32, TypedUint64:
+		v.Num.lo = r.uvarint()
+		r.bad = r.bad || t.Kind == TypedUint32 && v.Num.lo > math.MaxUint32
+		return
+	case TypedInt32, TypedInt64, TypedTimestamp:
+		u := r.uvarint()
+		v.Num = typedOfInt(int64(u>>1) ^ -int64(u&1))
+		if !skip && t.Kind != TypedInt64 {
+			r.bad = r.bad || t.holds(v) != nil
+		}
+		return
+	case TypedBool:
+		if b := r.take(1); b != nil {
+			v.Num.lo = uint64(b[0])
+			r.bad = r.bad || b[0] > 1
+		}
+		return
+	case TypedFloat32:
+		if b := r.take(4); b != nil {
+			u := binary.LittleEndian.Uint32(b)
+			if v.F = float64(math.Float32frombits(u)); v.F != v.F {
+				v.F = math.Float64frombits(typedNaN)
+				r.bad = r.bad || u != 0x7fc00000
+			}
+		}
+		return
+	case TypedFloat64:
+		b := r.take(1)
+		if b == nil {
+			return
+		}
+		if b[0] == 0xff {
+			if b = r.take(8); b != nil {
+				v.F = math.Float64frombits(binary.LittleEndian.Uint64(b))
+				r.bad = r.bad || v.F != v.F && math.Float64bits(v.F) != typedNaN
+			}
+			return
+		}
+		u := r.uvarint()
+		m := int64(u>>1) ^ -int64(u&1)
+		if e := int(b[0]); e >= len(typedFloatPow) || m <= -1e15 || m >= 1e15 || e > 0 && m%10 == 0 {
+			r.bad = true
+		} else {
+			v.F = float64(m) / typedFloatPow[e]
+		}
+		return
+	case TypedText, TypedBinary:
+		u := r.uvarint()
+		if v.Size = int64(u >> 1); u>>1 > recMaxValue {
+			r.bad = true
+			return
+		}
+		if u&1 == 0 {
+			v.B = r.take(int(v.Size))
+			return
+		}
+		if b := r.take(32); b != nil {
+			v.State, v.SHA256 = TypedUnread, (*[32]byte)(b)
+		}
+		r.bad = r.bad || v.Size <= int64(typedLargeMin)
+		return
+	}
+	v.Num = typedUnzigzag(r.wide())
+	if !skip {
+		r.bad = r.bad || t.holds(v) != nil
+	}
+}
+
+// ---- schemas --------------------------------------------------------------------------
+
+// TypedField is one field of a schema.
+type TypedField struct {
+	ID       uint32
+	Name     string
+	Type     TypedType
+	Nullable bool        // a row may say null
+	Optional bool        // a row may leave it out
+	Since    uint32      // the schema number that added it
+	Default  *TypedValue // what a written row gets that leaves the field out; may change
+	Initial  *TypedValue // what rows written before Since have; never changes
+}
+
+// TypedSchema is one schema of a collection: fields in ascending ID order, and the IDs of the primary key in key order.
+type TypedSchema struct {
+	Number uint32
+	Next   uint32 // every ID used so far is below it
+	Fields []TypedField
+	Key    []uint32
+
+	raw   []byte
+	hash  [32]byte
+	names map[string]int // places in Fields
+	key   []int          // places of the key fields, in key order
+	vals  []int          // places of the others: what a row's value holds
+	bits  int            // state bits of a row
+}
+
+func (x *TypedSchema) Hash() [32]byte { return x.hash }
+
+// Field returns the field of a name.
+func (x *TypedSchema) Field(name string) (*TypedField, bool) {
+	i, ok := x.names[name]
+	if !ok {
+		return nil, false
+	}
+	return &x.Fields[i], true
+}
+
+func (x *TypedSchema) byID(id uint32) (int, bool) {
+	return slices.BinarySearchFunc(x.Fields, id, func(f TypedField, id uint32) int { return cmp.Compare(f.ID, id) })
+}
+
+func (f *TypedField) stateBits() int { return b2i(f.Nullable) + b2i(f.Optional) }
+
+// seal checks a schema by itself and fixes its bytes:
+//
+//	"ZTS1" | uvarint number | uvarint next ID | uvarint fields | per field: uvarint ID | u8 type | a decimal: u8 precision, u8 scale |
+//	u8 flags (1 nullable, 2 optional, 4 a default, 8 an initial value, 16, 32 that is null) | uvarint since |
+//	uvarint name bytes | name | default | initial value, both as in a row | uvarint key fields | their IDs
+func (x *TypedSchema) seal() error {
+	bad := func(format string, a ...any) error {
+		return fmt.Errorf("%w: schema: %s", errRecords, fmt.Sprintf(format, a...))
+	}
+	if x.Number == 0 || x.Number > typedMaxSchemas || len(x.Fields) == 0 || len(x.Fields) > typedMaxFields {
+		return bad("it has 1 to %d fields and a number from 1 to %d", typedMaxFields, typedMaxSchemas)
+	}
+	if len(x.Key) == 0 || len(x.Key) > typedMaxKey {
+		return bad("the key has 1 to %d fields", typedMaxKey)
+	}
+	x.names, x.key, x.vals, x.bits = make(map[string]int, len(x.Fields)), nil, nil, 0
+	b := []byte(typedSchemaMagic)
+	for _, n := range []uint64{uint64(x.Number), uint64(x.Next), uint64(len(x.Fields))} {
+		b = binary.AppendUvarint(b, n)
+	}
+	last := uint32(0)
+	for i := range x.Fields {
+		f := &x.Fields[i]
+		if f.ID <= last || f.ID >= x.Next || f.Since == 0 || f.Since > x.Number {
+			return bad("field %q: ID %d, since %d", f.Name, f.ID, f.Since)
+		}
+		last = f.ID
+		if f.Name == "" || len(f.Name) > typedMaxName || !utf8.ValidString(f.Name) || strings.ContainsFunc(f.Name, unicode.IsControl) {
+			return bad("field %d: a name is 1 to %d bytes of UTF-8 without control characters", f.ID, typedMaxName)
+		}
+		if _, dup := x.names[f.Name]; dup {
+			return bad("two fields are named %q", f.Name)
+		}
+		x.names[f.Name] = i
+		if !f.Type.valid() {
+			return bad("field %q: %s", f.Name, f.Type)
+		}
+		inKey := slices.Contains(x.Key, f.ID)
+		if inKey && (f.Nullable || f.Optional || f.Default != nil || f.Initial != nil || f.Since != 1) {
+			return bad("field %q is in the key: it always has a value", f.Name)
+		}
+		if f.Since > 1 && f.Initial == nil && !f.Optional {
+			return bad("field %q is younger than rows that may lack it: it is optional or has an initial value", f.Name)
+		}
+		if f.Since == 1 && f.Initial != nil {
+			return bad("field %q is as old as the collection: no row lacks it", f.Name)
+		}
+		flags := byte(b2i(f.Nullable) | b2i(f.Optional)<<1 | b2i(f.Default != nil)<<2 | b2i(f.Initial != nil)<<3)
+		for k, v := range []*TypedValue{f.Default, f.Initial} {
+			if v == nil {
+				continue
+			}
+			if v.State == TypedNull && f.Nullable {
+				flags |= 16 << k
+				continue
+			}
+			if v.State != TypedPresent || len(v.B) > typedMaxDefault {
+				return bad("field %q: a default or initial value has at most %d bytes, or is null if the field may be null", f.Name, typedMaxDefault)
+			}
+			if err := f.Type.holds(v); err != nil {
+				return fmt.Errorf("field %q: %w", f.Name, err)
+			}
+		}
+		b = append(binary.AppendUvarint(b, uint64(f.ID)), byte(f.Type.Kind))
+		if f.Type.Kind == TypedDecimal {
+			b = append(b, f.Type.Precision, f.Type.Scale)
+		}
+		b = binary.AppendUvarint(append(b, flags), uint64(f.Since))
+		b = append(binary.AppendUvarint(b, uint64(len(f.Name))), f.Name...)
+		if f.Default != nil && flags&16 == 0 {
+			b = f.Type.appendValue(b, f.Default)
+		}
+		if f.Initial != nil && flags&32 == 0 {
+			b = f.Type.appendValue(b, f.Initial)
+		}
+		if !inKey {
+			x.vals = append(x.vals, i)
+			x.bits += f.stateBits()
+		}
+	}
+	b = binary.AppendUvarint(b, uint64(len(x.Key)))
+	for _, id := range x.Key {
+		i, ok := x.byID(id)
+		if !ok || slices.Contains(x.key, i) {
+			return bad("the key names field %d, which is not there or named twice", id)
+		}
+		x.key = append(x.key, i)
+		b = binary.AppendUvarint(b, uint64(id))
+	}
+	if len(b) > recMaxValue {
+		return bad("%d bytes", len(b))
+	}
+	x.raw, x.hash = b, sha256.Sum256(b)
+	return nil
+}
+
+func parseTypedSchema(b []byte) (*TypedSchema, error) {
+	bad := func(why string) (*TypedSchema, error) { return nil, fmt.Errorf("%w: schema: %s", errRecordsNode, why) }
+	if !bytes.HasPrefix(b, []byte(typedSchemaMagic)) {
+		return bad("magic")
+	}
+	r := typedBuf{b: b[len(typedSchemaMagic):]}
+	num := func(limit uint64) uint32 {
+		n := r.uvarint()
+		if n > limit {
+			r.bad, r.b = true, nil
+			return 0
+		}
+		return uint32(n)
+	}
+	x := &TypedSchema{Number: num(typedMaxSchemas), Next: num(math.MaxUint32)}
+	n := int(num(typedMaxFields))
+	for i := 0; i < n && !r.bad; i++ {
+		f := TypedField{ID: num(math.MaxUint32)}
+		one := func() byte {
+			if p := r.take(1); p != nil {
+				return p[0]
+			}
+			return 0
+		}
+		f.Type.Kind = TypedKind(one())
+		if f.Type.Kind == TypedDecimal {
+			f.Type.Precision, f.Type.Scale = one(), one()
+		}
+		flags := one()
+		if !f.Type.valid() || flags > 63 {
+			return bad("field")
+		}
+		f.Nullable, f.Optional = flags&1 != 0, flags&2 != 0
+		f.Since = num(typedMaxSchemas)
+		f.Name = string(r.take(int(num(typedMaxName))))
+		value := func() *TypedValue {
+			v := new(TypedValue)
+			r.value(f.Type, v, false)
+			return v
+		}
+		if flags&4 != 0 {
+			if f.Default = (&TypedValue{State: TypedNull}); flags&16 == 0 {
+				f.Default = value()
+			}
+		}
+		if flags&8 != 0 {
+			if f.Initial = (&TypedValue{State: TypedNull}); flags&32 == 0 {
+				f.Initial = value()
+			}
+		}
+		x.Fields = append(x.Fields, f)
+	}
+	for i := int(num(typedMaxKey)); i > 0 && !r.bad; i-- {
+		x.Key = append(x.Key, num(math.MaxUint32))
+	}
+	if r.bad || len(r.b) != 0 {
+		return bad("length")
+	}
+	if err := x.seal(); err != nil {
+		return bad(err.Error())
+	}
+	if !bytes.Equal(x.raw, b) {
+		return bad("not canonical")
+	}
+	return x, nil
+}
+
+// typedWidens says whether every value of from is one of to, coded in a row or key as such.
+func typedWidens(from, to TypedType) bool {
+	switch {
+	case from == to:
+		return true
+	case from.Kind == TypedInt32 && to.Kind == TypedInt64, from.Kind == TypedUint32 && to.Kind == TypedUint64, from.Kind == TypedFloat32 && to.Kind == TypedFloat64:
+		return true
+	case from.Kind == TypedDecimal && to.Kind == TypedDecimal:
+		return from.Scale == to.Scale && from.Precision <= to.Precision
+	}
+	return false
+}
+
+// follows says why x may not come after old: a rule that keeps every row that old or an earlier schema wrote readable with the
+// meaning it had. IDs that old does not have and that are not new were dropped, and stay so.
+func (x *TypedSchema) follows(old *TypedSchema) error {
+	bad := func(format string, a ...any) error {
+		return fmt.Errorf("%w: schema change: %s", errRecords, fmt.Sprintf(format, a...))
+	}
+	if x.Number != old.Number+1 || x.Next < old.Next {
+		return bad("number %d after %d", x.Number, old.Number)
+	}
+	if !slices.Equal(x.Key, old.Key) {
+		return bad("the primary key is for good")
+	}
+	for i := range x.Fields {
+		f := &x.Fields[i]
+		j, ok := old.byID(f.ID)
+		if !ok {
+			if f.ID < old.Next || f.Since != x.Number {
+				return bad("field %q: ID %d is used", f.Name, f.ID)
+			}
+			continue
+		}
+		o := &old.Fields[j]
+		if !typedWidens(o.Type, f.Type) || slices.Contains(x.Key, f.ID) && f.Type.Kind == TypedFloat64 && o.Type != f.Type {
+			return bad("field %q: %s is not wider than %s", f.Name, f.Type, o.Type)
+		}
+		if o.Nullable && !f.Nullable || o.Optional && !f.Optional {
+			return bad("field %q: rows may lack a value already", f.Name)
+		}
+		if f.Since != o.Since || (f.Initial == nil) != (o.Initial == nil) || f.Initial != nil && !f.Type.equal(f.Initial, o.Initial) {
+			return bad("field %q: what older rows have is for good", f.Name)
+		}
+	}
+	return nil
+}
+
+// typedFieldJSON is a field in JSON.
+type typedFieldJSON struct {
+	ID       uint32          `json:"id,omitempty"`
+	Name     string          `json:"name"`
+	Type     TypedType       `json:"type"`
+	Nullable bool            `json:"nullable,omitempty"`
+	Optional bool            `json:"optional,omitempty"`
+	Since    uint32          `json:"since,omitempty"`
+	Default  json.RawMessage `json:"default,omitempty"`
+	Initial  json.RawMessage `json:"initial,omitempty"`
+}
+
+type typedSchemaJSON struct {
+	Number uint32           `json:"number,omitempty"`
+	Hash   string           `json:"hash,omitempty"`
+	Next   uint32           `json:"next_id,omitempty"` // above every ID used so far, those of dropped fields too
+	Fields []typedFieldJSON `json:"fields"`
+	Key    []string         `json:"key"`
+}
+
+func (j *typedFieldJSON) field() (f TypedField, err error) {
+	f = TypedField{ID: j.ID, Name: j.Name, Type: j.Type, Nullable: j.Nullable, Optional: j.Optional, Since: j.Since}
+	if f.Type.Kind == 0 {
+		return f, fmt.Errorf("%w: field %q has no type", errRecords, f.Name)
+	}
+	value := func(raw json.RawMessage) *TypedValue {
+		if raw == nil || err != nil {
+			return nil
+		}
+		var v TypedValue
+		if v, err = f.Type.parse(raw); err != nil {
+			err = fmt.Errorf("field %q: %w", f.Name, err)
+		}
+		return &v
+	}
+	f.Default, f.Initial = value(j.Default), value(j.Initial)
+	return f, err
+}
+
+func (x *TypedSchema) MarshalJSON() ([]byte, error) {
+	j := typedSchemaJSON{Number: x.Number, Hash: hex.EncodeToString(x.hash[:]), Next: x.Next}
+	for i := range x.Fields {
+		f := &x.Fields[i]
+		y := typedFieldJSON{ID: f.ID, Name: f.Name, Type: f.Type, Nullable: f.Nullable, Optional: f.Optional, Since: f.Since}
+		if f.Default != nil {
+			y.Default = f.Type.appendJSON(nil, f.Default)
+		}
+		if f.Initial != nil {
+			y.Initial = f.Type.appendJSON(nil, f.Initial)
+		}
+		j.Fields = append(j.Fields, y)
+	}
+	for _, i := range x.key {
+		j.Key = append(j.Key, x.Fields[i].Name)
+	}
+	return json.Marshal(j)
+}
+
+// UnmarshalJSON reads what MarshalJSON writes, and a first schema as a person writes one: without numbers, IDs given in order.
+func (x *TypedSchema) UnmarshalJSON(b []byte) error {
+	if err := typedJSONText(b); err != nil {
+		return err
+	}
+	var j typedSchemaJSON
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&j); err != nil {
+		return fmt.Errorf("%w: schema: %v", errRecords, err)
+	}
+	*x = TypedSchema{Number: max(j.Number, 1), Next: 1}
+	ids := map[string]uint32{}
+	for i := range j.Fields {
+		f, err := j.Fields[i].field()
+		if err != nil {
+			return err
+		}
+		f.ID, f.Since = cmp.Or(f.ID, x.Next), max(f.Since, 1)
+		x.Next = max(x.Next, f.ID+1)
+		ids[f.Name] = f.ID
+		x.Fields = append(x.Fields, f)
+	}
+	slices.SortStableFunc(x.Fields, func(a, b TypedField) int { return cmp.Compare(a.ID, b.ID) })
+	for _, n := range j.Key {
+		id, ok := ids[n]
+		if !ok {
+			return fmt.Errorf("%w: schema: the key names %q, which is no field", errRecords, n)
+		}
+		x.Key = append(x.Key, id)
+	}
+	x.Next = max(x.Next, j.Next)
+	err := x.seal()
+	if err == nil && j.Hash != "" && j.Hash != hex.EncodeToString(x.hash[:]) {
+		err = fmt.Errorf("%w: schema: it is not the one of its hash", errRecords)
+	}
+	return err
+}
+
+// TypedChange is one change of a schema; fields are named as the changes before it left them.
+type TypedChange struct {
+	Op       string          `json:"op"`                 // add | rename | drop | alter
+	Field    *typedFieldJSON `json:"field,omitempty"`    // add: the new field; its initial value is its default unless it has its own
+	Name     string          `json:"name,omitempty"`     // the others: which
+	To       string          `json:"to,omitempty"`       // rename
+	Type     *TypedType      `json:"type,omitempty"`     // alter: a wider type
+	Nullable bool            `json:"nullable,omitempty"` // alter: from now on it may be null
+	Optional bool            `json:"optional,omitempty"` // alter: from now on it may be missing
+	Default  json.RawMessage `json:"default,omitempty"`  // alter: another default, for rows written from now on
+}
+
+// evolve makes the schema after x.
+func (x *TypedSchema) evolve(changes []TypedChange) (*TypedSchema, error) {
+	n := &TypedSchema{Number: x.Number + 1, Next: x.Next, Fields: slices.Clone(x.Fields), Key: slices.Clone(x.Key)}
+	find := func(name string) (int, error) {
+		i := slices.IndexFunc(n.Fields, func(f TypedField) bool { return f.Name == name })
+		if i < 0 {
+			return 0, fmt.Errorf("%w: schema change: no field %q", errRecords, name)
+		}
+		return i, nil
+	}
+	for i := range changes {
+		c := &changes[i]
+		if c.Op == "add" {
+			if c.Field == nil || c.Name != "" || c.Field.ID != 0 || c.Field.Since != 0 || n.Next == math.MaxUint32 {
+				return nil, fmt.Errorf("%w: schema change %d: add has a field, whose ID is given to it", errRecords, i)
+			}
+			f, err := c.Field.field()
+			if err != nil {
+				return nil, err
+			}
+			f.ID, f.Since = n.Next, n.Number
+			if n.Next++; f.Initial == nil {
+				if f.Initial = f.Default; f.Initial == nil && f.Nullable && !f.Optional {
+					f.Initial = &TypedValue{State: TypedNull}
+				}
+			}
+			n.Fields = append(n.Fields, f)
+			continue
+		}
+		at, err := find(c.Name)
+		if err != nil {
+			return nil, err
+		}
+		f := &n.Fields[at]
+		switch c.Op {
+		case "rename":
+			f.Name = c.To
+		case "drop":
+			if slices.Contains(n.Key, f.ID) {
+				return nil, fmt.Errorf("%w: schema change: %q is in the primary key", errRecords, c.Name)
+			}
+			n.Fields = slices.Delete(n.Fields, at, at+1)
+		case "alter":
+			if c.Type != nil {
+				if !typedWidens(f.Type, *c.Type) {
+					return nil, fmt.Errorf("%w: schema change: field %q: %s is not wider than %s", errRecords, f.Name, *c.Type, f.Type)
+				}
+				f.Type = *c.Type
+			}
+			f.Nullable, f.Optional = f.Nullable || c.Nullable, f.Optional || c.Optional
+			if c.Default != nil {
+				v, err := f.Type.parse(c.Default)
+				if err != nil {
+					return nil, fmt.Errorf("field %q: %w", f.Name, err)
+				}
+				f.Default = &v
+			}
+		default:
+			return nil, fmt.Errorf("%w: schema change %d: op is add, rename, drop or alter", errRecords, i)
+		}
+	}
+	if err := n.seal(); err != nil {
+		return nil, err
+	}
+	return n, n.follows(x)
+}
+
+// ---- keys and rows ----------------------------------------------------------------------
+
+// Tuple codes values of the first key fields, all of them or a prefix, as the key of a row or a bound of a scan.
+func (x *TypedSchema) Tuple(vals []TypedValue) ([]byte, error) {
+	if len(vals) > len(x.key) {
+		return nil, fmt.Errorf("%w: the key has %d fields, not %d", errRecords, len(x.key), len(vals))
+	}
+	var b []byte
+	for i := range vals {
+		f := &x.Fields[x.key[i]]
+		if vals[i].State != TypedPresent {
+			return nil, fmt.Errorf("%w: key field %q has no value", errRecords, f.Name)
+		}
+		if err := f.Type.holds(&vals[i]); err != nil {
+			return nil, fmt.Errorf("key field %q: %w", f.Name, err)
+		}
+		b = TypedAppendOrder(b, f.Type, &vals[i])
+	}
+	if len(b) > typedMaxTuple {
+		return nil, fmt.Errorf("%w: the key is %d bytes, at most %d fit", errRecords, len(b), typedMaxTuple)
+	}
+	return b, nil
+}
+
+// readTuple decodes a row's whole primary key.
+func (x *TypedSchema) readTuple(b []byte, out []TypedValue) ([]TypedValue, error) {
+	for _, i := range x.key {
+		v, rest, ok := typedReadOrder(b, x.Fields[i].Type)
+		if !ok || v.State != TypedPresent {
+			return nil, fmt.Errorf("%w: key of a row: field %q", errRecordsNode, x.Fields[i].Name)
+		}
+		out, b = append(out, v), rest
+	}
+	if len(b) != 0 {
+		return nil, fmt.Errorf("%w: key of a row: trailing bytes", errRecordsNode)
+	}
+	return out, nil
+}
+
+func typedLargeKey(id uint32, tuple string) string {
+	return string(binary.BigEndian.AppendUint32([]byte(typedPartLarge), id)) + tuple
+}
+
+func typedSchemaKey(n uint32) string {
+	return string(binary.BigEndian.AppendUint32([]byte(typedPartSchema), n))
+}
+
+// typedLarge is a field of a row whose bytes are a record of their own.
+type typedLarge struct {
+	id uint32
+	v  *TypedValue
+}
+
+func uvarintLen(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
+
+// encodeRow codes the values of the fields outside the key, which are in the order of x.vals, and says which are large. A value of state
+// TypedUnread stays large or is read by load. The values must have been checked.
+func (x *TypedSchema) encodeRow(vals []TypedValue, load func(id uint32, v *TypedValue) error) (row []byte, large []typedLarge, err error) {
+	states := make([]byte, (x.bits+7)/8)
+	size, at := uvarintLen(uint64(x.Number))+len(states), 0
+	scratch := make([]byte, 0, 32)
+	var lens []int // of text and binary values, at most typedRowInline of which matter
+	for j, i := range x.vals {
+		f, v := &x.Fields[i], &vals[j]
+		n, s := f.stateBits(), min(v.State, TypedPresent)
+		if n == 2 {
+			states[at/8] |= byte(s) << (at % 8)
+			if at%8 == 7 {
+				states[at/8+1] |= byte(s) >> 1
+			}
+		} else if n == 1 && s == TypedPresent {
+			states[at/8] |= 1 << (at % 8)
+		}
+		at += n
+		if s != TypedPresent {
+			continue
+		}
+		if f.Type.bytes() {
+			size += uvarintLen(uint64(v.Size)<<1) + int(v.Size)
+			lens = append(lens, j)
+		} else {
+			size += len(f.Type.appendValue(scratch[:0], v))
+		}
+	}
+	var isLarge map[int]bool
+	for size > typedRowInline {
+		best := -1
+		for _, j := range lens {
+			if n := vals[j].Size; n > int64(typedLargeMin) && !isLarge[j] && (best < 0 || n > vals[best].Size) {
+				best = j
+			}
+		}
+		if best < 0 {
+			break
+		}
+		if isLarge == nil {
+			isLarge = map[int]bool{}
+		}
+		isLarge[best] = true
+		size += 32 - int(vals[best].Size)
+	}
+	row = append(binary.AppendUvarint(make([]byte, 0, size), uint64(x.Number)), states...)
+	for j, i := range x.vals {
+		f, v := &x.Fields[i], &vals[j]
+		if v.State < TypedPresent {
+			continue
+		}
+		if isLarge[j] {
+			if v.SHA256 == nil {
+				sum := sha256.Sum256(v.B)
+				v.SHA256 = &sum
+			}
+			large = append(large, typedLarge{f.ID, v})
+			u := TypedValue{State: TypedUnread, Size: v.Size, SHA256: v.SHA256}
+			row = f.Type.appendValue(row, &u)
+			continue
+		}
+		if v.State == TypedUnread {
+			if err := load(f.ID, v); err != nil {
+				return nil, nil, err
+			}
+		}
+		row = f.Type.appendValue(row, v)
+	}
+	if len(row) > recMaxValue {
+		return nil, nil, fmt.Errorf("%w: a row of %d bytes", errRecords, len(row))
+	}
+	return row, large, nil
+}
+
+// typedStep is one field of a row's bytes, and the place its value goes to (-1: nowhere).
+type typedStep struct {
+	typ  TypedType
+	null bool
+	opt  bool
+	out  int
+}
+
+// typedPlan decodes rows of one writer schema into fields of a reader's.
+type typedPlan struct {
+	steps  []typedStep // up to the last field that is wanted, unless whole
+	states int         // bytes
+	whole  bool
+	fill   []int // places of wanted fields that the writer did not have ...
+	with   []TypedValue
+}
+
+// plan maps the writer schema w to the wanted places of x's fields: want[k] is a place in x.Fields, of a field outside the key.
+func (x *TypedSchema) plan(w *TypedSchema, want []int) *typedPlan {
+	p := &typedPlan{states: (w.bits + 7) / 8}
+	out := make(map[uint32]int, len(want))
+	for k, i := range want {
+		f := &x.Fields[i]
+		if slices.Contains(x.Key, f.ID) {
+			continue
+		}
+		if _, ok := w.byID(f.ID); ok {
+			out[f.ID] = k
+			continue
+		}
+		v := TypedValue{State: TypedMissing}
+		if f.Initial != nil && f.Since > w.Number {
+			v = *f.Initial
+		}
+		p.fill, p.with = append(p.fill, k), append(p.with, v)
+	}
+	last := 0
+	for _, i := range w.vals {
+		f := &w.Fields[i]
+		k, ok := out[f.ID]
+		if !ok {
+			k = -1
+		}
+		p.steps = append(p.steps, typedStep{f.Type, f.Nullable, f.Optional, k})
+		if ok {
+			last = len(p.steps)
+		}
+	}
+	p.whole = last == len(p.steps)
+	p.steps = p.steps[:last]
+	return p
+}
+
+// decode reads the row b, after its schema number, into out. Bytes are parts of b.
+func (p *typedPlan) decode(b []byte, out []TypedValue) error {
+	r := typedBuf{b: b}
+	states := r.take(p.states)
+	if r.bad {
+		return fmt.Errorf("%w: a row without its states", errRecordsNode)
+	}
+	at := 0
+	var drop TypedValue
+	for i := range p.steps {
+		st := &p.steps[i]
+		s := TypedPresent
+		if st.null || st.opt {
+			s = TypedState(states[at/8] >> (at % 8) & 1)
+			at++
+			if st.null && st.opt {
+				s |= TypedState(states[at/8]>>(at%8)&1) << 1
+				at++
+				if s > TypedPresent {
+					return fmt.Errorf("%w: a field's state", errRecordsNode)
+				}
+			} else if s == 1 {
+				s = TypedPresent
+			} else if st.null {
+				s = TypedNull
+			}
+		}
+		v := &drop
+		if st.out >= 0 {
+			v = &out[st.out]
+		}
+		if s != TypedPresent {
+			*v = TypedValue{State: s}
+			continue
+		}
+		r.value(st.typ, v, st.out < 0)
+	}
+	if r.bad || p.whole && (len(r.b) != 0 || at%8 != 0 && states[at/8]>>(at%8) != 0) {
+		return fmt.Errorf("%w: a row does not end where its schema says", errRecordsNode)
+	}
+	for k, i := range p.fill {
+		out[i] = p.with[k]
+	}
+	return nil
+}
+
+// ---- reading ------------------------------------------------------------------------------
+
+// TypedReader reads one generation of a typed collection and holds it until Close.
+type TypedReader struct {
+	rd      *RecordsReader
+	schema  *TypedSchema
+	mu      sync.Mutex
+	schemas map[uint32]*TypedSchema
+}
+
+// TypedOpen opens generation gen (0: the head) of a typed collection.
+func (s *Store) TypedOpen(id string, gen uint64) (*TypedReader, error) {
+	rd, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer s.beginRead()()
+	t, err := typedReaderOf(rd)
+	if err != nil {
+		rd.Close()
+	}
+	return t, err
+}
+
+func typedReaderOf(rd *RecordsReader) (*TypedReader, error) {
+	if rd.root.Schema == 0 {
+		return nil, fmt.Errorf("%w: %s has no schema: it is an opaque collection", errRecords, rd.root.ID)
+	}
+	t := &TypedReader{rd: rd, schemas: map[uint32]*TypedSchema{}}
+	x, err := t.schemaAt(rd.root.Schema)
+	if err != nil {
+		return nil, err
+	}
+	if x.hash != rd.root.SchemaHash {
+		return nil, fmt.Errorf("%w: schema %d is not the one the root names", errRecordsNode, x.Number)
+	}
+	t.schema = x
+	return t, nil
+}
+
+func (t *TypedReader) Root() *RecordsRoot   { return t.rd.root }
+func (t *TypedReader) Schema() *TypedSchema { return t.schema }
+func (t *TypedReader) Close() error         { return t.rd.Close() }
+
+// schemaAt returns schema n of the generation.
+func (t *TypedReader) schemaAt(n uint32) (*TypedSchema, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if x := t.schemas[n]; x != nil {
+		return x, nil
+	}
+	b, ok, err := t.record(typedSchemaKey(n))
+	if err == nil && (!ok || n == 0 || n > t.rd.root.Schema) {
+		err = fmt.Errorf("%w: a row names schema %d, which the generation does not have", errRecordsNode, n)
+	}
+	if err != nil {
+		return nil, err
+	}
+	x, err := parseTypedSchema(b)
+	if err == nil && x.Number != n {
+		err = fmt.Errorf("%w: schema %d says it is %d", errRecordsNode, n, x.Number)
+	}
+	if err != nil {
+		return nil, err
+	}
+	t.schemas[n] = x
+	return x, nil
+}
+
+func (t *TypedReader) record(key string) ([]byte, bool, error) {
+	v, ok, err := t.rd.row(key)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	b, err := t.rd.s.recValue(&v)
+	return b, err == nil, err
+}
+
+// recSeek reads rows of a map at ascending keys, on one pass where they are near each other and by a new descent where they are not.
+type recSeek struct {
+	v    *ftView
+	it   *ftIter
+	have bool
+}
+
+func (c *recSeek) at(key string) ([]byte, bool, error) {
+	if c.it != nil {
+		for n := 0; c.have && c.it.key < key && n < 64; n++ {
+			c.have = c.it.next()
+		}
+	}
+	if c.it == nil || c.have && c.it.key < key {
+		c.it = c.v.iter(key)
+		c.have = c.it.next()
+	}
+	if err := c.it.err(); err != nil {
+		return nil, false, err
+	}
+	if !c.have || c.it.key != key {
+		return nil, false, nil
+	}
+	return c.it.val, true, nil
+}
+
+// TypedRow is a row as a read gives it. Its bytes are lent until the callback returns; Values are in the order of the fields asked for.
+type TypedRow struct {
+	Values []TypedValue
+	tuple  string
+	raw    []byte
+}
+
+// Tuple is the row's key, coded (Tuple of a schema).
+func (r *TypedRow) Tuple() string { return r.tuple }
+
+// Identity is the SHA-256 of u32 tuple bytes (big-endian), the tuple and the row: equal for rows of equal key, values and schema.
+func (r *TypedRow) Identity() [32]byte {
+	h := sha256.New()
+	h.Write(binary.BigEndian.AppendUint32(nil, uint32(len(r.tuple))))
+	io.WriteString(h, r.tuple)
+	h.Write(r.raw)
+	return [32]byte(h.Sum(nil))
+}
+
+// typedSel is a choice of fields of a reader's schema.
+type typedSel struct {
+	t     *TypedReader
+	want  []int // places in the schema's Fields
+	keys  []int // want's places of key fields
+	keyOf []int // and which key field each is
+	plans map[uint32]*typedPlan
+	sizes bool             // large values are left out
+	seek  map[int]*recSeek // ascending reads: a cursor per large field
+	tuple []TypedValue     // scratch
+	sch   uint32           // the last row's schema and its plan
+	last  *typedPlan
+	large int // large values read, and their bytes
+	bytes int64
+}
+
+// pick chooses fields by name (nil: all, in ID order).
+func (t *TypedReader) pick(fields []string, sizes bool) (*typedSel, error) {
+	c := &typedSel{t: t, plans: map[uint32]*typedPlan{}, sizes: sizes}
+	x := t.schema
+	if fields == nil {
+		for i := range x.Fields {
+			c.want = append(c.want, i)
+		}
+	}
+	for _, n := range fields {
+		i, ok := x.names[n]
+		if !ok || slices.Contains(c.want, i) {
+			return nil, fmt.Errorf("%w: field %q is not in the schema, or asked for twice", errRecords, n)
+		}
+		c.want = append(c.want, i)
+	}
+	for k, i := range c.want {
+		if at := slices.Index(x.key, i); at >= 0 {
+			c.keys, c.keyOf = append(c.keys, k), append(c.keyOf, at)
+		}
+	}
+	return c, nil
+}
+
+// Decoder returns a function that reads rows of the collection out of its records as scans, diffs and batches of section 16zz4 give them, key
+// and value: ok is false for a record that is no row (a schema, a large value). The row is lent until the next call; large values are
+// read from the reader's generation unless sizes is set. One goroutine uses it at a time, before Close. An index takes its fields so.
+func (t *TypedReader) Decoder(fields []string, sizes bool) (func(key string, value []byte) (r *TypedRow, ok bool, err error), error) {
+	c, err := t.pick(fields, sizes)
+	if err != nil {
+		return nil, err
+	}
+	var r TypedRow
+	return func(key string, value []byte) (*TypedRow, bool, error) {
+		if !strings.HasPrefix(key, typedPartRow) {
+			return nil, false, nil
+		}
+		defer t.rd.s.beginRead()()
+		err := c.decode(key[1:], value, &r)
+		return &r, err == nil, err
+	}, nil
+}
+
+// row decodes a record of the row partition into r.
+func (c *typedSel) row(key string, raw []byte, r *TypedRow) error {
+	v, err := recDecode(raw)
+	if err != nil {
+		return err
+	}
+	b, err := c.t.rd.s.recValue(&v)
+	if err != nil {
+		return err
+	}
+	return c.decode(key[1:], b, r)
+}
+
+func (c *typedSel) decode(tuple string, b []byte, r *TypedRow) (err error) {
+	t := c.t
+	r.tuple, r.raw = tuple, b
+	if r.Values = slices.Grow(r.Values[:0], len(c.want))[:len(c.want)]; len(c.keys) > 0 {
+		if c.tuple, err = t.schema.readTuple([]byte(r.tuple), c.tuple[:0]); err != nil {
+			return err
+		}
+		for j, k := range c.keys {
+			r.Values[k] = c.tuple[c.keyOf[j]]
+		}
+	}
+	buf := typedBuf{b: b}
+	n := uint32(min(buf.uvarint(), math.MaxUint32))
+	if c.last == nil || n != c.sch {
+		p := c.plans[n]
+		if p == nil {
+			w, err := t.schemaAt(n)
+			if err != nil {
+				return err
+			}
+			p = t.schema.plan(w, c.want)
+			c.plans[n] = p
+		}
+		c.sch, c.last = n, p
+	}
+	if err := c.last.decode(buf.b, r.Values); err != nil {
+		return fmt.Errorf("row %x: %w", r.tuple, err)
+	}
+	if c.sizes {
+		return nil
+	}
+	for k, i := range c.want {
+		if r.Values[k].State == TypedUnread {
+			if err := c.fetch(t.schema.Fields[i].ID, r.tuple, &r.Values[k]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// fetch reads a large value and checks it against its row.
+func (c *typedSel) fetch(id uint32, tuple string, v *TypedValue) error {
+	key := typedLargeKey(id, tuple)
+	var raw []byte
+	var ok bool
+	var err error
+	if c.seek != nil {
+		cur := c.seek[int(id)]
+		if cur == nil {
+			cur = &recSeek{v: &c.t.rd.view}
+			c.seek[int(id)] = cur
+		}
+		raw, ok, err = cur.at(key)
+	} else {
+		raw, ok, err = c.t.rd.view.get(key)
+	}
+	if err != nil {
+		return err
+	}
+	x, err := typedLargeOf(raw, ok, id, tuple, v)
+	if err != nil {
+		return err
+	}
+	b, err := c.t.rd.s.recValue(&x)
+	if err != nil {
+		return err
+	}
+	c.large++
+	c.bytes += int64(len(b))
+	v.State, v.B = TypedPresent, b
+	return nil
+}
+
+// typedLargeOf decodes a record of the large partition and compares it with what the row says of it.
+func typedLargeOf(raw []byte, ok bool, id uint32, tuple string, v *TypedValue) (x recVal, err error) {
+	if ok {
+		x, err = recDecode(raw)
+	}
+	if err == nil && (!ok || x.length() != v.Size || x.sum() != *v.SHA256) {
+		err = fmt.Errorf("%w: row %x: the large value of field %d is not the one the row names", errRecordsNode, tuple, id)
+	}
+	return x, err
+}
+
+// Get returns the row of a primary key with the fields asked for (nil: all); ok is false when there is none.
+func (t *TypedReader) Get(key []TypedValue, fields []string, sizes bool) (r *TypedRow, ok bool, err error) {
+	defer t.rd.s.beginRead()()
+	c, err := t.pick(fields, sizes)
+	if err != nil {
+		return nil, false, err
+	}
+	tuple, err := t.schema.wholeKey(key)
+	if err != nil {
+		return nil, false, err
+	}
+	raw, ok, err := t.rd.view.get(typedPartRow + tuple)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	r = &TypedRow{}
+	err = c.row(typedPartRow+tuple, raw, r)
+	return r, err == nil, err
+}
+
+func (x *TypedSchema) wholeKey(key []TypedValue) (string, error) {
+	if len(key) != len(x.key) {
+		return "", fmt.Errorf("%w: the key has %d fields, not %d", errRecords, len(x.key), len(key))
+	}
+	b, err := x.Tuple(key)
+	return string(b), err
+}
+
+// Part returns length bytes (0: all) from off of a text or binary field of one row, and its whole size and SHA-256, reading only the
+// chunks that hold them: each is checked by the digest that the generation's map names, the whole value only if it is all asked for.
+func (t *TypedReader) Part(key []TypedValue, field string, off, length int64) (b []byte, size int64, sum [32]byte, err error) {
+	defer t.rd.s.beginRead()()
+	f, ok := t.schema.Field(field)
+	if !ok || !f.Type.bytes() || slices.Contains(t.schema.Key, f.ID) {
+		return nil, 0, sum, fmt.Errorf("%w: %q is not a text or binary field outside the key", errRecords, field)
+	}
+	r, ok, err := t.Get(key, []string{field}, true)
+	if err != nil {
+		return nil, 0, sum, err
+	}
+	if !ok || r.Values[0].State < TypedPresent {
+		return nil, 0, sum, fmt.Errorf("%w: the row or its field %q", errNoSuchRecord, field)
+	}
+	v := &r.Values[0]
+	if off < 0 || length < 0 || off > v.Size {
+		return nil, 0, sum, fmt.Errorf("%w: the value has %d bytes", errRecords, v.Size)
+	}
+	end := v.Size
+	if length > 0 {
+		end = min(end, off+length)
+	}
+	if v.State == TypedPresent {
+		return v.B[off:end], v.Size, v.digest(), nil
+	}
+	raw, ok, err := t.rd.view.get(typedLargeKey(f.ID, r.tuple))
+	if err != nil {
+		return nil, 0, sum, err
+	}
+	x, err := typedLargeOf(raw, ok, f.ID, r.tuple, v)
+	if err == nil {
+		b, err = t.rd.s.recValuePart(&x, off, end)
+	}
+	return b, v.Size, *v.SHA256, err
+}
+
+// recValuePart is recValue for the bytes [off, end) of a value: only the chunks that hold them are read.
+func (s *Store) recValuePart(v *recVal, off, end int64) ([]byte, error) {
+	if off == 0 && end == v.length() {
+		return s.recValue(v)
+	}
+	if !v.chunked() {
+		return v.inline[off:end], nil
+	}
+	part, at, skip := recVal{}, int64(0), int64(0)
+	for _, c := range v.chunks {
+		if at+c.n > off && at < end {
+			if part.chunks == nil {
+				skip = off - at
+			}
+			part.chunks = append(part.chunks, c)
+		}
+		at += c.n
+	}
+	out := make([]byte, 0, end-off)
+	for _, c := range part.chunks {
+		b, err := s.casReadH(c.sum, nil, nil)
+		if err != nil {
+			return nil, fmt.Errorf("records: value chunk %x: %w", c.sum, err)
+		}
+		if int64(len(b)) != c.n || sha256.Sum256(b) != c.sum {
+			return nil, fmt.Errorf("%w: value chunk %x", errRecordsNode, c.sum)
+		}
+		out = append(out, b[skip:min(int64(len(b)), skip+end-off-int64(len(out)))]...)
+		skip = 0
+	}
+	return out, nil
+}
+
+// TypedScan asks for rows in key order: keys from From on and before To, both values of the first key fields, all or some of them,
+// that begin with Prefix. A scan that stops early gives a Next, which goes on after the last row of the same scan of the same
+// generation, and is refused for any other.
+type TypedScan struct {
+	Fields           []string // nil: all
+	From, To, Prefix []TypedValue
+	Reverse          bool
+	Limit            int   // rows (0: recScanMax)
+	MaxBytes         int64 // of rows and large values, after the first row (0: typedScanBytes)
+	Sizes            bool  // large values are given by size and digest, and not read
+	After            string
+}
+
+// TypedScanned says what a scan read.
+type TypedScanned struct {
+	Next       string `json:"next,omitempty"`
+	Rows       int    `json:"-"`
+	RowBytes   int64  `json:"row_bytes"`
+	Large      int    `json:"large_values"`
+	LargeBytes int64  `json:"large_bytes"`
+}
+
+// typedCursor is what Next holds: the generation, its commitment, a digest of the question, the last row's key.
+type typedCursor struct {
+	gen    uint64
+	commit [32]byte
+	query  [8]byte
+	tuple  string
+}
+
+func (c *typedCursor) String() string {
+	b := binary.BigEndian.AppendUint64([]byte{1}, c.gen)
+	b = append(append(append(b, c.commit[:]...), c.query[:]...), c.tuple...)
+	return base64.RawURLEncoding.EncodeToString(b)
+}
+
+func parseTypedCursor(s string) (c typedCursor, err error) {
+	b, err := base64.RawURLEncoding.Strict().DecodeString(s)
+	if err != nil || len(b) < 50 || b[0] != 1 {
+		return c, fmt.Errorf("%w: after is not what a scan gave as next", errRecords)
+	}
+	c.gen = binary.BigEndian.Uint64(b[1:])
+	copy(c.commit[:], b[9:41])
+	copy(c.query[:], b[41:49])
+	c.tuple = string(b[49:])
+	return c, nil
+}
+
+// bounds returns the scan's range of map keys, [lo, hi).
+func (t *TypedReader) bounds(q *TypedScan) (lo, hi string, err error) {
+	var at [3][]byte
+	for i, v := range [][]TypedValue{q.From, q.To, q.Prefix} {
+		if at[i], err = t.schema.Tuple(v); err != nil {
+			return "", "", err
+		}
+	}
+	lo, hi = typedPartRow+string(at[0]), "\x11"
+	if len(at[1]) > 0 {
+		hi = typedPartRow + string(at[1])
+	}
+	if p := typedPartRow + string(at[2]); len(at[2]) > 0 { // no value's code begins with ff, which after 00 says that text goes on
+		lo, hi = max(lo, p), min(hi, p+"\xff")
+	}
+	return lo, hi, nil
+}
+
+// Scan calls fn for each row; the row is fn's until it returns.
+func (t *TypedReader) Scan(q TypedScan, fn func(*TypedRow) error) (st TypedScanned, err error) {
+	defer t.rd.s.beginRead()()
+	c, err := t.pick(q.Fields, q.Sizes)
+	if err != nil {
+		return st, err
+	}
+	lo, hi, err := t.bounds(&q)
+	if err != nil {
+		return st, err
+	}
+	limit, most := cmp.Or(q.Limit, recScanMax), cmp.Or(q.MaxBytes, typedScanBytes)
+	if limit < 0 || limit > recScanMax || most < 0 {
+		return st, fmt.Errorf("%w: a scan has at most %d rows", errRecords, recScanMax)
+	}
+	h := sha256.Sum256(fmt.Appendf(nil, "%q %v %x %x %v %v", q.Fields, q.Fields == nil, lo, hi, q.Reverse, q.Sizes))
+	cur := typedCursor{gen: t.rd.root.Gen, commit: t.rd.root.commit, query: [8]byte(h[:8])}
+	if q.After != "" {
+		a, err := parseTypedCursor(q.After)
+		if err != nil {
+			return st, err
+		}
+		if a.gen != cur.gen || a.commit != cur.commit || a.query != cur.query {
+			return st, fmt.Errorf("%w: after belongs to another scan, or to another generation (%d)", errRecords, a.gen)
+		}
+		if q.Reverse {
+			hi = min(hi, typedPartRow+a.tuple)
+		} else {
+			lo = max(lo, typedPartRow+a.tuple+"\x00")
+		}
+	}
+	r, more := TypedRow{}, false
+	emit := func(k string, raw []byte) (bool, error) {
+		if st.Rows == limit || st.Rows > 0 && st.RowBytes+c.bytes >= most {
+			more = true
+			return false, nil
+		}
+		if err := c.row(k, raw, &r); err != nil {
+			return false, err
+		}
+		st.Rows++
+		st.RowBytes += int64(len(r.tuple) + len(r.raw))
+		cur.tuple = r.tuple
+		return true, fn(&r)
+	}
+	if lo < hi && !q.Reverse {
+		c.seek = map[int]*recSeek{}
+		it := t.rd.view.iter(lo)
+		for ok := true; ok && it.next() && it.key < hi; {
+			if ok, err = emit(it.key, it.val); err != nil {
+				return st, err
+			}
+		}
+		if err := it.err(); err != nil {
+			return st, err
+		}
+	} else if lo < hi {
+		stop := errors.New("stop")
+		err := t.rd.s.recDescend(t.rd.root.tree, hi, func(k string, raw []byte) error {
+			if k < lo {
+				return stop
+			}
+			ok, err := emit(k, raw)
+			if err == nil && !ok {
+				err = stop
+			}
+			return err
+		})
+		if err != nil && err != stop {
+			return st, err
+		}
+	}
+	if st.Large, st.LargeBytes = c.large, c.bytes; more {
+		st.Next = cur.String()
+	}
+	return st, nil
+}
+
+// TypedRowChange is a row that two generations hold differently. From and To are nil where a generation does not have it.
+type TypedRowChange struct {
+	Tuple    string
+	From, To *TypedRow
+}
+
+// TypedDiff calls fn, in key order, for every row that two generations of typed collections hold differently, reading only what they do
+// not share. A row that only its field's large value differs in is one: the row names that value's digest. Rows that only a change of
+// schema reads differently are not listed.
+func (s *Store) TypedDiff(id string, from uint64, toID string, to uint64, fields []string, sizes bool, fn func(*TypedRowChange) error) (a, b *RecordsRoot, err error) {
+	var t [2]*TypedReader
+	var c [2]*typedSel
+	for i, x := range []struct {
+		id  string
+		gen uint64
+	}{{id, from}, {cmp.Or(toID, id), to}} {
+		if t[i], err = s.TypedOpen(x.id, x.gen); err != nil {
+			return nil, nil, err
+		}
+		defer t[i].Close()
+		f := fields
+		if i == 0 && f != nil { // a field younger than the first generation
+			f = slices.DeleteFunc(slices.Clone(f), func(n string) bool { _, ok := t[0].schema.names[n]; return !ok })
+			f = append([]string{}, f...)
+		}
+		if c[i], err = t[i].pick(f, sizes); err != nil {
+			return nil, nil, err
+		}
+	}
+	a, b = t[0].rd.root, t[1].rd.root
+	defer s.beginRead()()
+	return a, b, s.recDiffTrees(a.tree, b.tree, &RecordsDiffResult{}, func(key string, x, y []byte) error {
+		if !strings.HasPrefix(key, typedPartRow) {
+			return nil
+		}
+		ch := TypedRowChange{Tuple: key[1:]}
+		for i, raw := range [][]byte{x, y} {
+			if raw == nil {
+				continue
+			}
+			r := &TypedRow{}
+			if err := c[i].row(key, raw, r); err != nil {
+				return err
+			}
+			if i == 0 {
+				ch.From = r
+			} else {
+				ch.To = r
+			}
+		}
+		return fn(&ch)
+	})
+}
+
+// ---- batches --------------------------------------------------------------------------------
+
+// TypedCell is a field's value by the field's ID.
+type TypedCell struct {
+	ID uint32
+	TypedValue
+}
+
+// TypedOp is one change or check of a batch: put sets a whole row, insert one that must not be there, update some fields of one
+// that must be (a cell of state TypedMissing takes the field away), delete removes one, check only looks. If and Where are conditions of any of them.
+type TypedOp struct {
+	Op    string // put | insert | update | delete | check
+	Key   []TypedValue
+	Set   []TypedCell // put, insert, update: fields outside the key
+	If    string      // absent | present | ""
+	Where []TypedCell // the row is there and has these values (TypedMissing, TypedNull too)
+}
+
+// TypedBatch is one atomic change: schema changes, then rows checked against the schema they give, in one generation or none.
+type TypedBatch struct {
+	Expect uint64            `json:"expect,omitempty"` // the head the batch is for (0: whichever)
+	Schema string            `json:"schema,omitempty"` // the head's schema has this hash, or nothing is written
+	Evolve []TypedChange     `json:"evolve,omitempty"`
+	Note   string            `json:"note,omitempty"`
+	Raw    []json.RawMessage `json:"ops,omitempty"` // operations in JSON (typedOpJSON), which the batch's schema reads
+	Ops    []TypedOp         `json:"-"`             // and as values; not both
+}
+
+// typedOpJSON is an operation in JSON. Fields go by name; a row holds its key.
+type typedOpJSON struct {
+	Op    string          `json:"op"`
+	Row   json.RawMessage `json:"row,omitempty"`   // put, insert, update
+	Unset []string        `json:"unset,omitempty"` // update: fields to take away
+	Key   json.RawMessage `json:"key,omitempty"`   // delete, check: the key's values, [..]
+	If    string          `json:"if,omitempty"`
+	Where json.RawMessage `json:"where,omitempty"` // {"field": value}
+}
+
+// TypedBatchResult says what a batch did.
+type TypedBatchResult struct {
+	Root       *RecordsRoot `json:"root"`
+	Committed  bool         `json:"committed"`
+	Inserted   int          `json:"inserted"`
+	Updated    int          `json:"updated"`
+	Unchanged  int          `json:"unchanged"` // rows that had these values already, under whatever schema
+	Deleted    int          `json:"deleted"`
+	Absent     int          `json:"absent"` // deletes of rows there were not
+	NodesNew   int64        `json:"nodes_new"`
+	NodeBytes  int64        `json:"node_bytes"`
+	ChunksNew  int64        `json:"chunks_new"`
+	ChunkBytes int64        `json:"chunk_bytes"`
+}
+
+// typedObject calls fn for the members of a JSON object. raw was validated (json.Valid, or a part of what a decoder took), so that one pass
+// finds where names and values end.
+func typedObject(raw json.RawMessage, fn func(name []byte, val json.RawMessage) error) error {
+	space := func(i int) int {
+		for i < len(raw) && (raw[i] == ' ' || raw[i] == '\n' || raw[i] == '\r' || raw[i] == '\t') {
+			i++
+		}
+		return i
+	}
+	str := func(i int) int { // the place after the string that begins at i
+		for i++; i < len(raw) && raw[i] != '"'; i++ {
+			if raw[i] == '\\' {
+				i++
+			}
+		}
+		return i + 1
+	}
+	bad := func() error { return fmt.Errorf("%w: %.40q is not an object of fields", errRecords, raw) }
+	i := space(0)
+	if i >= len(raw) || raw[i] != '{' {
+		return bad()
+	}
+	for i = space(i + 1); i < len(raw) && raw[i] == '"'; i = space(i + 1) {
+		end := str(i)
+		if end > len(raw) {
+			return bad()
+		}
+		name := raw[i+1 : end-1]
+		if bytes.IndexByte(name, '\\') >= 0 {
+			var s string
+			if json.Unmarshal(raw[i:end], &s) != nil {
+				return bad()
+			}
+			name = []byte(s)
+		}
+		if i = space(end); i >= len(raw) || raw[i] != ':' {
+			return bad()
+		}
+		i = space(i + 1)
+		at, depth := i, 0
+	value:
+		for i < len(raw) {
+			switch raw[i] {
+			case '"':
+				i = str(i)
+				if depth == 0 {
+					break value
+				}
+				continue
+			case '{', '[':
+				depth++
+			case '}', ']':
+				if depth == 0 {
+					break value
+				}
+				if depth--; depth == 0 {
+					i++
+					break value
+				}
+			case ',', ' ', '\n', '\r', '\t':
+				if depth == 0 {
+					break value
+				}
+			}
+			i++
+		}
+		if i > len(raw) || i == at {
+			return bad()
+		}
+		if err := fn(name, raw[at:i:i]); err != nil {
+			return err
+		}
+		if i = space(i); i >= len(raw) || raw[i] != ',' {
+			break
+		}
+	}
+	if i >= len(raw) || raw[i] != '}' || space(i+1) != len(raw) {
+		return bad()
+	}
+	return nil
+}
+
+func (x *TypedSchema) cells(raw json.RawMessage, fn func(i int, v TypedValue) error) error {
+	seen := make([]bool, len(x.Fields))
+	return typedObject(raw, func(name []byte, val json.RawMessage) error {
+		i, ok := x.names[string(name)]
+		if !ok || seen[i] {
+			return fmt.Errorf("%w: field %q is not in the schema, or given twice", errRecords, name)
+		}
+		seen[i] = true
+		v, err := x.Fields[i].Type.parse(val)
+		if err != nil {
+			return fmt.Errorf("field %q: %w", name, err)
+		}
+		return fn(i, v)
+	})
+}
+
+// keyJSON reads values of the key's first fields from a JSON array.
+func (x *TypedSchema) keyJSON(raw json.RawMessage) ([]TypedValue, error) {
+	if raw == nil {
+		return nil, nil
+	}
+	var l []json.RawMessage
+	if json.Unmarshal(raw, &l) != nil || len(l) > len(x.key) {
+		return nil, fmt.Errorf("%w: a key is an array of at most %d values", errRecords, len(x.key))
+	}
+	out := make([]TypedValue, len(l))
+	for i := range l {
+		f := &x.Fields[x.key[i]]
+		v, err := f.Type.parse(l[i])
+		if err != nil {
+			return nil, fmt.Errorf("key field %q: %w", f.Name, err)
+		}
+		out[i] = v
+	}
+	return out, nil
+}
+
+func (x *TypedSchema) op(raw json.RawMessage) (o TypedOp, err error) {
+	var j typedOpJSON
+	if err := typedJSONText(raw); err != nil {
+		return o, err
+	}
+	if !json.Valid(raw) {
+		return o, fmt.Errorf("%w: an operation is not JSON", errRecords)
+	}
+	err = typedObject(raw, func(name []byte, val json.RawMessage) error {
+		to, seen := any(nil), false
+		switch string(name) {
+		case "op":
+			to, seen = &j.Op, j.Op != ""
+		case "if":
+			to, seen = &j.If, j.If != ""
+		case "unset":
+			to, seen = &j.Unset, j.Unset != nil
+		case "row":
+			j.Row, seen = val, j.Row != nil
+		case "key":
+			j.Key, seen = val, j.Key != nil
+		case "where":
+			j.Where, seen = val, j.Where != nil
+		default:
+			return fmt.Errorf("%w: an operation has no %q", errRecords, name)
+		}
+		if seen || to != nil && json.Unmarshal(val, to) != nil {
+			return fmt.Errorf("%w: an operation's %q is there twice, or not what it must be", errRecords, name)
+		}
+		return nil
+	})
+	if err != nil {
+		return o, err
+	}
+	o.Op, o.If = j.Op, j.If
+	if j.Where != nil {
+		if err := x.cells(j.Where, func(i int, v TypedValue) error {
+			o.Where = append(o.Where, TypedCell{x.Fields[i].ID, v})
+			return nil
+		}); err != nil {
+			return o, err
+		}
+	}
+	if j.Op == "delete" || j.Op == "check" {
+		if j.Row != nil || j.Unset != nil {
+			return o, fmt.Errorf("%w: %s has a key, not a row", errRecords, j.Op)
+		}
+		o.Key, err = x.keyJSON(j.Key)
+		return o, err
+	}
+	if j.Key != nil || j.Unset != nil && j.Op != "update" {
+		return o, fmt.Errorf("%w: %s has a row, which holds its key", errRecords, j.Op)
+	}
+	o.Key = make([]TypedValue, len(x.key))
+	err = x.cells(j.Row, func(i int, v TypedValue) error {
+		if k := slices.Index(x.key, i); k >= 0 {
+			o.Key[k] = v
+		} else {
+			o.Set = append(o.Set, TypedCell{x.Fields[i].ID, v})
+		}
+		return nil
+	})
+	for _, n := range j.Unset {
+		f, ok := x.Field(n)
+		if !ok {
+			return o, fmt.Errorf("%w: no field %q", errRecords, n)
+		}
+		o.Set = append(o.Set, TypedCell{ID: f.ID})
+	}
+	return o, err
+}
+
+// keyText is a key for a message: its values as a JSON array.
+func (x *TypedSchema) keyText(tuple string) string {
+	vals, err := x.readTuple([]byte(tuple), nil)
+	if err != nil {
+		return fmt.Sprintf("%x", tuple)
+	}
+	b := []byte{'['}
+	for i := range vals {
+		if i > 0 {
+			b = append(b, ',')
+		}
+		b = x.Fields[x.key[i]].Type.appendJSON(b, &vals[i])
+	}
+	return string(append(b, ']'))
+}
+
+// TypedCreate publishes generation 1 of a new typed collection: its schema and no rows.
+func (s *Store) TypedCreate(x *TypedSchema, note string) (*RecordsRoot, error) {
+	return s.typedCreateAs(newUUIDv7(), x, note)
+}
+
+func (s *Store) typedCreateAs(id string, x *TypedSchema, note string) (*RecordsRoot, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	first := *x
+	if err := first.seal(); err != nil { // as the caller left it
+		return nil, err
+	}
+	if first.Number != 1 {
+		return nil, fmt.Errorf("%w: a collection begins with schema 1, not %d", errRecords, first.Number)
+	}
+	defer s.recLock(id)()
+	defer s.beginOp()()
+	rd := &RecordsReader{s: s, root: &RecordsRoot{ID: id}, view: ftView{s: s, kind: recMap}}
+	b := &RecordBatch{Note: note, Ops: []RecordOp{{Op: "put", Key: typedSchemaKey(1), Value: first.raw}}}
+	if len(note) > recMaxNote {
+		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+	}
+	res, err := s.recApply(rd, b, &recTyped{1, first.hash, 0})
+	if err != nil {
+		return nil, err
+	}
+	return res.Root, nil
+}
+
+// TypedCommit applies a batch to the head of a typed collection as one new generation.
+func (s *Store) TypedCommit(id string, b *TypedBatch) (*TypedBatchResult, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	if err := b.check(); err != nil {
+		return nil, err
+	}
+	defer s.recLock(id)()
+	defer s.beginOp()()
+	rd, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	t, err := typedReaderOf(rd)
+	if err != nil {
+		return nil, err
+	}
+	rb, mark, res, err := t.stage(b)
+	if err != nil || len(rb.Ops) == 0 {
+		return res, err
+	}
+	did, err := s.recApply(rd, rb, mark)
+	if err != nil {
+		return nil, err
+	}
+	res.Root, res.Committed = did.Root, did.Committed
+	res.NodesNew, res.NodeBytes, res.ChunksNew, res.ChunkBytes = did.NodesNew, did.NodeBytes, did.ChunksNew, did.ChunkBytes
+	return res, nil
+}
+
+func (b *TypedBatch) check() error {
+	if n := len(b.Ops) + len(b.Raw); n > typedBatchOps || n == 0 && len(b.Evolve) == 0 || len(b.Ops) > 0 && len(b.Raw) > 0 || len(b.Note) > recMaxNote {
+		return fmt.Errorf("%w: a batch has 1 to %d operations, or schema changes, and a note of at most %d bytes", errRecords, typedBatchOps, recMaxNote)
+	}
+	return nil
+}
+
+// stage turns a batch for the reader's generation into the records it puts and deletes, every condition checked against that
+// generation, and what the next root says of the schema. Nothing is written. The caller holds the head: the collection's lock, or a
+// transaction that publishes only on this generation.
+func (t *TypedReader) stage(b *TypedBatch) (*RecordBatch, *recTyped, *TypedBatchResult, error) {
+	none := func(err error) (*RecordBatch, *recTyped, *TypedBatchResult, error) { return nil, nil, nil, err }
+	head, x := t.rd.root, t.schema
+	if b.Expect != 0 && b.Expect != head.Gen {
+		return none(fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, head.Gen, b.Expect))
+	}
+	if b.Schema != "" && b.Schema != hex.EncodeToString(x.hash[:]) {
+		return none(fmt.Errorf("%w: the head's schema is %d (%x), the batch is for %s", errRecordsConflict, x.Number, x.hash, b.Schema))
+	}
+	rb := &RecordBatch{Expect: head.Gen, Note: b.Note}
+	if len(b.Evolve) > 0 {
+		var err error
+		if x, err = x.evolve(b.Evolve); err != nil {
+			return none(err)
+		}
+		rb.Ops = append(rb.Ops, RecordOp{Op: "put", Key: typedSchemaKey(x.Number), Value: x.raw})
+	}
+	res := &TypedBatchResult{Root: head}
+	type edit struct {
+		tuple string
+		op    *TypedOp
+		index int
+	}
+	ops := b.Ops
+	if len(b.Raw) > 0 {
+		ops = make([]TypedOp, len(b.Raw))
+		workers := min(4, runtime.GOMAXPROCS(0), 1+len(ops)/1024)
+		errs := make([]error, workers) // of the first operation of its part that fails
+		var wg sync.WaitGroup
+		for w := range workers {
+			wg.Go(func() {
+				for i := w * len(ops) / workers; i < (w+1)*len(ops)/workers; i++ {
+					if ops[i], errs[w] = x.op(b.Raw[i]); errs[w] != nil {
+						errs[w] = fmt.Errorf("operation %d: %w", i, errs[w])
+						return
+					}
+				}
+			})
+		}
+		wg.Wait()
+		if err := cmp.Or(errs...); err != nil {
+			return none(err)
+		}
+	}
+	edits := make([]edit, len(ops))
+	for i := range ops {
+		o := &ops[i]
+		tuple, err := x.wholeKey(o.Key)
+		if err == nil && !slices.Contains([]string{"put", "insert", "update", "delete", "check"}, o.Op) {
+			err = fmt.Errorf("%w: op is put, insert, update, delete or check", errRecords)
+		}
+		if err == nil && (o.If != "" && o.If != "absent" && o.If != "present" || o.Op == "check" && o.If == "" && len(o.Where) == 0 ||
+			o.If == "absent" && len(o.Where) > 0 || (o.Op == "delete" || o.Op == "check") && len(o.Set) > 0) {
+			err = fmt.Errorf("%w: if is absent or present, a check has a condition, and delete and check set nothing", errRecords)
+		}
+		if err != nil {
+			return none(fmt.Errorf("operation %d: %w", i, err))
+		}
+		edits[i] = edit{tuple, o, i}
+	}
+	slices.SortFunc(edits, func(a, b edit) int { return strings.Compare(a.tuple, b.tuple) })
+	for i := range edits {
+		if i > 0 && edits[i].tuple == edits[i-1].tuple {
+			return none(fmt.Errorf("%w: operation %d: key %s is in the batch twice", errRecords, edits[i].index, x.keyText(edits[i].tuple)))
+		}
+	}
+	// Old rows are read as the new schema's, large values left where they are.
+	old := &TypedReader{rd: t.rd, schema: x, schemas: t.schemas}
+	sel := &typedSel{t: old, want: x.vals, plans: map[uint32]*typedPlan{}, sizes: true}
+	place := make(map[uint32]int, len(x.vals))
+	for j, i := range x.vals {
+		place[x.Fields[i].ID] = j
+	}
+	rows, total := head.Rows, int64(0)
+	cur := recSeek{v: &t.rd.view}
+	var row TypedRow
+	for _, e := range edits {
+		o := e.op
+		fail := func(why string) error { return &RecordsFailed{e.index, x.keyText(e.tuple), why} }
+		wrong := func(err error) error { return fmt.Errorf("operation %d: %w", e.index, err) }
+		raw, had, err := cur.at(typedPartRow + e.tuple)
+		if err != nil {
+			return none(err)
+		}
+		switch {
+		case had && (o.If == "absent" || o.Op == "insert"):
+			return none(fail("the row is present"))
+		case !had && (o.If == "present" || o.Op == "update" || len(o.Where) > 0):
+			return none(fail("the row is absent"))
+		}
+		var refs []typedLarge // the old row's large values, of fields that x dropped too
+		if had {
+			if err := sel.row(typedPartRow+e.tuple, raw, &row); err != nil {
+				return none(err)
+			}
+			if refs, err = t.larges(row.raw); err != nil {
+				return none(err)
+			}
+		}
+		for i := range o.Where {
+			c := &o.Where[i]
+			j, ok := place[c.ID]
+			if !ok {
+				return none(wrong(fmt.Errorf("%w: a condition names a field that the schema lacks or the key holds", errRecords)))
+			}
+			if f := &x.Fields[x.vals[j]]; !f.Type.equal(&c.TypedValue, &row.Values[j]) {
+				return none(fail(fmt.Sprintf("field %q has another value", f.Name)))
+			}
+		}
+		if o.Op == "check" {
+			continue
+		}
+		var large []typedLarge
+		if o.Op == "delete" {
+			if !had {
+				res.Absent++
+				continue
+			}
+			res.Deleted++
+			rows--
+			rb.Ops = append(rb.Ops, RecordOp{Op: "delete", Key: typedPartRow + e.tuple})
+		} else {
+			vals := make([]TypedValue, len(x.vals))
+			given := make([]bool, len(vals))
+			for i := range o.Set {
+				j, ok := place[o.Set[i].ID]
+				if !ok || given[j] {
+					return none(wrong(fmt.Errorf("%w: field %d is not in the schema, in the key, or set twice", errRecords, o.Set[i].ID)))
+				}
+				vals[j], given[j] = o.Set[i].TypedValue, true
+			}
+			same := had
+			for j, i := range x.vals {
+				f, v := &x.Fields[i], &vals[j]
+				if !given[j] && o.Op == "update" {
+					*v = row.Values[j]
+				} else if !given[j] && f.Default != nil {
+					*v = *f.Default
+				}
+				switch {
+				case v.State == TypedMissing && !f.Optional:
+					err = fmt.Errorf("%w: field %q has no value", errRecords, f.Name)
+				case v.State == TypedNull && !f.Nullable:
+					err = fmt.Errorf("%w: field %q may not be null", errRecords, f.Name)
+				case v.State == TypedUnread && given[j]:
+					err = fmt.Errorf("%w: field %q: a value is given by its bytes", errRecords, f.Name)
+				case v.State == TypedPresent:
+					if err = f.Type.holds(v); err != nil {
+						err = fmt.Errorf("field %q: %w", f.Name, err)
+					}
+					v.Size = int64(len(v.B))
+				}
+				if err != nil {
+					return none(wrong(err))
+				}
+				same = same && f.Type.equal(v, &row.Values[j])
+			}
+			if same {
+				res.Unchanged++
+				continue
+			}
+			var enc []byte
+			enc, large, err = x.encodeRow(vals, func(id uint32, v *TypedValue) error { return sel.fetch(id, e.tuple, v) })
+			if err != nil {
+				return none(wrong(err))
+			}
+			if had {
+				res.Updated++
+			} else {
+				res.Inserted++
+				rows++
+			}
+			total += int64(len(e.tuple) + len(enc))
+			rb.Ops = append(rb.Ops, RecordOp{Op: "put", Key: typedPartRow + e.tuple, Value: enc})
+		}
+		for _, l := range large {
+			if i := slices.IndexFunc(refs, func(r typedLarge) bool { return r.id == l.id }); i >= 0 && *refs[i].v.SHA256 == *l.v.SHA256 {
+				continue // where it is
+			}
+			if l.v.State == TypedUnread {
+				return none(fmt.Errorf("%w: a large value without its bytes", errRecordsNode))
+			}
+			total += int64(len(l.v.B))
+			rb.Ops = append(rb.Ops, RecordOp{Op: "put", Key: typedLargeKey(l.id, e.tuple), Value: l.v.B})
+		}
+		for _, r := range refs {
+			if !slices.ContainsFunc(large, func(l typedLarge) bool { return l.id == r.id }) {
+				rb.Ops = append(rb.Ops, RecordOp{Op: "delete", Key: typedLargeKey(r.id, e.tuple)})
+			}
+		}
+		if total > recBatchBytes {
+			return none(fmt.Errorf("%w: a batch has at most %d bytes of rows", errRecords, recBatchBytes))
+		}
+	}
+	return rb, &recTyped{x.Number, x.hash, rows}, res, nil
+}
+
+// larges lists the large values that a row's bytes name, by the schema that wrote it.
+func (t *TypedReader) larges(raw []byte) (out []typedLarge, err error) {
+	vals, w, err := t.written(raw)
+	if err != nil {
+		return nil, err
+	}
+	for j := range vals {
+		if vals[j].State == TypedUnread {
+			out = append(out, typedLarge{w.Fields[w.vals[j]].ID, &vals[j]})
+		}
+	}
+	return out, nil
+}
+
+// written decodes a row by the schema that wrote it.
+func (t *TypedReader) written(raw []byte) ([]TypedValue, *TypedSchema, error) {
+	buf := typedBuf{b: raw}
+	w, err := t.schemaAt(uint32(min(buf.uvarint(), math.MaxUint32)))
+	if err != nil {
+		return nil, nil, err
+	}
+	vals := make([]TypedValue, len(w.vals))
+	return vals, w, w.plan(w, w.vals).decode(buf.b, vals)
+}
+
+// ---- checking -----------------------------------------------------------------------------------
+
+// TypedCheckResult says what a check read.
+type TypedCheckResult struct {
+	Root       *RecordsRoot `json:"root"`
+	Schemas    int          `json:"schemas"`
+	Rows       int64        `json:"rows"`
+	RowBytes   int64        `json:"row_bytes"`
+	Large      int64        `json:"large_values"`
+	LargeBytes int64        `json:"large_bytes"`
+}
+
+// TypedCheck reads a whole generation and checks every schema, row and large value.
+func (s *Store) TypedCheck(id string, gen uint64) (*TypedCheckResult, error) {
+	t, err := s.TypedOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	defer s.beginRead()()
+	return s.typedAdmit(t.rd.root, nil)
+}
+
+// typedAdmit checks that a typed root is what a writer of this section would have made: nothing else is in its map than the schemas that
+// led to its own, rows in canonical form, and the large values they name. With a base that was checked only what differs is read.
+func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
+	bad := func(format string, a ...any) (*TypedCheckResult, error) {
+		return nil, fmt.Errorf("%w: typed collection %s: %s", errRecordsNode, volKey(r.ID, r.Gen), fmt.Sprintf(format, a...))
+	}
+	t, err := typedReaderOf(&RecordsReader{s: s, root: r, view: ftView{s: s, kind: recMap, tree: r.tree}})
+	if err != nil {
+		return nil, err
+	}
+	st := &TypedCheckResult{Root: r, Schemas: int(r.Schema), Rows: 0}
+	var last *TypedSchema
+	for n := uint32(1); n <= r.Schema; n++ {
+		x, err := t.schemaAt(n)
+		if err == nil && last != nil {
+			err = x.follows(last)
+		}
+		if err != nil {
+			return bad("%v", err)
+		}
+		last = x
+	}
+	var refs int64
+	bytesOf := func(raw []byte) ([]byte, error) {
+		v, err := recDecode(raw)
+		if err != nil {
+			return nil, err
+		}
+		return s.recValue(&v)
+	}
+	row := func(tuple string, raw []byte) error {
+		b, err := bytesOf(raw)
+		if err != nil {
+			return err
+		}
+		key, err := t.schema.readTuple([]byte(tuple), nil)
+		if err != nil {
+			return err
+		}
+		if again, err := t.schema.Tuple(key); err != nil || string(again) != tuple {
+			return fmt.Errorf("the key %x is not canonical", tuple)
+		}
+		vals, w, err := t.written(b)
+		if err != nil {
+			return err
+		}
+		for j, i := range w.vals {
+			if vals[j].State == TypedPresent {
+				if err := w.Fields[i].Type.holds(&vals[j]); err != nil {
+					return err
+				}
+			}
+		}
+		again, large, err := w.encodeRow(vals, func(uint32, *TypedValue) error { return errors.New("a value is large that the row has room for") })
+		if err != nil || !bytes.Equal(again, b) {
+			return fmt.Errorf("row %x is not canonical (%v)", tuple, err)
+		}
+		for _, l := range large {
+			raw, ok, err := t.rd.view.get(typedLargeKey(l.id, tuple))
+			if err != nil {
+				return err
+			}
+			x, err := typedLargeOf(raw, ok, l.id, tuple, l.v)
+			if err != nil {
+				return err
+			}
+			lb, err := s.recValue(&x)
+			if err != nil {
+				return err
+			}
+			i, _ := w.byID(l.id)
+			if sha256.Sum256(lb) != *l.v.SHA256 || w.Fields[i].Type.Kind == TypedText && !utf8.Valid(lb) {
+				return fmt.Errorf("row %x: the large value of field %d", tuple, l.id)
+			}
+			st.LargeBytes += int64(len(lb))
+		}
+		refs += int64(len(large))
+		st.RowBytes += int64(len(tuple) + len(b))
+		return nil
+	}
+	if base == nil {
+		schemas, found := uint32(0), int64(0)
+		it := t.rd.view.iter("")
+		for it.next() {
+			switch k := it.key; k[:1] {
+			case typedPartSchema:
+				if schemas++; k != typedSchemaKey(schemas) {
+					return bad("record %x is not schema %d", k, schemas)
+				}
+			case typedPartRow:
+				if err := row(k[1:], it.val); err != nil {
+					return bad("%v", err)
+				}
+				st.Rows++
+			case typedPartLarge:
+				found++
+			default:
+				return bad("record %x is no part of a typed collection", k)
+			}
+		}
+		if err := it.err(); err != nil {
+			return nil, err
+		}
+		if schemas != r.Schema || found != refs {
+			return bad("%d schemas, %d large values; its root says %d, its rows %d", schemas, found, r.Schema, refs)
+		}
+	} else {
+		if base.Schema == 0 {
+			return bad("generation %d before it is opaque", base.Gen)
+		}
+		o, err := typedReaderOf(&RecordsReader{s: s, root: base, view: ftView{s: s, kind: recMap, tree: base.tree}})
+		if err != nil {
+			return nil, err
+		}
+		st.Rows = base.Rows
+		// names says whether the row of a tuple names a large value of field id.
+		names := func(t *TypedReader, raw []byte, id uint32) (bool, error) {
+			if raw == nil {
+				return false, nil
+			}
+			b, err := bytesOf(raw)
+			if err != nil {
+				return false, err
+			}
+			l, err := t.larges(b)
+			return slices.ContainsFunc(l, func(l typedLarge) bool { return l.id == id }), err
+		}
+		err = s.recDiffTrees(base.tree, r.tree, &RecordsDiffResult{}, func(k string, x, y []byte) error {
+			switch k[:1] {
+			case typedPartSchema:
+				if x != nil || len(k) != 5 || binary.BigEndian.Uint32([]byte(k[1:])) > r.Schema {
+					return fmt.Errorf("record %x: a schema changed or is not of the root", k)
+				}
+				return nil
+			case typedPartRow:
+				st.Rows += int64(b2i(y != nil) - b2i(x != nil))
+				if y != nil {
+					if err := row(k[1:], y); err != nil {
+						return err
+					}
+				}
+				if x == nil {
+					return nil
+				}
+				b, err := bytesOf(x)
+				if err != nil {
+					return err
+				}
+				old, err := o.larges(b)
+				if err != nil {
+					return err
+				}
+				for _, l := range old { // what the old row named and the new one does not must be gone
+					still, err := names(t, y, l.id)
+					if err != nil {
+						return err
+					}
+					if _, ok, err := t.rd.view.get(typedLargeKey(l.id, k[1:])); err != nil || ok && !still {
+						return cmp.Or(err, fmt.Errorf("row %x: a large value of field %d that no row names", k[1:], l.id))
+					}
+				}
+				return nil
+			case typedPartLarge: // its row names it exactly if it is there; what it is was compared with a row that changed, or is here
+				if len(k) < 6 {
+					return fmt.Errorf("record %x", k)
+				}
+				raw, _, err := t.rd.view.get(typedPartRow + k[5:])
+				if err != nil {
+					return err
+				}
+				named, err := names(t, raw, binary.BigEndian.Uint32([]byte(k[1:])))
+				if err == nil && named != (y != nil) {
+					err = fmt.Errorf("record %x: a large value and its row do not go together", k)
+				}
+				if err != nil || y == nil {
+					return err
+				}
+				return row(k[5:], raw)
+			}
+			return fmt.Errorf("record %x is no part of a typed collection", k)
+		})
+		if err != nil {
+			return bad("%v", err)
+		}
+	}
+	if st.Rows != r.Rows {
+		return bad("%d rows, its root says %d", st.Rows, r.Rows)
+	}
+	st.Large = refs
+	return st, nil
+}
+
+// recAdmit checks a root that comes from elsewhere, whose nodes and chunks the store holds by now, before it gets its name: a typed one
+// whole, or against its parent if the store has that generation.
+func (s *Store) recAdmit(r *RecordsRoot) error {
+	base, err := s.RecordsRootAt(r.ID, max(r.ParentGen, 1))
+	if err != nil || r.ParentGen == 0 || base.commit != r.Parent {
+		base = nil
+	}
+	if base != nil && (base.Schema == 0) != (r.Schema == 0) {
+		return fmt.Errorf("%w: %s: a collection is typed from its first generation or never", errRecordsRoot, volKey(r.ID, r.Gen))
+	}
+	if r.Schema == 0 {
+		return nil
+	}
+	_, err = s.typedAdmit(r, base)
+	return err
+}
+
+// ---- the API ------------------------------------------------------------------------------------
+
+// typedQuery is what the reads below zeros3RecordsPrefix + "typed/" ask for, in JSON as the parameter q. Keys and bounds are arrays of
+// the key's values, rows objects of fields by name.
+type typedQuery struct {
+	Keys     []json.RawMessage `json:"keys,omitempty"` // get
+	Key      json.RawMessage   `json:"key,omitempty"`  // field
+	Field    string            `json:"field,omitempty"`
+	Offset   int64             `json:"offset,omitempty"`
+	Length   int64             `json:"length,omitempty"`
+	Fields   []string          `json:"fields,omitempty"`
+	From     json.RawMessage   `json:"from,omitempty"` // scan
+	To       json.RawMessage   `json:"to,omitempty"`
+	Prefix   json.RawMessage   `json:"prefix,omitempty"`
+	Reverse  bool              `json:"reverse,omitempty"`
+	Limit    int               `json:"limit,omitempty"`
+	MaxBytes int64             `json:"max_bytes,omitempty"`
+	Sizes    bool              `json:"sizes,omitempty"` // large values by size and digest
+	After    string            `json:"after,omitempty"`
+}
+
+// TypedReply answers get and scan. A row that get did not find is null.
+type TypedReply struct {
+	Generation uint64            `json:"generation"`
+	Schema     uint32            `json:"schema"`
+	Rows       []json.RawMessage `json:"rows"`
+	TypedScanned
+}
+
+// TypedShow is a generation's root and its schema, or an earlier one.
+type TypedShow struct {
+	Root   *RecordsRoot `json:"root"`
+	Schema *TypedSchema `json:"schema"`
+}
+
+// TypedDiffReply lists rows that differ: from or to is absent where a generation does not have the row.
+type TypedDiffReply struct {
+	From    *RecordsRoot      `json:"from"`
+	To      *RecordsRoot      `json:"to"`
+	Changes []json.RawMessage `json:"changes"`
+}
+
+// rowJSON appends a row as an object of the fields it has; one that is missing is not there.
+func (c *typedSel) rowJSON(b []byte, r *TypedRow) []byte {
+	b = append(b, '{')
+	n := 0
+	for k, i := range c.want {
+		if r.Values[k].State == TypedMissing {
+			continue
+		}
+		if n++; n > 1 {
+			b = append(b, ',')
+		}
+		f := &c.t.schema.Fields[i]
+		name, _ := json.Marshal(f.Name)
+		b = f.Type.appendJSON(append(append(b, name...), ':'), &r.Values[k])
+	}
+	return append(b, '}')
+}
+
+func parseTypedQuery(raw string) (q typedQuery, err error) {
+	if raw != "" {
+		if err = typedJSONText([]byte(raw)); err == nil {
+			if err = volJSON([]byte(raw), &q); err != nil {
+				err = fmt.Errorf("%w: q: %v", errRecords, err)
+			}
+		}
+	}
+	return q, err
+}
+
+// typedOp carries out one operation below "typed/" for recordsOp.
+func (s *Store) typedOp(ctx context.Context, op, rawQuery string, body []byte) (any, error) {
+	o, _ := ctx.Value(ownScopeKey{}).(*owner)
+	if op == "POST typed/create" {
+		q := parseVolQuery(rawQuery, "note")
+		if q.err != nil {
+			return nil, q.err
+		}
+		x := &TypedSchema{}
+		if err := x.UnmarshalJSON(body); err != nil {
+			return nil, err
+		}
+		id := newUUIDv7()
+		if o != nil { // the row first, as for any new root of an owner (DF239)
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", id}}}); err != nil {
+				return nil, err
+			}
+		}
+		return s.typedCreateAs(id, x, q.q.Get("note"))
+	}
+	if op == "POST typed/batch" {
+		q := parseVolQuery(rawQuery, "id")
+		if q.err != nil {
+			return nil, q.err
+		}
+		var b TypedBatch
+		if err := typedJSONText(body); err != nil { // of the schema changes and the note; operations are checked when they are read
+			return nil, err
+		}
+		if err := volJSON(body, &b); err != nil {
+			return nil, err
+		}
+		return s.TypedCommit(q.q.Get("id"), &b)
+	}
+	v, id, gen := recordsQuery(rawQuery, map[string][]string{"GET typed/schema": {"number"}, "GET typed/diff": {"to_id", "to", "q"}, "GET typed/check": nil}[op]...)
+	if op == "GET typed/get" || op == "GET typed/scan" {
+		v, id, gen = recordsQuery(rawQuery, "q")
+	}
+	if v.err != nil {
+		return nil, v.err
+	}
+	q, err := parseTypedQuery(v.q.Get("q"))
+	if err != nil {
+		return nil, err
+	}
+	switch op {
+	case "GET typed/check":
+		return s.TypedCheck(id, gen)
+	case "GET typed/diff":
+		out := &TypedDiffReply{Changes: []json.RawMessage{}}
+		to := uint64(v.num("to", false))
+		if v.err != nil {
+			return nil, v.err
+		}
+		var sel [2]*typedSel // for names and types only
+		for i, x := range []struct {
+			id  string
+			gen uint64
+		}{{id, gen}, {cmp.Or(v.q.Get("to_id"), id), to}} {
+			t, err := s.TypedOpen(x.id, x.gen)
+			if err != nil {
+				return nil, err
+			}
+			defer t.Close()
+			f := q.Fields
+			if i == 0 && f != nil {
+				f = slices.DeleteFunc(slices.Clone(f), func(n string) bool { _, ok := t.schema.names[n]; return !ok })
+			}
+			if sel[i], err = t.pick(f, q.Sizes); err != nil {
+				return nil, err
+			}
+		}
+		var size int64
+		out.From, out.To, err = s.TypedDiff(id, gen, v.q.Get("to_id"), to, q.Fields, q.Sizes, func(c *TypedRowChange) error {
+			b := []byte(`{"op":"change"`)
+			if c.From == nil {
+				b = []byte(`{"op":"insert"`)
+			} else if c.To == nil {
+				b = []byte(`{"op":"delete"`)
+			}
+			b = append(append(b, `,"key":`...), sel[1].t.schema.keyText(c.Tuple)...)
+			if c.From != nil {
+				b = sel[0].rowJSON(append(b, `,"from":`...), c.From)
+			}
+			if c.To != nil {
+				b = sel[1].rowJSON(append(b, `,"to":`...), c.To)
+			}
+			out.Changes = append(out.Changes, append(b, '}'))
+			if size += int64(len(b)); len(out.Changes) > recDiffMax || size > 4*typedScanBytes {
+				return fmt.Errorf("%w: more differences than one answer holds", errRecords)
+			}
+			return ctx.Err()
+		})
+		return out, err
+	}
+	if op == "GET typed/scan" && q.After != "" { // the generation the scan began on, whatever the head is by now
+		c, err := parseTypedCursor(q.After)
+		if err != nil {
+			return nil, err
+		}
+		if gen = cmp.Or(gen, c.gen); gen != c.gen {
+			return nil, fmt.Errorf("%w: after belongs to generation %d", errRecords, c.gen)
+		}
+	}
+	t, err := s.TypedOpen(id, gen)
+	if errors.Is(err, errNoSuchRecords) && q.After != "" {
+		err = fmt.Errorf("%w: generation %d, which the scan reads, is not retained", errNoSuchRecords, gen)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	out := &TypedReply{Generation: t.rd.root.Gen, Schema: t.schema.Number, Rows: []json.RawMessage{}}
+	sel, err := t.pick(q.Fields, q.Sizes)
+	if err != nil {
+		return nil, err
+	}
+	switch op {
+	case "GET typed/schema":
+		x := t.schema
+		if n := v.num("number", false); v.err != nil {
+			return nil, v.err
+		} else if n > 0 {
+			if n > int64(t.rd.root.Schema) {
+				return nil, fmt.Errorf("%w: schema %d", errNoSuchRecord, n)
+			}
+			defer s.beginRead()()
+			if x, err = t.schemaAt(uint32(n)); err != nil {
+				return nil, err
+			}
+		}
+		return &TypedShow{t.rd.root, x}, nil
+	case "GET typed/get":
+		if len(q.Keys) == 0 || len(q.Keys) > recScanMax {
+			return nil, fmt.Errorf("%w: get has 1 to %d keys", errRecords, recScanMax)
+		}
+		for _, raw := range q.Keys {
+			key, err := t.schema.keyJSON(raw)
+			if err != nil {
+				return nil, err
+			}
+			r, ok, err := t.Get(key, q.Fields, q.Sizes)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				out.Rows = append(out.Rows, json.RawMessage("null"))
+				continue
+			}
+			out.Rows = append(out.Rows, sel.rowJSON(nil, r))
+			if out.LargeBytes += int64(len(r.raw)); out.LargeBytes > 4*typedScanBytes {
+				return nil, fmt.Errorf("%w: more rows than one answer holds", errRecords)
+			}
+		}
+		out.LargeBytes = 0
+		return out, nil
+	case "GET typed/scan":
+		x := TypedScan{Fields: q.Fields, Reverse: q.Reverse, Limit: q.Limit, MaxBytes: q.MaxBytes, Sizes: q.Sizes, After: q.After}
+		for _, b := range []struct {
+			raw json.RawMessage
+			to  *[]TypedValue
+		}{{q.From, &x.From}, {q.To, &x.To}, {q.Prefix, &x.Prefix}} {
+			if *b.to, err = t.schema.keyJSON(b.raw); err != nil {
+				return nil, err
+			}
+		}
+		out.TypedScanned, err = t.Scan(x, func(r *TypedRow) error {
+			out.Rows = append(out.Rows, sel.rowJSON(nil, r))
+			return ctx.Err()
+		})
+		return out, err
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+// typedPart answers "GET typed/field": bytes of one text or binary field.
+func (s *Store) typedPart(rawQuery string) (b []byte, size int64, sum [32]byte, err error) {
+	v, id, gen := recordsQuery(rawQuery, "q")
+	if v.err != nil {
+		return nil, 0, sum, v.err
+	}
+	q, err := parseTypedQuery(v.q.Get("q"))
+	if err != nil {
+		return nil, 0, sum, err
+	}
+	t, err := s.TypedOpen(id, gen)
+	if err != nil {
+		return nil, 0, sum, err
+	}
+	defer t.Close()
+	key, err := t.schema.keyJSON(q.Key)
+	if err != nil {
+		return nil, 0, sum, err
+	}
+	return t.Part(key, q.Field, q.Offset, q.Length)
+}
+
+// ---- the command ----------------------------------------------------------------------------------
+
+const typedUsage = `usage: zeros3 typed COMMAND [-store DIR | -endpoint URL] ...
+  create SCHEMA.json [-note TEXT]   a new collection; the file: {"fields":[{"name":"id","type":"int64"},
+                                    {"name":"price","type":"decimal(12,2)","nullable":true}],"key":["id"]}; prints its root
+  schema ID [-gen N]                a generation's root and schema, with the fields' IDs
+  evolve ID CHANGES.json [-expect N] [-note TEXT]   changes of the schema: [{"op":"add","field":{"name":"n","type":"int32","default":0}},
+                                    {"op":"rename","name":"a","to":"b"}, {"op":"drop","name":"c"}, {"op":"alter","name":"d","type":"int64"}]
+  load ID FILE [-batch N] [-null TEXT] [-utc]   rows of a file, .csv (first line: names of fields) or JSON lines: a generation per N rows
+  batch ID FILE [-expect N] [-note TEXT]        JSON lines, one generation: {"op":"put","row":{...}}, insert, update, delete, check
+  get ID KEY [-gen N] [-fields A,B] [-sizes]    the row of a key: a JSON array of its values, as [17] or ["a",3]
+  scan ID [-gen N] [-fields A,B] [-from KEY] [-to KEY] [-prefix KEY] [-reverse] [-limit N] [-sizes] [-after NEXT]   rows as JSON lines;
+                                    with -limit, what goes on after them is the last line of standard error
+  field ID KEY FIELD [-gen N] [-offset N] [-length N]   the bytes of a text or binary field
+  diff ID -gen N [-to N] [-to-id ID2] [-fields A,B] [-sizes]   rows that two generations hold differently, as JSON lines
+  check ID [-gen N]                 read and check every row of a generation
+Types: int32 int64 uint32 uint64 bool float32 float64 text binary timestamp decimal(P,S). Fields: "nullable", "optional" (a row may lack it),
+"default". Collections are listed, forked, retained, exported, imported and dropped by zeros3 records.`
+
+func runTyped(args []string) {
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: typed: %s\n", strings.TrimPrefix(err.Error(), "records: "))
+			os.Exit(1)
+		}
+	}
+	usage := func() {
+		fmt.Fprintln(os.Stderr, typedUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	n, known := map[string]int{"create": 1, "schema": 1, "evolve": 2, "load": 2, "batch": 2, "get": 2, "scan": 1, "field": 3, "diff": 1, "check": 1}[cmd]
+	if !known {
+		usage()
+	}
+	f := flag.NewFlagSet("typed "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), typedUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen, to, expect := f.Uint64("gen", 0, "generation (0: the head)"), f.String("to", "", "scan: keys before this one; diff: the second generation"), f.Uint64("expect", 0, "refuse unless the head is this generation")
+	note, toID := f.String("note", "", "a note kept with the new generation"), f.String("to-id", "", "diff: of this collection")
+	fields := f.String("fields", "", "only these fields, by name, separated by commas")
+	from, prefix, after := f.String("from", "", "scan: first key"), f.String("prefix", "", "scan: keys that begin with these values"), f.String("after", "", "scan: go on with what a scan gave as next")
+	reverse, sizes := f.Bool("reverse", false, "scan: descending"), f.Bool("sizes", false, "large values by size and digest, unread")
+	limit, batch := f.Int("limit", 0, "scan: at most so many rows (0: all)"), f.Int("batch", 50000, "load: rows of one generation")
+	offset, length := f.Int64("offset", 0, "field: first byte"), f.Int64("length", 0, "field: bytes (0: to the end)")
+	null, utc := f.String("null", "", "load, CSV: a cell of this text outside quotes is null, or missing where the field may not be null"), f.Bool("utc", false, "load, CSV: timestamps without a zone are UTC")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) != n || *batch < 1 || *batch > typedBatchOps {
+		usage()
+	}
+	q := url.Values{}
+	if cmd != "create" {
+		q.Set("id", arg[0])
+	}
+	if *gen != 0 {
+		q.Set("gen", strconv.FormatUint(*gen, 10))
+	}
+	ask := typedQuery{Reverse: *reverse, Limit: *limit, Sizes: *sizes, After: *after, Offset: *offset, Length: *length}
+	if *fields != "" {
+		ask.Fields = strings.Split(*fields, ",")
+	}
+	raw := func(s string) json.RawMessage {
+		if s == "" {
+			return nil
+		}
+		if !json.Valid([]byte(s)) {
+			fail(fmt.Errorf("%w: a key is a JSON array of values, not %q", errRecords, s))
+		}
+		return json.RawMessage(s)
+	}
+	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "create" || cmd == "evolve" || cmd == "load" || cmd == "batch", cmd == "create", fail)
+	json1 := func(op string, body []byte) json.RawMessage {
+		data, err := call(op, q, body)
+		if err != nil {
+			closeStore()
+			fail(err)
+		}
+		return data
+	}
+	show := func(data json.RawMessage) {
+		var b bytes.Buffer
+		json.Indent(&b, data, "", "  ")
+		b.WriteByte('\n')
+		os.Stdout.Write(b.Bytes())
+	}
+	setQ := func() {
+		b, err := json.Marshal(ask)
+		fail(err)
+		q.Set("q", string(b))
+	}
+	out := bufio.NewWriter(os.Stdout)
+	switch cmd {
+	case "create":
+		b, err := os.ReadFile(arg[0])
+		fail(err)
+		if *note != "" {
+			q.Set("note", *note)
+		}
+		show(json1("POST typed/create", b))
+	case "schema":
+		show(json1("GET typed/schema", nil))
+	case "check":
+		show(json1("GET typed/check", nil))
+	case "evolve":
+		b, err := os.ReadFile(arg[1])
+		fail(err)
+		t := TypedBatch{Expect: *expect, Note: *note}
+		fail(typedJSONText(b))
+		fail(volJSON(b, &t.Evolve))
+		b, err = json.Marshal(t)
+		fail(err)
+		show(json1("POST typed/batch", b))
+	case "batch":
+		b, err := os.ReadFile(arg[1])
+		fail(err)
+		t := TypedBatch{Expect: *expect, Note: *note}
+		for i, l := range bytes.Split(b, []byte("\n")) {
+			if l = bytes.TrimSpace(l); len(l) > 0 {
+				if !json.Valid(l) {
+					fail(fmt.Errorf("%s:%d: not JSON", arg[1], i+1))
+				}
+				t.Raw = append(t.Raw, l)
+			}
+		}
+		b, err = json.Marshal(t)
+		fail(err)
+		show(json1("POST typed/batch", b))
+	case "load":
+		var x TypedShow
+		fail(json.Unmarshal(json1("GET typed/schema", nil), &x))
+		q.Del("gen")
+		sum := TypedBatchResult{}
+		err := typedLoad(arg[1], x.Schema, *batch, *null, *utc, func(rows []json.RawMessage) error {
+			b, err := json.Marshal(TypedBatch{Note: *note, Schema: hex.EncodeToString(x.Schema.hash[:]), Raw: rows})
+			if err != nil {
+				return err
+			}
+			data, err := call("POST typed/batch", q, b)
+			if err != nil {
+				return err
+			}
+			var r TypedBatchResult
+			if err = json.Unmarshal(data, &r); err == nil {
+				sum.Inserted, sum.Updated, sum.Unchanged = sum.Inserted+r.Inserted, sum.Updated+r.Updated, sum.Unchanged+r.Unchanged
+				sum.NodesNew, sum.NodeBytes, sum.ChunksNew, sum.ChunkBytes = sum.NodesNew+r.NodesNew, sum.NodeBytes+r.NodeBytes, sum.ChunksNew+r.ChunksNew, sum.ChunkBytes+r.ChunkBytes
+				sum.Root, sum.Committed = r.Root, sum.Committed || r.Committed
+			}
+			return err
+		})
+		if err != nil {
+			closeStore()
+			fail(fmt.Errorf("after %d new, %d changed and %d equal rows, which are kept: %w", sum.Inserted, sum.Updated, sum.Unchanged, err))
+		}
+		b, err := json.Marshal(sum)
+		fail(err)
+		show(b)
+	case "get":
+		ask.Keys = []json.RawMessage{raw(arg[1])}
+		setQ()
+		var r TypedReply
+		fail(json.Unmarshal(json1("GET typed/get", nil), &r))
+		if len(r.Rows) != 1 || string(r.Rows[0]) == "null" {
+			closeStore()
+			fail(fmt.Errorf("%w: %s", errNoSuchRecord, arg[1]))
+		}
+		out.Write(append(r.Rows[0], '\n'))
+	case "scan":
+		ask.From, ask.To, ask.Prefix = raw(*from), raw(*to), raw(*prefix)
+		for left := *limit; ; {
+			if left > 0 {
+				ask.Limit = min(left, recScanMax)
+			}
+			setQ()
+			var r TypedReply
+			fail(json.Unmarshal(json1("GET typed/scan", nil), &r))
+			for _, x := range r.Rows {
+				out.Write(x)
+				out.WriteByte('\n')
+			}
+			ask.After = r.Next
+			if r.Next == "" {
+				break
+			}
+			if left -= len(r.Rows); *limit > 0 && left == 0 {
+				fail(out.Flush())
+				fmt.Fprintln(os.Stderr, r.Next)
+				break
+			}
+		}
+	case "field":
+		ask.Key, ask.Field = raw(arg[1]), arg[2]
+		setQ()
+		out.Write(json1("GET typed/field", nil))
+	case "diff":
+		if *to != "" {
+			q.Set("to", *to)
+		}
+		if *toID != "" {
+			q.Set("to_id", *toID)
+		}
+		setQ()
+		var r TypedDiffReply
+		fail(json.Unmarshal(json1("GET typed/diff", nil), &r))
+		for _, x := range r.Changes {
+			out.Write(append(x, '\n'))
+		}
+	}
+	err := out.Flush()
+	fail(errors.Join(err, closeStore()))
+}
+
+// recordsTarget opens what a command works on, a store directory or a running server, and returns how it sends an operation there.
+func recordsTarget(cmd, dir string, online func() (syncClientConfig, bool), writes, creates bool, fail func(error)) (call func(op string, q url.Values, body []byte) (json.RawMessage, error), closeStore func() error) {
+	if cfg, ok := online(); ok {
+		return func(op string, q url.Values, body []byte) (json.RawMessage, error) {
+			method, path, _ := strings.Cut(op, " ")
+			if path = zeros3RecordsPrefix + path; len(q) > 0 {
+				path += "?" + q.Encode()
+			}
+			resp, data, err := cfg.signAndDo(context.Background(), method, path, body, nil)
+			if err == nil {
+				err = volReplyError(cmd, resp, data)
+			}
+			return data, err
+		}, func() error { return nil }
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
+		fail(err)
+	}
+	lock, err := acquireStoreLock(dir, writes)
+	fail(err)
+	open := OpenStoreShared
+	if writes {
+		open = OpenStore
+	}
+	s, err := open(dir)
+	fail(err)
+	return func(op string, q url.Values, body []byte) (json.RawMessage, error) {
+			if op == "GET typed/field" {
+				b, _, _, err := s.typedPart(q.Encode())
+				return b, err
+			}
+			v, err := s.recordsOp(context.Background(), op, q.Encode(), body)
+			if err != nil {
+				return nil, err
+			}
+			return json.Marshal(v)
+		}, func() error {
+			err := s.Close()
+			lock.release()
+			return err
+		}
+}
+
+// typedCSV reads RFC 4180 records. Unlike encoding/csv it keeps every byte of a quoted cell, a carriage return before a line feed too.
+type typedCSV struct {
+	r      *bufio.Reader
+	line   int    // of the last record's end
+	quoted []bool // the last record's cells that were in quotes
+}
+
+func (c *typedCSV) read() (rec []string, err error) {
+	var cell []byte
+	c.line, c.quoted = c.line+1, c.quoted[:0]
+	for quoted, closed, any := false, false, false; ; any = true {
+		b, err := c.r.ReadByte()
+		if err == io.EOF && quoted {
+			return nil, errors.New("a quoted cell does not end")
+		}
+		if err == io.EOF && !any {
+			return nil, io.EOF
+		}
+		if err != nil && err != io.EOF {
+			return nil, err
+		}
+		if b == '\n' {
+			if quoted {
+				c.line++
+			}
+		}
+		switch {
+		case quoted && b == '"':
+			quoted, closed = false, true
+			if p, _ := c.r.Peek(1); len(p) > 0 && p[0] == '"' {
+				c.r.ReadByte()
+				cell, quoted, closed = append(cell, '"'), true, false
+			}
+		case quoted:
+			cell = append(cell, b)
+		case err == io.EOF || b == '\n':
+			if !closed {
+				cell = bytes.TrimSuffix(cell, []byte{'\r'})
+			}
+			if len(rec) == 0 && len(cell) == 0 && !closed && err == nil { // an empty line
+				c.line++
+				any = false
+				continue
+			}
+			c.quoted = append(c.quoted, closed)
+			return append(rec, string(cell)), nil
+		case b == ',':
+			c.quoted = append(c.quoted, closed)
+			rec, cell, closed = append(rec, string(cell)), cell[:0], false
+		case closed && b == '\r':
+		case b == '"' && len(cell) == 0 && !closed:
+			quoted = true
+		case b == '"' || closed:
+			return nil, errors.New("a quote inside a cell")
+		default:
+			cell = append(cell, b)
+		}
+	}
+}
+
+// typedLoad reads rows from a CSV file with a header or a file of JSON lines and gives them to commit as puts, batch by batch. In CSV a
+// cell outside quotes that is the text null (by default nothing) is null where the field may be null, missing where it is optional, and else
+// the text it is, as every cell in quotes.
+func typedLoad(name string, x *TypedSchema, batch int, null string, utc bool, commit func([]json.RawMessage) error) error {
+	file, err := os.Open(name)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	var ops []json.RawMessage
+	size := int64(0)
+	add := func(row []byte) error {
+		ops = append(ops, append(append([]byte(`{"op":"put","row":`), row...), '}'))
+		if size += int64(len(row)); len(ops) < batch && size < recBatchBytes/8 {
+			return nil
+		}
+		err := commit(ops)
+		ops, size = nil, 0
+		return err
+	}
+	if !strings.HasSuffix(strings.ToLower(name), ".csv") {
+		r := bufio.NewReaderSize(file, 1<<20)
+		for n, more := 1, true; more; n++ {
+			l, err := r.ReadBytes('\n')
+			if more = err == nil; err != nil && err != io.EOF {
+				return err
+			}
+			if l = bytes.TrimSpace(l); len(l) == 0 {
+				continue
+			}
+			if !json.Valid(l) {
+				return fmt.Errorf("%s:%d: not JSON", name, n)
+			}
+			if err := add(l); err != nil {
+				return err
+			}
+		}
+	} else {
+		r := &typedCSV{r: bufio.NewReaderSize(file, 1<<20)}
+		head, err := r.read()
+		if err != nil {
+			return fmt.Errorf("%s: header: %w", name, err)
+		}
+		cols := make([]*TypedField, len(head))
+		names := make([][]byte, len(head))
+		for i, h := range head {
+			f, ok := x.Field(strings.TrimPrefix(h, "\ufeff"))
+			if !ok || slices.Contains(cols, f) {
+				return fmt.Errorf("%s: column %q is no field of the schema, or is there twice", name, h)
+			}
+			cols[i] = f
+			names[i], _ = json.Marshal(f.Name)
+		}
+		for {
+			rec, err := r.read()
+			if err == io.EOF {
+				break
+			}
+			if err == nil && len(rec) != len(cols) {
+				err = fmt.Errorf("%d cells, the header has %d", len(rec), len(cols))
+			}
+			if err != nil {
+				return fmt.Errorf("%s:%d: %w", name, r.line, err)
+			}
+			b, n := []byte{'{'}, 0
+			for i, c := range rec {
+				f := cols[i]
+				v := "null"
+				lacks := c == null && !r.quoted[i]
+				if lacks && !f.Nullable && f.Optional {
+					continue
+				}
+				if !lacks || !f.Nullable {
+					if !utf8.ValidString(c) {
+						return fmt.Errorf("%s:%d: %q is not valid UTF-8", name, r.line, f.Name)
+					}
+					if f.Type.Kind == TypedTimestamp {
+						if c = strings.Replace(c, " ", "T", 1); utc && len(c) >= 19 && !strings.ContainsAny(c[19:], "Zz+-") {
+							c += "Z"
+						}
+					}
+					q, err := json.Marshal(c)
+					if err != nil {
+						return err
+					}
+					v = string(q)
+				}
+				if n++; n > 1 {
+					b = append(b, ',')
+				}
+				b = append(append(append(b, names[i]...), ':'), v...)
+			}
+			if err := add(append(b, '}')); err != nil {
+				return fmt.Errorf("%s: in the rows up to line %d: %w", name, r.line, err)
+			}
+		}
+	}
+	if len(ops) > 0 {
+		return commit(ops)
+	}
+	return nil
+}
+
+// =============================================================================
+// 16zz7. Secondary indexes of record collections: generation-bound postings, maintained from differences (`zeros3 records index`, DF245)
+//
+// An index orders the records of a collection (section 16zz4) by typed values that their bytes hold, so that an equality, a range
+// or an ordered page is answered without reading every record. It is derived: the records are the authority, an index can always
+// be made again, and it answers for exactly one state of its source, the one it was made from.
+//
+// Definition. IndexDef: the source collection, the format that says how a record's bytes are read and the schema (a digest the
+// format may check), the indexed fields in order, each with a type and a direction, fields whose values the postings carry
+// (Include), and whether two records may have equal tuples (Unique). Its SHA-256 over canonical JSON is the definition's identity.
+//
+// Values. A field is missing, null, or a value of its type. Its encoding is an element of a typed tuple as typed collections have
+// them in their keys (section 16zz6, DF244): it orders as the value does, missing < null < values, and carries its own length:
+//
+//	missing 01, null 02      bool 3a, 3b      float32 38, float64 39 | the bits, the sign's flipped, or all if negative (-0 < +0, NaN last)
+//	int, uint, timestamp (us since 1970), decimal (unscaled)   20+n or 20-n | magnitude, n bytes big-endian, inverted if negative
+//	binary 04, text 05 | the bytes with 00 as 00 ff | 00       text orders as its UTF-8 bytes
+//
+// and a descending field has every byte inverted. A record whose field cannot be read as its type makes the index refuse the
+// generation, naming the record: leaving it out would be a wrong answer later.
+//
+// Form. An index is itself a record collection, so everything that keeps, moves, checks and deletes collections does so with
+// indexes (archives, owners, captures, generation rules, verify, export, root transactions). Its keys:
+//
+//	00 'd'                 the definition (JSON)            00 's'   the state (JSON): the binding, the runs, what is covered
+//	01 run(u32) posting    a run of edits: 00 (the posting went) or 01 and the included values
+//	02 posting             the base: 01 and the included values
+//	03 SHA-256(posting)    a posting too long for a key: uvarint length, posting, included values; at most idxLongMax of them
+//
+// where a posting is the elements of the tuple, 01, and the record's key. (What follows an element is never 00 or ff, which go on with
+// a text, so all with the same first elements e are those in [e 01, e ff).) Equal tuples differ by the key, so duplicates are ordinary, and
+// every record has exactly one posting. What the index holds is the base under the runs, the newest run first.
+//
+// Binding. The state names the source generation, its commitment and its contents (the digest of the source's map). An index
+// answers only where the contents are equal: postings are a function of records and definition alone, so a fork or an import
+// with the same records is served too, and the answer says which it was. Root, state and postings are one commitment. The note of
+// the root says what it is ("zeros3.index/1 ready ..."), and RecordsCommit refuses ordinary batches on such a collection; a build
+// that does not know indexes writes a generation without that note, which is then no index any more, never a wrong one.
+//
+// Making and maintaining are one thing: the difference from the state the index has (nothing, at first) to the wanted source
+// generation, in source key order, without reading subtrees that both share (idxDiff, bounded memory). Steps of at most idxStepRows
+// edits each become a run and a generation whose state says up to which source key it covers; such a generation is "partial" and
+// answers nothing. After an interruption the next run goes on after that key. The last step checks Unique and says "ready".
+//
+// Runs. Sorted edits that touch a few leaves each would rewrite one node path per edit (DF236 raw/lab.txt: 173 KB for 20 puts), so a
+// small refresh writes them side by side as a run. A new run takes in the newest runs while they are at most idxTier times what it
+// has (so the runs grow geometrically and a read looks at few), and when it has taken them all and the base's leaves that it
+// touches are at most idxFoldBytes per edit, it goes into the base instead. Edits that fall together go there at once.
+//
+// Reads. Equality on leading fields, a range or a text prefix on the next, either direction, a limit, and a token to go on after, bound
+// to definition, query and source contents. Values of records come from the source generation; each record read is checked against
+// its posting. IndexSelect may scan the source instead when the index would read so many records that a scan is cheaper (an estimate
+// decides only this, never which records are in the answer), with the same records, order and tokens, and, if asked to, when no
+// index generation answers for the wanted source generation; otherwise that is an error.
+//
+// Unique. With Unique no two records have equal tuples without a missing or null value. A refresh to a generation that breaks this
+// fails and the index stays where it was. IndexCommit is the enforcement: it checks a batch against the index of the very head the
+// batch is conditioned on, so no other batch can come between check and commit; then it commits, and brings the indexes up to date.
+// Plain batches on the source stay possible; an index then lags, or refuses, and never claims.
+// =============================================================================
+
+const (
+	idxVersion    = 1
+	idxNote       = "zeros3.index/1 "
+	idxKeyDef     = "\x00d"
+	idxKeyState   = "\x00s"
+	idxRun        = "\x01"
+	idxBase       = "\x02"
+	idxLong       = "\x03"
+	idxFieldsMax  = 16
+	idxKeyField   = "$key" // the path that means the record's key
+	hookIndexStep = "index-step"
+)
+
+// Variables for tests and the lab; none is a part of the format.
+var (
+	idxStepRows  = 1<<16 - 1<<10   // edits of one generation: two operations each at most, and a few more
+	idxStepBytes = int64(64 << 20) // and their bytes
+	idxTier      = int64(3)        // a new run takes in newer runs of at most so many times its rows
+	idxFoldBytes = int64(1 << 10)  // bytes of base leaves rewritten per edit that a fold may cost
+	idxLongMax   = int64(1024)     // postings too long for a key
+	idxLongBytes = int64(16 << 20) // and their bytes
+	idxFetch     = 1024            // records fetched together
+	idxScanShare = 0.75            // of the source's records: an index that reads more is not chosen
+	idxRebuild   = 1.0             // edits per record of the source from which a refresh starts over
+)
+
+var (
+	errIndex        = errors.New("index: invalid argument")
+	errNoIndex      = errors.New("index: the collection is not an index")
+	errIndexStale   = errors.New("index: no generation of the index answers for this generation of its source")
+	errIndexValue   = errors.New("index: a record does not have the definition's types")
+	errIndexUnique  = errors.New("index: two records have the same unique tuple")
+	errIndexCorrupt = errors.New("index: corrupt")
+	errIndexToken   = errors.New("index: the token is of another query, definition or source generation")
+	errIndexPaused  = errors.New("index: stopped after the given steps; another refresh goes on")
+	errIndexRecords = errors.New("records: the collection is an index (records index): it changes by refresh only")
+)
+
+// ---- values -------------------------------------------------------------------
+
+// IndexValue is one element of a typed tuple in its canonical encoding, ascending: equal values are ==, and < orders them.
+type IndexValue string
+
+const (
+	IndexMissing IndexValue = "\x01" // the record does not have the field
+	IndexNull    IndexValue = "\x02"
+)
+
+// idxTypes are the types of fields, by the first and last tag of their values.
+var idxTypes = map[string][2]byte{"bool": {0x3a, 0x3b}, "int": {0x10, 0x30}, "uint": {0x20, 0x30}, "timestamp": {0x10, 0x30}, "decimal": {0x10, 0x30},
+	"float32": {0x38, 0x38}, "float64": {0x39, 0x39}, "binary": {4, 4}, "text": {5, 5}}
+
+// Absent reports a missing or null value.
+func (v IndexValue) Absent() bool { return v == IndexMissing || v == IndexNull }
+
+func (v IndexValue) is(typ string) bool {
+	t, n := idxTypes[typ], idxLen(string(v), 0)
+	return n == len(v) && n > 0 && (v.Absent() || v[0] >= t[0] && v[0] <= t[1])
+}
+
+func IndexBool(x bool) IndexValue {
+	if x {
+		return "\x3b"
+	}
+	return "\x3a"
+}
+
+// IndexInt is an int, a uint (neg false), or a timestamp in microseconds.
+func IndexInt(neg bool, magnitude uint64) IndexValue {
+	n := (bits.Len64(magnitude) + 7) / 8
+	b := binary.BigEndian.AppendUint64(nil, magnitude)[8-n:]
+	tag := byte(0x20 + n)
+	if neg {
+		tag = byte(0x20 - n)
+		for i := range b {
+			b[i] = ^b[i]
+		}
+	}
+	return IndexValue(append([]byte{tag}, b...))
+}
+
+func IndexInt64(x int64) IndexValue {
+	if x < 0 {
+		return IndexInt(true, -uint64(x))
+	}
+	return IndexInt(false, uint64(x))
+}
+
+func IndexFloat64(f float64) IndexValue {
+	if f != f {
+		f = math.NaN()
+	}
+	u := math.Float64bits(f)
+	if u>>63 != 0 {
+		u = ^u
+	} else {
+		u |= 1 << 63
+	}
+	return IndexValue(binary.BigEndian.AppendUint64([]byte{0x39}, u))
+}
+
+func IndexText(s string) IndexValue   { return IndexValue(append(idxEscape([]byte{5}, s), 0)) }
+func IndexBinary(s string) IndexValue { return IndexValue(append(idxEscape([]byte{4}, s), 0)) }
+
+func idxEscape(b []byte, s string) []byte {
+	for {
+		i := strings.IndexByte(s, 0)
+		if i < 0 {
+			return append(b, s...)
+		}
+		b = append(append(b, s[:i]...), 0, 0xff)
+		s = s[i+1:]
+	}
+}
+
+// bytes is the content of a text or binary value.
+func (v IndexValue) bytes() string {
+	return strings.ReplaceAll(string(v[1:len(v)-1]), "\x00\xff", "\x00")
+}
+
+// idxLen is the length of the element at the start of b, whose bytes are each xor flip; 0: there is none.
+func idxLen(b string, flip byte) int {
+	if b == "" {
+		return 0
+	}
+	n := 1
+	switch t := b[0] ^ flip; {
+	case t == 1 || t == 2 || t == 0x3a || t == 0x3b:
+	case t >= 0x10 && t <= 0x30:
+		n += max(int(t)-0x20, 0x20-int(t))
+	case t == 0x38:
+		n = 5
+	case t == 0x39:
+		n = 9
+	case t == 4 || t == 5:
+		for {
+			i := strings.IndexByte(b[n:], flip)
+			if i < 0 {
+				return 0
+			}
+			if n += i + 1; n == len(b) || b[n]^flip != 0xff {
+				return n
+			}
+			n++
+		}
+	default:
+		return 0
+	}
+	if n > len(b) {
+		return 0
+	}
+	return n
+}
+
+func idxFlip(b []byte) {
+	for i := range b {
+		b[i] = ^b[i]
+	}
+}
+
+// append is the element as a field of a tuple has it.
+func (v IndexValue) append(b []byte, desc bool) []byte {
+	at := len(b)
+	if b = append(b, v...); desc {
+		idxFlip(b[at:])
+	}
+	return b
+}
+
+// idxTake reads the element at the start of b; n is its length, 0 when there is none.
+func idxTake(b string, desc bool) (v IndexValue, n int) {
+	if !desc {
+		n = idxLen(b, 0)
+		return IndexValue(b[:n]), n
+	}
+	n = idxLen(b, 0xff)
+	x := []byte(b[:n])
+	idxFlip(x)
+	return IndexValue(x), n
+}
+
+// ---- definitions --------------------------------------------------------------
+
+// IndexField names a field of the source's records: by path as the format understands it, or by the ID the schema gives it.
+type IndexField struct {
+	ID   uint32 `json:"id,omitempty"`
+	Path string `json:"path,omitempty"`
+	Type string `json:"type"`
+	Desc bool   `json:"descending,omitempty"`
+}
+
+// IndexDef defines an index.
+type IndexDef struct {
+	Version int          `json:"version"`
+	Source  string       `json:"source"`
+	Format  string       `json:"format"`           // how a record's bytes are read: a key of idxFormats
+	Schema  string       `json:"schema,omitempty"` // the schema's digest, for formats that have one
+	Fields  []IndexField `json:"fields"`
+	Include []IndexField `json:"include,omitempty"`
+	Unique  bool         `json:"unique,omitempty"`
+}
+
+// Hash is the definition's identity.
+func (d *IndexDef) Hash() [32]byte {
+	b, _ := json.Marshal(d)
+	return sha256.Sum256(b)
+}
+
+// idxFormat is a way to read records, compiled for a definition.
+type idxFormat struct {
+	part  string                        // the rows of the source's map whose keys begin so are the records, with what follows as their keys
+	count func(root *RecordsRoot) int64 // how many records a generation has
+	val   bool                          // extract needs a row's value
+	// extract reads the values of the definition's fields, then those of its included ones, from a row of src into out. They must
+	// be a function of the row, what it names, and the definition; not of other rows nor of a schema that the generation has gained since.
+	extract func(src *RecordsReader, key string, val []byte, out []IndexValue) error
+}
+
+// idxFormats compile a definition for a format, or say why they cannot.
+var idxFormats = map[string]func(d *IndexDef) (*idxFormat, error){"json": idxJSON}
+
+// check validates a definition and fills in what it leaves open.
+func (d *IndexDef) check() error {
+	bad := func(f string, a ...any) error { return fmt.Errorf("%w: %s", errIndex, fmt.Sprintf(f, a...)) }
+	if d.Version == 0 {
+		d.Version = idxVersion
+	}
+	d.Format = cmp.Or(d.Format, "json")
+	switch {
+	case d.Version != idxVersion:
+		return bad("definition of version %d (this build speaks %d)", d.Version, idxVersion)
+	case !validSnapshotUUID(d.Source):
+		return bad("the source is a collection's ID")
+	case len(d.Fields) == 0 || len(d.Fields)+len(d.Include) > idxFieldsMax:
+		return bad("an index has 1 to %d fields", idxFieldsMax)
+	case d.Schema != "" && !isHexDigest(d.Schema):
+		return bad("a schema is named by 64 hexadecimal digits")
+	}
+	for i, f := range slices.Concat(d.Fields, d.Include) {
+		if _, ok := idxTypes[f.Type]; !ok {
+			return bad("field %d: type %q is not bool, int, uint, float32, float64, decimal, timestamp, text or binary", i, f.Type)
+		}
+		if f.Path == "" && f.ID == 0 || len(f.Path) > recMaxNote {
+			return bad("field %d has no path or ID, or a path of more than %d bytes", i, recMaxNote)
+		}
+		if i >= len(d.Fields) && f.Desc {
+			return bad("field %d: included fields have no direction", i)
+		}
+	}
+	return nil
+}
+
+// idxPlan is a definition made ready.
+type idxPlan struct {
+	*idxFormat
+	def   IndexDef
+	hash  [32]byte
+	types []string // of Fields, then Include
+	desc  []bool   // of Fields
+}
+
+func (d IndexDef) plan() (*idxPlan, error) {
+	if err := d.check(); err != nil {
+		return nil, err
+	}
+	mk := idxFormats[d.Format]
+	if mk == nil {
+		return nil, fmt.Errorf("%w: this build does not read records of format %q", errIndex, d.Format)
+	}
+	p := &idxPlan{def: d, hash: d.Hash()}
+	for _, f := range d.Fields {
+		p.types, p.desc = append(p.types, f.Type), append(p.desc, f.Desc)
+	}
+	for _, f := range d.Include {
+		p.types = append(p.types, f.Type)
+	}
+	var err error
+	p.idxFormat, err = mk(&p.def)
+	return p, err
+}
+
+// idxEdit is a posting to put (val: 01 and the included values) or to take away (val: 00).
+type idxEdit struct {
+	key string
+	val []byte
+}
+
+func (e *idxEdit) gone() bool { return len(e.val) > 0 && e.val[0] == 0 }
+
+var idxGone = []byte{0}
+
+// posting is the posting of one record, a row of src.
+func (p *idxPlan) posting(src *RecordsReader, key string, val []byte) (idxEdit, error) {
+	var buf [idxFieldsMax]IndexValue
+	vs := buf[:len(p.types)]
+	if err := p.extract(src, key, val, vs); err != nil {
+		return idxEdit{}, fmt.Errorf("%w: record %q: %w", errIndexValue, key, err)
+	}
+	b := make([]byte, 0, 12*len(p.desc)+len(key)+16)
+	e := idxEdit{val: []byte{1}}
+	for i, v := range vs {
+		if !v.is(p.types[i]) {
+			return e, fmt.Errorf("%w: record %q: field %d is not a canonical value of its type", errIndexValue, key, i)
+		}
+		if i < len(p.desc) {
+			b = v.append(b, p.desc[i])
+		} else {
+			e.val = append(e.val, v...)
+		}
+	}
+	e.key = string(append(append(b, 1), key...))
+	return e, nil
+}
+
+// split finds where the tuple of a posting ends; whole: no value of it is missing or null.
+func (p *idxPlan) split(posting string, out []IndexValue) (at int, whole bool, err error) {
+	whole = true
+	for i := range p.desc {
+		v, n := idxTake(posting[at:], p.desc[i])
+		if n == 0 {
+			break
+		}
+		if at += n; v.Absent() {
+			whole = false
+		}
+		if out != nil {
+			out[i] = v
+		}
+		if i == len(p.desc)-1 && at+1 < len(posting) && posting[at] == 1 {
+			return at, whole, nil
+		}
+	}
+	return 0, false, fmt.Errorf("%w: posting %x", errIndexCorrupt, posting[:min(len(posting), 64)])
+}
+
+// ---- JSON records -------------------------------------------------------------
+
+// idxJSON reads fields of records that are JSON objects: a path is a member's name, or, when it begins with "/", a JSON pointer
+// through objects. A timestamp is RFC 3339 text of whole microseconds, binary is base64 text, an int is a number without a fraction. Of members with the same
+// name the last counts, as encoding/json has it.
+func idxJSON(d *IndexDef) (*idxFormat, error) {
+	fields := slices.Concat(d.Fields, d.Include)
+	paths := make([][]string, len(fields))
+	parse := false
+	for i, f := range fields {
+		switch {
+		case f.Path == "":
+			return nil, fmt.Errorf("%w: fields of JSON records have paths", errIndex)
+		case f.Type == "decimal" || f.Type == "float32":
+			return nil, fmt.Errorf("%w: JSON records have no %s", errIndex, f.Type)
+		case f.Path == idxKeyField:
+			if f.Type != "text" && f.Type != "binary" {
+				return nil, fmt.Errorf("%w: %s is text or binary", errIndex, idxKeyField)
+			}
+		case f.Path[0] == '/':
+			for _, x := range strings.Split(f.Path[1:], "/") {
+				paths[i] = append(paths[i], strings.ReplaceAll(strings.ReplaceAll(x, "~1", "/"), "~0", "~"))
+			}
+			parse = true
+		default:
+			paths[i], parse = []string{f.Path}, true
+		}
+	}
+	if d.Schema != "" {
+		return nil, fmt.Errorf("%w: JSON records have no schema", errIndex)
+	}
+	return &idxFormat{val: parse, count: func(r *RecordsRoot) int64 { return r.Records }, extract: func(_ *RecordsReader, key string, val []byte, out []IndexValue) error {
+		if parse && (!utf8.Valid(val) || !json.Valid(val)) {
+			return errors.New("the value is not JSON")
+		}
+		for i := range fields {
+			if paths[i] == nil {
+				if out[i] = IndexBinary(key); fields[i].Type == "text" {
+					if out[i] = IndexText(key); !utf8.ValidString(key) {
+						return errors.New("the key is not text")
+					}
+				}
+				continue
+			}
+			raw := bytes.TrimLeft(val, " \t\r\n")
+			if raw[0] != '{' {
+				return errors.New("the value is not a JSON object")
+			}
+			for _, name := range paths[i] {
+				if raw = idxMember(raw, name); raw == nil {
+					break
+				}
+			}
+			var err error
+			if out[i], err = idxJSONValue(raw, fields[i].Type); err != nil {
+				return fmt.Errorf("field %s: %w", fields[i].Path, err)
+			}
+		}
+		return nil
+	}}, nil
+}
+
+// idxSkip is the length of the valid JSON value at the start of b.
+func idxSkip(b []byte) int {
+	switch b[0] {
+	case '"':
+		for i := 1; ; i++ {
+			if b[i] == '\\' {
+				i++
+			} else if b[i] == '"' {
+				return i + 1
+			}
+		}
+	case '{', '[':
+		depth := 0
+		for i := 0; ; i++ {
+			switch b[i] {
+			case '"':
+				i += idxSkip(b[i:]) - 1
+			case '{', '[':
+				depth++
+			case '}', ']':
+				if depth--; depth == 0 {
+					return i + 1
+				}
+			}
+		}
+	}
+	for i, c := range b {
+		if c <= ' ' || c == ',' || c == '}' || c == ']' {
+			return i
+		}
+	}
+	return len(b)
+}
+
+// idxMember is the value of the last member of this name in a valid JSON object; nil: there is none, or b is no object.
+func idxMember(b []byte, name string) (found []byte) {
+	if b[0] != '{' {
+		return nil
+	}
+	space := func() { b = bytes.TrimLeft(b, " \t\r\n") }
+	for b = b[1:]; ; b = b[1:] { // past '{' or ','
+		if space(); b[0] == '}' {
+			return found
+		}
+		n := idxSkip(b)
+		same := string(b[1:n-1]) == name
+		if bytes.IndexByte(b[:n], '\\') >= 0 {
+			var s string
+			same = json.Unmarshal(b[:n], &s) == nil && s == name
+		}
+		b = b[n:]
+		space()
+		b = b[1:] // ':'
+		space()
+		if n = idxSkip(b); same {
+			found = b[:n]
+		}
+		b = b[n:]
+		if space(); b[0] == '}' {
+			return found
+		}
+	}
+}
+
+// idxJSONValue reads a value of a type from valid JSON; nil: missing.
+func idxJSONValue(raw []byte, typ string) (IndexValue, error) {
+	if raw == nil {
+		return IndexMissing, nil
+	}
+	if raw[0] == 'n' {
+		return IndexNull, nil
+	}
+	no := func() (IndexValue, error) { return "", fmt.Errorf("%.64s is not of the type %s", raw, typ) }
+	var text string
+	isText := raw[0] == '"'
+	if isText {
+		if bytes.IndexByte(raw, '\\') < 0 {
+			text = string(raw[1 : len(raw)-1])
+		} else if json.Unmarshal(raw, &text) != nil {
+			return no()
+		}
+	}
+	number := raw[0] == '-' || raw[0] >= '0' && raw[0] <= '9'
+	switch typ {
+	case "bool":
+		if raw[0] == 't' || raw[0] == 'f' {
+			return IndexBool(raw[0] == 't'), nil
+		}
+	case "int", "uint":
+		if !number {
+			break
+		}
+		digits, neg := strings.CutPrefix(string(raw), "-")
+		u, err := strconv.ParseUint(digits, 10, 64)
+		if errors.Is(err, strconv.ErrRange) {
+			break
+		}
+		if err != nil { // 1.0, 1e3: exact below 2^53
+			f, err := strconv.ParseFloat(digits, 64)
+			if err != nil || f != math.Trunc(f) || f >= 1<<53 {
+				break
+			}
+			u = uint64(f)
+		}
+		if neg = neg && u > 0; neg && (typ == "uint" || u > 1<<63) || !neg && typ == "int" && u >= 1<<63 {
+			break
+		}
+		return IndexInt(neg, u), nil
+	case "float64":
+		s := string(raw)
+		if isText && (text == "NaN" || text == "Infinity" || text == "-Infinity") { // as idxToJSON writes them
+			s, number = text, true
+		}
+		if f, err := strconv.ParseFloat(s, 64); number && err == nil {
+			return IndexFloat64(f), nil
+		}
+	case "timestamp":
+		t, err := time.Parse(time.RFC3339Nano, text)
+		if isText && err == nil && t.Nanosecond()%1000 == 0 {
+			return IndexInt64(t.UnixMicro()), nil
+		}
+	case "text":
+		if isText {
+			return IndexText(text), nil
+		}
+	case "binary":
+		if b, err := base64.StdEncoding.DecodeString(text); isText && err == nil {
+			return IndexBinary(string(b)), nil
+		}
+	}
+	return no()
+}
+
+// idxToJSON writes a value as records have it; a missing one as {"missing":true}, a decimal as its unscaled integer.
+func idxToJSON(v IndexValue, typ string) json.RawMessage {
+	mk := func(x any) json.RawMessage { b, _ := json.Marshal(x); return b }
+	switch {
+	case v == IndexMissing:
+		return json.RawMessage(`{"missing":true}`)
+	case v == IndexNull:
+		return json.RawMessage("null")
+	case v[0] == 0x3a || v[0] == 0x3b:
+		return mk(v[0] == 0x3b)
+	case v[0] == 4:
+		return mk([]byte(v.bytes()))
+	case v[0] == 5:
+		return mk(v.bytes())
+	case v[0] == 0x38 || v[0] == 0x39:
+		b := []byte(v[1:])
+		if b[0]>>7 == 0 {
+			idxFlip(b)
+		} else {
+			b[0] &= 0x7f
+		}
+		var f float64
+		if v[0] == 0x38 {
+			f = float64(math.Float32frombits(binary.BigEndian.Uint32(b)))
+		} else {
+			f = math.Float64frombits(binary.BigEndian.Uint64(b))
+		}
+		switch {
+		case f != f:
+			return mk("NaN")
+		case math.IsInf(f, 0):
+			return mk(map[bool]string{true: "Infinity", false: "-Infinity"}[f > 0])
+		}
+		return mk(f)
+	}
+	b := []byte(v[1:])
+	if v[0] < 0x20 {
+		idxFlip(b)
+	}
+	n := new(big.Int).SetBytes(b)
+	if v[0] < 0x20 {
+		n.Neg(n)
+	}
+	if typ == "timestamp" && n.IsInt64() {
+		return mk(time.UnixMicro(n.Int64()).UTC())
+	}
+	return json.RawMessage(n.String())
+}
+
+// ---- state --------------------------------------------------------------------
+
+// IndexBinding names the source generation that an index generation was made from.
+type IndexBinding struct {
+	Source     string `json:"source"`
+	Gen        uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Contents   string `json:"contents"`
+	Records    int64  `json:"records"`
+}
+
+func (p *idxPlan) binding(r *RecordsRoot) IndexBinding {
+	return IndexBinding{r.ID, r.Gen, hex.EncodeToString(r.commit[:]), hex.EncodeToString(r.tree.sum[:]), p.count(r)}
+}
+
+// IndexRun is a run of edits over the base.
+type IndexRun struct {
+	N    uint32 `json:"n"`
+	Rows int64  `json:"rows"`
+}
+
+// IndexState is an index generation's state.
+type IndexState struct {
+	IndexBinding
+	Complete  bool          `json:"complete"`
+	From      *IndexBinding `json:"from,omitempty"`    // partial: the state the edits since then start from (none: empty)
+	Covered   []byte        `json:"covered,omitempty"` // partial: edits of source keys up to this one are in
+	Next      uint32        `json:"next_run"`
+	Runs      []IndexRun    `json:"runs,omitempty"` // oldest first
+	Long      int64         `json:"long,omitempty"` // postings too long for a key
+	LongBytes int64         `json:"long_bytes,omitempty"`
+}
+
+func (st *IndexState) runRows() (n int64) {
+	for _, r := range st.Runs {
+		n += r.Rows
+	}
+	return n
+}
+
+// clone is a copy to change.
+func (st *IndexState) clone() IndexState {
+	x := *st
+	x.Runs = slices.Clone(st.Runs)
+	return x
+}
+
+// idxNoteOf is the note of an index generation's root.
+func idxNoteOf(hash [32]byte, st *IndexState) string {
+	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", idxNote, map[bool]string{true: "ready", false: "partial"}[st.Complete],
+		hash[:8], st.Source, st.Gen, st.Contents)
+}
+
+// idxNoteParse reads such a note.
+func idxNoteParse(note string) (b IndexBinding, ready, ok bool) {
+	rest, ok := strings.CutPrefix(note, idxNote)
+	f := strings.Fields(rest)
+	if !ok || len(f) != 4 {
+		return b, false, false
+	}
+	src, gen, _ := strings.Cut(strings.TrimPrefix(f[2], "source="), "@")
+	n, err := strconv.ParseUint(gen, 10, 64)
+	return IndexBinding{Source: src, Gen: n, Contents: strings.TrimPrefix(f[3], "contents=")}, f[0] == "ready", err == nil
+}
+
+// IndexReader reads one generation of an index and holds it until Close.
+type IndexReader struct {
+	*idxPlan
+	rd   *RecordsReader
+	st   IndexState
+	long []idxEdit // sorted
+}
+
+// IndexOpen opens generation gen (0: the head) of an index, complete or not.
+func (s *Store) IndexOpen(id string, gen uint64) (*IndexReader, error) {
+	rd, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	ix, err := idxRead(rd)
+	if err != nil {
+		rd.Close()
+		return nil, fmt.Errorf("%w (%s)", err, volKey(id, rd.root.Gen))
+	}
+	return ix, nil
+}
+
+func idxRead(rd *RecordsReader) (*IndexReader, error) {
+	b, ready, ok := idxNoteParse(rd.root.Note)
+	if !ok {
+		return nil, errNoIndex
+	}
+	corrupt := func(why string) (*IndexReader, error) { return nil, fmt.Errorf("%w: %s", errIndexCorrupt, why) }
+	ix := &IndexReader{rd: rd}
+	var def IndexDef
+	for _, x := range []struct {
+		key string
+		to  any
+	}{{idxKeyDef, &def}, {idxKeyState, &ix.st}} {
+		raw, ok, err := rd.Get(x.key)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || volJSON(raw, x.to) != nil {
+			return corrupt("its definition or state")
+		}
+	}
+	var err error
+	if ix.idxPlan, err = def.plan(); err != nil {
+		return nil, err
+	}
+	st := &ix.st
+	if idxNoteOf(ix.hash, st) != rd.root.Note || ready != st.Complete || b.Source != def.Source || st.Source != def.Source ||
+		st.Long < 0 || st.Long > idxLongMax || st.LongBytes > idxLongBytes+recMaxValue ||
+		!slices.IsSortedFunc(st.Runs, func(x, y IndexRun) int { return cmp.Compare(x.N, y.N) }) {
+		return corrupt("its note and state differ")
+	}
+	if st.Long > 0 {
+		n := int64(0)
+		_, err := rd.Scan(RecordsScan{Prefix: idxLong, Values: true}, func(r Record) error {
+			k, w := binary.Uvarint(r.Value)
+			if n++; w <= 0 || k > uint64(len(r.Value)-w) {
+				return fmt.Errorf("%w: a long posting", errIndexCorrupt)
+			}
+			e := idxEdit{string(r.Value[w : w+int(k)]), r.Value[w+int(k):]}
+			if idxLongKey(e.key) != r.Key || len(e.val) == 0 || e.val[0] != 1 {
+				return fmt.Errorf("%w: a long posting", errIndexCorrupt)
+			}
+			ix.long = append(ix.long, e)
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		if n != st.Long {
+			return corrupt("its long postings")
+		}
+		slices.SortFunc(ix.long, idxCmp)
+	}
+	return ix, nil
+}
+
+func idxCmp(x, y idxEdit) int { return strings.Compare(x.key, y.key) }
+
+func idxLongKey(posting string) string {
+	h := sha256.Sum256([]byte(posting))
+	return idxLong + string(h[:])
+}
+
+func idxFits(posting string) bool { return len(posting) <= recMaxKey-5 }
+
+func idxRunKey(n uint32) string { return string(binary.BigEndian.AppendUint32([]byte(idxRun), n)) }
+
+func (ix *IndexReader) Close() error       { return ix.rd.Close() }
+func (ix *IndexReader) Root() *RecordsRoot { return ix.rd.root }
+func (ix *IndexReader) Def() IndexDef      { return ix.def }
+func (ix *IndexReader) State() IndexState  { return ix.st.clone() }
+
+// Answers says whether the index answers for a source generation: "generation" when it is the one it was made from, "contents" when
+// it holds the same records, "" when it does not answer for it.
+func (ix *IndexReader) Answers(src *RecordsRoot) string {
+	b := ix.binding(src)
+	switch {
+	case !ix.st.Complete || b.Contents != ix.st.Contents || b.Records != ix.st.Records:
+		return ""
+	case b == ix.st.IndexBinding:
+		return "generation"
+	}
+	return "contents"
+}
+
+// IndexFor opens the newest generation of an index that answers for a source generation.
+func (s *Store) IndexFor(id string, src *RecordsRoot) (*IndexReader, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, err
+	}
+	want := hex.EncodeToString(src.tree.sum[:])
+	any := false
+	for i := len(gens) - 1; i >= 0; i-- {
+		r, err := s.RecordsRootAt(id, gens[i])
+		if errors.Is(err, errNoSuchRecords) {
+			continue // deleted since
+		}
+		if err != nil {
+			return nil, err
+		}
+		b, ready, ok := idxNoteParse(r.Note)
+		any = any || ok
+		if !ok || !ready || b.Contents != want {
+			continue
+		}
+		ix, err := s.IndexOpen(id, gens[i])
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if ix.Answers(src) != "" {
+			return ix, nil
+		}
+		ix.Close()
+	}
+	if !any {
+		return nil, errNoIndex
+	}
+	return nil, fmt.Errorf("%w: %s, index %s", errIndexStale, volKey(src.ID, src.Gen), id)
+}
+
+// ---- the merged view ----------------------------------------------------------
+
+// idxDown walks the rows of a map from the greatest before a key down.
+type idxDown struct {
+	s     *Store
+	stack []ftFrame // the next row, or at the lower levels the child that holds it
+	err   error
+}
+
+func (s *Store) idxDownFrom(root volRef, before string) *idxDown {
+	d := &idxDown{s: s}
+	for ref := root; ref.n > 0; {
+		n, err := s.mapNode(recMap, ref)
+		if err != nil {
+			d.err = err
+			return d
+		}
+		i, _ := slices.BinarySearch(n.keys, before)
+		d.stack = append(d.stack, ftFrame{n, i - 1}) // a child that begins at before or after it holds nothing before it
+		if n.kids == nil || i == 0 {
+			break
+		}
+		ref = n.kids[i-1]
+	}
+	return d
+}
+
+func (d *idxDown) next() (k string, raw []byte, ok bool) {
+	for d.err == nil && len(d.stack) > 0 {
+		f := &d.stack[len(d.stack)-1]
+		if f.i < 0 {
+			if d.stack = d.stack[:len(d.stack)-1]; len(d.stack) > 0 {
+				d.stack[len(d.stack)-1].i--
+			}
+			continue
+		}
+		if f.n.kids == nil {
+			f.i--
+			return f.n.keys[f.i+1], f.n.vals[f.i+1], true
+		}
+		n, err := d.s.mapNode(recMap, f.n.kids[f.i])
+		if d.err = err; err == nil {
+			d.stack = append(d.stack, ftFrame{n, len(n.keys) - 1})
+		}
+	}
+	return "", nil, false
+}
+
+// idxSource is one sorted source of a merge: a run, the base, the long postings, or edits in memory.
+type idxSource struct {
+	key  string
+	raw  []byte // a row's value as its node has it; in memory: the edit's own
+	rank int    // the newer of equal postings has the less
+	mem  bool
+	step func() (key string, raw []byte, ok bool, err error)
+}
+
+// idxMerge yields the newest edit of each posting in [lo, hi) (hi "": no end) in order, or from the last down.
+type idxMerge struct {
+	s    *Store
+	src  []*idxSource // by their keys in the merge's order, then by rank
+	down bool
+	over string // the posting given last: older edits of it are passed over
+	any  bool
+	err  error
+}
+
+func (m *idxMerge) before(x, y *idxSource) int {
+	c := strings.Compare(x.key, y.key)
+	if m.down {
+		c = -c
+	}
+	return cmp.Or(c, cmp.Compare(x.rank, y.rank))
+}
+
+// advance moves a source on and puts it back in its place.
+func (m *idxMerge) advance(x *idxSource) {
+	k, raw, ok, err := x.step()
+	if err != nil {
+		m.err = err
+	}
+	if !ok || err != nil {
+		return
+	}
+	x.key, x.raw = k, raw
+	i, _ := slices.BinarySearchFunc(m.src, x, m.before)
+	m.src = slices.Insert(m.src, i, x)
+}
+
+// pop gives the next row of any source: the newest of its posting (fresh), or an older one that the newest hides, without its value.
+func (m *idxMerge) pop() (e idxEdit, rank int, fresh, ok bool) {
+	if m.err != nil || len(m.src) == 0 {
+		return e, 0, false, false
+	}
+	x := m.src[0]
+	m.src = m.src[:copy(m.src, m.src[1:])]
+	e.key, rank = x.key, x.rank
+	if fresh = !m.any || e.key != m.over; fresh {
+		if e.val = x.raw; !x.mem {
+			if e.val, m.err = m.s.idxRowValue(x.raw); m.err != nil {
+				return e, 0, false, false
+			}
+		}
+		m.over, m.any = e.key, true
+	}
+	m.advance(x)
+	return e, rank, fresh, m.err == nil
+}
+
+// next gives the newest edit of the next posting.
+func (m *idxMerge) next() (e idxEdit, ok bool) {
+	for {
+		e, _, fresh, ok := m.pop()
+		if !ok || fresh {
+			return e, ok
+		}
+	}
+}
+
+// live is next without the postings that went.
+func (m *idxMerge) live() (e idxEdit, ok bool) {
+	for {
+		if e, ok = m.next(); !ok || !e.gone() {
+			return e, ok
+		}
+	}
+}
+
+func (s *Store) idxRowValue(raw []byte) ([]byte, error) {
+	v, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	b, err := s.recValue(&v)
+	if err == nil && len(b) == 0 {
+		err = fmt.Errorf("%w: an empty posting row", errIndexCorrupt)
+	}
+	return b, err
+}
+
+// region is a source over the rows of the index whose keys begin with prefix.
+func (ix *IndexReader) region(prefix, lo, hi string, down bool, rank int) *idxSource {
+	s := ix.rd.s
+	end := prefix + hi
+	if hi == "" {
+		end, _ = recPrefixEnd(prefix)
+	}
+	x := &idxSource{rank: rank}
+	if down {
+		d := s.idxDownFrom(ix.rd.root.tree, end)
+		x.step = func() (string, []byte, bool, error) {
+			k, raw, ok := d.next()
+			if !ok || k < prefix+lo {
+				return "", nil, false, d.err
+			}
+			return k[len(prefix):], raw, true, nil
+		}
+		return x
+	}
+	it := ix.rd.view.iter(prefix + lo)
+	x.step = func() (string, []byte, bool, error) {
+		if !it.next() || it.key >= end {
+			return "", nil, false, it.err()
+		}
+		return it.key[len(prefix):], it.val, true, nil
+	}
+	return x
+}
+
+func idxMem(edits []idxEdit, lo, hi string, down bool, rank int) *idxSource {
+	i, _ := slices.BinarySearchFunc(edits, idxEdit{key: lo}, idxCmp)
+	j := len(edits)
+	if hi != "" {
+		j, _ = slices.BinarySearchFunc(edits, idxEdit{key: hi}, idxCmp)
+	}
+	edits = edits[i:max(i, j)]
+	return &idxSource{rank: rank, mem: true, step: func() (string, []byte, bool, error) {
+		if len(edits) == 0 {
+			return "", nil, false, nil
+		}
+		e := edits[0]
+		if down {
+			e, edits = edits[len(edits)-1], edits[:len(edits)-1]
+		} else {
+			edits = edits[1:]
+		}
+		return e.key, e.val, true, nil
+	}}
+}
+
+// merge is the view of the index with pending edits over it.
+func (ix *IndexReader) merge(pend []idxEdit, lo, hi string, down bool) *idxMerge {
+	n := len(ix.st.Runs)
+	m := ix.mergeRuns(pend, n, lo, hi, down)
+	if hi == "" || lo < hi {
+		m.advance(ix.region(idxBase, lo, hi, down, n+1))
+		m.advance(idxMem(ix.long, lo, hi, down, n+2))
+	}
+	return m
+}
+
+// mergeRuns is merge of pend and the newest n runs only. Ranks: 0 pend, 1 the newest run and so on.
+func (ix *IndexReader) mergeRuns(pend []idxEdit, n int, lo, hi string, down bool) *idxMerge {
+	m := &idxMerge{s: ix.rd.s, down: down}
+	if hi != "" && lo >= hi {
+		return m
+	}
+	m.advance(idxMem(pend, lo, hi, down, 0))
+	for i := range n {
+		m.advance(ix.region(idxRunKey(ix.st.Runs[len(ix.st.Runs)-1-i].N), lo, hi, down, 1+i))
+	}
+	return m
+}
+
+// ---- differences, streamed ----------------------------------------------------
+
+// idxDiff yields the rows that two maps hold differently in key order, without reading a subtree that both name where their
+// walks meet, in the memory of one path of nodes each. (recDiffTrees keeps all differing rows; it is for small ones.)
+type idxDiff struct {
+	s    *Store
+	a, b []ftFrame // the next entry of each; at the end: empty
+	read int       // nodes
+	skip int       // subtrees
+	err  error
+}
+
+// idxDiffFrom begins at a key ("": at the start).
+func (s *Store) idxDiffFrom(a, b volRef, from string) *idxDiff {
+	d := &idxDiff{s: s}
+	if a == b {
+		return d
+	}
+	open := func(ref volRef) (st []ftFrame) {
+		for ref.n > 0 {
+			n := d.node(ref)
+			if n == nil {
+				return nil
+			}
+			i := 0
+			if from != "" && n.kids != nil {
+				i = n.at(from)
+			} else if from != "" {
+				i, _ = slices.BinarySearch(n.keys, from)
+			}
+			st = append(st, ftFrame{n, i})
+			if n.kids == nil || from == "" {
+				break
+			}
+			ref = n.kids[i]
+		}
+		return idxSettle(st)
+	}
+	d.a, d.b = open(a), open(b)
+	return d
+}
+
+func (d *idxDiff) node(ref volRef) *ftNode {
+	n, err := d.s.mapNode(recMap, ref)
+	if err != nil {
+		d.err = err
+		return nil
+	}
+	d.read++
+	return n
+}
+
+// idxSettle moves past nodes whose entries are used up.
+func idxSettle(st []ftFrame) []ftFrame {
+	for len(st) > 0 && st[len(st)-1].i >= len(st[len(st)-1].n.keys) {
+		if st = st[:len(st)-1]; len(st) > 0 {
+			st[len(st)-1].i++
+		}
+	}
+	return st
+}
+
+// next gives the next key with its two rows (nil: none).
+func (d *idxDiff) next() (key string, x, y []byte, ok bool) {
+	pass := func(st *[]ftFrame) { (*st)[len(*st)-1].i++; *st = idxSettle(*st) }
+	into := func(st *[]ftFrame) {
+		f := (*st)[len(*st)-1]
+		if n := d.node(f.n.kids[f.i]); n != nil {
+			*st = append(*st, ftFrame{n: n})
+		}
+	}
+	for d.err == nil && (len(d.a) > 0 || len(d.b) > 0) {
+		var fa, fb ftFrame
+		c := 0 // which of the two comes first
+		if len(d.a) > 0 {
+			fa = d.a[len(d.a)-1]
+		} else {
+			c = 1
+		}
+		if len(d.b) > 0 {
+			fb = d.b[len(d.b)-1]
+		} else {
+			c = -1
+		}
+		if c == 0 {
+			c = strings.Compare(fa.n.keys[fa.i], fb.n.keys[fb.i])
+		}
+		switch {
+		case c < 0 && fa.n.kids != nil:
+			into(&d.a)
+		case c > 0 && fb.n.kids != nil:
+			into(&d.b)
+		case c < 0:
+			pass(&d.a)
+			return fa.n.keys[fa.i], fa.n.vals[fa.i], nil, true
+		case c > 0:
+			pass(&d.b)
+			return fb.n.keys[fb.i], nil, fb.n.vals[fb.i], true
+		case fa.n.kids == nil && fb.n.kids == nil:
+			pass(&d.a)
+			pass(&d.b)
+			if !bytes.Equal(fa.n.vals[fa.i], fb.n.vals[fb.i]) {
+				return fa.n.keys[fa.i], fa.n.vals[fa.i], fb.n.vals[fb.i], true
+			}
+		case fa.n.level > fb.n.level:
+			into(&d.a)
+		case fb.n.level > fa.n.level:
+			into(&d.b)
+		case fa.n.kids[fa.i] == fb.n.kids[fb.i]:
+			d.skip++
+			pass(&d.a)
+			pass(&d.b)
+		default:
+			into(&d.a)
+			if d.err == nil {
+				into(&d.b)
+			}
+		}
+	}
+	return "", nil, nil, false
+}
+
+// ---- making and maintaining ---------------------------------------------------
+
+// IndexRefreshOptions says what a refresh is to do.
+type IndexRefreshOptions struct {
+	Gen     uint64 // the source generation (0: the head)
+	Rebuild bool   // from the records alone, whatever the index holds
+	Steps   int    // stop after so many generations of the index (0: when done), with errIndexPaused when there is more to do
+}
+
+// IndexResult says what making or refreshing an index did.
+type IndexResult struct {
+	ID        string       `json:"id"`
+	Root      *RecordsRoot `json:"root"`
+	State     IndexState   `json:"state"`
+	How       string       `json:"how"`     // current, resumed, built, refreshed or rebuilt
+	Changes   int64        `json:"changes"` // source records that differed
+	Edits     int64        `json:"edits"`   // of postings
+	Steps     int          `json:"steps"`   // generations written
+	Folded    int64        `json:"folded"`  // edits that went from runs into the base
+	NodesRead int          `json:"source_nodes_read"`
+	Shared    int          `json:"source_subtrees_shared"`
+	NodesNew  int64        `json:"nodes_new"`
+	NodeBytes int64        `json:"node_bytes"`
+}
+
+// IndexCreate makes an index of generation gen (0: the head) of the definition's source, as a new collection.
+func (s *Store) IndexCreate(def IndexDef, o IndexRefreshOptions) (*IndexResult, error) {
+	return s.indexCreateAs(newUUIDv7(), def, o)
+}
+
+func (s *Store) indexCreateAs(id string, def IndexDef, o IndexRefreshOptions) (*IndexResult, error) {
+	if err := s.idxTypedDef(&def, o.Gen); err != nil { // of a typed collection: fields by name (section 16zz9)
+		return nil, err
+	}
+	p, err := def.plan()
+	if err != nil {
+		return nil, err
+	}
+	src, err := s.RecordsOpen(def.Source, o.Gen) // and it stays while the index is made
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	if _, _, is := idxNoteParse(src.root.Note); is {
+		return nil, fmt.Errorf("%w: the source is an index", errIndex)
+	}
+	if err := s.ownDerived("records", def.Source, "records", id); err != nil { // an owner's index is the owner's
+		return nil, err
+	}
+	if _, err := s.recordsCreateAs(id, ""); err != nil {
+		return nil, err
+	}
+	st := IndexState{IndexBinding: p.binding(src.root)}
+	d, _ := json.Marshal(p.def)
+	b := &RecordBatch{Ops: []RecordOp{{Op: "put", Key: idxKeyDef, Value: d}, idxStateOp(&st)}, Note: idxNoteOf(p.hash, &st), index: true}
+	if _, err := s.RecordsCommit(id, b); err != nil {
+		return nil, err
+	}
+	o.Gen = src.root.Gen
+	res, err := s.IndexRefresh(id, o)
+	if err != nil && !errors.Is(err, errIndexPaused) {
+		if derr := s.RecordsDelete(id); derr != nil {
+			err = errors.Join(err, derr)
+		}
+	} else if err == nil {
+		err = s.idxTidy(id, 1) // the empty generation too
+	}
+	return res, err
+}
+
+func idxStateOp(st *IndexState) RecordOp {
+	b, _ := json.Marshal(st)
+	return RecordOp{Op: "put", Key: idxKeyState, Value: b}
+}
+
+// IndexRefresh brings an index to a generation of its source.
+func (s *Store) IndexRefresh(id string, o IndexRefreshOptions) (res *IndexResult, err error) {
+	ix, err := s.IndexOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { ix.Close() }()
+	src, err := s.RecordsOpen(ix.def.Source, o.Gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	res = &IndexResult{ID: id, Root: ix.rd.root, How: "current"}
+	if o.Gen != 0 && !o.Rebuild && ix.Answers(src.root) != "generation" { // an older generation of the index may be the one: another writer went on
+		if other, err := s.IndexFor(id, src.root); err == nil {
+			if other.Answers(src.root) == "generation" {
+				res.Root, res.State = other.rd.root, other.State()
+				return res, other.Close()
+			}
+			other.Close()
+		}
+	}
+	first := ix.rd.root.Gen
+	defer func() {
+		if err == nil || errors.Is(err, errIndexPaused) {
+			res.Root, res.State = ix.rd.root, ix.State()
+			if err == nil {
+				err = s.idxTidy(id, first)
+			}
+		}
+	}()
+	// step publishes one generation and reopens the index there.
+	step := func(b *RecordBatch) error {
+		r, err := s.RecordsCommit(id, b)
+		if err != nil {
+			return err
+		}
+		res.Steps++
+		res.NodesNew, res.NodeBytes = res.NodesNew+r.NodesNew+r.ChunksNew, res.NodeBytes+r.NodeBytes+r.ChunkBytes
+		next, err := s.IndexOpen(id, r.Root.Gen)
+		if err != nil {
+			return err
+		}
+		ix.Close()
+		ix = next
+		fireTestHook(hookIndexStep)
+		if o.Steps > 0 && res.Steps >= o.Steps {
+			return errIndexPaused
+		}
+		return nil
+	}
+	pass := func(to *RecordsReader, how string, over *RecordsRoot) error {
+		res.How = how
+		more := true
+		for more {
+			var b *RecordBatch
+			var err error
+			if b, more, err = s.idxStep(ix, to, over, res); err != nil {
+				return err
+			}
+			b.over, over = over, nil
+			if err = step(b); err != nil && (more || !errors.Is(err, errIndexPaused)) {
+				return err
+			}
+		}
+		return nil
+	}
+	rebuild := func(how string) error { return pass(src, how, &RecordsRoot{}) }
+	if !ix.st.Complete && !o.Rebuild { // go on with what was interrupted, if the two generations are still there
+		if to := ix.bound(&ix.st.IndexBinding); to != nil {
+			var base *RecordsReader
+			if ix.st.From != nil {
+				base = ix.bound(ix.st.From)
+			}
+			if ix.st.From == nil || base != nil {
+				err = pass(to, "resumed", nil)
+			}
+			to.Close()
+			if base != nil {
+				base.Close()
+			}
+			if err != nil {
+				return res, err
+			}
+		}
+	}
+	switch b := ix.binding(src.root); {
+	case o.Rebuild || !ix.st.Complete:
+		how := "rebuilt"
+		if ix.st.From == nil && !ix.st.Complete {
+			how = "built"
+		}
+		err = rebuild(how)
+	case b == ix.st.IndexBinding:
+	case b.Contents == ix.st.Contents && b.Records == ix.st.Records: // the same records: only the binding moves
+		st := ix.st.clone()
+		st.IndexBinding = b
+		res.How = "refreshed"
+		err = step(&RecordBatch{Ops: []RecordOp{idxStateOp(&st)}, Note: idxNoteOf(ix.hash, &st), Expect: ix.rd.root.Gen, index: true})
+	default:
+		from := ix.bound(&ix.st.IndexBinding)
+		if from == nil { // what the postings were made from is gone, so what went cannot be known
+			err = rebuild("rebuilt")
+			break
+		}
+		if err = pass(src, "refreshed", nil); err == errIdxDense {
+			err = rebuild("rebuilt")
+		}
+		from.Close()
+	}
+	if err != nil {
+		return res, err
+	}
+	for fold := ix.foldable(ix.st.runRows()); fold && len(ix.st.Runs) > 0; { // more than one step could take
+		b, n, err := ix.fold(nil, &ix.st)
+		if err != nil {
+			return res, err
+		}
+		res.Folded += n
+		if err := step(b); err != nil && (len(ix.st.Runs) > 0 || !errors.Is(err, errIndexPaused)) {
+			return res, err
+		}
+	}
+	return res, nil
+}
+
+// idxFollow is the batch that takes an index, head being its newest generation, to a generation of its source that may not have its
+// name yet: what a transaction over both roots (section 16zx) commits beside the source's own change, so that there is never a
+// source generation without its index. It fails when the index is not at a generation that is still there, when Unique or a type
+// is broken, and when the change is more than one generation of the index takes (idxStepRows): then the index follows by IndexRefresh.
+func (s *Store) idxFollow(head, to *RecordsReader) (*RecordBatch, error) {
+	ix, err := idxRead(head)
+	if err != nil {
+		return nil, err
+	}
+	if to.root.ID != ix.def.Source {
+		return nil, fmt.Errorf("%w: the index is of %s", errIndex, ix.def.Source)
+	}
+	from := ix.bound(&ix.st.IndexBinding)
+	if !ix.st.Complete || from == nil {
+		return nil, errIndexStale
+	}
+	defer from.Close()
+	b, more, err := s.idxStep(ix, to, nil, &IndexResult{})
+	if err == nil && more {
+		err = fmt.Errorf("%w: more than %d changes of postings at once", errIndex, idxStepRows)
+	}
+	return b, err
+}
+
+var errIdxDense = errors.New("index: the difference is as large as the source")
+
+// idxBound opens the generation that a binding names, nil when it is gone or another one.
+func (ix *IndexReader) bound(b *IndexBinding) *RecordsReader {
+	rd, err := ix.rd.s.RecordsOpen(b.Source, b.Gen)
+	if err != nil {
+		return nil
+	}
+	if ix.binding(rd.root) != *b {
+		rd.Close()
+		return nil
+	}
+	return rd
+}
+
+// idxStep makes the next generation on the way to a source generation: what differs, as edits, from where the state stands.
+func (s *Store) idxStep(ix *IndexReader, to *RecordsReader, over *RecordsRoot, res *IndexResult) (b *RecordBatch, more bool, err error) {
+	defer s.beginRead()()
+	st := ix.st.clone()
+	if over != nil { // from nothing, as if the index had been made now
+		st = IndexState{}
+		ix = &IndexReader{idxPlan: ix.idxPlan, rd: &RecordsReader{s: s, root: &RecordsRoot{Gen: ix.rd.root.Gen}, view: ftView{s: s, kind: recMap}}}
+	} else if st.Complete {
+		base := st.IndexBinding
+		st.From, st.Covered = &base, nil
+	}
+	st.IndexBinding, st.Complete = ix.binding(to.root), false
+	old := &RecordsReader{s: s, root: &RecordsRoot{}}
+	if st.From != nil {
+		if old, err = s.RecordsOpen(st.From.Source, st.From.Gen); err != nil {
+			return nil, false, err
+		}
+		defer old.Close()
+	}
+	first := st.Covered == nil
+	from := ix.part
+	if !first {
+		from += string(st.Covered) + "\x00"
+	}
+	d := s.idxDiffFrom(old.root.tree, to.root.tree, from)
+	var pend []idxEdit
+	var size int64
+	dense := int64(math.MaxInt64)
+	if st.From != nil && res.How == "refreshed" {
+		dense = max(int64(idxRebuild*float64(st.Records)), 64)
+	}
+	last := ""
+	for {
+		key, x, y, ok := d.next()
+		if ok {
+			key, ok = strings.CutPrefix(key, ix.part)
+		}
+		if !ok {
+			break
+		}
+		res.Changes++
+		at := len(pend)
+		if pend, err = ix.edits(pend, key, old, x, to, y); err != nil {
+			return nil, false, err
+		}
+		for _, e := range pend[at:] {
+			size += int64(len(e.key) + len(e.val) + 40)
+		}
+		if last = key; res.Edits+int64(len(pend)) >= dense {
+			return nil, false, errIdxDense
+		}
+		if len(pend) >= idxStepRows || size >= idxStepBytes {
+			more = true
+			break
+		}
+	}
+	res.NodesRead += d.read
+	res.Shared += d.skip
+	if d.err != nil {
+		return nil, false, d.err
+	}
+	res.Edits += int64(len(pend))
+	slices.SortFunc(pend, idxCmp)
+	b, err = ix.batch(pend, &st, more, last, first, res)
+	if over != nil && err == nil {
+		def, _ := json.Marshal(ix.def)
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: idxKeyDef, Value: def})
+	}
+	return b, more, err
+}
+
+// change appends what one changed record does to the postings: it had the value old in from, unless
+// that is nil, and has new in to, unless that is nil.
+func (p *idxPlan) change(pend []idxEdit, key string, from *RecordsReader, old []byte, to *RecordsReader, new []byte) ([]idxEdit, error) {
+	var was, is idxEdit
+	var err error
+	had, has := from != nil, to != nil
+	if had {
+		if was, err = p.posting(from, key, old); err != nil {
+			return pend, err
+		}
+	}
+	if has {
+		if is, err = p.posting(to, key, new); err != nil {
+			return pend, err
+		}
+	}
+	if had && (!has || was.key != is.key) {
+		pend = append(pend, idxEdit{was.key, idxGone})
+	}
+	if has && !(had && was.key == is.key && bytes.Equal(was.val, is.val)) {
+		pend = append(pend, is)
+	}
+	return pend, nil
+}
+
+// edits is change for the record's row x in from and y in to (nil: none).
+func (ix *IndexReader) edits(pend []idxEdit, key string, from *RecordsReader, x []byte, to *RecordsReader, y []byte) ([]idxEdit, error) {
+	var vals [2][]byte
+	for i, raw := range [][]byte{x, y} {
+		if raw == nil {
+			if i == 0 {
+				from = nil
+			} else {
+				to = nil
+			}
+		} else if ix.val {
+			v, err := recDecode(raw)
+			if err == nil {
+				vals[i], err = ix.rd.s.recValue(&v)
+			}
+			if err != nil {
+				return pend, err
+			}
+		}
+	}
+	return ix.change(pend, key, from, vals[0], to, vals[1])
+}
+
+// baseBytes is about what the base takes: everything that is not in runs.
+func (ix *IndexReader) baseBytes() int64 {
+	r := ix.rd.root
+	if r.Records == 0 {
+		return 0
+	}
+	return (r.KeyBytes + r.ValueBytes) * max(0, r.Records-ix.st.runRows()) / r.Records
+}
+
+// foldable: rows edits all over the base cost at most idxFoldBytes each.
+func (ix *IndexReader) foldable(rows int64) bool { return ix.baseBytes() <= rows*idxFoldBytes }
+
+// batch is the generation of the index that takes sorted edits in, as one batch on its head. st is the state it will have but for
+// runs and long postings; with more it is partial, covered up to the source key last. DF246's transactions can commit the
+// batch together with the source's own: to do so st needs the new source root, sealed, and nothing else of it.
+func (ix *IndexReader) batch(pend []idxEdit, st *IndexState, more bool, last string, first bool, res *IndexResult) (*RecordBatch, error) {
+	var ops []RecordOp
+	short := make([]idxEdit, 0, len(pend))
+	for _, e := range pend {
+		if idxFits(e.key) {
+			short = append(short, e)
+			continue
+		}
+		k := idxLongKey(e.key)
+		at, had := slices.BinarySearchFunc(ix.long, e, idxCmp)
+		if had {
+			st.Long, st.LongBytes = st.Long-1, st.LongBytes-int64(len(ix.long[at].key)+len(ix.long[at].val))
+		}
+		if e.gone() {
+			ops = append(ops, RecordOp{Op: "delete", Key: k})
+			continue
+		}
+		st.Long, st.LongBytes = st.Long+1, st.LongBytes+int64(len(e.key)+len(e.val))
+		ops = append(ops, RecordOp{Op: "put", Key: k, Value: append(append(binary.AppendUvarint(nil, uint64(len(e.key))), e.key...), e.val...)})
+	}
+	if st.Long > idxLongMax || st.LongBytes > idxLongBytes {
+		return nil, fmt.Errorf("%w: more than %d records (or %d bytes) have values and keys of together more than %d bytes: index a shorter field",
+			errIndex, idxLongMax, idxLongBytes, recMaxKey)
+	}
+	if more {
+		st.Covered = []byte(last)
+		ops = ix.addRun(short, ops, st)
+	} else {
+		if ix.def.Unique {
+			if err := ix.unique(pend, first && st.From != nil); err != nil {
+				return nil, err
+			}
+		}
+		st.Complete, st.From, st.Covered = true, nil, nil
+		rows, take := int64(len(short)), 0
+		all := rows + st.runRows()
+		cheap := all <= int64(idxStepRows) && ix.foldable(all)
+		if !cheap { // the runs that the new one takes in, newest first
+			for i := len(st.Runs) - 1; i >= 0 && st.Runs[i].Rows <= idxTier*rows && rows+st.Runs[i].Rows <= int64(idxStepRows); i-- {
+				rows += st.Runs[i].Rows
+				take++
+			}
+		}
+		merged := short
+		if !cheap && take > 0 {
+			m := ix.mergeRuns(short, take, "", "", false)
+			merged = make([]idxEdit, 0, rows)
+			for e, ok := m.next(); ok; e, ok = m.next() {
+				merged = append(merged, e)
+			}
+			if m.err != nil {
+				return nil, m.err
+			}
+		}
+		if !cheap && take == len(st.Runs) && len(merged) <= 4096 { // edits that fall together are cheap too
+			keys := make([]string, len(merged))
+			for i, e := range merged {
+				keys[i] = idxBase + e.key
+			}
+			limit := int64(len(merged)) * idxFoldBytes
+			n, err := ix.rd.view.ftTouched(keys, 0, limit)
+			if err != nil {
+				return nil, err
+			}
+			cheap = n <= limit
+		}
+		if cheap {
+			b, n, err := ix.fold(short, st)
+			if err != nil {
+				return nil, err
+			}
+			res.Folded += n
+			b.Ops = append(b.Ops, ops...)
+			return b, nil
+		}
+		if len(merged) > 0 {
+			keep := len(st.Runs) - take
+			drop, err := ix.dropRuns(st.Runs[keep:])
+			if err != nil {
+				return nil, err
+			}
+			st.Runs = st.Runs[:keep]
+			ops = ix.addRun(merged, append(ops, drop...), st)
+		}
+	}
+	ops = append(ops, idxStateOp(st))
+	return &RecordBatch{Ops: ops, Note: idxNoteOf(ix.hash, st), Expect: ix.rd.root.Gen, index: true}, nil
+}
+
+// addRun writes edits as a new run.
+func (ix *IndexReader) addRun(edits []idxEdit, ops []RecordOp, st *IndexState) []RecordOp {
+	if len(edits) == 0 {
+		return ops
+	}
+	p := idxRunKey(st.Next)
+	for _, e := range edits {
+		ops = append(ops, RecordOp{Op: "put", Key: p + e.key, Value: e.val})
+	}
+	st.Runs = append(st.Runs, IndexRun{st.Next, int64(len(edits))})
+	st.Next++
+	return ops
+}
+
+// dropRuns deletes the rows of runs.
+func (ix *IndexReader) dropRuns(runs []IndexRun) (ops []RecordOp, err error) {
+	for _, r := range runs {
+		p := idxRunKey(r.N)
+		x := ix.region(p, "", "", false, 0)
+		for {
+			k, _, ok, err := x.step()
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				break
+			}
+			ops = append(ops, RecordOp{Op: "delete", Key: p + k})
+		}
+	}
+	return ops, nil
+}
+
+// fold is a batch that puts pending edits and the least idxStepRows or so postings of the runs into the base. The index says the same
+// before and after; the runs that are used up go from the state.
+func (ix *IndexReader) fold(pend []idxEdit, was *IndexState) (*RecordBatch, int64, error) {
+	defer ix.rd.s.beginRead()()
+	st := was.clone()
+	var ops []RecordOp
+	left := map[uint32]int64{}
+	n := len(ix.st.Runs)
+	for _, r := range st.Runs {
+		left[r.N] = r.Rows
+	}
+	m := ix.mergeRuns(pend, n, "", "", false)
+	took, folded := 0, int64(0)
+	for pend != nil || took < idxStepRows || len(m.src) > 0 && m.src[0].key == m.over { // never between the edits of one posting
+		e, rank, fresh, ok := m.pop()
+		if !ok {
+			break
+		}
+		if rank > 0 {
+			run := ix.st.Runs[n-rank].N
+			ops = append(ops, RecordOp{Op: "delete", Key: idxRunKey(run) + e.key})
+			left[run]--
+			took++
+		}
+		switch {
+		case !fresh:
+		case e.gone():
+			folded++
+			ops = append(ops, RecordOp{Op: "delete", Key: idxBase + e.key})
+		default:
+			folded++
+			ops = append(ops, RecordOp{Op: "put", Key: idxBase + e.key, Value: e.val})
+		}
+	}
+	if m.err != nil {
+		return nil, 0, m.err
+	}
+	runs := st.Runs[:0]
+	for _, r := range st.Runs {
+		if r.Rows = left[r.N]; r.Rows < 0 {
+			return nil, 0, fmt.Errorf("%w: run %d has more rows than its state says", errIndexCorrupt, r.N)
+		}
+		if r.Rows > 0 {
+			runs = append(runs, r)
+		}
+	}
+	if st.Runs = runs; len(runs) == 0 {
+		st.Runs = nil
+	}
+	ops = append(ops, idxStateOp(&st))
+	return &RecordBatch{Ops: ops, Note: idxNoteOf(ix.hash, &st), Expect: ix.rd.root.Gen, index: true}, folded, nil
+}
+
+// unique checks that no two postings, pend over the index, have the same tuple without missing or null values: only those of pend when
+// the index was right before it (some), else all.
+func (ix *IndexReader) unique(pend []idxEdit, some bool) error {
+	dup := func(a, b string, at int) error {
+		vs := make([]IndexValue, len(ix.desc))
+		ix.split(a, vs)
+		t, _ := json.Marshal(ix.tuple(vs))
+		return fmt.Errorf("%w: %.200s: records %q and %q", errIndexUnique, t, a[at+1:], b[at+1:])
+	}
+	if some {
+		for _, e := range pend {
+			if e.gone() {
+				continue
+			}
+			at, whole, err := ix.split(e.key, nil)
+			if err != nil {
+				return err
+			}
+			if !whole {
+				continue
+			}
+			if other, err := ix.holder(pend, e.key[:at], e.key); err != nil {
+				return err
+			} else if other != "" {
+				return dup(e.key, other, at)
+			}
+		}
+		return nil
+	}
+	m := ix.merge(pend, "", "", false)
+	prev, prevAt := "", 0
+	for e, ok := m.live(); ok; e, ok = m.live() {
+		at, whole, err := ix.split(e.key, nil)
+		if err != nil {
+			return err
+		}
+		if !whole {
+			prev = ""
+			continue
+		}
+		if prev != "" && prevAt == at && prev[:at] == e.key[:at] {
+			return dup(prev, e.key, at)
+		}
+		prev, prevAt = e.key, at
+	}
+	return m.err
+}
+
+// holder is a posting of this tuple other than but, "" for none.
+func (ix *IndexReader) holder(pend []idxEdit, tuple, but string) (string, error) {
+	m := ix.merge(pend, tuple+"\x01", tuple+"\xff", false)
+	for e, ok := m.live(); ok; e, ok = m.live() {
+		if e.key != but {
+			return e.key, nil
+		}
+	}
+	return "", m.err
+}
+
+// idxTidy deletes the generations of an index since first that nothing wants: partial ones, and those whose source contents a later
+// one answers for. Readers and captures keep theirs.
+func (s *Store) idxTidy(id string, first uint64) error {
+	defer s.recLock(id)()
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	var drop []uint64
+	for i := len(gens) - 1; i >= 0 && gens[i] >= first; i-- {
+		r, err := s.RecordsRootAt(id, gens[i])
+		if err != nil {
+			return err
+		}
+		b, ready, ok := idxNoteParse(r.Note)
+		if i < len(gens)-1 && (!ok || !ready || seen[b.Contents]) {
+			drop = append(drop, gens[i])
+		}
+		seen[b.Contents] = seen[b.Contents] || ok && ready
+	}
+	slices.Reverse(drop)
+	_, err = s.retainRoots(recordKind, id, drop)
+	return err
+}
+
+// IndexPrune deletes the generations of an index that answer for no generation its source still has, never the head; n is how many.
+func (s *Store) IndexPrune(id string) (n int, err error) {
+	ix, err := s.IndexOpen(id, 0)
+	if err != nil {
+		return 0, err
+	}
+	src := ix.def.Source
+	ix.Close()
+	have := map[string]bool{}
+	gens, err := s.RecordsGenerations(src)
+	if err != nil && !errors.Is(err, errNoSuchRecords) {
+		return 0, err
+	}
+	for _, g := range gens {
+		r, err := s.RecordsRootAt(src, g)
+		if err != nil {
+			return 0, err
+		}
+		have[hex.EncodeToString(r.tree.sum[:])] = true
+	}
+	defer s.recLock(id)()
+	if gens, err = s.RecordsGenerations(id); err != nil {
+		return 0, err
+	}
+	var drop []uint64
+	for _, g := range gens[:len(gens)-1] {
+		r, err := s.RecordsRootAt(id, g)
+		if err != nil {
+			return 0, err
+		}
+		if b, ready, ok := idxNoteParse(r.Note); !ok || !ready || !have[b.Contents] {
+			drop = append(drop, g)
+		}
+	}
+	return s.retainRoots(recordKind, id, drop)
+}
+
+// ---- reading ------------------------------------------------------------------
+
+// IndexBound is an end of a range.
+type IndexBound struct {
+	Value     IndexValue
+	Exclusive bool
+}
+
+// IndexQuery selects records by their tuples: Eq are the values of the leading fields; From and To, or Prefix (text, bytes), bound the
+// field after them, in the order of its values whatever its direction. A range with To and without From begins at the values: a
+// missing or null field is in it only when From says so. Without a range every record with the leading values is selected.
+type IndexQuery struct {
+	Eq       []IndexValue
+	From, To *IndexBound
+	Prefix   *string
+	Reverse  bool   // from the last in the index's order
+	Limit    int    // 0: recScanMax
+	After    string // the token of the page before
+	Values   bool   // with the records
+	Plan     string // "index", "scan", or "" for the cheaper one
+	Fallback bool   // scan when no generation of the index answers for the source generation
+}
+
+// IndexEntry is one selected record.
+type IndexEntry struct {
+	Key     string
+	Tuple   []IndexValue
+	Include []IndexValue
+	Record  *Record // with Values
+
+	plan *idxPlan
+}
+
+func (e IndexEntry) MarshalJSON() ([]byte, error) {
+	v := struct {
+		Key     string            `json:"key,omitempty"`
+		Key64   []byte            `json:"key_base64,omitempty"`
+		Tuple   []json.RawMessage `json:"tuple"`
+		Include []json.RawMessage `json:"include,omitempty"`
+		Record  *Record           `json:"record,omitempty"`
+	}{Tuple: e.plan.tuple(e.Tuple), Include: e.plan.tuple(append(slices.Clone(e.Tuple), e.Include...))[len(e.Tuple):], Record: e.Record}
+	if utf8.ValidString(e.Key) {
+		v.Key = e.Key
+	} else {
+		v.Key64 = []byte(e.Key)
+	}
+	return json.Marshal(v)
+}
+
+// tuple is values of the first fields in JSON.
+func (p *idxPlan) tuple(vs []IndexValue) []json.RawMessage {
+	out := make([]json.RawMessage, len(vs))
+	for i, v := range vs {
+		out[i] = idxToJSON(v, p.types[i])
+	}
+	return out
+}
+
+// IndexAnswer says how a query was answered.
+type IndexAnswer struct {
+	Source   IndexBinding `json:"source"`
+	Plan     string       `json:"plan"` // index or scan
+	Why      string       `json:"why"`
+	IndexGen uint64       `json:"index_generation,omitempty"`
+	Match    string       `json:"match,omitempty"` // generation, or contents: another generation with the same records
+	Estimate int64        `json:"estimate"`        // records in the range, about
+	Rows     int          `json:"rows"`
+	Read     int64        `json:"source_records_read"`
+	Next     string       `json:"next,omitempty"` // the token of the next page
+}
+
+// bounds is the range of postings [lo, hi) that a query selects (hi "": no end).
+func (p *idxPlan) bounds(q *IndexQuery) (lo, hi string, err error) {
+	bad := func(f string, a ...any) (string, string, error) {
+		return "", "", fmt.Errorf("%w: %s", errIndex, fmt.Sprintf(f, a...))
+	}
+	n := len(q.Eq)
+	if n > len(p.desc) {
+		return bad("%d values for %d fields", n, len(p.desc))
+	}
+	var b []byte
+	for i, v := range q.Eq {
+		if !v.is(p.types[i]) {
+			return bad("value %d is not of the field's type %s", i, p.types[i])
+		}
+		b = v.append(b, p.desc[i])
+	}
+	pre := string(b)
+	if n > 0 {
+		lo, hi = pre+"\x01", pre+"\xff"
+	}
+	if q.From == nil && q.To == nil && q.Prefix == nil {
+		return lo, hi, nil
+	}
+	if n == len(p.desc) {
+		return bad("no field is left for a range")
+	}
+	desc, typ := p.desc[n], p.types[n]
+	if q.Prefix != nil {
+		if typ != "text" && typ != "binary" || q.From != nil || q.To != nil {
+			return bad("a prefix is of a text or binary field, and without a range")
+		}
+		b = idxEscape(append(b, idxTypes[typ][0]), *q.Prefix)
+		if desc {
+			idxFlip(b[len(pre):])
+		}
+		hi, _ = recPrefixEnd(string(b))
+		return string(b), hi, nil
+	}
+	first, last := q.From, q.To // in the order of the postings, where a descending field has its greatest values first
+	if desc {
+		first, last = last, first
+	}
+	for _, x := range []*IndexBound{first, last} {
+		if x != nil && !x.Value.is(typ) {
+			return bad("a bound is not of the field's type %s", typ)
+		}
+	}
+	at := func(x *IndexBound, after bool) string { // the place before or after all that have the bound's value
+		return pre + string(append(x.Value.append(nil, desc), map[bool]byte{true: 0xff, false: 1}[after]))
+	}
+	if first != nil {
+		lo = at(first, first.Exclusive)
+	} else if !desc && !last.Value.Absent() {
+		lo = pre + "\x03" // after missing and null
+	}
+	if last != nil {
+		hi = at(last, !last.Exclusive)
+	} else if desc && !first.Value.Absent() {
+		hi = pre + "\xfd" // before null and missing, inverted
+	}
+	return lo, hi, nil
+}
+
+// token is the place after a posting, for this definition, query and source contents alone.
+func (p *idxPlan) tokenHead(q *IndexQuery, contents string) []byte {
+	b, _ := json.Marshal([]any{hex.EncodeToString(p.hash[:]), contents, q.Eq, q.From, q.To, q.Prefix, q.Reverse})
+	h := sha256.Sum256(b)
+	return h[:8]
+}
+
+func (p *idxPlan) after(q *IndexQuery, contents, lo, hi string) (string, error) {
+	if q.After == "" {
+		return "", nil
+	}
+	b, err := base64.RawURLEncoding.DecodeString(q.After)
+	if err != nil || len(b) <= 8 || !bytes.Equal(b[:8], p.tokenHead(q, contents)) {
+		return "", errIndexToken
+	}
+	at := string(b[8:])
+	if at < lo || hi != "" && at >= hi {
+		return "", errIndexToken
+	}
+	return at, nil
+}
+
+// idxRank is about which part of a map's rows are before key.
+func (s *Store) idxRank(ref volRef, key string) (float64, error) {
+	base, width := 0.0, 1.0
+	for ref.n > 0 {
+		n, err := s.mapNode(recMap, ref)
+		if err != nil {
+			return 0, err
+		}
+		width /= float64(len(n.keys))
+		i, ok := slices.BinarySearch(n.keys, key)
+		if n.kids == nil || i == 0 {
+			return base + width*float64(i), nil
+		}
+		if !ok {
+			i--
+		}
+		base += width * float64(i)
+		ref = n.kids[i]
+	}
+	return base, nil
+}
+
+// estimate is about how many postings are in a range, from the nodes on the way to its ends.
+func (ix *IndexReader) estimate(lo, hi string) (int64, error) {
+	s, root := ix.rd.s, ix.rd.root
+	total := 0.0
+	part := func(prefix string) error {
+		end := prefix + hi
+		if hi == "" {
+			end, _ = recPrefixEnd(prefix)
+		}
+		a, err := s.idxRank(root.tree, prefix+lo)
+		if err != nil {
+			return err
+		}
+		b, err := s.idxRank(root.tree, end)
+		total += max(0, b-a) * float64(root.Records)
+		return err
+	}
+	err := part(idxBase)
+	for _, r := range ix.st.Runs {
+		err = cmp.Or(err, part(idxRunKey(r.N)))
+	}
+	return min(int64(total+0.5), ix.st.Records), err
+}
+
+// entry decodes a posting.
+func (p *idxPlan) entry(e idxEdit) (IndexEntry, error) {
+	out := IndexEntry{Tuple: make([]IndexValue, len(p.desc)), plan: p}
+	at, _, err := p.split(e.key, out.Tuple)
+	if err != nil {
+		return out, err
+	}
+	out.Key = e.key[at+1:]
+	rest := string(e.val[1:])
+	for range p.types[len(p.desc):] {
+		v, n := idxTake(rest, false)
+		if n == 0 {
+			return out, fmt.Errorf("%w: included values of record %q", errIndexCorrupt, out.Key)
+		}
+		out.Include, rest = append(out.Include, v), rest[n:]
+	}
+	if rest != "" {
+		return out, fmt.Errorf("%w: included values of record %q", errIndexCorrupt, out.Key)
+	}
+	return out, nil
+}
+
+// IndexSelect answers a query on generation gen (0: the head) of an index's source: fn gets the selected records in the index's
+// order, or from the last with Reverse.
+func (s *Store) IndexSelect(ctx context.Context, id string, gen uint64, q IndexQuery, fn func(IndexEntry) error) (*IndexAnswer, error) {
+	ix, err := s.IndexOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { ix.Close() }()
+	src, err := s.RecordsOpen(ix.def.Source, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	defer s.beginRead()()
+	if q.Limit < 0 || q.Limit > recScanMax || q.Plan != "" && q.Plan != "index" && q.Plan != "scan" {
+		return nil, fmt.Errorf("%w: a page has at most %d records, and the plan is index or scan", errIndex, recScanMax)
+	}
+	limit, records := cmp.Or(q.Limit, recScanMax), ix.count(src.root)
+	ans := &IndexAnswer{Source: ix.binding(src.root), Plan: "index"}
+	lo, hi, err := ix.bounds(&q)
+	if err != nil {
+		return nil, err
+	}
+	after, err := ix.after(&q, ans.Source.Contents, lo, hi)
+	if err != nil {
+		return nil, err
+	}
+	if after != "" {
+		if q.Reverse {
+			hi = after
+		} else {
+			lo = after + "\x00"
+		}
+	}
+	if q.Plan == "scan" {
+		ans.Plan, ans.Why = "scan", "asked for"
+	} else {
+		if ix.Answers(src.root) == "" {
+			other, err := s.IndexFor(id, src.root)
+			switch {
+			case err == nil:
+				ix.Close()
+				ix = other
+			case errors.Is(err, errIndexStale) && q.Fallback && q.Plan == "":
+				ans.Plan, ans.Why = "scan", "no generation of the index answers for this source generation"
+			default:
+				return nil, err
+			}
+		}
+		if ans.Plan == "index" {
+			if ans.Estimate, err = ix.estimate(lo, hi); err != nil {
+				return nil, err
+			}
+			ans.IndexGen, ans.Match, ans.Why = ix.rd.root.Gen, ix.Answers(src.root), "asked for"
+			if q.Plan == "" {
+				need := min(ans.Estimate, int64(limit))
+				if ans.Why = "the postings have all that is asked for"; q.Values {
+					ans.Why = fmt.Sprintf("reads about %d of %d records", need, records)
+					if float64(need) > idxScanShare*float64(records) && need > 64 {
+						ans.Plan, ans.IndexGen, ans.Match = "scan", 0, ""
+					}
+				}
+			}
+		}
+	}
+	var page []idxEdit
+	more := false
+	give := func() error {
+		out := make([]IndexEntry, len(page))
+		for i, e := range page {
+			var err error
+			if out[i], err = ix.entry(e); err != nil {
+				return err
+			}
+		}
+		if q.Values { // in the order of their keys: each node of the source is gone to once
+			order := make([]int, len(page))
+			for i := range order {
+				order[i] = i
+			}
+			slices.SortFunc(order, func(a, b int) int { return strings.Compare(out[a].Key, out[b].Key) })
+			for _, i := range order {
+				v, ok, err := src.row(ix.part + out[i].Key)
+				if err != nil {
+					return err
+				}
+				var b []byte
+				if ok {
+					if b, err = s.recValue(&v); err != nil {
+						return err
+					}
+				}
+				if ans.Plan == "index" {
+					ans.Read++
+					is, err := ix.posting(src, out[i].Key, b)
+					if !ok || err != nil || is.key != page[i].key || !bytes.Equal(is.val, page[i].val) {
+						return fmt.Errorf("%w: record %q is not what its posting says", errIndexCorrupt, out[i].Key)
+					}
+				}
+				if b == nil {
+					b = []byte{}
+				}
+				out[i].Record = &Record{Key: out[i].Key, Value: b, Size: v.length(), SHA256: v.sum()}
+			}
+		}
+		for _, e := range out {
+			if err := cmp.Or(ctx.Err(), fn(e)); err != nil {
+				return err
+			}
+			ans.Rows++
+		}
+		return nil
+	}
+	last := ""
+	if ans.Plan == "index" {
+		m := ix.merge(nil, lo, hi, q.Reverse)
+		for n := 0; ; n++ {
+			e, ok := m.live()
+			if !ok {
+				break
+			}
+			if more = n == limit; more {
+				break
+			}
+			page, last = append(page, e), e.key
+			if len(page) == idxFetch {
+				if err := give(); err != nil {
+					return nil, err
+				}
+				page = page[:0]
+			}
+		}
+		if m.err != nil {
+			return nil, m.err
+		}
+	} else {
+		order := idxCmp
+		if q.Reverse {
+			order = func(x, y idxEdit) int { return idxCmp(y, x) }
+		}
+		keep := func() { // the first limit, and one to know of more
+			if slices.SortFunc(page, order); len(page) > limit+1 {
+				clear(page[limit+1:])
+				page = page[:limit+1]
+			}
+		}
+		it := src.view.iter(ix.part)
+		for it.next() && strings.HasPrefix(it.key, ix.part) {
+			if ans.Read++; ans.Read%1024 == 0 && ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			at := len(page)
+			if page, err = ix.edits(page, it.key[len(ix.part):], nil, nil, src, it.val); err != nil {
+				return nil, err
+			}
+			if k := page[at].key; k < lo || hi != "" && k >= hi {
+				page = page[:at]
+			} else if len(page) >= 2*limit+1024 {
+				keep()
+			}
+		}
+		if err := it.err(); err != nil {
+			return nil, err
+		}
+		if keep(); len(page) > limit {
+			more, page = true, page[:limit]
+		}
+		if len(page) > 0 {
+			last = page[len(page)-1].key
+		}
+	}
+	if err := give(); err != nil {
+		return nil, err
+	}
+	if more {
+		ans.Next = base64.RawURLEncoding.EncodeToString(append(ix.tokenHead(&q, ans.Source.Contents), last...))
+	}
+	return ans, nil
+}
+
+// get is the live posting's value, nil when there is none.
+func (ix *IndexReader) get(posting string) ([]byte, error) {
+	if !idxFits(posting) {
+		if i, ok := slices.BinarySearchFunc(ix.long, idxEdit{key: posting}, idxCmp); ok {
+			return ix.long[i].val, nil
+		}
+		return nil, nil
+	}
+	for i := len(ix.st.Runs); i >= 0; i-- {
+		p := idxBase
+		if i > 0 {
+			p = idxRunKey(ix.st.Runs[i-1].N)
+		}
+		raw, ok, err := ix.rd.view.get(p + posting)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		v, err := ix.rd.s.idxRowValue(raw)
+		if err != nil || v[0] == 0 {
+			return nil, err
+		}
+		return v, nil
+	}
+	return nil, nil
+}
+
+// IndexCheck is what IndexVerify found.
+type IndexCheck struct {
+	Root    *RecordsRoot `json:"root"`
+	State   IndexState   `json:"state"`
+	Records int64        `json:"records"` // of the source, each with its posting
+}
+
+// IndexVerify proves generation gen (0: the head) of an index against the source generation that it names: as many live postings as
+// records, in strict order, every record's posting there with its included values, run lengths as stated, and uniqueness.
+func (s *Store) IndexVerify(ctx context.Context, id string, gen uint64) (*IndexCheck, error) {
+	ix, err := s.IndexOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer ix.Close()
+	if !ix.st.Complete {
+		return nil, fmt.Errorf("%w: generation %d is partial", errIndexStale, ix.rd.root.Gen)
+	}
+	src := ix.bound(&ix.st.IndexBinding)
+	if src == nil {
+		return nil, fmt.Errorf("%w: the source generation %d is gone", errIndexStale, ix.st.Gen)
+	}
+	defer src.Close()
+	defer s.beginRead()()
+	bad := func(f string, a ...any) (*IndexCheck, error) {
+		return nil, fmt.Errorf("%w: %s", errIndexCorrupt, fmt.Sprintf(f, a...))
+	}
+	for _, r := range ix.st.Runs {
+		ops, err := ix.dropRuns([]IndexRun{r})
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(ops)) != r.Rows {
+			return bad("run %d has %d rows, its state says %d", r.N, len(ops), r.Rows)
+		}
+	}
+	n, records := int64(0), ix.count(src.root)
+	m := ix.merge(nil, "", "", false)
+	for e, ok := m.live(); ok; e, ok = m.live() {
+		if _, err := ix.entry(e); err != nil {
+			return nil, err
+		}
+		if n++; n%4096 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+	}
+	if m.err != nil {
+		return nil, m.err
+	}
+	if n != records {
+		return bad("%d postings for %d records", n, records)
+	}
+	it := src.view.iter(ix.part)
+	var page []idxEdit
+	check := func() error {
+		slices.SortFunc(page, idxCmp)
+		for _, e := range page {
+			v, err := ix.get(e.key)
+			if err != nil {
+				return err
+			}
+			if !bytes.Equal(v, e.val) {
+				return fmt.Errorf("%w: the posting %x of a record is not there, or with other included values", errIndexCorrupt, e.key[:min(len(e.key), 64)])
+			}
+		}
+		page = page[:0]
+		return ctx.Err()
+	}
+	for it.next() && strings.HasPrefix(it.key, ix.part) {
+		if page, err = ix.edits(page, it.key[len(ix.part):], nil, nil, src, it.val); err != nil {
+			return nil, err
+		}
+		if len(page) >= idxStepRows {
+			if err := check(); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if err := cmp.Or(it.err(), check()); err != nil {
+		return nil, err
+	}
+	if ix.def.Unique {
+		if err := ix.unique(nil, false); err != nil {
+			return nil, err
+		}
+	}
+	return &IndexCheck{ix.rd.root, ix.State(), n}, nil
+}
+
+// IndexInfo is one index in a list.
+type IndexInfo struct {
+	ID    string       `json:"id"`
+	Root  *RecordsRoot `json:"root"`
+	Def   IndexDef     `json:"definition"`
+	State IndexState   `json:"state"`
+}
+
+// Indexes lists the indexes of a collection ("": of all) by their heads.
+func (s *Store) Indexes(source string) ([]IndexInfo, error) {
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	out := []IndexInfo{}
+	for _, id := range ids {
+		r, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if b, _, ok := idxNoteParse(r.Note); !ok || source != "" && b.Source != source {
+			continue
+		}
+		ix, err := s.IndexOpen(id, r.Gen)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, IndexInfo{id, r, ix.def, ix.State()})
+		ix.Close()
+	}
+	return out, nil
+}
+
+// ---- batches with indexes -----------------------------------------------------
+
+// IndexCommitResult is what IndexCommit did: the batch, and each index after it.
+type IndexCommitResult struct {
+	*RecordBatchResult
+	Indexes []*IndexResult    `json:"indexes"`
+	Behind  map[string]string `json:"behind,omitempty"` // indexes that could not follow, and why; the batch is committed
+}
+
+// IndexCommit commits a batch on a collection if the indexes can take it: every record has the types of their definitions, and no
+// unique tuple would be there twice. The check is made against indexes of the very head that the batch is then conditioned on, so
+// nothing comes between: a batch that wins that race makes this one fail with errRecordsConflict, and it can be sent again.
+// The indexes follow in commits of their own; one that an interruption leaves behind is brought up to date by the next use.
+func (s *Store) IndexCommit(id string, b *RecordBatch, indexes []string) (*IndexCommitResult, error) {
+	if err := b.check(); err != nil {
+		return nil, err
+	}
+	rd, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	if b.Expect != 0 && b.Expect != rd.root.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, rd.root.Gen, b.Expect)
+	}
+	check := func(one string) error {
+		ix, err := s.IndexFor(one, rd.root)
+		if errors.Is(err, errIndexStale) {
+			if _, err = s.IndexRefresh(one, IndexRefreshOptions{Gen: rd.root.Gen}); err == nil {
+				ix, err = s.IndexFor(one, rd.root)
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("index %s: %w", one, err)
+		}
+		defer ix.Close()
+		if ix.def.Source != id {
+			return fmt.Errorf("%w: %s is an index of %s", errIndex, one, ix.def.Source)
+		}
+		var pend []idxEdit
+		for i := range b.Ops {
+			o := &b.Ops[i]
+			key, ok := strings.CutPrefix(o.Key, ix.part)
+			if o.Op == "check" || !ok {
+				continue
+			}
+			old, had, err := rd.Get(o.Key)
+			if err != nil {
+				return err
+			}
+			from, to := rd, rd
+			if !had {
+				from = nil
+			}
+			if o.Op == "delete" {
+				to = nil
+			}
+			if pend, err = ix.change(pend, key, from, old, to, o.Value); err != nil {
+				return fmt.Errorf("index %s: %w", one, err)
+			}
+		}
+		if slices.SortFunc(pend, idxCmp); ix.def.Unique {
+			if err := ix.unique(pend, true); err != nil {
+				return fmt.Errorf("index %s: %w", one, err)
+			}
+		}
+		return nil
+	}
+	for _, one := range indexes {
+		if err := check(one); err != nil {
+			return nil, err
+		}
+	}
+	x := *b
+	x.Expect = rd.root.Gen
+	done, err := s.RecordsCommit(id, &x)
+	if err != nil {
+		return nil, err
+	}
+	res := &IndexCommitResult{RecordBatchResult: done, Indexes: []*IndexResult{}}
+	for _, one := range indexes {
+		r, err := s.IndexRefresh(one, IndexRefreshOptions{Gen: done.Root.Gen})
+		if err != nil {
+			if res.Behind == nil {
+				res.Behind = map[string]string{}
+			}
+			res.Behind[one] = err.Error()
+			continue
+		}
+		res.Indexes = append(res.Indexes, r)
+	}
+	return res, nil
+}
+
+// ---- the API ------------------------------------------------------------------
+
+// idxQueryJSON is a query as clients write it: values as records have them, a missing one as {"missing":true}.
+type idxQueryJSON struct {
+	Eq       []json.RawMessage `json:"eq,omitempty"`
+	GE       json.RawMessage   `json:"ge,omitempty"`
+	GT       json.RawMessage   `json:"gt,omitempty"`
+	LE       json.RawMessage   `json:"le,omitempty"`
+	LT       json.RawMessage   `json:"lt,omitempty"`
+	Prefix   *string           `json:"prefix,omitempty"`
+	Reverse  bool              `json:"reverse,omitempty"`
+	Limit    int               `json:"limit,omitempty"`
+	After    string            `json:"after,omitempty"`
+	Values   bool              `json:"values,omitempty"`
+	Plan     string            `json:"plan,omitempty"`
+	Fallback bool              `json:"fallback,omitempty"`
+}
+
+func (j *idxQueryJSON) query(d *IndexDef) (q IndexQuery, err error) {
+	q = IndexQuery{Prefix: j.Prefix, Reverse: j.Reverse, Limit: j.Limit, After: j.After, Values: j.Values, Plan: j.Plan, Fallback: j.Fallback}
+	value := func(i int, raw json.RawMessage) IndexValue {
+		if i >= len(d.Fields) {
+			err = fmt.Errorf("%w: more values than the index has fields", errIndex)
+			return IndexMissing
+		}
+		raw = bytes.TrimSpace(raw)
+		if raw[0] == '{' && string(idxMember(raw, "missing")) == "true" {
+			return IndexMissing
+		}
+		v, verr := idxJSONValue(raw, d.Fields[i].Type)
+		if verr != nil {
+			err = fmt.Errorf("%w: value of field %d: %v", errIndex, i, verr)
+		}
+		return v
+	}
+	for i, raw := range j.Eq {
+		q.Eq = append(q.Eq, value(i, raw))
+	}
+	for _, x := range []struct {
+		raw json.RawMessage
+		to  **IndexBound
+		ex  bool
+	}{{j.GE, &q.From, false}, {j.GT, &q.From, true}, {j.LE, &q.To, false}, {j.LT, &q.To, true}} {
+		if x.raw == nil {
+			continue
+		}
+		if *x.to != nil {
+			return q, fmt.Errorf("%w: two bounds for one end", errIndex)
+		}
+		*x.to = &IndexBound{value(len(j.Eq), x.raw), x.ex}
+	}
+	return q, err
+}
+
+// IndexPage is a page of a query's answer.
+type IndexPage struct {
+	*IndexAnswer
+	Entries []IndexEntry `json:"entries"`
+}
+
+// idxCommitJSON is a batch with the indexes that are to follow it.
+type idxCommitJSON struct {
+	Indexes []string    `json:"indexes"`
+	Batch   RecordBatch `json:"batch"`
+}
+
+// indexOp carries out the operations of records index ("POST index-create" and the like). o is the owner whose prefix the request is
+// below, or nil: ownRecords checked id, and what an index names besides is checked here, so that no index, an imported one say,
+// reads another owner's records.
+func (s *Store) indexOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
+	q := parseVolQuery(rawQuery, "id", "gen", "rebuild", "steps", "q")
+	id, gen := q.q.Get("id"), uint64(q.num("gen", false))
+	opt := IndexRefreshOptions{Gen: gen, Rebuild: q.flag("rebuild"), Steps: int(q.num("steps", false))}
+	if q.err != nil {
+		return nil, q.err
+	}
+	mine := func(index string) error {
+		if err := s.ownHas(o, "records", index, errNoSuchRecords); err != nil || o == nil {
+			return err
+		}
+		ix, err := s.IndexOpen(index, 0)
+		if err != nil {
+			return err
+		}
+		defer ix.Close()
+		return s.ownHas(o, "records", ix.def.Source, errNoSuchRecords)
+	}
+	paused := func(r *IndexResult, err error) (any, error) {
+		if errors.Is(err, errIndexPaused) { // its state says partial
+			err = nil
+		}
+		return r, err
+	}
+	if op != "GET index-list" && op != "POST index-create" && op != "POST index-commit" {
+		if err := mine(id); err != nil {
+			return nil, err
+		}
+	}
+	switch op {
+	case "GET index-list":
+		all, err := s.Indexes(id)
+		if err != nil {
+			return nil, err
+		}
+		return slices.DeleteFunc(all, func(x IndexInfo) bool { return mine(x.ID) != nil }), nil
+	case "POST index-create":
+		var d IndexDef
+		if err := volJSON(body, &d); err != nil {
+			return nil, err
+		}
+		if d.Source = cmp.Or(d.Source, id); d.Source != id {
+			return nil, fmt.Errorf("%w: the definition is of another source than the request", errIndex)
+		}
+		return paused(s.IndexCreate(d, opt))
+	case "POST index-refresh":
+		return paused(s.IndexRefresh(id, opt))
+	case "POST index-commit":
+		var c idxCommitJSON
+		if err := volJSON(body, &c); err != nil {
+			return nil, err
+		}
+		for _, x := range c.Indexes {
+			if err := mine(x); err != nil {
+				return nil, err
+			}
+		}
+		return s.IndexCommit(id, &c.Batch, c.Indexes)
+	case "POST index-prune":
+		n, err := s.IndexPrune(id)
+		return map[string]int{"deleted": n}, err
+	case "GET index-show", "GET index-query":
+		ix, err := s.IndexOpen(id, map[bool]uint64{true: gen}[op == "GET index-show"])
+		if err != nil {
+			return nil, err
+		}
+		defer ix.Close()
+		if op == "GET index-show" {
+			return IndexInfo{id, ix.rd.root, ix.def, ix.State()}, nil
+		}
+		var j idxQueryJSON
+		if err := volJSON([]byte(cmp.Or(q.q.Get("q"), "{}")), &j); err != nil {
+			return nil, err
+		}
+		x, err := j.query(&ix.def)
+		if err != nil {
+			return nil, err
+		}
+		page := &IndexPage{Entries: []IndexEntry{}}
+		page.IndexAnswer, err = s.IndexSelect(ctx, id, gen, x, func(e IndexEntry) error { page.Entries = append(page.Entries, e); return nil })
+		return page, err
+	case "GET index-verify":
+		return s.IndexVerify(ctx, id, gen)
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+// ---- the command --------------------------------------------------------------
+
+const indexUsage = `usage: zeros3 records index COMMAND [-store DIR | -endpoint URL] ...
+  create SOURCE -field SPEC ... [-include SPEC ...] [-unique] [-gen N] [-steps N]   an index of generation N (0: the head)
+  refresh INDEX [-gen N] [-rebuild] [-steps N]   bring it to a generation of its source, or go on with a build that was stopped
+  list [SOURCE]                     indexes and what they answer for
+  show INDEX [-gen N]               a generation of the index
+  query INDEX [-gen N] [-eq V ...] [-ge V | -gt V] [-le V | -lt V] [-prefix TEXT] [-reverse] [-limit N] [-after TOKEN] [-values]
+        [-plan index|scan] [-fallback]   records of generation N of the source, in the index's order, as JSON lines
+  commit SOURCE FILE -index ID ...  a batch (as records batch) that keeps the indexes' types and unique tuples, and they follow it
+  verify INDEX [-gen N]             prove it against its source, record by record
+  prune INDEX                       delete its generations whose source generations are gone
+SPEC is PATH:TYPE or PATH:TYPE:desc. PATH is a member of records that are JSON objects, a JSON pointer (/a/b), or $key for the
+record's key; TYPE is bool, int, uint, float64, timestamp (RFC 3339), text or binary (base64). V is JSON: 5, "x", null, {"missing":true}.
+-eq may be repeated: values of the leading fields, in order.`
+
+type idxList []string
+
+func (l *idxList) String() string     { return strings.Join(*l, ",") }
+func (l *idxList) Set(s string) error { *l = append(*l, s); return nil }
+
+// idxSpec reads PATH:TYPE[:desc]; a path may have colons.
+func idxSpec(s string) (f IndexField, err error) {
+	s, f.Desc = strings.CutSuffix(s, ":desc")
+	i := strings.LastIndexByte(s, ':')
+	if i < 1 { // of a typed collection, whose schema says the type
+		if f.Path = s; s == "" || i == 0 {
+			err = fmt.Errorf("%w: a field is PATH:TYPE or PATH:TYPE:desc, or of a typed collection NAME or NAME:desc, not %q", errIndex, s)
+		}
+		return f, err
+	}
+	f.Path, f.Type = s[:i], s[i+1:]
+	return f, nil
+}
+
+func runIndex(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, indexUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	need, known := map[string]int{"create": 1, "refresh": 1, "list": 0, "show": 1, "query": 1, "commit": 2, "verify": 1, "prune": 1}[cmd]
+	if !known {
+		fmt.Fprintf(os.Stderr, "zeros3: records index: unknown command %q\n", cmd)
+		usage()
+	}
+	f := flag.NewFlagSet("records index "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), indexUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	var fields, include, eq, indexes idxList
+	f.Var(&fields, "field", "create: an indexed field, PATH:TYPE[:desc]; in order")
+	f.Var(&include, "include", "create: a field whose value the postings carry, PATH:TYPE")
+	f.Var(&eq, "eq", "query: the value of the next leading field, as JSON")
+	f.Var(&indexes, "index", "commit: an index to keep")
+	unique := f.Bool("unique", false, "create: no two records have the same tuple")
+	rebuild := f.Bool("rebuild", false, "refresh: from the records alone")
+	steps := f.Int("steps", 0, "create, refresh: stop after so many generations of the index")
+	ge, gt, le, lt := f.String("ge", "", "query: least value of the field after -eq"), f.String("gt", "", "query: values after this one"),
+		f.String("le", "", "query: greatest value"), f.String("lt", "", "query: values before this one")
+	prefix, after := f.String("prefix", "", "query: text that begins so"), f.String("after", "", "query: the token that the page before ended with")
+	reverse, values := f.Bool("reverse", false, "query: from the last"), f.Bool("values", false, "query: with the records")
+	limit := f.Int("limit", 0, "query: at most so many records")
+	plan, fallback := f.String("plan", "", "query: index or scan (none: the cheaper)"),
+		f.Bool("fallback", false, "query: scan the source when the index does not answer for the generation")
+	expect := f.Uint64("expect", 0, "commit: refuse unless the head is this generation")
+	note := f.String("note", "", "commit: a note kept with the new generation")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) < need || cmd == "create" && len(fields) == 0 {
+		usage()
+	}
+	q := url.Values{}
+	if len(arg) > 0 {
+		q.Set("id", arg[0])
+	}
+	if *gen > 0 {
+		q.Set("gen", strconv.FormatUint(*gen, 10))
+	}
+	if *steps > 0 {
+		q.Set("steps", strconv.Itoa(*steps))
+	}
+	method := "POST"
+	var body []byte
+	var err error
+	switch cmd {
+	case "create":
+		d := IndexDef{Version: idxVersion, Source: arg[0], Unique: *unique}
+		for i, x := range slices.Concat(fields, include) {
+			s, err := idxSpec(x)
+			recordsFail(err)
+			if i < len(fields) {
+				d.Fields = append(d.Fields, s)
+			} else {
+				d.Include = append(d.Include, s)
+			}
+		}
+		body, err = json.Marshal(d) // checked where the source is: a typed one says its fields' types
+	case "refresh":
+		if *rebuild {
+			q.Set("rebuild", "1")
+		}
+	case "commit":
+		c := idxCommitJSON{Indexes: indexes}
+		var b []byte
+		if b, err = recordsReadOps(arg[1], *expect, *note); err == nil {
+			if err = json.Unmarshal(b, &c.Batch); err == nil {
+				body, err = json.Marshal(c)
+			}
+		}
+	case "query":
+		j := idxQueryJSON{Reverse: *reverse, Limit: *limit, After: *after, Values: *values, Plan: *plan, Fallback: *fallback}
+		for _, x := range eq {
+			j.Eq = append(j.Eq, json.RawMessage(x))
+		}
+		for _, x := range []struct {
+			s  string
+			to *json.RawMessage
+		}{{*ge, &j.GE}, {*gt, &j.GT}, {*le, &j.LE}, {*lt, &j.LT}} {
+			if x.s != "" {
+				*x.to = json.RawMessage(x.s)
+			}
+		}
+		if *prefix != "" {
+			j.Prefix = prefix
+		}
+		var b []byte
+		if b, err = json.Marshal(j); err != nil {
+			err = fmt.Errorf("%w: a value is not JSON: %v", errIndex, err)
+		}
+		q.Set("q", string(b))
+		method = "GET"
+	case "list", "show", "verify":
+		method = "GET"
+	}
+	recordsFail(err)
+	call, _, closeStore, err := recordsCaller("index "+cmd, method+" index-"+cmd, q, &body, *dir, online, false)
+	recordsFail(err)
+	data, err := call()
+	if cerr := closeStore(); err == nil {
+		err = cerr
+	}
+	recordsFail(err)
+	if cmd != "query" {
+		var out bytes.Buffer
+		recordsFail(json.Indent(&out, data, "", "  "))
+		fmt.Println(out.String())
+		return
+	}
+	var page struct {
+		Entries []json.RawMessage `json:"entries"`
+	}
+	var rest map[string]json.RawMessage
+	recordsFail(cmp.Or(json.Unmarshal(data, &page), json.Unmarshal(data, &rest)))
+	w := bufio.NewWriter(os.Stdout)
+	for _, e := range page.Entries {
+		w.Write(append(e, '\n'))
+	}
+	recordsFail(w.Flush())
+	delete(rest, "entries")
+	b, _ := json.Marshal(rest)
+	fmt.Fprintln(os.Stderr, string(b)) // how it was answered, and the token of the next page
+}
+
+// =============================================================================
+// 16zz8. Record collections merged by key, and as members of workspaces (`zeros3 records merge`, DF247)
+//
+// Two collections that went on from one generation are brought together record by record: what one side alone changed since that
+// base is taken as it is, what both changed to the same value is no conflict, and what both changed otherwise is one, listed with
+// what the key had at the base and has on both sides. With a conflict nothing is published; the request then says for each such key
+// (or for all) which side counts, or what the record shall be. The result is the next generation of the first collection (ours).
+//
+// Cost. Both comparisons are RecordsDiff's: subtrees that two generations share are not read, and rows move as they are encoded, so
+// no value is read or written again. If only the other side changed, its map is named as it is.
+//
+// Typed collections (section 16zz6). What is merged is a row, with its large values. Rows name the schema that wrote them, so rows of
+// both sides stay as they are if one side alone changed the schema: the result has that one. If both did, nothing says what
+// the collection's schema is, and the merge is refused. An index is not merged: it follows its source.
+//
+// The base. A generation made by a merge names the one it took as its origin, as a fork does; a generation without one of its own
+// keeps its parent's. So a root says what it includes: the generations of its own collection up to itself, those of its
+// origin, and so on. The base is the newest generation that both sides include. Equal IDs are no proof of a common line: two
+// stores' copies of one collection that both went on number one line twice. A generation that this store's line of its collection does
+// not have is such a stranger, and then, or when the sides took each other's states crosswise, or when generations that are gone may
+// have included more, the base is not guessed: the request names it.
+// =============================================================================
+
+var (
+	errRecordsBase     = fmt.Errorf("%w: no base for the merge", errRecordsConflict)
+	errRecordsMerge    = errors.New("records: both sides changed the same records")
+	hookRecordsMerging = "records-merge-planned"
+)
+
+const (
+	recMergeListed  = 1000 // conflicts in one answer, unless asked otherwise
+	recMergeLineage = 1 << 16
+)
+
+// RecordsAt names a generation of a collection.
+type RecordsAt struct {
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation,omitempty"` // 0: the head
+	Commitment string `json:"commitment,omitempty"` // refuse any other
+}
+
+func (a RecordsAt) String() string { return fmt.Sprintf("%s@%d", a.ID, a.Generation) }
+
+// RecordsResolve says what a record that both sides changed shall be. Of a typed collection the key is given by its values and the record
+// is a row: with take "row", all of its fields but the key's.
+type RecordsResolve struct {
+	Key   string
+	Take  string // ours, theirs, delete, or value, of a typed collection row
+	Value []byte // with value
+
+	Tuple json.RawMessage // typed: [..], instead of Key
+	Row   json.RawMessage // with row: a JSON object
+}
+
+type recResolveWire struct {
+	Key   json.RawMessage `json:"key,omitempty"`
+	Key64 []byte          `json:"key_base64,omitempty"`
+	Take  string          `json:"take"`
+	Value *string         `json:"value,omitempty"`
+	Val64 []byte          `json:"value_base64,omitempty"`
+	Row   json.RawMessage `json:"row,omitempty"`
+}
+
+func (r RecordsResolve) MarshalJSON() ([]byte, error) {
+	w := recResolveWire{Take: r.Take, Key: r.Tuple, Row: r.Row}
+	if r.Tuple != nil {
+	} else if utf8.ValidString(r.Key) {
+		w.Key, _ = json.Marshal(r.Key)
+	} else {
+		w.Key64 = []byte(r.Key)
+	}
+	if r.Take == "value" {
+		if v := string(r.Value); utf8.ValidString(v) {
+			w.Value = &v
+		} else {
+			w.Val64 = r.Value
+		}
+	}
+	return json.Marshal(w)
+}
+
+func (r *RecordsResolve) UnmarshalJSON(b []byte) error {
+	var w recResolveWire
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&w); err != nil {
+		return fmt.Errorf("%w: %v", errRecords, err)
+	}
+	if (w.Key != nil) == (w.Key64 != nil) || w.Value != nil && w.Val64 != nil || (w.Value != nil || w.Val64 != nil) != (w.Take == "value") {
+		return fmt.Errorf("%w: a resolution has key or key_base64, and with take \"value\" one of value and value_base64", errRecords)
+	}
+	*r = RecordsResolve{Key: string(w.Key64), Take: w.Take, Value: w.Val64, Row: w.Row}
+	if len(w.Key) > 0 && w.Key[0] == '[' {
+		r.Tuple = w.Key
+	} else if w.Key != nil {
+		if err := json.Unmarshal(w.Key, &r.Key); err != nil {
+			return fmt.Errorf("%w: a key is a string, or of a typed collection a list of values", errRecords)
+		}
+	}
+	if w.Value != nil {
+		r.Value = []byte(*w.Value)
+	}
+	return nil
+}
+
+// RecordsMergeRequest brings generation From into the head of a collection.
+type RecordsMergeRequest struct {
+	Version int              `json:"version,omitempty"`
+	From    RecordsAt        `json:"from"`
+	Expect  uint64           `json:"expect,omitempty"`  // refuse unless the head is this generation
+	Base    *RecordsAt       `json:"base,omitempty"`    // none: the newest generation that both include
+	Prefer  string           `json:"prefer,omitempty"`  // ours or theirs, for every conflict that Resolve does not name
+	Resolve []RecordsResolve `json:"resolve,omitempty"` // each must name a record in conflict
+	Plan    bool             `json:"plan,omitempty"`    // say what it would do
+	Note    string           `json:"note,omitempty"`
+	Limit   int              `json:"limit,omitempty"` // conflicts listed
+}
+
+// RecordConflict is a record that both sides changed since the base, and not to the same. Of a typed collection it has the key's
+// values and the rows, and the record's key is that of the map.
+type RecordConflict struct {
+	Key                string
+	Base, Ours, Theirs *Record // nil: there is none
+
+	Tuple json.RawMessage
+	Rows  [3]json.RawMessage // base, ours, theirs
+}
+
+func (c RecordConflict) MarshalJSON() ([]byte, error) {
+	if c.Tuple != nil {
+		return json.Marshal(struct {
+			Key    json.RawMessage `json:"key"`
+			Base   json.RawMessage `json:"base,omitempty"`
+			Ours   json.RawMessage `json:"ours,omitempty"`
+			Theirs json.RawMessage `json:"theirs,omitempty"`
+		}{c.Tuple, c.Rows[0], c.Rows[1], c.Rows[2]})
+	}
+	v := struct {
+		Key    string  `json:"key,omitempty"`
+		Key64  []byte  `json:"key_base64,omitempty"`
+		Base   *Record `json:"base,omitempty"`
+		Ours   *Record `json:"ours,omitempty"`
+		Theirs *Record `json:"theirs,omitempty"`
+	}{Base: c.Base, Ours: c.Ours, Theirs: c.Theirs}
+	if utf8.ValidString(c.Key) {
+		v.Key = c.Key
+	} else {
+		v.Key64 = []byte(c.Key)
+	}
+	return json.Marshal(v)
+}
+
+func (c *RecordConflict) UnmarshalJSON(b []byte) error {
+	var v struct {
+		Key    json.RawMessage `json:"key"`
+		Key64  []byte          `json:"key_base64"`
+		Base   json.RawMessage `json:"base"`
+		Ours   json.RawMessage `json:"ours"`
+		Theirs json.RawMessage `json:"theirs"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return err
+	}
+	*c = RecordConflict{Key: string(v.Key64)}
+	sides := [3]json.RawMessage{v.Base, v.Ours, v.Theirs}
+	if len(v.Key) > 0 && v.Key[0] == '[' {
+		c.Tuple, c.Rows = v.Key, sides
+		return nil
+	}
+	if v.Key != nil {
+		if err := json.Unmarshal(v.Key, &c.Key); err != nil {
+			return err
+		}
+	}
+	for i, to := range []**Record{&c.Base, &c.Ours, &c.Theirs} {
+		if sides[i] != nil {
+			if err := json.Unmarshal(sides[i], to); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// RecordsMerged says what a merge did, or would do.
+type RecordsMerged struct {
+	Status        string           `json:"status"` // unchanged (ours includes it), taken (ours had not changed since the base), merged or conflict
+	Root          *RecordsRoot     `json:"root"`   // the head afterwards
+	Base          RecordsAt        `json:"base"`
+	From          RecordsAt        `json:"from"`
+	Taken         int              `json:"taken"`    // records that came from the other side, deletions included
+	Own           int              `json:"own"`      // that only this side changed
+	Same          int              `json:"same"`     // that both changed to the same
+	Resolved      int              `json:"resolved"` // conflicts that the request decided
+	ConflictCount int              `json:"conflict_count"`
+	Conflicts     []RecordConflict `json:"conflicts"`
+	NodesRead     int              `json:"nodes_read"`
+}
+
+// ---- the base -------------------------------------------------------------------
+
+// recLine is the newest generation of a collection that a root includes.
+type recLine struct {
+	gen    uint64
+	commit [32]byte
+}
+
+// recLineage is what a root includes. line has, by collection, the newest included generation of this store's own line of it; with that
+// all older ones of the line are included. points are included generations that this store's line does not show to be its own: another
+// copy made them, or they are gone; they say nothing of others. blind: a gap of gone generations that may have taken a state which
+// is not shown any more, by the generation after the gap.
+type recLineage struct {
+	line   map[string]recLine
+	points map[[32]byte]RecordsAt
+	blind  []RecordsAt
+}
+
+func (l *recLineage) includes(x RecordsAt, commit [32]byte) bool {
+	if _, ok := l.points[commit]; ok {
+		return true
+	}
+	y, ok := l.line[x.ID]
+	return ok && (y.gen > x.Generation || y == recLine{x.Generation, commit})
+}
+
+// recOwnLine reports whether a generation is one of this store's line of its collection: it is here, or the one after it names it.
+func (s *Store) recOwnLine(id string, x recLine) (bool, error) {
+	r, err := s.RecordsRootAt(id, x.gen)
+	if err == nil {
+		return r.commit == x.commit, nil
+	}
+	if !errors.Is(err, errNoSuchRecords) {
+		return false, err
+	}
+	if r, err = s.RecordsRootAt(id, x.gen+1); err == nil {
+		return r.Parent == x.commit, nil
+	}
+	if errors.Is(err, errNoSuchRecords) {
+		err = nil
+	}
+	return false, err
+}
+
+// recLineageOf follows a root's line and the origins on it.
+func (s *Store) recLineageOf(r *RecordsRoot) (*recLineage, error) {
+	l := &recLineage{line: map[string]recLine{}, points: map[[32]byte]RecordsAt{}}
+	type at struct {
+		id string
+		x  recLine
+	}
+	origin := func(r *RecordsRoot) at { return at{r.OriginID, recLine{r.OriginGen, r.Origin}} }
+	todo := []at{{r.ID, recLine{r.Gen, r.commit}}}
+	for seen := 0; len(todo) > 0; {
+		a := todo[0]
+		todo = todo[1:]
+		own, err := s.recOwnLine(a.id, a.x)
+		if err != nil {
+			return nil, err
+		}
+		if !own {
+			l.points[a.x.commit] = RecordsAt{ID: a.id, Generation: a.x.gen}
+			continue
+		}
+		have := l.line[a.id]
+		if have.gen >= a.x.gen {
+			continue
+		}
+		l.line[a.id] = a.x
+		gens, err := s.RecordsGenerations(a.id)
+		if err != nil {
+			return nil, err
+		}
+		// Every generation shows the last state taken at or before it, so a gap hides one only if the generation after the gap shows
+		// another than the one before the gap.
+		var after *RecordsRoot // the generation above the one looked at
+		for i := len(gens) - 1; i >= 0 && gens[i] > have.gen; i-- {
+			if gens[i] > a.x.gen {
+				continue
+			}
+			if seen++; seen > recMergeLineage {
+				return nil, fmt.Errorf("%w: a history of more than %d generations: name the base", errRecordsBase, recMergeLineage)
+			}
+			g, err := s.RecordsRootAt(a.id, gens[i])
+			if err != nil {
+				return nil, err
+			}
+			if after == nil && g.Gen != a.x.gen { // the included generation itself is gone
+				l.blind = append(l.blind, RecordsAt{ID: a.id, Generation: a.x.gen})
+			}
+			if after != nil && after.ParentGen != g.Gen && after.OriginID != "" && origin(after) != origin(g) {
+				l.blind = append(l.blind, RecordsAt{ID: a.id, Generation: after.Gen})
+			}
+			if g.OriginID != "" && (after == nil || origin(after) != origin(g)) {
+				todo = append(todo, origin(g))
+			}
+			after = g
+		}
+		if after == nil || after.Gen > 1 && after.OriginID != "" && have.gen == 0 {
+			l.blind = append(l.blind, RecordsAt{ID: a.id, Generation: a.x.gen})
+		}
+	}
+	return l, nil
+}
+
+// recBase opens the newest generation that a and b include, or the one that want names.
+func (s *Store) recBase(a, b *RecordsRoot, want *RecordsAt) (*RecordsReader, error) {
+	open := func(at RecordsAt) (*RecordsReader, error) {
+		rd, err := s.RecordsOpen(at.ID, at.Generation)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %s, the base, is not in this store: %w", errRecordsBase, at, err)
+		}
+		if err := composeCommitment(at.Commitment, rd.root.commit); err != nil {
+			rd.Close()
+			return nil, fmt.Errorf("%w: %s: %v", errRecordsBase, at, err)
+		}
+		return rd, nil
+	}
+	if want != nil {
+		return open(*want)
+	}
+	la, err := s.recLineageOf(a)
+	if err != nil {
+		return nil, err
+	}
+	lb, err := s.recLineageOf(b)
+	if err != nil {
+		return nil, err
+	}
+	// On one line the older of the two newest generations is in both. A point is in both if both have it.
+	type shared struct {
+		at     RecordsAt
+		commit [32]byte
+		has    *recLineage // what it includes itself; nil: it is gone
+	}
+	var both []shared
+	add := func(id string, x recLine) error {
+		y := shared{at: RecordsAt{id, x.gen, hex.EncodeToString(x.commit[:])}, commit: x.commit}
+		if r, err := s.RecordsRootAt(id, x.gen); err == nil && r.commit == x.commit {
+			if y.has, err = s.recLineageOf(r); err != nil {
+				return err
+			}
+		}
+		both = append(both, y)
+		return nil
+	}
+	for _, id := range slices.Sorted(maps.Keys(la.line)) {
+		x, y := la.line[id], lb.line[id]
+		if y.gen == 0 {
+			continue
+		}
+		if y.gen < x.gen {
+			x = y
+		}
+		if err := add(id, x); err != nil {
+			return nil, err
+		}
+	}
+	for commit, at := range la.points {
+		if _, ok := lb.points[commit]; ok {
+			if err := add(at.ID, recLine{at.Generation, commit}); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if len(both) == 0 {
+		return nil, fmt.Errorf("%w: nothing here shows that %s and %s went on from one generation; name the base", errRecordsBase, volKey(a.ID, a.Gen), volKey(b.ID, b.Gen))
+	}
+	var best []shared
+	for i, x := range both {
+		older := false
+		for j, y := range both {
+			older = older || i != j && y.has != nil && y.has.includes(x.at, x.commit)
+		}
+		if !older {
+			best = append(best, x)
+		}
+	}
+	if len(best) != 1 {
+		names := make([]string, len(best))
+		for i := range best {
+			names[i] = best[i].at.String()
+		}
+		return nil, fmt.Errorf("%w: the sides took each other's states, and none of %s includes the others; name the base", errRecordsBase, strings.Join(names, ", "))
+	}
+	base := best[0]
+	if base.has == nil {
+		return open(base.at) // says that it is gone
+	}
+	// What one side includes alone may be in the other as well where that cannot be seen: then the base might be newer.
+	for _, p := range [][2]*recLineage{{la, lb}, {lb, la}} {
+		unsure := func(x RecordsAt, what string) error {
+			return fmt.Errorf("%w is known for sure: %s %s; name the base, as %s", errRecordsBase, x, what, base.at)
+		}
+		for commit, x := range p[0].points {
+			if y, ok := p[1].line[x.ID]; ok && !base.has.includes(x, commit) && !base.has.includes(RecordsAt{ID: x.ID, Generation: y.gen}, y.commit) {
+				return nil, unsure(x, "is included, and is gone or was made by another copy of the collection")
+			}
+		}
+		for _, gap := range p[0].blind {
+			if base.has.line[gap.ID].gen >= gap.Generation {
+				continue
+			}
+			for id, y := range p[1].line {
+				if _, ok := p[0].line[id]; !ok && !base.has.includes(RecordsAt{ID: id, Generation: y.gen}, y.commit) {
+					return nil, unsure(gap, fmt.Sprintf("follows generations that are gone, which may have included %s@%d", id, y.gen))
+				}
+			}
+		}
+	}
+	return open(base.at)
+}
+
+// ---- the merge ------------------------------------------------------------------
+
+// recDelta is a record that differs between two generations: its rows as encoded, nil for none.
+type recDelta struct {
+	key      string
+	from, to []byte
+}
+
+func (s *Store) recDeltas(a, b volRef, nodes *int) (out []recDelta, err error) {
+	var st RecordsDiffResult
+	err = s.recDiffTrees(a, b, &st, func(key string, x, y []byte) error {
+		if len(out) == recDiffMax {
+			return fmt.Errorf("%w: more than %d records changed on one side", errRecords, recDiffMax)
+		}
+		out = append(out, recDelta{key, x, y})
+		return nil
+	})
+	*nodes += st.NodesRead
+	return out, err
+}
+
+// recMergePlan is what a merge would publish.
+type recMergePlan struct {
+	RecordsMerged
+	whole bool         // ours has not changed: theirs' map as it is
+	rows  []ftRow      // else these, over ours
+	value map[int]int  // rows that get the value of a resolution: its place in Resolve
+	typed *typedMerge  // of typed collections
+	own   *RecordsRoot // ours
+	other *RecordsRoot // theirs
+	req   *RecordsMergeRequest
+}
+
+func recRow(key string, raw []byte) (*Record, error) {
+	if raw == nil {
+		return nil, nil
+	}
+	v, err := recDecode(raw)
+	return &Record{Key: key, Size: v.length(), SHA256: v.sum()}, err
+}
+
+func (q *RecordsMergeRequest) check() error {
+	bad := func(format string, a ...any) error {
+		return fmt.Errorf("%w: merge: "+format, append([]any{errRecords}, a...)...)
+	}
+	if q.Version != 0 && q.Version != recAPIVersion {
+		return bad("version %d (this build speaks %d)", q.Version, recAPIVersion)
+	}
+	if !validSnapshotUUID(q.From.ID) || !rootCommitment(q.From.Commitment) || q.Base != nil && (!validSnapshotUUID(q.Base.ID) || q.Base.Generation == 0 || !rootCommitment(q.Base.Commitment)) {
+		return bad("from names a collection, base a generation of one")
+	}
+	if q.Prefer != "" && q.Prefer != "ours" && q.Prefer != "theirs" {
+		return bad("prefer is ours or theirs")
+	}
+	if len(q.Note) > recMaxNote || q.Limit < 0 || len(q.Resolve) > recBatchOps {
+		return bad("a note of more than %d bytes, a negative limit, or more than %d resolutions", recMaxNote, recBatchOps)
+	}
+	seen := map[string]bool{}
+	for i := range q.Resolve {
+		r := &q.Resolve[i]
+		if r.Tuple != nil { // which row it is the schema says (typedMerge.key)
+			if r.Key != "" || r.Value != nil || (r.Take == "row") != (r.Row != nil) || !slices.Contains([]string{"ours", "theirs", "delete", "row"}, r.Take) {
+				return bad("resolution %d: a row's key, and ours, theirs, delete, or row with a row", i)
+			}
+			continue
+		}
+		if err := recKeyOK(r.Key); err != nil {
+			return err
+		}
+		if r.Row != nil || seen[r.Key] || r.Take != "ours" && r.Take != "theirs" && r.Take != "delete" && r.Take != "value" || (r.Take == "value") != (r.Value != nil) || len(r.Value) > recMaxValue {
+			return bad("resolution %d: a key once, and ours, theirs, delete, or value with a value of at most %d bytes", i, recMaxValue)
+		}
+		seen[r.Key] = true
+	}
+	return nil
+}
+
+// recMergePlan compares theirs and ours with the base.
+func (s *Store) recMergePlan(base, ours, theirs *RecordsRoot, q *RecordsMergeRequest) (*recMergePlan, error) {
+	name := func(r *RecordsRoot) RecordsAt { return RecordsAt{r.ID, r.Gen, hex.EncodeToString(r.commit[:])} }
+	p := &recMergePlan{own: ours, other: theirs, req: q, value: map[int]int{}}
+	p.RecordsMerged = RecordsMerged{Status: "unchanged", Root: ours, Base: name(base), From: name(theirs), Conflicts: []RecordConflict{}}
+	if ours.Schema > 0 || theirs.Schema > 0 {
+		var err error
+		if p.typed, err = s.typedMergeOf(base, ours, theirs); err != nil {
+			return nil, err
+		}
+	}
+	resolve := map[string]int{}
+	for i := range q.Resolve {
+		r := &q.Resolve[i]
+		if (r.Tuple != nil) != (p.typed != nil) {
+			return nil, fmt.Errorf("%w: merge: resolution %d: a typed collection's records are named by a list of values, others by a string", errRecords, i)
+		}
+		key := r.Key
+		if p.typed != nil {
+			var err error
+			if key, err = p.typed.key(r); err != nil {
+				return nil, fmt.Errorf("resolution %d: %w", i, err)
+			}
+			if _, dup := resolve[key]; dup {
+				return nil, fmt.Errorf("%w: merge: resolution %d: a key twice", errRecords, i)
+			}
+		}
+		resolve[key] = i
+	}
+	unused := func() error {
+		for _, k := range slices.Sorted(maps.Keys(resolve)) {
+			return fmt.Errorf("%w: merge: a resolution for %q, which is not in conflict", errRecords, k)
+		}
+		return nil
+	}
+	if theirs.commit == base.commit {
+		return p, unused()
+	}
+	tb, err := s.recDeltas(base.tree, theirs.tree, &p.NodesRead)
+	if err != nil {
+		return nil, err
+	}
+	if ours.tree == base.tree {
+		if p.typed != nil {
+			tb = p.typed.split(1, tb)
+		}
+		p.Status, p.whole, p.Taken = "taken", true, len(tb)
+		return p, unused()
+	}
+	ob, err := s.recDeltas(base.tree, ours.tree, &p.NodesRead)
+	if err != nil {
+		return nil, err
+	}
+	if p.typed != nil { // rows decide; the schemas' records and large values go with them
+		tb, ob = p.typed.split(1, tb), p.typed.split(0, ob)
+	}
+	limit := q.Limit
+	if limit == 0 {
+		limit = recMergeListed
+	}
+	for len(tb)+len(ob) > 0 {
+		if len(tb) == 0 || len(ob) > 0 && ob[0].key < tb[0].key {
+			p.Own++
+			ob = ob[1:]
+			continue
+		}
+		t := tb[0]
+		tb = tb[1:]
+		if len(ob) == 0 || t.key < ob[0].key {
+			p.Taken++
+			p.rows = append(p.rows, ftRow{key: t.key, val: t.to})
+			continue
+		}
+		o := ob[0]
+		ob = ob[1:]
+		if bytes.Equal(o.to, t.to) || p.typed != nil && p.typed.same(t.key, o.to, t.to) { // rows are canonical; both nil: deleted on both sides
+			p.Same++
+			continue
+		}
+		take := q.Prefer
+		i, named := resolve[t.key]
+		if named {
+			take = q.Resolve[i].Take
+			delete(resolve, t.key)
+		}
+		switch take {
+		case "ours":
+		case "theirs":
+			p.rows = append(p.rows, ftRow{key: t.key, val: t.to})
+		case "delete", "row":
+			if p.typed != nil {
+				p.typed.ops = append(p.typed.ops, i)
+			} else if o.to != nil {
+				p.rows = append(p.rows, ftRow{key: t.key})
+			}
+		case "value":
+			p.value[len(p.rows)] = i
+			p.rows = append(p.rows, ftRow{key: t.key})
+		default:
+			if p.ConflictCount++; len(p.Conflicts) < limit {
+				c := RecordConflict{Key: t.key}
+				var e1, e2, e3 error
+				c.Base, e1 = recRow(t.key, t.from)
+				c.Ours, e2 = recRow(t.key, o.to)
+				c.Theirs, e3 = recRow(t.key, t.to)
+				if p.typed != nil {
+					e1 = cmp.Or(e1, p.typed.show(&c, t.from, o.to, t.to))
+				}
+				if err := errors.Join(e1, e2, e3); err != nil {
+					return nil, err
+				}
+				p.Conflicts = append(p.Conflicts, c)
+			}
+			continue
+		}
+		p.Resolved++
+	}
+	if p.Status = "merged"; p.ConflictCount > 0 {
+		p.Status = "conflict"
+		return p, unused()
+	}
+	if p.typed != nil {
+		if p.rows, err = p.typed.finish(p.rows, q); err != nil {
+			return nil, err
+		}
+	}
+	return p, unused()
+}
+
+// store writes the map of the merge and returns its root, which follows ours. Held: the collection's lock, and readers of both sides.
+func (p *recMergePlan) store(s *Store, k *volSink) (*RecordsRoot, error) {
+	r := &RecordsRoot{ID: p.own.ID, Gen: p.own.Gen + 1, Created: ftNow().UTC(), ParentGen: p.own.Gen, Parent: p.own.commit,
+		OriginID: p.other.ID, OriginGen: p.other.Gen, Origin: p.other.commit, Note: p.req.Note}
+	if p.whole {
+		return p.other.as(r), nil
+	}
+	rows := slices.Clone(p.rows)
+	if p.typed != nil { // values that are not in the store yet are cut now
+		for i, b := range p.typed.fresh {
+			v, err := recCut(k, b)
+			if err != nil {
+				return nil, err
+			}
+			rows[i].val = v.encode()
+		}
+	}
+	for i, at := range p.value {
+		v, err := recCut(k, p.req.Resolve[at].Value)
+		if err != nil {
+			return nil, err
+		}
+		rows[i].val = v.encode()
+	}
+	r.Records, r.KeyBytes, r.ValueBytes, r.Rows = p.own.Records, p.own.KeyBytes, p.own.ValueBytes, p.own.Rows
+	if p.typed != nil {
+		r.Schema, r.SchemaHash = p.typed.schema.Number, p.typed.schema.hash
+	}
+	view := ftView{s: s, kind: recMap, tree: p.own.tree}
+	var err error
+	if r.tree, err = s.recEdit(k, &view, rows, r); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+// recEdit puts encoded rows (no value: deleted) over a map and brings the counts of r along. Rows are in key order.
+func (s *Store) recEdit(k *volSink, view *ftView, rows []ftRow, r *RecordsRoot) (volRef, error) {
+	if len(rows) == 0 {
+		return view.tree, nil
+	}
+	it := view.iter(rows[0].key)
+	have := it.next()
+	edits := rows[:0:0]
+	for _, x := range rows {
+		for have && it.key < x.key {
+			have = it.next()
+		}
+		if err := it.err(); err != nil {
+			return volRef{}, err
+		}
+		had := have && it.key == x.key
+		row := int64(b2i(r.Schema > 0 && strings.HasPrefix(x.key, typedPartRow)))
+		if had {
+			v, err := recDecode(it.val)
+			if err != nil {
+				return volRef{}, err
+			}
+			r.Records--
+			r.Rows -= row
+			r.KeyBytes -= int64(len(x.key))
+			r.ValueBytes -= v.length()
+		} else if x.val == nil {
+			continue
+		}
+		if x.val != nil {
+			v, err := recDecode(x.val)
+			if err != nil {
+				return volRef{}, err
+			}
+			r.Records++
+			r.Rows += row
+			r.KeyBytes += int64(len(x.key))
+			r.ValueBytes += v.length()
+		}
+		edits = append(edits, x)
+	}
+	return recMap.edit(s, k, view.tree, edits)
+}
+
+// RecordsMerge brings generation q.From into the head of collection id (comment of this section). Conflicts are no error: the
+// answer lists them, and nothing was changed.
+func (s *Store) RecordsMerge(id string, q *RecordsMergeRequest) (*RecordsMerged, error) {
+	if err := q.check(); err != nil {
+		return nil, err
+	}
+	if !q.Plan {
+		if s.sharedOpen {
+			return nil, errors.New("records: the store is open read-only")
+		}
+		defer s.recLock(id)()
+		defer s.beginOp()()
+	}
+	ours, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer ours.Close()
+	if q.Expect != 0 && q.Expect != ours.root.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the merge is for %d", errRecordsConflict, ours.root.Gen, q.Expect)
+	}
+	p, done, err := s.recMergeOf(ours, q)
+	defer done()
+	if err != nil {
+		return nil, err
+	}
+	if q.Plan || p.Status == "conflict" || p.Status == "unchanged" {
+		return &p.RecordsMerged, nil
+	}
+	fireTestHook(hookRecordsMerging)
+	st := VolumeCommitStats{}
+	var expect int64
+	for _, i := range p.value {
+		expect += int64(len(q.Resolve[i].Value))
+	}
+	k := s.newVolSink(expect, &st)
+	defer k.abort()
+	r, err := p.store(s, k)
+	if err != nil {
+		return nil, err
+	}
+	if err := k.flush(); err != nil {
+		return nil, err
+	}
+	if err := s.recAdmit(r); err != nil { // of a typed collection: what the merge changed is checked as what an import brings
+		return nil, err
+	}
+	if err := s.recPublish(r); err != nil {
+		return nil, err
+	}
+	p.Root = r
+	return &p.RecordsMerged, nil
+}
+
+// readResolutions reads decisions about conflicts: a file of JSON values, one for each record.
+func readResolutions(name string) (out []RecordsResolve, err error) {
+	b, err := os.ReadFile(name)
+	if err != nil {
+		return nil, err
+	}
+	for dec := json.NewDecoder(bytes.NewReader(b)); ; {
+		var x RecordsResolve
+		if err := dec.Decode(&x); err == io.EOF {
+			return out, nil
+		} else if err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		out = append(out, x)
+	}
+}
+
+// ---- members of captures ----------------------------------------------------------
+
+// records is the root of a member that is a record collection.
+func (x *captureSide) records(i int) *RecordsRoot {
+	m := &x.members[i]
+	return x.hold.recs[volKey(m.ID, m.Generation)].root
+}
+
+// recCompare is captureCompare of a record collection: old is nil for a new member. needs gets the nodes and chunks that only now has.
+func (s *Store) recCompare(old, now *RecordsRoot, x *CaptureMemberDiff, limit int, needs map[[32]byte]uint32) error {
+	var was volRef
+	if old != nil {
+		if was = old.tree; was == now.tree {
+			x.Status = "equal"
+			return nil
+		}
+	}
+	st := RecordsDiffResult{second: func(ref volRef) { needs[ref.sum] = ref.n }}
+	have := map[[32]byte]bool{} // chunks of the old values of changed records
+	type chunk struct {
+		sum [32]byte
+		n   int64
+	}
+	var want []chunk
+	err := s.recDiffTrees(was, now.tree, &st, func(key string, a, b []byte) error {
+		c := CaptureChange{Path: key, Change: "content"}
+		if !utf8.ValidString(key) {
+			c.Path, c.Key64 = "", base64.StdEncoding.EncodeToString([]byte(key))
+		}
+		if a != nil {
+			v, err := recDecode(a)
+			if err != nil {
+				return err
+			}
+			c.OldSize = v.length()
+			for _, k := range v.chunks {
+				have[k.sum] = true
+			}
+		}
+		if b != nil {
+			v, err := recDecode(b)
+			if err != nil {
+				return err
+			}
+			c.Size = v.length()
+			for _, k := range v.chunks {
+				want = append(want, chunk{k.sum, k.n})
+			}
+		}
+		if old == nil {
+			return nil
+		}
+		switch {
+		case a == nil:
+			c.Change, x.Added, x.Differ = "added", x.Added+1, x.Differ+c.Size
+		case b == nil:
+			c.Change, c.Size, c.OldSize = "removed", c.OldSize, 0
+			x.Removed++
+		default:
+			x.Changed, x.Differ = x.Changed+1, x.Differ+c.Size
+		}
+		if len(x.Changes) < limit {
+			x.Changes = append(x.Changes, c)
+		} else {
+			x.More = true
+		}
+		return nil
+	})
+	for _, k := range want {
+		if !have[k.sum] {
+			needs[k.sum] = uint32(k.n)
+		}
+	}
+	return err
+}
+
+// ---- increments below an owner's prefix ----------------------------------------------
+
+// recOwned answers what the generations that an owner has hold, for an import that goes on from them (DF239 took whole files only). Equal
+// maps have equal nodes at equal keys, so a node is looked for where its first key is; a chunk in the value of the same key. Only what
+// is not there is looked for everywhere, once.
+type recOwned struct {
+	s     *Store
+	trees []volRef
+	all   map[[32]byte]int64 // every node and chunk, with its length
+}
+
+func (o *recOwned) node(ref volRef, first string) (bool, error) {
+	if o == nil {
+		return false, nil
+	}
+	for _, at := range o.trees {
+		for at.n > 0 && at != ref && at.level > ref.level {
+			n, err := o.s.mapNode(recMap, at)
+			if err != nil {
+				return false, err
+			}
+			i, found := slices.BinarySearch(n.keys, first)
+			if !found {
+				i = max(i-1, 0)
+			}
+			at = n.kids[i]
+		}
+		if at == ref {
+			return true, nil
+		}
+	}
+	n, ok, err := o.any(ref.sum)
+	return ok && n == int64(ref.n), err
+}
+
+func (o *recOwned) chunk(c chunkSum, key string) (bool, error) {
+	if o == nil {
+		return false, nil
+	}
+	for _, t := range o.trees {
+		view := ftView{s: o.s, kind: recMap, tree: t}
+		raw, ok, err := view.get(key)
+		if err != nil {
+			return false, err
+		}
+		if !ok {
+			continue
+		}
+		v, err := recDecode(raw)
+		if err != nil {
+			return false, err
+		}
+		if slices.Contains(v.chunks, c) {
+			return true, nil
+		}
+	}
+	n, ok, err := o.any(c.sum)
+	return ok && n == c.n, err
+}
+
+func (o *recOwned) any(sum [32]byte) (int64, bool, error) {
+	if o.all == nil {
+		all := map[[32]byte]int64{}
+		var walk func(ref volRef) error
+		walk = func(ref volRef) error {
+			if _, ok := all[ref.sum]; ok || ref.n == 0 {
+				return nil
+			}
+			all[ref.sum] = int64(ref.n)
+			n, err := o.s.mapNode(recMap, ref)
+			if err != nil {
+				return err
+			}
+			for _, k := range n.kids {
+				if err := walk(k); err != nil {
+					return err
+				}
+			}
+			for _, raw := range n.vals {
+				if len(raw) > 0 && raw[0] == recFormChunked {
+					v, err := recDecode(raw)
+					if err != nil {
+						return err
+					}
+					for _, c := range v.chunks {
+						all[c.sum] = c.n
+					}
+				}
+			}
+			return nil
+		}
+		for _, t := range o.trees {
+			if err := walk(t); err != nil {
+				return 0, false, err
+			}
+		}
+		o.all = all
+	}
+	n, ok := o.all[sum]
+	return n, ok, nil
+}
+
+// ---- rows of typed collections --------------------------------------------------------------
+
+var errRecordsSchemas = fmt.Errorf("%w: both sides changed the schema since the base", errRecordsMerge)
+
+// typedMerge is what a merge of typed collections needs beside recMergePlan: the schema of the result, and the records that are not
+// rows, which follow the rows' sides.
+type typedMerge struct {
+	read   [3]*TypedReader          // base, ours, theirs
+	schema *TypedSchema             // of the result
+	large  [2]map[string][]recDelta // ours, theirs: changed large values by the row's tuple
+	parts  []ftRow                  // of theirs' schemas
+	ops    []int                    // places in Resolve of what gives a row, or none
+	fresh  map[int][]byte           // places in the rows of values that are not in the store
+}
+
+func (s *Store) typedMergeOf(base, ours, theirs *RecordsRoot) (*typedMerge, error) {
+	if base.Schema == 0 && base.Records > 0 || ours.Schema == 0 || theirs.Schema == 0 {
+		return nil, fmt.Errorf("%w: merge: only some of base, ours and theirs have a schema", errRecords)
+	}
+	m := &typedMerge{}
+	for i, r := range []*RecordsRoot{base, ours, theirs} {
+		if r.Schema == 0 {
+			continue
+		}
+		t, err := typedReaderOf(&RecordsReader{s: s, root: r, view: ftView{s: s, kind: recMap, tree: r.tree}, closed: true}) // held by the caller
+		if err != nil {
+			return nil, err
+		}
+		m.read[i] = t
+	}
+	switch {
+	case ours.SchemaHash == theirs.SchemaHash || theirs.SchemaHash == base.SchemaHash:
+		m.schema = m.read[1].schema
+	case ours.SchemaHash == base.SchemaHash:
+		m.schema = m.read[2].schema
+	default:
+		return nil, fmt.Errorf("%w: %d (%.8x) and %d (%.8x)", errRecordsSchemas, ours.Schema, ours.SchemaHash, theirs.Schema, theirs.SchemaHash)
+	}
+	return m, nil
+}
+
+// key is the record that a resolution names.
+func (m *typedMerge) key(r *RecordsResolve) (string, error) {
+	vals, err := m.schema.keyJSON(r.Tuple)
+	if err != nil {
+		return "", err
+	}
+	tuple, err := m.schema.wholeKey(vals)
+	return typedPartRow + tuple, err
+}
+
+// split keeps the rows of a side's differences, and puts the others away.
+func (m *typedMerge) split(side int, l []recDelta) []recDelta {
+	m.large[side] = map[string][]recDelta{}
+	out := l[:0:0]
+	for _, d := range l {
+		switch d.key[:1] {
+		case typedPartRow:
+			out = append(out, d)
+		case typedPartLarge:
+			m.large[side][d.key[5:]] = append(m.large[side][d.key[5:]], d)
+		default:
+			if side == 1 {
+				m.parts = append(m.parts, ftRow{key: d.key, val: d.to})
+			}
+		}
+	}
+	return out
+}
+
+// same reports whether two rows of one key that differ in bytes are the same row, written by two schemas.
+func (m *typedMerge) same(key string, x, y []byte) bool {
+	if x == nil || y == nil {
+		return false
+	}
+	var rows [2]TypedRow
+	for i, raw := range [][]byte{x, y} {
+		c := &typedSel{t: &TypedReader{rd: m.read[1+i].rd, schema: m.schema, schemas: m.read[1+i].schemas}, want: m.schema.vals, plans: map[uint32]*typedPlan{}, sizes: true}
+		if c.row(key, raw, &rows[i]) != nil {
+			return false
+		}
+	}
+	for k, i := range m.schema.vals {
+		if !m.schema.Fields[i].Type.equal(&rows[0].Values[k], &rows[1].Values[k]) {
+			return false
+		}
+	}
+	return true
+}
+
+// show puts a conflict's key and rows into words that a client reads; large values by their digests.
+func (m *typedMerge) show(c *RecordConflict, raws ...[]byte) error {
+	c.Tuple = json.RawMessage(m.schema.keyText(c.Key[1:]))
+	for i, raw := range raws {
+		if raw == nil {
+			continue
+		}
+		sel, err := m.read[i].pick(nil, true)
+		if err != nil {
+			return err
+		}
+		var row TypedRow
+		if err := sel.row(c.Key, raw, &row); err != nil {
+			return err
+		}
+		c.Rows[i] = sel.rowJSON(nil, &row)
+	}
+	return nil
+}
+
+// finish adds to the rows that the merge puts over ours what belongs to them, and carries the resolutions out that give a row.
+func (m *typedMerge) finish(rows []ftRow, q *RecordsMergeRequest) ([]ftRow, error) {
+	out := append(slices.Clone(m.parts), rows...)
+	for _, r := range rows { // a row from theirs brings its large values, and those that only ours had go
+		tuple := r.key[1:]
+		had := map[string]bool{}
+		for _, d := range m.large[1][tuple] {
+			out = append(out, ftRow{key: d.key, val: d.to})
+			had[d.key] = true
+		}
+		for _, d := range m.large[0][tuple] {
+			if !had[d.key] {
+				out = append(out, ftRow{key: d.key, val: d.from})
+			}
+		}
+	}
+	m.fresh = map[int][]byte{}
+	values := map[string][]byte{}
+	if len(m.ops) > 0 {
+		b := &TypedBatch{}
+		for _, at := range m.ops {
+			r := &q.Resolve[at]
+			vals, err := m.schema.keyJSON(r.Tuple)
+			if err != nil {
+				return nil, err
+			}
+			o := TypedOp{Op: "delete", Key: vals}
+			if r.Take == "row" {
+				o.Op = "put"
+				if err := m.schema.cells(r.Row, func(i int, v TypedValue) error {
+					f := &m.schema.Fields[i]
+					if at := slices.Index(m.schema.Key, f.ID); at >= 0 {
+						if !f.Type.equal(&vals[at], &v) {
+							return fmt.Errorf("%w: merge: the row of a resolution has another key", errRecords)
+						}
+						return nil
+					}
+					o.Set = append(o.Set, TypedCell{f.ID, v})
+					return nil
+				}); err != nil {
+					return nil, err
+				}
+			}
+			b.Ops = append(b.Ops, o)
+		}
+		mine := m.read[1]
+		if m.read[2].schema == m.schema { // whose schemas ours may lack
+			for n := uint32(1); n <= m.schema.Number; n++ {
+				if _, err := m.read[2].schemaAt(n); err != nil {
+					return nil, err
+				}
+			}
+			mine = &TypedReader{rd: mine.rd, schema: m.schema, schemas: m.read[2].schemas}
+		}
+		rb, _, _, err := mine.stage(b)
+		if err != nil {
+			return nil, err
+		}
+		for _, o := range rb.Ops {
+			if o.Op == "put" {
+				values[o.Key] = o.Value
+			}
+			out = append(out, ftRow{key: o.Key})
+		}
+	}
+	slices.SortFunc(out, func(a, b ftRow) int { return strings.Compare(a.key, b.key) })
+	for i := range out {
+		if i > 0 && out[i].key == out[i-1].key {
+			return nil, errors.New("records: merge: a record twice")
+		}
+		if v, ok := values[out[i].key]; ok {
+			m.fresh[i] = v
+		}
+	}
+	return out, nil
+}
+
+// =============================================================================
+// 16zz9. Typed queries over one generation of a record collection (`zeros3 records query`, DF247)
+//
+// A query reads one generation, named with its commitment in the answer, and says which rows it wants by a typed expression, which
+// fields of them, in which order and how many; or what count, min, max and sum are over them. It is a request in JSON, a tree of
+// operations and not a language: what it does not know it refuses. There is one source and no join.
+//
+// Rows. A source (tqSource) gives rows by ranges of keys, in batches, and decodes the fields that are asked for. A field of a row
+// has a value, or is null, or is missing, and these are three states. Values are integers (also timestamps and decimals: their
+// unscaled integer) of up to 128 bits, floats, booleans, text and binary.
+//
+// Meaning. A comparison with a field that is null or missing is neither true nor false, and "not", "and", "or" treat it so (as in
+// SQL); a row is selected if the expression is true. Only "is" looks at the states. Numbers compare by value: -0 equals 0. NaN equals NaN
+// and is greater than every other float. Order is that of keys unless asked otherwise; missing comes before null, null before
+// values, text and binary by bytes, and what is equal is in ascending order of keys, so that an answer is a function of the query
+// and the generation. min and max ignore null and missing; sum is exact: of integers and decimals without overflow, in as many
+// digits as it takes, and of floats the exact sum rounded once, which does not depend on the order.
+//
+// Execution. A batch holds up to tqBatchRows rows and a list of those still wanted. Parts of a conjunction run one after the other
+// over what the ones before left, and a field is decoded when the first part needs it, so that the fields of the answer are decoded for
+// rows that are in it. Comparisons of leading key fields become ranges of keys. An order other than that of keys keeps the best
+// limit rows in memory, not the whole answer.
+//
+// Going on. An answer that stops at its limit has a token: the query, the generation's commitment and the place. With another query
+// or generation it is refused. So pages of one query are one answer, whatever is committed meanwhile.
+// =============================================================================
+
+const (
+	tqVersion    = 1
+	tqBatchRows  = 1024
+	tqMaxLimit   = 1 << 16 // rows kept for an order that the source does not have, and of one answer over HTTP
+	tqMaxNodes   = 1024    // parts of an expression
+	tqMaxDepth   = 32
+	tqMaxRanges  = 1024 // ranges of keys that an expression may become
+	tqMaxFields  = 1024
+	tqReplyBytes = 8 << 20 // of one answer over HTTP, about
+)
+
+var (
+	errQuery       = errors.New("records query: invalid argument")
+	errQueryRow    = errors.New("records query: a row is not what the fields say")
+	errQueryBudget = errors.New("records query: more rows to read than max_read allows")
+	errQueryToken  = errors.New("records query: the token is of another query or generation")
+)
+
+func tqErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errQuery}, a...)...)
+}
+
+// ---- values: those of section 16zz6 --------------------------------------------------
+
+// Classes: how values of a type are kept and compared.
+const (
+	tqClassInt   = iota // int*, uint*, decimal, timestamp, bool
+	tqClassFloat        // float32, float64
+	tqClassBytes        // text, binary
+)
+
+// tqField is a field of a source.
+type tqField struct {
+	Name string    `json:"name"`
+	Type TypedType `json:"type"`
+	Key  int       `json:"key,omitempty"` // its place in the key, from 1; 0: not in it
+
+	class uint8
+}
+
+func (f *tqField) seal() {
+	switch {
+	case f.Type.bytes():
+		f.class = tqClassBytes
+	case f.Type.Kind == TypedFloat32 || f.Type.Kind == TypedFloat64:
+		f.class = tqClassFloat
+	default:
+		f.class = tqClassInt
+	}
+}
+
+// like reports whether values of two fields can be compared as they are.
+func (f *tqField) like(g *tqField) bool {
+	return idxKindOf(f.Type) == idxKindOf(g.Type) && f.Type.Scale == g.Type.Scale || f.integer() && g.integer() || f.class == tqClassFloat && g.class == tqClassFloat
+}
+
+func (f *tqField) integer() bool { return f.Type.Kind >= TypedInt32 && f.Type.Kind <= TypedUint64 }
+
+func (f *tqField) value(raw []byte) (TypedValue, error) {
+	v, err := f.Type.parse(raw)
+	if err != nil {
+		err = tqErr("field %q: %v", f.Name, err)
+	}
+	return v, err
+}
+
+// tqCompare orders two values of a class as an order does: by bytes of their keys, so -0 before 0.
+func tqCompare(class uint8, a, b *TypedValue) int {
+	if a.State != b.State || a.State != TypedPresent {
+		return cmp.Compare(a.State, b.State)
+	}
+	switch class {
+	case tqClassInt:
+		return a.Num.cmp(b.Num)
+	case tqClassFloat:
+		if c := tqFloatCmp(a.F, b.F); c != 0 || a.F != 0 {
+			return c
+		}
+		return cmp.Compare(math.Copysign(1, a.F), math.Copysign(1, b.F))
+	}
+	return bytes.Compare(a.B, b.B)
+}
+
+// tqFloatCmp compares by value; NaN is the greatest and equals itself.
+func tqFloatCmp(a, b float64) int {
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	case a == b:
+		return 0
+	}
+	return cmp.Compare(b2i(a != a), b2i(b != b))
+}
+
+func tqBig(a typedI128) *big.Int {
+	x := new(big.Int).Lsh(big.NewInt(a.hi), 64)
+	return x.Add(x, new(big.Int).SetUint64(a.lo))
+}
+
+// tqDecimal writes a sum, which may have more digits than any type.
+func tqDecimal(x *big.Int, scale int) string {
+	s := new(big.Int).Abs(x).String()
+	if scale > 0 {
+		if len(s) <= scale {
+			s = strings.Repeat("0", scale-len(s)+1) + s
+		}
+		s = s[:len(s)-scale] + "." + s[len(s)-scale:]
+	}
+	if x.Sign() < 0 {
+		s = "-" + s
+	}
+	return s
+}
+
+// ---- batches and sources ----------------------------------------------------------
+
+// tqCol is one field of a batch, by row. Which slice has the values depends on the class.
+type tqCol struct {
+	state []TypedState
+	n     []typedI128
+	f     []float64
+	b     [][]byte
+}
+
+func (c *tqCol) reset(class uint8, n int) {
+	c.state = slices.Grow(c.state[:0], n)[:n]
+	clear(c.state)
+	switch class {
+	case tqClassInt:
+		c.n = slices.Grow(c.n[:0], n)[:n]
+	case tqClassFloat:
+		c.f = slices.Grow(c.f[:0], n)[:n]
+	default:
+		c.b = slices.Grow(c.b[:0], n)[:n]
+	}
+}
+
+func (c *tqCol) set(class uint8, i int, v *TypedValue) {
+	if c.state[i] = v.State; v.State != TypedPresent {
+		return
+	}
+	switch class {
+	case tqClassInt:
+		c.n[i] = v.Num
+	case tqClassFloat:
+		c.f[i] = v.F
+	default:
+		c.b[i] = v.B
+	}
+}
+
+func (c *tqCol) get(class uint8, i int) (v TypedValue) {
+	if v.State = c.state[i]; v.State != TypedPresent {
+		return v
+	}
+	switch class {
+	case tqClassInt:
+		v.Num = c.n[i]
+	case tqClassFloat:
+		v.F = c.f[i]
+	default:
+		v.B = c.b[i]
+		v.Size = int64(len(v.B))
+	}
+	return v
+}
+
+// tqBatch is some rows of a source: their keys and rows as stored, and the fields decoded so far.
+type tqBatch struct {
+	keys []string
+	rows [][]byte
+	cols []tqCol
+	have []bool
+}
+
+// tqRange is a range of stored keys, [lo, hi).
+type tqRange struct{ lo, hi string }
+
+// tqSource gives the rows of one generation.
+type tqSource interface {
+	fields() []tqField
+	// scan calls fn for the rows in a range in the order of keys, or the reverse, in batches of at most max rows, until it says stop.
+	scan(ctx context.Context, r tqRange, reverse bool, max int, fn func(*tqBatch) (stop bool, err error)) error
+	// decode fills the given fields of the batch for the rows in sel.
+	decode(b *tqBatch, sel []int32, fields []int) error
+	// whole is the range of all rows; count how many there are.
+	whole() tqRange
+	count() int64
+	// tuple gives the range of the keys that begin with prefix and then have a value of the field that compares equal to v, or with
+	// part one that begins with v. next is the start that all these keys have, if the next key field follows it directly. ok is false
+	// if the order of keys says nothing of the field.
+	tuple(prefix []byte, field int, v *TypedValue, part bool) (r tqRange, next []byte, ok bool)
+}
+
+func tqKeyEnd(p string) string { // "": no end
+	end, _ := recPrefixEnd(p)
+	return end
+}
+
+// ---- requests -------------------------------------------------------------------
+
+// RecordsQuery is a request.
+type RecordsQuery struct {
+	Version   int              `json:"version"`
+	From      RecordsAt        `json:"from"`
+	Fields    []tqField        `json:"fields,omitempty"` // of a collection without a schema: its values are JSON objects with these
+	Select    []string         `json:"select,omitempty"` // none: all
+	Where     *QueryExpr       `json:"where,omitempty"`
+	Order     []QueryOrder     `json:"order,omitempty"`
+	Limit     int              `json:"limit,omitempty"`
+	After     string           `json:"after,omitempty"` // the token of an answer: go on
+	Aggregate []QueryAggregate `json:"aggregate,omitempty"`
+	MaxRead   int64            `json:"max_read,omitempty"` // refuse to read more rows than this
+	Index     string           `json:"index,omitempty"`    // none: whichever is best; "none", or an index that must be used
+	Explain   bool             `json:"explain,omitempty"`  // say how, and read nothing
+}
+
+// QueryExpr is a part of an expression: exactly one of And, Or, Not and Field.
+type QueryExpr struct {
+	And []QueryExpr `json:"and,omitempty"`
+	Or  []QueryExpr `json:"or,omitempty"`
+	Not *QueryExpr  `json:"not,omitempty"`
+
+	Field  string            `json:"field,omitempty"`
+	Op     string            `json:"op,omitempty"` // eq ne lt le gt ge, in (with Values), prefix (of text and binary), is
+	Value  json.RawMessage   `json:"value,omitempty"`
+	Values []json.RawMessage `json:"values,omitempty"`
+	Other  string            `json:"other,omitempty"` // instead of Value: another field of the row
+	State  string            `json:"state,omitempty"` // with is: missing, null, empty (either) or value
+}
+
+// QueryOrder is a field to order by.
+type QueryOrder struct {
+	Field string `json:"field"`
+	Desc  bool   `json:"desc,omitempty"`
+}
+
+// QueryAggregate is a value over all selected rows: count (of rows, or of a field's values), min, max or sum of a field.
+type QueryAggregate struct {
+	Op    string `json:"op"`
+	Field string `json:"field,omitempty"`
+}
+
+// QueryStats says how a query was carried out.
+type QueryStats struct {
+	Path     string   `json:"path"`             // keys (ranges of them), index, all, count (the root says it) or none (nothing can be selected)
+	Index    string   `json:"index,omitempty"`  // its collection and generation
+	Ranges   int      `json:"ranges,omitempty"` // of keys, or of the index
+	Estimate int64    `json:"estimate,omitempty"`
+	Why      []string `json:"why,omitempty"`    // indexes that were not used, and why
+	Sorted   bool     `json:"sorted,omitempty"` // the order was made, in memory
+	RowsRead int64    `json:"rows_read"`
+	Selected int64    `json:"selected"`
+	Decoded  int64    `json:"fields_decoded"`
+	Batches  int64    `json:"batches"`
+}
+
+// QueryRow is a row of an answer: the fields of the selection, in its order.
+type QueryRow struct {
+	key  string
+	vals []TypedValue
+	sort []TypedValue
+}
+
+// QueryResult is an answer without its rows.
+type QueryResult struct {
+	Root       RecordsAt         `json:"from"`
+	Fields     []tqField         `json:"fields"`
+	Next       string            `json:"next,omitempty"`
+	Aggregates []json.RawMessage `json:"aggregates,omitempty"`
+	Stats      QueryStats        `json:"stats"`
+}
+
+// AppendRow writes a row as a JSON object: what is missing is not in it.
+func (r *QueryResult) AppendRow(b []byte, row *QueryRow) []byte {
+	b = append(b, '{')
+	first := true
+	for i := range r.Fields {
+		if row.vals[i].State == TypedMissing {
+			continue
+		}
+		if !first {
+			b = append(b, ',')
+		}
+		first = false
+		name, _ := json.Marshal(r.Fields[i].Name)
+		b = append(append(b, name...), ':')
+		b = r.Fields[i].Type.appendJSON(b, &row.vals[i])
+	}
+	return append(b, '}')
+}
+
+// ---- expressions ------------------------------------------------------------------
+
+// Truth of an expression for a row.
+const (
+	tqFalse = iota
+	tqUnknown
+	tqTrue
+)
+
+// tqNode is a checked expression.
+type tqNode struct {
+	op    string // and, or, not, eq..ge, in, prefix, is
+	kids  []*tqNode
+	field int
+	other int // a field, or -1
+	val   TypedValue
+	vals  []TypedValue // in: ascending
+	null  bool         // the value is null, or one of vals was: never true
+	state [3]bool
+	class uint8
+	uses  []int // fields, each once
+}
+
+type tqCompiler struct {
+	fields []tqField
+	byName map[string]int
+	nodes  int
+}
+
+func (c *tqCompiler) field(name string) (int, error) {
+	i, ok := c.byName[name]
+	if !ok {
+		return 0, tqErr("there is no field %q", name)
+	}
+	return i, nil
+}
+
+func (c *tqCompiler) expr(e *QueryExpr, depth int) (*tqNode, error) {
+	if c.nodes++; c.nodes > tqMaxNodes || depth > tqMaxDepth {
+		return nil, tqErr("an expression has at most %d parts, %d deep", tqMaxNodes, tqMaxDepth)
+	}
+	kinds := 0
+	for _, x := range []bool{e.And != nil, e.Or != nil, e.Not != nil, e.Field != ""} {
+		if x {
+			kinds++
+		}
+	}
+	if kinds != 1 || e.Field == "" && (e.Op != "" || e.Value != nil || e.Values != nil || e.Other != "" || e.State != "") {
+		return nil, tqErr("a part of an expression is one of and, or, not, or a field with op")
+	}
+	n := &tqNode{other: -1}
+	use := func(l ...int) {
+		for _, f := range l {
+			if !slices.Contains(n.uses, f) {
+				n.uses = append(n.uses, f)
+			}
+		}
+	}
+	if e.Field == "" {
+		n.op = "and"
+		kids := e.And
+		if e.Or != nil {
+			n.op, kids = "or", e.Or
+		} else if e.Not != nil {
+			n.op, kids = "not", []QueryExpr{*e.Not}
+		}
+		if len(kids) == 0 {
+			return nil, tqErr("%q without parts", n.op)
+		}
+		for i := range kids {
+			k, err := c.expr(&kids[i], depth+1)
+			if err != nil {
+				return nil, err
+			}
+			use(k.uses...)
+			n.kids = append(n.kids, k)
+		}
+		return n, nil
+	}
+	var err error
+	if n.field, err = c.field(e.Field); err != nil {
+		return nil, err
+	}
+	use(n.field)
+	f := &c.fields[n.field]
+	n.op, n.class = e.Op, f.class
+	given := 0
+	for _, x := range []bool{e.Value != nil, e.Values != nil, e.Other != "", e.State != ""} {
+		if x {
+			given++
+		}
+	}
+	if given != 1 {
+		return nil, tqErr("field %q, op %q: one of value, values, other or state is needed", e.Field, e.Op)
+	}
+	switch e.Op {
+	case "eq", "ne", "lt", "le", "gt", "ge":
+		if e.Other != "" {
+			if n.other, err = c.field(e.Other); err != nil {
+				return nil, err
+			}
+			if !f.like(&c.fields[n.other]) {
+				return nil, tqErr("fields %q (%s) and %q (%s) do not compare", f.Name, f.Type, e.Other, c.fields[n.other].Type)
+			}
+			use(n.other)
+			return n, nil
+		}
+		if e.Value == nil {
+			return nil, tqErr("field %q: %s needs a value", e.Field, e.Op)
+		}
+		if n.val, err = f.value(e.Value); err != nil {
+			return nil, err
+		}
+		n.null = n.val.State != TypedPresent
+	case "prefix":
+		if e.Value == nil || f.class != tqClassBytes {
+			return nil, tqErr("field %q: prefix needs a value, and a field of text or binary", e.Field)
+		}
+		if n.val, err = f.value(e.Value); err != nil {
+			return nil, err
+		}
+		n.null = n.val.State != TypedPresent
+	case "in":
+		if e.Values == nil {
+			return nil, tqErr("field %q: in needs values", e.Field)
+		}
+		if c.nodes += len(e.Values); c.nodes > 64*tqMaxNodes {
+			return nil, tqErr("too many values")
+		}
+		for _, raw := range e.Values {
+			v, err := f.value(raw)
+			if err != nil {
+				return nil, err
+			}
+			if v.State != TypedPresent {
+				n.null = true
+				continue
+			}
+			if f.class == tqClassFloat && v.F == 0 {
+				v.F = 0 // not -0
+			}
+			n.vals = append(n.vals, v)
+		}
+		slices.SortFunc(n.vals, func(a, b TypedValue) int { return tqCompare(f.class, &a, &b) })
+		n.vals = slices.CompactFunc(n.vals, func(a, b TypedValue) bool { return tqCompare(f.class, &a, &b) == 0 })
+	case "is":
+		switch e.State {
+		case "missing":
+			n.state[TypedMissing] = true
+		case "null":
+			n.state[TypedNull] = true
+		case "empty":
+			n.state[TypedMissing], n.state[TypedNull] = true, true
+		case "value":
+			n.state[TypedPresent] = true
+		default:
+			return nil, tqErr("field %q: is needs a state: missing, null, empty or value", e.Field)
+		}
+	default:
+		return nil, tqErr("field %q: unknown op %q", e.Field, e.Op)
+	}
+	return n, nil
+}
+
+func tqHolds(op string, c int) bool {
+	switch op {
+	case "eq":
+		return c == 0
+	case "ne":
+		return c != 0
+	case "lt":
+		return c < 0
+	case "le":
+		return c <= 0
+	case "gt":
+		return c > 0
+	}
+	return c >= 0
+}
+
+// eval sets out, by place in sel, to the truth of n for the rows in sel, whose fields are decoded.
+func (n *tqNode) eval(b *tqBatch, sel []int32, out []uint8, scratch *[][]uint8) {
+	switch n.op {
+	case "not":
+		n.kids[0].eval(b, sel, out, scratch)
+		for i := range out {
+			out[i] = tqTrue - out[i]
+		}
+		return
+	case "and", "or":
+		n.kids[0].eval(b, sel, out, scratch)
+		var tmp []uint8
+		if l := len(*scratch); l > 0 {
+			tmp, *scratch = (*scratch)[l-1], (*scratch)[:l-1]
+		}
+		tmp = slices.Grow(tmp[:0], len(sel))[:len(sel)]
+		for _, k := range n.kids[1:] {
+			k.eval(b, sel, tmp, scratch)
+			if n.op == "and" {
+				for i, x := range tmp {
+					out[i] = min(out[i], x)
+				}
+			} else {
+				for i, x := range tmp {
+					out[i] = max(out[i], x)
+				}
+			}
+		}
+		*scratch = append(*scratch, tmp)
+		return
+	}
+	col := &b.cols[n.field]
+	truth := func(ok bool) uint8 {
+		if ok {
+			return tqTrue
+		}
+		return tqFalse
+	}
+	switch {
+	case n.op == "is":
+		for i, r := range sel {
+			out[i] = truth(n.state[col.state[r]])
+		}
+	case n.op == "in":
+		for i, r := range sel {
+			if col.state[r] != TypedPresent {
+				out[i] = tqUnknown
+				continue
+			}
+			v := col.get(n.class, int(r))
+			if n.class == tqClassFloat && v.F == 0 {
+				v.F = 0
+			}
+			_, ok := slices.BinarySearchFunc(n.vals, v, func(a, b TypedValue) int { return tqCompare(n.class, &a, &b) })
+			if out[i] = truth(ok); !ok && n.null {
+				out[i] = tqUnknown
+			}
+		}
+	case n.null:
+		for i := range out {
+			out[i] = tqUnknown
+		}
+	case n.op == "prefix":
+		for i, r := range sel {
+			if out[i] = tqUnknown; col.state[r] == TypedPresent {
+				out[i] = truth(bytes.HasPrefix(col.b[r], n.val.B))
+			}
+		}
+	case n.other >= 0:
+		oc := &b.cols[n.other]
+		for i, r := range sel {
+			if out[i] = tqUnknown; col.state[r] != TypedPresent || oc.state[r] != TypedPresent {
+				continue
+			}
+			c := 0
+			switch n.class {
+			case tqClassInt:
+				c = col.n[r].cmp(oc.n[r])
+			case tqClassFloat:
+				c = tqFloatCmp(col.f[r], oc.f[r])
+			default:
+				c = bytes.Compare(col.b[r], oc.b[r])
+			}
+			out[i] = truth(tqHolds(n.op, c))
+		}
+	default:
+		var is [3]uint8 // the truth for less, equal, greater
+		for c := -1; c <= 1; c++ {
+			is[c+1] = truth(tqHolds(n.op, c))
+		}
+		switch n.class {
+		case tqClassInt:
+			for i, r := range sel {
+				if out[i] = tqUnknown; col.state[r] == TypedPresent {
+					out[i] = is[col.n[r].cmp(n.val.Num)+1]
+				}
+			}
+		case tqClassFloat:
+			for i, r := range sel {
+				if out[i] = tqUnknown; col.state[r] == TypedPresent {
+					out[i] = is[tqFloatCmp(col.f[r], n.val.F)+1]
+				}
+			}
+		default:
+			for i, r := range sel {
+				if out[i] = tqUnknown; col.state[r] == TypedPresent {
+					out[i] = is[bytes.Compare(col.b[r], n.val.B)+1]
+				}
+			}
+		}
+	}
+}
+
+// ---- ranges of keys ------------------------------------------------------------------
+
+// tqRanges turns what conjuncts say about fields, in the order in which a key has them, into ranges of keys below a prefix. Every
+// row for which the conjuncts are true has its key in one of them. They are ascending and apart. narrowed is how many of the
+// fields were of use.
+func tqRanges(conj []*tqNode, fields []tqOrdered, prefix []byte, tuple func(prefix []byte, field int, v *TypedValue, part bool) (tqRange, []byte, bool)) (out []tqRange, narrowed int) {
+	prefixes := [][]byte{prefix}
+	for _, by := range fields {
+		f := by.field
+		// The values that the field must have, if the conjuncts list some.
+		var vals []TypedValue
+		listed := false
+		for _, n := range conj {
+			if n.field != f || n.other >= 0 {
+				continue
+			}
+			var l []TypedValue
+			switch {
+			case n.op == "eq" && !n.null:
+				l = []TypedValue{n.val}
+			case n.op == "eq":
+			case n.op == "in":
+				l = n.vals
+			case n.op == "is" && !n.state[TypedPresent] && n.state[TypedMissing] != n.state[TypedNull]:
+				l = []TypedValue{{State: TypedMissing}}
+				if n.state[TypedNull] {
+					l[0].State = TypedNull
+				}
+			default:
+				continue
+			}
+			if !listed {
+				vals, listed = slices.Clone(l), true
+				continue
+			}
+			vals = slices.DeleteFunc(vals, func(v TypedValue) bool {
+				return !slices.ContainsFunc(l, func(x TypedValue) bool { return tqSame(n.class, &v, &x) })
+			})
+		}
+		if listed && len(prefixes)*len(vals) <= tqMaxRanges {
+			var next [][]byte
+			var ranges []tqRange
+			for _, p := range prefixes {
+				for i := range vals {
+					r, follow, ok := tuple(p, f, &vals[i], false)
+					if !ok {
+						return tqClose(prefixes), narrowed
+					}
+					ranges = append(ranges, r)
+					if follow != nil {
+						next = append(next, follow)
+					}
+				}
+			}
+			if narrowed++; len(next) != len(ranges) || len(ranges) == 0 {
+				return ranges, narrowed
+			}
+			prefixes = next
+			continue
+		}
+		// Else bounds.
+		bounded := false
+		for _, p := range prefixes {
+			r := tqFrom(p)
+			none := false
+			for _, n := range conj {
+				if n.field != f || n.other >= 0 || n.op != "lt" && n.op != "le" && n.op != "gt" && n.op != "ge" && n.op != "prefix" {
+					continue
+				}
+				op := n.op
+				if by.desc && op != "prefix" {
+					op = map[string]string{"lt": "gt", "le": "ge", "gt": "lt", "ge": "le"}[op]
+				}
+				if n.null {
+					none, bounded = true, true
+					continue
+				}
+				x, _, ok := tuple(p, f, &n.val, n.op == "prefix")
+				if !ok {
+					continue
+				}
+				bounded = true
+				if op != "lt" && op != "le" { // above, or at
+					if op == "gt" {
+						x.lo = x.hi
+						none = none || x.hi == ""
+					}
+					r.lo = max(r.lo, x.lo)
+				}
+				if op != "gt" && op != "ge" {
+					if op == "lt" {
+						x.hi = x.lo
+					}
+					if x.hi != "" && (r.hi == "" || x.hi < r.hi) {
+						r.hi = x.hi
+					}
+				}
+			}
+			if !none && (r.hi == "" || r.lo < r.hi) {
+				out = append(out, r)
+			}
+		}
+		if bounded {
+			narrowed++
+		}
+		return out, narrowed
+	}
+	return tqClose(prefixes), narrowed
+}
+
+// tqOrdered is a field that keys, of rows or of an index, are ordered by.
+type tqOrdered struct {
+	field int
+	desc  bool
+}
+
+// tqFrom is the range of keys that go on after whole elements p with another element, which begins with neither 00 nor ff.
+func tqFrom(p []byte) tqRange {
+	if len(p) == 0 {
+		return tqRange{}
+	}
+	return tqRange{string(p), string(p) + "\xff"}
+}
+
+func tqClose(prefixes [][]byte) (out []tqRange) {
+	for _, p := range prefixes {
+		out = append(out, tqFrom(p))
+	}
+	return out
+}
+
+// tqSame reports that two values compare equal.
+func tqSame(class uint8, a, b *TypedValue) bool {
+	if class == tqClassFloat && a.State == TypedPresent && b.State == TypedPresent {
+		return tqFloatCmp(a.F, b.F) == 0
+	}
+	return tqCompare(class, a, b) == 0
+}
+
+// ---- aggregates ----------------------------------------------------------------------
+
+type tqAgg struct {
+	op    string
+	field int // -1: rows
+	n     int64
+	best  TypedValue
+	acc   typedI128
+	over  *big.Int // what did not fit acc any more
+	sum   *tqFloatSum
+}
+
+// tqFloatSum is an exact sum of floats: a fixed-point number of 2^-1074 as digits of 32 bits, each in 64 so that carries wait.
+type tqFloatSum struct {
+	digit    [67]int64
+	n        int
+	pos, neg bool // infinities
+	nan      bool
+}
+
+func (s *tqFloatSum) add(x float64) {
+	u := math.Float64bits(x)
+	e, m := int(u>>52&0x7ff), u&(1<<52-1)
+	if e == 0x7ff {
+		s.nan, s.pos, s.neg = s.nan || m != 0, s.pos || m == 0 && x > 0, s.neg || m == 0 && x < 0
+		return
+	}
+	if e > 0 {
+		m |= 1 << 52
+		e--
+	}
+	hi, lo := bits.Mul64(m, 1<<(e&31))
+	i := e >> 5
+	d := [3]int64{int64(uint32(lo)), int64(lo >> 32), int64(hi)}
+	if u>>63 == 0 {
+		s.digit[i] += d[0]
+		s.digit[i+1] += d[1]
+		s.digit[i+2] += d[2]
+	} else {
+		s.digit[i] -= d[0]
+		s.digit[i+1] -= d[1]
+		s.digit[i+2] -= d[2]
+	}
+	if s.n++; s.n == 1<<30 {
+		s.n = 0
+		var c int64
+		for i := range s.digit[:len(s.digit)-1] {
+			v := s.digit[i] + c
+			c = v >> 32
+			s.digit[i] = v & (1<<32 - 1)
+		}
+		s.digit[len(s.digit)-1] += c
+	}
+}
+
+// value is the sum rounded once, to the nearest float.
+func (s *tqFloatSum) value() float64 {
+	switch {
+	case s.nan || s.pos && s.neg:
+		return math.NaN()
+	case s.pos:
+		return math.Inf(1)
+	case s.neg:
+		return math.Inf(-1)
+	}
+	x := new(big.Int)
+	for i := len(s.digit) - 1; i >= 0; i-- {
+		x.Add(x.Lsh(x, 32), big.NewInt(s.digit[i]))
+	}
+	if x.Sign() == 0 {
+		return 0
+	}
+	f := new(big.Float).SetPrec(uint(max(x.BitLen(), 64))).SetInt(x)
+	v, _ := f.SetMantExp(f, -1074).Float64()
+	return v
+}
+
+func (a *tqAgg) add(class uint8, col *tqCol, sel []int32) {
+	if a.field < 0 {
+		a.n += int64(len(sel))
+		return
+	}
+	for _, r := range sel {
+		if col.state[r] != TypedPresent {
+			continue
+		}
+		a.n++
+		switch a.op {
+		case "min", "max":
+			v := col.get(class, int(r))
+			c := 0
+			if a.best.State == TypedPresent {
+				c = tqCompare(class, &v, &a.best)
+			}
+			if a.best.State != TypedPresent || a.op == "min" && c < 0 || a.op == "max" && c > 0 {
+				a.best = v
+			}
+		case "sum":
+			if class == tqClassFloat {
+				if a.sum == nil {
+					a.sum = &tqFloatSum{}
+				}
+				a.sum.add(col.f[r])
+				continue
+			}
+			x := col.n[r]
+			lo, carry := bits.Add64(a.acc.lo, x.lo, 0)
+			hi := a.acc.hi + x.hi + int64(carry)
+			if (a.acc.hi >= 0) == (x.hi >= 0) && (hi >= 0) != (x.hi >= 0) {
+				if a.over == nil {
+					a.over = new(big.Int)
+				}
+				a.over.Add(a.over, tqBig(a.acc))
+				a.acc = x
+				continue
+			}
+			a.acc = typedI128{hi, lo}
+		}
+	}
+}
+
+// result writes an aggregate as JSON: null if there was no value.
+func (a *tqAgg) result(fields []tqField) json.RawMessage {
+	if a.op == "count" {
+		return strconv.AppendInt(nil, a.n, 10)
+	}
+	f := fields[a.field]
+	switch {
+	case a.n == 0:
+		return json.RawMessage("null")
+	case a.op != "sum":
+		return f.Type.appendJSON(nil, &a.best)
+	case f.class == tqClassFloat:
+		return TypedType{Kind: TypedFloat64}.appendJSON(nil, &TypedValue{State: TypedPresent, F: a.sum.value()})
+	}
+	x := tqBig(a.acc)
+	if a.over != nil {
+		x.Add(x, a.over)
+	}
+	if f.Type.Kind == TypedDecimal {
+		return json.RawMessage(strconv.Quote(tqDecimal(x, int(f.Type.Scale))))
+	}
+	return json.RawMessage(x.String())
+}
+
+// ---- carrying a query out -----------------------------------------------------------------
+
+// tqPlan is a checked query over a source.
+type tqPlan struct {
+	src    tqSource
+	q      *RecordsQuery
+	res    QueryResult
+	fields []tqField
+	conj   []*tqNode
+	sel    []int // the fields of an answer
+	order  []int
+	desc   []bool
+	sorted bool // the order must be made
+	back   bool // keys from the last to the first
+	ranges []tqRange
+	sum    [32]byte // of the query
+	aggs   []*tqAgg
+	after  *tqPlace
+	by     *tqIndex // what gives the rows, if not the source itself
+}
+
+// tqPlace is where an answer stopped.
+type tqPlace struct {
+	key  string
+	sort []TypedValue
+}
+
+func tqPlanOf(src tqSource, at RecordsAt, q *RecordsQuery, indexes []*tqIndex) (*tqPlan, error) {
+	if q.Version != tqVersion {
+		return nil, tqErr("version %d (this build speaks %d)", q.Version, tqVersion)
+	}
+	if q.Limit < 0 || q.MaxRead < 0 {
+		return nil, tqErr("a negative limit")
+	}
+	p := &tqPlan{src: src, q: q, fields: src.fields()}
+	p.res.Root = at
+	c := tqCompiler{fields: p.fields, byName: map[string]int{}}
+	for i := range p.fields {
+		c.byName[p.fields[i].Name] = i
+	}
+	if q.Where != nil {
+		n, err := c.expr(q.Where, 1)
+		if err != nil {
+			return nil, err
+		}
+		var flat func(n *tqNode)
+		flat = func(n *tqNode) {
+			if n.op != "and" {
+				p.conj = append(p.conj, n)
+				return
+			}
+			for _, k := range n.kids {
+				flat(k)
+			}
+		}
+		flat(n)
+	}
+	for i := range q.Aggregate {
+		a := &q.Aggregate[i]
+		x := &tqAgg{op: a.Op, field: -1}
+		if a.Field != "" {
+			var err error
+			if x.field, err = c.field(a.Field); err != nil {
+				return nil, err
+			}
+		}
+		switch {
+		case a.Op != "count" && a.Op != "min" && a.Op != "max" && a.Op != "sum":
+			return nil, tqErr("unknown aggregate %q", a.Op)
+		case a.Op != "count" && a.Field == "":
+			return nil, tqErr("%s needs a field", a.Op)
+		case a.Op == "sum" && (p.fields[x.field].class == tqClassBytes || p.fields[x.field].Type.Kind == TypedTimestamp || p.fields[x.field].Type.Kind == TypedBool):
+			return nil, tqErr("field %q is %s: no sum", a.Field, p.fields[x.field].Type)
+		}
+		p.aggs = append(p.aggs, x)
+	}
+	if len(p.aggs) > tqMaxFields || len(p.aggs) > 0 && (len(q.Select) > 0 || len(q.Order) > 0 || q.Limit > 0 || q.After != "") {
+		return nil, tqErr("aggregates, at most %d, are over all rows: no select, order, limit or after", tqMaxFields)
+	}
+	if len(q.Select) == 0 && len(p.aggs) == 0 {
+		for i := range p.fields {
+			p.sel = append(p.sel, i)
+		}
+	}
+	for _, name := range q.Select {
+		i, err := c.field(name)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Contains(p.sel, i) {
+			return nil, tqErr("field %q is selected twice", name)
+		}
+		p.sel = append(p.sel, i)
+	}
+	p.res.Fields = []tqField{}
+	for _, i := range p.sel {
+		p.res.Fields = append(p.res.Fields, p.fields[i])
+	}
+	var keys []tqOrdered
+	for k := 1; ; k++ {
+		i := slices.IndexFunc(p.fields, func(f tqField) bool { return f.Key == k })
+		if i < 0 {
+			break
+		}
+		keys = append(keys, tqOrdered{field: i})
+	}
+	// The order. A field that the expression fixes to one value orders nothing.
+	fixed := func(f int) bool {
+		return p.fields[f].class != tqClassFloat && slices.ContainsFunc(p.conj, func(n *tqNode) bool { return n.op == "eq" && n.field == f && n.other < 0 })
+	}
+	for _, o := range q.Order {
+		i, err := c.field(o.Field)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Contains(p.order, i) {
+			return nil, tqErr("field %q is in the order twice", o.Field)
+		}
+		if !fixed(i) {
+			p.order, p.desc = append(p.order, i), append(p.desc, o.Desc)
+		}
+	}
+	var free []int
+	for _, k := range keys {
+		if !fixed(k.field) {
+			free = append(free, k.field)
+		}
+	}
+	switch n := min(len(p.order), len(free)); {
+	case len(free) > 0 && slices.Equal(p.order[:n], free[:n]) && !slices.Contains(p.desc[:n], true) && (n == len(p.order) || n == len(free)):
+	case n == len(free) && n > 0 && slices.Equal(p.order[:n], free) && !slices.Contains(p.desc[:n], false):
+		p.back = true
+	default:
+		p.sorted = len(p.order) > 0
+	}
+	if !p.sorted {
+		p.order, p.desc = nil, nil
+	}
+	// What is read.
+	whole := src.whole()
+	p.ranges, p.res.Stats.Path = []tqRange{whole}, "all"
+	if len(p.conj) > 0 && len(keys) > 0 {
+		if r, n := tqRanges(p.conj, keys, []byte(whole.lo), src.tuple); n > 0 {
+			if p.ranges, p.res.Stats.Path, p.res.Stats.Ranges = r, "keys", len(r); len(r) == 0 {
+				p.res.Stats.Path = "none"
+			}
+		}
+	}
+	if len(p.conj) == 0 && len(p.aggs) > 0 && !slices.ContainsFunc(p.aggs, func(a *tqAgg) bool { return a.field >= 0 }) {
+		p.res.Stats.Path, p.ranges = "count", nil
+	}
+	if err := p.index(indexes, fixed); err != nil {
+		return nil, err
+	}
+	slices.SortFunc(p.ranges, func(a, b tqRange) int { return strings.Compare(a.lo, b.lo) })
+	if p.res.Stats.Sorted = p.sorted; p.sorted && q.Limit > tqMaxLimit {
+		return nil, tqErr("an order that is not that of the keys or an index keeps at most %d rows: ask for less and go on with after", tqMaxLimit)
+	}
+	plain := *q
+	plain.Limit, plain.After, plain.MaxRead, plain.Explain, plain.From, plain.Index = 0, "", 0, false, RecordsAt{}, "" // which way it is read changes nothing
+	text, err := json.Marshal(&plain)
+	if err != nil {
+		return nil, tqErr("%v", err)
+	}
+	p.sum = sha256.Sum256(text)
+	if q.After != "" {
+		if p.after, err = p.place(q.After); err != nil {
+			return nil, err
+		}
+	}
+	return p, nil
+}
+
+// token names the place after a row: a digest of the query, the generation and the place | u8 1 if sorted | values | the key.
+func (p *tqPlan) token(at *tqPlace) string {
+	var b []byte
+	for i := range at.sort {
+		v := &at.sort[i]
+		if b = append(b, byte(v.State)); v.State != TypedPresent {
+			continue
+		}
+		switch p.fields[p.order[i]].class {
+		case tqClassInt:
+			b = binary.BigEndian.AppendUint64(binary.BigEndian.AppendUint64(b, uint64(v.Num.hi)), v.Num.lo)
+		case tqClassFloat:
+			b = binary.BigEndian.AppendUint64(b, math.Float64bits(v.F))
+		default:
+			b = append(binary.AppendUvarint(b, uint64(len(v.B))), v.B...)
+		}
+	}
+	b = append(b, at.key...)
+	sum := p.seal(b)
+	return base64.RawURLEncoding.EncodeToString(append(sum[:16:16], b...))
+}
+
+func (p *tqPlan) seal(place []byte) [32]byte {
+	h := sha256.New()
+	h.Write(p.sum[:])
+	h.Write([]byte(p.res.Root.Commitment))
+	h.Write(place)
+	return [32]byte(h.Sum(nil))
+}
+
+func (p *tqPlan) place(token string) (*tqPlace, error) {
+	raw, err := base64.RawURLEncoding.DecodeString(token)
+	if err != nil || len(raw) < 16 {
+		return nil, errQueryToken
+	}
+	b := raw[16:]
+	if sum := p.seal(b); !bytes.Equal(sum[:16], raw[:16]) {
+		return nil, errQueryToken
+	}
+	at := &tqPlace{}
+	take := func(n int) []byte {
+		if n < 0 || n > len(b) {
+			err, b = errQueryToken, nil
+			return make([]byte, min(max(n, 0), 16))
+		}
+		x := b[:n]
+		b = b[n:]
+		return x
+	}
+	for _, f := range p.order {
+		v := TypedValue{State: TypedState(take(1)[0])}
+		if v.State == TypedPresent {
+			switch p.fields[f].class {
+			case tqClassInt:
+				v.Num = typedI128{int64(binary.BigEndian.Uint64(take(8))), binary.BigEndian.Uint64(take(8))}
+			case tqClassFloat:
+				v.F = math.Float64frombits(binary.BigEndian.Uint64(take(8)))
+			default:
+				n, k := binary.Uvarint(b)
+				take(max(k, 0))
+				v.B = take(int(min(n, 1<<30)))
+			}
+		}
+		if at.sort = append(at.sort, v); err != nil {
+			return nil, err
+		}
+	}
+	at.key = string(b)
+	return at, nil
+}
+
+// placeOf is the place of row r, whose fields of the order are decoded.
+func (p *tqPlan) placeOf(b *tqBatch, r int32) tqPlace {
+	at := tqPlace{key: b.keys[r]}
+	for _, f := range p.order {
+		at.sort = append(at.sort, b.cols[f].get(p.fields[f].class, int(r)))
+	}
+	return at
+}
+
+// cmp orders places in the answer.
+func (p *tqPlan) cmp(a, b *tqPlace) int {
+	for i, f := range p.order {
+		if c := tqCompare(p.fields[f].class, &a.sort[i], &b.sort[i]); c != 0 {
+			if p.desc[i] {
+				return -c
+			}
+			return c
+		}
+	}
+	if p.back {
+		return strings.Compare(b.key, a.key)
+	}
+	return strings.Compare(a.key, b.key)
+}
+
+// tqBest keeps the first rows of an order; the last of them is on top.
+type tqBest struct {
+	p    *tqPlan
+	rows []tqKept
+}
+
+type tqKept struct {
+	at   tqPlace
+	vals []TypedValue
+}
+
+func (h *tqBest) Len() int           { return len(h.rows) }
+func (h *tqBest) Less(i, j int) bool { return h.p.cmp(&h.rows[i].at, &h.rows[j].at) > 0 }
+func (h *tqBest) Swap(i, j int)      { h.rows[i], h.rows[j] = h.rows[j], h.rows[i] }
+func (h *tqBest) Push(x any)         { h.rows = append(h.rows, x.(tqKept)) }
+func (h *tqBest) Pop() any {
+	x := h.rows[len(h.rows)-1]
+	h.rows = h.rows[:len(h.rows)-1]
+	return x
+}
+
+// run carries the plan out. emit gets the rows of the answer in order, and may say stop: the answer then ends after this row. The
+// row and its values are valid during the call only.
+func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err error)) (*QueryResult, error) {
+	st := &p.res.Stats
+	if p.q.Explain {
+		return &p.res, nil
+	}
+	if st.Path == "count" {
+		for _, a := range p.aggs {
+			a.n = p.src.count()
+		}
+		st.Selected = p.src.count()
+	}
+	limit := p.q.Limit
+	if p.sorted && limit == 0 {
+		limit = tqMaxLimit
+	}
+	var sel []int32
+	var truth []uint8
+	var scratch [][]uint8
+	decode := func(b *tqBatch, fields []int) error {
+		var need []int
+		for _, f := range fields {
+			if !b.have[f] && !slices.Contains(need, f) {
+				need = append(need, f)
+			}
+		}
+		if len(need) == 0 || len(sel) == 0 {
+			return nil
+		}
+		st.Decoded += int64(len(need)) * int64(len(sel))
+		for _, f := range need {
+			b.have[f] = true
+		}
+		return p.src.decode(b, sel, need)
+	}
+	best := &tqBest{p: p}
+	more := false
+	var last tqPlace
+	emitted := 0
+	row := &QueryRow{vals: make([]TypedValue, len(p.sel))}
+	var aggFields []int
+	for _, a := range p.aggs {
+		if a.field >= 0 {
+			aggFields = append(aggFields, a.field)
+		}
+	}
+	batch := func(b *tqBatch) (stop bool, err error) {
+		if err := ctx.Err(); err != nil {
+			return true, err
+		}
+		n := len(b.keys)
+		st.Batches++
+		if st.RowsRead += int64(n); p.q.MaxRead > 0 && st.RowsRead > p.q.MaxRead {
+			return true, fmt.Errorf("%w (%d; read by %s)", errQueryBudget, p.q.MaxRead, st.Path)
+		}
+		if len(b.cols) != len(p.fields) {
+			b.cols, b.have = make([]tqCol, len(p.fields)), make([]bool, len(p.fields))
+		}
+		clear(b.have)
+		sel = sel[:0]
+		for i := range n {
+			sel = append(sel, int32(i))
+		}
+		for _, c := range p.conj {
+			if len(sel) == 0 {
+				return false, nil
+			}
+			if err := decode(b, c.uses); err != nil {
+				return true, err
+			}
+			truth = slices.Grow(truth[:0], len(sel))[:len(sel)]
+			c.eval(b, sel, truth, &scratch)
+			k := 0
+			for i, r := range sel {
+				sel[k] = r
+				if truth[i] == tqTrue {
+					k++
+				}
+			}
+			sel = sel[:k]
+		}
+		if len(p.aggs) > 0 {
+			st.Selected += int64(len(sel))
+			if err := decode(b, aggFields); err != nil {
+				return true, err
+			}
+			for _, a := range p.aggs {
+				if a.field < 0 {
+					a.add(0, nil, sel)
+				} else {
+					a.add(p.fields[a.field].class, &b.cols[a.field], sel)
+				}
+			}
+			return false, nil
+		}
+		if p.sorted {
+			if err := decode(b, p.order); err != nil {
+				return true, err
+			}
+			var taken []tqKept
+			k := 0
+			for _, r := range sel {
+				at := p.placeOf(b, r)
+				if p.after != nil && p.cmp(&at, p.after) <= 0 {
+					continue
+				}
+				st.Selected++
+				if len(best.rows) == limit && p.cmp(&at, &best.rows[0].at) >= 0 {
+					more = true
+					continue
+				}
+				taken = append(taken, tqKept{at: at})
+				sel[k] = r
+				k++
+			}
+			sel = sel[:k]
+			if err := decode(b, p.sel); err != nil {
+				return true, err
+			}
+			own := func(v TypedValue) TypedValue { v.B = bytes.Clone(v.B); return v } // not the whole node that it is in
+			for i, r := range sel {
+				x := taken[i]
+				if len(best.rows) == limit && p.cmp(&x.at, &best.rows[0].at) >= 0 {
+					more = true
+					continue
+				}
+				for j := range x.at.sort {
+					x.at.sort[j] = own(x.at.sort[j])
+				}
+				for _, f := range p.sel {
+					x.vals = append(x.vals, own(b.cols[f].get(p.fields[f].class, int(r))))
+				}
+				if heap.Push(best, x); len(best.rows) > limit {
+					heap.Pop(best)
+					more = true
+				}
+			}
+			return false, nil
+		}
+		if len(p.order) > 0 { // in the order of an index: what the place names is decoded, and what was given is passed over
+			if err := decode(b, p.order); err != nil {
+				return true, err
+			}
+			if p.after != nil {
+				k := 0
+				for _, r := range sel {
+					if at := p.placeOf(b, r); p.cmp(&at, p.after) > 0 {
+						sel[k] = r
+						k++
+					}
+				}
+				sel = sel[:k]
+			}
+		}
+		if limit > 0 && len(sel) > limit-emitted {
+			sel, more = sel[:limit-emitted], true
+		}
+		if err := decode(b, p.sel); err != nil {
+			return true, err
+		}
+		for i, r := range sel {
+			row.key = b.keys[r]
+			for j, f := range p.sel {
+				row.vals[j] = b.cols[f].get(p.fields[f].class, int(r))
+			}
+			st.Selected++
+			emitted++
+			last = p.placeOf(b, r)
+			if stop, err := emit(row); err != nil || stop {
+				more = more || stop && (i < len(sel)-1 || int(r) < n-1)
+				return true, err
+			}
+		}
+		return limit > 0 && emitted == limit, nil
+	}
+	size := 64
+	if limit == 0 || p.sorted || len(p.aggs) > 0 {
+		size = tqBatchRows
+	}
+	stopped := false
+	for i := range p.ranges {
+		r, back := p.ranges[i], p.back && p.by == nil
+		if back {
+			r = p.ranges[len(p.ranges)-1-i]
+		}
+		if p.after != nil && p.by != nil && !p.sorted {
+			if r.lo = max(r.lo, p.by.place(p)); r.hi != "" && r.lo >= r.hi {
+				continue
+			}
+		} else if p.after != nil && !p.sorted {
+			if back {
+				if r.hi == "" || p.after.key < r.hi {
+					r.hi = p.after.key
+				}
+			} else {
+				r.lo = max(r.lo, p.after.key+"\x00")
+			}
+			if r.hi != "" && r.lo >= r.hi {
+				continue
+			}
+		}
+		scan := p.src.scan
+		if p.by != nil {
+			scan = p.by.scan
+		}
+		err := scan(ctx, r, back, size, func(b *tqBatch) (bool, error) {
+			stop, err := batch(b)
+			stopped = stopped || stop
+			return stop, err
+		})
+		if err != nil {
+			return nil, err
+		}
+		if size = tqBatchRows; stopped {
+			break
+		}
+	}
+	if p.sorted {
+		slices.SortFunc(best.rows, func(a, b tqKept) int { return p.cmp(&a.at, &b.at) })
+		for i := range best.rows {
+			x := &best.rows[i]
+			row.key, row.vals, last = x.at.key, x.vals, x.at
+			if stop, err := emit(row); err != nil {
+				return nil, err
+			} else if stop {
+				more = more || i < len(best.rows)-1
+				break
+			}
+		}
+	} else {
+		more = more || stopped // the rows after the last one were not looked at: there may be none
+	}
+	if more && len(p.aggs) == 0 {
+		p.res.Next = p.token(&last)
+	}
+	for _, a := range p.aggs {
+		p.res.Aggregates = append(p.res.Aggregates, a.result(p.fields))
+	}
+	return &p.res, nil
+}
+
+// ---- collections without a schema --------------------------------------------------------------
+
+// tqJSONRows reads the values of a collection as JSON objects with fields that the request declares. At most one field is the key itself.
+type tqJSONRows struct {
+	rd  *RecordsReader
+	fs  []tqField
+	key int // or -1
+}
+
+func (s *Store) tqJSONSource(rd *RecordsReader, fields []tqField) (*tqJSONRows, error) {
+	x := &tqJSONRows{rd: rd, fs: slices.Clone(fields), key: -1}
+	if len(fields) == 0 || len(fields) > tqMaxFields {
+		return nil, tqErr("collection %s has no schema: the query says what its JSON objects have, 1 to %d fields", rd.root.ID, tqMaxFields)
+	}
+	seen := map[string]bool{}
+	for i := range x.fs {
+		f := &x.fs[i]
+		if f.Name == "" || seen[f.Name] {
+			return nil, tqErr("field %d needs a name of its own", i)
+		}
+		seen[f.Name] = true
+		if !f.Type.valid() {
+			return nil, tqErr("field %q has no type", f.Name)
+		}
+		f.seal()
+		if f.Key != 0 {
+			if f.Key != 1 || x.key >= 0 || f.class != tqClassBytes {
+				return nil, tqErr("field %q: the key of a collection without a schema is one field of text or binary", f.Name)
+			}
+			x.key = i
+		}
+	}
+	return x, nil
+}
+
+func (x *tqJSONRows) fields() []tqField { return x.fs }
+func (x *tqJSONRows) whole() tqRange    { return tqRange{} }
+func (x *tqJSONRows) count() int64      { return x.rd.root.Records }
+
+func (x *tqJSONRows) tuple(prefix []byte, field int, v *TypedValue, part bool) (r tqRange, next []byte, ok bool) {
+	if field != x.key {
+		return r, nil, false
+	}
+	if v.State != TypedPresent { // a key always has one
+		return tqRange{"\x00", "\x00"}, nil, true
+	}
+	r.lo = string(v.B)
+	if r.hi = r.lo + "\x00"; part {
+		r.hi = tqKeyEnd(r.lo)
+	}
+	return r, nil, true
+}
+
+func (x *tqJSONRows) scan(ctx context.Context, r tqRange, reverse bool, max int, fn func(*tqBatch) (bool, error)) error {
+	return x.rd.s.recBatches(x.rd, r, reverse, max, fn)
+}
+
+// recBatches gives the rows of a map in a range, as they are encoded.
+func (s *Store) recBatches(rd *RecordsReader, r tqRange, reverse bool, max int, fn func(*tqBatch) (stop bool, err error)) error {
+	defer s.beginRead()()
+	if r.hi != "" && r.lo >= r.hi {
+		return nil
+	}
+	b := &tqBatch{}
+	end := errors.New("end")
+	flush := func() error {
+		if len(b.keys) == 0 {
+			return nil
+		}
+		stop, err := fn(b)
+		if b.keys, b.rows = b.keys[:0], b.rows[:0]; err == nil && stop {
+			err = end
+		}
+		max = tqBatchRows
+		return err
+	}
+	add := func(k string, v []byte) error {
+		if b.keys, b.rows = append(b.keys, k), append(b.rows, v); len(b.keys) >= max {
+			return flush()
+		}
+		return nil
+	}
+	var err error
+	if reverse {
+		err = s.recDescend(rd.root.tree, r.hi, func(k string, v []byte) error {
+			if k < r.lo {
+				return cmp.Or(flush(), end)
+			}
+			return add(k, v)
+		})
+	} else {
+		it := rd.view.iter(r.lo)
+		for err == nil && it.next() && (r.hi == "" || it.key < r.hi) {
+			err = add(it.key, it.val)
+		}
+		err = cmp.Or(err, it.err())
+	}
+	if err == nil {
+		err = flush()
+	}
+	if err == end {
+		err = nil
+	}
+	return err
+}
+
+func (x *tqJSONRows) decode(b *tqBatch, sel []int32, fields []int) error {
+	parse := false
+	for _, f := range fields {
+		b.cols[f].reset(x.fs[f].class, len(b.keys))
+		parse = parse || f != x.key
+	}
+	for _, r := range sel {
+		bad := func(err error) error { return fmt.Errorf("%w: key %q: %v", errQueryRow, b.keys[r], err) }
+		var obj map[string]json.RawMessage
+		if parse {
+			v, err := recDecode(b.rows[r])
+			if err != nil {
+				return err
+			}
+			raw, err := x.rd.s.recValue(&v)
+			if err != nil {
+				return err
+			}
+			if err := json.Unmarshal(raw, &obj); err != nil || obj == nil {
+				return bad(cmp.Or(err, errors.New("no JSON object")))
+			}
+		}
+		for _, f := range fields {
+			var v TypedValue
+			if f == x.key {
+				v = TypedValue{State: TypedPresent, B: []byte(b.keys[r])}
+				if x.fs[f].Type.Kind == TypedText && !utf8.Valid(v.B) {
+					return bad(errors.New("the key is not text"))
+				}
+			} else if raw, ok := obj[x.fs[f].Name]; ok {
+				var err error
+				if v, err = x.fs[f].value(raw); err != nil {
+					return bad(err)
+				}
+			}
+			b.cols[f].set(x.fs[f].class, int(r), &v)
+		}
+	}
+	return nil
+}
+
+// ---- requests to a store -----------------------------------------------------------------------
+
+// RecordsQuery answers q; emit gets the rows in order (tqPlan.run).
+func (s *Store) RecordsQuery(ctx context.Context, q *RecordsQuery, emit func(*QueryResult, *QueryRow) (stop bool, err error)) (*QueryResult, error) {
+	if !validSnapshotUUID(q.From.ID) || !rootCommitment(q.From.Commitment) {
+		return nil, tqErr("from names a collection")
+	}
+	rd, err := s.RecordsOpen(q.From.ID, q.From.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	if err := composeCommitment(q.From.Commitment, rd.root.commit); err != nil {
+		return nil, fmt.Errorf("%w: from %s: %v", errRecordsConflict, q.From, err)
+	}
+	src, err := s.tqSourceOf(rd, q)
+	if err != nil {
+		return nil, err
+	}
+	indexes, why, err := s.tqIndexes(rd, src, q)
+	defer func() {
+		for _, x := range indexes {
+			x.ix.Close()
+		}
+	}()
+	if err != nil {
+		return nil, err
+	}
+	p, err := tqPlanOf(src, RecordsAt{rd.root.ID, rd.root.Gen, hex.EncodeToString(rd.root.commit[:])}, q, indexes)
+	if err != nil {
+		return nil, err
+	}
+	p.res.Stats.Why = append(why, p.res.Stats.Why...)
+	return p.run(ctx, func(r *QueryRow) (bool, error) { return emit(&p.res, r) })
+}
+
+// queryReply is RecordsQuery as one answer of a server: at most tqMaxLimit rows and about tqReplyBytes, the rest with its token.
+func (s *Store) queryReply(ctx context.Context, q *RecordsQuery) (any, error) {
+	if q.Limit == 0 || q.Limit > tqMaxLimit {
+		if len(q.Aggregate) == 0 {
+			q.Limit = tqMaxLimit
+		}
+	}
+	rows := []byte{'['}
+	res, err := s.RecordsQuery(ctx, q, func(x *QueryResult, r *QueryRow) (bool, error) {
+		if len(rows) > 1 {
+			rows = append(rows, ',')
+		}
+		rows = x.AppendRow(rows, r)
+		return len(rows) >= tqReplyBytes, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return struct {
+		*QueryResult
+		Rows json.RawMessage `json:"rows"`
+	}{res, append(rows, ']')}, nil
+}
+
+// queryPages prints the rows of a query as JSON lines, page after page until its limit or the end, or its aggregates as one line. The
+// first answer names the generation, which the others are asked for.
+func queryPages(q *RecordsQuery, w io.Writer, call func(body []byte) (json.RawMessage, error)) error {
+	out := bufio.NewWriter(w)
+	for left := q.Limit; ; {
+		body, err := json.Marshal(q)
+		if err != nil {
+			return err
+		}
+		data, err := call(body)
+		if err != nil {
+			return errors.Join(err, out.Flush())
+		}
+		var r struct {
+			QueryResult
+			Rows []json.RawMessage `json:"rows"`
+		}
+		if err := json.Unmarshal(data, &r); err != nil {
+			return err
+		}
+		if len(q.Aggregate) > 0 || q.Explain {
+			if q.Explain {
+				data, err = json.Marshal(r.Stats)
+			} else {
+				data, err = json.Marshal(r.Aggregates)
+			}
+			out.Write(append(data, '\n'))
+			return errors.Join(err, out.Flush())
+		}
+		for _, x := range r.Rows {
+			out.Write(append(x, '\n'))
+		}
+		if left > 0 {
+			if left -= len(r.Rows); left <= 0 {
+				return out.Flush()
+			}
+			q.Limit = left
+		}
+		if r.Next == "" {
+			return out.Flush()
+		}
+		q.From, q.After = r.Root, r.Next
+	}
+}
+
+// ---- typed collections as a source -------------------------------------------------------------
+
+// tqTypedRows are the rows of a typed collection (section 16zz6): all of its schema's fields, the key's among them.
+type tqTypedRows struct {
+	t    *TypedReader
+	fs   []tqField
+	sels map[string]*typedSel
+}
+
+func (s *Store) tqSourceOf(rd *RecordsReader, q *RecordsQuery) (tqSource, error) {
+	if rd.root.Schema == 0 {
+		return s.tqJSONSource(rd, q.Fields)
+	}
+	if len(q.Fields) > 0 {
+		return nil, tqErr("collection %s has a schema: a query declares no fields", rd.root.ID)
+	}
+	t, err := typedReaderOf(rd)
+	if err != nil {
+		return nil, err
+	}
+	x := &tqTypedRows{t: t, sels: map[string]*typedSel{}}
+	for i := range t.schema.Fields {
+		f := &t.schema.Fields[i]
+		y := tqField{Name: f.Name, Type: f.Type, Key: slices.Index(t.schema.key, i) + 1}
+		y.seal()
+		x.fs = append(x.fs, y)
+	}
+	return x, nil
+}
+
+func (x *tqTypedRows) fields() []tqField { return x.fs }
+func (x *tqTypedRows) whole() tqRange    { return tqRange{typedPartRow, tqKeyEnd(typedPartRow)} }
+func (x *tqTypedRows) count() int64      { return x.t.rd.root.Rows }
+
+func (x *tqTypedRows) tuple(prefix []byte, field int, v *TypedValue, part bool) (r tqRange, next []byte, ok bool) {
+	if x.fs[field].Key == 0 {
+		return r, nil, false
+	}
+	r, next = tqElement(prefix, x.fs[field].Type, v, part, false)
+	return r, next, true
+}
+
+// tqElement is tqSource.tuple for elements of typed tuples, in a key or an index, where desc inverts them. A text that goes on after e
+// has e 00 ff, or inverted e ff 00, where e ends; what follows a whole element e is neither 00 nor ff. So all with this element, and no
+// longer text, are in [e, e ff), or inverted [e 01, e ff).
+func tqElement(prefix []byte, t TypedType, v *TypedValue, part, desc bool) (r tqRange, next []byte) {
+	enc := func(v *TypedValue) []byte {
+		b := TypedAppendOrder(bytes.Clone(prefix), t, v)
+		if part {
+			b = b[:len(b)-1] // without the byte that ends it
+		}
+		if desc {
+			idxFlip(b[len(prefix):])
+		}
+		return b
+	}
+	whole := func(a, b []byte) tqRange {
+		if part {
+			return tqRange{string(a), tqKeyEnd(string(a))}
+		} else if desc {
+			a = append(bytes.Clone(a), 1)
+		}
+		return tqRange{string(a), string(b) + "\xff"}
+	}
+	first := enc(v)
+	if v.State == TypedPresent && v.F == 0 && (t.Kind == TypedFloat32 || t.Kind == TypedFloat64) { // -0 and 0 are equal, and neighbours
+		a, b := *v, *v
+		a.F, b.F = math.Copysign(0, -1), 0
+		if desc {
+			a, b = b, a
+		}
+		return whole(enc(&a), enc(&b)), nil
+	}
+	return whole(first, first), first
+}
+
+func (x *tqTypedRows) scan(ctx context.Context, r tqRange, reverse bool, max int, fn func(*tqBatch) (bool, error)) error {
+	return x.t.rd.s.recBatches(x.t.rd, r, reverse, max, fn)
+}
+
+func (x *tqTypedRows) decode(b *tqBatch, sel []int32, fields []int) error {
+	id := fmt.Sprint(fields)
+	c := x.sels[id]
+	if c == nil {
+		names := make([]string, len(fields))
+		for i, f := range fields {
+			names[i] = x.fs[f].Name
+		}
+		var err error
+		if c, err = x.t.pick(names, false); err != nil {
+			return err
+		}
+		x.sels[id] = c
+	}
+	for _, f := range fields {
+		b.cols[f].reset(x.fs[f].class, len(b.keys))
+	}
+	var row TypedRow
+	for _, r := range sel {
+		if err := c.row(b.keys[r], b.rows[r], &row); err != nil {
+			return err
+		}
+		for i, f := range fields {
+			b.cols[f].set(x.fs[f].class, int(r), &row.Values[i])
+		}
+	}
+	return nil
+}
+
+// ---- rows by an index ---------------------------------------------------------------------------
+
+// tqIndex is an index (section 16zz7) that answers for the source generation: its records are the same. It says which rows may be
+// selected, and gives them in its order; each is read from the source, compared with its posting, and judged by the whole expression.
+type tqIndex struct {
+	ix     *IndexReader
+	rd     *RecordsReader
+	fields []tqOrdered // of the source, as the index has them
+	types  []TypedType
+}
+
+// idxKindOf is the name that an index has for a type.
+func idxKindOf(t TypedType) string {
+	switch t.Kind {
+	case TypedInt32, TypedInt64:
+		return "int"
+	case TypedUint32, TypedUint64:
+		return "uint"
+	}
+	if t.Kind == TypedDecimal {
+		return "decimal"
+	}
+	return t.String()
+}
+
+// tqIndexes opens the indexes that a query may use. An index that does not answer for exactly these records is never used; why says so.
+func (s *Store) tqIndexes(rd *RecordsReader, src tqSource, q *RecordsQuery) (out []*tqIndex, why []string, err error) {
+	if q.Index == "none" {
+		return nil, nil, nil
+	}
+	var ids []string
+	if q.Index != "" {
+		ids = []string{q.Index}
+	} else if q.Where == nil && len(q.Order) == 0 {
+		return nil, nil, nil
+	} else if ids, err = s.indexesOf(rd.root.ID); err != nil {
+		return nil, nil, err
+	}
+	no := func(id, reason string, err error) error {
+		if q.Index != "" {
+			if err == nil {
+				err = tqErr("index %s: %s", id, reason)
+			}
+			return err
+		}
+		why = append(why, id+": "+reason)
+		return nil
+	}
+	typed := rd.root.Schema > 0
+	for _, id := range ids {
+		ix, err := s.IndexFor(id, rd.root)
+		if errors.Is(err, errIndexStale) || errors.Is(err, errNoIndex) || errors.Is(err, errNoSuchRecords) {
+			if err = no(id, "no generation of it answers for this generation of the source", err); err != nil {
+				return out, why, err
+			}
+			continue
+		}
+		if err != nil {
+			return out, why, err
+		}
+		x := &tqIndex{ix: ix, rd: rd}
+		reason := ""
+		if typed != (ix.def.Format == "typed") || !typed && ix.def.Format != "json" {
+			reason = "it reads the records otherwise"
+		}
+		fs := src.fields()
+		for i := 0; i < len(ix.def.Fields) && reason == ""; i++ {
+			f := &ix.def.Fields[i]
+			at := slices.IndexFunc(fs, func(g tqField) bool {
+				if g.Key > 0 && !typed {
+					return f.Path == idxKeyField
+				}
+				return !typed && g.Name == f.Path && !strings.HasPrefix(f.Path, "/")
+			})
+			if typed {
+				if k, ok := src.(*tqTypedRows).t.schema.byID(f.ID); ok {
+					at = k
+				}
+			}
+			switch {
+			case at < 0 && i == 0:
+				reason = "the query does not declare its first field"
+			case at < 0:
+			case idxKindOf(fs[at].Type) != f.Type || !typed && f.Type == "decimal": // an index on JSON keeps no scale
+				if i == 0 {
+					reason = fmt.Sprintf("its field %q is %s", fs[at].Name, f.Type)
+				}
+				at = -1
+			}
+			if at < 0 {
+				x.fields = append(x.fields, tqOrdered{-1, f.Desc})
+				x.types = append(x.types, TypedType{})
+				continue
+			}
+			x.fields, x.types = append(x.fields, tqOrdered{at, f.Desc}), append(x.types, fs[at].Type)
+		}
+		if reason != "" {
+			ix.Close()
+			if err := no(id, reason, nil); err != nil {
+				return out, why, err
+			}
+			continue
+		}
+		out = append(out, x)
+	}
+	return out, why, nil
+}
+
+// idxKnown remembers which collections are indexes, and of what, so that a query does not look at every collection of the store. It is a
+// hint: one that is missed is not used, and one that is there is opened and asked whether it answers.
+type idxKnown struct {
+	at uint64              // volState.idxSeq when it was made
+	in map[string]string   // index to source
+	of map[string][]string // and back
+}
+
+// indexesOf lists the collections whose heads say that they are indexes of a source.
+func (s *Store) indexesOf(source string) ([]string, error) {
+	if k := s.vols.idxKnown.Load(); k != nil && k.at == s.vols.idxSeq.Load() {
+		return k.of[source], nil
+	}
+	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}}
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range ids {
+		r, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if b, _, ok := idxNoteParse(r.Note); ok {
+			k.in[id] = b.Source
+			k.of[b.Source] = append(k.of[b.Source], id)
+		}
+	}
+	if !s.sharedOpen { // another process writes what a shared open reads
+		s.vols.idxKnown.Store(k)
+	}
+	return k.of[source], nil
+}
+
+// idxNamed is told of every generation of a collection that got its name.
+func (s *Store) idxNamed(r *RecordsRoot) {
+	b, _, is := idxNoteParse(r.Note)
+	k := s.vols.idxKnown.Load()
+	if k == nil && is || k != nil && k.in[r.ID] != b.Source {
+		s.vols.idxSeq.Add(1)
+	}
+}
+
+// index chooses between the source and its indexes by about how many rows each would read. It changes how an answer is found, not
+// which it is: without an index the plan is complete.
+func (p *tqPlan) index(l []*tqIndex, fixed func(int) bool) error {
+	st := &p.res.Stats
+	if st.Path == "count" || st.Path == "none" || len(l) == 0 {
+		return nil
+	}
+	const fetch = 16 // a row by its posting against one of a scan (DF247 raw/lab.txt: they meet where an index gives 5% of the rows)
+	s, root := l[0].rd.s, l[0].rd.root
+	rows := float64(p.src.count())
+	if st.Path == "keys" {
+		rows = 0
+		for i, r := range p.ranges {
+			if i == 64 {
+				rows *= float64(len(p.ranges)) / 64
+				break
+			}
+			a, err := s.idxRank(root.tree, r.lo)
+			if err != nil {
+				return err
+			}
+			b := 1.0
+			if r.hi != "" {
+				if b, err = s.idxRank(root.tree, r.hi); err != nil {
+					return err
+				}
+			}
+			rows += max(0, b-a) * float64(root.Records)
+		}
+	}
+	best := rows
+	if p.sorted == false && p.q.Limit > 0 && len(p.conj) == 0 {
+		best = min(best, float64(p.q.Limit))
+	}
+	if p.q.Index != "" {
+		best = math.Inf(1)
+	}
+	for _, x := range l {
+		name := volKey(x.ix.rd.root.ID, x.ix.rd.root.Gen)
+		ranges, n := tqRanges(p.conj, x.fields, nil, x.tuple)
+		// In its order: what the query orders by is exactly what the index has besides fixed fields.
+		var free []tqOrdered
+		for _, f := range x.fields {
+			if f.field < 0 || !fixed(f.field) {
+				free = append(free, f)
+			}
+		}
+		ordered := !p.back && len(free) == len(p.order)
+		for i := 0; ordered && i < len(free); i++ {
+			ordered = free[i].field == p.order[i] && free[i].desc == p.desc[i]
+		}
+		if n == 0 && !ordered {
+			st.Why = append(st.Why, name+": the expression does not bound its first field")
+			if p.q.Index != "" {
+				return tqErr("index %s: the expression does not bound its first field, and the order is not its own", x.ix.rd.root.ID)
+			}
+			continue
+		}
+		est := 0.0
+		for i, r := range ranges {
+			if i == 64 {
+				est *= float64(len(ranges)) / 64
+				break
+			}
+			k, err := x.ix.estimate(r.lo, r.hi)
+			if err != nil {
+				return err
+			}
+			est += float64(k)
+		}
+		cost := est * fetch
+		if ordered && p.q.Limit > 0 && len(p.aggs) == 0 && n >= len(p.conj) { // stops at the limit
+			cost = min(est, float64(p.q.Limit)) * fetch
+		}
+		if !ordered && len(p.aggs) == 0 && (p.q.Limit == 0 && est > tqMaxLimit/2 || p.q.Limit > tqMaxLimit) && p.q.Index == "" {
+			st.Why = append(st.Why, fmt.Sprintf("%s: about %.0f rows, to be sorted", name, est))
+			continue
+		}
+		if cost >= best {
+			st.Why = append(st.Why, fmt.Sprintf("%s: about %.0f rows by it, %.0f without", name, est, rows))
+			continue
+		}
+		best = cost
+		p.by, p.ranges, p.sorted = x, ranges, !ordered && len(p.aggs) == 0
+		st.Path, st.Index, st.Ranges, st.Estimate = "index", name, len(ranges), int64(est+0.5)
+	}
+	return nil
+}
+
+func (x *tqIndex) tuple(prefix []byte, field int, v *TypedValue, part bool) (r tqRange, next []byte, ok bool) {
+	i := slices.IndexFunc(x.fields, func(f tqOrdered) bool { return f.field == field })
+	if i < 0 {
+		return r, nil, false
+	}
+	r, next = tqElement(prefix, x.types[i], v, part, x.fields[i].desc)
+	return r, next, true
+}
+
+// place is the posting after that of the row where an answer stopped, in the order of the index.
+func (x *tqIndex) place(p *tqPlan) string {
+	var b []byte
+	k := 0
+	for i, f := range x.fields {
+		var v TypedValue
+		if k < len(p.order) && p.order[k] == f.field {
+			v = p.after.sort[k]
+			k++
+		} else {
+			n := p.conj[slices.IndexFunc(p.conj, func(n *tqNode) bool { return n.op == "eq" && n.field == f.field && n.other < 0 })]
+			v = n.val
+		}
+		at := len(b)
+		if b = TypedAppendOrder(b, x.types[i], &v); f.desc {
+			idxFlip(b[at:])
+		}
+	}
+	return string(append(b, 1)) + strings.TrimPrefix(p.after.key, x.ix.part) + "\x00"
+}
+
+func (x *tqIndex) scan(ctx context.Context, r tqRange, _ bool, max int, fn func(*tqBatch) (bool, error)) error {
+	s := x.rd.s
+	defer s.beginRead()()
+	if r.hi != "" && r.lo >= r.hi {
+		return nil
+	}
+	m := x.ix.merge(nil, r.lo, r.hi, false)
+	b := &tqBatch{}
+	var posts []idxEdit
+	var order []int
+	for done := false; !done; {
+		posts, b.keys, b.rows, order = posts[:0], b.keys[:0], b.rows[:0], order[:0]
+		for len(posts) < max {
+			e, ok := m.live()
+			if !ok {
+				done = true
+				break
+			}
+			at, _, err := x.ix.split(e.key, nil)
+			if err != nil {
+				return err
+			}
+			order = append(order, len(posts))
+			posts, b.keys, b.rows = append(posts, e), append(b.keys, x.ix.part+e.key[at+1:]), append(b.rows, nil)
+		}
+		if m.err != nil {
+			return m.err
+		}
+		if len(posts) == 0 {
+			return nil
+		}
+		slices.SortFunc(order, func(i, j int) int { return strings.Compare(b.keys[i], b.keys[j]) }) // each node is gone to once
+		at := s.recSeeker(x.rd.root.tree)
+		for _, i := range order {
+			raw, err := at.row(b.keys[i])
+			if err != nil {
+				return err
+			}
+			var is []idxEdit
+			if raw != nil {
+				is, err = x.ix.edits(nil, b.keys[i][len(x.ix.part):], nil, nil, x.rd, raw)
+			}
+			if err != nil || len(is) != 1 || is[0].key != posts[i].key || !bytes.Equal(is[0].val, posts[i].val) {
+				return fmt.Errorf("%w: record %q is not what its posting says", errIndexCorrupt, b.keys[i])
+			}
+			b.rows[i] = raw
+		}
+		stop, err := fn(b)
+		if err != nil || stop {
+			return err
+		}
+		max = tqBatchRows
+	}
+	return ctx.Err()
+}
+
+// ---- typed rows in indexes ------------------------------------------------------------------------
+
+// Format "typed" of indexes: fields by the IDs of the schema that the definition names. An ID keeps its meaning whatever the schema
+// becomes: a renamed field is the same field, one that is dropped is missing from rows written since, and one that a row is too old for has its
+// initial value. So what is indexed is a function of the row and the definition. A float32 that became a float64 is the exception: a
+// value that is no float32 makes the index refuse the generation.
+func init() { idxFormats["typed"] = idxTypedFormat }
+
+// idxTypedView reads rows of one generation for an index.
+type idxTypedView struct {
+	src  *RecordsReader
+	cur  *TypedSchema // of the generation: how keys are read
+	sel  *typedSel
+	keys []int // by field of the definition: its place in the key, or -1
+	vals []int // or its place in sel
+}
+
+func idxTypedFormat(d *IndexDef) (*idxFormat, error) {
+	fields := slices.Concat(d.Fields, d.Include)
+	for i, f := range fields {
+		if f.ID == 0 || d.Schema == "" {
+			return nil, fmt.Errorf("%w: field %d: an index of a typed collection names its schema and its fields by ID", errIndex, i)
+		}
+	}
+	var mu sync.Mutex
+	var views []*idxTypedView // a refresh reads two generations
+	view := func(src *RecordsReader) (*idxTypedView, error) {
+		for _, v := range views {
+			if v.src == src {
+				return v, nil
+			}
+		}
+		t, err := typedReaderOf(src)
+		if err != nil {
+			return nil, err
+		}
+		def := t.schema
+		for def.Number > 1 && hex.EncodeToString(def.hash[:]) != d.Schema {
+			if def, err = t.schemaAt(def.Number - 1); err != nil {
+				return nil, err
+			}
+		}
+		if hex.EncodeToString(def.hash[:]) != d.Schema {
+			return nil, fmt.Errorf("%w: the source has never had the schema %.16s of the definition", errIndex, d.Schema)
+		}
+		v := &idxTypedView{src: src, cur: t.schema, sel: &typedSel{t: &TypedReader{rd: src, schema: def, schemas: t.schemas}, plans: map[uint32]*typedPlan{}}}
+		for i, f := range fields {
+			at, ok := def.byID(f.ID)
+			if !ok || idxKindOf(def.Fields[at].Type) != f.Type {
+				return nil, fmt.Errorf("%w: field %d: schema %d has no field %d of type %s", errIndex, i, def.Number, f.ID, f.Type)
+			}
+			if k := slices.Index(def.Key, f.ID); k >= 0 {
+				v.keys, v.vals = append(v.keys, k), append(v.vals, -1)
+				continue
+			}
+			k := slices.Index(v.sel.want, at)
+			if k < 0 {
+				k = len(v.sel.want)
+				v.sel.want = append(v.sel.want, at)
+			}
+			v.keys, v.vals = append(v.keys, -1), append(v.vals, k)
+		}
+		if views = append(views, v); len(views) > 2 {
+			views = views[1:]
+		}
+		return v, nil
+	}
+	return &idxFormat{part: typedPartRow, count: func(r *RecordsRoot) int64 { return r.Rows }, val: true,
+		extract: func(src *RecordsReader, key string, val []byte, out []IndexValue) error {
+			mu.Lock()
+			defer mu.Unlock()
+			v, err := view(src)
+			if err != nil {
+				return err
+			}
+			tuple, err := v.cur.readTuple([]byte(key), nil)
+			if err != nil {
+				return err
+			}
+			var row TypedRow
+			if err := v.sel.decode(key, val, &row); err != nil {
+				return err
+			}
+			for i, f := range fields {
+				at, _ := v.sel.t.schema.byID(f.ID)
+				t := v.sel.t.schema.Fields[at].Type
+				var x *TypedValue
+				if v.keys[i] >= 0 {
+					x = &tuple[v.keys[i]]
+				} else {
+					x = &row.Values[v.vals[i]]
+				}
+				if t.Kind == TypedFloat32 && x.State == TypedPresent && x.F == x.F && float64(float32(x.F)) != x.F {
+					return fmt.Errorf("field %q has a value that is no float32, as the index has it", v.sel.t.schema.Fields[at].Name)
+				}
+				out[i] = IndexValue(TypedAppendOrder(nil, t, x))
+			}
+			return nil
+		}}, nil
+}
+
+// idxTypedDef completes a definition on a typed collection: fields may be given by name, the schema is that of the generation.
+func (s *Store) idxTypedDef(d *IndexDef, gen uint64) error {
+	if !validSnapshotUUID(d.Source) {
+		return nil // refused as a definition
+	}
+	r, err := s.RecordsRootAt(d.Source, gen)
+	if err != nil {
+		return err
+	}
+	if r.Schema == 0 {
+		if d.Format == "typed" {
+			return fmt.Errorf("%w: the source has no schema", errIndex)
+		}
+		return nil
+	}
+	if d.Format != "" && d.Format != "typed" {
+		return fmt.Errorf("%w: the source is a typed collection, which has one format, typed", errIndex)
+	}
+	t, err := s.TypedOpen(d.Source, r.Gen)
+	if err != nil {
+		return err
+	}
+	defer t.Close()
+	d.Format = "typed"
+	if d.Schema != "" && d.Schema != hex.EncodeToString(t.schema.hash[:]) {
+		return fmt.Errorf("%w: the source's schema is %x", errIndex, t.schema.hash)
+	}
+	d.Schema = hex.EncodeToString(t.schema.hash[:])
+	d.Fields, d.Include = slices.Clone(d.Fields), slices.Clone(d.Include)
+	for _, l := range [][]IndexField{d.Fields, d.Include} {
+		for i := range l {
+			f := &l[i]
+			at, ok := 0, false
+			if f.ID != 0 {
+				at, ok = t.schema.byID(f.ID)
+			} else {
+				at, ok = t.schema.names[f.Path]
+			}
+			if !ok {
+				return fmt.Errorf("%w: the schema has no field %q (%d)", errIndex, f.Path, f.ID)
+			}
+			g := &t.schema.Fields[at]
+			if kind := idxKindOf(g.Type); cmp.Or(f.Type, kind) != kind {
+				return fmt.Errorf("%w: field %q is %s", errIndex, g.Name, kind)
+			} else {
+				f.ID, f.Path, f.Type = g.ID, g.Name, kind
+			}
+		}
+	}
+	return nil
+}
+
+// ---- typed batches, merges and indexes in transactions ---------------------------------------------
+//
+// A root of a transaction (section 16zx) that is a record collection takes, instead of plain records, a batch of typed rows (typed), or
+// what another collection has since a base (bring), and may name indexes of the collection (indexes). Each of these gets the
+// generation that answers for the collection's next one in the same decision. Every check is made while the locks of all are held, against
+// what the transaction itself has staged: the rows against the schema, the postings of changed rows against unique tuples. If one fails,
+// nothing of the transaction happens. After it, or after a crash in it, a collection and its index are both the old or both the new.
+//
+// A change that does not name an index leaves it behind. That is no wrong answer: an index answers only for a source with the contents
+// it was made from, so a query then reads the rows, and says why. The next change that names it takes in what it missed, while the
+// generation that it stands at is there; after that a refresh makes it anew.
+
+var errRecordsTxn = fmt.Errorf("%w: transaction", errRecords)
+
+// compose makes the next functions of what this section adds to roots, and the roots of indexes that are named.
+func (q *TransactionRequest) compose(s *Store) error {
+	if !slices.ContainsFunc(q.Roots, func(r TransactionRoot) bool { return r.Typed != nil || r.Bring != nil || len(r.Indexes) > 0 }) {
+		return nil
+	}
+	roots := slices.Clone(q.Roots)
+	for i := range q.Roots {
+		r := roots[i]
+		if r.Typed == nil && r.Bring == nil && len(r.Indexes) == 0 {
+			continue
+		}
+		bad := func(format string, a ...any) error {
+			return fmt.Errorf("%w: root %d: "+format, append([]any{errRecordsTxn, i}, a...)...)
+		}
+		if r.Records == "" || r.Create || r.next != nil {
+			return bad("typed, bring and indexes belong to a record collection that is there")
+		}
+		if b2i(r.Typed != nil)+b2i(r.Bring != nil)+b2i(r.From != nil || r.Batch != nil) > 1 {
+			return bad("one of typed, bring, and from with batch")
+		}
+		did := &recDid{}
+		roots[i].did = did
+		switch {
+		case r.Typed != nil:
+			if err := r.Typed.check(); err != nil {
+				return fmt.Errorf("root %d: %w", i, err)
+			}
+			roots[i].next = typedNext(s, r.Typed, did)
+		case r.Bring != nil:
+			if err := r.Bring.check(); err != nil {
+				return fmt.Errorf("root %d: %w", i, err)
+			}
+			if r.Bring.Plan || r.Bring.Expect != 0 || r.Bring.Note != "" {
+				return bad("expect and note of a merge are the root's, and a plan is no change")
+			}
+			roots[i].next = mergeNext(s, r.Bring, did)
+		}
+		for k, id := range r.Indexes {
+			if !validSnapshotUUID(id) || slices.Contains(r.Indexes[:k], id) {
+				return bad("index %d is not the ID of a collection, or there twice", k)
+			}
+			roots = append(roots, TransactionRoot{Records: id, next: indexNext(s, i, r.Records)})
+		}
+	}
+	q.Roots = roots
+	return nil
+}
+
+// recDid is what a typed batch or a merge says of itself when it was staged.
+type recDid struct {
+	typed  *TypedBatchResult
+	merged *RecordsMerged
+}
+
+type rootNext = func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error)
+
+// put is the content of head, or of from, with a batch of this program's own over it.
+func (s *Store) recPut(head, from *RecordsRoot, b *RecordBatch, sink *volSink) (*RecordsRoot, error) {
+	p, err := s.recPlan(from.tree, b.Ops)
+	if err != nil {
+		return nil, err
+	}
+	r := from.as(head.succeed(b.Note))
+	return r, p.apply(s, sink, r)
+}
+
+// typedNext is the generation that a typed batch makes of the head.
+func typedNext(s *Store, q *TypedBatch, to *recDid) rootNext {
+	return func(head *RecordsReader, _ []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		t, err := typedReaderOf(head)
+		if err != nil {
+			return nil, err
+		}
+		b, mark, did, err := t.stage(q)
+		if err != nil {
+			return nil, err
+		}
+		to.typed = did
+		r, err := s.recPut(head.root, head.root, b, sink)
+		if err != nil {
+			return nil, err
+		}
+		r.Schema, r.SchemaHash, r.Rows = mark.schema, mark.hash, mark.rows
+		did.Committed = true
+		return r, nil
+	}
+}
+
+// RecordsUnmerged refuses a transaction that would merge records which both sides changed. It has the plan, with the conflicts.
+type RecordsUnmerged struct{ *RecordsMerged }
+
+func (e *RecordsUnmerged) Error() string {
+	return fmt.Sprintf("%v: %d since %s; nothing was done", errRecordsMerge, e.ConflictCount, e.Base)
+}
+func (e *RecordsUnmerged) Unwrap() error { return errRecordsMerge }
+
+// mergeNext is the generation that a merge makes of the head (section 16zz8).
+func mergeNext(s *Store, q *RecordsMergeRequest, to *recDid) rootNext {
+	return func(head *RecordsReader, _ []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		p, done, err := s.recMergeOf(head, q)
+		defer done()
+		if err != nil {
+			return nil, err
+		}
+		if p.Status == "conflict" {
+			return nil, &RecordsUnmerged{&p.RecordsMerged}
+		}
+		to.merged = &p.RecordsMerged
+		if p.Status == "unchanged" {
+			return head.root, nil
+		}
+		return p.store(s, sink)
+	}
+}
+
+// recMergeOf plans a merge into ours. done lets go of the other generations, also after an error.
+func (s *Store) recMergeOf(ours *RecordsReader, q *RecordsMergeRequest) (p *recMergePlan, done func(), err error) {
+	var held []*RecordsReader
+	done = func() {
+		for _, rd := range held {
+			rd.Close()
+		}
+	}
+	if _, _, is := idxNoteParse(ours.root.Note); is {
+		return nil, done, fmt.Errorf("%w: %s", errIndexRecords, ours.root.ID)
+	}
+	theirs, err := s.RecordsOpen(q.From.ID, q.From.Generation)
+	if err != nil {
+		return nil, done, fmt.Errorf("from %s: %w", q.From, err)
+	}
+	held = append(held, theirs)
+	if err := composeCommitment(q.From.Commitment, theirs.root.commit); err != nil {
+		return nil, done, fmt.Errorf("%w: from %s: %v", errRecordsConflict, q.From, err)
+	}
+	base, err := s.recBase(ours.root, theirs.root, q.Base)
+	if err != nil {
+		return nil, done, err
+	}
+	held = append(held, base)
+	p, err = s.recMergePlan(base.root, ours.root, theirs.root, q)
+	return p, done, err
+}
+
+// indexNext is the next generation of an index for the one that root at of the transaction makes of its source.
+func indexNext(s *Store, at int, source string) rootNext {
+	return func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		ix, err := idxRead(head)
+		if err != nil {
+			return nil, err
+		}
+		if ix.def.Source != source {
+			return nil, fmt.Errorf("%w: %s is an index of %s", errIndex, head.root.ID, ix.def.Source)
+		}
+		was, err := s.RecordsOpen(source, 0) // what the transaction makes has no name yet, and the lock of the source is held
+		if err != nil {
+			return nil, err
+		}
+		defer was.Close()
+		to := made[at].reader(s)
+		var b *RecordBatch
+		if ix.Answers(was.root) == "contents" { // the same records under another number, as after going back: from there, not from a generation that may be gone
+			more := false
+			ix.st.IndexBinding = ix.binding(was.root)
+			if b, more, err = s.idxStep(ix, to, nil, &IndexResult{}); err == nil && more {
+				err = fmt.Errorf("%w: more than %d changes of postings at once", errIndex, idxStepRows)
+			}
+		} else {
+			b, err = s.idxFollow(head, to)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
+		}
+		return s.recPut(head.root, head.root, b, sink)
+	}
+}
+
+// indexFork is the first generation of a fork of an index generation of, whose source is the fork that root at makes. It has the
+// postings as they are, or, if of did not answer for what was forked (stale), none: a refresh makes them.
+func indexFork(s *Store, of *RecordsRoot, at int) rootNext {
+	return func(_ *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		ix, err := idxRead(&RecordsReader{s: s, root: of, view: ftView{s: s, kind: recMap, tree: of.tree}, closed: true})
+		if err != nil {
+			return nil, err
+		}
+		to := made[at].root.rec
+		fresh := ix.Answers(to) == ""
+		def := ix.def
+		def.Source = to.ID
+		p, err := def.plan()
+		if err != nil {
+			return nil, err
+		}
+		st, from := ix.State(), of
+		if fresh {
+			st, from = IndexState{}, &RecordsRoot{}
+		}
+		st.IndexBinding = p.binding(to)
+		d, err := json.Marshal(p.def)
+		if err != nil {
+			return nil, err
+		}
+		r, err := s.recPut(&RecordsRoot{}, from, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: idxKeyDef, Value: d}, idxStateOp(&st)}, Note: idxNoteOf(p.hash, &st)}, sink)
+		if err == nil {
+			r.OriginID, r.OriginGen, r.Origin = of.ID, of.Gen, of.commit
+		}
+		return r, err
+	}
+}
+
+// ownCompose checks for an owner what this section adds to a root.
+func (r *TransactionRoot) ownCompose(has func(*rootKind, string) error) error {
+	for _, id := range r.Indexes {
+		if err := has(recordKind, id); err != nil {
+			return err
+		}
+	}
+	if r.Bring != nil {
+		if err := has(recordKind, r.Bring.From.ID); err != nil {
+			return err
+		}
+		if r.Bring.Base != nil {
+			return has(recordKind, r.Bring.Base.ID)
+		}
+	}
+	return nil
+}
+
+// ---- workspaces with collections ------------------------------------------------------------------------
+//
+// A collection is a member of a workspace as a tree is (section 16zj3). A fork is a collection of its own with the records as they
+// were. Applying compares base, ours and theirs by key (section 16zz8), and a conflict names the record, with what it was and is on
+// both sides; the request takes one side for the member, or says it for each record (resolve). An index that is a member beside its source
+// is forked with it, answers at once, and is never merged: it gets the postings of what the merge made of its source, in the same decision.
+
+// indexSource is the member whose records member i, an index, is made of; -1: it is no index, or its source is not a member.
+func (x *captureSide) indexSource(i int) int {
+	if x.members[i].Kind != "records" {
+		return -1
+	}
+	b, _, ok := idxNoteParse(x.records(i).Note)
+	if !ok {
+		return -1
+	}
+	return slices.IndexFunc(x.members, func(m CaptureMember) bool { return m.Kind == "records" && m.ID == b.Source })
+}
+
+// forkRecords completes the root that forks member i, a collection, in a transaction that has made (by ID) the others' places.
+func (x *captureSide) forkRecords(s *Store, i int, made map[string]int, r *TransactionRoot) error {
+	of := x.records(i)
+	if _, _, is := idxNoteParse(of.Note); !is {
+		return nil
+	}
+	// An index whose source is not forked stays one of that source.
+	if j := x.indexSource(i); j >= 0 {
+		if at, ok := made[x.members[j].ID]; ok {
+			r.From, r.next = nil, indexFork(s, of, at)
+			return s.ownDerived("records", of.ID, "records", r.Records) // as a root made from another is (rootPart.open)
+		}
+	}
+	return nil
+}
+
+// mergeRecords is mergeTree for a collection.
+func (s *Store) mergeRecords(x *mergedMember, base, ours, theirs *captureSide, b, o, j int, take string, resolve []RecordsResolve, limit int) error {
+	if _, _, is := idxNoteParse(ours.records(o).Note); is {
+		return nil // it follows its source
+	}
+	at := func(c *captureSide, i int) RecordsAt {
+		m := &c.members[i]
+		return RecordsAt{m.ID, m.Generation, m.Commitment}
+	}
+	from := at(base, b)
+	q := &RecordsMergeRequest{From: at(theirs, j), Base: &from, Prefer: take, Resolve: resolve, Limit: max(limit, 1)}
+	if err := q.check(); err != nil {
+		return err
+	}
+	p, err := s.recMergePlan(base.records(b), ours.records(o), theirs.records(j), q)
+	if errors.Is(err, errRecordsSchemas) {
+		x.conflict(MergeConflict{Kind: "schema", Ours: "changed", Theirs: "changed"})
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	how := func(was, is *Record) string {
+		switch {
+		case is == nil:
+			return "removed"
+		case was == nil:
+			return "added"
+		}
+		return "changed"
+	}
+	x.Taken, x.Own = p.Taken, p.Own
+	for i := range p.Conflicts {
+		c := &p.Conflicts[i]
+		y := MergeConflict{Ours: how(c.Base, c.Ours), Theirs: how(c.Base, c.Theirs)}
+		if y.Path = c.Key; c.Tuple != nil {
+			y.Path = string(c.Tuple)
+		}
+		x.conflict(y)
+	}
+	x.Records = p.Conflicts
+	if x.more = p.ConflictCount - len(p.Conflicts); p.ConflictCount > 0 || p.Taken+p.Resolved == 0 {
+		return nil
+	}
+	x.Status, x.from, x.bring = p.Status, &theirs.members[j], q
+	return nil
+}
+
+// followIndexes adds to a transaction the next generations of the members that are indexes of members it changes, next: the members'
+// places among its roots. Without one, an index stays behind and answers no more for the head of its source until it is refreshed.
+func (x *captureSide) followIndexes(s *Store, t *TransactionRequest, next map[int]int) error {
+	for i := range x.members {
+		j := x.indexSource(i)
+		if j < 0 {
+			continue
+		}
+		at, changes := next[j]
+		if _, own := next[i]; own || !changes {
+			continue
+		}
+		m := &x.members[i]
+		ix, err := idxRead(x.hold.recs[volKey(m.ID, m.Generation)])
+		if err != nil {
+			return fmt.Errorf("member %s: %w", m.Name, err)
+		}
+		if ix.Answers(x.records(j)) == "" {
+			from := ix.bound(&ix.st.IndexBinding)
+			if !ix.st.Complete || from == nil {
+				continue
+			}
+			from.Close()
+		}
+		next[i] = len(t.Roots)
+		t.Roots = append(t.Roots, TransactionRoot{Records: m.ID, Expect: m.Generation, Commitment: m.Commitment, next: indexNext(s, at, ix.def.Source)})
+	}
+	return nil
+}
+
+// rootsInUse reports that a root moved on meanwhile.
+func rootsInUse(err error) bool {
+	return errors.Is(err, errVolumeConflict) || errors.Is(err, errRecordsConflict)
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -331590,6 +342652,8 @@ func main() {
 		runStream(args)
 	case "records":
 		runRecords(args)
+	case "typed":
+		runTyped(args)
 	case "consume":
 		runConsume(args)
 	case "capture":

@@ -1,0 +1,30 @@
+# code/defects.py on the final source and tests
+negative integers keep their bytes               found by FuzzDF244Decode, TestDF244Continuation, TestDF244Model, TestDF244Order
+a zero byte in a key is not escaped              found by TestDF244Model, TestDF244Order
+a prefix takes the text that goes on             found by TestDF244Order
+-0 is coded as a decimal                         found by TestDF244Model, TestDF244Refusals
+a decimal float beside the value is taken        found by FuzzDF244Decode, TestDF244Model
+rows are resolved by the head's schema           found by TestDF244Crash, TestDF244Evolution, TestDF244Model
+a dropped name's old values come back            found by TestDF244Evolution
+old rows get the present default                 found by TestDF244Evolution, TestDF244Model
+an ID is used again                              found by TestDF244Admission
+narrowing is let through                         found by TestDF244Evolution
+digits that do not fit are dropped               found by TestDF244Refusals
+below the microsecond is dropped                 found by TestDF244Refusals
+half a surrogate is repaired                     found by TestDF244Refusals
+a field given twice is taken                     found by TestDF244Refusals
+a large value stays behind                       found by TestDF244Large
+a changed large value of equal size is kept      found by TestDF244Large
+rows are not counted                             found by TestDF244Model
+the untyped batch is let in                      found by TestDF244Elsewhere, TestDF244Refusals
+a fork forgets its schema                        found by TestDF244Elsewhere
+imports are not checked                          found by TestDF244Admission
+a stray large value is let in after a base       found by TestDF244Admission
+rows need not be canonical                       found by TestDF244Admission
+a scan goes on at the head                       found by TestDF244Continuation
+another question may go on                       found by TestDF244Continuation
+a part begins at its chunk                       found by TestDF244Elsewhere, TestDF244Large
+the feature is not recorded                      found by TestDF244Admission, TestDF244Elsewhere
+batches with a missing value are taken           found by TestDF244Refusals
+far keys are not sought                          found by TestDF244Continuation
+28 of 28 found

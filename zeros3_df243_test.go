@@ -450,9 +450,14 @@ func TestDF243Workflow(t *testing.T) {
 		t.Fatal("a generation that the server's own head does not lead to went in")
 	}
 
-	// Not supported: a capture's revert with a collection among its members (it needs transactions that take collections).
-	if _, err := s.CaptureRevert(context.Background(), CaptureRequest{Version: 1, Series: series243, Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: 1}}, 0); err == nil || !strings.Contains(err.Error(), "record collection") {
-		t.Fatalf("revert: %v", err)
+	// Going back to a capture takes the collection with it since DF247 (its transactions take collections since DF246).
+	head := must2(s.CaptureAt(series243, 0, false))
+	back := must2(s.CaptureRevert(context.Background(), CaptureRequest{Version: 1, Series: series243, Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: 1}}, 0))
+	first := must2(s.CaptureAt(series243, 1, false))
+	for i, m := range back.Capture.Members {
+		if m.Kind == "records" && (m.Generation <= head.Members[i].Generation || !maps2Equal(df243Scan(t, s, m.ID, m.Generation), df243Scan(t, s, m.ID, first.Members[i].Generation))) {
+			t.Fatalf("gone back: %+v", m)
+		}
 	}
 }
 

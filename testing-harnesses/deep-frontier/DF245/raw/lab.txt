@@ -1,0 +1,120 @@
+== files: 60 generations, 6747 records, 1115137 bytes of values, loaded in 15ms
+build ext bytes-                      26ms  index   469869 bytes of keys and values,   412949 in nodes, disk +415666, allocated 12 MB, long postings 0
+build sha256                          26ms  index   855488 bytes of keys and values,   877346 in nodes, disk +881617, allocated 15 MB, long postings 0
+source changes per generation: least 1, median 4, most 78
+refresh index 0 runs     time median  1.148ms most      3ms sum     76ms; node bytes written median     8026 sum    502470; edits 794, folded 0, rebuilt 0, most runs 3, rows at end 6925
+refresh index 0 runs2    time median   1.08ms most      2ms sum     69ms; node bytes written median     8026 sum    502470; edits 794, folded 0, rebuilt 0, most runs 3, rows at end 6925
+refresh index 0 base     time median  1.412ms most     14ms sum    103ms; node bytes written median    20615 sum   1631883; edits 794, folded 794, rebuilt 0, most runs 0, rows at end 6867
+refresh index 0 rebuild  time median 22.381ms most     46ms sum   1.415s; node bytes written median    20615 sum   1631883; edits 400666, folded 400666, rebuilt 59, most runs 0, rows at end 6867
+refresh index 0 never    time median  1.194ms most      4ms sum     81ms; node bytes written median     8026 sum    502470; edits 794, folded 0, rebuilt 0, most runs 3, rows at end 6925
+refresh index 1 runs     time median  1.241ms most     16ms sum     99ms; node bytes written median    17387 sum   1145520; edits 796, folded 0, rebuilt 0, most runs 3, rows at end 6935
+refresh index 1 runs2    time median  1.206ms most      3ms sum     75ms; node bytes written median    17387 sum   1145520; edits 796, folded 0, rebuilt 0, most runs 3, rows at end 6935
+refresh index 1 base     time median   1.56ms most      4ms sum    101ms; node bytes written median    38530 sum   2905773; edits 796, folded 796, rebuilt 0, most runs 0, rows at end 6867
+refresh index 1 rebuild  time median 20.258ms most     30ms sum   1.253s; node bytes written median    38530 sum   2905773; edits 400666, folded 400666, rebuilt 59, most runs 0, rows at end 6867
+refresh index 1 never    time median   1.27ms most      2ms sum     77ms; node bytes written median    17387 sum   1145520; edits 796, folded 0, rebuilt 0, most runs 3, rows at end 6935
+query index 0,     1 records: postings+records warm     107µs cold     114µs, postings alone      90µs, scan  14.369ms; chosen: index
+query index 0,   100 records: postings+records warm     434µs cold     425µs, postings alone     122µs, scan  14.646ms; chosen: index
+query index 0,  1000 records: postings+records warm    3.21ms cold   3.186ms, postings alone     322µs, scan  16.006ms; chosen: index
+query index 1,     1 records: postings+records warm     103µs cold     132µs, postings alone      99µs, scan   10.64ms; chosen: index
+query index 1,   100 records: postings+records warm     400µs cold     465µs, postings alone     117µs, scan  10.927ms; chosen: index
+query index 1,  1000 records: postings+records warm   2.925ms cold   2.918ms, postings alone     339µs, scan  12.514ms; chosen: index
+242 queries for the oracle
+disk, settled: source history alone 4637938, with the last generation of each index +746, with every generation of them +44744
+--- PASS: TestDF245Lab (7.33s)
+== orders: 28 generations, 50000 records, 8003771 bytes of values, loaded in 80ms
+build status updated-                187ms  index  1500447 bytes of keys and values,   497998 in nodes, disk +505416, allocated 82 MB, long postings 0
+build customer                       166ms  index  1447369 bytes of keys and values,   941884 in nodes, disk +949343, allocated 80 MB, long postings 0
+build total_cents                    125ms  index  1047323 bytes of keys and values,  1061075 in nodes, disk +1066599, allocated 78 MB, long postings 0
+source changes per generation: least 20, median 20, most 15126
+refresh index 0 runs     time median  3.018ms most    166ms sum    425ms; node bytes written median    60540 sum   3450369; edits 65966, folded 65912, rebuilt 0, most runs 1, rows at end 55042
+refresh index 0 runs2    time median   2.82ms most    145ms sum    386ms; node bytes written median    60540 sum   3450369; edits 65966, folded 65912, rebuilt 0, most runs 1, rows at end 55042
+refresh index 0 base     time median  3.046ms most    150ms sum    415ms; node bytes written median    63843 sum   3741151; edits 65966, folded 65966, rebuilt 0, most runs 0, rows at end 55002
+refresh index 0 rebuild  time median 198.188ms most    229ms sum   5.271s; node bytes written median    63843 sum   3741151; edits 1415000, folded 1415000, rebuilt 27, most runs 0, rows at end 55002
+refresh index 0 never    time median   2.97ms most    146ms sum    396ms; node bytes written median    60540 sum   3450369; edits 65966, folded 65912, rebuilt 0, most runs 1, rows at end 55042
+refresh index 1 runs     time median  1.591ms most    165ms sum    445ms; node bytes written median    13629 sum   6527206; edits 65971, folded 65509, rebuilt 0, most runs 2, rows at end 55402
+refresh index 1 runs2    time median  1.538ms most    179ms sum    469ms; node bytes written median    13629 sum   6527206; edits 65971, folded 65509, rebuilt 0, most runs 2, rows at end 55402
+refresh index 1 base     time median   3.56ms most    152ms sum    457ms; node bytes written median   148529 sum   9184634; edits 65971, folded 65971, rebuilt 0, most runs 0, rows at end 55002
+refresh index 1 rebuild  time median 187.461ms most    235ms sum   5.125s; node bytes written median   148529 sum   9184634; edits 1415000, folded 1415000, rebuilt 27, most runs 0, rows at end 55002
+refresh index 1 never    time median  1.678ms most    162ms sum    445ms; node bytes written median    13629 sum   6527206; edits 65971, folded 65509, rebuilt 0, most runs 2, rows at end 55402
+refresh index 2 runs     time median    1.6ms most    142ms sum    375ms; node bytes written median    14172 sum   6673195; edits 65972, folded 65510, rebuilt 0, most runs 2, rows at end 55402
+refresh index 2 runs2    time median  1.502ms most    139ms sum    394ms; node bytes written median    14172 sum   6673195; edits 65972, folded 65510, rebuilt 0, most runs 2, rows at end 55402
+refresh index 2 base     time median  4.011ms most    140ms sum    421ms; node bytes written median   233295 sum  11923199; edits 65972, folded 65972, rebuilt 0, most runs 0, rows at end 55002
+refresh index 2 rebuild  time median 137.297ms most    211ms sum   3.867s; node bytes written median   233295 sum  11923199; edits 1415000, folded 1415000, rebuilt 27, most runs 0, rows at end 55002
+refresh index 2 never    time median  1.647ms most    131ms sum    358ms; node bytes written median    14172 sum   6673195; edits 65972, folded 65510, rebuilt 0, most runs 2, rows at end 55402
+query index 0,     1 records: postings+records warm      71µs cold      84µs, postings alone      64µs, scan 136.991ms; chosen: index
+query index 0,   100 records: postings+records warm     422µs cold     441µs, postings alone      96µs, scan 138.627ms; chosen: index
+query index 0,  1000 records: postings+records warm   3.957ms cold   4.055ms, postings alone     294µs, scan 151.898ms; chosen: index
+query index 0, 10000 records: postings+records warm  40.067ms cold  40.303ms, postings alone   2.129ms, scan 171.109ms; chosen: index
+query index 0, 40000 records: postings+records warm 159.804ms cold 170.606ms, postings alone   8.123ms, scan 197.131ms; chosen: index
+query index 1,     1 records: postings+records warm      86µs cold      90µs, postings alone      67µs, scan   130.8ms; chosen: index
+query index 1,   100 records: postings+records warm     420µs cold     464µs, postings alone      91µs, scan 131.651ms; chosen: index
+query index 1,  1000 records: postings+records warm   3.898ms cold   4.017ms, postings alone     305µs, scan 143.235ms; chosen: index
+query index 1, 10000 records: postings+records warm  39.265ms cold  39.528ms, postings alone    2.21ms, scan 168.612ms; chosen: index
+query index 1, 40000 records: postings+records warm 158.434ms cold 158.339ms, postings alone   8.712ms, scan 196.258ms; chosen: index
+query index 2,     1 records: postings+records warm      72µs cold      82µs, postings alone      63µs, scan  87.387ms; chosen: index
+query index 2,   100 records: postings+records warm     355µs cold     392µs, postings alone      88µs, scan 107.375ms; chosen: index
+query index 2,  1000 records: postings+records warm   4.659ms cold    4.93ms, postings alone     424µs, scan 160.985ms; chosen: index
+query index 2, 10000 records: postings+records warm  31.554ms cold  31.358ms, postings alone   1.849ms, scan 114.248ms; chosen: index
+query index 2, 40000 records: postings+records warm 123.386ms cold 122.766ms, postings alone   6.885ms, scan 144.434ms; chosen: index
+363 queries for the oracle
+disk, settled: source history alone 12182154, with the last generation of each index +77716, with every generation of them +6762500
+--- PASS: TestDF245Lab (79.45s)
+== debian: 8 generations, 76448 records, 35697608 bytes of values, loaded in 200ms
+build section size-                  771ms  index  3343323 bytes of keys and values,  5858976 in nodes, disk +5890079, allocated 349 MB, long postings 0
+build maintainer                     599ms  index  6166434 bytes of keys and values,  2752988 in nodes, disk +2808560, allocated 385 MB, long postings 0
+build source version                 645ms  index  3385239 bytes of keys and values,  4311299 in nodes, disk +4343477, allocated 350 MB, long postings 0
+build depends                        788ms  index 10839534 bytes of keys and values, 18954591 in nodes, disk +19054560, allocated 468 MB, long postings 12
+source changes per generation: least 534, median 878, most 22811
+refresh index 0 runs     time median 36.717ms most    508ms sum    686ms; node bytes written median  1621608 sum   9658212; edits 53640, folded 52129, rebuilt 0, most runs 1, rows at end 78682
+refresh index 0 runs2    time median 35.238ms most    444ms sum    624ms; node bytes written median  1621608 sum   9658212; edits 53640, folded 52129, rebuilt 0, most runs 1, rows at end 78682
+refresh index 0 base     time median 34.481ms most    480ms sum    705ms; node bytes written median  1621608 sum  12073621; edits 53640, folded 53640, rebuilt 0, most runs 0, rows at end 77344
+refresh index 0 rebuild  time median 750.586ms most    857ms sum   5.295s; node bytes written median  3251967 sum  24338092; edits 540237, folded 540237, rebuilt 7, most runs 0, rows at end 77344
+refresh index 0 never    time median 36.425ms most    461ms sum    635ms; node bytes written median  1621608 sum   9658212; edits 53640, folded 52129, rebuilt 0, most runs 1, rows at end 78682
+refresh index 1 runs     time median 12.144ms most    278ms sum    355ms; node bytes written median   102025 sum   1163053; edits 2518, folded 2518, rebuilt 0, most runs 0, rows at end 77344
+refresh index 1 runs2    time median 11.656ms most    282ms sum    351ms; node bytes written median   102025 sum   1163053; edits 2518, folded 2518, rebuilt 0, most runs 0, rows at end 77344
+refresh index 1 base     time median 11.635ms most    286ms sum    353ms; node bytes written median   102025 sum   1163053; edits 2518, folded 2518, rebuilt 0, most runs 0, rows at end 77344
+refresh index 1 rebuild  time median 582.921ms most    618ms sum   4.094s; node bytes written median   243512 sum   2890413; edits 540237, folded 540237, rebuilt 7, most runs 0, rows at end 77344
+refresh index 1 never    time median 11.522ms most    283ms sum    359ms; node bytes written median   102025 sum   1163053; edits 2518, folded 2518, rebuilt 0, most runs 0, rows at end 77344
+refresh index 2 runs     time median 27.993ms most    403ms sum    569ms; node bytes written median   812590 sum   6786513; edits 54248, folded 54248, rebuilt 0, most runs 0, rows at end 77344
+refresh index 2 runs2    time median 27.374ms most    422ms sum    586ms; node bytes written median   812590 sum   6786513; edits 54248, folded 54248, rebuilt 0, most runs 0, rows at end 77344
+refresh index 2 base     time median 26.691ms most    390ms sum    548ms; node bytes written median   812590 sum   6786513; edits 54248, folded 54248, rebuilt 0, most runs 0, rows at end 77344
+refresh index 2 rebuild  time median 673.574ms most    713ms sum   4.793s; node bytes written median  1698989 sum  13868124; edits 540237, folded 540237, rebuilt 7, most runs 0, rows at end 77344
+refresh index 2 never    time median 26.559ms most    396ms sum    554ms; node bytes written median   812590 sum   6786513; edits 54248, folded 54248, rebuilt 0, most runs 0, rows at end 77344
+refresh index 3 runs     time median 26.056ms most    421ms sum    595ms; node bytes written median   790415 sum  15851423; edits 35420, folded 34371, rebuilt 0, most runs 2, rows at end 78186
+refresh index 3 runs2    time median 22.852ms most    413ms sum    579ms; node bytes written median   790415 sum  15851423; edits 35420, folded 34371, rebuilt 0, most runs 2, rows at end 78186
+refresh index 3 base     time median  35.38ms most    397ms sum    603ms; node bytes written median  1811641 sum  19027872; edits 35420, folded 35406, rebuilt 0, most runs 0, rows at end 77344
+refresh index 3 rebuild  time median 740.283ms most    755ms sum   5.182s; node bytes written median  3869796 sum  39376733; edits 540237, folded 540139, rebuilt 7, most runs 0, rows at end 77344
+refresh index 3 never    time median 24.909ms most    412ms sum    586ms; node bytes written median   790415 sum  15851423; edits 35420, folded 34371, rebuilt 0, most runs 2, rows at end 78186
+query index 0,     1 records: postings+records warm      59µs cold      71µs, postings alone      50µs, scan 491.293ms; chosen: index
+query index 0,   100 records: postings+records warm     788µs cold     868µs, postings alone      88µs, scan 493.899ms; chosen: index
+query index 0,  1000 records: postings+records warm   7.004ms cold   7.248ms, postings alone     333µs, scan 504.181ms; chosen: index
+query index 0, 10000 records: postings+records warm  72.955ms cold  73.798ms, postings alone   2.804ms, scan 542.925ms; chosen: index
+query index 0, 40000 records: postings+records warm 357.101ms cold 353.208ms, postings alone  10.955ms, scan  636.33ms; chosen: index
+query index 1,     1 records: postings+records warm      54µs cold      59µs, postings alone      43µs, scan 302.631ms; chosen: index
+query index 1,   100 records: postings+records warm     427µs cold     483µs, postings alone      65µs, scan 301.835ms; chosen: index
+query index 1,  1000 records: postings+records warm   4.002ms cold    4.25ms, postings alone     230µs, scan 316.523ms; chosen: index
+query index 1, 10000 records: postings+records warm  40.362ms cold  41.264ms, postings alone   1.721ms, scan 348.855ms; chosen: index
+query index 1, 40000 records: postings+records warm 229.735ms cold 232.594ms, postings alone   6.757ms, scan 429.825ms; chosen: index
+query index 2,     1 records: postings+records warm      51µs cold      63µs, postings alone      45µs, scan 392.915ms; chosen: index
+query index 2,   100 records: postings+records warm     537µs cold     591µs, postings alone      69µs, scan 409.103ms; chosen: index
+query index 2,  1000 records: postings+records warm   5.051ms cold   5.283ms, postings alone     236µs, scan 409.771ms; chosen: index
+query index 2, 10000 records: postings+records warm  57.935ms cold  58.359ms, postings alone   1.771ms, scan 453.199ms; chosen: index
+query index 2, 40000 records: postings+records warm  297.83ms cold 290.098ms, postings alone   7.071ms, scan 520.215ms; chosen: index
+query index 3,     1 records: postings+records warm     386µs cold     387µs, postings alone     354µs, scan 330.356ms; chosen: index
+query index 3,   100 records: postings+records warm     754µs cold     783µs, postings alone     411µs, scan 328.611ms; chosen: index
+query index 3,  1000 records: postings+records warm   3.448ms cold   3.684ms, postings alone     565µs, scan   329.7ms; chosen: index
+query index 3, 10000 records: postings+records warm  54.263ms cold  51.814ms, postings alone   2.973ms, scan 385.467ms; chosen: index
+query index 3, 40000 records: postings+records warm 296.632ms cold 299.402ms, postings alone  12.318ms, scan 474.242ms; chosen: index
+484 queries for the oracle
+disk, settled: source history alone 27348508, with the last generation of each index +6636201, with every generation of them +20577952
+--- PASS: TestDF245Lab (210.57s)
+build of 1500000 records: 7.794s, 48 steps, heap 42 MB before, at most 165 MB; 40643159 bytes of keys and values, 62091540 node bytes written
+   20 records changed: commit   3.267ms, refresh   1.781ms,    1 generations,     13453 node bytes, refreshed, 1 runs, heap at most 0 MB
+   20 records changed: commit   3.162ms, refresh   1.615ms,    1 generations,     14388 node bytes, refreshed, 1 runs, heap at most 0 MB
+   20 records changed: commit   3.357ms, refresh   1.888ms,    1 generations,     15265 node bytes, refreshed, 1 runs, heap at most 0 MB
+ 2000 records changed: commit 159.048ms, refresh  93.686ms,    1 generations,     96542 node bytes, refreshed, 1 runs, heap at most 64 MB
+   20 records changed: commit   2.705ms, refresh   1.398ms,    1 generations,     17956 node bytes, refreshed, 2 runs, heap at most 0 MB
+50000 records changed: commit 861.354ms, refresh 1.867189s,    4 generations,  29829587 node bytes, refreshed, 0 runs, heap at most 178 MB
+   20 records changed: commit   2.938ms, refresh    1.71ms,    1 generations,     14596 node bytes, refreshed, 1 runs, heap at most 0 MB
+100 of about 2201 records of one user: 3.215ms
+--- PASS: TestDF245Scale (12.69s)
