@@ -1,0 +1,12 @@
+TestAstraScanClock
+TestDF50ConcurrentPurge
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraScanClock
+2026/12/31 10:37:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/31 10:38:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraScanClock (49.64s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.74s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (2.47s)
+PASS
