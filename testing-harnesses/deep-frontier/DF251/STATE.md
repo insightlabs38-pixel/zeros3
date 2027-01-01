@@ -1,7 +1,7 @@
 # DF251 state
 
-- Status: **ACTIVE**. Integrator and publisher of DF248-DF251.
-- Owner token: df251-7ff649f71fdb. Lease claimed 2027-01-01T07:01:59Z, renewed 2027-01-01T09:39:49Z, expires 2027-01-01T13:39:49Z.
+- Status: **DF251_COMPLETE**; group: DF248_COMPLETE DF249_COMPLETE DF250_COMPLETE DF251_COMPLETE DF248_DF249_DF250_DF251_INTEGRATED. Report: README.md.
+- Owner token: df251-7ff649f71fdb. Lease claimed 2027-01-01T07:01:59Z, RELEASED 2027-01-01T10:48:01Z; no renewal follows.
 - Baseline pin: research/next 9df15d5785cf8b538df4eba2d986efd1df62c1fb (DF244_COMPLETE DF245_COMPLETE DF246_COMPLETE DF247_COMPLETE
   DF244_DF245_DF246_DF247_INTEGRATED, all leases released), engine blob 022cfe98.
   Gates there (DF247 raw/gate.txt): fast and authority PASS on the frozen binary, each after a first run that failed through its log directory.
@@ -13,4 +13,5 @@
 - Handoffs taken: `annRows.open/vector` read vector fields, `nearVectors.price` and `nearGraph.read` by DF250's adapters, tests' costs, source map, producer sums.
   `nearBinary` stays: fields of `binary` with vectors were possible before and go on.
 - Lanes, race, fuzz, defects, lab: done (raw/). README and IDEAS written.
-- Next: fast, then authority on the frozen candidate (raw/gate.txt), with VALIDATE_LOG_DIR=/tmp/v251, a short real directory; then publication.
+- Gates on the frozen candidate 88c85cfd (zeros3.go c6317f4a): fast PASS 274 s, authority PASS 1346 s, each on its first run (raw/gate.txt).
+- Nothing is pending. The next group is not started here.

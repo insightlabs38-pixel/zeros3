@@ -1,0 +1,8 @@
+# DF251 final gates on the frozen combined candidate 88c85cfd3cdb112ba1a912bf254cf33923d563a0 (zeros3.go blob c6317f4a; 4 vCPU, 15 GiB, Go 1.27.5). VALIDATE_LOG_DIR=/tmp/v251
+fast (scripts/validate.sh fast): PASS rc=0, 274 s, first run. 3429 selected of 4070: 3137 pass, 292 skip, 0 unexpected skips, 0 failing; 309 without a recorded cost (9.0%).
+  bin a58c9b81eabc run 20270101T102048Z-02218fdf2bfb.
+authority (scripts/validate.sh authority), after fast: PASS rc=0, 1346 s, first run, same binary.
+  Retired lane: 3945 selected, all fresh: 3663 pass, 282 skip, 0 unexpected skips, 0 failing. run 20270101T102517Z-db635fedb277.
+  Native lane: 125 selected, 49 fresh, 76 reused from fast by the runner's identity (same binary and mode): 114 pass, 11 skip, 0 failing. run 20270101T104635Z-e20c42bc9c8b.
+Not run: authority-race, the full race lane, root-qualify, normal, all.
+After the candidate only files of this directory changed (this one, README, STATE).

@@ -54,3 +54,4 @@ Real embeddings, the released command alone, numpy float64 as judge. 50,000 rows
 - Re-measuring and the two thresholds of auto (64, 4 times) were chosen on the same two sets; there is no holdout.
 - A load into a merged head brings its vector indexes after it, not with it. Workspaces leave vector indexes behind (DF249). One store; no remote serving.
 - Loads of more than 50,000 rows were not timed; memory is bounded by parts and sorted runs of 4 parts.
+- Gates, raw/gate.txt: fast (274 s) and authority (1346 s) pass on the frozen candidate, each on its first run.
