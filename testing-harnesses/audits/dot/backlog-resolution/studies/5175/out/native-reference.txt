@@ -1,0 +1,12 @@
+=== RUN   TestNativeCompactRecords5175
+    reference_test.go:196: name=sqlite-base codec=2 records=16000 old=3728896 compact=2106368 derived=5761243 nodes=1519 write_old_ms=24.841489056s write_compact_ms=19.230707653s verify_ms=1.447623797s import_ms=879.864872ms exact=true
+    reference_test.go:196: name=sqlite-base codec=1 records=16000 old=4400128 compact=2441728 derived=5761243 nodes=1519 write_old_ms=313.018262ms write_compact_ms=233.616771ms verify_ms=932.380664ms import_ms=442.246678ms exact=true
+    reference_test.go:196: name=sqlite-settled codec=2 records=16153 old=3766784 compact=2126848 derived=5819328 nodes=1530 write_old_ms=21.417616244s write_compact_ms=16.549674768s verify_ms=1.171195738s import_ms=1.045133732s exact=true
+    reference_test.go:196: name=sqlite-settled codec=1 records=16153 old=4443648 compact=2465280 derived=5819328 nodes=1530 write_old_ms=462.297508ms write_compact_ms=451.850191ms verify_ms=573.375033ms import_ms=818.072499ms exact=true
+    reference_test.go:196: name=typed-vector codec=2 records=4112 old=1415680 compact=877568 derived=1333176 nodes=332 write_old_ms=7.26363297s write_compact_ms=6.144665332s verify_ms=262.64443ms import_ms=198.115936ms exact=true
+    reference_test.go:196: name=typed-vector codec=1 records=4112 old=1663488 compact=1036800 derived=1333176 nodes=332 write_old_ms=137.903942ms write_compact_ms=91.299432ms verify_ms=109.073563ms import_ms=125.982813ms exact=true
+    reference_test.go:196: name=empty codec=2 records=0 old=34816 compact=34816 derived=0 nodes=0 write_old_ms=7.370648ms write_compact_ms=568.162µs verify_ms=798.173µs import_ms=426.512µs exact=true
+    reference_test.go:196: name=empty codec=1 records=0 old=34816 compact=34816 derived=0 nodes=0 write_old_ms=657.143µs write_compact_ms=1.188891ms verify_ms=1.399333ms import_ms=198.063µs exact=true
+--- PASS: TestNativeCompactRecords5175 (157.13s)
+PASS
+ok  	command-line-arguments	157.155s
