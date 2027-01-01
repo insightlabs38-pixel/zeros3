@@ -1,0 +1,1 @@
+Test-only exact unchanged DF251 file-backed native frame reuse source staged. Balanced four paired full/reference orders at each actual Go/photo source revision, all standard output bytes checked vs full encoding and independent official reads after actual native reference. Pending.

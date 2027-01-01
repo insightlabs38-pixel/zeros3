@@ -10693,3 +10693,7 @@ Read-only exact research/next 7498f738db0ae013e84d3e32864b54b44660912d tree7bb8d
 
 - **#1065 independently qualified5312 pending publication:** direct DF255 native dense vector distribution receipt finalbd1f3969797217168ecc4476e83faeef7370cdf2 SHAb8c64a43249dbd4d33cf2bce6c7220426152fd18fdeebcc4caaeac7d097f7de2 all0; actual8 cohorts2816 vectors+8 null,32 exact histogram axes,6 bounded independent comparisons, pinned old generation/CLI/memory/cancellation. 1.09s normal/28.06s race. No population/ANN pruning guarantee.
 - **5315 initial shell-only launch failure2**, exact source and archive verified, corrected malformed disk guard quote only; preserve original runner and retry pending.
+
+- **5316 native normal/producer prefix0** actual144 larger native CDF windows19,218,750B exact source, 186829→79177 ReaderAt calls, paired elapsed519→185ms, real complete weather array 73000→8 calls/262→7.6ms; native final prefixc3955f68022cfb651d2cc996a13f34b926844f15 SHA0ab9207cce7f06fa6982bc3ede4713e6869b118fe191e54ef5079feceb65f2ef, race pending.
+
+- **5322 actual file-backed preencode reuse reference staged:** previous encoded frames addressed through verified raw/encoded digest inventory and exact file offsets, no retained old payload, balanced four paired orders real Go/photo revisions and official standard decode; pending. Inventory estimate80B/unique frame, no cold remote claim.

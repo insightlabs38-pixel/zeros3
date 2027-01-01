@@ -1,0 +1,178 @@
+=== RUN   TestClassicCDFFusedNative5316
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lat full raw=100 calls=1/1 elapsed=12.018µs/5.288µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lat middle-outer raw=32 calls=1/1 elapsed=1.923µs/3.155µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lat limited-inner raw=12 calls=1/1 elapsed=1.963µs/1.663µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lat one-record raw=4 calls=1/1 elapsed=2.384µs/2.073µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc air full raw=7738000 calls=73000/8 elapsed=262.138232ms/7.573341ms
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc air middle-outer raw=2578450 calls=24325/3 elapsed=66.042956ms/3.82302ms
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc air limited-inner raw=438000 calls=73000/73000 elapsed=132.415225ms/133.145548ms
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc air one-record raw=2650 calls=25/1 elapsed=33.17µs/11.497µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lon full raw=212 calls=1/1 elapsed=3.676µs/2.213µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lon middle-outer raw=72 calls=1/1 elapsed=1.902µs/4.046µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lon limited-inner raw=12 calls=1/1 elapsed=2.394µs/1.843µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc lon one-record raw=4 calls=1/1 elapsed=1.943µs/1.822µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc time full raw=11680 calls=1/1 elapsed=11.567µs/9.735µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc time middle-outer raw=3892 calls=1/1 elapsed=5.989µs/6.32µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc time limited-inner raw=12 calls=1/1 elapsed=1.862µs/1.942µs
+    regression_test.go:221: pydata-xarray-data-air_temperature.nc time one-record raw=4 calls=1/1 elapsed=1.862µs/3.606µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc longitude full raw=1920 calls=1/1 elapsed=5.458µs/4.246µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc longitude middle-outer raw=640 calls=1/1 elapsed=2.403µs/3.315µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc longitude limited-inner raw=12 calls=1/1 elapsed=1.983µs/1.792µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc longitude one-record raw=4 calls=1/1 elapsed=2.203µs/2.744µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc latitude full raw=964 calls=1/1 elapsed=3.726µs/2.654µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc latitude middle-outer raw=320 calls=1/1 elapsed=3.936µs/3.435µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc latitude limited-inner raw=12 calls=1/1 elapsed=2.053µs/2.123µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc latitude one-record raw=4 calls=1/1 elapsed=1.783µs/1.923µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc level full raw=12 calls=1/1 elapsed=1.943µs/1.923µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc level middle-outer raw=4 calls=1/1 elapsed=1.983µs/2.894µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc level limited-inner raw=12 calls=1/1 elapsed=2.093µs/11.927µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc level one-record raw=4 calls=1/1 elapsed=2.143µs/1.833µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc z full raw=1388160 calls=1446/2 elapsed=6.943708ms/2.296886ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc z middle-outer raw=694080 calls=723/1 elapsed=1.415359ms/1.043477ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc z limited-inner raw=8676 calls=1446/1446 elapsed=2.086043ms/1.830234ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc z one-record raw=694080 calls=723/1 elapsed=1.657287ms/682.372µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc u full raw=1388160 calls=1446/2 elapsed=8.372697ms/3.593168ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc u middle-outer raw=694080 calls=723/1 elapsed=3.111154ms/754.64µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc u limited-inner raw=8676 calls=1446/1446 elapsed=2.662598ms/2.741736ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc u one-record raw=694080 calls=723/1 elapsed=1.784196ms/770.823µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc v full raw=1388160 calls=1446/2 elapsed=6.963577ms/1.417913ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc v middle-outer raw=694080 calls=723/1 elapsed=1.716926ms/1.802362ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc v limited-inner raw=8676 calls=1446/1446 elapsed=3.44851ms/6.822478ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc v one-record raw=694080 calls=723/1 elapsed=6.674178ms/1.628976ms
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc month full raw=8 calls=1/1 elapsed=5.859µs/3.305µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc month middle-outer raw=4 calls=1/1 elapsed=18.187µs/2.053µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc month limited-inner raw=8 calls=1/1 elapsed=616.554µs/4.176µs
+    regression_test.go:221: pydata-xarray-data-eraint_uvz.nc month one-record raw=4 calls=1/1 elapsed=2.274µs/5.068µs
+    regression_test.go:221: cdf1-multi.nc v_i1 full raw=819 calls=91/13 elapsed=106.838µs/14.402µs
+    regression_test.go:221: cdf1-multi.nc v_i1 middle-outer raw=252 calls=28/4 elapsed=27.711µs/5.038µs
+    regression_test.go:221: cdf1-multi.nc v_i1 limited-inner raw=273 calls=91/91 elapsed=88.15µs/132.917µs
+    regression_test.go:221: cdf1-multi.nc v_i1 one-record raw=63 calls=7/1 elapsed=8.002µs/2.404µs
+    regression_test.go:221: cdf1-multi.nc v_i2 full raw=1638 calls=91/13 elapsed=89.362µs/16.474µs
+    regression_test.go:221: cdf1-multi.nc v_i2 middle-outer raw=504 calls=28/4 elapsed=28.692µs/4.938µs
+    regression_test.go:221: cdf1-multi.nc v_i2 limited-inner raw=546 calls=91/91 elapsed=111.375µs/85.367µs
+    regression_test.go:221: cdf1-multi.nc v_i2 one-record raw=126 calls=7/1 elapsed=7.802µs/2.163µs
+    regression_test.go:221: cdf1-multi.nc v_i4 full raw=3276 calls=91/13 elapsed=99.508µs/16.395µs
+    regression_test.go:221: cdf1-multi.nc v_i4 middle-outer raw=1008 calls=28/4 elapsed=31.086µs/5.088µs
+    regression_test.go:221: cdf1-multi.nc v_i4 limited-inner raw=1092 calls=91/91 elapsed=88.501µs/3.516064ms
+    regression_test.go:221: cdf1-multi.nc v_i4 one-record raw=252 calls=7/1 elapsed=9.364µs/4.097µs
+    regression_test.go:221: cdf1-multi.nc v_f4 full raw=3276 calls=91/13 elapsed=202.32µs/19.248µs
+    regression_test.go:221: cdf1-multi.nc v_f4 middle-outer raw=1008 calls=28/4 elapsed=31.827µs/6.27µs
+    regression_test.go:221: cdf1-multi.nc v_f4 limited-inner raw=1092 calls=91/91 elapsed=109.282µs/88.902µs
+    regression_test.go:221: cdf1-multi.nc v_f4 one-record raw=252 calls=7/1 elapsed=7.962µs/2.764µs
+    regression_test.go:221: cdf1-multi.nc v_f8 full raw=6552 calls=91/13 elapsed=233.306µs/27.481µs
+    regression_test.go:221: cdf1-multi.nc v_f8 middle-outer raw=2016 calls=28/4 elapsed=28.312µs/7.662µs
+    regression_test.go:221: cdf1-multi.nc v_f8 limited-inner raw=2184 calls=91/91 elapsed=133.888µs/92.968µs
+    regression_test.go:221: cdf1-multi.nc v_f8 one-record raw=504 calls=7/1 elapsed=7.891µs/2.454µs
+    regression_test.go:221: cdf1-multi.nc scalar full raw=4 calls=1/1 elapsed=1.993µs/1.643µs
+    regression_test.go:221: cdf1-multi.nc scalar middle-outer raw=4 calls=1/1 elapsed=1.813µs/1.933µs
+    regression_test.go:221: cdf1-multi.nc scalar limited-inner raw=4 calls=1/1 elapsed=2.073µs/2.574µs
+    regression_test.go:221: cdf1-multi.nc scalar one-record raw=4 calls=1/1 elapsed=1.833µs/1.983µs
+    regression_test.go:221: cdf1-multi.nc labels full raw=5 calls=1/1 elapsed=2.814µs/1.903µs
+    regression_test.go:221: cdf1-multi.nc labels middle-outer raw=2 calls=1/1 elapsed=1.933µs/1.933µs
+    regression_test.go:221: cdf1-multi.nc labels limited-inner raw=3 calls=1/1 elapsed=2.574µs/1.782µs
+    regression_test.go:221: cdf1-multi.nc labels one-record raw=1 calls=1/1 elapsed=3.014µs/5.929µs
+    regression_test.go:221: cdf1-multi.nc t full raw=52 calls=13/13 elapsed=40.92µs/16.374µs
+    regression_test.go:221: cdf1-multi.nc t middle-outer raw=16 calls=4/4 elapsed=6.49µs/6.009µs
+    regression_test.go:221: cdf1-multi.nc t limited-inner raw=12 calls=3/3 elapsed=3.976µs/3.796µs
+    regression_test.go:221: cdf1-multi.nc t one-record raw=4 calls=1/1 elapsed=1.783µs/2.674µs
+    regression_test.go:221: cdf1-multi.nc flags full raw=65 calls=13/13 elapsed=15.213µs/15.232µs
+    regression_test.go:221: cdf1-multi.nc flags middle-outer raw=20 calls=4/4 elapsed=5.779µs/7.942µs
+    regression_test.go:221: cdf1-multi.nc flags limited-inner raw=39 calls=13/13 elapsed=28.182µs/13.24µs
+    regression_test.go:221: cdf1-multi.nc flags one-record raw=5 calls=1/1 elapsed=1.633µs/2.063µs
+    regression_test.go:221: cdf2-single-i2.nc only full raw=130 calls=13/1 elapsed=34.571µs/3.175µs
+    regression_test.go:221: cdf2-single-i2.nc only middle-outer raw=40 calls=4/1 elapsed=2.974µs/1.602µs
+    regression_test.go:221: cdf2-single-i2.nc only limited-inner raw=78 calls=13/13 elapsed=13.681µs/7.932963ms
+    regression_test.go:221: cdf2-single-i2.nc only one-record raw=10 calls=1/1 elapsed=2.834µs/4.847µs
+    regression_test.go:221: cdf5-multi.nc v_i1 full raw=819 calls=91/13 elapsed=160.198µs/14.782µs
+    regression_test.go:221: cdf5-multi.nc v_i1 middle-outer raw=252 calls=28/4 elapsed=1.004099ms/11.036µs
+    regression_test.go:221: cdf5-multi.nc v_i1 limited-inner raw=273 calls=91/91 elapsed=98.797µs/90.765µs
+    regression_test.go:221: cdf5-multi.nc v_i1 one-record raw=63 calls=7/1 elapsed=8.783µs/3.325µs
+    regression_test.go:221: cdf5-multi.nc v_i2 full raw=1638 calls=91/13 elapsed=97.325µs/14.051µs
+    regression_test.go:221: cdf5-multi.nc v_i2 middle-outer raw=504 calls=28/4 elapsed=33.67µs/5.448µs
+    regression_test.go:221: cdf5-multi.nc v_i2 limited-inner raw=546 calls=91/91 elapsed=1.036507ms/129.232µs
+    regression_test.go:221: cdf5-multi.nc v_i2 one-record raw=126 calls=7/1 elapsed=10.055µs/3.114µs
+    regression_test.go:221: cdf5-multi.nc v_i4 full raw=3276 calls=91/13 elapsed=104.535µs/16.996µs
+    regression_test.go:221: cdf5-multi.nc v_i4 middle-outer raw=1008 calls=28/4 elapsed=32.479µs/6.219µs
+    regression_test.go:221: cdf5-multi.nc v_i4 limited-inner raw=1092 calls=91/91 elapsed=1.667273ms/129.642µs
+    regression_test.go:221: cdf5-multi.nc v_i4 one-record raw=252 calls=7/1 elapsed=8.373µs/2.694µs
+    regression_test.go:221: cdf5-multi.nc v_f4 full raw=3276 calls=91/13 elapsed=96.212µs/14.492µs
+    regression_test.go:221: cdf5-multi.nc v_f4 middle-outer raw=1008 calls=28/4 elapsed=29.754µs/6.089µs
+    regression_test.go:221: cdf5-multi.nc v_f4 limited-inner raw=1092 calls=91/91 elapsed=88.061µs/117.845µs
+    regression_test.go:221: cdf5-multi.nc v_f4 one-record raw=252 calls=7/1 elapsed=8.302µs/2.033µs
+    regression_test.go:221: cdf5-multi.nc v_f8 full raw=6552 calls=91/13 elapsed=331.001µs/19.639µs
+    regression_test.go:221: cdf5-multi.nc v_f8 middle-outer raw=2016 calls=28/4 elapsed=76.163µs/7.161µs
+    regression_test.go:221: cdf5-multi.nc v_f8 limited-inner raw=2184 calls=91/91 elapsed=313.646µs/109.613µs
+    regression_test.go:221: cdf5-multi.nc v_f8 one-record raw=504 calls=7/1 elapsed=17.255µs/2.614µs
+    regression_test.go:221: cdf5-multi.nc v_u1 full raw=819 calls=91/13 elapsed=444.243µs/23.865µs
+    regression_test.go:221: cdf5-multi.nc v_u1 middle-outer raw=252 calls=28/4 elapsed=42.543µs/92.777µs
+    regression_test.go:221: cdf5-multi.nc v_u1 limited-inner raw=273 calls=91/91 elapsed=122.371µs/247.367µs
+    regression_test.go:221: cdf5-multi.nc v_u1 one-record raw=63 calls=7/1 elapsed=12.318µs/3.405µs
+    regression_test.go:221: cdf5-multi.nc v_u2 full raw=1638 calls=91/13 elapsed=121.17µs/15.674µs
+    regression_test.go:221: cdf5-multi.nc v_u2 middle-outer raw=504 calls=28/4 elapsed=41.02µs/4.907µs
+    regression_test.go:221: cdf5-multi.nc v_u2 limited-inner raw=546 calls=91/91 elapsed=135.521µs/326.314µs
+    regression_test.go:221: cdf5-multi.nc v_u2 one-record raw=126 calls=7/1 elapsed=6.8µs/2.844µs
+    regression_test.go:221: cdf5-multi.nc v_u4 full raw=3276 calls=91/13 elapsed=163.302µs/34.131µs
+    regression_test.go:221: cdf5-multi.nc v_u4 middle-outer raw=1008 calls=28/4 elapsed=39.819µs/10.796µs
+    regression_test.go:221: cdf5-multi.nc v_u4 limited-inner raw=1092 calls=91/91 elapsed=465.921µs/321.817µs
+    regression_test.go:221: cdf5-multi.nc v_u4 one-record raw=252 calls=7/1 elapsed=128.13µs/4.957µs
+    regression_test.go:221: cdf5-multi.nc v_i8 full raw=6552 calls=91/13 elapsed=532.45µs/56.884µs
+    regression_test.go:221: cdf5-multi.nc v_i8 middle-outer raw=2016 calls=28/4 elapsed=657.585µs/15.643µs
+    regression_test.go:221: cdf5-multi.nc v_i8 limited-inner raw=2184 calls=91/91 elapsed=153.677µs/171.033µs
+    regression_test.go:221: cdf5-multi.nc v_i8 one-record raw=504 calls=7/1 elapsed=13.029µs/6.43µs
+    regression_test.go:221: cdf5-multi.nc v_u8 full raw=6552 calls=91/13 elapsed=153.888µs/25.077µs
+    regression_test.go:221: cdf5-multi.nc v_u8 middle-outer raw=2016 calls=28/4 elapsed=44.186µs/9.965µs
+    regression_test.go:221: cdf5-multi.nc v_u8 limited-inner raw=2184 calls=91/91 elapsed=189.36µs/159.757µs
+    regression_test.go:221: cdf5-multi.nc v_u8 one-record raw=504 calls=7/1 elapsed=15.653µs/3.284µs
+    regression_test.go:221: cdf5-multi.nc scalar full raw=4 calls=1/1 elapsed=3.265µs/2.424µs
+    regression_test.go:221: cdf5-multi.nc scalar middle-outer raw=4 calls=1/1 elapsed=2.253µs/2.414µs
+    regression_test.go:221: cdf5-multi.nc scalar limited-inner raw=4 calls=1/1 elapsed=2.264µs/2.303µs
+    regression_test.go:221: cdf5-multi.nc scalar one-record raw=4 calls=1/1 elapsed=2.284µs/2.424µs
+    regression_test.go:221: cdf5-multi.nc labels full raw=5 calls=1/1 elapsed=2.603µs/2.543µs
+    regression_test.go:221: cdf5-multi.nc labels middle-outer raw=2 calls=1/1 elapsed=2.163µs/2.664µs
+    regression_test.go:221: cdf5-multi.nc labels limited-inner raw=3 calls=1/1 elapsed=2.464µs/2.073µs
+    regression_test.go:221: cdf5-multi.nc labels one-record raw=1 calls=1/1 elapsed=2.353µs/2.424µs
+    regression_test.go:221: cdf5-multi.nc t full raw=52 calls=13/13 elapsed=23.214µs/78.917µs
+    regression_test.go:221: cdf5-multi.nc t middle-outer raw=16 calls=4/4 elapsed=731.244µs/24.346µs
+    regression_test.go:221: cdf5-multi.nc t limited-inner raw=12 calls=3/3 elapsed=62.573µs/10.255µs
+    regression_test.go:221: cdf5-multi.nc t one-record raw=4 calls=1/1 elapsed=3.305µs/1.873µs
+    regression_test.go:221: cdf5-multi.nc flags full raw=65 calls=13/13 elapsed=18.998µs/443.788µs
+    regression_test.go:221: cdf5-multi.nc flags middle-outer raw=20 calls=4/4 elapsed=4.326µs/5.198µs
+    regression_test.go:221: cdf5-multi.nc flags limited-inner raw=39 calls=13/13 elapsed=20.971µs/114.56µs
+    regression_test.go:221: cdf5-multi.nc flags one-record raw=5 calls=1/1 elapsed=2.013µs/2.133µs
+    regression_test.go:221: cdf5-single-char.nc only full raw=65 calls=13/1 elapsed=6.89µs/1.532µs
+    regression_test.go:221: cdf5-single-char.nc only middle-outer raw=20 calls=4/1 elapsed=4.397µs/1.502µs
+    regression_test.go:221: cdf5-single-char.nc only limited-inner raw=39 calls=13/13 elapsed=12.209µs/8.743µs
+    regression_test.go:221: cdf5-single-char.nc only one-record raw=5 calls=1/1 elapsed=1.482µs/1.682µs
+    regression_test.go:226: actual native windows=144 bytes=19218750 calls=186829/79177 elapsed=519.433887ms/185.077796ms
+--- PASS: TestClassicCDFFusedNative5316 (0.83s)
+=== RUN   TestClassicCDFNative5296
+    stock_oracle_test.go:214: Unidata-netcdf-c-ref_nccopy3_subset.nc v1 records=10 stride=1060 source=65284 selected=11744 header_padding=0
+    stock_oracle_test.go:214: Unidata-netcdf-c-ref_null_byte_padding_test.nc v2 records=0 stride=0 source=1036 selected=160 header_padding=28
+    stock_oracle_test.go:214: pydata-xarray-data-air_temperature.nc v1 records=0 stride=0 source=7751328 selected=128 header_padding=0
+    stock_oracle_test.go:214: pydata-xarray-data-eraint_uvz.nc v2 records=0 stride=0 source=4168980 selected=224 header_padding=46
+    stock_oracle_test.go:214: pydata-xarray-data-tiny.nc v1 records=0 stride=0 source=104 selected=32 header_padding=0
+    stock_oracle_test.go:214: scipy-scipy-example_1.nc v1 records=1 stride=1004 source=1736 selected=192 header_padding=0
+    stock_oracle_test.go:214: scipy-scipy-example_2.nc v1 records=0 stride=0 source=272 selected=32 header_padding=5
+    stock_oracle_test.go:214: scipy-scipy-example_3_maskedvals.nc v1 records=0 stride=0 source=1424 selected=224 header_padding=0
+    stock_oracle_test.go:214: cdf1-empty.nc v1 records=0 stride=10 source=236 selected=0 header_padding=0
+    stock_oracle_test.go:214: cdf1-fixed.nc v1 records=0 stride=0 source=1784 selected=224 header_padding=0
+    stock_oracle_test.go:214: cdf1-multi.nc v1 records=13 stride=1212 source=16452 selected=288 header_padding=0
+    stock_oracle_test.go:214: cdf1-single-char.nc v1 records=13 stride=5 source=293 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf1-single-i1.nc v1 records=13 stride=5 source=293 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf1-single-i2.nc v1 records=13 stride=10 source=358 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf2-empty.nc v2 records=0 stride=10 source=240 selected=0 header_padding=0
+    stock_oracle_test.go:214: cdf2-fixed.nc v2 records=0 stride=0 source=1812 selected=224 header_padding=0
+    stock_oracle_test.go:214: cdf2-multi.nc v2 records=13 stride=1212 source=16488 selected=288 header_padding=0
+    stock_oracle_test.go:214: cdf2-single-char.nc v2 records=13 stride=5 source=297 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf2-single-i1.nc v2 records=13 stride=5 source=297 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf2-single-i2.nc v2 records=13 stride=10 source=362 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf5-empty.nc v5 records=0 stride=10 source=328 selected=0 header_padding=0
+    stock_oracle_test.go:214: cdf5-fixed.nc v5 records=0 stride=0 source=4016 selected=384 header_padding=0
+    stock_oracle_test.go:214: cdf5-multi.nc v5 records=13 stride=2664 source=36228 selected=448 header_padding=0
+    stock_oracle_test.go:214: cdf5-single-char.nc v5 records=13 stride=5 source=385 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf5-single-i1.nc v5 records=13 stride=5 source=385 selected=32 header_padding=0
+    stock_oracle_test.go:214: cdf5-single-i2.nc v5 records=13 stride=10 source=450 selected=32 header_padding=0
+--- PASS: TestClassicCDFNative5296 (0.25s)
+=== RUN   TestClassicCDFCLIHelper5296
+--- PASS: TestClassicCDFCLIHelper5296 (0.00s)
+PASS
