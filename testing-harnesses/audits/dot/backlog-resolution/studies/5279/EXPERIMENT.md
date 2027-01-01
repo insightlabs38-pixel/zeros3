@@ -1,0 +1,2 @@
+# Actual CIFTI scaled integer and scalar float64 output oracle
+Official current NiBabel CIFTI2 writer with raw int16 matrix derived from genuine public functional test values, nontrivial slope=.25/intercept=2.5; read back exact unscaled bytes and external explicit float64 values. Also external float64 outputs on actual12 existing CIFTI matrices and 384 semantic projections. Native future CIFTI semantic matrix view should preserve raw bits by default and optionally explicitly apply numeric scaling, while label interpretation remains separate.

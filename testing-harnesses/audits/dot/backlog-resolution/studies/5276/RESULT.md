@@ -1,0 +1,2 @@
+# Actual compound NIfTI producer
+Six actual current NiBabel files from real photograph and its FFT, complex64/complex128 both endian variants, packed RGB24/RGBA32, NIfTI1/2 raw/gzip. All complete raw producer reads preserve exact data;384 independent selected raw digests. Complex explicit .125/-2 scaling preserved by official ordinary NIfTI writer. Actual archive independently restored, exact source manifest, no implicit color interpretation or unsupported extended precision claim.

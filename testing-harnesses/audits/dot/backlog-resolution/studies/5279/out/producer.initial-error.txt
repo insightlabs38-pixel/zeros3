@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5279/produce.py", line 13, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5279/produce.py", line 6, in main
+    root=Path(sys.argv[1]);root.mkdir(exist_ok=False);src=Path('/tmp/zs-cifti5269-restored/source.dtseries.nii');a=nib.load(src);raw=a.dataobj.get_unscaled().astype('i2');h=nib.Cifti2Header.from_axes([a.header.get_axis(i)for i in range(len(a.shape))]);im=nib.Cifti2Image(raw,header=h);im.nifti_header.set_data_dtype(np.int16);im.nifti_header.set_intent('ConnDenseSeries');im.nifti_header.set_slope_inter(.25,2.5);p=root/'scaled.dtseries.nii';im.to_filename(p);x=nib.load(p);raw2=x.dataobj.get_unscaled();scaled=np.asarray(x.dataobj,dtype=np.float64);assert raw2.tobytes()==raw.tobytes()and np.array_equal(scaled,raw.astype('f8')*.25+2.5)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

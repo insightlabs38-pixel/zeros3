@@ -1,0 +1,2 @@
+# Explicit compound NIfTI scaling semantics
+Actual 5276 four complex64/128 producer profiles have slope .125 and real intercept−2. Independently compare explicit complex128 output (apply slope to both components and intercept only real) from raw canonical values to external NiBabel proxy with requested complex128. Preserve optional raw bit identity and reject scalar float64 and scaled packed-color modes rather than silently dropping imaginary/channel components. No implicit scaling or numeric interpretation of colors.

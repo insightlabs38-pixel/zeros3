@@ -1,0 +1,10 @@
+=== RUN   TestNiftiCompound5277
+    compound_test.go:58: complex64-v1-le.nii code=32 bits=64 endian=< 64 selected exact
+    compound_test.go:58: complex64-v2-be.nii.gz code=32 bits=64 endian=> 64 selected exact
+    compound_test.go:58: complex128-v2-le.nii code=1792 bits=128 endian=< 64 selected exact
+    compound_test.go:58: complex128-v1-be.nii code=1792 bits=128 endian=> 64 selected exact
+    compound_test.go:58: rgb-v1-be.nii code=128 bits=24 endian=> 64 selected exact
+    compound_test.go:58: rgba-v2-le.nii.gz code=2304 bits=32 endian=< 64 selected exact
+--- PASS: TestNiftiCompound5277 (0.11s)
+PASS
+ok  	command-line-arguments	0.115s

@@ -1,0 +1,161 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -374925,12 +374925,30 @@
+ 		return 2
+ 	case 8, 16, 768:
+ 		return 4
+-	case 64, 1024, 1280:
++	case 64, 1024, 1280, 32:
+ 		return 8
++	case 128:
++		return 3
++	case 2304:
++		return 4
++	case 1792:
++		return 16
+ 	}
+ 	return 0
+ }
+-func niFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
++func niUnit(code int) int {
++	switch code {
++	case 32:
++		return 4
++	case 1792:
++		return 8
++	case 128, 2304:
++		return 1
++	}
++	return niWidth(code)
++}
++func niCompound(code int) bool { return code == 32 || code == 1792 || code == 128 || code == 2304 }
++func niFinite(v float64) bool  { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+ func (r *niReader) open(p string) (niInfo, error) {
+ 	var m niInfo
+ 	if !niSafe(p) {
+@@ -375234,7 +375252,8 @@
+ 			for j := int64(0); j < w; j++ {
+ 				k := j
+ 				if m.BigEndian {
+-					k = w - 1 - j
++					unit := int64(niUnit(m.DataType))
++					k = (j/unit)*unit + (unit - 1 - j%unit)
+ 				}
+ 				out[dst*w+j] = wire[x*w+k]
+ 			}
+@@ -375282,7 +375301,7 @@
+ type NiftiReadOptions struct {
+ 	From, To                                                                    []int64
+ 	MaxInputBytes, MaxDecodedBytes, MaxResultBytes, MaxMetadataBytes, MaxRanges int64
+-	ScaledFloat64                                                               bool
++	ScaledFloat64, ScaledComplex128                                             bool
+ }
+ type NiftiReadReceipt struct {
+ 	Tree                                                                        string `json:"tree"`
+@@ -375296,7 +375315,7 @@
+ 
+ func niScale(b []byte, m niInfo, lim int64) ([]byte, error) {
+ 	w := niWidth(m.DataType)
+-	if w == 0 || len(b)%w != 0 || int64(len(b)/w) > lim/8 || len(b)/w > math.MaxInt/8 {
++	if niCompound(m.DataType) || w == 0 || len(b)%w != 0 || int64(len(b)/w) > lim/8 || len(b)/w > math.MaxInt/8 {
+ 		return nil, niErr("scaled result budget")
+ 	}
+ 	out := make([]byte, len(b)/w*8)
+@@ -375359,11 +375378,14 @@
+ 	if e != nil {
+ 		return nil, nil, e
+ 	}
++	if o.ScaledFloat64 && o.ScaledComplex128 || o.ScaledFloat64 && niCompound(m.DataType) || o.ScaledComplex128 && m.DataType != 32 && m.DataType != 1792 {
++		return nil, nil, niErr("incompatible scaling mode")
++	}
+ 	if o.From == nil && o.To == nil {
+ 		o.From = make([]int64, len(m.Shape))
+ 		o.To = append([]int64(nil), m.Shape...)
+ 	}
+-	if o.ScaledFloat64 && len(o.From) == len(m.Shape) && len(o.To) == len(m.Shape) {
++	if (o.ScaledFloat64 || o.ScaledComplex128) && len(o.From) == len(m.Shape) && len(o.To) == len(m.Shape) {
+ 		shape := make([]int64, len(m.Shape))
+ 		for i := range shape {
+ 			if o.From[i] < 0 || o.To[i] < o.From[i] || o.To[i] > m.Shape[i] {
+@@ -375372,7 +375394,12 @@
+ 			shape[i] = o.To[i] - o.From[i]
+ 		}
+ 		n, e := niProd(shape)
+-		if e != nil || n > o.MaxResultBytes/8 {
++		if e != nil || n > o.MaxResultBytes/func() int64 {
++			if o.ScaledComplex128 {
++				return 16
++			}
++			return 8
++		}() {
+ 			return nil, nil, niErr("scaled result budget")
+ 		}
+ 	}
+@@ -375382,6 +375409,12 @@
+ 	}
+ 	raw := sha256.Sum256(b)
+ 	repr := "raw numeric C-order little-endian"
++	if m.DataType == 32 || m.DataType == 1792 {
++		repr = "raw complex components C-order little-endian"
++	}
++	if m.DataType == 128 || m.DataType == 2304 {
++		repr = "raw packed color channels C-order"
++	}
+ 	if o.ScaledFloat64 {
+ 		b, e = niScale(b, m, o.MaxResultBytes)
+ 		if e != nil {
+@@ -375389,6 +375422,13 @@
+ 		}
+ 		repr = "scaled float64 C-order little-endian"
+ 	}
++	if o.ScaledComplex128 {
++		b, e = niScaleComplex(b, m, o.MaxResultBytes)
++		if e != nil {
++			return nil, nil, e
++		}
++		repr = "scaled complex128 C-order little-endian interleaved components"
++	}
+ 	receipt := &NiftiReadReceipt{Tree: r.root.Tree, TreeGeneration: r.root.Gen, TreeCommitment: fmt.Sprintf("%x", r.root.commit), Info: m, From: o.From, To: o.To, RawSHA256: fmt.Sprintf("%x", raw), ResultSHA256: fmt.Sprintf("%x", sha256.Sum256(b)), OutputRepresentation: repr, LogicalInputBytes: core.stats.Input, GzipDecodedBytes: core.stats.Decoded, MetadataBytes: core.stats.Metadata, ResultBytes: int64(len(b)), RangeReads: core.stats.Reads}
+ 	return b, receipt, nil
+ }
+@@ -375406,6 +375446,7 @@
+ 	f.Int64Var(&o.MaxMetadataBytes, "max-metadata-bytes", 0, "validated header/extension budget")
+ 	f.Int64Var(&o.MaxRanges, "max-ranges", 0, "physical read calls")
+ 	f.BoolVar(&o.ScaledFloat64, "scaled-f64", false, "apply slope/intercept to float64, otherwise preserve raw voxel bits")
++	f.BoolVar(&o.ScaledComplex128, "scaled-c128", false, "apply complex slope/real intercept to complex128")
+ 	av := recordsArgs(f, args)
+ 	if len(av) != 2 {
+ 		treeFail(niErr("provide TREE PATH"))
+@@ -375468,3 +375509,32 @@
+ 		return e
+ 	}())
+ }
++
++func niScaleComplex(b []byte, m niInfo, lim int64) ([]byte, error) {
++	w := niWidth(m.DataType)
++	if m.DataType != 32 && m.DataType != 1792 || w == 0 || len(b)%w != 0 || int64(len(b)/w) > lim/16 || len(b)/w > math.MaxInt/16 {
++		return nil, niErr("complex scaled output or datatype")
++	}
++	out := make([]byte, len(b)/w*16)
++	for i := 0; i < len(b)/w; i++ {
++		p := b[i*w:]
++		var re, im float64
++		if m.DataType == 32 {
++			re = float64(math.Float32frombits(binary.LittleEndian.Uint32(p)))
++			im = float64(math.Float32frombits(binary.LittleEndian.Uint32(p[4:])))
++		} else {
++			re = math.Float64frombits(binary.LittleEndian.Uint64(p))
++			im = math.Float64frombits(binary.LittleEndian.Uint64(p[8:]))
++		}
++		if m.Slope != 1 {
++			re = float64(re * m.Slope)
++			im = float64(im * m.Slope)
++		}
++		if m.Inter != 0 {
++			re += m.Inter
++		}
++		binary.LittleEndian.PutUint64(out[i*16:], math.Float64bits(re))
++		binary.LittleEndian.PutUint64(out[i*16+8:], math.Float64bits(im))
++	}
++	return out, nil
++}
