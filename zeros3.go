@@ -201726,6 +201726,7 @@ type volState struct {
 	idxKnown atomic.Pointer[idxKnown]
 	ann      annCache  // of vector indexes (section 16zz11)
 	pages    cellCache // pages of cells that were read (section 16zz14)
+	adj      adjCache  // pages of edges and names (section 16zz23)
 	mu       sync.Mutex
 	writers  map[string]*VolumeWriter
 	trees    map[string]*FileTree // open file tree writers (section 16za)
@@ -282963,6 +282964,9 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
+	"GET " + zeros3RecordsPrefix + "adjacency/list": true, "GET " + zeros3RecordsPrefix + "adjacency/show": true, "GET " + zeros3RecordsPrefix + "adjacency/edges": true, // DF261
+	"GET " + zeros3RecordsPrefix + "adjacency/degree": true, "GET " + zeros3RecordsPrefix + "adjacency/verify": true, "POST " + zeros3RecordsPrefix + "adjacency/create": true,
+	"POST " + zeros3RecordsPrefix + "adjacency/refresh": true, "POST " + zeros3RecordsPrefix + "adjacency/prune": true,
 	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "POST " + zeros3RecordsPrefix + "typed/nearest": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
 	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
@@ -283045,7 +283049,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	switch op {
 	case "GET list", "POST create", "POST import", "POST typed/create":
 		return nil
-	case "GET index-list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
+	case "GET index-list", "GET adjacency/list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
 		if q.Get("id") == "" {
 			return nil
 		}
@@ -331706,6 +331710,10 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		return s.indexOp(ctx, o, op, rawQuery, body)
 	}
+	if strings.Contains(op, " adjacency/") { // section 16zz23
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		return s.adjOp(ctx, o, op, rawQuery, body)
+	}
 	if strings.Contains(op, " typed/") {
 		return s.typedOp(ctx, op, rawQuery, body)
 	}
@@ -331752,6 +331760,12 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
 		{errNoSuchRecord, http.StatusNotFound, "NoSuchKey"},
 		{errIndexStale, http.StatusConflict, "IndexStale"},
+		{errAdjStale, http.StatusConflict, "IndexStale"}, // section 16zz23
+		{errAdjValue, http.StatusUnprocessableEntity, "IndexValueType"},
+		{errAdjToken, http.StatusBadRequest, "InvalidToken"},
+		{errNoAdj, http.StatusBadRequest, "NotAnIndex"},
+		{errAdjCorrupt, http.StatusInternalServerError, "DamagedIndex"},
+		{errAdj, http.StatusBadRequest, "InvalidArgument"},
 		{errAnnStale, http.StatusConflict, "IndexStale"},
 		{errNoAnn, http.StatusBadRequest, "NotAnIndex"},
 		{errAnnVector, http.StatusUnprocessableEntity, "IndexValueType"},
@@ -331882,6 +331896,7 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
   import FILE [-as-new]             a file that export wrote
   index COMMAND                     secondary indexes by values of the records (records index: its commands)
+  adjacency COMMAND                 indexes of records that are edges of a graph, by their ends (records adjacency: its commands)
 Flags may come anywhere; after -- everything is an argument (a key or value that begins with "-").`
 
 func recordsFail(err error) {
@@ -331902,6 +331917,10 @@ func runRecords(args []string) {
 	cmd := args[0]
 	if cmd == "index" {
 		runIndex(args[1:])
+		return
+	}
+	if cmd == "adjacency" { // section 16zz23
+		runAdjacency(args[1:])
 		return
 	}
 	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2, "relate": 1, "plan": 1, "analyze": 1,
@@ -342909,6 +342928,13 @@ func indexNext(s *Store, at int, source string) rootNext {
 			}
 			return s.recPut(head.root, cmp.Or(b.over, head.root), b, sink)
 		}
+		if _, _, is := adjNoteParse(head.root.Note); is { // or one of edges (section 16zz23)
+			b, err := s.adjFollow(head, made[at].reader(s), source)
+			if err != nil {
+				return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
+			}
+			return s.recPut(head.root, cmp.Or(b.over, head.root), b, sink)
+		}
 		ix, err := idxRead(head)
 		if err != nil {
 			return nil, err
@@ -345998,7 +346024,7 @@ var (
 
 // idxDerived reports a note of a collection that is derived from another and changes by refresh only: an index of section 16zz7 or a vector index.
 func idxDerived(note string) bool {
-	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote)
+	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote) || strings.HasPrefix(note, adjNote)
 }
 
 // ---- definition ----------------------------------------------------------------
