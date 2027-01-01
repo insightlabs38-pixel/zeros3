@@ -49,8 +49,7 @@ D = [
  ('opening an index is not charged', '		err = x.head(rd, [2]string{annDeadKey', '		err = (*vecReads)(nil).head(rd, [2]string{annDeadKey'),
  ('opening a compact index is not charged', '		if err := x.head(rd, [2]string{quantBookKey', '		if err := (*vecReads)(nil).head(rd, [2]string{quantBookKey'),
  ('keep: only graphs are kept', '		l, err := s.vectorList(source, vectorNoteParse)\n		if err != nil {\n			return nil, err\n		}\n		for _, r := range l {\n			if s.ownHas', '		l, err := s.vectorList(source, annNoteParse)\n		if err != nil {\n			return nil, err\n		}\n		for _, r := range l {\n			if s.ownHas'),
- ('mode exact takes codes', '(q.Mode == "approx" || q.Mode == "exact")', '(q.Mode == "approx")'),
- 
+ ('an expression goes to the index that is best without it', 'b2i(x.Way != "walk")-b2i(y.Way != "walk"), ', ''),
 ]
 which = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else range(len(D)); a = which[0]
 p = os.path.join(TREE, 'zeros3.go'); src = open(p).read()

@@ -450,7 +450,7 @@ func TestDF255Ways(t *testing.T) {
 		if got := net.gets.Load(); got != st.Reads.Requests || net.bytes.Load() != st.Reads.Remote || st.Reads.Wanted > st.Reads.Remote {
 			t.Fatalf("round %d, %s, like %v, where %v: the remote was asked %d times for %d bytes, the account says %+v", round, st.Way, self != nil, q.Where != nil, got, net.bytes.Load(), *st.Reads)
 		}
-		if st.Way == "codes" && st.Reads.Rounds > int64(20*len(asks)) {
+		if st.Reads.Rounds > int64(5*len(asks)+1) && gen != gens[2] {
 			t.Fatalf("%+v: %d waits for the link", st.IndexAt, st.Reads.Rounds)
 		}
 		remote += b2i(st.Reads.Requests > 0)
@@ -942,6 +942,18 @@ func TestDF255Group(t *testing.T) {
 					t.Fatalf("%s %s: %+v\n%v, want\n%v", kind, mode, a.Stats, got, want)
 				}
 				mustOK(t, s.Close())
+			}
+		}
+	}
+	// Of what is local, a graph answers an expression: only for it the rows that are selected are weighed against the index (section 16zz12).
+	s = must2(OpenStore(dir))
+	defer s.Close()
+	for _, mode := range []string{"", "approx"} {
+		for range 10 {
+			n := int64(1 + r.IntN(20))
+			q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[2]}, Field: "emb", K: 8, Vectors: df251Asks(df251Vec(r, df251Dim)), Mode: mode, Effort: 40, Where: &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage(fmt.Sprint(n))}}
+			if a := must2(s.VectorsQuery(t.Context(), q)); a.Stats.Way == "cells" || a.Stats.Index != "" && !strings.HasPrefix(a.Stats.Index, graph) {
+				t.Fatalf("mode %q, where n < %d: %+v", mode, n, a.Stats)
 			}
 		}
 	}
