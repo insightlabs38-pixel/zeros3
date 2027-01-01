@@ -1,0 +1,2 @@
+# Direct native NIfTI candidate pending
+Exact DF251 independent preflight replay fde45074581665a3e5fbde89607063c9f773cbf3 SHA a3a152a111af21cbec718f39d4270435c540730bb73745d25ca4002d136a0e54. Earlier external/portable actual13 images and416 selected raw/scaled reference0. Native local immutable FileTree raw and explicit scaled float64 selection, exact header/extension descriptors, old pin/new missing, CLI, bounds and budgets, no external processes. Native 13 full plus416 each raw and scaled checks queued; no acceptance before all native gates.

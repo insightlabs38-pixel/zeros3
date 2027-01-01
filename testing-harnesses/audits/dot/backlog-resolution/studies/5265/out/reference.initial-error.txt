@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5265/read.py", line 67, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5265/read.py", line 59, in main
+    req((m[k] is None and x[k] is None)or m[k]is not None and x[k]is not None and np.allclose(m[k],x[k],rtol=1e-6,atol=1e-4),(x['label'],k,m[k],x[k]))
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5265/read.py", line 5, in req
+    if not x:raise ValueError(msg)
+             ^^^^^^^^^^^^^^^^^^^^^
+ValueError: ('example4d.nii.gz', 'qform', array([[-2.00000000e+00,  1.02823968e-05,  1.39059804e-04,
+         1.17855103e+02],
+       [-1.02823968e-05,  1.97371144e+00, -3.55528225e-01,
+        -3.57229424e+01],
+       [ 1.26418055e-04,  3.23207610e-01,  2.17108168e+00,
+        -7.24879837e+00],
+       [ 0.00000000e+00,  0.00000000e+00,  0.00000000e+00,
+         1.00000000e+00]]), [[-2.0, 7.754818083349146e-26, -6.938240866840628e-27, 117.8551025390625], [7.754818083349146e-26, 1.9737114380100416, -0.3555282251099068, -35.72294235229492], [6.307494294641728e-27, 0.3232076104740321, 2.1710816877290404, -7.248798370361328], [0.0, 0.0, 0.0, 1.0]])

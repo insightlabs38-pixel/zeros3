@@ -1,0 +1,18 @@
+=== RUN   TestNiftiActual5266
+    reader_test.go:119: anatomical.nii whole bytes=67650 input=68002 gzip_decoded=0 reads=3 ext=0
+    reader_test.go:119: example4d.nii.gz whole bytes=1179648 input=346451 gzip_decoded=1180064 reads=1 ext=2
+    reader_test.go:119: example_nifti2.nii.gz whole bytes=30720 input=21160 gzip_decoded=31328 reads=1 ext=2
+    reader_test.go:119: functional.nii whole bytes=42840 input=43192 gzip_decoded=0 reads=3 ext=0
+    reader_test.go:119: reoriented_anat_moved.nii whole bytes=48048 input=48400 gzip_decoded=0 reads=3 ext=0
+    reader_test.go:119: resampled_anat_moved.nii whole bytes=4284 input=4636 gzip_decoded=0 reads=3 ext=0
+    reader_test.go:119: standard.nii.gz whole bytes=140 input=143 gzip_decoded=492 reads=1 ext=0
+    reader_test.go:119: producer-v1-be.nii whole bytes=30810 input=31210 gzip_decoded=0 reads=5 ext=1
+    reader_test.go:119: producer-v1-pair.hdr whole bytes=30810 input=31210 gzip_decoded=0 reads=5 ext=1
+    reader_test.go:119: producer-v2-be.nii whole bytes=30810 input=31402 gzip_decoded=0 reads=6 ext=1
+    reader_test.go:119: producer-v2-pair.hdr whole bytes=30810 input=31402 gzip_decoded=0 reads=6 ext=1
+    reader_test.go:119: producer-v2-gzip.nii.gz whole bytes=30810 input=6978 gzip_decoded=31402 reads=1 ext=1
+    reader_test.go:119: producer-v1-pair-gzip.hdr.gz whole bytes=30810 input=6915 gzip_decoded=31210 reads=2 ext=1
+    reader_test.go:136: full 13 selected 416 exact raw+scale
+--- PASS: TestNiftiActual5266 (0.51s)
+PASS
+ok  	command-line-arguments	0.518s
