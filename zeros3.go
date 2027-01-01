@@ -201716,7 +201716,8 @@ func (r *VolumeRoot) refs() []volRef {
 type volState struct {
 	idxSeq   atomic.Uint64 // changes when another collection is an index than idxKnown has (DF247)
 	idxKnown atomic.Pointer[idxKnown]
-	ann      annCache // of vector indexes (section 16zz11)
+	ann      annCache  // of vector indexes (section 16zz11)
+	pages    cellCache // pages of cells that were read (section 16zz14)
 	mu       sync.Mutex
 	writers  map[string]*VolumeWriter
 	trees    map[string]*FileTree // open file tree writers (section 16za)
@@ -345758,20 +345759,22 @@ func (v *vecFlags) store(call vecCall, arg []string, gen uint64) (out json.RawMe
 // =============================================================================
 
 const (
-	annVersion   = 1
-	annNote      = "zeros3.ann/1 "
-	annKeyDef    = "\x00d"
-	annKeyState  = "\x00s"
-	annKeyReport = "\x00r"
-	annRowKey    = "\x01"
-	annVertKey   = "\x02"
-	annLinkKey   = "\x03"
-	annDeadKey   = "\x04"
-	annEntryKey  = "\x05"
-	annFrontKey  = "\x06"
-	annDimMax    = 1 << 14
-	annReportMax = 64 << 10
-	annNone      = math.MaxUint32
+	annVersion      = 1
+	annVersionCells = 2
+	annLayoutCells  = "cells"
+	annNote         = "zeros3.ann/1 "
+	annKeyDef       = "\x00d"
+	annKeyState     = "\x00s"
+	annKeyReport    = "\x00r"
+	annRowKey       = "\x01"
+	annVertKey      = "\x02"
+	annLinkKey      = "\x03"
+	annDeadKey      = "\x04"
+	annEntryKey     = "\x05"
+	annFrontKey     = "\x06"
+	annDimMax       = 1 << 14
+	annReportMax    = 64 << 10
+	annNone         = math.MaxUint32
 
 	annFree, annLinked, annTwin, annTwinned = 0, 1, 2, 3
 )
@@ -345816,11 +345819,16 @@ type VectorIndexDef struct {
 	Element string     `json:"element"`
 	Dim     int        `json:"dim"`
 	Metric  string     `json:"metric"`
-	Degree  int        `json:"degree"`         // links that a choice of neighbours keeps
-	Effort  int        `json:"build_effort"`   // vertices that the walk of an insertion keeps
-	Spread  int        `json:"spread_percent"` // of squared distances
-	Bits    int        `json:"bits,omitempty"` // 8, 16, or 0: the first build chooses
+	Degree  int        `json:"degree"`              // links that a choice of neighbours keeps
+	Effort  int        `json:"build_effort"`        // vertices that the walk of an insertion keeps
+	Spread  int        `json:"spread_percent"`      // of squared distances
+	Bits    int        `json:"bits,omitempty"`      // 8, 16, or 0: the first build chooses
+	Layout  string     `json:"layout,omitempty"`    // "": the graph of this section; "cells": section 16zz14 (version 2)
+	Cell    int        `json:"cell_rows,omitempty"` // cells: rows of a cell, about
+	Copies  int        `json:"copies,omitempty"`    // cells: in how many cells a row between them is, at most
 }
+
+func (d *VectorIndexDef) cells() bool { return d.Layout == annLayoutCells }
 
 // Hash is the definition's identity.
 func (d *VectorIndexDef) Hash() [32]byte {
@@ -345830,15 +345838,26 @@ func (d *VectorIndexDef) Hash() [32]byte {
 
 func (d *VectorIndexDef) check() error {
 	bad := func(f string, a ...any) error { return fmt.Errorf("%w: %s", errAnn, fmt.Sprintf(f, a...)) }
-	d.Version, d.Element = cmp.Or(d.Version, annVersion), cmp.Or(d.Element, "float32")
-	d.Metric, d.Degree, d.Effort, d.Spread = cmp.Or(d.Metric, "l2sq"), cmp.Or(d.Degree, 32), cmp.Or(d.Effort, 100), cmp.Or(d.Spread, 120)
+	version := annVersion
+	if d.cells() {
+		version = annVersionCells
+	} else {
+		d.Degree, d.Effort, d.Spread = cmp.Or(d.Degree, 32), cmp.Or(d.Effort, 100), cmp.Or(d.Spread, 120)
+	}
+	d.Version, d.Element, d.Metric = cmp.Or(d.Version, version), cmp.Or(d.Element, "float32"), cmp.Or(d.Metric, "l2sq")
 	d.Field.Type = cmp.Or(d.Field.Type, "binary")
 	if t, ok := vecTypeOf(d.Field.Type); ok && t.Kind == TypedVector { // a field of section 16zz10 says it all
 		d.Dim, d.Element = cmp.Or(d.Dim, int(t.Dim)), typedKinds[t.Elem]
 	}
+	if d.cells() {
+		d.Copies = cmp.Or(d.Copies, 4)
+		d.Cell = cmp.Or(d.Cell, min(64, max(32, 24<<10/(max(1, d.Dim)+16))))
+	}
 	switch {
-	case d.Version != annVersion:
-		return bad("definition of version %d (this build speaks %d)", d.Version, annVersion)
+	case d.Layout != "" && !d.cells():
+		return bad("layout %q is not cells", d.Layout)
+	case d.Version != version:
+		return bad("definition of version %d (this build speaks %d, and %d for cells)", d.Version, annVersion, annVersionCells)
 	case d.Field.Type != "binary" && d.Field.Type != fmt.Sprintf("vector(%s,%d)", d.Element, d.Dim):
 		return bad("field %q of type %s with %d %s: an index is of a field of dense vectors", d.Field.Path, d.Field.Type, d.Dim, d.Element)
 	case d.Field.Type == "binary" && d.Element != "float32":
@@ -345847,7 +345866,13 @@ func (d *VectorIndexDef) check() error {
 		return bad("dim is 1 to %d", annDimMax)
 	case d.Metric != "l2sq" && d.Metric != "cosine" && d.Metric != "ip":
 		return bad("metric %q is not l2sq, cosine or ip", d.Metric)
-	case d.Degree < 4 || d.Degree > 128 || d.Effort < d.Degree || d.Effort > 1000 || d.Spread < 100 || d.Spread > 400:
+	case d.cells() && (d.Degree != 0 || d.Effort != 0 || d.Spread != 0):
+		return bad("degree, build_effort and spread_percent are of a graph")
+	case d.cells() && (d.Cell < 8 || d.Cell > 1<<12 || d.Copies < 1 || d.Copies > 16):
+		return bad("cell_rows is 8 to 4096, copies 1 to 16")
+	case !d.cells() && (d.Cell != 0 || d.Copies != 0):
+		return bad("cell_rows and copies are of cells")
+	case !d.cells() && (d.Degree < 4 || d.Degree > 128 || d.Effort < d.Degree || d.Effort > 1000 || d.Spread < 100 || d.Spread > 400):
 		return bad("degree is 4 to 128, build_effort degree to 1000, spread_percent 100 to 400")
 	case d.Bits != 0 && d.Bits != 8 && d.Bits != 16:
 		return bad("bits is 0, 8 or 16")
@@ -345889,6 +345914,8 @@ type annRows struct {
 	sel *typedSel // of a typed collection: the field alone, by its ID in the definition's schema
 	typ TypedType // of the field, if it is one of section 16zz10
 	val []byte    // and then its value in the row that was read last
+
+	plan *remotePlanner // of ahead (section 16zz14)
 }
 
 func (p *annPlan) open(src *RecordsReader) (*annRows, error) {
@@ -346376,6 +346403,10 @@ type AnnState struct {
 	PageV    int     `json:"page_vertices"`
 	PageL    int     `json:"page_links"`
 	Longest  float64 `json:"longest,omitempty"` // ip: the greatest squared length in the graph
+	Cells    int     `json:"cells,omitempty"`   // of section 16zz14, as the three below
+	Entered  int64   `json:"entered,omitempty"` // entries of cells: a row once for each that it is in
+	Recent   int     `json:"recent,omitempty"`  // rows that are in no cell yet
+	Gone     int     `json:"gone,omitempty"`    // rows that cells still have and the source has not, or has with another vector
 }
 
 // due says what an index wants of a refresh although it answers: to be built again, or to have its tail in the graph. times is how much more
@@ -346387,6 +346418,13 @@ func (st *AnnState) due(times int) (build, link bool) {
 	}
 	build = st.Linked == 0 || st.Dead*annDeadShare > n*min(times, annDeadShare-1) || n > (1+times)*max(st.Built, annFlat)
 	return build, !build && n-st.Linked > times*annTail(n)
+}
+
+func (p *annPlan) due(st *AnnState, times int) (build, link bool) {
+	if p.def.cells() {
+		return st.cellsDue(times)
+	}
+	return st.due(times)
 }
 
 const annPatience = 8 // due's times in a transaction
@@ -346423,6 +346461,7 @@ type annGraph struct {
 	kept    atomic.Int64
 	pool    sync.Pool
 	private bool
+	cells   *annCells // section 16zz14: then there are no vertices
 }
 
 func annPages(n, per int) int { return (n + per - 1) / per }
@@ -346624,8 +346663,9 @@ type annWalk struct {
 	ok       []bool
 	rows     int // of beam
 	compared int
-	short    bool // it stopped at most
-	low      int  // the first of beam that may not be followed yet
+	short    bool           // it stopped at most
+	low      int            // the first of beam that may not be followed yet
+	plan     *remotePlanner // of a question, where packs are remote (section 16zz14)
 }
 
 func (g *annGraph) walker() *annWalk {
@@ -346637,7 +346677,7 @@ func (g *annGraph) walker() *annWalk {
 		clear(w.seen)
 		w.epoch = 1
 	}
-	w.beam, w.met, w.fresh, w.rows, w.low, w.compared, w.short, w.io = w.beam[:0], w.met[:0], w.fresh[:0], 0, 0, 0, false, annIO{}
+	w.beam, w.met, w.fresh, w.rows, w.low, w.compared, w.short, w.io, w.plan = w.beam[:0], w.met[:0], w.fresh[:0], 0, 0, 0, false, annIO{}, nil
 	return w
 }
 
@@ -346745,6 +346785,11 @@ func (g *annGraph) walk(w *annWalk, q *annPoint, entries []uint32, want int, mat
 		if w.compared > most {
 			w.short = true
 			return nil
+		}
+		if w.plan != nil {
+			if err := g.ahead(w, i); err != nil {
+				return err
+			}
 		}
 		w.beam[i].done, w.low = true, i+1
 		c := w.beam[i]
@@ -347436,16 +347481,11 @@ func (s *Store) annCreateAs(id string, def VectorIndexDef, o AnnRefreshOptions) 
 	return res, nil
 }
 
-// annBuild makes an index from the rows alone.
-func (s *Store) annBuild(w *annWriter, p *annPlan, id string, src *RecordsReader, report []byte) error {
-	g := &annGraph{p: p, s: s, id: id, private: true}
-	g.st = AnnState{IndexBinding: p.binding(src.root)}
-	w.g, w.over = g, &RecordsRoot{}
-	var rows []annNew
-	each := int64(2*p.def.Dim + 200 + 8*p.def.Degree)
+// gather codes all rows of a source generation that have a distance; each is what a row takes of a build's memory.
+func (p *annPlan) gather(src *RecordsReader, each int64) (rows []annNew, err error) {
 	rd, err := p.open(src)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	err = rd.each(func(key string, raw []byte) error {
 		v, err := rd.vector(key, raw)
@@ -347460,6 +347500,18 @@ func (s *Store) annBuild(w *annWriter, p *annPlan, id string, src *RecordsReader
 		}
 		return nil
 	})
+	return rows, err
+}
+
+// annBuild makes an index from the rows alone.
+func (s *Store) annBuild(w *annWriter, p *annPlan, id string, src *RecordsReader, report []byte) error {
+	if p.def.cells() {
+		return s.cellBuild(w, p, id, src, report)
+	}
+	g := &annGraph{p: p, s: s, id: id, private: true}
+	g.st = AnnState{IndexBinding: p.binding(src.root)}
+	w.g, w.over = g, &RecordsRoot{}
+	rows, err := p.gather(src, int64(2*p.def.Dim+200+8*p.def.Degree))
 	if err != nil {
 		return err
 	}
@@ -347623,11 +347675,15 @@ func (s *Store) annStep(w *annWriter, head, src *RecordsReader, rebuild bool) er
 	w.res.State = st
 	b := p.binding(src.root)
 	if !rebuild && st.Complete {
-		if build, link := st.due(1); b == st.IndexBinding && (w.one || !build && !link) {
+		if build, link := p.due(&st, 1); b == st.IndexBinding && (w.one || !build && !link) {
 			return nil
 		}
 		w.res.How = "refreshed"
-		if err = s.annChange(w, p, head, src); err != errAnnDense {
+		change := s.annChange
+		if p.def.cells() {
+			change = s.cellChange
+		}
+		if err = change(w, p, head, src); err != errAnnDense {
 			return err
 		}
 		w.ops, w.size, w.over = nil, 0, nil
@@ -347637,6 +347693,93 @@ func (s *Store) annStep(w *annWriter, head, src *RecordsReader, rebuild bool) er
 	}
 	w.res.How, w.res.Compared, w.res.Changes, w.res.Gone = "rebuilt", "rows", 0, 0
 	return s.annBuild(w, p, head.root.ID, src, report)
+}
+
+// annDiffer calls fn for the rows that may differ between the generation that the index head was made from and the one that rd reads: v is the
+// vector there is now (nil: none), val what the index has of the row (nil: nothing).
+func (s *Store) annDiffer(w *annWriter, rd *annRows, head *RecordsReader, old IndexBinding, same bool, fn func(key string, v []float32, val []byte) error) error {
+	var from *RecordsReader
+	var err error
+	if !same {
+		if from, err = s.RecordsOpen(old.Source, old.Gen); err == nil && rd.p.binding(from.root) != old {
+			from.Close()
+			err = errNoSuchRecords
+		}
+	}
+	if same {
+	} else if err == nil {
+		w.res.Compared = "difference"
+		err = func() error {
+			defer from.Close()
+			defer s.beginRead()()
+			d := s.idxDiffFrom(from.root.tree, rd.src.root.tree, rd.p.part())
+			for {
+				key, _, raw, ok := d.next()
+				if ok {
+					key, ok = strings.CutPrefix(key, rd.p.part())
+				}
+				if !ok {
+					return d.err
+				}
+				var v []float32
+				if raw != nil {
+					var err error
+					if v, err = rd.vector(key, raw); err != nil {
+						return err
+					}
+				}
+				val, _, err := head.Get(annRowKey + key)
+				if err != nil {
+					return err
+				}
+				if err := fn(key, v, val); err != nil {
+					return err
+				}
+			}
+		}()
+	} else if errors.Is(err, errNoSuchRecords) { // the rows against the codes, both in key order
+		w.res.Compared = "rows"
+		it := head.view.iter(annRowKey)
+		have := it.next() && it.key < annVertKey
+		pass := func(until string, all bool) error { // rows that the source has no more
+			for have && (all || it.key[1:] < until) {
+				rv, err := recDecode(it.val)
+				if err != nil {
+					return err
+				}
+				if err := fn(it.key[1:], nil, rv.inline); err != nil {
+					return err
+				}
+				have = it.next() && it.key < annVertKey
+			}
+			return it.err()
+		}
+		err = rd.each(func(key string, raw []byte) error {
+			if err := pass(key, false); err != nil {
+				return err
+			}
+			v, err := rd.vector(key, raw)
+			if err != nil {
+				return err
+			}
+			var val []byte
+			if have && it.key[1:] == key {
+				rv, err := recDecode(it.val)
+				if err != nil {
+					return err
+				}
+				val = append([]byte{}, rv.inline...)
+				have = it.next() && it.key < annVertKey
+			} else if v == nil {
+				return nil
+			}
+			return fn(key, v, val)
+		})
+		if err == nil {
+			err = pass("", true)
+		}
+	}
+	return err
 }
 
 // annChange makes the next generation from what changed in the source.
@@ -347703,99 +347846,16 @@ func (s *Store) annChange(w *annWriter, p *annPlan, head, src *RecordsReader) er
 		}
 		return uint32(v), nil
 	}
-	var from *RecordsReader
-	if !same {
-		if from, err = s.RecordsOpen(old.Source, old.Gen); err == nil && p.binding(from.root) != old {
-			from.Close()
-			err = errNoSuchRecords
+	err = s.annDiffer(w, rd, head, old, same, func(key string, v []float32, val []byte) error {
+		if val == nil {
+			return change(key, v, 0, false)
 		}
-	}
-	if same {
-	} else if err == nil {
-		w.res.Compared = "difference"
-		err = func() error {
-			defer from.Close()
-			defer s.beginRead()()
-			d := s.idxDiffFrom(from.root.tree, src.root.tree, p.part())
-			for {
-				key, _, raw, ok := d.next()
-				if ok {
-					key, ok = strings.CutPrefix(key, p.part())
-				}
-				if !ok {
-					return d.err
-				}
-				var v []float32
-				if raw != nil {
-					var err error
-					if v, err = rd.vector(key, raw); err != nil {
-						return err
-					}
-				}
-				val, had, err := head.Get(annRowKey + key)
-				if err != nil {
-					return err
-				}
-				var at uint32
-				if had {
-					if at, err = vertex(val); err != nil {
-						return err
-					}
-				}
-				if err := change(key, v, at, had); err != nil {
-					return err
-				}
-			}
-		}()
-	} else if errors.Is(err, errNoSuchRecords) { // the rows against the codes, both in key order
-		w.res.Compared = "rows"
-		it := head.view.iter(annRowKey)
-		have := it.next() && it.key < annVertKey
-		pass := func(until string, all bool) error { // rows that the source has no more
-			for have && (all || it.key[1:] < until) {
-				rv, err := recDecode(it.val)
-				if err != nil {
-					return err
-				}
-				at, err := vertex(rv.inline)
-				if err == nil {
-					err = change(it.key[1:], nil, at, true)
-				}
-				if err != nil {
-					return err
-				}
-				have = it.next() && it.key < annVertKey
-			}
-			return it.err()
+		at, err := vertex(val)
+		if err != nil {
+			return err
 		}
-		err = rd.each(func(key string, raw []byte) error {
-			if err := pass(key, false); err != nil {
-				return err
-			}
-			v, err := rd.vector(key, raw)
-			if err != nil {
-				return err
-			}
-			var at uint32
-			had := have && it.key[1:] == key
-			if had {
-				rv, err := recDecode(it.val)
-				if err == nil {
-					at, err = vertex(rv.inline)
-				}
-				if err != nil {
-					return err
-				}
-				have = it.next() && it.key < annVertKey
-			} else if v == nil {
-				return nil
-			}
-			return change(key, v, at, had)
-		})
-		if err == nil {
-			err = pass("", true)
-		}
-	}
+		return change(key, v, at, true)
+	})
 	if err != nil {
 		return err
 	}
@@ -348008,7 +348068,10 @@ func annHead(rd *RecordsReader) (*annPlan, AnnState, error) {
 	if err != nil {
 		return nil, st, err
 	}
-	if annNoteOf(p.hash, &st) != rd.root.Note || ready != st.Complete || b.Gen != st.Gen || ready && (st.Vertices < 0 || st.Vertices > math.MaxInt32 || st.Linked < 0 || st.Linked > st.Vertices || st.Dead < 0 || st.Rows != int64(st.Vertices-st.Dead) ||
+	if p.def.cells() && ready && !st.cellsOK() {
+		return corrupt("its state is none of cells")
+	}
+	if annNoteOf(p.hash, &st) != rd.root.Note || ready != st.Complete || b.Gen != st.Gen || ready && !p.def.cells() && (st.Vertices < 0 || st.Vertices > math.MaxInt32 || st.Linked < 0 || st.Linked > st.Vertices || st.Dead < 0 || st.Rows != int64(st.Vertices-st.Dead) ||
 		st.Entries < 0 || st.Entries > st.Linked || (st.Linked > 0) != (st.Entries > 0) ||
 		st.Vertices > 0 && (st.PageV < 1 || st.PageV > 1<<16 || st.PageL < 1 || st.PageL > 1<<16 || st.Bits != 8 && st.Bits != 16) || !(st.Longest >= 0)) {
 		return corrupt("its note and state differ, or the state is none")
@@ -348042,6 +348105,14 @@ func (s *Store) annOpen(rd *RecordsReader) (*AnnReader, error) {
 		return nil, fmt.Errorf("%w: %s is partial", errAnnStale, volKey(rd.root.ID, rd.root.Gen))
 	}
 	g := &annGraph{p: p, s: s, id: rd.root.ID, commit: rd.root.commit, view: rd.view, st: st}
+	if p.def.cells() {
+		if g.cells, err = s.cellOpen(rd, p, &st); err != nil {
+			return nil, err
+		}
+		g.kept.Store(g.cells.size)
+		s.vols.ann.put(g)
+		return &AnnReader{rd, g}, nil
+	}
 	if st.Vertices > 0 {
 		g.verts = make([]atomic.Pointer[annVerts], annPages(st.Vertices, st.PageV))
 		g.links = make([]atomic.Pointer[annLinks], annPages(st.Linked, st.PageL))
@@ -348270,6 +348341,7 @@ type AnnQuery struct {
 	Read   int      // candidates read from the source at most (0: all that the walk kept and that may be among the nearest)
 	Match  annMatch // rows that may be given, by key (nil: all)
 	Scan   bool     // compare every code instead of walking
+	Budget int64    // cells: bytes of pages that the question may take, of the store or of memory (0: no bound)
 }
 
 // AnnHit is a row of an answer. Key is the row's key in the source: of a typed collection its tuple.
@@ -348282,10 +348354,12 @@ type AnnHit struct {
 type AnnAnswer struct {
 	Hits     []AnnHit
 	Complete bool
-	How      string // walk, codes, or scan (of the rows)
+	How      string // walk, cells, codes, or scan (of the rows)
 	Compared int    // codes, or rows of a scan
 	Followed int    // vertices whose links were read
 	Read     int    // rows
+	Cells    int    // of an index of cells: that were compared
+	Short    bool   // the budget ended the question before its effort did
 	Pages    int    // of the index that were not in memory
 	Bytes    int64
 }
@@ -348339,6 +348413,8 @@ func (r *AnnReader) Candidates(q *AnnQuery, n int) ([]annCand, *AnnAnswer, error
 	effort := max(cmp.Or(q.Effort, annEffort(q.K)), n)
 	w := g.walker()
 	defer g.pool.Put(w)
+	w.plan = g.s.cellPlanner()
+	defer func() { w.plan.close(); w.plan = nil }()
 	all := func(from int) error { // codes from a vertex on, one by one
 		for v := from; v < g.st.Vertices; {
 			for ; v < g.st.Vertices && len(w.fresh) < 64; v++ {
@@ -348439,6 +348515,9 @@ func (r *AnnReader) Search(ctx context.Context, src *RecordsReader, q AnnQuery) 
 	if r.Answers(src.root) == "" {
 		return nil, fmt.Errorf("%w: %s, index %s", errAnnStale, volKey(src.root.ID, src.root.Gen), volKey(r.rd.root.ID, r.rd.root.Gen))
 	}
+	if r.g.cells != nil {
+		return r.cellSearch(ctx, src, &q)
+	}
 	n := max(q.K, cmp.Or(q.Read, q.Effort, annEffort(q.K)))
 	c, a, err := r.Candidates(&q, n)
 	if err != nil {
@@ -348453,45 +348532,15 @@ func (r *AnnReader) Search(ctx context.Context, src *RecordsReader, q AnnQuery) 
 	if err != nil {
 		return nil, err
 	}
-	var p annPoint
-	if len(c) > q.K {
-		if p = g.p.code(q.Vector); g.st.Bits == 8 {
-			p = p.narrow()
-		}
-	}
-	for i, x := range c {
-		if i%64 == 0 && ctx.Err() != nil {
-			return nil, ctx.Err()
-		}
+	return a, r.measure(ctx, src, rd, &q, a, len(c), func(i int) float64 { return c[i].d }, func(i int) (string, *annPoint, error) {
 		var io annIO
-		if len(a.Hits) == q.K {
-			if v, err := g.point(x.v, &io); err != nil {
-				return nil, err
-			} else if g.least(&p, v, x.d, a.Complete) > a.Hits[q.K-1].Distance {
-				continue
-			}
-		}
-		key, err := g.key(x.v, &io)
+		v, err := g.point(c[i].v, &io)
 		if err != nil {
-			return nil, err
+			return "", nil, err
 		}
-		raw, ok, err := src.view.get(g.p.part() + key)
-		if err != nil {
-			return nil, err
-		}
-		var v []float32
-		if ok {
-			if v, err = rd.vector(key, raw); err != nil {
-				return nil, err
-			}
-		}
-		if v == nil {
-			return nil, fmt.Errorf("%w: the source has no vector for row %q", errAnnCorrupt, key)
-		}
-		a.Read++
-		a.add(q.K, AnnHit{key, rd.distance(&q, v)})
-	}
-	return a, nil
+		key, err := g.key(c[i].v, &io)
+		return key, v, err
+	})
 }
 
 // add keeps the k nearest.
@@ -348699,6 +348748,9 @@ func (s *Store) AnnVerify(id string, gen uint64) (*AnnCheck, error) {
 		return nil, err
 	}
 	defer r.Close()
+	if r.g.cells != nil {
+		return s.cellVerify(r)
+	}
 	g := &annGraph{p: r.g.p, s: s, id: id, view: r.g.view, st: r.g.st, entries: r.g.entries, dead: r.g.dead, private: true, commit: r.g.commit}
 	g.verts, g.links = make([]atomic.Pointer[annVerts], len(r.g.verts)), make([]atomic.Pointer[annLinks], len(r.g.links)) // from the store, not from memory
 	c := &AnnCheck{Generation: r.rd.root.Gen, Source: g.st.Gen, State: g.st}
@@ -350422,9 +350474,10 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
                                     goes on when the same command is given again
   loads [ID]                        loads that did not end
   drop STAGE                        give one up
-  index-build ID -field NAME [-metric M] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
+  index-build ID -field NAME [-metric M] [-layout graph|cells] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
                                     an index of the vectors of a generation; what share of the true nearest rows it finds, and at what
-                                    effort, is measured with rows of the collection, or with questions of a file, and kept with it
+                                    effort, is measured with rows of the collection, or with questions of a file, and kept with it. A graph is for
+                                    indexes that memory holds; cells take a few reads a question, for larger stores and remote packs
   index-status ID                   the indexes of a collection, or one index: what each answers for, its size, what was measured
   index-refresh INDEX [-gen N] [-rebuild]   bring it to a generation of its source, or make it anew
   index-measure INDEX [-k N] [-sample N | -vectors FILE]
@@ -350887,6 +350940,7 @@ func runVectors(args []string) {
 	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
 	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
 	sample, unmeasured, rebuild := f.Int("sample", 0, "index-build, index-measure: so many rows are the questions"), f.Bool("unmeasured", false, "index-build: do not measure it"), f.Bool("rebuild", false, "index-refresh: from the rows alone")
+	layout := f.String("layout", "graph", "index-build: graph, or cells")
 	round := f.Bool("round", false, "elements that float32 does not have become the nearest it has")
 	part := f.Int("part", 32, "MiB sent at once, about")
 	var indexes idxList
@@ -350932,7 +350986,7 @@ func runVectors(args []string) {
 		}
 		body := any(&tune)
 		if cmd == "index-build" {
-			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Tune: tune, Without: *unmeasured}
+			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Layout: strings.TrimSuffix(*layout, "graph"), Tune: tune, Without: *unmeasured}
 		}
 		b, err := json.Marshal(body)
 		fail(err)
@@ -351590,6 +351644,14 @@ func nearAnnOf(r *nearRun, field *tqField) (nearGraph, string, error) {
 	}
 	f, _ := x.t.schema.Field(field.Name)
 	l, why, err := r.rd.s.annUsable(x.t, f, x.m, r.q.Graph)
+	l = slices.DeleteFunc(l, func(y *AnnReader) bool {
+		cells := y.g.cells != nil
+		if cells {
+			why = append(why, y.rd.root.ID+": it has cells (section 16zz14), and no links to walk over")
+			y.Close()
+		}
+		return cells
+	})
 	for i := range l {
 		if i > 0 {
 			l[i].Close()
@@ -351695,6 +351757,9 @@ func (x *vqAnn) search(ctx context.Context, ask []byte, k, effort int) ([]Vector
 // within answers questions that share an expression (section 16zz12): its rows are found once.
 func (x *vqAnn) within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (out [][]VectorCandidate, compared int64, complete bool, err error) {
 	a := x.a
+	if x.r.g.cells != nil {
+		return x.withinCells(ctx, asks, k, effort, where)
+	}
 	raw := func(b []byte) json.RawMessage { v, _ := json.Marshal(b); return v }
 	q := &RecordsNearest{Version: nearVersion, From: a.at, Near: a.field.Name, Vector: raw(asks[0]), Metric: string(a.metric), K: k, Where: where, Approximate: true, Effort: effort}
 	base, done, err := a.s.nearOpen(q)
@@ -351762,6 +351827,46 @@ func (x *vqAnn) within(ctx context.Context, asks [][]byte, k, effort int, where 
 		r := *base // the rows that were found stay, and nothing else of the plan is used any more
 		r.b, r.res.Stats = tqBatch{}, NearestStats{}
 		return one(&r, i+1)
+	})
+	return out, n.Load(), !some.Load(), err
+}
+
+// withinCells is within for an index of cells (section 16zz14): all selected rows are measured if they are fewer than those that a question without an
+// expression compares; else cells are read until as many selected rows were seen.
+func (x *vqAnn) withinCells(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (out [][]VectorCandidate, compared int64, complete bool, err error) {
+	set, err := x.a.selected(ctx, where)
+	if err != nil {
+		return nil, 0, false, err
+	}
+	st := x.r.State()
+	if int64(len(set))*int64(max(1, st.Cells)) <= st.Entered*int64(effort) || len(set) <= annFlat {
+		l, vs, err := x.a.t.Nearest(ctx, &VectorSearch{Field: x.a.field.Name, Metric: x.a.metric, Queries: asks, K: k, Only: set})
+		return l, vs.Vectors * int64(len(asks)), true, err
+	}
+	match := func(keys []string, ok []bool) error { // both ascend
+		at := 0
+		for i, key := range keys {
+			j, is := slices.BinarySearch(set[at:], key)
+			at, ok[i] = at+j, is
+		}
+		return nil
+	}
+	out = make([][]VectorCandidate, len(asks))
+	var n atomic.Int64
+	var some atomic.Bool
+	err = vqEach(len(asks), true, func(i int) error {
+		a, err := x.r.Search(ctx, x.a.t.rd, AnnQuery{Vector: annQuestion(x.a.field.Type, asks[i]), Value: asks[i], K: k, Effort: effort, Match: match})
+		if err != nil {
+			return err
+		}
+		n.Add(int64(a.Compared + a.Read))
+		if !a.Complete {
+			some.Store(true)
+		}
+		for _, h := range a.Hits {
+			out[i] = append(out[i], VectorCandidate{h.Key, h.Distance})
+		}
+		return nil
 	})
 	return out, n.Load(), !some.Load(), err
 }
@@ -351874,6 +351979,9 @@ type VectorIndexBuild struct {
 	Degree  int          `json:"degree,omitempty"`
 	Effort  int          `json:"build_effort,omitempty"`
 	Bits    int          `json:"bits,omitempty"`
+	Layout  string       `json:"layout,omitempty"` // "": a graph; "cells": for stores that are larger than memory or far away (section 16zz14)
+	Cell    int          `json:"cell_rows,omitempty"`
+	Copies  int          `json:"copies,omitempty"`
 	Tune    VectorTune   `json:"tune,omitzero"`
 	Without bool         `json:"without_measure,omitempty"`
 }
@@ -351891,7 +351999,7 @@ type VectorIndexStatus struct {
 	Answers    []uint64       `json:"answers,omitempty"` // the generations of its source, now there, that one of its own answers for
 	Rows       int64          `json:"rows"`
 	Dead       int            `json:"dead"`
-	Tail       int            `json:"tail"` // rows that are not in the graph yet
+	Tail       int            `json:"tail"` // rows that are not in the graph, or in cells, yet
 	Bytes      int64          `json:"bytes"`
 	Measured   bool           `json:"measured"`
 	Recall     []VectorRecall `json:"recall,omitempty"`
@@ -351932,8 +352040,8 @@ func (s *Store) vectorIndex(root *RecordsRoot, source string, gens []uint64) (*V
 	if err != nil {
 		return nil, err
 	}
-	x := &VectorIndexStatus{ID: root.ID, Of: p.def.Source, Generation: root.Gen, Ready: st.Complete, Field: p.def.Field.Path, Metric: p.def.Metric, Source: st.Gen, Rows: st.Rows, Dead: st.Dead,
-		Tail: st.Vertices - st.Linked, Bytes: root.KeyBytes + root.ValueBytes, Def: p.def}
+	x := &VectorIndexStatus{ID: root.ID, Of: p.def.Source, Generation: root.Gen, Ready: st.Complete, Field: p.def.Field.Path, Metric: p.def.Metric, Source: st.Gen, Rows: st.Rows, Dead: st.Dead + st.Gone,
+		Tail: st.Vertices - st.Linked + st.Recent, Bytes: root.KeyBytes + root.ValueBytes, Def: p.def}
 	report, err := vectorReportOf(&AnnReader{rd: rd})
 	if err != nil {
 		return nil, err
@@ -351980,7 +352088,7 @@ func (s *Store) VectorIndexCreate(ctx context.Context, source string, q *VectorI
 	if _, is := vlOf(t.rd.root); is {
 		return nil, vlErr("%s is the stage of a load", source)
 	}
-	res, err := s.AnnCreate(VectorIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Degree: q.Degree, Effort: q.Effort, Bits: q.Bits}, AnnRefreshOptions{Gen: t.rd.root.Gen})
+	res, err := s.AnnCreate(VectorIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Degree: q.Degree, Effort: q.Effort, Bits: q.Bits, Layout: q.Layout, Cell: q.Cell, Copies: q.Copies}, AnnRefreshOptions{Gen: t.rd.root.Gen})
 	if err != nil {
 		return nil, err
 	}
@@ -352184,6 +352292,1688 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 		asks, tuples = append(asks, x.b), append(tuples, x.t)
 	}
 	return asks, tuples, err
+}
+
+// =============================================================================
+// 16zz14. Cells: vector indexes whose pages are read in few steps, for stores that are larger than memory or far away (DF252)
+//
+// A walk over the graph of section 16zz11 learns from each page which one it needs next, and reads a page of codes for nearly every neighbour. In
+// memory that is the cheapest way; from a disk, or from an object store a round trip away, it is hundreds of reads one after the other (DF252
+// raw/proto.txt). An index with layout "cells" puts rows that are near each other into one page, and keeps in memory only what names
+// the pages: a question compares itself with the centres of all cells, asks for the pages of the nearest at once, compares their codes,
+// and measures the best by the rows. That is two or three steps, whatever the number of rows, and what stays in memory is a centre and a
+// reference for a cell, not for a row (SPANN, Chen et al. 2021, without its graph over the centres and with codes in place of vectors).
+//
+// Definition. VectorIndexDef, version 2, layout "cells": cell_rows is how many rows a cell is made for, copies in how many cells a row may be.
+// Everything else that section 16zz11 says of an index holds: codes, binding, notes, generations, refusals, that distances shown are those of the
+// rows, and what "complete" says. Builds that know version 1 alone refuse version 2.
+//
+// Cells. Rows are split by k-means, again and again, until a part has about cell_rows; the centre of a part is the mean of its rows (cosine: scaled
+// to length 1, without which diffuse rows gather round short centres and recall is lost; ip: with the dimension more that makes rows equally long). A row
+// is in the cell of its nearest centre, and in others, up to copies, whose centres are at most cellFar times as far (squared) and not nearer to
+// a centre already chosen than to the row (the rule of SPANN): a question near a border then finds it from either side. Centres are coded as rows are. All
+// arithmetic is that of section 16zz11, chance is a hash: equal rows and definitions give equal indexes, byte for byte, on any number of cores.
+//
+// Form. Keys besides 00 'd', 's' and 'r':
+//
+//	01 key of a row   uvarint how many cells | the cells, ascending, as annPutList | 8 bytes hash of its code. No cell: the row is recent
+//	07 u32 cell       a page: uvarint rows | per row uvarint bytes of its key shared with the one before, uvarint others, those |
+//	                  per row lo, hi | per row the code. Ascending by key
+//	08 u32 page       centres: uvarint count | per centre lo, hi | codes | ip: per centre the added dimension, float64
+//	09 key of a row   lo, hi, code: a recent row
+//	0a key of a row   its cells, as in 01: they have the row with a code that is no more
+//
+// A page is a value of the map, so it is a chunk of the store with a name by its digest: whose page it is says the index's root, where it lies says the
+// store's locator, and it is read and checked by the same calls as any other chunk, be its pack local, moved, or an object elsewhere.
+// Cells are numbered so that near ones follow each other, and are written in that order.
+//
+// Changes. A new row is recent and a row that went, or has another vector, is gone: both are kept in memory with the centres, so a small refresh writes a few
+// records. When they are more than annTail says, they go into their cells, whose pages are written again. When the rows are twice what they were at
+// the last build, or a quarter, the index is built again.
+//
+// Questions. Effort is how many cells are read. Pages come from a cache of at most cellCacheBytes for the whole store, by digest, so generations
+// share them; two questions that want a page at the same time read it once. What the cache lacks is asked for together (recLoad): one
+// round trip where packs are remote. Then the rows that may be among the nearest, by the error that codes can have, are asked for together too. With a filter
+// more cells are read until as many selected rows were seen as a question without one sees, or all cells were.
+// A page that is missing or damaged ends the question with an error; it is never passed over.
+// =============================================================================
+
+const (
+	cellPageKey   = "\x07"
+	cellCentreKey = "\x08"
+	cellRecentKey = "\x09"
+	cellGoneKey   = "\x0a"
+	cellEndKey    = "\x0b"
+
+	annPointSize = 80 // of an annPoint, without its code
+)
+
+// Variables for tests and the lab.
+var (
+	cellCacheBytes  = int64(64 << 20) // decoded pages kept, of all indexes of a store
+	cellCentrePage  = 64 << 10
+	cellFar         = 1.5 // of squared distances
+	cellBranch      = 128 // parts of one split
+	cellRounds      = 6   // of k-means
+	cellGroups      = 12  // groups of centres looked through for a row's cells
+	cellEffort      = 64  // cells of a question that names no effort
+	cellReaders     = 16  // values read at once where packs are remote
+	annBeam         = 16  // vertices of a walk whose pages are asked for together where packs are remote
+	cellRemotePlans = true
+)
+
+// ---- reading together ------------------------------------------------------------
+
+// together reads nodes of a map, equal ones side by side: those that are not in memory at once.
+func (v *ftView) together(ctx context.Context, refs []volRef, p *remotePlanner) ([]*ftNode, error) {
+	kind := cmp.Or(v.kind, ftTreeMap)
+	out := make([]*ftNode, len(refs))
+	var at []int
+	var ws []remoteWant
+	for i := range refs {
+		if i > 0 && refs[i] == refs[i-1] {
+			continue
+		}
+		if at = append(at, i); !v.s.vols.cached(&refs[i].sum) {
+			ws = append(ws, refs[i].want())
+		}
+	}
+	workers := 1
+	if len(ws) > 1 {
+		workers = maintWorkers()
+		if p != nil {
+			workers = cellReaders
+			p.start(ws, p.bulk(), true)
+		}
+	}
+	errs := make([]error, len(at))
+	parallelForState(len(at), workers, 1, func() struct{} { return struct{}{} }, func(struct{}) {}, func(_ struct{}, j int) {
+		if errs[j] = ctx.Err(); errs[j] == nil {
+			out[at[j]], errs[j] = v.s.mapNode(kind, refs[at[j]])
+		}
+	})
+	for i := 1; i < len(out); i++ {
+		if out[i] == nil && refs[i] == refs[i-1] {
+			out[i] = out[i-1]
+		}
+	}
+	return out, cmp.Or(errs...)
+}
+
+// leaves gives for ascending keys the leaf of a committed map that each is in, if it is in any.
+func (v *ftView) leaves(ctx context.Context, keys []string, p *remotePlanner) ([]*ftNode, error) {
+	if v.tree.n == 0 || len(keys) == 0 {
+		return make([]*ftNode, len(keys)), nil
+	}
+	at := slices.Repeat([]volRef{v.tree}, len(keys))
+	for {
+		nodes, err := v.together(ctx, at, p)
+		if err != nil || at[0].level == 0 {
+			return nodes, err
+		}
+		for i, n := range nodes {
+			at[i] = n.kids[n.at(keys[i])]
+		}
+	}
+}
+
+// span calls fn for the rows of a committed map with keys in [from, to), in order, after all its leaves were read.
+func (v *ftView) span(ctx context.Context, from, to string, p *remotePlanner, fn func(key string, val []byte) error) error {
+	if v.tree.n == 0 {
+		return nil
+	}
+	at := []volRef{v.tree}
+	for {
+		nodes, err := v.together(ctx, at, p)
+		if err != nil {
+			return err
+		}
+		if len(at) == 0 {
+			return nil
+		}
+		if at[0].level == 0 {
+			for _, n := range nodes {
+				for i, k := range n.keys {
+					if k >= from && k < to {
+						if err := fn(k, n.vals[i]); err != nil {
+							return err
+						}
+					}
+				}
+			}
+			return nil
+		}
+		at = nil
+		for _, n := range nodes {
+			for i, k := range n.keys {
+				if k < to && (i+1 == len(n.keys) || n.keys[i+1] > from) {
+					at = append(at, n.kids[i])
+				}
+			}
+		}
+	}
+}
+
+// planner is that of a question; nil where no pack is remote.
+func (s *Store) cellPlanner() *remotePlanner {
+	if !cellRemotePlans {
+		return nil
+	}
+	return s.newRemotePlanner(nil)
+}
+
+// wants adds the chunks of a value.
+func (v *recVal) wants(ws []remoteWant) []remoteWant {
+	for _, c := range v.chunks {
+		ws = append(ws, remoteWant{sum: c.sum, len: c.n, hi: c.n})
+	}
+	return ws
+}
+
+// recLoad reads and checks values, several at once; where packs are remote, all of them are asked for before the first is waited for. fn is
+// called on several goroutines. It ends at the first error, and when ctx does, after the reads that are under way.
+func (s *Store) recLoad(ctx context.Context, n int, val func(i int) *recVal, fn func(i int, b []byte) error) error {
+	p := s.cellPlanner()
+	defer p.close()
+	workers := runtime.GOMAXPROCS(0)
+	var roll *remoteRoll
+	var from []int
+	if p != nil {
+		workers = max(workers, cellReaders)
+		var ws []remoteWant
+		for i := range n {
+			from = append(from, len(ws))
+			ws = val(i).wants(ws)
+		}
+		roll = p.roll(ws, true)
+	}
+	errs := make([]error, n)
+	var stop atomic.Bool
+	parallelForState(n, min(workers, n), 1, func() struct{} { return struct{}{} }, func(struct{}) {}, func(_ struct{}, i int) {
+		if stop.Load() {
+			return
+		}
+		err := ctx.Err()
+		if err == nil {
+			if roll != nil {
+				roll.at(from[i])
+			}
+			var b []byte
+			if b, err = s.recValue(val(i)); err == nil {
+				err = fn(i, b)
+			}
+		}
+		if errs[i] = err; err != nil {
+			stop.Store(true)
+		}
+	})
+	return cmp.Or(errs...)
+}
+
+// ahead asks for what the vectors of rows need, all of it together, where packs are remote: the leaves that name the rows and the blocks, then
+// the blocks. vector reads and checks them afterwards as it always does.
+func (r *annRows) ahead(ctx context.Context, keys []string) error {
+	s := r.src.s
+	if r.plan == nil {
+		if r.plan = s.cellPlanner(); r.plan == nil {
+			return nil
+		}
+	}
+	part := r.p.part()
+	want := make([]string, 0, 2*len(keys))
+	for _, k := range keys {
+		if want = append(want, part+k); r.typ.Kind != 0 {
+			want = append(want, vecKey(r.p.def.Field.ID, k))
+		}
+	}
+	slices.Sort(want)
+	leaves, err := r.src.view.leaves(ctx, want, r.plan)
+	if err != nil {
+		return err
+	}
+	var ws []remoteWant
+	seen := map[[32]byte]bool{}
+	for i, n := range leaves {
+		if n == nil {
+			continue
+		}
+		j, ok := slices.BinarySearch(n.keys, want[i])
+		if block := r.typ.Kind != 0 && strings.HasPrefix(want[i], typedPartVector); j == len(n.keys) || !ok && !block {
+			continue // vector finds out
+		}
+		v, err := recDecode(n.vals[j])
+		if err != nil {
+			return err
+		}
+		if !v.chunked() || seen[v.sha] || s.vols.vecs.get(vecCacheKey{v.sha, r.typ}) != nil {
+			continue
+		}
+		seen[v.sha] = true
+		ws = v.wants(ws)
+	}
+	r.plan.start(ws, r.plan.bulk(), true)
+	return nil
+}
+
+// ---- pages -----------------------------------------------------------------------
+
+// cellPage is a page of a cell.
+type cellPage struct {
+	keys []string
+	pts  []annPoint
+	size int64 // in memory
+}
+
+func cellPutPoints(b []byte, pts []annPoint) []byte {
+	for i := range pts {
+		b = binary.LittleEndian.AppendUint32(b, math.Float32bits(pts[i].lo))
+		b = binary.LittleEndian.AppendUint32(b, math.Float32bits(pts[i].hi))
+	}
+	for i := range pts {
+		b = append(b, pts[i].c8...)
+		for _, x := range pts[i].c16 {
+			b = append(b, byte(x), byte(x>>8))
+		}
+	}
+	return b
+}
+
+// cellPoints reads n points; codes of 8 bits stay where they are in b.
+func cellPoints(r *ftReader, n, dim, bits int) ([]annPoint, bool) {
+	box := r.take(8 * n)
+	code := r.take(n * dim * bits / 8)
+	if r.bad {
+		return nil, false
+	}
+	pts := make([]annPoint, n)
+	for i := range pts {
+		q := &pts[i]
+		q.lo, q.hi = math.Float32frombits(binary.LittleEndian.Uint32(box[8*i:])), math.Float32frombits(binary.LittleEndian.Uint32(box[8*i+4:]))
+		if x := float64(q.hi) - float64(q.lo); !(x >= 0) || x-x != 0 {
+			return nil, false
+		}
+		if bits == 8 {
+			q.c8 = code[i*dim : (i+1)*dim : (i+1)*dim]
+		} else {
+			q.c16 = make([]uint16, dim)
+			for j := range q.c16 {
+				q.c16[j] = binary.LittleEndian.Uint16(code[2*(i*dim+j):])
+			}
+		}
+		q.seal()
+	}
+	return pts, true
+}
+
+func (c *cellPage) encode() []byte {
+	b := binary.AppendUvarint(nil, uint64(len(c.keys)))
+	last := ""
+	for _, k := range c.keys {
+		n := 0
+		for n < len(k) && n < len(last) && k[n] == last[n] {
+			n++
+		}
+		b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(n)), uint64(len(k)-n))
+		b = append(b, k[n:]...)
+		last = k
+	}
+	return cellPutPoints(b, c.pts)
+}
+
+func cellPageOf(b []byte, dim, bits int) (*cellPage, error) {
+	bad := func(why string) (*cellPage, error) {
+		return nil, fmt.Errorf("%w: a page of a cell: %s", errAnnCorrupt, why)
+	}
+	r := ftReader{b: b}
+	n := int(r.uint(uint64(len(b)))) // each row takes more than a byte
+	ends := make([]int, 0, n)
+	var text []byte
+	from := 0
+	for i := range n {
+		shared, more := int(r.uint(recMaxKey)), int(r.uint(recMaxKey))
+		rest := r.take(more)
+		if r.bad || shared > len(text)-from || shared+more == 0 || len(text) > recMaxValue {
+			return bad("a key")
+		}
+		at := len(text)
+		text = append(append(text, text[from:from+shared]...), rest...)
+		if i > 0 && bytes.Compare(text[from:at], text[at:]) >= 0 {
+			return bad("its keys do not ascend")
+		}
+		from = at
+		ends = append(ends, len(text))
+	}
+	c := &cellPage{keys: make([]string, n)}
+	all := string(text)
+	for i, at := range ends {
+		c.keys[i] = all[:at][b2i(i > 0)*ends[max(0, i-1)]:]
+	}
+	var ok bool
+	if c.pts, ok = cellPoints(&r, n, dim, bits); !ok || len(r.b) != 0 {
+		return bad("its codes")
+	}
+	c.size = int64(len(b)+len(text)) + int64(n)*(16+annPointSize) + 100
+	if bits == 16 {
+		c.size += int64(n * dim * 2)
+	}
+	return c, nil
+}
+
+// cellPutWhere is what the index keeps of a row: its cells, and the hash of its code.
+func cellPutWhere(cells []uint32, hash uint64) []byte {
+	return binary.LittleEndian.AppendUint64(annPutList(binary.AppendUvarint(nil, uint64(len(cells))), cells), hash)
+}
+
+func (st *AnnState) cellWhere(b []byte) (cells []uint32, hash uint64, err error) {
+	r := ftReader{b: b}
+	n := int(r.uint(16))
+	cells = annList(&r, n, uint64(st.Cells))
+	h := r.take(8)
+	if r.bad || len(r.b) != 0 {
+		return nil, 0, fmt.Errorf("%w: the cells of a row", errAnnCorrupt)
+	}
+	return cells, binary.LittleEndian.Uint64(h), nil
+}
+
+// cellCache keeps the pages that questions used last, up to cellCacheBytes, and knows those that are being read.
+type cellCache struct {
+	mu    sync.Mutex
+	m     map[cellCacheKey]*list.Element
+	lru   list.List // of *cellKept, the latest used first
+	bytes int64
+}
+
+type cellCacheKey struct {
+	sum       [32]byte
+	dim, bits int
+}
+
+type cellKept struct {
+	key   cellCacheKey
+	page  *cellPage
+	ready chan struct{} // closed when page is set, or when the one that read it failed
+}
+
+// claim gives a page that is kept, or who reads it, or makes the caller the one: then it calls settle.
+func (c *cellCache) claim(k cellCacheKey) (e *cellKept, mine bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if at := c.m[k]; at != nil {
+		c.lru.MoveToFront(at)
+		return at.Value.(*cellKept), false
+	}
+	if c.m == nil {
+		c.m = map[cellCacheKey]*list.Element{}
+	}
+	e = &cellKept{key: k, ready: make(chan struct{})}
+	c.m[k] = c.lru.PushFront(e)
+	return e, true
+}
+
+// settle says what became of a page; nil: nothing, and the next question tries again.
+func (c *cellCache) settle(e *cellKept, p *cellPage) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	defer close(e.ready)
+	if p == nil {
+		c.lru.Remove(c.m[e.key])
+		delete(c.m, e.key)
+		return
+	}
+	e.page = p
+	c.bytes += p.size
+	for at := c.lru.Back(); at != nil && c.bytes > cellCacheBytes; {
+		x := at.Value.(*cellKept)
+		before := at.Prev()
+		if x.page != nil { // the others are being read
+			c.lru.Remove(at)
+			delete(c.m, x.key)
+			c.bytes -= x.page.size
+		}
+		at = before
+	}
+}
+
+// pages gives the pages of cells. Those that are neither kept nor being read by another question are read together.
+func (g *annGraph) cellPages(ctx context.Context, ids []uint32, io *annIO) ([]*cellPage, error) {
+	c := &g.s.vols.pages
+	out, kept := make([]*cellPage, len(ids)), make([]*cellKept, len(ids))
+	var mine []int
+	settled := 0
+	for i, id := range ids {
+		var first bool
+		if kept[i], first = c.claim(cellCacheKey{g.cells.refs[id].sum(), g.p.def.Dim, g.st.Bits}); first {
+			mine = append(mine, i)
+		}
+	}
+	got := make([]*cellPage, len(mine))
+	read := func(i int, b []byte) (*cellPage, error) {
+		p, err := cellPageOf(b, g.p.def.Dim, g.st.Bits)
+		if err != nil {
+			return nil, fmt.Errorf("cell %d: %w", ids[i], err)
+		}
+		return p, nil
+	}
+	defer func() { // a panic or an error leaves nobody waiting
+		for ; settled < len(mine); settled++ {
+			c.settle(kept[mine[settled]], nil)
+		}
+	}()
+	err := g.s.recLoad(ctx, len(mine), func(j int) *recVal { return &g.cells.refs[ids[mine[j]]] }, func(j int, b []byte) (err error) {
+		got[j], err = read(mine[j], b)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	for ; settled < len(mine); settled++ {
+		i := mine[settled]
+		out[i] = got[settled]
+		c.settle(kept[i], out[i])
+		io.pages++
+		io.bytes += g.cells.refs[ids[i]].length()
+	}
+	for i, e := range kept {
+		if out[i] != nil {
+			continue
+		}
+		select {
+		case <-e.ready:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		if out[i] = e.page; out[i] == nil { // the other question failed, which says nothing of this one
+			b, err := g.s.recValue(&g.cells.refs[ids[i]])
+			if err == nil {
+				out[i], err = read(i, b)
+			}
+			if err != nil {
+				return nil, err
+			}
+			io.pages++
+			io.bytes += g.cells.refs[ids[i]].length()
+		}
+	}
+	return out, nil
+}
+
+// ---- centres ---------------------------------------------------------------------
+
+// cellCentre is the centre of a cell, or of a group of them.
+type cellCentre struct {
+	pt annPoint
+	up float64 // the added dimension of ip
+}
+
+// annCells is what one generation keeps in memory.
+type annCells struct {
+	centres []cellCentre
+	refs    []recVal // the pages by cell
+	recent  cellPage
+	gone    map[string][]uint32
+	size    int64
+}
+
+func (g *annGraph) cellUp(p *annPoint) float64 {
+	if g.p.def.Metric != "ip" {
+		return 0
+	}
+	return math.Sqrt(max(0, g.st.Longest-p.norm))
+}
+
+// gap is the squared distance of a point from a centre.
+func (c *cellCentre) gap(p *annPoint, up float64) float64 {
+	x := up - c.up
+	return p.norm + c.pt.norm - 2*p.product(&c.pt) + float64(x*x)
+}
+
+func cellNearest(cs []cellCentre, p *annPoint, up float64) int {
+	best, by := 0, math.Inf(1)
+	for i := range cs {
+		if d := cs[i].gap(p, up); d < by {
+			best, by = i, d
+		}
+	}
+	return best
+}
+
+// cellMean is the centre of points; ok is false if it has no direction.
+func (g *annGraph) cellMean(n int, pt func(i int) *cellCentre) (c cellCentre, ok bool) {
+	sum := make([]float64, g.p.def.Dim)
+	for i := range n {
+		p := pt(i)
+		lo, sc := float64(p.pt.lo), p.pt.sc
+		for j, x := range p.pt.c16 {
+			sum[j] += lo + float64(sc*float64(x))
+		}
+		for j, x := range p.pt.c8 {
+			sum[j] += lo + float64(sc*float64(x))
+		}
+		c.up += p.up
+	}
+	c.up /= float64(n)
+	v := make([]float32, len(sum))
+	for j, x := range sum {
+		v[j] = float32(x / float64(n))
+	}
+	if annZero(g.p, v) {
+		return c, false
+	}
+	if c.pt = g.p.code(v); n > 0 && pt(0).pt.c8 != nil {
+		c.pt = c.pt.narrow()
+	}
+	return c, true
+}
+
+// cellSplit divides points, by their numbers, into at most k parts: k-means over a part of them, then all go to their nearest centre. Centres are
+// in an order in which each is the nearest to the one before of those that are left.
+func (g *annGraph) cellSplit(ids []uint32, k int, pt func(i uint32) *cellCentre, each func(n int, fn func(i int) error) error) (cs []cellCentre, parts [][]uint32) {
+	some := slices.Clone(ids)
+	annShuffle(some)
+	first := map[uint64]bool{}
+	for _, i := range some {
+		if len(cs) == k {
+			break
+		}
+		if p := pt(i); !first[p.pt.hash()] {
+			first[p.pt.hash()] = true
+			cs = append(cs, *p)
+		}
+	}
+	some = some[:min(len(some), 64*k)]
+	slices.Sort(some)
+	at := make([]int, len(ids))
+	divide := func(l []uint32) [][]uint32 {
+		each(annPages(len(l), 64), func(b int) error {
+			for j := b * 64; j < min(len(l), (b+1)*64); j++ {
+				p := pt(l[j])
+				at[j] = cellNearest(cs, &p.pt, p.up)
+			}
+			return nil
+		})
+		out := make([][]uint32, len(cs))
+		for j, i := range l {
+			out[at[j]] = append(out[at[j]], i)
+		}
+		return out
+	}
+	for range cellRounds {
+		if len(cs) < 2 {
+			break
+		}
+		got := divide(some)
+		next := make([]cellCentre, len(cs))
+		each(len(cs), func(c int) error {
+			next[c] = cs[c]
+			if len(got[c]) > 0 {
+				if m, ok := g.cellMean(len(got[c]), func(i int) *cellCentre { return pt(got[c][i]) }); ok {
+					next[c] = m
+				}
+			}
+			return nil
+		})
+		cs = next
+	}
+	for i := 1; i < len(cs); i++ {
+		best, by := i, math.Inf(1)
+		for j := i; j < len(cs); j++ {
+			if d := cs[j].gap(&cs[i-1].pt, cs[i-1].up); d < by {
+				best, by = j, d
+			}
+		}
+		cs[i], cs[best] = cs[best], cs[i]
+	}
+	parts = divide(ids)
+	n := 0
+	for i := range cs { // parts that nothing came to are none
+		if len(parts[i]) > 0 {
+			cs[n], parts[n] = cs[i], parts[i]
+			n++
+		}
+	}
+	return cs[:n], parts[:n]
+}
+
+func cellAlone(n int, fn func(i int) error) error {
+	for i := range n {
+		fn(i)
+	}
+	return nil
+}
+
+// cellDivide makes the cells of a build: their centres, and their rows.
+func (g *annGraph) cellDivide(n int, pt func(i uint32) *cellCentre) (cs []cellCentre, parts [][]uint32) {
+	type part struct {
+		c    cellCentre
+		ids  []uint32
+		subs []*part
+		end  bool
+	}
+	per := g.p.def.Cell
+	all := make([]uint32, n)
+	for i := range all {
+		all[i] = uint32(i)
+	}
+	top := &part{ids: all}
+	split := func(x *part, each func(int, func(int) error) error) {
+		c, ids := g.cellSplit(x.ids, min(cellBranch, annPages(len(x.ids), per)), pt, each)
+		if x.end = len(c) < 2; x.end {
+			if x.c = c[0]; x == top {
+				x.subs, x.end = []*part{{c: c[0], ids: x.ids, end: true}}, false
+			}
+			return
+		}
+		for i := range c {
+			x.subs = append(x.subs, &part{c: c[i], ids: ids[i], end: len(ids[i]) <= 2*per})
+		}
+	}
+	split(top, annPar)
+	for level := top.subs; len(level) > 0; {
+		var large, small, next []*part
+		for _, x := range level {
+			if x.end {
+			} else if len(x.ids) > max(4096, n/16) {
+				large = append(large, x)
+			} else {
+				small = append(small, x)
+			}
+		}
+		for _, x := range large {
+			split(x, annPar)
+		}
+		annPar(len(small), func(i int) error { split(small[i], cellAlone); return nil })
+		for _, x := range level {
+			next = append(next, x.subs...)
+		}
+		level = next
+	}
+	var walk func(x *part)
+	walk = func(x *part) {
+		if x.subs == nil {
+			cs, parts = append(cs, x.c), append(parts, x.ids)
+		}
+		for _, y := range x.subs {
+			walk(y)
+		}
+	}
+	walk(top)
+	return cs, parts
+}
+
+// cellTable finds the cells of rows.
+type cellTable struct {
+	g       *annGraph
+	centres []cellCentre
+	groups  []cellCentre
+	in      [][]uint32
+}
+
+func (g *annGraph) cellTable(cs []cellCentre) *cellTable {
+	t := &cellTable{g: g, centres: cs}
+	ids := make([]uint32, len(cs))
+	for i := range ids {
+		ids[i] = uint32(i)
+	}
+	if len(cs) > 256 {
+		t.groups, t.in = g.cellSplit(ids, int(math.Sqrt(float64(len(cs)))), func(i uint32) *cellCentre { return &cs[i] }, annPar)
+	} else {
+		t.groups, t.in = cs[:1], [][]uint32{ids}
+	}
+	return t
+}
+
+// cellNear is a centre, or a group, at its distance.
+type cellNear struct {
+	d float64
+	c uint32
+}
+
+func (a cellNear) cmp(b cellNear) int { return cmp.Or(cmp.Compare(a.d, b.d), cmp.Compare(a.c, b.c)) }
+
+// cellAdd keeps the k nearest, ascending.
+func cellAdd(l []cellNear, k int, x cellNear) []cellNear {
+	if len(l) == k {
+		if x.cmp(l[k-1]) >= 0 {
+			return l
+		}
+		l = l[:k-1]
+	}
+	i, _ := slices.BinarySearchFunc(l, x, cellNear.cmp)
+	return slices.Insert(l, i, x)
+}
+
+// cells gives the cells of a row, ascending.
+func (t *cellTable) cells(p *annPoint) []uint32 {
+	up := t.g.cellUp(p)
+	var gs, l []cellNear
+	for i := range t.groups {
+		gs = cellAdd(gs, cellGroups, cellNear{t.groups[i].gap(p, up), uint32(i)})
+	}
+	for _, x := range gs {
+		for _, c := range t.in[x.c] {
+			l = cellAdd(l, 32, cellNear{t.centres[c].gap(p, up), c})
+		}
+	}
+	out := make([]uint32, 0, t.g.p.def.Copies)
+next:
+	for _, x := range l {
+		if len(out) == cap(out) || len(out) > 0 && x.d > float64(cellFar*l[0].d) {
+			break
+		}
+		for _, c := range out {
+			if t.centres[c].gap(&t.centres[x.c].pt, t.centres[x.c].up) < x.d {
+				continue next
+			}
+		}
+		out = append(out, x.c)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// ---- making and maintaining --------------------------------------------------------
+
+func (st *AnnState) cellsOK() bool {
+	return st.Vertices == 0 && st.Linked == 0 && st.Dead == 0 && st.Entries == 0 && st.Built >= 0 && st.Cells >= 0 && st.Cells < math.MaxInt32 && st.Recent >= 0 && st.Gone >= 0 &&
+		st.Rows >= int64(st.Recent) && st.Entered >= 0 && (st.Bits == 8 || st.Bits == 16) && st.Longest >= 0 && (st.Cells > 0 || st.Entered == 0 && st.Gone == 0 && st.Rows == int64(st.Recent))
+}
+
+// cellsDue is due for cells: link says that what is recent and gone should go into them.
+func (st *AnnState) cellsDue(times int) (build, link bool) {
+	n := int(st.Rows)
+	if st.Cells == 0 {
+		return n > annFlat*times, false
+	}
+	build = n > (1+times)*max(st.Built, annFlat) || st.Built > 4*times*max(n, annFlat)
+	return build, !build && st.Recent+st.Gone > times*annTail(n)
+}
+
+// cellBuild makes an index from the rows alone.
+func (s *Store) cellBuild(w *annWriter, p *annPlan, id string, src *RecordsReader, report []byte) error {
+	g := &annGraph{p: p, s: s, id: id, private: true}
+	g.st = AnnState{IndexBinding: p.binding(src.root)}
+	w.g, w.over = g, &RecordsRoot{}
+	rows, err := p.gather(src, int64(2*p.def.Dim+300+16*p.def.Copies))
+	if err != nil {
+		return err
+	}
+	n := len(rows)
+	w.res.Changes += int64(n)
+	w.res.Added = int64(n)
+	g.st.Built, g.st.Rows = n, int64(n)
+	def, _ := json.Marshal(p.def)
+	if err := w.put(annKeyDef, def); err != nil {
+		return err
+	}
+	if report != nil {
+		if err := w.put(annKeyReport, report); err != nil {
+			return err
+		}
+	}
+	narrow := func() {
+		if g.st.Bits == 8 {
+			annPar(n, func(i int) error { rows[i].pt = rows[i].pt.narrow(); return nil })
+		}
+	}
+	if n <= annFlat { // no cells: all are recent
+		g.st.Bits, g.st.Recent = cmp.Or(p.def.Bits, 16), n
+		narrow()
+		for i := range rows {
+			if err := w.recent(rows[i].key, &rows[i].pt); err != nil {
+				return err
+			}
+		}
+		return w.flush(true)
+	}
+	if p.def.Metric == "ip" {
+		for i := range rows {
+			g.st.Longest = max(g.st.Longest, rows[i].pt.norm)
+		}
+	}
+	pts := make([]cellCentre, n)
+	for i := range rows {
+		pts[i] = cellCentre{rows[i].pt, g.cellUp(&rows[i].pt)}
+	}
+	cs, parts := g.cellDivide(n, func(i uint32) *cellCentre { return &pts[i] })
+	g.cellBits(rows, parts)
+	pts, parts = nil, nil
+	if narrow(); g.st.Bits == 8 {
+		for i := range cs {
+			cs[i].pt = cs[i].pt.narrow()
+		}
+	}
+	t := g.cellTable(cs)
+	where := make([][]uint32, n)
+	annPar(n, func(i int) error { where[i] = t.cells(&rows[i].pt); return nil })
+	pages := make([]cellPage, len(cs))
+	for i := range rows {
+		for _, c := range where[i] {
+			x := &pages[c]
+			x.keys, x.pts = append(x.keys, rows[i].key), append(x.pts, rows[i].pt)
+		}
+		g.st.Entered += int64(len(where[i]))
+		if err := w.put(annRowKey+rows[i].key, cellPutWhere(where[i], rows[i].pt.hash())); err != nil {
+			return err
+		}
+	}
+	g.st.Cells = len(cs)
+	w.res.Linked = int64(n)
+	per := max(1, cellCentrePage/(p.def.Dim*g.st.Bits/8+16))
+	for i := range annPages(len(cs), per) {
+		l := cs[i*per : min(len(cs), (i+1)*per)]
+		x := make([]annPoint, len(l))
+		for j := range l {
+			x[j] = l[j].pt
+		}
+		b := cellPutPoints(binary.AppendUvarint(nil, uint64(len(l))), x)
+		if p.def.Metric == "ip" {
+			for j := range l {
+				b = binary.LittleEndian.AppendUint64(b, math.Float64bits(l[j].up))
+			}
+		}
+		if err := w.put(annPageKey(cellCentreKey, i), b); err != nil {
+			return err
+		}
+	}
+	for i := range pages {
+		if err := w.put(annPageKey(cellPageKey, i), pages[i].encode()); err != nil {
+			return err
+		}
+		pages[i] = cellPage{}
+	}
+	return w.flush(true)
+}
+
+// cellBits chooses the width of codes as annPlace does, from rows and the nearest others of their part.
+func (g *annGraph) cellBits(rows []annNew, parts [][]uint32) {
+	if g.st.Bits = g.p.def.Bits; g.st.Bits != 0 {
+		return
+	}
+	g.st.Bits = 8
+	share := make([]float64, annPages(len(parts), max(1, len(parts)/1000)))
+	annPar(len(share), func(i int) error {
+		l := parts[i*max(1, len(parts)/1000)]
+		p, by := &rows[l[0]].pt, math.Inf(1)
+		for _, j := range l[1:] {
+			if d := g.between(p, &rows[j].pt); d > 0 {
+				by = min(by, d)
+			}
+		}
+		step := (float64(p.hi) - float64(p.lo)) / 255
+		share[i] = float64(float64(len(p.c16))*float64(step*step)/6) / by
+		return nil
+	})
+	if slices.Sort(share); share[len(share)/2] > annCoarse {
+		g.st.Bits = 16
+	}
+}
+
+// recent puts a row that is in no cell.
+func (w *annWriter) recent(key string, p *annPoint) error {
+	if err := w.put(annRowKey+key, cellPutWhere(nil, p.hash())); err != nil {
+		return err
+	}
+	return w.put(cellRecentKey+key, cellPutPoints(nil, []annPoint{*p}))
+}
+
+// cellChange makes the next generation from what changed in the source.
+func (s *Store) cellChange(w *annWriter, p *annPlan, head, src *RecordsReader) error {
+	r, err := s.annOpen(head)
+	if err != nil {
+		return err
+	}
+	c := r.g.cells
+	g := &annGraph{p: p, s: s, id: r.g.id, view: r.g.view, st: r.g.st, cells: c, private: true}
+	w.g = g
+	old := g.st.IndexBinding
+	g.st.IndexBinding = p.binding(src.root)
+	rd, err := p.open(src)
+	if err != nil {
+		return err
+	}
+	recent, gone := map[string]*annPoint{}, maps.Clone(c.gone)
+	for i, k := range c.recent.keys {
+		recent[k] = &c.recent.pts[i]
+	}
+	changed := map[string]bool{} // had the index the row
+	limit := max(annFlat, int(g.st.Rows)/2)
+	err = s.annDiffer(w, rd, head, old, g.st.Contents == old.Contents && g.st.Records == old.Records, func(key string, v []float32, val []byte) error {
+		w.res.Changes++
+		var in []uint32
+		var hash uint64
+		had := val != nil
+		if had {
+			var err error
+			if in, hash, err = g.st.cellWhere(val); err != nil {
+				return err
+			}
+		}
+		var q *annPoint
+		if v != nil {
+			x := p.code(v)
+			if g.st.Bits == 8 {
+				x = x.narrow()
+			}
+			if q = &x; had && hash == q.hash() {
+				return nil
+			}
+			if len(key) >= recMaxKey {
+				return fmt.Errorf("%w: row %q: a key of more than %d bytes", errAnn, key, recMaxKey-1)
+			}
+		} else if !had {
+			return nil
+		}
+		if had {
+			w.res.Gone++
+			g.st.Rows--
+			if delete(recent, key); len(in) > 0 {
+				gone[key] = in
+			}
+		}
+		if q != nil {
+			w.res.Added++
+			g.st.Rows++
+			recent[key] = q
+		}
+		if changed[key] = had; len(changed) > limit {
+			return errAnnDense
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	times := 1
+	if w.one {
+		times = annPatience
+	}
+	g.st.Recent, g.st.Gone = len(recent), len(gone)
+	build, link := g.st.cellsDue(times)
+	if build {
+		return errAnnDense
+	}
+	for _, key := range slices.Sorted(maps.Keys(changed)) {
+		if recent[key] == nil && changed[key] {
+			if err := w.del(annRowKey + key); err != nil {
+				return err
+			}
+		}
+	}
+	if link {
+		if err := w.enter(recent, gone); err != nil {
+			return err
+		}
+		return w.flush(true)
+	}
+	was := map[string]bool{}
+	for _, key := range c.recent.keys {
+		if was[key] = true; recent[key] == nil {
+			if err := w.del(cellRecentKey + key); err != nil {
+				return err
+			}
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(changed)) {
+		if q := recent[key]; q != nil {
+			if err := w.recent(key, q); err != nil {
+				return err
+			}
+		}
+		if in := gone[key]; in != nil && c.gone[key] == nil {
+			if err := w.put(cellGoneKey+key, annPutList(binary.AppendUvarint(nil, uint64(len(in))), in)); err != nil {
+				return err
+			}
+		}
+	}
+	return w.flush(true)
+}
+
+// enter takes what is recent into the cells, and what is gone out of them.
+func (w *annWriter) enter(recent map[string]*annPoint, gone map[string][]uint32) error {
+	g := w.g
+	c := g.cells
+	for _, key := range c.recent.keys {
+		if err := w.del(cellRecentKey + key); err != nil {
+			return err
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(c.gone)) {
+		if err := w.del(cellGoneKey + key); err != nil {
+			return err
+		}
+	}
+	t := g.cellTable(c.centres)
+	keys := slices.Sorted(maps.Keys(recent))
+	where := make([][]uint32, len(keys))
+	annPar(len(keys), func(i int) error { where[i] = t.cells(recent[keys[i]]); return nil })
+	come, leave := map[uint32][]int{}, map[uint32]bool{}
+	for i, key := range keys {
+		for _, x := range where[i] {
+			come[x] = append(come[x], i)
+			leave[x] = true
+		}
+		g.st.Entered += int64(len(where[i]))
+		if err := w.put(annRowKey+key, cellPutWhere(where[i], recent[key].hash())); err != nil {
+			return err
+		}
+	}
+	for _, in := range gone {
+		for _, x := range in {
+			leave[x] = true
+		}
+		g.st.Entered -= int64(len(in))
+	}
+	for l := slices.Sorted(maps.Keys(leave)); len(l) > 0; {
+		some := l[:min(len(l), 256)]
+		l = l[len(some):]
+		out := make([][]byte, len(some))
+		err := g.s.recLoad(context.Background(), len(some), func(i int) *recVal { return &c.refs[some[i]] }, func(i int, b []byte) error {
+			x, err := cellPageOf(b, g.p.def.Dim, g.st.Bits)
+			if err != nil {
+				return fmt.Errorf("cell %d: %w", some[i], err)
+			}
+			y := &cellPage{}
+			add := come[some[i]]
+			for j := 0; j < len(x.keys) || len(add) > 0; {
+				if j < len(x.keys) && (len(add) == 0 || x.keys[j] <= keys[add[0]]) { // one that is gone may come again
+					if k := x.keys[j]; gone[k] == nil {
+						y.keys, y.pts = append(y.keys, k), append(y.pts, x.pts[j])
+					}
+					j++
+					continue
+				}
+				k := keys[add[0]]
+				y.keys, y.pts = append(y.keys, k), append(y.pts, *recent[k])
+				add = add[1:]
+			}
+			out[i] = y.encode()
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		for i, b := range out {
+			if err := w.put(annPageKey(cellPageKey, int(some[i])), b); err != nil {
+				return err
+			}
+		}
+	}
+	w.res.Linked = int64(len(keys))
+	g.st.Recent, g.st.Gone = 0, 0
+	return nil
+}
+
+// ---- opening and asking ------------------------------------------------------------
+
+// cellOpen reads what stays in memory: centres, references, and what is recent and gone.
+func (s *Store) cellOpen(rd *RecordsReader, p *annPlan, st *AnnState) (*annCells, error) {
+	defer s.beginRead()()
+	ctx := context.Background()
+	corrupt := func(why string) error { return fmt.Errorf("%w: its %s", errAnnCorrupt, why) }
+	c := &annCells{gone: map[string][]uint32{}}
+	var centres, recent []recVal
+	plan := s.cellPlanner()
+	defer plan.close()
+	err := rd.view.span(ctx, cellPageKey, cellEndKey, plan, func(key string, val []byte) error {
+		v, err := recDecode(val)
+		if err != nil {
+			return err
+		}
+		page := func(n int) bool { return len(key) == 5 && int64(binary.BigEndian.Uint32([]byte(key[1:]))) == int64(n) }
+		switch key[:1] {
+		case cellPageKey:
+			if !page(len(c.refs)) || len(c.refs) >= st.Cells {
+				return corrupt("cells")
+			}
+			v.inline = bytes.Clone(v.inline)
+			c.refs = append(c.refs, v)
+		case cellCentreKey:
+			if !page(len(centres)) {
+				return corrupt("centres")
+			}
+			centres = append(centres, v)
+		case cellRecentKey:
+			c.recent.keys = append(c.recent.keys, strings.Clone(key[1:]))
+			recent = append(recent, v)
+		case cellGoneKey:
+			r := ftReader{b: v.inline}
+			in := annList(&r, int(r.uint(16)), uint64(st.Cells))
+			if r.bad || len(r.b) != 0 || len(in) == 0 {
+				return corrupt("rows that are gone")
+			}
+			c.gone[strings.Clone(key[1:])] = in
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	dim, ip := p.def.Dim, p.def.Metric == "ip"
+	got := make([][]cellCentre, len(centres))
+	err = s.recLoad(ctx, len(centres), func(i int) *recVal { return &centres[i] }, func(i int, b []byte) error {
+		r := ftReader{b: b}
+		n := int(r.uint(uint64(len(b))))
+		pts, ok := cellPoints(&r, n, dim, st.Bits)
+		if !ok || len(r.b) != b2i(ip)*8*n {
+			return corrupt("centres")
+		}
+		got[i] = make([]cellCentre, n)
+		for j := range pts {
+			if got[i][j].pt = pts[j]; ip {
+				if got[i][j].up = math.Float64frombits(binary.LittleEndian.Uint64(r.b[8*j:])); !(math.Abs(got[i][j].up) < math.MaxFloat64) {
+					return corrupt("centres")
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	c.centres = slices.Concat(got...)
+	c.recent.pts = make([]annPoint, len(recent))
+	err = s.recLoad(ctx, len(recent), func(i int) *recVal { return &recent[i] }, func(i int, b []byte) error {
+		r := ftReader{b: bytes.Clone(b)}
+		pts, ok := cellPoints(&r, 1, dim, st.Bits)
+		if !ok || len(r.b) != 0 {
+			return corrupt("recent rows")
+		}
+		c.recent.pts[i] = pts[0]
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(c.refs) != st.Cells || len(c.centres) != st.Cells || len(recent) != st.Recent || len(c.gone) != st.Gone {
+		return nil, corrupt("cells, or what is recent or gone, are not as many as its state says")
+	}
+	each := int64(dim*st.Bits/8) + annPointSize
+	c.size = int64(len(c.centres))*(each+8) + int64(len(recent))*(each+40)
+	for i := range c.refs {
+		c.size += 96 + int64(len(c.refs[i].inline)) + 40*int64(len(c.refs[i].chunks))
+	}
+	for k, in := range c.gone {
+		c.size += int64(64 + len(k) + 4*len(in))
+	}
+	return c, nil
+}
+
+// cellHit is a row that may be given, by its code.
+type cellHit struct {
+	d   float64
+	key string
+	pt  *annPoint
+}
+
+func (a cellHit) cmp(b cellHit) int {
+	return cmp.Or(cmp.Compare(a.d, b.d), strings.Compare(a.key, b.key))
+}
+
+// cellLook is the work of one question over the codes of pages.
+type cellLook struct {
+	g    *annGraph
+	q    annPoint
+	keep int
+	top  []cellHit // ascending
+	more bool      // rows were left out of top
+	a    *AnnAnswer
+	of   annMatch
+	ok   []bool
+	seen int // entries that may be given
+}
+
+func (w *cellLook) page(p *cellPage, recent bool) error {
+	gone := w.g.cells.gone
+	keys, pts := p.keys, p.pts
+	if w.a.Compared += len(keys); w.of != nil {
+		if !recent && slices.ContainsFunc(keys, func(k string) bool { return gone[k] != nil }) { // a filter is asked about rows that there are
+			keys, pts = nil, nil
+			for i, k := range p.keys {
+				if gone[k] == nil {
+					keys, pts = append(keys, k), append(pts, p.pts[i])
+				}
+			}
+		}
+		w.ok = append(w.ok[:0], make([]bool, len(keys))...)
+		if err := w.of(keys, w.ok); err != nil {
+			return err
+		}
+	}
+	for i := range pts {
+		if w.of != nil {
+			if !w.ok[i] {
+				continue
+			}
+			w.seen++
+		}
+		x := cellHit{w.g.asked(&w.q, &pts[i]), keys[i], &pts[i]}
+		if len(w.top) == w.keep && x.cmp(w.top[w.keep-1]) >= 0 {
+			w.more = w.more || x.key != w.top[w.keep-1].key
+			continue
+		}
+		if w.of == nil && !recent && gone[x.key] != nil {
+			continue
+		}
+		at, have := slices.BinarySearchFunc(w.top, x, cellHit.cmp)
+		if have { // by another of its cells
+			continue
+		}
+		if len(w.top) == w.keep {
+			w.top, w.more = w.top[:w.keep-1], true
+		}
+		w.top = slices.Insert(w.top, at, x)
+	}
+	return nil
+}
+
+// near gives the n cells with the nearest centres, nearest first.
+func (c *annCells) near(q *annPoint, n int) []cellNear {
+	out := make([]cellNear, 0, min(n, len(c.centres)))
+	if 8*n < len(c.centres) {
+		for i := range c.centres {
+			out = cellAdd(out, n, cellNear{c.centres[i].gap(q, 0), uint32(i)})
+		}
+		return out
+	}
+	out = slices.Grow(out, len(c.centres))
+	for i := range c.centres {
+		out = append(out, cellNear{c.centres[i].gap(q, 0), uint32(i)})
+	}
+	slices.SortFunc(out, cellNear.cmp)
+	return out[:min(n, len(out))]
+}
+
+// cellSearch is Search for an index of cells.
+func (r *AnnReader) cellSearch(ctx context.Context, src *RecordsReader, q *AnnQuery) (*AnnAnswer, error) {
+	g := r.g
+	c := g.cells
+	if err := annCheckQuery(g.p, q); err != nil {
+		return nil, err
+	}
+	a := &AnnAnswer{How: "cells"}
+	if g.st.Rows == 0 || annZero(g.p, q.Vector) {
+		a.Complete = true
+		return a, nil
+	}
+	defer g.s.beginRead()()
+	w := &cellLook{g: g, a: a, of: q.Match, q: g.p.code(q.Vector), keep: max(q.K, cmp.Or(q.Read, annEffort(q.K)))}
+	if g.st.Bits == 8 {
+		w.q = w.q.narrow()
+	}
+	if err := w.page(&c.recent, true); err != nil {
+		return nil, err
+	}
+	cells := len(c.centres)
+	want := min(cells, cmp.Or(q.Effort, cellEffort))
+	if q.Scan {
+		want = cells
+	}
+	enough := int64(0) // entries to see that a filter lets through: as many as a question without one sees
+	if q.Match != nil && cells > 0 {
+		enough = g.st.Entered * int64(want) / int64(cells)
+	}
+	w.seen = 0
+	var io annIO
+	room := q.Budget
+	for near, done := c.near(&w.q, want), 0; done < want; {
+		if want > len(near) {
+			near = c.near(&w.q, want)
+		}
+		ids := make([]uint32, 0, min(want-done, 256)) // no more at once than is worth holding
+		for _, x := range near[done : done+cap(ids)] {
+			if q.Budget > 0 {
+				if room -= c.refs[x.c].length(); room < 0 && a.Cells+len(ids) > 0 {
+					a.Short = true
+					break
+				}
+			}
+			ids = append(ids, x.c)
+		}
+		if len(ids) > 0 {
+			pages, err := g.cellPages(ctx, ids, &io)
+			if err != nil {
+				return nil, err
+			}
+			for _, p := range pages {
+				if err := w.page(p, false); err != nil {
+					return nil, err
+				}
+			}
+		}
+		done += len(ids)
+		if a.Cells = done; a.Short {
+			break
+		}
+		if short := len(w.top) < q.K || int64(w.seen) < enough; done == want && short && want < cells {
+			more := 2 * want
+			if w.seen > 0 {
+				more = int(min(int64(cells), int64(want)*enough/int64(w.seen)+1))
+			}
+			want = min(cells, max(want+want/4+1, min(more, 8*want)))
+		}
+	}
+	a.Pages, a.Bytes = io.pages, io.bytes
+	if a.Cells == cells {
+		a.How, a.Complete = "codes", !w.more
+	}
+	rd, err := g.p.open(src)
+	if err == nil {
+		err = rd.question(q)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return a, r.measure(ctx, src, rd, q, a, len(w.top), func(i int) float64 { return w.top[i].d }, func(i int) (string, *annPoint, error) { return w.top[i].key, w.top[i].pt, nil })
+}
+
+// measure reads from the source the candidates that may be among the nearest, in the order of what their codes say, and leaves the nearest in a.
+func (r *AnnReader) measure(ctx context.Context, src *RecordsReader, rd *annRows, q *AnnQuery, a *AnnAnswer, n int, near func(i int) float64, at func(i int) (string, *annPoint, error)) error {
+	g := r.g
+	defer func() { rd.plan.close() }()
+	var p annPoint
+	if n > q.K {
+		if p = g.p.code(q.Vector); g.st.Bits == 8 {
+			p = p.narrow()
+		}
+	}
+	planned := 0
+	// plan asks together for the rows from i on that will be read if the one at the kth place is as far as its code says.
+	plan := func(i int) error {
+		far := math.Inf(1)
+		if len(a.Hits) == q.K {
+			far = a.Hits[q.K-1].Distance
+		} else if n > q.K {
+			if far = near(q.K - 1); g.p.def.Metric != "l2sq" {
+				far /= 2
+			}
+		}
+		var keys []string
+		planned = max(planned, i)
+		for ; planned < n && planned-i < 256; planned++ {
+			key, v, err := at(planned)
+			if err != nil {
+				return err
+			}
+			if planned >= q.K && g.least(&p, v, near(planned), a.Complete) > far {
+				break
+			}
+			keys = append(keys, key)
+		}
+		planned = max(planned, i+1)
+		return rd.ahead(ctx, keys)
+	}
+	remote := g.s.cellPlanner() != nil
+	for i := range n {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		key, v, err := at(i)
+		if err != nil {
+			return err
+		}
+		if len(a.Hits) == q.K && g.least(&p, v, near(i), a.Complete) > a.Hits[q.K-1].Distance {
+			continue
+		}
+		if remote && i >= planned {
+			if err := plan(i); err != nil {
+				return err
+			}
+		}
+		raw, ok, err := src.view.get(g.p.part() + key)
+		if err != nil {
+			return err
+		}
+		var x []float32
+		if ok {
+			if x, err = rd.vector(key, raw); err != nil {
+				return err
+			}
+		}
+		if x == nil {
+			return fmt.Errorf("%w: the source has no vector for row %q", errAnnCorrupt, key)
+		}
+		a.Read++
+		a.add(q.K, AnnHit{key, rd.distance(q, x)})
+	}
+	return nil
+}
+
+// ahead asks together for the pages that a walk needs next, where packs are remote: the links of the nearest vertices that it has not followed, then the codes of
+// what these link to. It is a hint: the walk goes on as it would have gone, and what it does not need is waste.
+func (g *annGraph) ahead(w *annWalk, i int) error {
+	c := w.beam[i].v
+	l := g.links[int(c)/g.st.PageL].Load()
+	if l != nil {
+		missing := false
+		for _, x := range l.links[int(c)%g.st.PageL] {
+			missing = missing || w.seen[x] != w.epoch && g.verts[int(x)/g.st.PageV].Load() == nil
+		}
+		if !missing {
+			return nil
+		}
+	}
+	var vs []uint32
+	var pages []int
+	for _, x := range w.beam[i:] {
+		if x.done || int(x.v) >= g.st.Linked {
+			continue
+		}
+		vs = append(vs, x.v)
+		if p := int(x.v) / g.st.PageL; g.links[p].Load() == nil {
+			pages = append(pages, p)
+		}
+		if len(vs) == annBeam {
+			break
+		}
+	}
+	if err := g.bring(w, annLinkKey, pages, func(p int, io *annIO) error { _, err := g.linkPage(p, io); return err }); err != nil {
+		return err
+	}
+	pages = nil
+	for _, v := range vs {
+		if l := g.links[int(v)/g.st.PageL].Load(); l != nil {
+			for _, x := range l.links[int(v)%g.st.PageL] {
+				if p := int(x) / g.st.PageV; w.seen[x] != w.epoch && g.verts[p].Load() == nil {
+					pages = append(pages, p)
+				}
+			}
+		}
+	}
+	return g.bring(w, annVertKey, pages, func(p int, io *annIO) error { _, err := g.vertPage(p, io); return err })
+}
+
+// bring reads pages of a graph together.
+func (g *annGraph) bring(w *annWalk, region string, pages []int, load func(p int, io *annIO) error) error {
+	slices.Sort(pages)
+	if pages = slices.Compact(pages); len(pages) < 2 {
+		return nil
+	}
+	defer g.s.beginRead()()
+	keys := make([]string, len(pages))
+	for i, p := range pages {
+		keys[i] = annPageKey(region, p)
+	}
+	leaves, err := g.view.leaves(context.Background(), keys, w.plan)
+	if err != nil {
+		return err
+	}
+	var ws []remoteWant
+	for i, n := range leaves {
+		if n == nil {
+			continue
+		}
+		if j, ok := slices.BinarySearch(n.keys, keys[i]); ok {
+			if v, err := recDecode(n.vals[j]); err == nil {
+				ws = v.wants(ws)
+			}
+		}
+	}
+	w.plan.start(ws, w.plan.bulk(), true)
+	ios, errs := make([]annIO, len(pages)), make([]error, len(pages))
+	parallelForState(len(pages), cellReaders, 1, func() struct{} { return struct{}{} }, func(struct{}) {}, func(_ struct{}, i int) { errs[i] = load(pages[i], &ios[i]) })
+	for i := range ios {
+		w.io.pages += ios[i].pages
+		w.io.bytes += ios[i].bytes
+	}
+	return cmp.Or(errs...)
+}
+
+// ---- checking ----------------------------------------------------------------------
+
+// cellVerify is AnnVerify for an index of cells: every page; that rows and cells name each other; that each row is in the cells that the centres give it;
+// and, if the source generation is still there, that the index holds exactly its rows with the codes of their vectors.
+func (s *Store) cellVerify(r *AnnReader) (*AnnCheck, error) {
+	defer s.beginRead()()
+	g, ctx := r.g, context.Background()
+	c, err := s.cellOpen(r.rd, g.p, &g.st) // from the store, not from memory
+	if err != nil {
+		return nil, err
+	}
+	out := &AnnCheck{Generation: r.rd.root.Gen, Source: g.st.Gen, State: g.st}
+	var mu sync.Mutex
+	bad := func(f string, a ...any) {
+		mu.Lock()
+		defer mu.Unlock()
+		if len(out.Problems) < 100 {
+			out.Problems = append(out.Problems, fmt.Sprintf(f, a...))
+		}
+	}
+	type row struct {
+		in    []uint32
+		hash  uint64
+		found int
+	}
+	rows := map[string]*row{}
+	it := r.rd.view.iter(annRowKey)
+	for it.next() && it.key < annVertKey {
+		v, err := recDecode(it.val)
+		if err != nil {
+			return nil, err
+		}
+		x := &row{}
+		if x.in, x.hash, err = g.st.cellWhere(v.inline); err != nil {
+			bad("row %q: %v", it.key[1:], err)
+			continue
+		}
+		rows[it.key[1:]] = x
+	}
+	if err := it.err(); err != nil {
+		return nil, err
+	}
+	if int64(len(rows)) != g.st.Rows {
+		bad("%d rows, the state says %d", len(rows), g.st.Rows)
+	}
+	for i, k := range c.recent.keys {
+		if x := rows[k]; x == nil || len(x.in) > 0 || x.hash != c.recent.pts[i].hash() {
+			bad("recent row %q: the index names it otherwise", k)
+		} else {
+			x.found++
+		}
+	}
+	for k, in := range c.gone {
+		if x := rows[k]; x != nil && len(x.in) > 0 {
+			bad("row %q is gone, and is in cells", k)
+		}
+		out.Links += int64(len(in))
+	}
+	var t *cellTable
+	if g.st.Cells > 0 {
+		t = g.cellTable(c.centres)
+	}
+	left := atomic.Int64{}
+	for _, in := range c.gone {
+		left.Add(int64(len(in)))
+	}
+	out.Links = 0
+	err = s.recLoad(ctx, len(c.refs), func(i int) *recVal { return &c.refs[i] }, func(i int, b []byte) error {
+		p, err := cellPageOf(b, g.p.def.Dim, g.st.Bits)
+		if err != nil {
+			bad("cell %d: %v", i, err)
+			return nil
+		}
+		for j, k := range p.keys {
+			if in := c.gone[k]; slices.Contains(in, uint32(i)) {
+				left.Add(-1)
+				continue
+			}
+			mu.Lock()
+			x := rows[k]
+			ok := x != nil && slices.Contains(x.in, uint32(i)) && x.hash == p.pts[j].hash()
+			if ok {
+				x.found++
+			}
+			mu.Unlock()
+			if !ok {
+				bad("cell %d: row %q does not name it", i, k)
+			} else if x.in[0] == uint32(i) && !slices.Equal(t.cells(&p.pts[j]), x.in) {
+				bad("row %q is in cells that the centres do not give it", k)
+			}
+		}
+		mu.Lock()
+		out.Links += int64(len(p.keys))
+		out.Most = max(out.Most, len(p.keys))
+		mu.Unlock()
+		return nil
+	})
+	if err != nil {
+		bad("%v", err)
+		return out, nil
+	}
+	if out.Links != g.st.Entered {
+		bad("%d entries of cells, the state says %d", out.Links, g.st.Entered)
+	}
+	if left.Load() != 0 {
+		bad("rows that are gone are not in the cells that should have them")
+	}
+	for k, x := range rows {
+		if x.found != max(1, len(x.in)) {
+			bad("row %q: it is found %d times, in %d cells", k, x.found, len(x.in))
+		}
+	}
+	src, err := s.RecordsOpen(g.st.Source, g.st.Gen)
+	if errors.Is(err, errNoSuchRecords) {
+		return out, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	if r.Answers(src.root) != "generation" {
+		return out, nil
+	}
+	rd, err := g.p.open(src)
+	if err != nil {
+		return nil, err
+	}
+	n := int64(0)
+	err = rd.each(func(key string, raw []byte) error {
+		out.Compared++
+		v, err := rd.vector(key, raw)
+		if err != nil {
+			bad("%v", err)
+			return nil
+		}
+		x := rows[key]
+		if (x != nil) != (v != nil) {
+			bad("row %q: in the index %v, with a distance %v", key, x != nil, v != nil)
+			return nil
+		}
+		if v != nil {
+			n++
+			q := g.p.code(v)
+			if g.st.Bits == 8 {
+				q = q.narrow()
+			}
+			if q.hash() != x.hash {
+				bad("row %q: its code is another vector's", key)
+			}
+		}
+		return nil
+	})
+	if err == nil && n != g.st.Rows {
+		bad("%d rows of the source are in the index, which has %d", n, g.st.Rows)
+	}
+	return out, err
 }
 
 // =============================================================================
