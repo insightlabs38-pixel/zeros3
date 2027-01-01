@@ -68,8 +68,59 @@ func compareOC5238(t *testing.T, p *OCDBTPlanReceipt, x expectedOC5238) {
 		}
 	}
 }
+
+type closureOC5239 struct {
+	Label, Mode string
+	Generation  uint64
+	Files       []string
+	Versions    []OCDBTVersion
+}
+
+func closureOC5239Read(t *testing.T) []closureOC5239 {
+	t.Helper()
+	f, e := os.Open(filepath.Join(os.Getenv("ZS_ROOT5238"), "studies/5239/out/expected.jsonl.gz"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	z, e := gzip.NewReader(f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer z.Close()
+	d := json.NewDecoder(z)
+	a := []closureOC5239{}
+	for {
+		var x closureOC5239
+		e = d.Decode(&x)
+		if e == io.EOF {
+			break
+		}
+		if e != nil {
+			t.Fatal(e)
+		}
+		a = append(a, x)
+	}
+	if len(a) != 28 {
+		t.Fatal("actual closure count", len(a))
+	}
+	return a
+}
+func compareClosureOC5238(t *testing.T, p *OCDBTPlanReceipt, closure []closureOC5239, label, mode string, g uint64) {
+	t.Helper()
+	for _, x := range closure {
+		if x.Label == label && x.Mode == mode && x.Generation == g {
+			if !slices.Equal(p.Files, x.Files) || !slices.Equal(p.Versions, x.Versions) {
+				t.Fatal("official exact physical selected closure/version metadata", label, mode, g, p.Files, x.Files, p.Versions, x.Versions)
+			}
+			return
+		}
+	}
+	t.Fatal("missing official closure oracle")
+}
 func TestOCDBTActual5238(t *testing.T) {
 	all := expectedOC5238Rows(t)
+	closure := closureOC5239Read(t)
 	roots := map[string]string{"uncompressed": os.Getenv("ZS_UNCOMP5238"), "compressed": os.Getenv("ZS_COMP5238")}
 	for _, label := range []string{"uncompressed", "compressed"} {
 		dir := t.TempDir()
@@ -107,6 +158,7 @@ func TestOCDBTActual5238(t *testing.T) {
 				t.Fatal(x.Label, x.Mode, x.Generation, e)
 			}
 			compareOC5238(t, p, x)
+			compareClosureOC5238(t, p, closure, x.Label, x.Mode, x.Generation)
 			if p.TreeGeneration != root.Gen || p.TreeCommitment != fmt.Sprintf("%x", root.commit) {
 				t.Fatal("native root binding")
 			}
@@ -202,6 +254,7 @@ func TestOCDBTActual5238(t *testing.T) {
 			}
 			i := slices.IndexFunc(all, func(x expectedOC5238) bool { return x.Label == "compressed" && x.Mode == "single" && x.Generation == 7 })
 			compareOC5238(t, &got, all[i])
+			compareClosureOC5238(t, &got, closure, "compressed", "single", 7)
 		}
 	}
 }

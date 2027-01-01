@@ -1,0 +1,218 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+type expectedOC5238 struct {
+	Label, Mode string
+	Generation  uint64
+	Rows        []OCDBTRow
+}
+
+func expectedOC5238Rows(t *testing.T) []expectedOC5238 {
+	t.Helper()
+	p := filepath.Join(os.Getenv("ZS_ROOT5238"), "studies/5238/out/expected.jsonl.gz")
+	f, e := os.Open(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	z, e := gzip.NewReader(f)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer z.Close()
+	d := json.NewDecoder(bufio.NewReader(z))
+	out := []expectedOC5238{}
+	for {
+		var x expectedOC5238
+		e = d.Decode(&x)
+		if e == io.EOF {
+			break
+		}
+		if e != nil {
+			t.Fatal(e)
+		}
+		out = append(out, x)
+	}
+	if len(out) != 28 {
+		t.Fatal("actual external version count", len(out))
+	}
+	return out
+}
+func compareOC5238(t *testing.T, p *OCDBTPlanReceipt, x expectedOC5238) {
+	t.Helper()
+	if p.Generation != x.Generation || len(p.Rows) != len(x.Rows) || len(p.Versions) != 7 || !p.ValuesHashed {
+		t.Fatal("actual snapshot", x.Label, x.Mode, x.Generation, p.Generation, len(p.Rows), len(x.Rows), len(p.Versions))
+	}
+	for i, v := range p.Rows {
+		w := x.Rows[i]
+		if !bytes.Equal(v.Key, w.Key) || v.Size != w.Size || v.SHA256 != w.SHA256 {
+			t.Fatal("actual ordered key/value", x.Label, x.Mode, x.Generation, i, v, w)
+		}
+	}
+	for i, v := range p.Versions {
+		if v.Generation != uint64(i+1) {
+			t.Fatal("version order")
+		}
+	}
+}
+func TestOCDBTActual5238(t *testing.T) {
+	all := expectedOC5238Rows(t)
+	roots := map[string]string{"uncompressed": os.Getenv("ZS_UNCOMP5238"), "compressed": os.Getenv("ZS_COMP5238")}
+	for _, label := range []string{"uncompressed", "compressed"} {
+		dir := t.TempDir()
+		s, e := OpenStore(dir)
+		if e != nil {
+			t.Fatal(e)
+		}
+		root, e := s.FileTreeCreate()
+		if e != nil {
+			t.Fatal(e)
+		}
+		w, e := s.FileTreeOpen(root.Tree, root.Gen)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = w.SyncDir(roots[label], "", FileTreeSyncOptions{Checksum: true, NoXattrs: true}); e != nil {
+			t.Fatal(e)
+		}
+		root, e = w.Commit()
+		if e != nil {
+			t.Fatal(e)
+		}
+		w.Close()
+		rd, e := s.FileTreeOpenReader(root.Tree, root.Gen)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, x := range all {
+			if x.Label != label {
+				continue
+			}
+			o := OCDBTPlanOptions{Generation: x.Generation, HashValues: true}
+			p, e := rd.OCDBTPlan(x.Mode, o)
+			if e != nil {
+				t.Fatal(x.Label, x.Mode, x.Generation, e)
+			}
+			compareOC5238(t, p, x)
+			if p.TreeGeneration != root.Gen || p.TreeCommitment != fmt.Sprintf("%x", root.commit) {
+				t.Fatal("native root binding")
+			}
+			for _, f := range p.Files {
+				st, e := rd.Stat(x.Mode + "/" + f)
+				if e != nil || st.Type != 0 {
+					t.Fatal("closure physical file", f, e)
+				}
+			}
+			if x.Mode == "numbered" && x.Generation == 7 {
+				latest, e := rd.OCDBTPlan(x.Mode, OCDBTPlanOptions{HashValues: true})
+				if e != nil {
+					t.Fatal(e)
+				}
+				compareOC5238(t, latest, x)
+				meta, e := rd.OCDBTPlan(x.Mode, OCDBTPlanOptions{Generation: x.Generation})
+				if e != nil || meta.ValueBytes != 0 || meta.ValuesHashed || len(meta.Rows) != len(p.Rows) {
+					t.Fatal("metadata-only", e)
+				}
+				for i, v := range meta.Rows {
+					if v.File != "" && v.SHA256 != "" || v.File == "" && v.SHA256 != p.Rows[i].SHA256 {
+						t.Fatal("metadata digest scope")
+					}
+				}
+				exact := OCDBTPlanOptions{Generation: x.Generation, HashValues: true, MaxMetadataBytes: p.MetadataBytes, MaxDecodedBytes: p.DecodedBytes, MaxValueBytes: p.ValueBytes, MaxNodes: p.Nodes, MaxRows: len(p.Rows)}
+				q, e := rd.OCDBTPlan(x.Mode, exact)
+				if e != nil {
+					t.Fatal("exact budget", e)
+				}
+				compareOC5238(t, q, x)
+				for _, which := range []string{"bytes", "decoded", "value", "nodes", "rows"} {
+					m := exact
+					switch which {
+					case "bytes":
+						m.MaxMetadataBytes--
+					case "decoded":
+						m.MaxDecodedBytes--
+					case "value":
+						m.MaxValueBytes--
+					case "nodes":
+						m.MaxNodes--
+					case "rows":
+						m.MaxRows--
+					}
+					if _, e = rd.OCDBTPlan(x.Mode, m); e == nil {
+						t.Fatal("one-under budget", which)
+					}
+				}
+			}
+			t.Logf("actual %s %s version=%d rows=%d files=%d metadata=%d decoded=%d value=%d exact=true", label, x.Mode, x.Generation, len(p.Rows), len(p.Files), p.MetadataBytes, p.DecodedBytes, p.ValueBytes)
+		}
+		if _, e = rd.OCDBTPlan("single", OCDBTPlanOptions{Generation: 88}); e == nil {
+			t.Fatal("missing version")
+		}
+		newer, e := s.FileTreeOpen(root.Tree, root.Gen)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = newer.Remove("single/manifest.ocdbt"); e != nil {
+			t.Fatal(e)
+		}
+		head, e := newer.Commit()
+		if e != nil {
+			t.Fatal(e)
+		}
+		newer.Close()
+		p, e := rd.OCDBTPlan("single", OCDBTPlanOptions{HashValues: true})
+		if e != nil || p.Generation != 7 {
+			t.Fatal("old root pin", e)
+		}
+		nr, e := s.FileTreeOpenReader(head.Tree, head.Gen)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = nr.OCDBTPlan("single", OCDBTPlanOptions{}); e == nil {
+			t.Fatal("new missing manifest")
+		}
+		nr.Close()
+		rd.Close()
+		if e = s.Close(); e != nil {
+			t.Fatal(e)
+		}
+		if label == "compressed" {
+			cmd := exec.Command(os.Args[0], "-test.run", "^TestOCDBTCLIHelper5238$", "--", "ocdbt-plan", root.Tree, "single", "-store", dir, "-gen", fmt.Sprint(root.Gen), "-version", "7", "-hash-values")
+			cmd.Env = append(os.Environ(), "ZS_OC5238_CLI=1")
+			b, e := cmd.CombinedOutput()
+			if e != nil {
+				t.Fatal("native CLI", e, string(b))
+			}
+			var got OCDBTPlanReceipt
+			if e = json.Unmarshal(b, &got); e != nil {
+				t.Fatal(e, string(b))
+			}
+			i := slices.IndexFunc(all, func(x expectedOC5238) bool { return x.Label == "compressed" && x.Mode == "single" && x.Generation == 7 })
+			compareOC5238(t, &got, all[i])
+		}
+	}
+}
+func TestOCDBTCLIHelper5238(t *testing.T) {
+	if os.Getenv("ZS_OC5238_CLI") != "1" {
+		return
+	}
+	i := slices.Index(os.Args, "--")
+	if i < 0 {
+		os.Exit(3)
+	}
+	runTree(os.Args[i+1:])
+	os.Exit(0)
+}
