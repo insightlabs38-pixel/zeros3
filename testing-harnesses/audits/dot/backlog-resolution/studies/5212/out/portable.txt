@@ -1,0 +1,9 @@
+=== RUN   TestTyped5211
+    typed_test.go:80: seq=1 files=7 candidates=0 extra=0 no false exclusion
+    typed_test.go:74: seq=2 extra conservative candidate data/data1.parquet -> eq2.parquet
+    typed_test.go:80: seq=2 files=7 candidates=6 extra=1 no false exclusion
+    typed_test.go:74: seq=3 extra conservative candidate data/data1.parquet -> eq2.parquet
+    typed_test.go:80: seq=3 files=8 candidates=6 extra=1 no false exclusion
+--- PASS: TestTyped5211 (0.00s)
+PASS
+ok  	command-line-arguments	0.013s

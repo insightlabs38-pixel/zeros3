@@ -1,0 +1,43 @@
+--- owner-planner.go
++++ decimal-planner.go
+@@ -1,5 +1,5 @@
+ package main
+-import("bytes";"cmp";"compress/gzip";"crypto/sha256";"encoding/binary";"encoding/hex";"encoding/json";"errors";"fmt";"io";"math";"slices";"strconv";"strings";"unicode/utf8")
++import("bytes";"cmp";"compress/gzip";"crypto/sha256";"encoding/binary";"encoding/hex";"encoding/json";"errors";"fmt";"io";"math";"math/big";"slices";"strconv";"strings";"unicode/utf8")
+ // IcebergV3LocalPlanOptions selects one immutable local FileTree and one
+ // Iceberg V3 snapshot. The ordinary table writer remains format-version 2.
+ type IcebergV3LocalPlanOptions struct {
+@@ -76,10 +76,32 @@
+  case "fixed":if len(p)!=tt.size{return nil,iceV3Bad("partition fixed")};x.Kind="fixed";x.Value=hex.EncodeToString(p);x.key="f"+string(p);x.exact=false
+  case "float":if len(p)!=4{return nil,iceV3Bad("partition float")};u:=binary.LittleEndian.Uint32(p);if math.IsNaN(float64(math.Float32frombits(u))){u=0x7fc00000};x.Kind="float32-bits";x.Value=fmt.Sprintf("%08x",u);x.key="a"+string(binary.LittleEndian.AppendUint32(nil,u))
+  case "double":if len(p)!=8{return nil,iceV3Bad("partition double")};u:=binary.LittleEndian.Uint64(p);if math.IsNaN(math.Float64frombits(u)){u=0x7ff8000000000000};x.Kind="float64-bits";x.Value=fmt.Sprintf("%016x",u);x.key="d"+string(binary.LittleEndian.AppendUint64(nil,u))
+- default:return nil,iceV3Bad("unsupported partition field type")}}
++ default:return nil,iceV3Bad("unsupported partition field type")}
++ if tt.decimal&&(tt.kind=="fixed"||tt.kind=="bytes"){
++   // p is the decoded bytes, not an Avro bytes prefix (handled above).
++   if canon,ok:=iceV3Decimal5213(p,tt.precision);ok {
++     x.Kind="decimal-scale-"+strconv.Itoa(tt.scale);x.Value=hex.EncodeToString(canon);x.key="m"+strconv.Itoa(tt.scale)+":"+string(canon);x.exact=true
++   }
++ }
++}
+  out=append(out,x)};return out,nil}
+ // Returns possible match and proof of exact comparison. Unknown logical byte
+ // types and differing physical representations conservatively keep candidates.
++
++// Decimal logical values use a signed big-endian two's-complement integer.
++// Keep the minimum signed representation; scale is part of the caller's key.
++// A malformed or unqualified logical value must never prune a candidate.
++func iceV3Decimal5213(b []byte,precision int)([]byte,bool){
++ if len(b)==0||precision<1||precision>38{return nil,false}
++ for len(b)>1&&(b[0]==0&&b[1]&0x80==0||b[0]==0xff&&b[1]&0x80!=0){b=b[1:]}
++ if len(b)>16{return nil,false}
++ var a big.Int;a.SetBytes(b)
++ if b[0]&0x80!=0{var mod big.Int;mod.Lsh(big.NewInt(1),uint(8*len(b)));a.Sub(&a,&mod)}
++ a.Abs(&a)
++ if len(a.String())>precision{return nil,false}
++ return b,true
++}
++
+ func iceV3PartMatch(a,b []IcebergV3PartitionValue)(bool,bool){if len(a)!=len(b){return false,false};exact:=true;for i,x:=range a{y:=b[i];if x.ID!=y.ID{return false,false};if x.key==y.key{continue};if x.Kind=="null"||y.Kind=="null"{return false,true};if x.Kind==y.Kind&&x.exact&&y.exact{return false,true};exact=false};return true,exact}
+ func iceV3Unpartitioned(sp iceV3Spec)bool{return !slices.ContainsFunc(sp.Fields,func(f iceV3SpecField)bool{return f.Transform!="void"})}
+ func iceV3PartKey(sp int64,p []IcebergV3PartitionValue)(string,bool){b:=binary.AppendVarint(nil,sp);for _,x:=range p{if !x.exact{return "",false};b=binary.AppendVarint(b,int64(x.ID));b=binary.AppendUvarint(b,uint64(len(x.key)));b=append(b,x.key...)};return string(b),true}

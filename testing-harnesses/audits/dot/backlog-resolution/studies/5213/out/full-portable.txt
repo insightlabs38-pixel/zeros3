@@ -1,0 +1,24 @@
+=== RUN   TestDecimal5213
+--- PASS: TestDecimal5213 (0.00s)
+=== RUN   TestPortableFixtureV3Plan5208
+    expect_test.go:292: actual read-only file plans=48 plus genuine empty and branch/budget controls exact
+--- PASS: TestPortableFixtureV3Plan5208 (0.18s)
+=== RUN   TestScale5209
+    scale_test.go:66: seq=1 exact files=512 candidates=0 manifest_entries=512 metadata_bytes=23491 wall=10.280739ms
+    scale_test.go:66: seq=2 exact files=1024 candidates=0 manifest_entries=1024 metadata_bytes=32123 wall=27.501976ms
+    scale_test.go:66: seq=3 exact files=1536 candidates=0 manifest_entries=1536 metadata_bytes=40729 wall=32.73018ms
+    scale_test.go:66: seq=4 exact files=2048 candidates=0 manifest_entries=2048 metadata_bytes=49325 wall=67.621452ms
+    scale_test.go:66: seq=5 exact files=2560 candidates=0 manifest_entries=2560 metadata_bytes=57923 wall=78.069156ms
+    scale_test.go:66: seq=6 exact files=3072 candidates=0 manifest_entries=3072 metadata_bytes=66511 wall=66.412717ms
+    scale_test.go:66: seq=7 exact files=3584 candidates=0 manifest_entries=3584 metadata_bytes=75112 wall=327.513946ms
+    scale_test.go:66: seq=8 exact files=4096 candidates=0 manifest_entries=4096 metadata_bytes=83685 wall=90.373061ms
+    scale_test.go:66: seq=9 exact files=4096 candidates=4096 manifest_entries=4099 metadata_bytes=90824 wall=200.158582ms
+    scale_test.go:66: seq=10 exact files=4126 candidates=4096 manifest_entries=4129 metadata_bytes=99200 wall=90.964672ms
+--- PASS: TestScale5209 (1.27s)
+=== RUN   TestTyped5211
+    typed_test.go:80: seq=1 files=7 candidates=0 extra=0 no false exclusion
+    typed_test.go:80: seq=2 files=7 candidates=5 extra=0 no false exclusion
+    typed_test.go:80: seq=3 files=8 candidates=5 extra=0 no false exclusion
+--- PASS: TestTyped5211 (0.00s)
+PASS
+ok  	command-line-arguments	1.474s
