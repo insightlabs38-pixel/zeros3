@@ -142,6 +142,9 @@ func TestDF255Cells(t *testing.T) {
 					ops = append(ops, json.RawMessage(fmt.Sprintf(`{"op":"put","row":{"id":%d,"v":null}}`, k)))
 					continue
 				}
+				if k%11 == 0 && c.metric != "cosine" { // nothing at all: at the bound itself for a question of nothing
+					v = make([]float64, dim)
+				}
 				if k%7 == 0 && k > 8 { // equals: ties, which go by key
 					v = make([]float64, dim)
 					for j := range v {
@@ -157,8 +160,11 @@ func TestDF255Cells(t *testing.T) {
 			src := must2(s.TypedOpen(id, 0))
 			x := must2(s.AnnFor(ix.ID, src.rd.root))
 			g := x.g
-			for range 25 {
+			for round := range 25 {
 				q := vec()
+				if round == 7 && c.metric != "cosine" {
+					clear(q)
+				}
 				ask := must2(VectorValue(typ, q)).B
 				f := annQuestion(typ, ask)
 				code := g.p.code(f)
@@ -204,8 +210,8 @@ func TestDF255Cells(t *testing.T) {
 	}
 }
 
-// df255Course makes a collection with an index and four generations; of the third none of the index answers.
-func df255Course(t *testing.T, s *Store, r *rand.Rand) (id, index string, models map[uint64]df251Rows, gens []uint64) {
+// df255Course makes a collection with an index and four generations; of the third none of the index answers. more are builds of other indexes that go the same way.
+func df255Course(t *testing.T, s *Store, r *rand.Rand, more ...*VectorIndexBuild) (id, index string, models map[uint64]df251Rows, gens []uint64) {
 	t.Helper()
 	id = must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
 	rows := df251Islands(r, 1500)
@@ -224,6 +230,11 @@ func df255Course(t *testing.T, s *Store, r *rand.Rand) (id, index string, models
 	}
 	note(df251Load(t, s, id, rows, VectorLoad{}))
 	index = must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "emb", Tune: VectorTune{Sample: 60}})).ID
+	all := []string{index}
+	for _, b := range more {
+		b.Field, b.Tune = "emb", VectorTune{Sample: 60}
+		all = append(all, must2(s.VectorIndexCreate(t.Context(), id, b)).ID)
+	}
 	for g := range 3 {
 		part := slices.Clone(rows[g*200 : g*200+300])
 		for i := range part {
@@ -231,8 +242,10 @@ func df255Course(t *testing.T, s *Store, r *rand.Rand) (id, index string, models
 			m[part[i].key()] = part[i]
 		}
 		note(df251Load(t, s, id, part, VectorLoad{Op: "update"}))
-		if g != 1 {
-			must2(s.VectorIndexRefresh(t.Context(), index, 0, false))
+		for _, x := range all {
+			if g != 1 {
+				must2(s.VectorIndexRefresh(t.Context(), x, 0, false))
+			}
 		}
 	}
 	return id, index, models, gens
@@ -247,12 +260,12 @@ func TestDF255Ways(t *testing.T) {
 	r := rand.New(rand.NewPCG(255, 2))
 	dir := t.TempDir()
 	s := must2(OpenStore(dir))
-	id, index, models, gens := df255Course(t, s, r)
+	id, _, models, gens := df255Course(t, s, r, &VectorIndexBuild{Kind: "quant"})
 	mustOK(t, s.Close())
 	net := df255Tiers(t, dir, map[string]string{"history": "cold"}, 64<<10, true) // several packs in one object
-	took := map[string]int{}
+	took, kinds := map[string]int{}, map[string]int{}
 	remote := 0
-	for round := range 90 {
+	for round := range 140 {
 		s := df255Fresh(t, dir, net)
 		gen := gens[r.IntN(len(gens))]
 		q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gen}, Field: "emb", K: 1 + r.IntN(10), Mode: []string{"", "exact", "complete", "complete", "approx"}[r.IntN(5)], Expect: r.IntN(3) * 50}
@@ -279,7 +292,13 @@ func TestDF255Ways(t *testing.T) {
 			n := []int64{-5, 1, 5, 50}[r.IntN(4)]
 			q.Where, keep = &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage(fmt.Sprint(n))}, func(x df251Row) bool { return x.N >= 0 && x.N < n }
 		}
-		vtOnly = []string{"", "rows", "codes", "walk"}[r.IntN(4)]
+		vtOnly = []string{"", "rows", "codes", "walk", "cells"}[r.IntN(5)]
+		if vtOnly == "codes" || r.IntN(3) == 0 { // of one of them
+			q.Index = must2(s.vectorList(id, vectorNoteParse))[r.IntN(2)].ID
+		}
+		if q.Mode == "exact" {
+			q.Index = ""
+		}
 		a, err := s.VectorsQuery(t.Context(), q)
 		vtOnly = ""
 		if q.Mode == "approx" && gen == gens[2] {
@@ -294,15 +313,18 @@ func TestDF255Ways(t *testing.T) {
 		}
 		st := a.Stats
 		took[st.Way]++
-		if (st.Way == "walk") != (st.Mode == "approx") && st.Mode == "approx" || q.Mode == "complete" && !st.Complete || q.Mode == "exact" && st.Way != "rows" || gen == gens[2] && st.Way != "rows" {
+		if st.Mode == "approx" && st.Way != "walk" && st.Way != "cells" || q.Mode == "complete" && !st.Complete || q.Mode == "exact" && st.Way != "rows" || gen == gens[2] && st.Way != "rows" {
 			t.Fatalf("%+v: %+v", q, st)
 		}
-		if st.Way == "codes" && (st.IndexAt == nil || st.IndexAt.ID != index || !st.Complete) {
+		if st.Way == "codes" && (st.IndexAt == nil || !st.Complete) {
 			t.Fatalf("%+v", st)
 		}
 		if st.IndexAt != nil {
-			x := must2(s.RecordsRootAt(index, st.IndexAt.Generation))
-			b, ready, _ := annNoteParse(x.Note)
+			x := must2(s.RecordsRootAt(st.IndexAt.ID, st.IndexAt.Generation))
+			if kinds[st.Way+x.Note[:12]]++; q.Index != "" && q.Index != x.ID {
+				t.Fatalf("%+v answered, not %s", st.IndexAt, q.Index)
+			}
+			b, ready, _ := vectorNoteParse(x.Note)
 			if b.Gen != gen || !ready || composeCommitment(st.IndexAt.Commitment, x.commit) != nil {
 				t.Fatalf("generation %d was answered by the index of %+v", gen, b)
 			}
@@ -330,8 +352,8 @@ func TestDF255Ways(t *testing.T) {
 		}
 		mustOK(t, s.Close())
 	}
-	if took["rows"] < 10 || took["codes"] < 10 || took["walk"] < 5 || remote < 30 {
-		t.Fatalf("%v, %d of them remote", took, remote)
+	if took["rows"] < 10 || took["codes"] < 10 || took["walk"] < 5 || took["cells"] < 5 || remote < 50 || len(kinds) != 4 {
+		t.Fatalf("%v %v, %d of them remote", took, kinds, remote)
 	}
 }
 
@@ -517,7 +539,7 @@ func TestDF255Snapshots(t *testing.T) {
 	r := rand.New(rand.NewPCG(255, 5))
 	dir := t.TempDir()
 	s := must2(OpenStore(dir))
-	id, index, models, gens := df255Course(t, s, r)
+	id, index, models, gens := df255Course(t, s, r, &VectorIndexBuild{Kind: "quant", Metric: "cosine"}) // of another metric: kept, and no help
 	keep := func(gen uint64, series string) *VectorSnapshot {
 		t.Helper()
 		return must2(s.VectorSnapshotKeep(id, &VectorKeep{Generation: gen, Name: "release", Series: series}))
@@ -525,7 +547,7 @@ func TestDF255Snapshots(t *testing.T) {
 	one := keep(gens[0], "")
 	series, _, _ := strings.Cut(one.Snapshot, "@")
 	three, four := keep(gens[2], series), keep(0, series)
-	if len(one.Indexes) != 1 || one.Indexes[0].ID != index || len(three.Indexes) != 0 || len(three.Why) != 1 || len(four.Indexes) != 1 || four.Source.Generation != gens[3] || four.Snapshot != series+"@3" {
+	if len(one.Indexes) != 2 || one.Indexes[0].ID != index || len(three.Indexes) != 0 || len(three.Why) != 2 || len(four.Indexes) != 2 || four.Source.Generation != gens[3] || four.Snapshot != series+"@3" {
 		t.Fatalf("%+v %+v %+v", one, three, four)
 	}
 	// The same operation again is the same snapshot; other requests are refused.

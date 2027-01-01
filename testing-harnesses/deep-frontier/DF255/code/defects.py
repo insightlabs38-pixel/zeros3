@@ -45,7 +45,7 @@ D = [
 ]
 a, b = (int(x) for x in sys.argv[3:5]) if len(sys.argv) > 4 else (0, len(D))
 p = os.path.join(TREE, 'zeros3.go'); src = open(p).read()
-env = dict(os.environ, GOMAXPROCS='2')
+env = dict(os.environ, GOMAXPROCS='3')
 with open(OUT, 'a') as out:
   for n, (name, old, new) in list(enumerate(D))[a:b]:
     if src.count(old) != 1:
@@ -56,7 +56,7 @@ with open(OUT, 'a') as out:
     if c.returncode:
         print(f'{n:2} does not compile: {name}: {c.stderr.splitlines()[-1]}', file=out, flush=True); continue
     try:
-        r = subprocess.run([bin, '-test.run', '^TestDF255', '-test.skip', 'Snapshots' if 'napshot' not in name and 'keep' not in name and 'named' not in name else 'Beside', '-test.timeout', '120s'], cwd=TREE, capture_output=True, text=True, env=env, timeout=200)
+        r = subprocess.run([bin, '-test.run', '^TestDF255', '-test.skip', 'Snapshots' if 'napshot' not in name and 'keep' not in name and 'named' not in name else 'Beside', '-test.timeout', '150s'], cwd=TREE, capture_output=True, text=True, env=env, timeout=200)
         seen = sorted({l.split()[2] for l in r.stdout.splitlines() if l.startswith('--- FAIL')}) or (['panic or timeout'] if r.returncode else [])
     except subprocess.TimeoutExpired:
         seen = ['timeout']

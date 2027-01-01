@@ -1,0 +1,40 @@
+# code/judge.py: the released command alone (go build), on the code after that change; Faiss 1.16.1 as the judge of answers, and its IVF indexes with equal numbers of cells.
+openai: 50000 x 1536 cosine; index-build with its measurement 8.0 s, 40.7 MB, 223 cells; measured: 4: 0.825, 8: 0.892, 16: 0.940, 32: 0.968, 64: 0.991, 128: 1.000
+  exact                      recall@10 1.0000, mode exact, complete True, effort -, find 11.56 ms a question, 4 cores; distances off by at most 3e-14 of their size
+  approx, recall 0.95        recall@10 0.9945, mode approx, complete False, effort 64, find 0.92 ms a question, 4 cores; distances off by at most 3e-14 of their size
+  auto                       recall@10 1.0000, mode approx, complete False, effort 64, find 2.17 ms a question, 4 cores; distances off by at most 3e-14 of their size
+  approx, 16 cells           recall@10 0.9690, mode approx, complete False, effort 16, find 0.67 ms a question, 4 cores; distances off by at most 3e-14 of their size
+  approx, 64 cells           recall@10 0.9945, mode approx, complete False, effort 64, find 0.90 ms a question, 4 cores; distances off by at most 3e-14 of their size
+  approx, 50% selected       recall@10 0.9990, mode approx, complete False, effort 64, find 1.52 ms a question, 4 cores; distances off by at most 3e-14 of their size
+  approx, 10% selected       recall@10 0.9985, mode approx, complete False, effort 64, find 1.37 ms a question, 4 cores; distances off by at most 2e-14 of their size
+  approx, 1% selected        recall@10 1.0000, mode exact, complete True, effort -, find 0.40 ms a question, 4 cores; distances off by at most 1e-14 of their size
+  faiss IVF223,Flat            16 cells: 0.9665, among its best 100 0.9665; 64 cells: 0.9945, among its best 100 0.9945
+  faiss IVF223,RaBitQ          16 cells: 0.8540, among its best 100 0.9665; 64 cells: 0.8680, among its best 100 0.9945
+  faiss RR1536,IVF223,RaBitQ   16 cells: 0.8515, among its best 100 0.9665; 64 cells: 0.8670, among its best 100 0.9945
+  faiss IVF223,PQ192np         16 cells: 0.7760, among its best 100 0.9665; 64 cells: 0.7820, among its best 100 0.9935
+glove: 100000 x 100 cosine; index-build with its measurement 4.2 s, 8.5 MB, 316 cells; measured: 4: 0.620, 8: 0.726, 16: 0.804, 32: 0.879, 64: 0.934, 128: 0.983, 256: 0.999, 512: 1.000, 1024: 1.000, 2048: 1.000, 4096: 1.000
+  exact                      recall@10 1.0000, mode exact, complete True, effort -, find 2.19 ms a question, 4 cores; distances off by at most 2e-15 of their size
+  approx, recall 0.95        recall@10 0.9860, mode approx, complete False, effort 128, find 0.52 ms a question, 4 cores; distances off by at most 2e-15 of their size
+  auto                       recall@10 0.9970, mode approx, complete False, effort 128, find 1.22 ms a question, 4 cores; distances off by at most 2e-15 of their size
+  approx, 16 cells           recall@10 0.7915, mode approx, complete False, effort 16, find 0.28 ms a question, 4 cores; distances off by at most 2e-15 of their size
+  approx, 64 cells           recall@10 0.9350, mode approx, complete False, effort 64, find 0.42 ms a question, 4 cores; distances off by at most 2e-15 of their size
+  approx, 50% selected       recall@10 0.9760, mode approx, complete False, effort 64, find 0.78 ms a question, 4 cores; distances off by at most 1e-15 of their size
+  approx, 10% selected       recall@10 0.9495, mode approx, complete False, effort 64, find 0.83 ms a question, 4 cores; distances off by at most 1e-15 of their size
+  approx, 1% selected        recall@10 1.0000, mode exact, complete True, effort -, find 0.27 ms a question, 4 cores; distances off by at most 6e-16 of their size
+  faiss IVF316,Flat            16 cells: 0.7905, among its best 100 0.7905; 64 cells: 0.9300, among its best 100 0.9300
+  faiss IVF316,RaBitQ          16 cells: 0.3730, among its best 100 0.7345; 64 cells: 0.3730, among its best 100 0.8010
+  faiss RR100,IVF316,RaBitQ    16 cells: 0.3730, among its best 100 0.7350; 64 cells: 0.3760, among its best 100 0.8085
+  faiss IVF316,PQ20np          16 cells: 0.4895, among its best 100 0.7790; 64 cells: 0.5220, among its best 100 0.8925
+sift: 100000 x 128 l2sq; index-build with its measurement 1.6 s, 8.5 MB, 316 cells; measured: 4: 0.710, 8: 0.864, 16: 0.954, 32: 0.992, 64: 1.000, 128: 1.000
+  exact                      recall@10 1.0000, mode exact, complete True, effort -, find 0.85 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  approx, recall 0.95        recall@10 0.9940, mode approx, complete False, effort 32, find 0.24 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  auto                       recall@10 0.9995, mode approx, complete False, effort 32, find 0.62 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  approx, 16 cells           recall@10 0.9575, mode approx, complete False, effort 16, find 0.20 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  approx, 64 cells           recall@10 0.9995, mode approx, complete False, effort 64, find 0.28 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  approx, 50% selected       recall@10 1.0000, mode approx, complete False, effort 64, find 0.50 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  approx, 10% selected       recall@10 0.9995, mode approx, complete False, effort 64, find 0.54 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  approx, 1% selected        recall@10 1.0000, mode exact, complete True, effort -, find 0.18 ms a question, 4 cores; distances off by at most 0e+00 of their size
+  faiss IVF316,Flat            16 cells: 0.9520, among its best 100 0.9520; 64 cells: 0.9985, among its best 100 0.9985
+  faiss IVF316,RaBitQ          16 cells: 0.3875, among its best 100 0.8865; 64 cells: 0.3825, among its best 100 0.9070
+  faiss RR128,IVF316,RaBitQ    16 cells: 0.5510, among its best 100 0.9410; 64 cells: 0.5515, among its best 100 0.9800
+  faiss IVF316,PQ16np          16 cells: 0.5990, among its best 100 0.9480; 64 cells: 0.6090, among its best 100 0.9925
