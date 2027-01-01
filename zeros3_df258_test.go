@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -731,7 +732,9 @@ func TestDF258Reproducible(t *testing.T) {
 	var plans []string
 	for range 2 {
 		s := newTestStore(t)
-		a := df258Load(t, s, df258Events, 9000, func(i int) string { return fmt.Sprintf(`{"id":%d,"at":%d,"kind":%d,"note":"n%d"}`, i, i*7919%9000, i%30, i) })
+		a := df258Load(t, s, df258Events, 9000, func(i int) string {
+			return fmt.Sprintf(`{"id":%d,"at":%d,"kind":%d,"note":"n%d"}`, i, i*7919%9000, i%30, i)
+		})
 		b := df258Load(t, s, df258Events, 2000, func(i int) string { return fmt.Sprintf(`{"id":%d,"at":%d,"kind":%d,"note":null}`, i, i, i%3) })
 		for range 2 {
 			_, res := df258One(t, s, `{"version":1,"prices":"fixed","tables":[{"as":"a","from":{"id":%q},"where":{"field":"kind","op":"lt","value":7}},{"as":"b","from":{"id":%q},"where":{"field":"kind","op":"eq","value":1}}],"join":[{"left":"a.at","right":"b.id"}],"select":["a.note","b.at"],"order":[{"field":"a.at"}],"limit":9}`, a.ID, b.ID)
@@ -758,7 +761,9 @@ func TestDF258Remote(t *testing.T) {
 		return string(b)
 	}
 	rank := r.Perm(1500)
-	a := df258Load(t, s, df258Events, 1500, func(i int) string { return fmt.Sprintf(`{"id":%d,"at":%d,"kind":%d,"note":%q}`, i, rank[i], i%5, note(i)) })
+	a := df258Load(t, s, df258Events, 1500, func(i int) string {
+		return fmt.Sprintf(`{"id":%d,"at":%d,"kind":%d,"note":%q}`, i, rank[i], i%5, note(i))
+	})
 	mustOK(t, s.Close())
 	net := df255Cold(t, dir, true)
 	cost := map[string][2]int64{}
@@ -838,4 +843,50 @@ func TestDF258Served(t *testing.T) {
 	if len(st.Fields) != 4 || st.Fields[2].Distinct != 3 {
 		t.Fatalf("%+v", st)
 	}
+}
+
+// Plans side by side share samples, facts and prices while the collection goes on, and forget them when they are too many: each answers
+// for its own generation.
+func TestDF258Concurrent(t *testing.T) {
+	old := qpKnownBytes
+	qpKnownBytes = 200 << 10
+	t.Cleanup(func() { qpKnownBytes = old })
+	s := newTestStore(t)
+	const n = 3000
+	a := df258Load(t, s, df258Events, n, func(i int) string { return fmt.Sprintf(`{"id":%d,"at":%d,"kind":0,"note":"%040d"}`, i, i, i) })
+	var wg sync.WaitGroup
+	for w := range 6 {
+		wg.Go(func() {
+			for i := range 25 {
+				gen := a.Gen + uint64((w*7+i)%(1+i/3)) // those that are there by then, or not yet
+				if r, err := s.RecordsRootAt(a.ID, 0); err != nil || r.Gen < gen {
+					gen = a.Gen
+				}
+				var q PlanRequest
+				lo := (w*1000 + i*37) % (n - 100)
+				if err := json.Unmarshal(fmt.Appendf(nil, `{"version":1,"tables":[{"as":"x","from":{"id":%q,"generation":%d},"where":{"and":[{"field":"at","op":"ge","value":%d},{"field":"at","op":"lt","value":%d}]}},{"as":"y","from":{"id":%q,"generation":%d}}],"join":[{"left":"x.at","right":"y.id"}],"aggregate":[{"op":"count"},{"op":"max","field":"x.kind"}]}`, a.ID, gen, lo, lo+100, a.ID, gen), &q); err != nil {
+					t.Error(err)
+				}
+				res, err := s.RecordsPlan(t.Context(), &q, nil)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				if got := string(res.Aggregates[0]) + " " + string(res.Aggregates[1]); got != fmt.Sprintf("100 %d", gen-a.Gen) {
+					t.Errorf("generation %d: %s", gen, got)
+				}
+			}
+		})
+	}
+	for g := range 8 { // every row says which generation it is of
+		b := &TypedBatch{}
+		for i := range n {
+			b.Raw = append(b.Raw, json.RawMessage(fmt.Sprintf(`{"op":"update","row":{"id":%d,"kind":%d}}`, i, g+1)))
+		}
+		if _, err := s.TypedCommit(a.ID, b); err != nil {
+			t.Error(err)
+			break
+		}
+	}
+	wg.Wait()
 }
