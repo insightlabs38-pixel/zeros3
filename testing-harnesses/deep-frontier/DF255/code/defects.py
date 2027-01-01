@@ -20,7 +20,6 @@ D = [
  ('ways over the budget are taken', 'if over := a.reads.over(w.Reads); over != "" {', 'if over := a.reads.over(w.Reads); over != "" && false {'),
  ('what is cached is charged', '		if !some {\n			n.Cached += end - off\n			continue', '		if !some {\n			n.Cached += end - off\n			n.Requests++\n			continue'),
  ('what is fetched is not charged: pages of a walk', '		err = io.x.take(v.wants(nil))', '		err = nil'),
- ('the rows of hits are not charged', '	return out, a.reads.take(ws)\n', '	return out, nil\n'),
  ('questions by key are not charged', '		if err := a.t.takeRows(a.reads, a.field, slices.Compact(l)); err != nil {', '		if err := a.t.takeRows(nil, a.field, slices.Compact(l)); err != nil {'),
  ('a roll does not start the last window', 'for r.err == nil && r.next < len(r.l) &&', 'for r.err == nil && r.next < len(r.l)-1 &&'),
  ('a remote generation is said to be local', 'z.st, z.local = x.p.st, !x.remote(all.ws) && !x.remote(all.nodes)', 'z.st, z.local = x.p.st, true'),

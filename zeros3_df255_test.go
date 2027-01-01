@@ -954,6 +954,21 @@ func TestDF255Prices(t *testing.T) {
 	if at != 10 || n != 3 { // 0 to 5, 6 and 7, 8 and 9
 		t.Fatalf("%d in %d windows", at, n)
 	}
+	// Where the best way is over the budget another one is taken that is not, and one that is not complete only if it is much cheaper.
+	for _, c := range []struct {
+		budget VectorBudget
+		want   string
+	}{{VectorBudget{}, "rows"}, {VectorBudget{Bytes: new(int64(50))}, "codes"}, {VectorBudget{Requests: new(int64(4))}, "codes"}, {VectorBudget{Bytes: new(int64(9))}, "walk"}, {VectorBudget{Bytes: new(int64(1))}, ""}} {
+		x := &vqAt{reads: &vecReads{p: &remotePlanner{}, budget: c.budget}}
+		l := []*VectorWay{{Way: "rows", MS: 10, Reads: VectorReads{Remote: 100, Requests: 9}}, {Way: "codes", MS: 20, Reads: VectorReads{Remote: 10, Requests: 2}}, {Way: "walk", MS: 9, Reads: VectorReads{Remote: 5, Requests: 1}}}
+		got := ""
+		if w := x.choose(&VectorQuery{}, l); w != nil {
+			got = w.Way
+		}
+		if got != c.want || (c.budget.Bytes != nil || c.budget.Requests != nil) && !strings.HasPrefix(l[0].Not, "over the budget") {
+			t.Fatalf("%+v: %q, want %q: %+v", c.budget, got, c.want, l[0])
+		}
+	}
 	if (*vecReads)(nil).on() || (*vecReads)(nil).take(ws) != nil || (*vecReads)(nil).spent() != nil || (*vecReads)(nil).roll(ws).at(3) != nil {
 		t.Fatal("no account")
 	}
