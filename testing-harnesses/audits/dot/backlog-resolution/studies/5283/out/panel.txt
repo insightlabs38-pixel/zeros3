@@ -1,0 +1,9 @@
+=== RUN   TestFileTreeReadRangesNative5283
+    regression_test.go:203: china-64 ordinary {reads:2249 bytes:49556 refs:0 charge:0 elapsed:49798867 alloc:3102336} gathered {reads:142 bytes:49556 refs:0 charge:0 elapsed:122415752 alloc:928880}
+    regression_test.go:203: china-128 ordinary {reads:1969 bytes:49556 refs:0 charge:0 elapsed:10469078 alloc:2962424} gathered {reads:119 bytes:49556 refs:0 charge:0 elapsed:3691835 alloc:1150352}
+    regression_test.go:203: china-256 ordinary {reads:1889 bytes:49556 refs:0 charge:0 elapsed:8096430 alloc:2760664} gathered {reads:107 bytes:49556 refs:0 charge:0 elapsed:3693194 alloc:913040}
+    regression_test.go:203: flower-64 ordinary {reads:2249 bytes:49556 refs:0 charge:0 elapsed:7560074 alloc:3373224} gathered {reads:142 bytes:49556 refs:0 charge:0 elapsed:1910043 alloc:925456}
+    regression_test.go:203: flower-128 ordinary {reads:1969 bytes:49556 refs:0 charge:0 elapsed:12832098 alloc:2921568} gathered {reads:119 bytes:49556 refs:0 charge:0 elapsed:5438222 alloc:921944}
+    regression_test.go:203: flower-256 ordinary {reads:1889 bytes:49556 refs:0 charge:0 elapsed:10923289 alloc:3182712} gathered {reads:107 bytes:49556 refs:0 charge:0 elapsed:9397504 alloc:530472}
+--- PASS: TestFileTreeReadRangesNative5283 (0.95s)
+PASS
