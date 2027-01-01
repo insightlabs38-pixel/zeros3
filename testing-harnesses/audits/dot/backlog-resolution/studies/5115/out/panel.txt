@@ -1,0 +1,20 @@
+=== RUN   TestTypedJoinModes5115
+=== RUN   TestTypedJoinModes5115/id
+    regression_test.go:199: profile=id mode=left rows=21559 nil_right=5559 full=true exact=true
+    regression_test.go:199: profile=id mode=semi rows=16000 nil_right=16000 full=true exact=true
+    regression_test.go:199: profile=id mode=anti rows=5559 nil_right=5559 full=true exact=true
+=== RUN   TestTypedJoinModes5115/size
+    regression_test.go:199: profile=size mode=left rows=21625 nil_right=5541 full=true exact=true
+    regression_test.go:199: profile=size mode=semi rows=16018 nil_right=16018 full=true exact=true
+    regression_test.go:199: profile=size mode=anti rows=5541 nil_right=5541 full=true exact=true
+=== RUN   TestTypedJoinModes5115/project
+    regression_test.go:199: profile=project mode=left rows=2500 nil_right=0 full=false exact=true
+    regression_test.go:199: profile=project mode=semi rows=21559 nil_right=21559 full=true exact=true
+    regression_test.go:199: profile=project mode=anti rows=0 nil_right=0 full=true exact=true
+--- PASS: TestTypedJoinModes5115 (4.33s)
+    --- PASS: TestTypedJoinModes5115/id (2.82s)
+    --- PASS: TestTypedJoinModes5115/size (0.51s)
+    --- PASS: TestTypedJoinModes5115/project (0.48s)
+=== RUN   TestTypedJoinEmptyModes5115
+--- PASS: TestTypedJoinEmptyModes5115 (0.00s)
+PASS
