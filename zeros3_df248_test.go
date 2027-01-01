@@ -1234,3 +1234,46 @@ func TestDF248Selected(t *testing.T) {
 		}
 	}
 }
+
+// A batch that is cut off before its root has its name leaves rows, blocks and answers as they were, across a collection and a reopen.
+func TestDF248Crash(t *testing.T) {
+	df248Blocks(t)
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	r := rand.New(rand.NewPCG(6, 248))
+	id := must2(s.TypedCreate(df244Schema(t, df248Schema), "")).ID
+	m, n := df248Model{}, df248Model{}
+	var ops, more []string
+	for i := range int64(150) {
+		m[i] = df248Row{"t1", map[string][]float64{"e": df248Vec(r, "e"), "s": df248Vec(r, "s")}}
+		n[i] = df248Row{"t2", map[string][]float64{"e": df248Vec(r, "e")}}
+		ops, more = append(ops, m[i].op("put", i)), append(more, n[i].op("put", i))
+	}
+	df248Put(t, s, id, ops...)
+	cut := errors.New("cut off")
+	func() {
+		defer func() {
+			if x := recover(); x != cut {
+				t.Fatalf("recovered %v", x)
+			}
+		}()
+		withTestHook(t, func(p string) {
+			if p == hookVolumeRootStaged {
+				panic(cut)
+			}
+		})
+		df248Put(t, s, id, more...)
+	}()
+	testHook = nil
+	s.Close()
+	must2(gcCollect(dir, true))
+	s = must2(OpenStore(dir))
+	defer s.Close()
+	must2(s.TypedCheck(id, 0))
+	df248Check(t, s, id, 0, m, r)
+	if v := must2(s.Verify(true)); !v.OK() || v.UnreachableChunks != 0 {
+		t.Fatalf("verify: %d unreachable, %+v", v.UnreachableChunks, v.Issues)
+	}
+	df248Put(t, s, id, more...)
+	df248Check(t, s, id, 0, n, r)
+}
