@@ -98,7 +98,7 @@ func TestDF247Lab(t *testing.T) {
 		index[c.name] = r.ID
 		say("index built", "name", c.name, "rows", len(keys), "ms", time.Since(at).Milliseconds(), "bytes", r.Root.KeyBytes+r.Root.ValueBytes)
 	}
-	jf := []tqField{{Name: "id", Type: TypedType{Kind: TypedText}, Key: 1}, {Name: "time", Type: TypedType{Kind: TypedTimestamp}}, {Name: "mag", Type: TypedType{TypedDecimal, 8, 3}},
+	jf := []tqField{{Name: "id", Type: TypedType{Kind: TypedText}, Key: 1}, {Name: "time", Type: TypedType{Kind: TypedTimestamp}}, {Name: "mag", Type: TypedType{Kind: TypedDecimal, Precision: 8, Scale: 3}},
 		{Name: "depth", Type: TypedType{Kind: TypedFloat64}}, {Name: "net", Type: TypedType{Kind: TypedText}}, {Name: "place", Type: TypedType{Kind: TypedText}}, {Name: "status", Type: TypedType{Kind: TypedText}}}
 	raw := func(v string) json.RawMessage { return json.RawMessage(v) }
 	for _, q := range []struct {

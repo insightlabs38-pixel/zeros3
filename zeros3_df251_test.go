@@ -26,7 +26,7 @@ const df251Dim = 5
 
 func df251Schema(dim int) string {
 	return fmt.Sprintf(`{"key":["tag","id"],"fields":[{"name":"tag","type":"text"},{"name":"id","type":"int64"},{"name":"n","type":"int64","nullable":true},
-{"name":"body","type":"text","optional":true},{"name":"emb","type":%q,"optional":true}]}`, df251Type(dim))
+{"name":"body","type":"text","optional":true},{"name":"emb","type":"vector(float32,%d)","optional":true}]}`, dim)
 }
 
 // df251Row is a row as plain values.
@@ -81,23 +81,38 @@ func df251Random(r *rand.Rand, ids int) df251Row {
 	return x
 }
 
-func df251Bytes(v []float32, dim int) (b []byte) {
-	for i := range dim {
-		x := float32(math.NaN())
-		if v != nil {
-			x = v[i]
-		}
+func df251Bytes(v []float32) (b []byte) {
+	for _, x := range v {
 		b = binary.LittleEndian.AppendUint32(b, math.Float32bits(x))
 	}
 	return b
 }
 
-func df251Part(at int64, rows []df251Row, dim int) *VectorPart {
-	p := &VectorPart{At: at, Dim: dim}
+func df251Floats(b []byte) (v []float32) {
+	for ; len(b) > 0; b = b[4:] {
+		v = append(v, math.Float32frombits(binary.LittleEndian.Uint32(b)))
+	}
+	return v
+}
+
+func df251JSON(v []float32) json.RawMessage {
+	b, _ := json.Marshal(v)
+	return b
+}
+
+func df251Asks(l ...[]float32) (out []json.RawMessage) {
+	for _, v := range l {
+		out = append(out, df251JSON(v))
+	}
+	return out
+}
+
+// df251Part is some rows of a load; alone: without vectors.
+func df251Part(at int64, rows []df251Row, alone bool) *VectorPart {
+	p := &VectorPart{At: at}
 	for _, r := range rows {
-		p.Rows = append(p.Rows, json.RawMessage(r.json()))
-		if dim > 0 {
-			p.Vectors = append(p.Vectors, df251Bytes(r.Emb, dim)...)
+		if p.Rows = append(p.Rows, json.RawMessage(r.json())); !alone {
+			p.Vectors = append(p.Vectors, df251Bytes(r.Emb))
 		}
 	}
 	return p
@@ -115,7 +130,7 @@ func df251Read(t *testing.T, s *Store, id string, gen uint64) df251Rows {
 			x.N = r.Values[2].Int()
 		}
 		if r.Values[4].State == TypedPresent {
-			x.Emb = df251Floats(&r.Values[4])
+			x.Emb = df251Floats(r.Values[4].B)
 		}
 		out[x.key()] = x
 		return nil
@@ -144,9 +159,9 @@ func TestDF251LoadModel(t *testing.T) {
 		m := df251Rows{}
 		merged, resumed, conflicts := 0, 0, 0
 		for step := range 24 {
-			l := VectorLoad{To: id, Op: []string{"put", "put", "insert", "update"}[r.IntN(4)], Field: "emb", Dim: df251Dim, Source: fmt.Sprint(seed, step)}
+			l := VectorLoad{To: id, Op: []string{"put", "put", "insert", "update"}[r.IntN(4)], Field: "emb", Source: fmt.Sprint(seed, step)}
 			if r.IntN(5) == 0 {
-				l.Field, l.Dim = "", 0
+				l.Field = ""
 			}
 			l.Replace = l.Op != "update" && r.IntN(4) == 0
 			// The rows of the load, each key once, such that the operation succeeds.
@@ -158,7 +173,7 @@ func TestDF251LoadModel(t *testing.T) {
 				if _, twice := have[x.key()]; twice || l.Op == "insert" && is && !l.Replace || l.Op == "update" && !is {
 					continue
 				}
-				if l.Dim == 0 {
+				if l.Field == "" {
 					x.Emb = nil
 				}
 				have[x.key()] = x
@@ -186,7 +201,7 @@ func TestDF251LoadModel(t *testing.T) {
 			at := must2(s.VectorLoadBegin(l))
 			for at.Rows < int64(len(rows)) {
 				n := min(1+r.IntN(25), len(rows)-int(at.Rows))
-				p := df251Part(at.Rows, rows[at.Rows:int(at.Rows)+n], l.Dim)
+				p := df251Part(at.Rows, rows[at.Rows:int(at.Rows)+n], l.Field == "")
 				p = must2(parseVectorPart(must2(p.encode())))
 				at = must2(s.VectorLoadPart(at.Stage, p))
 				if r.IntN(4) == 0 {
@@ -277,8 +292,8 @@ func TestDF251LoadModel(t *testing.T) {
 		// Equal rows are an equal map, whatever way they came; and a fork of a loaded generation merges back, no stage in between.
 		all := slices.Collect(maps.Values(m))
 		other := must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
-		at := must2(s.VectorLoadBegin(VectorLoad{To: other, Op: "insert", Field: "emb", Dim: df251Dim, Source: "all"}))
-		must2(s.VectorLoadPart(at.Stage, df251Part(0, all, df251Dim)))
+		at := must2(s.VectorLoadBegin(VectorLoad{To: other, Op: "insert", Field: "emb", Source: "all"}))
+		must2(s.VectorLoadPart(at.Stage, df251Part(0, all, false)))
 		if got := must2(s.VectorLoadCommit(t.Context(), at.Stage, int64(len(all)), "", nil)); got.Root.Contents() != must2(s.RecordsRootAt(id, 0)).Contents() {
 			t.Fatal("the same rows have another map")
 		}
@@ -302,10 +317,7 @@ func df251Ops(t *testing.T, s *Store, id string, r df251Row) []TypedOp {
 	o := must2(rd.Schema().op(json.RawMessage(`{"op":"put","row":` + r.json() + `}`)))
 	if r.Emb != nil {
 		f, _ := rd.Schema().Field("emb")
-		v, ok, err := vlValue(f, df251Bytes(r.Emb, len(r.Emb)))
-		if mustOK(t, err); ok {
-			o.Set = append(o.Set, TypedCell{f.ID, v})
-		}
+		o.Set = append(o.Set, TypedCell{f.ID, TypedBytes(df251Bytes(r.Emb))})
 	}
 	return []TypedOp{o}
 }
@@ -314,12 +326,10 @@ func df251Ops(t *testing.T, s *Store, id string, r df251Row) []TypedOp {
 func TestDF251LoadRefused(t *testing.T) {
 	s := newTestStore(t)
 	id := must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
-	load := VectorLoad{To: id, Op: "put", Field: "emb", Dim: df251Dim, Source: "x"}
+	load := VectorLoad{To: id, Op: "put", Field: "emb", Source: "x"}
 	for what, f := range map[string]func(*VectorLoad){
 		"op":                 func(l *VectorLoad) { l.Op = "delete" },
 		"replace by updates": func(l *VectorLoad) { l.Replace, l.Op = true, "update" },
-		"no dimension":       func(l *VectorLoad) { l.Dim = 0 },
-		"a dimension":        func(l *VectorLoad) { l.Dim = vlMaxDim + 1 },
 		"no field":           func(l *VectorLoad) { l.Field = "no" },
 		"another field":      func(l *VectorLoad) { l.Field = "body" },
 		"a key":              func(l *VectorLoad) { l.Field = "tag" },
@@ -327,7 +337,7 @@ func TestDF251LoadRefused(t *testing.T) {
 	} {
 		l := load
 		f(&l)
-		if _, err := s.VectorLoadBegin(l); !errors.Is(err, errVectors) {
+		if _, err := s.VectorLoadBegin(l); !errors.Is(err, errVectors) && !errors.Is(err, errRecords) {
 			t.Errorf("%s: %v", what, err)
 		}
 	}
@@ -345,17 +355,19 @@ func TestDF251LoadRefused(t *testing.T) {
 		p    *VectorPart
 		want string
 	}{
-		"infinite":      {df251Part(0, []df251Row{inf}, df251Dim), "infinite"},
-		"a NaN":         {df251Part(0, []df251Row{nan}, df251Dim), "no numbers"},
-		"a gap":         {df251Part(1, []df251Row{ok}, df251Dim), "has 0 rows"},
-		"nothing":       {df251Part(0, nil, df251Dim), "has 0 rows"},
-		"dimension":     {&VectorPart{Rows: []json.RawMessage{json.RawMessage(ok.json())}, Dim: 4, Vectors: make([]byte, 16)}, "dimension"},
-		"twice":         {df251Part(0, []df251Row{ok, ok}, df251Dim), "twice"},
-		"no object":     {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`[1]`)}, Dim: df251Dim, Vectors: make([]byte, 20)}, "row 1"},
-		"unknown field": {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","id":1,"n":1,"q":2}`)}, Dim: df251Dim, Vectors: make([]byte, 20)}, `"q"`},
-		"no key":        {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","n":1}`)}, Dim: df251Dim, Vectors: make([]byte, 20)}, ""},
-		"a type":        {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","id":"x","n":1}`)}, Dim: df251Dim, Vectors: make([]byte, 20)}, `"id"`},
-		"vectors twice": {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","id":1,"n":1,"emb":` + df251JSON([]float32{1, 2, 3, 4, 5}) + `}`)}, Dim: df251Dim, Vectors: make([]byte, 20)}, "twice"},
+		"infinite":      {df251Part(0, []df251Row{inf}, false), "finite"},
+		"a NaN":         {df251Part(0, []df251Row{nan}, false), "finite"},
+		"a gap":         {df251Part(1, []df251Row{ok}, false), "has 0 rows"},
+		"nothing":       {df251Part(0, nil, false), "has 0 rows"},
+		"dimension":     {&VectorPart{Rows: []json.RawMessage{json.RawMessage(ok.json())}, Vectors: [][]byte{make([]byte, 16)}}, "16 bytes"},
+		"rows alone":    {df251Part(0, []df251Row{ok}, true), "0 vectors"},
+		"more vectors":  {&VectorPart{Rows: []json.RawMessage{json.RawMessage(ok.json())}, Vectors: make([][]byte, 2)}, "2 vectors"},
+		"twice":         {df251Part(0, []df251Row{ok, ok}, false), "twice"},
+		"no object":     {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`[1]`)}, Vectors: [][]byte{make([]byte, 20)}}, "row 1"},
+		"unknown field": {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","id":1,"n":1,"q":2}`)}, Vectors: [][]byte{make([]byte, 20)}}, `"q"`},
+		"no key":        {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","n":1}`)}, Vectors: [][]byte{make([]byte, 20)}}, ""},
+		"a type":        {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","id":"x","n":1}`)}, Vectors: [][]byte{make([]byte, 20)}}, `"id"`},
+		"vectors twice": {&VectorPart{Rows: []json.RawMessage{json.RawMessage(`{"tag":"a","id":1,"n":1,"emb":[1,2,3,4,5]}`)}, Vectors: [][]byte{make([]byte, 20)}}, "twice"},
 	} {
 		if _, err := s.VectorLoadPart(at.Stage, c.p); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v", what, err)
@@ -364,7 +376,7 @@ func TestDF251LoadRefused(t *testing.T) {
 	if must2(s.RecordsRootAt(at.Stage, 0)).Commitment() != before {
 		t.Fatal("a refused part changed the load")
 	}
-	must2(s.VectorLoadPart(at.Stage, df251Part(0, []df251Row{ok}, df251Dim)))
+	must2(s.VectorLoadPart(at.Stage, df251Part(0, []df251Row{ok}, false)))
 	if _, err := s.VectorLoadCommit(t.Context(), at.Stage, 2, "", nil); !errors.Is(err, errVectors) {
 		t.Errorf("another number of rows: %v", err)
 	}
@@ -377,7 +389,7 @@ func TestDF251LoadRefused(t *testing.T) {
 	fixed := load
 	fixed.Fixed, fixed.Source = true, "fixed"
 	f := must2(s.VectorLoadBegin(fixed))
-	must2(s.VectorLoadPart(f.Stage, df251Part(0, []df251Row{ok}, df251Dim)))
+	must2(s.VectorLoadPart(f.Stage, df251Part(0, []df251Row{ok}, false)))
 	must2(s.VectorLoadCommit(t.Context(), at.Stage, 1, "", nil))
 	ok.ID = 2
 	must2(s.TypedCommit(id, &TypedBatch{Ops: df251Ops(t, s, id, ok)}))
@@ -390,8 +402,8 @@ func TestDF251LoadRefused(t *testing.T) {
 	if n := must2(s.RecordsRootAt(a.Stage, 0)).Rows; n != 0 {
 		t.Errorf("a replacement begins with %d rows", n)
 	}
-	must2(s.VectorLoadPart(a.Stage, df251Part(0, []df251Row{ok}, df251Dim)))
-	if _, err := s.VectorLoadPart(a.Stage, df251Part(1, []df251Row{ok}, df251Dim)); !errors.Is(err, errVectors) {
+	must2(s.VectorLoadPart(a.Stage, df251Part(0, []df251Row{ok}, false)))
+	if _, err := s.VectorLoadPart(a.Stage, df251Part(1, []df251Row{ok}, false)); !errors.Is(err, errVectors) {
 		t.Errorf("a key twice in a replacement: %v", err)
 	}
 	// An ordinary batch on a stage ends it as a load: what it has now is not what its note said.
@@ -399,7 +411,7 @@ func TestDF251LoadRefused(t *testing.T) {
 	if _, err := s.VectorLoadCommit(t.Context(), a.Stage, 1, "", nil); !errors.Is(err, errVectorsNoLoad) {
 		t.Errorf("a stage that somebody else changed: %v", err)
 	}
-	if _, err := s.VectorLoadPart(newUUIDv7(), df251Part(0, []df251Row{ok}, df251Dim)); !errors.Is(err, errVectorsNoLoad) {
+	if _, err := s.VectorLoadPart(newUUIDv7(), df251Part(0, []df251Row{ok}, false)); !errors.Is(err, errVectorsNoLoad) {
 		t.Errorf("no load: %v", err)
 	}
 	if len(df251Read(t, s, id, 0)) != 2 {
@@ -407,65 +419,17 @@ func TestDF251LoadRefused(t *testing.T) {
 	}
 }
 
-// Headers as numpy writes them, and others.
-func TestDF251Npy(t *testing.T) {
-	head := func(version byte, h string) []byte {
-		b := append([]byte("\x93NUMPY"), version, 0)
-		if b = binary.LittleEndian.AppendUint16(b, uint16(len(h))); version > 1 {
-			b = append(b, 0, 0)
-		}
-		return append(b, h...)
-	}
-	for h, want := range map[string]string{
-		"{'descr': '<f4', 'fortran_order': False, 'shape': (3, 5), }":                 "<f4 [3 5]",
-		"{'descr': '<f8', 'fortran_order': False, 'shape': (0, 5), }  \n":             "<f8 [0 5]",
-		"{'descr': '>f4', 'fortran_order': False, 'shape': (7,), }":                   ">f4 [7]",
-		"{'descr': '<f4', 'fortran_order': True, 'shape': (3, 5), }":                  "",
-		"{'descr': '<f4', 'fortran_order': False, 'shape': (), }":                     "",
-		"{'descr': '<f4', 'fortran_order': False, 'shape': (3, -5), }":                "",
-		"{'descr': '<f4', 'fortran_order': False, 'shape': (4294967296, 4294967296)}": "",
-		"{'descr': [('a', '<f4')], 'fortran_order': False, 'shape': (3, 5), }":        "",
-		"{'descr': '<f4', 'fortran_order': False, 'shape': (3, 5":                     "",
-		"": "",
-	} {
-		for _, v := range []byte{1, 2} {
-			d, shape, err := npyHead(bytes.NewReader(head(v, h)))
-			if got := fmt.Sprintf("%s %v", d, shape); err == nil && got != want || (err == nil) != (want != "") {
-				t.Errorf("%q: %q %v", h, got, err)
-			}
-		}
-	}
-	if _, _, err := npyHead(bytes.NewReader(head(4, "{'descr': '<f4', 'fortran_order': False, 'shape': (3, 5), }"))); err == nil {
-		t.Error("version 4")
-	}
-	name := filepath.Join(t.TempDir(), "a.npy")
-	b := arrayNpyHeader(arrayDType{kind: 'f', size: 8}, []int64{2, 2})
-	for _, x := range []float64{0.1, -3, math.NaN(), 1e300} {
-		b = binary.LittleEndian.AppendUint64(b, math.Float64bits(x))
-	}
-	mustOK(t, os.WriteFile(name, b, 0o600))
-	m := must2(openNpyVectors(name))
-	if got := vqLittle(must2(m.next(1))); !slices.Equal(got, []float32{0.1, -3}) {
-		t.Errorf("float64: %v", got)
-	}
-	if _, err := m.next(1); !errors.Is(err, errVectors) {
-		t.Errorf("a float64 that is no float32: %v", err)
-	}
-	m.f.Close()
-}
-
 func FuzzDF251Decode(f *testing.F) {
-	f.Add(must2(df251Part(3, []df251Row{{Tag: "a", ID: 1, Emb: []float32{1, 2, 3, 4, 5}}}, df251Dim).encode()))
-	f.Add(arrayNpyHeader(arrayDType{kind: 'f', size: 4}, []int64{2, 3}))
+	f.Add(must2(df251Part(3, []df251Row{{Tag: "a", ID: 1, Emb: []float32{1, 2, 3, 4, 5}}, {Tag: "b"}}, false).encode()))
+	f.Add(must2(df251Part(0, []df251Row{{Tag: "a", ID: 1}}, true).encode()))
 	f.Fuzz(func(t *testing.T, b []byte) {
-		if p, err := parseVectorPart(b); err == nil {
-			again, err := parseVectorPart(must2(p.encode()))
-			if err != nil || len(again.Rows) != len(p.Rows) || !bytes.Equal(again.Vectors, p.Vectors) || again.At != p.At {
-				t.Fatalf("%+v %+v %v", p, again, err)
-			}
+		p, err := parseVectorPart(b)
+		if err != nil {
+			return
 		}
-		if d, shape, err := npyHead(bytes.NewReader(b)); err == nil && (d == "" || len(shape) == 0) {
-			t.Fatal("a header without type or shape")
+		again, err := parseVectorPart(must2(p.encode()))
+		if err != nil || len(again.Rows) != len(p.Rows) || again.At != p.At || !slices.EqualFunc(again.Vectors, p.Vectors, func(x, y []byte) bool { return (x == nil) == (y == nil) && bytes.Equal(x, y) }) {
+			t.Fatalf("%+v %+v %v", p, again, err)
 		}
 	})
 }
@@ -473,7 +437,7 @@ func FuzzDF251Decode(f *testing.F) {
 // ---- queries --------------------------------------------------------------------------------------
 
 // df251Exact is a distance in rational numbers, from the definition alone.
-func df251Exact(metric string, a, b []float32) float64 {
+func df251Exact(metric VectorMetric, a, b []float32) float64 {
 	sum := func(f func(x, y *big.Rat) *big.Rat) *big.Rat {
 		s := new(big.Rat)
 		for i := range a {
@@ -484,7 +448,7 @@ func df251Exact(metric string, a, b []float32) float64 {
 	mul := func(x, y *big.Rat) *big.Rat { return new(big.Rat).Mul(x, y) }
 	dot := sum(mul)
 	switch metric {
-	case "l2":
+	case "l2sq":
 		f, _ := sum(func(x, y *big.Rat) *big.Rat { d := new(big.Rat).Sub(x, y); return mul(d, d) }).Float64()
 		return f
 	case "ip":
@@ -494,10 +458,11 @@ func df251Exact(metric string, a, b []float32) float64 {
 	aa, _ := sum(func(x, _ *big.Rat) *big.Rat { return mul(x, x) }).Float64()
 	bb, _ := sum(func(_, y *big.Rat) *big.Rat { return mul(y, y) }).Float64()
 	d, _ := dot.Float64()
-	if aa == 0 || bb == 0 {
-		return 1
-	}
-	return 1 - d/math.Sqrt(aa*bb)
+	return 1 - max(-1, min(1, d/float64(math.Sqrt(aa)*math.Sqrt(bb)))) // NaN: no direction
+}
+
+func df251Zero(v []float32) bool {
+	return !slices.ContainsFunc(v, func(x float32) bool { return x != 0 })
 }
 
 type df251Near struct {
@@ -505,11 +470,13 @@ type df251Near struct {
 	dist float64
 }
 
-func (m df251Rows) nearest(metric string, q []float32, k int, keep func(df251Row) bool) []df251Near {
+func (m df251Rows) nearest(metric VectorMetric, q []float32, k int, keep func(df251Row) bool) []df251Near {
 	var l []df251Near
 	for _, r := range m {
 		if r.Emb != nil && keep(r) {
-			l = append(l, df251Near{r, df251Exact(metric, q, r.Emb)})
+			if d := df251Exact(metric, q, r.Emb); d == d {
+				l = append(l, df251Near{r, d})
+			}
 		}
 	}
 	slices.SortFunc(l, func(a, b df251Near) int {
@@ -520,9 +487,9 @@ func (m df251Rows) nearest(metric string, q []float32, k int, keep func(df251Row
 
 func df251Load(t testing.TB, s *Store, id string, rows []df251Row, l VectorLoad) *VectorLoaded {
 	t.Helper()
-	l.To, l.Op, l.Field, l.Dim, l.Source = id, cmp.Or(l.Op, "put"), "emb", df251Dim, newUUIDv7()
+	l.To, l.Op, l.Field, l.Source = id, cmp.Or(l.Op, "put"), "emb", newUUIDv7()
 	at := must2(s.VectorLoadBegin(l))
-	must2(s.VectorLoadPart(at.Stage, df251Part(0, rows, df251Dim)))
+	must2(s.VectorLoadPart(at.Stage, df251Part(0, rows, false)))
 	return must2(s.VectorLoadCommit(context.Background(), at.Stage, int64(len(rows)), "", nil))
 }
 
@@ -565,7 +532,7 @@ func TestDF251QueryModel(t *testing.T) {
 	}
 	for i := range 160 {
 		g, other := r.IntN(len(gens)), r.IntN(len(gens))
-		q := VectorQuery{Version: 1, From: df251At(roots[g]), Field: "emb", Metric: []string{"l2", "cosine", "ip", ""}[i%4], K: 1 + r.IntN(12)}
+		q := VectorQuery{Version: 1, From: df251At(roots[g]), Field: "emb", Metric: []VectorMetric{"l2sq", "cosine", "ip", ""}[i%4], K: 1 + r.IntN(12)}
 		keep := func(df251Row) bool { return true }
 		if r.IntN(2) == 0 {
 			n := int64(r.IntN(20))
@@ -576,16 +543,18 @@ func TestDF251QueryModel(t *testing.T) {
 		var self []string
 		if with := slices.Collect(maps.Values(gens[g])); i%3 == 0 && len(with) > 0 {
 			for range 1 + r.IntN(4) {
-				if x := with[r.IntN(len(with))]; x.Emb != nil {
+				if x := with[r.IntN(len(with))]; x.Emb != nil && !df251Zero(x.Emb) {
 					q.Like, asks, self = append(q.Like, json.RawMessage(x.keyJSON())), append(asks, x.Emb), append(self, x.key())
 				}
 			}
 		}
 		if len(asks) == 0 {
 			for range 1 + r.IntN(4) {
-				asks = append(asks, df251Vec(r, df251Dim))
+				v := df251Vec(r, df251Dim)
+				v[0] = 0.75 // cosine has no answer to a vector of zeros
+				asks = append(asks, v)
 			}
-			q.Vectors = asks
+			q.Vectors = df251Asks(asks...)
 		}
 		if g != other {
 			q.Against = roots[other].Gen
@@ -600,7 +569,7 @@ func TestDF251QueryModel(t *testing.T) {
 		seen := map[string]bool{}
 		for j, v := range asks {
 			but := func(x df251Row) bool { return keep(x) && (self == nil || x.key() != self[j]) }
-			m := cmp.Or(q.Metric, "l2")
+			m := cmp.Or(q.Metric, "l2sq")
 			want := gens[g].nearest(m, v, q.K, but)
 			if got := df251Hits(a.Hits[j]); !slices.Equal(got, df251Want(want)) {
 				t.Fatalf("query %d.%d of %+v:\n%v\n%v", i, j, q, got, df251Want(want))
@@ -650,7 +619,7 @@ func TestDF251QueryModel(t *testing.T) {
 		}
 	}
 	// Refusals.
-	ok := VectorQuery{Version: 1, From: df251At(roots[2]), Field: "emb", K: 3, Vectors: [][]float32{{1, 0, 0, 0, 0}}}
+	ok := VectorQuery{Version: 1, From: df251At(roots[2]), Field: "emb", K: 3, Vectors: df251Asks([]float32{1, 0, 0, 0, 0})}
 	for what, f := range map[string]func(*VectorQuery){
 		"version":    func(q *VectorQuery) { q.Version = 2 },
 		"k":          func(q *VectorQuery) { q.K = 0 },
@@ -662,9 +631,11 @@ func TestDF251QueryModel(t *testing.T) {
 		"NaN recall": func(q *VectorQuery) { q.Recall = math.NaN() },
 		"exact":      func(q *VectorQuery) { q.Mode, q.Effort = "exact", 3 },
 		"field":      func(q *VectorQuery) { q.Field = "n" },
-		"dimension":  func(q *VectorQuery) { q.Vectors = [][]float32{{1, 2}} },
-		"two":        func(q *VectorQuery) { q.Vectors = [][]float32{{1, 2, 3, 4, 5}, {1}} },
-		"infinite":   func(q *VectorQuery) { q.Vectors = [][]float32{{1, 2, 3, 4, float32(math.Inf(1))}} },
+		"dimension":  func(q *VectorQuery) { q.Vectors = df251Asks([]float32{1, 2}) },
+		"two":        func(q *VectorQuery) { q.Vectors = df251Asks([]float32{1, 2, 3, 4, 5}, []float32{1}) },
+		"infinite":   func(q *VectorQuery) { q.Vectors = []json.RawMessage{json.RawMessage("[1,2,3,4,1e99]")} },
+		"null":       func(q *VectorQuery) { q.Vectors = []json.RawMessage{json.RawMessage("null")} },
+		"direction":  func(q *VectorQuery) { q.Metric, q.Vectors = "cosine", df251Asks(make([]float32, 5)) },
 		"no index":   func(q *VectorQuery) { q.Mode = "approx" },
 		"commitment": func(q *VectorQuery) { q.From.Commitment = strings.Repeat("0", 64) },
 		"like":       func(q *VectorQuery) { q.Vectors, q.Like = nil, []json.RawMessage{json.RawMessage(`["a",1000]`)} },
@@ -682,7 +653,7 @@ func TestDF251QueryModel(t *testing.T) {
 
 // df251IVF is an approximate index for these tests: rows in the cells of some pivots, the nearest cells are looked at.
 type df251IVF struct {
-	metric string
+	metric VectorMetric
 	pivots [][]float32
 	cells  [][]df251Near
 	table  []VectorRecall
@@ -694,7 +665,8 @@ func (x *df251IVF) name() string          { return "ivf@1" }
 func (x *df251IVF) tuned() []VectorRecall { return x.table }
 func (x *df251IVF) close()                {}
 
-func (x *df251IVF) search(_ context.Context, q []float32, k, effort int, allow map[string]bool) ([]vqHit, int64, bool, error) {
+func (x *df251IVF) search(_ context.Context, raw []byte, k, effort int, allow map[string]bool) ([]VectorCandidate, int64, bool, error) {
+	q := df251Floats(raw)
 	order := make([]int, len(x.pivots))
 	for i := range order {
 		order[i] = i
@@ -702,7 +674,7 @@ func (x *df251IVF) search(_ context.Context, q []float32, k, effort int, allow m
 	slices.SortStableFunc(order, func(a, b int) int {
 		return cmp.Compare(df251Exact(x.metric, q, x.pivots[a]), df251Exact(x.metric, q, x.pivots[b]))
 	})
-	top, n := vqTop{k: k}, int64(0)
+	top, n := vecTop{k: k}, int64(0)
 	for _, c := range order[:min(effort, len(order))] {
 		for _, e := range x.cells[c] {
 			tuple := string(must2(x.t.schema.Tuple([]TypedValue{TypedBytes(e.row.Tag), TypedInt(e.row.ID)})))
@@ -710,13 +682,14 @@ func (x *df251IVF) search(_ context.Context, q []float32, k, effort int, allow m
 				continue
 			}
 			n++
-			top.add(vqHit{tuple, df251Exact(x.metric, q, e.row.Emb)})
+			top.add(VectorCandidate{tuple, df251Exact(x.metric, q, e.row.Emb)})
 		}
 	}
 	if x.wrong != "" {
-		top.add(vqHit{x.wrong, -1e9})
+		top.add(VectorCandidate{x.wrong, -1e9})
 	}
-	return top.sorted(), n, effort >= len(order), nil
+	slices.SortFunc(top.c, VectorCandidate.cmp)
+	return top.c, n, effort >= len(order), nil
 }
 
 // Auto takes an index only if what was measured of it is enough; what it does not take, and why, is in the answer, and the rows are then
@@ -733,7 +706,7 @@ func TestDF251Choice(t *testing.T) {
 	root := df251Load(t, s, id, slices.Collect(maps.Values(m)), VectorLoad{}).Root
 	rd := must2(s.TypedOpen(id, 0))
 	defer rd.Close()
-	x := &df251IVF{metric: "l2", t: rd, cells: make([][]df251Near, 16)}
+	x := &df251IVF{metric: "l2sq", t: rd, cells: make([][]df251Near, 16)}
 	for range x.cells {
 		x.pivots = append(x.pivots, df251Vec(r, df251Dim))
 	}
@@ -741,7 +714,7 @@ func TestDF251Choice(t *testing.T) {
 		if row := m[k]; row.Emb != nil {
 			best := 0
 			for i := range x.pivots {
-				if df251Exact("l2", row.Emb, x.pivots[i]) < df251Exact("l2", row.Emb, x.pivots[best]) {
+				if df251Exact("l2sq", row.Emb, x.pivots[i]) < df251Exact("l2sq", row.Emb, x.pivots[best]) {
 					best = i
 				}
 			}
@@ -751,7 +724,9 @@ func TestDF251Choice(t *testing.T) {
 	vqIndexHook = func(a *vqAt, q *VectorQuery) ([]vqIndex, []string, error) { return []vqIndex{x}, nil, nil }
 	defer func() { vqIndexHook = nil }()
 	all := func(df251Row) bool { return true }
-	q := VectorQuery{Version: 1, From: df251At(root), Field: "emb", K: 10, Vectors: [][]float32{df251Vec(r, df251Dim), df251Vec(r, df251Dim)}}
+	q := VectorQuery{Version: 1, From: df251At(root), Field: "emb", K: 10}
+	to := [][]float32{df251Vec(r, df251Dim), df251Vec(r, df251Dim)}
+	q.Vectors = df251Asks(to...)
 	ask := func(f func(*VectorQuery)) *VectorAnswers {
 		t.Helper()
 		q := q
@@ -759,8 +734,8 @@ func TestDF251Choice(t *testing.T) {
 		a, err := s.VectorsQuery(t.Context(), &q)
 		mustOK(t, err)
 		if a.Stats.Mode == "exact" {
-			for i, v := range q.Vectors {
-				if got, want := df251Hits(a.Hits[i]), df251Want(m.nearest("l2", v, q.K, all)); !q.Explain && !slices.Equal(got, want) {
+			for i, v := range to {
+				if got, want := df251Hits(a.Hits[i]), df251Want(m.nearest("l2sq", v, q.K, all)); !q.Explain && !slices.Equal(got, want) {
 					t.Fatalf("%v, want %v", got, want)
 				}
 			}
@@ -770,14 +745,14 @@ func TestDF251Choice(t *testing.T) {
 	if a := ask(func(*VectorQuery) {}); a.Stats.Mode != "exact" || len(a.Stats.Why) != 1 || !strings.Contains(a.Stats.Why[0], "not measured") {
 		t.Fatalf("an index without a measurement: %+v", a.Stats)
 	}
-	var asks [][]float32
-	var truth [][]vqHit
+	var asks [][]byte
+	var truth [][]VectorCandidate
 	for range 60 {
 		v := df251Vec(r, df251Dim)
-		asks = append(asks, v)
-		var l []vqHit
-		for _, n := range m.nearest("l2", v, 12, all) {
-			l = append(l, vqHit{string(must2(rd.schema.Tuple([]TypedValue{TypedBytes(n.row.Tag), TypedInt(n.row.ID)}))), n.dist})
+		asks = append(asks, df251Bytes(v))
+		var l []VectorCandidate
+		for _, n := range m.nearest("l2sq", v, 12, all) {
+			l = append(l, VectorCandidate{string(must2(rd.schema.Tuple([]TypedValue{TypedBytes(n.row.Tag), TypedInt(n.row.ID)}))), n.dist})
 		}
 		truth = append(truth, l)
 	}
@@ -788,7 +763,7 @@ func TestDF251Choice(t *testing.T) {
 			hits, _, _, _ := x.search(t.Context(), v, 10, e.Effort, nil)
 			n := 0
 			for _, h := range hits {
-				n += b2i(h.dist <= truth[j][9].dist)
+				n += b2i(h.Distance <= truth[j][9].Distance)
 			}
 			sum += float64(n) / 10
 		}
@@ -833,7 +808,7 @@ func TestDF251Choice(t *testing.T) {
 		var k []any
 		mustOK(t, json.Unmarshal(h.Key, &k))
 		row := m[df251Row{Tag: k[0].(string), ID: int64(k[1].(float64))}.key()]
-		if row.N < 0 || row.N >= 7 || math.Abs(h.Distance-df251Exact("l2", q.Vectors[0], row.Emb)) > 1e-12 {
+		if row.N < 0 || row.N >= 7 || math.Abs(h.Distance-df251Exact("l2sq", to[0], row.Emb)) > 1e-12 {
 			t.Fatalf("%+v of %+v", h, row)
 		}
 	}
@@ -866,7 +841,10 @@ func TestDF251CLI(t *testing.T) {
 	npy := func(name string, rows ...[]float32) string {
 		b := arrayNpyHeader(arrayDType{kind: 'f', size: 4}, []int64{int64(len(rows)), 3})
 		for _, v := range rows {
-			b = append(b, df251Bytes(v, 3)...)
+			if v == nil {
+				v = []float32{float32(math.NaN()), float32(math.NaN()), float32(math.NaN())}
+			}
+			b = append(b, df251Bytes(v)...)
 		}
 		mustOK(t, os.WriteFile(at(name), b, 0o600))
 		return at(name)
@@ -877,7 +855,7 @@ func TestDF251CLI(t *testing.T) {
 	}
 	create := func() string {
 		var root RecordsRoot
-		out, _ := run(true, "typed", "create", file("s.json", `{"key":["id"],"fields":[{"name":"id","type":"int64"},{"name":"t","type":"text"},{"name":"emb","type":"`+df251Type(3)+`","optional":true}]}`))
+		out, _ := run(true, "typed", "create", file("s.json", `{"key":["id"],"fields":[{"name":"id","type":"int64"},{"name":"t","type":"text"},{"name":"emb","type":"vector(float32,3)","optional":true}]}`))
 		mustOK(t, json.Unmarshal([]byte(out), &root))
 		return root.ID
 	}
@@ -919,23 +897,15 @@ func TestDF251CLI(t *testing.T) {
 		t.Fatal(out)
 	}
 	run(false, "vectors", "query", id, "-field", "emb")
-	// Out and in again: the same map, and the same files.
-	run(true, "vectors", "export", id, at("o.jsonl"), at("o.npy"), "-field", "emb", "-dim", "3", "-gen", "2")
-	if got, want := must2(os.ReadFile(at("o.npy"))), must2(os.ReadFile(npy("w.npy", []float32{1, 0, 0}, []float32{0, 2, 0}, []float32{0, 0, 3}, nil))); !bytes.Equal(got, want) {
-		t.Fatalf("%q", got)
-	}
-	if got := string(must2(os.ReadFile(at("o.jsonl")))); got != `{"id":1,"t":"a"}`+"\n"+`{"id":2,"t":"b"}`+"\n"+`{"id":3,"t":"c"}`+"\n"+`{"id":4,"t":"d"}`+"\n" {
-		t.Fatal(got)
-	}
-	run(true, "vectors", "load", create(), at("o.jsonl"), "-vectors", at("o.npy"), "-field", "emb")
-	run(true, "vectors", "load", id, at("o.jsonl"), "-vectors", at("o.npy"), "-field", "emb", "-replace")
+	// Out by section 16zz10, and in again: the same map.
+	run(true, "typed", "export-vectors", id, "emb", at("o.npy"), "-rows", at("o.jsonl"), "-gen", "2")
+	again := create()
+	run(true, "vectors", "load", again, at("o.jsonl"), "-vectors", at("o.npy"), "-field", "emb", "-part", "1")
+	run(true, "vectors", "load", again, file("rest.csv", "id,t\n4,d\n"), "-op", "insert")
 	s := must2(OpenStore(at("S")))
 	defer s.Close()
-	want := must2(s.RecordsRootAt(id, 2)).Contents()
-	for _, c := range must2(s.Records()) {
-		if must2(s.RecordsRootAt(c, 0)).Contents() != want {
-			t.Fatalf("%s is not what was exported", c)
-		}
+	if must2(s.RecordsRootAt(again, 0)).Contents() != must2(s.RecordsRootAt(id, 2)).Contents() {
+		t.Fatal("what was exported came back otherwise")
 	}
 }
 
@@ -959,12 +929,12 @@ func TestDF251Owners(t *testing.T) {
 	var root struct{ ID string }
 	mustOK(t, json.Unmarshal(call(a, "POST typed/create", nil, []byte(df251Schema(df251Dim)), 200), &root))
 	on := url.Values{"id": {root.ID}}
-	load := []byte(fmt.Sprintf(`{"to":"","base":0,"commitment":"","op":"put","field":"emb","dim":%d,"source":"x","rows":0,"inserted":0,"updated":0,"unchanged":0}`, df251Dim))
+	load := []byte(`{"to":"","base":0,"commitment":"","op":"put","field":"emb","source":"x","rows":0,"inserted":0,"updated":0,"unchanged":0}`)
 	call(b, "POST vectors/load", on, load, 404)
 	var at VectorLoading
 	mustOK(t, json.Unmarshal(call(a, "POST vectors/load", on, load, 200), &at))
 	stage := url.Values{"id": {at.Stage}}
-	part := must2(df251Part(0, []df251Row{{Tag: "a", ID: 1, Emb: []float32{1, 2, 3, 4, 5}}, {Tag: "a", ID: 2, N: 3}}, df251Dim).encode())
+	part := must2(df251Part(0, []df251Row{{Tag: "a", ID: 1, Emb: []float32{1, 2, 3, 4, 5}}, {Tag: "a", ID: 2, N: 3}}, false).encode())
 	call(b, "POST vectors/part", stage, part, 404)
 	call(a, "POST vectors/part", stage, part[:len(part)-1], 400)
 	call(a, "POST vectors/part", stage, part, 200)
@@ -985,12 +955,6 @@ func TestDF251Owners(t *testing.T) {
 		t.Fatalf("%s", got)
 	}
 	call(a, "POST vectors/query", nil, []byte(`{"version":1,"k":1,"x":1}`), 400)
-	get := url.Values{"id": {root.ID}, "q": {fmt.Sprintf(`{"field":"emb","dim":%d,"limit":1}`, df251Dim)}}
-	call(b, "GET vectors/export", get, nil, 404)
-	p := must2(parseVectorPart(call(a, "GET vectors/export", get, nil, 200)))
-	if !slices.Equal(vqLittle(p.Vectors), []float32{1, 2, 3, 4, 5}) || p.Next == "" {
-		t.Fatalf("%+v", p)
-	}
 }
 
 // Loads, readers of the head and of a held generation, questions, and online maintenance at once: a reader sees a whole load or none of it.
@@ -1028,7 +992,7 @@ func TestDF251Beside(t *testing.T) {
 	}
 	last := int64(0)
 	loop(func() error { // one answer is of one wave, and waves only go on
-		a, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: RecordsAt{ID: id}, Field: "emb", K: rows + 1, Vectors: [][]float32{{0, 0, 0, 0, 0}}, Select: []string{"n"}})
+		a, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: RecordsAt{ID: id}, Field: "emb", K: rows + 1, Vectors: df251Asks(make([]float32, 5)), Select: []string{"n"}})
 		if err != nil {
 			return err
 		}
@@ -1065,9 +1029,9 @@ func TestDF251Beside(t *testing.T) {
 	})
 	for n := 1; n <= 25 && len(fail) == 0; n++ {
 		w := wave(n)
-		at := must2(s.VectorLoadBegin(VectorLoad{To: id, Op: "put", Field: "emb", Dim: df251Dim, Source: fmt.Sprint(n), Replace: n%2 == 0}))
+		at := must2(s.VectorLoadBegin(VectorLoad{To: id, Op: "put", Field: "emb", Source: fmt.Sprint(n), Replace: n%2 == 0}))
 		for i := 0; i < rows; i += 50 {
-			must2(s.VectorLoadPart(at.Stage, df251Part(int64(i), w[i:min(i+50, rows)], df251Dim)))
+			must2(s.VectorLoadPart(at.Stage, df251Part(int64(i), w[i:min(i+50, rows)], false)))
 		}
 		must2(s.VectorLoadCommit(t.Context(), at.Stage, rows, "", nil))
 		must2(s.RecordsRetain(id, 2))

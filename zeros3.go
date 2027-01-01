@@ -148464,7 +148464,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature // so do volume, file tree and record roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -184579,7 +184579,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature {
 			return x
 		}
 	}
@@ -201719,6 +201719,7 @@ type volState struct {
 	removed  map[string]bool      // keys removed since the live graph's last capture: a bundle import can bring back
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
+	vecs  vecCache // blocks of vectors (section 16zz10)
 
 	published uint64                   // counts generations of trees that got their names
 	captured  map[string][]string      // by a tree's generation: the generations its capture names, none if it is not one
@@ -282917,11 +282918,11 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
-	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
+	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "POST " + zeros3RecordsPrefix + "typed/nearest": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
 	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
 	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
-	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true, "GET " + zeros3RecordsPrefix + "vectors/export": true,
+	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true,
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
 
@@ -283007,7 +283008,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST query", "POST vectors/query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST query", "POST typed/nearest", "POST vectors/query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
@@ -329115,7 +329116,7 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 //	"ZS3RECRT" | u16 version | 6 zero bytes | UUID | u64 generation | i64 created (Unix ns) | u64 parent generation |
 //	its commitment | origin UUID | u64 origin generation | its commitment | u64 records | u64 key bytes | u64 value bytes |
 //	tree reference (digest, u32 bytes, u8 level) | version 2, a typed collection (section 16zz6): u32 schema number, schema digest, u64 rows |
-//	u16 note bytes | note | CRC32C of everything before it
+//	u16 note bytes | note | CRC32C of everything before it. Version 3 is version 2 of a collection with vectors (section 16zz10).
 //
 // Batch. A batch is a list of puts, deletes and checks, at most recBatchOps of them and recBatchBytes of keys and values,
 // each key once, and optionally the head it is for. Checks (absent, present, a value's SHA-256) are read at the head under
@@ -329315,7 +329316,8 @@ type RecordsRoot struct {
 	Note       string    `json:"note,omitempty"`
 	Schema     uint32    `json:"schema,omitempty"` // the number of its schema: a typed collection (section 16zz6, DF244); 0: opaque
 	SchemaHash [32]byte  `json:"-"`
-	Rows       int64     `json:"rows,omitempty"` // of a typed one; Records counts its schemas and large values too
+	Rows       int64     `json:"rows,omitempty"`    // of a typed one; Records counts its schemas and large values too
+	Vectors    bool      `json:"vectors,omitempty"` // a schema of it has, or had, a field of vectors (section 16zz10)
 
 	tree   volRef
 	raw    []byte
@@ -329355,6 +329357,39 @@ func (r *RecordsRoot) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v)
 }
 
+// UnmarshalJSON reads what MarshalJSON writes, the digests too, so that a command can show a root that a server sent it.
+func (r *RecordsRoot) UnmarshalJSON(b []byte) error {
+	type plain RecordsRoot
+	v := struct {
+		*plain
+		Commitment string `json:"commitment"`
+		Contents   string `json:"contents"`
+		Parent     string `json:"parent"`
+		Origin     string `json:"origin_commitment"`
+		SchemaHash string `json:"schema_hash"`
+		NodeBytes  uint32 `json:"top_node_bytes"`
+		Levels     int    `json:"levels"`
+	}{plain: (*plain)(r)}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return err
+	}
+	for _, x := range []struct {
+		text string
+		to   *[32]byte
+	}{{v.Commitment, &r.commit}, {v.Contents, &r.tree.sum}, {v.Parent, &r.Parent}, {v.Origin, &r.Origin}, {v.SchemaHash, &r.SchemaHash}} {
+		if x.text == "" {
+			continue
+		}
+		sum, err := decodeHexSHA256(x.text)
+		if err != nil {
+			return err
+		}
+		*x.to = sum
+	}
+	r.tree.n, r.tree.level = v.NodeBytes, uint8(max(v.Levels, 1)-1)
+	return nil
+}
+
 func (r *RecordsRoot) refs() []volRef {
 	if r.tree.n == 0 {
 		return nil
@@ -329366,7 +329401,7 @@ func (r *RecordsRoot) seal() {
 	le := binary.LittleEndian
 	b := make([]byte, 0, recRootFixed+recTypedFixed+len(r.Note))
 	b = append(b, recRootMagic...)
-	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0))), 0, 0, 0, 0, 0, 0)
+	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0)+b2i(r.Vectors))), 0, 0, 0, 0, 0, 0)
 	u := volUUIDBytes(r.ID)
 	b = append(b, u[:]...)
 	b = le.AppendUint64(b, r.Gen)
@@ -329403,8 +329438,8 @@ func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 		return bad("checksum")
 	}
 	version := le.Uint16(b[8:])
-	if version != recRootVersion && version != recRootVersion+1 || version != recRootVersion && len(b) < recRootFixed+recTypedFixed {
-		return bad(fmt.Sprintf("version %d (this build reads %d and %d)", version, recRootVersion, recRootVersion+1))
+	if version < recRootVersion || version > recRootVersion+2 || version != recRootVersion && len(b) < recRootFixed+recTypedFixed {
+		return bad(fmt.Sprintf("version %d (this build reads %d to %d)", version, recRootVersion, recRootVersion+2))
 	}
 	p := b[16 : len(b)-4]
 	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
@@ -329423,6 +329458,7 @@ func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 	copy(r.tree.sum[:], take(32))
 	r.tree.n, r.tree.level = le.Uint32(take(4)), take(1)[0]
 	if version != recRootVersion {
+		r.Vectors = version == recRootVersion+2
 		r.Schema = le.Uint32(take(4))
 		copy(r.SchemaHash[:], take(32))
 		r.Rows = int64(u64())
@@ -329509,6 +329545,11 @@ func (s *Store) recFeatures(r *RecordsRoot) error {
 			return err
 		}
 	}
+	if r.Vectors {
+		if err := s.ensureFeature(recVectorFeature); err != nil {
+			return err
+		}
+	}
 	return s.ensureFeature(recFeature)
 }
 
@@ -329590,7 +329631,7 @@ func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsR
 	}
 	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
 		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree,
-		Schema: src.Schema, SchemaHash: src.SchemaHash, Rows: src.Rows}
+		Schema: src.Schema, SchemaHash: src.SchemaHash, Rows: src.Rows, Vectors: src.Vectors}
 	return r, s.recPublish(r)
 }
 
@@ -330212,6 +330253,8 @@ type recTyped struct {
 	schema uint32
 	hash   [32]byte
 	rows   int64
+
+	vectors bool // it or a schema before it has vectors
 }
 
 // recApply makes the generation after the one rd reads, the head, by a batch that was checked. Held: the collection's lock.
@@ -330234,7 +330277,7 @@ func (s *Store) recApply(rd *RecordsReader, b *RecordBatch, typed *recTyped) (*R
 	r := head.succeed(b.Note)
 	r.tree, r.Records, r.KeyBytes, r.ValueBytes = from.tree, from.Records, from.KeyBytes, from.ValueBytes
 	if typed != nil {
-		r.Schema, r.SchemaHash, r.Rows = typed.schema, typed.hash, typed.rows
+		r.Schema, r.SchemaHash, r.Rows, r.Vectors = typed.schema, typed.hash, typed.rows, typed.vectors
 	}
 	if err := p.apply(s, k, r); err != nil {
 		return nil, err
@@ -331279,7 +331322,7 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 		if asNew {
 			n := &RecordsRoot{ID: id, Gen: uint64(i + 1), Created: r.Created, OriginID: r.ID, OriginGen: r.Gen, Origin: r.commit,
 				Records: r.Records, KeyBytes: r.KeyBytes, ValueBytes: r.ValueBytes, Note: r.Note, tree: r.tree,
-				Schema: r.Schema, SchemaHash: r.SchemaHash, Rows: r.Rows}
+				Schema: r.Schema, SchemaHash: r.SchemaHash, Rows: r.Rows, Vectors: r.Vectors}
 			if i > 0 {
 				n.ParentGen, n.Parent = uint64(i), renumber[uint64(i)]
 			}
@@ -331648,11 +331691,6 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 		writeRecordsError(w, err)
 		return
 	}
-	if b, ok := reply.(recRaw); ok {
-		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Write(b)
-		return
-	}
 	writeSyncJSON(w, http.StatusOK, reply)
 }
 
@@ -331949,7 +331987,7 @@ func recordsCaller(cmd, op string, q url.Values, body *[]byte, dir string, onlin
 	var only struct {
 		Plan bool `json:"plan"`
 	}
-	writes := method != "GET" && op != "POST query" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
+	writes := method != "GET" && op != "POST query" && op != "POST typed/nearest" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
 	lock, err := acquireStoreLock(dir, writes)
 	if err != nil {
 		return nil, nil, done, err
@@ -332329,6 +332367,7 @@ func (l *coreLender) budget() HostBudget {
 //	00 | u32 n, big-endian                  schema number n, for every n from 1 to the root's
 //	10 | tuple                              a row; the tuple is its primary key
 //	20 | u32 field ID, big-endian | tuple   the bytes of a large field of that row
+//	30 | u32 field ID, big-endian | tuple   a block of vectors, those of this row and of rows before it (section 16zz10)
 //
 // Tuple. The key fields in key order, coded so that bytes order as values do, each value ending itself:
 //
@@ -332410,19 +332449,27 @@ const (
 	TypedBinary
 	TypedTimestamp
 	TypedDecimal
+	TypedVector // Dim numbers of type Elem (section 16zz10)
+	TypedSparse // at most Dim of them, those that are not zero
 )
 
-var typedKinds = [...]string{"", "int32", "int64", "uint32", "uint64", "bool", "float32", "float64", "text", "binary", "timestamp", "decimal"}
+var typedKinds = [...]string{"", "int32", "int64", "uint32", "uint64", "bool", "float32", "float64", "text", "binary", "timestamp", "decimal", "vector", "sparse"}
 
-// TypedType is a field's type; a decimal has at most Precision digits, Scale of them after the point.
+// TypedType is a field's type; a decimal has at most Precision digits, Scale of them after the point; a vector has Dim elements of type
+// Elem, float32 or float64.
 type TypedType struct {
 	Kind             TypedKind
 	Precision, Scale uint8
+	Elem             TypedKind
+	Dim              uint32
 }
 
 func (t TypedType) String() string {
 	if t.Kind == TypedDecimal {
 		return fmt.Sprintf("decimal(%d,%d)", t.Precision, t.Scale)
+	}
+	if t.vector() && int(t.Elem) < len(typedKinds) {
+		return fmt.Sprintf("%s(%s,%d)", typedKinds[t.Kind], typedKinds[t.Elem], t.Dim)
 	}
 	if int(t.Kind) < len(typedKinds) {
 		return typedKinds[t.Kind]
@@ -332434,7 +332481,7 @@ func (t TypedType) MarshalText() ([]byte, error) { return []byte(t.String()), ni
 
 func (t *TypedType) UnmarshalText(b []byte) error {
 	s := string(b)
-	if k := slices.Index(typedKinds[1:], s); k >= 0 && s != "decimal" {
+	if k := slices.Index(typedKinds[1:], s); k >= 0 && k+1 < int(TypedDecimal) {
 		*t = TypedType{Kind: TypedKind(k + 1)}
 		return nil
 	}
@@ -332442,15 +332489,29 @@ func (t *TypedType) UnmarshalText(b []byte) error {
 		p, q, _ := strings.Cut(strings.TrimSuffix(in, ")"), ",")
 		a, err := strconv.ParseUint(p, 10, 8)
 		c, err2 := strconv.ParseUint(strings.TrimSpace(q), 10, 8)
-		if x := (TypedType{TypedDecimal, uint8(a), uint8(c)}); err == nil && err2 == nil && x.valid() {
+		if x := (TypedType{Kind: TypedDecimal, Precision: uint8(a), Scale: uint8(c)}); err == nil && err2 == nil && x.valid() {
 			*t = x
 			return nil
 		}
 	}
-	return fmt.Errorf("%w: type %q (int32, int64, uint32, uint64, bool, float32, float64, text, binary, timestamp, decimal(precision 1-38, scale))", errRecords, s)
+	if x, ok := vecTypeOf(s); ok {
+		*t = x
+		return nil
+	}
+	return fmt.Errorf("%w: type %q (int32, int64, uint32, uint64, bool, float32, float64, text, binary, timestamp, decimal(precision 1-38, scale), vector(float32 or float64, dimension), sparse(the same))", errRecords, s)
 }
 
 func (t TypedType) valid() bool {
+	if t.vector() {
+		most := uint32(vecDimMax)
+		if t.Kind == TypedSparse {
+			most = vecSparseDimMax
+		}
+		return t.Precision|t.Scale == 0 && (t.Elem == TypedFloat32 || t.Elem == TypedFloat64) && t.Dim >= 1 && t.Dim <= most
+	}
+	if t.Elem != 0 || t.Dim != 0 {
+		return false
+	}
 	if t.Kind == TypedDecimal {
 		return t.Precision >= 1 && t.Precision <= 38 && t.Scale <= t.Precision
 	}
@@ -332458,6 +332519,8 @@ func (t TypedType) valid() bool {
 }
 
 func (t TypedType) bytes() bool { return t.Kind == TypedText || t.Kind == TypedBinary }
+
+func (t TypedType) vector() bool { return t.Kind == TypedVector || t.Kind == TypedSparse }
 
 // typedI128 is a two's complement integer of 128 bits.
 type typedI128 struct {
@@ -332574,6 +332637,8 @@ func (t TypedType) holds(v *TypedValue) error {
 	case TypedDecimal:
 		hi, lo := n.abs()
 		ok = typedI128{int64(hi), lo}.cmp(typedPow10[t.Precision]) < 0 && hi>>63 == 0
+	case TypedVector, TypedSparse:
+		return t.vecHolds(v.B)
 	}
 	if !ok {
 		return fmt.Errorf("%w: a value is out of the range of %s", errRecords, t)
@@ -332588,7 +332653,7 @@ func (t TypedType) equal(a, b *TypedValue) bool {
 		return sa == sb
 	}
 	switch {
-	case t.bytes():
+	case t.bytes() || t.vector():
 		if a.Size != b.Size {
 			return false
 		}
@@ -332655,6 +332720,9 @@ func (t TypedType) parse(raw json.RawMessage) (v TypedValue, err error) {
 	s := string(bytes.TrimSpace(raw))
 	if s == "null" {
 		return TypedValue{State: TypedNull}, nil
+	}
+	if t.vector() {
+		return t.vecParse(raw)
 	}
 	quoted := strings.HasPrefix(s, `"`)
 	if quoted {
@@ -332829,6 +332897,8 @@ func (t TypedType) appendJSON(b []byte, v *TypedValue) []byte {
 		return append(time.UnixMicro(v.Int()).UTC().AppendFormat(append(b, '"'), "2006-01-02T15:04:05.999999Z"), '"')
 	case TypedDecimal:
 		return append(append(append(b, '"'), typedDecimalText(v.Num, int(t.Scale))...), '"')
+	case TypedVector, TypedSparse:
+		return t.vecAppendJSON(b, v.B)
 	}
 	return b
 }
@@ -333046,6 +333116,12 @@ func (t TypedType) appendValue(b []byte, v *TypedValue) []byte {
 			return append(binary.AppendUvarint(b, uint64(v.Size)<<1|1), sum[:]...)
 		}
 		return append(binary.AppendUvarint(b, uint64(len(v.B))<<1), v.B...)
+	case TypedVector, TypedSparse: // the block that holds it is found by the row's key
+		if t.Kind == TypedSparse {
+			b = binary.AppendUvarint(b, uint64(v.Size)/uint64(4+t.elemSize()))
+		}
+		sum := v.digest()
+		return append(b, sum[:]...)
 	}
 	return typedAppendUvarint(b, typedZigzag(v.Num))
 }
@@ -333174,6 +333250,17 @@ func (r *typedBuf) value(t TypedType, v *TypedValue, skip bool) {
 		}
 		r.bad = r.bad || v.Size <= int64(typedLargeMin)
 		return
+	case TypedVector, TypedSparse:
+		v.Size = int64(t.Dim) * int64(t.elemSize())
+		if t.Kind == TypedSparse {
+			n := r.uvarint()
+			r.bad = r.bad || n > uint64(min(vecSparseMax, t.Dim))
+			v.Size = int64(n) * int64(4+t.elemSize())
+		}
+		if b := r.take(32); b != nil {
+			v.State, v.SHA256 = TypedUnread, (*[32]byte)(b)
+		}
+		return
 	}
 	v.Num = typedUnzigzag(r.wide())
 	if !skip {
@@ -333230,7 +333317,7 @@ func (f *TypedField) stateBits() int { return b2i(f.Nullable) + b2i(f.Optional) 
 // seal checks a schema by itself and fixes its bytes:
 //
 //	"ZTS1" | uvarint number | uvarint next ID | uvarint fields | per field: uvarint ID | u8 type | a decimal: u8 precision, u8 scale |
-//	u8 flags (1 nullable, 2 optional, 4 a default, 8 an initial value, 16, 32 that is null) | uvarint since |
+//	a vector: u8 element type, uvarint dimension | u8 flags (1 nullable, 2 optional, 4 a default, 8 an initial value, 16, 32 that is null) | uvarint since |
 //	uvarint name bytes | name | default | initial value, both as in a row | uvarint key fields | their IDs
 func (x *TypedSchema) seal() error {
 	bad := func(format string, a ...any) error {
@@ -333268,6 +333355,9 @@ func (x *TypedSchema) seal() error {
 		if inKey && (f.Nullable || f.Optional || f.Default != nil || f.Initial != nil || f.Since != 1) {
 			return bad("field %q is in the key: it always has a value", f.Name)
 		}
+		if f.Type.vector() && (inKey || f.Default != nil && f.Default.State != TypedNull || f.Initial != nil && f.Initial.State != TypedNull) {
+			return bad("field %q: a vector is not in the key and has no default: it may be null or optional", f.Name)
+		}
 		if f.Since > 1 && f.Initial == nil && !f.Optional {
 			return bad("field %q is younger than rows that may lack it: it is optional or has an initial value", f.Name)
 		}
@@ -333293,6 +333383,9 @@ func (x *TypedSchema) seal() error {
 		b = append(binary.AppendUvarint(b, uint64(f.ID)), byte(f.Type.Kind))
 		if f.Type.Kind == TypedDecimal {
 			b = append(b, f.Type.Precision, f.Type.Scale)
+		}
+		if f.Type.vector() {
+			b = binary.AppendUvarint(append(b, byte(f.Type.Elem)), uint64(f.Type.Dim))
 		}
 		b = binary.AppendUvarint(append(b, flags), uint64(f.Since))
 		b = append(binary.AppendUvarint(b, uint64(len(f.Name))), f.Name...)
@@ -333350,6 +333443,9 @@ func parseTypedSchema(b []byte) (*TypedSchema, error) {
 		f.Type.Kind = TypedKind(one())
 		if f.Type.Kind == TypedDecimal {
 			f.Type.Precision, f.Type.Scale = one(), one()
+		}
+		if f.Type.vector() {
+			f.Type.Elem, f.Type.Dim = TypedKind(one()), num(math.MaxUint32)
 		}
 		flags := one()
 		if !f.Type.valid() || flags > 63 {
@@ -333663,8 +333759,9 @@ func typedSchemaKey(n uint32) string {
 
 // typedLarge is a field of a row whose bytes are a record of their own.
 type typedLarge struct {
-	id uint32
-	v  *TypedValue
+	id  uint32
+	v   *TypedValue
+	typ TypedType // of a vector: the bytes are in a block of theirs (section 16zz10)
 }
 
 func uvarintLen(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
@@ -333674,7 +333771,7 @@ func uvarintLen(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
 func (x *TypedSchema) encodeRow(vals []TypedValue, load func(id uint32, v *TypedValue) error) (row []byte, large []typedLarge, err error) {
 	states := make([]byte, (x.bits+7)/8)
 	size, at := uvarintLen(uint64(x.Number))+len(states), 0
-	scratch := make([]byte, 0, 32)
+	scratch := make([]byte, 0, 48)
 	var lens []int // of text and binary values, at most typedRowInline of which matter
 	for j, i := range x.vals {
 		f, v := &x.Fields[i], &vals[j]
@@ -333695,6 +333792,10 @@ func (x *TypedSchema) encodeRow(vals []TypedValue, load func(id uint32, v *Typed
 			size += uvarintLen(uint64(v.Size)<<1) + int(v.Size)
 			lens = append(lens, j)
 		} else {
+			if f.Type.vector() && v.SHA256 == nil {
+				sum := sha256.Sum256(v.B)
+				v.SHA256 = &sum
+			}
 			size += len(f.Type.appendValue(scratch[:0], v))
 		}
 	}
@@ -333726,12 +333827,14 @@ func (x *TypedSchema) encodeRow(vals []TypedValue, load func(id uint32, v *Typed
 				sum := sha256.Sum256(v.B)
 				v.SHA256 = &sum
 			}
-			large = append(large, typedLarge{f.ID, v})
+			large = append(large, typedLarge{id: f.ID, v: v})
 			u := TypedValue{State: TypedUnread, Size: v.Size, SHA256: v.SHA256}
 			row = f.Type.appendValue(row, &u)
 			continue
 		}
-		if v.State == TypedUnread {
+		if f.Type.vector() {
+			large = append(large, typedLarge{f.ID, v, f.Type})
+		} else if v.State == TypedUnread {
 			if err := load(f.ID, v); err != nil {
 				return nil, nil, err
 			}
@@ -333973,10 +334076,13 @@ type typedSel struct {
 	keys  []int // want's places of key fields
 	keyOf []int // and which key field each is
 	plans map[uint32]*typedPlan
-	sizes bool             // large values are left out
-	seek  map[int]*recSeek // ascending reads: a cursor per large field
-	tuple []TypedValue     // scratch
-	sch   uint32           // the last row's schema and its plan
+	sizes bool              // large values are left out
+	seek  map[int]*recSeek  // ascending reads: a cursor per large field
+	vecs  map[uint32]*vecAt // per vector field: the block last read
+	left  []bool            // by place in want: vectors that are left out, as with sizes
+	b64   bool              // rowJSON gives vectors as the base64 of their bytes
+	tuple []TypedValue      // scratch
+	sch   uint32            // the last row's schema and its plan
 	last  *typedPlan
 	large int // large values read, and their bytes
 	bytes int64
@@ -334071,6 +334177,15 @@ func (c *typedSel) decode(tuple string, b []byte, r *TypedRow) (err error) {
 	}
 	for k, i := range c.want {
 		if r.Values[k].State == TypedUnread {
+			if f := &t.schema.Fields[i]; f.Type.vector() {
+				if k < len(c.left) && c.left[k] {
+					continue
+				}
+				if err := c.vector(f, r.tuple, &r.Values[k]); err != nil {
+					return err
+				}
+				continue
+			}
 			if err := c.fetch(t.schema.Fields[i].ID, r.tuple, &r.Values[k]); err != nil {
 				return err
 			}
@@ -334702,7 +334817,7 @@ func (s *Store) typedCreateAs(id string, x *TypedSchema, note string) (*RecordsR
 	if len(note) > recMaxNote {
 		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
 	}
-	res, err := s.recApply(rd, b, &recTyped{1, first.hash, 0})
+	res, err := s.recApply(rd, b, &recTyped{1, first.hash, 0, first.vectors()})
 	if err != nil {
 		return nil, err
 	}
@@ -334752,7 +334867,21 @@ func (b *TypedBatch) check() error {
 // generation, and what the next root says of the schema. Nothing is written. The caller holds the head: the collection's lock, or a
 // transaction that publishes only on this generation.
 func (t *TypedReader) stage(b *TypedBatch) (*RecordBatch, *recTyped, *TypedBatchResult, error) {
-	none := func(err error) (*RecordBatch, *recTyped, *TypedBatchResult, error) { return nil, nil, nil, err }
+	rb, mark, res, vecs, err := t.stageRows(b)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	ops, err := t.vecOps(vecs)
+	rb.Ops = append(rb.Ops, ops...)
+	return rb, mark, res, err
+}
+
+// stageRows is stage without the blocks of vectors: what changes of these.
+func (t *TypedReader) stageRows(b *TypedBatch) (*RecordBatch, *recTyped, *TypedBatchResult, vecChanges, error) {
+	none := func(err error) (*RecordBatch, *recTyped, *TypedBatchResult, vecChanges, error) {
+		return nil, nil, nil, nil, err
+	}
+	vecs := vecChanges{}
 	head, x := t.rd.root, t.schema
 	if b.Expect != 0 && b.Expect != head.Gen {
 		return none(fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, head.Gen, b.Expect))
@@ -334927,17 +335056,26 @@ func (t *TypedReader) stage(b *TypedBatch) (*RecordBatch, *recTyped, *TypedBatch
 			rb.Ops = append(rb.Ops, RecordOp{Op: "put", Key: typedPartRow + e.tuple, Value: enc})
 		}
 		for _, l := range large {
-			if i := slices.IndexFunc(refs, func(r typedLarge) bool { return r.id == l.id }); i >= 0 && *refs[i].v.SHA256 == *l.v.SHA256 {
+			if i := slices.IndexFunc(refs, func(r typedLarge) bool { return r.id == l.id }); i >= 0 && *refs[i].v.SHA256 == *l.v.SHA256 && refs[i].v.Size == l.v.Size {
 				continue // where it is
 			}
 			if l.v.State == TypedUnread {
 				return none(fmt.Errorf("%w: a large value without its bytes", errRecordsNode))
 			}
 			total += int64(len(l.v.B))
+			if l.typ.vector() {
+				vecs.add(l.id, l.typ, vecEdit{e.tuple, l.v.B, false})
+				continue
+			}
 			rb.Ops = append(rb.Ops, RecordOp{Op: "put", Key: typedLargeKey(l.id, e.tuple), Value: l.v.B})
 		}
 		for _, r := range refs {
-			if !slices.ContainsFunc(large, func(l typedLarge) bool { return l.id == r.id }) {
+			if slices.ContainsFunc(large, func(l typedLarge) bool { return l.id == r.id }) {
+				continue
+			}
+			if r.typ.vector() {
+				vecs.add(r.id, r.typ, vecEdit{tuple: e.tuple, gone: true})
+			} else {
 				rb.Ops = append(rb.Ops, RecordOp{Op: "delete", Key: typedLargeKey(r.id, e.tuple)})
 			}
 		}
@@ -334945,7 +335083,7 @@ func (t *TypedReader) stage(b *TypedBatch) (*RecordBatch, *recTyped, *TypedBatch
 			return none(fmt.Errorf("%w: a batch has at most %d bytes of rows", errRecords, recBatchBytes))
 		}
 	}
-	return rb, &recTyped{x.Number, x.hash, rows}, res, nil
+	return rb, &recTyped{x.Number, x.hash, rows, head.Vectors || x.vectors()}, res, vecs, nil
 }
 
 // larges lists the large values that a row's bytes name, by the schema that wrote it.
@@ -334956,7 +335094,12 @@ func (t *TypedReader) larges(raw []byte) (out []typedLarge, err error) {
 	}
 	for j := range vals {
 		if vals[j].State == TypedUnread {
-			out = append(out, typedLarge{w.Fields[w.vals[j]].ID, &vals[j]})
+			f := &w.Fields[w.vals[j]]
+			l := typedLarge{id: f.ID, v: &vals[j]}
+			if f.Type.vector() {
+				l.typ = f.Type
+			}
+			out = append(out, l)
 		}
 	}
 	return out, nil
@@ -334983,6 +335126,7 @@ type TypedCheckResult struct {
 	RowBytes   int64        `json:"row_bytes"`
 	Large      int64        `json:"large_values"`
 	LargeBytes int64        `json:"large_bytes"`
+	Vectors    int64        `json:"vectors,omitempty"` // whose bytes were read (section 16zz10)
 }
 
 // TypedCheck reads a whole generation and checks every schema, row and large value.
@@ -335007,6 +335151,7 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 		return nil, err
 	}
 	st := &TypedCheckResult{Root: r, Schemas: int(r.Schema), Rows: 0}
+	vecs := &vecCheck{t: t, types: map[uint32]TypedType{}}
 	var last *TypedSchema
 	for n := uint32(1); n <= r.Schema; n++ {
 		x, err := t.schemaAt(n)
@@ -335017,6 +335162,10 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 			return bad("%v", err)
 		}
 		last = x
+		vecs.schema(x)
+	}
+	if r.Vectors != (len(vecs.types) > 0) {
+		return bad("its root does not say rightly whether a schema has vectors")
 	}
 	var refs int64
 	bytesOf := func(raw []byte) ([]byte, error) {
@@ -335054,6 +335203,13 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 			return fmt.Errorf("row %x is not canonical (%v)", tuple, err)
 		}
 		for _, l := range large {
+			if l.typ.vector() {
+				if err := vecs.row(l, tuple); err != nil {
+					return err
+				}
+				continue
+			}
+			refs++
 			raw, ok, err := t.rd.view.get(typedLargeKey(l.id, tuple))
 			if err != nil {
 				return err
@@ -335072,7 +335228,6 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 			}
 			st.LargeBytes += int64(len(lb))
 		}
-		refs += int64(len(large))
 		st.RowBytes += int64(len(tuple) + len(b))
 		return nil
 	}
@@ -335092,12 +335247,19 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 				st.Rows++
 			case typedPartLarge:
 				found++
+			case typedPartVector:
+				if err := vecs.block(k, it.val); err != nil {
+					return bad("%v", err)
+				}
 			default:
 				return bad("record %x is no part of a typed collection", k)
 			}
 		}
 		if err := it.err(); err != nil {
 			return nil, err
+		}
+		if err := vecs.end(); err != nil {
+			return bad("%v", err)
 		}
 		if schemas != r.Schema || found != refs {
 			return bad("%d schemas, %d large values; its root says %d, its rows %d", schemas, found, r.Schema, refs)
@@ -335149,6 +335311,12 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 					return err
 				}
 				for _, l := range old { // what the old row named and the new one does not must be gone
+					if l.typ.vector() {
+						if err := vecs.gone(l, k[1:], y); err != nil {
+							return err
+						}
+						continue
+					}
 					still, err := names(t, y, l.id)
 					if err != nil {
 						return err
@@ -335174,6 +335342,8 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 					return err
 				}
 				return row(k[5:], raw)
+			case typedPartVector:
+				return vecs.changed(k, x, y)
 			}
 			return fmt.Errorf("record %x is no part of a typed collection", k)
 		})
@@ -335184,7 +335354,7 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 	if st.Rows != r.Rows {
 		return bad("%d rows, its root says %d", st.Rows, r.Rows)
 	}
-	st.Large = refs
+	st.Large, st.Vectors = refs, vecs.read
 	return st, nil
 }
 
@@ -335222,7 +335392,8 @@ type typedQuery struct {
 	Reverse  bool              `json:"reverse,omitempty"`
 	Limit    int               `json:"limit,omitempty"`
 	MaxBytes int64             `json:"max_bytes,omitempty"`
-	Sizes    bool              `json:"sizes,omitempty"` // large values by size and digest
+	Sizes    bool              `json:"sizes,omitempty"`  // large values by size and digest
+	Base64   bool              `json:"base64,omitempty"` // vectors as the base64 of their bytes, not as arrays
 	After    string            `json:"after,omitempty"`
 }
 
@@ -335260,7 +335431,11 @@ func (c *typedSel) rowJSON(b []byte, r *TypedRow) []byte {
 		}
 		f := &c.t.schema.Fields[i]
 		name, _ := json.Marshal(f.Name)
-		b = f.Type.appendJSON(append(append(b, name...), ':'), &r.Values[k])
+		if b = append(append(b, name...), ':'); c.b64 && f.Type.vector() && r.Values[k].State == TypedPresent {
+			b = append(base64.StdEncoding.AppendEncode(append(b, '"'), r.Values[k].B), '"')
+			continue
+		}
+		b = f.Type.appendJSON(b, &r.Values[k])
 	}
 	return append(b, '}')
 }
@@ -335309,6 +335484,9 @@ func (s *Store) typedOp(ctx context.Context, op, rawQuery string, body []byte) (
 			return nil, err
 		}
 		return s.TypedCommit(q.q.Get("id"), &b)
+	}
+	if op == "POST typed/nearest" {
+		return s.vectorReply(ctx, rawQuery, body)
 	}
 	v, id, gen := recordsQuery(rawQuery, map[string][]string{"GET typed/schema": {"number"}, "GET typed/diff": {"to_id", "to", "q"}, "GET typed/check": nil}[op]...)
 	if op == "GET typed/get" || op == "GET typed/scan" {
@@ -335393,6 +335571,7 @@ func (s *Store) typedOp(ctx context.Context, op, rawQuery string, body []byte) (
 	if err != nil {
 		return nil, err
 	}
+	sel.b64 = q.Base64
 	switch op {
 	case "GET typed/schema":
 		x := t.schema
@@ -335489,7 +335668,14 @@ const typedUsage = `usage: zeros3 typed COMMAND [-store DIR | -endpoint URL] ...
   field ID KEY FIELD [-gen N] [-offset N] [-length N]   the bytes of a text or binary field
   diff ID -gen N [-to N] [-to-id ID2] [-fields A,B] [-sizes]   rows that two generations hold differently, as JSON lines
   check ID [-gen N]                 read and check every row of a generation
-Types: int32 int64 uint32 uint64 bool float32 float64 text binary timestamp decimal(P,S). Fields: "nullable", "optional" (a row may lack it),
+  nearest ID FIELD (-query VECTOR | -queries FILE [-limit N]) [-metric l2sq|ip|cosine] [-k N] [-within D] [-where EXPR] [-fields A,B] [-gen N]
+                                    the exact nearest rows by a field of vectors, a JSON line per query; l2sq is the squared distance, ip the
+                                    negative inner product; EXPR is an expression of records query, or @FILE
+  import-vectors ID FIELD FILE [-rows FILE2] [-first N] [-update] [-round] [-batch N]   vectors of .npy, .fvecs, .bvecs or (sparse) a CSR .npz;
+                                    FILE2 has a JSON line per vector: the row's key and other fields; else the key is N, N+1, ..
+  export-vectors ID FIELD FILE [-rows FILE2] [-gen N]   .npy or .fvecs, or of a sparse field .npz, and the rows' other fields
+Types: int32 int64 uint32 uint64 bool float32 float64 text binary timestamp decimal(P,S) vector(E,D) sparse(E,D), E being float32 or float64:
+a vector of D numbers is [1,0.5], a sparse one {"17":0.5}, or the base64 of its bytes. Fields: "nullable", "optional" (a row may lack it),
 "default". Collections are listed, forked, retained, exported, imported and dropped by zeros3 records.`
 
 func runTyped(args []string) {
@@ -335507,7 +335693,7 @@ func runTyped(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	n, known := map[string]int{"create": 1, "schema": 1, "evolve": 2, "load": 2, "batch": 2, "get": 2, "scan": 1, "field": 3, "diff": 1, "check": 1}[cmd]
+	n, known := map[string]int{"create": 1, "schema": 1, "evolve": 2, "load": 2, "batch": 2, "get": 2, "scan": 1, "field": 3, "diff": 1, "check": 1, "nearest": 2, "import-vectors": 3, "export-vectors": 3}[cmd]
 	if !known {
 		usage()
 	}
@@ -335524,6 +335710,8 @@ func runTyped(args []string) {
 	limit, batch := f.Int("limit", 0, "scan: at most so many rows (0: all)"), f.Int("batch", 50000, "load: rows of one generation")
 	offset, length := f.Int64("offset", 0, "field: first byte"), f.Int64("length", 0, "field: bytes (0: to the end)")
 	null, utc := f.String("null", "", "load, CSV: a cell of this text outside quotes is null, or missing where the field may not be null"), f.Bool("utc", false, "load, CSV: timestamps without a zone are UTC")
+	var vf vecFlags
+	vf.add(f)
 	arg := recordsArgs(f, args[1:])
 	if len(arg) != n || *batch < 1 || *batch > typedBatchOps {
 		usage()
@@ -335548,7 +335736,7 @@ func runTyped(args []string) {
 		}
 		return json.RawMessage(s)
 	}
-	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "create" || cmd == "evolve" || cmd == "load" || cmd == "batch", cmd == "create", fail)
+	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "create" || cmd == "evolve" || cmd == "load" || cmd == "batch" || cmd == "import-vectors", cmd == "create", fail)
 	json1 := func(op string, body []byte) json.RawMessage {
 		data, err := call(op, q, body)
 		if err != nil {
@@ -335667,6 +335855,25 @@ func runTyped(args []string) {
 				break
 			}
 		}
+	case "nearest", "import-vectors", "export-vectors":
+		done := func(err error) {
+			if err != nil {
+				closeStore()
+				fail(err)
+			}
+		}
+		switch cmd {
+		case "nearest":
+			done(vf.nearest(call, arg, *gen, ask.Fields, *limit, out))
+		case "import-vectors":
+			data, err := vf.load(call, arg, *batch, *note)
+			done(err)
+			show(data)
+		default:
+			data, err := vf.store(call, arg, *gen)
+			done(err)
+			show(data)
+		}
 	case "field":
 		ask.Key, ask.Field = raw(arg[1]), arg[2]
 		setQ()
@@ -335723,9 +335930,6 @@ func recordsTarget(cmd, dir string, online func() (syncClientConfig, bool), writ
 			v, err := s.recordsOp(context.Background(), op, q.Encode(), body)
 			if err != nil {
 				return nil, err
-			}
-			if b, ok := v.(recRaw); ok {
-				return json.RawMessage(b), nil
 			}
 			return json.Marshal(v)
 		}, func() error {
@@ -339376,7 +339580,7 @@ func (p *recMergePlan) store(s *Store, k *volSink) (*RecordsRoot, error) {
 	}
 	r.Records, r.KeyBytes, r.ValueBytes, r.Rows = p.own.Records, p.own.KeyBytes, p.own.ValueBytes, p.own.Rows
 	if p.typed != nil {
-		r.Schema, r.SchemaHash = p.typed.schema.Number, p.typed.schema.hash
+		r.Schema, r.SchemaHash, r.Vectors = p.typed.schema.Number, p.typed.schema.hash, p.own.Vectors || p.other.Vectors
 	}
 	view := ftView{s: s, kind: recMap, tree: p.own.tree}
 	var err error
@@ -339740,6 +339944,7 @@ func (m *typedMerge) split(side int, l []recDelta) []recDelta {
 			out = append(out, d)
 		case typedPartLarge:
 			m.large[side][d.key[5:]] = append(m.large[side][d.key[5:]], d)
+		case typedPartVector: // blocks are made anew from the rows that are taken (finish)
 		default:
 			if side == 1 {
 				m.parts = append(m.parts, ftRow{key: d.key, val: d.to})
@@ -339807,6 +340012,10 @@ func (m *typedMerge) finish(rows []ftRow, q *RecordsMergeRequest) ([]ftRow, erro
 	}
 	m.fresh = map[int][]byte{}
 	values := map[string][]byte{}
+	vecs, err := m.vectors(rows)
+	if err != nil {
+		return nil, err
+	}
 	if len(m.ops) > 0 {
 		b := &TypedBatch{}
 		for _, at := range m.ops {
@@ -339843,16 +340052,27 @@ func (m *typedMerge) finish(rows []ftRow, q *RecordsMergeRequest) ([]ftRow, erro
 			}
 			mine = &TypedReader{rd: mine.rd, schema: m.schema, schemas: m.read[2].schemas}
 		}
-		rb, _, _, err := mine.stage(b)
+		rb, _, _, more, err := mine.stageRows(b)
 		if err != nil {
 			return nil, err
 		}
+		vecs.join(more)
 		for _, o := range rb.Ops {
 			if o.Op == "put" {
 				values[o.Key] = o.Value
 			}
 			out = append(out, ftRow{key: o.Key})
 		}
+	}
+	blocks, err := m.read[1].vecOps(vecs)
+	if err != nil {
+		return nil, err
+	}
+	for _, o := range blocks {
+		if o.Op == "put" {
+			values[o.Key] = o.Value
+		}
+		out = append(out, ftRow{key: o.Key})
 	}
 	slices.SortFunc(out, func(a, b ftRow) int { return strings.Compare(a.key, b.key) })
 	for i := range out {
@@ -339924,9 +340144,10 @@ func tqErr(format string, a ...any) error {
 
 // Classes: how values of a type are kept and compared.
 const (
-	tqClassInt   = iota // int*, uint*, decimal, timestamp, bool
-	tqClassFloat        // float32, float64
-	tqClassBytes        // text, binary
+	tqClassInt    = iota // int*, uint*, decimal, timestamp, bool
+	tqClassFloat         // float32, float64
+	tqClassBytes         // text, binary
+	tqClassVector        // kept as bytes; neither compared nor ordered (section 16zz10)
 )
 
 // tqField is a field of a source.
@@ -339942,6 +340163,8 @@ func (f *tqField) seal() {
 	switch {
 	case f.Type.bytes():
 		f.class = tqClassBytes
+	case f.Type.vector():
+		f.class = tqClassVector
 	case f.Type.Kind == TypedFloat32 || f.Type.Kind == TypedFloat64:
 		f.class = tqClassFloat
 	default:
@@ -340301,7 +340524,9 @@ func (c *tqCompiler) expr(e *QueryExpr, depth int) (*tqNode, error) {
 	}
 	use(n.field)
 	f := &c.fields[n.field]
-	n.op, n.class = e.Op, f.class
+	if n.op, n.class = e.Op, f.class; f.class == tqClassVector && e.Op != "is" {
+		return nil, tqErr("field %q is %s: an expression says only whether it is there (is)", f.Name, f.Type)
+	}
 	given := 0
 	for _, x := range []bool{e.Value != nil, e.Values != nil, e.Other != "", e.State != ""} {
 		if x {
@@ -340864,6 +341089,8 @@ func tqPlanOf(src tqSource, at RecordsAt, q *RecordsQuery, indexes []*tqIndex) (
 			return nil, tqErr("unknown aggregate %q", a.Op)
 		case a.Op != "count" && a.Field == "":
 			return nil, tqErr("%s needs a field", a.Op)
+		case a.Op != "count" && p.fields[x.field].class == tqClassVector:
+			return nil, tqErr("field %q is %s: it can only be counted", a.Field, p.fields[x.field].Type)
 		case a.Op == "sum" && (p.fields[x.field].class == tqClassBytes || p.fields[x.field].Type.Kind == TypedTimestamp || p.fields[x.field].Type.Kind == TypedBool):
 			return nil, tqErr("field %q is %s: no sum", a.Field, p.fields[x.field].Type)
 		}
@@ -340910,6 +341137,9 @@ func tqPlanOf(src tqSource, at RecordsAt, q *RecordsQuery, indexes []*tqIndex) (
 		}
 		if slices.Contains(p.order, i) {
 			return nil, tqErr("field %q is in the order twice", o.Field)
+		}
+		if p.fields[i].class == tqClassVector {
+			return nil, tqErr("field %q is %s: nothing is ordered by it", o.Field, p.fields[i].Type)
 		}
 		if !fixed(i) {
 			p.order, p.desc = append(p.order, i), append(p.desc, o.Desc)
@@ -341584,6 +341814,7 @@ type tqTypedRows struct {
 	t    *TypedReader
 	fs   []tqField
 	sels map[string]*typedSel
+	shut []bool // vectors that no answer shows: only whether they are there is asked
 }
 
 func (s *Store) tqSourceOf(rd *RecordsReader, q *RecordsQuery) (tqSource, error) {
@@ -341603,6 +341834,7 @@ func (s *Store) tqSourceOf(rd *RecordsReader, q *RecordsQuery) (tqSource, error)
 		y := tqField{Name: f.Name, Type: f.Type, Key: slices.Index(t.schema.key, i) + 1}
 		y.seal()
 		x.fs = append(x.fs, y)
+		x.shut = append(x.shut, f.Type.vector() && (len(q.Aggregate) > 0 || len(q.Select) > 0 && !slices.Contains(q.Select, f.Name)))
 	}
 	return x, nil
 }
@@ -341669,6 +341901,9 @@ func (x *tqTypedRows) decode(b *tqBatch, sel []int32, fields []int) error {
 		if c, err = x.t.pick(names, false); err != nil {
 			return err
 		}
+		for _, f := range fields {
+			c.left = append(c.left, x.shut[f])
+		}
 		x.sels[id] = c
 	}
 	for _, f := range fields {
@@ -341680,6 +341915,9 @@ func (x *tqTypedRows) decode(b *tqBatch, sel []int32, fields []int) error {
 			return err
 		}
 		for i, f := range fields {
+			if x.shut[f] && row.Values[i].State == TypedUnread {
+				row.Values[i].State = TypedPresent
+			}
 			b.cols[f].set(x.fs[f].class, int(r), &row.Values[i])
 		}
 	}
@@ -342264,7 +342502,7 @@ func typedNext(s *Store, q *TypedBatch, to *recDid) rootNext {
 		if err != nil {
 			return nil, err
 		}
-		r.Schema, r.SchemaHash, r.Rows = mark.schema, mark.hash, mark.rows
+		r.Schema, r.SchemaHash, r.Rows, r.Vectors = mark.schema, mark.hash, mark.rows, mark.vectors
 		did.Committed = true
 		return r, nil
 	}
@@ -342525,6 +342763,2699 @@ func (x *captureSide) followIndexes(s *Store, t *TransactionRequest, next map[in
 // rootsInUse reports that a root moved on meanwhile.
 func rootsInUse(err error) bool {
 	return errors.Is(err, errVolumeConflict) || errors.Is(err, errRecordsConflict)
+}
+
+// =============================================================================
+// 16zz10. Vectors: dense and sparse fields of typed collections in packed blocks, exact distances, nearest rows (`zeros3 typed nearest`, DF248)
+//
+// A field of a typed collection (section 16zz6) may be a vector: vector(float32,128) is 128 numbers, sparse(float32,6906) the numbers of
+// 6906 that are not zero. It is a field as others are: put, updated, null or missing, projected, diffed, merged, forked, exported with its
+// row, in one generation under one root. What is its own is where the bytes are, and that rows are found by distance.
+//
+// Value. The bytes of a vector are its elements, little-endian; of a sparse one u32 indices, ascending from 0, then as many elements,
+// none of them zero. Elements are finite, and of float64 at most 2^480 in magnitude, so that no sum below overflows; -0 stays -0 in a
+// dense vector. The dimension is the type's: a vector of another length is refused. In JSON a vector is [1,0.5], a sparse one {"17":0.5}, and
+// either may be the base64 of its bytes. An element is rounded to its type as a float32 field is, and refused if it overflows.
+//
+// Row. The row has, in the place of the value, the SHA-256 of the vector's bytes (a sparse one's count of elements before it, a uvarint). So a
+// row still commits to all of its values, a change of the vector changes the row, and everything that compares rows need not read vectors.
+//
+// Blocks. A distance needs every vector and nothing else of the rows, so the vectors of a field lie apart from the rows, many together, in
+// key order, as records of the same map:
+//
+//	30 | u32 field ID, big-endian | tuple of the block's last row  ->  block
+//	"ZVB1" | u8 coding | 3 zero bytes | u32 rows, little-endian
+//	per row: uvarint bytes of its tuple shared with the one before | uvarint further bytes | those bytes
+//	sparse: per row uvarint elements; then per row the indices: the first, then each less the one before, less 1, uvarints
+//	the elements of all rows, one after the other, in the coding: 1 u8, 2 float32, 3 float64, little-endian
+//
+// The coding is the least that gives every element of the block back exactly: pixels and SIFT's counts take one byte of four, and
+// float64 that came from a float32 model four of eight. Which row ends a block follows from the tuples and the vectors' sizes alone, as nodes
+// are cut (vecEnds): equal rows have equal blocks whatever their history, in any store, and a change makes the block it is in anew, and
+// those after it only until a cut meets an old one. A block is a record's value: cut into chunks by content, each once in the store.
+//
+// Distance. Three: l2sq, the sum of squared differences (its root is Euclid's distance: the order is the same); ip, the negative inner
+// product; cosine, 1 - x.y / (|x| |y|), between 0 and 2. Less is nearer. The answer is a float64, defined to the bit:
+//
+//	eight sums start at 0; element i adds its term to sum i mod 8, i ascending; every element is a float64 first, and each
+//	difference, product and addition is rounded once (none fused); the result is ((s0+s4)+(s2+s6)) + ((s1+s5)+(s3+s7))
+//	|x| is the square root of the sum of x.x; the quotient is x.y / (|x|*|y|), held to [-1, 1]
+//
+// so one machine, one kernel or one layout gives what any other does. An element that is zero on both sides adds nothing: a sparse vector
+// has the distances of the dense one it stands for. A vector whose |x| is 0 has no direction: under cosine such a row is in no answer
+// (and is counted), such a query is refused. Rows without a vector are in no answer.
+//
+// Nearest. The k nearest rows of one generation, all of them or those an expression of section 16zz9 selects, by distance and then by the
+// bytes of the key: the answer is a function of contents and question, whatever the number of workers. Every selected vector is looked at
+// (complete, exact): nothing here is estimated. A sum of squares never falls, so a vector is left as soon as its sum is above the kth distance
+// so far; that is the same rounding, and loses nothing. Of integers both ways the sums are integers, computed as such, and equal.
+// With an expression only the blocks are read that hold selected rows. Decoded blocks are kept by digest, up to vecCacheBytes: a
+// generation that shares them with another shares them there too.
+//
+// For indexes of vectors: what one is made from is Vectors (rows in key order, with their distances by Distance), what it answers for is the
+// contents (RecordsRoot.Contents), what it finds is measured by Exact, and a VectorCandidate is a tuple with its exact distance.
+//
+// Files. .npy (NumPy), .fvecs and .bvecs (the corpora of TexMex), and CSR in .npz (SciPy) come in and go out with the rows' other fields beside
+// them as JSON lines; what comes back has the contents that went.
+//
+// The store feature "recordsvector" and version 3 of a root say that a collection has vectors; builds without them refuse both.
+// =============================================================================
+
+const (
+	recVectorFeature = "recordsvector"
+	typedPartVector  = "\x30"
+	vecMagic         = "ZVB1"
+	vecDimMax        = 1 << 16
+	vecSparseDimMax  = 1<<31 - 1
+	vecSparseMax     = 1 << 16 // elements of a sparse vector
+	vecMost          = 0x1p480
+	vecKMax          = 1 << 16
+	vecQueriesMax    = 1 << 12
+	vecHitsMax       = 1 << 20
+	vecAPIVersion    = 1
+
+	vecU8  = 1
+	vecF32 = 2
+	vecF64 = 3
+)
+
+// Bounds of blocks, in bytes of tuples and vectors before any coding; variables so that the lab can move them. They are a part of the format.
+var (
+	vecBlockMin    = 16 << 10
+	vecBlockTarget = 64 << 10
+	vecBlockMax    = 256 << 10
+)
+
+// vecCacheBytes bounds the decoded blocks that a store keeps (at most an eighth of the memory there is).
+var vecCacheBytes = int64(256 << 20)
+
+// ---- values -------------------------------------------------------------------
+
+func vecTypeOf(s string) (t TypedType, ok bool) {
+	for _, k := range []TypedKind{TypedVector, TypedSparse} {
+		in, is := strings.CutPrefix(s, typedKinds[k]+"(")
+		if !is || !strings.HasSuffix(in, ")") {
+			continue
+		}
+		e, d, _ := strings.Cut(strings.TrimSuffix(in, ")"), ",")
+		n, err := strconv.ParseUint(strings.TrimSpace(d), 10, 32)
+		t = TypedType{Kind: k, Elem: TypedKind(slices.Index(typedKinds[:], e)), Dim: uint32(n)}
+		return t, err == nil && t.Elem > 0 && t.valid()
+	}
+	return t, false
+}
+
+func (t TypedType) elemSize() int {
+	if t.Elem == TypedFloat64 {
+		return 8
+	}
+	return 4
+}
+
+func (x *TypedSchema) vectors() bool {
+	return slices.ContainsFunc(x.Fields, func(f TypedField) bool { return f.Type.vector() })
+}
+
+// vecElem reads element i of elements of type t.Elem.
+func (t TypedType) vecElem(b []byte, i int) float64 {
+	if t.Elem == TypedFloat64 {
+		return math.Float64frombits(binary.LittleEndian.Uint64(b[8*i:]))
+	}
+	return float64(math.Float32frombits(binary.LittleEndian.Uint32(b[4*i:])))
+}
+
+func (t TypedType) vecAppendElem(b []byte, x float64) []byte {
+	if t.Elem == TypedFloat64 {
+		return binary.LittleEndian.AppendUint64(b, math.Float64bits(x))
+	}
+	return binary.LittleEndian.AppendUint32(b, math.Float32bits(float32(x)))
+}
+
+// vecParts gives the indices (nil: dense) and the elements of a vector's bytes.
+func (t TypedType) vecParts(b []byte) (idx, elems []byte, n int) {
+	if t.Kind == TypedVector {
+		return nil, b, len(b) / t.elemSize()
+	}
+	n = len(b) / (4 + t.elemSize())
+	return b[:4*n], b[4*n:], n
+}
+
+// vecHolds says why b is not a vector of type t.
+func (t TypedType) vecHolds(b []byte) error {
+	idx, elems, n := t.vecParts(b)
+	if t.Kind == TypedVector && len(b) != int(t.Dim)*t.elemSize() {
+		return fmt.Errorf("%w: a vector of %d bytes is not one of %s, which has %d", errRecords, len(b), t, int(t.Dim)*t.elemSize())
+	}
+	if t.Kind == TypedSparse {
+		if len(b) != n*(4+t.elemSize()) || n > vecSparseMax {
+			return fmt.Errorf("%w: %d bytes are not a vector of %s with at most %d elements", errRecords, len(b), t, vecSparseMax)
+		}
+		for i, last := 0, int64(-1); i < n; i++ {
+			x := int64(binary.LittleEndian.Uint32(idx[4*i:]))
+			if x <= last || x >= int64(t.Dim) {
+				return fmt.Errorf("%w: index %d after %d in a vector of %s: they ascend and are below the dimension", errRecords, x, last, t)
+			}
+			last = x
+		}
+	}
+	for i := range n {
+		x := t.vecElem(elems, i)
+		if !(math.Abs(x) <= vecMost) {
+			return fmt.Errorf("%w: element %d of a vector is %v: it must be finite and at most 2^480", errRecords, i, x)
+		}
+		if x == 0 && t.Kind == TypedSparse {
+			return fmt.Errorf("%w: element %d of a sparse vector is zero: it is left out", errRecords, i)
+		}
+	}
+	return nil
+}
+
+// VectorValue makes a vector of type t from all of its elements; a sparse one leaves the zeros out.
+func VectorValue[E float32 | float64](t TypedType, x []E) (TypedValue, error) {
+	if !t.vector() || len(x) != int(t.Dim) {
+		return TypedValue{}, fmt.Errorf("%w: %d elements are not a vector of %s", errRecords, len(x), t)
+	}
+	var idx, b []byte
+	for i, e := range x {
+		if t.Kind == TypedSparse {
+			if e == 0 {
+				continue
+			}
+			idx = binary.LittleEndian.AppendUint32(idx, uint32(i))
+		}
+		b = t.vecAppendElem(b, float64(e))
+	}
+	v := TypedBytes(append(idx, b...))
+	return v, t.holds(&v)
+}
+
+// vecParse reads a vector from JSON, or from a string that has such JSON, or the base64 of its bytes.
+func (t TypedType) vecParse(raw json.RawMessage) (v TypedValue, err error) {
+	bad := func(why string) (TypedValue, error) {
+		return v, fmt.Errorf("%w: %.40q is not a vector of %s: %s", errRecords, raw, t, why)
+	}
+	s := bytes.TrimSpace(raw)
+	if len(s) > 1 && s[0] == '"' {
+		if s = s[1 : len(s)-1]; bytes.IndexByte(s, '\\') >= 0 {
+			var x string
+			if json.Unmarshal(raw, &x) != nil {
+				return bad("JSON")
+			}
+			s = []byte(x)
+		}
+		if s = bytes.TrimSpace(s); len(s) == 0 || s[0] != '[' && s[0] != '{' {
+			b := make([]byte, base64.StdEncoding.DecodedLen(len(s)))
+			n, err := base64.StdEncoding.Strict().Decode(b, s)
+			if err != nil || bytes.ContainsAny(s, "\r\n") {
+				return bad("base64")
+			}
+			v = TypedBytes(b[:n])
+			return v, t.holds(&v)
+		}
+		if !json.Valid(s) {
+			return bad("JSON")
+		}
+	}
+	elem := func(x []byte) (float64, bool) {
+		if len(x) == 0 || x[0] != '-' && (x[0] < '0' || x[0] > '9') {
+			return 0, false
+		}
+		f, err := strconv.ParseFloat(string(x), 8*t.elemSize())
+		return f, err == nil
+	}
+	if t.Kind == TypedSparse {
+		if len(s) == 0 || s[0] != '{' {
+			return bad(`a sparse vector is an object of its elements by index, as {"17":0.5}`)
+		}
+		type pair struct {
+			i uint32
+			x float64
+		}
+		var l []pair
+		err = typedObject(s, func(name []byte, val json.RawMessage) error {
+			i, err := strconv.ParseUint(string(name), 10, 32)
+			x, ok := elem(val)
+			if err != nil || !ok || len(name) > 1 && name[0] == '0' || len(l) > vecSparseMax {
+				return fmt.Errorf("%w: %.40q: %.40q is no element of a sparse vector", errRecords, name, val)
+			}
+			l = append(l, pair{uint32(i), x})
+			return nil
+		})
+		if err != nil {
+			return v, err
+		}
+		slices.SortStableFunc(l, func(a, b pair) int { return cmp.Compare(a.i, b.i) })
+		b := make([]byte, 0, len(l)*(4+t.elemSize()))
+		for _, p := range l {
+			b = binary.LittleEndian.AppendUint32(b, p.i)
+		}
+		for _, p := range l {
+			b = t.vecAppendElem(b, p.x)
+		}
+		v = TypedBytes(b)
+		return v, t.holds(&v)
+	}
+	if len(s) < 2 || s[0] != '[' {
+		return bad("a vector is an array of its elements")
+	}
+	b := make([]byte, 0, int(t.Dim)*t.elemSize())
+	n := 0
+	for p := s[1 : len(s)-1]; len(p) > 0 && n <= int(t.Dim); n++ {
+		x := p
+		if i := bytes.IndexByte(p, ','); i >= 0 {
+			x, p = p[:i], p[i+1:]
+		} else {
+			p = nil
+		}
+		f, ok := elem(bytes.TrimSpace(x))
+		if !ok {
+			if n == 0 && p == nil && len(bytes.TrimSpace(x)) == 0 {
+				break
+			}
+			return bad(fmt.Sprintf("element %d is %.40q", n, x))
+		}
+		b = t.vecAppendElem(b, f)
+	}
+	if n != int(t.Dim) {
+		return bad("it has another number of elements")
+	}
+	v = TypedBytes(b)
+	return v, t.holds(&v)
+}
+
+func (t TypedType) vecAppendJSON(b, v []byte) []byte {
+	idx, elems, n := t.vecParts(v)
+	ends := "[]"
+	if idx != nil || t.Kind == TypedSparse {
+		ends = "{}"
+	}
+	b = append(b, ends[0])
+	for i := range n {
+		if i > 0 {
+			b = append(b, ',')
+		}
+		if t.Kind == TypedSparse {
+			b = append(strconv.AppendUint(append(b, '"'), uint64(binary.LittleEndian.Uint32(idx[4*i:])), 10), '"', ':')
+		}
+		x := t.vecElem(elems, i)
+		form := byte('g')
+		if a := math.Abs(x); a >= 1e-6 && a < 1e21 || a == 0 {
+			form = 'f'
+		}
+		b = strconv.AppendFloat(b, x, form, -1, 8*t.elemSize())
+	}
+	return append(b, ends[1])
+}
+
+// ---- blocks -------------------------------------------------------------------
+
+// vecBlock is a decoded block. Nothing in it changes once it is made, but the norms, which the first who needs them computes.
+type vecBlock struct {
+	typ   TypedType
+	keys  []string // tuples
+	code  byte
+	elems []byte   // in the coding
+	at    []uint32 // sparse: per row its first element; one more at the end
+	idx   []uint32 // sparse: indices
+	cost  int64
+
+	once  sync.Once
+	norms []float64
+}
+
+func vecKey(id uint32, tuple string) string {
+	return string(binary.BigEndian.AppendUint32([]byte(typedPartVector), id)) + tuple
+}
+
+func vecWidth(code byte) int { return [...]int{0, 1, 4, 8}[code] }
+
+// vecEncode codes the vectors of rows with ascending tuples as a block.
+func (t TypedType) vecEncode(keys []string, vals [][]byte) []byte {
+	code, size := byte(vecU8), 12
+	for i, v := range vals {
+		_, elems, n := t.vecParts(v)
+		for j := 0; j < n && code < vecF64; j++ {
+			x := t.vecElem(elems, j)
+			if code == vecU8 && !(x >= 0 && x <= 255 && x == math.Trunc(x) && !(x == 0 && math.Signbit(x))) {
+				code = vecF32
+			}
+			if code == vecF32 {
+				if t.Elem == TypedFloat32 {
+					break
+				}
+				if float64(float32(x)) != x {
+					code = vecF64
+				}
+			}
+		}
+		size += len(keys[i]) + 8 + len(v)
+	}
+	b := append(make([]byte, 0, size), vecMagic...)
+	b = binary.LittleEndian.AppendUint32(append(b, code, 0, 0, 0), uint32(len(keys)))
+	prev := ""
+	for _, k := range keys {
+		s := 0
+		for s < min(len(k), len(prev)) && k[s] == prev[s] {
+			s++
+		}
+		b = append(binary.AppendUvarint(binary.AppendUvarint(b, uint64(s)), uint64(len(k)-s)), k[s:]...)
+		prev = k
+	}
+	if t.Kind == TypedSparse {
+		for _, v := range vals {
+			_, _, n := t.vecParts(v)
+			b = binary.AppendUvarint(b, uint64(n))
+		}
+		for _, v := range vals {
+			idx, _, n := t.vecParts(v)
+			next := uint32(0)
+			for j := range n {
+				x := binary.LittleEndian.Uint32(idx[4*j:])
+				b, next = binary.AppendUvarint(b, uint64(x-next)), x+1
+			}
+		}
+	}
+	for _, v := range vals {
+		_, elems, n := t.vecParts(v)
+		switch {
+		case code == vecF64 || code == vecF32 && t.Elem == TypedFloat32:
+			b = append(b, elems...)
+		case code == vecF32:
+			for j := range n {
+				b = binary.LittleEndian.AppendUint32(b, math.Float32bits(float32(t.vecElem(elems, j))))
+			}
+		default:
+			for j := range n {
+				b = append(b, byte(t.vecElem(elems, j)))
+			}
+		}
+	}
+	return b
+}
+
+// vecParseBlock reads a block; it keeps b. What only a check needs (that the coding is the least, that elements are finite) it does not look at.
+func (t TypedType) vecParseBlock(b []byte) (*vecBlock, error) {
+	bad := func(why string) (*vecBlock, error) {
+		return nil, fmt.Errorf("%w: block of vectors: %s", errRecordsNode, why)
+	}
+	if len(b) < 12 || string(b[:4]) != vecMagic || b[4] < vecU8 || b[4] > vecF64 || b[5]|b[6]|b[7] != 0 || b[4] == vecF64 && t.Elem != TypedFloat64 {
+		return bad("header")
+	}
+	n := int(binary.LittleEndian.Uint32(b[8:]))
+	if n == 0 || n > (len(b)-12)/3 {
+		return bad("rows")
+	}
+	x := &vecBlock{typ: t, code: b[4], keys: make([]string, n)}
+	r := typedBuf{b: b[12:]}
+	var key []byte
+	prev := ""
+	for i := range n {
+		s, f := r.uvarint(), r.uvarint()
+		if s > uint64(len(prev)) || f > typedMaxTuple {
+			return bad("tuple")
+		}
+		p := r.take(int(f))
+		if r.bad || len(p) == 0 || int(s) < len(prev) && p[0] <= prev[s] {
+			return bad("tuples do not ascend")
+		}
+		key = append(append(key[:0], prev[:s]...), p...)
+		prev = string(key)
+		x.keys[i] = prev
+		x.cost += int64(len(prev)) + 24
+	}
+	total := uint64(n) * uint64(t.Dim)
+	if t.Kind == TypedSparse {
+		total = 0
+		x.at = make([]uint32, n+1)
+		for i := range n {
+			c := r.uvarint()
+			if total += c; c > vecSparseMax || total > uint64(len(b)) {
+				return bad("elements")
+			}
+			x.at[i+1] = uint32(total)
+		}
+		x.idx = make([]uint32, total)
+		for i := range n {
+			next := uint64(0)
+			for j := x.at[i]; j < x.at[i+1]; j++ {
+				if next += r.uvarint(); next >= uint64(t.Dim) {
+					return bad("index")
+				}
+				x.idx[j] = uint32(next)
+				next++
+			}
+		}
+	}
+	if r.bad || uint64(len(r.b)) != total*uint64(vecWidth(x.code)) {
+		return bad("length")
+	}
+	x.elems = r.b
+	x.cost += int64(len(b)) + 4*int64(len(x.idx)+len(x.at)) + 8*int64(n) + 200
+	return x, nil
+}
+
+func (b *vecBlock) last() string { return b.keys[len(b.keys)-1] }
+
+// row is the elements of row i in the coding, and its indices.
+func (b *vecBlock) row(i int) (elems []byte, idx []uint32) {
+	w := vecWidth(b.code)
+	if b.typ.Kind == TypedSparse {
+		return b.elems[int(b.at[i])*w : int(b.at[i+1])*w], b.idx[b.at[i]:b.at[i+1]]
+	}
+	w *= int(b.typ.Dim)
+	return b.elems[i*w : (i+1)*w : (i+1)*w], nil
+}
+
+// floats appends elements that are in a coding as float64.
+func vecFloats(out []float64, code byte, e []byte) []float64 {
+	switch code {
+	case vecU8:
+		for _, x := range e {
+			out = append(out, float64(x))
+		}
+	case vecF32:
+		for ; len(e) >= 4; e = e[4:] {
+			out = append(out, float64(math.Float32frombits(binary.LittleEndian.Uint32(e))))
+		}
+	default:
+		for ; len(e) >= 8; e = e[8:] {
+			out = append(out, math.Float64frombits(binary.LittleEndian.Uint64(e)))
+		}
+	}
+	return out
+}
+
+// bytes are row i's vector as its type has it.
+func (b *vecBlock) bytes(i int) []byte {
+	e, idx := b.row(i)
+	out := make([]byte, 0, 4*len(idx)+len(e)/vecWidth(b.code)*b.typ.elemSize())
+	for _, x := range idx {
+		out = binary.LittleEndian.AppendUint32(out, x)
+	}
+	if vecWidth(b.code) == b.typ.elemSize() {
+		return append(out, e...)
+	}
+	if b.code == vecU8 {
+		for _, x := range e {
+			out = b.typ.vecAppendElem(out, float64(x))
+		}
+		return out
+	}
+	for ; len(e) >= 4; e = e[4:] {
+		out = b.typ.vecAppendElem(out, float64(math.Float32frombits(binary.LittleEndian.Uint32(e))))
+	}
+	return out
+}
+
+// vecWeight is what a row counts for where blocks are cut.
+func vecWeight(tuple string, v int) int { return len(tuple) + v + 2 }
+
+// vecEnds decides whether a block of size bytes, its last row among them, ends there.
+func vecEnds(tuple string, weight, size int) bool {
+	cut := ftBuilder{kind: &ftMapKind{min: &vecBlockMin, target: &vecBlockTarget, max: &vecBlockMax}, level: int(typedPartVector[0])}
+	return size >= vecBlockMax || size >= vecBlockMin && cut.ends(tuple, weight)
+}
+
+// vecCutter makes blocks of rows that come in key order.
+type vecCutter struct {
+	typ  TypedType
+	keys []string
+	vals [][]byte
+	size int
+	out  map[string][]byte // by the last tuple
+}
+
+func (c *vecCutter) add(tuple string, v []byte) {
+	w := vecWeight(tuple, len(v))
+	c.keys, c.vals, c.size = append(c.keys, tuple), append(c.vals, v), c.size+w
+	if vecEnds(tuple, w, c.size) {
+		c.flush()
+	}
+}
+
+func (c *vecCutter) flush() {
+	if len(c.keys) > 0 {
+		c.out[c.keys[len(c.keys)-1]] = c.typ.vecEncode(c.keys, c.vals)
+		c.keys, c.vals, c.size = c.keys[:0], c.vals[:0], 0
+	}
+}
+
+// vecEdit is a row's new vector, or that it has none any more.
+type vecEdit struct {
+	tuple string
+	b     []byte
+	gone  bool
+}
+
+// vecChanges are edits by field ID.
+type vecChanges map[uint32]*struct {
+	typ   TypedType
+	edits []vecEdit
+}
+
+func (c vecChanges) add(id uint32, typ TypedType, e ...vecEdit) {
+	f := c[id]
+	if f == nil {
+		f = &struct {
+			typ   TypedType
+			edits []vecEdit
+		}{typ: typ}
+		c[id] = f
+	}
+	f.edits = append(f.edits, e...)
+}
+
+func (c vecChanges) join(more vecChanges) {
+	for id, f := range more {
+		c.add(id, f.typ, f.edits...)
+	}
+}
+
+// vecOps turns changes of vectors into records of the blocks that hold them, over the reader's generation.
+func (t *TypedReader) vecOps(c vecChanges) (ops []RecordOp, err error) {
+	for _, id := range slices.Sorted(maps.Keys(c)) {
+		f := c[id]
+		slices.SortFunc(f.edits, func(a, b vecEdit) int { return strings.Compare(a.tuple, b.tuple) })
+		read := map[string]bool{}
+		cut := vecCutter{typ: f.typ, out: map[string][]byte{}}
+		put := func(e *vecEdit) {
+			if !e.gone {
+				cut.add(e.tuple, e.b)
+			}
+		}
+		for l := f.edits; len(l) > 0; {
+			at := t.vecIter(id, f.typ, l[0].tuple)
+			b, err := at.next()
+			if err != nil {
+				return nil, err
+			}
+			if b == nil { // after every block: the last one may not be full yet
+				if b, err = t.vecLast(id, f.typ); err != nil {
+					return nil, err
+				}
+				if b != nil && read[b.last()] {
+					b = nil
+				}
+			}
+			for b != nil {
+				read[b.last()] = true
+				for i, k := range b.keys {
+					for len(l) > 0 && l[0].tuple < k {
+						put(&l[0])
+						l = l[1:]
+					}
+					if len(l) > 0 && l[0].tuple == k {
+						put(&l[0])
+						l = l[1:]
+						continue
+					}
+					cut.add(k, b.bytes(i))
+				}
+				if b, err = at.next(); err != nil {
+					return nil, err
+				}
+				if b != nil && len(cut.keys) == 0 { // a cut where there was one: what follows is as it was, up to the next edit
+					break
+				}
+			}
+			if b == nil { // no block is left
+				for i := range l {
+					put(&l[i])
+				}
+				l = nil
+				cut.flush()
+			}
+		}
+		for _, k := range slices.Sorted(maps.Keys(cut.out)) {
+			ops = append(ops, RecordOp{Op: "put", Key: vecKey(id, k), Value: cut.out[k]})
+			delete(read, k)
+		}
+		for k := range read {
+			ops = append(ops, RecordOp{Op: "delete", Key: vecKey(id, k)})
+		}
+	}
+	return ops, nil
+}
+
+// vectors are the changes that the rows taken from theirs make in ours.
+func (m *typedMerge) vectors(rows []ftRow) (vecChanges, error) {
+	c, size := vecChanges{}, int64(0)
+	sel := &typedSel{t: m.read[2]}
+	for i := range rows {
+		tuple := rows[i].key[1:]
+		var l [2][]typedLarge // ours, theirs
+		for side, raw := range [][]byte{nil, rows[i].val} {
+			t := m.read[1+side]
+			if !t.rd.root.Vectors {
+				continue
+			}
+			if side == 0 {
+				var err error
+				if raw, _, err = t.rd.view.get(rows[i].key); err != nil {
+					return nil, err
+				}
+			}
+			if raw == nil {
+				continue
+			}
+			v, err := recDecode(raw)
+			if err != nil {
+				return nil, err
+			}
+			b, err := t.rd.s.recValue(&v)
+			if err != nil {
+				return nil, err
+			}
+			if l[side], err = t.larges(b); err != nil {
+				return nil, err
+			}
+			l[side] = slices.DeleteFunc(l[side], func(x typedLarge) bool { return !x.typ.vector() })
+		}
+		for _, x := range l[1] {
+			if slices.ContainsFunc(l[0], func(o typedLarge) bool { return o.id == x.id && *o.v.SHA256 == *x.v.SHA256 && o.v.Size == x.v.Size }) {
+				continue
+			}
+			if err := sel.vector(&TypedField{ID: x.id, Type: x.typ}, tuple, x.v); err != nil {
+				return nil, err
+			}
+			if size += x.v.Size; size > recBatchBytes {
+				return nil, fmt.Errorf("%w: merge: more than %d bytes of vectors", errRecords, recBatchBytes)
+			}
+			c.add(x.id, x.typ, vecEdit{tuple, x.v.B, false})
+		}
+		for _, o := range l[0] {
+			if !slices.ContainsFunc(l[1], func(x typedLarge) bool { return o.id == x.id }) {
+				c.add(o.id, o.typ, vecEdit{tuple: tuple, gone: true})
+			}
+		}
+	}
+	return c, nil
+}
+
+// ---- reading blocks -------------------------------------------------------------
+
+// vecCache keeps decoded blocks by digest. What the questions of the moment use is not given up for more of the same: a pass over more
+// than it holds would otherwise find nothing of the pass before. Entries that the last vecCacheAge questions did not use go first.
+type vecCache struct {
+	mu    sync.Mutex
+	m     map[vecCacheKey]*list.Element
+	lru   list.List // of *vecCached, the latest used first
+	bytes int64
+	limit int64
+	clock uint64
+	extra atomic.Int64 // workers beside the first of each question, over all questions
+}
+
+type vecCacheKey struct {
+	sum [32]byte
+	typ TypedType
+}
+
+type vecCached struct {
+	key  vecCacheKey
+	b    *vecBlock
+	used uint64
+}
+
+const vecCacheAge = 4
+
+func (c *vecCache) get(k vecCacheKey) *vecBlock {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	e := c.m[k]
+	if e == nil {
+		return nil
+	}
+	x := e.Value.(*vecCached)
+	if x.used != c.clock {
+		x.used = c.clock
+		c.lru.MoveToFront(e)
+	}
+	return x.b
+}
+
+func (c *vecCache) put(k vecCacheKey, b *vecBlock) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.m == nil {
+		c.m, c.limit = map[vecCacheKey]*list.Element{}, vecCacheBytes
+		if mem, _ := hostMemory(); mem > 0 {
+			c.limit = min(c.limit, mem/8)
+		}
+	}
+	if c.m[k] != nil || b.cost > c.limit {
+		return
+	}
+	for c.bytes+b.cost > c.limit {
+		e := c.lru.Back()
+		x := e.Value.(*vecCached)
+		if x.used+vecCacheAge > c.clock {
+			return
+		}
+		c.lru.Remove(e)
+		delete(c.m, x.key)
+		c.bytes -= x.b.cost
+	}
+	c.bytes += b.cost
+	c.m[k] = c.lru.PushFront(&vecCached{k, b, c.clock})
+}
+
+// tick begins a question.
+func (c *vecCache) tick() {
+	c.mu.Lock()
+	c.clock++
+	c.mu.Unlock()
+}
+
+// vecLoad returns the block that a record holds. read is what it took from the store: 0 if it was kept.
+func (s *Store) vecLoad(t TypedType, v *recVal) (b *vecBlock, read int64, err error) {
+	k := vecCacheKey{v.sum(), t}
+	if b = s.vols.vecs.get(k); b != nil {
+		return b, 0, nil
+	}
+	raw, err := s.recValue(v)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !v.chunked() {
+		raw = bytes.Clone(raw) // not the whole node
+	}
+	if b, err = t.vecParseBlock(raw); err != nil {
+		return nil, 0, err
+	}
+	s.vols.vecs.put(k, b)
+	return b, int64(len(raw)), nil
+}
+
+// vecIter reads the blocks of a field from the one that holds tuple, or would.
+type vecIter struct {
+	s      *Store
+	it     *ftIter
+	prefix string
+	typ    TypedType
+}
+
+func (t *TypedReader) vecIter(id uint32, typ TypedType, tuple string) *vecIter {
+	return &vecIter{t.rd.s, t.rd.view.iter(vecKey(id, tuple)), vecKey(id, ""), typ}
+}
+
+// next returns nil after the last block.
+func (x *vecIter) next() (*vecBlock, error) {
+	if !x.it.next() || !strings.HasPrefix(x.it.key, x.prefix) {
+		return nil, x.it.err()
+	}
+	return x.s.vecBlockOf(x.it.key[len(x.prefix):], x.typ, x.it.val)
+}
+
+func (s *Store) vecBlockOf(last string, typ TypedType, raw []byte) (*vecBlock, error) {
+	v, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	b, _, err := s.vecLoad(typ, &v)
+	if err == nil && b.last() != last {
+		err = fmt.Errorf("%w: a block of vectors ends with %x, its key says %x", errRecordsNode, b.last(), last)
+	}
+	return b, err
+}
+
+func (t *TypedReader) vecLast(id uint32, typ TypedType) (b *vecBlock, err error) {
+	stop := errors.New("stop")
+	prefix := vecKey(id, "")
+	end, _ := recPrefixEnd(prefix)
+	err = t.rd.s.recDescend(t.rd.root.tree, end, func(k string, raw []byte) error {
+		if strings.HasPrefix(k, prefix) {
+			var err error
+			if b, err = t.rd.s.vecBlockOf(k[len(prefix):], typ, raw); err != nil {
+				return err
+			}
+		}
+		return stop
+	})
+	if err == stop {
+		err = nil
+	}
+	return b, err
+}
+
+// vecAt finds rows in the blocks of a field, near the last one or not.
+type vecAt struct {
+	it *vecIter
+	b  *vecBlock
+}
+
+func (c *vecAt) find(t *TypedReader, id uint32, typ TypedType, tuple string) (b *vecBlock, i int, err error) {
+	for n := 0; c.b != nil && n < 2 && tuple > c.b.last(); n++ {
+		if c.b, err = c.it.next(); err != nil {
+			return nil, 0, err
+		}
+	}
+	if c.b == nil || tuple > c.b.last() || tuple < c.b.keys[0] {
+		c.it = t.vecIter(id, typ, tuple)
+		if c.b, err = c.it.next(); err != nil || c.b == nil {
+			return nil, 0, err
+		}
+	}
+	i, ok := slices.BinarySearch(c.b.keys, tuple)
+	if !ok {
+		return nil, 0, nil
+	}
+	return c.b, i, nil
+}
+
+// at is the cursor of a field.
+func (c *typedSel) at(id uint32) *vecAt {
+	if c.vecs == nil {
+		c.vecs = map[uint32]*vecAt{}
+	}
+	if c.vecs[id] == nil {
+		c.vecs[id] = &vecAt{}
+	}
+	return c.vecs[id]
+}
+
+// vector reads the vector that a row names, and checks that it is that one.
+func (c *typedSel) vector(f *TypedField, tuple string, v *TypedValue) error {
+	b, i, err := c.at(f.ID).find(c.t, f.ID, f.Type, tuple)
+	if err != nil {
+		return err
+	}
+	if b != nil {
+		v.B = b.bytes(i)
+	}
+	if b == nil || int64(len(v.B)) != v.Size || sha256.Sum256(v.B) != *v.SHA256 {
+		return fmt.Errorf("%w: row %x: the vector of field %d is not the one the row names", errRecordsNode, tuple, f.ID)
+	}
+	c.large++
+	c.bytes += v.Size
+	v.State = TypedPresent
+	return nil
+}
+
+// ---- checking -------------------------------------------------------------------
+
+// vecCheck is the part of typedAdmit that sees to vectors: every row's is in a block, every block's row names it, and blocks are what
+// a writer makes of these rows.
+type vecCheck struct {
+	t     *TypedReader
+	types map[uint32]TypedType // of every field of vectors that a schema has or had
+	sel   typedSel
+	read  int64 // rows whose vectors were compared
+
+	id   uint32 // whole checks: the field of the last block,
+	prev *vecBlock
+	rows int64 // and the rows of all blocks
+}
+
+func (c *vecCheck) schema(x *TypedSchema) {
+	for i := range x.Fields {
+		if f := &x.Fields[i]; f.Type.vector() {
+			c.types[f.ID] = f.Type
+		}
+	}
+}
+
+func (c *vecCheck) row(l typedLarge, tuple string) error {
+	c.read++
+	c.sel.t = c.t
+	v := *l.v
+	return c.sel.vector(&TypedField{ID: l.id, Type: l.typ}, tuple, &v)
+}
+
+// open decodes a block and checks it by itself.
+func (c *vecCheck) open(k string, raw []byte) (id uint32, b *vecBlock, err error) {
+	if len(k) < 6 {
+		return 0, nil, fmt.Errorf("record %x", k)
+	}
+	id = binary.BigEndian.Uint32([]byte(k[1:]))
+	typ, ok := c.types[id]
+	if !ok {
+		return 0, nil, fmt.Errorf("record %x: field %d has no vectors", k, id)
+	}
+	if b, err = c.t.rd.s.vecBlockOf(k[5:], typ, raw); err != nil {
+		return 0, nil, err
+	}
+	vals, size := make([][]byte, len(b.keys)), 0
+	for i, tuple := range b.keys {
+		vals[i] = b.bytes(i)
+		if err := typ.vecHolds(vals[i]); err != nil {
+			return 0, nil, fmt.Errorf("row %x: %v", tuple, err)
+		}
+		w := vecWeight(tuple, len(vals[i]))
+		if size += w; i < len(b.keys)-1 && vecEnds(tuple, w, size) {
+			return 0, nil, fmt.Errorf("block %x goes on after its end", k)
+		}
+	}
+	v, err := recDecode(raw)
+	if err == nil && sha256.Sum256(typ.vecEncode(b.keys, vals)) != v.sum() {
+		err = fmt.Errorf("block %x is not canonical", k)
+	}
+	return id, b, err
+}
+
+// follows checks that b may be the block after a.
+func (c *vecCheck) follows(a, b *vecBlock) error {
+	size := 0
+	for i, k := range a.keys {
+		e, idx := a.row(i)
+		w := vecWeight(k, 4*len(idx)+len(e)/vecWidth(a.code)*a.typ.elemSize())
+		if size += w; i == len(a.keys)-1 && !vecEnds(k, w, size) {
+			return fmt.Errorf("a block of vectors ends at %x, where none ends", k)
+		}
+	}
+	if b.keys[0] <= a.last() {
+		return fmt.Errorf("blocks of vectors overlap at %x", b.keys[0])
+	}
+	return nil
+}
+
+func (c *vecCheck) block(k string, raw []byte) error {
+	id, b, err := c.open(k, raw)
+	if err == nil && c.prev != nil && id == c.id {
+		err = c.follows(c.prev, b)
+	}
+	if err != nil {
+		return err
+	}
+	c.id, c.prev, c.rows = id, b, c.rows+int64(len(b.keys))
+	return nil
+}
+
+func (c *vecCheck) end() error {
+	if c.rows != c.read {
+		return fmt.Errorf("%d vectors in blocks, %d in rows", c.rows, c.read)
+	}
+	return nil
+}
+
+// names returns what the generation's row of a tuple says of field id's vector, nil for nothing.
+func (c *vecCheck) names(tuple string, id uint32) (*typedLarge, error) {
+	b, ok, err := c.t.record(typedPartRow + tuple)
+	if err != nil || !ok {
+		return nil, err
+	}
+	l, err := c.t.larges(b)
+	if i := slices.IndexFunc(l, func(l typedLarge) bool { return l.id == id }); err == nil && i >= 0 {
+		return &l[i], nil
+	}
+	return nil, err
+}
+
+// gone checks that no block has the vector that a row had, if the row, now y, names none. Its block may be one that did not change.
+func (c *vecCheck) gone(l typedLarge, tuple string, y []byte) error {
+	if y != nil {
+		if now, err := c.names(tuple, l.id); err != nil || now != nil {
+			return err
+		}
+	}
+	b, _, err := c.sel.at(l.id).find(c.t, l.id, l.typ, tuple)
+	if err == nil && b != nil {
+		err = fmt.Errorf("a block has a vector of field %d that row %x does not name", l.id, tuple)
+	}
+	return err
+}
+
+// changed checks a block that differs from the one of a generation that was checked: x before, y now.
+func (c *vecCheck) changed(k string, x, y []byte) error {
+	id := uint32(0)
+	if y != nil {
+		var b *vecBlock
+		var err error
+		if id, b, err = c.open(k, y); err != nil {
+			return err
+		}
+		for i, tuple := range b.keys {
+			l, err := c.names(tuple, id)
+			if err != nil {
+				return err
+			}
+			if l == nil || *l.v.SHA256 != sha256.Sum256(b.bytes(i)) {
+				return fmt.Errorf("row %x does not name the vector of field %d that a block has", tuple, id)
+			}
+		}
+		prefix := k[:5]
+		at := c.t.vecIter(id, b.typ, k[5:]+"\x00")
+		next, err := at.next()
+		if err == nil && next != nil {
+			err = c.follows(b, next)
+		}
+		if err != nil {
+			return err
+		}
+		stop := errors.New("stop")
+		err = c.t.rd.s.recDescend(c.t.rd.root.tree, k, func(p string, raw []byte) error {
+			if !strings.HasPrefix(p, prefix) {
+				return stop
+			}
+			a, err := c.t.rd.s.vecBlockOf(p[5:], b.typ, raw)
+			return cmp.Or(err, func() error {
+				if a == nil {
+					return nil
+				}
+				return c.follows(a, b)
+			}(), stop)
+		})
+		if err != nil && err != stop {
+			return err
+		}
+	}
+	if x == nil {
+		return nil
+	}
+	if len(k) < 6 {
+		return fmt.Errorf("record %x", k)
+	}
+	id = binary.BigEndian.Uint32([]byte(k[1:]))
+	typ := c.types[id]
+	if !typ.vector() {
+		return fmt.Errorf("record %x: field %d has no vectors", k, id)
+	}
+	old, err := c.t.rd.s.vecBlockOf(k[5:], typ, x)
+	if err != nil {
+		return err
+	}
+	for _, tuple := range old.keys { // where the rows that are still there have theirs now
+		l, err := c.names(tuple, id)
+		if err != nil {
+			return err
+		}
+		if l != nil {
+			if err := c.row(*l, tuple); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// ---- distances --------------------------------------------------------------------
+
+// VectorMetric is how far two vectors are apart.
+type VectorMetric string
+
+const (
+	VectorL2     VectorMetric = "l2sq"   // the sum of squared differences
+	VectorIP     VectorMetric = "ip"     // the negative inner product
+	VectorCosine VectorMetric = "cosine" // 1 less the cosine of the angle
+)
+
+func (m VectorMetric) check() error {
+	if m != VectorL2 && m != VectorIP && m != VectorCosine {
+		return fmt.Errorf("%w: metric %q is not l2sq, ip or cosine", errRecords, m)
+	}
+	return nil
+}
+
+func vecSum(a *[8]float64) float64 {
+	return ((a[0] + a[4]) + (a[2] + a[6])) + ((a[1] + a[5]) + (a[3] + a[7]))
+}
+
+// vecCosine is the distance of two vectors with these norms and product.
+func vecCosine(dot, x, y float64) float64 { return 1 - max(-1, min(1, dot/float64(x*y))) }
+
+// VectorDistance is the definition of a distance, element by element, for two vectors of type t as their bytes; ok is false where cosine has
+// none. Every other way to compute one gives the same bits.
+func VectorDistance(t TypedType, m VectorMetric, x, y []byte) (d float64, ok bool) {
+	var xy, xx, yy, sq [8]float64
+	xi, xe, xn := t.vecParts(x)
+	yi, ye, yn := t.vecParts(y)
+	index := func(idx []byte, i, n int) int {
+		switch {
+		case i == n:
+			return math.MaxInt
+		case t.Kind == TypedVector:
+			return i
+		}
+		return int(binary.LittleEndian.Uint32(idx[4*i:]))
+	}
+	for i, j := 0, 0; i < xn || j < yn; {
+		p, q := index(xi, i, xn), index(yi, j, yn)
+		at := min(p, q)
+		var a, b float64
+		if p == at {
+			a, i = t.vecElem(xe, i), i+1
+		}
+		if q == at {
+			b, j = t.vecElem(ye, j), j+1
+		}
+		e := a - b
+		sq[at%8] += float64(e * e)
+		xy[at%8] += float64(a * b)
+		xx[at%8] += float64(a * a)
+		yy[at%8] += float64(b * b)
+	}
+	switch m {
+	case VectorL2:
+		return vecSum(&sq), true
+	case VectorIP:
+		return 0 - vecSum(&xy), true
+	}
+	nx, ny := math.Sqrt(vecSum(&xx)), math.Sqrt(vecSum(&yy))
+	if nx == 0 || ny == 0 {
+		return 0, false
+	}
+	return vecCosine(vecSum(&xy), nx, ny), true
+}
+
+// VectorProbe is a vector made ready to be compared with many.
+type VectorProbe struct {
+	metric VectorMetric
+	typ    TypedType
+	q      []float64 // elements
+	idx    []uint32  // sparse: their indices
+	wide   []float64 // sparse, if there is room: all elements
+	n      []int32   // dense: the elements, if all are integers from 0 to 255
+	norm   float64
+}
+
+// NewVectorProbe takes the bytes of a vector of type t.
+func NewVectorProbe(t TypedType, m VectorMetric, v []byte) (*VectorProbe, error) {
+	if err := m.check(); err != nil {
+		return nil, err
+	}
+	if !t.vector() {
+		return nil, fmt.Errorf("%w: %s is no type of vectors", errRecords, t)
+	}
+	if err := t.vecHolds(v); err != nil {
+		return nil, err
+	}
+	p := &VectorProbe{metric: m, typ: t}
+	idx, elems, n := t.vecParts(v)
+	var xx [8]float64
+	whole := t.Kind == TypedVector
+	for i := range n {
+		x, at := t.vecElem(elems, i), i
+		if idx != nil {
+			at = int(binary.LittleEndian.Uint32(idx[4*i:]))
+			p.idx = append(p.idx, uint32(at))
+		}
+		p.q = append(p.q, x)
+		xx[at%8] += float64(x * x)
+		whole = whole && x >= 0 && x <= 255 && x == math.Trunc(x)
+	}
+	if p.norm = math.Sqrt(vecSum(&xx)); p.norm == 0 && m == VectorCosine {
+		return nil, fmt.Errorf("%w: the query has length 0: no direction is near to it (cosine)", errRecords)
+	}
+	if whole {
+		for _, x := range p.q {
+			p.n = append(p.n, int32(x))
+		}
+	}
+	return p, nil
+}
+
+// widen gives a sparse probe all of its elements, zeros too.
+func (p *VectorProbe) widen() {
+	p.wide = make([]float64, p.typ.Dim)
+	for i, x := range p.idx {
+		p.wide[x] = p.q[i]
+	}
+}
+
+// vecScratch is what one goroutine needs to compute distances.
+type vecScratch struct{ f []float64 }
+
+// norm returns |x| of row i; all of the block's are computed once.
+func (b *vecBlock) norm(i int) float64 {
+	b.once.Do(func() {
+		n := make([]float64, len(b.keys))
+		var f []float64
+		for i := range n {
+			e, idx := b.row(i)
+			f = vecFloats(f[:0], b.code, e)
+			if idx == nil && b.typ.Kind == TypedVector {
+				n[i] = math.Sqrt(b.dot(f, e))
+				continue
+			}
+			var a [8]float64
+			for j, x := range f {
+				a[idx[j]%8] += float64(x * x)
+			}
+			n[i] = math.Sqrt(vecSum(&a))
+		}
+		b.norms = n
+	})
+	return b.norms[i]
+}
+
+func (b *vecBlock) dot(q []float64, e []byte) float64 {
+	switch b.code {
+	case vecU8:
+		return vecDotU8(q, e)
+	case vecF32:
+		return vecDotF32(q, e)
+	}
+	return vecDotF64(q, e)
+}
+
+// distance compares row i with the probe. A distance above most may come back as any number above most. ok is false where there is none.
+func (b *vecBlock) distance(p *VectorProbe, i int, most float64, s *vecScratch) (d float64, ok bool) {
+	e, idx := b.row(i)
+	if b.typ.Kind == TypedSparse {
+		s.f = vecFloats(s.f[:0], b.code, e)
+		if p.metric == VectorL2 {
+			return vecSparseL2(p.idx, p.q, idx, s.f), true
+		}
+		var xy float64
+		if p.wide != nil {
+			var a [8]float64
+			for j, x := range idx {
+				a[x%8] += float64(p.wide[x] * s.f[j])
+			}
+			xy = vecSum(&a)
+		} else {
+			xy = vecSparseDot(p.idx, p.q, idx, s.f)
+		}
+		if p.metric == VectorIP {
+			return 0 - xy, true
+		}
+		n := b.norm(i)
+		if n == 0 {
+			return 0, false
+		}
+		return vecCosine(xy, p.norm, n), true
+	}
+	if p.metric == VectorL2 {
+		switch {
+		case b.code == vecU8 && p.n != nil:
+			top := int64(math.MaxInt64)
+			if most < 1<<53 {
+				top = int64(most)
+			}
+			return float64(vecL2Int(p.n, e, top)), true
+		case b.code == vecU8:
+			return vecL2U8(p.q, e, most), true
+		case b.code == vecF32:
+			return vecL2F32(p.q, e, most), true
+		}
+		return vecL2F64(p.q, e, most), true
+	}
+	var xy float64
+	if b.code == vecU8 && p.n != nil {
+		xy = float64(vecDotInt(p.n, e))
+	} else {
+		xy = b.dot(p.q, e)
+	}
+	if p.metric == VectorIP {
+		return 0 - xy, true
+	}
+	n := b.norm(i)
+	if n == 0 {
+		return 0, false
+	}
+	return vecCosine(xy, p.norm, n), true
+}
+
+// The kernels: eight sums, as the definition has them, eight elements a turn. Products are converted, so that no compiler fuses them.
+
+var vecU8Floats = func() (t [256]float64) {
+	for i := range t {
+		t[i] = float64(i)
+	}
+	return t
+}()
+
+func vecLoad32(b []byte) float64 {
+	return float64(math.Float32frombits(binary.LittleEndian.Uint32(b)))
+}
+func vecLoad64(b []byte) float64 { return math.Float64frombits(binary.LittleEndian.Uint64(b)) }
+
+const vecLook = 32 // elements between two looks at the sum so far
+
+func vecL2F32(q []float64, e []byte, most float64) float64 {
+	var a [8]float64
+	for {
+		s0, s1, s2, s3, s4, s5, s6, s7 := a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
+		for n := 0; n < vecLook && len(q) >= 8 && len(e) >= 32; n += 8 {
+			p, r := (*[8]float64)(q), (*[32]byte)(e)
+			d0, d1, d2, d3 := p[0]-vecLoad32(r[0:4]), p[1]-vecLoad32(r[4:8]), p[2]-vecLoad32(r[8:12]), p[3]-vecLoad32(r[12:16])
+			s0, s1, s2, s3 = s0+float64(d0*d0), s1+float64(d1*d1), s2+float64(d2*d2), s3+float64(d3*d3)
+			d0, d1, d2, d3 = p[4]-vecLoad32(r[16:20]), p[5]-vecLoad32(r[20:24]), p[6]-vecLoad32(r[24:28]), p[7]-vecLoad32(r[28:32])
+			s4, s5, s6, s7 = s4+float64(d0*d0), s5+float64(d1*d1), s6+float64(d2*d2), s7+float64(d3*d3)
+			q, e = q[8:], e[32:]
+		}
+		a = [8]float64{s0, s1, s2, s3, s4, s5, s6, s7}
+		if len(q) < 8 {
+			break
+		}
+		if d := vecSum(&a); d > most {
+			return d
+		}
+	}
+	for i, x := range q {
+		d := x - vecLoad32(e[4*i:])
+		a[i] += float64(d * d)
+	}
+	return vecSum(&a)
+}
+
+func vecL2F64(q []float64, e []byte, most float64) float64 {
+	var a [8]float64
+	for {
+		s0, s1, s2, s3, s4, s5, s6, s7 := a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
+		for n := 0; n < vecLook && len(q) >= 8 && len(e) >= 64; n += 8 {
+			p, r := (*[8]float64)(q), (*[64]byte)(e)
+			d0, d1, d2, d3 := p[0]-vecLoad64(r[0:8]), p[1]-vecLoad64(r[8:16]), p[2]-vecLoad64(r[16:24]), p[3]-vecLoad64(r[24:32])
+			s0, s1, s2, s3 = s0+float64(d0*d0), s1+float64(d1*d1), s2+float64(d2*d2), s3+float64(d3*d3)
+			d0, d1, d2, d3 = p[4]-vecLoad64(r[32:40]), p[5]-vecLoad64(r[40:48]), p[6]-vecLoad64(r[48:56]), p[7]-vecLoad64(r[56:64])
+			s4, s5, s6, s7 = s4+float64(d0*d0), s5+float64(d1*d1), s6+float64(d2*d2), s7+float64(d3*d3)
+			q, e = q[8:], e[64:]
+		}
+		a = [8]float64{s0, s1, s2, s3, s4, s5, s6, s7}
+		if len(q) < 8 {
+			break
+		}
+		if d := vecSum(&a); d > most {
+			return d
+		}
+	}
+	for i, x := range q {
+		d := x - vecLoad64(e[8*i:])
+		a[i] += float64(d * d)
+	}
+	return vecSum(&a)
+}
+
+func vecL2U8(q []float64, e []byte, most float64) float64 {
+	var a [8]float64
+	t := &vecU8Floats
+	for {
+		s0, s1, s2, s3, s4, s5, s6, s7 := a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
+		for n := 0; n < vecLook && len(q) >= 8 && len(e) >= 8; n += 8 {
+			p, r := (*[8]float64)(q), (*[8]byte)(e)
+			d0, d1, d2, d3 := p[0]-t[r[0]], p[1]-t[r[1]], p[2]-t[r[2]], p[3]-t[r[3]]
+			s0, s1, s2, s3 = s0+float64(d0*d0), s1+float64(d1*d1), s2+float64(d2*d2), s3+float64(d3*d3)
+			d0, d1, d2, d3 = p[4]-t[r[4]], p[5]-t[r[5]], p[6]-t[r[6]], p[7]-t[r[7]]
+			s4, s5, s6, s7 = s4+float64(d0*d0), s5+float64(d1*d1), s6+float64(d2*d2), s7+float64(d3*d3)
+			q, e = q[8:], e[8:]
+		}
+		a = [8]float64{s0, s1, s2, s3, s4, s5, s6, s7}
+		if len(q) < 8 {
+			break
+		}
+		if d := vecSum(&a); d > most {
+			return d
+		}
+	}
+	for i, x := range q {
+		d := x - t[e[i]]
+		a[i] += float64(d * d)
+	}
+	return vecSum(&a)
+}
+
+// vecL2Int and vecDotInt: integers up to 255 on both sides. Every sum of theirs is far below 2^53, so the sums of floats are the same.
+func vecL2Int(q []int32, e []byte, most int64) (sum int64) {
+	for len(q) >= vecLook && len(e) >= vecLook {
+		var s0, s1, s2, s3 int32
+		for n := 0; n < vecLook; n += 8 {
+			p, r := (*[8]int32)(q[n:]), (*[8]byte)(e[n:])
+			d0, d1, d2, d3 := p[0]-int32(r[0]), p[1]-int32(r[1]), p[2]-int32(r[2]), p[3]-int32(r[3])
+			s0, s1, s2, s3 = s0+d0*d0, s1+d1*d1, s2+d2*d2, s3+d3*d3
+			d0, d1, d2, d3 = p[4]-int32(r[4]), p[5]-int32(r[5]), p[6]-int32(r[6]), p[7]-int32(r[7])
+			s0, s1, s2, s3 = s0+d0*d0, s1+d1*d1, s2+d2*d2, s3+d3*d3
+		}
+		if sum += int64(s0 + s1 + s2 + s3); sum > most {
+			return sum
+		}
+		q, e = q[vecLook:], e[vecLook:]
+	}
+	for i, x := range q {
+		d := x - int32(e[i])
+		sum += int64(d * d)
+	}
+	return sum
+}
+
+func vecDotInt(q []int32, e []byte) (sum int64) {
+	for len(q) >= vecLook && len(e) >= vecLook {
+		var s0, s1, s2, s3 int32
+		for n := 0; n < vecLook; n += 8 {
+			p, r := (*[8]int32)(q[n:]), (*[8]byte)(e[n:])
+			s0, s1, s2, s3 = s0+p[0]*int32(r[0]), s1+p[1]*int32(r[1]), s2+p[2]*int32(r[2]), s3+p[3]*int32(r[3])
+			s0, s1, s2, s3 = s0+p[4]*int32(r[4]), s1+p[5]*int32(r[5]), s2+p[6]*int32(r[6]), s3+p[7]*int32(r[7])
+		}
+		sum += int64(s0 + s1 + s2 + s3)
+		q, e = q[vecLook:], e[vecLook:]
+	}
+	for i, x := range q {
+		sum += int64(x * int32(e[i]))
+	}
+	return sum
+}
+
+func vecDotF32(q []float64, e []byte) float64 {
+	var s0, s1, s2, s3, s4, s5, s6, s7 float64
+	for len(q) >= 8 && len(e) >= 32 {
+		p, r := (*[8]float64)(q), (*[32]byte)(e)
+		s0, s1, s2, s3 = s0+float64(p[0]*vecLoad32(r[0:4])), s1+float64(p[1]*vecLoad32(r[4:8])), s2+float64(p[2]*vecLoad32(r[8:12])), s3+float64(p[3]*vecLoad32(r[12:16]))
+		s4, s5, s6, s7 = s4+float64(p[4]*vecLoad32(r[16:20])), s5+float64(p[5]*vecLoad32(r[20:24])), s6+float64(p[6]*vecLoad32(r[24:28])), s7+float64(p[7]*vecLoad32(r[28:32]))
+		q, e = q[8:], e[32:]
+	}
+	a := [8]float64{s0, s1, s2, s3, s4, s5, s6, s7}
+	for i, x := range q {
+		a[i] += float64(x * vecLoad32(e[4*i:]))
+	}
+	return vecSum(&a)
+}
+
+func vecDotF64(q []float64, e []byte) float64 {
+	var s0, s1, s2, s3, s4, s5, s6, s7 float64
+	for len(q) >= 8 && len(e) >= 64 {
+		p, r := (*[8]float64)(q), (*[64]byte)(e)
+		s0, s1, s2, s3 = s0+float64(p[0]*vecLoad64(r[0:8])), s1+float64(p[1]*vecLoad64(r[8:16])), s2+float64(p[2]*vecLoad64(r[16:24])), s3+float64(p[3]*vecLoad64(r[24:32]))
+		s4, s5, s6, s7 = s4+float64(p[4]*vecLoad64(r[32:40])), s5+float64(p[5]*vecLoad64(r[40:48])), s6+float64(p[6]*vecLoad64(r[48:56])), s7+float64(p[7]*vecLoad64(r[56:64]))
+		q, e = q[8:], e[64:]
+	}
+	a := [8]float64{s0, s1, s2, s3, s4, s5, s6, s7}
+	for i, x := range q {
+		a[i] += float64(x * vecLoad64(e[8*i:]))
+	}
+	return vecSum(&a)
+}
+
+func vecDotU8(q []float64, e []byte) float64 {
+	var s0, s1, s2, s3, s4, s5, s6, s7 float64
+	t := &vecU8Floats
+	for len(q) >= 8 && len(e) >= 8 {
+		p, r := (*[8]float64)(q), (*[8]byte)(e)
+		s0, s1, s2, s3 = s0+float64(p[0]*t[r[0]]), s1+float64(p[1]*t[r[1]]), s2+float64(p[2]*t[r[2]]), s3+float64(p[3]*t[r[3]])
+		s4, s5, s6, s7 = s4+float64(p[4]*t[r[4]]), s5+float64(p[5]*t[r[5]]), s6+float64(p[6]*t[r[6]]), s7+float64(p[7]*t[r[7]])
+		q, e = q[8:], e[8:]
+	}
+	a := [8]float64{s0, s1, s2, s3, s4, s5, s6, s7}
+	for i, x := range q {
+		a[i] += float64(x * t[e[i]])
+	}
+	return vecSum(&a)
+}
+
+func vecSparseL2(xi []uint32, x []float64, yi []uint32, y []float64) float64 {
+	var a [8]float64
+	i, j := 0, 0
+	for i < len(xi) && j < len(yi) {
+		p, q := xi[i], yi[j]
+		var d float64
+		switch {
+		case p < q:
+			d = x[i]
+			i++
+		case p > q:
+			d, p = y[j], q
+			j++
+		default:
+			d = x[i] - y[j]
+			i++
+			j++
+		}
+		a[p%8] += float64(d * d)
+	}
+	for ; i < len(xi); i++ {
+		a[xi[i]%8] += float64(x[i] * x[i])
+	}
+	for ; j < len(yi); j++ {
+		a[yi[j]%8] += float64(y[j] * y[j])
+	}
+	return vecSum(&a)
+}
+
+func vecSparseDot(xi []uint32, x []float64, yi []uint32, y []float64) float64 {
+	var a [8]float64
+	for i, j := 0, 0; i < len(xi) && j < len(yi); {
+		switch p, q := xi[i], yi[j]; {
+		case p < q:
+			i++
+		case p > q:
+			j++
+		default:
+			a[p%8] += float64(x[i] * y[j])
+			i++
+			j++
+		}
+	}
+	return vecSum(&a)
+}
+
+// ---- nearest rows -----------------------------------------------------------------
+
+// VectorCandidate is a row and its exact distance. Candidates order by distance, then by tuple.
+type VectorCandidate struct {
+	Tuple    string
+	Distance float64
+}
+
+func (a VectorCandidate) cmp(b VectorCandidate) int {
+	return cmp.Or(cmp.Compare(a.Distance, b.Distance), strings.Compare(a.Tuple, b.Tuple))
+}
+
+// vecTop keeps the k least candidates, the greatest of them first.
+type vecTop struct {
+	k int
+	c []VectorCandidate
+}
+
+func (h *vecTop) Len() int           { return len(h.c) }
+func (h *vecTop) Less(i, j int) bool { return h.c[i].cmp(h.c[j]) > 0 }
+func (h *vecTop) Swap(i, j int)      { h.c[i], h.c[j] = h.c[j], h.c[i] }
+func (h *vecTop) Push(x any)         { h.c = append(h.c, x.(VectorCandidate)) }
+func (h *vecTop) Pop() any {
+	x := h.c[len(h.c)-1]
+	h.c = h.c[:len(h.c)-1]
+	return x
+}
+
+func (h *vecTop) add(x VectorCandidate) {
+	if len(h.c) < h.k {
+		heap.Push(h, x)
+	} else if x.cmp(h.c[0]) < 0 {
+		h.c[0] = x
+		heap.Fix(h, 0)
+	}
+}
+
+// VectorSearch asks for the k nearest rows to each query.
+type VectorSearch struct {
+	Field   string
+	Metric  VectorMetric
+	Queries [][]byte // vectors of the field's type, as bytes
+	K       int
+	Within  *float64 // and at most this far
+	Only    []string // tuples, ascending: no other rows (nil: all rows)
+}
+
+// VectorStats says what a search looked at.
+type VectorStats struct {
+	Vectors     int64 `json:"vectors"`                // compared with every query
+	NoVector    int64 `json:"no_vector,omitempty"`    // selected rows that have none
+	NoDirection int64 `json:"no_direction,omitempty"` // vectors of length 0, which cosine leaves out
+	Blocks      int64 `json:"blocks"`
+	Read        int64 `json:"bytes_read"` // of blocks that were not kept in memory
+	Workers     int   `json:"workers"`
+}
+
+// vecTask is a block, and the rows of it that are asked for (nil: all).
+type vecTask struct {
+	last string
+	val  []byte
+	only []string
+}
+
+// vecTasks lists the blocks that hold the rows, or all.
+func (t *TypedReader) vecTasks(id uint32, only []string) (out []vecTask, err error) {
+	prefix := vecKey(id, "")
+	if only != nil && len(only) == 0 {
+		return nil, nil
+	}
+	from := prefix
+	if only != nil {
+		from += only[0]
+	}
+	it := t.rd.view.iter(from)
+	have := it.next()
+	for have && strings.HasPrefix(it.key, prefix) {
+		x := vecTask{last: it.key[len(prefix):], val: it.val}
+		if only == nil {
+			out = append(out, x)
+			have = it.next()
+			continue
+		}
+		n, found := slices.BinarySearch(only, x.last)
+		if n += b2i(found); n > 0 {
+			x.only, only = only[:n:n], only[n:]
+			out = append(out, x)
+		}
+		if len(only) == 0 {
+			break
+		}
+		for n := 0; have && n < 16 && it.key < prefix+only[0]; n++ { // near blocks by steps, far ones from the top
+			have = it.next()
+		}
+		if have && it.key < prefix+only[0] {
+			it = t.rd.view.iter(prefix + only[0])
+			have = it.next()
+		}
+	}
+	return out, it.err()
+}
+
+// vectorField returns a field of vectors.
+func (t *TypedReader) vectorField(name string) (*TypedField, error) {
+	f, ok := t.schema.Field(name)
+	if !ok || !f.Type.vector() {
+		return nil, fmt.Errorf("%w: %q is not a field of vectors", errRecords, name)
+	}
+	return f, nil
+}
+
+// Nearest finds, for each query, the nearest rows, in order. It is complete and exact: see the head of this section.
+func (t *TypedReader) Nearest(ctx context.Context, q *VectorSearch) (out [][]VectorCandidate, st VectorStats, err error) {
+	s := t.rd.s
+	defer s.beginRead()()
+	f, err := t.vectorField(q.Field)
+	if err != nil {
+		return nil, st, err
+	}
+	if len(q.Queries) == 0 || len(q.Queries) > vecQueriesMax || q.K < 1 || q.K > vecKMax || len(q.Queries)*q.K > vecHitsMax {
+		return nil, st, fmt.Errorf("%w: a search has 1 to %d queries for 1 to %d rows, %d in all", errRecords, vecQueriesMax, vecKMax, vecHitsMax)
+	}
+	if q.Within != nil && *q.Within != *q.Within {
+		return nil, st, fmt.Errorf("%w: within is a distance", errRecords)
+	}
+	if !slices.IsSorted(q.Only) {
+		return nil, st, fmt.Errorf("%w: the rows of a search are not in order", errRecords)
+	}
+	probes := make([]*VectorProbe, len(q.Queries))
+	bound := make([]atomic.Uint64, len(probes)) // no row farther than this is in the answer
+	for i, v := range q.Queries {
+		if probes[i], err = NewVectorProbe(f.Type, q.Metric, v); err != nil {
+			return nil, st, fmt.Errorf("query %d: %w", i, err)
+		}
+		if f.Type.Kind == TypedSparse && int64(f.Type.Dim)*int64(len(probes)) <= 4<<20 {
+			probes[i].widen()
+		}
+		most := math.Inf(1)
+		if q.Within != nil {
+			most = *q.Within
+		}
+		bound[i].Store(math.Float64bits(most))
+	}
+	tasks, err := t.vecTasks(f.ID, q.Only)
+	if err != nil {
+		return nil, st, err
+	}
+	s.vols.vecs.tick()
+	st.Blocks = int64(len(tasks))
+	// The first worker is this goroutine; others are taken while the cores have none of other searches.
+	workers := 1
+	for most := min(runtime.GOMAXPROCS(0), (len(tasks)*len(probes)+7)/8); workers < most; workers++ {
+		if s.vols.vecs.extra.Add(1) >= int64(runtime.GOMAXPROCS(0)) {
+			s.vols.vecs.extra.Add(-1)
+			break
+		}
+	}
+	st.Workers = workers
+	defer s.vols.vecs.extra.Add(int64(1 - workers))
+	type part struct {
+		top []vecTop
+		st  VectorStats
+		err error
+	}
+	parts := make([]part, workers)
+	var turn atomic.Int64
+	work := func(p *part) {
+		var scratch vecScratch
+		var sel []int
+		p.top = make([]vecTop, len(probes))
+		for i := range p.top {
+			p.top[i].k = q.K
+		}
+		for p.err == nil {
+			at := int(turn.Add(1)) - 1
+			if at >= len(tasks) {
+				return
+			}
+			if p.err = ctx.Err(); p.err != nil {
+				break
+			}
+			x := &tasks[at]
+			v, err := recDecode(x.val)
+			if err != nil {
+				p.err = err
+				break
+			}
+			b, read, err := s.vecLoad(f.Type, &v)
+			if err == nil && b.last() != x.last {
+				err = fmt.Errorf("%w: a block of vectors ends with %x, its key says %x", errRecordsNode, b.last(), x.last)
+			}
+			if err != nil {
+				p.err = err
+				break
+			}
+			p.st.Read += read
+			sel = sel[:0]
+			if x.only == nil {
+				for i := range b.keys {
+					sel = append(sel, i)
+				}
+			} else {
+				from := 0
+				for _, k := range x.only {
+					i, ok := slices.BinarySearch(b.keys[from:], k)
+					if from += i; ok {
+						sel = append(sel, from)
+					}
+				}
+			}
+			if q.Metric == VectorCosine {
+				n := 0
+				for _, i := range sel {
+					if sel[n] = i; b.norm(i) != 0 {
+						n++
+					}
+				}
+				p.st.NoDirection += int64(len(sel) - n)
+				sel = sel[:n]
+			}
+			p.st.Vectors += int64(len(sel))
+			for j, probe := range probes {
+				h := &p.top[j]
+				most := math.Float64frombits(bound[j].Load())
+				for _, i := range sel {
+					d, _ := b.distance(probe, i, most, &scratch)
+					if d > most {
+						continue
+					}
+					if h.add(VectorCandidate{b.keys[i], d}); len(h.c) == h.k && h.c[0].Distance < most {
+						most = h.c[0].Distance
+					}
+				}
+				for {
+					old := bound[j].Load()
+					if most >= math.Float64frombits(old) || bound[j].CompareAndSwap(old, math.Float64bits(most)) {
+						break
+					}
+				}
+			}
+		}
+		turn.Store(int64(len(tasks))) // an error ends the others too
+	}
+	var wg sync.WaitGroup
+	for i := 1; i < workers; i++ {
+		wg.Go(func() { work(&parts[i]) })
+	}
+	work(&parts[0])
+	wg.Wait()
+	for i := range parts {
+		p := &parts[i]
+		if p.err != nil {
+			return nil, st, p.err
+		}
+		st.Vectors, st.NoDirection, st.Read = st.Vectors+p.st.Vectors, st.NoDirection+p.st.NoDirection, st.Read+p.st.Read
+	}
+	if q.Only != nil {
+		st.NoVector = int64(len(q.Only)) - st.Vectors - st.NoDirection
+	}
+	out = make([][]VectorCandidate, len(probes))
+	for j := range out {
+		var all []VectorCandidate
+		for i := range parts {
+			all = append(all, parts[i].top[j].c...)
+		}
+		slices.SortFunc(all, VectorCandidate.cmp)
+		if out[j] = slices.Clone(all[:min(len(all), q.K)]); out[j] == nil {
+			out[j] = []VectorCandidate{}
+		}
+		for i := range out[j] {
+			out[j][i].Tuple = strings.Clone(out[j][i].Tuple)
+		}
+	}
+	return out, st, nil
+}
+
+// ---- for what is derived from vectors ------------------------------------------------
+
+// VectorRows is a block as Vectors gives it: rows in key order. It may be kept.
+type VectorRows struct {
+	b *vecBlock
+	s vecScratch
+}
+
+func (r *VectorRows) Len() int               { return len(r.b.keys) }
+func (r *VectorRows) Tuple(i int) string     { return r.b.keys[i] }
+func (r *VectorRows) Bytes(i int) []byte     { return r.b.bytes(i) }
+func (r *VectorRows) Norm(i int) float64     { return r.b.norm(i) }
+func (r *VectorRows) Floats(i int) []float64 { e, _ := r.b.row(i); return vecFloats(nil, r.b.code, e) } // a sparse one's without its zeros
+
+// Distance is the exact distance of row i from the probe, unless it is above most: then it is some number above most. ok is false where cosine
+// has none. One goroutine at a time.
+func (r *VectorRows) Distance(p *VectorProbe, i int, most float64) (d float64, ok bool) {
+	return r.b.distance(p, i, most, &r.s)
+}
+
+// Vectors calls fn for the vectors of a field whose tuples are after after (""), block by block in key order.
+func (t *TypedReader) Vectors(ctx context.Context, field, after string, fn func(*VectorRows) error) error {
+	defer t.rd.s.beginRead()()
+	f, err := t.vectorField(field)
+	if err != nil {
+		return err
+	}
+	for it := t.vecIter(f.ID, f.Type, after); ; {
+		b, err := it.next()
+		if err != nil || b == nil {
+			return err
+		}
+		if after != "" && b.keys[0] <= after { // only the first block
+			n, found := slices.BinarySearch(b.keys, after)
+			if n += b2i(found); n == len(b.keys) {
+				continue
+			}
+			b = b.from(n)
+		}
+		if err := cmp.Or(ctx.Err(), fn(&VectorRows{b: b})); err != nil {
+			return err
+		}
+	}
+}
+
+// from is the block without its first n rows.
+func (b *vecBlock) from(n int) *vecBlock {
+	x := &vecBlock{typ: b.typ, keys: b.keys[n:], code: b.code, elems: b.elems, idx: b.idx, cost: b.cost}
+	if b.at != nil {
+		x.at = b.at[n:]
+	} else {
+		x.elems = b.elems[n*int(b.typ.Dim)*vecWidth(b.code):]
+	}
+	return x
+}
+
+// Exact gives the distances of rows, whose tuples ascend, from a query: what an index that estimated them has to show. Rows that are not there
+// or have no distance are left out.
+func (t *TypedReader) Exact(ctx context.Context, field string, m VectorMetric, query []byte, tuples []string) ([]VectorCandidate, error) {
+	if len(tuples) == 0 {
+		return nil, nil
+	}
+	if len(tuples) > vecKMax {
+		return nil, fmt.Errorf("%w: at most %d rows", errRecords, vecKMax)
+	}
+	out, _, err := t.Nearest(ctx, &VectorSearch{Field: field, Metric: m, Queries: [][]byte{query}, K: len(tuples), Only: tuples})
+	if err != nil {
+		return nil, err
+	}
+	return out[0], nil
+}
+
+// ---- requests ------------------------------------------------------------------------
+
+// VectorRequest is a search as "POST typed/nearest" takes it.
+type VectorRequest struct {
+	Version int               `json:"version"`
+	From    RecordsAt         `json:"from"`
+	Field   string            `json:"field"`
+	Metric  VectorMetric      `json:"metric"`
+	Vectors []json.RawMessage `json:"vectors"`
+	K       int               `json:"k"`
+	Within  *float64          `json:"within,omitempty"`
+	Where   *QueryExpr        `json:"where,omitempty"`    // only these rows (section 16zz9)
+	MaxRead int64             `json:"max_read,omitempty"` // of Where
+	Fields  []string          `json:"fields,omitempty"`   // of the rows found; none: their keys and distances alone
+	Base64  bool              `json:"base64,omitempty"`   // vectors among them by their bytes
+}
+
+func (q *VectorRequest) UnmarshalJSON(b []byte) error {
+	type plain VectorRequest
+	return exactJSON(b, (*plain)(q))
+}
+
+// VectorHit is a row of an answer.
+type VectorHit struct {
+	Key      json.RawMessage `json:"key"`
+	Distance float64         `json:"distance"`
+	Row      json.RawMessage `json:"row,omitempty"`
+}
+
+// VectorReply is the answer to a request: hits by query, nearest first.
+type VectorReply struct {
+	From     RecordsAt     `json:"from"`
+	Contents string        `json:"contents"` // what the answer is a function of, besides the question
+	Field    string        `json:"field"`
+	Type     TypedType     `json:"type"`
+	Metric   VectorMetric  `json:"metric"`
+	Kind     string        `json:"kind"`               // exact
+	Complete bool          `json:"complete"`           // every selected row was looked at
+	Selected *int64        `json:"selected,omitempty"` // rows that where selects
+	Filter   *QueryStats   `json:"filter,omitempty"`   // and how they were found
+	Stats    VectorStats   `json:"stats"`
+	Answers  [][]VectorHit `json:"answers"`
+}
+
+// VectorNearest answers a request.
+func (s *Store) VectorNearest(ctx context.Context, q *VectorRequest) (*VectorReply, error) {
+	if q.Version != vecAPIVersion || !validSnapshotUUID(q.From.ID) || !rootCommitment(q.From.Commitment) {
+		return nil, fmt.Errorf("%w: nearest: version %d (this build speaks %d), or from names no collection", errRecords, q.Version, vecAPIVersion)
+	}
+	t, err := s.TypedOpen(q.From.ID, q.From.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	root := t.rd.root
+	if err := composeCommitment(q.From.Commitment, root.commit); err != nil {
+		return nil, fmt.Errorf("%w: from %s: %v", errRecordsConflict, q.From, err)
+	}
+	f, err := t.vectorField(q.Field)
+	if err != nil {
+		return nil, err
+	}
+	x := &VectorSearch{Field: q.Field, Metric: q.Metric, K: q.K, Within: q.Within}
+	out := &VectorReply{From: RecordsAt{root.ID, root.Gen, hex.EncodeToString(root.commit[:])}, Contents: hex.EncodeToString(root.tree.sum[:]),
+		Field: q.Field, Type: f.Type, Metric: q.Metric, Kind: "exact", Complete: true, Answers: [][]VectorHit{}}
+	for i, raw := range q.Vectors {
+		v, err := f.Type.parse(raw)
+		if err == nil && v.State != TypedPresent {
+			err = fmt.Errorf("%w: null is no vector", errRecords)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("query %d: %w", i, err)
+		}
+		x.Queries = append(x.Queries, v.B)
+	}
+	if q.Where != nil {
+		x.Only = []string{}
+		r, err := s.RecordsQuery(ctx, &RecordsQuery{Version: tqVersion, From: out.From, Select: []string{t.schema.Fields[t.schema.key[0]].Name},
+			Where: q.Where, MaxRead: q.MaxRead}, func(_ *QueryResult, row *QueryRow) (bool, error) {
+			x.Only = append(x.Only, strings.TrimPrefix(row.key, typedPartRow))
+			return false, nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		slices.Sort(x.Only) // an index gives them in its order
+		n := int64(len(x.Only))
+		out.Selected, out.Filter = &n, &r.Stats
+	}
+	found, st, err := t.Nearest(ctx, x)
+	if err != nil {
+		return nil, err
+	}
+	out.Stats = st
+	defer s.beginRead()()
+	var sel *typedSel
+	if len(q.Fields) > 0 {
+		if sel, err = t.pick(q.Fields, false); err != nil {
+			return nil, err
+		}
+		sel.b64 = q.Base64
+	}
+	var row TypedRow
+	size := 0
+	for _, l := range found {
+		hits := make([]VectorHit, len(l))
+		for i, c := range l {
+			hits[i] = VectorHit{Key: json.RawMessage(t.schema.keyText(c.Tuple)), Distance: c.Distance}
+			if sel == nil {
+				continue
+			}
+			raw, ok, err := t.rd.view.get(typedPartRow + c.Tuple)
+			if err == nil && !ok {
+				err = fmt.Errorf("%w: a vector of a row that is not there: %x", errRecordsNode, c.Tuple)
+			}
+			if err == nil {
+				err = sel.row(typedPartRow+c.Tuple, raw, &row)
+			}
+			if err = cmp.Or(err, ctx.Err()); err != nil {
+				return nil, err
+			}
+			hits[i].Row = sel.rowJSON(nil, &row)
+			if size += len(hits[i].Row); size > typedScanBytes {
+				return nil, fmt.Errorf("%w: more rows than one answer holds: ask for fewer fields or queries", errRecords)
+			}
+		}
+		out.Answers = append(out.Answers, hits)
+	}
+	return out, nil
+}
+
+func (s *Store) vectorReply(ctx context.Context, rawQuery string, body []byte) (any, error) {
+	if p := parseVolQuery(rawQuery); p.err != nil {
+		return nil, p.err
+	}
+	var q VectorRequest
+	if err := volJSON(body, &q); err != nil {
+		return nil, err
+	}
+	o, _ := ctx.Value(ownScopeKey{}).(*owner)
+	if err := s.ownHas(o, "records", q.From.ID, errNoSuchRecords); err != nil {
+		return nil, err
+	}
+	return s.VectorNearest(ctx, &q)
+}
+
+// ---- files -----------------------------------------------------------------------------
+
+// vecFile reads vectors one after the other: indices (nil: all elements are there) and elements.
+type vecFile struct {
+	dim  int // 0: not known before a vector is read
+	next func() (idx []uint32, x []float64, err error)
+}
+
+// npyHead reads the header of an .npy file.
+func npyHead(r io.Reader) (descr string, shape []int64, err error) {
+	bad := func(why string) (string, []int64, error) {
+		return "", nil, fmt.Errorf("not an .npy file this command reads: %s", why)
+	}
+	b := make([]byte, 10)
+	if _, err := io.ReadFull(r, b); err != nil || string(b[:6]) != "\x93NUMPY" || b[6] < 1 || b[6] > 3 {
+		return bad("header")
+	}
+	n := int(binary.LittleEndian.Uint16(b[8:]))
+	if b[6] > 1 {
+		more := make([]byte, 2)
+		if _, err := io.ReadFull(r, more); err != nil {
+			return bad("header")
+		}
+		n |= int(binary.LittleEndian.Uint16(more)) << 16
+	}
+	if n > 1<<20 {
+		return bad("header")
+	}
+	h := make([]byte, n)
+	if _, err := io.ReadFull(r, h); err != nil {
+		return bad("header")
+	}
+	value := func(name string) string {
+		_, v, ok := strings.Cut(string(h), "'"+name+"':")
+		if !ok {
+			return ""
+		}
+		return strings.TrimSpace(v)
+	}
+	if v := value("descr"); strings.HasPrefix(v, "'") {
+		descr, _, _ = strings.Cut(v[1:], "'")
+	}
+	if !strings.HasPrefix(value("fortran_order"), "False") {
+		return bad("its elements are in Fortran's order")
+	}
+	in, _, ok := strings.Cut(strings.TrimPrefix(value("shape"), "("), ")")
+	if !ok || descr == "" {
+		return bad("its type or shape")
+	}
+	for _, p := range strings.Split(in, ",") {
+		if p = strings.TrimSpace(p); p == "" {
+			continue
+		}
+		x, err := strconv.ParseInt(p, 10, 64)
+		if err != nil || x < 0 {
+			return bad("shape")
+		}
+		shape = append(shape, x)
+	}
+	return descr, shape, nil
+}
+
+// npyElem returns the size of an element of a type, and how one is read; integers must be ones that float64 has.
+func npyElem(descr string) (int, func([]byte) float64, error) {
+	le := binary.LittleEndian
+	switch descr {
+	case "<f4":
+		return 4, vecLoad32, nil
+	case "<f8":
+		return 8, vecLoad64, nil
+	case "|u1":
+		return 1, func(b []byte) float64 { return float64(b[0]) }, nil
+	case "|i1":
+		return 1, func(b []byte) float64 { return float64(int8(b[0])) }, nil
+	case "<i4":
+		return 4, func(b []byte) float64 { return float64(int32(le.Uint32(b))) }, nil
+	case "<i8":
+		return 8, func(b []byte) float64 {
+			if x := int64(le.Uint64(b)); x >= -1<<53 && x <= 1<<53 {
+				return float64(x)
+			}
+			return math.NaN()
+		}, nil
+	}
+	return 0, nil, fmt.Errorf("elements of type %q are not read (<f4, <f8, |u1, |i1, <i4, <i8 are)", descr)
+}
+
+// vecOpen opens a file of vectors by its name's ending.
+func vecOpen(name string) (*vecFile, func() error, error) {
+	if ext := strings.ToLower(filepath.Ext(name)); ext == ".npz" {
+		return vecOpenCSR(name)
+	} else if ext != ".npy" && ext != ".fvecs" && ext != ".bvecs" {
+		return nil, nil, fmt.Errorf("%s: vectors are read from .npy, .fvecs, .bvecs and .npz (CSR)", name)
+	} else if file, err := os.Open(name); err != nil {
+		return nil, nil, err
+	} else {
+		r := bufio.NewReaderSize(file, 1<<20)
+		x := &vecFile{}
+		read, left := func(b []byte) float64 { return float64(b[0]) }, int64(-1)
+		size := 1
+		if ext == ".fvecs" {
+			size, read = 4, vecLoad32
+		}
+		if ext == ".npy" {
+			descr, shape, err := npyHead(r)
+			if err == nil && (len(shape) != 2 || shape[1] < 1 || shape[1] > vecDimMax) {
+				err = fmt.Errorf("its shape is %v, not (vectors, 1 to %d)", shape, vecDimMax)
+			}
+			if err == nil {
+				size, read, err = npyElem(descr)
+			}
+			if err != nil {
+				file.Close()
+				return nil, nil, fmt.Errorf("%s: %w", name, err)
+			}
+			left, x.dim = shape[0], int(shape[1])
+		}
+		n := 0
+		var buf []byte
+		x.next = func() ([]uint32, []float64, error) {
+			d := x.dim
+			if ext == ".npy" {
+				if left == 0 {
+					return nil, nil, io.EOF
+				}
+				left--
+			} else {
+				var h [4]byte
+				if _, err := io.ReadFull(r, h[:]); err == io.EOF {
+					return nil, nil, io.EOF
+				} else if err != nil {
+					return nil, nil, fmt.Errorf("%s: vector %d: %w", name, n, err)
+				}
+				if d = int(int32(binary.LittleEndian.Uint32(h[:]))); d < 1 || d > vecDimMax {
+					return nil, nil, fmt.Errorf("%s: vector %d has %d elements", name, n, d)
+				}
+			}
+			buf = slices.Grow(buf[:0], d*size)[:d*size]
+			if _, err := io.ReadFull(r, buf); err != nil {
+				return nil, nil, fmt.Errorf("%s: vector %d: %w", name, n, cmp.Or(err, io.ErrUnexpectedEOF))
+			}
+			out := make([]float64, d)
+			for i := range out {
+				out[i] = read(buf[i*size:])
+			}
+			n++
+			return nil, out, nil
+		}
+		return x, file.Close, nil
+	}
+}
+
+// vecOpenCSR reads a sparse matrix as scipy.sparse.save_npz writes it.
+func vecOpenCSR(name string) (*vecFile, func() error, error) {
+	z, err := zip.OpenReader(name)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", name, err)
+	}
+	defer z.Close()
+	arr := map[string][]float64{}
+	for _, want := range []string{"shape", "indptr", "indices", "data"} {
+		r, err := z.Open(want + ".npy")
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: no array %q: it is not a sparse matrix in CSR", name, want)
+		}
+		descr, shape, err := npyHead(r)
+		if err == nil && (len(shape) != 1 || shape[0] > 1<<31) {
+			err = errors.New("its shape")
+		}
+		var b []byte
+		size, read := 0, func([]byte) float64 { return 0 }
+		if err == nil {
+			if size, read, err = npyElem(descr); err == nil {
+				if b, err = io.ReadAll(r); err == nil && int64(len(b)) != shape[0]*int64(size) {
+					err = io.ErrUnexpectedEOF
+				}
+			}
+		}
+		r.Close()
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %s: %w", name, want, err)
+		}
+		l := make([]float64, shape[0])
+		for i := range l {
+			l[i] = read(b[i*size:])
+		}
+		arr[want] = l
+	}
+	if r, err := z.Open("format.npy"); err == nil {
+		_, _, err = npyHead(r)
+		b, _ := io.ReadAll(r)
+		r.Close()
+		if f := strings.Map(func(c rune) rune { return cmp.Or(c, -1) }, string(b)); err != nil || f != "csr" {
+			return nil, nil, fmt.Errorf("%s: a sparse matrix of format %q: only csr is read", name, f)
+		}
+	}
+	shape, ptr, indices, data := arr["shape"], arr["indptr"], arr["indices"], arr["data"]
+	if len(shape) != 2 || !(shape[1] >= 1 && shape[1] <= vecSparseDimMax) || float64(len(ptr)) != shape[0]+1 || ptr[0] != 0 || len(indices) != len(data) || int(ptr[len(ptr)-1]) != len(data) || !slices.IsSorted(ptr) {
+		return nil, nil, fmt.Errorf("%s: its arrays do not make a CSR matrix", name)
+	}
+	n := 0
+	return &vecFile{dim: int(shape[1]), next: func() ([]uint32, []float64, error) {
+		if n == len(ptr)-1 {
+			return nil, nil, io.EOF
+		}
+		a, b := int(ptr[n]), int(ptr[n+1])
+		n++
+		idx, x, order := []uint32{}, []float64{}, make([]int, 0, b-a)
+		for i := a; i < b; i++ {
+			if !(indices[i] >= 0 && indices[i] < shape[1]) {
+				return nil, nil, fmt.Errorf("%s: row %d: index %v", name, n-1, indices[i])
+			}
+			order = append(order, i)
+		}
+		slices.SortFunc(order, func(i, j int) int { return cmp.Compare(indices[i], indices[j]) })
+		for _, i := range order {
+			if len(idx) > 0 && idx[len(idx)-1] == uint32(indices[i]) {
+				return nil, nil, fmt.Errorf("%s: row %d has index %d twice", name, n-1, idx[len(idx)-1])
+			}
+			idx, x = append(idx, uint32(indices[i])), append(x, data[i])
+		}
+		return idx, x, nil
+	}}, func() error { return nil }, nil
+}
+
+// vecOf makes the value of a field from what a file has. What the type cannot hold exactly is refused unless round.
+func (t TypedType) vecOf(idx []uint32, x []float64, round bool) ([]byte, error) {
+	if idx == nil && len(x) != int(t.Dim) {
+		return nil, fmt.Errorf("%w: %d elements, the field is %s", errRecords, len(x), t)
+	}
+	if idx != nil && t.Kind != TypedSparse {
+		return nil, fmt.Errorf("%w: a sparse matrix for a field of %s", errRecords, t)
+	}
+	var at, b []byte
+	for i, e := range x {
+		if t.Elem == TypedFloat32 && float64(float32(e)) != e && e == e && (!round || math.IsInf(float64(float32(e)), 0)) {
+			return nil, fmt.Errorf("%w: element %d is %v, which float32 does not have (-round takes the nearest)", errRecords, i, e)
+		}
+		if t.Kind == TypedSparse {
+			if t.Elem == TypedFloat32 {
+				e = float64(float32(e))
+			}
+			if e == 0 {
+				continue
+			}
+			j := uint32(i)
+			if idx != nil {
+				j = idx[i]
+			}
+			at = binary.LittleEndian.AppendUint32(at, j)
+		}
+		b = t.vecAppendElem(b, e)
+	}
+	b = append(at, b...)
+	return b, t.vecHolds(b)
+}
+
+// npyWrite writes the header of an array, 128 bytes of it, so that it can be written again when the shape is known.
+func npyWrite(w io.Writer, descr, shape string) error {
+	h := fmt.Sprintf("{'descr': '%s', 'fortran_order': False, 'shape': %s, }", descr, shape)
+	h += strings.Repeat(" ", 117-len(h)) + "\n"
+	_, err := io.WriteString(w, "\x93NUMPY\x01\x00\x76\x00"+h)
+	return err
+}
+
+// vecFlags are the flags of the commands on vectors.
+type vecFlags struct {
+	metric, query, queries, where, rows string
+	k                                   int
+	within                              string
+	first                               int64
+	update, round                       bool
+}
+
+func (v *vecFlags) add(f *flag.FlagSet) {
+	f.StringVar(&v.metric, "metric", "l2sq", "nearest: l2sq, ip or cosine")
+	f.StringVar(&v.query, "query", "", "nearest: a vector in JSON")
+	f.StringVar(&v.queries, "queries", "", "nearest: a file of vectors, as import-vectors reads them")
+	f.StringVar(&v.where, "where", "", "nearest: only rows that this expression selects (JSON, or @FILE)")
+	f.StringVar(&v.within, "within", "", "nearest: only rows at most this far")
+	f.StringVar(&v.rows, "rows", "", "import-vectors, export-vectors: a file with the rows' other fields, a JSON line per vector")
+	f.IntVar(&v.k, "k", 10, "nearest: how many rows")
+	f.Int64Var(&v.first, "first", 0, "import-vectors without -rows: the key of the first vector")
+	f.BoolVar(&v.update, "update", false, "import-vectors: the rows are there; only this field of theirs changes")
+	f.BoolVar(&v.round, "round", false, "import-vectors, nearest: elements that float32 does not have become the nearest it has")
+}
+
+type vecCall = func(op string, q url.Values, body []byte) (json.RawMessage, error)
+
+func vecSchema(call vecCall, id, field string, gen uint64) (*TypedShow, *TypedField, error) {
+	q := url.Values{"id": {id}}
+	if gen != 0 {
+		q.Set("gen", strconv.FormatUint(gen, 10))
+	}
+	data, err := call("GET typed/schema", q, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var x TypedShow
+	if err := json.Unmarshal(data, &x); err != nil {
+		return nil, nil, err
+	}
+	f, ok := x.Schema.Field(field)
+	if !ok || !f.Type.vector() {
+		return nil, nil, fmt.Errorf("%w: %q is not a field of vectors", errRecords, field)
+	}
+	return &x, f, nil
+}
+
+// nearest carries out the command: a line of JSON per query.
+func (v *vecFlags) nearest(call vecCall, arg []string, gen uint64, fields []string, limit int, out *bufio.Writer) error {
+	x, f, err := vecSchema(call, arg[0], arg[1], gen)
+	if err != nil {
+		return err
+	}
+	q := VectorRequest{Version: vecAPIVersion, From: RecordsAt{ID: arg[0], Generation: x.Root.Gen}, Field: arg[1], Metric: VectorMetric(v.metric), K: v.k, Fields: fields}
+	if v.within != "" {
+		d, err := strconv.ParseFloat(v.within, 64)
+		if err != nil || d != d {
+			return fmt.Errorf("%w: -within %q", errRecords, v.within)
+		}
+		q.Within = &d
+	}
+	if v.where != "" {
+		raw := []byte(v.where)
+		if name, ok := strings.CutPrefix(v.where, "@"); ok {
+			if raw, err = os.ReadFile(name); err != nil {
+				return err
+			}
+		}
+		if err := exactJSON(raw, &q.Where); err != nil {
+			return err
+		}
+	}
+	n := 0
+	ask := func() error {
+		if len(q.Vectors) == 0 {
+			return nil
+		}
+		body, err := json.Marshal(q)
+		if err != nil {
+			return err
+		}
+		data, err := call("POST typed/nearest", url.Values{}, body)
+		if err != nil {
+			return err
+		}
+		var r VectorReply
+		if err := json.Unmarshal(data, &r); err != nil {
+			return err
+		}
+		for _, hits := range r.Answers {
+			b, err := json.Marshal(map[string]any{"query": n, "hits": hits, "generation": r.From.Generation, "metric": r.Metric, "complete": r.Complete})
+			if err != nil {
+				return err
+			}
+			n++
+			out.Write(append(b, '\n'))
+		}
+		q.Vectors = nil
+		return nil
+	}
+	if (v.query == "") == (v.queries == "") {
+		return fmt.Errorf("%w: nearest has -query or -queries", errRecords)
+	}
+	if v.query != "" {
+		if !json.Valid([]byte(v.query)) {
+			return fmt.Errorf("%w: -query is not JSON", errRecords)
+		}
+		q.Vectors = []json.RawMessage{json.RawMessage(v.query)}
+		return ask()
+	}
+	file, done, err := vecOpen(v.queries)
+	if err != nil {
+		return err
+	}
+	defer done()
+	for i := 0; limit == 0 || i < limit; i++ {
+		idx, e, err := file.next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		b, err := f.Type.vecOf(idx, e, v.round)
+		if err != nil {
+			return fmt.Errorf("query %d: %w", i, err)
+		}
+		raw, _ := json.Marshal(b)
+		if q.Vectors = append(q.Vectors, raw); len(q.Vectors) == min(256, max(1, vecHitsMax/max(1, v.k))) {
+			if err := ask(); err != nil {
+				return err
+			}
+		}
+	}
+	return ask()
+}
+
+// load imports a file of vectors, a generation per batch.
+func (v *vecFlags) load(call vecCall, arg []string, batch int, note string) (json.RawMessage, error) {
+	x, f, err := vecSchema(call, arg[0], arg[1], 0)
+	if err != nil {
+		return nil, err
+	}
+	file, done, err := vecOpen(arg[2])
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	if f.Type.Kind == TypedSparse && file.dim > 0 && file.dim != int(f.Type.Dim) {
+		return nil, fmt.Errorf("%w: the file's vectors have dimension %d, the field is %s", errRecords, file.dim, f.Type)
+	}
+	key, _ := x.Schema.byID(x.Schema.Key[0])
+	keyName, _ := json.Marshal(x.Schema.Fields[key].Name)
+	var lines *bufio.Reader
+	if v.rows != "" {
+		r, err := os.Open(v.rows)
+		if err != nil {
+			return nil, err
+		}
+		defer r.Close()
+		lines = bufio.NewReaderSize(r, 1<<20)
+	} else if k := x.Schema.Fields[key].Type.Kind; len(x.Schema.Key) != 1 || k < TypedInt32 || k > TypedUint64 {
+		return nil, fmt.Errorf("%w: the key is not one integer: -rows FILE names the rows", errRecords)
+	}
+	line := func() ([]byte, error) { // the next one that is not empty; nil at the end
+		for {
+			l, err := lines.ReadBytes('\n')
+			if l = bytes.TrimSpace(l); len(l) > 0 || err == io.EOF {
+				return l, nil
+			}
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
+	name, _ := json.Marshal(f.Name)
+	sum := TypedBatchResult{Root: x.Root}
+	b := TypedBatch{Note: note, Schema: hex.EncodeToString(x.Schema.hash[:])}
+	size, n := 0, int64(0)
+	commit := func() error {
+		if len(b.Raw) == 0 {
+			return nil
+		}
+		body, err := json.Marshal(b)
+		if err != nil {
+			return err
+		}
+		data, err := call("POST typed/batch", url.Values{"id": {arg[0]}}, body)
+		if err != nil {
+			return err
+		}
+		var r TypedBatchResult
+		if err := json.Unmarshal(data, &r); err != nil {
+			return err
+		}
+		sum.Inserted, sum.Updated, sum.Unchanged = sum.Inserted+r.Inserted, sum.Updated+r.Updated, sum.Unchanged+r.Unchanged
+		sum.NodesNew, sum.NodeBytes, sum.ChunksNew, sum.ChunkBytes = sum.NodesNew+r.NodesNew, sum.NodeBytes+r.NodeBytes, sum.ChunksNew+r.ChunksNew, sum.ChunkBytes+r.ChunkBytes
+		sum.Root, sum.Committed = r.Root, sum.Committed || r.Committed
+		b.Raw, size = nil, 0
+		return nil
+	}
+	op := `{"op":"put","row":`
+	if v.update {
+		op = `{"op":"update","row":`
+	}
+	err = func() error {
+		for ; ; n++ {
+			idx, e, err := file.next()
+			if err == io.EOF {
+				if lines != nil {
+					if l, err := line(); err != nil || len(l) > 0 {
+						return cmp.Or(err, fmt.Errorf("%w: %s has more lines than the file has vectors (%d)", errRecords, v.rows, n))
+					}
+				}
+				return commit()
+			}
+			if err != nil {
+				return err
+			}
+			val, err := f.Type.vecOf(idx, e, v.round)
+			if err != nil {
+				return fmt.Errorf("vector %d: %w", n, err)
+			}
+			row := []byte(op)
+			if lines == nil {
+				row = strconv.AppendInt(append(append(append(row, '{'), keyName...), ':'), v.first+n, 10)
+			} else {
+				l, err := line()
+				if err != nil {
+					return err
+				}
+				if len(l) < 2 || l[0] != '{' || !json.Valid(l) || typedJSONText(l) != nil {
+					return fmt.Errorf("%w: %s: the line of vector %d is not a JSON object", errRecords, v.rows, n)
+				}
+				if row = append(row, bytes.TrimSpace(l[:len(l)-1])...); row[len(row)-1] == '{' {
+					return fmt.Errorf("%w: %s: the line of vector %d has no key", errRecords, v.rows, n)
+				}
+			}
+			row = append(append(append(row, ','), name...), ':', '"')
+			row = append(base64.StdEncoding.AppendEncode(row, val), '"', '}', '}')
+			b.Raw = append(b.Raw, row)
+			if size += len(row); len(b.Raw) >= batch || int64(size) >= recBatchBytes/8 {
+				if err := commit(); err != nil {
+					return err
+				}
+			}
+		}
+	}()
+	if err != nil {
+		return nil, fmt.Errorf("after %d new, %d changed and %d equal rows, which are kept: %w", sum.Inserted, sum.Updated, sum.Unchanged, err)
+	}
+	return json.Marshal(sum)
+}
+
+// store exports a field's vectors, in key order, and the rows that have them.
+func (v *vecFlags) store(call vecCall, arg []string, gen uint64) (out json.RawMessage, err error) {
+	x, f, err := vecSchema(call, arg[0], arg[1], gen)
+	if err != nil {
+		return nil, err
+	}
+	ext := strings.ToLower(filepath.Ext(arg[2]))
+	if sparse := f.Type.Kind == TypedSparse; sparse != (ext == ".npz") || !sparse && ext != ".npy" && !(ext == ".fvecs" && f.Type.Elem == TypedFloat32) {
+		return nil, fmt.Errorf("%w: %s is written as %s", errRecords, f.Type, map[bool]string{true: ".npz", false: ".npy (or, of float32, .fvecs)"}[sparse])
+	}
+	type target struct {
+		name string
+		file *os.File
+		w    *bufio.Writer
+	}
+	var files []*target
+	defer func() {
+		for _, t := range files { // what is not finished gets no name
+			t.file.Close()
+			os.Remove(t.file.Name())
+		}
+	}()
+	create := func(name string) (*target, error) {
+		file, err := os.CreateTemp(filepath.Dir(name), "."+filepath.Base(name)+".*")
+		if err != nil {
+			return nil, err
+		}
+		t := &target{name, file, bufio.NewWriterSize(file, 1<<20)}
+		files = append(files, t)
+		return t, nil
+	}
+	to, err := create(arg[2])
+	if err != nil {
+		return nil, err
+	}
+	var rows *target
+	if v.rows != "" {
+		if rows, err = create(v.rows); err != nil {
+			return nil, err
+		}
+	}
+	descr := map[TypedKind]string{TypedFloat32: "<f4", TypedFloat64: "<f8"}[f.Type.Elem]
+	if ext == ".npy" {
+		if err := npyWrite(to.w, descr, "(0, 0)"); err != nil {
+			return nil, err
+		}
+	}
+	var ptr, indices, data []byte // of a sparse matrix
+	ptr = append(ptr, make([]byte, 8)...)
+	n, without := int64(0), int64(0)
+	ask := typedQuery{Base64: true, Limit: 4096, MaxBytes: 16 << 20}
+	if rows == nil {
+		ask.Fields = []string{f.Name}
+	}
+	for {
+		b, err := json.Marshal(ask)
+		if err != nil {
+			return nil, err
+		}
+		data1, err := call("GET typed/scan", url.Values{"id": {arg[0]}, "gen": {strconv.FormatUint(x.Root.Gen, 10)}, "q": {string(b)}}, nil)
+		if err != nil {
+			return nil, err
+		}
+		var r TypedReply
+		if err := json.Unmarshal(data1, &r); err != nil {
+			return nil, err
+		}
+		for _, row := range r.Rows {
+			var vec []byte
+			rest := []byte{'{'}
+			err := typedObject(row, func(name []byte, val json.RawMessage) error {
+				if string(name) != f.Name {
+					k, err := json.Marshal(string(name))
+					if len(rest) > 1 {
+						rest = append(rest, ',')
+					}
+					rest = append(append(append(rest, k...), ':'), val...)
+					return err
+				}
+				return json.Unmarshal(val, &vec)
+			})
+			if err != nil {
+				return nil, err
+			}
+			if vec == nil {
+				without++
+				continue
+			}
+			n++
+			if rows != nil {
+				rows.w.Write(append(rest, '}', '\n'))
+			}
+			switch ext {
+			case ".npz":
+				idx, e, _ := f.Type.vecParts(vec)
+				indices, data = append(indices, idx...), append(data, e...)
+				ptr = binary.LittleEndian.AppendUint64(ptr, uint64(len(indices)/4))
+			case ".fvecs":
+				to.w.Write(binary.LittleEndian.AppendUint32(nil, f.Type.Dim))
+				to.w.Write(vec)
+			default:
+				to.w.Write(vec)
+			}
+		}
+		if ask.After = r.Next; r.Next == "" {
+			break
+		}
+	}
+	if ext == ".npz" {
+		z := zip.NewWriter(to.w)
+		shape := binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(nil, uint64(n)), uint64(f.Type.Dim))
+		for _, a := range []struct {
+			name, descr, shape string
+			b                  []byte
+		}{{"indices", "<i4", fmt.Sprintf("(%d,)", len(indices)/4), indices}, {"indptr", "<i8", fmt.Sprintf("(%d,)", len(ptr)/8), ptr},
+			{"format", "|S3", "()", []byte("csr")}, {"shape", "<i8", "(2,)", shape}, {"data", descr, fmt.Sprintf("(%d,)", len(data)/f.Type.elemSize()), data}} {
+			w, err := z.CreateHeader(&zip.FileHeader{Name: a.name + ".npy", Method: zip.Store})
+			if err == nil {
+				err = npyWrite(w, a.descr, a.shape)
+			}
+			if err == nil {
+				_, err = w.Write(a.b)
+			}
+			if err != nil {
+				return nil, err
+			}
+		}
+		if err := z.Close(); err != nil {
+			return nil, err
+		}
+	}
+	for _, t := range files {
+		err := t.w.Flush()
+		if err == nil && t == to && ext == ".npy" {
+			if _, err = t.file.Seek(0, io.SeekStart); err == nil {
+				err = npyWrite(t.file, descr, fmt.Sprintf("(%d, %d)", n, f.Type.Dim))
+			}
+		}
+		if err = cmp.Or(err, t.file.Sync(), t.file.Chmod(0o644)); err != nil {
+			return nil, err
+		}
+	}
+	for len(files) > 0 {
+		t := files[0]
+		if err := cmp.Or(t.file.Close(), os.Rename(t.file.Name(), t.name)); err != nil {
+			return nil, err
+		}
+		files = files[1:]
+	}
+	return json.Marshal(map[string]any{"root": x.Root, "field": f.Name, "type": f.Type, "vectors": n, "rows_without": without})
 }
 
 // =============================================================================
