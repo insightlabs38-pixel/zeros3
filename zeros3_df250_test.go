@@ -86,6 +86,13 @@ func df250GraphOf(r *rand.Rand, keys []string, vecs [][]float32, near, far int) 
 		}
 		g.to = append(g.to, to)
 	}
+	for i := range g.to { // and back: no row is without a way to it
+		for _, n := range g.to[i][:min(near, len(g.to[i]))] {
+			if !slices.Contains(g.to[n], uint32(i)) && len(g.to[n]) < 4*near {
+				g.to[n] = append(g.to[n], uint32(i))
+			}
+		}
+	}
 	return g
 }
 
@@ -120,7 +127,7 @@ func (g *df250Graph) links(of []uint32, each func(int, []uint32) error) error {
 func (g *df250Graph) measure(of []uint32, out []float64) (bool, error) {
 	for i, n := range of {
 		d, _ := df250Distance(g.q.metric, g.q.v, g.vec[n])
-		out[i] = d * (1 + g.noise*float64(n%7-3))
+		out[i] = d * (1 + g.noise*float64(int(n%7)-3))
 	}
 	return g.noise == 0, nil
 }
@@ -446,6 +453,31 @@ func TestDF250Correlation(t *testing.T) {
 	}
 }
 
+// A graph whose distances are estimates leads to more rows than are asked for, and the rows say which are nearest.
+func TestDF250Estimates(t *testing.T) {
+	s := newTestStore(t)
+	at, vecs, g := df250Clusters(t, s, 1800, 3, 6)
+	g.noise = 0.05 // up to 15% either way
+	hit, total := 0, 0
+	for i := range 30 {
+		q := RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 10, Vector: df250JSON(vecs[i*7]), Where: &QueryExpr{Field: "tenth", Op: "lt", Value: json.RawMessage("8")}}
+		truth, err := s.RecordsNearest(t.Context(), &q)
+		mustOK(t, err)
+		q.Approximate = true
+		df250Use(t, g, 1, 1<<20, 1000)
+		res, err := s.RecordsNearest(t.Context(), &q)
+		mustOK(t, err)
+		for _, x := range res.Rows {
+			if total++; slices.ContainsFunc(truth.Rows, func(y json.RawMessage) bool { return string(x) == string(y) }) {
+				hit++
+			}
+		}
+	}
+	if t.Logf("%d of %d", hit, total); total != 300 || hit < 290 {
+		t.Fatalf("%d of %d rows found", hit, total)
+	}
+}
+
 // What a graph says is not believed: names of rows that are not selected or not there, links to nowhere, distances that are wrong.
 func TestDF250GraphDoubted(t *testing.T) {
 	s := newTestStore(t)
@@ -585,6 +617,7 @@ func TestDF250Refused(t *testing.T) {
 		`"near":"vec","vector":[0,0],"metric":"cosine","k":1`:          "InvalidArgument",
 		`"near":"n","vector":[1,2],"metric":"l2sq","k":1`:              "InvalidArgument",
 		`"near":"none","vector":[1,2],"metric":"l2sq","k":1`:           "InvalidArgument",
+		`"near":"vec","vector":[1],"metric":"l2sq","k":1,` + where:     "RowsAreNotAsDeclared",
 		`"near":"vec","vector":[1,2,3],"metric":"l2sq","k":1,` + where: "RowsAreNotAsDeclared",
 		near + `,"k":1`: "RowsAreNotAsDeclared", // rows 100 and 101 are selected too
 		near + `,"k":1,"where":{"field":"n","op":"eq","value":9}`:        "RowsAreNotAsDeclared",

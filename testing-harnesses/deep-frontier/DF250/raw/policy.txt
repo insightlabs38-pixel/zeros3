@@ -1,0 +1,177 @@
+# Policies over one graph in memory (code/walk), k 10, l2. Two data sets: ax = 100,000 arXiv titles (384 float32), fm = 60,000 Fashion-MNIST pictures (784).
+# near/none/far: the categories whose centre is nearest to, or farthest from, the query's vector, or days alone; then a window of days that leaves the share.
+# over = one search for 1.5k/share neighbours (at most 4096), filtered after; all = every node met is measured, only selected ones are kept;
+# sub = only selected nodes measured, others gone through (ACORN-1); subN = and N selected rows as starts; adaptS/R/F = list doubled until the k best
+# stay, at most R times, F links enough (-F: in the first round). dist: rows measured; fell: queries that went over to the exact way at half the rows.
+
+## First look, 30 queries, list 64
+# ax n=100000 dim=384 r=32 l=100 build 35.6s
+sel	corr	policy	recall	short	dist	lists	tests
+0.001	near	over	1.000	0	26418	4098	4096
+0.001	near	all	1.000	0	47986	11798	47985
+0.001	near	sub	0.227	23	21	471	14094
+0.001	near	sub+seeds	0.997	0	90	1731	49296
+0.001	none	over	0.430	29	26418	4098	4096
+0.001	none	all	1.000	0	96376	60650	96375
+0.001	none	sub	0.130	24	13	398	12319
+0.001	none	sub+seeds	0.477	0	52	1632	50840
+0.001	far	over	0.000	30	26418	4098	4096
+0.001	far	all	0.997	0	99923	88675	99922
+0.001	far	sub	0.053	28	7	151	4632
+0.001	far	sub+seeds	0.917	0	97	1266	34911
+0.05	near	over	0.993	0	3785	303	300
+0.05	near	all	0.987	0	2118	137	2117
+0.05	near	sub	0.963	1	2070	683	16041
+0.05	near	sub+seeds	0.997	0	2114	650	14689
+0.05	none	over	0.880	11	3785	303	300
+0.05	none	all	1.000	0	12598	1554	12597
+0.05	none	sub	0.987	0	930	1821	51423
+0.05	none	sub+seeds	0.987	0	909	1796	50628
+0.05	far	over	0.007	30	3785	303	300
+0.05	far	all	0.980	0	71331	24778	71330
+0.05	far	sub	0.540	4	1726	1518	45373
+0.05	far	sub+seeds	0.640	0	2005	1708	50643
+0.5	near	over	0.970	0	1210	69	64
+0.5	near	all	0.970	0	1244	72	1243
+0.5	near	sub	0.983	0	2249	155	3382
+0.5	near	sub+seeds	0.990	0	2093	136	2773
+0.5	none	over	0.960	0	1210	69	64
+0.5	none	all	0.990	0	2024	136	2023
+0.5	none	sub	0.993	0	4484	669	13914
+0.5	none	sub+seeds	0.993	0	4242	655	13412
+0.5	far	over	0.103	29	1210	69	64
+0.5	far	all	0.953	0	17553	2815	17552
+0.5	far	sub	0.903	0	4716	1365	39058
+0.5	far	sub+seeds	0.907	0	4646	1369	39094
+# fm n=60000 dim=784 r=32 l=100 build 22.0s
+sel	corr	policy	recall	short	dist	lists	tests
+0.001	near	over	0.637	14	10133	4099	4096
+0.001	near	all	1.000	0	59541	59541	59540
+0.001	near	sub	0.193	24	12	313	8243
+0.001	near	sub+seeds	0.987	0	59	1395	35959
+0.001	none	over	0.280	26	10133	4099	4096
+0.001	none	all	0.997	0	59541	59541	59540
+0.001	none	sub	0.093	24	8	266	7524
+0.001	none	sub+seeds	0.800	0	50	1495	43258
+0.001	far	over	0.033	29	10133	4099	4096
+0.001	far	all	0.993	0	59541	59541	59540
+0.001	far	sub	0.200	24	13	305	7980
+0.001	far	sub+seeds	0.970	0	60	1442	37465
+0.05	near	over	0.827	6	2000	305	300
+0.05	near	all	1.000	0	2890	804	2889
+0.05	near	sub	0.400	18	368	189	4351
+0.05	near	sub+seeds	1.000	0	875	421	8736
+0.05	none	over	0.567	13	2000	305	300
+0.05	none	all	1.000	0	15164	10100	15163
+0.05	none	sub	0.533	14	327	463	10413
+0.05	none	sub+seeds	1.000	0	631	812	17782
+0.05	far	over	0.033	29	2000	305	300
+0.05	far	all	0.993	0	41727	30988	41726
+0.05	far	sub	0.350	19	346	268	6541
+0.05	far	sub+seeds	0.950	0	934	815	19872
+0.5	near	over	1.000	0	879	70	64
+0.5	near	all	1.000	0	935	76	934
+0.5	near	sub	0.667	10	663	105	2058
+0.5	near	sub+seeds	1.000	0	900	105	1570
+0.5	none	over	0.723	9	879	70	64
+0.5	none	all	1.000	0	2584	774	2583
+0.5	none	sub	1.000	0	1138	333	6935
+0.5	none	sub+seeds	1.000	0	967	293	5743
+0.5	far	over	0.117	27	879	70	64
+0.5	far	all	0.980	0	10039	4727	10038
+0.5	far	sub	0.710	8	817	716	18488
+0.5	far	sub+seeds	0.950	0	1225	836	20709
+
+## The choice of starts and of the list, 60 queries
+# ax n=100000 dim=384 r=32 l=100 build 0.0s
+sel	corr	policy	recall	short	dist	lists	tests
+0.05	far	sub16	0.535	0	1380	966	29111
+0.05	far	sub64	0.548	0	1400	944	28473
+0.05	far	sub1024	0.637	0	1999	893	27237
+0.05	far	adapt64/4	0.835	0	3733	5728	154026
+0.2	far	sub16	0.707	0	2111	918	27783
+0.2	far	sub64	0.702	0	2166	921	27849
+0.2	far	sub1024	0.718	0	2910	877	26559
+0.2	far	adapt64/4	0.912	0	7378	4417	120743
+0.5	far	sub16	0.815	0	2773	805	23617
+0.5	far	sub64	0.805	0	2724	785	23021
+0.5	far	sub1024	0.807	0	3488	764	22393
+0.5	far	adapt64/4	0.943	0	8393	2762	73631
+
+## The policy taken (adapt64/6/-16, list 32) on 100 queries that no choice was made with
+# ax n=100000 dim=384 r=32 l=100 build 0.0s
+sel	corr	policy	recall	short	dist	lists	tests	fell
+0.02	near	over	0.999	0	7986	753	750	0
+0.02	near	all	0.993	0	1924	118	1923	0
+0.02	near	adapt64/6/-16	0.998	0	1485	654	16361	21
+0.02	none	over	0.862	26	7986	753	750	0
+0.02	none	all	0.994	0	16704	2224	16703	0
+0.02	none	adapt64/6/-16	0.979	0	868	3055	89188	9
+0.02	far	over	0.010	100	7986	753	750	0
+0.02	far	all	0.971	0	73622	23149	73621	0
+0.02	far	adapt64/6/-16	0.960	0	2950	1563	45857	86
+0.05	near	over	0.998	0	3854	304	300	0
+0.05	near	all	0.983	0	1196	64	1195	0
+0.05	near	adapt64/6/-16	0.999	0	2092	605	14282	3
+0.05	none	over	0.825	30	3854	304	300	0
+0.05	none	all	0.987	0	9127	1027	9126	0
+0.05	none	adapt64/6/-16	0.983	0	1442	2711	75801	2
+0.05	far	over	0.007	100	3854	304	300	0
+0.05	far	all	0.963	0	54619	13618	54618	0
+0.05	far	adapt64/6/-16	0.946	0	6543	2704	78182	74
+0.2	near	over	0.978	0	1362	80	75	0
+0.2	near	all	0.961	0	861	43	860	0
+0.2	near	adapt64/6/-16	0.995	0	2887	346	7596	0
+0.2	none	over	0.865	23	1362	80	75	0
+0.2	none	all	0.981	0	2832	226	2831	0
+0.2	none	adapt64/6/-16	0.996	0	2946	1451	36506	0
+0.2	far	over	0.020	100	1362	80	75	0
+0.2	far	all	0.944	0	27243	4593	27242	0
+0.2	far	adapt64/6/-16	0.927	0	10471	4555	125301	11
+0.5	near	over	0.952	0	788	38	32	0
+0.5	near	all	0.956	0	805	39	804	0
+0.5	near	adapt64/6/-16	0.987	0	2083	136	2681	0
+0.5	none	over	0.891	10	788	38	32	0
+0.5	none	all	0.970	0	1297	79	1296	0
+0.5	none	adapt64/6/-16	0.993	0	4355	713	14994	0
+0.5	far	over	0.045	100	788	38	32	0
+0.5	far	all	0.952	0	11218	1450	11217	0
+0.5	far	adapt64/6/-16	0.965	0	9652	3083	80854	0
+# fm n=60000 dim=784 r=32 l=100 build 0.0s
+sel	corr	policy	recall	short	dist	lists	tests	fell
+0.02	near	over	0.711	32	3289	755	750	0
+0.02	near	all	1.000	0	5167	2218	5166	0
+0.02	near	adapt64/6/-16	1.000	0	742	498	11315	10
+0.02	none	over	0.349	67	3289	755	750	0
+0.02	none	all	1.000	0	16620	10205	16619	0
+0.02	none	adapt64/6/-16	0.994	0	377	1139	26947	2
+0.02	far	over	0.012	99	3289	755	750	0
+0.02	far	all	0.985	0	44042	33300	44041	0
+0.02	far	adapt64/6/-16	0.959	0	913	781	19298	21
+0.05	near	over	0.806	21	1925	305	300	0
+0.05	near	all	0.997	0	2589	778	2588	0
+0.05	near	adapt64/6/-16	0.996	0	858	360	7858	0
+0.05	none	over	0.264	78	1925	305	300	0
+0.05	none	all	0.999	0	15390	9629	15389	0
+0.05	none	adapt64/6/-16	0.999	0	659	776	17589	1
+0.05	far	over	0.000	100	1925	305	300	0
+0.05	far	all	0.989	0	39492	28839	39491	0
+0.05	far	adapt64/6/-16	0.940	0	1026	817	19727	0
+0.2	near	over	0.956	6	935	81	75	0
+0.2	near	all	0.997	0	843	108	842	0
+0.2	near	adapt64/6/-16	0.999	0	961	143	2419	0
+0.2	none	over	0.397	68	935	81	75	0
+0.2	none	all	1.000	0	10233	6027	10232	0
+0.2	none	adapt64/6/-16	1.000	0	1136	461	10024	0
+0.2	far	over	0.015	100	935	81	75	0
+0.2	far	all	0.989	0	23483	15743	23482	0
+0.2	far	adapt64/6/-16	0.931	0	1028	812	19741	0
+0.5	near	over	0.998	0	632	38	32	0
+0.5	near	all	0.998	0	644	39	643	0
+0.5	near	adapt64/6/-16	1.000	0	843	84	1079	0
+0.5	none	over	0.593	45	632	38	32	0
+0.5	none	all	1.000	0	2664	959	2663	0
+0.5	none	adapt64/6/-16	1.000	0	976	255	5156	0
+0.5	far	over	0.065	96	632	38	32	0
+0.5	far	all	0.986	0	8825	4022	8824	0
+0.5	far	adapt64/6/-16	0.972	0	1325	882	21199	0

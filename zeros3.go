@@ -342633,7 +342633,7 @@ func rootsInUse(err error) bool {
 // never has a row that the predicate does not select, and never fewer than k while more are selected.
 //
 // Why the rows are found before the neighbours. How many of a query's neighbours a predicate selects does not follow from how many
-// rows it selects: with half of all rows selected but none of them near, a search for k/0.5 neighbours found one in ten
+// rows it selects: with half of all rows selected but none of them near, a search for 64 neighbours had one of the 10 nearest
 // (DF250 raw/policy.txt). So no search is widened by a guess from the share of selected rows. Instead:
 //
 //  1. The selected rows are found by key ranges, an index of values or a scan, whichever section 16zz9 takes, as a set of keys.
@@ -343166,10 +343166,10 @@ func (r *nearRun) split() (out []tqRange, err error) {
 		}
 		refs = kids
 	}
-	cuts = nearSpread(cuts, nearParts)
+	places := nearSpread(len(cuts), nearParts)
 	for _, x := range r.p.ranges {
-		for _, k := range cuts {
-			if k > x.lo && (x.hi == "" || k < x.hi) {
+		for _, i := range places {
+			if k := cuts[i]; k > x.lo && (x.hi == "" || k < x.hi) {
 				out = append(out, tqRange{x.lo, k})
 				x.lo = k
 			}
@@ -343274,8 +343274,8 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 	var seeds []uint32
 	st.Matches = int64(n)
 	if len(r.p.conj) > 0 && r.reads > nearSetRows {
-		for i := range min(nearSample, n) {
-			seeds = append(seeds, uint32(i*n/min(nearSample, n)))
+		for _, i := range nearSpread(n, nearSample) {
+			seeds = append(seeds, uint32(i))
 		}
 		if err := w.judge(ctx, seeds); err != nil {
 			return nil, err
@@ -343288,7 +343288,11 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 				return w.wide(err)
 			}
 		}
-		seeds = nearSpread(seeds, nearSeeds)
+		some := seeds
+		seeds = nil
+		for _, i := range nearSpread(len(some), nearSeeds) {
+			seeds = append(seeds, some[i])
+		}
 	} else if len(r.p.conj) > 0 {
 		if err := w.find(ctx); err != nil {
 			return w.wide(err)
@@ -343301,8 +343305,8 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 	}
 	if r.keys != nil {
 		seeds = seeds[:0]
-		for _, k := range nearSpread(r.keys, nearSeeds) {
-			if x, ok, err := g.node(k); err != nil {
+		for _, i := range nearSpread(len(r.keys), nearSeeds) {
+			if x, ok, err := g.node(r.keys[i]); err != nil {
 				return nil, err
 			} else if ok {
 				seeds = append(seeds, x)
@@ -343364,11 +343368,15 @@ func (w *nearWalk) wide(err error) ([]nearFound, error) {
 	return nil, err
 }
 
-// nearSpread is at most n of l, evenly.
-func nearSpread[T any](l []T, n int) (out []T) {
-	n = min(n, len(l))
+// nearSpread is at most n of the places below size: one of each of n equal stretches, where it looks like chance and is always the same. At
+// even steps keys that go round, as numbers given out in turn do, could leave out a whole kind of rows.
+func nearSpread(size, n int) (out []int) {
+	n = min(n, size)
 	for i := range n {
-		out = append(out, l[(2*i+1)*len(l)/(2*n)])
+		from, to := i*size/n, (i+1)*size/n
+		x := uint64(i+1) * 0x9e3779b97f4a7c15 // Fibonacci hashing
+		hi, _ := bits.Mul64(x^x>>29, uint64(to-from))
+		out = append(out, from+int(hi))
 	}
 	return out
 }
