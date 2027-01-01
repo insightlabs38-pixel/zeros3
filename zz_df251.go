@@ -515,6 +515,9 @@ func (s *Store) VectorExport(id string, gen uint64, field string, dim int, field
 		return nil, err
 	}
 	p := &VectorPart{Dim: dim, Generation: t.rd.root.Gen, Commitment: hex.EncodeToString(t.rd.root.commit[:]), Rows: []json.RawMessage{}}
+	if limit > 0 {
+		p.Vectors = make([]byte, 0, min(int64(limit), t.rd.root.Rows)*int64(dim)*4)
+	}
 	st, err := t.Scan(TypedScan{Fields: append(slices.Clone(fields), field), Limit: limit, After: after}, func(r *TypedRow) error {
 		v := &r.Values[len(fields)]
 		meta := *r
