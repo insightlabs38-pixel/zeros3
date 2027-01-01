@@ -352173,9 +352173,10 @@ func (s *Store) vectorMeasure(ctx context.Context, id string, t *TypedReader, q 
 	var x vqIndex
 	var of uint32 // the field
 	var binding IndexBinding
-	built, first := 0, 16
+	built, first, widest := 0, 16, 4096
 	if r, err := s.QuantFor(id, t.rd.root); err == nil {
 		x, of, a.metric, binding, built, first = &vqQuant{a: a, r: r}, r.Def().Field.ID, VectorMetric(r.Def().Metric), r.State().IndexBinding, int(r.State().Built), 4
+		widest = min(widest, 2*r.Cells()-1) // the first that is all of them, and no other
 	} else if !errors.Is(err, errNoAnn) {
 		return err
 	} else if r, err := s.AnnFor(id, t.rd.root); err == nil {
@@ -352218,7 +352219,7 @@ func (s *Store) vectorMeasure(ctx context.Context, id string, t *TypedReader, q 
 		return err
 	}
 	efforts := q.Efforts
-	for e := first; len(q.Efforts) == 0 && e <= 4096; e *= 2 {
+	for e := first; len(q.Efforts) == 0 && e <= max(first, widest); e *= 2 {
 		efforts = append(efforts, e)
 	}
 	table, err := vqMeasure(ctx, x, asks, self, truth, k, efforts, t.rd.root.Rows/4)

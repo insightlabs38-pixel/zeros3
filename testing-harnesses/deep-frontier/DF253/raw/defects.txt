@@ -1,32 +1,32 @@
 passes no defect (TestDF253(Model|Bounds|Deterministic|Refusals|Lifecycle|Query)): 
-caught what is likely is taken for sure: signs (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:178: ip, 1 bits: row 2201ff is at -34 true, its code says -33.93541838643739 to -31.950722599359352
-caught what is likely is taken for sure: all bits (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:178: l2sq, 8 bits: row 2202bb is at 933322.9329261411 true, its code says 933327.5175386016 to 933517.8152658361
+caught what is likely is taken for sure: signs (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:178: cosine, 1 bits: row 2202b3 is at 1.139866285181099 true, its code says 0.8925662208873044 to 1.1373220835331743
+caught what is likely is taken for sure: all bits (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:178: l2sq, 4 bits: row 2197 is at 122.20953447344081 true, its code says 118.13739748594116 to 122.10659991204525
 caught what rounding takes of the question is left out (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:424: 2 bits, try 0: 241.41802356694808 is not 241.53896428338197 +- 0.0004216153987559361
-caught nothing is taken for float32 (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:178: ip, 3 bits: row 220277 is at 527.6284022599983 true, its code says 527.6118336466025 to 527.6118336466025
+caught nothing is taken for float32 (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:178: l2sq, 4 bits: row 2134 is at 120536.50607221352 true, its code says 120536.50717153528 to 120536.50717153528
 caught the error of a code is rounded down (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:424: 2 bits, try 1: 124.86384884174942 is not 155.48697905915483 +- 28.498241514415124
-caught a cell counts as too far too early (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:258: l2sq, 4 bits, k 7: [{"? 1.2876329621046912e+07} {"? 2.8183564231746767e+07} {"E 3.599013129007835e+07} {" 6.79296342231
-caught the same under ip (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:258: ip, 3 bits, k 10: [{"x -3.958391978974066e+09} {! -1.0694228456328217e+09} {" -9.325758930843153e+08} {"
-caught an approximate answer says it is complete (TestDF253Model): zeros3_df253_test.go:258: approximate: &{Hits:[{Tuple:!g Distance:-2.102645528136353e+06} {Tuple:!G Distance:-2.100904033878339e+06} {Tuple:"? Distan
-caught rows are given that the filter does not take (TestDF253Model): zeros3_df253_test.go:258: ip, 1 bits, k 12: [{"? -30230.830078125} {!? -30138.5888671875} {!? -30005.203125} {"? -30003.3046875} {" -30002.7539062
+caught a cell counts as too far too early (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:258: l2sq, 4 bits, k 3: [{!? 8.58069041702972e+07} {"? 1.0300496139074412e+08} {"C 1.1677179785225144e+08}]
+caught the same under ip (TestDF253Bounds|TestDF253Model): zeros3_df253_test.go:260: ip, 1 bits, k 4: [{"Z -844.8608015279333} {"? -662.9828118813605} {!? -657.8124560089508} {!@ -539.3099258249182}]
+caught an approximate answer says it is complete (TestDF253Model): zeros3_df253_test.go:258: approximate: &{Hits:[{Tuple:"J Distance:-918.8216184117512}] Complete:true Cells:4 Routed:109 Refined:0 Read:17 Pages:0 Byt
+caught rows are given that the filter does not take (TestDF253Model): zeros3_df253_test.go:258: ip, 3 bits, k 2: [{!g -761105.0706691921} {"? -760010.8749488242}]
 caught cells without rows of the filter count (TestDF253Model|TestDF253Query): zeros3_df253_test.go:954: rows of group 1: &{Hits:[] Complete:false Cells:8 Routed:1000 Refined:0 Read:0 Pages:0 Bytes:0}
-caught the last rows are not measured (TestDF253Model|TestDF253Lifecycle): zeros3_df253_test.go:258: cosine, 7 bits, k 8: [{"N 0} {"? 4.784809084501518e-07} {" 4.796338403112443e-07} {  4.837447487027191e-07} {!< 4.837447
+caught the last rows are not measured (TestDF253Model|TestDF253Lifecycle): zeros3_df253_test.go:258: ip, 1 bits, k 1: [{"? -9808.990234375}]
 caught a stale index answers (TestDF253Refusals): zeros3_df253_test.go:740: an index that lags answers <nil>
-caught pages of another codebook are read (TestDF253Refusals): zeros3_df253_test.go:670: routes that name a codebook: an answer, complete true
-caught pages of another cell are read (TestDF253Refusals): zeros3_df253_test.go:670: routes that name a cell: an answer, complete true
-caught codes of other routes are read (TestDF253Refusals): zeros3_df253_test.go:670: codes that name routes: an answer, complete true
+caught pages of another codebook are read (TestDF253Refusals): zeros3_df253_test.go:670: routes of another codebook: an answer, complete true
+caught pages of another cell are read (TestDF253Refusals): zeros3_df253_test.go:670: routes of another cell: an answer, complete true
+caught codes of other routes are read (TestDF253Refusals): zeros3_df253_test.go:670: codes of another codebook: an answer, complete true
 caught the codebook is not compared with the state (TestDF253Refusals): zeros3_df253_test.go:670: state of another codebook: an answer, complete true
-caught a factor may be anything (TestDF253Refusals): zeros3_df253_test.go:670: a factor that no code has: an answer, complete true
+caught a factor may be anything (TestDF253Refusals): zeros3_df253_test.go:670: a factor too small: an answer, complete true
 caught numbers that are none are read (TestDF253Refusals): zeros3_df253_test.go:670: a length that is no number: an answer, complete true
 caught what follows a value is passed over (TestDF253Refusals): zeros3_df253_test.go:670: routes and more: an answer, complete true
-caught the directory is not compared with the state (TestDF253Refusals): zeros3_df253_test.go:670: state of another largest cell: an answer, complete true
-caught a row that moves stays in its old cell too (TestDF253Model|TestDF253Deterministic): zeros3_df253_test.go:258: [cell 4, part 0: not what the rows of the source give cell 4: 3 rows, the source has 2]
-caught parts that a cell has no more stay (TestDF253Model): zeros3_df253_test.go:258: [page 020000000000000006 is of no cell page 020000000200000001 is of no cell]
+caught the directory is not compared with the state (TestDF253Refusals): zeros3_df253_test.go:670: state of other rows: an answer, complete true
+caught a row that moves stays in its old cell too (TestDF253Model|TestDF253Deterministic): zeros3_df253_test.go:258: [cell 3, part 0: not what the rows of the source give cell 3, part 0: not what the rows of the source give cell 3, part 1: n
+caught parts that a cell has no more stay (TestDF253Model): zeros3_df253_test.go:258: [page 02000000000000000c is of no cell page 03000000000000000c is of no cell]
 caught the order of summing up depends on the cores (TestDF253Deterministic): zeros3_df253_test.go:471: 90 cells; on one core the index is another
 caught another distribution changes nothing (TestDF253Model): zeros3_df253_test.go:269: map[rebuilt rows:1 refreshed difference:10 refreshed rows:3]
 caught a partial index opens (TestDF253Deterministic): zeros3_df253_test.go:537: vector index: corrupt: page 0400000000 is not there
 caught the report is lost when it is built again (TestDF253Lifecycle): zeros3_df253_test.go:818: made again: "" <nil>
-caught an ordinary batch changes an index (TestDF253Refusals): zeros3_df253_test.go:679: an error that is no number: vector index: the collection is not a vector index
+caught an ordinary batch changes an index (TestDF253Refusals): zeros3_df253_test.go:679: routes of another codebook: vector index: the collection is not a vector index
 caught a decoded part is taken for that of another cell (TestDF253Refusals): zeros3_df253_test.go:670: a cell twice: an answer, complete true
 caught a vector too long for float32 is coded (TestDF253Refusals): zeros3_df253_test.go:730: <nil>
-caught an answer that is short of rows stays so (TestDF253Query): zeros3_df253_test.go:962: 500 rows of 700: {Mode:approx Complete:false Index:01a2d150-f145-7493-93cd-02acdefadd56/0000000000000004 Effort:2 Recall:0 W
+caught an answer that is short of rows stays so (TestDF253Query): zeros3_df253_test.go:962: 500 rows of 700: {Mode:approx Complete:false Index:01a2d16b-1e54-7f79-a82a-a469ba6c97f3/0000000000000004 Effort:2 Recall:0 W
 caught the signs of the turn are all alike (TestDF253Deterministic|TestDF253Bounds|TestDF253Query): zeros3_df253_test.go:439: all alike false: one element has 1 of 1
