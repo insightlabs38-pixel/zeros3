@@ -1176,6 +1176,47 @@ func TestDF256Tables(t *testing.T) {
 	}
 }
 
+// A file without the column that its table is partitioned by: its rows have the value of the partition, and conditions see it.
+func TestDF256Partition(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("in"))
+	long := func(l ...int64) []byte {
+		var b []byte
+		for _, v := range l {
+			b = binary.LittleEndian.AppendUint64(b, uint64(v))
+		}
+		return df256Column(repPQTInt64, -1, []df256Page{{typ: repPQPageData, n: len(l), body: append([]byte{2, 0, 0, 0, byte(len(l) << 1), 1}, b...)}}, true)
+	}
+	r := df212Do(t, s, TableChange{Create: true, Add: []TableAdd{df212Put(t, s, "in", "a.parquet", long(1, 2))}})
+	day := &iceType{kind: "date"}
+	df212Do(t, s, TableChange{Table: r.Table, Evolve: []TableEvolve{{Op: "add", Path: "c", Type: &iceType{kind: "string"}}, {Op: "add", Path: "d", Type: day}, {Op: "add", Path: "m", Type: &iceType{kind: "decimal", p: 9, s: 2}}},
+		Partition: &[]TablePartition{{Column: "c", Transform: "identity"}, {Column: "d", Transform: "identity"}, {Column: "m", Transform: "identity"}}})
+	add := df212Put(t, s, "in", "b.parquet", long(3, 4, 5))
+	add.Path = "data/b.parquet" // which says nothing of the partition
+	add.Partition = map[string]*string{"c": ptr("k"), "d": ptr("2024-02-29"), "m": ptr("-1.25")}
+	df212Do(t, s, TableChange{Table: r.Table, Add: []TableAdd{add}})
+	rel := must2(s.RelationOpen(RelFrom{Kind: "table", ID: r.Table}))
+	defer rel.Close()
+	old := `{"x":1}|{"x":2}`
+	now := `{"x":3,"c":"k","d":"2024-02-29T00:00:00Z","m":"-1.25"}|{"x":4,"c":"k","d":"2024-02-29T00:00:00Z","m":"-1.25"}|{"x":5,"c":"k","d":"2024-02-29T00:00:00Z","m":"-1.25"}`
+	for text, want := range map[string]string{"x > 0": "both", "c = 'k'": now, "c = 'x'": "", "c is null": old, "c is not null and d = '2024-02-29'": now, "m < 0 and x > 0": now, "m >= 0": "", "d < '2024-02-29' or x = 2": `{"x":2}`} {
+		for _, facts := range []string{"none", "make", "statistics", ""} {
+			for _, batch := range []int{1, 100} {
+				op, err := rel.Scan(RelScanOptions{Columns: []string{"x", "c", "d", "m"}, Where: df256Where(text), Facts: facts, Batch: batch})
+				var got []string
+				for _, l := range df256All(t, op, err) {
+					_, l, _ = strings.Cut(l, " {")
+					got = append(got, "{"+l)
+				}
+				slices.SortFunc(got, func(a, b string) int { return strings.Compare(a[:6], b[:6]) })
+				if x := strings.Join(got, "|"); x != want && !(want == "both" && x == old+"|"+now) {
+					t.Errorf("%s, facts %q: %s", text, facts, x)
+				}
+			}
+		}
+	}
+}
+
 // ---- record collections -----------------------------------------------------------------------------------------------
 
 // Typed and JSON collections under the conditions of section 16zz9's reference: the same rows as the reference and as RecordsQuery, page by page while the
@@ -1846,7 +1887,10 @@ func TestDF256Requests(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	for _, x := range []RelRequest{{From: from}, {Version: relVersion, From: from, Limit: -1}, {Version: relVersion, From: from, Workers: 1000}, {Version: relVersion, From: from, Facts: "all"}, {Version: relVersion, From: from, Select: []RelOut{{Expr: RelName("nope")}}}} {
+	if _, err := s.relationReply(context.Background(), &RelRequest{Version: relVersion, From: from, Workers: 1000}); err != nil { // as many as the host has
+		t.Error(err)
+	}
+	for _, x := range []RelRequest{{From: from}, {Version: relVersion, From: from, Limit: -1}, {Version: relVersion, From: from, Batch: 1 << 20}, {Version: relVersion, From: from, Facts: "all"}, {Version: relVersion, From: from, Select: []RelOut{{Expr: RelName("nope")}}}} {
 		if _, err := s.relationReply(context.Background(), &x); !errors.Is(err, errRel) {
 			t.Errorf("%+v: %v", x, err)
 		}

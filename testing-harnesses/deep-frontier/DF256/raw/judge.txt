@@ -1,0 +1,17 @@
+# The released command (engine blob 2b4c83c5b2e2a115c9453fbdabd29e15bababf71) judged by other programs. code/judge.py: random files (pyarrow 27: 6 codecs, 2 page versions, 7 encodings, nulls 0-100%, page checksums, INT96, decimals
+# of each kind, structs) and random requests, each with three of batch 1-5000, workers 1-5, facts none|known|make|statistics, against DuckDB 2.0.1 on a table of the same rows: rows, order, values.
+# An overflow in DuckDB has to be a failure here.
+seed 101: 400 requests, 3 ways each, 319212 rows in the answers, 0 differ
+seed 102: 400 requests, 3 ways each, 261703 rows in the answers, 0 differ
+seed 103: 400 requests, 3 ways each, 423117 rows in the answers, 0 differ
+# Before the last changes of the engine, seeds 11-13, 450 requests each: 1,631,241 rows, 0 differ but for 2 overflows, which the judge then did not know.
+# DuckDB loses rows with NaN where it uses a footer: 'f4 = NaN' gives 0 rows of a file and 244 of a table made from it; so the judge reads tables.
+# code/real.py: TPC-H SF 0.2 and TLC trips against DuckDB; typed trips with three revisions against SQLite
+same: TPC-H Q6, its rows: 23075 rows (DuckDB 23075), 0.07 s with printing; 7.9 MB read, 22.6 decoded, 50 pages, 0 passed over
+same: TPC-H Q1, what it sums: 1182954 rows (DuckDB 1182954), 0.80 s with printing; 7.4 MB read, 13.2 decoded, 60 pages, 0 passed over
+same: TPC-H Q12, its filter and cases: 6249 rows (DuckDB 6249), 0.06 s with printing; 6.4 MB read, 15.8 decoded, 50 pages, 0 passed over
+same: lineitem, comments: 106761 rows (DuckDB 106761), 0.16 s with printing; 10.6 MB read, 46.2 decoded, 20 pages, 0 passed over
+same: trips of July 2023, odd ones: 76703 rows (DuckDB 76703), 0.31 s with printing; 33.7 MB read, 57.4 decoded, 57 pages, 0 passed over
+same: all trips of January 2024: 2964624 rows (DuckDB 2964624), 1.21 s with printing; 2.7 MB read, 4.1 decoded, 14 pages, 0 passed over
+typed trips, 4 generations: 20 requests same as SQLite 3.55.0
+# The same scans from a running server (relation scan -endpoint, pages and tokens) and from the store: 3,996 and 300,000 rows, equal bytes.

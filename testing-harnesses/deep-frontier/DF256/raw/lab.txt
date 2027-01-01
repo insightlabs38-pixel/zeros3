@@ -1,0 +1,82 @@
+# TestDF256Lab, tag df256lab; go1.27.5, 4 vCPU, 15 GiB. Medians (least-greatest) of 3-9, arms in turn; peak: heap above the start, GC at 10%, sampled every 0.5 ms, in a run of its own.
+# trips: yellow_tripdata_2024-01 (2,964,624 rows, 3 row groups, zstd, codes and plain); lineitem: TPC-H SF 0.2 by DuckDB (1,199,969 rows, 10 row groups, zstd). Warm chunk cache. Engine blob 2b4c83c5b2e2a115c9453fbdabd29e15bababf71
+batch: 6 columns of 2.96M trips
+  batches of 1                         1782.88 ms  (1728.15-1944.79)      1.7 M rows/s  alloc   276.34 MB  peak   15.57 MB  rows 2964624 sum 1617229121698546786
+  batches of 16                         470.77 ms  (439.45-509.86)      6.3 M rows/s  alloc    84.40 MB  peak   15.49 MB  rows 2964624 sum 1617229121698546786
+  batches of 128                        379.61 ms  (378.94-388.76)      7.8 M rows/s  alloc    69.09 MB  peak   13.69 MB  rows 2964624 sum 1617229121698546786
+  batches of 1024                       370.76 ms  (361.73-376.31)      8.0 M rows/s  alloc    71.02 MB  peak   15.17 MB  rows 2964624 sum 1617229121698546786
+  batches of 1024                       380.03 ms  (371.98-405.40)      7.8 M rows/s  alloc    66.35 MB  peak   14.56 MB  rows 2964624 sum 1617229121698546786
+  batches of 8192                       370.03 ms  (351.50-377.52)      8.0 M rows/s  alloc    82.45 MB  peak   15.44 MB  rows 2964624 sum 1617229121698546786
+  batches of 65536                      392.08 ms  (384.31-395.34)      7.6 M rows/s  alloc    95.04 MB  peak   19.53 MB  rows 2964624 sum 1617229121698546786
+  whole chunks (pqDecodeFlat)          1030.70 ms  (1021.67-1072.76)      2.9 M rows/s  alloc  2220.42 MB  peak   77.57 MB  rows 2964624 sum 0
+columns: trips
+  1 column                              201.91 ms  (200.23-214.67)     14.7 M rows/s  alloc    41.99 MB  peak    3.04 MB  rows 2964624 sum 1617229120716857216
+  6                                     369.33 ms  (363.24-384.83)      8.0 M rows/s  alloc    69.10 MB  peak   14.17 MB  rows 2964624 sum 1617229121698546786
+  19                                    873.75 ms  (858.32-892.80)      3.4 M rows/s  alloc   162.79 MB  peak   28.50 MB  rows 2964624 sum 3237235434120674864
+  19, 2 workers                         388.91 ms  (387.50-413.27)      7.6 M rows/s  alloc   203.85 MB  peak   39.54 MB  rows 2964624 sum 3237235434120674864
+  19, 4 workers                         331.26 ms  (320.50-341.98)      8.9 M rows/s  alloc   190.07 MB  peak   38.16 MB  rows 2964624 sum 3237235434120674864
+lineitem: 8 columns of 1.2M rows
+  1 worker                              449.52 ms  (440.20-482.86)      2.7 M rows/s  alloc   202.88 MB  peak   19.87 MB  rows 1199969 sum 4965259355727705653
+  2 workers                             259.81 ms  (255.81-270.57)      4.6 M rows/s  alloc   205.81 MB  peak   31.43 MB  rows 1199969 sum 4965259355727705653
+  4 workers                             162.10 ms  (156.23-162.87)      7.4 M rows/s  alloc   211.85 MB  peak   59.52 MB  rows 1199969 sum 4965259355727705653
+  whole chunks (pqDecodeFlat)           665.87 ms  (655.10-677.00)      1.8 M rows/s  alloc  1211.68 MB  peak   30.11 MB  rows 1199969 sum 0
+selectivity: 19 columns
+  trip_distance > 100000                121.09 ms  (118.31-124.93)      0.0 M rows/s  alloc    37.40 MB  peak   16.15 MB  rows 1 sum 3413194020000315
+  trip_distance > 100000, all read first    834.62 ms  (831.49-844.44)      0.0 M rows/s  alloc   165.91 MB  peak   29.02 MB  rows 1 sum 0
+  trip_distance > 50                    702.83 ms  (684.20-718.59)      0.0 M rows/s  alloc   163.47 MB  peak   30.01 MB  rows 412 sum 1405250718586162668
+  trip_distance > 50, all read first    865.40 ms  (853.06-887.62)      0.0 M rows/s  alloc   169.06 MB  peak   29.94 MB  rows 412 sum 0
+  trip_distance > 10                    826.76 ms  (820.78-931.10)      0.3 M rows/s  alloc   165.94 MB  peak   27.85 MB  rows 228254 sum 3746260223979216135
+  trip_distance > 10, all read first    881.89 ms  (844.36-956.77)      0.3 M rows/s  alloc   162.41 MB  peak   27.92 MB  rows 228254 sum 0
+  trip_distance > 2                     851.95 ms  (842.91-1045.62)      1.4 M rows/s  alloc   163.81 MB  peak   29.18 MB  rows 1219108 sum 7685488197529848831
+  trip_distance > 2, all read first     925.21 ms  (825.88-1021.03)      1.3 M rows/s  alloc   172.15 MB  peak   28.19 MB  rows 1219108 sum 0
+  trip_distance >= 0                    886.64 ms  (882.91-963.12)      3.3 M rows/s  alloc   165.22 MB  peak   27.46 MB  rows 2964624 sum 3237235434120674864
+  trip_distance >= 0, all read first    867.62 ms  (863.68-943.22)      3.4 M rows/s  alloc   162.71 MB  peak   29.84 MB  rows 2964624 sum 0
+facts: row groups left out
+  orders 300000 to 310000, facts none     72.41 ms  (56.53-82.19)      0.1 M rows/s  alloc    39.45 MB  peak   11.82 MB  rows 10097 sum 8127077022380646167
+  orders 300000 to 310000, facts make     42.03 ms  (37.20-45.46)      0.2 M rows/s  alloc    22.14 MB  peak   12.87 MB  rows 10097 sum 8127077022380646167
+  orders 300000 to 310000, facts known     43.05 ms  (40.33-57.42)      0.2 M rows/s  alloc    22.14 MB  peak   12.90 MB  rows 10097 sum 8127077022380646167
+  orders 300000 to 310000, facts statistics     45.78 ms  (39.40-49.83)      0.2 M rows/s  alloc    22.11 MB  peak   12.71 MB  rows 10097 sum 8127077022380646167
+  one shipmode, comments: late          233.80 ms  (217.58-260.96)      0.0 M rows/s  alloc   110.28 MB  peak   12.57 MB  rows 3430 sum 0
+q6: revenue
+  1 worker                               88.99 ms  (86.31-114.01)      0.3 M rows/s  alloc    44.52 MB  peak    3.07 MB  rows 23075 sum 235862828967
+  again                                  91.16 ms  (88.57-110.72)      0.3 M rows/s  alloc    44.71 MB  peak    6.25 MB  rows 23075 sum 235862828967
+  4 workers                              34.02 ms  (30.81-39.93)      0.7 M rows/s  alloc    47.05 MB  peak   14.15 MB  rows 23075 sum 235862828967
+first batch of 19 columns, workers 1 p50 98.859389ms p95 108.531106ms
+first batch of 19 columns, workers 4 p50 34.470714ms p95 38.273053ms
+the same, workers by row groups side by side alone (relGroupRows 2^40), and by pages alone (0): q6, trips
+groups:
+  4 workers                              36.30 ms  (32.38-42.91)      0.6 M rows/s  alloc    48.11 MB  peak   15.07 MB  rows 23075 sum 235862828967
+  19, 2 workers                         759.43 ms  (750.50-773.24)      3.9 M rows/s  alloc   184.36 MB  peak   48.58 MB  rows 2964624 sum 3237235434120674864
+  19, 4 workers                         755.07 ms  (751.27-774.43)      3.9 M rows/s  alloc   184.42 MB  peak   64.43 MB  rows 2964624 sum 3237235434120674864
+pages:
+  4 workers                              92.50 ms  (75.03-134.49)      0.2 M rows/s  alloc    44.79 MB  peak    5.15 MB  rows 23075 sum 235862828967
+  19, 2 workers                         399.35 ms  (385.44-407.63)      7.4 M rows/s  alloc   204.91 MB  peak   43.01 MB  rows 2964624 sum 3237235434120674864
+  19, 4 workers                         339.03 ms  (324.81-341.65)      8.7 M rows/s  alloc   193.73 MB  peak   37.07 MB  rows 2964624 sum 3237235434120674864
+# TestDF256LabRecords: typed trips (56,551 rows, 7 fields, 4 generations)
+all rows, 7 fields
+  scan                                   14.18 ms  (10.22-28.82)      4.0 M rows/s  alloc     0.80 MB  peak    0.74 MB  rows 56551 sum 1598979525
+  scan again                             13.34 ms  (12.10-19.98)      4.2 M rows/s  alloc     0.80 MB  peak    0.70 MB  rows 56551 sum 1598979525
+  scan, batches of 1                    132.33 ms  (129.27-173.55)      0.4 M rows/s  alloc    60.64 MB  peak    1.65 MB  rows 56551 sum 1598979525
+  RecordsQuery (16zz9)                   17.04 ms  (13.96-25.39)      3.3 M rows/s  alloc     0.77 MB  peak    0.69 MB  rows 56551 sum 1598979525
+m > 30 (a quarter)
+  scan                                    9.78 ms  (8.40-19.38)      1.1 M rows/s  alloc     0.44 MB  peak    0.38 MB  rows 10535 sum 317537203
+  scan again                              8.56 ms  (8.26-13.33)      1.2 M rows/s  alloc     0.44 MB  peak    0.38 MB  rows 10535 sum 317537203
+  scan, batches of 1                    101.23 ms  (89.88-117.01)      0.1 M rows/s  alloc    41.54 MB  peak    1.53 MB  rows 10535 sum 317537203
+  RecordsQuery (16zz9)                    9.94 ms  (8.88-17.71)      1.1 M rows/s  alloc     0.41 MB  peak    0.31 MB  rows 10535 sum 317537203
+d > 20 (few)
+  scan                                    6.37 ms  (4.34-10.48)      0.0 M rows/s  alloc     0.33 MB  peak    0.27 MB  rows 217 sum 8206974
+  scan again                              6.74 ms  (5.54-11.04)      0.0 M rows/s  alloc     0.33 MB  peak    0.29 MB  rows 217 sum 8206974
+  scan, batches of 1                     86.92 ms  (71.53-100.53)      0.0 M rows/s  alloc    36.32 MB  peak    1.54 MB  rows 217 sum 8206974
+  RecordsQuery (16zz9)                    5.94 ms  (4.42-10.24)      0.0 M rows/s  alloc     0.32 MB  peak    0.29 MB  rows 217 sum 8206974
+a range of keys
+  scan                                    0.42 ms  (0.39-0.54)      2.4 M rows/s  alloc     0.15 MB  peak    0.00 MB  rows 1000 sum 20499500
+  scan again                              0.39 ms  (0.35-0.58)      2.6 M rows/s  alloc     0.15 MB  peak    0.15 MB  rows 1000 sum 20499500
+  scan, batches of 1                      2.40 ms  (2.25-3.57)      0.4 M rows/s  alloc     1.17 MB  peak    0.68 MB  rows 1000 sum 20499500
+  RecordsQuery (16zz9)                    0.54 ms  (0.50-0.75)      1.9 M rows/s  alloc     0.26 MB  peak    0.15 MB  rows 1000 sum 20499500
+# DuckDB on the same Parquet files outside of the store (code/duck.py), for the scale:
+DuckDB 2.0.1, 1 threads, q6: median 29.1 ms
+DuckDB 2.0.1, 1 threads, 19 columns of trips, a hash of each row: median 281.6 ms
+DuckDB 2.0.1, 1 threads, 19 columns, max of each: median 246.9 ms
+DuckDB 2.0.1, 4 threads, q6: median 11.9 ms
+DuckDB 2.0.1, 4 threads, 19 columns of trips, a hash of each row: median 108.3 ms
+DuckDB 2.0.1, 4 threads, 19 columns, max of each: median 99.8 ms

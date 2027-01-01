@@ -189,6 +189,12 @@ func TestDF256Lab(t *testing.T) {
 		}})
 	}
 	show("selectivity: 19 columns", 3, ways)
+	ways = nil
+	for _, f := range []string{"none", "make", "", "statistics"} {
+		ways = append(ways, scan("orders 300000 to 310000, facts "+map[string]string{"": "known"}[f]+f, line, RelScanOptions{Columns: lines, Where: where("l_orderkey between 300000 and 310000"), Facts: f}))
+	}
+	ways = append(ways, scan("one shipmode, comments: late", line, RelScanOptions{Columns: []string{"l_comment"}, Where: where("l_shipmode = 'MAIL' and l_quantity = 1")}))
+	show("facts: row groups left out", 5, ways)
 	q6 := "l_shipdate >= '1994-01-01' and l_shipdate < '1995-01-01' and l_discount between 0.05 and 0.07 and l_quantity < 24"
 	q6run := func(w int) func() (int64, int64) {
 		return func() (rows, sum int64) {

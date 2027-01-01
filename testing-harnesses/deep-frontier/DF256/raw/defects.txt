@@ -13,26 +13,28 @@ caught NaN is not greater (TestDF256Expressions|Conditions|Records): zeros3_df25
 caught the truth of another dictionary is used (TestDF256Conditions|Concurrent): zeros3_df256_test.go:845: "\"long\" = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 caught less than includes the bound (TestDF256Expressions|Conditions|Tables): zeros3_df256_test.go:486: round 35, size 1:
 caught a place of a projection that failed is given (TestDF256Expressions): zeros3_df256_test.go:486: round 20, size 1:
-caught nulls are not spread to their places (TestDF256Files|Nulls): zeros3_df256_test.go:1623: int64, row 2350: 84, want 56
-caught levels of a run are not read (TestDF256Files|Tables): zeros3_df256_test.go:746: relation: cannot be read: column part=new/e-polars.parquet: ehail_fee: parquet: damaged footer
-caught codes of a page after a dictionary's are mixed (TestDF256Files|Fallback): zeros3_df256_test.go:1507: batch 13: 872 and 872 rows, want 872
-caught texts are passed over by one too few (TestDF256Nulls): zeros3_df256_test.go:1623: text, row 2871: "vvv94", want "vvvv88"
-caught memory that a batch has is used again (TestDF256Files|Wide|Fallback): zeros3_df256_test.go:1342: 0
-caught a page's checksum is not compared (TestDF256Damage|Checksum): zeros3_df256_test.go:1711: sum: 3 rows, <nil>
+caught nulls are not spread to their places (TestDF256Files|Nulls): zeros3_df256_test.go:1664: int64, row 2350: 84, want 56
+caught levels of a run are not read (TestDF256Files|Tables): zeros3_df256_test.go:746: relation: cannot be read: column part=new/d-duckdb.parquet: ehail_fee: parquet: damaged footer
+caught codes of a page after a dictionary's are mixed (TestDF256Files|Fallback): zeros3_df256_test.go:1548: batch 13: 872 and 872 rows, want 872
+caught texts are passed over by one too few (TestDF256Nulls): zeros3_df256_test.go:1664: text, row 2871: "vvv94", want "vvvv88"
+caught memory that a batch has is used again (TestDF256Files|Wide|Fallback): zeros3_df256_test.go:1383: 0
+caught a page's checksum is not compared (TestDF256Damage|Checksum): zeros3_df256_test.go:1752: sum: 3 rows, <nil>
 caught an index beyond the dictionary (TestDF256Damage): panic: runtime error: index out of range [105] with length 70 [recovered, repanicked]
-caught text need not be UTF-8 (TestDF256Checksum): zeros3_df256_test.go:1711: utf8: 3 rows, <nil>
-caught nanoseconds are cut off (TestDF256Checksum): zeros3_df256_test.go:1711: nanos: 3 rows, <nil>
-caught long values do not end a batch (TestDF256Wide): zeros3_df256_test.go:1338: rows of a batch: 128
+caught text need not be UTF-8 (TestDF256Checksum): zeros3_df256_test.go:1752: utf8: 3 rows, <nil>
+caught nanoseconds are cut off (TestDF256Checksum): zeros3_df256_test.go:1752: nanos: 3 rows, <nil>
+caught long values do not end a batch (TestDF256Wide): zeros3_df256_test.go:1379: rows of a batch: 128
 caught deleted rows come (TestDF256Tables): zeros3_df256_test.go:1129: 2500 rows, want 2345
-caught the rest of a batch of long records is lost (TestDF256Wide): zeros3_df256_test.go:1313: 7 rows of 120, 2 batches, 406000 bytes
-caught long records do not end a batch (TestDF256Wide): zeros3_df256_test.go:1313: 300 rows of 300, 2 batches, 7102340 bytes
+caught the rest of a batch of long records is lost (TestDF256Wide): zeros3_df256_test.go:1354: 7 rows of 120, 2 batches, 406000 bytes
+caught long records do not end a batch (TestDF256Wide): zeros3_df256_test.go:1354: 300 rows of 300, 2 batches, 7102340 bytes
 caught a conjunct after one that can fail leaves out row groups (TestDF256Failures): zeros3_df256_test.go:895: batch 1, workers 1: 100 rows, <nil>, {Parts:3 Left:2 Unsure:0 Batches:100 Rows:300 Deleted:0 Selected:100 Pages:1 PagesSkipped:0 BytesRead:2420 
-caught an or is judged by one side (TestDF256Judged): zeros3_df256_test.go:1780: part=old/g-types.parquet, facts "make": 350 rows, want 699
-caught a literal on the left is judged as if on the right (TestDF256Judged): zeros3_df256_test.go:1780: part=new/i-plain.parquet, facts "make": 2 rows, want 15
-caught a scan goes on one row late (TestDF256Files|Requests): zeros3_df256_test.go:762: part=new/d-duckdb.parquet after 48: 350 rows, want 351
-caught a token is taken for another request (TestDF256Requests): zeros3_df256_test.go:1846: <nil>
-caught a copy lends the page (TestDF256Fallback): zeros3_df256_test.go:1491: a copy lends the page
+caught an or is judged by one side (TestDF256Judged): zeros3_df256_test.go:1821: part=old/g-types.parquet, facts "make": 350 rows, want 699
+caught a literal on the left is judged as if on the right (TestDF256Judged): zeros3_df256_test.go:1821: part=new/i-plain.parquet, facts "make": 2 rows, want 15
+caught a scan goes on one row late (TestDF256Files|Requests): zeros3_df256_test.go:762: part=old/h-types.parquet after 24: 174 rows, want 175
+caught a token is taken for another request (TestDF256Requests): zeros3_df256_test.go:1887: <nil>
+caught a copy lends the page (TestDF256Fallback): zeros3_df256_test.go:1532: a copy lends the page
 caught a closed scan does not wait for its helpers (TestDF256Life): zeros3_df256_test.go:1022: a page is still read
-caught another's collection is read below an owner (TestDF256Concurrent): zeros3_df256_test.go:2035: {Kind:tree ID:01a2d2fc-5982-7681-b857-ea9f52dbf91f Generation:0 Commitment: Path: Snapshot:0 Ref: AsOf: Fields:[]} is read by another owner
-caught a field of the same name is the file's (TestDF256Tables): zeros3_df256_test.go:1153: 879
-caught the head is read and not what was pinned (TestDF256Records|Requests): zeros3_df256_test.go:1230: "k000later" has 1 fields, want 0
+caught another's collection is read below an owner (TestDF256Concurrent): zeros3_df256_test.go:2079: {Kind:tree ID:01a2d30b-67ef-7ca5-80a9-910da2d37020 Generation:0 Commitment: Path: Snapshot:0 Ref: AsOf: Fields:[]} is read by another owner
+caught a field of the same name is the file's (TestDF256Tables): zeros3_df256_test.go:1153: 394
+caught facts judge a partition's column as null (TestDF256Partition): zeros3_df256_test.go:1213: c = 'k', facts "make":
+caught a partition's column is missing (TestDF256Partition): zeros3_df256_test.go:1213: c is null, facts "none": {"x":1}|{"x":2}|{"x":3}|{"x":4}|{"x":5}
+caught the head is read and not what was pinned (TestDF256Records|Requests): zeros3_df256_test.go:1271: "k000later" has 1 fields, want 0

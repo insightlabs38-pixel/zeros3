@@ -41,6 +41,8 @@ D = [  # what it does, the code, the code with relD(%d) where the defect is want
  ("a closed scan does not wait for its helpers", "	if x.help != nil {\n		x.help.wg.Wait()", "	if x.help != nil && !relD(%d) {\n		x.help.wg.Wait()", "Life"),
  ("another's collection is read below an owner", "		if err := s.ownHas(o, kind, x.From.ID, none); err != nil {\n			return nil, err\n		}\n		return s.relationReply", "		if err := s.ownHas(o, kind, x.From.ID, none); err != nil && !relD(%d) {\n			return nil, err\n		}\n		return s.relationReply", "Concurrent"),
  ("a field of the same name is the file's", "		name := q.x.fileName(t.fields[i].Name)\n", "		name := q.x.fileName(t.fields[i].Name)\n		if relD(%d) {\n			name = t.fields[i].Name\n		}\n", "Tables"),
+ ("facts judge a partition's column as null", "	if q.x.term != nil && !unheard {", "	if q.x.term != nil && (!unheard || relD(%d)) {", "Partition"),
+ ("a partition's column is missing", "		if v := g.fixed[f]; v != nil {", "		if v := g.fixed[f]; v != nil && !relD(%d) {", "Partition"),
  ("the head is read and not what was pinned", "	t.from.Generation, t.from.Commitment = gen, hex.EncodeToString(commit[:])\n", "	if !relD(%d) {\n		t.from.Generation, t.from.Commitment = gen, hex.EncodeToString(commit[:])\n	}\n", "Records|Requests"),
 ]
 D = [x for x in D if x[2]]
@@ -83,4 +85,4 @@ with tempfile.TemporaryDirectory() as d:
     with ThreadPoolExecutor(4) as p:
         lines = [l for _, l in sorted(p.map(run, list(enumerate(D)) + [(-1, ("no defect", "", "", ".*"))]))]
 open(sys.argv[1], "w").write("\n".join(lines) + "\n")
-print(sum(l.startswith("caught") for l in lines), "of", len(D), [l for l in lines if not l.startswith("caught")])
+print(sum(l.startswith("caught") and "no defect" not in l for l in lines), "of", len(D), [l for l in lines if not l.startswith("caught")])
