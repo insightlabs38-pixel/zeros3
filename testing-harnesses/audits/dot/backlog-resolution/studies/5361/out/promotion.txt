@@ -1,0 +1,110 @@
+mixed-promotion.nc i1_f4_f8 |i1 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i1_f8_f4 |i1 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i1_f4_i4 |i1 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc i1_f8_i8 |i1 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc i1_i2_f4 |i1 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc i1_i4_f8 |i1 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i1_f4_None |i1 {'scale_factor': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc i1_None_f4 |i1 {'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc i1_f8_f8 |i1 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i1_f4_f4 |i1 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc i2_f4_f8 <i2 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i2_f8_f4 <i2 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i2_f4_i4 <i2 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc i2_f8_i8 <i2 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc i2_i2_f4 <i2 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f4 <f4 False
+mixed-promotion.nc i2_i4_f8 <i2 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i2_f4_None <i2 {'scale_factor': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc i2_None_f4 <i2 {'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc i2_f8_f8 <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i2_f4_f4 <i2 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc i4_f4_f8 <i4 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i4_f8_f4 <i4 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i4_f4_i4 <i4 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc i4_f8_i8 <i4 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc i4_i2_f4 <i4 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f8 <f8 False
+mixed-promotion.nc i4_i4_f8 <i4 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 False
+mixed-promotion.nc i4_f4_None <i4 {'scale_factor': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i4_None_f4 <i4 {'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i4_f8_f8 <i4 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i4_f4_f4 <i4 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i8_f4_f8 <i8 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i8_f8_f4 <i8 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i8_f4_i4 <i8 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc i8_f8_i8 <i8 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc i8_i2_f4 <i8 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f8 <f8 False
+mixed-promotion.nc i8_i4_f8 <i8 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 False
+mixed-promotion.nc i8_f4_None <i8 {'scale_factor': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i8_None_f4 <i8 {'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc i8_f8_f8 <i8 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc i8_f4_f4 <i8 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u1_f4_f8 |u1 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u1_f8_f4 |u1 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u1_f4_i4 |u1 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc u1_f8_i8 |u1 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc u1_i2_f4 |u1 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc u1_i4_f8 |u1 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u1_f4_None |u1 {'scale_factor': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc u1_None_f4 |u1 {'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc u1_f8_f8 |u1 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u1_f4_f4 |u1 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc u4_f4_f8 <u4 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u4_f8_f4 <u4 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u4_f4_i4 <u4 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc u4_f8_i8 <u4 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc u4_i2_f4 <u4 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u4_i4_f8 <u4 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u4_f4_None <u4 {'scale_factor': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u4_None_f4 <u4 {'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u4_f8_f8 <u4 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u4_f4_f4 <u4 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u8_f4_f8 <u8 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u8_f8_f4 <u8 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u8_f4_i4 <u8 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc u8_f8_i8 <u8 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc u8_i2_f4 <u8 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u8_i4_f8 <u8 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u8_f4_None <u8 {'scale_factor': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u8_None_f4 <u8 {'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc u8_f8_f8 <u8 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc u8_f4_f4 <u8 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc f4_f4_f8 <f4 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc f4_f8_f4 <f4 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc f4_f4_i4 <f4 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc f4_f8_i8 <f4 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc f4_i2_f4 <f4 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc f4_i4_f8 <f4 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc f4_f4_None <f4 {'scale_factor': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc f4_None_f4 <f4 {'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc f4_f8_f8 <f4 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc f4_f4_f4 <f4 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f4 <f4 True
+mixed-promotion.nc f8_f4_f8 <f8 {'scale_factor': '<f4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc f8_f8_f4 <f8 {'scale_factor': '<f8', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc f8_f4_i4 <f8 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+mixed-promotion.nc f8_f8_i8 <f8 {'scale_factor': '<f8', 'add_offset': '<i8'} ok <f8 <f8 True
+mixed-promotion.nc f8_i2_f4 <f8 {'scale_factor': '<i2', 'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc f8_i4_f8 <f8 {'scale_factor': '<i4', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc f8_f4_None <f8 {'scale_factor': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc f8_None_f4 <f8 {'add_offset': '<f4'} ok <f8 <f8 True
+mixed-promotion.nc f8_f8_f8 <f8 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+mixed-promotion.nc f8_f4_f4 <f8 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f8 <f8 True
+scipy-scipy-example_2.nc Temperature <i4 {'scale_factor': '<f4', 'add_offset': '<i4'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_pck_scale_factor_only <i2 {'scale_factor': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc pck <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc pck_3 <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc pck_5 <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc pck_7 <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc pck_arr <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc one_dmn_rec_var_flt_scl <f4 {'scale_factor': '<f4'} ok <f4 <f4 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc one_dmn_rec_var_flt_mss_scl <f4 {'scale_factor': '<f4'} ok <f4 <f4 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_dbl_mss_val_dbl_pck <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_dbl_mss_val_sht_pck <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc scl_dbl_pck <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_flt_pck <i2 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f4 <f4 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_dbl_pck <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc non_rec_var_flt_pck <i2 {'scale_factor': '<f4', 'add_offset': '<f4'} ok <f4 <f4 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_dbl_mss_val_dbl_pck_lng <i4 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_dbl_mss_val_sht_pck_sht <i2 {'scale_factor': '<f8', 'add_offset': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc rec_var_flt_mss_val_flt_pck_flt <f4 {'scale_factor': '<f8'} ok <f8 <f8 True
+Unidata-netcdf-c-ref_nccopy3_subset.nc SALT <f4 {'scale_factor': '<f8'} ok <f8 <f8 True
+pydata-xarray-data-air_temperature.nc air <i2 {'scale_factor': '<f8'} ok <f8 <f8 True

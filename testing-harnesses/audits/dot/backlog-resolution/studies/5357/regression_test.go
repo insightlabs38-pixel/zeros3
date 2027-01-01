@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"testing"
 	"time"
@@ -194,6 +195,14 @@ type report5357 struct {
 }
 
 func TestNativeWideU8Cut5357(t *testing.T) {
+	raceInstrumented := false
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, setting := range info.Settings {
+			if setting.Key == "-race" && setting.Value == "true" {
+				raceInstrumented = true
+			}
+		}
+	}
 	old := runtime.GOMAXPROCS(1)
 	defer runtime.GOMAXPROCS(old)
 	families := []cutFamily5338{sift5338(t), mnist5343(t), windows5343(t, "go-byte-windows", os.Getenv("ZS_OWNER5343"), 0, 512, 4000), windows5343(t, "photo-byte-windows", os.Getenv("ZS_PHOTO5343"), 544, 1024, 1500)}
@@ -244,6 +253,11 @@ func TestNativeWideU8Cut5357(t *testing.T) {
 						t.Fatal("cut semantics", f.name, k, j, i, want, a, b)
 					}
 				}
+			}
+			// Race correctness still compares every actual row and cutoff above.
+			// Timing a race-instrumented kernel does not qualify performance.
+			if raceInstrumented {
+				continue
 			}
 			var x, y []float64
 			for rep := 0; rep < 6; rep++ {
@@ -297,6 +311,10 @@ func TestNativeWideU8Cut5357(t *testing.T) {
 				}
 			}
 		}
+	}
+	if raceInstrumented {
+		t.Log("race: all exact row/cutoff/dispatch-edge controls retained; performance-only repetitions omitted")
+		return
 	}
 	if sink5357 == 0 {
 		t.Fatal("vacuous")
