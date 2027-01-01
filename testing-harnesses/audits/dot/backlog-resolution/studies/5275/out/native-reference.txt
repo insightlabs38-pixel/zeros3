@@ -1,0 +1,10 @@
+=== RUN   TestFileTreeGatherActual5275
+    reference_test.go:311: china-64 ordinary {reads:2249 bytes:49556 refs:0 charge:0 elapsed:7152460 alloc:3102104} gathered {reads:142 bytes:49556 refs:142 charge:1747168 elapsed:1635747 alloc:923024}
+    reference_test.go:311: china-128 ordinary {reads:1969 bytes:49556 refs:0 charge:0 elapsed:7902028 alloc:2962416} gathered {reads:119 bytes:49556 refs:128 charge:5444892 elapsed:1723214 alloc:1150080}
+    reference_test.go:311: china-256 ordinary {reads:1889 bytes:49556 refs:0 charge:0 elapsed:10572433 alloc:2760664} gathered {reads:107 bytes:49556 refs:153 charge:12813388 elapsed:4969825 alloc:913040}
+    reference_test.go:311: flower-64 ordinary {reads:2249 bytes:49556 refs:0 charge:0 elapsed:22286004 alloc:3102888} gathered {reads:142 bytes:49556 refs:142 charge:1747168 elapsed:5492927 alloc:925456}
+    reference_test.go:311: flower-128 ordinary {reads:1969 bytes:49556 refs:0 charge:0 elapsed:213074145 alloc:2921568} gathered {reads:119 bytes:49556 refs:131 charge:5358160 elapsed:107528031 alloc:921768}
+    reference_test.go:311: flower-256 ordinary {reads:1889 bytes:49556 refs:0 charge:0 elapsed:128064982 alloc:3183008} gathered {reads:107 bytes:49556 refs:160 charge:12282532 elapsed:80126931 alloc:530472}
+--- PASS: TestFileTreeGatherActual5275 (1.96s)
+PASS
+ok  	command-line-arguments	1.985s
