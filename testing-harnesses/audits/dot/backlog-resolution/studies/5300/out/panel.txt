@@ -1,0 +1,19 @@
+=== RUN   TestSeekableWriterNative5300
+    regression_test.go:84: owner-r0 fixed exact bytes=3614068 frames=172
+    regression_test.go:84: owner-r1 fixed exact bytes=3849333 frames=183
+    regression_test.go:84: owner-r2 fixed exact bytes=3948771 frames=188
+    regression_test.go:84: owner-r0 cdc exact bytes=3504528 frames=116
+    regression_test.go:84: owner-r1 cdc exact bytes=3735553 frames=124
+    regression_test.go:84: owner-r2 cdc exact bytes=3833253 frames=127
+    regression_test.go:84: photo-r0 fixed exact bytes=1100785 frames=26
+    regression_test.go:84: photo-r1 fixed exact bytes=1100867 frames=26
+    regression_test.go:84: photo-r2 fixed exact bytes=1101122 frames=26
+    regression_test.go:84: photo-r0 cdc exact bytes=1101848 frames=24
+    regression_test.go:84: photo-r1 cdc exact bytes=1101932 frames=24
+    regression_test.go:84: photo-r2 cdc exact bytes=1102158 frames=24
+--- PASS: TestSeekableWriterNative5300 (10.95s)
+=== RUN   TestSeekableWriterControls5300
+--- PASS: TestSeekableWriterControls5300 (0.01s)
+=== RUN   TestSeekableWriterCLIHelper5300
+--- PASS: TestSeekableWriterCLIHelper5300 (0.00s)
+PASS
