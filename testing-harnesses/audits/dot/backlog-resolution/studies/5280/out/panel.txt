@@ -1,0 +1,18 @@
+=== RUN   TestCiftiNative5280
+    regression_test.go:185: base/row_major.dconn.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: base/source.dconn.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: base/source.dlabel.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: base/source.dscalar.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: base/source.dtseries.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: base/source.pconn.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: intent/source-3axis.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: intent/source.dconn.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: intent/source.dlabel.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: intent/source.dscalar.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: intent/source.dtseries.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:185: intent/source.pconn.nii actual whole and 32 semantic raw+scaled exact
+    regression_test.go:222: actual nontrivial CIFTI scaling 64 exact
+--- PASS: TestCiftiNative5280 (0.69s)
+=== RUN   TestCiftiCLIHelper5280
+--- PASS: TestCiftiCLIHelper5280 (0.00s)
+PASS
