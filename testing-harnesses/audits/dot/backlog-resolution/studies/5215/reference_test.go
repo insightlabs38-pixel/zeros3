@@ -182,9 +182,10 @@ func TestPhysicalMixedLineage5215(t *testing.T) {
 			}
 			for i := 0; i < int(g.NumRows); i++ {
 				v, p := col[0].value(i, &ats[0]), col[1].value(i, &ats[1])
-				if len(v) != 4 || p == nil {
-					t.Fatal("physical value")
+				if len(v) != 4 || len(p) < 4 || uint64(binary.LittleEndian.Uint32(p[:4])) != uint64(len(p)-4) {
+					t.Fatal("physical value / byte-array framing")
 				}
+				p = p[4:]
 				rid, seq := first+pos, ds
 				for j, a := range []*int64{&rid, &seq} {
 					if col[j+2] != nil {
