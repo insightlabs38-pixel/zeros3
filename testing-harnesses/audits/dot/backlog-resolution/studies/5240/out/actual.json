@@ -1,0 +1,414 @@
+{
+  "ml_dtypes": "0.7.0",
+  "results": [
+    {
+      "all_selected_historical_roots": {
+        "files": 6,
+        "selected_extent_bytes": 7654995,
+        "spans": 204,
+        "whole_referenced_file_bytes": 7654995
+      },
+      "all_versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "files": [
+        {
+          "bytes": 1848567,
+          "path": "d/78819ac3b9bceb1d8f6641e69b76cc85",
+          "sha256": "4aab382acff811a0f4727537414f3082bea14b3d08aea42b979ee2763abec2f8"
+        },
+        {
+          "bytes": 52789,
+          "path": "d/840922eeac85d4ff60dd6b9e6702f78c",
+          "sha256": "728715feb867c2c368ab5cacecdfc646b3675dde8b5e67f69f98610631959f88"
+        },
+        {
+          "bytes": 55917,
+          "path": "d/933d74bffb5bddb07078256ee31c2be6",
+          "sha256": "fe4e108ae6803232bc8dfef4811ec14e563ff25d114d20359bdfb58db77f9515"
+        },
+        {
+          "bytes": 1902133,
+          "path": "d/ab81006a1e1c759421660b12b4103602",
+          "sha256": "dd8652a3810aebb1543841ca84745ea6531ae1e4180e75aaba51ccc7695abdcf"
+        },
+        {
+          "bytes": 1897620,
+          "path": "d/eb8fdcb8bd1204c0af2b60861e19bfdc",
+          "sha256": "4acefc72ef761ffcdf1d02835b459bf86f68624ddecfd74cf8956472dbb93cc3"
+        },
+        {
+          "bytes": 1897969,
+          "path": "d/fc2e980c76b07ec530c834ef12081d1e",
+          "sha256": "ef0b9de28e7d93c6006596b5197fee1f930c457e9538a815738ad602b3f048e3"
+        },
+        {
+          "bytes": 251,
+          "path": "manifest.ocdbt",
+          "sha256": "5b7a87b4b3f03f0902c91115d0eaf045eeff40505b852e8f520c1e90737e3e36"
+        }
+      ],
+      "final_directory_bytes": 7655246,
+      "kind": "single",
+      "manifest_files": [
+        {
+          "bytes": 251,
+          "path": "manifest.ocdbt",
+          "sha256": "5b7a87b4b3f03f0902c91115d0eaf045eeff40505b852e8f520c1e90737e3e36"
+        }
+      ],
+      "phases": [
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 1,
+            "selected_extent_bytes": 1902133,
+            "spans": 43,
+            "whole_referenced_file_bytes": 1902133
+          },
+          "fresh_or_changed_bytes": 1902280,
+          "fresh_or_changed_files": 2,
+          "generation": 2,
+          "keys": 1033,
+          "logical_bytes": 1916857,
+          "phase": "base",
+          "physical_bytes": 1902280,
+          "physical_files": 2
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1902121,
+            "spans": 43,
+            "whole_referenced_file_bytes": 3799753
+          },
+          "fresh_or_changed_bytes": 1897824,
+          "fresh_or_changed_files": 2,
+          "generation": 3,
+          "keys": 1033,
+          "logical_bytes": 1916871,
+          "phase": "step1",
+          "physical_bytes": 3799957,
+          "physical_files": 3
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 3,
+            "selected_extent_bytes": 1902151,
+            "spans": 43,
+            "whole_referenced_file_bytes": 5648320
+          },
+          "fresh_or_changed_bytes": 1848817,
+          "fresh_or_changed_files": 2,
+          "generation": 4,
+          "keys": 1033,
+          "logical_bytes": 1916871,
+          "phase": "step2",
+          "physical_bytes": 5648570,
+          "physical_files": 4
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1902166,
+            "spans": 43,
+            "whole_referenced_file_bytes": 3800102
+          },
+          "fresh_or_changed_bytes": 1898102,
+          "fresh_or_changed_files": 2,
+          "generation": 5,
+          "keys": 1033,
+          "logical_bytes": 1916857,
+          "phase": "revert",
+          "physical_bytes": 7546422,
+          "physical_files": 5
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1898989,
+            "spans": 43,
+            "whole_referenced_file_bytes": 1950758
+          },
+          "fresh_or_changed_bytes": 52981,
+          "fresh_or_changed_files": 2,
+          "generation": 6,
+          "keys": 969,
+          "logical_bytes": 1912438,
+          "phase": "remove",
+          "physical_bytes": 7599270,
+          "physical_files": 6
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1902117,
+            "spans": 43,
+            "whole_referenced_file_bytes": 1953886
+          },
+          "fresh_or_changed_bytes": 56168,
+          "fresh_or_changed_files": 2,
+          "generation": 7,
+          "keys": 1033,
+          "logical_bytes": 1916857,
+          "phase": "reinsert",
+          "physical_bytes": 7655246,
+          "physical_files": 7
+        }
+      ],
+      "scope": "actual local TensorStore atomic transactions, official dump extent binding; no distributed coordinator or native implementation",
+      "version_tree_nodes": 2
+    },
+    {
+      "all_selected_historical_roots": {
+        "files": 6,
+        "selected_extent_bytes": 7654993,
+        "spans": 204,
+        "whole_referenced_file_bytes": 7654993
+      },
+      "all_versions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "files": [
+        {
+          "bytes": 1897968,
+          "path": "d/16e5efbda9c602cce3862925cdbdb1cc",
+          "sha256": "158b4e389d054822e4f349ffe072ce1f75e47695ea666d9aac734d3e2bc91790"
+        },
+        {
+          "bytes": 1897620,
+          "path": "d/61c0107b9cd3c02e6e79a82668e223ee",
+          "sha256": "ff6a292c5b4ec49019345616eb4af9018b49d13bd6a0d23d566984bb22f0c821"
+        },
+        {
+          "bytes": 52791,
+          "path": "d/c69b982ce27070b9f3f8e7ef01635b84",
+          "sha256": "e15bd253d36b15ccf1d688c029c3b4c184330b8ebbbb986667670760a4c4e480"
+        },
+        {
+          "bytes": 55917,
+          "path": "d/cf6083b2e5353d54f3f937cd52c30ec7",
+          "sha256": "e860b61fb4eb73b664e0ec6599a3fedca551c575e32706f237d22b560cb9e917"
+        },
+        {
+          "bytes": 1848565,
+          "path": "d/f03898e1ca2288855cabe3cc17da4a75",
+          "sha256": "92eb2115d2f67d269f9756a0e99d2c55d53b598774840ccba6cc93c2babb8f69"
+        },
+        {
+          "bytes": 1902132,
+          "path": "d/fec49437bc5835d0312cc1039199d71d",
+          "sha256": "64fcdc3b8113de1ad07d261f7cb8de6cb04958a6eab6ac2d27bcaa33285514bc"
+        },
+        {
+          "bytes": 84,
+          "path": "manifest.0000000000000001",
+          "sha256": "f85c716d1a2151f864e71e372c6abb56f675632d720d9b73828393885bbaf8ca"
+        },
+        {
+          "bytes": 147,
+          "path": "manifest.0000000000000002",
+          "sha256": "beaba53b8d876b32efd7511f06b18aa943324357a9abd1574fbbb66931c14e33"
+        },
+        {
+          "bytes": 204,
+          "path": "manifest.0000000000000003",
+          "sha256": "d5c61eb488758136c7af7651144da61ef5b25fe9e5d83bc16e8c0079944a57e3"
+        },
+        {
+          "bytes": 248,
+          "path": "manifest.0000000000000004",
+          "sha256": "6288099cd4da3eff1cd68370c68662e55435b299a4985e3f712d93a6b4207d28"
+        },
+        {
+          "bytes": 133,
+          "path": "manifest.0000000000000005",
+          "sha256": "86c097fc7d8cd8803f8000e9602a461f3efc6a4c28970642ce5584f971b0fe74"
+        },
+        {
+          "bytes": 192,
+          "path": "manifest.0000000000000006",
+          "sha256": "2865017076781ca307b28be5e059df9f8eb5ba9b9e6c0376bd6d457c6b4b4347"
+        },
+        {
+          "bytes": 250,
+          "path": "manifest.0000000000000007",
+          "sha256": "a0c3bc1cbf1ded1cc2fcac12a5435b6a74b8123a512014e0b45259b8f3f634ba"
+        },
+        {
+          "bytes": 54,
+          "path": "manifest.ocdbt",
+          "sha256": "7ac3b337b9007b8507a450159539ac189c9ccd094e751e0aa5d9369fbe7deb2e"
+        }
+      ],
+      "final_directory_bytes": 7656305,
+      "kind": "numbered",
+      "manifest_files": [
+        {
+          "bytes": 84,
+          "path": "manifest.0000000000000001",
+          "sha256": "f85c716d1a2151f864e71e372c6abb56f675632d720d9b73828393885bbaf8ca"
+        },
+        {
+          "bytes": 147,
+          "path": "manifest.0000000000000002",
+          "sha256": "beaba53b8d876b32efd7511f06b18aa943324357a9abd1574fbbb66931c14e33"
+        },
+        {
+          "bytes": 204,
+          "path": "manifest.0000000000000003",
+          "sha256": "d5c61eb488758136c7af7651144da61ef5b25fe9e5d83bc16e8c0079944a57e3"
+        },
+        {
+          "bytes": 248,
+          "path": "manifest.0000000000000004",
+          "sha256": "6288099cd4da3eff1cd68370c68662e55435b299a4985e3f712d93a6b4207d28"
+        },
+        {
+          "bytes": 133,
+          "path": "manifest.0000000000000005",
+          "sha256": "86c097fc7d8cd8803f8000e9602a461f3efc6a4c28970642ce5584f971b0fe74"
+        },
+        {
+          "bytes": 192,
+          "path": "manifest.0000000000000006",
+          "sha256": "2865017076781ca307b28be5e059df9f8eb5ba9b9e6c0376bd6d457c6b4b4347"
+        },
+        {
+          "bytes": 250,
+          "path": "manifest.0000000000000007",
+          "sha256": "a0c3bc1cbf1ded1cc2fcac12a5435b6a74b8123a512014e0b45259b8f3f634ba"
+        },
+        {
+          "bytes": 54,
+          "path": "manifest.ocdbt",
+          "sha256": "7ac3b337b9007b8507a450159539ac189c9ccd094e751e0aa5d9369fbe7deb2e"
+        }
+      ],
+      "phases": [
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 1,
+            "selected_extent_bytes": 1902132,
+            "spans": 43,
+            "whole_referenced_file_bytes": 1902132
+          },
+          "fresh_or_changed_bytes": 1902417,
+          "fresh_or_changed_files": 4,
+          "generation": 2,
+          "keys": 1033,
+          "logical_bytes": 1916857,
+          "phase": "base",
+          "physical_bytes": 1902417,
+          "physical_files": 4
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1902121,
+            "spans": 43,
+            "whole_referenced_file_bytes": 3799752
+          },
+          "fresh_or_changed_bytes": 1897824,
+          "fresh_or_changed_files": 2,
+          "generation": 3,
+          "keys": 1033,
+          "logical_bytes": 1916871,
+          "phase": "step1",
+          "physical_bytes": 3800241,
+          "physical_files": 6
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 3,
+            "selected_extent_bytes": 1902149,
+            "spans": 43,
+            "whole_referenced_file_bytes": 5648317
+          },
+          "fresh_or_changed_bytes": 1848813,
+          "fresh_or_changed_files": 2,
+          "generation": 4,
+          "keys": 1033,
+          "logical_bytes": 1916871,
+          "phase": "step2",
+          "physical_bytes": 5649054,
+          "physical_files": 8
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1902165,
+            "spans": 43,
+            "whole_referenced_file_bytes": 3800100
+          },
+          "fresh_or_changed_bytes": 1898101,
+          "fresh_or_changed_files": 2,
+          "generation": 5,
+          "keys": 1033,
+          "logical_bytes": 1916857,
+          "phase": "revert",
+          "physical_bytes": 7547155,
+          "physical_files": 10
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1898991,
+            "spans": 43,
+            "whole_referenced_file_bytes": 1950759
+          },
+          "fresh_or_changed_bytes": 52983,
+          "fresh_or_changed_files": 2,
+          "generation": 6,
+          "keys": 969,
+          "logical_bytes": 1912438,
+          "phase": "remove",
+          "physical_bytes": 7600138,
+          "physical_files": 12
+        },
+        {
+          "deleted_files": 0,
+          "final_directory_selected_root": {
+            "files": 2,
+            "selected_extent_bytes": 1902117,
+            "spans": 43,
+            "whole_referenced_file_bytes": 1953885
+          },
+          "fresh_or_changed_bytes": 56167,
+          "fresh_or_changed_files": 2,
+          "generation": 7,
+          "keys": 1033,
+          "logical_bytes": 1916857,
+          "phase": "reinsert",
+          "physical_bytes": 7656305,
+          "physical_files": 14
+        }
+      ],
+      "scope": "actual local TensorStore atomic transactions, official dump extent binding; no distributed coordinator or native implementation",
+      "version_tree_nodes": 2
+    }
+  ],
+  "tensorstore": "0.1.87"
+}

@@ -1,0 +1,22 @@
+=== RUN   TestRecordValueProof5225
+    proof_test.go:344: actual inline size=10 off=0 n=10 wire=5764 page_bytes=5708 touched_chunk_bytes=0 outside_chunk_bytes=0 outside_leaf_rows=2 outside_inline_bytes=0 whole=true exact=true
+    proof_test.go:344: actual inline size=10 off=10 n=0 wire=5764 page_bytes=5708 touched_chunk_bytes=0 outside_chunk_bytes=0 outside_leaf_rows=2 outside_inline_bytes=0 whole=true exact=true
+    proof_test.go:344: actual empty size=0 off=0 n=0 wire=5764 page_bytes=5708 touched_chunk_bytes=0 outside_chunk_bytes=0 outside_leaf_rows=2 outside_inline_bytes=10 whole=true exact=true
+    proof_test.go:344: actual empty size=0 off=0 n=0 wire=5764 page_bytes=5708 touched_chunk_bytes=0 outside_chunk_bytes=0 outside_leaf_rows=2 outside_inline_bytes=10 whole=true exact=true
+    proof_test.go:344: actual pkg/tool/linux_amd64/link size=7293518 off=0 n=7293518 wire=7299650 page_bytes=5708 touched_chunk_bytes=7293518 outside_chunk_bytes=0 outside_leaf_rows=2 outside_inline_bytes=10 whole=true exact=true
+    proof_test.go:344: actual pkg/tool/linux_amd64/link size=7293518 off=7293518 n=0 wire=5764 page_bytes=5708 touched_chunk_bytes=0 outside_chunk_bytes=0 outside_leaf_rows=2 outside_inline_bytes=10 whole=false exact=true
+    proof_test.go:344: actual pkg/tool/linux_amd64/link size=7293518 off=0 n=4096 wire=41705 page_bytes=5708 touched_chunk_bytes=35937 outside_chunk_bytes=31841 outside_leaf_rows=2 outside_inline_bytes=10 whole=false exact=true
+    proof_test.go:344: actual pkg/tool/linux_amd64/link size=7293518 off=3646759 n=4096 wire=267912 page_bytes=5708 touched_chunk_bytes=262144 outside_chunk_bytes=258048 outside_leaf_rows=2 outside_inline_bytes=10 whole=false exact=true
+    proof_test.go:344: actual pkg/tool/linux_amd64/link size=7293518 off=7289422 n=4096 wire=53942 page_bytes=5708 touched_chunk_bytes=48174 outside_chunk_bytes=44078 outside_leaf_rows=2 outside_inline_bytes=10 whole=false exact=true
+    proof_test.go:344: actual pkg/tool/linux_amd64/link size=7293518 off=35932 n=19 wire=76161 page_bytes=5708 touched_chunk_bytes=70389 outside_chunk_bytes=70370 outside_leaf_rows=2 outside_inline_bytes=10 whole=false exact=true
+    proof_test.go:344: actual pkg/tool/linux_amd64/link size=7293518 off=2431172 n=65536 wire=121713 page_bytes=5708 touched_chunk_bytes=115941 outside_chunk_bytes=50405 outside_leaf_rows=2 outside_inline_bytes=10 whole=false exact=true
+    proof_test.go:344: actual src/internal/trace/traceviewer/static/trace_viewer_full.html size=2618942 off=0 n=2618942 wire=2622945 page_bytes=3839 touched_chunk_bytes=2618942 outside_chunk_bytes=0 outside_leaf_rows=14 outside_inline_bytes=679 whole=true exact=true
+    proof_test.go:344: actual src/internal/trace/traceviewer/static/trace_viewer_full.html size=2618942 off=2618942 n=0 wire=3895 page_bytes=3839 touched_chunk_bytes=0 outside_chunk_bytes=0 outside_leaf_rows=14 outside_inline_bytes=679 whole=false exact=true
+    proof_test.go:344: actual src/internal/trace/traceviewer/static/trace_viewer_full.html size=2618942 off=0 n=4096 wire=124506 page_bytes=3839 touched_chunk_bytes=120607 outside_chunk_bytes=116511 outside_leaf_rows=14 outside_inline_bytes=679 whole=false exact=true
+    proof_test.go:344: actual src/internal/trace/traceviewer/static/trace_viewer_full.html size=2618942 off=1309471 n=4096 wire=99218 page_bytes=3839 touched_chunk_bytes=95319 outside_chunk_bytes=91223 outside_leaf_rows=14 outside_inline_bytes=679 whole=false exact=true
+    proof_test.go:344: actual src/internal/trace/traceviewer/static/trace_viewer_full.html size=2618942 off=2614846 n=4096 wire=36521 page_bytes=3839 touched_chunk_bytes=32622 outside_chunk_bytes=28526 outside_leaf_rows=14 outside_inline_bytes=679 whole=false exact=true
+    proof_test.go:344: actual src/internal/trace/traceviewer/static/trace_viewer_full.html size=2618942 off=120602 n=19 wire=258813 page_bytes=3839 touched_chunk_bytes=254910 outside_chunk_bytes=254891 outside_leaf_rows=14 outside_inline_bytes=679 whole=false exact=true
+    proof_test.go:344: actual src/internal/trace/traceviewer/static/trace_viewer_full.html size=2618942 off=872980 n=65536 wire=341246 page_bytes=3839 touched_chunk_bytes=337339 outside_chunk_bytes=271803 outside_leaf_rows=14 outside_inline_bytes=679 whole=false exact=true
+--- PASS: TestRecordValueProof5225 (0.69s)
+PASS
+ok  	command-line-arguments	0.728s
