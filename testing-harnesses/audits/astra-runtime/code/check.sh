@@ -146,6 +146,7 @@ case "$2" in
  attach) sel='^(TestAstraVerifiedDirectory|TestAstraNestedDestinations|TestDF42ServedReadsExact|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF134PurgePoints)$'; n=6;;
  attach-retired) sel='^(TestAstraVerifiedDirectory|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  attach-race) sel='^(TestAstraVerifiedDirectory|TestDF125OverlappedReads|TestDF134PurgePoints)$'; n=3;;
+ reclaim-reload) sel='^TestAstraServedOutput$'; n=1;;
  reclaim) sel='^(TestAstraServedOutput|TestAstraSpareAdmission|TestAstraOutputCredit|TestDF42Admission|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestDF134PurgePoints)$'; n=7;;
  reclaim-race) sel='^(TestAstraServedOutput|TestAstraOutputCredit|TestDF50ConcurrentPurge)$'; n=3;;
  price) sel='^(TestAstraServedOutput|TestAstraSpareAdmission|TestAstraOutputCredit|TestDF42Admission|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences)$'; n=6;;

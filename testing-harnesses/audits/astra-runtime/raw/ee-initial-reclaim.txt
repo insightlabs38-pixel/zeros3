@@ -1,0 +1,30 @@
+TestAstraOutputCredit
+TestAstraServedOutput
+TestAstraSpareAdmission
+TestDF134PurgePoints
+TestDF42Admission
+TestDF42VerifyIgnoresProgramCache
+TestDF50PurgeFences
+=== RUN   TestAstraOutputCredit
+--- PASS: TestAstraOutputCredit (0.06s)
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/program_charge
+=== RUN   TestAstraServedOutput/spare_program_space
+    zeros3_astra_inherit_test.go:323: missing reload
+=== RUN   TestAstraServedOutput/age
+--- FAIL: TestAstraServedOutput (1.37s)
+    --- PASS: TestAstraServedOutput/program_charge (0.66s)
+    --- FAIL: TestAstraServedOutput/spare_program_space (0.24s)
+    --- PASS: TestAstraServedOutput/age (0.02s)
+=== RUN   TestAstraSpareAdmission
+--- PASS: TestAstraSpareAdmission (0.01s)
+=== RUN   TestDF134PurgePoints
+--- PASS: TestDF134PurgePoints (0.02s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.00s)
+=== RUN   TestDF42VerifyIgnoresProgramCache
+2027/01/01 00:35:18 zeros3: authoritative body of manifest 01a2cfbe-cd3d-7da6-a59f-8003e768e46a unreadable, trying its CDC chunk list: cas: chunk 62c0a27ee04061236cdeb22f3ea92a93fc8e3744c16e2987a75d7455a642bbca is corrupt (content hash mismatch)
+--- PASS: TestDF42VerifyIgnoresProgramCache (0.39s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.00s)
+FAIL
