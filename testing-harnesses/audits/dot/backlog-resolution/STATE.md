@@ -7338,3 +7338,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual 07:29: 5099 native all0 but held mixed actual and significant hot isolated overhead, no count; 5112 alternative queued. 5100 native record capture transfer next/active. Current verified391bdc8...51/51,1021. No cumulative.
 
 - Actual 07:31: owner research/next still exact DF2479df15d5785cf8b538df4eba2d986efd1df62c1fb. 5113 actual legacy nested projection reference queued86807; 5099 held,5112 alternative queued;5100 active/next. User last informed1021 07:27:31, verified391bdc8...51/51. Reset-only successor0731. No cumulative.
+
+- Actual 07:34: verified0acdc99e27181d248aedb025bd143545983ba59e tree0d1097d7b8656565fcb4a73d9db0a9bfd61ae5fa 44/44,1021; 5100 initial normal failed explicit HTTP status, original preserved, corrected native queued92226. 5101 exact5093-only normal0, producer/race next. No cumulative.

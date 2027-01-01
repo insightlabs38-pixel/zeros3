@@ -172,6 +172,15 @@
  			k, id = fileTreeKind, q.q.Get("tree")
  		}
  		var root *bundleRoot
+@@ -224862,7 +224982,7 @@
+ 		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown root operation or method")
+ 		return
+ 	}
+-	writeVolumeError(w, err)
++	writeRecordsError(w, err)
+ }
+ 
+ // ---- clients --------------------------------------------------------------------
 @@ -224973,7 +225093,7 @@
  	if err != nil {
  		return res, fmt.Errorf("source: %w", err)

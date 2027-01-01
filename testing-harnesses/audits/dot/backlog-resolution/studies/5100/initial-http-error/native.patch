@@ -1,0 +1,358 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88738,7 +88738,7 @@
+ 	d.SnapshotCreateID, d.Export = true, exportKinds
+ 	d.Volumes = volumeAPICaps()
+ 	d.Patch = patchVersion
+-	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
++	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), recordKind.name(), "snapshot", "catalog", "history"}
+ 	d.Transaction = transactionVersionAPI
+ 	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
+ 	d.Derive = deriveAPI
+@@ -224639,6 +224639,104 @@
+ 	Next       string                `json:"next,omitempty"` // the answer was cut: send this as "from" to go on there
+ }
+ 
++// parseTransferRoot extends only the root-transfer protocol, not older volume/tree-only consumers.
++func parseTransferRoot(raw []byte) (*bundleRoot, error) {
++	r, err := parseTypedRoot(raw)
++	if err == nil {
++		return r, nil
++	}
++	rec, e := parseRecordsRoot(raw)
++	if e != nil {
++		return nil, err
++	}
++	return &bundleRoot{kind: recordKind, id: rec.ID, gen: rec.Gen, commit: rec.commit, rec: rec}, nil
++}
++
++// rootImportRecords uses the native record writer lock, exact destination base
++// and ordinary record admission, over the existing chunk negotiation. It is
++// available only to the store's administrator; owner-scoped record exports
++// retain their separately checked admission protocol.
++func (s *Store) rootImportRecords(r *bundleRoot, base uint64, baseCommit [32]byte, as, from string, o *owner) (res RootOffer, err error) {
++	if o != nil {
++		return res, errNoSuchRecords
++	}
++	if isOwnerID(r.id) {
++		return res, fmt.Errorf("%w: reserved collection ID", errRecords)
++	}
++	at, err := parseRootCursor(from)
++	if err != nil {
++		return res, err
++	}
++	id, gen, commit := r.id, r.gen, r.commit
++	if as != "" {
++		if base != 0 || !validSnapshotUUID(as) || isOwnerID(as) || as == id {
++			return res, fmt.Errorf("%w: a new record collection needs a distinct ID and no base", errRecords)
++		}
++		id, gen = as, 1
++	}
++	defer s.recLock(id)()
++	defer s.beginOp()()
++	defer s.maintTouch()
++	have, e := s.RecordsRootAt(id, gen)
++	if e == nil {
++		if as != "" && have.OriginID == r.id && have.OriginGen == r.gen && have.Origin == r.commit {
++			commit = have.commit
++		}
++		if have.commit != commit {
++			return res, errRecordsConflict
++		}
++		return RootOffer{Status: "present", Kind: "records", ID: id, Generation: gen, Commitment: hex.EncodeToString(commit[:])}, nil
++	} else if !errors.Is(e, errNoSuchRecords) {
++		return res, e
++	}
++	head, e := s.RecordsRootAt(id, 0)
++	var br *bundleRoot
++	if errors.Is(e, errNoSuchRecords) {
++		if base != 0 {
++			return res, fmt.Errorf("%w: record transfer lacks its base", errNoSuchRecords)
++		}
++	} else if e != nil {
++		return res, e
++	} else {
++		if base == 0 || head.Gen != base || head.commit != baseCommit || r.rec.ParentGen != base || r.rec.Parent != baseCommit || r.gen <= base {
++			return res, fmt.Errorf("%w: record transfer must follow the exact destination head", errRecordsConflict)
++		}
++		br = &bundleRoot{kind: recordKind, id: head.ID, gen: head.Gen, commit: head.commit, rec: head}
++	}
++	res = RootOffer{Status: "missing", Kind: "records", ID: id, Generation: gen, Commitment: hex.EncodeToString(commit[:])}
++	miss, next, err := s.rootMissing(r, br, at, nil)
++	if err == nil && len(miss) == 0 && (at != nil || next != nil) {
++		miss, next, err = s.rootMissing(r, br, nil, nil)
++	}
++	if err != nil {
++		return res, err
++	}
++	if len(miss) > 0 {
++		res.Next = next.String()
++		for _, c := range miss {
++			res.Missing = append(res.Missing, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
++		}
++		return res, nil
++	}
++	n := *r.rec
++	if as != "" {
++		n.ID, n.Gen, n.ParentGen, n.Parent, n.Created = id, 1, 0, [32]byte{}, time.Now().UTC()
++		n.OriginID, n.OriginGen, n.Origin = r.id, r.gen, r.commit
++	}
++	n.seal()
++	if as == "" && n.commit != r.commit {
++		return res, errRecordsRoot
++	}
++	if err := s.recAdmit(&n); err != nil {
++		return res, err
++	}
++	if err := s.recPublish(&n); err != nil {
++		return res, err
++	}
++	res.Status, res.Commitment = "imported", hex.EncodeToString(n.commit[:])
++	return res, nil
++}
++
+ // RootImport publishes r if the store holds all of it, and otherwise says what it lacks. as, when set, is the new ID
+ // under which r becomes generation 1, and from the Next of the answer before.
+ func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as, from string) (res RootOffer, err error) {
+@@ -224650,10 +224748,13 @@
+ 	if s.sharedOpen {
+ 		return res, errors.New("volume: the store is open read-only")
+ 	}
+-	r, err := parseTypedRoot(raw)
++	r, err := parseTransferRoot(raw)
+ 	if err != nil {
+ 		return res, err
+ 	}
++	if r.rec != nil {
++		return s.rootImportRecords(r, base, baseCommit, as, from, o)
++	}
+ 	at, err := parseRootCursor(from)
+ 	if err != nil {
+ 		return res, err
+@@ -224750,6 +224851,15 @@
+ 	if s.bundles != nil {
+ 		return nil // files do not change, and one of changes cannot open every map it has a root of (section 16zj3)
+ 	}
++	if r.rec != nil {
++		return s.holdUnder("records:"+volKey(r.id, r.gen), token, func() (func() error, error) {
++			rd, err := s.RecordsOpen(r.id, r.gen)
++			if err != nil {
++				return nil, err
++			}
++			return rd.Close, nil
++		})
++	}
+ 	return s.holdUnder(volKey(r.id, r.gen), token, func() (func() error, error) {
+ 		if r.vol != nil {
+ 			rd, err := s.VolumeOpenReader(r.id, r.gen)
+@@ -224809,14 +224919,24 @@
+ 	if !ok {
+ 		return
+ 	}
+-	q := parseVolQuery(rawQuery, "volume", "tree", "generation", "hold", "base", "base_commitment", "as", "from")
++	q := parseVolQuery(rawQuery, "volume", "tree", "records", "generation", "hold", "base", "base_commitment", "as", "from")
+ 	gen, base := uint64(q.num("generation", false)), uint64(q.num("base", false))
+ 	err, o := q.err, ownScope(r)
+ 	switch {
+ 	case err != nil:
+ 	case r.Method == http.MethodGet:
+ 		k, id := volumeKind, q.q.Get("volume")
+-		if id == "" {
++		if rid := q.q.Get("records"); rid != "" {
++			if o != nil {
++				err = errNoSuchRecords
++				break
++			}
++			if id != "" || q.q.Get("tree") != "" {
++				err = fmt.Errorf("%w: name one root", errVolumeArgument)
++				break
++			}
++			k, id = recordKind, rid
++		} else if id == "" {
+ 			k, id = fileTreeKind, q.q.Get("tree")
+ 		}
+ 		var root *bundleRoot
+@@ -224973,7 +225093,7 @@
+ 	if err != nil {
+ 		return res, fmt.Errorf("source: %w", err)
+ 	}
+-	r, err := parseTypedRoot(raw)
++	r, err := parseTransferRoot(raw)
+ 	if err == nil && (r.kind != cfg.Kind || r.id != cfg.ID) {
+ 		err = errors.New("the source sent another root")
+ 	}
+@@ -224993,7 +225113,7 @@
+ 			herr = nil
+ 		} else if herr == nil {
+ 			var h *bundleRoot
+-			if h, herr = parseTypedRoot(head); herr == nil && h.gen < r.gen {
++			if h, herr = parseTransferRoot(head); herr == nil && h.gen < r.gen {
+ 				// The destination's head must be a generation of this history, which the source shows.
+ 				mine, serr := rootCall(cfg.Source, http.MethodGet, url.Values{cfg.Kind.name(): {r.id}, "generation": {fmt.Sprint(h.gen)}}, nil, nil)
+ 				if errors.As(serr, &no) && no.status == http.StatusNotFound {
+@@ -225087,6 +225207,85 @@
+ 	return nil
+ }
+ 
++// transferRecordChain first proves a retained exact lineage from the receiver's
++// head to the target. The native root protocol then transfers each necessary
++// generation in order; a retry continues from the last published member.
++func transferRecordChain(cfg rootTransferConfig) (res RootTransferResult, err error) {
++	if cfg.AsNew {
++		return transferRoot(cfg)
++	}
++	sd, e := discoverRootPeer(cfg.Source)
++	if e != nil {
++		return res, e
++	}
++	dd, e := discoverRootPeer(cfg.Dest)
++	if e != nil {
++		return res, e
++	}
++	if !slices.Contains(sd.RootTransfer, "records") || !slices.Contains(dd.RootTransfer, "records") {
++		return res, fmt.Errorf("%w: both stores must offer record transfer", errRecords)
++	}
++	q := url.Values{"records": {cfg.ID}, "generation": {fmt.Sprint(cfg.Generation)}}
++	raw, e := rootCall(cfg.Source, http.MethodGet, q, nil, nil)
++	if e != nil {
++		return res, e
++	}
++	target, e := parseTransferRoot(raw)
++	if e != nil || target.kind != recordKind || target.id != cfg.ID {
++		return res, fmt.Errorf("%w: source record root", errRecords)
++	}
++	cfg.Generation = target.gen
++	raw, e = rootCall(cfg.Dest, http.MethodGet, url.Values{"records": {cfg.ID}}, nil, nil)
++	var no *peerRefusal
++	if errors.As(e, &no) && no.status == http.StatusNotFound {
++		return transferRoot(cfg)
++	}
++	if e != nil {
++		return res, e
++	}
++	head, e := parseTransferRoot(raw)
++	if e != nil || head.kind != recordKind || head.id != cfg.ID {
++		return res, fmt.Errorf("%w: destination record root", errRecords)
++	}
++	if head.gen >= target.gen {
++		return transferRoot(cfg)
++	}
++	chain := []uint64{}
++	cur := target
++	for cur.gen > head.gen {
++		chain = append(chain, cur.gen)
++		g, p := cur.parent()
++		if g == head.gen && p == head.commit {
++			break
++		}
++		if g <= head.gen || g >= cur.gen {
++			return res, fmt.Errorf("%w: no exact retained record lineage", errRecordsConflict)
++		}
++		raw, e = rootCall(cfg.Source, http.MethodGet, url.Values{"records": {cfg.ID}, "generation": {fmt.Sprint(g)}}, nil, nil)
++		if e != nil {
++			return res, e
++		}
++		cur, e = parseTransferRoot(raw)
++		if e != nil || cur.kind != recordKind || cur.id != cfg.ID || cur.gen != g || cur.commit != p {
++			return res, fmt.Errorf("%w: record parent changed", errRecordsConflict)
++		}
++	}
++	res.Base = head.gen
++	for _, g := range slices.Backward(chain) {
++		cfg.Generation = g
++		x, e := transferRoot(cfg)
++		if e != nil {
++			return res, e
++		}
++		res.RootOffer = x.RootOffer
++		res.Chunks += x.Chunks
++		res.Bytes += x.Bytes
++		res.Wire += x.Wire
++		res.Rounds += x.Rounds
++	}
++	return res, nil
++}
++
+ func runTransfer(args []string) {
+ 	f := flag.NewFlagSet("transfer", flag.ExitOnError)
+ 	from := f.String("from", "http://127.0.0.1:9000", "source ZeroS3 endpoint base URL")
+@@ -225099,16 +225298,17 @@
+ 	workers := f.Int("workers", defaultTransferWorkers, "maximum concurrent chunk transfers (1..32)")
+ 	volume, tree := f.String("volume", "", "volume UUID"), f.String("tree", "", "file tree UUID")
+ 	snap := f.String("snapshot", "", "snapshot ID")
++	records := f.String("records", "", "record collection UUID")
+ 	gen := f.Uint64("gen", 0, "generation (0: the head)")
+ 	asNew := f.Bool("as-new", false, "make it generation 1 of a new volume or tree at the destination")
+ 	wireLink := f.Int("wire-link-mbit", 0, "measured destination link rate: compress what is sent there if that saves time (0: never)")
+ 	f.Usage = func() {
+-		fmt.Fprintln(f.Output(), "usage: zeros3 transfer [flags] {-volume UUID | -tree UUID | -snapshot ID}  (between two running servers; sends only what the destination lacks. Objects: zeros3 replicate)")
++		fmt.Fprintln(f.Output(), "usage: zeros3 transfer [flags] {-volume UUID | -tree UUID | -records UUID | -snapshot ID}  (between two running servers; sends only what the destination lacks. Objects: zeros3 replicate)")
+ 		f.PrintDefaults()
+ 	}
+ 	f.Parse(args)
+ 	*region = envOverride(f, "region", envAWSRegion, *region)
+-	if f.NArg() != 0 || archiveSources(*volume != "", *tree != "", *snap != "") != 1 || *snap != "" && (*gen != 0 || *asNew) {
++	if f.NArg() != 0 || archiveSources(*volume != "", *tree != "", *snap != "", *records != "") != 1 || *snap != "" && (*gen != 0 || *asNew) {
+ 		f.Usage()
+ 		os.Exit(2)
+ 	}
+@@ -225121,11 +225321,17 @@
+ 		}
+ 		if *tree != "" {
+ 			cfg.Kind, cfg.ID = fileTreeKind, *tree
++		} else if *records != "" {
++			cfg.Kind, cfg.ID = recordKind, *records
+ 		} else if *snap != "" {
+ 			cfg.Snapshot, cfg.ID = true, *snap
+ 		}
+ 		var res RootTransferResult
+-		if res, err = transferRoot(cfg); err == nil {
++		send := transferRoot
++		if cfg.Kind == recordKind {
++			send = transferRecordChain
++		}
++		if res, err = send(cfg); err == nil {
+ 			volPrint(res)
+ 			return
+ 		}
+@@ -251243,9 +251449,6 @@
+ 		return out, fmt.Errorf("the source no longer has all of capture %s: %s", volKey(c.Series, c.Generation), strings.Join(c.Missing, "; "))
+ 	}
+ 	out.Series, out.Generation = c.Series, c.Generation
+-	if err := captureRecordsMember(c.Members); err != nil { // a collection moves by its own export (DF239)
+-		return out, err
+-	}
+ 	since := map[string]string{} // the snapshots of the capture before
+ 	if cfg.Before > 0 && cfg.Before < c.Generation {
+ 		if was, err := captureGet(cfg.Dest, cfg.ID, cfg.Before, false); err == nil {
+@@ -251259,9 +251462,13 @@
+ 	step := func(kind string, id string, gen uint64) error {
+ 		cfg.Kind, cfg.Snapshot, cfg.ID, cfg.Generation = nil, kind == "snapshot", id, gen
+ 		if !cfg.Snapshot {
+-			cfg.Kind = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[kind]
++			cfg.Kind = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records": recordKind}[kind]
+ 		}
+-		r, err := transferRoot(cfg)
++		send := transferRoot
++		if cfg.Kind == recordKind {
++			send = transferRecordChain
++		}
++		r, err := send(cfg)
+ 		out.Members = append(out.Members, r)
+ 		out.Status, out.Chunks, out.Bytes, out.Wire = r.Status, out.Chunks+r.Chunks, out.Bytes+r.Bytes, out.Wire+r.Wire
+ 		return err
+@@ -275550,12 +275757,12 @@
+ 			break
+ 		}
+ 		if err == nil {
+-			r, err = parseTypedRoot(raw)
++			r, err = parseTransferRoot(raw)
+ 		}
+ 		if err != nil {
+ 			return err
+ 		}
+-		if r.gen != gen || r.commit != parent {
++		if r.kind != cfg.Kind || r.gen != gen || r.commit != parent {
+ 			break
+ 		}
+ 	}

@@ -4,7 +4,10 @@ import (
 	"bufio"
 	"bytes"
 	"compress/gzip"
+	"errors"
+	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -88,6 +91,11 @@ func TestRecordsRootCaptureTransfer5100(t *testing.T) {
 	bs := httptest.NewServer(NewServer(b, destCreds, defaultRegion))
 	defer bs.Close()
 	cfg := rootTransferConfig{Source: syncClientConfig{Endpoint: as.URL, Creds: creds, Region: defaultRegion, HTTPClient: as.Client()}, Dest: syncClientConfig{Endpoint: bs.URL, Creds: destCreds, Region: defaultRegion, HTTPClient: bs.Client()}, ID: series, Generation: cap1.Generation, Workers: 1}
+	_, e = rootCall(cfg.Dest, http.MethodGet, url.Values{"records": {tr.ID}}, nil, nil)
+	var missing *peerRefusal
+	if !errors.As(e, &missing) || missing.status != http.StatusNotFound {
+		t.Fatal("destination absence status", e)
+	}
 	sent, e := sendCapture(cfg)
 	must(e)
 	if len(sent.Members) != 4 || sent.Chunks == 0 {

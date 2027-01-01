@@ -163,4 +163,7 @@ sub('''if err := captureRecordsMember(c.Members); err != nil { // a collection m
 	since := map[string]string{}''','''since := map[string]string{}''')
 sub('cfg.Kind = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[kind]','cfg.Kind = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records":recordKind}[kind]')
 sub('cfg.Kind = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records":recordKind}[kind]\n\t\t}\n\t\tr, err := transferRoot(cfg)','cfg.Kind = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records":recordKind}[kind]\n\t\t}\n\t\tsend:=transferRoot;if cfg.Kind==recordKind{send=transferRecordChain}\n\t\tr, err := send(cfg)')
+# Records errors carry the native status (in particular absence is 404, not
+# InternalError). writeRecordsError delegates all older volume errors unchanged.
+a=s.index('func (srv *Server) handleRoot(');b=s.index('// ---- clients',a);x=s[a:b];assert x.count('writeVolumeError(w, err)')==1;x=x.replace('writeVolumeError(w, err)','writeRecordsError(w, err)');s=s[:a]+x+s[b:]
 p.write_text(s)
