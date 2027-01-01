@@ -352916,6 +352916,7 @@ type vtSize struct {
 	some   []vecCacheKey // of blocks, spread over all
 	st     *packState    // nil: no pack of the store was remote
 	local  bool
+	paid   atomic.Uint64 // float64, of blocks of vectors: ms on the link for a few rows at a time, since all were fetched last (vecReads.paid)
 }
 
 // vtSizes keeps those that were asked for last, by the digest of the map and the part.
@@ -353046,7 +353047,7 @@ func (s *Store) vecHere(x *vecReads, t *TypedReader, f *TypedField) (bool, error
 	if !x.on() {
 		return true, nil
 	}
-	if z := s.vols.sizes.get(vtSizeKey{t.rd.root.tree.sum, fmt.Sprint("vectors ", f.ID)}, x); z != nil {
+	if z := s.vols.sizes.get(vtSizeKey{t.rd.root.tree.sum, fmt.Sprint("vectors ", f.ID)}, x); z != nil { // as sizeKey
 		return z.local, nil
 	}
 	if err := x.nodes(t.rd.root.tree, vtPrefix(vecKey(f.ID, ""))); err != nil {
@@ -353377,6 +353378,22 @@ type VectorWay struct {
 	x      *vqAnn
 }
 
+// paidFor adds what the reads since was, of a few rows of a generation, took on the link. Nobody need say how many questions are going to follow: when
+// this is as much as fetching all rows once, they are fetched, as if it had been paid towards it. So a session costs at most about twice what
+// it had cost with foresight (as one who rents until the rent is the price, and then buys).
+func (a *vqAt) paidFor(was VectorReads) {
+	if z := a.s.vols.sizes.get(a.sizeKey(), a.reads); z != nil && a.reads.on() {
+		is := *a.reads.spent()
+		ms := a.reads.link(VectorReads{Requests: is.Requests - was.Requests, Remote: is.Remote - was.Remote, Rounds: is.Rounds - was.Rounds})
+		for old := z.paid.Load(); !z.paid.CompareAndSwap(old, math.Float64bits(math.Float64frombits(old)+ms)); old = z.paid.Load() {
+		}
+	}
+}
+
+func (a *vqAt) sizeKey() vtSizeKey {
+	return vtSizeKey{a.t.rd.root.tree.sum, fmt.Sprint("vectors ", a.field.ID)}
+}
+
 // link is the time that reads take on the link, in ms.
 func (x *vecReads) link(r VectorReads) float64 {
 	if r.Requests == 0 || !x.on() {
@@ -353444,7 +353461,11 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 		each += float64(rows.Bytes) * vtPrices.read / 1e6 / cores
 	}
 	if a.field.Type.Kind == TypedVector && !math.IsNaN(each) {
-		out = append(out, &VectorWay{Way: "rows", MS: once + each*total, Once: once, Reads: rowReads})
+		w := &VectorWay{Way: "rows", MS: once + each*total, Once: once, Reads: rowReads}
+		if z := s.vols.sizes.get(a.sizeKey(), x); z != nil && only == nil && rows.Bytes <= vecCacheBytes { // what was paid for a few at a time counts towards all
+			w.MS -= min(once, math.Float64frombits(z.paid.Load()))
+		}
+		out = append(out, w)
 	} else {
 		return append(out, &VectorWay{Way: "rows", Reads: rowReads}), nil
 	}
@@ -353583,6 +353604,9 @@ func (a *vqAt) byCodes(ctx context.Context, x *vqAnn, asks [][]byte, k int, only
 	}
 	if int64(len(keys)) > max(rows/2, int64(4*k)) {
 		return nil, false, nil
+	}
+	if a.reads.on() {
+		defer a.paidFor(*a.reads.spent())
 	}
 	hits, seen, err := a.t.Nearest(ctx, &VectorSearch{Field: a.field.Name, Metric: a.metric, Queries: asks, K: k, Only: keys, reads: a.reads})
 	if err == nil && seen.NoVector > 0 {
@@ -354082,7 +354106,9 @@ func (a *vqAt) byWay(ctx context.Context, q *VectorQuery, asks [][]byte, k int, 
 	}
 	switch best.Way {
 	case "walk":
-		st.Way = "walk"
+		if st.Way = "walk"; a.reads.on() {
+			defer a.paidFor(*a.reads.spent())
+		}
 		return a.byIndex(ctx, q, []vqIndex{best.x}, asks, k, st)
 	case "codes":
 		if st.Mode, st.Way, st.Complete, st.Index = "exact", "codes", true, best.Index; q.Explain {
@@ -354093,6 +354119,9 @@ func (a *vqAt) byWay(ctx context.Context, q *VectorQuery, asks [][]byte, k int, 
 			return hits, err
 		}
 		st.Index, st.IndexAt, st.Why = "", nil, append(st.Why, best.Index+": its codes leave too many rows")
+	}
+	if z := a.s.vols.sizes.get(a.sizeKey(), a.reads); z != nil && only == nil {
+		defer z.paid.Store(0)
 	}
 	return rows(only)
 }

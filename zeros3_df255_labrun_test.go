@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net"
 	"os"
@@ -105,4 +106,42 @@ func df255First[A, B any](a A, _ B, err error) A {
 		panic(err)
 	}
 	return a
+}
+
+// TestDF255Session asks the cold generation DF255_ASKS questions one after the other from empty caches, by each way and by choice, with and without saying how many they are.
+func TestDF255Session(t *testing.T) {
+	dir, data := os.Getenv("DF255_DIR"), os.Getenv("DF255_DATA")
+	if dir == "" {
+		t.Skip("DF255_DIR")
+	}
+	var lab df255Lab
+	mustOK(t, json.Unmarshal(must2(os.ReadFile(dir+"/lab.json")), &lab))
+	link, done := df255Serve(t, dir+"/remote", time.Duration(df255Env("RTT", 30))*time.Millisecond, float64(df255Env("MBS", 60))*1e6)
+	defer done()
+	Q := df255Load(t, data+".query", 1000)
+	gen := lab.Gens[(len(lab.Gens)-1)/2]
+	for _, n := range []int{1, 5, 20, 100} {
+		for _, how := range []string{"rows", "codes", "auto", "auto expect"} {
+			for _, disk := range []int64{0} {
+				remoteDiskCacheBytes = disk
+				closeRemoteStore(dir + "/store")
+				s := must2(OpenStore(dir + "/store"))
+				link.gets.Store(0)
+				link.bytes.Store(0)
+				vtOnly = map[string]string{"rows": "rows", "codes": "codes"}[how]
+				way := map[string]int{}
+				began := time.Now()
+				for i := range n {
+					q := &VectorQuery{Version: 1, From: RecordsAt{ID: lab.Source, Generation: gen}, Field: "v", Metric: VectorMetric(os.Getenv("DF255_METRIC")), K: 10, Vectors: df251Asks(Q[i]), Select: []string{"tag"}}
+					if how == "auto expect" {
+						q.Expect = n - i
+					}
+					way[must2(s.VectorsQuery(t.Context(), q)).Stats.Way]++
+				}
+				fmt.Printf("%3d questions %-12s %7.0f ms, %4d GETs, %6d KB %v\n", n, how, float64(time.Since(began).Microseconds())/1000, link.gets.Load(), link.bytes.Load()/1024, way)
+				vtOnly = ""
+				s.Close()
+			}
+		}
+	}
 }

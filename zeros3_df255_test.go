@@ -717,6 +717,49 @@ func TestDF255Beside(t *testing.T) {
 	}
 }
 
+// What questions pay for a few rows at a time counts towards fetching all, and is forgotten when that is done.
+func TestDF255Paid(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	df249Set(t, &annPageBytes, 1<<10)
+	df249Set(t, &vecCacheBytes, int64(64<<20))
+	r := rand.New(rand.NewPCG(255, 7))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id, _, _, gens := df255Course(t, s, r)
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, false)
+	s = df255Fresh(t, dir, net)
+	defer s.Close()
+	ask := func(way string) *VectorAnswers {
+		t.Helper()
+		vtOnly = way
+		defer func() { vtOnly = "" }()
+		return must2(s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[0]}, Field: "emb", K: 3, Vectors: df251Asks(df251Vec(r, df251Dim)), Mode: "complete", Explain: way == ""}))
+	}
+	paid := func() float64 {
+		for k, z := range s.vols.sizes.m {
+			if strings.HasPrefix(k.part, "vectors") {
+				return math.Float64frombits(z.paid.Load())
+			}
+		}
+		t.Fatal("no size")
+		return 0
+	}
+	price := func() float64 { return ask("").Stats.Ways[0].MS }
+	before := price()
+	ask("codes")
+	now := paid()
+	if after := price(); now <= 0 || after >= before {
+		t.Fatalf("paid %v, a price of %v after %v", now, after, before)
+	}
+	if a := ask("rows"); a.Stats.Way != "rows" || paid() != 0 {
+		t.Fatalf("%+v, paid %v", a.Stats, paid())
+	}
+	if a := ask("codes"); a.Stats.Reads.Requests != 0 || paid() != 0 {
+		t.Fatalf("all is here: %+v, paid %v", *a.Stats.Reads, paid())
+	}
+}
+
 // What is read once is shared by the questions that are expected, and a price rises with what it has to fetch.
 func TestDF255Prices(t *testing.T) {
 	if n := vtSpread(0, 5) + vtSpread(1, 1); n != 1 || vtSpread(100, 1) < .999 || vtSpread(100, 1e6) < 99.9 || vtSpread(100, 1e6) > 100 {
