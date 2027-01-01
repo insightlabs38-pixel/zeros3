@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159320,7 +159320,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ac79f95300ca2cfba4d02d980d92c53bc0c6f6d55c39284ac8b948fb52508a72"
++const rgProducerSource = "f6e52375b497d86336085fef6f538531740cfc3cac63012ba652c709f0829a9c"
+ 
+ // END rgProducerSource
+ 
+@@ -298491,7 +298491,7 @@
+ 			return err
+ 		}
+ 		x := sha256.New()
+-		if _, err := io.CopyBuffer(struct{ io.Writer }{x}, struct{ io.Reader }{io.NewSectionReader(h, 0, i.Size)}, make([]byte, 1<<20)); err != nil {
++		if _, err := io.CopyBuffer(struct{ io.Writer }{x}, struct{ io.Reader }{io.NewSectionReader(h, 0, i.Size)}, make([]byte, min(1<<20, max(int64(1), i.Size)))); err != nil {
+ 			return err
+ 		}
+ 		if got := x.Sum(nil); [32]byte(got) != sum {

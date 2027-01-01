@@ -1,0 +1,15 @@
+=== RUN   TestFileTreeFinishScratch5022
+    regression_test.go:89: rep=0 stock=true files=97 body_bytes=10273102 scratch_charge=5797354 alloc=101756368 ns=27435365
+    regression_test.go:89: rep=0 stock=false files=97 body_bytes=10273102 scratch_charge=5797354 alloc=5940072 ns=16522071
+    regression_test.go:89: rep=1 stock=false files=97 body_bytes=10273102 scratch_charge=5797354 alloc=5940248 ns=20456038
+    regression_test.go:89: rep=1 stock=true files=97 body_bytes=10273102 scratch_charge=5797354 alloc=101756784 ns=30500265
+    regression_test.go:89: rep=2 stock=true files=97 body_bytes=10273102 scratch_charge=5797354 alloc=101756248 ns=19417315
+    regression_test.go:89: rep=2 stock=false files=97 body_bytes=10273102 scratch_charge=5797354 alloc=5940104 ns=15650109
+    regression_test.go:89: rep=3 stock=false files=97 body_bytes=10273102 scratch_charge=5797354 alloc=5940440 ns=13897548
+    regression_test.go:89: rep=3 stock=true files=97 body_bytes=10273102 scratch_charge=5797354 alloc=101756736 ns=26516269
+    regression_test.go:89: rep=4 stock=true files=97 body_bytes=10273102 scratch_charge=5797354 alloc=101756248 ns=20603096
+    regression_test.go:89: rep=4 stock=false files=97 body_bytes=10273102 scratch_charge=5797354 alloc=5940056 ns=11874238
+    regression_test.go:89: rep=5 stock=false files=97 body_bytes=10273102 scratch_charge=5797354 alloc=5940056 ns=11467024
+    regression_test.go:89: rep=5 stock=true files=97 body_bytes=10273102 scratch_charge=5797354 alloc=101756560 ns=36727993
+--- PASS: TestFileTreeFinishScratch5022 (0.41s)
+PASS
