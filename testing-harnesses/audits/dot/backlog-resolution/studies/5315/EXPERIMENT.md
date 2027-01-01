@@ -1,2 +1,4 @@
 # DF255-I4 native machine cost calibration reference
 Unchanged exact DF255 on Dot host. Actual SIFT10K database/query vectors, raw float32 and exact byte representation where values fit. Compare native hot scalar vector kernels against existing vtPrices from DF255 laboratory, equal exact sums and repeated balanced arms; report nanoseconds per element, full no-cut and independent early cutoff controls. This isolates kernel costs only, not complete planner latency or a default recalibration. Cross-check real Fashion/Weather source geometry via existing actual vector fixtures when available, then decide whether per-host calibration merit extends beyond a microbenchmark.
+
+Initial shell launch verified all inputs and archive but failed before native compilation due one unclosed disk guard quote. Original runner and launch result preserved; only quote corrected, syntax and new input pins verified. Native reference pending retry.

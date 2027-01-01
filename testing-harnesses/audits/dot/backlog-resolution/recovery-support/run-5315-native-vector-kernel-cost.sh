@@ -9,7 +9,7 @@ export PATH=/tmp/zs-go1275/go/bin:$PATH;test "$(go version)" = "go version go1.2
 sha256sum -c "$out/inputs-preflight.sha256"
 if [[ ! -f /tmp/zs-siftsmall5313.tgz ]];then curl -fLsS --retry 2 --max-time 120 https://github.com/TileDB-Inc/TileDB-Vector-Search/releases/download/0.0.1/siftsmall.tgz -o /tmp/zs-siftsmall5313.tgz;fi
 sha256sum -c studies/5313/out/source.sha256
-if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ') -lt 1800000000;then go clean -cache;fi
+if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ')" -lt 1800000000;then go clean -cache;fi
 build=$(mktemp -d "$TMPDIR/vkernel5315.XXXXXX");trap 'rm -rf -- "$build"' EXIT
 export ZS_SIFT5315="$build/source" ZS_OUT5315="$r/$out";mkdir "$ZS_SIFT5315"
 python - "$ZS_SIFT5315" <<'PY'

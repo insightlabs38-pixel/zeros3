@@ -1,0 +1,1 @@
+Direct exact DF255 native test-only live-first pack usage reference source prepared; exact stock full counts vs scalar/batched live-first across actual source records retained density. No native result yet; no change to existing warm graph incremental usage.

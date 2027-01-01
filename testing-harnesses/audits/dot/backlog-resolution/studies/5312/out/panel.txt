@@ -1,0 +1,13 @@
+=== RUN   TestVectorDistributionNative5312
+    regression_test.go:137: fashion-base.f32 native dense rows=512 null=1 exact axes=32
+    regression_test.go:137: fashion-stable.f32 native dense rows=512 null=1 exact axes=32
+    regression_test.go:137: fashion-mild.f32 native dense rows=512 null=1 exact axes=32
+    regression_test.go:137: fashion-shift.f32 native dense rows=512 null=1 exact axes=32
+    regression_test.go:137: weather-base.f32 native dense rows=192 null=1 exact axes=32
+    regression_test.go:137: weather-stable.f32 native dense rows=192 null=1 exact axes=32
+    regression_test.go:137: weather-mild.f32 native dense rows=192 null=1 exact axes=32
+    regression_test.go:137: weather-shift.f32 native dense rows=192 null=1 exact axes=32
+--- PASS: TestVectorDistributionNative5312 (1.09s)
+=== RUN   TestVectorDistributionCLIHelper5312
+--- PASS: TestVectorDistributionCLIHelper5312 (0.00s)
+PASS
