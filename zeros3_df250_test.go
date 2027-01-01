@@ -25,6 +25,8 @@ func df250Raw(v []float32) (b []byte) {
 	return b
 }
 
+func df250JSON(v []float32) json.RawMessage { b, _ := json.Marshal(v); return b }
+
 // df250Distance is the reference: sums of small multiples of 1/2 are exact in any order, so it shares nothing with the engine's lanes.
 func df250Distance(metric string, a, b []float32) (float64, bool) {
 	var d2, ab, aa, bb float64
@@ -50,7 +52,7 @@ type df250Graph struct {
 	at    map[string]uint32
 	noise float64 // of measure
 	hurt  func(to []uint32) []uint32
-	asked int
+	q     nearVector // of the request
 }
 
 func df250GraphOf(r *rand.Rand, keys []string, vecs [][]float32, near, far int) *df250Graph {
@@ -85,12 +87,11 @@ func df250GraphOf(r *rand.Rand, keys []string, vecs [][]float32, near, far int) 
 	return g
 }
 
-func (g *df250Graph) nodes() int                            { return len(g.key) }
-func (g *df250Graph) entries(*nearVector) ([]uint32, error) { return []uint32{g.start}, nil }
-func (g *df250Graph) Close() error                          { return nil }
-func (g *df250Graph) node(k string) (uint32, bool, error)   { n, ok := g.at[k]; return n, ok, nil }
+func (g *df250Graph) nodes() int                          { return len(g.key) }
+func (g *df250Graph) entries() ([]uint32, error)          { return []uint32{g.start}, nil }
+func (g *df250Graph) Close() error                        { return nil }
+func (g *df250Graph) node(k string) (uint32, bool, error) { n, ok := g.at[k]; return n, ok, nil }
 func (g *df250Graph) keys(of []uint32, out []string) error {
-	g.asked += len(of)
 	for i, n := range of {
 		out[i] = g.key[n]
 	}
@@ -108,9 +109,9 @@ func (g *df250Graph) links(of []uint32, each func(int, []uint32) error) error {
 	}
 	return nil
 }
-func (g *df250Graph) measure(q *nearVector, of []uint32, out []float64) (bool, error) {
+func (g *df250Graph) measure(of []uint32, out []float64) (bool, error) {
 	for i, n := range of {
-		d, _ := df250Distance(q.metric, q.v, g.vec[n])
+		d, _ := df250Distance(g.q.metric, g.q.v, g.vec[n])
 		out[i] = d * (1 + g.noise*float64(n%7-3))
 	}
 	return g.noise == 0, nil
@@ -122,7 +123,12 @@ func df250Use(t *testing.T, g *df250Graph, exact int, set int64) {
 	if nearExact, nearSetRows = exact, set; set == 0 {
 		nearJudge = 0 // however few rows there are, they are judged one by one
 	}
-	nearGraphOf = func(*Store, *RecordsReader, *tqField, string, string) (nearGraph, string, error) { return g, "", nil }
+	nearGraphOf = func(r *nearRun, _ *tqField) (nearGraph, string, error) {
+		x := *g
+		x.q = nearVector{metric: r.q.Metric}
+		err := json.Unmarshal(r.q.Vector, &x.q.v)
+		return &x, "", err
+	}
 }
 
 type df250Line struct {
@@ -219,14 +225,16 @@ func TestDF250NearestModel(t *testing.T) {
 			plain.at[string(v.B)] = uint32(i)
 		}
 		for n := range 120 {
-			q := RecordsNearest{Version: 1, From: at, Fields: fields, Near: "vec", Vector: vec(), Metric: []string{"l2sq", "cosine", "ip"}[r.IntN(3)], K: []int{1, 3, 10, 400}[r.IntN(4)]}
+			q := RecordsNearest{Version: 1, From: at, Fields: fields, Near: "vec", Metric: []string{"l2sq", "cosine", "ip"}[r.IntN(3)], K: []int{1, 3, 10, 400}[r.IntN(4)]}
+			qv := vec()
 			use := plain
 			if n%3 > 0 {
 				q.From, q.Fields, use = tat, nil, g
 			}
 			if q.Metric == "cosine" {
-				q.Vector[0] = 1
+				qv[0] = 1
 			}
+			q.Vector = df250JSON(qv)
 			e, truth := df247Expr(r, 3)
 			if r.IntN(10) > 0 {
 				q.Where = &e
@@ -254,7 +262,7 @@ func TestDF250NearestModel(t *testing.T) {
 					continue
 				}
 				if v := vecs[k]; v != nil {
-					if d, ok := df250Distance(q.Metric, q.Vector, v); ok {
+					if d, ok := df250Distance(q.Metric, qv, v); ok {
 						want, all[k] = append(want, hit{d, k}), d
 						continue
 					}
@@ -350,9 +358,11 @@ func TestDF250Correlation(t *testing.T) {
 		for _, set := range []int64{0, 1 << 20} { // rows judged as they are met; a set
 			hit, total, exact, walked := 0, 0, 0, int64(0)
 			for range 12 {
-				q := RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 10, Approximate: true, Where: &QueryExpr{}, Vector: slices.Clone(vecs[r.IntN(n/groups)*groups])}
+				q := RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 10, Approximate: true, Where: &QueryExpr{}}
+				qv := slices.Clone(vecs[r.IntN(n/groups)*groups])
 				mustOK(t, json.Unmarshal([]byte(c.where), q.Where))
-				q.Vector[0] += 0.01
+				qv[0] += 0.01
+				q.Vector = df250JSON(qv)
 				df250Use(t, g, 1, set)
 				res, err := s.RecordsNearest(t.Context(), &q)
 				mustOK(t, err)
@@ -397,7 +407,7 @@ func TestDF250GraphDoubted(t *testing.T) {
 	s := newTestStore(t)
 	at, vecs, g := df250Clusters(t, s, 1200, 3, 4)
 	q := func() *RecordsNearest {
-		return &RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 5, Approximate: true, Vector: vecs[0], Where: &QueryExpr{Field: "grp", Op: "eq", Value: json.RawMessage("1")}}
+		return &RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 5, Approximate: true, Vector: df250JSON(vecs[0]), Where: &QueryExpr{Field: "grp", Op: "eq", Value: json.RawMessage("1")}}
 	}
 	for _, set := range []int64{0, 1 << 20} {
 		df250Use(t, g, 1, set)
@@ -444,7 +454,7 @@ func TestDF250GraphDoubted(t *testing.T) {
 	}
 	// Nobody looks at a graph without being allowed to; a walk ends with its request.
 	df250Use(t, g, 1, 0)
-	nearGraphOf = func(*Store, *RecordsReader, *tqField, string, string) (nearGraph, string, error) {
+	nearGraphOf = func(*nearRun, *tqField) (nearGraph, string, error) {
 		panic("asked for a graph")
 	}
 	x := q()

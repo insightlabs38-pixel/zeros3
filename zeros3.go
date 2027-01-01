@@ -342676,41 +342676,23 @@ var (
 
 var errNearWide = errors.New("records nearest: too many rows for a set")
 
-// nearFloats is a vector of a request: numbers that a float32 can hold.
-type nearFloats []float32
-
-func (v *nearFloats) UnmarshalJSON(b []byte) error {
-	var l []*float32 // null would be taken for 0
-	if err := json.Unmarshal(b, &l); err != nil {
-		return tqErr("the vector: %v", err)
-	}
-	*v = make(nearFloats, len(l))
-	for i, x := range l {
-		if x == nil {
-			return tqErr("the vector: null at %d", i)
-		}
-		(*v)[i] = *x
-	}
-	return nil
-}
-
 // RecordsNearest is a request.
 type RecordsNearest struct {
-	Version     int        `json:"version"`
-	From        RecordsAt  `json:"from"`
-	Fields      []tqField  `json:"fields,omitempty"` // as in RecordsQuery
-	Near        string     `json:"near"`             // the field with the vectors
-	Vector      nearFloats `json:"vector"`
-	Metric      string     `json:"metric"` // l2sq, ip or cosine
-	K           int        `json:"k"`
-	Where       *QueryExpr `json:"where,omitempty"`
-	Select      []string   `json:"select,omitempty"`   // none: all but the vector
-	MaxRead     int64      `json:"max_read,omitempty"` // refuse to read more rows than this
-	Index       string     `json:"index,omitempty"`    // of values, as in RecordsQuery
-	Approximate bool       `json:"approximate,omitempty"`
-	Graph       string     `json:"graph,omitempty"`  // with approximate: the index of vectors that must be used
-	Effort      int        `json:"effort,omitempty"` // with approximate: the walk's list at first; more finds more
-	Explain     bool       `json:"explain,omitempty"`
+	Version     int             `json:"version"`
+	From        RecordsAt       `json:"from"`
+	Fields      []tqField       `json:"fields,omitempty"` // as in RecordsQuery
+	Near        string          `json:"near"`             // the field with the vectors
+	Vector      json.RawMessage `json:"vector"`           // as a value of the field's type has it; of binary: an array of numbers
+	Metric      string          `json:"metric"`           // l2sq, ip or cosine
+	K           int             `json:"k"`
+	Where       *QueryExpr      `json:"where,omitempty"`
+	Select      []string        `json:"select,omitempty"`   // none: all but the vector
+	MaxRead     int64           `json:"max_read,omitempty"` // refuse to read more rows than this
+	Index       string          `json:"index,omitempty"`    // of values, as in RecordsQuery
+	Approximate bool            `json:"approximate,omitempty"`
+	Graph       string          `json:"graph,omitempty"`  // with approximate: the index of vectors that must be used
+	Effort      int             `json:"effort,omitempty"` // with approximate: the walk's list at first; more finds more
+	Explain     bool            `json:"explain,omitempty"`
 }
 
 func (q *RecordsNearest) UnmarshalJSON(b []byte) error {
@@ -342741,20 +342723,21 @@ type NearestResult struct {
 	Stats    NearestStats      `json:"stats"`
 }
 
-// nearGraph is a proximity graph over the vectors of a generation, as a walk needs it. It is a hint throughout: what it leads to is judged and
+// nearGraph is a proximity graph over the vectors of a generation, as a walk for one request needs it. It is a hint throughout: what it leads to is judged and
 // measured by the rows. Nodes are numbered from 0; one that is no row any more has the key "".
 type nearGraph interface {
 	nodes() int
-	entries(q *nearVector) ([]uint32, error)                                   // where a search without a predicate would start, or better
-	links(of []uint32, each func(i int, to []uint32) error) error              // what each node links to
-	keys(of []uint32, out []string) error                                      // the stored keys of their rows
-	node(key string) (n uint32, ok bool, err error)                            // and back
-	measure(q *nearVector, of []uint32, out []float64) (exact bool, err error) // distances, perhaps of shortened vectors
+	entries() ([]uint32, error)                                   // where a search without a predicate would start, or better
+	links(of []uint32, each func(i int, to []uint32) error) error // what each node links to
+	keys(of []uint32, out []string) error                         // the stored keys of their rows
+	node(key string) (n uint32, ok bool, err error)               // and back
+	measure(of []uint32, out []float64) (exact bool, err error)   // distances, perhaps of shortened vectors
 	Close() error
 }
 
-// nearGraphOf opens a graph that answers for exactly the contents of a generation, a field and a metric: id, or any. Without one it says why.
-var nearGraphOf = func(s *Store, rd *RecordsReader, field *tqField, metric, id string) (g nearGraph, why string, err error) {
+// nearGraphOf opens a graph for a request that answers for exactly the contents of its generation (r.rd), its field and metric: r.q.Graph, or
+// any. Without one it says why.
+var nearGraphOf = func(r *nearRun, field *tqField) (g nearGraph, why string, err error) {
 	return nil, "there is no index of vectors", nil
 }
 
@@ -342770,7 +342753,25 @@ var nearVectorsOf = func(r *nearRun, field *tqField) (nearVectors, error) {
 	if field.Type.Kind != TypedBinary {
 		return nil, tqErr("near is a field of binary, little-endian float32; %q is %s", field.Name, field.Type)
 	}
-	return &nearBinary{r}, nil
+	x := &nearBinary{r, nearVector{metric: r.q.Metric}}
+	var l []*float32 // null would be taken for 0
+	if err := json.Unmarshal(r.q.Vector, &l); err != nil {
+		return nil, tqErr("the vector: %v", err)
+	}
+	if len(l) < 1 || len(l) > nearMaxDim {
+		return nil, tqErr("a vector has 1 to %d numbers", nearMaxDim)
+	}
+	some := false
+	for i, v := range l {
+		if v == nil {
+			return nil, tqErr("the vector: null at %d", i)
+		}
+		x.q.v, some = append(x.q.v, *v), some || *v != 0
+	}
+	if r.q.Metric == "cosine" && !some {
+		return nil, tqErr("the vector has no direction")
+	}
+	return x, nil
 }
 
 // nearVector is what rows are compared with.
@@ -342817,7 +342818,10 @@ func (q *nearVector) distance(raw []byte) (d float64, ok bool, err error) {
 }
 
 // nearBinary reads vectors out of fields of binary, row by row.
-type nearBinary struct{ r *nearRun }
+type nearBinary struct {
+	r *nearRun
+	q nearVector
+}
 
 func (x *nearBinary) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {
 	r, h := x.r, nearBest{}
@@ -342831,7 +342835,7 @@ func (x *nearBinary) best(ctx context.Context, keys []string, k int) (found []ne
 			ok := c.state[i] == TypedPresent
 			if ok {
 				var err error
-				if d, ok, err = r.vec.distance(c.b[i]); err != nil {
+				if d, ok, err = x.q.distance(c.b[i]); err != nil {
 					return fmt.Errorf("%w: field %q of row %x: %v", errQueryRow, r.q.Near, b.keys[i], err)
 				}
 			}
@@ -342899,7 +342903,6 @@ type nearRun struct {
 	p     *tqPlan // where, select, and how the selected rows are found
 	rd    *RecordsReader
 	field int
-	vec   nearVector
 	res   NearestResult
 	by    nearVectors
 	keys  []string            // the selected rows, ascending, if they were looked for
@@ -342915,20 +342918,12 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 		return nil, tqErr("version %d (this build speaks %d)", q.Version, nearVersion)
 	case q.K < 1 || q.K > nearMaxK:
 		return nil, tqErr("k is from 1 to %d", nearMaxK)
-	case len(q.Vector) < 1 || len(q.Vector) > nearMaxDim:
-		return nil, tqErr("a vector has 1 to %d numbers", nearMaxDim)
 	case q.Metric != "l2sq" && q.Metric != "ip" && q.Metric != "cosine":
 		return nil, tqErr("metric %q is not l2sq, ip or cosine", q.Metric)
 	case q.Effort < 0 || q.Effort > nearMaxSet || !q.Approximate && (q.Effort != 0 || q.Graph != ""):
 		return nil, tqErr("graph and effort belong to an approximate answer")
 	}
-	r := &nearRun{q: q, vec: nearVector{metric: q.Metric, v: q.Vector}}
-	if slices.ContainsFunc(q.Vector, func(x float32) bool { return x-x != 0 }) {
-		return nil, tqErr("the vector has a number that is not finite")
-	}
-	if q.Metric == "cosine" && !slices.ContainsFunc(q.Vector, func(x float32) bool { return x != 0 }) {
-		return nil, tqErr("the vector has no direction")
-	}
+	r := &nearRun{q: q}
 	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead, each: func([]string, []int32) error { return nil }}
 	p, rd, done, err := s.tqOpen(rq)
 	if err != nil {
@@ -342960,7 +342955,7 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 	var g nearGraph
 	if q.Approximate {
 		var why string
-		if g, why, err = nearGraphOf(s, rd, &p.fields[r.field], q.Metric, q.Graph); err != nil {
+		if g, why, err = nearGraphOf(r, &p.fields[r.field]); err != nil {
 			return nil, err
 		}
 		if g == nil {
@@ -343213,7 +343208,7 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 		}
 	}
 	st.Path = "walk"
-	from, err := g.entries(&r.vec)
+	from, err := g.entries()
 	if err == nil {
 		seeds = append(seeds, from...)
 		slices.Sort(seeds)
@@ -343368,7 +343363,7 @@ func (w *nearWalk) measure(l []uint32) error {
 		return nil
 	}
 	w.dist = slices.Grow(w.dist[:0], len(l))[:len(l)]
-	exact, err := w.g.measure(&w.r.vec, l, w.dist)
+	exact, err := w.g.measure(l, w.dist)
 	if err != nil {
 		return err
 	}

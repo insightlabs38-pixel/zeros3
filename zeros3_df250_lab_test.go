@@ -96,7 +96,12 @@ func TestDF250Lab(t *testing.T) {
 		k := typedPartRow + string(TypedAppendOrder(nil, TypedType{Kind: TypedText}, &v))
 		g.to, g.key, g.vec, g.at[k] = append(g.to, to), append(g.key, k), append(g.vec, vecs[i*dim:(i+1)*dim]), uint32(i)
 	}
-	nearGraphOf = func(*Store, *RecordsReader, *tqField, string, string) (nearGraph, string, error) { return g, "", nil }
+	nearGraphOf = func(r *nearRun, _ *tqField) (nearGraph, string, error) {
+		x := *g
+		x.q = nearVector{metric: r.q.Metric}
+		err := json.Unmarshal(r.q.Vector, &x.q.v)
+		return &x, "", err
+	}
 	from, _ := strconv.Atoi(os.Getenv("DF250_FROM"))
 	nq := 20
 	if x, err := strconv.Atoi(os.Getenv("DF250_Q")); err == nil {
@@ -202,7 +207,7 @@ func TestDF250Lab(t *testing.T) {
 					a.complete += b2i(res.Complete)
 					a.measured, a.walked, a.links, a.judged = a.measured+res.Stats.Measured, a.walked+res.Stats.Walked, a.links+res.Stats.Links, a.judged+res.Stats.Judged
 				}
-				q := RecordsNearest{Version: 1, From: at, Near: "vec", Vector: v, Metric: "l2sq", K: 10, Where: w}
+				q := RecordsNearest{Version: 1, From: at, Near: "vec", Vector: df250JSON(v), Metric: "l2sq", K: 10, Where: w}
 				run("exact", q)
 				run("exact again", q)
 				if part("scan") {
@@ -240,12 +245,12 @@ func TestDF250Lab(t *testing.T) {
 // df250Lab measures with the floats as they are in memory.
 type df250Lab struct{ df250Graph }
 
-func (g *df250Lab) measure(q *nearVector, of []uint32, out []float64) (bool, error) {
+func (g *df250Lab) measure(of []uint32, out []float64) (bool, error) {
 	for i, n := range of {
 		v := g.vec[n]
 		var s [4]float64
 		for j := 0; j+4 <= len(v); j += 4 {
-			a, b := q.v[j:j+4], v[j:j+4]
+			a, b := g.q.v[j:j+4], v[j:j+4]
 			w, x, y, z := float64(a[0])-float64(b[0]), float64(a[1])-float64(b[1]), float64(a[2])-float64(b[2]), float64(a[3])-float64(b[3])
 			s[0] += w * w
 			s[1] += x * x
