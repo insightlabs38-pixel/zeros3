@@ -1,11 +1,18 @@
 # DF255 state
 
 - Status: **DF255_ACTIVE**. Integrator, publisher and sole final qualifier of DF252-DF255.
-- Owner token: df255-7737179c39ad. Lease claimed 2027-01-01T12:04:21Z, expires 2027-01-01T16:04:21Z.
+- Owner token: df255-7737179c39ad. Lease claimed 2027-01-01T12:04:21Z, expires 2027-01-01T19:36:32Z (renewed 2027-01-01T14:36:32Z).
 - Baseline pin: research/next 7498f738db0ae013e84d3e32864b54b44660912d (DF248_COMPLETE DF249_COMPLETE DF250_COMPLETE DF251_COMPLETE
   DF248_DF249_DF250_DF251_INTEGRATED, all leases released), engine blob c6317f4a.
   Gates there (DF251 raw/gate.txt): fast PASS 274 s, authority PASS 1346 s, each on its first run.
 - Predecessor slot DF251: DF251_COMPLETE, released. No recovery needed.
+
+## Progress (resumable)
+- Own feature: section 16zz17 in zeros3.go, zeros3_df255_test.go, lab (tag df255lab), A/B (tag df255ab). Done; defects run on the combined tree.
+- Integrated: DF253_READY 3fe6b5bc and DF252_READY b79cfe8c (merge commits; conflicts resolved by meaning: one account of reads, one way to open any kind of index, kind = graph, cells or quant).
+- Waiting for DF254 (ACTIVE, lease to 18:30Z). Its merge: lift sections 16zz14-16zz17 out of the three texts, merge the rest, put them back in order; 17 places, `due`/`wants`, annChange over annDiffer, annBuild over gather.
+- Then: source map, producer sums, costs of new tests, freeze, fast, authority, publish. None of it was run yet.
+- This host compiles one test binary at a time (6 GB).
 
 ## Selected scope (section 16zz14, after DF251's 16zz13; peers' sections keep their own numbers, I renumber on integration)
 Measured on the pin (SIFT 90,000 x 128, 4 generations, history in remote packs, 30 ms, 60 MB/s a stream, empty caches): nothing in 16zz10-16zz13 knows of
