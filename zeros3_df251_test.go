@@ -858,7 +858,7 @@ func TestDF251Choice(t *testing.T) {
 	defer func() { vqSettle = 64 }()
 	loose := ask(func(q *VectorQuery) { q.Recall, q.Mode = 0.1, "approx" })
 	a := ask(func(q *VectorQuery) { q.Recall = 0.1 })
-	if loose.Stats.Widened+loose.Stats.Instead > 0 || loose.Stats.Effort != 1 || a.Stats.Widened == 0 || a.Stats.Compared <= loose.Stats.Compared {
+	if loose.Stats.Widened+loose.Stats.Instead > 0 || loose.Stats.Effort != 1 || loose.Stats.Complete || a.Stats.Widened == 0 || a.Stats.Compared <= loose.Stats.Compared {
 		t.Fatalf("%+v, then %+v", loose.Stats, a.Stats)
 	}
 	for i, v := range to {
@@ -1339,6 +1339,11 @@ func TestDF251Course(t *testing.T) {
 	}
 	if x := must2(y.VectorIndexMeasure(t.Context(), half, VectorTune{K: 5, Vectors: df251Asks(asks...)})); !x.Measured || x.Recall[0].Questions != 4 || x.Recall[0].K != 5 {
 		t.Fatalf("%+v", x)
+	}
+	// Made anew behind this section's back, what was measured of the build before says nothing.
+	must2(y.AnnRefresh(ix.ID, AnnRefreshOptions{Rebuild: true}))
+	if a := ask(y, four, none, nil); a.Stats.Mode != "exact" || !strings.Contains(strings.Join(a.Stats.Why, " "), "not measured") || must2(y.VectorIndexes(id))[0].Measured {
+		t.Fatalf("%+v", a.Stats)
 	}
 	// Made anew it is measured anew; taken away, answers are those of the rows.
 	if x := must2(y.VectorIndexRefresh(t.Context(), ix.ID, 0, true)); !x.Measured || x.Dead != 0 || x.Recall[0].Questions != 60 {
