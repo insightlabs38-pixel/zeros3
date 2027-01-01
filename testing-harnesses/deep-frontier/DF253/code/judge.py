@@ -14,7 +14,7 @@ def run(*a):
     if r.returncode: sys.exit(r.stderr)
     return r.stdout, r.stderr, time.time() - t
 id = json.loads(run('typed', 'create', w + '/s.json')[0])['id']; run('vectors', 'load', id, w + '/r.csv', '-vectors', w + '/x.npy', '-field', 'v')
-o, _, t = run('vectors', 'index-build', id, '-field', 'v', '-kind', 'quant', '-metric', metric); ix = json.loads(o); cells = ix['quant']['cells']
+o, _, t = run('vectors', 'index-build', id, '-field', 'v', '-kind', 'quant', '-metric', metric); ix = json.loads(o); cells = ix['quant']['state']['cells']
 print(f"{name}: {n} x {d} {metric}; index-build with its measurement {t:.1f} s, {ix['bytes'] / 1e6:.1f} MB, {cells} cells; measured:", ', '.join(f"{r['effort']}: {r['recall']:.3f}" for r in ix['recall']))
 a, b = (x, q) if metric == 'l2sq' else (x / np.linalg.norm(x, axis=1, keepdims=True), q / np.linalg.norm(q, axis=1, keepdims=True))
 X, Y = x.astype('f8'), q.astype('f8')

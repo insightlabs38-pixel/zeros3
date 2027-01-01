@@ -201716,8 +201716,7 @@ func (r *VolumeRoot) refs() []volRef {
 type volState struct {
 	idxSeq   atomic.Uint64 // changes when another collection is an index than idxKnown has (DF247)
 	idxKnown atomic.Pointer[idxKnown]
-	ann      annCache   // of vector indexes (section 16zz11)
-	quant    quantCache // and of those of section 16zz15
+	ann      annCache // of vector indexes (section 16zz11)
 	mu       sync.Mutex
 	writers  map[string]*VolumeWriter
 	trees    map[string]*FileTree // open file tree writers (section 16za)
@@ -201732,6 +201731,8 @@ type volState struct {
 	expHeld   map[string][]string      // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
 	txns      rootTxns                 // transactions that publish roots (section 16zx)
 	recLocks  map[string]chan struct{} // per record collection: one batch, fork or deletion at a time (section 16zz4)
+
+	quant quantCache // cell indexes and their parts (section 16zz15)
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -351916,25 +351917,25 @@ type VectorIndexBuild struct {
 
 // VectorIndexStatus says what an index is, and what it answers for.
 type VectorIndexStatus struct {
-	ID         string          `json:"id"`
-	Of         string          `json:"of"`   // its source
-	Kind       string          `json:"kind"` // graph (section 16zz11) or quant (16zz15)
-	Generation uint64          `json:"generation"`
-	Ready      bool            `json:"ready"` // false: a build that was interrupted; refresh makes it
-	Field      string          `json:"field"`
-	Metric     string          `json:"metric"`
-	Source     uint64          `json:"source_generation"` // that it was made from
-	Head       bool            `json:"answers_head"`
-	Answers    []uint64        `json:"answers,omitempty"` // the generations of its source, now there, that one of its own answers for
-	Rows       int64           `json:"rows"`
-	Dead       int             `json:"dead"`
-	Tail       int             `json:"tail"` // rows that are not in the graph yet
-	Bytes      int64           `json:"bytes"`
-	Measured   bool            `json:"measured"`
-	Recall     []VectorRecall  `json:"recall,omitempty"`
-	Def        *VectorIndexDef `json:"definition,omitempty"`
-	QuantDef   *QuantIndexDef  `json:"quant_definition,omitempty"`
-	Quant      *QuantState     `json:"quant,omitempty"`
+	ID         string         `json:"id"`
+	Of         string         `json:"of"` // its source
+	Generation uint64         `json:"generation"`
+	Ready      bool           `json:"ready"` // false: a build that was interrupted; refresh makes it
+	Field      string         `json:"field"`
+	Metric     string         `json:"metric"`
+	Source     uint64         `json:"source_generation"` // that it was made from
+	Head       bool           `json:"answers_head"`
+	Answers    []uint64       `json:"answers,omitempty"` // the generations of its source, now there, that one of its own answers for
+	Rows       int64          `json:"rows"`
+	Dead       int            `json:"dead"`
+	Tail       int            `json:"tail"` // rows that are not in the graph yet
+	Bytes      int64          `json:"bytes"`
+	Measured   bool           `json:"measured"`
+	Recall     []VectorRecall `json:"recall,omitempty"`
+	Def        VectorIndexDef `json:"definition,omitzero"`
+
+	Kind  string       `json:"kind"`            // graph (section 16zz11) or quant (16zz15)
+	Quant *QuantStatus `json:"quant,omitempty"` // and what else such a one is
 }
 
 // VectorIndexes gives the state of the vector indexes of a collection.
@@ -351974,14 +351975,14 @@ func (s *Store) vectorIndex(root *RecordsRoot, source string, gens []uint64) (*V
 		if err != nil {
 			return nil, err
 		}
-		x.Kind, x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.QuantDef, x.Quant = "quant", p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, &p.def, &st
+		x.Kind, x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.Quant = "quant", p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, &QuantStatus{p.def, st}
 		built = int(st.Built)
 	} else {
 		p, st, err := annHead(rd)
 		if err != nil {
 			return nil, err
 		}
-		x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.Dead, x.Tail, x.Def = p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, st.Dead, st.Vertices-st.Linked, &p.def
+		x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.Dead, x.Tail, x.Def = p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, st.Dead, st.Vertices-st.Linked, p.def
 		built = st.Built
 	}
 	report, err := vectorReportOf(rd)
@@ -353218,6 +353219,12 @@ type QuantState struct {
 	Spread   float64 `json:"spread"`             // mean squared distance of a row from its centre then
 	Now      float64 `json:"spread_now"`
 	Largest  int     `json:"largest"` // rows of a cell
+}
+
+// QuantStatus is a cell index as the status of vector indexes shows it.
+type QuantStatus struct {
+	Def   QuantIndexDef `json:"definition"`
+	State QuantState    `json:"state"`
 }
 
 // due says that the centres are to be learnt again.

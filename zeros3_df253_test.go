@@ -886,7 +886,7 @@ func TestDF253Query(t *testing.T) {
 	}
 	df253Put(t, s, id, typ, "a", m)
 	ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "v", Kind: "quant", Tune: VectorTune{Sample: 80}}))
-	if ix.Kind != "quant" || !ix.Ready || !ix.Measured || !ix.Head || ix.Rows != 6000 || ix.QuantDef == nil || ix.Def != nil || ix.Recall[len(ix.Recall)-1].Recall != 1 || ix.Recall[0].Effort != 4 {
+	if ix.Kind != "quant" || !ix.Ready || !ix.Measured || !ix.Head || ix.Rows != 6000 || ix.Quant == nil || ix.Def.Version != 0 || ix.Recall[len(ix.Recall)-1].Recall != 1 || ix.Recall[0].Effort != 4 {
 		t.Fatalf("%+v", ix)
 	}
 	ask := func(mode string, where string, asks ...[]float64) *VectorAnswers {
@@ -975,7 +975,7 @@ func TestDF253Query(t *testing.T) {
 		t.Fatalf("%+v", y)
 	}
 	check(ask("approx", "", asks...), asks, nil, .93)
-	if y := must2(s.VectorIndexRefresh(t.Context(), ix.ID, 0, true)); !y.Measured || y.Quant.Built != 6300 {
+	if y := must2(s.VectorIndexRefresh(t.Context(), ix.ID, 0, true)); !y.Measured || y.Quant.State.Built != 6300 {
 		t.Fatalf("made anew it is measured anew: %+v", y)
 	}
 	for name, q := range map[string]*VectorIndexBuild{"kind": {Field: "v", Kind: "tree"}, "degree of cells": {Field: "v", Kind: "quant", Degree: 8}, "cells of a graph": {Field: "v", Cells: 8}} {
@@ -1022,7 +1022,7 @@ func TestDF253CLI(t *testing.T) {
 	run("vectors", "load", root.ID, filepath.Join(dir, "r.csv"), "-vectors", filepath.Join(dir, "v.npy"), "-field", "v")
 	var ix VectorIndexStatus
 	mustOK(t, json.Unmarshal([]byte(run("vectors", "index-build", root.ID, "-field", "v", "-kind", "quant", "-bits", "3", "-cells", "20", "-sample", "50")), &ix))
-	if ix.QuantDef == nil || ix.QuantDef.Bits != 3 || ix.Quant.Cells != 20 || !ix.Measured {
+	if ix.Quant == nil || ix.Quant.Def.Bits != 3 || ix.Quant.State.Cells != 20 || !ix.Measured {
 		t.Fatalf("%+v", ix)
 	}
 	exact := strings.Split(run("vectors", "query", root.ID, "-field", "v", "-like", "[17]", "-mode", "exact"), "\n")
