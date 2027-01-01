@@ -1277,9 +1277,20 @@ func TestDF251Course(t *testing.T) {
 	// With an expression: the index or the rows, and then only selected ones.
 	for _, n := range []int64{1, 3, 15} {
 		keep := func(x df251Row) bool { return x.N >= 0 && x.N < n }
-		ask(s, three, func(q *VectorQuery) {
+		a := ask(s, three, func(q *VectorQuery) {
 			q.Where = &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage(fmt.Sprint(n))}
 		}, keep)
+		if a.Stats.Mode != "exact" || !a.Stats.Complete || a.Stats.Index != "" { // so few rows are all measured
+			t.Fatalf("%+v", a.Stats)
+		}
+	}
+	dear, node, link := nearExact, nearNodePrice, nearLinkPrice
+	nearExact, nearNodePrice, nearLinkPrice = 0, 0, 0
+	walked := ask(s, three, func(q *VectorQuery) {
+		q.Where = &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage("15")}
+	}, func(x df251Row) bool { return x.N >= 0 && x.N < 15 })
+	if nearExact, nearNodePrice, nearLinkPrice = dear, node, link; walked.Stats.Mode != "approx" || walked.Stats.Complete || walked.Stats.Recall != 0 {
+		t.Fatalf("a walk with an expression: %+v", walked.Stats)
 	}
 	like := must2(s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: df251At(three), Field: "emb", K: 3, Like: []json.RawMessage{json.RawMessage(`["a",7]`)}, Recall: 0.8}))
 	if like.Stats.Mode != "approx" || len(like.Hits[0]) != 3 || slices.ContainsFunc(like.Hits[0], func(h VectorHit) bool { return string(h.Key) == `["a",7]` }) {

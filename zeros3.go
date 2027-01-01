@@ -249,9 +249,9 @@ import (
 //   342938    Vectors: dense and sparse fields of typed collections in packed blocks, exact distances, nearest rows, portable files (`zeros3 typed nearest`, DF248)
 //   345696    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
 //   348840    Nearest rows that a predicate selects: exact, or a walk through the predicate's part of a graph (`zeros3 records nearest`, DF250)
-//   349807    Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)
-//   352189    CLI dispatch, HTTP server/startup, and main
-//   372961    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   349804    Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)
+//   352190    CLI dispatch, HTTP server/startup, and main
+//   372962    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -159722,7 +159722,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ddaf9d899fb3f7eef2ef07cdbd0ce9f2d1c69141962cbb99cc7ae9068233d474"
+const rgProducerSource = "20a4dc8d366cfcfe880ecd51adf0537c124a6e9a305f9799e4e9a629a06626c7"
 
 // END rgProducerSource
 
@@ -348888,19 +348888,16 @@ const (
 
 // Variables for tests and the lab.
 var (
-	nearExact   = int64(2048)    // price of the selected rows, for each place of the list, up to which they are measured without a walk
-	nearSparse  = int64(64)      // and up to one selected node of so many
-	nearSetRows = int64(1 << 20) // rows read for a set without asking first whether the walk can do without
-	nearJudge   = int64(80)      // rows that a pass reads while one is judged by its key
-	nearLocal   = int64(80)      // price of a row of nearBinary
-	nearSplit   = int64(1 << 15) // rows of a pass that one core makes alone
-	nearParts   = 64             // about, of a longer one
-)
-
-// Prices are in the time that measuring one row takes whose vector is in memory among others, 0.11 us on four cores (DF250 raw/lab.txt).
-const (
-	nearNodePrice = 9  // of a node that a walk measures
-	nearLinkPrice = 45 // of one whose links it follows, and judges
+	// Prices are in the time that measuring one row takes whose vector is in memory among others, 0.11 us on four cores (DF250 raw/lab.txt).
+	nearNodePrice = int64(9)       // of a node that a walk measures
+	nearLinkPrice = int64(45)      // of one whose links it follows, and judges
+	nearExact     = int64(2048)    // price of the selected rows, for each place of the list, up to which they are measured without a walk
+	nearSparse    = int64(64)      // and up to one selected node of so many
+	nearSetRows   = int64(1 << 20) // rows read for a set without asking first whether the walk can do without
+	nearJudge     = int64(80)      // rows that a pass reads while one is judged by its key
+	nearLocal     = int64(80)      // price of a row of nearBinary
+	nearSplit     = int64(1 << 15) // rows of a pass that one core makes alone
+	nearParts     = 64             // about, of a longer one
 )
 
 var errNearWide = errors.New("records nearest: too many rows for a set")
@@ -351269,6 +351266,10 @@ func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int
 		if q.Where != nil {
 			hits, n, complete, err := x.within(ctx, asks, k, effort, q.Where)
 			st.Compared, st.Complete, st.Recall = st.Compared+n, complete, 0 // it was measured without an expression
+			if complete {
+				// Every row that it selects was measured: that is the exact way, which section 16zz12 takes where it is the cheaper one.
+				st.Mode, st.Index, st.Effort = "exact", "", 0
+			}
 			return hits, err
 		}
 		hits := make([][]VectorCandidate, len(asks))

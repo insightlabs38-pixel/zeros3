@@ -105,7 +105,7 @@ def truth(Q, keep):
 have = np.array([-1e300 if r[num] is None else r[num] for r in rows])
 for what, Q in (('near rows', near), ('between rows', mid)):
     for share in (1, .5, .1, .01):
-        lo = None if share == 1 else float(np.quantile(have, 1-share))
+        lo = None if share == 1 else type(vals[0])(np.quantile(have, 1-share))
         keep = np.ones(n, bool) if lo is None else have >= lo
         kth = truth(Q, keep)
         for more in (['-mode', 'exact'], [], ['-recall', '0.9'], ['-effort', '256']):
