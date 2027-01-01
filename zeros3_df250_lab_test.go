@@ -224,10 +224,10 @@ func TestDF250Lab(t *testing.T) {
 					ask = s.RecordsNearest
 				}
 				if part("forced") {
-					was := nearExact
-					nearExact = 0
+					was, cost := nearExact, nearCost
+					nearExact, nearCost = 0, 2
 					run("walk whatever the number", q)
-					nearExact = was
+					nearExact, nearCost = was, cost
 				}
 				if part("judge") && w != nil {
 					was := nearSetRows

@@ -342630,22 +342630,23 @@ func rootsInUse(err error) bool {
 // Exact, unless the request allows less. "complete": true says that every row the predicate selects was measured: the answer is then a
 // function of request and generation. With "approximate": true a graph over the vectors may lead instead, if one answers for exactly
 // these contents; the answer then says "complete": false, which means that a nearer row may have been missed, and nothing else. It still
-// never has a row that the predicate does not select, and never fewer than k if the graph can know that more are selected.
+// never has a row that the predicate does not select, and never fewer than k while more are selected.
 //
 // Why the rows are found before the neighbours. How many of a query's neighbours a predicate selects does not follow from how many
 // rows it selects: with half of all rows selected but none of them near, a search for k/0.5 neighbours found one in ten
 // (DF250 raw/policy.txt). So no search is widened by a guess from the share of selected rows. Instead:
 //
 //  1. The selected rows are found by key ranges, an index of values or a scan, whichever section 16zz9 takes, as a set of keys.
-//  2. If they are few (nearExact for each place of the list that a walk keeps) all are measured. That is exact, and cheaper.
-//  3. Else the graph is walked through selected rows alone (ACORN's predicate subgraph): only they are measured, so that a walk never
-//     measures more rows than the exact way. A row that is not selected is gone through, to what it links to, where a node has
-//     few selected links. It starts at selected rows spread over the whole set, since the graph's own start may be in a part of it that the
-//     predicate has emptied.
+//  2. All of them are measured if that takes no longer than a walk usually does: vectors that lie together are measured so much faster than a
+//     graph is followed that this is so up to nearExact rows for each place of the list that the walk keeps.
+//  3. Else the graph is walked through selected rows alone (ACORN's predicate subgraph): only they are measured. A row that is not selected
+//     is gone through, to what it links to, where a node has few selected links. It starts at selected rows spread over the whole set
+//     too, since the graph's own starts may be in a part of it that the predicate has emptied.
 //  4. It goes on with a list twice as long, and through every row, until the k best stay the same: near or ordinary filters stop
 //     after two rounds, one that selects far from the vector takes more.
-//  5. Once it has measured half of the selected rows, or has nowhere to go on, all of them are measured instead. The
-//     answer is then exact and says so. So the worst case is one and a half times the exact way, and never a poor answer for it.
+//  5. Once it has taken the time of the exact way (a node of a walk counts as nearCost rows), or has nowhere to go on, all selected rows are
+//     measured instead. The answer is then exact and says so. So a walk that does badly costs about twice the exact way, and is not
+//     made up for by a poor answer.
 //
 // Where finding the set would read more than nearSetRows rows, rows are judged one by one as the walk meets them, first a sample spread over the
 // graph, which also gives the starts. If the sample has hardly any selected row, or judging has cost what the set would, the set is made.
@@ -342669,7 +342670,8 @@ const (
 
 // Variables for tests and the lab.
 var (
-	nearExact   = 64             // selected rows, for each place of the list, that are measured without a walk
+	nearExact   = 2048           // selected rows, for each place of the list, that are measured without a walk
+	nearCost    = int64(32)      // rows measured in the time that a walk takes for each node it measures
 	nearSetRows = int64(1 << 18) // rows read for a set without asking first whether the walk can do without
 	nearJudge   = int64(32)      // rows that a pass reads while one is judged by its key
 )
@@ -342723,8 +342725,8 @@ type NearestResult struct {
 	Stats    NearestStats      `json:"stats"`
 }
 
-// nearGraph is a proximity graph over the vectors of a generation, as a walk for one request needs it. It is a hint throughout: what it leads to is judged and
-// measured by the rows. Nodes are numbered from 0; one that is no row any more has the key "".
+// nearGraph is a proximity graph over the vectors of a generation, as a walk for one request needs it. It is a hint throughout: what it
+// leads to is judged and measured by the rows. Nodes are numbered from 0; one that is no row any more has the key "".
 type nearGraph interface {
 	nodes() int
 	entries() ([]uint32, error)                                   // where a search without a predicate would start, or better
@@ -342924,7 +342926,8 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 		return nil, tqErr("graph and effort belong to an approximate answer")
 	}
 	r := &nearRun{q: q}
-	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead, each: func([]string, []int32) error { return nil }}
+	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead,
+		each: func([]string, []int32) error { return nil }}
 	p, rd, done, err := s.tqOpen(rq)
 	if err != nil {
 		return nil, err
@@ -342996,7 +342999,7 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 // list is how many nodes a walk keeps at first.
 func (r *nearRun) list() int { return max(cmp.Or(r.q.Effort, nearEffort), 2*r.q.K) }
 
-// exact measures every selected row. Keys that are not wanted for more are taken nearSetKeys at a time.
+// exact measures every selected row, at most about nearMaxSet keys at a time.
 func (r *nearRun) exact(ctx context.Context) ([]nearFound, error) {
 	st := &r.res.Stats
 	if st.Path == "" {
@@ -343226,7 +343229,7 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 		if settled, err = w.round(ctx, list, few); err != nil {
 			break
 		}
-		if !settled { // it is half way to the exact answer, or ran out of links: there may be parts that it did not get to
+		if !settled { // it has cost as much as the exact answer, or ran out of links: there may be parts that it did not get to
 			return nil, nil
 		}
 		top := slices.Clone(w.best.l)
@@ -343382,8 +343385,8 @@ func (w *nearWalk) measure(l []uint32) error {
 	return nil
 }
 
-// round goes on from the nearest node until the list is full of nearer ones: then it is settled. It is not if it measured half of the
-// selected rows before, or has nowhere to go on.
+// round goes on from the nearest node until the list is full of nearer ones: then it is settled. It is not if it has
+// cost what the exact way does before, or has nowhere to go on.
 func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err error) {
 	st := &w.r.res.Stats
 	w.best.l = slices.Clone(w.all)
@@ -343421,7 +343424,7 @@ func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err 
 		if len(w.best.l) >= list && w.near.l[0].d > w.best.l[0].d {
 			return true, nil
 		}
-		if 2*st.Walked >= st.Matches {
+		if nearCost*st.Walked >= st.Matches {
 			return false, nil
 		}
 		x := heap.Pop(&w.near).(nearNode)

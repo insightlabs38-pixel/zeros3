@@ -118,8 +118,9 @@ func (g *df250Graph) measure(of []uint32, out []float64) (bool, error) {
 }
 
 func df250Use(t *testing.T, g *df250Graph, exact int, set int64) {
-	was, x, n, j := nearGraphOf, nearExact, nearSetRows, nearJudge
-	t.Cleanup(func() { nearGraphOf, nearExact, nearSetRows, nearJudge = was, x, n, j })
+	was, x, n, j, c := nearGraphOf, nearExact, nearSetRows, nearJudge, nearCost
+	t.Cleanup(func() { nearGraphOf, nearExact, nearSetRows, nearJudge, nearCost = was, x, n, j, c })
+	nearCost = 2 // the collections are small
 	if nearExact, nearSetRows = exact, set; set == 0 {
 		nearJudge = 0 // however few rows there are, they are judged one by one
 	}
@@ -462,6 +463,11 @@ func TestDF250GraphDoubted(t *testing.T) {
 	_, err := s.RecordsNearest(t.Context(), x)
 	mustOK(t, err)
 	df250Use(t, g, 1, 0)
+	few := q()
+	few.MaxRead = 300 // rows judged on the walk count
+	if _, err := s.RecordsNearest(t.Context(), few); !errors.Is(err, errQueryBudget) || !strings.Contains(err.Error(), "judged") {
+		t.Fatalf("more rows read than allowed: %v", err)
+	}
 	ctx, stop := context.WithCancel(t.Context())
 	g.hurt = func(to []uint32) []uint32 { stop(); return to }
 	if _, err := s.RecordsNearest(ctx, q()); !errors.Is(err, context.Canceled) {
