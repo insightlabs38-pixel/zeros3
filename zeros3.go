@@ -282913,8 +282913,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
-	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, // DF247
-	"POST " + zeros3RecordsPrefix + "nearest":   true,                                                                                                        // DF250
+	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, // DF247, DF250
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
