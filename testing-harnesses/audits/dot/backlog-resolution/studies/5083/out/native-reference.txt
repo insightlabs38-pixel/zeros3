@@ -1,0 +1,16 @@
+=== RUN   TestTypedScanColumnBuffers5083
+    reference_test.go:254: source=sqlite repeat=0 arm=jsonl rows=16000 output=9931424 total_alloc=46324752 elapsed_ms=1076.487 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=sqlite repeat=0 arm=column rows=16000 output=7702185 total_alloc=37776016 elapsed_ms=124.516 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=sqlite repeat=1 arm=column rows=16000 output=7702185 total_alloc=37772584 elapsed_ms=52.979 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=sqlite repeat=1 arm=jsonl rows=16000 output=9931424 total_alloc=46322528 elapsed_ms=152.437 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=sqlite repeat=2 arm=jsonl rows=16000 output=9931424 total_alloc=46321880 elapsed_ms=126.138 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=sqlite repeat=2 arm=column rows=16000 output=7702185 total_alloc=37771192 elapsed_ms=65.443 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=pypi repeat=0 arm=jsonl rows=21559 output=11935385 total_alloc=51644088 elapsed_ms=169.141 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=pypi repeat=0 arm=column rows=21559 output=8927885 total_alloc=44309904 elapsed_ms=43.533 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=pypi repeat=1 arm=column rows=21559 output=8927885 total_alloc=44310800 elapsed_ms=46.661 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=pypi repeat=1 arm=jsonl rows=21559 output=11935385 total_alloc=51643816 elapsed_ms=164.779 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=pypi repeat=2 arm=jsonl rows=21559 output=11935385 total_alloc=51644056 elapsed_ms=205.277 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    reference_test.go:254: source=pypi repeat=2 arm=column rows=21559 output=8927885 total_alloc=44311056 elapsed_ms=75.082 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+--- PASS: TestTypedScanColumnBuffers5083 (4.11s)
+PASS
+ok  	command-line-arguments	4.138s

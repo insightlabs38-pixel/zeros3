@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -334348,6 +334348,171 @@
+ 	return st, nil
+ }
+ 
++// TypedColumn contains one projected field in Arrow-compatible buffer layout.
++// State preserves missing, null and present separately; Validity and bool Data
++// use little-endian bitmaps; fixed values are little-endian; variable values
++// have signed int32 offsets. These are buffers, not an Arrow IPC message.
++type TypedColumn struct {
++	ID                             uint32
++	Name                           string
++	Type                           TypedType
++	Optional, Nullable             bool
++	State, Validity, Offsets, Data []byte
++}
++
++// TypedColumnBatch is borrowed until its callback returns. Rows is meaningful
++// even for a projection of no fields. ByteSize counts the four data buffers.
++type TypedColumnBatch struct {
++	Rows     int
++	ByteSize int64
++	Columns  []TypedColumn
++}
++
++func typedColumnBit(b []byte, i int, set bool) []byte {
++	if i/8 == len(b) {
++		b = append(b, 0)
++	}
++	if set {
++		b[i/8] |= 1 << uint(i%8)
++	}
++	return b
++}
++
++func (c *TypedColumn) add(i int, v TypedValue) {
++	present := v.State == TypedPresent
++	c.State = append(c.State, byte(v.State))
++	c.Validity = typedColumnBit(c.Validity, i, present)
++	if !present {
++		v = TypedValue{}
++	}
++	switch c.Type.Kind {
++	case TypedBool:
++		c.Data = typedColumnBit(c.Data, i, v.Num.lo == 1)
++	case TypedInt32, TypedUint32:
++		c.Data = binary.LittleEndian.AppendUint32(c.Data, uint32(v.Num.lo))
++	case TypedInt64, TypedUint64, TypedTimestamp:
++		c.Data = binary.LittleEndian.AppendUint64(c.Data, v.Num.lo)
++	case TypedFloat32:
++		c.Data = binary.LittleEndian.AppendUint32(c.Data, math.Float32bits(float32(v.F)))
++	case TypedFloat64:
++		c.Data = binary.LittleEndian.AppendUint64(c.Data, math.Float64bits(v.F))
++	case TypedDecimal:
++		c.Data = binary.LittleEndian.AppendUint64(c.Data, v.Num.lo)
++		c.Data = binary.LittleEndian.AppendUint64(c.Data, uint64(v.Num.hi))
++	case TypedText, TypedBinary:
++		if i == 0 {
++			c.Offsets = binary.LittleEndian.AppendUint32(c.Offsets, 0)
++		}
++		c.Data = append(c.Data, v.B...)
++		c.Offsets = binary.LittleEndian.AppendUint32(c.Offsets, uint32(len(c.Data)))
++	}
++}
++
++func (c *TypedColumn) growth(i int, v TypedValue) (n int64, fits bool) {
++	n = 1 // explicit state
++	if i%8 == 0 {
++		n++
++	} // validity
++	switch c.Type.Kind {
++	case TypedBool:
++		if i%8 == 0 {
++			n++
++		}
++	case TypedInt32, TypedUint32, TypedFloat32:
++		n += 4
++	case TypedInt64, TypedUint64, TypedTimestamp, TypedFloat64:
++		n += 8
++	case TypedDecimal:
++		n += 16
++	case TypedText, TypedBinary:
++		n += 4
++		if i == 0 {
++			n += 4
++		}
++		if v.State == TypedPresent {
++			if int64(len(v.B)) > math.MaxInt32-int64(len(c.Data)) {
++				return 0, false
++			}
++			n += int64(len(v.B))
++		}
++	default:
++		return 0, false
++	}
++	return n, true
++}
++
++// ScanColumns emits the same immutable scan, projection, direction and
++// continuation as Scan, in bounded column batches. maxRows and maxBytes are
++// framing targets (zero: 1024 and 16 MiB); a single row may exceed the byte
++// target, as in Scan, but signed 32-bit Arrow offsets are never exceeded.
++// A sizes-only request is not a column of actual values and is refused.
++// Callbacks borrow buffers only during their invocation.
++func (t *TypedReader) ScanColumns(q TypedScan, maxRows int, maxBytes int64, fn func(*TypedColumnBatch) error) (TypedScanned, error) {
++	if q.Sizes || maxRows < 0 || maxBytes < 0 || fn == nil {
++		return TypedScanned{}, fmt.Errorf("%w: column scan needs values, nonnegative framing targets and a callback", errRecords)
++	}
++	maxRows, maxBytes = cmp.Or(maxRows, 1024), cmp.Or(maxBytes, 16<<20)
++	sel, err := t.pick(q.Fields, false)
++	if err != nil {
++		return TypedScanned{}, err
++	}
++	b := TypedColumnBatch{Columns: make([]TypedColumn, len(sel.want))}
++	for j, i := range sel.want {
++		f := t.schema.Fields[i]
++		b.Columns[j] = TypedColumn{ID: f.ID, Name: f.Name, Type: f.Type, Optional: f.Optional, Nullable: f.Nullable}
++	}
++	emit := func() error {
++		if b.Rows == 0 {
++			return nil
++		}
++		if err := fn(&b); err != nil {
++			return err
++		}
++		b.Rows, b.ByteSize = 0, 0
++		for i := range b.Columns {
++			c := &b.Columns[i]
++			c.State, c.Validity, c.Offsets, c.Data = c.State[:0], c.Validity[:0], c.Offsets[:0], c.Data[:0]
++		}
++		return nil
++	}
++	growth := func(r *TypedRow) (int64, bool) {
++		var total int64
++		for i, v := range r.Values {
++			if v.State > TypedPresent {
++				return 0, false
++			}
++			n, ok := b.Columns[i].growth(b.Rows, v)
++			if !ok || n > math.MaxInt64-total {
++				return 0, false
++			}
++			total += n
++		}
++		return total, true
++	}
++	st, err := t.Scan(q, func(r *TypedRow) error {
++		n, ok := growth(r)
++		if b.Rows > 0 && (!ok || b.Rows >= maxRows || n > maxBytes-b.ByteSize) {
++			if err := emit(); err != nil {
++				return err
++			}
++			n, ok = growth(r)
++		}
++		if !ok || n > math.MaxInt64-b.ByteSize {
++			return fmt.Errorf("%w: a row exceeds the column buffer representation", errRecords)
++		}
++		for i, v := range r.Values {
++			b.Columns[i].add(b.Rows, v)
++		}
++		b.Rows++
++		b.ByteSize += n
++		return nil
++	})
++	if err == nil {
++		err = emit()
++	}
++	return st, err
++}
++
+ // TypedRowChange is a row that two generations hold differently. From and To are nil where a generation does not have it.
+ type TypedRowChange struct {
+ 	Tuple    string

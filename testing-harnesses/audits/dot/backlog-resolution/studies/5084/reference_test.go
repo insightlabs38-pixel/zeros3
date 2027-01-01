@@ -179,10 +179,14 @@ func TestTypedOrderStatisticsReference5084(t *testing.T) {
 				counts[1] += 16
 			}
 			if phase == 3 {
+				k := 500
 				for i := 0; i < 2048; i++ {
-					k := i + 500
+					if k%1000 == 0 && k/1000 < 12 {
+						k++
+					}
 					v := append(bytes.Clone(samples[0][i]), ' ')
 					b.Ops = append(b.Ops, TypedOp{Op: "update", Key: []TypedValue{TypedUint(0), TypedUint(uint64(k))}, Set: []TypedCell{{ID: 3, TypedValue: TypedBytes(v)}}})
+					k++
 				}
 			}
 			r, e := s.TypedCommit(head.ID, &b)
