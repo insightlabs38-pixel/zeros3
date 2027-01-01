@@ -1,0 +1,104 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+)
+
+// DF249's reader behind DF250's seam for graphs.
+type nearAnn struct {
+	r    *AnnReader
+	ask  func([]uint32, []float64) error
+	part string
+	io   annIO
+}
+
+func init() {
+	nearGraphOf = func(r *nearRun, f *tqField) (nearGraph, string, error) {
+		var v nearFloats32
+		if err := v.of(r.q.Vector); err != nil {
+			return nil, "", err
+		}
+		s, why := r.rd.s, "there is no index of vectors"
+		ids := []string{r.q.Graph}
+		if r.q.Graph == "" {
+			l, err := s.AnnList(r.rd.root.ID)
+			if err != nil {
+				return nil, "", err
+			}
+			ids = ids[:0]
+			for _, x := range l {
+				ids = append(ids, x.ID)
+			}
+		}
+		for _, id := range ids {
+			x, err := s.AnnFor(id, r.rd.root)
+			if errors.Is(err, errAnnStale) || errors.Is(err, errNoAnn) || errors.Is(err, errNoSuchRecords) {
+				why = id + ": " + err.Error()
+				continue
+			}
+			if err != nil {
+				return nil, "", err
+			}
+			if d := x.Def(); d.Metric != r.q.Metric || d.Field.Path != f.Name {
+				x.Close()
+				why = id + ": it is of another field or metric"
+				continue
+			}
+			ask, err := x.Measure(v)
+			if err != nil {
+				x.Close()
+				return nil, "", err
+			}
+			return &nearAnn{r: x, ask: ask, part: x.g.p.part()}, "", nil
+		}
+		return nil, why, nil
+	}
+}
+
+func (g *nearAnn) nodes() int                 { return g.r.Nodes() }
+func (g *nearAnn) entries() ([]uint32, error) { return g.r.Entries(), nil }
+func (g *nearAnn) Close() error               { return g.r.Close() }
+func (g *nearAnn) node(key string) (uint32, bool, error) {
+	return g.r.Node(strings.TrimPrefix(key, g.part))
+}
+func (g *nearAnn) measure(of []uint32, out []float64) (bool, error) { return false, g.ask(of, out) }
+
+// AnnReader.Links and Tuples, with the pages counted that were not in memory: a page is read, hashed and decoded in about 60 us.
+func (g *nearAnn) read() int64 { return int64(g.io.pages) * 550 }
+
+func (g *nearAnn) links(of []uint32, each func(int, []uint32) error) error {
+	for i, v := range of {
+		var l, twins []uint32
+		var err error
+		if int(v) < g.r.g.st.Linked { // the tail has none
+			_, l, twins, err = g.r.g.linksOf(v, &g.io)
+		}
+		if err == nil {
+			err = each(i, slices.Concat(l, twins))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (g *nearAnn) keys(of []uint32, out []string) error {
+	for i, v := range of {
+		k, err := g.r.g.key(v, &g.io)
+		if err != nil {
+			return err
+		}
+		if out[i] = ""; !g.r.g.isDead(v) {
+			out[i] = g.part + k
+		}
+	}
+	return nil
+}
+
+type nearFloats32 []float32
+
+func (v *nearFloats32) of(raw []byte) error { return json.Unmarshal(raw, v) }

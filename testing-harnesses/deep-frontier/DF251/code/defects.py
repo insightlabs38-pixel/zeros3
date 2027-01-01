@@ -35,7 +35,7 @@ D = [
 bad = []
 for n, (what, old, new) in enumerate(D):
     if n < FIRST: continue
-    hit = [f for f in glob.glob(W+'/*.go') if not f.endswith('_test.go') and (f.endswith('zeros3.go') or '/zz_' in f) and old in open(f).read()]
+    hit = [f for f in glob.glob(W+'/*.go') if not f.endswith('_test.go') and (f.endswith('zeros3.go')) and old in open(f).read()]
     if len(hit) != 1 or open(hit[0]).read().count(old) != 1:
         print(n, 'NOT PLANTED', what, flush=True); bad.append(n); continue
     keep = open(hit[0]).read(); open(hit[0], 'w').write(keep.replace(old, new))

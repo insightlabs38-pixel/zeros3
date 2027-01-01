@@ -1,0 +1,63 @@
+# Focused tests of the candidate (zeros3.go b6d2abcda67c4804968e03f9f769e68fceccce54, zeros3_df250_test.go 4be5e15ad024073ffef861aea82b9aeac0e1634b). Names were listed before the run. Not run: fast, authority (DF251).
+# DF250's own; DF247's queries, indexes in queries, owners, CLI, transactions and workspaces, since 16zz9's opening, judging and planning were split; DF245's model of indexes.
+
+## normal
+--- PASS: TestDF245IndexModel (8.57s)
+--- PASS: TestDF245IndexRefusals (0.03s)
+--- PASS: TestDF245IndexServer (0.02s)
+--- PASS: TestDF245IndexFormat (0.09s)
+--- PASS: TestDF247Atomic (0.28s)
+--- PASS: TestDF247Workspace (0.36s)
+--- PASS: TestDF247Owners (0.04s)
+--- PASS: TestDF247CLI (1.44s)
+--- PASS: TestDF247IndexDoubted (0.02s)
+--- PASS: TestDF247QueryModel (0.87s)
+--- PASS: TestDF247FloatSum (0.09s)
+--- PASS: TestDF247QueryRefused (0.03s)
+--- PASS: TestDF247IndexPages (0.01s)
+--- PASS: TestDF250NearestModel (0.55s)
+--- PASS: TestDF250Correlation (1.54s)
+--- PASS: TestDF250Estimates (0.54s)
+--- PASS: TestDF250GraphDoubted (0.22s)
+--- PASS: TestDF250Refused (0.03s)
+--- PASS: TestDF250Distance (0.00s)
+--- PASS: TestDF250CLI (1.34s)
+PASS
+exit 0 16 s
+
+## ZEROS3_G1_RETIRE_ALL=1
+--- PASS: TestDF245IndexModel (8.48s)
+--- PASS: TestDF245IndexRefusals (0.03s)
+--- PASS: TestDF245IndexServer (0.02s)
+--- PASS: TestDF245IndexFormat (0.10s)
+--- PASS: TestDF247Atomic (0.29s)
+--- PASS: TestDF247Workspace (0.36s)
+--- PASS: TestDF247Owners (0.04s)
+--- PASS: TestDF247CLI (26.87s)
+--- PASS: TestDF247IndexDoubted (0.03s)
+--- PASS: TestDF247QueryModel (0.85s)
+--- PASS: TestDF247FloatSum (0.09s)
+--- PASS: TestDF247QueryRefused (0.03s)
+--- PASS: TestDF247IndexPages (0.01s)
+--- PASS: TestDF250NearestModel (0.50s)
+--- PASS: TestDF250Correlation (1.53s)
+--- PASS: TestDF250Estimates (0.52s)
+--- PASS: TestDF250GraphDoubted (0.21s)
+--- PASS: TestDF250Refused (0.03s)
+--- PASS: TestDF250Distance (0.00s)
+--- PASS: TestDF250CLI (1.36s)
+PASS
+exit 0 42 s
+
+## race (zeros3.go 9a5e21c21ea84852ee5494e9864e94a834badb29, which differs in the layout of one line of the owners' routes)
+--- PASS: TestDF247QueryModel (7.33s)
+--- PASS: TestDF250NearestModel (3.29s)
+--- PASS: TestDF250Correlation (8.38s)
+--- PASS: TestDF250Estimates (2.79s)
+--- PASS: TestDF250GraphDoubted (1.05s)
+--- PASS: TestDF250Refused (0.06s)
+PASS
+exit 0 25 s
+
+## On a merge with DF248_READY c5b05b6a and DF249 33a6957a, near a field vector(float32,D), code/compose/vectors.go.txt: NearestModel, Correlation, GraphDoubted pass
+## (engine of 08:36Z). On the lab's tree, engine 9a5e21c21ea84852ee5494e9864e94a834badb29: NearestModel, Correlation, Estimates, GraphDoubted pass. Both adapters compile with DF248_READY and DF249_READY 735c655b.

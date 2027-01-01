@@ -104,151 +104,154 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      741    Content-defined chunking (CDC)
-//     1530    Content-addressed chunk storage (CAS)
-//     3726    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13316    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14641    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15851    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17685    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18983    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21137    Code records: machine code by the fields of its instructions (DF193)
-//    24545    Small-object segments (inline manifests, store level 11)
-//    26297    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27127    Manifests (immutable, JSON)
-//    28089    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29662    Visibility journal (append-only, checksummed)
-//    32284    Store: format, namespace, and object CRUD
-//    33299    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36229    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37769    Folded journal history: runs of what a range still means (DF144)
-//    42113    Version history/restore, history pruning, ListObjectsV2
-//    42965    SigV4 authentication (header and presigned-URL)
-//    44285    Request payload checksums and S3-shaped XML error/response types
-//    45019    HTTP routing and S3 operation handlers
-//    46274    Conditional operations (PUT/GET/HEAD preconditions)
-//    46498    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47676    Durable operation receipts (DF146)
-//    49984    CopyObject
-//    50309    Multipart upload
-//    52454    Stats and reachability scanning
-//    58614    Verify
-//    59500    Store locking and safe offline GC
-//    59852    Offline compaction (`zeros3 compact`)
-//    61649    Pack reclamation and repacking (`zeros3 repack`)
-//    64466    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64926    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70895    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71847    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72799    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    74144    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80481    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    84173    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85466    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    86117    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    87130    Delta sync client, credentials, and parallel transfer
-//    92107    Bulk logical-chunk transport (v2)
-//    93070    Recursive directory sync
-//    94035    Remote replication (`zeros3 replicate`)
-//    95417    Peer-assisted corruption repair (`zeros3 repair`)
-//    96403    Namespace (prefix/bucket) replication
-//    99335    Copy-on-write namespace fork (`zeros3 fork`)
-//    99543    Snapshots and restore
-//   102374    Structural diff and inspect (introspection)
-//   102942    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103713    Bundles read in place, tar streams, online export (DF151)
-//   105304    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   109120    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   112197    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113600    Portable snapshot bundles (`zeros3 bundle`)
-//   115618    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116503    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136748    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137622    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152512    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161637    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162845    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163960    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   165183    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165516    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   167087    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   168324    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169779    Verified decoded-window cache (B9)
-//   172552    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173897    Windowed and estimated similarity deltas (extracted dcore)
-//   176586    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184777    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   191049    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   194163    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   196453    Metadata mended in place, and kept beside a store without domains (DF201)
-//   198267    Recovery files: redundancy for archives and other kept files (DF201)
-//   198793    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
-//   199597    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   200797    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   206275    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   208861    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   210326    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   216440    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   218612    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   220551    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   223456    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   225315    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   226471    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   229897    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   233333    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   235367    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   237442    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   240443    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   243087    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   243996    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   246004    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   248118    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   249387    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   251938    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   253310    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   255786    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   258726    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261925    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   264038    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   267146    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   268216    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   269420    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   271714    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274871    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   276776    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277927    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   279784    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   281021    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283915    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   285207    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   286449    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   288214    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   289143    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   290083    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   290923    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   292752    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   294530    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
-//   295558    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   300481    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   301559    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   304114    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   305642    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   305891    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   307702    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   310027    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   312082    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   313822    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   315983    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   324355    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   329091    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   332053    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
-//   332296    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
-//   335884    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
-//   338728    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
-//   339860    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
-//   342528    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
-//   345604    CLI dispatch, HTTP server/startup, and main
-//   366374    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      744    Content-defined chunking (CDC)
+//     1533    Content-addressed chunk storage (CAS)
+//     3729    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13319    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14644    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15854    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17688    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18986    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21140    Code records: machine code by the fields of its instructions (DF193)
+//    24548    Small-object segments (inline manifests, store level 11)
+//    26300    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27130    Manifests (immutable, JSON)
+//    28092    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29665    Visibility journal (append-only, checksummed)
+//    32287    Store: format, namespace, and object CRUD
+//    33302    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36232    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37772    Folded journal history: runs of what a range still means (DF144)
+//    42116    Version history/restore, history pruning, ListObjectsV2
+//    42968    SigV4 authentication (header and presigned-URL)
+//    44288    Request payload checksums and S3-shaped XML error/response types
+//    45022    HTTP routing and S3 operation handlers
+//    46277    Conditional operations (PUT/GET/HEAD preconditions)
+//    46501    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47679    Durable operation receipts (DF146)
+//    49987    CopyObject
+//    50312    Multipart upload
+//    52457    Stats and reachability scanning
+//    58617    Verify
+//    59503    Store locking and safe offline GC
+//    59855    Offline compaction (`zeros3 compact`)
+//    61652    Pack reclamation and repacking (`zeros3 repack`)
+//    64469    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64929    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70898    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71850    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72802    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    74147    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80484    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    84176    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85469    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    86120    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    87133    Delta sync client, credentials, and parallel transfer
+//    92110    Bulk logical-chunk transport (v2)
+//    93073    Recursive directory sync
+//    94038    Remote replication (`zeros3 replicate`)
+//    95420    Peer-assisted corruption repair (`zeros3 repair`)
+//    96406    Namespace (prefix/bucket) replication
+//    99338    Copy-on-write namespace fork (`zeros3 fork`)
+//    99546    Snapshots and restore
+//   102377    Structural diff and inspect (introspection)
+//   102945    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103716    Bundles read in place, tar streams, online export (DF151)
+//   105307    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   109123    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   112200    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113603    Portable snapshot bundles (`zeros3 bundle`)
+//   115621    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116506    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136751    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137625    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152515    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161640    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162848    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163963    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   165186    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165519    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   167090    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   168327    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169782    Verified decoded-window cache (B9)
+//   172555    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173900    Windowed and estimated similarity deltas (extracted dcore)
+//   176589    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184780    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   191052    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   194166    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   196456    Metadata mended in place, and kept beside a store without domains (DF201)
+//   198270    Recovery files: redundancy for archives and other kept files (DF201)
+//   198796    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   199600    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   200800    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   206279    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   208865    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   210330    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   216444    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   218616    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   220555    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   223460    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   225319    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   226475    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   229901    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   233337    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   235371    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   237446    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   240447    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   243091    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   244000    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   246008    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   248122    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   249391    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   251942    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   253314    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255790    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   258730    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261929    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   264042    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   267150    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   268220    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   269424    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   271718    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274875    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276780    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277931    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279788    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   281025    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   283923    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   285215    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   286457    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   288222    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   289151    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   290091    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   290931    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   292760    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   294538    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
+//   295566    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   300489    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   301567    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   304122    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   305650    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   305899    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   307714    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   310039    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   312094    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   313834    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   315995    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   324367    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   329103    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   332167    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
+//   332410    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
+//   336167    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
+//   339011    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
+//   340159    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
+//   342938    Vectors: dense and sparse fields of typed collections in packed blocks, exact distances, nearest rows, portable files (`zeros3 typed nearest`, DF248)
+//   345696    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
+//   348840    Nearest rows that a predicate selects: exact, or a walk through the predicate's part of a graph (`zeros3 records nearest`, DF250)
+//   349807    Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)
+//   352189    CLI dispatch, HTTP server/startup, and main
+//   372961    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -159719,7 +159722,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
+const rgProducerSource = "ddaf9d899fb3f7eef2ef07cdbd0ce9f2d1c69141962cbb99cc7ae9068233d474"
 
 // END rgProducerSource
 
@@ -282916,8 +282919,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
-	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, // DF247
-	"POST " + zeros3RecordsPrefix + "nearest":   true,                                                                                                        // DF250
+	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, // DF247, DF250
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
@@ -345699,7 +345701,7 @@ func (v *vecFlags) store(call vecCall, arg []string, gen uint64) (out json.RawMe
 // do is miss a row. An exact answer is the scan of the rows.
 //
 // Definition. VectorIndexDef: the source collection, the format and schema that say how a row is read (as in section 16zz7), one field
-// of dim float32, little-endian, the metric (l2sq, cosine, ip) and how the graph is made (degree, build_effort, spread_percent, bits).
+// of vectors, either vector(float32|float64,D) of section 16zz10 or a binary field with dim float32, little-endian, the metric (l2sq, cosine, ip) and how the graph is made (degree, build_effort, spread_percent, bits).
 // Its SHA-256 over canonical JSON is its identity. A row whose vector is missing or null, or all zeros under cosine, has no distance and
 // is not in the index. One of another length or with a value that is not finite makes the index refuse the generation, naming the row.
 //
@@ -348846,28 +348848,29 @@ func (s *Store) AnnVerify(id string, gen uint64) (*AnnCheck, error) {
 // Exact, unless the request allows less. "complete": true says that every row the predicate selects was measured: the answer is then a
 // function of request and generation. With "approximate": true a graph over the vectors may lead instead, if one answers for exactly
 // these contents; the answer then says "complete": false, which means that a nearer row may have been missed, and nothing else. It still
-// never has a row that the predicate does not select, and never fewer than k if the graph can know that more are selected.
+// never has a row that the predicate does not select, and never fewer than k while more are selected.
 //
 // Why the rows are found before the neighbours. How many of a query's neighbours a predicate selects does not follow from how many
-// rows it selects: with half of all rows selected but none of them near, a search for k/0.5 neighbours found one in ten
+// rows it selects: with half of all rows selected but none of them near, a search for 64 neighbours had one of the 10 nearest
 // (DF250 raw/policy.txt). So no search is widened by a guess from the share of selected rows. Instead:
 //
 //  1. The selected rows are found by key ranges, an index of values or a scan, whichever section 16zz9 takes, as a set of keys.
-//  2. If they are few (nearExact for each place of the list that a walk keeps) all are measured. That is exact, and cheaper.
-//  3. Else the graph is walked through selected rows alone (ACORN's predicate subgraph): only they are measured, so that a walk never
-//     measures more rows than the exact way. A row that is not selected is gone through, to what it links to, where a node has
-//     few selected links. It starts at selected rows spread over the whole set, since the graph's own start may be in a part of it that the
-//     predicate has emptied.
+//  2. All of them are measured if that costs no more than a walk usually does (nearExact), by the price that nearVectors names: vectors that lie
+//     together in memory are measured so fast that this is so up to some 65,000 rows, and ones that must be read are not. And all are if
+//     they are fewer than one of nearSparse: two steps from a node then lead to few of them or none, and a walk misses much.
+//  3. Else the graph is walked through selected rows alone (ACORN's predicate subgraph): only they are measured. A row that is not selected
+//     is gone through, to what it links to, where a node has few selected links. It starts at selected rows spread over the whole set
+//     too, since the graph's own starts may be in a part of it that the predicate has emptied.
 //  4. It goes on with a list twice as long, and through every row, until the k best stay the same: near or ordinary filters stop
 //     after two rounds, one that selects far from the vector takes more.
-//  5. Once it has measured half of the selected rows, or has nowhere to go on, all of them are measured instead. The
-//     answer is then exact and says so. So the worst case is one and a half times the exact way, and never a poor answer for it.
+//  5. Once it has cost what measuring all does, or has nowhere to go on, all selected rows are measured instead. The answer is then exact
+//     and says so. So a walk that does badly costs about twice the exact way, and is not made up for by a poor answer.
 //
 // Where finding the set would read more than nearSetRows rows, rows are judged one by one as the walk meets them, first a sample spread over the
 // graph, which also gives the starts. If the sample has hardly any selected row, or judging has cost what the set would, the set is made.
 //
-// Distances are those of nearVectors, which reads the rows' own vectors; less is nearer. Here a vector is a field of binary, its numbers as
-// little-endian float32, all finite, as many as the request's. l2sq is the sum of squared differences, ip the negative inner product, cosine
+// Distances are those of nearVectors, which reads the rows' own vectors; less is nearer. A vector is a field of section 16zz10, or one of binary, its
+// numbers as little-endian float32, all finite, as many as the request's. l2sq is the sum of squared differences, ip the negative inner product, cosine
 // 1 - x.y/(|x||y|): float64, element i added to sum i mod 8, every operation rounded once, then ((s0+s4)+(s2+s6)) + ((s1+s5)+(s3+s7)), so
 // that the same bits come out on every machine.
 // =============================================================================
@@ -348885,9 +348888,19 @@ const (
 
 // Variables for tests and the lab.
 var (
-	nearExact   = 64             // selected rows, for each place of the list, that are measured without a walk
-	nearSetRows = int64(1 << 18) // rows read for a set without asking first whether the walk can do without
-	nearJudge   = int64(32)      // rows that a pass reads while one is judged by its key
+	nearExact   = int64(2048)    // price of the selected rows, for each place of the list, up to which they are measured without a walk
+	nearSparse  = int64(64)      // and up to one selected node of so many
+	nearSetRows = int64(1 << 20) // rows read for a set without asking first whether the walk can do without
+	nearJudge   = int64(80)      // rows that a pass reads while one is judged by its key
+	nearLocal   = int64(80)      // price of a row of nearBinary
+	nearSplit   = int64(1 << 15) // rows of a pass that one core makes alone
+	nearParts   = 64             // about, of a longer one
+)
+
+// Prices are in the time that measuring one row takes whose vector is in memory among others, 0.11 us on four cores (DF250 raw/lab.txt).
+const (
+	nearNodePrice = 9  // of a node that a walk measures
+	nearLinkPrice = 45 // of one whose links it follows, and judges
 )
 
 var errNearWide = errors.New("records nearest: too many rows for a set")
@@ -348939,8 +348952,8 @@ type NearestResult struct {
 	Stats    NearestStats      `json:"stats"`
 }
 
-// nearGraph is a proximity graph over the vectors of a generation, as a walk for one request needs it. It is a hint throughout: what it leads to is judged and
-// measured by the rows. Nodes are numbered from 0; one that is no row any more has the key "".
+// nearGraph is a proximity graph over the vectors of a generation, as a walk for one request needs it. It is a hint throughout: what it
+// leads to is judged and measured by the rows. Nodes are numbered from 0; one that is no row any more has the key "".
 type nearGraph interface {
 	nodes() int
 	entries() ([]uint32, error)                                   // where a search without a predicate would start, or better
@@ -348948,6 +348961,7 @@ type nearGraph interface {
 	keys(of []uint32, out []string) error                         // the stored keys of their rows
 	node(key string) (n uint32, ok bool, err error)               // and back
 	measure(of []uint32, out []float64) (exact bool, err error)   // distances, perhaps of shortened vectors
+	read() int64                                                  // price of what was not in memory and had to be read for this request so far
 	Close() error
 }
 
@@ -348960,6 +348974,8 @@ type nearVectors interface {
 	// best is the k nearest, by distance and then key, of the rows with these stored keys, ascending; nil: of all rows. measured is how
 	// many of them have a distance, without how many do not.
 	best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error)
+	// price is about what best costs for so many rows that lie anywhere.
+	price(rows int64) int64
 }
 
 // nearVectorsOf opens the vectors of a field for a request.
@@ -349039,6 +349055,8 @@ type nearBinary struct {
 	r *nearRun
 	q nearVector
 }
+
+func (x *nearBinary) price(rows int64) int64 { return rows * nearLocal }
 
 func (x *nearBinary) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {
 	r, h := x.r, nearBest{}
@@ -349141,7 +349159,8 @@ func (s *Store) nearOpen(q *RecordsNearest) (r *nearRun, free func(), err error)
 		return nil, nil, tqErr("graph and effort belong to an approximate answer")
 	}
 	r = &nearRun{q: q}
-	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead, each: func([]string, []int32) error { return nil }}
+	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead,
+		each: func([]string, []int32) error { return nil }}
 	p, rd, done, err := s.tqOpen(rq)
 	if err != nil {
 		return nil, nil, err
@@ -349204,7 +349223,7 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 	if q.Explain {
 		if r.res.Stats.Path = "exact"; g != nil {
 			r.res.Stats.Path = "walk"
-			r.res.Stats.Why = append(r.res.Stats.Why, fmt.Sprintf("exact if at most %d rows are selected", nearExact*r.list()))
+			r.res.Stats.Why = append(r.res.Stats.Why, "exact if few rows are selected")
 		}
 		r.res.Stats.Rows, r.res.Complete = *st, g == nil
 		return &r.res, nil
@@ -349231,7 +349250,7 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 // list is how many nodes a walk keeps at first.
 func (r *nearRun) list() int { return max(cmp.Or(r.q.Effort, nearEffort), 2*r.q.K) }
 
-// exact measures every selected row. Keys that are not wanted for more are taken nearSetKeys at a time.
+// exact measures every selected row, at most about nearMaxSet keys at a time.
 func (r *nearRun) exact(ctx context.Context) ([]nearFound, error) {
 	st := &r.res.Stats
 	if st.Path == "" {
@@ -349250,7 +349269,8 @@ func (r *nearRun) exact(ctx context.Context) ([]nearFound, error) {
 	}
 	if len(r.p.conj) == 0 {
 		err := take(nil)
-		st.Matches = st.Measured + st.Without
+		st.Matches = r.p.src.count()
+		st.Without = st.Matches - st.Measured
 		return best, err
 	}
 	if r.keys != nil {
@@ -349337,19 +349357,100 @@ func (r *nearRun) find(ctx context.Context, take func(keys []string) error) erro
 		keys = []string{}
 		return err
 	}
-	r.p.q.each = func(l []string, sel []int32) error {
-		for _, i := range sel {
-			keys = append(keys, l[i])
+	parts, err := r.split()
+	if err == nil && len(parts) > 1 {
+		err = r.findParts(ctx, parts, func(l []string) error {
+			if keys = append(keys, l...); len(keys) > nearMaxSet {
+				return flush()
+			}
+			return nil
+		})
+	} else if err == nil {
+		r.p.q.each = func(l []string, sel []int32) error {
+			for _, i := range sel {
+				keys = append(keys, l[i])
+			}
+			if len(keys) > nearMaxSet {
+				return flush()
+			}
+			return nil
 		}
-		if len(keys) > nearMaxSet {
-			return flush()
-		}
-		return nil
+		_, err = r.p.run(ctx, nil)
 	}
-	if _, err := r.p.run(ctx, nil); err != nil || len(keys) == 0 {
+	if err != nil || len(keys) == 0 {
 		return err
 	}
 	return flush()
+}
+
+// split cuts a long pass over the rows themselves into parts for several cores, in the order of keys; nil: it is short, or must stop at
+// max_read, or an index gives the rows.
+func (r *nearRun) split() (out []tqRange, err error) {
+	if r.p.by != nil || r.q.MaxRead > 0 || r.reads < nearSplit || runtime.GOMAXPROCS(0) < 2 {
+		return nil, nil
+	}
+	s, refs := r.rd.s, []volRef{r.rd.root.tree}
+	var cuts []string
+	for len(cuts) < nearParts && len(refs) > 0 { // the keys of a level of the map that has enough of them
+		cuts = cuts[:0]
+		var kids []volRef
+		for _, ref := range refs {
+			n, err := s.mapNode(recMap, ref)
+			if err != nil {
+				return nil, err
+			}
+			cuts, kids = append(cuts, n.keys...), append(kids, n.kids...)
+		}
+		refs = kids
+	}
+	places := nearSpread(len(cuts), nearParts)
+	for _, x := range r.p.ranges {
+		for _, i := range places {
+			if k := cuts[i]; k > x.lo && (x.hi == "" || k < x.hi) {
+				out = append(out, tqRange{x.lo, k})
+				x.lo = k
+			}
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+// findParts is the pass over parts of the rows. One worker is this request's own; others are lent (section 16zz5), so that a pass does not
+// take the cores that S3 requests need. take gets what each part selects, in order.
+func (r *nearRun) findParts(ctx context.Context, parts []tqRange, take func(keys []string) error) error {
+	workers := min(runtime.GOMAXPROCS(0), len(parts))
+	plans, got := make([]*tqPlan, workers), make([][]string, workers)
+	work := func(w, i int) ([]string, error) {
+		p := plans[w]
+		if p == nil { // what decodes rows is a worker's own
+			q := *r.p.q
+			src, err := r.rd.s.tqSourceOf(r.rd, &q)
+			if err != nil {
+				return nil, err
+			}
+			q.each = func(l []string, sel []int32) error {
+				for _, i := range sel {
+					got[w] = append(got[w], l[i])
+				}
+				return nil
+			}
+			p = &tqPlan{src: src, q: &q, fields: r.p.fields, conj: r.p.conj}
+			plans[w] = p
+		}
+		got[w], p.ranges = nil, parts[i:i+1]
+		_, err := p.run(ctx, nil)
+		return got[w], err
+	}
+	err := archiveLent(len(parts), workers, 2*workers, r.rd.s.lender.lend(0), work, func(_ int, l []string) error { return take(l) })
+	st := &r.p.res.Stats
+	for _, p := range plans {
+		if p != nil {
+			x := &p.res.Stats
+			st.RowsRead, st.Selected, st.Decoded, st.Batches = st.RowsRead+x.RowsRead, st.Selected+x.Selected, st.Decoded+x.Decoded, st.Batches+x.Batches
+		}
+	}
+	return err
 }
 
 // ---- the walk ----------------------------------------------------------------------
@@ -349391,8 +349492,10 @@ type nearWalk struct {
 	best  nearHeap // the list: the nearest selected ones, the farthest on top
 	all   []nearNode
 	exact bool // the graph's distances are those of the rows
-	keys  []string
-	dist  []float64
+
+	budget int64 // what the exact way costs
+	keys   []string
+	dist   []float64
 }
 
 // walk looks for the nearest rows by a graph. nil without an error: measure all instead.
@@ -349408,8 +349511,8 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 	var seeds []uint32
 	st.Matches = int64(n)
 	if len(r.p.conj) > 0 && r.reads > nearSetRows {
-		for i := range min(nearSample, n) {
-			seeds = append(seeds, uint32(i*n/min(nearSample, n)))
+		for _, i := range nearSpread(n, nearSample) {
+			seeds = append(seeds, uint32(i))
 		}
 		if err := w.judge(ctx, seeds); err != nil {
 			return nil, err
@@ -349422,20 +349525,25 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 				return w.wide(err)
 			}
 		}
-		seeds = nearSpread(seeds, nearSeeds)
+		some := seeds
+		seeds = nil
+		for _, i := range nearSpread(len(some), nearSeeds) {
+			seeds = append(seeds, some[i])
+		}
 	} else if len(r.p.conj) > 0 {
 		if err := w.find(ctx); err != nil {
 			return w.wide(err)
 		}
 	}
 	list := r.list()
-	if st.Matches <= int64(nearExact)*int64(list) {
+	w.budget = r.by.price(st.Matches)
+	if w.budget <= nearExact*int64(list) || st.Matches <= int64(n)/nearSparse {
 		return nil, nil
 	}
 	if r.keys != nil {
 		seeds = seeds[:0]
-		for _, k := range nearSpread(r.keys, nearSeeds) {
-			if x, ok, err := g.node(k); err != nil {
+		for _, i := range nearSpread(len(r.keys), nearSeeds) {
+			if x, ok, err := g.node(r.keys[i]); err != nil {
 				return nil, err
 			} else if ok {
 				seeds = append(seeds, x)
@@ -349460,7 +349568,7 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 		if settled, err = w.round(ctx, list, few); err != nil {
 			break
 		}
-		if !settled { // it is half way to the exact answer, or ran out of links: there may be parts that it did not get to
+		if !settled { // it has cost as much as the exact answer, or ran out of links: there may be parts that it did not get to
 			return nil, nil
 		}
 		top := slices.Clone(w.best.l)
@@ -349497,11 +349605,15 @@ func (w *nearWalk) wide(err error) ([]nearFound, error) {
 	return nil, err
 }
 
-// nearSpread is at most n of l, evenly.
-func nearSpread[T any](l []T, n int) (out []T) {
-	n = min(n, len(l))
+// nearSpread is at most n of the places below size: one of each of n equal stretches, where it looks like chance and is always the same. At
+// even steps keys that go round, as numbers given out in turn do, could leave out a whole kind of rows.
+func nearSpread(size, n int) (out []int) {
+	n = min(n, size)
 	for i := range n {
-		out = append(out, l[(2*i+1)*len(l)/(2*n)])
+		from, to := i*size/n, (i+1)*size/n
+		x := uint64(i+1) * 0x9e3779b97f4a7c15 // Fibonacci hashing
+		hi, _ := bits.Mul64(x^x>>29, uint64(to-from))
+		out = append(out, from+int(hi))
 	}
 	return out
 }
@@ -349509,7 +349621,7 @@ func nearSpread[T any](l []T, n int) (out []T) {
 // find makes the set for the walk.
 func (w *nearWalk) find(ctx context.Context) error {
 	r := w.r
-	if r.set != nil { // by a question before, of the same request
+	if r.keys != nil { // by another question of the same request (section 16zz13)
 		r.res.Stats.Matches = int64(len(r.keys))
 		return nil
 	}
@@ -349523,10 +349635,6 @@ func (w *nearWalk) find(ctx context.Context) error {
 	})
 	if err != nil {
 		return err
-	}
-	r.set = make(map[string]struct{}, len(r.keys))
-	for _, k := range r.keys {
-		r.set[k] = struct{}{}
 	}
 	return nil
 }
@@ -349559,12 +349667,18 @@ func (w *nearWalk) judge(ctx context.Context, l []uint32) error {
 		}
 		return nil
 	}
-	if r.set == nil && nearJudge*(r.res.Stats.Judged+int64(len(ask))) > r.reads {
+	if r.keys == nil && nearJudge*(r.res.Stats.Judged+int64(len(ask))) > r.reads {
 		if err := w.find(ctx); err != nil {
 			return err
 		}
 	}
-	if r.set != nil {
+	if r.keys != nil {
+		if r.set == nil {
+			r.set = make(map[string]struct{}, len(r.keys))
+			for _, k := range r.keys {
+				r.set[k] = struct{}{}
+			}
+		}
 		for i, x := range ask {
 			if _, ok := r.set[w.keys[i]]; ok {
 				w.selected.set(x)
@@ -349620,8 +349734,8 @@ func (w *nearWalk) measure(l []uint32) error {
 	return nil
 }
 
-// round goes on from the nearest node until the list is full of nearer ones: then it is settled. It is not if it measured half of the
-// selected rows before, or has nowhere to go on.
+// round goes on from the nearest node until the list is full of nearer ones: then it is settled. It is not if it has
+// cost what the exact way does before, or has nowhere to go on.
 func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err error) {
 	st := &w.r.res.Stats
 	w.best.l = slices.Clone(w.all)
@@ -349659,7 +349773,7 @@ func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err 
 		if len(w.best.l) >= list && w.near.l[0].d > w.best.l[0].d {
 			return true, nil
 		}
-		if 2*st.Walked >= st.Matches {
+		if st.Walked*nearNodePrice+st.Links*nearLinkPrice+w.g.read() >= w.budget {
 			return false, nil
 		}
 		x := heap.Pop(&w.near).(nearNode)
@@ -349687,6 +349801,2388 @@ func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err 
 		}
 	}
 	return false, nil
+}
+
+// =============================================================================
+// 16zz13. Vector collections: bulk load, lifecycle of indexes, and queries over rows and vectors (`zeros3 vectors`, DF251)
+//
+// A vector collection is a typed collection (section 16zz6) with a field of vectors (section 16zz10): metadata and vector of a row are one row
+// under one root. This section is what an application does with it as a whole.
+//
+// Load. A file of rows (CSV or JSON lines) and a file of vectors, one per row, become one generation, whatever
+// their size: nobody sees half of a load. What comes in goes, part by part, to a stage: a fork of the collection at the generation that the load is
+// for, or, for a load that replaces everything, one with its schema and no rows. Every part is one generation of the stage, whose note says what
+// the load is and how many rows it has, so a load that stopped goes on after the last part that is durable, and a part that is sent
+// twice counts once. The last step is a transaction (section 16zx): the stage's content becomes the collection's next generation,
+// if the head is still the one that the load began on. If it moved on, a load that adds to it is merged by key (section 16zz8), where a row
+// that both changed is a conflict and nothing happens; one that replaces everything, or that named its head, is refused.
+//
+// A client that has files sends the rows in key order, sorted on its own disk if need be: then every part adds at the end of the map, where
+// in another order each would write most of it again.
+//
+// A replaced collection shares with the one before it whatever is equal: the map's form depends on its rows alone.
+//
+// Indexes are made, measured, brought to other generations and taken away here (section 16zz11 has what they are), and questions are asked: of the rows
+// or of an index, by what an answer may miss and not by how an index works. See "queries" and "the life of an index" below.
+//
+// The files of vectors are those of section 16zz10, which also writes them (typed export-vectors). A line of NaN alone is a row without a vector.
+// =============================================================================
+
+const (
+	vlNote         = "zeros3.load/1 "
+	vlPartMagic    = "ZVP1"
+	vlPartHead     = 128 << 20      // bytes of a part's rows
+	hookVectorPart = "vectors-part" // a part of a load is durable
+)
+
+var (
+	errVectors       = errors.New("vectors: invalid argument")
+	errVectorsNoLoad = errors.New("vectors: there is no such load")
+)
+
+func vlErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errVectors}, a...)...)
+}
+
+// VectorLoad says what a load is, and how far it is. It is the note of its stage, after vlNote.
+type VectorLoad struct {
+	To         string `json:"to"`                // the collection
+	Base       uint64 `json:"base"`              // the generation that the load is for
+	Commitment string `json:"commitment"`        // of it
+	Replace    bool   `json:"replace,omitempty"` // the rows of the load are all there will be
+	Fixed      bool   `json:"fixed,omitempty"`   // only on that generation: no merge
+	Op         string `json:"op"`                // put, insert or update
+	Field      string `json:"field,omitempty"`   // the field of the vectors; none: rows alone
+	Source     string `json:"source"`            // what the client calls its input, a digest of it: the same load goes on
+	Rows       int64  `json:"rows"`
+	Inserted   int64  `json:"inserted"`
+	Updated    int64  `json:"updated"`
+	Unchanged  int64  `json:"unchanged"`
+}
+
+// VectorLoading is a load that is under way: its stage and where that is.
+type VectorLoading struct {
+	Stage      string `json:"stage"`
+	Generation uint64 `json:"generation"`
+	VectorLoad
+}
+
+func (l *VectorLoad) check() error {
+	switch {
+	case l.Op != "put" && l.Op != "insert" && l.Op != "update":
+		return vlErr("op is put, insert or update")
+	case l.Replace && l.Op == "update":
+		return vlErr("a load that replaces everything has whole rows")
+	case l.Source == "" || len(l.Source) > 128:
+		return vlErr("source is a name of 1 to 128 bytes")
+	}
+	return nil
+}
+
+func (l *VectorLoad) note() (string, error) {
+	b, err := json.Marshal(l)
+	if err == nil && len(vlNote)+len(b) > recMaxNote {
+		err = vlErr("the name of the field is too long for a load")
+	}
+	return vlNote + string(b), err
+}
+
+func vlOf(r *RecordsRoot) (l VectorLoad, ok bool) {
+	raw, ok := strings.CutPrefix(r.Note, vlNote)
+	return l, ok && json.Unmarshal([]byte(raw), &l) == nil
+}
+
+// VectorLoads lists the loads under way, of one collection or ("") of all.
+func (s *Store) VectorLoads(to string) ([]VectorLoading, error) {
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	out := []VectorLoading{}
+	for _, id := range ids {
+		r, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if l, ok := vlOf(r); ok && (to == "" || l.To == to) {
+			out = append(out, VectorLoading{id, r.Gen, l})
+		}
+	}
+	return out, nil
+}
+
+// VectorLoadBegin starts a load, or finds the one with the same description and source that is under way. Base 0 is the head.
+func (s *Store) VectorLoadBegin(l VectorLoad) (*VectorLoading, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	if err := l.check(); err != nil {
+		return nil, err
+	}
+	t, err := s.TypedOpen(l.To, l.Base)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	head := t.rd.root
+	if _, is := vlOf(head); is {
+		return nil, vlErr("%s is the stage of a load", l.To)
+	}
+	if l.Field != "" {
+		if _, err := t.vectorField(l.Field); err != nil {
+			return nil, err
+		}
+	}
+	under, err := s.VectorLoads(l.To)
+	if err != nil {
+		return nil, err
+	}
+	l.Rows, l.Inserted, l.Updated, l.Unchanged = 0, 0, 0, 0
+	for i := range under {
+		u := under[i].VectorLoad
+		u.Rows, u.Inserted, u.Updated, u.Unchanged = 0, 0, 0, 0
+		base, commit := u.Base, u.Commitment
+		if u.Base, u.Commitment = l.Base, l.Commitment; u != l || l.Base != 0 && l.Base != base {
+			continue
+		}
+		if base == head.Gen && commit == hex.EncodeToString(head.commit[:]) || !l.Replace && !l.Fixed {
+			return &under[i], nil
+		}
+	}
+	l.Base, l.Commitment = head.Gen, hex.EncodeToString(head.commit[:])
+	note, err := l.note()
+	if err != nil {
+		return nil, err
+	}
+	id := newUUIDv7()
+	if err := s.ownDerived("records", l.To, "records", id); err != nil {
+		return nil, err
+	}
+	r, err := s.recordsForkAs(id, l.To, head.Gen, note)
+	if err != nil {
+		return nil, err
+	}
+	if l.Replace && head.Rows > 0 {
+		// The schemas alone, as they are there. A crash before this leaves a stage of no rows loaded whose content is the base's: see VectorLoadPart.
+		if r, err = s.vlEmpty(t, id, note); err != nil {
+			return nil, err
+		}
+	}
+	return &VectorLoading{id, r.Gen, l}, nil
+}
+
+// vlEmpty makes the next generation of a stage one with the schemas of t and no rows.
+func (s *Store) vlEmpty(t *TypedReader, stage, note string) (*RecordsRoot, error) {
+	b := &RecordBatch{Note: note, over: &RecordsRoot{}}
+	for n := uint32(1); n <= t.schema.Number; n++ {
+		raw, ok, err := t.record(typedSchemaKey(n))
+		if err != nil || !ok {
+			return nil, cmp.Or(err, fmt.Errorf("%w: schema %d", errRecordsNode, n))
+		}
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: typedSchemaKey(n), Value: raw})
+	}
+	defer s.recLock(stage)()
+	defer s.beginOp()()
+	rd, err := s.RecordsOpen(stage, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	res, err := s.recApply(rd, b, &recTyped{t.schema.Number, t.schema.hash, 0, t.rd.root.Vectors})
+	if err != nil {
+		return nil, err
+	}
+	return res.Root, nil
+}
+
+// VectorPart is some rows of a load with their vectors.
+type VectorPart struct {
+	At   int64             `json:"at"`   // rows of the load before these
+	Rows []json.RawMessage `json:"rows"` // objects: fields by name, without the vectors'
+	// Vectors has one value of the field for each row, as its type has the bytes, nil where the row has none; nil: rows alone.
+	Vectors [][]byte `json:"-"`
+}
+
+// encode writes magic | u32 bytes of the JSON | the JSON | for each row, unless there are rows alone, uvarint 1 + bytes of its vector, or 0, and these.
+func (p *VectorPart) encode() ([]byte, error) {
+	h, err := json.Marshal(p)
+	if err != nil {
+		return nil, err
+	}
+	size := 8 + len(h)
+	for _, v := range p.Vectors {
+		size += len(v) + 5
+	}
+	b := binary.LittleEndian.AppendUint32(append(make([]byte, 0, size), vlPartMagic...), uint32(len(h)))
+	b = append(b, h...)
+	for _, v := range p.Vectors {
+		if v == nil {
+			b = append(b, 0)
+			continue
+		}
+		b = append(binary.AppendUvarint(b, uint64(len(v))+1), v...)
+	}
+	return b, nil
+}
+
+func parseVectorPart(b []byte) (*VectorPart, error) {
+	if len(b) < 8 || string(b[:4]) != vlPartMagic {
+		return nil, vlErr("not a part of a load")
+	}
+	n := binary.LittleEndian.Uint32(b[4:])
+	if n > vlPartHead || int64(n) > int64(len(b)-8) {
+		return nil, vlErr("a part of a load ends too early")
+	}
+	p := &VectorPart{}
+	if err := exactJSON(b[8:8+n], p); err != nil {
+		return nil, err
+	}
+	if b = b[8+n:]; len(b) == 0 {
+		return p, nil
+	}
+	p.Vectors = make([][]byte, len(p.Rows))
+	for i := range p.Vectors {
+		n, w := binary.Uvarint(b)
+		if w <= 0 || n > uint64(len(b)-w)+1 {
+			return nil, vlErr("the vectors of a part end too early")
+		}
+		if b = b[w:]; n > 0 {
+			p.Vectors[i], b = b[:n-1:n-1], b[n-1:]
+		}
+	}
+	if len(b) > 0 {
+		return nil, vlErr("more vectors than rows in a part")
+	}
+	return p, nil
+}
+
+// VectorLoadPart adds rows to a load. A part that is there already changes nothing; one that leaves a gap is refused.
+func (s *Store) VectorLoadPart(stage string, p *VectorPart) (*VectorLoading, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	t, l, err := s.vlOpen(stage)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	head := t.rd.root
+	n := int64(len(p.Rows))
+	if p.At+n == l.Rows && p.At >= 0 && n > 0 {
+		return &VectorLoading{stage, head.Gen, l}, nil
+	}
+	if p.At != l.Rows || n == 0 || (p.Vectors != nil) != (l.Field != "") || p.Vectors != nil && len(p.Vectors) != len(p.Rows) {
+		return nil, vlErr("the load has %d rows (vectors: %q); the part has %d at %d, and %d vectors", l.Rows, l.Field, n, p.At, len(p.Vectors))
+	}
+	if l.Replace && l.Rows == 0 && head.Rows > 0 {
+		note, _ := l.note()
+		if _, err = s.vlEmpty(t, stage, note); err != nil {
+			return nil, err
+		}
+		t.Close()
+		if t, l, err = s.vlOpen(stage); err != nil {
+			return nil, err
+		}
+		head = t.rd.root
+	}
+	var field *TypedField
+	if l.Field != "" {
+		if field, err = t.vectorField(l.Field); err != nil {
+			return nil, err
+		}
+	}
+	b := &TypedBatch{Expect: head.Gen, Ops: make([]TypedOp, n)}
+	workers := min(4, runtime.GOMAXPROCS(0), 1+len(p.Rows)/512)
+	errs := make([]error, workers)
+	var wg sync.WaitGroup
+	for w := range workers {
+		wg.Go(func() {
+			for i := w * len(b.Ops) / workers; i < (w+1)*len(b.Ops)/workers; i++ {
+				if errs[w] = vlOp(t.schema, l, p, i, field, &b.Ops[i]); errs[w] != nil {
+					errs[w] = fmt.Errorf("row %d: %w", l.Rows+int64(i)+1, errs[w])
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	if err := cmp.Or(errs...); err != nil {
+		return nil, err
+	}
+	defer s.recLock(stage)()
+	defer s.beginOp()()
+	if now, err := s.RecordsRootAt(stage, 0); err != nil || now.commit != head.commit {
+		return nil, cmp.Or(err, fmt.Errorf("%w: another client goes on with this load", errRecordsConflict))
+	}
+	rb, mark, did, err := t.stage(b)
+	if err != nil {
+		var failed *RecordsFailed
+		if errors.As(err, &failed) {
+			return nil, fmt.Errorf("row %d: %w", l.Rows+int64(failed.Index)+1, err)
+		}
+		return nil, fmt.Errorf("rows from %d: %w", l.Rows+1, err)
+	}
+	if l.Replace && did.Inserted != len(b.Ops) {
+		return nil, vlErr("rows %d to %d: a key is there twice, in a load that replaces everything", l.Rows+1, l.Rows+n)
+	}
+	l.Rows += n
+	l.Inserted, l.Updated, l.Unchanged = l.Inserted+int64(did.Inserted), l.Updated+int64(did.Updated), l.Unchanged+int64(did.Unchanged)
+	if rb.Note, err = l.note(); err != nil {
+		return nil, err
+	}
+	var next *RecordsRoot
+	if len(rb.Ops) == 0 { // all as it is: only the count goes on
+		next = head.succeed(rb.Note)
+		err = s.recPublish(next)
+	} else {
+		var res *RecordBatchResult
+		if res, err = s.recApply(t.rd, rb, mark); err == nil {
+			next = res.Root
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	// The generation before is of no use to anybody.
+	if gens, err := s.RecordsGenerations(stage); err == nil {
+		s.retainRoots(recordKind, stage, gens[:len(gens)-1])
+	}
+	fireTestHook(hookVectorPart)
+	return &VectorLoading{stage, next.Gen, l}, nil
+}
+
+// vlOpen opens the head of a stage.
+func (s *Store) vlOpen(stage string) (*TypedReader, VectorLoad, error) {
+	t, err := s.TypedOpen(stage, 0)
+	if errors.Is(err, errNoSuchRecords) {
+		err = fmt.Errorf("%w: %s", errVectorsNoLoad, stage)
+	}
+	if err != nil {
+		return nil, VectorLoad{}, err
+	}
+	l, ok := vlOf(t.rd.root)
+	if !ok {
+		t.Close()
+		return nil, l, fmt.Errorf("%w: %s", errVectorsNoLoad, stage)
+	}
+	return t, l, nil
+}
+
+// vlOp is row i of a part as an operation; field is that of the vectors, if there are some.
+func vlOp(x *TypedSchema, l VectorLoad, p *VectorPart, i int, field *TypedField, o *TypedOp) error {
+	if err := typedJSONText(p.Rows[i]); err != nil {
+		return err
+	}
+	o.Op, o.Key = l.Op, make([]TypedValue, len(x.key))
+	if l.Replace {
+		o.Op = "put"
+	}
+	if err := x.cells(p.Rows[i], func(f int, v TypedValue) error {
+		if k := slices.Index(x.key, f); k >= 0 {
+			o.Key[k] = v
+		} else {
+			o.Set = append(o.Set, TypedCell{x.Fields[f].ID, v})
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if field != nil && p.Vectors[i] != nil { // stage checks it against its type
+		o.Set = append(o.Set, TypedCell{field.ID, TypedBytes(p.Vectors[i])})
+	}
+	return nil
+}
+
+// VectorLoaded is what a load did.
+type VectorLoaded struct {
+	Committed bool           `json:"committed"` // false: everything was there already
+	Root      *RecordsRoot   `json:"root"`
+	Merged    *RecordsMerged `json:"merged,omitempty"` // the head had moved on
+	Load      VectorLoad     `json:"load"`
+	Behind    []string       `json:"behind,omitempty"` // vector indexes that did not follow, and why: refresh them
+}
+
+// VectorLoadCommit publishes a load of rows rows as the next generation of its collection and ends it. With an error the stage stays. The
+// indexes named go on with it ("all": every vector index of the collection). One of section 16zz7 does in the same decision; one of vectors is
+// brought to the stage before, however long that takes, so that it answers for the new generation from its first moment; if the head had moved
+// on, after it.
+func (s *Store) VectorLoadCommit(ctx context.Context, stage string, rows int64, note string, indexes []string) (*VectorLoaded, error) {
+	t, l, err := s.vlOpen(stage)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	if l.Rows != rows || l.Replace && rows == 0 && t.rd.root.Rows > 0 {
+		return nil, vlErr("the load has %d rows, not %d", l.Rows, rows)
+	}
+	from := t.rd.root
+	out := &VectorLoaded{Load: l}
+	var anns, others []string
+	for _, x := range indexes {
+		if x == "all" {
+			all, err := s.annOf(l.To)
+			if err != nil {
+				return nil, err
+			}
+			anns = append(anns, all...)
+		} else if source, _, _, err := s.vectorIndexSource(x); err == nil && source == l.To {
+			anns = append(anns, x)
+		} else if errors.Is(err, errNoAnn) {
+			others = append(others, x)
+		} else {
+			return nil, cmp.Or(err, vlErr("%s is an index of %s", x, source))
+		}
+	}
+	follow := func(t *TypedReader) error {
+		for _, x := range anns {
+			_, report, _, err := s.vectorIndexSource(x)
+			if err == nil {
+				err = s.vectorRefresh(ctx, x, t, false, report)
+			}
+			if err != nil {
+				return fmt.Errorf("index %s: %w", x, err)
+			}
+		}
+		return nil
+	}
+	if head, err := s.RecordsRootAt(l.To, 0); err != nil {
+		return nil, err
+	} else if head.Gen == l.Base && head.tree != from.tree {
+		if err := follow(t); err != nil {
+			return nil, err
+		}
+	}
+	for range 8 { // other writers may go on beside a load that merges
+		head, err := s.RecordsRootAt(l.To, 0)
+		if err != nil {
+			return nil, err
+		}
+		if head.tree == from.tree {
+			out.Root = head
+			break
+		}
+		at := hex.EncodeToString(from.commit[:])
+		r := TransactionRoot{Records: l.To, Expect: head.Gen, Commitment: hex.EncodeToString(head.commit[:]), Indexes: others, line: true}
+		if note != "" {
+			r.Note, _ = json.Marshal(note)
+		}
+		if moved := head.Gen != l.Base || r.Commitment != l.Commitment; !moved {
+			r.From = &TransactionFrom{ID: stage, Generation: from.Gen, Commitment: at}
+		} else if l.Replace || l.Fixed {
+			return nil, fmt.Errorf("%w: the head is %d, the load is for %d", errRecordsConflict, head.Gen, l.Base)
+		} else {
+			r.Bring = &RecordsMergeRequest{From: RecordsAt{stage, from.Gen, at}}
+		}
+		res, err := s.Transact(ctx, TransactionRequest{Version: transactionVersionAPI, Roots: []TransactionRoot{r}})
+		if rootsInUse(err) && !l.Replace && !l.Fixed {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, made := range res.Roots {
+			if made.Records == l.To {
+				out.Merged = made.Merged
+				if out.Root, err = s.RecordsRootAt(l.To, made.Generation); err != nil {
+					return nil, err
+				}
+			}
+		}
+		out.Committed = true
+		break
+	}
+	if out.Root == nil {
+		return nil, fmt.Errorf("%w: other writers of %s are faster than the load", errRecordsConflict, l.To)
+	}
+	t.Close()
+	if err := s.RecordsDelete(stage); err != nil || len(anns) == 0 {
+		return out, err
+	}
+	now, err := s.TypedOpen(l.To, out.Root.Gen) // an index names where its rows are from: not a stage that is gone
+	if err == nil {
+		err = follow(now)
+		now.Close()
+	}
+	if err != nil { // the rows are there, and answers are exact without an index
+		out.Behind = append(out.Behind, err.Error())
+	}
+	return out, nil
+}
+
+// VectorLoadDrop gives a load up.
+func (s *Store) VectorLoadDrop(stage string) error {
+	t, _, err := s.vlOpen(stage)
+	if err != nil {
+		return err
+	}
+	t.Close()
+	return s.RecordsDelete(stage)
+}
+
+// ---- operations and the command -----------------------------------------------------------------
+
+// vectorsOp carries out the operations below "vectors/" for recordsOp. ownRecords checked id.
+func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
+	q := parseVolQuery(rawQuery, "id", "gen", "rows", "note", "index", "rebuild")
+	id, gen, rows, rebuild := q.q.Get("id"), uint64(q.num("gen", false)), q.num("rows", false), q.flag("rebuild")
+	if q.err != nil {
+		return nil, q.err
+	}
+	if strings.Contains(op, "/index-") && op != "POST vectors/index-build" && op != "GET vectors/index-status" && o != nil { // an index that came from elsewhere reads nothing of another's
+		source, _, _, err := s.vectorIndexSource(id)
+		if err == nil {
+			err = s.ownHas(o, "records", source, errNoSuchRecords)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	switch op {
+	case "GET vectors/index-status":
+		if source, _, _, err := s.vectorIndexSource(id); err == nil { // of one index
+			if err := s.ownHas(o, "records", source, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+			x, err := s.vectorIndexAt(id, source)
+			return []*VectorIndexStatus{x}, err
+		}
+		return s.VectorIndexes(id)
+	case "POST vectors/index-build":
+		var x VectorIndexBuild
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		return s.VectorIndexCreate(ctx, id, &x)
+	case "POST vectors/index-refresh":
+		return s.VectorIndexRefresh(ctx, id, gen, rebuild)
+	case "POST vectors/index-measure":
+		var x VectorTune
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		return s.VectorIndexMeasure(ctx, id, x)
+	case "POST vectors/index-drop":
+		return map[string]string{"dropped": id}, s.VectorIndexDrop(id)
+	case "GET vectors/index-check":
+		return s.AnnVerify(id, gen)
+	case "GET vectors/loads":
+		l, err := s.VectorLoads(id)
+		return slices.DeleteFunc(l, func(x VectorLoading) bool { return s.ownHas(o, "records", x.Stage, errNoSuchRecords) != nil }), err
+	case "POST vectors/load":
+		var l VectorLoad
+		if err := exactJSON(body, &l); err != nil {
+			return nil, err
+		}
+		l.To = id
+		return s.VectorLoadBegin(l)
+	case "POST vectors/part":
+		p, err := parseVectorPart(body)
+		if err != nil {
+			return nil, err
+		}
+		return s.VectorLoadPart(id, p)
+	case "POST vectors/commit":
+		var indexes []string
+		if l := q.q.Get("index"); l != "" {
+			indexes = strings.Split(l, ",")
+		}
+		for _, x := range indexes {
+			if x == "all" {
+				continue
+			}
+			if err := s.ownHas(o, "records", x, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+		return s.VectorLoadCommit(ctx, id, rows, q.q.Get("note"), indexes)
+	case "POST vectors/drop":
+		return map[string]string{"dropped": id}, s.VectorLoadDrop(id)
+	case "POST vectors/query":
+		var x VectorQuery
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		for _, id := range []string{x.From.ID, x.Index} { // all it names is in the body
+			if id == "" {
+				continue
+			}
+			if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+		return s.VectorsQuery(ctx, &x)
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL] ...
+  load ID ROWS [-vectors FILE -field NAME [-round]] [-op put|insert|update] [-replace] [-expect N] [-note TEXT] [-index ID ...]
+                                    the rows of a file, .csv (first line: names of fields) or JSON lines, each with its vector
+                                    (.npy, .fvecs, .bvecs, sparse .npz), as one generation; -replace: the collection then has these rows alone. What was interrupted
+                                    goes on when the same command is given again
+  loads [ID]                        loads that did not end
+  drop STAGE                        give one up
+  index-build ID -field NAME [-metric M] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
+                                    an index of the vectors of a generation; what share of the true nearest rows it finds, and at what
+                                    effort, is measured with rows of the collection, or with questions of a file, and kept with it
+  index-status ID                   the indexes of a collection, or one index: what each answers for, its size, what was measured
+  index-refresh INDEX [-gen N] [-rebuild]   bring it to a generation of its source, or make it anew
+  index-measure INDEX [-k N] [-sample N | -vectors FILE]
+  index-check INDEX [-gen N]        prove it against its source
+  index-drop INDEX
+  query ID -field NAME (-vector V | -vectors FILE | -like KEY) [-k N] [-metric l2sq|cosine|ip] [-where EXPR] [-select A,B] [-gen N]
+        [-mode auto|exact|approx] [-recall R | -effort N] [-use-index ID] [-against N] [-explain]
+                                    the nearest rows, as JSON lines {"query","key","distance","row"}; how they were found is the last line of
+                                    standard error. V is a JSON array, KEY one of a row's key values whose vector is the question, EXPR as
+                                    in records query. -against: then what generation N answers otherwise, {"query","came"|"went"|"moved":...}`
+
+// vectorClient sends operations on vectors to a store or a server.
+type vectorClient struct {
+	call func(op string, q url.Values, body []byte) (json.RawMessage, error)
+	part int // bytes of one part, about
+}
+
+func (c *vectorClient) ask(op string, q url.Values, body []byte, to any) error {
+	data, err := c.call(op, q, body)
+	if err == nil {
+		err = json.Unmarshal(data, to)
+	}
+	return err
+}
+
+// load sends a file of rows and a matrix. The source of the load is what the files hold and how they are read.
+func (c *vectorClient) load(id, rows, vectors string, l VectorLoad, note, null string, utc, round bool, indexes []string) (json.RawMessage, error) {
+	var show TypedShow
+	if err := c.ask("GET typed/schema", url.Values{"id": {id}}, nil, &show); err != nil {
+		return nil, err
+	}
+	h := sha256.New()
+	f, err := os.Open(rows)
+	if err != nil {
+		return nil, err
+	}
+	_, err = io.Copy(h, f)
+	if err = errors.Join(err, f.Close()); err != nil {
+		return nil, err
+	}
+	var m *vecFile
+	var field *TypedField
+	width := 0 // of a vector, about
+	if vectors != "" {
+		var ok bool
+		if field, ok = show.Schema.Field(l.Field); !ok || !field.Type.vector() {
+			return nil, vlErr("%q is not a field of vectors", l.Field)
+		}
+		if f, err = os.Open(vectors); err != nil {
+			return nil, err
+		}
+		_, err = io.Copy(h, f)
+		if err = errors.Join(err, f.Close()); err != nil {
+			return nil, err
+		}
+		var done func() error
+		if m, done, err = vecOpen(vectors); err != nil {
+			return nil, err
+		}
+		defer done()
+		if width = 1 << 10; field.Type.Kind == TypedVector {
+			width = int(field.Type.Dim) * field.Type.elemSize()
+		}
+	}
+	fmt.Fprintf(h, "%q %v %v %q %q", null, utc, round, strings.ToLower(filepath.Ext(rows)), strings.ToLower(filepath.Ext(vectors)))
+	l.Source = hex.EncodeToString(h.Sum(nil))
+	// Every row is read and checked before anything is sent. In key order each part adds to the end of the map and of the blocks of vectors; in
+	// another, each part would make almost all of them anew, so the rows are brought into that order.
+	batch := max(1, min(typedBatchOps/2, c.part/(width+256)))
+	each := func(fn func(n int64, tuple string, row json.RawMessage) error) (n int64, err error) {
+		x := show.Schema
+		err = typedLoad(rows, x, batch, null, utc, func(ops []json.RawMessage) error {
+			for _, o := range ops {
+				row := o[len(`{"op":"put","row":`) : len(o)-1]
+				key := make([]TypedValue, len(x.key))
+				err := typedJSONText(row)
+				if err == nil {
+					err = x.cells(row, func(f int, v TypedValue) error {
+						if k := slices.Index(x.key, f); k >= 0 {
+							key[k] = v
+						}
+						return nil
+					})
+				}
+				var tuple string
+				if err == nil {
+					tuple, err = x.wholeKey(key)
+				}
+				if err != nil {
+					return fmt.Errorf("row %d: %w", n+1, err)
+				}
+				if err := fn(n, tuple, row); err != nil {
+					return err
+				}
+				n++
+			}
+			return nil
+		})
+		return n, err
+	}
+	last, sorted := "", true
+	total, err := each(func(n int64, tuple string, _ json.RawMessage) error {
+		if n > 0 && tuple == last {
+			return vlErr("%s has the key %s twice", rows, show.Schema.keyText(tuple))
+		}
+		sorted = sorted && (n == 0 || tuple > last)
+		last = tuple
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	vector := func(n int64) ([]byte, error) { // of the next row; nil: none
+		if m == nil {
+			return nil, nil
+		}
+		idx, x, err := m.next()
+		if err == io.EOF {
+			return nil, vlErr("%s has %d vectors, %s %d rows", vectors, n, rows, total)
+		}
+		if err != nil || len(x) > 0 && !slices.ContainsFunc(x, func(e float64) bool { return e == e }) {
+			return nil, err // all NaN: none
+		}
+		v, err := field.Type.vecOf(idx, x, round)
+		if err != nil {
+			return nil, fmt.Errorf("vector %d: %w", n+1, err)
+		}
+		if v == nil { // a sparse one of zeros
+			v = []byte{}
+		}
+		return v, nil
+	}
+	end := func() error {
+		if m != nil {
+			if _, _, more := m.next(); more != io.EOF {
+				return cmp.Or(more, vlErr("%s has more vectors than the %d rows of %s", vectors, total, rows))
+			}
+		}
+		return nil
+	}
+	var runs *loadRuns
+	if !sorted {
+		runs = &loadRuns{most: 4 * c.part}
+		defer runs.close()
+		_, err := each(func(n int64, tuple string, row json.RawMessage) error {
+			v, err := vector(n)
+			if err == nil {
+				err = runs.add(loadRow{tuple, row, v})
+			}
+			return err
+		})
+		if err = cmp.Or(err, end(), runs.spill()); err != nil {
+			return nil, err
+		}
+	}
+	body, err := json.Marshal(l)
+	if err != nil {
+		return nil, err
+	}
+	var at VectorLoading
+	if err := c.ask("POST vectors/load", url.Values{"id": {id}}, body, &at); err != nil {
+		return nil, err
+	}
+	stage := url.Values{"id": {at.Stage}}
+	p, n, size := &VectorPart{}, int64(0), 0
+	send := func() error {
+		if len(p.Rows) == 0 {
+			return nil
+		}
+		b, err := p.encode()
+		if err == nil {
+			err = c.ask("POST vectors/part", stage, b, &at)
+		}
+		p, size = &VectorPart{}, 0
+		return err
+	}
+	add := func(row json.RawMessage, v []byte) error {
+		if n++; n <= at.Rows && len(p.Rows) == 0 { // it is there, from before this command
+			return nil
+		}
+		if len(p.Rows) == 0 {
+			p.At = n - 1
+		}
+		if p.Rows = append(p.Rows, row); m != nil {
+			p.Vectors = append(p.Vectors, v)
+		}
+		if size += len(row) + len(v) + 64; len(p.Rows) < typedBatchOps/2 && size < c.part {
+			return nil
+		}
+		return send()
+	}
+	if sorted {
+		_, err = each(func(n int64, _ string, row json.RawMessage) error {
+			v, err := vector(n)
+			if err == nil {
+				err = add(row, v)
+			}
+			return err
+		})
+		err = cmp.Or(err, end())
+	} else {
+		first := true
+		err = runs.merge(func(x loadRow) error {
+			if !first && x.tuple == last {
+				return vlErr("%s has the key %s twice", rows, show.Schema.keyText(x.tuple))
+			}
+			first, last = false, x.tuple
+			return add(x.row, x.vector)
+		})
+	}
+	if err == nil {
+		err = send()
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%w (nothing of the load is visible; %d of its rows are in stage %s)", err, at.Rows, at.Stage)
+	}
+	stage.Set("rows", strconv.FormatInt(n, 10))
+	if note != "" {
+		stage.Set("note", note)
+	}
+	if len(indexes) > 0 {
+		stage.Set("index", strings.Join(indexes, ","))
+	}
+	out, err := c.call("POST vectors/commit", stage, nil)
+	if err != nil {
+		return nil, fmt.Errorf("%w (the load is in stage %s)", err, at.Stage)
+	}
+	return out, nil
+}
+
+// query prints an answer: hits, then what another generation says, and on standard error how it was found.
+func (c *vectorClient) query(q *VectorQuery, w io.Writer) error {
+	body, err := json.Marshal(q)
+	if err != nil {
+		return vlErr("%v", err)
+	}
+	var a VectorAnswers
+	if err := c.ask("POST vectors/query", nil, body, &a); err != nil {
+		return err
+	}
+	out := bufio.NewWriter(w)
+	line := func(v any) error {
+		b, err := json.Marshal(v)
+		out.Write(append(b, '\n'))
+		return err
+	}
+	type hit struct {
+		Query int `json:"query"`
+		VectorHit
+	}
+	for i, l := range a.Hits {
+		for _, h := range l {
+			err = errors.Join(err, line(hit{i, h}))
+		}
+	}
+	for i := range a.Moved {
+		err = errors.Join(err, line(struct {
+			Query int `json:"query"`
+			*VectorMoved
+		}{i, &a.Moved[i]}))
+	}
+	if err = errors.Join(err, out.Flush()); err != nil {
+		return err
+	}
+	a.Hits, a.Moved = nil, nil
+	b, err := json.Marshal(&a)
+	fmt.Fprintln(os.Stderr, string(b))
+	return err
+}
+
+// loadRow is a row of a load with its key and its vector.
+type loadRow struct {
+	tuple  string
+	row    json.RawMessage
+	vector []byte
+}
+
+// loadRuns brings rows into key order: sorted runs of at most about most bytes in temporary files, which are merged.
+type loadRuns struct {
+	most, size int
+	rows       []loadRow
+	files      []*os.File
+}
+
+func (x *loadRuns) add(r loadRow) error {
+	x.rows = append(x.rows, r)
+	if x.size += len(r.tuple) + len(r.row) + len(r.vector) + 96; x.size < x.most {
+		return nil
+	}
+	return x.spill()
+}
+
+func (x *loadRuns) spill() error {
+	if len(x.rows) == 0 {
+		return nil
+	}
+	slices.SortStableFunc(x.rows, func(a, b loadRow) int { return strings.Compare(a.tuple, b.tuple) })
+	f, err := os.CreateTemp("", "zeros3-load-*")
+	if err != nil {
+		return err
+	}
+	os.Remove(f.Name()) // it goes with the process
+	x.files = append(x.files, f)
+	w := bufio.NewWriterSize(f, 1<<20)
+	var n []byte
+	for _, r := range x.rows {
+		n = binary.AppendUvarint(n[:0], uint64(len(r.tuple)))
+		n = binary.AppendUvarint(n, uint64(len(r.row)))
+		n = binary.AppendUvarint(n, uint64(len(r.vector)+b2i(r.vector != nil)))
+		w.Write(n)
+		w.WriteString(r.tuple)
+		w.Write(r.row)
+		w.Write(r.vector)
+	}
+	x.rows, x.size = nil, 0
+	if err := w.Flush(); err != nil {
+		return err
+	}
+	_, err = f.Seek(0, io.SeekStart)
+	return err
+}
+
+func (x *loadRuns) close() {
+	for _, f := range x.files {
+		f.Close()
+		os.Remove(f.Name()) // where an open file keeps its name
+	}
+}
+
+// merge gives all rows in key order.
+func (x *loadRuns) merge(fn func(loadRow) error) error {
+	type run struct {
+		r   *bufio.Reader
+		now loadRow
+	}
+	next := func(f *run) (bool, error) {
+		var n [3]uint64
+		for i := range n {
+			var err error
+			if n[i], err = binary.ReadUvarint(f.r); err == io.EOF && i == 0 {
+				return false, nil
+			} else if err != nil {
+				return false, err
+			}
+		}
+		b := make([]byte, n[0]+n[1]+max(n[2], 1)-1)
+		if _, err := io.ReadFull(f.r, b); err != nil {
+			return false, err
+		}
+		f.now = loadRow{string(b[:n[0]]), b[n[0] : n[0]+n[1] : n[0]+n[1]], nil}
+		if n[2] > 0 {
+			f.now.vector = b[n[0]+n[1]:]
+		}
+		return true, nil
+	}
+	var l []*run // by their rows, the least first
+	place := func(f *run) {
+		i, _ := slices.BinarySearchFunc(l, f, func(a, b *run) int { return strings.Compare(a.now.tuple, b.now.tuple) })
+		l = slices.Insert(l, i, f)
+	}
+	for _, file := range x.files {
+		f := &run{r: bufio.NewReaderSize(file, 1<<18)}
+		if ok, err := next(f); err != nil {
+			return err
+		} else if ok {
+			place(f)
+		}
+	}
+	for len(l) > 0 {
+		f := l[0]
+		if err := fn(f.now); err != nil {
+			return err
+		}
+		l = slices.Delete(l, 0, 1)
+		if ok, err := next(f); err != nil {
+			return err
+		} else if ok {
+			place(f)
+		}
+	}
+	return nil
+}
+
+// indexField says of which field of which collection an index is.
+func (c *vectorClient) indexField(id string) (source, field string, err error) {
+	var l []VectorIndexStatus
+	if err = c.ask("GET vectors/index-status", url.Values{"id": {id}}, nil, &l); err != nil {
+		return "", "", err
+	}
+	if len(l) != 1 || l[0].ID != id {
+		return "", "", vlErr("%s is no index of vectors", id)
+	}
+	return l[0].Of, l[0].Field, nil
+}
+
+// questions reads the vectors of a file into a request.
+func (c *vectorClient) questions(q *VectorQuery, name string, round bool) error {
+	_, field, err := vecSchema(c.call, q.From.ID, q.Field, q.From.Generation)
+	if err != nil {
+		return err
+	}
+	m, done, err := vecOpen(name)
+	if err != nil {
+		return err
+	}
+	defer done()
+	for {
+		idx, x, err := m.next()
+		if err == io.EOF {
+			return nil
+		}
+		if err == nil && len(q.Vectors) == vecQueriesMax {
+			err = vlErr("%s has more than %d questions", name, vecQueriesMax)
+		}
+		var b, raw []byte
+		if err == nil {
+			b, err = field.Type.vecOf(idx, x, round)
+		}
+		if err == nil {
+			raw, err = json.Marshal(b)
+		}
+		if err != nil {
+			return fmt.Errorf("question %d: %w", len(q.Vectors), err)
+		}
+		q.Vectors = append(q.Vectors, raw)
+	}
+}
+
+func runVectors(args []string) {
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: vectors: %s\n", strings.TrimPrefix(err.Error(), "vectors: "))
+			os.Exit(1)
+		}
+	}
+	usage := func() {
+		fmt.Fprintln(os.Stderr, vectorsUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	n, known := map[string]int{"load": 2, "loads": 0, "drop": 1, "query": 1, "index-build": 1, "index-status": 1, "index-refresh": 1, "index-measure": 1, "index-check": 1, "index-drop": 1}[cmd]
+	if !known {
+		usage()
+	}
+	f := flag.NewFlagSet("vectors "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), vectorsUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen, expect := f.Uint64("gen", 0, "generation (0: the head)"), f.Uint64("expect", 0, "load: only if the head is this generation")
+	vectors, field := f.String("vectors", "", "load: a file of vectors, one per row; query: of questions"), f.String("field", "", "the field of the vectors")
+	op, replace := f.String("op", "put", "load: put, insert or update"), f.Bool("replace", false, "load: these rows are all there will be")
+	note := f.String("note", "", "load: a note kept with the generation")
+	null, utc := f.String("null", "", "load, CSV: a cell of this text outside quotes is null"), f.Bool("utc", false, "load, CSV: timestamps without a zone are UTC")
+	vector, like, k := f.String("vector", "", "query: a question, a JSON array"), f.String("like", "", "query: the vector of the row with this key is the question"), f.Int("k", 10, "query: rows of an answer")
+	metric, mode, recall, effort := f.String("metric", "", "query: l2sq, cosine or ip"), f.String("mode", "", "query: auto, exact or approx"), f.Float64("recall", 0, "query: the share of the true nearest rows wanted of an index"), f.Int("effort", 0, "query: how wide an index is searched")
+	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
+	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
+	sample, unmeasured, rebuild := f.Int("sample", 0, "index-build, index-measure: so many rows are the questions"), f.Bool("unmeasured", false, "index-build: do not measure it"), f.Bool("rebuild", false, "index-refresh: from the rows alone")
+	round := f.Bool("round", false, "elements that float32 does not have become the nearest it has")
+	part := f.Int("part", 32, "MiB sent at once, about")
+	var indexes idxList
+	f.Var(&indexes, "index", "load: an index that goes on with the collection in the same decision")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || cmd == "index-build" && *field == "" || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 {
+		usage()
+	}
+	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "load" || cmd == "drop" || strings.HasPrefix(cmd, "index-") && cmd != "index-status" && cmd != "index-check", false, fail)
+	c := &vectorClient{call, *part << 20}
+	var out any
+	var err error
+	switch cmd {
+	case "load":
+		out, err = c.load(arg[0], arg[1], *vectors, VectorLoad{Base: *expect, Fixed: *expect != 0, Replace: *replace, Op: *op, Field: *field}, *note, *null, *utc, *round, indexes)
+	case "loads":
+		q := url.Values{}
+		if len(arg) > 0 {
+			q.Set("id", arg[0])
+		}
+		err = c.ask("GET vectors/loads", q, nil, &out)
+	case "drop":
+		err = c.ask("POST vectors/drop", url.Values{"id": {arg[0]}}, nil, &out)
+	case "index-status", "index-check", "index-drop", "index-refresh":
+		q := url.Values{"id": {arg[0]}}
+		if *gen > 0 {
+			q.Set("gen", strconv.FormatUint(*gen, 10))
+		}
+		if *rebuild {
+			q.Set("rebuild", "1")
+		}
+		out, err = c.call(map[bool]string{true: "GET", false: "POST"}[cmd == "index-status" || cmd == "index-check"]+" vectors/"+cmd, q, nil)
+	case "index-build", "index-measure":
+		tune := VectorTune{K: *k, Sample: *sample}
+		x := VectorQuery{From: RecordsAt{ID: arg[0]}, Field: *field}
+		if *vectors != "" {
+			if cmd == "index-measure" {
+				x.From.ID, x.Field, err = c.indexField(arg[0])
+				fail(err)
+			}
+			fail(c.questions(&x, *vectors, *round))
+			tune.Vectors = x.Vectors
+		}
+		body := any(&tune)
+		if cmd == "index-build" {
+			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Tune: tune, Without: *unmeasured}
+		}
+		b, err := json.Marshal(body)
+		fail(err)
+		out, err = c.call("POST vectors/"+cmd, url.Values{"id": {arg[0]}}, b)
+		fail(err)
+	case "query":
+		x := VectorQuery{Version: vqVersion, From: RecordsAt{ID: arg[0], Generation: *gen}, Field: *field, Metric: VectorMetric(*metric), K: *k, Mode: *mode, Recall: *recall,
+			Effort: *effort, Index: *index, Against: *against, Explain: *explain}
+		if *sel != "" {
+			x.Select = strings.Split(*sel, ",")
+		}
+		if *where != "" {
+			fail(exactJSON([]byte(*where), &x.Where))
+		}
+		if *like != "" {
+			x.Like = []json.RawMessage{json.RawMessage(*like)}
+		}
+		if *vector != "" {
+			x.Vectors = []json.RawMessage{json.RawMessage(*vector)}
+		}
+		if *vectors != "" {
+			err = c.questions(&x, *vectors, *round)
+			fail(err)
+		}
+		err = c.query(&x, os.Stdout)
+		fail(errors.Join(err, closeStore()))
+		return
+	}
+	fail(errors.Join(err, closeStore()))
+	b, err := json.MarshalIndent(out, "", "  ")
+	fail(err)
+	os.Stdout.Write(append(b, '\n'))
+}
+
+// ---- queries ------------------------------------------------------------------------------------
+//
+// A question is one or many vectors, a metric, how many nearest rows (k), and optionally an expression over the other fields (section
+// 16zz9). It goes to one generation, named with its commitment in the answer, and the answer says how it was found:
+//
+//	exact    every row that the expression selects was compared. The k rows are the nearest ones, ties by key. complete is true.
+//	approx   an index of this generation's contents (section 16zz11) gave candidates. Distances shown are exact, but nearer rows may be missing.
+//
+// mode asks for one of them, or for auto: the index if one answers for exactly these contents and is expected to be good enough, and the exact
+// way otherwise, which is always there. why says what was not used. So a missing, unfinished or lagging index costs time, never rows.
+//
+// Rows of an answer are read once each, in key order, whatever number of questions they answer, and only the selected fields are decoded.
+//
+// against asks the same of a second generation and says per question which rows came, went, or changed their distance.
+
+const (
+	vqVersion = 1
+	vqMaxK    = 1 << 14
+)
+
+// VectorQuery is a request.
+type VectorQuery struct {
+	Version int               `json:"version"`
+	From    RecordsAt         `json:"from"`
+	Field   string            `json:"field"`
+	Metric  VectorMetric      `json:"metric,omitempty"`  // l2sq (none: this), cosine, ip
+	Vectors []json.RawMessage `json:"vectors,omitempty"` // the questions, as the field's values are in JSON,
+	Like    []json.RawMessage `json:"like,omitempty"`    // or keys of rows whose vectors are the questions; such a row is not in its own answer
+	K       int               `json:"k"`
+	Where   *QueryExpr        `json:"where,omitempty"`
+	Select  []string          `json:"select,omitempty"` // none: all but the vectors
+	Mode    string            `json:"mode,omitempty"`   // auto (none: this), exact, approx
+	Recall  float64           `json:"recall,omitempty"` // auto, approx: the share of the true k that is wanted, as measured on this index
+	Effort  int               `json:"effort,omitempty"` // approx: how wide the index is searched, instead of recall
+	Index   string            `json:"index,omitempty"`  // approx: this one
+	Against uint64            `json:"against,omitempty"`
+	Explain bool              `json:"explain,omitempty"`
+}
+
+// VectorFound says how an answer was found.
+type VectorFound struct {
+	Mode     string   `json:"mode"`     // exact or approx
+	Complete bool     `json:"complete"` // no nearer row that the expression selects is missing
+	Index    string   `json:"index,omitempty"`
+	Effort   int      `json:"effort,omitempty"`
+	Recall   float64  `json:"recall_measured,omitempty"` // of the index at this effort, on the questions it was tuned with
+	Why      []string `json:"why,omitempty"`
+	Widened  int      `json:"widened,omitempty"`       // auto: questions whose answer still changed when it was looked for four times as wide, and were asked on
+	Instead  int      `json:"exact_instead,omitempty"` // and those among them that were answered exactly in the end
+	Compared int64    `json:"compared"`                // distances computed, over all questions
+	Rows     int      `json:"rows_fetched"`
+	FindMS   float64  `json:"find_ms"`
+	FetchMS  float64  `json:"fetch_ms"`
+}
+
+// VectorMoved says what a second generation answers otherwise: Came are in its answer alone, Went in that of from alone.
+type VectorMoved struct {
+	Same int         `json:"same"` // in both, at the same distance
+	Came []VectorHit `json:"came,omitempty"`
+	Went []VectorHit `json:"went,omitempty"`
+	Far  []VectorHit `json:"moved,omitempty"` // in both, at another distance: the one in the second
+}
+
+// VectorAnswers has the hits of each question, nearest first.
+type VectorAnswers struct {
+	Root    RecordsAt     `json:"from"`
+	Field   string        `json:"field"`
+	Metric  VectorMetric  `json:"metric"`
+	Hits    [][]VectorHit `json:"hits,omitempty"`
+	Stats   VectorFound   `json:"stats"`
+	Against *RecordsAt    `json:"against,omitempty"`
+	Moved   []VectorMoved `json:"moved,omitempty"`
+	AgStats *VectorFound  `json:"against_stats,omitempty"`
+}
+
+// vqIndex is an index that answers for the generation in question.
+type vqIndex interface {
+	name() string
+	// search gives up to k rows, nearest first, with exact distances.
+	search(ctx context.Context, ask []byte, k, effort int) (hits []VectorCandidate, compared int64, complete bool, err error)
+	// within is search for many questions among the rows that an expression selects.
+	within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (hits [][]VectorCandidate, compared int64, complete bool, err error)
+	// tuned is what was measured of it.
+	tuned() []VectorRecall
+	close()
+}
+
+func (q *VectorQuery) check() error {
+	switch {
+	case q.Version != vqVersion:
+		return vlErr("version %d (this build speaks %d)", q.Version, vqVersion)
+	case !validSnapshotUUID(q.From.ID) || !rootCommitment(q.From.Commitment):
+		return vlErr("from names a collection")
+	case q.K < 1 || q.K > vqMaxK:
+		return vlErr("k is 1 to %d", vqMaxK)
+	case (len(q.Vectors) == 0) == (len(q.Like) == 0):
+		return vlErr("either vectors or like")
+	case len(q.Vectors)+len(q.Like) > vecQueriesMax || (len(q.Vectors)+len(q.Like))*q.K > vecHitsMax:
+		return vlErr("at most %d questions, and %d rows in all answers", vecQueriesMax, vecHitsMax)
+	case q.Mode != "" && q.Mode != "auto" && q.Mode != "exact" && q.Mode != "approx":
+		return vlErr("mode is auto, exact or approx")
+	case !(q.Recall >= 0 && q.Recall <= 1) || q.Effort < 0 || q.Recall > 0 && q.Effort > 0:
+		return vlErr("recall is from 0 to 1, or an effort is given instead")
+	case q.Mode == "exact" && (q.Recall > 0 || q.Effort > 0 || q.Index != ""):
+		return vlErr("an exact answer has no recall, effort or index")
+	}
+	return nil
+}
+
+// VectorsQuery answers q.
+func (s *Store) VectorsQuery(ctx context.Context, q *VectorQuery) (*VectorAnswers, error) {
+	if err := q.check(); err != nil {
+		return nil, err
+	}
+	a, err := s.vqOpen(q, q.From)
+	if err != nil {
+		return nil, err
+	}
+	defer a.t.Close()
+	out := &VectorAnswers{Root: a.at, Field: q.Field, Metric: a.metric, Hits: make([][]VectorHit, max(len(q.Vectors), len(q.Like)))}
+	// The questions are those of from, for both generations.
+	asks, self, err := a.questions(q)
+	if err != nil {
+		return nil, err
+	}
+	hits, err := a.find(ctx, q, asks, self, &out.Stats)
+	if err != nil || q.Explain {
+		return out, err
+	}
+	if out.Hits, err = a.fetch(q, hits, &out.Stats); err != nil || q.Against == 0 {
+		return out, err
+	}
+	b, err := s.vqOpen(q, RecordsAt{ID: q.From.ID, Generation: q.Against})
+	if err != nil {
+		return nil, err
+	}
+	defer b.t.Close()
+	out.Against, out.AgStats = &b.at, &VectorFound{}
+	other, err := b.find(ctx, q, asks, self, out.AgStats)
+	if err != nil {
+		return nil, err
+	}
+	out.Moved = make([]VectorMoved, len(asks))
+	came := make([][]VectorCandidate, len(asks)) // rows of the second answer that the first has not, or at another distance
+	for i := range asks {
+		m := &out.Moved[i]
+		was, is := map[string]float64{}, map[string]bool{}
+		for _, h := range hits[i] {
+			was[h.Tuple] = h.Distance
+		}
+		for _, h := range other[i] {
+			is[h.Tuple] = true
+			if d, ok := was[h.Tuple]; ok && d == h.Distance {
+				m.Same++
+			} else {
+				came[i] = append(came[i], h)
+			}
+		}
+		for j, h := range hits[i] {
+			if !is[h.Tuple] {
+				m.Went = append(m.Went, out.Hits[i][j])
+			}
+		}
+	}
+	rows, err := b.fetch(q, came, out.AgStats)
+	if err != nil {
+		return nil, err
+	}
+	for i := range came {
+		for j, h := range came[i] {
+			if slices.ContainsFunc(hits[i], func(x VectorCandidate) bool { return x.Tuple == h.Tuple }) {
+				out.Moved[i].Far = append(out.Moved[i].Far, rows[i][j])
+			} else {
+				out.Moved[i].Came = append(out.Moved[i].Came, rows[i][j])
+			}
+		}
+	}
+	return out, nil
+}
+
+// vqAt is one generation with what a request asks of it.
+type vqAt struct {
+	s      *Store
+	t      *TypedReader
+	at     RecordsAt
+	field  *TypedField
+	metric VectorMetric
+}
+
+func (s *Store) vqOpen(q *VectorQuery, at RecordsAt) (*vqAt, error) {
+	t, err := s.TypedOpen(at.ID, at.Generation)
+	if err != nil {
+		return nil, err
+	}
+	a := &vqAt{s: s, t: t, at: RecordsAt{at.ID, t.rd.root.Gen, hex.EncodeToString(t.rd.root.commit[:])}}
+	if err = composeCommitment(at.Commitment, t.rd.root.commit); err != nil {
+		err = fmt.Errorf("%w: from %s: %v", errRecordsConflict, at, err)
+	}
+	if err == nil {
+		a.metric = cmp.Or(q.Metric, "l2sq")
+		err = a.metric.check()
+	}
+	if err == nil {
+		a.field, err = t.vectorField(q.Field)
+	}
+	if err != nil {
+		t.Close()
+		return nil, err
+	}
+	return a, nil
+}
+
+// questions gives the vectors of a request, and for those of rows the tuples of these.
+func (a *vqAt) questions(q *VectorQuery) (asks [][]byte, self []string, err error) {
+	for i, raw := range q.Vectors {
+		v, err := a.field.Type.parse(raw)
+		if err == nil && v.State != TypedPresent {
+			err = vlErr("null is no vector")
+		}
+		if err != nil {
+			return nil, nil, fmt.Errorf("question %d: %w", i, err)
+		}
+		asks = append(asks, v.B)
+	}
+	for _, raw := range q.Like {
+		key, err := a.t.schema.keyJSON(raw)
+		if err != nil {
+			return nil, nil, err
+		}
+		r, ok, err := a.t.Get(key, []string{q.Field}, false)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !ok || r.Values[0].State != TypedPresent {
+			return nil, nil, fmt.Errorf("%w: %s, with a vector", errNoSuchRecord, raw)
+		}
+		asks, self = append(asks, bytes.Clone(r.Values[0].B)), append(self, r.tuple)
+	}
+	return asks, self, nil
+}
+
+// find gives the rows nearest to each question, nearest first.
+func (a *vqAt) find(ctx context.Context, q *VectorQuery, asks [][]byte, self []string, st *VectorFound) ([][]VectorCandidate, error) {
+	began := time.Now()
+	defer func() { st.FindMS = float64(time.Since(began).Microseconds()) / 1000 }()
+	k := q.K + b2i(self != nil) // a row finds itself first
+	hits, err := a.byIndex(ctx, q, asks, k, st)
+	if err != nil {
+		return nil, err
+	}
+	if st.Mode == "" {
+		if q.Mode == "approx" {
+			return nil, fmt.Errorf("%w: no vector index of %s answers for it: %s", errIndexStale, a.at, strings.Join(st.Why, "; "))
+		}
+		if st.Mode, st.Complete = "exact", true; !q.Explain {
+			if hits, err = a.scan(ctx, q.Where, asks, k, &st.Compared); err != nil {
+				return nil, err
+			}
+		}
+	}
+	for i := range hits {
+		if self != nil {
+			hits[i] = slices.DeleteFunc(hits[i], func(h VectorCandidate) bool { return h.Tuple == self[i] })
+		}
+		hits[i] = hits[i][:min(len(hits[i]), q.K)]
+	}
+	return hits, nil
+}
+
+// byIndex answers by an index if the request allows it and one is good for it; else st.Mode stays empty and st.Why says why.
+func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int, st *VectorFound) ([][]VectorCandidate, error) {
+	if q.Mode == "exact" {
+		return nil, nil
+	}
+	l, why, err := vqIndexes(a, q)
+	defer func() {
+		for _, x := range l {
+			x.close()
+		}
+	}()
+	if st.Why = why; err != nil {
+		return nil, err
+	}
+	for _, x := range l {
+		effort, measured, no := vqEffort(x.tuned(), q, q.K)
+		if k > nearMaxK {
+			no = fmt.Sprintf("k is more than %d", nearMaxK-1)
+		}
+		if no != "" {
+			st.Why = append(st.Why, x.name()+": "+no)
+			continue
+		}
+		st.Mode, st.Index, st.Effort, st.Recall = "approx", x.name(), effort, measured
+		if q.Explain {
+			return nil, nil
+		}
+		if q.Where != nil {
+			hits, n, complete, err := x.within(ctx, asks, k, effort, q.Where)
+			st.Compared, st.Complete, st.Recall = st.Compared+n, complete, 0 // it was measured without an expression
+			return hits, err
+		}
+		hits := make([][]VectorCandidate, len(asks))
+		settle := q.Mode != "approx" && q.Effort == 0
+		if settle {
+			effort = max(effort, vqSettle)
+		}
+		var compared, whole, widened, instead atomic.Int64
+		err := vqEach(len(asks), true, func(i int) error {
+			l, n, complete, err := x.search(ctx, asks[i], k, effort)
+			compared.Add(n)
+			for e, steps := 4*effort, 0; err == nil && settle && !complete; e, steps = 4*e, steps+1 {
+				was := l
+				l, n, complete, err = x.search(ctx, asks[i], k, min(e, recScanMax))
+				if compared.Add(n); err != nil || complete || slices.Equal(was, l) {
+					break
+				}
+				if steps == 0 {
+					widened.Add(1)
+				}
+				if 4*n > a.t.rd.root.Rows { // the next step costs what all rows do
+					instead.Add(1)
+					var all [][]VectorCandidate
+					if all, err = a.scan(ctx, nil, asks[i:i+1], k, &n); err == nil {
+						l, complete = all[0], true
+						compared.Add(a.t.rd.root.Rows)
+					}
+					break
+				}
+			}
+			hits[i] = l
+			whole.Add(int64(b2i(complete)))
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+		st.Compared, st.Complete = st.Compared+compared.Load(), whole.Load() == int64(len(asks))
+		st.Widened, st.Instead = int(widened.Load()), int(instead.Load())
+		return hits, nil
+	}
+	return nil, nil
+}
+
+// fetch reads the rows of all hits once, in key order.
+func (a *vqAt) fetch(q *VectorQuery, hits [][]VectorCandidate, st *VectorFound) ([][]VectorHit, error) {
+	began := time.Now()
+	defer func() { st.FetchMS = float64(time.Since(began).Microseconds()) / 1000 }()
+	defer a.s.beginRead()()
+	t := a.t
+	want := q.Select
+	if want == nil {
+		for i := range t.schema.Fields {
+			if &t.schema.Fields[i] != a.field {
+				want = append(want, t.schema.Fields[i].Name)
+			}
+		}
+	}
+	c, err := t.pick(want, false)
+	if err != nil {
+		return nil, err
+	}
+	c.seek = map[int]*recSeek{}
+	rows := map[string]json.RawMessage{}
+	var tuples []string
+	for _, l := range hits {
+		for _, h := range l {
+			if _, ok := rows[h.Tuple]; !ok {
+				rows[h.Tuple] = nil
+				tuples = append(tuples, h.Tuple)
+			}
+		}
+	}
+	slices.Sort(tuples)
+	at := a.s.recSeeker(t.rd.root.tree)
+	var r TypedRow
+	for _, tuple := range tuples {
+		raw, err := at.row(typedPartRow + tuple)
+		if err != nil {
+			return nil, err
+		}
+		if raw == nil {
+			return nil, fmt.Errorf("%w: an index names row %s, which is not there", errIndexCorrupt, t.schema.keyText(tuple))
+		}
+		if err := c.row(typedPartRow+tuple, raw, &r); err != nil {
+			return nil, err
+		}
+		rows[tuple] = c.rowJSON(nil, &r)
+	}
+	st.Rows += len(tuples)
+	out := make([][]VectorHit, len(hits))
+	for i, l := range hits {
+		out[i] = make([]VectorHit, len(l))
+		for j, h := range l {
+			out[i][j] = VectorHit{json.RawMessage(t.schema.keyText(h.Tuple)), h.Distance, rows[h.Tuple]}
+		}
+	}
+	return out, nil
+}
+
+// ---- what an index is worth, measured ------------------------------------------------------------
+//
+// How many of the true nearest rows an approximate search finds depends on the vectors, so it is measured on them: questions are
+// answered exactly and by the index at growing efforts. A query that wants a recall gets the least effort whose measured mean, less two
+// standard errors, reaches it; if none does, it is answered exactly. The promise is a mean over questions like those of the measurement, not
+// of each question: the worst tenth is in the table too, and mode exact is there for who needs all.
+//
+// A question unlike those finds less. With the means of two rows as questions an index that had measured 0.99 found 0.74, and nothing in such a
+// question or the distances of its answer gives it away (DF251 raw/lab.txt). What does is its answer: it changes when it is looked for
+// wider. So mode auto asks again, four times as wide, until the answer stays the same, and asks the rows when going on would cost as much. Those
+// means then find 0.92 to 0.99, noise 0.98: near the promise, still not a guarantee. Mode approx and a named effort are taken as they are.
+
+// VectorRecall is one line of such a table.
+type VectorRecall struct {
+	K         int     `json:"k"`
+	Effort    int     `json:"effort"`
+	Questions int     `json:"questions"`
+	Recall    float64 `json:"recall"`       // the mean share of the true k that was found
+	Least     float64 `json:"recall_least"` // the mean less two standard errors
+	Tenth     float64 `json:"recall_tenth"` // what nine of ten questions reach
+	Compared  float64 `json:"compared"`     // distances per question
+	Micros    float64 `json:"micros"`       // per question, on the machine that measured
+}
+
+const vqRecall = 0.95 // wanted when a request says nothing
+
+var vqSettle = 64 // the least effort that mode auto begins with; a variable for tests
+
+// vqEffort chooses an effort; no says why there is none.
+func vqEffort(l []VectorRecall, q *VectorQuery, k int) (effort int, recall float64, no string) {
+	want := cmp.Or(q.Recall, vqRecall)
+	best := -1
+	for i, x := range l {
+		if q.Effort > 0 {
+			if x.Effort <= q.Effort && x.K >= min(k, x.K) && (best < 0 || x.Effort > l[best].Effort) {
+				best = i
+			}
+		} else if x.K >= k && x.Least >= want && (best < 0 || x.Effort < l[best].Effort) {
+			best = i
+		}
+	}
+	switch {
+	case q.Effort > 0 && best >= 0 && l[best].Effort == q.Effort:
+		return q.Effort, l[best].Recall, ""
+	case q.Effort > 0:
+		return q.Effort, 0, ""
+	case best >= 0:
+		return l[best].Effort, l[best].Recall, ""
+	case len(l) == 0:
+		return 0, 0, "its recall was not measured (vectors tune), and the request names no effort"
+	}
+	return 0, 0, fmt.Sprintf("no effort that was measured gives a recall of %g at k %d", want, k)
+}
+
+// vqMeasure fills such a table for an index from true answers (of at least k hits where there are so many rows), until no row is missing or a
+// question compares more than most vectors.
+func vqMeasure(ctx context.Context, x vqIndex, asks [][]byte, self []string, truth [][]VectorCandidate, k int, efforts []int, most int64) (out []VectorRecall, err error) {
+	for _, e := range efforts {
+		shares := make([]float64, 0, len(asks))
+		r := VectorRecall{K: k, Effort: e, Questions: len(asks)}
+		began := time.Now()
+		for i, v := range asks {
+			hits, n, _, err := x.search(ctx, v, k+b2i(self != nil), e)
+			if err != nil {
+				return nil, err
+			}
+			r.Compared += float64(n)
+			want := truth[i]
+			if self != nil { // a row finds itself: that says nothing
+				other := func(h VectorCandidate) bool { return h.Tuple == self[i] }
+				hits, want = slices.DeleteFunc(hits, other), slices.DeleteFunc(slices.Clone(want), other)
+			}
+			want = want[:min(k, len(want))]
+			if len(want) == 0 {
+				shares = append(shares, 1)
+				continue
+			}
+			far := want[len(want)-1].Distance // rows at the distance of the last are as good as it
+			got := 0
+			for _, h := range hits {
+				got += b2i(h.Distance <= far)
+			}
+			shares = append(shares, float64(min(got, len(want)))/float64(len(want)))
+		}
+		n := float64(len(asks))
+		r.Micros, r.Compared = float64(time.Since(began).Microseconds())/n, r.Compared/n
+		sum, sq := 0.0, 0.0
+		for _, v := range shares {
+			sum += v
+		}
+		r.Recall = sum / n
+		for _, v := range shares {
+			sq += (v - r.Recall) * (v - r.Recall)
+		}
+		// Few questions that all succeed prove little: one more that failed is added (the rule of succession).
+		sq += r.Recall * r.Recall
+		r.Least = max(0, r.Recall*n/(n+1)-2*math.Sqrt(sq/n/(n+1)))
+		slices.Sort(shares)
+		r.Tenth = shares[len(shares)/10]
+		if out = append(out, r); r.Recall == 1 || r.Compared > float64(most) {
+			break
+		}
+	}
+	return out, nil
+}
+
+// ---- graphs and vectors for section 16zz12 ----------------------------------------------------------
+
+// nearTyped measures rows by a field of section 16zz10.
+type nearTyped struct {
+	t     *TypedReader
+	field string
+	m     VectorMetric
+	q     []byte
+}
+
+func nearTypedOf(r *nearRun, t *TypedReader, field *tqField) (nearVectors, error) {
+	v, err := field.Type.parse(r.q.Vector)
+	if err == nil && v.State != TypedPresent {
+		err = errors.New("null is no vector")
+	}
+	if err == nil {
+		_, err = NewVectorProbe(field.Type, VectorMetric(r.q.Metric), v.B)
+	}
+	if err != nil {
+		return nil, tqErr("the vector: %v", err)
+	}
+	return &nearTyped{t, field.Name, VectorMetric(r.q.Metric), v.B}, nil
+}
+
+func (x *nearTyped) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {
+	q := &VectorSearch{Field: x.field, Metric: x.m, Queries: [][]byte{x.q}, K: k}
+	if keys != nil {
+		q.Only = make([]string, len(keys))
+		for i, s := range keys {
+			q.Only[i] = s[len(typedPartRow):]
+		}
+	}
+	l, st, err := x.t.Nearest(ctx, q)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	for _, c := range l[0] {
+		found = append(found, nearFound{c.Distance, typedPartRow + c.Tuple})
+	}
+	without = st.NoVector + st.NoDirection
+	if measured = st.Vectors - st.NoDirection; keys == nil {
+		without = x.t.rd.root.Rows - measured
+	}
+	return found, measured, without, nil
+}
+
+// price: rows that lie anywhere are in nearly every block, and where the blocks of the field are more than are kept in memory, they are read:
+// 28 us each on four cores, 256 times a row in memory (DF250 raw/lab.txt, one million rows of 384 float32).
+func (x *nearTyped) price(rows int64) int64 {
+	n, size := float64(x.t.rd.root.Rows), float64(len(x.q))
+	if n*size <= float64(vecCacheBytes) {
+		return rows
+	}
+	per := max(1, float64(vecBlockTarget)/size)
+	return rows + int64(256*(n/per)*(1-math.Pow(1-min(1, float64(rows)/n), per)))
+}
+
+// nearAnn walks a vector index for one question.
+type nearAnn struct {
+	r    *AnnReader
+	dist func(vs []uint32, out []float64) error
+	part string
+	own  bool // Close closes r
+	io   annIO
+}
+
+// annQuestion is a question as the codes of an index take it.
+func annQuestion(t TypedType, b []byte) []float32 {
+	out := make([]float32, t.Dim)
+	for i := range out {
+		out[i] = float32(t.vecElem(b, i))
+	}
+	return out
+}
+
+// annUsable opens the vector indexes that answer for the generation of a typed collection, a field and a metric: id, or ("") any. why says
+// what the others lack.
+func (s *Store) annUsable(t *TypedReader, field *TypedField, metric VectorMetric, id string) (out []*AnnReader, why []string, err error) {
+	l, err := s.AnnList(t.rd.root.ID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if id != "" {
+		l = slices.DeleteFunc(l, func(r *RecordsRoot) bool { return r.ID != id })
+	}
+	for _, root := range l {
+		x, err := s.AnnFor(root.ID, t.rd.root)
+		switch {
+		case errors.Is(err, errAnnStale) || errors.Is(err, errNoSuchRecords) || errors.Is(err, errNoAnn):
+			why = append(why, root.ID+": no generation of it answers for this generation of the source")
+			continue
+		case err != nil:
+			return out, why, err
+		}
+		if d := x.Def(); d.Field.ID != field.ID || d.Field.Type != field.Type.String() || d.Metric != string(metric) {
+			why = append(why, fmt.Sprintf("%s: it is of field %q by %s", root.ID, d.Field.Path, d.Metric))
+			x.Close()
+			continue
+		}
+		out = append(out, x)
+	}
+	if len(l) == 0 {
+		why = append(why, "there is no index of vectors")
+	}
+	return out, why, nil
+}
+
+func nearAnnOf(r *nearRun, field *tqField) (nearGraph, string, error) {
+	x, ok := r.by.(*nearTyped)
+	if !ok {
+		return nil, "there is no index of vectors: one is of a field of that type", nil
+	}
+	f, _ := x.t.schema.Field(field.Name)
+	l, why, err := r.rd.s.annUsable(x.t, f, x.m, r.q.Graph)
+	for i := range l {
+		if i > 0 {
+			l[i].Close()
+		}
+	}
+	if err != nil || len(l) == 0 {
+		return nil, strings.Join(why, "; "), err
+	}
+	g, err := nearAnnFor(l[0], f, x.q)
+	if err != nil {
+		l[0].Close()
+		return nil, "", err
+	}
+	g.own = true
+	return g, "", nil
+}
+
+func nearAnnFor(r *AnnReader, f *TypedField, q []byte) (*nearAnn, error) {
+	d, err := r.Measure(annQuestion(f.Type, q))
+	return &nearAnn{r: r, dist: d, part: typedPartRow}, err
+}
+
+func (x *nearAnn) nodes() int                 { return x.r.Nodes() }
+func (x *nearAnn) entries() ([]uint32, error) { return x.r.Entries(), nil }
+
+// read: a page is read, hashed and decoded in about 60 us (DF250 raw/lab.txt).
+func (x *nearAnn) read() int64 { return int64(x.io.pages) * 550 }
+
+func (x *nearAnn) links(of []uint32, each func(int, []uint32) error) error {
+	for i, v := range of {
+		var l, twins []uint32
+		var err error
+		if int(v) < x.r.g.st.Linked { // the tail has none
+			_, l, twins, err = x.r.g.linksOf(v, &x.io)
+		}
+		if err == nil {
+			err = each(i, slices.Concat(l, twins))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (x *nearAnn) keys(of []uint32, out []string) error {
+	for i, v := range of {
+		k, err := x.r.g.key(v, &x.io)
+		if err != nil {
+			return err
+		}
+		if out[i] = ""; !x.r.g.isDead(v) {
+			out[i] = x.part + k
+		}
+	}
+	return nil
+}
+
+func (x *nearAnn) node(key string) (uint32, bool, error) {
+	return x.r.Node(strings.TrimPrefix(key, x.part))
+}
+func (x *nearAnn) measure(of []uint32, out []float64) (bool, error) {
+	return false, x.dist(of, out)
+}
+
+func (x *nearAnn) Close() error {
+	if !x.own {
+		return nil
+	}
+	return x.r.Close()
+}
+
+// ---- an index for queries of this section ---------------------------------------------------------------
+
+// vqAnn answers by a vector index.
+type vqAnn struct {
+	a      *vqAt
+	r      *AnnReader
+	report vectorReport
+}
+
+func (x *vqAnn) name() string { return volKey(x.r.rd.root.ID, x.r.rd.root.Gen) }
+func (x *vqAnn) close()       { x.r.Close() }
+func (x *vqAnn) tuned() []VectorRecall {
+	if x.report.Built != x.r.State().Built { // it was built again since
+		return nil
+	}
+	return x.report.Table
+}
+
+func (x *vqAnn) search(ctx context.Context, ask []byte, k, effort int) ([]VectorCandidate, int64, bool, error) {
+	a, err := x.r.Search(ctx, x.a.t.rd, AnnQuery{Vector: annQuestion(x.a.field.Type, ask), Value: ask, K: k, Effort: effort})
+	if err != nil {
+		return nil, 0, false, err
+	}
+	out := make([]VectorCandidate, len(a.Hits))
+	for i, h := range a.Hits {
+		out[i] = VectorCandidate{h.Key, h.Distance}
+	}
+	return out, int64(a.Compared + a.Read), a.Complete, nil
+}
+
+// within answers questions that share an expression (section 16zz12): its rows are found once.
+func (x *vqAnn) within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (out [][]VectorCandidate, compared int64, complete bool, err error) {
+	a := x.a
+	raw := func(b []byte) json.RawMessage { v, _ := json.Marshal(b); return v }
+	q := &RecordsNearest{Version: nearVersion, From: a.at, Near: a.field.Name, Vector: raw(asks[0]), Metric: string(a.metric), K: k, Where: where, Approximate: true, Effort: effort}
+	base, done, err := a.s.nearOpen(q)
+	if err != nil {
+		return nil, 0, false, err
+	}
+	defer done()
+	defer a.s.beginRead()()
+	out = make([][]VectorCandidate, len(asks))
+	var n atomic.Int64
+	var some atomic.Bool
+	one := func(r *nearRun, i int) error {
+		r.by = &nearTyped{a.t, a.field.Name, a.metric, asks[i]}
+		g, err := nearAnnFor(x.r, a.field, asks[i])
+		if err != nil {
+			return err
+		}
+		found, err := r.walk(ctx, g)
+		if err != nil {
+			return err
+		}
+		if found != nil { // estimated until here
+			keys := make([]string, len(found))
+			for j := range found {
+				keys[j] = found[j].key
+			}
+			slices.Sort(keys)
+			some.Store(true)
+			if found, _, _, err = r.by.best(ctx, keys, k); err == nil && len(found) < min(k, len(keys)) {
+				err = fmt.Errorf("%w: a row that an index names has no vector", errIndexCorrupt)
+			}
+			n.Add(int64(len(keys)))
+		} else {
+			found, err = r.exact(ctx)
+		}
+		n.Add(r.res.Stats.Walked + r.res.Stats.Measured)
+		out[i] = make([]VectorCandidate, len(found))
+		for j, f := range found {
+			out[i][j] = VectorCandidate{f.key[len(typedPartRow):], f.d}
+		}
+		slices.SortFunc(out[i], VectorCandidate.cmp)
+		return err
+	}
+	if err := one(base, 0); err != nil {
+		return nil, 0, false, err
+	}
+	if base.res.Stats.Path == "exact" { // what it costs is the same for all of them: one pass
+		x := &VectorSearch{Field: a.field.Name, Metric: a.metric, Queries: asks[1:], K: k}
+		if len(asks) == 1 {
+			return out, n.Load(), true, nil
+		}
+		if x.Only = []string{}; base.keys == nil {
+			if x.Only, err = a.selected(ctx, where); err != nil {
+				return nil, 0, false, err
+			}
+		}
+		for _, key := range base.keys {
+			x.Only = append(x.Only, key[len(typedPartRow):])
+		}
+		l, st, err := a.t.Nearest(ctx, x)
+		copy(out[1:], l)
+		return out, n.Load() + st.Vectors*int64(len(asks)-1), true, err
+	}
+	err = vqEach(len(asks)-1, base.set != nil || base.keys != nil, func(i int) error {
+		r := *base // the rows that were found stay, and nothing else of the plan is used any more
+		r.b, r.res.Stats = tqBatch{}, NearestStats{}
+		return one(&r, i+1)
+	})
+	return out, n.Load(), !some.Load(), err
+}
+
+// vqEach calls fn for 0 to n-1, several at a time if many says so, and returns the error of the least.
+func vqEach(n int, many bool, fn func(int) error) error {
+	workers := 1
+	if many {
+		workers = min(n, runtime.GOMAXPROCS(0))
+	}
+	errs := make([]error, n)
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range max(workers, 1) {
+		wg.Go(func() {
+			for {
+				i := int(next.Add(1)) - 1
+				if i >= n {
+					return
+				}
+				if errs[i] = fn(i); errs[i] != nil {
+					next.Store(int64(n))
+				}
+			}
+		})
+	}
+	wg.Wait()
+	return cmp.Or(errs...)
+}
+
+// scan is the exact answer (section 16zz10).
+func (a *vqAt) scan(ctx context.Context, where *QueryExpr, asks [][]byte, k int, n *int64) ([][]VectorCandidate, error) {
+	x := &VectorSearch{Field: a.field.Name, Metric: a.metric, Queries: asks, K: k}
+	if where != nil {
+		set, err := a.selected(ctx, where)
+		if err != nil {
+			return nil, err
+		}
+		x.Only = set
+	}
+	out, st, err := a.t.Nearest(ctx, x)
+	*n += st.Vectors * int64(len(asks))
+	return out, err
+}
+
+// selected gives the tuples of the rows that an expression selects, ascending.
+func (a *vqAt) selected(ctx context.Context, where *QueryExpr) ([]string, error) {
+	out := []string{}
+	_, err := a.s.RecordsQuery(ctx, &RecordsQuery{Version: tqVersion, From: a.at, Where: where, each: func(l []string, sel []int32) error {
+		for _, i := range sel {
+			out = append(out, strings.TrimPrefix(l[i], typedPartRow))
+		}
+		return nil
+	}}, nil)
+	slices.Sort(out)
+	return out, err
+}
+
+// vqIndexes opens the indexes that may answer a query; a variable for tests.
+var vqIndexes = func(a *vqAt, q *VectorQuery) (out []vqIndex, why []string, err error) {
+	l, why, err := a.s.annUsable(a.t, a.field, a.metric, q.Index)
+	for _, r := range l {
+		x := &vqAnn{a: a, r: r}
+		if out = append(out, x); err == nil {
+			x.report, err = vectorReportOf(r)
+		}
+	}
+	return out, why, err
+}
+
+// ---- the life of an index -------------------------------------------------------------------------------
+//
+// An index of vectors is a derived collection (section 16zz11). Here it is made, measured, looked at, brought to another generation, made anew
+// and taken away. What is measured of it stays with it (AnnSetReport), over refreshes until it is built again, and then it is measured anew.
+
+// vectorReport is what an index keeps of its measurement.
+type vectorReport struct {
+	Version   int            `json:"version"`
+	Source    IndexBinding   `json:"source"` // the generation it was measured on
+	Built     int            `json:"built"`  // AnnState.Built then
+	Questions string         `json:"questions"`
+	Table     []VectorRecall `json:"table"`
+	Wanted    VectorTune     `json:"tune"`
+}
+
+func vectorReportOf(r *AnnReader) (v vectorReport, err error) {
+	b, err := r.Report()
+	if err != nil || b == nil {
+		return v, err
+	}
+	if json.Unmarshal(b, &v) != nil || v.Version != 1 { // of another program: it says nothing here
+		return vectorReport{}, nil
+	}
+	return v, nil
+}
+
+// VectorTune says how an index is measured.
+type VectorTune struct {
+	K       int               `json:"k,omitempty"`       // none: 10
+	Sample  int               `json:"sample,omitempty"`  // rows whose vectors are the questions (none: 200), each without itself
+	Vectors []json.RawMessage `json:"vectors,omitempty"` // or these, as an application asks them
+	Efforts []int             `json:"efforts,omitempty"` // none: from 16 on, each twice the one before, until hardly a row is missing
+}
+
+// VectorIndexBuild is a request for an index.
+type VectorIndexBuild struct {
+	Field   string       `json:"field"`
+	Metric  VectorMetric `json:"metric,omitempty"`
+	Gen     uint64       `json:"generation,omitempty"`
+	Degree  int          `json:"degree,omitempty"`
+	Effort  int          `json:"build_effort,omitempty"`
+	Bits    int          `json:"bits,omitempty"`
+	Tune    VectorTune   `json:"tune,omitzero"`
+	Without bool         `json:"without_measure,omitempty"`
+}
+
+// VectorIndexStatus says what an index is, and what it answers for.
+type VectorIndexStatus struct {
+	ID         string         `json:"id"`
+	Of         string         `json:"of"` // its source
+	Generation uint64         `json:"generation"`
+	Ready      bool           `json:"ready"` // false: a build that was interrupted; refresh makes it
+	Field      string         `json:"field"`
+	Metric     string         `json:"metric"`
+	Source     uint64         `json:"source_generation"` // that it was made from
+	Head       bool           `json:"answers_head"`
+	Answers    []uint64       `json:"answers,omitempty"` // the generations of its source, now there, that one of its own answers for
+	Rows       int64          `json:"rows"`
+	Dead       int            `json:"dead"`
+	Tail       int            `json:"tail"` // rows that are not in the graph yet
+	Bytes      int64          `json:"bytes"`
+	Measured   bool           `json:"measured"`
+	Recall     []VectorRecall `json:"recall,omitempty"`
+	Def        VectorIndexDef `json:"definition"`
+}
+
+// VectorIndexes gives the state of the vector indexes of a collection.
+func (s *Store) VectorIndexes(source string) ([]VectorIndexStatus, error) {
+	gens, err := s.RecordsGenerations(source)
+	if err != nil {
+		return nil, err
+	}
+	l, err := s.AnnList(source)
+	if err != nil {
+		return nil, err
+	}
+	out := []VectorIndexStatus{}
+	for _, root := range l {
+		x, err := s.vectorIndex(root, source, gens)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, *x)
+	}
+	return out, nil
+}
+
+func (s *Store) vectorIndex(root *RecordsRoot, source string, gens []uint64) (*VectorIndexStatus, error) {
+	rd, err := s.RecordsOpen(root.ID, root.Gen)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	p, st, err := annHead(rd)
+	if err != nil {
+		return nil, err
+	}
+	x := &VectorIndexStatus{ID: root.ID, Of: p.def.Source, Generation: root.Gen, Ready: st.Complete, Field: p.def.Field.Path, Metric: p.def.Metric, Source: st.Gen, Rows: st.Rows, Dead: st.Dead,
+		Tail: st.Vertices - st.Linked, Bytes: root.KeyBytes + root.ValueBytes, Def: p.def}
+	report, err := vectorReportOf(&AnnReader{rd: rd})
+	if err != nil {
+		return nil, err
+	}
+	x.Measured, x.Recall = report.Table != nil && report.Built == st.Built, report.Table
+	have := map[string]bool{}
+	own, err := s.RecordsGenerations(root.ID)
+	if err != nil {
+		return nil, err
+	}
+	for _, g := range own {
+		if r, err := s.RecordsRootAt(root.ID, g); err == nil {
+			if b, ready, ok := annNoteParse(r.Note); ok && ready {
+				have[b.Contents] = true
+			}
+		}
+	}
+	for _, g := range gens {
+		if r, err := s.RecordsRootAt(source, g); err == nil && have[hex.EncodeToString(r.tree.sum[:])] {
+			x.Answers = append(x.Answers, g)
+			x.Head = g == gens[len(gens)-1]
+		}
+	}
+	return x, nil
+}
+
+// VectorIndexCreate makes an index, and measures it.
+func (s *Store) VectorIndexCreate(ctx context.Context, source string, q *VectorIndexBuild) (*VectorIndexStatus, error) {
+	t, err := s.TypedOpen(source, q.Gen)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	f, err := t.vectorField(q.Field)
+	if err == nil && f.Type.Kind != TypedVector {
+		err = vlErr("field %q is %s: an index is of a dense field", q.Field, f.Type)
+	}
+	if err == nil {
+		err = q.Tune.check(f)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if _, is := vlOf(t.rd.root); is {
+		return nil, vlErr("%s is the stage of a load", source)
+	}
+	res, err := s.AnnCreate(VectorIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Degree: q.Degree, Effort: q.Effort, Bits: q.Bits}, AnnRefreshOptions{Gen: t.rd.root.Gen})
+	if err != nil {
+		return nil, err
+	}
+	if !q.Without {
+		if err := s.vectorMeasure(ctx, res.ID, t, q.Tune); err != nil {
+			return nil, fmt.Errorf("index %s is made, but not measured: %w", res.ID, err)
+		}
+	}
+	return s.vectorIndexAt(res.ID, source)
+}
+
+func (s *Store) vectorIndexAt(id, source string) (*VectorIndexStatus, error) {
+	gens, err := s.RecordsGenerations(source)
+	if err != nil {
+		return nil, err
+	}
+	root, err := s.RecordsRootAt(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	return s.vectorIndex(root, source, gens)
+}
+
+// vectorIndexSource is the source of a vector index, and how it was measured.
+func (s *Store) vectorIndexSource(id string) (source string, report vectorReport, built int, err error) {
+	rd, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return "", report, 0, err
+	}
+	defer rd.Close()
+	p, st, err := annHead(rd)
+	if err == nil {
+		report, err = vectorReportOf(&AnnReader{rd: rd})
+	}
+	if err != nil {
+		return "", report, 0, err
+	}
+	return p.def.Source, report, st.Built, nil
+}
+
+// VectorIndexRefresh brings an index to a generation of its source (0: the head), or builds it anew. It is measured again if it was built again
+// and had been measured.
+func (s *Store) VectorIndexRefresh(ctx context.Context, id string, gen uint64, rebuild bool) (*VectorIndexStatus, error) {
+	source, report, _, err := s.vectorIndexSource(id)
+	if err != nil {
+		return nil, err
+	}
+	t, err := s.TypedOpen(source, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	if err := s.vectorRefresh(ctx, id, t, rebuild, report); err != nil {
+		return nil, err
+	}
+	return s.vectorIndexAt(id, source)
+}
+
+// vectorRefresh brings an index to the generation that t reads, of its source or of a stage of it.
+func (s *Store) vectorRefresh(ctx context.Context, id string, t *TypedReader, rebuild bool, report vectorReport) error {
+	res, err := s.AnnRefresh(id, AnnRefreshOptions{Source: t.rd.root.ID, Gen: t.rd.root.Gen, Rebuild: rebuild})
+	if err != nil {
+		return err
+	}
+	if res.How == "rebuilt" && report.Table != nil {
+		return s.vectorMeasure(ctx, id, t, report.Wanted)
+	}
+	return nil
+}
+
+// VectorIndexMeasure measures an index on the head of its source, and keeps what it finds.
+func (s *Store) VectorIndexMeasure(ctx context.Context, id string, q VectorTune) (*VectorIndexStatus, error) {
+	source, _, _, err := s.vectorIndexSource(id)
+	if err != nil {
+		return nil, err
+	}
+	t, err := s.TypedOpen(source, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	if err := s.vectorMeasure(ctx, id, t, q); err != nil {
+		return nil, err
+	}
+	return s.vectorIndexAt(id, source)
+}
+
+// VectorIndexDrop takes a vector index away; its source has nothing of it.
+func (s *Store) VectorIndexDrop(id string) error {
+	if _, _, _, err := s.vectorIndexSource(id); err != nil {
+		return err
+	}
+	return s.RecordsDelete(id)
+}
+
+func (q *VectorTune) check(f *TypedField) error {
+	if q.K < 0 || q.K > 1000 || q.Sample < 0 || q.Sample > vecQueriesMax || len(q.Vectors) > vecQueriesMax || len(q.Vectors) > 0 && q.Sample > 0 || len(q.Efforts) > 32 ||
+		slices.ContainsFunc(q.Efforts, func(e int) bool { return e < 1 || e > recScanMax }) || !slices.IsSorted(q.Efforts) {
+		return vlErr("an index is measured at a k of at most 1000, with a sample or vectors, at most %d, at ascending efforts", vecQueriesMax)
+	}
+	for i, raw := range q.Vectors {
+		if v, err := f.Type.parse(raw); err != nil || v.State != TypedPresent {
+			return fmt.Errorf("question %d: %w", i, cmp.Or(err, vlErr("null is no vector")))
+		}
+	}
+	return nil
+}
+
+// vectorMeasure asks an index and the rows of the generation that t reads the same, and keeps the table with the index.
+func (s *Store) vectorMeasure(ctx context.Context, id string, t *TypedReader, q VectorTune) error {
+	r, err := s.AnnFor(id, t.rd.root)
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	at, ok := t.schema.byID(r.Def().Field.ID)
+	if !ok {
+		return vlErr("the source has no field %d any more", r.Def().Field.ID)
+	}
+	f := &t.schema.Fields[at]
+	if err := q.check(f); err != nil {
+		return err
+	}
+	a := &vqAt{s: s, t: t, at: RecordsAt{t.rd.root.ID, t.rd.root.Gen, hex.EncodeToString(t.rd.root.commit[:])}, field: f, metric: VectorMetric(r.Def().Metric)}
+	k := cmp.Or(q.K, 10)
+	var asks [][]byte
+	var self []string
+	for _, raw := range q.Vectors {
+		v, _ := f.Type.parse(raw)
+		asks = append(asks, v.B)
+	}
+	questions := "given"
+	if len(asks) == 0 {
+		questions = "rows"
+		if asks, self, err = a.sample(ctx, cmp.Or(q.Sample, 200)); err != nil {
+			return err
+		}
+	}
+	if len(asks) == 0 {
+		return nil // no row has a vector
+	}
+	find := k + b2i(self != nil)
+	var n int64
+	truth, err := a.scan(ctx, nil, asks, find, &n)
+	if err != nil {
+		return err
+	}
+	efforts := q.Efforts
+	for e := 16; len(q.Efforts) == 0 && e <= 4096; e *= 2 {
+		efforts = append(efforts, e)
+	}
+	table, err := vqMeasure(ctx, &vqAnn{a: a, r: r}, asks, self, truth, k, efforts, t.rd.root.Rows/4)
+	if err != nil {
+		return err
+	}
+	for i := range table {
+		table[i].K = k
+	}
+	b, err := json.Marshal(&vectorReport{Version: 1, Source: r.State().IndexBinding, Built: r.State().Built, Questions: questions, Table: table, Wanted: q})
+	if err != nil {
+		return err
+	}
+	if len(b) > annReportMax { // the questions are many: a build that follows takes rows
+		q.Vectors = nil
+		if b, err = json.Marshal(&vectorReport{Version: 1, Source: r.State().IndexBinding, Built: r.State().Built, Questions: questions, Table: table, Wanted: q}); err != nil {
+			return err
+		}
+	}
+	_, err = s.AnnSetReport(id, b)
+	return err
+}
+
+// sample takes the vectors of about n rows, chosen by a hash of their keys.
+func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []string, err error) {
+	type pick struct {
+		h uint64
+		b []byte
+		t string
+	}
+	var l []pick
+	far := func(x, y pick) int { return cmp.Or(cmp.Compare(x.h, y.h), strings.Compare(x.t, y.t)) }
+	err = a.t.Vectors(ctx, a.field.Name, "", func(r *VectorRows) error {
+		for i := range r.Len() {
+			if a.metric == "cosine" && r.Norm(i) == 0 {
+				continue
+			}
+			sum := sha256.Sum256([]byte(r.Tuple(i)))
+			x := pick{h: binary.BigEndian.Uint64(sum[:]), t: r.Tuple(i)}
+			if len(l) == n && far(x, l[n-1]) >= 0 {
+				continue
+			}
+			x.b = slices.Clone(r.Bytes(i))
+			at, _ := slices.BinarySearchFunc(l, x, far)
+			if l = slices.Insert(l, at, x); len(l) > n {
+				l = l[:n]
+			}
+		}
+		return nil
+	})
+	for _, x := range l {
+		asks, tuples = append(asks, x.b), append(tuples, x.t)
+	}
+	return asks, tuples, err
 }
 
 // =============================================================================

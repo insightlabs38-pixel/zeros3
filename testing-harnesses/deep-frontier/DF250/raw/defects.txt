@@ -1,0 +1,29 @@
+# code/defects.py on zeros3.go 9a5e21c21ea84852ee5494e9864e94a834badb29 (28 places, each compiled and run alone)
+0	an approximate answer says it is complete	caught	zeros3_df250_test.go:320: seed 0: {"version":1,"from":{"id":"01a2d08b-dfb7-75c6-b2aa-9662aa8bac5a","generation":2},"near":"vec","vector":[1,1,-0.5,1,0.5,0],"metric":"ip",
+1	a row that the graph names is not judged	caught	zeros3_df250_test.go:517: another row than the one judged: <nil>
+2	a node that is not selected is an answer	caught	zeros3_df250_test.go:309: seed 0: {"version":1,"from":{"id":"01a2d08c-86cf-7c5e-aa5b-4cc4af29c73f","generation":2},"near":"vec","vector":[1,1,-0.5,1,0.5,0],"metric":"ip",
+3	a walk that ran out of links is believed	caught	panic: runtime error: slice bounds out of range [4035225266123964469:53] [recovered, repanicked]
+4	the graph's own starts only	caught	zeros3_df250_test.go:448: {"field":"grp","op":"ge","value":1} set false: recall 120 of 120, 0 exact, 267 walked
+5	nobody goes through rows that are not selected	caught	zeros3_df250_test.go:448: {"field":"grp","op":"ge","value":1} set false: recall 120 of 120, 0 exact, 267 walked
+6	the list is not made longer	caught	zeros3_df250_test.go:429: {"field":"grp","op":"ge","value":1}: {Path:walk Rows:{Path:all Index: Ranges:0 Estimate:0 Why:[01a2d08e-10c0-7c14-9545-fcab5d400498/000000000000
+7	a walk has no budget	caught	zeros3_df250_test.go:523: a walk that costs too much: &{Root:01a2d08e-04d6-75b8-b853-35d860bd01ef@2 Fields:[{Name:id Type:int64 Key:1 class:0} {Name:grp Type:int32 Key:0
+8	the distances of the graph are the answer	caught	zeros3_df250_test.go:335: seed 0: {"version":1,"from":{"id":"01a2d08e-ab6d-7356-9f30-e1d963009abe","generation":2},"fields":[{"name":"id","type":"text","key":1},{"name":"
+9	estimates are not read again	caught	zeros3_df250_test.go:476: 274 of 300
+10	ties in descending keys	caught	zeros3_df250_test.go:335: seed 0: {"version":1,"from":{"id":"01a2d08e-c4bc-7e19-9d3f-45ca15a4db14","generation":2},"fields":[{"name":"id","type":"text","key":1},{"name":"
+11	a row without a vector is at 0	caught	zeros3_df250_test.go:320: seed 0: {"version":1,"from":{"id":"01a2d08f-577e-7162-91d1-27f8e2b8fac2","generation":2},"fields":[{"name":"id","type":"text","key":1},{"name":"
+12	a vector of another length	caught	zeros3_df250_test.go:633: "near":"vec","vector":[1],"metric":"l2sq","k":1,"where":{"field":"n","op":"eq","value":1}: {"from":{"id":"01a2d08f-6f3d-7b13-ba6a-79b4e7d431eb",
+13	numbers that are not finite	caught	zeros3_df250_test.go:633: "near":"vec","vector":[3.2,1],"metric":"l2sq","k":1,"where":{"field":"n","op":"eq","value":9}: {"from":{"id":"01a2d08f-ffa0-7c50-8876-2803bbe709
+14	null in a vector is 0	caught	zeros3_df250_test.go:633: "near":"vec","vector":[1,null],"metric":"l2sq","k":1: {"code":"RowsAreNotAsDeclared","message":"records query: a row is not what the fields say:
+15	lanes of another order	caught	zeros3_df250_test.go:665: 6 numbers, l2sq: 4.0433978906299123e+06 true <nil>, want 4.0433978906299127e+06
+16	another owner's index	caught	zeros3_df250_test.go:633: "near":"vec","vector":[3.2,1],"metric":"l2sq","k":1,"index":"01a2d090-bc84-76b6-b5e0-7ea215168ffc","where":{"field":"n","op":"eq","value":1}: {"
+17	a graph without leave	caught	panic: asked for a graph [recovered, repanicked]
+18	max_read on a walk	caught	zeros3_df250_test.go:556: more rows read than allowed: <nil>
+19	a link to nowhere	caught	panic: runtime error: index out of range [1200] with length 1200 [recovered, repanicked]
+20	a batch keeps the fields of the one before	caught	zeros3_df247_query_test.go:442: seed 3: {"version":1,"from":{"id":"01a2d092-052b-7f59-8a90-f548ef885047","generation":2,"commitment":"ba9b11c66472b44805d7d30bdf941ab3ebda
+21	the row at a cut between parts is lost	caught	zeros3_df250_test.go:317: seed 0: {"version":1,"from":{"id":"01a2d091-f946-737e-95b3-2c5309688e6f","generation":2},"near":"vec","vector":[1.5,0.5,0.5,1,0,0.5],"metric":"l
+22	the last part of a range is left out	caught	zeros3_df250_test.go:320: seed 0: {"version":1,"from":{"id":"01a2d092-9725-7f2b-a3fa-bceaaccf21f4","generation":2},"near":"vec","vector":[1.5,0.5,0.5,1,0,0.5],"metric":"l
+23	what a worker keeps of the part before	caught	zeros3_df250_test.go:320: seed 0: {"version":1,"from":{"id":"01a2d092-a5a0-7a62-9b7b-927775d3a799","generation":2},"near":"vec","vector":[1.5,0.5,0.5,1,0,0.5],"metric":"l
+24	few selected rows are walked	caught	zeros3_df250_test.go:448: {"field":"grp","op":"ge","value":1} set false: recall 120 of 120, 0 exact, 267 walked
+25	the price of rows is not asked	caught	zeros3_df250_test.go:448: {"field":"grp","op":"ge","value":1} set false: recall 120 of 120, 0 exact, 267 walked
+26	starts at even steps	caught	zeros3_df250_test.go:476: 200 of 300
+27	an index left open after an error is the head of another	caught	panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
