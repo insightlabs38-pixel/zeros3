@@ -359710,7 +359710,7 @@ func (g *quantIndex) here(x *vecReads) (bool, error) {
 	if !x.on() {
 		return true, nil
 	}
-	if g.s.vols.sizes.get(vtSizeKey{g.view.tree.sum, quantRouteKey}, x) == nil {
+	if z := g.s.vols.sizes.get(vtSizeKey{g.view.tree.sum, quantRouteKey}, x); z == nil || !z.local {
 		if err := x.nodes(g.view.tree, vtPrefix(quantRouteKey, quantFineKey)); err != nil {
 			return false, err
 		}
@@ -359742,8 +359742,8 @@ func (s *Store) vecHere(x *vecReads, t *TypedReader, f *TypedField) (bool, error
 	if !x.on() {
 		return true, nil
 	}
-	if z := s.vols.sizes.get(vtSizeKey{t.rd.root.tree.sum, fmt.Sprint("vectors ", f.ID)}, x); z != nil { // as sizeKey
-		return z.local, nil
+	if z := s.vols.sizes.get(vtSizeKey{t.rd.root.tree.sum, fmt.Sprint("vectors ", f.ID)}, x); z != nil && z.local { // as sizeKey
+		return true, nil
 	}
 	if err := x.nodes(t.rd.root.tree, vtPrefix(vecKey(f.ID, ""))); err != nil {
 		return false, err
@@ -359761,7 +359761,7 @@ func (g *annGraph) here(x *vecReads) (bool, error) {
 	if g.cells != nil {
 		first, keys = cellPageKey, vtPrefix(cellPageKey)
 	}
-	if g.s.vols.sizes.get(vtSizeKey{g.view.tree.sum, first}, x) == nil {
+	if z := g.s.vols.sizes.get(vtSizeKey{g.view.tree.sum, first}, x); z == nil || !z.local {
 		if err := x.nodes(g.view.tree, keys); err != nil {
 			return false, err
 		}

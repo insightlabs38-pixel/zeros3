@@ -589,11 +589,17 @@ func TestDF255Moved(t *testing.T) {
 	}
 	net := df255Tiers(t, dir, map[string]string{"history": "hot", "current": "cold"}, 64<<20, true) // maps are where current content is
 	s = df255Fresh(t, dir, net)
-	a := must2(ask(s, nil))
-	if rest := net.gets.Load() - a.Stats.Reads.Requests; a.Stats.Reads.Requests == 0 || rest < 0 || rest > 12 {
-		t.Fatalf("%d requests, the account says %+v", net.gets.Load(), *a.Stats.Reads)
+	rest := int64(-1) // what opening the generation reads before there is an account
+	for range 2 {
+		a := must2(ask(s, nil))
+		is := net.gets.Load() - a.Stats.Reads.Requests
+		if a.Stats.Reads.Requests == 0 || is < 0 || is > 12 || rest >= 0 && is > rest {
+			t.Fatalf("%d requests, %d of them before, the account says %+v", net.gets.Load(), rest, *a.Stats.Reads)
+		}
+		rest = is
+		forget(s, dir)
+		net.gets.Store(0)
 	}
-	forget(s, dir)
 	if _, err := ask(s, &VectorBudget{Bytes: new(int64(0))}); !errors.Is(err, errVectorBudget) {
 		t.Fatalf("map nodes that were forgotten cost nothing: %v", err)
 	}
@@ -694,6 +700,28 @@ func TestDF255Snapshots(t *testing.T) {
 	if _, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, Snapshot: three.Snapshot, Field: "emb", K: 7, Vectors: df251Asks(asks...), Mode: "approx"}); !errors.Is(err, errIndexStale) {
 		t.Fatalf("an index that the snapshot does not name answered: %v", err)
 	}
+	// A record that somebody else made may name what does not go together, or what is not there as it says.
+	craft := func(change func(m []CaptureMember)) string {
+		rec := CaptureRecord{Format: captureFormat, Version: captureVersion, Name: "x", Series: newUUIDv7(), Generation: 1, Operation: newUUIDv7(), Created: time.Now().UTC(), Members: []CaptureMember{
+			{Name: "vectors", Kind: "records", ID: id, Generation: gens[3], Commitment: four.Source.Commitment}, {Name: "index-1", Kind: "records", ID: index, Generation: one.Indexes[0].Generation, Commitment: one.Indexes[0].Commitment}}}
+		change(rec.Members)
+		w := must2(s.fileTreeNewOnly(rec.Series))
+		defer w.Close()
+		mustOK(t, rec.write(w))
+		must2(w.Commit())
+		return rec.Series + "@1"
+	}
+	other1 := craft(func([]CaptureMember) {})
+	if a := check(s, other1, gens[3], "complete", "rows"); !strings.Contains(strings.Join(a.Stats.Why, ";"), "other contents") {
+		t.Fatalf("an index of another generation: %+v", a.Stats)
+	}
+	wrong := strings.Repeat("0", 64)
+	if x := must2(s.VectorSnapshotAt(craft(func(m []CaptureMember) { m[1].Commitment = wrong }))); len(x.Missing) != 1 {
+		t.Fatalf("%+v", x)
+	}
+	if _, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, Snapshot: craft(func(m []CaptureMember) { m[0].Commitment = wrong }), Field: "emb", K: 7, Vectors: df251Asks(asks...)}); !errors.Is(err, errRecordsConflict) {
+		t.Fatalf("a source of another commitment: %v", err)
+	}
 	// A question by another metric finds no index of it.
 	if a, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, Snapshot: one.Snapshot, Field: "emb", Metric: "ip", K: 7, Vectors: df251Asks(asks...), Mode: "complete"}); err != nil || a.Stats.Way != "rows" || a.Stats.IndexAt != nil {
 		t.Fatalf("%v %+v", err, a.Stats)
@@ -708,7 +736,7 @@ func TestDF255Snapshots(t *testing.T) {
 	if _, err := s.VectorsQuery(t.Context(), q); !errors.Is(err, errIndexStale) {
 		t.Fatalf("an index of other contents answered for a fork: %v", err)
 	}
-	if l := must2(s.VectorSnapshots(id)); len(l) != 4 || l[0].Snapshot != one.Snapshot || len(must2(s.VectorSnapshots(other))) != 0 {
+	if l := must2(s.VectorSnapshots(id)); len(l) != 7 || l[0].Snapshot != one.Snapshot || len(must2(s.VectorSnapshots(other))) != 0 {
 		t.Fatalf("%+v", l)
 	}
 	mustOK(t, s.Close())
