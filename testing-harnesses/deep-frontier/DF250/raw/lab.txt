@@ -1,0 +1,151 @@
+# Through the store (zeros3_df250_lab_test.go, tag df250lab) on a disposable merge: research/df250 (zeros3.go 9a5e21c21ea84852ee5494e9864e94a834badb29), DF248 c4c63a79, DF249 d2488eb0, code/
+# 4 vCPU 2.3 GHz, 15 GiB, ext4, Go 1.27.5. arXiv titles, 384 float32; rows id, category, day, vector; indexes of category and day; one vector index (l2sq, defaults).
+# k 10, one client, warm process; the arms of a query run one after the other, approximate and "the index's own search" take turns at being first; 'exact again' is the A/A.
+# near/none/far as in policy.txt. M: selected rows. ex: answers that are complete. meas: rows measured; walk: codes compared; links: nodes whose links were read. KB allocated per query.
+# the index's own search: DF249's Search with the set of selected rows (made by this section's query on one core) as its filter.
+
+## 100,000 rows (the vectors fit DF248's cache), 12 queries each, queries 400-411
+0.001  near exact                     M=100    p50=6379    p95=30298   r=1     ex=12/12 meas=100    walk=0      links=0     judged=0     KB=7574
+0.001  near exact again               M=100    p50=2745    p95=6013    r=1     ex=12/12 meas=100    walk=0      links=0     judged=0     KB=1454
+0.001  near exact, pass on one core   M=100    p50=2602    p95=5671    r=1     ex=12/12 meas=100    walk=0      links=0     judged=0     KB=1454
+0.001  near approximate               M=100    p50=3458    p95=6527    r=1     ex=12/12 meas=100    walk=0      links=0     judged=0     KB=1546
+0.001  near the index's own search    M=100    p50=194029  p95=3260448 r=1     ex=0/12 meas=30     walk=90332  links=7210  judged=0     KB=17098
+0.001  none exact                     M=104    p50=5224    p95=8102    r=1     ex=12/12 meas=104    walk=0      links=0     judged=0     KB=5968
+0.001  none exact again               M=104    p50=741     p95=918     r=1     ex=12/12 meas=104    walk=0      links=0     judged=0     KB=200
+0.001  none exact, pass on one core   M=104    p50=639     p95=782     r=1     ex=12/12 meas=104    walk=0      links=0     judged=0     KB=199
+0.001  none approximate               M=104    p50=848     p95=1521    r=1     ex=12/12 meas=104    walk=0      links=0     judged=0     KB=280
+0.001  none the index's own search    M=104    p50=2833883 p95=4784948 r=1     ex=0/12 meas=30     walk=150005 links=9844  judged=0     KB=5555
+0.01   near exact                     M=1009   p50=6933    p95=29092   r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=11143
+0.01   near exact again               M=1009   p50=4292    p95=7351    r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=2009
+0.01   near exact, pass on one core   M=1009   p50=4205    p95=6428    r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=2009
+0.01   near approximate               M=1009   p50=4649    p95=9818    r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=2090
+0.01   near the index's own search    M=1009   p50=7620    p95=34105   r=1     ex=0/12 meas=30     walk=7056   links=540   judged=0     KB=2607
+0.01   none exact                     M=1114   p50=3822    p95=10965   r=1     ex=12/12 meas=1114   walk=0      links=0     judged=0     KB=4809
+0.01   none exact again               M=1114   p50=2335    p95=3055    r=1     ex=12/12 meas=1114   walk=0      links=0     judged=0     KB=1091
+0.01   none exact, pass on one core   M=1114   p50=2200    p95=3046    r=1     ex=12/12 meas=1114   walk=0      links=0     judged=0     KB=1091
+0.01   none approximate               M=1114   p50=2562    p95=3087    r=1     ex=12/12 meas=1114   walk=0      links=0     judged=0     KB=1172
+0.01   none the index's own search    M=1114   p50=41472   p95=146260  r=1     ex=0/12 meas=30     walk=73397  links=6972  judged=0     KB=1877
+0.01   far  exact                     M=1009   p50=5436    p95=6981    r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=2669
+0.01   far  exact again               M=1009   p50=4312    p95=6276    r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=2483
+0.01   far  exact, pass on one core   M=1009   p50=4036    p95=10618   r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=1647
+0.01   far  approximate               M=1009   p50=5100    p95=7580    r=1     ex=12/12 meas=1009   walk=0      links=0     judged=0     KB=2564
+0.01   far  the index's own search    M=1009   p50=681279  p95=1866952 r=1     ex=0/12 meas=30     walk=150005 links=9844  judged=0     KB=3140
+0.1    near exact                     M=10130  p50=10749   p95=20414   r=1     ex=12/12 meas=10130  walk=0      links=0     judged=0     KB=12150
+0.1    near exact again               M=10130  p50=9709    p95=21070   r=1     ex=12/12 meas=10130  walk=0      links=0     judged=0     KB=11682
+0.1    near exact, pass on one core   M=10130  p50=15813   p95=19373   r=1     ex=12/12 meas=10130  walk=0      links=0     judged=0     KB=2920
+0.1    near approximate               M=10130  p50=9167    p95=19147   r=1     ex=12/12 meas=10130  walk=0      links=0     judged=0     KB=11763
+0.1    near the index's own search    M=10130  p50=18518   p95=22497   r=0.983 ex=0/12 meas=30     walk=2119   links=94    judged=0     KB=2827
+0.1    none exact                     M=10501  p50=6029    p95=13094   r=1     ex=12/12 meas=10501  walk=0      links=0     judged=0     KB=10651
+0.1    none exact again               M=10501  p50=5910    p95=7035    r=1     ex=12/12 meas=10501  walk=0      links=0     judged=0     KB=10350
+0.1    none exact, pass on one core   M=10501  p50=9703    p95=10754   r=1     ex=12/12 meas=10501  walk=0      links=0     judged=0     KB=1356
+0.1    none approximate               M=10501  p50=5947    p95=6626    r=1     ex=12/12 meas=10501  walk=0      links=0     judged=0     KB=10431
+0.1    none the index's own search    M=10501  p50=13790   p95=17627   r=1     ex=0/12 meas=30     walk=8090   links=692   judged=0     KB=1534
+0.1    far  exact                     M=10035  p50=10538   p95=23887   r=1     ex=12/12 meas=10035  walk=0      links=0     judged=0     KB=11524
+0.1    far  exact again               M=10035  p50=9559    p95=22594   r=1     ex=12/12 meas=10035  walk=0      links=0     judged=0     KB=11452
+0.1    far  exact, pass on one core   M=10035  p50=16668   p95=21264   r=1     ex=12/12 meas=10035  walk=0      links=0     judged=0     KB=4439
+0.1    far  approximate               M=10035  p50=9797    p95=22736   r=1     ex=12/12 meas=10035  walk=0      links=0     judged=0     KB=11533
+0.1    far  the index's own search    M=10035  p50=111351  p95=332003  r=1     ex=0/12 meas=30     walk=107439 links=9594  judged=0     KB=6365
+0.3    near exact                     M=30540  p50=12759   p95=21189   r=1     ex=12/12 meas=30540  walk=0      links=0     judged=0     KB=15460
+0.3    near exact again               M=30540  p50=11787   p95=16768   r=1     ex=12/12 meas=30540  walk=0      links=0     judged=0     KB=15458
+0.3    near exact, pass on one core   M=30540  p50=21082   p95=23597   r=1     ex=12/12 meas=30540  walk=0      links=0     judged=0     KB=4047
+0.3    near approximate               M=30540  p50=12828   p95=21548   r=1     ex=12/12 meas=30540  walk=0      links=0     judged=0     KB=15538
+0.3    near the index's own search    M=30540  p50=24458   p95=25869   r=0.975 ex=0/12 meas=30     walk=1662   links=72    judged=0     KB=4043
+0.3    none exact                     M=30865  p50=8999    p95=9894    r=1     ex=12/12 meas=30865  walk=0      links=0     judged=0     KB=13722
+0.3    none exact again               M=30865  p50=9124    p95=16531   r=1     ex=12/12 meas=30865  walk=0      links=0     judged=0     KB=13700
+0.3    none exact, pass on one core   M=30865  p50=13246   p95=14055   r=1     ex=12/12 meas=30865  walk=0      links=0     judged=0     KB=3721
+0.3    none approximate               M=30865  p50=9649    p95=11916   r=1     ex=12/12 meas=30865  walk=0      links=0     judged=0     KB=13781
+0.3    none the index's own search    M=30865  p50=13974   p95=18579   r=1     ex=0/12 meas=30     walk=4079   links=306   judged=0     KB=3965
+0.3    far  exact                     M=30616  p50=13431   p95=20481   r=1     ex=12/12 meas=30616  walk=0      links=0     judged=0     KB=15439
+0.3    far  exact again               M=30616  p50=12266   p95=20306   r=1     ex=12/12 meas=30616  walk=0      links=0     judged=0     KB=15440
+0.3    far  exact, pass on one core   M=30616  p50=22238   p95=23429   r=1     ex=12/12 meas=30616  walk=0      links=0     judged=0     KB=4014
+0.3    far  approximate               M=30616  p50=12791   p95=21753   r=1     ex=12/12 meas=30616  walk=0      links=0     judged=0     KB=15520
+0.3    far  the index's own search    M=30616  p50=47420   p95=69711   r=0.975 ex=0/12 meas=30     walk=29852  links=4877  judged=0     KB=4753
+1      none exact                     M=100000 p50=11002   p95=14943   r=1     ex=12/12 meas=100000 walk=0      links=0     judged=0     KB=805
+1      none exact again               M=100000 p50=11092   p95=13013   r=1     ex=12/12 meas=100000 walk=0      links=0     judged=0     KB=804
+1      none approximate               M=100000 p50=2492    p95=2937    r=0.983 ex=0/12 meas=0      walk=1512   links=65    judged=0     KB=473
+1      none the index's own search    M=100000 p50=1656    p95=2979    r=0.983 ex=0/12 meas=30     walk=1512   links=65    judged=0     KB=391
+
+## 1,000,000 rows (1.5 GB of vectors, cache 256 MB), 8 queries each, queries 400-407; far: 6
+0.01   near exact                     M=10021  p50=398561  p95=1010472 r=1     ex=8/8 meas=10021  walk=0      links=0     judged=0     KB=963378
+0.01   near exact again               M=10021  p50=350924  p95=374715  r=1     ex=8/8 meas=10021  walk=0      links=0     judged=0     KB=894409
+0.01   near exact, pass on one core   M=10021  p50=296343  p95=354529  r=1     ex=8/8 meas=10021  walk=0      links=0     judged=0     KB=609203
+0.01   near approximate               M=10021  p50=298209  p95=341459  r=1     ex=8/8 meas=10021  walk=0      links=0     judged=0     KB=608148
+0.01   near the index's own search    M=10021  p50=316273  p95=658834  r=0.988 ex=0/8 meas=30     walk=6929   links=358   judged=0     KB=193856
+0.01   none exact                     M=9987   p50=174206  p95=271768  r=1     ex=8/8 meas=9987   walk=0      links=0     judged=0     KB=413262
+0.01   none exact again               M=9987   p50=108003  p95=138821  r=1     ex=8/8 meas=9987   walk=0      links=0     judged=0     KB=319329
+0.01   none exact, pass on one core   M=9987   p50=38693   p95=46533   r=1     ex=8/8 meas=9987   walk=0      links=0     judged=0     KB=18912
+0.01   none approximate               M=9987   p50=43146   p95=53239   r=1     ex=8/8 meas=9987   walk=0      links=0     judged=0     KB=22877
+0.01   none the index's own search    M=9987   p50=515419  p95=745558  r=1     ex=0/8 meas=30     walk=64395  links=6998  judged=0     KB=244409
+0.1    near exact                     M=102013 p50=677232  p95=1415424 r=1     ex=8/8 meas=102013 walk=0      links=0     judged=0     KB=2312458
+0.1    near exact again               M=102013 p50=703521  p95=1304787 r=1     ex=8/8 meas=102013 walk=0      links=0     judged=0     KB=2295242
+0.1    near exact, pass on one core   M=102013 p50=834562  p95=1285435 r=1     ex=8/8 meas=102013 walk=0      links=0     judged=0     KB=2236200
+0.1    near approximate               M=102013 p50=175999  p95=907053  r=0.975 ex=0/8 meas=0      walk=5448   links=515   judged=0     KB=246846
+0.1    near the index's own search    M=102013 p50=337655  p95=359315  r=0.938 ex=0/8 meas=30     walk=2690   links=86    judged=0     KB=145447
+0.1    none exact                     M=107188 p50=425893  p95=592462  r=1     ex=8/8 meas=107188 walk=0      links=0     judged=0     KB=1012570
+0.1    none exact again               M=107188 p50=434481  p95=556731  r=1     ex=8/8 meas=107188 walk=0      links=0     judged=0     KB=1009859
+0.1    none exact, pass on one core   M=107188 p50=436877  p95=544075  r=1     ex=8/8 meas=107188 walk=0      links=0     judged=0     KB=797130
+0.1    none approximate               M=107188 p50=426583  p95=680366  r=1     ex=1/8 meas=12500  walk=6159   links=3377  judged=0     KB=344890
+0.1    none the index's own search    M=107188 p50=268187  p95=299091  r=1     ex=0/8 meas=30     walk=10207  links=645   judged=0     KB=153269
+0.3    near exact                     M=304197 p50=779114  p95=833593  r=1     ex=8/8 meas=304197 walk=0      links=0     judged=0     KB=2599865
+0.3    near exact again               M=304197 p50=779717  p95=881972  r=1     ex=8/8 meas=304197 walk=0      links=0     judged=0     KB=2597234
+0.3    near exact, pass on one core   M=304197 p50=906269  p95=951746  r=1     ex=8/8 meas=304197 walk=0      links=0     judged=0     KB=2542904
+0.3    near approximate               M=304197 p50=173779  p95=238902  r=0.95  ex=0/8 meas=0      walk=3958   links=179   judged=0     KB=212978
+0.3    near the index's own search    M=304197 p50=425358  p95=491771  r=0.95  ex=0/8 meas=30     walk=2438   links=71    judged=0     KB=167348
+0.3    none exact                     M=302507 p50=535081  p95=668407  r=1     ex=8/8 meas=302507 walk=0      links=0     judged=0     KB=1672547
+0.3    none exact again               M=302507 p50=577347  p95=646124  r=1     ex=8/8 meas=302507 walk=0      links=0     judged=0     KB=1670493
+0.3    none exact, pass on one core   M=302507 p50=670266  p95=721600  r=1     ex=8/8 meas=302507 walk=0      links=0     judged=0     KB=1611008
+0.3    none approximate               M=302507 p50=211439  p95=311171  r=0.975 ex=0/8 meas=0      walk=7245   links=1077  judged=0     KB=243526
+0.3    none the index's own search    M=302507 p50=308099  p95=327085  r=0.95  ex=0/8 meas=30     walk=4471   links=196   judged=0     KB=165568
+0.1    far  exact                     M=100979 p50=676680  p95=993479  r=1     ex=6/6 meas=100979 walk=0      links=0     judged=0     KB=2349808
+0.1    far  exact again               M=100979 p50=696071  p95=727795  r=1     ex=6/6 meas=100979 walk=0      links=0     judged=0     KB=2257669
+0.1    far  approximate               M=100979 p50=1157896 p95=1187360 r=0.967 ex=5/6 meas=84312  walk=5346   links=3224  judged=0     KB=2216113
+0.1    far  the index's own search    M=100979 p50=2229777 p95=6418572 r=1     ex=0/6 meas=30     walk=210243 links=34326 judged=0     KB=1666074
+
+## the same, queries 300-309, the candidate before its starts were spread by chance (w5)
+0.1    near exact                     M=101550 p50=649826  p95=710385  r=1     ex=10/10 meas=101550 walk=0      links=0     judged=0     KB=2302607
+0.1    near exact again               M=101550 p50=620302  p95=696733  r=1     ex=10/10 meas=101550 walk=0      links=0     judged=0     KB=2294974
+0.1    near approximate               M=101550 p50=179432  p95=322320  r=1     ex=0/10 meas=0      walk=6799   links=720   judged=0     KB=190977
+0.1    near the index's own search    M=101550 p50=287460  p95=306601  r=0.97  ex=0/10 meas=30     walk=2929   links=96    judged=0     KB=145636
+0.1    none exact                     M=105699 p50=326801  p95=523734  r=1     ex=10/10 meas=105699 walk=0      links=0     judged=0     KB=880183
+0.1    none exact again               M=105699 p50=324922  p95=511084  r=1     ex=10/10 meas=105699 walk=0      links=0     judged=0     KB=876373
+0.1    none approximate               M=105699 p50=185816  p95=343814  r=0.98  ex=0/10 meas=0      walk=4672   links=2070  judged=0     KB=216568
+0.1    none the index's own search    M=105699 p50=253889  p95=281673  r=0.99  ex=0/10 meas=30     walk=12275  links=842   judged=0     KB=146863
+0.3    near exact                     M=304774 p50=752815  p95=876354  r=1     ex=10/10 meas=304774 walk=0      links=0     judged=0     KB=2621659
+0.3    near exact again               M=304774 p50=792209  p95=882905  r=1     ex=10/10 meas=304774 walk=0      links=0     judged=0     KB=2619534
+0.3    near approximate               M=304774 p50=146707  p95=272468  r=1     ex=0/10 meas=0      walk=4044   links=195   judged=0     KB=209874
+0.3    near the index's own search    M=304774 p50=361693  p95=379260  r=1     ex=0/10 meas=30     walk=2478   links=72    judged=0     KB=166456
+0.3    none exact                     M=302410 p50=552430  p95=692887  r=1     ex=10/10 meas=302410 walk=0      links=0     judged=0     KB=1805276
+0.3    none exact again               M=302410 p50=586401  p95=632091  r=1     ex=10/10 meas=302410 walk=0      links=0     judged=0     KB=1802331
+0.3    none approximate               M=302410 p50=190582  p95=291061  r=1     ex=0/10 meas=0      walk=7064   links=1156  judged=0     KB=225417
+0.3    none the index's own search    M=302410 p50=275975  p95=282732  r=0.96  ex=0/10 meas=30     walk=4430   links=197   judged=0     KB=165622
+1      none exact                     M=1000000 p50=685130  p95=705242  r=1     ex=10/10 meas=1000000 walk=0      links=0     judged=0     KB=2708575
+1      none exact again               M=1000000 p50=684867  p95=700448  r=1     ex=10/10 meas=1000000 walk=0      links=0     judged=0     KB=2707880
+1      none approximate               M=1000000 p50=6333    p95=8508    r=1     ex=0/10 meas=0      walk=2654   links=86    judged=0     KB=7271
+1      none the index's own search    M=1000000 p50=8585    p95=10809   r=1     ex=0/10 meas=30     walk=2397   links=67    judged=0     KB=11008
+
+## What was changed for: budget by rows measured alone (nearCost 32), 1,000,000 rows, queries 0-5
+0.1    near exact                     M=103982 p50=858698  p95=950397  r=1     ex=6/6 meas=103982 walk=0      links=0     judged=0     KB=2433952
+0.1    near exact again               M=103982 p50=761403  p95=804386  r=1     ex=6/6 meas=103982 walk=0      links=0     judged=0     KB=2093606
+0.1    near approximate               M=103982 p50=897022  p95=948095  r=1     ex=3/6 meas=51090  walk=2868   links=189   judged=6214  KB=1120177
+0.1    near walk whatever the number  M=103982 p50=220071  p95=945197  r=1     ex=0/6 meas=0      walk=5695   links=680   judged=14022 KB=229135
+0.1    near the index's own search    M=103982 p50=292556  p95=361683  r=1     ex=0/6 meas=30     walk=4037   links=157   judged=0     KB=157535
+0.1    none exact                     M=99969  p50=563557  p95=601650  r=1     ex=6/6 meas=99969  walk=0      links=0     judged=0     KB=1407151
+0.1    none exact again               M=99969  p50=519773  p95=584816  r=1     ex=6/6 meas=99969  walk=0      links=0     judged=0     KB=1152922
+0.1    none approximate               M=99969  p50=748723  p95=783732  r=1     ex=3/6 meas=49876  walk=2976   links=1523  judged=23862 KB=801407
+0.1    none walk whatever the number  M=99969  p50=693677  p95=789721  r=0.983 ex=0/6 meas=0      walk=4757   links=2766  judged=27216 KB=449167
+0.1    none the index's own search    M=99969  p50=264715  p95=301068  r=0.983 ex=0/6 meas=30     walk=13373  links=1001  judged=0     KB=161748
+0.1    far  exact                     M=100879 p50=811310  p95=833500  r=1     ex=6/6 meas=100879 walk=0      links=0     judged=0     KB=2255767
+0.1    far  exact again               M=100879 p50=787444  p95=815189  r=1     ex=6/6 meas=100879 walk=0      links=0     judged=0     KB=2252777
+0.1    far  approximate               M=100879 p50=1358959 p95=1552231 r=1     ex=6/6 meas=100879 walk=3214   links=2861  judged=30742 KB=2710583
+0.1    far  walk whatever the number  M=100879 p50=1526046 p95=2086212 r=0.867 ex=0/6 meas=0      walk=12363  links=8210  judged=31116 KB=1035847
+0.1    far  the index's own search    M=100879 p50=4528215 p95=8091161 r=1     ex=0/6 meas=30     walk=222247 links=50183 judged=0     KB=1337281
+
+## 1,000,000 rows, far, queries 300-305, an earlier candidate (w4: the pass on one core, starts at even steps)
+0.1    far  exact                     M=100823 p50=775762  p95=1039954 r=1     ex=6/6 meas=100823 walk=0      links=0     judged=0     KB=2339416
+0.1    far  exact again               M=100823 p50=771008  p95=804949  r=1     ex=6/6 meas=100823 walk=0      links=0     judged=0     KB=2246939
+0.1    far  approximate               M=100823 p50=1215954 p95=1224925 r=0.95  ex=4/6 meas=67228  walk=5235   links=3075  judged=0     KB=1778505
+0.1    far  the index's own search    M=100823 p50=1423542 p95=24266732 r=1     ex=0/6 meas=30     walk=196462 links=42112 judged=0     KB=1797569
+0.3    far  exact                     M=303832 p50=917359  p95=935723  r=1     ex=6/6 meas=303832 walk=0      links=0     judged=0     KB=2522109
+0.3    far  exact again               M=303832 p50=907154  p95=953808  r=1     ex=6/6 meas=303832 walk=0      links=0     judged=0     KB=2522045
+0.3    far  approximate               M=303832 p50=554883  p95=1324037 r=0.983 ex=1/6 meas=50233  walk=11313  links=4521  judged=0     KB=724413
+0.3    far  the index's own search    M=303832 p50=535580  p95=4370261 r=1     ex=0/6 meas=30     walk=76600  links=11016 judged=0     KB=734622
