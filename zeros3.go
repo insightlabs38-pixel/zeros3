@@ -376751,7 +376751,7 @@ func sqlLex(text string) (out []sqlTok, err error) {
 			out = append(out, sqlTok{'$', text[at+1 : i], at})
 		default:
 			op := ""
-			for _, x := range []string{"<>", "!=", "<=", ">=", "||", "::", "+", "-", "*", "/", "%", "(", ")", ",", ".", "=", "<", ">", ";"} {
+			for _, x := range []string{"<>", "!=", "<=", ">=", "||", "::", "+", "-", "*", "/", "%", "(", ")", ",", ".", "=", "<", ">", ";", ":", "|", "[", "]", "{", "}", "?"} {
 				if strings.HasPrefix(text[i:], x) {
 					op = x
 					break
@@ -376796,7 +376796,7 @@ type sqlOrder struct {
 }
 
 type sqlFrom struct {
-	op      string // name, sub, join
+	op      string // name, sub, join, graph (section 16zz25)
 	at      int
 	name    sqlTok
 	as      string
@@ -376808,6 +376808,7 @@ type sqlFrom struct {
 	l, r    *sqlFrom
 	on      *sqlNode
 	using   []sqlTok
+	graph   *gtTable
 }
 
 type sqlSelect struct {
@@ -377247,6 +377248,11 @@ func (p *sqlParser) source() (*sqlFrom, error) {
 		if err := p.want(")"); err != nil {
 			return nil, err
 		}
+	} else if p.took("graph_table", "(") {
+		if err := p.graphTable(f); err != nil {
+			return nil, err
+		}
+		p.names = append(p.names, f)
 	} else {
 		var err error
 		if f.op = "name"; true {
@@ -377851,8 +377857,9 @@ type sqlExpr struct {
 	soft  bool // lit: a quoted text, which takes the type that its place wants
 	col   int  // col; param: which of the queries that run before
 	val   TypedValue
-	text  string // like: the escape
+	text  string // like: the escape; row: its name
 	kids  []*sqlExpr
+	row   func([]TypedValue) (TypedValue, error) // row: a function of the values, null without one of them
 }
 
 // sqlColumn is what is known of a column by its number.
@@ -377878,7 +377885,7 @@ type sqlKey struct {
 
 // sqlRel is an operator of a plan. out are the numbers of its columns.
 type sqlRel struct {
-	op     string // one (a row without columns), scan, filter, project, join, group, sort, union
+	op     string // one (a row without columns), scan, filter, project, join, group, sort, union; of patterns (section 16zz25) walk, hop, steps
 	in     []*sqlRel
 	out    []int
 	src    *sqlSource // scan
@@ -377894,6 +377901,9 @@ type sqlRel struct {
 	want   []int   // of out, what something above needs (prune)
 	build  int     // join: 1 or 2, the side to hold; 0: whichever seems smaller
 	est    float64 // rows, as a sample or an order of joins expects them; 0: nobody asked
+	hop    *gtHop
+	steps  *gtSteps
+	ask    bool // scan: of a few keys, which are its first condition
 }
 
 // sqlField is a column that a source has.
@@ -377915,6 +377925,7 @@ type sqlSource struct {
 type sqlBinder struct {
 	text   string
 	srcs   map[*sqlFrom]*sqlSource
+	graphs map[*sqlFrom]*gtGraph
 	cols   []sqlColumn
 	before []*sqlRel // scalar subqueries that depend on nothing; each runs once
 	nodes  int
@@ -378007,6 +378018,8 @@ type sqlCtx struct {
 	aggs   *[]sqlAgg  // nil: aggregates do not belong here
 	ids    *[]int     // their columns
 	wraps  *[]*sqlRel // joins for subqueries; each waits for its left side. nil: no subqueries
+	graph  *gtBound   // in GRAPH_TABLE
+	late   bool       // there, in COLUMNS
 	within string     // why there are none
 }
 
@@ -378905,6 +378918,11 @@ func (b *sqlBinder) expr(c *sqlCtx, n *sqlNode) (*sqlExpr, error) {
 }
 
 func (b *sqlBinder) call(c *sqlCtx, n *sqlNode) (*sqlExpr, error) {
+	if c.graph != nil {
+		if e, ok, err := c.graph.call(c, n); ok {
+			return e, err
+		}
+	}
 	switch n.text {
 	case "count", "sum", "min", "max", "avg":
 		return c.agg(b, n)
@@ -379342,7 +379360,11 @@ func (b *sqlBinder) free(r *sqlRel) bool {
 			bad = bad || !all
 		}
 	}
-	for _, l := range [][]*sqlExpr{r.conj, r.exprs} {
+	l := [][]*sqlExpr{r.conj, r.exprs}
+	if r.hop != nil {
+		l = append(l, r.hop.ends[0].exprs(), r.hop.ends[1].exprs())
+	}
+	for _, l := range l {
 		for _, e := range l {
 			look(e)
 		}
@@ -379863,6 +379885,12 @@ func (b *sqlBinder) from(f *sqlFrom, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlS
 		return named(p, names)
 	}
 	switch f.op {
+	case "graph":
+		r, names, err := b.bindGraph(f)
+		if err != nil {
+			return nil, nil, err
+		}
+		return named(r, names)
 	case "sub":
 		return sub(f.sub, env, nil)
 	case "name":
@@ -379878,11 +379906,9 @@ func (b *sqlBinder) from(f *sqlFrom, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlS
 		if src == nil {
 			return nil, nil, b.fail(f.at, "there is no source %q", f.name.text)
 		}
-		r := &sqlRel{op: "scan", src: src}
+		r := b.scanOf(src)
 		var names []string
-		for i, x := range src.fields {
-			r.out, r.fields = append(r.out, b.column(x.name, x.typ, x.null)), append(r.fields, i)
-			b.cols[len(b.cols)-1].why = x.why
+		for _, x := range src.fields {
 			names = append(names, x.name)
 		}
 		return named(r, names)
@@ -380102,6 +380128,8 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 		return over(p.push(r.in[0], down), stay)
 	case "scan", "one":
 		return over(r, conj)
+	case "walk", "steps":
+		return p.pushGraph(r, conj)
 	case "project":
 		down, stay := part(conj, func(*sqlExpr) bool { return true })
 		for i, e := range down {
@@ -380425,6 +380453,9 @@ func (p *sqlPlanner) prune(r *sqlRel, need map[int]bool) *sqlRel {
 func (p *sqlPlanner) pruned(r *sqlRel, need map[int]bool) *sqlRel {
 	c := *r
 	r = &c
+	if r.op == "hop" || r.op == "steps" {
+		return p.pruneGraph(r, need)
+	}
 	below := map[int]bool{}
 	use := func(l ...*sqlExpr) {
 		for _, e := range l {
@@ -380600,6 +380631,10 @@ func sqlRows(r *sqlRel) (rows, whole float64) {
 			return 1, 1
 		}
 		rows = max(1, rows/4)
+	case "hop", "walk", "steps":
+		rows, whole = sqlRows(r.in[0])
+		n := gtGuess(r)
+		rows, whole = rows*n, whole*n
 	default:
 		rows, whole = sqlRows(r.in[0])
 	}
@@ -380889,6 +380924,8 @@ func (b *sqlBinder) show(e *sqlExpr) string {
 		return l[0] + " in (" + strings.Join(l[1:], ", ") + ")"
 	case "like":
 		return l[0] + " like " + l[1]
+	case "row":
+		return strings.Fields(e.text)[0] + "(" + strings.Join(l, ", ") + ")"
 	case "cast":
 		return "cast(" + l[0] + " as " + sqlTypeName(e.typ) + ")"
 	}
@@ -380930,6 +380967,8 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 			}
 			fmt.Fprintf(out, "; #%d = %s(%s)", r.out[len(r.exprs)+i], a.op, arg)
 		}
+	case "walk", "hop", "steps":
+		b.explainGraph(out, r)
 	case "join":
 		fmt.Fprintf(out, " %s", r.kind)
 		for i, e := range r.eq {
@@ -380993,6 +381032,7 @@ type SQLFrom struct {
 	Ref        string    `json:"ref,omitempty"`
 	AsOf       string    `json:"as_of,omitempty"`  // RFC 3339
 	Fields     []tqField `json:"fields,omitempty"` // of a collection without a schema (section 16zz9)
+	Graph      *SQLGraph `json:"graph,omitempty"`  // none of these: a graph over other names (section 16zz25)
 }
 
 // SQLRequest is a query with what its names mean.
@@ -381044,12 +381084,13 @@ type SQLColumn struct {
 
 // SQLHead comes before the rows.
 type SQLHead struct {
-	Cut     string      `json:"cut"`
-	At      time.Time   `json:"at,omitzero"` // the instant at which sources without a generation were looked at, by the server's clock
-	Query   string      `json:"query"`       // SHA-256 of the text and its parameters
-	From    []SQLSource `json:"from"`
-	Columns []SQLColumn `json:"columns"`
-	Plan    string      `json:"plan,omitempty"`
+	Cut     string            `json:"cut"`
+	At      time.Time         `json:"at,omitzero"` // the instant at which sources without a generation were looked at, by the server's clock
+	Query   string            `json:"query"`       // SHA-256 of the text and its parameters
+	From    []SQLSource       `json:"from"`
+	Graphs  map[string]string `json:"graphs,omitempty"` // digests of the declarations of graphs, which are a part of the cut
+	Columns []SQLColumn       `json:"columns"`
+	Plan    string            `json:"plan,omitempty"`
 }
 
 // SQLEnd comes after them. An answer without one is not whole.
@@ -381072,6 +381113,8 @@ type SQLPublished struct {
 type sqlHeld struct {
 	s     *Store
 	srcs  map[*sqlFrom]*sqlSource
+	graph map[*sqlFrom]*gtGraph
+	sums  map[string]string // of graphs
 	list  []SQLSource
 	at    time.Time
 	cut   string
@@ -381109,6 +381152,8 @@ func sqlRefs(q *sqlQuery, fn func(*sqlFrom)) {
 			from(f.l, with)
 			from(f.r, with)
 			node(f.on, with)
+		case "graph":
+			fn(f)
 		default:
 			if !slices.ContainsFunc(with, func(t sqlTok) bool { return sqlNamed(&f.name, t.text) }) {
 				fn(f)
@@ -381143,7 +381188,7 @@ func sqlRefs(q *sqlQuery, fn func(*sqlFrom)) {
 // sqlHold opens every source of q. Those without a generation are looked at in one instant, as a capture looks at its members (section 16zj): if a
 // write was acknowledged before another one began, no query sees the second without the first. All stay open, and so are kept, until release.
 func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sqlQuery) (h *sqlHeld, err error) {
-	held := &sqlHeld{s: s, srcs: map[*sqlFrom]*sqlSource{}, list: []SQLSource{}}
+	held := &sqlHeld{s: s, srcs: map[*sqlFrom]*sqlSource{}, graph: map[*sqlFrom]*gtGraph{}, sums: map[string]string{}, list: []SQLSource{}}
 	h = held
 	defer func() {
 		if err != nil {
@@ -381183,7 +381228,15 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 		uses []*sqlFrom
 	}
 	var refs []*ref
-	sqlRefs(q, func(f *sqlFrom) {
+	type declared struct {
+		f     *sqlFrom
+		name  string
+		graph *SQLGraph
+		parts []*sqlFrom
+	}
+	var graphs []*declared
+	var resolve func(f *sqlFrom)
+	resolve = func(f *sqlFrom) {
 		fail := func(format string, a ...any) {
 			err = cmp.Or(err, error(&sqlError{errSQL, f.at, fmt.Sprintf(format, a...), text}))
 		}
@@ -381208,6 +381261,31 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 		}
 		if found == 0 {
 			fail("there is no source %q: the request says what names mean", f.name.text)
+			return
+		}
+		if (f.op == "graph") != (x.Graph != nil) {
+			fail("%q is %s", f.name.text, map[bool]string{true: "no graph", false: "a graph: GRAPH_TABLE (.. MATCH ..) asks it"}[f.op == "graph"])
+			return
+		}
+		if x.Graph != nil {
+			if f.version != "" || x.Records+x.Table+x.Commitment+x.Ref+x.AsOf != "" || x.Generation != 0 || x.Snapshot != 0 || len(x.Fields) > 0 {
+				fail("graph %q is declared: its sources have versions, and it has none", name)
+				return
+			}
+			g := &declared{f: f, name: name, graph: x.Graph}
+			part := func(from string) {
+				y := &sqlFrom{op: "name", at: f.at, name: sqlTok{'q', from, f.at}}
+				if g.parts = append(g.parts, y); err == nil {
+					resolve(y)
+				}
+			}
+			for _, v := range x.Graph.Vertices {
+				part(v.From)
+			}
+			for _, e := range x.Graph.Edges {
+				part(e.From)
+			}
+			graphs = append(graphs, g)
 			return
 		}
 		if f.version != "" || f.time != "" {
@@ -381247,7 +381325,8 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 			}
 		}
 		refs = append(refs, &ref{name, name, x, []*sqlFrom{f}})
-	})
+	}
+	sqlRefs(q, resolve)
 	if err != nil {
 		return nil, err
 	}
@@ -381297,6 +381376,19 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 			h.srcs[f] = src
 		}
 		fmt.Fprintf(sum, "%q %s %s %d %s %d\n", y.Name, y.Kind, y.ID, y.Generation, y.Commitment, y.Snapshot)
+	}
+	for _, g := range graphs {
+		var srcs []*sqlSource
+		for _, f := range g.parts {
+			srcs = append(srcs, h.srcs[f])
+		}
+		if h.graph[g.f], err = gtDeclared(g.name, g.graph, srcs); err != nil {
+			return nil, err
+		}
+		h.sums[g.name] = g.graph.digest()
+	}
+	for _, name := range slices.Sorted(maps.Keys(h.sums)) {
+		fmt.Fprintf(sum, "%q graph %s\n", name, h.sums[name])
 	}
 	h.cut = hex.EncodeToString(sum.Sum(nil))
 	if req.Cut != "" && req.Cut != h.cut {
@@ -381391,7 +381483,7 @@ func (s *Store) sqlAsk(ctx context.Context, req *SQLRequest) (x *sqlQuestion, er
 			x = nil
 		}
 	}()
-	x.b = &sqlBinder{text: req.SQL, srcs: x.held.srcs}
+	x.b = &sqlBinder{text: req.SQL, srcs: x.held.srcs, graphs: x.held.graph}
 	r, names, err := x.b.query(q, nil, nil)
 	if err != nil {
 		return x, err
@@ -381401,7 +381493,7 @@ func (s *Store) sqlAsk(ctx context.Context, req *SQLRequest) (x *sqlQuestion, er
 	for _, p := range req.Params {
 		fmt.Fprintf(h, " %q", p)
 	}
-	x.head = SQLHead{Cut: x.held.cut, At: x.held.at, Query: hex.EncodeToString(h.Sum(nil)), From: x.held.list, Columns: []SQLColumn{}}
+	x.head = SQLHead{Cut: x.held.cut, At: x.held.at, Query: hex.EncodeToString(h.Sum(nil)), From: x.held.list, Graphs: x.held.sums, Columns: []SQLColumn{}}
 	for i, id := range r.out {
 		x.head.Columns = append(x.head.Columns, SQLColumn{names[i], sqlTypeName(x.b.cols[id].typ), x.b.cols[id].null})
 	}
@@ -381667,6 +381759,9 @@ func (x *sqlExec) node(e *sqlExpr, at map[int]int) (*relNode, error) {
 		}
 	}
 	t := sqlPhys(e.typ)
+	if e.op == "row" {
+		return sqlEach(t, false, e.row, kids...), nil
+	}
 	from := func(i int) TypedType { return e.kids[i].typ }
 	plain := func(op string) (*relNode, error) {
 		n, err := sqlOp(op, nil, kids...)
@@ -382196,8 +382291,10 @@ func (x *sqlExec) scan(r *sqlRel) (*sqlFlow, error) {
 	if _, err := x.nodes(r.conj, at); err != nil {
 		return nil, err
 	}
-	if f, err := x.byIndex(r, t, at); f != nil || err != nil {
-		return f, err
+	if !r.ask || t.fields[at[r.conj[0].kids[0].col]].Key != 1 {
+		if f, err := x.byIndex(r, t, at); f != nil || err != nil {
+			return f, err
+		}
 	}
 	o := RelScanOptions{Workers: x.workers, Bytes: x.bytes, conj: func() []*relNode {
 		l, _ := x.nodes(r.conj, at) // each worker has its own
@@ -382422,11 +382519,7 @@ func (x *sqlExec) side(f *sqlFlow, keys []*sqlExpr, want []int) (*sqlFlow, []int
 }
 
 func (x *sqlExec) join(r *sqlRel) (*sqlFlow, error) {
-	l, err := x.flow(r.in[0])
-	if err != nil {
-		return nil, err
-	}
-	z, err := x.flow(r.in[1])
+	l, z, err := x.sides(r)
 	if err != nil {
 		return nil, err
 	}
@@ -382681,6 +382774,10 @@ func (x *sqlExec) flow(r *sqlRel) (*sqlFlow, error) {
 		return x.group(r)
 	case "sort":
 		return x.sort(r)
+	case "hop":
+		return x.hopFlow(r, nil)
+	case "steps":
+		return x.stepsFlow(r)
 	case "union":
 		u := &sqlUnion{st: BagStats{Op: "union"}}
 		at := map[int]int{}
