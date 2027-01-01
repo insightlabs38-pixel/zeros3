@@ -346415,8 +346415,9 @@ type annGraph struct {
 	kept    atomic.Int64
 	pool    sync.Pool
 	private bool
-	from    string // before the keys of its pages: those of a build in parts are staged (section 16zz16)
-	room    int64  // of pages kept (0: annCacheBytes)
+	from    string            // before the keys of its pages: those of a build in parts are staged (section 16zz16)
+	room    int64             // of pages kept (0: annCacheBytes)
+	mine    map[int]*annLinks // of a graph that is not private: pages of links that one goroutine changed, which are kept whatever goes
 }
 
 func annPages(n, per int) int { return (n + per - 1) / per }
@@ -346529,6 +346530,9 @@ func (g *annGraph) fronts(io *annIO) ([]annPoint, error) {
 }
 
 func (g *annGraph) linkPage(i int, io *annIO) (*annLinks, error) {
+	if l := g.mine[i]; l != nil {
+		return l, nil
+	}
 	if l := g.links[i].Load(); l != nil {
 		return l, nil
 	}
@@ -347007,8 +347011,14 @@ func (g *annGraph) ownLinks(v uint32) (*annLinks, int, error) {
 		for k, t := range l.twins {
 			c.twins[k] = t
 		}
-		l = c
-		g.links[i].Store(l)
+		if l = c; g.private {
+			g.links[i].Store(l)
+		} else {
+			if g.mine == nil {
+				g.mine = map[int]*annLinks{}
+			}
+			g.mine[i] = l
+		}
 	}
 	return l, int(v) % g.st.PageL, nil
 }
@@ -353322,11 +353332,9 @@ func (a *annStager) join() error {
 	if err := g.join(); err != nil {
 		return err
 	}
-	for i := range g.links {
-		if l := g.links[i].Load(); l != nil && l.own {
-			if err := a.put(annPageKey(annLinkKey, i), l.encode(uint32(i*m.PageL))); err != nil {
-				return err
-			}
+	for _, i := range slices.Sorted(maps.Keys(g.mine)) {
+		if err := a.put(annPageKey(annLinkKey, i), g.mine[i].encode(uint32(i*m.PageL))); err != nil {
+			return err
 		}
 	}
 	if err := a.put(annEntryKey, annPutList(binary.AppendUvarint(nil, uint64(len(g.entries))), g.entries)); err != nil {

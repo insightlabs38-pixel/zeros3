@@ -8,19 +8,20 @@ caught dead entries stay (TestDF254AnnUpkeep): zeros3_df254_test.go:556: generat
 caught repaired ones are not counted (TestDF254AnnUpkeep|TestDF254AnnRepair): zeros3_df254_test.go:553: step 2: more is due at once
 caught packing forgets the entries' new numbers (TestDF254AnnUpkeep): zeros3_df254_test.go:569: l2sq: repaired 1923, packed 5 times, recall 1.000, built anew 1.000
 caught packing beside a build takes what is staged (TestDF254AnnStage): zeros3_df254_test.go:348: vector index: corrupt: 6500000000 is not staged (the build in parts is given up, the next refresh begins anew) <nil>
-caught a refresh that was cut begins with a build (TestDF254AnnUpkeepCut|TestDF254AnnParts): zeros3_df254_test.go:631: cut at 1: &{ID:01a2d1c8-30f0-72fc-9c07-bae7fea406dd Root:0x20348c29e580 State:{IndexBinding:{Source:01a2d1c8-309b-7898-afe1-3d502f8fa283 Gen:3 C
+caught a refresh that was cut begins with a build (TestDF254AnnUpkeepCut|TestDF254AnnParts): zeros3_df254_test.go:631: cut at 1: &{ID:01a2d1dd-3fa3-7ddf-911c-f6efd8e6622d Root:0x178c7883b340 State:{IndexBinding:{Source:01a2d1dd-3f58-704d-89b8-9033266ab0b5 Gen:3 C
 caught the plan goes ahead of the pages (TestDF254AnnParts): panic: vector index: corrupt: the plan of its build: the rows of its parts (the build in parts is given up, the next refresh begins anew) [recovered, repanicked]
 caught rows after the cut are read twice (TestDF254AnnParts): panic: vector index: corrupt: 1985 rows, and 1979 before (the build in parts is given up, the next refresh begins anew) [recovered, repanicked]
-caught a build of another source generation goes on (TestDF254AnnStageRefusals): zeros3_df254_test.go:483: other contents: &{ID:01a2d1c8-1f2a-78c7-9b90-6e9c53724192 Root:0x3635720cf4a0 State:{IndexBinding:{Source:01a2d1c8-1f1d-7c91-b726-cc5fa567a650 G
+caught a build of another source generation goes on (TestDF254AnnStageRefusals): zeros3_df254_test.go:483: other contents: &{ID:01a2d1dd-2f45-7be8-9cc6-503d094ca7ff Root:0x1c62b67c420 State:{IndexBinding:{Source:01a2d1dd-2f35-7e87-9c63-876b255e4b30 Ge
 caught the source is not looked for again (TestDF254AnnStage): panic: records: no such collection or generation [recovered, repanicked]
-caught the live index is left behind (TestDF254AnnStage): zeros3_df254_test.go:291: vector index: no generation of the index answers for this generation of its source: 01a2d1c8-251b-7e5b-8d2f-f79593f7044c/0000000000000003, index
-caught what was built stays at its generation (TestDF254AnnStage): zeros3_df254_test.go:299: &{ID:01a2d1c8-25d0-7a6d-8502-482c537ff5f6 Root:0xd81eba54160 State:{IndexBinding:{Source:01a2d1c8-25bf-7323-ac10-5e2d08071523 Gen:2 Commitment:d
+caught the live index is left behind (TestDF254AnnStage): zeros3_df254_test.go:291: vector index: no generation of the index answers for this generation of its source: 01a2d1dd-34cf-77da-bd79-51bed5033372/0000000000000003, index
+caught what was built stays at its generation (TestDF254AnnStage): zeros3_df254_test.go:299: &{ID:01a2d1dd-35a2-74e7-9270-81c2115fed2a Root:0x29ec0e3e2580 State:{IndexBinding:{Source:01a2d1dd-3589-7782-9744-8528877a9729 Gen:2 Commitment:
 caught the report is lost (TestDF254AnnStage): zeros3_df254_test.go:303: report ""
 caught the steps of a call are not counted (TestDF254AnnParts|TestDF254AnnStage): zeros3_df254_test.go:161: free: another index after 0 calls, of 23 steps
 caught links from other parts are left out (TestDF254AnnParts): zeros3_df254_test.go:137: products: recall 0.830
 caught what no way leads to stays so (TestDF254AnnParts): zeros3_df254_test.go:118: generation 0: [no way leads to 4 vertices, such as 202]
+caught pages that the last step changed are not staged (TestDF254AnnParts): zeros3_df254_test.go:118: generation 0: [no way leads to 4 vertices, such as 202]
 caught lists merged are not counted (TestDF254AnnStageRefusals): zeros3_df254_test.go:446: merge: "l\x00\x00\x00\x00\x00\x00\x00\x01" altered: <nil>
 caught keys staged are not counted (TestDF254AnnStageRefusals): zeros3_df254_test.go:446: publish: "k" altered: <nil>
 caught another part's rows are taken (TestDF254AnnStageRefusals): zeros3_df254_test.go:446: place: "r" altered: <nil>
 caught a stage that is damaged stays (TestDF254AnnStage.*): zeros3_df254_test.go:329: given up not once
-caught the plan of another definition is taken (TestDF254AnnStageRefusals): zeros3_df254_test.go:464: &{ID:01a2d1c8-335c-7d61-9bca-a128c51ec8f1 Root:0xbebff00e6e0 State:{IndexBinding:{Source:01a2d1c8-334c-7db9-bf78-9643b5eb84d6 Gen:2 Commitment:2
+caught the plan of another definition is taken (TestDF254AnnStageRefusals): zeros3_df254_test.go:464: &{ID:01a2d1dd-4271-74ec-b031-edf4de79905a Root:0x2b067d60420 State:{IndexBinding:{Source:01a2d1dd-4266-77e6-af5d-962283998b5f Gen:2 Commitment:b
