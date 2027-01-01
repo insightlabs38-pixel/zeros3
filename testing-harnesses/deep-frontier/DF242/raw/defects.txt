@@ -1,0 +1,55 @@
+# code/defects.py /tmp/df242-def, first pass on f42d2ac6 + scan-rule defects (2026-12-31T23:11Z): 8 of 16 caught, 1 not built, 1 equivalent
+equality deletes of the same sequence number: MISSED
+position deletes of an older sequence number: MISSED
+referenced data file ignored: MISSED
+path bounds ignored: MISSED
+deletes of a removed file accepted: MISSED
+deletes of an unknown file accepted: caught by TestDF242Deletes
+position file over partitions: caught by TestDF242Deletes
+writer's partition believed: NOT BUILT
+dangling position deletes kept: caught by TestDF242Deletes
+forks leave positions under old names: caught by TestDF242Deletes
+staged names kept in catalog commits: caught by TestDF242Catalog
+partial row groups kept whole: caught by TestDF242Selection
+rewritten group keeps its row count: MISSED
+positions unsorted: caught by TestDF242Positions
+deletion vectors accepted: NOT BUILT
+base64 digest not compared: MISSED
+# 16 defects, 1321s wall
+# Changes after it: TestDF242Rules (scan rules directly: sequence numbers, partition, referenced file, path bounds); the removed-file
+# refusal's reason checked; row counts of every column of a selection's row groups and files; a deletion vector's refusal by its reason.
+# 'base64 digest not compared' replaced: it is equivalent, as payloadCheck.verify compares every body with its declared digest afterwards.
+# Second pass of the missed and new defects (2026-12-31T23:38Z):
+equality deletes of the same sequence number: caught by TestDF242Rules
+position deletes of an older sequence number: caught by TestDF242Rules
+referenced data file ignored: caught by TestDF242Rules
+path bounds ignored: caught by TestDF242Rules
+deletes of a removed file accepted: caught by TestDF242Deletes
+writer's partition believed: caught by TestDF242Catalog
+rewritten group keeps its row count: caught by TestDF242Selection
+deletion vectors accepted: MISSED
+base64 digest refused: caught by TestDF242Signing
+path signed once only: caught by TestDF242Signing
+# 10 defects, 786s wall
+# deletion vectors, after the reason was checked:
+deletion vectors accepted: caught by TestDF242Catalog
+# 1 defects, 79s wall
+# Final pass, all defects, on the candidate's zeros3.go and zeros3_df242_test.go (finished 2027-01-01T00:13Z):
+equality deletes of the same sequence number: caught by TestDF242Rules
+position deletes of an older sequence number: caught by TestDF242Rules
+referenced data file ignored: caught by TestDF242Rules
+path bounds ignored: caught by TestDF242Rules
+deletes of a removed file accepted: caught by TestDF242Deletes
+deletes of an unknown file accepted: caught by TestDF242Deletes
+position file over partitions: caught by TestDF242Deletes
+writer's partition believed: caught by TestDF242Catalog
+dangling position deletes kept: caught by TestDF242Deletes
+forks leave positions under old names: caught by TestDF242Deletes
+staged names kept in catalog commits: caught by TestDF242Catalog
+partial row groups kept whole: caught by TestDF242Selection
+rewritten group keeps its row count: caught by TestDF242Selection
+positions unsorted: caught by TestDF242Positions
+deletion vectors accepted: caught by TestDF242Catalog
+base64 digest refused: caught by TestDF242Signing
+path signed once only: caught by TestDF242Signing
+# 17 defects, 1303s wall

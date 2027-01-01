@@ -1050,6 +1050,9 @@ All retained snapshots are in the newest generation. Files hold chunks of the ob
 Manifests are the leaves of a two-level tree, sorted by partition and age and bounded in size (64 KiB before compression). A change writes the leaves it touches, the list and the metadata file; all other leaves are named again.
 Partitions are proven from footers. Columns are matched by field number, or by name through a mapping that the table keeps; a name that old files may mean differently cannot come back.
 Changes are planned while the tree's writer is held, on the head that they follow. The REST catalog turns the commit of another engine into such a change: it compares manifests, takes the files over by reference and keeps the snapshot's identity.
+Row-level deletes (DF242) are files in leaves of their own, by the same rules. What a delete names is proven when it comes: a position file names live data files of one partition, so a fork or an import can write those names anew and a
+removal can take what names the removed file alone; equality deletes are proven to have their columns. A data file keeps the sequence number its writer gave, since that decides which deletes apply. Plans, checks and selections
+apply Iceberg's rules; a selection writes a row group with deleted rows anew, plain and uncompressed, and leaves the others as ranges of their source.
 
 ### Arrays
 

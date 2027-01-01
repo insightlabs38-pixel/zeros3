@@ -1,0 +1,13 @@
+OK  create namespace if not exists z.n []
+OK  create table z.n.t (id bigint) using iceberg tblproperties ('format-version'='2') []
+OK  insert into z.n.t select id from range(0,10) []
+OK  insert into z.n.t select id from range(10,20) []
+OK  insert into z.n.t select id from range(20,30) []
+OK  insert into z.n.t select id from range(30,40) []
+before 4
+OK  call z.system.expire_snapshots(table => 'n.t', older_than => TIMESTAMP '2100-01-01 00:00:00', retain [Row(deleted_data_files_count=0, deleted_position_delete_files_count=0, deleted_equality_delete_files_count=0, deleted_manifest_files_count=0, deleted_manifest_lists_count=0, deleted_statistics_files_count=0)]
+after 1
+OK  select count(*) from z.n.t [Row(count(1)=40)]
+check {'table': '01a2ce86-d583-7fdc-ae0e-ec6529264647', 'snapshots': 1, 'manifests': 1, 'files': 8, 'footers_read': 8}
+OK  insert into z.n.t select id from range(100,110) []
+check after next {'table': '01a2ce86-d583-7fdc-ae0e-ec6529264647', 'snapshots': 2, 'manifests': 2, 'files': 10, 'footers_read': 10} None

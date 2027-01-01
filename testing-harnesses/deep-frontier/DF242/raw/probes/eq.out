@@ -1,0 +1,5 @@
+spark rows 2808 of 94236
+plan {'manifests': 2, 'manifests_read': 2, 'delete_files': 2, 'deletes': 1003, 'files': 3, 'files_looked': 3, 'records': 100000, 'bytes': 536673, 'metadata_files': 5, 'metadata_bytes': 12415}
+check {'table': '01a2ce86-3f35-7563-8de1-4b2c516974b1', 'snapshots': 3, 'manifests': 3, 'files': 5, 'footers_read': 5}
+selected {'row_groups': 45, 'row_groups_kept': 3, 'row_groups_unjudged': 0, 'rows': 100000, 'rows_kept': 5724, 'rows_deleted': 1338, 'row_groups_rewritten': 2}
+selection rows 2808 equal True
