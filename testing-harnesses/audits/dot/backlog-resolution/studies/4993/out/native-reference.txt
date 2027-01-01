@@ -1,0 +1,10 @@
+=== RUN   TestRootOnlyChangeFeedReference4993
+    reference_test.go:176: arm=direct root_events=0 pages=1
+    reference_test.go:176: arm=direct root_events=0 pages=1
+    reference_test.go:189: arm=direct commits=64 source_sha=25b38b99d2f3ffe687b181d11da97b2d6f7c331575642ef7ee9ff707c0c30452 retained_journal_delta=0 wall_ms=20.501 exact=true
+    reference_test.go:176: arm=root-only-transaction root_events=64 pages=10
+    reference_test.go:176: arm=root-only-transaction root_events=64 pages=10
+    reference_test.go:189: arm=root-only-transaction commits=64 source_sha=25b38b99d2f3ffe687b181d11da97b2d6f7c331575642ef7ee9ff707c0c30452 retained_journal_delta=6976 wall_ms=30.213 exact=true
+--- PASS: TestRootOnlyChangeFeedReference4993 (0.13s)
+PASS
+ok  	command-line-arguments	0.144s

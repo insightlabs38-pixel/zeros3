@@ -1,0 +1,8 @@
+=== RUN   TestCapturedPartitionCatalog5025
+    reference_test.go:229: epoch=1 captured_gen=1 records=1796 logical_sha=0e6cf78d94cb785b57824dd273da7eb08a6b55fa9823fc92b43b6eb02fc608e4 members=5 exact=true
+    reference_test.go:229: epoch=4 captured_gen=2 records=7186 logical_sha=33f3bea26552dedf3673db395ff63b2258150246fed99d8c4fbbf047e31e5c71 members=5 exact=true
+    reference_test.go:229: epoch=8 captured_gen=3 records=14324 logical_sha=1c91f0020dd1423c31f47c73d7d0879af7baa84884f0ac8d3da37dcbfce0e99f members=5 exact=true
+    reference_test.go:229: epoch=12 captured_gen=4 records=21415 logical_sha=5ab0b914ff077a3e7b51595785990307bb8f215c58f94ec1204c8d57689416b3 members=5 exact=true
+--- PASS: TestCapturedPartitionCatalog5025 (2.88s)
+PASS
+ok  	command-line-arguments	2.893s
