@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -46,13 +47,17 @@ func TestNativeReceiptsSidecar5204(t *testing.T) {
 			}
 			var d digest
 			copy(d[:], b)
-			if _, ok := want[r.Key]; ok {
+			if r.Key == "" || strings.ContainsRune(r.Key, 0) {
+				t.Fatal("path key outside verified prefix-free profile")
+			}
+			key := r.Key + "\x00" // existing 5015 canonical path terminator, no change to native key
+			if _, ok := want[key]; ok {
 				t.Fatal("duplicate native key")
 			}
-			want[r.Key] = d
-			full = append(full, makeOp(r.Key, d, false))
-			if v, ok := prev[x.Store][r.Key]; !ok || v != d {
-				ops = append(ops, makeOp(r.Key, d, false))
+			want[key] = d
+			full = append(full, makeOp(key, d, false))
+			if v, ok := prev[x.Store][key]; !ok || v != d {
+				ops = append(ops, makeOp(key, d, false))
 			}
 		}
 		for k := range prev[x.Store] {
@@ -89,7 +94,11 @@ func TestNativeReceiptsSidecar5204(t *testing.T) {
 			if prior != a.root.hash {
 				t.Fatal("semantic sidecar differs across native stores")
 			}
-			fmt.Printf("phase=%s exact_semantic_equal=true native_contents_equal=%t\n", x.Phase, phaseNative[x.Phase] == x.Contents)
+			if x.Contents == "unmeasured-reference-only" {
+				fmt.Printf("phase=%s exact_semantic_equal=true native_contents_equal=unmeasured\n", x.Phase)
+			} else {
+				fmt.Printf("phase=%s exact_semantic_equal=true native_contents_equal=%t\n", x.Phase, phaseNative[x.Phase] == x.Contents)
+			}
 		} else {
 			phaseRoot[x.Phase] = a.root.hash
 			phaseNative[x.Phase] = x.Contents
