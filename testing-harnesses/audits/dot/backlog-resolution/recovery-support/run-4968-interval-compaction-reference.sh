@@ -13,7 +13,9 @@ if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ')" -lt 1800000000;then go
 w=$(mktemp -d "$TMPDIR/interval4968.XXXXXX");trap 'rm -rf -- "$w"' EXIT
 cp "$base/zs-df244-planning-inputs/repo/zeros3.go" "$w/"
 cp studies/4968/reference_test.go "$w/"
+test "$(git hash-object owner_helpers1467_test.go)" = 3c77200d70e4c1022b2c56daecfdfaa9d0106235
+cp owner_helpers1467_test.go "$w/"
 go version > "$out/native-go-version.txt"
 set +e
-(cd "$w"; go test -v -run '^TestIntervalLiveCompaction4968$' zeros3.go reference_test.go) >"$out/native-reference.txt" 2>"$out/native-reference-error.txt"
+(cd "$w"; go test -v -run '^TestIntervalLiveCompaction4968$' zeros3.go owner_helpers1467_test.go reference_test.go) >"$out/native-reference.txt" 2>"$out/native-reference-error.txt"
 rc=$?;echo "$rc" > "$out/native-reference.exit";exit "$rc"

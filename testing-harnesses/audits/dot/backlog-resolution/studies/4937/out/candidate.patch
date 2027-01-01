@@ -1,0 +1,423 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "57b5c2ba1445d6e808f73289f7acd815a9719b2cae8f72c37e50eaee64ccbee9"
++const rgProducerSource = "7865971facb1f961941dd505778dfd536b979dc785988ace7ef159bb521f4019"
+ 
+ // END rgProducerSource
+ 
+@@ -342656,3 +342656,411 @@
+ 	}
+ 	return nil
+ }
++
++// SparseFloatSpoolLimits independently bounds external transpose staging.
++// RunEntries and MaxRowEntries bound the largest in-memory record batches;
++// FanIn bounds open run readers and MaxSpoolBytes bounds simultaneous files.
++type SparseFloatSpoolLimits struct {
++	RunEntries, FanIn, MaxRuns int
++	MaxRowEntries              uint64
++	MaxSpoolBytes              int64
++}
++type SparseFloatExternalTransposeReceipt struct {
++	Original, Transposed                              SparseFloatArchiveReceipt
++	InitialRuns, MergePasses                          int
++	PeakSpoolBytes, SpoolReadBytes, SpoolWrittenBytes int64
++}
++type sparseFloatSpoolRecord struct{ row, coord, value uint64 }
++type sparseFloatSpoolRun struct {
++	path  string
++	count uint64
++	sha   [32]byte
++}
++type sparseFloatSpoolAccounting struct {
++	live, peak, read, written int64
++	limit                     int64
++}
++
++func sparseFloatSpoolLess(a, b sparseFloatSpoolRecord) bool {
++	return a.row < b.row || a.row == b.row && a.coord < b.coord
++}
++func sparseFloatSpoolRecordBytes(v sparseFloatSpoolRecord, p *[24]byte) {
++	binary.LittleEndian.PutUint64(p[:8], v.row)
++	binary.LittleEndian.PutUint64(p[8:16], v.coord)
++	binary.LittleEndian.PutUint64(p[16:], v.value)
++}
++func sparseFloatSpoolByteCount(n uint64) (int64, error) {
++	if n > uint64(math.MaxInt64/24) {
++		return 0, fmt.Errorf("sparse float spool extent")
++	}
++	return int64(n) * 24, nil
++}
++func (a *sparseFloatSpoolAccounting) writeRun(ctx context.Context, dir string, n uint64, next func() (sparseFloatSpoolRecord, error)) (sparseFloatSpoolRun, error) {
++	var out sparseFloatSpoolRun
++	sz, e := sparseFloatSpoolByteCount(n)
++	if e != nil || sz > a.limit-a.live {
++		return out, fmt.Errorf("sparse float spool byte budget")
++	}
++	if a.written > math.MaxInt64-sz {
++		return out, fmt.Errorf("sparse float spool accounting overflow")
++	}
++	f, e := os.CreateTemp(dir, "run-")
++	if e != nil {
++		return out, e
++	}
++	keep := false
++	defer func() {
++		f.Close()
++		if !keep {
++			os.Remove(f.Name())
++		}
++	}()
++	h := sha256.New()
++	w := bufio.NewWriterSize(io.MultiWriter(f, h), 64<<10)
++	var prior sparseFloatSpoolRecord
++	var b [24]byte
++	for i := uint64(0); i < n; i++ {
++		if e := ctx.Err(); e != nil {
++			return out, e
++		}
++		r, e := next()
++		if e != nil {
++			return out, e
++		}
++		if i > 0 && !sparseFloatSpoolLess(prior, r) {
++			return out, fmt.Errorf("sparse float spool order")
++		}
++		sparseFloatSpoolRecordBytes(r, &b)
++		if e := sparseFloatArchivePut(w, b[:]); e != nil {
++			return out, e
++		}
++		prior = r
++	}
++	if _, e := next(); e != io.EOF {
++		if e == nil {
++			e = fmt.Errorf("sparse float spool excess record")
++		}
++		return out, e
++	}
++	if e := w.Flush(); e != nil {
++		return out, e
++	}
++	if e := f.Close(); e != nil {
++		return out, e
++	}
++	out.path, out.count = f.Name(), n
++	copy(out.sha[:], h.Sum(nil))
++	keep = true
++	a.live += sz
++	a.written += sz
++	a.peak = max(a.peak, a.live)
++	return out, nil
++}
++
++type sparseFloatSpoolReader struct {
++	f    *os.File
++	r    *bufio.Reader
++	h    hash.Hash
++	run  sparseFloatSpoolRun
++	at   uint64
++	prev sparseFloatSpoolRecord
++	done bool
++}
++
++func sparseFloatOpenSpoolRun(run sparseFloatSpoolRun) (*sparseFloatSpoolReader, error) {
++	f, e := os.Open(run.path)
++	if e != nil {
++		return nil, e
++	}
++	st, e := f.Stat()
++	sz, se := sparseFloatSpoolByteCount(run.count)
++	if e != nil || se != nil || st.Size() != sz {
++		f.Close()
++		return nil, fmt.Errorf("sparse float spool file extent")
++	}
++	return &sparseFloatSpoolReader{f: f, r: bufio.NewReaderSize(f, 64<<10), h: sha256.New(), run: run}, nil
++}
++func (r *sparseFloatSpoolReader) next() (sparseFloatSpoolRecord, error) {
++	var out sparseFloatSpoolRecord
++	if r.done {
++		return out, io.EOF
++	}
++	if r.at == r.run.count {
++		if _, e := r.r.ReadByte(); e != io.EOF {
++			return out, fmt.Errorf("sparse float spool trailing data")
++		}
++		var h [32]byte
++		copy(h[:], r.h.Sum(nil))
++		if h != r.run.sha {
++			return out, fmt.Errorf("sparse float spool digest")
++		}
++		r.done = true
++		return out, io.EOF
++	}
++	var p [24]byte
++	if _, e := io.ReadFull(r.r, p[:]); e != nil {
++		return out, e
++	}
++	r.h.Write(p[:])
++	out = sparseFloatSpoolRecord{binary.LittleEndian.Uint64(p[:8]), binary.LittleEndian.Uint64(p[8:16]), binary.LittleEndian.Uint64(p[16:])}
++	if r.at > 0 && !sparseFloatSpoolLess(r.prev, out) {
++		return out, fmt.Errorf("sparse float spool reader order")
++	}
++	r.prev = out
++	r.at++
++	return out, nil
++}
++
++type sparseFloatSpoolHead struct {
++	rec    sparseFloatSpoolRecord
++	reader int
++}
++type sparseFloatSpoolHeap []sparseFloatSpoolHead
++
++func (h sparseFloatSpoolHeap) Len() int           { return len(h) }
++func (h sparseFloatSpoolHeap) Less(i, j int) bool { return sparseFloatSpoolLess(h[i].rec, h[j].rec) }
++func (h sparseFloatSpoolHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
++func (h *sparseFloatSpoolHeap) Push(x any)        { *h = append(*h, x.(sparseFloatSpoolHead)) }
++func (h *sparseFloatSpoolHeap) Pop() any          { a := *h; n := len(a) - 1; x := a[n]; *h = a[:n]; return x }
++
++type sparseFloatSpoolMerge struct {
++	readers []*sparseFloatSpoolReader
++	heads   sparseFloatSpoolHeap
++	prev    sparseFloatSpoolRecord
++	seen    bool
++	ctx     context.Context
++	acct    *sparseFloatSpoolAccounting
++}
++
++func (m *sparseFloatSpoolMerge) close() {
++	for _, r := range m.readers {
++		r.f.Close()
++	}
++}
++func sparseFloatMergeSpoolRuns(ctx context.Context, runs []sparseFloatSpoolRun, a *sparseFloatSpoolAccounting) (*sparseFloatSpoolMerge, error) {
++	m := &sparseFloatSpoolMerge{ctx: ctx, acct: a}
++	for _, run := range runs {
++		r, e := sparseFloatOpenSpoolRun(run)
++		if e != nil {
++			m.close()
++			return nil, e
++		}
++		i := len(m.readers)
++		m.readers = append(m.readers, r)
++		v, e := r.next()
++		if e == io.EOF {
++			continue
++		}
++		if e != nil {
++			m.close()
++			return nil, e
++		}
++		heap.Push(&m.heads, sparseFloatSpoolHead{v, i})
++	}
++	return m, nil
++}
++func (m *sparseFloatSpoolMerge) next() (sparseFloatSpoolRecord, error) {
++	var z sparseFloatSpoolRecord
++	if e := m.ctx.Err(); e != nil {
++		return z, e
++	}
++	if len(m.heads) == 0 {
++		return z, io.EOF
++	}
++	x := heap.Pop(&m.heads).(sparseFloatSpoolHead)
++	if m.seen && !sparseFloatSpoolLess(m.prev, x.rec) {
++		return z, fmt.Errorf("sparse float merged duplicate/order")
++	}
++	r := m.readers[x.reader]
++	v, e := r.next()
++	if e == nil {
++		heap.Push(&m.heads, sparseFloatSpoolHead{v, x.reader})
++	} else if e == io.EOF {
++		n, _ := sparseFloatSpoolByteCount(r.run.count)
++		if m.acct.read > math.MaxInt64-n {
++			return z, fmt.Errorf("sparse float spool read accounting overflow")
++		}
++		m.acct.read += n
++	} else {
++		return z, e
++	}
++	m.prev = x.rec
++	m.seen = true
++	return x.rec, nil
++}
++
++// ExternalTransposeSparseFloatArchive performs bounded external sorting of
++// exact canonical triples. Scratch is disposable, created under the supplied
++// staging root; the original archive is never modified. The destination is
++// unpublished until the entire operation succeeds.
++func (a *SparseFloatArchive) ExternalTransposeSparseFloatArchive(ctx context.Context, w io.WriteSeeker, scratchRoot string, expected *[32]byte, span uint64, l SparseFloatArchiveLimits, sl SparseFloatSpoolLimits) (SparseFloatExternalTransposeReceipt, error) {
++	bad := func(s string) (SparseFloatExternalTransposeReceipt, error) {
++		return SparseFloatExternalTransposeReceipt{}, fmt.Errorf("sparse float external transpose: %s", s)
++	}
++	if a == nil || ctx == nil || w == nil || scratchRoot == "" || sl.RunEntries <= 0 || sl.FanIn < 2 || sl.MaxRuns < 1 || sl.MaxSpoolBytes < 0 || sl.RunEntries > math.MaxInt/24 || a.receipt.Entries > l.MaxEntries {
++		return bad("admission")
++	}
++	if e := ctx.Err(); e != nil {
++		return SparseFloatExternalTransposeReceipt{}, e
++	}
++	s := a.receipt.Spec
++	if span == 0 {
++		span = 64
++	}
++	dst := SparseFloatArchiveSpec{Rows: s.Dimensions, Dimensions: s.Rows, Width: s.Width, GroupSpan: span}
++	if !sparseFloatArchiveSpecOK(dst, l) {
++		return bad("destination geometry")
++	}
++	n := a.receipt.Entries
++	sz, e := sparseFloatSpoolByteCount(n)
++	if e != nil || sz > sl.MaxSpoolBytes {
++		return bad("initial spool admission")
++	}
++	runsNeeded := n / uint64(sl.RunEntries)
++	if n%uint64(sl.RunEntries) != 0 {
++		runsNeeded++
++	}
++	if runsNeeded > uint64(sl.MaxRuns) {
++		return bad("run count admission")
++	}
++	dir, e := os.MkdirTemp(scratchRoot, "sparse-float-transpose-")
++	if e != nil {
++		return SparseFloatExternalTransposeReceipt{}, e
++	}
++	defer os.RemoveAll(dir)
++	acct := &sparseFloatSpoolAccounting{limit: sl.MaxSpoolBytes}
++	buf := make([]sparseFloatSpoolRecord, 0, int(min(n, uint64(sl.RunEntries))))
++	var runs []sparseFloatSpoolRun
++	h := sparseFloatArchiveHash(s)
++	var total uint64
++	flush := func() error {
++		if len(buf) == 0 {
++			return nil
++		}
++		sort.Slice(buf, func(i, j int) bool { return sparseFloatSpoolLess(buf[i], buf[j]) })
++		at := 0
++		r, e := acct.writeRun(ctx, dir, uint64(len(buf)), func() (sparseFloatSpoolRecord, error) {
++			if at == len(buf) {
++				return sparseFloatSpoolRecord{}, io.EOF
++			}
++			v := buf[at]
++			at++
++			return v, nil
++		})
++		if e != nil {
++			return e
++		}
++		runs = append(runs, r)
++		buf = buf[:0]
++		return nil
++	}
++	for _, f := range a.frames {
++		if e := a.eachFrame(ctx, f, func(row, c, v uint64) error {
++			sparseFloatArchiveHashValue(h, row, c, v)
++			total++
++			buf = append(buf, sparseFloatSpoolRecord{c, row, v})
++			if len(buf) == sl.RunEntries {
++				return flush()
++			}
++			return nil
++		}); e != nil {
++			return SparseFloatExternalTransposeReceipt{}, e
++		}
++	}
++	if e := flush(); e != nil {
++		return SparseFloatExternalTransposeReceipt{}, e
++	}
++	var actual [32]byte
++	copy(actual[:], h.Sum(nil))
++	if total != n || actual != a.receipt.SourceSHA || expected != nil && actual != *expected {
++		return bad("original source identity")
++	}
++	initial, passes := len(runs), 0
++	for len(runs) > sl.FanIn {
++		var next []sparseFloatSpoolRun
++		for i := 0; i < len(runs); {
++			j := i + min(sl.FanIn, len(runs)-i)
++			part := runs[i:j]
++			if len(part) == 1 {
++				next = append(next, part[0])
++				i = j
++				continue
++			}
++			var count uint64
++			for _, r := range part {
++				count += r.count
++			}
++			m, e := sparseFloatMergeSpoolRuns(ctx, part, acct)
++			if e != nil {
++				return SparseFloatExternalTransposeReceipt{}, e
++			}
++			r, e := acct.writeRun(ctx, dir, count, m.next)
++			m.close()
++			if e != nil {
++				return SparseFloatExternalTransposeReceipt{}, e
++			}
++			next = append(next, r)
++			for _, v := range part {
++				if e := os.Remove(v.path); e != nil {
++					return SparseFloatExternalTransposeReceipt{}, e
++				}
++				sz, _ := sparseFloatSpoolByteCount(v.count)
++				acct.live -= sz
++			}
++			i = j
++		}
++		runs = next
++		passes++
++	}
++	m, e := sparseFloatMergeSpoolRuns(ctx, runs, acct)
++	if e != nil {
++		return SparseFloatExternalTransposeReceipt{}, e
++	}
++	defer m.close()
++	var pending sparseFloatSpoolRecord
++	has := false
++	done := false
++	nextRow := func() (SparseFloatArchiveRow, error) {
++		var out SparseFloatArchiveRow
++		if done && !has {
++			return out, io.EOF
++		}
++		if !has {
++			v, e := m.next()
++			if e != nil {
++				if e == io.EOF {
++					done = true
++				}
++				return out, e
++			}
++			pending = v
++			has = true
++		}
++		out.Row = pending.row
++		for has && pending.row == out.Row {
++			if uint64(len(out.Values)) >= sl.MaxRowEntries {
++				return SparseFloatArchiveRow{}, fmt.Errorf("sparse float spool selected row budget")
++			}
++			out.Values = append(out.Values, SparseFloatArchiveValue{pending.coord, pending.value})
++			v, e := m.next()
++			if e == io.EOF {
++				has = false
++				done = true
++				break
++			}
++			if e != nil {
++				return SparseFloatArchiveRow{}, e
++			}
++			pending = v
++		}
++		return out, nil
++	}
++	result, e := BuildSparseFloatArchive(ctx, w, dst, l, nextRow)
++	if e != nil {
++		return SparseFloatExternalTransposeReceipt{}, e
++	}
++	if result.Entries != n {
++		return bad("transposed entry coverage")
++	}
++	return SparseFloatExternalTransposeReceipt{Original: a.receipt, Transposed: result, InitialRuns: initial, MergePasses: passes, PeakSpoolBytes: acct.peak, SpoolReadBytes: acct.read, SpoolWrittenBytes: acct.written}, nil
++}

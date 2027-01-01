@@ -17,7 +17,7 @@ export ZS4939_ROOT="$r/fixtures/mm4939" ZS4942_ROOT="$r/fixtures/mm4942" ZS4946_
 cache_guard(){ if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ')" -lt 1800000000;then go clean -cache;echo "generated cache cleaned before $1";fi; }
 run(){
  local n=$1 select=$2 external=$3;shift 3
- local out="studies/$n/out" native="$out" w blob rc
+ local out="studies/$n/out" w blob rc; local native="$out"
  test ! -f "$out/qualification.exit" || { echo "$n existing $(cat "$out/qualification.exit")";return; }
  local p
  for p in "$@";do test "$(cat studies/$p/out/qualification.exit)" = 0 || { echo "$n dependency $p not accepted";return; };done

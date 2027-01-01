@@ -1,0 +1,128 @@
+=== RUN   TestRecordBatchVerifiedLeaf4963
+=== RUN   TestRecordBatchVerifiedLeaf4963/compiler-ssa
+    reference_test.go:82: source=compiler-ssa rows=60000 sha=0c405e4ed727cb44eaa89ef413ee8f5a26bfcdb15235e755e5b764052bc3bea9
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=0 stock=true visited=889 ns=2854190 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=0 stock=false visited=889 ns=647259 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=1 stock=false visited=889 ns=708740 alloc=3840
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=1 stock=true visited=889 ns=2387838 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=2 stock=true visited=889 ns=1431201 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=2 stock=false visited=889 ns=202380 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=3 stock=false visited=889 ns=295127 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=3 stock=true visited=889 ns=3010271 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=4 stock=true visited=889 ns=1492482 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=2 dense=false rep=4 stock=false visited=889 ns=228398 alloc=3824
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=0 stock=true visited=889 ns=1981957 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=0 stock=false visited=889 ns=305653 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=1 stock=false visited=889 ns=841216 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=1 stock=true visited=889 ns=3948842 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=2 stock=true visited=889 ns=1516327 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=2 stock=false visited=889 ns=2913077 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=3 stock=false visited=889 ns=2153341 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=3 stock=true visited=889 ns=1886686 alloc=8928
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=4 stock=true visited=889 ns=4940081 alloc=9248
+    reference_test.go:146: panel source=compiler-ssa count=20 dense=false rep=4 stock=false visited=889 ns=680759 alloc=17144
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=0 stock=true visited=889 ns=4367973 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=0 stock=false visited=889 ns=1421196 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=1 stock=false visited=889 ns=990628 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=1 stock=true visited=889 ns=2215594 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=2 stock=true visited=889 ns=1921078 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=2 stock=false visited=889 ns=665926 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=3 stock=false visited=889 ns=648662 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=3 stock=true visited=889 ns=2376933 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=4 stock=true visited=889 ns=1289671 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=256 dense=false rep=4 stock=false visited=889 ns=384380 alloc=80096
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=0 stock=true visited=100 ns=3354647 alloc=1165592
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=0 stock=false visited=100 ns=4433520 alloc=1165600
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=1 stock=false visited=100 ns=4309176 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=1 stock=true visited=100 ns=3814404 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=2 stock=true visited=100 ns=4387923 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=2 stock=false visited=100 ns=3468381 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=3 stock=false visited=100 ns=6442511 alloc=1166184
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=3 stock=true visited=100 ns=2934819 alloc=1173544
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=4 stock=true visited=100 ns=2809208 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=true rep=4 stock=false visited=100 ns=2229674 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=0 stock=true visited=889 ns=8116227 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=0 stock=false visited=889 ns=10280917 alloc=1165592
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=1 stock=false visited=889 ns=5701404 alloc=1165600
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=1 stock=true visited=889 ns=8362293 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=2 stock=true visited=889 ns=7319573 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=2 stock=false visited=889 ns=19408719 alloc=1166184
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=3 stock=false visited=889 ns=6462132 alloc=1173544
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=3 stock=true visited=889 ns=7093057 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=4 stock=true visited=889 ns=11458767 alloc=1165328
+    reference_test.go:146: panel source=compiler-ssa count=4096 dense=false rep=4 stock=false visited=889 ns=9441907 alloc=1165864
+    reference_test.go:185: mutation descriptive shared CAS source=compiler-ssa stock=true ns=6960351 nodes_new=31 node_bytes=138192
+    reference_test.go:185: mutation descriptive shared CAS source=compiler-ssa stock=false ns=3918186 nodes_new=0 node_bytes=0
+=== RUN   TestRecordBatchVerifiedLeaf4963/compiler-types
+    reference_test.go:82: source=compiler-types rows=28000 sha=54325a030f1abbf0927a415a884ecff105b0cf80a19b7b4a11fa2ff7d6188e42
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=0 stock=true visited=348 ns=3673544 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=0 stock=false visited=348 ns=417709 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=1 stock=false visited=348 ns=209060 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=1 stock=true visited=348 ns=1037869 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=2 stock=true visited=348 ns=869999 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=2 stock=false visited=348 ns=104064 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=3 stock=false visited=348 ns=90283 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=3 stock=true visited=348 ns=1074503 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=4 stock=true visited=348 ns=987964 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=2 dense=false rep=4 stock=false visited=348 ns=121010 alloc=3840
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=0 stock=true visited=348 ns=804181 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=0 stock=false visited=348 ns=422175 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=1 stock=false visited=348 ns=177834 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=1 stock=true visited=348 ns=1547143 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=2 stock=true visited=348 ns=888607 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=2 stock=false visited=348 ns=136182 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=3 stock=false visited=348 ns=114840 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=3 stock=true visited=348 ns=969847 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=4 stock=true visited=348 ns=881887 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=20 dense=false rep=4 stock=false visited=348 ns=134440 alloc=8944
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=0 stock=true visited=348 ns=957790 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=0 stock=false visited=348 ns=363559 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=1 stock=false visited=348 ns=493952 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=1 stock=true visited=348 ns=986031 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=2 stock=true visited=348 ns=951681 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=2 stock=false visited=348 ns=286375 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=3 stock=false visited=348 ns=501834 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=3 stock=true visited=348 ns=1277423 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=4 stock=true visited=348 ns=1179558 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=256 dense=false rep=4 stock=false visited=348 ns=276650 alloc=80112
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=0 stock=true visited=52 ns=2876453 alloc=1173832
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=0 stock=false visited=52 ns=9834343 alloc=1165608
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=1 stock=false visited=52 ns=3624472 alloc=1165616
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=1 stock=true visited=52 ns=4290910 alloc=1165720
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=2 stock=true visited=52 ns=2935590 alloc=1165616
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=2 stock=false visited=52 ns=9771246 alloc=1165608
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=3 stock=false visited=52 ns=2328731 alloc=1173832
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=3 stock=true visited=52 ns=9858339 alloc=1165928
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=4 stock=true visited=52 ns=5124795 alloc=1165616
+    reference_test.go:146: panel source=compiler-types count=4096 dense=true rep=4 stock=false visited=52 ns=5459451 alloc=1165608
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=0 stock=true visited=348 ns=7806790 alloc=1165608
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=0 stock=false visited=348 ns=3706633 alloc=1165616
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=1 stock=false visited=348 ns=6225435 alloc=1165608
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=1 stock=true visited=348 ns=4116109 alloc=1165616
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=2 stock=true visited=348 ns=9569798 alloc=1165928
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=2 stock=false visited=348 ns=3196567 alloc=1173832
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=3 stock=false visited=348 ns=6309185 alloc=1165928
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=3 stock=true visited=348 ns=5077264 alloc=1173832
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=4 stock=true visited=348 ns=4692971 alloc=1165608
+    reference_test.go:146: panel source=compiler-types count=4096 dense=false rep=4 stock=false visited=348 ns=2299282 alloc=1165616
+    reference_test.go:185: mutation descriptive shared CAS source=compiler-types stock=true ns=5367795 nodes_new=25 node_bytes=100600
+    reference_test.go:185: mutation descriptive shared CAS source=compiler-types stock=false ns=898121 nodes_new=0 node_bytes=0
+=== RUN   TestRecordBatchVerifiedLeaf4963/canonical-inline-model4964
+=== RUN   TestRecordBatchVerifiedLeaf4963/canonical-inline-model4964/ssa
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/ssa changes=20 pattern=scatter edit=same raw=103836 nodes=30 leaves=20
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/ssa changes=20 pattern=dense edit=same raw=11433 nodes=3 leaves=1
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/ssa changes=100 pattern=scatter edit=variable raw=515626 nodes=112 leaves=100
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/ssa changes=1000 pattern=dense edit=variable raw=30746 nodes=9 leaves=7
+=== RUN   TestRecordBatchVerifiedLeaf4963/canonical-inline-model4964/types2
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/types2 changes=20 pattern=scatter edit=same raw=84118 nodes=26 leaves=20
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/types2 changes=20 pattern=dense edit=same raw=7962 nodes=3 leaves=1
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/types2 changes=100 pattern=scatter edit=variable raw=432543 nodes=104 leaves=98
+    reference_test.go:386: canonical native/model matched family=src/cmd/compile/internal/types2 changes=1000 pattern=dense edit=variable raw=27041 nodes=12 leaves=10
+--- PASS: TestRecordBatchVerifiedLeaf4963 (1.99s)
+    --- PASS: TestRecordBatchVerifiedLeaf4963/compiler-ssa (0.99s)
+    --- PASS: TestRecordBatchVerifiedLeaf4963/compiler-types (0.35s)
+    --- PASS: TestRecordBatchVerifiedLeaf4963/canonical-inline-model4964 (0.65s)
+        --- PASS: TestRecordBatchVerifiedLeaf4963/canonical-inline-model4964/ssa (0.40s)
+        --- PASS: TestRecordBatchVerifiedLeaf4963/canonical-inline-model4964/types2 (0.25s)
+PASS
+ok  	command-line-arguments	2.709s

@@ -1,0 +1,16 @@
+=== RUN   TestSparseFloatArchiveExternalTranspose4937
+    regression_test.go:200: kos-f32 entries=349332 original/transposed=1507045/1495096 runs=43 passes=1 peak=9956832 read/written=16767936/16767936
+    regression_test.go:200: kos-f64 entries=349332 original/transposed=2668383/2823674 runs=43 passes=1 peak=9956832 read/written=16767936/16767936
+    regression_test.go:200: kos-signed-f32 entries=349332 original/transposed=1578479/1567907 runs=43 passes=1 peak=9956832 read/written=16767936/16767936
+    regression_test.go:200: nips-f32 entries=730596 original/transposed=3077862/3023710 runs=90 passes=2 peak=30117216 read/written=52602912/52602912
+    regression_test.go:200: nips-f64 entries=730596 original/transposed=5397605/5768948 runs=90 passes=2 peak=30117216 read/written=52602912/52602912
+    regression_test.go:200: nips-signed-f32 entries=730596 original/transposed=3188259/3188799 runs=90 passes=2 peak=30117216 read/written=52602912/52602912
+    regression_test.go:204: pg-real-kos entries=10094 original/transposed=41405/67580 runs=2 passes=0 peak=242256 read/written=242256/242256
+    regression_test.go:204: pg-real-nips entries=27878 original/transposed=116169/161772 runs=4 passes=0 peak=669072 read/written=669072/669072
+    regression_test.go:208: pg-mutation-a entries=34311 original/transposed=832/140963 runs=5 passes=0 peak=823464 read/written=823464/823464
+    regression_test.go:208: pg-mutation-b entries=33577 original/transposed=710/146727 runs=5 passes=0 peak=805848 read/written=805848/805848
+    regression_test.go:208: pg-mutation-c entries=38927 original/transposed=699/157856 runs=5 passes=0 peak=934248 read/written=934248/934248
+--- PASS: TestSparseFloatArchiveExternalTranspose4937 (24.11s)
+=== RUN   TestSparseFloatArchiveExternalTransposeLimits4937
+--- PASS: TestSparseFloatArchiveExternalTransposeLimits4937 (0.04s)
+PASS

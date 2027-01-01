@@ -1,0 +1,7 @@
+=== RUN   TestTreeHoldCensus4978
+    reference_test.go:172: heads=64 compared=64 holds=32 directed_edges=128 census_ms=3.346 stock_ms=170.248 candidate_ms=6.230 exact=true
+    reference_test.go:172: heads=256 compared=256 holds=129 directed_edges=512 census_ms=13.035 stock_ms=4655.772 candidate_ms=117.235 exact=true
+    reference_test.go:172: heads=639 compared=96 holds=48 directed_edges=191 census_ms=34.153 stock_ms=3401.137 candidate_ms=14.371 exact=true
+--- PASS: TestTreeHoldCensus4978 (8.92s)
+PASS
+ok  	command-line-arguments	8.938s
