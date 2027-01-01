@@ -27,7 +27,7 @@ D = [  # what, text in section 16zz22, what it becomes (M: the switch is on)
  ("a loop is given twice", "part == gphPartIn && l.from == l.to && (dir != GraphIn || undirected) {", "!M && part == gphPartIn && l.from == l.to && (dir != GraphIn || undirected) {"),
  ("undirected edges only one way", "if dir == other && !undirected ||", "if dir == other && (M || !undirected) ||"),
  ("a page begins with the last one's end", "from = after + \"\\x00\"\n\t\t\t}", "from = after + map[bool]string{true: \"\", false: \"\\x00\"}[M]\n\t\t\t}"),
- ("diff leaves edges out after vertices", "if q.After[:1] > part {", "if q.After[:1] != part && !M || q.After[:1] > part || M && side == 1 {"),
+ ("diff leaves edges out after vertices", "if q.After[:1] > part {", "if q.After[:1] > part || M && q.After[:1] != part {"),
  ("counts of a load", "st.n[1]+uint64(in.n[1]), cmp.Or", "st.n[1]+uint64(in.n[1])+uint64(b2i(M)), cmp.Or"),
  ("a load believes ends", "if raw == nil {\n\t\treturn nil, gphFail(", "if raw == nil && M {\n\t\treturn nil, nil\n\t}\n\tif raw == nil {\n\t\treturn nil, gphFail("),
  ("a load takes what is there", "if x.g.rd.root.tree.n > 0 && part != gphPartEdge", "if !M && x.g.rd.root.tree.n > 0 && part != gphPartEdge"),
@@ -44,7 +44,7 @@ D = [  # what, text in section 16zz22, what it becomes (M: the switch is on)
  ("relation: <= is <", "hi = min(hi, k+\"\\x00\")", "hi = min(hi, k+map[bool]string{true: \"\", false: \"\\x00\"}[M])"),
  ("the end of a text is not compared", "|| l.End.SHA256 != hex", "|| !M && l.End.SHA256 != hex"),
  ("GraphML defaults are not given", "if !has && k.def != nil {", "if !has && k.def != nil && !M {"),
- ("the scan goes on in the new head", "if after.commit != cur.commit ||", "if M && after.gen == 0 || after.commit != cur.commit && !M ||"),
+ ("the scan goes on in the new head", "if gen = cmp.Or(gen, after.gen); gen != after.gen {", "if M {\n\t\t} else if gen = cmp.Or(gen, after.gen); gen != after.gen {"),
  ("an index does not say which side", "part := []string{gphPartVertex, gphPartEdge}[side]\n\treturn &idxFormat{", "part := []string{gphPartVertex, gphPartEdge}[side]\n\tif M { part = gphPartVertex }\n\treturn &idxFormat{"),
 ]
 os.makedirs(dst, exist_ok=True)

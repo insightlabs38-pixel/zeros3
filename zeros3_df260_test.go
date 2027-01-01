@@ -784,6 +784,21 @@ func TestDF260Rules(t *testing.T) {
 	if n := must2(s.RecordsRootAt(id, 0)); n.Gen != 3 {
 		t.Fatal(n.Gen)
 	}
+	// What a batch itself did counts, and what it undid does not.
+	df260Do(t, s, id, `{"op":"insert","vertex":{"id":40,"labels":["A","B"]}}`, `{"op":"insert","vertex":{"id":41}}`, `{"op":"insert","edge":{"type":"pair","from":41,"to":40}}`,
+		`{"op":"insert","edge":{"id":90,"type":"one","from":40,"to":41}}`, `{"op":"delete","edge":{"id":90}}`, `{"op":"insert","edge":{"type":"one","from":40,"to":41}}`)
+	for _, c := range []string{`{"op":"insert","vertex":{"id":60}},{"op":"delete","vertex":{"id":60}},{"op":"insert","vertex":{"id":60}}`,
+		`{"op":"insert","edge":{"type":"one","from":41,"to":40}},{"op":"insert","edge":{"type":"one","from":41,"to":40}}`, `{"op":"insert","edge":{"type":"one","from":40,"to":41}}`,
+		`{"op":"insert","edge":{"type":"ab","from":40,"to":40}}`, `{"op":"insert","edge":{"type":"pair","from":40,"to":41}}`} {
+		if _, err := s.GraphCommit(id, df260Batch(t, c)); !errors.Is(err, errRecordsCheck) {
+			t.Errorf("%s: %v", c, err)
+		}
+	}
+	for _, c := range []string{`{"edge":{"type":"ab","from":40,"to":40}}`, `{"edge":{"type":"pair","from":40,"to":41}}`, `{"edge":{"type":"pair","from":41,"to":40}}`, `{"edge":{"type":"one","from":40,"to":41}}`} {
+		if _, err := s.GraphLoad(t.Context(), id, GraphLines(strings.NewReader(c)), GraphLoadOptions{}); !errors.Is(err, errRecordsCheck) {
+			t.Errorf("load of %s: %v", c, err)
+		}
+	}
 	// Schemas.
 	for _, c := range []string{`{"types":[{"name":"T","from":["X"]}]}`, `{"labels":[{"name":"a:b"}]}`, `{"labels":[{"name":"L"},{"name":"L"}]}`, `{"vertex_properties":[{"name":"_id","type":"int64"}]}`,
 		`{"vertex_properties":[{"name":"d","type":"int64","default":3}]}`, `{"vertex_properties":[{"name":"v","type":"vector(float32,3)"}]}`, `{"types":[{"name":"T","requires":["p"]}]}`} {
@@ -1167,6 +1182,8 @@ func TestDF260Relation(t *testing.T) {
 	for where, ok := range map[string]func(v uint64) bool{
 		fmt.Sprintf("_id = %d", x):                     func(v uint64) bool { return v == x },
 		fmt.Sprintf("_id >= %d AND _id < %d", x, x+40): func(v uint64) bool { return v >= x && v < x+40 },
+		fmt.Sprintf("_id <= %d", x):                    func(v uint64) bool { return v <= x },
+		fmt.Sprintf("_id > %d", x):                     func(v uint64) bool { return v > x },
 		fmt.Sprintf("_id <= %d AND n > 0", x): func(v uint64) bool {
 			n := m.v[v].props["n"]
 			return v <= x && n != "" && n != "null" && n[0] != '-' && n != "0"
