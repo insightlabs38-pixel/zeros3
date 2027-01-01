@@ -23,3 +23,9 @@
 - **DF257** joins inner, left, semi, anti, null-aware anti (NOT IN), on places with a residual expression over both sides; nulls never match. Groups by places (null is one group) with count(*), count, sum (exact; decimals
   128 bits checked, floats rounded once), min, max, avg (float64 of the exact sum), each also DISTINCT; no groups: one row. Sort by places with desc and nulls first/last, with a limit. Spill.
 - **DF258** given relations (with pushed conjuncts), equalities between them and residual conditions: an order of joins and which side is built; the estimate of each step. Left, semi and anti joins stay where I put them unless proven.
+
+## Progress (resumable)
+- Done: section 16zz21 in zeros3.go (text, binder, rewrites, cut, `into`, HTTP lines, command), zeros3_df259_test.go (a reference interpreter in it, tests, fuzz), testdata/df259/golden.json
+  (126 queries, answers by DuckDB: code/golden.py, code/golden.sql). All 22 TPC-H queries bind; by the interpreter they equal DuckDB at scale 0.01.
+- `Store.sqlRun` calls `sqlRunner`, which only the tests set (the interpreter). Next: compile `sqlRel` onto DF256-DF258's operators once they are pushed; random queries against DuckDB; TPC-H lab; then integration.
+- Interface for peers: `sqlRel` (operators over numbered columns), `sqlExpr` (typed, every op named at its type), `sqlAgg`, `sqlKey`; `sqlSource.handle` is a `tqSource` or a `*sqlTable{view, snap, schema}`, open and pinned.
