@@ -1,0 +1,7 @@
+=== RUN   TestPlanLineageMemo5228
+    regression_test.go:77: actual full dense plan roots=64 held=0 ends=64 stock=38.201301047s optimized=321.549984ms stock_alloc=4042855496 optimized_alloc=47141984 exact=true
+    regression_test.go:106: deletion/publication invalidated exact reasons, final charged cache=332568
+--- PASS: TestPlanLineageMemo5228 (40.97s)
+=== RUN   TestPlanLineageMemoConcurrent5228
+--- PASS: TestPlanLineageMemoConcurrent5228 (0.01s)
+PASS
