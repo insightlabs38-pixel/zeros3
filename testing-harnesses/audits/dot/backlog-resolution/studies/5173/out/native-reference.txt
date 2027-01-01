@@ -1,0 +1,5 @@
+=== RUN   TestMultiStageVectorExplicitBase5173
+    reference_test.go:276: four independent 128-row stages, base=2 target=3 scratch generations=4 sequential generations=4 load=25.804216ms scratch_merge=23.368518ms target_publish=205.434µs sequential_load+publish=38.422748ms exact trees scratch/oracle=true scratch/sequential=true target/scratch=true; conflicts and stale conditions atomic, historical/reopen/deep exact
+--- PASS: TestMultiStageVectorExplicitBase5173 (0.24s)
+PASS
+ok  	command-line-arguments	0.274s
