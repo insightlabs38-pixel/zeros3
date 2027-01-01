@@ -113,6 +113,7 @@ def generation(blobs, raw, out):
     for k, b in recs:
         if k[:1] != b"\x10": continue
         (i,) = nums(k[1:], 1); del m[k]; ls, name, now = element(0, k, b); verts[i] = ls; vcount += 1; need(i < nextv, "a vertex ID")
+        for l in ls: need(m.pop(b"\x70" + num(l) + num(i), None) == b"", "a label's list")
         if name: need(m.pop(b"\x60" + name.encode(), None) == num(i), "a vertex key")
         put('{"vertex":{"id":%d%s%s%s}}' % (i, ',"key":' + text(name) if name else "", ',"labels":' + js([labels[l - 1]["name"] for l in ls]) if ls else "", props(0, now)))
     for k, b in recs:

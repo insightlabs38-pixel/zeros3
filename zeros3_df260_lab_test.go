@@ -12,6 +12,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"math/rand/v2"
 	"os"
@@ -754,3 +755,75 @@ func TestDF260Lab(t *testing.T) {
 		}
 	}
 }
+
+// The whole trace on the whole graph, GPH_JOIN steps to a generation, the store opened again now and then; then its text and its records go to files for oracle.py and zgr.py.
+func TestDF260Trace(t *testing.T) {
+	dir, to := os.Getenv("GPH_LAB"), os.Getenv("GPH_OUT")
+	if dir == "" || to == "" {
+		t.Skip("GPH_LAB and GPH_OUT are not set")
+	}
+	join, _ := strconv.Atoi(cmpNote(os.Getenv("GPH_JOIN"), "500"))
+	d := filepath.Join(t.TempDir(), "s")
+	s := must2(OpenStore(d))
+	name := cmpNote(os.Getenv("GPH_SET"), "ldbc")
+	open := func() (fileR, error) { return os.Open(filepath.Join(dir, name+".jsonl")) }
+	at := time.Now()
+	res, err := s.graphImportAs(t.Context(), newUUIDv7(), open, graphFile{})
+	mustOK(t, err)
+	id := res.Root.ID
+	t.Logf("import %.1f s: %d vertices, %d edges", time.Since(at).Seconds(), res.Vertices, res.Edges)
+	f := must2(os.Open(filepath.Join(dir, name+".updates")))
+	defer f.Close()
+	in := bufio.NewScanner(f)
+	in.Buffer(nil, 1<<26)
+	at = time.Now()
+	gens, ops := 0, 0
+	b := &GraphBatch{}
+	n := 0
+	commit := func() {
+		if len(b.Ops) == 0 {
+			return
+		}
+		res, err = s.GraphCommit(id, b)
+		mustOK(t, err)
+		ops, n, b = ops+len(b.Ops), 0, &GraphBatch{}
+		if gens++; gens%100 == 0 {
+			s.Close()
+			s = must2(OpenStore(d))
+		}
+	}
+	for in.Scan() {
+		var l []GraphOp
+		mustOK(t, json.Unmarshal(in.Bytes(), &l))
+		b.Ops = append(b.Ops, l...)
+		if n++; n == join {
+			commit()
+		}
+	}
+	commit()
+	t.Logf("%d generations, %d operations, %.1f s", gens, ops, time.Since(at).Seconds())
+	at = time.Now()
+	c := must2(s.GraphCheck(id, 0))
+	t.Logf("check %.1f s: %d vertices, %d edges, %d keys, %d large values", time.Since(at).Seconds(), c.Vertices, c.Edges, c.Keys, c.Large)
+	g := must2(s.GraphOpen(id, 0))
+	w := must2(os.Create(filepath.Join(to, name+".text")))
+	at = time.Now()
+	end := must2(g.Export(w))
+	t.Logf("export %.1f s: %+v", time.Since(at).Seconds(), *end)
+	mustOK(t, w.Close())
+	g.Close()
+	// The head alone, as a file of records; and the same graph by a load of its text.
+	must2(s.RecordsRetain(id, 1))
+	w = must2(os.Create(filepath.Join(to, name+".zrx")))
+	fork := must2(s.RecordsFork(id, 0, ""))
+	must2(s.RecordsExport(w, fork.ID, 0, 0))
+	mustOK(t, w.Close())
+	again, err := s.graphImportAs(t.Context(), newUUIDv7(), func() (fileR, error) { return os.Open(filepath.Join(to, name+".text")) }, graphFile{})
+	mustOK(t, err)
+	if again.Root.Contents() != fork.Contents() {
+		t.Fatal("the text made another graph")
+	}
+	s.Close()
+}
+
+type fileR = io.ReadCloser

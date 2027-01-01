@@ -508,6 +508,32 @@ func df260Read(t *testing.T, s *Store, id string, gen uint64, m *df260Graph, r *
 			}
 		}
 	}
+	for _, l := range df260Labels {
+		var want, have []string
+		for _, v := range ids {
+			if slices.Contains(m.v[v].labels, l) {
+				want = append(want, m.vertex(v))
+			}
+		}
+		n, _ := g.Label(l)
+		sel := must2(g.pick(gphVertices, nil, false))
+		for after := ""; ; { // some at a time
+			i := 0
+			mustOK(t, g.Vertices(GraphScan{Label: n, After: after}, func(v *GraphVertex) error {
+				have, after = append(have, string(sel.appendVertex(nil, v))), v.Place()
+				if i++; i == 5 {
+					return GraphStop()
+				}
+				return nil
+			}))
+			if i < 5 {
+				break
+			}
+		}
+		if !slices.Equal(want, have) {
+			t.Fatalf("generation %d: %d vertices with %s, want %d", gen, len(have), l, len(want))
+		}
+	}
 	for id := range m.e {
 		if r.IntN(len(m.e)) > 8 {
 			continue
@@ -935,7 +961,11 @@ func TestDF260Admission(t *testing.T) {
 		{"another large value", "", []RecordOp{put(typedLargeKey(3, v(0)), bytes.Repeat([]byte("c"), 3000))}},
 		{"a large value of nobody", "", []RecordOp{put(typedLargeKey(3, v(1)), []byte(big))}},
 		{"a large value of an edge gone", "", []RecordOp{del(typedLargeKey(3, one.key()))}},
-		{"a partition that is none", "", []RecordOp{put("\x70", nil)}},
+		{"a label that is not listed", "", []RecordOp{del(gphLabelKey(2, 1))}},
+		{"a label listed that is not there", "", []RecordOp{put(gphLabelKey(2, 3), nil)}},
+		{"a label of nobody", "", []RecordOp{put(gphLabelKey(1, 9), nil)}},
+		{"a label lost, still listed", "", []RecordOp{put(v(2), append([]byte{0}, row(v(2))[2:]...))}},
+		{"a partition that is none", "", []RecordOp{put("\x71", nil)}},
 		{"a vertex key with a zero", note(5, 4, 5, 4), []RecordOp{put(gphPartVertex+"\x22\x00\x04", empty)}},
 		{"a value in a way in", "", []RecordOp{put(one.in(), []byte("x"))}},
 		{"schema without types", "", []RecordOp{put(gphDefNames, []byte(`{"vertex_schema":1,"edge_schema":1,"labels":[],"types":[]}`))}},
@@ -1056,6 +1086,57 @@ func TestDF260Lifecycle(t *testing.T) {
 		t.Fatalf("verify: %d unreachable, %+v", v.UnreachableChunks, v.Issues)
 	}
 	_ = head
+}
+
+// A workspace forks a graph with its index; what one side alone did comes home whole, and what both did is a conflict that names the side to take.
+func TestDF260Workspace(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	id := must2(s.GraphCreate(df260Schema(t, df260SchemaText), "app")).ID
+	df260Do(t, s, id, `{"op":"insert","vertex":{"key":"a","properties":{"n":1}}}`, `{"op":"insert","vertex":{"key":"b","properties":{"n":2}}}`)
+	ix := must2(s.IndexCreate(IndexDef{Source: id, Format: "graph.vertices", Fields: []IndexField{{Path: "n"}}}, IndexRefreshOptions{})).Root.ID
+	app := must2(s.CaptureTake(CaptureRequest{Version: captureVersion, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "app", Members: []CaptureMember{{Name: "g", Kind: "records", ID: id}, {Name: "ix", Kind: "records", ID: ix}}}, nil))
+	work := df211Fork(t, s, app.Series)
+	w := df211Members(t, s, work.Series)["g"].ID
+	if w == id || must2(s.GraphCheck(w, 0)).Vertices != 2 {
+		t.Fatal("the fork")
+	}
+	wix := must2(s.IndexOpen(df211Members(t, s, work.Series)["ix"].ID, 0))
+	if wix.Def().Source != w || wix.Answers(must2(s.RecordsRootAt(w, 0))) == "" {
+		t.Fatal("the fork's index")
+	}
+	wix.Close()
+	df260Do(t, s, w, `{"op":"insert","edge":{"type":"any","from":"a","to":"b"}}`)
+	_, want := df260Text(t, s, w, 0)
+	must2(df211Apply(s, app.Series, work.Series))
+	if _, got := df260Text(t, s, id, 0); got != want {
+		t.Fatal("what the workspace did is not there")
+	}
+	if x := must2(s.IndexOpen(ix, 0)); x.Answers(must2(s.RecordsRootAt(id, 0))) == "" {
+		t.Fatal("the index stayed behind")
+	} else {
+		x.Close()
+	}
+	df260Do(t, s, w, `{"op":"insert","vertex":{"key":"c"}}`)
+	df260Do(t, s, id, `{"op":"insert","vertex":{"key":"d"}}`, `{"op":"insert","vertex":{"key":"e"}}`)
+	_, ours := df260Text(t, s, id, 0)
+	if r, err := df211Apply(s, app.Series, work.Series); err == nil || !strings.Contains(fmt.Sprint(err), "conflict") {
+		t.Fatalf("both sides changed it: %+v %v", r, err)
+	}
+	if _, got := df260Text(t, s, id, 0); got != ours {
+		t.Fatal("a conflict changed the graph")
+	}
+	must2(df211Apply(s, app.Series, work.Series, "g", "theirs"))
+	g := must2(s.GraphOpen(id, 0))
+	defer g.Close()
+	if v, _ := g.NextIDs(); v != 4 || g.Note() != "app" { // c has the ID 2, and 3 was that of e
+		t.Fatalf("next %d, note %q", v, g.Note())
+	}
+	if _, got := df260Text(t, s, w, 0); got == ours {
+		t.Fatal("nothing was taken")
+	} else if _, now := df260Text(t, s, id, 0); now != got {
+		t.Fatal("their graph was not taken")
+	}
+	df260Admit(t, s, id, must2(s.RecordsRootAt(id, 0)).Gen)
 }
 
 func df260Err[T any](_ T, err error) error { return err }
@@ -1586,6 +1667,10 @@ func TestDF260CLI(t *testing.T) {
 		t.Fatal(got)
 	}
 	run(true, "evolve", id, file("e", `{"labels":[{"name":"New"}]}`))
+	run(true, "batch", id, file("f", `{"op":"update","vertex":{"id":6,"labels":["New"]}}`))
+	if got := run(true, "vertices", id, "-label", "New"); got != `{"id":6,"labels":["New"]}`+"\n" {
+		t.Fatal(got)
+	}
 	run(true, "check", id)
 	out := filepath.Join(tmp, "out")
 	run(true, "export", id, "-out", out)

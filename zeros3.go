@@ -254347,7 +254347,9 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 		if m.Kind == "volume" {
 			r.Volume = m.ID
 		} else if m.Kind == "records" {
-			r.Records, r.From, r.Bring = m.ID, nil, x.bring
+			if r.Records = m.ID; x.bring != nil { // a graph is taken as it is
+				r.From, r.Bring = nil, x.bring
+			}
 		} else {
 			r.Tree, r.Merge = m.ID, x.mix
 		}
@@ -343098,13 +343100,14 @@ func (s *Store) mergeRecords(x *mergedMember, base, ours, theirs *captureSide, b
 	if idxDerived(ours.records(o).Note) {
 		return nil // it follows its source
 	}
-	if ours.records(o).graph() { // no merge of records keeps what a graph promises (section 16zz22)
-		if was := base.records(b).tree; theirs.records(j).tree != was && theirs.records(j).tree != ours.records(o).tree {
-			y := MergeConflict{Kind: "graph", Ours: "unchanged", Theirs: "changed"}
-			if ours.records(o).tree != was {
-				y.Ours = "changed"
-			}
-			x.conflict(y)
+	if ours.records(o).graph() { // no merge of records keeps what a graph promises (section 16zz22): one side's graph is taken whole
+		was, is, new := base.records(b).tree, ours.records(o).tree, theirs.records(j).tree
+		switch {
+		case new == was || new == is || take == "ours" && is != was:
+		case is == was || take == "theirs":
+			x.Status, x.from = "taken", &theirs.members[j]
+		default:
+			x.conflict(MergeConflict{Kind: "graph", Ours: "changed", Theirs: "changed"})
 		}
 		return nil
 	}
@@ -383550,6 +383553,7 @@ func sqlRemote(ctx context.Context, cfg syncClientConfig, req *SQLRequest, head 
 //	40 n(to) n(type) n(from) n(edge)                    nothing: that the edge comes in
 //	50 n(edge)                                          n(from) n(type) n(to): where the edge is
 //	60 key     61 key                                   n(vertex), n(edge)
+//	70 n(label) n(vertex)                               nothing: that the vertex has the label
 //
 //	vertex: uvarint count of labels | their numbers, ascending, uvarints | key | row         edge: key | row
 //	key: uvarint 0, or 1 + its bytes, and these        row: as of a typed collection, by the schema of its side, whose only key field is _id
@@ -383562,7 +383566,7 @@ func sqlRemote(ctx context.Context, cfg syncClientConfig, req *SQLRequest, head 
 // Batch. Operations take effect in order, each on what those before it left, and see no state in which a promise is broken. All of them become one generation or, if one fails, none.
 // A load is many inserts in any order, checked as a whole: rows go through a sort with a budget of memory, and the same graph has the same contents by either way.
 //
-// Trust. A writer stores only what it checked. A root from elsewhere (imports, archives) is checked before it gets a name, whole or against its parent: rows, both directions, places, keys, ends, rules (graphAdmit).
+// Trust. A writer stores only what it checked. A root from elsewhere (imports, archives) is checked before it gets a name, whole or against its parent: rows, both directions, places, keys, labels, ends, rules (graphAdmit).
 //
 // Derived from a graph, and not here: adjacency in another form (DF261), traversals (DF262). GraphReader.Edges, Adjacent and Store.GraphDiff are what they read; RelationOpen has vertices and edges as relations, and indexes of section
 // 16zz7 can be made of properties and go on with the graph in one decision.
@@ -383583,6 +383587,7 @@ const (
 	gphPartIn     = "\x40"
 	gphPartPlace  = "\x50"
 	gphPartName   = "\x60" // of vertices; "\x61" of edges
+	gphPartLabel  = "\x70"
 	gphPartPair   = "\x7f" // of a load: pairs of ends to compare, never stored
 
 	gphMaxKey    = 1 << 10
@@ -383725,6 +383730,10 @@ func gphPlaceKey(id uint64) string  { return string(gphAppendID([]byte(gphPartPl
 
 func gphNameKey(side int, key string) string {
 	return string(gphPartName[0]+byte(side)) + key
+}
+
+func gphLabelKey(label uint32, vertex uint64) string {
+	return string(gphAppendID(gphAppendID([]byte(gphPartLabel), uint64(label)), vertex))
 }
 
 // gphLink is where an edge is: as its key says, or the key of the other direction.
@@ -384312,6 +384321,12 @@ func (g *GraphReader) TypeName(t uint32) string { return g.def.Types[t-1].Name }
 // Undirected says whether edges of type t have no direction.
 func (g *GraphReader) Undirected(t uint32) bool { return g.def.Types[t-1].Undirected }
 
+// Label is the number of a label.
+func (g *GraphReader) Label(name string) (uint32, bool) { return g.def.labelOf(name) }
+
+// Type is the number of a type.
+func (g *GraphReader) Type(name string) (uint32, bool) { x, ok := g.def.typ[name]; return x, ok }
+
 // LabelNames are the names of a vertex's labels.
 func (g *GraphReader) LabelNames(labels []uint32) []string { return g.def.labels(labels) }
 
@@ -384504,6 +384519,7 @@ type GraphScan struct {
 	Sizes  bool     // large values by size and digest (State is TypedUnread)
 	Bare   bool     // edges: only ID, type and ends; nothing of the edge's row is decoded
 	After  string   // a Place: go on after it
+	Label  uint32   // vertices: only those that have it (GraphReader.Label); the others are not read
 }
 
 // GraphPlace names an element's place in a scan, for GraphScan.After. It is good for other generations too: what comes after it is what comes after it there.
@@ -384544,11 +384560,31 @@ func (g *GraphReader) Vertices(q GraphScan, fn func(*GraphVertex) error) error {
 		return err
 	}
 	var v GraphVertex
-	return gphStopped(g.each(from, "\x11", func(k string, raw []byte) error {
+	give := func(k string, raw []byte) error {
 		if err := c.vertex(k, raw, &v); err != nil {
 			return err
 		}
 		return fn(&v)
+	}
+	if q.Label == 0 {
+		return gphStopped(g.each(from, "\x11", give))
+	}
+	if int(q.Label) > len(g.def.Labels) {
+		return gphErr("no label %d", q.Label)
+	}
+	part := string(gphAppendID([]byte(gphPartLabel), uint64(q.Label)))
+	end, _ := recPrefixEnd(part)
+	at := recSeek{v: &g.rd.view}
+	return gphStopped(g.each(part+from[1:], end, func(k string, _ []byte) error {
+		k = gphPartVertex + k[len(part):]
+		raw, ok, err := at.at(k)
+		if err == nil && !ok {
+			err = gphBad("a label is of vertex %x, which is not there", k)
+		}
+		if err != nil {
+			return err
+		}
+		return give(k, raw)
 	}))
 }
 
@@ -384933,6 +384969,7 @@ type gphEl struct {
 	row       []byte       // the head's
 	raw       []byte       // and all of the value that it is in
 	old       gphLink      // where an edge was
+	had       []uint32     // labels in the head
 }
 
 func (e *gphEl) at() string {
@@ -385011,6 +385048,7 @@ func (x *gphStage) el(side int, id uint64) (*gphEl, error) {
 			if e.labels, e.key, e.row, err = gphTakeHead(side, b, nil); err != nil {
 				return nil, err
 			}
+			e.had = e.labels
 		}
 	}
 	x.els[side][id] = e
@@ -385637,6 +385675,16 @@ func (x *gphStage) records() (ops []RecordOp, size int64, err error) {
 					}
 				}
 			}
+			for _, l := range e.had {
+				if !e.live || !slices.Contains(e.labels, l) {
+					drop(gphLabelKey(l, e.id))
+				}
+			}
+			for _, l := range e.labels {
+				if e.live && !slices.Contains(e.had, l) {
+					put(gphLabelKey(l, e.id), nil)
+				}
+			}
 			if e.live {
 				put(key, val)
 				if side == gphEdges && (!e.was || moved) {
@@ -386015,6 +386063,9 @@ func (x *gphLoad) add(it *GraphItem) error {
 		}
 	}
 	x.row(key, val)
+	for _, n := range labels {
+		x.row(gphLabelKey(n, l.id), nil)
+	}
 	if e.Key != "" {
 		x.row(gphNameKey(side, e.Key), gphAppendID(nil, l.id))
 	}
@@ -386176,7 +386227,7 @@ func (x *gphSorted) add(key string, val []byte) error {
 		return twice()
 	}
 	x.last = key
-	if x.g.rd.root.tree.n > 0 && part != gphPartEdge && part != gphPartIn && part != gphPartLarge { // those are where their vertex or place is
+	if x.g.rd.root.tree.n > 0 && part != gphPartEdge && part != gphPartIn && part != gphPartLarge && part != gphPartLabel { // those are where their vertex or place is
 		raw, err := x.head.row(key)
 		if err != nil || raw != nil {
 			return cmp.Or(err, twice())
@@ -386317,6 +386368,7 @@ type GraphChecked struct {
 	Vertices   uint64       `json:"vertices"`
 	Edges      uint64       `json:"edges"`
 	Keys       uint64       `json:"keys"`
+	Labels     uint64       `json:"labels"` // of all vertices
 	Large      int64        `json:"large_values"`
 	LargeBytes int64        `json:"large_bytes"`
 }
@@ -386457,6 +386509,12 @@ func (x *gphCheck) vertex(k string, raw []byte) (labels []uint32, err error) {
 		return nil, err
 	}
 	labels, key, err := x.element(gphVertices, k, 0, b)
+	for _, l := range labels {
+		if b, ok, e := x.get(gphLabelKey(l, id)); err == nil && (e != nil || !ok || len(b) > 0) {
+			err = cmp.Or(e, gphBad("vertex %d is not among those with its label", id))
+		}
+		x.st.Labels++
+	}
 	if err == nil {
 		err = x.key(gphVertices, key, id)
 	}
@@ -386570,7 +386628,7 @@ func (x *gphCheck) whole() error {
 		case gphPartEdge:
 			_, err := x.edge(k, raw)
 			return err
-		case gphPartLarge, gphPartIn, gphPartPlace, gphPartName, "\x61": // as many as elements name are all that they name
+		case gphPartLarge, gphPartIn, gphPartPlace, gphPartName, "\x61", gphPartLabel: // as many as elements name are all that they name
 			return nil
 		}
 		return gphBad("record %x is no part of a graph", k)
@@ -386579,8 +386637,8 @@ func (x *gphCheck) whole() error {
 		return err
 	}
 	st := &x.g.st
-	if v, e := n[gphPartVertex[0]], n[gphPartEdge[0]]; v != st.n[0] || e != st.n[1] || n[gphPartIn[0]] != e || n[gphPartPlace[0]] != e || n[gphPartName[0]]+n[0x61] != x.st.Keys || int64(n[gphPartLarge[0]]) != x.st.Large {
-		return gphBad("%d vertices, %d edges, %d and %d ways to them, %d keys, %d large values: its root or its elements say otherwise", v, e, n[gphPartIn[0]], n[gphPartPlace[0]], n[gphPartName[0]]+n[0x61], n[gphPartLarge[0]])
+	if v, e := n[gphPartVertex[0]], n[gphPartEdge[0]]; v != st.n[0] || e != st.n[1] || n[gphPartIn[0]] != e || n[gphPartPlace[0]] != e || n[gphPartName[0]]+n[0x61] != x.st.Keys || n[gphPartLabel[0]] != x.st.Labels || int64(n[gphPartLarge[0]]) != x.st.Large {
+		return gphBad("%d vertices, %d edges, %d and %d ways to them, %d keys, %d labels, %d large values: its root or its elements say otherwise", v, e, n[gphPartIn[0]], n[gphPartPlace[0]], n[gphPartName[0]]+n[0x61], n[gphPartLabel[0]], n[gphPartLarge[0]])
 	}
 	return nil
 }
@@ -386716,6 +386774,14 @@ func (x *gphCheck) against(base *RecordsRoot) error {
 				return err
 			}
 			id, _, _ := gphTakeID(k[1:])
+			for _, l := range old {
+				if slices.Contains(labels, l) {
+					continue
+				}
+				if _, ok, err := x.get(gphLabelKey(l, id)); err != nil || ok {
+					return cmp.Or(err, gphBad("vertex %d lost a label and is still among those that have it", id))
+				}
+			}
 			if b == nil || x.g.def.ends && !slices.Equal(old, labels) {
 				x.last.ok = false
 				if err := x.g.links(id, GraphBoth, nil, "", func(l gphLink, _ string, _ []byte) error {
@@ -386746,6 +386812,13 @@ func (x *gphCheck) against(base *RecordsRoot) error {
 			}
 			if _, ok, err := x.get(l.key()); err != nil || !ok {
 				return cmp.Or(err, gphBad("record %x leads to an edge that is not there", k))
+			}
+		case gphPartLabel:
+			if b == nil {
+				continue
+			}
+			if has, err := x.labelled(k); err != nil || !has || len(is) > 0 {
+				return cmp.Or(err, gphBad("record %x is not a label of a vertex that has it", k))
 			}
 		case gphPartName, "\x61":
 			side = int(part[0] - gphPartName[0])
@@ -386817,7 +386890,7 @@ func (x *gphCheck) against(base *RecordsRoot) error {
 	// A way to an element that went while the element stayed.
 	d = s.idxDiffFrom(base.tree, x.g.rd.root.tree, gphPartIn)
 	for {
-		k, a, _, ok := d.next()
+		k, a, b, ok := d.next()
 		if !ok {
 			break
 		}
@@ -386838,6 +386911,14 @@ func (x *gphCheck) against(base *RecordsRoot) error {
 		case gphPartPlace:
 			l, _, fine = gphEnds(string(was))
 			l.id, _, _ = gphTakeID(k[1:])
+		case gphPartLabel:
+			if b != nil {
+				continue
+			}
+			if has, err := x.labelled(k); err != nil || has {
+				return cmp.Or(err, gphBad("record %x is gone, and its vertex has the label", k))
+			}
+			continue
 		default:
 			side = int(k[0] - gphPartName[0])
 			if id, _, fine = gphTakeID(string(was)); fine && side == gphEdges {
@@ -386872,6 +386953,21 @@ func (x *gphCheck) against(base *RecordsRoot) error {
 		return gphBad("%d vertices and %d edges, its root says %d and %d", n[0], n[1], x.g.st.n[0], x.g.st.n[1])
 	}
 	return nil
+}
+
+// labelled says whether the vertex that a record of a label names has it.
+func (x *gphCheck) labelled(k string) (bool, error) {
+	l, rest, ok := gphTakeID(k[1:])
+	id, rest, ok2 := gphTakeID(rest)
+	if !ok || !ok2 || rest != "" {
+		return false, gphBad("record %x", k)
+	}
+	b, ok, err := x.get(gphVertexKey(id))
+	if err != nil || !ok {
+		return false, err
+	}
+	labels, _, _, err := gphTakeHead(gphVertices, b, nil)
+	return err == nil && slices.Contains(labels, uint32(l)), err
 }
 
 // movedWith reports that edge id is at another place now, with this key.
@@ -387848,6 +387944,7 @@ type graphQuery struct {
 	Vertices []GraphRef `json:"vertices,omitempty"` // get
 	Edges    []GraphRef `json:"edges,omitempty"`
 	Of       string     `json:"of,omitempty"`     // scan: vertices or edges
+	Label    string     `json:"label,omitempty"`  // scan: only vertices that have it
 	Vertex   GraphRef   `json:"vertex,omitzero"`  // adjacent
 	Dir      string     `json:"dir,omitempty"`    // out (the default), in, both
 	Types    []string   `json:"types,omitempty"`  // adjacent: names; none: all
@@ -387987,6 +388084,12 @@ func (s *Store) graphOp(ctx context.Context, op, rawQuery string, body []byte) (
 		}
 		defer b.Close()
 		return graphDiffReply(ctx, g, b, scan)
+	}
+	if q.Label != "" {
+		var ok bool
+		if scan.Label, ok = g.def.labelOf(q.Label); !ok || q.Of != "vertices" {
+			return nil, gphErr("no label %q, or not a scan of vertices", q.Label)
+		}
 	}
 	plain := q
 	plain.After, plain.Limit = "", 0
@@ -388298,7 +388401,7 @@ const graphUsage = `usage: zeros3 graph COMMAND [-store DIR | -endpoint URL] ...
   load ID FILE [-format lines|pairs|graphml] [-type T] [-props A,B] [-memory BYTES] [-expect N] [-note TEXT]
                                     many elements as one generation: lines of {"vertex":{..}} and {"edge":{..}} in any order, or pairs of vertex IDs (SNAP)
   vertex ID REF | edge ID REF       one element; REF is an ID, or a key in quotes of JSON or with -key
-  vertices ID | edges ID [-limit N] [-after TOKEN]   elements as JSON lines
+  vertices ID [-label L] | edges ID [-limit N] [-after TOKEN]   elements as JSON lines
   adjacent ID REF [-dir out|in|both] [-types T,U] [-count] [-limit N]   edges of a vertex
   diff ID -gen N [-to N] [-to-id ID2]   what changed, as JSON lines
   check ID [-gen N]                 read all of it and prove that it is a graph
@@ -388340,7 +388443,7 @@ func runGraph(args []string) {
 	props, fields, types := f.String("props", "", "load, pairs: properties of edges, in the order of the columns"), f.String("fields", "", "only these properties"), f.String("types", "", "adjacent: only edges of these types")
 	isKey, sizes, count := f.Bool("key", false, "REF is a key"), f.Bool("sizes", false, "large values by size and digest"), f.Bool("count", false, "adjacent: only how many")
 	dirn, limit, after := f.String("dir", "out", "adjacent: out, in or both"), f.Int("limit", 0, "at most so many elements (0: all)"), f.String("after", "", "go on with what was given as next")
-	out := f.String("out", "", "export: to this file")
+	out, label := f.String("out", "", "export: to this file"), f.String("label", "", "vertices: only those that have it")
 	arg := recordsArgs(f, args[1:])
 	if len(arg) != n {
 		usage()
@@ -388430,7 +388533,7 @@ func runGraph(args []string) {
 	case "edge":
 		op, ask.Edges = "GET graph/get", []GraphRef{ref(arg[1])}
 	case "vertices", "edges":
-		op, ask.Of = "GET graph/scan", cmd
+		op, ask.Of, ask.Label = "GET graph/scan", cmd, *label
 	case "adjacent":
 		ask.Vertex, ask.Dir, ask.Types, ask.Count = ref(arg[1]), *dirn, list(*types), *count
 	case "diff":

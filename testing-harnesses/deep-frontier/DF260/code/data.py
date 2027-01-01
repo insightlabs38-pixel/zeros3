@@ -69,7 +69,7 @@ def ldbc():
             for s, ty, pn in ((r[12], "studyAt", "classYear"), (r[13], "workAt", "workFrom")): ops += [E(ty, k, "Organisation:" + x.split(",")[0], **{pn: int(x.split(",")[1])}) for x in s.split(";") if x]
         elif t in (2, 3): ops = [E("likes", "Person:" + r[0], ("Post:" if t == 2 else "Comment:") + r[1], creationDate=ts(r[2]))]
         elif t == 4: k = "Forum:" + r[0]; ops = [V(k, "Forum", {"id": int(r[0]), "title": r[1], "creationDate": ts(r[2])}), E("hasModerator", k, "Person:" + r[3])] + [E("hasTag", k, "Tag:" + x) for x in r[4].split(";") if x]
-        elif t == 5: ops = [E("hasMember", "Forum:" + r[1], "Person:" + r[0], creationDate=ts(r[2]))]
+        elif t == 5: ops = [E("hasMember", "Forum:" + r[0], "Person:" + r[1], creationDate=ts(r[2]))]
         elif t == 6:
             k = "Post:" + r[0]; p = {"id": int(r[0]), "creationDate": ts(r[2]), "locationIP": r[3], "browserUsed": r[4], "length": int(r[7])}
             for n, x in (("imageFile", r[1]), ("language", r[5]), ("content", r[6])):
