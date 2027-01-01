@@ -1,0 +1,7 @@
+=== RUN   TestNativeGoInventory5180
+    reference_test.go:93: name=go1270 files=12017 source_bytes=132173638 chunks=7932 receipt=317485 root=01a2d155-7663-72b0-b390-365291eb28aa generation=48 commitment=2e221a039bcbe81ffa9ab866a173b7eae3a3c37b251722e50f8e8689a3aa9c40 receipt_sha=7b445328f58dc9fd4b40e4c6f01b32ad3ba44fd0a941942b30adba7bc3fbc776
+    reference_test.go:93: name=go1275 files=12042 source_bytes=132585162 chunks=7954 receipt=318365 root=01a2d155-98fc-7651-ba1a-b62a719e96c7 generation=49 commitment=5f03b92a5f997ce647bb8c63dd1dcbf07b2b95d3ba5942a47184c0f65f1b3780 receipt_sha=5d913afd21d30b4fd92da381d66b2ebb0b1430605443a56c14298a6de0c98c35
+    reference_test.go:162: native_full=131742320 filtered=13402703 known_chunks=7626 known_bytes=118057455 actual_receipt_bytes=317485 net=118022132 exact_files=12042
+--- PASS: TestNativeGoInventory5180 (16.15s)
+PASS
+ok  	command-line-arguments	16.176s

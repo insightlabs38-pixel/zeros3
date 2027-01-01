@@ -1,0 +1,10 @@
+=== RUN   TestRetiredRecordGraphUsage5172
+    reference_test.go:162: graph_pass=initial graph_mark=rebuild: no graph graph_usage=true full=1 delta=0 wall_ms=1.959 alloc=599544
+    reference_test.go:162: graph_pass=retirement-0 graph_mark=delta graph_usage=true full=0 delta=1 wall_ms=0.635 alloc=192024
+    reference_test.go:329: stage=0 removed=2 candidate_meta_nodes=8 candidate_raw_bytes=10142 removed_unique_refs=70 newly_dead_refs=3 packs=1 newly_dead_stored_bytes=4889 full_pre_ms=2.835 pre_alloc=571632 hint_ms=1.031 hint_alloc=76088 hint_eval_ms=0.219 post_ms=1.721 exact=true
+    reference_test.go:162: graph_pass=capture-release graph_mark=delta graph_usage=true full=0 delta=1 wall_ms=0.351 alloc=75792
+    reference_test.go:162: graph_pass=retirement-1 graph_mark=delta graph_usage=true full=0 delta=1 wall_ms=0.357 alloc=129664
+    reference_test.go:329: stage=1 removed=1 candidate_meta_nodes=4 candidate_raw_bytes=5079 removed_unique_refs=70 newly_dead_refs=65 packs=1 newly_dead_stored_bytes=1373705 full_pre_ms=1.971 pre_alloc=536368 hint_ms=0.175 hint_alloc=37192 hint_eval_ms=0.010 post_ms=2.595 exact=true
+--- PASS: TestRetiredRecordGraphUsage5172 (0.23s)
+PASS
+ok  	command-line-arguments	0.246s
