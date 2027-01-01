@@ -22,4 +22,4 @@ PY
 cp owner255/zeros3.go studies/5371/reference_test.go studies/5371/fvec_helper_test.go "$build/"
 set +e
 (cd "$build";GOGC=90 go test -v -run '^TestNativeOrdinalGraphRank5371$' -timeout=15m zeros3.go reference_test.go fvec_helper_test.go) >"$out/native-stage.txt" 2>&1
-rc=$?;set -e;echo "$rc" >"$out/native-reference.exit";exit "$rc"
+rc=$?;set -e;if [[ "$rc" == 0 ]];then sha256sum "$out/ordinal-pages.json.gz" >"$out/ordinal-pages.sha256";fi;echo "$rc" >"$out/native-reference.exit";exit "$rc"

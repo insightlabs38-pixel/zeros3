@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
@@ -145,7 +147,15 @@ func rankPageRead5371(b []byte, n, count, most int) (*annLinks, error) {
 	}
 	return l, nil
 }
+
+type nativePage5371 struct {
+	Cohort, First, Count, Vertices, Most int
+	Root, SHA256                         string
+	Raw                                  []byte
+}
+
 func TestNativeOrdinalGraphRank5371(t *testing.T) {
+	var pages []nativePage5371
 	ctx := context.Background()
 	src := os.Getenv("ZS_SIFT5315")
 	raw, d := readFvec5315(t, filepath.Join(src, "siftsmall_base.fvecs"))
@@ -230,6 +240,7 @@ func TestNativeOrdinalGraphRank5371(t *testing.T) {
 			if e != nil || !bytes.Equal(old.encode(uint32(first)), raw) {
 				t.Fatal("original page identity", e)
 			}
+			pages = append(pages, nativePage5371{cohort, first, count, st.Linked, a.g.most(), fmt.Sprintf("%x", a.Root().Commitment()), fmt.Sprintf("%x", sha256.Sum256(raw)), bytes.Clone(raw)})
 			for _, k := range old.kind {
 				counts[k]++
 			}
@@ -268,4 +279,21 @@ func TestNativeOrdinalGraphRank5371(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
+	f, e := os.Create(filepath.Join(os.Getenv("ZS_OUT5371"), "ordinal-pages.json.gz"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	z := gzip.NewWriter(f)
+	e = json.NewEncoder(z).Encode(pages)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = z.Close(); e != nil {
+		t.Fatal(e)
+	}
+	if e = f.Close(); e != nil {
+		t.Fatal(e)
+	}
+	t.Logf("preserved %d verified original ordinal pages", len(pages))
+
 }

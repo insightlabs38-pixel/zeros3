@@ -1,0 +1,20 @@
+bert-tiny 46 101 exact
+minilm 103 773 exact
+sift 1 40 exact
+mnist 1 40 exact
+bert-tiny local 1 67 2889305 2733414 2733410 {'bitplane': 66, 'raw': 1}
+bert-tiny local 4 67 2889305 2733410 2733410 {'bitplane': 64, 'shuffle': 2, 'raw': 1}
+bert-tiny cross-bert 1 67 2889305 2733414 2733410 {'bitplane': 66, 'raw': 1}
+bert-tiny cross-bert 4 67 2889305 2733410 2733410 {'bitplane': 64, 'shuffle': 2, 'raw': 1}
+minilm local 1 574 31727543 29913140 29913140 {'bitplane': 574}
+minilm local 4 574 31727543 29913140 29913140 {'bitplane': 574}
+minilm cross-bert 1 574 31727543 29913140 29913140 {'bitplane': 574}
+minilm cross-bert 4 574 31727543 29913140 29913140 {'bitplane': 574}
+sift local 1 25 481401 412345 412345 {'shuffle': 25}
+sift local 4 25 481401 412345 412345 {'shuffle': 25}
+sift cross-bert 1 25 481401 453936 412345 {'bitplane': 25}
+sift cross-bert 4 25 481401 412345 412345 {'shuffle': 25}
+mnist local 1 30 162858 149879 149701 {'field': 30}
+mnist local 4 30 162858 149701 149701 {'field': 21, 'shuffle': 9}
+mnist cross-bert 1 30 162858 162858 149701 {'identity': 30}
+mnist cross-bert 4 30 162858 149701 149701 {'field': 21, 'shuffle': 9}
