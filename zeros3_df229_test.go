@@ -482,12 +482,14 @@ func TestDF229Interrupted(t *testing.T) {
 	}
 	var mu sync.Mutex
 	n := 0
-	cut := func(r *http.Request) bool { // the holder answers the member's chunk requests a few times, then fails
+	// The holder answers one request for chunks, of whichever member, then fails. Each of the two members needs two: with two answered, one that had
+	// both before the other asked was whole, and rightly verified.
+	cut := func(r *http.Request) bool {
 		mu.Lock()
 		defer mu.Unlock()
 		if strings.HasPrefix(r.URL.Path, zeros3BulkPathPrefix) || strings.HasPrefix(r.URL.Path, zeros3SyncChunksPrefix) {
 			n++
-			return n > 2
+			return n > 1
 		}
 		return false
 	}
