@@ -1,0 +1,52 @@
+=== RUN   TestRecordsSketchActualNativeReceipts5187
+    regression_test.go:77: actual native receipt=317485 complete sketch=50581 exact=true cells=1024 diff=634
+    regression_test.go:77: actual native receipt=318365 complete sketch=50580 exact=true cells=1024 diff=634
+--- PASS: TestRecordsSketchActualNativeReceipts5187 (3.37s)
+=== RUN   TestRecordsSketchCLIHelper5187
+--- PASS: TestRecordsSketchCLIHelper5187 (0.00s)
+=== RUN   TestRecordsSketchCLI5187
+    regression_test.go:191: actual offline sketch CLI -> exact receipt -> native verified export/import, insufficient and online refusal
+--- PASS: TestRecordsSketchCLI5187 (1.33s)
+=== RUN   TestRecordsSketchScopedSession5193
+=== RUN   TestRecordsSketchScopedSession5193/direction0-seed0
+=== PAUSE TestRecordsSketchScopedSession5193/direction0-seed0
+=== RUN   TestRecordsSketchScopedSession5193/direction0-seed1
+=== PAUSE TestRecordsSketchScopedSession5193/direction0-seed1
+=== RUN   TestRecordsSketchScopedSession5193/direction0-seed2
+=== PAUSE TestRecordsSketchScopedSession5193/direction0-seed2
+=== RUN   TestRecordsSketchScopedSession5193/direction0-seed3
+=== PAUSE TestRecordsSketchScopedSession5193/direction0-seed3
+=== RUN   TestRecordsSketchScopedSession5193/direction0-seed4
+=== PAUSE TestRecordsSketchScopedSession5193/direction0-seed4
+=== RUN   TestRecordsSketchScopedSession5193/direction1-seed0
+=== PAUSE TestRecordsSketchScopedSession5193/direction1-seed0
+=== RUN   TestRecordsSketchScopedSession5193/direction1-seed1
+=== PAUSE TestRecordsSketchScopedSession5193/direction1-seed1
+=== RUN   TestRecordsSketchScopedSession5193/direction1-seed2
+=== PAUSE TestRecordsSketchScopedSession5193/direction1-seed2
+=== RUN   TestRecordsSketchScopedSession5193/direction1-seed3
+=== PAUSE TestRecordsSketchScopedSession5193/direction1-seed3
+=== RUN   TestRecordsSketchScopedSession5193/direction1-seed4
+=== PAUSE TestRecordsSketchScopedSession5193/direction1-seed4
+=== CONT  TestRecordsSketchScopedSession5193/direction0-seed0
+=== CONT  TestRecordsSketchScopedSession5193/direction1-seed0
+=== CONT  TestRecordsSketchScopedSession5193/direction0-seed4
+=== CONT  TestRecordsSketchScopedSession5193/direction0-seed3
+=== CONT  TestRecordsSketchScopedSession5193/direction0-seed2
+=== CONT  TestRecordsSketchScopedSession5193/direction0-seed1
+=== CONT  TestRecordsSketchScopedSession5193/direction1-seed4
+=== CONT  TestRecordsSketchScopedSession5193/direction1-seed3
+=== CONT  TestRecordsSketchScopedSession5193/direction1-seed2
+=== CONT  TestRecordsSketchScopedSession5193/direction1-seed1
+--- PASS: TestRecordsSketchScopedSession5193 (0.02s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction1-seed0 (0.32s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction0-seed0 (0.33s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction0-seed4 (0.29s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction0-seed3 (0.29s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction0-seed2 (0.30s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction0-seed1 (0.30s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction1-seed4 (0.30s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction1-seed3 (0.30s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction1-seed2 (0.36s)
+    --- PASS: TestRecordsSketchScopedSession5193/direction1-seed1 (0.35s)
+PASS

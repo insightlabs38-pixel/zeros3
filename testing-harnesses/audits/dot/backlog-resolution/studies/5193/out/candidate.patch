@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b82a6c3f41bcba52cf18149c16e7ad8f05607b39d6033d4a644121bb41c97895"
++const rgProducerSource = "c877dfd9fad635880c587977a8a4cb78bc6670806598f54de1594815973fbc36"
+ 
+ // END rgProducerSource
+ 
+@@ -365614,14 +365614,36 @@
+ 	heap.Init(&e.h)
+ 	return e
+ }
++
++// Every mapping advances strictly or retires at cap, so replacing the
++// minimum requires at most one downward sift. Equal-event order is immaterial
++// to the coded symbol: addition and XOR commute.
+ func (e *rskEncoder) next() (c rskCell) {
+ 	for len(e.h) > 0 && e.h[0].next == e.i {
+-		x := heap.Pop(&e.h).(rskItem)
++		x := e.h[0]
+ 		c.add(1, x.x, x.h)
+ 		x.next = rskJump(e.k, x.x, x.next, x.seq, e.cap)
+ 		x.seq++
+ 		if x.next < e.cap {
+-			heap.Push(&e.h, x)
++			e.h[0] = x
++		} else {
++			n := len(e.h) - 1
++			e.h[0] = e.h[n]
++			e.h = e.h[:n]
++		}
++		for at := 0; at < len(e.h); {
++			child := 2*at + 1
++			if child >= len(e.h) {
++				break
++			}
++			if child+1 < len(e.h) && e.h[child+1].next < e.h[child].next {
++				child++
++			}
++			if e.h[at].next <= e.h[child].next {
++				break
++			}
++			e.h[at], e.h[child] = e.h[child], e.h[at]
++			at = child
+ 		}
+ 	}
+ 	e.i++
