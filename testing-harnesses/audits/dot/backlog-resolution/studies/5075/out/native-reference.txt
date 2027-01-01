@@ -1,0 +1,9 @@
+=== RUN   TestRecordImportSpool5075
+    reference_test.go:68: genuine sources=1501 bytes=50390059 generations=13 wire=50457993
+    reference_test.go:111: mode=stock logical_payload_retained=0 spool_bytes=0 descriptors=0 heap_before=1100336 heap_proof_boundary=0 total_alloc=61184512 wall_including_gc_ms=214.489 exact=true
+    reference_test.go:111: mode=reference-memory logical_payload_retained=50387883 spool_bytes=0 descriptors=1803 heap_before=1111416 heap_proof_boundary=54215224 total_alloc=61184992 wall_including_gc_ms=213.008 exact=true
+    reference_test.go:111: mode=reference-spool-8MiB logical_payload_retained=0 spool_bytes=50387883 descriptors=1803 heap_before=4269344 heap_proof_boundary=1350136 total_alloc=113427328 wall_including_gc_ms=1663.995 exact=true
+    reference_test.go:111: mode=reference-spool-32MiB logical_payload_retained=0 spool_bytes=50387883 descriptors=1803 heap_before=1119888 heap_proof_boundary=1409544 total_alloc=113041400 wall_including_gc_ms=571.902 exact=true
+--- PASS: TestRecordImportSpool5075 (4.04s)
+PASS
+ok  	command-line-arguments	4.055s

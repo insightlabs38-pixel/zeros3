@@ -1,0 +1,444 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159709,7 +159709,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b61c7a897eb235ad102c04c4772ed30ecbe07e9464c91fd6063d48fe35787b87"
++const rgProducerSource = "89b4c9a58eff43a8e34f9da3438b99a9b7236c4c2eb182e9740be98839125840"
+ 
+ // END rgProducerSource
+ 
+@@ -301494,7 +301494,7 @@
+ )
+ 
+ // deriveOps are the operators and their versions. A change of the bytes, names or attributes an operator makes needs a new version.
+-var deriveOps = map[string]int{"copy": 1, "unpack": 1, "parquet-project": 1}
++var deriveOps = map[string]int{"copy": 1, "unpack": 1, "parquet-project": 1, "jsonl-project": 1}
+ 
+ var (
+ 	errDerive         = fmt.Errorf("%w: derive", errVolumeArgument)
+@@ -301519,13 +301519,14 @@
+ // DeriveStep applies one operator to the files of one input that its patterns select. A pattern (path.Match) with a slash is
+ // matched with the path below the input, one without with the file's name. No include selects all.
+ type DeriveStep struct {
+-	Input      string            `json:"input"`
+-	Op         string            `json:"op"` // copy or unpack
+-	Include    []string          `json:"include,omitempty"`
+-	Exclude    []string          `json:"exclude,omitempty"`
+-	To         string            `json:"to,omitempty"`    // a directory of the output
+-	Strip      int               `json:"strip,omitempty"` // unpack: leading components of members' paths that are dropped, as tar --strip-components
+-	Projection *DeriveProjection `json:"projection,omitempty"`
++	Input          string                `json:"input"`
++	Op             string                `json:"op"` // copy or unpack
++	Include        []string              `json:"include,omitempty"`
++	Exclude        []string              `json:"exclude,omitempty"`
++	To             string                `json:"to,omitempty"`    // a directory of the output
++	Strip          int                   `json:"strip,omitempty"` // unpack: leading components of members' paths that are dropped, as tar --strip-components
++	Projection     *DeriveProjection     `json:"projection,omitempty"`
++	JSONProjection *DeriveJSONProjection `json:"json_projection,omitempty"`
+ }
+ 
+ // DeriveRecipe is what a derivation makes, as data.
+@@ -301730,7 +301731,7 @@
+ 	for i := range c.Steps {
+ 		st := &c.Steps[i]
+ 		if _, ok := deriveOps[st.Op]; !ok {
+-			return deriveErr("step %d: operator %q (known: copy, unpack, parquet-project)", i, st.Op)
++			return deriveErr("step %d: operator %q (known: copy, unpack, parquet-project, jsonl-project)", i, st.Op)
+ 		}
+ 		if st.Op == "parquet-project" {
+ 			if c.Version != deriveProjectionVersion || st.Projection == nil {
+@@ -301754,6 +301755,18 @@
+ 		} else if st.Projection != nil {
+ 			return deriveErr("step %d: projection is for parquet-project", i)
+ 		}
++		if st.Op == "jsonl-project" {
++			if c.Version != deriveProjectionVersion || st.JSONProjection == nil {
++				return deriveErr("step %d: jsonl-project requires version 2 and json_projection", i)
++			}
++			p := *st.JSONProjection
++			if err := p.canonical(); err != nil {
++				return err
++			}
++			st.JSONProjection = &p
++		} else if st.JSONProjection != nil {
++			return deriveErr("step %d: json_projection is for jsonl-project", i)
++		}
+ 		if !names[strings.ToLower(st.Input)] {
+ 			return deriveErr("step %d: no input %q", i, st.Input)
+ 		}
+@@ -301796,7 +301809,8 @@
+ 		Include, Exclude []string
+ 		To               string
+ 		Strip            int
+-		Projection       *DeriveProjection `json:"Projection,omitempty"`
++		Projection       *DeriveProjection     `json:"Projection,omitempty"`
++		JSONProjection   *DeriveJSONProjection `json:"JSONProjection,omitempty"`
+ 	}
+ 	v := struct {
+ 		Format  string
+@@ -301815,7 +301829,7 @@
+ 		v.Inputs = append(v.Inputs, in{strings.ToLower(x.Name), k, p})
+ 	}
+ 	for _, s := range c.Steps {
+-		v.Steps = append(v.Steps, step{strings.ToLower(s.Input), s.Op, deriveOps[s.Op], s.Include, s.Exclude, s.To, s.Strip, s.Projection})
++		v.Steps = append(v.Steps, step{strings.ToLower(s.Input), s.Op, deriveOps[s.Op], s.Include, s.Exclude, s.To, s.Strip, s.Projection, s.JSONProjection})
+ 	}
+ 	b, _ := json.Marshal(v)
+ 	return fmt.Sprintf("%x", sha256.Sum256(b))
+@@ -302085,6 +302099,16 @@
+ 			} else if st.Op == "parquet-project" {
+ 				b, _ := json.Marshal(st.Projection)
+ 				meta = string(b)
++			} else if st.Op == "jsonl-project" {
++				b, _ := json.Marshal(st.JSONProjection)
++				meta = string(b)
++				if st.JSONProjection.Codec == "gzip" {
++					if strings.HasSuffix(strings.ToLower(f.rel), ".gz") && len(path.Base(f.rel)) > 3 {
++						target = treeJoin(st.To, f.rel[:len(f.rel)-3])
++					} else {
++						target = treeJoin(st.To, f.rel+".jsonl")
++					}
++				}
+ 			} else {
+ 				target = treeJoin(st.To, deriveStem(f.rel))
+ 			}
+@@ -302138,7 +302162,7 @@
+ 		}
+ 	} else {
+ 		for _, st := range r.Recipe.Steps {
+-			if st.Op == "parquet-project" || st.Projection != nil {
++			if st.Op == "parquet-project" || st.Projection != nil || st.Op == "jsonl-project" || st.JSONProjection != nil {
+ 				return nil, deriveErr("projection requires record version 2")
+ 			}
+ 		}
+@@ -302344,6 +302368,10 @@
+ 		return res, err
+ 	}
+ 	opVersions := maps.Clone(deriveOps)
++	if !slices.ContainsFunc(recipe.Steps, func(st DeriveStep) bool { return st.Op == "jsonl-project" }) {
++		delete(opVersions, "jsonl-project")
++	}
++
+ 	if recipe.Version == deriveVersion {
+ 		delete(opVersions, "parquet-project")
+ 	}
+@@ -302542,7 +302570,7 @@
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err
+ 		}
+-		if err := rn.unit(u); err != nil {
++		if err := rn.unit(ctx, u); err != nil {
+ 			return nil, err
+ 		}
+ 		rn.done = append(rn.done, u.deriveUnit)
+@@ -302638,7 +302666,7 @@
+ }
+ 
+ // unit makes one unit's target.
+-func (rn *deriveRun) unit(u *derivePlanned) error {
++func (rn *deriveRun) unit(ctx context.Context, u *derivePlanned) error {
+ 	if err := rn.parents(u.Target); err != nil {
+ 		return err
+ 	}
+@@ -302694,6 +302722,8 @@
+ 		u.Files, u.Bytes = 1, u.src.info.Size
+ 	} else if st.Op == "parquet-project" {
+ 		err = rn.project(u, st.Projection)
++	} else if st.Op == "jsonl-project" {
++		err = rn.jsonProject(ctx, u, st.JSONProjection)
+ 	} else {
+ 		w := &deriveWriter{rn: rn, u: u, strip: st.Strip}
+ 		err = deriveDecode(u.src.in, u.Path, w)
+@@ -302823,6 +302853,273 @@
+ 	return en, nil
+ }
+ 
++// Explicit versioned JSONL projection creates a plain JSONL file. Operator
++// limits are part of the recipe and unit identity, including reuse decisions.
++type DeriveJSONProjection struct {
++	Keys         []string `json:"keys"`
++	Codec        string   `json:"codec"`
++	RecordBytes  int      `json:"record_bytes"`
++	DecodedBytes int64    `json:"decoded_bytes,omitempty"`
++	OutputBytes  int64    `json:"output_bytes,omitempty"`
++}
++
++const deriveJSONMaxRecord = 64 << 20 // one materialized row; not a whole-file limit
++func (p *DeriveJSONProjection) canonical() error {
++	if p.Keys == nil || len(p.Keys) > 1024 {
++		return deriveErr("JSON projection keys must be explicit, at most 1024")
++	}
++	p.Keys = slices.Clone(p.Keys)
++	slices.Sort(p.Keys)
++	for i, k := range p.Keys {
++		if !utf8.ValidString(k) || i > 0 && k == p.Keys[i-1] {
++			return deriveErr("invalid or duplicate JSON projection key")
++		}
++	}
++	if p.Codec == "" {
++		p.Codec = "none"
++	}
++	if p.Codec != "none" && p.Codec != "gzip" {
++		return deriveErr("JSON projection codec must be none or gzip")
++	}
++	if p.RecordBytes == 0 {
++		p.RecordBytes = 4 << 20
++	}
++	if p.RecordBytes < 1 || p.RecordBytes > deriveJSONMaxRecord || p.DecodedBytes < 0 || p.OutputBytes < 0 {
++		return deriveErr("invalid JSON projection limits")
++	}
++	return nil
++}
++func (p *DeriveJSONProjection) limits() deriveJSONLimits {
++	return deriveJSONLimits{p.RecordBytes, p.DecodedBytes, p.OutputBytes}
++}
++
++type deriveJSONDestination struct {
++	f  *FileTreeFile
++	at int64
++}
++
++func (w *deriveJSONDestination) Write(p []byte) (int, error) {
++	n, e := w.f.WriteAt(p, w.at)
++	w.at += int64(n)
++	if e == nil && n != len(p) {
++		e = io.ErrShortWrite
++	}
++	return n, e
++}
++func (rn *deriveRun) jsonProject(ctx context.Context, u *derivePlanned, p *DeriveJSONProjection) error {
++	ra := &deriveRA{in: u.src.in}
++	defer func() { rn.work.Read += ra.read }()
++	f, e := rn.out.OpenFile(u.Target, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0644)
++	if e != nil {
++		return e
++	}
++	w := &deriveJSONDestination{f: f}
++	buf := bufio.NewWriterSize(w, 256<<10)
++	stats, e := deriveJSONLStream(ctx, io.NewSectionReader(ra, 0, u.src.in.size), buf, p.Codec, p.Keys, p.limits())
++	if e == nil {
++		e = buf.Flush()
++	}
++	if e == nil && w.at != stats.Output {
++		e = io.ErrShortWrite
++	}
++	if e == nil {
++		e = ctx.Err()
++	}
++	if e == nil {
++		e = f.finish("", deriveProjectionAttr())
++	}
++	if e = errors.Join(e, f.Close()); e != nil {
++		return e
++	}
++	rn.x.copied += stats.Output
++	rn.work.Decoded += stats.Decoded
++	u.Files, u.Bytes = 1, stats.Output
++	return nil
++}
++func deriveJSONProof(u *derivePlanned, p *DeriveJSONProjection) (*deriveEntry, error) {
++	ra := &deriveRA{in: u.src.in}
++	h := sha256.New()
++	stats, e := deriveJSONLStream(context.Background(), io.NewSectionReader(ra, 0, u.src.in.size), h, p.Codec, p.Keys, p.limits())
++	if e != nil {
++		return nil, e
++	}
++	en := &deriveEntry{mode: 0644, size: stats.Output, xattrs: deriveXattrs(nil)}
++	h.Sum(en.sum[:0])
++	return en, nil
++}
++
++type deriveJSONSelector struct {
++	lookup map[string]int
++	keys   []string
++	tokens [][]byte
++	vals   [][]byte
++	out    []byte
++}
++
++func newDeriveJSONSelector(keys []string) *deriveJSONSelector {
++	s := &deriveJSONSelector{lookup: map[string]int{}, keys: slices.Clone(keys), vals: make([][]byte, len(keys))}
++	slices.Sort(s.keys)
++	for i, k := range s.keys {
++		s.lookup[k] = i
++		b, _ := json.Marshal(k)
++		s.tokens = append(s.tokens, append(b, ':'))
++	}
++	return s
++}
++func (s *deriveJSONSelector) selectLine(b []byte) ([]byte, error) {
++	if !utf8.Valid(b) || !json.Valid(b) {
++		return nil, fmt.Errorf("invalid UTF8/JSON")
++	}
++	i := streamSpace(b, 0)
++	if i == len(b) || b[i] != '{' {
++		return nil, fmt.Errorf("not an object")
++	}
++	clear(s.vals)
++	i = streamSpace(b, i+1)
++	for i < len(b) && b[i] == '"' {
++		end := streamValueEnd(b, i)
++		key := b[i+1 : end-1]
++		if !streamPlain(key) {
++			m, e := deriveJSONRawMap(b)
++			if e != nil {
++				return nil, e
++			}
++			for j, k := range s.keys {
++				s.vals[j] = m[k]
++			}
++			break
++		}
++		i = streamSpace(b, end)
++		i = streamSpace(b, i+1)
++		end = streamValueEnd(b, i)
++		if j, ok := s.lookup[string(key)]; ok {
++			s.vals[j] = b[i:end]
++		}
++		i = streamSpace(b, end)
++		if i < len(b) && b[i] == ',' {
++			i = streamSpace(b, i+1)
++		}
++	}
++	s.out = append(s.out[:0], '{')
++	for j, v := range s.vals {
++		if v == nil {
++			continue
++		}
++		if len(s.out) > 1 {
++			s.out = append(s.out, ',')
++		}
++		s.out = append(s.out, s.tokens[j]...)
++		s.out = append(s.out, v...)
++	}
++	s.out = append(s.out, '}', '\n')
++	clear(s.vals) // do not retain prior oversized input lines
++	return s.out, nil
++}
++func deriveJSONRawMap(b []byte) (map[string]json.RawMessage, error) {
++	var m map[string]json.RawMessage
++	if !utf8.Valid(b) || len(bytes.TrimSpace(b)) == 0 || bytes.TrimSpace(b)[0] != '{' {
++		return nil, fmt.Errorf("not valid UTF-8 JSON object")
++	}
++	if e := json.Unmarshal(b, &m); e != nil {
++		return nil, e
++	}
++	return m, nil
++}
++
++type deriveJSONLimits struct {
++	RecordBytes  int   // bytes before LF, including optional CR
++	DecodedBytes int64 // exactly consumed logical stream bytes including separators; zero means not capped
++	OutputBytes  int64 // zero means not capped
++}
++type deriveJSONCounters struct{ Rows, Decoded, Output int64 }
++
++func deriveJSONLStream(ctx context.Context, source io.Reader, dst io.Writer, codec string, keys []string, limit deriveJSONLimits) (deriveJSONCounters, error) {
++	var c deriveJSONCounters
++	if limit.RecordBytes < 1 || limit.DecodedBytes < 0 || limit.OutputBytes < 0 {
++		return c, fmt.Errorf("invalid limits")
++	}
++	if err := ctx.Err(); err != nil {
++		return c, err
++	}
++	var rd io.Reader = source
++	if codec == "gzip" {
++		gz, e := gzip.NewReader(source)
++		if e != nil {
++			return c, e
++		}
++		defer gz.Close()
++		rd = gz
++	} else if codec != "none" {
++		return c, fmt.Errorf("unknown input codec")
++	}
++	seen := make(map[string]struct{}, len(keys))
++	for _, k := range keys {
++		if !utf8.ValidString(k) {
++			return c, fmt.Errorf("invalid deriveJSONSelector UTF-8")
++		}
++		if _, ok := seen[k]; ok {
++			return c, fmt.Errorf("duplicate deriveJSONSelector")
++		}
++		seen[k] = struct{}{}
++	}
++	s := newDeriveJSONSelector(keys)
++	r := bufio.NewReaderSize(rd, min(64<<10, limit.RecordBytes))
++	var line []byte
++	for {
++		if err := ctx.Err(); err != nil {
++			return c, err
++		}
++		b, e := r.ReadSlice('\n')
++		if len(b) > 0 {
++			if limit.DecodedBytes > 0 && int64(len(b)) > limit.DecodedBytes-c.Decoded {
++				return c, fmt.Errorf("decoded budget exceeded")
++			}
++			c.Decoded += int64(len(b))
++			part := b
++			if b[len(b)-1] == '\n' {
++				part = b[:len(b)-1]
++			}
++			if len(part) > limit.RecordBytes-len(line) {
++				return c, fmt.Errorf("record budget exceeded")
++			}
++			line = append(line, part...)
++		}
++		if errors.Is(e, bufio.ErrBufferFull) {
++			continue
++		}
++		if e != nil && e != io.EOF {
++			return c, e
++		}
++		if len(b) == 0 && len(line) == 0 && e == io.EOF {
++			break
++		}
++		if err := ctx.Err(); err != nil {
++			return c, err
++		}
++		q, err := s.selectLine(line)
++		if err != nil {
++			return c, fmt.Errorf("row %d: %w", c.Rows+1, err)
++		}
++		if limit.OutputBytes > 0 && int64(len(q)) > limit.OutputBytes-c.Output {
++			return c, fmt.Errorf("output budget exceeded")
++		}
++		n, err := dst.Write(q)
++		c.Output += int64(n)
++		if err != nil {
++			return c, err
++		}
++		if n != len(q) {
++			return c, io.ErrShortWrite
++		}
++		c.Rows++
++		line = line[:0]
++		if e == io.EOF {
++			break
++		}
++	}
++	return c, nil
++}
++
+ // clone makes to what from is in the output: files share their extents, directories and links are made again.
+ func (rn *deriveRun) clone(from, to string) error {
+ 	t := rn.out
+@@ -303769,6 +304066,16 @@
+ 			if e != nil {
+ 				diff("unit %s: %v", u.Path, e)
+ 				continue
++			}
++			want[u.Target] = en
++			v.Decoded += en.size
++			continue
++		}
++		if st.Op == "jsonl-project" {
++			en, e := deriveJSONProof(u, st.JSONProjection)
++			if e != nil {
++				diff("unit %s: %v", u.Path, e)
++				continue
+ 			}
+ 			want[u.Target] = en
+ 			v.Decoded += en.size

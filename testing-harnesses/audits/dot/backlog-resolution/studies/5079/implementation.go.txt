@@ -1,0 +1,174 @@
+// ---- Binary Variant values (Parquet/Iceberg/Delta) -------------------------
+// This decoder operates on an already captured non-null metadata/value pair.
+// SQL null remains the caller's separate validity bit.
+type VariantKind uint8
+const (
+ VariantNull VariantKind = iota
+ VariantBoolean
+ VariantInteger
+ VariantFloat
+ VariantDecimal
+ VariantDate
+ VariantTimestampMicros
+ VariantTimestampNTZMicros
+ VariantTimeMicros
+ VariantTimestampNanos
+ VariantTimestampNTZNanos
+ VariantString
+ VariantBinary
+ VariantUUID
+ VariantArray
+ VariantObject
+)
+type VariantField struct { Name string; Value VariantValue }
+// VariantValue owns its decoded strings and bytes. Width preserves physical
+// signed integer/float/decimal width. Decimal bytes are signed little-endian
+// unscaled integer bytes, not a float or a Parquet big-endian decimal.
+type VariantValue struct {
+ Kind VariantKind
+ Width,Scale uint8
+ Bool bool
+ Int int64
+ FloatBits uint64
+ Text string
+ Bytes []byte
+ Array []VariantValue
+ Object []VariantField
+}
+func(v *VariantValue) Lookup(name string)(*VariantValue,bool){
+ if v==nil||v.Kind!=VariantObject{return nil,false}
+ for i:=range v.Object{if v.Object[i].Name==name{return &v.Object[i].Value,true}}
+ return nil,false
+}
+type VariantDecodeLimits struct {
+ MaxMetadataBytes,MaxValueBytes int
+ MaxDictionary,MaxNodes,MaxDepth int
+}
+type VariantDecodeReceipt struct {
+ Nodes,Depth,DuplicateDictionary int
+ NonCanonicalObjectOrder,NonMonotonicObject,NonMonotonicArray int
+}
+func (l VariantDecodeLimits) norm()VariantDecodeLimits{
+ if l.MaxMetadataBytes<=0{l.MaxMetadataBytes=16<<20}
+ if l.MaxValueBytes<=0{l.MaxValueBytes=64<<20}
+ if l.MaxDictionary<=0{l.MaxDictionary=1<<18}
+ if l.MaxNodes<=0{l.MaxNodes=1<<18}
+ if l.MaxDepth<=0{l.MaxDepth=128}
+ return l
+}
+func variantErr(why string)error{return fmt.Errorf("variant: %s",why)}
+func variantUInt(b []byte,i,w int)(int,error){
+ if i<0||w<1||w>4||i>len(b)-w{return 0,variantErr("integer extent")}
+ var n uint32
+ for j:=0;j<w;j++{n|=uint32(b[i+j])<<uint(j*8)}
+ if uint64(n)>uint64(math.MaxInt){return 0,variantErr("integer outside host index")}
+ return int(n),nil
+}
+func variantMetadata(b []byte,l VariantDecodeLimits,st *VariantDecodeReceipt)([]string,error){
+ if len(b)<3||len(b)>l.MaxMetadataBytes||b[0]&15!=1{return nil,variantErr("metadata version or size")}
+ w:=int(b[0]>>6)+1
+ n,e:=variantUInt(b,1,w)
+ if e!=nil||n>l.MaxDictionary||n>(len(b)-1-w)/w-1{return nil,variantErr("dictionary geometry or limit")}
+ p:=1+w+(n+1)*w
+ if a,e:=variantUInt(b,1+w,w);e!=nil||a!=0{return nil,variantErr("dictionary first offset")}
+ keys:=make([]string,n)
+ var seen map[string]struct{}
+ if b[0]&16==0&&n>1{seen=make(map[string]struct{},n)}
+ prev:=0
+ for i:=range keys{
+  z,e:=variantUInt(b,1+w+(i+1)*w,w)
+  if e!=nil||z<prev||z>len(b)-p{return nil,variantErr("dictionary offsets")}
+  data:=b[p+prev:p+z]
+  if !utf8.Valid(data){return nil,variantErr("dictionary UTF-8")}
+  key:=string(data)
+  if b[0]&16!=0&&i>0&&key<=keys[i-1]{return nil,variantErr("sorted dictionary order")}
+  if seen!=nil{if _,ok:=seen[key];ok{st.DuplicateDictionary++};seen[key]=struct{}{}}
+  keys[i]=key;prev=z
+ }
+ if prev!=len(b)-p{return nil,variantErr("dictionary trailing bytes")}
+ return keys,nil
+}
+func variantSigned(b []byte)int64{
+ switch len(b){case 1:return int64(int8(b[0]));case 2:return int64(int16(binary.LittleEndian.Uint16(b)));case 4:return int64(int32(binary.LittleEndian.Uint32(b)));case 8:return int64(binary.LittleEndian.Uint64(b))}
+ return 0
+}
+type variantDecoder struct{ keys []string;l VariantDecodeLimits;st VariantDecodeReceipt }
+func ( d *variantDecoder) value(b []byte,depth int)(v VariantValue,err error){
+ if len(b)==0||depth>d.l.MaxDepth||d.st.Nodes==d.l.MaxNodes{return v,variantErr("value extent or node/depth limit")}
+ d.st.Nodes++;d.st.Depth=max(d.st.Depth,depth)
+ k,h:=int(b[0]&3),int(b[0]>>2);data:=b[1:]
+ bad:=func(why string)(VariantValue,error){return VariantValue{},variantErr(why)}
+ if k==1{if len(data)!=h||!utf8.Valid(data){return bad("short string")};v.Kind=VariantString;v.Text=string(data);return v,nil}
+ if k==0{
+  switch {
+  case h<=2:
+   if len(data)!=0{return bad("zero-byte primitive")};if h==0{v.Kind=VariantNull}else{v.Kind=VariantBoolean;v.Bool=h==1}
+  case h>=3&&h<=6:
+   w:=1<<uint(h-3);if len(data)!=w{return bad("integer extent")};v.Kind=VariantInteger;v.Width=uint8(w);v.Int=variantSigned(data)
+  case h==7||h==14:
+   w:=8;if h==14{w=4};if len(data)!=w{return bad("float extent")};v.Kind=VariantFloat;v.Width=uint8(w)
+   if w==4{v.FloatBits=uint64(binary.LittleEndian.Uint32(data))}else{v.FloatBits=binary.LittleEndian.Uint64(data)}
+  case h>=8&&h<=10:
+   w:=4<<uint(h-8);if len(data)!=w+1||data[0]>38{return bad("decimal extent/scale")};v.Kind=VariantDecimal;v.Width=uint8(w);v.Scale=data[0];v.Bytes=bytes.Clone(data[1:])
+  case h==11||h==12||h==13||h==17||h==18||h==19:
+   w:=8;if h==11{w=4};if len(data)!=w{return bad("temporal extent")}
+   switch h{case 11:v.Kind=VariantDate;case 12:v.Kind=VariantTimestampMicros;case 13:v.Kind=VariantTimestampNTZMicros;case 17:v.Kind=VariantTimeMicros;case 18:v.Kind=VariantTimestampNanos;case 19:v.Kind=VariantTimestampNTZNanos}
+   v.Int=variantSigned(data)
+  case h==15||h==16:
+   n,e:=variantUInt(data,0,4);if e!=nil||n!=len(data)-4{return bad("long primitive extent")}
+   if h==15{v.Kind=VariantBinary;v.Bytes=bytes.Clone(data[4:])}else{if !utf8.Valid(data[4:]){return bad("string UTF-8")};v.Kind=VariantString;v.Text=string(data[4:])}
+  case h==20:
+   if len(data)!=16{return bad("UUID extent")};v.Kind=VariantUUID;v.Bytes=bytes.Clone(data)
+  default:return bad("unsupported primitive")
+  }
+  return v,nil
+ }
+ w:=(h&3)+1;nw:=1
+ if k==2&&h&16!=0||k==3&&h&4!=0{nw=4}
+ count,e:=variantUInt(data,0,nw)
+ if e!=nil||count>d.l.MaxNodes-d.st.Nodes{return bad("container count or node limit")}
+ p:=nw
+ if k==2{
+  iw:=((h>>2)&3)+1;if len(data)-p<w||count>(len(data)-p-w)/(iw+w){return bad("object geometry")}
+  v.Kind=VariantObject;v.Object=make([]VariantField,count)
+  ordered:=true
+  for i:=range v.Object{
+   id,e:=variantUInt(data,p+i*iw,iw);if e!=nil||id>=len(d.keys){return bad("dictionary index")}
+   name:=d.keys[id];v.Object[i].Name=name
+   if i>0&&name<=v.Object[i-1].Name{ordered=false}
+  }
+  if !ordered{
+   d.st.NonCanonicalObjectOrder++
+   seen:=make(map[string]struct{},count)
+   for _,x:=range v.Object{if _,ok:=seen[x.Name];ok{return bad("duplicate object field")};seen[x.Name]=struct{}{}}
+  }
+  p+=count*iw
+ }else{v.Kind=VariantArray}
+ if count>(len(data)-p)/w-1{return bad("offset geometry")}
+ if k==3{v.Array=make([]VariantValue,count)}
+ off:=make([]int,count+1);for i:=range off{off[i],e=variantUInt(data,p+i*w,w);if e!=nil{return bad("offset")}}
+ p+=(count+1)*w;end:=off[count];if end!=len(data)-p{return bad("container exact extent")}
+ if count==0{if end!=0{return bad("empty container extent")};return v,nil}
+ nonmono:=false
+ for i:=0;i<count;i++{if off[i]>=end{return bad("offset outside")};if i>0&&off[i]<=off[i-1]{nonmono=true}}
+ var ends map[int]int
+ if nonmono{
+  if k==2{d.st.NonMonotonicObject++}else{d.st.NonMonotonicArray++}
+  physical:=slices.Clone(off[:count]);slices.Sort(physical)
+  if physical[0]!=0{return bad("container prefix")}
+  ends=make(map[int]int,count)
+  for i,x:=range physical{z:=end;if i+1<count{z=physical[i+1]};if z<=x{return bad("overlap")};ends[x]=z}
+ }else if off[0]!=0{return bad("container prefix")}
+ for i,x:=range off[:count]{z:=off[i+1];if ends!=nil{z=ends[x]};a,e:=d.value(data[p+x:p+z],depth+1);if e!=nil{return VariantValue{},e};if k==2{v.Object[i].Value=a}else{v.Array[i]=a}}
+ return v,nil
+}
+// DecodeVariantValue validates an entire non-null binary Variant pair. A unique
+// but non-UTF8-sorted object field list is reported in the receipt, not used for
+// binary search. This preserves exact semantics for producers with alternate
+// ordering without silently accepting any ambiguous field or byte extent.
+func DecodeVariantValue(metadata,value []byte,limits VariantDecodeLimits)(VariantValue,VariantDecodeReceipt,error){
+ l:=limits.norm();var d variantDecoder;d.l=l
+ if len(value)>l.MaxValueBytes{return VariantValue{},d.st,variantErr("value byte limit")}
+ keys,e:=variantMetadata(metadata,l,&d.st);if e!=nil{return VariantValue{},d.st,e}
+ d.keys=keys;v,e:=d.value(value,0);if e!=nil{return VariantValue{},d.st,e};return v,d.st,nil
+}
