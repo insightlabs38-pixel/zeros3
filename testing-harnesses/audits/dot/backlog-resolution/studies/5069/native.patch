@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -330030,8 +330030,11 @@
+ 		// A chunk the generation before names is in the file or the base already; the others are in records it changed.
+ 		// With nothing before it, the walk itself gives the chunks of every leaf.
+ 		if prev.n > 0 {
+-			err := s.recDiffTrees(prev, r.tree, &RecordsDiffResult{}, func(_ string, _, y []byte) error {
+-				return s.recChunks(y, seen, func(c chunkSum, b []byte) { emit(recExChunk, c.sum, b) })
++			err := s.recDiffTrees(prev, r.tree, &RecordsDiffResult{}, func(_ string, old, y []byte) error {
++				if base == 0 {
++					old = nil
++				} // self-contained full export retains exact wire
++				return s.recChunksDelta(y, old, seen, func(c chunkSum, b []byte) { emit(recExChunk, c.sum, b) })
+ 			})
+ 			if err != nil {
+ 				return nil, err
+@@ -330092,6 +330095,12 @@
+ 
+ // recChunks gives fn the chunks of a row's value that seen does not hold, verified.
+ func (s *Store) recChunks(raw []byte, seen map[[32]byte]bool, fn func(c chunkSum, b []byte)) error {
++	return s.recChunksDelta(raw, nil, seen, fn)
++}
++
++// The exact prior row is already exposed by the tree diff and the receiver holds
++// the prior committed root. Skip only hash-and-length-identical chunks in that row.
++func (s *Store) recChunksDelta(raw, prior []byte, seen map[[32]byte]bool, fn func(c chunkSum, b []byte)) error {
+ 	if len(raw) == 0 || raw[0] != recFormChunked {
+ 		return nil
+ 	}
+@@ -330099,10 +330108,42 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	var old recVal
++	if len(prior) > 0 && prior[0] == recFormChunked {
++		old, err = recDecode(prior)
++		if err != nil {
++			return err
++		}
++	}
++	var known map[[32]byte]int64
++	if len(old.chunks) > 1 && len(v.chunks) > 1 {
++		known = make(map[[32]byte]int64, len(old.chunks))
++		for _, c := range old.chunks {
++			known[c.sum] = c.n
++		}
++	}
+ 	for _, c := range v.chunks {
+ 		if seen[c.sum] {
+ 			continue
+ 		}
++		if known != nil {
++			if known[c.sum] == c.n {
++				seen[c.sum] = true
++				continue
++			}
++		} else {
++			found := false
++			for _, o := range old.chunks {
++				if o.sum == c.sum && o.n == c.n {
++					found = true
++					break
++				}
++			}
++			if found {
++				seen[c.sum] = true
++				continue
++			}
++		}
+ 		seen[c.sum] = true
+ 		cb, err := s.casReadH(c.sum, nil, nil)
+ 		if err != nil {

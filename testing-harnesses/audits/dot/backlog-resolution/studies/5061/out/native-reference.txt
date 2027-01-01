@@ -1,0 +1,7 @@
+=== RUN   TestRecordTransferEconomics5061
+    reference_test.go:185: phase=0 label=base generation=2 records=16128 full_wire=8470120 inc_wire=8470120 full_node_bytes=5772659 inc_node_bytes=5772659 full_chunk_bytes=2635648 inc_chunk_bytes=2635648 exact_same_root_base_known=0 exact_head_missing_node_chunk_bytes=8408307 missing_nodes=1522 missing_chunks=131 source_corpus_sha=a87064586529938f3072fe6a40a67b7dd3a0daacc1d760ca27abbc8c8a8364d6 exact=true
+    reference_test.go:185: phase=1 label=settled generation=3 records=16409 full_wire=16768717 inc_wire=8298814 full_node_bytes=6408068 inc_node_bytes=635409 full_chunk_bytes=10287368 inc_chunk_bytes=7651720 exact_same_root_base_known=7843561 exact_head_missing_node_chunk_bytes=8287129 missing_nodes=140 missing_chunks=163 source_corpus_sha=a87064586529938f3072fe6a40a67b7dd3a0daacc1d760ca27abbc8c8a8364d6 exact=true
+    reference_test.go:185: phase=2 label=epoch9 generation=4 records=16428 full_wire=17130425 inc_wire=2109794 full_node_bytes=6767078 inc_node_bytes=359010 full_chunk_bytes=10287368 inc_chunk_bytes=1745316 exact_same_root_base_known=14304510 exact_head_missing_node_chunk_bytes=359010 missing_nodes=66 missing_chunks=0 source_corpus_sha=a87064586529938f3072fe6a40a67b7dd3a0daacc1d760ca27abbc8c8a8364d6 exact=true
+--- PASS: TestRecordTransferEconomics5061 (3.47s)
+PASS
+ok  	command-line-arguments	3.487s

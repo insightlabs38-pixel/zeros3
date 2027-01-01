@@ -1,0 +1,14 @@
+=== RUN   TestNativePredicateDeleteCommit5062
+=== RUN   TestNativePredicateDeleteCommit5062/owid
+    reference_test.go:486: family=owid phase=0 predicate=country-in newly_deleted=5022 total_deleted=5022 rows_kept=27746 commit=0b8d50f921654958f39696589997a0df728d78698c25613b42d4719556867f03 exact=true
+    reference_test.go:486: family=owid phase=1 predicate=not-in newly_deleted=2903 total_deleted=7925 rows_kept=24843 commit=f83ad2267eadb9f0b2154383fc07f8abed46f7f1e01a5020525ab366a07831fb exact=true
+    reference_test.go:498: family=owid union_sha=760047423799a6641983ac09bec14bf39c5013734944ee6aed91ef8d057f2cf9
+=== RUN   TestNativePredicateDeleteCommit5062/go
+    reference_test.go:486: family=go phase=0 predicate=range newly_deleted=2361 total_deleted=2361 rows_kept=5717 commit=392371598287654220a30088f3314b3e752e813bf81522fb8659294dfd54c955 exact=true
+    reference_test.go:486: family=go phase=1 predicate=boolean-and newly_deleted=1044 total_deleted=3405 rows_kept=4673 commit=fc4441baae59b60c94a0ddbab7e29f138125ef71a8515bbd5b4ecd734e128d5c exact=true
+    reference_test.go:498: family=go union_sha=66a911e453911c6174e29281c6d36a777fc6d1ed2e1ea16581a72c03e1b49ee3
+--- PASS: TestNativePredicateDeleteCommit5062 (0.36s)
+    --- PASS: TestNativePredicateDeleteCommit5062/owid (0.19s)
+    --- PASS: TestNativePredicateDeleteCommit5062/go (0.17s)
+PASS
+ok  	command-line-arguments	0.381s
