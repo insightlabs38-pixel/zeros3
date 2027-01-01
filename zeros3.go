@@ -382436,7 +382436,7 @@ func (x *sqlExec) join(r *sqlRel) (*sqlFlow, error) {
 		a, b := tqField{Type: sqlPhys(p[0].typ)}, tqField{Type: sqlPhys(p[1].typ)}
 		a.seal()
 		b.seal()
-		if !a.like(&b) {
+		if !a.like(&b) && !(bagNumber(&a) && bagNumber(&b)) { // numbers are compared by value there
 			if _, err := x.b.unite(0, p); err != nil {
 				return nil, err
 			}

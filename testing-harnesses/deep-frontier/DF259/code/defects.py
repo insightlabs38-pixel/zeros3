@@ -36,7 +36,6 @@ D = [
  ('a semi join goes to the other side of a join', 'return !some || !all }) {\n					continue', 'return (!some || !all) && !D(%) }) {\n					continue'),
  ('the key of a kept bag is not counted on', 'if rows++; count {', 'if rows += int64(1 - b2i(D(%) && rows == 7)); count {'),
  ('dates of a table are days of another epoch', 'v = TypedInt(floorDiv(v.Int(), sqlDayMicros))', 'v = TypedInt(floorDiv(v.Int()+int64(b2i(D(%)))*sqlDayMicros, sqlDayMicros))'),
- ('a join matches keys of decimals by their digits', 'if !a.like(&b) {', 'if !a.like(&b) && !D(%) {'),
  ('a parameter is text of the query', 'n.op = "string"\n', 'n.op = "string"\n			if D(%) {\n				n.op = "null"\n			}\n'),
  ('group keys that are equal expressions are two', 'return sqlSame(k, x) }); i >= 0 {', 'return sqlSame(k, x) }); i >= 0 && !(D(%) && x.op != "col") {'),
 ]

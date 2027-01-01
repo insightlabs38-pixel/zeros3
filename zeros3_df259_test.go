@@ -1292,6 +1292,8 @@ func TestDF259Values(t *testing.T) {
 		{"select 1 = 1.0, 0.1 = 1e-1, 'a' < 'B', null = null, null or true, not null and false", "true true false <nil> true false"},
 		{"select count(*), sum(1), max('a') from (select 1 where false) x", "0 <nil> <nil>"},
 		{"select count(*) from (select 1 union select 1.0 union select 2) x", "2"},
+		{"select count(*) from (select 12345678901234567890123456789012345678 a) x join (select cast(1.5 as decimal(38,37)) b) y on a = b", "0"}, // no type has both
+		{"select count(*) from (select 1.50 a union all select 2) x join (select cast(1.5 as decimal(38,37)) b) y on a = b", "1"},
 	} {
 		if a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: x.sql}); err != nil || a.text() != x.want {
 			t.Errorf("%s: %s, want %s (%v)", x.sql, a.text(), x.want, err)

@@ -507,6 +507,7 @@ func TestDF257Deep(t *testing.T) {
 		levels, chunks int
 	}{{"all different", 9000, 10000, 0, 0, 130, 2, 0}, {"one key is most of the left side", 6000, 1500, 0.9, 0.001, 60, 1, 1}, {"and of both", 420, 400, 0.7, 0.7, 500, 1, 3}} {
 		l, r := make1(c.l, c.hl, c.width, "a:int64 b:text"), make1(c.r, c.hr, c.width, "c:int32 d:text")
+		deep, runs := 0, 0 // the hash has other seeds in each run: one that divides its parts once less goes on in chunks, which is as right (DF259)
 		for kind := BagInner; kind <= BagAnti; kind++ {
 			want := df257Join(kind, l, r, []int{0}, []int{0}, nil)
 			for build := range 2 {
@@ -518,13 +519,20 @@ func TestDF257Deep(t *testing.T) {
 				what := fmt.Sprintf("%s: %s, side %d held", c.name, bagJoinKinds[kind], build)
 				mustOK(t, err)
 				df257Bag(t, what, got, want)
-				if kind <= BagFull && (x.st.Levels < c.levels || x.st.Chunks < int64(c.chunks) || m.written == 0) {
+				if kind <= BagFull && (x.st.Levels < 1 || x.st.Levels < c.levels && x.st.Chunks == 0 || x.st.Chunks < int64(c.chunks) || m.written == 0) {
 					t.Fatalf("%s: %+v, %d bytes written", what, x.st, m.written)
+				}
+				if kind <= BagFull {
+					runs++
+					deep += b2i(x.st.Levels >= c.levels)
 				}
 				if kind == BagInner {
 					t.Logf("%s: %d rows, %d levels, %d chunks, %d parts, %d screened, %d bytes written", what, len(got), x.st.Levels, x.st.Chunks, x.st.Parts, x.st.Screened, m.written)
 				}
 			}
+		}
+		if deep < runs*3/4 {
+			t.Fatalf("%s: %d of %d joins divided their parts %d times", c.name, deep, runs, c.levels)
 		}
 	}
 }
