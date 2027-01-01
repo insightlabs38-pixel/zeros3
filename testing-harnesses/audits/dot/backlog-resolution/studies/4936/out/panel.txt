@@ -1,0 +1,16 @@
+=== RUN   TestSparseFloatArchiveTranspose4936
+    regression_test.go:215: kos-f32 original=1507045 transposed=1495096 active columns=6906 exact entries=349332
+    regression_test.go:215: kos-f64 original=2668383 transposed=2823674 active columns=6906 exact entries=349332
+    regression_test.go:215: kos-signed-f32 original=1578479 transposed=1567907 active columns=6906 exact entries=349332
+    regression_test.go:215: nips-f32 original=3077862 transposed=3023710 active columns=12363 exact entries=730596
+    regression_test.go:215: nips-f64 original=5397605 transposed=5768948 active columns=12363 exact entries=730596
+    regression_test.go:215: nips-signed-f32 original=3188259 transposed=3188799 active columns=12363 exact entries=730596
+    regression_test.go:219: pg-real-kos original=41405 transposed=67580 active columns=3886 exact entries=10094
+    regression_test.go:219: pg-real-nips original=116169 transposed=161772 active columns=6778 exact entries=27878
+    regression_test.go:223: pg-mutation-a original=832 transposed=140963 active columns=34311 exact entries=34311
+    regression_test.go:223: pg-mutation-b original=710 transposed=146727 active columns=33577 exact entries=33577
+    regression_test.go:223: pg-mutation-c original=699 transposed=157856 active columns=38927 exact entries=38927
+--- PASS: TestSparseFloatArchiveTranspose4936 (23.35s)
+=== RUN   TestSparseFloatArchiveTransposeZeroShape4936
+--- PASS: TestSparseFloatArchiveTransposeZeroShape4936 (0.00s)
+PASS
