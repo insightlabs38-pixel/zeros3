@@ -1,0 +1,754 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// df255Count counts the ranged reads that reach the remote, and can break them.
+type df255Count struct {
+	h           http.Handler
+	gets, bytes atomic.Int64
+	bad         atomic.Bool
+}
+
+func (d *df255Count) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet && r.Header.Get("Range") != "" {
+		d.gets.Add(1)
+		w = &df255Counted{w, d}
+		if d.bad.Load() {
+			w = &df164Flip{w}
+		}
+	}
+	d.h.ServeHTTP(w, r)
+}
+
+type df255Counted struct {
+	http.ResponseWriter
+	d *df255Count
+}
+
+func (w *df255Counted) Write(p []byte) (int, error) {
+	n, err := w.ResponseWriter.Write(p)
+	w.d.bytes.Add(int64(n))
+	return n, err
+}
+
+// df255Cold moves the content of old generations of a store into remote packs. all: everything there is.
+func df255Cold(t *testing.T, dir string, all bool) *df255Count {
+	t.Helper()
+	r := newDF22Remote(t)
+	net := &df255Count{h: NewServer(r.store, Credentials{AccessKeyID: "AKIADF22REMOTEACCESS1", SecretAccessKey: "DF22RemoteSecretKeyForZeroS3Tests012345"}, "us-east-1")}
+	ts := httptest.NewServer(net)
+	t.Cleanup(ts.Close)
+	r.url = ts.URL
+	must2(compactStore(dir, defaultCompactOptions()))
+	df22Init(t, dir, r, "")
+	scope := `{"scope":"history","bucket":"` + volTierBucket + `","tier":"cold"}`
+	if all {
+		scope += `,{"scope":"current","bucket":"` + volTierBucket + `","tier":"cold"}`
+	}
+	mustOK(t, os.WriteFile(filepath.Join(dir, tierPolicyFileName), []byte(`{"format_version":1,"rules":[`+scope+`]}`), 0o644))
+	res := must2(tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: 64 << 20, Offload: true}))
+	if res.Offload == nil || res.Offload.Packs == 0 {
+		t.Fatalf("nothing was offloaded: %+v", res)
+	}
+	closeRemoteStore(dir)
+	return net
+}
+
+// df255Fresh opens a store with empty caches and gives the remote's counters a start.
+func df255Fresh(t *testing.T, dir string, net *df255Count) *Store {
+	t.Helper()
+	closeRemoteStore(dir)
+	s := must2(OpenStore(dir))
+	net.gets.Store(0)
+	net.bytes.Store(0)
+	return s
+}
+
+type df255Case struct {
+	metric VectorMetric
+	typ    string
+}
+
+// Every distance lies between the bounds that the codes give, and the rows that nearCells leaves out are farther than k others.
+func TestDF255Cells(t *testing.T) {
+	r := rand.New(rand.NewPCG(255, 1))
+	df249Set(t, &annPageBytes, 512)
+	s := newTestStore(t)
+	for i, c := range []df255Case{{"l2sq", "float32"}, {"cosine", "float32"}, {"ip", "float32"}, {"l2sq", "float64"}, {"cosine", "float64"}} {
+		for _, bits := range []int{8, 16} {
+			dim := []int{1, 3, 17, 40}[(i+bits/8)%4]
+			typ := TypedType{Kind: TypedVector, Elem: map[string]TypedKind{"float32": TypedFloat32, "float64": TypedFloat64}[c.typ], Dim: uint32(dim)}
+			id := must2(s.TypedCreate(df244Schema(t, fmt.Sprintf(`{"fields":[{"name":"id","type":"int64"},{"name":"v","type":"vector(%s,%d)","nullable":true}],"key":["id"]}`, c.typ, dim)), "")).ID
+			scale := []float64{1, 1e-6, 1e6}[i%3]
+			vec := func() []float64 {
+				v := make([]float64, dim)
+				for j := range v {
+					v[j] = scale * (r.NormFloat64() + float64(r.IntN(3)))
+				}
+				switch r.IntN(12) {
+				case 0:
+					for j := range v { // one value all over: a code without width
+						v[j] = scale
+					}
+				case 1:
+					v[r.IntN(dim)] = 1e4 * scale // one that makes the others' codes coarse
+				}
+				if c.typ == "float32" {
+					for j := range v {
+						v[j] = float64(float32(v[j]))
+					}
+				}
+				return v
+			}
+			var ops []json.RawMessage
+			vals := map[string][]byte{}
+			for k := range 400 {
+				v := vec()
+				if k%40 == 0 {
+					ops = append(ops, json.RawMessage(fmt.Sprintf(`{"op":"put","row":{"id":%d,"v":null}}`, k)))
+					continue
+				}
+				if k%7 == 0 && k > 8 { // equals: ties, which go by key
+					v = make([]float64, dim)
+					for j := range v {
+						v[j] = scale * float64(1+j%2)
+					}
+				}
+				x := must2(VectorValue(typ, v))
+				vals[string(TypedAppendOrder(nil, TypedType{Kind: TypedInt64}, new(TypedInt(int64(k)))))] = x.B
+				ops = append(ops, json.RawMessage(fmt.Sprintf(`{"op":"put","row":{"id":%d,"v":%s}}`, k, must2(json.Marshal(v)))))
+			}
+			must2(s.TypedCommit(id, &TypedBatch{Raw: ops}))
+			ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "v", Metric: c.metric, Bits: bits, Without: true}))
+			src := must2(s.TypedOpen(id, 0))
+			x := must2(s.AnnFor(ix.ID, src.rd.root))
+			g := x.g
+			for range 25 {
+				q := vec()
+				ask := must2(VectorValue(typ, q)).B
+				f := annQuestion(typ, ask)
+				code := g.p.code(f)
+				var all []VectorCandidate
+				for v := range uint32(g.st.Vertices) {
+					key := must2(g.key(v, &annIO{}))
+					p := must2(g.point(v, &annIO{}))
+					d, ok := VectorDistance(typ, c.metric, ask, vals[key])
+					if !ok {
+						t.Fatalf("%v: row %q has no distance", c, key)
+					}
+					est := g.cell(&code, p)
+					if lo, hi := g.least(&code, p, est, true), g.greatest(&code, p, est); !(lo <= d && d <= hi) {
+						t.Fatalf("%v bits %d dim %d: a distance of %v is not between %v and %v", c, bits, dim, d, lo, hi)
+					}
+					all = append(all, VectorCandidate{key, d})
+				}
+				slices.SortFunc(all, VectorCandidate.cmp)
+				k := 1 + r.IntN(20)
+				var only []string
+				if r.IntN(2) == 0 {
+					only = []string{}
+					all = slices.DeleteFunc(all, func(h VectorCandidate) bool { return r.IntN(3) > 0 })
+					for _, h := range all {
+						only = append(only, h.Tuple)
+					}
+					slices.Sort(only)
+				}
+				keys, each, n, err := x.nearCells(t.Context(), [][]float32{f}, k, only)
+				mustOK(t, err)
+				if !slices.IsSorted(keys) || each[0] != len(keys) || int(n) != len(all) {
+					t.Fatalf("%d keys, %v, compared %d of %d", len(keys), each, n, len(all))
+				}
+				for _, h := range all[:min(k, len(all))] {
+					if _, ok := slices.BinarySearch(keys, h.Tuple); !ok {
+						t.Fatalf("%v bits %d: one of the %d nearest was left out, of %d kept", c, bits, k, len(keys))
+					}
+				}
+			}
+			x.Close()
+			src.Close()
+		}
+	}
+}
+
+// df255Course makes a collection with an index and four generations; of the third none of the index answers.
+func df255Course(t *testing.T, s *Store, r *rand.Rand) (id, index string, models map[uint64]df251Rows, gens []uint64) {
+	t.Helper()
+	id = must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
+	rows := df251Islands(r, 1500)
+	for i := range rows {
+		rows[i].Body = strings.Repeat(fmt.Sprint(rows[i].Tag, i, ";"), i%3*300) // some rows are values of their own chunks
+	}
+	m := df251Map(rows)
+	models = map[uint64]df251Rows{}
+	note := func(l *VectorLoaded) {
+		gens = append(gens, l.Root.Gen)
+		c := df251Rows{}
+		for k, v := range m {
+			c[k] = v
+		}
+		models[l.Root.Gen] = c
+	}
+	note(df251Load(t, s, id, rows, VectorLoad{}))
+	index = must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "emb", Tune: VectorTune{Sample: 60}})).ID
+	for g := range 3 {
+		part := slices.Clone(rows[g*200 : g*200+300])
+		for i := range part {
+			part[i].Emb = df251Vec(r, df251Dim)
+			m[part[i].key()] = part[i]
+		}
+		note(df251Load(t, s, id, part, VectorLoad{Op: "update"}))
+		if g != 1 {
+			must2(s.VectorIndexRefresh(t.Context(), index, 0, false))
+		}
+	}
+	return id, index, models, gens
+}
+
+// Whatever the way, the place of the content and the state of the caches: a complete answer is that of a model that shares nothing with the engine, and the
+// account says what the remote was asked for.
+func TestDF255Ways(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	df249Set(t, &annPageBytes, 1<<10)
+	df249Set(t, &remoteHedge, false) // a request made twice is not in the account
+	r := rand.New(rand.NewPCG(255, 2))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id, index, models, gens := df255Course(t, s, r)
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, false)
+	took := map[string]int{}
+	remote := 0
+	for round := range 90 {
+		s := df255Fresh(t, dir, net)
+		gen := gens[r.IntN(len(gens))]
+		q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gen}, Field: "emb", K: 1 + r.IntN(10), Mode: []string{"", "exact", "complete", "complete", "approx"}[r.IntN(5)], Expect: r.IntN(3) * 50}
+		var asks [][]float32
+		for range 1 + r.IntN(3) {
+			asks = append(asks, df251Vec(r, df251Dim))
+		}
+		var self []string
+		if r.IntN(4) == 0 {
+			asks = asks[:0]
+			for _, row := range models[gen] {
+				if row.Emb != nil {
+					asks, self, q.Like = append(asks, row.Emb), append(self, row.keyJSON()), append(q.Like, json.RawMessage(row.keyJSON()))
+				}
+				if len(asks) == 2 {
+					break
+				}
+			}
+		} else {
+			q.Vectors = df251Asks(asks...)
+		}
+		keep := func(df251Row) bool { return true }
+		if r.IntN(3) == 0 {
+			n := []int64{-5, 1, 5, 50}[r.IntN(4)]
+			q.Where, keep = &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage(fmt.Sprint(n))}, func(x df251Row) bool { return x.N >= 0 && x.N < n }
+		}
+		vtOnly = []string{"", "rows", "codes", "walk"}[r.IntN(4)]
+		a, err := s.VectorsQuery(t.Context(), q)
+		vtOnly = ""
+		if q.Mode == "approx" && gen == gens[2] {
+			if !errors.Is(err, errIndexStale) {
+				t.Fatalf("an approximate answer without an index: %v", err)
+			}
+			mustOK(t, s.Close())
+			continue
+		}
+		if err != nil {
+			t.Fatalf("round %d %+v: %v", round, q, err)
+		}
+		st := a.Stats
+		took[st.Way]++
+		if (st.Way == "walk") != (st.Mode == "approx") && st.Mode == "approx" || q.Mode == "complete" && !st.Complete || q.Mode == "exact" && st.Way != "rows" || gen == gens[2] && st.Way != "rows" {
+			t.Fatalf("%+v: %+v", q, st)
+		}
+		if st.Way == "codes" && (st.IndexAt == nil || st.IndexAt.ID != index || !st.Complete) {
+			t.Fatalf("%+v", st)
+		}
+		if st.IndexAt != nil {
+			x := must2(s.RecordsRootAt(index, st.IndexAt.Generation))
+			b, ready, _ := annNoteParse(x.Note)
+			if b.Gen != gen || !ready || composeCommitment(st.IndexAt.Commitment, x.commit) != nil {
+				t.Fatalf("generation %d was answered by the index of %+v", gen, b)
+			}
+		}
+		for i, v := range asks {
+			k := q.K + b2i(self != nil)
+			want := df251Want(models[gen].nearest("l2sq", v, k, keep))
+			if self != nil {
+				want = slices.DeleteFunc(want, func(x string) bool { return strings.HasPrefix(x, self[i]) })
+			}
+			want = want[:min(len(want), q.K)]
+			if got := df251Hits(a.Hits[i]); st.Complete && !slices.Equal(got, want) {
+				t.Fatalf("%+v %+v: a complete answer\n%v, want\n%v", q, st, got, want)
+			}
+		}
+		if st.Reads == nil {
+			t.Fatalf("no account: %+v", st)
+		}
+		if got := net.gets.Load(); got != st.Reads.Requests || net.bytes.Load() != st.Reads.Remote || st.Reads.Wanted > st.Reads.Remote {
+			t.Fatalf("round %d, %s, like %v, where %v: the remote was asked %d times for %d bytes, the account says %+v", round, st.Way, self != nil, q.Where != nil, got, net.bytes.Load(), *st.Reads)
+		}
+		remote += b2i(st.Reads.Requests > 0)
+		if gen == gens[3] && st.Reads.Requests > 0 {
+			t.Fatalf("the head is local: %+v", *st.Reads)
+		}
+		mustOK(t, s.Close())
+	}
+	if took["rows"] < 10 || took["codes"] < 10 || took["walk"] < 5 || remote < 30 {
+		t.Fatalf("%v, %d of them remote", took, remote)
+	}
+}
+
+// A budget is refused before anything is read if no way can be within it, held while a way is under way, and never turned into an answer that looks like one.
+func TestDF255Budget(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	df249Set(t, &annPageBytes, 1<<10)
+	df249Set(t, &remoteHedge, false)
+	r := rand.New(rand.NewPCG(255, 3))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id, _, _, gens := df255Course(t, s, r)
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, false)
+	ask := func(s *Store, mode string, bytes, gets int64, gen uint64) (*VectorAnswers, error) {
+		q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gen}, Field: "emb", K: 5, Vectors: df251Asks([]float32{1, 2, 3, 4, 5}), Mode: mode, Budget: &VectorBudget{}, Select: []string{"n"}}
+		if bytes >= 0 {
+			q.Budget.Bytes = &bytes
+		}
+		if gets >= 0 {
+			q.Budget.Requests = &gets
+		}
+		return s.VectorsQuery(t.Context(), q)
+	}
+	for _, mode := range []string{"", "exact", "complete", "approx"} {
+		s := df255Fresh(t, dir, net)
+		if _, err := ask(s, mode, 0, -1, gens[0]); !errors.Is(err, errVectorBudget) || net.gets.Load() != 0 {
+			t.Fatalf("mode %q with nothing to spend: %v, %d requests", mode, err, net.gets.Load())
+		}
+		if a, err := ask(s, mode, 0, 0, gens[3]); err != nil || a.Stats.Reads.Requests != 0 || len(a.Hits[0]) != 5 { // the head is here
+			t.Fatalf("mode %q at the head: %v", mode, err)
+		}
+		mustOK(t, s.Close())
+		s = df255Fresh(t, dir, net)
+		free, err := ask(s, mode, -1, -1, gens[0])
+		mustOK(t, err)
+		cost := *free.Stats.Reads
+		mustOK(t, s.Close())
+		for _, less := range []int64{0, 1} {
+			for _, by := range []bool{false, true} {
+				s := df255Fresh(t, dir, net)
+				vtOnly = free.Stats.Way
+				b, g := cost.Remote-less, int64(-1)
+				if by {
+					b, g = -1, cost.Requests-less
+				}
+				a, err := ask(s, mode, b, g, gens[0])
+				vtOnly = ""
+				if net.gets.Load() > cost.Requests && by || net.bytes.Load() > cost.Remote && !by {
+					t.Fatalf("mode %q: %d requests for %d bytes, of %d and %d", mode, net.gets.Load(), net.bytes.Load(), g, b)
+				}
+				if err == nil && (!slices.Equal(df251Hits(a.Hits[0]), df251Hits(free.Hits[0])) && a.Stats.Way == free.Stats.Way || a.Stats.Mode != free.Stats.Mode) {
+					t.Fatalf("mode %q: another answer: %+v", mode, a.Stats)
+				}
+				if err != nil && !errors.Is(err, errVectorBudget) || err == nil && less == 1 && a.Stats.Way == free.Stats.Way {
+					t.Fatalf("mode %q, %d less than the %+v it takes: %v", mode, less, cost, err)
+				}
+				// A store that refused goes on: what was fetched is kept, and the question is answered when the budget allows it.
+				if again, err := ask(s, mode, -1, -1, gens[0]); err != nil || again.Stats.Complete != free.Stats.Complete {
+					t.Fatalf("after a refusal: %v", err)
+				}
+				mustOK(t, s.Close())
+			}
+		}
+	}
+	// Once everything was fetched it costs nothing any more.
+	s = df255Fresh(t, dir, net)
+	defer s.Close()
+	must2(ask(s, "exact", -1, -1, gens[0]))
+	if a, err := ask(s, "exact", 0, 0, gens[0]); err != nil || a.Stats.Reads.Requests != 0 {
+		t.Fatalf("what is cached is free: %v", err)
+	}
+	// Damaged answers of the remote are no vectors.
+	net.bad.Store(true)
+	for _, mode := range []string{"exact", "complete", "approx"} {
+		if a, err := ask(s, mode, -1, -1, gens[1]); err == nil {
+			t.Fatalf("mode %q: damaged content gave %+v", mode, a.Stats)
+		}
+	}
+	net.bad.Store(false)
+	for _, mode := range []string{"exact", "complete", "approx"} {
+		must2(ask(s, mode, -1, -1, gens[1]))
+	}
+}
+
+// Everything in remote packs, map nodes too, as in a store that was restored to read only: the account has the nodes.
+func TestDF255AllRemote(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	df249Set(t, &annPageBytes, 1<<10)
+	df249Set(t, &remoteHedge, false)
+	r := rand.New(rand.NewPCG(255, 4))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id, _, models, gens := df255Course(t, s, r)
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, true)
+	for _, mode := range []string{"exact", "complete", "approx"} {
+		for _, n := range []int64{0, 1} { // with an expression or without
+			s := df255Fresh(t, dir, net)
+			q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[0]}, Field: "emb", K: 5, Vectors: df251Asks([]float32{1, 2, 3, 4, 5}), Mode: mode, Select: []string{"n"}}
+			keep := func(df251Row) bool { return true }
+			if n > 0 {
+				q.Where, keep = &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage("5")}, func(x df251Row) bool { return x.N >= 0 && x.N < 5 }
+			}
+			a := must2(s.VectorsQuery(t.Context(), q))
+			want := df251Want(models[gens[0]].nearest("l2sq", []float32{1, 2, 3, 4, 5}, 5, keep))
+			if got := df251Hits(a.Hits[0]); a.Stats.Complete && !slices.Equal(got, want) {
+				t.Fatalf("%v, want %v", got, want)
+			}
+			// Opening a generation reads a few nodes before there is an account, and an expression reads the rows.
+			if rest := net.gets.Load() - a.Stats.Reads.Requests; n == 0 && (rest < 0 || rest > 12) || a.Stats.Reads.Requests == 0 {
+				t.Fatalf("mode %s: %d requests, the account says %+v", mode, net.gets.Load(), *a.Stats.Reads)
+			}
+			mustOK(t, s.Close())
+		}
+	}
+	// An index that it costs too much to open does not stand before rows that are here by now.
+	s = df255Fresh(t, dir, net)
+	defer s.Close()
+	q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[0]}, Field: "emb", K: 5, Vectors: df251Asks([]float32{1, 2, 3, 4, 5}), Mode: "exact", Select: []string{"n"}}
+	must2(s.VectorsQuery(t.Context(), q))
+	q.Mode, q.Budget = "", &VectorBudget{Requests: new(int64(0))}
+	if a := must2(s.VectorsQuery(t.Context(), q)); a.Stats.Way != "rows" || a.Stats.Reads.Requests != 0 || !strings.Contains(strings.Join(a.Stats.Why, ";"), "to open it") {
+		t.Fatalf("%+v", a.Stats)
+	}
+	q.Mode = "approx"
+	if _, err := s.VectorsQuery(t.Context(), q); !errors.Is(err, errVectorBudget) {
+		t.Fatal(err)
+	}
+}
+
+// A snapshot is answered by what it names: after its source and index went on, after retention, in an archive's new home, in a fork; and says what is missing.
+func TestDF255Snapshots(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	r := rand.New(rand.NewPCG(255, 5))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id, index, models, gens := df255Course(t, s, r)
+	keep := func(gen uint64, series string) *VectorSnapshot {
+		t.Helper()
+		return must2(s.VectorSnapshotKeep(id, &VectorKeep{Generation: gen, Name: "release", Series: series}))
+	}
+	one := keep(gens[0], "")
+	series, _, _ := strings.Cut(one.Snapshot, "@")
+	three, four := keep(gens[2], series), keep(0, series)
+	if len(one.Indexes) != 1 || one.Indexes[0].ID != index || len(three.Indexes) != 0 || len(three.Why) != 1 || len(four.Indexes) != 1 || four.Source.Generation != gens[3] || four.Snapshot != series+"@3" {
+		t.Fatalf("%+v %+v %+v", one, three, four)
+	}
+	// The same operation again is the same snapshot; other requests are refused.
+	op := newUUIDv7()
+	a, b := must2(s.VectorSnapshotKeep(id, &VectorKeep{Name: "x", Operation: op})), must2(s.VectorSnapshotKeep(id, &VectorKeep{Name: "x", Operation: op}))
+	if a.Snapshot != b.Snapshot {
+		t.Fatalf("%+v %+v", a, b)
+	}
+	other := must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
+	plain := must2(s.TypedCreate(df244Schema(t, `{"fields":[{"name":"id","type":"int64"}],"key":["id"]}`), "")).ID
+	for _, x := range []struct {
+		id  string
+		q   VectorKeep
+		err error
+	}{{id, VectorKeep{}, errVectors}, {id, VectorKeep{Name: "a/b"}, errVectors}, {id, VectorKeep{Name: "x", Generation: gens[2], Indexes: []string{index}}, errAnnStale}, {id, VectorKeep{Name: "x", Indexes: []string{other}}, errNoAnn},
+		{id, VectorKeep{Series: newUUIDv7()}, errNoSuchFileTree}, {other, VectorKeep{Series: series}, errVolumeConflict}, {plain, VectorKeep{Name: "x"}, errVectors}, {id, VectorKeep{Name: "x", Generation: 99}, errNoSuchRecords}} {
+		if got, err := s.VectorSnapshotKeep(x.id, &x.q); !errors.Is(err, x.err) {
+			t.Fatalf("%+v: %+v %v, want %v", x.q, got, err, x.err)
+		}
+	}
+	// The collection and its index go on, and retention takes all it may.
+	rows := df251Islands(r, 400)
+	df251Load(t, s, id, rows, VectorLoad{})
+	must2(s.VectorIndexRefresh(t.Context(), index, 0, true))
+	must2(s.RecordsRetain(id, 1))
+	must2(s.RecordsRetain(index, 1))
+	if left := must2(s.RecordsGenerations(id)); !slices.Contains(left, gens[0]) || slices.Contains(left, gens[1]) || !slices.Contains(left, gens[2]) {
+		t.Fatalf("retention left %v of %v", left, gens)
+	}
+	asks := [][]float32{{1, 2, 3, 4, 5}, rows[3].Emb, {9, 0, 1, 0, 9}}
+	check := func(s *Store, name string, gen uint64, mode string, way string) *VectorAnswers {
+		t.Helper()
+		vtOnly = way
+		defer func() { vtOnly = "" }()
+		a, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, Snapshot: name, Field: "emb", K: 7, Vectors: df251Asks(asks...), Mode: mode})
+		mustOK(t, err)
+		if a.Snap != name || a.Root.Generation != gen || a.Root.Commitment == "" || a.Stats.Way != way {
+			t.Fatalf("snapshot %s: %+v %+v", name, a.Root, a.Stats)
+		}
+		for i, v := range asks {
+			if got, want := df251Hits(a.Hits[i]), df251Want(models[gen].nearest("l2sq", v, 7, func(df251Row) bool { return true })); a.Stats.Complete && !slices.Equal(got, want) {
+				t.Fatalf("snapshot %s: %v, want %v", name, got, want)
+			}
+		}
+		return a
+	}
+	for _, way := range []string{"rows", "codes", "walk"} {
+		if a := check(s, one.Snapshot, gens[0], "", way); way != "rows" && *a.Stats.IndexAt != one.Indexes[0] {
+			t.Fatalf("%+v, the snapshot names %+v", a.Stats.IndexAt, one.Indexes[0])
+		}
+	}
+	if a := check(s, three.Snapshot, gens[2], "complete", "rows"); len(a.Stats.Why) == 0 || !strings.Contains(a.Stats.Why[0], "no index") {
+		t.Fatalf("%+v", a.Stats)
+	}
+	if _, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, Snapshot: three.Snapshot, Field: "emb", K: 7, Vectors: df251Asks(asks...), Mode: "approx"}); !errors.Is(err, errIndexStale) {
+		t.Fatalf("an index that the snapshot does not name answered: %v", err)
+	}
+	// A question by another metric finds no index of it.
+	if a, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, Snapshot: one.Snapshot, Field: "emb", Metric: "ip", K: 7, Vectors: df251Asks(asks...), Mode: "complete"}); err != nil || a.Stats.Way != "rows" || a.Stats.IndexAt != nil {
+		t.Fatalf("%v %+v", err, a.Stats)
+	}
+	// A fork of the generation has the same contents: the index that is named answers for it, and only then.
+	fork := must2(s.RecordsFork(id, gens[0], ""))
+	q := &VectorQuery{Version: 1, From: RecordsAt{ID: fork.ID}, Field: "emb", K: 7, Vectors: df251Asks(asks...), Mode: "approx", Index: index}
+	if a := must2(s.VectorsQuery(t.Context(), q)); a.Stats.Way != "walk" || a.Stats.IndexAt.Generation != one.Indexes[0].Generation {
+		t.Fatalf("%+v", a.Stats)
+	}
+	must2(s.TypedCommit(fork.ID, &TypedBatch{Raw: []json.RawMessage{json.RawMessage(`{"op":"delete","key":` + rows[0].keyJSON() + `}`), json.RawMessage(`{"op":"put","row":{"tag":"zz","id":1,"n":1}}`)}}))
+	if _, err := s.VectorsQuery(t.Context(), q); !errors.Is(err, errIndexStale) {
+		t.Fatalf("an index of other contents answered for a fork: %v", err)
+	}
+	if l := must2(s.VectorSnapshots(id)); len(l) != 4 || l[0].Snapshot != one.Snapshot || len(must2(s.VectorSnapshots(other))) != 0 {
+		t.Fatalf("%+v", l)
+	}
+	mustOK(t, s.Close())
+
+	// The archive of a snapshot has both; where it is brought in, it answers as it did, though neither was ever the newest there.
+	file := filepath.Join(t.TempDir(), "a.tar")
+	bin := filepath.Join(t.TempDir(), "zeros3")
+	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	run := func(args ...string) string {
+		t.Helper()
+		var out, errs bytes.Buffer
+		c := exec.Command(bin, args...)
+		c.Stdout, c.Stderr = &out, &errs
+		if err := c.Run(); err != nil {
+			t.Fatalf("%q: %v %s", args, err, errs.String())
+		}
+		return out.String() + errs.String()
+	}
+	to := t.TempDir()
+	mustOK(t, must2(OpenStore(to)).Close())
+	run("capture", "archive", "-store", dir, "-out", file, one.Snapshot)
+	run("archive", "import", "-store", to, file)
+	s = must2(OpenStore(to))
+	for _, way := range []string{"rows", "codes", "walk"} {
+		check(s, one.Snapshot, gens[0], "", way)
+	}
+	if x := must2(s.VectorSnapshotAt(one.Snapshot)); len(x.Missing) != 0 {
+		t.Fatalf("%+v", x)
+	}
+	mustOK(t, s.Close())
+	if out := run("vectors", "query", "-store", to, "-snapshot", one.Snapshot, "-field", "emb", "-vector", "[1,2,3,4,5]", "-k", "3", "-mode", "complete"); strings.Count(out, `"query":0`) != 3 || !strings.Contains(out, one.Source.Commitment) {
+		t.Fatal(out)
+	}
+	if out := run("vectors", "snapshots", "-store", to); !strings.Contains(out, one.Snapshot) {
+		t.Fatal(out)
+	}
+	if out := run("vectors", "places", id, "-store", to, "-field", "emb"); !strings.Contains(out, one.Indexes[0].Commitment) || !strings.Contains(out, one.Source.Commitment) {
+		t.Fatal(out)
+	}
+	if out := run("vectors", "query", id, "-store", to, "-gen", fmt.Sprint(gens[0]), "-field", "emb", "-vector", "[1,2,3,4,5]", "-explain", "-remote-bytes", "0", "-remote-requests", "0", "-expect-questions", "9"); !strings.Contains(out, `"way":"codes"`) {
+		t.Fatal(out)
+	}
+	if out := run("vectors", "keep", id, "-store", to, "-name", "again", "-index", index); !strings.Contains(out, one.Indexes[0].Commitment) {
+		t.Fatal(out)
+	}
+	// Without its index the snapshot says so, and the rows answer.
+	s = must2(OpenStore(to))
+	defer s.Close()
+	mustOK(t, s.RecordsDelete(index))
+	if x := must2(s.VectorSnapshotAt(one.Snapshot)); len(x.Missing) != 1 || !strings.Contains(x.Missing[0], index) {
+		t.Fatalf("%+v", x)
+	}
+	if a := check(s, one.Snapshot, gens[0], "complete", "rows"); len(a.Stats.Why) == 0 || !strings.Contains(a.Stats.Why[0], index) {
+		t.Fatalf("%+v", a.Stats)
+	}
+	// An index that was made anew under the collection is not the one that the snapshot names.
+	must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "emb", Without: true}))
+	check(s, one.Snapshot, gens[0], "complete", "rows")
+	mustOK(t, s.RecordsDelete(id))
+	if _, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, Snapshot: one.Snapshot, Field: "emb", K: 1, Vectors: df251Asks(asks[0])}); !errors.Is(err, errNoSuchRecords) {
+		t.Fatalf("a snapshot without its source: %v", err)
+	}
+	for _, q := range []VectorQuery{{Snapshot: "x"}, {Snapshot: one.Snapshot, From: RecordsAt{ID: id}}, {From: RecordsAt{ID: id}, Expect: -1}, {From: RecordsAt{ID: id}, Budget: &VectorBudget{Bytes: new(int64(-1))}}, {From: RecordsAt{ID: id}, Mode: "complete", Effort: 3}} {
+		q.Version, q.Field, q.K, q.Vectors = 1, "emb", 1, df251Asks(asks[0])
+		if _, err := s.VectorsQuery(t.Context(), &q); !errors.Is(err, errVectors) {
+			t.Fatalf("%+v: %v", q, err)
+		}
+	}
+	if _, err := s.VectorSnapshotAt(newUUIDv7()); !errors.Is(err, errVectorSnap) {
+		t.Fatal(err)
+	}
+}
+
+// A snapshot and what it names stay with their owner.
+func TestDF255Owners(t *testing.T) {
+	s := newTestStore(t)
+	cfg := df145Serve(t, s)
+	df231Owner(t, s, "one")
+	df231Owner(t, s, "two")
+	a, b := df231At(cfg, "one"), df231At(cfg, "two")
+	call := func(c syncClientConfig, op string, q url.Values, body []byte, want int) []byte {
+		t.Helper()
+		method, name, _ := strings.Cut(op, " ")
+		resp, data, err := c.signAndDo(t.Context(), method, zeros3RecordsPrefix+name+"?"+q.Encode(), body, nil)
+		mustOK(t, err)
+		if resp.StatusCode != want {
+			t.Fatalf("%s: %d %s", op, resp.StatusCode, data)
+		}
+		return data
+	}
+	var root struct{ ID string }
+	mustOK(t, json.Unmarshal(call(a, "POST typed/create", nil, []byte(df251Schema(df251Dim)), 200), &root))
+	on := url.Values{"id": {root.ID}}
+	df251Load(t, s, root.ID, []df251Row{{Tag: "a", ID: 1, Emb: []float32{1, 2, 3, 4, 5}}, {Tag: "a", ID: 2, Emb: []float32{1, 2, 3, 4, 9}}}, VectorLoad{})
+	call(a, "POST vectors/index-build", on, []byte(`{"field":"emb"}`), 200)
+	call(b, "POST vectors/keep", on, []byte(`{"name":"x"}`), 404)
+	var x VectorSnapshot
+	mustOK(t, json.Unmarshal(call(a, "POST vectors/keep", on, []byte(`{"name":"x"}`), 200), &x))
+	series, _, _ := strings.Cut(x.Snapshot, "@")
+	if len(x.Indexes) != 1 || s.ownerOf("tree", series) == nil {
+		t.Fatalf("%+v", x)
+	}
+	named := url.Values{"snapshot": {x.Snapshot}}
+	call(b, "GET vectors/snapshots", named, nil, 404)
+	call(a, "GET vectors/snapshots", named, nil, 200)
+	if got := call(b, "GET vectors/snapshots", nil, nil, 200); string(bytes.TrimSpace(got)) != "[]" {
+		t.Fatalf("another's snapshots: %s", got)
+	}
+	if got := call(a, "GET vectors/snapshots", on, nil, 200); !bytes.Contains(got, []byte(x.Snapshot)) {
+		t.Fatalf("%s", got)
+	}
+	call(b, "GET vectors/places", url.Values{"id": {root.ID}, "field": {"emb"}}, nil, 404)
+	call(a, "GET vectors/places", url.Values{"id": {root.ID}, "field": {"emb"}}, nil, 200)
+	ask := []byte(`{"version":1,"snapshot":"` + x.Snapshot + `","field":"emb","k":1,"vectors":[[1,2,3,4,4]]}`)
+	call(b, "POST vectors/query", nil, ask, 404)
+	if got := call(a, "POST vectors/query", nil, ask, 200); !bytes.Contains(got, []byte(`"hits":[[{"key":["a",1],"distance":1,`)) {
+		t.Fatalf("%s", got)
+	}
+	// An index of one owner is not used, nor kept, for another who names it; nor is a series gone on with.
+	var mine struct{ ID string }
+	mustOK(t, json.Unmarshal(call(b, "POST typed/create", nil, []byte(df251Schema(df251Dim)), 200), &mine))
+	call(b, "POST vectors/query", nil, []byte(`{"version":1,"from":{"id":"`+mine.ID+`"},"index":"`+x.Indexes[0].ID+`","field":"emb","k":1,"vectors":[[1,2,3,4,4]]}`), 404)
+	call(b, "POST vectors/keep", url.Values{"id": {mine.ID}}, []byte(`{"name":"x","indexes":["`+x.Indexes[0].ID+`"]}`), 404)
+	call(b, "POST vectors/keep", url.Values{"id": {mine.ID}}, []byte(`{"series":"`+series+`"}`), 404)
+}
+
+// Questions to a cold generation at once, with a budget or without, and a collection that goes on and whose old generations are taken away meanwhile.
+func TestDF255Beside(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	df249Set(t, &annPageBytes, 1<<10)
+	r := rand.New(rand.NewPCG(255, 6))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id, index, models, gens := df255Course(t, s, r)
+	snap := must2(s.VectorSnapshotKeep(id, &VectorKeep{Generation: gens[0], Name: "x"}))
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, false)
+	s = df255Fresh(t, dir, net)
+	defer s.Close()
+	var wg sync.WaitGroup
+	ctx, stop := context.WithTimeout(t.Context(), 20*time.Second)
+	defer stop()
+	for w := range 6 {
+		r := rand.New(rand.NewPCG(255, uint64(100+w)))
+		wg.Go(func() {
+			for range 15 {
+				v := df251Vec(r, df251Dim)
+				q := &VectorQuery{Version: 1, Snapshot: snap.Snapshot, Field: "emb", K: 6, Vectors: df251Asks(v), Mode: []string{"exact", "complete", "approx"}[w%3]}
+				if w == 4 {
+					q.Budget = &VectorBudget{Bytes: new(int64(r.IntN(1 << 20)))}
+				}
+				a, err := s.VectorsQuery(ctx, q)
+				if w == 4 && errors.Is(err, errVectorBudget) {
+					continue
+				}
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				if want := df251Want(models[gens[0]].nearest("l2sq", v, 6, func(df251Row) bool { return true })); a.Stats.Complete && !slices.Equal(df251Hits(a.Hits[0]), want) {
+					t.Errorf("%v, want %v", df251Hits(a.Hits[0]), want)
+				}
+			}
+		})
+	}
+	for i := range 3 {
+		df251Load(t, s, id, df251Islands(r, 50), VectorLoad{})
+		must2(s.VectorIndexRefresh(t.Context(), index, 0, i == 1))
+		must2(s.RecordsRetain(id, 1))
+		must2(s.RecordsRetain(index, 1))
+	}
+	wg.Wait()
+	ended, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := s.VectorsQuery(ended, &VectorQuery{Version: 1, Snapshot: snap.Snapshot, Field: "emb", K: 6, Vectors: df251Asks([]float32{1, 2, 3, 4, 5}), Mode: "complete"}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("a request that was given up: %v", err)
+	}
+}
+
+// What is read once is shared by the questions that are expected, and a price rises with what it has to fetch.
+func TestDF255Prices(t *testing.T) {
+	if n := vtSpread(0, 5) + vtSpread(1, 1); n != 1 || vtSpread(100, 1) < .999 || vtSpread(100, 1e6) < 99.9 || vtSpread(100, 1e6) > 100 {
+		t.Fatalf("%v", n)
+	}
+	var h vtMost
+	l := []float64{5, 1, 4, 4, math.Inf(1), 0, 9, 2}
+	for i, x := range l {
+		h.add(x, 3)
+		want := slices.Sorted(slices.Values(l[:i+1]))
+		if want = want[:min(3, len(want))]; h[0] != want[len(want)-1] || !slices.Equal(slices.Sorted(slices.Values(h)), want) {
+			t.Fatalf("%v, want %v", h, want)
+		}
+	}
+	ws := make([]remoteWant, 10)
+	for i := range ws {
+		ws[i].hi = int64(i)
+	}
+	n, at := 0, 0
+	for l := range vtWindows(ws, 12) {
+		for range l {
+			if ws[at].hi != int64(at) {
+				t.Fatal("order")
+			}
+			at++
+		}
+		n++
+	}
+	if at != 10 || n != 3 { // 0 to 5, 6 and 7, 8 and 9
+		t.Fatalf("%d in %d windows", at, n)
+	}
+	if (*vecReads)(nil).on() || (*vecReads)(nil).take(ws) != nil || (*vecReads)(nil).spent() != nil || (*vecReads)(nil).roll(ws).at(3) != nil {
+		t.Fatal("no account")
+	}
+}

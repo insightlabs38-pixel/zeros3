@@ -282928,7 +282928,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
 	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
 	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true,
-	"GET " + zeros3RecordsPrefix + "vectors/index-status": true, "GET " + zeros3RecordsPrefix + "vectors/index-check": true, "POST " + zeros3RecordsPrefix + "vectors/index-build": true,
+	"POST " + zeros3RecordsPrefix + "vectors/keep": true, "GET " + zeros3RecordsPrefix + "vectors/snapshots": true, "GET " + zeros3RecordsPrefix + "vectors/places": true, "GET " + zeros3RecordsPrefix + "vectors/index-status": true, "GET " + zeros3RecordsPrefix + "vectors/index-check": true, "POST " + zeros3RecordsPrefix + "vectors/index-build": true,
 	"POST " + zeros3RecordsPrefix + "vectors/index-refresh": true, "POST " + zeros3RecordsPrefix + "vectors/index-measure": true, "POST " + zeros3RecordsPrefix + "vectors/index-drop": true,
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
@@ -283005,7 +283005,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	switch op {
 	case "GET list", "POST create", "POST import", "POST typed/create":
 		return nil
-	case "GET index-list", "GET vectors/loads": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
+	case "GET index-list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
 		if q.Get("id") == "" {
 			return nil
 		}
@@ -331655,6 +331655,8 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 		{errAnnCorrupt, http.StatusInternalServerError, "DamagedIndex"},
 		{errAnn, http.StatusBadRequest, "InvalidArgument"},
 		{errVectors, http.StatusBadRequest, "InvalidArgument"},
+		{errVectorBudget, http.StatusBadRequest, "BudgetExhausted"},
+		{errVectorSnap, http.StatusNotFound, "NoSuchSnapshot"},
 		{errVectorsNoLoad, http.StatusNotFound, "NoSuchLoad"},
 		{errIndexUnique, http.StatusConflict, "IndexNotUnique"},
 		{errIndexValue, http.StatusUnprocessableEntity, "IndexValueType"},
@@ -350400,7 +350402,7 @@ func (s *Store) VectorLoadDrop(stage string) error {
 
 // vectorsOp carries out the operations below "vectors/" for recordsOp. ownRecords checked id.
 func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
-	q := parseVolQuery(rawQuery, "id", "gen", "rows", "note", "index", "rebuild")
+	q := parseVolQuery(rawQuery, "id", "gen", "rows", "note", "index", "rebuild", "field", "snapshot")
 	id, gen, rows, rebuild := q.q.Get("id"), uint64(q.num("gen", false)), q.num("rows", false), q.flag("rebuild")
 	if q.err != nil {
 		return nil, q.err
@@ -350479,6 +350481,11 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 		if err := exactJSON(body, &x); err != nil {
 			return nil, err
 		}
+		if x.Snapshot != "" && o != nil {
+			if err := s.ownSnapshot(o, x.Snapshot); err != nil {
+				return nil, err
+			}
+		}
 		for _, id := range []string{x.From.ID, x.Index} { // all it names is in the body
 			if id == "" {
 				continue
@@ -350488,6 +350495,39 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 			}
 		}
 		return s.VectorsQuery(ctx, &x)
+	case "POST vectors/keep": // section 16zz14
+		var x VectorKeep
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		if o == nil {
+			return s.VectorSnapshotKeep(id, &x)
+		}
+		if x.Series != "" {
+			if err := s.ownHas(o, "tree", x.Series, errVectorSnap); err != nil {
+				return nil, err
+			}
+		}
+		for _, id := range x.Indexes {
+			if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+		return s.vectorKeep(id, &x, o)
+	case "GET vectors/snapshots":
+		if name := q.q.Get("snapshot"); name != "" {
+			if o != nil {
+				if err := s.ownSnapshot(o, name); err != nil {
+					return nil, err
+				}
+			}
+			x, err := s.VectorSnapshotAt(name)
+			return []*VectorSnapshot{x}, err
+		}
+		l, err := s.VectorSnapshots(id)
+		return slices.DeleteFunc(l, func(x *VectorSnapshot) bool { return o != nil && s.ownSnapshot(o, x.Snapshot) != nil }), err
+	case "GET vectors/places":
+		return s.VectorPlaces(id, q.q.Get("field"), gen)
 	}
 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
 }
@@ -350508,7 +350548,16 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
   index-check INDEX [-gen N]        prove it against its source
   index-drop INDEX
   query ID -field NAME (-vector V | -vectors FILE | -like KEY) [-k N] [-metric l2sq|cosine|ip] [-where EXPR] [-select A,B] [-gen N]
-        [-mode auto|exact|approx] [-recall R | -effort N] [-use-index ID] [-against N] [-explain]
+        [-mode auto|exact|complete|approx] [-recall R | -effort N] [-use-index ID] [-against N] [-explain]
+  query -snapshot SERIES@N ...      the same of a snapshot: of the generation and the indexes that it names
+        [-expect-questions N] [-remote-bytes N] [-remote-requests N]
+                                    where old generations are in remote packs: how many questions are going to follow, which says what is worth
+                                    fetching, and what the request may cost there; -explain prices every way
+  keep ID -name NAME [-gen N] [-series SERIES] [-index ID ...]
+                                    name a generation and the generations of its indexes that answer for it as one snapshot, a capture: retention
+                                    keeps them, and zeros3 capture archive SERIES@N carries them
+  snapshots [ID]                    and what of them is missing here
+  places ID -field NAME [-gen N]    which generations of indexes answer, and what is local, cached or remote
                                     the nearest rows, as JSON lines {"query","key","distance","row"}; how they were found is the last line of
                                     standard error. V is a JSON array, KEY one of a row's key values whose vector is the question, EXPR as
                                     in records query. -against: then what generation N answers otherwise, {"query","came"|"went"|"moved":...}`
@@ -350945,7 +350994,7 @@ func runVectors(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	n, known := map[string]int{"load": 2, "loads": 0, "drop": 1, "query": 1, "index-build": 1, "index-status": 1, "index-refresh": 1, "index-measure": 1, "index-check": 1, "index-drop": 1}[cmd]
+	n, known := map[string]int{"load": 2, "loads": 0, "drop": 1, "query": 1, "index-build": 1, "index-status": 1, "index-refresh": 1, "index-measure": 1, "index-check": 1, "index-drop": 1, "keep": 1, "snapshots": 0, "places": 1}[cmd]
 	if !known {
 		usage()
 	}
@@ -350960,19 +351009,28 @@ func runVectors(args []string) {
 	note := f.String("note", "", "load: a note kept with the generation")
 	null, utc := f.String("null", "", "load, CSV: a cell of this text outside quotes is null"), f.Bool("utc", false, "load, CSV: timestamps without a zone are UTC")
 	vector, like, k := f.String("vector", "", "query: a question, a JSON array"), f.String("like", "", "query: the vector of the row with this key is the question"), f.Int("k", 10, "query: rows of an answer")
-	metric, mode, recall, effort := f.String("metric", "", "query: l2sq, cosine or ip"), f.String("mode", "", "query: auto, exact or approx"), f.Float64("recall", 0, "query: the share of the true nearest rows wanted of an index"), f.Int("effort", 0, "query: how wide an index is searched")
+	metric, mode, recall, effort := f.String("metric", "", "query: l2sq, cosine or ip"), f.String("mode", "", "query: auto, exact, complete or approx"), f.Float64("recall", 0, "query: the share of the true nearest rows wanted of an index"), f.Int("effort", 0, "query: how wide an index is searched")
 	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
 	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
 	sample, unmeasured, rebuild := f.Int("sample", 0, "index-build, index-measure: so many rows are the questions"), f.Bool("unmeasured", false, "index-build: do not measure it"), f.Bool("rebuild", false, "index-refresh: from the rows alone")
 	round := f.Bool("round", false, "elements that float32 does not have become the nearest it has")
 	part := f.Int("part", 32, "MiB sent at once, about")
 	var indexes idxList
-	f.Var(&indexes, "index", "load: an index that goes on with the collection in the same decision")
+	f.Var(&indexes, "index", "load: an index that goes on with the collection in the same decision; keep: one that the snapshot names")
+	name, series, snapshot := f.String("name", "", "keep: the snapshot's name"), f.String("series", "", "keep: a series of snapshots that goes on"), f.String("snapshot", "", "query: SERIES@N")
+	expected := f.Int("expect-questions", 0, "query: questions in all that this generation is going to be asked")
+	most, requests := f.Int64("remote-bytes", -1, "query: at most, from remote packs"), f.Int64("remote-requests", -1, "query: at most, to the remote")
 	arg := recordsArgs(f, args[1:])
-	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || cmd == "index-build" && *field == "" || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 {
+	if *snapshot != "" {
+		n = 0
+	}
+	if cmd == "places" && *field == "" || cmd == "keep" && *name == "" && *series == "" || *snapshot != "" && (cmd != "query" || *gen != 0) {
 		usage()
 	}
-	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "load" || cmd == "drop" || strings.HasPrefix(cmd, "index-") && cmd != "index-status" && cmd != "index-check", false, fail)
+	if len(arg) != n && !((cmd == "loads" || cmd == "snapshots") && len(arg) == 1) || cmd == "index-build" && *field == "" || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 {
+		usage()
+	}
+	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "load" || cmd == "drop" || cmd == "keep" || strings.HasPrefix(cmd, "index-") && cmd != "index-status" && cmd != "index-check", false, fail)
 	c := &vectorClient{call, *part << 20}
 	var out any
 	var err error
@@ -350987,6 +351045,23 @@ func runVectors(args []string) {
 		err = c.ask("GET vectors/loads", q, nil, &out)
 	case "drop":
 		err = c.ask("POST vectors/drop", url.Values{"id": {arg[0]}}, nil, &out)
+	case "keep":
+		b, err := json.Marshal(&VectorKeep{Generation: *gen, Name: *name, Series: *series, Operation: newUUIDv7(), Indexes: indexes})
+		fail(err)
+		out, err = c.call("POST vectors/keep", url.Values{"id": {arg[0]}}, b)
+		fail(err)
+	case "snapshots":
+		q := url.Values{}
+		if len(arg) > 0 {
+			q.Set("id", arg[0])
+		}
+		err = c.ask("GET vectors/snapshots", q, nil, &out)
+	case "places":
+		q := url.Values{"id": {arg[0]}, "field": {*field}}
+		if *gen > 0 {
+			q.Set("gen", strconv.FormatUint(*gen, 10))
+		}
+		err = c.ask("GET vectors/places", q, nil, &out)
 	case "index-status", "index-check", "index-drop", "index-refresh":
 		q := url.Values{"id": {arg[0]}}
 		if *gen > 0 {
@@ -351016,8 +351091,27 @@ func runVectors(args []string) {
 		out, err = c.call("POST vectors/"+cmd, url.Values{"id": {arg[0]}}, b)
 		fail(err)
 	case "query":
-		x := VectorQuery{Version: vqVersion, From: RecordsAt{ID: arg[0], Generation: *gen}, Field: *field, Metric: VectorMetric(*metric), K: *k, Mode: *mode, Recall: *recall,
-			Effort: *effort, Index: *index, Against: *against, Explain: *explain}
+		x := VectorQuery{Version: vqVersion, Field: *field, Metric: VectorMetric(*metric), K: *k, Mode: *mode, Recall: *recall,
+			Effort: *effort, Index: *index, Against: *against, Explain: *explain, Expect: *expected}
+		if *snapshot == "" {
+			x.From = RecordsAt{ID: arg[0], Generation: *gen}
+		} else {
+			var l []*VectorSnapshot
+			fail(c.ask("GET vectors/snapshots", url.Values{"snapshot": {*snapshot}}, nil, &l))
+			if len(l) != 1 {
+				fail(fmt.Errorf("%w: %s", errVectorSnap, *snapshot))
+			}
+			x.From = l[0].Source // for the questions of a file
+		}
+		if *most >= 0 || *requests >= 0 {
+			x.Budget = &VectorBudget{}
+			if *most >= 0 {
+				x.Budget.Bytes = most
+			}
+			if *requests >= 0 {
+				x.Budget.Requests = requests
+			}
+		}
 		if *sel != "" {
 			x.Select = strings.Split(*sel, ",")
 		}
@@ -351033,6 +351127,9 @@ func runVectors(args []string) {
 		if *vectors != "" {
 			err = c.questions(&x, *vectors, *round)
 			fail(err)
+		}
+		if *snapshot != "" {
+			x.From, x.Snapshot = RecordsAt{}, *snapshot
 		}
 		err = c.query(&x, os.Stdout)
 		fail(errors.Join(err, closeStore()))
@@ -351673,6 +351770,9 @@ func (s *Store) annUsable(t *TypedReader, field *TypedField, metric VectorMetric
 		switch {
 		case errors.Is(err, errAnnStale) || errors.Is(err, errNoSuchRecords) || errors.Is(err, errNoAnn):
 			why = append(why, id+": no generation of it answers for this generation of the source")
+			continue
+		case errors.Is(err, errVectorBudget): // the rows may be here
+			why = append(why, id+": to open it: "+err.Error())
 			continue
 		case err != nil:
 			return out, why, err
@@ -352388,6 +352488,7 @@ type vecReads struct {
 	budget VectorBudget
 	mu     sync.Mutex
 	st     VectorReads
+	no     error // the last refusal
 }
 
 func (s *Store) newVecReads(b *VectorBudget) *vecReads {
@@ -352572,7 +352673,8 @@ func (x *vecReads) take(ws []remoteWant) error {
 	defer x.mu.Unlock() // also so that one of two that want the same pays for it
 	n := x.look(ws, &plan)
 	if why := x.overLocked(n); why != "" {
-		return fmt.Errorf("%w: %s", errVectorBudget, why)
+		x.no = fmt.Errorf("%w: %s", errVectorBudget, why)
+		return x.no
 	}
 	x.st.add(n)
 	plan.flush()
@@ -353172,7 +353274,7 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 		w := &VectorWay{Way: "codes", Index: v.name(), x: v}
 		wide := math.Float64frombits(g.wide.Load()) // as often as it was k before
 		if wide == 0 {
-			wide = 12
+			wide = 3
 		}
 		ms, r := few(min(wide*float64(k), float64(count)))
 		one := float64(g.st.Vertices)*dim*vtPrices.code/1e6/cores + ms + x.link(r)
@@ -353234,21 +353336,18 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 	return out, nil
 }
 
-// vtOnly is the only way that tests and the lab let choose take.
+// vtOnly is the way that choose takes whatever it costs, if it may: for tests and the lab.
 var vtOnly string
 
 // choose marks the ways that the request does not allow, and returns the cheapest of the others; nil: none is left.
 func (a *vqAt) choose(q *VectorQuery, l []*VectorWay) (best *VectorWay) {
 	for _, w := range l {
-		if w.Not == "" && vtOnly != "" && w.Way != vtOnly {
-			w.Not = "test"
-		}
 		if w.Not == "" && a.reads.on() {
 			if over := a.reads.over(w.Reads); over != "" {
 				w.Not = "over the budget: " + over
 			}
 		}
-		if w.Not == "" && (best == nil || w.MS < best.MS) {
+		if w.Not == "" && (best == nil || w.MS < best.MS && best.Way != vtOnly || w.Way == vtOnly && best.Way != vtOnly) {
 			best = w
 		}
 	}
@@ -353341,7 +353440,32 @@ func (s *Store) VectorSnapshotKeep(source string, q *VectorKeep) (*VectorSnapsho
 	return s.vectorKeep(source, q, nil)
 }
 
-func (s *Store) vectorKeep(source string, q *VectorKeep, claim func(series string) error) (*VectorSnapshot, error) {
+// ownSnapshot checks that a snapshot and all that it names are an owner's.
+func (s *Store) ownSnapshot(o *owner, name string) error {
+	none := fmt.Errorf("%w: %s", errVectorSnap, name)
+	series, _, err := captureArg(name)
+	if err != nil {
+		return vlErr("snapshot: %v", err)
+	}
+	if err := s.ownHas(o, "tree", series, none); err != nil {
+		return err
+	}
+	x, err := s.VectorSnapshotAt(name)
+	if err != nil {
+		return err
+	}
+	for _, m := range slices.Concat([]RecordsAt{x.Source}, x.Indexes) {
+		if _, err := s.RecordsRootAt(m.ID, 0); errors.Is(err, errNoSuchRecords) {
+			continue // it is missing, and nobody's
+		}
+		if err := s.ownHas(o, "records", m.ID, none); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Store) vectorKeep(source string, q *VectorKeep, o *owner) (*VectorSnapshot, error) {
 	if q.Operation = cmp.Or(q.Operation, newUUIDv7()); !validSnapshotUUID(q.Operation) || q.Series != "" && !validSnapshotUUID(q.Series) || q.Series == "" && !validBuildJob(q.Name) {
 		return nil, vlErr("a snapshot has a name of letters, digits, '.', '_' and '-', and its series and operation are UUIDs")
 	}
@@ -353378,7 +353502,9 @@ func (s *Store) vectorKeep(source string, q *VectorKeep, claim func(series strin
 			return nil, err
 		}
 		for _, r := range l {
-			ids = append(ids, r.ID)
+			if s.ownHas(o, "records", r.ID, errNoSuchRecords) == nil {
+				ids = append(ids, r.ID)
+			}
 		}
 	}
 	var why []string
@@ -353396,8 +353522,8 @@ func (s *Store) vectorKeep(source string, q *VectorKeep, claim func(series strin
 	}
 	var t *FileTree
 	if fresh {
-		if claim != nil {
-			if err := claim(series); err != nil {
+		if o != nil {
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"tree", series}}}); err != nil {
 				return nil, err
 			}
 		}
@@ -353531,6 +353657,10 @@ func (a *vqAt) pinned(pins []RecordsAt, id string) (out []*AnnReader, why []stri
 			continue
 		}
 		x, err := a.s.annOpenFor(m.ID, m.Generation, a.reads)
+		if errors.Is(err, errVectorBudget) {
+			why = append(why, m.ID+": to open it: "+err.Error())
+			continue
+		}
 		if err != nil {
 			return out, why, err
 		}
@@ -353555,18 +353685,18 @@ func (r *AnnReader) fitsFor(a *vqAt) string {
 	return r.unfit(a.field, a.metric)
 }
 
-// annHead charges and starts the reads of all that opening an index reads, in one round.
+// annHead charges and starts the reads of all that opening an index reads, in one round. The front page is for walks alone, which ask for it.
 func (x *vecReads) annHead(rd *RecordsReader) error {
 	if !x.on() || x.s.vols.ann.get(rd.root.commit) != nil {
 		return nil
 	}
-	if err := x.nodes(rd.root.tree, func(lo, hi string) bool { return lo < annRowKey || hi == "" || hi > annDeadKey }); err != nil {
+	if err := x.nodes(rd.root.tree, func(lo, hi string) bool { return lo < annRowKey || (hi == "" || hi > annDeadKey) && lo < annFrontKey }); err != nil {
 		return err
 	}
 	var ws []remoteWant
 	for _, from := range []string{"", annDeadKey} {
 		it := rd.view.iter(from)
-		for it.next() && (from != "" || it.key < annRowKey) {
+		for it.next() && (it.key < annRowKey || from != "" && it.key < annFrontKey) {
 			v, err := recDecode(it.val)
 			if err != nil {
 				return err
@@ -353672,6 +353802,9 @@ func (a *vqAt) byWay(ctx context.Context, q *VectorQuery, asks [][]byte, k int, 
 		return out, err
 	}
 	stale := func() error {
+		if a.reads != nil && a.reads.no != nil {
+			return a.reads.no
+		}
 		return fmt.Errorf("%w: no vector index of %s answers for it: %s", errIndexStale, a.at, strings.Join(st.Why, "; "))
 	}
 	anns := make([]*vqAnn, 0, len(l))

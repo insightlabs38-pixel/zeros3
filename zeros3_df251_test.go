@@ -1169,6 +1169,7 @@ func df251Map(l []df251Row) df251Rows {
 // a change that leaves the index behind, which costs time and no rows; a refresh, an interrupted build, a rebuild; the whole in an archive elsewhere,
 // where answers and exact distances are the same; the index taken away.
 func TestDF251Course(t *testing.T) {
+	df249Set(t, &vtOnly, "walk") // what follows is of the graph; of so few rows mode auto has nearer ways (DF255)
 	flat := annFlat
 	annFlat = 200
 	defer func() { annFlat = flat }()
