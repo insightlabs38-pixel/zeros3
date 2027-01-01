@@ -1,0 +1,13 @@
+=== RUN   TestGenerationLifecycleRepack5041
+=== RUN   TestGenerationLifecycleRepack5041/default
+    reference_test.go:198: arm=default removed=9 newly_dead_packs=0 newly_dead_bytes=0 before_disk=20725760 post_gc_disk=20692992 final_disk=20692992 selected=0 carry_read=0 written=0 reclaimed=0 exact=true
+=== RUN   TestGenerationLifecycleRepack5041/delta
+    reference_test.go:198: arm=delta removed=9 newly_dead_packs=0 newly_dead_bytes=0 before_disk=20725760 post_gc_disk=20692992 final_disk=20692992 selected=0 carry_read=0 written=0 reclaimed=0 exact=true
+=== RUN   TestGenerationLifecycleRepack5041/full
+    reference_test.go:198: arm=full removed=9 newly_dead_packs=0 newly_dead_bytes=0 before_disk=20725760 post_gc_disk=20692992 final_disk=17158144 selected=4 carry_read=14791834 written=14938194 reclaimed=3531530 exact=true
+--- PASS: TestGenerationLifecycleRepack5041 (2.39s)
+    --- PASS: TestGenerationLifecycleRepack5041/default (0.89s)
+    --- PASS: TestGenerationLifecycleRepack5041/delta (0.96s)
+    --- PASS: TestGenerationLifecycleRepack5041/full (0.54s)
+PASS
+ok  	command-line-arguments	2.404s

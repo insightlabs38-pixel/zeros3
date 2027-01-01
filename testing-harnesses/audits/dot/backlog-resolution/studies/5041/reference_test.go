@@ -32,7 +32,11 @@ func disk5041(p string) (int64, error) {
 }
 func TestGenerationLifecycleRepack5041(t *testing.T) {
 	ctx := context.Background()
-	for _, arm := range []string{"default", "delta", "full"} {
+	arms := []string{"default", "delta", "full"}
+	if os.Getenv("ZS_DELTA5041_ONLY") == "1" {
+		arms = []string{"delta"}
+	}
+	for _, arm := range arms {
 		t.Run(arm, func(t *testing.T) {
 			root := os.Getenv("ZS_SYNC5032")
 			dir := t.TempDir()
@@ -132,8 +136,13 @@ func TestGenerationLifecycleRepack5041(t *testing.T) {
 				t.Fatal(pre.Issues)
 			}
 			old := map[[2]string]int64{}
-			for _, p := range s.packUsages(pre.live()) {
+			var baselineLive int
+			for _, p := range s.packUsagesLive(pre.liveSet()) {
 				old[[2]string{p.Tier, p.ID}] = p.DeadBytes
+				baselineLive += p.LiveRecords
+			}
+			if baselineLive == 0 {
+				t.Fatal("native binary premark contains no live pack records")
 			}
 			before, e := disk5041(dir)
 			must(e)
@@ -154,7 +163,7 @@ func TestGenerationLifecycleRepack5041(t *testing.T) {
 			}
 			delta := map[[2]string]int64{}
 			var newly int64
-			for _, p := range s.packUsages(after.live()) {
+			for _, p := range s.packUsagesLive(after.liveSet()) {
 				k := [2]string{p.Tier, p.ID}
 				if n, ok := old[k]; ok && p.DeadBytes > n {
 					delta[k] = p.DeadBytes - n

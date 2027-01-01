@@ -1,0 +1,88 @@
+=== RUN   TestPuffinDeletionVector5047
+=== RUN   TestPuffinDeletionVector5047/upstream_complete/go-complete-java-payloadgo-dv.puffin
+    regression_test.go:146: kind=upstream_complete label=go-complete-java-payload cardinality=5 bytes=50 source_sha=c64643e27752cb748a3e5251755c75c620244e3140b06c4a1f2f7d17ba6e489d exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/java-payloadgo-dv-payload.bin
+    regression_test.go:146: kind=upstream_range label=java-payload cardinality=5 bytes=50 source_sha=c64643e27752cb748a3e5251755c75c620244e3140b06c4a1f2f7d17ba6e489d exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/python-externally-generated-rangepython-dv-payload.bin
+    regression_test.go:146: kind=upstream_range label=python-externally-generated-range cardinality=3 bytes=46 source_sha=1feddd3c1447917f37705547f036cf45045e396dae567e3589ff85a4f843812a exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/python-packed-1python-packed.bin
+    regression_test.go:146: kind=upstream_range label=python-packed-1 cardinality=3 bytes=46 source_sha=25ab2ca5d11f3798eb02f0826cd9934b0f2d4ef951dc85e0a7c17076ff14e9de exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/python-packed-47python-packed.bin
+    regression_test.go:146: kind=upstream_range label=python-packed-47 cardinality=4 bytes=48 source_sha=df29d6d0dd9b0f5cccfdf3c3c1da3ba4bebc8f899599f5e9a0d173f752540dfa exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/python-packed-95python-packed.bin
+    regression_test.go:146: kind=upstream_range label=python-packed-95 cardinality=1 bytes=42 source_sha=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/python-packed-137python-packed.bin
+    regression_test.go:146: kind=upstream_range label=python-packed-137 cardinality=5 bytes=50 source_sha=c64643e27752cb748a3e5251755c75c620244e3140b06c4a1f2f7d17ba6e489d exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/python-packed-187python-packed.bin
+    regression_test.go:146: kind=upstream_range label=python-packed-187 cardinality=6 bytes=52 source_sha=75ce1002793f1572305a83a25c37f5f5a1f357bf4545ff86c7a9130afcdd37d2 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_range/python-packed-239python-packed.bin
+    regression_test.go:146: kind=upstream_range label=python-packed-239 cardinality=2 bytes=44 source_sha=c571327cb01ac1de6972713cbf6cc1fc3c2cab8b581ee0bc3fe6d8b56963fd5b exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/upstream_non_dv/java-empty.puffin
+=== RUN   TestPuffinDeletionVector5047/upstream_non_dv/java-metric.puffin
+=== RUN   TestPuffinDeletionVector5047/upstream_non_dv/java-metric-zstd.puffin
+=== RUN   TestPuffinDeletionVector5047/external_producer/owid-null-or-rangemixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=owid-null-or-range cardinality=4534 bytes=4747 source_sha=65f7c32288023a1afac01ad963613b374c1fd15edc2f3227ac9f2f3d24ebfe44 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/owid-country-inmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=owid-country-in cardinality=5022 bytes=43 source_sha=549de37c35f5d2b57e69788faf86999e56f1bbb01fe58bac95323f3f1b338181 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/owid-betweenmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=owid-between cardinality=29452 bytes=8232 source_sha=c9819b6f0d171fd510f8c696bf5ad4fa37735b510c90e2dad0219649dc929094 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/owid-not-inmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=owid-not-in cardinality=3504 bytes=7048 source_sha=b2238a37c9455a850c5b4b710b889e7d637ba3ff1647f564f2a9542b96dddaa0 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/owid-fractionmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=owid-fraction cardinality=14278 bytes=131 source_sha=a7b1c768760bc3497d792a8ceb056937520eaf283a86dd019ffc5969c7689693 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/owid-nullmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=owid-null cardinality=25294 bytes=171 source_sha=36106e9afff14773a84f54eadd7d2e816fecadad31bc718f61bd669f63e06d34 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/go-rangemixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=go-range cardinality=2361 bytes=3971 source_sha=0b20d95497c119870909dd0a906b31c8d523eb9b0b335a04042e5b4ebb8a6d94 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/go-boolean-andmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=go-boolean-and cardinality=1044 bytes=2128 source_sha=16d92eec47f78ebf8b321a476ce30bb900c075fb6366c52fcb6378bac5d3ac72 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/go-nullmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=go-null cardinality=1 bytes=42 source_sha=326f2eb62d4d837a10030b66502d90b4743b79f79b7938cb0210b2b459953312 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/go-string-rangemixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=go-string-range cardinality=35 bytes=39 source_sha=3eb67723262a342a162c03353f1dd3a99bfeaa735dc8087744ea62c633c2d8cd exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/go-not-equalmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=go-not-equal cardinality=8077 bytes=43 source_sha=3cf9514a6873238a23c972d4bd739b1f234cbb64510eb10e8ff47ec56867daef exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/arraymixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=array cardinality=3 bytes=46 source_sha=a5e64abb5dacf3e7febe111383d2f1935cebbcb6ae50465e134a2ba1c26e6e0d exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/bitmapmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=bitmap cardinality=10000 bytes=8232 source_sha=7a6134c12599f5966f92f53611381f344848043f574434ee7f0f29af0e9af59e exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/runmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=run cardinality=100000 bytes=49 source_sha=baa5f49fbad78af4964d9ec7eaf2d6327b2d2ca1f4dcf54e2394dfff2e36d58e exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/multi-highmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=multi-high cardinality=4 bytes=108 source_sha=27df3f559088d0c9656e061aa66dfa80e4d9ec9d89a6c4a084c3cd491ce016df exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/emptymixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=empty cardinality=0 bytes=20 source_sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 exact_range_and_membership=true
+=== RUN   TestPuffinDeletionVector5047/external_producer/empty-high-key-gapsmixed-generated.puffin
+    regression_test.go:146: kind=external_producer label=empty-high-key-gaps cardinality=2 bytes=68 source_sha=3bfe9fbb3c87750b9031d71ce163d79fc52009247f3534e6bcb2c133047f68b2 exact_range_and_membership=true
+--- PASS: TestPuffinDeletionVector5047 (0.09s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_complete/go-complete-java-payloadgo-dv.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/java-payloadgo-dv-payload.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/python-externally-generated-rangepython-dv-payload.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/python-packed-1python-packed.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/python-packed-47python-packed.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/python-packed-95python-packed.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/python-packed-137python-packed.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/python-packed-187python-packed.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_range/python-packed-239python-packed.bin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_non_dv/java-empty.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_non_dv/java-metric.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/upstream_non_dv/java-metric-zstd.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/owid-null-or-rangemixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/owid-country-inmixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/owid-betweenmixed-generated.puffin (0.02s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/owid-not-inmixed-generated.puffin (0.01s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/owid-fractionmixed-generated.puffin (0.01s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/owid-nullmixed-generated.puffin (0.01s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/go-rangemixed-generated.puffin (0.01s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/go-boolean-andmixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/go-nullmixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/go-string-rangemixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/go-not-equalmixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/arraymixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/bitmapmixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/runmixed-generated.puffin (0.02s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/multi-highmixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/emptymixed-generated.puffin (0.00s)
+    --- PASS: TestPuffinDeletionVector5047/external_producer/empty-high-key-gapsmixed-generated.puffin (0.00s)
+PASS
+ok  	_/tmp/zs-puffin5047-extracted	0.101s

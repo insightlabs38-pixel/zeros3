@@ -1,0 +1,7 @@
+=== RUN   TestParquetRewrittenCodec5040
+    reference_test.go:173: source=owid-snappy.parquet mode=scatter codec=none file=owid-snappy-scatter-none.parquet rows=32440 bytes=2815215 wire_sha=d216b2a200e29198b2bbc98be30330bec362960915f0e5b7d23d4aab8361e1cf total_alloc=69444648 wall_ms=146.248 exact=true
+    reference_test.go:150: parquetz3: corrupt: byte array of 808583178 bytes in 47624
+--- FAIL: TestParquetRewrittenCodec5040 (0.34s)
+FAIL
+FAIL	command-line-arguments	0.358s
+FAIL

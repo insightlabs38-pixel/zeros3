@@ -1,0 +1,8 @@
+=== RUN   TestPositionPathStream5036
+    reference_test.go:177: profile=plain mode=stream source_bytes=293882433 metered_bytes=274997980 rows=2367358 paths=3090 alloc=1965289736 wall_ms=2589.252 exact=true
+    reference_test.go:177: profile=zstd mode=stream source_bytes=3682777 metered_bytes=145755 rows=2367358 paths=3090 alloc=3260226136 wall_ms=6440.017 exact=true
+    reference_test.go:168: zstd whole digest 3090 17082541b79f58f3b004a65fd28a8ebc90f4f54b048c4ae4e2d90d68a209971e
+--- FAIL: TestPositionPathStream5036 (9.28s)
+FAIL
+FAIL	command-line-arguments	9.307s
+FAIL

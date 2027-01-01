@@ -11,7 +11,9 @@ rep('body = append(body, vals...)\n\t\th := &tcFields{}','''body = append(body, 
 		payload := body
 		switch pqFlatCodec5040 {
 		case repPQCodecNone:
-		case repPQCodecSnappy, repPQCodecGzip:
+		case repPQCodecSnappy:
+			payload=repSNEncodeFragments(body,repSNEncodeRef)
+		case repPQCodecGzip:
 			if payload,packErr = pqPack(pqFlatCodec5040,body);packErr!=nil{return}
 		case repPQCodecZstd:
 			payload=arrayZstd(body,true)

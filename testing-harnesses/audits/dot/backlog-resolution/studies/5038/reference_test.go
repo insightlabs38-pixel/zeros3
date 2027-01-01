@@ -282,7 +282,7 @@ func TestRecordCatalogRebuild5038(t *testing.T) {
 				}
 			}
 		}
-		if nodeRaw != stats.NodeBytes || nodeCount != stats.NodesNew {
+		if nodeRaw != stats.NodeBytes || int64(nodeCount) != stats.NodesNew {
 			t.Fatal("node inventory not exact", nodeRaw, stats.NodeBytes, nodeCount, stats.NodesNew)
 		}
 		t.Logf("label=%s generation=%d records=%d key_bytes=%d value_bytes=%d root=%x tree=%x node_raw=%d nodes=%d metadata_block_wire=%d catalog_raw=%d catalog_wire=%d archive_bytes=%d total_alloc=%d reconstruct_ms=%d exact=true", label, head.Gen, head.Records, kb, vb, head.commit, tree.sum, nodeRaw, nodeCount, metaStored, catRaw, catStored, st.ArchiveBytes, after.TotalAlloc-before.TotalAlloc, elapsed.Milliseconds())

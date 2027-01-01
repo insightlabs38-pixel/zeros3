@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -257199,6 +257199,11 @@
+ 	case 0:
+ 		return b, nil
+ 	case 1:
++		// The reference encoder has 16-bit fragment positions. A larger page
++		// is one Snappy stream over independent 64 KiB fragments, not one fragment.
++		if len(b) > repSNFragmentSize {
++			return repSNEncodeFragments(b, repSNEncodeRef), nil
++		}
+ 		return repSNEncodeRef(b), nil
+ 	case 2:
+ 		var z bytes.Buffer

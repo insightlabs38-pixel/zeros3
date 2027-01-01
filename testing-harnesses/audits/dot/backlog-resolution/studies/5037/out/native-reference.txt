@@ -1,0 +1,8 @@
+=== RUN   TestNativeLender5037
+    reference_test.go:202: source_files=1467 source_bytes=25174198 source_sha=e6d413bfbd59c6999a783d5656a44695f6d447b2fc09f34d7c91527ed4ea53d8 rep=0 candidate=false archive_sha=d741320db79f1a7b0edf0884e64de2c9fc7566d02c70570daf1559bbe32a2107 archive_ms=12994 reads=1817 p50_us=1212 p99_us=75484 granted=6 denied_native=0 denied_sched=30 exact=true
+    reference_test.go:202: source_files=1467 source_bytes=25174198 source_sha=e6d413bfbd59c6999a783d5656a44695f6d447b2fc09f34d7c91527ed4ea53d8 rep=1 candidate=true archive_sha=d741320db79f1a7b0edf0884e64de2c9fc7566d02c70570daf1559bbe32a2107 archive_ms=13187 reads=3699 p50_us=659 p99_us=26217 granted=0 denied_native=130 denied_sched=0 exact=true
+    reference_test.go:202: source_files=1467 source_bytes=25174198 source_sha=e6d413bfbd59c6999a783d5656a44695f6d447b2fc09f34d7c91527ed4ea53d8 rep=2 candidate=false archive_sha=d741320db79f1a7b0edf0884e64de2c9fc7566d02c70570daf1559bbe32a2107 archive_ms=9944 reads=1620 p50_us=910 p99_us=51604 granted=2 denied_native=0 denied_sched=2 exact=true
+    reference_test.go:202: source_files=1467 source_bytes=25174198 source_sha=e6d413bfbd59c6999a783d5656a44695f6d447b2fc09f34d7c91527ed4ea53d8 rep=3 candidate=true archive_sha=d741320db79f1a7b0edf0884e64de2c9fc7566d02c70570daf1559bbe32a2107 archive_ms=23255 reads=6041 p50_us=1118 p99_us=10610 granted=0 denied_native=228 denied_sched=0 exact=true
+--- PASS: TestNativeLender5037 (73.59s)
+PASS
+ok  	command-line-arguments	73.654s
