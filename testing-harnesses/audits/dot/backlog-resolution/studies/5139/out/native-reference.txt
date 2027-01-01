@@ -1,0 +1,8 @@
+=== RUN   TestNativeAdaptiveDerivedRanges5139
+    reference_test.go:286: phase=1 source_rows=16512 raw_diff_callbacks=512 affected_original_ranges=7 new_split_boundaries=0 current_ranges=32 nonempty=32 max_rows=725 selected_rows=3712 native_scan_logical=183431 full_scan_logical=814770 changed_payload=199165 exact=true
+    reference_test.go:286: phase=2 source_rows=37559 raw_diff_callbacks=21047 affected_original_ranges=7 new_split_boundaries=31 current_ranges=63 nonempty=63 max_rows=799 selected_rows=24759 native_scan_logical=1243681 full_scan_logical=1875020 changed_payload=1345387 exact=true
+    reference_test.go:286: phase=3 source_rows=33152 raw_diff_callbacks=4407 affected_original_ranges=15 new_split_boundaries=0 current_ranges=63 nonempty=63 max_rows=799 selected_rows=4733 native_scan_logical=240822 full_scan_logical=1651776 changed_payload=260037 exact=true
+    reference_test.go:286: phase=4 source_rows=35356 raw_diff_callbacks=2204 affected_original_ranges=15 new_split_boundaries=0 current_ranges=63 nonempty=63 max_rows=799 selected_rows=6937 native_scan_logical=352470 full_scan_logical=1763424 changed_payload=380573 exact=true
+--- PASS: TestNativeAdaptiveDerivedRanges5139 (4.42s)
+PASS
+ok  	command-line-arguments	4.467s
