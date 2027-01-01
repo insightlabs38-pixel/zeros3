@@ -1,0 +1,72 @@
+[
+  {
+    "name": "cdf5-wide-dim.nc",
+    "bytes": 4294967444,
+    "allocated": 8192,
+    "prefix_sha": "b5ad84b960e9fc20cc67c3c2a799a94a5b47e83f89a35df30c92c52031835cb4",
+    "queries": [
+      {
+        "variable": "samples",
+        "point": [
+          0
+        ],
+        "dtype": "uint8",
+        "value": 17,
+        "wire_sha": "4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a"
+      },
+      {
+        "variable": "samples",
+        "point": [
+          4294967295
+        ],
+        "dtype": "uint8",
+        "value": 83,
+        "wire_sha": "8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643"
+      },
+      {
+        "variable": "samples",
+        "point": [
+          4294967310
+        ],
+        "dtype": "uint8",
+        "value": 129,
+        "wire_sha": "591b7cc95037822dec5a4d593a2e2e8b19c07ddd2570e5699003d17f14c440a6"
+      }
+    ]
+  },
+  {
+    "name": "cdf2-wide-single.nc",
+    "bytes": 4294967408,
+    "allocated": 8192,
+    "prefix_sha": "3561457df8bde3df7283892108a2260b4e4991c10b75b80bdc8f2a7418711a6b",
+    "queries": [
+      {
+        "variable": "samples",
+        "point": [
+          0
+        ],
+        "dtype": "int16",
+        "value": 3,
+        "wire_sha": "583c7dfb7b3055d99465544032a571e10a134b1b6f769422bbb71fd7fa167a5d"
+      },
+      {
+        "variable": "samples",
+        "point": [
+          2147483647
+        ],
+        "dtype": "int16",
+        "value": 55,
+        "wire_sha": "797427cf8368051fe7b8e3e9d5ade9c5bc9d0cf96f4f3fad2a1e1d7848368188"
+      },
+      {
+        "variable": "samples",
+        "point": [
+          2147483658
+        ],
+        "dtype": "int16",
+        "value": -317,
+        "wire_sha": "bf07434b038f6245fc82ee2c3ae607bb2595c279a7d6f971e3def9a244ff398d"
+      }
+    ]
+  }
+]

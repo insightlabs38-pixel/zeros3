@@ -1,0 +1,16 @@
+=== RUN   TestNativeSeekableWriter5288
+    reference_test.go:145: owner-r0 fixed raw=11212395 compressed=3614068 frames=172 new+table=3614068 elapsed=841.979811ms
+    reference_test.go:145: owner-r1 fixed raw=11970451 compressed=3849333 frames=183 new+table=3849333 elapsed=2.534760023s
+    reference_test.go:145: owner-r2 fixed raw=12284426 compressed=3948771 frames=188 new+table=3948771 elapsed=2.063698654s
+    reference_test.go:145: owner-r0 cdc raw=11212395 compressed=3504528 frames=116 new+table=3504528 elapsed=895.747741ms
+    reference_test.go:145: owner-r1 cdc raw=11970451 compressed=3735553 frames=124 new+table=2070585 elapsed=1.824189842s
+    reference_test.go:145: owner-r2 cdc raw=12284426 compressed=3833253 frames=127 new+table=646841 elapsed=961.360838ms
+    reference_test.go:145: photo-r0 fixed raw=1640224 compressed=1100785 frames=26 new+table=1100785 elapsed=200.560159ms
+    reference_test.go:145: photo-r1 fixed raw=1640320 compressed=1100867 frames=26 new+table=1100867 elapsed=1.007222704s
+    reference_test.go:145: photo-r2 fixed raw=1640416 compressed=1101122 frames=26 new+table=1101122 elapsed=200.190871ms
+    reference_test.go:145: photo-r0 cdc raw=1640224 compressed=1101848 frames=24 new+table=1101848 elapsed=242.599332ms
+    reference_test.go:145: photo-r1 cdc raw=1640320 compressed=1101932 frames=24 new+table=16230 elapsed=140.132392ms
+    reference_test.go:145: photo-r2 cdc raw=1640416 compressed=1102158 frames=24 new+table=47921 elapsed=237.197647ms
+--- PASS: TestNativeSeekableWriter5288 (11.68s)
+PASS
+ok  	command-line-arguments	11.712s

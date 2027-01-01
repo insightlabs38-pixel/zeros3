@@ -1,0 +1,10 @@
+=== RUN   TestCDFWide5298
+    wide_test.go:58: cdf5-wide-dim.nc logical=4294967444 allocated=8192 point=[0] physical=132 bytes=1
+    wide_test.go:58: cdf5-wide-dim.nc logical=4294967444 allocated=8192 point=[4294967295] physical=4294967427 bytes=1
+    wide_test.go:58: cdf5-wide-dim.nc logical=4294967444 allocated=8192 point=[4294967310] physical=4294967442 bytes=1
+    wide_test.go:58: cdf2-wide-single.nc logical=4294967408 allocated=8192 point=[0] physical=88 bytes=2
+    wide_test.go:58: cdf2-wide-single.nc logical=4294967408 allocated=8192 point=[2147483647] physical=4294967382 bytes=2
+    wide_test.go:58: cdf2-wide-single.nc logical=4294967408 allocated=8192 point=[2147483658] physical=4294967404 bytes=2
+--- PASS: TestCDFWide5298 (0.00s)
+PASS
+ok  	command-line-arguments	0.018s

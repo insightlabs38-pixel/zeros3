@@ -1,0 +1,1 @@
+Portable exact streaming function extracted from pending native5296 source passed actual26 files/750 windows,117 empty, exact independent raw output SHA. No native acceptance. This validates exceptional rank-one record interleave and scalar/empty paths before native build.
