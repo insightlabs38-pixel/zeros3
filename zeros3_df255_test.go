@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -181,11 +182,18 @@ func TestDF255Cells(t *testing.T) {
 						}
 						all = append(all, VectorCandidate{key, d})
 					}
+					type cell struct {
+						key    string
+						lo, hi float64
+					}
+					var cells []cell
 					bounds := func(key string, p *annPoint) {
 						d, _ := VectorDistance(typ, c.metric, ask, vals[key])
 						est := g.cell(&code, p)
 						if lo, hi := g.least(&code, p, est, true), g.greatest(&code, p, est); !(lo <= d && d <= hi) {
 							t.Fatalf("%v bits %d dim %d: a distance of %v is not between %v and %v", c, bits, dim, d, lo, hi)
+						} else {
+							cells = append(cells, cell{key, lo, hi})
 						}
 					}
 					if g.cells == nil {
@@ -219,6 +227,20 @@ func TestDF255Cells(t *testing.T) {
 					mustOK(t, err)
 					if !slices.IsSorted(keys) || kind == "graph" && (each[0] != len(keys) || int(n) != len(all)) {
 						t.Fatalf("%d keys, %v, compared %d of %d", len(keys), each, n, len(all))
+					}
+					if kind == "graph" { // and no more are kept than the bounds ask for
+						cells = slices.DeleteFunc(cells, func(x cell) bool {
+							_, in := slices.BinarySearch(only, x.key)
+							return only != nil && !in
+						})
+						slices.SortFunc(cells, func(x, y cell) int { return cmp.Compare(x.hi, y.hi) })
+						need := 0
+						for _, x := range cells {
+							need += b2i(len(cells) < k || x.lo <= cells[k-1].hi)
+						}
+						if need != len(keys) {
+							t.Fatalf("%v bits %d: %d rows are left for k %d, the bounds leave %d", c, bits, len(keys), k, need)
+						}
 					}
 					for _, h := range all[:min(k, len(all))] {
 						if _, ok := slices.BinarySearch(keys, h.Tuple); !ok {
