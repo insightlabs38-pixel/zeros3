@@ -1,0 +1,13 @@
+=== RUN   TestPositionRunSelection5051
+    regression_test.go:89: profile=zstd mode=selected arm=0 bytes=3792618 rows=4245 callbacks=3126 alloc=3433248752 wall_ms=2954.617
+    regression_test.go:89: profile=zstd mode=selected arm=1 bytes=3792618 rows=4245 callbacks=3126 alloc=200594400 wall_ms=414.649
+    regression_test.go:89: profile=zstd mode=none arm=0 bytes=3792618 rows=0 callbacks=3126 alloc=3432889240 wall_ms=5307.606
+    regression_test.go:89: profile=zstd mode=none arm=1 bytes=3792618 rows=0 callbacks=3126 alloc=200240320 wall_ms=376.379
+    regression_test.go:89: profile=plain mode=selected arm=0 bytes=294011084 rows=4245 callbacks=3126 alloc=2076416480 wall_ms=1935.173
+    regression_test.go:89: profile=plain mode=selected arm=1 bytes=294011084 rows=4245 callbacks=3126 alloc=2076416040 wall_ms=1076.110
+    regression_test.go:89: profile=plain mode=none arm=0 bytes=294011084 rows=0 callbacks=3126 alloc=2076061904 wall_ms=2323.303
+    regression_test.go:89: profile=plain mode=none arm=1 bytes=294011084 rows=0 callbacks=3126 alloc=2076062608 wall_ms=1046.913
+--- PASS: TestPositionRunSelection5051 (15.47s)
+=== RUN   TestPositionRunsNative5051
+--- PASS: TestPositionRunsNative5051 (0.00s)
+PASS
