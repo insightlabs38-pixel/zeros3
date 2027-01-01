@@ -1,0 +1,222 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "fecd29662f2fcb7c3c5fed525f20adb41f3cdd722908ca9fd621cac2b53a1ba5"
+ 
+ // END rgProducerSource
+ 
+@@ -201720,11 +201720,12 @@
+ 	// a volume's generation number with other content, so the graph must not take its old references for it
+ 	cache volCache
+ 
+-	published uint64                   // counts generations of trees that got their names
+-	captured  map[string][]string      // by a tree's generation: the generations its capture names, none if it is not one
+-	expHeld   map[string][]string      // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
+-	txns      rootTxns                 // transactions that publish roots (section 16zx)
+-	recLocks  map[string]chan struct{} // per record collection: one batch, fork or deletion at a time (section 16zz4)
++	published      uint64                   // counts generations of trees that got their names
++	captured       map[string][]string      // by a tree's generation: the generations its capture names, none if it is not one
++	expHeld        map[string][]string      // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
++	txns           rootTxns                 // transactions that publish roots (section 16zx)
++	recLocks       map[string]chan struct{} // per record collection: one batch, fork or deletion at a time (section 16zz4)
++	typedSummaries typedSummaryMemo         // immutable fixed-width field aggregate cache
+ }
+ 
+ // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
+@@ -334348,6 +334349,192 @@
+ 	return st, nil
+ }
+ 
++// TypedRangeSummaryRequest selects one current typed field and a complete key
++// range. Values use the same missing/null and ordering semantics as native
++// typed scans and query min/max. Cache entries are only for fixed-width fields.
++type TypedRangeSummaryRequest struct {
++	Field            string
++	From, To, Prefix []TypedValue
++}
++type TypedRangeSummary struct {
++	Rows, Present, Null, Missing     int64
++	Min, Max                         TypedValue
++	NodesRead, MemoHits, RowsDecoded int64
++}
++type typedSummaryKey struct {
++	id     string
++	schema [32]byte
++	ref    volRef
++	field  uint32
++}
++type typedSummaryMemo struct {
++	mu       sync.RWMutex
++	cur, old map[typedSummaryKey]TypedRangeSummary
++}
++
++const typedSummaryMemoEntries = 8192
++
++func (m *typedSummaryMemo) get(k typedSummaryKey) (TypedRangeSummary, bool) {
++	m.mu.RLock()
++	v, ok := m.cur[k]
++	if !ok {
++		v, ok = m.old[k]
++	}
++	m.mu.RUnlock()
++	return v, ok
++}
++func (m *typedSummaryMemo) put(k typedSummaryKey, v TypedRangeSummary) {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	if _, ok := m.cur[k]; ok {
++		return
++	}
++	if m.cur == nil || len(m.cur) >= typedSummaryMemoEntries {
++		m.old, m.cur = m.cur, map[typedSummaryKey]TypedRangeSummary{}
++	}
++	m.cur[k] = v
++}
++func (a *TypedRangeSummary) joinSummary(b TypedRangeSummary, class uint8) error {
++	if b.Rows > math.MaxInt64-a.Rows {
++		return fmt.Errorf("%w: typed summary count overflow", errRecordsNode)
++	}
++	if b.Present > 0 {
++		if a.Present == 0 || tqCompare(class, &b.Min, &a.Min) < 0 {
++			a.Min = b.Min
++		}
++		if a.Present == 0 || tqCompare(class, &b.Max, &a.Max) > 0 {
++			a.Max = b.Max
++		}
++	}
++	a.Rows += b.Rows
++	a.Present += b.Present
++	a.Null += b.Null
++	a.Missing += b.Missing
++	return nil
++}
++func (a *TypedRangeSummary) addSummary(v TypedValue, class uint8) error {
++	if a.Rows == math.MaxInt64 {
++		return fmt.Errorf("%w: typed summary count overflow", errRecordsNode)
++	}
++	a.Rows++
++	switch v.State {
++	case TypedPresent:
++		set := func(dst *TypedValue) { *dst = v; dst.B = bytes.Clone(v.B) }
++		if a.Present == 0 || tqCompare(class, &v, &a.Min) < 0 {
++			set(&a.Min)
++		}
++		if a.Present == 0 || tqCompare(class, &v, &a.Max) > 0 {
++			set(&a.Max)
++		}
++		a.Present++
++	case TypedNull:
++		a.Null++
++	case TypedMissing:
++		a.Missing++
++	default:
++		return fmt.Errorf("%w: incomplete summary value", errRecordsNode)
++	}
++	return nil
++}
++func (t *TypedReader) summarizeNode(ctx context.Context, sel *typedSel, f *TypedField, class uint8, ref volRef, lower, upper, lo, hi string, st *TypedRangeSummary) (out TypedRangeSummary, err error) {
++	if err = ctx.Err(); err != nil {
++		return out, err
++	}
++	if ref.n == 0 || lo >= hi || upper <= lo || lower >= hi {
++		return out, nil
++	}
++	// A cache entry's complete row domain is inside the request; schema and
++	// collection binding ensure older row schemas have the same meaning.
++	// Variable fields are never retained in this cache (large values can be
++	// present); the operation still supports them by exact projected scans.
++	cache := !f.Type.bytes() && lo <= lower && upper <= hi
++	key := typedSummaryKey{t.rd.root.ID, t.schema.hash, ref, f.ID}
++	if cache {
++		if v, ok := t.rd.s.vols.typedSummaries.get(key); ok {
++			st.MemoHits++
++			return v, nil
++		}
++	}
++	n, e := t.rd.s.mapNode(recMap, ref)
++	if e != nil {
++		return out, e
++	}
++	st.NodesRead++
++	if ref.level == 0 {
++		var r TypedRow
++		for i, k := range n.keys {
++			if k < lo || k >= hi || !strings.HasPrefix(k, typedPartRow) {
++				continue
++			}
++			if e = ctx.Err(); e != nil {
++				return out, e
++			}
++			if e = sel.row(k, n.vals[i], &r); e != nil {
++				return out, e
++			}
++			st.RowsDecoded++
++			if e = out.addSummary(r.Values[0], class); e != nil {
++				return out, e
++			}
++		}
++	} else {
++		for i, c := range n.kids {
++			end := upper
++			if i+1 < len(n.keys) {
++				end = n.keys[i+1]
++			}
++			a, e := t.summarizeNode(ctx, sel, f, class, c, n.keys[i], end, lo, hi, st)
++			if e != nil {
++				return out, e
++			}
++			if e = out.joinSummary(a, class); e != nil {
++				return out, e
++			}
++		}
++	}
++	if cache {
++		t.rd.s.vols.typedSummaries.put(key, out)
++	}
++	return out, nil
++}
++
++// SummarizeRange returns exact native three-state counts and min/max of one
++// field in a complete primary-key interval, with immutable-node memoization
++// for fixed-width scalar fields. Empty present sets have null min/max. Cache
++// budgets limit retained summaries only; no range or collection is truncated.
++func (t *TypedReader) SummarizeRange(ctx context.Context, q TypedRangeSummaryRequest) (st TypedRangeSummary, err error) {
++	if err = ctx.Err(); err != nil {
++		return st, err
++	}
++	defer t.rd.s.beginRead()()
++	f, ok := t.schema.Field(q.Field)
++	if !ok {
++		return st, fmt.Errorf("%w: no field %q", errRecords, q.Field)
++	}
++	sel, err := t.pick([]string{q.Field}, false)
++	if err != nil {
++		return st, err
++	}
++	lo, hi, err := t.bounds(&TypedScan{From: q.From, To: q.To, Prefix: q.Prefix})
++	if err != nil {
++		return st, err
++	}
++	tf := tqField{Type: f.Type}
++	tf.seal()
++	actual, err := t.summarizeNode(ctx, sel, f, tf.class, t.rd.root.tree, "", "\xff", lo, hi, &st)
++	if err != nil {
++		return st, err
++	}
++	if actual.Rows > t.rd.root.Rows || actual.Present+actual.Null+actual.Missing != actual.Rows {
++		return st, fmt.Errorf("%w: typed summary disagrees with root", errRecordsNode)
++	}
++	actual.NodesRead, actual.MemoHits, actual.RowsDecoded = st.NodesRead, st.MemoHits, st.RowsDecoded
++	if actual.Present == 0 {
++		actual.Min.State, actual.Max.State = TypedNull, TypedNull
++	}
++	return actual, nil
++}
++
+ // TypedRowChange is a row that two generations hold differently. From and To are nil where a generation does not have it.
+ type TypedRowChange struct {
+ 	Tuple    string

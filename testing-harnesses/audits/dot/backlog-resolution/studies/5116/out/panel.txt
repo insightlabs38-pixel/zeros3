@@ -1,0 +1,20 @@
+=== RUN   TestTypedNativeRangeSummary5116
+    regression_test.go:192: phase=0 stock queries=48 read=42915613 alloc=65256 elapsed=22.608162ms
+    regression_test.go:210: phase=0 cycle=0 nodes=3572 hits=3804 decoded=38424 alloc=1912184 elapsed=11.028132ms exact=true
+    regression_test.go:210: phase=0 cycle=1 nodes=214 hits=4017 decoded=890 alloc=33280 elapsed=1.874706ms exact=true
+    regression_test.go:192: phase=1 stock queries=48 read=42896390 alloc=65256 elapsed=24.45055ms
+    regression_test.go:210: phase=1 cycle=0 nodes=250 hits=6045 decoded=1345 alloc=42368 elapsed=4.015697ms exact=true
+    regression_test.go:210: phase=1 cycle=1 nodes=214 hits=4016 decoded=890 alloc=33280 elapsed=1.888006ms exact=true
+    regression_test.go:192: phase=2 stock queries=48 read=42895507 alloc=64952 elapsed=25.577359ms
+    regression_test.go:210: phase=2 cycle=0 nodes=227 hits=5071 decoded=1019 alloc=36544 elapsed=1.98545ms exact=true
+    regression_test.go:210: phase=2 cycle=1 nodes=214 hits=4016 decoded=890 alloc=33280 elapsed=1.922267ms exact=true
+    regression_test.go:192: phase=3 stock queries=48 read=40751327 alloc=6636592 elapsed=58.972796ms
+    regression_test.go:210: phase=3 cycle=0 nodes=1960 hits=5352 decoded=27635 alloc=1451504 elapsed=12.683564ms exact=true
+    regression_test.go:210: phase=3 cycle=1 nodes=215 hits=4177 decoded=927 alloc=33360 elapsed=3.989277ms exact=true
+    regression_test.go:192: phase=4 stock queries=48 read=40751327 alloc=66312 elapsed=33.801148ms
+    regression_test.go:210: phase=4 cycle=0 nodes=3412 hits=3900 decoded=38461 alloc=2841480 elapsed=17.237829ms exact=true
+    regression_test.go:210: phase=4 cycle=1 nodes=215 hits=4177 decoded=927 alloc=33360 elapsed=2.836159ms exact=true
+--- PASS: TestTypedNativeRangeSummary5116 (0.80s)
+=== RUN   TestTypedSummaryScalarControls5116
+--- PASS: TestTypedSummaryScalarControls5116 (0.00s)
+PASS
