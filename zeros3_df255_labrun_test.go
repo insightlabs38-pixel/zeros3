@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -33,7 +34,12 @@ func df255Run(t *testing.T, dir, data string, lab df255Lab, link *df255Link, met
 		return nil
 	})
 	say(map[string]any{"step": "store", "local_bytes": local, "gens": lab.Gens})
-	ways := []string{"exact", "codes", "approx", "auto"}
+	ways := []string{"exact", "auto"}
+	for _, kind := range []string{"graph", "cells", "quant"} {
+		if lab.Kinds[kind] != "" {
+			ways = append(ways, "complete "+kind, "approx "+kind)
+		}
+	}
 	for _, gen := range []uint64{lab.Gens[len(lab.Gens)-1], lab.Gens[(len(lab.Gens)-1)/2]} {
 		truth := map[int][]VectorHit{}
 		for _, how := range ways {
@@ -58,14 +64,15 @@ func df255Run(t *testing.T, dir, data string, lab df255Lab, link *df255Link, met
 					link.gets.Store(0)
 					link.bytes.Store(0)
 					link.most.Store(0)
-					q := &VectorQuery{Version: 1, From: RecordsAt{ID: lab.Source, Generation: gen}, Field: "v", Metric: VectorMetric(metric), K: 10, Vectors: df251Asks(Q[i]), Mode: map[string]string{"codes": "complete", "walk": "approx"}[how], Select: []string{"tag"}}
-					if q.Mode == "" {
-						q.Mode = how
-					}
-					vtOnly = map[string]string{"codes": "codes"}[how]
+					q := &VectorQuery{Version: 1, From: RecordsAt{ID: lab.Source, Generation: gen}, Field: "v", Metric: VectorMetric(metric), K: 10, Vectors: df251Asks(Q[i]), Select: []string{"tag"}}
+					mode, kind, _ := strings.Cut(how, " ")
+					q.Mode, q.Index, vtOnly = mode, lab.Kinds[kind], map[string]string{"complete": "codes"}[mode]
 					if i == 0 || !warm {
 						q.Explain = true
 						for _, w := range must2(s.VectorsQuery(ctx, q)).Stats.Ways {
+							if w.Not != "" && w.Not != "another way is cheaper" {
+								continue
+							}
 							price = append(price, fmt.Sprintf("%s %.0f ms %d/%d KB", w.Way, w.MS, w.Reads.Requests, w.Reads.Remote/1024))
 						}
 						q.Explain = false
@@ -94,8 +101,8 @@ func df255Run(t *testing.T, dir, data string, lab df255Lab, link *df255Link, met
 				s.Close()
 				slices.Sort(ms)
 				n := int64(m)
-				fmt.Printf("gen %d %-7s warm %-5v p50 %7.1f max %7.1f first %5d | gets %4d kb %6d | charged %4d kb %6d rounds %d par %d | recall %.3f measured %d %v | %v\n", gen, how, warm, ms[len(ms)/2], ms[len(ms)-1], first, gets/n, bytes/n/1024, charged/n, chargedKB/n, rounds/n, most,
-					float64(found)/float64(of), measured/n, way, price[:min(3, len(price))])
+				fmt.Printf("gen %d %-14s warm %-5v p50 %7.1f max %7.1f first %5d | gets %4d kb %6d | charged %4d kb %6d rounds %d par %d | recall %.3f measured %d %v | %v\n", gen, how, warm, ms[len(ms)/2], ms[len(ms)-1], first, gets/n, bytes/n/1024, charged/n, chargedKB/n, rounds/n, most,
+					float64(found)/float64(of), measured/n, way, price[:min(4, len(price))])
 			}
 		}
 	}

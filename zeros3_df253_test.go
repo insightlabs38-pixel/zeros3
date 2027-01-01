@@ -862,6 +862,7 @@ func TestDF253Lifecycle(t *testing.T) {
 
 // Through `zeros3 vectors`: made, measured, asked with and without an expression, refreshed by a load, checked, dropped.
 func TestDF253Query(t *testing.T) {
+	df249Set(t, &vtOnly, "cells") // of so few rows mode auto would compare all (DF255)
 	df249Set(t, &quantCount, func(rows int64) int { return 40 })
 	r := rand.New(rand.NewPCG(6, 53))
 	s := newTestStore(t)

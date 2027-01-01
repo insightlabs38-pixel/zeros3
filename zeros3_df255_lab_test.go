@@ -46,8 +46,19 @@ func df255Load(t testing.TB, name string, limit int) [][]float32 {
 }
 
 type df255Lab struct {
-	Source, Index string
+	Source, Index string            // the graph
+	Kinds         map[string]string // graph, cells, quant: their indexes
 	Gens          []uint64
+}
+
+func df255Disk(dir string) (n int64) {
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err == nil && !fi.IsDir() {
+			n += allocatedSize(p)
+		}
+		return nil
+	})
+	return n
 }
 
 func df255Serve(t *testing.T, dir string, rtt time.Duration, bps float64) (*df255Link, func()) {
@@ -108,10 +119,23 @@ func TestDF255Lab(t *testing.T) {
 			all[i] = i
 		}
 		put(all, func(i int) []float32 { return V[i] })
-		began := time.Now()
-		r := must2(s.VectorIndexCreate(context.Background(), lab.Source, &VectorIndexBuild{Field: "v", Metric: VectorMetric(metric)}))
-		say(map[string]any{"step": "build", "s": time.Since(began).Seconds(), "bytes": r.Bytes, "recall": r.Recall})
-		lab.Index, lab.Gens = r.ID, []uint64{r.Source}
+		lab.Kinds = map[string]string{}
+		step := func(name, kind string, fn func() *VectorIndexStatus) *VectorIndexStatus {
+			was, began := df255Disk(dir+"/store"), time.Now()
+			r := fn()
+			fmt.Printf("%-8s %-6s %6.2f s, %7d KB more on disk, %7d KB in the generation\n", name, kind, time.Since(began).Seconds(), (df255Disk(dir+"/store")-was)/1024, r.Bytes/1024)
+			return r
+		}
+		for _, kind := range []string{"graph", "cells", "quant"} {
+			r := step("build", kind, func() *VectorIndexStatus {
+				return must2(s.VectorIndexCreate(context.Background(), lab.Source, &VectorIndexBuild{Field: "v", Metric: VectorMetric(metric), Kind: kind}))
+			})
+			for _, x := range r.Recall {
+				fmt.Printf("         %-6s effort %4d recall %.4f, %6.0f compared, %6.0f us\n", kind, x.Effort, x.Recall, x.Compared, x.Micros)
+			}
+			lab.Kinds[kind], lab.Gens = r.ID, []uint64{r.Source}
+		}
+		lab.Index = lab.Kinds["graph"]
 		rng := rand.New(rand.NewPCG(255, 1))
 		for g := 1; g < gens; g++ { // 2% get another vector, 2% come, scattered over the keys
 			ids := rng.Perm(n)[:n/50]
@@ -123,8 +147,14 @@ func TestDF255Lab(t *testing.T) {
 			}
 			at := 0
 			put(fresh, func(int) []float32 { at++; return V[n+(at+g*n/50)%(gens*n/20)] })
-			x := must2(s.VectorIndexRefresh(context.Background(), lab.Index, 0, false))
-			lab.Gens = append(lab.Gens, x.Source)
+			for _, kind := range []string{"graph", "cells", "quant"} {
+				x := step("refresh", kind, func() *VectorIndexStatus {
+					return must2(s.VectorIndexRefresh(context.Background(), lab.Kinds[kind], 0, df255Env("REBUILD", 0) > 0))
+				})
+				if kind == "graph" {
+					lab.Gens = append(lab.Gens, x.Source)
+				}
+			}
 		}
 		mustOK(t, s.Close())
 		must2(compactStore(dir+"/store", defaultCompactOptions()))

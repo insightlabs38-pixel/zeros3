@@ -356599,6 +356599,8 @@ func (r *QuantReader) Search(ctx context.Context, t *TypedReader, q QuantQuery) 
 	round := 8 // cells that are read together: all, if it is known which
 	if !q.Complete && q.Match == nil {
 		round = min(probe, 256)
+	} else if q.Complete && io.x.on() { // nearly all are going to be read, and a round trip is dear
+		round = 256
 	}
 	for looked := 0; len(h) > 0 && (q.Complete || looked < probe); {
 		if err := ctx.Err(); err != nil {
@@ -357111,9 +357113,15 @@ func (c *remoteDiskCache) has(id remoteObjID, idx int64) bool {
 	return ok && c.ext[i].mask&bit != 0
 }
 
-// look says what reading ws costs now; p gets the ranges of what has to be fetched (nil: it is only a question).
-func (x *vecReads) look(ws []remoteWant, p *remotePlan) (n VectorReads) {
-	ranges := map[*remoteBody][][2]int64{}
+// vtObject is a remote object; several packs may lie in one.
+type vtObject struct {
+	key  string
+	size int64
+}
+
+// look says what reading ws costs now, and what has to be fetched of which object.
+func (x *vecReads) look(ws []remoteWant) (n VectorReads, ranges map[vtObject][][2]int64) {
+	ranges = map[vtObject][][2]int64{}
 	seen := make(map[[32]byte]struct{}, len(ws))
 	for i := range ws {
 		w := &ws[i]
@@ -357140,38 +357148,28 @@ func (x *vecReads) look(ws []remoteWant, p *remotePlan) (n VectorReads) {
 			continue
 		}
 		n.Wanted += end - off
-		ranges[b] = append(ranges[b], [2]int64{lo, hi})
-		if p != nil {
-			p.add(b, off, end)
-		}
+		o := vtObject{b.side.Key, b.side.ObjectSize}
+		ranges[o] = append(ranges[o], [2]int64{lo, hi})
 	}
-	// Two packs may lie in one object, and a page at the seam in both: it is counted once, as it is fetched once.
-	type page struct {
-		key string
-		i   int64
-	}
-	pages := map[page]struct{}{}
 	most := max(1, x.rs.pieceBytes()/remotePageBytes)
-	for b, l := range ranges {
-		for _, r := range x.rs.coalesce(l, cap(x.rs.sem)) {
+	for o, l := range ranges {
+		last := int64(-1) // a page is counted once, as it is fetched once
+		for _, r := range x.rs.coalesce(slices.Clone(l), cap(x.rs.sem)) {
 			at, run := int64(-2), int64(0)
-			x.rs.holds(b.side.Key, r[0]/remotePageBytes, (min(r[1], b.side.ObjectSize)-1)/remotePageBytes, func(i int64) {
-				if _, ok := pages[page{b.side.Key, i}]; ok {
-					return
-				}
-				pages[page{b.side.Key, i}] = struct{}{}
+			x.rs.holds(o.key, max(r[0]/remotePageBytes, last+1), (min(r[1], o.size)-1)/remotePageBytes, func(i int64) {
 				if i != at+1 || run == most {
 					n.Requests, run = n.Requests+1, 0
 				}
 				at, run = i, run+1
-				n.Remote += min(remotePageBytes, b.side.ObjectSize-i*remotePageBytes)
+				n.Remote += min(remotePageBytes, o.size-i*remotePageBytes)
 			})
+			last = max(last, (min(r[1], o.size)-1)/remotePageBytes)
 		}
 	}
 	if n.Requests > 0 {
 		n.Rounds = 1
 	}
-	return n
+	return n, ranges
 }
 
 // window is how much content is asked for at once: what the page cache keeps until its reader comes.
@@ -357183,7 +357181,8 @@ func (x *vecReads) price(ws []remoteWant) (n VectorReads) {
 		return n
 	}
 	for l := range vtWindows(ws, x.window()) {
-		n.add(x.look(l, nil))
+		one, _ := x.look(l)
+		n.add(one)
 	}
 	return n
 }
@@ -357228,16 +357227,17 @@ func (x *vecReads) take(ws []remoteWant) error {
 	if !x.on() || len(ws) == 0 {
 		return nil
 	}
-	plan := remotePlan{demand: true, group: &x.p.group}
 	x.mu.Lock()
 	defer x.mu.Unlock() // also so that one of two that want the same pays for it
-	n := x.look(ws, &plan)
+	n, ranges := x.look(ws)
 	if why := x.overLocked(n); why != "" {
 		x.no = fmt.Errorf("%w: %s", errVectorBudget, why)
 		return x.no
 	}
 	x.st.add(n)
-	plan.flush()
+	for o, l := range ranges {
+		x.rs.prefetchAs(o.key, o.size, l, true, &x.p.group)
+	}
 	return nil
 }
 
@@ -358076,8 +358076,8 @@ func (x *vecReads) link(r VectorReads) float64 {
 	if x.rs.link.rtt > 0 {
 		rtt = x.rs.link.rtt * 1e3
 	}
-	if x.rs.link.bw > 0 {
-		bw = x.rs.link.bw / 1e3
+	if x.rs.link.bw > 0 { // of a link that carried little as yet, what one GET's body arrived at says more
+		bw = max(x.rs.link.bw, x.rs.link.flow) / 1e3
 	}
 	x.rs.link.mu.Unlock()
 	return rtt*max(float64(r.Rounds), float64(r.Requests)/float64(cap(x.rs.sem))) + float64(r.Remote)/bw
@@ -358299,7 +358299,7 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 		r.add(lr)
 		if reads.Requests+lr.Requests > 0 {
 			r.Requests = max(r.Requests, int64(vp*float64(reads.Remote)/float64(max(codes.Bytes, 1))+lp*float64(lr.Remote)/float64(max(links.Bytes, 1)))/2)
-			r.Rounds = int64(steps/3) + 2
+			r.Rounds = int64(steps/6) + 2
 		}
 		one = met*(vtPrices.step+dim*vtPrices.code)/1e6 + ms
 		one += (vp*float64(codes.Cold)/float64(max(codes.Blocks, 1)) + lp*float64(links.Cold)/float64(max(links.Blocks, 1))) * vtPrices.page / 1e6
@@ -358316,15 +358316,24 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 // vtOnly is the way that choose takes whatever it costs, if it may: for tests and the lab.
 var vtOnly string
 
+// vtWorth is how much dearer a complete answer may be than one that is not and is taken all the same: prices are not better than that.
+const vtWorth = 1.5
+
 // choose marks the ways that the request does not allow, and returns the cheapest of the others; nil: none is left.
 func (a *vqAt) choose(q *VectorQuery, l []*VectorWay) (best *VectorWay) {
+	price := func(w *VectorWay) float64 {
+		if w.Way == "rows" || w.Way == "codes" {
+			return w.MS
+		}
+		return w.MS * vtWorth
+	}
 	for _, w := range l {
 		if w.Not == "" && a.reads.on() {
 			if over := a.reads.over(w.Reads); over != "" {
 				w.Not = "over the budget: " + over
 			}
 		}
-		if w.Not == "" && (best == nil || w.MS < best.MS && best.Way != vtOnly || w.Way == vtOnly && best.Way != vtOnly) {
+		if w.Not == "" && (best == nil || price(w) < price(best) && best.Way != vtOnly || w.Way == vtOnly && best.Way != vtOnly) {
 			best = w
 		}
 	}
