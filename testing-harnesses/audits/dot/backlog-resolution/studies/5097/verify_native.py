@@ -38,7 +38,10 @@ for name in ("sqlite","pypi"):
 # Optional native control files: unique companion names, projection metadata and zero-column count.
 if (root/"control.arrow").exists():
  with ipc.open_stream(root/"control.arrow") as r:
-  schema=r.schema;batch=next(iter(r));batch.validate(full=True);rows=batch.to_pylist()
+  schema=r.schema;rows=[];batches=0
+  for batch in r:
+   batch.validate(full=True);assert batch.num_rows==1;batches+=1;rows.extend(batch.to_pylist())
+  assert batches==2
   assert schema.names[0]=="__zs_state_1" and schema.names[1]=="id" and schema.names[0]!=schema.names[2]
   assert len(set(schema.names))==4
   for f in [schema.field(i) for i in range(2)]:

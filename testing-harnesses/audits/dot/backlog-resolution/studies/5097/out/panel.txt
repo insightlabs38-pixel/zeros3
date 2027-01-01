@@ -1,0 +1,9 @@
+=== RUN   TestTypedArrowIPC5097
+    regression_test.go:167: source=sqlite repeat=0 arm=jsonl rows=16000 output=9931424 total_alloc=46317824 elapsed_ms=154.819 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:167: source=sqlite repeat=0 arm=arrow rows=16000 output=7722344 total_alloc=2726304 elapsed_ms=25.042 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:167: source=pypi repeat=0 arm=jsonl rows=21559 output=11935385 total_alloc=51639912 elapsed_ms=236.045 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:167: source=pypi repeat=0 arm=arrow rows=21559 output=8954648 total_alloc=2511536 elapsed_ms=28.313 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+--- PASS: TestTypedArrowIPC5097 (2.18s)
+=== RUN   TestTypedArrowControls5097
+--- PASS: TestTypedArrowControls5097 (0.00s)
+PASS
