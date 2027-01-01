@@ -189,6 +189,12 @@ func TestDF256Lab(t *testing.T) {
 		}})
 	}
 	show("selectivity: 19 columns", 3, ways)
+	ways = nil
+	for _, f := range []string{"none", "make", "", "statistics"} {
+		ways = append(ways, scan("orders 300000 to 310000, facts "+map[string]string{"": "known"}[f]+f, line, RelScanOptions{Columns: lines, Where: where("l_orderkey between 300000 and 310000"), Facts: f}))
+	}
+	ways = append(ways, scan("one shipmode, comments: late", line, RelScanOptions{Columns: []string{"l_comment"}, Where: where("l_shipmode = 'MAIL' and l_quantity = 1")}))
+	show("facts: row groups left out", 5, ways)
 	q6 := "l_shipdate >= '1994-01-01' and l_shipdate < '1995-01-01' and l_discount between 0.05 and 0.07 and l_quantity < 24"
 	q6run := func(w int) func() (int64, int64) {
 		return func() (rows, sum int64) {
@@ -225,5 +231,59 @@ func TestDF256Lab(t *testing.T) {
 			slices.Sort(first)
 			fmt.Println("first batch of 19 columns, workers", w, "p50", first[30], "p95", first[57])
 		}
+	}
+}
+
+// Typed records: batches beside the queries of section 16zz9 and a row at a time, on a collection in DF256_STORE made by code/real.py (DF256_RECORDS).
+func TestDF256LabRecords(t *testing.T) {
+	s, err := OpenStore(os.Getenv("DF256_STORE"))
+	mustOK(t, err)
+	defer s.Close()
+	id := os.Getenv("DF256_RECORDS")
+	rel := must2(s.RelationOpen(RelFrom{Kind: "records", ID: id}))
+	defer rel.Close()
+	cols := []string{"n", "v", "t", "d", "m", "f", "p"}
+	for _, c := range []struct{ name, query, text string }{
+		{"all rows, 7 fields", "", ""},
+		{"m > 30 (a quarter)", `{"field":"m","op":"gt","value":"30.00"}`, "m > 30"},
+		{"d > 20 (few)", `{"field":"d","op":"gt","value":20}`, "d > 20"},
+		{"a range of keys", `{"and":[{"field":"n","op":"ge","value":20000},{"field":"n","op":"lt","value":21000}]}`, "n >= 20000 and n < 21000"},
+	} {
+		o := RelScanOptions{Columns: cols}
+		var q QueryExpr
+		if c.query != "" {
+			o.Where = ptr(must2(RelOfText(c.text)))
+			mustOK(t, exactJSON([]byte(c.query), &q))
+		}
+		query := func() (rows, sum int64) {
+			x := &RecordsQuery{Version: tqVersion, From: RecordsAt{ID: id}, Select: cols, Index: "none"}
+			if c.query != "" {
+				x.Where = &q
+			}
+			_, err := s.RecordsQuery(context.Background(), x, func(_ *QueryResult, r *QueryRow) (bool, error) { rows++; sum += r.vals[0].Int(); return false, nil })
+			mustOK(t, err)
+			return rows, sum
+		}
+		scan := func(batch int) func() (int64, int64) {
+			return func() (rows, sum int64) {
+				y := o
+				y.Batch = batch
+				op := must2(rel.Scan(y))
+				defer op.Close()
+				for {
+					b, err := op.Next(context.Background())
+					mustOK(t, err)
+					if b == nil {
+						return rows, sum
+					}
+					for _, r := range b.Places() {
+						rows++
+						sum += b.Cols[0].I[r]
+					}
+				}
+			}
+		}
+		fmt.Println(c.name)
+		df256Time(t, 9, []df256Way{{"scan", scan(0)}, {"scan again", scan(0)}, {"scan, batches of 1", scan(1)}, {"RecordsQuery (16zz9)", query}})
 	}
 }

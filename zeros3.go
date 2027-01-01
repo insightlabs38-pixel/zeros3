@@ -341878,11 +341878,15 @@ func (x *tqJSONRows) scan(ctx context.Context, r tqRange, reverse bool, max int,
 
 // recBatches gives the rows of a map in a range, as they are encoded.
 func (s *Store) recBatches(rd *RecordsReader, r tqRange, reverse bool, max int, fn func(*tqBatch) (stop bool, err error)) error {
+	return s.recBatchesIn(&tqBatch{}, rd, r, reverse, max, fn)
+}
+
+// recBatchesIn is recBatches with the memory of a batch that was used before.
+func (s *Store) recBatchesIn(b *tqBatch, rd *RecordsReader, r tqRange, reverse bool, max int, fn func(*tqBatch) (stop bool, err error)) error {
 	defer s.beginRead()()
 	if r.hi != "" && r.lo >= r.hi {
 		return nil
 	}
-	b := &tqBatch{}
 	end := errors.New("end")
 	flush := func() error {
 		if len(b.keys) == 0 {
@@ -364557,8 +364561,9 @@ func (c *relColumn) finish(out *RelCol, base int64, sel []int32) error {
 
 // relGroup reads one row group.
 type relGroup struct {
-	cols   []*relColumn // by field; nil: not asked for, or absent
-	absent []bool       // the file lacks the field
+	cols   []*relColumn  // by field; nil: not asked for, or absent
+	absent []bool        // the file lacks the field
+	fixed  []*TypedValue // ... and the table says what it is
 	states [][]TypedState
 	rows   int64
 	at     int64 // the next batch begins here
@@ -364568,6 +364573,7 @@ type relGroup struct {
 	gone   []int64 // rows that the table deletes, ascending
 	most   int64
 	help   *relHelp
+	types  []TypedType
 }
 
 // count adds what the columns have read to a scan's account.
@@ -364643,6 +364649,14 @@ func (g *relGroup) load(fields []int, b *RelBatch, sel []int32) (int, error) {
 	}
 	for _, f := range fields {
 		out := &b.Cols[f]
+		if v := g.fixed[f]; v != nil {
+			form := relForm(g.types[f])
+			out.reset(form, b.N)
+			for r := range int32(b.N) {
+				out.put(form, r, b.N, v)
+			}
+			continue
+		}
 		if g.absent[f] {
 			out.reset('b', 0)
 			g.states[f] = relStates(g.states[f], b.N, TypedMissing)
@@ -364672,7 +364686,8 @@ type relRecords struct {
 	src    tqSource
 	st     *RelStats
 	ranges []tqRange
-	keys   []string
+	b      tqBatch
+	keys   []string // of the current batch
 	rows   [][]byte
 	sels   map[string]*typedSel
 	states [][]TypedState
@@ -364684,7 +364699,7 @@ func (x *relRecords) next(max int, _ []int) (b RelBatch, sel []int32, err error)
 		r := &x.ranges[0]
 		x.keys = nil
 		if r.hi == "" || r.lo < r.hi {
-			if err := x.t.s.recBatches(x.t.rd, *r, false, max, func(b *tqBatch) (bool, error) {
+			if err := x.t.s.recBatchesIn(&x.b, x.t.rd, *r, false, max, func(b *tqBatch) (bool, error) {
 				x.keys, x.rows = b.keys, b.rows
 				return true, nil
 			}); err != nil {
@@ -364847,10 +364862,11 @@ func (a *RelStats) add(b *RelStats) {
 }
 
 type relFile struct {
-	path string
-	size int64
-	rows int64
-	del  *selDeletes
+	path  string
+	size  int64
+	rows  int64
+	del   *selDeletes
+	fixed map[int64]TypedValue // by field: what the table says all rows have, if the file lacks the field
 }
 
 // Relation is the rows of a pinned root. It holds the root's generation until Close. Any number of scans may read it at once.
@@ -364982,6 +364998,28 @@ func relIceType(x *iceType) (t TypedType, ok bool) {
 	return t, t.valid()
 }
 
+// relIceValue is a value as manifests have it.
+func relIceValue(x *iceType, t TypedType, b []byte) (v TypedValue, err error) {
+	v.State = TypedPresent
+	switch x.kind {
+	case "boolean":
+		v = TypedBoolean(len(b) > 0 && b[0] != 0)
+	case "int", "long", "timestamp", "timestamptz":
+		v = TypedInt(iceInt(b))
+	case "date":
+		v = TypedInt(iceInt(b) * 86400e6)
+	case "float", "double":
+		v = TypedFloat(iceFloat(b))
+	case "decimal":
+		c, out := relColumn{form: 'w'}, RelCol{W: make([]typedI128, 1)}
+		err = c.decimal(&out, 0, b)
+		v.Num = out.W[0]
+	default:
+		v = TypedBytes(b)
+	}
+	return v, cmp.Or(err, t.holds(&v))
+}
+
 func (t *Relation) openTable() error {
 	v, err := t.s.tableOpen(t.from.ID, t.from.Generation)
 	if err != nil {
@@ -365035,7 +365073,23 @@ func (t *Relation) openTable() error {
 		if !strings.EqualFold(f.Format, "parquet") {
 			return fmt.Errorf("%w: %s is %s, not Parquet", errRelRead, f.Path, f.Format)
 		}
-		t.files = append(t.files, relFile{path: f.Path, size: f.Size, rows: f.Records, del: &selDeletes{at: f.entry.path, dels: f.Deletes}})
+		x := relFile{path: f.Path, size: f.Size, rows: f.Records, del: &selDeletes{at: f.entry.path, dels: f.Deletes}}
+		spec := v.meta.spec(f.Spec)
+		for i := range spec.Fields {
+			p := &spec.Fields[i]
+			g := slices.IndexFunc(t.fields, func(g RelField) bool { return g.ID == int64(p.Source) })
+			if c := v.meta.column(p.Source); p.Transform == "identity" && g >= 0 && f.entry.part[i] != nil {
+				val, err := relIceValue(c.typ, t.fields[g].Type, f.entry.part[i])
+				if err != nil {
+					return fmt.Errorf("%s: partition %s: %w", f.Path, p.Name, err)
+				}
+				if x.fixed == nil {
+					x.fixed = map[int64]TypedValue{}
+				}
+				x.fixed[t.fields[g].ID] = val
+			}
+		}
+		t.files = append(t.files, x)
 		t.rows += f.Records
 	}
 	slices.SortFunc(t.files, func(a, b relFile) int { return strings.Compare(a.path, b.path) })
@@ -365173,7 +365227,8 @@ func (t *Relation) footer(p *selPlanner, f *relFile) (*relSource, error) {
 
 // ---- scans -------------------------------------------------------------------------------------------------
 
-// RelScanOptions say which columns and rows are wanted, and how they are read. The latter changes no answer.
+// RelScanOptions say which columns and rows are wanted, and how they are read. The latter changes no answer, unless footers that are wrong are
+// believed (Facts "statistics").
 type RelScanOptions struct {
 	Columns []string // none: no column, only rows
 	Where   *RelExpr
@@ -365471,7 +365526,12 @@ func (x *relScan) open(q *relPart) (relSrc, error) {
 		return &relRecords{t: t, src: src, st: &x.st, ranges: slices.Clone(x.p.ranges), sels: map[string]*typedSel{}, states: x.room, most: x.p.o.Bytes}, err
 	}
 	defer t.s.beginRead()()
-	if q.x.term != nil {
+	f := &t.files[q.file]
+	unheard := slices.ContainsFunc(x.first, func(i int) bool { // facts take a field that the file lacks for null
+		_, ok := f.fixed[t.fields[i].ID]
+		return ok && q.x.fileName(t.fields[i].Name) == ""
+	})
+	if q.x.term != nil && !unheard {
 		unsure := false
 		keep, err := x.p.sel.judge(q.x.selSource, q.x.term, q.g, &unsure)
 		if err != nil {
@@ -365483,13 +365543,12 @@ func (x *relScan) open(q *relPart) (relSrc, error) {
 		}
 		x.st.Unsure += int64(b2i(unsure))
 	}
-	f := &t.files[q.file]
 	ra, err := t.tree.Open(f.path)
 	if err != nil {
 		return nil, err
 	}
 	group := &q.x.meta.groups[q.g]
-	g := &relGroup{cols: make([]*relColumn, len(t.fields)), absent: make([]bool, len(t.fields)), states: x.room, rows: group.rows, at: q.from, file: q.file, start: q.start, most: x.most, help: x.help}
+	g := &relGroup{cols: make([]*relColumn, len(t.fields)), absent: make([]bool, len(t.fields)), fixed: make([]*TypedValue, len(t.fields)), types: make([]TypedType, len(t.fields)), states: x.room, rows: group.rows, at: q.from, file: q.file, start: q.start, most: x.most, help: x.help}
 	for _, i := range slices.Concat(x.first, x.out) {
 		if g.cols[i] != nil || g.absent[i] {
 			continue
@@ -365504,8 +365563,11 @@ func (x *relScan) open(q *relPart) (relSrc, error) {
 				leaf = k
 			}
 		}
-		if leaf < 0 {
+		if g.types[i] = t.fields[i].Type; leaf < 0 {
 			g.absent[i] = true
+			if v, ok := f.fixed[t.fields[i].ID]; ok {
+				g.fixed[i] = &v
+			}
 			continue
 		}
 		c := &group.cols[leaf]
@@ -365973,6 +366035,8 @@ type RelResult struct {
 	Total      int64             `json:"rows_total"` // of the relation, before a table's deletes
 	Next       string            `json:"next,omitempty"`
 	Stats      RelStats          `json:"stats"`
+
+	names [][]byte // of fields, as JSON
 }
 
 // seal binds a place to a request and a state.
@@ -366120,6 +366184,10 @@ func (s *Store) RelationRead(ctx context.Context, q *RelRequest, emit func(res *
 
 // AppendRow writes row r of a batch of the answer as a JSON object: what is missing is not in it.
 func (res *RelResult) AppendRow(out []byte, b *RelBatch, r int32) []byte {
+	for i := len(res.names); i < len(res.Fields); i++ {
+		name, _ := json.Marshal(res.Fields[i].Name)
+		res.names = append(res.names, append(name, ':'))
+	}
 	out = append(out, '{')
 	first := true
 	for i := range res.Fields {
@@ -366132,9 +366200,7 @@ func (res *RelResult) AppendRow(out []byte, b *RelBatch, r int32) []byte {
 			out = append(out, ',')
 		}
 		first = false
-		name, _ := json.Marshal(f.Name)
-		out = append(append(out, name...), ':')
-		out = f.Type.appendJSON(out, &v)
+		out = f.Type.appendJSON(append(out, res.names[i]...), &v)
 	}
 	return append(out, '}')
 }
@@ -366268,6 +366334,9 @@ type relReply struct {
 func (s *Store) relationReply(ctx context.Context, q *RelRequest) (*relReply, error) {
 	if q.Limit == 0 || q.Limit > tqMaxLimit {
 		q.Limit = tqMaxLimit
+	}
+	if q.Workers > 0 { // a client does not choose how much of the host it has
+		q.Workers = min(q.Workers, runtime.GOMAXPROCS(0))
 	}
 	rows := []byte{'['}
 	res, err := s.RelationRead(ctx, q, func(res *RelResult, b *RelBatch) (int, error) {
