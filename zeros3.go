@@ -361701,6 +361701,9 @@ type relNode struct {
 	uses  []int
 	from  string // for messages
 
+	row   func([]TypedValue) (TypedValue, error) // op "row" (section 16zz21)
+	parts []sqlPart                              // op "like" (section 16zz21)
+
 	out   RelCol
 	state []TypedState
 	full  int // op "value": rows that out has
@@ -362536,6 +362539,8 @@ func (n *relNode) eval(x *relEval, b *RelBatch, sel []int32) *RelCol {
 		return n.logic(x, b, sel)
 	case "if", "coalesce":
 		return n.choose(x, b, sel)
+	case "row":
+		return n.each(x, b, sel)
 	}
 	var l [2]*RelCol
 	for i, k := range n.kids {
@@ -362566,7 +362571,7 @@ func (n *relNode) eval(x *relEval, b *RelBatch, sel []int32) *RelCol {
 	case "eq", "ne", "lt", "le", "gt", "ge":
 		n.compare(b, sel, a, l[1])
 		return out
-	case "in", "prefix", "suffix", "contains":
+	case "in", "like", "prefix", "suffix", "contains":
 		if n.op != "in" && n.kids[1].op != "value" {
 			st := n.states(b, sel, a, l[1])
 			for _, r := range sel {
@@ -362664,6 +362669,8 @@ func (n *relNode) holds(v *TypedValue) uint8 {
 		if !ok && n.null {
 			return tqUnknown
 		}
+	case "like":
+		ok = sqlMatch(v.B, n.parts)
 	case "prefix", "suffix", "contains":
 		w := &n.kids[1].val
 		if w.State != TypedPresent {
@@ -364784,6 +364791,7 @@ type Relation struct {
 	tree  *FileTreeReader
 	table *selTable
 	files []relFile
+	ice   *iceSchema // of a table
 }
 
 func (t *Relation) Fields() []RelField { return t.fields }
@@ -364930,7 +364938,7 @@ func (t *Relation) openTable() error {
 			}
 		}
 	}
-	t.table = x
+	t.table, t.ice = x, scan.Schema
 	iceWalk(scan.Schema.fields, "", func(path string, f *iceField, _ *iceType) bool {
 		switch {
 		case f.typ.kind == "struct":
@@ -365098,8 +365106,9 @@ type RelScanOptions struct {
 	Bytes   int64   // of values that a batch brings in (0: relBytes)
 	Facts   string  // what may leave out row groups: "" facts that are known, "make" them, "statistics" of footers, "none"
 
-	project []RelOut // is done by the workers
-	few     bool     // rows are wanted: no row group is worth beginning before its turn
+	project []RelOut          // is done by the workers
+	conj    func() []*relNode // instead of Where: compiled over the relation's fields, for each worker anew (section 16zz21)
+	few     bool              // rows are wanted: no row group is worth beginning before its turn
 }
 
 // relGroupRows is where workers stop to read row groups side by side and open the pages of one at once instead: of larger ones too much would
@@ -365310,6 +365319,9 @@ func (p *relPlan) scan() (*relScan, error) {
 		if x.conj, err = c.condition(p.o.Where); err != nil {
 			return nil, err
 		}
+	}
+	if p.o.conj != nil {
+		x.conj = p.o.conj()
 	}
 	for _, n := range x.conj {
 		for _, f := range n.uses {
@@ -373067,7 +373079,8 @@ type sqlRel struct {
 	keys   []sqlKey // sort; none: only limit and offset
 	limit  int64    // sort; -1: all
 	offset int64
-	est    float64 // rows, a guess
+	want   []int // of out, what something above needs (prune)
+	build  int   // join: 1 or 2, the side to hold; 0: whichever seems smaller
 }
 
 // sqlField is a column that a source has.
@@ -373083,7 +373096,7 @@ type sqlSource struct {
 	name   string
 	fields []sqlField
 	rows   int64
-	handle any // for what runs the plan
+	handle any // *Relation: open and pinned
 }
 
 type sqlBinder struct {
@@ -373163,7 +373176,7 @@ func (b *sqlBinder) find(sc *sqlScope, n *sqlNode) (int, error) {
 		}
 		if got >= 0 {
 			if why := b.cols[got].why; why != "" {
-				return 0, b.refuse(n.at, "column %q of type %s", shown, why)
+				return 0, b.refuse(n.at, "column %q: %s", shown, why)
 			}
 			return got, nil
 		}
@@ -374790,7 +374803,7 @@ func (b *sqlBinder) finish(q *sqlQuery, r *sqlRel, sc *sqlScope, env *sqlEnv) (*
 			for i := range sc.seen {
 				if x := &sc.seen[i]; len(it.x.name) == 0 && !x.hidden || len(it.x.name) > 0 && sqlNamed(&it.x.name[0], x.table) {
 					if why := b.cols[x.id].why; why != "" {
-						return nil, nil, b.refuse(it.x.at, "* over column %q of type %s: name the others", x.name, why)
+						return nil, nil, b.refuse(it.x.at, "* over column %q (%s): name the others", x.name, why)
 					}
 					vals, names = append(vals, b.ref(x.id)), append(names, x.name)
 				}
@@ -375460,6 +375473,17 @@ func (p *sqlPlanner) leaves(r *sqlRel) (out []*sqlRel) {
 
 // prune leaves out columns that nothing needs. need are those that something above does.
 func (p *sqlPlanner) prune(r *sqlRel, need map[int]bool) *sqlRel {
+	r = p.pruned(r, need)
+	r.want = nil
+	for _, id := range r.out {
+		if need[id] {
+			r.want = append(r.want, id)
+		}
+	}
+	return r
+}
+
+func (p *sqlPlanner) pruned(r *sqlRel, need map[int]bool) *sqlRel {
 	c := *r
 	r = &c
 	below := map[int]bool{}
@@ -375922,13 +375946,6 @@ type SQLPublished struct {
 
 // ---- the cut: sources as they were together ------------------------------------------------------------------------
 
-// sqlTable is a table that is open at one of its snapshots.
-type sqlTable struct {
-	view   *tableView
-	snap   *tableSnapshot // nil: no rows yet
-	schema *iceSchema
-}
-
 type sqlHeld struct {
 	s     *Store
 	srcs  map[*sqlFrom]*sqlSource
@@ -376166,103 +376183,56 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 }
 
 func (s *Store) sqlOpen(x *SQLFrom, name string, heads map[string]*bundleRoot) (src *sqlSource, y SQLSource, done func(), err error) {
-	id := cmp.Or(x.Records, x.Table)
-	gen := x.Generation
-	if r := heads[id]; gen == 0 && r != nil {
-		gen = r.gen
+	from := RelFrom{Kind: "records", ID: x.Records, Generation: x.Generation, Commitment: x.Commitment, Fields: x.Fields}
+	if x.Table != "" {
+		from = RelFrom{Kind: "table", ID: x.Table, Generation: x.Generation, Commitment: x.Commitment, Snapshot: x.Snapshot, Ref: x.Ref, AsOf: x.AsOf}
 	}
-	src, y = &sqlSource{name: name}, SQLSource{Name: name, ID: id, Generation: gen}
-	if x.Records != "" {
-		rd, err := s.RecordsOpen(id, gen)
-		if err != nil {
-			return nil, y, nil, err
+	if r := heads[from.ID]; from.Generation == 0 && r != nil {
+		from.Generation = r.gen
+	}
+	t, err := s.RelationOpen(from)
+	if errors.Is(err, errRecordsConflict) {
+		err = fmt.Errorf("%w: %v", errSQLCut, err)
+	}
+	if err != nil {
+		return nil, y, nil, err
+	}
+	pin := t.Pin()
+	src = &sqlSource{name: name, rows: t.Rows(), handle: t}
+	y = SQLSource{Name: name, Kind: from.Kind, ID: pin.ID, Generation: pin.Generation, Commitment: pin.Commitment, Snapshot: pin.Snapshot, Rows: t.Rows()}
+	for i, f := range t.Fields() {
+		g := sqlField{name: f.Name, typ: f.Type, null: true}
+		if t.typed != nil {
+			z := &t.typed.schema.Fields[i]
+			g.null = z.Nullable || z.Optional
+		} else if t.ice != nil {
+			if z := t.ice.byPath(f.Name); z != nil {
+				g.null = !z.required || strings.Contains(f.Name, ".")
+				if z.typ.kind == "date" {
+					g.typ = sqlDate
+				}
+			}
 		}
-		fail := func(err error) (*sqlSource, SQLSource, func(), error) {
-			rd.Close()
-			return nil, y, nil, err
-		}
-		if err := composeCommitment(x.Commitment, rd.root.commit); err != nil {
-			return fail(fmt.Errorf("%w: %v", errSQLCut, err))
-		}
-		rows, err := s.tqSourceOf(rd, &RecordsQuery{Fields: x.Fields})
-		if err != nil {
-			return fail(err)
-		}
-		y.Kind, y.Commitment, y.Rows = "records", hex.EncodeToString(rd.root.commit[:]), rows.count()
-		if raw, ok := strings.CutPrefix(rd.root.Note, sqlNote); ok {
+		src.fields = append(src.fields, g)
+	}
+	for _, name := range slices.Sorted(maps.Keys(t.Unreadable())) {
+		src.fields = append(src.fields, sqlField{name: name, null: true, why: t.Unreadable()[name]})
+	}
+	if t.rd != nil {
+		root := t.rd.root
+		if raw, ok := strings.CutPrefix(root.Note, sqlNote); ok {
 			var n sqlAnswerNote
 			if json.Unmarshal([]byte(raw), &n) == nil {
 				y.Derived = n.Cut
 			}
 		}
-		for i, f := range rows.fields() {
-			null := true
-			if t, ok := rows.(*tqTypedRows); ok {
-				g := &t.t.schema.Fields[i]
-				null = g.Nullable || g.Optional
-			}
-			src.fields = append(src.fields, sqlField{name: f.Name, typ: f.Type, null: null})
+		if root.Schema > 0 {
+			y.Schema = hex.EncodeToString(root.SchemaHash[:])
 		}
-		if rd.root.Schema > 0 {
-			y.Schema = hex.EncodeToString(rd.root.SchemaHash[:])
-		}
-		src.rows, src.handle = y.Rows, rows
-		return src, y, func() { rd.Close() }, nil
+	} else {
+		y.Schema = strconv.Itoa(t.ice.id)
 	}
-	v, err := s.tableOpen(id, gen)
-	if err != nil {
-		return nil, y, nil, err
-	}
-	fail := func(err error) (*sqlSource, SQLSource, func(), error) {
-		v.close()
-		return nil, y, nil, err
-	}
-	if err := composeCommitment(x.Commitment, v.rd.root.commit); err != nil {
-		return fail(fmt.Errorf("%w: %v", errSQLCut, err))
-	}
-	snap, err := v.meta.at(x.Snapshot, x.Ref, x.AsOf)
-	if err != nil {
-		return fail(err)
-	}
-	t := &sqlTable{view: v, snap: snap, schema: v.meta.schema(v.meta.CurrentSchema)}
-	if snap != nil {
-		y.Snapshot = snap.ID
-		if r := v.meta.Refs[x.Ref]; (x.Snapshot != 0 || x.AsOf != "" || r.Type == "tag") && snap.SchemaID != nil && v.meta.schema(*snap.SchemaID) != nil {
-			t.schema = v.meta.schema(*snap.SchemaID) // as a scan of section 16zz2 has it
-		}
-		l, err := v.manifests(snap)
-		if err != nil {
-			return fail(err)
-		}
-		for i := range l {
-			if l[i].content == 0 {
-				y.Rows += l[i].rAdded + l[i].rKept
-			}
-		}
-	}
-	y.Kind, y.Commitment, y.Schema = "table", hex.EncodeToString(v.rd.root.commit[:]), strconv.Itoa(t.schema.id)
-	for _, f := range t.schema.fields {
-		typ, ok := sqlOfIce(f.typ)
-		g := sqlField{name: f.name, typ: typ, null: !f.required}
-		if !ok {
-			g.why = f.typ.String()
-		}
-		src.fields = append(src.fields, g)
-	}
-	src.rows, src.handle = y.Rows, t
-	return src, y, v.close, nil
-}
-
-// sqlOfIce is the type that a column of a table has in a query. Those without one cannot be named.
-func sqlOfIce(t *iceType) (TypedType, bool) {
-	switch t.kind {
-	case "decimal":
-		return TypedType{Kind: TypedDecimal, Precision: uint8(t.p), Scale: uint8(t.s)}, true
-	case "timestamp", "timestamptz":
-		return TypedType{Kind: TypedTimestamp}, true
-	}
-	k, ok := map[string]TypedKind{"boolean": TypedBool, "int": TypedInt32, "long": TypedInt64, "float": TypedFloat32, "double": TypedFloat64, "date": sqlKindDate, "string": TypedText, "binary": TypedBinary}[t.kind]
-	return TypedType{Kind: k}, ok
+	return src, y, func() { t.Close() }, nil
 }
 
 // ---- answers --------------------------------------------------------------------------------------------------------
@@ -376373,6 +376343,1178 @@ func (s *Store) SQL(ctx context.Context, req *SQLRequest, head func(*SQLHead) er
 		return row(append(b, ']'))
 	})
 	return end, err
+}
+
+// ---- carrying a plan out ---------------------------------------------------------------------------------------------
+//
+// Scans, conditions and projections are those of section 16zz18, joins, groups, distinct rows and orders those of section 16zz19, within one budget of
+// memory and one spill file for the whole query. Columns go by place here; sqlFlow knows which place has which of the plan's columns.
+//
+// A date is carried as the timestamp at which it begins, as scans give it, and becomes a date again where it is shown.
+
+// sqlExec carries out one query.
+type sqlExec struct {
+	s       *Store
+	ctx     context.Context
+	b       *sqlBinder
+	m       *bagMem
+	params  []TypedValue
+	workers int
+	bytes   int64 // of values that a batch of a scan brings in
+	leaves  []func()
+	scans   []*sqlScanned
+}
+
+// sqlScanned is what a scan says of itself.
+type sqlScanned struct {
+	Source string `json:"source"`
+	*RelStats
+	plan *relPlan
+}
+
+// sqlStats is what a query says of its way at its end.
+type sqlStats struct {
+	Memory  int64         `json:"memory"` // the budget
+	Peak    int64         `json:"peak"`
+	Spilled int64         `json:"spilled_bytes"`
+	Scans   []*sqlScanned `json:"scans"`
+	Plan    *BagStats     `json:"plan"`
+	Before  []*BagStats   `json:"before,omitempty"`
+}
+
+// sqlFlow is an operator of either section, with the place of each column.
+type sqlFlow struct {
+	rel RelOp
+	bag bagOp
+	at  map[int]int
+	st  *BagStats
+}
+
+func sqlPhys(t TypedType) TypedType {
+	if t.Kind == sqlKindDate {
+		return TypedType{Kind: TypedTimestamp}
+	}
+	return t
+}
+
+func sqlPhysValue(t TypedType, v TypedValue) TypedValue {
+	if t.Kind == sqlKindDate && v.State == TypedPresent {
+		return TypedInt(v.Int() * sqlDayMicros)
+	}
+	return v
+}
+
+// ---- expressions as those of section 16zz18 ----
+
+func sqlOp(op string, to *TypedType, kids ...*relNode) (*relNode, error) {
+	n := &relNode{op: op, kids: kids, field: -1}
+	if err := n.check(&RelExpr{Op: op, To: to}); err != nil {
+		return nil, err
+	}
+	n.join()
+	return n, nil
+}
+
+// join has in n what follows from its parts.
+func (n *relNode) join() {
+	for _, k := range n.kids {
+		n.fails = n.fails || k.fails
+		for _, f := range k.uses {
+			if !slices.Contains(n.uses, f) {
+				n.uses = append(n.uses, f)
+			}
+		}
+	}
+	n.form = relForm(n.typ)
+}
+
+// sqlEach is a function of the values of a row; without one of them the result is null.
+func sqlEach(t TypedType, fails bool, fn func([]TypedValue) (TypedValue, error), kids ...*relNode) *relNode {
+	n := &relNode{op: "row", typ: t, kids: kids, field: -1, fails: fails, row: fn}
+	n.join()
+	return n
+}
+
+// each evaluates op "row".
+func (n *relNode) each(x *relEval, b *RelBatch, sel []int32) *RelCol {
+	cols, args := make([]*RelCol, len(n.kids)), make([]TypedValue, len(n.kids))
+	for i, k := range n.kids {
+		cols[i] = k.eval(x, b, sel)
+	}
+	sel = x.before(sel)
+	n.out.reset(n.form, b.N)
+	st := n.states(b, sel, cols...)
+	for _, r := range sel {
+		if st != nil && st[r] != TypedPresent {
+			continue
+		}
+		for i, c := range cols {
+			args[i] = c.Value(n.kids[i].typ, r)
+		}
+		v, err := n.row(args)
+		if err != nil {
+			x.fail(r, "%w", err)
+			break
+		}
+		n.out.put(n.form, r, b.N, &v)
+	}
+	return &n.out
+}
+
+// sqlMatch reports whether s is like a pattern.
+func sqlMatch(s []byte, p []sqlPart) bool {
+	back, from := -1, 0 // where the last % is, and where what follows it was tried
+	at := 0
+	for i := 0; ; {
+		if i == len(p) {
+			if at == len(s) {
+				return true
+			}
+		} else {
+			switch x := &p[i]; {
+			case x.many:
+				if i++; i == len(p) {
+					return true
+				}
+				back, from = i, at
+				continue
+			case x.one:
+				if at < len(s) {
+					_, w := utf8.DecodeRune(s[at:])
+					at += w
+					i++
+					continue
+				}
+			case len(s)-at >= len(x.text) && string(s[at:at+len(x.text)]) == x.text:
+				at += len(x.text)
+				i++
+				continue
+			}
+		}
+		if back < 0 || from >= len(s) {
+			return false
+		}
+		if p[back].text != "" { // the next place at which the text after % is
+			k := bytes.Index(s[from+1:], []byte(p[back].text))
+			if k < 0 {
+				return false
+			}
+			from += 1 + k
+		} else {
+			_, w := utf8.DecodeRune(s[from:])
+			from += w
+		}
+		at, i = from, back
+	}
+}
+
+func sqlDateOf(us int64) time.Time { return time.UnixMicro(us).UTC() }
+
+// node compiles e over columns at places.
+func (x *sqlExec) node(e *sqlExpr, at map[int]int) (*relNode, error) {
+	switch e.op {
+	case "col":
+		i, ok := at[e.col]
+		if !ok {
+			return nil, fmt.Errorf("sql: column %d is not where the plan says", e.col)
+		}
+		t := sqlPhys(e.typ)
+		return &relNode{op: "field", field: i, typ: t, form: relForm(t), uses: []int{i}, from: x.b.cols[e.col].name}, nil
+	case "lit", "param":
+		t, v := e.typ, e.val
+		if e.op == "param" {
+			v = x.params[e.col]
+		}
+		if t.Kind == 0 {
+			t = sqlText
+		}
+		return relConst(sqlPhys(t), sqlPhysValue(t, v)), nil
+	case "like":
+		if e.kids[1].op == "lit" {
+			return x.like(e, at)
+		}
+	}
+	kids := make([]*relNode, len(e.kids))
+	for i, k := range e.kids {
+		var err error
+		if kids[i], err = x.node(k, at); err != nil {
+			return nil, err
+		}
+	}
+	t := sqlPhys(e.typ)
+	from := func(i int) TypedType { return e.kids[i].typ }
+	plain := func(op string) (*relNode, error) {
+		n, err := sqlOp(op, nil, kids...)
+		if err == nil && n.typ != t {
+			n, err = sqlOp("cast", &t, n)
+		}
+		return n, err
+	}
+	switch e.op {
+	case "=", "<>", "<", "<=", ">", ">=":
+		return plain(map[string]string{"=": "eq", "<>": "ne", "<": "lt", "<=": "le", ">": "gt", ">=": "ge"}[e.op])
+	case "and", "or", "not", "in", "coalesce", "neg", "abs":
+		return plain(e.op)
+	case "isnull":
+		return plain("is_null")
+	case "istrue", "isfalse":
+		if e.op == "isfalse" {
+			n, err := sqlOp("not", nil, kids[0])
+			if err != nil {
+				return nil, err
+			}
+			kids[0] = n
+		}
+		return sqlOp("coalesce", nil, kids[0], relConst(relBool, TypedBoolean(false)))
+	case "case":
+		n := kids[len(kids)-1]
+		for i := len(kids) - 3; i >= 0; i -= 2 {
+			var err error
+			if n, err = sqlOp("if", nil, kids[i], kids[i+1], n); err != nil {
+				return nil, err
+			}
+		}
+		return n, nil
+	case "+", "-", "*", "/", "%":
+		if e.typ.Kind == sqlKindDate || from(0).Kind == sqlKindDate { // days
+			day := int64(sqlDayMicros)
+			if from(1).Kind == sqlKindDate {
+				return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) { return TypedInt((v[0].Int() - v[1].Int()) / day), nil }, kids...), nil
+			}
+			sign := int64(1)
+			if e.op == "-" {
+				sign = -1
+			}
+			return sqlEach(t, true, func(v []TypedValue) (TypedValue, error) {
+				n := v[1].Int()
+				y := TypedValue{State: TypedPresent, Num: typedOfInt(v[0].Int() + sign*n*day)}
+				if n > 4e6 || n < -4e6 || y.Int() < typedTimeMin || y.Int() > typedTimeMax {
+					return y, errors.New("a date beyond the years 1 to 9999")
+				}
+				return y, nil
+			}, kids...), nil
+		}
+		if e.op == "/" && sqlFloats(e.typ) {
+			return sqlEach(t, true, func(v []TypedValue) (TypedValue, error) {
+				if v[1].F == 0 {
+					return v[0], errors.New("division by zero")
+				}
+				return TypedFloat(v[0].F / v[1].F), nil
+			}, kids...), nil
+		}
+		if e.typ.Kind == TypedDecimal { // a whole number of the text has its own digits
+			for i, k := range e.kids {
+				if d := sqlDigitsOf(k); k.op == "lit" && sqlInteger(k.typ) {
+					kids[i] = relConst(d, k.val)
+				}
+			}
+		}
+		return plain(map[string]string{"+": "add", "-": "sub", "*": "mul", "/": "div", "%": "mod"}[e.op])
+	case "||":
+		return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) { return TypedBytes(slices.Concat(v[0].B, v[1].B)), nil }, kids...), nil
+	case "like":
+		return sqlEach(t, true, func(v []TypedValue) (TypedValue, error) {
+			p, err := sqlPattern(string(v[1].B), e.text)
+			return TypedBoolean(err == nil && sqlMatch(v[0].B, p)), err
+		}, kids...), nil
+	case "length":
+		return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) { return TypedInt(int64(utf8.RuneCount(v[0].B))), nil }, kids...), nil
+	case "year", "month", "day":
+		part := e.op
+		return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) {
+			y, m, d := sqlDateOf(v[0].Int()).Date()
+			switch part {
+			case "year":
+				return TypedInt(int64(y)), nil
+			case "month":
+				return TypedInt(int64(m)), nil
+			}
+			return TypedInt(int64(d)), nil
+		}, kids...), nil
+	case "substring":
+		return sqlEach(t, e.risky, func(v []TypedValue) (TypedValue, error) {
+			if len(v) == 3 {
+				if v[2].Int() < 0 {
+					return v[0], errors.New("substring of a negative length")
+				}
+				return TypedBytes(sqlSubstring(v[0].B, v[1].Int(), v[2].Int())), nil
+			}
+			return TypedBytes(sqlSubstring(v[0].B, v[1].Int(), math.MaxInt64)), nil
+		}, kids...), nil
+	case "cast":
+		f := from(0)
+		switch {
+		case f.Kind == sqlKindDate && e.typ.Kind == TypedTimestamp:
+			return kids[0], nil
+		case f.Kind == TypedTimestamp && e.typ.Kind == sqlKindDate:
+			return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) {
+				return TypedInt(floorDiv(v[0].Int(), sqlDayMicros) * sqlDayMicros), nil
+			}, kids...), nil
+		case e.typ.Kind == TypedText:
+			return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) {
+				b := sqlAppend(nil, f, &v[0])
+				if f.Kind == sqlKindDate {
+					b = sqlDateOf(v[0].Int()).AppendFormat(nil, "2006-01-02")
+				}
+				return TypedBytes(bytes.Trim(b, `"`)), nil
+			}, kids...), nil
+		case f.Kind == TypedText:
+			return sqlEach(t, true, func(v []TypedValue) (TypedValue, error) {
+				y, err := sqlParseText(e.typ, string(v[0].B))
+				return sqlPhysValue(e.typ, y), err
+			}, kids...), nil
+		}
+		return sqlOp("cast", &t, kids[0])
+	}
+	return nil, fmt.Errorf("sql: no operator for %q", e.op)
+}
+
+// sqlSubstring has the characters at places from, from+1, .., n of them; places begin with 1, and those before the text have none.
+func sqlSubstring(s []byte, from, n int64) []byte {
+	if n < math.MaxInt64 {
+		if from > 0 && n > math.MaxInt64-from {
+			n = math.MaxInt64
+		} else if from < 1 {
+			n = max(0, n-1+from) // no overflow: from is at most 0
+			if from < math.MinInt64+2 {
+				n = 0
+			}
+		}
+	}
+	for ; from > 1 && len(s) > 0; from-- {
+		_, w := utf8.DecodeRune(s)
+		s = s[w:]
+	}
+	end := 0
+	for ; n > 0 && end < len(s); n-- {
+		_, w := utf8.DecodeRune(s[end:])
+		end += w
+	}
+	return s[:end:end]
+}
+
+// like compiles LIKE with a pattern of the text. Simple ones are searches that a scan understands.
+func (x *sqlExec) like(e *sqlExpr, at map[int]int) (*relNode, error) {
+	a, err := x.node(e.kids[0], at)
+	if err != nil {
+		return nil, err
+	}
+	w := e.kids[1].val
+	if w.State != TypedPresent {
+		return sqlEach(relBool, false, func([]TypedValue) (TypedValue, error) { return TypedValue{State: TypedNull}, nil }, a), nil
+	}
+	p, err := sqlPattern(string(w.B), e.text)
+	if err != nil {
+		return nil, err
+	}
+	is := func(l ...byte) bool {
+		if len(l) != len(p) {
+			return false
+		}
+		for i, c := range l {
+			if p[i].many != (c == '%') || p[i].one {
+				return false
+			}
+		}
+		return true
+	}
+	text := func(i int) *relNode { return relConst(sqlText, TypedBytes(p[i].text)) }
+	switch {
+	case len(p) == 0:
+		return sqlOp("eq", nil, a, relConst(sqlText, TypedBytes("")))
+	case is('t'):
+		return sqlOp("eq", nil, a, text(0))
+	case is('t', '%'):
+		return sqlOp("prefix", nil, a, text(0))
+	case is('%', 't'):
+		return sqlOp("suffix", nil, a, text(1))
+	case is('%', 't', '%'):
+		return sqlOp("contains", nil, a, text(1))
+	}
+	n := &relNode{op: "like", typ: relBool, kids: []*relNode{a, relConst(sqlText, w)}, field: -1, parts: p}
+	n.join()
+	return n, nil
+}
+
+// ---- batches of one section for the other ----
+
+type sqlToBag struct {
+	x    *sqlExec
+	in   RelOp
+	fs   []tqField
+	out  bagBatch
+	ints [][]typedI128
+	byts [][][]byte
+	all  []TypedState
+	st   *BagStats
+}
+
+func (a *sqlToBag) fields() []tqField { return a.fs }
+func (a *sqlToBag) stats() *BagStats  { return a.st }
+func (a *sqlToBag) close()            { a.in.Close() }
+
+// ordered: records come in the order of their keys, as far as these are among the columns.
+func (a *sqlToBag) ordered() (out []tqOrdered) {
+	for k := 1; ; k++ {
+		i := slices.IndexFunc(a.fs, func(f tqField) bool { return f.Key == k })
+		if i < 0 {
+			return out
+		}
+		if out = append(out, tqOrdered{field: i}); a.fs[i].class == tqClassFloat {
+			return out
+		}
+	}
+}
+
+func (a *sqlToBag) next() (*bagBatch, error) {
+	b, err := a.in.Next(a.x.ctx)
+	if b == nil || err != nil {
+		return nil, err
+	}
+	n := b.N
+	if len(a.all) < n {
+		a.all = relStates(nil, max(n, RelBatchRows), TypedPresent)
+	}
+	a.st.Batches++
+	a.st.Rows += int64(b.Rows())
+	a.out.n, a.out.sel = n, b.Sel
+	sel := b.Places()
+	for i := range b.Cols {
+		c, d := &b.Cols[i], &a.out.cols[i]
+		if d.state = c.State; d.state == nil {
+			d.state = a.all[:n]
+		}
+		switch relForm(a.fs[i].Type) {
+		case 'i':
+			a.ints[i] = relGrow(a.ints[i], n)
+			d.n = a.ints[i]
+			for _, r := range sel {
+				if d.state[r] == TypedPresent {
+					d.n[r] = typedOfInt(c.I[r])
+				}
+			}
+		case 'w':
+			d.n = c.W
+		case 'f':
+			d.f = c.F
+		default:
+			if d.b = c.B; c.Dict == nil {
+				continue
+			}
+			a.byts[i] = relGrow(a.byts[i], n)
+			d.b = a.byts[i]
+			for _, r := range sel {
+				if d.b[r] = nil; d.state[r] == TypedPresent {
+					d.b[r] = c.Dict.B[c.Codes[r]]
+				}
+			}
+		}
+	}
+	return &a.out, nil
+}
+
+// sqlCols has columns of section 16zz19 as those of section 16zz18.
+type sqlCols struct {
+	fields []RelField
+	b      RelBatch
+	ints   [][]int64
+}
+
+func sqlColsOf(fs []tqField) *sqlCols {
+	a := &sqlCols{ints: make([][]int64, len(fs)), b: RelBatch{Cols: make([]RelCol, len(fs))}}
+	for _, f := range fs {
+		a.fields = append(a.fields, RelField{Name: f.Name, Type: f.Type})
+	}
+	return a
+}
+
+// set takes n places of cols, those in places (nil: all) of its fields, for the rows of sel.
+func (a *sqlCols) set(cols []tqCol, n int, sel []int32, places []int) {
+	a.b.N, a.b.Sel = n, sel
+	one := func(i int) {
+		c, d := &cols[i], &a.b.Cols[i]
+		d.State = c.state
+		switch relForm(a.fields[i].Type) {
+		case 'i':
+			a.ints[i] = relGrow(a.ints[i], n)
+			d.I = a.ints[i]
+			for _, r := range a.b.Places() {
+				if c.state[r] == TypedPresent { // where no row has a value, there may be no memory for any
+					d.I[r] = int64(c.n[r].lo)
+				}
+			}
+		case 'w':
+			d.W = c.n
+		case 'f':
+			d.F = c.f
+		default:
+			d.B = c.b
+		}
+	}
+	if places == nil {
+		for i := range cols {
+			one(i)
+		}
+	}
+	for _, i := range places {
+		one(i)
+	}
+}
+
+type sqlToRel struct {
+	in bagOp
+	a  *sqlCols
+}
+
+func (a *sqlToRel) Fields() []RelField { return a.a.fields }
+func (a *sqlToRel) Close() error       { a.in.close(); return nil }
+func (a *sqlToRel) Next(ctx context.Context) (*RelBatch, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	b, err := a.in.next()
+	if b == nil || err != nil {
+		return nil, err
+	}
+	a.a.set(b.cols, b.n, b.sel, nil)
+	return &a.a.b, nil
+}
+
+func (x *sqlExec) toRel(f *sqlFlow) RelOp {
+	if f.rel == nil {
+		f.rel, f.bag = &sqlToRel{f.bag, sqlColsOf(f.bag.fields())}, nil
+	}
+	return f.rel
+}
+
+func (x *sqlExec) toBag(f *sqlFlow) bagOp {
+	if f.bag == nil {
+		a := &sqlToBag{x: x, in: f.rel, st: f.st}
+		for _, g := range f.rel.Fields() {
+			h := tqField{Name: g.Name, Type: g.Type, Key: g.Key}
+			h.seal()
+			a.fs = append(a.fs, h)
+		}
+		a.out.cols, a.ints, a.byts = make([]tqCol, len(a.fs)), make([][]typedI128, len(a.fs)), make([][][]byte, len(a.fs))
+		f.bag, f.rel = a, nil
+	}
+	return f.bag
+}
+
+// sqlUnion gives the rows of one input after the other.
+type sqlUnion struct {
+	in []bagOp
+	st BagStats
+}
+
+func (u *sqlUnion) fields() []tqField    { return u.in[0].fields() }
+func (u *sqlUnion) ordered() []tqOrdered { return nil }
+func (u *sqlUnion) stats() *BagStats     { return &u.st }
+func (u *sqlUnion) close() {
+	for _, in := range u.in {
+		in.close()
+	}
+}
+
+func (u *sqlUnion) next() (*bagBatch, error) {
+	for len(u.in) > 0 {
+		b, err := u.in[0].next()
+		if b != nil || err != nil {
+			if b != nil {
+				u.st.Batches++
+				u.st.Rows += int64(b.rows())
+			}
+			return b, err
+		}
+		if len(u.in) == 1 {
+			break
+		}
+		u.in[0].close()
+		u.in = u.in[1:]
+	}
+	return nil, nil
+}
+
+// ---- plans as operators ----
+
+// project gives columns that are made by expressions. All of them being columns already, only their places change.
+func (x *sqlExec) project(f *sqlFlow, ids []int, l []*sqlExpr) (*sqlFlow, error) {
+	if !slices.ContainsFunc(l, func(e *sqlExpr) bool { return e.op != "col" }) {
+		at := map[int]int{}
+		for i, e := range l {
+			at[ids[i]] = f.at[e.col]
+		}
+		return &sqlFlow{f.rel, f.bag, at, f.st}, nil
+	}
+	return x.compute(f, ids, l)
+}
+
+func (x *sqlExec) compute(f *sqlFlow, ids []int, l []*sqlExpr) (*sqlFlow, error) {
+	in := x.toRel(f)
+	p := &relProject{in: in, b: RelBatch{Cols: make([]RelCol, len(l))}}
+	at := map[int]int{}
+	for i, e := range l {
+		n, err := x.node(e, f.at)
+		if err != nil {
+			return nil, err
+		}
+		g := RelField{Name: fmt.Sprintf("c%d", ids[i]), Type: n.typ}
+		if n.op == "field" {
+			g.Key = in.Fields()[n.field].Key
+		}
+		p.nodes, p.fields = append(p.nodes, n), append(p.fields, g)
+		at[ids[i]] = i
+	}
+	return &sqlFlow{rel: p, at: at, st: &BagStats{Op: "project", Inputs: []*BagStats{f.st}}}, nil
+}
+
+// pick gives exactly the columns ids, in their order.
+func (x *sqlExec) pick(f *sqlFlow, ids []int) *sqlFlow {
+	n := 0
+	if f.rel != nil {
+		n = len(f.rel.Fields())
+	} else {
+		n = len(f.bag.fields())
+	}
+	same := n == len(ids)
+	places, at := make([]int, len(ids)), map[int]int{}
+	for i, id := range ids {
+		places[i], at[id] = f.at[id], i
+		same = same && places[i] == i
+	}
+	if same {
+		return &sqlFlow{f.rel, f.bag, at, f.st}
+	}
+	if f.bag != nil {
+		fs := f.bag.fields()
+		p := &bagPick{in: f.bag, places: places}
+		for _, k := range places {
+			p.fs = append(p.fs, fs[k])
+		}
+		return &sqlFlow{bag: p, at: at, st: f.st}
+	}
+	p := &relProject{in: f.rel, b: RelBatch{Cols: make([]RelCol, len(ids))}}
+	for _, k := range places {
+		g := f.rel.Fields()[k]
+		p.nodes, p.fields = append(p.nodes, &relNode{op: "field", field: k, typ: g.Type, form: relForm(g.Type), uses: []int{k}, from: g.Name}), append(p.fields, g)
+	}
+	return &sqlFlow{rel: p, at: at, st: f.st}
+}
+
+func (x *sqlExec) where(f *sqlFlow, conj []*sqlExpr) (*sqlFlow, error) {
+	nodes, err := x.nodes(conj, f.at)
+	if err != nil {
+		return nil, err
+	}
+	return &sqlFlow{rel: &relFilter{in: x.toRel(f), conj: nodes}, at: f.at, st: &BagStats{Op: "filter", Inputs: []*BagStats{f.st}}}, nil
+}
+
+// nodes compiles conditions that must all be true: those that cannot fail first, and of these the cheap ones.
+func (x *sqlExec) nodes(conj []*sqlExpr, at map[int]int) (out []*relNode, err error) {
+	rank := func(e *sqlExpr) int {
+		if e.risky {
+			return 3
+		}
+		r := 0
+		sqlWalk(e, func(y *sqlExpr) {
+			switch y.op {
+			case "like", "substring", "||":
+				r = 2
+			case "col", "lit", "param", "=", "<>", "<", "<=", ">", ">=", "in", "isnull", "not":
+			default:
+				r = max(r, 1)
+			}
+		})
+		return r
+	}
+	l := slices.Clone(conj)
+	slices.SortStableFunc(l, func(a, b *sqlExpr) int { return cmp.Compare(rank(a), rank(b)) })
+	for _, e := range l {
+		n, err := x.node(e, at)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, n)
+	}
+	return out, nil
+}
+
+func (x *sqlExec) scan(r *sqlRel) (*sqlFlow, error) {
+	t := r.src.handle.(*Relation)
+	at := map[int]int{}
+	for i, id := range r.out {
+		at[id] = r.fields[i]
+	}
+	if _, err := x.nodes(r.conj, at); err != nil {
+		return nil, err
+	}
+	o := RelScanOptions{Workers: x.workers, Bytes: x.bytes, conj: func() []*relNode {
+		l, _ := x.nodes(r.conj, at) // each worker has its own
+		return l
+	}}
+	to := map[int]int{}
+	for _, id := range r.want {
+		name := t.fields[at[id]].Name
+		k := slices.Index(o.Columns, name)
+		if k < 0 {
+			k = len(o.Columns)
+			o.Columns = append(o.Columns, name)
+		}
+		to[id] = k
+	}
+	if err := x.m.need(x.bytes + int64(len(o.Columns)+1)*RelBatchRows*24); err != nil {
+		return nil, err
+	}
+	op, err := t.Scan(o)
+	if err != nil {
+		return nil, err
+	}
+	x.leaves = append(x.leaves, func() { op.Close() })
+	y := &sqlScanned{Source: r.src.name}
+	switch z := op.(type) {
+	case *relScan:
+		y.plan = z.p
+	case *relGather:
+		y.plan = z.p
+	}
+	x.scans = append(x.scans, y)
+	return &sqlFlow{rel: op, at: to, st: &BagStats{Op: "scan", How: r.src.name}}, nil
+}
+
+// side readies an input of a join: each key is a column of it.
+func (x *sqlExec) side(f *sqlFlow, keys []*sqlExpr, want []int) (*sqlFlow, []int, error) {
+	if slices.ContainsFunc(keys, func(e *sqlExpr) bool { return e.op != "col" }) {
+		var l []*sqlExpr
+		ids := slices.Clone(want)
+		for _, id := range want {
+			l = append(l, x.b.ref(id))
+		}
+		keys = slices.Clone(keys)
+		for i, e := range keys {
+			if e.op != "col" {
+				id := x.b.column("key", e.typ, e.null)
+				ids, l = append(ids, id), append(l, e)
+				keys[i] = x.b.ref(id)
+			} else if !slices.Contains(ids, e.col) {
+				ids, l = append(ids, e.col), append(l, e)
+			}
+		}
+		var err error
+		if f, err = x.compute(f, ids, l); err != nil {
+			return nil, nil, err
+		}
+	}
+	var at []int
+	for _, e := range keys {
+		at = append(at, f.at[e.col])
+	}
+	return f, at, nil
+}
+
+func (x *sqlExec) join(r *sqlRel) (*sqlFlow, error) {
+	l, err := x.flow(r.in[0])
+	if err != nil {
+		return nil, err
+	}
+	z, err := x.flow(r.in[1])
+	if err != nil {
+		return nil, err
+	}
+	var keys [2][]*sqlExpr
+	for _, e := range r.eq {
+		p := []*sqlExpr{e[0], e[1]}
+		a, b := tqField{Type: sqlPhys(p[0].typ)}, tqField{Type: sqlPhys(p[1].typ)}
+		a.seal()
+		b.seal()
+		if !a.like(&b) {
+			if _, err := x.b.unite(0, p); err != nil {
+				return nil, err
+			}
+		}
+		keys[0], keys[1] = append(keys[0], p[0]), append(keys[1], p[1])
+	}
+	// What the join's own condition and what is above it need of each side.
+	need := sqlSetOf(r.want)
+	for _, e := range r.conj {
+		sqlWalk(e, func(y *sqlExpr) {
+			if y.op == "col" {
+				need[y.col] = true
+			}
+		})
+	}
+	wants := func(in *sqlRel) (out []int) {
+		for _, id := range in.out {
+			if need[id] {
+				out = append(out, id)
+			}
+		}
+		return out
+	}
+	spec := bagJoinSpec{out: []int{}}
+	kind := slices.Index([]string{"inner", "left", "", "", "semi", "anti", "antinull"}, r.kind)
+	if spec.kind = BagJoinKind(kind); kind < 0 {
+		return nil, fmt.Errorf("sql: no join %q", r.kind)
+	}
+	if l, spec.left, err = x.side(l, keys[0], wants(r.in[0])); err != nil {
+		return nil, err
+	}
+	if z, spec.right, err = x.side(z, keys[1], wants(r.in[1])); err != nil {
+		return nil, err
+	}
+	lb, rb := x.toBag(l), x.toBag(z)
+	nl := len(lb.fields())
+	all := map[int]int{}
+	for id, k := range l.at {
+		all[id] = k
+	}
+	if r.kind != "semi" && r.kind != "anti" && r.kind != "antinull" || len(r.conj) > 0 {
+		for id, k := range z.at {
+			all[id] = nl + k
+		}
+	}
+	at := map[int]int{}
+	for _, id := range r.want {
+		k, ok := all[id]
+		if !ok {
+			return nil, fmt.Errorf("sql: column %d is not in the join", id)
+		}
+		at[id] = len(spec.out)
+		spec.out = append(spec.out, k)
+	}
+	if len(r.conj) > 0 {
+		nodes, err := x.nodes(r.conj, all)
+		if err != nil {
+			return nil, err
+		}
+		spec.on = x.cond(append(slices.Clone(lb.fields()), rb.fields()...), nodes)
+	}
+	a, _ := sqlRows(r.in[0])
+	b, _ := sqlRows(r.in[1])
+	if spec.build = 1; a < b/2 {
+		spec.build = 0
+	}
+	if r.build != 0 {
+		spec.build = r.build - 1
+	}
+	st := []*BagStats{l.st, z.st}
+	bagAlign(lb, rb, &spec)
+	var op bagOp
+	if len(spec.left) > 0 && spec.kind != BagNotIn && bagInOrder(lb, spec.left) && bagInOrder(rb, spec.right) {
+		op, err = sqlOpOf(bagMergeJoin(x.m, lb, rb, spec))
+	} else {
+		op, err = sqlOpOf(bagHashJoin(x.m, lb, rb, spec))
+	}
+	if err != nil {
+		return nil, err
+	}
+	op.stats().Inputs = st
+	return &sqlFlow{bag: op, at: at, st: op.stats()}, nil
+}
+
+// sqlOpOf keeps a nil pointer from becoming an operator.
+func sqlOpOf[T bagOp](op T, err error) (bagOp, error) {
+	if err != nil {
+		return nil, err
+	}
+	return op, nil
+}
+
+// cond is a condition for section 16zz19.
+func (x *sqlExec) cond(fs []tqField, nodes []*relNode) *bagCond {
+	c := &bagCond{uses: []int{}} // none is not all
+	for _, n := range nodes {
+		for _, k := range n.uses {
+			if !slices.Contains(c.uses, k) {
+				c.uses = append(c.uses, k)
+			}
+		}
+	}
+	a := sqlColsOf(fs)
+	var ev relEval
+	var sel []int32
+	c.eval = func(cols []tqCol, of []int32, out []uint8) error {
+		clear(out)
+		if len(of) == 0 {
+			return nil
+		}
+		a.set(cols, int(of[len(of)-1])+1, of, c.uses)
+		ev.start()
+		sel = append(sel[:0], of...)
+		for _, n := range nodes {
+			sel = n.filter(&ev, &a.b, sel)
+		}
+		if ev.err != nil {
+			return fmt.Errorf("%w: %w", errSQLValue, ev.err)
+		}
+		i := 0
+		for _, r := range sel {
+			for of[i] != r {
+				i++
+			}
+			out[i] = tqTrue
+		}
+		return nil
+	}
+	return c
+}
+
+func (x *sqlExec) group(r *sqlRel) (*sqlFlow, error) {
+	f, err := x.flow(r.in[0])
+	if err != nil {
+		return nil, err
+	}
+	l := slices.Clone(r.exprs)
+	for _, a := range r.aggs {
+		if a.arg != nil {
+			l = append(l, a.arg)
+		}
+	}
+	var own []*sqlExpr // each once
+	var ids []int
+	place := func(e *sqlExpr) int { return slices.IndexFunc(own, func(y *sqlExpr) bool { return sqlSame(y, e) }) }
+	for _, e := range l {
+		if place(e) < 0 {
+			own, ids = append(own, e), append(ids, x.b.column("value", e.typ, e.null))
+		}
+	}
+	if f, err = x.project(f, ids, own); err != nil {
+		return nil, err
+	}
+	in := x.toBag(f)
+	var keys []int
+	at := map[int]int{}
+	for i, e := range r.exprs {
+		k := f.at[ids[place(e)]]
+		j := slices.Index(keys, k)
+		if j < 0 {
+			j = len(keys)
+			keys = append(keys, k)
+		}
+		at[r.out[i]] = j
+	}
+	var specs []bagAggSpec
+	for i, a := range r.aggs {
+		y := bagAggSpec{op: a.op, field: -1, distinct: a.distinct, name: fmt.Sprintf("a%d", i)}
+		if a.arg != nil {
+			y.field = f.at[ids[place(a.arg)]]
+		}
+		at[r.out[len(r.exprs)+i]] = len(keys) + i
+		specs = append(specs, y)
+	}
+	if len(keys)+len(specs) == 0 { // one row, of which nothing is wanted
+		specs = append(specs, bagAggSpec{op: "count", field: -1, name: "rows"})
+	}
+	op, err := sqlOpOf(bagGroupBy(x.m, in, keys, specs, false))
+	if err != nil {
+		return nil, err
+	}
+	op.stats().Inputs = []*BagStats{f.st}
+	return &sqlFlow{bag: op, at: at, st: op.stats()}, nil
+}
+
+func (x *sqlExec) sort(r *sqlRel) (*sqlFlow, error) {
+	f, err := x.flow(r.in[0])
+	if err != nil {
+		return nil, err
+	}
+	if len(r.keys) == 0 {
+		return &sqlFlow{rel: RelLimit(x.toRel(f), r.offset, r.limit), at: f.at, st: &BagStats{Op: "limit", Inputs: []*BagStats{f.st}}}, nil
+	}
+	ids := slices.Clone(r.want)
+	for _, k := range r.keys {
+		if !slices.Contains(ids, k.col) {
+			ids = append(ids, k.col)
+		}
+	}
+	keys := slices.Clone(r.keys)
+	var l []*sqlExpr
+	for i, k := range r.keys { // a sort has -0 before 0, where a query has them equal: it goes by a sum with 0, which is never -0
+		if e := x.b.ref(k.col); sqlFloats(e.typ) {
+			if l == nil {
+				for _, id := range ids {
+					l = append(l, x.b.ref(id))
+				}
+			}
+			keys[i].col = x.b.column("key", sqlFloat, e.null)
+			ids = append(ids, keys[i].col)
+			l = append(l, sqlNew("+", sqlFloat, e, sqlLit(sqlFloat, TypedFloat(0))))
+		}
+	}
+	if l != nil {
+		if f, err = x.compute(f, ids, l); err != nil {
+			return nil, err
+		}
+	}
+	f = x.pick(f, ids)
+	var by []bagOrder
+	for _, k := range keys {
+		by = append(by, bagOrder{f.at[k.col], k.desc, !k.first})
+	}
+	op, err := sqlOpOf(bagSortBy(x.m, x.toBag(f), by, r.limit, r.offset))
+	if err != nil {
+		return nil, err
+	}
+	op.stats().Inputs = []*BagStats{f.st}
+	return &sqlFlow{bag: op, at: f.at, st: op.stats()}, nil
+}
+
+// flow makes the operators of a plan.
+func (x *sqlExec) flow(r *sqlRel) (*sqlFlow, error) {
+	switch r.op {
+	case "one":
+		return &sqlFlow{rel: RelRows(nil, [][]TypedValue{{}}, 1), at: map[int]int{}, st: &BagStats{Op: "one"}}, nil
+	case "scan":
+		return x.scan(r)
+	case "join":
+		return x.join(r)
+	case "group":
+		return x.group(r)
+	case "sort":
+		return x.sort(r)
+	case "union":
+		u := &sqlUnion{st: BagStats{Op: "union"}}
+		at := map[int]int{}
+		for i, in := range r.in {
+			f, err := x.flow(in)
+			if err != nil {
+				return nil, err
+			}
+			f = x.pick(f, in.out)
+			u.in, u.st.Inputs = append(u.in, x.toBag(f)), append(u.st.Inputs, f.st)
+			if i == 0 {
+				for k, id := range r.out {
+					at[id] = k
+				}
+			}
+		}
+		return &sqlFlow{bag: u, at: at, st: &u.st}, nil
+	}
+	f, err := x.flow(r.in[0])
+	if err != nil {
+		return nil, err
+	}
+	if r.op == "filter" {
+		return x.where(f, r.conj)
+	}
+	var ids []int
+	var l []*sqlExpr
+	for i, id := range r.out {
+		ids, l = append(ids, id), append(l, r.exprs[i])
+	}
+	return x.project(f, ids, l)
+}
+
+// rows runs a plan and gives its rows.
+func (x *sqlExec) rows(r *sqlRel, emit func([]TypedValue) error) (*BagStats, error) {
+	f, err := x.flow(r)
+	if err != nil {
+		return nil, err
+	}
+	f = x.pick(f, r.out)
+	op := x.toRel(f)
+	defer op.Close()
+	types, forms := make([]TypedType, len(r.out)), op.Fields()
+	for i, id := range r.out {
+		types[i] = x.b.cols[id].typ
+	}
+	vals := make([]TypedValue, len(r.out))
+	for {
+		b, err := op.Next(x.ctx)
+		if err != nil {
+			return nil, err
+		}
+		if b == nil {
+			return f.st, x.ctx.Err()
+		}
+		for _, k := range b.Places() {
+			for i := range vals {
+				v := b.Cols[i].Value(forms[i].Type, k)
+				if v.State != TypedPresent {
+					v = TypedValue{State: TypedNull}
+				} else if types[i].Kind == sqlKindDate {
+					v = TypedInt(floorDiv(v.Int(), sqlDayMicros))
+				}
+				vals[i] = v
+			}
+			if err := emit(vals); err != nil {
+				return nil, err
+			}
+		}
+	}
+}
+
+var errSQLRows = errors.New("")
+
+// sqlRun carries a question out.
+func (s *Store) sqlRun(ctx context.Context, req *SQLRequest, q *sqlQuestion, emit func([]TypedValue) error) (_ json.RawMessage, err error) {
+	limit, err := bagGrant(min(cmp.Or(req.Memory, bagDefaultMemory), bagDefaultMemory))
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		bagGrants.Lock()
+		bagGrants.held -= limit
+		bagGrants.Unlock()
+	}()
+	m, err := bagMemory(ctx, limit, filepath.Join(s.root, "tmp"), min(cmp.Or(req.Spill, bagDefaultSpill), bagDefaultSpill))
+	if err != nil {
+		return nil, err
+	}
+	x := &sqlExec{s: s, ctx: ctx, b: q.b, m: m, workers: min(4, runtime.GOMAXPROCS(0)), bytes: min(max(limit/64, 64<<10), 4<<20)}
+	defer func() {
+		for _, f := range x.leaves {
+			f()
+		}
+		m.close()
+	}()
+	st := &sqlStats{Memory: limit, Scans: []*sqlScanned{}}
+	fail := func(err error) error { // an expression's error names a row of a batch, which means nothing here
+		if y, ok := err.(interface{ Unwrap() []error }); ok && errors.Is(err, errRelValue) {
+			if l := y.Unwrap(); len(l) == 2 {
+				return fmt.Errorf("%w: %w", errSQLValue, l[1])
+			}
+		}
+		if errors.Is(err, errBagOverflow) {
+			return fmt.Errorf("%w: %w", errSQLValue, err)
+		}
+		return err
+	}
+	for _, r := range q.before {
+		v, n := TypedValue{State: TypedNull}, 0
+		t, err := x.rows(r, func(l []TypedValue) error {
+			if n++; n > 1 {
+				return errSQLRows
+			}
+			v = l[0]
+			v.B = bytes.Clone(v.B)
+			return nil
+		})
+		if err == errSQLRows {
+			return nil, fmt.Errorf("%w: a subquery as a value has more than one row", errSQLValue)
+		}
+		if err != nil {
+			return nil, fail(err)
+		}
+		x.params = append(x.params, v)
+		st.Before = append(st.Before, t)
+	}
+	if st.Plan, err = x.rows(q.plan, emit); err != nil {
+		return nil, fail(err)
+	}
+	for _, f := range x.leaves {
+		f()
+	}
+	for _, y := range x.scans {
+		if y.plan != nil {
+			y.plan.mu.Lock()
+			z := y.plan.stats
+			y.plan.mu.Unlock()
+			y.RelStats = &z
+		}
+		st.Scans = append(st.Scans, y)
+	}
+	st.Peak, st.Spilled = m.peak, m.written
+	return json.Marshal(st)
 }
 
 // ---- answers that are kept --------------------------------------------------------------------------------------------
@@ -376595,16 +377737,6 @@ func (s *Store) sqlInto(ctx context.Context, req *SQLRequest, x *sqlQuestion, he
 		}
 	}
 	return end, nil
-}
-
-// sqlRunner carries a plan out.
-var sqlRunner func(ctx context.Context, s *Store, req *SQLRequest, x *sqlQuestion, emit func([]TypedValue) error) (json.RawMessage, error)
-
-func (s *Store) sqlRun(ctx context.Context, req *SQLRequest, x *sqlQuestion, emit func([]TypedValue) error) (json.RawMessage, error) {
-	if sqlRunner == nil {
-		return nil, errors.New("sql: this build has no operators yet")
-	}
-	return sqlRunner(ctx, s, req, x, emit)
 }
 
 // ---- over HTTP ---------------------------------------------------------------------------------------------------------

@@ -613,32 +613,15 @@ func (m *sqlModel) agg(a sqlAgg, rows []map[int]TypedValue, to TypedType) (Typed
 
 // ---- with a store -------------------------------------------------------------------------------------------
 
-func init() { // until there are operators
-	if sqlRunner != nil {
-		return
-	}
-	sqlRunner = func(ctx context.Context, s *Store, req *SQLRequest, x *sqlQuestion, emit func([]TypedValue) error) (json.RawMessage, error) {
-		rows, err := df259Model(ctx, x, true)
-		for _, r := range rows {
-			if err = emit(r); err != nil {
-				break
-			}
-		}
-		if errors.Is(err, errModel) {
-			err = errSQLValue
-		}
-		return nil, err
-	}
-}
-
 // df259Model answers a question by the interpreter, by its plan or as it was bound.
 func df259Model(ctx context.Context, x *sqlQuestion, planned bool) ([][]TypedValue, error) {
 	m := &sqlModel{b: x.b}
 	var err error
 	m.rows = func(src *sqlSource) (out [][]TypedValue) {
-		rows, ok := src.handle.(tqSource)
-		if !ok {
-			err = errors.New("model: not a collection")
+		rel := src.handle.(*Relation)
+		rows, e := rel.s.tqSourceOf(rel.rd, &rel.query)
+		if e != nil {
+			err = e
 			return nil
 		}
 		fields := rows.fields()
@@ -889,6 +872,81 @@ func TestDF259Golden(t *testing.T) {
 		}
 		x.held.release()
 	}
+}
+
+// A directory of queries, as code/random_queries.py writes them, against the interpreter: DF259_QUERIES names it. Each runs with memory to spare and with little.
+func TestDF259Queries(t *testing.T) {
+	dir := os.Getenv("DF259_QUERIES")
+	if dir == "" {
+		t.Skip("DF259_QUERIES names no directory")
+	}
+	s := newTestStore(t)
+	g := df259Read(t)
+	from := df259Load(t, s, &g)
+	l, err := os.ReadDir(dir)
+	mustOK(t, err)
+	some, failed := 0, 0
+	for _, f := range l {
+		q, err := os.ReadFile(dir + "/" + f.Name())
+		mustOK(t, err)
+		x, err := s.sqlAsk(t.Context(), &SQLRequest{Version: sqlVersion, SQL: string(q), From: from})
+		if err != nil {
+			continue
+		}
+		want, err := df259Model(t.Context(), x, false)
+		x.held.release()
+		for _, memory := range []int64{0, 5 << 20} {
+			a, err2 := df259Ask(t.Context(), s, &SQLRequest{SQL: string(q), From: from, Memory: memory})
+			if err != nil || err2 != nil {
+				if !errors.Is(err, errModel) && !errors.Is(err, errSQLValue) || !errors.Is(err2, errSQLValue) {
+					t.Errorf("%s: %s\n%v, interpreted %v", f.Name(), q, err2, err)
+				}
+				failed++
+				continue
+			}
+			some += b2i(len(want) > 0)
+			if !df259SameModel(x, a, want) {
+				t.Errorf("%s: %s\n got %.300v\nwant %.300v", f.Name(), q, a.rows, df259Shown(x, want))
+			}
+		}
+	}
+	t.Logf("%d queries, %d answers with rows, %d that fail", len(l), some, failed)
+}
+
+func df259Shown(x *sqlQuestion, rows [][]TypedValue) (out [][]any) {
+	for _, r := range rows {
+		var j []any
+		for i := range r {
+			if t := x.b.cols[x.plan.out[i]].typ; sqlFloats(t) && r[i].State == TypedPresent && r[i].F == 0 {
+				r[i].F = 0 // which of two equal ones a group or a union shows is open
+			}
+			v, _ := df259Row(append(sqlAppend([]byte{'['}, x.b.cols[x.plan.out[i]].typ, &r[i]), ']'))
+			j = append(j, v...)
+		}
+		out = append(out, j)
+	}
+	return out
+}
+
+func df259SameModel(x *sqlQuestion, a *df259Answer, want [][]TypedValue) bool {
+	if len(a.rows) != len(want) {
+		return false
+	}
+	text := func(rows [][]any) []string {
+		l := make([]string, len(rows))
+		for i, r := range rows {
+			for k, v := range r {
+				if c := a.head.Columns[k].Type; v != nil && strings.HasPrefix(c, "float") {
+					f, _ := strconv.ParseFloat(fmt.Sprint(v), 64)
+					v = fmt.Sprintf("%.12g", f+0)
+				}
+				l[i] += fmt.Sprintf("%T %v|", v, v)
+			}
+		}
+		slices.Sort(l)
+		return l
+	}
+	return slices.Equal(text(a.rows), text(df259Shown(x, want)))
 }
 
 // What is not offered, and what means nothing, is refused with its place.
