@@ -365851,6 +365851,8 @@ type RelResult struct {
 	Total      int64             `json:"rows_total"` // of the relation, before a table's deletes
 	Next       string            `json:"next,omitempty"`
 	Stats      RelStats          `json:"stats"`
+
+	names [][]byte // of fields, as JSON
 }
 
 // seal binds a place to a request and a state.
@@ -365998,6 +366000,10 @@ func (s *Store) RelationRead(ctx context.Context, q *RelRequest, emit func(res *
 
 // AppendRow writes row r of a batch of the answer as a JSON object: what is missing is not in it.
 func (res *RelResult) AppendRow(out []byte, b *RelBatch, r int32) []byte {
+	for i := len(res.names); i < len(res.Fields); i++ {
+		name, _ := json.Marshal(res.Fields[i].Name)
+		res.names = append(res.names, append(name, ':'))
+	}
 	out = append(out, '{')
 	first := true
 	for i := range res.Fields {
@@ -366010,9 +366016,7 @@ func (res *RelResult) AppendRow(out []byte, b *RelBatch, r int32) []byte {
 			out = append(out, ',')
 		}
 		first = false
-		name, _ := json.Marshal(f.Name)
-		out = append(append(out, name...), ':')
-		out = f.Type.appendJSON(out, &v)
+		out = f.Type.appendJSON(append(out, res.names[i]...), &v)
 	}
 	return append(out, '}')
 }
