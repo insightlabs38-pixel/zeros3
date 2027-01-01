@@ -23,6 +23,7 @@ if ! sha256sum -c studies/5072/out/inputs.sha256 >/dev/null 2>&1;then
  python studies/5072/fetch.py >"$out/fixture-recovery.jsonl"
 fi
 sha256sum -c studies/5072/out/inputs.sha256 >/dev/null
+python studies/5195/restore_fixture.py
 sha256sum -c "$out/inputs.sha256"
 tool=/tmp/zs-go1275
 if [[ ! -x "$tool/go/bin/go" ]];then

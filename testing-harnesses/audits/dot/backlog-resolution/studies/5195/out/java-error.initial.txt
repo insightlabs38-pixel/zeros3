@@ -1,0 +1,11 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Exception in thread "main" org.apache.iceberg.exceptions.NoSuchNamespaceException: Cannot create table direct_v3. Namespace does not exist: 
+	at org.apache.iceberg.inmemory.InMemoryCatalog$InMemoryTableOperations.doCommit(InMemoryCatalog.java:431)
+	at org.apache.iceberg.BaseMetastoreTableOperations.commit(BaseMetastoreTableOperations.java:127)
+	at org.apache.iceberg.BaseMetastoreCatalog$BaseMetastoreCatalogTableBuilder.create(BaseMetastoreCatalog.java:201)
+	at org.apache.iceberg.catalog.Catalog.createTable(Catalog.java:75)
+	at org.apache.iceberg.catalog.Catalog.createTable(Catalog.java:93)
+	at Produce.run(Produce.java:24)
+	at Produce.main(Produce.java:46)

@@ -1,0 +1,318 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+type planFile5194 struct {
+	File    string            `json:"file"`
+	Status  int64             `json:"status"`
+	DataSeq int64             `json:"data_seq"`
+	FileSeq int64             `json:"file_seq"`
+	Spec    int64             `json:"spec"`
+	Part    map[string]*int64 `json:"partition"`
+	Rows    int64             `json:"rows"`
+	Size    int64             `json:"size"`
+	Format  string            `json:"format"`
+}
+type planData5194 struct {
+	planFile5194
+	First *int64 `json:"first"`
+}
+type planDV5194 struct {
+	planFile5194
+	Ref    string `json:"ref"`
+	Offset int64  `json:"offset"`
+	Length int64  `json:"length"`
+}
+type planManifest5194 struct {
+	File     string `json:"file"`
+	Seq      int64  `json:"seq"`
+	Spec     int64  `json:"spec"`
+	Content  int64  `json:"content"`
+	First    *int64 `json:"first"`
+	Statuses [3]int `json:"statuses"`
+}
+type plan5194 struct {
+	Case     string             `json:"case"`
+	Snapshot int64              `json:"snapshot"`
+	Seq      int64              `json:"seq"`
+	Schema   int64              `json:"schema"`
+	Data     []planData5194     `json:"data"`
+	DVs      []planDV5194       `json:"dvs"`
+	Man      []planManifest5194 `json:"man"`
+}
+
+func TestNativeIcebergV3FilePlan5194(t *testing.T) {
+	root := os.Getenv("ZS_ROOT5194")
+	f, e := os.Open(filepath.Join(root, "studies/5194/out/oracle.jsonl"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	scan := bufio.NewScanner(f)
+	scan.Buffer(make([]byte, 4096), 1<<20)
+	count, manCount, dataCount, dvCount := 0, 0, 0, 0
+	var statuses [3]int
+	for scan.Scan() {
+		var want plan5194
+		if e := json.Unmarshal(scan.Bytes(), &want); e != nil {
+			t.Fatal(e)
+		}
+		count++
+		caseRoot := filepath.Join(root, "fixtures/impala5072", want.Case)
+		entries, e := filepath.Glob(filepath.Join(caseRoot, "metadata/v*.metadata.json"))
+		if e != nil || len(entries) == 0 {
+			t.Fatal(e)
+		}
+		var latest string
+		maxVer := 0
+		for _, p := range entries {
+			n, e := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(p), "v"), ".metadata.json"))
+			if e != nil {
+				t.Fatal(e)
+			}
+			if n > maxVer {
+				maxVer = n
+				latest = p
+			}
+		}
+		b, e := os.ReadFile(latest)
+		if e != nil {
+			t.Fatal(e)
+		}
+		var m struct {
+			Version   int    `json:"format-version"`
+			Location  string `json:"location"`
+			Snapshots []struct {
+				ID     int64  `json:"snapshot-id"`
+				Seq    int64  `json:"sequence-number"`
+				Schema int64  `json:"schema-id"`
+				List   string `json:"manifest-list"`
+			} `json:"snapshots"`
+			Specs []struct {
+				ID     int64 `json:"spec-id"`
+				Fields []struct {
+					ID   int    `json:"field-id"`
+					Name string `json:"name"`
+				} `json:"fields"`
+			} `json:"partition-specs"`
+		}
+		if e = json.Unmarshal(b, &m); e != nil || m.Version != 3 {
+			t.Fatal(e)
+		}
+		if _, e := parseTableMetadata(b); e == nil {
+			t.Fatal("ordinary V2 reader widened without qualification")
+		}
+		at := slices.IndexFunc(m.Snapshots, func(s struct {
+			ID     int64  `json:"snapshot-id"`
+			Seq    int64  `json:"sequence-number"`
+			Schema int64  `json:"schema-id"`
+			List   string `json:"manifest-list"`
+		}) bool { return s.ID == want.Snapshot })
+		if at < 0 {
+			t.Fatal("snapshot selection")
+		}
+		snap := m.Snapshots[at]
+		orig, e := url.Parse(m.Location)
+		if e != nil {
+			t.Fatal(e)
+		}
+		prefix := strings.TrimRight(orig.Path, "/") + "/"
+		local := func(uri string) (string, error) {
+			u, e := url.Parse(uri)
+			if e != nil || !strings.HasPrefix(u.Path, prefix) || (orig.Scheme != "" && (u.Scheme != orig.Scheme || u.Host != orig.Host)) {
+				return "", fmt.Errorf("outside source location")
+			}
+			p := strings.TrimPrefix(u.Path, prefix)
+			parts := strings.Split(p, "/")
+			if len(parts) != 2 || parts[0] != "metadata" && parts[0] != "data" || parts[1] == "" || parts[1] == "." || parts[1] == ".." || strings.Contains(p, "\\") {
+				return "", fmt.Errorf("bad fixture path")
+			}
+			return filepath.Join(caseRoot, filepath.FromSlash(p)), nil
+		}
+		read := func(uri string) ([]byte, error) {
+			p, e := local(uri)
+			if e != nil {
+				return nil, e
+			}
+			return os.ReadFile(p)
+		}
+		got := plan5194{Case: want.Case, Snapshot: snap.ID, Seq: snap.Seq, Schema: snap.Schema, Data: []planData5194{}, DVs: []planDV5194{}, Man: []planManifest5194{}}
+		ml, e := read(snap.List)
+		if e != nil {
+			t.Fatal(e)
+		}
+		e = bergList(ml, nil, func(mm *bergManifest, r *bergAvroRecord) error {
+			seq, a := r.long(515, "sequence_number")
+			content, b := r.long(517, "content")
+			if !a || !b || seq < 0 || seq > snap.Seq || content < 0 || content > 1 || mm.deletes != (content == 1) {
+				return fmt.Errorf("manifest sequence/content")
+			}
+			first, has := r.long(520, "first_row_id")
+			var assigned *int64
+			if has {
+				tmp := first
+				assigned = &tmp
+			}
+			mr := planManifest5194{File: filepath.Base(mm.path), Seq: seq, Spec: mm.spec, Content: content}
+			if has {
+				tmp := first
+				mr.First = &tmp
+			}
+			si := slices.IndexFunc(m.Specs, func(v struct {
+				ID     int64 `json:"spec-id"`
+				Fields []struct {
+					ID   int    `json:"field-id"`
+					Name string `json:"name"`
+				} `json:"fields"`
+			}) bool { return v.ID == mm.spec })
+			if si < 0 {
+				return fmt.Errorf("partition spec")
+			}
+			mf, e := read(mm.path)
+			if e != nil || int64(len(mf)) != mm.size {
+				return fmt.Errorf("manifest exact length: %v", e)
+			}
+			af, e := bergAvroOpen(mf)
+			if e != nil {
+				return e
+			}
+			e = af.each(nil, func(r *bergAvroRecord) error {
+				status, ok := r.long(0, "status")
+				if !ok || status < 0 || status > 2 {
+					return fmt.Errorf("entry status")
+				}
+				mr.Statuses[status]++
+				ds, has := r.long(3, "sequence_number")
+				if !has {
+					ds = seq
+				}
+				fs, has := r.long(4, "file_sequence_number")
+				if !has {
+					fs = seq
+				}
+				if ds < 0 || ds > fs || fs > snap.Seq {
+					return fmt.Errorf("entry sequence")
+				}
+				if status == 2 {
+					return nil
+				}
+				typ, raw, _ := r.value(2, "data_file")
+				if typ == nil {
+					return fmt.Errorf("data_file")
+				}
+				q, e := typ.cut(raw)
+				if e != nil {
+					return e
+				}
+				uri, a := q.text(100, "file_path")
+				format, b := q.text(101, "file_format")
+				rows, c := q.long(103, "record_count")
+				size, d := q.long(104, "file_size_in_bytes")
+				kind, k := q.long(134, "content")
+				if !a || !b || !c || !d || !k || rows < 0 || size < 0 || kind != content {
+					return fmt.Errorf("file fields")
+				}
+				path, e := local(uri)
+				if e != nil {
+					return e
+				}
+				fi, e := os.Stat(path)
+				if e != nil || fi.Size() != size {
+					return fmt.Errorf("file physical length: %v", e)
+				}
+				part := map[string]*int64{}
+				pt, pb, _ := q.value(102, "partition")
+				if pt == nil {
+					return fmt.Errorf("partition missing")
+				}
+				pr, e := pt.cut(pb)
+				if e != nil {
+					return e
+				}
+				for _, field := range m.Specs[si].Fields {
+					if pr.field(field.ID, field.Name) < 0 {
+						return fmt.Errorf("partition field absent")
+					}
+					pv, ok := pr.long(field.ID, field.Name)
+					key := strconv.Itoa(field.ID)
+					if ok {
+						tmp := pv
+						part[key] = &tmp
+					} else {
+						tt, _, _ := pr.value(field.ID, field.Name)
+						if tt != nil {
+							return fmt.Errorf("unsupported partition value")
+						}
+						part[key] = nil
+					}
+				}
+				base := planFile5194{File: filepath.Base(path), Status: status, DataSeq: ds, FileSeq: fs, Spec: mm.spec, Part: part, Rows: rows, Size: size, Format: format}
+				if kind == 0 {
+					first, ok := q.long(142, "first_row_id")
+					var actual *int64
+					if ok {
+						actual = &first
+					} else if assigned != nil {
+						tmp := *assigned
+						actual = &tmp
+						*assigned += rows
+					}
+					got.Data = append(got.Data, planData5194{base, actual})
+				} else {
+					ref, a := q.text(143, "referenced_data_file")
+					off, b := q.long(144, "content_offset")
+					n, c := q.long(145, "content_size_in_bytes")
+					if format != "PUFFIN" || !a || !b || !c || off < 4 || n <= 0 || n > size-off {
+						return fmt.Errorf("DV range")
+					}
+					p, e := local(ref)
+					if e != nil {
+						return e
+					}
+					got.DVs = append(got.DVs, planDV5194{base, filepath.Base(p), off, n})
+				}
+				return nil
+			})
+			if e != nil {
+				return e
+			}
+			got.Man = append(got.Man, mr)
+			return nil
+		})
+		if e != nil {
+			t.Fatal(want.Case, snap.ID, e)
+		}
+		slices.SortFunc(got.Data, func(a, b planData5194) int { return strings.Compare(a.File, b.File) })
+		slices.SortFunc(got.DVs, func(a, b planDV5194) int { return strings.Compare(a.Ref, b.Ref) })
+		slices.SortFunc(got.Man, func(a, b planManifest5194) int { return strings.Compare(a.File, b.File) })
+		wb, _ := json.Marshal(want)
+		gb, _ := json.Marshal(got)
+		if !bytes.Equal(wb, gb) {
+			t.Fatalf("%s %d\nwant %s\n got %s", want.Case, snap.ID, wb, gb)
+		}
+		manCount += len(got.Man)
+		dataCount += len(got.Data)
+		dvCount += len(got.DVs)
+		for _, m := range got.Man {
+			for i, n := range m.Statuses {
+				statuses[i] += n
+			}
+		}
+	}
+	if e := scan.Err(); e != nil || count != 17 || manCount != 35 || dataCount != 35 || dvCount != 2 || statuses != [3]int{0, 37, 6} {
+		t.Fatal("full actual coverage", count, manCount, dataCount, dvCount, statuses, e)
+	}
+	t.Logf("actual native plans=%d manifests=%d live_data=%d live_dv=%d statuses=%v exact=true", count, manCount, dataCount, dvCount, statuses)
+}

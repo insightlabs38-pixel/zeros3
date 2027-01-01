@@ -54,8 +54,12 @@ type plan5194 struct {
 }
 
 func TestNativeIcebergV3FilePlan5194(t *testing.T) {
+	checkFilePlans5194(t, "fixtures/impala5072", "studies/5194/out/oracle.jsonl", 17, 35, 35, 2, [3]int{0, 37, 6})
+	checkFilePlans5194(t, "fixtures/iceberg5195", "studies/5195/out/plan-oracle.jsonl", 12, 18, 26, 0, [3]int{14, 12, 2})
+}
+func checkFilePlans5194(t *testing.T, fixture, oracle string, wantCount, wantMan, wantData, wantDV int, wantStatuses [3]int) {
 	root := os.Getenv("ZS_ROOT5194")
-	f, e := os.Open(filepath.Join(root, "studies/5194/out/oracle.jsonl"))
+	f, e := os.Open(filepath.Join(root, oracle))
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -70,21 +74,33 @@ func TestNativeIcebergV3FilePlan5194(t *testing.T) {
 			t.Fatal(e)
 		}
 		count++
-		caseRoot := filepath.Join(root, "fixtures/impala5072", want.Case)
-		entries, e := filepath.Glob(filepath.Join(caseRoot, "metadata/v*.metadata.json"))
-		if e != nil || len(entries) == 0 {
-			t.Fatal(e)
-		}
+		caseRoot := filepath.Join(root, fixture, want.Case)
 		var latest string
-		maxVer := 0
-		for _, p := range entries {
-			n, e := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(p), "v"), ".metadata.json"))
+		if fixture == "fixtures/iceberg5195" {
+			pointer, e := os.ReadFile(filepath.Join(caseRoot, "metadata/current.txt"))
 			if e != nil {
 				t.Fatal(e)
 			}
-			if n > maxVer {
-				maxVer = n
-				latest = p
+			name := strings.TrimSpace(string(pointer))
+			if name == "" || name != filepath.Base(name) || !strings.HasSuffix(name, ".metadata.json") {
+				t.Fatal("metadata pointer")
+			}
+			latest = filepath.Join(caseRoot, "metadata", name)
+		} else {
+			entries, e := filepath.Glob(filepath.Join(caseRoot, "metadata/v*.metadata.json"))
+			if e != nil || len(entries) == 0 {
+				t.Fatal(e)
+			}
+			maxVer := 0
+			for _, p := range entries {
+				n, e := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(p), "v"), ".metadata.json"))
+				if e != nil {
+					t.Fatal(e)
+				}
+				if n > maxVer {
+					maxVer = n
+					latest = p
+				}
 			}
 		}
 		b, e := os.ReadFile(latest)
@@ -119,7 +135,9 @@ func TestNativeIcebergV3FilePlan5194(t *testing.T) {
 			Seq    int64  `json:"sequence-number"`
 			Schema int64  `json:"schema-id"`
 			List   string `json:"manifest-list"`
-		}) bool { return s.ID == want.Snapshot })
+		}) bool {
+			return s.ID == want.Snapshot
+		})
 		if at < 0 {
 			t.Fatal("snapshot selection")
 		}
@@ -176,7 +194,9 @@ func TestNativeIcebergV3FilePlan5194(t *testing.T) {
 					ID   int    `json:"field-id"`
 					Name string `json:"name"`
 				} `json:"fields"`
-			}) bool { return v.ID == mm.spec })
+			}) bool {
+				return v.ID == mm.spec
+			})
 			if si < 0 {
 				return fmt.Errorf("partition spec")
 			}
@@ -311,7 +331,7 @@ func TestNativeIcebergV3FilePlan5194(t *testing.T) {
 			}
 		}
 	}
-	if e := scan.Err(); e != nil || count != 17 || manCount != 35 || dataCount != 35 || dvCount != 2 || statuses != [3]int{0, 37, 6} {
+	if e := scan.Err(); e != nil || count != wantCount || manCount != wantMan || dataCount != wantData || dvCount != wantDV || statuses != wantStatuses {
 		t.Fatal("full actual coverage", count, manCount, dataCount, dvCount, statuses, e)
 	}
 	t.Logf("actual native plans=%d manifests=%d live_data=%d live_dv=%d statuses=%v exact=true", count, manCount, dataCount, dvCount, statuses)
