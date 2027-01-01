@@ -1,0 +1,29 @@
+passes no defect (TestDF249Ann.*): 
+caught a stale index answers (TestDF249AnnModel|TestDF249AnnRefusals): zeros3_df249_test.go:892: a reader asked for another generation: <nil>
+caught dead rows are given (TestDF249AnnModel): zeros3_df249_test.go:368: walk: read 32 of 60, and the others matter
+caught the filter is not asked (TestDF249AnnModel): zeros3_df249_test.go:368: walk: 11 hits of 3
+caught the tail is not read (TestDF249AnnLifecycle): zeros3_df249_test.go:974: row 17, just added: &{Hits:[{Key:"	| Distance:0.812735775071515}] Complete:false How:walk Compared:738 Followed:68 Read:2 Pages:0 Bytes:0}
+caught twins are not given (TestDF249AnnTopology|TestDF249AnnModel): zeros3_df249_test.go:368: walk: read 11 of 25, and the others matter
+caught a copy that comes later is no twin (TestDF249AnnSkew): zeros3_df249_test.go:712: 399 []
+caught what is likely is taken for sure (TestDF249AnnDistances): zeros3_df249_test.go:468: at least 137110.54306815748, likely 137110.54306815748, truly 128086.47971499142
+caught vertices that nothing leads to stay so (TestDF249AnnTopology|TestDF249AnnModel): zeros3_df249_test.go:368: generation 33: [no way leads to 1 vertices, such as 168]
+caught links are not cut to the degree (TestDF249AnnModel|TestDF249AnnTopology): zeros3_df249_test.go:368: generation 7: [vector index: corrupt: links of vertex 0: form]
+caught links are made one way (TestDF249AnnTopology): zeros3_df249_test.go:667: islands: recall 1.000, compared 125 of 3000, links 33249
+caught a row that changed keeps its old vertex (TestDF249AnnModel): zeros3_df249_test.go:368: generation 4: [vertex 10: row "!\a" does not name it 44 rows, the state says 45 44 rows of the source are in the index, which has 45]
+caught a code that is nearly the same counts as it (TestDF249AnnModel|TestDF249AnnTopology): zeros3_df249_test.go:368: walk says complete and has 11 of 12
+caught the error of a code is taken for a little of it (TestDF249AnnDistances): zeros3_df249_test.go:457: cosine 9: at least 0.6860020551065431, likely 0.6860020551065431, truly 0.6854244829279788
+caught a tail goes in as one batch (TestDF249AnnSkew): zeros3_df249_test.go:726: recall 0.9100, entries 102
+caught no entries for what is new (TestDF249AnnSkew): zeros3_df249_test.go:702: 44 entries
+caught the codes of entries are not those of the vertices (TestDF249AnnTopology): zeros3_df249_test.go:647: islands: [entry 0: where walks begin it has another code entry 60: where walks begin it has another code entry 120: where walks begin it has ano
+caught a partial index opens (TestDF249AnnDeterministic): zeros3_df249_test.go:586: a partial index: <nil>
+caught links out of the graph are read (TestDF249AnnRefusals): panic: runtime error: index out of range [16] with length 16 [recovered, repanicked]
+caught the order depends on the number of cores (TestDF249AnnDeterministic): zeros3_df249_test.go:520: another index on one core
+caught a zero vector has a cosine (TestDF249AnnModel): zeros3_df249_test.go:371: l2sq map[left to a refresh:2 linked:6 rebuilt by rows:3 refreshed by difference:26 refreshed by rows:2 transaction:9] recall 1
+caught a refused row is passed over (TestDF249AnnRefusals): zeros3_df249_test.go:899: a row: inf: <nil>
+caught an answer that is not complete says so (TestDF249AnnTopology): zeros3_df249_test.go:667: islands: recall 1.000, compared 172 of 3000, links 41383
+caught the scan goes on without the filter's answer (TestDF249AnnModel): zeros3_df249_test.go:368: scan: 11 hits of 3
+caught a transaction takes the index of another source (TestDF249AnnRefusals): zeros3_df249_test.go:854: a transaction with the index of another collection: <nil>
+caught a refresh without the old generation forgets what went (TestDF249AnnLifecycle): zeros3_df249_test.go:1045: by rows: &{ID:01a2d06f-5745-7a5f-8076-b8143932f0d1 Root:0x2bea3e79e160 State:{IndexBinding:{Source:01a2d06f-570c-72a2-9509-df50ed0460ea Gen:6 C
+caught the report is lost when the index is built again (TestDF249AnnLifecycle): zeros3_df249_test.go:1054: report ""
+caught pages of another generation are taken unseen (TestDF249AnnConcurrent|TestDF249AnnModel): panic: runtime error: index out of range [4] with length 4 [recovered, repanicked]
+caught an ordinary batch changes an index (TestDF249AnnRefusals): zeros3_df249_test.go:843: an ordinary batch: <nil>

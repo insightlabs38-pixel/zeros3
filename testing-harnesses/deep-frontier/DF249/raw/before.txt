@@ -1,0 +1,14 @@
+# lastfm before the change of batches and entries of a tail (blob 0a190382), same binary form: what 'skew' in lab.txt is to be compared with
+lastfm skew: 60000 rows near one place first, then the others by 2000: 6.8 s
+lastfm skew: walk 80: recall@10 0.7353, compared 681, rows read 10, p50 0.211 ms, p95 0.268 ms, pages 0, 0 KB
+# dbpedia with the sure bound of a code's error only (blob 0a190382): rows read
+dbpedia walk 20: recall@10 0.9463, compared 579, rows read 19, p50 1.290 ms, p95 1.628 ms, pages 0, 0 KB
+dbpedia walk 40: recall@10 0.9743, compared 810, rows read 39, p50 2.151 ms, p95 2.783 ms, pages 0, 0 KB
+dbpedia walk 64: recall@10 0.9810, compared 1050, rows read 63, p50 3.125 ms, p95 4.007 ms, pages 0, 0 KB
+dbpedia walk 80: recall@10 0.9827, compared 1204, rows read 78, p50 3.740 ms, p95 4.752 ms, pages 0, 0 KB
+dbpedia walk 160: recall@10 0.9937, compared 1927, rows read 155, p50 7.000 ms, p95 8.685 ms, pages 0, 0 KB
+dbpedia walk 320: recall@10 0.9967, compared 3208, rows read 300, p50 13.066 ms, p95 15.737 ms, pages 0, 0 KB
+dbpedia walk 80 read 10: recall@10 0.9607, compared 1204, rows read 10, p50 1.833 ms, p95 2.793 ms, pages 0, 0 KB
+dbpedia walk 80 read 20: recall@10 0.9827, compared 1204, rows read 19, p50 2.102 ms, p95 2.996 ms, pages 0, 0 KB
+dbpedia walk 80 read 80: recall@10 0.9827, compared 1204, rows read 78, p50 3.736 ms, p95 4.660 ms, pages 0, 0 KB
+dbpedia walk 80 again: recall@10 0.9827, compared 1204, rows read 78, p50 3.797 ms, p95 4.792 ms, pages 0, 0 KB
