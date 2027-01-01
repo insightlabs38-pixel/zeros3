@@ -701,13 +701,13 @@ func TestDF254AnnRepair(t *testing.T) {
 	rd.Close()
 	var del []int64
 	dead := map[string]bool{}
-	for i := range 300 {
+	for i := range 420 {
 		del, dead[df249Key(int64(i))] = append(del, int64(i)), true
 		delete(rows, int64(i))
 	}
 	df249Put(t, s, id, nil, del)
 	y := must2(s.AnnRefresh(x.ID, AnnRefreshOptions{}))
-	if y.Repaired != 300 || y.Linked != 0 || y.Packed || y.State.Dead != 300 {
+	if y.Repaired != 420 || y.Linked != 0 || y.Packed || y.State.Dead != 420 {
 		t.Fatalf("%+v", y)
 	}
 	if c := df254Sound(t, s, x.ID, 0); c.Twins != 16 {
@@ -800,7 +800,7 @@ func TestDF254Vectors(t *testing.T) {
 		return x.(*VectorIndexStatus)
 	}
 	x := op("POST vectors/index-build", "id="+id, `{"field":"emb","steps":2,"tune":{"sample":40}}`)
-	if x.Ready || x.Head || x.Measured || x.Building == nil || x.Building.Parts < 3 || x.Building.Rows == 0 {
+	if x.Ready || x.Head || x.Measured || x.Building == nil || x.Building.Parts < 3 || x.Building.Of != 1500-38 {
 		t.Fatalf("%+v", x)
 	}
 	at := x.ID

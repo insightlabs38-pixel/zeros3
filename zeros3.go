@@ -352345,7 +352345,7 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 // generation that it was made from, and a refresh of the ordinary kind brings it to the newest. What it takes the place of stays until then. AnnRefreshOptions.Steps bounds the work of one call. Generations
 // that were cut are not gone back to: the newest complete one is where the next refresh starts from, and failing that the newest with a stage.
 //
-// Repair (after FreshDiskANN's consolidation). A vertex that is dead stays in the graph as a way; when one of annRepairShare is, the
+// Repair (after FreshDiskANN's consolidation). A vertex that is dead stays in the graph as a way; when one of annRepairShare is and the tail goes in, or two are, the
 // neighbours that a live vertex lost are replaced by the neighbours those had, chosen by the rule of the spread, and linked back; the oldest live twin takes the place of a
 // dead one; entries go to the nearest live neighbour, and are made fewer when they have become many; then the dead have no links and none leads to them (kind 0), and a
 // walk does not meet them.
@@ -352366,13 +352366,13 @@ const (
 
 // Variables for tests and the lab.
 var (
-	annPartBytes   = int64(1 << 30) // estimated memory of a part without its border: what takes more is built in parts
+	annPartBytes   = int64(512 << 20) // estimated memory of a part without its border: what takes more is built in parts
 	annRunBytes    = 1 << 20
 	annStageRows   = 1 << 13  // of the source, or 16 MiB of them, between two looks at whether to end a step
 	annSampleRows  = 16 << 10 // at least, and annSampleEach for each entry
 	annSampleEach  = 8
 	annBorder      = 1.1 // 1.2 puts a fifth more rows into two parts, and finds no more (DF254 raw/parts.txt)
-	annRepairShare = 16  // of the vertices in the graph: a repair when 1 of so many is dead and has links
+	annRepairShare = 16  // of the vertices in the graph: a repair when the tail goes in and 1 of so many is dead and has links, or when 2 are
 )
 
 var errAnnPaused = errors.New("vector index: stopped after the given steps; another refresh goes on")
@@ -353614,6 +353614,9 @@ func (g *annGraph) wants(up annUpkeep, n, times int, staged bool) (build, link, 
 	pack = !staged && st.Dead*annDeadShare > n
 	link = link || pack && n > st.Linked
 	if lost := g.deadBefore(st.Linked) - up.Free; lost > 0 {
+		if !link { // which writes the pages of links anyway
+			lost /= 2
+		}
 		repair = pack || lost*annRepairShare > st.Linked
 	}
 	return
