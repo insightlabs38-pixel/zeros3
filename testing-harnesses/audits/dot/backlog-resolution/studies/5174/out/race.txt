@@ -1,0 +1,138 @@
+=== RUN   TestShardedIdentity5174
+=== RUN   TestShardedIdentity5174/old
+    reference_test.go:237: registry=old idle=28450 exact
+=== RUN   TestShardedIdentity5174/old-fast
+    reference_test.go:237: registry=old-fast idle=28450 exact
+=== RUN   TestShardedIdentity5174/shard16
+    reference_test.go:237: registry=shard16 idle=1024 exact
+=== RUN   TestShardedIdentity5174/shard64
+    reference_test.go:237: registry=shard64 idle=1024 exact
+--- PASS: TestShardedIdentity5174 (2.97s)
+    --- PASS: TestShardedIdentity5174/old (0.59s)
+    --- PASS: TestShardedIdentity5174/old-fast (0.34s)
+    --- PASS: TestShardedIdentity5174/shard16 (1.13s)
+    --- PASS: TestShardedIdentity5174/shard64 (0.91s)
+=== RUN   TestShardedMicro5174
+    reference_test.go:320: work=stable-1 rep=0 arm=old ops=12000 wall_ns=15317965 cpu_us=15538 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=0 arm=old-fast ops=12000 wall_ns=9783038 cpu_us=12077 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=0 arm=shard16 ops=12000 wall_ns=19965218 cpu_us=22818 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=0 arm=shard64 ops=12000 wall_ns=10258292 cpu_us=11828 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=1 arm=shard64 ops=12000 wall_ns=60276638 cpu_us=62026 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=1 arm=shard16 ops=12000 wall_ns=18783216 cpu_us=19613 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=1 arm=old-fast ops=12000 wall_ns=18048337 cpu_us=18265 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=1 arm=old ops=12000 wall_ns=26260346 cpu_us=26744 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=2 arm=old ops=12000 wall_ns=16325213 cpu_us=16973 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=2 arm=old-fast ops=12000 wall_ns=13783576 cpu_us=17245 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=2 arm=shard16 ops=12000 wall_ns=44768259 cpu_us=51446 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=2 arm=shard64 ops=12000 wall_ns=10628040 cpu_us=11620 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=3 arm=shard64 ops=12000 wall_ns=20257936 cpu_us=25354 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=3 arm=shard16 ops=12000 wall_ns=29806487 cpu_us=31097 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-1 rep=3 arm=old-fast ops=12000 wall_ns=16855149 cpu_us=16991 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=3 arm=old ops=12000 wall_ns=26606519 cpu_us=28960 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=4 arm=old ops=12000 wall_ns=11195201 cpu_us=12940 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=4 arm=old-fast ops=12000 wall_ns=11104336 cpu_us=12720 alloc=192168 idle=20001
+    reference_test.go:320: work=stable-1 rep=4 arm=shard16 ops=12000 wall_ns=28735305 cpu_us=37474 alloc=192808 idle=1024
+    reference_test.go:320: work=stable-1 rep=4 arm=shard64 ops=12000 wall_ns=12822703 cpu_us=13979 alloc=192328 idle=1024
+    reference_test.go:320: work=stable-4 rep=0 arm=old ops=12000 wall_ns=22519364 cpu_us=28446 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=0 arm=old-fast ops=12000 wall_ns=29886982 cpu_us=35842 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=0 arm=shard16 ops=12000 wall_ns=27551370 cpu_us=36423 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=0 arm=shard64 ops=12000 wall_ns=20183682 cpu_us=28611 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=1 arm=shard64 ops=12000 wall_ns=30675180 cpu_us=43005 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=1 arm=shard16 ops=12000 wall_ns=40540614 cpu_us=48910 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=1 arm=old-fast ops=12000 wall_ns=21201051 cpu_us=30489 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=1 arm=old ops=12000 wall_ns=21382127 cpu_us=27088 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=2 arm=old ops=12000 wall_ns=22134452 cpu_us=29406 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=2 arm=old-fast ops=12000 wall_ns=17885420 cpu_us=21710 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=2 arm=shard16 ops=12000 wall_ns=22200751 cpu_us=30707 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=2 arm=shard64 ops=12000 wall_ns=21641094 cpu_us=25843 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=3 arm=shard64 ops=12000 wall_ns=36747929 cpu_us=54665 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=3 arm=shard16 ops=12000 wall_ns=41610466 cpu_us=61832 alloc=192896 idle=1024
+    reference_test.go:320: work=stable-4 rep=3 arm=old-fast ops=12000 wall_ns=15491008 cpu_us=23600 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=3 arm=old ops=12000 wall_ns=11781525 cpu_us=20832 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=4 arm=old ops=12000 wall_ns=14300652 cpu_us=23712 alloc=192624 idle=20001
+    reference_test.go:320: work=stable-4 rep=4 arm=old-fast ops=12000 wall_ns=19110897 cpu_us=27160 alloc=198200 idle=20001
+    reference_test.go:320: work=stable-4 rep=4 arm=shard16 ops=12000 wall_ns=19283904 cpu_us=37232 alloc=192784 idle=1024
+    reference_test.go:320: work=stable-4 rep=4 arm=shard64 ops=12000 wall_ns=21184773 cpu_us=38578 alloc=192784 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=0 arm=old ops=12000 wall_ns=11675217 cpu_us=11804 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=0 arm=old-fast ops=12000 wall_ns=12216761 cpu_us=13035 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=0 arm=shard16 ops=12000 wall_ns=18148099 cpu_us=18621 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=0 arm=shard64 ops=12000 wall_ns=34229668 cpu_us=37829 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=1 arm=shard64 ops=12000 wall_ns=54820529 cpu_us=55485 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=1 arm=shard16 ops=12000 wall_ns=16941668 cpu_us=18374 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=1 arm=old-fast ops=12000 wall_ns=21085670 cpu_us=21149 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=1 arm=old ops=12000 wall_ns=15010607 cpu_us=16749 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=2 arm=old ops=12000 wall_ns=19008301 cpu_us=20183 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=2 arm=old-fast ops=12000 wall_ns=9154517 cpu_us=9215 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=2 arm=shard16 ops=12000 wall_ns=24304220 cpu_us=27787 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=2 arm=shard64 ops=12000 wall_ns=39414053 cpu_us=39953 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=3 arm=shard64 ops=12000 wall_ns=34860124 cpu_us=36093 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=3 arm=shard16 ops=12000 wall_ns=34134619 cpu_us=36984 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=3 arm=old-fast ops=12000 wall_ns=20869630 cpu_us=21006 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=3 arm=old ops=12000 wall_ns=55834629 cpu_us=58462 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=4 arm=old ops=12000 wall_ns=45935684 cpu_us=47921 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=4 arm=old-fast ops=12000 wall_ns=12321741 cpu_us=13541 alloc=192280 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-1 rep=4 arm=shard16 ops=12000 wall_ns=16780799 cpu_us=16914 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-1 rep=4 arm=shard64 ops=12000 wall_ns=19506219 cpu_us=20781 alloc=192328 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=0 arm=old ops=12000 wall_ns=27733598 cpu_us=37577 alloc=192736 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=0 arm=old-fast ops=12000 wall_ns=17707753 cpu_us=22443 alloc=192736 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=0 arm=shard16 ops=12000 wall_ns=28926661 cpu_us=46495 alloc=192784 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=0 arm=shard64 ops=12000 wall_ns=28274745 cpu_us=49400 alloc=192784 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=1 arm=shard64 ops=12000 wall_ns=42281107 cpu_us=62453 alloc=192784 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=1 arm=shard16 ops=12000 wall_ns=25066900 cpu_us=28232 alloc=192896 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=1 arm=old-fast ops=12000 wall_ns=35297203 cpu_us=53798 alloc=192960 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=1 arm=old ops=12000 wall_ns=21381849 cpu_us=36361 alloc=192736 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=2 arm=old ops=12000 wall_ns=29848006 cpu_us=49987 alloc=194176 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=2 arm=old-fast ops=12000 wall_ns=38672836 cpu_us=55593 alloc=194688 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=2 arm=shard16 ops=12000 wall_ns=36256153 cpu_us=66152 alloc=192784 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=2 arm=shard64 ops=12000 wall_ns=27098662 cpu_us=40106 alloc=192896 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=3 arm=shard64 ops=12000 wall_ns=97051294 cpu_us=122798 alloc=192896 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=3 arm=shard16 ops=12000 wall_ns=24717248 cpu_us=32041 alloc=192784 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=3 arm=old-fast ops=12000 wall_ns=14436029 cpu_us=22795 alloc=192848 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=3 arm=old ops=12000 wall_ns=17252523 cpu_us=26859 alloc=192848 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=4 arm=old ops=12000 wall_ns=29424861 cpu_us=42402 alloc=192736 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=4 arm=old-fast ops=12000 wall_ns=15969596 cpu_us=19389 alloc=192736 idle=20001
+    reference_test.go:320: work=dynamic-after-churn-4 rep=4 arm=shard16 ops=12000 wall_ns=43086526 cpu_us=48082 alloc=192784 idle=1024
+    reference_test.go:320: work=dynamic-after-churn-4 rep=4 arm=shard64 ops=12000 wall_ns=44544548 cpu_us=55904 alloc=192784 idle=1024
+    reference_test.go:320: work=independent-4 rep=0 arm=old ops=12000 wall_ns=30539709 cpu_us=39746 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=0 arm=old-fast ops=12000 wall_ns=17503405 cpu_us=31485 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=0 arm=shard16 ops=12000 wall_ns=23931388 cpu_us=40665 alloc=247136 idle=1024
+    reference_test.go:320: work=independent-4 rep=0 arm=shard64 ops=12000 wall_ns=19455894 cpu_us=33870 alloc=242816 idle=1024
+    reference_test.go:320: work=independent-4 rep=1 arm=shard64 ops=12000 wall_ns=19521206 cpu_us=33210 alloc=242544 idle=1024
+    reference_test.go:320: work=independent-4 rep=1 arm=shard16 ops=12000 wall_ns=14642699 cpu_us=28198 alloc=244624 idle=1024
+    reference_test.go:320: work=independent-4 rep=1 arm=old-fast ops=12000 wall_ns=9847653 cpu_us=18203 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=1 arm=old ops=12000 wall_ns=14697732 cpu_us=25101 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=2 arm=old ops=12000 wall_ns=72782706 cpu_us=103780 alloc=221632 idle=20256
+    reference_test.go:320: work=independent-4 rep=2 arm=old-fast ops=12000 wall_ns=18275360 cpu_us=31064 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=2 arm=shard16 ops=12000 wall_ns=31941726 cpu_us=58292 alloc=242864 idle=1024
+    reference_test.go:320: work=independent-4 rep=2 arm=shard64 ops=12000 wall_ns=52273480 cpu_us=99715 alloc=240944 idle=1024
+    reference_test.go:320: work=independent-4 rep=3 arm=shard64 ops=12000 wall_ns=50404354 cpu_us=61029 alloc=242064 idle=1024
+    reference_test.go:320: work=independent-4 rep=3 arm=shard16 ops=12000 wall_ns=34936366 cpu_us=55788 alloc=242704 idle=1024
+    reference_test.go:320: work=independent-4 rep=3 arm=old-fast ops=12000 wall_ns=21689299 cpu_us=37109 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=3 arm=old ops=12000 wall_ns=24014687 cpu_us=39416 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=4 arm=old ops=12000 wall_ns=34307683 cpu_us=54834 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=4 arm=old-fast ops=12000 wall_ns=17906813 cpu_us=32287 alloc=221296 idle=20256
+    reference_test.go:320: work=independent-4 rep=4 arm=shard16 ops=12000 wall_ns=18859324 cpu_us=36159 alloc=243184 idle=1024
+    reference_test.go:320: work=independent-4 rep=4 arm=shard64 ops=12000 wall_ns=165434451 cpu_us=278225 alloc=242224 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=0 arm=old ops=12000 wall_ns=42225762 cpu_us=71856 alloc=221296 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=0 arm=old-fast ops=12000 wall_ns=37438806 cpu_us=54862 alloc=221296 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=0 arm=shard16 ops=12000 wall_ns=59442031 cpu_us=98824 alloc=415184 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=0 arm=shard64 ops=12000 wall_ns=25806713 cpu_us=46734 alloc=405552 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=1 arm=shard64 ops=12000 wall_ns=39930159 cpu_us=71460 alloc=402768 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=1 arm=shard16 ops=12000 wall_ns=32254720 cpu_us=62373 alloc=407824 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=1 arm=old-fast ops=12000 wall_ns=26474157 cpu_us=37647 alloc=221296 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=1 arm=old ops=12000 wall_ns=29246282 cpu_us=45021 alloc=221776 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=2 arm=old ops=12000 wall_ns=47626385 cpu_us=64840 alloc=221776 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=2 arm=old-fast ops=12000 wall_ns=29177119 cpu_us=39791 alloc=221296 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=2 arm=shard16 ops=12000 wall_ns=24016355 cpu_us=48630 alloc=416464 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=2 arm=shard64 ops=12000 wall_ns=29593846 cpu_us=44691 alloc=398384 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=3 arm=shard64 ops=12000 wall_ns=29862729 cpu_us=50725 alloc=413168 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=3 arm=shard16 ops=12000 wall_ns=31406353 cpu_us=55875 alloc=413648 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=3 arm=old-fast ops=12000 wall_ns=18833118 cpu_us=26769 alloc=221632 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=3 arm=old ops=12000 wall_ns=34966853 cpu_us=53492 alloc=221296 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=4 arm=old ops=12000 wall_ns=30535252 cpu_us=49939 alloc=221296 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=4 arm=old-fast ops=12000 wall_ns=28266741 cpu_us=43791 alloc=221296 idle=20256
+    reference_test.go:320: work=mixed-interleaved-4 rep=4 arm=shard16 ops=12000 wall_ns=20653995 cpu_us=40184 alloc=417904 idle=1024
+    reference_test.go:320: work=mixed-interleaved-4 rep=4 arm=shard64 ops=12000 wall_ns=25855458 cpu_us=49293 alloc=392464 idle=1024
+--- PASS: TestShardedMicro5174 (20.43s)
+PASS
+ok  	command-line-arguments	24.470s
