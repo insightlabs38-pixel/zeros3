@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5207/verify.py", line 21, in <module>
+    v=e['data_file'];assert e['status']==1;ds=e['sequence_number'] if e['sequence_number'] is not None else ms;fs=e['file_sequence_number'] if e['file_sequence_number'] is not None else ms;assert 0<=ds<=fs<=seq;p=loc(v['file_path']);assert p.stat().st_size==v['file_size_in_bytes'];t=pq.ParquetFile(p).read();assert t.num_rows==v['record_count']==1 and v['file_format']=='PARQUET' and int(t.schema[0].metadata[b'PARQUET:field_id'])==1;val=t['i'][0].as_py();part=v['partition']
+                            ^^^^^^^^^^^^^^
+AssertionError

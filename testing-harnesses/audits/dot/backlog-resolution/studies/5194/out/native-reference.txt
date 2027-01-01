@@ -1,0 +1,26 @@
+=== RUN   TestNativeIcebergV3FilePlan5194
+=== RUN   TestNativeIcebergV3FilePlan5194/public-fixtures
+    reference_test.go:352: actual native plans=17 manifests=35 live_data=35 live_dv=2 statuses=[0 37 6] exact=true
+=== RUN   TestNativeIcebergV3FilePlan5194/java-rewrites
+    reference_test.go:352: actual native plans=12 manifests=18 live_data=26 live_dv=0 statuses=[14 12 2] exact=true
+=== RUN   TestNativeIcebergV3FilePlan5194/java-branches
+    reference_test.go:352: actual native plans=4 manifests=9 live_data=9 live_dv=0 statuses=[0 9 0] exact=true
+=== RUN   TestNativeIcebergV3FilePlan5194/legacy-delete-5199
+    reference_test.go:604: seq=1 data=1 survivors=1 exact native legacy delete attachment and row values
+    reference_test.go:604: seq=2 data=2 survivors=2 exact native legacy delete attachment and row values
+    reference_test.go:604: seq=3 data=3 survivors=3 exact native legacy delete attachment and row values
+    reference_test.go:604: seq=4 data=3 survivors=1 exact native legacy delete attachment and row values
+    reference_test.go:604: seq=5 data=4 survivors=2 exact native legacy delete attachment and row values
+=== RUN   TestNativeIcebergV3FilePlan5194/dv-precedence-5201
+    reference_test.go:844: actual seq=1 data=1 vectors=0 native plan exact Java candidates
+    reference_test.go:844: actual seq=2 data=2 vectors=0 native plan exact Java candidates
+    reference_test.go:844: actual seq=3 data=2 vectors=0 native plan exact Java candidates
+    reference_test.go:844: actual seq=4 data=2 vectors=1 native plan exact Java candidates
+--- PASS: TestNativeIcebergV3FilePlan5194 (0.09s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/public-fixtures (0.04s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/java-rewrites (0.02s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/java-branches (0.00s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/legacy-delete-5199 (0.02s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/dv-precedence-5201 (0.00s)
+PASS
+ok  	command-line-arguments	0.112s

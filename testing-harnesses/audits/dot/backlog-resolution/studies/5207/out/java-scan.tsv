@@ -1,0 +1,6 @@
+partition_evolution	2640123071979505028	1	old1.parquet:null:1:1:0:
+partition_evolution	8822530365568896456	2	old1.parquet:null:1:1:0:,old2.parquet:null:2:2:0:
+partition_evolution	4839456894407923006	3	old1.parquet:null:1:1:0:global-eq.parquet,old2.parquet:null:2:2:0:global-eq.parquet
+partition_evolution	7909696180917034610	4	identity2.parquet:null:4:4:1:,old1.parquet:null:1:1:0:global-eq.parquet,old2.parquet:null:2:2:0:global-eq.parquet
+partition_evolution	2855940237057887406	5	identity2.parquet:null:4:4:1:scoped-eq.parquet,old1.parquet:null:1:1:0:global-eq.parquet,old2.parquet:null:2:2:0:global-eq.parquet
+partition_evolution	7057110058655510494	6	identity2.parquet:1:4:4:1:scoped-eq.parquet,old1.parquet:3:1:1:0:global-eq.parquet,old2.parquet:2:2:2:0:global-eq.parquet,truncate2.parquet:0:6:6:2:

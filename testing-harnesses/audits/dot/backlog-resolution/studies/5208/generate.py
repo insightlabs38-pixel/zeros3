@@ -1,0 +1,3 @@
+from pathlib import Path
+import hashlib,sys
+p=Path(sys.argv[1]);b=p.read_bytes();assert hashlib.sha256(b).hexdigest()=='fe52c5a3770d51fdefb808aeb18a7dd10b1547a103d59877e0af5833fbe23ea4';s=b.decode();needle='func runTable(args []string) {';assert s.count(needle)==1;s=s.replace(needle,needle+'\n if len(args)>0&&args[0]=="v3-plan"{runTableV3LocalPlan(args[1:]);return}');needle='  files TABLE                          data files of a state (-snapshot, -as-of, -where COND, -stats)';assert s.count(needle)==1;s=s.replace(needle,needle+'\n  v3-plan -metadata PATH TREE         pinned local read-only Iceberg V3 file plan (no row/write claim)');s+='\n'+Path('studies/5208/native.inc').read_text();Path(sys.argv[2]).write_text(s)

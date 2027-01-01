@@ -1,0 +1,2 @@
+# Native inherited legacy delete primitives exact
+Actual full shared unchanged DF251 owner test `TestNativeIcebergV3FilePlan5194/legacy-delete-5199` exit0 on all five genuine Java snapshots. Existing V2 position/equality selection exact Java candidate lists, native Parquet position/scalar decode and exact visible physical rows/first-row-ID inheritance match independent FastAvro/PyArrow data. This supports a future read-only V3 planner using existing primitives without enabling ordinary V3 writer or generic field-ID projection. No accepted patch.
