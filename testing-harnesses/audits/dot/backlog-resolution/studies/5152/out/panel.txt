@@ -1,0 +1,7 @@
+=== RUN   TestTypedIndependentFieldMergeRename5152
+    regression_test.go:229: 1024 real rows; 256 explicit name-only schema conflicts resolved to exact combined contents; historical values, key rename, large/state/default/drop/add and direction controls exact
+--- PASS: TestTypedIndependentFieldMergeRename5152 (0.05s)
+=== RUN   TestTypedIndependentFieldMerge5086
+    stock_oracle_test.go:228: real source rows=1024 independent resolved=256 exact combined generation and actual field/large/state controls, default/same/delete/schema/explicit resolution all exact
+--- PASS: TestTypedIndependentFieldMerge5086 (0.06s)
+PASS
