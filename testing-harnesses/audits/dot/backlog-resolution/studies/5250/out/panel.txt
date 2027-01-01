@@ -1,0 +1,184 @@
+=== RUN   TestNativeProofBatch5250
+    regression_test.go:157: actual native proof store=0 phase=base rows=1024 proof=222547 nodes=58 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=0 proof=8770 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=1 proof=7253 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=1 proof=10877 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=1 proof=8770 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=8 proof=8390 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=32 proof=20399 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=64 proof=17331 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=512 proof=126292 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=2 proof=7253 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=329 proof=74257 nodes=24 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=0 phase=base rows=0 proof=4851 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=1024 proof=222547 nodes=58 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=0 proof=8770 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=1 proof=7253 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=1 proof=10877 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=1 proof=8770 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=8 proof=8390 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=32 proof=20399 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=64 proof=17331 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=512 proof=126292 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=2 proof=7253 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=329 proof=74257 nodes=24 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=1 phase=base rows=0 proof=4851 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:169: actual phase=base rows=1024 native_contents_same=true restored_original_a=true restored_original_b=true contents_a=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a contents_b=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a
+    regression_test.go:157: actual native proof store=0 phase=changed rows=1024 proof=222331 nodes=57 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=0 proof=3481 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=0 proof=8717 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=0 proof=3481 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=1 proof=7200 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=1 proof=10824 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=1 proof=8717 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=0 proof=3481 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=8 proof=8337 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=32 proof=20346 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=64 proof=17278 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=512 proof=126103 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=2 proof=7200 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=329 proof=74179 nodes=23 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=0 phase=changed rows=0 proof=4798 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=1024 proof=222331 nodes=57 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=0 proof=3481 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=0 proof=8717 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=0 proof=3481 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=1 proof=7200 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=1 proof=10824 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=1 proof=8717 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=0 proof=3481 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=8 proof=8337 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=32 proof=20346 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=64 proof=17278 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=512 proof=126103 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=2 proof=7200 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=329 proof=74179 nodes=23 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=1 phase=changed rows=0 proof=4798 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:169: actual phase=changed rows=1024 native_contents_same=true restored_original_a=false restored_original_b=false contents_a=ae68e098a38075ab229ae011d67be463f9870681677ab6b37a6eddaae1812512 contents_b=ae68e098a38075ab229ae011d67be463f9870681677ab6b37a6eddaae1812512
+    regression_test.go:157: actual native proof store=0 phase=revert rows=1024 proof=222547 nodes=58 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=0 proof=8770 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=1 proof=7253 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=1 proof=10877 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=1 proof=8770 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=8 proof=8390 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=32 proof=20399 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=64 proof=17331 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=512 proof=126292 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=2 proof=7253 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=329 proof=74257 nodes=24 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=0 phase=revert rows=0 proof=4851 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=1024 proof=222547 nodes=58 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=0 proof=8770 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=1 proof=7253 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=1 proof=10877 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=1 proof=8770 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=8 proof=8390 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=32 proof=20399 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=64 proof=17331 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=512 proof=126292 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=2 proof=7253 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=329 proof=74257 nodes=24 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=1 phase=revert rows=0 proof=4851 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:169: actual phase=revert rows=1024 native_contents_same=true restored_original_a=true restored_original_b=true contents_a=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a contents_b=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a
+    regression_test.go:157: actual native proof store=0 phase=remove rows=960 proof=210402 nodes=55 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=0 proof=3360 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=0 proof=8421 nodes=2 outside_rows=29 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=0 proof=3360 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=1 proof=6616 nodes=2 outside_rows=15 outside_inline=2223 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=1 proof=10237 nodes=2 outside_rows=36 outside_inline=4425 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=1 proof=8421 nodes=2 outside_rows=28 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=0 proof=3360 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=8 proof=8120 nodes=2 outside_rows=17 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=32 proof=19242 nodes=4 outside_rows=38 outside_inline=6218 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=64 proof=18570 nodes=5 outside_rows=16 outside_inline=1583 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=480 proof=119946 nodes=29 outside_rows=59 outside_inline=11051 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=2 proof=6616 nodes=2 outside_rows=14 outside_inline=2223 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=309 proof=70885 nodes=23 outside_rows=28 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=0 phase=remove rows=0 proof=6724 nodes=2 outside_rows=12 outside_inline=2412 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=960 proof=210402 nodes=55 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=0 proof=3360 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=0 proof=8421 nodes=2 outside_rows=29 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=0 proof=3360 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=1 proof=6616 nodes=2 outside_rows=15 outside_inline=2223 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=1 proof=10237 nodes=2 outside_rows=36 outside_inline=4425 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=1 proof=8421 nodes=2 outside_rows=28 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=0 proof=3360 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=8 proof=8120 nodes=2 outside_rows=17 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=32 proof=19242 nodes=4 outside_rows=38 outside_inline=6218 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=64 proof=18570 nodes=5 outside_rows=16 outside_inline=1583 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=480 proof=119946 nodes=29 outside_rows=59 outside_inline=11051 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=2 proof=6616 nodes=2 outside_rows=14 outside_inline=2223 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=309 proof=70885 nodes=23 outside_rows=28 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=1 phase=remove rows=0 proof=6724 nodes=2 outside_rows=12 outside_inline=2412 exact=true
+    regression_test.go:169: actual phase=remove rows=960 native_contents_same=true restored_original_a=false restored_original_b=false contents_a=854c3b7f7a7e4a81161c15ec056ddf7520715c144519ec52c39c9f4907fb15fa contents_b=854c3b7f7a7e4a81161c15ec056ddf7520715c144519ec52c39c9f4907fb15fa
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=1024 proof=222547 nodes=58 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=0 proof=8770 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=1 proof=7253 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=1 proof=10877 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=1 proof=8770 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=8 proof=8390 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=32 proof=20399 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=64 proof=17331 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=512 proof=126292 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=2 proof=7253 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=329 proof=74257 nodes=24 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=0 phase=reinsert rows=0 proof=4851 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=1024 proof=222547 nodes=58 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=0 proof=8770 nodes=2 outside_rows=31 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=1 proof=7253 nodes=2 outside_rows=17 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=1 proof=10877 nodes=2 outside_rows=38 outside_inline=4778 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=1 proof=8770 nodes=2 outside_rows=30 outside_inline=2618 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=0 proof=3534 nodes=1 outside_rows=0 outside_inline=0 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=8 proof=8390 nodes=2 outside_rows=18 outside_inline=2268 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=32 proof=20399 nodes=4 outside_rows=43 outside_inline=8462 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=64 proof=17331 nodes=4 outside_rows=10 outside_inline=1496 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=512 proof=126292 nodes=31 outside_rows=62 outside_inline=11343 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=2 proof=7253 nodes=2 outside_rows=16 outside_inline=2589 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=329 proof=74257 nodes=24 outside_rows=31 outside_inline=1824 exact=true
+    regression_test.go:157: actual native proof store=1 phase=reinsert rows=0 proof=4851 nodes=2 outside_rows=6 outside_inline=809 exact=true
+    regression_test.go:169: actual phase=reinsert rows=1024 native_contents_same=true restored_original_a=true restored_original_b=true contents_a=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a contents_b=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a
+    stock_oracle_test.go:284: batch=phase-0 queries=15 total_nodes=138 unique_pages=58 ordinary_raw=527660 dictionary_raw=223611 ordinary_separate_zlib=229046 ordinary_batch_zlib=177362 dictionary_batch_zlib=85379 exact=true
+    stock_oracle_test.go:284: batch=phase-1 queries=15 total_nodes=138 unique_pages=58 ordinary_raw=527660 dictionary_raw=223611 ordinary_separate_zlib=229046 ordinary_batch_zlib=177362 dictionary_batch_zlib=85379 exact=true
+    stock_oracle_test.go:284: batch=phase-2 queries=15 total_nodes=136 unique_pages=57 ordinary_raw=526541 dictionary_raw=223387 ordinary_separate_zlib=228565 ordinary_batch_zlib=177278 dictionary_batch_zlib=85434 exact=true
+    stock_oracle_test.go:284: batch=phase-3 queries=15 total_nodes=136 unique_pages=57 ordinary_raw=526541 dictionary_raw=223387 ordinary_separate_zlib=228565 ordinary_batch_zlib=177278 dictionary_batch_zlib=85434 exact=true
+    stock_oracle_test.go:284: batch=phase-4 queries=15 total_nodes=138 unique_pages=58 ordinary_raw=527660 dictionary_raw=223611 ordinary_separate_zlib=229046 ordinary_batch_zlib=177362 dictionary_batch_zlib=85379 exact=true
+    stock_oracle_test.go:284: batch=phase-5 queries=15 total_nodes=138 unique_pages=58 ordinary_raw=527660 dictionary_raw=223611 ordinary_separate_zlib=229046 ordinary_batch_zlib=177362 dictionary_batch_zlib=85379 exact=true
+    stock_oracle_test.go:284: batch=phase-6 queries=15 total_nodes=133 unique_pages=55 ordinary_raw=504348 dictionary_raw=211446 ordinary_separate_zlib=219581 ordinary_batch_zlib=169085 dictionary_batch_zlib=80969 exact=true
+    stock_oracle_test.go:284: batch=phase-7 queries=15 total_nodes=133 unique_pages=55 ordinary_raw=504348 dictionary_raw=211446 ordinary_separate_zlib=219581 ordinary_batch_zlib=169085 dictionary_batch_zlib=80969 exact=true
+    stock_oracle_test.go:284: batch=phase-8 queries=15 total_nodes=138 unique_pages=58 ordinary_raw=527660 dictionary_raw=223611 ordinary_separate_zlib=229046 ordinary_batch_zlib=177362 dictionary_batch_zlib=85379 exact=true
+    stock_oracle_test.go:284: batch=phase-9 queries=15 total_nodes=138 unique_pages=58 ordinary_raw=527660 dictionary_raw=223611 ordinary_separate_zlib=229046 ordinary_batch_zlib=177362 dictionary_batch_zlib=85379 exact=true
+    stock_oracle_test.go:286: batch=all-histories queries=150 total_nodes=1366 unique_pages=138 ordinary_raw=5227666 dictionary_raw=593124 ordinary_separate_zlib=2270496 ordinary_batch_zlib=1732082 dictionary_batch_zlib=224369 exact=true
+    stock_oracle_test.go:292: batch=same-query-0 queries=10 total_nodes=572 unique_pages=138 ordinary_raw=2200796 dictionary_raw=584908 ordinary_separate_zlib=842514 ordinary_batch_zlib=835361 dictionary_batch_zlib=224049 exact=true
+    stock_oracle_test.go:292: batch=same-query-1 queries=10 total_nodes=10 unique_pages=3 ordinary_raw=34934 dictionary_raw=10667 ordinary_separate_zlib=30766 ordinary_batch_zlib=6446 dictionary_batch_zlib=6196 exact=true
+    stock_oracle_test.go:292: batch=same-query-2 queries=10 total_nodes=20 unique_pages=6 ordinary_raw=86944 dictionary_raw=26240 ordinary_separate_zlib=57596 ordinary_batch_zlib=9936 dictionary_batch_zlib=9302 exact=true
+    stock_oracle_test.go:292: batch=same-query-3 queries=10 total_nodes=10 unique_pages=3 ordinary_raw=34934 dictionary_raw=10667 ordinary_separate_zlib=30766 ordinary_batch_zlib=6446 dictionary_batch_zlib=6196 exact=true
+    stock_oracle_test.go:292: batch=same-query-4 queries=10 total_nodes=20 unique_pages=5 ordinary_raw=71198 dictionary_raw=17682 ordinary_separate_zlib=46866 ordinary_batch_zlib=8479 dictionary_batch_zlib=7932 exact=true
+    stock_oracle_test.go:292: batch=same-query-5 queries=10 total_nodes=20 unique_pages=6 ordinary_raw=107432 dictionary_raw=32270 ordinary_separate_zlib=62648 ordinary_batch_zlib=10520 dictionary_batch_zlib=9776 exact=true
+    stock_oracle_test.go:292: batch=same-query-6 queries=10 total_nodes=20 unique_pages=6 ordinary_raw=86944 dictionary_raw=26240 ordinary_separate_zlib=57596 ordinary_batch_zlib=9936 dictionary_batch_zlib=9302 exact=true
+    stock_oracle_test.go:292: batch=same-query-7 queries=10 total_nodes=10 unique_pages=3 ordinary_raw=34934 dictionary_raw=10667 ordinary_separate_zlib=30766 ordinary_batch_zlib=6446 dictionary_batch_zlib=6196 exact=true
+    stock_oracle_test.go:292: batch=same-query-8 queries=10 total_nodes=20 unique_pages=6 ordinary_raw=83302 dictionary_raw=25179 ordinary_separate_zlib=52128 ordinary_batch_zlib=9144 dictionary_batch_zlib=8586 exact=true
+    stock_oracle_test.go:292: batch=same-query-9 queries=10 total_nodes=40 unique_pages=12 ordinary_raw=201618 dictionary_raw=60399 ordinary_separate_zlib=98766 ordinary_batch_zlib=19151 dictionary_batch_zlib=14550 exact=true
+    stock_oracle_test.go:292: batch=same-query-10 queries=10 total_nodes=42 unique_pages=13 ordinary_raw=175730 dictionary_raw=53599 ordinary_separate_zlib=89490 ordinary_batch_zlib=19742 dictionary_batch_zlib=15191 exact=true
+    stock_oracle_test.go:292: batch=same-query-11 queries=10 total_nodes=306 unique_pages=75 ordinary_raw=1249898 dictionary_raw=337419 ordinary_separate_zlib=482156 ordinary_batch_zlib=476668 dictionary_batch_zlib=129404 exact=true
+    stock_oracle_test.go:292: batch=same-query-12 queries=10 total_nodes=20 unique_pages=5 ordinary_raw=71198 dictionary_raw=17682 ordinary_separate_zlib=46866 ordinary_batch_zlib=8479 dictionary_batch_zlib=7932 exact=true
+    stock_oracle_test.go:292: batch=same-query-13 queries=10 total_nodes=236 unique_pages=55 ordinary_raw=735718 dictionary_raw=194214 ordinary_separate_zlib=302110 ordinary_batch_zlib=294140 dictionary_batch_zlib=79464 exact=true
+    stock_oracle_test.go:292: batch=same-query-14 queries=10 total_nodes=20 unique_pages=5 ordinary_raw=52198 dictionary_raw=15388 ordinary_separate_zlib=39574 ordinary_batch_zlib=7989 dictionary_batch_zlib=7593 exact=true
+--- PASS: TestNativeProofBatch5250 (6.81s)
+PASS
