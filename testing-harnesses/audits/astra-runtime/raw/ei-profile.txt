@@ -1,0 +1,192 @@
+arm=CF HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=134.645 wallMS=134.919
+2027/01/01 05:45:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:45:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/111 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/1/111 previewB=0 striped=false
+decode=exe/0/1/111 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=2276
+periods=47 throttled=4 throttledUS=9200
+case=exe/0/1/111 MBs=406.0 wallMS=4686.52 cpuUSop=78826.8 first50=1300 first95=3679 p50=38869 p95=56646 p99=114573 heapBop=445474 allocOp=306 rssKiB=167164 packBop=0 preads=0.00 syscr=35739 syscw=21580 diskR=0 diskW=0 scrub=0
+PASS
+process utime=11.858006 stime=1.7502550000000001 maxrss=167804 minflt=40904 majflt=2 inblock=1800 oublock=89760 nvcsw=15154 nivcsw=4895
+guestCPUs=3 endCPUs=3 ticks=2301 stealTicks=110
+probe=after zlib=1.3.2 MiB=96 cpuMS=139.653 wallMS=140.365
+File: cf
+Build ID: 6f6a4b55e391dea2e076100d89bdae20a39bd2b0
+Type: cpu
+Time: 2027-01-01 05:45:34 EST
+Duration: 4.70s, Total samples = 8650ms (184.18%)
+Showing nodes accounting for 8480ms, 98.03% of 8650ms total
+Showing top 22 nodes out of 180
+      flat  flat%   sum%        cum   cum%
+    2630ms 30.40% 30.40%     2890ms 33.41%  zeros3.scCopy
+    1490ms 17.23% 47.63%     1490ms 17.23%  crypto/internal/fips140/sha256.blockSHANI
+    1170ms 13.53% 61.16%     1240ms 14.34%  zeros3.scStreams
+     850ms  9.83% 70.98%      850ms  9.83%  internal/runtime/syscall/linux.Syscall6
+     580ms  6.71% 77.69%      580ms  6.71%  zeros3.scRepeats
+     410ms  4.74% 82.43%      480ms  5.55%  zeros3.scValues
+     300ms  3.47% 85.90%      300ms  3.47%  memeqbody
+     220ms  2.54% 88.44%      220ms  2.54%  runtime.memmove
+     180ms  2.08% 90.52%     5730ms 66.24%  zeros3.(*scDecoder).lz
+     180ms  2.08% 92.60%      200ms  2.31%  zeros3.scTable
+      70ms  0.81% 93.41%       70ms  0.81%  encoding/binary.littleEndian.Uint64 (inline)
+      70ms  0.81% 94.22%      120ms  1.39%  zeros3.scGetLens
+      70ms  0.81% 95.03%       80ms  0.92%  zeros3.scLoad (inline)
+      60ms  0.69% 95.72%       60ms  0.69%  runtime.asyncPreempt
+      60ms  0.69% 96.42%       60ms  0.69%  runtime.futex
+      30ms  0.35% 96.76%       30ms  0.35%  math/bits.LeadingZeros64 (inline)
+      30ms  0.35% 97.11%     1580ms 18.27%  zeros3.(*scDecoder).arr
+      20ms  0.23% 97.34%       20ms  0.23%  runtime.memclrNoHeapPointers
+      20ms  0.23% 97.57%      220ms  2.54%  zeros3.(*pipeReader).next
+      20ms  0.23% 97.80%       20ms  0.23%  zeros3.nxStore[go.shape.uint32]
+      10ms  0.12% 97.92%       10ms  0.12%  indexbytebody
+      10ms  0.12% 98.03%       10ms  0.12%  math/bits.Reverse16 (inline)
+profiled=1
+arm=EI HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=134.260 wallMS=134.369
+2027/01/01 05:45:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:45:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/111 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/1/111 previewB=0 striped=false
+decode=exe/0/1/111 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=277
+periods=47 throttled=2 throttledUS=35840
+case=exe/0/1/111 MBs=408.7 wallMS=4656.06 cpuUSop=77332.5 first50=1244 first95=2986 p50=38723 p95=54514 p99=104345 heapBop=522977 allocOp=307 rssKiB=175144 packBop=0 preads=0.00 syscr=36144 syscw=21614 diskR=0 diskW=0 scrub=0
+PASS
+process utime=11.65033 stime=1.607087 maxrss=175528 minflt=43006 majflt=0 inblock=8 oublock=84264 nvcsw=13822 nivcsw=4108
+guestCPUs=3 endCPUs=3 ticks=2183 stealTicks=87
+probe=after zlib=1.3.2 MiB=96 cpuMS=138.330 wallMS=138.379
+File: ei
+Build ID: 5fa548af44f9ef3c61db5334ca55a2a90310fff7
+Type: cpu
+Time: 2027-01-01 05:45:42 EST
+Duration: 4.66s, Total samples = 8490ms (182.25%)
+Showing nodes accounting for 8320ms, 98.00% of 8490ms total
+Showing top 22 nodes out of 129
+      flat  flat%   sum%        cum   cum%
+    2260ms 26.62% 26.62%     2340ms 27.56%  zeros3.scCopy
+    1580ms 18.61% 45.23%     1580ms 18.61%  crypto/internal/fips140/sha256.blockSHANI
+     930ms 10.95% 56.18%     1050ms 12.37%  zeros3.scStreams
+     840ms  9.89% 66.08%      840ms  9.89%  internal/runtime/syscall/linux.Syscall6
+     640ms  7.54% 73.62%      670ms  7.89%  zeros3.scValues
+     610ms  7.18% 80.80%      610ms  7.18%  zeros3.scRepeats
+     360ms  4.24% 85.04%      380ms  4.48%  zeros3.scTable
+     350ms  4.12% 89.16%      350ms  4.12%  memeqbody
+     170ms  2.00% 91.17%     5410ms 63.72%  zeros3.(*scDecoder).lz
+     100ms  1.18% 92.34%     1620ms 19.08%  zeros3.(*scDecoder).arr
+      80ms  0.94% 93.29%       80ms  0.94%  runtime.asyncPreempt
+      70ms  0.82% 94.11%       70ms  0.82%  math/bits.LeadingZeros64 (inline)
+      60ms  0.71% 94.82%       90ms  1.06%  zeros3.scGetLens
+      50ms  0.59% 95.41%       60ms  0.71%  encoding/binary.littleEndian.Uint64 (inline)
+      40ms  0.47% 95.88%       40ms  0.47%  runtime.memmove
+      40ms  0.47% 96.35%       40ms  0.47%  zeros3.nxColumn[go.shape.uint32]
+      30ms  0.35% 96.70%       30ms  0.35%  runtime.mallocgcSmallScanNoHeaderSC3
+      30ms  0.35% 97.06%       40ms  0.47%  zeros3.scLoad (inline)
+      20ms  0.24% 97.29%      250ms  2.94%  net/http.(*bodyEOFSignal).Read
+      20ms  0.24% 97.53%      220ms  2.59%  net/http.(*persistConn).Read
+      20ms  0.24% 97.76%       20ms  0.24%  runtime.futex
+      20ms  0.24% 98.00%       20ms  0.24%  runtime.mallocgcSmallScanNoHeaderSC4
+profiled=2
+arm=EI HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=137.766 wallMS=137.991
+2027/01/01 05:45:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:45:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/111 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/1/111 previewB=0 striped=false
+decode=exe/0/1/111 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=225
+periods=44 throttled=0 throttledUS=0
+case=exe/0/1/111 MBs=426.6 wallMS=4459.97 cpuUSop=74776.6 first50=1228 first95=2112 p50=37379 p95=52406 p99=56173 heapBop=518217 allocOp=306 rssKiB=176488 packBop=0 preads=0.00 syscr=36485 syscw=21618 diskR=0 diskW=0 scrub=0
+PASS
+process utime=11.00915 stime=1.653423 maxrss=177128 minflt=43263 majflt=0 inblock=0 oublock=84216 nvcsw=14293 nivcsw=4769
+guestCPUs=3 endCPUs=3 ticks=2069 stealTicks=60
+probe=after zlib=1.3.2 MiB=96 cpuMS=137.075 wallMS=137.375
+File: ei
+Build ID: 5fa548af44f9ef3c61db5334ca55a2a90310fff7
+Type: cpu
+Time: 2027-01-01 05:45:49 EST
+Duration: 4.46s, Total samples = 8130ms (182.23%)
+Showing nodes accounting for 8040ms, 98.89% of 8130ms total
+Showing top 22 nodes out of 142
+      flat  flat%   sum%        cum   cum%
+    2300ms 28.29% 28.29%     2360ms 29.03%  zeros3.scCopy
+    1490ms 18.33% 46.62%     1490ms 18.33%  crypto/internal/fips140/sha256.blockSHANI
+     980ms 12.05% 58.67%     1090ms 13.41%  zeros3.scStreams
+     910ms 11.19% 69.86%      910ms 11.19%  internal/runtime/syscall/linux.Syscall6
+     600ms  7.38% 77.24%      650ms  8.00%  zeros3.scValues
+     580ms  7.13% 84.38%      580ms  7.13%  zeros3.scRepeats
+     330ms  4.06% 88.44%      410ms  5.04%  zeros3.scTable
+     180ms  2.21% 90.65%     5390ms 66.30%  zeros3.(*scDecoder).lz
+     150ms  1.85% 92.50%      150ms  1.85%  memeqbody
+      80ms  0.98% 93.48%      180ms  2.21%  zeros3.scGetLens
+      70ms  0.86% 94.34%       70ms  0.86%  math/bits.LeadingZeros64 (inline)
+      70ms  0.86% 95.20%       70ms  0.86%  runtime.asyncPreempt
+      60ms  0.74% 95.94%       60ms  0.74%  math/bits.Reverse16 (inline)
+      50ms  0.62% 96.56%       50ms  0.62%  runtime.memmove
+      50ms  0.62% 97.17%       50ms  0.62%  zeros3.scLoad (inline)
+      30ms  0.37% 97.54%       30ms  0.37%  encoding/binary.littleEndian.Uint64 (inline)
+      30ms  0.37% 97.91%       30ms  0.37%  runtime.futex
+      30ms  0.37% 98.28%       50ms  0.62%  zeros3.nxColumn[go.shape.uint32]
+      20ms  0.25% 98.52%     1640ms 20.17%  zeros3.(*scDecoder).arr
+      10ms  0.12% 98.65%       10ms  0.12%  encoding/binary.Uvarint (inline)
+      10ms  0.12% 98.77%       10ms  0.12%  indexbytebody
+      10ms  0.12% 98.89%      550ms  6.77%  internal/poll.(*FD).Write
+profiled=3
+arm=CF HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=136.766 wallMS=136.771
+2027/01/01 05:45:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:45:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/111 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/1/111 previewB=0 striped=false
+decode=exe/0/1/111 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=4712
+periods=48 throttled=0 throttledUS=0
+case=exe/0/1/111 MBs=397.9 wallMS=4782.39 cpuUSop=79380.5 first50=1309 first95=4017 p50=39865 p95=63541 p99=80157 heapBop=695670 allocOp=306 rssKiB=170876 packBop=0 preads=0.00 syscr=35808 syscw=21614 diskR=0 diskW=0 scrub=0
+PASS
+process utime=11.745062 stime=1.5792359999999999 maxrss=171304 minflt=41896 majflt=1 inblock=176 oublock=84208 nvcsw=13694 nivcsw=4471
+guestCPUs=3 endCPUs=3 ticks=2192 stealTicks=114
+probe=after zlib=1.3.2 MiB=96 cpuMS=134.972 wallMS=135.157
+File: cf
+Build ID: 6f6a4b55e391dea2e076100d89bdae20a39bd2b0
+Type: cpu
+Time: 2027-01-01 05:45:57 EST
+Duration: 4.78s, Total samples = 8720ms (182.28%)
+Showing nodes accounting for 8640ms, 99.08% of 8720ms total
+Showing top 22 nodes out of 149
+      flat  flat%   sum%        cum   cum%
+    2430ms 27.87% 27.87%     2620ms 30.05%  zeros3.scCopy
+    1640ms 18.81% 46.67%     1640ms 18.81%  crypto/internal/fips140/sha256.blockSHANI
+    1330ms 15.25% 61.93%     1400ms 16.06%  zeros3.scStreams
+     900ms 10.32% 72.25%      900ms 10.32%  internal/runtime/syscall/linux.Syscall6
+     630ms  7.22% 79.47%      640ms  7.34%  zeros3.scRepeats
+     420ms  4.82% 84.29%      460ms  5.28%  zeros3.scValues
+     380ms  4.36% 88.65%      410ms  4.70%  zeros3.scTable
+     170ms  1.95% 90.60%     5840ms 66.97%  zeros3.(*scDecoder).lz
+     160ms  1.83% 92.43%      160ms  1.83%  memeqbody
+     160ms  1.83% 94.27%      160ms  1.83%  runtime.memmove
+      90ms  1.03% 95.30%       90ms  1.03%  runtime.asyncPreempt
+      60ms  0.69% 95.99%     1950ms 22.36%  zeros3.(*scDecoder).arr
+      60ms  0.69% 96.67%      120ms  1.38%  zeros3.scGetLens
+      40ms  0.46% 97.13%       40ms  0.46%  math/bits.LeadingZeros64 (inline)
+      40ms  0.46% 97.59%       40ms  0.46%  zeros3.scLoad (inline)
+      30ms  0.34% 97.94%       30ms  0.34%  runtime.futex
+      20ms  0.23% 98.17%       20ms  0.23%  encoding/binary.littleEndian.Uint64 (inline)
+      20ms  0.23% 98.39%      120ms  1.38%  zeros3.(*pipeReader).next
+      20ms  0.23% 98.62%       20ms  0.23%  zeros3.nxColumn[go.shape.uint32]
+      20ms  0.23% 98.85%       40ms  0.46%  zeros3.nxRunDec[go.shape.uint32]
+      10ms  0.11% 98.97%       10ms  0.11%  cmpbody
+      10ms  0.11% 99.08%       10ms  0.11%  math/bits.Reverse16 (inline)
+profiled=4
