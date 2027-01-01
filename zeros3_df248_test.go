@@ -1121,3 +1121,24 @@ func FuzzDF248Block(f *testing.F) {
 		}
 	})
 }
+
+// Counting from the front finds what a search of the whole list does.
+func TestDF248UpTo(t *testing.T) {
+	r := rand.New(rand.NewPCG(4, 248))
+	for range 3000 {
+		var l []string
+		for range r.IntN(20) {
+			l = append(l, string(rune('a'+r.IntN(26))))
+		}
+		slices.Sort(l)
+		l = slices.Compact(l)
+		k := string(rune('a' + r.IntN(26)))
+		want := 0
+		for _, x := range l {
+			want += b2i(x <= k)
+		}
+		if got := vecUpTo(l, k); got != want {
+			t.Fatalf("%q in %q: %d, want %d", k, l, got, want)
+		}
+	}
+}
