@@ -249466,11 +249466,11 @@ func (m *CaptureMember) rootKind() *rootKind {
 }
 
 // captureRecordsMember is the reason an operation refuses a capture with a record collection among its members: captures name
-// a collection's generation, keep it from retention, verify, archive (DF243) and restore it (as its export file), and nothing else yet (DF239).
+// a collection's generation, keep it from retention, verify, archive (DF243), compare (DF247) and restore it (as its export file).
 func captureRecordsMember(ms []CaptureMember) error {
 	for i := range ms {
 		if ms[i].Kind == "records" {
-			return capErr("member %s is a record collection, which a capture names, keeps, verifies, archives and restores, and nothing else yet", ms[i].Name)
+			return capErr("member %s is a record collection, which a capture names, keeps, verifies, archives, compares and restores, and nothing else yet", ms[i].Name)
 		}
 	}
 	return nil
@@ -251968,9 +251968,10 @@ type CaptureMemberDiff struct {
 // directory moved with it. A file whose name another one took by a rename is not listed.
 type CaptureChange struct {
 	Path    string `json:"path"`
-	Change  string `json:"change"`        // added, removed, renamed, content, attributes, type
-	Was     string `json:"was,omitempty"` // renamed: the old path
-	And     string `json:"and,omitempty"` // renamed: and content or attributes changed too
+	Key64   string `json:"key_base64,omitempty"` // instead of Path: a record's key that is not text
+	Change  string `json:"change"`               // added, removed, renamed, content, attributes, type
+	Was     string `json:"was,omitempty"`        // renamed: the old path
+	And     string `json:"and,omitempty"`        // renamed: and content or attributes changed too
 	Size    int64  `json:"size"`
 	OldSize int64  `json:"old_size,omitempty"`
 }
@@ -252007,9 +252008,6 @@ func (s *Store) captureSideAt(series string, gen uint64) (*captureSide, error) {
 
 // captureSideOf opens the members that a record names.
 func (s *Store) captureSideOf(name string, members []CaptureMember) (_ *captureSide, err error) {
-	if err := captureRecordsMember(members); err != nil { // compared, forked, applied, reverted, sent: not yet (DF239)
-		return nil, err
-	}
 	x := &captureSide{name: name, members: members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(members)), open: make([]bool, len(members))}
 	for i := range x.members {
 		m := &x.members[i]
@@ -252029,9 +252027,6 @@ func (s *Store) captureSideOf(name string, members []CaptureMember) (_ *captureS
 
 // captureSideNow opens what the store has of the members at one moment, with nothing made.
 func (s *Store) captureSideNow(plan []CaptureMember) (_ *captureSide, err error) {
-	if err := captureRecordsMember(plan); err != nil {
-		return nil, err
-	}
 	x := &captureSide{name: captureNow, members: make([]CaptureMember, len(plan)), hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(plan)), open: make([]bool, len(plan))}
 	c := &captureCut{views: make([]*nsView[*objectEntry], len(plan))}
 	defer func() {
@@ -252079,7 +252074,7 @@ func (s *Store) captureSideNow(plan []CaptureMember) (_ *captureSide, err error)
 		}
 		if err == nil {
 			break
-		} else if try == captureTries || !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) {
+		} else if try == captureTries || !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) && !errors.Is(err, errNoSuchRecords) {
 			return nil, err
 		}
 		c.release()
@@ -252102,6 +252097,9 @@ func (x *captureSide) size(i int) (n int64) {
 		return x.hold.vols[volKey(m.ID, m.Generation)].root.Size
 	case "tree":
 		return x.hold.trees[volKey(m.ID, m.Generation)].root.Counts.Bytes
+	case "records":
+		r := x.records(i)
+		return r.KeyBytes + r.ValueBytes
 	}
 	for j := range x.entries[i] {
 		n += x.entries[i][j].Size
@@ -252226,6 +252224,12 @@ func (s *Store) captureCompare(a, b *captureSide, limit int) (*CaptureDiff, erro
 			var l []bundleChunkDesc
 			l, err = s.ftNeeds(now.root, root)
 			need(l)
+		case "records":
+			var old *RecordsRoot
+			if was != nil {
+				old = a.records(i)
+			}
+			err = s.recCompare(old, b.records(j), &x, limit, needs)
 		default:
 			var old []snapshotEntryV1
 			if was != nil {
@@ -252952,6 +252956,9 @@ func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit in
 	if v.Commitment != "" && !strings.EqualFold(v.Commitment, c.Commitment) {
 		return nil, fmt.Errorf("%w: capture %s has commitment %s", errVolumeConflict, to.name, c.Commitment)
 	}
+	if err := captureRecordsMember(to.members); err != nil {
+		return nil, err
+	}
 	out := &CaptureReverted{Restores: to.name}
 
 	// The state to be left.
@@ -253059,6 +253066,8 @@ func (x *captureSide) state(i int) string {
 		return fmt.Sprint(r.refs(), r.Size, string(r.Note))
 	case "tree":
 		return fmt.Sprint(x.hold.trees[volKey(m.ID, m.Generation)].root.refs())
+	case "records":
+		return fmt.Sprint(x.records(i).refs())
 	}
 	return ""
 }
@@ -253487,6 +253496,9 @@ func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *Capt
 		return nil, err
 	}
 	defer from.hold.close()
+	if err := captureRecordsMember(from.members); err != nil {
+		return nil, err
+	}
 	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: cmp.Or(req.Name, c.Name), Series: req.Series, Generation: 1,
 		Operation: req.Operation, Created: time.Now().UTC(), Declared: req.Declared, Fork: &CaptureFork{Of: from.name, Commitment: c.Commitment}}
 	t := TransactionRequest{Version: 2}
@@ -254200,6 +254212,9 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 	}
 	if !change || q.DryRun {
 		return out, nil
+	}
+	if err := captureRecordsMember(head.Members); err != nil {
+		return nil, err
 	}
 	ours, head, err := s.captureLeft(head, now, q.Expect, "before "+theirs.name+" is applied")
 	if err != nil {
@@ -282921,6 +282936,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
+	case "POST merge": // what it reads besides is in the body: recordsOp checks it
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
 }
@@ -329764,6 +329780,8 @@ type RecordsDiffResult struct {
 	Changes   []RecordChange `json:"changes"`
 	NodesRead int            `json:"nodes_read"`
 	Shared    int            `json:"nodes_shared"` // subtrees not read because both name them
+
+	second func(volRef) // told of every node that was read of the second side (DF247)
 }
 
 // recDiffTrees lists the rows of a that b does not hold the same, and those of b that a does not, in key order, without
@@ -329781,7 +329799,7 @@ func (s *Store) recDiffTrees(a, b volRef, st *RecordsDiffResult, fn func(key str
 		sb[b.sum] = b
 	}
 	var rowsA, rowsB []ftRow
-	expand := func(set map[[32]byte]volRef, level int, rows *[]ftRow) (map[[32]byte]volRef, error) {
+	expand := func(set map[[32]byte]volRef, level int, rows *[]ftRow, seen func(volRef)) (map[[32]byte]volRef, error) {
 		out := map[[32]byte]volRef{}
 		for sum, ref := range set {
 			if int(ref.level) != level {
@@ -329793,6 +329811,9 @@ func (s *Store) recDiffTrees(a, b volRef, st *RecordsDiffResult, fn func(key str
 				return nil, err
 			}
 			st.NodesRead++
+			if seen != nil {
+				seen(ref)
+			}
 			if level == 0 {
 				*rows = append(*rows, n.rows()...)
 				continue
@@ -329815,10 +329836,10 @@ func (s *Store) recDiffTrees(a, b volRef, st *RecordsDiffResult, fn func(key str
 			break
 		}
 		var err error
-		if sa, err = expand(sa, level, &rowsA); err != nil {
+		if sa, err = expand(sa, level, &rowsA, nil); err != nil {
 			return err
 		}
-		if sb, err = expand(sb, level, &rowsB); err != nil {
+		if sb, err = expand(sb, level, &rowsB, st.second); err != nil {
 			return err
 		}
 	}
@@ -330594,6 +330615,24 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			return nil, err
 		}
 		return s.RecordsCommit(q.q.Get("id"), &b)
+	case "POST merge":
+		q := parseVolQuery(rawQuery, "id")
+		if q.err != nil {
+			return nil, q.err
+		}
+		var m RecordsMergeRequest
+		if err := volJSON(body, &m); err != nil {
+			return nil, err
+		}
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		for _, at := range []*RecordsAt{&m.From, m.Base} {
+			if at != nil {
+				if err := s.ownHas(o, "records", at.ID, errNoSuchRecords); err != nil {
+					return nil, err
+				}
+			}
+		}
+		return s.RecordsMerge(q.q.Get("id"), &m)
 	case "GET diff":
 		q, id, gen := recordsQuery(rawQuery, "to_id", "to", "values")
 		to, values := uint64(q.num("to", false)), q.flag("values")
