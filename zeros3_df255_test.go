@@ -158,7 +158,11 @@ func TestDF255Cells(t *testing.T) {
 				ops = append(ops, json.RawMessage(fmt.Sprintf(`{"op":"put","row":{"id":%d,"v":%s}}`, k, must2(json.Marshal(v)))))
 			}
 			must2(s.TypedCommit(id, &TypedBatch{Raw: ops}))
-			ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "v", Metric: c.metric, Bits: bits, Kind: kind, Without: true}))
+			build := &VectorIndexBuild{Field: "v", Metric: c.metric, Bits: bits, Kind: kind, Without: true}
+			if kind == "cells" { // small ones, so that many rows are in several
+				build.Cell, build.Copies = 16, 4
+			}
+			ix := must2(s.VectorIndexCreate(t.Context(), id, build))
 			check := func(asks [][]float64) {
 				t.Helper()
 				src := must2(s.TypedOpen(id, 0))

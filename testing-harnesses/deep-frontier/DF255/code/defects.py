@@ -39,7 +39,7 @@ D = [
  ('what was paid is not forgotten', '		defer z.paid.Store(0)\n', ''),
  ('mode complete takes a walk', 'if some && !graph ||', 'if'),
  ('cells: copies of a row count as rows in the bound', '		k *= max(1, g.p.def.Copies)\n', ''),
- ('cells: rows that are gone are given', '				if i == len(c.refs) || c.gone[key] == nil {', '				if true {'),
+ ('cells: rows that are gone are given', '				if i == len(c.refs) || c.gone[key] == nil {', '				if i == len(c.refs) || c.gone[key] == nil || true {'),
  ('cells: recent rows are not looked at', 'count, load = len(c.refs)+1, func', 'count, load = len(c.refs), func'),
  ('pages of cells are not charged', 'err := g.s.recLoadBy(ctx, io.x, len(mine)', 'err := g.s.recLoadBy(ctx, nil, len(mine)'),
  ('parts of a compact index are not charged', '		if err := g.ahead(l, fine, io.x); err != nil {\n			return err\n		}', ''),
