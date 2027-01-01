@@ -1,0 +1,360 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -375608,3 +375608,357 @@
+ 		})
+ 	}())
+ }
++
++type CDFRevisionSpan struct {
++	Target, Source, Length int64
++	Named                  bool
++}
++type CDFRevisionPlan struct {
++	TargetBytes, NamedBytes, LiteralBytes, ComparedBytes int64
++	TargetSHA256                                         string
++	Spans                                                []CDFRevisionSpan
++	Fallback                                             bool
++}
++type cdfNamedSpan struct{ target, source, length int64 }
++
++func CDFPlanRevision(ctx context.Context, old, new io.ReaderAt, oldSize, newSize, maxHeader int64, maxSpans int) (CDFRevisionPlan, error) {
++	var zero CDFRevisionPlan
++	if ctx == nil || old == nil || new == nil || oldSize < 0 || newSize < 0 || maxSpans < 1 {
++		return zero, cdfErr("revision arguments")
++	}
++	if e := ctx.Err(); e != nil {
++		return zero, e
++	}
++	a, e := ParseClassicCDF(old, oldSize, maxHeader)
++	if e != nil {
++		return zero, e
++	}
++	b, e := ParseClassicCDF(new, newSize, maxHeader)
++	if e != nil {
++		return zero, e
++	}
++	p := CDFRevisionPlan{TargetBytes: newSize}
++	if newSize == 0 {
++		return p, nil
++	}
++	// Fixed-size candidate spans and header are few; record spans are examined
++	// in physical order with adjacent hits merged immediately.
++	var candidates []cdfNamedSpan
++	if a.HeaderBytes == b.HeaderBytes {
++		candidates = append(candidates, cdfNamedSpan{0, 0, b.HeaderBytes})
++	}
++	oldVars := make(map[string]CDFVariable, len(a.Variables))
++	var ar, br []CDFVariable
++	for _, v := range a.Variables {
++		oldVars[v.Name] = v
++		if v.Record {
++			ar = append(ar, v)
++		}
++	}
++	equalShape := func(x, y []int64) bool {
++		if len(x) != len(y) {
++			return false
++		}
++		for i := range x {
++			if x[i] != y[i] {
++				return false
++			}
++		}
++		return true
++	}
++	for _, v := range b.Variables {
++		if v.Record {
++			br = append(br, v)
++			continue
++		}
++		if w, ok := oldVars[v.Name]; ok && !w.Record && a.Version == b.Version && w.Type == v.Type && equalShape(w.Shape, v.Shape) && w.Raw == v.Raw {
++			candidates = append(candidates, cdfNamedSpan{v.Begin, w.Begin, v.Raw})
++		}
++	}
++	sort.Slice(candidates, func(i, j int) bool { return candidates[i].target < candidates[j].target })
++	var spans []CDFRevisionSpan
++	var cursor, hashCursor int64
++	h := sha256.New()
++	bufA, bufB := make([]byte, 1<<20), make([]byte, 1<<20)
++	hashRest := func(end int64) error {
++		for hashCursor < end {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			k := int(min(int64(len(bufB)), end-hashCursor))
++			n, e := new.ReadAt(bufB[:k], hashCursor)
++			if e != nil || n != k {
++				return errors.Join(e, io.ErrUnexpectedEOF)
++			}
++			h.Write(bufB[:k])
++			hashCursor += int64(k)
++		}
++		return nil
++	}
++	emit := func(v CDFRevisionSpan) bool {
++		if v.Length == 0 {
++			return true
++		}
++		if len(spans) > 0 {
++			last := &spans[len(spans)-1]
++			if last.Target+last.Length == v.Target && last.Named == v.Named && (!v.Named || last.Source+last.Length == v.Source) {
++				last.Length += v.Length
++				return true
++			}
++		}
++		if len(spans) == maxSpans {
++			return false
++		}
++		spans = append(spans, v)
++		return true
++	}
++	fallback := func() (CDFRevisionPlan, error) {
++		if e := hashRest(newSize); e != nil {
++			return zero, e
++		}
++		p.TargetSHA256 = fmt.Sprintf("%x", h.Sum(nil))
++		p.Fallback = true
++		p.Spans = []CDFRevisionSpan{{Target: 0, Length: newSize}}
++		p.NamedBytes = 0
++		p.LiteralBytes = newSize
++		return p, nil
++	}
++	check := func(v cdfNamedSpan) (bool, error) {
++		if v.length < 0 || v.target < cursor || v.target > newSize || v.length > newSize-v.target || v.source < 0 || v.source > oldSize || v.length > oldSize-v.source {
++			return false, cdfErr("revision source range")
++		}
++		if e := hashRest(v.target); e != nil {
++			return false, e
++		}
++		equal := true
++		for n := int64(0); n < v.length; {
++			if e := ctx.Err(); e != nil {
++				return false, e
++			}
++			k := int(min(int64(len(bufA)), v.length-n))
++			na, e := old.ReadAt(bufA[:k], v.source+n)
++			if e != nil || na != k {
++				return false, errors.Join(e, io.ErrUnexpectedEOF)
++			}
++			nb, e := new.ReadAt(bufB[:k], v.target+n)
++			if e != nil || nb != k {
++				return false, errors.Join(e, io.ErrUnexpectedEOF)
++			}
++			h.Write(bufB[:k])
++			hashCursor += int64(k)
++			var ce error
++			p.ComparedBytes, ce = cdfAdd(p.ComparedBytes, int64(k)*2)
++			if ce != nil {
++				return false, ce
++			}
++			if !bytes.Equal(bufA[:k], bufB[:k]) {
++				equal = false
++				break
++			}
++			n += int64(k)
++		}
++		// Mismatched intervals join preceding/following literals without retaining
++		// unbounded per-record misses.
++		if e := hashRest(v.target + v.length); e != nil {
++			return false, e
++		}
++		if !emit(CDFRevisionSpan{Target: cursor, Length: v.target - cursor}) {
++			return false, nil
++		}
++		if equal {
++			if !emit(CDFRevisionSpan{Target: v.target, Source: v.source, Length: v.length, Named: true}) {
++				return false, nil
++			}
++			p.NamedBytes += v.length
++		} else {
++			if !emit(CDFRevisionSpan{Target: v.target, Length: v.length}) {
++				return false, nil
++			}
++		}
++		cursor = v.target + v.length
++		return true, nil
++	}
++	for _, v := range candidates {
++		ok, e := check(v)
++		if e != nil {
++			return zero, e
++		}
++		if !ok {
++			return fallback()
++		}
++	}
++	// Record arrays are interleaved. Match the physical record layout, not
++	// merely the header variable order, before reuse of entire slabs.
++	sort.Slice(ar, func(i, j int) bool { return ar[i].Begin < ar[j].Begin })
++	sort.Slice(br, func(i, j int) bool { return br[i].Begin < br[j].Begin })
++	compatible := a.Version == b.Version && a.RecordStride > 0 && a.RecordStride == b.RecordStride && len(ar) > 0 && len(ar) == len(br)
++	if compatible {
++		for i, v := range br {
++			w := ar[i]
++			if v.Name != w.Name || v.Type != w.Type || v.Raw != w.Raw || !equalShape(v.Shape[1:], w.Shape[1:]) || v.Begin-br[0].Begin != w.Begin-ar[0].Begin {
++				compatible = false
++				break
++			}
++		}
++	}
++	if compatible {
++		for i := int64(0); i < min(a.Records, b.Records); i++ {
++			k, e := cdfMul(i, a.RecordStride)
++			if e != nil {
++				return zero, e
++			}
++			os, e := cdfAdd(ar[0].Begin, k)
++			if e != nil {
++				return zero, e
++			}
++			ns, e := cdfAdd(br[0].Begin, k)
++			if e != nil {
++				return zero, e
++			}
++			n := min(a.RecordStride, oldSize-os, newSize-ns)
++			ok, e := check(cdfNamedSpan{ns, os, n})
++			if e != nil {
++				return zero, e
++			}
++			if !ok {
++				return fallback()
++			}
++		}
++	}
++	if !emit(CDFRevisionSpan{Target: cursor, Length: newSize - cursor}) {
++		return fallback()
++	}
++	if e := hashRest(newSize); e != nil {
++		return zero, e
++	}
++	p.TargetSHA256 = fmt.Sprintf("%x", h.Sum(nil))
++	p.Spans = spans
++	p.LiteralBytes = newSize - p.NamedBytes
++	return p, nil
++}
++
++type CDFRevisionOptions struct {
++	MaxHeaderBytes int64
++	MaxSpans       int
++	ExpectedSHA256 string
++}
++type CDFRevisionResult struct {
++	Root                    *FileTreeRoot
++	Plan                    CDFRevisionPlan
++	NamedBytes, CopiedBytes int64
++}
++
++// FileTreeImportCDFRevision publishes one exact target file in the expected
++// destination generation. The old source must name a pinned immutable
++// FileTree generation and commitment. Only verified equal ranges are named;
++// literals stream in bounded chunks from the caller's ReaderAt. The staged
++// whole-file digest is checked against the target planning pass before Commit.
++// This is explicit revision import, not a default sync policy.
++func (s *Store) FileTreeImportCDFRevision(ctx context.Context, dest string, expect uint64, path string, oldTree string, oldGen uint64, oldCommitment, oldPath string, new io.ReaderAt, newSize int64, o CDFRevisionOptions) (CDFRevisionResult, error) {
++	var zero CDFRevisionResult
++	if ctx == nil || new == nil || expect == 0 || oldGen == 0 || !isHexDigest(oldCommitment) || newSize < 4 || newSize > ftMaxFile {
++		return zero, cdfErr("revision source or head")
++	}
++	if o.ExpectedSHA256 != "" && !isHexDigest(o.ExpectedSHA256) {
++		return zero, cdfErr("expected target digest")
++	}
++	if o.MaxHeaderBytes == 0 {
++		o.MaxHeaderBytes = 32 << 20
++	}
++	if o.MaxSpans == 0 {
++		o.MaxSpans = 65536
++	}
++	r, e := s.FileTreeOpenReader(oldTree, oldGen)
++	if e != nil {
++		return zero, e
++	}
++	defer r.Close()
++	if fmt.Sprintf("%x", r.root.commit) != oldCommitment {
++		return zero, cdfErr("old source commitment")
++	}
++	f, e := r.Open(oldPath)
++	if e != nil {
++		return zero, e
++	}
++	p, e := CDFPlanRevision(ctx, f, new, f.Info.Size, newSize, o.MaxHeaderBytes, o.MaxSpans)
++	if e != nil {
++		return zero, e
++	}
++	if o.ExpectedSHA256 != "" && p.TargetSHA256 != o.ExpectedSHA256 {
++		return zero, cdfErr("target digest mismatch")
++	}
++	if e = ctx.Err(); e != nil {
++		return zero, e
++	}
++	w, e := s.FileTreeOpen(dest, expect)
++	if e != nil {
++		return zero, e
++	}
++	defer w.Close()
++	empty := int64(0)
++	if e = w.Apply(&FileTreeOp{Op: "put", Path: path, Size: &empty}); e != nil {
++		return zero, e
++	}
++	source := ComposeSource{Tree: oldTree, Generation: oldGen, Commitment: oldCommitment, Path: oldPath}
++	for _, span := range p.Spans {
++		if e = ctx.Err(); e != nil {
++			return zero, e
++		}
++		if span.Named {
++			n := span.Length
++			e = w.Apply(&FileTreeOp{Op: "write", Path: path, Offset: span.Target, Ranges: []RootRange{{From: &source, Offset: span.Source, Length: &n}}})
++		} else {
++			// Context-aware bounded stream so an external reader cannot cause a
++			// partial publication. A short literal is detected by final exact proof.
++			section := io.NewSectionReader(new, span.Target, span.Length)
++			e = w.Apply(&FileTreeOp{Op: "write", Path: path, Offset: span.Target, src: cdfRevisionReader{ctx, section}})
++		}
++		if e != nil {
++			return zero, e
++		}
++	}
++	if e = w.Apply(&FileTreeOp{Op: "truncate", Path: path, Size: &newSize}); e != nil {
++		return zero, e
++	}
++	staged, e := w.OpenFile(path, os.O_RDONLY, 0)
++	if e != nil {
++		return zero, e
++	}
++	h := sha256.New()
++	n, e := io.CopyBuffer(h, cdfRevisionReader{ctx, io.NewSectionReader(staged, 0, newSize)}, make([]byte, 1<<20))
++	ce := staged.Close()
++	if e == nil {
++		e = ce
++	}
++	if e != nil {
++		return zero, e
++	}
++	if n != newSize || fmt.Sprintf("%x", h.Sum(nil)) != p.TargetSHA256 {
++		return zero, cdfErr("staged target digest mismatch")
++	}
++	if e = ctx.Err(); e != nil {
++		return zero, e
++	}
++	var named, copied int64
++	if w.from != nil {
++		named = w.from.named
++		copied = w.from.copied
++	}
++	head, e := w.Commit()
++	if e != nil {
++		return zero, e
++	}
++	return CDFRevisionResult{Root: head, Plan: p, NamedBytes: named, CopiedBytes: copied}, nil
++}
++
++type cdfRevisionReader struct {
++	ctx context.Context
++	r   io.Reader
++}
++
++func (r cdfRevisionReader) Read(p []byte) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	return r.r.Read(p)
++}
