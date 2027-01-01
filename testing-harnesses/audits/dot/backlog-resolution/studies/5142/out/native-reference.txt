@@ -1,0 +1,94 @@
+=== RUN   TestNativeSelectiveZstdUnits5142
+    reference_test.go:401: family=compiler-cgo raw=188625 plain=4661848 blocks=57 modeled=57 base_unit_price=89451 budget=4472 uniform_selected=2 planned_delta=3551 proxy=1962537/1705960 hot_selected=2 planned_delta=4018 proxy=2738852/2364761 parse_ms=1798.439 uniform_plan_ms=119.219 hot_plan_ms=73.942 raw_sha=6b87dd0a7d2d20570456a74136a7c0cf279a6657ff4bcee7c02cb004104c8e97
+=== RUN   TestNativeSelectiveZstdUnits5142/compiler-cgo/model
+    reference_test.go:522: family=compiler-cgo arm=model profile=0 repeat=0 cache_hits=0 stored_fetch=54717728 logical_fetch=54711136 chunks=412 plain=45457314 unit_bytes=204112 rebuilt=210428 ms=2109.752 exact=true
+    reference_test.go:522: family=compiler-cgo arm=model profile=0 repeat=1 cache_hits=16 stored_fetch=28415543 logical_fetch=28411751 chunks=237 plain=21449500 unit_bytes=230401 rebuilt=240542 ms=434.475 exact=true
+    reference_test.go:522: family=compiler-cgo arm=model profile=0 repeat=2 cache_hits=22 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=22.577 exact=true
+    reference_test.go:522: family=compiler-cgo arm=model profile=1 repeat=0 cache_hits=0 stored_fetch=56585373 logical_fetch=56577325 chunks=503 plain=50506634 unit_bytes=199501 rebuilt=233346 ms=940.787 exact=true
+    reference_test.go:522: family=compiler-cgo arm=model profile=1 repeat=1 cache_hits=9 stored_fetch=30385035 logical_fetch=30380827 chunks=263 plain=25047467 unit_bytes=202315 rebuilt=222665 ms=1609.196 exact=true
+    reference_test.go:522: family=compiler-cgo arm=model profile=1 repeat=2 cache_hits=16 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=35.300 exact=true
+    reference_test.go:543: family=compiler-cgo arm=model drift_phase=0 cache_hits=13 stored_fetch=31587629 logical_fetch=31583469 chunks=260 plain=24589827 ms=466.337 exact=true
+    reference_test.go:543: family=compiler-cgo arm=model drift_phase=1 cache_hits=28 stored_fetch=8180022 logical_fetch=8178854 chunks=73 plain=7103216 ms=105.517 exact=true
+    reference_test.go:543: family=compiler-cgo arm=model drift_phase=2 cache_hits=31 stored_fetch=0 logical_fetch=0 chunks=0 plain=0 ms=7.244 exact=true
+    reference_test.go:589: family=compiler-cgo arm=model selected=0 construction_ms=130.853 construction_logical_delta=4858607 construction_allocated_delta=4861952 retained_closure_logical=4852475 retained_closure_pack_record_bytes=4853899 distinct_chunks=89 pre_gc=5053604 post_gc=5053604 pre_gc_alloc=5087232 post_gc_alloc=5087232 old_raw_only=4 old_raw_not_addressable=0 exact_post_maintenance=true
+=== RUN   TestNativeSelectiveZstdUnits5142/compiler-cgo/uniform5
+    reference_test.go:522: family=compiler-cgo arm=uniform5 profile=0 repeat=0 cache_hits=0 stored_fetch=53059830 logical_fetch=53053478 chunks=397 plain=43848772 unit_bytes=210746 rebuilt=210428 ms=874.170 exact=true
+    reference_test.go:522: family=compiler-cgo arm=uniform5 profile=0 repeat=1 cache_hits=16 stored_fetch=28198675 logical_fetch=28194915 chunks=235 plain=21084273 unit_bytes=237035 rebuilt=240542 ms=508.363 exact=true
+    reference_test.go:522: family=compiler-cgo arm=uniform5 profile=0 repeat=2 cache_hits=22 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=1175.887 exact=true
+    reference_test.go:522: family=compiler-cgo arm=uniform5 profile=1 repeat=0 cache_hits=0 stored_fetch=50836889 logical_fetch=50829673 chunks=451 plain=45533374 unit_bytes=215137 rebuilt=233346 ms=932.641 exact=true
+    reference_test.go:522: family=compiler-cgo arm=uniform5 profile=1 repeat=1 cache_hits=10 stored_fetch=30167456 logical_fetch=30163280 chunks=261 plain=24682240 unit_bytes=208238 rebuilt=222665 ms=385.712 exact=true
+    reference_test.go:522: family=compiler-cgo arm=uniform5 profile=1 repeat=2 cache_hits=18 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=19.392 exact=true
+    reference_test.go:543: family=compiler-cgo arm=uniform5 drift_phase=0 cache_hits=16 stored_fetch=31593552 logical_fetch=31589392 chunks=260 plain=24589827 ms=449.415 exact=true
+    reference_test.go:543: family=compiler-cgo arm=uniform5 drift_phase=1 cache_hits=31 stored_fetch=8180022 logical_fetch=8178854 chunks=73 plain=7103216 ms=1277.119 exact=true
+    reference_test.go:543: family=compiler-cgo arm=uniform5 drift_phase=2 cache_hits=40 stored_fetch=0 logical_fetch=0 chunks=0 plain=0 ms=32.197 exact=true
+    reference_test.go:589: family=compiler-cgo arm=uniform5 selected=2 construction_ms=119.435 construction_logical_delta=4861920 construction_allocated_delta=4861952 retained_closure_logical=4855788 retained_closure_pack_record_bytes=4857212 distinct_chunks=89 pre_gc=5056917 post_gc=5056917 pre_gc_alloc=5087232 post_gc_alloc=5087232 old_raw_only=4 old_raw_not_addressable=0 exact_post_maintenance=true
+=== RUN   TestNativeSelectiveZstdUnits5142/compiler-cgo/hot5
+    reference_test.go:522: family=compiler-cgo arm=hot5 profile=0 repeat=0 cache_hits=0 stored_fetch=53281910 logical_fetch=53275526 chunks=399 plain=44213999 unit_bytes=209324 rebuilt=210428 ms=2136.179 exact=true
+    reference_test.go:522: family=compiler-cgo arm=hot5 profile=0 repeat=1 cache_hits=17 stored_fetch=28159698 logical_fetch=28155922 chunks=236 plain=21316606 unit_bytes=236716 rebuilt=240542 ms=760.171 exact=true
+    reference_test.go:522: family=compiler-cgo arm=hot5 profile=0 repeat=2 cache_hits=23 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=14.837 exact=true
+    reference_test.go:522: family=compiler-cgo arm=hot5 profile=1 repeat=0 cache_hits=0 stored_fetch=50314775 logical_fetch=50307591 chunks=449 plain=45267586 unit_bytes=217343 rebuilt=233346 ms=709.440 exact=true
+    reference_test.go:522: family=compiler-cgo arm=hot5 profile=1 repeat=1 cache_hits=9 stored_fetch=30129190 logical_fetch=30124998 chunks=262 plain=24914573 unit_bytes=208630 rebuilt=222665 ms=1540.181 exact=true
+    reference_test.go:522: family=compiler-cgo arm=hot5 profile=1 repeat=2 cache_hits=16 stored_fetch=384803 logical_fetch=384659 chunks=9 plain=262144 unit_bytes=21473 rebuilt=19304 ms=17.591 exact=true
+    reference_test.go:543: family=compiler-cgo arm=hot5 drift_phase=0 cache_hits=13 stored_fetch=31592841 logical_fetch=31588681 chunks=260 plain=24589827 ms=505.430 exact=true
+    reference_test.go:543: family=compiler-cgo arm=hot5 drift_phase=1 cache_hits=28 stored_fetch=7918965 logical_fetch=7917813 chunks=72 plain=6970322 ms=97.278 exact=true
+    reference_test.go:543: family=compiler-cgo arm=hot5 drift_phase=2 cache_hits=31 stored_fetch=0 logical_fetch=0 chunks=0 plain=0 ms=5.226 exact=true
+    reference_test.go:589: family=compiler-cgo arm=hot5 selected=2 construction_ms=146.452 construction_logical_delta=4862312 construction_allocated_delta=4866048 retained_closure_logical=4856180 retained_closure_pack_record_bytes=4857604 distinct_chunks=89 pre_gc=5057309 post_gc=5057309 pre_gc_alloc=5091328 post_gc_alloc=5091328 old_raw_only=4 old_raw_not_addressable=0 exact_post_maintenance=true
+=== RUN   TestNativeSelectiveZstdUnits5142/compiler-cgo/explicit
+    reference_test.go:522: family=compiler-cgo arm=explicit profile=0 repeat=0 cache_hits=0 stored_fetch=20963469 logical_fetch=20960045 chunks=214 plain=10412732 unit_bytes=304370 rebuilt=210428 ms=83.489 exact=true
+    reference_test.go:522: family=compiler-cgo arm=explicit profile=0 repeat=1 cache_hits=16 stored_fetch=14782587 logical_fetch=14780059 chunks=158 plain=7340704 unit_bytes=347181 rebuilt=240542 ms=106.175 exact=true
+    reference_test.go:522: family=compiler-cgo arm=explicit profile=0 repeat=2 cache_hits=22 stored_fetch=393371 logical_fetch=393227 chunks=9 plain=262144 unit_bytes=30041 rebuilt=19304 ms=17.012 exact=true
+    reference_test.go:522: family=compiler-cgo arm=explicit profile=1 repeat=0 cache_hits=0 stored_fetch=10915996 logical_fetch=10913756 chunks=140 plain=5102631 unit_bytes=320804 rebuilt=233346 ms=111.090 exact=true
+    reference_test.go:522: family=compiler-cgo arm=explicit profile=1 repeat=1 cache_hits=9 stored_fetch=10929648 logical_fetch=10927456 chunks=137 plain=5345487 unit_bytes=311323 rebuilt=222665 ms=1136.565 exact=true
+    reference_test.go:522: family=compiler-cgo arm=explicit profile=1 repeat=2 cache_hits=16 stored_fetch=393371 logical_fetch=393227 chunks=9 plain=262144 unit_bytes=30041 rebuilt=19304 ms=16.512 exact=true
+    reference_test.go:543: family=compiler-cgo arm=explicit drift_phase=0 cache_hits=13 stored_fetch=15026258 logical_fetch=15023762 chunks=156 plain=7322535 ms=97.389 exact=true
+    reference_test.go:543: family=compiler-cgo arm=explicit drift_phase=1 cache_hits=28 stored_fetch=2311858 logical_fetch=2311410 chunks=28 plain=1309767 ms=23.029 exact=true
+    reference_test.go:543: family=compiler-cgo arm=explicit drift_phase=2 cache_hits=31 stored_fetch=0 logical_fetch=0 chunks=0 plain=0 ms=8.075 exact=true
+    reference_test.go:589: family=compiler-cgo arm=explicit selected=57 construction_ms=69.184 construction_logical_delta=4948331 construction_allocated_delta=4952064 retained_closure_logical=4942199 retained_closure_pack_record_bytes=4943623 distinct_chunks=89 pre_gc=5143328 post_gc=5143328 pre_gc_alloc=5177344 post_gc_alloc=5177344 old_raw_only=4 old_raw_not_addressable=0 exact_post_maintenance=true
+=== NAME  TestNativeSelectiveZstdUnits5142
+    reference_test.go:401: family=actual-owner raw=3526973 plain=11970451 blocks=863 modeled=863 base_unit_price=1600489 budget=80024 uniform_selected=30 planned_delta=79292 proxy=16980518/6097759 hot_selected=27 planned_delta=73886 proxy=16976234/5348397 parse_ms=8189.478 uniform_plan_ms=2399.178 hot_plan_ms=1787.362 raw_sha=f1cfddeb8196deb9cc2211165c2c6316fa00e8c6fb2891ad5eb7113f14a0e405
+=== RUN   TestNativeSelectiveZstdUnits5142/actual-owner/model
+    reference_test.go:522: family=actual-owner arm=model profile=0 repeat=0 cache_hits=0 stored_fetch=64605588 logical_fetch=64594404 chunks=699 plain=59982386 unit_bytes=169840 rebuilt=229154 ms=2419.867 exact=true
+    reference_test.go:522: family=actual-owner arm=model profile=0 repeat=1 cache_hits=0 stored_fetch=69214090 logical_fetch=69201802 chunks=768 plain=64289119 unit_bytes=226587 rebuilt=358511 ms=2266.608 exact=true
+    reference_test.go:522: family=actual-owner arm=model profile=0 repeat=2 cache_hits=3 stored_fetch=54660399 logical_fetch=54649695 chunks=669 plain=50942171 unit_bytes=428288 rebuilt=561488 ms=1997.823 exact=true
+    reference_test.go:522: family=actual-owner arm=model profile=1 repeat=0 cache_hits=0 stored_fetch=65920939 logical_fetch=65909291 chunks=728 plain=61949041 unit_bytes=198411 rebuilt=255030 ms=2593.863 exact=true
+    reference_test.go:522: family=actual-owner arm=model profile=1 repeat=1 cache_hits=6 stored_fetch=58510246 logical_fetch=58499350 chunks=681 plain=54257825 unit_bytes=262571 rebuilt=338295 ms=2310.690 exact=true
+    reference_test.go:522: family=actual-owner arm=model profile=1 repeat=2 cache_hits=17 stored_fetch=34955288 logical_fetch=34947592 chunks=481 plain=32222585 unit_bytes=400917 rebuilt=514014 ms=1192.407 exact=true
+    reference_test.go:543: family=actual-owner arm=model drift_phase=0 cache_hits=0 stored_fetch=69214090 logical_fetch=69201802 chunks=768 plain=64289119 ms=1253.795 exact=true
+    reference_test.go:543: family=actual-owner arm=model drift_phase=1 cache_hits=4 stored_fetch=63850783 logical_fetch=63838703 chunks=755 plain=59803423 ms=2008.335 exact=true
+    reference_test.go:543: family=actual-owner arm=model drift_phase=2 cache_hits=13 stored_fetch=45333285 logical_fetch=45324533 chunks=547 plain=42245795 ms=1060.147 exact=true
+    reference_test.go:589: family=actual-owner arm=model selected=0 construction_ms=2381.610 construction_logical_delta=14744484 construction_allocated_delta=14745600 retained_closure_logical=14677016 retained_closure_pack_record_bytes=14692872 distinct_chunks=991 pre_gc=18283425 post_gc=14752632 pre_gc_alloc=18317312 post_gc_alloc=14782464 old_raw_only=55 old_raw_not_addressable=55 exact_post_maintenance=true
+=== RUN   TestNativeSelectiveZstdUnits5142/actual-owner/uniform5
+    reference_test.go:522: family=actual-owner arm=uniform5 profile=0 repeat=0 cache_hits=0 stored_fetch=62743656 logical_fetch=62732792 chunks=679 plain=57963511 unit_bytes=179942 rebuilt=229154 ms=2066.459 exact=true
+    reference_test.go:522: family=actual-owner arm=uniform5 profile=0 repeat=1 cache_hits=0 stored_fetch=67356394 logical_fetch=67344426 chunks=748 plain=62270244 unit_bytes=240925 rebuilt=358511 ms=2222.289 exact=true
+    reference_test.go:522: family=actual-owner arm=uniform5 profile=0 repeat=2 cache_hits=3 stored_fetch=54675693 logical_fetch=54664989 chunks=669 plain=50942171 unit_bytes=443582 rebuilt=561488 ms=2151.870 exact=true
+    reference_test.go:522: family=actual-owner arm=uniform5 profile=1 repeat=0 cache_hits=0 stored_fetch=65923633 logical_fetch=65911985 chunks=728 plain=61948744 unit_bytes=201105 rebuilt=255030 ms=1991.796 exact=true
+    reference_test.go:522: family=actual-owner arm=uniform5 profile=1 repeat=1 cache_hits=6 stored_fetch=58512940 logical_fetch=58502044 chunks=681 plain=54257528 unit_bytes=265265 rebuilt=338295 ms=2491.397 exact=true
+    reference_test.go:522: family=actual-owner arm=uniform5 profile=1 repeat=2 cache_hits=17 stored_fetch=34957982 logical_fetch=34950286 chunks=481 plain=32222585 unit_bytes=403611 rebuilt=514014 ms=1073.476 exact=true
+    reference_test.go:543: family=actual-owner arm=uniform5 drift_phase=0 cache_hits=0 stored_fetch=67356394 logical_fetch=67344426 chunks=748 plain=62270244 ms=1950.590 exact=true
+    reference_test.go:543: family=actual-owner arm=uniform5 drift_phase=1 cache_hits=4 stored_fetch=63858995 logical_fetch=63846915 chunks=755 plain=59789762 ms=1835.203 exact=true
+    reference_test.go:543: family=actual-owner arm=uniform5 drift_phase=2 cache_hits=13 stored_fetch=45345885 logical_fetch=45337133 chunks=547 plain=42245795 ms=1932.157 exact=true
+    reference_test.go:589: family=actual-owner arm=uniform5 selected=30 construction_ms=1585.462 construction_logical_delta=14819904 construction_allocated_delta=14823424 retained_closure_logical=14752436 retained_closure_pack_record_bytes=14768292 distinct_chunks=991 pre_gc=18358844 post_gc=14828051 pre_gc_alloc=18395136 post_gc_alloc=14860288 old_raw_only=55 old_raw_not_addressable=55 exact_post_maintenance=true
+=== RUN   TestNativeSelectiveZstdUnits5142/actual-owner/hot5
+    reference_test.go:522: family=actual-owner arm=hot5 profile=0 repeat=0 cache_hits=0 stored_fetch=64608343 logical_fetch=64597159 chunks=699 plain=59982386 unit_bytes=172595 rebuilt=229154 ms=1968.896 exact=true
+    reference_test.go:522: family=actual-owner arm=hot5 profile=0 repeat=1 cache_hits=0 stored_fetch=69216845 logical_fetch=69204557 chunks=768 plain=64289119 unit_bytes=229342 rebuilt=358511 ms=2134.466 exact=true
+    reference_test.go:522: family=actual-owner arm=hot5 profile=0 repeat=2 cache_hits=3 stored_fetch=54668848 logical_fetch=54658144 chunks=669 plain=50908967 unit_bytes=436737 rebuilt=561488 ms=1588.892 exact=true
+    reference_test.go:522: family=actual-owner arm=hot5 profile=1 repeat=0 cache_hits=0 stored_fetch=63775605 logical_fetch=63764357 chunks=703 plain=59803301 unit_bytes=214392 rebuilt=255030 ms=1602.733 exact=true
+    reference_test.go:522: family=actual-owner arm=hot5 profile=1 repeat=1 cache_hits=6 stored_fetch=56219374 logical_fetch=56208910 chunks=654 plain=52002315 unit_bytes=291503 rebuilt=338295 ms=1620.844 exact=true
+    reference_test.go:522: family=actual-owner arm=hot5 profile=1 repeat=2 cache_hits=17 stored_fetch=34977340 logical_fetch=34969644 chunks=481 plain=32188751 unit_bytes=422969 rebuilt=514014 ms=2050.538 exact=true
+    reference_test.go:543: family=actual-owner arm=hot5 drift_phase=0 cache_hits=0 stored_fetch=69216845 logical_fetch=69204557 chunks=768 plain=64289119 ms=2286.942 exact=true
+    reference_test.go:543: family=actual-owner arm=hot5 drift_phase=1 cache_hits=4 stored_fetch=61562714 logical_fetch=61551066 chunks=728 plain=57547913 ms=2110.530 exact=true
+    reference_test.go:543: family=actual-owner arm=hot5 drift_phase=2 cache_hits=13 stored_fetch=45333285 logical_fetch=45324533 chunks=547 plain=42245795 ms=1306.630 exact=true
+    reference_test.go:589: family=actual-owner arm=hot5 selected=27 construction_ms=2171.604 construction_logical_delta=14814657 construction_allocated_delta=14815232 retained_closure_logical=14747189 retained_closure_pack_record_bytes=14763045 distinct_chunks=991 pre_gc=18353598 post_gc=14822805 pre_gc_alloc=18386944 post_gc_alloc=14852096 old_raw_only=55 old_raw_not_addressable=55 exact_post_maintenance=true
+=== RUN   TestNativeSelectiveZstdUnits5142/actual-owner/explicit
+    reference_test.go:439: family=actual-owner arm=explicit selected=863 status=native_budget_refused packed_units=3905398 metadata_bytes=50588 reason=representation: unsupported version or kind
+--- PASS: TestNativeSelectiveZstdUnits5142 (131.28s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/compiler-cgo/model (6.52s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/compiler-cgo/uniform5 (7.97s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/compiler-cgo/hot5 (6.59s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/compiler-cgo/explicit (1.94s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/actual-owner/model (31.70s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/actual-owner/uniform5 (30.45s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/actual-owner/hot5 (29.56s)
+    --- PASS: TestNativeSelectiveZstdUnits5142/actual-owner/explicit (1.78s)
+PASS
+ok  	command-line-arguments	131.348s
