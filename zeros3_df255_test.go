@@ -109,8 +109,9 @@ func TestDF255Cells(t *testing.T) {
 	df249Set(t, &annPageBytes, 512)
 	s := newTestStore(t)
 	for i, c := range []df255Case{{"l2sq", "float32"}, {"cosine", "float32"}, {"ip", "float32"}, {"l2sq", "float64"}, {"cosine", "float64"}} {
-		for _, bits := range []int{8, 16} {
-			dim := []int{1, 3, 17, 40}[(i+bits/8)%4]
+		for at, bits := range []int{8, 16, 8} {
+			kind := []string{"graph", "graph", "cells"}[at]
+			dim := []int{1, 3, 17, 40}[(i+at)%4]
 			typ := TypedType{Kind: TypedVector, Elem: map[string]TypedKind{"float32": TypedFloat32, "float64": TypedFloat64}[c.typ], Dim: uint32(dim)}
 			id := must2(s.TypedCreate(df244Schema(t, fmt.Sprintf(`{"fields":[{"name":"id","type":"int64"},{"name":"v","type":"vector(%s,%d)","nullable":true}],"key":["id"]}`, c.typ, dim)), "")).ID
 			scale := []float64{1, 1e-6, 1e6}[i%3]
@@ -156,56 +157,104 @@ func TestDF255Cells(t *testing.T) {
 				ops = append(ops, json.RawMessage(fmt.Sprintf(`{"op":"put","row":{"id":%d,"v":%s}}`, k, must2(json.Marshal(v)))))
 			}
 			must2(s.TypedCommit(id, &TypedBatch{Raw: ops}))
-			ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "v", Metric: c.metric, Bits: bits, Without: true}))
-			src := must2(s.TypedOpen(id, 0))
-			x := must2(s.AnnFor(ix.ID, src.rd.root))
-			g := x.g
-			for round := range 25 {
-				q := vec()
-				if round == 7 && c.metric != "cosine" {
-					clear(q)
-				}
-				ask := must2(VectorValue(typ, q)).B
-				f := annQuestion(typ, ask)
-				code := g.p.code(f)
-				var all []VectorCandidate
-				for v := range uint32(g.st.Vertices) {
-					key := must2(g.key(v, &annIO{}))
-					p := must2(g.point(v, &annIO{}))
-					d, ok := VectorDistance(typ, c.metric, ask, vals[key])
-					if !ok {
-						t.Fatalf("%v: row %q has no distance", c, key)
+			ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "v", Metric: c.metric, Bits: bits, Kind: kind, Without: true}))
+			check := func(asks [][]float64) {
+				t.Helper()
+				src := must2(s.TypedOpen(id, 0))
+				x := must2(s.AnnFor(ix.ID, src.rd.root))
+				g := x.g
+				for round := range max(25, len(asks)) {
+					q := vec()
+					if round < len(asks) {
+						q = asks[round]
+					} else if round == 7 && c.metric != "cosine" {
+						clear(q)
 					}
-					est := g.cell(&code, p)
-					if lo, hi := g.least(&code, p, est, true), g.greatest(&code, p, est); !(lo <= d && d <= hi) {
-						t.Fatalf("%v bits %d dim %d: a distance of %v is not between %v and %v", c, bits, dim, d, lo, hi)
+					ask := must2(VectorValue(typ, q)).B
+					f := annQuestion(typ, ask)
+					code := g.p.code(f)
+					var all []VectorCandidate
+					for key, v := range vals {
+						d, ok := VectorDistance(typ, c.metric, ask, v)
+						if !ok {
+							t.Fatalf("%v: row %q has no distance", c, key)
+						}
+						all = append(all, VectorCandidate{key, d})
 					}
-					all = append(all, VectorCandidate{key, d})
-				}
-				slices.SortFunc(all, VectorCandidate.cmp)
-				k := 1 + r.IntN(20)
-				var only []string
-				if r.IntN(2) == 0 {
-					only = []string{}
-					all = slices.DeleteFunc(all, func(h VectorCandidate) bool { return r.IntN(3) > 0 })
-					for _, h := range all {
-						only = append(only, h.Tuple)
+					bounds := func(key string, p *annPoint) {
+						d, _ := VectorDistance(typ, c.metric, ask, vals[key])
+						est := g.cell(&code, p)
+						if lo, hi := g.least(&code, p, est, true), g.greatest(&code, p, est); !(lo <= d && d <= hi) {
+							t.Fatalf("%v bits %d dim %d: a distance of %v is not between %v and %v", c, bits, dim, d, lo, hi)
+						}
 					}
-					slices.Sort(only)
-				}
-				keys, each, n, err := x.nearCells(t.Context(), [][]float32{f}, k, only)
-				mustOK(t, err)
-				if !slices.IsSorted(keys) || each[0] != len(keys) || int(n) != len(all) {
-					t.Fatalf("%d keys, %v, compared %d of %d", len(keys), each, n, len(all))
-				}
-				for _, h := range all[:min(k, len(all))] {
-					if _, ok := slices.BinarySearch(keys, h.Tuple); !ok {
-						t.Fatalf("%v bits %d: one of the %d nearest was left out, of %d kept", c, bits, k, len(keys))
+					if g.cells == nil {
+						for v := range uint32(g.st.Vertices) {
+							if !g.isDead(v) {
+								bounds(must2(g.key(v, &annIO{})), must2(g.point(v, &annIO{})))
+							}
+						}
+					} else {
+						for cell := range uint32(len(g.cells.refs)) {
+							page := must2(g.cellPages(t.Context(), []uint32{cell}, &annIO{}))[0]
+							for j, key := range page.keys {
+								if g.cells.gone[key] == nil {
+									bounds(key, &page.pts[j])
+								}
+							}
+						}
+					}
+					slices.SortFunc(all, VectorCandidate.cmp)
+					k := 1 + r.IntN(20)
+					var only []string
+					if r.IntN(2) == 0 {
+						only = []string{}
+						all = slices.DeleteFunc(all, func(h VectorCandidate) bool { return r.IntN(3) > 0 })
+						for _, h := range all {
+							only = append(only, h.Tuple)
+						}
+						slices.Sort(only)
+					}
+					keys, each, n, err := x.nearCells(t.Context(), [][]float32{f}, k, only)
+					mustOK(t, err)
+					if !slices.IsSorted(keys) || kind == "graph" && (each[0] != len(keys) || int(n) != len(all)) {
+						t.Fatalf("%d keys, %v, compared %d of %d", len(keys), each, n, len(all))
+					}
+					for _, h := range all[:min(k, len(all))] {
+						if _, ok := slices.BinarySearch(keys, h.Tuple); !ok {
+							t.Fatalf("%v bits %d: one of the %d nearest was left out, of %d kept", c, bits, k, len(keys))
+						}
 					}
 				}
+				x.Close()
+				src.Close()
 			}
-			x.Close()
-			src.Close()
+			check(nil)
+			// Rows go elsewhere, or go: the index still has the codes of where they were, and questions are asked right there.
+			ops = ops[:0]
+			var left [][]float64
+			for k := 1; k < 400; k += 5 {
+				key := string(TypedAppendOrder(nil, TypedType{Kind: TypedInt64}, new(TypedInt(int64(k)))))
+				old := vals[key]
+				if old == nil {
+					continue
+				}
+				v := make([]float64, dim)
+				for j := range v {
+					v[j] = typ.vecElem(old, j)
+				}
+				if left = append(left, v); k%2 == 0 {
+					delete(vals, key)
+					ops = append(ops, json.RawMessage(fmt.Sprintf(`{"op":"delete","key":[%d]}`, k)))
+					continue
+				}
+				v = vec()
+				vals[key] = must2(VectorValue(typ, v)).B
+				ops = append(ops, json.RawMessage(fmt.Sprintf(`{"op":"put","row":{"id":%d,"v":%s}}`, k, must2(json.Marshal(v)))))
+			}
+			must2(s.TypedCommit(id, &TypedBatch{Raw: ops}))
+			must2(s.VectorIndexRefresh(t.Context(), ix.ID, 0, false))
+			check(left)
 		}
 	}
 }
