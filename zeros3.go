@@ -345746,9 +345746,9 @@ func (v *vecFlags) store(call vecCall, arg []string, gen uint64) (out json.RawMe
 // Changes. The difference of two source generations gives the rows whose codes changed (a row whose vector is as it was costs nothing).
 // A row that went is dead: walks pass through it and never give it. A new row is at first in the tail: it has a code and no links, and
 // every question reads the tail's codes one by one. So a small refresh writes a few pages and is exact for what it adds. When the tail is longer
-// than annTail says it goes into the graph, in one batch, for links that are changed together are written once. When a quarter of
-// the vertices is dead, or more are new than were built, or half of the rows changed, the index is built again. In a transaction, which
-// others wait for, neither is done: the tail grows, and the next refresh does it, though the index answers already. When the generation that the index was
+// than annTail says it goes into the graph, in one batch, for links that are changed together are written once. What becomes of the dead, and how a large index is built, section
+// 16zz16 says. When there are twice as many live rows as were built, or half of the rows changed, the index is built again. In a transaction, which
+// others wait for, none of it is done: the tail grows, and the next refresh does it, though the index answers already. When the generation that the index was
 // made from is gone, all rows are read and compared with the codes instead.
 //
 // Reads. AnnFor opens the newest generation of an index that answers for a source generation. Pages are read when a walk needs them,
@@ -348437,8 +348437,9 @@ func (r *AnnReader) Candidates(q *AnnQuery, n int) ([]annCand, *AnnAnswer, error
 	var err error
 	scan := q.Scan || g.st.Linked == 0
 	if !scan {
-		if err = all(g.st.Linked); err == nil {
-			err = g.walk(w, &p, g.entries, effort, q.Match, false, g.asked, g.st.Vertices/2)
+		// The walk before the tail: rows of the tail that are near would otherwise fill the beam, and no entry farther than they would be followed.
+		if err = g.walk(w, &p, g.entries, effort, q.Match, false, g.asked, g.st.Vertices/2); err == nil {
+			err = all(g.st.Linked)
 		}
 		a.Followed = len(w.met)
 		if scan = w.short || w.rows < min(n, q.K); scan {
@@ -352345,8 +352346,9 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 // that were cut are not gone back to: the newest complete one is where the next refresh starts from, and failing that the newest with a stage.
 //
 // Repair (after FreshDiskANN's consolidation). A vertex that is dead stays in the graph as a way; when one of annRepairShare is, or the tail goes in anyway, the
-// neighbours that a live vertex lost are replaced by the neighbours those had, chosen by the rule of the spread; the oldest live twin takes the place of a dead one; entries
-// go to the nearest live neighbour; then the dead have no links and none leads to them (kind 0), and a walk does not meet them.
+// neighbours that a live vertex lost are replaced by the neighbours those had, chosen by the rule of the spread, and linked back; the oldest live twin takes the place of a
+// dead one; entries go to the nearest live neighbour, and are made fewer when they have become many; then the dead have no links and none leads to them (kind 0), and a
+// walk does not meet them.
 //
 // Packing. Repaired dead still take room in the pages. When a quarter of the vertices is dead the live ones are numbered anew, in their order, each that came after the
 // last build or packing behind the placed vertex nearest to it among its links; pages are written again, and no distance is computed but those. So numbers
@@ -352368,8 +352370,9 @@ var (
 	annRunBytes    = 1 << 20
 	annSampleRows  = 16 << 10 // at least, and annSampleEach for each entry
 	annSampleEach  = 8
-	annBorder      = 1.2
-	annRepairShare = 16 // of the vertices in the graph: a repair by itself when 1 of so many is dead and has links
+	annBorder      = 1.1 // 1.2 puts a fifth more rows into two parts, and finds no more (DF254 raw/parts.txt)
+	annRepairShare = 16  // of the vertices in the graph: a repair by itself when 1 of so many is dead and has links
+	annRepairWith  = 4   // so many times less when pages of links are written anyway
 )
 
 var errAnnPaused = errors.New("vector index: stopped after the given steps; another refresh goes on")
@@ -353613,7 +353616,7 @@ func (g *annGraph) wants(up annUpkeep, n, times int, staged bool) (build, link, 
 	if lost := g.deadBefore(st.Linked) - up.Free; lost > 0 {
 		share := annRepairShare
 		if link {
-			share *= 4 // pages of links are written anyway
+			share *= annRepairWith
 		}
 		repair = pack || lost*share > st.Linked
 	}
@@ -353645,7 +353648,7 @@ func (g *annGraph) repair() error {
 	near := func(self uint32, l []uint32) []uint32 {
 		var out []uint32
 		seen := map[uint32]bool{self: true}
-		for all := false; len(l) > 0 && (!all || len(out) == 0); all = true {
+		for deep := 0; len(l) > 0 && (deep < 2 || len(out) == 0); deep++ {
 			var next []uint32
 			for _, x := range l {
 				if h, ok := heir[x]; ok {
@@ -353660,9 +353663,6 @@ func (g *annGraph) repair() error {
 					_, y, _ := at(x)
 					next = append(next, y...)
 				}
-			}
-			if all && len(out) > 0 {
-				break
 			}
 			l = next
 		}
@@ -353706,6 +353706,9 @@ func (g *annGraph) repair() error {
 	if len(g.entries) == 0 {
 		return errAnnDense
 	}
+	if err := g.fewer(int(math.Sqrt(float64(g.st.Vertices - g.st.Dead)))); err != nil {
+		return err
+	}
 	fresh := make([][]uint32, n)
 	err = annPar(n, func(i int) error {
 		v := uint32(i)
@@ -353730,6 +353733,44 @@ func (g *annGraph) repair() error {
 	})
 	if err != nil {
 		return err
+	}
+	// Links both ways, as an insertion makes them.
+	back := map[uint32][]uint32{}
+	for i, l := range fresh {
+		_, had, _ := at(uint32(i))
+		for _, x := range l {
+			if _, ok := slices.BinarySearch(had, x); !ok {
+				back[x] = append(back[x], uint32(i))
+			}
+		}
+	}
+	to := slices.Sorted(maps.Keys(back))
+	more := make([][]uint32, len(to))
+	err = annPar(len(to), func(i int) error {
+		v := to[i]
+		l := fresh[v]
+		if l == nil {
+			_, l, _ = at(v)
+		}
+		l = slices.Concat(l, back[v])
+		slices.Sort(l)
+		if l = slices.Compact(l); len(l) > g.p.def.Degree*5/4 {
+			c, err := cands(v, l)
+			if err != nil {
+				return err
+			}
+			if l, err = g.choose(v, c); err != nil {
+				return err
+			}
+		}
+		more[i] = l
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for i, v := range to {
+		fresh[v] = more[i]
 	}
 	for v := uint32(0); int(v) < n; v++ {
 		k, _, t := at(v)
@@ -353771,6 +353812,43 @@ func (g *annGraph) repair() error {
 		}
 	}
 	return g.join()
+}
+
+// fewer leaves k entries when there are over a quarter more, for every walk begins with all of them: half by a hash and half each the one farthest from those before, as
+// annPick does.
+func (g *annGraph) fewer(k int) error {
+	n := len(g.entries)
+	if k = max(k, 1); n <= k+k/4 {
+		return nil
+	}
+	pts := make([]*annPoint, n)
+	for i, e := range g.entries {
+		p, err := g.point(e, &annIO{})
+		if err != nil {
+			return err
+		}
+		pts[i] = p
+	}
+	best := make([]float64, n)
+	for i := range best {
+		best[i] = math.Inf(1)
+	}
+	keep, ids := make([]uint32, 0, k), slices.Clone(g.entries)
+	annShuffle(ids)
+	for len(keep) < k {
+		at := slices.Index(best, slices.Max(best))
+		if len(keep) < k/2 {
+			at, _ = slices.BinarySearch(g.entries, ids[len(keep)])
+		}
+		keep = append(keep, g.entries[at])
+		for i := range best {
+			best[i] = min(best[i], g.between(pts[at], pts[i]))
+		}
+		best[at] = math.Inf(-1)
+	}
+	slices.Sort(keep)
+	g.entries = keep
+	return nil
 }
 
 // packed is the graph without its dead, which were repaired; all vertices are in it.

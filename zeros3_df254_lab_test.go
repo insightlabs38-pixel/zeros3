@@ -5,10 +5,12 @@ package main
 // DF254 lab, in process (go test -tags df254lab -run TestDF254Lab...; DF254_DATA: a prefix of files as DF249's code/data.py writes them, DF254_METRIC, DF254_N).
 
 import (
-	"cmp"
 	"encoding/binary"
+	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
+	"math/rand/v2"
 	"os"
 	"runtime"
 	"slices"
@@ -81,249 +83,225 @@ func df254Truth(metric string, vs, qs [][]float32, k int) []float64 {
 	return out
 }
 
-// df254Ask walks a graph in memory and measures what it kept by the vectors.
-func df254Ask(t testing.TB, g *annGraph, vs, qs [][]float32, truth []float64, effort int) (recall float64, compared int) {
-	hits, cs := make([]int, len(qs)), make([]int, len(qs))
-	mustOKTB(t, annPar(len(qs), func(i int) error {
-		q := g.p.code(qs[i])
-		if g.st.Bits == 8 {
-			q = q.narrow()
-		}
-		w := g.walker()
-		defer g.pool.Put(w)
-		if err := g.walk(w, &q, g.entries, effort, nil, false, g.asked, math.MaxInt); err != nil {
-			return err
-		}
-		var l []float64
-		for _, c := range w.beam {
-			_, _, tw, _ := g.linksOf(c.v, &annIO{})
-			for _, v := range append([]uint32{c.v}, tw...) {
-				k, _ := g.key(v, &annIO{})
-				n, _ := strconv.Atoi(k)
-				l = append(l, annDistance(g.p.def.Metric, qs[i], vs[n]))
-			}
-		}
-		slices.Sort(l)
-		for _, d := range l[:min(10, len(l))] {
-			hits[i] += b2i(d <= truth[i])
-		}
-		cs[i] = w.compared
-		return nil
-	}))
-	h, c := 0, 0
-	for i := range hits {
-		h, c = h+hits[i], c+cs[i]
-	}
-	return float64(h) / float64(10*len(qs)), c / len(qs)
+// df254Lab is a collection of vectors with an index.
+type df254Lab struct {
+	t       testing.TB
+	s       *Store
+	id, ann string
+	metric  string
+	schema  *TypedSchema
 }
 
-// TestDF254LabParts: one graph, and graphs of parts that share their borders, merged (DiskANN's way): what each finds for what work, and what it takes.
-func TestDF254LabParts(t *testing.T) {
+func (x *df254Lab) create(dim int) {
+	sc := fmt.Sprintf(`{"fields":[{"name":"id","type":"int64"},{"name":"v","type":"vector(float32,%d)"}],"key":["id"]}`, dim)
+	x.schema = df244Schema(x.t, sc)
+	x.id = must2(x.s.TypedCreate(x.schema, "")).ID
+}
+
+func (x *df254Lab) put(rows map[int64][]float32, del []int64) {
+	b := &TypedBatch{}
+	flush := func() {
+		if len(b.Ops) > 0 {
+			must2(x.s.TypedCommit(x.id, b))
+		}
+		b = &TypedBatch{}
+	}
+	f, _ := x.schema.Field("v")
+	for _, k := range slices.Sorted(maps.Keys(rows)) {
+		v := make([]byte, 0, 4*len(rows[k]))
+		for _, y := range rows[k] {
+			v = binary.LittleEndian.AppendUint32(v, math.Float32bits(y))
+		}
+		if b.Ops = append(b.Ops, TypedOp{Op: "put", Key: []TypedValue{TypedInt(k)}, Set: []TypedCell{{f.ID, TypedValue{State: TypedPresent, B: v}}}}); len(b.Ops)*len(v) > 32<<20 || len(b.Ops) == 60000 {
+			flush()
+		}
+	}
+	for _, k := range del {
+		b.Ops = append(b.Ops, TypedOp{Op: "delete", Key: []TypedValue{TypedInt(k)}})
+	}
+	flush()
+}
+
+func (x *df254Lab) ask(qs [][]float32, truth []float64, effort int) (recall float64, compared int, p50, p95 float64) {
+	src := must2(x.s.RecordsOpen(x.id, 0))
+	defer src.Close()
+	hit := 0
+	var lat []float64
+	for pass := range 2 { // the first brings pages into memory
+		hit, compared, lat = 0, 0, nil
+		for i, q := range qs {
+			at := time.Now()
+			a, _, err := x.s.AnnNearest(x.t.Context(), x.ann, src, AnnQuery{Vector: q, K: 10, Effort: effort}, false)
+			mustOKTB(x.t, err)
+			lat = append(lat, float64(time.Since(at).Microseconds())/1e3)
+			compared += a.Compared
+			for _, h := range a.Hits {
+				hit += b2i(h.Distance <= truth[i])
+			}
+		}
+		_ = pass
+	}
+	slices.Sort(lat)
+	return float64(hit) / float64(10*len(qs)), compared / len(qs), lat[len(lat)/2], lat[len(lat)*95/100]
+}
+
+// TestDF254LabChurn: an index kept up over many generations. DF254_TRACE: uniform (rows go by chance, others come), shift (rows nearest to one place come last, those far
+// from it go first), return (what went comes again under its key), DF254_GENS generations of DF254_CHANGE rows that go and as many that come. It runs on the pin too.
+func TestDF254LabChurn(t *testing.T) {
 	data := os.Getenv("DF254_DATA")
 	if data == "" {
 		t.Skip("DF254_DATA")
 	}
-	metric := os.Getenv("DF254_METRIC")
-	n, _ := strconv.Atoi(os.Getenv("DF254_N"))
-	base, qs := df254Load(t, data+".base", n), df254Load(t, data+".query", 500)
-	n = len(base)
-	name := data[strings.LastIndex(data, "/")+1:]
-	p := &annPlan{def: VectorIndexDef{Dim: len(base[0]), Metric: metric, Degree: 32, Effort: 100, Spread: 120}}
-	truth := df254Truth(metric, base, qs, 10)
-	rows := make([]annNew, n)
-	annPar(n, func(i int) error { rows[i] = annNew{strconv.Itoa(i), p.code(base[i])}; return nil })
-	g := &annGraph{p: p, private: true}
+	num := func(k string) int { n, _ := strconv.Atoi(os.Getenv(k)); return n }
+	df254Knobs()
+	n, gens, change, trace := num("DF254_N"), num("DF254_GENS"), num("DF254_CHANGE"), os.Getenv("DF254_TRACE")
+	metric, name := os.Getenv("DF254_METRIC"), data[strings.LastIndex(data, "/")+1:]+"/"+trace
+	base, qs := df254Load(t, data+".base", n+gens*change), df254Load(t, data+".query", 300)
+	r := rand.New(rand.NewPCG(254, 1))
+	order := r.Perm(len(base))
+	if trace == "shift" {
+		d := make([]float64, len(base))
+		for i := range base {
+			d[i] = annDistance(metric, base[order[0]], base[i])
+		}
+		slices.SortStableFunc(order, func(a, b int) int {
+			if d[a] > d[b] {
+				return -1
+			}
+			return b2i(d[a] < d[b])
+		})
+		r.Shuffle(n, func(i, j int) { order[i], order[j] = order[j], order[i] })
+		r.Shuffle(len(order)-n, func(i, j int) { order[n+i], order[n+j] = order[n+j], order[n+i] })
+	}
+	dir := t.TempDir()
+	s := must2(openStoreWith(dir, true, true, true))
+	x := &df254Lab{t: t, s: s, metric: metric}
+	x.create(len(qs[0]))
+	rows := map[int64][]float32{}
+	var live, gone []int64
+	for _, i := range order[:n] {
+		rows[int64(i)] = base[i]
+		live = append(live, int64(i))
+	}
+	x.put(rows, nil)
+	def := VectorIndexDef{Source: x.id, Field: IndexField{Path: "v"}, Dim: len(qs[0]), Metric: metric}
 	at := time.Now()
-	entries := must2(g.annPlace(rows))
-	placed := time.Since(at)
-	if g.st.Bits == 8 {
-		annPar(n, func(i int) error { rows[i].pt = rows[i].pt.narrow(); return nil })
-	}
-	say := func(f string, a ...any) { fmt.Printf("%s %d x %d: %s\n", name, n, len(base[0]), fmt.Sprintf(f, a...)) }
-	show := func(what string, g *annGraph, took time.Duration) {
-		s, l := "", 0
-		for _, e := range []int{20, 40, 80, 160} {
-			r, c := df254Ask(t, g, base, qs, truth, e)
-			s += fmt.Sprintf(" | %d: %.4f %d", e, r, c)
+	res := must2(s.AnnCreate(def, AnnRefreshOptions{}))
+	x.ann = res.ID
+	fmt.Printf("%s %d x %d: built in %.1f s, %.1f MB\n", name, n, len(qs[0]), time.Since(at).Seconds(), float64(res.Bytes+res.NodeBytes)/1e6)
+	var took, wait []float64
+	var written, changed int64
+	total := 0.0
+	what := map[string]int{}
+	next := n
+	show := func(g int) {
+		vs := make([][]float32, 0, len(rows))
+		for _, v := range rows {
+			vs = append(vs, v)
 		}
-		for i := range g.links {
-			for _, x := range g.links[i].Load().links {
-				l += len(x)
+		truth := df254Truth(metric, vs, qs, 10)
+		out := ""
+		for _, e := range []int{40, 80} {
+			rc, c, p50, p95 := x.ask(qs, truth, e)
+			out += fmt.Sprintf(" | %d: %.4f %d %.2f/%.2f ms", e, rc, c, p50, p95)
+		}
+		rd := must2(s.AnnOpen(x.ann, 0))
+		root := must2(s.RecordsRootAt(x.ann, 0))
+		st := rd.State()
+		rd.Close()
+		fmt.Printf("%s gen %d: vertices %d dead %d tail %d entries %d, index %.1f MB, refreshes %.1f s %.0f MB %v%s\n", name, g, st.Vertices, st.Dead, st.Vertices-st.Linked, st.Entries, float64(root.KeyBytes+root.ValueBytes)/1e6, total, float64(written)/1e6, what, out)
+	}
+	show(0)
+	for g := 1; g <= gens; g++ {
+		some, del := map[int64][]float32{}, []int64(nil)
+		for range change {
+			i := r.IntN(len(live))
+			if trace == "shift" { // the oldest first
+				i = 0
 			}
-		}
-		say("%s %.1f s, links %.1f, entries %d%s", what, took.Seconds(), float64(l)/float64(n), len(g.entries), s)
-	}
-	plain := func() {
-		mustOK(t, g.add8(slices.Clone(rows)))
-		at = time.Now()
-		mustOK(t, g.link(entries))
-	}
-	if os.Getenv("DF254_PLAIN") != "" {
-		plain()
-		say("placed in %.1f s, bits %d", placed.Seconds(), g.st.Bits)
-		show("one graph", g, time.Since(at))
-	}
-	// Of each row the nearest entries.
-	type near struct {
-		d float64
-		e int32
-	}
-	nears := make([][]near, n)
-	at = time.Now()
-	annPar(n, func(i int) error {
-		l := make([]near, len(entries))
-		for j, e := range entries {
-			l[j] = near{g.between(&rows[i].pt, &rows[e].pt), int32(j)}
-		}
-		slices.SortFunc(l, func(a, b near) int { return cmp.Or(cmp.Compare(a.d, b.d), cmp.Compare(a.e, b.e)) })
-		nears[i] = slices.Clone(l[:min(64, len(l))])
-		return nil
-	})
-	weight := make([]int, len(entries))
-	for i := range nears {
-		weight[nears[i][0].e]++
-	}
-	var parts int
-	part := make([]int, len(entries))
-	var split func(l []int, most int)
-	split = func(l []int, most int) {
-		sum := 0
-		for _, e := range l {
-			sum += weight[e]
-		}
-		if sum <= most || len(l) == 1 {
-			for _, e := range l {
-				part[e] = parts
+			k := live[i]
+			if trace == "shift" {
+				live = live[1:]
+			} else {
+				live[i] = live[len(live)-1]
+				live = live[:len(live)-1]
 			}
-			parts++
-			return
+			del = append(del, k)
+			delete(rows, k)
 		}
-		far := func(from int) int {
-			b, by := 0, -1.0
-			for _, e := range l {
-				if d := g.between(&rows[entries[from]].pt, &rows[entries[e]].pt); d > by {
-					b, by = e, d
+		for range change {
+			k := int64(0)
+			if trace == "return" && len(gone) > 4*change {
+				i := r.IntN(len(gone))
+				k = gone[i]
+				gone[i] = gone[len(gone)-1]
+				gone = gone[:len(gone)-1]
+			} else {
+				k = int64(order[next])
+				next++
+			}
+			some[k] = base[k]
+			rows[k] = base[k]
+			live = append(live, k)
+		}
+		gone = append(gone, del...)
+		x.put(some, del)
+		stop, done, was := make(chan bool), make(chan bool), must2(s.RecordsRootAt(x.ann, 0)).Gen
+		go func() { // a reader of the generation before
+			defer close(done)
+			for i := 0; ; i++ {
+				select {
+				case <-stop:
+					return
+				default:
 				}
-			}
-			return b
-		}
-		a := far(l[0])
-		b := far(a)
-		side := map[int]float64{}
-		for _, e := range l {
-			side[e] = g.between(&rows[entries[a]].pt, &rows[entries[e]].pt) - g.between(&rows[entries[b]].pt, &rows[entries[e]].pt)
-		}
-		l = slices.Clone(l)
-		slices.SortFunc(l, func(x, y int) int { return cmp.Or(cmp.Compare(side[x], side[y]), cmp.Compare(x, y)) })
-		// halves, in whole parts of most
-		k, have := 0, 0
-		for k < len(l)-1 && (have < sum/2 || k == 0) {
-			have += weight[l[k]]
-			k++
-		}
-		split(l[:k], most)
-		split(l[k:], most)
-	}
-	all := make([]int, len(entries))
-	for i := range all {
-		all[i] = i
-	}
-	isEntry := map[uint32]bool{}
-	for _, e := range entries {
-		isEntry[e] = true
-	}
-	for _, c := range []struct {
-		of   int
-		eps  float64 // of squared distances; 0: always
-		more int
-	}{{4, 0, 1}, {4, 1.05, 1}, {4, 1.1, 1}, {4, 1.2, 1}, {4, 1.2, 2}, {16, 0, 1}, {16, 1.05, 1}, {16, 1.1, 1}, {16, 1.2, 1}, {16, 1.2, 2}} {
-		if x := os.Getenv("DF254_OF"); x != "" && !strings.Contains(x, fmt.Sprint("/", c.of, "-", c.eps, "-", c.more, "/")) {
-			continue
-		}
-		parts = 0
-		split(all, n/c.of+n/c.of/5)
-		member := make([][]uint32, parts)
-		total := 0
-		for i, l := range nears {
-			in := []int{part[l[0].e]}
-			for _, x := range l[1:] {
-				if len(in) > c.more || c.eps > 0 && x.d > l[0].d*c.eps {
-					break
+				rd := must2(s.AnnOpen(x.ann, was))
+				at := time.Now()
+				_, _, err := rd.Candidates(&AnnQuery{Vector: qs[i%len(qs)], K: 10, Effort: 80}, 80)
+				wait = append(wait, float64(time.Since(at).Microseconds())/1e3)
+				rd.Close()
+				if err != nil {
+					t.Error(err)
 				}
-				if !slices.Contains(in, part[x.e]) {
-					in = append(in, part[x.e])
-				}
+				time.Sleep(2 * time.Millisecond)
 			}
-			for _, q := range in {
-				member[q] = append(member[q], uint32(i))
-				total++
-			}
-		}
+		}()
 		at := time.Now()
-		got := make([][]uint32, n)
-		big := 0
-		for _, m := range member {
-			big = max(big, len(m))
-			sub := &annGraph{p: p, private: true, st: AnnState{Bits: g.st.Bits, Longest: g.st.Longest}}
-			own := make([]annNew, len(m))
-			var ent []uint32
-			for j, v := range m {
-				if own[j] = rows[v]; isEntry[v] {
-					ent = append(ent, uint32(j))
-				}
-			}
-			sub.st.PageV, sub.st.PageL = 64, annPageLinks
-			mustOK(t, sub.add8(own))
-			mustOK(t, sub.link(ent))
-			for j, v := range m {
-				k, l, _, _ := sub.linksOf(uint32(j), &annIO{})
-				if k == annTwin {
-					continue
-				}
-				for _, x := range l {
-					got[v] = append(got[v], m[x])
-				}
+		res := must2(s.AnnRefresh(x.ann, AnnRefreshOptions{}))
+		d := time.Since(at).Seconds()
+		close(stop)
+		<-done
+		took, total = append(took, d), total+d
+		written, changed = written+res.Bytes+res.NodeBytes, changed+int64(2*change)
+		b, _ := json.Marshal(res)
+		kind := res.How
+		for _, w := range []string{"repaired", "packed"} {
+			if strings.Contains(string(b), `"`+w+`":`) {
+				kind += "+" + w
 			}
 		}
-		built := time.Since(at)
-		h := &annGraph{p: p, private: true, st: AnnState{Bits: g.st.Bits, Longest: g.st.Longest, PageV: 64, PageL: annPageLinks}}
-		mustOK(t, h.add8(slices.Clone(rows)))
-		h.links = make([]atomic.Pointer[annLinks], annPages(n, annPageLinks))
-		h.st.Linked = n
-		for i := range h.links {
-			c := min(annPageLinks, n-i*annPageLinks)
-			h.links[i].Store(&annLinks{own: true, kind: slices.Repeat([]byte{annLinked}, c), links: make([][]uint32, c), twins: map[int][]uint32{}})
+		if res.Linked > 0 && res.How == "refreshed" {
+			kind += "+linked"
 		}
-		cut := atomic.Int64{}
-		mustOK(t, annPar(n, func(v int) error {
-			l := got[v]
-			slices.Sort(l)
-			l = slices.Compact(l)
-			if len(l) > 40 {
-				cut.Add(1)
-				c := make([]annCand, len(l))
-				for j, x := range l {
-					c[j] = annCand{v: x, d: g.between(&rows[v].pt, &rows[x].pt)}
-				}
-				l, _ = h.choose(uint32(v), c)
-			}
-			h.links[v/annPageLinks].Load().links[v%annPageLinks] = l
-			return nil
-		}))
-		for _, e := range entries {
-			h.entries = append(h.entries, e)
+		what[kind]++
+		if res.How != "refreshed" || strings.Contains(kind, "packed") {
+			fmt.Printf("%s gen %d: %s in %.2f s, %.1f MB\n", name, g, kind, d, float64(res.Bytes+res.NodeBytes)/1e6)
 		}
-		_, lost, _ := h.reach()
-		mustOK(t, h.join())
-		show(fmt.Sprintf("%d parts, within %.1f, %d more: members %.2f, largest %d, built %.1f s, pruned %d, lost %d:", parts, c.eps, c.more, float64(total)/float64(n), big, built.Seconds(), cut.Load(), len(lost)), h, time.Since(at))
+		if g%max(1, gens/max(6, num("DF254_SHOW"))) == 0 {
+			show(g)
+		}
 	}
-}
-
-// add8 is add for rows that are narrow already.
-func (g *annGraph) add8(rows []annNew) error {
-	bits := g.st.Bits
-	g.st.Bits = 16
-	err := g.add(rows)
-	g.st.Bits = bits
-	return err
+	slices.Sort(took)
+	slices.Sort(wait)
+	fmt.Printf("%s: %d rows changed; refreshes p50 %.3f s, p90 %.3f, max %.2f, together %.1f s, %.0f MB; a walk beside them p50 %.2f ms, p99 %.2f, max %.1f (%d)\n", name, changed, took[len(took)/2], took[len(took)*9/10], took[len(took)-1], total, float64(written)/1e6,
+		wait[len(wait)/2], wait[len(wait)*99/100], wait[len(wait)-1], len(wait))
+	if c := must2(s.AnnVerify(x.ann, 0)); len(c.Problems) > 0 {
+		t.Fatal(c.Problems)
+	}
+	at = time.Now()
+	fresh := must2(s.AnnCreate(def, AnnRefreshOptions{}))
+	fmt.Printf("%s: built anew in %.1f s, %.1f MB\n", name, time.Since(at).Seconds(), float64(fresh.Bytes+fresh.NodeBytes)/1e6)
+	x.ann = fresh.ID
+	show(gens)
+	mustOK(t, s.Close())
 }

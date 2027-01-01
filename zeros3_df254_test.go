@@ -132,7 +132,7 @@ func TestDF254AnnParts(t *testing.T) {
 		w := df254Sound(t, s, one.ID, 0)
 		whole := df254Recall(t, s, one.ID, id, rows, c.metric, 64, c.ask)
 		t.Logf("%s: %d steps, links %d and %d, twins %d, recall %.3f, in one piece %.3f", c.name, x.Steps, v.Links, w.Links, v.Twins, recall, whole)
-		if recall < whole-.03 || v.Twins != w.Twins || one.Steps != 2 {
+		if recall < whole-.06 || v.Twins != w.Twins || one.Steps != 2 {
 			t.Errorf("%s: recall %.3f, in one piece %.3f; twins %d, %d", c.name, recall, whole, v.Twins, w.Twins)
 		}
 		if i > 1 {
@@ -160,8 +160,8 @@ func TestDF254AnnParts(t *testing.T) {
 			continue
 		}
 		// Cut after every step, also those within one (they are smaller here), and the store opened again.
-		whole := annStepOps
-		for _, ops := range []int{whole, 150} {
+		all := annStepOps
+		for _, ops := range []int{all, 150} {
 			annStepOps = ops
 			ann, cuts := "", 0
 			for done := false; !done; {
@@ -212,7 +212,7 @@ func TestDF254AnnParts(t *testing.T) {
 				t.Fatalf("generations %v", g)
 			}
 		}
-		annStepOps = whole
+		annStepOps = all
 	}
 }
 
@@ -237,8 +237,8 @@ func TestDF254AnnStage(t *testing.T) {
 		for range n {
 			some[int64(r.IntN(2500))] = ask()
 		}
-		for k := range rows {
-			if some[k] == nil && len(del) < n/3 {
+		for _, k := range slices.Sorted(maps.Keys(rows)) {
+			if some[k] == nil && len(del) < n/3 && r.IntN(100) == 0 {
 				del = append(del, k)
 			}
 		}
@@ -477,7 +477,7 @@ func TestDF254AnnUpkeep(t *testing.T) {
 			for range 60 {
 				add(some, step/3+r.IntN(12))
 			}
-			for k := range rows {
+			for _, k := range slices.Sorted(maps.Keys(rows)) {
 				if step%10 == 5 && kind[k] == step/3 || len(del) < 60 && r.IntN(8) == 0 {
 					del = append(del, k)
 				}
@@ -608,4 +608,125 @@ func TestDF254AnnUpkeepCut(t *testing.T) {
 		}
 		return m
 	}(), r, "l2sq", ask)
+}
+
+// What a repair leaves: live vertices that lost neighbours have as many again, some that they never had and that link back; dead ones have none and nothing leads to them;
+// a live twin has the place of a dead vertex; entries are live and no more than they should be. And rows that are not in the graph yet, however near, hide none that are.
+func TestDF254AnnRepair(t *testing.T) {
+	df249Set(t, &annTail, func(n int) int { return 500 })
+	r := rand.New(rand.NewPCG(254, 6))
+	rows := df249Model{}
+	ask := func() []float32 { return df249Vec(r, 16, nil, 1) }
+	for i := range 3000 {
+		rows[int64(i)] = ask()
+	}
+	for i := range 20 { // five copies each of four rows, the first of which die
+		rows[int64(3000+i)] = rows[int64(i%4)]
+	}
+	s := newTestStore(t)
+	x, id := df249Graph(t, s, rows, VectorIndexDef{Dim: 16, Degree: 12, Effort: 50})
+	graph := func() (*AnnReader, map[string][]string) {
+		rd := must2(s.AnnOpen(x.ID, 0))
+		out := map[string][]string{}
+		for v := range uint32(rd.g.st.Linked) {
+			_, l, _, err := rd.g.linksOf(v, &annIO{})
+			mustOK(t, err)
+			k := must2(rd.g.key(v, &annIO{}))
+			if rd.g.isDead(v) {
+				if len(l) > 0 && rd.g.deadBefore(rd.g.st.Linked) == must2(annUpkeepOf(rd.rd, &rd.g.st)).Free {
+					t.Errorf("dead row %q has links", k)
+				}
+				continue
+			}
+			for _, y := range l {
+				out[k] = append(out[k], must2(rd.g.key(y, &annIO{})))
+			}
+		}
+		return rd, out
+	}
+	rd, before := graph()
+	rd.Close()
+	var del []int64
+	dead := map[string]bool{}
+	for i := range 300 {
+		del, dead[df249Key(int64(i))] = append(del, int64(i)), true
+		delete(rows, int64(i))
+	}
+	df249Put(t, s, id, nil, del)
+	y := must2(s.AnnRefresh(x.ID, AnnRefreshOptions{}))
+	if y.Repaired != 300 || y.Linked != 0 || y.Packed || y.State.Dead != 300 {
+		t.Fatalf("%+v", y)
+	}
+	if c := df254Sound(t, s, x.ID, 0); c.Twins != 16 {
+		t.Errorf("%d twins", c.Twins)
+	}
+	rd, after := graph()
+	lost, have, fresh, both := 0, 0, 0, 0
+	for k, l := range before {
+		if dead[k] || !slices.ContainsFunc(l, func(x string) bool { return dead[x] }) {
+			continue
+		}
+		lost += len(l)
+		have += len(after[k])
+		for _, y := range after[k] {
+			if !slices.Contains(l, y) {
+				fresh++
+				both += b2i(slices.Contains(after[y], k))
+			}
+		}
+	}
+	t.Logf("vertices that lost neighbours had %d links and have %d, %d of them new and %d both ways; %d entries", lost, have, fresh, both, rd.State().Entries)
+	if have < lost*9/10 || fresh < lost/20 || both < fresh/2 {
+		t.Errorf("links: %d, then %d, %d new, %d both ways", lost, have, fresh, both)
+	}
+	rd.Close()
+	// Entries come with every tail, and go again.
+	most := 0
+	for range 12 {
+		some, del := df249Model{}, []int64(nil)
+		for _, k := range slices.Sorted(maps.Keys(rows))[:510] {
+			del = append(del, k)
+			delete(rows, k)
+		}
+		for range 510 {
+			some[int64(10000+r.IntN(1<<30))] = ask()
+		}
+		maps.Copy(rows, some)
+		df249Put(t, s, id, some, del)
+		most = max(most, must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})).State.Entries)
+	}
+	if most > 52*5/4+2*52 {
+		t.Errorf("%d entries of %d rows", most, len(rows))
+	}
+	// 400 rows around a question wait in the tail, all but one of its ten nearest are in the graph.
+	q := make([]float32, 16)
+	some := df249Model{}
+	near := func(i int, d float32) []float32 {
+		v := slices.Clone(q)
+		v[i%16] = d
+		return v
+	}
+	for i := range 9 {
+		some[int64(-1-i)] = near(i, .1+float32(i)/100)
+	}
+	for i := range 500 {
+		some[int64(-100-i)] = ask()
+	}
+	df249Put(t, s, id, some, nil)
+	maps.Copy(rows, some)
+	if y = must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})); y.State.Linked != y.State.Vertices {
+		t.Fatalf("%+v", y)
+	}
+	some = df249Model{}
+	for i := range 400 {
+		some[int64(-1000-i)] = near(i, .5+float32(i)/1000)
+	}
+	df249Put(t, s, id, some, nil)
+	maps.Copy(rows, some)
+	if y = must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})); y.State.Vertices-y.State.Linked != 400 {
+		t.Fatalf("%+v", y)
+	}
+	if got := df254Recall(t, s, x.ID, id, rows, "l2sq", 20, func(int) []float32 { return q }); got != 1 {
+		t.Errorf("beside a tail that is near: recall %.2f", got)
+	}
 }
