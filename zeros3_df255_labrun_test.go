@@ -33,7 +33,7 @@ func df255Run(t *testing.T, dir, data string, lab df255Lab, link *df255Link, met
 	})
 	say(map[string]any{"step": "store", "local_bytes": local, "gens": lab.Gens})
 	ways := []string{"exact", "codes", "approx", "auto"}
-	for _, gen := range []uint64{lab.Gens[len(lab.Gens)-1], lab.Gens[1]} {
+	for _, gen := range []uint64{lab.Gens[len(lab.Gens)-1], lab.Gens[(len(lab.Gens)-1)/2]} {
 		truth := map[int][]VectorHit{}
 		for _, how := range ways {
 			for _, warm := range []bool{false, true} {

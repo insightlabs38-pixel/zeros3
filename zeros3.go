@@ -201725,6 +201725,7 @@ type volState struct {
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
 	vecs  vecCache // blocks of vectors (section 16zz10)
+	sizes vtSizes  // of collections and indexes that were priced (section 16zz17)
 
 	published uint64                   // counts generations of trees that got their names
 	captured  map[string][]string      // by a tree's generation: the generations its capture names, none if it is not one
@@ -344661,11 +344662,8 @@ func (t *TypedReader) Nearest(ctx context.Context, q *VectorSearch) (out [][]Vec
 		reads = s.newVecReads(nil)
 		defer reads.close()
 	}
-	want := vtPrefix(vecKey(f.ID, ""))
-	if q.Only != nil {
-		want = vtKeys(vecKeys(f.ID, q.Only))
-	}
-	if err := reads.nodes(t.rd.view.tree, want); err != nil {
+	here, err := s.vecHere(reads, t, f)
+	if err != nil {
 		return nil, st, err
 	}
 	tasks, err := t.vecTasks(f.ID, q.Only)
@@ -344675,7 +344673,7 @@ func (t *TypedReader) Nearest(ctx context.Context, q *VectorSearch) (out [][]Vec
 	s.vols.vecs.tick()
 	var cold vtPart
 	var roll *vecRoll
-	if reads.on() {
+	if !here {
 		if cold, err = s.vecPart(f.Type, tasks); err != nil {
 			return nil, st, err
 		}
@@ -348383,19 +348381,21 @@ func (r *AnnReader) Candidates(q *AnnQuery, n int) ([]annCand, *AnnAnswer, error
 		p = p.narrow()
 	}
 	effort := max(cmp.Or(q.Effort, annEffort(q.K)), n)
-	var err error
 	w := g.walker()
 	defer g.pool.Put(w)
-	w.io.x = r.x
-	defer func() { w.io.x = nil }()
-	if err := r.x.nodes(g.view.tree, vtPrefix(annVertKey, annLinkKey, annFrontKey)); err != nil {
+	here, err := g.here(r.x)
+	if err != nil {
 		return nil, nil, err
+	}
+	if !here {
+		w.io.x = r.x
+		defer func() { w.io.x = nil }()
 	}
 	all := func(from int) error { // codes from a vertex on, one by one
 		var roll *vecRoll
 		var p2 vtPart
 		first := from / max(g.st.PageV, 1)
-		if r.x.on() && from < g.st.Vertices {
+		if !here && from < g.st.Vertices {
 			l := make([]int, 0, len(g.verts)-first)
 			for i := first; i < len(g.verts); i++ {
 				l = append(l, i)
@@ -352467,9 +352467,9 @@ var vtPrices = struct {
 	byteL2, floatL2, dot float64 // an element of a row: stored as a byte or as a float, and without an early end
 	code                 float64 // an element of a code
 	step                 float64 // a vertex of a walk, beside its elements
-	read                 float64 // a byte that is read, hashed and decoded
+	read, page           float64 // a byte of a block, and of a page of an index, that is read, hashed and decoded
 	rtt, bw              float64 // of a link that was not measured yet: ms, bytes a ms
-}{.35, 1.1, 1.6, .55, 250, 1.6, 30, 60e3}
+}{.35, 1.1, 1.6, .55, 250, 1.6, 4, 30, 60e3}
 
 // VectorBudget bounds what a request may cost at the remote; nil: no bound.
 type VectorBudget struct {
@@ -352744,8 +352744,17 @@ func (v *recVal) wants(ws []remoteWant) []remoteWant {
 
 // nodes charges and starts the reads of the map nodes on the way to the keys that want says may lie in [lo, hi) (hi "": no end), level by level.
 func (x *vecReads) nodes(tree volRef, want func(lo, hi string) bool) error {
-	if !x.on() || tree.n == 0 {
+	if !x.on() {
 		return nil
+	}
+	_, err := x.s.nodesOf(tree, want, x.take)
+	return err
+}
+
+// nodesOf gives the reads of the nodes on the way to some keys; take has those of a level that are not in memory before they are read.
+func (s *Store) nodesOf(tree volRef, want func(lo, hi string) bool, take func([]remoteWant) error) (all []remoteWant, err error) {
+	if tree.n == 0 {
+		return nil, nil
 	}
 	type node struct {
 		ref volRef
@@ -352755,18 +352764,19 @@ func (x *vecReads) nodes(tree volRef, want func(lo, hi string) bool) error {
 	for {
 		var ws []remoteWant
 		for _, n := range level {
-			if !x.s.vols.cached(&n.ref.sum) {
+			all = append(all, n.ref.want())
+			if !s.vols.cached(&n.ref.sum) {
 				ws = append(ws, n.ref.want())
 			}
 		}
-		if err := x.take(ws); err != nil || level[0].ref.level == 0 {
-			return err
+		if err := take(ws); err != nil || level[0].ref.level == 0 {
+			return all, err
 		}
 		var below []node
 		for _, n := range level {
-			m, err := x.s.mapNode(recMap, n.ref)
+			m, err := s.mapNode(recMap, n.ref)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			for i, kid := range m.kids {
 				hi := n.hi
@@ -352779,7 +352789,7 @@ func (x *vecReads) nodes(tree volRef, want func(lo, hi string) bool) error {
 			}
 		}
 		if level = below; len(level) == 0 {
-			return nil
+			return all, nil
 		}
 	}
 }
@@ -352817,8 +352827,10 @@ type vtPart struct {
 	Bytes  int64        `json:"bytes"`
 	Cold   int64        `json:"not_in_memory"` // bytes
 	Reads  *VectorReads `json:"reads,omitempty"`
+	here   bool         // nothing of it is remote, cached or not
 	ws     []remoteWant // of the cold ones
 	from   []int        // the first of ws of each block
+	nodes  []remoteWant // of a whole region: map nodes on the way to it
 }
 
 func (p *vtPart) add(v *recVal, cold bool) {
@@ -352894,6 +352906,171 @@ func (g *annGraph) pages(region string, l []int) (p vtPart, err error) {
 		}
 	}
 	return p, it.err()
+}
+
+// vtSize is what does not change of a part of a generation: how large it is, and, for as long as no pack moves, whether all of it is local. To price a
+// question must cost less than to answer it, and a walk in memory takes a millisecond or two.
+type vtSize struct {
+	blocks int
+	bytes  int64
+	some   []vecCacheKey // of blocks, spread over all
+	st     *packState    // nil: no pack of the store was remote
+	local  bool
+}
+
+// vtSizes keeps those that were asked for last, by the digest of the map and the part.
+type vtSizes struct {
+	mu sync.Mutex
+	m  map[vtSizeKey]*vtSize
+}
+
+type vtSizeKey struct {
+	tree [32]byte
+	part string
+}
+
+const vtSome = 64
+
+func (c *vtSizes) get(k vtSizeKey, x *vecReads) *vtSize {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if z := c.m[k]; z != nil && (!x.on() || z.st == x.p.st) {
+		return z
+	}
+	return nil
+}
+
+func (c *vtSizes) put(k vtSizeKey, z *vtSize) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.m == nil || len(c.m) >= 256 {
+		c.m = map[vtSizeKey]*vtSize{}
+	}
+	c.m[k] = z
+}
+
+// remote reports whether any of ws lies in a remote pack.
+func (x *vecReads) remote(ws []remoteWant) bool {
+	return slices.ContainsFunc(ws, func(w remoteWant) bool {
+		loc, ok := packPrimary(x.s, x.p.st, nil, w.sum, w.len)
+		return ok && int(loc.pack) < len(x.p.st.packs) && remoteBodyAt(x.p.st.packs[loc.pack].path) != nil
+	})
+}
+
+// sized gives a part as full lists it, or, when nothing of it is remote, its size and about how much of it is not in memory, as loaded says of some i of n.
+func (s *Store) sized(x *vecReads, k vtSizeKey, full func(all bool) (vtPart, []vecCacheKey, error), loaded func(z *vtSize, i int) bool) (p vtPart, err error) {
+	z := s.vols.sizes.get(k, x)
+	if z == nil {
+		all, keys, err := full(true)
+		if err != nil {
+			return p, err
+		}
+		z = &vtSize{blocks: all.Blocks, bytes: all.Bytes, local: true}
+		for i := 0; i < len(keys); i += max(1, len(keys)/vtSome) {
+			z.some = append(z.some, keys[i])
+		}
+		if x.on() {
+			z.st, z.local = x.p.st, !x.remote(all.ws) && !x.remote(all.nodes)
+		}
+		s.vols.sizes.put(k, z)
+	}
+	if x.on() && !z.local {
+		p, _, err = full(false)
+		return p, err
+	}
+	p.Blocks, p.Bytes, p.here = z.blocks, z.bytes, true
+	if n := min(vtSome, z.blocks); n > 0 {
+		cold := 0
+		for i := range n {
+			cold += b2i(!loaded(z, i*z.blocks/n))
+		}
+		p.Cold = z.bytes * int64(cold) / int64(n)
+	}
+	return p, nil
+}
+
+// vecSized is the blocks of a field of all rows.
+func (s *Store) vecSized(x *vecReads, t *TypedReader, f *TypedField) (vtPart, error) {
+	return s.sized(x, vtSizeKey{t.rd.root.tree.sum, fmt.Sprint("vectors ", f.ID)}, func(all bool) (p vtPart, keys []vecCacheKey, err error) {
+		tasks, err := t.vecTasks(f.ID, nil)
+		if err != nil || !all {
+			if err == nil {
+				p, err = s.vecPart(f.Type, tasks)
+			}
+			return p, nil, err
+		}
+		for i := range tasks {
+			v, err := recDecode(tasks[i].val)
+			if err != nil {
+				return p, nil, err
+			}
+			p.add(&v, true)
+			keys = append(keys, vecCacheKey{v.sum(), f.Type})
+		}
+		p.nodes, err = s.nodesOf(t.rd.root.tree, vtPrefix(vecKey(f.ID, "")), x.take)
+		return p, keys, err
+	}, func(z *vtSize, i int) bool {
+		return s.vols.vecs.has(z.some[min(i*len(z.some)/z.blocks, len(z.some)-1)])
+	})
+}
+
+// sized is a region of pages of an index.
+func (g *annGraph) sized(x *vecReads, region string) (vtPart, error) {
+	return g.s.sized(x, vtSizeKey{g.view.tree.sum, region}, func(all bool) (p vtPart, _ []vecCacheKey, err error) {
+		if p, err = g.pages(region, nil); err != nil || !all {
+			return p, nil, err
+		}
+		p = vtPart{}
+		it := g.view.iter(region)
+		for it.next() && strings.HasPrefix(it.key, region) {
+			v, err := recDecode(it.val)
+			if err != nil {
+				return p, nil, err
+			}
+			p.add(&v, true)
+		}
+		if err = it.err(); err == nil {
+			p.nodes, err = g.s.nodesOf(g.view.tree, vtPrefix(region), x.take)
+		}
+		return p, nil, err
+	}, func(z *vtSize, i int) bool {
+		if region == annLinkKey {
+			return i < len(g.links) && g.links[i].Load() != nil
+		}
+		return i < len(g.verts) && g.verts[i].Load() != nil
+	})
+}
+
+// vecHere reports whether all blocks of a field are local: then there is nothing to plan or to charge.
+func (s *Store) vecHere(x *vecReads, t *TypedReader, f *TypedField) (bool, error) {
+	if !x.on() {
+		return true, nil
+	}
+	if z := s.vols.sizes.get(vtSizeKey{t.rd.root.tree.sum, fmt.Sprint("vectors ", f.ID)}, x); z != nil {
+		return z.local, nil
+	}
+	if err := x.nodes(t.rd.root.tree, vtPrefix(vecKey(f.ID, ""))); err != nil {
+		return false, err
+	}
+	p, err := s.vecSized(x, t, f)
+	return p.here, err
+}
+
+// here is vecHere for the codes and links of an index.
+func (g *annGraph) here(x *vecReads) (bool, error) {
+	if !x.on() {
+		return true, nil
+	}
+	if g.s.vols.sizes.get(vtSizeKey{g.view.tree.sum, annVertKey}, x) == nil {
+		if err := x.nodes(g.view.tree, vtPrefix(annVertKey, annLinkKey, annFrontKey)); err != nil {
+			return false, err
+		}
+	}
+	p, err := g.sized(x, annVertKey)
+	if err == nil && p.here {
+		p, err = g.sized(x, annLinkKey)
+	}
+	return p.here, err
 }
 
 // ahead charges and starts the reads of pages that a walk needs next: of the codes of vs, or of their links.
@@ -353050,14 +353227,18 @@ func (r *AnnReader) nearCells(ctx context.Context, asks [][]float32, k int, only
 			in[s] = struct{}{}
 		}
 	}
-	if err := r.x.nodes(g.view.tree, vtPrefix(annVertKey)); err != nil {
-		return nil, nil, 0, err
+	x := r.x
+	here, err := g.here(x)
+	var p vtPart
+	if here {
+		x = nil
+	} else if err == nil {
+		p, err = g.pages(annVertKey, nil)
 	}
-	p, err := g.pages(annVertKey, nil)
 	if err != nil {
 		return nil, nil, 0, err
 	}
-	roll := r.x.roll(p.ws)
+	roll := x.roll(p.ws)
 	type cand struct {
 		key   string
 		least float64
@@ -353091,7 +353272,7 @@ func (r *AnnReader) nearCells(ctx context.Context, asks [][]float32, k int, only
 			if w.err != nil {
 				break
 			}
-			v, err := g.vertPage(i, &annIO{x: r.x})
+			v, err := g.vertPage(i, &annIO{x: x})
 			if err != nil {
 				w.err = err
 				break
@@ -353232,11 +353413,15 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 	s, x := a.s, a.reads
 	total := float64(max(n, q.Expect))
 	cores := float64(runtime.GOMAXPROCS(0))
-	tasks, err := a.t.vecTasks(a.field.ID, only)
-	if err != nil {
-		return nil, err
+	var rows vtPart
+	if only == nil {
+		rows, err = s.vecSized(x, a.t, a.field)
+	} else {
+		var tasks []vecTask
+		if tasks, err = a.t.vecTasks(a.field.ID, only); err == nil {
+			rows, err = s.vecPart(a.field.Type, tasks)
+		}
 	}
-	rows, err := s.vecPart(a.field.Type, tasks)
 	if err != nil {
 		return nil, err
 	}
@@ -353278,7 +353463,7 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 	}
 	for _, v := range l {
 		g := v.r.g
-		codes, err := g.pages(annVertKey, nil)
+		codes, err := g.sized(x, annVertKey)
 		if err != nil {
 			return nil, err
 		}
@@ -353290,7 +353475,7 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 		}
 		ms, r := few(min(wide*float64(k), float64(count)))
 		one := float64(g.st.Vertices)*dim*vtPrices.code/1e6/cores + ms + x.link(r)
-		w.Once = float64(codes.Cold)*vtPrices.read/1e6/cores + x.link(reads)
+		w.Once = float64(codes.Cold)*vtPrices.page/1e6/cores + x.link(reads)
 		w.MS = w.Once + one*total
 		r = r.scaled(float64(n))
 		r.Rounds = int64(n)
@@ -353312,7 +353497,7 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 		if w.Not != "" {
 			continue
 		}
-		links, err := g.pages(annLinkKey, nil)
+		links, err := g.sized(x, annLinkKey)
 		if err != nil {
 			return nil, err
 		}
@@ -353337,7 +353522,7 @@ func (a *vqAt) ways(q *VectorQuery, l []*vqAnn, n, k int, only []string) (out []
 			r.Rounds = int64(steps/3) + 2
 		}
 		one = met*(vtPrices.step+dim*vtPrices.code)/1e6 + ms
-		one += (vp*float64(codes.Cold)/float64(max(codes.Blocks, 1)) + lp*float64(links.Cold)/float64(max(links.Blocks, 1))) * vtPrices.read / 1e6
+		one += (vp*float64(codes.Cold)/float64(max(codes.Blocks, 1)) + lp*float64(links.Cold)/float64(max(links.Blocks, 1))) * vtPrices.page / 1e6
 		if n > 1 {
 			one /= min(float64(n), cores)
 		}
@@ -353409,8 +353594,8 @@ func (a *vqAt) byCodes(ctx context.Context, x *vqAnn, asks [][]byte, k int, only
 
 // takeRows charges and starts the reads of the vectors of some rows, tuples ascending.
 func (t *TypedReader) takeRows(x *vecReads, f *TypedField, tuples []string) error {
-	if !x.on() || len(tuples) == 0 {
-		return nil
+	if here, err := t.rd.s.vecHere(x, t, f); here || err != nil || len(tuples) == 0 {
+		return err
 	}
 	tasks, err := t.vecTasks(f.ID, tuples)
 	if err != nil {
@@ -353826,7 +354011,14 @@ func (a *vqAt) byWay(ctx context.Context, q *VectorQuery, asks [][]byte, k int, 
 		}
 	}
 	graph := q.Mode == "" || q.Mode == "auto" || q.Mode == "approx"
-	if len(anns) < len(l) || q.Where != nil && !a.reads.on() && graph && len(l) > 0 { // in memory, section 16zz12 knows best which of the rows that are selected to look at
+	here, err := a.s.vecHere(a.reads, a.t, a.field)
+	for i := 0; i < len(anns) && here && err == nil; i++ {
+		here, err = anns[i].r.g.here(a.reads)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if len(anns) < len(l) || q.Where != nil && here && graph && len(l) > 0 { // in memory, section 16zz12 knows best which of the rows that are selected to look at
 		if hits, err = a.byIndex(ctx, q, l, asks, k, st); err != nil || st.Mode != "" {
 			st.Way = cmp.Or(st.Way, map[bool]string{true: "rows", false: "walk"}[st.Index == ""])
 			return hits, err
@@ -353848,17 +354040,15 @@ func (a *vqAt) byWay(ctx context.Context, q *VectorQuery, asks [][]byte, k int, 
 			return nil, err
 		}
 	}
-	f := vtPrefix(vecKey(a.field.ID, ""))
-	if only != nil {
-		f = vtKeys(vecKeys(a.field.ID, only))
-	}
-	if err := a.reads.nodes(a.t.rd.view.tree, f); err != nil {
-		return nil, err
-	}
-	for _, x := range anns {
-		if err := a.reads.nodes(x.r.g.view.tree, vtPrefix(annVertKey, annLinkKey, annFrontKey)); err != nil {
-			return nil, err
+	if !here {
+		for _, x := range anns {
+			if _, err := x.r.g.here(a.reads); err != nil { // has the nodes
+				return nil, err
+			}
 		}
+	}
+	if q.Mode == "exact" && here && !q.Explain { // there is no other way, and nothing to pay
+		return rows(only)
 	}
 	ways, err := a.ways(q, anns, len(asks), k, only)
 	if err != nil {
