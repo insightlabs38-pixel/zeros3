@@ -1,7 +1,7 @@
 # DF247 state
 
-- Status: ACTIVE. Integrator/publisher of DF244-DF247 (DF244, DF245, DF246 contributors); sole final gate owner.
-- Owner token: df247-7329fb63821c. Lease claimed 2027-01-01T02:04:22Z, renewed 2027-01-01T04:05:09Z, expires 2027-01-01T07:05:09Z.
+- Status: **DF247_COMPLETE**; group: DF244_COMPLETE DF245_COMPLETE DF246_COMPLETE DF247_COMPLETE DF244_DF245_DF246_DF247_INTEGRATED. Report: README.md.
+- Owner token: df247-7329fb63821c. Lease claimed 2027-01-01T02:04:22Z, RELEASED 2027-01-01T04:45:49Z; no renewal follows.
 - Baseline pin: research/next fb8fe5649107d1bd2f06633dc3c3a3bb07aae2e5 (DF240_COMPLETE DF241_COMPLETE DF242_COMPLETE DF243_COMPLETE
   DF240_DF241_DF242_DF243_INTEGRATED, all leases released), engine blob 6f5741f0. Gates there (DF243 raw/gate.txt): fast PASS 276 s;
   authority FAIL on one test (TestDF236RecordsOnline, fixture, 4/20 at the older pin), then a focused correction (40 of 40): not a
@@ -30,5 +30,6 @@
   (`RecordsRoot.plain`, also for batches in transactions); features of a root in DF246's `recFeatures`; merge by key is 16zz8 (DF246 left its
   own out). Lab and integration scripts of the peers kept in their directories.
 - Lanes, race, defects (32 of 32), lab (147 of 147 equal to SQLite), timings, 51 costs: done (raw/). README and IDEAS written.
-- Frozen candidate: the commit that has this line. Next: scripts/validate.sh fast, then authority (sequential, once each), raw/gate.txt,
-  publish research/next by fast-forward with the completion markers, release the lease.
+- Frozen candidate: d4283a2a (zeros3.go 022cfe98); only files of this directory changed after it. Gates, raw/gate.txt: fast and authority each failed
+  first through the log directory given to them, then passed on the same binary in full; neither was one uninterrupted clean run.
+- Nothing is pending. The next group is not started here.

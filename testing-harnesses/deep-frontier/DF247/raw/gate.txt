@@ -1,0 +1,25 @@
+# DF247 final gates on the frozen combined candidate d4283a2adad02c6943a5621b598e8f59b1ae6ac7 (zeros3.go blob 022cfe98; 4 vCPU, 15 GiB, Go 1.27.5)
+fast (scripts/validate.sh fast), first run: FAIL rc=1, 392 s. 3404 selected of 4031, 3102 pass, 292 skip, 10 fail: TestDF160{CrashRecovery,
+  FailedSession,Handshake,Pipeline,Remote,RemoteLostAnswer,Requests,Sharing}, TestDF163GroupLifecycle, TestDF209NBD; 309 without a recorded cost (9.1%).
+  bin 2258e7d399f8 run 20270101T040528Z-70bf61b7e5f7.
+  Cause: this invocation. VALIDATE_LOG_DIR was a path of 84 bytes, and these tests bind Unix sockets below it: "bind: invalid argument (a socket's path
+  can have about 90 bytes)". No source changed.
+fast, the same command, candidate and binary with VALIDATE_LOG_DIR by a short path to the same directory: PASS rc=0, 12 s. 3049 results reused by the
+  runner's identity (which leaves TMPDIR out), 355 fresh, among them the 10: 3112 pass, 292 skip, 0 unexpected skips, 0 failing. run 20270101T041158Z-a7b968effbf4.
+  So fast is a full pass over one binary in two runs, not one uninterrupted clean run.
+authority (scripts/validate.sh authority), first run: FAIL rc=1, 1654 s.
+  Retired lane: 3906 selected, 3601 pass, 282 skip, 2 fail (TestDF205Moves, TestDF183MoveUnderClients), 21 canceled: I interrupted it, because
+  TestDF207MovesBeside did not end. run 20270101T041216Z-b773fa0ddcaa. Native lane: 125 selected, 113 pass, 11 skip, 1 fail
+  (TestAuthorityPersistenceLossModel). run 20270101T043836Z-0e9a30ee5065. Same binary as fast.
+  Cause: this invocation again. The short path was a symlink. A live move resolves its directories, and three tests compare the served path with the
+  unresolved one (the third waits for it without end); the persistence model replays paths of strace, which are resolved. Checked with the gate's
+  own binaries: TestDF205Moves, TestDF183MoveUnderClients 2 of 2 fail below a symlink, 2 of 2 pass in a real directory; the persistence model fails / passes;
+  TestDF207MovesBeside passes in 0.18 s in a real directory. No source changed.
+authority resumed, a real directory at the same short path, same candidate and binary: PASS rc=0, 67 s.
+  Retired lane: 3906 selected, 3584 reused, 322 fresh, among them the 2 failed and the 21 canceled: 3624 pass, 282 skip, 0 unexpected skips,
+  0 failing. run 20270101T044333Z-4c5abad43c54. The runner asks for an acknowledgement of a failure that passes now: two, raw/gate-ack.tsv.
+  Native lane: 125 fresh: 114 pass, 11 skip, 0 failing. run 20270101T044346Z-5f0d35614912.
+  (One start between the two was stopped after 2 minutes: an edit of this draft, which the runner counts as a fixture, had changed the identity.
+  The draft's earlier text was put back and the identity was the first run's.)
+In sum: every selected test of fast and authority passes on the one frozen binary; neither gate was one uninterrupted clean run. Races: only the six
+DF247 tests of tests.txt. authority-race, full race, root-qualify, normal and all were not run.

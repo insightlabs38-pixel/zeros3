@@ -68,4 +68,5 @@ Plain batches, and `from` between typed and opaque collections, are refused in t
 - `capture send`, `workspace export` and views refuse captures with collections, by name; archives carry them.
 - A transaction takes at most 64,512 changes of postings; beyond that the index is left out and refreshed. Shared (read-only) opens look through all
   collections for indexes at each query (11 us each).
-- Gates: see raw/gate.txt.
+- Gates, raw/gate.txt: fast and authority pass on the frozen binary, each in two runs: the first of each failed 10 and 3 tests (and hung in one)
+  through the log directory I gave them (path too long for sockets, then a symlink), not through the engine.
