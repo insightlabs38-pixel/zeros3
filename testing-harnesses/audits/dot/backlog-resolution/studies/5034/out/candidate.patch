@@ -1,0 +1,264 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159709,7 +159709,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "66ee117eb29a7222403f3831614a5ae83a88c13088c7324741f631586cfa051c"
++const rgProducerSource = "51e5f32983daa23f443b979490eb4216f6c42771f1c89652bb3c18a00835da54"
+ 
+ // END rgProducerSource
+ 
+@@ -205796,7 +205796,7 @@
+   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
+   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
+   import-object -bucket B -key K                       new volume that shares the chunks of an object
+-  list | show [-gen N] VOLUME | generations VOLUME
++  list | show [-gen N] VOLUME | generations [-long] VOLUME
+   read -offset N -length N [-gen N] VOLUME             bytes to stdout
+   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
+   zero|discard -offset N -length N [-expect GEN] VOLUME
+@@ -205838,6 +205838,7 @@
+ 	base := f.Uint64("base", 0, "base generation of an incremental bundle")
+ 	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
+ 	keep := f.Int("keep", 0, "generations to keep")
++	long := f.Bool("long", false, "generations: include creation times, commitments and logical bytes")
+ 	minLive := f.Int("min-live", 50, "compact: percent of an extent that must still be mapped")
+ 	block := f.Int("block", volDefaultBlock, "block bytes")
+ 	fanout := f.Int("fanout", volDefaultFanout, "map node entries")
+@@ -205882,7 +205883,7 @@
+ 		os.Exit(2)
+ 	}
+ 	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+-		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
++		keep: *keep, long: *long, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
+ 		from: *from, exact: *exact, overwrite: *overwrite, check: *check, workers: *workers, mbit: *mbit, vol: *asVol}
+ 	if *endpoint != "" {
+ 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+@@ -205929,6 +205930,7 @@
+ }
+ 
+ type volArgs struct {
++	long              bool
+ 	gen, base, expect uint64
+ 	size, off, length int64
+ 	keep, minLive     int
+@@ -206000,6 +206002,13 @@
+ 	case "publish":
+ 		return edit(func(*VolumeWriter) error { return nil })
+ 	case "generations":
++		if a.long {
++			rows, err := s.GenerationHistory("volume", arg)
++			if err == nil {
++				volPrint(rows)
++			}
++			return err
++		}
+ 		gens, err := s.VolumeGenerations(arg)
+ 		if err == nil {
+ 			volPrint(gens)
+@@ -208301,10 +208310,15 @@
+ 		}
+ 		return volReply(s.VolumeRootAt(q.q.Get("volume"), uint64(gen)))
+ 	case "GET generations":
+-		q := query("volume")
++		q := query("volume", "long")
++		long := q.flag("long")
+ 		if q.err != nil {
+ 			return nil, q.err
+ 		}
++		if long {
++			rows, err := s.GenerationHistory("volume", q.q.Get("volume"))
++			return map[string]any{"generations": rows}, err
++		}
+ 		gens, err := s.VolumeGenerations(q.q.Get("volume"))
+ 		return map[string]any{"generations": gens}, err
+ 	case "POST create":
+@@ -208699,7 +208713,11 @@
+ 	case "show":
+ 		return get("show", volValues("volume", arg, "generation", a.gen))
+ 	case "generations":
+-		return get("generations", volValues("volume", arg))
++		q := volValues("volume", arg)
++		if a.long {
++			q.Set("long", "1")
++		}
++		return get("generations", q)
+ 	case "create":
+ 		return show(c.post("create", map[string]any{"size": a.size, "block": a.geo.Block, "fanout": a.geo.Fanout}, &out))
+ 	case "revert":
+@@ -215961,7 +215979,7 @@
+                                           -track FILE, kept beside DIR, lets syncs follow renames
+   export -out NEWDIR TREE [PATH]          PATH as a host directory (-owners), or -tar FILE|- as a tar stream;
+                                           from a server also -update, to change an existing directory (-delete)
+-  list | show TREE | generations TREE
++  list | show TREE | generations [-long] TREE
+   ls TREE [PATH] | find TREE [PATH]       entries, or everything below, one JSON object per line
+   stat TREE PATH | extents TREE PATH
+   cat [-offset N] [-length N] TREE PATH   bytes to stdout
+@@ -216012,6 +216030,7 @@
+ }
+ 
+ type treeArgs struct {
++	long              bool
+ 	gen, base, expect uint64
+ 	off, length, size volSizeFlag
+ 	sized             bool
+@@ -216054,6 +216073,7 @@
+ 	f.Var(&a.length, "length", "byte count (cat: 0 is to the end)")
+ 	f.Var(&a.size, "size", "file size")
+ 	f.IntVar(&a.keep, "keep", 0, "generations to keep")
++	f.BoolVar(&a.long, "long", false, "generations: include creation times, commitments and logical bytes")
+ 	f.StringVar(&a.out, "out", "", "new output file or directory")
+ 	f.StringVar(&a.tar, "tar", "", "export: new tar file, or - for stdout")
+ 	f.BoolVar(&a.all, "p", false, "mkdir: make missing parents")
+@@ -216314,6 +216334,9 @@
+ 	case "show":
+ 		return show(s.FileTreeRootAt(id, a.gen))
+ 	case "generations":
++		if a.long {
++			return show(s.GenerationHistory("tree", id))
++		}
+ 		return show(s.FileTreeGenerations(id))
+ 	case "ls":
+ 		return reader(func(r *FileTreeReader) error {
+@@ -282836,7 +282859,7 @@
+ 	"GET " + zeros3IntervalsPath + "/show": true, "GET " + zeros3IntervalsPath + "/verify": true, "GET " + zeros3IntervalsPath + "/diff": true,
+ 	// record collections (16zz4) of the owner, and derivations (16zu2) of its trees and buckets (DF239); each checked by ownRecords
+ 	// and ownDerive once the body is read
+-	"GET " + zeros3RecordsPrefix + "list": true, "POST " + zeros3RecordsPrefix + "create": true, "GET " + zeros3RecordsPrefix + "show": true,
++	"GET " + zeros3RecordsPrefix + "list": true, "POST " + zeros3RecordsPrefix + "create": true, "GET " + zeros3RecordsPrefix + "show": true, "GET " + zeros3RecordsPrefix + "generations": true,
+ 	"GET " + zeros3RecordsPrefix + "get": true, "GET " + zeros3RecordsPrefix + "scan": true, "POST " + zeros3RecordsPrefix + "batch": true,
+ 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
+ 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
+@@ -294795,6 +294818,42 @@
+ 	return r.Created, r.commit, r.KeyBytes + r.ValueBytes, nil
+ }
+ 
++// RootGenerationInfo describes one checked immutable generation, in the same units as lifecycle planning.
++type RootGenerationInfo struct {
++	Generation uint64    `json:"generation"`
++	Created    time.Time `json:"created_at"`
++	Commitment string    `json:"commitment"`
++	Bytes      int64     `json:"logical_bytes"`
++}
++
++// GenerationHistory lists checked retained generations, oldest first. The IDs are enumerated once;
++// a generation retired before its root can be read fails the whole listing, rather than silently returning part.
++func (s *Store) GenerationHistory(kind, id string) ([]RootGenerationInfo, error) {
++	k := genKinds[kind]
++	if k == nil {
++		return nil, fmt.Errorf("%w: unknown generation kind %q", errVolumeArgument, kind)
++	}
++	if !validSnapshotUUID(id) {
++		return nil, k.none
++	}
++	gens, err := s.rootGenerations(k, id)
++	if err != nil {
++		return nil, err
++	}
++	if len(gens) == 0 {
++		return nil, k.none
++	}
++	out := make([]RootGenerationInfo, 0, len(gens))
++	for _, g := range gens {
++		created, commit, size, err := s.genRoot(k, id, g)
++		if err != nil {
++			return nil, err
++		}
++		out = append(out, RootGenerationInfo{g, created.UTC(), hex.EncodeToString(commit[:]), size})
++	}
++	return out, nil
++}
++
+ // genSelected lists the roots that rules select, by kind and ID, with their owners.
+ func (s *Store) genSelected(g *genRules) (out []GenPlanRoot, err error) {
+ 	for _, kind := range []string{"records", "tree", "volume"} {
+@@ -304320,9 +304379,17 @@
+ 		}
+ 		return volReply(s.FileTreeRootAt(tree, gen))
+ 	case "GET generations":
+-		if err := query("tree"); err != nil {
++		if err := query("tree", "long"); err != nil {
+ 			return nil, err
+ 		}
++		long := q.flag("long")
++		if q.err != nil {
++			return nil, q.err
++		}
++		if long {
++			rows, err := s.GenerationHistory("tree", tree)
++			return map[string]any{"generations": rows}, err
++		}
+ 		gens, err := s.FileTreeGenerations(tree)
+ 		return map[string]any{"generations": gens}, err
+ 	case "GET stat":
+@@ -305333,9 +305400,12 @@
+ 		return ckShow(out, l.Trees)
+ 	case "generations":
+ 		var l struct {
+-			Generations []uint64 `json:"generations"`
++			Generations json.RawMessage `json:"generations"`
+ 		}
+ 		q.Del("generation")
++		if a.long {
++			q.Set("long", "1")
++		}
+ 		if err := c.do(http.MethodGet, "generations", q, nil, &l); err != nil {
+ 			return err
+ 		}
+@@ -330533,6 +330603,17 @@
+ 			return s.recordsCreateAs(id, q.q.Get("note"))
+ 		}
+ 		return s.RecordsCreate(q.q.Get("note"))
++	case "GET generations":
++		q := parseVolQuery(rawQuery, "id", "long")
++		long := q.flag("long")
++		if q.err != nil {
++			return nil, q.err
++		}
++		id := q.q.Get("id")
++		if long {
++			return s.GenerationHistory("records", id)
++		}
++		return s.RecordsGenerations(id)
+ 	case "GET show":
+ 		q, id, gen := recordsQuery(rawQuery)
+ 		if q.err != nil {
+@@ -330710,6 +330791,7 @@
+   list                              collections and their heads
+   create [-note TEXT]               a new collection; prints its root
+   show ID [-gen N]                  a generation (0: the head) and the list of generations
++  generations [-long] ID            retained generations; long includes checked time, commitment and bytes
+   put ID KEY [VALUE] [-file F] [-if absent|present] [-if-sha256 HEX] [-expect N] [-note TEXT]
+   delete ID KEY [-if present] [-if-sha256 HEX] [-expect N]
+   batch ID FILE [-expect N] [-note TEXT]   operations as JSON lines: {"op":"put","key":"k","value":"v"}, "delete", "check"
+@@ -330739,7 +330821,7 @@
+ 		usage()
+ 	}
+ 	cmd := args[0]
+-	need := map[string]int{"list": 0, "create": 0, "show": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1,
++	need := map[string]int{"list": 0, "create": 0, "show": 1, "generations": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1,
+ 		"retain": 1, "drop": 1, "export": 1, "import": 1}
+ 	n, known := need[cmd]
+ 	if !known {
+@@ -330752,6 +330834,7 @@
+ 	online := snapshotExportFlags(f)
+ 	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+ 	gen := f.Uint64("gen", 0, "generation (0: the head)")
++	long := f.Bool("long", false, "generations: include creation times, commitments and logical bytes")
+ 	note := f.String("note", "", "a note kept with the new generation")
+ 	file := f.String("file", "", "put: the value is this file's bytes")
+ 	cond := f.String("if", "", "put, delete: absent or present")
+@@ -330806,6 +330889,11 @@
+ 	case "create":
+ 		op = "POST create"
+ 		set("note", *note)
++	case "generations":
++		op = "GET generations"
++		if *long {
++			q.Set("long", "1")
++		}
+ 	case "show":
+ 		op = "GET show"
+ 		num("gen", *gen)
