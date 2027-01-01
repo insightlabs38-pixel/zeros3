@@ -22,7 +22,29 @@
  
  	hookWorkspaceForked  = "workspace-snapshots-stored" // no name is there yet
  	hookWorkspaceApplied = "workspace-merged"           // decided what to do, nothing done
-@@ -254832,6 +254833,94 @@
+@@ -254603,6 +254604,21 @@
+ of the older ones, "changes" says what differs. The other records are chunks, map nodes, manifests and roots in their native form.
+ `
+ 
++const changesRecordsReadme = ` 
++Catalog version 2 adds record collections, using native root records (archive feature "records").
++An incremental same-ID forward history names every required retained record root after the exact base and includes its necessary
++nodes and chunks, even if a later generation no longer names them. A full export or changed member ID promises the named cut,
++not all previous generations; a receiver advancing an existing ID still needs its exact lineage. Record roots and data remain
++native, no opaque conversion. The original verified base is the only source of any base dictionary. Version 1 remains readable.
++`
++
++func changesFileReadme(version int) string {
++	if version == changesRecordsVersion {
++		return changesReadme + changesRecordsReadme
++	}
++	return changesReadme
++}
++
+ // changesPlan is what a file of changes will have.
+ type changesPlan struct {
+ 	doc        changesDoc
+@@ -254832,6 +254848,94 @@
  	return base, needs, nil
  }
  
@@ -117,7 +139,7 @@
  // planChanges finds what capture now has that base (nil: nothing) has not.
  func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []changesNeed) (*changesPlan, error) {
  	p := &changesPlan{raw: map[[32]byte][]byte{}, seen: map[[32]byte]bool{}, place: map[[32]byte]string{}, doc: changesDoc{Format: changesFormat, Version: changesVersion, Record: c.CaptureRecord,
-@@ -254892,6 +254981,13 @@
+@@ -254892,6 +254996,13 @@
  			if err == nil && old != nil {
  				err = p.tree(s, base.hold.trees[volKey(base.members[b].ID, base.members[b].Generation)], now.hold.trees[volKey(m.ID, m.Generation)])
  			}
@@ -131,7 +153,7 @@
  		default:
  			var old []snapshotEntryV1
  			if b >= 0 {
-@@ -254919,9 +255015,9 @@
+@@ -254919,9 +255030,9 @@
  	roots := append(slices.Clone(now.members), CaptureMember{Kind: "tree", ID: c.Series, Generation: c.Generation})
  	for i := range roots {
  		k := roots[i].rootKind()
@@ -143,7 +165,7 @@
  		gens, err := s.rootGenerations(k, roots[i].ID)
  		if err != nil {
  			return nil, err
-@@ -255029,9 +255125,6 @@
+@@ -255029,9 +255140,6 @@
  	if err != nil {
  		return st, err
  	}
@@ -153,7 +175,7 @@
  	now, err := s.captureSideAt(series, c.Generation)
  	if err != nil {
  		return st, err
-@@ -255084,6 +255177,9 @@
+@@ -255084,6 +255192,9 @@
  	}
  	hdr := archiveHeader{Format: archiveFormat, Version: archiveVersion, Features: []string{changesFeature}, Hash: "sha256", Bases: []string{}, Roots: []archiveRoot{},
  		Records: uint64(len(p.data) + len(p.meta))}
@@ -163,7 +185,16 @@
  	st = p.doc.stats()
  	for i := range p.data {
  		st.Content += int64(p.data[i].n)
-@@ -255218,11 +255314,18 @@
+@@ -255104,7 +255215,7 @@
+ 	for _, m := range []struct {
+ 		typ  uint8
+ 		data []byte
+-	}{{archMemberText, []byte(changesReadme)}, {archMemberHeader, append(head, '\n')}, {archMemberRecords, (&archivePlanner{data: p.data, meta: p.meta}).recordList()}} {
++	}{{archMemberText, []byte(changesFileReadme(p.doc.Version))}, {archMemberHeader, append(head, '\n')}, {archMemberRecords, (&archivePlanner{data: p.data, meta: p.meta}).recordList()}} {
+ 		n := int64(len(m.data))
+ 		if err := aw.member(archiveRow{typ: m.typ, stored: n, raw: n, sha: sha256.Sum256(m.data)}, m.data); err != nil {
+ 			return st, err
+@@ -255218,11 +255329,18 @@
  	if err := json.Unmarshal(text, doc); err != nil || doc.Format != changesFormat {
  		return nil, nil, archErr("%s: its catalog is not one of changes", name)
  	}
@@ -185,7 +216,7 @@
  		if k == nil {
  			continue
  		}
-@@ -255230,9 +255333,15 @@
+@@ -255230,9 +255348,15 @@
  		if err != nil {
  			return nil, nil, err
  		}
@@ -202,7 +233,7 @@
  		}
  		if err != nil {
  			return nil, nil, fmt.Errorf("%s: %w", name, err)
-@@ -255436,11 +255545,11 @@
+@@ -255436,11 +255560,11 @@
  		return nil, sent, fmt.Errorf("destination: %w", err)
  	}
  	release = keepHeld(cfg.Dest, token, func() { keep() })
@@ -217,7 +248,7 @@
  	a := from.bundles.archives[0]
  	a.dict = doc.dict(cfg.Dest)
  	cfg.order = make(map[[32]byte]int, a.hdr.Records)
-@@ -255458,6 +255567,23 @@
+@@ -255458,6 +255582,23 @@
  		return nil, sent, fmt.Errorf("destination: %w", err)
  	}
  	all = slices.DeleteFunc(all, func(c syncChunkDescriptor) bool { return !miss[c.SHA256] })
@@ -241,7 +272,7 @@
  	if len(all) > 0 {
  		err = cfg.relay(*cfg.Source.found, *cfg.Dest.found, all, &sent)
  	}
-@@ -255517,6 +255643,9 @@
+@@ -255517,6 +255658,9 @@
  			for _, m := range made {
  				if m.Kind == "tree" {
  					treeClient{cfg.Dest}.do(http.MethodDelete, "delete", url.Values{"tree": {m.ID}}, nil, nil)
@@ -251,7 +282,7 @@
  				} else {
  					volClient{cfg.Dest}.do(http.MethodDelete, "delete", url.Values{"volume": {m.ID}}, nil, nil)
  				}
-@@ -255576,8 +255705,12 @@
+@@ -255576,8 +255720,12 @@
  				at = m.Kind + " " + volKey(m.ID, m.Generation)
  				if b, err = rootCall(dest, http.MethodGet, url.Values{m.Kind: {m.ID}, "generation": {fmt.Sprint(m.Generation)}}, nil, nil); err == nil {
  					var r *bundleRoot

@@ -161,4 +161,22 @@ sub('''	release = keepHeld(cfg.Dest, token, func() { keep() })
 	a := from.bundles.archives[0]''','''    release = keepHeld(cfg.Dest, token, func() { keep() })
     defer func(done func()) {if err!=nil{done()}}(release)
     a := from.bundles.archives[0]''')
+# Keep the legacy embedded README byte-stable. The new catalog documents
+# exactly what history the record closure does and does not promise.
+sub("// changesPlan is what a file of changes will have.",'''const changesRecordsReadme = ` 
+Catalog version 2 adds record collections, using native root records (archive feature "records").
+An incremental same-ID forward history names every required retained record root after the exact base and includes its necessary
+nodes and chunks, even if a later generation no longer names them. A full export or changed member ID promises the named cut,
+not all previous generations; a receiver advancing an existing ID still needs its exact lineage. Record roots and data remain
+native, no opaque conversion. The original verified base is the only source of any base dictionary. Version 1 remains readable.
+`
+
+// changesPlan is what a file of changes will have.''')
+sub("[]byte(changesReadme)","[]byte(changesFileReadme(p.doc.Version))")
+sub("// changesPlan is what a file of changes will have.",'''func changesFileReadme(version int) string {
+    if version==changesRecordsVersion{return changesReadme+changesRecordsReadme}
+    return changesReadme
+}
+
+// changesPlan is what a file of changes will have.''')
 Path(sys.argv[2]).write_text(s)

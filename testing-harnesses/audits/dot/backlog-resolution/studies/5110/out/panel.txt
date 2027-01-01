@@ -1,0 +1,17 @@
+=== RUN   TestTypedExactPrefixCountQuery5110
+    regression_test.go:127: phase=0 case=0 rows=16000 stock_rows=16000 nodes=94 hits=0
+    regression_test.go:127: phase=0 case=1 rows=3359 stock_rows=3359 nodes=6 hits=39
+    regression_test.go:127: phase=0 case=2 rows=1 stock_rows=1 nodes=6 hits=22
+    regression_test.go:127: phase=0 case=3 rows=1 stock_rows=1 nodes=133 hits=114
+    regression_test.go:127: phase=0 case=4 rows=1 stock_rows=1 nodes=6 hits=114
+    regression_test.go:127: phase=0 case=5 rows=1 stock_rows=1 nodes=6 hits=114
+    regression_test.go:127: phase=0 case=6 rows=0 stock_rows=0 nodes=6 hits=114
+    regression_test.go:127: phase=1 case=0 rows=16000 stock_rows=16000 nodes=6 hits=57
+    regression_test.go:127: phase=1 case=1 rows=3359 stock_rows=3359 nodes=6 hits=39
+    regression_test.go:127: phase=1 case=2 rows=1 stock_rows=1 nodes=6 hits=22
+    regression_test.go:127: phase=1 case=3 rows=0 stock_rows=0 nodes=6 hits=114
+    regression_test.go:127: phase=1 case=4 rows=1 stock_rows=1 nodes=6 hits=114
+    regression_test.go:127: phase=1 case=5 rows=1 stock_rows=1 nodes=6 hits=114
+    regression_test.go:127: phase=1 case=6 rows=0 stock_rows=0 nodes=6 hits=114
+--- PASS: TestTypedExactPrefixCountQuery5110 (1.88s)
+PASS
