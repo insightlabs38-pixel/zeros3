@@ -29,7 +29,8 @@ for (kind,spec),turn in groups.items():
     def emit(*values):
         print(kind,spec,*(round(v,4) if isinstance(v,float) else v for v in values))
     for m in range(3):
-        fields='routed denied opened claimed launched started taken discarded produced used waitUS pages forward reserved immediateCalls drainedCalls taskBytes expanded logical charged'.split()
+        fields='inline demandB overlap withheld pressure materialized consumed routed denied opened claimed launched started taken discarded produced used waitUS pages forward reserved immediateCalls drainedCalls taskBytes expanded logical charged'.split()
+        if 'demandB' in turn[3]:fields.insert(0,'pipeline')
         emit(m,'perGET',*(f'{k}={median(b[m][k] for b in blocks):.3f}' for k in fields if k in turn[3]))
     for k in 'cpuUSop first95 p99 packBop preads expanded logical taskBytes charged fgFinish side99 tiny99'.split():
         if k not in turn[3]:continue
