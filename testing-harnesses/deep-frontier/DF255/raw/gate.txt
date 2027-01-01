@@ -9,3 +9,9 @@
    It was there before this group: test file and decision code are those of the pin. With that message delayed by 10 ms the pin 7498f738 fails in the same way in each of 4 processes.
    Repair: 15 lines in the network of zeros3_df228_test.go: a test that ends waits for messages that are being answered, and later ones are lost. No assertion, no engine code changed.
    With the same delay: 48 of 48 pass. TestDF228* then: normal twice, retire-all, race: PASS. gofmt, go vet: clean.
+3. authority again in full, candidate 6a92534d (the same zeros3.go blob 462a6a2a; the repair above): PASS rc=0, 1399 s, bin 590025974c31.
+   Retired lane: 3981 selected, all fresh: 3699 pass, 282 skip, 0 unexpected skips, 0 failing. run 20270101T191452Z-088265619005.
+   Native lane: 125 selected, all fresh: 114 pass, 11 skip, 0 failing. run 20270101T193707Z-36b45abc4641.
+fast was not run again after the repair, which is in one test file: of what fast covers, gofmt, go vet and the tests of that file ran again.
+Not run: authority-race, the full race lane, root-qualify, normal, all.
+After candidate 6a92534d only files of this directory changed (this one, README, STATE).

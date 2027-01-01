@@ -37,4 +37,5 @@ In memory it is the other way round: mode auto took the walk in 7 ms where all r
 - Complete by codes trusts the codes of the index: `vectors index-check` proves them, a question does not. Recall was measured with few questions here; the peers' reports have more.
 - Not seen by a test: map nodes that are remote while all rows are local; the tier policy does not make that.
 - Cold walks of a graph stay slow (561 waits): nothing here makes them wide. A cold question should go by codes or cells.
-- Gates: raw/gate.txt.
+- Gates (raw/gate.txt): fast passes, first run. **Authority failed once**: TestDF228Partition ended before the last message of its network, a race that the pin has too. The network waits now (test code
+  only); authority then passed in full. fast was not repeated for that one test file.
