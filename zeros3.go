@@ -344547,7 +344547,7 @@ type VectorSearch struct {
 	K       int
 	Within  *float64  // and at most this far
 	Only    []string  // tuples, ascending: no other rows (nil: all rows)
-	reads   *vecReads // the account of a request (section 16zz14; nil: one of its own)
+	reads   *vecReads // the account of a request (section 16zz17; nil: one of its own)
 }
 
 // VectorStats says what a search looked at.
@@ -346443,7 +346443,7 @@ type annGraph struct {
 	front   atomic.Pointer[annVerts]
 	kept    atomic.Int64
 	pool    sync.Pool
-	wide    atomic.Uint64 // float64: rows that the last question by codes had to read, for each of its k (section 16zz14)
+	wide    atomic.Uint64 // float64: rows that the last question by codes had to read, for each of its k (section 16zz17)
 	private bool
 }
 
@@ -346485,7 +346485,7 @@ func (g *annGraph) load(key string, io *annIO) (row, val []byte, err error) {
 type annIO struct {
 	pages int
 	bytes int64
-	x     *vecReads // of the request (section 16zz14; nil: none)
+	x     *vecReads // of the request (section 16zz17; nil: none)
 }
 
 // annKeep keeps a page of n bytes in memory, unless the graph has as many as it may.
@@ -346744,7 +346744,7 @@ func (g *annGraph) walk(w *annWalk, q *annPoint, entries []uint32, want int, mat
 	}
 	look := func(vs []uint32) error {
 		if front == nil {
-			if err := g.ahead(w, vs, false); err != nil {
+			if err := g.ahead(w.io.x, vs, false); err != nil { // those that it has seen are in memory
 				return err
 			}
 		}
@@ -346778,7 +346778,7 @@ func (g *annGraph) walk(w *annWalk, q *annPoint, entries []uint32, want int, mat
 			return nil
 		}
 		if w.io.x.on() {
-			if err := g.ahead(w, w.nextOnes(), true); err != nil {
+			if err := g.ahead(w.io.x, w.nextOnes(), true); err != nil {
 				return err
 			}
 		}
@@ -348015,7 +348015,7 @@ func (s *Store) AnnPrune(id string) (n int, err error) {
 type AnnReader struct {
 	rd *RecordsReader
 	g  *annGraph
-	x  *vecReads // of the request that it is for (section 16zz14; nil: none)
+	x  *vecReads // of the request that it is for (section 16zz17; nil: none)
 }
 
 // annHead reads the definition and the state of an index.
@@ -350495,7 +350495,7 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 			}
 		}
 		return s.VectorsQuery(ctx, &x)
-	case "POST vectors/keep": // section 16zz14
+	case "POST vectors/keep": // section 16zz17
 		var x VectorKeep
 		if err := exactJSON(body, &x); err != nil {
 			return nil, err
@@ -350549,6 +350549,9 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
   index-drop INDEX
   query ID -field NAME (-vector V | -vectors FILE | -like KEY) [-k N] [-metric l2sq|cosine|ip] [-where EXPR] [-select A,B] [-gen N]
         [-mode auto|exact|complete|approx] [-recall R | -effort N] [-use-index ID] [-against N] [-explain]
+                                    the nearest rows, as JSON lines {"query","key","distance","row"}; how they were found is the last line of
+                                    standard error. V is a JSON array, KEY one of a row's key values whose vector is the question, EXPR as
+                                    in records query. -against: then what generation N answers otherwise, {"query","came"|"went"|"moved":...}
   query -snapshot SERIES@N ...      the same of a snapshot: of the generation and the indexes that it names
         [-expect-questions N] [-remote-bytes N] [-remote-requests N]
                                     where old generations are in remote packs: how many questions are going to follow, which says what is worth
@@ -350557,10 +350560,7 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
                                     name a generation and the generations of its indexes that answer for it as one snapshot, a capture: retention
                                     keeps them, and zeros3 capture archive SERIES@N carries them
   snapshots [ID]                    and what of them is missing here
-  places ID -field NAME [-gen N]    which generations of indexes answer, and what is local, cached or remote
-                                    the nearest rows, as JSON lines {"query","key","distance","row"}; how they were found is the last line of
-                                    standard error. V is a JSON array, KEY one of a row's key values whose vector is the question, EXPR as
-                                    in records query. -against: then what generation N answers otherwise, {"query","came"|"went"|"moved":...}`
+  places ID -field NAME [-gen N]    which generations of indexes answer, and what is local, cached or remote`
 
 // vectorClient sends operations on vectors to a store or a server.
 type vectorClient struct {
@@ -351179,7 +351179,7 @@ type VectorQuery struct {
 	Against uint64            `json:"against,omitempty"`
 	Explain bool              `json:"explain,omitempty"`
 
-	Snapshot string        `json:"snapshot,omitempty"` // instead of from: a vector snapshot, SERIES@N, and its indexes alone (section 16zz14)
+	Snapshot string        `json:"snapshot,omitempty"` // instead of from: a vector snapshot, SERIES@N, and its indexes alone (section 16zz17)
 	Expect   int           `json:"expect,omitempty"`   // questions in all that this generation is going to be asked, these among them
 	Budget   *VectorBudget `json:"budget,omitempty"`   // of reads at the remote; beyond it the request ends with an error
 }
@@ -351199,7 +351199,7 @@ type VectorFound struct {
 	FindMS   float64  `json:"find_ms"`
 	FetchMS  float64  `json:"fetch_ms"`
 
-	Way      string       `json:"way,omitempty"`      // rows, codes or walk (section 16zz14)
+	Way      string       `json:"way,omitempty"`      // rows, codes or walk (section 16zz17)
 	IndexAt  *RecordsAt   `json:"index_at,omitempty"` // the generation of the index that was used, with its commitment
 	Measured int          `json:"measured,omitempty"` // codes: rows that they left to be measured
 	Reads    *VectorReads `json:"reads,omitempty"`    // what the request has read so far, if the store has remote packs
@@ -351356,7 +351356,7 @@ type vqAt struct {
 	at     RecordsAt
 	field  *TypedField
 	metric VectorMetric
-	reads  *vecReads   // of the request (section 16zz14)
+	reads  *vecReads   // of the request (section 16zz17)
 	pins   []RecordsAt // the indexes of a snapshot: no others
 }
 
@@ -351804,7 +351804,8 @@ func nearAnnOf(r *nearRun, field *tqField) (nearGraph, string, error) {
 		return nil, "there is no index of vectors: one is of a field of that type", nil
 	}
 	f, _ := x.t.schema.Field(field.Name)
-	l, why, err := r.rd.s.annUsable(x.t, f, x.m, r.q.Graph, nil)
+	x.reads = r.rd.s.newVecReads(nil)
+	l, why, err := r.rd.s.annUsable(x.t, f, x.m, r.q.Graph, x.reads)
 	for i := range l {
 		if i > 0 {
 			l[i].Close()
@@ -351813,6 +351814,7 @@ func nearAnnOf(r *nearRun, field *tqField) (nearGraph, string, error) {
 	if err != nil || len(l) == 0 {
 		return nil, strings.Join(why, "; "), err
 	}
+	l[0].x = x.reads
 	g, err := nearAnnFor(l[0], f, x.q)
 	if err != nil {
 		l[0].Close()
@@ -351834,6 +351836,9 @@ func (x *nearAnn) entries() ([]uint32, error) { return x.r.Entries(), nil }
 func (x *nearAnn) read() int64 { return int64(x.io.pages) * 550 }
 
 func (x *nearAnn) links(of []uint32, each func(int, []uint32) error) error {
+	if err := x.r.g.ahead(x.io.x, of, true); err != nil {
+		return err
+	}
 	for i, v := range of {
 		var l, twins []uint32
 		var err error
@@ -351851,6 +351856,9 @@ func (x *nearAnn) links(of []uint32, each func(int, []uint32) error) error {
 }
 
 func (x *nearAnn) keys(of []uint32, out []string) error {
+	if err := x.r.g.ahead(x.io.x, of, false); err != nil {
+		return err
+	}
 	for i, v := range of {
 		k, err := x.r.g.key(v, &x.io)
 		if err != nil {
@@ -351867,6 +351875,9 @@ func (x *nearAnn) node(key string) (uint32, bool, error) {
 	return x.r.Node(strings.TrimPrefix(key, x.part))
 }
 func (x *nearAnn) measure(of []uint32, out []float64) (bool, error) {
+	if err := x.r.g.ahead(x.io.x, of, false); err != nil {
+		return false, err
+	}
 	return false, x.dist(of, out)
 }
 
@@ -351874,6 +351885,7 @@ func (x *nearAnn) Close() error {
 	if !x.own {
 		return nil
 	}
+	x.r.x.close()
 	return x.r.Close()
 }
 
@@ -352408,7 +352420,7 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 }
 
 // =============================================================================
-// 16zz14. Vectors in tiers: what an answer has to read, where that is, and the cheapest way to it; vector snapshots (`zeros3 vectors`, DF255)
+// 16zz17. Vectors in tiers: what an answer has to read, where that is, and the cheapest way to it; vector snapshots (`zeros3 vectors`, DF255)
 //
 // Old generations of a collection, and of its indexes, may have their content in remote packs (sections 13g, 16z). Map nodes stay local whatever
 // the generation (volMapTier), and they name every block of vectors and every page of an index. So what a way to an answer reads is known,
@@ -352884,26 +352896,26 @@ func (g *annGraph) pages(region string, l []int) (p vtPart, err error) {
 	return p, it.err()
 }
 
-// ahead charges and starts the reads of pages that a walk needs next: of the codes of vs, and of the links of the nearest vertices that it has not followed.
-func (g *annGraph) ahead(w *annWalk, vs []uint32, links bool) error {
-	x := w.io.x
+// ahead charges and starts the reads of pages that a walk needs next: of the codes of vs, or of their links.
+func (g *annGraph) ahead(x *vecReads, vs []uint32, links bool) error {
 	if !x.on() {
 		return nil
 	}
-	region, per, have := annVertKey, g.st.PageV, func(i int) bool { return g.verts[i].Load() != nil }
+	region, per, most, have := annVertKey, g.st.PageV, g.st.Vertices, func(i int) bool { return g.verts[i].Load() != nil }
 	if links {
-		region, per, have = annLinkKey, g.st.PageL, func(i int) bool { return g.links[i].Load() != nil }
+		region, per, most, have = annLinkKey, g.st.PageL, g.st.Linked, func(i int) bool { return g.links[i].Load() != nil }
 	}
 	var l []int
 	for _, v := range vs {
-		if i := int(v) / per; (links || w.seen[v] != w.epoch) && !have(i) && !slices.Contains(l, i) {
+		if i := int(v) / max(per, 1); int(v) < most && !have(i) {
 			l = append(l, i)
 		}
 	}
 	if len(l) == 0 {
 		return nil
 	}
-	p, err := g.pages(region, l)
+	slices.Sort(l)
+	p, err := g.pages(region, slices.Compact(l))
 	if err != nil {
 		return err
 	}
