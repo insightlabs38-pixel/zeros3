@@ -1,0 +1,24 @@
+TestAstraOutputCredit
+TestAstraServedOutput
+TestAstraSpareAdmission
+TestDF42Admission
+TestDF42VerifyIgnoresProgramCache
+TestDF50PurgeFences
+=== RUN   TestAstraOutputCredit
+--- PASS: TestAstraOutputCredit (0.02s)
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/live_split_frame
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (0.45s)
+    --- PASS: TestAstraServedOutput/live_split_frame (0.01s)
+    --- PASS: TestAstraServedOutput/age (0.01s)
+=== RUN   TestAstraSpareAdmission
+--- PASS: TestAstraSpareAdmission (0.01s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.00s)
+=== RUN   TestDF42VerifyIgnoresProgramCache
+2027/01/01 15:30:53 zeros3: authoritative body of manifest 01a2d2f2-bcb8-7804-a750-fdbd142f8c15 unreadable, trying its CDC chunk list: cas: chunk 62c0a27ee04061236cdeb22f3ea92a93fc8e3744c16e2987a75d7455a642bbca is corrupt (content hash mismatch)
+--- PASS: TestDF42VerifyIgnoresProgramCache (0.27s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.00s)
+PASS
