@@ -239,6 +239,7 @@ func df255Course(t *testing.T, s *Store, r *rand.Rand, more ...*VectorIndexBuild
 		part := slices.Clone(rows[g*200 : g*200+300])
 		for i := range part {
 			part[i].Emb = df251Vec(r, df251Dim)
+			part[i].Body = strings.Repeat(fmt.Sprint(g, part[i].ID, ","), i%3*300) // so that the old text is of old generations alone
 			m[part[i].key()] = part[i]
 		}
 		note(df251Load(t, s, id, part, VectorLoad{Op: "update"}))

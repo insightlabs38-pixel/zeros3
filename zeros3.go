@@ -351630,6 +351630,9 @@ func (a *vqAt) fetch(q *VectorQuery, hits [][]VectorCandidate, st *VectorFound) 
 	}
 	slices.Sort(tuples)
 	raws, err := a.rowsOf(tuples)
+	if err == nil {
+		err = a.largeAhead(want, tuples, raws)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -358781,6 +358784,59 @@ func (a *vqAt) rowsOf(tuples []string) ([][]byte, error) {
 		}
 	}
 	return out, a.reads.take(ws)
+}
+
+// largeAhead charges and starts the reads of large values of rows, which are records of their own, and of other vectors that are selected.
+func (a *vqAt) largeAhead(fields, tuples []string, raws [][]byte) error {
+	if !a.reads.on() {
+		return nil
+	}
+	c, err := a.t.pick(fields, true)
+	if err != nil {
+		return err
+	}
+	var r TypedRow
+	var keys []string
+	vectors := map[int][]string{}
+	for i, raw := range raws {
+		if raw == nil {
+			continue
+		}
+		if err := c.row(typedPartRow+tuples[i], raw, &r); err != nil {
+			return err
+		}
+		for k, v := range r.Values {
+			if f := c.want[k]; v.State != TypedUnread {
+			} else if a.t.schema.Fields[f].Type.vector() {
+				vectors[f] = append(vectors[f], tuples[i])
+			} else {
+				keys = append(keys, typedLargeKey(a.t.schema.Fields[f].ID, tuples[i]))
+			}
+		}
+	}
+	for f, l := range vectors {
+		if err := a.t.takeRows(a.reads, &a.t.schema.Fields[f], l); err != nil {
+			return err
+		}
+	}
+	slices.Sort(keys)
+	if err := a.reads.nodes(a.t.rd.root.tree, vtKeys(keys)); err != nil {
+		return err
+	}
+	var ws []remoteWant
+	for _, key := range keys {
+		raw, ok, err := a.t.rd.view.get(key)
+		if err == nil && ok {
+			var v recVal
+			if v, err = recDecode(raw); err == nil {
+				ws = v.wants(ws)
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return a.reads.take(ws)
 }
 
 // byWay answers by the cheapest way that the request allows.
