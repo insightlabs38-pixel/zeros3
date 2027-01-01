@@ -1,0 +1,99 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -375299,8 +375299,8 @@
+ 	if e := ctx.Err(); e != nil {
+ 		return e
+ 	}
+-	n := int64(1)
+ 	empty := false
++	n := int64(1)
+ 	for i, d := range v.Shape {
+ 		if lo[i] < 0 || hi[i] < lo[i] || hi[i] > d {
+ 			return cdfErr("window bounds")
+@@ -375330,24 +375330,41 @@
+ 	if maxBytes > 0 && total > maxBytes {
+ 		return cdfErr("window output budget")
+ 	}
+-	if len(lo) == 0 {
+-		b, e := ReadCDFPoint(r, size, version, v, nil)
+-		if e != nil {
+-			return e
++	rank := len(v.Shape)
++	strides := make([]int64, rank)
++	s := width
++	for i := rank - 1; i >= 0; i-- {
++		strides[i] = s
++		if i > 0 {
++			s, e = cdfMul(s, v.Shape[i])
++			if e != nil {
++				return e
++			}
+ 		}
+-		return emit(b)
+ 	}
+-	point := append([]int64(nil), lo...)
+-	last := len(point) - 1
+-	// For a rank-one record variable the last dimension is the record dimension,
+-	// so adjacent values are separated by the complete record stride.
++	if v.Record {
++		if rank == 0 {
++			return cdfErr("record rank")
++		}
++		strides[0] = v.Stride
++	}
++	// A contiguous suffix can extend across a selected axis only when the
++	// next physical step lands exactly after the current selected suffix.
++	// A one-element axis can always join without changing the span.
++	suffix := rank
+ 	span := width
+-	if !(v.Record && last == 0) {
+-		span, e = cdfMul(hi[last]-lo[last], width)
++	for i := rank - 1; i >= 0; i-- {
++		count := hi[i] - lo[i]
++		if count > 1 && strides[i] != span {
++			break
++		}
++		span, e = cdfMul(span, count)
+ 		if e != nil {
+ 			return e
+ 		}
++		suffix = i
+ 	}
++	point := append([]int64(nil), lo...)
+ 	buf := make([]byte, int(min(int64(1<<20), span)))
+ 	for {
+ 		if e = ctx.Err(); e != nil {
+@@ -375360,28 +375377,21 @@
+ 		if off > size || span > size-off {
+ 			return cdfErr("window source extent")
+ 		}
+-		for pos := int64(0); pos < span; {
++		for p := int64(0); p < span; {
+ 			if e = ctx.Err(); e != nil {
+ 				return e
+ 			}
+-			k := int(min(int64(len(buf)), span-pos))
+-			got, x := r.ReadAt(buf[:k], off+pos)
++			k := int(min(int64(len(buf)), span-p))
++			got, x := r.ReadAt(buf[:k], off+p)
+ 			if x != nil || got != k {
+ 				return errors.Join(x, io.ErrUnexpectedEOF)
+ 			}
+ 			if e = emit(buf[:k]); e != nil {
+ 				return e
+ 			}
+-			pos += int64(k)
+-		}
+-		if v.Record && last == 0 {
+-			point[0]++
+-			if point[0] >= hi[0] {
+-				break
+-			}
+-			continue
++			p += int64(k)
+ 		}
+-		i := last - 1
++		i := suffix - 1
+ 		for ; i >= 0; i-- {
+ 			point[i]++
+ 			if point[i] < hi[i] {

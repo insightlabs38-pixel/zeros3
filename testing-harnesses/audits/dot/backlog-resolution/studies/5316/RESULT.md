@@ -1,0 +1,1 @@
+Exact independently qualified5296-only candidate preflight2cb78872e843f0b2015ade06b8c6be54ed030bd5 SHA594d70d803e5d4c1ac71f577e7338e9344d07ebeb59a3629df42045c7588f1dc clean single parent replay. Full old CDF panel and native actual 144 large windows paired source read count/byte and hash comparison, normal/producer/race pending; no acceptance yet.
