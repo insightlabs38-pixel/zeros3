@@ -1,0 +1,9 @@
+=== RUN   TestNativeOrdinalGraphRank5371
+    reference_test.go:284: cohort0 nodes4096 linked4096 forms[0 4096 0 0] page64 raw90235/85825 warm81628/85637 cold81628/85637 decode104.506309ms/6.03650559s
+    reference_test.go:284: cohort1 nodes2048 linked2048 forms[0 2048 0 0] page64 raw41758/38302 warm36625/38302 cold36625/38302 decode31.871704ms/1.826573887s
+    reference_test.go:284: cohort2 nodes2048 linked2048 forms[0 2048 0 0] page64 raw41844/38364 warm36886/38364 cold36886/38364 decode19.909925ms/1.930510645s
+    reference_test.go:228: controlled duplicate cohort uses valid zero-linked graph: vertices1024 built1024, no ordinal page
+    reference_test.go:314: preserved 128 verified original ordinal pages
+--- PASS: TestNativeOrdinalGraphRank5371 (16.06s)
+PASS
+ok  	command-line-arguments	16.087s

@@ -7813,3 +7813,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual23:12 verifiedef0f000c3f9e5cda9d4f67a256702d1cb17faec8 tree18ddff45001f128284cf28b744a5ab33ce589c96 raw26/26+live. 5376 held; 5381 prefix durable, race active; helper DF259 unchanged, latest catalog2311 then2315 adds 5388 actual spill extent trace. No accepted count change.
 
 - Actual23:17 verified3a87df669e77a704dbd6591e33f0c2370c6a2b9e tree02e0baa754339219c705a0da99727c70d439a5f7 raw9/9+live; 5388 launched3850. Actual23:18 native5381 terminal build/panel/producer/race-build/race/replay all0, finalc74ba8a59c597ef6b254837d025504ec7e82b910 SHAfb804c3c38d47c4ea32c588a9426e5d36fd5df44cd76c9462166473b20340744 #1074 pending strict publication. Active catalog2318 drops terminal5381.
+
+- Actual23:19 verified c896e82c6126d07d9c05b16b32e16f8f4b358c66 treee2ff581b4c9dea05235636529e902f326f983dbb raw25/25+live #1074 accepted5381; user/Activity updated. Actual23:19 native5371 corrected terminal0, 128 actual ordinal artifact pages verified each SHA, model held; source catalog2320 removes terminal and pins actual artifact for5374. 5389 actual reference0 216 arms, 5390 working ahead.
