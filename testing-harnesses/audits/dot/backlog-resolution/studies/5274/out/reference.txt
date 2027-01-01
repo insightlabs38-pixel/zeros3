@@ -1,0 +1,16 @@
+=== RUN   TestCiftiSemanticProjection5274
+    projection_test.go:49: 5269 row_major.dconn.nii queries=32 data input=2864 whole=12800 read calls=177
+    projection_test.go:49: 5269 source.dconn.nii queries=32 data input=130264 whole=591872 read calls=4613
+    projection_test.go:49: 5269 source.dlabel.nii queries=32 data input=2244 whole=4352 read calls=126
+    projection_test.go:49: 5269 source.dscalar.nii queries=32 data input=6524 whole=17408 read calls=83
+    projection_test.go:49: 5269 source.dtseries.nii queries=32 data input=71432 whole=174080 read calls=2360
+    projection_test.go:49: 5269 source.pconn.nii queries=32 data input=220 whole=512 read calls=32
+    projection_test.go:49: 5271 source-3axis.nii queries=32 data input=52156 whole=348160 read calls=5736
+    projection_test.go:49: 5271 source.dconn.nii queries=32 data input=130264 whole=591872 read calls=4613
+    projection_test.go:49: 5271 source.dlabel.nii queries=32 data input=2244 whole=4352 read calls=126
+    projection_test.go:49: 5271 source.dscalar.nii queries=32 data input=6524 whole=17408 read calls=83
+    projection_test.go:49: 5271 source.dtseries.nii queries=32 data input=71432 whole=174080 read calls=2360
+    projection_test.go:49: 5271 source.pconn.nii queries=32 data input=220 whole=512 read calls=32
+--- PASS: TestCiftiSemanticProjection5274 (0.34s)
+PASS
+ok  	command-line-arguments	0.348s
