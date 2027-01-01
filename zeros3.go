@@ -282925,6 +282925,8 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
 	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
 	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true,
+	"GET " + zeros3RecordsPrefix + "vectors/index-status": true, "GET " + zeros3RecordsPrefix + "vectors/index-check": true, "POST " + zeros3RecordsPrefix + "vectors/index-build": true,
+	"POST " + zeros3RecordsPrefix + "vectors/index-refresh": true, "POST " + zeros3RecordsPrefix + "vectors/index-measure": true, "POST " + zeros3RecordsPrefix + "vectors/index-drop": true,
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
 
@@ -331644,6 +331646,11 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
 		{errNoSuchRecord, http.StatusNotFound, "NoSuchKey"},
 		{errIndexStale, http.StatusConflict, "IndexStale"},
+		{errAnnStale, http.StatusConflict, "IndexStale"},
+		{errNoAnn, http.StatusBadRequest, "NotAnIndex"},
+		{errAnnVector, http.StatusUnprocessableEntity, "IndexValueType"},
+		{errAnnCorrupt, http.StatusInternalServerError, "DamagedIndex"},
+		{errAnn, http.StatusBadRequest, "InvalidArgument"},
 		{errVectors, http.StatusBadRequest, "InvalidArgument"},
 		{errVectorsNoLoad, http.StatusNotFound, "NoSuchLoad"},
 		{errIndexUnique, http.StatusConflict, "IndexNotUnique"},
@@ -342140,14 +342147,33 @@ type idxKnown struct {
 	at uint64              // volState.idxSeq when it was made
 	in map[string]string   // index to source
 	of map[string][]string // and back
+	// ann is of for vector indexes (section 16zz11); in has both.
+	ann map[string][]string
 }
 
 // indexesOf lists the collections whose heads say that they are indexes of a source.
 func (s *Store) indexesOf(source string) ([]string, error) {
-	if k := s.vols.idxKnown.Load(); k != nil && k.at == s.vols.idxSeq.Load() {
-		return k.of[source], nil
+	k, err := s.idxKnow()
+	if err != nil {
+		return nil, err
 	}
-	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}}
+	return k.of[source], nil
+}
+
+// annOf lists those that are vector indexes of it.
+func (s *Store) annOf(source string) ([]string, error) {
+	k, err := s.idxKnow()
+	if err != nil {
+		return nil, err
+	}
+	return k.ann[source], nil
+}
+
+func (s *Store) idxKnow() (*idxKnown, error) {
+	if k := s.vols.idxKnown.Load(); k != nil && k.at == s.vols.idxSeq.Load() {
+		return k, nil
+	}
+	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}, ann: map[string][]string{}}
 	ids, err := s.Records()
 	if err != nil {
 		return nil, err
@@ -342163,17 +342189,23 @@ func (s *Store) indexesOf(source string) ([]string, error) {
 		if b, _, ok := idxNoteParse(r.Note); ok {
 			k.in[id] = b.Source
 			k.of[b.Source] = append(k.of[b.Source], id)
+		} else if b, _, ok := annNoteParse(r.Note); ok {
+			k.in[id] = b.Source
+			k.ann[b.Source] = append(k.ann[b.Source], id)
 		}
 	}
 	if !s.sharedOpen { // another process writes what a shared open reads
 		s.vols.idxKnown.Store(k)
 	}
-	return k.of[source], nil
+	return k, nil
 }
 
 // idxNamed is told of every generation of a collection that got its name.
 func (s *Store) idxNamed(r *RecordsRoot) {
 	b, _, is := idxNoteParse(r.Note)
+	if !is {
+		b, _, is = annNoteParse(r.Note)
+	}
 	k := s.vols.idxKnown.Load()
 	if k == nil && is || k != nil && k.in[r.ID] != b.Source {
 		s.vols.idxSeq.Add(1)
@@ -345696,9 +345728,7 @@ type nearGraph interface {
 
 // nearGraphOf opens a graph for a request that answers for exactly the contents of its generation (r.rd), its field and metric: r.q.Graph, or
 // any. Without one it says why.
-var nearGraphOf = func(r *nearRun, field *tqField) (g nearGraph, why string, err error) {
-	return nil, "there is no index of vectors", nil
-}
+var nearGraphOf = nearAnnOf
 
 // nearVectors measures rows of a generation by their own vectors. It is the authority for distances.
 type nearVectors interface {
@@ -345709,6 +345739,9 @@ type nearVectors interface {
 
 // nearVectorsOf opens the vectors of a field for a request.
 var nearVectorsOf = func(r *nearRun, field *tqField) (nearVectors, error) {
+	if src, ok := r.p.src.(*tqTypedRows); ok && field.Type.vector() {
+		return nearTypedOf(r, src.t, field)
+	}
 	if field.Type.Kind != TypedBinary {
 		return nil, tqErr("near is a field of binary, little-endian float32; %q is %s", field.Name, field.Type)
 	}
@@ -345870,31 +345903,36 @@ type nearRun struct {
 	b     tqBatch             // scratch of rows by key
 }
 
-// RecordsNearest answers q.
-func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*NearestResult, error) {
+// nearOpen makes a request ready: its generation, its predicate, its vectors.
+func (s *Store) nearOpen(q *RecordsNearest) (r *nearRun, done func(), err error) {
 	switch {
 	case q.Version != nearVersion:
-		return nil, tqErr("version %d (this build speaks %d)", q.Version, nearVersion)
+		return nil, nil, tqErr("version %d (this build speaks %d)", q.Version, nearVersion)
 	case q.K < 1 || q.K > nearMaxK:
-		return nil, tqErr("k is from 1 to %d", nearMaxK)
+		return nil, nil, tqErr("k is from 1 to %d", nearMaxK)
 	case q.Metric != "l2sq" && q.Metric != "ip" && q.Metric != "cosine":
-		return nil, tqErr("metric %q is not l2sq, ip or cosine", q.Metric)
+		return nil, nil, tqErr("metric %q is not l2sq, ip or cosine", q.Metric)
 	case q.Effort < 0 || q.Effort > nearMaxSet || !q.Approximate && (q.Effort != 0 || q.Graph != ""):
-		return nil, tqErr("graph and effort belong to an approximate answer")
+		return nil, nil, tqErr("graph and effort belong to an approximate answer")
 	}
-	r := &nearRun{q: q}
+	r = &nearRun{q: q}
 	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead, each: func([]string, []int32) error { return nil }}
 	p, rd, done, err := s.tqOpen(rq)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	defer done()
+	ok := false
+	defer func() {
+		if !ok {
+			done()
+		}
+	}()
 	r.p, r.rd = p, rd
 	if r.field = slices.IndexFunc(p.fields, func(f tqField) bool { return f.Name == q.Near }); r.field < 0 {
-		return nil, tqErr("there is no field %q", q.Near)
+		return nil, nil, tqErr("there is no field %q", q.Near)
 	}
 	if r.by, err = nearVectorsOf(r, &p.fields[r.field]); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if len(q.Select) == 0 {
 		p.sel = slices.DeleteFunc(p.sel, func(f int) bool { return f == r.field })
@@ -345907,10 +345945,23 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 	if r.reads = st.Estimate * tqFetch; st.Path != "index" {
 		n, err := p.reads(rd)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		r.reads = int64(n)
 	}
+	ok = true
+	return r, done, nil
+}
+
+// RecordsNearest answers q.
+func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*NearestResult, error) {
+	r, done, err := s.nearOpen(q)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	p := r.p
+	st := &p.res.Stats
 	var g nearGraph
 	if q.Approximate {
 		var why string
@@ -346233,6 +346284,10 @@ func nearSpread[T any](l []T, n int) (out []T) {
 // find makes the set for the walk.
 func (w *nearWalk) find(ctx context.Context) error {
 	r := w.r
+	if r.set != nil { // by a question before, of the same request
+		r.res.Stats.Matches = int64(len(r.keys))
+		return nil
+	}
 	r.keys, r.res.Stats.Matches = []string{}, 0
 	err := r.find(ctx, func(keys []string) error {
 		if r.keys = keys; len(keys) > nearMaxSet {

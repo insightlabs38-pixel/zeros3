@@ -714,7 +714,25 @@ func (x *df251IVF) name() string          { return "ivf@1" }
 func (x *df251IVF) tuned() []VectorRecall { return x.table }
 func (x *df251IVF) close()                {}
 
-func (x *df251IVF) search(_ context.Context, raw []byte, k, effort int, allow map[string]bool) ([]VectorCandidate, int64, bool, error) {
+func (x *df251IVF) search(_ context.Context, raw []byte, k, effort int) ([]VectorCandidate, int64, bool, error) {
+	return x.among(raw, k, effort, nil)
+}
+
+func (x *df251IVF) within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (out [][]VectorCandidate, n int64, complete bool, err error) {
+	root := x.t.Root()
+	l, err := (&vqAt{s: x.t.rd.s, t: x.t, at: df251At(root)}).selected(ctx, where)
+	allow := map[string]bool{}
+	for _, t := range l {
+		allow[t] = true
+	}
+	for _, q := range asks {
+		h, m, c, _ := x.among(q, k, effort, allow)
+		out, n, complete = append(out, h), n+m, c
+	}
+	return out, n, complete, err
+}
+
+func (x *df251IVF) among(raw []byte, k, effort int, allow map[string]bool) ([]VectorCandidate, int64, bool, error) {
 	q := df251Floats(raw)
 	order := make([]int, len(x.pivots))
 	for i := range order {
@@ -770,8 +788,9 @@ func TestDF251Choice(t *testing.T) {
 			x.cells[best] = append(x.cells[best], df251Near{row: row})
 		}
 	}
-	vqIndexHook = func(a *vqAt, q *VectorQuery) ([]vqIndex, []string, error) { return []vqIndex{x}, nil, nil }
-	defer func() { vqIndexHook = nil }()
+	was := vqIndexes
+	vqIndexes = func(a *vqAt, q *VectorQuery) ([]vqIndex, []string, error) { return []vqIndex{x}, nil, nil }
+	defer func() { vqIndexes = was }()
 	all := func(df251Row) bool { return true }
 	q := VectorQuery{Version: 1, From: df251At(root), Field: "emb", K: 10}
 	to := [][]float32{df251Vec(r, df251Dim), df251Vec(r, df251Dim)}
@@ -805,11 +824,11 @@ func TestDF251Choice(t *testing.T) {
 		}
 		truth = append(truth, l)
 	}
-	x.table = must2(vqMeasure(t.Context(), x, asks, truth, 10, []int{1, 2, 4, 8, 12, 16}))
+	x.table = must2(vqMeasure(t.Context(), x, asks, nil, truth, 10, []int{1, 2, 4, 8, 12, 16}, 1<<20))
 	for i, e := range x.table {
 		sum := 0.0
 		for j, v := range asks {
-			hits, _, _, _ := x.search(t.Context(), v, 10, e.Effort, nil)
+			hits, _, _, _ := x.search(t.Context(), v, 10, e.Effort)
 			n := 0
 			for _, h := range hits {
 				n += b2i(h.Distance <= truth[j][9].Distance)

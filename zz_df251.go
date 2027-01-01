@@ -418,9 +418,13 @@ type VectorLoaded struct {
 	Root      *RecordsRoot   `json:"root"`
 	Merged    *RecordsMerged `json:"merged,omitempty"` // the head had moved on
 	Load      VectorLoad     `json:"load"`
+	Behind    []string       `json:"behind,omitempty"` // vector indexes that did not follow, and why: refresh them
 }
 
-// VectorLoadCommit publishes a load of rows rows as the next generation of its collection and ends it. With an error the stage stays.
+// VectorLoadCommit publishes a load of rows rows as the next generation of its collection and ends it. With an error the stage stays. The
+// indexes named go on with it ("all": every vector index of the collection). One of section 16zz7 does in the same decision; one of vectors is
+// brought to the stage before, however long that takes, so that it answers for the new generation from its first moment; if the head had moved
+// on, after it.
 func (s *Store) VectorLoadCommit(ctx context.Context, stage string, rows int64, note string, indexes []string) (*VectorLoaded, error) {
 	t, l, err := s.vlOpen(stage)
 	if err != nil {
@@ -432,6 +436,41 @@ func (s *Store) VectorLoadCommit(ctx context.Context, stage string, rows int64, 
 	}
 	from := t.rd.root
 	out := &VectorLoaded{Load: l}
+	var anns, others []string
+	for _, x := range indexes {
+		if x == "all" {
+			all, err := s.annOf(l.To)
+			if err != nil {
+				return nil, err
+			}
+			anns = append(anns, all...)
+		} else if source, _, _, err := s.vectorIndexSource(x); err == nil && source == l.To {
+			anns = append(anns, x)
+		} else if errors.Is(err, errNoAnn) {
+			others = append(others, x)
+		} else {
+			return nil, cmp.Or(err, vlErr("%s is an index of %s", x, source))
+		}
+	}
+	follow := func(t *TypedReader) error {
+		for _, x := range anns {
+			_, report, _, err := s.vectorIndexSource(x)
+			if err == nil {
+				err = s.vectorRefresh(ctx, x, t, false, report)
+			}
+			if err != nil {
+				return fmt.Errorf("index %s: %w", x, err)
+			}
+		}
+		return nil
+	}
+	if head, err := s.RecordsRootAt(l.To, 0); err != nil {
+		return nil, err
+	} else if head.Gen == l.Base && head.tree != from.tree {
+		if err := follow(t); err != nil {
+			return nil, err
+		}
+	}
 	for range 8 { // other writers may go on beside a load that merges
 		head, err := s.RecordsRootAt(l.To, 0)
 		if err != nil {
@@ -442,7 +481,7 @@ func (s *Store) VectorLoadCommit(ctx context.Context, stage string, rows int64, 
 			break
 		}
 		at := hex.EncodeToString(from.commit[:])
-		r := TransactionRoot{Records: l.To, Expect: head.Gen, Commitment: hex.EncodeToString(head.commit[:]), Indexes: indexes, line: true}
+		r := TransactionRoot{Records: l.To, Expect: head.Gen, Commitment: hex.EncodeToString(head.commit[:]), Indexes: others, line: true}
 		if note != "" {
 			r.Note, _ = json.Marshal(note)
 		}
@@ -475,7 +514,18 @@ func (s *Store) VectorLoadCommit(ctx context.Context, stage string, rows int64, 
 		return nil, fmt.Errorf("%w: other writers of %s are faster than the load", errRecordsConflict, l.To)
 	}
 	t.Close()
-	return out, s.RecordsDelete(stage)
+	if err := s.RecordsDelete(stage); err != nil || len(anns) == 0 {
+		return out, err
+	}
+	now, err := s.TypedOpen(l.To, out.Root.Gen) // an index names where its rows are from: not a stage that is gone
+	if err == nil {
+		err = follow(now)
+		now.Close()
+	}
+	if err != nil { // the rows are there, and answers are exact without an index
+		out.Behind = append(out.Behind, err.Error())
+	}
+	return out, nil
 }
 
 // VectorLoadDrop gives a load up.
@@ -492,12 +542,48 @@ func (s *Store) VectorLoadDrop(stage string) error {
 
 // vectorsOp carries out the operations below "vectors/" for recordsOp. ownRecords checked id.
 func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
-	q := parseVolQuery(rawQuery, "id", "rows", "note", "index")
-	id, rows := q.q.Get("id"), q.num("rows", false)
+	q := parseVolQuery(rawQuery, "id", "gen", "rows", "note", "index", "rebuild")
+	id, gen, rows, rebuild := q.q.Get("id"), uint64(q.num("gen", false)), q.num("rows", false), q.flag("rebuild")
 	if q.err != nil {
 		return nil, q.err
 	}
+	if strings.Contains(op, "/index-") && op != "POST vectors/index-build" && op != "GET vectors/index-status" && o != nil { // an index that came from elsewhere reads nothing of another's
+		source, _, _, err := s.vectorIndexSource(id)
+		if err == nil {
+			err = s.ownHas(o, "records", source, errNoSuchRecords)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
 	switch op {
+	case "GET vectors/index-status":
+		if source, _, _, err := s.vectorIndexSource(id); err == nil { // of one index
+			if err := s.ownHas(o, "records", source, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+			x, err := s.vectorIndexAt(id, source)
+			return []*VectorIndexStatus{x}, err
+		}
+		return s.VectorIndexes(id)
+	case "POST vectors/index-build":
+		var x VectorIndexBuild
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		return s.VectorIndexCreate(ctx, id, &x)
+	case "POST vectors/index-refresh":
+		return s.VectorIndexRefresh(ctx, id, gen, rebuild)
+	case "POST vectors/index-measure":
+		var x VectorTune
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		return s.VectorIndexMeasure(ctx, id, x)
+	case "POST vectors/index-drop":
+		return map[string]string{"dropped": id}, s.VectorIndexDrop(id)
+	case "GET vectors/index-check":
+		return s.AnnVerify(id, gen)
 	case "GET vectors/loads":
 		l, err := s.VectorLoads(id)
 		return slices.DeleteFunc(l, func(x VectorLoading) bool { return s.ownHas(o, "records", x.Stage, errNoSuchRecords) != nil }), err
@@ -520,6 +606,9 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 			indexes = strings.Split(l, ",")
 		}
 		for _, x := range indexes {
+			if x == "all" {
+				continue
+			}
 			if err := s.ownHas(o, "records", x, errNoSuchRecords); err != nil {
 				return nil, err
 			}
@@ -552,6 +641,14 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
                                     goes on when the same command is given again
   loads [ID]                        loads that did not end
   drop STAGE                        give one up
+  index-build ID -field NAME [-metric M] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
+                                    an index of the vectors of a generation; what share of the true nearest rows it finds, and at what
+                                    effort, is measured with rows of the collection, or with questions of a file, and kept with it
+  index-status ID                   the indexes of a collection, or one index: what each answers for, its size, what was measured
+  index-refresh INDEX [-gen N] [-rebuild]   bring it to a generation of its source, or make it anew
+  index-measure INDEX [-k N] [-sample N | -vectors FILE]
+  index-check INDEX [-gen N]        prove it against its source
+  index-drop INDEX
   query ID -field NAME (-vector V | -vectors FILE | -like KEY) [-k N] [-metric l2sq|cosine|ip] [-where EXPR] [-select A,B] [-gen N]
         [-mode auto|exact|approx] [-recall R | -effort N] [-use-index ID] [-against N] [-explain]
                                     the nearest rows, as JSON lines {"query","key","distance","row"}; how they were found is the last line of
@@ -930,6 +1027,18 @@ func (x *loadRuns) merge(fn func(loadRow) error) error {
 	return nil
 }
 
+// indexField says of which field of which collection an index is.
+func (c *vectorClient) indexField(id string) (source, field string, err error) {
+	var l []VectorIndexStatus
+	if err = c.ask("GET vectors/index-status", url.Values{"id": {id}}, nil, &l); err != nil {
+		return "", "", err
+	}
+	if len(l) != 1 || l[0].ID != id {
+		return "", "", vlErr("%s is no index of vectors", id)
+	}
+	return l[0].Of, l[0].Field, nil
+}
+
 // questions reads the vectors of a file into a request.
 func (c *vectorClient) questions(q *VectorQuery, name string, round bool) error {
 	_, field, err := vecSchema(c.call, q.From.ID, q.Field, q.From.Generation)
@@ -978,7 +1087,7 @@ func runVectors(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	n, known := map[string]int{"load": 2, "loads": 0, "drop": 1, "query": 1}[cmd]
+	n, known := map[string]int{"load": 2, "loads": 0, "drop": 1, "query": 1, "index-build": 1, "index-status": 1, "index-refresh": 1, "index-measure": 1, "index-check": 1, "index-drop": 1}[cmd]
 	if !known {
 		usage()
 	}
@@ -996,15 +1105,16 @@ func runVectors(args []string) {
 	metric, mode, recall, effort := f.String("metric", "", "query: l2sq, cosine or ip"), f.String("mode", "", "query: auto, exact or approx"), f.Float64("recall", 0, "query: the share of the true nearest rows wanted of an index"), f.Int("effort", 0, "query: how wide an index is searched")
 	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
 	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
+	sample, unmeasured, rebuild := f.Int("sample", 0, "index-build, index-measure: so many rows are the questions"), f.Bool("unmeasured", false, "index-build: do not measure it"), f.Bool("rebuild", false, "index-refresh: from the rows alone")
 	round := f.Bool("round", false, "elements that float32 does not have become the nearest it has")
 	part := f.Int("part", 32, "MiB sent at once, about")
 	var indexes idxList
 	f.Var(&indexes, "index", "load: an index that goes on with the collection in the same decision")
 	arg := recordsArgs(f, args[1:])
-	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 {
+	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || cmd == "index-build" && *field == "" || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 {
 		usage()
 	}
-	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "load" || cmd == "drop", false, fail)
+	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "load" || cmd == "drop" || strings.HasPrefix(cmd, "index-") && cmd != "index-status" && cmd != "index-check", false, fail)
 	c := &vectorClient{call, *part << 20}
 	var out any
 	var err error
@@ -1019,6 +1129,34 @@ func runVectors(args []string) {
 		err = c.ask("GET vectors/loads", q, nil, &out)
 	case "drop":
 		err = c.ask("POST vectors/drop", url.Values{"id": {arg[0]}}, nil, &out)
+	case "index-status", "index-check", "index-drop", "index-refresh":
+		q := url.Values{"id": {arg[0]}}
+		if *gen > 0 {
+			q.Set("gen", strconv.FormatUint(*gen, 10))
+		}
+		if *rebuild {
+			q.Set("rebuild", "1")
+		}
+		out, err = c.call(map[bool]string{true: "GET", false: "POST"}[cmd == "index-status" || cmd == "index-check"]+" vectors/"+cmd, q, nil)
+	case "index-build", "index-measure":
+		tune := VectorTune{K: *k, Sample: *sample}
+		x := VectorQuery{From: RecordsAt{ID: arg[0]}, Field: *field}
+		if *vectors != "" {
+			if cmd == "index-measure" {
+				x.From.ID, x.Field, err = c.indexField(arg[0])
+				fail(err)
+			}
+			fail(c.questions(&x, *vectors, *round))
+			tune.Vectors = x.Vectors
+		}
+		body := any(&tune)
+		if cmd == "index-build" {
+			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Tune: tune, Without: *unmeasured}
+		}
+		b, err := json.Marshal(body)
+		fail(err)
+		out, err = c.call("POST vectors/"+cmd, url.Values{"id": {arg[0]}}, b)
+		fail(err)
 	case "query":
 		x := VectorQuery{Version: vqVersion, From: RecordsAt{ID: arg[0], Generation: *gen}, Field: *field, Metric: VectorMetric(*metric), K: *k, Mode: *mode, Recall: *recall,
 			Effort: *effort, Index: *index, Against: *against, Explain: *explain}

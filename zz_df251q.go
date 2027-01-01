@@ -25,6 +25,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -89,8 +90,10 @@ type VectorAnswers struct {
 // vqIndex is an index that answers for the generation in question.
 type vqIndex interface {
 	name() string
-	// search gives up to k rows that allow lets through (nil: all), nearest first, with exact distances.
-	search(ctx context.Context, q []byte, k, effort int, allow map[string]bool) (hits []VectorCandidate, compared int64, complete bool, err error)
+	// search gives up to k rows, nearest first, with exact distances.
+	search(ctx context.Context, ask []byte, k, effort int) (hits []VectorCandidate, compared int64, complete bool, err error)
+	// within is search for many questions among the rows that an expression selects.
+	within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (hits [][]VectorCandidate, compared int64, complete bool, err error)
 	// tuned is what was measured of it.
 	tuned() []VectorRecall
 	close()
@@ -283,7 +286,7 @@ func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int
 	if q.Mode == "exact" {
 		return nil, nil
 	}
-	l, why, err := a.s.vqIndexes(a, q)
+	l, why, err := vqIndexes(a, q)
 	defer func() {
 		for _, x := range l {
 			x.close()
@@ -293,7 +296,7 @@ func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int
 		return nil, err
 	}
 	for _, x := range l {
-		effort, measured, no := vqEffort(x.tuned(), q, k)
+		effort, measured, no := vqEffort(x.tuned(), q, q.K)
 		if no != "" {
 			st.Why = append(st.Why, x.name()+": "+no)
 			continue
@@ -302,21 +305,24 @@ func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int
 		if q.Explain {
 			return nil, nil
 		}
-		var allow map[string]bool
 		if q.Where != nil {
-			if allow, err = a.allowed(ctx, q.Where); err != nil {
-				return nil, err
-			}
+			hits, n, complete, err := x.within(ctx, asks, k, effort, q.Where)
+			st.Compared, st.Complete, st.Recall = st.Compared+n, complete, 0 // it was measured without an expression
+			return hits, err
 		}
 		hits := make([][]VectorCandidate, len(asks))
-		st.Complete = true
-		for i, v := range asks {
-			h, n, complete, err := x.search(ctx, v, k, effort, allow)
-			if err != nil {
-				return nil, err
-			}
-			hits[i], st.Compared, st.Complete = h, st.Compared+n, st.Complete && complete
+		var compared, whole atomic.Int64
+		err := vqEach(len(asks), true, func(i int) error {
+			h, n, complete, err := x.search(ctx, asks[i], k, effort)
+			hits[i] = h
+			compared.Add(n)
+			whole.Add(int64(b2i(complete)))
+			return err
+		})
+		if err != nil {
+			return nil, err
 		}
+		st.Compared, st.Complete = st.Compared+compared.Load(), whole.Load() == int64(len(asks))
 		return hits, nil
 	}
 	return nil, nil
@@ -425,19 +431,25 @@ func vqEffort(l []VectorRecall, q *VectorQuery, k int) (effort int, recall float
 	return 0, 0, fmt.Sprintf("no effort that was measured gives a recall of %g at k %d", want, k)
 }
 
-// vqMeasure fills such a table for an index from true answers (of at least k hits where there are so many rows).
-func vqMeasure(ctx context.Context, x vqIndex, asks [][]byte, truth [][]VectorCandidate, k int, efforts []int) (out []VectorRecall, err error) {
+// vqMeasure fills such a table for an index from true answers (of at least k hits where there are so many rows), until no row is missing or a
+// question compares more than most vectors.
+func vqMeasure(ctx context.Context, x vqIndex, asks [][]byte, self []string, truth [][]VectorCandidate, k int, efforts []int, most int64) (out []VectorRecall, err error) {
 	for _, e := range efforts {
 		shares := make([]float64, 0, len(asks))
 		r := VectorRecall{K: k, Effort: e, Questions: len(asks)}
 		began := time.Now()
 		for i, v := range asks {
-			hits, n, _, err := x.search(ctx, v, k, e, nil)
+			hits, n, _, err := x.search(ctx, v, k+b2i(self != nil), e)
 			if err != nil {
 				return nil, err
 			}
 			r.Compared += float64(n)
-			want := truth[i][:min(k, len(truth[i]))]
+			want := truth[i]
+			if self != nil { // a row finds itself: that says nothing
+				other := func(h VectorCandidate) bool { return h.Tuple == self[i] }
+				hits, want = slices.DeleteFunc(hits, other), slices.DeleteFunc(slices.Clone(want), other)
+			}
+			want = want[:min(k, len(want))]
 			if len(want) == 0 {
 				shares = append(shares, 1)
 				continue
@@ -464,7 +476,7 @@ func vqMeasure(ctx context.Context, x vqIndex, asks [][]byte, truth [][]VectorCa
 		r.Least = max(0, r.Recall*n/(n+1)-2*math.Sqrt(sq/n/(n+1)))
 		slices.Sort(shares)
 		r.Tenth = shares[len(shares)/10]
-		if out = append(out, r); r.Recall == 1 && r.Least > 0.99 {
+		if out = append(out, r); r.Recall == 1 || r.Compared > float64(most) {
 			break
 		}
 	}

@@ -157,11 +157,16 @@ func (d *VectorIndexDef) check() error {
 	d.Version, d.Element = cmp.Or(d.Version, annVersion), cmp.Or(d.Element, "float32")
 	d.Metric, d.Degree, d.Effort, d.Spread = cmp.Or(d.Metric, "l2sq"), cmp.Or(d.Degree, 32), cmp.Or(d.Effort, 100), cmp.Or(d.Spread, 120)
 	d.Field.Type = cmp.Or(d.Field.Type, "binary")
+	if t, ok := vecTypeOf(d.Field.Type); ok && t.Kind == TypedVector { // a field of section 16zz10 says it all
+		d.Dim, d.Element = cmp.Or(d.Dim, int(t.Dim)), t.String()[len("vector("):len("vector(")+7]
+	}
 	switch {
 	case d.Version != annVersion:
 		return bad("definition of version %d (this build speaks %d)", d.Version, annVersion)
-	case d.Element != "float32" || d.Field.Type != "binary":
-		return bad("vectors are float32, little-endian, in a binary field")
+	case d.Field.Type != "binary" && d.Field.Type != fmt.Sprintf("vector(%s,%d)", d.Element, d.Dim):
+		return bad("field %q of type %q with %d %s: an index is of a dense vector field", d.Field.Path, d.Field.Type, d.Dim, d.Element)
+	case d.Field.Type == "binary" && d.Element != "float32":
+		return bad("vectors in a binary field are float32, little-endian")
 	case d.Dim < 1 || d.Dim > annDimMax:
 		return bad("dim is 1 to %d", annDimMax)
 	case d.Metric != "l2sq" && d.Metric != "cosine" && d.Metric != "ip":
@@ -179,11 +184,28 @@ type annPlan struct {
 	def  VectorIndexDef
 	hash [32]byte
 	rows *idxPlan // how rows are read: an index of section 16zz7 over the field alone
+
+	mu    sync.Mutex
+	views []*annView // of a vector field, by source generation; a refresh reads two
+}
+
+// annView reads the vectors of a field of section 16zz10 row by row.
+type annView struct {
+	src *RecordsReader
+	sel *typedSel
 }
 
 func (d VectorIndexDef) plan() (*annPlan, error) {
 	if err := d.check(); err != nil {
 		return nil, err
+	}
+	if d.Field.Type != "binary" {
+		if d.Format != "typed" || !isHexDigest(d.Schema) || d.Field.ID == 0 {
+			return nil, fmt.Errorf("%w: an index of a typed collection names its schema and its field by ID", errAnn)
+		}
+		rows := &idxPlan{def: IndexDef{Source: d.Source, Format: d.Format, Schema: d.Schema, Fields: []IndexField{d.Field}},
+			idxFormat: &idxFormat{part: typedPartRow, count: func(r *RecordsRoot) int64 { return r.Rows }, val: true}}
+		return &annPlan{def: d, hash: d.Hash(), rows: rows}, nil
 	}
 	rows, err := IndexDef{Source: d.Source, Format: d.Format, Schema: d.Schema, Fields: []IndexField{d.Field}}.plan()
 	if err != nil {
@@ -208,6 +230,13 @@ func (p *annPlan) vector(src *RecordsReader, key string, raw []byte) ([]float32,
 		}
 	}
 	bad := func(err error) error { return fmt.Errorf("%w: row %q: %w", errAnnVector, key, err) }
+	if p.def.Field.Type != "binary" {
+		v, err := p.typed(src, key, val)
+		if err != nil {
+			return nil, bad(err)
+		}
+		return v, nil
+	}
 	var out [1]IndexValue
 	if err := p.rows.extract(src, key, val, out[:]); err != nil {
 		return nil, bad(err)
@@ -232,6 +261,45 @@ func (p *annPlan) vector(src *RecordsReader, key string, raw []byte) ([]float32,
 		return nil, nil
 	}
 	return v, nil
+}
+
+// typed is vector for a field of section 16zz10. A float64 element becomes the nearest float32, for the code only: answers are measured by the field.
+func (p *annPlan) typed(src *RecordsReader, key string, val []byte) ([]float32, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	i := slices.IndexFunc(p.views, func(v *annView) bool { return v.src == src })
+	if i < 0 {
+		t, err := typedReaderOf(src)
+		if err != nil {
+			return nil, err
+		}
+		at, ok := t.schema.byID(p.def.Field.ID)
+		if !ok || t.schema.Fields[at].Type.String() != p.def.Field.Type {
+			return nil, fmt.Errorf("%w: the source has no field %d of type %s any more", errAnn, p.def.Field.ID, p.def.Field.Type)
+		}
+		if p.views = append(p.views, &annView{src, &typedSel{t: t, want: []int{at}, plans: map[uint32]*typedPlan{}}}); len(p.views) > 2 {
+			p.views = p.views[1:]
+		}
+		i = len(p.views) - 1
+	}
+	var row TypedRow
+	if err := p.views[i].sel.decode(key, val, &row); err != nil || row.Values[0].State != TypedPresent {
+		return nil, err
+	}
+	at, _ := p.views[i].sel.t.schema.byID(p.def.Field.ID)
+	t := p.views[i].sel.t.schema.Fields[at].Type
+	out, zero := make([]float32, t.Dim), true
+	for j := range out {
+		out[j] = float32(t.vecElem(row.Values[0].B, j))
+		if x := float64(out[j]); x-x != 0 {
+			return nil, fmt.Errorf("value %d is no float32", j)
+		}
+		zero = zero && out[j] == 0
+	}
+	if zero && p.def.Metric == "cosine" {
+		return nil, nil
+	}
+	return out, nil
 }
 
 // annDistance is the distance of an answer, computed from the vectors themselves, in 8 lanes of float64 without fused steps: l2sq the sum of squared
@@ -1575,14 +1643,14 @@ func (s *Store) AnnCreate(def VectorIndexDef, o AnnRefreshOptions) (*AnnResult, 
 }
 
 func (s *Store) annCreateAs(id string, def VectorIndexDef, o AnnRefreshOptions) (*AnnResult, error) {
-	if err := def.check(); err != nil {
-		return nil, err
-	}
 	d := IndexDef{Source: def.Source, Format: def.Format, Schema: def.Schema, Fields: []IndexField{def.Field}}
 	if err := s.idxTypedDef(&d, 0); err != nil { // a field of a typed collection by name
 		return nil, err
 	}
 	def.Format, def.Schema, def.Field = d.Format, d.Schema, d.Fields[0]
+	if err := def.check(); err != nil {
+		return nil, err
+	}
 	p, err := def.plan()
 	if err != nil {
 		return nil, err
@@ -2323,7 +2391,13 @@ func (s *Store) AnnFor(id string, src *RecordsRoot) (*AnnReader, error) {
 
 // AnnList gives the collections that are vector indexes of a source ("": of any), by their heads.
 func (s *Store) AnnList(source string) ([]*RecordsRoot, error) {
-	ids, err := s.Records()
+	var ids []string
+	var err error
+	if source == "" {
+		ids, err = s.Records()
+	} else {
+		ids, err = s.annOf(source)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -2398,6 +2472,7 @@ func (c *annCache) other(g *annGraph) *annGraph {
 // AnnQuery asks for the K rows nearest to Vector.
 type AnnQuery struct {
 	Vector []float32
+	Value  []byte // of a field of section 16zz10: the question as such a value (nil: made of Vector)
 	K      int
 	Effort int      // rows that the walk keeps: more find more (0: annEffort)
 	Read   int      // candidates read from the source (0: annRead)
@@ -2550,6 +2625,9 @@ func (r *AnnReader) Search(ctx context.Context, src *RecordsReader, q AnnQuery) 
 		return nil, err
 	}
 	g := r.g
+	if g.p.def.Field.Type != "binary" {
+		return a, r.measured(ctx, src, &q, c, a)
+	}
 	defer g.s.beginRead()()
 	for i, x := range c {
 		if i%64 == 0 && ctx.Err() != nil {
@@ -2583,6 +2661,53 @@ func (r *AnnReader) Search(ctx context.Context, src *RecordsReader, q AnnQuery) 
 	return a, nil
 }
 
+// measured fills an answer with the nearest candidates by their vectors, as section 16zz10 measures.
+func (r *AnnReader) measured(ctx context.Context, src *RecordsReader, q *AnnQuery, c []annCand, a *AnnAnswer) error {
+	t, f, val, err := r.g.p.question(src, q)
+	if err != nil {
+		return err
+	}
+	tuples := make([]string, len(c))
+	for i, x := range c {
+		var io annIO
+		if tuples[i], err = r.g.key(x.v, &io); err != nil {
+			return err
+		}
+	}
+	slices.Sort(tuples)
+	l, err := t.Exact(ctx, f.Name, VectorMetric(r.g.p.def.Metric), val, tuples)
+	if err != nil {
+		return err
+	}
+	if a.Read = len(tuples); len(l) != len(tuples) {
+		return fmt.Errorf("%w: the source has no vector for %d of %d rows", errAnnCorrupt, len(tuples)-len(l), len(tuples))
+	}
+	for _, x := range l[:min(len(l), q.K)] {
+		a.Hits = append(a.Hits, AnnHit{x.Tuple, x.Distance})
+	}
+	return nil
+}
+
+// question gives the typed reader of a source generation, the field there, and the question as a value of it.
+func (p *annPlan) question(src *RecordsReader, q *AnnQuery) (t *TypedReader, f *TypedField, val []byte, err error) {
+	if t, err = typedReaderOf(src); err != nil {
+		return nil, nil, nil, err
+	}
+	at, ok := t.schema.byID(p.def.Field.ID)
+	if !ok || t.schema.Fields[at].Type.String() != p.def.Field.Type {
+		return nil, nil, nil, fmt.Errorf("%w: the source has no field %d of type %s any more", errAnn, p.def.Field.ID, p.def.Field.Type)
+	}
+	f = &t.schema.Fields[at]
+	if val = q.Value; val == nil {
+		v, err := VectorValue(f.Type, q.Vector)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		val = v.B
+	}
+	return t, f, val, nil
+}
+
 func annHitCmp(x, y AnnHit) int {
 	return cmp.Or(cmp.Compare(x.Distance, y.Distance), strings.Compare(x.Key, y.Key))
 }
@@ -2598,6 +2723,21 @@ func (s *Store) AnnScan(ctx context.Context, def VectorIndexDef, src *RecordsRea
 	}
 	a := &AnnAnswer{How: "scan", Complete: true}
 	if annZero(p, q.Vector) {
+		return a, nil
+	}
+	if def.Field.Type != "binary" && q.Match == nil {
+		t, f, val, err := p.question(src, &q)
+		if err != nil {
+			return nil, err
+		}
+		l, st, err := t.Nearest(ctx, &VectorSearch{Field: f.Name, Metric: VectorMetric(def.Metric), Queries: [][]byte{val}, K: q.K})
+		if err != nil {
+			return nil, err
+		}
+		a.Compared, a.Read = int(src.root.Rows), int(st.Vectors)
+		for _, x := range l[0] {
+			a.Hits = append(a.Hits, AnnHit{x.Tuple, x.Distance})
+		}
 		return a, nil
 	}
 	err = p.each(src, func(key string, raw []byte) error {
