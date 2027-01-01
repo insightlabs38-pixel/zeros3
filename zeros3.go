@@ -282936,7 +282936,8 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST merge": // what it reads besides is in the body: recordsOp checks it
+	case "POST query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
 }
@@ -330615,6 +330616,20 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			return nil, err
 		}
 		return s.RecordsCommit(q.q.Get("id"), &b)
+	case "POST query":
+		q := parseVolQuery(rawQuery)
+		if q.err != nil {
+			return nil, q.err
+		}
+		var x RecordsQuery
+		if err := volJSON(body, &x); err != nil {
+			return nil, err
+		}
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		if err := s.ownHas(o, "records", x.From.ID, errNoSuchRecords); err != nil {
+			return nil, err
+		}
+		return s.queryReply(ctx, &x)
 	case "POST merge":
 		q := parseVolQuery(rawQuery, "id")
 		if q.err != nil {
@@ -330688,7 +330703,12 @@ func writeRecordsError(w http.ResponseWriter, err error) {
 		status int
 		code   string
 	}{
+		{errRecordsBase, http.StatusConflict, "NoMergeBase"},
 		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
+		{errQuery, http.StatusBadRequest, "InvalidArgument"},
+		{errQueryToken, http.StatusBadRequest, "InvalidToken"},
+		{errQueryBudget, http.StatusBadRequest, "QueryTooBroad"},
+		{errQueryRow, http.StatusConflict, "RowsAreNotAsDeclared"},
 		{errRecordsCheck, http.StatusPreconditionFailed, "RecordsConditionFailed"},
 		{errRecords, http.StatusBadRequest, "InvalidArgument"},
 		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
@@ -330755,6 +330775,12 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   get ID KEY [-gen N]               the value, as it is, on standard output
   scan ID [-gen N] [-from K] [-to K] [-prefix P] [-after K] [-reverse] [-limit N] [-values]   records as JSON lines
   diff ID [-gen N] [-to N] [-to-id ID2] [-values]   what changed between two generations, as JSON lines
+  merge ID FROM [-gen N] [-base ID@N] [-prefer ours|theirs] [-resolve FILE] [-expect N] [-plan] [-note TEXT]
+                                    bring what collection FROM changed since the base into ID, key by key; conflicts are listed, as JSON
+                                    lines of {"key","base","ours","theirs"}, and FILE decides them: lines of {"key","take","value"},
+                                    take being ours, theirs, delete or value
+  query ID FILE [-gen N]            rows that a request in FILE (-: standard input) selects, as JSON lines: {"where":...,"select":[...],
+                                    "order":[...],"limit":N} or {"aggregate":[...]}
   fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
   retain ID -keep N                 delete all but the newest N generations
   drop ID [-gen N]                  delete one generation, or (no -gen) the collection
@@ -330778,7 +330804,7 @@ func runRecords(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	need := map[string]int{"list": 0, "create": 0, "show": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1,
+	need := map[string]int{"list": 0, "create": 0, "show": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2,
 		"retain": 1, "drop": 1, "export": 1, "import": 1}
 	n, known := need[cmd]
 	if !known {
@@ -330803,7 +330829,9 @@ func runRecords(args []string) {
 	toID := f.String("to-id", "", "diff: of this collection")
 	keep := f.Int("keep", 0, "retain: generations that stay")
 	out := f.String("out", "", "export: write the file here")
-	base := f.Uint64("base", 0, "export: build on this generation, which the file does not hold")
+	baseArg := f.String("base", "", "export: build on this generation, which the file does not hold; merge: ID@N, what both sides went on from")
+	prefer, resolve := f.String("prefer", "", "merge: ours or theirs, for records that both sides changed"), f.String("resolve", "", "merge: a file with a decision for each")
+	plan := f.Bool("plan", false, "merge: only say what it would do")
 	asNew := f.Bool("as-new", false, "import: as a new collection")
 	// Flags may come before, between or after the arguments (records put ID KEY VALUE -if absent); after "--" all is arguments,
 	// for a key or value that begins with "-".
@@ -330837,8 +330865,17 @@ func runRecords(args []string) {
 	if n > 0 && cmd != "import" {
 		set("id", arg[0])
 	}
+	var base uint64
+	if cmd == "export" && *baseArg != "" {
+		var err error
+		if base, err = strconv.ParseUint(*baseArg, 10, 64); err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: records export: -base is a generation: %v\n", err)
+			usage()
+		}
+	}
 	var op string
 	var body []byte
+	var query *RecordsQuery
 	switch cmd {
 	case "list":
 		op = "GET list"
@@ -330904,6 +330941,45 @@ func runRecords(args []string) {
 		if *values {
 			q.Set("values", "1")
 		}
+	case "merge":
+		m := RecordsMergeRequest{From: RecordsAt{ID: arg[1], Generation: *gen}, Expect: *expect, Prefer: *prefer, Plan: *plan, Note: *note}
+		if *baseArg != "" {
+			id, n, err := captureArg(*baseArg)
+			recordsFail(err)
+			m.Base = &RecordsAt{ID: id, Generation: n}
+		}
+		if *resolve != "" {
+			b, err := os.ReadFile(*resolve)
+			recordsFail(err)
+			for dec := json.NewDecoder(bytes.NewReader(b)); ; {
+				var x RecordsResolve
+				err := dec.Decode(&x)
+				if err == io.EOF {
+					break
+				}
+				recordsFail(err)
+				m.Resolve = append(m.Resolve, x)
+			}
+		}
+		b, err := json.Marshal(&m)
+		recordsFail(err)
+		op, body = "POST merge", b
+	case "query":
+		in := os.Stdin
+		if arg[1] != "-" {
+			var err error
+			in, err = os.Open(arg[1])
+			recordsFail(err)
+		}
+		b, err := io.ReadAll(in)
+		recordsFail(err)
+		x := RecordsQuery{Version: tqVersion}
+		recordsFail(volJSON(b, &x))
+		x.From.ID = arg[0]
+		if *gen != 0 {
+			x.From.Generation = *gen
+		}
+		query, op = &x, "POST query"
 	case "fork":
 		op = "POST fork"
 		num("gen", *gen)
@@ -330917,7 +330993,7 @@ func runRecords(args []string) {
 	case "export":
 		op = "GET export"
 		num("gen", *gen)
-		num("base", *base)
+		num("base", base)
 	case "import":
 		b, err := os.ReadFile(arg[0])
 		recordsFail(err)
@@ -330954,7 +331030,7 @@ func runRecords(args []string) {
 		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
 			recordsFail(err)
 		}
-		writes := op[0] != 'G'
+		writes := op[0] != 'G' && query == nil && !(cmd == "merge" && *plan)
 		lock, err := acquireStoreLock(*dir, writes)
 		recordsFail(err)
 		defer lock.release()
@@ -330973,11 +331049,16 @@ func runRecords(args []string) {
 			return json.Marshal(v)
 		}
 		export = func(w io.Writer) error {
-			_, err := s.RecordsExport(w, arg[0], *base, *gen)
+			_, err := s.RecordsExport(w, arg[0], base, *gen)
 			return err
 		}
 	}
-	err := recordsCommand(cmd, *out, call, export)
+	var err error
+	if query != nil {
+		err = queryPages(query, os.Stdout, func(b []byte) (json.RawMessage, error) { body = b; return call() })
+	} else {
+		err = recordsCommand(cmd, *out, call, export)
+	}
 	if cerr := closeStore(); err == nil {
 		err = cerr
 	}

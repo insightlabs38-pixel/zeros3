@@ -18,6 +18,12 @@
 - Transaction side: TransactionRoot gets a records participant: expect + commitment, a RecordBatch or from a generation, in one decision
   with trees, volumes and objects; conditions on a collection's head. DF247 adds nothing to recovery itself.
 
+## Done on the pin
+- 16zz8 `RecordsMerge` (pushed, for DF246 to use or reconcile): three-way merge by key as encoded rows (`recMergePlan`, `recEdit`), base proven by
+  lineage (parents, origins; foreign or gone generations are never believed), exact conflicts, resolutions; POST merge. Captures
+  compare collections (`recCompare`). Fork, revert, apply of such captures wait for DF246's participant.
+- Sections: DF244 16zz6, DF245 16zz7, DF247 16zz8 (merge, captures) and 16zz9 (typed queries).
+
 ## Plan
 1. Typed query spine on a source interface, with an independent reference (own slice, on the pin).
 2. Records as workspace members: diff, merge by key with exact conflicts, resolution (planning on the pin; applied by DF246's stage).
