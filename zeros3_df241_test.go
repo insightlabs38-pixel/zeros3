@@ -75,8 +75,27 @@ func TestDF241Transitions(t *testing.T) {
 		var out [][32]byte
 		man, _, err := s.readManifestSHA(e.manifestUUID, e.manifestSHA256)
 		mustOK(t, err)
-		for _, c := range man.Chunks {
-			out = append(out, must2(decodeHexSHA256(c.SHA256)))
+		add := func(refs []chunkRef) {
+			for _, c := range refs {
+				out = append(out, must2(decodeHexSHA256(c.SHA256)))
+			}
+		}
+		// An object kept as a body of the authority (every one in the retire-all lane) is live by the body's chunks and its bases'.
+		var body func(sha [32]byte) bool
+		body = func(sha [32]byte) bool {
+			rec, err := s.authLoad(sha)
+			mustOK(t, err)
+			if rec == nil {
+				return false
+			}
+			add(must2(s.authOwnChunks(rec)))
+			for _, b := range rec.Bases {
+				body(b.SHA)
+			}
+			return true
+		}
+		if !body(must2(decodeHexSHA256(man.ObjectSHA256))) {
+			add(man.Chunks)
 		}
 		return out
 	}
@@ -186,6 +205,29 @@ func TestDF241Transitions(t *testing.T) {
 	}
 	if h := l.want(200, "HEAD", "/b/a/3", "").Header().Get("x-amz-storage-class"); h != "" {
 		t.Fatalf("class %q on the first day", h)
+	}
+
+	// The resolver takes a retained version's time from when it was retained, a current object's from its manifest's ID.
+	uuidAt := func(at time.Time) string {
+		ms := at.UnixMilli()
+		return fmt.Sprintf("%08x-%04x-7000-8000-000000000000", ms>>16, ms&0xffff)
+	}
+	for _, c := range []struct {
+		days  int
+		scope rootScope
+		age   rootAge
+		want  tier
+	}{
+		{0, scopeHistory, rootAge{id: uuidAt(t0.AddDate(0, 0, -10)), archived: t0.UnixMilli(), size: 1000}, tierHot},
+		{2, scopeHistory, rootAge{id: uuidAt(t0.AddDate(0, 0, -10)), archived: t0.UnixMilli(), size: 1000}, tierWarm},
+		{0, scopeCurrent, rootAge{id: uuidAt(t0.AddDate(0, 0, -10)), size: 1000}, tierCold},
+		{0, scopeCurrent, rootAge{id: uuidAt(t0), size: 1000}, tierHot},
+	} {
+		pol, err := s.tierPolicyAt(t0.AddDate(0, 0, c.days))
+		mustOK(t, err)
+		if got := pol.resolver().resolveAge(c.scope, "b", "a/x", c.age); got != c.want {
+			t.Fatalf("day %d scope %v: %v, want %v", c.days, c.scope, got, c.want)
+		}
 	}
 
 	// What S3 has and the store cannot keep readable is refused, and the rules stay.
@@ -494,12 +536,34 @@ func TestDF241GenerationRuns(t *testing.T) {
 	if pinned.Gen == 0 || len(ends) < 20 {
 		t.Fatalf("%d ends", len(ends))
 	}
+	// A plan file that names a generation by another commitment keeps it; one that leaves a generation out does not remove it.
+	var tampered, dropped string
+	for i := range plan.Roots {
+		if r := &plan.Roots[i]; r.ID == x.vols[1] {
+			var named []GenPlanGen
+			for _, g := range r.End {
+				switch key := "volume:" + volKeyOf(r.ID, g.Gen); {
+				case tampered == "":
+					tampered, g.Commitment = key, strings.Repeat("0", 64)
+					named = append(named, g)
+				case dropped == "":
+					dropped = key
+				default:
+					named = append(named, g)
+				}
+			}
+			r.End = named
+		}
+	}
+	if dropped == "" {
+		t.Fatal("volume 1 has fewer than two generations to end")
+	}
 	// Since the plan: trees are kept ten days, and a view reads generation 2 of volume 0.
 	mustOK(t, s.SetGenRules(df241Rules(t, GenRule{ID: "all", Days: 1}, GenRule{ID: "trees", Kind: "tree", Days: 10})))
 	v := must2(s.ViewOpen(ViewRequest{Version: 1, View: newUUIDv7(), TTL: 3600, Members: []ViewMember{{Name: "d", Kind: "volume", ID: x.vols[0], Generation: pinned.Gen}}}, nil))
 	want := map[string]bool{}
 	for k := range ends {
-		if !strings.HasPrefix(k, "tree:") && k != "volume:"+volKeyOf(x.vols[0], pinned.Gen) {
+		if !strings.HasPrefix(k, "tree:") && k != "volume:"+volKeyOf(x.vols[0], pinned.Gen) && k != tampered && k != dropped {
 			want[k] = true
 		}
 	}
@@ -520,6 +584,9 @@ func TestDF241GenerationRuns(t *testing.T) {
 	why := map[string]string{}
 	for _, k := range first.Kept {
 		why[k.Kind+":"+volKeyOf(k.ID, k.Gen)] = k.Why
+	}
+	if why[tampered] != "not the generation the plan saw" || why[dropped] != "" {
+		t.Fatalf("tampered %q, left out %q", why[tampered], why[dropped])
 	}
 	if !strings.Contains(why["volume:"+volKeyOf(x.vols[0], pinned.Gen)], "view "+v.View) {
 		t.Fatalf("the viewed generation: %q", why["volume:"+volKeyOf(x.vols[0], pinned.Gen)])

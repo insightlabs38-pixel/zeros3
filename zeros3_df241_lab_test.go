@@ -7,6 +7,9 @@ package main
 //   build        DF241_DATA (code/fetch.py's directory), DF241_LAB (the store's directory, new); writes DF241_LAB.ids.json
 //   closure      DF241_LAB, DF241_PLAN (a plan by the binary): the unique bytes that ending the plan's generations releases, told by the
 //                closures of all generations on disk, not by the usage scan; prints JSON
+//   scale        DF241_LAB (new), DF241_RULES (1: with transition rules): a bucket of many small objects and retained versions,
+//                for timing scans of the pin against the candidate
+//   roots        DF241_LAB (new), DF241_N: N trees of three generations, a tenth of them forks, for the cost of plans in roots
 //   transitions  DF241_DATA: a bucket of the same sdists with transition rules, the plan's classes and the tiers after a rebalance on
 //                the day after; prints JSON
 
@@ -20,6 +23,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -97,6 +101,10 @@ func TestDF241Lab(t *testing.T) {
 		df241LabClosure(t)
 	case "transitions":
 		df241LabTransitions(t)
+	case "scale":
+		df241LabScale(t)
+	case "roots":
+		df241LabRoots(t)
 	default:
 		t.Skip("DF241_PHASE")
 	}
@@ -233,4 +241,52 @@ func df241LabTransitions(t *testing.T) {
 	out := map[string]any{"input_bytes": input, "classes": rep.Classes, "cold_tier_bytes": size("tiers/cold"),
 		"warm_tier_bytes": size("tiers/warm"), "rebalance": res, "rebalance_seconds": took.Seconds()}
 	fmt.Println(string(must2(json.Marshal(out))))
+}
+
+func df241LabScale(t *testing.T) {
+	dir := os.Getenv("DF241_LAB")
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("many"))
+	if os.Getenv("DF241_RULES") == "1" {
+		l := newDF203Lab(t, s)
+		l.rules("many", df203Rule("<Prefix>a</Prefix>", "<Transition><Days>0</Days><StorageClass>STANDARD_IA</StorageClass></Transition>"+
+			"<NoncurrentVersionTransition><NoncurrentDays>0</NoncurrentDays><StorageClass>GLACIER_IR</StorageClass></NoncurrentVersionTransition>"))
+	}
+	body := make([]byte, 2048)
+	for i := range 80_000 { // 60,000 keys, 20,000 of them overwritten: retained rows
+		k := i % 60_000
+		for j := range body {
+			body[j] = byte(i*31 + j*7 + j>>5)
+		}
+		prefix := "a"
+		if k%2 == 1 {
+			prefix = "b"
+		}
+		must2(s.PutObject("many", fmt.Sprintf("%s/%06d", prefix, k), body, "", nil))
+	}
+	mustOK(t, s.Close())
+}
+
+func df241LabRoots(t *testing.T) {
+	dir := os.Getenv("DF241_LAB")
+	n := must2(strconv.Atoi(os.Getenv("DF241_N")))
+	s := df163Open(t, dir)
+	var ids []string
+	for i := range n {
+		var ft *FileTree
+		if i%10 == 9 { // a fork of the previous tree's second generation
+			fork := must2(s.FileTreeFork(ids[i-1], 2))
+			ft = must2(s.FileTreeOpen(fork.Tree, 0))
+		} else {
+			ft = must2(s.fileTreeNew())
+		}
+		for g := range 3 {
+			df150Put(t, ft, fmt.Sprintf("f%d", g), []byte(fmt.Sprintf("tree %d generation %d", i, g)))
+			df150Commit(t, ft)
+		}
+		ids = append(ids, ft.id)
+		mustOK(t, ft.Close())
+	}
+	mustOK(t, s.Close())
 }

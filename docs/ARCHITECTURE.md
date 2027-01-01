@@ -715,6 +715,20 @@ net effect only, so the feed begins after the newest run: older cursors are refu
 consumer again at one commit. `-changes-keep` keeps segments that end within that many bytes of the journal's end out of folds. Owners' feeds tell buckets
 of one name apart by the records of their creation and deletion, read once from the oldest retained commit and extended as the journal grows.
 
+Transitions of lifecycle rules (DF241) are not passes: they are tiers. The tier policy that a mark, a rebuilt live graph and a full scan
+resolve (section 13f) also holds each bucket's transition rules and the UTC midnight of the moment it is asked, and the resolver is
+told a root's age (its manifest's time, or the time a retained version was retained, which the scan's root log keeps for history
+roots) and size, so that the colder of the file's rule and a due transition wins, chunk by chunk, hottest first as always. Between
+two midnights the policy is the same one, so the graph is not rebuilt; `tier rebalance` and maintenance move what changed.
+
+Generations of volumes, trees and record collections end by rules too (section 16zs4, DF241). The rules are a file beside the
+store, outside every root and frame, so nothing older reads them and nothing is lost if they are deleted. A plan decides every
+generation from the rule of its root (the most specific) and the time the next one was published, names every hold that keeps a
+due one (captures, capsules, views and readers, branch bases, pools: the sets that retention consults), and measures what ending
+the plan's generations releases with the usage scan's exclusive bytes, each generation an owner of its own. A run removes, oldest
+first and through the same retention as `retain`, only what a plan names and the rules still end at that moment, with its
+commitment unchanged; it is bounded by -max, and since every removal is complete by itself, an interrupted run is a shorter one.
+
 ### Snapshots
 
 A snapshot captures immutable object roots for a bucket/prefix by copying

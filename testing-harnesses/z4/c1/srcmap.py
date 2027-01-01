@@ -140,6 +140,7 @@ ents = [
  ("Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)", "// 16zs. Object versions"),
  ("Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)", "// 16zs2. Lifecycle rules"),
  ("Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)", "// 16zs3. Change feeds"),
+ ("Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)", "// 16zs4. Lifecycle rules of generations"),
  ("Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)", "// 16zt. Container images"),
  ("Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)", "// 16zu. Composition"),
  ("Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)", "// 16zu2. Derivations"),

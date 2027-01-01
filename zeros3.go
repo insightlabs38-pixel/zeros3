@@ -104,144 +104,145 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      734    Content-defined chunking (CDC)
-//     1523    Content-addressed chunk storage (CAS)
-//     3719    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13309    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14634    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15844    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17678    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18976    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21130    Code records: machine code by the fields of its instructions (DF193)
-//    24538    Small-object segments (inline manifests, store level 11)
-//    26290    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27120    Manifests (immutable, JSON)
-//    28082    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29655    Visibility journal (append-only, checksummed)
-//    32277    Store: format, namespace, and object CRUD
-//    33284    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36214    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37754    Folded journal history: runs of what a range still means (DF144)
-//    42098    Version history/restore, history pruning, ListObjectsV2
-//    42950    SigV4 authentication (header and presigned-URL)
-//    44248    Request payload checksums and S3-shaped XML error/response types
-//    44982    HTTP routing and S3 operation handlers
-//    46230    Conditional operations (PUT/GET/HEAD preconditions)
-//    46454    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47632    Durable operation receipts (DF146)
-//    49934    CopyObject
-//    50259    Multipart upload
-//    52404    Stats and reachability scanning
-//    58538    Verify
-//    59424    Store locking and safe offline GC
-//    59776    Offline compaction (`zeros3 compact`)
-//    61573    Pack reclamation and repacking (`zeros3 repack`)
-//    64390    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64850    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70819    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71771    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72723    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73998    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    84027    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85320    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85971    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86984    Delta sync client, credentials, and parallel transfer
-//    91949    Bulk logical-chunk transport (v2)
-//    92912    Recursive directory sync
-//    93877    Remote replication (`zeros3 replicate`)
-//    95259    Peer-assisted corruption repair (`zeros3 repair`)
-//    96245    Namespace (prefix/bucket) replication
-//    99177    Copy-on-write namespace fork (`zeros3 fork`)
-//    99385    Snapshots and restore
-//   102216    Structural diff and inspect (introspection)
-//   102784    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103555    Bundles read in place, tar streams, online export (DF151)
-//   105143    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108722    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111798    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113201    Portable snapshot bundles (`zeros3 bundle`)
-//   115219    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116104    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136349    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137223    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152113    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161238    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162446    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163561    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   164784    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165117    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   166688    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   167925    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169380    Verified decoded-window cache (B9)
-//   172153    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173498    Windowed and estimated similarity deltas (extracted dcore)
-//   176187    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184378    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   190650    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   193764    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   196054    Metadata mended in place, and kept beside a store without domains (DF201)
-//   197868    Recovery files: redundancy for archives and other kept files (DF201)
-//   198394    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
-//   199198    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   200398    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   205873    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   208459    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   209924    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   216038    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   218210    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   220149    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   223054    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   224905    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   226022    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   229134    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   232570    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   234604    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   236679    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   239680    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   242324    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   243233    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   245241    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   247355    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   248624    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   251175    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   252517    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   254943    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   257883    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261082    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   263195    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   266303    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   267373    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   268577    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   270871    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274028    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   275928    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277079    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   278936    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   280173    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283075    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   284362    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   285604    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   287331    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   288202    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   289116    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   289953    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   291542    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   293320    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   298243    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   299321    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   301839    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   303367    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   303616    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   305061    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   307386    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   309427    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   311167    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   313300    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   320343    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   325079    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   327529    CLI dispatch, HTTP server/startup, and main
-//   348297    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      735    Content-defined chunking (CDC)
+//     1524    Content-addressed chunk storage (CAS)
+//     3720    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13310    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14635    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15845    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17679    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18977    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21131    Code records: machine code by the fields of its instructions (DF193)
+//    24539    Small-object segments (inline manifests, store level 11)
+//    26291    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27121    Manifests (immutable, JSON)
+//    28083    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29656    Visibility journal (append-only, checksummed)
+//    32278    Store: format, namespace, and object CRUD
+//    33292    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36222    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37762    Folded journal history: runs of what a range still means (DF144)
+//    42106    Version history/restore, history pruning, ListObjectsV2
+//    42958    SigV4 authentication (header and presigned-URL)
+//    44256    Request payload checksums and S3-shaped XML error/response types
+//    44990    HTTP routing and S3 operation handlers
+//    46242    Conditional operations (PUT/GET/HEAD preconditions)
+//    46466    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47644    Durable operation receipts (DF146)
+//    49952    CopyObject
+//    50277    Multipart upload
+//    52422    Stats and reachability scanning
+//    58582    Verify
+//    59468    Store locking and safe offline GC
+//    59820    Offline compaction (`zeros3 compact`)
+//    61617    Pack reclamation and repacking (`zeros3 repack`)
+//    64434    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64894    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70863    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71815    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72767    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    74112    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80449    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    84141    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85434    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    86085    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    87098    Delta sync client, credentials, and parallel transfer
+//    92065    Bulk logical-chunk transport (v2)
+//    93028    Recursive directory sync
+//    93993    Remote replication (`zeros3 replicate`)
+//    95375    Peer-assisted corruption repair (`zeros3 repair`)
+//    96361    Namespace (prefix/bucket) replication
+//    99293    Copy-on-write namespace fork (`zeros3 fork`)
+//    99501    Snapshots and restore
+//   102332    Structural diff and inspect (introspection)
+//   102900    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103671    Bundles read in place, tar streams, online export (DF151)
+//   105259    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108838    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111914    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113317    Portable snapshot bundles (`zeros3 bundle`)
+//   115335    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116220    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136465    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137339    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152229    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161354    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162562    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163677    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   164900    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165233    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   166804    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   168041    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169496    Verified decoded-window cache (B9)
+//   172269    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173614    Windowed and estimated similarity deltas (extracted dcore)
+//   176303    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184494    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   190766    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   193880    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   196170    Metadata mended in place, and kept beside a store without domains (DF201)
+//   197984    Recovery files: redundancy for archives and other kept files (DF201)
+//   198510    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   199314    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   200514    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   205989    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   208575    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   210040    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   216154    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   218326    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   220265    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   223170    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   225021    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   226138    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   229250    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   232686    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   234720    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   236795    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   239796    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   242440    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   243349    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   245357    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   247471    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   248740    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   251291    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   252633    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255059    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   257999    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261198    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   263311    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   266419    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   267489    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   268693    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   270987    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274144    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276044    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277195    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279052    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   280289    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   283191    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   284483    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   285725    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   287452    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   288323    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   289263    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   290103    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   291931    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   293709    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
+//   294705    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   299628    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   300706    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   303224    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   304752    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   305001    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   306446    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   308771    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   310812    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   312552    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   314685    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   321728    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   326464    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   328914    CLI dispatch, HTTP server/startup, and main
+//   349682    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -291785,7 +291786,8 @@ Rules by which a bucket's objects, retained versions, delete markers and unfinis
   run                            carry out all rules now; with -store on a stopped store
   get -bucket B                  the rules, in the JSON of the AWS command line
   put -bucket B FILE             replace them by FILE, JSON or XML
-  delete -bucket B               no rules any more`
+  delete -bucket B               no rules any more
+  generations COMMAND            rules that end generations of volumes, trees and record collections (DF241; generations -h)`
 
 func readLifecycleFile(name string) (*lifecycle, error) {
 	b, err := os.ReadFile(name)
@@ -293701,6 +293703,1002 @@ func runChanges(args []string) {
 			}
 			q.After = end.Cursor
 		}
+	}
+}
+
+// =============================================================================
+// 16zs4. Lifecycle rules of generations: volumes, trees and record collections, with plans that say what stays and why (DF241)
+//
+// Objects have had rules since DF203: S3's, carried out by the server at midnights. A generation of a volume, a file tree or a
+// record collection could only be ended by count, one root at a time (`retain -keep N`), by whoever remembered to, and
+// nobody could tell before what that would free or what it would leave behind: captures, capsules, derivations, branch bases,
+// pools and views keep generations, and retention passed over them without a word.
+//
+// Rules. A file of the store, GENERATION_RULES.json, written durably as the tier policy is; no root, frame or record holds
+// it, so older builds see a store without rules and keep everything. A rule selects roots by kind (volume, tree, records),
+// by an owner's name (section 16zn) or by one ID; of the rules that select a root the most specific is its rule: an ID before an
+// owner with a kind, before an owner, before a kind, before all. Capture series (section 16zj) are not selected, since a
+// capture is ended with what was made for it by `capture prune`, nor are owners' records. A rule says:
+//
+//	noncurrent_days   a generation ends at the midnight UTC after this many days have passed since the next one was published,
+//	                  as S3's NoncurrentDays count from what replaced a version
+//	newer_noncurrent  of the older generations, the newest so many stay whatever their age (NewerNoncurrentVersions)
+//
+// The newest generation of a root never ends by a rule. A rule only ends: whatever keeps a generation keeps it, and the reason
+// is said. What keeps one is what retention has always passed over or refused: a capture names it (also a capsule, a workspace's or
+// a derivation's record, which are captures), it is the generation that a tree and a branch of it have in common (DF238), a pool
+// keeps it here, or something reads it now (a view, a mount, an export).
+//
+// Plan. `lifecycle generations plan` reads the rules (or a file of rules not yet set), every root they select and every
+// hold, and writes what would end at an instant, what stays and why, when the next falls due, and what ending it releases: the
+// records that only those generations reach, measured by the scan of storage accounting (section 16zo) with the generations
+// that end as one owner. Unique bytes are exact; local and remote bytes are what the store allocates to those records now,
+// which gc and repack release (their share of a pack's coding stays while others use it). Nothing is predicted: what the
+// plan has not measured it does not say.
+//
+// Run. A pass removes, root by root and oldest first, what the rules end at its instant, deciding again for each generation as
+// it removes it: a hold that came since (a view opened, a capture taken) keeps it, so does a rule that was changed. With a
+// plan, a pass removes only what the plan named and the rules in force still end, and only generations of the commitment the
+// plan saw: a plan is a bound, never an authority. A pass can be bounded (-max) and cut anywhere: what it removed is
+// removed, the next pass finds the rest. `serve` carries the rules out at midnights UTC, after the buckets' rules, and when
+// they are set.
+// =============================================================================
+
+const (
+	genRulesFile         = "GENERATION_RULES.json"
+	genRulesFormat       = "zeros3-generation-rules"
+	genRulesVersion      = 1
+	genPlanFormat        = "zeros3-generation-plan"
+	genPlanVersion       = 1
+	genRulesMax          = 1000
+	genRulesMaxBody      = 1 << 20
+	zeros3GenRulesPath   = "/_zeros3/v1/lifecycle/generations"
+	hookGenerationRemove = "generation-lifecycle-remove" // the generation is decided; nothing is removed yet
+)
+
+var (
+	errNoGenRules = errors.New("the store has no lifecycle rules for generations")
+	errGenRules   = errors.New("lifecycle rules of generations")
+	genKinds      = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records": recordKind}
+)
+
+func genErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errGenRules}, a...)...)
+}
+
+// GenRules is the file of rules.
+type GenRules struct {
+	Format  string    `json:"format"`
+	Version int       `json:"version"`
+	Rules   []GenRule `json:"rules"`
+}
+
+// GenRule is one rule.
+type GenRule struct {
+	ID     string `json:"id"`
+	Status string `json:"status,omitempty"` // Enabled (also ""), Disabled
+	Kind   string `json:"kind,omitempty"`   // volume, tree, records; "": all three
+	Owner  string `json:"owner,omitempty"`  // an owner's name
+	Root   string `json:"root,omitempty"`   // one ID
+	Days   int    `json:"noncurrent_days"`
+	Newer  int    `json:"newer_noncurrent,omitempty"`
+}
+
+// genRules is a validated set, and the SHA-256 of its canonical JSON, which a plan records.
+type genRules struct {
+	file   GenRules
+	digest string
+}
+
+func (r *GenRule) rank() int {
+	n := 0
+	if r.Root != "" {
+		n += 4
+	}
+	if r.Owner != "" {
+		n += 2
+	}
+	if r.Kind != "" {
+		n++
+	}
+	return n
+}
+
+func (r *GenRule) selects(kind, id, owner string) bool {
+	return (r.Kind == "" || r.Kind == kind) && (r.Owner == "" || r.Owner == owner) && (r.Root == "" || r.Root == id)
+}
+
+func parseGenRules(b []byte) (*genRules, error) {
+	var f GenRules
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&f); err != nil {
+		return nil, genErr("%v", err)
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return nil, genErr("data after the rules")
+	}
+	if f.Format == "" && f.Version == 0 { // a file written by hand
+		f.Format, f.Version = genRulesFormat, genRulesVersion
+	}
+	if f.Format != genRulesFormat || f.Version != genRulesVersion {
+		return nil, genErr("format %q version %d is not one of this build", f.Format, f.Version)
+	}
+	if len(f.Rules) == 0 || len(f.Rules) > genRulesMax {
+		return nil, genErr("1 to %d rules", genRulesMax)
+	}
+	ids, sel := map[string]bool{}, map[[3]string]bool{}
+	for i := range f.Rules {
+		r := &f.Rules[i]
+		if r.ID == "" {
+			r.ID = fmt.Sprint(i + 1)
+		}
+		switch {
+		case len(r.ID) > 255 || ids[r.ID] || strings.ContainsFunc(r.ID, func(c rune) bool { return c < ' ' || c == 0x7f || c == utf8.RuneError }):
+			return nil, genErr("rule %d: IDs are unique, printable and at most 255 bytes long", i+1)
+		case r.Status != "" && r.Status != "Enabled" && r.Status != "Disabled":
+			return nil, genErr("rule %q: status is Enabled or Disabled", r.ID)
+		case r.Kind != "" && genKinds[r.Kind] == nil:
+			return nil, genErr("rule %q: kind is volume, tree or records", r.ID)
+		case r.Root != "" && !validSnapshotUUID(r.Root):
+			return nil, genErr("rule %q: %q is not the ID of a root", r.ID, r.Root)
+		case r.Root != "" && r.Owner != "":
+			return nil, genErr("rule %q: a rule for one root names no owner", r.ID)
+		case r.Owner != "" && (len(r.Owner) > 255 || !utf8.ValidString(r.Owner)):
+			return nil, genErr("rule %q: an owner's name is at most 255 bytes of UTF-8", r.ID)
+		case r.Days < 1 || r.Days > lifecycleMaxDays:
+			return nil, genErr("rule %q: noncurrent_days is from 1 to %d", r.ID, lifecycleMaxDays)
+		case r.Newer < 0 || r.Newer > 1000:
+			return nil, genErr("rule %q: newer_noncurrent is from 0 to 1000", r.ID)
+		}
+		ids[r.ID] = true
+		if k := [3]string{r.Kind, r.Owner, r.Root}; sel[k] {
+			return nil, genErr("rule %q selects what an earlier rule selects", r.ID)
+		} else {
+			sel[k] = true
+		}
+	}
+	c, err := json.Marshal(f)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(c)
+	return &genRules{file: f, digest: hex.EncodeToString(sum[:])}, nil
+}
+
+// ruleOf is the enabled rule of a root, nil if none selects it.
+func (g *genRules) ruleOf(kind, id, owner string) *GenRule {
+	var best *GenRule
+	for i := range g.file.Rules {
+		r := &g.file.Rules[i]
+		if r.Status != "Disabled" && r.selects(kind, id, owner) && (best == nil || r.rank() > best.rank()) {
+			best = r
+		}
+	}
+	return best
+}
+
+// loadGenRules reads the store's rules; nil without a file.
+func loadGenRules(root string) (*genRules, error) {
+	b, err := os.ReadFile(filepath.Join(root, genRulesFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	g, err := parseGenRules(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", genRulesFile, err)
+	}
+	return g, nil
+}
+
+// SetGenRules replaces the store's rules, or removes them (nil): stage, fsync, rename, fsync, as the tier policy.
+func (s *Store) SetGenRules(g *genRules) error {
+	if s.sharedOpen {
+		return genErr("the store is open read-only")
+	}
+	s.genMu.Lock()
+	err := saveGenRules(s.root, g)
+	s.genMu.Unlock()
+	if err == nil {
+		s.lifecycleRun.Load().poke(false)
+	}
+	return err
+}
+
+// saveGenRules writes the rules of the store at root, or removes them (nil).
+func saveGenRules(root string, g *genRules) error {
+	path := filepath.Join(root, genRulesFile)
+	if g == nil {
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		return syncDir(root)
+	}
+	b, err := json.MarshalIndent(g.file, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp := filepath.Join(root, "tmp")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return err
+	}
+	if err := writeFileDurable(tmp, path, append(b, '\n')); err != nil {
+		return err
+	}
+	return syncDir(root)
+}
+
+// ---- holds: what keeps a generation, said ----------------------------------------------
+
+// genHolds says why generations of id stay whatever rules say: the captures that name them, the capsules whose members they
+// are, the generation a tree has in common with a branch of it, the pools that keep them here, and the views and other readers
+// that read them now. Retention (retainRoots, removeRootsIf) decides by the same facts as it removes; this only names them.
+func (s *Store) genHolds(k *rootKind, id string, gens []uint64) (map[uint64][]string, error) {
+	out := map[uint64][]string{}
+	add := func(g uint64, why string) {
+		if !slices.Contains(out[g], why) {
+			out[g] = append(out[g], why)
+		}
+	}
+	if _, _, err := s.capturedRoots(); err != nil {
+		return nil, err
+	}
+	want := map[string]uint64{}
+	for _, g := range gens {
+		want[volKey(id, g)] = g
+	}
+	of := func(holder string) string {
+		sid, sg, ok := strings.Cut(holder, "/")
+		var n uint64
+		if _, err := fmt.Sscanf(sg, "%x", &n); ok && err == nil {
+			return volKeyOf(sid, n)
+		}
+		return holder
+	}
+	s.vols.mu.Lock()
+	for _, holder := range slices.Sorted(maps.Keys(s.vols.captured)) {
+		for _, m := range s.vols.captured[holder] {
+			if g, ok := want[m]; ok {
+				add(g, "capture "+of(holder))
+			}
+		}
+	}
+	for _, holder := range slices.Sorted(maps.Keys(s.vols.expHeld)) {
+		for _, m := range s.vols.expHeld[holder] {
+			if g, ok := want[m]; ok {
+				add(g, "capsule "+of(holder))
+			}
+		}
+	}
+	for _, g := range gens {
+		if s.vols.readers[volKey(id, g)] > 0 {
+			add(g, "read now")
+		}
+	}
+	s.vols.mu.Unlock()
+	s.views.mu.Lock()
+	for _, vid := range slices.Sorted(maps.Keys(s.views.m)) {
+		x := s.views.m[vid]
+		for _, m := range x.lease.Record.Members {
+			if m.Kind != "snapshot" && m.ID == id {
+				if _, ok := want[volKey(id, m.Generation)]; ok {
+					add(m.Generation, "view "+vid+" until "+x.lease.Record.Expires.UTC().Format(time.RFC3339))
+				}
+			}
+		}
+	}
+	s.views.mu.Unlock()
+	if k == fileTreeKind {
+		bases, err := s.ftHolds(id)
+		if err != nil {
+			return nil, err
+		}
+		for g, why := range bases {
+			add(g, "branch base: "+why)
+		}
+	}
+	for _, g := range gens {
+		who, err := s.poolKept(volKey(id, g))
+		if err != nil {
+			return nil, err
+		}
+		for _, w := range who {
+			add(g, "pool "+w)
+		}
+	}
+	for _, l := range out {
+		slices.Sort(l)
+	}
+	return out, nil
+}
+
+// ---- plans -------------------------------------------------------------------------------
+
+// GenPlan is what rules end at an instant, what stays and why, and what ending it releases.
+type GenPlan struct {
+	Format   string        `json:"format"`
+	Version  int           `json:"version"`
+	Store    string        `json:"store_id"`
+	At       time.Time     `json:"at"`
+	Rules    string        `json:"rules_sha256"`
+	Roots    []GenPlanRoot `json:"roots"`
+	Ends     int           `json:"ends"`           // generations
+	Held     int           `json:"held"`           // due, and kept by something
+	Next     *time.Time    `json:"next,omitempty"` // nothing that stays falls due before
+	Released *UsageBytes   `json:"released,omitempty"`
+	Exact    bool          `json:"released_complete,omitempty"` // the scan met no damage
+	Measured string        `json:"released_measure,omitempty"`
+	Issues   []string      `json:"issues,omitempty"`
+}
+
+// GenPlanRoot is one root that a rule selects.
+type GenPlanRoot struct {
+	Kind        string       `json:"kind"`
+	ID          string       `json:"id"`
+	Owner       string       `json:"owner,omitempty"`
+	Rule        string       `json:"rule"`
+	Generations int          `json:"generations"`
+	Head        uint64       `json:"head"`
+	End         []GenPlanGen `json:"end,omitempty"`
+	Held        []GenPlanGen `json:"held,omitempty"`
+	Newer       int          `json:"kept_as_newer,omitempty"` // older generations that newer_noncurrent keeps
+	Young       int          `json:"not_due,omitempty"`
+	Next        *time.Time   `json:"next,omitempty"`
+}
+
+// GenPlanGen is a generation of a plan.
+type GenPlanGen struct {
+	Gen        uint64    `json:"generation"`
+	Commitment string    `json:"commitment"`
+	Created    time.Time `json:"created"`
+	Replaced   time.Time `json:"replaced"` // when the next one was published
+	Due        time.Time `json:"due"`
+	Bytes      int64     `json:"bytes"` // its apparent size
+	Why        []string  `json:"why,omitempty"`
+}
+
+// genRoot reads what a decision needs of a generation.
+func (s *Store) genRoot(k *rootKind, id string, g uint64) (created time.Time, commit [32]byte, size int64, err error) {
+	switch k {
+	case volumeKind:
+		r, err := s.VolumeRootAt(id, g)
+		if err != nil {
+			return created, commit, 0, err
+		}
+		return r.Created, r.commit, r.Size, nil
+	case fileTreeKind:
+		r, err := s.FileTreeRootAt(id, g)
+		if err != nil {
+			return created, commit, 0, err
+		}
+		return r.Created, r.commit, r.Counts.Bytes, nil
+	}
+	r, err := s.RecordsRootAt(id, g)
+	if err != nil {
+		return created, commit, 0, err
+	}
+	return r.Created, r.commit, r.KeyBytes + r.ValueBytes, nil
+}
+
+// genSelected lists the roots that rules select, by kind and ID, with their owners.
+func (s *Store) genSelected(g *genRules) (out []GenPlanRoot, err error) {
+	for _, kind := range []string{"records", "tree", "volume"} {
+		k := genKinds[kind]
+		ids, err := s.rootIDs(k)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range ids {
+			if isOwnerID(id) {
+				continue
+			}
+			owner := ""
+			if o := s.ownerOf(kind, id); o != nil {
+				owner = o.rec.Name
+			}
+			r := g.ruleOf(kind, id, owner)
+			if r == nil {
+				continue
+			}
+			if k == fileTreeKind {
+				if _, err := s.CaptureAt(id, 0, false); err == nil {
+					continue // a capture series: `capture prune`
+				}
+			}
+			out = append(out, GenPlanRoot{Kind: kind, ID: id, Owner: owner, Rule: r.ID})
+		}
+	}
+	return out, nil
+}
+
+// genDecide fills a selected root's decisions at now; ends are the generations that the rule ends and nothing holds.
+func (s *Store) genDecide(g *genRules, pr *GenPlanRoot, now time.Time) error {
+	k := genKinds[pr.Kind]
+	r := g.ruleOf(pr.Kind, pr.ID, pr.Owner)
+	gens, err := s.rootGenerations(k, pr.ID)
+	if err != nil {
+		return err
+	}
+	pr.Generations, pr.End, pr.Held, pr.Newer, pr.Young, pr.Next = len(gens), nil, nil, 0, 0, nil
+	if len(gens) == 0 || r == nil {
+		return nil
+	}
+	pr.Head = gens[len(gens)-1]
+	holds, err := s.genHolds(k, pr.ID, gens[:len(gens)-1])
+	if err != nil {
+		return err
+	}
+	next, _, _, err := s.genRoot(k, pr.ID, pr.Head)
+	if err != nil {
+		return err
+	}
+	for i := len(gens) - 2; i >= 0; i-- { // newest first: the next one's time is at hand
+		created, commit, size, err := s.genRoot(k, pr.ID, gens[i])
+		if errors.Is(err, k.none) {
+			continue // removed meanwhile
+		} else if err != nil {
+			return err
+		}
+		x := GenPlanGen{Gen: gens[i], Commitment: hex.EncodeToString(commit[:]), Created: created, Replaced: next, Bytes: size,
+			Due: lifecycleMidnight(next, r.Days)}
+		next = created
+		switch nth := len(gens) - 1 - i; {
+		case nth <= r.Newer:
+			pr.Newer++
+		case x.Due.After(now):
+			pr.Young++
+			if pr.Next == nil || x.Due.Before(*pr.Next) {
+				pr.Next = &x.Due
+			}
+		case len(holds[x.Gen]) > 0:
+			x.Why = holds[x.Gen]
+			pr.Held = append(pr.Held, x)
+		default:
+			pr.End = append(pr.End, x)
+		}
+	}
+	slices.Reverse(pr.End) // oldest first, as they are removed
+	slices.Reverse(pr.Held)
+	return nil
+}
+
+// PlanGenLifecycle is what rules (the store's, or g) end at now, and, with measure, what that releases.
+func (s *Store) PlanGenLifecycle(g *genRules, now time.Time, measure bool) (*GenPlan, error) {
+	if g == nil {
+		var err error
+		if g, err = loadGenRules(s.root); err != nil {
+			return nil, err
+		} else if g == nil {
+			return nil, errNoGenRules
+		}
+	}
+	p := &GenPlan{Format: genPlanFormat, Version: genPlanVersion, Store: s.formatSnapshot().StoreID, At: now.UTC(), Rules: g.digest, Roots: []GenPlanRoot{}}
+	roots, err := s.genSelected(g)
+	if err != nil {
+		return nil, err
+	}
+	ends := map[string]bool{}
+	for i := range roots {
+		pr := &roots[i]
+		if err := s.genDecide(g, pr, now); errors.Is(err, genKinds[pr.Kind].none) {
+			continue
+		} else if err != nil {
+			return nil, fmt.Errorf("%s %s: %w", pr.Kind, pr.ID, err)
+		}
+		p.Ends += len(pr.End)
+		p.Held += len(pr.Held)
+		for _, x := range pr.End {
+			ends[pr.Kind+":"+pr.ID+"/"+fmt.Sprint(x.Gen)] = true
+		}
+		if pr.Next != nil && (p.Next == nil || pr.Next.Before(*p.Next)) {
+			p.Next = pr.Next
+		}
+		p.Roots = append(p.Roots, *pr)
+	}
+	if measure && len(ends) > 0 {
+		rep, err := s.Usage(UsageOptions{Separate: true, Owner: func(r UsageRoot) string {
+			if r.Gen > 0 && ends[r.Kind+":"+r.ID+"/"+fmt.Sprint(r.Gen)] {
+				return "ends"
+			}
+			return "stays"
+		}})
+		if err != nil {
+			return nil, err
+		}
+		for _, o := range rep.Owners {
+			if o.Owner == "ends" {
+				b := o.Total.Exclusive
+				p.Released = &b
+				if o.Total.Versions != int64(len(ends)) {
+					p.Issues = append(p.Issues, fmt.Sprintf("the scan met %d of the %d generations that end", o.Total.Versions, len(ends)))
+				}
+			}
+		}
+		if p.Released == nil {
+			p.Released = &UsageBytes{}
+		}
+		p.Exact = rep.Complete
+		p.Measured = "records that only the ending generations reach (storage accounting): unique bytes exactly, local and remote as allocated now"
+		for _, iss := range rep.Issues {
+			p.Issues = append(p.Issues, iss.Kind+" "+iss.Subject+": "+iss.Detail)
+		}
+	}
+	return p, nil
+}
+
+// ---- passes ------------------------------------------------------------------------------
+
+// GenRun is what a pass did.
+type GenRun struct {
+	At      time.Time       `json:"at"`
+	Rules   string          `json:"rules_sha256"`
+	Plan    bool            `json:"by_plan,omitempty"`
+	Removed []GenRunRemoved `json:"removed"`
+	Kept    []GenRunKept    `json:"kept,omitempty"` // named by a plan, or due, and not removed
+	Left    int             `json:"left,omitempty"` // due, beyond -max
+	Next    *time.Time      `json:"next,omitempty"`
+	Millis  int64           `json:"ms"`
+}
+
+type GenRunRemoved struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Gen  uint64 `json:"generation"`
+}
+
+type GenRunKept struct {
+	GenRunRemoved
+	Why string `json:"why"`
+}
+
+// RunGenLifecycle removes what the store's rules end at now, at most max generations (0: all). With a plan, only what it names
+// and the rules still end, at the commitments it saw.
+func (s *Store) RunGenLifecycle(ctx context.Context, plan *GenPlan, now time.Time, max int) (*GenRun, error) {
+	start := time.Now()
+	g, err := loadGenRules(s.root)
+	if err != nil {
+		return nil, err
+	} else if g == nil {
+		return nil, errNoGenRules
+	}
+	if s.sharedOpen {
+		return nil, genErr("the store is open read-only")
+	}
+	if plan != nil && plan.Store != s.formatSnapshot().StoreID {
+		return nil, genErr("the plan is of store %s", plan.Store)
+	}
+	s.genMu.Lock()
+	defer s.genMu.Unlock()
+	run := &GenRun{At: now.UTC(), Rules: g.digest, Plan: plan != nil, Removed: []GenRunRemoved{}}
+	type want struct {
+		commit string
+		named  bool
+	}
+	var named map[string]want
+	if plan != nil {
+		named = map[string]want{}
+		for _, pr := range plan.Roots {
+			for _, x := range pr.End {
+				named[pr.Kind+":"+volKeyOf(pr.ID, x.Gen)] = want{x.Commitment, true}
+			}
+		}
+	}
+	roots, err := s.genSelected(g)
+	if err != nil {
+		return nil, err
+	}
+	kept := func(pr *GenPlanRoot, gen uint64, why string) {
+		run.Kept = append(run.Kept, GenRunKept{GenRunRemoved{pr.Kind, pr.ID, gen}, why})
+	}
+	for i := range roots {
+		pr := &roots[i]
+		if ctx.Err() != nil {
+			return run, ctx.Err()
+		}
+		k := genKinds[pr.Kind]
+		if err := s.genDecide(g, pr, now); errors.Is(err, k.none) {
+			continue
+		} else if err != nil {
+			return run, fmt.Errorf("%s %s: %w", pr.Kind, pr.ID, err)
+		}
+		if pr.Next != nil && (run.Next == nil || pr.Next.Before(*run.Next)) {
+			run.Next = pr.Next
+		}
+		for _, x := range pr.Held {
+			key := pr.Kind + ":" + volKeyOf(pr.ID, x.Gen)
+			if plan == nil || named[key].named {
+				kept(pr, x.Gen, strings.Join(x.Why, "; "))
+				delete(named, key)
+			}
+		}
+		for _, x := range pr.End {
+			key := pr.Kind + ":" + volKeyOf(pr.ID, x.Gen)
+			if plan != nil {
+				w := named[key]
+				if !w.named {
+					continue // not in the plan
+				}
+				delete(named, key)
+				if w.commit != x.Commitment {
+					kept(pr, x.Gen, "not the generation the plan saw")
+					continue
+				}
+			}
+			if max > 0 && len(run.Removed) >= max {
+				run.Left++
+				continue
+			}
+			fireTestHook(hookGenerationRemove)
+			n, err := s.retainRoots(k, pr.ID, []uint64{x.Gen}) // decides again by what holds it now
+			if err != nil {
+				return run, fmt.Errorf("%s %s: %w", pr.Kind, volKeyOf(pr.ID, x.Gen), err)
+			}
+			if n == 0 {
+				why := "kept by what holds it now"
+				if h, err := s.genHolds(k, pr.ID, []uint64{x.Gen}); err == nil && len(h[x.Gen]) > 0 {
+					why = strings.Join(h[x.Gen], "; ")
+				} else if _, _, _, err := s.genRoot(k, pr.ID, x.Gen); errors.Is(err, k.none) {
+					why = "removed meanwhile"
+				}
+				kept(pr, x.Gen, why)
+				continue
+			}
+			run.Removed = append(run.Removed, GenRunRemoved{pr.Kind, pr.ID, x.Gen})
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(named)) { // what a plan named and the rules in force do not end now
+		kind, rest, _ := strings.Cut(key, ":")
+		id, gs, _ := strings.Cut(rest, "@")
+		var gen uint64
+		fmt.Sscan(gs, &gen)
+		why := "the rules in force do not end it now"
+		if _, _, _, err := s.genRoot(genKinds[kind], id, gen); errors.Is(err, genKinds[kind].none) {
+			why = "removed meanwhile"
+		}
+		run.Kept = append(run.Kept, GenRunKept{GenRunRemoved{kind, id, gen}, why})
+	}
+	run.Millis = time.Since(start).Milliseconds()
+	if len(run.Removed) > 0 {
+		s.maintTouch()
+	}
+	return run, nil
+}
+
+// genSweep is the server's pass at midnights (section 16zs2's runner calls it): when rules are new, when a root fell due, or at a
+// midnight after the store published something. It returns when to look again.
+func (s *Store) genSweep(ctx context.Context, now time.Time) time.Time {
+	k := &s.genSeen
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	g, err := loadGenRules(s.root)
+	if err != nil || g == nil {
+		if err != nil && k.err != err.Error() {
+			log.Printf("zeros3: %v", err)
+		}
+		if k.err = ""; err != nil {
+			k.err = err.Error()
+		}
+		return time.Time{}
+	}
+	s.vols.mu.Lock()
+	published := s.vols.published
+	s.vols.mu.Unlock()
+	if k.rules == g.digest && (k.next.IsZero() || k.next.After(now)) && (published == k.published || k.look.After(now)) {
+		return cmp.Or(k.next, k.look)
+	}
+	k.mu.Unlock()
+	run, err := s.RunGenLifecycle(ctx, nil, now, 0)
+	k.mu.Lock()
+	if err != nil {
+		if ctx.Err() == nil {
+			log.Printf("zeros3: lifecycle rules of generations: %v", err)
+		}
+		k.err = err.Error()
+		return now.Add(lifecycleRetry)
+	}
+	k.rules, k.published, k.look, k.last, k.err = g.digest, published, lifecycleMidnight(now, 0), run, ""
+	k.next = time.Time{}
+	if run.Next != nil {
+		k.next = *run.Next
+	}
+	if len(run.Removed) > 0 {
+		line, _ := json.Marshal(run)
+		log.Printf("zeros3: lifecycle of generations: %s", line)
+	}
+	if len(run.Kept) > 0 && k.next.IsZero() || len(run.Kept) > 0 && k.next.After(now.Add(lifecycleRetry)) {
+		k.next = now.Add(lifecycleRetry) // what is held is tried again
+	}
+	return cmp.Or(k.next, k.look)
+}
+
+// genSeen is the server's last pass.
+type genSeen struct {
+	mu        sync.Mutex
+	rules     string
+	published uint64
+	look      time.Time
+	next      time.Time
+	last      *GenRun
+	err       string
+}
+
+// GenStatus is GET of the rules' path.
+type GenStatus struct {
+	Rules *GenRules `json:"rules,omitempty"`
+	Last  *GenRun   `json:"last,omitempty"`
+	Next  string    `json:"next,omitempty"`
+	Error string    `json:"error,omitempty"`
+}
+
+// ---- server ------------------------------------------------------------------------------
+
+type genRequest struct {
+	Rules json.RawMessage `json:"rules,omitempty"` // of a plan: rules not yet set
+	At    *time.Time      `json:"at,omitempty"`
+	Plan  *GenPlan        `json:"plan,omitempty"` // of a run
+	Max   int             `json:"max,omitempty"`
+	Bytes *bool           `json:"measure,omitempty"` // of a plan: what ending releases (default true)
+}
+
+func (srv *Server) handleGenLifecycle(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3GenRulesPath, check, genRulesMaxBody)
+	if !ok {
+		return
+	}
+	fail := func(err error) {
+		switch {
+		case errors.Is(err, errNoGenRules):
+			writeSyncError(w, http.StatusNotFound, "NoSuchLifecycleConfiguration", err.Error())
+		case errors.Is(err, errGenRules):
+			writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+		default:
+			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+		}
+	}
+	req := genRequest{}
+	if r.Method == http.MethodPost && len(body) > 0 {
+		d := json.NewDecoder(bytes.NewReader(body))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&req); err != nil {
+			fail(genErr("%v", err))
+			return
+		}
+	}
+	now := time.Now()
+	if req.At != nil {
+		now = *req.At
+	}
+	switch {
+	case r.Method == http.MethodGet && rawQuery == "":
+		g, err := loadGenRules(s.root)
+		st := GenStatus{}
+		if err != nil {
+			st.Error = err.Error()
+		} else if g != nil {
+			st.Rules = &g.file
+		}
+		k := &s.genSeen
+		k.mu.Lock()
+		st.Last = k.last
+		if !k.next.IsZero() {
+			st.Next = k.next.Format(time.RFC3339)
+		}
+		if st.Error == "" {
+			st.Error = k.err
+		}
+		k.mu.Unlock()
+		writeSyncJSON(w, http.StatusOK, st)
+	case r.Method == http.MethodPut && rawQuery == "":
+		g, err := parseGenRules(body)
+		if err == nil {
+			err = s.SetGenRules(g)
+		}
+		if err != nil {
+			fail(err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, g.file)
+	case r.Method == http.MethodDelete && rawQuery == "":
+		if err := s.SetGenRules(nil); err != nil {
+			fail(err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	case r.Method == http.MethodPost && rawQuery == "plan=":
+		var g *genRules
+		if len(req.Rules) > 0 {
+			var err error
+			if g, err = parseGenRules(req.Rules); err != nil {
+				fail(err)
+				return
+			}
+		}
+		p, err := s.PlanGenLifecycle(g, now, req.Bytes == nil || *req.Bytes)
+		if err != nil {
+			fail(err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, p)
+	case r.Method == http.MethodPost && rawQuery == "run=":
+		run, err := s.RunGenLifecycle(r.Context(), req.Plan, now, req.Max)
+		if err != nil {
+			fail(err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, run)
+	default:
+		writeSyncError(w, http.StatusBadRequest, "InvalidRequest", "GET, PUT and DELETE the rules; POST ?plan= or ?run=")
+	}
+}
+
+// ---- CLI -----------------------------------------------------------------------------------
+
+const genLifecycleUsage = `usage: zeros3 lifecycle generations COMMAND (-store DIR | -endpoint URL) ...
+
+  put FILE                  the rules (GENERATION_RULES.json's form) replace the store's
+  get                       the store's rules
+  delete                    no rules: nothing ends by them
+  plan [-rules FILE] [-at RFC3339] [-out FILE] [-measure=false]
+                            what the rules (or those in FILE) end at the instant, what stays and why, and what ending it releases
+  run [-plan FILE] [-max N] remove what the rules end now; with a plan only what it names and the rules still end
+  status                    the server's last pass (online only)
+
+A rule: {"id","status","kind":"volume|tree|records","owner","root","noncurrent_days","newer_noncurrent"}; the most specific rule of a
+root is its rule. The newest generation never ends; a generation that a capture, capsule, branch, pool or view needs stays.`
+
+func runGenLifecycleCLI(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, genLifecycleUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("lifecycle generations "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), genLifecycleUsage) }
+	dir := f.String("store", "", "")
+	file := f.String("rules", "", "")
+	when := f.String("at", "", "")
+	out := f.String("out", "", "")
+	planFile := f.String("plan", "", "")
+	most := f.Int("max", 0, "")
+	measure := f.Bool("measure", true, "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	if remote == (*dir != "") || (cmd == "put") != (f.NArg() == 1) || f.NArg() > 1 || cmd == "status" && !remote ||
+		!slices.Contains([]string{"put", "get", "delete", "plan", "run", "status"}, cmd) {
+		usage()
+	}
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: lifecycle generations: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	req := genRequest{Max: *most, Bytes: measure}
+	if *when != "" {
+		at, err := time.Parse(time.RFC3339, *when)
+		fail(err)
+		req.At = &at
+	}
+	var rules []byte
+	if name := cmp.Or(*file, f.Arg(0)); name != "" {
+		var err error
+		rules, err = os.ReadFile(name)
+		fail(err)
+		_, err = parseGenRules(rules)
+		fail(err)
+		req.Rules = rules
+	}
+	if *planFile != "" {
+		b, err := os.ReadFile(*planFile)
+		fail(err)
+		var p GenPlan
+		fail(json.Unmarshal(b, &p))
+		if p.Format != genPlanFormat || p.Version != genPlanVersion {
+			fail(genErr("%s is no plan of this build", *planFile))
+		}
+		req.Plan = &p
+	}
+	print := func(v any) {
+		if p, ok := v.(*GenPlan); ok && *out != "" {
+			b, err := json.MarshalIndent(p, "", "  ")
+			fail(err)
+			fail(os.WriteFile(*out, append(b, '\n'), 0o644))
+		}
+		volPrint(v)
+	}
+	if remote {
+		call := func(method, query string, body []byte) []byte {
+			path := zeros3GenRulesPath
+			if query != "" {
+				path += "?" + query
+			}
+			resp, data, err := cfg.signAndDoLimit(context.Background(), method, path, body, nil, 64<<20)
+			fail(err)
+			if resp.StatusCode >= 300 {
+				fail(nativeError(resp, data))
+			}
+			return data
+		}
+		switch cmd {
+		case "put":
+			call(http.MethodPut, "", rules)
+		case "delete":
+			call(http.MethodDelete, "", nil)
+		case "get", "status":
+			var st GenStatus
+			fail(json.Unmarshal(call(http.MethodGet, "", nil), &st))
+			if cmd == "get" {
+				if st.Rules == nil {
+					fail(errNoGenRules)
+				}
+				volPrint(st.Rules)
+			} else {
+				volPrint(st)
+			}
+		case "plan", "run":
+			b, err := json.Marshal(req)
+			fail(err)
+			if cmd == "plan" {
+				var p GenPlan
+				fail(json.Unmarshal(call(http.MethodPost, "plan=", b), &p))
+				print(&p)
+			} else {
+				var run GenRun
+				fail(json.Unmarshal(call(http.MethodPost, "run=", b), &run))
+				print(&run)
+			}
+		}
+		return
+	}
+	var s *Store
+	var err error
+	if cmd == "plan" || cmd == "get" {
+		s, err = OpenStoreShared(*dir)
+		fail(err)
+		defer s.Close()
+	} else {
+		lock, lerr := acquireStoreLock(*dir, true)
+		fail(lerr)
+		defer lock.release()
+		s, err = OpenStore(*dir)
+		fail(err)
+		defer s.Close()
+	}
+	now := time.Now()
+	if req.At != nil {
+		now = *req.At
+	}
+	switch cmd {
+	case "put":
+		g, _ := parseGenRules(rules)
+		fail(s.SetGenRules(g))
+	case "delete":
+		fail(s.SetGenRules(nil))
+	case "get":
+		g, err := loadGenRules(s.root)
+		fail(err)
+		if g == nil {
+			fail(errNoGenRules)
+		}
+		volPrint(g.file)
+	case "plan":
+		var g *genRules
+		if rules != nil {
+			g, _ = parseGenRules(rules)
+		}
+		p, err := s.PlanGenLifecycle(g, now, *measure)
+		fail(err)
+		print(p)
+	case "run":
+		run, err := s.RunGenLifecycle(context.Background(), req.Plan, time.Now(), *most)
+		if run != nil {
+			print(run)
+		}
+		fail(err)
 	}
 }
 
