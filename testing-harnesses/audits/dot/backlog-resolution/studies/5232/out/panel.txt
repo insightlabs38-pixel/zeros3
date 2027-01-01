@@ -1,0 +1,14 @@
+=== RUN   TestRecordRangeActual5232
+    regression_test.go:90: actual native range bin/gofmt bytes=3144728 queries=7 exact
+    regression_test.go:90: actual native range empty bytes=0 queries=2 exact
+    regression_test.go:90: actual native range inline bytes=12 queries=2 exact
+    regression_test.go:90: actual native range pkg/tool/linux_amd64/asm bytes=5435657 queries=7 exact
+    regression_test.go:90: actual native range pkg/tool/linux_amd64/link bytes=7293518 queries=7 exact
+    regression_test.go:90: actual native range src/cmd/compile/internal/ssa/rewriteAMD64.go bytes=2623429 queries=7 exact
+    regression_test.go:90: actual native range src/internal/trace/traceviewer/static/trace_viewer_full.html bytes=2618942 queries=7 exact
+--- PASS: TestRecordRangeActual5232 (0.39s)
+=== RUN   TestRecordRangeCLIHelper5232
+--- PASS: TestRecordRangeCLIHelper5232 (0.00s)
+=== RUN   TestRecordRangeCLI5232
+--- PASS: TestRecordRangeCLI5232 (0.09s)
+PASS
