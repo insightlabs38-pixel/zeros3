@@ -362059,6 +362059,21 @@ func (p *qpPrices) now(fixed bool) [qpWorks]float64 {
 	return out
 }
 
+// spread gives the time that no kind of work claimed, as that of collecting garbage, to all of them alike; what is more than as much again is somebody else's.
+func (m *qpMeter) spread(all time.Duration) {
+	sum := int64(0)
+	for _, x := range m.ns {
+		sum += max(x, 0)
+	}
+	if sum == 0 {
+		return
+	}
+	f := min(max(float64(all)/float64(sum), 1), 2)
+	for i := range m.ns {
+		m.ns[i] = int64(float64(max(m.ns[i], 0)) * f)
+	}
+}
+
 // learn moves each price a third of the way, as a ratio, to what the meter says.
 func (p *qpPrices) learn(m *qpMeter) {
 	p.mu.Lock()
@@ -362423,6 +362438,7 @@ type qpKeys struct {
 	some float64            // the part of the rows that has all of them
 	d    PlanRange          // different ones
 	top  map[string]float64 // those that are frequent, with their parts of the rows
+	run  PlanRange          // rows of a value, if the rows are in the order of the fields; zero: not known
 	how  string
 }
 
@@ -362513,6 +362529,9 @@ func (m *qpSample) keysOf(src tqSource, fields []int) (*qpKeys, error) {
 	if m.all {
 		k.d, k.how = qpExactly(d), "all rows"
 		return k, nil
+	}
+	if k0 := float64(len(m.leaves)); some > 0 && seen > 2*k0 { // the end of a leaf cuts one value's rows in two at most
+		k.run = PlanRange{some / seen * .8, some / (seen - k0/2), some / (seen - k0) * 1.3}
 	}
 	if some > 0 { // Haas and Stokes' estimate, as PostgreSQL has it, over leaves: in the order of keys equal values lie together
 		stand = min(max(stand, seen), max(all, seen))
@@ -363705,8 +363724,13 @@ func (p *qpPlanner) looks(t int, edges []int) (out []*qpLook, err error) {
 			}
 			n := x.rows * k.some
 			l.fan = PlanRange{n / max(d[2], 1), n / max(d[1], 1), n / max(d[0], 1)}
-			for _, part := range k.top { // the frequent ones are asked for more often, too
-				l.fan[2] = max(l.fan[2], part*x.rows)
+			if by == nil && k.run[1] > 0 {
+				l.fan = k.run
+			}
+			for _, part := range k.top { // the frequent ones are asked for more often, too; one that lies across the end of a leaf is none
+				if by != nil || k.run[1] == 0 || part*float64(len(x.smp.leaves)) > 2.5 {
+					l.fan[2] = max(l.fan[2], part*x.rows)
+				}
 			}
 		}
 		out = append(out, l)
@@ -364428,8 +364452,9 @@ type qpExec struct {
 	seed          maphash.Seed
 	meter         qpMeter
 	read          int64
-	held          int64 // memory of the tables there are
-	loads, loaded int64 // of the store, when mark was asked
+	held          int64         // memory of the tables there are
+	away          time.Duration // in emit
+	loads, loaded int64         // of the store, when mark was asked
 	emit          func(*PlanResult, *QueryRow) (stop bool, err error)
 }
 
@@ -364999,8 +365024,10 @@ func (e *qpExec) getter(n *qpNode) (func(v *qpVec, fn func(*qpVec) error) error,
 			t0 := e.mark()
 			got := 1
 			one := func(b *tqBatch) (bool, error) {
-				if got += len(b.keys); l.by != nil {
-					e.apart(qpPost, t0, float64(got))
+				if l.by != nil {
+					e.apart(qpPost, t0, float64(got+len(b.keys)))
+				} else {
+					e.apart(qpSeek, t0, float64(got))
 				}
 				bad = give(b, fn)
 				t0, got = e.mark(), 0
@@ -365011,6 +365038,9 @@ func (e *qpExec) getter(n *qpNode) (func(v *qpVec, fn func(*qpVec) error) error,
 				err = l.by.scan(e.ctx, x, false, tqBatchRows, one)
 			} else {
 				err = e.p.s.recBatches(t.rd, x, false, tqBatchRows, one)
+			}
+			if got > 0 { // nothing was there
+				e.apart(map[bool]int{true: qpPost, false: qpSeek}[l.by != nil], t0, 1)
 			}
 			if err = cmp.Or(bad, err); err != nil {
 				return err
@@ -365128,6 +365158,8 @@ func (e *qpExec) give(v *qpVec) error {
 		cols = append(cols, c)
 	}
 	row := &QueryRow{vals: make([]TypedValue, len(cols))}
+	t0 := time.Now()
+	defer func() { e.away += time.Since(t0) }()
 	for r := range v.n {
 		for i, c := range cols {
 			row.vals[i] = c.get(p.slots[p.sel[i]].class, r)
@@ -365287,7 +365319,9 @@ func (s *Store) RecordsPlan(ctx context.Context, q *PlanRequest, emit func(*Plan
 	if err := e.answer(); err != nil && err != errPlanStop {
 		return nil, err
 	}
-	res.RunMS, res.Remote = ms(time.Since(t0)), p.reads.spent()
+	all := time.Since(t0)
+	res.RunMS, res.Remote = ms(all), p.reads.spent()
+	e.meter.spread(all - e.away)
 	s.vols.plans.prices.learn(&e.meter)
 	p.counted(p.root)
 	return res, nil
