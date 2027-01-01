@@ -1,0 +1,9 @@
+=== RUN   TestNativeContentCommitment5204
+    reference_test.go:177: actual phase=base rows=1024 native_contents_same=true restored_original_a=true restored_original_b=true contents_a=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a contents_b=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a
+    reference_test.go:177: actual phase=changed rows=1024 native_contents_same=true restored_original_a=false restored_original_b=false contents_a=ae68e098a38075ab229ae011d67be463f9870681677ab6b37a6eddaae1812512 contents_b=ae68e098a38075ab229ae011d67be463f9870681677ab6b37a6eddaae1812512
+    reference_test.go:177: actual phase=revert rows=1024 native_contents_same=true restored_original_a=true restored_original_b=true contents_a=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a contents_b=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a
+    reference_test.go:177: actual phase=remove rows=960 native_contents_same=true restored_original_a=false restored_original_b=false contents_a=854c3b7f7a7e4a81161c15ec056ddf7520715c144519ec52c39c9f4907fb15fa contents_b=854c3b7f7a7e4a81161c15ec056ddf7520715c144519ec52c39c9f4907fb15fa
+    reference_test.go:177: actual phase=reinsert rows=1024 native_contents_same=true restored_original_a=true restored_original_b=true contents_a=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a contents_b=9f089a5693b635e85f05ecc05b56393023347e81fcb4a19222cb142eb441710a
+--- PASS: TestNativeContentCommitment5204 (3.14s)
+PASS
+ok  	command-line-arguments	3.166s

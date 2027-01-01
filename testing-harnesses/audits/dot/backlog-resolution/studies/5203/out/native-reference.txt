@@ -1,0 +1,10 @@
+=== RUN   TestTreeHoldCensus5203
+    reference_test.go:184: actual heads=64 selected=64 frozen_head_wall=4.098435ms reverse_build_wall=18.127µs incoming_edges=64 stock_pair_visits=4032 indexed_pairs=128 stock_wall=21.684183ms candidate_wall=10.822585ms stock_alloc=1177408 candidate_alloc=1178392 exact=true
+    reference_test.go:184: actual heads=256 selected=256 frozen_head_wall=7.295082ms reverse_build_wall=173.276µs incoming_edges=257 stock_pair_visits=65280 indexed_pairs=512 stock_wall=25.15973ms candidate_wall=20.139274ms stock_alloc=4700752 candidate_alloc=4704408 exact=true
+    reference_test.go:184: actual heads=639 selected=96 frozen_head_wall=20.80801ms reverse_build_wall=1.587869ms incoming_edges=638 stock_pair_visits=61248 indexed_pairs=191 stock_wall=10.857052ms candidate_wall=6.344458ms stock_alloc=1767048 candidate_alloc=1763624 exact=true
+--- PASS: TestTreeHoldCensus5203 (0.63s)
+=== RUN   TestTreeHoldDense5203
+    reference_test.go:251: actual dense chain heads=96 edges=4560 stock_pairs=9120 indexed_pairs=9120 reverse_build=827.366µs reverse_alloc=223032 stock_wall=2m51.893346563s indexed_wall=2m45.865890828s exact=true
+--- PASS: TestTreeHoldDense5203 (337.92s)
+PASS
+ok  	command-line-arguments	338.575s
