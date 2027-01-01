@@ -346085,6 +346085,9 @@ func (q *annPoint) seal() {
 }
 
 func (q annPoint) narrow() annPoint {
+	if q.c8 != nil {
+		return q
+	}
 	c := make([]byte, len(q.c16))
 	for i, x := range q.c16 {
 		c[i] = byte((uint32(x) + 128) / 257)
@@ -346378,18 +346381,7 @@ type AnnState struct {
 	Longest  float64 `json:"longest,omitempty"` // ip: the greatest squared length in the graph
 }
 
-// due says what an index wants of a refresh although it answers: to be built again, or to have its tail in the graph. times is how much more
-// than that is borne: a transaction, which others wait for, leaves both to the next refresh.
-func (st *AnnState) due(times int) (build, link bool) {
-	n := st.Vertices
-	if n <= annFlat*times {
-		return false, false
-	}
-	build = st.Linked == 0 || st.Dead*annDeadShare > n*min(times, annDeadShare-1) || n > (1+times)*max(st.Built, annFlat)
-	return build, !build && n-st.Linked > times*annTail(n)
-}
-
-const annPatience = 8 // due's times in a transaction
+const annPatience = 8 // wants' times in a transaction
 
 func annNoteOf(hash [32]byte, st *AnnState) string {
 	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", annNote, map[bool]string{true: "ready", false: "partial"}[st.Complete],
@@ -346423,6 +346415,8 @@ type annGraph struct {
 	kept    atomic.Int64
 	pool    sync.Pool
 	private bool
+	from    string // before the keys of its pages: those of a build in parts are staged (section 16zz16)
+	room    int64  // of pages kept (0: annCacheBytes)
 }
 
 func annPages(n, per int) int { return (n + per - 1) / per }
@@ -346466,7 +346460,7 @@ type annIO struct {
 func annKeep[T any](g *annGraph, at *atomic.Pointer[T], v *T, n int64) {
 	if g.private {
 		at.CompareAndSwap(nil, v)
-	} else if g.kept.Add(n) > annCacheBytes || !at.CompareAndSwap(nil, v) {
+	} else if g.kept.Add(n) > cmp.Or(g.room, annCacheBytes) || !at.CompareAndSwap(nil, v) {
 		g.kept.Add(-n)
 	}
 }
@@ -346475,7 +346469,7 @@ func (g *annGraph) vertPage(i int, io *annIO) (*annVerts, error) {
 	if v := g.verts[i].Load(); v != nil {
 		return v, nil
 	}
-	key := annPageKey(annVertKey, i)
+	key := annPageKey(g.from+annVertKey, i)
 	if o := g.s.vols.ann.other(g); o != nil && i < len(o.verts) {
 		if v := o.verts[i].Load(); v != nil {
 			if row, ok, err := g.view.get(key); err == nil && ok && bytes.Equal(row, v.row) {
@@ -346505,6 +346499,14 @@ func (g *annGraph) fronts(io *annIO) ([]annPoint, error) {
 	if v := g.front.Load(); v != nil {
 		return v.pts, nil
 	}
+	if g.from != "" {
+		v, err := g.frontPage()
+		if err != nil {
+			return nil, err
+		}
+		g.front.Store(v)
+		return v.pts, nil
+	}
 	if o := g.s.vols.ann.other(g); o != nil {
 		if v := o.front.Load(); v != nil {
 			if row, ok, err := g.view.get(annFrontKey); err == nil && ok && bytes.Equal(row, v.row) && len(v.pts) == len(g.entries) {
@@ -346530,7 +346532,7 @@ func (g *annGraph) linkPage(i int, io *annIO) (*annLinks, error) {
 	if l := g.links[i].Load(); l != nil {
 		return l, nil
 	}
-	key := annPageKey(annLinkKey, i)
+	key := annPageKey(g.from+annLinkKey, i)
 	if o := g.s.vols.ann.other(g); o != nil && i < len(o.links) && o.st.Linked == g.st.Linked {
 		if l := o.links[i].Load(); l != nil {
 			if row, ok, err := g.view.get(key); err == nil && ok && bytes.Equal(row, l.row) {
@@ -346845,18 +346847,47 @@ func (g *annGraph) annPlace(rows []annNew) (entries []uint32, err error) {
 			g.st.Longest = max(g.st.Longest, rows[i].pt.norm)
 		}
 	}
-	k := int(math.Sqrt(float64(n)))
 	ids := make([]uint32, n)
 	for i := range ids {
 		ids[i] = uint32(i)
 	}
 	annShuffle(ids)
-	picked := slices.Clone(ids[:(k+1)/2])
-	type near struct {
-		d    float64
-		e, i uint32
+	picked, at := g.annPick(rows, ids, int(math.Sqrt(float64(n))))
+	rank := map[uint32]bool{}
+	for _, e := range picked {
+		rank[e] = true
 	}
-	at := make([]near, n)
+	slices.SortFunc(at, annNearCmp)
+	out := make([]annNew, n)
+	for i, x := range at {
+		out[i] = rows[x.i]
+		if rank[x.i] {
+			entries = append(entries, uint32(i))
+		}
+	}
+	copy(rows, out)
+	if g.st.Bits = g.p.def.Bits; g.st.Bits == 0 {
+		g.st.Bits = g.annBits(rows)
+	}
+	return entries, nil
+}
+
+// annNear is a row, the number of its nearest entry, and how far that is.
+type annNear struct {
+	d    float64
+	e, i uint32
+}
+
+func annNearCmp(a, b annNear) int {
+	return cmp.Or(cmp.Compare(a.e, b.e), cmp.Compare(a.d, b.d), cmp.Compare(a.i, b.i))
+}
+
+// annPick takes k of the rows as entries, half of them the first of ids and half each the row farthest from those before, in an order in which each is
+// near the one before. at says for every row which of them is nearest.
+func (g *annGraph) annPick(rows []annNew, ids []uint32, k int) (picked []uint32, at []annNear) {
+	n := len(rows)
+	picked = slices.Clone(ids[:(k+1)/2])
+	at = make([]annNear, n)
 	closer := func(e uint32) {
 		annPar(annPages(n, 1024), func(b int) error {
 			for i := b * 1024; i < min(n, (b+1)*1024); i++ {
@@ -346868,7 +346899,7 @@ func (g *annGraph) annPlace(rows []annNew) (entries []uint32, err error) {
 		})
 	}
 	for i := range at {
-		at[i] = near{math.Inf(1), 0, uint32(i)}
+		at[i] = annNear{math.Inf(1), 0, uint32(i)}
 	}
 	for _, e := range picked {
 		closer(e)
@@ -346903,36 +346934,29 @@ func (g *annGraph) annPlace(rows []annNew) (entries []uint32, err error) {
 	for i := range at {
 		at[i].e = rank[at[i].e]
 	}
-	slices.SortFunc(at, func(a, b near) int {
-		return cmp.Or(cmp.Compare(a.e, b.e), cmp.Compare(a.d, b.d), cmp.Compare(a.i, b.i))
-	})
-	out := make([]annNew, n)
-	for i, x := range at {
-		out[i] = rows[x.i]
-		if _, ok := rank[x.i]; ok {
-			entries = append(entries, uint32(i))
+	return picked, at
+}
+
+// annBits says how many bits a code needs, by rows that lie as annPlace puts them: 16 where the error of 8 is more than annCoarse of the distance to
+// near rows.
+func (g *annGraph) annBits(rows []annNew) int {
+	var share []float64
+	n := len(rows)
+	for i := 1; i+1 < n; i += max(1, n/1000) {
+		p := &rows[i].pt
+		if p.same(&rows[i-1].pt) || p.same(&rows[i+1].pt) {
+			continue
+		}
+		d := min(g.between(p, &rows[i-1].pt), g.between(p, &rows[i+1].pt))
+		if step := float64(p.hi) - float64(p.lo); d > 0 {
+			step /= 255
+			share = append(share, float64(float64(len(p.c16))*float64(step*step)/6)/d)
 		}
 	}
-	copy(rows, out)
-	if g.st.Bits = g.p.def.Bits; g.st.Bits == 0 {
-		g.st.Bits = 8
-		var share []float64
-		for i := 1; i+1 < n; i += max(1, n/1000) {
-			p := &rows[i].pt
-			if p.same(&rows[i-1].pt) || p.same(&rows[i+1].pt) {
-				continue
-			}
-			d := min(g.between(p, &rows[i-1].pt), g.between(p, &rows[i+1].pt))
-			if step := float64(p.hi) - float64(p.lo); d > 0 {
-				step /= 255
-				share = append(share, float64(float64(len(p.c16))*float64(step*step)/6)/d)
-			}
-		}
-		if slices.Sort(share); len(share) > 0 && share[len(share)/2] > annCoarse {
-			g.st.Bits = 16
-		}
+	if slices.Sort(share); len(share) > 0 && share[len(share)/2] > annCoarse {
+		return 16
 	}
-	return entries, nil
+	return 8
 }
 
 // add numbers new rows after the others.
@@ -347237,6 +347261,9 @@ func (g *annGraph) reach() (seen []uint64, lost []uint32, err error) {
 
 // follow marks what from leads to.
 func (g *annGraph) follow(seen []uint64, from []uint32) error {
+	if !g.private {
+		return g.sweep(seen, from)
+	}
 	todo := slices.Clone(from)
 	for _, v := range todo {
 		seen[v>>6] |= 1 << (v & 63)
@@ -347293,6 +347320,7 @@ func (g *annGraph) join() error {
 		if g.pool.Put(w); !done {
 			i, _ := slices.BinarySearch(g.entries, v)
 			g.entries = slices.Insert(g.entries, i, v)
+			g.front.Store(nil)
 		}
 		if err := g.follow(seen, []uint32{v}); err != nil {
 			return err
@@ -347308,6 +347336,7 @@ type AnnRefreshOptions struct {
 	Source  string // the collection that has the generation, when it is not the definition's source (a stage or fork of it)
 	Gen     uint64 // the source generation (0: the head)
 	Rebuild bool
+	Steps   int // of a build in parts: stop after so many generations of the index (0: when done), with errAnnPaused and the result so far
 }
 
 // AnnResult says what making or refreshing an index did.
@@ -347326,6 +347355,10 @@ type AnnResult struct {
 	NodeBytes int64        `json:"node_bytes"`
 	Chunks    int64        `json:"chunks_new"`
 	Bytes     int64        `json:"chunk_bytes"`
+	Repaired  int64        `json:"repaired,omitempty"` // dead vertices that links went around (section 16zz16)
+	Packed    bool         `json:"packed,omitempty"`
+	Resumed   bool         `json:"resumed,omitempty"` // a build in parts went on
+	Stage     *AnnStageAt  `json:"stage,omitempty"`   // of one that is not done
 }
 
 // annWriter gathers the rows of the next generation and commits them, in steps when they are many. batch: it is one batch that somebody else
@@ -347376,10 +347409,8 @@ func (w *annWriter) flush(last bool) error {
 		return err
 	}
 	w.at = r.Root.Gen
-	w.res.Steps++
-	w.res.Root, w.res.State = r.Root, st
-	w.res.NodesNew, w.res.NodeBytes = w.res.NodesNew+r.NodesNew, w.res.NodeBytes+r.NodeBytes
-	w.res.Chunks, w.res.Bytes = w.res.Chunks+r.ChunksNew, w.res.Bytes+r.ChunkBytes
+	w.res.count(r)
+	w.res.State = st
 	fireTestHook(hookIndexStep)
 	return nil
 }
@@ -347426,9 +347457,19 @@ func (s *Store) annCreateAs(id string, def VectorIndexDef, o AnnRefreshOptions) 
 	if err = w.put(annKeyDef, d2); err == nil {
 		err = w.flush(false)
 	}
-	if err != nil {
-	} else if err = s.annBuild(w, p, id, src, nil); err == nil {
+	if err == nil {
+		var head *RecordsReader
+		if head, err = s.RecordsOpen(id, w.at); err == nil {
+			defer head.Close()
+			err = s.annKeepUp(w, head, src, o)
+			head.Close()
+		}
+	}
+	if err == nil {
 		err = s.idxTidyBy(id, 1, annNoteParse)
+	}
+	if errors.Is(err, errAnnPaused) {
+		return res, err
 	}
 	if err != nil {
 		return nil, errors.Join(err, s.RecordsDelete(id))
@@ -347442,7 +347483,7 @@ func (s *Store) annBuild(w *annWriter, p *annPlan, id string, src *RecordsReader
 	g.st = AnnState{IndexBinding: p.binding(src.root)}
 	w.g, w.over = g, &RecordsRoot{}
 	var rows []annNew
-	each := int64(2*p.def.Dim + 200 + 8*p.def.Degree)
+	each := p.bytes()
 	rd, err := p.open(src)
 	if err != nil {
 		return err
@@ -347481,32 +347522,7 @@ func (s *Store) annBuild(w *annWriter, p *annPlan, id string, src *RecordsReader
 		w.res.Linked = int64(g.st.Linked)
 	}
 	g.st.Entries = len(g.entries)
-	def, _ := json.Marshal(p.def)
-	if err := w.put(annKeyDef, def); err != nil {
-		return err
-	}
-	if report != nil {
-		if err := w.put(annKeyReport, report); err != nil {
-			return err
-		}
-	}
-	for i := range g.verts {
-		v := g.verts[i].Load()
-		for j, k := range v.keys {
-			if err := w.put(annRowKey+k, binary.AppendUvarint(nil, uint64(i*g.st.PageV+j))); err != nil {
-				return err
-			}
-		}
-	}
-	for i := range g.verts {
-		if err := w.put(annPageKey(annVertKey, i), g.verts[i].Load().encode()); err != nil {
-			return err
-		}
-	}
-	if err := w.links(nil); err != nil {
-		return err
-	}
-	return w.flush(true)
+	return w.whole(nil, report)
 }
 
 // links puts the pages of links that changed, and the entries if they did.
@@ -347522,22 +347538,31 @@ func (w *annWriter) links(entries []uint32) error {
 	if slices.Equal(entries, g.entries) {
 		return nil
 	}
-	f := &annVerts{}
-	for _, e := range g.entries {
-		p, err := g.point(e, &annIO{})
-		if err != nil {
-			return err
-		}
-		k, err := g.key(e, &annIO{})
-		if err != nil {
-			return err
-		}
-		f.keys, f.pts = append(f.keys, k), append(f.pts, *p)
+	f, err := g.frontPage()
+	if err != nil {
+		return err
 	}
 	if err := w.put(annFrontKey, f.encode()); err != nil {
 		return err
 	}
 	return w.put(annEntryKey, annPutList(nil, g.entries))
+}
+
+// frontPage is the entries as a page of vertices.
+func (g *annGraph) frontPage() (*annVerts, error) {
+	f := &annVerts{}
+	for _, e := range g.entries {
+		p, err := g.point(e, &annIO{})
+		if err != nil {
+			return nil, err
+		}
+		k, err := g.key(e, &annIO{})
+		if err != nil {
+			return nil, err
+		}
+		f.keys, f.pts = append(f.keys, k), append(f.pts, *p)
+	}
+	return f, nil
 }
 
 func (p *annPlan) part() string { return p.rows.part }
@@ -347577,7 +347602,9 @@ func (s *Store) AnnRefresh(id string, o AnnRefreshOptions) (*AnnResult, error) {
 	defer src.Close()
 	res := &AnnResult{ID: id, Root: head.root, How: "current"}
 	w := &annWriter{res: res, at: head.root.Gen}
-	if err := s.annStep(w, head, src, o.Rebuild); err != nil {
+	if err := s.annKeepUp(w, head, src, o); errors.Is(err, errAnnPaused) {
+		return res, err
+	} else if err != nil {
 		return nil, err
 	}
 	head.Close() // it may be one to delete
@@ -347593,7 +347620,7 @@ func (s *Store) annFollow(head, to *RecordsReader, source string) (*RecordBatch,
 		return nil, fmt.Errorf("%w: %s is an index of %s", errAnn, head.root.ID, p.def.Source)
 	}
 	w := &annWriter{res: &AnnResult{}, at: head.root.Gen, one: true}
-	if err := s.annStep(w, head, to, false); err != nil {
+	if err := s.annStep(w, head, to); err != nil {
 		return nil, err
 	}
 	if w.batch == nil { // the index is there already; a batch that changes nothing but says so
@@ -347611,7 +347638,8 @@ func (s *Store) annFollow(head, to *RecordsReader, source string) (*RecordBatch,
 
 var errAnnDense = errors.New("vector index: too much changed")
 
-func (s *Store) annStep(w *annWriter, head, src *RecordsReader, rebuild bool) error {
+// annStep is annKeepUp in one batch, for a transaction.
+func (s *Store) annStep(w *annWriter, head, src *RecordsReader) error {
 	p, st, err := annHead(head)
 	if err != nil {
 		return err
@@ -347620,28 +347648,34 @@ func (s *Store) annStep(w *annWriter, head, src *RecordsReader, rebuild bool) er
 	if err != nil {
 		return err
 	}
+	m, err := annStageOf(head, p)
+	if err != nil && !errors.Is(err, errAnnCorrupt) { // a refresh says so
+		return err
+	}
 	w.res.State = st
 	b := p.binding(src.root)
-	if !rebuild && st.Complete {
-		if build, link := st.due(1); b == st.IndexBinding && (w.one || !build && !link) {
+	if st.Complete {
+		if b == st.IndexBinding {
 			return nil
 		}
-		w.res.How = "refreshed"
-		if err = s.annChange(w, p, head, src); err != errAnnDense {
+		if err = s.annChange(w, p, head, src, m != nil); err != errAnnDense {
 			return err
 		}
 		w.ops, w.size, w.over = nil, 0, nil
 	}
-	if w.one && b.Records > int64(annFlat*annPatience) { // not while the store's writers wait
+	if b.Records > int64(annFlat*annPatience) || m != nil { // not while the store's writers wait
 		return fmt.Errorf("%w: the index has to be built again: refresh it", errAnnStale)
 	}
-	w.res.How, w.res.Compared, w.res.Changes, w.res.Gone = "rebuilt", "rows", 0, 0
 	return s.annBuild(w, p, head.root.ID, src, report)
 }
 
 // annChange makes the next generation from what changed in the source.
-func (s *Store) annChange(w *annWriter, p *annPlan, head, src *RecordsReader) error {
+func (s *Store) annChange(w *annWriter, p *annPlan, head, src *RecordsReader, staged bool) error {
 	r, err := s.annOpen(head)
+	if err != nil {
+		return err
+	}
+	up, err := annUpkeepOf(head, &r.g.st)
 	if err != nil {
 		return err
 	}
@@ -347812,11 +347846,68 @@ func (s *Store) annChange(w *annWriter, p *annPlan, head, src *RecordsReader) er
 	if w.one {
 		times = annPatience
 	}
-	g.st.Vertices = total
-	build, link := g.st.due(times)
-	if g.st.Vertices = first; build || first == 0 && total > 0 {
+	build, link, repair, pack := g.wants(up, total, times, staged)
+	if build || first == 0 && total > 0 && !staged {
 		return errAnnDense
 	}
+	had := up
+	if pack { // all pages are new
+		if err := g.add(rows); err != nil {
+			return err
+		}
+	} else if err := w.changed(rows, gone, first); err != nil {
+		return err
+	}
+	was2 := slices.Clone(g.entries)
+	if repair {
+		w.res.Repaired = int64(g.deadBefore(g.st.Linked) - up.Free)
+		if err := g.repair(); err != nil {
+			return err
+		}
+		up.Free = g.deadBefore(g.st.Linked)
+	}
+	if link {
+		tail, free := g.st.Vertices-g.st.Linked, g.deadBefore(g.st.Linked)
+		entries := g.newEntries()
+		if entries.err != nil {
+			return entries.err
+		}
+		if err := g.link(entries.l); err != nil {
+			return err
+		}
+		w.res.Linked = int64(tail)
+		up.Free += g.deadBefore(g.st.Linked) - free // what died in the tail never had links
+	}
+	if pack {
+		x, err := g.packed(cmp.Or(up.Core, min(g.st.Built, g.st.Vertices)))
+		if err != nil {
+			return err
+		}
+		report, _, err := head.Get(annKeyReport)
+		if err != nil {
+			return err
+		}
+		x.st.Entries = len(x.entries)
+		w.g, w.res.Packed = x, true
+		return w.whole(&annUpkeep{Core: x.st.Vertices}, report)
+	}
+	if link || repair {
+		if err := w.links(was2); err != nil {
+			return err
+		}
+	}
+	if up != had {
+		if err := w.upkeep(up); err != nil {
+			return err
+		}
+	}
+	g.st.Entries = len(g.entries)
+	return w.flush(true)
+}
+
+// changed puts what became of rows: new vertices from first on, and those that are dead now.
+func (w *annWriter) changed(rows []annNew, gone []uint32, first int) error {
+	g := w.g
 	// Rows by key: the last thing said of a key holds, so what goes goes first.
 	put := map[string]bool{}
 	for i := range rows {
@@ -347857,22 +347948,7 @@ func (s *Store) annChange(w *annWriter, p *annPlan, head, src *RecordsReader) er
 			}
 		}
 	}
-	if link {
-		tail := g.st.Vertices - g.st.Linked
-		had, entries := g.entries, g.newEntries()
-		if entries.err != nil {
-			return entries.err
-		}
-		if err := g.link(entries.l); err != nil {
-			return err
-		}
-		w.res.Linked = int64(tail)
-		if err := w.links(had); err != nil {
-			return err
-		}
-	}
-	g.st.Entries = len(g.entries)
-	return w.flush(true)
+	return nil
 }
 
 func (g *annGraph) deadPage(page int) []byte {
@@ -348249,6 +348325,9 @@ func (c *annCache) fit() {
 
 // other is another generation of the same index, whose pages may be the same.
 func (c *annCache) other(g *annGraph) *annGraph {
+	if g.from != "" {
+		return nil
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for _, o := range c.l {
@@ -348730,6 +348809,7 @@ func (s *Store) AnnVerify(id string, gen uint64) (*AnnCheck, error) {
 	if rows != g.st.Rows {
 		bad("%d rows, the state says %d", rows, g.st.Rows)
 	}
+	free := 0
 	for v := uint32(0); int(v) < g.st.Linked; v++ {
 		k, l, twins, err := g.linksOf(v, io)
 		if err != nil {
@@ -348742,7 +348822,7 @@ func (s *Store) AnnVerify(id string, gen uint64) (*AnnCheck, error) {
 		}
 		switch k {
 		case annFree:
-			if !g.isDead(v) {
+			if free++; !g.isDead(v) {
 				bad("vertex %d is not in the graph", v)
 			}
 			continue
@@ -348765,6 +348845,9 @@ func (s *Store) AnnVerify(id string, gen uint64) (*AnnCheck, error) {
 				bad("vertex %d has the twin %d, which is none", v, x)
 			}
 		}
+	}
+	if up, err := annUpkeepOf(r.rd, &g.st); err != nil || up.Free > free {
+		bad("%d dead vertices have no links, its upkeep says %d: %v", free, up.Free, err)
 	}
 	var front []annPoint
 	if g.st.Linked > 0 {
@@ -350237,7 +350320,7 @@ func (s *Store) VectorLoadCommit(ctx context.Context, stage string, rows int64, 
 		for _, x := range anns {
 			_, report, _, err := s.vectorIndexSource(x)
 			if err == nil {
-				err = s.vectorRefresh(ctx, x, t, false, report)
+				err = s.vectorRefresh(ctx, x, t, false, 0, report)
 			}
 			if err != nil {
 				return fmt.Errorf("index %s: %w", x, err)
@@ -350323,8 +350406,9 @@ func (s *Store) VectorLoadDrop(stage string) error {
 
 // vectorsOp carries out the operations below "vectors/" for recordsOp. ownRecords checked id.
 func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
-	q := parseVolQuery(rawQuery, "id", "gen", "rows", "note", "index", "rebuild")
-	id, gen, rows, rebuild := q.q.Get("id"), uint64(q.num("gen", false)), q.num("rows", false), q.flag("rebuild")
+	q := parseVolQuery(rawQuery, "id", "gen", "rows", "note", "index", "rebuild", "steps", "abandon")
+	id, gen, rows, rebuild, steps := q.q.Get("id"), uint64(q.num("gen", false)), q.num("rows", false), q.flag("rebuild"), q.num("steps", false)
+	abandon := q.flag("abandon")
 	if q.err != nil {
 		return nil, q.err
 	}
@@ -350354,7 +350438,17 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 		}
 		return s.VectorIndexCreate(ctx, id, &x)
 	case "POST vectors/index-refresh":
-		return s.VectorIndexRefresh(ctx, id, gen, rebuild)
+		if abandon {
+			source, _, _, err := s.vectorIndexSource(id)
+			if err == nil {
+				_, err = s.AnnAbandon(id)
+			}
+			if err != nil {
+				return nil, err
+			}
+			return s.vectorIndexAt(id, source)
+		}
+		return s.VectorIndexAdvance(ctx, id, gen, rebuild, int(min(steps, 1<<30)))
 	case "POST vectors/index-measure":
 		var x VectorTune
 		if err := exactJSON(body, &x); err != nil {
@@ -350422,11 +350516,13 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
                                     goes on when the same command is given again
   loads [ID]                        loads that did not end
   drop STAGE                        give one up
-  index-build ID -field NAME [-metric M] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
+  index-build ID -field NAME [-metric M] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured] [-steps N]
                                     an index of the vectors of a generation; what share of the true nearest rows it finds, and at what
                                     effort, is measured with rows of the collection, or with questions of a file, and kept with it
   index-status ID                   the indexes of a collection, or one index: what each answers for, its size, what was measured
-  index-refresh INDEX [-gen N] [-rebuild]   bring it to a generation of its source, or make it anew
+  index-refresh INDEX [-gen N] [-rebuild] [-steps N | -abandon]
+                                    bring it to a generation of its source, or make it anew. A large index is built in steps, each of which
+                                    is durable: -steps N stops after N of them and the next refresh goes on; -abandon gives up what is staged
   index-measure INDEX [-k N] [-sample N | -vectors FILE]
   index-check INDEX [-gen N]        prove it against its source
   index-drop INDEX
@@ -350887,12 +350983,13 @@ func runVectors(args []string) {
 	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
 	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
 	sample, unmeasured, rebuild := f.Int("sample", 0, "index-build, index-measure: so many rows are the questions"), f.Bool("unmeasured", false, "index-build: do not measure it"), f.Bool("rebuild", false, "index-refresh: from the rows alone")
+	steps, abandon := f.Int("steps", 0, "index-build, index-refresh: of a build in parts do so many at most (0: all)"), f.Bool("abandon", false, "index-refresh: give up a build in parts")
 	round := f.Bool("round", false, "elements that float32 does not have become the nearest it has")
 	part := f.Int("part", 32, "MiB sent at once, about")
 	var indexes idxList
 	f.Var(&indexes, "index", "load: an index that goes on with the collection in the same decision")
 	arg := recordsArgs(f, args[1:])
-	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || cmd == "index-build" && *field == "" || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 {
+	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || cmd == "index-build" && *field == "" || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 || *steps < 0 {
 		usage()
 	}
 	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "load" || cmd == "drop" || strings.HasPrefix(cmd, "index-") && cmd != "index-status" && cmd != "index-check", false, fail)
@@ -350918,6 +351015,12 @@ func runVectors(args []string) {
 		if *rebuild {
 			q.Set("rebuild", "1")
 		}
+		if *steps > 0 {
+			q.Set("steps", strconv.Itoa(*steps))
+		}
+		if *abandon {
+			q.Set("abandon", "1")
+		}
 		out, err = c.call(map[bool]string{true: "GET", false: "POST"}[cmd == "index-status" || cmd == "index-check"]+" vectors/"+cmd, q, nil)
 	case "index-build", "index-measure":
 		tune := VectorTune{K: *k, Sample: *sample}
@@ -350932,7 +351035,7 @@ func runVectors(args []string) {
 		}
 		body := any(&tune)
 		if cmd == "index-build" {
-			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Tune: tune, Without: *unmeasured}
+			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Tune: tune, Without: *unmeasured, Steps: *steps}
 		}
 		b, err := json.Marshal(body)
 		fail(err)
@@ -351845,6 +351948,7 @@ type vectorReport struct {
 	Questions string         `json:"questions"`
 	Table     []VectorRecall `json:"table"`
 	Wanted    VectorTune     `json:"tune"`
+	Asked     bool           `json:"asked,omitempty"` // it is to be measured when it is built (AnnRefreshOptions.Steps)
 }
 
 func vectorReportOf(r *AnnReader) (v vectorReport, err error) {
@@ -351876,6 +351980,7 @@ type VectorIndexBuild struct {
 	Bits    int          `json:"bits,omitempty"`
 	Tune    VectorTune   `json:"tune,omitzero"`
 	Without bool         `json:"without_measure,omitempty"`
+	Steps   int          `json:"steps,omitempty"` // of a build in parts (section 16zz16), which a refresh then goes on with (none: all)
 }
 
 // VectorIndexStatus says what an index is, and what it answers for.
@@ -351895,6 +352000,7 @@ type VectorIndexStatus struct {
 	Bytes      int64          `json:"bytes"`
 	Measured   bool           `json:"measured"`
 	Recall     []VectorRecall `json:"recall,omitempty"`
+	Building   *AnnStageAt    `json:"building,omitempty"` // a build in parts that is not done; refresh goes on with it
 	Def        VectorIndexDef `json:"definition"`
 }
 
@@ -351939,6 +352045,9 @@ func (s *Store) vectorIndex(root *RecordsRoot, source string, gens []uint64) (*V
 		return nil, err
 	}
 	x.Measured, x.Recall = report.Table != nil && report.Built == st.Built, report.Table
+	if m, err := annStageOf(rd, p); err == nil && m != nil {
+		x.Building = m.progress()
+	}
 	have := map[string]bool{}
 	own, err := s.RecordsGenerations(root.ID)
 	if err != nil {
@@ -351980,7 +352089,20 @@ func (s *Store) VectorIndexCreate(ctx context.Context, source string, q *VectorI
 	if _, is := vlOf(t.rd.root); is {
 		return nil, vlErr("%s is the stage of a load", source)
 	}
-	res, err := s.AnnCreate(VectorIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Degree: q.Degree, Effort: q.Effort, Bits: q.Bits}, AnnRefreshOptions{Gen: t.rd.root.Gen})
+	res, err := s.AnnCreate(VectorIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Degree: q.Degree, Effort: q.Effort, Bits: q.Bits}, AnnRefreshOptions{Gen: t.rd.root.Gen, Steps: q.Steps})
+	if errors.Is(err, errAnnPaused) {
+		if !q.Without {
+			b, _ := json.Marshal(&vectorReport{Version: 1, Wanted: q.Tune, Asked: true})
+			if len(b) > annReportMax {
+				q.Tune.Vectors = nil
+				b, _ = json.Marshal(&vectorReport{Version: 1, Wanted: q.Tune, Asked: true})
+			}
+			if _, err := s.AnnSetReport(res.ID, b); err != nil {
+				return nil, err
+			}
+		}
+		return s.vectorIndexAt(res.ID, source)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -352024,6 +352146,11 @@ func (s *Store) vectorIndexSource(id string) (source string, report vectorReport
 // VectorIndexRefresh brings an index to a generation of its source (0: the head), or builds it anew. It is measured again if it was built again
 // and had been measured.
 func (s *Store) VectorIndexRefresh(ctx context.Context, id string, gen uint64, rebuild bool) (*VectorIndexStatus, error) {
+	return s.VectorIndexAdvance(ctx, id, gen, rebuild, 0)
+}
+
+// VectorIndexAdvance is VectorIndexRefresh that does at most so many steps of a build in parts (section 16zz16; 0: all).
+func (s *Store) VectorIndexAdvance(ctx context.Context, id string, gen uint64, rebuild bool, steps int) (*VectorIndexStatus, error) {
 	source, report, _, err := s.vectorIndexSource(id)
 	if err != nil {
 		return nil, err
@@ -352033,19 +352160,19 @@ func (s *Store) VectorIndexRefresh(ctx context.Context, id string, gen uint64, r
 		return nil, err
 	}
 	defer t.Close()
-	if err := s.vectorRefresh(ctx, id, t, rebuild, report); err != nil {
+	if err := s.vectorRefresh(ctx, id, t, rebuild, steps, report); err != nil && !errors.Is(err, errAnnPaused) {
 		return nil, err
 	}
 	return s.vectorIndexAt(id, source)
 }
 
 // vectorRefresh brings an index to the generation that t reads, of its source or of a stage of it.
-func (s *Store) vectorRefresh(ctx context.Context, id string, t *TypedReader, rebuild bool, report vectorReport) error {
-	res, err := s.AnnRefresh(id, AnnRefreshOptions{Source: t.rd.root.ID, Gen: t.rd.root.Gen, Rebuild: rebuild})
+func (s *Store) vectorRefresh(ctx context.Context, id string, t *TypedReader, rebuild bool, steps int, report vectorReport) error {
+	res, err := s.AnnRefresh(id, AnnRefreshOptions{Source: t.rd.root.ID, Gen: t.rd.root.Gen, Rebuild: rebuild, Steps: steps})
 	if err != nil {
 		return err
 	}
-	if res.How == "rebuilt" && report.Table != nil {
+	if res.How == "rebuilt" && (report.Table != nil || report.Asked) {
 		return s.vectorMeasure(ctx, id, t, report.Wanted)
 	}
 	return nil
@@ -352184,6 +352311,1841 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 		asks, tuples = append(asks, x.b), append(tuples, x.t)
 	}
 	return asks, tuples, err
+}
+
+// =============================================================================
+// 16zz16. Vector indexes at scale: builds in parts that go on where they were cut, repair of links, pages without holes (DF254)
+//
+// Section 16zz11 builds a graph in one piece of work, in memory, and builds it again when a quarter of its vertices is dead. Here is how an
+// index whose build would take more than annPartBytes is made, and how one that is kept up gets rid of dead rows without being built again. What an index is,
+// and how it is read, stays as it is: an engine with section 16zz11 alone reads what is made here.
+//
+// Builds in parts (after DiskANN's merged Vamana). Rows are put into parts by place; each part's graph is built alone, with those rows of other parts that lie near its
+// border; a row of a border has links from two graphs, which are merged by the rule of the spread. Steps, each of which ends in a
+// generation of the index that holds all that was done (manifest: 00 'b'; what is staged: under 07):
+//
+//	begin   the source is read once: the rows whose keys have the least hashes are a sample, from which the entries come (annPick); they are divided
+//	        by halves along their farthest pair until no group has more rows, as the sample tells, than a part may have
+//	rows    each row is coded and goes to the part of its nearest entry, as sorted runs (07 'r' part page) of at most annRunBytes; its border is the
+//	        part of the nearest entry of another part, if that is within annBorder of the nearest, in squared distances
+//	place   part by part: rows sorted by entry and distance get their numbers; their codes are written as they will stay (07 02 page); what was no full
+//	        page goes over to the next part (07 't' part); 07 'k' has the keys in key order with their numbers, 07 'x' the numbers for other parts
+//	graph   part by part: annGraph.link over its rows and its border; the links of its members, by the part that they are of (07 'l' home part page)
+//	merge   part by part: lists united, and cut by annGraph.choose where they are too long (07 03 page; 07 'u' as 't')
+//	join    what no way leads to is led to, as in section 16zz11; pages are read as they are needed
+//	publish the index from nothing: pages as they are staged, and the rows by merging the runs of keys
+//
+// No step holds more than a part with its border, the sample and the entries, and annPartBytes of pages. The graph is a function of the rows, the definition and annPartBytes,
+// whatever was cut and wherever. Only begin and rows read the source, and only the generation and contents that the manifest names: if it is gone before they are done, the
+// work begins anew. Everything staged is read back by digest, and its form, its order and its counts are checked before it is used.
+//
+// Beside a build the index lives on: what is staged are more keys of its generations, which questions, refreshes and transactions carry along without reading
+// them. A refresh first brings the index to where its source is, if that is not itself a build, and then goes on with the build; when it is published it answers for the
+// generation that it was made from, and a refresh of the ordinary kind brings it to the newest. What it takes the place of stays until then. AnnRefreshOptions.Steps bounds the work of one call. Generations
+// that were cut are not gone back to: the newest complete one is where the next refresh starts from, and failing that the newest with a stage.
+//
+// Repair (after FreshDiskANN's consolidation). A vertex that is dead stays in the graph as a way; when one of annRepairShare is, or the tail goes in anyway, the
+// neighbours that a live vertex lost are replaced by the neighbours those had, chosen by the rule of the spread; the oldest live twin takes the place of a dead one; entries
+// go to the nearest live neighbour; then the dead have no links and none leads to them (kind 0), and a walk does not meet them.
+//
+// Packing. Repaired dead still take room in the pages. When a quarter of the vertices is dead the live ones are numbered anew, in their order, each that came after the
+// last build or packing behind the placed vertex nearest to it among its links; pages are written again, and no distance is computed but those. So numbers
+// stay numbers of one generation, no number of a dead row is ever given to another row in a graph that has links to it, and a build is due only when there are
+// twice as many live rows as the last one had. 00 'm' says how many of the dead have no links, and how many vertices lie by place.
+// =============================================================================
+
+const (
+	annKeyStage  = "\x00b"
+	annKeyUpkeep = "\x00m"
+	annStaged    = "\x07"
+
+	annStageVersion = 1
+)
+
+// Variables for tests and the lab.
+var (
+	annPartBytes   = int64(1 << 30) // estimated memory of a part without its border: what takes more is built in parts
+	annRunBytes    = 1 << 20
+	annSampleRows  = 16 << 10 // at least, and annSampleEach for each entry
+	annSampleEach  = 8
+	annBorder      = 1.2
+	annRepairShare = 16 // of the vertices in the graph: a repair by itself when 1 of so many is dead and has links
+)
+
+var errAnnPaused = errors.New("vector index: stopped after the given steps; another refresh goes on")
+
+// bytes is about what a row takes in a build.
+func (p *annPlan) bytes() int64 { return int64(2*p.def.Dim + 200 + 8*p.def.Degree) }
+
+// annStage is the manifest of a build in parts.
+type annStage struct {
+	Version int            `json:"version"`
+	Def     string         `json:"definition"` // its hash
+	Source  IndexBinding   `json:"source"`
+	Room    int64          `json:"part_bytes"`
+	Phase   string         `json:"phase"` // rows, place, graph, merge, join, publish: what is to be done
+	Done    int            `json:"done"`  // parts, in this phase
+	After   []byte         `json:"after,omitempty"`
+	Seen    int64          `json:"seen"` // rows of the source
+	Rows    int            `json:"rows"` // staged
+	Want    int            `json:"want"` // rows that have a distance
+	Bits    int            `json:"bits,omitempty"`
+	PageV   int            `json:"page_vertices,omitempty"`
+	PageL   int            `json:"page_links"`
+	Longest float64        `json:"longest,omitempty"`
+	Border  int64          `json:"border"` // lists of links made for other parts, less those merged
+	Parts   []annStagePart `json:"parts"`
+}
+
+type annStagePart struct {
+	Entries int `json:"entries"`
+	Rows    int `json:"rows"`
+	Base    int `json:"base"`
+	Runs    int `json:"runs"`
+	Names   int `json:"names"`
+}
+
+var annPhases = []string{"rows", "place", "graph", "merge", "join", "publish"}
+
+func (m *annStage) check() error {
+	bad := func(why string) error { return fmt.Errorf("%w: the plan of its build: %s", errAnnCorrupt, why) }
+	if at := slices.Index(annPhases, m.Phase); at < 0 || m.Done < 0 || m.Done >= max(1, len(m.Parts)) || len(m.Parts) < 1 || len(m.Parts) > 1<<16 || m.Want < 1 || m.Want > math.MaxInt32 || m.Rows > m.Want || m.Room < 1 || m.PageL < 1 || m.PageL > 1<<16 {
+		return bad("form")
+	} else if at > 0 && m.Rows != m.Want || at > 1 && (m.PageV < 1 || m.PageV > 1<<16 || m.Bits != 8 && m.Bits != 16) {
+		return bad("its rows")
+	}
+	rows, entries := 0, 0
+	for _, x := range m.Parts {
+		if x.Entries < 1 || x.Rows < 0 || x.Runs < 0 || x.Names < 0 || m.Phase != "rows" && x.Base != rows {
+			return bad("its parts")
+		}
+		rows, entries = rows+x.Rows, entries+x.Entries
+		if rows > m.Rows || entries > m.Want {
+			return bad("the rows of its parts")
+		}
+	}
+	if rows != m.Rows {
+		return bad("the rows of its parts")
+	}
+	return nil
+}
+
+// annStageOf reads the manifest that a generation of an index has; nil: none, or one that this engine or definition has nothing to do with.
+func annStageOf(rd *RecordsReader, p *annPlan) (*annStage, error) {
+	b, ok, err := rd.Get(annKeyStage)
+	if err != nil || !ok {
+		return nil, err
+	}
+	m := &annStage{}
+	if json.Unmarshal(b, m) != nil || m.Version != annStageVersion || m.Def != hex.EncodeToString(p.hash[:]) {
+		return nil, nil
+	}
+	return m, m.check()
+}
+
+// annStager does the steps of a build in parts.
+type annStager struct {
+	s     *Store
+	id    string
+	p     *annPlan
+	res   *AnnResult
+	m     annStage
+	steps int            // generations at most (0: any)
+	at    uint64         // the head
+	note  string         // of the generation that it is staged in, which goes on
+	rd    *RecordsReader // has what is staged
+	over  *RecordsRoot
+	plan  []byte // the manifest as the next generation says it
+	ops   []RecordOp
+	size  int64
+}
+
+func (a *annStager) put(key string, val []byte) error {
+	a.ops = append(a.ops, RecordOp{Op: "put", Key: annStaged + key, Value: val})
+	if a.size += int64(len(key) + len(val)); a.size < annStepBytes && len(a.ops) < annStepOps {
+		return nil
+	}
+	return a.commit()
+}
+
+func (a *annStager) del(key string) error {
+	a.ops = append(a.ops, RecordOp{Op: "delete", Key: annStaged + key})
+	if len(a.ops) < annStepOps {
+		return nil
+	}
+	return a.commit()
+}
+
+func (a *annStager) get(key string) ([]byte, error) {
+	b, ok, err := a.rd.Get(annStaged + key)
+	if err == nil && !ok {
+		err = fmt.Errorf("%w: %x is not staged", errAnnCorrupt, key)
+	}
+	return b, err
+}
+
+func (a *annStager) commit() error {
+	if a.plan != nil {
+		a.ops = append(a.ops, RecordOp{Op: "put", Key: annKeyStage, Value: a.plan})
+	}
+	r, err := a.s.RecordsCommit(a.id, &RecordBatch{Ops: a.ops, Note: a.note, Expect: a.at, index: true, over: a.over})
+	if err != nil {
+		return err
+	}
+	a.ops, a.size, a.over, a.at = nil, 0, nil, r.Root.Gen
+	a.res.count(r)
+	rd, err := a.s.RecordsOpen(a.id, a.at)
+	if err != nil {
+		return err
+	}
+	a.rd.Close()
+	a.rd = rd
+	if err := a.s.idxTidyBy(a.id, 1, annNoteParse); err != nil { // what was staged before is in this one
+		return err
+	}
+	fireTestHook(hookIndexStep)
+	return nil
+}
+
+// mark says that what was put so far is as the manifest has it now: the next generations say so.
+func (a *annStager) mark() { a.plan, _ = json.Marshal(&a.m) }
+
+// step ends one: what is staged is durable with it.
+func (a *annStager) step() error {
+	if err := a.commit(); err != nil {
+		return err
+	}
+	if a.steps > 0 && a.res.Steps >= a.steps {
+		return errAnnPaused
+	}
+	return nil
+}
+
+// next ends what the phase has to do for a part.
+func (a *annStager) next(del []string) error {
+	if a.m.Done++; a.m.Done == len(a.m.Parts) {
+		a.phase()
+	}
+	a.mark()
+	for _, k := range del {
+		if err := a.del(k); err != nil {
+			return err
+		}
+	}
+	return a.step()
+}
+
+func (a *annStager) phase() {
+	a.m.Phase, a.m.Done = annPhases[slices.Index(annPhases, a.m.Phase)+1], 0
+}
+
+func annPartKey(kind string, nums ...int) string {
+	for _, n := range nums {
+		kind += string(binary.BigEndian.AppendUint32(nil, uint32(n)))
+	}
+	return kind
+}
+
+// graph reads the staged pages as a graph.
+func (a *annStager) graph() *annGraph {
+	m := &a.m
+	g := &annGraph{p: a.p, s: a.s, id: a.id, view: a.rd.view, from: annStaged, room: m.Room,
+		st: AnnState{IndexBinding: m.Source, Rows: int64(m.Want), Vertices: m.Want, Linked: m.Want, Built: m.Want, Bits: m.Bits, PageV: m.PageV, PageL: m.PageL, Longest: m.Longest}}
+	g.verts, g.links = make([]atomic.Pointer[annVerts], annPages(m.Want, m.PageV)), make([]atomic.Pointer[annLinks], annPages(m.Want, m.PageL))
+	return g
+}
+
+// begin reads the source for the sample, the entries and the parts. small: there are too few rows for a graph.
+func (a *annStager) begin(src *RecordsReader) (small bool, err error) {
+	type pick struct {
+		h uint64
+		annNew
+	}
+	a.m = annStage{Version: annStageVersion, Def: hex.EncodeToString(a.p.hash[:]), Source: a.p.binding(src.root), Room: annPartBytes, PageL: annPageLinks, Bits: a.p.def.Bits}
+	m := &a.m
+	rd, err := a.p.open(src)
+	if err != nil {
+		return false, err
+	}
+	var l []pick
+	last, want := uint64(math.MaxUint64), 0
+	cut := func(n int) {
+		slices.SortFunc(l, func(x, y pick) int { return cmp.Or(cmp.Compare(x.h, y.h), strings.Compare(x.key, y.key)) })
+		if len(l) > n {
+			clear(l[n:])
+			l = l[:n]
+			last = l[n-1].h
+		}
+	}
+	g := &annGraph{p: a.p, private: true}
+	err = rd.each(func(key string, raw []byte) error {
+		v, err := rd.vector(key, raw)
+		if err != nil || v == nil {
+			return err
+		}
+		if len(key) >= recMaxKey {
+			return fmt.Errorf("%w: row %q: a key of more than %d bytes", errAnn, key, recMaxKey-1)
+		}
+		if want++; want > math.MaxInt32 {
+			return fmt.Errorf("%w: more than %d rows", errAnn, math.MaxInt32)
+		}
+		sum := sha256.Sum256([]byte(key))
+		h := binary.BigEndian.Uint64(sum[:])
+		if h > last && a.p.def.Metric != "ip" {
+			return nil
+		}
+		pt := a.p.code(v)
+		if g.st.Longest = max(g.st.Longest, pt.norm); h <= last {
+			if l = append(l, pick{h, annNew{key, pt}}); len(l) >= 2*max(annSampleRows, annSampleEach*int(math.Sqrt(float64(want)))) {
+				cut(len(l) / 2)
+			}
+		}
+		return nil
+	})
+	if err != nil || want <= annFlat {
+		return true, err
+	}
+	if a.p.def.Metric != "ip" {
+		g.st.Longest = 0
+	}
+	m.Longest, m.Want = g.st.Longest, want
+	k := int(math.Sqrt(float64(want)))
+	cut(max(annSampleRows, annSampleEach*k))
+	rows, ids := make([]annNew, len(l)), make([]uint32, len(l))
+	for i := range l {
+		rows[i], ids[i] = l[i].annNew, uint32(i)
+	}
+	l = nil
+	picked, near := g.annPick(rows, ids, min(k, len(rows)))
+	weight := make([]int, len(picked))
+	for _, x := range near {
+		weight[x.e]++
+	}
+	var all []int // entries that differ: of equal ones the first has all rows
+	for i, v := range picked {
+		if weight[i] > 0 && int(near[v].e) == i {
+			all = append(all, i)
+		}
+	}
+	if m.Bits == 0 {
+		slices.SortFunc(near, annNearCmp)
+		by := make([]annNew, len(near))
+		for i, x := range near {
+			by[i] = rows[x.i]
+		}
+		if g.annBits(by) == 16 { // the sample is sparser than the rows are: 8 is for place to say
+			m.Bits = 16
+		}
+	}
+	var order []int
+	most := max(1, int(float64(len(rows))*float64(m.Room/a.p.bytes())/float64(want)))
+	g.divide(rows, picked, weight, all, most, func(part []int) {
+		m.Parts = append(m.Parts, annStagePart{Entries: len(part)})
+		order = append(order, part...)
+	})
+	if err := a.clear(); err != nil { // of a build that another definition or engine had
+		return false, err
+	}
+	f := &annVerts{}
+	for i, e := range order {
+		x := &rows[picked[e]]
+		if f.keys, f.pts = append(f.keys, x.key), append(f.pts, x.pt); len(f.keys) == 64 || i == len(order)-1 {
+			if err := a.put(annPartKey("e", i/64), f.encode()); err != nil {
+				return false, err
+			}
+			f = &annVerts{}
+		}
+	}
+	m.Phase = "rows"
+	a.mark()
+	return false, a.step()
+}
+
+// divide gives the entries l in groups of at most most of their rows, halving along the farthest pair.
+func (g *annGraph) divide(rows []annNew, picked []uint32, weight, l []int, most int, leaf func([]int)) {
+	sum := 0
+	for _, e := range l {
+		sum += weight[e]
+	}
+	if sum <= most || len(l) == 1 {
+		leaf(l)
+		return
+	}
+	far := func(from int) int {
+		best, by := from, -1.0
+		for _, e := range l {
+			if d := g.between(&rows[picked[from]].pt, &rows[picked[e]].pt); d > by {
+				best, by = e, d
+			}
+		}
+		return best
+	}
+	x := far(l[0])
+	y := far(x)
+	side := map[int]float64{}
+	for _, e := range l {
+		p := &rows[picked[e]].pt
+		side[e] = g.between(&rows[picked[x]].pt, p) - g.between(&rows[picked[y]].pt, p)
+	}
+	l = slices.Clone(l)
+	slices.SortFunc(l, func(a, b int) int { return cmp.Or(cmp.Compare(side[a], side[b]), cmp.Compare(a, b)) })
+	k, have := 0, 0
+	for k < len(l)-1 && (k == 0 || 2*have+weight[l[k]] <= sum) {
+		have += weight[l[k]]
+		k++
+	}
+	g.divide(rows, picked, weight, l[:k], most, leaf)
+	g.divide(rows, picked, weight, l[k:], most, leaf)
+}
+
+// entries reads the staged entries, which lie by parts; of gives the part of each.
+func (a *annStager) entries() (f *annVerts, of []int, err error) {
+	for p, x := range a.m.Parts {
+		of = append(of, slices.Repeat([]int{p}, x.Entries)...)
+	}
+	f = &annVerts{}
+	for at := 0; at < len(of); at += 64 {
+		b, err := a.get(annPartKey("e", at/64))
+		if err != nil {
+			return nil, nil, err
+		}
+		v, err := annVertsOf(b, min(64, len(of)-at), a.p.def.Dim, 16)
+		if err != nil {
+			return nil, nil, err
+		}
+		f.keys, f.pts = append(f.keys, v.keys...), append(f.pts, v.pts...)
+	}
+	return f, of, nil
+}
+
+// annRun is rows on the way to their part.
+type annRun struct {
+	annVerts
+	entry  []uint32 // the nearest
+	border []uint32 // a part and 1, or 0
+	d      []float64
+	bytes  int
+}
+
+func (r *annRun) encode() []byte {
+	b := binary.AppendUvarint(nil, uint64(len(r.keys)))
+	for i := range r.keys {
+		b = binary.AppendUvarint(b, uint64(r.entry[i]))
+		b = binary.AppendUvarint(b, uint64(r.border[i]))
+		b = binary.LittleEndian.AppendUint64(b, math.Float64bits(r.d[i]))
+	}
+	return append(b, r.annVerts.encode()...)
+}
+
+func annRunOf(b []byte, dim, entries, parts int) (*annRun, error) {
+	x := &annRun{}
+	r := ftReader{b: b}
+	n := int(r.uint(1 << 20))
+	for range n {
+		x.entry = append(x.entry, uint32(r.uint(uint64(entries-1))))
+		x.border = append(x.border, uint32(r.uint(uint64(parts))))
+		f := r.take(8)
+		if r.bad {
+			return nil, fmt.Errorf("%w: a run", errAnnCorrupt)
+		}
+		x.d = append(x.d, math.Float64frombits(binary.LittleEndian.Uint64(f)))
+	}
+	v, err := annVertsOf(r.b, n, dim, 16)
+	if err != nil {
+		return nil, err
+	}
+	x.annVerts = *v
+	return x, nil
+}
+
+// rows puts the rows of the source into the runs of their parts.
+func (a *annStager) rows(src *RecordsReader) error {
+	m := &a.m
+	front, of, err := a.entries()
+	if err != nil {
+		return err
+	}
+	rd, err := a.p.open(src)
+	if err != nil {
+		return err
+	}
+	g := &annGraph{p: a.p, private: true, st: AnnState{Longest: m.Longest}}
+	runs := make([]annRun, len(m.Parts))
+	staged := int64(0)
+	flush := func(p int) error {
+		r := &runs[p]
+		if len(r.keys) == 0 {
+			return nil
+		}
+		b := r.encode()
+		staged += int64(len(b))
+		err := a.put(annPartKey("r", p, m.Parts[p].Runs), b)
+		m.Parts[p].Runs, m.Parts[p].Rows = m.Parts[p].Runs+1, m.Parts[p].Rows+len(r.keys)
+		*r = annRun{}
+		return err
+	}
+	type row struct {
+		key string
+		v   []float32
+		annPoint
+		e, border uint32
+		d         float64
+	}
+	after, part, each := string(m.After), a.p.part(), max(64, min(8192, int(16<<20)/(6*a.p.def.Dim)))
+	for more := true; more; {
+		var l []row
+		err := func() error { // the store may collect between two of these
+			defer src.s.beginRead()()
+			it := src.view.iter(part + after)
+			for n := 0; n < each; {
+				if more = it.next(); !more {
+					return it.err()
+				}
+				key, ok := strings.CutPrefix(it.key, part)
+				if more = ok; !ok {
+					return nil
+				}
+				if key == after && m.Seen > 0 {
+					continue
+				}
+				n++
+				m.Seen++
+				after = key
+				v, err := rd.vector(key, it.val)
+				if err != nil {
+					return err
+				}
+				if v != nil {
+					l = append(l, row{key: key, v: v})
+				}
+			}
+			return nil
+		}()
+		if err != nil {
+			return err
+		}
+		annPar(len(l), func(i int) error {
+			x := &l[i]
+			x.annPoint = a.p.code(x.v)
+			x.v = nil
+			near := make([]float64, len(m.Parts))
+			for p := range near {
+				near[p] = math.Inf(1)
+			}
+			x.d = math.Inf(1)
+			for e := range front.pts {
+				d := g.between(&front.pts[e], &x.annPoint)
+				if near[of[e]] = min(near[of[e]], d); d < x.d {
+					x.d, x.e = d, uint32(e)
+				}
+			}
+			home, next := of[x.e], -1
+			for p, d := range near {
+				if p != home && d <= float64(annBorder*max(0, x.d)) && (next < 0 || d < near[next]) {
+					next = p
+				}
+			}
+			x.border = uint32(next + 1)
+			return nil
+		})
+		for i := range l {
+			x := &l[i]
+			p := of[x.e]
+			r := &runs[p]
+			r.keys, r.pts = append(r.keys, x.key), append(r.pts, x.annPoint)
+			r.entry, r.border, r.d = append(r.entry, x.e), append(r.border, x.border), append(r.d, x.d)
+			m.Rows++
+			if r.bytes += len(x.key) + 2*a.p.def.Dim + 40; r.bytes >= annRunBytes {
+				if err := flush(p); err != nil {
+					return err
+				}
+			}
+		}
+		if !more || staged >= annStepBytes/2 {
+			for p := range runs {
+				if err := flush(p); err != nil {
+					return err
+				}
+			}
+			staged = 0
+			m.After = []byte(after)
+			if !more {
+				if m.Rows != m.Want {
+					return fmt.Errorf("%w: %d rows, and %d before", errAnnCorrupt, m.Rows, m.Want)
+				}
+				m.After = nil
+				for p := 1; p < len(m.Parts); p++ {
+					m.Parts[p].Base = m.Parts[p-1].Base + m.Parts[p-1].Rows
+				}
+				a.phase()
+			}
+			a.mark()
+			if err := a.step(); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// annTwinsOf gives for each of some points the first that is equal to it.
+func annTwinsOf(pts []annPoint) []uint32 {
+	out := make([]uint32, len(pts))
+	by := make(map[uint64][]uint32, len(pts))
+	for i := range pts {
+		h := pts[i].hash()
+		out[i] = uint32(i)
+		if j := slices.IndexFunc(by[h], func(f uint32) bool { return pts[f].same(&pts[i]) }); j >= 0 {
+			out[i] = by[h][j]
+		} else {
+			by[h] = append(by[h], uint32(i))
+		}
+	}
+	return out
+}
+
+// place numbers the rows of a part.
+func (a *annStager) place(p int) error {
+	m, x := &a.m, &a.m.Parts[p]
+	bad := func(why string) error {
+		return fmt.Errorf("%w: the rows staged for part %d: %s", errAnnCorrupt, p, why)
+	}
+	if int64(x.Rows)*a.p.bytes() > annBuildBytes {
+		return fmt.Errorf("%w: %d rows that are (nearly) equal: building would take over %d bytes of memory", errAnn, x.Rows, annBuildBytes)
+	}
+	first, entries := 0, 0
+	for i := range m.Parts {
+		if i < p {
+			first += m.Parts[i].Entries
+		}
+		entries += m.Parts[i].Entries
+	}
+	front, _, err := a.entries()
+	if err != nil {
+		return err
+	}
+	var rows []annNew
+	var at []annNear
+	var border []uint32
+	var gone []string
+	for i := range x.Runs {
+		k := annPartKey("r", p, i)
+		b, err := a.get(k)
+		if err != nil {
+			return err
+		}
+		r, err := annRunOf(b, a.p.def.Dim, entries, len(m.Parts))
+		if err != nil {
+			return err
+		}
+		for j := range r.keys {
+			if len(rows) > 0 && r.keys[j] <= rows[len(rows)-1].key {
+				return bad("their order")
+			}
+			if e := int(r.entry[j]); e < first || e >= first+x.Entries || int(r.border[j]) == p+1 {
+				return bad("of another part")
+			}
+			at = append(at, annNear{r.d[j], r.entry[j], uint32(len(rows))})
+			rows, border = append(rows, annNew{r.keys[j], r.pts[j]}), append(border, r.border[j])
+		}
+		gone = append(gone, k)
+	}
+	if len(rows) != x.Rows {
+		return bad("how many")
+	}
+	slices.SortFunc(at, annNearCmp)
+	placed := make([]annNew, len(rows))
+	number := make([]uint32, len(rows))
+	for i, y := range at {
+		placed[i], number[y.i] = rows[y.i], uint32(i)
+	}
+	g := &annGraph{p: a.p, private: true, st: AnnState{Longest: m.Longest}}
+	if m.Bits == 0 {
+		m.Bits = g.annBits(placed)
+	}
+	if m.Bits == 8 {
+		annPar(len(placed), func(i int) error { placed[i].pt = placed[i].pt.narrow(); return nil })
+	}
+	if m.PageV == 0 {
+		m.PageV = a.p.pageVerts(m.Bits)
+	}
+	// Keys by key, with their numbers.
+	for from := 0; from < len(rows); from += annPage {
+		l := rows[from:min(len(rows), from+annPage)]
+		b := binary.AppendUvarint(nil, uint64(len(l)))
+		for i := range l {
+			b = binary.AppendUvarint(b, uint64(len(l[i].key)))
+			b = append(b, l[i].key...)
+			b = binary.AppendUvarint(b, uint64(x.Base)+uint64(number[from+i]))
+		}
+		if err := a.put(annPartKey("k", p, from/annPage), b); err != nil {
+			return err
+		}
+	}
+	x.Names = annPages(len(rows), annPage)
+	// Of equal ones the first lies at the border, and is the entry.
+	pts := make([]annPoint, len(placed))
+	for i := range placed {
+		pts[i] = placed[i].pt
+	}
+	twin := annTwinsOf(pts)
+	to := map[uint32][]uint32{}
+	for i, y := range at {
+		if b := border[y.i]; b > 0 && int(twin[i]) == i {
+			to[b-1] = append(to[b-1], uint32(x.Base+i))
+		}
+	}
+	for _, q := range slices.Sorted(maps.Keys(to)) {
+		if err := a.put(annPartKey("x", int(q), p), annPutList(binary.AppendUvarint(nil, uint64(len(to[q]))), to[q])); err != nil {
+			return err
+		}
+	}
+	var ent []uint32
+	for _, k := range front.keys[first : first+x.Entries] {
+		i, ok := slices.BinarySearchFunc(rows, k, func(r annNew, k string) int { return strings.Compare(r.key, k) })
+		if !ok {
+			return bad("an entry is not there")
+		}
+		ent = append(ent, uint32(x.Base)+twin[number[i]])
+	}
+	slices.Sort(ent)
+	ent = slices.Compact(ent)
+	if err := a.put(annPartKey("n", p), annPutList(binary.AppendUvarint(nil, uint64(len(ent))), ent)); err != nil {
+		return err
+	}
+	// Pages.
+	v := &annVerts{}
+	if n := x.Base % m.PageV; n > 0 {
+		b, err := a.get(annPartKey("t", p-1))
+		if err != nil {
+			return err
+		}
+		if v, err = annVertsOf(b, n, a.p.def.Dim, m.Bits); err != nil {
+			return err
+		}
+	}
+	page := x.Base / m.PageV
+	for i := range placed {
+		if v.keys, v.pts = append(v.keys, placed[i].key), append(v.pts, placed[i].pt); len(v.keys) == m.PageV || x.Base+i+1 == m.Want {
+			if err := a.put(annPageKey(annVertKey, page), v.encode()); err != nil {
+				return err
+			}
+			v, page = &annVerts{}, page+1
+		}
+	}
+	if len(v.keys) > 0 {
+		if err := a.put(annPartKey("t", p), v.encode()); err != nil {
+			return err
+		}
+	}
+	return a.next(gone)
+}
+
+const annPage = 4096 // rows or lists of a staged page
+
+// list reads a list of vertices of part p that place staged; nil: there is none.
+func (a *annStager) list(key string, p int) ([]uint32, error) {
+	b, ok, err := a.rd.Get(annStaged + key)
+	if err != nil || !ok {
+		return nil, err
+	}
+	x := &a.m.Parts[p]
+	r := ftReader{b: b}
+	n := int(r.uint(uint64(x.Rows)))
+	l := annList(&r, n, uint64(a.m.Want))
+	if r.bad || len(r.b) > 0 || n == 0 || int(l[0]) < x.Base || int(l[n-1]) >= x.Base+x.Rows {
+		return nil, fmt.Errorf("%w: a list of part %d", errAnnCorrupt, p)
+	}
+	return l, nil
+}
+
+// link makes the graph of part q and its border.
+func (a *annStager) link(q int) error {
+	m, x := &a.m, &a.m.Parts[q]
+	g := a.graph()
+	var ids []uint32
+	var rows []annNew
+	var gone []string
+	take := func(l []uint32, own bool) error {
+		for _, v := range l {
+			pt, err := g.point(v, &annIO{})
+			if err != nil {
+				return err
+			}
+			y := *pt
+			if !own { // and its page can go
+				y.c8, y.c16 = slices.Clone(y.c8), slices.Clone(y.c16)
+			}
+			ids, rows = append(ids, v), append(rows, annNew{pt: y})
+		}
+		return nil
+	}
+	had := map[uint64][]annPoint{}
+	all := make([]uint32, x.Rows)
+	for i := range all {
+		all[i] = uint32(x.Base + i)
+	}
+	if err := take(all, true); err != nil {
+		return err
+	}
+	own, mine := rows, ids
+	for i := range own {
+		h := own[i].pt.hash()
+		if !slices.ContainsFunc(had[h], func(y annPoint) bool { return y.same(&own[i].pt) }) {
+			had[h] = append(had[h], own[i].pt)
+		}
+	}
+	rows, ids = nil, nil
+	for h := range m.Parts {
+		if h == q {
+			rows, ids = append(rows, own...), append(ids, mine...)
+			continue
+		}
+		k := annPartKey("x", q, h)
+		l, err := a.list(k, h)
+		if err != nil {
+			return err
+		}
+		if l == nil {
+			continue
+		}
+		gone = append(gone, k)
+		from := len(rows)
+		if err := take(l, false); err != nil {
+			return err
+		}
+		keep := from
+		for i := from; i < len(rows); i++ { // equal rows are twins within a part only
+			c := rows[i].pt.hash()
+			if slices.ContainsFunc(had[c], func(y annPoint) bool { return y.same(&rows[i].pt) }) {
+				continue
+			}
+			had[c] = append(had[c], rows[i].pt)
+			rows[keep], ids[keep] = rows[i], ids[i]
+			keep++
+		}
+		rows, ids = rows[:keep], ids[:keep]
+	}
+	g, had = nil, nil
+	if x.Rows > 0 {
+		ent, err := a.list(annPartKey("n", q), q)
+		if err != nil {
+			return err
+		}
+		for i := range ent {
+			j, ok := slices.BinarySearch(ids, ent[i])
+			if !ok {
+				return fmt.Errorf("%w: entry %d of part %d", errAnnCorrupt, ent[i], q)
+			}
+			ent[i] = uint32(j)
+		}
+		sub := &annGraph{p: a.p, s: a.s, private: true, st: AnnState{Bits: m.Bits, Longest: m.Longest}}
+		if err := sub.add(rows); err != nil {
+			return err
+		}
+		own, rows = nil, nil
+		if err := sub.link(ent); err != nil {
+			return err
+		}
+		m.Longest = max(m.Longest, sub.st.Longest)
+		for at, h := 0, 0; h < len(m.Parts); h++ {
+			y := &m.Parts[h]
+			from := at
+			for at < len(ids) && int(ids[at]) < y.Base+y.Rows {
+				at++
+			}
+			for i := from; i < at; i += annPage {
+				var b []byte
+				n := min(at, i+annPage) - i
+				b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(at-from)), uint64(n))
+				for j := i; j < i+n; j++ {
+					kind, l, _, err := sub.linksOf(uint32(j), &annIO{})
+					if err != nil {
+						return err
+					}
+					to := make([]uint32, len(l))
+					for k, v := range l {
+						to[k] = ids[v]
+					}
+					b = binary.AppendUvarint(b, uint64(ids[j]))
+					b = annPutList(binary.AppendUvarint(b, uint64(2*len(to)+b2i(kind == annTwin))), to)
+				}
+				if err := a.put(annPartKey("l", h, q, (i-from)/annPage), b); err != nil {
+					return err
+				}
+			}
+			if h != q {
+				m.Border += int64(at - from)
+			}
+		}
+	}
+	return a.next(gone)
+}
+
+// merge makes the pages of links of part h.
+func (a *annStager) merge(h int) error {
+	m, x := &a.m, &a.m.Parts[h]
+	g := a.graph()
+	most := g.most()
+	lists, twin := make([][]uint32, x.Rows), make([]uint32, x.Rows)
+	hang := map[uint32][]uint32{}
+	var gone []string
+	bad := func(q int) error {
+		return fmt.Errorf("%w: links of part %d from the graph of part %d", errAnnCorrupt, h, q)
+	}
+	for q := range m.Parts {
+		total, have, last := 1, 0, -1
+		for i := 0; have < total; i++ {
+			k := annPartKey("l", h, q, i)
+			b, ok, err := a.rd.Get(annStaged + k)
+			if err != nil {
+				return err
+			}
+			if !ok && i == 0 && q != h || x.Rows == 0 {
+				break
+			}
+			gone = append(gone, k)
+			r := ftReader{b: b}
+			total = int(r.uint(uint64(x.Rows)))
+			n := int(r.uint(annPage))
+			if !ok || n == 0 || q == h && total != x.Rows {
+				return bad(q)
+			}
+			for range n {
+				v := int(r.uint(uint64(m.Want - 1)))
+				head := r.uint(uint64(2*most + 1))
+				l := annList(&r, int(head/2), uint64(m.Want))
+				if r.bad || v <= last || v < x.Base || v >= x.Base+x.Rows || slices.Contains(l, uint32(v)) {
+					return bad(q)
+				}
+				last = v
+				if at := v - x.Base; head&1 != 0 {
+					if q != h || len(l) != 1 || int(l[0]) < x.Base || int(l[0]) >= x.Base+x.Rows {
+						return bad(q)
+					}
+					twin[at] = l[0] + 1
+					hang[l[0]] = append(hang[l[0]], uint32(v))
+				} else {
+					lists[at] = append(lists[at], l...)
+				}
+			}
+			if have += n; len(r.b) > 0 {
+				return bad(q)
+			}
+		}
+		if q != h {
+			m.Border -= int64(have)
+		}
+	}
+	err := annPar(len(lists), func(i int) error {
+		l := lists[i]
+		slices.Sort(l)
+		if l = slices.Compact(l); len(l) > g.p.def.Degree*5/4 {
+			p, err := g.point(uint32(x.Base+i), &annIO{})
+			if err != nil {
+				return err
+			}
+			c := make([]annCand, len(l))
+			for j, v := range l {
+				y, err := g.point(v, &annIO{})
+				if err != nil {
+					return err
+				}
+				c[j] = annCand{v: v, d: g.between(p, y)}
+			}
+			if l, err = g.choose(uint32(x.Base+i), c); err != nil {
+				return err
+			}
+		}
+		lists[i] = slices.Clone(l)
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	page := x.Base / m.PageL
+	v := &annLinks{twins: map[int][]uint32{}}
+	if n := x.Base % m.PageL; n > 0 {
+		b, err := a.get(annPartKey("u", h-1))
+		if err != nil {
+			return err
+		}
+		if v, err = annLinksOf(b, uint32(page*m.PageL), n, m.Want, most); err != nil {
+			return err
+		}
+		if v.twins == nil {
+			v.twins = map[int][]uint32{}
+		}
+	}
+	for i, l := range lists {
+		k := byte(annLinked)
+		if twin[i] > 0 {
+			k, l = annTwin, []uint32{twin[i] - 1}
+		} else if t := hang[uint32(x.Base+i)]; t != nil {
+			k, v.twins[len(v.kind)] = annTwinned, t
+		}
+		if v.kind, v.links = append(v.kind, k), append(v.links, l); len(v.kind) == m.PageL || x.Base+i+1 == m.Want {
+			if err := a.put(annPageKey(annLinkKey, page), v.encode(uint32(page*m.PageL))); err != nil {
+				return err
+			}
+			v, page = &annLinks{twins: map[int][]uint32{}}, page+1
+		}
+	}
+	if len(v.kind) > 0 {
+		if err := a.put(annPartKey("u", h), v.encode(uint32(page*m.PageL))); err != nil {
+			return err
+		}
+	}
+	return a.next(gone)
+}
+
+// join leads to all vertices.
+func (a *annStager) join() error {
+	m := &a.m
+	if m.Border != 0 {
+		return fmt.Errorf("%w: %d lists of links were made and not merged", errAnnCorrupt, m.Border)
+	}
+	g := a.graph()
+	for p := range m.Parts {
+		if m.Parts[p].Rows == 0 {
+			continue
+		}
+		l, err := a.list(annPartKey("n", p), p)
+		if err != nil {
+			return err
+		}
+		g.entries = append(g.entries, l...)
+	}
+	if err := g.join(); err != nil {
+		return err
+	}
+	for i := range g.links {
+		if l := g.links[i].Load(); l != nil && l.own {
+			if err := a.put(annPageKey(annLinkKey, i), l.encode(uint32(i*m.PageL))); err != nil {
+				return err
+			}
+		}
+	}
+	if err := a.put(annEntryKey, annPutList(binary.AppendUvarint(nil, uint64(len(g.entries))), g.entries)); err != nil {
+		return err
+	}
+	a.phase()
+	a.mark()
+	return a.step()
+}
+
+// annNames reads the keys of a part in their order.
+type annNames struct {
+	a    *annStager
+	part int
+	page int
+	left int
+	r    ftReader
+	key  string
+	v    uint64
+}
+
+// next moves on; false at the end.
+func (n *annNames) next() (bool, error) {
+	x := &n.a.m.Parts[n.part]
+	bad := fmt.Errorf("%w: the keys staged for part %d", errAnnCorrupt, n.part)
+	for n.left == 0 {
+		if len(n.r.b) > 0 {
+			return false, bad
+		}
+		if n.page == x.Names {
+			return false, nil
+		}
+		b, err := n.a.get(annPartKey("k", n.part, n.page))
+		if err != nil {
+			return false, err
+		}
+		n.r, n.page = ftReader{b: b}, n.page+1
+		n.left = int(n.r.uint(annPage))
+	}
+	n.left--
+	key := string(n.r.take(int(n.r.uint(recMaxKey))))
+	n.v = n.r.uint(uint64(x.Base + x.Rows - 1))
+	if n.r.bad || key <= n.key || n.v < uint64(x.Base) {
+		return false, bad
+	}
+	n.key = key
+	return true, nil
+}
+
+// publish makes the index of what is staged, from nothing.
+func (a *annStager) publish(report []byte) error {
+	m := &a.m
+	g := a.graph()
+	b, err := a.get(annEntryKey)
+	if err != nil {
+		return err
+	}
+	r := ftReader{b: b}
+	if g.entries = annList(&r, int(r.uint(uint64(m.Want))), uint64(m.Want)); r.bad || len(r.b) > 0 || len(g.entries) == 0 {
+		return fmt.Errorf("%w: the entries staged", errAnnCorrupt)
+	}
+	g.st.Entries = len(g.entries)
+	w := &annWriter{g: g, at: a.at, res: a.res, over: &RecordsRoot{}}
+	def, _ := json.Marshal(a.p.def)
+	if err := w.put(annKeyDef, def); err != nil {
+		return err
+	}
+	if report != nil {
+		if err := w.put(annKeyReport, report); err != nil {
+			return err
+		}
+	}
+	var h annNameHeap
+	for p := range m.Parts {
+		n := &annNames{a: a, part: p}
+		if ok, err := n.next(); err != nil {
+			return err
+		} else if ok {
+			h = append(h, n)
+		}
+	}
+	heap.Init(&h)
+	rows, last := 0, ""
+	for ; len(h) > 0; rows++ {
+		n := h[0]
+		if n.key <= last {
+			return fmt.Errorf("%w: row %q is staged twice", errAnnCorrupt, n.key)
+		}
+		last = n.key
+		if err := w.put(annRowKey+n.key, binary.AppendUvarint(nil, n.v)); err != nil {
+			return err
+		}
+		if ok, err := n.next(); err != nil {
+			return err
+		} else if ok {
+			heap.Fix(&h, 0)
+		} else {
+			heap.Pop(&h)
+		}
+	}
+	if rows != m.Want {
+		return fmt.Errorf("%w: keys of %d rows are staged, not of %d", errAnnCorrupt, rows, m.Want)
+	}
+	for _, x := range []struct {
+		region string
+		n      int
+	}{{annVertKey, len(g.verts)}, {annLinkKey, len(g.links)}} {
+		for i := range x.n {
+			k := annPageKey(x.region, i)
+			b, err := a.get(k)
+			if err == nil {
+				err = w.put(k, b)
+			}
+			if err != nil {
+				return err
+			}
+		}
+	}
+	f, err := g.frontPage()
+	if err == nil {
+		err = w.put(annFrontKey, f.encode())
+	}
+	if err == nil {
+		err = w.put(annEntryKey, annPutList(nil, g.entries))
+	}
+	if err == nil {
+		err = w.flush(true)
+	}
+	a.at = w.at
+	return err
+}
+
+type annNameHeap []*annNames
+
+func (h annNameHeap) Len() int           { return len(h) }
+func (h annNameHeap) Less(i, j int) bool { return h[i].key < h[j].key }
+func (h annNameHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *annNameHeap) Push(x any)        { *h = append(*h, x.(*annNames)) }
+func (h *annNameHeap) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+
+// run does what is left. small: there are too few rows, and nothing was staged.
+func (a *annStager) run(src *RecordsReader, report []byte) (small bool, err error) {
+	if a.m.Version == 0 {
+		if small, err := a.begin(src); small || err != nil {
+			return small, err
+		}
+	}
+	for {
+		switch a.m.Phase {
+		case "rows":
+			err = a.rows(src)
+		case "place":
+			err = a.place(a.m.Done)
+		case "graph":
+			err = a.link(a.m.Done)
+		case "merge":
+			err = a.merge(a.m.Done)
+		case "join":
+			err = a.join()
+		default:
+			return false, a.publish(report)
+		}
+		if err != nil {
+			return false, err
+		}
+	}
+}
+
+// pageVerts is how many vertices a page of codes has.
+func (p *annPlan) pageVerts(bits int) int {
+	n := 1
+	for n < 256 && 2*n*(p.def.Dim*bits/8+24) <= annPageBytes {
+		n *= 2
+	}
+	return n
+}
+
+// sweep is follow over pages that are not all in memory: page after page in their order, for as long as one has vertices to go on from.
+func (g *annGraph) sweep(seen []uint64, from []uint32) error {
+	wait := make([]uint64, len(seen))
+	pages := make([]bool, len(g.links))
+	left := 0
+	lead := func(v uint32) {
+		if seen[v>>6]>>(v&63)&1 == 0 {
+			seen[v>>6] |= 1 << (v & 63)
+			wait[v>>6] |= 1 << (v & 63)
+			if p := &pages[int(v)/g.st.PageL]; !*p {
+				*p = true
+				left++
+			}
+		}
+	}
+	for _, v := range from {
+		lead(v)
+	}
+	for left > 0 {
+		for i := range pages {
+			if !pages[i] {
+				continue
+			}
+			l, err := g.linkPage(i, &annIO{})
+			if err != nil {
+				return err
+			}
+			first := i * g.st.PageL
+			for more := true; more; {
+				more = false
+				for j := range l.links {
+					v := uint32(first + j)
+					if wait[v>>6]>>(v&63)&1 == 0 {
+						continue
+					}
+					more = true
+					wait[v>>6] &^= 1 << (v & 63)
+					for _, x := range l.links[j] {
+						lead(x)
+					}
+				}
+			}
+			pages[i] = false
+			left--
+		}
+	}
+	return nil
+}
+
+// ---- keeping an index up ---------------------------------------------------------------
+
+// annUpkeep is what repair and packing leave behind (00 'm').
+type annUpkeep struct {
+	Free int `json:"free"` // dead vertices in the graph that no link leads to
+	Core int `json:"core"` // vertices before it lie by place (0: those of the last build)
+}
+
+func annUpkeepOf(rd *RecordsReader, st *AnnState) (up annUpkeep, err error) {
+	b, ok, err := rd.Get(annKeyUpkeep)
+	if err == nil && ok && (json.Unmarshal(b, &up) != nil || up.Free < 0 || up.Free > st.Dead || up.Core < 0 || up.Core > st.Linked) {
+		err = fmt.Errorf("%w: what its upkeep left", errAnnCorrupt)
+	}
+	return up, err
+}
+
+// deadBefore counts the dead vertices before n.
+func (g *annGraph) deadBefore(n int) int {
+	c := 0
+	for i, w := range g.dead {
+		if at := n - 64*i; at < 64 {
+			if at > 0 {
+				c += bits.OnesCount64(w & (1<<at - 1))
+			}
+			break
+		}
+		c += bits.OnesCount64(w)
+	}
+	return c
+}
+
+// wants says what an index with n vertices needs: to be built, its tail in the graph, a repair, a packing. times is how much more than that is borne: a
+// transaction, which others wait for, leaves all to the next refresh. staged: a build is under way, and what lives beside it bears more too.
+func (g *annGraph) wants(up annUpkeep, n, times int, staged bool) (build, link, repair, pack bool) {
+	st := &g.st
+	if n <= annFlat*times {
+		return
+	}
+	live := n - st.Dead
+	grown := 1 + times
+	if staged {
+		grown = 1 + annPatience
+	}
+	if staged && st.Linked == 0 {
+		return
+	}
+	if st.Linked == 0 || live <= annFlat/2 || live > grown*max(st.Built, annFlat) || times > 1 && st.Dead*annDeadShare > n*min(times, annDeadShare-1) {
+		return true, false, false, false
+	}
+	link = n-st.Linked > times*annTail(n)
+	if times > 1 {
+		return
+	}
+	pack = !staged && st.Dead*annDeadShare > n
+	link = link || pack && n > st.Linked
+	if lost := g.deadBefore(st.Linked) - up.Free; lost > 0 {
+		share := annRepairShare
+		if link {
+			share *= 4 // pages of links are written anyway
+		}
+		repair = pack || lost*share > st.Linked
+	}
+	return
+}
+
+// repair takes the dead out of the graph.
+func (g *annGraph) repair() error {
+	n := g.st.Linked
+	old := make([]*annLinks, len(g.links))
+	err := annPar(len(old), func(i int) (err error) { old[i], err = g.linkPage(i, &annIO{}); return err })
+	if err != nil {
+		return err
+	}
+	at := func(v uint32) (byte, []uint32, []uint32) {
+		l, i := old[int(v)/g.st.PageL], int(v)%g.st.PageL
+		return l.kind[i], l.links[i], l.twins[i]
+	}
+	// The first live twin of a dead vertex takes its place.
+	heir, place := map[uint32]uint32{}, map[uint32]uint32{}
+	for v := uint32(0); int(v) < n; v++ {
+		if k, _, t := at(v); k == annTwinned && g.isDead(v) {
+			if i := slices.IndexFunc(t, func(x uint32) bool { return !g.isDead(x) }); i >= 0 {
+				heir[v], place[t[i]] = t[i], v
+			}
+		}
+	}
+	// near gives the live vertices that links lead to, through as few dead ones as it takes.
+	near := func(self uint32, l []uint32) []uint32 {
+		var out []uint32
+		seen := map[uint32]bool{self: true}
+		for all := false; len(l) > 0 && (!all || len(out) == 0); all = true {
+			var next []uint32
+			for _, x := range l {
+				if h, ok := heir[x]; ok {
+					x = h
+				}
+				if seen[x] {
+					continue
+				}
+				if seen[x] = true; !g.isDead(x) {
+					out = append(out, x)
+				} else {
+					_, y, _ := at(x)
+					next = append(next, y...)
+				}
+			}
+			if all && len(out) > 0 {
+				break
+			}
+			l = next
+		}
+		return out
+	}
+	cands := func(self uint32, l []uint32) ([]annCand, error) {
+		p, err := g.point(self, &annIO{})
+		if err != nil {
+			return nil, err
+		}
+		c := make([]annCand, len(l))
+		for i, x := range l {
+			q, err := g.point(x, &annIO{})
+			if err != nil {
+				return nil, err
+			}
+			c[i] = annCand{v: x, d: g.between(p, q)}
+		}
+		return c, nil
+	}
+	// Entries first: who has no neighbour left is linked to them.
+	entries := map[uint32]bool{}
+	for _, e := range g.entries {
+		if h, ok := heir[e]; ok {
+			e = h
+		}
+		if g.isDead(e) {
+			_, l, _ := at(e)
+			c, err := cands(e, near(e, l))
+			if err != nil {
+				return err
+			}
+			if len(c) == 0 {
+				continue
+			}
+			e = slices.MinFunc(c, annCmp).v
+		}
+		entries[e] = true
+	}
+	g.entries = slices.Sorted(maps.Keys(entries))
+	if len(g.entries) == 0 {
+		return errAnnDense
+	}
+	fresh := make([][]uint32, n)
+	err = annPar(n, func(i int) error {
+		v := uint32(i)
+		if g.isDead(v) {
+			return nil
+		}
+		k, l, _ := at(v)
+		if from, ok := place[v]; ok {
+			_, l, _ = at(from)
+		} else if k != annLinked && k != annTwinned || !slices.ContainsFunc(l, g.isDead) {
+			return nil
+		}
+		to := near(v, l)
+		if len(to) == 0 {
+			to = slices.DeleteFunc(slices.Clone(g.entries), func(e uint32) bool { return e == v })
+		}
+		c, err := cands(v, to)
+		if err == nil {
+			fresh[i], err = g.choose(v, c)
+		}
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	for v := uint32(0); int(v) < n; v++ {
+		k, _, t := at(v)
+		from, heirs := place[v]
+		if heirs {
+			_, _, t = at(from)
+			k = annTwinned
+		}
+		dead := g.isDead(v)
+		if k == annFree || !dead && fresh[v] == nil && !heirs && k != annTwin && !(k == annTwinned && slices.ContainsFunc(t, g.isDead)) {
+			continue
+		}
+		if k == annTwin && !dead {
+			_, l, _ := at(v)
+			h, ok := heir[l[0]]
+			if !ok {
+				continue
+			}
+			page, i, err := g.ownLinks(v)
+			if err != nil {
+				return err
+			}
+			page.links[i] = []uint32{h}
+			continue
+		}
+		page, i, err := g.ownLinks(v)
+		if err != nil {
+			return err
+		}
+		if delete(page.twins, i); dead {
+			page.kind[i], page.links[i] = annFree, nil
+			continue
+		}
+		if page.kind[i] = annLinked; fresh[v] != nil || heirs {
+			page.links[i] = fresh[v]
+		}
+		if t = slices.DeleteFunc(slices.Clone(t), func(x uint32) bool { return x == v || g.isDead(x) }); len(t) > 0 {
+			page.kind[i], page.twins[i] = annTwinned, t
+		}
+	}
+	return g.join()
+}
+
+// packed is the graph without its dead, which were repaired; all vertices are in it.
+func (g *annGraph) packed(core int) (*annGraph, error) {
+	n := g.st.Vertices
+	type spot struct{ by, v uint32 }
+	by := make([]uint32, n) // the vertex behind which it goes
+	var l []spot
+	for v := range uint32(n) {
+		if by[v] = v; g.isDead(v) {
+			continue
+		}
+		if int(v) >= core {
+			p, err := g.point(v, &annIO{})
+			if err != nil {
+				return nil, err
+			}
+			_, to, _, err := g.linksOf(v, &annIO{})
+			if err != nil {
+				return nil, err
+			}
+			best := math.Inf(1)
+			for _, x := range to {
+				if x >= v {
+					break
+				}
+				q, err := g.point(x, &annIO{})
+				if err != nil {
+					return nil, err
+				}
+				if d := g.between(p, q); d < best {
+					best, by[v] = d, by[x]
+				}
+			}
+		}
+		l = append(l, spot{by[v], v})
+	}
+	slices.SortFunc(l, func(a, b spot) int { return cmp.Or(cmp.Compare(a.by, b.by), cmp.Compare(a.v, b.v)) })
+	number := by
+	for i, x := range l {
+		number[x.v] = uint32(i)
+	}
+	out := &annGraph{p: g.p, s: g.s, id: g.id, private: true, st: g.st}
+	out.st.Vertices, out.st.Linked, out.st.Dead = len(l), len(l), 0
+	out.verts, out.links = make([]atomic.Pointer[annVerts], annPages(len(l), g.st.PageV)), make([]atomic.Pointer[annLinks], annPages(len(l), g.st.PageL))
+	to := func(l []uint32) []uint32 {
+		m := make([]uint32, len(l))
+		for i, x := range l {
+			m[i] = number[x]
+		}
+		slices.Sort(m)
+		return m
+	}
+	err := annPar(len(out.verts), func(i int) error {
+		v := &annVerts{}
+		for _, x := range l[i*g.st.PageV : min(len(l), (i+1)*g.st.PageV)] {
+			p, err := g.point(x.v, &annIO{})
+			if err != nil {
+				return err
+			}
+			k, err := g.key(x.v, &annIO{})
+			if err != nil {
+				return err
+			}
+			v.keys, v.pts = append(v.keys, k), append(v.pts, *p)
+		}
+		out.verts[i].Store(v)
+		return nil
+	})
+	if err == nil {
+		err = annPar(len(out.links), func(i int) error {
+			v := &annLinks{own: true, twins: map[int][]uint32{}}
+			for j, x := range l[i*g.st.PageL : min(len(l), (i+1)*g.st.PageL)] {
+				k, links, twins, err := g.linksOf(x.v, &annIO{})
+				if err != nil {
+					return err
+				}
+				if v.kind, v.links = append(v.kind, k), append(v.links, to(links)); len(twins) > 0 {
+					v.twins[j] = to(twins)
+				}
+			}
+			out.links[i].Store(v)
+			return nil
+		})
+	}
+	out.entries = to(g.entries)
+	return out, err
+}
+
+// annBase is the generation that a refresh of an index goes on from, head being its newest: that if it is complete, else the newest that is, else the newest
+// with a build in parts, else head. An error that is of the plan of that build comes with the generation.
+func (s *Store) annBase(head *RecordsReader) (base *RecordsReader, p *annPlan, st AnnState, m *annStage, err error) {
+	if p, st, err = annHead(head); err != nil {
+		return
+	}
+	if m, err = annStageOf(head, p); st.Complete || err != nil && !errors.Is(err, errAnnCorrupt) {
+		return head, p, st, m, err
+	}
+	gens, err2 := s.RecordsGenerations(head.root.ID)
+	if err2 != nil {
+		return nil, p, st, nil, err2
+	}
+	base = head
+	for _, gen := range slices.Backward(gens) {
+		if gen >= head.root.Gen {
+			continue
+		}
+		rd, err3 := s.RecordsOpen(head.root.ID, gen)
+		if errors.Is(err3, errNoSuchRecords) {
+			continue
+		}
+		if err3 != nil {
+			if base != head {
+				base.Close()
+			}
+			return nil, p, st, nil, err3
+		}
+		if q, x, err := annHead(rd); err == nil && q.hash == p.hash {
+			y, err4 := annStageOf(rd, p)
+			if x.Complete || m == nil && y != nil {
+				if base != head {
+					base.Close()
+				}
+				if base, st, m, err = rd, x, y, err4; x.Complete {
+					return base, p, st, m, err
+				}
+				continue
+			}
+		}
+		rd.Close()
+	}
+	return base, p, st, m, err
+}
+
+// annKeepUp brings an index to the source generation that src reads, by what changed, or by a build, in parts if it is a large one.
+func (s *Store) annKeepUp(w *annWriter, head, src *RecordsReader, o AnnRefreshOptions) error {
+	created, built := w.res.How == "built", false
+	for {
+		b, again, err := s.annRound(w, head, src, o)
+		if built = built || b; created || built {
+			w.res.How = map[bool]string{true: "built", false: "rebuilt"}[created]
+		}
+		if err != nil || !again {
+			return err
+		}
+		if head, err = s.RecordsOpen(w.res.ID, w.at); err != nil { // what was built is of an older generation than src's
+			return err
+		}
+		defer head.Close()
+		o.Rebuild = false
+	}
+}
+
+// annRound brings what is there to where src is, unless that is a build, and then does or goes on with the build that is due. again: that was of another generation.
+func (s *Store) annRound(w *annWriter, head, src *RecordsReader, o AnnRefreshOptions) (built, again bool, err error) {
+	base, p, st, m, err := s.annBase(head)
+	if base != nil && base != head {
+		defer base.Close()
+	}
+	if base != nil && errors.Is(err, errAnnCorrupt) {
+		return false, false, s.annGiveUp(head.root.ID, err)
+	}
+	if err != nil {
+		return false, false, err
+	}
+	report, _, err := base.Get(annKeyReport)
+	if err != nil {
+		return false, false, err
+	}
+	w.res.State = st
+	at, over := base.root.Gen, base.root // what a build goes on from
+	if base == head {
+		over = nil
+	}
+	to := p.binding(src.root)
+	want := o.Rebuild || !st.Complete
+	if !want {
+		r, err := s.annOpen(base)
+		if err != nil {
+			return false, false, err
+		}
+		up, err := annUpkeepOf(base, &st)
+		if err != nil {
+			return false, false, err
+		}
+		if build, link, repair, pack := r.g.wants(up, st.Vertices, 1, m != nil); base != head || to != st.IndexBinding || build || link || repair || pack {
+			w.res.How, w.over = "refreshed", over
+			switch err = s.annChange(w, p, base, src, m != nil); err {
+			case nil:
+				at, over = w.at, nil
+			case errAnnDense:
+				w.ops, w.size, w.over, want = nil, 0, nil, true
+				if w.at != base.root.Gen {
+					over = base.root
+				}
+			default:
+				return false, false, err
+			}
+		}
+		if !want && m == nil {
+			return false, false, nil
+		}
+	}
+	from := src
+	if m != nil && m.Phase == "rows" { // it reads the source, and no other than the one it began with
+		if from, err = s.RecordsOpen(m.Source.Source, m.Source.Gen); err == nil {
+			defer from.Close()
+			if p.binding(from.root) != m.Source {
+				err = errNoSuchRecords
+			}
+		}
+		if errors.Is(err, errNoSuchRecords) {
+			m, from, err, want = nil, src, nil, true
+		}
+		if err != nil {
+			return false, false, err
+		}
+	}
+	if m == nil && (to.Records*p.bytes() <= annPartBytes || to.Records <= int64(annFlat)) {
+		w.res.Compared, w.res.Changes, w.res.Gone = "rows", 0, 0
+		return true, false, s.annBuild(w, p, head.root.ID, src, report)
+	}
+	a := &annStager{s: s, id: head.root.ID, p: p, res: w.res, steps: o.Steps, at: w.at, over: over}
+	if a.rd, err = s.RecordsOpen(a.id, at); err != nil {
+		return false, false, err
+	}
+	defer func() { a.rd.Close() }()
+	a.note = a.rd.root.Note
+	if w.res.Resumed = m != nil; m != nil {
+		a.m = *m
+		a.mark()
+	}
+	small, err := a.run(from, report)
+	if w.at = a.at; small {
+		w.res.Compared, w.res.Changes, w.res.Gone = "rows", 0, 0
+		return true, false, s.annBuild(w, p, a.id, src, report)
+	}
+	if err != nil {
+		if errors.Is(err, errAnnCorrupt) { // none of it is taken
+			err = s.annGiveUp(a.id, err)
+		} else {
+			w.res.Stage = a.m.progress()
+		}
+		return false, false, err
+	}
+	w.res.Compared, w.res.Linked, w.res.Added = "rows", int64(a.m.Want), int64(a.m.Want)
+	return true, a.m.Source != to, nil
+}
+
+// annGiveUp is for a build in parts whose stage is not what its steps left.
+func (s *Store) annGiveUp(id string, why error) error {
+	_, err := s.AnnAbandon(id)
+	return errors.Join(fmt.Errorf("%w (the build in parts is given up, the next refresh begins anew)", why), err)
+}
+
+// AnnStageAt says how far a build in parts is.
+type AnnStageAt struct {
+	Source uint64 `json:"source_generation"`
+	Phase  string `json:"phase"`
+	Done   int    `json:"done"`
+	Parts  int    `json:"parts"`
+	Rows   int    `json:"rows"` // put into parts
+	Of     int    `json:"of"`
+}
+
+func (m *annStage) progress() *AnnStageAt {
+	if m.Version == 0 {
+		return nil
+	}
+	return &AnnStageAt{m.Source.Gen, m.Phase, m.Done, len(m.Parts), m.Rows, m.Want}
+}
+
+// AnnAbandon gives up a build in parts: what was staged is in no later generation. An index that answers goes on as it is; one that was being made stays partial.
+func (s *Store) AnnAbandon(id string) (was bool, err error) {
+	head, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return false, err
+	}
+	defer head.Close()
+	base, p, _, m, err := s.annBase(head)
+	if base == nil || err != nil && !errors.Is(err, errAnnCorrupt) {
+		return false, err
+	}
+	if base != head {
+		defer base.Close()
+	}
+	a := &annStager{s: s, id: id, p: p, res: &AnnResult{}, at: head.root.Gen, note: base.root.Note, rd: base}
+	if base != head {
+		a.over = base.root
+	}
+	if a.rd, err = s.RecordsOpen(id, base.root.Gen); err != nil {
+		return false, err
+	}
+	defer func() { a.rd.Close() }()
+	return m != nil, a.clear()
+}
+
+// clear takes away what is staged.
+func (a *annStager) clear() error {
+	plan := a.plan
+	a.plan = nil
+	defer func() { a.plan = plan }()
+	var l []string
+	it := a.rd.view.iter(annKeyStage)
+	for it.next() && it.key == annKeyStage {
+		l = append(l, it.key)
+	}
+	it2 := a.rd.view.iter(annStaged)
+	for it2.next() && strings.HasPrefix(it2.key, annStaged) {
+		l = append(l, it2.key)
+	}
+	if err := errors.Join(it.err(), it2.err()); err != nil || len(l) == 0 {
+		return err
+	}
+	for i, k := range l {
+		if a.ops = append(a.ops, RecordOp{Op: "delete", Key: k}); len(a.ops) == annStepOps || i == len(l)-1 {
+			if err := a.commit(); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// whole puts all of an index whose pages are in memory, and ends it. up: what its upkeep left, if there was any.
+func (w *annWriter) whole(up *annUpkeep, report []byte) error {
+	g := w.g
+	w.over = &RecordsRoot{}
+	def, _ := json.Marshal(g.p.def)
+	if err := w.put(annKeyDef, def); err != nil {
+		return err
+	}
+	if up != nil {
+		if err := w.upkeep(*up); err != nil {
+			return err
+		}
+	}
+	if report != nil {
+		if err := w.put(annKeyReport, report); err != nil {
+			return err
+		}
+	}
+	order := make([]uint32, g.st.Vertices)
+	key := func(v uint32) string { return g.verts[int(v)/g.st.PageV].Load().keys[int(v)%g.st.PageV] }
+	for v := range order {
+		order[v] = uint32(v)
+	}
+	slices.SortFunc(order, func(a, b uint32) int { return strings.Compare(key(a), key(b)) })
+	for _, v := range order {
+		if err := w.put(annRowKey+key(v), binary.AppendUvarint(nil, uint64(v))); err != nil {
+			return err
+		}
+	}
+	for i := range g.verts {
+		if err := w.put(annPageKey(annVertKey, i), g.verts[i].Load().encode()); err != nil {
+			return err
+		}
+	}
+	if err := w.links(nil); err != nil {
+		return err
+	}
+	return w.flush(true)
+}
+
+func (w *annWriter) upkeep(up annUpkeep) error {
+	b, _ := json.Marshal(up)
+	return w.put(annKeyUpkeep, b)
+}
+
+// count adds what a generation wrote.
+func (res *AnnResult) count(r *RecordBatchResult) {
+	res.Steps++
+	res.Root = r.Root
+	res.NodesNew, res.NodeBytes = res.NodesNew+r.NodesNew, res.NodeBytes+r.NodeBytes
+	res.Chunks, res.Bytes = res.Chunks+r.ChunksNew, res.Bytes+r.ChunkBytes
 }
 
 // =============================================================================
