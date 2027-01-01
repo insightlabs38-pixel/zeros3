@@ -27,8 +27,8 @@ other; **one instant, by the capture's way (16zj), pinned until the last row**. 
 - Names of DF256 and DF257 met once (`Relation`) and were parted by DF257. All peers' heads are ancestors. code/merge.py merges section by section. Source map 157 entries, producer sums regenerated, costs of the group's new tests added.
 
 ## Evidence (raw/)
-- **Judged by DuckDB 2.0.1**: TPC-H, all 22 queries, over a store where lineitem, orders and partsupp are Iceberg tables of Parquet files and the rest typed collections: 22 of 22 equal at scale 0.1 and 1 (6.0M lines), also in
-  16 and 48 MiB of memory. 146 + 23 queries with DuckDB's answers are kept as tests (testdata/df259). Random queries: 12,000 against an interpreter in the tests that shares no operator with the
+- **Judged by DuckDB 2.0.1**: TPC-H, all 22 queries, over a store where lineitem, orders and partsupp are Iceberg tables of Parquet files and the rest typed collections: 22 of 22 equal at scale 0.1 and 1 (6.0M lines), and ten
+  of the heavier ones at scale 1 also in 16 and 48 MiB of memory. 146 + 23 queries with DuckDB's answers are kept as tests (testdata/df259). Random queries: 12,000 against an interpreter in the tests that shares no operator with the
   engine, each with 256 and with 5 MiB, and 984 joins of 3-5 sources against DuckDB, each with rewrites by cost and forced: no difference left (raw/random.txt).
 - Seconds of a new process, scale 1 (raw/tpch.txt); DuckDB reads its own format, warm, in process:
 
