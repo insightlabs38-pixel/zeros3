@@ -201716,7 +201716,8 @@ func (r *VolumeRoot) refs() []volRef {
 type volState struct {
 	idxSeq   atomic.Uint64 // changes when another collection is an index than idxKnown has (DF247)
 	idxKnown atomic.Pointer[idxKnown]
-	ann      annCache // of vector indexes (section 16zz11)
+	ann      annCache  // of vector indexes (section 16zz11)
+	cells    cellCache // and of those of section 16zz15
 	mu       sync.Mutex
 	writers  map[string]*VolumeWriter
 	trees    map[string]*FileTree // open file tree writers (section 16za)
@@ -342200,7 +342201,7 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 		if b, _, ok := idxNoteParse(r.Note); ok {
 			k.in[id] = b.Source
 			k.of[b.Source] = append(k.of[b.Source], id)
-		} else if _, _, ok := annNoteParse(r.Note); ok { // its note may name a stage or a fork that it was brought to: whose index it is says its definition
+		} else if _, _, ok := vectorNoteParse(r.Note); ok { // its note may name a stage or a fork that it was brought to: whose index it is says its definition
 			source, err := s.annSource(r)
 			if err != nil {
 				return nil, err
@@ -342219,7 +342220,7 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 func (s *Store) idxNamed(r *RecordsRoot) {
 	b, _, is := idxNoteParse(r.Note)
 	k := s.vols.idxKnown.Load()
-	if _, _, ann := annNoteParse(r.Note); ann {
+	if _, _, ann := vectorNoteParse(r.Note); ann {
 		if k == nil || k.in[r.ID] == "" {
 			s.vols.idxSeq.Add(1)
 		}
@@ -342730,6 +342731,13 @@ func indexNext(s *Store, at int, source string) rootNext {
 	return func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
 		if _, _, is := annNoteParse(head.root.Note); is { // a vector index (section 16zz11)
 			b, err := s.annFollow(head, made[at].reader(s), source)
+			if err != nil {
+				return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
+			}
+			return s.recPut(head.root, cmp.Or(b.over, head.root), b, sink)
+		}
+		if _, _, is := cellNoteParse(head.root.Note); is { // or one of section 16zz15
+			b, err := s.cellFollow(head, made[at].reader(s), source)
 			if err != nil {
 				return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
 			}
@@ -345801,7 +345809,7 @@ var (
 
 // idxDerived reports a note of a collection that is derived from another and changes by refresh only: an index of section 16zz7 or a vector index.
 func idxDerived(note string) bool {
-	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote)
+	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, cellNote)
 }
 
 // ---- definition ----------------------------------------------------------------
@@ -347945,7 +347953,7 @@ func (s *Store) AnnSetReport(id string, report []byte) (*RecordsRoot, error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, _, ok := annNoteParse(r.Note); !ok {
+	if _, _, ok := vectorNoteParse(r.Note); !ok {
 		return nil, errNoAnn
 	}
 	op := RecordOp{Op: "put", Key: annKeyReport, Value: report}
@@ -347956,7 +347964,7 @@ func (s *Store) AnnSetReport(id string, report []byte) (*RecordsRoot, error) {
 	if err != nil {
 		return nil, err
 	}
-	return x.Root, s.idxTidyBy(id, 1, annNoteParse)
+	return x.Root, s.idxTidyBy(id, 1, vectorNoteParse)
 }
 
 // AnnPrune deletes the generations of a vector index that answer for no generation its source still has, never the head; n is how many.
@@ -347965,12 +347973,12 @@ func (s *Store) AnnPrune(id string) (n int, err error) {
 	if err != nil {
 		return 0, err
 	}
-	p, _, err := annHead(rd)
+	source, _, err := vectorHead(rd)
 	rd.Close()
 	if err != nil {
 		return 0, err
 	}
-	return s.idxPrune(id, p.def.Source, annNoteParse)
+	return s.idxPrune(id, source, vectorNoteParse)
 }
 
 // ---- opening -------------------------------------------------------------------
@@ -348171,14 +348179,11 @@ func (s *Store) annSource(r *RecordsRoot) (string, error) {
 		return "", err
 	}
 	defer rd.Close()
-	p, _, err := annHead(rd)
+	source, _, err := vectorHead(rd)
 	if errors.Is(err, errAnnCorrupt) || errors.Is(err, errAnn) {
 		return "", nil
 	}
-	if err != nil {
-		return "", err
-	}
-	return p.def.Source, nil
+	return source, err
 }
 
 // AnnList gives the collections that are vector indexes of a source ("": of any), by their heads.
@@ -352184,6 +352189,2431 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 		asks, tuples = append(asks, x.b), append(tuples, x.t)
 	}
 	return asks, tuples, err
+}
+
+// =============================================================================
+// 16zz15. Compact vector indexes: cells of rows, and codes of a few bits with what they may be wrong by (DF253)
+//
+// A cell index finds rows near a question from codes of 1 to 8 bits a dimension, 4 unless said otherwise. It is derived from a field vector(..) of a typed
+// collection, as the graphs of section 16zz11 are, and lives as they do: a record collection of its own, bound to one generation's contents.
+// The rows keep the vectors (section 16zz10) and are the authority for every distance that an answer shows; a code only says which rows to read.
+//
+// Definition. CellIndexDef: source, field, metric, bits, how many cells (0: by the number of rows), how many rows a cell learns from, and a seed.
+//
+// Space. A vector x (under cosine: scaled to length 1) is turned first: padded with zeros to D, the next multiple of 64, and four times multiplied by signs
+// and by Hadamard's matrix, over its first or last 2^k elements, halves mixed after each. That keeps lengths and products, and leaves no direction
+// that codes are bad for (RaBitQ, arXiv 2405.12497; the turn is its library's). The signs follow from the seed. Then float32.
+//
+// Cells. Centres are learnt by k-means from rows that a hash of their keys picks, and they are committed with the index (the codebook): every later row is
+// coded with them. A row is in the cell that nearest finds for it, by codes of the centres and then exactly among those that may be it.
+//
+// Code. r = x - c, its centre. Element i has the level l = 2v+1-2^B, v of B bits, by the step among twelve that leads closest to r's direction. The first
+// bit of all elements is the sign; RaBitQ's code is that alone. With f = r.r / l.r the vector f*l is r and an error e that is perpendicular to r, so for any g
+//
+//	r.g = f*(l.g) - e.g      and    |x-q|^2 = |g|^2 + |r|^2 - 2 r.g    where g = q - c
+//
+// Bounds. Of e the length is kept. Two things can be said of e.g, and they are kept apart everywhere:
+//
+//	sure    |e.g| <= |e||g| (Cauchy and Schwarz). It holds for every row and every question, whatever they are.
+//	likely  |e.g| <= cellLikely*|e||g|/sqrt(D-1). It holds for most turns, for a row that was not chosen by looking at the turn: of 1000 rows, some break it.
+//
+// A likely bound decides what an approximate answer looks at and never that a row is not in a complete one. Products are those of g rounded to 8 bits an
+// element (4 for the signs), computed as integers from bit planes; what rounding did to g has a length too, and is in both bounds, as is a little for float32.
+//
+// Form. The keys of the collection (numbers are u32, big-endian; in values everything is little-endian, varints unsigned and shortest):
+//
+//	00 'd' definition    00 's' state (JSON)    00 'r' a report of the caller's (AnnSetReport)
+//	01 page              centres, cellBookRows(D) a page: D float32 each
+//	02 cell | part       routes: "ZCR1" | 8 bytes of the codebook's SHA-256 | u32 cell | u32 rows | per row uvarint bytes of its tuple shared with the
+//	                     one before, uvarint further bytes, those | |r| of all rows, f of all, under ip |x| of all: float32 | signs: per row D/64 u64, bit i for element i
+//	03 cell | part       the rest: "ZCF1" | 8 bytes of the SHA-256 of the routes' value | f of all rows, |e| of all | per row B-1 planes, the highest first
+//	04 page              the directory, 256 cells a page: per cell uvarint rows and, if there are any, float32 greatest |r| and float64 sum of |r|^2
+//
+// Rows of a cell are in the order of their tuples, cellPart(D, B) in a part. So what a search reads of a cell is known, and bounded, before it is read; cells without changes
+// are shared by generations; and pages of two codebooks, or a cell's routes with another's rest, are never taken together.
+//
+// Determinism. Products are integers or are rounded once (nothing is fused), training takes rows in the order of a hash, sums go in a fixed order: an index is a
+// function of rows and definition, and after refreshes of rows and codebook.
+//
+// Changes. The blocks of section 16zz10 that two generations do not share give the rows whose vectors changed; their cells are written again, other fields
+// cost nothing. Without the old generation all rows are coded again with the same centres. Centres are learnt again when rows doubled or halved
+// since, or when rows lie 1.5 times as far (squared) from their centres as they did then: the distribution is another.
+//
+// Search. Cells in the order of their centres' distance; in each the signs of every row, of those that may be near enough the rest, and of what is left
+// at the end the rows, nearest first, until no other can be nearer. complete: all cells but those that are surely too far, and sure bounds only; then the answer is the
+// rows' own. Otherwise it is approximate, and says so.
+// =============================================================================
+
+const (
+	cellVersion  = 1
+	cellNote     = "zeros3.cells/1 "
+	cellBookKey  = "\x01"
+	cellRouteKey = "\x02"
+	cellFineKey  = "\x03"
+	cellDirKey   = "\x04"
+	cellRouteTag = "ZCR1"
+	cellFineTag  = "ZCF1"
+	cellDirCells = 256
+	cellMost     = 1 << 20 // cells
+	cellLongest  = 1e18    // of a vector: its square is a float32
+)
+
+// Variables for tests and the lab.
+var (
+	cellLikely     = 2.5              // deviations
+	cellPartBytes  = 1 << 20          // of codes in a part, about
+	cellPartRows   = 2048             // at most
+	cellRounds     = 8                // of k-means
+	cellTrainBytes = int64(256 << 20) // of rows to learn from
+	cellCacheBytes = int64(256 << 20)
+	cellCount      = func(rows int64) int { return max(1, int(min(rows/64, int64(math.Sqrt(float64(rows)))))) }
+)
+
+// cellNoteParse reads the note of a generation of a cell index, as annNoteParse those of graphs.
+func cellNoteParse(note string) (b IndexBinding, ready, ok bool) {
+	rest, ok := strings.CutPrefix(note, cellNote)
+	if !ok {
+		return b, false, false
+	}
+	return idxNoteParse(idxNote + rest)
+}
+
+// vectorNoteParse reads the note of either kind of vector index.
+func vectorNoteParse(note string) (b IndexBinding, ready, ok bool) {
+	if b, ready, ok = annNoteParse(note); ok {
+		return
+	}
+	return cellNoteParse(note)
+}
+
+// vectorHead gives the source of a vector index of either kind, and how many rows it was built of.
+func vectorHead(rd *RecordsReader) (source string, built int64, err error) {
+	if _, _, ok := cellNoteParse(rd.root.Note); ok {
+		p, st, err := cellHead(rd)
+		if err != nil {
+			return "", 0, err
+		}
+		return p.def.Source, st.Built, nil
+	}
+	p, st, err := annHead(rd)
+	if err != nil {
+		return "", 0, err
+	}
+	return p.def.Source, int64(st.Built), nil
+}
+
+// ---- definition ----------------------------------------------------------------
+
+// CellIndexDef defines a cell index. Zero values stand for the defaults and are filled in, but that of Cells: each build chooses.
+type CellIndexDef struct {
+	Version int        `json:"version"`
+	Source  string     `json:"source"`
+	Field   IndexField `json:"field"` // by ID once it is made
+	Metric  string     `json:"metric"`
+	Bits    int        `json:"bits"`
+	Cells   int        `json:"cells,omitempty"`
+	Train   int        `json:"train"` // rows a cell
+	Seed    uint64     `json:"seed,omitempty"`
+}
+
+// cellPlan is a definition made ready.
+type cellPlan struct {
+	def   CellIndexDef
+	typ   TypedType
+	hash  [32]byte
+	d     int // D
+	w     int // words of a plane
+	signs []uint64
+}
+
+func (d CellIndexDef) plan() (*cellPlan, error) {
+	d.Version, d.Metric, d.Bits, d.Train = cmp.Or(d.Version, cellVersion), cmp.Or(d.Metric, "l2sq"), cmp.Or(d.Bits, 4), cmp.Or(d.Train, 40)
+	t, ok := vecTypeOf(d.Field.Type)
+	bad := func(f string, a ...any) (*cellPlan, error) {
+		return nil, fmt.Errorf("%w: %s", errAnn, fmt.Sprintf(f, a...))
+	}
+	switch {
+	case d.Version != cellVersion:
+		return bad("definition of version %d (this build speaks %d)", d.Version, cellVersion)
+	case !validSnapshotUUID(d.Source) || d.Field.ID == 0 || !ok || t.Kind != TypedVector || t.String() != d.Field.Type:
+		return bad("a cell index is of a field of dense vectors of a typed collection, not of %q %s", d.Field.Path, d.Field.Type)
+	case t.Dim > annDimMax:
+		return bad("at most %d dimensions", annDimMax)
+	case VectorMetric(d.Metric).check() != nil:
+		return bad("metric %q is not l2sq, cosine or ip", d.Metric)
+	case d.Bits < 1 || d.Bits > 8 || d.Cells < 0 || d.Cells > cellMost || d.Train < 1 || d.Train > 1<<12:
+		return bad("bits is 1 to 8, cells at most %d, train 1 to 4096", cellMost)
+	}
+	b, _ := json.Marshal(&d)
+	p := &cellPlan{def: d, typ: t, hash: sha256.Sum256(b), w: (int(t.Dim) + 63) / 64}
+	p.d = 64 * p.w
+	for i := range uint64(4 * p.w) {
+		p.signs = append(p.signs, annMix(annMix(d.Seed)^i))
+	}
+	return p, nil
+}
+
+func (p *cellPlan) binding(r *RecordsRoot) IndexBinding {
+	return IndexBinding{r.ID, r.Gen, hex.EncodeToString(r.commit[:]), hex.EncodeToString(r.tree.sum[:]), r.Rows}
+}
+
+// field is the field's name in a generation.
+func (p *cellPlan) field(t *TypedReader) (*TypedField, error) {
+	at, ok := t.schema.byID(p.def.Field.ID)
+	if !ok || t.schema.Fields[at].Type != p.typ {
+		return nil, fmt.Errorf("%w: the source has no field %d that is %s", errAnn, p.def.Field.ID, p.def.Field.Type)
+	}
+	return &t.schema.Fields[at], nil
+}
+
+// cellPart is how many rows a part has at most.
+func (p *cellPlan) part() int {
+	return max(16, min(cellPartRows, cellPartBytes/(8*p.w*p.def.Bits+16)))
+}
+
+func (p *cellPlan) bookRows() int { return max(1, (256<<10)/(4*p.d)) }
+
+func cellKey(region string, cell, part int) string {
+	return string(binary.BigEndian.AppendUint32(binary.BigEndian.AppendUint32([]byte(region), uint32(cell)), uint32(part)))
+}
+
+// ---- the turn -------------------------------------------------------------------
+
+// turn gives a vector in the space of the codes, and its length there; ok is false if it has no direction and needs one.
+func (p *cellPlan) turn(v []float64, tuple string) (out []float32, size float64, ok bool, err error) {
+	x := make([]float64, p.d)
+	top := 0.0
+	for _, e := range v {
+		top = max(top, math.Abs(e))
+	}
+	scale := 1.0
+	if p.def.Metric == "cosine" {
+		if top == 0 {
+			return nil, 0, false, nil
+		}
+		n := 0.0
+		for _, e := range v {
+			y := e / top
+			n += float64(y * y)
+		}
+		scale = math.Sqrt(n)
+	} else {
+		top = 1
+	}
+	for i, e := range v {
+		x[i] = e / top / scale
+	}
+	m := 1 << (bits.Len(uint(p.d)) - 1)
+	half := p.d / 2
+	down, mix := math.Sqrt(1/float64(m)), math.Sqrt(.5)
+	for round := range 4 {
+		s := p.signs[round*p.w:][:p.w]
+		for i := range x {
+			x[i] = math.Float64frombits(math.Float64bits(x[i]) ^ s[i>>6]>>(i&63)<<63)
+		}
+		y := x[:m]
+		if round&1 == 1 {
+			y = x[p.d-m:]
+		}
+		for h := 1; h < m; h *= 2 {
+			for i := 0; i < m; i += 2 * h {
+				a, b := y[i:i+h], y[i+h:i+2*h]
+				for j, s := range a {
+					t := b[j]
+					a[j], b[j] = s+t, s-t
+				}
+			}
+		}
+		for i := range y {
+			y[i] = float64(y[i] * down)
+		}
+		if m < p.d {
+			a, b := x[:half], x[half:]
+			for j, s := range a {
+				t := b[j]
+				a[j], b[j] = float64((s+t)*mix), float64((s-t)*mix)
+			}
+		}
+	}
+	out = make([]float32, p.d)
+	n := 0.0
+	for i, e := range x {
+		out[i] = float32(e)
+		n += float64(e * e)
+	}
+	if size = math.Sqrt(n); !(size <= cellLongest) {
+		return nil, 0, false, fmt.Errorf("%w: row %x: a vector longer than %g", errAnnVector, tuple, cellLongest)
+	}
+	return out, size, true, nil
+}
+
+// ---- codes -----------------------------------------------------------------------
+
+// cellRow is a row as a cell has it.
+type cellRow struct {
+	tuple   string
+	r, f, x float32  // |r|, f of the signs, |x|
+	fine, e float32  // f of all bits, and the length of their error
+	planes  []uint64 // B of them, the signs first
+}
+
+// cellUp is a float32 that is at least x.
+func cellUp(x float64) float32 {
+	y := float32(x)
+	if float64(y) < x {
+		y = math.Nextafter32(y, math.MaxFloat32)
+	}
+	return y
+}
+
+// code codes x, as turn gave it, in the cell of centre c.
+func (p *cellPlan) code(row *cellRow, x, c []float32, size float64) {
+	b := p.def.Bits
+	r := make([]float64, p.d)
+	sum, top, abs := 0.0, 0.0, 0.0
+	row.planes = make([]uint64, b*p.w)
+	for i := range r {
+		e := float64(x[i]) - float64(c[i])
+		r[i] = e
+		sum += float64(e * e)
+		a := math.Abs(e)
+		abs += a
+		top = max(top, a)
+		if e >= 0 {
+			row.planes[i>>6] |= 1 << (i & 63)
+		}
+	}
+	row.r, row.x = float32(math.Sqrt(sum)), float32(size)
+	if row.r < 1e-30 { // it is the centre, as far as float32 can say
+		row.r = 0
+		clear(row.planes)
+		return
+	}
+	row.f = float32(sum / abs)
+	if b == 1 {
+		return
+	}
+	half := float64(int(1) << (b - 1))
+	best, scale := -1.0, 0.0
+	for try := range 12 {
+		s := half / (top * (.3 + float64(.7*float64(try))/11))
+		lr, ll := 0.0, 0.0
+		for _, e := range r {
+			l := float64(2*min(math.Floor(float64(math.Abs(e)*s)), half-1)) + 1 // levels are the same both ways
+			lr += float64(l * math.Abs(e))
+			ll += float64(l * l)
+		}
+		if y := lr / math.Sqrt(ll); y > best {
+			best, scale = y, s
+		}
+	}
+	lr, ll := 0.0, 0.0
+	for i, e := range r {
+		v := int(min(math.Floor(float64(math.Abs(e)*scale)), half-1))
+		l := float64(2*v + 1)
+		lr += float64(l * math.Abs(e))
+		ll += float64(l * l)
+		if e < 0 {
+			v = -1 - v
+		}
+		v += int(half)
+		for j := 1; j < b; j++ {
+			row.planes[j*p.w+i>>6] |= uint64(v>>(b-1-j)&1) << (i & 63)
+		}
+	}
+	row.fine = float32(sum / lr)
+	// |f*l - r|^2 = f^2 l.l - 2 f l.r + r.r, and f as a float32 has it
+	f := float64(row.fine)
+	row.e = cellUp(math.Sqrt(max(0, float64(float64(f*f)*ll)-float64(2*f*lr)+sum)) + float64(1e-7*float64(row.r)))
+}
+
+// cellPage has the routes of a part: everything that is read of every row.
+type cellPage struct {
+	n       int
+	sum     [8]byte // of its value
+	tuples  string
+	at      []uint32
+	r, f, x []float32
+	e, l    []float32 // |e| of the signs, and |f*l|
+	ones    []uint32
+	signs   []uint64
+
+	mostR, mostE float64
+}
+
+func (c *cellPage) seal() {
+	c.mostR, c.mostE = float64(slices.Max(c.r)), float64(slices.Max(c.e))
+}
+
+func (c *cellPage) tuple(i int) string { return c.tuples[c.at[i]:c.at[i+1]] }
+
+// cellFine has the rest.
+type cellFine struct {
+	f, e   []float32
+	planes []uint64
+}
+
+func cellSum(b []byte) (x [8]byte) {
+	s := sha256.Sum256(b)
+	return [8]byte(s[:8])
+}
+
+func cellFloats(b []byte, rows []cellRow, of func(*cellRow) float32) []byte {
+	for i := range rows {
+		b = binary.LittleEndian.AppendUint32(b, math.Float32bits(of(&rows[i])))
+	}
+	return b
+}
+
+// encode gives the values of a part; fine is nil for codes of one bit.
+func (p *cellPlan) encode(book [8]byte, cell int, rows []cellRow) (route, fine []byte) {
+	b := append([]byte(cellRouteTag), book[:]...)
+	b = binary.LittleEndian.AppendUint32(binary.LittleEndian.AppendUint32(b, uint32(cell)), uint32(len(rows)))
+	prev := ""
+	for i := range rows {
+		k := rows[i].tuple
+		s := 0
+		for s < min(len(k), len(prev)) && k[s] == prev[s] {
+			s++
+		}
+		b = append(binary.AppendUvarint(binary.AppendUvarint(b, uint64(s)), uint64(len(k)-s)), k[s:]...)
+		prev = k
+	}
+	b = cellFloats(b, rows, func(r *cellRow) float32 { return r.r })
+	b = cellFloats(b, rows, func(r *cellRow) float32 { return r.f })
+	if p.def.Metric == "ip" {
+		b = cellFloats(b, rows, func(r *cellRow) float32 { return r.x })
+	}
+	for i := range rows {
+		for _, x := range rows[i].planes[:p.w] {
+			b = binary.LittleEndian.AppendUint64(b, x)
+		}
+	}
+	if p.def.Bits == 1 {
+		return b, nil
+	}
+	sum := cellSum(b)
+	fine = append([]byte(cellFineTag), sum[:]...)
+	fine = cellFloats(fine, rows, func(r *cellRow) float32 { return r.fine })
+	fine = cellFloats(fine, rows, func(r *cellRow) float32 { return r.e })
+	for i := range rows {
+		for _, x := range rows[i].planes[p.w:] {
+			fine = binary.LittleEndian.AppendUint64(fine, x)
+		}
+	}
+	return b, fine
+}
+
+// floats32 reads n finite numbers that are not negative.
+func (r *typedBuf) floats32(n int) []float32 {
+	b := r.take(4 * n)
+	if r.bad {
+		return nil
+	}
+	out := make([]float32, n)
+	for i := range out {
+		out[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[4*i:]))
+		if !(out[i] >= 0 && out[i] <= math.MaxFloat32) || math.Signbit(float64(out[i])) {
+			r.bad = true
+			return nil
+		}
+	}
+	return out
+}
+
+func (r *typedBuf) words(n int) []uint64 {
+	b := r.take(8 * n)
+	if r.bad {
+		return nil
+	}
+	out := make([]uint64, n)
+	for i := range out {
+		out[i] = binary.LittleEndian.Uint64(b[8*i:])
+	}
+	return out
+}
+
+// decode reads the routes of n rows of a cell. Every length is checked before anything is made of it.
+func (p *cellPlan) decode(b []byte, book [8]byte, cell, n int) (*cellPage, error) {
+	bad := func(why string) (*cellPage, error) {
+		return nil, fmt.Errorf("%w: the routes of cell %d: %s", errAnnCorrupt, cell, why)
+	}
+	each := 8 + 8*p.w + 4*b2i(p.def.Metric == "ip")
+	switch {
+	case len(b) < 20 || string(b[:4]) != cellRouteTag:
+		return bad("header")
+	case [8]byte(b[4:12]) != book:
+		return bad("of another codebook")
+	case binary.LittleEndian.Uint32(b[12:]) != uint32(cell):
+		return bad("of another cell")
+	case uint64(binary.LittleEndian.Uint32(b[16:])) != uint64(n) || n < 1 || (len(b)-20)/(each+3) < n:
+		return bad("another number of rows than the directory has")
+	}
+	c := &cellPage{n: n, sum: cellSum(b), at: make([]uint32, n+1), ones: make([]uint32, n), e: make([]float32, n), l: make([]float32, n)}
+	r := typedBuf{b: b[20:]}
+	var all strings.Builder
+	prev := ""
+	var key []byte
+	for i := range n {
+		s, f := r.uvarint(), r.uvarint()
+		if s > uint64(len(prev)) || f > typedMaxTuple || s+f > typedMaxTuple {
+			return bad("tuple")
+		}
+		t := r.take(int(f))
+		if r.bad || len(t) == 0 || int(s) < len(prev) && t[0] <= prev[s] {
+			return bad("tuples do not ascend")
+		}
+		key = append(append(key[:0], prev[:s]...), t...)
+		prev = string(key)
+		all.Write(key)
+		c.at[i+1] = uint32(all.Len())
+	}
+	c.tuples = all.String()
+	c.r, c.f = r.floats32(n), r.floats32(n)
+	if p.def.Metric == "ip" {
+		c.x = r.floats32(n)
+	}
+	if c.signs = r.words(n * p.w); r.bad || len(r.b) != 0 {
+		return bad("length, or a number that is none")
+	}
+	for i := range n {
+		for _, x := range c.signs[i*p.w:][:p.w] {
+			c.ones[i] += uint32(bits.OnesCount64(x))
+		}
+		l, s := float64(c.f[i])*math.Sqrt(float64(p.d)), float64(c.r[i])
+		if l < s*(1-1e-6) || (l == 0) != (s == 0) || l > 2*math.Sqrt(float64(p.d))*s { // f*l is never shorter than r, nor longer than its elements allow
+			return bad("a factor that no code has")
+		}
+		c.e[i], c.l[i] = cellUp(math.Sqrt(max(0, float64(l*l)-float64(s*s)))+float64(1e-6*l)), cellUp(l)
+	}
+	c.seal()
+	return c, nil
+}
+
+func (p *cellPlan) decodeFine(b []byte, of *cellPage, cell int) (*cellFine, error) {
+	if len(b) < 12 || string(b[:4]) != cellFineTag || [8]byte(b[4:12]) != of.sum {
+		return nil, fmt.Errorf("%w: the codes of cell %d are not those of its routes", errAnnCorrupt, cell)
+	}
+	r := typedBuf{b: b[12:]}
+	c := &cellFine{f: r.floats32(of.n), e: r.floats32(of.n)}
+	if c.planes = r.words(of.n * p.w * (p.def.Bits - 1)); r.bad || len(r.b) != 0 {
+		return nil, fmt.Errorf("%w: the codes of cell %d: length, or a number that is none", errAnnCorrupt, cell)
+	}
+	return c, nil
+}
+
+// row gives a row as it was coded.
+func (p *cellPlan) row(c *cellPage, f *cellFine, i int) cellRow {
+	x := cellRow{tuple: c.tuple(i), r: c.r[i], f: c.f[i], planes: make([]uint64, 0, p.w*p.def.Bits)}
+	x.planes = append(x.planes, c.signs[i*p.w:][:p.w]...)
+	if c.x != nil {
+		x.x = c.x[i]
+	}
+	if f != nil {
+		w := p.w * (p.def.Bits - 1)
+		x.fine, x.e, x.planes = f.f[i], f.e[i], append(x.planes, f.planes[i*w:][:w]...)
+	}
+	return x
+}
+
+// ---- questions against codes ------------------------------------------------------
+
+// cellAsk is a question, and what it is for the centre that at set last. It is for one goroutine.
+type cellAsk struct {
+	p      *cellPlan
+	q      []float32
+	size   float64 // |q|
+	loose  float64 // what a likely bound takes of a sure one
+	root   float64 // of D
+	g, len float64 // |g|^2, |g|
+	far    float64 // |c| + |g|
+	lo, st float64 // g is about lo + st*u
+	sum    float64 // of g rounded to 8 bits
+	sum4   float64 // and to 4
+	u      []byte
+	planes []uint64  // 8, the lowest first
+	d, by  []float64 // of the rows that scan looked at last
+}
+
+func (p *cellPlan) ask(q []float32, size float64) *cellAsk {
+	return &cellAsk{p: p, q: q, size: size, loose: min(1, cellLikely/math.Sqrt(float64(p.d-1))), root: math.Sqrt(float64(p.d)), u: make([]byte, p.d), planes: make([]uint64, 8*p.w)}
+}
+
+// at turns to the cell of centre c, whose length is size.
+func (a *cellAsk) at(c []float32, size float64) {
+	q := a.q
+	c, u := c[:len(q)], a.u[:len(q)]
+	lo, hi, sq := math.Inf(1), math.Inf(-1), 0.0
+	for i, x := range q {
+		g := float64(x) - float64(c[i])
+		if g < lo {
+			lo = g
+		}
+		if g > hi {
+			hi = g
+		}
+		sq += float64(g * g)
+	}
+	a.g, a.len = sq, math.Sqrt(sq)
+	a.far = size + a.len
+	a.lo, a.st = lo, (hi-lo)/255
+	up := 0.0
+	if a.st > 0 {
+		up = 1 / a.st
+	}
+	for i, x := range q { // the greatest is 255 and a little: it is cut off
+		u[i] = byte(int32(float64((float64(x)-float64(c[i])-lo)*up) + .5))
+	}
+	w := a.p.w
+	for i := range w {
+		var out [8]uint64
+		for j := range 8 {
+			x := binary.LittleEndian.Uint64(u[64*i+8*j:])
+			for b := range out {
+				out[b] |= x >> b & 0x0101010101010101 * 0x0102040810204080 >> 56 << (8 * j)
+			}
+		}
+		for b, x := range out {
+			a.planes[b*w+i] = x
+		}
+	}
+	sum, sum4 := 0, 0
+	for b := range 8 {
+		n := 0
+		for _, x := range a.planes[b*w:][:w] {
+			n += bits.OnesCount64(x)
+		}
+		sum += n << b
+		if b >= 4 {
+			sum4 += n << (b - 4)
+		}
+	}
+	n := float64(len(q))
+	a.sum, a.sum4 = float64(n*lo)+float64(a.st*float64(sum)), float64(n*(lo+float64(7.5*a.st)))+float64(16*a.st*float64(sum4))
+}
+
+// slack is what float32 and the steps before it may take from a squared distance: of a row, or of all rows with no greater r and e.
+func (a *cellAsk) slack(r, e float64) float64 {
+	l := a.far + r + 1e-22
+	y := float64(l*(a.len+r+float64(1e-6*l))) + float64(e*a.len)
+	if a.p.def.Metric == "ip" {
+		y += float64(l * l)
+	}
+	return float64(1e-6 * y)
+}
+
+// scan estimates the distances of a page's rows from their signs alone, d, to within by: surely, or as likely as an approximate answer goes by.
+func (a *cellAsk) scan(c *cellPage, sure bool) {
+	if cap(a.d) < c.n {
+		a.d, a.by = make([]float64, c.n), make([]float64, c.n)
+	}
+	a.d, a.by = a.d[:c.n], a.by[:c.n]
+	d, by := a.d, a.by
+	w := a.p.w
+	p0, p1, p2, p3 := a.planes[4*w:][:w], a.planes[5*w:][:w], a.planes[6*w:][:w], a.planes[7*w:][:w]
+	// A level is the sign, the product with g rounded: 2*(all*ones + one*n) - sum4. Rounding took at most 8 steps an element.
+	all, one := 2*(a.lo+float64(7.5*a.st)), 32*a.st
+	code, round := 2*a.len, float64(16*a.st)*a.root
+	if !sure { // what rounding takes is no bias, and its deviation the root of a third of that
+		code, round = code*a.loose, round*a.loose*.58
+	}
+	slack := a.slack(c.mostR, c.mostE)
+	signs, ones, fs, rs, es, ls := c.signs, c.ones[:len(d)], c.f[:len(d)], c.r[:len(d)], c.e[:len(d)], c.l[:len(d)]
+	by = by[:len(d)]
+	for i := range d {
+		s := signs[:w]
+		signs = signs[w:]
+		n := 0
+		if w == 2 {
+			n = bits.OnesCount64(s[0]&p0[0]) + bits.OnesCount64(s[1]&p0[1]) + 2*(bits.OnesCount64(s[0]&p1[0])+bits.OnesCount64(s[1]&p1[1])) +
+				4*(bits.OnesCount64(s[0]&p2[0])+bits.OnesCount64(s[1]&p2[1])) + 8*(bits.OnesCount64(s[0]&p3[0])+bits.OnesCount64(s[1]&p3[1]))
+		} else {
+			n0, n1, n2, n3 := 0, 0, 0, 0
+			for j, x := range s {
+				n0 += bits.OnesCount64(x & p0[j])
+				n1 += bits.OnesCount64(x & p1[j])
+				n2 += bits.OnesCount64(x & p2[j])
+				n3 += bits.OnesCount64(x & p3[j])
+			}
+			n = n0 + 2*n1 + 4*n2 + 8*n3
+		}
+		lg := float64(all*float64(ones[i])) + float64(one*float64(n)) - a.sum4
+		r := float64(rs[i])
+		d[i] = a.g + float64(r*r) - float64(float64(2*float64(fs[i]))*lg)
+		by[i] = float64(code*float64(es[i])) + float64(round*float64(ls[i])) + slack
+	}
+	a.units(c, d, by)
+}
+
+// units makes distances of the metric of squared ones.
+func (a *cellAsk) units(c *cellPage, d, by []float64) {
+	switch a.p.def.Metric {
+	case "cosine":
+		for i := range d {
+			d[i], by[i] = d[i]/2, by[i]/2
+		}
+	case "ip":
+		q := float64(a.size * a.size)
+		for i := range d {
+			x := float64(c.x[i])
+			d[i], by[i] = (d[i]-q-float64(x*x))/2, by[i]/2
+		}
+	}
+}
+
+// refine estimates the distance of row i from all bits.
+func (a *cellAsk) refine(c *cellPage, f *cellFine, i int, sure bool) (d, by float64) {
+	w, b := a.p.w, a.p.def.Bits
+	total, ones := 0, 0
+	p := a.planes
+	for j := range b {
+		s := c.signs[i*w:][:w]
+		if j > 0 {
+			s = f.planes[(i*(b-1)+j-1)*w:][:w]
+		}
+		n, all := 0, 0
+		for k, x := range s {
+			all += bits.OnesCount64(x)
+			n += bits.OnesCount64(x&p[k]) + bits.OnesCount64(x&p[w+k])<<1 + bits.OnesCount64(x&p[2*w+k])<<2 + bits.OnesCount64(x&p[3*w+k])<<3 +
+				bits.OnesCount64(x&p[4*w+k])<<4 + bits.OnesCount64(x&p[5*w+k])<<5 + bits.OnesCount64(x&p[6*w+k])<<6 + bits.OnesCount64(x&p[7*w+k])<<7
+		}
+		total, ones = total+n<<(b-1-j), ones+all<<(b-1-j)
+	}
+	lg := float64(2*(float64(a.lo*float64(ones))+float64(a.st*float64(total)))) - float64(float64(int(1)<<b-1)*a.sum)
+	r, e := float64(c.r[i]), float64(f.e[i])
+	code, round := 2*a.len, a.st*a.root
+	if !sure {
+		code, round = code*a.loose, round*a.loose*.58
+	}
+	l := math.Sqrt(float64(e*e)+float64(r*r)) * (1 + 1e-6)
+	d = a.g + float64(r*r) - float64(float64(2*float64(f.f[i]))*lg)
+	by = float64(code*e) + float64(round*l) + a.slack(r, e)
+	switch a.p.def.Metric {
+	case "cosine":
+		return d / 2, by / 2
+	case "ip":
+		x := float64(c.x[i])
+		return (d - float64(a.size*a.size) - float64(x*x)) / 2, by / 2
+	}
+	return d, by
+}
+
+// cellLeast is a distance that no row of a cell is under whose greatest |r| is most: g = |q-c|, and the lengths of c and q.
+func cellLeast(metric string, g, c, q, most float64) float64 {
+	l := c + g + most + 1e-22
+	if metric == "ip" { // q.x = q.c + q.r
+		qc := (float64(q*q) + float64(c*c) - float64(g*g)) / 2
+		return -qc - float64(q*most) - float64(2e-6*float64(l*l))
+	}
+	d := max(0, g-most-float64(2e-6*l))
+	if metric == "cosine" {
+		return float64(d*d) / 2
+	}
+	return float64(d * d)
+}
+
+// ---- centres ---------------------------------------------------------------------
+
+// cellBook has the centres, in the space of the codes, and codes of them by which the nearest are found.
+type cellBook struct {
+	p     *cellPlan
+	n     int
+	at    []float32 // n*D
+	size  []float64
+	id    [8]byte
+	mid   []float32 // the centre of the centres
+	codes *cellPage
+	fine  *cellFine
+	plan  *cellPlan // of those codes
+}
+
+func (k *cellBook) centre(i int) []float32 { return k.at[i*k.p.d:][:k.p.d:k.p.d] }
+
+// cellCodedFrom is the number of centres from which codes of them pay.
+const cellCodedFrom = 64
+
+func (p *cellPlan) book(at []float32) *cellBook {
+	k := &cellBook{p: p, n: len(at) / p.d, at: at, size: make([]float64, len(at)/p.d)}
+	h := sha256.New()
+	buf := make([]byte, 4*p.d)
+	mid := make([]float64, p.d)
+	for i := range k.n {
+		n := 0.0
+		for j, x := range k.centre(i) {
+			binary.LittleEndian.PutUint32(buf[4*j:], math.Float32bits(x))
+			n += float64(float64(x) * float64(x))
+			mid[j] += float64(x)
+		}
+		h.Write(buf)
+		k.size[i] = math.Sqrt(n)
+	}
+	k.id = [8]byte(h.Sum(nil)[:8])
+	if k.n < cellCodedFrom {
+		return k
+	}
+	q := *p
+	q.def.Metric, q.def.Bits = "l2sq", 4
+	k.plan, k.mid = &q, make([]float32, p.d)
+	for j := range mid {
+		k.mid[j] = float32(mid[j] / float64(k.n))
+	}
+	rows := make([]cellRow, k.n)
+	annPar(k.n, func(i int) error {
+		q.code(&rows[i], k.centre(i), k.mid, k.size[i])
+		return nil
+	})
+	c := &cellPage{n: k.n}
+	f := &cellFine{}
+	for i := range rows {
+		r := &rows[i]
+		l := float64(r.f) * math.Sqrt(float64(p.d))
+		ones := 0
+		for _, x := range r.planes[:p.w] {
+			ones += bits.OnesCount64(x)
+		}
+		c.r, c.f, c.l, c.ones = append(c.r, r.r), append(c.f, r.f), append(c.l, cellUp(l)), append(c.ones, uint32(ones))
+		c.e = append(c.e, cellUp(math.Sqrt(max(0, float64(l*l)-float64(float64(r.r)*float64(r.r))))))
+		c.signs = append(c.signs, r.planes[:p.w]...)
+		f.f, f.e, f.planes = append(f.f, r.fine), append(f.e, r.e), append(f.planes, r.planes[p.w:]...)
+	}
+	c.seal()
+	k.codes, k.fine = c, f
+	return k
+}
+
+func cellSquare(a, b []float32) float64 {
+	var s0, s1, s2, s3 float64
+	b = b[:len(a)]
+	for len(a) >= 4 && len(b) >= 4 {
+		d0, d1, d2, d3 := float64(a[0])-float64(b[0]), float64(a[1])-float64(b[1]), float64(a[2])-float64(b[2]), float64(a[3])-float64(b[3])
+		s0, s1, s2, s3 = s0+float64(d0*d0), s1+float64(d1*d1), s2+float64(d2*d2), s3+float64(d3*d3)
+		a, b = a[4:], b[4:]
+	}
+	return (s0 + s1) + (s2 + s3)
+}
+
+// cellAbout is a squared distance as float32 has it: for an order, not for a bound.
+func cellAbout(a, b []float32) float64 {
+	var s0, s1, s2, s3 float32
+	b = b[:len(a)]
+	for len(a) >= 4 && len(b) >= 4 {
+		d0, d1, d2, d3 := a[0]-b[0], a[1]-b[1], a[2]-b[2], a[3]-b[3]
+		s0, s1, s2, s3 = s0+float32(d0*d0), s1+float32(d1*d1), s2+float32(d2*d2), s3+float32(d3*d3)
+		a, b = a[4:], b[4:]
+	}
+	return float64(s0) + float64(s1) + float64(s2) + float64(s3)
+}
+
+// nearest gives the cell of a vector and its squared distance: the nearest centre, the first of equals, among those that the codes of the centres leave (nearly always the
+// nearest of all; always the same one).
+func (k *cellBook) nearest(x []float32, size float64) (cell int, far float64) {
+	far = math.Inf(1)
+	try := func(i int) {
+		if d := cellSquare(x, k.centre(i)); d < far || d == far && i < cell {
+			cell, far = i, d
+		}
+	}
+	if k.codes == nil {
+		for i := range k.n {
+			try(i)
+		}
+		return
+	}
+	a := k.plan.ask(x, size)
+	a.at(k.mid, 0)
+	a.scan(k.codes, false)
+	type maybe struct {
+		i     int
+		least float64
+	}
+	var l []maybe
+	first := 0 // by the signs: what it is surely no farther than leaves few others
+	for i, d := range a.d {
+		if d < a.d[first] {
+			first = i
+		}
+	}
+	d, by := a.refine(k.codes, k.fine, first, false)
+	most := d + by
+	for i, d := range a.d {
+		if d-a.by[i] > most {
+			continue
+		}
+		if d, by := a.refine(k.codes, k.fine, i, false); d-by <= most {
+			l, most = append(l, maybe{i, d - by}), min(most, d+by)
+		}
+	}
+	for _, y := range l {
+		if y.least <= min(most, far) {
+			try(y.i)
+		}
+	}
+	return
+}
+
+// cellLearn gives centres of rows in an order that stands for chance: Lloyd's algorithm from the first n of them; a centre that no row is nearest to goes to one of the rows that lie
+// farthest from theirs. Centres that are left without rows are dropped.
+func (p *cellPlan) cellLearn(x [][]float32, size []float64, n int) *cellBook {
+	n = min(n, len(x))
+	at := make([]float32, 0, n*p.d)
+	for _, v := range x[:n] {
+		at = append(at, v...)
+	}
+	cell, far := make([]int32, len(x)), make([]float64, len(x))
+	for round := 0; ; round++ {
+		k := p.book(at)
+		annPar(len(x), func(i int) error {
+			c, d := k.nearest(x[i], size[i])
+			cell[i], far[i] = int32(c), d
+			return nil
+		})
+		rows := make([][]int32, k.n)
+		for i, c := range cell {
+			rows[c] = append(rows[c], int32(i))
+		}
+		last := round == cellRounds
+		var order []int32 // rows, the farthest first
+		used := 0
+		next := make([]float32, len(at))
+		annPar(k.n, func(c int) error {
+			sum := make([]float64, p.d)
+			for _, i := range rows[c] {
+				for j, e := range x[i] {
+					sum[j] += float64(e)
+				}
+			}
+			for j := range sum {
+				if len(rows[c]) > 0 {
+					next[c*p.d+j] = float32(sum[j] / float64(len(rows[c])))
+				}
+			}
+			return nil
+		})
+		if last {
+			at = at[:0:0]
+			for c := range rows {
+				if len(rows[c]) > 0 {
+					at = append(at, k.centre(c)...)
+				}
+			}
+			return p.book(at)
+		}
+		for c := range rows {
+			if len(rows[c]) > 0 {
+				continue
+			}
+			if order == nil {
+				order = make([]int32, len(x))
+				for i := range order {
+					order[i] = int32(i)
+				}
+				slices.SortStableFunc(order, func(a, b int32) int { return cmp.Compare(far[b], far[a]) })
+			}
+			if used < len(order) && far[order[used]] > 0 {
+				copy(next[c*p.d:], x[order[used]])
+				used++
+			} else {
+				copy(next[c*p.d:], k.centre(c)) // there are not so many different rows
+			}
+		}
+		at = next
+	}
+}
+
+// ---- one generation ----------------------------------------------------------------
+
+// CellState is what a generation of a cell index says of itself.
+type CellState struct {
+	IndexBinding
+	Complete bool    `json:"complete"`
+	Rows     int64   `json:"rows"` // with a distance
+	Cells    int     `json:"cells"`
+	Codebook string  `json:"codebook,omitempty"` // SHA-256 of the centres, its first 8 bytes
+	Built    int64   `json:"built"`              // rows when the centres were learnt
+	Spread   float64 `json:"spread"`             // mean squared distance of a row from its centre then
+	Now      float64 `json:"spread_now"`
+	Largest  int     `json:"largest"` // rows of a cell
+}
+
+// due says that the centres are to be learnt again.
+func (st *CellState) due() bool {
+	return st.Rows > 0 && (st.Built == 0 || st.Rows > 2*max(st.Built, 1024) || st.Built > 1024 && st.Rows < st.Built/2 || st.Now > float64(1.5*st.Spread)+1e-300)
+}
+
+func cellNoteOf(hash [32]byte, st *CellState) string {
+	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", cellNote, map[bool]string{true: "ready", false: "partial"}[st.Complete], hash[:8], st.Source, st.Gen, st.Contents)
+}
+
+// cellDir is what the directory says of a cell.
+type cellDir struct {
+	rows int
+	most float32 // the greatest |r|
+	sum  float64 // of |r|^2
+}
+
+func cellDirEncode(l []cellDir) []byte {
+	var b []byte
+	for _, c := range l {
+		if b = binary.AppendUvarint(b, uint64(c.rows)); c.rows > 0 {
+			b = binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint32(b, math.Float32bits(c.most)), math.Float64bits(c.sum))
+		}
+	}
+	return b
+}
+
+// cellIndex is one generation of an index, open.
+type cellIndex struct {
+	p      *cellPlan
+	s      *Store
+	st     CellState
+	view   ftView
+	commit [32]byte
+	book   *cellBook
+	dir    []cellDir
+}
+
+// CellReader reads one generation of a cell index and holds it until Close.
+type CellReader struct {
+	rd *RecordsReader
+	g  *cellIndex
+}
+
+// cellHead reads the definition and the state of an index.
+func cellHead(rd *RecordsReader) (*cellPlan, CellState, error) {
+	var st CellState
+	b, ready, ok := cellNoteParse(rd.root.Note)
+	if !ok {
+		return nil, st, errNoAnn
+	}
+	corrupt := func(why string) (*cellPlan, CellState, error) {
+		return nil, st, fmt.Errorf("%w: %s (%s)", errAnnCorrupt, why, volKey(rd.root.ID, rd.root.Gen))
+	}
+	var def CellIndexDef
+	for _, x := range []struct {
+		key string
+		to  any
+	}{{annKeyDef, &def}, {annKeyState, &st}} {
+		raw, ok, err := rd.Get(x.key)
+		if err != nil {
+			return nil, st, err
+		}
+		if !ok || volJSON(raw, x.to) != nil {
+			return corrupt("its definition or state")
+		}
+	}
+	p, err := def.plan()
+	if err != nil {
+		return nil, st, err
+	}
+	if cellNoteOf(p.hash, &st) != rd.root.Note || ready != st.Complete || b.Gen != st.Gen || st.Rows < 0 || st.Cells < 0 || st.Cells > cellMost || ready && (st.Rows > 0) != (st.Cells > 0) ||
+		!(st.Spread >= 0) || !(st.Now >= 0) || ready && st.Cells > 0 && len(st.Codebook) != 16 {
+		return corrupt("its note and state differ, or the state is none")
+	}
+	return p, st, nil
+}
+
+// cellCache keeps the indexes that were opened last, and the decoded parts read last by their digests: generations share the parts that are equal.
+type cellCache struct {
+	mu    sync.Mutex
+	open  []*cellIndex // the one used last first
+	parts map[cellPartKey]*list.Element
+	lru   list.List // of *cellKept
+	bytes int64
+	limit int64
+}
+
+// cellPartKey names a decoded part: a digest of its bytes, and what they were checked against.
+type cellPartKey struct {
+	sum  [32]byte
+	def  [32]byte
+	of   [8]byte
+	cell uint32
+	n    uint32
+}
+
+type cellKept struct {
+	key  cellPartKey
+	v    any
+	size int64
+}
+
+func (c *cellCache) get(k cellPartKey) any {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if e := c.parts[k]; e != nil {
+		c.lru.MoveToFront(e)
+		return e.Value.(*cellKept).v
+	}
+	return nil
+}
+
+func (c *cellCache) put(k cellPartKey, v any, size int64) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.parts == nil {
+		c.parts, c.limit = map[cellPartKey]*list.Element{}, cellCacheBytes
+		if mem, _ := hostMemory(); mem > 0 {
+			c.limit = min(c.limit, mem/8)
+		}
+	}
+	if c.parts[k] != nil || size > c.limit {
+		return
+	}
+	for c.bytes+size > c.limit {
+		e := c.lru.Back()
+		x := c.lru.Remove(e).(*cellKept)
+		delete(c.parts, x.key)
+		c.bytes -= x.size
+	}
+	c.bytes += size
+	c.parts[k] = c.lru.PushFront(&cellKept{k, v, size})
+}
+
+func (c *cellCache) index(commit [32]byte, put *cellIndex) *cellIndex {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for i, g := range c.open {
+		if g.commit == commit {
+			copy(c.open[1:i+1], c.open[:i])
+			c.open[0] = g
+			return g
+		}
+	}
+	if put != nil {
+		c.open = slices.Insert(c.open, 0, put)
+		c.open = slices.Delete(c.open, min(len(c.open), 4), len(c.open))
+	}
+	return put
+}
+
+// CellOpen opens generation gen (0: the head) of a cell index that is complete.
+func (s *Store) CellOpen(id string, gen uint64) (*CellReader, error) {
+	rd, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	g, err := s.cellOpen(rd)
+	if err != nil {
+		rd.Close()
+		return nil, err
+	}
+	return &CellReader{rd, g}, nil
+}
+
+func (s *Store) cellOpen(rd *RecordsReader) (*cellIndex, error) {
+	if g := s.vols.cells.index(rd.root.commit, nil); g != nil {
+		return g, nil
+	}
+	p, st, err := cellHead(rd)
+	if err != nil {
+		return nil, err
+	}
+	if !st.Complete {
+		return nil, fmt.Errorf("%w: %s is partial", errAnnStale, volKey(rd.root.ID, rd.root.Gen))
+	}
+	defer s.beginRead()()
+	g := &cellIndex{p: p, s: s, st: st, view: rd.view, commit: rd.root.commit}
+	corrupt := func(why string) (*cellIndex, error) { return nil, fmt.Errorf("%w: its %s", errAnnCorrupt, why) }
+	get := func(key string) ([]byte, error) {
+		raw, ok, err := rd.Get(key)
+		if err == nil && !ok {
+			err = fmt.Errorf("%w: page %x is not there", errAnnCorrupt, key)
+		}
+		return raw, err
+	}
+	each := p.bookRows()
+	var at []float32
+	for i := 0; i < annPages(st.Cells, each); i++ {
+		b, err := get(annPageKey(cellBookKey, i))
+		if err != nil {
+			return nil, err
+		}
+		if len(b) != 4*p.d*min(each, st.Cells-i*each) {
+			return corrupt("centres")
+		}
+		for ; len(b) > 0; b = b[4:] {
+			x := math.Float32frombits(binary.LittleEndian.Uint32(b))
+			if !(math.Abs(float64(x)) <= 2*cellLongest) {
+				return corrupt("centres")
+			}
+			at = append(at, x)
+		}
+	}
+	if st.Cells > 0 {
+		if g.book = p.book(at); hex.EncodeToString(g.book.id[:]) != st.Codebook {
+			return corrupt("centres are not those that its state names")
+		}
+	}
+	rows, largest, sum := int64(0), 0, 0.0
+	for i := 0; i < annPages(st.Cells, cellDirCells); i++ {
+		b, err := get(annPageKey(cellDirKey, i))
+		if err != nil {
+			return nil, err
+		}
+		r := typedBuf{b: b}
+		for range min(cellDirCells, st.Cells-i*cellDirCells) {
+			c := cellDir{}
+			if n := r.uvarint(); n > uint64(st.Rows) || n > math.MaxInt32 {
+				return corrupt("directory")
+			} else if c.rows = int(n); n > 0 {
+				m := r.floats32(1)
+				u := r.take(8)
+				if r.bad {
+					return corrupt("directory")
+				}
+				if c.most, c.sum = m[0], math.Float64frombits(binary.LittleEndian.Uint64(u)); !(c.sum >= 0 && c.sum <= math.MaxFloat64) {
+					return corrupt("directory")
+				}
+			}
+			rows, largest, sum = rows+int64(c.rows), max(largest, c.rows), sum+c.sum
+			g.dir = append(g.dir, c)
+		}
+		if r.bad || len(r.b) > 0 {
+			return corrupt("directory")
+		}
+	}
+	if rows != st.Rows || largest != st.Largest || rows > 0 && sum/float64(rows) != st.Now {
+		return corrupt("directory is not that of its state")
+	}
+	return s.vols.cells.index(g.commit, g), nil
+}
+
+func (r *CellReader) Close() error       { return r.rd.Close() }
+func (r *CellReader) Root() *RecordsRoot { return r.rd.root }
+func (r *CellReader) Def() CellIndexDef  { return r.g.p.def }
+func (r *CellReader) State() CellState   { return r.g.st }
+
+// Answers says whether the index answers for a source generation, as AnnReader.Answers.
+func (r *CellReader) Answers(src *RecordsRoot) string { return r.g.answers(src) }
+
+func (g *cellIndex) answers(src *RecordsRoot) string {
+	b := g.p.binding(src)
+	switch {
+	case !g.st.Complete || b.Contents != g.st.Contents || b.Records != g.st.Records:
+		return ""
+	case b == g.st.IndexBinding:
+		return "generation"
+	}
+	return "contents"
+}
+
+// CellFor opens the newest generation of a cell index that answers for a source generation.
+func (s *Store) CellFor(id string, src *RecordsRoot) (*CellReader, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, err
+	}
+	want := hex.EncodeToString(src.tree.sum[:])
+	any := false
+	for _, gen := range slices.Backward(gens) {
+		r, err := s.RecordsRootAt(id, gen)
+		if errors.Is(err, errNoSuchRecords) {
+			continue // deleted since
+		}
+		if err != nil {
+			return nil, err
+		}
+		b, ready, ok := cellNoteParse(r.Note)
+		if any = any || ok; !ok || !ready || b.Contents != want {
+			continue
+		}
+		x, err := s.CellOpen(id, gen)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if x.Answers(src) != "" {
+			return x, nil
+		}
+		x.Close()
+	}
+	if !any {
+		return nil, errNoAnn
+	}
+	return nil, fmt.Errorf("%w: %s, index %s", errAnnStale, volKey(src.ID, src.Gen), id)
+}
+
+// cellIO counts what was not in memory.
+type cellIO struct {
+	pages atomic.Int64
+	bytes atomic.Int64
+}
+
+// load reads a part's value, or what make made of it before. of is what it is checked against.
+func (g *cellIndex) load(key string, k cellPartKey, io *cellIO, make func(b []byte) (any, int64, error)) (any, error) {
+	raw, ok, err := g.view.get(key)
+	if err == nil && !ok {
+		err = fmt.Errorf("%w: page %x is not there", errAnnCorrupt, key)
+	}
+	if err != nil {
+		return nil, err
+	}
+	v, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	k.sum, k.def = v.sum(), g.p.hash
+	if x := g.s.vols.cells.get(k); x != nil {
+		return x, nil
+	}
+	b, err := g.s.recValue(&v)
+	if err != nil {
+		return nil, err
+	}
+	io.pages.Add(1)
+	io.bytes.Add(int64(len(b)))
+	x, size, err := make(b)
+	if err != nil {
+		return nil, err
+	}
+	g.s.vols.cells.put(k, x, size)
+	return x, nil
+}
+
+func (g *cellIndex) parts(cell int) int { return annPages(g.dir[cell].rows, g.p.part()) }
+
+func (g *cellIndex) route(cell, part int, io *cellIO) (*cellPage, error) {
+	n := min(g.p.part(), g.dir[cell].rows-part*g.p.part())
+	x, err := g.load(cellKey(cellRouteKey, cell, part), cellPartKey{of: g.book.id, cell: uint32(cell), n: uint32(n)}, io, func(b []byte) (any, int64, error) {
+		c, err := g.p.decode(b, g.book.id, cell, n)
+		return c, int64(len(b)) + int64(20*n) + 300, err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return x.(*cellPage), nil
+}
+
+func (g *cellIndex) fine(cell, part int, of *cellPage, io *cellIO) (*cellFine, error) {
+	x, err := g.load(cellKey(cellFineKey, cell, part), cellPartKey{of: of.sum, cell: uint32(cell), n: uint32(of.n)}, io, func(b []byte) (any, int64, error) {
+		c, err := g.p.decodeFine(b, of, cell)
+		return c, int64(len(b)) + 200, err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return x.(*cellFine), nil
+}
+
+// rows gives the rows of a cell.
+func (g *cellIndex) rows(cell int, io *cellIO) ([]cellRow, error) {
+	var out []cellRow
+	for part := range g.parts(cell) {
+		c, err := g.route(cell, part, io)
+		if err != nil {
+			return nil, err
+		}
+		var f *cellFine
+		if g.p.def.Bits > 1 {
+			if f, err = g.fine(cell, part, c, io); err != nil {
+				return nil, err
+			}
+		}
+		for i := range c.n {
+			if out = append(out, g.p.row(c, f, i)); len(out) > 1 && out[len(out)-2].tuple >= out[len(out)-1].tuple {
+				return nil, fmt.Errorf("%w: cell %d: its parts are not in order", errAnnCorrupt, cell)
+			}
+		}
+	}
+	return out, nil
+}
+
+// ---- making and refreshing --------------------------------------------------------------
+
+// CellResult says what making or refreshing an index did.
+type CellResult struct {
+	ID        string       `json:"id"`
+	Root      *RecordsRoot `json:"root"`
+	State     CellState    `json:"state"`
+	How       string       `json:"how"`     // current, built, refreshed, rebuilt
+	Compared  string       `json:"by"`      // what told the changes: difference, rows
+	Changes   int64        `json:"changes"` // vectors that came, went or differ; of all rows: how many were coded
+	Written   int          `json:"cells_written"`
+	Steps     int          `json:"steps"`
+	NodeBytes int64        `json:"node_bytes"`
+	Chunks    int64        `json:"chunks_new"`
+	Bytes     int64        `json:"chunk_bytes"`
+}
+
+// cellWriter gathers the next generation and commits it, in steps when it is large. one: it is one batch that somebody else commits.
+type cellWriter struct {
+	s     *Store
+	p     *cellPlan
+	id    string
+	st    CellState
+	over  *RecordsRoot
+	at    uint64
+	ops   []RecordOp
+	size  int64
+	one   bool
+	batch *RecordBatch
+	res   *CellResult
+}
+
+func (w *cellWriter) put(key string, val []byte) error {
+	w.ops = append(w.ops, RecordOp{Op: "put", Key: key, Value: val})
+	if w.size += int64(len(key) + len(val)); w.size < annStepBytes && len(w.ops) < annStepOps {
+		return nil
+	}
+	return w.flush(false)
+}
+
+func (w *cellWriter) flush(last bool) error {
+	st := w.st
+	st.Complete = last
+	b, err := json.Marshal(&st)
+	if err != nil {
+		return err
+	}
+	w.ops = append(w.ops, RecordOp{Op: "put", Key: annKeyState, Value: b})
+	rb := &RecordBatch{Ops: w.ops, Note: cellNoteOf(w.p.hash, &st), Expect: w.at, index: true, over: w.over}
+	w.ops, w.size, w.over = nil, 0, nil
+	if w.one {
+		if !last {
+			return fmt.Errorf("%w: the change is more than one generation of the index takes: refresh it", errAnn)
+		}
+		w.batch = rb
+		return nil
+	}
+	r, err := w.s.RecordsCommit(w.id, rb)
+	if err != nil {
+		return err
+	}
+	w.at = r.Root.Gen
+	w.res.Steps++
+	w.res.Root, w.res.State = r.Root, st
+	w.res.NodeBytes, w.res.Chunks, w.res.Bytes = w.res.NodeBytes+r.NodeBytes, w.res.Chunks+r.ChunksNew, w.res.Bytes+r.ChunkBytes
+	fireTestHook(hookIndexStep)
+	return nil
+}
+
+// cell writes a cell that had parts parts, and gives its line of the directory.
+func (w *cellWriter) cell(book [8]byte, cell int, rows []cellRow, parts int) (c cellDir, err error) {
+	c.rows = len(rows)
+	w.res.Written++
+	for i := range rows {
+		r := float64(rows[i].r)
+		c.most, c.sum = max(c.most, rows[i].r), c.sum+float64(r*r)
+	}
+	n := w.p.part()
+	at := 0
+	for ; len(rows) > 0; at++ {
+		route, fine := w.p.encode(book, cell, rows[:min(n, len(rows))])
+		rows = rows[min(n, len(rows)):]
+		if err := w.put(cellKey(cellRouteKey, cell, at), route); err != nil {
+			return c, err
+		}
+		if fine != nil {
+			if err := w.put(cellKey(cellFineKey, cell, at), fine); err != nil {
+				return c, err
+			}
+		}
+	}
+	for ; at < parts; at++ {
+		w.ops = append(w.ops, RecordOp{Op: "delete", Key: cellKey(cellRouteKey, cell, at)})
+		if w.p.def.Bits > 1 {
+			w.ops = append(w.ops, RecordOp{Op: "delete", Key: cellKey(cellFineKey, cell, at)})
+		}
+	}
+	return c, nil
+}
+
+// directory writes the pages in which now differs from was, and sums up the state.
+func (w *cellWriter) directory(was, now []cellDir) error {
+	w.st.Rows, w.st.Largest, w.st.Now = 0, 0, 0
+	for _, c := range now {
+		w.st.Rows, w.st.Largest, w.st.Now = w.st.Rows+int64(c.rows), max(w.st.Largest, c.rows), w.st.Now+c.sum
+	}
+	if w.st.Rows > 0 {
+		w.st.Now /= float64(w.st.Rows)
+	}
+	for i := 0; i < len(now); i += cellDirCells {
+		l := now[i:min(len(now), i+cellDirCells)]
+		if i < len(was) && slices.Equal(l, was[i:i+len(l)]) {
+			continue
+		}
+		if err := w.put(annPageKey(cellDirKey, i/cellDirCells), cellDirEncode(l)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// CellCreate makes a cell index of a generation of the definition's source, as a new collection. The field may go by its name.
+func (s *Store) CellCreate(ctx context.Context, def CellIndexDef, o AnnRefreshOptions) (*CellResult, error) {
+	t, err := s.TypedOpen(cmp.Or(o.Source, def.Source), o.Gen)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	if idxDerived(t.rd.root.Note) {
+		return nil, fmt.Errorf("%w: the source is an index", errAnn)
+	}
+	if def.Field.ID == 0 {
+		f, err := t.vectorField(def.Field.Path)
+		if err != nil {
+			return nil, err
+		}
+		def.Field = IndexField{Path: f.Name, ID: f.ID, Type: f.Type.String()}
+	}
+	p, err := def.plan()
+	if err == nil {
+		_, err = p.field(t)
+	}
+	if err != nil {
+		return nil, err
+	}
+	id := newUUIDv7()
+	if err := s.ownDerived("records", def.Source, "records", id); err != nil { // an owner's index is the owner's
+		return nil, err
+	}
+	if _, err := s.recordsCreateAs(id, ""); err != nil {
+		return nil, err
+	}
+	res := &CellResult{ID: id, How: "built", Compared: "rows"}
+	w := &cellWriter{s: s, p: p, id: id, at: 1, res: res, st: CellState{IndexBinding: p.binding(t.rd.root)}}
+	b, _ := json.Marshal(&p.def) // from now on a refresh can finish what is interrupted
+	if err = w.put(annKeyDef, b); err == nil {
+		err = w.flush(false)
+	}
+	if err == nil {
+		err = w.build(ctx, t, nil)
+	}
+	if err == nil {
+		err = s.idxTidyBy(id, 1, cellNoteParse)
+	}
+	if err != nil {
+		return nil, errors.Join(err, s.RecordsDelete(id))
+	}
+	return res, nil
+}
+
+// each codes the vectors of a generation, block by block: fn is called for the rows of each, in key order, those left out that have no direction and need one.
+func (p *cellPlan) each(ctx context.Context, t *TypedReader, want func(tuple string) bool, fn func(tuples []string, x [][]float32, size []float64) error) error {
+	f, err := p.field(t)
+	if err != nil {
+		return err
+	}
+	return t.Vectors(ctx, f.Name, "", func(r *VectorRows) error {
+		n := r.Len()
+		tuples, x, size := make([]string, n), make([][]float32, n), make([]float64, n)
+		err := annPar(n, func(i int) error {
+			if want != nil && !want(r.Tuple(i)) {
+				return nil
+			}
+			var err error
+			tuples[i] = r.Tuple(i)
+			x[i], size[i], _, err = p.turn(r.Floats(i), tuples[i])
+			return err
+		})
+		if err != nil {
+			return err
+		}
+		at := 0
+		for i := range x {
+			if x[i] != nil {
+				tuples[at], x[at], size[at] = tuples[i], x[i], size[i]
+				at++
+			}
+		}
+		return fn(tuples[:at], x[:at], size[:at])
+	})
+}
+
+// learn makes the centres for the rows of a generation: from a sample that a hash of the tuples picks.
+func (p *cellPlan) learn(ctx context.Context, t *TypedReader) (*cellBook, error) {
+	n := p.def.Cells
+	if n == 0 {
+		n = cellCount(t.rd.root.Rows)
+	}
+	most := int(max(int64(n), min(int64(n)*int64(p.def.Train), cellTrainBytes/int64(4*p.d))))
+	type pick struct {
+		h     uint64
+		tuple string
+	}
+	far := func(a, b pick) int { return cmp.Or(cmp.Compare(a.h, b.h), strings.Compare(a.tuple, b.tuple)) }
+	hash := func(tuple string) uint64 { // FNV-1a
+		h := uint64(14695981039346656037)
+		for i := range len(tuple) {
+			h = (h ^ uint64(tuple[i])) * 1099511628211
+		}
+		return annMix(annMix(p.def.Seed) ^ h)
+	}
+	var l []pick
+	f, err := p.field(t)
+	if err != nil {
+		return nil, err
+	}
+	trim := func() {
+		slices.SortFunc(l, far)
+		l = l[:min(len(l), most)]
+	}
+	err = t.Vectors(ctx, f.Name, "", func(r *VectorRows) error {
+		for i := range r.Len() {
+			if p.def.Metric == "cosine" && r.Norm(i) == 0 {
+				continue
+			}
+			if l = append(l, pick{hash(r.Tuple(i)), r.Tuple(i)}); len(l) >= 2*most+1024 {
+				trim()
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	trim()
+	if len(l) == 0 {
+		return nil, nil
+	}
+	edge := l[len(l)-1]
+	at := make(map[string]int, len(l))
+	for i, x := range l {
+		at[x.tuple] = i
+	}
+	x, size := make([][]float32, len(l)), make([]float64, len(l))
+	err = p.each(ctx, t, func(tuple string) bool { return far(pick{hash(tuple), tuple}, edge) <= 0 }, func(tuples []string, y [][]float32, n []float64) error {
+		for i, k := range tuples {
+			x[at[k]], size[at[k]] = y[i], n[i]
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return p.cellLearn(x, size, n), nil
+}
+
+// coded gives all rows of a generation by their cells.
+func (p *cellPlan) coded(ctx context.Context, t *TypedReader, k *cellBook) (cells [][]cellRow, n int64, err error) {
+	cells = make([][]cellRow, k.n)
+	each := int64(8*p.w*p.def.Bits + 100)
+	err = p.each(ctx, t, nil, func(tuples []string, x [][]float32, size []float64) error {
+		rows, cell := make([]cellRow, len(x)), make([]int, len(x))
+		annPar(len(x), func(i int) error {
+			rows[i].tuple = tuples[i]
+			cell[i], _ = k.nearest(x[i], size[i])
+			p.code(&rows[i], x[i], k.centre(cell[i]), size[i])
+			return nil
+		})
+		for i, c := range cell {
+			cells[c] = append(cells[c], rows[i])
+		}
+		if n += int64(len(x)); n*each > annBuildBytes || n > math.MaxInt32 {
+			return fmt.Errorf("%w: more than %d rows of %d dimensions: building would take over %d bytes of memory", errAnn, n-1, p.typ.Dim, annBuildBytes)
+		}
+		return nil
+	})
+	return cells, n, err
+}
+
+// build makes the index from the rows alone.
+func (w *cellWriter) build(ctx context.Context, t *TypedReader, report []byte) error {
+	p := w.p
+	w.st = CellState{IndexBinding: p.binding(t.rd.root)}
+	w.over = &RecordsRoot{}
+	def, _ := json.Marshal(&p.def)
+	if err := w.put(annKeyDef, def); err != nil {
+		return err
+	}
+	if report != nil {
+		if err := w.put(annKeyReport, report); err != nil {
+			return err
+		}
+	}
+	k, err := p.learn(ctx, t)
+	if err != nil {
+		return err
+	}
+	if k == nil {
+		return w.flush(true)
+	}
+	cells, n, err := p.coded(ctx, t, k)
+	if err != nil {
+		return err
+	}
+	w.res.Changes, w.res.Written = n, 0
+	w.st.Cells, w.st.Built, w.st.Codebook = k.n, n, hex.EncodeToString(k.id[:])
+	each := p.bookRows()
+	for i := 0; i < k.n; i += each {
+		var b []byte
+		for _, x := range k.at[i*p.d : min(k.n, i+each)*p.d] {
+			b = binary.LittleEndian.AppendUint32(b, math.Float32bits(x))
+		}
+		if err := w.put(annPageKey(cellBookKey, i/each), b); err != nil {
+			return err
+		}
+	}
+	dir := make([]cellDir, k.n)
+	for c, rows := range cells {
+		if dir[c], err = w.cell(k.id, c, rows, 0); err != nil {
+			return err
+		}
+		cells[c] = nil
+	}
+	if err := w.directory(nil, dir); err != nil {
+		return err
+	}
+	w.st.Spread = w.st.Now
+	return w.flush(true)
+}
+
+// CellRefresh brings a cell index to a generation of its source, or of a stage or fork of it.
+func (s *Store) CellRefresh(ctx context.Context, id string, o AnnRefreshOptions) (*CellResult, error) {
+	head, err := s.RecordsOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer head.Close()
+	p, _, err := cellHead(head)
+	if err != nil {
+		return nil, err
+	}
+	t, err := s.TypedOpen(cmp.Or(o.Source, p.def.Source), o.Gen)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	w := &cellWriter{s: s, p: p, id: id, at: head.root.Gen, res: &CellResult{ID: id, Root: head.root, How: "current"}}
+	if err := w.step(ctx, head, t, o.Rebuild); err != nil {
+		return nil, err
+	}
+	head.Close() // it may be one to delete
+	return w.res, s.idxTidyBy(id, 1, cellNoteParse)
+}
+
+// cellFollow is annFollow for a cell index: a batch for a transaction over both roots.
+func (s *Store) cellFollow(head, to *RecordsReader, source string) (*RecordBatch, error) {
+	p, st, err := cellHead(head)
+	if err != nil {
+		return nil, err
+	}
+	if p.def.Source != source {
+		return nil, fmt.Errorf("%w: %s is an index of %s", errAnn, head.root.ID, p.def.Source)
+	}
+	t, err := typedReaderOf(to)
+	if err != nil {
+		return nil, err
+	}
+	w := &cellWriter{s: s, p: p, id: head.root.ID, at: head.root.Gen, one: true, res: &CellResult{}}
+	if err := w.step(context.Background(), head, t, false); err != nil {
+		return nil, err
+	}
+	if w.batch == nil { // the index is there already: a batch that says so
+		w.st = st
+		err = w.flush(true)
+	}
+	return w.batch, err
+}
+
+var errCellsOther = errors.New("vector index: other centres are due")
+
+func (w *cellWriter) step(ctx context.Context, head *RecordsReader, t *TypedReader, rebuild bool) error {
+	_, st, err := cellHead(head)
+	if err != nil {
+		return err
+	}
+	report, _, err := head.Get(annKeyReport)
+	if err != nil {
+		return err
+	}
+	w.res.State = st
+	b := w.p.binding(t.rd.root)
+	if !rebuild && st.Complete {
+		if b == st.IndexBinding && (w.one || !st.due()) {
+			return nil
+		}
+		w.res.How = "refreshed"
+		if err = w.change(ctx, head, t); err != errCellsOther {
+			return err
+		}
+		w.ops, w.size, w.over = nil, 0, nil
+	}
+	if w.one && b.Records > int64(annFlat*annPatience) { // not while the store's writers wait
+		return fmt.Errorf("%w: the index has to be built again: refresh it", errAnnStale)
+	}
+	w.res.How, w.res.Compared = "rebuilt", "rows"
+	return w.build(ctx, t, report)
+}
+
+// cellChanged gives the vectors of a field that two generations have and do not share, in the order of their tuples; was or is is nil where one has none.
+func (p *cellPlan) changed(from, to *TypedReader, limit int, fn func(tuple string, was, is []float64) error) error {
+	s := to.rd.s
+	prefix := vecKey(p.def.Field.ID, "")
+	type row struct{ was, is []byte }
+	rows := map[string]*row{} // those of the blocks that one of them has alone
+	d := s.idxDiffFrom(from.rd.root.tree, to.rd.root.tree, prefix)
+	for {
+		key, a, b, ok := d.next()
+		if !ok || !strings.HasPrefix(key, prefix) {
+			if d.err != nil {
+				return d.err
+			}
+			break
+		}
+		for side, raw := range [][]byte{a, b} {
+			if raw == nil {
+				continue
+			}
+			x, err := s.vecBlockOf(key[len(prefix):], p.typ, raw)
+			if err != nil {
+				return err
+			}
+			for i, k := range x.keys {
+				r := rows[k]
+				if r == nil {
+					r = &row{}
+					rows[k] = r
+				}
+				if v := x.bytes(i); side == 0 {
+					r.was = v
+				} else {
+					r.is = v
+				}
+				if r.was != nil && bytes.Equal(r.was, r.is) {
+					delete(rows, k)
+				}
+			}
+			if len(rows) > limit { // rows that only moved to another block go again, so this is not exact: what follows is, and dearer
+				return errCellsOther
+			}
+		}
+	}
+	floats := func(b []byte) []float64 {
+		if b == nil {
+			return nil
+		}
+		out := make([]float64, p.typ.Dim)
+		for i := range out {
+			out[i] = p.typ.vecElem(b, i)
+		}
+		return out
+	}
+	for _, k := range slices.Sorted(maps.Keys(rows)) {
+		if err := fn(k, floats(rows[k].was), floats(rows[k].is)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// change makes the next generation with the centres there are.
+func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedReader) error {
+	g, err := w.s.cellOpen(head)
+	if err != nil {
+		return err
+	}
+	p := w.p
+	w.st = g.st
+	w.st.IndexBinding = p.binding(t.rd.root)
+	if g.st.Cells == 0 {
+		if t.rd.root.Rows > 0 {
+			return errCellsOther
+		}
+		return w.flush(true)
+	}
+	defer w.s.beginRead()()
+	if _, err := p.field(t); err != nil {
+		return err
+	}
+	finish := func(dir []cellDir) error {
+		if err := w.directory(g.dir, dir); err != nil {
+			return err
+		}
+		if !w.one && w.st.due() || w.st.Rows == 0 {
+			return errCellsOther
+		}
+		return w.flush(true)
+	}
+	if g.st.Contents == w.st.Contents { // the rows are the same, perhaps under another name
+		w.res.Compared = "difference"
+		return finish(g.dir)
+	}
+	from, err := w.s.TypedOpen(g.st.Source, g.st.Gen)
+	if err == nil && p.binding(from.rd.root) != g.st.IndexBinding {
+		from.Close()
+		err = errNoSuchRecords
+	}
+	if errors.Is(err, errNoSuchRecords) {
+		if w.one && w.st.Records > int64(annFlat*annPatience) {
+			return errCellsOther // refused there
+		}
+		w.res.Compared = "rows"
+		cells, n, err := p.coded(ctx, t, g.book)
+		if err != nil {
+			return err
+		}
+		w.res.Changes = n
+		dir := make([]cellDir, len(g.dir))
+		for c, rows := range cells { // what is as it was is found to be so when it is put
+			if dir[c], err = w.cell(g.book.id, c, rows, g.parts(c)); err != nil {
+				return err
+			}
+		}
+		return finish(dir)
+	}
+	if err != nil {
+		return err
+	}
+	defer from.Close()
+	w.res.Compared = "difference"
+	type edit struct {
+		tuple string
+		row   *cellRow // nil: it goes
+	}
+	edits := map[int][]edit{}
+	err = p.changed(from, t, max(4*annFlat, int(g.st.Rows)), func(tuple string, was, is []float64) error {
+		w.res.Changes++
+		old := -1
+		if was != nil {
+			x, size, ok, err := p.turn(was, tuple)
+			if err != nil {
+				return err
+			}
+			if ok {
+				old, _ = g.book.nearest(x, size)
+			}
+		}
+		if is != nil {
+			x, size, ok, err := p.turn(is, tuple)
+			if err != nil {
+				return err
+			}
+			if ok {
+				c, _ := g.book.nearest(x, size)
+				r := &cellRow{tuple: tuple}
+				p.code(r, x, g.book.centre(c), size)
+				edits[c] = append(edits[c], edit{tuple, r})
+				if c == old {
+					old = -1
+				}
+			}
+		}
+		if old >= 0 {
+			edits[old] = append(edits[old], edit{tuple, nil})
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	dir := slices.Clone(g.dir)
+	var io cellIO
+	for _, c := range slices.Sorted(maps.Keys(edits)) {
+		was, err := g.rows(c, &io)
+		if err != nil {
+			return err
+		}
+		l := edits[c]
+		out := make([]cellRow, 0, len(was)+len(l))
+		for _, r := range was {
+			for len(l) > 0 && l[0].tuple < r.tuple {
+				if l[0].row == nil {
+					return fmt.Errorf("%w: cell %d has no row %x", errAnnCorrupt, c, l[0].tuple)
+				}
+				out, l = append(out, *l[0].row), l[1:]
+			}
+			if len(l) > 0 && l[0].tuple == r.tuple {
+				if l[0].row != nil {
+					out = append(out, *l[0].row)
+				}
+				l = l[1:]
+				continue
+			}
+			out = append(out, r)
+		}
+		for _, e := range l {
+			if e.row == nil {
+				return fmt.Errorf("%w: cell %d has no row %x", errAnnCorrupt, c, e.tuple)
+			}
+			out = append(out, *e.row)
+		}
+		if dir[c], err = w.cell(g.book.id, c, out, g.parts(c)); err != nil {
+			return err
+		}
+	}
+	return finish(dir)
+}
+
+// ---- search -----------------------------------------------------------------------------
+
+// CellQuery asks for the K rows nearest to a vector.
+type CellQuery struct {
+	Value    []byte // of the field's type
+	K        int
+	Cells    int                     // how many are looked into; with Match, of those that have a row it takes (0: 16)
+	Complete bool                    // as many as it takes to miss nothing
+	Match    func(tuple string) bool // the rows that may be given (nil: all)
+}
+
+// CellAnswer is an answer. Complete: no nearer row is missing; otherwise it is approximate, and only its distances are exact.
+type CellAnswer struct {
+	Hits     []VectorCandidate
+	Complete bool
+	Cells    int   // looked into
+	Routed   int64 // rows estimated by one bit a dimension
+	Refined  int64 // and by all
+	Read     int64 // and measured
+	Pages    int64 // of the index that were not in memory
+	Bytes    int64
+}
+
+// cost is the work of an answer in distances of whole vectors, about: the signs of 16 rows are looked at as fast (raw/lab.txt).
+func (a *CellAnswer) cost() int64 { return a.Routed/16 + a.Refined/2 + a.Read }
+
+// cellNear is a cell and what orders it.
+type cellNear struct {
+	by   float64
+	cell int32
+}
+
+func (a cellNear) less(b cellNear) bool { return a.by < b.by || a.by == b.by && a.cell < b.cell }
+
+// cellSink restores a heap, the nearest first, from i on.
+func cellSink(h []cellNear, i int) {
+	for {
+		l := 2*i + 1
+		if l >= len(h) {
+			return
+		}
+		if l+1 < len(h) && h[l+1].less(h[l]) {
+			l++
+		}
+		if !h[l].less(h[i]) {
+			return
+		}
+		h[i], h[l] = h[l], h[i]
+		i = l
+	}
+}
+
+// cellBest keeps the k least numbers; most is the kth, infinite while there are fewer.
+type cellBest struct {
+	k int
+	h []float64 // a heap, the greatest first
+}
+
+func (b *cellBest) most() float64 {
+	if len(b.h) < b.k {
+		return math.Inf(1)
+	}
+	return b.h[0]
+}
+
+func (b *cellBest) add(x float64) {
+	h := b.h
+	if len(h) < b.k {
+		h = append(h, x)
+		for i := len(h) - 1; i > 0 && h[(i-1)/2] < h[i]; i = (i - 1) / 2 {
+			h[i], h[(i-1)/2] = h[(i-1)/2], h[i]
+		}
+		b.h = h
+		return
+	}
+	if x >= h[0] {
+		return
+	}
+	h[0] = x
+	for i := 0; ; {
+		l := 2*i + 1
+		if l >= len(h) {
+			return
+		}
+		if l+1 < len(h) && h[l+1] > h[l] {
+			l++
+		}
+		if h[l] <= h[i] {
+			return
+		}
+		h[i], h[l] = h[l], h[i]
+		i = l
+	}
+}
+
+// question turns a value of the field into the space of the codes.
+func (g *cellIndex) question(value []byte) (*cellAsk, error) {
+	if _, err := NewVectorProbe(g.p.typ, VectorMetric(g.p.def.Metric), value); err != nil { // the same questions are refused as by section 16zz10
+		return nil, err
+	}
+	v := make([]float64, g.p.typ.Dim)
+	for i := range v {
+		v[i] = g.p.typ.vecElem(value, i)
+	}
+	q, size, _, err := g.p.turn(v, "")
+	if err != nil {
+		return nil, err
+	}
+	return g.p.ask(q, size), nil
+}
+
+// order gives the cells that have rows as a heap, those first that are likely to have the nearest.
+func (g *cellIndex) order(a *cellAsk) []cellNear {
+	h := make([]cellNear, 0, len(g.dir))
+	for c := range g.dir {
+		if g.dir[c].rows == 0 {
+			continue
+		}
+		d := cellAbout(a.q, g.book.centre(c))
+		x := cellNear{d, int32(c)}
+		if g.p.def.Metric == "ip" { // the products of the centre, and what its rows may have more: of many directions, few deviations
+			x.by = float64(d-float64(g.book.size[c]*g.book.size[c]))/2 - float64(a.size*float64(float64(g.dir[c].most)*a.loose))
+		}
+		h = append(h, x)
+	}
+	for i := len(h)/2 - 1; i >= 0; i-- {
+		cellSink(h, i)
+	}
+	return h
+}
+
+// cellMaybe is a row that the signs leave.
+type cellMaybe struct {
+	i     int32
+	least float64
+}
+
+// cellPiece is a part of a cell while a search reads it.
+type cellPiece struct {
+	near  cellNear
+	part  int
+	route *cellPage
+	fine  *cellFine
+}
+
+// read gets parts that are not in memory, several at a time.
+func (g *cellIndex) read(l []*cellPiece, fine bool, io *cellIO) error {
+	one := func(x *cellPiece) (err error) {
+		if fine {
+			x.fine, err = g.fine(int(x.near.cell), x.part, x.route, io)
+		} else {
+			x.route, err = g.route(int(x.near.cell), x.part, io)
+		}
+		return err
+	}
+	before := io.pages.Load()
+	for i, x := range l {
+		if io.pages.Load() > before { // the first was not: others will not be either
+			return annPar(len(l)-i, func(j int) error { return one(l[i+j]) })
+		}
+		if err := one(x); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Search answers a question for the source generation that t reads, if the index answers for it.
+func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*CellAnswer, error) {
+	g := r.g
+	if g.answers(t.rd.root) == "" {
+		return nil, fmt.Errorf("%w: %s, index %s", errAnnStale, volKey(t.rd.root.ID, t.rd.root.Gen), volKey(r.rd.root.ID, r.rd.root.Gen))
+	}
+	if q.K < 1 || q.K > recScanMax || q.Cells < 0 {
+		return nil, fmt.Errorf("%w: k is 1 to %d", errAnn, recScanMax)
+	}
+	f, err := g.p.field(t)
+	if err != nil {
+		return nil, err
+	}
+	a, err := g.question(q.Value)
+	if err != nil {
+		return nil, err
+	}
+	defer g.s.beginRead()()
+	out := &CellAnswer{Complete: q.Complete || g.st.Rows == 0}
+	if g.st.Rows == 0 {
+		return out, nil
+	}
+	probe := cmp.Or(q.Cells, 16)
+	h := g.order(a)
+	type cand struct {
+		d, least float64
+		page     *cellPage
+		i        int32
+	}
+	var found []cand
+	best := cellBest{k: q.K}
+	var io cellIO
+	all := g.p.def.Bits == 1
+	for looked := 0; len(h) > 0 && (q.Complete || looked < probe); {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		var l []*cellPiece
+		for n := 8; n > 0 && len(h) > 0 && (q.Complete || q.Match != nil || looked < probe); {
+			x := h[0]
+			h[0] = h[len(h)-1]
+			h = h[:len(h)-1]
+			cellSink(h, 0)
+			c := int(x.cell)
+			if most := best.most(); !math.IsInf(most, 1) && cellLeast(g.p.def.Metric, math.Sqrt(cellSquare(a.q, g.book.centre(c))), g.book.size[c], a.size, float64(g.dir[c].most)) > most {
+				continue // surely too far
+			}
+			for part := range g.parts(c) {
+				l = append(l, &cellPiece{near: x, part: part})
+			}
+			n--
+			if q.Match == nil {
+				looked++
+			}
+			out.Cells++
+		}
+		if err := g.read(l, false, &io); err != nil {
+			return nil, err
+		}
+		// First the signs of all rows of the round, then the codes of what is left: so the pages of a round are read together, twice.
+		var later []*cellPiece
+		var at [][]cellMaybe
+		last, has := int32(-1), false
+		for _, x := range l {
+			if x.near.cell != last {
+				last, has = x.near.cell, false
+				a.at(g.book.centre(int(last)), g.book.size[last])
+			}
+			c := x.route
+			out.Routed += int64(c.n)
+			var some []cellMaybe
+			most := best.most()
+			a.scan(c, q.Complete)
+			for i, d := range a.d {
+				by := a.by[i]
+				if q.Match != nil && (!has || d-by <= most) {
+					if !q.Match(c.tuple(i)) {
+						continue
+					}
+					if !has {
+						has = true
+						looked++
+					}
+				}
+				if d-by > most {
+					continue
+				}
+				if all {
+					found = append(found, cand{d, d - by, c, int32(i)})
+					best.add(d + by)
+					most = best.most()
+				} else {
+					some = append(some, cellMaybe{int32(i), d - by})
+				}
+			}
+			if len(some) > 0 {
+				later, at = append(later, x), append(at, some)
+			}
+		}
+		if err := g.read(later, true, &io); err != nil {
+			return nil, err
+		}
+		last = -1
+		for j, x := range later {
+			if x.near.cell != last {
+				last = x.near.cell
+				a.at(g.book.centre(int(last)), g.book.size[last])
+			}
+			for _, y := range at[j] {
+				if y.least > best.most() { // since then others were found
+					continue
+				}
+				out.Refined++
+				if d, by := a.refine(x.route, x.fine, int(y.i), q.Complete); d-by <= best.most() {
+					found = append(found, cand{d, d - by, x.route, y.i})
+					best.add(d + by)
+				}
+			}
+		}
+		if most := best.most(); len(found) > 1024 {
+			found = slices.DeleteFunc(found, func(c cand) bool { return c.least > most })
+		}
+	}
+	out.Pages, out.Bytes = io.pages.Load(), io.bytes.Load()
+	most := best.most()
+	found = slices.DeleteFunc(found, func(c cand) bool { return c.least > most })
+	slices.SortFunc(found, func(x, y cand) int {
+		return cmp.Or(cmp.Compare(x.d, y.d), strings.Compare(x.page.tuple(int(x.i)), y.page.tuple(int(y.i))))
+	})
+	for n := max(q.K, 16); len(found) > 0; n *= 2 {
+		n = min(n, len(found), vecKMax)
+		var tuples []string
+		for _, c := range found[:n] {
+			tuples = append(tuples, c.page.tuple(int(c.i)))
+		}
+		found = found[n:]
+		slices.Sort(tuples)
+		l, err := t.Exact(ctx, f.Name, VectorMetric(g.p.def.Metric), q.Value, tuples)
+		if err != nil {
+			return nil, err
+		}
+		if len(l) != n {
+			return nil, fmt.Errorf("%w: the source has no vector for %d of its rows", errAnnCorrupt, n-len(l))
+		}
+		out.Read += int64(n)
+		out.Hits = append(out.Hits, l...)
+		slices.SortFunc(out.Hits, VectorCandidate.cmp)
+		if out.Hits = out.Hits[:min(len(out.Hits), q.K)]; len(out.Hits) == q.K {
+			far := out.Hits[q.K-1].Distance
+			found = slices.DeleteFunc(found, func(c cand) bool { return c.least > far })
+		}
+	}
+	return out, nil
+}
+
+// Cells is how many cells there are, and Cell what is known of one before it is read: its rows, and the keys of its pages in the index.
+func (r *CellReader) Cells() int { return len(r.g.dir) }
+func (r *CellReader) Cell(c int) (rows int, keys []string) {
+	for part := range r.g.parts(c) {
+		keys = append(keys, cellKey(cellRouteKey, c, part))
+		if r.g.p.def.Bits > 1 {
+			keys = append(keys, cellKey(cellFineKey, c, part))
+		}
+	}
+	return r.g.dir[c].rows, keys
+}
+
+// Bounds gives for the rows of a cell between what their distances from a question are. sure: whatever row and question are, so that a row whose least is above the kth most is not
+// among the k nearest. Otherwise most rows are in between, and some are not.
+func (r *CellReader) Bounds(value []byte, sure bool) (func(cell int, fn func(tuple string, least, most float64)) error, error) {
+	g := r.g
+	a, err := g.question(value)
+	if err != nil {
+		return nil, err
+	}
+	return func(cell int, fn func(tuple string, least, most float64)) error {
+		defer g.s.beginRead()()
+		if cell < 0 || cell >= len(g.dir) {
+			return fmt.Errorf("%w: no cell %d", errAnn, cell)
+		}
+		a.at(g.book.centre(cell), g.book.size[cell])
+		var io cellIO
+		for part := range g.parts(cell) {
+			c, err := g.route(cell, part, &io)
+			if err != nil {
+				return err
+			}
+			var f *cellFine
+			if g.p.def.Bits > 1 {
+				if f, err = g.fine(cell, part, c, &io); err != nil {
+					return err
+				}
+			}
+			a.scan(c, sure)
+			for i, d := range a.d {
+				by := a.by[i]
+				if f != nil {
+					d, by = a.refine(c, f, i, sure)
+				}
+				fn(c.tuple(i), d-by, d+by)
+			}
+		}
+		return nil
+	}, nil
+}
+
+// ---- checking ----------------------------------------------------------------------------
+
+// CellCheck is what a check of an index found.
+type CellCheck struct {
+	Generation uint64    `json:"generation"`
+	Source     uint64    `json:"source_generation"`
+	State      CellState `json:"state"`
+	Pages      int64     `json:"pages"`
+	Compared   int64     `json:"rows_compared"` // with the source
+	Problems   []string  `json:"problems,omitempty"`
+}
+
+// CellVerify checks a generation of an index (0: the head) whole: every page; that the directory says what is there, and there is nothing else; and, if the source generation is still there, that
+// the pages are to the byte those that its vectors give with these centres.
+func (s *Store) CellVerify(ctx context.Context, id string, gen uint64) (*CellCheck, error) {
+	r, err := s.CellOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	defer s.beginRead()()
+	g, p := r.g, r.g.p
+	c := &CellCheck{Generation: r.rd.root.Gen, Source: g.st.Gen, State: g.st}
+	bad := func(f string, a ...any) {
+		if len(c.Problems) < 100 {
+			c.Problems = append(c.Problems, fmt.Sprintf(f, a...))
+		}
+	}
+	var cells [][]cellRow
+	t, err := s.TypedOpen(g.st.Source, g.st.Gen)
+	if err == nil {
+		defer t.Close()
+		if g.answers(t.rd.root) == "generation" && g.book != nil {
+			if cells, c.Compared, err = p.coded(ctx, t, g.book); err != nil {
+				return nil, err
+			}
+		}
+	} else if !errors.Is(err, errNoSuchRecords) {
+		return nil, err
+	}
+	want := map[string]bool{}
+	for cell, d := range g.dir {
+		_, keys := r.Cell(cell)
+		now := cellDir{rows: d.rows}
+		var of *cellPage
+		prev := ""
+		for i, key := range keys {
+			want[key] = true
+			c.Pages++
+			raw, ok, err := r.rd.Get(key) // from the store, not from memory
+			if err != nil || !ok {
+				bad("page %x: %v", key, cmp.Or(err, errNoSuchRecord))
+				of = nil
+				continue
+			}
+			part := i
+			if p.def.Bits > 1 {
+				part /= 2
+			}
+			n := min(p.part(), d.rows-part*p.part())
+			if key[0] == cellRouteKey[0] {
+				if of, err = p.decode(raw, g.book.id, cell, n); err != nil {
+					bad("%v", err)
+					continue
+				}
+				for j := range of.n {
+					x := float64(of.r[j])
+					now.most, now.sum = max(now.most, of.r[j]), now.sum+float64(x*x)
+				}
+				if of.tuple(0) <= prev {
+					bad("cell %d: its parts are not in order", cell)
+				}
+				prev = of.tuple(of.n - 1)
+			} else if of != nil {
+				if _, err := p.decodeFine(raw, of, cell); err != nil {
+					bad("%v", err)
+					continue
+				}
+			}
+			if cells != nil {
+				at := min(part*p.part(), len(cells[cell]))
+				route, fine := p.encode(g.book.id, cell, cells[cell][at:min(at+n, len(cells[cell]))])
+				if key[0] == cellFineKey[0] {
+					route = fine
+				}
+				if !bytes.Equal(raw, route) {
+					bad("cell %d, part %d: not what the rows of the source give", cell, part)
+				}
+			}
+		}
+		if now != d {
+			bad("cell %d: the directory has other lengths", cell)
+		}
+		if cells != nil && len(cells[cell]) != d.rows {
+			bad("cell %d: %d rows, the source has %d", cell, d.rows, len(cells[cell]))
+		}
+	}
+	it := r.rd.view.iter(cellRouteKey)
+	for it.next() && it.key < cellDirKey {
+		if !want[it.key] {
+			bad("page %x is of no cell", it.key)
+		}
+	}
+	return c, it.err()
 }
 
 // =============================================================================
