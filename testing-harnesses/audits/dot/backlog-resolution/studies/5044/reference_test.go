@@ -259,7 +259,7 @@ func exactPositions5044(raw []byte, where string) ([]int64, error) {
 	}
 	var out []int64
 	var start int64
-	for g, d := range f.RowGroups {
+	for _, d := range f.RowGroups {
 		data := map[string]*pqFlat{}
 		ats := map[string]int{}
 		values := map[string][]byte{}

@@ -1,0 +1,242 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "64c91622070549ee2ba643966ce27dad4a456dbe314808b6e0a5b7db1ca441a1"
++const rgProducerSource = "631d1452eae94d2832b131b6e8a88d0aee640af309c297524597737f4110b361"
+ 
+ // END rgProducerSource
+ 
+@@ -342909,3 +342909,230 @@
+ 	}
+ 	return nil
+ }
++
++// ---- Typed sparse integral/pattern archive: distinct logical identity over exact bit transport ----
++
++const (
++	SparseIntegralSigned        uint64 = 1
++	SparseIntegralUnsigned      uint64 = 2
++	SparseIntegralPattern       uint64 = 3
++	sparseIntegralArchiveHeader        = 160
++)
++
++var sparseIntegralArchiveMagic = [8]byte{'Z', 'S', 'I', 'N', 'T', '1', 0, 0}
++
++type SparseIntegralArchiveSpec struct{ Rows, Dimensions, Kind, Width, GroupSpan uint64 }
++type SparseIntegralArchiveValue struct{ Coordinate, Bits uint64 }
++type SparseIntegralArchiveRow struct {
++	Row    uint64
++	Values []SparseIntegralArchiveValue
++}
++type SparseIntegralArchiveReceipt struct {
++	Spec                      SparseIntegralArchiveSpec
++	SourceSHA, InnerSourceSHA [32]byte
++	Entries, Groups           uint64
++	Bytes                     int64
++}
++type SparseIntegralArchive struct {
++	inner   *SparseFloatArchive
++	receipt SparseIntegralArchiveReceipt
++}
++
++func sparseIntegralArchiveHash(s SparseIntegralArchiveSpec) hash.Hash {
++	h := sha256.New()
++	h.Write([]byte("ZeroS3 sparse integral bits v1\x00"))
++	var b [32]byte
++	for i, v := range []uint64{s.Rows, s.Dimensions, s.Kind, s.Width} {
++		binary.LittleEndian.PutUint64(b[i*8:], v)
++	}
++	h.Write(b[:])
++	return h
++}
++func sparseIntegralArchiveHashValue(h hash.Hash, row uint64, v SparseIntegralArchiveValue) {
++	var b [24]byte
++	binary.LittleEndian.PutUint64(b[:], row)
++	binary.LittleEndian.PutUint64(b[8:], v.Coordinate)
++	binary.LittleEndian.PutUint64(b[16:], v.Bits)
++	h.Write(b[:])
++}
++func sparseIntegralValueOK(s SparseIntegralArchiveSpec, bits uint64) bool {
++	if s.Kind == SparseIntegralPattern {
++		return bits == 0
++	}
++	return s.Width == 8 || bits>>(s.Width*8) == 0
++}
++func sparseIntegralInner(s SparseIntegralArchiveSpec, l SparseFloatArchiveLimits) (SparseFloatArchiveSpec, SparseFloatArchiveLimits, error) {
++	good := s.Kind == SparseIntegralPattern && s.Width == 0 ||
++		(s.Kind == SparseIntegralSigned || s.Kind == SparseIntegralUnsigned) && (s.Width == 1 || s.Width == 2 || s.Width == 4 || s.Width == 8)
++	if !good || l.MaxArchiveBytes < sparseIntegralArchiveHeader+sparseFloatArchiveHeader {
++		return SparseFloatArchiveSpec{}, l, fmt.Errorf("sparse integral geometry/budget")
++	}
++	l.MaxArchiveBytes -= sparseIntegralArchiveHeader
++	width := uint64(4)
++	if s.Width == 8 {
++		width = 8
++	}
++	inner := SparseFloatArchiveSpec{Rows: s.Rows, Dimensions: s.Dimensions, Width: width, GroupSpan: s.GroupSpan}
++	if !sparseFloatArchiveSpecOK(inner, l) {
++		return inner, l, fmt.Errorf("sparse integral geometry/budget")
++	}
++	return inner, l, nil
++}
++
++// BuildSparseIntegralArchive writes exact two's-complement/unsigned bits, or
++// a pattern's coordinate-only semantic value (Bits must be zero). Narrow
++// integers use zero-extended bit transport, not floating numeric conversion.
++func BuildSparseIntegralArchive(ctx context.Context, w io.WriteSeeker, s SparseIntegralArchiveSpec, l SparseFloatArchiveLimits, next func() (SparseIntegralArchiveRow, error)) (SparseIntegralArchiveReceipt, error) {
++	var zero SparseIntegralArchiveReceipt
++	if ctx == nil || w == nil || next == nil {
++		return zero, fmt.Errorf("sparse integral input")
++	}
++	if s.GroupSpan == 0 {
++		s.GroupSpan = 64
++	}
++	inner, il, e := sparseIntegralInner(s, l)
++	if e != nil {
++		return zero, e
++	}
++	if n, e := w.Seek(0, io.SeekCurrent); e != nil || n != 0 {
++		return zero, fmt.Errorf("sparse integral staging offset")
++	}
++	if n, e := w.Seek(0, io.SeekEnd); e != nil || n != 0 {
++		return zero, fmt.Errorf("sparse integral staging nonempty")
++	}
++	if e = sparseFloatArchivePut(w, make([]byte, sparseIntegralArchiveHeader)); e != nil {
++		return zero, e
++	}
++	h := sparseIntegralArchiveHash(s)
++	var entries uint64
++	// Reuse the exact bounded inner stream offset adapter introduced by the
++	// typed complex archive; it is independent of logical value type.
++	rec, e := BuildSparseFloatArchive(ctx, sparseComplexOffsetWriter{w, sparseIntegralArchiveHeader}, inner, il, func() (SparseFloatArchiveRow, error) {
++		row, e := next()
++		if e != nil {
++			return SparseFloatArchiveRow{}, e
++		}
++		if uint64(len(row.Values)) > l.MaxEntries-entries {
++			return SparseFloatArchiveRow{}, fmt.Errorf("sparse integral entries budget")
++		}
++		out := SparseFloatArchiveRow{Row: row.Row, Values: make([]SparseFloatArchiveValue, 0, len(row.Values))}
++		for _, v := range row.Values {
++			if v.Coordinate >= s.Dimensions || !sparseIntegralValueOK(s, v.Bits) {
++				return SparseFloatArchiveRow{}, fmt.Errorf("sparse integral value geometry")
++			}
++			out.Values = append(out.Values, SparseFloatArchiveValue{v.Coordinate, v.Bits})
++			sparseIntegralArchiveHashValue(h, row.Row, v)
++		}
++		entries += uint64(len(row.Values))
++		return out, nil
++	})
++	if e != nil {
++		return zero, e
++	}
++	if rec.Entries != entries || rec.Bytes > il.MaxArchiveBytes {
++		return zero, fmt.Errorf("sparse integral inner identity")
++	}
++	out := SparseIntegralArchiveReceipt{Spec: s, Entries: entries, Groups: rec.Groups, Bytes: rec.Bytes + sparseIntegralArchiveHeader, InnerSourceSHA: rec.SourceSHA}
++	copy(out.SourceSHA[:], h.Sum(nil))
++	p := make([]byte, sparseIntegralArchiveHeader)
++	copy(p[:8], sparseIntegralArchiveMagic[:])
++	for i, v := range []uint64{s.Rows, s.Dimensions, s.Kind, s.Width, s.GroupSpan, entries, uint64(rec.Bytes)} {
++		binary.LittleEndian.PutUint64(p[8+i*8:], v)
++	}
++	copy(p[64:96], out.SourceSHA[:])
++	copy(p[96:128], out.InnerSourceSHA[:])
++	sum := sha256.Sum256(p[:128])
++	copy(p[128:], sum[:])
++	if _, e = w.Seek(0, io.SeekStart); e != nil {
++		return zero, e
++	}
++	if e = sparseFloatArchivePut(w, p); e != nil {
++		return zero, e
++	}
++	if _, e = w.Seek(out.Bytes, io.SeekStart); e != nil {
++		return zero, e
++	}
++	return out, nil
++}
++func OpenSparseIntegralArchive(r io.ReaderAt, size int64, l SparseFloatArchiveLimits) (*SparseIntegralArchive, error) {
++	bad := func() (*SparseIntegralArchive, error) { return nil, fmt.Errorf("sparse integral archive identity") }
++	if r == nil || size < sparseIntegralArchiveHeader+sparseFloatArchiveHeader || size > l.MaxArchiveBytes {
++		return bad()
++	}
++	p, e := sparseFloatArchiveRead(r, 0, sparseIntegralArchiveHeader)
++	if e != nil {
++		return nil, e
++	}
++	if !bytes.Equal(p[:8], sparseIntegralArchiveMagic[:]) || sha256.Sum256(p[:128]) != ([32]byte)(p[128:160]) {
++		return bad()
++	}
++	get := func(i int) uint64 { return binary.LittleEndian.Uint64(p[8+i*8:]) }
++	s := SparseIntegralArchiveSpec{get(0), get(1), get(2), get(3), get(4)}
++	n, sz := get(5), get(6)
++	if n > l.MaxEntries || sz != uint64(size-sparseIntegralArchiveHeader) {
++		return bad()
++	}
++	inner, il, e := sparseIntegralInner(s, l)
++	if e != nil {
++		return nil, e
++	}
++	a, e := OpenSparseFloatArchive(io.NewSectionReader(r, sparseIntegralArchiveHeader, int64(sz)), int64(sz), il)
++	if e != nil {
++		return nil, e
++	}
++	rec := a.Receipt()
++	out := SparseIntegralArchiveReceipt{Spec: s, Entries: n, Groups: rec.Groups, Bytes: size, SourceSHA: ([32]byte)(p[64:96]), InnerSourceSHA: ([32]byte)(p[96:128])}
++	if rec.Spec != inner || rec.Entries != n || rec.SourceSHA != out.InnerSourceSHA {
++		return bad()
++	}
++	return &SparseIntegralArchive{inner: a, receipt: out}, nil
++}
++func (a *SparseIntegralArchive) Receipt() SparseIntegralArchiveReceipt { return a.receipt }
++func (a *SparseIntegralArchive) ReadRow(ctx context.Context, row, maxEntries uint64) (SparseIntegralArchiveRow, error) {
++	if a == nil || a.inner == nil {
++		return SparseIntegralArchiveRow{}, fmt.Errorf("sparse integral archive input")
++	}
++	r, e := a.inner.ReadRow(ctx, row, maxEntries)
++	if e != nil {
++		return SparseIntegralArchiveRow{}, e
++	}
++	out := SparseIntegralArchiveRow{Row: row, Values: make([]SparseIntegralArchiveValue, 0, len(r.Values))}
++	for _, v := range r.Values {
++		if !sparseIntegralValueOK(a.receipt.Spec, v.Bits) {
++			return SparseIntegralArchiveRow{}, fmt.Errorf("sparse integral value identity")
++		}
++		out.Values = append(out.Values, SparseIntegralArchiveValue{v.Coordinate, v.Bits})
++	}
++	return out, nil
++}
++func (a *SparseIntegralArchive) Verify(ctx context.Context, expected *[32]byte) error {
++	if a == nil || a.inner == nil || ctx == nil {
++		return fmt.Errorf("sparse integral verification input")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	h := sparseIntegralArchiveHash(a.receipt.Spec)
++	inner := sparseFloatArchiveHash(a.inner.receipt.Spec)
++	var n uint64
++	for _, f := range a.inner.frames {
++		if e := a.inner.eachFrame(ctx, f, func(r, c, v uint64) error {
++			if !sparseIntegralValueOK(a.receipt.Spec, v) {
++				return fmt.Errorf("sparse integral value identity")
++			}
++			sparseFloatArchiveHashValue(inner, r, c, v)
++			sparseIntegralArchiveHashValue(h, r, SparseIntegralArchiveValue{c, v})
++			n++
++			return nil
++		}); e != nil {
++			return e
++		}
++	}
++	var ih, oh [32]byte
++	copy(ih[:], inner.Sum(nil))
++	copy(oh[:], h.Sum(nil))
++	if n != a.receipt.Entries || ih != a.receipt.InnerSourceSHA || oh != a.receipt.SourceSHA || expected != nil && oh != *expected {
++		return fmt.Errorf("sparse integral source identity")
++	}
++	return nil
++}

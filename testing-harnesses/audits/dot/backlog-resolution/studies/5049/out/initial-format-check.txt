@@ -1,0 +1,42 @@
+diff /tmp/zs-5049-preflight/zeros3.go.orig /tmp/zs-5049-preflight/zeros3.go
+--- /tmp/zs-5049-preflight/zeros3.go.orig
++++ /tmp/zs-5049-preflight/zeros3.go
+@@ -331101,16 +331101,16 @@
+ 
+ // HostBudget is what discovery and stats say of the process.
+ type HostBudget struct {
+-	CPUs       int    `json:"cpus"`             // GOMAXPROCS
+-	Memory     int64  `json:"memory_bytes"`     // the budget; 0: unknown
+-	MemoryFrom string `json:"memory_from"`      // gomemlimit, cgroup, physical or unknown
+-	Lendable   int    `json:"lendable_workers"` // at most lent at once
+-	Lent       int    `json:"lent_workers"`     // lent now
+-	Granted    uint64 `json:"lent_blocks"`      // blocks coded by lent workers since the start
+-	Busy       uint64 `json:"declined_s3"`      // loans not made: S3 requests were served
++	CPUs       int    `json:"cpus"`                      // GOMAXPROCS
++	Memory     int64  `json:"memory_bytes"`              // the budget; 0: unknown
++	MemoryFrom string `json:"memory_from"`               // gomemlimit, cgroup, physical or unknown
++	Lendable   int    `json:"lendable_workers"`          // at most lent at once
++	Lent       int    `json:"lent_workers"`              // lent now
++	Granted    uint64 `json:"lent_blocks"`               // blocks coded by lent workers since the start
++	Busy       uint64 `json:"declined_s3"`               // loans not made: S3 requests were served
+ 	NativeBusy uint64 `json:"declined_native,omitempty"` // loans not made: native foreground work
+-	Declined   uint64 `json:"declined_busy"`    // loans not made: the scheduler was busy
+-	Short      uint64 `json:"declined_memory"`  // loans not made: memory
++	Declined   uint64 `json:"declined_busy"`             // loans not made: the scheduler was busy
++	Short      uint64 `json:"declined_memory"`           // loans not made: memory
+ }
+ 
+ // hostMemory finds the memory budget of this process.
+@@ -331198,9 +331198,9 @@
+ 
+ 	nativeInflight atomic.Int64
+ 	nativeLast     atomic.Int64
+-	nativeBusy     uint64 // under mu
+-	inflight atomic.Int64 // S3 requests
+-	last     atomic.Int64 // when the last one began, unix nanoseconds
++	nativeBusy     uint64       // under mu
++	inflight       atomic.Int64 // S3 requests
++	last           atomic.Int64 // when the last one began, unix nanoseconds
+ }
+ 
+ // s3 notes an S3 request until the function it returns is called.
