@@ -1,0 +1,10 @@
+=== RUN   TestNativeFrameReuse5302
+    reference_test.go:125: owner-r0 frames=116 reused=0 new=116 plain reuse=0/11212395 compressed reuse=0 base=826.743735ms reuse=1.760599065s
+    reference_test.go:125: owner-r1 frames=124 reused=65 new=59 plain reuse=5346522/11970451 compressed reuse=1664968 base=914.40917ms reuse=1.132228394s
+    reference_test.go:125: owner-r2 frames=127 reused=111 new=16 plain reuse=10277818/12284426 compressed reuse=3186412 base=953.146138ms reuse=349.995238ms
+    reference_test.go:125: photo-r0 frames=24 reused=0 new=24 plain reuse=0/1640224 compressed reuse=0 base=201.844727ms reuse=1.051967093s
+    reference_test.go:125: photo-r1 frames=24 reused=23 new=1 plain reuse=1617555/1640320 compressed reuse=1085702 base=204.291853ms reuse=31.803596ms
+    reference_test.go:125: photo-r2 frames=24 reused=22 new=2 plain reuse=1540533/1640416 compressed reuse=1054237 base=255.497552ms reuse=70.32252ms
+--- PASS: TestNativeFrameReuse5302 (8.05s)
+PASS
+ok  	command-line-arguments	8.080s

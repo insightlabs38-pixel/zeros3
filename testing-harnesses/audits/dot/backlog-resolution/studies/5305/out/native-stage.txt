@@ -1,0 +1,9 @@
+=== RUN   TestBorrowedNativeRecipient5305
+    reference_test.go:201: version=0 records=1 chunks=7 body=1048576 exact=true expired_pin_payload=1393123
+    reference_test.go:201: version=1 records=1 chunks=7 body=1048576 exact=true expired_pin_payload=1392790
+    reference_test.go:201: version=2 records=2 chunks=8 body=1048576 exact=true expired_pin_payload=1392457
+    reference_test.go:201: version=3 records=0 chunks=2 body=340603 exact=true expired_pin_payload=1392124
+    reference_test.go:201: version=4 records=2 chunks=8 body=1048576 exact=true expired_pin_payload=1051368
+--- PASS: TestBorrowedNativeRecipient5305 (0.35s)
+PASS
+ok  	command-line-arguments	0.376s

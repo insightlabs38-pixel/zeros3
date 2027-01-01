@@ -1,0 +1,20 @@
+=== RUN   TestDistributionActual5311
+    distribution_test.go:90: fashion-base.f32 rows=512 dim=784 exact histogram axes=32
+    distribution_test.go:90: fashion-stable.f32 rows=512 dim=784 exact histogram axes=32
+    distribution_test.go:90: fashion-mild.f32 rows=512 dim=784 exact histogram axes=32
+    distribution_test.go:90: fashion-shift.f32 rows=512 dim=784 exact histogram axes=32
+    distribution_test.go:90: weather-base.f32 rows=192 dim=1325 exact histogram axes=32
+    distribution_test.go:90: weather-stable.f32 rows=192 dim=1325 exact histogram axes=32
+    distribution_test.go:90: weather-mild.f32 rows=192 dim=1325 exact histogram axes=32
+    distribution_test.go:90: weather-shift.f32 rows=192 dim=1325 exact histogram axes=32
+    distribution_test.go:100: fashion stable estimate=0.02133928 bound=0.00657514 exact=0.02090129
+    distribution_test.go:100: fashion mild estimate=0.05329880 bound=0.00659538 exact=0.05312408
+    distribution_test.go:100: fashion shift estimate=0.15202522 bound=0.00640582 exact=0.15195593
+    distribution_test.go:100: weather stable estimate=0.08837780 bound=0.00519087 exact=0.08838859
+    distribution_test.go:100: weather mild estimate=0.24487524 bound=0.00545879 exact=0.24498531
+    distribution_test.go:100: weather shift estimate=0.94535560 bound=0.00424441 exact=0.94535791
+--- PASS: TestDistributionActual5311 (0.60s)
+=== RUN   TestDistributionFiniteControls5311
+--- PASS: TestDistributionFiniteControls5311 (0.00s)
+PASS
+ok  	command-line-arguments	0.642s

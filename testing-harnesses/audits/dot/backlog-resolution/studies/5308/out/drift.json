@@ -1,0 +1,656 @@
+{
+  "data": [
+    {
+      "family": "fashion",
+      "projections_sha": "0f8d32b3db62468bea46b20d064b80a24e5b08355226a98b5711c78629ccc3c3",
+      "cohorts": {
+        "base": {
+          "rows": 2500,
+          "sha256": "24f1ecce182a7eab740ac33381c74558337e9dc79e9785fdb79b05e2cdbabaae"
+        },
+        "stable": {
+          "rows": 2500,
+          "sha256": "df6e8c17bd7c277016aba40e09b9e909663bcd99a2fcd12d5c9a4d9d86bd5a43"
+        },
+        "mild": {
+          "rows": 2500,
+          "sha256": "acc8c156ff906e5f1da31ba8e0bc3f76dd053ff65527674d81d0a0c26d811531"
+        },
+        "shift": {
+          "rows": 1050,
+          "sha256": "b3a7a292d55e04be0c63fd54542cc7d9d3823a38e3d6aef326bc4e90257e1429"
+        }
+      }
+    },
+    {
+      "family": "weather",
+      "projections_sha": "e37a6e78db48ef8425e29485ee85fa1bc253db16565cf479469aa840ce2e1fda",
+      "cohorts": {
+        "base": {
+          "rows": 360,
+          "sha256": "45c3d6b64a24a481ea9e8529efda9b00da9745b30050a2438db73c146b0e4b68"
+        },
+        "stable": {
+          "rows": 360,
+          "sha256": "2bc0a413c928cf609d98c52eaa71f6be56bec627fbbc618f7d91d002894a163a"
+        },
+        "mild": {
+          "rows": 364,
+          "sha256": "5258e56769f0408ed1400e9ebd47fb6e8eabb9856000f7370f1370b5944c385b"
+        },
+        "shift": {
+          "rows": 368,
+          "sha256": "e911cbf5ec42b0eedbcd255e60726de31a474aa6ee9a4659528e9e51993a5867"
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "base",
+      "k": 16,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 16,
+      "bytes": 50560,
+      "raw_bytes": 7840000,
+      "summary_sha": "63b6ea9e45802648bbc35ca6bb3b9c7ef8f7136d3cb92328d512210fe2e65c8e:8eb60eb4260e679f181e32961eede54aaf517fbd2dc8f0cad5c6fd5713ca02ff:6b2cb48514467091563c2478ff0ddc1b80518439d6415b0dd128c9f693df7aa3",
+      "build_seconds": 2.1052641369988123,
+      "mean_projected_residual": 0.14754718992090976
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "stable",
+      "k": 16,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 16,
+      "bytes": 50560,
+      "raw_bytes": 7840000,
+      "summary_sha": "bafa9e3c8e2c90ace5622eac30fa4f8b67c8818f936a189a853093f3556dd438:d56dbff044c4c0d96ec38efed3c9a30aad98d934544e0a46ba9c63a3dd4b7c69:aac323dd7301b245c6606a853b968313a638937f37b8f7cd3e0c3f81f086a65f",
+      "build_seconds": 1.9394859000003635,
+      "mean_projected_residual": 0.1496076416609453
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "mild",
+      "k": 16,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 16,
+      "bytes": 50560,
+      "raw_bytes": 7840000,
+      "summary_sha": "5cc2dd6008d549e51961c250b0df44a70c10cc5ab1da67ec86db38c50e5e4023:1d47bcc805eb63c9595744c0fb159805d3396fd7fac8437bc5949653dc38391a:7806532ac7d116d317b7ae0f553c90ef2b633a5974816a2791d313572779bf91",
+      "build_seconds": 2.014984204999564,
+      "mean_projected_residual": 0.14368793108664318
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "shift",
+      "k": 16,
+      "rows": 1050,
+      "dim": 784,
+      "centres": 16,
+      "bytes": 50560,
+      "raw_bytes": 3292800,
+      "summary_sha": "65ee7f8817e6040dfe7f8cf9c4bc71cf7d7e900ec48cda458f32f99d2760f0f9:99f6fb87b8b380416c36b12a60820ba932047682d8b69afaf63f46c755637dab:def2a460f42b0cffbdb24d641f6c88cd0d2895daf786c4287951fa2c7bc1f129",
+      "build_seconds": 0.8400113389998296,
+      "mean_projected_residual": 0.13229888786993543
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "stable",
+      "k": 16,
+      "exact_sw1": 0.008992399398164926,
+      "weighted_sw1": 0.0379796535546745,
+      "unweighted_sw1": 0.03736976696311576,
+      "bracket": [
+        0,
+        0.33513448513652955
+      ],
+      "bound": 0.2971548315818551,
+      "occupancy_l1": 0.08159999999999998
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "mild",
+      "k": 16,
+      "exact_sw1": 0.04696444651082868,
+      "weighted_sw1": 0.05771699422394586,
+      "unweighted_sw1": 0.05200133029816333,
+      "bracket": [
+        0,
+        0.3489521152314988
+      ],
+      "bound": 0.29123512100755294,
+      "occupancy_l1": 0.40640000000000004
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "shift",
+      "k": 16,
+      "exact_sw1": 0.1536130571283833,
+      "weighted_sw1": 0.15689068377774978,
+      "unweighted_sw1": 0.16628386387289953,
+      "bracket": [
+        0,
+        0.436736761568595
+      ],
+      "bound": 0.2798460777908452,
+      "occupancy_l1": 1.363657142857143
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "base",
+      "k": 64,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 64,
+      "bytes": 201472,
+      "raw_bytes": 7840000,
+      "summary_sha": "9a60cdea215bfa80d4aab601502a69e050f50301ca72b87ddb1174099ba4f517:9ed3e2d2c211b3c648100bb66ceda7e0aa1dca17d9f7bc3f6ff2c8a320d9b12b:459386529a8b189087e421273d9bc674eab6d67caec2e6a492749df53c57eca7",
+      "build_seconds": 2.5763106449994666,
+      "mean_projected_residual": 0.12829432453954742
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "stable",
+      "k": 64,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 64,
+      "bytes": 201472,
+      "raw_bytes": 7840000,
+      "summary_sha": "2178705cffea629d4d54e1ab95dace50443d0591fbde9bfed462c4c1eed7d6e0:38a84a1e5346db6418f4e8cea7555b4070ebade45e8f787bff680dc28a28cc85:20c9cb2fa1d1eebaa58925a92f3096ea1019b782d2507f05fea58edd0be5b567",
+      "build_seconds": 2.9399696820000827,
+      "mean_projected_residual": 0.12903940679437173
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "mild",
+      "k": 64,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 64,
+      "bytes": 201472,
+      "raw_bytes": 7840000,
+      "summary_sha": "13127529643296b7e3a085a80e4db2ffb6df6ee467bab83ddc3d4340dc577aa9:270822b209a4b61162e74e6c7aac0823571d242ca67b3c7ba48e52fa1063b0ff:0102c0035230a5e0969c04677862e43c9b3d001276c1906830946f40901d2473",
+      "build_seconds": 2.5521553559992753,
+      "mean_projected_residual": 0.1252074559253435
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "shift",
+      "k": 64,
+      "rows": 1050,
+      "dim": 784,
+      "centres": 64,
+      "bytes": 201472,
+      "raw_bytes": 3292800,
+      "summary_sha": "c635f4672dfd71be0011b840fe3c5b2084af48ce1a17d2a5eb4f0cae32eff0ea:feb315528ecf4dea9fdc0fead20015739feaea0613481a9efd77cad5e9de5274:b8d4dad408b0a187f46d29879643c0dc5e8eb813b28e52d83db5a04a0fb05708",
+      "build_seconds": 1.1071600930008572,
+      "mean_projected_residual": 0.11662938742774065
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "stable",
+      "k": 64,
+      "exact_sw1": 0.008992399398164926,
+      "weighted_sw1": 0.022860201964899376,
+      "unweighted_sw1": 0.02923461361152588,
+      "bracket": [
+        0,
+        0.2801939332988185
+      ],
+      "bound": 0.2573337313339191,
+      "occupancy_l1": 0.188
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "mild",
+      "k": 64,
+      "exact_sw1": 0.04696444651082868,
+      "weighted_sw1": 0.051456019474820154,
+      "unweighted_sw1": 0.03728968920301837,
+      "bracket": [
+        0,
+        0.30495779993971106
+      ],
+      "bound": 0.2535017804648909,
+      "occupancy_l1": 0.4424
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "shift",
+      "k": 64,
+      "exact_sw1": 0.1536130571283833,
+      "weighted_sw1": 0.15563612430613227,
+      "unweighted_sw1": 0.17373684906309228,
+      "bracket": [
+        0,
+        0.40055983627342034
+      ],
+      "bound": 0.24492371196728807,
+      "occupancy_l1": 1.375047619047619
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "base",
+      "k": 128,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 128,
+      "bytes": 402688,
+      "raw_bytes": 7840000,
+      "summary_sha": "53b9c8810f787883ecd12b12cdcd98515b88baeb77d145c3335d6aed624fabf7:3b0690cd42fa7804834669903a8cf77c69b421722e4d31a9f2fbdce301762e11:098853c64b6d4ea8cd595560596ffbf6ebd54578694306bb8ebf8fd61edc7f23",
+      "build_seconds": 2.4019278470004792,
+      "mean_projected_residual": 0.11840444449369543
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "stable",
+      "k": 128,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 128,
+      "bytes": 402688,
+      "raw_bytes": 7840000,
+      "summary_sha": "5324d1a27bd668c82ac411e730d3dff6bb910355405cf4374d46e04ec35e699e:b4fb7bdec69819aeaeea54f9a4cf1f9e765ca2d2e2e3f1c866099cb83bb22edc:e4bc09a4d0054443a836bb2c82b13668e76502fd1c35d3f4af29635c5278b74f",
+      "build_seconds": 2.577895466998598,
+      "mean_projected_residual": 0.12019395427541771
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "mild",
+      "k": 128,
+      "rows": 2500,
+      "dim": 784,
+      "centres": 128,
+      "bytes": 402688,
+      "raw_bytes": 7840000,
+      "summary_sha": "ae6a65697a604985c6a7c131f88dc8e78272caa4ed7ee00fcd42fa0b7a8361f9:bef27b0d5ff5d1d973a6ff9abd73f537609b4165fc502bb7745ca13bc0c84606:2b41a5c2b07713bda5f80cb94cf3a316cca9da4c741d445f39c2935b658180c3",
+      "build_seconds": 2.532194793000599,
+      "mean_projected_residual": 0.11754922500278314
+    },
+    {
+      "kind": "book",
+      "family": "fashion",
+      "group": "shift",
+      "k": 128,
+      "rows": 1050,
+      "dim": 784,
+      "centres": 128,
+      "bytes": 402688,
+      "raw_bytes": 3292800,
+      "summary_sha": "5d8f3090aaaa4f71eaed114957ea0031dbb4a928886bda2ba5d4aaf0951c11ff:2bd4c6c19bc43641fe532f6f113c910ffcc493b4600bf866c33ccc83b8f4d0a2:decd745c581430b0140cb62a2be9030b9f212874505141390caef41a79872fea",
+      "build_seconds": 1.0387670590007474,
+      "mean_projected_residual": 0.1078662297945473
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "stable",
+      "k": 128,
+      "exact_sw1": 0.008992399398164926,
+      "weighted_sw1": 0.01854272180449003,
+      "unweighted_sw1": 0.022237949619693314,
+      "bracket": [
+        0,
+        0.25714112057360317
+      ],
+      "bound": 0.23859839876911315,
+      "occupancy_l1": 0.2328
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "mild",
+      "k": 128,
+      "exact_sw1": 0.04696444651082868,
+      "weighted_sw1": 0.04949695079861416,
+      "unweighted_sw1": 0.051857699039966176,
+      "bracket": [
+        0,
+        0.2854506202950927
+      ],
+      "bound": 0.23595366949647856,
+      "occupancy_l1": 0.44799999999999995
+    },
+    {
+      "kind": "comparison",
+      "family": "fashion",
+      "group": "shift",
+      "k": 128,
+      "exact_sw1": 0.1536130571283833,
+      "weighted_sw1": 0.15520969628358025,
+      "unweighted_sw1": 0.1559828447066392,
+      "bracket": [
+        0,
+        0.38148037057182294
+      ],
+      "bound": 0.2262706742882427,
+      "occupancy_l1": 1.3850666666666667
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "base",
+      "k": 16,
+      "rows": 360,
+      "dim": 1325,
+      "centres": 16,
+      "bytes": 85184,
+      "raw_bytes": 1908000,
+      "summary_sha": "824b84fd85c21e8bfa45b19ff58a6b326deba25bd9d2f14389b08abdce9227bc:05b7e85dad4bbaa9276d050988629c01cbcec816416be80e6522b6d6d3edeca2:6be5d46fba82ec1090b030ce1ff8319acdad2b802126284554f0d84928a96483",
+      "build_seconds": 0.4840900499984855,
+      "mean_projected_residual": 0.13916054318617763
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "stable",
+      "k": 16,
+      "rows": 360,
+      "dim": 1325,
+      "centres": 16,
+      "bytes": 85184,
+      "raw_bytes": 1908000,
+      "summary_sha": "f47f8e57dece693af473d448ff544126ad785d26c43b9106f4d1b232777dd98a:4ae0e89be9602cddb56e288997d39fc5c61a55804cb3347bf48c86c93731445b:c9a48f397918fcdaad9aafc09125d9422093e205075e8c2df4aeed2bf5236d25",
+      "build_seconds": 0.4873443220003537,
+      "mean_projected_residual": 0.13908231087842193
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "mild",
+      "k": 16,
+      "rows": 364,
+      "dim": 1325,
+      "centres": 16,
+      "bytes": 85184,
+      "raw_bytes": 1929200,
+      "summary_sha": "63f16bc08136f4e105875b634baccfec1caf9c6b954bb966e52601a517a5310b:e7c70ab66316d6f2c5bd58e0eb96c9ddbe32c371cc1df1de9bbc8cbe425baabd:14e99849c46960d7139877f22dea9ce9eef9388baf52f8f64dac2417e9af491d",
+      "build_seconds": 0.5286661889986135,
+      "mean_projected_residual": 0.13559204840063582
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "shift",
+      "k": 16,
+      "rows": 368,
+      "dim": 1325,
+      "centres": 16,
+      "bytes": 85184,
+      "raw_bytes": 1950400,
+      "summary_sha": "64ac25fa46c3635bf78138841ea60b19a0a9ff175a8a39b11a5da71727926814:4cc501db908bbeda56fa4e564578ad0cdfda783733e3fe14d2cb88141bbda04b:aaf0e2bda748935eb5cc836742a7bcc08caeabc10f918433fd21a28882270923",
+      "build_seconds": 0.4851611670001148,
+      "mean_projected_residual": 0.0861285182695127
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "stable",
+      "k": 16,
+      "exact_sw1": 0.09130164878011277,
+      "weighted_sw1": 0.1017449603482592,
+      "unweighted_sw1": 0.1009782604377232,
+      "bracket": [
+        0,
+        0.3799878144128588
+      ],
+      "bound": 0.2782428540645996,
+      "occupancy_l1": 0.41666666666666663
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "mild",
+      "k": 16,
+      "exact_sw1": 0.25074755319666525,
+      "weighted_sw1": 0.2597969843133788,
+      "unweighted_sw1": 0.24351780106076604,
+      "bracket": [
+        0,
+        0.5345495759001921
+      ],
+      "bound": 0.2747525915868134,
+      "occupancy_l1": 1.2443223443223443
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "shift",
+      "k": 16,
+      "exact_sw1": 1.0340423491688884,
+      "weighted_sw1": 1.033251535786877,
+      "unweighted_sw1": 1.0279850943874673,
+      "bracket": [
+        0.8079624743311866,
+        1.2585405972425674
+      ],
+      "bound": 0.22528906145569033,
+      "occupancy_l1": 1.9277777777777778
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "base",
+      "k": 64,
+      "rows": 360,
+      "dim": 1325,
+      "centres": 64,
+      "bytes": 339968,
+      "raw_bytes": 1908000,
+      "summary_sha": "869df01c35b5beeb11ee09b9027c9157cb34bdf19277517234d44027bf69af8e:9ccc631328715cc8ed2c788c165ff6d0f970fd4dcdb6040b893699f6c03671c2:d4a86497f3228ff152833f7d2e6aa8740bc36d446d8541b78601b023329c8a65",
+      "build_seconds": 0.6796426780001639,
+      "mean_projected_residual": 0.08860353298540581
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "stable",
+      "k": 64,
+      "rows": 360,
+      "dim": 1325,
+      "centres": 64,
+      "bytes": 339968,
+      "raw_bytes": 1908000,
+      "summary_sha": "221ee449487526a28e1fdbb004a8d690fc76b6f50199cc9621453ed1b283efb3:baa14218bcd4147bbfc9889edbfbf05b4da28fb8c98538083ae83e04dfdabfb6:11a86110b55b64eae3c6671bfb61856597746df3abd141b59725a6d7c8e5e302",
+      "build_seconds": 0.46720760000062,
+      "mean_projected_residual": 0.09036586057880988
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "mild",
+      "k": 64,
+      "rows": 364,
+      "dim": 1325,
+      "centres": 64,
+      "bytes": 339968,
+      "raw_bytes": 1929200,
+      "summary_sha": "1c797ebecf8f32b778889432ca31278d008a0a92c69bd8307fe64c2c6f57130a:9dd207ea5d0127f0029e04537395078eb4e6ca0125b79808de9c684965c2d96a:7ff196700e5debeaac1c8fab8be6597767920fb864b96c86e045963ecd5dd4f0",
+      "build_seconds": 0.6985810449987184,
+      "mean_projected_residual": 0.09579787770569281
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "shift",
+      "k": 64,
+      "rows": 368,
+      "dim": 1325,
+      "centres": 64,
+      "bytes": 339968,
+      "raw_bytes": 1950400,
+      "summary_sha": "a85f998c80e7185cd9fa369fb2bfddc27f116d2310fa38275a527418229497ac:cd2b7f6f80d988342bcd4fe25f83d0a4588002ec61884dbcbf88de6a9767b218:7ccc94decbcd9c3d206a34434f7fe596a0774f91e3ba266c18d3c7533be7f077",
+      "build_seconds": 0.8805761559997336,
+      "mean_projected_residual": 0.06486053998270946
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "stable",
+      "k": 64,
+      "exact_sw1": 0.09130164878011277,
+      "weighted_sw1": 0.09612603156300517,
+      "unweighted_sw1": 0.10056109716110656,
+      "bracket": [
+        0,
+        0.27509542512722085
+      ],
+      "bound": 0.1789693935642157,
+      "occupancy_l1": 0.8555555555555555
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "mild",
+      "k": 64,
+      "exact_sw1": 0.25074755319666525,
+      "weighted_sw1": 0.2541285320229965,
+      "unweighted_sw1": 0.23970094567586042,
+      "bracket": [
+        0.0697271213318979,
+        0.4385299427140951
+      ],
+      "bound": 0.1844014106910986,
+      "occupancy_l1": 1.3374236874236876
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "shift",
+      "k": 64,
+      "exact_sw1": 1.0340423491688884,
+      "weighted_sw1": 1.0338181816161855,
+      "unweighted_sw1": 1.0380722121806816,
+      "bracket": [
+        0.8803541086480703,
+        1.187282254584301
+      ],
+      "bound": 0.15346407296811526,
+      "occupancy_l1": 1.9277777777777776
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "base",
+      "k": 128,
+      "rows": 360,
+      "dim": 1325,
+      "centres": 128,
+      "bytes": 679680,
+      "raw_bytes": 1908000,
+      "summary_sha": "584937a0eed3f73c1136a72e4a17ebcd0fd64ec3106a8559268e47b3c7b0b448:84eb4ed02bbafc37040b88a2c2f12c147333af8574f343a551de7701eb0a2065:9d9513a8f7a1082fe5e002a1023c15677add0d7e93180aa00728d0f488c4ef4f",
+      "build_seconds": 0.8373379499989824,
+      "mean_projected_residual": 0.061565593444818406
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "stable",
+      "k": 128,
+      "rows": 360,
+      "dim": 1325,
+      "centres": 128,
+      "bytes": 679680,
+      "raw_bytes": 1908000,
+      "summary_sha": "2ec68fbb6aedd89770b1f75ef514d599673dd1e2b3e90b1aa926b31d9bdd19bf:5a7d3cdde04e0f2d4709cc24f0fa60fd249c2be472601af876c95ecf9e567a83:7f51efbaa0eee0864cb19ae4e3f0f9f32da1c3d870b830e54865f409a8266d2e",
+      "build_seconds": 0.6663706760009518,
+      "mean_projected_residual": 0.06319274291746335
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "mild",
+      "k": 128,
+      "rows": 364,
+      "dim": 1325,
+      "centres": 128,
+      "bytes": 679680,
+      "raw_bytes": 1929200,
+      "summary_sha": "cc0df4344cf01b2e09ae9f67a1cbfe6b6aee3d2781ecc36b3ca7c0f5dab929cd:b818ce914081654d2138094160de4850a7c320c6c8aacf64a70532bb6ee4b33b:4e23cab9874de3a89418a3f9d54dfdeb19e073839a254c6287c444b10885d98c",
+      "build_seconds": 0.5895785000011529,
+      "mean_projected_residual": 0.07123909546062676
+    },
+    {
+      "kind": "book",
+      "family": "weather",
+      "group": "shift",
+      "k": 128,
+      "rows": 368,
+      "dim": 1325,
+      "centres": 128,
+      "bytes": 679680,
+      "raw_bytes": 1950400,
+      "summary_sha": "98b94a45d3c21a4807f0317c25fb1f5e62f9bcd4c5940349c6a3e70e64cd5a8e:784cf4b08ffaf648912d1cdc7bc7f5f9c36db1a05776b89a501b0541eb89a0c4:8bc58261de2b81a99c2a57e83966e0914f6fdeeaa7fc2b7def43b32ac3d7b034",
+      "build_seconds": 0.5569217319989548,
+      "mean_projected_residual": 0.047706743978911254
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "stable",
+      "k": 128,
+      "exact_sw1": 0.09130164878011277,
+      "weighted_sw1": 0.0941400981084976,
+      "unweighted_sw1": 0.09533546688208691,
+      "bracket": [
+        0,
+        0.21889843447077936
+      ],
+      "bound": 0.12475833636228176,
+      "occupancy_l1": 1.0499999999999998
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "mild",
+      "k": 128,
+      "exact_sw1": 0.25074755319666525,
+      "weighted_sw1": 0.2529296053670365,
+      "unweighted_sw1": 0.2563844118237536,
+      "bracket": [
+        0.12012491646159135,
+        0.3857342942724817
+      ],
+      "bound": 0.13280468890544517,
+      "occupancy_l1": 1.4243589743589744
+    },
+    {
+      "kind": "comparison",
+      "family": "weather",
+      "group": "shift",
+      "k": 128,
+      "exact_sw1": 1.0340423491688884,
+      "weighted_sw1": 1.0342026054304958,
+      "unweighted_sw1": 1.0272463734876494,
+      "bracket": [
+        0.9249302680067661,
+        1.1434749428542255
+      ],
+      "bound": 0.10927233742372966,
+      "occupancy_l1": 1.9777777777777776
+    }
+  ]
+}

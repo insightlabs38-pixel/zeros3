@@ -1,0 +1,2 @@
+# Portable Go bounded distribution summary before native DF255
+Actual Fashion-MNIST and weather cohort vectors, deterministic signed projections, two streamed passes and bounded histogram counts. Build and compare same finite projection definition, exact counts and per-direction residual bounds, not native query routing. Use independent Python projection/weighted W1 oracle and actual cohort receipts; this tests deterministic projection identity and comparison arithmetic before proposed native typed-reader integration.

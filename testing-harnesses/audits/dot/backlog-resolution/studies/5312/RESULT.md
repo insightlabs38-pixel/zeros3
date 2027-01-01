@@ -1,0 +1,1 @@
+Direct exact DF255 owner candidate preflight f373f3f061c4244107435ff70c19e3b75bca7fdd SHA c74a916eb7bf0532407887241f4ae2efbdd31900fe2a33e9e8d3331e3ab73510 clean replay. Native immutable TypedReader dense VectorRows two scans/receipt/source binding and local CLI plus same actual portable independent oracle. Native pending; no acceptance count.
