@@ -1,0 +1,8 @@
+=== RUN   TestTypedParquetNative5109
+    regression_test.go:188: source=sqlite repeat=0 arm=jsonl rows=16000 output=9931424 total_alloc=46316520 elapsed_ms=133.311 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=sqlite repeat=0 arm=none.parquet rows=16000 output=8174697 total_alloc=105551760 elapsed_ms=134.462 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:177: parquetz3: corrupt: byte array of 959996979 bytes in 48140
+--- FAIL: TestTypedParquetNative5109 (0.81s)
+=== RUN   TestTypedParquetControls5109
+--- PASS: TestTypedParquetControls5109 (0.00s)
+FAIL

@@ -150,4 +150,15 @@ sub('''\t\t\t\t\tif r, err = parseTypedRoot(b); err == nil {
 \t\t\t\t\t}''','''                    if r,err=parseTransferRoot(b);err==nil {
                         if r.kind!=m.rootKind() || r.id!=m.ID || r.gen!=m.Generation {err=archErr("base root identity differs")}else{is=r.commit}
                     }''')
+# The existing deferred cleanup used the named return value, which becomes
+# nil when a post-hold operation fails. Keep the actual lease release closure.
+sub('''	release = keepHeld(cfg.Dest, token, func() { keep() })
+	defer func() {
+		if err != nil {
+			release()
+		}
+	}()
+	a := from.bundles.archives[0]''','''    release = keepHeld(cfg.Dest, token, func() { keep() })
+    defer func(done func()) {if err!=nil{done()}}(release)
+    a := from.bundles.archives[0]''')
 Path(sys.argv[2]).write_text(s)

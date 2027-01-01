@@ -202,6 +202,21 @@
  		}
  		if err != nil {
  			return nil, nil, fmt.Errorf("%s: %w", name, err)
+@@ -255436,11 +255545,11 @@
+ 		return nil, sent, fmt.Errorf("destination: %w", err)
+ 	}
+ 	release = keepHeld(cfg.Dest, token, func() { keep() })
+-	defer func() {
++	defer func(done func()) {
+ 		if err != nil {
+-			release()
++			done()
+ 		}
+-	}()
++	}(release)
+ 	a := from.bundles.archives[0]
+ 	a.dict = doc.dict(cfg.Dest)
+ 	cfg.order = make(map[[32]byte]int, a.hdr.Records)
 @@ -255458,6 +255567,23 @@
  		return nil, sent, fmt.Errorf("destination: %w", err)
  	}
