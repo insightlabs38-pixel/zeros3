@@ -23,5 +23,5 @@ import hashlib,json,pathlib
 for r in json.load(open('studies/5306/out/producer.json')):
  b=(pathlib.Path('/tmp/zs-cdf5306')/r['name']).read_bytes();assert len(b)==r['bytes'] and hashlib.sha256(b).hexdigest()==r['sha256']
 PY
-if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ') -lt 1800000000;then go clean -cache;fi
+if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ')" -lt 1800000000;then go clean -cache;fi
 bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh owner5296/zeros3.go f48f7ee9f2b6729ad6eaf8e86ce0b276f3f40921 studies/5319 '^TestCDFRevisionNative5319$' studies/5184/producer_guard251_selected_test.go owner_helpers1467_test.go "$out"

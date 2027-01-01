@@ -1,0 +1,12 @@
+=== RUN   TestLiveFirstPackUsage5321
+    reference_test.go:218: remaining=256 full packs=2 primary_records=311 live=307 full_ns=35216.4 scalar_ns=15962.8 batch_ns=26062.5 exact=true
+    reference_test.go:218: remaining=256 graph packs=2 primary_records=311 live=307 full_ns=40795.7 scalar_ns=61372.2 batch_ns=19703.7 exact=true
+    reference_test.go:218: remaining=128 full packs=3 primary_records=311 live=138 full_ns=15277.1 scalar_ns=4602.5 batch_ns=6005.2 exact=true
+    reference_test.go:218: remaining=128 graph packs=3 primary_records=311 live=138 full_ns=24083.0 scalar_ns=7131.5 batch_ns=8600.9 exact=true
+    reference_test.go:218: remaining=25 full packs=3 primary_records=311 live=30 full_ns=14984.2 scalar_ns=1063.8 batch_ns=1447.5 exact=true
+    reference_test.go:218: remaining=25 graph packs=3 primary_records=311 live=30 full_ns=23414.5 scalar_ns=1988.3 batch_ns=2461.5 exact=true
+    reference_test.go:218: remaining=4 full packs=3 primary_records=311 live=9 full_ns=14775.8 scalar_ns=447.2 batch_ns=603.4 exact=true
+    reference_test.go:218: remaining=4 graph packs=3 primary_records=311 live=9 full_ns=20713.7 scalar_ns=1127.0 batch_ns=1294.1 exact=true
+--- PASS: TestLiveFirstPackUsage5321 (2.27s)
+PASS
+ok  	command-line-arguments	2.286s
