@@ -1,0 +1,15 @@
+=== RUN   TestTypedParquetNative5120
+    regression_test.go:188: source=sqlite repeat=0 arm=jsonl rows=16000 output=9931424 total_alloc=46317944 elapsed_ms=152.477 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=sqlite repeat=0 arm=none.parquet rows=16000 output=8174697 total_alloc=105552080 elapsed_ms=102.420 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=sqlite repeat=0 arm=snappy.parquet rows=16000 output=5190375 total_alloc=112058792 elapsed_ms=101.028 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=sqlite repeat=0 arm=zstd.parquet rows=16000 output=3226139 total_alloc=291063400 elapsed_ms=1542.057 native_row_bytes=6995482 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=pypi repeat=0 arm=jsonl rows=21559 output=11935385 total_alloc=51638616 elapsed_ms=184.755 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=pypi repeat=0 arm=none.parquet rows=21559 output=9562199 total_alloc=122424888 elapsed_ms=146.747 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=pypi repeat=0 arm=snappy.parquet rows=21559 output=4771947 total_alloc=128635832 elapsed_ms=161.283 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+    regression_test.go:188: source=pypi repeat=0 arm=zstd.parquet rows=21559 output=3112050 total_alloc=334396928 elapsed_ms=1883.794 native_row_bytes=7946966 large_values=0 large_bytes=0 exact_scan=true
+--- PASS: TestTypedParquetNative5120 (5.65s)
+=== RUN   TestTypedParquetControls5120
+--- PASS: TestTypedParquetControls5120 (0.01s)
+=== RUN   TestTypedParquetSnappyFragments5120
+--- PASS: TestTypedParquetSnappyFragments5120 (0.01s)
+PASS
