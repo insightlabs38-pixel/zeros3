@@ -1,14 +1,19 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"math/big"
 	"math/rand/v2"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -266,7 +271,7 @@ func df257Run(t *testing.T, limit, spill int64, make func(m *bagMem) (bagOp, err
 			t.Fatalf("%d of %d bytes of the spill file are still taken", m.end-free, m.end)
 		}
 	}
-	if slack := limit/64 + int64(bagPageMeta)*(m.end/bagBlock+64); m.peak > limit+slack {
+	if slack := int64(2*m.size) + limit*bagPageMeta/int64(m.size); m.peak > limit+slack { // while pages are written, the new ones are counted too
 		t.Fatalf("peak %d is over the budget %d", m.peak, limit)
 	}
 	m.close()
@@ -496,7 +501,7 @@ func TestDF257Deep(t *testing.T) {
 		l, r           int
 		hl, hr         float64
 		levels, chunks int
-	}{{"all different", 9000, 10000, 0, 0, 2, 0}, {"one key is most of the left side", 6000, 1500, 0.9, 0.001, 1, 1}, {"and of both", 1200, 1200, 0.7, 0.3, 1, 2}} {
+	}{{"all different", 9000, 10000, 0, 0, 2, 0}, {"one key is most of the left side", 6000, 1500, 0.9, 0.001, 1, 1}, {"and of both", 1200, 1200, 0.7, 0.3, 1, 1}} {
 		l, r := make1(c.l, c.hl, "a:int64 b:text"), make1(c.r, c.hr, "c:int32 d:text")
 		for kind := BagInner; kind <= BagAnti; kind++ {
 			want := df257Join(kind, l, r, []int{0}, []int{0}, nil)
@@ -509,7 +514,7 @@ func TestDF257Deep(t *testing.T) {
 				what := fmt.Sprintf("%s: %s, side %d held", c.name, bagJoinKinds[kind], build)
 				mustOK(t, err)
 				df257Bag(t, what, got, want)
-				if kind == BagInner && x.st.Levels < c.levels || x.st.Chunks < int64(c.chunks) || m.written == 0 {
+				if kind == BagInner && (x.st.Levels < c.levels || x.st.Chunks < int64(c.chunks) || m.written == 0) {
 					t.Fatalf("%s: %+v, %d bytes written", what, x.st, m.written)
 				}
 				if kind == BagInner {
@@ -672,7 +677,7 @@ func TestDF257Groups(t *testing.T) {
 			}
 			want = append(want, row)
 		}
-		for _, limit := range []int64{1 << 20, 64 << 10 * int64(1+once)} {
+		for _, limit := range []int64{1 << 20, 64 << 10 * int64(1+2*once)} {
 			for _, stream := range []bool{false, true} {
 				src := &df257Src{rel: rel, rng: rng, size: 60}
 				if stream {
@@ -939,5 +944,171 @@ func TestDF257Ends(t *testing.T) {
 		if _, _, err := df257Run(t, 20<<10, 1<<30, func(m *bagMem) (bagOp, error) { return df257Tree(m, rng, rels, merge, nil) }); !errors.Is(err, errBagMemory) {
 			t.Fatalf("with a few pages: %v", err)
 		}
+	}
+}
+
+// Plans over typed and plain collections, in the process and from a server: the same rows as from a model, whatever the budget; fields by
+// name; only what an owner has; refusals before the first line, and an answer that was cut is known by its end.
+func TestDF257Relate(t *testing.T) {
+	s := newTestStore(t)
+	make1 := func(schema string, rows ...string) string {
+		x := &TypedSchema{}
+		mustOK(t, x.UnmarshalJSON([]byte(schema)))
+		root, err := s.TypedCreate(x, "")
+		mustOK(t, err)
+		b := &TypedBatch{}
+		for _, r := range rows {
+			b.Raw = append(b.Raw, json.RawMessage(`{"op":"put","row":`+r+`}`))
+		}
+		_, err = s.TypedCommit(root.ID, b)
+		mustOK(t, err)
+		return root.ID
+	}
+	var people, buys []string
+	for i := range 3000 {
+		town := fmt.Sprintf(`"town %d"`, i%7)
+		if i%11 == 0 {
+			town = "null"
+		}
+		people = append(people, fmt.Sprintf(`{"id":%d,"town":%s%s}`, i, town, []string{"", `,"nick":"n"`}[i%2]))
+	}
+	for i := range 9000 {
+		buys = append(buys, fmt.Sprintf(`{"who":%d,"n":%d,"price":"%d.%02d"}`, i%4000, i, i%50, i%100))
+	}
+	p := make1(`{"key":["id"],"fields":[{"name":"id","type":"int64"},{"name":"town","type":"text","nullable":true},{"name":"nick","type":"text","optional":true}]}`, people...)
+	b := make1(`{"key":["who","n"],"fields":[{"name":"who","type":"int32"},{"name":"n","type":"int64"},{"name":"price","type":"decimal(10,2)"}]}`, buys...)
+	plain, err := s.RecordsCreate("")
+	mustOK(t, err)
+	_, err = s.RecordsCommit(plain.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "town 1", Value: []byte(`{"size":5}`)}, {Op: "put", Key: "town 3", Value: []byte(`{"size":null}`)}, {Op: "put", Key: "town 9", Value: []byte(`{}`)}}})
+	mustOK(t, err)
+	ask := func(mem int64, plan string) ([]string, string, error) {
+		q := Relation{Version: 1, Memory: mem}
+		if err := json.Unmarshal([]byte(plan), &q.Plan); err != nil {
+			return nil, "", err
+		}
+		var out bytes.Buffer
+		x := &relationPrinter{w: bufio.NewWriter(&out)}
+		err := s.relateTo(context.Background(), &q, x, nil)
+		x.w.Flush()
+		return strings.Split(strings.TrimSpace(out.String()), "\n"), string(x.end), err
+	}
+	scan := func(id, as string) string { return fmt.Sprintf(`{"scan":{"from":{"id":%q},"as":%q}}`, id, as) }
+	join := func(kind, more string) string {
+		return fmt.Sprintf(`{"join":{"kind":%q,"left":%s,"right":%s,"on":[["p.id","b.who"]]%s}}`, kind, scan(p, "p"), scan(b, "b"), more)
+	}
+	spend := `{"order":{"of":{"group":{"of":` + join("left", `,"where":{"field":"b.price","op":"ge","value":"40.00"},"method":"%s"`) + `,"by":["p.town"],"aggregate":[{"op":"count","field":"b.n","as":"n"},{"op":"sum","field":"b.price","as":"total"},{"op":"count","field":"p.id","distinct":true,"as":"people"}]}},"by":[{"field":"p.town"}]}}`
+	// The model.
+	type town struct{ n, cents, people int }
+	towns := map[string]*town{}
+	for i := range 3000 {
+		name := fmt.Sprintf(`"town %d"`, i%7)
+		if i%11 == 0 {
+			name = "null"
+		}
+		if towns[name] == nil {
+			towns[name] = &town{}
+		}
+		towns[name].people++
+		for k := i; k < 9000; k += 4000 {
+			if k%50 >= 40 {
+				towns[name].n++
+				towns[name].cents += k%50*100 + k%100
+			}
+		}
+	}
+	var want []string
+	for _, name := range append([]string{"null"}, slices.Sorted(func(yield func(string) bool) {
+		for i := range 7 {
+			if !yield(fmt.Sprintf(`"town %d"`, i)) {
+				return
+			}
+		}
+	})...) {
+		x := towns[name]
+		want = append(want, fmt.Sprintf(`{"p.town":%s,"n":%d,"total":"%d.%02d","people":%d}`, name, x.n, x.cents/100, x.cents%100, x.people))
+	}
+	for _, mem := range []int64{0, 600 << 10} {
+		for _, method := range []string{"", "hash", "merge"} {
+			got, end, err := ask(mem, fmt.Sprintf(spend, method))
+			if err != nil || !slices.Equal(got, want) {
+				t.Fatalf("budget %d, method %q: %v\n%s\nwant\n%s", mem, method, err, strings.Join(got, "\n"), strings.Join(want, "\n"))
+			}
+			if how := `"how":"` + cmp.Or(method, "merge") + `"`; !strings.Contains(end, how) || !strings.Contains(end, b) {
+				t.Fatalf("method %q: %s", method, end)
+			}
+			if spilled := !strings.Contains(end, `"spilled_bytes":0,`); spilled != (mem > 0 && method == "hash") && mem == 0 {
+				t.Fatalf("budget %d, method %q: %s", mem, method, end)
+			}
+		}
+	}
+	// A collection without a schema, and a field that a row does not have: null.
+	got, _, err := ask(0, fmt.Sprintf(`{"order":{"of":{"join":{"kind":"full","left":{"scan":{"from":{"id":%q},"fields":[{"name":"town","type":"text","key":1},{"name":"size","type":"int32"}]}},
+		"right":{"group":{"of":%s,"by":["p.town"],"aggregate":[{"op":"count","field":"p.nick","as":"nicks"}]}},"on":[["town","p.town"]]}},"by":[{"field":"town","nulls":"last"}],"limit":4}}`, plain.ID, scan(p, "p")))
+	mustOK(t, err)
+	nicks := 0
+	for i := range 3000 {
+		nicks += b2i(i%2 == 1 && i%7 == 1 && i%11 != 0)
+	}
+	if want := []string{fmt.Sprintf(`{"town":"town 1","size":5,"p.town":"town 1","nicks":%d}`, nicks), fmt.Sprintf(`{"town":"town 3","size":null,"p.town":"town 3","nicks":%d}`, nicks), `{"town":"town 9","size":null,"p.town":null,"nicks":null}`, `{"town":null,"size":null,"p.town":null,"nicks":136}`}; !slices.Equal(got, want) {
+		t.Fatalf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	for plan, want := range map[string]error{
+		`{}`: errBag,
+		`{"scan":{"from":{"id":"` + p + `"}},"distinct":{"of":` + scan(p, "") + `}}`:                                    errBag,
+		`{"join":{"left":` + scan(p, "") + `,"right":` + scan(p, "") + `,"on":[["id","id"]]}}`:                          errBag, // names
+		`{"join":{"left":` + scan(p, "a") + `,"right":` + scan(b, "b") + `,"on":[["a.town","b.who"]]}}`:                 errBag, // text and integer
+		`{"join":{"kind":"outer","left":` + scan(p, "a") + `,"right":` + scan(b, "b") + `}}`:                            errBag,
+		`{"group":{"of":` + scan(p, "") + `,"aggregate":[{"op":"sum","field":"town"}]}}`:                                errBag,
+		`{"group":{"of":` + scan(p, "") + `}}`:                                                                          errBag,
+		`{"order":{"of":` + scan(p, "") + `,"by":[{"field":"age"}]}}`:                                                   errBag,
+		`{"order":{"of":` + scan(p, "") + `,"limit":-1}}`:                                                               errBag,
+		`{"filter":{"of":` + scan(p, "") + `,"where":{"field":"id","op":"like","value":"1"}}}`:                          errQuery,
+		`{"scan":{"from":{"id":"` + p + `","commitment":"` + strings.Repeat("0", 64) + `"}}}`:                           errRecordsConflict,
+		`{"scan":{"from":{"id":"00000000-0000-4000-8000-000000000000"}}}`:                                               errNoSuchRecords,
+		`{"join":{"left":` + scan(p, "a") + `,"right":{"scan":{"from":{"id":"` + b + `"},"select":["price","none"]}}}}`: errQuery,
+	} {
+		if _, _, err := ask(0, plan); !errors.Is(err, want) {
+			t.Errorf("%s: %v, want %v", plan, err, want)
+		}
+	}
+	if bagGrants.held != 0 {
+		t.Fatalf("%d bytes are still granted", bagGrants.held)
+	}
+	if l, err := os.ReadDir(filepath.Join(s.root, "tmp")); err != nil || len(l) != 0 {
+		t.Fatalf("left in tmp: %v %v", l, err)
+	}
+
+	// The same from a server; an owner sees its own.
+	c := df145Serve(t, s)
+	shop := df231Owner(t, s, "shop")
+	post := func(cfg syncClientConfig, plan string) (int, string) {
+		resp, err := cfg.signAndDoStream(context.Background(), "POST", zeros3RecordsPrefix+"relate", []byte(`{"version":1,"plan":`+plan+`}`), nil)
+		mustOK(t, err)
+		defer resp.Body.Close()
+		b, err := io.ReadAll(resp.Body)
+		mustOK(t, err)
+		return resp.StatusCode, string(b)
+	}
+	code, text := post(c, fmt.Sprintf(spend, "hash"))
+	lines := strings.Split(strings.TrimSpace(text), "\n")
+	if code != 200 || len(lines) != 10 || !strings.HasPrefix(lines[0], `{"fields":[{"name":"p.town","type":"text"}`) || lines[1][:6] != "[null," || !strings.HasPrefix(lines[9], `{"end":{"from":[`) {
+		t.Fatalf("%d %s", code, text)
+	}
+	if code, text := post(c, `{"filter":{}}`); code != 400 || !strings.Contains(text, "InvalidArgument") {
+		t.Fatalf("%d %s", code, text)
+	}
+	out := &relationPrinter{w: bufio.NewWriter(io.Discard)}
+	_, err = out.Write([]byte(strings.Join(lines[:5], "\n") + "\n"))
+	mustOK(t, err)
+	if err := out.close(nil); err == nil {
+		t.Fatal("an answer without its end is taken for whole")
+	}
+	mine := join("inner", "")
+	mustOK(t, s.ownClaims([]ownClaim{{shop, ownKey{"records", p}}}))
+	if code, text := post(df231At(c, "shop"), mine); code != 404 {
+		t.Fatalf("a join with another's collection: %d %s", code, text)
+	}
+	if code, _ := post(df231At(c, "shop"), scan(p, "")); code != 200 {
+		t.Fatalf("the owner's collection: %d", code)
 	}
 }

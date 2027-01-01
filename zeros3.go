@@ -361269,7 +361269,8 @@ func (s *Store) VectorPlaces(source, field string, gen uint64) (out []VectorPlac
 //
 // Memory. A query has one budget (bagMem), charged with what is allocated, not with what is used of it: pages of rows, tables, columns of
 // batches. Rows wait in pages as bytes, in the form in which they are also written to disk. When a page is wanted and there is none, the
-// operator that can free the most lets go of a part, whichever operator asked. Nothing is refused for being large as long as the spill
+// operator that can free the most lets go of a part, whichever operator asked. What says where pages are on disk (96 bytes a page) is charged as
+// well, and may pass the budget by that much while pages are written. Nothing is refused for being large as long as the spill
 // file may grow; a budget below what the operators need at the least (some pages each) is refused, and so is a full spill file.
 //
 //	hash join   the built side in 16 parts by the hash of the key. Parts are let go one by one, and rows of the other side that belong to
@@ -361440,6 +361441,13 @@ func (m *bagMem) charge(n int64) {
 	m.mu.Unlock()
 }
 
+// over reports that what could not wait went over the limit: then pages are not used again until something was let go of.
+func (m *bagMem) over() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.used > m.limit
+}
+
 // avail is what can be taken without letting go of anything.
 func (m *bagMem) avail() int64 {
 	m.mu.Lock()
@@ -361496,7 +361504,11 @@ func (m *bagMem) page(n int) ([]byte, error) {
 		if l := len(m.free); l > 0 {
 			b := m.free[l-1]
 			m.free = m.free[:l-1]
-			return b[:0], nil
+			if !m.over() {
+				return b[:0], nil
+			}
+			m.charge(-int64(m.size))
+			continue
 		}
 		if m.take(int64(m.size)) {
 			return make([]byte, 0, m.size), nil
@@ -361505,6 +361517,18 @@ func (m *bagMem) page(n int) ([]byte, error) {
 			return nil, err
 		}
 	}
+}
+
+// rowPage is page for a run, which also keeps a few bytes for each of its pages until it drops them.
+func (m *bagMem) rowPage(n int) ([]byte, error) {
+	if err := m.need(bagPageMeta); err != nil {
+		return nil, err
+	}
+	b, err := m.page(n)
+	if err != nil {
+		m.charge(-bagPageMeta)
+	}
+	return b, err
 }
 
 // give takes a page back.
@@ -361615,30 +361639,26 @@ type bagRun struct {
 func (r *bagRun) room(n int) (b []byte, ref uint64, err error) {
 	l := len(r.pages) - 1
 	if l < 0 || r.pages[l].b == nil || cap(r.pages[l].b)-len(r.pages[l].b) < n {
-		var page []byte
-		if r.out && l >= 0 && r.pages[l].b != nil {
-			if page, err = r.shed(l); err != nil {
-				return nil, 0, err
-			}
-			if cap(page) < n || cap(page) != r.m.size {
-				r.m.give(page)
-				page = nil
-			}
-		}
-		if page == nil {
-			if page, err = r.m.page(n); err != nil { // this run may have been let go meanwhile
-				return nil, 0, err
-			}
-		}
 		if r.out && l >= 0 && r.pages[l].b != nil {
 			old, err := r.shed(l)
 			if err != nil {
-				r.m.give(page)
 				return nil, 0, err
 			}
 			r.m.give(old)
 		}
-		r.m.charge(bagPageMeta)
+		page, err := r.m.rowPage(n) // this run may have been let go meanwhile
+		if err != nil {
+			return nil, 0, err
+		}
+		if l = len(r.pages) - 1; r.out && l >= 0 && r.pages[l].b != nil {
+			old, err := r.shed(l)
+			if err != nil {
+				r.m.give(page)
+				r.m.charge(-bagPageMeta)
+				return nil, 0, err
+			}
+			r.m.give(old)
+		}
 		r.pages = append(r.pages, bagPage{b: page[:0]})
 		l = len(r.pages) - 1
 	}
@@ -363525,7 +363545,8 @@ type bagMerge struct {
 	hold  []byte
 	cur   []byte // the row that is paired now
 	rest  *bagBatch
-	at    int // in rest
+	wideR []tqCol // its columns by place in all
+	at    int     // in rest
 	done  bool
 	last  []byte // the key of the group before
 
@@ -363538,6 +363559,8 @@ type bagMerge struct {
 	i, j, k int    // rows i to j have the group's key; k is next for cur
 	atRow   []int32
 	marks   [][]byte
+	spare   []byte // held rows of pairs whose group is gone
+	kept    int    // so many pairs
 }
 
 const (
@@ -363566,6 +363589,11 @@ func bagMergeJoin(m *bagMem, l, r bagOp, spec bagJoinSpec) (*bagMerge, error) {
 		j.close()
 		return nil, err
 	}
+	if err := m.need(int64(m.size)); err != nil {
+		j.close()
+		return nil, err
+	}
+	j.spare = make([]byte, 0, m.size)
 	j.group = bagRun{m: m, st: &j.st}
 	m.ops = append(m.ops, j)
 	m.merges++
@@ -363626,6 +363654,8 @@ func (j *bagMerge) close() {
 		j.endScan()
 		j.group.clear()
 	}
+	j.m.charge(-int64(cap(j.spare)))
+	j.spare = nil
 	j.wide.close()
 	j.m, j.state = nil, bagMergeEnd
 }
@@ -363680,6 +363710,8 @@ func (j *bagMerge) peek() (key []byte, null, ok bool, err error) {
 			if j.at = 0; j.rest == nil {
 				j.done = true
 				j.shut(s)
+			} else {
+				j.wideR = j.shifted(j.rest.cols, s)
 			}
 			continue
 		}
@@ -363692,8 +363724,30 @@ func (j *bagMerge) peek() (key []byte, null, ok bool, err error) {
 	return nil, false, false, nil
 }
 
+// keep copies the held rows of pairs that are not judged yet: batches are filled over many keys, and their groups do not stay. There is
+// room, as pairUp adds no more than that.
+func (j *bagMerge) keep() {
+	var of *byte
+	var as []byte
+	if j.kept == 0 {
+		j.spare = j.spare[:0]
+	}
+	for i, h := range j.held[j.kept:] {
+		if of != &h[0] {
+			at := len(j.spare)
+			j.spare = append(j.spare, h...)
+			of, as = &h[0], j.spare[at:]
+		}
+		j.held[j.kept+i] = as
+	}
+	j.kept = len(j.held)
+}
+
 // load holds the next group; false: there is none.
 func (j *bagMerge) load() (bool, error) {
+	if len(j.held) > 0 {
+		j.keep()
+	}
 	j.group.clear()
 	j.group.out, j.every, j.have = false, false, false
 	key, null, ok, err := j.peek()
@@ -363708,7 +363762,7 @@ func (j *bagMerge) load() (bool, error) {
 	}
 	j.gkey = append(j.gkey[:0], key...)
 	for ok && bytes.Equal(key, j.gkey) {
-		row := j.buildRow(j.rest.cols, j.shifted(j.rest.cols, j.side), j.side, j.rest.at(j.at), -1)
+		row := j.buildRow(j.rest.cols, j.wideR, j.side, j.rest.at(j.at), -1)
 		b, _, err := j.group.room(len(row))
 		if err != nil {
 			return false, err
@@ -363762,6 +363816,7 @@ func (j *bagMerge) judge() (*bagBatch, error) {
 	if len(j.from) == 0 {
 		return nil, nil
 	}
+	j.kept = 0
 	j.atRow = append(j.atRow[:0], j.from...)
 	for i, k := range j.from {
 		j.from[i] = int32(j.ask.at(int(k)))
@@ -363793,9 +363848,10 @@ func (j *bagMerge) judge() (*bagBatch, error) {
 // pairUp pairs rows i to j with the group until a batch is full, which it gives. At the end scan is nil.
 func (j *bagMerge) pairUp() (*bagBatch, error) {
 	x := j.scan
+	heldOut := j.lone[j.side] || j.met[j.side]
 	for {
 		if j.cur == nil {
-			if !x.more() { // the page is left: pairs of its rows first
+			if x.buf != nil && !x.more() || heldOut && !x.more() { // the page is left, or is marked: pairs of its rows first
 				if b, err := j.judge(); b != nil || err != nil {
 					return b, err
 				}
@@ -363822,7 +363878,7 @@ func (j *bagMerge) pairUp() (*bagBatch, error) {
 				}
 			}
 			j.k++
-			if j.add(int32(j.k-1), j.cur) {
+			if j.add(int32(j.k-1), j.cur) || j.bytes > cap(j.spare) {
 				if b, err := j.judge(); b != nil || err != nil {
 					return b, err
 				}
@@ -363858,6 +363914,9 @@ func (j *bagMerge) next() (*bagBatch, error) {
 				j.i++
 			}
 			if j.i >= len(j.ends) {
+				if b, err := j.judge(); b != nil || err != nil {
+					return b, err
+				}
 				j.state = bagMergeAlone
 				continue
 			}
@@ -364195,11 +364254,10 @@ func (t *bagGroups) reserve(i, n int) error {
 		if l := len(p.rows.pages) - 1; l >= 0 && cap(p.rows.pages[l].b)-len(p.rows.pages[l].b) >= n {
 			return nil
 		}
-		page, err := t.m.page(n)
+		page, err := t.m.rowPage(n)
 		if err != nil {
 			return err
 		}
-		t.m.charge(bagPageMeta)
 		p.rows.pages = append(p.rows.pages, bagPage{b: page})
 	}
 }
@@ -365339,11 +365397,10 @@ func (x *bagSort) put(row []byte) error {
 		if l := len(x.rows.pages) - 1; l >= 0 && cap(x.rows.pages[l].b)-len(x.rows.pages[l].b) >= len(row) {
 			break
 		}
-		page, err := x.m.page(len(row))
+		page, err := x.m.rowPage(len(row))
 		if err != nil {
 			return err
 		}
-		x.m.charge(bagPageMeta)
 		x.rows.pages = append(x.rows.pages, bagPage{b: page})
 	}
 	b, ref, err := x.rows.room(len(row))
@@ -365885,7 +365942,7 @@ type RelationJoin struct {
 	Where  *QueryExpr   `json:"where,omitempty"`
 	Select []string     `json:"select,omitempty"`
 	Method string       `json:"method,omitempty"` // merge (inputs are put in order if they are not), hash; none: merge if they are in order
-	Hold   string       `json:"hold,omitempty"`   // left or right (none): the side that is held, best the smaller one
+	Hold   string       `json:"hold,omitempty"`   // left or right: the side that is held; none: the one that has fewer rows at the most
 }
 
 // RelationGroup groups the rows of Of by fields.
@@ -366185,6 +366242,9 @@ func (s *Store) relationJoin(m *bagMem, q *RelationJoin, of func(*RelationNode) 
 		return nil, err
 	}
 	spec := bagJoinSpec{kind: BagJoinKind(kind), build: b2i(q.Hold != "left")}
+	if a, b := bagMost(l), bagMost(r); q.Hold == "" && a >= 0 && (b < 0 || a < b) {
+		spec.build = 0
+	}
 	all := append(slices.Clone(l.fields()), r.fields()...)
 	seen := map[string]bool{}
 	for _, f := range all {
@@ -366242,6 +366302,34 @@ func (s *Store) relationJoin(m *bagMem, q *RelationJoin, of func(*RelationNode) 
 		return nil, err
 	}
 	return x, nil
+}
+
+// bagMost is how many rows an operator gives at the most; -1: not known without reading.
+func bagMost(x bagOp) int64 {
+	switch x := x.(type) {
+	case *bagScan:
+		return x.p.src.count()
+	case *bagFilter:
+		return bagMost(x.in)
+	case *bagPick:
+		return bagMost(x.in)
+	case *bagGroup:
+		if len(x.keys) == 0 {
+			return 1
+		}
+		return bagMost(x.in)
+	case *bagSort:
+		n := bagMost(x.in)
+		if x.keep >= 0 && (n < 0 || n > x.keep) {
+			n = x.keep
+		}
+		return n
+	case *bagJoin:
+		if x.spec.kind >= BagSemi {
+			return bagMost(x.in[0])
+		}
+	}
+	return -1
 }
 
 // bagAlign puts the pairs of keys in the order in which a side comes, if all of them are its first fields: then a merge can use it.
