@@ -1,0 +1,2923 @@
+{
+  "source_sha256": "f04870220dda2b97d2489ac914d9614429a93c25c724f8ecc7adb340a71f50c4",
+  "rows": 21559,
+  "sqlite": "3.55.0",
+  "results": [
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "14a24e01fd23fad4f74ce838bc20e9c971553eace3351d3fa91e157d59af3985",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 3621912,
+        "run_read": 3621912,
+        "initial": 28,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 17349418
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "d8f87d76c23320f6f9a3b701cff557d7ed56db30fc6935897a1d2b7341ecc604",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 3621912,
+        "run_read": 3621912,
+        "initial": 28,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 23446,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 12320067
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "88bc3366fd20655243cd26e6e75d1674b373f2856b47d112082a66253022cfdf",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 3621912,
+        "run_read": 3621912,
+        "initial": 28,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 60430,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 12357051
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "b86b2335c64c7d04daa217fc36a03a976500d4698dad95d4f453897f2b2fe5be",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 3621912,
+        "run_read": 3621912,
+        "initial": 28,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 232801,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 12529422
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "14a24e01fd23fad4f74ce838bc20e9c971553eace3351d3fa91e157d59af3985",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 7,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 13727506
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "d8f87d76c23320f6f9a3b701cff557d7ed56db30fc6935897a1d2b7341ecc604",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 7,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 23446,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 8698155
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "88bc3366fd20655243cd26e6e75d1674b373f2856b47d112082a66253022cfdf",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 7,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 60430,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 8735139
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "b86b2335c64c7d04daa217fc36a03a976500d4698dad95d4f453897f2b2fe5be",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 7,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 232801,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 8907510
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "14a24e01fd23fad4f74ce838bc20e9c971553eace3351d3fa91e157d59af3985",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 13727506
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "d8f87d76c23320f6f9a3b701cff557d7ed56db30fc6935897a1d2b7341ecc604",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 23446,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 8698155
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "88bc3366fd20655243cd26e6e75d1674b373f2856b47d112082a66253022cfdf",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 60430,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 8735139
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "b86b2335c64c7d04daa217fc36a03a976500d4698dad95d4f453897f2b2fe5be",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1810956,
+        "run_read": 1810956,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 232801,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 8907510
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "991626952e4cd1a454d214c584565a002fd9e479680dc6081d4d369cab0249ba",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1466012,
+        "run_read": 1466012,
+        "initial": 12,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 13037618
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "8f8425cfc8f3f055a249d115057b4d884ddb59f1bc30df1c3e75cd60a8efc23c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1466012,
+        "run_read": 1466012,
+        "initial": 12,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 21142,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8005963
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "73c49d7f53f978682e6af7f2a3c6d5e7ebcafa3a9c0f502e73d7180f07632cc5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1466012,
+        "run_read": 1466012,
+        "initial": 12,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 59729,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8044550
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "e5e5e5383fe9aa0703ed2da31d8f205e65a959f523d244d014dcbc4f1a5b60b5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1466012,
+        "run_read": 1466012,
+        "initial": 12,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 228266,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8213087
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "991626952e4cd1a454d214c584565a002fd9e479680dc6081d4d369cab0249ba",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 11571606
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "8f8425cfc8f3f055a249d115057b4d884ddb59f1bc30df1c3e75cd60a8efc23c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21142,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 6539951
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "73c49d7f53f978682e6af7f2a3c6d5e7ebcafa3a9c0f502e73d7180f07632cc5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 59729,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 6578538
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "e5e5e5383fe9aa0703ed2da31d8f205e65a959f523d244d014dcbc4f1a5b60b5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 228266,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 6747075
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "991626952e4cd1a454d214c584565a002fd9e479680dc6081d4d369cab0249ba",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 11571606
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "8f8425cfc8f3f055a249d115057b4d884ddb59f1bc30df1c3e75cd60a8efc23c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21142,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 6539951
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "73c49d7f53f978682e6af7f2a3c6d5e7ebcafa3a9c0f502e73d7180f07632cc5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 59729,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 6578538
+    },
+    {
+      "keys": [
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "e5e5e5383fe9aa0703ed2da31d8f205e65a959f523d244d014dcbc4f1a5b60b5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 733006,
+        "run_read": 733006,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 228266,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 6747075
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "7522c81ae67b95504148c1d87876ccf3404c93c1fd4d0a62f0499861981c846f",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1099300,
+        "run_read": 1099300,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 26302,
+      "full_io": 32386446,
+      "deferred_io": 12304194
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "327793da673b1f515092576e20588974cbb71f146546f5a6af14e7cd9c3ad64b",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1099300,
+        "run_read": 1099300,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 21652,
+      "tie_read": 887,
+      "full_io": 32386446,
+      "deferred_io": 7273049
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "c655d47ef492796227febcaa361c5c2fe8eb5f65eb54185f6635d447cd3fa8b4",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1099300,
+        "run_read": 1099300,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 59458,
+      "tie_read": 1426,
+      "full_io": 32386446,
+      "deferred_io": 7310855
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "6fee3902e55993b77b1c55ca36a577fc51e54058bb64af39f520ba6355ee1ffc",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1099300,
+        "run_read": 1099300,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 226050,
+      "tie_read": 1309,
+      "full_io": 32386446,
+      "deferred_io": 7477447
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "7522c81ae67b95504148c1d87876ccf3404c93c1fd4d0a62f0499861981c846f",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 26302,
+      "full_io": 21590964,
+      "deferred_io": 11204894
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "327793da673b1f515092576e20588974cbb71f146546f5a6af14e7cd9c3ad64b",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21652,
+      "tie_read": 887,
+      "full_io": 21590964,
+      "deferred_io": 6173749
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "c655d47ef492796227febcaa361c5c2fe8eb5f65eb54185f6635d447cd3fa8b4",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 59458,
+      "tie_read": 1426,
+      "full_io": 21590964,
+      "deferred_io": 6211555
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "6fee3902e55993b77b1c55ca36a577fc51e54058bb64af39f520ba6355ee1ffc",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 226050,
+      "tie_read": 1309,
+      "full_io": 21590964,
+      "deferred_io": 6378147
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "7522c81ae67b95504148c1d87876ccf3404c93c1fd4d0a62f0499861981c846f",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 26302,
+      "full_io": 10795482,
+      "deferred_io": 11204894
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "327793da673b1f515092576e20588974cbb71f146546f5a6af14e7cd9c3ad64b",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21652,
+      "tie_read": 887,
+      "full_io": 10795482,
+      "deferred_io": 6173749
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "c655d47ef492796227febcaa361c5c2fe8eb5f65eb54185f6635d447cd3fa8b4",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 59458,
+      "tie_read": 1426,
+      "full_io": 10795482,
+      "deferred_io": 6211555
+    },
+    {
+      "keys": [
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "6fee3902e55993b77b1c55ca36a577fc51e54058bb64af39f520ba6355ee1ffc",
+      "distinct": 21504,
+      "largest_tie": 2,
+      "selected_max_tie": 2,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 549650,
+        "run_read": 549650,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 226050,
+      "tie_read": 1309,
+      "full_io": 10795482,
+      "deferred_io": 6378147
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "9b0d5ad7be1da7fde88c577ea58a61f84f45e569c09382c7efd98e5e7824baa1",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1177954,
+        "run_read": 1177954,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 5052797,
+      "full_io": 32386446,
+      "deferred_io": 12461502
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "4c700b87c669b64fe19ec3d4669bb0a37a76c6ade729cce096a283df4d976971",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1177954,
+        "run_read": 1177954,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 1112025,
+      "tie_read": 1112025,
+      "full_io": 32386446,
+      "deferred_io": 8520730
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "f3e57df5ba5af7b4ae8022e5d6e2cc285f62fa05ee3cf8d26e1edc3dee3665f8",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1177954,
+        "run_read": 1177954,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 1112025,
+      "tie_read": 1112025,
+      "full_io": 32386446,
+      "deferred_io": 8520730
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "05898b4747fe77d4d9e0a78f9a2f86df83296dc3d4b6ae04dd02bfd3f649a7fe",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 3866,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1177954,
+        "run_read": 1177954,
+        "initial": 9,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 971942,
+      "tie_read": 971942,
+      "full_io": 32386446,
+      "deferred_io": 8380647
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "9b0d5ad7be1da7fde88c577ea58a61f84f45e569c09382c7efd98e5e7824baa1",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 5052797,
+      "full_io": 21590964,
+      "deferred_io": 11283548
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "4c700b87c669b64fe19ec3d4669bb0a37a76c6ade729cce096a283df4d976971",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 1112025,
+      "tie_read": 1112025,
+      "full_io": 21590964,
+      "deferred_io": 7342776
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "f3e57df5ba5af7b4ae8022e5d6e2cc285f62fa05ee3cf8d26e1edc3dee3665f8",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 1112025,
+      "tie_read": 1112025,
+      "full_io": 21590964,
+      "deferred_io": 7342776
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "05898b4747fe77d4d9e0a78f9a2f86df83296dc3d4b6ae04dd02bfd3f649a7fe",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 3866,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 3,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 971942,
+      "tie_read": 971942,
+      "full_io": 21590964,
+      "deferred_io": 7202693
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "9b0d5ad7be1da7fde88c577ea58a61f84f45e569c09382c7efd98e5e7824baa1",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 5052797,
+      "full_io": 10795482,
+      "deferred_io": 11283548
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "4c700b87c669b64fe19ec3d4669bb0a37a76c6ade729cce096a283df4d976971",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 1112025,
+      "tie_read": 1112025,
+      "full_io": 10795482,
+      "deferred_io": 7342776
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "f3e57df5ba5af7b4ae8022e5d6e2cc285f62fa05ee3cf8d26e1edc3dee3665f8",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 5044,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 1112025,
+      "tie_read": 1112025,
+      "full_io": 10795482,
+      "deferred_io": 7342776
+    },
+    {
+      "keys": [
+        "project"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "05898b4747fe77d4d9e0a78f9a2f86df83296dc3d4b6ae04dd02bfd3f649a7fe",
+      "distinct": 8,
+      "largest_tie": 5044,
+      "selected_max_tie": 3866,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 588977,
+        "run_read": 588977,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 971942,
+      "tie_read": 971942,
+      "full_io": 10795482,
+      "deferred_io": 7202693
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "9b0d5ad7be1da7fde88c577ea58a61f84f45e569c09382c7efd98e5e7824baa1",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 4319,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1889772,
+        "run_read": 1889772,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 5052797,
+      "full_io": 32386446,
+      "deferred_io": 13885138
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "4c700b87c669b64fe19ec3d4669bb0a37a76c6ade729cce096a283df4d976971",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 2584,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1889772,
+        "run_read": 1889772,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 555932,
+      "tie_read": 555932,
+      "full_io": 32386446,
+      "deferred_io": 9388273
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "f3e57df5ba5af7b4ae8022e5d6e2cc285f62fa05ee3cf8d26e1edc3dee3665f8",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 2584,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1889772,
+        "run_read": 1889772,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 555932,
+      "tie_read": 555932,
+      "full_io": 32386446,
+      "deferred_io": 9388273
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "05898b4747fe77d4d9e0a78f9a2f86df83296dc3d4b6ae04dd02bfd3f649a7fe",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 3704,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1889772,
+        "run_read": 1889772,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 935645,
+      "tie_read": 935645,
+      "full_io": 32386446,
+      "deferred_io": 9767986
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "9b0d5ad7be1da7fde88c577ea58a61f84f45e569c09382c7efd98e5e7824baa1",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 4319,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 5052797,
+      "full_io": 21590964,
+      "deferred_io": 11995366
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "4c700b87c669b64fe19ec3d4669bb0a37a76c6ade729cce096a283df4d976971",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 2584,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 555932,
+      "tie_read": 555932,
+      "full_io": 21590964,
+      "deferred_io": 7498501
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "f3e57df5ba5af7b4ae8022e5d6e2cc285f62fa05ee3cf8d26e1edc3dee3665f8",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 2584,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 555932,
+      "tie_read": 555932,
+      "full_io": 21590964,
+      "deferred_io": 7498501
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "05898b4747fe77d4d9e0a78f9a2f86df83296dc3d4b6ae04dd02bfd3f649a7fe",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 3704,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 935645,
+      "tie_read": 935645,
+      "full_io": 21590964,
+      "deferred_io": 7878214
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "9b0d5ad7be1da7fde88c577ea58a61f84f45e569c09382c7efd98e5e7824baa1",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 4319,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 5052797,
+      "full_io": 10795482,
+      "deferred_io": 11995366
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "4c700b87c669b64fe19ec3d4669bb0a37a76c6ade729cce096a283df4d976971",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 2584,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 555932,
+      "tie_read": 555932,
+      "full_io": 10795482,
+      "deferred_io": 7498501
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "f3e57df5ba5af7b4ae8022e5d6e2cc285f62fa05ee3cf8d26e1edc3dee3665f8",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 2584,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 555932,
+      "tie_read": 555932,
+      "full_io": 10795482,
+      "deferred_io": 7498501
+    },
+    {
+      "keys": [
+        "project",
+        "key"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "05898b4747fe77d4d9e0a78f9a2f86df83296dc3d4b6ae04dd02bfd3f649a7fe",
+      "distinct": 16,
+      "largest_tie": 4319,
+      "selected_max_tie": 3704,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 944886,
+        "run_read": 944886,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 935645,
+      "tie_read": 935645,
+      "full_io": 10795482,
+      "deferred_io": 7878214
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "427e11208768efe05877e6dca860d05b4b2d0da7a2ae077b20612bb46f575e43",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1910960,
+        "run_read": 1910960,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 13927514
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "7201138f5fec3c0a321614e663a4b537020fb11a87ceb9953108bc923fdc057d",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1910960,
+        "run_read": 1910960,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 21353,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8896070
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "a4d088a861ce5e21d1f5c057ae4aaeb7c88d3f1f2c1b42f262be6a6b9d25683b",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1910960,
+        "run_read": 1910960,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 56390,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8931107
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "69160d616ed44c0d724f8c72a9d850a75c4e8f32234587ef55afd4ef308d83c4",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1910960,
+        "run_read": 1910960,
+        "initial": 15,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 256326,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 9131043
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "427e11208768efe05877e6dca860d05b4b2d0da7a2ae077b20612bb46f575e43",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 12016554
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "7201138f5fec3c0a321614e663a4b537020fb11a87ceb9953108bc923fdc057d",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21353,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 6985110
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "a4d088a861ce5e21d1f5c057ae4aaeb7c88d3f1f2c1b42f262be6a6b9d25683b",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 56390,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 7020147
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "69160d616ed44c0d724f8c72a9d850a75c4e8f32234587ef55afd4ef308d83c4",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 256326,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 7220083
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "427e11208768efe05877e6dca860d05b4b2d0da7a2ae077b20612bb46f575e43",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 12016554
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "7201138f5fec3c0a321614e663a4b537020fb11a87ceb9953108bc923fdc057d",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21353,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 6985110
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "a4d088a861ce5e21d1f5c057ae4aaeb7c88d3f1f2c1b42f262be6a6b9d25683b",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 56390,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 7020147
+    },
+    {
+      "keys": [
+        "project",
+        "t"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "69160d616ed44c0d724f8c72a9d850a75c4e8f32234587ef55afd4ef308d83c4",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 955480,
+        "run_read": 955480,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 256326,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 7220083
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "991626952e4cd1a454d214c584565a002fd9e479680dc6081d4d369cab0249ba",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1832306,
+        "run_read": 1832306,
+        "initial": 14,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 13770206
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "8f8425cfc8f3f055a249d115057b4d884ddb59f1bc30df1c3e75cd60a8efc23c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1832306,
+        "run_read": 1832306,
+        "initial": 14,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 21142,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8738551
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "73c49d7f53f978682e6af7f2a3c6d5e7ebcafa3a9c0f502e73d7180f07632cc5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1832306,
+        "run_read": 1832306,
+        "initial": 14,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 59729,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8777138
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "e5e5e5383fe9aa0703ed2da31d8f205e65a959f523d244d014dcbc4f1a5b60b5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 1832306,
+        "run_read": 1832306,
+        "initial": 14,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 228266,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 8945675
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "991626952e4cd1a454d214c584565a002fd9e479680dc6081d4d369cab0249ba",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 11937900
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "8f8425cfc8f3f055a249d115057b4d884ddb59f1bc30df1c3e75cd60a8efc23c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21142,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 6906245
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "73c49d7f53f978682e6af7f2a3c6d5e7ebcafa3a9c0f502e73d7180f07632cc5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 59729,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 6944832
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "e5e5e5383fe9aa0703ed2da31d8f205e65a959f523d244d014dcbc4f1a5b60b5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 4,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 228266,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 7113369
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "991626952e4cd1a454d214c584565a002fd9e479680dc6081d4d369cab0249ba",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 11937900
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "8f8425cfc8f3f055a249d115057b4d884ddb59f1bc30df1c3e75cd60a8efc23c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21142,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 6906245
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "73c49d7f53f978682e6af7f2a3c6d5e7ebcafa3a9c0f502e73d7180f07632cc5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 59729,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 6944832
+    },
+    {
+      "keys": [
+        "t",
+        "v"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "e5e5e5383fe9aa0703ed2da31d8f205e65a959f523d244d014dcbc4f1a5b60b5",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 916153,
+        "run_read": 916153,
+        "initial": 1,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 228266,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 7113369
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 65536,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "dde43c1b4d3a129f10fde3d4d752144453cb6f3c253c034f647ef2b47b7f0b79",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 2761604,
+        "run_read": 2761604,
+        "initial": 22,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 15628802
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 65536,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "848d566bc8bb2fab6431633431196a9caf451ba21c531d416d09501ca4d0517c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 2761604,
+        "run_read": 2761604,
+        "initial": 22,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 21390,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 10597395
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 65536,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "69c0dec838aac4d34ee914785b6b678007d7b8d599a89325e4317fa311bda186",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 2761604,
+        "run_read": 2761604,
+        "initial": 22,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 54381,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 10630386
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 65536,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "59e13caf5254448c90c18f36a84d26b6984e178216a01908f00c09c3e8519751",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 16193223,
+        "run_read": 16193223,
+        "initial": 83,
+        "levels": 2
+      },
+      "narrow": {
+        "run_write": 2761604,
+        "run_read": 2761604,
+        "initial": 22,
+        "levels": 1
+      },
+      "payload_write": 5052797,
+      "payload_read": 254193,
+      "tie_read": 0,
+      "full_io": 32386446,
+      "deferred_io": 10830198
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 262144,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "dde43c1b4d3a129f10fde3d4d752144453cb6f3c253c034f647ef2b47b7f0b79",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 6,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 12867198
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 262144,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "848d566bc8bb2fab6431633431196a9caf451ba21c531d416d09501ca4d0517c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 6,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21390,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 7835791
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 262144,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "69c0dec838aac4d34ee914785b6b678007d7b8d599a89325e4317fa311bda186",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 6,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 54381,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 7868782
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 262144,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "59e13caf5254448c90c18f36a84d26b6984e178216a01908f00c09c3e8519751",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 10795482,
+        "run_read": 10795482,
+        "initial": 21,
+        "levels": 1
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 6,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 254193,
+      "tie_read": 0,
+      "full_io": 21590964,
+      "deferred_io": 8068594
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 1048576,
+      "limit": 21559,
+      "skip": 0,
+      "output": 21559,
+      "sha256": "dde43c1b4d3a129f10fde3d4d752144453cb6f3c253c034f647ef2b47b7f0b79",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 5052797,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 12867198
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 1048576,
+      "limit": 100,
+      "skip": 0,
+      "output": 100,
+      "sha256": "848d566bc8bb2fab6431633431196a9caf451ba21c531d416d09501ca4d0517c",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 21390,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 7835791
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 1048576,
+      "limit": 256,
+      "skip": 500,
+      "output": 256,
+      "sha256": "69c0dec838aac4d34ee914785b6b678007d7b8d599a89325e4317fa311bda186",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 54381,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 7868782
+    },
+    {
+      "keys": [
+        "filename"
+      ],
+      "budget": 1048576,
+      "limit": 1000,
+      "skip": 7000,
+      "output": 1000,
+      "sha256": "59e13caf5254448c90c18f36a84d26b6984e178216a01908f00c09c3e8519751",
+      "distinct": 21559,
+      "largest_tie": 1,
+      "selected_max_tie": 1,
+      "full": {
+        "run_write": 5397741,
+        "run_read": 5397741,
+        "initial": 6,
+        "levels": 0
+      },
+      "narrow": {
+        "run_write": 1380802,
+        "run_read": 1380802,
+        "initial": 2,
+        "levels": 0
+      },
+      "payload_write": 5052797,
+      "payload_read": 254193,
+      "tie_read": 0,
+      "full_io": 10795482,
+      "deferred_io": 8068594
+    }
+  ]
+}
