@@ -784,6 +784,113 @@ func TestDF255Snapshots(t *testing.T) {
 	}
 }
 
+// What the group made, together: a build in parts that is under way beside the graph that answers, loads that bring all kinds of index along, a
+// snapshot taken in between, and then history that is remote. Every way of every index answers for what it names, and the build still ends well.
+func TestDF255Group(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	df249Set(t, &annPageBytes, 1<<10)
+	df249Set(t, &remoteHedge, false)
+	df249Set(t, &annPartBytes, int64(100<<10))
+	r := rand.New(rand.NewPCG(255, 9))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id := must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
+	rows := df251Islands(r, 1600)
+	m := df251Map(rows)
+	models := map[uint64]df251Rows{}
+	load := func(part []df251Row, op string, indexes ...string) uint64 {
+		t.Helper()
+		l := VectorLoad{To: id, Op: op, Field: "emb", Source: fmt.Sprint(r.Uint64())}
+		at := must2(s.VectorLoadBegin(l))
+		must2(s.VectorLoadPart(at.Stage, df251Part(0, part, false)))
+		res := must2(s.VectorLoadCommit(t.Context(), at.Stage, int64(len(part)), "", indexes))
+		if len(res.Behind) > 0 {
+			t.Fatalf("indexes were left behind: %v", res.Behind)
+		}
+		c := df251Rows{}
+		for k, v := range m {
+			c[k] = v
+		}
+		models[res.Root.Gen] = c
+		return res.Root.Gen
+	}
+	load(rows, "put")
+	kinds := map[string]string{}
+	for _, kind := range []string{"graph", "cells", "quant"} {
+		kinds[kind] = must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "emb", Kind: kind, Tune: VectorTune{Sample: 50}})).ID
+	}
+	graph := kinds["graph"]
+	change := func(from int) []df251Row {
+		part := slices.Clone(rows[from : from+150])
+		for i := range part {
+			part[i].Emb = df251Vec(r, df251Dim)
+			m[part[i].key()] = part[i]
+		}
+		return part
+	}
+	// A transaction takes all three along, and so does not wait for a build.
+	gens := []uint64{load(change(0), "update", "all")}
+	// The graph is built anew, step by step, and answers meanwhile.
+	x, err := s.VectorIndexAdvance(t.Context(), graph, 0, true, 2)
+	if err != nil && !errors.Is(err, errAnnPaused) {
+		t.Fatal(err)
+	}
+	if x == nil || x.Building == nil || !x.Head {
+		t.Fatalf("a build in parts beside the graph that answers: %+v %v", x, err)
+	}
+	snap := must2(s.VectorSnapshotKeep(id, &VectorKeep{Name: "between"}))
+	if len(snap.Indexes) != 3 || snap.Source.Generation != gens[0] {
+		t.Fatalf("%+v", snap)
+	}
+	gens = append(gens, load(change(300), "update", "all"))
+	for _, ix := range kinds {
+		must2(s.VectorIndexRefresh(t.Context(), ix, 0, false))
+		if b := must2(json.Marshal(must2(s.vectorsOp(t.Context(), nil, "GET vectors/index-check", url.Values{"id": {ix}}.Encode(), nil)))); bytes.Contains(b, []byte(`"problems"`)) {
+			t.Fatalf("%s: %s", ix, b)
+		}
+	}
+	if x := must2(s.vectorIndexAt(graph, id)); x.Building != nil || !x.Head {
+		t.Fatalf("the build did not end: %+v", x)
+	}
+	gens = append(gens, load(change(700), "update", "all"))
+	must2(s.RecordsRetain(id, 1))
+	for _, ix := range kinds {
+		must2(s.RecordsRetain(ix, 1))
+	}
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, false)
+	for _, c := range []struct {
+		snapshot string
+		gen      uint64
+	}{{snap.Snapshot, gens[0]}, {"", gens[2]}} {
+		for kind, ix := range kinds {
+			for _, mode := range []string{"complete", "approx"} {
+				s = df255Fresh(t, dir, net)
+				v := df251Vec(r, df251Dim)
+				q := &VectorQuery{Version: 1, Snapshot: c.snapshot, Field: "emb", K: 8, Vectors: df251Asks(v), Mode: mode, Index: ix}
+				if c.snapshot == "" {
+					q.From = RecordsAt{ID: id, Generation: c.gen}
+				}
+				if mode == "approx" {
+					q.Recall = 0.8
+				}
+				vtOnly = map[string]string{"complete": "codes"}[mode]
+				a, err := s.VectorsQuery(t.Context(), q)
+				vtOnly = ""
+				mustOK(t, err)
+				if a.Stats.IndexAt == nil || a.Stats.IndexAt.ID != ix || a.Root.Generation != c.gen || a.Stats.Reads.Requests != net.gets.Load() || (a.Stats.Reads.Requests > 0) != (c.snapshot != "") {
+					t.Fatalf("%s %s %+v: %+v %+v, %d requests", kind, mode, c, a.Stats, *a.Stats.Reads, net.gets.Load())
+				}
+				want := df251Want(models[c.gen].nearest("l2sq", v, 8, func(df251Row) bool { return true }))
+				if got := df251Hits(a.Hits[0]); a.Stats.Complete && !slices.Equal(got, want) || mode == "complete" && !a.Stats.Complete {
+					t.Fatalf("%s %s: %+v\n%v, want\n%v", kind, mode, a.Stats, got, want)
+				}
+				mustOK(t, s.Close())
+			}
+		}
+	}
+}
+
 // A snapshot and what it names stay with their owner.
 func TestDF255Owners(t *testing.T) {
 	s := newTestStore(t)
