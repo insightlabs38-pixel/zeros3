@@ -109,7 +109,7 @@ func TestNativeFilteredBounded5363(t *testing.T) {
 	}
 	defer s.Close()
 	var schema TypedSchema
-	if e = json.Unmarshal([]byte(`{"fields":[{"name":"id","type":"int64"},{"name":"component","type":"int64"},{"name":"v","type":"vector(float32,128)"}],"key":["id"]}`), &schema); e != nil {
+	if e = json.Unmarshal([]byte(`{"fields":[{"name":"id","type":"int64"},{"name":"component","type":"int64"},{"name":"v","type":"vector(float32,128)","optional":true}],"key":["id"]}`), &schema); e != nil {
 		t.Fatal(e)
 	}
 	r, e := s.TypedCreate(&schema, "filter-bound")
@@ -165,7 +165,13 @@ func TestNativeFilteredBounded5363(t *testing.T) {
 	for _, metric := range []VectorMetric{VectorL2, VectorCosine} {
 		a := &vqAt{s: s, t: rd, at: at, field: f, metric: metric}
 		for _, x := range w {
+			var ob, oa runtime.MemStats
+			runtime.ReadMemStats(&ob)
+			stockStart := time.Now()
 			h, base, e := stock5363(ctx, a, &x.expr, queries, 10)
+			base.Elapsed = time.Since(stockStart)
+			runtime.ReadMemStats(&oa)
+			base.Alloc = oa.TotalAlloc - ob.TotalAlloc
 			if e != nil {
 				t.Fatalf("stock %s: %v", x.name, e)
 			}
@@ -180,7 +186,7 @@ func TestNativeFilteredBounded5363(t *testing.T) {
 				if e != nil || !equal5363(h, got) || st.Selected != base.Selected || st.Stats.Vectors != base.Stats.Vectors || st.Stats.NoVector != base.Stats.NoVector || st.Stats.NoDirection != base.Stats.NoDirection || st.Peak > cap {
 					t.Fatalf("%s %s cap %d base %+v staged %+v equal %v err %v", metric, x.name, cap, base, st, equal5363(h, got), e)
 				}
-				t.Logf("%s %s cap%d selected%d peak%d batches%d blocks%d/%d bytes%d/%d elapsed%s alloc%d", metric, x.name, cap, st.Selected, st.Peak, st.Batches, base.Stats.Blocks, st.Stats.Blocks, base.Stats.Read, st.Stats.Read, st.Elapsed, st.Alloc)
+				t.Logf("%s %s cap%d selected%d peak%d batches%d blocks%d/%d bytes%d/%d elapsed%s/%s alloc%d/%d", metric, x.name, cap, st.Selected, st.Peak, st.Batches, base.Stats.Blocks, st.Stats.Blocks, base.Stats.Read, st.Stats.Read, base.Elapsed, st.Elapsed, base.Alloc, st.Alloc)
 			}
 		}
 	}

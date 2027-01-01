@@ -1,0 +1,218 @@
+// CDFRawAxisInfo identifies an entirely verified one-dimensional raw axis.
+// Digest is over the stored big-endian coordinate bytes, not the whole file.
+type CDFRawAxisInfo struct {
+	Tree, Path, Commitment, Variable, Digest string
+	Generation                               uint64
+	Type                                     uint32
+	Count                                    int64
+}
+type CDFRawAxis struct {
+	reader *ClassicCDFReader
+	v      CDFVariable
+	info   CDFRawAxisInfo
+	width  int64
+}
+
+func (a *CDFRawAxis) Info() CDFRawAxisInfo {
+	if a == nil {
+		return CDFRawAxisInfo{}
+	}
+	return a.info
+}
+
+// cdfRawAxisKey orders finite values of a single raw type, without lossy
+// conversion between large integer and float representations.
+func cdfRawAxisKey(typ uint32, b []byte) (uint64, error) {
+	bad := func() (uint64, error) { return 0, cdfErr("raw axis numeric value") }
+	switch typ {
+	case 1, 7:
+		if len(b) != 1 {
+			return bad()
+		}
+		x := uint64(b[0])
+		if typ == 1 {
+			x ^= 1 << 7
+		}
+		return x, nil
+	case 3, 8:
+		if len(b) != 2 {
+			return bad()
+		}
+		x := uint64(binary.BigEndian.Uint16(b))
+		if typ == 3 {
+			x ^= 1 << 15
+		}
+		return x, nil
+	case 4, 9, 5:
+		if len(b) != 4 {
+			return bad()
+		}
+		u := binary.BigEndian.Uint32(b)
+		if typ == 4 {
+			return uint64(u ^ (1 << 31)), nil
+		}
+		if typ == 9 {
+			return uint64(u), nil
+		}
+		if u&0x7f800000 == 0x7f800000 {
+			return bad()
+		}
+		if u<<1 == 0 {
+			u = 0
+		}
+		if u>>31 != 0 {
+			return uint64(^u), nil
+		}
+		return uint64(u ^ (1 << 31)), nil
+	case 10, 11, 6:
+		if len(b) != 8 {
+			return bad()
+		}
+		u := binary.BigEndian.Uint64(b)
+		if typ == 10 {
+			return u ^ (1 << 63), nil
+		}
+		if typ == 11 {
+			return u, nil
+		}
+		if u&0x7ff0000000000000 == 0x7ff0000000000000 {
+			return bad()
+		}
+		if u<<1 == 0 {
+			u = 0
+		}
+		if u>>63 != 0 {
+			return ^u, nil
+		}
+		return u ^ (1 << 63), nil
+	}
+	return bad()
+}
+
+// VerifyRawAxis reads every coordinate exactly once and proves nondecreasing
+// raw numeric ordering. It does not apply _Unsigned, scale, masks or calendars.
+// The receipt borrows this pinned reader and cannot be used after its Close.
+func (c *ClassicCDFReader) VerifyRawAxis(ctx context.Context, name string, maxBytes int64) (*CDFRawAxis, error) {
+	if ctx == nil || maxBytes < 0 {
+		return nil, cdfErr("raw axis arguments")
+	}
+	if e := ctx.Err(); e != nil {
+		return nil, e
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if c.file == nil {
+		return nil, cdfErr("closed view")
+	}
+	for _, v := range c.info.Metadata.Variables {
+		if v.Name != name {
+			continue
+		}
+		if len(v.Shape) != 1 || v.Type == 2 {
+			return nil, cdfErr("raw axis dimension or type")
+		}
+		w, e := cdfTypeSize(v.Type, c.info.Metadata.Version)
+		if e != nil {
+			return nil, e
+		}
+		n := int64(0)
+		var prev uint64
+		h := sha256.New()
+		e = CDFReadWindow(ctx, c.file, c.info.FileBytes, c.info.Metadata.Version, v, []int64{0}, []int64{v.Shape[0]}, maxBytes, func(raw []byte) error {
+			if int64(len(raw))%w != 0 {
+				return cdfErr("raw axis alignment")
+			}
+			h.Write(raw)
+			for at := int64(0); at < int64(len(raw)); at += w {
+				k, e := cdfRawAxisKey(v.Type, raw[at:at+w])
+				if e != nil {
+					return e
+				}
+				if n > 0 && k < prev {
+					return cdfErr("raw axis is not nondecreasing")
+				}
+				prev = k
+				n++
+			}
+			return nil
+		})
+		if e != nil {
+			return nil, e
+		}
+		if n != v.Shape[0] {
+			return nil, cdfErr("raw axis count")
+		}
+		i := c.info
+		return &CDFRawAxis{reader: c, v: v, width: w, info: CDFRawAxisInfo{Tree: i.Tree, Path: i.Path, Commitment: i.TreeCommitment, Variable: name, Digest: fmt.Sprintf("%x", h.Sum(nil)), Generation: i.TreeGeneration, Type: v.Type, Count: n}}, nil
+	}
+	return nil, cdfErr("unknown variable")
+}
+
+// Seek returns the half-open ordinal interval with stored coordinates >= low
+// and < high. Bounds are exact stored-type big-endian elements. maxBytes caps
+// logical coordinate bytes read (zero unlimited). No partial range on error.
+func (a *CDFRawAxis) Seek(ctx context.Context, low, high []byte, maxBytes int64) (start, end, readBytes int64, err error) {
+	if a == nil || a.reader == nil || ctx == nil || maxBytes < 0 {
+		return 0, 0, 0, cdfErr("raw axis arguments")
+	}
+	if e := ctx.Err(); e != nil {
+		return 0, 0, 0, e
+	}
+	lo, e := cdfRawAxisKey(a.v.Type, low)
+	if e != nil {
+		return 0, 0, 0, e
+	}
+	hi, e := cdfRawAxisKey(a.v.Type, high)
+	if e != nil {
+		return 0, 0, 0, e
+	}
+	if lo > hi {
+		return 0, 0, 0, cdfErr("raw axis reversed interval")
+	}
+	c := a.reader
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if c.file == nil {
+		return 0, 0, 0, cdfErr("closed view")
+	}
+	find := func(target uint64, l int64) (int64, error) {
+		h := a.info.Count
+		for l < h {
+			if e := ctx.Err(); e != nil {
+				return 0, e
+			}
+			if maxBytes > 0 && (readBytes > maxBytes || a.width > maxBytes-readBytes) {
+				return 0, cdfErr("raw axis query budget")
+			}
+			m := l + (h-l)/2
+			b, e := ReadCDFPoint(c.file, c.info.FileBytes, c.info.Metadata.Version, a.v, []int64{m})
+			if e != nil {
+				return 0, e
+			}
+			readBytes += a.width
+			k, e := cdfRawAxisKey(a.v.Type, b)
+			if e != nil {
+				return 0, e
+			}
+			if k < target {
+				l = m + 1
+			} else {
+				h = m
+			}
+		}
+		return l, nil
+	}
+	start, e = find(lo, 0)
+	if e != nil {
+		return 0, 0, readBytes, e
+	}
+	if lo == hi {
+		return start, start, readBytes, nil
+	}
+	end, e = find(hi, start)
+	if e != nil {
+		return 0, 0, readBytes, e
+	}
+	return start, end, readBytes, nil
+}
+
