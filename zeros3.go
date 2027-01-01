@@ -352381,7 +352381,7 @@ var (
 	annStageRows   = 1 << 13  // of the source, or 16 MiB of them, between two looks at whether to end a step
 	annSampleRows  = 16 << 10 // at least, and annSampleEach for each entry
 	annSampleEach  = 8
-	annBorder      = 1.1 // 1.2 puts a fifth more rows into two parts, and finds no more (DF254 raw/parts.txt)
+	annBorder      = 1.1 // 1.2 puts more rows into two parts, and finds hardly more (DF254 raw/parts.txt)
 	annRepairShare = 16  // of the vertices in the graph: a repair when the tail goes in and 1 of so many is dead and has links, or when 2 are
 )
 

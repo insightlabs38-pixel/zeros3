@@ -1,0 +1,67 @@
+# zeros3.go blob a4a6ff24890d4caa0cfe827e072f39be6fd0d90b, zeros3_df254_test.go blob ca916502c6d41e803ea3d7d0382ba8ccb5094dbd; go1.27.5, 4 vCPU; both modes side by side, one process each.
+# -test.run '^(TestDF254.*|FuzzDF254Decode|TestDF249Ann.*|FuzzDF249Decode|TestDF251(LoadModel|QueryModel|Choice|Course|CLI|Owners|Beside)|TestDF247(Atomic|TypedMerge|IndexDoubted))$'
+# Existing tests: those of the shared paths changed (refresh, follow in transactions, search beside a tail, status and operations of vector indexes).
+## normal, real 1m21.831s
+--- PASS: TestDF247Atomic (0.39s)
+--- PASS: TestDF247TypedMerge (0.26s)
+--- PASS: TestDF247IndexDoubted (0.03s)
+--- PASS: TestDF249AnnModel (1.91s)
+--- PASS: TestDF249AnnDistances (0.15s)
+--- PASS: TestDF249AnnDeterministic (1.65s)
+--- PASS: TestDF249AnnTopology (1.16s)
+--- PASS: TestDF249AnnSkew (0.45s)
+--- PASS: TestDF249AnnRefusals (0.24s)
+--- PASS: TestDF249AnnLifecycle (2.90s)
+--- PASS: TestDF249AnnConcurrent (1.95s)
+--- PASS: TestDF251LoadModel (0.99s)
+--- PASS: TestDF251QueryModel (0.87s)
+--- PASS: TestDF251Choice (5.33s)
+--- PASS: TestDF251CLI (50.97s)
+--- PASS: TestDF251Owners (0.03s)
+--- PASS: TestDF251Beside (0.86s)
+--- PASS: TestDF251Course (3.10s)
+--- PASS: TestDF254AnnParts (2.59s)
+--- PASS: TestDF254AnnStage (1.30s)
+--- PASS: TestDF254AnnStageRefusals (1.63s)
+--- PASS: TestDF254AnnUpkeep (1.74s)
+--- PASS: TestDF254AnnUpkeepCut (0.19s)
+--- PASS: TestDF254AnnRepair (0.82s)
+--- PASS: TestDF254Vectors (0.32s)
+--- PASS: FuzzDF249Decode (0.00s)
+--- PASS: FuzzDF254Decode (0.00s)
+PASS
+## ZEROS3_G1_RETIRE_ALL=1, real 1m19.936s
+--- PASS: TestDF247Atomic (0.39s)
+--- PASS: TestDF247TypedMerge (0.26s)
+--- PASS: TestDF247IndexDoubted (0.03s)
+--- PASS: TestDF249AnnModel (1.90s)
+--- PASS: TestDF249AnnDistances (0.13s)
+--- PASS: TestDF249AnnDeterministic (1.66s)
+--- PASS: TestDF249AnnTopology (1.10s)
+--- PASS: TestDF249AnnSkew (0.42s)
+--- PASS: TestDF249AnnRefusals (0.23s)
+--- PASS: TestDF249AnnLifecycle (2.90s)
+--- PASS: TestDF249AnnConcurrent (1.47s)
+--- PASS: TestDF251LoadModel (0.95s)
+--- PASS: TestDF251QueryModel (0.65s)
+--- PASS: TestDF251Choice (4.45s)
+--- PASS: TestDF251CLI (51.18s)
+--- PASS: TestDF251Owners (0.04s)
+--- PASS: TestDF251Beside (0.78s)
+--- PASS: TestDF251Course (2.95s)
+--- PASS: TestDF254AnnParts (2.72s)
+--- PASS: TestDF254AnnStage (1.15s)
+--- PASS: TestDF254AnnStageRefusals (1.45s)
+--- PASS: TestDF254AnnUpkeep (1.69s)
+--- PASS: TestDF254AnnUpkeepCut (0.20s)
+--- PASS: TestDF254AnnRepair (0.95s)
+--- PASS: TestDF254Vectors (0.30s)
+--- PASS: FuzzDF249Decode (0.00s)
+--- PASS: FuzzDF254Decode (0.00s)
+PASS
+## race (blob aef719a0; since then one comment): TestDF254Ann{Parts,Stage,Upkeep,Repair}, TestDF254Vectors, TestDF249AnnConcurrent PASS, 46 s. Fuzz (blob f376d59a; the decoder is the same): FuzzDF254Decode 20 s, PASS, no crasher.
+## older engine: DF254LabOlder writes with this engine an index built in parts and repaired, with another build in parts beside it; the lab built on the pin 7498f738 opens it:
+as it was left: 0 problems, 5300 rows, dead 700; 10 hits by walk
+after refreshed: 0 problems, 5301 rows, dead 701; 10 hits by walk
+after rebuilt: 0 problems, 5301 rows, dead 0; 10 hits by walk
+PASS

@@ -1,0 +1,7 @@
+# TestDF254LabBuild through the store: SIFT, 1,000,000 rows, 500 questions; effort: recall@10, compared, p50. GOGC=100:
+sift 1000000 x 128, part 1024 MiB: 385.7 s, heap +1323 MB, 20 generations, written 213.7 MB (disk +215.9), index 211.2 MB, entries 990, links 31.8 | 40: 0.9450 2027 1.02 ms | 80: 0.9806 2787 1.49 ms | 160: 0.9918 4127 2.35 ms | 320: 0.9980 6427 3.58 ms
+sift 1000000 x 128, part 300 MiB: 314.5 s, heap +1144 MB, 42 generations, written 585.1 MB (disk +587.7), index 211.4 MB, entries 1000, links 31.6 | 40: 0.9368 2017 1.00 ms | 80: 0.9746 2769 1.41 ms | 160: 0.9898 4095 2.10 ms | 320: 0.9974 6365 3.35 ms
+# GOGC=20 (the heap then is nearer to what is in use):
+sift 1000000 x 128, part 1024 MiB: 393.0 s, heap +888 MB, 20 generations at most 390.8 s apart, written 213.7 MB (disk +215.9), index 211.2 MB, entries 990, links 31.8 | 40: 0.9450 2027 1.03 ms | 80: 0.9806 2787 1.48 ms | 160: 0.9918 4127 2.17 ms | 320: 0.9980 6427 3.42 ms
+sift 1000000 x 128, part 300 MiB: 373.5 s, heap +481 MB, 42 generations at most 96.1 s apart, written 585.1 MB (disk +587.7), index 211.4 MB, entries 1000, links 31.6 | 40: 0.9368 2017 1.08 ms | 80: 0.9746 2769 1.54 ms | 160: 0.9898 4095 2.45 ms | 320: 0.9974 6365 3.77 ms
+sift 1000000 x 128, part 100 MiB: 399.2 s, heap +373 MB, 54 generations at most 42.1 s apart, written 582.1 MB (disk +585.9), index 209.2 MB, entries 1000, links 31.4 | 40: 0.9318 2017 1.07 ms | 80: 0.9698 2761 1.50 ms | 160: 0.9918 4081 2.24 ms | 320: 0.9976 6346 3.53 ms
