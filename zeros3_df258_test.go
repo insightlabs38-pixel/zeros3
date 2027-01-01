@@ -554,11 +554,11 @@ func TestDF258Learned(t *testing.T) {
 	if _, res := df258One(t, s, few, part.ID, "eq", 0); string(res.Aggregates[0]) != "1" {
 		t.Fatalf("the first row is not found: %s", res.Aggregates[0])
 	}
-	// A wider type: the same bytes are other values in an order.
-	wide := df258Load(t, s, `{"fields":[{"name":"id","type":"int64"},{"name":"f","type":"float32"},{"name":"pad","type":"text"}],"key":["id"]}`, 1000, func(i int) string {
+	// A wider type: the same bytes are other values in an order, in nodes that the change left as they were.
+	wide := df258Load(t, s, `{"fields":[{"name":"id","type":"int64"},{"name":"f","type":"float32"},{"name":"pad","type":"text"}],"key":["id"]}`, 12_000, func(i int) string {
 		return fmt.Sprintf(`{"id":%d,"f":%d.5,"pad":"%0100d"}`, i, i, i)
 	})
-	more := `{"version":1,"tables":[{"as":"e","from":{"id":%q},"where":{"field":"f","op":"lt","value":10}}],"aggregate":[{"op":"count"}]}`
+	more := `{"version":1,"tables":[{"as":"e","from":{"id":%q},"where":{"field":"f","op":"ge","value":11990}}],"aggregate":[{"op":"count"}]}`
 	df258One(t, s, more, wide.ID)
 	mustOK(t, json.Unmarshal([]byte(`{"op":"alter","name":"f","type":"float64"}`), &e.Evolve[0]))
 	must2(s.TypedCommit(wide.ID, e))
