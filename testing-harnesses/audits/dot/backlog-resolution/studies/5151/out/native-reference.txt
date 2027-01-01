@@ -1,0 +1,23 @@
+=== RUN   TestTypedDerivedParquetFooter5151
+    reference_test.go:211: phase=0 width=512 files=43 data_prefix_same=0 data_changed=43 all_file_bytes=132523 compose_new_literal=132523 requested_old_prefix=0 native_named=0 native_copy=0 source_scan_bytes=1144256
+    reference_test.go:240: phase=0 width=512 arm=0 exact_reassembled=43 unique_extent_raw_bytes=131259 new_vs_prior_referenced_raw_bytes=131259 unique_extents=42
+    reference_test.go:240: phase=0 width=512 arm=1 exact_reassembled=43 unique_extent_raw_bytes=131259 new_vs_prior_referenced_raw_bytes=131259 unique_extents=42
+    reference_test.go:211: phase=0 width=2048 files=11 data_prefix_same=0 data_changed=11 all_file_bytes=113300 compose_new_literal=113300 requested_old_prefix=0 native_named=0 native_copy=0 source_scan_bytes=1144256
+    reference_test.go:240: phase=0 width=2048 arm=0 exact_reassembled=11 unique_extent_raw_bytes=113300 new_vs_prior_referenced_raw_bytes=113300 unique_extents=11
+    reference_test.go:240: phase=0 width=2048 arm=1 exact_reassembled=11 unique_extent_raw_bytes=113300 new_vs_prior_referenced_raw_bytes=113300 unique_extents=11
+    reference_test.go:211: phase=1 width=512 files=43 data_prefix_same=43 data_changed=0 all_file_bytes=132523 compose_new_literal=36371 requested_old_prefix=96152 native_named=0 native_copy=96152 source_scan_bytes=1144416
+    reference_test.go:240: phase=1 width=512 arm=0 exact_reassembled=43 unique_extent_raw_bytes=131259 new_vs_prior_referenced_raw_bytes=131259 unique_extents=42
+    reference_test.go:240: phase=1 width=512 arm=1 exact_reassembled=43 unique_extent_raw_bytes=131259 new_vs_prior_referenced_raw_bytes=131259 unique_extents=42
+    reference_test.go:211: phase=1 width=2048 files=11 data_prefix_same=11 data_changed=0 all_file_bytes=113300 compose_new_literal=17276 requested_old_prefix=96024 native_named=0 native_copy=96024 source_scan_bytes=1144416
+    reference_test.go:240: phase=1 width=2048 arm=0 exact_reassembled=11 unique_extent_raw_bytes=113300 new_vs_prior_referenced_raw_bytes=113300 unique_extents=11
+    reference_test.go:240: phase=1 width=2048 arm=1 exact_reassembled=11 unique_extent_raw_bytes=113300 new_vs_prior_referenced_raw_bytes=113300 unique_extents=11
+    reference_test.go:211: phase=2 width=512 files=43 data_prefix_same=42 data_changed=1 all_file_bytes=132526 compose_new_literal=38812 requested_old_prefix=93714 native_named=0 native_copy=93714 source_scan_bytes=1144416
+    reference_test.go:240: phase=2 width=512 arm=0 exact_reassembled=43 unique_extent_raw_bytes=131262 new_vs_prior_referenced_raw_bytes=131262 unique_extents=42
+    reference_test.go:240: phase=2 width=512 arm=1 exact_reassembled=43 unique_extent_raw_bytes=131262 new_vs_prior_referenced_raw_bytes=131262 unique_extents=42
+    reference_test.go:211: phase=2 width=2048 files=11 data_prefix_same=10 data_changed=1 all_file_bytes=113303 compose_new_literal=26369 requested_old_prefix=86934 native_named=0 native_copy=86934 source_scan_bytes=1144416
+    reference_test.go:240: phase=2 width=2048 arm=0 exact_reassembled=11 unique_extent_raw_bytes=113303 new_vs_prior_referenced_raw_bytes=113303 unique_extents=11
+    reference_test.go:240: phase=2 width=2048 arm=1 exact_reassembled=11 unique_extent_raw_bytes=113303 new_vs_prior_referenced_raw_bytes=113303 unique_extents=11
+    reference_test.go:279: actual native source rows=21559 files_verified=162 historical_capture_generations=3
+--- PASS: TestTypedDerivedParquetFooter5151 (2.43s)
+PASS
+ok  	command-line-arguments	2.452s
