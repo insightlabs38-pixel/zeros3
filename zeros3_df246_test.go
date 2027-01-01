@@ -1381,9 +1381,7 @@ func FuzzDF246Decode(f *testing.F) {
 			b = append(b[:len(b)-32:len(b)-32], sum[:]...)
 		}
 		if end, roots, err := parseRootIntent(b); err == nil && !bytes.Equal(encodeRootIntent(end, roots), b) {
-			if x := encodeRootIntent(end, roots); len(x) > len(b) { // a longer form of a number may have been read
-				t.Fatal("another intent")
-			}
+			t.Fatal("another intent")
 		}
 		rows := transactionRows{r: binaryManifestReader{rest: b}}
 		var row transactionRow

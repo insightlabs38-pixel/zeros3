@@ -1,0 +1,28 @@
+code/defects.py on engine blob c1515e21: all defects in one build, one switched on at a time; the DF246 tests must fail ("none" must pass).
+25 of 25 caught. First run: not-fenced (the planted text did nothing) and row-of-another-kind missed; the row is now checked byte for byte.
+none: passes
+conditions-asked-once: caught by TestDF246Beside, TestDF246Conditions
+keyed-condition-unreserved: caught by TestDF246Conditions
+lock-let-go-early: caught by  (then a panic or a wait without end)
+lineage-of-the-source: caught by TestDF246Meaning, TestDF246Model, TestDF246Stage
+origin-not-noted: caught by TestDF246Meaning
+own-state-as-origin: caught by TestDF246Meaning
+not-fenced: caught by TestDF246Meaning
+expect-unasked: caught by TestDF246Meaning, TestDF246Model, TestDF246Requests
+commitment-of-from-unasked: caught by TestDF246Meaning
+row-of-another-kind: caught by TestDF246Recovery
+missing-root-not-completed: caught by TestDF246Killed, TestDF246Recovery
+seeker-stops-at-a-leaf: caught by TestDF246ChangedIn, TestDF246Meaning, TestDF246Model, TestDF246Next, TestDF246Workflow
+range-pruned-too-far: caught by TestDF246ChangedIn, TestDF246Conditions, TestDF246Model
+phantoms-unseen: caught by TestDF246ChangedIn, TestDF246Conditions, TestDF246Model
+deletions-unseen: caught by TestDF246ChangedIn, TestDF246Model
+since-not-held: caught by TestDF246Conditions
+batch-over-the-head: caught by TestDF246Meaning, TestDF246Model
+counts-of-deletions: caught by TestDF246Conditions, TestDF246Killed, TestDF246Meaning, TestDF246Model
+digest-unasked: caught by TestDF246Meaning
+head-not-let-go: caught by TestDF246Conditions, TestDF246Killed, TestDF246Meaning, TestDF246Model, TestDF246Recovery
+decided-before-content: caught by TestDF246Beside, TestDF246Killed, TestDF246Meaning, TestDF246Model, TestDF246Next, TestDF246Recovery, TestDF246Requests, TestDF246Workflow (then a panic or a wait without end)
+version-2-takes-records: caught by TestDF246Requests
+row-of-the-owner-stays: caught by TestDF246Requests
+next-too-early: caught by  (then a panic or a wait without end)
+lock-kept: caught by TestDF246Meaning (then a panic or a wait without end)
