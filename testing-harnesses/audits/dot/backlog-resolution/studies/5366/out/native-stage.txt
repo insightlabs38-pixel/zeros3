@@ -1,0 +1,9 @@
+=== RUN   TestMixedVectorCarrier5366
+    reference_test.go:210: mixed0 actual rows2048 blocks16 raw268518/269278 warm204195/204909 cold204195/204909
+    reference_test.go:210: mixed1 actual rows2048 blocks16 raw791910/276958 warm275548/210645 cold275548/210645
+    reference_test.go:210: mixed10 actual rows2048 blocks16 raw1054950/347998 warm347952/253439 cold347952/253439
+    reference_test.go:210: mixed50 actual rows2048 blocks16 raw1054950/662494 warm471933/407145 cold471933/407145
+    reference_test.go:210: mixed100 actual rows2048 blocks16 raw1054950/1055710 warm572836/572849 cold572836/572849
+--- PASS: TestMixedVectorCarrier5366 (0.58s)
+PASS
+ok  	command-line-arguments	0.603s
