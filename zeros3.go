@@ -201739,6 +201739,9 @@ type volState struct {
 	recLocks  map[string]chan struct{} // per record collection: one batch, fork or deletion at a time (section 16zz4)
 
 	quant quantCache // cell indexes and their parts (section 16zz15)
+	plans qpKnown    // what query plans know of contents, and their prices (section 16zz20)
+
+	loads, loaded atomic.Int64 // nodes of maps that came from no memory, and their bytes
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -210992,6 +210995,8 @@ func (s *Store) mapNode(kind *ftMapKind, ref volRef) (*ftNode, error) {
 		return nil, err
 	}
 	n, err := kind.parse(b, ref.level)
+	s.vols.loads.Add(1)
+	s.vols.loaded.Add(int64(len(b)))
 	if err == nil {
 		s.vols.cache.put(ref.sum, volCached{ft: n})
 	}
@@ -228520,6 +228525,15 @@ func (l *factsLog) open(s *Store) {
 }
 
 func (l *factsLog) get(s *Store, k factsKey) *colFacts {
+	if b := l.raw(s, k); b != nil {
+		f, _ := decodeFacts(b)
+		return f
+	}
+	return nil
+}
+
+// raw gives an entry as it was put; the leaf facts of plans (section 16zz20) are entries of their own form.
+func (l *factsLog) raw(s *Store, k factsKey) []byte {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.open(s)
@@ -228533,24 +228547,25 @@ func (l *factsLog) get(s *Store, k factsKey) *colFacts {
 		h := sha256.New()
 		h.Write(k[:])
 		h.Write(b[:x[1]])
-		f, ok := decodeFacts(b[:x[1]])
-		if err != nil || !ok || !bytes.Equal(h.Sum(nil)[:8], b[x[1]:]) {
+		if err != nil || !bytes.Equal(h.Sum(nil)[:8], b[x[1]:]) {
 			delete(l.gen[i].at, k)
 			continue
 		}
 		if i == 1 {
 			l.add(s, k, b[:x[1]])
 		}
-		return f
+		return b[:x[1]]
 	}
 	return nil
 }
 
-func (l *factsLog) put(s *Store, k factsKey, f *colFacts) {
+func (l *factsLog) put(s *Store, k factsKey, f *colFacts) { l.putRaw(s, k, f.encode()) }
+
+func (l *factsLog) putRaw(s *Store, k factsKey, b []byte) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.open(s)
-	l.add(s, k, f.encode())
+	l.add(s, k, b)
 }
 
 // add appends; that it fails costs time later, nothing else. Held: mu.
@@ -282940,7 +282955,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
-	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "sql": true, "POST " + zeros3RecordsPrefix + "relation": true, "POST " + zeros3RecordsPrefix + "relate": true, // DF247, DF250, DF256-DF259
+	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "sql": true, "POST " + zeros3RecordsPrefix + "relation": true, "POST " + zeros3RecordsPrefix + "relate": true, "POST " + zeros3RecordsPrefix + "plan": true, "POST " + zeros3RecordsPrefix + "analyze": true, // DF247, DF250, DF256-DF259
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
@@ -283036,7 +283051,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql", "POST relation", "POST relate": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql", "POST relation", "POST relate", "POST plan", "POST analyze": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
@@ -331551,6 +331566,32 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		return s.relationReply(ctx, &x)
 	case "POST relate": // section 16zz19, on a store that is not served: the server streams it (handleRecords)
 		return nil, bagErr("a relation is an answer in lines")
+	case "POST plan", "POST analyze": // section 16zz20
+		q := parseVolQuery(rawQuery)
+		if q.err != nil {
+			return nil, q.err
+		}
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		if op == "POST analyze" {
+			var x recordsAnalyzeJSON
+			if err := volJSON(body, &x); err != nil {
+				return nil, err
+			}
+			if err := s.ownHas(o, "records", x.From.ID, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+			return s.RecordsAnalyze(ctx, x.From, x.Fields)
+		}
+		var x PlanRequest
+		if err := volJSON(body, &x); err != nil {
+			return nil, err
+		}
+		for i := range x.Tables {
+			if err := s.ownHas(o, "records", x.Tables[i].From.ID, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+		return s.planReply(ctx, &x)
 	case "POST nearest": // section 16zz12
 		q := parseVolQuery(rawQuery)
 		if q.err != nil {
@@ -331716,6 +331757,7 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errVectorBudget, http.StatusBadRequest, "BudgetExhausted"},
 		{errVectorSnap, http.StatusNotFound, "NoSuchSnapshot"},
 		{errVectorsNoLoad, http.StatusNotFound, "NoSuchLoad"},
+		{errPlanMemory, http.StatusBadRequest, "QueryTooBroad"},
 		{errIndexUnique, http.StatusConflict, "IndexNotUnique"},
 		{errIndexValue, http.StatusUnprocessableEntity, "IndexValueType"},
 		{errIndexToken, http.StatusBadRequest, "InvalidToken"},
@@ -331824,6 +331866,11 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   relate FILE                       rows of a tree of operators over collections (scan, join, group, distinct, order, filter, pick), as JSON lines:
                                     {"plan":{"join":{"left":{"scan":{"from":{"id":ID},"as":"a"}},"right":...,"on":[["a.x","b.y"]]}},"memory":N};
                                     what each operator did goes to standard error
+  plan FILE [-explain] [-plan]      rows of several collections joined, as JSON lines, by a request in FILE (-: standard input):
+                                    {"tables":[{"as":"o","from":{"id":ID},"where":...},...],"join":[{"left":"o.customer","right":"c.id"}],
+                                    "select":["o.id","c.name"],"order":[...],"limit":N} or with "aggregate"; -explain: how, what was expected and
+                                    what it was, on standard error; -plan: only how it would be done
+  analyze ID [-gen N]               read all rows and keep what plans want to know of them; prints it by field
   fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
   revert ID -gen N [-expect N] [-note TEXT]   the records of generation N as the next generation
   retain ID -keep N                 delete all but the newest N generations
@@ -331853,7 +331900,7 @@ func runRecords(args []string) {
 		runIndex(args[1:])
 		return
 	}
-	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2, "relate": 1,
+	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2, "relate": 1, "plan": 1, "analyze": 1,
 		"retain": 1, "drop": 1, "export": 1, "import": 1}
 	n, known := need[cmd]
 	if !known {
@@ -331880,7 +331927,8 @@ func runRecords(args []string) {
 	out := f.String("out", "", "export: write the file here")
 	baseArg := f.String("base", "", "export: build on this generation, which the file does not hold; merge: ID@N, what both sides went on from")
 	prefer, resolve := f.String("prefer", "", "merge: ours or theirs, for records that both sides changed"), f.String("resolve", "", "merge: a file with a decision for each")
-	plan := f.Bool("plan", false, "merge: only say what it would do")
+	plan := f.Bool("plan", false, "merge, plan: only say what it would do")
+	explain := f.Bool("explain", false, "plan: say how it was done, on standard error")
 	asNew := f.Bool("as-new", false, "import: as a new collection")
 	arg := recordsArgs(f, args[1:])
 	if len(arg) < n || cmd == "retain" && *keep < 1 || cmd == "export" && *out == "" {
@@ -331901,7 +331949,7 @@ func runRecords(args []string) {
 		recordsFail(relateFile(arg[0], *dir, online))
 		return
 	}
-	if n > 0 && cmd != "import" {
+	if n > 0 && cmd != "import" && cmd != "plan" && cmd != "analyze" {
 		set("id", arg[0])
 	}
 	var base uint64
@@ -331915,7 +331963,27 @@ func runRecords(args []string) {
 	var op string
 	var body []byte
 	var query *RecordsQuery
+	ask := PlanRequest{Version: qpVersion}
 	switch cmd {
+	case "plan":
+		in := os.Stdin
+		if arg[0] != "-" {
+			var err error
+			in, err = os.Open(arg[0])
+			recordsFail(err)
+		}
+		b, err := io.ReadAll(in)
+		recordsFail(err)
+		recordsFail(volJSON(b, &ask))
+		ask.Explain = ask.Explain || *plan
+		op = "POST plan"
+		body, err = json.Marshal(&ask)
+		recordsFail(err)
+	case "analyze":
+		var err error
+		op = "POST analyze"
+		body, err = json.Marshal(&recordsAnalyzeJSON{From: RecordsAt{ID: arg[0], Generation: *gen}})
+		recordsFail(err)
 	case "list":
 		op = "GET list"
 	case "create":
@@ -332064,6 +332132,11 @@ func runRecords(args []string) {
 	}
 	if query != nil {
 		err = queryPages(query, os.Stdout, func(b []byte) (json.RawMessage, error) { body = b; return call() })
+	} else if cmd == "plan" {
+		var data json.RawMessage
+		if data, err = call(); err == nil {
+			err = runPlan(&ask, *explain || ask.Explain, os.Stdout, os.Stderr, data)
+		}
 	} else {
 		err = recordsCommand(cmd, *out, call, export)
 	}
@@ -332113,7 +332186,7 @@ func recordsCaller(cmd, op string, q url.Values, body *[]byte, dir string, onlin
 	var only struct {
 		Plan bool `json:"plan"`
 	}
-	writes := method != "GET" && op != "POST query" && op != "POST typed/nearest" && op != "POST nearest" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
+	writes := method != "GET" && op != "POST query" && op != "POST plan" && op != "POST typed/nearest" && op != "POST nearest" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
 	lock, err := acquireStoreLock(dir, writes)
 	if err != nil {
 		return nil, nil, done, err
@@ -341681,6 +341754,8 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		size = tqBatchRows
 	}
 	stopped := false
+	facts, learned := p.factScan() // section 16zz20
+	defer learned()
 	for i := range p.ranges {
 		r, back := p.ranges[i], p.back && p.by == nil
 		if back {
@@ -341705,6 +341780,8 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		scan := p.src.scan
 		if p.by != nil {
 			scan = p.by.scan
+		} else if !back {
+			scan = facts
 		}
 		err := scan(ctx, r, back, size, func(b *tqBatch) (bool, error) {
 			stop, err := batch(b)
@@ -371738,6 +371815,4505 @@ func (x *relationPrinter) line(l []byte) error {
 }
 
 // =============================================================================
+// 16zz20. Query plans: statistics of one generation, ways to rows, order of joins, when fields are read (`zeros3 records plan`, DF258)
+//
+// A plan request names generations of record collections, for each an expression (section 16zz9), equalities between their fields, and
+// what is wanted: fields, an order, a limit, or aggregates. What the answer is follows from the request and the generations alone. How it is
+// made is chosen here, from estimates that may be wrong: then an answer takes longer, and is the same.
+//
+// Meaning. An inner join of bags: a row of the answer for every combination of rows that the expressions select and whose fields are equal.
+// Fields compare as in section 16zz9: integers of any width by value, -0 as 0, NaN as itself; null and missing equal nothing. Rows
+// come in any order unless one is asked for; what is equal in it, and a limit without one, goes by the keys of the rows, table by table as
+// the request has them.
+//
+// Statistics. Two kinds, and each is of bytes that its name commits to, so that there is nothing to invalidate:
+//
+//	sample   whole leaves of the generation's map, chosen by its digest, at most qpSampleLeaves of them, kept as rows. An expression is
+//	         tried on them, with its nulls and what its parts have to do with each other, and the spread between leaves says how far off it may be.
+//	facts    of a field in each leaf: how many rows lack it, have null or a value, and the least and greatest one. They are kept for the leaves below
+//	         one node, by the digest of that node and of the schemas that the rows are read by. A later generation shares the nodes that it did not
+//	         change, and for the others nothing is known. Scans leave facts behind for the fields that they read anyway; analyze makes all.
+//
+// Besides these, rows that a part of a plan really gave are remembered for the same generations and expressions. Only facts leave out rows, and only
+// leaves in which no row can be selected. A sample of an older generation may stand in where none may be taken; it is said to be old,
+// and its error is taken to be larger. What is not known is a range from nothing to everything.
+//
+// Ways. The rows of a table come by its keys (ranges of them, without the leaves that facts exclude) or by an index that answers for the generation.
+// Fields of the expression are read part by part, over the rows left by the parts before, the part first that leaves out the most for its cost.
+// A join puts the rows of one side in a table in memory (hash), or gets the matching rows of a collection by its key or by an index (lookup). A lookup
+// that is asked for more rows than reading all would cost goes on as a hash join. A hash table that would exceed its memory is made
+// in parts, and the other side is read again for each.
+//
+// Fields of the answer are read with the rows that the expression selects, or after the last join, order and limit, by the key of the row: each
+// field for itself, whichever costs less, since a large value in a chunk of its own, maybe remote, is another thing than a number beside the key.
+//
+// Choice. The best plan is sought three times: with the least, the likely and the greatest sizes. Of the plans found, the one is
+// taken that is at worst least behind the best in any of the three. Up to qpBushy tables all orders are looked at, above that the next smallest is joined.
+//
+// Prices are nanoseconds of this host for units of work (a row passed, a field decoded, ..). They begin as measured in the lab and follow what the
+// store's own plans take. With prices "fixed" they do not, and a plan is a function of the request and what is known of the generations.
+// =============================================================================
+
+const (
+	qpVersion      = 1
+	qpMaxTables    = 16
+	qpBushy        = 8
+	qpMaxJoins     = 64
+	qpSampleLeaves = 96
+	qpFirstLeaves  = 8   // looked at before the sample is taken
+	qpFirstCost    = 2e6 // ns a table: a plan that takes no longer needs no better one
+	qpWorth        = .2  // the part of the leaves that facts must leave out to be made while a scan is at it
+	qpBatch        = 1024
+	qpMemory       = int64(64 << 20) // of all hash tables of a plan, unless the request says otherwise
+	qpMaxPasses    = 256
+	qpBoundBytes   = 24 // of a least or greatest value that are kept
+	qpFactsVersion = "zeros3 leaf facts 1"
+	qpSketchBits   = 12
+)
+
+var (
+	qpKnownBytes  = int64(64 << 20) // facts and samples in memory
+	qpLeastMemory = int64(1 << 20)  // that a request can ask for
+)
+
+// ---- facts of leaves --------------------------------------------------------------------
+
+// qpFact is what is known of a field in some rows. lo and hi are in the order code of tuples (section 16zz6): no value is below lo, none above hi.
+type qpFact struct {
+	n    [3]uint32 // rows by state: missing, null, a value
+	lo   string
+	hi   string
+	open bool // there are values that lo and hi do not know
+}
+
+func (f *qpFact) join(g *qpFact) {
+	if g.n[TypedPresent] > 0 {
+		if f.n[TypedPresent] == 0 || g.lo < f.lo {
+			f.lo = g.lo
+		}
+		if f.n[TypedPresent] == 0 || g.hi > f.hi {
+			f.hi = g.hi
+		}
+	}
+	for i := range f.n {
+		f.n[i] += g.n[i]
+	}
+	f.open = f.open || g.open
+}
+
+// qpGroup has the facts of a field for the leaves below one node, in their order.
+type qpGroup struct {
+	all    qpFact
+	leaves []qpFact
+}
+
+func (g *qpGroup) size() (n int64) {
+	n = 160
+	for i := range g.leaves {
+		n += 56 + int64(len(g.leaves[i].lo)+len(g.leaves[i].hi))
+	}
+	return n
+}
+
+// qpFactOf reads a field's column, rows from a to b.
+func qpFactOf(t TypedType, class uint8, c *tqCol, a, b int) (f qpFact) {
+	var lo, hi TypedValue
+	for i := a; i < b; i++ {
+		switch st := c.state[i]; st {
+		case TypedUnread:
+			f.n[TypedPresent]++
+			f.open = true
+			continue
+		case TypedPresent:
+			f.n[st]++
+		default:
+			f.n[st]++
+			continue
+		}
+		v := c.get(class, i)
+		if lo.State != TypedPresent || tqCompare(class, &v, &lo) < 0 {
+			lo = v
+		}
+		if hi.State != TypedPresent || tqCompare(class, &v, &hi) > 0 {
+			hi = v
+		}
+	}
+	if class == tqClassVector {
+		f.open = true
+		return f
+	}
+	if lo.State == TypedPresent {
+		x := TypedAppendOrder(nil, t, &lo)
+		f.lo = string(x[:min(len(x), qpBoundBytes)])
+		x = TypedAppendOrder(x[:0], t, &hi)
+		if f.hi = string(x); len(x) > qpBoundBytes {
+			f.hi = tqKeyEnd(string(x[:qpBoundBytes])) // a tuple's first byte is no ff: there is an end
+		}
+	}
+	return f
+}
+
+func (g *qpGroup) encode() []byte {
+	var w rgPW
+	w.u(uint64(len(g.leaves)))
+	for i := range g.leaves {
+		f := &g.leaves[i]
+		for _, n := range f.n {
+			w.u(uint64(n))
+		}
+		w.bool(f.open)
+		w.str(f.lo)
+		w.str(f.hi)
+	}
+	return w.b
+}
+
+func qpGroupDecode(b []byte, leaves int) *qpGroup {
+	r := rgPR{b: b}
+	n := r.u()
+	if r.bad || n != uint64(leaves) || n > uint64(len(b)) {
+		return nil
+	}
+	text := func() string {
+		n := r.u()
+		if r.bad || n > qpBoundBytes || n > uint64(len(r.b)) {
+			r.bad = true
+			return ""
+		}
+		x := string(r.b[:n])
+		r.b = r.b[n:]
+		return x
+	}
+	g := &qpGroup{leaves: make([]qpFact, n)}
+	for i := range g.leaves {
+		f := &g.leaves[i]
+		for j := range f.n {
+			x := r.u()
+			if r.bad = r.bad || x > math.MaxUint32; !r.bad {
+				f.n[j] = uint32(x)
+			}
+		}
+		x := r.u()
+		r.bad = r.bad || x > 1
+		f.open = x == 1
+		f.lo, f.hi = text(), text()
+		if r.bad || f.lo > f.hi {
+			return nil
+		}
+		g.all.join(f)
+	}
+	if len(r.b) != 0 {
+		return nil
+	}
+	return g
+}
+
+// qpID names a field as its values are read: by which schemas, or by what the request says of a JSON object.
+type qpID [16]byte
+
+type qpFactKey struct {
+	node [32]byte
+	id   qpID
+}
+
+func (k *qpFactKey) file() factsKey {
+	h := sha256.New()
+	io.WriteString(h, qpFactsVersion)
+	h.Write(k.node[:])
+	h.Write(k.id[:])
+	return factsKey(h.Sum(nil)[:16])
+}
+
+// qpKnown is what plans know of contents: derived, by digests, and forgotten when it is too much (two generations, as volCache has them).
+type qpKnown struct {
+	mu      sync.Mutex
+	groups  [2]map[qpFactKey]*qpGroup // nil: looked for on disk, and not there
+	samples [2]map[[32]byte]*qpSample
+	counted [2]map[[32]byte]float64 // rows that parts of plans gave
+	sketch  map[qpFactKey]float64   // different values of a field in a whole map, as analyze found
+	last    map[string]*qpSample    // by collection: the newest sample
+	bytes   int64
+	prices  qpPrices
+}
+
+func qpKnownGet[K comparable, V any](k *qpKnown, l *[2]map[K]V, key K, size func(V) int64) (v V, ok bool) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if v, ok = l[0][key]; ok {
+		return v, true
+	}
+	if v, ok = l[1][key]; ok {
+		qpKnownAdd(k, l, key, v, size(v))
+	}
+	return v, ok
+}
+
+// qpKnownAdd is called with mu held.
+func qpKnownAdd[K comparable, V any](k *qpKnown, l *[2]map[K]V, key K, v V, size int64) {
+	if size += 128; k.bytes+size > qpKnownBytes/2 && k.bytes > 0 {
+		k.groups = [2]map[qpFactKey]*qpGroup{nil, k.groups[0]}
+		k.samples = [2]map[[32]byte]*qpSample{nil, k.samples[0]}
+		k.counted = [2]map[[32]byte]float64{nil, k.counted[0]}
+		k.sketch, k.last, k.bytes = nil, nil, 0
+	}
+	if l[0] == nil {
+		l[0] = map[K]V{}
+	}
+	if _, was := l[0][key]; !was {
+		k.bytes += size
+	}
+	l[0][key] = v
+}
+
+func (s *Store) qpGroupOf(k qpFactKey, leaves int) *qpGroup {
+	size := func(g *qpGroup) int64 {
+		if g == nil {
+			return 0
+		}
+		return g.size()
+	}
+	known := &s.vols.plans
+	g, ok := qpKnownGet(known, &known.groups, k, size)
+	if !ok {
+		if b := s.facts.raw(s, k.file()); b != nil {
+			g = qpGroupDecode(b, leaves)
+		}
+		known.mu.Lock()
+		qpKnownAdd(known, &known.groups, k, g, size(g))
+		known.mu.Unlock()
+	}
+	if g != nil && len(g.leaves) != leaves {
+		return nil
+	}
+	return g
+}
+
+func (s *Store) qpGroupPut(k qpFactKey, g *qpGroup) {
+	for i := range g.leaves {
+		g.all.join(&g.leaves[i])
+	}
+	known := &s.vols.plans
+	known.mu.Lock()
+	qpKnownAdd(known, &known.groups, k, g, g.size())
+	known.mu.Unlock()
+	s.facts.putRaw(s, k.file(), g.encode())
+}
+
+// ---- what facts exclude --------------------------------------------------------------------
+
+// qpTest is a part of an expression as facts can be asked about it.
+type qpTest struct {
+	n    *tqNode
+	kids []*qpTest
+	iv   [][2]string // the values that are equal to the literal, or to one of them, in the order code
+}
+
+func qpTestOf(n *tqNode, fields []tqField) *qpTest {
+	x := &qpTest{n: n}
+	for _, k := range n.kids {
+		x.kids = append(x.kids, qpTestOf(k, fields))
+	}
+	if len(n.kids) > 0 || n.op == "is" || n.other >= 0 {
+		return x
+	}
+	t := fields[n.field].Type
+	add := func(v TypedValue) {
+		lo, hi := v, v
+		if n.class == tqClassFloat && v.F == 0 {
+			lo.F, hi.F = math.Copysign(0, -1), 0
+		}
+		x.iv = append(x.iv, [2]string{string(TypedAppendOrder(nil, t, &lo)), string(TypedAppendOrder(nil, t, &hi))})
+	}
+	switch {
+	case n.op == "in":
+		for _, v := range n.vals {
+			add(v)
+		}
+	case n.null:
+	case n.op == "prefix":
+		e := TypedAppendOrder(nil, t, &n.val)
+		e = e[:len(e)-1] // without the byte that ends it
+		x.iv = [][2]string{{string(e), tqKeyEnd(string(e))}}
+	default:
+		add(n.val)
+	}
+	return x
+}
+
+// may reports whether the part can be true for a row that f describes; f gives nil for a field that nothing is known of.
+func (x *qpTest) may(f func(field int) *qpFact) bool {
+	n := x.n
+	switch n.op {
+	case "and":
+		return !slices.ContainsFunc(x.kids, func(k *qpTest) bool { return !k.may(f) })
+	case "or":
+		return slices.ContainsFunc(x.kids, func(k *qpTest) bool { return k.may(f) })
+	case "not": // what it turns around may be unknown: nothing is said
+		return true
+	}
+	c := f(n.field)
+	if n.op == "is" {
+		if c == nil {
+			return true
+		}
+		for st, ok := range n.state {
+			if ok && c.n[st] > 0 {
+				return true
+			}
+		}
+		return false
+	}
+	if n.other >= 0 {
+		d := f(n.other)
+		return (c == nil || c.n[TypedPresent] > 0) && (d == nil || d.n[TypedPresent] > 0)
+	}
+	if len(x.iv) == 0 { // compared with null alone
+		return false
+	}
+	if c == nil {
+		return true
+	}
+	if c.n[TypedPresent] == 0 {
+		return false
+	}
+	if c.open {
+		return true
+	}
+	a, b := x.iv[0][0], x.iv[0][1]
+	switch n.op {
+	case "eq":
+		return c.lo <= b && c.hi >= a
+	case "ne":
+		return c.lo < a || c.hi > b
+	case "lt":
+		return c.lo < a
+	case "le":
+		return c.lo <= b
+	case "gt":
+		return c.hi > b
+	case "ge":
+		return c.hi >= a
+	case "prefix":
+		return c.hi >= a && c.lo < b
+	}
+	return slices.ContainsFunc(x.iv, func(v [2]string) bool { return c.lo <= v[1] && c.hi >= v[0] })
+}
+
+// ---- reading leaves ------------------------------------------------------------------------
+
+// qpLeaves reads the rows of a map leaf by leaf.
+type qpLeaves struct {
+	s      *Store
+	tree   volRef
+	ids    []qpID // of the fields
+	tests  []*qpTest
+	tested []int  // the fields that they ask about
+	part   string // what keys of rows begin with
+
+	left    int64 // leaves that were left out
+	read    int64 // leaves that were read
+	unknown int64 // leaves below nodes of which not every fact is known
+	bytes   int64 // of leaves that were not in memory
+	meter   *qpMeter
+}
+
+func (l *qpLeaves) ask(tests []*qpTest) {
+	l.tests, l.tested = tests, nil
+	var walk func(x *qpTest)
+	walk = func(x *qpTest) {
+		for _, k := range x.kids {
+			walk(k)
+		}
+		if len(x.kids) > 0 || x.n.op == "not" {
+			return
+		}
+		for _, f := range []int{x.n.field, x.n.other} {
+			if f >= 0 && !slices.Contains(l.tested, f) {
+				l.tested = append(l.tested, f)
+			}
+		}
+	}
+	for _, x := range tests {
+		walk(x)
+	}
+}
+
+// qpGroupAt is a node above leaves, as walk comes to it.
+type qpGroupAt struct {
+	sum   [32]byte
+	node  *ftNode
+	keep  []bool // leaves that are read; nil: all
+	lacks []int  // fields that the expression asks about and nothing is known of here
+	facts bool   // there is a node: a map of one leaf has none
+}
+
+// walk calls fn for the nodes above leaves that may have keys in r, with the leaves from to to that may, in order.
+func (l *qpLeaves) walk(r tqRange, fn func(g *qpGroupAt, from, to int) error) error {
+	if l.tree.n == 0 || r.hi != "" && r.lo >= r.hi {
+		return nil
+	}
+	if l.tree.level == 0 {
+		return fn(&qpGroupAt{node: &ftNode{level: 1, keys: []string{""}, kids: []volRef{l.tree}}}, 0, 1)
+	}
+	var down func(ref volRef) error
+	down = func(ref volRef) error {
+		n, err := l.s.mapNode(recMap, ref)
+		if err != nil {
+			return err
+		}
+		from, to := n.at(r.lo), len(n.keys)
+		if r.hi != "" {
+			to, _ = slices.BinarySearch(n.keys, r.hi)
+		}
+		if from >= to {
+			return nil
+		}
+		if ref.level > 1 {
+			for i := from; i < to; i++ {
+				if err := down(n.kids[i]); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		g := &qpGroupAt{sum: ref.sum, node: n, facts: true}
+		if len(l.tested) > 0 {
+			var by [8]*qpGroup
+			known := by[:0]
+			some, all := false, true
+			for _, f := range l.tested {
+				x := l.s.qpGroupOf(qpFactKey{ref.sum, l.ids[f]}, len(n.kids))
+				some, all = some || x != nil, all && x != nil
+				if known = append(known, x); x == nil {
+					g.lacks = append(g.lacks, f)
+				}
+			}
+			if !all {
+				l.unknown += int64(to - from)
+			}
+			if some {
+				at := func(leaf int) func(int) *qpFact {
+					return func(f int) *qpFact {
+						x := known[slices.Index(l.tested, f)]
+						if x == nil {
+							return nil
+						}
+						if leaf < 0 {
+							return &x.all
+						}
+						return &x.leaves[leaf]
+					}
+				}
+				can := func(leaf int) bool {
+					f := at(leaf)
+					return !slices.ContainsFunc(l.tests, func(x *qpTest) bool { return !x.may(f) })
+				}
+				if !can(-1) {
+					l.left += int64(to - from)
+					return nil
+				}
+				g.keep = make([]bool, len(n.kids))
+				for i := from; i < to; i++ {
+					if g.keep[i] = can(i); !g.keep[i] {
+						l.left++
+					}
+				}
+			}
+		}
+		return fn(g, from, to)
+	}
+	return down(l.tree)
+}
+
+// qpRun is a part of a batch that came out of one leaf.
+type qpRun struct {
+	from, to int // rows of the batch
+	group    *qpGroupAt
+	leaf     int
+	whole    bool // all rows that the leaf has
+}
+
+// scan calls fn with the rows in r in batches of about size rows, each of whole leaves, as far as they are in r.
+func (l *qpLeaves) scan(ctx context.Context, r tqRange, size int, fn func(b *tqBatch, runs []qpRun) (stop bool, err error)) error {
+	defer l.s.beginRead()()
+	b := &tqBatch{}
+	var runs []qpRun
+	end := errors.New("end")
+	flush := func() error {
+		if len(b.keys) == 0 && len(runs) == 0 {
+			return nil
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		stop, err := fn(b, runs)
+		if b.keys, b.rows, runs = b.keys[:0], b.rows[:0], runs[:0]; err == nil && stop {
+			err = end
+		}
+		size = tqBatchRows
+		return err
+	}
+	err := l.walk(r, func(g *qpGroupAt, from, to int) error {
+		for i := from; i < to; i++ {
+			if g.keep != nil && !g.keep[i] {
+				continue
+			}
+			var t0 time.Time
+			ref := g.node.kids[i]
+			miss := !l.s.vols.cached(&ref.sum)
+			if miss {
+				t0 = time.Now()
+			}
+			n, err := l.s.mapNode(recMap, ref)
+			if err != nil {
+				return err
+			}
+			if l.read++; miss {
+				l.bytes += int64(ref.n)
+				l.meter.add(qpLeaf, t0, 1)
+			}
+			a, _ := slices.BinarySearch(n.keys, r.lo)
+			z := len(n.keys)
+			if r.hi != "" {
+				z, _ = slices.BinarySearch(n.keys, r.hi)
+			}
+			whole := (a == 0 || n.keys[a-1] < l.part) && (z == len(n.keys) || !strings.HasPrefix(n.keys[z], l.part))
+			if a < z || whole {
+				at := len(b.keys)
+				z = max(a, z)
+				b.keys, b.rows = append(b.keys, n.keys[a:z]...), append(b.rows, n.vals[a:z]...)
+				runs = append(runs, qpRun{at, len(b.keys), g, i, whole})
+			}
+			if len(b.keys) >= size {
+				if err := flush(); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+	if err == nil {
+		err = flush()
+	}
+	if err == end {
+		err = nil
+	}
+	return err
+}
+
+// qpLearn puts facts together from the batches of a scan, and keeps those of nodes whose leaves were all seen.
+type qpLearn struct {
+	s      *Store
+	ids    []qpID
+	fields []tqField
+	part   tqRange // of the keys of rows
+	all    bool    // also what is known
+	node   *qpGroupAt
+	got    map[int]*qpGroup
+	seen   map[int]int // leaves, by field
+	made   int64
+}
+
+// add has a batch of which the given fields were decoded for every row; what is known is not made again.
+func (l *qpLearn) add(b *tqBatch, runs []qpRun, fields []int) {
+	for _, r := range runs {
+		if r.group != l.node {
+			l.end()
+			l.node, l.got, l.seen = r.group, map[int]*qpGroup{}, map[int]int{}
+		}
+		if !r.whole || !r.group.facts {
+			continue
+		}
+		for _, f := range fields {
+			if !l.all && !slices.Contains(r.group.lacks, f) {
+				continue
+			}
+			g := l.got[f]
+			if g == nil {
+				g = &qpGroup{leaves: make([]qpFact, len(r.group.node.kids))}
+				l.got[f] = g
+			}
+			g.leaves[r.leaf] = qpFactOf(l.fields[f].Type, l.fields[f].class, &b.cols[f], r.from, r.to)
+			l.seen[f]++
+		}
+	}
+}
+
+func (l *qpLearn) end() {
+	if l.node == nil {
+		return
+	}
+	rows := 0 // leaves that can have some: beside the first and the last there are other records
+	for i, k := range l.node.node.keys {
+		if last := i+1 == len(l.node.node.keys); (l.part.hi == "" || k < l.part.hi) && (last || l.node.node.keys[i+1] > l.part.lo) {
+			rows++
+		}
+	}
+	for f, g := range l.got {
+		if l.seen[f] == rows {
+			l.s.qpGroupPut(qpFactKey{l.node.sum, l.ids[f]}, g)
+			l.made++
+		}
+	}
+	l.node = nil
+}
+
+// factScan is the scan of a query over one collection (section 16zz9) that leaves out what facts exclude, and leaves some: of the fields that the first part
+// of the expression reads for every row. done keeps them.
+func (p *tqPlan) factScan() (scan func(context.Context, tqRange, bool, int, func(*tqBatch) (bool, error)) error, done func()) {
+	scan, done = p.src.scan, func() {}
+	var rd *RecordsReader
+	switch x := p.src.(type) {
+	case *tqTypedRows:
+		rd = x.t.rd
+	case *tqJSONRows:
+		rd = x.rd
+	}
+	if rd == nil || p.by != nil || p.back || len(p.conj) == 0 || len(p.ranges) > 64 || rd.root.tree.level == 0 {
+		return scan, done
+	}
+	ids, _, err := qpIDs(p.src)
+	if err != nil {
+		return scan, done // the scan says what is wrong
+	}
+	l := &qpLeaves{s: rd.s, tree: rd.root.tree, ids: ids, part: p.src.whole().lo}
+	var tests []*qpTest
+	for _, n := range p.conj {
+		tests = append(tests, qpTestOf(n, p.fields))
+	}
+	if l.ask(tests); len(l.tested) == 0 {
+		return scan, done
+	}
+	var news []int
+	for _, f := range p.conj[0].uses {
+		if slices.Contains(l.tested, f) {
+			news = append(news, f)
+		}
+	}
+	learn := &qpLearn{s: rd.s, ids: ids, fields: p.fields, part: p.src.whole()}
+	return func(ctx context.Context, r tqRange, _ bool, size int, fn func(*tqBatch) (bool, error)) error {
+		return l.scan(ctx, r, size, func(b *tqBatch, runs []qpRun) (bool, error) {
+			if len(b.keys) == 0 { // leaves without rows
+				return false, nil
+			}
+			stop, err := fn(b)
+			if err == nil && len(news) > 0 {
+				learn.add(b, runs, news)
+			}
+			return stop, err
+		})
+	}, learn.end
+}
+
+// ---- prices --------------------------------------------------------------------------------
+
+// What plans are priced in.
+const (
+	qpRow   = iota // a row that a scan passes
+	qpLeaf         // a leaf that is not in memory
+	qpField        // a field that is decoded; a row counts as three besides
+	qpParse        // the same of JSON
+	qpEval         // a part of an expression, for a row
+	qpBuild        // a row put in a hash table
+	qpProbe        // a row looked up there
+	qpCell         // a value that a join passes on
+	qpSeek         // a row got by its key
+	qpPost         // a row got by an index
+	qpLarge        // a byte of a large value; each counts as 4096 besides
+	qpWorks
+)
+
+var qpWorkNames = [qpWorks]string{"row", "leaf", "field", "json", "eval", "build", "probe", "cell", "seek", "posting", "large"}
+
+// qpPriors are nanoseconds, measured in the lab (DF258 raw/prices.txt).
+var qpPriors = [qpWorks]float64{25, 10000, 30, 400, 8, 105, 50, 8, 1500, 6000, .6}
+
+const (
+	qpPriceLeast = 2000 // units from which a measurement counts
+	qpPriceRange = 8    // how far a price may go from where it began
+)
+
+// qpPrices follow what plans take.
+type qpPrices struct {
+	mu   sync.Mutex
+	x    [qpWorks]float64 // over the prior; 0: not measured
+	runs [qpWorks]int64
+}
+
+type qpMeter struct {
+	ns    [qpWorks]int64
+	units [qpWorks]float64
+}
+
+func (m *qpMeter) add(work int, since time.Time, units float64) {
+	if m != nil {
+		m.ns[work] += int64(time.Since(since))
+		m.units[work] += units
+	}
+}
+
+func (p *qpPrices) now(fixed bool) [qpWorks]float64 {
+	out := qpPriors
+	if fixed {
+		return out
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for i, x := range p.x {
+		if x > 0 {
+			out[i] *= x
+		}
+	}
+	return out
+}
+
+// learn moves each price a third of the way, as a ratio, to what the meter says.
+func (p *qpPrices) learn(m *qpMeter) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for i := range p.x {
+		least := float64(qpPriceLeast)
+		if i == qpLeaf || i == qpSeek || i == qpPost {
+			least = 32
+		}
+		if m.units[i] < least {
+			continue
+		}
+		x := float64(m.ns[i]) / m.units[i] / qpPriors[i]
+		if was := p.x[i]; was > 0 {
+			x = math.Exp((2*math.Log(was) + math.Log(max(x, 1e-9))) / 3)
+		}
+		p.x[i] = min(max(x, 1./qpPriceRange), qpPriceRange)
+		p.runs[i]++
+	}
+}
+
+// ---- samples --------------------------------------------------------------------------------
+
+// PlanRange is an estimate: the least, the likely and the greatest. Of what was counted they are one.
+type PlanRange [3]float64
+
+func (r PlanRange) exact() bool { return r[0] == r[2] }
+
+func (r PlanRange) times(x PlanRange) PlanRange {
+	return PlanRange{r[0] * x[0], r[1] * x[1], r[2] * x[2]}
+}
+
+func qpExactly(x float64) PlanRange { return PlanRange{x, x, x} }
+
+// MarshalJSON rounds to whole rows, the likely one not to 0 if it is not.
+func (r PlanRange) MarshalJSON() ([]byte, error) {
+	f := func(x float64) int64 { return int64(min(math.Ceil(x), 1<<62)) }
+	return fmt.Appendf(nil, "[%d,%d,%d]", int64(min(r[0], 1<<62)), f(r[1]), f(r[2])), nil
+}
+
+// qpSample are rows of whole leaves of one generation.
+type qpSample struct {
+	at     RecordsAt
+	ids    [32]byte // of all fields: what may read it
+	all    bool     // every row there is
+	of     float64  // about how many leaves there are
+	leaves []qpPicked
+
+	mu    sync.Mutex // what follows is decoded as it is asked for
+	b     tqBatch
+	large map[int][2]int64 // by field: large values, which are not read, and their bytes
+	bytes int64
+	keys  map[string]*qpKeys
+	wide  map[int][2]float64 // width, by field
+}
+
+type qpPicked struct {
+	from, to int
+	w        float64 // how many leaves it stands for
+}
+
+// qpIDs names the fields of a source as they are read, and all of them.
+func qpIDs(src tqSource) (out []qpID, all [32]byte, err error) {
+	h := sha256.New()
+	t, typed := src.(*tqTypedRows)
+	if typed {
+		for n := uint32(1); n <= t.t.schema.Number; n++ {
+			x, err := t.t.schemaAt(n)
+			if err != nil {
+				return nil, all, err
+			}
+			h.Write(x.hash[:])
+		}
+	} else {
+		io.WriteString(h, "json")
+	}
+	base := h.Sum(nil)
+	h = sha256.New()
+	for i, f := range src.fields() {
+		id := fmt.Sprintf("%q %s %d", f.Name, f.Type, f.Key)
+		if typed {
+			id = fmt.Sprint(t.t.schema.Fields[i].ID)
+		}
+		x := sha256.Sum256(append(slices.Clone(base), id...))
+		out = append(out, qpID(x[:16]))
+		h.Write(x[:])
+	}
+	return out, [32]byte(h.Sum(nil)), nil
+}
+
+// qpPick goes down a map to the leaf at a part of its way, as if all nodes of a level had as many children; p is how likely a leaf is for a random part.
+func (s *Store) qpPick(ref volRef, at float64) (leaf volRef, p float64, err error) {
+	p = 1
+	for ref.level > 0 {
+		n, err := s.mapNode(recMap, ref)
+		if err != nil {
+			return ref, 0, err
+		}
+		x := at * float64(len(n.kids))
+		i := min(max(int(x), 0), len(n.kids)-1)
+		p, at, ref = p/float64(len(n.kids)), min(max(x-float64(i), 0), 1), n.kids[i]
+	}
+	return ref, p, nil
+}
+
+func qpSampleKey(rd *RecordsReader, ids [32]byte, leaves int) [32]byte {
+	h := sha256.New()
+	h.Write(rd.root.tree.sum[:])
+	h.Write(ids[:])
+	h.Write(binary.LittleEndian.AppendUint32(nil, uint32(leaves)))
+	return [32]byte(h.Sum(nil))
+}
+
+// qpSampleOf takes a sample of a generation's rows, or has it. It reads at most leaves leaves and the nodes above them.
+func (s *Store) qpSampleOf(rd *RecordsReader, src tqSource, ids [32]byte, leaves int) (*qpSample, error) {
+	key := qpSampleKey(rd, ids, leaves)
+	known := &s.vols.plans
+	size := func(m *qpSample) int64 { return 4 * m.bytes }
+	if m, ok := qpKnownGet(known, &known.samples, key, size); ok {
+		return m, nil
+	}
+	defer s.beginRead()()
+	m := &qpSample{at: RecordsAt{rd.root.ID, rd.root.Gen, hex.EncodeToString(rd.root.commit[:])}, ids: ids, large: map[int][2]int64{}, keys: map[string]*qpKeys{}}
+	part := src.whole()
+	take := func(n *ftNode, w float64) {
+		a, _ := slices.BinarySearch(n.keys, part.lo)
+		z := len(n.keys)
+		if part.hi != "" {
+			z, _ = slices.BinarySearch(n.keys, part.hi)
+		}
+		from := len(m.b.keys)
+		for i := a; i < z; i++ {
+			m.b.keys, m.b.rows = append(m.b.keys, strings.Clone(n.keys[i])), append(m.b.rows, bytes.Clone(n.vals[i])) // not the node that they are in
+			m.bytes += int64(len(n.keys[i]) + len(n.vals[i]) + 40)
+		}
+		if z > a {
+			m.leaves = append(m.leaves, qpPicked{from, len(m.b.keys), w})
+		}
+	}
+	tree := rd.root.tree
+	if src.count() <= int64(leaves)*16 { // as many rows as the sample would have
+		m.all = true
+		l := &qpLeaves{s: s, tree: tree, part: part.lo}
+		err := l.walk(part, func(g *qpGroupAt, from, to int) error {
+			for i := from; i < to; i++ {
+				n, err := s.mapNode(recMap, g.node.kids[i])
+				if err != nil {
+					return err
+				}
+				m.of++
+				take(n, 1)
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		lo, err := s.idxRank(tree, part.lo)
+		if err != nil {
+			return nil, err
+		}
+		hi := 1.0
+		if part.hi != "" {
+			if hi, err = s.idxRank(tree, part.hi); err != nil {
+				return nil, err
+			}
+		}
+		rng := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(tree.sum[:]), binary.LittleEndian.Uint64(tree.sum[8:])))
+		seen := map[[32]byte]bool{}
+		for i := range leaves {
+			ref, p, err := s.qpPick(tree, lo+(hi-lo)*(float64(i)+rng.Float64())/float64(leaves))
+			if err != nil {
+				return nil, err
+			}
+			w := (hi - lo) / p / float64(leaves)
+			if m.of += w; seen[ref.sum] {
+				continue
+			}
+			seen[ref.sum] = true
+			n, err := s.mapNode(recMap, ref)
+			if err != nil {
+				return nil, err
+			}
+			take(n, w)
+		}
+	}
+	n := len(src.fields())
+	m.b.cols, m.b.have = make([]tqCol, n), make([]bool, n)
+	known.mu.Lock()
+	defer known.mu.Unlock()
+	qpKnownAdd(known, &known.samples, key, m, size(m))
+	if known.last == nil {
+		known.last = map[string]*qpSample{}
+	}
+	if was := known.last[rd.root.ID]; was == nil || was.at.Generation <= rd.root.Gen {
+		known.last[rd.root.ID] = m
+	}
+	return m, nil
+}
+
+// decode reads fields of the sample, large values by their size alone. Held: mu.
+func (m *qpSample) decode(src tqSource, fields []int) error {
+	var need []int
+	for _, f := range fields {
+		if !m.b.have[f] && !slices.Contains(need, f) {
+			need = append(need, f)
+		}
+	}
+	if len(need) == 0 {
+		return nil
+	}
+	if x, ok := src.(*tqTypedRows); ok {
+		names := make([]string, len(need))
+		for i, f := range need {
+			names[i] = x.fs[f].Name
+			m.b.cols[f].reset(x.fs[f].class, len(m.b.keys))
+		}
+		c, err := x.t.pick(names, true)
+		if err != nil {
+			return err
+		}
+		var row TypedRow
+		for r := range m.b.keys {
+			if err := c.row(m.b.keys[r], m.b.rows[r], &row); err != nil {
+				return err
+			}
+			for i, f := range need {
+				v := &row.Values[i]
+				if m.b.cols[f].set(x.fs[f].class, r, v); v.State == TypedUnread {
+					l := m.large[f]
+					m.large[f] = [2]int64{l[0] + 1, l[1] + v.Size}
+				}
+			}
+		}
+	} else if err := src.decode(&m.b, tqAll(len(m.b.keys)), need); err != nil {
+		return err
+	}
+	for _, f := range need {
+		m.b.have[f] = true
+	}
+	return nil
+}
+
+// try says which part of the rows an expression selects. A row whose large value it would need counts as half.
+func (m *qpSample) try(src tqSource, conj []*tqNode) (PlanRange, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	hit, err := m.hits(src, conj)
+	if err != nil {
+		return PlanRange{0, .1, 1}, err
+	}
+	return m.part(hit, nil), nil
+}
+
+// hits says of each row whether an expression selects it: 1, 0, or .5 if that is not known. Held: mu.
+func (m *qpSample) hits(src tqSource, conj []*tqNode) ([]float64, error) {
+	rows := len(m.b.keys)
+	sel, unsure := tqAll(rows), make([]bool, rows)
+	var truth []uint8
+	var scratch [][]uint8
+	for _, c := range conj {
+		if err := m.decode(src, c.uses); err != nil {
+			return nil, err
+		}
+		var ask, keep []int32
+		for _, r := range sel {
+			if slices.ContainsFunc(c.uses, func(f int) bool { return m.b.cols[f].state[r] == TypedUnread }) {
+				unsure[r] = true
+				keep = append(keep, r)
+			} else {
+				ask = append(ask, r)
+			}
+		}
+		if len(ask) > 0 {
+			truth = slices.Grow(truth[:0], len(ask))[:len(ask)]
+			c.eval(&m.b, ask, truth, &scratch)
+			for i, r := range ask {
+				if truth[i] == tqTrue {
+					keep = append(keep, r)
+				}
+			}
+		}
+		sel = keep
+	}
+	hit := make([]float64, rows)
+	for _, r := range sel {
+		if hit[r] = 1; unsure[r] {
+			hit[r] = .5
+		}
+	}
+	return hit, nil
+}
+
+// part is about which part of the rows are hits; of those alone for which of is not 0, if it is given.
+func (m *qpSample) part(hit, of []float64) PlanRange {
+	in := func(r int) bool { return of == nil || of[r] > 0 }
+	var n, h, half, rows, k float64
+	for _, l := range m.leaves {
+		some := false
+		for r := l.from; r < l.to; r++ {
+			if !in(r) {
+				continue
+			}
+			some = true
+			if n, h, rows = n+l.w, h+l.w*hit[r], rows+1; hit[r] == .5 {
+				half += l.w / 2
+			}
+		}
+		k += float64(b2i(some))
+	}
+	if n == 0 {
+		return qpExactly(0)
+	}
+	p := h / n
+	half /= n
+	if m.all && of == nil {
+		return PlanRange{p - half, p, p + half}
+	}
+	v := 0.0
+	for _, l := range m.leaves {
+		d := 0.0
+		for r := l.from; r < l.to; r++ {
+			if in(r) {
+				d += l.w * (hit[r] - p)
+			}
+		}
+		v += d * d
+	}
+	e := 2*math.Sqrt(v*k/max(1, k-1)*max(0, 1-k/max(k, m.of)))/n + half
+	out := PlanRange{max(0, p-e), p, min(1, p+e)}
+	if few := min(1, 3/k); h == 0 { // none in k leaves: at most about three in k leaves have some
+		out = PlanRange{0, .5 / rows, few}
+	} else if h == n {
+		out[0] = 1 - few
+	}
+	return out
+}
+
+// split is the part of the sample's leaves that facts of a field alone would leave out.
+func (m *qpSample) split(src tqSource, test *qpTest, f int) (float64, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if err := m.decode(src, []int{f}); err != nil || len(m.leaves) == 0 {
+		return 0, err
+	}
+	x, out := src.fields()[f], 0
+	for _, l := range m.leaves {
+		c := qpFactOf(x.Type, x.class, &m.b.cols[f], l.from, l.to)
+		out += b2i(!test.may(func(g int) *qpFact {
+			if g == f {
+				return &c
+			}
+			return nil
+		}))
+	}
+	return float64(out) / float64(len(m.leaves)), nil
+}
+
+// qpKeys is what a sample says of the values of some fields together, as an equality compares them.
+type qpKeys struct {
+	some float64            // the part of the rows that has all of them
+	d    PlanRange          // different ones
+	top  map[string]float64 // those that are frequent, with their parts of the rows
+	how  string
+}
+
+// qpKeyAppend writes a value so that equal ones of fields that compare have equal bytes.
+func qpKeyAppend(b []byte, class uint8, c *tqCol, r int) []byte {
+	switch class {
+	case tqClassInt:
+		x := c.n[r]
+		return binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(b, x.lo), uint64(x.hi))
+	case tqClassFloat:
+		return binary.LittleEndian.AppendUint64(b, qpFloatBits(c.f[r]))
+	}
+	return append(binary.LittleEndian.AppendUint32(b, uint32(len(c.b[r]))), c.b[r]...)
+}
+
+func qpFloatBits(x float64) uint64 {
+	if x == 0 {
+		return 0
+	}
+	if x != x {
+		return 0x7ff8 << 48
+	}
+	return math.Float64bits(x)
+}
+
+func (m *qpSample) keysOf(src tqSource, fields []int) (*qpKeys, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	id := fmt.Sprint(fields)
+	if k := m.keys[id]; k != nil {
+		return k, nil
+	}
+	if err := m.decode(src, fields); err != nil {
+		return nil, err
+	}
+	fs := src.fields()
+	count := map[string]float64{}
+	where := map[string]int{} // the last leaf that had it
+	in := map[string]int{}    // how many had it
+	n, some := 0.0, 0.0
+	seen, stand := 0.0, 0.0 // different values, leaf by leaf, and how many of those there are in all leaves
+	var b []byte
+	for li, l := range m.leaves {
+	rows:
+		for r := l.from; r < l.to; r++ {
+			n++
+			b = b[:0]
+			for _, f := range fields {
+				if m.b.cols[f].state[r] != TypedPresent {
+					continue rows
+				}
+				b = qpKeyAppend(b, fs[f].class, &m.b.cols[f], r)
+			}
+			some++
+			if at, ok := where[string(b)]; !ok || at != li {
+				where[string(b)] = li
+				in[string(b)]++
+				seen, stand = seen+1, stand+l.w
+			}
+			count[string(b)]++
+		}
+	}
+	k := &qpKeys{top: map[string]float64{}, how: "sample"}
+	m.keys[id] = k
+	if n == 0 {
+		return k, nil
+	}
+	k.some = some / n
+	d, once := float64(len(count)), 0.0
+	all := float64(src.count()) * k.some
+	type kv struct {
+		k string
+		n float64
+	}
+	var often []kv
+	for v, c := range count {
+		if in[v] == 1 {
+			once++
+		}
+		if m.all && c > 1 || c >= 4 && in[v] > 1 {
+			often = append(often, kv{v, c})
+		}
+	}
+	slices.SortFunc(often, func(a, b kv) int { return cmp.Or(cmp.Compare(b.n, a.n), strings.Compare(a.k, b.k)) })
+	for _, x := range often[:min(len(often), 100)] {
+		k.top[x.k] = x.n / n
+	}
+	if m.all {
+		k.d, k.how = qpExactly(d), "all rows"
+		return k, nil
+	}
+	if some > 0 { // Haas and Stokes' estimate, as PostgreSQL has it, over leaves: in the order of keys equal values lie together
+		stand = min(max(stand, seen), max(all, seen))
+		est := seen * d / (seen - once + once*seen/stand)
+		k.d = PlanRange{d, min(max(est, d), all), min(all, d+once*(stand/seen*1.3-1)+1)}
+	}
+	return k, nil
+}
+
+// width is about how many bytes a value of a field has, and how many of them a large value of its own; large is the part of rows that has one.
+func (m *qpSample) width(src tqSource, f int) (width, large float64, err error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if err := m.decode(src, []int{f}); err != nil || len(m.b.keys) == 0 {
+		return 16, 0, err
+	}
+	x, ok := m.wide[f]
+	if !ok {
+		n, l := float64(len(m.b.keys)), m.large[f]
+		for _, b := range m.b.cols[f].b {
+			width += float64(len(b))
+		}
+		if x = [2]float64{(width + float64(l[1])) / n, float64(l[0]) / n}; m.wide == nil {
+			m.wide = map[int][2]float64{}
+		}
+		m.wide[f] = x
+	}
+	return x[0], x[1], nil
+}
+
+// ---- requests --------------------------------------------------------------------------------
+
+// PlanRequest asks for rows of one or more collections. Fields are named TABLE.FIELD.
+type PlanRequest struct {
+	Version   int              `json:"version"`
+	Tables    []PlanTable      `json:"tables"`
+	Join      []PlanEqual      `json:"join,omitempty"`
+	Select    []string         `json:"select,omitempty"` // none: all
+	Order     []QueryOrder     `json:"order,omitempty"`
+	Limit     int              `json:"limit,omitempty"`
+	Aggregate []QueryAggregate `json:"aggregate,omitempty"`
+	MaxRead   int64            `json:"max_read,omitempty"`   // refuse to read more rows than this
+	MaxMemory int64            `json:"max_memory,omitempty"` // of the hash tables, and of the rows kept for an order
+	Sample    int              `json:"sample,omitempty"`     // leaves of each table to look at; -1: none
+	Prices    string           `json:"prices,omitempty"`     // "fixed": those that plans begin with
+	Force     *PlanForce       `json:"force,omitempty"`      // for comparisons: the answer is the same
+	Explain   bool             `json:"explain,omitempty"`    // say how, and read no more than the samples
+}
+
+// PlanTable is a generation of a collection with a name of its own in the request.
+type PlanTable struct {
+	As     string     `json:"as"`
+	From   RecordsAt  `json:"from"`
+	Fields []tqField  `json:"fields,omitempty"` // of a collection without a schema
+	Where  *QueryExpr `json:"where,omitempty"`  // its fields by their own names
+}
+
+// PlanEqual joins two tables where the fields are equal.
+type PlanEqual struct {
+	Left  string `json:"left"`
+	Right string `json:"right"`
+}
+
+// PlanForce takes choices away from the planner.
+type PlanForce struct {
+	Order  []string          `json:"order,omitempty"`  // tables, each joined to those before
+	Access map[string]string `json:"access,omitempty"` // by table: all (without facts), keys (facts, too) or index
+	Join   string            `json:"join,omitempty"`   // hash, or lookup where there is one
+	Fields string            `json:"fields,omitempty"` // of the answer: before (the expression), with (its rows) or after (joins, order and limit)
+}
+
+func (q *PlanRequest) UnmarshalJSON(b []byte) error {
+	type plain PlanRequest
+	return exactJSON(b, (*plain)(q))
+}
+
+// PlanNode is a part of a plan: what was expected of it and what it did.
+type PlanNode struct {
+	Op       string    `json:"op"` // scan, hash or lookup
+	Table    string    `json:"table,omitempty"`
+	Access   string    `json:"access,omitempty"` // all, keys (ranges of them), index, or none (no row can be selected); of a lookup key or index
+	Index    string    `json:"index,omitempty"`
+	On       []string  `json:"on,omitempty"`
+	Fields   []string  `json:"fields,omitempty"` // that go on from here
+	Estimate PlanRange `json:"estimate"`         // rows: least, likely, greatest
+	Read     PlanRange `json:"estimate_read"`    // rows that are read for them
+	Cost     float64   `json:"estimate_ms"`      // with what is below
+	Rows     int64     `json:"rows"`
+	RowsRead int64     `json:"rows_read"`
+	Leaves   int64     `json:"leaves,omitempty"`      // read
+	LeftOut  int64     `json:"leaves_left,omitempty"` // that facts excluded
+	Memory   int64     `json:"memory,omitempty"`      // of the hash table, at most
+	Passes   int       `json:"passes,omitempty"`      // over the probing side
+	Switched bool      `json:"switched,omitempty"`    // a lookup that went on as a hash join
+	Whole    bool      `json:"whole,omitempty"`       // all rows were asked for: rows is their number, no less
+	Why      []string  `json:"why,omitempty"`         // other ways, and why not
+	Probe    *PlanNode `json:"probe,omitempty"`
+	Build    *PlanNode `json:"build,omitempty"`
+}
+
+// PlanStatistics says where the estimates of a table come from.
+type PlanStatistics struct {
+	Table  string    `json:"table"`
+	From   RecordsAt `json:"from"`
+	Rows   int64     `json:"rows"`               // the root says it
+	Sample int       `json:"sample"`             // rows looked at
+	Leaves int       `json:"leaves"`             // that they fill
+	Of     int64     `json:"of,omitempty"`       // about so many
+	Stale  string    `json:"stale,omitempty"`    // the sample is of this older generation
+	Facts  string    `json:"facts,omitempty"`    // some or all: of the expression's fields
+	Select PlanRange `json:"-"`                  // the part that the expression selects
+	Likely []float64 `json:"selected,omitempty"` // the same, for readers
+}
+
+// PlanResult is an answer without its rows.
+type PlanResult struct {
+	Tables     []RecordsAt        `json:"tables"`
+	Fields     []tqField          `json:"fields"`
+	Rows       int64              `json:"rows"`
+	More       bool               `json:"more,omitempty"` // the limit ended it: there may be others
+	Aggregates []json.RawMessage  `json:"aggregates,omitempty"`
+	Plan       *PlanNode          `json:"plan"`
+	After      []string           `json:"after,omitempty"` // fields read after joins, order and limit
+	Statistics []PlanStatistics   `json:"statistics"`
+	Prices     map[string]float64 `json:"prices_ns"`
+	Measured   bool               `json:"prices_measured,omitempty"` // some of them by earlier plans
+	PlanMS     float64            `json:"plan_ms"`
+	RunMS      float64            `json:"run_ms"`
+	Bytes      int64              `json:"bytes_read"`        // of leaves and large values that were not in memory, as far as they are known
+	Fetched    int64              `json:"fetched,omitempty"` // rows read again for the fields after
+	Worst      float64            `json:"worst_case"`        // of the plan's price against the best, in the worst of the three cases
+	Remote     *VectorReads       `json:"remote,omitempty"`
+}
+
+// ---- the planner ------------------------------------------------------------------------------
+
+// qpSlot is a field of a table as plans pass it on; field -1 is the row's key.
+type qpSlot struct {
+	t, f  int
+	class uint8
+}
+
+// qpTab is a table of a request.
+type qpTab struct {
+	as      string
+	rd      *RecordsReader
+	src     tqSource
+	fields  []tqField
+	ids     []qpID
+	idsAll  [32]byte
+	where   string
+	indexes []*tqIndex
+	smp     *qpSample
+	stats   PlanStatistics
+	rows    float64
+	sel     PlanRange
+	conj    []*tqNode
+	each    []float64 // how much each part of conj selects
+	paths   []*qpPath
+	out     []int   // fields of the answer that nothing else needs
+	after   []int   // those of them that are read last
+	wide    float64 // bytes that a row takes in a hash table
+	miss    float64 // the part of the leaves that is not in memory
+	leaves  float64
+	worth   []int // fields of which facts would leave out many leaves
+	why     []string
+	noted   []string // of the indexes that cannot be used at all
+	given   bool     // PlanOrder: it is not read here
+}
+
+// qpPath is a way to the rows that a table's expression selects.
+type qpPath struct {
+	plan   *tqPlan // its ranges, and the index if there is one
+	kind   string
+	facts  bool // leaves are left out
+	stream bool // the rows come in the order of the answer
+	read   PlanRange
+	got    PlanRange
+	cost   PlanRange // ns
+}
+
+// qpLook is a way to get a table's rows by values of others.
+type qpLook struct {
+	t      int
+	by     *tqIndex // nil: the key
+	fields []int    // of the table, in the order of the key or index
+	edges  []int
+	whole  bool // one row at most
+	fan    PlanRange
+}
+
+type qpEdge struct {
+	t, f [2]int
+	text string
+}
+
+// of gives the field on the side of table t, and the other table and its field.
+func (e *qpEdge) of(t int) (f, other, g int) {
+	if e.t[0] == t {
+		return e.f[0], e.t[1], e.f[1]
+	}
+	return e.f[1], e.t[0], e.f[0]
+}
+
+type qpNode struct {
+	op    string
+	mask  uint32
+	t     int // scan, lookup
+	path  *qpPath
+	look  *qpLook
+	a, b  *qpNode // probe and build; of a lookup b reads the whole table, if it comes to that
+	edges []int
+	slots []int
+	at    float64 // lookup: probing rows from which all is read
+	out   *PlanNode
+	done  bool
+}
+
+type qpPlanner struct {
+	s       *Store
+	q       *PlanRequest
+	tabs    []*qpTab
+	edges   []qpEdge
+	pairs   map[[2]int]PlanRange // part of all combinations of two tables' rows that their edges leave
+	slots   []qpSlot
+	sel     []int // slots of the answer
+	order   []int // slots
+	desc    []bool
+	aggs    []*tqAgg
+	aggAt   []int // slots, or -1
+	price   [qpWorks]float64
+	share   int64 // memory of each hash table
+	memory  int64
+	sizes   map[uint32]PlanRange
+	root    *qpNode
+	ties    bool // rows are in order of keys where nothing else decides
+	stream  bool
+	res     PlanResult
+	reads   *vecReads
+	far     map[[2]int]float64 // ns of a remote large value, by table and field
+	need    map[[2]int]bool    // fields, by table, that decide something
+	filters []PlanFilter
+}
+
+func (p *qpPlanner) slot(t, f int) int {
+	class := uint8(tqClassBytes)
+	if f >= 0 {
+		class = p.tabs[t].fields[f].class
+	}
+	x := qpSlot{t, f, class}
+	if i := slices.Index(p.slots, x); i >= 0 {
+		return i
+	}
+	p.slots = append(p.slots, x)
+	return len(p.slots) - 1
+}
+
+func (p *qpPlanner) name(name string) (t, f int, err error) {
+	as, field, _ := strings.Cut(name, ".")
+	t = slices.IndexFunc(p.tabs, func(x *qpTab) bool { return x.as == as })
+	if t >= 0 {
+		f = slices.IndexFunc(p.tabs[t].fields, func(x tqField) bool { return x.Name == field })
+	}
+	if t < 0 || f < 0 {
+		return 0, 0, tqErr("there is no field %q: a field is TABLE.FIELD", name)
+	}
+	return t, f, nil
+}
+
+func (p *qpPlanner) title(t, f int) string { return p.tabs[t].as + "." + p.tabs[t].fields[f].Name }
+
+func (p *qpPlanner) close() {
+	for _, t := range p.tabs {
+		for _, x := range t.indexes {
+			x.ix.Close()
+		}
+		if t.rd != nil {
+			t.rd.Close()
+		}
+	}
+	p.reads.close()
+}
+
+// qpOpen opens what q names and checks the request.
+func (s *Store) qpOpen(q *PlanRequest) (p *qpPlanner, err error) {
+	if q.Version != qpVersion {
+		return nil, tqErr("version %d (this build speaks %d)", q.Version, qpVersion)
+	}
+	if len(q.Tables) == 0 || len(q.Tables) > qpMaxTables || len(q.Join) > qpMaxJoins {
+		return nil, tqErr("a plan has 1 to %d tables and at most %d joins", qpMaxTables, qpMaxJoins)
+	}
+	if q.Limit < 0 || q.Limit > tqMaxLimit || q.MaxRead < 0 || q.MaxMemory < 0 || q.Sample < -1 || q.Sample > 1<<12 {
+		return nil, tqErr("a limit is out of range (limit: 0 to %d, sample: -1 to %d)", tqMaxLimit, 1<<12)
+	}
+	if q.Prices != "" && q.Prices != "fixed" {
+		return nil, tqErr("prices are fixed, or not given")
+	}
+	p = &qpPlanner{s: s, q: q, pairs: map[[2]int]PlanRange{}, sizes: map[uint32]PlanRange{}, memory: max(cmp.Or(q.MaxMemory, qpMemory), qpLeastMemory), far: map[[2]int]float64{}}
+	defer func(opened *qpPlanner) {
+		if err != nil {
+			opened.close()
+		}
+	}(p)
+	wanted := map[string][]string{} // vectors that are not wanted are not read
+	for _, l := range [][]string{q.Select, qpOrderNames(q.Order), qpAggNames(q.Aggregate)} {
+		for _, n := range l {
+			as, f, _ := strings.Cut(n, ".")
+			wanted[as] = append(wanted[as], f)
+		}
+	}
+	for i := range q.Tables {
+		x := &q.Tables[i]
+		if x.As == "" || strings.Contains(x.As, ".") || slices.ContainsFunc(p.tabs, func(t *qpTab) bool { return t.as == x.As }) {
+			return nil, tqErr("table %d needs a name of its own (as), without a point", i+1)
+		}
+		if !validSnapshotUUID(x.From.ID) || !rootCommitment(x.From.Commitment) {
+			return nil, tqErr("table %s: from names a collection", x.As)
+		}
+		t := &qpTab{as: x.As}
+		p.tabs = append(p.tabs, t)
+		if t.rd, err = s.RecordsOpen(x.From.ID, x.From.Generation); err != nil {
+			return nil, err
+		}
+		if err := composeCommitment(x.From.Commitment, t.rd.root.commit); err != nil {
+			return nil, fmt.Errorf("%w: from %s: %v", errRecordsConflict, x.From, err)
+		}
+		sel := wanted[x.As]
+		if len(sel) == 0 && (len(q.Select) > 0 || len(q.Aggregate) > 0) {
+			sel = []string{""} // none, which is not all
+		}
+		if t.src, err = s.tqSourceOf(t.rd, &RecordsQuery{Fields: x.Fields, Select: sel}); err != nil {
+			return nil, fmt.Errorf("table %s: %w", x.As, err)
+		}
+		t.fields, t.rows = t.src.fields(), float64(t.src.count())
+		if t.ids, t.idsAll, err = qpIDs(t.src); err != nil {
+			return nil, err
+		}
+		if x.Where != nil {
+			b, err := json.Marshal(x.Where)
+			if err != nil {
+				return nil, tqErr("%v", err)
+			}
+			t.where = string(b)
+		}
+		p.res.Tables = append(p.res.Tables, RecordsAt{t.rd.root.ID, t.rd.root.Gen, hex.EncodeToString(t.rd.root.commit[:])})
+	}
+	for _, j := range q.Join {
+		var e qpEdge
+		for i, n := range []string{j.Left, j.Right} {
+			if e.t[i], e.f[i], err = p.name(n); err != nil {
+				return nil, err
+			}
+		}
+		a, b := &p.tabs[e.t[0]].fields[e.f[0]], &p.tabs[e.t[1]].fields[e.f[1]]
+		if e.t[0] == e.t[1] {
+			return nil, tqErr("%s and %s are of one table: that is a part of its expression", j.Left, j.Right)
+		}
+		if !a.like(b) || a.class == tqClassVector {
+			return nil, tqErr("fields %q (%s) and %q (%s) do not compare", j.Left, a.Type, j.Right, b.Type)
+		}
+		e.text = j.Left + " = " + j.Right
+		if slices.ContainsFunc(p.edges, func(x qpEdge) bool { return x.t == e.t && x.f == e.f }) {
+			continue
+		}
+		p.edges = append(p.edges, e)
+	}
+	if !p.connected() {
+		return nil, errPlanApart
+	}
+	// What is wanted.
+	for _, a := range q.Aggregate {
+		x, at := &tqAgg{op: a.Op, field: -1}, -1
+		var f *tqField
+		if a.Field != "" {
+			t, i, err := p.name(a.Field)
+			if err != nil {
+				return nil, err
+			}
+			f, at = &p.tabs[t].fields[i], p.slot(t, i)
+		}
+		switch {
+		case a.Op != "count" && a.Op != "min" && a.Op != "max" && a.Op != "sum":
+			return nil, tqErr("unknown aggregate %q", a.Op)
+		case a.Op != "count" && f == nil:
+			return nil, tqErr("%s needs a field", a.Op)
+		case f != nil && f.class == tqClassVector:
+			return nil, tqErr("field %q is %s: a plan does not aggregate it", a.Field, f.Type)
+		case a.Op == "sum" && (f.class == tqClassBytes || f.Type.Kind == TypedTimestamp || f.Type.Kind == TypedBool):
+			return nil, tqErr("field %q is %s: no sum", a.Field, f.Type)
+		}
+		if f != nil {
+			x.field = len(p.res.Fields)
+			p.res.Fields = append(p.res.Fields, tqField{Name: a.Field, Type: f.Type, class: f.class})
+		}
+		p.aggs, p.aggAt = append(p.aggs, x), append(p.aggAt, at)
+	}
+	if len(p.aggs) > tqMaxFields || len(p.aggs) > 0 && (len(q.Select) > 0 || len(q.Order) > 0 || q.Limit > 0) {
+		return nil, tqErr("aggregates, at most %d, are over all rows: no select, order or limit", tqMaxFields)
+	}
+	names := q.Select
+	if len(names) == 0 && len(p.aggs) == 0 {
+		for i, t := range p.tabs {
+			for f := range t.fields {
+				names = append(names, p.title(i, f))
+			}
+		}
+	}
+	for _, n := range names {
+		t, f, err := p.name(n)
+		if err != nil {
+			return nil, err
+		}
+		x := p.slot(t, f)
+		if slices.Contains(p.sel, x) {
+			return nil, tqErr("field %q is selected twice", n)
+		}
+		p.sel = append(p.sel, x)
+		y := p.tabs[t].fields[f]
+		y.Name, y.Key = n, 0
+		p.res.Fields = append(p.res.Fields, y)
+	}
+	if p.res.Fields == nil {
+		p.res.Fields = []tqField{}
+	}
+	for _, o := range q.Order {
+		t, f, err := p.name(o.Field)
+		if err != nil {
+			return nil, err
+		}
+		x := p.slot(t, f)
+		if slices.Contains(p.order, x) {
+			return nil, tqErr("field %q is in the order twice", o.Field)
+		}
+		if p.slots[x].class == tqClassVector {
+			return nil, tqErr("field %q is %s: nothing is ordered by it", o.Field, p.tabs[t].fields[f].Type)
+		}
+		p.order, p.desc = append(p.order, x), append(p.desc, o.Desc)
+	}
+	p.ties = len(p.order) > 0 || q.Limit > 0
+	if f := q.Force; f != nil {
+		if f.Join != "" && f.Join != "hash" && f.Join != "lookup" || f.Fields != "" && f.Fields != "before" && f.Fields != "with" && f.Fields != "after" {
+			return nil, tqErr("force: join is hash or lookup, fields is before, with or after")
+		}
+		for as, a := range f.Access {
+			if !slices.ContainsFunc(p.tabs, func(t *qpTab) bool { return t.as == as }) || a != "all" && a != "keys" && a != "index" {
+				return nil, tqErr("force: access of a table is all, keys or index")
+			}
+		}
+		seen := map[string]bool{}
+		for _, as := range f.Order {
+			seen[as] = slices.ContainsFunc(p.tabs, func(t *qpTab) bool { return t.as == as })
+			if !seen[as] {
+				return nil, tqErr("force: there is no table %q", as)
+			}
+		}
+		if len(f.Order) > 0 && (len(seen) != len(p.tabs) || len(f.Order) != len(p.tabs)) {
+			return nil, tqErr("force: an order names every table once")
+		}
+	}
+	return p, nil
+}
+
+func qpOrderNames(l []QueryOrder) (out []string) {
+	for _, x := range l {
+		out = append(out, x.Field)
+	}
+	return out
+}
+
+func qpAggNames(l []QueryAggregate) (out []string) {
+	for _, x := range l {
+		out = append(out, x.Field)
+	}
+	return out
+}
+
+func (p *qpPlanner) force() PlanForce {
+	if p.q.Force != nil {
+		return *p.q.Force
+	}
+	return PlanForce{}
+}
+
+// qpUnknown is the part that an expression of which nothing is known selects.
+var qpUnknown = PlanRange{0, .1, 1}
+
+// look finds out about a table: its sample of n leaves, what its expression selects, and the ways to its rows.
+func (p *qpPlanner) look(i, n int) error {
+	t, s := p.tabs[i], p.s
+	at := p.res.Tables[i]
+	t.stats = PlanStatistics{Table: t.as, From: at, Rows: int64(t.rows)}
+	if n > 0 {
+		m, err := s.qpSampleOf(t.rd, t.src, t.idsAll, n)
+		if err != nil {
+			return err
+		}
+		t.smp = m
+	} else {
+		k := &s.vols.plans
+		k.mu.Lock()
+		m := k.last[t.rd.root.ID]
+		k.mu.Unlock()
+		if m != nil && m.ids == t.idsAll { // of the same schemas: its rows are read as this generation's
+			if t.smp = m; m.at.Commitment != at.Commitment {
+				t.stats.Stale = m.at.String()
+			}
+		}
+	}
+	if m := t.smp; m != nil {
+		t.stats.Sample, t.stats.Leaves, t.stats.Of = len(m.b.keys), len(m.leaves), int64(m.of+.5)
+	}
+	ask := RecordsQuery{Version: tqVersion, Where: p.q.Tables[i].Where, Select: []string{t.fields[0].Name}, Index: "none"}
+	single := len(p.tabs) == 1 && len(p.aggs) == 0
+	if single {
+		for j, x := range p.order {
+			ask.Order = append(ask.Order, QueryOrder{t.fields[p.slots[x].f].Name, p.desc[j]})
+		}
+		ask.Limit = p.q.Limit
+	}
+	base, err := tqPlanOf(t.src, at, &ask, nil)
+	if err != nil {
+		return err
+	}
+	t.conj = base.conj
+	if t.sel, err = p.selects(t, t.conj); err != nil {
+		return err
+	}
+	if err := p.arrange(t); err != nil {
+		return err
+	}
+	how := p.force().Access[t.as]
+	// By keys.
+	read := t.rows
+	kind := base.res.Stats.Path
+	if kind == "keys" {
+		if read, err = base.reads(t.rd); err != nil {
+			return err
+		}
+		read = min(read, t.rows)
+	}
+	x := &qpPath{plan: base, kind: kind, stream: single && !base.sorted, read: qpExactly(read)}
+	if kind == "keys" {
+		x.read = PlanRange{read * .7, read, min(read*1.4+64, t.rows)} // nodes are not all as full
+	}
+	if kind == "none" {
+		x.read, t.sel = qpExactly(0), qpExactly(0)
+	}
+	if how != "all" && len(t.conj) > 0 && kind != "none" && !base.back && t.smp != nil && t.smp.of < 1<<18 && len(base.ranges) <= 64 {
+		l := p.leaves(t, x, true)
+		kept, all := 0.0, 0.0
+		for _, r := range base.ranges {
+			err := l.walk(r, func(g *qpGroupAt, from, to int) error {
+				for j := from; j < to; j++ {
+					if g.keep == nil || g.keep[j] {
+						kept++
+					}
+				}
+				return nil
+			})
+			if err != nil {
+				return err
+			}
+		}
+		if all = kept + float64(l.left); len(l.tested) > 0 {
+			t.stats.Facts = "some"
+			if l.unknown == 0 {
+				t.stats.Facts = "all"
+			} else if float64(l.unknown) >= all {
+				t.stats.Facts = "none"
+			}
+		}
+		if l.unknown > 0 {
+			for _, n := range t.conj {
+				for _, f := range n.uses {
+					if !slices.Contains(l.tested, f) || slices.Contains(t.worth, f) {
+						continue
+					}
+					part, err := t.smp.split(t.src, qpTestOf(n, t.fields), f)
+					if err != nil {
+						return err
+					}
+					if part >= qpWorth {
+						t.worth = append(t.worth, f)
+					}
+				}
+			}
+		}
+		if x.facts = true; l.left > 0 && all > 0 {
+			part := kept / all
+			x.read = PlanRange{x.read[0] * part, x.read[1] * part, x.read[2] * part}
+		}
+	}
+	t.paths = append(t.paths, x)
+	// What is read bounds what is selected.
+	if t.rows > 0 {
+		for k := range t.sel {
+			t.sel[k] = min(t.sel[k], x.read[2]/t.rows, (x.read[max(k, 1)]+float64(b2i(x.read[2] > 0)))/t.rows)
+		}
+	}
+	// By indexes.
+	if how != "all" && how != "keys" && kind != "none" || how == "index" {
+		for _, ix := range t.indexes {
+			y := ask
+			y.Index = ix.ix.rd.root.ID
+			by, err := tqPlanOf(t.src, at, &y, []*tqIndex{ix})
+			if err != nil || by.by == nil {
+				if err != nil && !errors.Is(err, errQuery) {
+					return err
+				}
+				if len(t.conj) > 0 {
+					t.why = append(t.why, volKey(ix.ix.rd.root.ID, ix.ix.rd.root.Gen)+": it does not bound the expression")
+				}
+				continue
+			}
+			by.conj = t.conj
+			est := float64(by.res.Stats.Estimate)
+			r := PlanRange{est * .7, est, min(est*1.4+8, t.rows)}
+			for k := range t.sel { // the index knows its ranges better than a sample does
+				t.sel[k] = min(t.sel[k], (r[max(k, 1)]+1)/max(t.rows, 1))
+			}
+			t.paths = append(t.paths, &qpPath{plan: by, kind: "index", stream: single && !by.sorted, read: r})
+		}
+		if how == "index" {
+			if len(t.paths) == 1 {
+				return tqErr("force: no index of %s bounds its expression", t.as)
+			}
+			t.paths = t.paths[1:]
+		}
+	}
+	return nil
+}
+
+// selects estimates which part of a table's rows an expression selects.
+func (p *qpPlanner) selects(t *qpTab, conj []*tqNode) (PlanRange, error) {
+	if len(conj) == 0 {
+		return qpExactly(1), nil
+	}
+	if t.smp == nil {
+		return qpUnknown, nil
+	}
+	r, err := t.smp.try(t.src, conj)
+	if err == nil && t.stats.Stale != "" {
+		r = PlanRange{r[0] / 2, r[1], min(1, 2*r[2]+.1)}
+	}
+	return r, err
+}
+
+// arrange puts the parts of a table's expression in the order that costs least: what a part costs by what it leaves out.
+func (p *qpPlanner) arrange(t *qpTab) error {
+	t.each = make([]float64, len(t.conj))
+	if len(t.conj) == 0 {
+		return nil
+	}
+	type part struct {
+		n    *tqNode
+		s, c float64
+	}
+	var l []part
+	for _, n := range t.conj {
+		s, err := p.selects(t, []*tqNode{n})
+		if err != nil {
+			return err
+		}
+		c := p.price[qpEval]
+		for _, f := range n.uses {
+			c += p.perField(t, f)
+		}
+		l = append(l, part{n, s[1], c + 3*p.price[p.decodes(t)]})
+	}
+	slices.SortStableFunc(l, func(a, b part) int { return cmp.Compare(a.c/max(1-a.s, 1e-6), b.c/max(1-b.s, 1e-6)) })
+	for i, x := range l {
+		t.conj[i], t.each[i] = x.n, x.s // the plans by keys share it
+	}
+	return nil
+}
+
+func (p *qpPlanner) decodes(t *qpTab) int {
+	if _, typed := t.src.(*tqTypedRows); typed {
+		return qpField
+	}
+	return qpParse
+}
+
+// perField is what reading a field of a row costs, beside the row.
+func (p *qpPlanner) perField(t *qpTab, f int) float64 {
+	c := p.price[p.decodes(t)]
+	if t.smp == nil || t.fields[f].class != tqClassBytes && t.fields[f].class != tqClassVector {
+		return c
+	}
+	w, large, err := t.smp.width(t.src, f)
+	if err != nil || large == 0 {
+		return c
+	}
+	return c + p.price[qpLarge]*(4096*large+w) + large*p.remote(t, f)
+}
+
+// remote is what a large value costs on the link, by where a few of the sample's are.
+func (p *qpPlanner) remote(t *qpTab, f int) float64 {
+	if !p.reads.on() {
+		return 0
+	}
+	key := [2]int{slices.Index(p.tabs, t), f}
+	if x, ok := p.far[key]; ok {
+		return x
+	}
+	p.far[key] = 0
+	var sel []int32
+	t.smp.mu.Lock()
+	for r, st := range t.smp.b.cols[f].state {
+		if st == TypedUnread && len(sel) < 16 {
+			sel = append(sel, int32(r))
+		}
+	}
+	ws, err := p.wants(t, &t.smp.b, sel, []int{f})
+	t.smp.mu.Unlock()
+	if err != nil || len(ws) == 0 {
+		return 0
+	}
+	all := slices.Concat(ws...)
+	p.far[key] = p.reads.link(p.reads.price(all)) * 1e6 / float64(len(ws))
+	return p.far[key]
+}
+
+// wants are the reads of the large values of fields, by row of sel.
+func (p *qpPlanner) wants(t *qpTab, b *tqBatch, sel []int32, fields []int) (out [][]remoteWant, err error) {
+	x, ok := t.src.(*tqTypedRows)
+	if !ok {
+		return nil, nil
+	}
+	var names []string
+	for _, f := range fields {
+		if c := t.fields[f].class; c == tqClassBytes {
+			names = append(names, t.fields[f].Name)
+		}
+	}
+	if len(names) == 0 {
+		return nil, nil
+	}
+	c, err := x.t.pick(names, true)
+	if err != nil {
+		return nil, err
+	}
+	var row TypedRow
+	for _, r := range sel {
+		if err := c.row(b.keys[r], b.rows[r], &row); err != nil {
+			return nil, err
+		}
+		var ws []remoteWant
+		for i, j := range c.want {
+			if row.Values[i].State != TypedUnread {
+				continue
+			}
+			raw, ok, err := t.rd.view.get(typedLargeKey(x.t.schema.Fields[j].ID, row.tuple))
+			if err != nil || !ok {
+				return nil, err // the read says what is wrong
+			}
+			v, err := recDecode(raw)
+			if err != nil {
+				return nil, err
+			}
+			ws = v.wants(ws)
+		}
+		out = append(out, ws)
+	}
+	return out, nil
+}
+
+func (p *qpPlanner) leaves(t *qpTab, x *qpPath, facts bool) *qpLeaves {
+	l := &qpLeaves{s: p.s, tree: t.rd.root.tree, ids: t.ids, part: t.src.whole().lo}
+	if facts {
+		var tests []*qpTest
+		for _, n := range t.conj {
+			tests = append(tests, qpTestOf(n, t.fields))
+		}
+		l.ask(tests)
+	}
+	return l
+}
+
+// missing is about which part of a table's leaves is not in memory.
+func (p *qpPlanner) missing(t *qpTab) float64 {
+	miss := 0
+	for i := range 16 {
+		ref, _, err := p.s.qpPick(t.rd.root.tree, (float64(i)+.5)/16)
+		if err != nil || ref.n == 0 {
+			return 0
+		}
+		if !p.s.vols.cached(&ref.sum) {
+			miss++
+		}
+	}
+	return float64(miss) / 16
+}
+
+// apart is what reading rows one by one costs in leaves that are not in memory: many rows are in the same few.
+func (p *qpPlanner) apart(t *qpTab, rows float64) float64 {
+	return t.miss * t.leaves * (1 - math.Exp(-rows/t.leaves)) * p.price[qpLeaf]
+}
+
+// priced fills in what a table's ways cost, by rows and kinds of work.
+func (p *qpPlanner) priced(t *qpTab) {
+	w := p.price
+	dec := w[p.decodes(t)]
+	if t.miss, t.leaves = p.missing(t), max(1, t.rows/40); t.smp != nil && t.smp.of > 0 {
+		t.leaves = t.smp.of
+	}
+	before := p.force().Fields == "before"
+	for _, x := range t.paths {
+		for k := range 3 {
+			read := x.read[k]
+			got := min(t.rows*t.sel[k], read)
+			if p.q.Limit > 0 && x.stream { // it ends early
+				if most := float64(p.q.Limit) / max(got/max(read, 1), 1e-9); most < read {
+					read, got = most+64, min(got, float64(p.q.Limit))
+				}
+			}
+			x.got[k] = got
+			c := read*w[qpRow] + read/max(t.rows, 1)*t.leaves*t.miss*w[qpLeaf]
+			if x.kind == "index" {
+				c = read*w[qpPost] + p.apart(t, read)
+			}
+			rows := read
+			for i, n := range t.conj {
+				c += rows * (w[qpEval] + 3*dec)
+				for _, f := range n.uses {
+					c += rows * p.perField(t, f)
+				}
+				rows = max(rows*t.each[i], got)
+			}
+			if before {
+				for _, f := range t.out {
+					c += (read - got) * p.perField(t, f)
+				}
+			}
+			x.cost[k] = c + got*3*dec
+		}
+	}
+}
+
+// ---- sizes of joins --------------------------------------------------------------------------
+
+// pair estimates which part of all combinations of two tables' rows the edges between them leave.
+func (p *qpPlanner) pair(a, b int, edges []int) (PlanRange, error) {
+	var side [2]*qpKeys
+	var key [2]bool
+	rows := [2]float64{max(1, p.tabs[a].rows), max(1, p.tabs[b].rows)}
+	for i, t := range []int{a, b} {
+		x := p.tabs[t]
+		var fields []int
+		for _, e := range edges {
+			f, _, _ := p.edges[e].of(t)
+			fields = append(fields, f)
+		}
+		key[i] = true
+		keys := 0
+		for f := range x.fields {
+			if x.fields[f].Key > 0 {
+				keys++
+				key[i] = key[i] && slices.Contains(fields, f)
+			}
+		}
+		key[i] = key[i] && keys > 0
+		switch {
+		case x.smp == nil && key[i]:
+			side[i] = &qpKeys{some: 1, d: qpExactly(rows[i])}
+		case x.smp == nil:
+			side[i] = &qpKeys{some: 1, d: PlanRange{1, rows[i] / 10, rows[i]}}
+		default:
+			k, err := x.smp.keysOf(x.src, fields)
+			if err != nil {
+				return PlanRange{}, err
+			}
+			y := *k
+			if key[i] {
+				y.d, y.some, y.top = qpExactly(rows[i]), 1, nil
+			} else if len(fields) == 1 && !x.smp.all && !x.given {
+				if d, ok := p.s.qpSketched(x.rd.root.tree, x.ids[fields[0]]); ok {
+					y.d = PlanRange{max(y.d[0], d*.95), d, d * 1.05}
+				}
+			}
+			side[i] = &y
+		}
+	}
+	f := 4.0 // how far off: that values of one side are there on the other, and how often, is an assumption
+	if key[0] || key[1] {
+		f = 2
+	}
+	if p.tabs[a].stats.Stale != "" || p.tabs[b].stats.Stale != "" || p.tabs[a].smp == nil || p.tabs[b].smp == nil {
+		f *= 4
+	}
+	x, y := side[0], side[1]
+	rest := [2]float64{x.some, y.some}
+	s := 0.0
+	for v, px := range x.top {
+		rest[0] -= px
+		if py, ok := y.top[v]; ok {
+			s += px * py
+		}
+	}
+	for _, py := range y.top {
+		rest[1] -= py
+	}
+	dx, dy := max(1, x.d[1]-float64(len(x.top))), max(1, y.d[1]-float64(len(y.top)))
+	rest[0], rest[1] = max(0, rest[0]), max(0, rest[1])
+	for v, px := range x.top {
+		if _, ok := y.top[v]; !ok {
+			s += px * rest[1] / dy
+		}
+	}
+	for v, py := range y.top {
+		if _, ok := x.top[v]; !ok {
+			s += py * rest[0] / dx
+		}
+	}
+	s += rest[0] * rest[1] / max(dx, dy)
+	out := PlanRange{s / f, s, s * f}
+	for i := range key { // a row has at most one partner there
+		if key[i] {
+			most := side[1-i].some / rows[i]
+			for k := range out {
+				out[k] = min(out[k], most)
+			}
+		}
+	}
+	out = PlanRange{out[0], min(out[1], 1), min(out[2], 1)}
+	for i := range key {
+		if key[i] && p.q.Sample >= 0 {
+			if r, ok, err := p.partners([]int{a, b}[1-i], []int{a, b}[i], edges); err != nil || ok {
+				return r, err
+			}
+		}
+	}
+	return out, nil
+}
+
+// qpPartners is how many rows of a sample are asked for their partner in another table.
+const qpPartners = 128
+
+// partners joins some of the sample of table a, of the rows that its expression selects, to table b by b's key, and tries b's expression on what
+// it finds: two expressions often have to do with each other. The part is given as one of all combinations of rows that the two select.
+func (p *qpPlanner) partners(a, b int, edges []int) (out PlanRange, ok bool, err error) {
+	x, y := p.tabs[a], p.tabs[b]
+	if x.smp == nil || y.smp == nil || y.smp.all && y.where == "" || x.stats.Stale != "" {
+		return out, false, nil
+	}
+	looks, err := p.looks(b, edges)
+	if err != nil || len(looks) == 0 || !looks[0].whole || looks[0].by != nil {
+		return out, false, err
+	}
+	l := looks[0]
+	var fields []int
+	for _, e := range l.edges {
+		f, _, _ := p.edges[e].of(a)
+		fields = append(fields, f)
+	}
+	m := x.smp
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ask, err := m.hits(x.src, x.conj)
+	if err == nil {
+		err = m.decode(x.src, fields)
+	}
+	if err != nil {
+		return out, false, err
+	}
+	n := 0
+	for r := range ask {
+		if ask[r] = math.Floor(ask[r]); ask[r] > 0 {
+			n++
+		}
+	}
+	if n < 16 {
+		return out, false, nil
+	}
+	skip, seen := max(1, (n+qpPartners-1)/qpPartners), 0
+	keys := map[string][]int{}
+	for r := range ask {
+		if ask[r] == 0 {
+			continue
+		}
+		if seen++; seen%skip != 0 {
+			ask[r] = 0
+			continue
+		}
+		at, whole := []byte(y.src.whole().lo), true
+		for i, f := range l.fields {
+			c := &m.b.cols[fields[i]]
+			if whole = whole && c.state[r] == TypedPresent; !whole {
+				break
+			}
+			v := c.get(x.fields[fields[i]].class, r)
+			_, next, ok := y.src.tuple(at, f, &v, false)
+			if whole = ok && next != nil; whole {
+				at = next
+			}
+		}
+		if whole {
+			keys[string(at)] = append(keys[string(at)], r)
+		}
+	}
+	defer p.s.beginRead()()
+	g := &qpSample{all: true, large: map[int][2]int64{}, keys: map[string]*qpKeys{}} // what is found, read as a sample is
+	g.b.cols, g.b.have = make([]tqCol, len(y.fields)), make([]bool, len(y.fields))
+	seek := p.s.recSeeker(y.rd.root.tree)
+	for _, k := range slices.Sorted(maps.Keys(keys)) {
+		raw, err := seek.row(k)
+		if err != nil {
+			return out, false, err
+		}
+		if raw != nil {
+			g.b.keys, g.b.rows = append(g.b.keys, k), append(g.b.rows, raw)
+		}
+	}
+	found, err := g.hits(y.src, y.conj)
+	if err != nil {
+		return out, false, err
+	}
+	hit := make([]float64, len(ask))
+	for i, k := range g.b.keys {
+		for _, r := range keys[k] {
+			hit[r] = found[i]
+		}
+	}
+	part := m.part(hit, ask)
+	for k := range out {
+		if most := y.rows * y.sel[k]; most > 0 {
+			out[k] = part[k] / most
+		}
+	}
+	return out, true, nil
+}
+
+// named is what the rows of some tables joined are a function of.
+func (p *qpPlanner) named(mask uint32) [32]byte {
+	var l []string
+	name := func(t int) string {
+		x := p.tabs[t]
+		return fmt.Sprintf("%x %x %q", x.rd.root.tree.sum, x.idsAll, x.where)
+	}
+	for t := range p.tabs {
+		if mask>>t&1 != 0 {
+			l = append(l, name(t))
+		}
+	}
+	slices.Sort(l)
+	var js []string
+	for _, e := range p.edges {
+		if mask>>e.t[0]&1 != 0 && mask>>e.t[1]&1 != 0 {
+			x := []string{fmt.Sprint(name(e.t[0]), e.f[0]), fmt.Sprint(name(e.t[1]), e.f[1])}
+			slices.Sort(x)
+			js = append(js, strings.Join(x, "="))
+		}
+	}
+	slices.Sort(js)
+	b, _ := json.Marshal([][]string{l, js})
+	return sha256.Sum256(b)
+}
+
+// twice reports that two of the tables are one with one expression: named cannot tell them apart.
+func (p *qpPlanner) twice(mask uint32) bool {
+	seen := map[string]bool{}
+	for t, x := range p.tabs {
+		if x.given { // it has no name at all
+			return true
+		}
+		if mask>>t&1 != 0 {
+			k := string(x.rd.root.tree.sum[:]) + string(x.idsAll[:]) + x.where
+			if seen[k] {
+				return true
+			}
+			seen[k] = true
+		}
+	}
+	return false
+}
+
+// size estimates the rows of some tables joined: it does not depend on the order.
+func (p *qpPlanner) size(mask uint32) PlanRange {
+	if r, ok := p.sizes[mask]; ok {
+		return r
+	}
+	r := qpExactly(1)
+	known := &p.s.vols.plans
+	n, ok := 0.0, false
+	if !p.twice(mask) {
+		n, ok = qpKnownGet(known, &known.counted, p.named(mask), func(float64) int64 { return 0 })
+	}
+	if ok {
+		r = qpExactly(n)
+	} else {
+		most := 1.0
+		same := map[[2]int][2]int{} // fields that are equal already
+		var find func(x [2]int) [2]int
+		find = func(x [2]int) [2]int {
+			if y, ok := same[x]; ok && y != x {
+				return find(y)
+			}
+			return x
+		}
+		for t, x := range p.tabs {
+			if mask>>t&1 != 0 {
+				r = r.times(PlanRange{x.sel[0] * x.rows, x.sel[1] * x.rows, x.sel[2] * x.rows})
+				most *= max(1, x.rows)
+			}
+		}
+		for a := range p.tabs {
+			for b := a + 1; b < len(p.tabs); b++ {
+				x, ok := p.pairs[[2]int{a, b}]
+				if !ok || mask>>a&1 == 0 || mask>>b&1 == 0 {
+					continue
+				}
+				news := false
+				for i := range p.edges {
+					e := &p.edges[i]
+					if min(e.t[0], e.t[1]) != a || max(e.t[0], e.t[1]) != b {
+						continue
+					}
+					u, v := find([2]int{e.t[0], e.f[0]}), find([2]int{e.t[1], e.f[1]})
+					if u != v {
+						same[u], news = v, true
+					}
+				}
+				if news {
+					r = r.times(x)
+				}
+			}
+		}
+		for _, f := range p.filters {
+			if p.covers(mask, f.Inputs) {
+				if f.Part == (PlanRange{}) {
+					f.Part = PlanRange{0, 1. / 3, 1}
+				}
+				r = r.times(f.Part)
+			}
+		}
+		r[2] = min(r[2], most)
+		if r[1] = min(r[1], r[2]); mask&(mask-1) != 0 && r[2] > 0 {
+			r[1], r[2] = max(r[1], .01), max(r[2], 1)
+		}
+	}
+	p.sizes[mask] = r
+	return r
+}
+
+// ---- the order of joins -----------------------------------------------------------------------
+
+// between lists the edges between two sets of tables.
+func (p *qpPlanner) between(a, b uint32) (out []int) {
+	for i, e := range p.edges {
+		x, y := uint32(1)<<e.t[0], uint32(1)<<e.t[1]
+		if a&x != 0 && b&y != 0 || a&y != 0 && b&x != 0 {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// looks are the ways to get rows of table t by the values that the edges have on their other side.
+func (p *qpPlanner) looks(t int, edges []int) (out []*qpLook, err error) {
+	x := p.tabs[t]
+	try := func(by *tqIndex, order []int) error {
+		l := &qpLook{t: t, by: by}
+		for _, f := range order {
+			at := slices.IndexFunc(edges, func(e int) bool {
+				g, other, h := p.edges[e].of(t)
+				return g == f && f >= 0 && x.fields[f].class != tqClassFloat && idxKindOf(x.fields[f].Type) == idxKindOf(p.tabs[other].fields[h].Type)
+			})
+			if at < 0 {
+				break
+			}
+			l.fields, l.edges = append(l.fields, f), append(l.edges, edges[at])
+		}
+		if len(l.fields) == 0 {
+			return nil
+		}
+		if l.whole = by == nil && len(l.fields) == len(order); l.whole {
+			l.fan = PlanRange{min(1, x.rows), min(1, x.rows), 1}
+		} else if x.smp == nil {
+			l.fan = PlanRange{1, 10, x.rows}
+		} else {
+			k, err := x.smp.keysOf(x.src, l.fields)
+			if err != nil {
+				return err
+			}
+			d := k.d
+			if len(l.fields) == 1 && !x.smp.all {
+				if n, ok := p.s.qpSketched(x.rd.root.tree, x.ids[l.fields[0]]); ok {
+					d = PlanRange{max(d[0], n*.95), n, n * 1.05}
+				}
+			}
+			n := x.rows * k.some
+			l.fan = PlanRange{n / max(d[2], 1), n / max(d[1], 1), n / max(d[0], 1)}
+			for _, part := range k.top { // the frequent ones are asked for more often, too
+				l.fan[2] = max(l.fan[2], part*x.rows)
+			}
+		}
+		out = append(out, l)
+		return nil
+	}
+	var key []int
+	for k := 1; ; k++ {
+		f := slices.IndexFunc(x.fields, func(f tqField) bool { return f.Key == k })
+		if f < 0 {
+			break
+		}
+		key = append(key, f)
+	}
+	if err := try(nil, key); err != nil {
+		return nil, err
+	}
+	for _, ix := range x.indexes {
+		var order []int
+		for _, f := range ix.fields {
+			order = append(order, f.field)
+		}
+		if err := try(ix, order); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// costHash is what a hash join costs beside its sides' reads the first time.
+func (p *qpPlanner) costHash(a, b uint32, k int, ca, cb float64) float64 {
+	w := p.price
+	ra, rb, rs := p.size(a)[k], p.size(b)[k], p.size(a | b)[k]
+	wide := 0.0
+	for t, x := range p.tabs {
+		if b>>t&1 != 0 {
+			wide += x.wide
+		}
+	}
+	c := ca + cb + rb*w[qpBuild] + ra*w[qpProbe] + rs*w[qpCell]*float64(1+bits.OnesCount32(a|b))
+	if over := math.Ceil(rb * (wide + 20) / float64(p.share)); over > 1 {
+		c += (over - 1) * (ca + cb/2 + ra*w[qpProbe])
+	}
+	return c
+}
+
+// costLook is what a lookup join costs, and from how many probing rows on reading the whole table is cheaper.
+func (p *qpPlanner) costLook(a uint32, l *qpLook, k int, ca float64) (cost, at float64) {
+	w, t := p.price, p.tabs[l.t]
+	ra, rs := p.size(a)[k], p.size(a | 1<<l.t)[k]
+	dec := w[p.decodes(t)]
+	judge := 4*dec + w[qpBuild]
+	for _, n := range t.conj {
+		judge += w[qpEval] + dec*float64(3+len(n.uses))
+	}
+	per := w[qpSeek] + l.fan[k]*judge
+	if l.by != nil {
+		per = w[qpPost] + l.fan[k]*(w[qpPost]+judge)
+	} else if !l.whole {
+		per += l.fan[k] * w[qpRow]
+	}
+	per += w[qpProbe]
+	all := math.Inf(1)
+	if rt := t.rows * t.sel[k]; rt*(t.wide+20) < float64(p.share) {
+		for _, x := range t.paths {
+			all = min(all, x.cost[k])
+		}
+		all += rt * w[qpBuild]
+	}
+	if at = all / per; p.force().Join == "lookup" {
+		at = math.Inf(1)
+	}
+	c := ra*per + p.apart(t, ra*max(l.fan[k], 1))
+	if ra > at {
+		c = 2*all + ra*w[qpProbe]
+	}
+	return ca + c + rs*w[qpCell]*float64(1+bits.OnesCount32(a|1<<l.t)), at
+}
+
+func (p *qpPlanner) costOf(n *qpNode, k int) float64 {
+	switch n.op {
+	case "scan":
+		return n.path.cost[k]
+	case "hash":
+		return p.costHash(n.a.mask, n.b.mask, k, p.costOf(n.a, k), p.costOf(n.b, k))
+	}
+	c, _ := p.costLook(n.a.mask, n.look, k, p.costOf(n.a, k))
+	return c
+}
+
+type qpBest struct {
+	n    *qpNode
+	cost float64
+}
+
+// search finds the cheapest plan for one of the three cases.
+func (p *qpPlanner) search(k int) (*qpNode, error) {
+	best := map[uint32]qpBest{}
+	for t, x := range p.tabs {
+		var b qpBest
+		for _, y := range x.paths {
+			if b.n == nil || y.cost[k] < b.cost {
+				b = qpBest{&qpNode{op: "scan", mask: 1 << t, t: t, path: y}, y.cost[k]}
+			}
+		}
+		best[1<<t] = b
+	}
+	full := uint32(1)<<len(p.tabs) - 1
+	force := p.force()
+	join := func(a, b uint32) (out qpBest, err error) {
+		edges := p.between(a, b)
+		if len(edges) == 0 {
+			return out, nil
+		}
+		x, y := best[a], best[b]
+		if x.n == nil || y.n == nil {
+			return out, nil
+		}
+		if b&(b-1) == 0 && force.Join != "hash" {
+			t := bits.TrailingZeros32(b)
+			if force.Access[p.tabs[t].as] == "" && !p.tabs[t].given {
+				looks, err := p.looks(t, edges)
+				if err != nil {
+					return out, err
+				}
+				for _, l := range looks {
+					if c, _ := p.costLook(a, l, k, x.cost); out.n == nil || c < out.cost {
+						out = qpBest{&qpNode{op: "lookup", mask: a | b, t: t, a: x.n, b: y.n, look: l, edges: edges}, c}
+					}
+				}
+			}
+		}
+		if force.Join != "lookup" || out.n == nil {
+			if c := p.costHash(a, b, k, x.cost, y.cost); out.n == nil || c < out.cost {
+				out = qpBest{&qpNode{op: "hash", mask: a | b, a: x.n, b: y.n, edges: edges}, c}
+			}
+		}
+		return out, nil
+	}
+	offer := func(a, b uint32) error {
+		x, err := join(a, b)
+		if was := best[a|b]; err == nil && x.n != nil && (was.n == nil || x.cost < was.cost) {
+			best[a|b] = x
+		}
+		return err
+	}
+	switch {
+	case len(force.Order) > 0:
+		mask := uint32(0)
+		for i, as := range force.Order {
+			b := uint32(1) << slices.IndexFunc(p.tabs, func(t *qpTab) bool { return t.as == as })
+			if i > 0 {
+				if err := errors.Join(offer(mask, b), offer(b, mask)); err != nil {
+					return nil, err
+				}
+				if best[mask|b].n == nil {
+					return nil, tqErr("force: %s is not joined to a table before it", as)
+				}
+			}
+			mask |= b
+		}
+	case len(p.tabs) <= qpBushy:
+		for m := uint32(1); m <= full; m++ {
+			for a := (m - 1) & m; a > 0; a = (a - 1) & m {
+				if err := offer(a, m^a); err != nil {
+					return nil, err
+				}
+			}
+		}
+	default:
+		var l []uint32
+		for t := range p.tabs {
+			l = append(l, 1<<t)
+		}
+		for len(l) > 1 {
+			x, y := -1, -1
+			for i := range l {
+				for j := range i {
+					if len(p.between(l[i], l[j])) > 0 && (x < 0 || p.size(l[i] | l[j])[k] < p.size(l[x] | l[y])[k]) {
+						x, y = i, j
+					}
+				}
+			}
+			if err := errors.Join(offer(l[x], l[y]), offer(l[y], l[x])); err != nil {
+				return nil, err
+			}
+			l[y] |= l[x]
+			l = slices.Delete(l, x, x+1)
+		}
+	}
+	return best[full].n, nil
+}
+
+// regret is how much more the plans cost than the best of them, in the worst of the three cases; least is the one where that is least.
+func qpRegret(cost [][3]float64) (least int, worst float64) {
+	worst = math.Inf(1)
+	for i := range cost {
+		w := 1.0
+		for k := range 3 {
+			best := math.Inf(1)
+			for j := range cost {
+				best = min(best, cost[j][k])
+			}
+			w = max(w, cost[i][k]/max(best, 1))
+		}
+		if w < worst {
+			least, worst = i, w
+		}
+	}
+	return least, worst
+}
+
+// plan chooses. Where no table has its sample yet, a few leaves of each come first: if the plan that they give is over sooner than
+// the samples would be, it is taken.
+func (p *qpPlanner) plan() error {
+	p.price = p.s.vols.plans.prices.now(p.q.Prices == "fixed")
+	p.reads = p.s.newVecReads(nil)
+	if err := p.prepare(); err != nil {
+		return err
+	}
+	if n := cmp.Or(p.q.Sample, qpSampleLeaves); n > 0 && p.q.Sample == 0 && !p.sampled(n) {
+		if err := p.choose(qpFirstLeaves); err != nil {
+			return err
+		}
+		if p.costOf(p.root, 1) < float64(qpFirstCost)*float64(len(p.tabs)) {
+			return nil
+		}
+		for _, t := range p.tabs {
+			*t = qpTab{as: t.as, rd: t.rd, src: t.src, fields: t.fields, ids: t.ids, idsAll: t.idsAll, where: t.where, indexes: t.indexes, rows: t.rows, out: t.out, why: t.noted, noted: t.noted}
+		}
+		clear(p.sizes)
+		clear(p.pairs)
+		p.res.Statistics, p.res.After = nil, nil
+	}
+	return p.choose(cmp.Or(p.q.Sample, qpSampleLeaves))
+}
+
+// sampled reports that all tables have their samples of n leaves.
+func (p *qpPlanner) sampled(n int) bool {
+	k := &p.s.vols.plans
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return !slices.ContainsFunc(p.tabs, func(t *qpTab) bool {
+		key := qpSampleKey(t.rd, t.idsAll, n)
+		return k.samples[0][key] == nil && k.samples[1][key] == nil
+	})
+}
+
+// prepare says what of each table is needed, and opens its indexes.
+func (p *qpPlanner) prepare() error {
+	s := p.s
+	// What each table gives besides fields that decide something.
+	p.need = map[[2]int]bool{}
+	need := p.need
+	for _, l := range [][]int{p.order, p.aggAt} {
+		for _, x := range l {
+			if x >= 0 {
+				need[[2]int{p.slots[x].t, p.slots[x].f}] = true
+			}
+		}
+	}
+	for _, e := range p.edges {
+		need[[2]int{e.t[0], e.f[0]}], need[[2]int{e.t[1], e.f[1]}] = true, true
+	}
+	for _, x := range p.sel {
+		if y := p.slots[x]; !need[[2]int{y.t, y.f}] {
+			p.tabs[y.t].out = append(p.tabs[y.t].out, y.f)
+		}
+	}
+	for _, t := range p.tabs {
+		if p.force().Access[t.as] != "all" && p.force().Access[t.as] != "keys" {
+			var err error
+			// Any order will do: what the indexes are for is decided here.
+			var why []string
+			if t.indexes, why, err = s.tqIndexes(t.rd, t.src, &RecordsQuery{Order: make([]QueryOrder, 1)}); err != nil {
+				return err
+			}
+			t.noted = why
+			t.why = slices.Clone(why)
+		}
+	}
+	return nil
+}
+
+// choose makes the plan, from samples of n leaves.
+func (p *qpPlanner) choose(n int) error {
+	for i, t := range p.tabs {
+		if err := p.look(i, n); err != nil {
+			return fmt.Errorf("table %s: %w", t.as, err)
+		}
+		for x := range p.need {
+			if x[0] == i {
+				t.wide += p.weight(t, x[1])
+			}
+		}
+		for _, f := range t.out {
+			t.wide += min(p.weight(t, f), 64) // a wide one is read after
+		}
+		p.priced(t)
+		t.stats.Likely = t.sel[:]
+		p.res.Statistics = append(p.res.Statistics, t.stats)
+	}
+	if err := p.pick(); err != nil {
+		return err
+	}
+	p.stream = p.root.op == "scan" && p.root.path.stream
+	p.later()
+	p.settle()
+	return nil
+}
+
+// pick estimates the joins, looks for the best order three times, and takes the one of least regret.
+func (p *qpPlanner) pick() error {
+	by := map[[2]int][]int{}
+	for i, e := range p.edges {
+		x := [2]int{min(e.t[0], e.t[1]), max(e.t[0], e.t[1])}
+		by[x] = append(by[x], i)
+	}
+	for x, l := range by {
+		r, err := p.pair(x[0], x[1], l)
+		if err != nil {
+			return err
+		}
+		p.pairs[x] = r
+	}
+	p.share = p.memory / int64(max(1, len(p.tabs)-1))
+	var found []*qpNode
+	var cost [][3]float64
+	for k := range 3 {
+		n, err := p.search(k)
+		if err != nil {
+			return err
+		}
+		found = append(found, n)
+		cost = append(cost, [3]float64{p.costOf(n, 0), p.costOf(n, 1), p.costOf(n, 2)})
+	}
+	least, worst := qpRegret([][3]float64{cost[1], cost[0], cost[2]}) // the likely one first, if they are as good
+	i := []int{1, 0, 2}[least]
+	p.root, p.res.Worst = found[i], math.Round(worst*100)/100
+	return nil
+}
+
+// weight is about how many bytes a field takes in a hash table.
+func (p *qpPlanner) weight(t *qpTab, f int) float64 {
+	switch t.fields[f].class {
+	case tqClassInt:
+		return 17
+	case tqClassFloat:
+		return 9
+	}
+	if t.smp == nil {
+		return 57
+	}
+	w, _, err := t.smp.width(t.src, f)
+	if err != nil {
+		return 57
+	}
+	return 25 + w
+}
+
+// later decides which fields of the answer are read after everything else.
+func (p *qpPlanner) later() {
+	force := p.force().Fields
+	all := p.size(p.root.mask)
+	for i, t := range p.tabs {
+		if len(t.out) == 0 || force == "before" || force == "with" {
+			continue
+		}
+		if force == "after" {
+			t.after = slices.Clone(t.out)
+			continue
+		}
+		dec := p.price[p.decodes(t)]
+		got := PlanRange{t.rows * t.sel[0], t.rows * t.sel[1], t.rows * t.sel[2]}
+		depth := 0.0 // joins that the fields would go through
+		for n := p.root; n != nil && n.op != "scan"; {
+			depth++
+			next := n.a
+			if n.b.mask>>i&1 != 0 {
+				if next = n.b; n.op == "lookup" { // what was looked up is what is read
+					for k := range got {
+						got[k] = min(got[k], p.size(n.a.mask)[k]*n.look.fan[k])
+					}
+				}
+			}
+			n = next
+		}
+		if depth == 0 {
+			got = p.root.path.got
+		}
+		cost := func(after []int) (c [3]float64) {
+			for k := range 3 {
+				last := all[k]
+				if p.q.Limit > 0 {
+					last = min(last, float64(p.q.Limit))
+				}
+				if p.stream {
+					last = min(last, got[k])
+				}
+				if len(after) > 0 {
+					c[k] += last*(p.price[qpSeek]+3*dec) + p.apart(t, last)
+				}
+				for _, f := range t.out {
+					if slices.Contains(after, f) {
+						c[k] += last * p.perField(t, f)
+					} else {
+						c[k] += got[k]*(p.perField(t, f)+p.weight(t, f)*.1) + all[k]*depth*p.price[qpCell]
+					}
+				}
+			}
+			return c
+		}
+		ways := [][]int{nil}
+		for k := range 3 { // those that cost less one by one, once the row is got again
+			var l []int
+			for _, f := range t.out {
+				if c, d := cost([]int{f}), cost(nil); c[k]-d[k] < min(all[k], cmp.Or(float64(p.q.Limit), all[k]))*(p.price[qpSeek]+3*dec) {
+					l = append(l, f)
+				}
+			}
+			ways = append(ways, l)
+		}
+		var costs [][3]float64
+		for _, l := range ways {
+			costs = append(costs, cost(l))
+		}
+		least, _ := qpRegret(costs)
+		t.after = ways[least]
+	}
+}
+
+// settle says what goes through the plan, and describes it.
+func (p *qpPlanner) settle() {
+	var top []int
+	add := func(l []int, x int) []int {
+		if !slices.Contains(l, x) {
+			l = append(l, x)
+		}
+		return l
+	}
+	for _, x := range p.order {
+		top = add(top, x)
+	}
+	for _, x := range p.aggAt {
+		if x >= 0 {
+			top = add(top, x)
+		}
+	}
+	for _, x := range p.sel {
+		if y := p.slots[x]; !slices.Contains(p.tabs[y.t].after, y.f) {
+			top = add(top, x)
+		}
+	}
+	for i, t := range p.tabs {
+		if p.ties || len(t.after) > 0 {
+			top = add(top, p.slot(i, -1))
+		}
+		for _, f := range t.after {
+			p.res.After = append(p.res.After, p.title(i, f))
+		}
+	}
+	var down func(n *qpNode, want []int)
+	down = func(n *qpNode, want []int) {
+		n.slots = want
+		o := &PlanNode{Op: n.op, Estimate: p.size(n.mask), Cost: math.Round(p.costOf(n, 1)/1e3) / 1e3}
+		n.out = o
+		for _, x := range want {
+			if y := p.slots[x]; y.f >= 0 {
+				o.Fields = append(o.Fields, p.title(y.t, y.f))
+			}
+		}
+		if n.op == "scan" {
+			t := p.tabs[n.t]
+			o.Table, o.Access, o.Read, o.Why = t.as, n.path.kind, n.path.read, slices.Clone(t.why)
+			if x := n.path.plan.by; x != nil {
+				o.Index = volKey(x.ix.rd.root.ID, x.ix.rd.root.Gen)
+			}
+			for _, y := range t.paths {
+				if y != n.path {
+					what := "by " + y.kind
+					if y.kind == "index" {
+						what += " " + volKey(y.plan.by.ix.rd.root.ID, y.plan.by.ix.rd.root.Gen)
+					}
+					o.Why = append(o.Why, fmt.Sprintf("%s: %.3f ms, %.0f rows read", what, y.cost[1]/1e6, y.read[1]))
+				}
+			}
+			return
+		}
+		sides := [2][]int{}
+		for _, x := range want {
+			i := 0
+			if n.b.mask>>p.slots[x].t&1 != 0 {
+				i = 1
+			}
+			sides[i] = append(sides[i], x)
+		}
+		for _, e := range n.edges {
+			x := p.edges[e]
+			for j := range 2 {
+				i := 0
+				if n.b.mask>>x.t[j]&1 != 0 {
+					i = 1
+				}
+				sides[i] = add(sides[i], p.slot(x.t[j], x.f[j]))
+			}
+			o.On = append(o.On, x.text)
+		}
+		down(n.a, sides[0])
+		down(n.b, sides[1])
+		o.Probe = n.a.out
+		if n.op == "hash" {
+			o.Build = n.b.out
+			return
+		}
+		_, n.at = p.costLook(n.a.mask, n.look, 1, 0)
+		o.Table, o.Access, o.Read = p.tabs[n.t].as, "key", p.size(n.a.mask).times(n.look.fan)
+		if x := n.look.by; x != nil {
+			o.Access, o.Index = "index", volKey(x.ix.rd.root.ID, x.ix.rd.root.Gen)
+		}
+		if !math.IsInf(n.at, 1) {
+			o.Why = append(o.Why, fmt.Sprintf("from %.0f probing rows on all of %s is read", n.at, o.Table))
+		}
+	}
+	down(p.root, top)
+}
+
+// ---- rows on their way ----------------------------------------------------------------------
+
+// qpVec is a batch of combined rows, a column for each slot of the node that it comes from.
+type qpVec struct {
+	n    int
+	cols []tqCol
+}
+
+// qpTake appends rows of a column to another.
+func qpTake(to *tqCol, class uint8, from *tqCol, rows []int32) {
+	for _, r := range rows {
+		to.state = append(to.state, from.state[r])
+	}
+	switch class {
+	case tqClassInt:
+		for _, r := range rows {
+			to.n = append(to.n, from.n[r])
+		}
+	case tqClassFloat:
+		for _, r := range rows {
+			to.f = append(to.f, from.f[r])
+		}
+	default:
+		for _, r := range rows {
+			to.b = append(to.b, from.b[r])
+		}
+	}
+}
+
+func (v *qpVec) reset(n int) {
+	if len(v.cols) != n {
+		v.cols = make([]tqCol, n)
+	}
+	v.n = 0
+	for i := range v.cols {
+		c := &v.cols[i]
+		c.state, c.n, c.f, c.b = c.state[:0], c.n[:0], c.f[:0], c.b[:0]
+	}
+}
+
+// qpTable is the side of a join that is kept in memory, in chunks of qpBatch rows, each as large as it will be.
+type qpTable struct {
+	slots  []qpSlot
+	keys   []int // places in slots
+	most   int64
+	used   int64
+	chunks []*qpVec
+	n      int
+	hash   []uint64
+	head   []int32 // by hash: a row, from 1
+	next   []int32
+	seed   maphash.Seed
+}
+
+func (e *qpExec) table(n *qpNode, edges []int, most int64) *qpTable {
+	t := &qpTable{most: most, seed: e.seed}
+	for _, x := range n.slots {
+		t.slots = append(t.slots, e.p.slots[x])
+	}
+	t.keys = e.keys(n, edges)
+	return t
+}
+
+// keys are the places of the edges' fields in what a node gives.
+func (e *qpExec) keys(n *qpNode, edges []int) (out []int) {
+	for _, i := range edges {
+		x := e.p.edges[i]
+		j := 0
+		if n.mask>>x.t[1]&1 != 0 {
+			j = 1
+		}
+		out = append(out, slices.Index(n.slots, e.p.slot(x.t[j], x.f[j])))
+	}
+	return out
+}
+
+// qpHash hashes a row's keys; ok is false if one is null or missing.
+func qpHash(seed maphash.Seed, v *qpVec, keys []int, class []uint8, r int) (h uint64, ok bool) {
+	for i, k := range keys {
+		c := &v.cols[k]
+		if c.state[r] != TypedPresent {
+			return 0, false
+		}
+		var x uint64
+		switch class[i] {
+		case tqClassInt:
+			x = c.n[r].lo ^ uint64(c.n[r].hi)*0x9e3779b97f4a7c15
+		case tqClassFloat:
+			x = qpFloatBits(c.f[r])
+		default:
+			x = maphash.Bytes(seed, c.b[r])
+		}
+		h = hashKey(h ^ x)
+	}
+	return h, true
+}
+
+func (t *qpTable) classes() (out []uint8) {
+	for _, k := range t.keys {
+		out = append(out, t.slots[k].class)
+	}
+	return out
+}
+
+// add puts rows of v from from on into the table, as far as they fit, and says how many it is done with. One row fits always.
+func (t *qpTable) add(v *qpVec, from int) (done int) {
+	classes := t.classes()
+	fixed := int64(20) // its hash and its links
+	for _, s := range t.slots {
+		fixed += int64(1 + []int{tqClassInt: 16, tqClassFloat: 8, tqClassBytes: 24, tqClassVector: 24}[s.class])
+	}
+	var rows []int32
+	content := 0
+	for r := from; r < v.n; r++ {
+		h, ok := qpHash(t.seed, v, t.keys, classes, r)
+		if !ok {
+			done++
+			continue
+		}
+		size := fixed
+		for i, s := range t.slots {
+			if s.class >= tqClassBytes && v.cols[i].state[r] == TypedPresent {
+				size += int64(len(v.cols[i].b[r]))
+			}
+		}
+		if t.used+size > t.most && t.n+len(rows) > 0 {
+			break
+		}
+		t.used += size
+		content += int(size - fixed)
+		t.hash, rows = append(t.hash, h), append(rows, int32(r))
+		done++
+	}
+	room := make([]byte, 0, content)
+	for len(rows) > 0 {
+		if t.n%qpBatch == 0 {
+			c := &qpVec{cols: make([]tqCol, len(t.slots))}
+			t.chunks = append(t.chunks, c)
+		}
+		c := t.chunks[len(t.chunks)-1]
+		some := rows[:min(len(rows), qpBatch-c.n)]
+		for i, s := range t.slots {
+			at := len(c.cols[i].b)
+			qpTake(&c.cols[i], s.class, &v.cols[i], some)
+			if s.class >= tqClassBytes { // of its own, not the node that it was read from
+				for j := at; j < len(c.cols[i].b); j++ {
+					if b := c.cols[i].b[j]; c.cols[i].state[j] == TypedPresent {
+						room = append(room, b...)
+						c.cols[i].b[j] = room[len(room)-len(b) : len(room) : len(room)]
+					} else {
+						c.cols[i].b[j] = nil
+					}
+				}
+			}
+		}
+		c.n += len(some)
+		t.n += len(some)
+		rows = rows[len(some):]
+	}
+	return done
+}
+
+// end makes the links.
+func (t *qpTable) end() {
+	size := 1
+	for size < t.n {
+		size *= 2
+	}
+	t.head, t.next = make([]int32, size), make([]int32, t.n)
+	for i := t.n - 1; i >= 0; i-- { // equal ones in the order that they came in
+		h := &t.head[t.hash[i]&uint64(size-1)]
+		t.next[i], *h = *h, int32(i+1)
+	}
+}
+
+func qpEqual(class uint8, a *tqCol, r int, b *tqCol, q int) bool {
+	switch class {
+	case tqClassInt:
+		return a.n[r] == b.n[q]
+	case tqClassFloat:
+		return tqFloatCmp(a.f[r], b.f[q]) == 0
+	}
+	return bytes.Equal(a.b[r], b.b[q])
+}
+
+// ---- carrying a plan out ------------------------------------------------------------------------
+
+// errPlanStop ends a plan whose answer is complete.
+var errPlanStop = errors.New("plan: stop")
+
+type qpExec struct {
+	p             *qpPlanner
+	ctx           context.Context
+	seed          maphash.Seed
+	meter         qpMeter
+	read          int64
+	held          int64 // memory of the tables there are
+	loads, loaded int64 // of the store, when mark was asked
+	emit          func(*PlanResult, *QueryRow) (stop bool, err error)
+}
+
+// reading counts rows that are read.
+func (e *qpExec) reading(n *qpNode, rows int) error {
+	n.out.RowsRead += int64(rows)
+	if e.read += int64(rows); e.p.q.MaxRead > 0 && e.read > e.p.q.MaxRead {
+		return fmt.Errorf("%w (%d)", errQueryBudget, e.p.q.MaxRead)
+	}
+	return e.ctx.Err()
+}
+
+// apart is meter.add for rows that are not read one after the other: nodes that came from disk since the last one have a price of their own.
+func (e *qpExec) apart(work int, since time.Time, units float64) {
+	v := &e.p.s.vols
+	n, size := v.loads.Load()-e.loads, v.loaded.Load()-e.loaded
+	e.loads, e.loaded = e.loads+n, e.loaded+size
+	e.p.res.Bytes += size
+	ns := time.Since(since)
+	e.meter.ns[work] += int64(max(float64(ns)-float64(n)*e.p.price[qpLeaf], float64(ns)/4))
+	e.meter.units[work] += units
+}
+
+// mark begins what apart measures.
+func (e *qpExec) mark() time.Time {
+	e.loads, e.loaded = e.p.s.vols.loads.Load(), e.p.s.vols.loaded.Load()
+	return time.Now()
+}
+
+// run carries out a node and what is below it.
+func (e *qpExec) run(n *qpNode, emit func(*qpVec) error) (err error) {
+	rows := int64(0)
+	give := func(v *qpVec) error {
+		if v.n == 0 {
+			return nil
+		}
+		rows += int64(v.n)
+		return emit(v)
+	}
+	switch n.op {
+	case "scan":
+		err = e.scan(n, give)
+	case "hash":
+		err = e.hash(n, give)
+	default:
+		err = e.lookup(n, give)
+	}
+	if !n.done {
+		n.out.Rows = max(n.out.Rows, rows)
+		n.done = err == nil
+		n.out.Whole = n.done
+	}
+	return err
+}
+
+// judge leaves the rows of a batch for which a table's expression is true.
+func (e *qpExec) judge(p *tqPlan, t *qpTab, b *tqBatch) ([]int32, error) {
+	sel := tqAll(len(b.keys))
+	work := e.p.decodes(t)
+	for _, c := range p.conj {
+		if len(sel) == 0 {
+			break
+		}
+		new := 0
+		for _, f := range c.uses {
+			new += b2i(!b.have[f])
+		}
+		if new > 0 {
+			t0 := time.Now()
+			if err := p.decode(b, sel, c.uses); err != nil {
+				return nil, err
+			}
+			e.meter.add(work, t0, float64(len(sel)*(3+new)))
+		}
+		t0 := time.Now()
+		p.truth = slices.Grow(p.truth[:0], len(sel))[:len(sel)]
+		c.eval(b, sel, p.truth, &p.scratch)
+		k := 0
+		for i, r := range sel {
+			sel[k] = r
+			if p.truth[i] == tqTrue {
+				k++
+			}
+		}
+		e.meter.add(qpEval, t0, float64(len(sel)))
+		sel = sel[:k]
+	}
+	return sel, nil
+}
+
+// project appends fields of rows of a batch to v, whose columns are slots. Large values that are remote are asked for together.
+func (e *qpExec) project(p *tqPlan, t *qpTab, b *tqBatch, sel []int32, slots []int, v *qpVec) error {
+	var fields, big []int
+	for _, x := range slots {
+		f := e.p.slots[x].f
+		if f < 0 || b.have[f] {
+			continue
+		}
+		if fields = append(fields, f); t.fields[f].class == tqClassBytes {
+			big = append(big, f)
+		}
+	}
+	parts := [][]int32{sel}
+	var asks [][]remoteWant
+	if e.p.reads.on() && len(big) > 0 && len(sel) > 0 {
+		ws, err := e.p.wants(t, b, sel, big)
+		if err != nil {
+			return err
+		}
+		size, from := int64(0), 0
+		var ask []remoteWant
+		parts = nil
+		for i := range ws {
+			for _, w := range ws[i] {
+				size += w.hi - w.lo
+			}
+			if ask = append(ask, ws[i]...); size >= e.p.reads.window() || i == len(ws)-1 {
+				parts, asks = append(parts, sel[from:i+1]), append(asks, ask)
+				size, from, ask = 0, i+1, nil
+			}
+		}
+		if from < len(sel) {
+			parts, asks = append(parts, sel[from:]), append(asks, nil)
+		}
+	}
+	for i, sel := range parts {
+		if asks != nil {
+			if err := e.p.reads.take(asks[i]); err != nil {
+				return err
+			}
+		}
+		if len(fields) > 0 && len(sel) > 0 {
+			for _, f := range fields {
+				b.have[f] = false // of another part
+			}
+			t0 := time.Now()
+			if err := p.decode(b, sel, fields); err != nil {
+				return err
+			}
+			large, n := 0.0, 0
+			for _, f := range big {
+				for _, r := range sel {
+					if l := len(b.cols[f].b[r]); b.cols[f].state[r] == TypedPresent && l > typedRowInline {
+						large, n = large+4096+float64(l), n+1
+					}
+				}
+			}
+			if n == 0 {
+				e.meter.add(e.p.decodes(t), t0, float64(len(sel)*(3+len(fields))))
+			} else if asks == nil {
+				e.meter.add(qpLarge, t0, large)
+			}
+		}
+		t0 := time.Now()
+		for j, x := range slots {
+			s, c := e.p.slots[x], &v.cols[j]
+			if s.f < 0 {
+				for _, r := range sel {
+					c.state, c.b = append(c.state, TypedPresent), append(c.b, []byte(b.keys[r]))
+				}
+				continue
+			}
+			qpTake(c, s.class, &b.cols[s.f], sel)
+		}
+		v.n += len(sel)
+		e.meter.add(qpCell, t0, float64(len(sel)*len(slots)))
+	}
+	return nil
+}
+
+func (e *qpExec) scan(n *qpNode, emit func(*qpVec) error) error {
+	t, p := e.p.tabs[n.t], n.path.plan
+	before := e.p.force().Fields == "before"
+	v := &qpVec{}
+	var wanted []int // with the keys alone, nothing
+	for _, x := range n.slots {
+		if f := e.p.slots[x].f; f >= 0 {
+			wanted = append(wanted, f)
+		}
+	}
+	batch := func(b *tqBatch) (sel []int32, err error) {
+		if err := e.reading(n, len(b.keys)); err != nil {
+			return nil, err
+		}
+		if before && len(b.keys) > 0 {
+			if err := p.decode(b, tqAll(len(b.keys)), wanted); err != nil {
+				return nil, err
+			}
+		}
+		return e.judge(p, t, b)
+	}
+	give := func(b *tqBatch, sel []int32) error {
+		for len(sel) > 0 {
+			some := sel[:min(len(sel), qpBatch)]
+			sel = sel[len(some):]
+			if v.reset(len(n.slots)); len(some) > 0 {
+				if err := e.project(p, t, b, some, n.slots, v); err != nil {
+					return err
+				}
+				for _, f := range wanted { // the next part is of other rows
+					b.have[f] = b.have[f] && len(sel) == 0
+				}
+			}
+			if err := emit(v); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	size := tqBatchRows
+	if e.p.stream && e.p.q.Limit > 0 {
+		size = 64
+	}
+	var bad error
+	if p.by != nil || p.back {
+		scan := p.src.scan
+		if p.by != nil {
+			scan = p.by.scan
+		}
+		for i := range p.ranges {
+			r := p.ranges[i]
+			if p.back {
+				r = p.ranges[len(p.ranges)-1-i]
+			}
+			t0 := e.mark()
+			err := scan(e.ctx, r, p.back, size, func(b *tqBatch) (bool, error) {
+				if p.by != nil {
+					e.apart(qpPost, t0, float64(len(b.keys)))
+				}
+				p.ready(b)
+				sel, err := batch(b)
+				if err == nil {
+					err = give(b, sel)
+				}
+				bad = err
+				t0 = e.mark()
+				return err != nil, err
+			})
+			if err = cmp.Or(bad, err); err != nil {
+				return err
+			}
+			size = tqBatchRows
+		}
+		return nil
+	}
+	l := e.p.leaves(t, n.path, n.path.facts)
+	l.meter = &e.meter
+	learn := &qpLearn{s: e.p.s, ids: t.ids, fields: t.fields, part: t.src.whole()}
+	var news []int // fields that are decoded for every row
+	if len(p.conj) > 0 && n.path.facts {
+		for _, f := range slices.Concat(p.conj[0].uses, t.worth) {
+			if slices.Contains(l.tested, f) && !slices.Contains(news, f) {
+				news = append(news, f)
+			}
+		}
+	}
+	lacks := func(runs []qpRun) (out []int) { // those that facts are made of now
+		for _, r := range runs {
+			for _, f := range r.group.lacks {
+				if slices.Contains(news, f) && !slices.Contains(out, f) {
+					out = append(out, f)
+				}
+			}
+		}
+		return out
+	}
+	defer func() {
+		learn.end()
+		n.out.Leaves, n.out.LeftOut = n.out.Leaves+l.read, n.out.LeftOut+l.left
+		e.p.res.Bytes += l.bytes
+	}()
+	for _, r := range p.ranges {
+		t0 := time.Now()
+		leaf := e.meter.ns[qpLeaf]
+		err := l.scan(e.ctx, r, size, func(b *tqBatch, runs []qpRun) (bool, error) {
+			e.meter.ns[qpRow] -= e.meter.ns[qpLeaf] - leaf // that time has its own price
+			e.meter.add(qpRow, t0, float64(len(b.keys)))
+			news := lacks(runs)
+			p.ready(b)
+			if len(news) > 0 && len(b.keys) > 0 {
+				t0 := time.Now()
+				if err := p.decode(b, tqAll(len(b.keys)), news); err != nil {
+					return true, err
+				}
+				learn.add(b, runs, news)
+				e.meter.add(e.p.decodes(t), t0, float64(len(b.keys)*(3+len(news))))
+			}
+			sel, err := batch(b)
+			if err == nil {
+				err = give(b, sel)
+			}
+			bad = err
+			t0, leaf = time.Now(), e.meter.ns[qpLeaf]
+			return err != nil, err
+		})
+		if err = cmp.Or(bad, err); err != nil {
+			return err
+		}
+		size = tqBatchRows
+	}
+	return nil
+}
+
+// fill puts what a node gives in a table, after the first skip rows of it; more says that not all fitted.
+func (e *qpExec) fill(n *qpNode, t *qpTable, skip int64) (next int64, more bool, err error) {
+	next = skip
+	full := false
+	err = e.run(n, func(v *qpVec) error {
+		from := 0
+		if skip > 0 {
+			if skip >= int64(v.n) {
+				skip -= int64(v.n)
+				return nil
+			}
+			from, skip = int(skip), 0
+		}
+		t0 := time.Now()
+		done := t.add(v, from)
+		e.meter.add(qpBuild, t0, float64(done))
+		next += int64(done)
+		if from+done < v.n {
+			full = true
+			return errPlanStop
+		}
+		return nil
+	})
+	if full {
+		err = nil
+	}
+	t0 := time.Now()
+	t.end()
+	e.meter.add(qpBuild, t0, 0)
+	return next, full, err
+}
+
+// probe gives the combinations of v's rows with those of a table that have equal keys.
+func (e *qpExec) probe(n *qpNode, v *qpVec, t *qpTable, out *qpVec, emit func(*qpVec) error) error {
+	if t.n == 0 || v.n == 0 {
+		return nil
+	}
+	keys, classes := e.keys(n.a, n.edges), t.classes()
+	var left, right []int32
+	flush := func() error {
+		t0 := time.Now()
+		out.reset(len(n.slots))
+		for i, x := range n.slots {
+			c, s := &out.cols[i], e.p.slots[x]
+			if at := slices.Index(n.a.slots, x); at >= 0 {
+				qpTake(c, s.class, &v.cols[at], left)
+				continue
+			}
+			at := slices.Index(n.b.slots, x)
+			for _, r := range right {
+				from, q := &t.chunks[r/qpBatch].cols[at], r%qpBatch
+				c.state = append(c.state, from.state[q])
+				switch s.class {
+				case tqClassInt:
+					c.n = append(c.n, from.n[q])
+				case tqClassFloat:
+					c.f = append(c.f, from.f[q])
+				default:
+					c.b = append(c.b, from.b[q])
+				}
+			}
+		}
+		out.n = len(left)
+		e.meter.add(qpCell, t0, float64(len(left)*len(n.slots)))
+		left, right = left[:0], right[:0]
+		if err := e.ctx.Err(); err != nil {
+			return err
+		}
+		return emit(out)
+	}
+	t0 := time.Now()
+	for r := range v.n {
+		h, ok := qpHash(t.seed, v, keys, classes, r)
+		if !ok {
+			continue
+		}
+	chain:
+		for i := t.head[h&uint64(len(t.head)-1)]; i > 0; i = t.next[i-1] {
+			if t.hash[i-1] != h {
+				continue
+			}
+			c, q := t.chunks[(i-1)/qpBatch], int(i-1)%qpBatch
+			for j, k := range t.keys {
+				if !qpEqual(classes[j], &v.cols[keys[j]], r, &c.cols[k], q) {
+					continue chain
+				}
+			}
+			if left, right = append(left, int32(r)), append(right, i-1); len(left) == qpBatch {
+				e.meter.add(qpProbe, t0, 0)
+				if err := flush(); err != nil {
+					return err
+				}
+				t0 = time.Now()
+			}
+		}
+	}
+	if e.meter.add(qpProbe, t0, float64(v.n)); len(left) > 0 {
+		return flush()
+	}
+	return nil
+}
+
+func (e *qpExec) hash(n *qpNode, emit func(*qpVec) error) error {
+	out := &qpVec{}
+	skip, passes := int64(0), 0
+	for more := true; more; {
+		if passes++; passes > qpMaxPasses {
+			return fmt.Errorf("%w: a join of %s needs its table in more than %d parts within %d bytes", errPlanMemory, strings.Join(n.out.On, ", "), qpMaxPasses, e.p.share)
+		}
+		t := e.table(n.b, n.edges, e.p.share)
+		var err error
+		if skip, more, err = e.fill(n.b, t, skip); err != nil {
+			return err
+		}
+		e.hold(n, t.used)
+		if t.n > 0 {
+			err = e.run(n.a, func(v *qpVec) error { return e.probe(n, v, t, out, emit) })
+		}
+		e.held -= t.used
+		n.out.Passes = max(n.out.Passes, passes)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (e *qpExec) hold(n *qpNode, size int64) {
+	e.held += size
+	n.out.Memory = max(n.out.Memory, size)
+}
+
+func (e *qpExec) lookup(n *qpNode, emit func(*qpVec) error) error {
+	out := &qpVec{}
+	var all *qpTable
+	seen, at := 0.0, n.at
+	get, err := e.getter(n)
+	if err != nil {
+		return err
+	}
+	err = e.run(n.a, func(v *qpVec) error {
+		if seen += float64(v.n); all == nil && seen > at {
+			t := e.table(n.b, n.edges, e.p.share)
+			_, more, err := e.fill(n.b, t, 0)
+			if err != nil {
+				return err
+			}
+			if more { // it does not fit: go on as it was
+				at = math.Inf(1)
+			} else {
+				all, n.out.Switched = t, true
+				n.out.RowsRead += n.b.out.RowsRead
+				e.hold(n, t.used)
+			}
+		}
+		if all != nil {
+			return e.probe(n, v, all, out, emit)
+		}
+		t := e.table(n.b, n.edges, math.MaxInt64)
+		err := get(v, func(found *qpVec) error {
+			for from := 0; from < found.n; {
+				from += t.add(found, from)
+			}
+			if t.n < 4*qpBatch {
+				return nil
+			}
+			t.end()
+			err := e.probe(n, v, t, out, emit)
+			t = e.table(n.b, n.edges, math.MaxInt64)
+			return err
+		})
+		if err != nil || t.n == 0 {
+			return err
+		}
+		t.end()
+		return e.probe(n, v, t, out, emit)
+	})
+	if all != nil {
+		e.held -= all.used
+	}
+	return err
+}
+
+// getter returns what gets the rows of a lookup's table for the values that a batch has: every row once.
+func (e *qpExec) getter(n *qpNode) (func(v *qpVec, fn func(*qpVec) error) error, error) {
+	l, t := n.look, e.p.tabs[n.t]
+	part := t.src.whole().lo
+	tuple := t.src.tuple
+	if l.by != nil {
+		part, tuple = "", l.by.tuple
+	}
+	var from []int
+	for _, x := range l.edges {
+		_, other, g := e.p.edges[x].of(l.t)
+		from = append(from, slices.Index(n.a.slots, e.p.slot(other, g)))
+	}
+	judge := *n.b.path.plan // its scratch is its own
+	judge.conj = t.conj
+	judge.truth, judge.scratch = nil, nil
+	found := &qpVec{}
+	give := func(b *tqBatch, fn func(*qpVec) error) error {
+		if err := e.reading(n, len(b.keys)); err != nil {
+			return err
+		}
+		judge.ready(b)
+		sel, err := e.judge(&judge, t, b)
+		if err != nil || len(sel) == 0 {
+			return err
+		}
+		found.reset(len(n.b.slots))
+		if err := e.project(&judge, t, b, sel, n.b.slots, found); err != nil {
+			return err
+		}
+		return fn(found)
+	}
+	return func(v *qpVec, fn func(*qpVec) error) error {
+		defer e.p.s.beginRead()()
+		var asks []tqRange
+		ask := map[string]bool{}
+	rows:
+		for r := range v.n {
+			at := []byte(part)
+			var x tqRange
+			for i, f := range l.fields {
+				c := &v.cols[from[i]]
+				if c.state[r] != TypedPresent {
+					continue rows
+				}
+				val := c.get(t.fields[f].class, r)
+				var next []byte
+				var ok bool
+				if x, next, ok = tuple(at, f, &val, false); !ok || next == nil && i < len(l.fields)-1 {
+					return fmt.Errorf("plan: the order of %s says nothing of field %q", t.as, t.fields[f].Name)
+				}
+				at = next
+			}
+			if !ask[x.lo] {
+				ask[x.lo] = true
+				asks = append(asks, x)
+			}
+		}
+		slices.SortFunc(asks, func(a, b tqRange) int { return strings.Compare(a.lo, b.lo) })
+		if l.by == nil && l.whole { // the ranges begin with the keys
+			b := &tqBatch{}
+			seek := e.p.s.recSeeker(t.rd.root.tree)
+			t0 := e.mark()
+			for _, x := range asks {
+				raw, err := seek.row(x.lo)
+				if err != nil {
+					return err
+				}
+				if raw != nil {
+					b.keys, b.rows = append(b.keys, x.lo), append(b.rows, raw)
+				}
+			}
+			e.apart(qpSeek, t0, float64(len(asks)))
+			if len(b.keys) == 0 {
+				return nil
+			}
+			return give(b, fn)
+		}
+		var bad error
+		for _, x := range asks {
+			t0 := e.mark()
+			got := 1
+			one := func(b *tqBatch) (bool, error) {
+				if got += len(b.keys); l.by != nil {
+					e.apart(qpPost, t0, float64(got))
+				}
+				bad = give(b, fn)
+				t0, got = e.mark(), 0
+				return bad != nil, bad
+			}
+			var err error
+			if l.by != nil {
+				err = l.by.scan(e.ctx, x, false, tqBatchRows, one)
+			} else {
+				err = e.p.s.recBatches(t.rd, x, false, tqBatchRows, one)
+			}
+			if err = cmp.Or(bad, err); err != nil {
+				return err
+			}
+		}
+		return nil
+	}, nil
+}
+
+// ---- the answer --------------------------------------------------------------------------------
+
+var errPlanMemory = errors.New("plan: out of memory budget")
+
+// qpKept is a row kept for an order.
+type qpKept struct {
+	sort []TypedValue // of the order, then the keys
+	vals []TypedValue // by slot of the root
+}
+
+type qpTop struct {
+	p    *qpPlanner
+	rows []qpKept
+}
+
+func (p *qpPlanner) cmp(a, b []TypedValue) int {
+	for i, x := range p.order {
+		if c := tqCompare(p.slots[x].class, &a[i], &b[i]); c != 0 {
+			if p.desc[i] {
+				return -c
+			}
+			return c
+		}
+	}
+	for i := len(p.order); i < len(a); i++ {
+		if c := bytes.Compare(a[i].B, b[i].B); c != 0 {
+			return c
+		}
+	}
+	return 0
+}
+
+func (h *qpTop) Len() int           { return len(h.rows) }
+func (h *qpTop) Less(i, j int) bool { return h.p.cmp(h.rows[i].sort, h.rows[j].sort) > 0 }
+func (h *qpTop) Swap(i, j int)      { h.rows[i], h.rows[j] = h.rows[j], h.rows[i] }
+func (h *qpTop) Push(x any)         { h.rows = append(h.rows, x.(qpKept)) }
+func (h *qpTop) Pop() any {
+	x := h.rows[len(h.rows)-1]
+	h.rows = h.rows[:len(h.rows)-1]
+	return x
+}
+
+// give sends rows of the root on as they are wanted, after the fields that were left for last were read.
+func (e *qpExec) give(v *qpVec) error {
+	p := e.p
+	late := map[int]*tqCol{} // by slot
+	for i, t := range p.tabs {
+		if len(t.after) == 0 {
+			continue
+		}
+		var slots []int
+		for _, f := range t.after {
+			slots = append(slots, p.slot(i, f))
+		}
+		at := &v.cols[slices.Index(p.root.slots, p.slot(i, -1))]
+		place := map[string]int32{}
+		b := &tqBatch{}
+		for r := range v.n {
+			if k := string(at.b[r]); place[k] == 0 {
+				place[k] = 1
+				b.keys = append(b.keys, k)
+			}
+		}
+		slices.Sort(b.keys)
+		done := p.s.beginRead()
+		seek := p.s.recSeeker(t.rd.root.tree)
+		t0 := e.mark()
+		for j, k := range b.keys {
+			raw, err := seek.row(k)
+			if err == nil && raw == nil {
+				err = fmt.Errorf("%w: row %q was there and is not", errRecordsNode, k)
+			}
+			if err != nil {
+				done()
+				return err
+			}
+			place[k] = int32(j)
+			b.rows = append(b.rows, raw)
+		}
+		e.apart(qpSeek, t0, float64(len(b.keys)))
+		p.res.Fetched += int64(len(b.keys))
+		plan := t.paths[0].plan
+		plan.ready(b)
+		got := &qpVec{cols: make([]tqCol, len(slots))}
+		err := e.project(plan, t, b, tqAll(len(b.keys)), slots, got)
+		done()
+		if err != nil {
+			return err
+		}
+		rows := make([]int32, v.n)
+		for r := range v.n {
+			rows[r] = place[string(at.b[r])]
+		}
+		for j, x := range slots {
+			c := &tqCol{}
+			qpTake(c, p.slots[x].class, &got.cols[j], rows)
+			late[x] = c
+		}
+	}
+	var cols []*tqCol
+	for _, x := range p.sel {
+		c := late[x]
+		if c == nil {
+			c = &v.cols[slices.Index(p.root.slots, x)]
+		}
+		cols = append(cols, c)
+	}
+	row := &QueryRow{vals: make([]TypedValue, len(cols))}
+	for r := range v.n {
+		for i, c := range cols {
+			row.vals[i] = c.get(p.slots[p.sel[i]].class, r)
+		}
+		p.res.Rows++
+		if stop, err := e.emit(&p.res, row); err != nil {
+			return err
+		} else if stop {
+			p.res.More = true
+			return errPlanStop
+		}
+	}
+	return nil
+}
+
+// answer carries the plan out.
+func (e *qpExec) answer() error {
+	p := e.p
+	places := func(l []int) (out []int) {
+		for _, x := range l {
+			out = append(out, slices.Index(p.root.slots, x))
+		}
+		return out
+	}
+	if len(p.aggs) > 0 {
+		at := places(p.aggAt)
+		var sel []int32
+		err := e.run(p.root, func(v *qpVec) error {
+			p.res.Rows += int64(v.n)
+			for len(sel) < v.n {
+				sel = append(sel, int32(len(sel)))
+			}
+			for i, a := range p.aggs {
+				if a.field < 0 {
+					a.add(0, nil, sel[:v.n])
+					continue
+				}
+				was := a.best.B
+				if a.add(p.slots[p.aggAt[i]].class, &v.cols[at[i]], sel[:v.n]); len(a.best.B) > 0 && (len(was) != len(a.best.B) || &was[0] != &a.best.B[0]) {
+					a.best.B = bytes.Clone(a.best.B)
+				}
+			}
+			return nil
+		})
+		for _, a := range p.aggs {
+			p.res.Aggregates = append(p.res.Aggregates, a.result(p.res.Fields))
+		}
+		return err
+	}
+	limit := p.q.Limit
+	if p.stream || !p.ties {
+		return e.run(p.root, func(v *qpVec) error {
+			if limit > 0 {
+				if left := limit - int(p.res.Rows); v.n >= left { // whether there are more was not looked at, unless this batch has them
+					v.n = left
+					if err := e.give(v); err != nil {
+						return err
+					}
+					p.res.More = true
+					return errPlanStop
+				}
+			}
+			return e.give(v)
+		})
+	}
+	// In an order, or the first of them: the best limit rows are kept.
+	most := cmp.Or(limit, tqMaxLimit)
+	top := &qpTop{p: p}
+	order := places(p.order)
+	for i := range p.tabs {
+		order = append(order, slices.Index(p.root.slots, p.slot(i, -1)))
+	}
+	size := func(x *qpKept) (n int64) {
+		n = int64(80 * (len(x.sort) + len(x.vals)))
+		for _, l := range [][]TypedValue{x.sort, x.vals} {
+			for i := range l {
+				n += int64(len(l[i].B))
+			}
+		}
+		return n
+	}
+	used := int64(0)
+	try := make([]TypedValue, len(order))
+	err := e.run(p.root, func(v *qpVec) error {
+		for r := range v.n {
+			for i, at := range order {
+				try[i] = v.cols[at].get(p.slots[p.root.slots[at]].class, r)
+			}
+			if len(top.rows) == most {
+				if limit == 0 {
+					return fmt.Errorf("%w: an order keeps at most %d rows: give a limit", errQueryBudget, tqMaxLimit)
+				}
+				if p.res.More = true; p.cmp(try, top.rows[0].sort) >= 0 {
+					continue
+				}
+				used -= size(&top.rows[0])
+				heap.Pop(top)
+			}
+			x := qpKept{sort: slices.Clone(try), vals: make([]TypedValue, len(p.root.slots))}
+			for i := range x.vals {
+				x.vals[i] = v.cols[i].get(p.slots[p.root.slots[i]].class, r)
+				x.vals[i].B = bytes.Clone(x.vals[i].B)
+			}
+			for i, at := range order {
+				x.sort[i].B = x.vals[at].B
+			}
+			if used += size(&x); used > p.memory {
+				return fmt.Errorf("%w: the rows kept for the order are more than %d bytes", errPlanMemory, p.memory)
+			}
+			heap.Push(top, x)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	slices.SortFunc(top.rows, func(a, b qpKept) int { return p.cmp(a.sort, b.sort) })
+	for len(top.rows) > 0 {
+		some := top.rows[:min(len(top.rows), qpBatch)]
+		top.rows = top.rows[len(some):]
+		v := &qpVec{n: len(some), cols: make([]tqCol, len(p.root.slots))}
+		for i, x := range p.root.slots {
+			class := p.slots[x].class
+			v.cols[i].reset(class, len(some))
+			for r := range some {
+				v.cols[i].set(class, r, &some[r].vals[i])
+			}
+		}
+		if err := e.give(v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// RecordsPlan answers q; emit gets the rows, each valid during the call only, and may say stop.
+func (s *Store) RecordsPlan(ctx context.Context, q *PlanRequest, emit func(*PlanResult, *QueryRow) (stop bool, err error)) (*PlanResult, error) {
+	t0 := time.Now()
+	p, err := s.qpOpen(q)
+	if err != nil {
+		return nil, err
+	}
+	defer p.close()
+	if err := p.plan(); err != nil {
+		return nil, err
+	}
+	res := &p.res
+	res.Plan, res.Prices = p.root.out, map[string]float64{}
+	for i, x := range p.price {
+		res.Prices[qpWorkNames[i]] = math.Round(x*100) / 100
+		res.Measured = res.Measured || x != qpPriors[i]
+	}
+	ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1e3 }
+	res.PlanMS = ms(time.Since(t0))
+	if q.Explain {
+		return res, nil
+	}
+	t0 = time.Now()
+	e := &qpExec{p: p, ctx: ctx, seed: maphash.MakeSeed(), emit: emit}
+	if err := e.answer(); err != nil && err != errPlanStop {
+		return nil, err
+	}
+	res.RunMS, res.Remote = ms(time.Since(t0)), p.reads.spent()
+	s.vols.plans.prices.learn(&e.meter)
+	p.counted(p.root)
+	return res, nil
+}
+
+// counted remembers how many rows the parts of a plan gave.
+func (p *qpPlanner) counted(n *qpNode) {
+	if n == nil {
+		return
+	}
+	if n.done && (len(p.edges) > 0 || p.tabs[bits.TrailingZeros32(n.mask)].where != "") && !p.twice(n.mask) {
+		k := &p.s.vols.plans
+		k.mu.Lock()
+		qpKnownAdd(k, &k.counted, p.named(n.mask), float64(n.out.Rows), 0)
+		k.mu.Unlock()
+	}
+	p.counted(n.a)
+	p.counted(n.b)
+}
+
+// planReply is RecordsPlan as one answer of a server.
+func (s *Store) planReply(ctx context.Context, q *PlanRequest) (any, error) {
+	rows := []byte{'['}
+	res, err := s.RecordsPlan(ctx, q, func(x *PlanResult, r *QueryRow) (bool, error) {
+		if len(rows) > 1 {
+			rows = append(rows, ',')
+		}
+		rows = (&QueryResult{Fields: x.Fields}).AppendRow(rows, r)
+		if len(rows) >= tqReplyBytes || x.Rows > tqMaxLimit {
+			return true, fmt.Errorf("%w: one answer has at most %d rows and about %d bytes: give a limit", errQueryBudget, tqMaxLimit, tqReplyBytes)
+		}
+		return false, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return struct {
+		*PlanResult
+		Rows json.RawMessage `json:"answer"`
+	}{res, append(rows, ']')}, nil
+}
+
+// ---- analyze --------------------------------------------------------------------------------------
+
+// qpSketch counts different values (Flajolet and others, HyperLogLog).
+type qpSketch [1 << qpSketchBits]uint8
+
+func (k *qpSketch) add(h uint64) {
+	i := h >> (64 - qpSketchBits)
+	k[i] = max(k[i], uint8(bits.LeadingZeros64(h<<qpSketchBits|1<<(qpSketchBits-1)))+1)
+}
+
+func (k *qpSketch) count() float64 {
+	m, sum, zero := float64(len(k)), 0.0, 0.0
+	for _, x := range k {
+		if sum += math.Exp2(-float64(x)); x == 0 {
+			zero++
+		}
+	}
+	est := .7213 / (1 + 1.079/m) * m * m / sum
+	if est < 2.5*m && zero > 0 {
+		return m * math.Log(m/zero)
+	}
+	return est
+}
+
+func qpSketchKey(tree volRef, id qpID) factsKey {
+	h := sha256.New()
+	io.WriteString(h, qpFactsVersion+" sketch")
+	h.Write(tree.sum[:])
+	h.Write(id[:])
+	return factsKey(h.Sum(nil)[:16])
+}
+
+// qpSketched gives the different values of a field that analyze counted in exactly this map.
+func (s *Store) qpSketched(tree volRef, id qpID) (float64, bool) {
+	k, at := &s.vols.plans, qpFactKey{tree.sum, id}
+	k.mu.Lock()
+	x, ok := k.sketch[at]
+	k.mu.Unlock()
+	if !ok {
+		if b := s.facts.raw(s, qpSketchKey(tree, id)); len(b) == 8 {
+			x = math.Float64frombits(binary.LittleEndian.Uint64(b))
+		}
+		s.qpSketchKeep(at, x)
+	}
+	return x, x > 0
+}
+
+func (s *Store) qpSketchKeep(at qpFactKey, x float64) {
+	k := &s.vols.plans
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if k.sketch == nil || len(k.sketch) > 1<<16 {
+		k.sketch = map[qpFactKey]float64{}
+	}
+	k.sketch[at] = x
+}
+
+// RecordsStatistics is what is known of a generation's rows after analyze read them all.
+type RecordsStatistics struct {
+	From   RecordsAt         `json:"from"`
+	Rows   int64             `json:"rows"`
+	Leaves int64             `json:"leaves"`
+	Fields []FieldStatistics `json:"fields"`
+}
+
+// FieldStatistics is exact, but for Distinct, which is about 2% off, and for Least and Greatest, of which long text is cut.
+type FieldStatistics struct {
+	Name     string          `json:"name"`
+	Type     TypedType       `json:"type"`
+	Missing  int64           `json:"missing"`
+	Null     int64           `json:"null"`
+	Values   int64           `json:"values"`
+	Large    int64           `json:"large,omitempty"` // that were not read: nothing below knows them
+	Distinct int64           `json:"distinct"`
+	Least    json.RawMessage `json:"least,omitempty"`
+	Greatest json.RawMessage `json:"greatest,omitempty"`
+}
+
+// RecordsAnalyze reads all rows of a generation and leaves the facts of its leaves, and how many different values its fields have, for plans. Large
+// values are not read.
+func (s *Store) RecordsAnalyze(ctx context.Context, at RecordsAt, fields []tqField) (*RecordsStatistics, error) {
+	if !validSnapshotUUID(at.ID) || !rootCommitment(at.Commitment) {
+		return nil, tqErr("from names a collection")
+	}
+	rd, err := s.RecordsOpen(at.ID, at.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	if err := composeCommitment(at.Commitment, rd.root.commit); err != nil {
+		return nil, fmt.Errorf("%w: from %s: %v", errRecordsConflict, at, err)
+	}
+	src, err := s.tqSourceOf(rd, &RecordsQuery{Fields: fields})
+	if err != nil {
+		return nil, err
+	}
+	ids, all, err := qpIDs(src)
+	if err != nil {
+		return nil, err
+	}
+	out := &RecordsStatistics{From: RecordsAt{rd.root.ID, rd.root.Gen, hex.EncodeToString(rd.root.commit[:])}, Rows: src.count()}
+	fs := src.fields()
+	var want []int
+	for i, f := range fs {
+		if f.class != tqClassVector {
+			want = append(want, i)
+		}
+	}
+	part := src.whole()
+	l := &qpLeaves{s: s, tree: rd.root.tree, ids: ids, part: part.lo}
+	learn := &qpLearn{s: s, ids: ids, fields: fs, part: part, all: true}
+	sketch, sum := make([]qpSketch, len(fs)), make([]qpFact, len(fs))
+	large := make([]int64, len(fs))
+	lo, hi := make([]TypedValue, len(fs)), make([]TypedValue, len(fs))
+	var key []byte
+	m := &qpSample{ids: all, large: map[int][2]int64{}} // decodes as a sample does: large values by their size
+	err = l.scan(ctx, part, tqBatchRows, func(b *tqBatch, runs []qpRun) (bool, error) {
+		m.b.keys, m.b.rows = b.keys, b.rows
+		if m.b.cols == nil {
+			m.b.cols, m.b.have = make([]tqCol, len(fs)), make([]bool, len(fs))
+		}
+		clear(m.b.have)
+		if err := m.decode(src, want); err != nil {
+			return true, err
+		}
+		learn.add(&m.b, runs, want)
+		for _, f := range want {
+			c := &m.b.cols[f]
+			for r, st := range c.state {
+				if st == TypedUnread {
+					large[f]++
+					continue
+				}
+				if sum[f].n[st]++; st != TypedPresent {
+					continue
+				}
+				key = qpKeyAppend(key[:0], fs[f].class, c, r)
+				sketch[f].add(hashBytes(key))
+				v := c.get(fs[f].class, r)
+				if lo[f].State != TypedPresent || tqCompare(fs[f].class, &v, &lo[f]) < 0 {
+					lo[f] = v
+					lo[f].B = bytes.Clone(v.B)
+				}
+				if hi[f].State != TypedPresent || tqCompare(fs[f].class, &v, &hi[f]) > 0 {
+					hi[f] = v
+					hi[f].B = bytes.Clone(v.B)
+				}
+			}
+		}
+		return false, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	learn.end()
+	out.Leaves = l.read
+	for _, f := range want {
+		n := sum[f].n
+		x := FieldStatistics{Name: fs[f].Name, Type: fs[f].Type, Missing: int64(n[TypedMissing]), Null: int64(n[TypedNull]), Values: int64(n[TypedPresent]) + large[f], Large: large[f]}
+		x.Distinct = min(int64(sketch[f].count()+.5), x.Values-x.Large)
+		if x.Values > x.Large {
+			for _, v := range []*TypedValue{&lo[f], &hi[f]} {
+				if fs[f].Type.Kind == TypedText && len(v.B) > 64 {
+					v.B = v.B[:64]
+					for !utf8.Valid(v.B) {
+						v.B = v.B[:len(v.B)-1]
+					}
+				} else if len(v.B) > 64 {
+					v.B = v.B[:64]
+				}
+			}
+			x.Least, x.Greatest = fs[f].Type.appendJSON(nil, &lo[f]), fs[f].Type.appendJSON(nil, &hi[f])
+		}
+		if out.Fields = append(out.Fields, x); large[f] == 0 {
+			d := max(float64(x.Distinct), 1)
+			s.qpSketchKeep(qpFactKey{rd.root.tree.sum, ids[f]}, d)
+			s.facts.putRaw(s, qpSketchKey(rd.root.tree, ids[f]), binary.LittleEndian.AppendUint64(nil, math.Float64bits(d)))
+		}
+	}
+	return out, nil
+}
+
+// recordsAnalyzeJSON is the body of "POST analyze".
+type recordsAnalyzeJSON struct {
+	From   RecordsAt `json:"from"`
+	Fields []tqField `json:"fields,omitempty"`
+}
+
+// planText is a plan as the command prints it: a line a part, estimates beside what was there.
+func (n *PlanNode) planText(b []byte, depth int, run bool) []byte {
+	b = append(b, strings.Repeat("  ", depth)...)
+	b = append(b, n.Op...)
+	for _, x := range []string{n.Table, n.Access, n.Index, strings.Join(n.On, " and ")} {
+		if x != "" {
+			b = append(append(b, ' '), x...)
+		}
+	}
+	b = fmt.Appendf(b, ": rows %.0f..%.0f..%.0f", n.Estimate[0], n.Estimate[1], n.Estimate[2])
+	if run {
+		b = fmt.Appendf(b, ", were %d of %d read", n.Rows, n.RowsRead)
+		if !n.Whole {
+			b = append(b, ", not to the end"...)
+		}
+	}
+	b = fmt.Appendf(b, ", %.3f ms", n.Cost)
+	if n.LeftOut > 0 {
+		b = fmt.Appendf(b, ", %d leaves read and %d not", n.Leaves, n.LeftOut)
+	}
+	if n.Memory > 0 {
+		b = fmt.Appendf(b, ", %d bytes in memory, %d passes", n.Memory, max(1, n.Passes))
+	}
+	if n.Switched {
+		b = append(b, ", went on as a hash join"...)
+	}
+	b = append(b, '\n')
+	for _, w := range n.Why {
+		b = fmt.Appendf(b, "%s| %s\n", strings.Repeat("  ", depth+1), w)
+	}
+	for _, k := range []*PlanNode{n.Probe, n.Build} {
+		if k != nil {
+			b = k.planText(b, depth+1, run)
+		}
+	}
+	return b
+}
+
+// runPlan prints what "records plan" got: the rows as JSON lines, or the aggregates as one; with explain the plan, before or beside them.
+func runPlan(q *PlanRequest, explain bool, out, side io.Writer, data []byte) error {
+	var r struct {
+		PlanResult
+		Rows []json.RawMessage `json:"answer"`
+	}
+	if err := json.Unmarshal(data, &r); err != nil {
+		return err
+	}
+	w := bufio.NewWriter(out)
+	for _, x := range r.Rows {
+		w.Write(append(x, '\n'))
+	}
+	if len(q.Aggregate) > 0 && !q.Explain {
+		b, _ := json.Marshal(r.Aggregates)
+		w.Write(append(b, '\n'))
+	}
+	err := w.Flush()
+	if explain {
+		b := r.Plan.planText(nil, 0, !q.Explain)
+		for _, s := range r.Statistics {
+			b = fmt.Appendf(b, "%s is %s of %d rows; looked at %d in %d of about %d leaves", s.Table, s.From, s.Rows, s.Sample, s.Leaves, s.Of)
+			if s.Stale != "" {
+				b = fmt.Appendf(b, " of the older %s", s.Stale)
+			}
+			if s.Facts != "" {
+				b = fmt.Appendf(b, "; facts of its leaves: %s", s.Facts)
+			}
+			b = append(b, '\n')
+		}
+		if len(r.After) > 0 {
+			b = fmt.Appendf(b, "read last: %s\n", strings.Join(r.After, ", "))
+		}
+		b = fmt.Appendf(b, "plan %.3f ms, run %.3f ms\n", r.PlanMS, r.RunMS)
+		_, e := side.Write(b)
+		err = errors.Join(err, e)
+	}
+	return err
+}
+
+func (r *PlanRange) UnmarshalJSON(b []byte) error { return json.Unmarshal(b, (*[3]float64)(r)) }
+
+// ---- orders for other operators -------------------------------------------------------------------
+
+// PlanInput is a relation that somebody else reads and joins: a table in Parquet files, a collection with conditions that section 16zz9 does not have, or the
+// result of other operators. Nothing of it is opened here.
+type PlanInput struct {
+	Name   string
+	Fields []tqField
+	Rows   float64     // about how many it has before its condition
+	Key    []int       // fields that no two rows have alike
+	Sample *PlanSample // nil: nothing is known of its values
+	Select *PlanRange  // the part that its condition selects, if the sample does not say it
+	Read   float64     // ns to read it and judge its condition; 0: as rows of a collection cost
+}
+
+// PlanSample are some rows of it with the fields that decide something decoded, in groups that lie together (a leaf, a page, a row group); a
+// group stands for Weight of those there are. Hit says what the relation's own condition says of each row: 1, 0, or .5 if that is not known.
+type PlanSample struct {
+	Cols   []tqCol // by field
+	Have   []bool  // those that are there
+	Hit    []float64
+	Groups []PlanGroup
+	Of     float64 // about how many groups there are
+	Whole  bool    // these are all rows
+}
+
+// PlanGroup is rows [From, To) of a sample.
+type PlanGroup struct {
+	From, To int
+	Weight   float64
+}
+
+// PlanEdge is an equality of fields of two inputs, by their places.
+type PlanEdge struct{ Left, LeftField, Right, RightField int }
+
+// PlanFilter is a condition over several inputs, which a join judges as soon as it has them all.
+type PlanFilter struct {
+	Inputs []int
+	Part   PlanRange // of the combinations that it leaves; zero: a third, or anything
+}
+
+// PlanStep is an input, or a join of two steps: Build is put in memory, Probe passes it.
+type PlanStep struct {
+	Input        int // -1: a join
+	Probe, Build *PlanStep
+	Edges        []int     // equalities that it joins by
+	Filters      []int     // conditions that can be judged here first
+	Rows         PlanRange // that it gives
+	Cost         float64   // ns, likely, with what is below
+}
+
+// qpGiven is the source of a relation that is not read here.
+type qpGiven struct {
+	fs   []tqField
+	rows float64
+}
+
+func (x *qpGiven) fields() []tqField { return x.fs }
+func (x *qpGiven) whole() tqRange    { return tqRange{} }
+func (x *qpGiven) count() int64      { return int64(x.rows) }
+func (x *qpGiven) tuple([]byte, int, *TypedValue, bool) (r tqRange, next []byte, ok bool) {
+	return r, nil, false
+}
+func (x *qpGiven) decode(*tqBatch, []int32, []int) error {
+	return tqErr("a sample lacks a field that decides something")
+}
+func (x *qpGiven) scan(context.Context, tqRange, bool, int, func(*tqBatch) (bool, error)) error {
+	return tqErr("a relation is not read here")
+}
+
+// PlanSampleOf takes a sample of an open collection with the given fields decoded, large values left unread. The caller fills Hit, or not at all: then every row counts.
+func (s *Store) PlanSampleOf(rd *RecordsReader, src tqSource, fields []int) (*PlanSample, error) {
+	_, all, err := qpIDs(src)
+	if err != nil {
+		return nil, err
+	}
+	m, err := s.qpSampleOf(rd, src, all, qpSampleLeaves)
+	if err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if err := m.decode(src, fields); err != nil {
+		return nil, err
+	}
+	out := &PlanSample{Cols: make([]tqCol, len(m.b.cols)), Have: make([]bool, len(m.b.cols)), Of: m.of, Whole: m.all}
+	for _, f := range fields { // others may be decoded meanwhile
+		out.Cols[f], out.Have[f] = m.b.cols[f], true
+	}
+	for _, l := range m.leaves {
+		out.Groups = append(out.Groups, PlanGroup{l.from, l.to, l.w})
+	}
+	return out, nil
+}
+
+// PlanOrder chooses in which order inputs are joined and which side of each join is kept in memory, by the samples, estimates and prices of this section. memory is what
+// all hash tables may take (0: as plans here have it). fixed: by the prices that plans begin with, so that the same question has the same answer.
+func (s *Store) PlanOrder(in []PlanInput, edges []PlanEdge, filters []PlanFilter, memory int64, fixed bool) (*PlanStep, error) {
+	if len(in) == 0 || len(in) > qpMaxTables || len(edges) > qpMaxJoins {
+		return nil, tqErr("an order is of 1 to %d relations and at most %d equalities", qpMaxTables, qpMaxJoins)
+	}
+	p := &qpPlanner{s: s, q: &PlanRequest{Sample: -1}, pairs: map[[2]int]PlanRange{}, sizes: map[uint32]PlanRange{}, memory: max(cmp.Or(memory, qpMemory), 1), filters: filters}
+	p.price = s.vols.plans.prices.now(fixed)
+	for i := range in {
+		x := &in[i]
+		fs := slices.Clone(x.Fields)
+		for f := range fs {
+			fs[f].seal()
+			fs[f].Key = slices.Index(x.Key, f) + 1
+		}
+		if x.Rows < 0 || x.Rows != x.Rows {
+			return nil, tqErr("relation %s has %v rows", x.Name, x.Rows)
+		}
+		t := &qpTab{as: x.Name, src: &qpGiven{fs, x.Rows}, fields: fs, rows: x.Rows, sel: qpUnknown, given: true}
+		if y := x.Sample; y != nil {
+			n := 0
+			for _, g := range y.Groups {
+				if g.From != n || g.To < g.From {
+					return nil, tqErr("relation %s: the groups of its sample are not one after the other", x.Name)
+				}
+				n = g.To
+			}
+			if y.Hit != nil && len(y.Hit) != n || len(y.Cols) != len(fs) || len(y.Have) != len(fs) {
+				return nil, tqErr("relation %s: its sample has %d rows of %d fields", x.Name, n, len(fs))
+			}
+			t.smp = &qpSample{all: y.Whole, of: y.Of, large: map[int][2]int64{}, keys: map[string]*qpKeys{}, b: tqBatch{keys: make([]string, n), cols: y.Cols, have: y.Have}}
+			for _, g := range y.Groups {
+				t.smp.leaves = append(t.smp.leaves, qpPicked{g.From, g.To, g.Weight})
+			}
+			if t.sel = qpExactly(1); y.Hit != nil {
+				t.sel = t.smp.part(y.Hit, nil)
+			}
+		}
+		if x.Select != nil {
+			t.sel = *x.Select
+		}
+		path := &qpPath{kind: "given", read: qpExactly(x.Rows)}
+		for k := range 3 {
+			path.got[k] = t.sel[k] * x.Rows
+			path.cost[k] = cmp.Or(x.Read, x.Rows*(p.price[qpRow]+4*p.price[qpField])) + path.got[k]*3*p.price[qpField]
+		}
+		t.paths, t.leaves = []*qpPath{path}, 1
+		p.tabs = append(p.tabs, t)
+	}
+	for i, e := range edges {
+		for _, x := range [][2]int{{e.Left, e.LeftField}, {e.Right, e.RightField}} {
+			if x[0] < 0 || x[0] >= len(in) || x[1] < 0 || x[1] >= len(in[x[0]].Fields) {
+				return nil, tqErr("equality %d is of a field that is not there", i)
+			}
+		}
+		a, b := &p.tabs[e.Left].fields[e.LeftField], &p.tabs[e.Right].fields[e.RightField]
+		if e.Left == e.Right || !a.like(b) {
+			return nil, tqErr("equality %d is not one of comparable fields of two relations", i)
+		}
+		p.edges = append(p.edges, qpEdge{t: [2]int{e.Left, e.Right}, f: [2]int{e.LeftField, e.RightField}})
+		for _, x := range [][2]int{{e.Left, e.LeftField}, {e.Right, e.RightField}} {
+			p.tabs[x[0]].wide += p.weight(p.tabs[x[0]], x[1])
+		}
+	}
+	if !p.connected() {
+		return nil, errPlanApart
+	}
+	if err := p.pick(); err != nil {
+		return nil, err
+	}
+	judged := uint32(0)
+	var step func(n *qpNode) *PlanStep
+	step = func(n *qpNode) *PlanStep {
+		x := &PlanStep{Input: -1, Rows: p.size(n.mask), Cost: p.costOf(n, 1)}
+		if n.op == "scan" {
+			x.Input = n.t
+			return x
+		}
+		x.Probe, x.Build, x.Edges = step(n.a), step(n.b), n.edges
+		for i, f := range filters {
+			if judged>>i&1 == 0 && p.covers(n.mask, f.Inputs) {
+				judged |= 1 << i
+				x.Filters = append(x.Filters, i)
+			}
+		}
+		return x
+	}
+	return step(p.root), nil
+}
+
+func (p *qpPlanner) covers(mask uint32, l []int) bool {
+	return !slices.ContainsFunc(l, func(t int) bool { return mask>>t&1 == 0 })
+}
+
+// connected reports that the equalities leave no table apart.
+func (p *qpPlanner) connected() bool {
+	joined := uint32(1)
+	for range p.tabs {
+		for _, e := range p.edges {
+			if m := uint32(1)<<e.t[0] | 1<<e.t[1]; joined&m != 0 {
+				joined |= m
+			}
+		}
+	}
+	return joined == 1<<len(p.tabs)-1
+}
+
+// errPlanApart: a caller that has an operator for all combinations plans each part for itself.
+var errPlanApart = fmt.Errorf("%w: the joins leave a table apart from the others: all combinations of rows are not made", errQuery)
+
+// =============================================================================
 // 16zz21. Queries in a part of SQL over collections and tables as they were at one instant (`zeros3 sql`, DF259)
 //
 // A query is a text, and a request says what its names are: record collections (section 16zz4, typed or of JSON with declared fields) and
@@ -373079,8 +377655,9 @@ type sqlRel struct {
 	keys   []sqlKey // sort; none: only limit and offset
 	limit  int64    // sort; -1: all
 	offset int64
-	want   []int // of out, what something above needs (prune)
-	build  int   // join: 1 or 2, the side to hold; 0: whichever seems smaller
+	want   []int   // of out, what something above needs (prune)
+	build  int     // join: 1 or 2, the side to hold; 0: whichever seems smaller
+	est    float64 // rows, as a sample or an order of joins expects them; 0: nobody asked
 }
 
 // sqlField is a column that a source has.
@@ -375233,7 +379810,8 @@ func sqlStrict(e *sqlExpr, set map[int]bool) bool {
 }
 
 type sqlPlanner struct {
-	b *sqlBinder
+	b      *sqlBinder
+	memory int64
 	// order joins relations that must all be joined, with the conditions between them.
 	order func(p *sqlPlanner, l []*sqlRel, conj []*sqlExpr) *sqlRel
 }
@@ -375627,6 +380205,12 @@ func sqlGuess(e *sqlExpr) float64 {
 }
 
 func sqlRows(r *sqlRel) (rows, whole float64) {
+	if r.est > 0 {
+		if whole = r.est; r.op == "scan" {
+			whole = float64(max(r.src.rows, 1))
+		}
+		return r.est, max(whole, r.est)
+	}
 	switch r.op {
 	case "one":
 		return 1, 1
@@ -375723,6 +380307,174 @@ func sqlGreedy(p *sqlPlanner, l []*sqlRel, conj []*sqlExpr) *sqlRel {
 		return &sqlRel{op: "filter", in: []*sqlRel{cur.r}, out: cur.r.out, conj: conj}
 	}
 	return cur.r
+}
+
+// sqlOrder joins relations in the order that section 16zz20 finds best. Of a collection it looks at a sample, on whose rows the conditions are
+// tried; of other relations only their sizes are known, and what conditions usually leave. Whatever it chooses, the answer is the same.
+func (s *Store) sqlOrder(p *sqlPlanner, l []*sqlRel, conj []*sqlExpr) *sqlRel {
+	if len(l) < 2 || len(l) > qpMaxTables {
+		return sqlGreedy(p, l, conj)
+	}
+	in := make([]PlanInput, len(l))
+	at := map[int][2]int{} // the input and field of a column
+	for i, r := range l {
+		var fields []tqField
+		add := func(name string, t TypedType) {
+			f := tqField{Name: name, Type: sqlPhys(t)}
+			f.seal()
+			fields = append(fields, f)
+		}
+		rows, whole := sqlRows(r)
+		x := PlanInput{Name: fmt.Sprintf("r%d", i), Rows: whole}
+		if r.op == "scan" {
+			for k, id := range r.out {
+				at[id] = [2]int{i, r.fields[k]}
+			}
+			for _, f := range r.src.fields {
+				add(f.name, f.typ)
+			}
+			if t, ok := r.src.handle.(*Relation); ok && t.rd != nil {
+				x.Sample = s.sqlSample(p, r, t, conj)
+				for k := 1; ; k++ {
+					f := slices.IndexFunc(t.fields, func(f RelField) bool { return f.Key == k })
+					if f < 0 {
+						break
+					}
+					x.Key = append(x.Key, f)
+				}
+			}
+		} else {
+			for k, id := range r.out {
+				at[id] = [2]int{i, k}
+				add(p.b.cols[id].name, p.b.cols[id].typ)
+			}
+			if r.op == "group" { // no two have the same
+				x.Key = bagAllPlaces(len(r.exprs))
+			}
+		}
+		if x.Sample == nil && whole > 0 {
+			g := rows / whole
+			x.Select = &PlanRange{g / 8, g, min(1, 4*g+0.01)}
+			if len(r.conj) == 0 {
+				x.Select = &PlanRange{g, g, g}
+			}
+		}
+		x.Fields = fields
+		in[i] = x
+	}
+	var edges []PlanEdge
+	var filters []PlanFilter
+	for _, e := range conj {
+		if e.op == "=" && e.kids[0].op == "col" && e.kids[1].op == "col" {
+			a, b := at[e.kids[0].col], at[e.kids[1].col]
+			if f, g := &in[a[0]].Fields[a[1]], &in[b[0]].Fields[b[1]]; a[0] != b[0] && f.like(g) {
+				edges = append(edges, PlanEdge{a[0], a[1], b[0], b[1]})
+				continue
+			}
+		}
+		f := PlanFilter{}
+		sqlWalk(e, func(x *sqlExpr) {
+			if x.op == "col" && !slices.Contains(f.Inputs, at[x.col][0]) {
+				f.Inputs = append(f.Inputs, at[x.col][0])
+			}
+		})
+		filters = append(filters, f)
+	}
+	if len(filters) > 31 {
+		filters = nil
+	}
+	step, err := s.PlanOrder(in, edges, filters, p.memory, true)
+	if err != nil { // relations that nothing links, or too many of them
+		return sqlGreedy(p, l, conj)
+	}
+	left := slices.Clone(conj)
+	var join func(x *PlanStep) *sqlRel
+	join = func(x *PlanStep) *sqlRel {
+		if x.Input >= 0 {
+			r := *l[x.Input]
+			r.est = max(x.Rows[1], 1)
+			return &r
+		}
+		a, b := join(x.Probe), join(x.Build)
+		j := &sqlRel{op: "join", kind: "inner", in: []*sqlRel{a, b}, out: slices.Concat(a.out, b.out), build: 2, est: max(x.Rows[1], 1)}
+		have, own, both := sqlSetOf(a.out), sqlSetOf(b.out), sqlSetOf(a.out, b.out)
+		left = slices.DeleteFunc(left, func(e *sqlExpr) bool {
+			if k := sqlLink(e, have, own); k != nil {
+				j.eq = append(j.eq, *k)
+				return true
+			}
+			if _, all := sqlUses(e, both); all {
+				j.conj = append(j.conj, e)
+				return true
+			}
+			return false
+		})
+		return j
+	}
+	r := join(step)
+	if len(left) > 0 {
+		r = &sqlRel{op: "filter", in: []*sqlRel{r}, out: r.out, conj: left}
+	}
+	return r
+}
+
+// sqlSample takes a sample of a collection for the columns that link it to others, and tries the conditions of its scan on it. nil: there is none.
+func (s *Store) sqlSample(p *sqlPlanner, r *sqlRel, t *Relation, conj []*sqlExpr) *PlanSample {
+	src, err := s.tqSourceOf(t.rd, &t.query)
+	if err != nil {
+		return nil
+	}
+	places := map[int]int{}
+	for k, id := range r.out {
+		places[id] = r.fields[k]
+	}
+	var fields []int
+	for _, l := range [][]*sqlExpr{r.conj, conj} {
+		for _, e := range l {
+			sqlWalk(e, func(x *sqlExpr) {
+				if f, ok := places[x.col]; x.op == "col" && ok && !slices.Contains(fields, f) {
+					fields = append(fields, f)
+				}
+			})
+		}
+	}
+	m, err := s.PlanSampleOf(t.rd, src, fields)
+	if err != nil || len(m.Groups) == 0 {
+		return nil
+	}
+	n := m.Groups[len(m.Groups)-1].To
+	if len(r.conj) == 0 || n == 0 {
+		return m
+	}
+	x := &sqlExec{b: p.b}
+	part := 1.0
+	var known []*sqlExpr
+	for _, e := range r.conj {
+		open := false
+		sqlWalk(e, func(y *sqlExpr) { open = open || y.op == "param" })
+		if open { // its value is known when the query runs
+			part *= sqlGuess(e)
+		} else {
+			known = append(known, e)
+		}
+	}
+	nodes, err := x.nodes(known, places)
+	if err != nil {
+		return nil
+	}
+	m.Hit = make([]float64, n)
+	a := sqlColsOf(src.fields())
+	a.set(m.Cols, n, nil, fields)
+	var ev relEval
+	ev.start()
+	sel := slices.Clone(relAll(n))
+	for _, y := range nodes {
+		sel = y.filter(&ev, &a.b, sel)
+	}
+	for _, k := range sel {
+		m.Hit[k] = part
+	}
+	return m
 }
 
 // sqlLink is an equality between two sides, the left one's value first; nil if e is none.
@@ -375834,6 +380586,9 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 	}
 	if len(r.conj) > 0 {
 		fmt.Fprintf(out, " where %s", list(r.conj))
+	}
+	if r.est > 0 {
+		fmt.Fprintf(out, " [about %.0f rows]", r.est)
 	}
 	out.WriteByte('\n')
 	for _, in := range r.in {
@@ -376282,7 +381037,7 @@ func (s *Store) sqlAsk(ctx context.Context, req *SQLRequest) (x *sqlQuestion, er
 	for i, id := range r.out {
 		x.head.Columns = append(x.head.Columns, SQLColumn{names[i], sqlTypeName(x.b.cols[id].typ), x.b.cols[id].null})
 	}
-	p := &sqlPlanner{b: x.b, order: sqlGreedy}
+	p := &sqlPlanner{b: x.b, order: s.sqlOrder, memory: cmp.Or(req.Memory, bagDefaultMemory)}
 	for _, r := range x.b.before {
 		x.before = append(x.before, p.plan(r))
 	}
