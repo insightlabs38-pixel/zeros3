@@ -843,14 +843,27 @@ func TestDF251Choice(t *testing.T) {
 		t.Fatalf("the table says nothing: %+v", x.table)
 	}
 	for _, want := range []float64{0, 0.3, 0.6, 0.9, 0.95} {
-		a := ask(func(q *VectorQuery) { q.Recall = want })
+		a := ask(func(q *VectorQuery) { q.Recall, q.Explain = want, true })
 		i := slices.IndexFunc(x.table, func(e VectorRecall) bool { return e.Least >= cmp.Or(want, vqRecall) })
 		if i < 0 {
 			if a.Stats.Mode != "exact" {
 				t.Fatalf("recall %g, which no line reaches: %+v", want, a.Stats)
 			}
-		} else if a.Stats.Mode != "approx" || a.Stats.Effort != x.table[i].Effort || a.Stats.Recall != x.table[i].Recall || a.Stats.Complete != (x.table[i].Effort == 16) {
+		} else if a.Stats.Mode != "approx" || a.Stats.Effort != x.table[i].Effort || a.Stats.Recall != x.table[i].Recall {
 			t.Fatalf("recall %g: %+v, want %+v", want, a.Stats, x.table[i])
+		}
+	}
+	// Auto asks wider until the answer stays: with cells that are looked at one by one it gets to the end, or to the rows; approx does not.
+	vqSettle = 1
+	defer func() { vqSettle = 64 }()
+	loose := ask(func(q *VectorQuery) { q.Recall, q.Mode = 0.1, "approx" })
+	a := ask(func(q *VectorQuery) { q.Recall = 0.1 })
+	if loose.Stats.Widened+loose.Stats.Instead > 0 || loose.Stats.Effort != 1 || a.Stats.Widened == 0 || a.Stats.Compared <= loose.Stats.Compared {
+		t.Fatalf("%+v, then %+v", loose.Stats, a.Stats)
+	}
+	for i, v := range to {
+		if got, want := df251Hits(a.Hits[i]), df251Want(m.nearest("l2sq", v, 10, all)); a.Stats.Complete && !slices.Equal(got, want) {
+			t.Fatalf("%v, want %v", got, want)
 		}
 	}
 	if a := ask(func(q *VectorQuery) { q.Recall = 1 }); a.Stats.Mode != "exact" || !a.Stats.Complete {
@@ -869,7 +882,7 @@ func TestDF251Choice(t *testing.T) {
 		t.Fatalf("exact: %+v", a.Stats)
 	}
 	// With an expression an index gives rows of it alone, each at its exact distance.
-	a := ask(func(q *VectorQuery) {
+	a = ask(func(q *VectorQuery) {
 		q.Effort, q.Where = 4, &QueryExpr{Field: "n", Op: "lt", Value: json.RawMessage("7")}
 	})
 	for _, h := range a.Hits[0] {
