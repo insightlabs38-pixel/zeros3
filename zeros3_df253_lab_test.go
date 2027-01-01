@@ -218,7 +218,9 @@ func TestDF253Lab(t *testing.T) {
 	if strings.Contains(parts, "a") {
 		was := dirBytes(t, dir)
 		at := time.Now()
-		peak := df253Peak(func() { ann = must2(s.AnnCreate(VectorIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: metric}, AnnRefreshOptions{})) })
+		peak := df253Peak(func() {
+			ann = must2(s.AnnCreate(VectorIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: metric}, AnnRefreshOptions{}))
+		})
 		say("graph: built in %.1f s, heap +%.0f MB, disk +%.1f MB = %.1f bytes a row, bits %d", time.Since(at).Seconds(), float64(peak)/1e6, float64(dirBytes(t, dir)-was)/1e6, float64(dirBytes(t, dir)-was)/float64(st.Rows), ann.State.Bits)
 		exact("exact, warming", qs[:20], want, false)
 		graph("graph, warming", qs, want, 400, false)

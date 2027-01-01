@@ -348188,6 +348188,11 @@ func (s *Store) annSource(r *RecordsRoot) (string, error) {
 
 // AnnList gives the collections that are vector indexes of a source ("": of any), by their heads.
 func (s *Store) AnnList(source string) ([]*RecordsRoot, error) {
+	return s.vectorList(source, annNoteParse)
+}
+
+// vectorList gives those whose notes parse reads.
+func (s *Store) vectorList(source string, parse func(note string) (IndexBinding, bool, bool)) ([]*RecordsRoot, error) {
 	var ids []string
 	var err error
 	if source == "" {
@@ -348207,7 +348212,7 @@ func (s *Store) AnnList(source string) ([]*RecordsRoot, error) {
 		if err != nil {
 			return nil, err
 		}
-		if _, _, ok := annNoteParse(r.Note); ok {
+		if _, _, ok := parse(r.Note); ok {
 			out = append(out, r)
 		}
 	}
@@ -350369,6 +350374,13 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 	case "POST vectors/index-drop":
 		return map[string]string{"dropped": id}, s.VectorIndexDrop(id)
 	case "GET vectors/index-check":
+		r, err := s.RecordsRootAt(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		if _, _, is := cellNoteParse(r.Note); is {
+			return s.CellVerify(ctx, id, gen)
+		}
 		return s.AnnVerify(id, gen)
 	case "GET vectors/loads":
 		l, err := s.VectorLoads(id)
@@ -350427,8 +350439,9 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
                                     goes on when the same command is given again
   loads [ID]                        loads that did not end
   drop STAGE                        give one up
-  index-build ID -field NAME [-metric M] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
-                                    an index of the vectors of a generation; what share of the true nearest rows it finds, and at what
+  index-build ID -field NAME [-metric M] [-kind graph|cells] [-bits N] [-cells N] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
+                                    an index of the vectors of a generation: a graph, or cells of rows with codes of 1 to 8 bits a dimension
+                                    (4), which take less room and time to make; what share of the true nearest rows it finds, and at what
                                     effort, is measured with rows of the collection, or with questions of a file, and kept with it
   index-status ID                   the indexes of a collection, or one index: what each answers for, its size, what was measured
   index-refresh INDEX [-gen N] [-rebuild]   bring it to a generation of its source, or make it anew
@@ -350891,6 +350904,7 @@ func runVectors(args []string) {
 	metric, mode, recall, effort := f.String("metric", "", "query: l2sq, cosine or ip"), f.String("mode", "", "query: auto, exact or approx"), f.Float64("recall", 0, "query: the share of the true nearest rows wanted of an index"), f.Int("effort", 0, "query: how wide an index is searched")
 	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
 	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
+	kind, bitsOf, cells := f.String("kind", "", "index-build: graph or cells"), f.Int("bits", 0, "index-build: of a code, a dimension"), f.Int("cells", 0, "index-build: how many cells (0: by the number of rows)")
 	sample, unmeasured, rebuild := f.Int("sample", 0, "index-build, index-measure: so many rows are the questions"), f.Bool("unmeasured", false, "index-build: do not measure it"), f.Bool("rebuild", false, "index-refresh: from the rows alone")
 	round := f.Bool("round", false, "elements that float32 does not have become the nearest it has")
 	part := f.Int("part", 32, "MiB sent at once, about")
@@ -350937,7 +350951,7 @@ func runVectors(args []string) {
 		}
 		body := any(&tune)
 		if cmd == "index-build" {
-			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Tune: tune, Without: *unmeasured}
+			body = &VectorIndexBuild{Field: *field, Metric: VectorMetric(*metric), Gen: *gen, Kind: *kind, Bits: *bitsOf, Cells: *cells, Tune: tune, Without: *unmeasured}
 		}
 		b, err := json.Marshal(body)
 		fail(err)
@@ -351558,6 +351572,8 @@ func annQuestion(t TypedType, b []byte) []float32 {
 
 // annUsable opens the vector indexes that answer for the generation of a typed collection, a field and a metric: id, or ("") any. why says
 // what the others lack.
+const annNoIndex = "there is no index of vectors"
+
 func (s *Store) annUsable(t *TypedReader, field *TypedField, metric VectorMetric, id string) (out []*AnnReader, why []string, err error) {
 	l, err := s.AnnList(t.rd.root.ID)
 	if err != nil {
@@ -351583,7 +351599,7 @@ func (s *Store) annUsable(t *TypedReader, field *TypedField, metric VectorMetric
 		out = append(out, x)
 	}
 	if len(l) == 0 {
-		why = append(why, "there is no index of vectors")
+		why = append(why, annNoIndex)
 	}
 	return out, why, nil
 }
@@ -351827,11 +351843,24 @@ func (a *vqAt) selected(ctx context.Context, where *QueryExpr) ([]string, error)
 
 // vqIndexes opens the indexes that may answer a query; a variable for tests.
 var vqIndexes = func(a *vqAt, q *VectorQuery) (out []vqIndex, why []string, err error) {
-	l, why, err := a.s.annUsable(a.t, a.field, a.metric, q.Index)
+	cells, why, err := a.s.cellsUsable(a.t, a.field, a.metric, q.Index)
+	for _, r := range cells {
+		x := &vqCells{a: a, r: r}
+		if out = append(out, x); err == nil {
+			x.report, err = vectorReportOf(r.rd)
+		}
+	}
+	if err != nil || len(cells)+len(why) > 0 && q.Index != "" {
+		return out, why, err
+	}
+	l, other, err := a.s.annUsable(a.t, a.field, a.metric, q.Index)
+	if len(l) > 0 || len(other) > 1 || len(cells)+len(why) == 0 || len(other) == 1 && other[0] != annNoIndex {
+		why = append(why, other...)
+	}
 	for _, r := range l {
 		x := &vqAnn{a: a, r: r}
 		if out = append(out, x); err == nil {
-			x.report, err = vectorReportOf(r)
+			x.report, err = vectorReportOf(r.rd)
 		}
 	}
 	return out, why, err
@@ -351852,8 +351881,8 @@ type vectorReport struct {
 	Wanted    VectorTune     `json:"tune"`
 }
 
-func vectorReportOf(r *AnnReader) (v vectorReport, err error) {
-	b, err := r.Report()
+func vectorReportOf(rd *RecordsReader) (v vectorReport, err error) {
+	b, _, err := rd.Get(annKeyReport)
 	if err != nil || b == nil {
 		return v, err
 	}
@@ -351876,31 +351905,36 @@ type VectorIndexBuild struct {
 	Field   string       `json:"field"`
 	Metric  VectorMetric `json:"metric,omitempty"`
 	Gen     uint64       `json:"generation,omitempty"`
+	Kind    string       `json:"kind,omitempty"` // graph (none: this) or cells
 	Degree  int          `json:"degree,omitempty"`
 	Effort  int          `json:"build_effort,omitempty"`
-	Bits    int          `json:"bits,omitempty"`
+	Bits    int          `json:"bits,omitempty"`  // of a graph 8 or 16, of cells 1 to 8
+	Cells   int          `json:"cells,omitempty"` // none: by the number of rows
 	Tune    VectorTune   `json:"tune,omitzero"`
 	Without bool         `json:"without_measure,omitempty"`
 }
 
 // VectorIndexStatus says what an index is, and what it answers for.
 type VectorIndexStatus struct {
-	ID         string         `json:"id"`
-	Of         string         `json:"of"` // its source
-	Generation uint64         `json:"generation"`
-	Ready      bool           `json:"ready"` // false: a build that was interrupted; refresh makes it
-	Field      string         `json:"field"`
-	Metric     string         `json:"metric"`
-	Source     uint64         `json:"source_generation"` // that it was made from
-	Head       bool           `json:"answers_head"`
-	Answers    []uint64       `json:"answers,omitempty"` // the generations of its source, now there, that one of its own answers for
-	Rows       int64          `json:"rows"`
-	Dead       int            `json:"dead"`
-	Tail       int            `json:"tail"` // rows that are not in the graph yet
-	Bytes      int64          `json:"bytes"`
-	Measured   bool           `json:"measured"`
-	Recall     []VectorRecall `json:"recall,omitempty"`
-	Def        VectorIndexDef `json:"definition"`
+	ID         string          `json:"id"`
+	Of         string          `json:"of"`   // its source
+	Kind       string          `json:"kind"` // graph (section 16zz11) or cells (16zz15)
+	Generation uint64          `json:"generation"`
+	Ready      bool            `json:"ready"` // false: a build that was interrupted; refresh makes it
+	Field      string          `json:"field"`
+	Metric     string          `json:"metric"`
+	Source     uint64          `json:"source_generation"` // that it was made from
+	Head       bool            `json:"answers_head"`
+	Answers    []uint64        `json:"answers,omitempty"` // the generations of its source, now there, that one of its own answers for
+	Rows       int64           `json:"rows"`
+	Dead       int             `json:"dead"`
+	Tail       int             `json:"tail"` // rows that are not in the graph yet
+	Bytes      int64           `json:"bytes"`
+	Measured   bool            `json:"measured"`
+	Recall     []VectorRecall  `json:"recall,omitempty"`
+	Def        *VectorIndexDef `json:"definition,omitempty"`
+	CellDef    *CellIndexDef   `json:"cells_definition,omitempty"`
+	Cells      *CellState      `json:"cells,omitempty"`
 }
 
 // VectorIndexes gives the state of the vector indexes of a collection.
@@ -351909,7 +351943,7 @@ func (s *Store) VectorIndexes(source string) ([]VectorIndexStatus, error) {
 	if err != nil {
 		return nil, err
 	}
-	l, err := s.AnnList(source)
+	l, err := s.vectorList(source, vectorNoteParse)
 	if err != nil {
 		return nil, err
 	}
@@ -351933,17 +351967,28 @@ func (s *Store) vectorIndex(root *RecordsRoot, source string, gens []uint64) (*V
 		return nil, err
 	}
 	defer rd.Close()
-	p, st, err := annHead(rd)
+	x := &VectorIndexStatus{ID: root.ID, Of: source, Generation: root.Gen, Kind: "graph", Bytes: root.KeyBytes + root.ValueBytes}
+	var built int
+	if _, _, is := cellNoteParse(rd.root.Note); is {
+		p, st, err := cellHead(rd)
+		if err != nil {
+			return nil, err
+		}
+		x.Kind, x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.CellDef, x.Cells = "cells", p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, &p.def, &st
+		built = int(st.Built)
+	} else {
+		p, st, err := annHead(rd)
+		if err != nil {
+			return nil, err
+		}
+		x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.Dead, x.Tail, x.Def = p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, st.Dead, st.Vertices-st.Linked, &p.def
+		built = st.Built
+	}
+	report, err := vectorReportOf(rd)
 	if err != nil {
 		return nil, err
 	}
-	x := &VectorIndexStatus{ID: root.ID, Of: p.def.Source, Generation: root.Gen, Ready: st.Complete, Field: p.def.Field.Path, Metric: p.def.Metric, Source: st.Gen, Rows: st.Rows, Dead: st.Dead,
-		Tail: st.Vertices - st.Linked, Bytes: root.KeyBytes + root.ValueBytes, Def: p.def}
-	report, err := vectorReportOf(&AnnReader{rd: rd})
-	if err != nil {
-		return nil, err
-	}
-	x.Measured, x.Recall = report.Table != nil && report.Built == st.Built, report.Table
+	x.Measured, x.Recall = report.Table != nil && report.Built == built, report.Table
 	have := map[string]bool{}
 	own, err := s.RecordsGenerations(root.ID)
 	if err != nil {
@@ -351951,7 +351996,7 @@ func (s *Store) vectorIndex(root *RecordsRoot, source string, gens []uint64) (*V
 	}
 	for _, g := range own {
 		if r, err := s.RecordsRootAt(root.ID, g); err == nil {
-			if b, ready, ok := annNoteParse(r.Note); ok && ready {
+			if b, ready, ok := vectorNoteParse(r.Note); ok && ready {
 				have[b.Contents] = true
 			}
 		}
@@ -351979,22 +352024,35 @@ func (s *Store) VectorIndexCreate(ctx context.Context, source string, q *VectorI
 	if err == nil {
 		err = q.Tune.check(f)
 	}
+	if err == nil && q.Kind != "" && q.Kind != "graph" && q.Kind != "cells" || q.Kind != "cells" && q.Cells != 0 || q.Kind == "cells" && (q.Degree != 0 || q.Effort != 0) {
+		err = vlErr("an index is a graph, with degree and build_effort, or of cells")
+	}
 	if err != nil {
 		return nil, err
 	}
 	if _, is := vlOf(t.rd.root); is {
 		return nil, vlErr("%s is the stage of a load", source)
 	}
-	res, err := s.AnnCreate(VectorIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Degree: q.Degree, Effort: q.Effort, Bits: q.Bits}, AnnRefreshOptions{Gen: t.rd.root.Gen})
-	if err != nil {
-		return nil, err
+	var id string
+	if q.Kind == "cells" {
+		res, err := s.CellCreate(ctx, CellIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Bits: q.Bits, Cells: q.Cells}, AnnRefreshOptions{Gen: t.rd.root.Gen})
+		if err != nil {
+			return nil, err
+		}
+		id = res.ID
+	} else {
+		res, err := s.AnnCreate(VectorIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Degree: q.Degree, Effort: q.Effort, Bits: q.Bits}, AnnRefreshOptions{Gen: t.rd.root.Gen})
+		if err != nil {
+			return nil, err
+		}
+		id = res.ID
 	}
 	if !q.Without {
-		if err := s.vectorMeasure(ctx, res.ID, t, q.Tune); err != nil {
-			return nil, fmt.Errorf("index %s is made, but not measured: %w", res.ID, err)
+		if err := s.vectorMeasure(ctx, id, t, q.Tune); err != nil {
+			return nil, fmt.Errorf("index %s is made, but not measured: %w", id, err)
 		}
 	}
-	return s.vectorIndexAt(res.ID, source)
+	return s.vectorIndexAt(id, source)
 }
 
 func (s *Store) vectorIndexAt(id, source string) (*VectorIndexStatus, error) {
@@ -352016,14 +352074,14 @@ func (s *Store) vectorIndexSource(id string) (source string, report vectorReport
 		return "", report, 0, err
 	}
 	defer rd.Close()
-	p, st, err := annHead(rd)
+	source, n, err := vectorHead(rd)
 	if err == nil {
-		report, err = vectorReportOf(&AnnReader{rd: rd})
+		report, err = vectorReportOf(rd)
 	}
 	if err != nil {
 		return "", report, 0, err
 	}
-	return p.def.Source, report, st.Built, nil
+	return source, report, int(n), nil
 }
 
 // VectorIndexRefresh brings an index to a generation of its source (0: the head), or builds it anew. It is measured again if it was built again
@@ -352046,11 +352104,26 @@ func (s *Store) VectorIndexRefresh(ctx context.Context, id string, gen uint64, r
 
 // vectorRefresh brings an index to the generation that t reads, of its source or of a stage of it.
 func (s *Store) vectorRefresh(ctx context.Context, id string, t *TypedReader, rebuild bool, report vectorReport) error {
-	res, err := s.AnnRefresh(id, AnnRefreshOptions{Source: t.rd.root.ID, Gen: t.rd.root.Gen, Rebuild: rebuild})
+	o := AnnRefreshOptions{Source: t.rd.root.ID, Gen: t.rd.root.Gen, Rebuild: rebuild}
+	r, err := s.RecordsRootAt(id, 0)
 	if err != nil {
 		return err
 	}
-	if res.How == "rebuilt" && report.Table != nil {
+	var how string
+	if _, _, is := cellNoteParse(r.Note); is {
+		res, err := s.CellRefresh(ctx, id, o)
+		if err != nil {
+			return err
+		}
+		how = res.How
+	} else {
+		res, err := s.AnnRefresh(id, o)
+		if err != nil {
+			return err
+		}
+		how = res.How
+	}
+	if how == "rebuilt" && report.Table != nil {
 		return s.vectorMeasure(ctx, id, t, report.Wanted)
 	}
 	return nil
@@ -352096,23 +352169,34 @@ func (q *VectorTune) check(f *TypedField) error {
 
 // vectorMeasure asks an index and the rows of the generation that t reads the same, and keeps the table with the index.
 func (s *Store) vectorMeasure(ctx context.Context, id string, t *TypedReader, q VectorTune) error {
-	r, err := s.AnnFor(id, t.rd.root)
-	if err != nil {
+	a := &vqAt{s: s, t: t, at: RecordsAt{t.rd.root.ID, t.rd.root.Gen, hex.EncodeToString(t.rd.root.commit[:])}}
+	var x vqIndex
+	var of uint32 // the field
+	var binding IndexBinding
+	built, first := 0, 16
+	if r, err := s.CellFor(id, t.rd.root); err == nil {
+		x, of, a.metric, binding, built, first = &vqCells{a: a, r: r}, r.Def().Field.ID, VectorMetric(r.Def().Metric), r.State().IndexBinding, int(r.State().Built), 4
+	} else if !errors.Is(err, errNoAnn) {
+		return err
+	} else if r, err := s.AnnFor(id, t.rd.root); err == nil {
+		x, of, a.metric, binding, built = &vqAnn{a: a, r: r}, r.Def().Field.ID, VectorMetric(r.Def().Metric), r.State().IndexBinding, r.State().Built
+	} else {
 		return err
 	}
-	defer r.Close()
-	at, ok := t.schema.byID(r.Def().Field.ID)
+	defer x.close()
+	at, ok := t.schema.byID(of)
 	if !ok {
-		return vlErr("the source has no field %d any more", r.Def().Field.ID)
+		return vlErr("the source has no field %d any more", of)
 	}
 	f := &t.schema.Fields[at]
+	a.field = f
 	if err := q.check(f); err != nil {
 		return err
 	}
-	a := &vqAt{s: s, t: t, at: RecordsAt{t.rd.root.ID, t.rd.root.Gen, hex.EncodeToString(t.rd.root.commit[:])}, field: f, metric: VectorMetric(r.Def().Metric)}
 	k := cmp.Or(q.K, 10)
 	var asks [][]byte
 	var self []string
+	var err error
 	for _, raw := range q.Vectors {
 		v, _ := f.Type.parse(raw)
 		asks = append(asks, v.B)
@@ -352134,23 +352218,23 @@ func (s *Store) vectorMeasure(ctx context.Context, id string, t *TypedReader, q 
 		return err
 	}
 	efforts := q.Efforts
-	for e := 16; len(q.Efforts) == 0 && e <= 4096; e *= 2 {
+	for e := first; len(q.Efforts) == 0 && e <= 4096; e *= 2 {
 		efforts = append(efforts, e)
 	}
-	table, err := vqMeasure(ctx, &vqAnn{a: a, r: r}, asks, self, truth, k, efforts, t.rd.root.Rows/4)
+	table, err := vqMeasure(ctx, x, asks, self, truth, k, efforts, t.rd.root.Rows/4)
 	if err != nil {
 		return err
 	}
 	for i := range table {
 		table[i].K = k
 	}
-	b, err := json.Marshal(&vectorReport{Version: 1, Source: r.State().IndexBinding, Built: r.State().Built, Questions: questions, Table: table, Wanted: q})
+	b, err := json.Marshal(&vectorReport{Version: 1, Source: binding, Built: built, Questions: questions, Table: table, Wanted: q})
 	if err != nil {
 		return err
 	}
 	if len(b) > annReportMax { // the questions are many: a build that follows takes rows
 		q.Vectors = nil
-		if b, err = json.Marshal(&vectorReport{Version: 1, Source: r.State().IndexBinding, Built: r.State().Built, Questions: questions, Table: table, Wanted: q}); err != nil {
+		if b, err = json.Marshal(&vectorReport{Version: 1, Source: binding, Built: built, Questions: questions, Table: table, Wanted: q}); err != nil {
 			return err
 		}
 	}
@@ -352260,7 +352344,7 @@ const (
 
 // Variables for tests and the lab.
 var (
-	cellLikely     = 2.5              // deviations
+	cellLikely     = 2.0              // deviations
 	cellPartBytes  = 1 << 20          // of codes in a part, about
 	cellPartRows   = 2048             // at most
 	cellRounds     = 8                // of k-means
@@ -354508,6 +354592,109 @@ func (r *CellReader) Bounds(value []byte, sure bool) (func(cell int, fn func(tup
 		}
 		return nil
 	}, nil
+}
+
+// ---- for queries of section 16zz13 ---------------------------------------------------------
+
+// cellsUsable is annUsable for cell indexes; why says nothing if there are none.
+func (s *Store) cellsUsable(t *TypedReader, field *TypedField, metric VectorMetric, id string) (out []*CellReader, why []string, err error) {
+	l, err := s.vectorList(t.rd.root.ID, cellNoteParse)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, root := range l {
+		if id != "" && root.ID != id {
+			continue
+		}
+		x, err := s.CellFor(root.ID, t.rd.root)
+		switch {
+		case errors.Is(err, errAnnStale) || errors.Is(err, errNoSuchRecords) || errors.Is(err, errNoAnn):
+			why = append(why, root.ID+": no generation of it answers for this generation of the source")
+			continue
+		case err != nil:
+			return out, why, err
+		}
+		if d := x.Def(); d.Field.ID != field.ID || d.Metric != string(metric) {
+			why = append(why, fmt.Sprintf("%s: it is of field %q by %s", root.ID, d.Field.Path, d.Metric))
+			x.Close()
+			continue
+		}
+		out = append(out, x)
+	}
+	return out, why, nil
+}
+
+// vqCells answers by a cell index. Its effort is how many cells are looked into.
+type vqCells struct {
+	a      *vqAt
+	r      *CellReader
+	report vectorReport
+}
+
+func (x *vqCells) name() string { return volKey(x.r.rd.root.ID, x.r.rd.root.Gen) }
+func (x *vqCells) close()       { x.r.Close() }
+func (x *vqCells) tuned() []VectorRecall {
+	if x.report.Built != int(x.r.State().Built) { // other centres than were measured
+		return nil
+	}
+	return x.report.Table
+}
+
+func (x *vqCells) search(ctx context.Context, ask []byte, k, effort int) ([]VectorCandidate, int64, bool, error) {
+	a, err := x.r.Search(ctx, x.a.t, CellQuery{Value: ask, K: k, Cells: effort})
+	if err != nil {
+		return nil, 0, false, err
+	}
+	return a.Hits, a.cost(), a.Complete, nil
+}
+
+// within finds the rows that the expression selects first. Few of them are all measured; of many the cells are looked into that have some, as many as effort says, and
+// of an answer that is short of rows all are measured after all.
+func (x *vqCells) within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (out [][]VectorCandidate, compared int64, complete bool, err error) {
+	set, err := x.a.selected(ctx, where)
+	if err != nil {
+		return nil, 0, false, err
+	}
+	exact := func(asks [][]byte) ([][]VectorCandidate, error) {
+		l, st, err := x.a.t.Nearest(ctx, &VectorSearch{Field: x.a.field.Name, Metric: x.a.metric, Queries: asks, K: k, Only: set})
+		compared += st.Vectors * int64(len(asks))
+		return l, err
+	}
+	if rows := x.r.State().Rows; int64(len(set)) <= max(1024, rows/64) {
+		out, err = exact(asks)
+		return out, compared, true, err
+	}
+	out = make([][]VectorCandidate, len(asks))
+	var n atomic.Int64
+	err = vqEach(len(asks), true, func(i int) error {
+		a, err := x.r.Search(ctx, x.a.t, CellQuery{Value: asks[i], K: k, Cells: effort, Match: func(tuple string) bool { _, ok := slices.BinarySearch(set, tuple); return ok }})
+		if err == nil {
+			n.Add(a.cost())
+			out[i] = a.Hits
+		}
+		return err
+	})
+	compared += n.Load()
+	if err != nil {
+		return nil, 0, false, err
+	}
+	var few []int
+	var again [][]byte
+	for i := range out {
+		if len(out[i]) < min(k, len(set)) {
+			few, again = append(few, i), append(again, asks[i])
+		}
+	}
+	if len(few) > 0 {
+		l, err := exact(again)
+		if err != nil {
+			return nil, 0, false, err
+		}
+		for j, i := range few {
+			out[i] = l[j]
+		}
+	}
+	return out, compared, len(few) == len(asks), nil
 }
 
 // ---- checking ----------------------------------------------------------------------------
