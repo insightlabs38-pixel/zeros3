@@ -137,7 +137,7 @@
  		}
  		l := &x.lease
 -		if err == nil && (l.Format != viewFormat || l.Version != viewVersion && l.Version != viewSelectVersion || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
-+		if err == nil && (l.Format != viewFormat || l.Version != viewVersion && l.Version != viewSelectVersion && l.Version != viewRecordsVersion || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
++		if err == nil && (l.Format != viewFormat || l.Version != viewVersion && l.Version != viewSelectVersion && l.Version != viewRecordsVersion || l.Version != viewRecordsVersion && slices.ContainsFunc(l.Record.Members, func(m ViewMember) bool { return m.Kind == "records" }) || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
  			err = errors.New("not a view of this build")
  		}
  		if err != nil { // it may be a later build's
@@ -151,7 +151,7 @@
  		x.by[m.Path] = &viewRoot{s: x.s, m: m, at: m.Path}
  	}
  }
-@@ -309215,6 +309233,63 @@
+@@ -309215,6 +309233,69 @@
  
  // ---- native requests ---------------------------------------------------------------------
  
@@ -185,6 +185,9 @@
 +// ViewRecordsScan reads native records of one named member at the cut, using
 +// the ordinary record-scan semantics and borrowed callback values.
 +func (s *Store) ViewRecordsScan(id, name string, o *owner, q RecordsScan, fn func(Record) error) (ViewMember, string, error) {
++	if fn == nil {
++		return ViewMember{}, "", viewErr("records scan needs a callback")
++	}
 +	m, rd, done, err := s.viewRecords(id, name, o)
 +	if err != nil {
 +		return m, "", err
@@ -198,6 +201,9 @@
 +// ViewTypedScan reads typed rows of a named member at precisely the same cut
 +// as the view's other members. The existing scan token binds the generation.
 +func (s *Store) ViewTypedScan(id, name string, o *owner, q TypedScan, fn func(*TypedRow) error) (ViewMember, TypedScanned, error) {
++	if fn == nil {
++		return ViewMember{}, TypedScanned{}, viewErr("typed scan needs a callback")
++	}
 +	m, rd, done, err := s.viewRecords(id, name, o)
 +	if err != nil {
 +		return m, TypedScanned{}, err
@@ -215,7 +221,7 @@
  // ViewRead is a range of a file of a view. Length 0 asks for the file's size and ETag only.
  type ViewRead struct {
  	Path   string `json:"path"`
-@@ -309546,6 +309621,11 @@
+@@ -309546,6 +309627,11 @@
  			return res, fmt.Errorf("view: no member %q", n)
  		}
  	}

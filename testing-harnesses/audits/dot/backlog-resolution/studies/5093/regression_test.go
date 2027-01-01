@@ -197,7 +197,11 @@ func TestRecordsViewCut5093(t *testing.T) {
 	must(e)
 	from, e := s.ViewOpen(ViewRequest{Version: 1, View: newUUIDv7(), TTL: 120, Capture: cap.Series, Generation: cap.Generation}, nil)
 	must(e)
-	if from.Members[0].Generation != tw.Root.Gen || from.Members[1].Generation != newVol.Gen {
+	byName := map[string]uint64{}
+	for _, m := range from.Members {
+		byName[m.Name] = m.Generation
+	}
+	if byName["typed"] != tw.Root.Gen || byName["disk"] != newVol.Gen {
 		t.Fatal("capture cut generations", from)
 	}
 	_, st, e := s.ViewTypedScan(from.View, "typed", nil, TypedScan{Limit: 1}, func(r *TypedRow) error {

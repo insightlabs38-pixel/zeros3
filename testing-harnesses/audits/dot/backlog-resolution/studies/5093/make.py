@@ -24,7 +24,7 @@ sub('x.lease.Version = viewSelectVersion\n\t\tif q.From != "" {','x.lease.Versio
 sub('errors.Is(err, errNoSuchFileTree) {\n\t\t\treturn err\n\t\t} else if err != nil {\n\t\t\treturn fmt.Errorf("%w: %w", errVolumeConflict, err)', 'errors.Is(err, errNoSuchFileTree) || errors.Is(err,errNoSuchRecords) {\n\t\t\treturn err\n\t\t} else if err != nil {\n\t\t\treturn fmt.Errorf("%w: %w", errVolumeConflict, err)')
 sub('if m.Kind == "tree" {\n\t\t\tk = fileTreeKind\n\t\t}\n\t\tr, err := s.typedRoot(k, m.ID, m.Generation)','if m.Kind == "tree" {\n\t\t\tk = fileTreeKind\n\t\t} else if m.Kind == "records" {\n\t\t\tk = recordKind\n\t\t}\n\t\tr, err := s.typedRoot(k, m.ID, m.Generation)')
 sub('m.Generation, m.Commitment = r.gen, hex.EncodeToString(r.commit[:])\n\tif r.tree != nil {','m.Generation, m.Commitment = r.gen, hex.EncodeToString(r.commit[:])\n\tif r.rec != nil {\n\t\tm.Records,m.Rows,m.Bytes = r.rec.Records,r.rec.Rows,r.rec.ValueBytes\n\t} else if r.tree != nil {')
-sub('l.Version != viewVersion && l.Version != viewSelectVersion || l.Record.View','l.Version != viewVersion && l.Version != viewSelectVersion && l.Version != viewRecordsVersion || l.Record.View')
+sub('l.Version != viewVersion && l.Version != viewSelectVersion || l.Record.View','l.Version != viewVersion && l.Version != viewSelectVersion && l.Version != viewRecordsVersion || l.Version != viewRecordsVersion && slices.ContainsFunc(l.Record.Members,func(m ViewMember)bool{return m.Kind=="records"}) || l.Record.View')
 sub('for _, m := range x.lease.Record.Members {\n\t\tx.by[m.Path] = &viewRoot','for _, m := range x.lease.Record.Members {\n\t\tif m.Kind == "records" { continue }\n\t\tx.by[m.Path] = &viewRoot')
 sub('defer keepView(cfg, &rec)()\n\tres.View, res.Cut, res.Out','''for _, m := range rec.Members {
 		if m.Kind=="records" && (len(only)==0 || slices.Contains(only,m.Name)) {
@@ -55,6 +55,7 @@ func (s *Store) viewRecords(id,name string,o *owner) (ViewMember,*RecordsReader,
 // ViewRecordsScan reads native records of one named member at the cut, using
 // the ordinary record-scan semantics and borrowed callback values.
 func (s *Store) ViewRecordsScan(id,name string,o *owner,q RecordsScan,fn func(Record)error) (ViewMember,string,error) {
+	if fn==nil{return ViewMember{},"",viewErr("records scan needs a callback")}
 	m,rd,done,err:=s.viewRecords(id,name,o)
 	if err!=nil{return m,"",err}
 	defer done()
@@ -66,6 +67,7 @@ func (s *Store) ViewRecordsScan(id,name string,o *owner,q RecordsScan,fn func(Re
 // ViewTypedScan reads typed rows of a named member at precisely the same cut
 // as the view's other members. The existing scan token binds the generation.
 func (s *Store) ViewTypedScan(id,name string,o *owner,q TypedScan,fn func(*TypedRow)error) (ViewMember,TypedScanned,error) {
+	if fn==nil{return ViewMember{},TypedScanned{},viewErr("typed scan needs a callback")}
 	m,rd,done,err:=s.viewRecords(id,name,o)
 	if err!=nil{return m,TypedScanned{},err}
 	defer done()
