@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b82a6c3f41bcba52cf18149c16e7ad8f05607b39d6033d4a644121bb41c97895"
++const rgProducerSource = "b336deb984befedbc38515e7ca159299da437159d4dd5759c82fb2fa500ca3c2"
+ 
+ // END rgProducerSource
+ 
+@@ -365523,8 +365523,15 @@
+ 	}
+ 	c.h ^= h
+ }
+-func rskH64(k []byte, tag string, x rskTuple, seq *uint64) uint64 {
+-	h := hmac.New(sha256.New, k)
++
++// rskKey is scoped to one synchronous encoding/reconciliation. HMAC state
++// is never shared between independent calls or stored globally.
++type rskKey struct{ h hash.Hash }
++
++func newRskKey(k []byte) *rskKey { return &rskKey{hmac.New(sha256.New, k)} }
++func rskH64(k *rskKey, tag string, x rskTuple, seq *uint64) uint64 {
++	h := k.h
++	h.Reset()
+ 	h.Write([]byte(tag))
+ 	h.Write(x[:])
+ 	if seq != nil {
+@@ -365532,9 +365539,10 @@
+ 		binary.BigEndian.PutUint64(b[:], *seq)
+ 		h.Write(b[:])
+ 	}
+-	return binary.BigEndian.Uint64(h.Sum(nil)[:8])
++	var dst [32]byte
++	return binary.BigEndian.Uint64(h.Sum(dst[:0])[:8])
+ }
+-func rskCheck(k []byte, x rskTuple) uint64 { return rskH64(k, "check\x00", x, nil) }
++func rskCheck(k *rskKey, x rskTuple) uint64 { return rskH64(k, "check\x00", x, nil) }
+ func rskISqrt(n uint64) uint64 {
+ 	if n == 0 {
+ 		return 0
+@@ -365548,7 +365556,7 @@
+ 		x = y
+ 	}
+ }
+-func rskJump(k []byte, x rskTuple, i, seq, cap uint64) uint64 {
++func rskJump(k *rskKey, x rskTuple, i, seq, cap uint64) uint64 {
+ 	if cap <= i+1 {
+ 		return cap
+ 	}
+@@ -365580,7 +365588,7 @@
+ 	}
+ 	return min(z-1, cap)
+ }
+-func rskMappings(k []byte, x rskTuple, cap uint64, fn func(int)) {
++func rskMappings(k *rskKey, x rskTuple, cap uint64, fn func(int)) {
+ 	for i, c := uint64(0), uint64(0); i < cap; c++ {
+ 		fn(int(i))
+ 		i = rskJump(k, x, i, c, cap)
+@@ -365601,12 +365609,12 @@
+ func (h *rskItems) Pop() any          { x := (*h)[len(*h)-1]; *h = (*h)[:len(*h)-1]; return x }
+ 
+ type rskEncoder struct {
+-	k      []byte
++	k      *rskKey
+ 	h      rskItems
+ 	i, cap uint64
+ }
+ 
+-func rskNewEncoder(k []byte, a map[rskTuple]bool, cap uint64) *rskEncoder {
++func rskNewEncoder(k *rskKey, a map[rskTuple]bool, cap uint64) *rskEncoder {
+ 	e := &rskEncoder{k: k, cap: cap}
+ 	for x := range a {
+ 		e.h = append(e.h, rskItem{x: x, h: rskCheck(k, x)})
+@@ -365761,7 +365769,7 @@
+ 	if e = put(append(head, '\n')); e != nil {
+ 		return e
+ 	}
+-	enc := rskNewEncoder(seed[:], a, uint64(cells))
++	enc := rskNewEncoder(newRskKey(seed[:]), a, uint64(cells))
+ 	for i := 0; i < cells; i++ {
+ 		if e = put(rskWire(enc.next(), uint64(len(a)), uint64(i))); e != nil {
+ 			return e
+@@ -365819,8 +365827,9 @@
+ 		}
+ 	}
+ 	key, _ := decodeHexSHA256(h.Seed)
++	kh := newRskKey(key[:])
+ 	cap := uint64(h.Cells)
+-	A := rskNewEncoder(key[:], a, cap)
++	A := rskNewEncoder(kh, a, cap)
+ 	cells := make([]rskCell, 0, min(h.Cells, 4096))
+ 	future := map[int]rskCell{}
+ 	plus, minus := map[rskTuple]bool{}, map[rskTuple]bool{}
+@@ -365843,10 +365852,10 @@
+ 	}
+ 	pure := func(i int) (c rskCell, ok bool) {
+ 		c = cells[i]
+-		if c.n != 1 && c.n != -1 || rskCheck(key[:], c.x) != c.h {
++		if c.n != 1 && c.n != -1 || rskCheck(kh, c.x) != c.h {
+ 			return c, false
+ 		}
+-		rskMappings(key[:], c.x, uint64(i)+1, func(j int) {
++		rskMappings(kh, c.x, uint64(i)+1, func(j int) {
+ 			if j == i {
+ 				ok = true
+ 			}
+@@ -365909,7 +365918,7 @@
+ 			} else {
+ 				minus[x] = true
+ 			}
+-			rskMappings(key[:], x, cap, func(j int) {
++			rskMappings(kh, x, cap, func(j int) {
+ 				if j <= i {
+ 					update(j, -p.n, x, p.h)
+ 					todo = append(todo, j)
