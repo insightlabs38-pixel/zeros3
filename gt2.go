@@ -615,7 +615,7 @@ type gtGive struct {
 	st    *BagStats
 }
 
-var errGraphStop = fmt.Errorf("") // nobody wants more rows
+var errGiveEnd = fmt.Errorf("") // nobody wants more rows
 
 func (g *gtGive) row(r int32) (int, error) {
 	if len(g.from) == g.out.size || len(g.paths) > 1<<20 {
@@ -661,7 +661,7 @@ func (g *gtGive) flush() error {
 	g.out.batch.n, g.out.batch.sel = n, nil
 	g.st.Rows, g.st.Batches = g.st.Rows+int64(n), g.st.Batches+1
 	if !g.yield(&g.out.batch) {
-		return errGraphStop
+		return errGiveEnd
 	}
 	g.from, g.paths, g.ends = g.from[:0], g.paths[:0], g.ends[:0]
 	return nil
@@ -689,7 +689,7 @@ func (x *gtPull) next() (*bagBatch, error) {
 	}
 	if x.pull == nil {
 		x.pull, x.stop = iter.Pull(func(yield func(*bagBatch) bool) {
-			if err := x.run(yield); err != errGraphStop {
+			if err := x.run(yield); err != errGiveEnd {
 				x.err = err
 			}
 		})
