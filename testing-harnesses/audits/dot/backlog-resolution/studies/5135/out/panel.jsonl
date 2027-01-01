@@ -1,0 +1,8 @@
+{"duckdb": "2.0.1", "real_rows": 3531, "real_children": 21559, "synthetic_controls": 4, "threshold": 10664333}
+{"case": "same_element_exists", "results": 1256, "sha256": "ca626c5ac843f0d2a11f9ca8fb6e52eaef50d4abf47c6117b65bdfa42bf04709", "wall_s": 0.08735977099422598, "preview": [[1604], [1605], [1606]]}
+{"case": "independent_parent_exists", "results": 1402, "sha256": "90649e597764174c8c27fed2743b8d1111a461ea7e617b848ea487d56b876516", "wall_s": 0.08937216300546424, "preview": [[1506], [1507], [1508]]}
+{"case": "sum_event_context", "results": 3532, "sha256": "100c4cb9835751ada9da4c1caf25be11829b39cd03e394c86704997ed04938b1", "wall_s": 0.027047311996284407, "preview": [[0, 290635, 1], [1, 293044, 1], [2, 894155, 3]]}
+{"case": "explicit_cartesian_aggregate", "results": 3532, "sha256": "23072824c71bb2c7cf60bd757ca30ff0b94605cb8acc1a5c84a068a486c376a6", "wall_s": 0.017521665002277587, "preview": [[0, 290635, 1], [1, 293044, 1], [2, 894155, 3]]}
+{"case": "explicit_cross_context_pair_filter", "results": 850, "sha256": "b880bf141c7143712dfe2a42fb84691e7d8f494d71b13a467e48d5336f76cbb4", "wall_s": 1.3042643010048778, "preview": [[118, 1], [119, 1], [120, 1]]}
+{"case": "shape_states", "results": 4, "sha256": "130e4c8b688341f7405c1515cbcd24a7dc6230f5c07c3f4f7a3cdf84303c8492", "wall_s": 0.004227696997986641, "preview": [[3531, 0, 0], [3532, 1, 0], [3533, 2, 0]]}
+{"same_element_parents": 1256, "independent_exists_parents": 1402, "different_parents": 146, "actual_leaf_occurrences": 21562, "explicit_cartesian_rows": 42532, "leaf_size_sum": 290181711103, "cartesian_size_sum": 570512319267, "cross_context_pairs": 267037, "incorrect_zip_pairs": 7174}

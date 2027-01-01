@@ -1,0 +1,265 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "493bcc43e2e315cd1a742771a4a26bc9e65aa0d6d10eedd6561816686866360e"
+ 
+ // END rgProducerSource
+ 
+@@ -286493,7 +286493,7 @@
+ 
+ const (
+ 	zeros3TransactionPath = "/_zeros3/v1/transaction"
+-	transactionVersionAPI = 3 // 1: objects only (DF188); 2: file trees and volumes (DF204); 3: record collections (DF246)
++	transactionVersionAPI = 4 // 4: immutable subtree predicates; earlier request versions unchanged
+ 	transactionFeature    = "objecttxn"
+ 	transactionMagic      = "ZJT1"
+ 
+@@ -287019,6 +287019,8 @@
+ 	Check  []RecordOp     `json:"check,omitempty"`
+ 	Since  uint64         `json:"since,omitempty"`
+ 	Ranges []RecordsRange `json:"ranges,omitempty"`
++	// Version 4: selected file-tree subtrees, including inode/link metadata, must equal Since.
++	TreePaths []string `json:"tree_paths,omitempty"`
+ }
+ 
+ // TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
+@@ -287969,7 +287971,7 @@
+ 	var req TransactionRequest
+ 	err := volJSON(body, &req) // an unknown field could be a condition
+ 	if err == nil && (req.Version < 1 || req.Version > transactionVersionAPI || req.Version < req.needs()) {
+-		err = txnErr("transaction_version must be 1, with trees and volumes at least 2, with record collections 3")
++		err = txnErr("transaction_version must be 1, with trees and volumes at least 2, with record collections 3, with tree_paths 4")
+ 	}
+ 	if err == nil {
+ 		if o := ownScope(r); o != nil {
+@@ -288076,6 +288078,8 @@
+ 		return res, errors.New("the server does not change several objects in one transaction")
+ 	} else if d.Transaction == 2 && req.Version == 3 {
+ 		return res, errors.New("the server publishes no generations of record collections in transactions")
++	} else if req.Version == 4 && d.Transaction < 4 {
++		return res, errors.New("the server does not check file-tree subtree conditions")
+ 	} else if d.Transaction < req.Version {
+ 		return res, errors.New("the server publishes no generations of trees and volumes in transactions")
+ 	}
+@@ -306175,7 +306179,7 @@
+ 
+ // keyed reports whether the condition is about some records of a collection, and not about its head.
+ func (c *TransactionCondition) keyed() bool {
+-	return len(c.Check) > 0 || len(c.Ranges) > 0 || c.Since != 0
++	return len(c.Check) > 0 || len(c.Ranges) > 0 || len(c.TreePaths) > 0 || c.Since != 0
+ }
+ 
+ // typed reports whether the request concerns trees, volumes or record collections.
+@@ -306183,6 +306187,9 @@
+ 
+ // needs is the least version that has what the request says.
+ func (q *TransactionRequest) needs() int {
++	if slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return len(c.TreePaths) > 0 }) {
++		return 4
++	}
+ 	if slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.Records != "" || c.keyed() }) ||
+ 		slices.ContainsFunc(q.Roots, func(r TransactionRoot) bool { return r.Records != "" || r.Batch != nil }) {
+ 		return 3
+@@ -306209,8 +306216,20 @@
+ 			continue
+ 		}
+ 		_, id := c.root()
++		if c.Tree != "" && len(c.TreePaths) > 0 {
++			if q.Version < 4 || c.Volume+c.Records+c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || c.Generation != 0 || !validSnapshotUUID(id) || c.Since == 0 || !rootCommitment(c.Commitment) || len(c.Check) != 0 || len(c.Ranges) != 0 {
++				return txnErr("condition %d: tree_paths requires version 4, a tree and since, with optional commitment", i)
++			}
++			for _, path := range c.TreePaths {
++				if _, err := ftSplit("tree condition", path); err != nil {
++					return err
++				}
++			}
++			facts, ranges = facts+1, ranges+len(c.TreePaths)
++			continue
++		}
+ 		if c.Records != "" && c.keyed() {
+-			if c.Tree+c.Volume+c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || c.Generation != 0 || !validSnapshotUUID(id) ||
++			if len(c.TreePaths) != 0 || c.Tree+c.Volume+c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || c.Generation != 0 || !validSnapshotUUID(id) ||
+ 				(c.Since != 0) != (len(c.Ranges) > 0) || c.Since == 0 && c.Commitment != "" || !rootCommitment(c.Commitment) {
+ 				return txnErr("condition %d on records has checks, or ranges with the generation (since) after which nothing changed in them", i)
+ 			}
+@@ -306230,7 +306249,7 @@
+ 		return txnErr("more than %d trees and volumes, or %d conditions on some", rootTxnMax, rootTxnFacts)
+ 	}
+ 	if checks > rootTxnChecks || ranges > rootTxnRanges {
+-		return txnErr("conditions on more than %d keys or %d key ranges", rootTxnChecks, rootTxnRanges)
++		return txnErr("conditions on more than %d keys or %d key ranges/tree paths", rootTxnChecks, rootTxnRanges)
+ 	}
+ 	seen := map[string]bool{}
+ 	for i := range q.Roots {
+@@ -307018,8 +307037,9 @@
+ // rootCond is a condition on a root; one on some records of a collection was found to hold at the head with commitment seen.
+ type rootCond struct {
+ 	*TransactionCondition
+-	seen  [32]byte
+-	since *RecordsReader
++	seen      [32]byte
++	since     *RecordsReader
++	treeSince *FileTreeReader
+ }
+ 
+ // holds looks at a condition on some records of a collection whose head is r. The caller sees to it that r stays readable.
+@@ -307047,8 +307067,111 @@
+ 	return nil
+ }
+ 
+-// look is the first look at a condition on records.
++// look is the first look at a selected-root condition.
++// ftChangedSubtrees checks immutable tree subtrees by the exact inode rows
++// that differ; both namespace cuts are needed for removed and renamed links.
++func (s *Store) ftChangedSubtrees(a, b *FileTreeReader, paths []string) (string, bool, error) {
++	defer s.beginRead()()
++	keys, err := s.ftDiffKeys(a.root, b.root)
++	if err != nil {
++		return "", false, err
++	}
++	aa, bb := ftNear{v: &a.st.view}, ftNear{v: &b.st.view}
++	changed := map[uint64]bool{}
++	for _, k := range keys {
++		x, xok, e := aa.get(k)
++		if e != nil {
++			return "", false, e
++		}
++		y, yok, e := bb.get(k)
++		if e != nil {
++			return "", false, e
++		}
++		if xok != yok || !bytes.Equal(x, y) {
++			changed[ftKeyIno(k)] = true
++		}
++	}
++	found := errors.New("changed subtree inode")
++	for _, path := range paths {
++		x, e := a.st.stat(path)
++		xok := e == nil
++		if e != nil && !errors.Is(e, fs.ErrNotExist) && !errors.Is(e, syscall.ENOTDIR) {
++			return "", false, e
++		}
++		y, e := b.st.stat(path)
++		yok := e == nil
++		if e != nil && !errors.Is(e, fs.ErrNotExist) && !errors.Is(e, syscall.ENOTDIR) {
++			return "", false, e
++		}
++		if xok != yok || xok && x.Ino != y.Ino {
++			return path, true, nil
++		}
++		if !xok || len(changed) == 0 {
++			continue
++		}
++		for _, rd := range []*FileTreeReader{a, b} {
++			e = rd.st.walk(path, func(i FileTreeInfo) error {
++				if changed[i.Ino] {
++					return found
++				}
++				return nil
++			})
++			if errors.Is(e, found) {
++				return path, true, nil
++			}
++			if e != nil {
++				return "", false, e
++			}
++		}
++	}
++	return "", false, nil
++}
++
++func (c *rootCond) holdsTree(s *Store, r *FileTreeRoot) error {
++	if c.treeSince == nil || r == nil || r.Gen < c.treeSince.root.Gen {
++		return txnErr("tree condition has no retained base before the head")
++	}
++	rd, err := s.FileTreeOpenReader(r.Tree, r.Gen)
++	if err != nil {
++		return err
++	}
++	defer rd.Close()
++	if rd.root.commit != r.commit {
++		return fmt.Errorf("%w: tree generation changed while checking", errTransactionCond)
++	}
++	path, changed, err := s.ftChangedSubtrees(c.treeSince, rd, c.TreePaths)
++	if err != nil {
++		return err
++	}
++	if changed {
++		return fmt.Errorf("%w on tree %s@%d: subtree %q differs from generation %d", errTransactionCond, r.Tree, r.Gen, path, c.Since)
++	}
++	c.seen = r.commit
++	return nil
++}
++
++func (c *rootCond) lookTree(s *Store) error {
++	head, err := s.FileTreeOpenReader(c.Tree, 0)
++	if err != nil {
++		return err
++	}
++	defer head.Close()
++	if c.Since > head.root.Gen {
++		return txnErr("tree condition since is after head")
++	}
++	if c.treeSince, err = s.FileTreeOpenReader(c.Tree, c.Since); err != nil {
++		return err
++	}
++	if err := composeCommitment(c.Commitment, c.treeSince.root.commit); err != nil {
++		return fmt.Errorf("%w: tree base %d: %v", errTransactionCond, c.Since, err)
++	}
++	return c.holdsTree(s, head.root)
++}
++
+ func (c *rootCond) look(s *Store) (err error) {
++	if len(c.TreePaths) > 0 {
++		return c.lookTree(s)
++	}
+ 	rd, err := s.RecordsOpen(c.Records, 0)
+ 	if err != nil {
+ 		return err
+@@ -307245,7 +307368,13 @@
+ 	}
+ 	// The heads stay as they are now, and the nodes below them as long as the transaction runs.
+ 	for _, a := range again {
+-		if err := a.c.holds(x.s, a.r); err != nil {
++		var err error
++		if a.r.tree != nil {
++			err = a.c.holdsTree(x.s, a.r.tree)
++		} else {
++			err = a.c.holds(x.s, a.r.rec)
++		}
++		if err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -307254,7 +307383,7 @@
+ 
+ type rootCondAt struct {
+ 	c *rootCond
+-	r *RecordsRoot
++	r *bundleRoot
+ }
+ 
+ // reserveHeads is reserve but for the conditions on records of collections that have another head than when they were looked at.
+@@ -307290,7 +307419,7 @@
+ 		}
+ 		if c.keyed() {
+ 			if r.commit != c.seen {
+-				again = append(again, rootCondAt{c, r.rec})
++				again = append(again, rootCondAt{c, r})
+ 			}
+ 			continue
+ 		}
+@@ -307433,6 +307562,9 @@
+ 		if c.since != nil {
+ 			c.since.Close()
+ 		}
++		if c.treeSince != nil {
++			c.treeSince.Close()
++		}
+ 	}
+ }
+ 
