@@ -1,0 +1,13 @@
+=== RUN   TestNativeIcebergV3FilePlan5194
+=== RUN   TestNativeIcebergV3FilePlan5194/public-fixtures
+    reference_test.go:347: actual native plans=17 manifests=35 live_data=35 live_dv=2 statuses=[0 37 6] exact=true
+=== RUN   TestNativeIcebergV3FilePlan5194/java-rewrites
+    reference_test.go:347: actual native plans=12 manifests=18 live_data=26 live_dv=0 statuses=[14 12 2] exact=true
+=== RUN   TestNativeIcebergV3FilePlan5194/java-branches
+    reference_test.go:347: actual native plans=4 manifests=9 live_data=9 live_dv=0 statuses=[0 9 0] exact=true
+--- PASS: TestNativeIcebergV3FilePlan5194 (0.05s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/public-fixtures (0.03s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/java-rewrites (0.01s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/java-branches (0.01s)
+PASS
+ok  	command-line-arguments	0.066s

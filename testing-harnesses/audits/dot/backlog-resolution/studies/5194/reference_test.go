@@ -164,8 +164,13 @@ func checkFilePlans5194(t *testing.T, fixture, oracle string, wantCount, wantMan
 			}
 			p := strings.TrimPrefix(u.Path, prefix)
 			parts := strings.Split(p, "/")
-			if len(parts) != 2 || parts[0] != "metadata" && parts[0] != "data" || parts[1] == "" || parts[1] == "." || parts[1] == ".." || strings.Contains(p, "\\") {
+			if len(parts) < 2 || parts[0] != "metadata" && parts[0] != "data" || strings.Contains(p, "\\") {
 				return "", fmt.Errorf("bad fixture path")
+			}
+			for _, component := range parts {
+				if component == "" || component == "." || component == ".." {
+					return "", fmt.Errorf("bad fixture component")
+				}
 			}
 			return filepath.Join(caseRoot, filepath.FromSlash(p)), nil
 		}

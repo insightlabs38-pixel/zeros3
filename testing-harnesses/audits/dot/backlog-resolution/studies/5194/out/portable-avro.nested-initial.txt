@@ -1,0 +1,14 @@
+=== RUN   TestNativeIcebergV3FilePlan5194
+=== RUN   TestNativeIcebergV3FilePlan5194/public-fixtures
+    reference_test.go:320: iceberg_v3_dv_multi_partition 7233793601330885689 bad fixture path
+=== RUN   TestNativeIcebergV3FilePlan5194/java-rewrites
+    reference_test.go:342: actual native plans=12 manifests=18 live_data=26 live_dv=0 statuses=[14 12 2] exact=true
+=== RUN   TestNativeIcebergV3FilePlan5194/java-branches
+    reference_test.go:342: actual native plans=4 manifests=9 live_data=9 live_dv=0 statuses=[0 9 0] exact=true
+--- FAIL: TestNativeIcebergV3FilePlan5194 (0.06s)
+    --- FAIL: TestNativeIcebergV3FilePlan5194/public-fixtures (0.02s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/java-rewrites (0.03s)
+    --- PASS: TestNativeIcebergV3FilePlan5194/java-branches (0.01s)
+FAIL
+FAIL	command-line-arguments	0.074s
+FAIL
