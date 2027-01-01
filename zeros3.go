@@ -282921,7 +282921,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
 	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
-	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "GET " + zeros3RecordsPrefix + "vectors/export": true,
+	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true, "GET " + zeros3RecordsPrefix + "vectors/export": true,
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
 
@@ -283007,7 +283007,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST query", "POST vectors/query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)

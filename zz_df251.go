@@ -746,6 +746,20 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 		return s.VectorLoadCommit(ctx, id, rows, q.q.Get("note"), indexes)
 	case "POST vectors/drop":
 		return map[string]string{"dropped": id}, s.VectorLoadDrop(id)
+	case "POST vectors/query":
+		var x VectorQuery
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		for _, id := range []string{x.From.ID, x.Index} { // all it names is in the body
+			if id == "" {
+				continue
+			}
+			if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+		return s.VectorsQuery(ctx, &x)
 	case "GET vectors/export":
 		var x vectorExportQuery
 		if err := exactJSON([]byte(q.q.Get("q")), &x); err != nil {
@@ -768,6 +782,11 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
                                     goes on when the same command is given again
   loads [ID]                        loads that did not end
   drop STAGE                        give one up
+  query ID -field NAME (-vector V | -vectors FILE.npy | -like KEY) [-k N] [-metric l2|cosine|ip] [-where EXPR] [-select A,B] [-gen N]
+        [-mode auto|exact|approx] [-recall R | -effort N] [-index ID] [-against N] [-explain]
+                                    the nearest rows, as JSON lines {"query","key","distance","row"}; how they were found is the last line of
+                                    standard error. V is a JSON array, KEY one of a row's key values whose vector is the question, EXPR as
+                                    in records query. -against: then what generation N answers otherwise, {"query","came"|"went"|"moved":...}
   export ID ROWS FILE.npy -field NAME [-gen N]   a generation as rows (JSON lines) and a matrix, which load reads`
 
 // vectorClient sends operations on vectors to a store or a server.
@@ -951,6 +970,55 @@ func (c *vectorClient) export(id string, gen uint64, field string, dim int, rows
 	return shown, errors.Join(r.Flush(), m.Flush(), files[0].Sync(), files[1].Sync())
 }
 
+// query prints an answer: hits, then what another generation says, and on standard error how it was found.
+func (c *vectorClient) query(q *VectorQuery, w io.Writer) error {
+	body, err := json.Marshal(q)
+	if err != nil {
+		return vlErr("%v", err)
+	}
+	var a VectorAnswers
+	if err := c.ask("POST vectors/query", nil, body, &a); err != nil {
+		return err
+	}
+	out := bufio.NewWriter(w)
+	line := func(v any) error {
+		b, err := json.Marshal(v)
+		out.Write(append(b, '\n'))
+		return err
+	}
+	type hit struct {
+		Query int `json:"query"`
+		VectorHit
+	}
+	for i, l := range a.Hits {
+		for _, h := range l {
+			err = errors.Join(err, line(hit{i, h}))
+		}
+	}
+	for i := range a.Moved {
+		err = errors.Join(err, line(struct {
+			Query int `json:"query"`
+			*VectorMoved
+		}{i, &a.Moved[i]}))
+	}
+	if err = errors.Join(err, out.Flush()); err != nil {
+		return err
+	}
+	a.Hits, a.Moved = nil, nil
+	b, err := json.Marshal(&a)
+	fmt.Fprintln(os.Stderr, string(b))
+	return err
+}
+
+// vqLittle reads little-endian float32.
+func vqLittle(b []byte) []float32 {
+	out := make([]float32, len(b)/4)
+	for i := range out {
+		out[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[4*i:]))
+	}
+	return out
+}
+
 func runVectors(args []string) {
 	fail := func(err error) {
 		if err != nil {
@@ -966,7 +1034,7 @@ func runVectors(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	n, known := map[string]int{"load": 2, "loads": 0, "drop": 1, "export": 3}[cmd]
+	n, known := map[string]int{"load": 2, "loads": 0, "drop": 1, "export": 3, "query": 1}[cmd]
 	if !known {
 		usage()
 	}
@@ -980,11 +1048,15 @@ func runVectors(args []string) {
 	op, replace := f.String("op", "put", "load: put, insert or update"), f.Bool("replace", false, "load: these rows are all there will be")
 	note := f.String("note", "", "load: a note kept with the generation")
 	null, utc := f.String("null", "", "load, CSV: a cell of this text outside quotes is null"), f.Bool("utc", false, "load, CSV: timestamps without a zone are UTC")
+	vector, like, k := f.String("vector", "", "query: a question, a JSON array"), f.String("like", "", "query: the vector of the row with this key is the question"), f.Int("k", 10, "query: rows of an answer")
+	metric, mode, recall, effort := f.String("metric", "", "query: l2, cosine or ip"), f.String("mode", "", "query: auto, exact or approx"), f.Float64("recall", 0, "query: the share of the true nearest rows wanted of an index"), f.Int("effort", 0, "query: how wide an index is searched")
+	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
+	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
 	part := f.Int("part", 32, "MiB sent at once, about")
 	var indexes idxList
 	f.Var(&indexes, "index", "load: an index that goes on with the collection in the same decision")
 	arg := recordsArgs(f, args[1:])
-	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || *part < 1 || *part > 128 || cmd == "export" && (*field == "" || *dim < 1) {
+	if len(arg) != n && !(cmd == "loads" && len(arg) == 1) || cmd == "query" && (*field == "" || b2i(*vector != "")+b2i(*vectors != "")+b2i(*like != "") != 1) || *part < 1 || *part > 128 || cmd == "export" && (*field == "" || *dim < 1) {
 		usage()
 	}
 	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "load" || cmd == "drop", false, fail)
@@ -1002,6 +1074,37 @@ func runVectors(args []string) {
 		err = c.ask("GET vectors/loads", q, nil, &out)
 	case "drop":
 		err = c.ask("POST vectors/drop", url.Values{"id": {arg[0]}}, nil, &out)
+	case "query":
+		x := VectorQuery{Version: vqVersion, From: RecordsAt{ID: arg[0], Generation: *gen}, Field: *field, Metric: *metric, K: *k, Mode: *mode, Recall: *recall,
+			Effort: *effort, Index: *index, Against: *against, Explain: *explain}
+		if *sel != "" {
+			x.Select = strings.Split(*sel, ",")
+		}
+		if *where != "" {
+			fail(exactJSON([]byte(*where), &x.Where))
+		}
+		if *like != "" {
+			x.Like = []json.RawMessage{json.RawMessage(*like)}
+		}
+		if *vector != "" {
+			x.Vectors = make([][]float32, 1)
+			fail(exactJSON([]byte(*vector), &x.Vectors[0]))
+		}
+		if *vectors != "" {
+			m, err := openNpyVectors(*vectors)
+			fail(err)
+			if m.n > vqMaxAsk {
+				fail(vlErr("%s has %d questions, more than %d", *vectors, m.n, vqMaxAsk))
+			}
+			b, err := m.next(int(m.n))
+			fail(errors.Join(err, m.f.Close()))
+			for i := 0; i < len(b); i += 4 * m.dim {
+				x.Vectors = append(x.Vectors, vqLittle(b[i:i+4*m.dim]))
+			}
+		}
+		err = c.query(&x, os.Stdout)
+		fail(errors.Join(err, closeStore()))
+		return
 	case "export":
 		out, err = c.export(arg[0], *gen, *field, *dim, arg[1], arg[2])
 	}

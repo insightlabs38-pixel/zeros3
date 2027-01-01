@@ -24,3 +24,19 @@
 - **Sections** (to keep merges apart): DF248 16zz10, DF249 16zz11, DF250 16zz12, DF251 16zz13 (each after 16zz9, before 17). Commands: DF251 takes
   `zeros3 vectors` (ingest, query, index status/build/rebuild/drop, fixtures); others hang theirs under `typed`/`records` or a name of their own.
 - DF251 works until then on a local adapter: a `binary` field with little-endian float32, exact scan.
+
+## What is here now (active; files zz_df251*.go are folded into zeros3.go as section 16zz13 at the freeze)
+- Bulk load in stages (one generation whatever the size, resumable, merged or refused if the head moved), export as JSON lines and .npy.
+- `VectorsQuery`: exact | approx | auto, questions as vectors or by rows' keys, expression, projection with each row read once, a second generation
+  compared. It sits above the peers: DF248's exact kernel, DF249's index, DF250's route replace the adapters of zz_df251pin.go.
+- Recall contract: `vqMeasure` (true answers against the index at growing efforts) gives a table; a query names a recall, not an effort; without a
+  measurement that reaches it, auto answers exactly and says why.
+
+## What DF251 wants of DF249, if it fits (else DF251 adapts at integration)
+1. create / refresh(steps) / open-for(source root) / list-of(source), by contents as 16zz7, so an index of a load's stage answers for the published generation:
+   `refresh` to a generation of another collection whose map it can diff against (a stage is a fork of the source).
+2. one reserved record in the index's map (say key "\x00r", opaque JSON, at most 64 KiB) for the measured table: set by a batch that leaves binding
+   and content alone, carried over by refreshes. DF251 writes and reads it.
+3. search(query []float32, k, effort, filter) -> tuples with exact or estimated distances (saying which), number compared, complete or not.
+DF250's split is accepted: route and filtered walk are DF250's (`records nearest`); `vectors query` calls that route and adds the recall contract,
+several questions, and comparison of generations.
