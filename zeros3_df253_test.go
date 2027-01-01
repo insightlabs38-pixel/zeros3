@@ -223,9 +223,12 @@ func TestDF253Model(t *testing.T) {
 					}
 				}
 				slices.Sort(del)
-				if step == 9 { // the distribution is another
+				if step == 10 { // the distribution is another
 					for k := range m {
 						some[k] = df253Vec(r, c.typ, 7) // far apart
+						for i := range some[k] {
+							some[k][i] *= 64
+						}
 					}
 					del = nil
 				}
@@ -379,6 +382,64 @@ func TestDF253Bounds(t *testing.T) {
 			}
 		}
 	}
+	// Rows that a code has exactly, where all that is wrong is what rounding took from the question; and questions along the error of all bits.
+	for _, b := range []int{1, 2, 4, 8} {
+		p := must2(CellIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: "vector(float32,128)"}, Bits: b}.plan())
+		for try := range 60 {
+			c, x, q := make([]float32, p.d), make([]float32, p.d), make([]float32, p.d)
+			for i := range x {
+				if x[i] = float32(2*r.IntN(1<<b)+1-1<<b) / float32(int(1)<<b-1); try%2 == 1 {
+					x[i] = float32(r.NormFloat64())
+				}
+				q[i] = float32(r.NormFloat64())
+			}
+			x[0] = float32(max(1, math.Abs(float64(x[0])))) // the greatest level is there
+			size := func(v []float32) float64 { return math.Sqrt(cellSquare(v, c)) }
+			row := cellRow{tuple: "x"}
+			p.code(&row, x, c, size(x))
+			if try%2 == 1 {
+				if b == 1 {
+					continue
+				}
+				for i := range q {
+					v := 0
+					for j := range b {
+						v = 2*v + int(row.planes[j*p.w+i>>6]>>(i&63)&1)
+					}
+					q[i] = x[i] - row.fine*float32(2*v+1-1<<b)
+				}
+			} else if b > 1 && float64(row.e) > 1e-3*size(x) {
+				t.Fatalf("%d bits: a row that is a code is %v off it", b, row.e)
+			}
+			route, fine := p.encode([8]byte{}, 0, []cellRow{row})
+			page := must2(p.decode(route, [8]byte{}, 0, 1))
+			a := p.ask(q, size(q))
+			a.at(c, 0)
+			a.scan(page, true)
+			d, by := a.d[0], a.by[0]
+			if b > 1 {
+				d, by = a.refine(page, must2(p.decodeFine(fine, page, 0)), 0, true)
+			}
+			if want := cellSquare(x, q); math.Abs(want-d) > by || try%2 == 0 && by > .4*want {
+				t.Fatalf("%d bits, try %d: %v is not %v +- %v", b, try, want, d, by)
+			}
+		}
+	}
+	// No direction of the field is one of the codes' space: one element, or all alike, become many.
+	p := must2(CellIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: "vector(float32,256)"}}.plan())
+	for _, all := range []bool{true, false} {
+		v := make([]float64, 256)
+		for i := range v {
+			v[i] = float64(b2i(all || i == 77))
+		}
+		x, size, _, err := p.turn(v, "")
+		mustOK(t, err)
+		for _, e := range x {
+			if math.Abs(float64(e)) > size/2 {
+				t.Fatalf("all alike %v: one element has %v of %v", all, e, size)
+			}
+		}
+	}
 	if broken == 0 || broken > rows/5 {
 		t.Fatalf("%d of %d likely bounds are broken", broken, rows)
 	}
@@ -511,7 +572,33 @@ func TestDF253Refusals(t *testing.T) {
 	route, fine, book, dir := cellKey(cellRouteKey, 3, 0), cellKey(cellFineKey, 3, 0), annPageKey(cellBookKey, 0), annPageKey(cellDirKey, 0)
 	rows := int(binary.LittleEndian.Uint32(get(x.ID, route)[16:]))
 	with := func(k string, fn func(b []byte) []byte) []RecordOp {
-		return []RecordOp{{Op: "put", Key: k, Value: fn(get(x.ID, k))}}
+		ops := []RecordOp{{Op: "put", Key: k, Value: fn(get(x.ID, k))}}
+		if k == route { // so that its codes still are its codes, and it is for itself to refuse
+			b := get(x.ID, fine)
+			sum := cellSum(ops[0].Value)
+			copy(b[4:], sum[:])
+			ops = append(ops, RecordOp{Op: "put", Key: fine, Value: b})
+		}
+		return ops
+	}
+	twice := func() []RecordOp { // cell 4 in the place of cell 3 too, and everything else says so
+		rd := must2(s.CellOpen(x.ID, 0))
+		defer rd.Close()
+		w := &cellWriter{s: s, p: rd.g.p, st: rd.g.st, at: 1, res: &CellResult{}}
+		l := slices.Clone(rd.g.dir)
+		l[3] = l[4]
+		mustOK(t, w.directory(rd.g.dir, l))
+		for part := range rd.g.parts(3) {
+			if part >= annPages(l[3].rows, rd.g.p.part()) {
+				w.ops = append(w.ops, RecordOp{Op: "delete", Key: cellKey(cellRouteKey, 3, part)}, RecordOp{Op: "delete", Key: cellKey(cellFineKey, 3, part)})
+			}
+		}
+		for part := range rd.g.parts(4) {
+			w.ops = append(w.ops, RecordOp{Op: "put", Key: cellKey(cellRouteKey, 3, part), Value: get(x.ID, cellKey(cellRouteKey, 4, part))},
+				RecordOp{Op: "put", Key: cellKey(cellFineKey, 3, part), Value: get(x.ID, cellKey(cellFineKey, 4, part))})
+		}
+		w.st.Complete = true
+		return append(w.ops, RecordOp{Op: "put", Key: annKeyState, Value: must2(json.Marshal(&w.st))})
 	}
 	floats := len(get(x.ID, route)) - rows*(8+8) // where |r| begins: one word of signs, two factors
 	set := func(at int, f float32) func([]byte) []byte {
@@ -529,6 +616,10 @@ func TestDF253Refusals(t *testing.T) {
 	more := func(b []byte) []byte { return append(b, 0) }
 	nan := float32(math.NaN())
 	for name, ops := range map[string][]RecordOp{
+		"a cell twice":                  twice(),
+		"routes that name a codebook":   with(route, func(b []byte) []byte { b[5] ^= 1; return b }),
+		"routes that name a cell":       with(route, func(b []byte) []byte { b[12] ^= 1; return b }),
+		"codes that name routes":        with(fine, func(b []byte) []byte { b[5] ^= 1; return b }),
 		"routes cut":                    with(route, cut(1)),
 		"routes and more":               with(route, more),
 		"routes of nothing":             with(route, func([]byte) []byte { return nil }),
@@ -567,6 +658,9 @@ func TestDF253Refusals(t *testing.T) {
 		"definition of 9 bits":          with(annKeyDef, func(b []byte) []byte { return bytes.Replace(b, []byte(`"bits":4`), []byte(`"bits":9`), 1) }),
 		"definition of 3 bits":          with(annKeyDef, func(b []byte) []byte { return bytes.Replace(b, []byte(`"bits":4`), []byte(`"bits":3`), 1) }),
 	} {
+		whole := must2(s.CellOpen(x.ID, 0)) // what is good is in memory
+		must2(whole.Search(t.Context(), src, CellQuery{Value: df253Bytes(typ, m[0]), K: 300, Complete: true}))
+		whole.Close()
 		f := must2(s.RecordsFork(x.ID, 0, ""))
 		must2(s.RecordsCommit(f.ID, &RecordBatch{Ops: ops, Note: f.Note, index: true}))
 		rd, err := s.CellFor(f.ID, src.rd.root)
@@ -631,8 +725,8 @@ func TestDF253Refusals(t *testing.T) {
 	id2 := df253Create(t, s, wide)
 	df253Put(t, s, id2, wide, "", df253Model{1: {1, 2, 3}, 2: {4, 5, 6}})
 	y := must2(s.CellCreate(t.Context(), CellIndexDef{Source: id2, Field: IndexField{Path: "v"}}, AnnRefreshOptions{}))
-	df253Put(t, s, id2, wide, "", df253Model{3: {1e30, 0, 0}})
-	if _, err := s.CellRefresh(t.Context(), y.ID, AnnRefreshOptions{}); !errors.Is(err, errAnnVector) || !strings.Contains(err.Error(), fmt.Sprintf("%x", df249Key(3))) {
+	df253Put(t, s, id2, wide, "", df253Model{2: {1e30, 0, 0}})
+	if _, err := s.CellRefresh(t.Context(), y.ID, AnnRefreshOptions{}); !errors.Is(err, errAnnVector) || !strings.Contains(err.Error(), fmt.Sprintf("%x", df249Key(2))) {
 		t.Error(err)
 	}
 	late := must2(s.TypedOpen(id2, 0))
@@ -716,6 +810,14 @@ func TestDF253Lifecycle(t *testing.T) {
 		t.Fatalf("%q %v", b, err)
 	}
 	rd.Close()
+	if y := must2(s.CellRefresh(t.Context(), x.ID, AnnRefreshOptions{Rebuild: true})); y.How != "rebuilt" {
+		t.Fatalf("%+v", y)
+	}
+	rd = must2(s.RecordsOpen(x.ID, 0))
+	if b, _, err := rd.Get(annKeyReport); err != nil || string(b) != "measured" {
+		t.Fatalf("made again: %q %v", b, err)
+	}
+	rd.Close()
 	// Questions on old and new generations while others are made.
 	type state struct {
 		src *TypedReader
@@ -770,9 +872,11 @@ func TestDF253Query(t *testing.T) {
 	for range 30 {
 		centers = append(centers, df253Vec(r, typ, 0))
 	}
+	turn := 0 // the centre of row i is i%30
 	vec := func() []float64 {
 		v := df253Vec(r, typ, 0)
-		for i, c := range centers[r.IntN(len(centers))] {
+		turn++
+		for i, c := range centers[(turn-1)%len(centers)] {
 			v[i] = float64(float32(3*c + v[i]))
 		}
 		return v
@@ -836,6 +940,27 @@ func TestDF253Query(t *testing.T) {
 		t.Fatalf("half of the rows: %+v", a.Stats)
 	}
 	check(a, asks, func(k int64) bool { return k >= 3000 }, .93)
+	// Rows that lie elsewhere than the question, few in each cell: cells are looked into until enough have some. And more rows wanted than those cells have.
+	src := must2(s.TypedOpen(id, 0))
+	x := must2(s.CellOpen(ix.ID, 0))
+	for c := range int64(30) {
+		keep := func(k int64) bool { return k%30 == c }
+		in := map[string]bool{}
+		for k := range m {
+			in[df249Key(k)] = keep(k)
+		}
+		a := must2(x.Search(t.Context(), src, CellQuery{Value: df253Bytes(typ, asks[0]), K: 10, Cells: 1, Match: func(k string) bool { return in[k] }}))
+		if len(a.Hits) != 10 || a.Complete {
+			t.Fatalf("rows of group %d: %+v", c, a)
+		}
+	}
+	x.Close()
+	src.Close()
+	q := &VectorQuery{Version: 1, From: RecordsAt{ID: id}, Field: "v", K: 700, Mode: "approx", Effort: 2, Vectors: []json.RawMessage{must2(json.Marshal(asks[0]))}}
+	mustOK(t, json.Unmarshal([]byte(`{"field":"id","op":"ge","value":3000}`), &q.Where))
+	if a := must2(s.VectorsQuery(t.Context(), q)); len(a.Hits[0]) != 700 || !a.Stats.Complete {
+		t.Fatalf("%d rows of 700: %+v", len(a.Hits[0]), a.Stats)
+	}
 	// A load takes the index along.
 	n := df253Model{}
 	for i := range 300 {
