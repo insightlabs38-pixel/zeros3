@@ -20,12 +20,14 @@ func importV3Fixture5208(t *testing.T, s *Store, dir string) (string, *FileTreeR
 	if e != nil {
 		t.Fatal(e)
 	}
-	var files []string
+	var dirs, files []string
 	e = filepath.WalkDir(dir, func(p string, d os.DirEntry, e error) error {
 		if e != nil {
 			return e
 		}
-		if d.Type().IsRegular() {
+		if d.IsDir() && p != dir {
+			dirs = append(dirs, p)
+		} else if d.Type().IsRegular() {
 			files = append(files, p)
 		}
 		return nil
@@ -34,6 +36,15 @@ func importV3Fixture5208(t *testing.T, s *Store, dir string) (string, *FileTreeR
 		t.Fatal(e)
 	}
 	_, e = s.FileTreeApply(r.Tree, FileTreeApplyOptions{}, func(fn func(int, *FileTreeOp) error) error {
+		for i, p := range dirs {
+			rel, e := filepath.Rel(dir, p)
+			if e != nil {
+				return e
+			}
+			if e = fn(i+1, &FileTreeOp{Op: "mkdir", Path: filepath.ToSlash(rel), All: true}); e != nil {
+				return e
+			}
+		}
 		for i, p := range files {
 			rel, e := filepath.Rel(dir, p)
 			if e != nil {
@@ -43,7 +54,7 @@ func importV3Fixture5208(t *testing.T, s *Store, dir string) (string, *FileTreeR
 			if e != nil {
 				return e
 			}
-			if e = fn(i+1, &FileTreeOp{Op: "put", Path: filepath.ToSlash(rel), Data: b}); e != nil {
+			if e = fn(len(dirs)+i+1, &FileTreeOp{Op: "put", Path: filepath.ToSlash(rel), Data: b}); e != nil {
 				return e
 			}
 		}

@@ -1,0 +1,12 @@
+=== RUN   TestTableV3NativePlan5208
+    regression_test.go:68: operation 1: open data/00000-0-4bcf51b3-40de-43df-a74a-3eb29c0a9634-0-00001.parquet: file does not exist
+--- FAIL: TestTableV3NativePlan5208 (0.01s)
+=== RUN   TestTableV3CLIHelper5208
+--- PASS: TestTableV3CLIHelper5208 (0.00s)
+=== RUN   TestTableV3CLI5208
+    regression_test.go:90: operation 1: open data/00000-0-153001a8-dc43-4e8b-ad61-b691a1754e16-0-00001.parquet: file does not exist
+--- FAIL: TestTableV3CLI5208 (0.01s)
+=== RUN   TestTableV3MetadataControls5208
+    regression_test.go:145: operation 1: open data/00000-0-153001a8-dc43-4e8b-ad61-b691a1754e16-0-00001.parquet: file does not exist
+--- FAIL: TestTableV3MetadataControls5208 (0.01s)
+FAIL

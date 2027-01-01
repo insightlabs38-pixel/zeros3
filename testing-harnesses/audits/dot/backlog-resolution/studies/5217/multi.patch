@@ -1,0 +1,123 @@
+--- range5216.go
++++ multi5217.go
+@@ -7,6 +7,7 @@
+ 	"encoding/hex"
+ 	"fmt"
+ 	"slices"
++	"sort"
+ 	"strings"
+ )
+ 
+@@ -45,8 +46,49 @@
+ 	}
+ 	return hex.EncodeToString([]byte(lo)), hex.EncodeToString([]byte(hi)), nil
+ }
+-func rangeBuild5216(s *sidecar, lo, hi string) (rangeProof5216, error) {
+-	l, h, e := rangeBounds5216(lo, hi)
++
++type interval5217 struct{ Lo, Hi string }
++type normalized5217 struct{ raw, hex []interval5217 }
++
++func normalize5217(in []interval5217, maxRanges int) (normalized5217, error) {
++	if maxRanges < 0 || len(in) > maxRanges {
++		return normalized5217{}, fmt.Errorf("range-count budget")
++	}
++	a := slices.Clone(in)
++	for _, q := range a {
++		if _, _, e := rangeBounds5216(q.Lo, q.Hi); e != nil {
++			return normalized5217{}, e
++		}
++	}
++	a = slices.DeleteFunc(a, func(q interval5217) bool { return q.Hi != "" && q.Lo == q.Hi })
++	slices.SortFunc(a, func(x, y interval5217) int { return strings.Compare(x.Lo, y.Lo) })
++	out := normalized5217{}
++	for _, q := range a {
++		k := len(out.raw) - 1
++		if k >= 0 && (out.raw[k].Hi == "" || q.Lo <= out.raw[k].Hi) {
++			if out.raw[k].Hi != "" && (q.Hi == "" || q.Hi > out.raw[k].Hi) {
++				out.raw[k].Hi = q.Hi
++			}
++			continue
++		}
++		out.raw = append(out.raw, q)
++	}
++	for _, q := range out.raw {
++		lo, hi, _ := rangeBounds5216(q.Lo, q.Hi)
++		out.hex = append(out.hex, interval5217{lo, hi})
++	}
++	return out, nil
++}
++func (q normalized5217) contains(k string) bool {
++	i := sort.Search(len(q.raw), func(i int) bool { return q.raw[i].Hi == "" || q.raw[i].Hi > k })
++	return i < len(q.raw) && q.raw[i].Lo <= k
++}
++func (q normalized5217) overlap(prefix string) bool {
++	i := sort.Search(len(q.hex), func(i int) bool { return q.hex[i].Hi == "" || q.hex[i].Hi > prefix })
++	return i < len(q.hex) && rangeOverlap5216(prefix, q.hex[i].Lo, q.hex[i].Hi)
++}
++func multiBuild5217(s *sidecar, ranges []interval5217, maxRanges int) (rangeProof5216, error) {
++	q, e := normalize5217(ranges, maxRanges)
+ 	if e != nil {
+ 		return rangeProof5216{}, e
+ 	}
+@@ -58,11 +100,11 @@
+ 	var walk func(*node)
+ 	walk = func(n *node) {
+ 		p.Nodes = append(p.Nodes, slices.Clone(n.wire))
+-		if n.key != "" || !rangeOverlap5216(n.prefix, l, h) || lo == hi && hi != "" {
++		if n.key != "" || !q.overlap(n.prefix) {
+ 			return
+ 		}
+ 		for _, c := range n.kids {
+-			if rangeOverlap5216(n.prefix+string(rangeHex5216[c.edge]), l, h) {
++			if q.overlap(n.prefix + string(rangeHex5216[c.edge])) {
+ 				walk(c.node)
+ 			}
+ 		}
+@@ -70,6 +112,9 @@
+ 	walk(s.root)
+ 	return p, nil
+ }
++func rangeBuild5216(s *sidecar, lo, hi string) (rangeProof5216, error) {
++	return multiBuild5217(s, []interval5217{{lo, hi}}, 1)
++}
+ func rangeEncode5216(p rangeProof5216) []byte {
+ 	b := append([]byte("ZRP1"), p.Root[:]...)
+ 	b = binary.LittleEndian.AppendUint32(b, uint32(len(p.Nodes)))
+@@ -83,7 +128,10 @@
+ // The externally trusted root and caller range are never read from a claim
+ // inside an untrusted proof. Output is returned only after complete verification.
+ func rangeVerify5216(wire []byte, root digest, lo, hi string, maxBytes, maxNodes int) ([]rangeRow5216, error) {
+-	l, h, e := rangeBounds5216(lo, hi)
++	return multiVerify5217(wire, root, []interval5217{{lo, hi}}, 1, maxBytes, maxNodes)
++}
++func multiVerify5217(wire []byte, root digest, ranges []interval5217, maxRanges, maxBytes, maxNodes int) ([]rangeRow5216, error) {
++	q, e := normalize5217(ranges, maxRanges)
+ 	if e != nil {
+ 		return nil, e
+ 	}
+@@ -134,7 +182,7 @@
+ 				return bad
+ 			}
+ 			key = key[:len(key)-1]
+-			if key >= lo && (hi == "" || key < hi) {
++			if q.contains(key) {
+ 				var val digest
+ 				copy(val[:], v[4+k:])
+ 				if len(rows) > 0 && rows[len(rows)-1].Key >= key {
+@@ -170,13 +218,13 @@
+ 			}
+ 			last = edge
+ 		}
+-		if !rangeOverlap5216(prefix, l, h) || lo == hi && hi != "" {
++		if !q.overlap(prefix) {
+ 			return nil
+ 		}
+ 		for i := 0; i < nc; i++ {
+ 			edge := kids[33*i]
+ 			childPrefix := prefix + string(rangeHex5216[edge])
+-			if !rangeOverlap5216(childPrefix, l, h) {
++			if !q.overlap(childPrefix) {
+ 				continue
+ 			}
+ 			var d digest
