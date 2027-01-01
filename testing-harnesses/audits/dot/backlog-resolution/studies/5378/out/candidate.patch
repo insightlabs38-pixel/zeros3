@@ -1,0 +1,205 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159722,7 +159722,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "4c63d9833c11a6dc8089baaa16da3b19354d2ee9a24ec68bcb0451d1a72b0775"
++const rgProducerSource = "6b62f150cce1f8157a3e044d250e7b85313e37590288096c861624a2d699ed81"
+ 
+ // END rgProducerSource
+ 
+@@ -375537,7 +375537,12 @@
+ // missing and validity attributes are accepted when exactly representable in
+ // their stored data type; strict mode requires the same type as stored values.
+ // Scale and offset must have one common floating type when both are present.
+-type CDFNumericOptions struct{ StrictAttributeTypes bool }
++type CDFNumericOptions struct {
++	StrictAttributeTypes bool
++	// Packing is empty for the usual declared common floating type, or
++	// "netcdf4-float" for explicitly non-wrapping staged floating promotion.
++	Packing string
++}
+ type CDFNumericChunk struct {
+ 	Type    uint32 // classic CDF numeric output type
+ 	Values  []byte // big-endian elements, zero payload for missing values
+@@ -375754,14 +375759,70 @@
+ 	missing              map[uint64]bool
+ 	lo, hi               *cdfNumericNumber
+ 	scale, offset        *cdfNumericNumber
++	promoted             bool
+ }
+ 
++// The explicit floating profile follows type-based numeric promotion only
++// for stages with at least one floating operand. Integer arithmetic is refused.
++func cdfNumericFloatingPromotion(a, b uint32) uint32 {
++	af, bf := cdfNumericFloat(a), cdfNumericFloat(b)
++	if !af && !bf {
++		return 0
++	}
++	if a == 6 || b == 6 {
++		return 6
++	}
++	if af && bf {
++		return 5
++	}
++	if !af {
++		a, b = b, a
++	}
++	if cdfNumericSize(b) >= 4 {
++		return 6
++	}
++	return 5
++}
++func cdfNumericIdentityExact(a, b uint32) bool {
++	if a == b {
++		return true
++	}
++	if cdfNumericFloat(a) {
++		return a == 5 && b == 6
++	}
++	precision := 24
++	if b == 6 {
++		precision = 53
++	}
++	return cdfNumericSize(a)*8 <= precision
++}
++func cdfNumericFloatStep(a, b cdfNumericNumber, mul bool) cdfNumericNumber {
++	if b.t == 5 {
++		x, y := float64(a.f32()), float64(b.f32())
++		if mul {
++			x = float64(x * y)
++		} else {
++			x = float64(x + y)
++		}
++		return cdfNumericNumber{5, uint64(math.Float32bits(float32(x)))}
++	}
++	x, y := a.f(), b.f()
++	if mul {
++		x = float64(x * y)
++	} else {
++		x = float64(x + y)
++	}
++	return cdfNumericNumber{6, math.Float64bits(x)}
++}
+ func NewCDFNumericPlan(v CDFVariable, options CDFNumericOptions) (CDFNumericPlan, error) {
+ 	compat := !options.StrictAttributeTypes
+ 	p := CDFNumericPlan{storage: v.Type, domain: v.Type, out: v.Type, missing: map[uint64]bool{}}
+ 	fail := func(s string) (CDFNumericPlan, error) {
+ 		return CDFNumericPlan{}, fmt.Errorf("CDF numeric profile: %s", s)
+ 	}
++	if options.Packing != "" && options.Packing != "netcdf4-float" {
++		return fail("unknown packing profile")
++	}
+ 	if cdfNumericSize(v.Type) == 0 {
+ 		return fail("unsupported numeric")
+ 	}
+@@ -375827,7 +375888,10 @@
+ 			}
+ 		}
+ 	}
+-	if _, ok := attrs["_FillValue"]; !ok {
++	// Explicit netCDF4 compatibility treats byte types as fully valid unless
++	// an explicit fill/missing value or validity bound is present. Preserve
++	// the original declared-profile behavior for unsigned bytes.
++	if _, ok := attrs["_FillValue"]; !ok && !(options.Packing == "netcdf4-float" && v.Type == 7) {
+ 		if x, yes := cdfNumericDefaultFill(v.Type); yes {
+ 			x.t = p.domain
+ 			p.missing[x.key()] = true
+@@ -375864,6 +375928,63 @@
+ 	if p.lo != nil && p.lo.nan() || p.hi != nil && p.hi.nan() || p.lo != nil && p.hi != nil && p.hi.less(*p.lo) {
+ 		return fail("invalid range")
+ 	}
++	if options.Packing == "netcdf4-float" {
++		var scale, offset *cdfNumericNumber
++		for _, name := range []string{"scale_factor", "add_offset"} {
++			if a, ok := attrs[name]; ok {
++				y, e := unpack(a, false)
++				if e != nil || len(y) != 1 || math.IsNaN(y[0].f()) || math.IsInf(y[0].f(), 0) {
++					return fail("invalid scale/offset")
++				}
++				if name == "scale_factor" {
++					scale = &y[0]
++				} else {
++					offset = &y[0]
++				}
++			}
++		}
++		if (scale == nil || scale.f() == 1) && (offset == nil || offset.f() == 0) {
++			// A single identity is raw, while two identities declare a cast.
++			// Do not silently narrow a type in an identity transformation.
++			if scale != nil && offset != nil {
++				if !cdfNumericFloat(scale.t) || !cdfNumericIdentityExact(p.domain, scale.t) {
++					return fail("identity narrowing")
++				}
++				p.out = scale.t
++				p.promoted = true
++			}
++			return p, nil
++		}
++		cur := p.domain
++		if scale != nil {
++			step := cdfNumericFloatingPromotion(cur, scale.t)
++			if step == 0 {
++				return fail("integer scale stage")
++			}
++			converted, ok := cdfNumericConvert(*scale, step)
++			if !ok {
++				return fail("scale attribute inexact")
++			}
++			p.scale = &converted
++			cur = step
++		}
++		if offset != nil {
++			step := cdfNumericFloatingPromotion(cur, offset.t)
++			if step == 0 {
++				return fail("integer offset stage")
++			}
++			converted, ok := cdfNumericConvert(*offset, step)
++			if !ok {
++				return fail("offset attribute inexact")
++			}
++			p.offset = &converted
++			cur = step
++		}
++		p.out = cur
++		p.promoted = true
++		return p, nil
++	}
++
+ 	for _, name := range []string{"scale_factor", "add_offset"} {
+ 		if a, ok := attrs[name]; ok {
+ 			x, e := unpack(a, false)
+@@ -375911,6 +376032,24 @@
+ 			mask[i] = 1
+ 			continue
+ 		}
++		if p.promoted {
++			y := x
++			if p.scale != nil {
++				y = cdfNumericFloatStep(y, *p.scale, true)
++			}
++			if p.offset != nil {
++				y = cdfNumericFloatStep(y, *p.offset, false)
++			}
++			if y.t != p.out {
++				if p.out == 5 {
++					y = cdfNumericNumber{5, uint64(math.Float32bits(y.f32()))}
++				} else {
++					y = cdfNumericNumber{6, math.Float64bits(y.f())}
++				}
++			}
++			y.write(data[i*ow:])
++			continue
++		}
+ 		if p.scale == nil && p.offset == nil {
+ 			copy(data[i*ow:], raw[i*w:i*w+w])
+ 			continue
+@@ -375940,6 +376079,7 @@
+ }
+ 
+ // OutputType reports the projected numeric type without reading any data.
++
+ func (p CDFNumericPlan) OutputType() uint32 { return p.out }
+ 
+ // CDFReadNumericWindow streams a calendar-agnostic CF/NUG numeric projection.
