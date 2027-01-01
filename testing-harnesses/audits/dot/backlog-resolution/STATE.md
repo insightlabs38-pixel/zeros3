@@ -7315,3 +7315,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual06:42: prior verifiedd7910f45ac31534e2d88603d6b0beeb3f1edc1d1 70/70,1015. 5093 all0 #1016 exact direct DF247 mixed record view, finaled987570d90ce04351ddacaf71002c7a2ed24211 SHA69d87100386910a820ad039659a7aacf92fa8402497ff9ad0392633c91edd679 pending publication. 5092 actual CLI normal/producer0 race pending.5100 direct records root transfer/capture send queued31364;5101 exact5093-only HTTP scan queued31885.5094/5095/5096/5097/5098/5099/5100/5101 serial. User last informed1015 06:25:27; next07:04. No cumulative.
 
 - Actual 06:46: 5092 all0 #1017 exact 5086-only CLI; final ab08e30de7b3b2b9870b074aa49c9589a9f3f787, pending publication. 5094 normal0, remaining native queue serial. Prior verified 100fd20c10133da55c1535f1ac4f8a8b992dfb32 44/44,1016. No cumulative.
+
+- Actual 06:49: verified d560f153613802045df8d41a6b60062b5238b1db tree bf61a507044c4e1540b293edc844ed8a82876097 31/31,1017. 5102 historical record closure test-only reference queued84000, 5094 producer0/race build active; 5095–5102 serial. Reset-only successor0653. No cumulative.
