@@ -1,0 +1,637 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -148472,7 +148472,7 @@
+ 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
+ 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+ 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
+-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature // so do volume, file tree and record roots and logs, which no body record concerns
++			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != recVectorMixedFeature // so do volume, file tree and record roots and logs, which no body record concerns
+ 	})
+ 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
+ 	data, err := json.MarshalIndent(f, "", "  ")
+@@ -159726,7 +159726,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "296d13b7435767d87b1e6fce0bb0ecc41cf2bbe151a0dd55b1e36945f920d5e3"
++const rgProducerSource = "acd792bde56cf749dc03504d7e3a1e80d53a5065da12fc445dc3fea329438e18"
+ 
+ // END rgProducerSource
+ 
+@@ -184587,7 +184587,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != recVectorMixedFeature {
+ 			return x
+ 		}
+ 	}
+@@ -329317,22 +329317,23 @@
+ 
+ // RecordsRoot is one generation of a collection.
+ type RecordsRoot struct {
+-	ID         string    `json:"id"`
+-	Gen        uint64    `json:"generation"`
+-	Created    time.Time `json:"created"`
+-	ParentGen  uint64    `json:"parent_generation,omitempty"`
+-	Parent     [32]byte  `json:"-"`
+-	OriginID   string    `json:"origin,omitempty"` // forked or imported as new from this collection
+-	OriginGen  uint64    `json:"origin_generation,omitempty"`
+-	Origin     [32]byte  `json:"-"`
+-	Records    int64     `json:"records"`
+-	KeyBytes   int64     `json:"key_bytes"`
+-	ValueBytes int64     `json:"value_bytes"`
+-	Note       string    `json:"note,omitempty"`
+-	Schema     uint32    `json:"schema,omitempty"` // the number of its schema: a typed collection (section 16zz6, DF244); 0: opaque
+-	SchemaHash [32]byte  `json:"-"`
+-	Rows       int64     `json:"rows,omitempty"`    // of a typed one; Records counts its schemas and large values too
+-	Vectors    bool      `json:"vectors,omitempty"` // a schema of it has, or had, a field of vectors (section 16zz10)
++	ID          string    `json:"id"`
++	Gen         uint64    `json:"generation"`
++	Created     time.Time `json:"created"`
++	ParentGen   uint64    `json:"parent_generation,omitempty"`
++	Parent      [32]byte  `json:"-"`
++	OriginID    string    `json:"origin,omitempty"` // forked or imported as new from this collection
++	OriginGen   uint64    `json:"origin_generation,omitempty"`
++	Origin      [32]byte  `json:"-"`
++	Records     int64     `json:"records"`
++	KeyBytes    int64     `json:"key_bytes"`
++	ValueBytes  int64     `json:"value_bytes"`
++	Note        string    `json:"note,omitempty"`
++	Schema      uint32    `json:"schema,omitempty"` // the number of its schema: a typed collection (section 16zz6, DF244); 0: opaque
++	SchemaHash  [32]byte  `json:"-"`
++	Rows        int64     `json:"rows,omitempty"`         // of a typed one; Records counts its schemas and large values too
++	Vectors     bool      `json:"vectors,omitempty"`      // a schema of it has, or had, a field of vectors (section 16zz10)
++	VectorMixed bool      `json:"vector_mixed,omitempty"` // this generation may contain mixed vector blocks
+ 
+ 	tree   volRef
+ 	raw    []byte
+@@ -329416,7 +329417,7 @@
+ 	le := binary.LittleEndian
+ 	b := make([]byte, 0, recRootFixed+recTypedFixed+len(r.Note))
+ 	b = append(b, recRootMagic...)
+-	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0)+b2i(r.Vectors))), 0, 0, 0, 0, 0, 0)
++	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0)+b2i(r.Vectors)+b2i(r.VectorMixed))), 0, 0, 0, 0, 0, 0)
+ 	u := volUUIDBytes(r.ID)
+ 	b = append(b, u[:]...)
+ 	b = le.AppendUint64(b, r.Gen)
+@@ -329453,8 +329454,8 @@
+ 		return bad("checksum")
+ 	}
+ 	version := le.Uint16(b[8:])
+-	if version < recRootVersion || version > recRootVersion+2 || version != recRootVersion && len(b) < recRootFixed+recTypedFixed {
+-		return bad(fmt.Sprintf("version %d (this build reads %d to %d)", version, recRootVersion, recRootVersion+2))
++	if version < recRootVersion || version > recRootVersion+3 || version != recRootVersion && len(b) < recRootFixed+recTypedFixed {
++		return bad(fmt.Sprintf("version %d (this build reads %d to %d)", version, recRootVersion, recRootVersion+3))
+ 	}
+ 	p := b[16 : len(b)-4]
+ 	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
+@@ -329473,7 +329474,8 @@
+ 	copy(r.tree.sum[:], take(32))
+ 	r.tree.n, r.tree.level = le.Uint32(take(4)), take(1)[0]
+ 	if version != recRootVersion {
+-		r.Vectors = version == recRootVersion+2
++		r.Vectors = version >= recRootVersion+2
++		r.VectorMixed = version == recRootVersion+3
+ 		r.Schema = le.Uint32(take(4))
+ 		copy(r.SchemaHash[:], take(32))
+ 		r.Rows = int64(u64())
+@@ -329565,6 +329567,14 @@
+ 			return err
+ 		}
+ 	}
++	if r.VectorMixed {
++		if !r.Vectors || r.Schema == 0 {
++			return fmt.Errorf("%w: mixed vector root", errRecordsRoot)
++		}
++		if err := s.ensureFeature(recVectorMixedFeature); err != nil {
++			return err
++		}
++	}
+ 	return s.ensureFeature(recFeature)
+ }
+ 
+@@ -329646,7 +329656,7 @@
+ 	}
+ 	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
+ 		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree,
+-		Schema: src.Schema, SchemaHash: src.SchemaHash, Rows: src.Rows, Vectors: src.Vectors}
++		Schema: src.Schema, SchemaHash: src.SchemaHash, Rows: src.Rows, Vectors: src.Vectors, VectorMixed: src.VectorMixed}
+ 	return r, s.recPublish(r)
+ }
+ 
+@@ -330270,6 +330280,7 @@
+ 	rows   int64
+ 
+ 	vectors bool // it or a schema before it has vectors
++	mixed   bool // this generation may contain mixed vector blocks
+ }
+ 
+ // recApply makes the generation after the one rd reads, the head, by a batch that was checked. Held: the collection's lock.
+@@ -330293,6 +330304,7 @@
+ 	r.tree, r.Records, r.KeyBytes, r.ValueBytes = from.tree, from.Records, from.KeyBytes, from.ValueBytes
+ 	if typed != nil {
+ 		r.Schema, r.SchemaHash, r.Rows, r.Vectors = typed.schema, typed.hash, typed.rows, typed.vectors
++		r.VectorMixed = from.VectorMixed || typed.mixed
+ 	}
+ 	if err := p.apply(s, k, r); err != nil {
+ 		return nil, err
+@@ -331337,7 +331349,7 @@
+ 		if asNew {
+ 			n := &RecordsRoot{ID: id, Gen: uint64(i + 1), Created: r.Created, OriginID: r.ID, OriginGen: r.Gen, Origin: r.commit,
+ 				Records: r.Records, KeyBytes: r.KeyBytes, ValueBytes: r.ValueBytes, Note: r.Note, tree: r.tree,
+-				Schema: r.Schema, SchemaHash: r.SchemaHash, Rows: r.Rows, Vectors: r.Vectors}
++				Schema: r.Schema, SchemaHash: r.SchemaHash, Rows: r.Rows, Vectors: r.Vectors, VectorMixed: r.VectorMixed}
+ 			if i > 0 {
+ 				n.ParentGen, n.Parent = uint64(i), renumber[uint64(i)]
+ 			}
+@@ -334888,7 +334900,7 @@
+ 	if len(note) > recMaxNote {
+ 		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+ 	}
+-	res, err := s.recApply(rd, b, &recTyped{1, first.hash, 0, first.vectors()})
++	res, err := s.recApply(rd, b, &recTyped{1, first.hash, 0, first.vectors(), false})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -334944,6 +334956,12 @@
+ 	}
+ 	ops, err := t.vecOps(vecs)
+ 	rb.Ops = append(rb.Ops, ops...)
++	for _, op := range ops {
++		if op.Op == "put" && vecMixedBytes(op.Value) {
++			mark.mixed = true
++			break
++		}
++	}
+ 	return rb, mark, res, err
+ }
+ 
+@@ -335154,7 +335172,7 @@
+ 			return none(fmt.Errorf("%w: a batch has at most %d bytes of rows", errRecords, recBatchBytes))
+ 		}
+ 	}
+-	return rb, &recTyped{x.Number, x.hash, rows, head.Vectors || x.vectors()}, res, vecs, nil
++	return rb, &recTyped{x.Number, x.hash, rows, head.Vectors || x.vectors(), head.VectorMixed}, res, vecs, nil
+ }
+ 
+ // larges lists the large values that a row's bytes name, by the schema that wrote it.
+@@ -335214,6 +335232,9 @@
+ // typedAdmit checks that a typed root is what a writer of this section would have made: nothing else is in its map than the schemas that
+ // led to its own, rows in canonical form, and the large values they name. With a base that was checked only what differs is read.
+ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
++	if base != nil && base.VectorMixed && !r.VectorMixed {
++		base = nil
++	} // validate every block before accepting removal of its representation marker
+ 	bad := func(format string, a ...any) (*TypedCheckResult, error) {
+ 		return nil, fmt.Errorf("%w: typed collection %s: %s", errRecordsNode, volKey(r.ID, r.Gen), fmt.Sprintf(format, a...))
+ 	}
+@@ -339660,6 +339681,13 @@
+ 	r.Records, r.KeyBytes, r.ValueBytes, r.Rows = p.own.Records, p.own.KeyBytes, p.own.ValueBytes, p.own.Rows
+ 	if p.typed != nil {
+ 		r.Schema, r.SchemaHash, r.Vectors = p.typed.schema.Number, p.typed.schema.hash, p.own.Vectors || p.other.Vectors
++		r.VectorMixed = p.own.VectorMixed || p.other.VectorMixed
++		for i, v := range p.typed.fresh {
++			if strings.HasPrefix(rows[i].key, typedPartVector) && vecMixedBytes(v) {
++				r.VectorMixed = true
++				break
++			}
++		}
+ 	}
+ 	view := ftView{s: s, kind: recMap, tree: p.own.tree}
+ 	var err error
+@@ -342675,6 +342703,7 @@
+ 			return nil, err
+ 		}
+ 		r.Schema, r.SchemaHash, r.Rows, r.Vectors = mark.schema, mark.hash, mark.rows, mark.vectors
++		r.VectorMixed = mark.mixed
+ 		did.Committed = true
+ 		return r, nil
+ 	}
+@@ -343008,21 +343037,23 @@
+ // =============================================================================
+ 
+ const (
+-	recVectorFeature = "recordsvector"
+-	typedPartVector  = "\x30"
+-	vecMagic         = "ZVB1"
+-	vecDimMax        = 1 << 16
+-	vecSparseDimMax  = 1<<31 - 1
+-	vecSparseMax     = 1 << 16 // elements of a sparse vector
+-	vecMost          = 0x1p480
+-	vecKMax          = 1 << 16
+-	vecQueriesMax    = 1 << 12
+-	vecHitsMax       = 1 << 20
+-	vecAPIVersion    = 1
+-
+-	vecU8  = 1
+-	vecF32 = 2
+-	vecF64 = 3
++	recVectorFeature      = "recordsvector"
++	recVectorMixedFeature = "recordsvectormixed"
++	typedPartVector       = "\x30"
++	vecMagic              = "ZVB1"
++	vecDimMax             = 1 << 16
++	vecSparseDimMax       = 1<<31 - 1
++	vecSparseMax          = 1 << 16 // elements of a sparse vector
++	vecMost               = 0x1p480
++	vecKMax               = 1 << 16
++	vecQueriesMax         = 1 << 12
++	vecHitsMax            = 1 << 20
++	vecAPIVersion         = 1
++
++	vecU8    = 1
++	vecF32   = 2
++	vecF64   = 3
++	vecMixed = 4
+ )
+ 
+ // Bounds of blocks, in bytes of tuples and vectors before any coding; variables so that the lab can move them. They are a part of the format.
+@@ -343265,7 +343296,9 @@
+ 	idx   []uint32 // sparse: indices
+ 	cost  int64
+ 
+-	norms []atomic.Uint64 // the bits of |x| and 1 more; 0: not computed yet
++	norms     []atomic.Uint64 // the bits of |x| and 1 more; 0: not computed yet
++	mixed     *vecMixedBlock
++	mixedFrom int
+ }
+ 
+ func vecKey(id uint32, tuple string) string {
+@@ -343275,13 +343308,51 @@
+ func vecWidth(code byte) int { return [...]int{0, 1, 4, 8}[code] }
+ 
+ // vecEncode codes the vectors of rows with ascending tuples as a block.
++type vecMixedBlock struct {
++	tags   []byte
++	ranks  []uint32 // count of narrow rows before each 64-row word
++	narrow int      // number of narrow element bytes
++}
++
++func vecMixedBytes(b []byte) bool {
++	return len(b) >= 12 && string(b[:4]) == vecMagic && b[4] == vecMixed
++}
++func vecMixedSaving(n, dim, narrow int) bool {
++	if narrow == 0 || narrow == n {
++		return false
++	}
++	// Compare exact element representation bytes, including bitmap, not the
++	// raw input size or compressed pack ratio.
++	return uint64(narrow)*uint64(dim)*3 >= uint64(n)*uint64(dim)*4/8+uint64((n+63)/64)*8
++}
+ func (t TypedType) vecEncode(keys []string, vals [][]byte) []byte {
++	return t.vecEncodeChoice(keys, vals, true)
++}
++func (t TypedType) vecEncodeChoice(keys []string, vals [][]byte, mix bool) []byte {
+ 	code, size := byte(vecU8), 12
+ 	for i, v := range vals {
+ 		_, elems, _ := t.vecParts(v)
+ 		code = max(code, t.vecLeast(elems, code))
+ 		size += len(keys[i]) + 8 + len(v)
+ 	}
++	var tags []byte
++	if mix && code == vecF32 && t.Kind == TypedVector && t.Elem == TypedFloat32 {
++		narrow := 0
++		for i, v := range vals {
++			if t.vecLeast(v, vecU8) == vecU8 {
++				if tags == nil {
++					tags = make([]byte, 8*((len(vals)+63)/64))
++				}
++				tags[i/8] |= 1 << uint(i%8)
++				narrow++
++			}
++		}
++		if vecMixedSaving(len(vals), int(t.Dim), narrow) {
++			code = vecMixed
++			size -= 3 * narrow * int(t.Dim)
++			size += len(tags)
++		}
++	}
+ 	b := append(make([]byte, 0, size), vecMagic...)
+ 	b = binary.LittleEndian.AppendUint32(append(b, code, 0, 0, 0), uint32(len(keys)))
+ 	prev := ""
+@@ -343307,6 +343378,22 @@
+ 			}
+ 		}
+ 	}
++	if code == vecMixed {
++		b = append(b, tags...)
++		for i, v := range vals {
++			if tags[i/8]&(1<<uint(i%8)) != 0 {
++				for j := 0; j < len(v); j += 4 {
++					b = append(b, byte(math.Float32frombits(binary.LittleEndian.Uint32(v[j:]))))
++				}
++			}
++		}
++		for i, v := range vals {
++			if tags[i/8]&(1<<uint(i%8)) == 0 {
++				b = append(b, v...)
++			}
++		}
++		return b
++	}
+ 	for _, v := range vals {
+ 		_, elems, n := t.vecParts(v)
+ 		switch {
+@@ -343360,7 +343447,7 @@
+ 	bad := func(why string) (*vecBlock, error) {
+ 		return nil, fmt.Errorf("%w: block of vectors: %s", errRecordsNode, why)
+ 	}
+-	if len(b) < 12 || string(b[:4]) != vecMagic || b[4] < vecU8 || b[4] > vecF64 || b[5]|b[6]|b[7] != 0 || b[4] == vecF64 && t.Elem != TypedFloat64 {
++	if len(b) < 12 || string(b[:4]) != vecMagic || b[4] < vecU8 || b[4] > vecMixed || b[5]|b[6]|b[7] != 0 || b[4] == vecF64 && t.Elem != TypedFloat64 || b[4] == vecMixed && (t.Kind != TypedVector || t.Elem != TypedFloat32) {
+ 		return bad("header")
+ 	}
+ 	n := int(binary.LittleEndian.Uint32(b[8:]))
+@@ -343386,6 +343473,35 @@
+ 		x.cost += int64(len(prev)) + 24
+ 	}
+ 	total := uint64(n) * uint64(t.Dim)
++	if x.code == vecMixed {
++		words := (n + 63) / 64
++		tags := r.take(words * 8)
++		if r.bad || len(tags) != words*8 {
++			return bad("mixed row bitmap")
++		}
++		ranks := make([]uint32, words)
++		narrow := 0
++		for i := 0; i < words; i++ {
++			ranks[i] = uint32(narrow)
++			word := binary.LittleEndian.Uint64(tags[i*8:])
++			if i == words-1 && n%64 != 0 && word>>uint(n%64) != 0 {
++				return bad("mixed row padding")
++			}
++			narrow += bits.OnesCount64(word)
++		}
++		if !vecMixedSaving(n, int(t.Dim), narrow) || total > uint64(len(r.b)) {
++			return bad("mixed row choice")
++		}
++		nb := uint64(narrow) * uint64(t.Dim)
++		want := nb + 4*(total-nb)
++		if want != uint64(len(r.b)) {
++			return bad("mixed row length")
++		}
++		x.mixed = &vecMixedBlock{tags: tags, ranks: ranks, narrow: int(nb)}
++		x.elems = r.b
++		x.cost += int64(len(b)) + int64(4*len(ranks)+8*n) + 264
++		return x, nil
++	}
+ 	if t.Kind == TypedSparse {
+ 		total = 0
+ 		x.at = make([]uint32, n+1)
+@@ -343419,13 +343535,27 @@
+ func (b *vecBlock) last() string { return b.keys[len(b.keys)-1] }
+ 
+ // row is the elements of row i in the coding, and its indices.
+-func (b *vecBlock) row(i int) (elems []byte, idx []uint32) {
++func (b *vecBlock) row(i int) (elems []byte, idx []uint32) { e, x, _ := b.rowCode(i); return e, x }
++func (b *vecBlock) rowCode(i int) (elems []byte, idx []uint32, code byte) {
++	if b.mixed != nil {
++		j := i + b.mixedFrom
++		m := b.mixed
++		word := binary.LittleEndian.Uint64(m.tags[(j/64)*8:])
++		rank := int(m.ranks[j/64]) + bits.OnesCount64(word&((uint64(1)<<uint(j%64))-1))
++		d := int(b.typ.Dim)
++		if word&(uint64(1)<<uint(j%64)) != 0 {
++			off := rank * d
++			return b.elems[off : off+d : off+d], nil, vecU8
++		}
++		off := m.narrow + (j-rank)*d*4
++		return b.elems[off : off+d*4 : off+d*4], nil, vecF32
++	}
+ 	w := vecWidth(b.code)
+ 	if b.typ.Kind == TypedSparse {
+-		return b.elems[int(b.at[i])*w : int(b.at[i+1])*w], b.idx[b.at[i]:b.at[i+1]]
++		return b.elems[int(b.at[i])*w : int(b.at[i+1])*w], b.idx[b.at[i]:b.at[i+1]], b.code
+ 	}
+ 	w *= int(b.typ.Dim)
+-	return b.elems[i*w : (i+1)*w : (i+1)*w], nil
++	return b.elems[i*w : (i+1)*w : (i+1)*w], nil, b.code
+ }
+ 
+ // floats appends elements that are in a coding as float64.
+@@ -343449,21 +343579,21 @@
+ 
+ // bytes are row i's vector as its type has it.
+ func (b *vecBlock) bytes(i int) []byte {
+-	e, idx := b.row(i)
+-	out := make([]byte, 0, 4*len(idx)+len(e)/vecWidth(b.code)*b.typ.elemSize())
++	e, idx, code := b.rowCode(i)
++	out := make([]byte, 0, 4*len(idx)+len(e)/vecWidth(code)*b.typ.elemSize())
+ 	for _, x := range idx {
+ 		out = binary.LittleEndian.AppendUint32(out, x)
+ 	}
+-	if vecWidth(b.code) == b.typ.elemSize() {
++	if vecWidth(code) == b.typ.elemSize() {
+ 		return append(out, e...)
+ 	}
+-	if b.code == vecU8 && b.typ.Elem == TypedFloat32 {
++	if code == vecU8 && b.typ.Elem == TypedFloat32 {
+ 		for _, x := range e {
+ 			out = binary.LittleEndian.AppendUint32(out, math.Float32bits(float32(x)))
+ 		}
+ 		return out
+ 	}
+-	if b.code == vecU8 {
++	if code == vecU8 {
+ 		for _, x := range e {
+ 			out = binary.LittleEndian.AppendUint64(out, math.Float64bits(float64(x)))
+ 		}
+@@ -343776,10 +343906,11 @@
+ 	it     *ftIter
+ 	prefix string
+ 	typ    TypedType
++	mixed  bool
+ }
+ 
+ func (t *TypedReader) vecIter(id uint32, typ TypedType, tuple string) *vecIter {
+-	return &vecIter{t.rd.s, t.rd.view.iter(vecKey(id, tuple)), vecKey(id, ""), typ}
++	return &vecIter{t.rd.s, t.rd.view.iter(vecKey(id, tuple)), vecKey(id, ""), typ, t.rd.root.VectorMixed}
+ }
+ 
+ // next returns nil after the last block.
+@@ -343787,7 +343918,11 @@
+ 	if !x.it.next() || !strings.HasPrefix(x.it.key, x.prefix) {
+ 		return nil, x.it.err()
+ 	}
+-	return x.s.vecBlockOf(x.it.key[len(x.prefix):], x.typ, x.it.val)
++	b, e := x.s.vecBlockOf(x.it.key[len(x.prefix):], x.typ, x.it.val)
++	if e == nil && b.mixed != nil && !x.mixed {
++		return nil, fmt.Errorf("%w: mixed vector root marker", errRecordsNode)
++	}
++	return b, e
+ }
+ 
+ func (s *Store) vecBlockOf(last string, typ TypedType, raw []byte) (*vecBlock, error) {
+@@ -343812,6 +343947,9 @@
+ 			if b, err = t.rd.s.vecBlockOf(k[len(prefix):], typ, raw); err != nil {
+ 				return err
+ 			}
++			if b.mixed != nil && !t.rd.root.VectorMixed {
++				return fmt.Errorf("%w: mixed vector root marker", errRecordsNode)
++			}
+ 		}
+ 		return stop
+ 	})
+@@ -343930,7 +344068,10 @@
+ 		}
+ 	}
+ 	v, err := recDecode(raw)
+-	if err == nil && sha256.Sum256(typ.vecEncode(b.keys, vals)) != v.sum() {
++	if b.mixed != nil && !c.t.rd.root.VectorMixed {
++		return 0, nil, fmt.Errorf("mixed vector block without root marker")
++	}
++	if err == nil && sha256.Sum256(typ.vecEncodeChoice(b.keys, vals, b.mixed != nil)) != v.sum() {
+ 		err = fmt.Errorf("block %x is not canonical", k)
+ 	}
+ 	return id, b, err
+@@ -343940,8 +344081,8 @@
+ func (c *vecCheck) follows(a, b *vecBlock) error {
+ 	size := 0
+ 	for i, k := range a.keys {
+-		e, idx := a.row(i)
+-		w := vecWeight(k, 4*len(idx)+len(e)/vecWidth(a.code)*a.typ.elemSize())
++		e, idx, code := a.rowCode(i)
++		w := vecWeight(k, 4*len(idx)+len(e)/vecWidth(code)*a.typ.elemSize())
+ 		if size += w; i == len(a.keys)-1 && !vecEnds(k, w, size) {
+ 			return fmt.Errorf("a block of vectors ends at %x, where none ends", k)
+ 		}
+@@ -344203,11 +344344,11 @@
+ 	if n := b.norms[i].Load(); n != 0 {
+ 		return math.Float64frombits(n - 1)
+ 	}
+-	e, idx := b.row(i)
+-	s.f = vecFloats(s.f[:0], b.code, e)
++	e, idx, code := b.rowCode(i)
++	s.f = vecFloats(s.f[:0], code, e)
+ 	var n float64
+ 	if b.typ.Kind == TypedVector {
+-		n = math.Sqrt(b.dot(s.f, e))
++		n = math.Sqrt(b.dot(code, s.f, e))
+ 	} else {
+ 		var a [8]float64
+ 		for j, x := range s.f {
+@@ -344219,8 +344360,8 @@
+ 	return n
+ }
+ 
+-func (b *vecBlock) dot(q []float64, e []byte) float64 {
+-	switch b.code {
++func (b *vecBlock) dot(code byte, q []float64, e []byte) float64 {
++	switch code {
+ 	case vecU8:
+ 		return vecDotU8(q, e)
+ 	case vecF32:
+@@ -344231,9 +344372,9 @@
+ 
+ // distance compares row i with the probe. A distance above most may come back as any number above most. ok is false where there is none.
+ func (b *vecBlock) distance(p *VectorProbe, i int, most float64, s *vecScratch) (d float64, ok bool) {
+-	e, idx := b.row(i)
++	e, idx, code := b.rowCode(i)
+ 	if b.typ.Kind == TypedSparse {
+-		s.f = vecFloats(s.f[:0], b.code, e)
++		s.f = vecFloats(s.f[:0], code, e)
+ 		if p.metric == VectorL2 {
+ 			return vecSparseL2(p.idx, p.q, idx, s.f), true
+ 		}
+@@ -344258,24 +344399,24 @@
+ 	}
+ 	if p.metric == VectorL2 {
+ 		switch {
+-		case b.code == vecU8 && p.n != nil:
++		case code == vecU8 && p.n != nil:
+ 			top := int64(math.MaxInt64)
+ 			if most < 1<<53 {
+ 				top = int64(most)
+ 			}
+ 			return float64(vecL2Int(p.n, e, top)), true
+-		case b.code == vecU8:
++		case code == vecU8:
+ 			return vecL2U8(p.q, e, most), true
+-		case b.code == vecF32:
++		case code == vecF32:
+ 			return vecL2F32(p.q, e, most), true
+ 		}
+ 		return vecL2F64(p.q, e, most), true
+ 	}
+ 	var xy float64
+-	if b.code == vecU8 && p.n != nil {
++	if code == vecU8 && p.n != nil {
+ 		xy = float64(vecDotInt(p.n, e))
+ 	} else {
+-		xy = b.dot(p.q, e)
++		xy = b.dot(code, p.q, e)
+ 	}
+ 	if p.metric == VectorIP {
+ 		return 0 - xy, true
+@@ -344731,6 +344872,9 @@
+ 				break
+ 			}
+ 			b, read, err := s.vecLoad(f.Type, &v)
++			if err == nil && b.mixed != nil && !t.rd.root.VectorMixed {
++				err = fmt.Errorf("%w: mixed vector root marker", errRecordsNode)
++			}
+ 			if err == nil && b.last() != x.last {
+ 				err = fmt.Errorf("%w: a block of vectors ends with %x, its key says %x", errRecordsNode, b.last(), x.last)
+ 			}
+@@ -344827,11 +344971,14 @@
+ 	s vecScratch
+ }
+ 
+-func (r *VectorRows) Len() int               { return len(r.b.keys) }
+-func (r *VectorRows) Tuple(i int) string     { return r.b.keys[i] }
+-func (r *VectorRows) Bytes(i int) []byte     { return r.b.bytes(i) }
+-func (r *VectorRows) Norm(i int) float64     { return r.b.norm(i, &r.s) }
+-func (r *VectorRows) Floats(i int) []float64 { e, _ := r.b.row(i); return vecFloats(nil, r.b.code, e) } // a sparse one's without its zeros
++func (r *VectorRows) Len() int           { return len(r.b.keys) }
++func (r *VectorRows) Tuple(i int) string { return r.b.keys[i] }
++func (r *VectorRows) Bytes(i int) []byte { return r.b.bytes(i) }
++func (r *VectorRows) Norm(i int) float64 { return r.b.norm(i, &r.s) }
++func (r *VectorRows) Floats(i int) []float64 {
++	e, _, code := r.b.rowCode(i)
++	return vecFloats(nil, code, e)
++} // a sparse one's without its zeros
+ 
+ // Distance is the exact distance of row i from the probe, unless it is above most: then it is some number above most. ok is false where cosine
+ // has none. One goroutine at a time.
+@@ -344867,7 +345014,10 @@
+ // from is the block without its first n rows.
+ func (b *vecBlock) from(n int) *vecBlock {
+ 	x := &vecBlock{typ: b.typ, keys: b.keys[n:], code: b.code, elems: b.elems, idx: b.idx, cost: b.cost, norms: b.norms[n:]}
+-	if b.at != nil {
++	if b.mixed != nil {
++		x.mixed = b.mixed
++		x.mixedFrom = b.mixedFrom + n
++	} else if b.at != nil {
+ 		x.at = b.at[n:]
+ 	} else {
+ 		x.elems = b.elems[n*int(b.typ.Dim)*vecWidth(b.code):]
+@@ -350236,7 +350386,7 @@
+ 		return nil, err
+ 	}
+ 	defer rd.Close()
+-	res, err := s.recApply(rd, b, &recTyped{t.schema.Number, t.schema.hash, 0, t.rd.root.Vectors})
++	res, err := s.recApply(rd, b, &recTyped{t.schema.Number, t.schema.hash, 0, t.rd.root.Vectors, t.rd.root.VectorMixed})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -353033,6 +353183,9 @@
+ 		return 0, false, it.err()
+ 	}
+ 	b, err := s.vecBlockOf(it.key[len(prefix):], r.typ, it.val)
++	if err == nil && b.mixed != nil && !r.src.root.VectorMixed {
++		err = fmt.Errorf("%w: mixed vector root marker", errRecordsNode)
++	}
+ 	if err != nil {
+ 		return 0, false, err
+ 	}
+@@ -356339,6 +356492,9 @@
+ 				continue
+ 			}
+ 			x, err := s.vecBlockOf(key[len(prefix):], p.typ, raw)
++			if err == nil && x.mixed != nil && !(side == 0 && from.rd.root.VectorMixed || side == 1 && to.rd.root.VectorMixed) {
++				err = fmt.Errorf("%w: mixed vector root marker", errRecordsNode)
++			}
+ 			if err != nil {
+ 				return err
+ 			}

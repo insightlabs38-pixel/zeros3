@@ -1,0 +1,8 @@
+=== RUN   TestNativeTrainedTensorTransforms5376
+    reference_test.go:191: bert-tiny coldfalse pages64 actual raw2923016 native/bitplane/shuffle [2447255 2527031 2528443] encode[853.729626ms 876.738746ms 1.442834297s] decode[26.692615ms 231.100318ms 50.640654ms] codecs[map[0:17 1:2 11:45] map[0:2 1:17 10:45] map[0:15 1:4 10:45]]
+    reference_test.go:191: bert-tiny coldtrue pages64 actual raw2923016 native/bitplane/shuffle [2447255 2527031 2528443] encode[737.578133ms 804.023052ms 834.561893ms] decode[29.211971ms 209.692538ms 46.497097ms] codecs[map[0:17 1:2 11:45] map[0:2 1:17 10:45] map[0:15 1:4 10:45]]
+    reference_test.go:191: minilm coldfalse pages64 actual raw3947520 native/bitplane/shuffle [3252098 3369404 3372369] encode[1.043769786s 999.780013ms 1.014391067s] decode[40.340261ms 260.705227ms 40.054926ms] codecs[map[0:1 1:1 11:62] map[1:2 10:62] map[0:1 1:1 10:62]]
+    reference_test.go:191: minilm coldtrue pages64 actual raw3947520 native/bitplane/shuffle [3252098 3369404 3372369] encode[1.398564073s 1.455053751s 1.863189889s] decode[214.761464ms 373.955155ms 85.97611ms] codecs[map[0:1 1:1 11:62] map[1:2 10:62] map[0:1 1:1 10:62]]
+--- PASS: TestNativeTrainedTensorTransforms5376 (15.54s)
+PASS
+ok  	command-line-arguments	15.567s

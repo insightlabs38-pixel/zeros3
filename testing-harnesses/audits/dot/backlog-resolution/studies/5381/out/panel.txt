@@ -1,0 +1,15 @@
+=== RUN   TestMixedVectorWire5381
+    regression_test.go:149: mixed0 coldfalse legacy16931 candidate16931 pack11938/11938 cache22291/22291
+    regression_test.go:149: mixed0 coldtrue legacy16931 candidate16931 pack11938/11938 cache22291/22291
+    regression_test.go:149: mixed1 coldfalse legacy66467 candidate17339 pack12760/12284 cache71827/22775
+    regression_test.go:149: mixed1 coldtrue legacy66467 candidate17339 pack12760/12284 cache71827/22775
+    regression_test.go:149: mixed10 coldfalse legacy66467 candidate21563 pack16297/14453 cache71827/26999
+    regression_test.go:149: mixed10 coldtrue legacy66467 candidate21563 pack16297/14453 cache71827/26999
+    regression_test.go:149: mixed50 coldfalse legacy66467 candidate41531 pack23953/22130 cache71827/46967
+    regression_test.go:149: mixed50 coldtrue legacy66467 candidate41531 pack23953/22130 cache71827/46967
+    regression_test.go:149: mixed100 coldfalse legacy66467 candidate66467 pack29737/29737 cache71827/71827
+    regression_test.go:149: mixed100 coldtrue legacy66467 candidate66467 pack29737/29737 cache71827/71827
+--- PASS: TestMixedVectorWire5381 (1.58s)
+=== RUN   TestMixedVectorRootLifecycle5381
+--- PASS: TestMixedVectorRootLifecycle5381 (0.54s)
+PASS
