@@ -1,0 +1,73 @@
+"""Recover published terminal receipts only if exact local study source matches."""
+import argparse,pathlib,json,urllib.request,urllib.error,urllib.parse,concurrent.futures,os,tempfile,time
+R=pathlib.Path(__file__).resolve().parents[1]
+p=argparse.ArgumentParser();p.add_argument('--revision',required=True,help='latest verified audit/dot immutable commit');p.add_argument('--study',type=int,action='append');p.add_argument('--check-only',action='store_true');p.add_argument('--catalog',default='recovery-support/active-source-catalog-20270101T0940.json');a=p.parse_args();catalog=json.loads((R/a.catalog).read_text())
+prefix='https://raw.githubusercontent.com/'+catalog['repo']+'/'+urllib.parse.quote(a.revision,safe='/')+'/'+catalog['prefix']
+def get(rel,optional=False):
+ for i in range(3):
+  try:
+   with urllib.request.urlopen(prefix+urllib.parse.quote(rel,safe='/'),timeout=45) as r:return r.read()
+  except urllib.error.HTTPError as e:
+   if e.code==404 and optional:return None
+   if i==2:raise
+  except OSError:
+   if i==2:raise
+  time.sleep(i+1)
+def put(rel,b):
+ q=R/rel
+ if q.exists():
+  if q.read_bytes()!=b:raise RuntimeError('different local receipt, preserve: '+rel)
+  return
+ if a.check_only:return
+ q.parent.mkdir(parents=True,exist_ok=True)
+ with tempfile.NamedTemporaryFile(dir=q.parent,prefix=q.name+'.recover.',delete=False) as f:f.write(b);f.flush();os.fsync(f.fileno());tmp=pathlib.Path(f.name)
+ try:
+  if q.exists():
+   if q.read_bytes()!=b:raise RuntimeError('local receipt changed: '+rel)
+  else:os.replace(tmp,q)
+ finally:tmp.unlink(missing_ok=True)
+def one(i):
+ d=f'studies/{i}/';o=d+'out/';native=(R/d/'native.patch').is_file()
+ terminal='qualification.exit' if native else 'native-reference.exit'
+ external_ref=i in catalog.get('external_reference_studies',[])
+ rc=get(o+terminal,True)
+ if rc is None:return dict(study=i,status='no published terminal result')
+ sources=['native.patch','regression_test.go'] if native else ['reference_test.go']
+ if external_ref:sources.append('verify.py')
+ for name in sources:
+  p=R/d/name;b=get(d+name,True)
+  if b is None or not p.is_file() or b!=p.read_bytes():return dict(study=i,status='source differs; do not skip')
+ if rc.strip()==b'0' and native:
+  required=['build.exit','panel.exit','producer-update.exit','race-build.exit','race.exit']
+  gate={name:get(o+name,True) for name in required}
+  if any(v is None or v.strip()!=b'0' for v in gate.values()):return dict(study=i,status='incomplete gate receipt; do not skip')
+  patch=get(o+'candidate.patch',True);final=get(o+'final-engine.txt',True);replay=get(o+'replay.txt',True)
+  if not patch or not final or not replay or final.strip() not in replay:return dict(study=i,status='incomplete replay receipt; do not skip')
+  if i in (5120,5140) or (R/d/'verify_native.py').is_file():
+   ex=get(o+'external.exit',True)
+   if ex is None or ex.strip()!=b'0':return dict(study=i,status='external qualification not complete; do not skip')
+ if rc.strip()==b'0' and external_ref:
+  ex=get(o+'external.exit',True);receipt=get(o+'receipt.json',True);report=get(o+'external.jsonl',True)
+  if ex is None or ex.strip()!=b'0' or not receipt or not report:return dict(study=i,status='external reference incomplete; do not skip native output recovery')
+  # The Parquet shard reference has an explicit expected artifact receipt. Do
+  # not treat an external exit code alone as proof of a complete, exact run.
+  if i==5151:
+   try:
+    expected=json.loads(receipt);actual=[json.loads(line) for line in report.splitlines() if line.strip()]
+    a={x['file']:(x['count'],x['generation'],x['commitment']) for x in expected}
+    b={x['file']:(x['rows'],x['source_generation'],x['source_commitment']) for x in actual if x['exact'] is True}
+    if not a or len(a)!=len(expected) or len(b)!=len(actual) or a!=b:raise ValueError('external artifact coverage')
+   except (ValueError,TypeError,KeyError):return dict(study=i,status='external reference coverage differs; do not skip native output recovery')
+ names=['inputs.sha256','go-version.txt',terminal]
+ if native:names+=['apply.txt','build.exit','build.txt','panel.exit','panel.txt','producer-update.exit','producer-update.txt','race-build.exit','race-build.txt','race.exit','race.txt','candidate.patch','final-engine.txt','replay.txt','prefix-replay.txt','external.exit','external.jsonl','external-error.txt','pre-engine.txt']
+ else:names+=['native-reference.txt','native-reference-error.txt']
+ if external_ref:names+=['external.exit','external.jsonl','external-error.txt','receipt.json']
+ names=[x for x in dict.fromkeys(names) if x!=terminal]
+ count=0
+ for name in names:
+  b=get(o+name,True)
+  if b is not None:put(o+name,b);count+=1
+ # Write terminal last so interruption cannot falsely mark restored completion.
+ put(o+terminal,rc);return dict(study=i,status='exact source, published terminal receipt',exit=rc.decode().strip(),files=count+1)
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+ for result in pool.map(one,a.study or catalog['active_studies']):print(json.dumps(result),flush=True)

@@ -1,0 +1,23 @@
+=== RUN   TestNativeBoundedRecordExport5141
+    regression_test.go:148: case=full-initial cycle=0 streamed=false bytes=13145858 nodes=3391 chunks=0 alloc=26317560 elapsed=120.459936ms sha=b471fede7b7d7b21d704268e8a8fc4af8a55ab40d94dd480827b5c5fa23584b9
+    regression_test.go:148: case=full-initial cycle=0 streamed=true bytes=13145858 nodes=3391 chunks=0 alloc=20714784 elapsed=106.171003ms sha=b471fede7b7d7b21d704268e8a8fc4af8a55ab40d94dd480827b5c5fa23584b9
+    regression_test.go:148: case=full-initial cycle=1 streamed=true bytes=13145858 nodes=3391 chunks=0 alloc=20715424 elapsed=86.088367ms sha=b471fede7b7d7b21d704268e8a8fc4af8a55ab40d94dd480827b5c5fa23584b9
+    regression_test.go:148: case=full-initial cycle=1 streamed=false bytes=13145858 nodes=3391 chunks=0 alloc=26224304 elapsed=82.75987ms sha=b471fede7b7d7b21d704268e8a8fc4af8a55ab40d94dd480827b5c5fa23584b9
+    regression_test.go:148: case=sparse cycle=0 streamed=false bytes=100255 nodes=22 chunks=0 alloc=973600 elapsed=2.656395ms sha=535dfbaf2dc7b4480925d7090e0748e173f4f2678f4bcf37f3fa0911e5ccef93
+    regression_test.go:148: case=sparse cycle=0 streamed=true bytes=100255 nodes=22 chunks=0 alloc=930496 elapsed=2.831655ms sha=535dfbaf2dc7b4480925d7090e0748e173f4f2678f4bcf37f3fa0911e5ccef93
+    regression_test.go:148: case=sparse cycle=1 streamed=true bytes=100255 nodes=22 chunks=0 alloc=921144 elapsed=1.997939ms sha=535dfbaf2dc7b4480925d7090e0748e173f4f2678f4bcf37f3fa0911e5ccef93
+    regression_test.go:148: case=sparse cycle=1 streamed=false bytes=100255 nodes=22 chunks=0 alloc=968576 elapsed=1.815399ms sha=535dfbaf2dc7b4480925d7090e0748e173f4f2678f4bcf37f3fa0911e5ccef93
+    regression_test.go:148: case=dense cycle=0 streamed=false bytes=616716 nodes=163 chunks=0 alloc=2755752 elapsed=6.790339ms sha=332a2656a6f3b37985ba3889f1c639136d42ef4d92044cace1397633a81b80ec
+    regression_test.go:148: case=dense cycle=0 streamed=true bytes=616716 nodes=163 chunks=0 alloc=2034672 elapsed=4.335423ms sha=332a2656a6f3b37985ba3889f1c639136d42ef4d92044cace1397633a81b80ec
+    regression_test.go:148: case=dense cycle=1 streamed=true bytes=616716 nodes=163 chunks=0 alloc=2044024 elapsed=4.507598ms sha=332a2656a6f3b37985ba3889f1c639136d42ef4d92044cace1397633a81b80ec
+    regression_test.go:148: case=dense cycle=1 streamed=false bytes=616716 nodes=163 chunks=0 alloc=2536736 elapsed=4.971044ms sha=332a2656a6f3b37985ba3889f1c639136d42ef4d92044cace1397633a81b80ec
+    regression_test.go:148: case=delete-insert-large cycle=0 streamed=false bytes=76698 nodes=9 chunks=1 alloc=1000376 elapsed=1.362128ms sha=19002907ad6b9d08f6fadeb0e86608c8206af5fd5ad0bd8c829ffc02fd68bace
+    regression_test.go:148: case=delete-insert-large cycle=0 streamed=true bytes=76698 nodes=9 chunks=1 alloc=1041632 elapsed=1.571458ms sha=19002907ad6b9d08f6fadeb0e86608c8206af5fd5ad0bd8c829ffc02fd68bace
+    regression_test.go:148: case=delete-insert-large cycle=1 streamed=true bytes=76698 nodes=9 chunks=1 alloc=1041632 elapsed=1.616875ms sha=19002907ad6b9d08f6fadeb0e86608c8206af5fd5ad0bd8c829ffc02fd68bace
+    regression_test.go:148: case=delete-insert-large cycle=1 streamed=false bytes=76698 nodes=9 chunks=1 alloc=1008784 elapsed=1.698526ms sha=19002907ad6b9d08f6fadeb0e86608c8206af5fd5ad0bd8c829ffc02fd68bace
+    regression_test.go:148: case=retained-family cycle=0 streamed=false bytes=793233 nodes=194 chunks=1 alloc=3134792 elapsed=6.768557ms sha=e800a7f5e65028995966aafafe2deead2d3cbca32f97764a8115cdcf7cd98386
+    regression_test.go:148: case=retained-family cycle=0 streamed=true bytes=793233 nodes=194 chunks=1 alloc=2596384 elapsed=4.888502ms sha=e800a7f5e65028995966aafafe2deead2d3cbca32f97764a8115cdcf7cd98386
+    regression_test.go:148: case=retained-family cycle=1 streamed=true bytes=793233 nodes=194 chunks=1 alloc=2596384 elapsed=6.445228ms sha=e800a7f5e65028995966aafafe2deead2d3cbca32f97764a8115cdcf7cd98386
+    regression_test.go:148: case=retained-family cycle=1 streamed=false bytes=793233 nodes=194 chunks=1 alloc=3150280 elapsed=7.55986ms sha=e800a7f5e65028995966aafafe2deead2d3cbca32f97764a8115cdcf7cd98386
+--- PASS: TestNativeBoundedRecordExport5141 (1.53s)
+PASS

@@ -1,0 +1,157 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "2d4ba91630686b10c0484d6a5ada78e8a3abceaf0ee2aebbbf4508268a3a21b4"
+ 
+ // END rgProducerSource
+ 
+@@ -330776,6 +330776,136 @@
+ 	x.write(b)
+ }
+ 
++// recExportDiffTrees streams mismatched leaves for exports only. Unlike the
++// public diff, an export already has an all-or-nothing end digest: an error
++// after emitting chunks leaves an incomplete file that import rejects. Keep
++// ordinary diff/merge callbacks and their pre-read error behavior unchanged.
++type recExportLeaf struct {
++	ref volRef
++	lo  string
++}
++type recExportCursor struct {
++	refs    []recExportLeaf
++	at, row int
++	node    *ftNode
++	s       *Store
++	prior   string
++}
++
++func (c *recExportCursor) fill() error {
++	if c.node != nil && c.row < len(c.node.keys) {
++		return nil
++	}
++	c.node = nil
++	c.row = 0
++	if c.at >= len(c.refs) {
++		return nil
++	}
++	x := c.refs[c.at]
++	c.at++
++	n, e := c.s.mapNode(recMap, x.ref)
++	if e != nil {
++		return e
++	}
++	if len(n.keys) == 0 || x.lo != "" && n.keys[0] != x.lo || c.prior != "" && n.keys[0] <= c.prior {
++		return fmt.Errorf("%w: inconsistent export leaf bounds", errRecordsNode)
++	}
++	c.node = n
++	c.prior = n.keys[len(n.keys)-1]
++	return nil
++}
++func (s *Store) recExportDiffTrees(a, b volRef, fn func(string, []byte, []byte) error) (err error) {
++	if a == b {
++		return nil
++	}
++	sa, sb := map[[32]byte]recExportLeaf{}, map[[32]byte]recExportLeaf{}
++	if a.n > 0 {
++		sa[a.sum] = recExportLeaf{ref: a}
++	}
++	if b.n > 0 {
++		sb[b.sum] = recExportLeaf{ref: b}
++	}
++	var leaves [2][]recExportLeaf
++	expand := func(in map[[32]byte]recExportLeaf, level int, second bool) (map[[32]byte]recExportLeaf, error) {
++		out := map[[32]byte]recExportLeaf{}
++		for sum, x := range in {
++			if int(x.ref.level) != level {
++				out[sum] = x
++				continue
++			}
++			if level == 0 {
++				i := 0
++				if second {
++					i = 1
++				}
++				leaves[i] = append(leaves[i], x)
++				continue
++			}
++			n, e := s.mapNode(recMap, x.ref)
++			if e != nil {
++				return nil, e
++			}
++			for i, k := range n.kids {
++				out[k.sum] = recExportLeaf{k, n.keys[i]}
++			}
++		}
++		return out, nil
++	}
++	for level := max(int(a.level), int(b.level)); len(sa) > 0 || len(sb) > 0; level-- {
++		for sum, x := range sa {
++			if y, ok := sb[sum]; ok && x.ref.level == y.ref.level {
++				delete(sa, sum)
++				delete(sb, sum)
++			}
++		}
++		if level < 0 {
++			return fmt.Errorf("%w: unresolved export frontier", errRecordsNode)
++		}
++		if sa, err = expand(sa, level, false); err != nil {
++			return err
++		}
++		if sb, err = expand(sb, level, true); err != nil {
++			return err
++		}
++	}
++	for i := range leaves {
++		slices.SortFunc(leaves[i], func(x, y recExportLeaf) int { return strings.Compare(x.lo, y.lo) })
++	}
++	x, y := recExportCursor{refs: leaves[0], s: s}, recExportCursor{refs: leaves[1], s: s}
++	for {
++		if e := x.fill(); e != nil {
++			return e
++		}
++		if e := y.fill(); e != nil {
++			return e
++		}
++		if x.node == nil && y.node == nil {
++			return nil
++		}
++		if y.node == nil || x.node != nil && x.node.keys[x.row] < y.node.keys[y.row] {
++			if e := fn(x.node.keys[x.row], x.node.vals[x.row], nil); e != nil {
++				return e
++			}
++			x.row++
++			continue
++		}
++		if x.node == nil || y.node.keys[y.row] < x.node.keys[x.row] {
++			if e := fn(y.node.keys[y.row], nil, y.node.vals[y.row]); e != nil {
++				return e
++			}
++			y.row++
++			continue
++		}
++		if !bytes.Equal(x.node.vals[x.row], y.node.vals[y.row]) {
++			if e := fn(x.node.keys[x.row], x.node.vals[x.row], y.node.vals[y.row]); e != nil {
++				return e
++			}
++		}
++		x.row++
++		y.row++
++	}
++}
++
+ // RecordsExport writes the generations of a collection after base (0: all) up to gen (0: the head), with what they name and
+ // base does not. Every generation between them that is retained is in the file.
+ func (s *Store) RecordsExport(w io.Writer, id string, base, gen uint64) (*RecordsExportStats, error) {
+@@ -330848,7 +330978,7 @@
+ 		// A chunk the generation before names is in the file or the base already; the others are in records it changed.
+ 		// With nothing before it, the walk itself gives the chunks of every leaf.
+ 		if prev.n > 0 {
+-			err := s.recDiffTrees(prev, r.tree, &RecordsDiffResult{}, func(_ string, _, y []byte) error {
++			err := s.recExportDiffTrees(prev, r.tree, func(_ string, _, y []byte) error {
+ 				return s.recChunks(y, seen, func(c chunkSum, b []byte) { emit(recExChunk, c.sum, b) })
+ 			})
+ 			if err != nil {
