@@ -1,0 +1,45 @@
+package main
+
+import "context"
+
+// DF248's vectors behind DF250's seam.
+type nearTyped struct {
+	r     *nearRun
+	field string
+	query []byte
+}
+
+func init() {
+	nearVectorsOf = func(r *nearRun, f *tqField) (nearVectors, error) {
+		_, ok := r.p.src.(*tqTypedRows)
+		if !ok || !f.Type.vector() {
+			return nil, tqErr("near is a field of vectors; %q is %s", f.Name, f.Type)
+		}
+		v, err := f.value(r.q.Vector)
+		if err == nil && v.State != TypedPresent {
+			err = tqErr("the vector is null")
+		}
+		if err == nil {
+			_, err = NewVectorProbe(f.Type, VectorMetric(r.q.Metric), v.B)
+		}
+		return &nearTyped{r, f.Name, v.B}, err
+	}
+}
+
+func (x *nearTyped) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {
+	var only []string
+	if keys != nil {
+		only = make([]string, len(keys))
+		for i, k := range keys {
+			only[i] = k[len(typedPartRow):]
+		}
+	}
+	out, st, err := x.r.p.src.(*tqTypedRows).t.Nearest(ctx, &VectorSearch{Field: x.field, Metric: VectorMetric(x.r.q.Metric), Queries: [][]byte{x.query}, K: k, Only: only})
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	for _, c := range out[0] {
+		found = append(found, nearFound{c.Distance, typedPartRow + c.Tuple})
+	}
+	return found, st.Vectors, st.NoVector + st.NoDirection, nil
+}

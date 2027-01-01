@@ -1,0 +1,8 @@
+What made raw/ (data and stores are not kept):
+walk/prep.py   samples with a fixed seed: fm = Fashion-MNIST (60,000 pictures, class and ink), arxiv = Qdrant's arXiv titles (2,138,591, all-MiniLM-L6-v2, 384
+               numbers; category, update_date) from storage.googleapis.com/ann-filtered-benchmark/datasets/arxiv.tar.gz
+walk/main.go   policies over one graph in memory: raw/policy.txt (go build; ./walk -name ax -dim 384 -q 60 -from 0 -sel .. -pol .. -ef ..)
+defects.py     planted defects: raw/defects.txt
+compose/       DF248's vectors (nearTyped) and DF249's index (nearAnn) behind this section's two seams, and the lab's hooks for them: how raw/lab.txt
+               was made on a disposable merge of research/df250, c4c63a79 and d2488eb0. For DF251 to take.
+zeros3_df250_lab_test.go (tag df250lab) is the lab through the store; its head says the variables.

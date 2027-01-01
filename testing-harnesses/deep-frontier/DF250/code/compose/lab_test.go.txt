@@ -1,0 +1,83 @@
+//go:build df250lab
+
+package main
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func init() {
+	df250Make = func(t *testing.T, s *Store, id string, dim int) {
+		l, err := s.AnnList(id)
+		mustOK(t, err)
+		if len(l) > 0 {
+			return
+		}
+		at := time.Now()
+		x, err := s.AnnCreate(VectorIndexDef{Source: id, Field: IndexField{Path: "vec"}, Dim: dim, Metric: "l2sq"}, AnnRefreshOptions{})
+		mustOK(t, err)
+		df250Emit(map[string]any{"lab": "vector index built", "ms": time.Since(at).Milliseconds(), "bits": 0, "id": x.ID})
+	}
+	// DF249's search with the set of selected rows as its filter: it measures every vertex it meets, selected or not.
+	df250Other = func(t *testing.T, s *Store, q *RecordsNearest) *NearestResult {
+		rq := &RecordsQuery{Version: 1, From: q.From, Where: q.Where, Select: []string{"id"}}
+		set := map[string]bool{}
+		p, rd, done, err := s.tqOpen(rq)
+		mustOK(t, err)
+		defer done()
+		rq.each = func(keys []string, sel []int32) error {
+			for _, i := range sel {
+				set[keys[i][1:]] = true
+			}
+			return nil
+		}
+		// planned without each: an order is not asked for, so nothing is sorted
+		if q.Where != nil {
+			_, err = p.run(t.Context(), nil)
+			mustOK(t, err)
+		}
+		l, err := s.AnnList(q.From.ID)
+		mustOK(t, err)
+		x, err := s.AnnFor(l[0].ID, rd.root)
+		mustOK(t, err)
+		defer x.Close()
+		var v nearFloats32
+		mustOK(t, v.of(q.Vector))
+		aq := AnnQuery{Vector: v, K: q.K}
+		if q.Where != nil {
+			aq.Match = func(keys []string, ok []bool) error {
+				for i, k := range keys {
+					ok[i] = set[k]
+				}
+				return nil
+			}
+		}
+		a, err := x.Search(t.Context(), rd, aq)
+		mustOK(t, err)
+		res := &NearestResult{Complete: a.Complete, Stats: NearestStats{Walked: int64(a.Compared), Links: int64(a.Followed), Measured: int64(a.Read), Path: a.How}}
+		var keys []string
+		for _, h := range a.Hits {
+			keys = append(keys, h.Key)
+		}
+		tr, err := typedReaderOf(rd)
+		mustOK(t, err)
+		sel, err := tr.pick([]string{"id", "cat", "day"}, false)
+		mustOK(t, err)
+		for i, k := range keys {
+			raw, _, err := rd.view.get(typedPartRow + k)
+			mustOK(t, err)
+			var row TypedRow
+			mustOK(t, sel.row(typedPartRow+k, raw, &row))
+			b, _ := json.Marshal(a.Hits[i].Distance)
+			y := QueryResult{Fields: p.res.Fields[:0:0]}
+			for j, f := range []int{0, 1, 2} {
+				_ = j
+				y.Fields = append(y.Fields, p.fields[f])
+			}
+			res.Rows = append(res.Rows, append(y.AppendRow(append(append([]byte(`{"distance":`), b...), `,"row":`...), &QueryRow{vals: row.Values}), '}'))
+		}
+		return res
+	}
+}
