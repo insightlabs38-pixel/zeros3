@@ -1,0 +1,25 @@
+=== RUN   TestNativeSharedNestedViews5149
+=== RUN   TestNativeSharedNestedViews5149/stride_64
+    reference_test.go:325: stride=64 span=[0 348] parents=348 logical_children=21559 unique_children=21559 packed_raw=2019450 shared_raw=2030783 exact=true
+    reference_test.go:325: stride=64 span=[116 180] parents=64 logical_children=3950 unique_children=3950 packed_raw=381436 shared_raw=384000 exact=true
+    reference_test.go:325: stride=64 span=[345 348] parents=3 logical_children=0 unique_children=0 packed_raw=21 shared_raw=23 exact=true
+    reference_test.go:329: stride=64 packed_logical=2057954 shared_logical=2119366 packed_allocated=2084864 shared_allocated=2154496
+    reference_test.go:376: historical immutable child and parent roots exact after source head advance, retention and reopen
+=== RUN   TestNativeSharedNestedViews5149/stride_16
+    reference_test.go:325: stride=16 span=[0 1359] parents=1359 logical_children=84700 unique_children=21559 packed_raw=7941837 shared_raw=2039108 exact=true
+    reference_test.go:325: stride=16 span=[453 517] parents=64 logical_children=4096 unique_children=1072 packed_raw=443308 shared_raw=117208 exact=true
+    reference_test.go:325: stride=16 span=[1356 1359] parents=3 logical_children=0 unique_children=0 packed_raw=21 shared_raw=23 exact=true
+    reference_test.go:329: stride=16 packed_logical=8147434 shared_logical=2130065 packed_allocated=8175616 shared_allocated=2166784
+    reference_test.go:376: historical immutable child and parent roots exact after source head advance, retention and reopen
+=== RUN   TestNativeSharedNestedViews5149/stride_8
+    reference_test.go:325: stride=8 span=[0 2704] parents=2704 logical_children=168890 unique_children=21559 packed_raw=15839593 shared_raw=2050183 exact=true
+    reference_test.go:325: stride=8 span=[901 965] parents=64 logical_children=3930 unique_children=3713 packed_raw=363419 shared_raw=344621 exact=true
+    reference_test.go:325: stride=8 span=[2701 2704] parents=3 logical_children=170 unique_children=170 packed_raw=16396 shared_raw=16474 exact=true
+    reference_test.go:329: stride=8 packed_logical=16243703 shared_logical=2144180 packed_allocated=16273408 shared_allocated=2179072
+    reference_test.go:376: historical immutable child and parent roots exact after source head advance, retention and reopen
+--- PASS: TestNativeSharedNestedViews5149 (5.11s)
+    --- PASS: TestNativeSharedNestedViews5149/stride_64 (1.66s)
+    --- PASS: TestNativeSharedNestedViews5149/stride_16 (1.11s)
+    --- PASS: TestNativeSharedNestedViews5149/stride_8 (2.20s)
+PASS
+ok  	command-line-arguments	5.132s
