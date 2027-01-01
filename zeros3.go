@@ -282916,6 +282916,7 @@ var ownerOps = map[string]bool{
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
 	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, // DF247
+	"POST " + zeros3RecordsPrefix + "nearest":   true,                                                                                                        // DF250
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
@@ -283009,7 +283010,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST query", "POST typed/nearest", "POST vectors/query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
@@ -331504,6 +331505,25 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			}
 		}
 		return s.queryReply(ctx, &x)
+	case "POST nearest": // section 16zz12
+		q := parseVolQuery(rawQuery)
+		if q.err != nil {
+			return nil, q.err
+		}
+		var x RecordsNearest
+		if err := volJSON(body, &x); err != nil {
+			return nil, err
+		}
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		for _, id := range []string{x.From.ID, x.Index, x.Graph} {
+			if id == "" || id == "none" {
+				continue
+			}
+			if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+		return s.RecordsNearest(ctx, &x)
 	case "POST merge":
 		q := parseVolQuery(rawQuery, "id")
 		if q.err != nil {
@@ -331713,6 +331733,9 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
                                     take being ours, theirs, delete or value
   query ID FILE [-gen N]            rows that a request in FILE (-: standard input) selects, as JSON lines: {"where":...,"select":[...],
                                     "order":[...],"limit":N} or {"aggregate":[...]}
+  nearest ID FILE [-gen N]          the k nearest of the rows that a predicate selects, as JSON lines {"distance":D,"row":{...}}, by a request in
+                                    FILE (-: standard input): {"near":FIELD,"vector":[...],"metric":"l2sq|ip|cosine","k":N,"where":...,
+                                    "select":[...],"approximate":true}; how it was found, and if it is complete, goes to standard error
   fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
   revert ID -gen N [-expect N] [-note TEXT]   the records of generation N as the next generation
   retain ID -keep N                 delete all but the newest N generations
@@ -331742,7 +331765,7 @@ func runRecords(args []string) {
 		runIndex(args[1:])
 		return
 	}
-	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2,
+	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2,
 		"retain": 1, "drop": 1, "export": 1, "import": 1}
 	n, known := need[cmd]
 	if !known {
@@ -331880,7 +331903,7 @@ func runRecords(args []string) {
 		b, err := json.Marshal(&m)
 		recordsFail(err)
 		op, body = "POST merge", b
-	case "query":
+	case "query", "nearest":
 		in := os.Stdin
 		if arg[1] != "-" {
 			var err error
@@ -331889,6 +331912,17 @@ func runRecords(args []string) {
 		}
 		b, err := io.ReadAll(in)
 		recordsFail(err)
+		if q.Del("id"); cmd == "nearest" { // it is in the request
+			x := RecordsNearest{Version: nearVersion}
+			recordsFail(volJSON(b, &x))
+			if x.From.ID = arg[0]; *gen != 0 {
+				x.From.Generation = *gen
+			}
+			op = "POST nearest"
+			body, err = json.Marshal(&x)
+			recordsFail(err)
+			break
+		}
 		x := RecordsQuery{Version: tqVersion}
 		recordsFail(volJSON(b, &x))
 		x.From.ID = arg[0]
@@ -331896,7 +331930,6 @@ func runRecords(args []string) {
 			x.From.Generation = *gen
 		}
 		query, op = &x, "POST query"
-		q.Del("id") // it is in the request
 	case "fork":
 		op = "POST fork"
 		num("gen", *gen)
@@ -331988,7 +332021,7 @@ func recordsCaller(cmd, op string, q url.Values, body *[]byte, dir string, onlin
 	var only struct {
 		Plan bool `json:"plan"`
 	}
-	writes := method != "GET" && op != "POST query" && op != "POST typed/nearest" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
+	writes := method != "GET" && op != "POST query" && op != "POST typed/nearest" && op != "POST nearest" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
 	lock, err := acquireStoreLock(dir, writes)
 	if err != nil {
 		return nil, nil, done, err
@@ -332092,6 +332125,23 @@ func recordsCommand(cmd, out string, call func() (json.RawMessage, error), expor
 		if len(r.Next) > 0 {
 			fmt.Fprintf(w, "{\"next\":%s}\n", r.Next)
 		}
+		return w.Flush()
+	case "nearest": // rows, and beside them what they are worth
+		var r map[string]json.RawMessage
+		var rows []json.RawMessage
+		if err := json.Unmarshal(data, &r); err != nil {
+			return err
+		}
+		if err := json.Unmarshal(r["rows"], &rows); err != nil {
+			return err
+		}
+		w := bufio.NewWriter(os.Stdout)
+		for _, x := range rows {
+			w.Write(append(x, '\n'))
+		}
+		delete(r, "rows")
+		b, _ := json.Marshal(r)
+		fmt.Fprintf(os.Stderr, "%s\n", b)
 		return w.Flush()
 	}
 	var v any
@@ -340339,6 +340389,8 @@ type RecordsQuery struct {
 	MaxRead   int64            `json:"max_read,omitempty"` // refuse to read more rows than this
 	Index     string           `json:"index,omitempty"`    // none: whichever is best; "none", or an index that must be used
 	Explain   bool             `json:"explain,omitempty"`  // say how, and read nothing
+
+	each func(keys []string, sel []int32) error // of this program: takes the selected rows of a batch, in any order, instead of an answer (section 16zz12)
 }
 
 // exactJSON decodes b into v, which has no method of its own for that, and refuses text that the decoder would repair without saying
@@ -341038,7 +341090,13 @@ type tqPlan struct {
 	aggs   []*tqAgg
 	after  *tqPlace
 	by     *tqIndex // what gives the rows, if not the source itself
+
+	truth   []uint8 // scratch of judge
+	scratch [][]uint8
 }
+
+// whole reports that every selected row is taken, in any order: nothing is sorted, and no limit ends it.
+func (p *tqPlan) whole() bool { return len(p.aggs) > 0 || p.q.each != nil }
 
 // tqPlace is where an answer stopped.
 type tqPlace struct {
@@ -341314,6 +341372,69 @@ func (h *tqBest) Pop() any {
 	return x
 }
 
+// decode fills fields of the batch for the rows in sel, where they are not there yet.
+func (p *tqPlan) decode(b *tqBatch, sel []int32, fields []int) error {
+	var need []int
+	for _, f := range fields {
+		if !b.have[f] && !slices.Contains(need, f) {
+			need = append(need, f)
+		}
+	}
+	if len(need) == 0 || len(sel) == 0 {
+		return nil
+	}
+	p.res.Stats.Decoded += int64(len(need)) * int64(len(sel))
+	for _, f := range need {
+		b.have[f] = true
+	}
+	return p.src.decode(b, sel, need)
+}
+
+// ready makes place for the fields of a batch that has new rows.
+func (p *tqPlan) ready(b *tqBatch) {
+	if len(b.cols) != len(p.fields) {
+		b.cols, b.have = make([]tqCol, len(p.fields)), make([]bool, len(p.fields))
+	}
+	clear(b.have)
+}
+
+// tqAll selects all of n rows.
+func tqAll(n int) []int32 {
+	sel := make([]int32, n)
+	for i := range sel {
+		sel[i] = int32(i)
+	}
+	return sel
+}
+
+// judge readies a batch of whole rows and gives those for which the expression is true. It uses sel again.
+func (p *tqPlan) judge(b *tqBatch, sel []int32) ([]int32, error) {
+	p.ready(b)
+	sel = sel[:0]
+	for i := range b.keys {
+		sel = append(sel, int32(i))
+	}
+	for _, c := range p.conj {
+		if len(sel) == 0 {
+			break
+		}
+		if err := p.decode(b, sel, c.uses); err != nil {
+			return nil, err
+		}
+		p.truth = slices.Grow(p.truth[:0], len(sel))[:len(sel)]
+		c.eval(b, sel, p.truth, &p.scratch)
+		k := 0
+		for i, r := range sel {
+			sel[k] = r
+			if p.truth[i] == tqTrue {
+				k++
+			}
+		}
+		sel = sel[:k]
+	}
+	return sel, nil
+}
+
 // run carries the plan out. emit gets the rows of the answer in order, and may say stop: the answer then ends after this row. The
 // row and its values are valid during the call only.
 func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err error)) (*QueryResult, error) {
@@ -341332,24 +341453,7 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		limit = tqMaxLimit
 	}
 	var sel []int32
-	var truth []uint8
-	var scratch [][]uint8
-	decode := func(b *tqBatch, fields []int) error {
-		var need []int
-		for _, f := range fields {
-			if !b.have[f] && !slices.Contains(need, f) {
-				need = append(need, f)
-			}
-		}
-		if len(need) == 0 || len(sel) == 0 {
-			return nil
-		}
-		st.Decoded += int64(len(need)) * int64(len(sel))
-		for _, f := range need {
-			b.have[f] = true
-		}
-		return p.src.decode(b, sel, need)
-	}
+	decode := func(b *tqBatch, fields []int) error { return p.decode(b, sel, fields) }
 	best := &tqBest{p: p}
 	more := false
 	var last tqPlace
@@ -341370,31 +341474,13 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		if st.RowsRead += int64(n); p.q.MaxRead > 0 && st.RowsRead > p.q.MaxRead {
 			return true, fmt.Errorf("%w (%d; read by %s)", errQueryBudget, p.q.MaxRead, st.Path)
 		}
-		if len(b.cols) != len(p.fields) {
-			b.cols, b.have = make([]tqCol, len(p.fields)), make([]bool, len(p.fields))
+		if sel, err = p.judge(b, sel); err != nil || len(sel) == 0 {
+			return err != nil, err
 		}
-		clear(b.have)
-		sel = sel[:0]
-		for i := range n {
-			sel = append(sel, int32(i))
-		}
-		for _, c := range p.conj {
-			if len(sel) == 0 {
-				return false, nil
-			}
-			if err := decode(b, c.uses); err != nil {
-				return true, err
-			}
-			truth = slices.Grow(truth[:0], len(sel))[:len(sel)]
-			c.eval(b, sel, truth, &scratch)
-			k := 0
-			for i, r := range sel {
-				sel[k] = r
-				if truth[i] == tqTrue {
-					k++
-				}
-			}
-			sel = sel[:k]
+		if p.q.each != nil {
+			st.Selected += int64(len(sel))
+			err := p.q.each(b.keys, sel)
+			return err != nil, err
 		}
 		if len(p.aggs) > 0 {
 			st.Selected += int64(len(sel))
@@ -341491,7 +341577,7 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		return limit > 0 && emitted == limit, nil
 	}
 	size := 64
-	if limit == 0 || p.sorted || len(p.aggs) > 0 {
+	if limit == 0 || p.sorted || p.whole() {
 		size = tqBatchRows
 	}
 	stopped := false
@@ -341547,7 +341633,7 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 	} else {
 		more = more || stopped // the rows after the last one were not looked at: there may be none
 	}
-	if more && len(p.aggs) == 0 {
+	if more && !p.whole() {
 		p.res.Next = p.token(&last)
 	}
 	for _, a := range p.aggs {
@@ -341705,37 +341791,52 @@ func (x *tqJSONRows) decode(b *tqBatch, sel []int32, fields []int) error {
 
 // ---- requests to a store -----------------------------------------------------------------------
 
-// RecordsQuery answers q; emit gets the rows in order (tqPlan.run).
-func (s *Store) RecordsQuery(ctx context.Context, q *RecordsQuery, emit func(*QueryResult, *QueryRow) (stop bool, err error)) (*QueryResult, error) {
+// tqOpen opens what q reads and plans it. Without an error, done lets go of it.
+func (s *Store) tqOpen(q *RecordsQuery) (*tqPlan, *RecordsReader, func(), error) {
 	if !validSnapshotUUID(q.From.ID) || !rootCommitment(q.From.Commitment) {
-		return nil, tqErr("from names a collection")
+		return nil, nil, nil, tqErr("from names a collection")
 	}
 	rd, err := s.RecordsOpen(q.From.ID, q.From.Generation)
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
-	defer rd.Close()
-	if err := composeCommitment(q.From.Commitment, rd.root.commit); err != nil {
-		return nil, fmt.Errorf("%w: from %s: %v", errRecordsConflict, q.From, err)
-	}
-	src, err := s.tqSourceOf(rd, q)
-	if err != nil {
-		return nil, err
-	}
-	indexes, why, err := s.tqIndexes(rd, src, q)
-	defer func() {
+	var indexes []*tqIndex
+	done := func() {
 		for _, x := range indexes {
 			x.ix.Close()
 		}
-	}()
+		rd.Close()
+	}
+	fail := func(err error) (*tqPlan, *RecordsReader, func(), error) {
+		done()
+		return nil, nil, nil, err
+	}
+	if err := composeCommitment(q.From.Commitment, rd.root.commit); err != nil {
+		return fail(fmt.Errorf("%w: from %s: %v", errRecordsConflict, q.From, err))
+	}
+	src, err := s.tqSourceOf(rd, q)
 	if err != nil {
-		return nil, err
+		return fail(err)
+	}
+	var why []string
+	if indexes, why, err = s.tqIndexes(rd, src, q); err != nil {
+		return fail(err)
 	}
 	p, err := tqPlanOf(src, RecordsAt{rd.root.ID, rd.root.Gen, hex.EncodeToString(rd.root.commit[:])}, q, indexes)
 	if err != nil {
-		return nil, err
+		return fail(err)
 	}
 	p.res.Stats.Why = append(why, p.res.Stats.Why...)
+	return p, rd, done, nil
+}
+
+// RecordsQuery answers q; emit gets the rows in order (tqPlan.run).
+func (s *Store) RecordsQuery(ctx context.Context, q *RecordsQuery, emit func(*QueryResult, *QueryRow) (stop bool, err error)) (*QueryResult, error) {
+	p, _, done, err := s.tqOpen(q)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
 	return p.run(ctx, func(r *QueryRow) (bool, error) { return emit(&p.res, r) })
 }
 
@@ -342079,6 +342180,35 @@ func (s *Store) idxNamed(r *RecordsRoot) {
 	}
 }
 
+// tqFetch is a row by its posting against one of a scan (DF247 raw/lab.txt: they meet where an index gives 5% of the rows).
+const tqFetch = 16
+
+// reads is about how many rows the source itself reads for the plan.
+func (p *tqPlan) reads(rd *RecordsReader) (rows float64, err error) {
+	if p.res.Stats.Path != "keys" {
+		return float64(p.src.count()), nil
+	}
+	s, root := rd.s, rd.root
+	for i, r := range p.ranges {
+		if i == 64 {
+			rows *= float64(len(p.ranges)) / 64
+			break
+		}
+		a, err := s.idxRank(root.tree, r.lo)
+		if err != nil {
+			return 0, err
+		}
+		b := 1.0
+		if r.hi != "" {
+			if b, err = s.idxRank(root.tree, r.hi); err != nil {
+				return 0, err
+			}
+		}
+		rows += max(0, b-a) * float64(root.Records)
+	}
+	return rows, nil
+}
+
 // index chooses between the source and its indexes by about how many rows each would read. It changes how an answer is found, not
 // which it is: without an index the plan is complete.
 func (p *tqPlan) index(l []*tqIndex, fixed func(int) bool) error {
@@ -342086,28 +342216,9 @@ func (p *tqPlan) index(l []*tqIndex, fixed func(int) bool) error {
 	if st.Path == "count" || st.Path == "none" || len(l) == 0 {
 		return nil
 	}
-	const fetch = 16 // a row by its posting against one of a scan (DF247 raw/lab.txt: they meet where an index gives 5% of the rows)
-	s, root := l[0].rd.s, l[0].rd.root
-	rows := float64(p.src.count())
-	if st.Path == "keys" {
-		rows = 0
-		for i, r := range p.ranges {
-			if i == 64 {
-				rows *= float64(len(p.ranges)) / 64
-				break
-			}
-			a, err := s.idxRank(root.tree, r.lo)
-			if err != nil {
-				return err
-			}
-			b := 1.0
-			if r.hi != "" {
-				if b, err = s.idxRank(root.tree, r.hi); err != nil {
-					return err
-				}
-			}
-			rows += max(0, b-a) * float64(root.Records)
-		}
+	rows, err := p.reads(l[0].rd)
+	if err != nil {
+		return err
 	}
 	best := rows
 	if p.sorted == false && p.q.Limit > 0 && len(p.conj) == 0 {
@@ -342149,11 +342260,11 @@ func (p *tqPlan) index(l []*tqIndex, fixed func(int) bool) error {
 			}
 			est += float64(k)
 		}
-		cost := est * fetch
-		if ordered && p.q.Limit > 0 && len(p.aggs) == 0 && n >= len(p.conj) { // stops at the limit
-			cost = min(est, float64(p.q.Limit)) * fetch
+		cost := est * tqFetch
+		if ordered && p.q.Limit > 0 && !p.whole() && n >= len(p.conj) { // stops at the limit
+			cost = min(est, float64(p.q.Limit)) * tqFetch
 		}
-		if !ordered && len(p.aggs) == 0 && (p.q.Limit == 0 && est > tqMaxLimit/2 || p.q.Limit > tqMaxLimit) && p.q.Index == "" {
+		if !ordered && !p.whole() && (p.q.Limit == 0 && est > tqMaxLimit/2 || p.q.Limit > tqMaxLimit) && p.q.Index == "" {
 			st.Why = append(st.Why, fmt.Sprintf("%s: about %.0f rows, to be sorted", name, est))
 			continue
 		}
@@ -342162,7 +342273,7 @@ func (p *tqPlan) index(l []*tqIndex, fixed func(int) bool) error {
 			continue
 		}
 		best = cost
-		p.by, p.ranges, p.sorted = x, ranges, !ordered && len(p.aggs) == 0
+		p.by, p.ranges, p.sorted = x, ranges, !ordered && !p.whole()
 		st.Path, st.Index, st.Ranges, st.Estimate = "index", name, len(ranges), int64(est+0.5)
 	}
 	return nil
@@ -345464,6 +345575,838 @@ func (v *vecFlags) store(call vecCall, arg []string, gen uint64) (out json.RawMe
 		files = files[1:]
 	}
 	return json.Marshal(map[string]any{"root": x.Root, "field": f.Name, "type": f.Type, "vectors": n, "rows_without": without})
+}
+
+// =============================================================================
+// 16zz12. The nearest rows that a predicate selects (`zeros3 records nearest`, DF250)
+//
+// A request names one generation, a field with vectors, a vector, a distance and k, and says with an expression of section 16zz9 which
+// rows count. The answer is the k nearest of those rows, nearest first, ties by key. The predicate comes first in the meaning: a row for
+// which it is not true is never in an answer, whatever its distance, and one without a vector (null, missing, or for cosine without a
+// direction) has no distance and is not either. What is given for a row is read from the row: its fields, and the distance of its own
+// vector. An index, of values or of vectors, only says where to look.
+//
+// Exact, unless the request allows less. "complete": true says that every row the predicate selects was measured: the answer is then a
+// function of request and generation. With "approximate": true a graph over the vectors may lead instead, if one answers for exactly
+// these contents; the answer then says "complete": false, which means that a nearer row may have been missed, and nothing else. It still
+// never has a row that the predicate does not select, and never fewer than k if the graph can know that more are selected.
+//
+// Why the rows are found before the neighbours. How many of a query's neighbours a predicate selects does not follow from how many
+// rows it selects: with half of all rows selected but none of them near, a search for k/0.5 neighbours found one in ten
+// (DF250 raw/policy.txt). So no search is widened by a guess from the share of selected rows. Instead:
+//
+//  1. The selected rows are found by key ranges, an index of values or a scan, whichever section 16zz9 takes, as a set of keys.
+//  2. If they are few (nearExact for each place of the list that a walk keeps) all are measured. That is exact, and cheaper.
+//  3. Else the graph is walked through selected rows alone (ACORN's predicate subgraph): only they are measured, so that a walk never
+//     measures more rows than the exact way. A row that is not selected is gone through, to what it links to, where a node has
+//     few selected links. It starts at selected rows spread over the whole set, since the graph's own start may be in a part of it that the
+//     predicate has emptied.
+//  4. It goes on with a list twice as long, and through every row, until the k best stay the same: near or ordinary filters stop
+//     after two rounds, one that selects far from the vector takes more.
+//  5. Once it has measured half of the selected rows, or has nowhere to go on, all of them are measured instead. The
+//     answer is then exact and says so. So the worst case is one and a half times the exact way, and never a poor answer for it.
+//
+// Where finding the set would read more than nearSetRows rows, rows are judged one by one as the walk meets them, first a sample spread over the
+// graph, which also gives the starts. If the sample has hardly any selected row, or judging has cost what the set would, the set is made.
+//
+// Distances are those of nearVectors, which reads the rows' own vectors; less is nearer. Here a vector is a field of binary, its numbers as
+// little-endian float32, all finite, as many as the request's. l2sq is the sum of squared differences, ip the negative inner product, cosine
+// 1 - x.y/(|x||y|): float64, element i added to sum i mod 8, every operation rounded once, then ((s0+s4)+(s2+s6)) + ((s1+s5)+(s3+s7)), so
+// that the same bits come out on every machine.
+// =============================================================================
+
+const (
+	nearVersion = 1
+	nearMaxK    = 1 << 12
+	nearMaxDim  = 1 << 14
+	nearEffort  = 32   // the list of a walk at first, or twice k
+	nearSeeds   = 64   // selected rows that a walk starts at
+	nearSample  = 1024 // nodes judged to learn how many are selected
+	nearFew     = 16   // selected links of a node with which the first round is content
+	nearMaxSet  = 1 << 22
+)
+
+// Variables for tests and the lab.
+var (
+	nearExact   = 64             // selected rows, for each place of the list, that are measured without a walk
+	nearSetRows = int64(1 << 18) // rows read for a set without asking first whether the walk can do without
+	nearJudge   = int64(32)      // rows that a pass reads while one is judged by its key
+)
+
+var errNearWide = errors.New("records nearest: too many rows for a set")
+
+// RecordsNearest is a request.
+type RecordsNearest struct {
+	Version     int             `json:"version"`
+	From        RecordsAt       `json:"from"`
+	Fields      []tqField       `json:"fields,omitempty"` // as in RecordsQuery
+	Near        string          `json:"near"`             // the field with the vectors
+	Vector      json.RawMessage `json:"vector"`           // as a value of the field's type has it; of binary: an array of numbers
+	Metric      string          `json:"metric"`           // l2sq, ip or cosine
+	K           int             `json:"k"`
+	Where       *QueryExpr      `json:"where,omitempty"`
+	Select      []string        `json:"select,omitempty"`   // none: all but the vector
+	MaxRead     int64           `json:"max_read,omitempty"` // refuse to read more rows than this
+	Index       string          `json:"index,omitempty"`    // of values, as in RecordsQuery
+	Approximate bool            `json:"approximate,omitempty"`
+	Graph       string          `json:"graph,omitempty"`  // with approximate: the index of vectors that must be used
+	Effort      int             `json:"effort,omitempty"` // with approximate: the walk's list at first; more finds more
+	Explain     bool            `json:"explain,omitempty"`
+}
+
+func (q *RecordsNearest) UnmarshalJSON(b []byte) error {
+	type plain RecordsNearest
+	return exactJSON(b, (*plain)(q))
+}
+
+// NearestStats says how an answer was found.
+type NearestStats struct {
+	Path     string     `json:"path"`              // exact, walk, or "walk, exact": a walk that gave up
+	Rows     QueryStats `json:"rows"`              // how the selected rows were found
+	Matches  int64      `json:"matches"`           // selected rows; of a walk without a set: about
+	Measured int64      `json:"measured"`          // distances from rows
+	Without  int64      `json:"without,omitempty"` // selected rows without a vector
+	Walked   int64      `json:"walked,omitempty"`  // distances from the graph
+	Links    int64      `json:"links,omitempty"`   // nodes whose links were read
+	Judged   int64      `json:"judged,omitempty"`  // rows read to judge them, without a set
+	Rounds   int        `json:"rounds,omitempty"`
+	Why      []string   `json:"why,omitempty"`
+}
+
+// NearestResult is an answer. A row of it is {"distance":D,"row":{...}}.
+type NearestResult struct {
+	Root     RecordsAt         `json:"from"`
+	Fields   []tqField         `json:"fields"`
+	Complete bool              `json:"complete"`
+	Rows     []json.RawMessage `json:"rows"`
+	Stats    NearestStats      `json:"stats"`
+}
+
+// nearGraph is a proximity graph over the vectors of a generation, as a walk for one request needs it. It is a hint throughout: what it leads to is judged and
+// measured by the rows. Nodes are numbered from 0; one that is no row any more has the key "".
+type nearGraph interface {
+	nodes() int
+	entries() ([]uint32, error)                                   // where a search without a predicate would start, or better
+	links(of []uint32, each func(i int, to []uint32) error) error // what each node links to
+	keys(of []uint32, out []string) error                         // the stored keys of their rows
+	node(key string) (n uint32, ok bool, err error)               // and back
+	measure(of []uint32, out []float64) (exact bool, err error)   // distances, perhaps of shortened vectors
+	Close() error
+}
+
+// nearGraphOf opens a graph for a request that answers for exactly the contents of its generation (r.rd), its field and metric: r.q.Graph, or
+// any. Without one it says why.
+var nearGraphOf = func(r *nearRun, field *tqField) (g nearGraph, why string, err error) {
+	return nil, "there is no index of vectors", nil
+}
+
+// nearVectors measures rows of a generation by their own vectors. It is the authority for distances.
+type nearVectors interface {
+	// best is the k nearest, by distance and then key, of the rows with these stored keys, ascending; nil: of all rows. measured is how
+	// many of them have a distance, without how many do not.
+	best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error)
+}
+
+// nearVectorsOf opens the vectors of a field for a request.
+var nearVectorsOf = func(r *nearRun, field *tqField) (nearVectors, error) {
+	if field.Type.Kind != TypedBinary {
+		return nil, tqErr("near is a field of binary, little-endian float32; %q is %s", field.Name, field.Type)
+	}
+	x := &nearBinary{r, nearVector{metric: r.q.Metric}}
+	var l []*float32 // null would be taken for 0
+	if err := json.Unmarshal(r.q.Vector, &l); err != nil {
+		return nil, tqErr("the vector: %v", err)
+	}
+	if len(l) < 1 || len(l) > nearMaxDim {
+		return nil, tqErr("a vector has 1 to %d numbers", nearMaxDim)
+	}
+	some := false
+	for i, v := range l {
+		if v == nil {
+			return nil, tqErr("the vector: null at %d", i)
+		}
+		x.q.v, some = append(x.q.v, *v), some || *v != 0
+	}
+	if r.q.Metric == "cosine" && !some {
+		return nil, tqErr("the vector has no direction")
+	}
+	return x, nil
+}
+
+// nearVector is what rows are compared with.
+type nearVector struct {
+	metric string
+	v      []float32
+}
+
+func nearSum(s *[8]float64) float64 {
+	return ((s[0] + s[4]) + (s[2] + s[6])) + ((s[1] + s[5]) + (s[3] + s[7]))
+}
+
+// distance is from the vector in raw; ok is false if it has none. An error says that raw is no such vector.
+func (q *nearVector) distance(raw []byte) (d float64, ok bool, err error) {
+	if len(raw) != 4*len(q.v) {
+		return 0, false, fmt.Errorf("%d bytes are not a vector of %d float32", len(raw), len(q.v))
+	}
+	var sq, xy, xx, yy [8]float64
+	for i, v := range q.v {
+		x, y := float64(v), float64(math.Float32frombits(binary.LittleEndian.Uint32(raw[4*i:])))
+		if y-y != 0 {
+			return 0, false, fmt.Errorf("number %d of the vector is not finite", i)
+		}
+		if q.metric == "l2sq" {
+			e := x - y
+			sq[i&7] += float64(e * e) // a conversion keeps a machine from rounding product and sum together
+			continue
+		}
+		xy[i&7] += float64(x * y)
+		xx[i&7] += float64(x * x)
+		yy[i&7] += float64(y * y)
+	}
+	switch q.metric {
+	case "l2sq":
+		return nearSum(&sq), true, nil
+	case "ip":
+		return 0 - nearSum(&xy), true, nil
+	}
+	a, b := math.Sqrt(nearSum(&xx)), math.Sqrt(nearSum(&yy))
+	if a == 0 || b == 0 {
+		return 0, false, nil
+	}
+	return 1 - max(-1, min(1, nearSum(&xy)/float64(a*b))), true, nil
+}
+
+// nearBinary reads vectors out of fields of binary, row by row.
+type nearBinary struct {
+	r *nearRun
+	q nearVector
+}
+
+func (x *nearBinary) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {
+	r, h := x.r, nearBest{}
+	take := func(b *tqBatch, sel []int32) error {
+		if err := cmp.Or(ctx.Err(), r.p.decode(b, sel, []int{r.field})); err != nil {
+			return err
+		}
+		c := &b.cols[r.field]
+		for _, i := range sel {
+			var d float64
+			ok := c.state[i] == TypedPresent
+			if ok {
+				var err error
+				if d, ok, err = x.q.distance(c.b[i]); err != nil {
+					return fmt.Errorf("%w: field %q of row %x: %v", errQueryRow, r.q.Near, b.keys[i], err)
+				}
+			}
+			if !ok {
+				without++
+				continue
+			}
+			measured++
+			h.add(nearFound{d, b.keys[i]}, k)
+		}
+		return nil
+	}
+	if keys == nil {
+		err = r.rd.s.recBatches(r.rd, r.p.src.whole(), false, tqBatchRows, func(b *tqBatch) (bool, error) {
+			r.p.ready(b)
+			err := take(b, tqAll(len(b.keys)))
+			return err != nil, err
+		})
+	}
+	for l := range slices.Chunk(keys, tqBatchRows) {
+		b, err := r.rows(l)
+		if err == nil {
+			err = take(b, tqAll(len(l)))
+		}
+		if err != nil {
+			return nil, 0, 0, err
+		}
+	}
+	slices.SortFunc(h, nearFound.cmp)
+	return h, measured, without, err
+}
+
+// nearFound is a row with its distance.
+type nearFound struct {
+	d   float64
+	key string
+}
+
+func (a nearFound) cmp(b nearFound) int {
+	return cmp.Or(cmp.Compare(a.d, b.d), strings.Compare(a.key, b.key))
+}
+
+// nearBest keeps the k nearest; the last of them is on top.
+type nearBest []nearFound
+
+func (h nearBest) Len() int           { return len(h) }
+func (h nearBest) Less(i, j int) bool { return h[i].cmp(h[j]) > 0 }
+func (h nearBest) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *nearBest) Push(x any)        { *h = append(*h, x.(nearFound)) }
+func (h *nearBest) Pop() any          { l := *h; x := l[len(l)-1]; *h = l[:len(l)-1]; return x }
+
+// add takes x if it is one of the k nearest so far.
+func (h *nearBest) add(x nearFound, k int) {
+	if len(*h) < k {
+		heap.Push(h, x)
+	} else if x.cmp((*h)[0]) < 0 {
+		(*h)[0] = x
+		heap.Fix(h, 0)
+	}
+}
+
+// nearRun is a request being answered.
+type nearRun struct {
+	q     *RecordsNearest
+	p     *tqPlan // where, select, and how the selected rows are found
+	rd    *RecordsReader
+	field int
+	res   NearestResult
+	by    nearVectors
+	keys  []string            // the selected rows, ascending, if they were looked for
+	set   map[string]struct{} // the same, for a walk
+	reads int64               // rows that finding them reads, about
+	b     tqBatch             // scratch of rows by key
+}
+
+// RecordsNearest answers q.
+func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*NearestResult, error) {
+	switch {
+	case q.Version != nearVersion:
+		return nil, tqErr("version %d (this build speaks %d)", q.Version, nearVersion)
+	case q.K < 1 || q.K > nearMaxK:
+		return nil, tqErr("k is from 1 to %d", nearMaxK)
+	case q.Metric != "l2sq" && q.Metric != "ip" && q.Metric != "cosine":
+		return nil, tqErr("metric %q is not l2sq, ip or cosine", q.Metric)
+	case q.Effort < 0 || q.Effort > nearMaxSet || !q.Approximate && (q.Effort != 0 || q.Graph != ""):
+		return nil, tqErr("graph and effort belong to an approximate answer")
+	}
+	r := &nearRun{q: q}
+	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead, each: func([]string, []int32) error { return nil }}
+	p, rd, done, err := s.tqOpen(rq)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	r.p, r.rd = p, rd
+	if r.field = slices.IndexFunc(p.fields, func(f tqField) bool { return f.Name == q.Near }); r.field < 0 {
+		return nil, tqErr("there is no field %q", q.Near)
+	}
+	if r.by, err = nearVectorsOf(r, &p.fields[r.field]); err != nil {
+		return nil, err
+	}
+	if len(q.Select) == 0 {
+		p.sel = slices.DeleteFunc(p.sel, func(f int) bool { return f == r.field })
+	}
+	r.res.Root, r.res.Fields, r.res.Rows = p.res.Root, []tqField{}, []json.RawMessage{}
+	for _, f := range p.sel {
+		r.res.Fields = append(r.res.Fields, p.fields[f])
+	}
+	st := &p.res.Stats
+	if r.reads = st.Estimate * tqFetch; st.Path != "index" {
+		n, err := p.reads(rd)
+		if err != nil {
+			return nil, err
+		}
+		r.reads = int64(n)
+	}
+	var g nearGraph
+	if q.Approximate {
+		var why string
+		if g, why, err = nearGraphOf(r, &p.fields[r.field]); err != nil {
+			return nil, err
+		}
+		if g == nil {
+			if r.res.Stats.Why = append(r.res.Stats.Why, why); q.Graph != "" {
+				return nil, tqErr("graph %s: %s", q.Graph, why)
+			}
+		} else {
+			defer g.Close()
+		}
+	}
+	if q.Explain {
+		if r.res.Stats.Path = "exact"; g != nil {
+			r.res.Stats.Path = "walk"
+			r.res.Stats.Why = append(r.res.Stats.Why, fmt.Sprintf("exact if at most %d rows are selected", nearExact*r.list()))
+		}
+		r.res.Stats.Rows, r.res.Complete = *st, g == nil
+		return &r.res, nil
+	}
+	defer s.beginRead()()
+	var found []nearFound
+	if g != nil {
+		found, err = r.walk(ctx, g)
+	}
+	if err == nil && found == nil {
+		found, err = r.exact(ctx)
+		r.res.Complete = true
+	}
+	if err == nil {
+		err = r.answer(ctx, found)
+	}
+	if err != nil {
+		return nil, err
+	}
+	r.res.Stats.Rows = *st
+	return &r.res, nil
+}
+
+// list is how many nodes a walk keeps at first.
+func (r *nearRun) list() int { return max(cmp.Or(r.q.Effort, nearEffort), 2*r.q.K) }
+
+// exact measures every selected row. Keys that are not wanted for more are taken nearSetKeys at a time.
+func (r *nearRun) exact(ctx context.Context) ([]nearFound, error) {
+	st := &r.res.Stats
+	if st.Path == "" {
+		st.Path = "exact"
+	} else {
+		st.Path += ", exact"
+	}
+	best := nearBest{}
+	take := func(keys []string) error {
+		l, measured, without, err := r.by.best(ctx, keys, r.q.K)
+		for _, x := range l {
+			best.add(x, r.q.K)
+		}
+		st.Measured, st.Without = st.Measured+measured, st.Without+without
+		return err
+	}
+	if len(r.p.conj) == 0 {
+		err := take(nil)
+		st.Matches = st.Measured + st.Without
+		return best, err
+	}
+	if r.keys != nil {
+		return best, take(r.keys)
+	}
+	st.Matches = 0
+	err := r.find(ctx, take)
+	return best, err
+}
+
+// rows reads rows by ascending stored keys. Every key was read from this generation before.
+func (r *nearRun) rows(keys []string) (*tqBatch, error) {
+	b := &r.b
+	b.keys, b.rows = append(b.keys[:0], keys...), b.rows[:0]
+	at := r.rd.s.recSeeker(r.rd.root.tree)
+	for _, k := range keys {
+		raw, err := at.row(k)
+		if err != nil {
+			return nil, err
+		}
+		if raw == nil {
+			return nil, fmt.Errorf("%w: row %q, which an index names, is not there", errIndexCorrupt, k)
+		}
+		b.rows = append(b.rows, raw)
+	}
+	r.p.ready(b)
+	return b, nil
+}
+
+// answer reads the rows that were found, judges each by the whole expression, measures it, and writes the k nearest.
+func (r *nearRun) answer(ctx context.Context, found []nearFound) error {
+	keys := make([]string, len(found))
+	for i := range found {
+		keys[i] = found[i].key
+	}
+	slices.Sort(keys)
+	if len(keys) == 0 {
+		return nil
+	}
+	l, _, _, err := r.by.best(ctx, keys, r.q.K)
+	if err != nil {
+		return err
+	}
+	b, err := r.rows(keys)
+	if err != nil {
+		return err
+	}
+	sel, err := r.p.judge(b, nil)
+	if err == nil && len(sel) < len(keys) {
+		err = fmt.Errorf("%w: a row that an index names is not selected", errIndexCorrupt)
+	}
+	if err == nil {
+		err = r.p.decode(b, sel, r.p.sel)
+	}
+	if err != nil {
+		return err
+	}
+	res, size := QueryResult{Fields: r.res.Fields}, 0
+	row := QueryRow{vals: make([]TypedValue, len(r.p.sel))}
+	for _, x := range l {
+		at, _ := slices.BinarySearch(keys, x.key)
+		for j, f := range r.p.sel {
+			row.vals[j] = b.cols[f].get(r.p.fields[f].class, at)
+		}
+		text := TypedType{Kind: TypedFloat64}.appendJSON([]byte(`{"distance":`), &TypedValue{State: TypedPresent, F: x.d})
+		text = append(res.AppendRow(append(text, `,"row":`...), &row), '}')
+		if size += len(text); size > 4*tqReplyBytes {
+			return tqErr("the answer has more than %d bytes: select fewer fields", 4*tqReplyBytes)
+		}
+		r.res.Rows = append(r.res.Rows, text)
+	}
+	return nil
+}
+
+// find gives the keys of the selected rows, ascending and each once, to take: all in one call where it can hold them.
+func (r *nearRun) find(ctx context.Context, take func(keys []string) error) error {
+	keys := []string{}
+	flush := func() error {
+		if !slices.IsSorted(keys) { // by an index they come in its order; every row has one posting there, and ranges are apart
+			slices.Sort(keys)
+		}
+		r.res.Stats.Matches += int64(len(keys))
+		err := take(keys)
+		keys = []string{}
+		return err
+	}
+	r.p.q.each = func(l []string, sel []int32) error {
+		for _, i := range sel {
+			keys = append(keys, l[i])
+		}
+		if len(keys) > nearMaxSet {
+			return flush()
+		}
+		return nil
+	}
+	if _, err := r.p.run(ctx, nil); err != nil || len(keys) == 0 {
+		return err
+	}
+	return flush()
+}
+
+// ---- the walk ----------------------------------------------------------------------
+
+// nearNode is a node with its distance, as the graph has it.
+type nearNode struct {
+	d float64
+	n uint32
+}
+
+func (a nearNode) cmp(b nearNode) int { return cmp.Or(cmp.Compare(a.d, b.d), cmp.Compare(a.n, b.n)) }
+
+// nearHeap has the nearest node on top, or with far the farthest.
+type nearHeap struct {
+	l   []nearNode
+	far bool
+}
+
+func (h *nearHeap) Len() int           { return len(h.l) }
+func (h *nearHeap) Less(i, j int) bool { return (h.l[i].cmp(h.l[j]) < 0) != h.far }
+func (h *nearHeap) Swap(i, j int)      { h.l[i], h.l[j] = h.l[j], h.l[i] }
+func (h *nearHeap) Push(x any)         { h.l = append(h.l, x.(nearNode)) }
+func (h *nearHeap) Pop() any           { x := h.l[len(h.l)-1]; h.l = h.l[:len(h.l)-1]; return x }
+
+type nearBits []uint64
+
+func (b nearBits) has(n uint32) bool { return b[n>>6]>>(n&63)&1 != 0 }
+func (b nearBits) set(n uint32)      { b[n>>6] |= 1 << (n & 63) }
+
+// nearWalk is a walk through a graph.
+type nearWalk struct {
+	r    *nearRun
+	g    nearGraph
+	size int
+	// What is known of a node: judged, and if so selected; gone through; measured.
+	judged, selected, through, done nearBits
+
+	near  nearHeap // measured, not gone on from
+	best  nearHeap // the list: the nearest selected ones, the farthest on top
+	all   []nearNode
+	exact bool // the graph's distances are those of the rows
+	keys  []string
+	dist  []float64
+}
+
+// walk looks for the nearest rows by a graph. nil without an error: measure all instead.
+func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
+	st := &r.res.Stats
+	n := g.nodes()
+	words := (n + 63) / 64
+	w := &nearWalk{r: r, g: g, size: n, judged: make(nearBits, words), selected: make(nearBits, words), through: make(nearBits, words), done: make(nearBits, words),
+		best: nearHeap{far: true}, exact: true}
+	if n == 0 || r.p.res.Stats.Path == "none" {
+		return nil, nil
+	}
+	var seeds []uint32
+	st.Matches = int64(n)
+	if len(r.p.conj) > 0 && r.reads > nearSetRows {
+		for i := range min(nearSample, n) {
+			seeds = append(seeds, uint32(i*n/min(nearSample, n)))
+		}
+		if err := w.judge(ctx, seeds); err != nil {
+			return nil, err
+		}
+		if seeds = slices.DeleteFunc(seeds, func(x uint32) bool { return !w.selected.has(x) }); r.keys == nil {
+			st.Matches = int64(len(seeds)) * int64(n) / int64(min(nearSample, n))
+		}
+		if len(seeds) < nearFew && r.keys == nil {
+			if err := w.find(ctx); err != nil {
+				return w.wide(err)
+			}
+		}
+		seeds = nearSpread(seeds, nearSeeds)
+	} else if len(r.p.conj) > 0 {
+		if err := w.find(ctx); err != nil {
+			return w.wide(err)
+		}
+	}
+	list := r.list()
+	if st.Matches <= int64(nearExact)*int64(list) {
+		return nil, nil
+	}
+	if r.keys != nil {
+		seeds = seeds[:0]
+		for _, k := range nearSpread(r.keys, nearSeeds) {
+			if x, ok, err := g.node(k); err != nil {
+				return nil, err
+			} else if ok {
+				seeds = append(seeds, x)
+			}
+		}
+	}
+	st.Path = "walk"
+	from, err := g.entries()
+	if err == nil {
+		seeds = append(seeds, from...)
+		slices.Sort(seeds)
+		seeds = slices.Compact(seeds)
+		if err = w.judge(ctx, seeds); err == nil {
+			err = w.measure(seeds)
+		}
+	}
+	few := nearFew
+	var last []nearNode
+	for ; err == nil; list *= 2 {
+		st.Rounds++
+		settled := false
+		if settled, err = w.round(ctx, list, few); err != nil {
+			break
+		}
+		if !settled { // it is half way to the exact answer, or ran out of links: there may be parts that it did not get to
+			return nil, nil
+		}
+		top := slices.Clone(w.best.l)
+		slices.SortFunc(top, nearNode.cmp)
+		keep := min(len(top), r.q.K)
+		if st.Rounds > 1 && slices.Equal(top[:keep], last) {
+			if !w.exact {
+				keep = min(len(top), 4*r.q.K)
+			}
+			of := make([]uint32, keep)
+			for i := range of {
+				of[i] = top[i].n
+			}
+			keys := make([]string, keep)
+			if err = g.keys(of, keys); err != nil {
+				break
+			}
+			found := make([]nearFound, keep)
+			for i := range found {
+				found[i] = nearFound{top[i].d, keys[i]}
+			}
+			return found, nil
+		}
+		few, last = math.MaxInt, top[:keep]
+	}
+	return w.wide(err)
+}
+
+// wide lets a walk end where the set would be too large: everything is measured, in one pass that keeps k.
+func (w *nearWalk) wide(err error) ([]nearFound, error) {
+	if errors.Is(err, errNearWide) {
+		w.r.res.Stats.Why, err = append(w.r.res.Stats.Why, err.Error()), nil
+	}
+	return nil, err
+}
+
+// nearSpread is at most n of l, evenly.
+func nearSpread[T any](l []T, n int) (out []T) {
+	n = min(n, len(l))
+	for i := range n {
+		out = append(out, l[(2*i+1)*len(l)/(2*n)])
+	}
+	return out
+}
+
+// find makes the set for the walk.
+func (w *nearWalk) find(ctx context.Context) error {
+	r := w.r
+	r.keys, r.res.Stats.Matches = []string{}, 0
+	err := r.find(ctx, func(keys []string) error {
+		if r.keys = keys; len(keys) > nearMaxSet {
+			r.keys = nil
+			return errNearWide
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	r.set = make(map[string]struct{}, len(r.keys))
+	for _, k := range r.keys {
+		r.set[k] = struct{}{}
+	}
+	return nil
+}
+
+// judge learns which nodes are selected.
+func (w *nearWalk) judge(ctx context.Context, l []uint32) error {
+	var ask []uint32
+	for _, x := range l {
+		if int(x) >= w.size {
+			return fmt.Errorf("%w: a graph of %d nodes links to %d", errIndexCorrupt, w.size, x)
+		}
+		if !w.judged.has(x) {
+			w.judged.set(x)
+			ask = append(ask, x)
+		}
+	}
+	if len(ask) == 0 {
+		return nil
+	}
+	w.keys = slices.Grow(w.keys[:0], len(ask))[:len(ask)]
+	if err := w.g.keys(ask, w.keys); err != nil {
+		return err
+	}
+	r := w.r
+	if len(r.p.conj) == 0 {
+		for i, x := range ask {
+			if w.keys[i] != "" {
+				w.selected.set(x)
+			}
+		}
+		return nil
+	}
+	if r.set == nil && nearJudge*(r.res.Stats.Judged+int64(len(ask))) > r.reads {
+		if err := w.find(ctx); err != nil {
+			return err
+		}
+	}
+	if r.set != nil {
+		for i, x := range ask {
+			if _, ok := r.set[w.keys[i]]; ok {
+				w.selected.set(x)
+			}
+		}
+		return nil
+	}
+	of := make(map[string]uint32, len(ask))
+	var keys []string
+	for i, x := range ask {
+		if k := w.keys[i]; k != "" {
+			of[k] = x
+			keys = append(keys, k)
+		}
+	}
+	slices.Sort(keys)
+	if r.res.Stats.Judged += int64(len(keys)); r.q.MaxRead > 0 && r.res.Stats.Judged > r.q.MaxRead {
+		return fmt.Errorf("%w (%d; judged on a walk)", errQueryBudget, r.q.MaxRead)
+	}
+	b, err := r.rows(keys)
+	if err != nil {
+		return err
+	}
+	sel, err := r.p.judge(b, nil)
+	for _, i := range sel {
+		w.selected.set(of[b.keys[i]])
+	}
+	return err
+}
+
+// measure takes the distances of nodes that are judged. One that is not selected comes here only as a start: it leads, and is no answer.
+func (w *nearWalk) measure(l []uint32) error {
+	l = slices.DeleteFunc(l, func(x uint32) bool { return w.done.has(x) })
+	if len(l) == 0 {
+		return nil
+	}
+	w.dist = slices.Grow(w.dist[:0], len(l))[:len(l)]
+	exact, err := w.g.measure(l, w.dist)
+	if err != nil {
+		return err
+	}
+	w.exact = w.exact && exact
+	w.r.res.Stats.Walked += int64(len(l))
+	for i, x := range l {
+		w.done.set(x)
+		w.through.set(x)
+		y := nearNode{w.dist[i], x}
+		if heap.Push(&w.near, y); w.selected.has(x) {
+			w.all = append(w.all, y)
+			heap.Push(&w.best, y)
+		}
+	}
+	return nil
+}
+
+// round goes on from the nearest node until the list is full of nearer ones: then it is settled. It is not if it measured half of the
+// selected rows before, or has nowhere to go on.
+func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err error) {
+	st := &w.r.res.Stats
+	w.best.l = slices.Clone(w.all)
+	slices.SortFunc(w.best.l, func(a, b nearNode) int { return b.cmp(a) })
+	w.best.l = w.best.l[max(0, len(w.best.l)-list):] // farthest first is a heap
+	var next, lead, take []uint32
+	step := func(of []uint32) (selected int, err error) { // judges what nodes link to, measures what is selected of it
+		next = next[:0]
+		st.Links += int64(len(of))
+		if err := w.g.links(of, func(_ int, to []uint32) error { next = append(next, to...); return nil }); err != nil {
+			return 0, err
+		}
+		slices.Sort(next) // a node that two link to is one
+		next = slices.Compact(next)
+		if err := w.judge(ctx, next); err != nil {
+			return 0, err
+		}
+		take = take[:0]
+		for _, x := range next {
+			if w.selected.has(x) {
+				selected++
+				take = append(take, x)
+			}
+		}
+		err = w.measure(take)
+		for len(w.best.l) > list {
+			heap.Pop(&w.best)
+		}
+		return selected, err
+	}
+	for len(w.near.l) > 0 {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+		if len(w.best.l) >= list && w.near.l[0].d > w.best.l[0].d {
+			return true, nil
+		}
+		if 2*st.Walked >= st.Matches {
+			return false, nil
+		}
+		x := heap.Pop(&w.near).(nearNode)
+		got, err := step([]uint32{x.n})
+		if err != nil {
+			return false, err
+		}
+		lead = lead[:0]
+		for _, y := range next {
+			if !w.selected.has(y) && !w.through.has(y) {
+				lead = append(lead, y)
+			}
+		}
+		for len(lead) > 0 && got < few {
+			l := lead[:min(8, len(lead))]
+			lead = lead[len(l):]
+			for _, y := range l {
+				w.through.set(y)
+			}
+			more, err := step(l)
+			if err != nil {
+				return false, err
+			}
+			got += more
+		}
+	}
+	return false, nil
 }
 
 // =============================================================================
