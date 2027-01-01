@@ -383994,6 +383994,9 @@ func (x *GraphSchema) def() (*gphDef, error) {
 		t := &TypedSchema{Number: 1, Next: 2, Key: []uint32{1}, Fields: []TypedField{{ID: 1, Name: gphFieldID, Type: TypedType{Kind: TypedUint64}, Since: 1}}}
 		for i := range props {
 			p := props[i]
+			if gphReserved(p.Name) {
+				return nil, gphErr("property %q is called as a part of a vertex or edge is", p.Name)
+			}
 			if p.ID != 0 && p.ID != t.Next || p.Since > 1 {
 				return nil, gphErr("property %q: properties of a new graph are numbered as they are given, from 2", p.Name)
 			}
