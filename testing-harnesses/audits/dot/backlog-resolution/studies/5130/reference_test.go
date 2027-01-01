@@ -418,7 +418,7 @@ func TestNativeNestedProjectionEconomics5130(t *testing.T) {
 		check(a, a.old, orig, 3, "full")
 		v, e := a.s.Verify(true)
 		must(e)
-		if len(v.Issues) != 0 {
+		if !v.OK() {
 			t.Fatal("native deep", v.Issues)
 		}
 		must(a.s.Close())

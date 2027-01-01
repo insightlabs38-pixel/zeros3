@@ -1,0 +1,160 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -340336,16 +340336,18 @@
+ 
+ // QueryStats says how a query was carried out.
+ type QueryStats struct {
+-	Path     string   `json:"path"`             // keys (ranges of them), index, all, count (the root says it) or none (nothing can be selected)
+-	Index    string   `json:"index,omitempty"`  // its collection and generation
+-	Ranges   int      `json:"ranges,omitempty"` // of keys, or of the index
+-	Estimate int64    `json:"estimate,omitempty"`
+-	Why      []string `json:"why,omitempty"`    // indexes that were not used, and why
+-	Sorted   bool     `json:"sorted,omitempty"` // the order was made, in memory
+-	RowsRead int64    `json:"rows_read"`
+-	Selected int64    `json:"selected"`
+-	Decoded  int64    `json:"fields_decoded"`
+-	Batches  int64    `json:"batches"`
++	Path         string   `json:"path"`             // keys (ranges of them), index, all, count (the root says it) or none (nothing can be selected)
++	Index        string   `json:"index,omitempty"`  // its collection and generation
++	Ranges       int      `json:"ranges,omitempty"` // of keys, or of the index
++	Estimate     int64    `json:"estimate,omitempty"`
++	Why          []string `json:"why,omitempty"`    // indexes that were not used, and why
++	Sorted       bool     `json:"sorted,omitempty"` // the order was made, in memory
++	RowsRead     int64    `json:"rows_read"`
++	Selected     int64    `json:"selected"`
++	Decoded      int64    `json:"fields_decoded"`
++	Batches      int64    `json:"batches"`
++	SummaryNodes int64    `json:"summary_nodes,omitempty"`
++	SummaryHits  int64    `json:"summary_hits,omitempty"`
+ }
+ 
+ // QueryRow is a row of an answer: the fields of the selection, in its order.
+@@ -340964,21 +340966,22 @@
+ 
+ // tqPlan is a checked query over a source.
+ type tqPlan struct {
+-	src    tqSource
+-	q      *RecordsQuery
+-	res    QueryResult
+-	fields []tqField
+-	conj   []*tqNode
+-	sel    []int // the fields of an answer
+-	order  []int
+-	desc   []bool
+-	sorted bool // the order must be made
+-	back   bool // keys from the last to the first
+-	ranges []tqRange
+-	sum    [32]byte // of the query
+-	aggs   []*tqAgg
+-	after  *tqPlace
+-	by     *tqIndex // what gives the rows, if not the source itself
++	src     tqSource
++	q       *RecordsQuery
++	res     QueryResult
++	fields  []tqField
++	conj    []*tqNode
++	sel     []int // the fields of an answer
++	order   []int
++	desc    []bool
++	sorted  bool // the order must be made
++	back    bool // keys from the last to the first
++	ranges  []tqRange
++	sum     [32]byte // of the query
++	aggs    []*tqAgg
++	after   *tqPlace
++	by      *tqIndex                  // what gives the rows, if not the source itself
++	summary *TypedRangeSummaryRequest // fully proved aggregate interval
+ }
+ 
+ // tqPlace is where an answer stopped.
+@@ -341114,6 +341117,7 @@
+ 	if err := p.index(indexes, fixed); err != nil {
+ 		return nil, err
+ 	}
++	p.chooseRangeSummary()
+ 	slices.SortFunc(p.ranges, func(a, b tqRange) int { return strings.Compare(a.lo, b.lo) })
+ 	if p.res.Stats.Sorted = p.sorted; p.sorted && q.Limit > tqMaxLimit {
+ 		return nil, tqErr("an order that is not that of the keys or an index keeps at most %d rows: ask for less and go on with after", tqMaxLimit)
+@@ -341133,6 +341137,57 @@
+ 	return p, nil
+ }
+ 
++// chooseRangeSummary proves that the entire predicate denotes the native
++// primary-key prefix (or whole root). One fixed-width field is shared among
++// min/max/count and count(*); no residual expression or explicit access path
++// is skipped, and the ordinary max_read semantics remain unmodified.
++func (p *tqPlan) chooseRangeSummary() {
++	x, ok := p.src.(*tqTypedRows)
++	if !ok || p.q.MaxRead != 0 || p.q.Index != "" || p.by != nil || len(p.aggs) == 0 || len(p.ranges) != 1 {
++		return
++	}
++	field := -1
++	for _, a := range p.aggs {
++		if a.op != "count" && a.op != "min" && a.op != "max" {
++			return
++		}
++		if a.field < 0 {
++			continue
++		}
++		if p.fields[a.field].Type.bytes() {
++			return
++		}
++		if field >= 0 && field != a.field {
++			return
++		}
++		field = a.field
++	}
++	if field < 0 {
++		return
++	} // retain existing root-count plan
++	prefix := make([]TypedValue, len(p.conj))
++	seen := make([]bool, len(prefix))
++	for _, n := range p.conj {
++		if n.op != "eq" || n.other >= 0 || n.null || n.val.State != TypedPresent || n.field < 0 || n.field >= len(p.fields) {
++			return
++		}
++		f := p.fields[n.field]
++		k := f.Key - 1
++		if f.class == tqClassFloat || k < 0 || k >= len(prefix) || seen[k] {
++			return
++		}
++		prefix[k] = n.val
++		seen[k] = true
++	}
++	lo, hi, err := x.t.bounds(&TypedScan{Prefix: prefix})
++	if err != nil || p.ranges[0] != (tqRange{lo, hi}) {
++		return
++	}
++	p.summary = &TypedRangeSummaryRequest{Field: p.fields[field].Name, Prefix: prefix}
++	p.ranges = nil
++	p.res.Stats.Path = "summary-range"
++}
++
+ // token names the place after a row: a digest of the query, the generation and the place | u8 1 if sorted | values | the key.
+ func (p *tqPlan) token(at *tqPlace) string {
+ 	var b []byte
+@@ -341262,6 +341317,24 @@
+ 			a.n = p.src.count()
+ 		}
+ 		st.Selected = p.src.count()
++	} else if p.summary != nil {
++		q, err := p.src.(*tqTypedRows).t.SummarizeRange(ctx, *p.summary)
++		if err != nil {
++			return nil, err
++		}
++		for _, a := range p.aggs {
++			if a.field < 0 {
++				a.n = q.Rows
++				continue
++			}
++			a.n = q.Present
++			if a.op == "min" {
++				a.best = q.Min
++			} else if a.op == "max" {
++				a.best = q.Max
++			}
++		}
++		st.Selected, st.RowsRead, st.Decoded, st.SummaryNodes, st.SummaryHits = q.Rows, q.RowsDecoded, q.RowsDecoded, q.NodesRead, q.MemoHits
+ 	}
+ 	limit := p.q.Limit
+ 	if p.sorted && limit == 0 {
