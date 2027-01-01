@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"cmp"
+	"encoding/binary"
 	"errors"
 	"maps"
 	"math/rand/v2"
@@ -132,6 +133,9 @@ func TestDF254AnnParts(t *testing.T) {
 		w := df254Sound(t, s, one.ID, 0)
 		whole := df254Recall(t, s, one.ID, id, rows, c.metric, 64, c.ask)
 		t.Logf("%s: %d steps, links %d and %d, twins %d, recall %.3f, in one piece %.3f", c.name, x.Steps, v.Links, w.Links, v.Twins, recall, whole)
+		if i == 0 && v.Links < w.Links*95/100 {
+			t.Errorf("%s: %d links, in one piece %d", c.name, v.Links, w.Links)
+		}
 		if recall < whole-.06 || v.Twins != w.Twins || one.Steps != 2 {
 			t.Errorf("%s: recall %.3f, in one piece %.3f; twins %d, %d", c.name, recall, whole, v.Twins, w.Twins)
 		}
@@ -162,7 +166,10 @@ func TestDF254AnnParts(t *testing.T) {
 		// Cut after every step, also those within one (they are smaller here), and the store opened again.
 		all := annStepOps
 		for _, ops := range []int{all, 150} {
-			annStepOps = ops
+			if annStepOps = ops; ops < all { // and a step of rows ends before the source does
+				df249Set(t, &annStageRows, 300)
+				df249Set(t, &annStepBytes, 32<<10)
+			}
 			ann, cuts := "", 0
 			for done := false; !done; {
 				func() {
@@ -189,7 +196,7 @@ func TestDF254AnnParts(t *testing.T) {
 					}
 					done = true
 				}()
-				if cuts > 400 {
+				if cuts > 900 {
 					t.Fatal("it does not get on")
 				}
 				if cuts%8 == 0 && !done { // publishing is done over after a cut: let it
@@ -212,7 +219,7 @@ func TestDF254AnnParts(t *testing.T) {
 				t.Fatalf("generations %v", g)
 			}
 		}
-		annStepOps = all
+		annStepOps, annStageRows, annStepBytes = all, 1<<13, 64<<20
 	}
 }
 
@@ -288,7 +295,7 @@ func TestDF254AnnStage(t *testing.T) {
 		}
 	}
 	mustOK(t, err)
-	if y.How != "rebuilt" || !y.Resumed || txns < 3 || linked < 2 || len(phases) < 5 || y.State.Built != 1500 {
+	if y.How != "rebuilt" || !y.Resumed || txns < 3 || linked < 2 || len(phases) < 5 || y.State.Built != 1500 || y.State.Gen != must2(s.RecordsRootAt(id, 0)).Gen {
 		t.Fatalf("%+v; phases %v, %d transactions, %d times linked", y, phases, txns, linked)
 	}
 	rd := must2(s.AnnOpen(x.ID, 0))
@@ -331,8 +338,17 @@ func TestDF254AnnStage(t *testing.T) {
 			}
 		}
 	}
+	// More die beside the build than an index bears: it is not packed, for its generations have what is staged.
+	del := slices.Sorted(maps.Keys(rows))[:len(rows)*2/5]
+	for _, k := range del {
+		delete(rows, k)
+	}
+	df249Put(t, s, id, nil, del)
+	if y, err = s.AnnRefresh(x.ID, AnnRefreshOptions{Steps: 1}); !errors.Is(err, errAnnPaused) || !y.Resumed || y.Packed || y.State.Dead < len(del) {
+		t.Fatalf("%v %+v", err, y)
+	}
 	z := must2(s.AnnRefresh(x.ID, AnnRefreshOptions{}))
-	if z.How != "rebuilt" {
+	if z.How != "rebuilt" || !z.Resumed || z.State.Dead*annDeadShare > z.State.Vertices {
 		t.Fatalf("%+v", z)
 	}
 	df249GC(t, s)
@@ -358,6 +374,13 @@ func TestDF254AnnStageRefusals(t *testing.T) {
 	id := df249Create(t, s, rows)
 	x := must2(s.AnnCreate(VectorIndexDef{Source: id, Field: IndexField{Path: "v"}, Dim: 16, Degree: 10, Effort: 40}, AnnRefreshOptions{}))
 	tried := 0
+	run := func(fn func(r *annRun)) func(b []byte) []byte {
+		return func(b []byte) []byte {
+			r := must2(annRunOf(b, 16, 1000, 1000))
+			fn(r)
+			return r.encode()
+		}
+	}
 	for _, c := range []struct {
 		phase, key string
 		how        func(b []byte) []byte // nil: it is gone
@@ -365,13 +388,29 @@ func TestDF254AnnStageRefusals(t *testing.T) {
 		{"place", "r", func(b []byte) []byte { return b[:len(b)-1] }},
 		{"place", "r", nil},
 		{"place", "r", func(b []byte) []byte { b[1] = 120; return b }}, // another entry
+		{"place", "r", run(func(r *annRun) { // a row less
+			n := len(r.keys) - 1
+			r.keys, r.pts, r.entry, r.border, r.d = r.keys[:n], r.pts[:n], r.entry[:n], r.border[:n], r.d[:n]
+		})},
+		{"place", "r", run(func(r *annRun) { r.entry[3] = 37 })}, // of the last part
+		{"place", "r", run(func(r *annRun) { r.keys[3] = r.keys[2] })},
 		{"graph", "\x02", nil},
 		{"graph", "x", func(b []byte) []byte { b[1] = 0; return b }},
 		{"graph", "n", func(b []byte) []byte { return b[:1] }},
 		{"merge", "l", nil},
 		{"merge", "l", func(b []byte) []byte { b[len(b)-1] = 0xff; return b }},
+		{"merge", annPartKey("l", 0, 1), nil}, // what another part says of the first one's border
 		{"join", "\x03", func(b []byte) []byte { return append(b, 0) }},
 		{"publish", "k", nil},
+		{"publish", "k", func(b []byte) []byte { // a key less
+			n, k := binary.Uvarint(b)
+			out, r := binary.AppendUvarint(nil, n-1), ftReader{b: b[k:]}
+			for range n - 1 {
+				r.take(int(r.uint(recMaxKey)))
+				r.uint(1 << 32)
+			}
+			return append(out, b[k:len(b)-len(r.b)]...)
+		}},
 		{"publish", "k", func(b []byte) []byte { b[len(b)-1]++; return b[:len(b)-1] }},
 		{"publish", "\x05", func(b []byte) []byte { b[0]++; return b }},
 		{"place", "", func(b []byte) []byte { return bytes.Replace(b, []byte(`"rows":1500`), []byte(`"rows":1400`), 1) }},
@@ -430,13 +469,27 @@ func TestDF254AnnStageRefusals(t *testing.T) {
 			t.Fatalf("%x stays", k)
 		}
 	}
+	// One that began with other contents under the name and number of its source's generation is not gone on with.
+	if _, err = s.AnnRefresh(x.ID, AnnRefreshOptions{Rebuild: true, Steps: 1}); !errors.Is(err, errAnnPaused) {
+		t.Fatal(err)
+	}
+	rd = must2(s.RecordsOpen(x.ID, 0))
+	b, _, _ = rd.Get(annKeyStage)
+	at := bytes.Index(b, []byte(`"contents":"`)) + 12
+	b[at] = "1234567890abcdef0"[bytes.IndexByte([]byte("0123456789abcdef"), b[at])]
+	must2(s.RecordsCommit(x.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: annKeyStage, Value: b}}, Note: rd.root.Note, index: true}))
+	rd.Close()
+	if y = must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})); y.Resumed || y.How != "rebuilt" {
+		t.Fatalf("other contents: %+v", y)
+	}
+	df254Sound(t, s, x.ID, 0)
 	// A row that is no vector stops a build before anything is staged.
 	df249Put(t, s, id, df249Model{4242: make([]float32, 3)}, nil)
 	g := must2(s.RecordsRootAt(x.ID, 0)).Gen
 	if _, err := s.AnnRefresh(x.ID, AnnRefreshOptions{Rebuild: true}); !errors.Is(err, errAnnVector) || must2(s.RecordsRootAt(x.ID, 0)).Gen != g {
 		t.Fatalf("a row that is no vector: %v", err)
 	}
-	if tried != 13 {
+	if tried != 18 {
 		t.Fatal(tried)
 	}
 }

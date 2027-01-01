@@ -1,0 +1,27 @@
+passes no defect (TestDF254Ann.*): 
+caught the neighbours of the dead are not asked (TestDF254AnnRepair): zeros3_df254_test.go:733: links: 24634, then 19803, 120 new, 93 both ways
+caught new links go one way (TestDF254AnnRepair): zeros3_df254_test.go:733: links: 24634, then 21529, 2843 new, 801 both ways
+caught the tail before the walk (TestDF254AnnRepair): zeros3_df254_test.go:783: beside a tail that is near: recall 0.20
+caught entries are never fewer (TestDF254AnnRepair): zeros3_df254_test.go:752: 245 entries of 2720 rows
+caught no heir for a dead twin (TestDF254AnnRepair|TestDF254AnnUpkeep): zeros3_df254_test.go:556: generation 0: [vertex 137: 136 does not have it as a twin vertex 138: 136 does not have it as a twin vertex 139: 136 does not have it as a twin 
+caught dead entries stay (TestDF254AnnUpkeep): zeros3_df254_test.go:556: generation 0: [vertex 0 links to 18, which is not in the graph vertex 0 links to 22, which is not in the graph vertex 1 links to 16, which is no
+caught repaired ones are not counted (TestDF254AnnUpkeep|TestDF254AnnRepair): zeros3_df254_test.go:553: step 1: more is due at once
+caught packing forgets the entries' new numbers (TestDF254AnnUpkeep): zeros3_df254_test.go:569: l2sq: repaired 1923, packed 5 times, recall 1.000, built anew 1.000
+caught packing beside a build takes what is staged (TestDF254AnnStage): zeros3_df254_test.go:348: vector index: corrupt: 6500000000 is not staged (the build in parts is given up, the next refresh begins anew) <nil>
+caught a refresh that was cut begins with a build (TestDF254AnnUpkeepCut|TestDF254AnnParts): zeros3_df254_test.go:631: cut at 1: &{ID:01a2d1a0-238c-7574-a09d-8e0bc3cf765f Root:0x28071970d340 State:{IndexBinding:{Source:01a2d1a0-233c-709a-8c70-cc8b28231d50 Gen:3 C
+caught the plan goes ahead of the pages (TestDF254AnnParts): panic: vector index: corrupt: the plan of its build: the rows of its parts (the build in parts is given up, the next refresh begins anew) [recovered, repanicked]
+caught rows after the cut are read twice (TestDF254AnnParts): panic: vector index: corrupt: 1985 rows, and 1979 before (the build in parts is given up, the next refresh begins anew) [recovered, repanicked]
+MISSED a build of another source generation goes on (TestDF254AnnStage): 
+caught the source is not looked for again (TestDF254AnnStage): panic: records: no such collection or generation [recovered, repanicked]
+caught the live index is left behind (TestDF254AnnStage): zeros3_df254_test.go:291: vector index: no generation of the index answers for this generation of its source: 01a2d1a0-176c-751d-b879-8e46595160b8/0000000000000003, index
+caught what was built stays at its generation (TestDF254AnnStage): zeros3_df254_test.go:299: &{ID:01a2d1a0-1806-795a-8c99-264c78248d58 Root:0x2583f3fee160 State:{IndexBinding:{Source:01a2d1a0-17f8-7305-ad8f-975b4e847780 Gen:2 Commitment:
+caught the report is lost (TestDF254AnnStage): zeros3_df254_test.go:303: report ""
+caught the steps of a call are not counted (TestDF254AnnParts|TestDF254AnnStage): zeros3_df254_test.go:161: free: another index after 0 calls, of 23 steps
+MISSED links from other parts are left out (TestDF254AnnParts): 
+caught what no way leads to stays so (TestDF254AnnParts): zeros3_df254_test.go:118: generation 0: [no way leads to 4 vertices, such as 202]
+caught lists merged are not counted (TestDF254AnnStageRefusals): zeros3_df254_test.go:446: merge: "l\x00\x00\x00\x00\x00\x00\x00\x01" altered: <nil>
+caught keys staged are not counted (TestDF254AnnStageRefusals): zeros3_df254_test.go:446: publish: "k" altered: <nil>
+MISSED runs are not counted (TestDF254AnnStageRefusals): 
+caught another part's rows are taken (TestDF254AnnStageRefusals): zeros3_df254_test.go:446: place: "r" altered: <nil>
+caught a stage that is damaged stays (TestDF254AnnStage.*): zeros3_df254_test.go:329: given up not once
+caught the plan of another definition is taken (TestDF254AnnStageRefusals): zeros3_df254_test.go:464: &{ID:01a2d1a0-26cf-7900-b9e2-35c5a5143f33 Root:0x373a73a06000 State:{IndexBinding:{Source:01a2d1a0-26c3-760c-a5a0-5699318d8a72 Gen:2 Commitment:

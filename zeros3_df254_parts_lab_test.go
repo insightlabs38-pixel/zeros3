@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"runtime"
+	"runtime/pprof"
 	"slices"
 	"strconv"
 	"strings"
@@ -290,19 +292,39 @@ func TestDF254LabBuild(t *testing.T) {
 		steps := 0
 		var longest time.Duration
 		at := time.Now()
+		last := at
+		stop := make(chan bool)
+		if f := os.Getenv("DF254_HEAP"); f != "" { // a profile of the heap where it is largest
+			go func() {
+				most := uint64(0)
+				var m runtime.MemStats
+				for {
+					select {
+					case <-stop:
+						return
+					case <-time.After(100 * time.Millisecond):
+					}
+					if runtime.ReadMemStats(&m); m.HeapAlloc > most+most/20 {
+						most = m.HeapAlloc
+						w := must2(os.Create(f + "." + room))
+						pprof.Lookup("heap").WriteTo(w, 0)
+						w.Close()
+					}
+				}
+			}()
+		}
 		peak := df254Peak(func() {
 			testHook = func(p string) {
 				if p == hookIndexStep {
 					steps++
-					if d := time.Since(at); d > longest {
-						longest = d
-					}
+					longest, last = max(longest, time.Since(last)), time.Now()
 				}
 			}
 			res = must2(s.AnnCreate(VectorIndexDef{Source: x.id, Field: IndexField{Path: "v"}, Dim: len(qs[0]), Metric: metric}, AnnRefreshOptions{}))
 			testHook = nil
 		})
 		took := time.Since(at)
+		close(stop)
 		x.ann = res.ID
 		out := ""
 		for _, e := range []int{40, 80, 160, 320} {
@@ -314,7 +336,7 @@ func TestDF254LabBuild(t *testing.T) {
 			t.Fatal(c.Problems)
 		}
 		root := must2(s.RecordsRootAt(res.ID, 0))
-		fmt.Printf("%s %d x %d, part %d MiB: %.1f s, heap +%.0f MB, %d generations, written %.1f MB (disk +%.1f), index %.1f MB, entries %d, links %.1f%s\n", name, n, len(qs[0]), mib, took.Seconds(), float64(peak)/1e6, steps,
+		fmt.Printf("%s %d x %d, part %d MiB: %.1f s, heap +%.0f MB, %d generations at most %.1f s apart, written %.1f MB (disk +%.1f), index %.1f MB, entries %d, links %.1f%s\n", name, n, len(qs[0]), mib, took.Seconds(), float64(peak)/1e6, steps, longest.Seconds(),
 			float64(res.Bytes+res.NodeBytes)/1e6, float64(dirBytes(t, dir)-was)/1e6, float64(root.KeyBytes+root.ValueBytes)/1e6, res.State.Entries, float64(c.Links)/float64(res.State.Rows), out)
 	}
 	mustOK(t, s.Close())
@@ -326,6 +348,5 @@ func df254Knobs() {
 			*p = n
 		}
 	}
-	num("DF254_WITH", &annRepairWith)
 	num("DF254_SHARE", &annRepairShare)
 }
