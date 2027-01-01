@@ -1,6 +1,6 @@
 # go test -tags df253lab -run TestDF253Lab: in the store, in process, one question at a time; 4 vCPU, 15 GiB, ext4, Go 1.27.5, 2027-01-01. Inputs: DF249's code/data.py from ann-benchmarks.com and Qdrant's
 # dbpedia_openai_100K (rows a fixed random sample; questions are other rows of the sets, held out); islands and dups are synthetic. cold: nothing in this store's memory, files in the system's cache.
-# The code is that before pages of a question were asked for together (zeros3.go blob f345eb2b; the same recall); what that changed is the A/B at the end.
+# The code is that before pages of a question were asked for together (zeros3.go blob ead14603; the same recall); what that changed is the A/B at the end.
 # Chosen on sift and glove: 2 deviations; on glove, glove1m, openai and lastfm: the number of cells. fashion, nytimes, islands and dups had no part in either.
 fashion == 30000 rows of 784, l2sq: loaded in 0.3 s, store 25.0 MB
 fashion cells: built in 1.4 s on 4 cores, heap +177 MB, disk +13.7 MB = 457.0 bytes a row; 173 cells, the largest 486
