@@ -228966,6 +228966,7 @@ type selPlanner struct {
 	memory  int64
 	largest int       // values in a footer
 	table   *selTable // the member is a table: columns are fields (DF218)
+	known   bool      // only facts that are there are used (section 16zz18)
 
 	dels     *selDelCache
 	delBytes int64
@@ -229001,6 +229002,9 @@ func (p *selPlanner) facts(x *selSource, leaf, g int, filter bool) (*colFacts, e
 		if f == nil {
 			f = s.facts.get(s, full)
 		}
+	}
+	if f == nil && p.known {
+		return &colFacts{why: "not known"}, nil
 	}
 	if f == nil {
 		s.selSlots() <- struct{}{}
@@ -229442,6 +229446,36 @@ func (p *selPlanner) equality(d *TableDeleteFile) (*selEqSet, error) {
 	return x, nil
 }
 
+// equals adds to gone the rows of row group g whose values a set of equality deletes has.
+func (x *selSource) equals(p *selPlanner, e *selEqSet, ra io.ReaderAt, file *repPQFile, g int, gone map[int]bool) error {
+	m := x.meta
+	var key []byte
+	cols := make([]*pqFlat, len(e.ids))
+	for k, id := range e.ids {
+		l, el, ok := m.selTopLeaf(id, x.tableNames(p))
+		if !ok {
+			if slices.ContainsFunc(m.names, func(n string) bool { id2, _ := tcGet[int64](m.schema[m.have[n].from], 9); return int(id2) == id }) {
+				return viewErr("equality deletes compare field %d, which %s has in a nested or repeated column", id, x.f.path)
+			}
+			continue // the file lacks the column: its rows have null there
+		}
+		if !selSameType(el, e.types[k]) {
+			return viewErr("equality deletes compare field %d, which %s stores otherwise than its delete file", id, x.f.path)
+		}
+		var err error
+		if cols[k], err = pqDecodeFlat(ra, file, &file.RowGroups[g].Chunks[l]); err != nil {
+			return err
+		}
+	}
+	at := make([]int, len(cols))
+	for row := range int(m.groups[g].rows) {
+		if key = selEqKey(key, cols, at, row); e.keys[string(key)] { // a column that the file lacks is null in every row
+			gone[row] = true
+		}
+	}
+	return nil
+}
+
 // deletes takes out of the row groups of x that the selection keeps the rows that the table deletes.
 func (p *selPlanner) deletes(x *selSource) error {
 	f, m := x.f, x.meta
@@ -229484,7 +229518,6 @@ func (p *selPlanner) deletes(x *selSource) error {
 	}
 	kept := f.groups[:0]
 	f.kept = 0
-	var key []byte
 	for _, g := range f.groups {
 		rows := m.groups[g].rows
 		gone := map[int]bool{}
@@ -229496,28 +229529,8 @@ func (p *selPlanner) deletes(x *selSource) error {
 			gone[int(q-starts[g])] = true
 		}
 		for _, e := range eqs {
-			cols := make([]*pqFlat, len(e.ids))
-			for k, id := range e.ids {
-				l, el, ok := m.selTopLeaf(id, x.tableNames(p))
-				if !ok {
-					if slices.ContainsFunc(m.names, func(n string) bool { id2, _ := tcGet[int64](m.schema[m.have[n].from], 9); return int(id2) == id }) {
-						return viewErr("equality deletes compare field %d, which %s has in a nested or repeated column", id, f.path)
-					}
-					continue // the file lacks the column: its rows have null there
-				}
-				if !selSameType(el, e.types[k]) {
-					return viewErr("equality deletes compare field %d, which %s stores otherwise than its delete file", id, f.path)
-				}
-				var err error
-				if cols[k], err = pqDecodeFlat(ra, file, &file.RowGroups[g].Chunks[l]); err != nil {
-					return err
-				}
-			}
-			at := make([]int, len(cols))
-			for row := range int(rows) {
-				if key = selEqKey(key, cols, at, row); e.keys[string(key)] { // a column that the file lacks is null in every row
-					gone[row] = true
-				}
+			if err := x.equals(p, e, ra, file, g, gone); err != nil {
+				return err
 			}
 		}
 		switch n := int64(len(gone)); {
@@ -282927,7 +282940,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
-	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "sql": true, // DF247, DF250, DF259
+	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "sql": true, "POST " + zeros3RecordsPrefix + "relation": true, // DF247, DF250, DF256-DF259
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
@@ -283023,7 +283036,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql", "POST relation": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
@@ -331518,6 +331531,24 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 			}
 		}
 		return s.queryReply(ctx, &x)
+	case "POST relation": // section 16zz18
+		q := parseVolQuery(rawQuery)
+		if q.err != nil {
+			return nil, q.err
+		}
+		var x RelRequest
+		if err := volJSON(body, &x); err != nil {
+			return nil, err
+		}
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		kind, none := "tree", errNoSuchFileTree
+		if x.From.Kind == "records" {
+			kind, none = "records", errNoSuchRecords
+		}
+		if err := s.ownHas(o, kind, x.From.ID, none); err != nil {
+			return nil, err
+		}
+		return s.relationReply(ctx, &x)
 	case "POST nearest": // section 16zz12
 		q := parseVolQuery(rawQuery)
 		if q.err != nil {
@@ -331653,6 +331684,13 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errRecordsMerge, http.StatusConflict, "RecordsMergeConflict"},
 		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
 		{errQuery, http.StatusBadRequest, "InvalidArgument"},
+		{errRelValue, http.StatusUnprocessableEntity, "ExpressionFailed"}, // section 16zz18
+		{errRelToken, http.StatusBadRequest, "InvalidToken"},
+		{errRelRead, http.StatusUnprocessableEntity, "NotReadable"},
+		{errRel, http.StatusBadRequest, "InvalidArgument"},
+		{errNoSuchTable, http.StatusNotFound, "NoSuchTable"},
+		{errNoSuchFileTree, http.StatusNotFound, "NoSuchTree"},
+		{fs.ErrNotExist, http.StatusNotFound, "NoSuchFile"},
 		{errQueryToken, http.StatusBadRequest, "InvalidToken"},
 		{errQueryBudget, http.StatusBadRequest, "QueryTooBroad"},
 		{errQueryRow, http.StatusConflict, "RowsAreNotAsDeclared"},
@@ -361244,6 +361282,5087 @@ func (s *Store) VectorPlaces(source, field string, gen uint64) (out []VectorPlac
 }
 
 // =============================================================================
+// 16zz18. Relations: typed batches over record collections, tables and Parquet files, expressions and scans (`zeros3 relation`, DF256)
+//
+// A relation is the rows of one pinned root: a generation of a record collection (sections 16zz4, 16zz6), a snapshot of a table (16zz2), or Parquet
+// files of a generation of a file tree. Operators pull batches of its rows through each other (RelOp). A batch has one column per field, for the same rows:
+// up to RelBatchRows of them, fewer where values are long. It is lent until the next one is asked for; CopyTo makes one that is owned, with the bytes that
+// its rows need and no page or node behind them.
+//
+// Columns. Types are those of section 16zz6. Integers, booleans, timestamps and decimals of up to 18 digits are int64, uint64 and longer decimals 128 bits,
+// floats float64, text and binary slices, or codes into a dictionary that the rows of a row group share. A state beside them says whether a row has a value, null, or
+// not even the field (missing); no states: every row has a value. What a column holds where there is no value is undefined. A selection lists the rows that
+// count, ascending; values stay where they are when rows drop out.
+//
+// Rows have an identity that stays: the key of a record, or the file (by its place in the relation's order of paths) and the position in it, before deletes. With the pin it
+// names the row for good. Batches come in that order, whatever the number of workers, and so do rows in them.
+//
+// Expressions. A tree of operations (RelExpr), typed when it is compiled; what does not fit is refused then.
+//   - Truth has three values. Null and missing are unknown to every comparison and operation; and, or and not follow SQL. A row is selected if the condition is true.
+//   - Numbers of different types compare by value, exactly: no side is rounded to the other's type, so equality is transitive. NaN equals NaN and is greater than every other number, -0
+//     equals 0, text and binary order by bytes.
+//   - A literal without a type takes that of the operand beside it, if it is a value of it. Else 1 is int64, 1.5 decimal(2,1), 1e3 float64, "x" text.
+//   - Arithmetic of integers gives int64 (uint64 if a uint64 meets no signed one), of decimals a decimal wide enough for the exact result, of at most 38 digits; with a float it is float64, IEEE 754.
+//     Division of integers drops the remainder; decimals are divided as floats, after a cast. Two timestamps have a difference in microseconds.
+//   - What does not fit its type, a division of integers by zero, and a cast that is none, are errors and never wrap or become null (try_cast gives null). Casts to fewer digits round half away from zero, floats to
+//     integers half to even.
+//   - and, or, if and coalesce look at operands from left to right and only as far as they need to, row by row, and a condition stops at the first of its conjuncts that is not true.
+//
+// Errors. An expression that fails for a row ends the answer there: the rows before it were given, and the error names it. So where an answer ends does not depend on batches, workers, or
+// what was left unread; a limit that is reached first hides the error, as if rows came one by one. Damage in what is read is reported when it is met, if that is before the limit or not.
+//
+// Reading Parquet. A column chunk is read by pages as rows are asked for: first the columns of a conjunct, for the rows that are left by those before it, then those of the answer. A page without a wanted row is
+// passed over unread. Levels, indexes and values are decoded for the batch and not for the page, where the encoding allows it. A page's checksum is compared if it has one (the store has proven the file's bytes already).
+// Limits bound what a batch brings into memory by the sizes in page headers, which are read before pages are.
+//
+// Leaving out row groups changes no answer: conjuncts before the first that can fail, of a form that section 16ze2 judges, and facts about values that were decoded under the identity of their chunks. What a footer claims is
+// used only if a request says so. Key ranges of records are found in the same way (16zz9). What is left out is counted, and why.
+//
+// Not here: joins, groups and orders (DF257), choices by cost (DF258), a language (DF259). Repeated columns and types without a place in section 16zz6 are listed as not readable.
+// =============================================================================
+
+const (
+	relVersion   = 1
+	RelBatchRows = 1024
+	relBatchMax  = 1 << 16
+	relBytes     = 8 << 20 // values that one batch brings in, about: a page at least for each column
+	relMaxNodes  = 4096
+	relMaxDepth  = 64
+	relMaxFields = 1 << 14
+	relFilesMax  = 10_000 // of a tree that is no table
+	relWorkers   = 64
+)
+
+var (
+	errRel      = errors.New("relation: invalid argument")
+	errRelValue = errors.New("relation: an expression has no value")
+	errRelRead  = errors.New("relation: cannot be read")
+	errRelToken = errors.New("relation: the token is of another request or state")
+)
+
+func relErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errRel}, a...)...)
+}
+
+// ---- columns and batches ---------------------------------------------------------------
+
+// RelField is a column of a relation or of what an operator gives.
+type RelField struct {
+	Name string    `json:"name"`
+	Type TypedType `json:"type"`
+	Key  int       `json:"key,omitempty"` // its place in the key of a record, from 1
+	ID   int64     `json:"id,omitempty"`  // the number of a table's or a collection's field, which renaming keeps
+}
+
+// relForm says which slice of a column has the values of a type.
+func relForm(t TypedType) byte {
+	switch t.Kind {
+	case TypedFloat32, TypedFloat64:
+		return 'f'
+	case TypedText, TypedBinary, TypedVector, TypedSparse:
+		return 'b'
+	case TypedUint64:
+		return 'w'
+	case TypedDecimal:
+		if t.Precision > 18 {
+			return 'w'
+		}
+	}
+	return 'i'
+}
+
+// RelDict is a dictionary. It does not change.
+type RelDict struct{ B [][]byte }
+
+// RelCol is a column of a batch. State is nil if every row has a value. Text and binary are in B, or where Dict is set named by Codes.
+type RelCol struct {
+	State []TypedState
+	I     []int64
+	W     []typedI128
+	F     []float64
+	B     [][]byte
+	Codes []uint32
+	Dict  *RelDict
+
+	arena []byte // of a copy
+}
+
+func relGrow[T any](s []T, n int) []T {
+	if cap(s) < n {
+		return make([]T, n, max(n, min(2*cap(s), relBatchMax)))
+	}
+	return s[:n]
+}
+
+// reset makes place for n rows that all have a value.
+func (c *RelCol) reset(form byte, n int) {
+	c.State, c.Dict = nil, nil
+	switch form {
+	case 'i':
+		c.I = relGrow(c.I, n)
+	case 'w':
+		c.W = relGrow(c.W, n)
+	case 'f':
+		c.F = relGrow(c.F, n)
+	default:
+		clear(c.B[:cap(c.B)]) // what it lent goes
+		c.B = relGrow(c.B, n)
+	}
+}
+
+// relStates are states for a column of n rows, all set to s, in old if it is large enough.
+func relStates(old []TypedState, n int, s TypedState) []TypedState {
+	old = relGrow(old, n)
+	for i := range old {
+		old[i] = s
+	}
+	return old
+}
+
+// At says whether row r has a value.
+func (c *RelCol) At(r int32) bool { return c.State == nil || c.State[r] == TypedPresent }
+
+// Bytes is the text or binary value of row r, which has one.
+func (c *RelCol) Bytes(r int32) []byte {
+	if c.Dict != nil {
+		return c.Dict.B[c.Codes[r]]
+	}
+	return c.B[r]
+}
+
+// Value is row r of a column of type t. Its bytes are lent as the batch is.
+func (c *RelCol) Value(t TypedType, r int32) (v TypedValue) {
+	if v.State = TypedPresent; c.State != nil {
+		if v.State = c.State[r]; v.State != TypedPresent {
+			return v
+		}
+	}
+	switch relForm(t) {
+	case 'i':
+		v.Num = typedOfInt(c.I[r])
+	case 'w':
+		v.Num = c.W[r]
+	case 'f':
+		v.F = c.F[r]
+	default:
+		v.B = c.Bytes(r)
+		v.Size = int64(len(v.B))
+	}
+	return v
+}
+
+// put sets row r, of n.
+func (c *RelCol) put(form byte, r int32, n int, v *TypedValue) {
+	if v.State != TypedPresent {
+		if c.State == nil {
+			c.State = relStates(nil, n, TypedPresent)
+		}
+		c.State[r] = v.State
+		return
+	}
+	if c.State != nil {
+		c.State[r] = TypedPresent
+	}
+	switch form {
+	case 'i':
+		c.I[r] = int64(v.Num.lo)
+	case 'w':
+		c.W[r] = v.Num
+	case 'f':
+		c.F[r] = v.F
+	default:
+		c.B[r] = v.B
+	}
+}
+
+// num is the number of row r in form i or w.
+func (c *RelCol) num(form byte, r int32) typedI128 {
+	if form == 'w' {
+		return c.W[r]
+	}
+	return typedOfInt(c.I[r])
+}
+
+// RelRow names a row of a relation: a record by Key, else the row at Pos of file Part.
+type RelRow struct {
+	Part int32
+	Pos  int64
+	Key  string
+}
+
+func (r RelRow) String() string {
+	if r.Key != "" {
+		return fmt.Sprintf("record %x", r.Key)
+	}
+	return fmt.Sprintf("file %d, row %d", r.Part, r.Pos)
+}
+
+// RelBatch is some rows of a relation: N places, of which Sel lists those that count (nil: all).
+type RelBatch struct {
+	N    int
+	Sel  []int32
+	Cols []RelCol
+
+	part int32
+	base int64    // the position of the first place, where pos is nil
+	pos  []int64  // ... of each
+	keys []string // of records
+}
+
+// Rows is how many rows count.
+func (b *RelBatch) Rows() int {
+	if b.Sel != nil {
+		return len(b.Sel)
+	}
+	return b.N
+}
+
+// Row names the row at place r.
+func (b *RelBatch) Row(r int32) RelRow {
+	switch {
+	case b.keys != nil:
+		return RelRow{Key: b.keys[r]}
+	case b.pos != nil:
+		return RelRow{Part: b.part, Pos: b.pos[r]}
+	}
+	return RelRow{Part: b.part, Pos: b.base + int64(r)}
+}
+
+var relIdentity = func() (l [RelBatchRows]int32) {
+	for i := range l {
+		l[i] = int32(i)
+	}
+	return l
+}()
+
+// relAll lists n places. The result is not to be written to.
+func relAll(n int) []int32 {
+	if n <= len(relIdentity) {
+		return relIdentity[:n:n]
+	}
+	return tqAll(n)
+}
+
+// Places are the rows that count, as a list that is not to be changed.
+func (b *RelBatch) Places() []int32 {
+	if b.Sel != nil {
+		return b.Sel
+	}
+	return relAll(b.N)
+}
+
+// CopyTo makes dst the rows of b that count, side by side, in memory of its own, which it uses again. Dictionaries are shared.
+func (b *RelBatch) CopyTo(dst *RelBatch, fields []RelField) {
+	sel := b.Places()
+	n := len(sel)
+	dst.N, dst.Sel, dst.part, dst.base = n, nil, b.part, b.base
+	dst.pos, dst.keys = dst.pos[:0], dst.keys[:0]
+	switch {
+	case b.keys != nil:
+		for _, r := range sel {
+			dst.keys = append(dst.keys, b.keys[r])
+		}
+	case b.pos != nil:
+		for _, r := range sel {
+			dst.pos = append(dst.pos, b.pos[r])
+		}
+	default:
+		for _, r := range sel {
+			dst.pos = append(dst.pos, b.base+int64(r))
+		}
+	}
+	if len(dst.keys) == 0 {
+		dst.keys = nil
+	}
+	if len(dst.Cols) != len(b.Cols) {
+		dst.Cols = make([]RelCol, len(b.Cols))
+	}
+	for i := range b.Cols {
+		c, d := &b.Cols[i], &dst.Cols[i]
+		form, states := relForm(fields[i].Type), d.State
+		d.reset(form, n)
+		if c.State != nil {
+			d.State = relGrow(states, n)
+			for k, r := range sel {
+				d.State[k] = c.State[r]
+			}
+		}
+		switch {
+		case form == 'i':
+			relTake(d.I, c.I, sel)
+		case form == 'w':
+			relTake(d.W, c.W, sel)
+		case form == 'f':
+			relTake(d.F, c.F, sel)
+		case c.Dict != nil:
+			d.Dict, d.Codes = c.Dict, relGrow(d.Codes, n)
+			relTake(d.Codes, c.Codes, sel)
+		default:
+			size := 0
+			for _, r := range sel {
+				if c.At(r) {
+					size += len(c.B[r])
+				}
+			}
+			d.arena = slices.Grow(d.arena[:0], size)
+			for k, r := range sel {
+				if c.At(r) {
+					at := len(d.arena)
+					d.arena = append(d.arena, c.B[r]...)
+					d.B[k] = d.arena[at:len(d.arena):len(d.arena)]
+				}
+			}
+		}
+	}
+}
+
+func relTake[T any](d, c []T, sel []int32) {
+	for k, r := range sel {
+		d[k] = c[r]
+	}
+}
+
+// Held is the memory behind a copy, without its dictionaries: what an operator that keeps it is to account for.
+func (b *RelBatch) Held() (n int64) {
+	n = int64(cap(b.pos))*8 + int64(cap(b.keys))*16
+	for _, k := range b.keys {
+		n += int64(len(k))
+	}
+	for i := range b.Cols {
+		c := &b.Cols[i]
+		n += int64(cap(c.State)) + 8*int64(cap(c.I)) + 16*int64(cap(c.W)) + 8*int64(cap(c.F)) + 24*int64(cap(c.B)) + 4*int64(cap(c.Codes)) + int64(cap(c.arena))
+	}
+	return n
+}
+
+// ---- expressions ---------------------------------------------------------------------------
+
+// RelExpr is an expression: a field, a literal, or an operation on others.
+//
+// Operations: eq ne lt le gt ge (two operands), in (the first is one of the others, which are literals), and or (one or more), not, is_null (null or missing),
+// is_missing, is_present, add sub mul div mod (two), neg, abs, prefix suffix contains (two texts or binaries), bytes (the length), cast and try_cast (one, and to),
+// if (condition, then, else), coalesce (one or more).
+type RelExpr struct {
+	Field string          `json:"field,omitempty"`
+	Value json.RawMessage `json:"value,omitempty"` // a literal: as section 16zz6 writes values, or null
+	Type  *TypedType      `json:"type,omitempty"`  // ... of this type
+	Op    string          `json:"op,omitempty"`
+	Args  []RelExpr       `json:"args,omitempty"`
+	To    *TypedType      `json:"to,omitempty"`
+
+	same bool // the literal is a value of the other operand's type, or refused
+}
+
+func (e *RelExpr) UnmarshalJSON(b []byte) error {
+	type plain RelExpr
+	return exactJSON(b, (*plain)(e))
+}
+
+// RelField1 is the field of a name as an expression; RelOf an operation; RelLit a literal as JSON.
+func RelName(name string) RelExpr              { return RelExpr{Field: name} }
+func RelOf(op string, args ...RelExpr) RelExpr { return RelExpr{Op: op, Args: args} }
+func RelLit(v string) RelExpr                  { return RelExpr{Value: json.RawMessage(v)} }
+func RelCast(e RelExpr, to TypedType) RelExpr {
+	return RelExpr{Op: "cast", Args: []RelExpr{e}, To: &to}
+}
+func relText(s string) RelExpr { b, _ := json.Marshal(s); return RelExpr{Value: b} }
+
+// relNode is a checked expression. It has the memory of its results, so one goroutine evaluates it at a time.
+type relNode struct {
+	op    string
+	kids  []*relNode
+	typ   TypedType
+	form  byte
+	field int
+	raw   json.RawMessage // a literal that has no type yet
+	same  bool
+	val   TypedValue // op "value"
+	vals  []TypedValue
+	null  bool // in: null was among them
+	fails bool // it may have no value for a row
+	uses  []int
+	from  string // for messages
+
+	out   RelCol
+	state []TypedState
+	full  int // op "value": rows that out has
+	rest  [2][]int32
+	dict  *RelDict // whose truth is known
+	truth []uint8  // by code: 0 not yet, else 1 + the truth
+}
+
+var relBool = TypedType{Kind: TypedBool}
+
+type relCompiler struct {
+	fields []RelField
+	by     map[string]int // -2: twice
+	nodes  int
+}
+
+func newRelCompiler(fields []RelField) *relCompiler {
+	c := &relCompiler{fields: fields, by: map[string]int{}}
+	for i, f := range fields {
+		if _, twice := c.by[f.Name]; twice {
+			c.by[f.Name] = -2
+			continue
+		}
+		c.by[f.Name] = i
+	}
+	return c
+}
+
+func (c *relCompiler) name(name string) (int, error) {
+	i, ok := c.by[name]
+	if !ok {
+		return 0, relErr("there is no field %q", name)
+	}
+	if i < 0 {
+		return 0, relErr("two fields are called %q", name)
+	}
+	return i, nil
+}
+
+// compile checks an expression. A literal alone gets the type that it has by itself.
+func (c *relCompiler) compile(e *RelExpr) (*relNode, error) {
+	n, err := c.expr(e, 1)
+	if err == nil {
+		n, err = n.settle()
+	}
+	return n, err
+}
+
+// condition is compile for what must be a truth value, as its conjuncts in order.
+func (c *relCompiler) condition(e *RelExpr) ([]*relNode, error) {
+	n, err := c.expr(e, 1)
+	if err == nil {
+		n, err = n.as(relBool)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if n.typ != relBool {
+		return nil, relErr("a condition is a truth value, not %s", n.typ)
+	}
+	return n.conjuncts(nil), nil
+}
+
+func (n *relNode) conjuncts(l []*relNode) []*relNode {
+	if n.op != "and" {
+		return append(l, n)
+	}
+	for _, k := range n.kids {
+		l = k.conjuncts(l)
+	}
+	return l
+}
+
+func (n *relNode) literal() bool { return n.raw != nil }
+
+// settle gives a literal the type that it has by itself.
+func (n *relNode) settle() (*relNode, error) {
+	if n.raw == nil {
+		return n, nil
+	}
+	s := string(n.raw)
+	var t TypedType
+	switch {
+	case s == "null":
+		t = TypedType{Kind: TypedText}
+	case s == "true" || s == "false":
+		t = relBool
+	case s[0] == '"':
+		t = TypedType{Kind: TypedText}
+	case strings.ContainsAny(s, "eE"):
+		t = TypedType{Kind: TypedFloat64}
+	case strings.Contains(s, "."):
+		digits := strings.TrimLeft(strings.Replace(strings.TrimPrefix(s, "-"), ".", "", 1), "0")
+		_, frac, _ := strings.Cut(s, ".")
+		if len(digits) > 38 || len(frac) > 38 {
+			return nil, relErr("the literal %.60s has more than 38 digits", s)
+		}
+		t = TypedType{Kind: TypedDecimal, Precision: uint8(max(len(digits), len(frac), 1)), Scale: uint8(len(frac))}
+	default:
+		t = TypedType{Kind: TypedInt64}
+		if _, err := strconv.ParseInt(s, 10, 64); err != nil {
+			if t.Kind = TypedUint64; len(s) > 20 || s[0] == '-' {
+				t = TypedType{Kind: TypedDecimal, Precision: 38}
+			} else if _, err := strconv.ParseUint(s, 10, 64); err != nil {
+				t = TypedType{Kind: TypedDecimal, Precision: 38}
+			}
+		}
+	}
+	return n.typed(t)
+}
+
+// typed makes a literal a value of t.
+func (n *relNode) typed(t TypedType) (*relNode, error) {
+	v, err := t.parse(n.raw)
+	if err != nil && t.Kind == TypedTimestamp { // also days, and times as SQL writes them
+		var s string
+		if json.Unmarshal(n.raw, &s) == nil {
+			if sec, _, ok := selTime(s); ok {
+				if us := new(big.Rat).Mul(sec, pow10(6)); us.IsInt() && us.Num().IsInt64() {
+					v, err = TypedInt(us.Num().Int64()), nil
+					err = t.holds(&v)
+				}
+			}
+		}
+	}
+	if err != nil {
+		return nil, relErr("%s", strings.TrimPrefix(err.Error(), errRecords.Error()+": "))
+	}
+	return relConst(t, v), nil
+}
+
+func relConst(t TypedType, v TypedValue) *relNode {
+	return &relNode{op: "value", typ: t, form: relForm(t), val: v, field: -1}
+}
+
+// as gives a literal the type t if it is a value of it, else its own. An expression that has a type keeps it.
+func (n *relNode) as(t TypedType) (*relNode, error) {
+	if n.raw == nil {
+		return n, nil
+	}
+	if t.vector() {
+		return n.settle()
+	}
+	number := n.raw[0] != '"' && n.raw[0] != 't' && n.raw[0] != 'f'
+	if x, err := n.typed(t); err == nil || n.same || !number || t.bytes() {
+		return x, err
+	}
+	return n.settle()
+}
+
+func (t TypedType) relInteger() bool { return t.Kind >= TypedInt32 && t.Kind <= TypedUint64 }
+func (t TypedType) relFloat() bool   { return t.Kind == TypedFloat32 || t.Kind == TypedFloat64 }
+func (t TypedType) relNumber() bool {
+	return t.relInteger() || t.relFloat() || t.Kind == TypedDecimal
+}
+
+// relDigits is an integer or decimal type as a decimal.
+func relDigits(t TypedType) (p, s int) {
+	switch t.Kind {
+	case TypedInt32, TypedUint32:
+		return 10, 0
+	case TypedInt64:
+		return 19, 0
+	case TypedUint64:
+		return 20, 0
+	}
+	return int(t.Precision), int(t.Scale)
+}
+
+func (c *relCompiler) expr(e *RelExpr, depth int) (*relNode, error) {
+	if c.nodes++; c.nodes > relMaxNodes || depth > relMaxDepth {
+		return nil, relErr("an expression has at most %d parts, %d deep", relMaxNodes, relMaxDepth)
+	}
+	if b2i(e.Field != "")+b2i(e.Value != nil)+b2i(e.Op != "") != 1 || e.Op == "" && (e.Args != nil || e.To != nil) || e.Value == nil && e.Type != nil {
+		return nil, relErr("a part of an expression is one of field, value (and type), or op with args")
+	}
+	if e.Field != "" {
+		i, err := c.name(e.Field)
+		if err != nil {
+			return nil, err
+		}
+		t := c.fields[i].Type
+		return &relNode{op: "field", field: i, typ: t, form: relForm(t), uses: []int{i}, from: e.Field}, nil
+	}
+	if e.Value != nil {
+		n := &relNode{op: "value", raw: bytes.TrimSpace(e.Value), field: -1, same: e.same}
+		if len(n.raw) == 0 || !json.Valid(n.raw) || n.raw[0] == '{' || n.raw[0] == '[' {
+			return nil, relErr("%.60q is no literal", string(n.raw))
+		}
+		if e.Type != nil {
+			if !e.Type.valid() || e.Type.vector() {
+				return nil, relErr("a literal of type %s", *e.Type)
+			}
+			return n.typed(*e.Type)
+		}
+		return n, nil
+	}
+	n := &relNode{op: e.Op, field: -1}
+	for i := range e.Args {
+		k, err := c.expr(&e.Args[i], depth+1)
+		if err != nil {
+			return nil, err
+		}
+		n.kids = append(n.kids, k)
+	}
+	if err := n.check(e); err != nil {
+		return nil, err
+	}
+	for _, k := range n.kids {
+		n.fails = n.fails || k.fails
+		for _, f := range k.uses {
+			if !slices.Contains(n.uses, f) {
+				n.uses = append(n.uses, f)
+			}
+		}
+	}
+	n.form = relForm(n.typ)
+	return n, nil
+}
+
+// pair gives the literal of two operands the other's type.
+func (n *relNode) pair() (a, b *relNode, err error) {
+	a, b = n.kids[0], n.kids[1]
+	if a.literal() {
+		if b, err = b.settle(); err == nil {
+			a, err = a.as(b.typ)
+		}
+	} else {
+		b, err = b.as(a.typ)
+	}
+	n.kids[0], n.kids[1] = a, b
+	return a, b, err
+}
+
+func (n *relNode) check(e *RelExpr) (err error) {
+	least, most := 2, 2
+	switch n.op {
+	case "and", "or", "coalesce":
+		least, most = 1, relMaxNodes
+	case "in":
+		most = 1 << 20
+	case "if":
+		least, most = 3, 3
+	case "not", "is_null", "is_missing", "is_present", "neg", "abs", "bytes", "cast", "try_cast":
+		least, most = 1, 1
+	case "eq", "ne", "lt", "le", "gt", "ge", "add", "sub", "mul", "div", "mod", "prefix", "suffix", "contains":
+	default:
+		return relErr("unknown operation %q", n.op)
+	}
+	if len(n.kids) < least || len(n.kids) > most {
+		return relErr("%s does not take %d operands", n.op, len(n.kids))
+	}
+	if cast := n.op == "cast" || n.op == "try_cast"; cast != (e.To != nil) || cast && (!e.To.valid() || e.To.vector()) {
+		return relErr("%s: cast, and nothing else, has a type to go to", n.op)
+	}
+	wrong := func() error {
+		l := make([]string, 0, 2)
+		for _, k := range n.kids[:min(2, len(n.kids))] {
+			if k.literal() {
+				l = append(l, "the literal "+string(k.raw))
+			} else {
+				l = append(l, k.typ.String())
+			}
+		}
+		return relErr("%s does not take %s", n.op, strings.Join(l, " and "))
+	}
+	n.typ = relBool
+	truths := func(l []*relNode) error {
+		for i, k := range l {
+			if l[i], err = k.as(relBool); err != nil {
+				return err
+			} else if l[i].typ != relBool {
+				return relErr("%s takes truth values, not %s", n.op, l[i].typ)
+			}
+		}
+		return nil
+	}
+	switch n.op {
+	case "and", "or", "not":
+		return truths(n.kids)
+	case "is_null", "is_missing", "is_present":
+		n.kids[0], err = n.kids[0].settle()
+		return err
+	case "eq", "ne", "lt", "le", "gt", "ge":
+		a, b, err := n.pair()
+		if err != nil {
+			return err
+		}
+		if !relComparable(a.typ, b.typ) {
+			return wrong()
+		}
+	case "in":
+		a, err := n.kids[0].settle()
+		if err != nil {
+			return err
+		}
+		for _, k := range n.kids[1:] {
+			if k.op != "value" {
+				return relErr("in: what the first operand is compared with are literals")
+			}
+			if k.literal() {
+				if k, err = k.as(a.typ); err != nil {
+					return err
+				}
+			}
+			if !relComparable(a.typ, k.typ) {
+				return relErr("in: %s and %s do not compare", a.typ, k.typ)
+			}
+			if k.val.State != TypedPresent {
+				n.null = true
+			} else if v, ok := relExact(k.val, k.typ, a.typ); ok {
+				n.vals = append(n.vals, v)
+			}
+		}
+		class := tqClassOf(a.typ)
+		slices.SortFunc(n.vals, func(x, y TypedValue) int { return relSame(class, &x, &y) })
+		n.vals = slices.CompactFunc(n.vals, func(x, y TypedValue) bool { return relSame(class, &x, &y) == 0 })
+		n.kids = []*relNode{a}
+	case "prefix", "suffix", "contains":
+		a, b, err := n.pair()
+		if err != nil {
+			return err
+		}
+		if !a.typ.bytes() || a.typ != b.typ {
+			return wrong()
+		}
+	case "bytes":
+		if n.kids[0], err = n.kids[0].settle(); err != nil {
+			return err
+		}
+		if n.typ = (TypedType{Kind: TypedInt64}); !n.kids[0].typ.bytes() {
+			return wrong()
+		}
+	case "neg", "abs":
+		a, err := n.kids[0].settle()
+		if err != nil {
+			return err
+		}
+		n.kids[0] = a
+		switch n.typ = a.typ; {
+		case a.typ.relInteger():
+			n.typ, n.fails = TypedType{Kind: TypedInt64}, a.typ.Kind == TypedInt64 || a.typ.Kind == TypedUint64
+		case a.typ.relFloat():
+			n.typ = TypedType{Kind: TypedFloat64}
+		case a.typ.Kind != TypedDecimal:
+			return wrong()
+		}
+	case "add", "sub", "mul", "div", "mod":
+		a, b, err := n.pair()
+		if err != nil {
+			return err
+		}
+		var ok bool
+		if n.typ, n.fails, ok = relArith(n.op, a, b); !ok {
+			if (n.op == "div" || n.op == "mod") && a.typ.relNumber() && b.typ.relNumber() {
+				return relErr("%s of decimals: cast one to float64", n.op)
+			}
+			return wrong()
+		}
+	case "cast", "try_cast":
+		a := n.kids[0]
+		if a.literal() {
+			if a.raw[0] == '"' && e.To.Kind != TypedBinary || string(a.raw) == "null" {
+				if x, err := a.typed(*e.To); err == nil {
+					a = x
+				}
+			}
+			if a, err = a.settle(); err != nil {
+				return err
+			}
+			n.kids[0] = a
+		}
+		n.typ = *e.To
+		sure, ok := relCasts(a.typ, n.typ)
+		if !ok {
+			return relErr("no cast from %s to %s", a.typ, n.typ)
+		}
+		n.fails = !sure && n.op == "cast"
+	case "if", "coalesce":
+		l := n.kids
+		if n.op == "if" {
+			if err := truths(l[:1]); err != nil {
+				return err
+			}
+			l = l[1:]
+		}
+		t := TypedType{}
+		for _, k := range l {
+			if !k.literal() {
+				u, ok := relJoin(t, k.typ)
+				if !ok {
+					return relErr("%s: %s and %s have no type for both", n.op, t, k.typ)
+				}
+				t = u
+			}
+		}
+		for i, k := range l {
+			if k.literal() && t.Kind != 0 {
+				k, err = k.as(t)
+			} else {
+				k, err = k.settle()
+			}
+			if err != nil {
+				return err
+			}
+			l[i] = k
+		}
+		for _, k := range l {
+			u, ok := relJoin(t, k.typ)
+			if !ok {
+				return relErr("%s: %s and %s have no type for both", n.op, t, k.typ)
+			}
+			t = u
+		}
+		if t.vector() {
+			return relErr("%s does not take %s", n.op, t)
+		}
+		for i, k := range l {
+			if k.typ != t {
+				x := &relNode{op: "cast", kids: []*relNode{k}, typ: t, form: relForm(t), field: -1, uses: k.uses, fails: k.fails}
+				sure, _ := relCasts(k.typ, t)
+				x.fails = x.fails || !sure
+				l[i] = x
+			}
+		}
+		n.typ = t
+	}
+	return nil
+}
+
+func tqClassOf(t TypedType) uint8 {
+	f := tqField{Type: t}
+	f.seal()
+	return f.class
+}
+
+// relSame orders values of one class with -0 and 0 as one.
+func relSame(class uint8, a, b *TypedValue) int {
+	if class == tqClassFloat {
+		return tqFloatCmp(a.F, b.F)
+	}
+	return tqCompare(class, a, b)
+}
+
+func relComparable(a, b TypedType) bool {
+	return a.relNumber() && b.relNumber() || a.Kind == b.Kind && !a.vector()
+}
+
+// relJoin is a type that has all values of two (but floats beside integers, which round). The zero type is none yet.
+func relJoin(a, b TypedType) (TypedType, bool) {
+	switch {
+	case a == b || a.Kind == 0:
+		return b, true
+	case b.Kind == 0:
+		return a, true
+	case !a.relNumber() || !b.relNumber():
+		return a, false
+	case a.relFloat() || b.relFloat():
+		return TypedType{Kind: TypedFloat64}, true
+	case a.relInteger() && b.relInteger():
+		switch {
+		case a.Kind != TypedUint64 && b.Kind != TypedUint64:
+			return TypedType{Kind: TypedInt64}, true
+		case a.Kind != TypedInt32 && a.Kind != TypedInt64 && b.Kind != TypedInt32 && b.Kind != TypedInt64:
+			return TypedType{Kind: TypedUint64}, true
+		}
+	}
+	p1, s1 := relDigits(a)
+	p2, s2 := relDigits(b)
+	s := max(s1, s2)
+	p := max(p1-s1, p2-s2) + s
+	return TypedType{Kind: TypedDecimal, Precision: uint8(min(p, 38)), Scale: uint8(s)}, p <= 38
+}
+
+// relArith is the type of an arithmetic operation, and whether a row can lack a result.
+func relArith(op string, x, y *relNode) (t TypedType, fails, ok bool) {
+	a, b := x.typ, y.typ
+	i64 := TypedType{Kind: TypedInt64}
+	if a.Kind == TypedTimestamp || b.Kind == TypedTimestamp {
+		switch {
+		case op == "sub" && a == b:
+			return i64, false, true
+		case (op == "add" || op == "sub") && a.Kind == TypedTimestamp && b.relInteger() && b.Kind != TypedUint64,
+			op == "add" && b.Kind == TypedTimestamp && a.relInteger() && a.Kind != TypedUint64:
+			return TypedType{Kind: TypedTimestamp}, true, true
+		}
+		return t, false, false
+	}
+	if !a.relNumber() || !b.relNumber() {
+		return t, false, false
+	}
+	if a.relFloat() || b.relFloat() {
+		return TypedType{Kind: TypedFloat64}, false, true
+	}
+	if a.relInteger() && b.relInteger() {
+		if a.Kind == TypedUint64 || b.Kind == TypedUint64 {
+			if a.Kind != TypedInt32 && a.Kind != TypedInt64 && b.Kind != TypedInt32 && b.Kind != TypedInt64 {
+				return TypedType{Kind: TypedUint64}, true, true
+			}
+		}
+		return i64, true, true
+	}
+	p1, s1 := relDigits(a)
+	p2, s2 := relDigits(b)
+	p, s := 0, 0
+	switch op {
+	case "add", "sub":
+		s = max(s1, s2)
+		p = max(p1-s1, p2-s2) + s + 1
+	case "mul":
+		p, s = p1+p2, s1+s2
+	default:
+		return t, false, false
+	}
+	return TypedType{Kind: TypedDecimal, Precision: uint8(min(p, 38)), Scale: uint8(s)}, p > 38, s <= 38
+}
+
+// relCasts reports whether there is a cast, and whether every value has one.
+func relCasts(from, to TypedType) (sure, ok bool) {
+	if from == to {
+		return true, !from.vector()
+	}
+	switch {
+	case from.vector() || to.vector():
+		return false, false
+	case to.Kind == TypedText || from.Kind == TypedText:
+		return to.Kind == TypedText && from.Kind != TypedBinary || to.Kind == TypedBinary, true
+	case from.relNumber() && to.relNumber():
+		if to.Kind == TypedFloat64 {
+			return true, true
+		}
+		if from.relFloat() || to.relFloat() {
+			return to.Kind == TypedFloat32 && !from.relFloat(), true
+		}
+		p1, s1 := relDigits(from)
+		p2, s2 := relDigits(to)
+		if to.relInteger() {
+			return from.Kind == TypedInt32 && to.Kind == TypedInt64 || from.Kind == TypedUint32 && (to.Kind == TypedInt64 || to.Kind == TypedUint64), true
+		}
+		return p1-s1 <= p2-s2 && s1 <= s2, true
+	case from.Kind == TypedBool && to.relInteger():
+		return true, true
+	case from.Kind == TypedTimestamp && to.Kind == TypedInt64:
+		return true, true
+	case from.Kind == TypedInt64 && to.Kind == TypedTimestamp:
+		return false, true
+	}
+	return false, false
+}
+
+// ---- numbers -----------------------------------------------------------------------------------
+
+func relAdd128(a, b typedI128) (typedI128, bool) {
+	lo, c := bits.Add64(a.lo, b.lo, 0)
+	hi := a.hi + b.hi + int64(c)
+	return typedI128{hi, lo}, (a.hi^hi)&(b.hi^hi) >= 0
+}
+
+func relMul128(a, b typedI128) (typedI128, bool) {
+	ah, al := a.abs()
+	bh, bl := b.abs()
+	if ah != 0 && bh != 0 {
+		return typedI128{}, false
+	}
+	hi, lo := bits.Mul64(al, bl)
+	h1, l1 := bits.Mul64(ah, bl)
+	h2, l2 := bits.Mul64(al, bh)
+	hi, c1 := bits.Add64(hi, l1, 0)
+	hi, c2 := bits.Add64(hi, l2, 0)
+	if h1|h2|c1|c2 != 0 || hi>>63 != 0 {
+		return typedI128{}, false
+	}
+	x := typedI128{int64(hi), lo}
+	if (a.hi < 0) != (b.hi < 0) {
+		x = x.neg()
+	}
+	return x, true
+}
+
+func relInt64(x typedI128) (int64, bool) { return int64(x.lo), x == typedOfInt(int64(x.lo)) }
+
+func relRat(t TypedType, v *TypedValue) *big.Rat { // of a finite number
+	if t.relFloat() {
+		return new(big.Rat).SetFloat64(v.F)
+	}
+	_, s := relDigits(t)
+	return new(big.Rat).SetFrac(tqBig(v.Num), tqBig(typedPow10[s]))
+}
+
+// relCmpNum compares numbers of any two types by value.
+func relCmpNum(at TypedType, a *TypedValue, bt TypedType, b *TypedValue) int {
+	af, bf := at.relFloat(), bt.relFloat()
+	if af && bf {
+		return tqFloatCmp(a.F, b.F)
+	}
+	if !af && !bf {
+		_, s1 := relDigits(at)
+		_, s2 := relDigits(bt)
+		x, y, ok := a.Num, b.Num, true
+		if s1 < s2 {
+			if x, ok = relMul128(x, typedPow10[s2-s1]); !ok { // beyond what the other can be
+				return 1 - 2*b2i(a.Num.hi < 0)
+			}
+		} else if s2 < s1 {
+			if y, ok = relMul128(y, typedPow10[s1-s2]); !ok {
+				return 2*b2i(b.Num.hi < 0) - 1
+			}
+		}
+		return x.cmp(y)
+	}
+	if bf {
+		return -relCmpNum(bt, b, at, a)
+	}
+	switch {
+	case a.F != a.F || math.IsInf(a.F, 1):
+		return 1
+	case math.IsInf(a.F, -1):
+		return -1
+	}
+	if n, ok := relInt64(b.Num); ok && bt.Kind != TypedDecimal && n > -1<<53 && n < 1<<53 {
+		return cmp.Compare(a.F, float64(n))
+	}
+	return relRat(at, a).Cmp(relRat(bt, b))
+}
+
+// relExact is the value of type to that equals v, if there is one.
+func relExact(v TypedValue, from, to TypedType) (TypedValue, bool) {
+	if from == to {
+		return v, true
+	}
+	if !from.relNumber() || !to.relNumber() {
+		return v, from.Kind == to.Kind
+	}
+	x, err := relCastValue(v, from, to)
+	if err != nil {
+		return x, false
+	}
+	return x, relCmpNum(from, &v, to, &x) == 0
+}
+
+// relRound is a/b, half away from zero.
+func relRound(a, b *big.Int) *big.Int {
+	q, r := new(big.Int).QuoRem(a, b, new(big.Int))
+	if r.Abs(r).Lsh(r, 1).CmpAbs(b) >= 0 {
+		q.Add(q, big.NewInt(int64(a.Sign()*b.Sign())))
+	}
+	return q
+}
+
+func relOfBig(x *big.Int) (v TypedValue, ok bool) {
+	if x.BitLen() > 127 {
+		return v, false
+	}
+	a := new(big.Int).Abs(x)
+	n := typedI128{int64(new(big.Int).Rsh(a, 64).Uint64()), new(big.Int).And(a, new(big.Int).SetUint64(math.MaxUint64)).Uint64()}
+	if x.Sign() < 0 {
+		n = n.neg()
+	}
+	return TypedValue{State: TypedPresent, Num: n}, true
+}
+
+// relToFloat is the float64 nearest to an integer or decimal.
+func relToFloat(x typedI128, scale int) float64 {
+	n, ok := relInt64(x)
+	if ok && scale == 0 {
+		return float64(n)
+	}
+	if ok && scale <= 22 && n > -1<<53 && n < 1<<53 { // both are exact, and the quotient is rounded once
+		return float64(n) / typedFloatPow[scale]
+	}
+	f, _ := strconv.ParseFloat(typedDecimalText(x, scale), 64)
+	return f
+}
+
+// relCastValue is v, which there is, as a value of another type.
+func relCastValue(v TypedValue, from, to TypedType) (TypedValue, error) {
+	none := func() (TypedValue, error) {
+		b := from.appendJSON(nil, &v)
+		if len(b) > 60 {
+			b = append(b[:60], "..."...)
+		}
+		return TypedValue{}, fmt.Errorf("%s is not a value of %s", b, to)
+	}
+	checked := func(v TypedValue) (TypedValue, error) {
+		if to.holds(&v) != nil {
+			return none()
+		}
+		return v, nil
+	}
+	switch {
+	case from == to:
+		return v, nil
+	case to.Kind == TypedText:
+		if from.Kind == TypedBinary {
+			return checked(v)
+		}
+		b := from.appendJSON(nil, &v)
+		return TypedBytes(bytes.Trim(b, `"`)), nil
+	case to.Kind == TypedBinary && from.Kind == TypedText:
+		return v, nil
+	case from.Kind == TypedText:
+		x, err := to.text(strings.TrimSpace(string(v.B)))
+		if len(bytes.TrimSpace(v.B)) == 0 || err != nil {
+			if to.Kind == TypedTimestamp {
+				b, _ := json.Marshal(string(v.B))
+				if n, err := (&relNode{raw: b}).typed(to); err == nil {
+					return n.val, nil
+				}
+			}
+			return none()
+		}
+		return x, nil
+	case to.Kind == TypedFloat64:
+		if !from.relFloat() {
+			_, s := relDigits(from)
+			v = TypedFloat(relToFloat(v.Num, s))
+		}
+		return v, nil
+	case to.Kind == TypedFloat32:
+		f := float32(v.F)
+		if !from.relFloat() {
+			_, s := relDigits(from)
+			x, _ := strconv.ParseFloat(typedDecimalText(v.Num, s), 32)
+			f = float32(x)
+		} else if math.IsInf(float64(f), 0) && !math.IsInf(v.F, 0) {
+			return none()
+		}
+		return TypedFloat(float64(f)), nil
+	case from.relFloat():
+		if v.F != v.F || math.IsInf(v.F, 0) {
+			return none()
+		}
+		if to.relInteger() {
+			f := math.RoundToEven(v.F)
+			if f < -1<<63 || f >= 1<<64 {
+				return none()
+			}
+			x, _ := relOfBig(first2(big.NewFloat(f).Int(nil)))
+			return checked(x)
+		}
+		r := relRat(from, &v)
+		x, ok := relOfBig(relRound(new(big.Int).Mul(r.Num(), tqBig(typedPow10[to.Scale])), r.Denom()))
+		if !ok {
+			return none()
+		}
+		return checked(x)
+	case from.relNumber() && to.relNumber():
+		_, s1 := relDigits(from)
+		_, s2 := relDigits(to)
+		if s1 == s2 {
+			return checked(v)
+		}
+		if s1 < s2 {
+			x, ok := relMul128(v.Num, typedPow10[s2-s1])
+			if !ok {
+				return none()
+			}
+			v.Num = x
+			return checked(v)
+		}
+		x, _ := relOfBig(relRound(tqBig(v.Num), tqBig(typedPow10[s1-s2])))
+		return checked(x)
+	}
+	return checked(v) // booleans, timestamps
+}
+
+func first2[A, B any](a A, _ B) A { return a }
+
+// ---- evaluation ---------------------------------------------------------------------------------
+
+// relEval evaluates expressions over one batch at a time. bad is the first row, by place, for which one of them failed; what comes after it is not
+// evaluated any more.
+type relEval struct {
+	bad int32
+	err error
+}
+
+func (x *relEval) start() { x.bad, x.err = math.MaxInt32, nil }
+
+func (x *relEval) fail(r int32, format string, a ...any) {
+	if r < x.bad {
+		x.bad, x.err = r, fmt.Errorf(format, a...)
+	}
+}
+
+// before are the rows of sel that come before the one that failed.
+func (x *relEval) before(sel []int32) []int32 {
+	if x.err == nil || len(sel) == 0 || sel[len(sel)-1] < x.bad {
+		return sel
+	}
+	i, _ := slices.BinarySearch(sel, x.bad)
+	return sel[:i]
+}
+
+// at is the error of the row that failed.
+func (x *relEval) at(b *RelBatch) error {
+	if x.err == nil {
+		return nil
+	}
+	return fmt.Errorf("%w: %s: %w", errRelValue, b.Row(x.bad), x.err)
+}
+
+// states readies the states of n's result where one of its operands lacks a value, and returns them; nil: no operand does.
+func (n *relNode) states(b *RelBatch, sel []int32, cols ...*RelCol) []TypedState {
+	var out []TypedState
+	for _, c := range cols {
+		if c.State == nil {
+			continue
+		}
+		if out == nil {
+			n.state = relStates(n.state, b.N, TypedPresent)
+			out = n.state
+		}
+		for _, r := range sel {
+			if c.State[r] != TypedPresent {
+				out[r] = TypedNull
+			}
+		}
+	}
+	n.out.State = out
+	return out
+}
+
+// eval gives the values of n for the rows in sel at their places. Results are n's until it is evaluated again.
+func (n *relNode) eval(x *relEval, b *RelBatch, sel []int32) *RelCol {
+	sel = x.before(sel)
+	switch n.op {
+	case "field":
+		return &b.Cols[n.field]
+	case "value":
+		return n.constant(b.N)
+	case "and", "or":
+		return n.logic(x, b, sel)
+	case "if", "coalesce":
+		return n.choose(x, b, sel)
+	}
+	var l [2]*RelCol
+	for i, k := range n.kids {
+		l[i] = k.eval(x, b, sel)
+	}
+	sel = x.before(sel)
+	a := l[0]
+	out := &n.out
+	out.reset(n.form, b.N)
+	switch n.op {
+	case "is_null", "is_missing", "is_present":
+		for _, r := range sel {
+			s := TypedPresent
+			if a.State != nil {
+				s = min(a.State[r], TypedPresent)
+			}
+			out.I[r] = int64(b2i(n.op == "is_null" && s != TypedPresent || n.op == "is_missing" && s == TypedMissing || n.op == "is_present" && s == TypedPresent))
+		}
+		return out
+	case "not":
+		st := n.states(b, sel, a)
+		for _, r := range sel {
+			if st == nil || st[r] == TypedPresent {
+				out.I[r] = 1 - a.I[r]
+			}
+		}
+		return out
+	case "eq", "ne", "lt", "le", "gt", "ge":
+		n.compare(b, sel, a, l[1])
+		return out
+	case "in", "prefix", "suffix", "contains":
+		if n.op != "in" && n.kids[1].op != "value" {
+			st := n.states(b, sel, a, l[1])
+			for _, r := range sel {
+				if st == nil || st[r] == TypedPresent {
+					out.I[r] = int64(b2i(relWithin(n.op, a.Bytes(r), l[1].Bytes(r))))
+				}
+			}
+			return out
+		}
+		out.State = nil
+		for _, r := range sel {
+			switch t := n.test(a, r); t {
+			case tqUnknown:
+				if out.State == nil {
+					n.state = relStates(n.state, b.N, TypedPresent)
+					out.State = n.state
+				}
+				out.State[r] = TypedNull
+			default:
+				out.I[r] = int64(t >> 1)
+			}
+		}
+		return out
+	case "bytes":
+		st := n.states(b, sel, a)
+		for _, r := range sel {
+			if st == nil || st[r] == TypedPresent {
+				out.I[r] = int64(len(a.Bytes(r)))
+			}
+		}
+		return out
+	case "cast", "try_cast":
+		n.cast(x, b, sel, a)
+		return out
+	case "neg", "abs":
+		n.sign(x, b, sel, a)
+		return out
+	}
+	n.arith(x, b, sel, a, l[1])
+	return out
+}
+
+func relWithin(op string, a, b []byte) bool {
+	switch op {
+	case "prefix":
+		return bytes.HasPrefix(a, b)
+	case "suffix":
+		return bytes.HasSuffix(a, b)
+	}
+	return bytes.Contains(a, b)
+}
+
+func (n *relNode) constant(rows int) *RelCol {
+	if n.full >= rows && n.full > 0 {
+		return &n.out
+	}
+	n.full = max(rows, RelBatchRows)
+	n.out.reset(n.form, n.full)
+	if n.val.State != TypedPresent {
+		n.out.State = relStates(nil, n.full, TypedNull)
+		return &n.out
+	}
+	for r := range n.full {
+		n.out.put(n.form, int32(r), n.full, &n.val)
+	}
+	return &n.out
+}
+
+// test is the truth, for row r of its first operand, of in, or of a comparison or search of bytes with a literal.
+func (n *relNode) test(a *RelCol, r int32) uint8 {
+	if !a.At(r) {
+		return tqUnknown
+	}
+	if a.Dict != nil {
+		if n.dict != a.Dict {
+			n.dict, n.truth = a.Dict, relGrow(n.truth, len(a.Dict.B))
+			clear(n.truth)
+		}
+		c := a.Codes[r]
+		if n.truth[c] == 0 {
+			n.truth[c] = 1 + n.holds(&TypedValue{State: TypedPresent, B: a.Dict.B[c]})
+		}
+		return n.truth[c] - 1
+	}
+	v := a.Value(n.kids[0].typ, r)
+	return n.holds(&v)
+}
+
+func (n *relNode) holds(v *TypedValue) uint8 {
+	ok := false
+	switch n.op {
+	case "in":
+		class := tqClassOf(n.kids[0].typ)
+		_, ok = slices.BinarySearchFunc(n.vals, *v, func(x, y TypedValue) int { return relSame(class, &x, &y) })
+		if !ok && n.null {
+			return tqUnknown
+		}
+	case "prefix", "suffix", "contains":
+		w := &n.kids[1].val
+		if w.State != TypedPresent {
+			return tqUnknown
+		}
+		ok = relWithin(n.op, v.B, w.B)
+	default:
+		w := &n.kids[1].val
+		if w.State != TypedPresent {
+			return tqUnknown
+		}
+		ok = tqHolds(n.op, bytes.Compare(v.B, w.B))
+	}
+	return uint8(2 * b2i(ok))
+}
+
+func (n *relNode) compare(b *RelBatch, sel []int32, p, q *RelCol) {
+	out := n.out.I
+	st := n.states(b, sel, p, q)
+	var is [3]int64
+	for c := -1; c <= 1; c++ {
+		is[c+1] = int64(b2i(tqHolds(n.op, c)))
+	}
+	there := func(r int32) bool { return st == nil || st[r] == TypedPresent }
+	x, y := n.kids[0], n.kids[1]
+	_, s1 := relDigits(x.typ)
+	_, s2 := relDigits(y.typ)
+	switch {
+	case x.form == 'b':
+		if y.op == "value" && p.Dict != nil {
+			for _, r := range sel {
+				if there(r) {
+					out[r] = int64(n.test(p, r) >> 1)
+				}
+			}
+			return
+		}
+		for _, r := range sel {
+			if there(r) {
+				out[r] = is[bytes.Compare(p.Bytes(r), q.Bytes(r))+1]
+			}
+		}
+	case x.form == 'i' && y.form == 'i' && s1 == s2:
+		for _, r := range sel {
+			if there(r) {
+				u, v := p.I[r], q.I[r]
+				out[r] = is[1+b2i(u > v)-b2i(u < v)]
+			}
+		}
+	case x.form == 'f' && y.form == 'f':
+		for _, r := range sel {
+			if there(r) {
+				out[r] = is[tqFloatCmp(p.F[r], q.F[r])+1]
+			}
+		}
+	default:
+		for _, r := range sel {
+			if there(r) {
+				u, v := p.Value(x.typ, r), q.Value(y.typ, r)
+				out[r] = is[relCmpNum(x.typ, &u, y.typ, &v)+1]
+			}
+		}
+	}
+}
+
+// logic is and, or: an operand is evaluated for the rows that those before it did not decide.
+func (n *relNode) logic(x *relEval, b *RelBatch, sel []int32) *RelCol {
+	out := &n.out
+	out.reset('i', b.N)
+	decides := int64(b2i(n.op == "or"))
+	for _, r := range sel {
+		out.I[r] = 1 - decides
+	}
+	rest := sel
+	for i, k := range n.kids {
+		c := k.eval(x, b, rest)
+		rest = x.before(rest)
+		next := n.rest[0][:0]
+		for _, r := range rest {
+			switch {
+			case !c.At(r):
+				if out.State == nil {
+					n.state = relStates(n.state, b.N, TypedPresent)
+					out.State = n.state
+				}
+				out.State[r] = TypedNull
+			case c.I[r] == decides:
+				out.I[r] = decides
+				if out.State != nil {
+					out.State[r] = TypedPresent
+				}
+				continue
+			}
+			if i < len(n.kids)-1 {
+				next = append(next, r)
+			}
+		}
+		n.rest[0], n.rest[1] = n.rest[1], next // rest may be the one that was read
+		if rest = next; len(rest) == 0 {
+			break
+		}
+	}
+	return out
+}
+
+// choose is if, coalesce.
+func (n *relNode) choose(x *relEval, b *RelBatch, sel []int32) *RelCol {
+	out := &n.out
+	out.reset(n.form, b.N)
+	take := func(c *RelCol, l []int32) {
+		for _, r := range l {
+			if !c.At(r) {
+				if out.State == nil {
+					n.state = relStates(n.state, b.N, TypedPresent)
+					out.State = n.state
+				}
+				out.State[r] = TypedNull
+				continue
+			}
+			if out.State != nil {
+				out.State[r] = TypedPresent
+			}
+			switch n.form {
+			case 'i':
+				out.I[r] = c.I[r]
+			case 'w':
+				out.W[r] = c.W[r]
+			case 'f':
+				out.F[r] = c.F[r]
+			default:
+				out.B[r] = c.Bytes(r)
+			}
+		}
+	}
+	if n.op == "if" {
+		c := n.kids[0].eval(x, b, sel)
+		sel = x.before(sel)
+		yes, no := n.rest[0][:0], n.rest[1][:0]
+		for _, r := range sel {
+			if c.At(r) && c.I[r] == 1 {
+				yes = append(yes, r)
+			} else {
+				no = append(no, r)
+			}
+		}
+		n.rest = [2][]int32{yes, no}
+		for i, l := range n.rest {
+			if len(l) > 0 {
+				take(n.kids[1+i].eval(x, b, l), x.before(l))
+			}
+		}
+		return out
+	}
+	rest := sel
+	for _, k := range n.kids {
+		c := k.eval(x, b, rest)
+		rest = x.before(rest)
+		take(c, rest)
+		next := n.rest[0][:0]
+		for _, r := range rest {
+			if !c.At(r) {
+				next = append(next, r)
+			}
+		}
+		n.rest[0], n.rest[1] = n.rest[1], next
+		if rest = next; len(rest) == 0 {
+			break
+		}
+	}
+	return out
+}
+
+func (n *relNode) cast(x *relEval, b *RelBatch, sel []int32, a *RelCol) {
+	from, out := n.kids[0], &n.out
+	st := n.states(b, sel, a)
+	_, s1 := relDigits(from.typ)
+	_, s2 := relDigits(n.typ)
+	switch {
+	case from.form == 'i' && n.typ.Kind == TypedFloat64:
+		for _, r := range sel {
+			if st == nil || st[r] == TypedPresent {
+				out.F[r] = relToFloat(typedOfInt(a.I[r]), s1)
+			}
+		}
+		return
+	case from.form == 'i' && n.form == 'i' && !n.fails && s1 <= s2 && from.typ.relNumber() && n.typ.relNumber() && n.op == "cast":
+		m := int64(typedPow10[s2-s1].lo)
+		for _, r := range sel {
+			out.I[r] = a.I[r] * m
+		}
+		return
+	}
+	for _, r := range sel {
+		if st != nil && st[r] != TypedPresent {
+			continue
+		}
+		v, err := relCastValue(a.Value(from.typ, r), from.typ, n.typ)
+		if err != nil && n.op == "cast" {
+			x.fail(r, "cast: %w", err)
+			return
+		}
+		out.put(n.form, r, b.N, &v)
+		if err != nil {
+			if st == nil {
+				n.state = relStates(n.state, b.N, TypedPresent)
+				st, out.State = n.state, n.state
+			}
+			st[r] = TypedNull
+		}
+	}
+}
+
+func (n *relNode) sign(x *relEval, b *RelBatch, sel []int32, a *RelCol) {
+	from, out := n.kids[0], &n.out
+	st := n.states(b, sel, a)
+	for _, r := range sel {
+		if st != nil && st[r] != TypedPresent {
+			continue
+		}
+		if n.form == 'f' {
+			if out.F[r] = -a.F[r]; n.op == "abs" {
+				out.F[r] = math.Abs(a.F[r])
+			}
+			continue
+		}
+		v := a.num(from.form, r)
+		if n.op == "neg" || v.hi < 0 {
+			v = v.neg()
+		}
+		if n.form == 'w' {
+			out.W[r] = v
+			continue
+		}
+		i, ok := relInt64(v)
+		if !ok {
+			x.fail(r, "%s of %s is no int64", n.op, tqDecimal(tqBig(a.num(from.form, r)), 0))
+			return
+		}
+		out.I[r] = i
+	}
+}
+
+func (n *relNode) arith(x *relEval, b *RelBatch, sel []int32, p, q *RelCol) {
+	u, v, out := n.kids[0], n.kids[1], &n.out
+	st := n.states(b, sel, p, q)
+	there := func(r int32) bool { return st == nil || st[r] == TypedPresent }
+	lost := func(r int32) {
+		y := p.Value(u.typ, r)
+		z := q.Value(v.typ, r)
+		x.fail(r, "%s of %s and %s is no %s", n.op, u.typ.appendJSON(nil, &y), v.typ.appendJSON(nil, &z), n.typ)
+	}
+	_, s1 := relDigits(u.typ)
+	_, s2 := relDigits(v.typ)
+	if n.form == 'f' {
+		float := func(k *relNode, c *RelCol, s int, r int32) float64 {
+			if k.form == 'f' {
+				return c.F[r]
+			}
+			return relToFloat(c.num(k.form, r), s)
+		}
+		if u.form == 'f' && v.form == 'f' && n.op != "div" && n.op != "mod" {
+			switch n.op {
+			case "add":
+				for _, r := range sel {
+					if there(r) {
+						out.F[r] = p.F[r] + q.F[r]
+					}
+				}
+			case "sub":
+				for _, r := range sel {
+					if there(r) {
+						out.F[r] = p.F[r] - q.F[r]
+					}
+				}
+			case "mul":
+				for _, r := range sel {
+					if there(r) {
+						out.F[r] = p.F[r] * q.F[r]
+					}
+				}
+			}
+			return
+		}
+		for _, r := range sel {
+			if !there(r) {
+				continue
+			}
+			y, z := float(u, p, s1, r), float(v, q, s2, r)
+			switch n.op {
+			case "add":
+				out.F[r] = y + z
+			case "sub":
+				out.F[r] = y - z
+			case "mul":
+				out.F[r] = y * z
+			case "div":
+				out.F[r] = y / z
+			default:
+				out.F[r] = math.Mod(y, z)
+			}
+		}
+		return
+	}
+	if n.op == "mul" {
+		s1, s2 = 0, 0
+	}
+	s := max(s1, s2)
+	if u.form == 'i' && v.form == 'i' && n.form == 'i' {
+		// Of decimals the result has at most 18 digits, and so have the scaled operands; else there is no scale.
+		m1, m2 := int64(typedPow10[s-s1].lo), int64(typedPow10[s-s2].lo)
+		switch n.op {
+		case "add":
+			for _, r := range sel {
+				if there(r) {
+					y, z := p.I[r]*m1, q.I[r]*m2
+					w := y + z
+					if out.I[r] = w; (y^w)&(z^w) < 0 {
+						lost(r)
+						return
+					}
+				}
+			}
+		case "sub":
+			for _, r := range sel {
+				if there(r) {
+					y, z := p.I[r]*m1, q.I[r]*m2
+					w := y - z
+					if out.I[r] = w; (y^z)&(y^w) < 0 {
+						lost(r)
+						return
+					}
+				}
+			}
+		case "mul":
+			for _, r := range sel {
+				if there(r) {
+					y, z := p.I[r], q.I[r]
+					w := y * z
+					if out.I[r] = w; (y != int64(int32(y)) || z != int64(int32(z))) && y != 0 && (w/y != z || y == -1 && z == math.MinInt64) {
+						lost(r)
+						return
+					}
+				}
+			}
+		default:
+			for _, r := range sel {
+				if there(r) {
+					y, z := p.I[r], q.I[r]
+					if z == 0 || n.op == "div" && y == math.MinInt64 && z == -1 {
+						lost(r)
+						return
+					}
+					if out.I[r] = 0; n.op == "div" {
+						out.I[r] = y / z
+					} else if z != -1 {
+						out.I[r] = y % z
+					}
+				}
+			}
+		}
+		if n.typ.Kind == TypedTimestamp {
+			for _, r := range sel {
+				if there(r) && (out.I[r] < typedTimeMin || out.I[r] > typedTimeMax) {
+					lost(r)
+					return
+				}
+			}
+		}
+		return
+	}
+	for _, r := range sel {
+		if !there(r) {
+			continue
+		}
+		y, z := p.num(u.form, r), q.num(v.form, r)
+		ok := true
+		if n.op == "add" || n.op == "sub" {
+			if n.op == "sub" {
+				z = z.neg()
+			}
+			if s1 != s2 {
+				var ok1, ok2 bool
+				y, ok1 = relMul128(y, typedPow10[s-s1])
+				z, ok2 = relMul128(z, typedPow10[s-s2])
+				ok = ok1 && ok2
+			}
+		}
+		var w typedI128
+		switch {
+		case !ok:
+		case n.op == "add" || n.op == "sub":
+			w, ok = relAdd128(y, z)
+		case n.op == "mul":
+			if i, ok1 := relInt64(y); ok1 {
+				if j, ok2 := relInt64(z); ok2 {
+					hi, lo := bits.Mul64(uint64(i), uint64(j))
+					w = typedI128{int64(hi) - i>>63&j - j>>63&i, lo}
+					break
+				}
+			}
+			w, ok = relMul128(y, z)
+		case z == typedI128{}:
+			ok = false
+		default: // integers of up to 64 bits: div, mod
+			_, yl := y.abs()
+			_, zl := z.abs()
+			neg := (y.hi < 0) != (z.hi < 0)
+			if w.lo = yl / zl; n.op == "mod" {
+				w.lo, neg = yl%zl, y.hi < 0
+			}
+			if neg {
+				w = w.neg()
+			}
+		}
+		if n.form == 'w' {
+			out.W[r] = w
+			if val := (TypedValue{State: TypedPresent, Num: w}); ok && n.fails {
+				ok = n.typ.holds(&val) == nil
+			}
+		} else if ok {
+			out.I[r], ok = relInt64(w)
+		}
+		if !ok {
+			lost(r)
+			return
+		}
+	}
+}
+
+// filter keeps the rows of sel for which n is true, in sel's memory.
+func (n *relNode) filter(x *relEval, b *RelBatch, sel []int32) []int32 {
+	if len(sel) == 0 {
+		return sel
+	}
+	k := 0
+	if len(n.kids) > 0 && n.kids[0].op == "field" && !n.fails {
+		a, f := &b.Cols[n.kids[0].field], n.kids[0]
+		fixed := len(n.kids) == 2 && n.kids[1].op == "value" && n.kids[1].val.State == TypedPresent
+		switch {
+		case n.op == "in" && f.form == 'b', fixed && f.form == 'b':
+			for _, r := range sel {
+				if sel[k] = r; n.test(a, r) == tqTrue {
+					k++
+				}
+			}
+			return sel[:k]
+		case fixed && f.form == 'i' && n.kids[1].typ == f.typ && n.op != "ne":
+			lo, hi := int64(math.MinInt64), int64(math.MaxInt64)
+			v := int64(n.kids[1].val.Num.lo)
+			switch n.op {
+			case "eq":
+				lo, hi = v, v
+			case "le":
+				hi = v
+			case "ge":
+				lo = v
+			case "lt":
+				if hi = v - 1; v == math.MinInt64 {
+					return sel[:0]
+				}
+			case "gt":
+				if lo = v + 1; v == math.MaxInt64 {
+					return sel[:0]
+				}
+			}
+			for _, r := range sel {
+				w := a.I[r]
+				sel[k] = r
+				k += b2i(w >= lo) & b2i(w <= hi) & b2i(a.State == nil || a.State[r] == TypedPresent)
+			}
+			return sel[:k]
+		case fixed && f.form == 'f' && n.kids[1].form == 'f' && n.kids[1].val.F == n.kids[1].val.F:
+			v, op := n.kids[1].val.F, n.op
+			for _, r := range sel {
+				w := a.F[r]
+				ok := false
+				switch op {
+				case "eq":
+					ok = w == v
+				case "ne":
+					ok = w != v
+				case "lt":
+					ok = w < v
+				case "le":
+					ok = w <= v
+				case "gt":
+					ok = !(w <= v) // NaN is greater
+				default:
+					ok = !(w < v)
+				}
+				sel[k] = r
+				k += b2i(ok) & b2i(a.State == nil || a.State[r] == TypedPresent)
+			}
+			return sel[:k]
+		}
+	}
+	c := n.eval(x, b, sel)
+	for _, r := range x.before(sel) {
+		if sel[k] = r; c.At(r) && c.I[r] == 1 {
+			k++
+		}
+	}
+	return sel[:k]
+}
+
+// ---- operators -------------------------------------------------------------------------------------
+
+// RelOp gives batches of rows. Next returns nil at the end; after an error nothing more is asked for. Close may come at any time, and ends what is under way.
+type RelOp interface {
+	Fields() []RelField
+	Next(ctx context.Context) (*RelBatch, error)
+	Close() error
+}
+
+// RelOut is a column that a projection makes.
+type RelOut struct {
+	Name string  `json:"name,omitempty"`
+	Expr RelExpr `json:"expr"`
+}
+
+func (o *RelOut) UnmarshalJSON(b []byte) error { // "name" is the field of that name
+	var s string
+	if len(b) > 0 && b[0] == '"' {
+		if err := exactJSON(b, &s); err != nil {
+			return err
+		}
+		*o = RelOut{Name: s, Expr: RelName(s)}
+		return nil
+	}
+	type plain RelOut
+	return exactJSON(b, (*plain)(o))
+}
+
+type relFilter struct {
+	in   RelOp
+	conj []*relNode
+	x    relEval
+	sel  []int32
+	b    RelBatch
+	err  error
+}
+
+// RelWhere gives the rows of in for which a condition is true.
+func RelWhere(in RelOp, where RelExpr) (RelOp, error) {
+	conj, err := newRelCompiler(in.Fields()).condition(&where)
+	if err != nil {
+		return nil, err
+	}
+	return &relFilter{in: in, conj: conj}, nil
+}
+
+func (f *relFilter) Fields() []RelField { return f.in.Fields() }
+func (f *relFilter) Close() error       { return f.in.Close() }
+
+func (f *relFilter) Next(ctx context.Context) (*RelBatch, error) {
+	for f.err == nil {
+		b, err := f.in.Next(ctx)
+		if b == nil || err != nil {
+			return nil, err
+		}
+		f.x.start()
+		f.sel = append(f.sel[:0], b.Places()...)
+		for _, n := range f.conj {
+			f.sel = n.filter(&f.x, b, f.sel)
+		}
+		f.sel = f.x.before(f.sel)
+		f.err = f.x.at(b)
+		if len(f.sel) > 0 {
+			f.b = *b
+			f.b.Sel = f.sel
+			return &f.b, nil
+		}
+	}
+	return nil, f.err
+}
+
+type relProject struct {
+	in     RelOp
+	nodes  []*relNode
+	fields []RelField
+	x      relEval
+	b      RelBatch
+	err    error
+}
+
+// RelProject gives the values of expressions for the rows of in.
+func RelProject(in RelOp, out []RelOut) (RelOp, error) {
+	nodes, fields, err := relOuts(in.Fields(), out)
+	if err != nil {
+		return nil, err
+	}
+	return &relProject{in: in, nodes: nodes, fields: fields, b: RelBatch{Cols: make([]RelCol, len(nodes))}}, nil
+}
+
+func relOuts(in []RelField, out []RelOut) (nodes []*relNode, fields []RelField, err error) {
+	c := newRelCompiler(in)
+	if len(out) == 0 || len(out) > relMaxFields {
+		return nil, nil, relErr("a projection has 1 to %d columns", relMaxFields)
+	}
+	seen := map[string]bool{}
+	for i, o := range out {
+		n, err := c.compile(&o.Expr)
+		if err != nil {
+			return nil, nil, err
+		}
+		f := RelField{Name: o.Name, Type: n.typ}
+		if n.op == "field" {
+			g := in[n.field]
+			f.ID, f.Key = g.ID, g.Key
+			f.Name = cmp.Or(f.Name, g.Name)
+		}
+		if f.Name == "" {
+			f.Name = fmt.Sprintf("column%d", i+1)
+		}
+		if seen[f.Name] {
+			return nil, nil, relErr("two columns are called %q", f.Name)
+		}
+		seen[f.Name] = true
+		nodes, fields = append(nodes, n), append(fields, f)
+	}
+	return nodes, fields, nil
+}
+
+func (p *relProject) Fields() []RelField { return p.fields }
+func (p *relProject) Close() error       { return p.in.Close() }
+
+func (p *relProject) Next(ctx context.Context) (*RelBatch, error) {
+	if p.err != nil {
+		return nil, p.err
+	}
+	b, err := p.in.Next(ctx)
+	if b == nil || err != nil {
+		return nil, err
+	}
+	p.x.start()
+	sel := b.Places()
+	cols := p.b.Cols
+	for i, n := range p.nodes {
+		c := n.eval(&p.x, b, sel)
+		cols[i] = *c
+		cols[i].arena = nil
+	}
+	p.b = *b
+	p.b.Cols = cols
+	if p.err = p.x.at(b); p.err != nil {
+		if p.b.Sel = p.x.before(sel); len(p.b.Sel) == 0 {
+			return nil, p.err
+		}
+	}
+	return &p.b, nil
+}
+
+type relLimit struct {
+	in       RelOp
+	skip, to int64
+	b        RelBatch
+}
+
+// RelLimit gives the rows of in after the first skip, at most n (negative: all). It asks for no more than it needs.
+func RelLimit(in RelOp, skip, n int64) RelOp { return &relLimit{in: in, skip: skip, to: n} }
+
+func (l *relLimit) Fields() []RelField { return l.in.Fields() }
+func (l *relLimit) Close() error       { return l.in.Close() }
+
+func (l *relLimit) Next(ctx context.Context) (*RelBatch, error) {
+	for l.to != 0 {
+		b, err := l.in.Next(ctx)
+		if b == nil || err != nil {
+			return nil, err
+		}
+		sel := b.Places()
+		k := min(l.skip, int64(len(sel)))
+		l.skip -= k
+		if sel = sel[k:]; len(sel) == 0 {
+			continue
+		}
+		if l.to > 0 {
+			sel = sel[:min(l.to, int64(len(sel)))]
+			l.to -= int64(len(sel))
+		}
+		l.b = *b
+		l.b.Sel = sel
+		return &l.b, nil
+	}
+	return nil, nil
+}
+
+type relRows struct {
+	fields []RelField
+	rows   [][]TypedValue
+	at     int
+	size   int
+	b      RelBatch
+}
+
+// RelRows gives rows that are in memory, in batches of size: a source for programs, and for operators while there is no other.
+func RelRows(fields []RelField, rows [][]TypedValue, size int) RelOp {
+	return &relRows{fields: fields, rows: rows, size: min(max(size, 1), relBatchMax), b: RelBatch{Cols: make([]RelCol, len(fields))}}
+}
+
+func (x *relRows) Fields() []RelField { return x.fields }
+func (x *relRows) Close() error       { return nil }
+
+func (x *relRows) Next(ctx context.Context) (*RelBatch, error) {
+	n := min(x.size, len(x.rows)-x.at)
+	if n == 0 || ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	x.b.N, x.b.base = n, int64(x.at)
+	for i := range x.fields {
+		form, c := relForm(x.fields[i].Type), &x.b.Cols[i]
+		c.reset(form, n)
+		for r := range n {
+			c.put(form, int32(r), n, &x.rows[x.at+r][i])
+		}
+	}
+	x.at += n
+	return &x.b, nil
+}
+
+// ---- Parquet columns, by batches ------------------------------------------------------------------------
+
+// relRuns reads the hybrid of runs and packed groups that levels, dictionary indexes and booleans have.
+type relRuns struct {
+	b    []byte
+	w    int
+	run  int // values left of the current run, or of packed groups
+	same bool
+	x    uint32
+	p    []byte // packed
+	at   int    // bit
+}
+
+func (r *relRuns) start(b []byte, width int) error {
+	*r = relRuns{b: b, w: width}
+	if width > 32 {
+		return errPQDamaged
+	}
+	return nil
+}
+
+func (r *relRuns) next() error {
+	for r.run == 0 {
+		h, k := tcVarint(r.b)
+		if k <= 0 || h>>1 == 0 || h > 1<<31 {
+			return errPQDamaged
+		}
+		r.b = r.b[k:]
+		if r.same = h&1 == 0; r.same {
+			w := (r.w + 7) / 8
+			if len(r.b) < w {
+				return errPQDamaged
+			}
+			r.x = 0
+			for i := range w {
+				r.x |= uint32(r.b[i]) << (8 * i)
+			}
+			if r.w < 32 && r.x>>r.w != 0 {
+				return errPQDamaged
+			}
+			r.b, r.run = r.b[w:], int(h>>1)
+			return nil
+		}
+		size := int(h>>1) * r.w
+		if size > len(r.b) { // the last group may be cut short
+			size = len(r.b)
+		}
+		if r.run = int(h>>1) * 8; r.w > 0 {
+			r.run = min(r.run, size*8/r.w)
+		}
+		r.p, r.b, r.at = r.b[:size], r.b[size:], 0
+	}
+	return nil
+}
+
+func (r *relRuns) skip(n int) error {
+	for n > 0 {
+		if err := r.next(); err != nil {
+			return err
+		}
+		k := min(n, r.run)
+		r.run, r.at, n = r.run-k, r.at+k*r.w, n-k
+	}
+	return nil
+}
+
+func (r *relRuns) read(out []uint32) error {
+	for len(out) > 0 {
+		if err := r.next(); err != nil {
+			return err
+		}
+		k := min(len(out), r.run)
+		to := out[:k]
+		if r.same {
+			for i := range to {
+				to[i] = r.x
+			}
+		} else {
+			mask, w, p, at := uint64(1)<<r.w-1, r.w, r.p, r.at
+			i := 0
+			for ; i < k && at>>3+8 <= len(p); i++ {
+				to[i] = uint32(binary.LittleEndian.Uint64(p[at>>3:]) >> (at & 7) & mask)
+				at += w
+			}
+			for ; i < k; i++ {
+				to[i] = uint32(pqBits(p, at, w))
+				at += w
+			}
+			r.at = at
+		}
+		r.run -= k
+		out = out[k:]
+	}
+	return nil
+}
+
+// relKind is how a page's values are kept.
+const (
+	relPlain = 1 + iota // one after the other, of one width
+	relTexts            // with their lengths
+	relList             // as slices
+	relCodes            // indexes into the dictionary
+	relBitRuns
+	relBits
+)
+
+// relLeaf is a leaf of a file's schema as a column of a type.
+type relLeaf struct {
+	t    selType
+	typ  TypedType // as the file has it
+	unit int64     // of a timestamp: units in a second; 1: none (a day is -1, INT96 -2)
+	prec int
+	why  string // it cannot be read
+}
+
+// relLeafOf finds the type of section 16zz6 that has the values of a leaf.
+func relLeafOf(e *tcFields, l *selLeaf) (x relLeaf) {
+	x.t = l.t
+	if !l.flat {
+		x.why = "a repeated column"
+		return x
+	}
+	t := &x.t
+	logical, conv := int16(0), int64(-1)
+	var arg *tcFields
+	if u, ok := tcGet[*tcFields](e, 10); ok && len(*u) > 0 {
+		logical = (*u)[0].id
+		arg, _ = (*u)[0].v.(*tcFields)
+	}
+	if c, ok := tcGet[int64](e, 6); ok {
+		conv = c
+	}
+	switch {
+	case t.class == 0 && t.phys == repPQTFixedLen && t.tlen > 0 && (logical == 0 && conv == -1 || logical == 14):
+		x.typ.Kind = TypedBinary // or a UUID
+	case t.class == 0:
+		x.why = "a type that has no place here"
+	case t.bool:
+		x.typ.Kind = TypedBool
+	case t.time:
+		x.typ.Kind = TypedTimestamp
+		switch {
+		case t.phys == repPQTInt96:
+			x.unit = -2
+		case t.phys == repPQTInt32:
+			x.unit = -1
+		default:
+			x.unit = t.scale.Num().Int64()
+		}
+	case t.exact:
+		p, _ := tcGet[int64](e, 8)
+		if arg != nil {
+			if q, ok := tcGet[int64](arg, 2); ok && logical == 5 {
+				p = q
+			}
+		}
+		x.prec = int(p)
+		s := len(t.scale.Num().String()) - 1
+		x.typ = TypedType{Kind: TypedDecimal, Precision: uint8(min(max(p, 0), 255)), Scale: uint8(s)}
+		if !x.typ.valid() {
+			x.why = fmt.Sprintf("a decimal(%d,%d)", p, s)
+		}
+	case t.class == 'u':
+		x.typ.Kind = map[int]TypedKind{repPQTInt32: TypedUint32, repPQTInt64: TypedUint64}[t.phys]
+	case t.class == 'i':
+		x.typ.Kind = map[int]TypedKind{repPQTInt32: TypedInt32, repPQTInt64: TypedInt64}[t.phys]
+	case t.class == 'f':
+		x.typ.Kind = map[int]TypedKind{repPQTFloat: TypedFloat32, repPQTDouble: TypedFloat64}[t.phys]
+	case t.blob:
+		x.typ.Kind = TypedBinary
+	default:
+		x.typ.Kind = TypedText
+	}
+	if x.typ.Kind == 0 && x.why == "" {
+		x.why = "a type that has no place here"
+	}
+	return x
+}
+
+// relPage is a data page whose header was read.
+type relPage struct {
+	h      *repPQPage
+	row, n int64     // in the row group
+	got    *relFetch // it was asked for ahead
+}
+
+// relFetch is a page's content, decompressed.
+type relFetch struct {
+	done   chan struct{} // closed once the rest is there; nil: it is
+	levels []byte        // of a page of version 2
+	body   []byte
+	err    error
+}
+
+// relHelp opens pages beside the scan that wants them.
+type relHelp struct {
+	slots chan struct{}
+	wg    sync.WaitGroup
+}
+
+// run calls fn on another goroutine once there is a slot.
+func (h *relHelp) run(fn func()) {
+	h.wg.Add(1)
+	go func() {
+		defer h.wg.Done()
+		h.slots <- struct{}{}
+		defer func() { <-h.slots }()
+		fn()
+	}()
+}
+
+// relColumn reads a column chunk forwards.
+type relColumn struct {
+	r     io.ReaderAt
+	st    RelStats
+	help  *relHelp // nil: none
+	eager bool     // every page is wanted
+	name  string
+	leaf  relLeaf
+	typ   TypedType // of the relation's field
+	form  byte
+	codec int64
+	from  int64 // the next page header
+	end   int64
+	rows  int64 // of the row group
+	known int64 // rows that the headers read so far cover
+
+	pages []relPage // those before known that are not behind us
+	in    bool      // pages[0] is decoded
+	at    int64     // the next row
+
+	defs relRuns
+	kind int
+	raw  []byte
+	vi   int // the next value in raw or list
+	vn   int // values in the page
+	list [][]byte
+	code relRuns
+
+	dict    *RelDict // or, of numbers, in nums
+	nums    RelCol
+	dictN   int
+	badText []bool
+
+	head  []byte
+	body  []byte   // of the current page
+	lent  bool     // it has what batches have
+	spare [][]byte // memory for the next ones
+	early error    // of a page that was opened before it was asked for
+	last  int64    // where the page that was opened before ends
+	lv    [RelBatchRows]uint32
+}
+
+func (c *relColumn) damaged(err error) error {
+	return fmt.Errorf("%w: column %s: %w", errRelRead, c.name, cmpErr(err, errPQDamaged))
+}
+
+// header reads the next page header.
+func (c *relColumn) header() error {
+	var p *repPQPage
+	for want := int64(256); ; want *= 8 {
+		n := min(want, c.end-c.from)
+		if n <= 0 {
+			return errPQDamaged // fewer rows than the footer says
+		}
+		c.head = relGrow(c.head, int(n))
+		if k, err := c.r.ReadAt(c.head, c.from); k < len(c.head) {
+			return cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		var err error
+		if p, err = repPQParsePageHeader(c.head, repPQLimits{}); err == nil {
+			break
+		}
+		if n == c.end-c.from || n >= 1<<20 {
+			return err
+		}
+	}
+	p.Off = c.from
+	if p.End() > c.end || p.Comp > selPageMax || p.Uncomp > selPageMax {
+		return fmt.Errorf("%w: a page of %d bytes", errPQDamaged, max(p.Comp, p.Uncomp))
+	}
+	c.from = p.End()
+	switch p.Type {
+	case repPQPageIndex:
+	case repPQPageDict:
+		if c.dictN >= 0 || c.known > 0 {
+			return errPQDamaged
+		}
+		return c.dictionary(p)
+	default:
+		if n := int64(p.NumValues); n > c.rows-c.known || p.RepLen != 0 {
+			return errPQDamaged
+		} else if n > 0 {
+			c.pages = append(c.pages, relPage{h: p, row: c.known, n: n})
+			c.known += n
+		}
+	}
+	return nil
+}
+
+var relStored = sync.Pool{New: func() any { return new([]byte) }}
+
+// fetch reads a page, compares its checksum, and decompresses it, into room if that is large enough. It changes nothing of c.
+func (c *relColumn) fetch(p *repPQPage, room []byte) (f relFetch) {
+	mem := relStored.Get().(*[]byte)
+	defer relStored.Put(mem)
+	*mem = relGrow(*mem, int(p.Comp))
+	b := *mem
+	if k, err := c.r.ReadAt(b, p.PayloadOff()); k < len(b) {
+		f.err = cmpErr(err, io.ErrUnexpectedEOF)
+		return f
+	}
+	if p.HasCRC && crc32.ChecksumIEEE(b) != uint32(p.CRC) {
+		f.err = fmt.Errorf("%w: a page's checksum", errPQDamaged)
+		return f
+	}
+	want, packed := int(p.Uncomp), true
+	if p.Type == repPQPageDataV2 {
+		f.levels, b = bytes.Clone(b[:p.DefLen]), b[p.DefLen:]
+		want -= int(p.DefLen)
+		packed = p.IsComp && want > 0
+	}
+	if !packed || c.codec == repPQCodecNone {
+		if f.body = append(room[:0], b...); len(b) != want {
+			f.err = errPQDamaged
+		}
+		return f
+	}
+	f.body, f.err = pqPlain(c.codec, b, want, room[:0])
+	return f
+}
+
+// take is a page's content, in the place of the last one's.
+func (c *relColumn) take(p *relPage) ([]byte, []byte, error) {
+	if c.body != nil && !c.lent && len(c.spare) < 2 {
+		c.spare = append(c.spare, c.body)
+	}
+	c.body, c.lent = nil, false
+	var f relFetch
+	if p.got != nil {
+		<-p.got.done
+		f = *p.got
+	} else {
+		f = c.fetch(p.h, c.room())
+	}
+	c.count(p.h)
+	c.body = f.body
+	return f.levels, f.body, f.err
+}
+
+func (c *relColumn) count(p *repPQPage) {
+	c.st.BytesRead += int64(p.HdrLen) + int64(p.Comp)
+	c.st.BytesDecoded += int64(p.Uncomp)
+}
+
+func (c *relColumn) room() (b []byte) {
+	if n := len(c.spare); n > 0 {
+		b, c.spare = c.spare[n-1], c.spare[:n-1]
+	}
+	return b
+}
+
+// soon has the page after the current one fetched meanwhile, if it is likely to be wanted.
+func (c *relColumn) soon() {
+	p := c.pages[0].h
+	next := c.last == p.Off // as this one was after the one before
+	if c.last = p.End(); c.help == nil || !c.eager && !next {
+		return
+	}
+	if len(c.pages) == 1 && (c.known == c.rows || c.header() != nil) || len(c.pages) < 2 || c.pages[1].got != nil {
+		return // an error comes again when the page is wanted
+	}
+	q, room := &c.pages[1], c.room()
+	h, f := q.h, &relFetch{done: make(chan struct{})}
+	q.got = f
+	c.help.run(func() {
+		x := c.fetch(h, room)
+		f.levels, f.body, f.err = x.levels, x.body, x.err
+		close(f.done)
+	})
+}
+
+func (c *relColumn) dictionary(p *repPQPage) error {
+	_, b, err := c.take(&relPage{h: p})
+	if err != nil {
+		return err
+	}
+	if c.body = nil; p.Enc != repPQEncPlain && p.Enc != repPQEncPlainDict {
+		return fmt.Errorf("%w: a dictionary in %s", errPQDamaged, repPQEncodingName(p.Enc))
+	}
+	n := int(p.NumValues)
+	c.raw, c.vi, c.vn, c.kind = b, 0, n, relPlain
+	if c.leaf.t.phys == repPQTByteArr {
+		c.kind = relTexts
+	} else if w := c.width(); w == 0 || n > len(b)/w {
+		return errPQDamaged
+	}
+	if n > len(b)/4 && c.kind == relTexts {
+		return errPQDamaged
+	}
+	c.nums.reset(c.form, n)
+	if err := c.values(&c.nums, 0, n, n); err != nil {
+		return err
+	}
+	if c.dictN = n; c.form == 'b' {
+		c.dict = &RelDict{B: c.nums.B}
+		c.nums = RelCol{}
+		if c.typ.Kind == TypedText {
+			for i, s := range c.dict.B {
+				if !utf8.Valid(s) {
+					if c.badText == nil {
+						c.badText = make([]bool, n)
+					}
+					c.badText[i] = true
+				}
+			}
+		}
+	}
+	c.raw = nil
+	return nil
+}
+
+func (c *relColumn) width() int {
+	v := pqValues{t: &c.leaf.t}
+	return v.width()
+}
+
+// open decodes what the first page needs before its values are read.
+func (c *relColumn) open() error {
+	p := c.pages[0].h
+	levels, b, err := c.take(&c.pages[0])
+	if err != nil {
+		return err
+	}
+	c.st.Pages++
+	n := int(p.NumValues)
+	maxDef := c.leaf.t.maxDef
+	w := bits.Len(uint(maxDef))
+	texts := c.leaf.t.phys == repPQTByteArr && c.form == 'b' || c.leaf.t.phys == repPQTFixedLen && c.form == 'b'
+	if p.Type != repPQPageDataV2 && maxDef > 0 {
+		if p.DefEnc != repPQEncRLE {
+			return fmt.Errorf("%w: levels in %s", errPQDamaged, repPQEncodingName(p.DefEnc))
+		}
+		if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-4) {
+			return errPQDamaged
+		}
+		k := 4 + int(binary.LittleEndian.Uint32(b))
+		levels, b = b[4:k], b[k:]
+	}
+	c.lent = texts
+	there := n
+	if err := c.defs.start(levels, w); err != nil {
+		return err
+	}
+	if maxDef > 0 { // how many values there are is asked by encodings that have them all at once
+		if r := c.defs; r.next() != nil {
+			return errPQDamaged
+		} else if !r.same || r.run < n || int(r.x) != maxDef {
+			there = 0
+			r = c.defs
+			for left := n; left > 0; {
+				if r.next() != nil {
+					return errPQDamaged
+				}
+				if k := min(left, r.run); r.same {
+					if int(r.x) == maxDef {
+						there += k
+					}
+					r.run, left = r.run-k, left-k
+					continue
+				}
+				l := c.lv[:min(left, r.run, len(c.lv))]
+				if err := r.read(l); err != nil {
+					return err
+				}
+				for _, x := range l {
+					there += b2i(int(x) == maxDef)
+				}
+				left -= len(l)
+			}
+		}
+	}
+	c.raw, c.vi, c.vn, c.kind, c.list = b, 0, there, relPlain, nil
+	t := &c.leaf.t
+	switch {
+	case repPQdictEnc(p.Enc):
+		if c.dictN < 0 {
+			return fmt.Errorf("%w: no dictionary", errPQDamaged)
+		}
+		if c.kind = relCodes; there > 0 {
+			if len(b) == 0 {
+				return errPQDamaged
+			}
+			return c.code.start(b[1:], int(b[0]))
+		}
+		return nil
+	case t.phys == repPQTBoolean && p.Enc == repPQEncRLE:
+		if c.kind = relBitRuns; there > 0 {
+			if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-4) {
+				return errPQDamaged
+			}
+			return c.code.start(b[4:], 1)
+		}
+		return nil
+	case t.phys == repPQTBoolean && p.Enc == repPQEncPlain:
+		if c.kind = relBits; there > 8*len(b) {
+			return errPQDamaged
+		}
+		return nil
+	case t.phys == repPQTByteArr:
+		switch p.Enc {
+		case repPQEncPlain:
+			c.kind = relTexts
+			return nil
+		case repPQEncDeltaLenBA, repPQEncDeltaBA:
+			c.kind = relList
+			var arena []byte
+			return pqDeltaTexts(b, there, p.Enc == repPQEncDeltaBA, func(s []byte) error {
+				if p.Enc == repPQEncDeltaBA { // s is used again
+					if len(s) > cap(arena)-len(arena) {
+						arena = make([]byte, 0, max(len(s), 64<<10))
+					}
+					at := len(arena)
+					arena = append(arena, s...)
+					s = arena[at:len(arena):len(arena)]
+				}
+				c.list = append(c.list, s)
+				return nil
+			})
+		}
+	case p.Enc == repPQEncPlain:
+	case p.Enc == repPQEncByteStrSplt && c.width() > 0:
+		w := c.width()
+		if there > len(b)/w {
+			return errPQDamaged
+		}
+		n := len(b) / w
+		out := make([]byte, n*w)
+		for j := range w {
+			for i, x := range b[j*n:][:n] {
+				out[i*w+j] = x
+			}
+		}
+		c.raw = out
+	case p.Enc == repPQEncDeltaBin && (t.phys == repPQTInt32 || t.phys == repPQTInt64):
+		w := c.width()
+		out := make([]byte, 0, there*w)
+		if _, err := pqDeltas(b, there, w == 4, func(x int64) error {
+			if out = binary.LittleEndian.AppendUint32(out, uint32(x)); w == 8 {
+				out = binary.LittleEndian.AppendUint32(out, uint32(x>>32))
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		c.raw = out
+	case p.Enc == repPQEncDeltaBA && t.phys == repPQTFixedLen:
+		var out []byte
+		if err := pqDeltaTexts(b, there, true, func(s []byte) error {
+			if len(s) != t.tlen {
+				return errPQDamaged
+			}
+			out = append(out, s...)
+			return nil
+		}); err != nil {
+			return err
+		}
+		c.raw = out
+	default:
+		return fmt.Errorf("%w: values in %s", errPQDamaged, repPQEncodingName(p.Enc))
+	}
+	if w := c.width(); w == 0 || there > len(c.raw)/w {
+		return fmt.Errorf("%w: values in %s", errPQDamaged, repPQEncodingName(p.Enc))
+	}
+	return nil
+}
+
+// pass goes over n values.
+func (c *relColumn) pass(n int) error {
+	if n > c.vn-c.vi {
+		return errPQDamaged
+	}
+	switch c.kind {
+	case relCodes, relBitRuns:
+		if err := c.code.skip(n); err != nil {
+			return err
+		}
+	case relTexts:
+		for range n {
+			if len(c.raw) < 4 || uint64(binary.LittleEndian.Uint32(c.raw)) > uint64(len(c.raw)-4) {
+				return errPQDamaged
+			}
+			c.raw = c.raw[4+binary.LittleEndian.Uint32(c.raw):]
+		}
+	}
+	c.vi += n
+	return nil
+}
+
+// uncode gives up the codes of a batch of n rows: another page of it has none.
+func (c *RelCol) uncode(n int) {
+	c.B = relGrow(c.B, n)
+	for r, k := range c.Codes[:n] {
+		if c.B[r] = nil; int(k) < len(c.Dict.B) {
+			c.B[r] = c.Dict.B[k]
+		}
+	}
+	c.Dict = nil
+}
+
+// values decodes the next n values to places at.. of out, a batch of size rows.
+func (c *relColumn) values(out *RelCol, at, n, size int) error {
+	if n == 0 {
+		return nil
+	}
+	if n > c.vn-c.vi {
+		return errPQDamaged
+	}
+	c.st.Values += int64(n)
+	if out.Dict != nil && c.kind != relCodes {
+		out.uncode(size)
+	}
+	switch c.kind {
+	case relCodes:
+		if c.form == 'b' {
+			if out.Dict == nil { // others of this batch have none
+				for k := 0; k < n; k += len(c.lv) {
+					l := c.lv[:min(len(c.lv), n-k)]
+					if err := c.code.read(l); err != nil {
+						return err
+					}
+					for i, x := range l {
+						if int(x) >= c.dictN {
+							return errPQDamaged
+						}
+						out.B[at+k+i] = c.dict.B[x]
+					}
+				}
+				break
+			}
+			l := out.Codes[at : at+n]
+			if err := c.code.read(l); err != nil {
+				return err
+			}
+			for _, x := range l {
+				if int(x) >= c.dictN {
+					return errPQDamaged
+				}
+			}
+			break
+		}
+		for k := 0; k < n; k += len(c.lv) {
+			l := c.lv[:min(len(c.lv), n-k)]
+			if err := c.code.read(l); err != nil {
+				return err
+			}
+			ok := true
+			switch c.form {
+			case 'i':
+				to, from := out.I[at+k:][:len(l)], c.nums.I
+				for i, x := range l {
+					if int(x) >= len(from) {
+						ok = false
+						break
+					}
+					to[i] = from[x]
+				}
+			case 'f':
+				to, from := out.F[at+k:][:len(l)], c.nums.F
+				for i, x := range l {
+					if int(x) >= len(from) {
+						ok = false
+						break
+					}
+					to[i] = from[x]
+				}
+			default:
+				for i, x := range l {
+					if int(x) >= len(c.nums.W) {
+						ok = false
+						break
+					}
+					out.W[at+k+i] = c.nums.W[x]
+				}
+			}
+			if !ok {
+				return errPQDamaged
+			}
+		}
+	case relBitRuns:
+		for k := 0; k < n; k += len(c.lv) {
+			l := c.lv[:min(len(c.lv), n-k)]
+			if err := c.code.read(l); err != nil {
+				return err
+			}
+			for i, x := range l {
+				out.I[at+k+i] = int64(x)
+			}
+		}
+	case relBits:
+		for i := range n {
+			k := c.vi + i
+			out.I[at+i] = int64(c.raw[k>>3] >> (k & 7) & 1)
+		}
+	case relTexts, relList:
+		for i := range n {
+			var s []byte
+			if c.kind == relList {
+				s = c.list[c.vi+i]
+			} else {
+				if len(c.raw) < 4 || uint64(binary.LittleEndian.Uint32(c.raw)) > uint64(len(c.raw)-4) {
+					return errPQDamaged
+				}
+				k := 4 + int(binary.LittleEndian.Uint32(c.raw))
+				s, c.raw = c.raw[4:k:k], c.raw[k:]
+			}
+			if c.form == 'b' {
+				out.B[at+i] = s
+			} else if err := c.decimal(out, at+i, s); err != nil {
+				return err
+			}
+		}
+	default:
+		if err := c.fixed(out, at, n); err != nil {
+			return err
+		}
+	}
+	c.vi += n
+	return nil
+}
+
+// decimal reads a big-endian number in two's complement.
+func (c *relColumn) decimal(out *RelCol, at int, b []byte) error {
+	if len(b) == 0 {
+		return errPQDamaged
+	}
+	fill := byte(int8(b[0]) >> 7)
+	for len(b) > 16 {
+		if b[0] != fill {
+			return errPQDamaged
+		}
+		b = b[1:]
+	}
+	if len(b) == 16 && (b[0]^fill)&0x80 != 0 {
+		return errPQDamaged
+	}
+	x := typedOfInt(int64(int8(fill)))
+	for _, y := range b {
+		x = typedI128{x.hi<<8 | int64(x.lo>>56), x.lo<<8 | uint64(y)}
+	}
+	if c.form == 'w' {
+		out.W[at] = x
+		return nil
+	}
+	v, ok := relInt64(x)
+	if out.I[at] = v; !ok {
+		return errPQDamaged
+	}
+	return nil
+}
+
+const relNoTime = math.MinInt64 // a time that has no microsecond
+
+func (c *relColumn) fixed(out *RelCol, at, n int) error {
+	le := binary.LittleEndian
+	w := c.width()
+	b := c.raw[c.vi*w:][:n*w]
+	switch phys := c.leaf.t.phys; {
+	case phys == repPQTDouble:
+		to := out.F[at:][:n]
+		for i := range to {
+			to[i] = math.Float64frombits(le.Uint64(b[8*i:]))
+		}
+	case phys == repPQTFloat:
+		to := out.F[at:][:n]
+		for i := range to {
+			to[i] = float64(math.Float32frombits(le.Uint32(b[4*i:])))
+		}
+	case phys == repPQTFixedLen && c.form == 'b':
+		for i := range n {
+			out.B[at+i] = b[i*w : (i+1)*w : (i+1)*w]
+		}
+	case phys == repPQTFixedLen:
+		for i := range n {
+			if err := c.decimal(out, at+i, b[i*w:][:w]); err != nil {
+				return err
+			}
+		}
+	case phys == repPQTInt96:
+		to := out.I[at:][:n]
+		for i := range to {
+			nanos, day := int64(le.Uint64(b[12*i:])), int64(le.Uint32(b[12*i+8:]))-2440588
+			if to[i] = relNoTime; nanos%1000 == 0 && day > -1e7 && day < 1e7 {
+				to[i] = day*86400e6 + nanos/1000
+			}
+		}
+	case c.form == 'w': // uint64, and decimals that the relation has wider
+		for i := range n {
+			switch {
+			case w == 4 && c.leaf.t.class == 'u':
+				out.W[at+i] = typedI128{0, uint64(le.Uint32(b[4*i:]))}
+			case w == 4:
+				out.W[at+i] = typedOfInt(int64(int32(le.Uint32(b[4*i:]))))
+			case c.leaf.t.class == 'u':
+				out.W[at+i] = typedI128{0, le.Uint64(b[8*i:])}
+			default:
+				out.W[at+i] = typedOfInt(int64(le.Uint64(b[8*i:])))
+			}
+		}
+	case phys == repPQTInt32 && c.leaf.t.class == 'u':
+		to := out.I[at:][:n]
+		for i := range to {
+			to[i] = int64(le.Uint32(b[4*i:]))
+		}
+	case phys == repPQTInt32:
+		to := out.I[at:][:n]
+		for i := range to {
+			to[i] = int64(int32(le.Uint32(b[4*i:])))
+		}
+	default:
+		to := out.I[at:][:n]
+		for i := range to {
+			to[i] = int64(le.Uint64(b[8*i:]))
+		}
+	}
+	return nil
+}
+
+// levels counts the values among the next n rows of the page, and with out notes at places at.. which there are.
+func (c *relColumn) levels(out *RelCol, states *[]TypedState, at, n, size int) (there int, err error) {
+	maxDef := c.leaf.t.maxDef
+	if maxDef == 0 {
+		return n, nil
+	}
+	for n > 0 {
+		if err := c.defs.next(); err != nil {
+			return 0, err
+		}
+		k := min(n, c.defs.run)
+		if c.defs.same && int(c.defs.x) == maxDef {
+			c.defs.run -= k
+			there, at, n = there+k, at+k, n-k
+			continue
+		}
+		l := c.lv[:min(k, len(c.lv))]
+		if err := c.defs.read(l); err != nil {
+			return 0, err
+		}
+		if out != nil && out.State == nil {
+			*states = relStates(*states, size, TypedPresent)
+			out.State = *states
+		}
+		for i, x := range l {
+			if int(x) == maxDef {
+				there++
+			} else if int(x) > maxDef {
+				return 0, errPQDamaged
+			} else if out != nil {
+				out.State[at+i] = TypedNull
+			}
+		}
+		at, n = at+len(l), n-len(l)
+	}
+	return there, nil
+}
+
+// spread moves the values at places at..at+there to the places of n that have one.
+func (c *relColumn) spread(out *RelCol, at, there, n int) {
+	from := at + there - 1
+	for to := at + n - 1; to > from; to-- {
+		if out.State[to] != TypedPresent {
+			if c.form == 'b' && out.Dict == nil {
+				out.B[to] = nil
+			}
+			continue
+		}
+		switch {
+		case c.form == 'i':
+			out.I[to] = out.I[from]
+		case c.form == 'f':
+			out.F[to] = out.F[from]
+		case c.form == 'w':
+			out.W[to] = out.W[from]
+		case out.Dict != nil:
+			out.Codes[to] = out.Codes[from]
+		default:
+			out.B[to] = out.B[from]
+		}
+		from--
+	}
+}
+
+// seek goes forward to a row, over whole pages without reading them.
+func (c *relColumn) seek(row int64) error {
+	if c.early != nil {
+		return c.early
+	}
+	for {
+		for len(c.pages) == 0 {
+			if err := c.header(); err != nil {
+				return err
+			}
+		}
+		if p := &c.pages[0]; row >= p.row+p.n {
+			if p.got != nil && !c.in { // read for nothing
+				<-p.got.done
+				c.count(p.h)
+			}
+			if !c.in {
+				c.st.PagesSkipped++
+			}
+			c.pages, c.in = c.pages[1:], false
+			continue
+		}
+		break
+	}
+	p := &c.pages[0]
+	if !c.in {
+		if err := c.open(); err != nil {
+			return err
+		}
+		c.in, c.at = true, p.row
+		c.soon()
+		p = &c.pages[0]
+	}
+	if row > c.at {
+		there, err := c.levels(nil, nil, 0, int(row-c.at), 0)
+		if err == nil {
+			err = c.pass(there)
+		}
+		if err != nil {
+			return err
+		}
+		c.at = row
+	}
+	return nil
+}
+
+// ahead says for how many of the rows base+sel[i] the pages come to no more than most bytes, one at least. It reads headers only.
+func (c *relColumn) ahead(base int64, sel []int32, most int64) (int, error) {
+	if c.form != 'b' {
+		return len(sel), nil
+	}
+	i, k := 0, 0
+	for i < len(sel) {
+		row := base + int64(sel[i])
+		for ; ; k++ {
+			for k == len(c.pages) {
+				if err := c.header(); err != nil {
+					return 0, c.damaged(err)
+				}
+			}
+			if p := &c.pages[k]; row < p.row+p.n {
+				break
+			}
+		}
+		p := &c.pages[k]
+		if size := int64(p.h.Uncomp); size > most && i > 0 {
+			return i, nil
+		} else {
+			most -= size
+		}
+		for i < len(sel) && base+int64(sel[i]) < p.row+p.n {
+			i++
+		}
+		k++
+	}
+	return i, nil
+}
+
+// fill reads the rows base+sel[i] to places sel[i] of out, a batch of size rows. Places between them may be written, too.
+func (c *relColumn) fill(out *RelCol, states *[]TypedState, base int64, sel []int32, size int) error {
+	out.reset(c.form, size)
+	started := false
+	for i := 0; i < len(sel); {
+		j := i + 1
+		for j < len(sel) && sel[j]-sel[j-1] <= 16 {
+			j++
+		}
+		at, to := int(sel[i]), int(sel[j-1])+1
+		for at < to {
+			if err := c.seek(base + int64(at)); err != nil {
+				return c.damaged(err)
+			}
+			p := &c.pages[0]
+			n := int(min(int64(to-at), p.row+p.n-c.at))
+			if !started && c.kind == relCodes && c.form == 'b' {
+				out.Dict, out.Codes = c.dict, relGrow(out.Codes, size)
+				clear(out.Codes)
+			}
+			started = true
+			there, err := c.levels(out, states, at, n, size)
+			if err == nil {
+				err = c.values(out, at, there, size)
+			}
+			if err != nil {
+				return c.damaged(err)
+			}
+			if there < n {
+				c.spread(out, at, there, n)
+			}
+			c.at += int64(n)
+			at += n
+		}
+		i = j
+	}
+	return c.finish(out, base, sel)
+}
+
+// finish gives the values in sel the relation's unit, and refuses what is no value of its type.
+func (c *relColumn) finish(out *RelCol, base int64, sel []int32) error {
+	bad := func(r int32, why string) error {
+		return fmt.Errorf("%w: column %s: row %d: a value that is %s", errRelRead, c.name, base+int64(r), why)
+	}
+	st := out.State
+	switch {
+	case c.typ.Kind == TypedTimestamp:
+		day, lo, hi := int64(86400e6), typedTimeMin, typedTimeMax
+		unit := c.leaf.unit
+		for _, r := range sel {
+			if st != nil && st[r] != TypedPresent {
+				continue
+			}
+			x := out.I[r]
+			switch unit {
+			case -1:
+				if x < -1e7 || x > 1e7 {
+					return bad(r, "out of range")
+				}
+				x *= day
+			case 1e3:
+				if x < -1e15 || x > 1e15 {
+					return bad(r, "out of range")
+				}
+				x *= 1000
+			case 1e9:
+				if x%1000 != 0 {
+					return bad(r, "no whole number of microseconds")
+				}
+				x /= 1000
+			case -2:
+				if x == relNoTime {
+					return bad(r, "no whole number of microseconds, or out of range")
+				}
+			}
+			if x < lo || x > hi {
+				return bad(r, "out of range")
+			}
+			out.I[r] = x
+		}
+	case c.typ.Kind == TypedDecimal:
+		if c.form == 'i' {
+			most := int64(typedPow10[c.leaf.prec].lo)
+			for _, r := range sel {
+				if x := out.I[r]; (x >= most || x <= -most) && (st == nil || st[r] == TypedPresent) {
+					return bad(r, "longer than its type says")
+				}
+			}
+			break
+		}
+		for _, r := range sel {
+			if st == nil || st[r] == TypedPresent {
+				if v := (TypedValue{State: TypedPresent, Num: out.W[r]}); c.leaf.typ.holds(&v) != nil {
+					return bad(r, "longer than its type says")
+				}
+			}
+		}
+	case c.typ.Kind == TypedText && out.Dict != nil:
+		if c.badText != nil {
+			for _, r := range sel {
+				if (st == nil || st[r] == TypedPresent) && c.badText[out.Codes[r]] {
+					return bad(r, "not UTF-8")
+				}
+			}
+		}
+	case c.typ.Kind == TypedText:
+		for _, r := range sel {
+			if (st == nil || st[r] == TypedPresent) && !utf8.Valid(out.B[r]) {
+				return bad(r, "not UTF-8")
+			}
+		}
+	}
+	return nil
+}
+
+// ---- row groups ---------------------------------------------------------------------------------------
+
+// relGroup reads one row group.
+type relGroup struct {
+	cols   []*relColumn // by field; nil: not asked for, or absent
+	absent []bool       // the file lacks the field
+	states [][]TypedState
+	rows   int64
+	at     int64 // the next batch begins here
+	base   int64 // the current one
+	file   int32
+	start  int64   // the group's first row in the file
+	gone   []int64 // rows that the table deletes, ascending
+	most   int64
+	help   *relHelp
+}
+
+// count adds what the columns have read to a scan's account.
+func (g *relGroup) count(st *RelStats) {
+	for _, c := range g.cols {
+		if c != nil {
+			st.add(&c.st)
+			c.st = RelStats{}
+		}
+	}
+}
+
+func (g *relGroup) next(max int, first []int) (b RelBatch, sel []int32, err error) {
+	n := int(min(int64(max), g.rows-g.at))
+	if n == 0 {
+		return b, nil, nil
+	}
+	for _, f := range first {
+		if c := g.cols[f]; c != nil {
+			if n, err = c.ahead(g.at, relAll(n), g.most); err != nil {
+				return b, nil, err
+			}
+		}
+	}
+	g.base = g.at
+	g.at += int64(n)
+	if len(g.gone) == 0 || g.gone[0] >= g.at {
+		sel = relAll(n)
+	} else {
+		sel = make([]int32, 0, n)
+		for r := range int32(n) {
+			for len(g.gone) > 0 && g.gone[0] < g.base+int64(r) {
+				g.gone = g.gone[1:]
+			}
+			if len(g.gone) == 0 || g.gone[0] != g.base+int64(r) {
+				sel = append(sel, r)
+			}
+		}
+	}
+	return RelBatch{N: n, part: g.file, base: g.start + g.base}, sel, nil
+}
+
+func (g *relGroup) load(fields []int, b *RelBatch, sel []int32) (int, error) {
+	for _, f := range fields {
+		if c := g.cols[f]; c != nil {
+			n, err := c.ahead(g.base, sel, g.most)
+			if err != nil {
+				return 0, err
+			}
+			sel = sel[:n]
+		}
+	}
+	if g.help != nil && len(sel) > 0 { // pages that several columns need now are opened side by side
+		var wg sync.WaitGroup
+		row := g.base + int64(sel[0])
+		var mine *relColumn
+		for _, f := range fields {
+			c := g.cols[f]
+			if c == nil || c.in && row < c.pages[0].row+c.pages[0].n {
+				continue
+			}
+			if mine == nil {
+				mine = c
+				continue
+			}
+			wg.Add(1)
+			g.help.run(func() { defer wg.Done(); c.early = c.seek(row) })
+		}
+		if mine != nil {
+			mine.early = mine.seek(row)
+		}
+		wg.Wait()
+	}
+	for _, f := range fields {
+		out := &b.Cols[f]
+		if g.absent[f] {
+			out.reset('b', 0)
+			g.states[f] = relStates(g.states[f], b.N, TypedMissing)
+			out.State = g.states[f]
+			relRoom(out, b.N)
+			continue
+		}
+		if err := g.cols[f].fill(out, &g.states[f], g.base, sel, b.N); err != nil {
+			return 0, err
+		}
+	}
+	return len(sel), nil
+}
+
+// relRoom gives a column without values the slices that one of any type has.
+func relRoom(c *RelCol, n int) {
+	c.I, c.W, c.F, c.B = relGrow(c.I, n), relGrow(c.W, n), relGrow(c.F, n), relGrow(c.B, n)
+}
+
+func (g *relGroup) cut(*RelBatch, int) { panic("relation: a row group is not cut") }
+
+// ---- record collections ---------------------------------------------------------------------------------
+
+// relRecords reads the records of ranges of keys.
+type relRecords struct {
+	t      *Relation
+	src    tqSource
+	st     *RelStats
+	ranges []tqRange
+	keys   []string
+	rows   [][]byte
+	sels   map[string]*typedSel
+	states [][]TypedState
+	most   int64
+}
+
+func (x *relRecords) next(max int, _ []int) (b RelBatch, sel []int32, err error) {
+	for len(x.ranges) > 0 {
+		r := &x.ranges[0]
+		x.keys = nil
+		if r.hi == "" || r.lo < r.hi {
+			if err := x.t.s.recBatches(x.t.rd, *r, false, max, func(b *tqBatch) (bool, error) {
+				x.keys, x.rows = b.keys, b.rows
+				return true, nil
+			}); err != nil {
+				return b, nil, err
+			}
+		}
+		if n := len(x.keys); n > 0 {
+			r.lo = x.keys[n-1] + "\x00"
+			return RelBatch{N: n, keys: x.keys}, relAll(n), nil
+		}
+		x.ranges = x.ranges[1:]
+	}
+	return b, nil, nil
+}
+
+func (x *relRecords) count(*RelStats) {}
+
+// cut ends the batch before row r, with which the next one begins.
+func (x *relRecords) cut(b *RelBatch, r int) {
+	x.ranges[0].lo = x.keys[r]
+	b.N, b.keys = r, b.keys[:r]
+}
+
+func (x *relRecords) load(fields []int, b *RelBatch, sel []int32) (int, error) {
+	defer x.t.s.beginRead()()
+	if x.t.typed == nil {
+		return x.json(fields, b, sel)
+	}
+	id := fmt.Sprint(fields)
+	c := x.sels[id]
+	if c == nil {
+		names := make([]string, len(fields))
+		for i, f := range fields {
+			names[i] = x.t.fields[f].Name
+		}
+		var err error
+		if c, err = x.t.typed.pick(names, true); err != nil {
+			return 0, err
+		}
+		x.sels[id] = c
+	}
+	forms := make([]byte, len(fields))
+	for i, f := range fields {
+		forms[i] = relForm(x.t.fields[f].Type)
+		b.Cols[f].reset(forms[i], b.N)
+	}
+	var row TypedRow
+	left := x.most
+	for k, r := range sel {
+		if err := c.row(x.keys[r], x.rows[r], &row); err != nil {
+			return 0, err
+		}
+		x.st.BytesRead += int64(len(x.rows[r]))
+		size := int64(len(x.rows[r]))
+		for i := range fields {
+			if v := &row.Values[i]; v.State >= TypedPresent {
+				size += v.Size
+			}
+		}
+		if left -= size; left < 0 && k > 0 {
+			return k, nil
+		}
+		x.st.Values += int64(len(fields))
+		for i, f := range fields {
+			v := &row.Values[i]
+			if v.State == TypedUnread {
+				g := &x.t.typed.schema.Fields[c.want[i]]
+				var err error
+				if g.Type.vector() {
+					err = c.vector(g, row.tuple, v)
+				} else {
+					err = c.fetch(g.ID, row.tuple, v)
+				}
+				if err != nil {
+					return 0, err
+				}
+				x.st.BytesDecoded += v.Size
+			}
+			x.put(f, &b.Cols[f], forms[i], r, b.N, v)
+		}
+	}
+	return len(sel), nil
+}
+
+func (x *relRecords) put(f int, c *RelCol, form byte, r int32, n int, v *TypedValue) {
+	if v.State < TypedPresent && c.State == nil {
+		x.states[f] = relStates(x.states[f], n, TypedPresent)
+		c.State = x.states[f]
+	}
+	c.put(form, r, n, v)
+}
+
+// json is load for a collection without a schema, whose values are JSON objects.
+func (x *relRecords) json(fields []int, b *RelBatch, sel []int32) (int, error) {
+	left := x.most
+	for k, r := range sel {
+		v, err := recDecode(x.rows[r])
+		if err != nil {
+			return 0, err
+		}
+		if left -= v.length(); left < 0 && k > 0 {
+			sel = sel[:k]
+			break
+		}
+		x.st.BytesRead += v.length()
+	}
+	q := &tqBatch{keys: x.keys[:b.N], rows: x.rows[:b.N], cols: make([]tqCol, len(x.t.fields)), have: make([]bool, len(x.t.fields))}
+	if err := x.src.decode(q, sel, fields); err != nil {
+		return 0, err
+	}
+	x.st.Values += int64(len(sel) * len(fields))
+	for _, f := range fields {
+		t := x.t.fields[f].Type
+		form, out := relForm(t), &b.Cols[f]
+		out.reset(form, b.N)
+		for _, r := range sel {
+			v := q.cols[f].get(tqClassOf(t), int(r))
+			x.put(f, out, form, r, b.N, &v)
+		}
+	}
+	return len(sel), nil
+}
+
+// ---- relations --------------------------------------------------------------------------------------------
+
+// RelFrom names what a relation is. A generation or commitment that is not given is that of the head, and the answer names it.
+type RelFrom struct {
+	Kind       string    `json:"kind"` // records, table or tree
+	ID         string    `json:"id"`
+	Generation uint64    `json:"generation,omitempty"`
+	Commitment string    `json:"commitment,omitempty"`
+	Path       string    `json:"path,omitempty"`     // of a tree: a Parquet file, or a directory whose Parquet files are the rows
+	Snapshot   int64     `json:"snapshot,omitempty"` // of a table; or
+	Ref        string    `json:"ref,omitempty"`
+	AsOf       string    `json:"as_of,omitempty"`
+	Fields     []tqField `json:"fields,omitempty"` // of a collection without a schema (section 16zz9)
+}
+
+// RelStats says what reading took.
+type RelStats struct {
+	Parts        int64    `json:"parts"`                     // row groups, or 1
+	Left         int64    `json:"parts_left_out"`            // ... that cannot have a row
+	Unsure       int64    `json:"parts_unjudged"`            // ... read since something about them was not known
+	Batches      int64    `json:"batches"`                   //
+	Rows         int64    `json:"rows_read"`                 //
+	Deleted      int64    `json:"rows_deleted,omitempty"`    // of a table's files, in parts that were read
+	Selected     int64    `json:"rows_selected"`             //
+	Pages        int64    `json:"pages"`                     // of Parquet files, decoded
+	PagesSkipped int64    `json:"pages_skipped"`             // passed over unread
+	BytesRead    int64    `json:"bytes_read"`                // stored: of pages, or of records
+	BytesDecoded int64    `json:"bytes_decoded"`             // pages decompressed, or large values
+	Values       int64    `json:"values_decoded"`            //
+	Ranges       int      `json:"key_ranges,omitempty"`      // of records
+	NotUsed      []string `json:"not_pushed_down,omitempty"` // why a conjunct leaves out no row group or key
+}
+
+func (a *RelStats) add(b *RelStats) {
+	a.Parts, a.Left, a.Unsure, a.Batches, a.Rows, a.Deleted, a.Selected = a.Parts+b.Parts, a.Left+b.Left, a.Unsure+b.Unsure, a.Batches+b.Batches, a.Rows+b.Rows, a.Deleted+b.Deleted, a.Selected+b.Selected
+	a.Pages, a.PagesSkipped, a.BytesRead, a.BytesDecoded, a.Values = a.Pages+b.Pages, a.PagesSkipped+b.PagesSkipped, a.BytesRead+b.BytesRead, a.BytesDecoded+b.BytesDecoded, a.Values+b.Values
+}
+
+type relFile struct {
+	path string
+	size int64
+	rows int64
+	del  *selDeletes
+}
+
+// Relation is the rows of a pinned root. It holds the root's generation until Close. Any number of scans may read it at once.
+type Relation struct {
+	s      *Store
+	from   RelFrom // with generation, commitment and snapshot
+	fields []RelField
+	why    map[string]string // columns that are not readable
+	rows   int64
+
+	rd    *RecordsReader
+	query RecordsQuery
+	typed *TypedReader
+
+	tree  *FileTreeReader
+	table *selTable
+	files []relFile
+}
+
+func (t *Relation) Fields() []RelField { return t.fields }
+
+// Pin is what was opened: the same request with it has the same rows for as long as the generation is kept.
+func (t *Relation) Pin() RelFrom { return t.from }
+
+// Rows is the number of rows, of a table before its deletes.
+func (t *Relation) Rows() int64 { return t.rows }
+
+// Unreadable are columns of files that no field stands for, with the reason.
+func (t *Relation) Unreadable() map[string]string { return t.why }
+
+func (t *Relation) Close() error {
+	var err error
+	if t.rd != nil {
+		err = t.rd.Close()
+	}
+	if t.tree != nil {
+		err = errors.Join(err, t.tree.Close())
+	}
+	return err
+}
+
+// RelationOpen opens a relation at one generation.
+func (s *Store) RelationOpen(from RelFrom) (t *Relation, err error) {
+	if !validSnapshotUUID(from.ID) || !rootCommitment(from.Commitment) {
+		return nil, relErr("from names a root by its ID")
+	}
+	if from.Kind != "tree" && from.Path != "" || from.Kind != "table" && (from.Snapshot != 0 || from.Ref != "" || from.AsOf != "") || from.Kind != "records" && from.Fields != nil {
+		return nil, relErr("from: path is of a tree, snapshot, ref and as_of are of a table, fields of records")
+	}
+	t = &Relation{s: s, from: from, why: map[string]string{}}
+	switch from.Kind {
+	case "records":
+		err = t.openRecords()
+	case "table":
+		err = t.openTable()
+	case "tree":
+		err = t.openTree()
+	default:
+		err = relErr("from: kind is records, table or tree")
+	}
+	if err == nil && len(t.fields) > relMaxFields {
+		err = fmt.Errorf("%w: more than %d columns", errRelRead, relMaxFields)
+	}
+	if err != nil {
+		t.Close()
+		return nil, err
+	}
+	return t, nil
+}
+
+func (t *Relation) pinned(gen uint64, commit [32]byte) error {
+	if err := composeCommitment(t.from.Commitment, commit); err != nil {
+		return fmt.Errorf("%w: %s %s: %v", errRecordsConflict, t.from.Kind, t.from.ID, err)
+	}
+	t.from.Generation, t.from.Commitment = gen, hex.EncodeToString(commit[:])
+	return nil
+}
+
+func (t *Relation) openRecords() (err error) {
+	if t.rd, err = t.s.RecordsOpen(t.from.ID, t.from.Generation); err != nil {
+		return err
+	}
+	if err := t.pinned(t.rd.root.Gen, t.rd.root.commit); err != nil {
+		return err
+	}
+	t.query = RecordsQuery{Fields: t.from.Fields}
+	src, err := t.s.tqSourceOf(t.rd, &t.query)
+	if err != nil {
+		return err
+	}
+	t.rows = src.count()
+	x, _ := src.(*tqTypedRows)
+	for i, f := range src.fields() {
+		g := RelField{Name: f.Name, Type: f.Type, Key: f.Key}
+		if x != nil {
+			g.ID = int64(x.t.schema.Fields[i].ID)
+		}
+		t.fields = append(t.fields, g)
+	}
+	if x != nil {
+		t.typed = x.t
+	}
+	return nil
+}
+
+// relIceType is a table's type as one of section 16zz6.
+func relIceType(x *iceType) (t TypedType, ok bool) {
+	switch x.kind {
+	case "boolean":
+		t.Kind = TypedBool
+	case "int":
+		t.Kind = TypedInt32
+	case "long":
+		t.Kind = TypedInt64
+	case "float":
+		t.Kind = TypedFloat32
+	case "double":
+		t.Kind = TypedFloat64
+	case "date", "timestamp", "timestamptz":
+		t.Kind = TypedTimestamp
+	case "string":
+		t.Kind = TypedText
+	case "uuid", "binary", "fixed":
+		t.Kind = TypedBinary
+	case "decimal":
+		t = TypedType{Kind: TypedDecimal, Precision: uint8(x.p), Scale: uint8(x.s)}
+	}
+	return t, t.valid()
+}
+
+func (t *Relation) openTable() error {
+	v, err := t.s.tableOpen(t.from.ID, t.from.Generation)
+	if err != nil {
+		return err
+	}
+	defer v.free() // the reader stays
+	t.tree = v.rd
+	if err := t.pinned(v.rd.root.Gen, v.rd.root.commit); err != nil {
+		return err
+	}
+	scan, err := v.scan(TableScanOptions{Snapshot: t.from.Snapshot, Ref: t.from.Ref, AsOf: t.from.AsOf})
+	if err != nil {
+		return err
+	}
+	if scan.Snapshot != 0 {
+		t.from.Snapshot, t.from.AsOf = scan.Snapshot, "" // the ref still says which schema it has
+	}
+	x := &selTable{cur: map[int]string{}, byName: map[string]int{}}
+	for i := range scan.Schema.fields {
+		f := &scan.Schema.fields[i]
+		x.cur[f.id], x.names = f.name, append(x.names, f.name)
+	}
+	names, err := v.meta.names()
+	if err != nil {
+		return err
+	}
+	for _, n := range names {
+		for _, name := range n.Names {
+			if n.ID != nil {
+				x.byName[name] = *n.ID
+			}
+		}
+	}
+	t.table = x
+	iceWalk(scan.Schema.fields, "", func(path string, f *iceField, _ *iceType) bool {
+		switch {
+		case f.typ.kind == "struct":
+			return true
+		case f.typ.nested():
+			t.why[path] = "a repeated column"
+			return false
+		}
+		if y, ok := relIceType(f.typ); ok {
+			t.fields = append(t.fields, RelField{Name: path, Type: y, ID: int64(f.id)})
+		} else {
+			t.why[path] = "a " + f.typ.String() + ", which has no place here"
+		}
+		return true
+	})
+	for _, f := range scan.Files {
+		if !strings.EqualFold(f.Format, "parquet") {
+			return fmt.Errorf("%w: %s is %s, not Parquet", errRelRead, f.Path, f.Format)
+		}
+		t.files = append(t.files, relFile{path: f.Path, size: f.Size, rows: f.Records, del: &selDeletes{at: f.entry.path, dels: f.Deletes}})
+		t.rows += f.Records
+	}
+	slices.SortFunc(t.files, func(a, b relFile) int { return strings.Compare(a.path, b.path) })
+	return nil
+}
+
+func (t *Relation) openTree() (err error) {
+	if t.tree, err = t.s.FileTreeOpenReader(t.from.ID, t.from.Generation); err != nil {
+		return err
+	}
+	if err := t.pinned(t.tree.root.Gen, t.tree.root.commit); err != nil {
+		return err
+	}
+	at := strings.Trim(t.from.Path, "/")
+	info, err := t.tree.Stat(at)
+	if err != nil {
+		return err
+	}
+	if info.Type == 0 {
+		t.files = []relFile{{path: at, size: info.Size}}
+	} else if err := t.tree.Walk(at, func(i FileTreeInfo) error {
+		if b := path.Base(i.Path); i.Path != "" && (b[0] == '_' || b[0] == '.') {
+			if i.Type == fs.ModeDir {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if i.Type == 0 && dsIsParquet(i.Path) {
+			if t.files = append(t.files, relFile{path: path.Join(at, i.Path), size: i.Size}); len(t.files) > relFilesMax {
+				return fmt.Errorf("%w: more than %d files: make a table of them", errRelRead, relFilesMax)
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if len(t.files) == 0 {
+		return fmt.Errorf("%w: no Parquet file at %q", errRelRead, t.from.Path)
+	}
+	slices.SortFunc(t.files, func(a, b relFile) int { return strings.Compare(a.path, b.path) })
+	// The fields are those of all files, each at the place where it is seen first. Types of one name that have a common one without loss get that.
+	p := t.planner(nil, "")
+	by := map[string]int{}
+	for i := range t.files {
+		f := &t.files[i]
+		x, err := t.footer(p, f)
+		if err != nil {
+			return err
+		}
+		for _, g := range x.meta.groups {
+			f.rows += g.rows
+		}
+		t.rows += f.rows
+		seen := map[string]bool{}
+		for k, l := range x.leaves {
+			y := relLeafOf(x.elements[k], &l)
+			if seen[l.name] && y.why == "" {
+				y.why = "a name that two columns have"
+			}
+			seen[l.name] = true
+			if y.why != "" {
+				t.why[l.name] = y.why
+				continue
+			}
+			at, ok := by[l.name]
+			if !ok {
+				by[l.name] = len(t.fields)
+				t.fields = append(t.fields, RelField{Name: l.name, Type: y.typ})
+				continue
+			}
+			g := &t.fields[at]
+			switch {
+			case relWidens(y.typ, g.Type):
+			case relWidens(g.Type, y.typ):
+				g.Type = y.typ
+			default:
+				t.why[l.name] = fmt.Sprintf("%s in one file and %s in another", g.Type, y.typ)
+			}
+		}
+	}
+	t.fields = slices.DeleteFunc(t.fields, func(f RelField) bool { return t.why[f.Name] != "" })
+	return nil
+}
+
+// relWidens reports whether every value of a file's type is one of the field's, in the same form or one that reading gives.
+func relWidens(file, field TypedType) bool {
+	switch {
+	case file == field:
+		return true
+	case file.Kind == TypedDecimal:
+		return field.Kind == TypedDecimal && file.Scale == field.Scale && file.Precision <= field.Precision
+	case file.Kind == TypedInt32:
+		return field.Kind == TypedInt64
+	case file.Kind == TypedUint32:
+		return field.Kind == TypedUint64
+	case file.Kind == TypedFloat32:
+		return field.Kind == TypedFloat64
+	}
+	return false
+}
+
+// relSource is a file whose footer was read.
+type relSource struct {
+	*selSource
+	elements []*tcFields // of the leaves
+}
+
+// planner judges row groups (section 16ze2). facts: "" those that are known, "make", "statistics" or "none".
+func (t *Relation) planner(where *selNode, facts string) *selPlanner {
+	r := &viewRoot{s: t.s, m: ViewMember{Name: "relation", Kind: "tree", ID: t.from.ID, Generation: t.from.Generation}, tree: t.tree}
+	return &selPlanner{r: r, sel: &TableSelect{Statistics: facts == "statistics"}, where: where, table: t.table, known: facts == "",
+		dels: &selDelCache{pos: map[string]map[string][]int64{}, eq: map[string]*selEqSet{}}}
+}
+
+func (t *Relation) footer(p *selPlanner, f *relFile) (*relSource, error) {
+	defer t.s.beginRead()()
+	x, err := p.open(&selFile{path: f.path, src: &objectEntry{size: f.size}, del: f.del})
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", f.path, err)
+	}
+	if x == nil {
+		return nil, fmt.Errorf("%w: %s is no Parquet file that can be read", errRelRead, f.path)
+	}
+	y := &relSource{selSource: x}
+	for _, e := range x.meta.schema[1:] {
+		if kids, _ := tcGet[int64](e, 5); kids <= 0 {
+			y.elements = append(y.elements, e)
+		}
+	}
+	if len(y.elements) != len(x.leaves) {
+		return nil, fmt.Errorf("%s: %w", f.path, errPQDamaged)
+	}
+	return y, nil
+}
+
+// ---- scans -------------------------------------------------------------------------------------------------
+
+// RelScanOptions say which columns and rows are wanted, and how they are read. The latter changes no answer.
+type RelScanOptions struct {
+	Columns []string // none: no column, only rows
+	Where   *RelExpr
+	After   *RelRow // rows after this one
+	Batch   int     // rows of a batch at most (0: RelBatchRows)
+	Workers int     // row groups, or pages of one, that are read at once (0: one)
+	Bytes   int64   // of values that a batch brings in (0: relBytes)
+	Facts   string  // what may leave out row groups: "" facts that are known, "make" them, "statistics" of footers, "none"
+
+	project []RelOut // is done by the workers
+	few     bool     // rows are wanted: no row group is worth beginning before its turn
+}
+
+// relGroupRows is where workers stop to read row groups side by side and open the pages of one at once instead: of larger ones too much would
+// wait for its turn (DF256 raw/lab.txt). A variable for tests.
+var relGroupRows = int64(1 << 18)
+
+// relPart is a row group, or the records.
+type relPart struct {
+	x     *relSource
+	file  int32
+	g     int
+	start int64
+	from  int64 // the first row of the group that is wanted
+}
+
+// relPlan is a scan as all its workers share it.
+type relPlan struct {
+	t      *Relation
+	o      RelScanOptions
+	sel    *selPlanner
+	ranges []tqRange
+	stats  RelStats
+	mu     sync.Mutex
+
+	file, g int
+	x       *relSource
+	start   int64
+	done    bool
+	peeked  bool // first and ferr are what part gives next
+	first   *relPart
+	ferr    error
+	pages   bool
+}
+
+// relSrc gives the rows of a part.
+type relSrc interface {
+	next(max int, first []int) (RelBatch, []int32, error)
+	// load decodes fields for the rows of sel, or for the first of them that fit, and says for how many.
+	load(fields []int, b *RelBatch, sel []int32) (int, error)
+	cut(b *RelBatch, r int)
+	count(st *RelStats)
+}
+
+// part gives the next part.
+func (p *relPlan) part() (*relPart, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	t := p.t
+	if p.peeked {
+		p.peeked = false
+		return p.first, p.ferr
+	}
+	if t.rd != nil {
+		if p.done {
+			return nil, nil
+		}
+		p.done = true
+		return &relPart{}, nil
+	}
+	after := p.o.After
+	for {
+		if p.x == nil {
+			if after != nil && p.file < int(after.Part) {
+				p.file = int(after.Part)
+			}
+			if p.file >= len(t.files) {
+				return nil, nil
+			}
+			x, err := t.footer(p.sel, &t.files[p.file])
+			if err != nil {
+				return nil, err
+			}
+			p.x, p.g, p.start = x, 0, 0
+			if f := &t.files[p.file]; f.del != nil {
+				n := int64(0)
+				for _, g := range x.meta.groups {
+					n += g.rows
+				}
+				if n != f.rows {
+					return nil, fmt.Errorf("%w: %s has %d rows, and the table says %d", errRelRead, f.path, n, f.rows)
+				}
+			}
+		}
+		if p.g == len(p.x.meta.groups) {
+			p.x = nil
+			p.file++
+			continue
+		}
+		q := &relPart{x: p.x, file: int32(p.file), g: p.g, start: p.start}
+		p.start += p.x.meta.groups[p.g].rows
+		p.g++
+		if after != nil && int(after.Part) == p.file {
+			if after.Pos+1 >= p.start {
+				continue
+			}
+			q.from = max(0, after.Pos+1-q.start)
+		}
+		return q, nil
+	}
+}
+
+type relScan struct {
+	p      *relPlan
+	take   func() (*relPart, error)
+	fields []RelField
+	out    []int
+	conj   []*relNode
+	first  []int // fields of the condition
+	most   int64
+
+	st   RelStats
+	x    relEval
+	src  relSrc
+	b    RelBatch
+	o    RelBatch
+	sel  []int32 // memory for rest
+	rest []int32 // rows of b that are still to be given
+	have []bool
+	late []int
+	size int
+	err  error
+	room [][]TypedState
+	help *relHelp
+}
+
+// Scan gives the rows of a relation in their order.
+func (t *Relation) Scan(o RelScanOptions) (RelOp, error) {
+	if o.Batch < 0 || o.Batch > relBatchMax || o.Workers < 0 || o.Workers > relWorkers || o.Bytes < 0 || !slices.Contains([]string{"", "make", "statistics", "none"}, o.Facts) {
+		return nil, relErr("a batch has up to %d rows, a scan up to %d workers, facts are known (none said), make, statistics or none", relBatchMax, relWorkers)
+	}
+	o.Batch, o.Bytes, o.Workers = cmp.Or(o.Batch, RelBatchRows), cmp.Or(o.Bytes, relBytes), max(o.Workers, 1)
+	p := &relPlan{t: t, o: o}
+	x, err := p.scan()
+	if err != nil {
+		return nil, err
+	}
+	// What the condition says about row groups or keys. A conjunct after one that can fail is not used: leaving out a row would hide the failure.
+	conj := x.conj
+	if i := slices.IndexFunc(conj, func(n *relNode) bool { return n.fails }); i >= 0 {
+		p.stats.NotUsed = append(p.stats.NotUsed, fmt.Sprintf("conjunct %d can fail: it and what follows are only evaluated", i+1))
+		conj = conj[:i]
+	}
+	if o.Facts == "none" {
+		conj = nil
+	}
+	if t.rd != nil {
+		p.ranges = t.keyRanges(conj)
+		if p.stats.Ranges = len(p.ranges); o.After != nil {
+			for i := range p.ranges {
+				p.ranges[i].lo = max(p.ranges[i].lo, o.After.Key+"\x00")
+			}
+		}
+	} else {
+		var where *selNode
+		for i, n := range conj {
+			if k := relPush(n, t.fields); k == nil {
+				p.stats.NotUsed = append(p.stats.NotUsed, fmt.Sprintf("conjunct %d: facts about row groups do not speak of it", i+1))
+			} else if where == nil {
+				where = k
+			} else {
+				where = &selNode{op: '&', kids: []*selNode{where, k}}
+			}
+		}
+		p.sel = t.planner(where, o.Facts)
+	}
+	if o.Workers > 1 && t.rd == nil {
+		p.first, p.ferr = p.part()
+		p.peeked = true
+		if p.pages = o.few || p.first == nil || p.first.x.meta.groups[p.first.g].rows > relGroupRows; p.pages {
+			x.help = &relHelp{slots: make(chan struct{}, o.Workers)}
+		}
+	}
+	op, err := p.op(x)
+	if err != nil || o.Workers == 1 || t.rd != nil || p.pages {
+		return op, err
+	}
+	return &relGather{p: p, fields: op.Fields()}, nil // each worker makes its own
+}
+
+// op is a worker's scan with the projection.
+func (p *relPlan) op(x *relScan) (RelOp, error) {
+	if p.o.project == nil {
+		return x, nil
+	}
+	return RelProject(x, p.o.project)
+}
+
+// scan makes a scan of the parts that take gives.
+func (p *relPlan) scan() (*relScan, error) {
+	t := p.t
+	x := &relScan{p: p, take: p.part, have: make([]bool, len(t.fields)), size: min(p.o.Batch, 128), room: make([][]TypedState, len(t.fields))}
+	x.b.Cols = make([]RelCol, len(t.fields))
+	c := newRelCompiler(t.fields)
+	field := func(name string) (int, error) {
+		i, err := c.name(name)
+		if why, ok := t.why[name]; ok && err != nil {
+			err = relErr("column %q cannot be read: %s", name, why)
+		}
+		return i, err
+	}
+	if p.o.Where != nil {
+		for _, name := range p.o.Where.names(nil) {
+			if _, err := field(name); err != nil {
+				return nil, err
+			}
+		}
+		var err error
+		if x.conj, err = c.condition(p.o.Where); err != nil {
+			return nil, err
+		}
+	}
+	for _, n := range x.conj {
+		for _, f := range n.uses {
+			if !slices.Contains(x.first, f) {
+				x.first = append(x.first, f)
+			}
+		}
+	}
+	for _, name := range p.o.Columns {
+		i, err := field(name)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Contains(x.out, i) {
+			return nil, relErr("column %q is asked for twice", name)
+		}
+		x.out, x.fields = append(x.out, i), append(x.fields, t.fields[i])
+	}
+	x.o.Cols = make([]RelCol, len(x.out))
+	long := 0
+	for i, f := range t.fields {
+		if relForm(f.Type) == 'b' && (slices.Contains(x.out, i) || slices.Contains(x.first, i)) {
+			long++
+		}
+	}
+	x.most = max(p.o.Bytes/int64(max(long, 1)), 1)
+	return x, nil
+}
+
+// names are the fields that an expression uses.
+func (e *RelExpr) names(l []string) []string {
+	if e.Field != "" && !slices.Contains(l, e.Field) {
+		l = append(l, e.Field)
+	}
+	for i := range e.Args {
+		l = e.Args[i].names(l)
+	}
+	return l
+}
+
+func (x *relScan) Fields() []RelField { return x.fields }
+
+func (x *relScan) Close() error {
+	if x.help != nil {
+		x.help.wg.Wait()
+	}
+	x.finish()
+	x.src, x.rest = nil, nil
+	x.take = func() (*relPart, error) { return nil, nil }
+	return nil
+}
+
+// finish adds what was counted to the scan's account.
+func (x *relScan) finish() {
+	if x.src != nil {
+		x.src.count(&x.st)
+	}
+	x.p.mu.Lock()
+	x.p.stats.add(&x.st)
+	x.p.mu.Unlock()
+	x.st = RelStats{}
+}
+
+// open makes the source of a part, nil if none of its rows can be wanted.
+func (x *relScan) open(q *relPart) (relSrc, error) {
+	t := x.p.t
+	x.st.Parts++
+	if t.rd != nil {
+		src, err := t.s.tqSourceOf(t.rd, &t.query)
+		return &relRecords{t: t, src: src, st: &x.st, ranges: slices.Clone(x.p.ranges), sels: map[string]*typedSel{}, states: x.room, most: x.p.o.Bytes}, err
+	}
+	defer t.s.beginRead()()
+	if q.x.term != nil {
+		unsure := false
+		keep, err := x.p.sel.judge(q.x.selSource, q.x.term, q.g, &unsure)
+		if err != nil {
+			return nil, err
+		}
+		if !keep {
+			x.st.Left++
+			return nil, nil
+		}
+		x.st.Unsure += int64(b2i(unsure))
+	}
+	f := &t.files[q.file]
+	ra, err := t.tree.Open(f.path)
+	if err != nil {
+		return nil, err
+	}
+	group := &q.x.meta.groups[q.g]
+	g := &relGroup{cols: make([]*relColumn, len(t.fields)), absent: make([]bool, len(t.fields)), states: x.room, rows: group.rows, at: q.from, file: q.file, start: q.start, most: x.most, help: x.help}
+	for _, i := range slices.Concat(x.first, x.out) {
+		if g.cols[i] != nil || g.absent[i] {
+			continue
+		}
+		name := q.x.fileName(t.fields[i].Name)
+		leaf := -1
+		for k, l := range q.x.leaves {
+			if l.name == name && name != "" {
+				if leaf >= 0 {
+					return nil, fmt.Errorf("%w: %s: two columns are called %s", errRelRead, f.path, name)
+				}
+				leaf = k
+			}
+		}
+		if leaf < 0 {
+			g.absent[i] = true
+			continue
+		}
+		c := &group.cols[leaf]
+		l := relLeafOf(q.x.elements[leaf], &q.x.leaves[leaf])
+		to := t.fields[i].Type
+		if l.why == "" && !relWidens(l.typ, to) && !(l.typ.Kind == TypedBinary && to.Kind == TypedText) {
+			l.why = fmt.Sprintf("%s, and %s here", l.typ, to)
+		}
+		if l.why != "" {
+			return nil, fmt.Errorf("%w: %s: column %s: %s", errRelRead, f.path, name, l.why)
+		}
+		if c.values != group.rows {
+			return nil, fmt.Errorf("%w: %s: column %s: %w", errRelRead, f.path, name, errPQDamaged)
+		}
+		g.cols[i] = &relColumn{r: ra, name: f.path + ": " + name, leaf: l, typ: to, form: relForm(to), codec: c.codec, help: x.help, eager: len(x.conj) == 0 || slices.Contains(x.conj[0].uses, i), last: -1, from: c.off, end: c.off + c.size, rows: group.rows, dictN: -1}
+	}
+	if f.del != nil && len(f.del.dels) > 0 {
+		if g.gone, err = x.p.sel.gone(q.x.selSource, q.g, q.start); err != nil {
+			return nil, fmt.Errorf("%s: %w", f.path, err)
+		}
+		x.st.Deleted += int64(len(g.gone))
+	}
+	return g, nil
+}
+
+// gone are the rows of row group g, which begins at row start of the file, that the table deletes.
+func (p *selPlanner) gone(x *selSource, g int, start int64) ([]int64, error) {
+	rows := x.meta.groups[g].rows
+	gone := map[int]bool{}
+	var file *repPQFile
+	ra := pqReaderAt(x.meta.read)
+	for i := range x.f.del.dels {
+		d := &x.f.del.dels[i]
+		if d.Content == "position" {
+			l, err := p.positions(d.Path, x.f.del.at)
+			if err != nil {
+				return nil, err
+			}
+			lo, _ := slices.BinarySearch(l, start)
+			for _, q := range l[lo:] {
+				if q >= start+rows {
+					break
+				}
+				gone[int(q-start)] = true
+			}
+			continue
+		}
+		e, err := p.equality(d)
+		if err != nil {
+			return nil, err
+		}
+		if file == nil {
+			if file, err = repPQOpen(ra, x.meta.size, repStructuredParquetLimits()); err != nil {
+				return nil, err
+			}
+			if len(file.RowGroups) != len(x.meta.groups) {
+				return nil, errPQDamaged
+			}
+		}
+		if err := x.equals(p, e, ra, file, g, gone); err != nil {
+			return nil, err
+		}
+	}
+	out := make([]int64, 0, len(gone))
+	for r := range gone {
+		out = append(out, int64(r))
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+func (x *relScan) Next(ctx context.Context) (*RelBatch, error) {
+	for {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if len(x.rest) > 0 {
+			k := len(x.rest)
+			if len(x.late) > 0 {
+				var err error
+				if k, err = x.src.load(x.late, &x.b, x.rest); err != nil {
+					return nil, err
+				}
+			}
+			cols := x.o.Cols
+			for i, f := range x.out {
+				cols[i] = x.b.Cols[f]
+			}
+			x.o = x.b
+			x.o.Cols, x.o.Sel, x.rest = cols, x.rest[:k:k], x.rest[k:]
+			x.st.Batches++
+			x.st.Selected += int64(k)
+			return &x.o, nil
+		}
+		if x.err != nil {
+			return nil, x.err
+		}
+		if x.src == nil {
+			q, err := x.take()
+			if q == nil || err != nil {
+				x.finish()
+				return nil, err
+			}
+			src, err := x.open(q)
+			if err != nil {
+				return nil, err
+			}
+			if src == nil {
+				continue
+			}
+			x.src = src
+		}
+		b, sel, err := x.src.next(x.size, x.first)
+		if err != nil {
+			return nil, err
+		}
+		if b.N == 0 {
+			x.src.count(&x.st)
+			x.src = nil
+			continue
+		}
+		x.size = min(2*x.size, x.p.o.Batch)
+		b.Cols = x.b.Cols
+		x.b = b
+		x.x.start()
+		x.sel = append(x.sel[:0], sel...)
+		clear(x.have)
+		for _, n := range x.conj {
+			if x.sel = x.x.before(x.sel); len(x.sel) == 0 {
+				break
+			}
+			if need := x.need(n.uses); len(need) > 0 {
+				k, err := x.src.load(need, &x.b, x.sel)
+				if err != nil {
+					return nil, err
+				}
+				if k < len(x.sel) { // the values are long: the rest of the rows is another batch
+					x.src.cut(&x.b, int(x.sel[k]))
+					x.sel = x.sel[:k]
+				}
+			}
+			x.sel = n.filter(&x.x, &x.b, x.sel)
+		}
+		x.st.Rows += int64(x.b.N)
+		x.rest = x.x.before(x.sel)
+		x.err = x.x.at(&x.b)
+		x.late = append(x.late[:0], x.need(x.out)...)
+	}
+}
+
+// need are those of fields that the batch does not have yet, and will.
+func (x *relScan) need(fields []int) (l []int) {
+	for _, f := range fields {
+		if !x.have[f] {
+			x.have[f] = true
+			l = append(l, f)
+		}
+	}
+	return l
+}
+
+// relGather reads row groups at once and gives their rows in order. Batches are copies; at most workers+1 row groups have some that wait, two each.
+type relGather struct {
+	p      *relPlan
+	fields []RelField
+	err    error
+
+	turns chan *relTurn
+	now   *relTurn
+	slots chan struct{}
+	free  chan *RelBatch
+	lent  *RelBatch
+	stop  context.CancelFunc
+	wg    sync.WaitGroup
+}
+
+type relTurn struct {
+	part *relPart
+	out  chan *RelBatch
+	err  error // once out is closed
+}
+
+func (g *relGather) Fields() []RelField { return g.fields }
+
+func (g *relGather) start(ctx context.Context) {
+	ctx, g.stop = context.WithCancel(ctx)
+	n := g.p.o.Workers
+	g.turns, g.slots, g.free = make(chan *relTurn, n+1), make(chan struct{}, n+1), make(chan *RelBatch, 4*n+8)
+	work := make(chan *relTurn)
+	g.wg.Add(1 + n)
+	go func() {
+		defer g.wg.Done()
+		defer close(g.turns)
+		defer close(work)
+		for {
+			select {
+			case g.slots <- struct{}{}:
+			case <-ctx.Done():
+				return
+			}
+			q, err := g.p.part()
+			if q == nil && err == nil {
+				return
+			}
+			t := &relTurn{part: q, out: make(chan *RelBatch, 2), err: err}
+			g.turns <- t // there is room: a slot each
+			if err != nil {
+				close(t.out)
+				return
+			}
+			select {
+			case work <- t:
+			case <-ctx.Done():
+				t.err = ctx.Err()
+				close(t.out)
+				return
+			}
+		}
+	}()
+	for range n {
+		go func() {
+			defer g.wg.Done()
+			var op RelOp
+			var x *relScan
+			for t := range work {
+				if op == nil {
+					if x, t.err = g.p.scan(); t.err == nil {
+						op, t.err = g.p.op(x)
+					}
+				}
+				if t.err == nil {
+					q := t.part
+					x.take = func() (*relPart, error) { p := q; q = nil; return p, nil }
+					t.err = g.give(ctx, op, t.out)
+					x.finish()
+				}
+				if t.err != nil {
+					op = nil
+				}
+				close(t.out)
+			}
+		}()
+	}
+}
+
+// give copies the batches of one part to out.
+func (g *relGather) give(ctx context.Context, op RelOp, out chan *RelBatch) error {
+	for {
+		b, err := op.Next(ctx)
+		if b == nil || err != nil {
+			return err
+		}
+		var c *RelBatch
+		select {
+		case c = <-g.free:
+		default:
+			c = &RelBatch{}
+		}
+		b.CopyTo(c, g.fields)
+		select {
+		case out <- c:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+}
+
+func (g *relGather) Next(ctx context.Context) (*RelBatch, error) {
+	if g.err != nil {
+		return nil, g.err
+	}
+	if g.turns == nil {
+		g.start(ctx)
+	}
+	if g.lent != nil {
+		select {
+		case g.free <- g.lent:
+		default:
+		}
+		g.lent = nil
+	}
+	for {
+		if g.now == nil {
+			t, ok := <-g.turns
+			if !ok {
+				return nil, ctx.Err()
+			}
+			g.now = t
+		}
+		b, ok := <-g.now.out
+		if ok {
+			g.lent = b
+			return b, nil
+		}
+		if g.err = g.now.err; g.err != nil {
+			return nil, g.err
+		}
+		g.now = nil
+		<-g.slots
+	}
+}
+
+// Close ends the workers and waits for them.
+func (g *relGather) Close() error {
+	if g.stop != nil {
+		g.stop()
+		g.wg.Wait()
+	}
+	g.err = cmp.Or(g.err, errors.New("relation: the scan is closed"))
+	return nil
+}
+
+// ---- what a condition says about row groups and keys --------------------------------------------------------
+
+// relPush is a condition of section 16ze2 that is true of a row group wherever n can be true for one of its rows; nil: none is known.
+func relPush(n *relNode, fields []RelField) *selNode {
+	lit := func(t TypedType, v *TypedValue) (l selLit, ok bool) {
+		switch {
+		case v.State != TypedPresent:
+			return l, false
+		case t.Kind == TypedText:
+			return selLit{string(v.B), true}, true
+		case t.Kind == TypedTimestamp:
+			return selLit{time.UnixMicro(v.Int()).UTC().Format("2006-01-02 15:04:05.999999"), true}, true
+		case t.Kind == TypedBool:
+			return selLit{strconv.FormatBool(v.Num.lo == 1), false}, true
+		case t.relFloat():
+			return selLit{strconv.FormatFloat(v.F, 'e', -1, 64), false}, v.F == v.F && !math.IsInf(v.F, 0)
+		case t.relNumber():
+			_, s := relDigits(t)
+			return selLit{typedDecimalText(v.Num, s), false}, true
+		}
+		return l, false
+	}
+	plain := func(k *relNode) bool { return k.op == "field" && k.typ.Kind != TypedBinary }
+	switch n.op {
+	case "and", "or":
+		out := &selNode{op: map[string]byte{"and": '&', "or": '|'}[n.op]}
+		for _, k := range n.kids {
+			if y := relPush(k, fields); y != nil {
+				out.kids = append(out.kids, y)
+			} else if n.op == "or" {
+				return nil
+			}
+		}
+		if len(out.kids) == 0 {
+			return nil
+		}
+		return out
+	case "in":
+		if !plain(n.kids[0]) || len(n.vals) > 1000 {
+			return nil
+		}
+		out := &selNode{op: '|'}
+		for i := range n.vals {
+			l, ok := lit(n.kids[0].typ, &n.vals[i])
+			if !ok {
+				return nil
+			}
+			out.kids = append(out.kids, selEqual(fields[n.kids[0].field].Name, l))
+		}
+		return out
+	case "is_present":
+		if plain(n.kids[0]) {
+			return &selNode{op: '1', col: fields[n.kids[0].field].Name}
+		}
+	case "eq", "ne", "lt", "le", "gt", "ge":
+		a, b, op := n.kids[0], n.kids[1], n.op
+		if a.op == "value" {
+			a, b = b, a
+			op = cmp.Or(map[string]string{"lt": "gt", "le": "ge", "gt": "lt", "ge": "le"}[op], op)
+		}
+		if !plain(a) || b.op != "value" || b.typ.relFloat() && !a.typ.relFloat() {
+			return nil
+		}
+		l, ok := lit(b.typ, &b.val)
+		if !ok {
+			return nil
+		}
+		x := &selNode{op: 'r', col: fields[a.field].Name}
+		switch op {
+		case "eq":
+			return selEqual(x.col, l)
+		case "ne":
+			return &selNode{op: 'n', col: x.col, lit: l}
+		case "lt", "le":
+			x.hi = []selBound{{l, op == "lt"}}
+		default:
+			x.lo = []selBound{{l, op == "gt"}}
+		}
+		return x
+	}
+	return nil
+}
+
+// keyRanges are the keys that conjuncts leave, in order.
+func (t *Relation) keyRanges(conj []*relNode) []tqRange {
+	src, err := t.s.tqSourceOf(t.rd, &t.query)
+	if err != nil {
+		return nil
+	}
+	whole := src.whole()
+	var keys []tqOrdered
+	for k := 1; ; k++ {
+		i := slices.IndexFunc(t.fields, func(f RelField) bool { return f.Key == k })
+		if i < 0 {
+			break
+		}
+		keys = append(keys, tqOrdered{field: i})
+	}
+	var l []*tqNode
+	for _, n := range conj {
+		if !slices.Contains([]string{"eq", "lt", "le", "gt", "ge", "in", "prefix"}, n.op) || n.kids[0].op != "field" {
+			continue
+		}
+		f := n.kids[0]
+		x := &tqNode{op: n.op, field: f.field, other: -1, class: tqClassOf(f.typ), vals: n.vals}
+		if n.op != "in" {
+			if v := n.kids[1]; v.op != "value" || v.typ != f.typ && !(v.typ.relInteger() && f.typ.relInteger()) {
+				continue
+			} else {
+				x.val, x.null = v.val, v.val.State != TypedPresent
+			}
+		}
+		l = append(l, x)
+	}
+	if len(l) == 0 || len(keys) == 0 {
+		return []tqRange{whole}
+	}
+	r, n := tqRanges(l, keys, []byte(whole.lo), src.tuple)
+	if n == 0 {
+		return []tqRange{whole}
+	}
+	slices.SortFunc(r, func(a, b tqRange) int { return strings.Compare(a.lo, b.lo) })
+	return r
+}
+
+// ---- requests -------------------------------------------------------------------------------------------------
+
+// RelRequest asks for rows of a relation.
+type RelRequest struct {
+	Version  int      `json:"version"`
+	From     RelFrom  `json:"from"`
+	Select   []RelOut `json:"select,omitempty"` // none: every field
+	Where    *RelExpr `json:"where,omitempty"`
+	Limit    int64    `json:"limit,omitempty"`
+	After    string   `json:"after,omitempty"`    // the token of an answer: go on
+	Describe bool     `json:"describe,omitempty"` // read no row: what it is, and its fields
+
+	Batch   int    `json:"batch,omitempty"` // as RelScanOptions; these change no answer
+	Workers int    `json:"workers,omitempty"`
+	Facts   string `json:"facts,omitempty"`
+}
+
+func (q *RelRequest) UnmarshalJSON(b []byte) error {
+	type plain RelRequest
+	return exactJSON(b, (*plain)(q))
+}
+
+// RelResult is an answer without its rows.
+type RelResult struct {
+	From       RelFrom           `json:"from"`
+	Fields     []RelField        `json:"fields"`
+	Unreadable map[string]string `json:"unreadable,omitempty"`
+	Total      int64             `json:"rows_total"` // of the relation, before a table's deletes
+	Next       string            `json:"next,omitempty"`
+	Stats      RelStats          `json:"stats"`
+}
+
+// seal binds a place to a request and a state.
+func (q *RelRequest) seal(from *RelFrom, place []byte) ([]byte, error) {
+	plain := *q
+	plain.Limit, plain.After, plain.Batch, plain.Workers, plain.Facts, plain.From = 0, "", 0, 0, "", *from
+	text, err := json.Marshal(&plain)
+	if err != nil {
+		return nil, relErr("%v", err)
+	}
+	h := sha256.New()
+	h.Write(binary.BigEndian.AppendUint64(nil, uint64(len(text))))
+	h.Write(text)
+	h.Write(place)
+	return h.Sum(nil)[:16], nil
+}
+
+func (r RelRow) place() []byte {
+	if r.Key != "" {
+		return append([]byte{1}, r.Key...)
+	}
+	return binary.BigEndian.AppendUint64(binary.BigEndian.AppendUint32([]byte{0}, uint32(r.Part)), uint64(r.Pos))
+}
+
+func (q *RelRequest) after(t *Relation) (*RelRow, error) {
+	if q.After == "" {
+		return nil, nil
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(q.After)
+	if err != nil || len(raw) < 18 {
+		return nil, errRelToken
+	}
+	sum, err := q.seal(&t.from, raw[16:])
+	if err != nil {
+		return nil, err
+	}
+	if string(sum) != string(raw[:16]) || (raw[16] == 1) != (t.rd != nil) || raw[16] == 0 && len(raw) != 29 {
+		return nil, errRelToken
+	}
+	if b := raw[17:]; raw[16] == 0 {
+		return &RelRow{Part: int32(binary.BigEndian.Uint32(b)), Pos: int64(binary.BigEndian.Uint64(b[4:]))}, nil
+	}
+	return &RelRow{Key: string(raw[17:])}, nil
+}
+
+// RelationRead answers q. emit gets the batches of the answer, lent until it returns, and may end it after some of a batch's rows by returning fewer than there
+// are. The token goes on after the last row that was taken.
+func (s *Store) RelationRead(ctx context.Context, q *RelRequest, emit func(res *RelResult, b *RelBatch) (taken int, err error)) (*RelResult, error) {
+	if q.Version != relVersion {
+		return nil, relErr("version %d (this build speaks %d)", q.Version, relVersion)
+	}
+	if q.Limit < 0 {
+		return nil, relErr("a negative limit")
+	}
+	t, err := s.RelationOpen(q.From)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	res := &RelResult{From: t.from, Unreadable: t.why, Total: t.rows}
+	o := RelScanOptions{Where: q.Where, Batch: q.Batch, Workers: cmp.Or(q.Workers, min(4, runtime.GOMAXPROCS(0))), Facts: q.Facts}
+	o.few = q.Limit > 0 && q.Limit <= 4*RelBatchRows && q.Where == nil
+	if o.After, err = q.after(t); err != nil {
+		return nil, err
+	}
+	plain := len(q.Select) == 0
+	for i := range q.Select {
+		e := &q.Select[i]
+		for _, name := range e.Expr.names(nil) {
+			if !slices.Contains(o.Columns, name) {
+				o.Columns = append(o.Columns, name)
+			}
+		}
+	}
+	if plain {
+		for _, f := range t.fields {
+			o.Columns = append(o.Columns, f.Name)
+		}
+	} else {
+		o.project = q.Select
+	}
+	op, err := t.Scan(o)
+	if err != nil {
+		return nil, err
+	}
+	defer op.Close()
+	res.Fields = op.Fields()
+	if q.Describe {
+		return res, nil
+	}
+	var p *relPlan
+	switch x := op.(type) {
+	case *relScan:
+		p = x.p
+	case *relGather:
+		p = x.p
+	case *relProject:
+		p = x.in.(*relScan).p
+	}
+	if q.Limit > 0 {
+		op = RelLimit(op, 0, q.Limit)
+	}
+	left, more := q.Limit, false
+	var last *RelRow
+	for {
+		b, err := op.Next(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if b == nil {
+			break
+		}
+		sel := b.Places()
+		n, err := emit(res, b)
+		if err != nil {
+			return nil, err
+		}
+		if n > 0 {
+			r := b.Row(sel[n-1])
+			last = &r
+			left -= int64(n)
+		}
+		if n < len(sel) || q.Limit > 0 && left == 0 { // whether there is another row was not looked at
+			more = true
+			break
+		}
+	}
+	op.Close()
+	p.mu.Lock()
+	res.Stats = p.stats
+	p.mu.Unlock()
+	if more {
+		if last == nil {
+			return nil, relErr("nothing was taken of a batch")
+		}
+		place := last.place()
+		sum, err := q.seal(&t.from, place)
+		if err != nil {
+			return nil, err
+		}
+		res.Next = base64.RawURLEncoding.EncodeToString(append(sum, place...))
+	}
+	return res, nil
+}
+
+// AppendRow writes row r of a batch of the answer as a JSON object: what is missing is not in it.
+func (res *RelResult) AppendRow(out []byte, b *RelBatch, r int32) []byte {
+	out = append(out, '{')
+	first := true
+	for i := range res.Fields {
+		f := &res.Fields[i]
+		v := b.Cols[i].Value(f.Type, r)
+		if v.State == TypedMissing {
+			continue
+		}
+		if !first {
+			out = append(out, ',')
+		}
+		first = false
+		name, _ := json.Marshal(f.Name)
+		out = append(append(out, name...), ':')
+		out = f.Type.appendJSON(out, &v)
+	}
+	return append(out, '}')
+}
+
+// RelOfQuery is the condition of a query of section 16zz9 as an expression: it is true for the same rows.
+func RelOfQuery(e *QueryExpr) (RelExpr, error) {
+	kids := func(op string, l []QueryExpr) (RelExpr, error) {
+		out := RelExpr{Op: op}
+		for i := range l {
+			k, err := RelOfQuery(&l[i])
+			if err != nil {
+				return out, err
+			}
+			out.Args = append(out.Args, k)
+		}
+		return out, nil
+	}
+	switch {
+	case e.And != nil:
+		return kids("and", e.And)
+	case e.Or != nil:
+		return kids("or", e.Or)
+	case e.Not != nil:
+		return kids("not", []QueryExpr{*e.Not})
+	}
+	f := RelName(e.Field)
+	lit := func(v json.RawMessage) RelExpr { return RelExpr{Value: v, same: true} }
+	switch {
+	case e.Op == "is":
+		switch e.State {
+		case "missing":
+			return RelOf("is_missing", f), nil
+		case "null":
+			return RelOf("and", RelOf("is_null", f), RelOf("not", RelOf("is_missing", f))), nil
+		case "empty":
+			return RelOf("is_null", f), nil
+		case "value":
+			return RelOf("is_present", f), nil
+		}
+	case e.Op == "in" && e.Values != nil:
+		out := RelOf("in", f)
+		for _, v := range e.Values {
+			out.Args = append(out.Args, lit(v))
+		}
+		if len(e.Values) == 0 { // none of them: false where there is a value
+			out = RelOf("and", RelOf("ne", f, f))
+		}
+		return out, nil
+	case e.Other != "":
+		return RelOf(e.Op, f, RelName(e.Other)), nil
+	case e.Value != nil && slices.Contains([]string{"eq", "ne", "lt", "le", "gt", "ge", "prefix"}, e.Op):
+		return RelOf(e.Op, f, lit(e.Value)), nil
+	}
+	return f, relErr("a condition on %q that is none", e.Field)
+}
+
+// RelOfText reads a condition as selections take it (section 16ze2).
+func RelOfText(s string) (RelExpr, error) {
+	n, err := selParse(s)
+	if err != nil {
+		return RelExpr{}, relErr("%v", err)
+	}
+	return relOfSel(n)
+}
+
+func relOfSel(n *selNode) (e RelExpr, err error) {
+	lit := func(l selLit) RelExpr {
+		if l.quoted {
+			return relText(l.text)
+		}
+		x := strings.TrimPrefix(l.text, "+")
+		if !json.Valid([]byte(x)) { // 1. and .5 and 007
+			neg := strings.HasPrefix(x, "-")
+			x = strings.TrimLeft(strings.TrimPrefix(x, "-"), "0")
+			if x == "" || x[0] < '0' || x[0] > '9' {
+				x = "0" + x
+			}
+			x = strings.Replace(x, ".e", "e", 1)
+			x = strings.Replace(x, ".E", "e", 1)
+			if x = strings.TrimSuffix(x, "."); neg {
+				x = "-" + x
+			}
+		}
+		return RelLit(x)
+	}
+	f := RelName(n.col)
+	switch n.op {
+	case '&', '|':
+		e.Op = map[byte]string{'&': "and", '|': "or"}[n.op]
+		for _, k := range n.kids {
+			x, err := relOfSel(k)
+			if err != nil {
+				return e, err
+			}
+			e.Args = append(e.Args, x)
+		}
+		return e, nil
+	case '0':
+		return RelOf("is_null", f), nil
+	case '1':
+		return RelOf("is_present", f), nil
+	case 'n':
+		return RelOf("ne", f, lit(n.lit)), nil
+	}
+	if len(n.lo) == 1 && len(n.hi) == 1 && n.lo[0] == n.hi[0] && !n.lo[0].strict {
+		return RelOf("eq", f, lit(n.lo[0].lit)), nil
+	}
+	e.Op = "and"
+	for i, l := range [][]selBound{n.lo, n.hi} {
+		for _, b := range l {
+			op := []string{"ge", "le"}[i]
+			if b.strict {
+				op = []string{"gt", "lt"}[i]
+			}
+			e.Args = append(e.Args, RelOf(op, f, lit(b.lit)))
+		}
+	}
+	if len(e.Args) == 1 {
+		return e.Args[0], nil
+	}
+	return e, nil
+}
+
+// relReply is an answer of a server.
+type relReply struct {
+	*RelResult
+	Rows json.RawMessage `json:"rows"`
+}
+
+// relationReply is RelationRead as one answer: at most tqMaxLimit rows and about tqReplyBytes, the rest with its token.
+func (s *Store) relationReply(ctx context.Context, q *RelRequest) (*relReply, error) {
+	if q.Limit == 0 || q.Limit > tqMaxLimit {
+		q.Limit = tqMaxLimit
+	}
+	rows := []byte{'['}
+	res, err := s.RelationRead(ctx, q, func(res *RelResult, b *RelBatch) (int, error) {
+		for i, r := range b.Places() {
+			if len(rows) >= tqReplyBytes {
+				return i, nil
+			}
+			if len(rows) > 1 {
+				rows = append(rows, ',')
+			}
+			rows = res.AppendRow(rows, b, r)
+		}
+		return b.Rows(), nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &relReply{res, append(rows, ']')}, nil
+}
+
+const relationUsage = `usage: zeros3 relation COMMAND [-store DIR | -endpoint URL] ...
+  describe ROOT                     what it is, its fields, rows, and columns that cannot be read, as JSON
+  scan ROOT [-columns A,B] [-where CONDITION] [-limit N]   rows as JSON lines, in the order of keys or files
+  run FILE                          the rows that a request in FILE (-: standard input) asks for: {"from":{...},"select":[NAME | {"name":..,"expr":{...}}],
+                                    "where":{"op":"lt","args":[{"field":"a"},{"value":5}]},"limit":N}
+ROOT is records:ID[@N], table:ID[@N] or tree:ID[@N]/PATH, where PATH is a Parquet file or a directory of them. N is a generation (0: the head).
+CONDITION is text as in view open -where: AND, OR, parentheses, comparisons with literals, IN, BETWEEN, IS [NOT] NULL.
+Flags: -ref, -snapshot, -as-of (of a table), -workers N, -batch N, -facts make|statistics|none, -stats (to standard error).`
+
+func relationFail(err error) {
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: relation: %s\n", strings.TrimPrefix(err.Error(), "relation: "))
+		os.Exit(1)
+	}
+}
+
+// relRoot reads KIND:ID[@N][/PATH].
+func relRoot(x string) (f RelFrom, err error) {
+	kind, rest, _ := strings.Cut(x, ":")
+	id, at, _ := strings.Cut(rest, "/")
+	id, gen, has := strings.Cut(id, "@")
+	f = RelFrom{Kind: kind, ID: id, Path: at}
+	if has {
+		if f.Generation, err = strconv.ParseUint(gen, 10, 64); err != nil {
+			return f, relErr("%q names no generation", x)
+		}
+	}
+	if !slices.Contains([]string{"records", "table", "tree"}, kind) || !validSnapshotUUID(id) || kind != "tree" && at != "" {
+		return f, relErr("%q is not records:ID, table:ID or tree:ID/PATH", x)
+	}
+	return f, nil
+}
+
+func runRelation(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, relationUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 || !slices.Contains([]string{"describe", "scan", "run"}, args[0]) {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("relation "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), relationUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	columns, where := f.String("columns", "", "scan: these columns, in this order"), f.String("where", "", "scan: rows for which this is true")
+	limit := f.Int64("limit", 0, "at most so many rows (0: all)")
+	ref, snap, asOf := f.String("ref", "", "table: a branch or tag"), f.Int64("snapshot", 0, "table: a snapshot"), f.String("as-of", "", "table: the state at a time")
+	workers, batch := f.Int("workers", 0, "row groups read at once"), f.Int("batch", 0, "rows of a batch")
+	facts, stats := f.String("facts", "", "what leaves out row groups"), f.Bool("stats", false, "say what reading took")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) != 1 {
+		usage()
+	}
+	q := RelRequest{Version: relVersion}
+	if cmd == "run" {
+		in := os.Stdin
+		if arg[0] != "-" {
+			var err error
+			in, err = os.Open(arg[0])
+			relationFail(err)
+		}
+		b, err := io.ReadAll(in)
+		relationFail(err)
+		relationFail(volJSON(b, &q))
+	} else {
+		var err error
+		q.From, err = relRoot(arg[0])
+		relationFail(err)
+		q.From.Ref, q.From.Snapshot, q.From.AsOf = *ref, *snap, *asOf
+		if q.Describe = cmd == "describe"; *columns != "" {
+			for _, c := range strings.Split(*columns, ",") {
+				q.Select = append(q.Select, RelOut{Name: c, Expr: RelName(c)})
+			}
+		}
+		if *where != "" {
+			e, err := RelOfText(*where)
+			relationFail(err)
+			q.Where = &e
+		}
+	}
+	f.Visit(func(x *flag.Flag) {
+		switch x.Name {
+		case "limit":
+			q.Limit = *limit
+		case "workers":
+			q.Workers = *workers
+		case "batch":
+			q.Batch = *batch
+		case "facts":
+			q.Facts = *facts
+		}
+	})
+	var body []byte
+	call, s, done, err := recordsCaller(cmd, "POST relation", url.Values{}, &body, *dir, online, false)
+	relationFail(err)
+	if s != nil {
+		err = relationPrint(s, &q, os.Stdout, *stats)
+	} else {
+		err = relationPages(&q, os.Stdout, *stats, func(b []byte) (json.RawMessage, error) { body = b; return call() })
+	}
+	relationFail(errors.Join(err, done()))
+}
+
+func relationSay(res *RelResult, w io.Writer, describe, stats bool) error {
+	if describe {
+		b, err := json.MarshalIndent(res, "", "  ")
+		if err == nil {
+			_, err = w.Write(append(b, '\n'))
+		}
+		return err
+	}
+	if stats {
+		b, err := json.Marshal(struct {
+			From  RelFrom  `json:"from"`
+			Stats RelStats `json:"stats"`
+		}{res.From, res.Stats})
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(os.Stderr, "%s\n", b)
+	}
+	return nil
+}
+
+// relationPrint prints an answer of a store as it comes.
+func relationPrint(s *Store, q *RelRequest, w io.Writer, stats bool) error {
+	out := bufio.NewWriterSize(w, 64<<10)
+	var line []byte
+	res, err := s.RelationRead(context.Background(), q, func(res *RelResult, b *RelBatch) (int, error) {
+		for _, r := range b.Places() {
+			line = append(res.AppendRow(line[:0], b, r), '\n')
+			if _, err := out.Write(line); err != nil {
+				return 0, err
+			}
+		}
+		return b.Rows(), nil
+	})
+	if err := errors.Join(err, out.Flush()); err != nil {
+		return err
+	}
+	return relationSay(res, w, q.Describe, stats)
+}
+
+// relationPages prints the answer of a server, page after page. The first names the state that the others are asked for.
+func relationPages(q *RelRequest, w io.Writer, stats bool, call func(body []byte) (json.RawMessage, error)) error {
+	out := bufio.NewWriter(w)
+	var sum RelStats
+	for left := q.Limit; ; {
+		body, err := json.Marshal(q)
+		if err != nil {
+			return err
+		}
+		data, err := call(body)
+		if err != nil {
+			return errors.Join(err, out.Flush())
+		}
+		var r struct {
+			RelResult
+			Rows []json.RawMessage `json:"rows"`
+		}
+		if err := json.Unmarshal(data, &r); err != nil {
+			return err
+		}
+		for _, x := range r.Rows {
+			out.Write(append(x, '\n'))
+		}
+		sum.add(&r.Stats)
+		if left -= int64(len(r.Rows)); r.Next == "" || q.Limit > 0 && left <= 0 {
+			r.Stats = sum
+			return errors.Join(out.Flush(), relationSay(&r.RelResult, w, q.Describe, stats))
+		}
+		if q.Limit > 0 {
+			q.Limit = left
+		}
+		q.From, q.After = r.From, r.Next
+	}
+}
+
+// =============================================================================
 // 16zz21. Queries in a part of SQL over collections and tables as they were at one instant (`zeros3 sql`, DF259)
 //
 // A query is a text, and a request says what its names are: record collections (section 16zz4, typed or of JSON with declared fields) and
@@ -366656,6 +371775,8 @@ func main() {
 		runStream(args)
 	case "records":
 		runRecords(args)
+	case "relation":
+		runRelation(args)
 	case "typed":
 		runTyped(args)
 	case "vectors":
