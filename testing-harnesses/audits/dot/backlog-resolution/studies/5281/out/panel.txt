@@ -1,0 +1,28 @@
+=== RUN   TestNiftiNative5267
+    large_holdout_test.go:144: anatomical.nii full=67650 queries=32 raw+scaled input=68002 decoded=0
+    large_holdout_test.go:144: example4d.nii.gz full=1179648 queries=32 raw+scaled input=346451 decoded=1180064
+    large_holdout_test.go:144: example_nifti2.nii.gz full=30720 queries=32 raw+scaled input=21160 decoded=31328
+    large_holdout_test.go:144: functional.nii full=42840 queries=32 raw+scaled input=43192 decoded=0
+    large_holdout_test.go:144: reoriented_anat_moved.nii full=48048 queries=32 raw+scaled input=48400 decoded=0
+    large_holdout_test.go:144: resampled_anat_moved.nii full=4284 queries=32 raw+scaled input=4636 decoded=0
+    large_holdout_test.go:144: standard.nii.gz full=140 queries=32 raw+scaled input=143 decoded=492
+    large_holdout_test.go:144: producer-v1-be.nii full=30810 queries=32 raw+scaled input=31210 decoded=0
+    large_holdout_test.go:144: producer-v1-pair.hdr full=30810 queries=32 raw+scaled input=31210 decoded=0
+    large_holdout_test.go:144: producer-v2-be.nii full=30810 queries=32 raw+scaled input=31402 decoded=0
+    large_holdout_test.go:144: producer-v2-pair.hdr full=30810 queries=32 raw+scaled input=31402 decoded=0
+    large_holdout_test.go:144: producer-v2-gzip.nii.gz full=30810 queries=32 raw+scaled input=6978 decoded=31402
+    large_holdout_test.go:144: producer-v1-pair-gzip.hdr.gz full=30810 queries=32 raw+scaled input=6915 decoded=31210
+--- PASS: TestNiftiNative5267 (1.00s)
+=== RUN   TestNiftiCLIHelper5267
+--- PASS: TestNiftiCLIHelper5267 (0.00s)
+=== RUN   TestNiftiCompoundNative5281
+    regression_test.go:95: complex64-v1-le.nii raw 64 selected exact
+    regression_test.go:95: complex64-v2-be.nii.gz raw 64 selected exact
+    regression_test.go:95: complex128-v2-le.nii raw 64 selected exact
+    regression_test.go:95: complex128-v1-be.nii raw 64 selected exact
+    regression_test.go:95: rgb-v1-be.nii raw 64 selected exact
+    regression_test.go:95: rgba-v2-le.nii.gz raw 64 selected exact
+--- PASS: TestNiftiCompoundNative5281 (0.41s)
+=== RUN   TestNiftiCompoundCLIHelper5281
+--- PASS: TestNiftiCompoundCLIHelper5281 (0.00s)
+PASS
