@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159726,7 +159726,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "296d13b7435767d87b1e6fce0bb0ecc41cf2bbe151a0dd55b1e36945f920d5e3"
++const rgProducerSource = "0b0fcaee8fe59ec92c47e8099baa6bed07566b6deef5fe687ec4929e5e148beb"
+ 
+ // END rgProducerSource
+ 
+@@ -344265,6 +344265,9 @@
+ 			}
+ 			return float64(vecL2Int(p.n, e, top)), true
+ 		case b.code == vecU8:
++			if len(p.q) >= 512 {
++				return vecL2U8Wide(p.q, e, most), true
++			}
+ 			return vecL2U8(p.q, e, most), true
+ 		case b.code == vecF32:
+ 			return vecL2F32(p.q, e, most), true
+@@ -344366,6 +344369,35 @@
+ 			p, r := (*[8]float64)(q), (*[8]byte)(e)
+ 			d0, d1, d2, d3 := p[0]-t[r[0]], p[1]-t[r[1]], p[2]-t[r[2]], p[3]-t[r[3]]
+ 			s0, s1, s2, s3 = s0+float64(d0*d0), s1+float64(d1*d1), s2+float64(d2*d2), s3+float64(d3*d3)
++			d0, d1, d2, d3 = p[4]-t[r[4]], p[5]-t[r[5]], p[6]-t[r[6]], p[7]-t[r[7]]
++			s4, s5, s6, s7 = s4+float64(d0*d0), s5+float64(d1*d1), s6+float64(d2*d2), s7+float64(d3*d3)
++			q, e = q[8:], e[8:]
++		}
++		a = [8]float64{s0, s1, s2, s3, s4, s5, s6, s7}
++		if len(q) < 8 {
++			break
++		}
++		if d := vecSum(&a); d > most {
++			return d
++		}
++	}
++	for i, x := range q {
++		d := x - t[e[i]]
++		a[i] += float64(d * d)
++	}
++	return vecSum(&a)
++}
++
++// Wide byte-vector kernel uses the same eight exact accumulation lanes.
++func vecL2U8Wide(q []float64, e []byte, most float64) float64 {
++	var a [8]float64
++	t := &vecU8Floats
++	for {
++		s0, s1, s2, s3, s4, s5, s6, s7 := a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
++		for n := 0; n < 128 && len(q) >= 8 && len(e) >= 8; n += 8 {
++			p, r := (*[8]float64)(q), (*[8]byte)(e)
++			d0, d1, d2, d3 := p[0]-t[r[0]], p[1]-t[r[1]], p[2]-t[r[2]], p[3]-t[r[3]]
++			s0, s1, s2, s3 = s0+float64(d0*d0), s1+float64(d1*d1), s2+float64(d2*d2), s3+float64(d3*d3)
+ 			d0, d1, d2, d3 = p[4]-t[r[4]], p[5]-t[r[5]], p[6]-t[r[6]], p[7]-t[r[7]]
+ 			s4, s5, s6, s7 = s4+float64(d0*d0), s5+float64(d1*d1), s6+float64(d2*d2), s7+float64(d3*d3)
+ 			q, e = q[8:], e[8:]

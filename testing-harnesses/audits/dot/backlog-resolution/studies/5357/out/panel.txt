@@ -1,0 +1,21 @@
+=== RUN   TestNativeWideU8Cut5357
+    regression_test.go:293: sift dim128 k10 old 64.62 candidate 66.83 ns/row
+    regression_test.go:293: sift dim128 k100 old 90.89 candidate 88.72 ns/row
+    regression_test.go:293: sift dim128 k1000 old 107.57 candidate 115.97 ns/row
+    regression_test.go:293: sift dim128 k0 old 186.74 candidate 185.51 ns/row
+    regression_test.go:293: mnist dim784 k10 old 781.37 candidate 671.49 ns/row
+    regression_test.go:293: mnist dim784 k100 old 1163.78 candidate 504.03 ns/row
+    regression_test.go:293: mnist dim784 k1000 old 1342.34 candidate 623.15 ns/row
+    regression_test.go:293: mnist dim784 k0 old 1465.74 candidate 692.07 ns/row
+    regression_test.go:293: go-byte-windows dim512 k10 old 953.43 candidate 1001.40 ns/row
+    regression_test.go:293: go-byte-windows dim512 k100 old 925.35 candidate 450.25 ns/row
+    regression_test.go:293: go-byte-windows dim512 k1000 old 890.31 candidate 448.42 ns/row
+    regression_test.go:293: go-byte-windows dim512 k0 old 975.30 candidate 507.05 ns/row
+    regression_test.go:293: photo-byte-windows dim1024 k10 old 313.53 candidate 222.25 ns/row
+    regression_test.go:293: photo-byte-windows dim1024 k100 old 593.59 candidate 368.83 ns/row
+    regression_test.go:293: photo-byte-windows dim1024 k1000 old 1824.60 candidate 862.85 ns/row
+    regression_test.go:293: photo-byte-windows dim1024 k0 old 2103.02 candidate 992.99 ns/row
+--- PASS: TestNativeWideU8Cut5357 (6.76s)
+=== RUN   TestNativeWideTyped5357
+--- PASS: TestNativeWideTyped5357 (1.94s)
+PASS
