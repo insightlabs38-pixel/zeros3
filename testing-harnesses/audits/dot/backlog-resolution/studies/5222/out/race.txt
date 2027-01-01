@@ -1,0 +1,34 @@
+=== RUN   TestExactProofSessions5222
+session store=0 phase=base cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=base cap=16384 ordinary=87660 compact_frame_ack=75389 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=base cap=65536 ordinary=87660 compact_frame_ack=43613 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=base cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=base cap=16384 ordinary=87660 compact_frame_ack=75389 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=base cap=65536 ordinary=87660 compact_frame_ack=43613 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=changed cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=3670 full_reset=0 exact=true
+session store=0 phase=changed cap=16384 ordinary=87660 compact_frame_ack=74462 request=2241 lost_ack_retry=1894 full_reset=0 exact=true
+session store=0 phase=changed cap=65536 ordinary=87660 compact_frame_ack=36164 request=2241 lost_ack_retry=1254 full_reset=0 exact=true
+session store=1 phase=changed cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=3670 full_reset=0 exact=true
+session store=1 phase=changed cap=16384 ordinary=87660 compact_frame_ack=74462 request=2241 lost_ack_retry=1894 full_reset=0 exact=true
+session store=1 phase=changed cap=65536 ordinary=87660 compact_frame_ack=36164 request=2241 lost_ack_retry=1254 full_reset=0 exact=true
+session store=0 phase=revert cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=revert cap=16384 ordinary=87660 compact_frame_ack=74462 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=revert cap=65536 ordinary=87660 compact_frame_ack=28845 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=revert cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=revert cap=16384 ordinary=87660 compact_frame_ack=74462 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=revert cap=65536 ordinary=87660 compact_frame_ack=28845 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=remove cap=0 ordinary=87855 compact_frame_ack=89844 request=2202 lost_ack_retry=0 full_reset=3630 exact=true
+session store=0 phase=remove cap=16384 ordinary=87855 compact_frame_ack=73784 request=2202 lost_ack_retry=0 full_reset=3630 exact=true
+session store=0 phase=remove cap=65536 ordinary=87855 compact_frame_ack=42487 request=2202 lost_ack_retry=0 full_reset=3630 exact=true
+session store=1 phase=remove cap=0 ordinary=87855 compact_frame_ack=89844 request=2202 lost_ack_retry=0 full_reset=3630 exact=true
+session store=1 phase=remove cap=16384 ordinary=87855 compact_frame_ack=73784 request=2202 lost_ack_retry=0 full_reset=3630 exact=true
+session store=1 phase=remove cap=65536 ordinary=87855 compact_frame_ack=42487 request=2202 lost_ack_retry=0 full_reset=3630 exact=true
+session store=0 phase=reinsert cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=reinsert cap=16384 ordinary=87660 compact_frame_ack=74444 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=0 phase=reinsert cap=65536 ordinary=87660 compact_frame_ack=34146 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=reinsert cap=0 ordinary=87660 compact_frame_ack=89649 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=reinsert cap=16384 ordinary=87660 compact_frame_ack=74444 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+session store=1 phase=reinsert cap=65536 ordinary=87660 compact_frame_ack=34146 request=2241 lost_ack_retry=0 full_reset=0 exact=true
+--- PASS: TestExactProofSessions5222 (1.22s)
+PASS
+ok  	command-line-arguments	2.251s
