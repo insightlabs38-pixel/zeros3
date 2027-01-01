@@ -1253,7 +1253,17 @@ func TestDF251Course(t *testing.T) {
 	l := VectorLoad{To: id, Op: "update", Source: "numbers"}
 	at := must2(s.VectorLoadBegin(l))
 	must2(s.VectorLoadPart(at.Stage, df251Part(0, again, true)))
+	first := -1 // whether the index answers when the generation has just got its name
+	withTestHook(t, func(p string) {
+		if p == hookRootTxnSynced {
+			first = b2i(must2(s.VectorIndexes(id))[0].Head)
+		}
+	})
 	res := must2(s.VectorLoadCommit(t.Context(), at.Stage, 30, "", []string{"all"}))
+	testHook = nil
+	if first != 1 {
+		t.Fatalf("a generation came before its index: %d", first)
+	}
 	three := res.Root
 	m = maps.Clone(m)
 	for _, x := range again {
