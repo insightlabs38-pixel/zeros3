@@ -343015,7 +343015,8 @@ func (r *nearRun) exact(ctx context.Context) ([]nearFound, error) {
 	}
 	if len(r.p.conj) == 0 {
 		err := take(nil)
-		st.Matches = st.Measured + st.Without
+		st.Matches = r.p.src.count()
+		st.Without = st.Matches - st.Measured
 		return best, err
 	}
 	if r.keys != nil {
