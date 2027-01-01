@@ -1,0 +1,132 @@
+// Between DF256's operators (RelOp, 16zz18) and those of 16zz19 (bagOp): for the integrator, to be put where both are. Compiled and tested on
+// DF256_READY cb7e8ac4 with section 16zz19 in place (adapter_test.go.txt).
+
+// bagOfRel takes a RelOp as input. order: what it is known to come in (a scan of records: its key fields, up to the first that it does not give).
+type bagOfRel struct {
+	m     *bagMem
+	in    RelOp
+	fs    []tqField
+	order []tqOrdered
+	batch bagBatch
+	nums  [][]typedI128
+	byts  [][][]byte
+	st    BagStats
+	done  bool
+}
+
+func bagFromRel(m *bagMem, in RelOp, order []tqOrdered) *bagOfRel {
+	x := &bagOfRel{m: m, in: in, order: order, st: BagStats{Op: "relation"}}
+	for _, f := range in.Fields() {
+		y := tqField{Name: f.Name, Type: f.Type}
+		y.seal()
+		x.fs = append(x.fs, y)
+	}
+	x.batch.cols, x.nums, x.byts = make([]tqCol, len(x.fs)), make([][]typedI128, len(x.fs)), make([][][]byte, len(x.fs))
+	return x
+}
+
+func (x *bagOfRel) fields() []tqField    { return x.fs }
+func (x *bagOfRel) ordered() []tqOrdered { return x.order }
+func (x *bagOfRel) stats() *BagStats     { return &x.st }
+
+func (x *bagOfRel) close() {
+	if !x.done {
+		x.done = true
+		x.in.Close()
+	}
+}
+
+func (x *bagOfRel) next() (*bagBatch, error) {
+	for {
+		b, err := x.in.Next(x.m.ctx)
+		if b == nil || err != nil {
+			return nil, err
+		}
+		if b.Rows() == 0 {
+			continue
+		}
+		x.batch.n, x.batch.sel = b.N, b.Sel
+		for i := range x.fs {
+			c, to := &b.Cols[i], tqCol{state: make([]TypedState, b.N)}
+			for r := range to.state { // missing is null from here on
+				if to.state[r] = TypedNull; c.At(int32(r)) {
+					to.state[r] = TypedPresent
+				}
+			}
+			switch relForm(x.fs[i].Type) {
+			case 'i':
+				x.nums[i] = slices.Grow(x.nums[i][:0], b.N)[:b.N]
+				for k := range b.Rows() {
+					r := x.batch.at(k)
+					x.nums[i][r] = typedOfInt(c.I[r])
+				}
+				to.n = x.nums[i]
+			case 'w':
+				to.n = c.W
+			case 'f':
+				to.f = c.F
+			default:
+				if to.b = c.B; c.Dict != nil {
+					x.byts[i] = slices.Grow(x.byts[i][:0], b.N)[:b.N]
+					for k := range b.Rows() {
+						if r := x.batch.at(k); to.state[r] == TypedPresent {
+							x.byts[i][r] = c.Bytes(int32(r))
+						}
+					}
+					to.b = x.byts[i]
+				}
+			}
+			x.batch.cols[i] = to
+		}
+		x.st.Batches++
+		x.st.Rows += int64(b.Rows())
+		return &x.batch, nil
+	}
+}
+
+// relOfBag gives an operator of 16zz19 as a RelOp. Its budget has the query's context.
+type relOfBag struct {
+	in bagOp
+	fs []RelField
+	b  RelBatch
+}
+
+func relFromBag(in bagOp) *relOfBag {
+	x := &relOfBag{in: in}
+	for _, f := range in.fields() {
+		x.fs = append(x.fs, RelField{Name: f.Name, Type: f.Type})
+	}
+	x.b.Cols = make([]RelCol, len(x.fs))
+	return x
+}
+
+func (x *relOfBag) Fields() []RelField { return x.fs }
+func (x *relOfBag) Close() error       { x.in.close(); return nil }
+
+func (x *relOfBag) Next(context.Context) (*RelBatch, error) {
+	b, err := x.in.next()
+	if b == nil || err != nil {
+		return nil, err
+	}
+	x.b.N, x.b.Sel = b.n, b.sel
+	for i := range x.fs {
+		c, to := &b.cols[i], &x.b.Cols[i]
+		to.State, to.Dict = c.state, nil
+		switch relForm(x.fs[i].Type) {
+		case 'i':
+			to.I = slices.Grow(to.I[:0], b.n)[:b.n]
+			for k := range b.rows() {
+				if r := b.at(k); c.state[r] == TypedPresent {
+					to.I[r] = int64(c.n[r].lo)
+				}
+			}
+		case 'w':
+			to.W = c.n
+		case 'f':
+			to.F = c.f
+		default:
+			to.B = c.b
+		}
+	}
+	return &x.b, nil
+}

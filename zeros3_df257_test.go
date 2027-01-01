@@ -992,13 +992,13 @@ func TestDF257Relate(t *testing.T) {
 	_, err = s.RecordsCommit(plain.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "town 1", Value: []byte(`{"size":5}`)}, {Op: "put", Key: "town 3", Value: []byte(`{"size":null}`)}, {Op: "put", Key: "town 9", Value: []byte(`{}`)}}})
 	mustOK(t, err)
 	ask := func(mem int64, plan string) ([]string, string, error) {
-		q := Relation{Version: 1, Memory: mem}
+		q := BagQuery{Version: 1, Memory: mem}
 		if err := json.Unmarshal([]byte(plan), &q.Plan); err != nil {
 			return nil, "", err
 		}
 		var out bytes.Buffer
-		x := &relationPrinter{w: bufio.NewWriter(&out)}
-		err := s.relateTo(context.Background(), &q, x, nil)
+		x := &bagPrinter{w: bufio.NewWriter(&out)}
+		err := s.bagAnswer(context.Background(), &q, x, nil)
 		x.w.Flush()
 		return strings.Split(strings.TrimSpace(out.String()), "\n"), string(x.end), err
 	}
@@ -1111,7 +1111,7 @@ func TestDF257Relate(t *testing.T) {
 	if code, text := post(c, `{"filter":{}}`); code != 400 || !strings.Contains(text, "InvalidArgument") {
 		t.Fatalf("%d %s", code, text)
 	}
-	out := &relationPrinter{w: bufio.NewWriter(io.Discard)}
+	out := &bagPrinter{w: bufio.NewWriter(io.Discard)}
 	_, err = out.Write([]byte(strings.Join(lines[:5], "\n") + "\n"))
 	mustOK(t, err)
 	if err := out.close(nil); err == nil {
@@ -1230,6 +1230,56 @@ func TestDF257Marks(t *testing.T) {
 			mustOK(t, err)
 			if m.written == 0 && kind == BagInner {
 				t.Fatal("nothing was let go")
+			}
+		}
+	}
+}
+
+// Integers and decimals of any scale are equal if they are the same number, up to the last of 38 digits, by hash and by merge.
+func TestDF257Scales(t *testing.T) {
+	rng := rand.New(rand.NewPCG(257, 10))
+	kinds := []string{"int64", "uint32", "decimal(20,2)", "decimal(38,0)", "decimal(38,5)", "decimal(38,38)"}
+	for _, a := range kinds {
+		for _, b := range kinds {
+			rels := [2]*df257Rel{}
+			nums := [2][]*big.Rat{}
+			for s, kind := range []string{a, b} {
+				rel := &df257Rel{fs: df257Fields("k:" + kind)}
+				f := &rel.fs[0]
+				one := tqBig(typedPow10[f.Type.Scale])
+				for _, text := range []string{"0", "1", "-1", "3", "70000", "4294967295", "0.25", "-0.25", "12.5", "0.00001", "99999999999999999999999999999999999999", "-99999999999999999999999999999999999999", "0.99999999999999999999999999999999999999", "0.5", "999999999999999999.99"} {
+					x, _ := new(big.Rat).SetString(text)
+					x.Mul(x, new(big.Rat).SetInt(one))
+					if v := (typedI128{new(big.Int).Rsh(x.Num(), 64).Int64(), new(big.Int).And(x.Num(), new(big.Int).SetUint64(math.MaxUint64)).Uint64()}); x.IsInt() && x.Num().BitLen() < 128 && f.Type.holds(&TypedValue{State: TypedPresent, Num: v}) == nil {
+						n := any(new(big.Int).Set(x.Num()))
+						if x.Num().IsInt64() {
+							n = x.Num().Int64()
+						}
+						rel.rows = append(rel.rows, []any{n})
+						nums[s] = append(nums[s], x.Quo(x, new(big.Rat).SetInt(one)))
+					}
+				}
+				rels[s] = rel
+			}
+			rels[1].fs[0].Name = "l"
+			var want [][]any
+			for i, x := range nums[0] {
+				for j, y := range nums[1] {
+					if x.Cmp(y) == 0 {
+						want = append(want, []any{rels[0].rows[i][0], rels[1].rows[j][0]})
+					}
+				}
+			}
+			for _, merge := range []bool{false, true} {
+				got, _, err := df257Run(t, 8<<20, 0, func(m *bagMem) (bagOp, error) {
+					spec := bagJoinSpec{left: []int{0}, right: []int{0}, build: rng.IntN(2)}
+					if merge {
+						return bagMergeJoin(m, &df257Src{rel: df257Sorted(rels[0], []int{0}), rng: rng, size: 9, order: df257Places([]int{0})}, &df257Src{rel: df257Sorted(rels[1], []int{0}), rng: rng, size: 9, order: df257Places([]int{0})}, spec)
+					}
+					return bagHashJoin(m, &df257Src{rel: rels[0], rng: rng, size: 9}, &df257Src{rel: rels[1], rng: rng, size: 9}, spec)
+				})
+				mustOK(t, err)
+				df257Bag(t, fmt.Sprintf("%s = %s, merge %t", a, b, merge), got, want)
 			}
 		}
 	}

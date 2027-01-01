@@ -35,12 +35,12 @@ func TestDF257LabCosts(t *testing.T) {
 	type run struct {
 		name  string
 		limit int64
-		q     Relation
+		q     BagQuery
 		wall  []float64
 		cpu   []float64
 		first []float64
 		heap  []float64
-		res   *RelationResult
+		res   *BagResult
 		err   error
 	}
 	var runs []*run

@@ -1,0 +1,55 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"testing"
+)
+
+// A join and a group of 16zz19 over scans of DF256, and the answer as one of its operators again.
+func TestDF257OverRel(t *testing.T) {
+	typ := func(s string) (x TypedType) { mustOK(t, x.UnmarshalText([]byte(s))); return }
+	fs := []RelField{{Name: "k", Type: typ("int64")}, {Name: "v", Type: typ("decimal(30,2)")}, {Name: "s", Type: typ("text")}, {Name: "f", Type: typ("float64")}, {Name: "u", Type: typ("uint64")}}
+	var rows [][]TypedValue
+	sum, n := int64(0), 0
+	for i := range 5000 {
+		r := []TypedValue{TypedInt(int64(i % 50)), TypedInt(int64(i)), TypedBytes(fmt.Sprint("s", i%3)), TypedFloat(float64(i) / 4), TypedUint(1<<63 + uint64(i%50))}
+		if i%10 == 0 {
+			r[0].State = TypedMissing
+		} else if i%50 == 7 {
+			sum += int64(i) * 100 // rows with the key 7 on the other side
+			n += 100
+		}
+		rows = append(rows, r)
+	}
+	for _, limit := range []int64{64 << 20, 1 << 20} {
+		m, err := bagMemory(context.Background(), limit, t.TempDir(), 1<<30)
+		mustOK(t, err)
+		j, err := bagHashJoin(m, bagFromRel(m, RelRows(fs, rows, 300), nil), bagFromRel(m, RelRows(fs, rows, 300), nil), bagJoinSpec{left: []int{0, 4}, right: []int{0, 4}, build: 1, out: []int{0, 1, 2, 9}})
+		mustOK(t, err)
+		g, err := bagGroupBy(m, j, []int{0}, []bagAggSpec{{op: "sum", field: 1, name: "sum"}, {op: "count", field: -1}, {op: "max", field: 2}, {op: "max", field: 3}}, true)
+		mustOK(t, err)
+		x, groups := relFromBag(g), 0
+		for {
+			b, err := x.Next(context.Background())
+			mustOK(t, err)
+			if b == nil {
+				break
+			}
+			for r := range int32(b.N) {
+				groups++
+				if b.Cols[0].I[r] == 7 && (b.Cols[1].W[r] != typedOfInt(sum) || b.Cols[2].I[r] != int64(n) || string(b.Cols[3].B[r]) != "s2") {
+					t.Fatalf("%v %v %q, want %d %d", b.Cols[1].W[r], b.Cols[2].I[r], b.Cols[3].B[r], sum, n)
+				}
+			}
+		}
+		if groups != 45 {
+			t.Fatalf("%d groups", groups)
+		}
+		mustOK(t, x.Close())
+		m.close()
+		if m.used != 0 {
+			t.Fatalf("%d bytes are still charged", m.used)
+		}
+	}
+}

@@ -331730,7 +331730,7 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 		return
 	}
 	if op == "POST relate" {
-		srv.handleRelate(w, r, body)
+		srv.handleBag(w, r, body)
 		return
 	}
 	reply, err := srv.store.recordsOp(r.Context(), op, rawQuery, body)
@@ -331844,7 +331844,7 @@ func runRecords(args []string) {
 		}
 	}
 	if cmd == "relate" {
-		recordsFail(relateFile(arg[0], *dir, online))
+		recordsFail(bagAskFile(arg[0], *dir, online))
 		return
 	}
 	if n > 0 && cmd != "import" {
@@ -361254,7 +361254,7 @@ func (s *Store) VectorPlaces(source, field string, gen uint64) (out []VectorPlac
 //
 // Meaning. A relation is a bag: a row is in it as often as it was made. A field has a value or is null; one that a stored row lacks is
 // null from the scan on. Keys of a join that are null match nothing; for groups and distinct rows null is one value. -0 equals 0 and NaN
-// equals NaN, and a group shows 0. Integers of all widths compare by value, floats of both too; decimals if they have the same scale.
+// equals NaN, and a group shows 0. Integers of all widths compare by value, decimals of any scale too, and floats of both widths; a float equals no integer's type.
 //
 //	join    pairs of rows with equal keys for which the condition (if any) is true. left, right, full: and the rows of that side that
 //	        have no pair, with nulls for the other. semi, anti: rows of the left side with and without a pair, each once. anti with
@@ -362334,6 +362334,7 @@ type bagPairs struct {
 	held   [][]byte // and the held rows
 	bytes  int      // of these
 	keyOf  [2][]tqField
+	keyMul [2][]typedI128 // a power of ten that gives the keys of both sides one scale; 0: none
 	wanted []bool
 	row    []byte // scratch
 }
@@ -362354,7 +362355,15 @@ func (x *bagPairs) open(m *bagMem, l, r bagOp, spec bagJoinSpec) error {
 			return bagErr("a key of a join is not a field")
 		}
 		a, b := &lf[spec.left[i]], &rf[spec.right[i]]
-		if !a.like(b) || a.class == tqClassVector {
+		up := [2]int{max(int(b.Type.Scale)-int(a.Type.Scale), 0), max(int(a.Type.Scale)-int(b.Type.Scale), 0)}
+		for s, n := range up {
+			var mul typedI128
+			if n > 0 {
+				mul = typedPow10[n]
+			}
+			x.keyMul[s] = append(x.keyMul[s], mul)
+		}
+		if !a.like(b) && !(bagNumber(a) && bagNumber(b)) || a.class == tqClassVector {
 			return bagErr("fields %q (%s) and %q (%s) do not compare", a.Name, a.Type, b.Name, b.Type)
 		}
 	}
@@ -362420,6 +362429,27 @@ func (x *bagPairs) open(m *bagMem, l, r bagOp, spec bagJoinSpec) error {
 	return nil
 }
 
+// bagNumber: integers and decimals, which compare by value.
+func bagNumber(f *tqField) bool { return f.integer() || f.Type.Kind == TypedDecimal }
+
+// bagScaled is x * mul; not ok: it has more digits than the other side can have, and equals nothing there.
+func bagScaled(x, mul typedI128) (typedI128, bool) {
+	hi, lo := x.abs()
+	h1, l1 := bits.Mul64(lo, mul.lo)
+	h2, l2 := bits.Mul64(hi, mul.lo)
+	h3, l3 := bits.Mul64(lo, uint64(mul.hi))
+	mid, c1 := bits.Add64(h1, l2, 0)
+	mid, c2 := bits.Add64(mid, l3, 0)
+	if h2|h3|c1|c2 != 0 || hi != 0 && mul.hi != 0 || mid>>63 != 0 {
+		return x, false
+	}
+	y := typedI128{int64(mid), l1}
+	if x.hi < 0 {
+		y = y.neg()
+	}
+	return y, true
+}
+
 func (x *bagPairs) fields() []tqField { return x.outs }
 
 func (j *bagPairs) keys(cols []tqCol, side int, r int, b []byte) ([]byte, bool) {
@@ -362427,6 +362457,12 @@ func (j *bagPairs) keys(cols []tqCol, side int, r int, b []byte) ([]byte, bool) 
 	for i, p := range j.key[side] {
 		c := &cols[p]
 		null = null || c.state[r] != TypedPresent
+		if mul := j.keyMul[side][i]; mul != (typedI128{}) && c.state[r] == TypedPresent {
+			y, ok := bagScaled(c.n[r], mul)
+			null = null || !ok
+			b = bagAppendInt(b, y)
+			continue
+		}
 		b = bagAppendKey(b, &j.keyOf[side][i], c, r)
 	}
 	return b, null
@@ -365909,27 +365945,27 @@ func bagCondOf(fs []tqField, e *QueryExpr) (*bagCond, error) {
 
 // ---- plans as requests --------------------------------------------------------------------------------
 
-// Relation is a request: a tree of operators, fields by name.
-type Relation struct {
-	Version  int          `json:"version"`
-	Plan     RelationNode `json:"plan"`
-	Memory   int64        `json:"memory,omitempty"`    // bytes; 0: bagDefaultMemory, or what the host has left
-	MaxSpill *int64       `json:"max_spill,omitempty"` // bytes of the spill file; none: bagDefaultSpill; 0: it may not spill
+// BagQuery is a request: a tree of operators, fields by name.
+type BagQuery struct {
+	Version  int     `json:"version"`
+	Plan     BagNode `json:"plan"`
+	Memory   int64   `json:"memory,omitempty"`    // bytes; 0: bagDefaultMemory, or what the host has left
+	MaxSpill *int64  `json:"max_spill,omitempty"` // bytes of the spill file; none: bagDefaultSpill; 0: it may not spill
 }
 
-// RelationNode is one operator: exactly one of its fields.
-type RelationNode struct {
-	Scan     *RelationScan  `json:"scan,omitempty"`
-	Join     *RelationJoin  `json:"join,omitempty"`
-	Group    *RelationGroup `json:"group,omitempty"`
-	Distinct *RelationPick  `json:"distinct,omitempty"` // rows of some fields, each once
-	Order    *RelationOrder `json:"order,omitempty"`
-	Filter   *RelationWhere `json:"filter,omitempty"`
-	Pick     *RelationPick  `json:"pick,omitempty"`
+// BagNode is one operator: exactly one of its fields.
+type BagNode struct {
+	Scan     *BagScan  `json:"scan,omitempty"`
+	Join     *BagJoin  `json:"join,omitempty"`
+	Group    *BagGroup `json:"group,omitempty"`
+	Distinct *BagPick  `json:"distinct,omitempty"` // rows of some fields, each once
+	Order    *BagOrder `json:"order,omitempty"`
+	Filter   *BagWhere `json:"filter,omitempty"`
+	Pick     *BagPick  `json:"pick,omitempty"`
 }
 
-// RelationScan reads a generation of a collection, as RecordsQuery does.
-type RelationScan struct {
+// BagScan reads a generation of a collection, as RecordsQuery does.
+type BagScan struct {
 	From    RecordsAt  `json:"from"`
 	Fields  []tqField  `json:"fields,omitempty"`
 	Where   *QueryExpr `json:"where,omitempty"`
@@ -365939,93 +365975,93 @@ type RelationScan struct {
 	As      string     `json:"as,omitempty"` // its fields are as.NAME
 }
 
-// RelationJoin joins Left and Right where the fields of each pair in On are equal and Where, over the fields of both, is true.
-type RelationJoin struct {
-	Kind   string       `json:"kind,omitempty"` // inner (none), left, right, full, semi, anti or notin
-	Left   RelationNode `json:"left"`
-	Right  RelationNode `json:"right"`
-	On     [][2]string  `json:"on,omitempty"`
-	Where  *QueryExpr   `json:"where,omitempty"`
-	Select []string     `json:"select,omitempty"`
-	Method string       `json:"method,omitempty"` // merge (inputs are put in order if they are not), hash; none: merge if they are in order
-	Hold   string       `json:"hold,omitempty"`   // left or right: the side that is held; none: the one that has fewer rows at the most
+// BagJoin joins Left and Right where the fields of each pair in On are equal and Where, over the fields of both, is true.
+type BagJoin struct {
+	Kind   string      `json:"kind,omitempty"` // inner (none), left, right, full, semi, anti or notin
+	Left   BagNode     `json:"left"`
+	Right  BagNode     `json:"right"`
+	On     [][2]string `json:"on,omitempty"`
+	Where  *QueryExpr  `json:"where,omitempty"`
+	Select []string    `json:"select,omitempty"`
+	Method string      `json:"method,omitempty"` // merge (inputs are put in order if they are not), hash; none: merge if they are in order
+	Hold   string      `json:"hold,omitempty"`   // left or right: the side that is held; none: the one that has fewer rows at the most
 }
 
-// RelationGroup groups the rows of Of by fields.
-type RelationGroup struct {
-	Of        RelationNode        `json:"of"`
-	By        []string            `json:"by,omitempty"`
-	Aggregate []RelationAggregate `json:"aggregate,omitempty"`
-	Method    string              `json:"method,omitempty"` // sort (then it is given in order), hash; none: as they come if that is in order, else hash
+// BagGroup groups the rows of Of by fields.
+type BagGroup struct {
+	Of        BagNode        `json:"of"`
+	By        []string       `json:"by,omitempty"`
+	Aggregate []BagAggregate `json:"aggregate,omitempty"`
+	Method    string         `json:"method,omitempty"` // sort (then it is given in order), hash; none: as they come if that is in order, else hash
 }
 
-// RelationAggregate is a value of a group: count, sum, min, max or avg.
-type RelationAggregate struct {
+// BagAggregate is a value of a group: count, sum, min, max or avg.
+type BagAggregate struct {
 	Op       string `json:"op"`
 	Field    string `json:"field,omitempty"`
 	Distinct bool   `json:"distinct,omitempty"`
 	As       string `json:"as,omitempty"` // none: OP or OP_FIELD
 }
 
-type RelationWhere struct {
-	Of    RelationNode `json:"of"`
-	Where *QueryExpr   `json:"where"`
+type BagWhere struct {
+	Of    BagNode    `json:"of"`
+	Where *QueryExpr `json:"where"`
 }
 
-type RelationPick struct {
-	Of     RelationNode `json:"of"`
-	Fields []string     `json:"fields,omitempty"` // none: all
-	As     []string     `json:"as,omitempty"`     // their new names
+type BagPick struct {
+	Of     BagNode  `json:"of"`
+	Fields []string `json:"fields,omitempty"` // none: all
+	As     []string `json:"as,omitempty"`     // their new names
 }
 
-type RelationOrder struct {
-	Of    RelationNode      `json:"of"`
-	By    []RelationOrderBy `json:"by,omitempty"`
-	Limit *int64            `json:"limit,omitempty"`
-	Skip  int64             `json:"skip,omitempty"`
+type BagOrder struct {
+	Of    BagNode      `json:"of"`
+	By    []BagOrderBy `json:"by,omitempty"`
+	Limit *int64       `json:"limit,omitempty"`
+	Skip  int64        `json:"skip,omitempty"`
 }
 
-type RelationOrderBy struct {
+type BagOrderBy struct {
 	Field string `json:"field"`
 	Desc  bool   `json:"desc,omitempty"`
 	Nulls string `json:"nulls,omitempty"` // first or last; none: first, and last with desc
 }
 
-func (q *Relation) UnmarshalJSON(b []byte) error {
-	type plain Relation
+func (q *BagQuery) UnmarshalJSON(b []byte) error {
+	type plain BagQuery
 	return exactJSON(b, (*plain)(q))
 }
 
 const (
-	relationVersion    = 1
-	relationDepth      = 64
-	bagDefaultMemory   = 256 << 20
-	bagLeastMemory     = 4 << 20
-	bagDefaultSpill    = 64 << 30
-	relationFlushBytes = 64 << 10
+	bagVersion       = 1
+	bagDepth         = 64
+	bagDefaultMemory = 256 << 20
+	bagLeastMemory   = 4 << 20
+	bagDefaultSpill  = 64 << 30
+	bagFlushBytes    = 64 << 10
 )
 
 // scans calls fn for every scan below n.
-func (n *RelationNode) scans(depth int, fn func(*RelationScan) error) error {
-	if depth > relationDepth {
-		return bagErr("a plan is at most %d operators deep", relationDepth)
+func (n *BagNode) scans(depth int, fn func(*BagScan) error) error {
+	if depth > bagDepth {
+		return bagErr("a plan is at most %d operators deep", bagDepth)
 	}
-	var below []*RelationNode
+	var below []*BagNode
 	switch {
 	case n.Scan != nil:
 		return fn(n.Scan)
 	case n.Join != nil:
-		below = []*RelationNode{&n.Join.Left, &n.Join.Right}
+		below = []*BagNode{&n.Join.Left, &n.Join.Right}
 	case n.Group != nil:
-		below = []*RelationNode{&n.Group.Of}
+		below = []*BagNode{&n.Group.Of}
 	case n.Distinct != nil:
-		below = []*RelationNode{&n.Distinct.Of}
+		below = []*BagNode{&n.Distinct.Of}
 	case n.Order != nil:
-		below = []*RelationNode{&n.Order.Of}
+		below = []*BagNode{&n.Order.Of}
 	case n.Filter != nil:
-		below = []*RelationNode{&n.Filter.Of}
+		below = []*BagNode{&n.Filter.Of}
 	case n.Pick != nil:
-		below = []*RelationNode{&n.Pick.Of}
+		below = []*BagNode{&n.Pick.Of}
 	}
 	for _, x := range below {
 		if err := x.scans(depth+1, fn); err != nil {
@@ -366058,13 +366094,13 @@ func bagPlaces(fs []tqField, names []string) (out []int, err error) {
 }
 
 // relation makes the operators of a plan. What they read is added to from.
-func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp, err error) {
+func (s *Store) bagPlan(m *bagMem, n *BagNode, from *[]RecordsAt) (x bagOp, err error) {
 	kinds := b2i(n.Scan != nil) + b2i(n.Join != nil) + b2i(n.Group != nil) + b2i(n.Distinct != nil) + b2i(n.Order != nil) + b2i(n.Filter != nil) + b2i(n.Pick != nil)
 	if kinds != 1 {
 		return nil, bagErr("an operator of a plan is one of scan, join, group, distinct, order, filter and pick")
 	}
 	// of makes the operator below; until the next one has it, an error closes it.
-	of := func(n *RelationNode) (bagOp, error) { return s.relation(m, n, from) }
+	of := func(n *BagNode) (bagOp, error) { return s.bagPlan(m, n, from) }
 	keep := func(below bagOp, err error) error {
 		if err != nil {
 			below.close()
@@ -366089,11 +366125,11 @@ func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp
 		}
 		return y, nil
 	case n.Join != nil:
-		return s.relationJoin(m, n.Join, of)
+		return s.bagPlanJoin(m, n.Join, of)
 	case n.Group != nil, n.Distinct != nil:
 		g := n.Group
 		if g == nil {
-			g = &RelationGroup{Of: n.Distinct.Of, By: n.Distinct.Fields}
+			g = &BagGroup{Of: n.Distinct.Of, By: n.Distinct.Fields}
 			if len(n.Distinct.As) > 0 {
 				return nil, bagErr("distinct gives no names")
 			}
@@ -366133,7 +366169,7 @@ func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp
 		if err != nil {
 			return nil, err
 		}
-		return relationNames(y)
+		return bagNames(y)
 	case n.Order != nil:
 		o := n.Order
 		in, err := of(&o.Of)
@@ -366196,11 +366232,11 @@ func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp
 	for i, name := range n.Pick.As {
 		y.fs[i].Name = name
 	}
-	return relationNames(y)
+	return bagNames(y)
 }
 
-// relationNames refuses fields of one name.
-func relationNames(x bagOp) (bagOp, error) {
+// bagNames refuses fields of one name.
+func bagNames(x bagOp) (bagOp, error) {
 	seen := map[string]bool{}
 	for _, f := range x.fields() {
 		if f.Name == "" || seen[f.Name] {
@@ -366225,7 +366261,7 @@ func bagInto(m *bagMem, in bagOp, places []int) (bagOp, error) {
 	return x, nil
 }
 
-func (s *Store) relationJoin(m *bagMem, q *RelationJoin, of func(*RelationNode) (bagOp, error)) (bagOp, error) {
+func (s *Store) bagPlanJoin(m *bagMem, q *BagJoin, of func(*BagNode) (bagOp, error)) (bagOp, error) {
 	kind := slices.Index(bagJoinKinds[:], cmp.Or(q.Kind, "inner"))
 	if kind < 0 {
 		return nil, bagErr("unknown kind of join %q", q.Kind)
@@ -366397,8 +366433,8 @@ func bagGrant(want int64) (int64, error) {
 
 var errBagBusy = errors.New("relation: no memory is left for another query")
 
-// RelationResult is an answer without its rows.
-type RelationResult struct {
+// BagResult is an answer without its rows.
+type BagResult struct {
 	From    []RecordsAt `json:"from"`
 	Rows    int64       `json:"rows"`
 	Memory  int64       `json:"memory"` // the budget
@@ -366410,14 +366446,14 @@ type RelationResult struct {
 }
 
 // Relate carries a plan out. begin gets the fields once all of the plan is known to be right, emit the batches.
-func (s *Store) Relate(ctx context.Context, q *Relation, begin func([]tqField, []RecordsAt) error, emit func(*bagBatch) error) (*RelationResult, error) {
-	if q.Version != relationVersion {
-		return nil, bagErr("version %d (this build speaks %d)", q.Version, relationVersion)
+func (s *Store) Relate(ctx context.Context, q *BagQuery, begin func([]tqField, []RecordsAt) error, emit func(*bagBatch) error) (*BagResult, error) {
+	if q.Version != bagVersion {
+		return nil, bagErr("version %d (this build speaks %d)", q.Version, bagVersion)
 	}
 	if q.Memory < 0 || q.MaxSpill != nil && *q.MaxSpill < 0 {
 		return nil, bagErr("a negative budget")
 	}
-	if err := q.Plan.scans(1, func(*RelationScan) error { return nil }); err != nil {
+	if err := q.Plan.scans(1, func(*BagScan) error { return nil }); err != nil {
 		return nil, err
 	}
 	limit, err := bagGrant(cmp.Or(q.Memory, bagDefaultMemory))
@@ -366438,8 +366474,8 @@ func (s *Store) Relate(ctx context.Context, q *Relation, begin func([]tqField, [
 		return nil, err
 	}
 	defer m.close()
-	res := &RelationResult{From: []RecordsAt{}, Memory: limit}
-	x, err := s.relation(m, &q.Plan, &res.From)
+	res := &BagResult{From: []RecordsAt{}, Memory: limit}
+	x, err := s.bagPlan(m, &q.Plan, &res.From)
 	if err != nil {
 		return nil, err
 	}
@@ -366468,10 +366504,10 @@ func (s *Store) Relate(ctx context.Context, q *Relation, begin func([]tqField, [
 	return res, nil
 }
 
-// relateTo writes an answer as lines of JSON: {"fields":[...],"from":[...]}, then rows, each an array of its values, and at the end
+// bagAnswer writes an answer as lines of JSON: {"fields":[...],"from":[...]}, then rows, each an array of its values, and at the end
 // {"end":...}, without which an answer is not whole, or {"error":...}. flush is called after the first rows and then every so often. An
 // error before the first line is returned, and nothing is written.
-func (s *Store) relateTo(ctx context.Context, q *Relation, w io.Writer, flush func() error) error {
+func (s *Store) bagAnswer(ctx context.Context, q *BagQuery, w io.Writer, flush func() error) error {
 	var b []byte
 	var fs []tqField
 	began, first := false, true
@@ -366498,7 +366534,7 @@ func (s *Store) relateTo(ctx context.Context, q *Relation, w io.Writer, flush fu
 				v := x.cols[k].get(fs[k].class, r)
 				b = fs[k].Type.appendJSON(b, &v)
 			}
-			if b = append(b, ']', '\n'); len(b) >= relationFlushBytes {
+			if b = append(b, ']', '\n'); len(b) >= bagFlushBytes {
 				if err := write(); err != nil {
 					return err
 				}
@@ -366525,12 +366561,12 @@ func (s *Store) relateTo(ctx context.Context, q *Relation, w io.Writer, flush fu
 	return write()
 }
 
-// handleRelate answers a relation with lines (relateTo). Below an owner's prefix all that it reads is the owner's.
-func (srv *Server) handleRelate(w http.ResponseWriter, r *http.Request, body []byte) {
-	var q Relation
+// handleBag answers a relation with lines (bagAnswer). Below an owner's prefix all that it reads is the owner's.
+func (srv *Server) handleBag(w http.ResponseWriter, r *http.Request, body []byte) {
+	var q BagQuery
 	err := volJSON(body, &q)
 	if o := ownScope(r); err == nil {
-		err = q.Plan.scans(1, func(x *RelationScan) error {
+		err = q.Plan.scans(1, func(x *BagScan) error {
 			for _, id := range []string{x.From.ID, x.Index} {
 				if id == "" || id == "none" {
 					continue
@@ -366544,7 +366580,7 @@ func (srv *Server) handleRelate(w http.ResponseWriter, r *http.Request, body []b
 	}
 	if err == nil {
 		w.Header().Set("Content-Type", "application/x-ndjson")
-		err = srv.store.relateTo(r.Context(), &q, w, http.NewResponseController(w).Flush)
+		err = srv.store.bagAnswer(r.Context(), &q, w, http.NewResponseController(w).Flush)
 	}
 	if err != nil {
 		w.Header().Del("Content-Type")
@@ -366552,8 +366588,8 @@ func (srv *Server) handleRelate(w http.ResponseWriter, r *http.Request, body []b
 	}
 }
 
-// relateFile asks a relation in a file (-: standard input) of a store or a server, and prints its rows.
-func relateFile(name, dir string, online func() (syncClientConfig, bool)) (err error) {
+// bagAskFile asks a relation in a file (-: standard input) of a store or a server, and prints its rows.
+func bagAskFile(name, dir string, online func() (syncClientConfig, bool)) (err error) {
 	in := os.Stdin
 	if name != "-" {
 		if in, err = os.Open(name); err != nil {
@@ -366565,11 +366601,11 @@ func relateFile(name, dir string, online func() (syncClientConfig, bool)) (err e
 	if err != nil {
 		return err
 	}
-	q := Relation{Version: relationVersion}
+	q := BagQuery{Version: bagVersion}
 	if err := volJSON(body, &q); err != nil {
 		return err
 	}
-	out := &relationPrinter{w: bufio.NewWriterSize(os.Stdout, 1<<16)}
+	out := &bagPrinter{w: bufio.NewWriterSize(os.Stdout, 1<<16)}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if cfg, ok := online(); ok {
@@ -366601,18 +366637,18 @@ func relateFile(name, dir string, online func() (syncClientConfig, bool)) (err e
 		return err
 	}
 	defer s.Close()
-	return out.close(s.relateTo(ctx, &q, out, nil))
+	return out.close(s.bagAnswer(ctx, &q, out, nil))
 }
 
-// relationPrinter turns such lines into rows as JSON objects, one a line, and keeps the end.
-type relationPrinter struct {
+// bagPrinter turns such lines into rows as JSON objects, one a line, and keeps the end.
+type bagPrinter struct {
 	w     *bufio.Writer
 	rest  []byte
 	names [][]byte
 	end   json.RawMessage
 }
 
-func (x *relationPrinter) Write(p []byte) (int, error) {
+func (x *bagPrinter) Write(p []byte) (int, error) {
 	n := len(p)
 	for {
 		i := bytes.IndexByte(p, '\n')
@@ -366633,7 +366669,7 @@ func (x *relationPrinter) Write(p []byte) (int, error) {
 }
 
 // close says whether the answer was whole, and what it was made of.
-func (x *relationPrinter) close(err error) error {
+func (x *bagPrinter) close(err error) error {
 	if err = errors.Join(err, x.w.Flush()); err != nil {
 		return err
 	}
@@ -366644,7 +366680,7 @@ func (x *relationPrinter) close(err error) error {
 	return err
 }
 
-func (x *relationPrinter) line(l []byte) error {
+func (x *bagPrinter) line(l []byte) error {
 	if len(l) > 0 && l[0] == '{' {
 		var h struct {
 			Fields []struct{ Name string }

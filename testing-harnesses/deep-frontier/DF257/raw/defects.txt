@@ -1,35 +1,35 @@
-caught no defect (.*): 
+passes no defect (.*): 
 caught null keys match (Joins): zeros3_df257_test.go:467: round 1: left {merge:false build:0}, keys [[0] [1]], 510 x 713 rows of 1000, condition false, budget 53248, weak 0: 5046 row
 caught -0 is not 0 in a key (Joins|Groups): zeros3_df257_test.go:465: round 2: inner {merge:true build:0}, keys [[1 2 4] [2 0 3]], 146 x 328 rows of 9, condition false, budget 1048576, weak 0: r
-caught marks are lost when a part is let go (Joins|Deep|Marks): zeros3_df257_test.go:525: all different: inner, side 0 held: 4336 rows, 2 levels, 18 chunks, 21 parts, 5206 screened, 1205325 bytes written
+caught marks are lost when a part is let go (Joins|Deep|Marks): zeros3_df257_test.go:525: all different: inner, side 0 held: 4336 rows, 2 levels, 23 chunks, 27 parts, 5785 screened, 2129911 bytes written
 caught hashes are not made again (Joins|Shared|Deep|Marks): zeros3_df257_test.go:467: round 3: anti {merge:false build:0}, keys [[3 1] [1 2]], 643 x 713 rows of 1000, condition false, budget 65536, weak fffffff
 caught rows screened without a look at the kind (Joins|Deep): zeros3_df257_test.go:467: round 3: right {merge:false build:0}, keys [[3 1] [1 2]], 643 x 713 rows of 1000, condition true, budget 65536, weak fffffff
 caught the filter does not know rows in memory (Joins|Deep): zeros3_df257_test.go:467: round 3: anti {merge:false build:0}, keys [[3 1] [1 2]], 643 x 713 rows of 1000, condition false, budget 65536, weak fffffff
-caught the filter does not know later rows (Joins|Deep): zeros3_df257_test.go:520: all different: inner, side 0 held: 1508 rows, want 4336; first difference: ["10016|s64row 0000000000000000000000000000000000
-caught marks of asked rows are not written (Joins|Deep): zeros3_df257_test.go:525: all different: inner, side 0 held: 4336 rows, 2 levels, 15 chunks, 18 parts, 5283 screened, 1180310 bytes written
+caught the filter does not know later rows (Joins|Deep): zeros3_df257_test.go:467: round 3: anti {merge:false build:0}, keys [[3 1] [1 2]], 643 x 713 rows of 1000, condition false, budget 65536, weak fffffff
+caught marks of asked rows are not written (Joins|Deep): zeros3_df257_test.go:525: all different: inner, side 0 held: 4336 rows, 2 levels, 15 chunks, 19 parts, 5719 screened, 2073777 bytes written
 caught a chunk gives asked rows too early (Joins|Deep): zeros3_df257_test.go:467: round 1: full {merge:false build:1}, keys [[0] [1]], 510 x 713 rows of 1000, condition false, budget 53248, weak 0: 2649 row
 caught only the last chunk is met (Joins|Deep): zeros3_df257_test.go:467: round 1: full {merge:false build:1}, keys [[0] [1]], 510 x 713 rows of 1000, condition false, budget 53248, weak 0: 1088 row
 caught notin forgets nulls on the right (Joins): zeros3_df257_test.go:467: round 1: notin {merge:false build:0}, keys [[0] [1]], 510 x 713 rows of 1000, condition false, budget 53248, weak 0: 454 row
 caught notin gives rows with null (Joins): zeros3_df257_test.go:467: round 14: notin {merge:false build:0}, keys [[2] [0]], 148 x 156 rows of 1000, condition false, budget 1048576, weak 0: 19 r
 caught a semi join by marks leaves the chain (Joins): zeros3_df257_test.go:467: round 2: semi {merge:false build:0}, keys [[1 2 4] [2 0 3]], 146 x 328 rows of 9, condition false, budget 1048576, weak 0: 3
 caught equal tags are equal keys (Joins|Groups): zeros3_df257_test.go:467: round 1: inner {merge:false build:1}, keys [[0] [1]], 510 x 713 rows of 1000, condition true, budget 65536, weak 0: 672 rows
-caught a part in use is let go (Joins|Shared|Marks|Ends): panic: runtime error: slice bounds out of range [858:0] [recovered, repanicked]
+caught a part in use is let go (Joins|Shared|Marks|Ends): panic: runtime error: slice bounds out of range [35:0] [recovered, repanicked]
 caught the merge forgets pairs of a group that is gone (Joins|Shared): zeros3_df257_test.go:467: round 2: inner {merge:true build:0}, keys [[1 2 4] [2 0 3]], 146 x 328 rows of 9, condition false, budget 1048576, weak 0: 1
 caught the merge does not see disorder (Disorder): zeros3_df257_test.go:1147: an input that is not in its order, side 0 held: <nil>
 caught groups after the last asked row are forgotten (Joins): zeros3_df257_test.go:467: round 0: right {merge:true build:1}, keys [[1] [2]], 0 x 56 rows of 9, condition false, budget 65536, weak ffffffffffffffff:
-caught a state that was let go loses its carry (Groups): zeros3_df257_test.go:704: round 3: 2427 rows by [1 0], [{op:avg field:4 distinct:false name:} {op:max field:1 distinct:false name:} {op:count field:-1
-caught floats are added as they come (Groups): zeros3_df257_test.go:702: round 14: 2368 rows by [0], [{op:sum field:5 distinct:false name:} {op:max field:4 distinct:false name:} {op:sum field:4 dis
-caught blobs are not moved (Groups|Shared): zeros3_df257_test.go:704: round 3: 2427 rows by [1 0], [{op:avg field:4 distinct:false name:} {op:max field:1 distinct:false name:} {op:count field:-1
-caught groups on disk are given beside those in memory (Groups|Shared): zeros3_df257_test.go:704: round 3: 2427 rows by [1 0], [{op:avg field:4 distinct:false name:} {op:max field:1 distinct:false name:} {op:count field:-1
-caught distinct values are not (Groups): zeros3_df257_test.go:704: round 1: 2997 rows by [0], [{op:count field:5 distinct:true name:}], budget 1048576, stream false: 41 rows, want 41; first d
+caught a state that was let go loses its carry (Groups): zeros3_df257_test.go:704: round 3: 2427 rows by [3], [{op:avg field:4 distinct:false name:} {op:max field:1 distinct:false name:} {op:count field:-1 d
+caught floats are added as they come (Groups): zeros3_df257_test.go:704: round 22: 1785 rows by [3 0], [{op:max field:1 distinct:false name:} {op:sum field:5 distinct:true name:} {op:avg field:0 di
+caught blobs are not moved (Groups|Shared): zeros3_df257_test.go:704: round 2: 3074 rows by [1 0], [{op:max field:3 distinct:false name:} {op:max field:2 distinct:false name:} {op:max field:1 di
+caught groups on disk are given beside those in memory (Groups|Shared): zeros3_df257_test.go:704: round 2: 3074 rows by [1 0], [{op:max field:3 distinct:false name:} {op:max field:2 distinct:false name:} {op:max field:1 di
+caught distinct values are not (Groups): zeros3_df257_test.go:704: round 1: 2997 rows by [0], [{op:count field:5 distinct:true name:}], budget 4194304, stream false: 1483 rows, want 1483; fir
 caught a sum of 39 digits is given (Overflow): zeros3_df257_test.go:1178: a sum of 39 digits: <nil>
-caught no group of no rows (Groups): zeros3_df257_test.go:704: round 0: 0 rows by [], [{op:sum field:5 distinct:false name:} {op:avg field:0 distinct:false name:}], budget 1048576, stream
+caught no group of no rows (Groups): zeros3_df257_test.go:704: round 0: 0 rows by [], [{op:sum field:5 distinct:false name:} {op:avg field:0 distinct:false name:}], budget 4194304, stream
 caught what is equal stays as it came (Order): panic: a field is neither null nor a value [recovered, repanicked]
 caught nulls go with the order's direction (Order): zeros3_df257_test.go:787: round 3: 752 rows by [{field:3 desc:false last:false} {field:0 desc:false last:false} {field:2 desc:true last:true}], limit 
 caught runs forget the limit's skip (Order): zeros3_df257_test.go:787: round 10: 832 rows by [{field:3 desc:true last:true}], limit 1, skip 36, budget 2097152: 0 rows, want 1, the first 0 are equ
 caught the bound drops the last row (Order): zeros3_df257_test.go:787: round 1: 1461 rows by [], limit 1, skip 0, budget 2097152: 1 rows, want 1, the first 0 are equal: ["null|null|f8000000000000
-caught pages are not checked (Ends): panic: runtime error: slice bounds out of range [:1075] with capacity 1024 [recovered, repanicked]
+caught pages are not checked (Ends): panic: runtime error: slice bounds out of range [:1073] with capacity 1024 [recovered, repanicked]
 caught a page that is dropped stays in the file (Joins|Groups|Order): zeros3_df257_test.go:443: 155648 of 249856 bytes of the spill file are still taken
-caught an input is not closed after an error (Ends): zeros3_df257_test.go:889: 98922 bytes are still charged after close (stop here)
+caught an input is not closed after an error (Ends): zeros3_df257_test.go:889: 96394 bytes are still charged after close (stop here)
 caught another owner's collection is read (Relate): zeros3_df257_test.go:1123: a join with another's collection: 200 {"fields":[{"name":"p.id","type":"int64"},{"name":"p.town","type":"text"},{"name":"p.
 caught a missing field is neither null nor a value (Relate): zeros3_df257_test.go:1067: rows without the field: [{"count":0}]
