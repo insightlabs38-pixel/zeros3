@@ -598,12 +598,23 @@ func TestDF242Selection(t *testing.T) {
 		for _, f := range df242ViewFiles(t, s, view) {
 			r := bytes.NewReader(f)
 			pf := must2(repPQOpen(r, int64(len(f)), repStructuredParquetLimits()))
+			total := int64(0)
 			for g := range pf.RowGroups {
 				c := must2(pqDecodeFlat(r, pf, &pf.RowGroups[g].Chunks[0]))
+				// Every column has the rows that the row group says, and the file those of its row groups.
+				for i := range pf.RowGroups[g].Chunks {
+					if x := must2(pqDecodeFlat(r, pf, &pf.RowGroups[g].Chunks[i])); int64(x.rows) != pf.RowGroups[g].NumRows {
+						t.Fatalf("%q: row group %d says %d rows, column %d has %d", where, g, pf.RowGroups[g].NumRows, i, x.rows)
+					}
+				}
+				total += pf.RowGroups[g].NumRows
 				k := 0
 				for row := range c.rows {
 					got[int64(binary.LittleEndian.Uint64(c.value(row, &k)))] = true
 				}
+			}
+			if total != pf.NumRows {
+				t.Fatalf("%q: the file says %d rows, its row groups %d", where, pf.NumRows, total)
 			}
 		}
 		for k := range int64(6000) {
@@ -737,11 +748,16 @@ func TestDF242Catalog(t *testing.T) {
 	c2 := c
 	c2.status = tableKept
 	base := manifest(12, 2, append(slices.Clone(kept), c)...)
-	commit := func(dels tableFile, code int) {
-		call("POST", "wh/namespaces/n/tables/u", M{"requirements": []M{{"type": "assert-ref-snapshot-id", "ref": "main", "snapshot-id": 11}},
+	commit := func(dels tableFile, code int) M {
+		return call("POST", "wh/namespaces/n/tables/u", M{"requirements": []M{{"type": "assert-ref-snapshot-id", "ref": "main", "snapshot-id": 11}},
 			"updates": []M{snapshot(12, 11, 2, "append", base), snapshot(13, 12, 3, "delete", manifest(13, 2, append(slices.Clone(kept), c2)...), manifest(13, 3, dels)), ref(13)}}, code)
 	}
 	commit(lie, 400) // its partition is another
+	dv := posFile(0, tablePosition{kept[inA].path, 1})
+	dv.format = "PUFFIN"
+	if m := commit(dv, 400); !strings.Contains(fmt.Sprint(m), "deletion vector") { // of format version 3
+		t.Fatal(m)
+	}
 	commit(p1, 200)
 	scan := must2(s.TableScan(id, TableScanOptions{}))
 	got := map[string]int{}

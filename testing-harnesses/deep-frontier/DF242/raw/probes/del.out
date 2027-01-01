@@ -1,0 +1,12 @@
+OK  create namespace if not exists z.n []
+OK  create table z.n.t (id bigint, cat string, v double) using iceberg partitioned by (cat) tb []
+OK  insert into z.n.t select id, cast(id % 3 as string), id*1.5 from range(0,1000) []
+OK  delete from z.n.t where id % 10 = 0 []
+OK  select count(*) from z.n.t [Row(count(1)=900)]
+OK  update z.n.t set v = -1 where id < 50 []
+OK  select count(*), sum(v) from z.n.t [Row(count(1)=900, sum(v)=673267.5)]
+OK  select content, count(*), sum(record_count) from z.n.t.all_delete_files group by content [Row(content=1, count(1)=6, sum(record_count)=245)]
+plan {'manifests': 2, 'manifests_read': 2, 'delete_files': 3, 'deletes': 145, 'files': 6, 'files_looked': 6, 'records': 1045, 'bytes': 9831, 'metadata_files': 5, 'metadata_bytes': 12751}
+first {'path': 'data/cat=0/00000-2-b0b658d6-9a52-4cf7-add1-8f123a259cca-0-00002-a3659c43ef94.parquet', 'records': 334, 'deletes': [{'path': 'data/cat=0/00000-10-dcb3e239-1756-47aa-bad4-a8564391608b-00003-deletes-19ae20e1d972.parquet', 'content': 'position', 'records': 49, 'size': 1748, 'sequence_number': 3}]}
+check {'table': '01a2ce85-ad35-7582-a44f-1ffbaaac5258', 'snapshots': 3, 'manifests': 4, 'files': 12, 'footers_read': 12}
+pyiceberg rows 900 sum v 673267.5

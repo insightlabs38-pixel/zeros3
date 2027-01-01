@@ -1,0 +1,28 @@
+ERR create namespace z.n -> 
+ERR create table z.n.t (id bigint, cat string, v double) using iceberg partitioned by (cat) tb -> An error occurred while calling o63.sql. | : org.apache.iceberg.exceptions.ForbiddenException: Forbidden: <?xml version="1.0" encoding="UTF-8"?> | <Error><Code>AccessDenied</Code><Message>missing or invalid X-Amz-Content-Sha256</Message><Resource>/_zeros3/v1/iceberg/v1/wh/namespaces/n/tables</Resource></Error> | 	at org.apache.iceberg.rest.ErrorHandlers$DefaultErrorHandler.accept(ErrorHandlers.java:238) | 	at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:124) | 	at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:108)
+ERR insert into z.n.t select id, cast(id % 3 as string), id*1.5 from range(0,1000) -> To tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.; line 1 pos 12;
+ERR select count(*) from z.n.t -> To tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.; line 1 pos 21;
+ERR delete from z.n.t where id % 10 = 0 -> To tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.; line 1 pos 12;
+ERR select count(*) from z.n.t -> To tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.; line 1 pos 21;
+ERR update z.n.t set v = -1 where id < 50 -> To tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.; line 1 pos 7;
+ERR select count(*), sum(v) from z.n.t -> To tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.; line 1 pos 29;
+2026/12/31 22:09:16 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:09:23 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:09:23 zeros3: shutdown complete
+2026/12/31 22:09:30 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:09:36 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:09:36 zeros3: shutdown complete
+2026/12/31 22:11:45 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:11:53 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:11:53 zeros3: shutdown complete
+2026/12/31 22:12:00 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:12:07 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:12:07 zeros3: shutdown complete
+2026/12/31 22:12:46 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:12:57 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:12:57 zeros3: shutdown complete
+2026/12/31 23:52:45 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 23:53:05 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 23:53:05 zeros3: shutdown complete
+2026/12/31 23:54:46 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+

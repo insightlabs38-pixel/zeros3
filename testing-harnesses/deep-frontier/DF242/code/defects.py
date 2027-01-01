@@ -20,8 +20,11 @@ D = [
  ("partial row groups kept whole", "\t\tcase n > 0:\n\t\t\tif m.swap == nil {", "\t\tcase n > 0 && false:\n\t\t\tif m.swap == nil {"),
  ("rewritten group keeps its row count", "\t\t\tg.set(3, tcI64, sw.rows)", "\t\t\t_ = sw.rows"),
  ("positions unsorted", "\tslices.SortFunc(l, func(a, b tablePosition) int {\n\t\treturn cmp.Or(strings.Compare(a.path, b.path), cmp.Compare(a.pos, b.pos))\n\t})\n\tl = slices.CompactFunc", "\tl = slices.CompactFunc"),
- ("deletion vectors accepted", "\t\tcase puffin || strings.EqualFold(f.format, \"puffin\"):\n\t\t\treturn tableErr(", "\t\tcase false:\n\t\t\treturn tableErr("),
- ("base64 digest not compared", "if h := sha256.Sum256(body); !bytes.Equal(h[:], d) {", "if h := sha256.Sum256(body); false && !bytes.Equal(h[:], d) {"),
+ ("deletion vectors accepted", "\t\tcase puffin || strings.EqualFold(f.format, \"puffin\"):\n\t\t\treturn tableErr(", "\t\tcase false && (puffin || strings.EqualFold(f.format, \"puffin\")):\n\t\t\treturn tableErr("),
+ ("base64 digest refused", "if len(rawPayloadHeader) == 44 && strings.HasPrefix(rawPath, zeros3IcebergPrefix) {", "if false && len(rawPayloadHeader) == 44 && strings.HasPrefix(rawPath, zeros3IcebergPrefix) {"),
+ ("path signed once only", "if twice == nil || srv.sigv4VerifyCore(", "if true || srv.sigv4VerifyCore("),
+# Not planted: "base64 digest not compared" (the first pass missed it): every payload is verified against its declared digest later
+# (payloadCheck.verify), so taking the base64 digest without comparing it is still refused there; it is an equivalent mutant.
 ]
 if len(sys.argv) > 2:
     D = [d for d in D if d[0] in sys.argv[2:]]

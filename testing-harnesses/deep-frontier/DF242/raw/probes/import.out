@@ -1,0 +1,24 @@
+[
+  {
+    "table": "s3://lake/wh/ns/v2",
+    "metadata_location": "s3://lake/wh/ns/v2/metadata/00003-140465ea-39b1-4a67-b47b-bcd6a7ddc090.metadata.json",
+    "table_uuid": "a6474495-053a-459b-b017-a578ef4c5fe4",
+    "snapshots": 4,
+    "current_snapshot_id": 619874515167751923,
+    "files": 23,
+    "bytes": 132880,
+    "files_by_reference": 23,
+    "files_rewritten": 0,
+    "bytes_rewritten": 42,
+    "bytes_sent": 138882,
+    "state": "7696cbb02a8f59f44cc146f67378b864bb805f7a9e90ee1b2aec2881f6e51434"
+  }
+]
+ 
+{'table': '01a2ce85-dac6-7bd7-9ad5-8d4758e4c0ef', 'status': 'committed', 'snapshot_id': 619874515167751923}
+check {'table': '01a2ce85-dac6-7bd7-9ad5-8d4758e4c0ef', 'snapshots': 4, 'manifests': 5, 'files': 10, 'footers_read': 12}
+plan {'manifests': 5, 'manifests_read': 5, 'delete_files': 8, 'deletes': 170, 'files': 6, 'files_looked': 6, 'records': 362, 'bytes': 48274, 'metadata_files': 3, 'metadata_bytes': 7177}
+source rows 277 native rows 277 equal True
+fork 01a2ce85-dce6-7f8a-bb16-904cb54dd17e
+fork check {'table': '01a2ce85-dce6-7f8a-bb16-904cb54dd17e', 'snapshots': 4, 'manifests': 5, 'files': 10, 'footers_read': 12}
+fork rows 277

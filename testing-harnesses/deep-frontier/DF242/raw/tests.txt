@@ -1,0 +1,24 @@
+# go test -c -o zt, then zt in the repository root (host 4 vCPU, quiet), 2027-01-01
+$ zt -test.count=1 -test.v -test.run ^TestDF242
+--- PASS: TestDF242Columns (0.02s)
+--- PASS: TestDF242Positions (0.01s)
+--- PASS: TestDF242Deletes (0.06s)
+--- PASS: TestDF242Rules (0.00s)
+--- PASS: TestDF242Selection (0.06s)
+--- PASS: TestDF242Catalog (0.07s)
+--- PASS: TestDF242Signing (0.03s)
+PASS
+wall .247390200 s
+$ zt -test.count=1 -test.v -test.run ^FuzzDF242Flat$ (seed corpus only)
+--- PASS: FuzzDF242Flat (0.00s)
+PASS
+wall .010937512 s
+$ zt -test.count=1 -test.v -test.run ^(TestSigV4|TestPayloadMode|TestDF212|TestDF213|TestDF214|TestDF215|TestDF218|TestDF242) (neighbours of the changed code)
+PASS
+wall 22.088593104 s
+87 top-level tests passed
+# fuzzing: go test -run '^$' -fuzz '^FuzzDF242Flat$' -fuzztime 300s -parallel 4 (2026-12-31, beside a defects run):
+fuzz: elapsed: 5m0s, execs: 395107 (0/sec), new interesting: 20 (total: 23)
+fuzz: elapsed: 5m1s, execs: 395107 (0/sec), new interesting: 20 (total: 23)
+PASS
+ok  	zeros3	301.053s

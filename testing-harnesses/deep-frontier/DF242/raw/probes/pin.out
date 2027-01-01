@@ -1,0 +1,25 @@
+ERR create namespace z.n -> 
+OK  create table z.n.t (id bigint, cat string, v double) using iceberg partitioned by (cat) tb []
+OK  insert into z.n.t select id, cast(id % 3 as string), id*1.5 from range(0,1000) []
+OK  select count(*) from z.n.t [Row(count(1)=1000)]
+OK  delete from z.n.t where id % 10 = 0 []
+OK  select count(*) from z.n.t [Row(count(1)=900)]
+OK  update z.n.t set v = -1 where id < 50 []
+OK  select count(*), sum(v) from z.n.t [Row(count(1)=900, sum(v)=673267.5)]
+2026/12/31 22:09:16 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:09:23 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:09:23 zeros3: shutdown complete
+2026/12/31 22:09:30 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:09:36 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:09:36 zeros3: shutdown complete
+2026/12/31 22:11:45 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:11:53 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:11:53 zeros3: shutdown complete
+2026/12/31 22:12:00 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:12:07 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:12:07 zeros3: shutdown complete
+2026/12/31 22:12:46 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+2026/12/31 22:12:57 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/31 22:12:57 zeros3: shutdown complete
+2026/12/31 23:52:45 zeros3: listening on 127.0.0.1:9421 (store=/home/user/lab/st-pin, tls=false)
+

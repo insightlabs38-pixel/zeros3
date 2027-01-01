@@ -1,0 +1,19 @@
+OK  create namespace if not exists z.n []
+OK  create table z.n.t (id bigint, cat string, v double) using iceberg partitioned by (cat) tblpropertie []
+OK  insert into z.n.t select id, cast(id % 3 as string), id*1.5 from range(0,30000) []
+OK  insert into z.n.t select id, cast(id % 3 as string), id*1.5 from range(30000,60000) []
+OK  delete from z.n.t where id % 10 = 0 []
+OK  update z.n.t set v = -1 where id < 500 []
+OK  merge into z.n.t t using (select id, 'x' as cat, 7.0 as v from range(100, 200)) s on t.id = s.id whe []
+OK  select count(*), sum(v), sum(id) from z.n.t [Row(count(1)=54010, sum(v)=2429831590.0, sum(id)=1620001450)]
+OK  select count(*) from z.n.t.delete_files [Row(count(1)=9)]
+OK  call z.system.rewrite_position_delete_files(table => 'n.t', options => map('rewrite-all','true')) [Row(rewritten_delete_files_count=9, added_delete_files_count=9, rewritten_bytes_count=24979, added_bytes_count=24979)]
+OK  call z.system.rewrite_data_files(table => 'n.t', options => map('min-input-files','1','delete-file-t [Row(rewritten_data_files_count=12, added_data_files_count=3, rewritten_bytes_count=212557, failed_data_files_count=0, removed_delete_files_count=0)]
+OK  select count(*), sum(v), sum(id) from z.n.t [Row(count(1)=54010, sum(v)=2429831590.0, sum(id)=1620001450)]
+same after compaction True
+OK  call z.system.expire_snapshots(table => 'n.t', older_than => TIMESTAMP '2100-01-01 00:00:00', retain [Row(deleted_data_files_count=0, deleted_position_delete_files_count=0, deleted_equality_delete_files_count=0, deleted_manifest_files_count=0, deleted_manifest_lists_count=0, deleted_statistics_files_count=0)]
+OK  select count(*), sum(v), sum(id) from z.n.t [Row(count(1)=54010, sum(v)=2429831590.0, sum(id)=1620001450)]
+same after expiry True
+OK  select count(*) from z.n.t.delete_files [Row(count(1)=9)]
+check {'table': '01a2ce86-75b8-7125-8c63-8849cc7cfc02', 'snapshots': 1, 'manifests': 2, 'files': 13, 'footers_read': 13}
+show {'records': 54010, 'files': 4, 'delete_files': 9, 'deletes': 6540}
