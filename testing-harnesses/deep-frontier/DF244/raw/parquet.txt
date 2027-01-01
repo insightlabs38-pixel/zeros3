@@ -1,0 +1,11 @@
+# code/parquet.py, one server, loopback, requests signed in Python
+== taxi: 100000 rows, 20 fields, columns ['total_amount', 'PULocationID']; Parquet zstd file 1932696 B, these columns 253140 B
+load: typed 1.49 s, 5500423 B, parquet 0.59 s, 1943676 B (typed: JSON and a process per load)
+20 rows changed, median: typed grew 164569 B in 12 ms, parquet grew 203980 B in 540 ms
+two columns of every row, equal in both: typed 170 ms (JSON rows); selection 256138 B in 4 ms (Arrow); whole file 4 ms
+one row by key: typed 1.20 ms; Parquet with filters 6 ms
+== co2: 56269 rows, 79 fields, columns ['population', 'co2']; Parquet zstd file 5521654 B, these columns 358505 B
+load: typed 2.91 s, 6630435 B, parquet 1.45 s, 5548128 B (typed: JSON and a process per load)
+20 rows changed, median: typed grew 158098 B in 15 ms, parquet grew 280663 B in 1443 ms
+two columns of every row, equal in both: typed 76 ms (JSON rows); selection 366102 B in 4 ms (Arrow); whole file 9 ms
+one row by key: typed 1.18 ms; Parquet with filters 9 ms

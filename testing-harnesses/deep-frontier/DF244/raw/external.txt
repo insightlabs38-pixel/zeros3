@@ -1,0 +1,20 @@
+# code/real.sh: zeros3 typed load, scan, records export; then code/ztr.py (independent Python) on the export and the scan
+posts-beer: load 0.1 s, 3924 rows, export 3798752 bytes
+generation 2: schema 1 of 22 fields, 3924 rows, 1038 large values, rows sha256 3666483fa5f9f30305257bf16c2969922c9112278e2104015b50be44202bddd7, equal to the scan
+posts-computergraphics: load 0.5 s, 8244 rows, export 14170321 bytes
+generation 2: schema 1 of 22 fields, 8244 rows, 4507 large values, rows sha256 d00b33dd8956275f79a1598c6c6aa47eee6ea70de514cdde97160813369254a2, equal to the scan
+cifar: load 0.3 s, 6000 rows, export 14499147 bytes
+generation 2: schema 1 of 3 fields, 6000 rows, 5991 large values, rows sha256 d39b09ec6eca3c122899547be1f1fda4355c284ab4b59f25d4a75955a48fffb1, equal to the scan
+covid: load 2.2 s, 60000 rows, export 8117746 bytes
+generation 5: schema 1 of 67 fields, 60000 rows, 0 large values, rows sha256 45035e378232249f96b626191f26ed9fe539c16f4f78d0291ab3fa6366469960, equal to the scan
+co2: load 2.6 s, 56269 rows, export 6668170 bytes
+generation 5: schema 1 of 79 fields, 56269 rows, 0 large values, rows sha256 23026d8a83d900ac3a4528e3ccbde4a94b3f67b1416489ba4a4ccb7a863330c4, equal to the scan
+taxi: load 2.6 s, 200000 rows, export 11585012 bytes
+generation 5: schema 1 of 20 fields, 200000 rows, 0 large values, rows sha256 60cb1bcaa679217c92c5a9ceeedaca5d70868ae20d492f9fd560388a4415728e, equal to the scan
+# TestDF244External: random collections with schema changes, every generation by ztr.py
+--- PASS: TestDF244External (1.12s)
+    --- PASS: TestDF244External/0 (0.22s)
+    --- PASS: TestDF244External/1 (0.15s)
+    --- PASS: TestDF244External/2 (0.39s)
+    --- PASS: TestDF244External/3 (0.37s)
+PASS

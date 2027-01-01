@@ -1,0 +1,8 @@
+# a build of the pin (fb8fe564) on a store with a typed collection, and its import of a typed export into a store of its own
+zeros3: records: store: the store requires the "recordstyped" feature, which this build does not support
+zeros3: records: corrupt root: version 2 (this build reads 1)
+[]
+# an opaque collection written by the pin, read and continued by the candidate, then by the pin again: contents equal
+    "contents": "eac7e481a5d970031f58b9394d3c0d61c651adc2a148411da3512a22ff0d1988",
+    "contents": "eac7e481a5d970031f58b9394d3c0d61c651adc2a148411da3512a22ff0d1988",
+v2

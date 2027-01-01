@@ -1,0 +1,47 @@
+package main
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"slices"
+	"testing"
+	"time"
+)
+
+// DF244 A/B: untyped batches on 50k opaque records of 200 bytes, 20 scattered puts, 20 neighbouring ones, 15000 of them.
+func TestZAB(t *testing.T) {
+	s := newTestStore(t)
+	id := must2(s.RecordsCreate("")).ID
+	val := func(i, v int) []byte { return fmt.Appendf(nil, "%0190d/%d", i*7919, v) }
+	b := RecordBatch{}
+	for i := range 50000 {
+		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: fmt.Sprintf("order/%08d", i), Value: val(i, 0)})
+	}
+	must2(s.RecordsCommit(id, &b))
+	r := rand.New(rand.NewPCG(1, 1))
+	d := map[string][]time.Duration{}
+	for v := range 60 {
+		for _, w := range []struct {
+			name    string
+			n, span int
+		}{{"scattered", 20, 50000}, {"near", 20, 20}, {"dense", 15000, 15000}} {
+			if w.n > 20 && v%6 > 0 {
+				continue
+			}
+			from := r.IntN(50000 - w.span + 1)
+			b := RecordBatch{}
+			for _, i := range r.Perm(w.span)[:w.n] {
+				b.Ops = append(b.Ops, RecordOp{Op: "put", Key: fmt.Sprintf("order/%08d", from+i), Value: val(i, v+1)})
+			}
+			t0 := time.Now()
+			must2(s.RecordsCommit(id, &b))
+			d[w.name] = append(d[w.name], time.Since(t0))
+		}
+	}
+	c := must2(s.RecordsRootAt(id, 0)).Contents()
+	for _, n := range []string{"scattered", "near", "dense"} {
+		slices.Sort(d[n])
+		fmt.Printf("%-9s p50 %v p95 %v; ", n, d[n][len(d[n])/2].Round(10*time.Microsecond), d[n][len(d[n])*19/20].Round(10*time.Microsecond))
+	}
+	fmt.Printf("contents %x\n", c[:6])
+}
