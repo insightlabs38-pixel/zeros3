@@ -383973,11 +383973,18 @@ func (c *ftCursor) forward(key string) {
 	}
 }
 
-// trvLoc is where a field of an edge is: in the row's key, in a posting, in its included values, or only in the row.
+// trvLoc is where a field of an edge is.
 type trvLoc struct {
-	in byte // k, p, v, r
-	at int  // which element
+	in uint8
+	at int // which element
 }
+
+const (
+	trvInKey     = iota // of the row
+	trvInPosting        // before it in an index
+	trvInValue          // included in the index
+	trvInRow            // only there
+)
 
 // trvKeyed reads edges by ranges of keys, of the collection or of an index.
 type trvKeyed struct {
@@ -383998,7 +384005,9 @@ type trvKeyed struct {
 	lens [3][]int32
 	buf  []byte
 	id   []byte
-	have []bool
+	raw  []byte
+	cur  ftCursor // stays where the last read ended: a search often goes on nearby
+	last string
 }
 
 func (g *trvRecords) Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error) {
@@ -384013,26 +384022,26 @@ func (g *trvRecords) Edges(in bool, fields []int, labels []TypedValue) (Traverse
 	x := &trvKeyed{g: g, side: side, ix: g.ix[side], fields: fields}
 	loc := func(f int) trvLoc {
 		if k := slices.Index(g.pk, f); k >= 0 {
-			return trvLoc{'k', k}
+			return trvLoc{trvInKey, k}
 		}
 		if x.ix != nil {
 			for i := range len(x.ix.def.Fields) + len(x.ix.def.Include) {
 				if g.posted(x.ix, i) == f {
 					if i < len(x.ix.def.Fields) {
-						return trvLoc{'p', i}
+						return trvLoc{trvInPosting, i}
 					}
-					return trvLoc{'v', i - len(x.ix.def.Fields)}
+					return trvLoc{trvInValue, i - len(x.ix.def.Fields)}
 				}
 			}
 		}
 		x.rows = true
-		return trvLoc{'r', 0}
+		return trvLoc{trvInRow, 0}
 	}
 	for _, f := range fields {
 		x.locs = append(x.locs, loc(f))
 	}
 	for _, f := range g.ends[1-side] {
-		if x.to = append(x.to, loc(f)); x.to[len(x.to)-1].in == 'r' && !slices.Contains(x.fields, f) {
+		if x.to = append(x.to, loc(f)); x.to[len(x.to)-1].in == trvInRow && !slices.Contains(x.fields, f) {
 			x.fields = append(slices.Clip(x.fields), f)
 		}
 	}
@@ -384108,9 +384117,12 @@ func (x *trvKeyed) Read(ctx context.Context, from []uint32, emit func(*TraverseE
 		any = x.labels
 	}
 	merged := x.ix != nil && (len(x.ix.st.Runs) > 0 || len(x.ix.long) > 0)
-	c := ftCursor{s: g.s, kind: recMap, root: tree}
-	for i, v := range from {
-		for j, label := range any {
+	c := &x.cur
+	if c.s == nil {
+		*c = ftCursor{s: g.s, kind: recMap, root: tree}
+	}
+	for _, v := range from {
+		for _, label := range any {
 			x.buf = append(append(append(x.buf[:0], part...), g.ids.id(v)...), label...)
 			if merged { // newer postings lie over the base
 				lo := string(x.buf[len(part):])
@@ -384129,11 +384141,12 @@ func (x *trvKeyed) Read(ctx context.Context, from []uint32, emit func(*TraverseE
 				continue
 			}
 			lo := string(x.buf)
-			if i+j == 0 {
+			if len(c.stack) == 0 || lo <= x.last {
 				c.seek(lo)
 			} else {
 				c.forward(lo)
 			}
+			x.last = lo + "\xff"
 			for ; c.valid(); c.next() {
 				k := c.key()
 				if !strings.HasPrefix(k, lo) || len(k) > len(lo) && k[len(lo)] == 0xff {
@@ -384202,9 +384215,11 @@ func (x *trvKeyed) give(emit func(*TraverseEdges) error) error {
 	g, e, n := x.g, &x.e, len(x.tup)
 	e.N, e.Sel, e.keys = n, nil, x.tup
 	e.To = relGrow(e.To, n)
-	most := map[byte]int{}
-	for _, l := range slices.Concat(x.locs, x.to) {
-		most[l.in] = max(most[l.in], l.at+1)
+	var most [4]int
+	for _, l := range [][]trvLoc{x.locs, x.to} {
+		for _, l := range l {
+			most[l.in] = max(most[l.in], l.at+1)
+		}
 	}
 	for sel := relAll(n); len(sel) > 0; {
 		now := sel
@@ -384215,40 +384230,43 @@ func (x *trvKeyed) give(emit func(*TraverseEdges) error) error {
 			}
 			now = sel[:k]
 		} else {
-			for i, f := range x.fields {
+			for _, f := range x.fields {
 				e.Cols[f].reset(relForm(g.edges.fields[f].Type), n)
-				_ = i
 			}
 		}
 		sel = sel[len(now):]
 		for _, r := range now {
-			src := [3]string{0: x.tup[r]}
+			src := [3]string{trvInKey: x.tup[r]}
 			if x.ix != nil {
-				src[1], src[2] = x.post[r], ""
-				if most['v'] > 0 {
-					src[2] = string(x.val[r][1:])
+				src[trvInPosting] = x.post[r]
+				if most[trvInValue] > 0 {
+					src[trvInValue] = string(x.val[r][1:])
 				}
 			}
-			for i, in := range []byte("kpv") {
-				if m := most[in]; m > 0 {
+			for in, m := range most[:3] {
+				if m > 0 {
 					var ok bool
-					if x.lens[i], ok = trvElements(src[i], m, x.lens[i]); !ok {
+					if x.lens[in], ok = trvElements(src[in], m, x.lens[in]); !ok {
 						return fmt.Errorf("%w: edge %x", errRecordsNode, x.tup[r])
 					}
 				}
 			}
 			element := func(l trvLoc) string {
-				i := strings.IndexByte("kpv", l.in)
 				from := int32(0)
 				if l.at > 0 {
-					from = x.lens[i][l.at-1]
+					from = x.lens[l.in][l.at-1]
 				}
-				return src[i][from:x.lens[i][l.at]]
+				return src[l.in][from:x.lens[l.in][l.at]]
 			}
 			if !x.rows {
 				for i, f := range x.fields {
 					t := g.edges.fields[f].Type
-					v, _, ok := typedReadOrder([]byte(element(x.locs[i])), t)
+					x.raw = append(x.raw[:0], element(x.locs[i])...)
+					raw := x.raw
+					if t.bytes() { // the value lies in them
+						raw = slices.Clone(raw)
+					}
+					v, _, ok := typedReadOrder(raw, t)
 					if !ok {
 						return fmt.Errorf("%w: edge %x: field %q", errRecordsNode, x.tup[r], g.edges.fields[f].Name)
 					}
@@ -384257,8 +384275,9 @@ func (x *trvKeyed) give(emit func(*TraverseEdges) error) error {
 			}
 			x.id = x.id[:0]
 			for i, l := range x.to {
-				if l.in != 'r' {
-					if x.id = append(x.id, element(l)...); x.id[len(x.id)-len(element(l))] > 2 {
+				if l.in != trvInRow {
+					at := len(x.id)
+					if x.id = append(x.id, element(l)...); x.id[at] > 2 {
 						continue
 					}
 				} else {
@@ -384268,7 +384287,7 @@ func (x *trvKeyed) give(emit func(*TraverseEdges) error) error {
 						continue
 					}
 				}
-				return g.endless(x.ID(r), g.ends[1-x.side][i])
+				return g.endless(e.ID(r), g.ends[1-x.side][i])
 			}
 			var err error
 			if e.To[r], err = g.ids.add(x.id); err != nil {
@@ -384284,8 +384303,6 @@ func (x *trvKeyed) give(emit func(*TraverseEdges) error) error {
 	}
 	return nil
 }
-
-func (x *trvKeyed) ID(r int32) []byte { return []byte(x.tup[r]) }
 
 func (g *trvRecords) endless(id []byte, field int) error {
 	return fmt.Errorf("%w: edge %s has no %s", errTraverseGraph, g.AppendEdge(nil, id), g.edges.fields[field].Name)
@@ -384781,6 +384798,9 @@ func (r *trvRun) step(q *TraverseStep, weight *RelExpr) (p *trvStep, err error) 
 // step goes from target to source. Every edge that is read must have values for the expressions.
 func (p *trvStep) read(from []uint32, reverse bool, emit func(e *TraverseEdges, sel []int32, back bool) error) error {
 	r := p.r
+	if err := r.ok(); err != nil { // also where no vertex has edges
+		return err
+	}
 	r.st.Expanded += int64(len(from))
 	for side, on := range []bool{p.out, p.in} {
 		if !on || len(from) == 0 {
@@ -385850,9 +385870,6 @@ func (x *trvReach) next() ([]uint32, error) {
 	if len(x.side.front) == 0 {
 		x.end = "exhausted"
 	}
-	if x.side.witness {
-		return trvByID(x.r.src, x.side.front), nil
-	}
 	return trvByID(x.r.src, x.side.front), nil
 }
 
@@ -386227,10 +386244,10 @@ type trvAsked struct {
 	r        *trvRun
 	from, to []uint32
 	step     *trvStep
+	pattern  *trvPattern
 	w        *trvWeigh
 	ef, vf   []int
 	en, vn   [][]byte
-	done     func()
 }
 
 func (x *trvAsked) vertices(l []json.RawMessage) ([]uint32, error) {
@@ -386312,7 +386329,21 @@ func traverseAsk(ctx context.Context, src TraverseSource, q *TraverseRequest) (*
 			g.all.need(x.ef)
 		}
 	}
-	if !walks {
+	if walks {
+		if x.pattern, err = trvPatternOf(q.Steps); err != nil {
+			return nil, err
+		}
+		if x.pattern.most < 0 && q.Unique == "none" {
+			return nil, trvErr("a step without max needs unique edge or vertex: there is no end of walks")
+		}
+		for i := range q.Steps {
+			s, err := x.r.step(&q.Steps[i], nil)
+			if err != nil {
+				return nil, err
+			}
+			x.pattern.steps = append(x.pattern.steps, s)
+		}
+	} else {
 		one := cmp.Or(q.Step, &TraverseStep{})
 		if one.Min != nil || one.Max != nil {
 			return nil, trvErr("min and max are of the steps of walks; reach has min_depth and max_depth, path max_depth")
@@ -386584,21 +386615,8 @@ func (x *trvAsked) run(emit func(row []byte) error) (*TraverseEnd, error) {
 			end.Count = res.count.String()
 		}
 	case "walks":
-		p, err := trvPatternOf(q.Steps)
-		if err != nil {
-			return nil, err
-		}
-		w := &trvWalks{r: r, p: p, unique: cmp.Or(q.Unique, "edge")}
-		if p.most < 0 && w.unique == "none" {
-			return nil, trvErr("a step without max needs unique edge or vertex: there is no end of walks")
-		}
-		for i := range q.Steps {
-			s, err := r.step(&q.Steps[i], nil)
-			if err != nil {
-				return nil, err
-			}
-			p.steps = append(p.steps, s)
-		}
+		w := &trvWalks{r: r, p: x.pattern, unique: cmp.Or(q.Unique, "edge")}
+		p := w.p
 		if len(x.to) > 0 {
 			for _, v := range x.to {
 				w.ends.set(v)
@@ -386615,6 +386633,7 @@ func (x *trvAsked) run(emit func(row []byte) error) (*TraverseEnd, error) {
 				}
 			}
 		}
+		var err error
 		if end.End, err = w.run(x.from, func(verts []uint32, hops []trvHop) (bool, error) {
 			b, err := x.row(line[:0], verts, func(i int) ([]byte, bool) { return w.edges.id(hops[i].edge), hops[i].back }, len(hops), nil)
 			if err != nil {
@@ -386714,11 +386733,6 @@ func (s *Store) Traverse(ctx context.Context, q *TraverseRequest, head func(*Tra
 	x, err := traverseAsk(ctx, src, &own)
 	if err != nil {
 		return nil, err
-	}
-	if q.Find == "walks" {
-		if _, err := trvPatternOf(q.Steps); err != nil {
-			return nil, err
-		}
 	}
 	h := &TraverseHead{Graph: src.Graph(), Out: src.Access(false), In: src.Access(true), Memory: limit}
 	if x.w != nil {

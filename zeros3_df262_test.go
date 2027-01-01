@@ -2,9 +2,7 @@ package main
 
 // Tests of section 16zz24 (DF262): traversals.
 import (
-	"bufio"
 	"cmp"
-	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -645,4 +643,673 @@ func TestDF262Model(t *testing.T) {
 	}
 }
 
-var _ = []any{bufio.NewReader, gzip.NewReader, errors.New, math.Abs, big.NewInt, http.StatusOK, httptest.NewServer, url.Parse, os.Open, filepath.Join}
+// ---- published graphs, judged by NetworkX ---------------------------------------------------------------------------------------
+
+type df262Golden struct {
+	Edges, Vertices int
+	Pairs           []struct {
+		From, To, Count   int
+		Edges, Own, Stops *int
+		Km                float64
+	}
+	Reach []struct {
+		From          int
+		Out, In, Both []int
+		Within        int
+		Far           float64
+	}
+	Walks []struct{ From, To, Simple int }
+}
+
+// df262Flights are OpenFlights' routes (testdata/df262, code/golden.py) as a file of a tree, and as typed collections with an index.
+func df262Flights(t *testing.T, s *Store) (golden df262Golden, file, typed TraverseGraph) {
+	t.Helper()
+	b, err := os.ReadFile("testdata/df262/golden.json")
+	mustOK(t, err)
+	mustOK(t, json.Unmarshal(b, &golden))
+	dir := t.TempDir()
+	for _, name := range []string{"routes.parquet", "airports.parquet"} {
+		b, err := os.ReadFile("testdata/df262/" + name)
+		mustOK(t, err)
+		mustOK(t, os.WriteFile(filepath.Join(dir, name), b, 0o644))
+	}
+	tree := must2(s.FileTreeCreate())
+	tr := must2(s.FileTreeOpen(tree.Tree, 0))
+	_, err = tr.SyncDir(dir, "", FileTreeSyncOptions{})
+	mustOK(t, err)
+	must2(tr.Commit())
+	mustOK(t, tr.Close())
+	load := func(name, schema string) string {
+		rel := must2(s.RelationOpen(RelFrom{Kind: "tree", ID: tree.Tree, Path: name}))
+		defer rel.Close()
+		var cols []string
+		for _, f := range rel.Fields() {
+			cols = append(cols, f.Name)
+		}
+		op := must2(rel.Scan(RelScanOptions{Columns: cols}))
+		defer op.Close()
+		var ops []string
+		for n := 0; ; {
+			b, err := op.Next(t.Context())
+			mustOK(t, err)
+			if b == nil {
+				break
+			}
+			for _, r := range b.Places() {
+				row := fmt.Sprintf(`{"op":"insert","row":{"n":%d`, n)
+				if n++; name == "airports.parquet" {
+					row = `{"op":"insert","row":{"x":0`
+				}
+				for i, f := range rel.Fields() {
+					v := b.Cols[i].Value(f.Type, r)
+					row += `,"` + f.Name + `":` + string(f.Type.appendJSON(nil, &v))
+				}
+				ops = append(ops, row+"}}")
+			}
+		}
+		return df262Typed(t, s, schema, ops)
+	}
+	file = TraverseGraph{Edges: RelFrom{Kind: "tree", ID: tree.Tree, Path: "routes.parquet"}, Source: []string{"src"}, Target: []string{"dst"}, Label: "airline"}
+	typed = file
+	typed.Edges = RelFrom{Kind: "records", ID: load("routes.parquet", `{"fields":[{"name":"src","type":"int32"},{"name":"dst","type":"int32"},{"name":"n","type":"int32"},{"name":"airline","type":"text"},{"name":"share","type":"bool"},{"name":"stops","type":"int32"},{"name":"km","type":"float64"}],"key":["src","dst","n"]}`)}
+	typed.Vertices = &RelFrom{Kind: "records", ID: load("airports.parquet", `{"fields":[{"name":"id","type":"int32"},{"name":"country","type":"text"},{"name":"x","type":"int32"}],"key":["id"]}`)}
+	df262Index(t, s, typed.Edges.ID, []string{"dst"}, []string{"km"})
+	return golden, file, typed
+}
+
+type df262Row struct {
+	Vertices, Edges []json.RawMessage
+	Vertex          json.RawMessage
+	Length, Depth   int
+	Cost            float64
+}
+
+func TestDF262Golden(t *testing.T) {
+	s := newTestStore(t)
+	golden, file, typed := df262Flights(t, s)
+	num := func(v int) []json.RawMessage { return []json.RawMessage{json.RawMessage(strconv.Itoa(v))} }
+	field := func(name string) *RelExpr { e := RelName(name); return &e }
+	for name, g := range map[string]TraverseGraph{"file": file, "typed": typed} {
+		ask := func(q TraverseRequest) (rows []df262Row, end *TraverseEnd) {
+			t.Helper()
+			q.Graph = g
+			a, err := df262Ask(t.Context(), s, &q)
+			mustOK(t, err)
+			if name == "typed" && (a.head.Out != "keys" || a.head.In != "index") || name == "file" && a.head.Out != "load" {
+				t.Fatalf("%s: edges are read by %s and %s", name, a.head.Out, a.head.In)
+			}
+			for _, x := range a.rows {
+				var r df262Row
+				mustOK(t, json.Unmarshal([]byte(x), &r))
+				rows = append(rows, r)
+			}
+			return rows, a.end
+		}
+		pairs := golden.Pairs
+		if name == "file" { // each request reads the file
+			pairs = pairs[:12]
+		}
+		for _, p := range pairs {
+			for _, way := range []string{"one", "both"} {
+				q := TraverseRequest{Find: "path", From: num(p.From), To: num(p.To), Way: way}
+				rows, end := ask(q)
+				if p.Edges == nil {
+					if len(rows) != 0 || end.End != "exhausted" {
+						t.Fatalf("%s %d-%d: %v, %+v, and there is no path", name, p.From, p.To, rows, end)
+					}
+					continue
+				}
+				if len(rows) != 1 || rows[0].Length != *p.Edges || end.End != "found" {
+					t.Fatalf("%s %d-%d %s: %v, %+v, want %d edges", name, p.From, p.To, way, rows, end, *p.Edges)
+				}
+				q.All = true
+				if all, end := ask(q); len(all) != p.Count || end.Count != strconv.Itoa(p.Count) || fmt.Sprint(all[0]) != fmt.Sprint(rows[0]) {
+					t.Fatalf("%s %d-%d %s: %d of %s paths, want %d", name, p.From, p.To, way, len(all), end.Count, p.Count)
+				}
+				q.All = false
+				q.Weight = field("km")
+				if rows, _ := ask(q); rows[0].Cost != p.Km {
+					t.Fatalf("%s %d-%d %s: %v km, want %v", name, p.From, p.To, way, rows[0].Cost, p.Km)
+				}
+				q.Weight = field("stops")
+				if rows, _ := ask(q); rows[0].Cost != float64(*p.Stops) {
+					t.Fatalf("%s %d-%d %s: %v stops, want %v", name, p.From, p.To, way, rows[0].Cost, *p.Stops)
+				}
+				q.Weight, q.Step = nil, &TraverseStep{Where: &RelExpr{Op: "not", Args: []RelExpr{RelName("share")}}}
+				if rows, _ := ask(q); (len(rows) == 1) != (p.Own != nil) || p.Own != nil && rows[0].Length != *p.Own {
+					t.Fatalf("%s %d-%d %s, without shared flights: %v, want %v", name, p.From, p.To, way, rows, p.Own)
+				}
+			}
+		}
+		for i, x := range golden.Reach {
+			if name == "file" && i > 1 {
+				break
+			}
+			for dir, want := range map[string][]int{"out": x.Out, "in": x.In, "both": x.Both} {
+				rows, _ := ask(TraverseRequest{Find: "reach", From: num(x.From), Step: &TraverseStep{Direction: dir}})
+				got := make([]int, len(want))
+				for _, r := range rows {
+					if r.Depth >= len(want) {
+						t.Fatalf("%s from %d %s: depth %d", name, x.From, dir, r.Depth)
+					}
+					got[r.Depth]++
+				}
+				if !slices.Equal(got, want) {
+					t.Fatalf("%s from %d %s: %v, want %v", name, x.From, dir, got, want)
+				}
+			}
+			rows, _ := ask(TraverseRequest{Find: "reach", From: num(x.From), Weight: field("km"), MaxCost: json.RawMessage("9000")})
+			if len(rows) != x.Within || rows[len(rows)-1].Cost != x.Far {
+				t.Fatalf("%s from %d: %d within 9000 km, want %d", name, x.From, len(rows), x.Within)
+			}
+		}
+		three := 3
+		for _, x := range golden.Walks {
+			rows, end := ask(TraverseRequest{Find: "walks", From: num(x.From), To: num(x.To), Steps: []TraverseStep{{Max: &three}}, Unique: "vertex"})
+			if len(rows) != x.Simple || end.End != "exhausted" {
+				t.Fatalf("%s %d-%d: %d simple paths of 3 edges at most, want %d", name, x.From, x.To, len(rows), x.Simple)
+			}
+		}
+	}
+}
+
+// ---- costs -----------------------------------------------------------------------------------------------------------------------
+
+// Sums are exact: of decimals, of integers to their last bit, of floats that no float can hold on the way.
+func TestDF262Costs(t *testing.T) {
+	s := newTestStore(t)
+	line := func(typ string, weights ...string) TraverseGraph {
+		var ops []string
+		for i, w := range weights {
+			ops = append(ops, fmt.Sprintf(`{"op":"put","row":{"a":%d,"b":%d,"n":0,"w":%s}}`, i, i+1, w))
+		}
+		id := df262Typed(t, s, `{"fields":[{"name":"a","type":"int32"},{"name":"b","type":"int32"},{"name":"n","type":"int32"},{"name":"w","type":"`+typ+`","nullable":true}],"key":["a","b","n"]}`, ops)
+		df262Index(t, s, id, []string{"b"}, nil)
+		return TraverseGraph{Edges: RelFrom{Kind: "records", ID: id}, Source: []string{"a"}, Target: []string{"b"}}
+	}
+	path := func(g TraverseGraph, n int, way string, more map[string]any) (string, error) {
+		q := map[string]any{"graph": g, "find": "path", "from": []int{0}, "to": []int{n}, "weight": map[string]any{"field": "w"}, "way": way}
+		for k, v := range more {
+			q[k] = v
+		}
+		a, err := df262Ask(t.Context(), s, q)
+		if err != nil || len(a.rows) != 1 {
+			return fmt.Sprint(a.rows, a.end), err
+		}
+		_, cost, _ := strings.Cut(a.rows[0], `"cost":`)
+		return strings.TrimSuffix(cost, "}"), nil
+	}
+	tenths, eps := make([]string, 10), make([]string, 10)
+	sum := new(big.Float).SetPrec(300)
+	for i := range tenths {
+		tenths[i], eps[i] = "0.1", "1e-16"
+		sum.Add(sum, big.NewFloat(1e-16))
+	}
+	sum.Add(sum, big.NewFloat(1))
+	eps = append([]string{"1"}, eps...) // one by one each is rounded away
+	near, _ := sum.Float64()
+	for _, x := range []struct {
+		typ, want string
+		w         []string
+		err       error
+	}{
+		{"float64", "1.0", tenths, nil},
+		{"float64", strconv.FormatFloat(near, 'g', -1, 64), eps, nil},
+		{"float64", "0.0", []string{"0", "-0.0", "0"}, nil},
+		{"float32", "0.75", []string{"0.5", "0.25"}, nil},
+		{"float64", "", []string{"1e30", "1e-30"}, errTraverseWeight},
+		{"float64", "2e+30", []string{"1e30", "1e30"}, nil},
+		{"float64", "2e-30", []string{"1e-30", "1e-30"}, nil},
+		{"float64", "", []string{"1", `"NaN"`}, errTraverseWeight},
+		{"float64", "", []string{"1", `"Infinity"`}, errTraverseWeight},
+		{"float64", "", []string{"1", "-1e-300"}, errTraverseWeight},
+		{"int64", "", []string{"5", "-1"}, errTraverseWeight},
+		{"int64", "", []string{"5", "null"}, errTraverseWeight},
+		{"int64", "9223372036854775807", []string{"9223372036854775806", "1"}, nil},
+		{"int64", "", []string{"9223372036854775807", "1"}, errTraverseWeight},
+		{"uint64", "18446744073709551615", []string{"18446744073709551614", "1"}, nil},
+		{"decimal(12,2)", `"1000000000.01"`, []string{"999999999.99", "0.02"}, nil},
+		{"decimal(38,0)", "", []string{`"99999999999999999999999999999999999999"`, "1"}, errTraverseWeight},
+	} {
+		g := line(x.typ, x.w...)
+		for _, way := range []string{"one", "both"} {
+			got, err := path(g, len(x.w), way, nil)
+			if !errors.Is(err, x.err) || err == nil && got != x.want {
+				t.Errorf("%s %v, %s: %s, %v, want %s, %v", x.typ, x.w, way, got, err, x.want, x.err)
+			}
+		}
+	}
+	// A negative weight that a search does not come to is found if all are to be looked at first, if a step may take the edge.
+	g := line("int64", "1", "2", "3", "-4")
+	if got, err := path(g, 2, "one", nil); err != nil || got != "3" {
+		t.Errorf("before the negative weight: %s, %v", got, err)
+	}
+	if got, err := path(g, 2, "one", map[string]any{"check_weights": true}); !errors.Is(err, errTraverseWeight) || !strings.Contains(err.Error(), "[3,4,0]") {
+		t.Errorf("all weights: %s, %v", got, err)
+	}
+	if got, err := path(g, 2, "one", map[string]any{"check_weights": true, "step": map[string]any{"where": map[string]any{"op": "lt", "args": []any{map[string]any{"field": "a"}, map[string]any{"value": 3}}}}}); err != nil || got != "3" {
+		t.Errorf("all weights that count: %s, %v", got, err)
+	}
+	// Bounds of costs: a decimal between two, and one larger than any cost.
+	g = line("decimal(4,1)", "1.5", "1.5")
+	for _, x := range [][2]string{{"2.99", "max_cost"}, {"3", `"3.0"`}, {"1e40", `"3.0"`}} {
+		for _, way := range []string{"one", "both"} {
+			if got, err := path(g, 2, way, map[string]any{"max_cost": json.RawMessage(x[0])}); err != nil || !strings.Contains(got, x[1]) {
+				t.Errorf("at most %s: %s, %v", x[0], got, err)
+			}
+		}
+	}
+	g = line("float64", "0.1", "1e-9")
+	for _, x := range [][2]string{{"0.1", "max_cost"}, {"1e20", "0.100000001"}, {"1e300", "0.100000001"}, {"0", "max_cost"}} {
+		for _, way := range []string{"one", "both"} {
+			if got, err := path(g, 2, way, map[string]any{"max_cost": json.RawMessage(x[0])}); err != nil || !strings.Contains(got, x[1]) {
+				t.Errorf("at most %s: %s, %v", x[0], got, err)
+			}
+		}
+	}
+	// Random costs in units that change all the time, against big rationals.
+	r := rand.New(rand.NewPCG(1, 262))
+	for range 2000 {
+		w := trvWeighOf(TypedType{Kind: TypedFloat64})
+		var sum trvCost
+		w.all = append(w.all, func(n int) (ok bool) { sum, ok = sum.shift(n); return ok })
+		want := new(big.Rat)
+		for range 1 + r.IntN(12) {
+			f := math.Ldexp(float64(r.Uint64N(1<<53)), -r.IntN(70)-20)
+			c, err := w.float(f)
+			mustOK(t, err)
+			var ok bool
+			if sum, ok = sum.add(c); !ok {
+				t.Fatal("too wide")
+			}
+			want.Add(want, new(big.Rat).SetFloat64(f))
+		}
+		v, err := w.value(sum)
+		if f, _ := want.Float64(); err != nil || v.F != f {
+			t.Fatalf("%v, want %v (%v)", v.F, f, err)
+		}
+	}
+}
+
+// ---- what is refused, and where answers stop ----------------------------------------------------------------------------------------
+
+func df262Chain(t *testing.T, s *Store, n int) TraverseGraph { // 0 -> 1 -> ... -> n
+	var ops []string
+	for i := range n {
+		ops = append(ops, fmt.Sprintf(`{"op":"put","row":{"a":%d,"b":%d,"w":1,"z":%d}}`, i, i+1, i%5))
+	}
+	id := df262Typed(t, s, `{"fields":[{"name":"a","type":"int64"},{"name":"b","type":"int64"},{"name":"w","type":"int32"},{"name":"z","type":"int32"},{"name":"f","type":"float64","optional":true}],"key":["a","b"]}`, ops)
+	return TraverseGraph{Edges: RelFrom{Kind: "records", ID: id}, Source: []string{"a"}, Target: []string{"b"}}
+}
+
+func TestDF262Refused(t *testing.T) {
+	s := newTestStore(t)
+	g := df262Chain(t, s, 20)
+	ok := map[string]any{"graph": g, "find": "path", "from": []int{0}, "to": []int{5}}
+	lit := func(op string, v any) map[string]any {
+		return map[string]any{"op": op, "args": []any{map[string]any{"field": "z"}, map[string]any{"value": v}}}
+	}
+	graph := func(f func(*TraverseGraph)) TraverseGraph { h := g; f(&h); return h }
+	if _, err := df262Ask(t.Context(), s, ok); err != nil {
+		t.Fatal(err)
+	}
+	text := df262Typed(t, s, `{"fields":[{"name":"id","type":"text"}],"key":["id"]}`)
+	for i, x := range []struct {
+		with map[string]any
+		err  error
+	}{
+		{map[string]any{"version": 9}, errTraverse}, {map[string]any{"find": "all"}, errTraverse}, {map[string]any{"from": []int{}}, errTraverse},
+		{map[string]any{"from": []any{"x"}}, errTraverse}, {map[string]any{"from": []any{[]int{1}}}, errTraverse}, {map[string]any{"to": nil}, errTraverse},
+		{map[string]any{"find": "reach"}, errTraverse}, {map[string]any{"steps": []any{map[string]any{}}}, errTraverse}, {map[string]any{"step": map[string]any{"direction": "up"}}, errTraverse},
+		{map[string]any{"step": map[string]any{"min": 1}}, errTraverse}, {map[string]any{"step": map[string]any{"labels": []string{"a"}}}, errTraverse}, {map[string]any{"step": map[string]any{"vertex": lit("eq", 1)}}, errTraverse},
+		{map[string]any{"step": map[string]any{"where": lit("eq", "x")}}, errRel}, {map[string]any{"weight": map[string]any{"field": "nope"}}, errRel},
+		{map[string]any{"weight": lit("eq", 1)}, errTraverse}, {map[string]any{"weight": map[string]any{"field": "w"}, "max_depth": 3}, errTraverse}, {map[string]any{"max_cost": 3}, errTraverse},
+		{map[string]any{"weight": map[string]any{"field": "w"}, "max_cost": -1}, errTraverse}, {map[string]any{"weight": map[string]any{"field": "w"}, "all": true}, errTraverse}, {map[string]any{"max_depth": -1}, errTraverse},
+		{map[string]any{"unique": "edge"}, errTraverse}, {map[string]any{"way": "three"}, errTraverse}, {map[string]any{"witness": true}, errTraverse}, {map[string]any{"edge_fields": []string{"nope"}}, errTraverse},
+		{map[string]any{"edge_fields": []string{"w", "w"}}, errTraverse}, {map[string]any{"vertex_fields": []string{"id"}}, errTraverse}, {map[string]any{"limit": -1}, errTraverse},
+		{map[string]any{"find": "walks", "steps": []any{map[string]any{"min": 3, "max": 2}}}, errTraverse}, {map[string]any{"find": "walks", "steps": []any{map[string]any{"max": 0}}}, errTraverse},
+		{map[string]any{"find": "walks", "steps": []any{map[string]any{"max": -1}}, "unique": "none"}, errTraverse}, {map[string]any{"find": "walks", "steps": []any{map[string]any{"max": 64}}}, errTraverse},
+		{map[string]any{"graph": graph(func(h *TraverseGraph) { h.Source = nil })}, errTraverse}, {map[string]any{"graph": graph(func(h *TraverseGraph) { h.Target = []string{"a", "b"} })}, errTraverse},
+		{map[string]any{"graph": graph(func(h *TraverseGraph) { h.Target = []string{"f"} })}, errTraverse}, {map[string]any{"graph": graph(func(h *TraverseGraph) { h.Label = "nope" })}, errTraverse},
+		{map[string]any{"graph": graph(func(h *TraverseGraph) { h.Vertices = &RelFrom{Kind: "records", ID: text} })}, errTraverse}, {map[string]any{"graph": graph(func(h *TraverseGraph) { h.Vertices = &h.Edges })}, errTraverse},
+		{map[string]any{"graph": graph(func(h *TraverseGraph) { h.Edges.ID = newUUIDv7() })}, errNoSuchRecords}, {map[string]any{"graph": graph(func(h *TraverseGraph) { h.Edges.Generation = 7 })}, errNoSuchRecords},
+	} {
+		q := map[string]any{}
+		for _, m := range []map[string]any{ok, x.with} {
+			for k, v := range m {
+				if q[k] = v; v == nil {
+					delete(q, k)
+				}
+			}
+		}
+		if a, err := df262Ask(t.Context(), s, q); !errors.Is(err, x.err) || a.end != nil || len(a.rows) > 0 || a.head != nil {
+			t.Errorf("%d: %v: %v, %v", i, x.with, a, err)
+		}
+	}
+	// An expression without a value, in an edge and in a weight; the edge is named. One that is not looked at does no harm.
+	div := map[string]any{"op": "ge", "args": []any{map[string]any{"op": "div", "args": []any{map[string]any{"value": 1}, map[string]any{"field": "z"}}}, map[string]any{"value": 0}}}
+	for _, way := range []string{"one", "both"} {
+		_, err := df262Ask(t.Context(), s, map[string]any{"graph": g, "find": "path", "from": []int{4}, "to": []int{9}, "way": way, "step": map[string]any{"where": div}})
+		if !errors.Is(err, errRelValue) || !strings.Contains(err.Error(), "edge [") {
+			t.Errorf("%s: %v", way, err)
+		}
+		if a, err := df262Ask(t.Context(), s, map[string]any{"graph": g, "find": "path", "from": []int{1}, "to": []int{2}, "way": way, "step": map[string]any{"where": div}}); err != nil || len(a.rows) != 1 {
+			t.Errorf("%s: %v, %v", way, a.rows, err)
+		}
+	}
+	// Graphs that are not whole: an edge without an end, one to a vertex without a row, a question about a vertex that is not there.
+	half := df262Typed(t, s, `{"fields":[{"name":"e","type":"int32"},{"name":"a","type":"int32"},{"name":"b","type":"int32","nullable":true}],"key":["e"]}`,
+		[]string{`{"op":"put","row":{"e":1,"a":1,"b":2}}`, `{"op":"put","row":{"e":2,"a":2,"b":null}}`, `{"op":"put","row":{"e":3,"a":2,"b":4}}`})
+	h := TraverseGraph{Edges: RelFrom{Kind: "records", ID: half}, Source: []string{"a"}, Target: []string{"b"}}
+	for _, form := range []string{"load", "index"} {
+		if form == "index" {
+			df262Index(t, s, half, []string{"a"}, []string{"b"})
+		}
+		a, err := df262Ask(t.Context(), s, map[string]any{"graph": h, "find": "reach", "from": []int{1}})
+		if !errors.Is(err, errTraverseGraph) || !strings.Contains(err.Error(), "edge 2 has no b") || a.end != nil || a.head.Out != form {
+			t.Errorf("%s: %v, %v", form, a, err)
+		}
+	}
+	v := df262Typed(t, s, `{"fields":[{"name":"id","type":"int32"},{"name":"c","type":"int32"}],"key":["id"]}`, []string{`{"op":"put","row":{"id":0,"c":1}}`, `{"op":"put","row":{"id":1,"c":1}}`, `{"op":"put","row":{"id":3,"c":1}}`})
+	h = g
+	h.Vertices = &RelFrom{Kind: "records", ID: v}
+	judge := map[string]any{"vertex": map[string]any{"op": "eq", "args": []any{map[string]any{"field": "c"}, map[string]any{"value": 1}}}}
+	for _, weight := range []any{nil, map[string]any{"field": "w"}} {
+		if a, err := df262Ask(t.Context(), s, map[string]any{"graph": h, "find": "reach", "from": []int{0}, "step": judge, "weight": weight}); !errors.Is(err, errTraverseGraph) || !strings.Contains(err.Error(), "vertex 2") {
+			t.Errorf("a vertex without a row: %v, %v", a, err)
+		}
+	}
+	if _, err := df262Ask(t.Context(), s, map[string]any{"graph": h, "find": "path", "from": []int{0}, "to": []int{2}}); !errors.Is(err, errTraverseVertex) {
+		t.Errorf("to a vertex that is not there: %v", err)
+	}
+}
+
+// Budgets, limits and cancelled requests: an answer that is not whole has no end, and one that stops says why.
+func TestDF262Ends(t *testing.T) {
+	s := newTestStore(t)
+	g := df262Chain(t, s, 3000)
+	ask := func(ctx context.Context, more map[string]any) (df262Answer, error) {
+		q := map[string]any{"graph": g, "find": "reach", "from": []int{0}}
+		for k, v := range more {
+			q[k] = v
+		}
+		return df262Ask(ctx, s, q)
+	}
+	for _, x := range []struct {
+		with map[string]any
+		rows int
+		end  string
+	}{
+		{nil, 3001, "exhausted"}, {map[string]any{"max_depth": 10}, 11, "max_depth"}, {map[string]any{"max_depth": 0}, 1, "max_depth"}, {map[string]any{"limit": 7}, 7, "limit"},
+		{map[string]any{"max_depth": 3000}, 3001, "max_depth"}, {map[string]any{"max_depth": 3001}, 3001, "exhausted"}, {map[string]any{"min_depth": 2998}, 3, "exhausted"},
+		{map[string]any{"from": []int{2999}}, 2, "exhausted"}, {map[string]any{"from": []int{77777}}, 1, "exhausted"},
+		{map[string]any{"weight": map[string]any{"field": "w"}}, 3001, "exhausted"}, {map[string]any{"weight": map[string]any{"field": "w"}, "max_cost": 20}, 21, "max_cost"},
+		{map[string]any{"weight": map[string]any{"field": "w"}, "limit": 300}, 300, "limit"},
+		{map[string]any{"find": "walks", "steps": []any{map[string]any{"max": -1}}, "from": []int{2000}}, 1000, "exhausted"},
+		{map[string]any{"find": "walks", "steps": []any{map[string]any{"max": -1}}, "from": []int{2000}, "to": []int{2999, 2500}}, 2, "exhausted"},
+		{map[string]any{"find": "walks", "steps": []any{map[string]any{"max": -1}}, "from": []int{2000}, "to": []int{1999}}, 0, "exhausted"},
+	} {
+		a, err := ask(t.Context(), x.with)
+		if err != nil || len(a.rows) != x.rows || a.end.End != x.end {
+			t.Errorf("%v: %d rows, %+v, %v; want %d, %s", x.with, len(a.rows), a.end, err, x.rows, x.end)
+		}
+	}
+	for _, more := range []map[string]any{{}, {"weight": map[string]any{"field": "w"}}, {"find": "path", "to": []int{2900}, "way": "one"}, {"find": "path", "to": []int{2900}, "way": "both"},
+		{"find": "path", "to": []int{2900}, "way": "both", "weight": map[string]any{"field": "w"}}, {"find": "walks", "steps": []any{map[string]any{"max": -1}}}} {
+		more["max_edges"] = 1000
+		if a, err := ask(t.Context(), more); !errors.Is(err, errTraverseBudget) || a.end != nil {
+			t.Errorf("%v: 1000 edges: %v, %v", more, a.end, err)
+		}
+		delete(more, "max_edges")
+		more["memory"] = 40000
+		if a, err := ask(t.Context(), more); !errors.Is(err, errTraverseBudget) || a.end != nil {
+			t.Errorf("%v: 40 kB: %v, %v", more, a.end, err)
+		}
+		delete(more, "memory")
+		ctx, stop := context.WithCancel(t.Context())
+		stop()
+		if a, err := ask(ctx, more); !errors.Is(err, context.Canceled) || a.end != nil {
+			t.Errorf("%v: cancelled: %v, %v", more, a.end, err)
+		}
+	}
+	if bagGrants.held != 0 {
+		t.Errorf("%d bytes are still granted", bagGrants.held)
+	}
+	// The caller stops in the middle; what it got is its own matter.
+	n, stopped := 0, errors.New("stop")
+	if end, err := s.Traverse(t.Context(), &TraverseRequest{Graph: g, Find: "reach", From: []json.RawMessage{json.RawMessage("0")}}, nil, func([]byte) error {
+		if n++; n == 5 {
+			return stopped
+		}
+		return nil
+	}); err != stopped || end != nil || n != 5 {
+		t.Errorf("stopped after %d: %v, %v", n, end, err)
+	}
+}
+
+// A graph is read as it was at the generations that were asked for, or that were the heads when it was opened, whatever is committed meanwhile; an index that does not answer for them is not used.
+func TestDF262Pinned(t *testing.T) {
+	s := newTestStore(t)
+	r := rand.New(rand.NewPCG(3, 262))
+	m := df262Random(r, 6, 14)
+	m.color = map[int]string{0: "", 1: "", 2: "", 3: "", 4: "", 5: ""}
+	g := df262Put(t, s, r, "ids", m)
+	reach := func(g TraverseGraph) []string {
+		a, err := df262Ask(t.Context(), s, map[string]any{"graph": g, "find": "reach", "from": []int{0, 1}, "witness": true})
+		mustOK(t, err)
+		return a.rows
+	}
+	before := reach(g)
+	head := must2(s.RecordsRootAt(g.Edges.ID, 0)).Gen
+	src := must2(s.TraverseOpen(g))
+	defer src.Close()
+	must := func(ops ...string) {
+		b := TypedBatch{}
+		for _, o := range ops {
+			b.Raw = append(b.Raw, json.RawMessage(o))
+		}
+		_, err := s.TypedCommit(g.Edges.ID, &b)
+		mustOK(t, err)
+	}
+	var gone []string
+	for _, e := range m.edges {
+		gone = append(gone, `{"op":"delete","key":[`+e.id+`]}`)
+	}
+	must(append(gone, `{"op":"put","row":{"eid":1,"src":0,"dst":5,"kind":"a","w":0,"p":0}}`)...)
+	q := &TraverseRequest{Find: "reach", Witness: true, From: []json.RawMessage{json.RawMessage("0"), json.RawMessage("1")}}
+	x, err := traverseAsk(t.Context(), src, q)
+	mustOK(t, err)
+	var open []string
+	_, err = x.run(func(b []byte) error { open = append(open, string(b)); return nil })
+	mustOK(t, err)
+	old := g
+	old.Edges.Generation = head
+	if now := reach(old); !slices.Equal(open, before) || !slices.Equal(now, before) || len(before) < 4 {
+		t.Errorf("before the change\n%s\nopen since\n%s\nasked for\n%s", before, open, now)
+	}
+	a, err := df262Ask(t.Context(), s, map[string]any{"graph": g, "find": "reach", "from": []int{0, 1}})
+	if err != nil || len(a.rows) != 3 || a.head.Out != "load" || a.head.Graph.Edges.Generation != head+1 || a.head.Graph.Edges.Commitment == "" {
+		t.Errorf("the new state: %v, %+v, %v", a.rows, a.head, err)
+	}
+	wrong := old
+	wrong.Edges.Commitment = strings.Repeat("0", 64)
+	if _, err := df262Ask(t.Context(), s, map[string]any{"graph": wrong, "find": "reach", "from": []int{0}}); !errors.Is(err, errRecordsConflict) {
+		t.Errorf("another commitment: %v", err)
+	}
+}
+
+// Traversals as relations: what is reached, filtered and projected by the operators of section 16zz18, and rows joined with edges, against the model.
+func TestDF262Operators(t *testing.T) {
+	for seed := range uint64(12) {
+		r := rand.New(rand.NewPCG(seed, 99))
+		s := newTestStore(t)
+		m := df262Random(r, 7, 16)
+		g := df262Put(t, s, r, []string{"keys", "label", "load", "ids", "json"}[seed%5], m)
+		src := must2(s.TraverseOpen(g))
+		defer src.Close()
+		rows := func(op RelOp, err error) (out []string) {
+			t.Helper()
+			mustOK(t, err)
+			for {
+				b, err := op.Next(t.Context())
+				mustOK(t, err)
+				if b == nil {
+					mustOK(t, op.Close())
+					return out
+				}
+				for _, i := range b.Places() {
+					var line []byte
+					for k, f := range op.Fields() {
+						v := b.Cols[k].Value(f.Type, i)
+						line = f.Type.appendJSON(append(line, ' '), &v)
+					}
+					out = append(out, string(line[1:]))
+				}
+			}
+		}
+		step := df262Steps(r)
+		var st TraverseStep
+		mustOK(t, json.Unmarshal(must2(json.Marshal(step.json(false))), &st))
+		w := RelName("w")
+		for _, weighted := range []bool{false, true} {
+			weight := &w
+			if !weighted {
+				weight = nil
+			}
+			op, err := TraverseReach(t.Context(), src, [][]TypedValue{{TypedInt(0)}}, st, weight, -1, 1<<20)
+			mustOK(t, err)
+			op, err = RelWhere(op, RelOf("ge", RelName("depth"), RelLit("1")))
+			var l []df262Path
+			for _, p := range m.best(step, []int{0}, weighted) {
+				if len(p.hops) > 0 {
+					l = append(l, p)
+				}
+			}
+			slices.SortFunc(l, func(a, b df262Path) int {
+				return cmp.Or(cmp.Compare(a.cost*int64(b2i(weighted)), b.cost*int64(b2i(weighted))), len(a.hops)-len(b.hops), a.end()-b.end())
+			})
+			var want []string
+			for _, p := range l {
+				x := fmt.Sprintf("%d %d", p.end(), len(p.hops))
+				if weighted {
+					x += fmt.Sprint(" ", p.cost)
+				}
+				want = append(want, x)
+			}
+			if got := rows(op, err); !slices.Equal(got, want) {
+				t.Errorf("%d: reached %q, want %q", seed, got, want)
+			}
+		}
+		var in [][]TypedValue
+		var want []string
+		for i := range 40 {
+			v := r.IntN(9) - 1 // -1: null; 7: no such vertex
+			x := TypedInt(int64(v))
+			if v < 0 {
+				x = TypedValue{State: TypedNull}
+			}
+			in = append(in, []TypedValue{TypedInt(int64(i)), x})
+			for _, h := range m.hops(step, v) {
+				p := "null"
+				if h.e.p >= 0 {
+					p = strconv.Itoa(h.e.p)
+				}
+				want = append(want, fmt.Sprintf("%d %d %q %s %d", i, v, h.e.kind, p, h.to))
+			}
+		}
+		fields := []RelField{{Name: "row", Type: TypedType{Kind: TypedInt64}}, {Name: "v", Type: TypedType{Kind: TypedInt32}}}
+		op, err := TraverseExpand(t.Context(), src, RelRows(fields, in, 1+r.IntN(20)), []string{"v"}, st, []string{"kind", "p"}, "e_", 1<<20)
+		if got := rows(op, err); !slices.Equal(got, want) {
+			t.Errorf("%d: %+v expanded\n %s\nwant\n %s", seed, step, strings.Join(got, "\n "), strings.Join(want, "\n "))
+		}
+		if _, err := TraverseExpand(t.Context(), src, RelRows(fields, in, 9), []string{"nope"}, st, nil, "", 0); !errors.Is(err, errTraverse) {
+			t.Errorf("a field that is not there: %v", err)
+		}
+	}
+}
+
+// Over HTTP and by the command: the same lines; owners read their own; an answer that was cut off anywhere is none.
+func TestDF262Serve(t *testing.T) {
+	s := newTestStore(t)
+	g := df262Chain(t, s, 1200)
+	c := df145Serve(t, s)
+	ask := func(c syncClientConfig, q *TraverseRequest) (rows []string, end *TraverseEnd, err error) {
+		end, err = traverseRemote(t.Context(), c, q, func(*TraverseHead) error { return nil }, func(b []byte) error { rows = append(rows, string(b)); return nil })
+		return rows, end, err
+	}
+	zero, far := []json.RawMessage{json.RawMessage("0")}, []json.RawMessage{json.RawMessage("1100")}
+	for _, q := range []*TraverseRequest{{Graph: g, Find: "reach", From: zero}, {Graph: g, Find: "path", From: zero, To: far}, {Graph: g, Find: "path", From: far, To: zero}} {
+		a, err := df262Ask(t.Context(), s, q)
+		mustOK(t, err)
+		if rows, end, err := ask(c, q); err != nil || !slices.Equal(rows, a.rows) || end.End != a.end.End {
+			t.Errorf("%s: %d rows, %+v, %v", q.Find, len(rows), end, err)
+		}
+	}
+	for code, q := range map[string]*TraverseRequest{"InvalidArgument": {Graph: g, Find: "nope", From: zero}, "BudgetExhausted": {Graph: g, Find: "reach", From: zero, MaxEdges: 600},
+		"NoSuchRecords": {Graph: TraverseGraph{Edges: RelFrom{Kind: "records", ID: newUUIDv7()}, Source: []string{"a"}, Target: []string{"b"}}, Find: "reach", From: zero}} {
+		if _, end, err := ask(c, q); err == nil || end != nil || !strings.Contains(err.Error(), code) {
+			t.Errorf("%s: %+v, %v", code, end, err)
+		}
+	}
+	var whole []byte
+	cut := 0
+	h := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.Write(whole[:cut]) }))
+	defer h.Close()
+	whole = []byte(`{"head":{"graph":{"edges":{"kind":"records","id":""},"source":[],"target":[]},"edges_by_source":"keys","edges_by_target":"load"}}` + "\n" + `{"vertex":1,"depth":0}` + "\n" + `{"end":{"end":"exhausted","rows":1}}` + "\n")
+	for cut = range len(whole) + 1 {
+		if _, end, err := ask(syncClientConfig{Endpoint: h.URL, Creds: c.Creds, Region: c.Region}, &TraverseRequest{}); (err == nil) != (cut == len(whole)) || err == nil && end.Rows != 1 {
+			t.Errorf("cut off at %d: %v", cut, err)
+		}
+	}
+	// Owners: an edge collection or vertices of somebody else are not there.
+	df231Owner(t, s, "team")
+	team := df231At(c, "team")
+	if _, _, err := ask(team, &TraverseRequest{Graph: g, Find: "reach", From: zero}); err == nil {
+		t.Error("an owner reads a collection that is not its own")
+	}
+	var root struct{ ID string }
+	_, err := df239Call(team, http.MethodPost, zeros3RecordsPrefix+"typed/create", url.Values{}, []byte(`{"fields":[{"name":"a","type":"int64"},{"name":"b","type":"int64"}],"key":["a","b"]}`), &root)
+	mustOK(t, err)
+	_, err = s.TypedCommit(root.ID, &TypedBatch{Raw: []json.RawMessage{json.RawMessage(`{"op":"put","row":{"a":0,"b":1}}`)}})
+	mustOK(t, err)
+	own := TraverseGraph{Edges: RelFrom{Kind: "records", ID: root.ID}, Source: []string{"a"}, Target: []string{"b"}}
+	if rows, _, err := ask(team, &TraverseRequest{Graph: own, Find: "reach", From: zero}); err != nil || len(rows) != 2 {
+		t.Errorf("its own: %v, %v", rows, err)
+	}
+	people := df262Typed(t, s, `{"fields":[{"name":"id","type":"int64"}],"key":["id"]}`, []string{`{"op":"put","row":{"id":0}}`})
+	own.Vertices = &RelFrom{Kind: "records", ID: people}
+	if _, _, err := ask(team, &TraverseRequest{Graph: own, Find: "reach", From: zero}); err == nil {
+		t.Error("an owner reads vertices that are not its own")
+	}
+	// The command, on the store itself and on the server.
+	run := func(args ...string) (string, string, error) {
+		var out, say strings.Builder
+		err := traverseCommand(args, strings.NewReader(""), &out, &say)
+		return out.String(), say.String(), err
+	}
+	edges := "records:" + g.Edges.ID
+	remote := []string{"-endpoint", c.Endpoint, "-region", c.Region, "-access-key", c.Creds.AccessKeyID, "-secret-key", c.Creds.SecretAccessKey}
+	ways := []string{"path", edges, "-source", "a", "-target", "b", "-from", "3", "-to", "600", "-all"}
+	there, _, err := run(append(ways, remote...)...)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	local := []string{"-store", s.root}
+	if out, say, err := run(append([]string{"path", edges, "-source", "a", "-target", "b", "-from", "3", "-to", "6", "-weight", "w", "-where", "z <> 9", "-edge-fields", "z", "-v"}, local...)...); err != nil ||
+		out != `{"vertices":[3,4,5,6],"edges":[[3,4],[4,5],[5,6]],"length":3,"cost":3,"edge_fields":[{"z":3},{"z":4},{"z":0}]}`+"\n" || !strings.Contains(say, `"end":"found"`) {
+		t.Errorf("path: %s, %s, %v", out, say, err)
+	}
+	if out, _, err := run(append([]string{"walks", edges, "-source", "a", "-target", "b", "-from", "3", "-min", "2", "-max", "3"}, local...)...); err != nil || strings.Count(out, "\n") != 2 {
+		t.Errorf("walks: %s, %v", out, err)
+	}
+	if out, _, err := run(append([]string{"reach", edges, "-source", "a", "-target", "b", "-from", "1190", "-min-depth", "3", "-max-depth", "4"}, local...)...); err != nil || out != "{\"vertex\":1193,\"depth\":3}\n{\"vertex\":1194,\"depth\":4}\n" {
+		t.Errorf("reach: %s, %v", out, err)
+	}
+	file := filepath.Join(t.TempDir(), "q.json")
+	mustOK(t, os.WriteFile(file, must2(json.Marshal(&TraverseRequest{Graph: g, Find: "reach", From: zero, MaxEdges: 10})), 0o644))
+	if _, _, err := run(append([]string{"run", file}, local...)...); !errors.Is(err, errTraverseBudget) {
+		t.Errorf("run: %v", err)
+	}
+	if here, _, err := run(append(ways, local...)...); err != nil || here != there || strings.Count(here, "\n") != 1 {
+		t.Errorf("the server says %s, the store %s, %v", there, here, err)
+	}
+}
