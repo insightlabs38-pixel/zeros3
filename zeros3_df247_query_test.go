@@ -25,7 +25,7 @@ type df247Ref struct {
 }
 
 var df247Fields = []tqField{{Name: "id", Type: TypedType{Kind: TypedText}, Key: 1}, {Name: "qty", Type: TypedType{Kind: TypedInt64}},
-	{Name: "price", Type: TypedType{TypedDecimal, 12, 2}}, {Name: "ratio", Type: TypedType{Kind: TypedFloat64}}, {Name: "city", Type: TypedType{Kind: TypedText}},
+	{Name: "price", Type: TypedType{Kind: TypedDecimal, Precision: 12, Scale: 2}}, {Name: "ratio", Type: TypedType{Kind: TypedFloat64}}, {Name: "city", Type: TypedType{Kind: TypedText}},
 	{Name: "blob", Type: TypedType{Kind: TypedBinary}}, {Name: "open", Type: TypedType{Kind: TypedBool}}, {Name: "big", Type: TypedType{Kind: TypedUint64}}}
 
 // df247Typed is a typed collection with the same rows as an opaque one.
