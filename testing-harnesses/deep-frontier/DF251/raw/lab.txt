@@ -1,0 +1,116 @@
+# lab.py on the release command, candidate aa57ed88's engine; wolt: 50,000 dishes (Qdrant/wolt-food-clip-ViT-B-32-embeddings, part 0), 512 float32
+{"step": "input", "rows": 50000, "dim": 512, "npy_mb": 102.4, "rows_mb": 13.7}
+{"step": "load", "wall_s": 2.02, "cpu_s": 2.382, "peak_mb": 230, "disk_mb": 113.6}
+{"step": "correct 1% of the vectors", "wall_s": 0.3, "cpu_s": 0.355, "peak_mb": 292, "disk_mb": 141.8}
+{"step": "correct 1% of a number", "wall_s": 0.051, "cpu_s": 0.065, "peak_mb": 302, "disk_mb": 144.4}
+{"step": "replace all by the first file", "wall_s": 1.701, "cpu_s": 2.15, "peak_mb": 302, "disk_mb": 144.4}
+{"step": "exact", "generation": 2, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 108.653, "fetch_ms": 1.888}
+{"step": "exact", "generation": 2, "where": 9.4, "equal": 20, "of": 20, "compared": 153660, "find_ms": 71.655, "fetch_ms": 0.389}
+{"step": "exact", "generation": 3, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 122.045, "fetch_ms": 2.595}
+{"step": "exact", "generation": 3, "where": 9.4, "equal": 20, "of": 20, "compared": 153660, "find_ms": 71.842, "fetch_ms": 0.398}
+{"step": "exact", "generation": 4, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 117.994, "fetch_ms": 1.865}
+{"step": "exact", "generation": 4, "where": 9.4, "equal": 20, "of": 20, "compared": 152300, "find_ms": 82.882, "fetch_ms": 0.489}
+{"step": "exact", "generation": 5, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 120.893, "fetch_ms": 1.964}
+{"step": "exact", "generation": 5, "where": 9.4, "equal": 20, "of": 20, "compared": 153660, "find_ms": 74.809, "fetch_ms": 0.472}
+{"step": "export", "wall_s": 1.923, "cpu_s": 2.133, "peak_mb": 695, "disk_mb": 144.4}
+{"step": "export equal", "vectors": true, "rows": true}
+{"step": "index build and measure", "wall_s": 13.9, "cpu_s": 47.428, "peak_mb": 695, "disk_mb": 173.6}
+{"step": "index", "bytes_mb": 28.6, "disk_mb": 29.2, "recall": [[16, 0.992, 0.9734, 526], [32, 0.999, 0.9839, 704], [64, 1, 0.985, 998]]}
+{"step": "index again, unmeasured", "wall_s": 12.562, "cpu_s": 43.403, "peak_mb": 695, "disk_mb": 200.8}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 50000, "ms": 4.004}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "auto", "mode": "approx", "complete": false, "effort": 16, "promised": 0.992, "recall": 0.999, "compared": 3166, "ms": 1.524}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "-recall 0.9", "mode": "approx", "complete": false, "effort": 16, "promised": 0.992, "recall": 0.999, "compared": 3166, "ms": 1.971}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "-effort 256", "mode": "approx", "complete": false, "effort": 256, "promised": null, "recall": 0.999, "compared": 2188, "ms": 1.339}
+{"step": "ask", "questions": "near rows", "selected": 26813, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 2.812}
+{"step": "ask", "questions": "near rows", "selected": 26813, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 2.193}
+{"step": "ask", "questions": "near rows", "selected": 26813, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 2.187}
+{"step": "ask", "questions": "near rows", "selected": 26813, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 2.309}
+{"step": "ask", "questions": "near rows", "selected": 7683, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 1.598}
+{"step": "ask", "questions": "near rows", "selected": 7683, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 1.137}
+{"step": "ask", "questions": "near rows", "selected": 7683, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 1.065}
+{"step": "ask", "questions": "near rows", "selected": 7683, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 0.995}
+{"step": "ask", "questions": "near rows", "selected": 2621, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 1.107}
+{"step": "ask", "questions": "near rows", "selected": 2621, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 0.564}
+{"step": "ask", "questions": "near rows", "selected": 2621, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 0.525}
+{"step": "ask", "questions": "near rows", "selected": 2621, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 0.562}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 50000, "ms": 4.255}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "auto", "mode": "approx", "complete": false, "effort": 16, "promised": 0.992, "recall": 0.923, "compared": 5682, "ms": 2.175}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "-recall 0.9", "mode": "approx", "complete": false, "effort": 16, "promised": 0.992, "recall": 0.923, "compared": 5682, "ms": 2.264}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "-effort 256", "mode": "approx", "complete": false, "effort": 256, "promised": null, "recall": 0.918, "compared": 2552, "ms": 1.589}
+{"step": "ask", "questions": "between rows", "selected": 26813, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 3.03}
+{"step": "ask", "questions": "between rows", "selected": 26813, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 2.483}
+{"step": "ask", "questions": "between rows", "selected": 26813, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 2.446}
+{"step": "ask", "questions": "between rows", "selected": 26813, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 26813, "ms": 2.426}
+{"step": "ask", "questions": "between rows", "selected": 7683, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 1.546}
+{"step": "ask", "questions": "between rows", "selected": 7683, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 1.311}
+{"step": "ask", "questions": "between rows", "selected": 7683, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 1.043}
+{"step": "ask", "questions": "between rows", "selected": 7683, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 7683, "ms": 1.036}
+{"step": "ask", "questions": "between rows", "selected": 2621, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 0.983}
+{"step": "ask", "questions": "between rows", "selected": 2621, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 0.535}
+{"step": "ask", "questions": "between rows", "selected": 2621, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 0.559}
+{"step": "ask", "questions": "between rows", "selected": 2621, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 2621, "ms": 0.589}
+{"step": "one question, a new process", "mode": "approx", "ms": 58.869}
+{"step": "one question, a new process", "mode": "exact", "ms": 58.948}
+{"step": "correct 1%, the indexes go on", "wall_s": 0.384, "cpu_s": 0.426, "peak_mb": 701, "disk_mb": 201.8}
+{"step": "grew", "mb": 1.0}
+{"step": "the new head", "mode": "approx", "effort": 16, "ms": 1.588}
+{"step": "index rebuild", "wall_s": 13.53, "cpu_s": 46.118, "peak_mb": 701, "disk_mb": 229.2}
+{"step": "end", "disk_mb": 229.2}
+# arxiv: 50,000 titles (Qdrant/arxiv-titles-instructorxl-embeddings, part 0), 768 float32
+{"step": "input", "rows": 50000, "dim": 768, "npy_mb": 153.6, "rows_mb": 9.1}
+{"step": "load", "wall_s": 2.013, "cpu_s": 2.56, "peak_mb": 251, "disk_mb": 164.6}
+{"step": "correct 1% of the vectors", "wall_s": 0.298, "cpu_s": 0.35, "peak_mb": 369, "disk_mb": 195.1}
+{"step": "correct 1% of a number", "wall_s": 0.049, "cpu_s": 0.064, "peak_mb": 374, "disk_mb": 197.7}
+{"step": "replace all by the first file", "wall_s": 1.852, "cpu_s": 2.329, "peak_mb": 374, "disk_mb": 197.7}
+{"step": "exact", "generation": 2, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 196.855, "fetch_ms": 3.198}
+{"step": "exact", "generation": 2, "where": 2022, "equal": 20, "of": 20, "compared": 113040, "find_ms": 116.481, "fetch_ms": 0.788}
+{"step": "exact", "generation": 3, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 199.838, "fetch_ms": 2.957}
+{"step": "exact", "generation": 3, "where": 2022, "equal": 20, "of": 20, "compared": 113040, "find_ms": 116.424, "fetch_ms": 0.807}
+{"step": "exact", "generation": 4, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 199.99, "fetch_ms": 3.532}
+{"step": "exact", "generation": 4, "where": 2022, "equal": 20, "of": 20, "compared": 111960, "find_ms": 128.007, "fetch_ms": 0.784}
+{"step": "exact", "generation": 5, "where": null, "equal": 20, "of": 20, "compared": 1000000, "find_ms": 193.964, "fetch_ms": 3.568}
+{"step": "exact", "generation": 5, "where": 2022, "equal": 20, "of": 20, "compared": 113040, "find_ms": 133.402, "fetch_ms": 0.865}
+{"step": "export", "wall_s": 2.344, "cpu_s": 2.598, "peak_mb": 969, "disk_mb": 197.7}
+{"step": "export equal", "vectors": true, "rows": true}
+{"step": "index build and measure", "wall_s": 36.894, "cpu_s": 112.204, "peak_mb": 969, "disk_mb": 244.1}
+{"step": "index", "bytes_mb": 45.9, "disk_mb": 46.4, "recall": [[16, 0.975, 0.955, 710], [32, 0.984, 0.967, 1029], [64, 0.991, 0.9749, 1599], [128, 0.995, 0.9796, 2601], [256, 0.997, 0.9818, 4320], [512, 0.9995, 0.9845, 7124], [1024, 0.9995, 0.9845, 11453], [2048, 1, 0.985, 18434]]}
+{"step": "index again, unmeasured", "wall_s": 28.353, "cpu_s": 101.957, "peak_mb": 969, "disk_mb": 288.4}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 50000, "ms": 7.686}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "auto", "mode": "approx", "complete": false, "effort": 16, "promised": 0.9750000000000001, "recall": 0.997, "compared": 10024, "ms": 3.757}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "-recall 0.9", "mode": "approx", "complete": false, "effort": 16, "promised": 0.9750000000000001, "recall": 0.997, "compared": 10024, "ms": 4.049}
+{"step": "ask", "questions": "near rows", "selected": 50000, "how": "-effort 256", "mode": "approx", "complete": false, "effort": 256, "promised": 0.9970000000000002, "recall": 0.991, "compared": 4583, "ms": 2.025}
+{"step": "ask", "questions": "near rows", "selected": 25405, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.843}
+{"step": "ask", "questions": "near rows", "selected": 25405, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.476}
+{"step": "ask", "questions": "near rows", "selected": 25405, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.097}
+{"step": "ask", "questions": "near rows", "selected": 25405, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.214}
+{"step": "ask", "questions": "near rows", "selected": 5652, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 2.35}
+{"step": "ask", "questions": "near rows", "selected": 5652, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 2.096}
+{"step": "ask", "questions": "near rows", "selected": 5652, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 1.836}
+{"step": "ask", "questions": "near rows", "selected": 5652, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 1.698}
+{"step": "ask", "questions": "near rows", "selected": 1569, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 1.436}
+{"step": "ask", "questions": "near rows", "selected": 1569, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 0.961}
+{"step": "ask", "questions": "near rows", "selected": 1569, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 0.94}
+{"step": "ask", "questions": "near rows", "selected": 1569, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 0.99}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 50000, "ms": 7.807}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "auto", "mode": "approx", "complete": false, "effort": 16, "promised": 0.9750000000000001, "recall": 0.991, "compared": 13396, "ms": 4.01}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "-recall 0.9", "mode": "approx", "complete": false, "effort": 16, "promised": 0.9750000000000001, "recall": 0.991, "compared": 13396, "ms": 4.699}
+{"step": "ask", "questions": "between rows", "selected": 50000, "how": "-effort 256", "mode": "approx", "complete": false, "effort": 256, "promised": 0.9970000000000002, "recall": 0.987, "compared": 4963, "ms": 2.128}
+{"step": "ask", "questions": "between rows", "selected": 25405, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.778}
+{"step": "ask", "questions": "between rows", "selected": 25405, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.258}
+{"step": "ask", "questions": "between rows", "selected": 25405, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.588}
+{"step": "ask", "questions": "between rows", "selected": 25405, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 25405, "ms": 4.265}
+{"step": "ask", "questions": "between rows", "selected": 5652, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 2.438}
+{"step": "ask", "questions": "between rows", "selected": 5652, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 1.691}
+{"step": "ask", "questions": "between rows", "selected": 5652, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 1.656}
+{"step": "ask", "questions": "between rows", "selected": 5652, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 5652, "ms": 1.782}
+{"step": "ask", "questions": "between rows", "selected": 1569, "how": "-mode exact", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 1.514}
+{"step": "ask", "questions": "between rows", "selected": 1569, "how": "auto", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 0.932}
+{"step": "ask", "questions": "between rows", "selected": 1569, "how": "-recall 0.9", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 0.939}
+{"step": "ask", "questions": "between rows", "selected": 1569, "how": "-effort 256", "mode": "exact", "complete": true, "effort": null, "promised": null, "recall": 1.0, "compared": 1569, "ms": 0.938}
+{"step": "one question, a new process", "mode": "approx", "ms": 70.779}
+{"step": "one question, a new process", "mode": "exact", "ms": 82.504}
+{"step": "correct 1%, the indexes go on", "wall_s": 0.448, "cpu_s": 0.491, "peak_mb": 975, "disk_mb": 290.7}
+{"step": "grew", "mb": 2.3}
+{"step": "the new head", "mode": "approx", "effort": 16, "ms": 3.455}
+{"step": "index rebuild", "wall_s": 38.106, "cpu_s": 114.092, "peak_mb": 975, "disk_mb": 335.1}
+{"step": "end", "disk_mb": 335.1}
