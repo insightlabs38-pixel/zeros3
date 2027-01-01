@@ -129,7 +129,7 @@ func TestDF250Lab(t *testing.T) {
 	only := strings.Split(os.Getenv("DF250_PART"), ",")
 	part := func(x string) bool { return slices.Contains(only, x) }
 	for _, sel := range df250Sel {
-		for _, corr := range []string{"near", "none", "far"} {
+		for _, corr := range strings.Split(cmp.Or(os.Getenv("DF250_CORR"), "near,none,far"), ",") {
 			if sel == 1 && corr != "none" || sel < 0.01 && corr == "far" {
 				continue
 			}
@@ -217,11 +217,16 @@ func TestDF250Lab(t *testing.T) {
 					run("exact, by a scan", x)
 				}
 				q.Approximate = true
-				run("approximate", q)
+				if i%2 == 0 { // who comes second finds pages in memory
+					run("approximate", q)
+				}
 				if df250Other != nil {
 					ask = func(_ context.Context, q *RecordsNearest) (*NearestResult, error) { return df250Other(t, s, q), nil }
 					run("the index's own search", q)
 					ask = s.RecordsNearest
+				}
+				if i%2 == 1 {
+					run("approximate", q)
 				}
 				if part("forced") {
 					was, sparse := nearExact, nearSparse

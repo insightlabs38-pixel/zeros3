@@ -119,10 +119,23 @@ func (g *df250Graph) measure(of []uint32, out []float64) (bool, error) {
 	return g.noise == 0, nil
 }
 
-func df250Use(t *testing.T, g *df250Graph, exact, set int64) {
-	was, x, n, j, l, sp := nearGraphOf, nearExact, nearSetRows, nearJudge, nearLocal, nearSparse
-	t.Cleanup(func() { nearGraphOf, nearExact, nearSetRows, nearJudge, nearLocal, nearSparse = was, x, n, j, l, sp })
-	nearLocal, nearSparse = 200, math.MaxInt64 // the collections are small
+// df250Priced says another price for each row.
+type df250Priced struct {
+	nearVectors
+	each int64
+}
+
+func (x *df250Priced) price(rows int64) int64 { return rows * x.each }
+
+// df250Use gives requests the graph g. exact is nearExact; set is nearSetRows, 0: no set is made; price is that of a row.
+func df250Use(t *testing.T, g *df250Graph, exact, set, price int64) {
+	was, v, x, n, j, sp := nearGraphOf, nearVectorsOf, nearExact, nearSetRows, nearJudge, nearSparse
+	t.Cleanup(func() { nearGraphOf, nearVectorsOf, nearExact, nearSetRows, nearJudge, nearSparse = was, v, x, n, j, sp })
+	nearSparse = math.MaxInt64 // the collections are small
+	nearVectorsOf = func(r *nearRun, f *tqField) (nearVectors, error) {
+		y, err := v(r, f)
+		return &df250Priced{y, price}, err
+	}
 	if nearExact, nearSetRows = exact, set; set == 0 {
 		nearJudge = 0 // however few rows there are, they are judged one by one
 	}
@@ -251,8 +264,7 @@ func TestDF250NearestModel(t *testing.T) {
 			if q.Approximate = n%2 == 0; q.Approximate {
 				q.Effort = []int{0, 1, 300}[r.IntN(3)]
 				use.noise, use.start = []float64{0, 0.1}[r.IntN(2)], uint32(r.IntN(len(gk)))
-				df250Use(t, use, r.Int64N(2), []int64{0, 1 << 20}[r.IntN(2)])
-				nearLocal = []int64{20, 2000}[r.IntN(2)] // walks that are given up, and others
+				df250Use(t, use, r.Int64N(2), []int64{0, 1 << 20}[r.IntN(2)], []int64{20, 2000}[r.IntN(2)]) // walks that are given up, and others
 			}
 			type hit struct {
 				d float64
@@ -367,7 +379,7 @@ func TestDF250Correlation(t *testing.T) {
 				mustOK(t, json.Unmarshal([]byte(c.where), q.Where))
 				qv[0] += 0.01
 				q.Vector = df250JSON(qv)
-				df250Use(t, g, 1, set)
+				df250Use(t, g, 1, set, 200)
 				res, err := s.RecordsNearest(t.Context(), &q)
 				mustOK(t, err)
 				q.Approximate = false
@@ -426,7 +438,7 @@ func TestDF250GraphDoubted(t *testing.T) {
 		return &RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 5, Approximate: true, Vector: df250JSON(vecs[0]), Where: &QueryExpr{Field: "grp", Op: "eq", Value: json.RawMessage("1")}}
 	}
 	for _, set := range []int64{0, 1 << 20} {
-		df250Use(t, g, 1, set)
+		df250Use(t, g, 1, set, 200)
 		swapped := *g // nodes with each other's keys, and some without one
 		swapped.key = slices.Clone(g.key)
 		rand.New(rand.NewPCG(3, 3)).Shuffle(len(g.key), func(i, j int) { swapped.key[i], swapped.key[j] = swapped.key[j], swapped.key[i] })
@@ -435,7 +447,7 @@ func TestDF250GraphDoubted(t *testing.T) {
 				swapped.key[i] = ""
 			}
 		}
-		df250Use(t, &swapped, 1, set)
+		df250Use(t, &swapped, 1, set, 200)
 		res, err := s.RecordsNearest(t.Context(), q())
 		mustOK(t, err)
 		for _, x := range df250Lines(t, res) {
@@ -446,19 +458,19 @@ func TestDF250GraphDoubted(t *testing.T) {
 		}
 		out := *g
 		out.hurt = func(to []uint32) []uint32 { return append(slices.Clone(to), 1200) }
-		df250Use(t, &out, 1, set)
+		df250Use(t, &out, 1, set, 200)
 		if _, err := s.RecordsNearest(t.Context(), q()); !errors.Is(err, errIndexCorrupt) {
 			t.Fatalf("a link to nowhere: %v", err)
 		}
 		dear := *g // it had to read more than all rows cost
 		dear.cost = 1 << 40
-		df250Use(t, &dear, 1, set)
+		df250Use(t, &dear, 1, set, 200)
 		if res, err = s.RecordsNearest(t.Context(), q()); err != nil || !res.Complete || res.Stats.Path != "walk, exact" {
 			t.Fatalf("a walk that costs too much: %+v %v", res, err)
 		}
 		cut := *g // no links at all
 		cut.hurt = func([]uint32) []uint32 { return nil }
-		df250Use(t, &cut, 1, set)
+		df250Use(t, &cut, 1, set, 200)
 		if res, err = s.RecordsNearest(t.Context(), q()); err != nil || !res.Complete || res.Stats.Path != "walk, exact" {
 			t.Fatalf("a graph without links: %+v %v", res, err)
 		}
@@ -470,12 +482,12 @@ func TestDF250GraphDoubted(t *testing.T) {
 	}
 	none := q()
 	none.Where = nil // every node is selected, and no row judged before the answer
-	df250Use(t, &gone, 1, 0)
+	df250Use(t, &gone, 1, 0, 200)
 	if _, err := s.RecordsNearest(t.Context(), none); !errors.Is(err, errIndexCorrupt) {
 		t.Fatalf("rows that are not there: %v", err)
 	}
 	// Nobody looks at a graph without being allowed to; a walk ends with its request.
-	df250Use(t, g, 1, 0)
+	df250Use(t, g, 1, 0, 200)
 	nearGraphOf = func(*nearRun, *tqField) (nearGraph, string, error) {
 		panic("asked for a graph")
 	}
@@ -483,7 +495,7 @@ func TestDF250GraphDoubted(t *testing.T) {
 	x.Approximate = false
 	_, err := s.RecordsNearest(t.Context(), x)
 	mustOK(t, err)
-	df250Use(t, g, 1, 0)
+	df250Use(t, g, 1, 0, 200)
 	few := q()
 	few.MaxRead = 300 // rows judged on the walk count
 	if _, err := s.RecordsNearest(t.Context(), few); !errors.Is(err, errQueryBudget) || !strings.Contains(err.Error(), "judged") {
