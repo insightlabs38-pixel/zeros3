@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -989,5 +990,96 @@ func TestDF251Owners(t *testing.T) {
 	p := must2(parseVectorPart(call(a, "GET vectors/export", get, nil, 200)))
 	if !slices.Equal(vqLittle(p.Vectors), []float32{1, 2, 3, 4, 5}) || p.Next == "" {
 		t.Fatalf("%+v", p)
+	}
+}
+
+// Loads, readers of the head and of a held generation, questions, and online maintenance at once: a reader sees a whole load or none of it.
+func TestDF251Beside(t *testing.T) {
+	s := b4OpenMaint(t, t.TempDir())
+	defer s.Close()
+	id := must2(s.TypedCreate(df244Schema(t, df251Schema(df251Dim)), "")).ID
+	const rows = 120
+	wave := func(n int) (out []df251Row) { // every row of a wave has its number
+		for i := range rows {
+			out = append(out, df251Row{Tag: "a", ID: int64(i), N: int64(n), Emb: []float32{float32(n), float32(i), 0, 0, 1}, Body: strings.Repeat(fmt.Sprint(n%10), 200+i*10)})
+		}
+		return out
+	}
+	df251Load(t, s, id, wave(0), VectorLoad{})
+	held := must2(s.TypedOpen(id, 0))
+	defer held.Close()
+	stop := make(chan struct{})
+	fail := make(chan error, 8)
+	var bg sync.WaitGroup
+	loop := func(f func() error) {
+		bg.Go(func() {
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				if err := f(); err != nil {
+					fail <- err
+					return
+				}
+			}
+		})
+	}
+	last := int64(0)
+	loop(func() error { // one answer is of one wave, and waves only go on
+		a, err := s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: RecordsAt{ID: id}, Field: "emb", K: rows + 1, Vectors: [][]float32{{0, 0, 0, 0, 0}}, Select: []string{"n"}})
+		if err != nil {
+			return err
+		}
+		if len(a.Hits[0]) != rows {
+			return fmt.Errorf("%d rows", len(a.Hits[0]))
+		}
+		var x struct{ N int64 }
+		json.Unmarshal(a.Hits[0][0].Row, &x)
+		for _, h := range a.Hits[0] {
+			if string(h.Row) != string(a.Hits[0][0].Row) {
+				return fmt.Errorf("waves %s and %s in one answer", h.Row, a.Hits[0][0].Row)
+			}
+		}
+		if x.N < last {
+			return fmt.Errorf("wave %d after %d", x.N, last)
+		}
+		last = x.N
+		return nil
+	})
+	loop(func() error {
+		n := 0
+		_, err := held.Scan(TypedScan{Fields: []string{"n", "body", "emb"}}, func(r *TypedRow) error { n += b2i(r.Values[0].Int() == 0); return nil })
+		if err == nil && n != rows {
+			err = fmt.Errorf("the held generation has %d of its rows", n)
+		}
+		return err
+	})
+	loop(func() error {
+		if rep, err := s.maintainOnline(t.Context(), b4Opts()); err != nil && !errors.Is(err, errMaintWait) {
+			return fmt.Errorf("%w %+v", err, rep.Issues)
+		}
+		s.purgeReadCaches()
+		return nil
+	})
+	for n := 1; n <= 25 && len(fail) == 0; n++ {
+		w := wave(n)
+		at := must2(s.VectorLoadBegin(VectorLoad{To: id, Op: "put", Field: "emb", Dim: df251Dim, Source: fmt.Sprint(n), Replace: n%2 == 0}))
+		for i := 0; i < rows; i += 50 {
+			must2(s.VectorLoadPart(at.Stage, df251Part(int64(i), w[i:min(i+50, rows)], df251Dim)))
+		}
+		must2(s.VectorLoadCommit(t.Context(), at.Stage, rows, "", nil))
+		must2(s.RecordsRetain(id, 2))
+	}
+	close(stop)
+	bg.Wait()
+	close(fail)
+	for err := range fail {
+		t.Fatal(err)
+	}
+	must2(s.TypedCheck(id, 0))
+	if v := must2(s.Verify(true)); !v.OK() {
+		t.Fatalf("verify: %+v", v.Issues)
 	}
 }
