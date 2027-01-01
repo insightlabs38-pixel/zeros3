@@ -31,6 +31,7 @@ case "$1" in
  CB) patch=CB-trailing; name=trailing; stamp=cb; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CC) patch=CC-tandem; name=tandem; stamp=cc; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BY) patch=BY-serial-pages; name=pages; stamp=by; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
+ EN) patch=EN-lag; name=pages; stamp=en; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  EM) patch=EM-cohorts; name=pages; stamp=em; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  EL) patch=EL-fullrun; name=pages; stamp=el; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  EK) patch=EK-inline; name=islands; stamp=ek; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
