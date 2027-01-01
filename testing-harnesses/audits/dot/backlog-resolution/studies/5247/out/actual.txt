@@ -1,0 +1,16 @@
+=== RUN   TestActualRaw5247
+    reader_test.go:80: actual raw plain base queries=36 missing=1 exact=true
+    reader_test.go:80: actual raw plain changed queries=36 missing=1 exact=true
+    reader_test.go:80: actual raw shard-raw base queries=36 missing=1 exact=true
+    reader_test.go:80: actual raw shard-raw changed queries=36 missing=1 exact=true
+    reader_test.go:80: actual raw shard-gzip base queries=36 missing=1 exact=true
+    reader_test.go:80: actual raw shard-gzip changed queries=36 missing=1 exact=true
+--- PASS: TestActualRaw5247 (0.16s)
+=== RUN   TestActualSeg5247
+    reader_test.go:133: actual segmentation u32-raw queries=64 missing=1 exact=true
+    reader_test.go:133: actual segmentation u32-gzip queries=64 missing=1 exact=true
+    reader_test.go:133: actual segmentation u64-raw queries=64 missing=1 exact=true
+    reader_test.go:133: actual segmentation u64-gzip queries=64 missing=1 exact=true
+--- PASS: TestActualSeg5247 (0.13s)
+PASS
+ok  	command-line-arguments	0.302s
