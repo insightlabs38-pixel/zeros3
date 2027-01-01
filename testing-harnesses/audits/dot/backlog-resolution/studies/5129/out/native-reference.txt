@@ -1,0 +1,11 @@
+=== RUN   TestCurrentWarmMetadataPlacement5129
+=== RUN   TestCurrentWarmMetadataPlacement5129/distinct-base
+=== NAME  TestCurrentWarmMetadataPlacement5129
+    reference_test.go:287: open /tmp/zs-native-stage-dec31/TestCurrentWarmMetadataPlacement5129distinct-base1415430723/001/domain-4/zeros3-protect/f863443934857d02f0a8f3d98ae0c2df/meta: no such file or directory
+=== NAME  TestCurrentWarmMetadataPlacement5129/distinct-base
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestCurrentWarmMetadataPlacement5129 (0.53s)
+    --- FAIL: TestCurrentWarmMetadataPlacement5129/distinct-base (0.50s)
+FAIL
+FAIL	command-line-arguments	0.557s
+FAIL
