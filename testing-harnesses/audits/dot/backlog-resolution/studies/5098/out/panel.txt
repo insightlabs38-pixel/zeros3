@@ -1,0 +1,13 @@
+=== RUN   TestTypedRangeCountNative5098
+    regression_test.go:174: phase=0 rep=0 generation=21 actual_rows=37559 queries=75 nodes=3767 count_hits=12845 scan_row_bytes=56733349 scan_alloc=1431144 count_alloc=459728 scan_ms=39.244 count_ms=3.283 exact=true
+    regression_test.go:174: phase=0 rep=1 generation=21 actual_rows=37559 queries=75 nodes=434 count_hits=12985 scan_row_bytes=56733349 scan_alloc=1431144 count_alloc=4136 scan_ms=39.244 count_ms=1.328 exact=true
+    regression_test.go:174: phase=1 rep=0 generation=22 actual_rows=37559 queries=75 nodes=471 count_hits=15069 scan_row_bytes=56733332 scan_alloc=1431144 count_alloc=4136 scan_ms=40.027 count_ms=1.716 exact=true
+    regression_test.go:174: phase=1 rep=1 generation=22 actual_rows=37559 queries=75 nodes=434 count_hits=12985 scan_row_bytes=56733332 scan_alloc=1431144 count_alloc=4136 scan_ms=40.027 count_ms=1.232 exact=true
+    regression_test.go:174: phase=2 rep=0 generation=23 actual_rows=37563 queries=75 nodes=455 count_hits=13990 scan_row_bytes=56733493 scan_alloc=1431672 count_alloc=4136 scan_ms=1015.497 count_ms=2.406 exact=true
+    regression_test.go:174: phase=2 rep=1 generation=23 actual_rows=37563 queries=75 nodes=434 count_hits=12978 scan_row_bytes=56733493 scan_alloc=1431672 count_alloc=4136 scan_ms=1015.497 count_ms=1.742 exact=true
+    regression_test.go:174: phase=3 rep=0 generation=24 actual_rows=37563 queries=75 nodes=631 count_hits=13041 scan_row_bytes=56744911 scan_alloc=2065128 count_alloc=233704 scan_ms=53.495 count_ms=7.198 exact=true
+    regression_test.go:174: phase=3 rep=1 generation=24 actual_rows=37563 queries=75 nodes=434 count_hits=12976 scan_row_bytes=56744911 scan_alloc=2065128 count_alloc=4136 scan_ms=53.495 count_ms=1.614 exact=true
+--- PASS: TestTypedRangeCountNative5098 (1.69s)
+=== RUN   TestTypedCountCache5098
+--- PASS: TestTypedCountCache5098 (0.03s)
+PASS

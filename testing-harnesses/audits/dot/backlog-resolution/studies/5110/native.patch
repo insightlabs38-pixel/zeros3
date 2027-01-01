@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -340304,16 +340304,18 @@
+ 
+ // QueryStats says how a query was carried out.
+ type QueryStats struct {
+-	Path     string   `json:"path"`             // keys (ranges of them), index, all, count (the root says it) or none (nothing can be selected)
+-	Index    string   `json:"index,omitempty"`  // its collection and generation
+-	Ranges   int      `json:"ranges,omitempty"` // of keys, or of the index
+-	Estimate int64    `json:"estimate,omitempty"`
+-	Why      []string `json:"why,omitempty"`    // indexes that were not used, and why
+-	Sorted   bool     `json:"sorted,omitempty"` // the order was made, in memory
+-	RowsRead int64    `json:"rows_read"`
+-	Selected int64    `json:"selected"`
+-	Decoded  int64    `json:"fields_decoded"`
+-	Batches  int64    `json:"batches"`
++	Path       string   `json:"path"`             // keys, index, all, count (root), count-prefix, or none
++	Index      string   `json:"index,omitempty"`  // its collection and generation
++	Ranges     int      `json:"ranges,omitempty"` // of keys, or of the index
++	Estimate   int64    `json:"estimate,omitempty"`
++	Why        []string `json:"why,omitempty"`    // indexes that were not used, and why
++	Sorted     bool     `json:"sorted,omitempty"` // the order was made, in memory
++	RowsRead   int64    `json:"rows_read"`
++	Selected   int64    `json:"selected"`
++	Decoded    int64    `json:"fields_decoded"`
++	Batches    int64    `json:"batches"`
++	CountNodes int64    `json:"count_nodes,omitempty"`
++	CountHits  int64    `json:"count_hits,omitempty"`
+ }
+ 
+ // QueryRow is a row of an answer: the fields of the selection, in its order.
+@@ -340932,21 +340934,22 @@
+ 
+ // tqPlan is a checked query over a source.
+ type tqPlan struct {
+-	src    tqSource
+-	q      *RecordsQuery
+-	res    QueryResult
+-	fields []tqField
+-	conj   []*tqNode
+-	sel    []int // the fields of an answer
+-	order  []int
+-	desc   []bool
+-	sorted bool // the order must be made
+-	back   bool // keys from the last to the first
+-	ranges []tqRange
+-	sum    [32]byte // of the query
+-	aggs   []*tqAgg
+-	after  *tqPlace
+-	by     *tqIndex // what gives the rows, if not the source itself
++	src         tqSource
++	q           *RecordsQuery
++	res         QueryResult
++	fields      []tqField
++	conj        []*tqNode
++	sel         []int // the fields of an answer
++	order       []int
++	desc        []bool
++	sorted      bool // the order must be made
++	back        bool // keys from the last to the first
++	ranges      []tqRange
++	sum         [32]byte // of the query
++	aggs        []*tqAgg
++	after       *tqPlace
++	by          *tqIndex     // what gives the rows, if not the source itself
++	countPrefix []TypedValue // proved exact consecutive leading equality predicates
+ }
+ 
+ // tqPlace is where an answer stopped.
+@@ -341082,6 +341085,7 @@
+ 	if err := p.index(indexes, fixed); err != nil {
+ 		return nil, err
+ 	}
++	p.chooseCountPrefix()
+ 	slices.SortFunc(p.ranges, func(a, b tqRange) int { return strings.Compare(a.lo, b.lo) })
+ 	if p.res.Stats.Sorted = p.sorted; p.sorted && q.Limit > tqMaxLimit {
+ 		return nil, tqErr("an order that is not that of the keys or an index keeps at most %d rows: ask for less and go on with after", tqMaxLimit)
+@@ -341101,6 +341105,38 @@
+ 	return p, nil
+ }
+ 
++// chooseCountPrefix admits only a complete conjunction of distinct, exact
++// nonfloating primary-key equality predicates over consecutive leading fields.
++// An equal native byte range is independently required; no residual predicate,
++// explicit access path, or read-budget semantics is skipped.
++func (p *tqPlan) chooseCountPrefix() {
++	x, ok := p.src.(*tqTypedRows)
++	if !ok || p.q.MaxRead != 0 || p.q.Index != "" || p.by != nil || p.res.Stats.Path != "keys" || len(p.ranges) != 1 || len(p.conj) == 0 || len(p.aggs) == 0 || slices.ContainsFunc(p.aggs, func(a *tqAgg) bool { return a.op != "count" || a.field >= 0 }) {
++		return
++	}
++	prefix := make([]TypedValue, len(p.conj))
++	seen := make([]bool, len(prefix))
++	for _, n := range p.conj {
++		if n.op != "eq" || n.other >= 0 || n.null || n.val.State != TypedPresent || n.field < 0 || n.field >= len(p.fields) {
++			return
++		}
++		f := p.fields[n.field]
++		k := f.Key - 1
++		if f.class == tqClassFloat || k < 0 || k >= len(prefix) || seen[k] {
++			return
++		}
++		seen[k] = true
++		prefix[k] = n.val
++	}
++	lo, hi, err := x.t.bounds(&TypedScan{Prefix: prefix})
++	if err != nil || p.ranges[0] != (tqRange{lo, hi}) {
++		return
++	}
++	p.countPrefix = prefix
++	p.ranges = nil
++	p.res.Stats.Path = "count-prefix"
++}
++
+ // token names the place after a row: a digest of the query, the generation and the place | u8 1 if sorted | values | the key.
+ func (p *tqPlan) token(at *tqPlace) string {
+ 	var b []byte
+@@ -341230,6 +341266,15 @@
+ 			a.n = p.src.count()
+ 		}
+ 		st.Selected = p.src.count()
++	} else if st.Path == "count-prefix" {
++		c, err := p.src.(*tqTypedRows).t.CountRows(ctx, TypedRangeCount{Prefix: p.countPrefix})
++		if err != nil {
++			return nil, err
++		}
++		for _, a := range p.aggs {
++			a.n = c.Rows
++		}
++		st.Selected, st.CountNodes, st.CountHits = c.Rows, c.NodesRead, c.CountHits
+ 	}
+ 	limit := p.q.Limit
+ 	if p.sorted && limit == 0 {
