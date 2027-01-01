@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """DF251 lab: an application's course over real embeddings, through the released command alone; numpy float64 is the oracle.
-lab.py BIN DATA(name.jsonl, name.npy, ids in the first field) WORK VECTOR_TYPE(%d: dimension)   one JSON line per step."""
+lab.py BIN DATA(name.jsonl, name.npy, ids in the first field) WORK   one JSON line per step."""
 import json, os, resource, shutil, subprocess, sys, time
 import numpy as np
 
-BIN, DATA, WORK, VTYPE = sys.argv[1:5]
+BIN, DATA, WORK, VTYPE = (*sys.argv[1:4], 'vector(float32,%d)')
 shutil.rmtree(WORK, ignore_errors=True); os.makedirs(WORK)
 STORE = WORK + '/S'
 
@@ -85,6 +85,6 @@ for gen, M, recs in ((V1, V, rows), (V2, W, rows), (V3, W, new), (V4, V, rows)):
             ids, d = want(M, recs, Q[i], 10, lo)
             ok += [g[0] for g in got[i]] == ids and bool(np.allclose([g[1] for g in got[i]], d, rtol=1e-9, atol=1e-12))
         say('exact', generation=gen, where=lo, equal=ok, of=len(Q), **{k: st[k] for k in ('compared', 'find_ms', 'fetch_ms')})
-p = run('export', 'vectors', 'export', ID, WORK+'/o.jsonl', WORK+'/o.npy', '-field', 'emb', '-gen', V2, *(['-dim', dim] if VTYPE == 'binary' else []))
+run('export', 'typed', 'export-vectors', ID, 'emb', WORK+'/o.npy', '-rows', WORK+'/o.jsonl', '-gen', V2)
 say('export equal', vectors=bool((np.load(WORK+'/o.npy') == W[order]).all()), rows=[json.loads(l) for l in open(WORK+'/o.jsonl')] == [rows[i] for i in order])
 json.dump({'id': ID, 'gens': [V1, V2, V3, V4]}, open(WORK+'/ids.json', 'w'))

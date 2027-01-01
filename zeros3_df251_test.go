@@ -419,6 +419,55 @@ func TestDF251LoadRefused(t *testing.T) {
 	}
 }
 
+// Rows come back from any number of runs in key order, each as it was.
+func TestDF251Runs(t *testing.T) {
+	r := rand.New(rand.NewPCG(251, 3))
+	for _, most := range []int{1, 2000, 1 << 20} {
+		x := loadRuns{most: most}
+		var want []loadRow
+		for i := range 300 {
+			v := make([]byte, r.IntN(40))
+			if r.IntN(4) == 0 {
+				v = nil
+			}
+			row := loadRow{fmt.Sprint(r.IntN(200)), json.RawMessage(fmt.Sprint(i)), v}
+			want = append(want, row)
+			mustOK(t, x.add(row))
+		}
+		mustOK(t, x.spill())
+		if n := len(x.files); (most == 1) != (n == 300) || (most == 1<<20) != (n == 1) {
+			t.Fatalf("%d runs of %d bytes", n, most)
+		}
+		line := func(l loadRow) string { return fmt.Sprintf("%s %s %v %x", l.tuple, l.row, l.vector == nil, l.vector) }
+		var got, all []string
+		last := ""
+		mustOK(t, x.merge(func(l loadRow) error {
+			if l.tuple < last {
+				t.Fatalf("%q after %q", l.tuple, last)
+			}
+			last = l.tuple
+			got = append(got, line(l))
+			return nil
+		}))
+		for _, l := range want {
+			all = append(all, line(l))
+		}
+		slices.Sort(got)
+		slices.Sort(all)
+		if !slices.Equal(got, all) {
+			t.Fatalf("%d rows, want %d", len(got), len(all))
+		}
+		stop := errors.New("stop")
+		for _, f := range x.files {
+			must2(f.Seek(0, 0))
+		}
+		if err := x.merge(func(loadRow) error { return stop }); err != stop {
+			t.Fatal(err)
+		}
+		x.close()
+	}
+}
+
 func FuzzDF251Decode(f *testing.F) {
 	f.Add(must2(df251Part(3, []df251Row{{Tag: "a", ID: 1, Emb: []float32{1, 2, 3, 4, 5}}, {Tag: "b"}}, false).encode()))
 	f.Add(must2(df251Part(0, []df251Row{{Tag: "a", ID: 1}}, true).encode()))
@@ -872,7 +921,17 @@ func TestDF251CLI(t *testing.T) {
 	if !strings.Contains(msg, "twice") {
 		t.Fatal(msg)
 	}
-	if _, msg = run(false, "vectors", "load", id, csv, "-vectors", npy("short.npy", []float32{0, 0, 3}), "-field", "emb"); !strings.Contains(msg, "more rows") {
+	short := npy("short.npy", []float32{0, 0, 3})
+	if _, msg = run(false, "vectors", "load", id, csv, "-vectors", short, "-field", "emb"); !strings.Contains(msg, "has 1 vectors") {
+		t.Fatal(msg)
+	}
+	if out, _ = run(true, "vectors", "loads"); strings.TrimSpace(out) != "[]" {
+		t.Fatalf("what is refused before it is sent: %s", out)
+	}
+	if _, msg = run(false, "vectors", "load", id, file("o.csv", "id,t\n1,x\n2,y\n"), "-vectors", short, "-field", "emb"); !strings.Contains(msg, "has 1 vectors") {
+		t.Fatal(msg)
+	}
+	if _, msg = run(false, "vectors", "load", id, csv, "-vectors", npy("long.npy", nil, nil, nil, nil, nil), "-field", "emb"); !strings.Contains(msg, "more vectors") {
 		t.Fatal(msg)
 	}
 	var loads []VectorLoading

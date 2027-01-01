@@ -14,6 +14,9 @@ package main
 // if the head is still the one that the load began on. If it moved on, a load that adds to it is merged by key (section 16zz8), where a row
 // that both changed is a conflict and nothing happens; one that replaces everything, or that named its head, is refused.
 //
+// A client that has files sends the rows in key order, sorted on its own disk if need be: then every part adds at the end of the map, where
+// in another order each would write most of it again.
+//
 // A replaced collection shares with the one before it whatever is equal: the map's form depends on its rows alone.
 //
 // The files of vectors are those of section 16zz10, which also writes them (typed export-vectors). A line of NaN alone is a row without a vector.
@@ -21,7 +24,6 @@ package main
 
 import (
 	"bufio"
-	"bytes"
 	"cmp"
 	"context"
 	"crypto/sha256"
@@ -611,6 +613,95 @@ func (c *vectorClient) load(id, rows, vectors string, l VectorLoad, note, null s
 	}
 	fmt.Fprintf(h, "%q %v %v %q %q", null, utc, round, strings.ToLower(filepath.Ext(rows)), strings.ToLower(filepath.Ext(vectors)))
 	l.Source = hex.EncodeToString(h.Sum(nil))
+	// Every row is read and checked before anything is sent. In key order each part adds to the end of the map and of the blocks of vectors; in
+	// another, each part would make almost all of them anew, so the rows are brought into that order.
+	batch := max(1, min(typedBatchOps/2, c.part/(width+256)))
+	each := func(fn func(n int64, tuple string, row json.RawMessage) error) (n int64, err error) {
+		x := show.Schema
+		err = typedLoad(rows, x, batch, null, utc, func(ops []json.RawMessage) error {
+			for _, o := range ops {
+				row := o[len(`{"op":"put","row":`) : len(o)-1]
+				key := make([]TypedValue, len(x.key))
+				err := typedJSONText(row)
+				if err == nil {
+					err = x.cells(row, func(f int, v TypedValue) error {
+						if k := slices.Index(x.key, f); k >= 0 {
+							key[k] = v
+						}
+						return nil
+					})
+				}
+				var tuple string
+				if err == nil {
+					tuple, err = x.wholeKey(key)
+				}
+				if err != nil {
+					return fmt.Errorf("row %d: %w", n+1, err)
+				}
+				if err := fn(n, tuple, row); err != nil {
+					return err
+				}
+				n++
+			}
+			return nil
+		})
+		return n, err
+	}
+	last, sorted := "", true
+	total, err := each(func(n int64, tuple string, _ json.RawMessage) error {
+		if n > 0 && tuple == last {
+			return vlErr("%s has the key %s twice", rows, show.Schema.keyText(tuple))
+		}
+		sorted = sorted && (n == 0 || tuple > last)
+		last = tuple
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	vector := func(n int64) ([]byte, error) { // of the next row; nil: none
+		if m == nil {
+			return nil, nil
+		}
+		idx, x, err := m.next()
+		if err == io.EOF {
+			return nil, vlErr("%s has %d vectors, %s %d rows", vectors, n, rows, total)
+		}
+		if err != nil || len(x) > 0 && !slices.ContainsFunc(x, func(e float64) bool { return e == e }) {
+			return nil, err // all NaN: none
+		}
+		v, err := field.Type.vecOf(idx, x, round)
+		if err != nil {
+			return nil, fmt.Errorf("vector %d: %w", n+1, err)
+		}
+		if v == nil { // a sparse one of zeros
+			v = []byte{}
+		}
+		return v, nil
+	}
+	end := func() error {
+		if m != nil {
+			if _, _, more := m.next(); more != io.EOF {
+				return cmp.Or(more, vlErr("%s has more vectors than the %d rows of %s", vectors, total, rows))
+			}
+		}
+		return nil
+	}
+	var runs *loadRuns
+	if !sorted {
+		runs = &loadRuns{most: 4 * c.part}
+		defer runs.close()
+		_, err := each(func(n int64, tuple string, row json.RawMessage) error {
+			v, err := vector(n)
+			if err == nil {
+				err = runs.add(loadRow{tuple, row, v})
+			}
+			return err
+		})
+		if err = cmp.Or(err, end(), runs.spill()); err != nil {
+			return nil, err
+		}
+	}
 	body, err := json.Marshal(l)
 	if err != nil {
 		return nil, err
@@ -620,80 +711,54 @@ func (c *vectorClient) load(id, rows, vectors string, l VectorLoad, note, null s
 		return nil, err
 	}
 	stage := url.Values{"id": {at.Stage}}
-	n := int64(0)
-	// A key that is there twice would make the result depend on the parts.
-	var keys [][16]byte
-	err = typedLoad(rows, show.Schema, max(1, min(typedBatchOps/2, c.part/(width+256))), null, utc, func(ops []json.RawMessage) error {
-		p := &VectorPart{At: n, Rows: make([]json.RawMessage, len(ops))}
-		for i, o := range ops {
-			p.Rows[i] = o[len(`{"op":"put","row":`) : len(o)-1]
-			key := make([]TypedValue, len(show.Schema.key))
-			err := typedObject(p.Rows[i], func(name []byte, val json.RawMessage) (err error) {
-				if f, ok := show.Schema.names[string(name)]; ok {
-					if k := slices.Index(show.Schema.key, f); k >= 0 {
-						key[k], err = show.Schema.Fields[f].Type.parse(val)
-					}
-				}
-				return err
-			})
-			var tuple string
-			if err == nil {
-				tuple, err = show.Schema.wholeKey(key)
-			}
-			if err != nil {
-				return fmt.Errorf("row %d: %w", n+int64(i)+1, err)
-			}
-			sum := sha256.Sum256([]byte(tuple))
-			keys = append(keys, [16]byte(sum[:16]))
-		}
-		if m != nil {
-			p.Vectors = make([][]byte, len(ops))
-			for i := range ops {
-				idx, x, err := m.next()
-				if err == io.EOF {
-					return vlErr("%s has %d vectors, %s more rows", vectors, n+int64(i), rows)
-				}
-				if err != nil {
-					return err
-				}
-				if len(x) > 0 && !slices.ContainsFunc(x, func(e float64) bool { return e == e }) {
-					continue // all NaN: none
-				}
-				if p.Vectors[i], err = field.Type.vecOf(idx, x, round); err != nil {
-					return fmt.Errorf("vector %d: %w", n+int64(i)+1, err)
-				}
-				if p.Vectors[i] == nil { // a sparse one of zeros
-					p.Vectors[i] = []byte{}
-				}
-			}
-		}
-		n += int64(len(ops))
-		if skip := at.Rows - p.At; skip >= int64(len(ops)) {
+	p, n, size := &VectorPart{}, int64(0), 0
+	send := func() error {
+		if len(p.Rows) == 0 {
 			return nil
-		} else if skip > 0 { // the part was another one when the load began
-			if p.At, p.Rows = at.Rows, p.Rows[skip:]; m != nil {
-				p.Vectors = p.Vectors[skip:]
-			}
 		}
 		b, err := p.encode()
-		if err != nil {
+		if err == nil {
+			err = c.ask("POST vectors/part", stage, b, &at)
+		}
+		p, size = &VectorPart{}, 0
+		return err
+	}
+	add := func(row json.RawMessage, v []byte) error {
+		if n++; n <= at.Rows && len(p.Rows) == 0 { // it is there, from before this command
+			return nil
+		}
+		if len(p.Rows) == 0 {
+			p.At = n - 1
+		}
+		if p.Rows = append(p.Rows, row); m != nil {
+			p.Vectors = append(p.Vectors, v)
+		}
+		if size += len(row) + len(v) + 64; len(p.Rows) < typedBatchOps/2 && size < c.part {
+			return nil
+		}
+		return send()
+	}
+	if sorted {
+		_, err = each(func(n int64, _ string, row json.RawMessage) error {
+			v, err := vector(n)
+			if err == nil {
+				err = add(row, v)
+			}
 			return err
-		}
-		return c.ask("POST vectors/part", stage, b, &at)
-	})
-	if err == nil && m != nil {
-		if _, _, more := m.next(); more != io.EOF {
-			err = cmp.Or(more, vlErr("%s has more vectors than the %d rows of %s", vectors, n, rows))
-		}
+		})
+		err = cmp.Or(err, end())
+	} else {
+		first := true
+		err = runs.merge(func(x loadRow) error {
+			if !first && x.tuple == last {
+				return vlErr("%s has the key %s twice", rows, show.Schema.keyText(x.tuple))
+			}
+			first, last = false, x.tuple
+			return add(x.row, x.vector)
+		})
 	}
 	if err == nil {
-		slices.SortFunc(keys, func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) })
-		for i := 1; i < len(keys); i++ {
-			if keys[i] == keys[i-1] {
-				err = vlErr("%s has a key twice", rows)
-				break
-			}
-		}
+		err = send()
 	}
 	if err != nil {
 		return nil, fmt.Errorf("%w (nothing of the load is visible; %d of its rows are in stage %s)", err, at.Rows, at.Stage)
@@ -750,6 +815,119 @@ func (c *vectorClient) query(q *VectorQuery, w io.Writer) error {
 	b, err := json.Marshal(&a)
 	fmt.Fprintln(os.Stderr, string(b))
 	return err
+}
+
+// loadRow is a row of a load with its key and its vector.
+type loadRow struct {
+	tuple  string
+	row    json.RawMessage
+	vector []byte
+}
+
+// loadRuns brings rows into key order: sorted runs of at most about most bytes in temporary files, which are merged.
+type loadRuns struct {
+	most, size int
+	rows       []loadRow
+	files      []*os.File
+}
+
+func (x *loadRuns) add(r loadRow) error {
+	x.rows = append(x.rows, r)
+	if x.size += len(r.tuple) + len(r.row) + len(r.vector) + 96; x.size < x.most {
+		return nil
+	}
+	return x.spill()
+}
+
+func (x *loadRuns) spill() error {
+	if len(x.rows) == 0 {
+		return nil
+	}
+	slices.SortStableFunc(x.rows, func(a, b loadRow) int { return strings.Compare(a.tuple, b.tuple) })
+	f, err := os.CreateTemp("", "zeros3-load-*")
+	if err != nil {
+		return err
+	}
+	os.Remove(f.Name()) // it goes with the process
+	x.files = append(x.files, f)
+	w := bufio.NewWriterSize(f, 1<<20)
+	var n []byte
+	for _, r := range x.rows {
+		n = binary.AppendUvarint(n[:0], uint64(len(r.tuple)))
+		n = binary.AppendUvarint(n, uint64(len(r.row)))
+		n = binary.AppendUvarint(n, uint64(len(r.vector)+b2i(r.vector != nil)))
+		w.Write(n)
+		w.WriteString(r.tuple)
+		w.Write(r.row)
+		w.Write(r.vector)
+	}
+	x.rows, x.size = nil, 0
+	if err := w.Flush(); err != nil {
+		return err
+	}
+	_, err = f.Seek(0, io.SeekStart)
+	return err
+}
+
+func (x *loadRuns) close() {
+	for _, f := range x.files {
+		f.Close()
+		os.Remove(f.Name()) // where an open file keeps its name
+	}
+}
+
+// merge gives all rows in key order.
+func (x *loadRuns) merge(fn func(loadRow) error) error {
+	type run struct {
+		r   *bufio.Reader
+		now loadRow
+	}
+	next := func(f *run) (bool, error) {
+		var n [3]uint64
+		for i := range n {
+			var err error
+			if n[i], err = binary.ReadUvarint(f.r); err == io.EOF && i == 0 {
+				return false, nil
+			} else if err != nil {
+				return false, err
+			}
+		}
+		b := make([]byte, n[0]+n[1]+max(n[2], 1)-1)
+		if _, err := io.ReadFull(f.r, b); err != nil {
+			return false, err
+		}
+		f.now = loadRow{string(b[:n[0]]), b[n[0] : n[0]+n[1] : n[0]+n[1]], nil}
+		if n[2] > 0 {
+			f.now.vector = b[n[0]+n[1]:]
+		}
+		return true, nil
+	}
+	var l []*run // by their rows, the least first
+	place := func(f *run) {
+		i, _ := slices.BinarySearchFunc(l, f, func(a, b *run) int { return strings.Compare(a.now.tuple, b.now.tuple) })
+		l = slices.Insert(l, i, f)
+	}
+	for _, file := range x.files {
+		f := &run{r: bufio.NewReaderSize(file, 1<<18)}
+		if ok, err := next(f); err != nil {
+			return err
+		} else if ok {
+			place(f)
+		}
+	}
+	for len(l) > 0 {
+		f := l[0]
+		if err := fn(f.now); err != nil {
+			return err
+		}
+		l = slices.Delete(l, 0, 1)
+		if ok, err := next(f); err != nil {
+			return err
+		} else if ok {
+			place(f)
+		}
+	}
+	return nil
 }
 
 // questions reads the vectors of a file into a request.
