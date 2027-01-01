@@ -22,6 +22,7 @@ case ${4:-ci} in
  ei) stamp=ei; files=(zeros3.go zeros3_astra_moves_test.go) ;;
  egh) stamp=egh; files=(zeros3.go zeros3_astra_detached_test.go zeros3_astra_repeat_test.go) ;;
  ef) stamp=ef; files=(zeros3.go zeros3_astra_earned_test.go) ;;
+ ep) stamp=ep; files=(zeros3.go zeros3_astra_lead_test.go) ;;
  dz) stamp=dz; files=(zeros3.go zeros3_astra_partner_test.go) ;;
  cp) stamp=cp ;;
  cw) stamp=cw ;;
