@@ -1,0 +1,33 @@
+# TestDF255AB (tag df255ab): the newest, local generation of GloVe 90,000 with a graph, cells and a compact index; pin 7498f738 (which knows the graph alone) and this tree in turn. 100 requests each.
+== pin
+exact            p50    3.72 p95    4.41 ms,    235 KB allocated a request
+approx e64       p50    1.34 p95    1.94 ms,    171 KB allocated a request
+auto             p50   17.82 p95   29.23 ms,    287 KB allocated a request
+auto x20         p50   93.06 p95  137.49 ms,   4927 KB allocated a request
+where 10%        p50    6.32 p95   15.76 ms,   9604 KB allocated a request
+where 10% exact  p50   13.90 p95   17.86 ms,    896 KB allocated a request
+PASS
+== new
+exact            p50    4.27 p95    5.07 ms,    243 KB allocated a request
+approx e64       p50    2.12 p95    2.84 ms,    316 KB allocated a request
+auto             p50    8.13 p95    9.67 ms,   1010 KB allocated a request
+auto x20         p50   53.14 p95   65.92 ms,   1159 KB allocated a request
+where 10%        p50    6.71 p95   13.83 ms,   9716 KB allocated a request
+where 10% exact  p50   10.95 p95   16.38 ms,    903 KB allocated a request
+PASS
+== pin
+exact            p50    3.94 p95    4.75 ms,    235 KB allocated a request
+approx e64       p50    1.27 p95    1.94 ms,    171 KB allocated a request
+auto             p50   17.23 p95   27.86 ms,    287 KB allocated a request
+auto x20         p50   83.27 p95  112.11 ms,   4923 KB allocated a request
+where 10%        p50    5.90 p95   15.31 ms,   9605 KB allocated a request
+where 10% exact  p50    9.76 p95   15.64 ms,    896 KB allocated a request
+PASS
+== new
+exact            p50    3.56 p95    4.63 ms,    243 KB allocated a request
+approx e64       p50    1.75 p95    2.34 ms,    316 KB allocated a request
+auto             p50    7.20 p95    9.27 ms,   1011 KB allocated a request
+auto x20         p50   51.35 p95   68.20 ms,   1164 KB allocated a request
+where 10%        p50    7.32 p95   20.27 ms,   9715 KB allocated a request
+where 10% exact  p50    9.81 p95   16.39 ms,    903 KB allocated a request
+PASS

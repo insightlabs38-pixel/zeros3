@@ -1,0 +1,120 @@
+# DF255 lab (zeros3_df255_labrun_test.go, tags df255lab). Remote: a second store over loopback, 30 ms a request and 60 MB/s a stream; 4 vCPU; k 10.
+# "warm false": every question from empty caches; "warm true": one process, questions one after the other. gets/kb: what the remote counted (with hedges); charged: the account.
+# meas: rows measured exactly a question. recall: 10 x 2-10 questions only. Prices that were estimated are left out.
+
+## GloVe, 900,000 x 100, cosine; an old generation that is remote. Engine e7bbcfbd. Builds of this store (other work on the CPU meanwhile): graph 712 s 170 MB, cells 174 s 189 MB, quant 57 s 74 MB
+{"gens":[46,48,50],"local_bytes":2335887058,"step":"store"}
+gen 48 exact          warm false p50  7779.2 max  7779.2 | gets  901 kb 346906 | charged  836 kb 345776 rounds 34 par 8 | recall 1.000 measured 0 map[rows:2]
+gen 48 exact          warm true  p50  1763.6 max  7808.5 | gets  393 kb 160225 | charged  378 kb 160050 rounds 15 par 10 | recall 1.000 measured 0 map[rows:6]
+gen 48 auto           warm false p50   766.4 max   766.4 | gets   36 kb   2920 | charged   31 kb   2808 rounds 2 par 8 | recall 1.000 measured 32 map[codes:2]
+gen 48 auto           warm true  p50   329.0 max   424.1 | gets   32 kb   2730 | charged   30 kb   2674 rounds 1 par 9 | recall 1.000 measured 29 map[codes:6]
+gen 48 complete graph warm false p50   396.4 max   396.4 | gets   34 kb   2917 | charged   31 kb   2808 rounds 2 par 8 | recall 1.000 measured 32 map[codes:2]
+gen 48 complete graph warm true  p50   292.5 max   410.1 | gets   32 kb   2726 | charged   30 kb   2674 rounds 1 par 8 | recall 1.000 measured 29 map[codes:6]
+gen 48 approx graph   warm false p50 20775.8 max 20775.8 | gets 1215 kb  26410 | charged 1207 kb  26312 rounds 561 par 8 | recall 0.950 measured 0 map[walk:2]
+gen 48 approx graph   warm true  p50  9091.7 max 20752.4 | gets  562 kb  13061 | charged  559 kb  13013 rounds 307 par 8 | recall 0.933 measured 0 map[walk:6]
+gen 48 complete cells warm false p50  3963.4 max  3963.4 | gets  270 kb 186328 | charged  261 kb 186272 rounds 18 par 8 | recall 1.000 measured 77 map[codes:2]
+gen 48 complete cells warm true  p50  2529.4 max  3938.0 | gets  395 kb 186727 | charged  391 kb 186704 rounds 18 par 9 | recall 1.000 measured 66 map[codes:6]
+gen 48 approx cells   warm false p50  1107.6 max  1107.6 | gets  232 kb  15463 | charged  228 kb  15432 rounds 3 par 10 | recall 1.000 measured 0 map[cells:2]
+gen 48 approx cells   warm true  p50  1069.2 max  1147.0 | gets  206 kb  12062 | charged  202 kb  11994 rounds 3 par 9 | recall 0.967 measured 0 map[cells:6]
+gen 48 complete quant warm false p50  5862.2 max  5862.2 | gets 1012 kb 128942 | charged  972 kb 128664 rounds 101 par 14 | recall 1.000 measured 495 map[codes:2]
+gen 48 complete quant warm true  p50  2027.0 max  6076.7 | gets  468 kb  45156 | charged  451 kb  45037 rounds 24 par 11 | recall 1.000 measured 508 map[codes:6]
+gen 48 approx quant   warm false p50   883.4 max   883.4 | gets  134 kb  48376 | charged  126 kb  48240 rounds 4 par 9 | recall 1.000 measured 0 map[cells:2]
+gen 48 approx quant   warm true  p50   493.9 max   839.6 | gets   92 kb  13476 | charged   85 kb  13413 rounds 4 par 11 | recall 0.983 measured 0 map[cells:6]
+PASS
+
+## The same store, the newest, local generation. An earlier build of the same day (blob not kept), prices and rounds of quant changed after it
+gen 50 exact          warm false p50   233.8 max   274.1 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 0 map[rows:3]
+gen 50 exact          warm true  p50    99.4 max   237.9 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 0 map[rows:10]
+gen 50 auto           warm false p50   135.3 max   135.8 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 27 map[codes:3]
+gen 50 auto           warm true  p50    26.5 max   131.5 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 24 map[codes:10]
+gen 50 complete graph warm false p50   131.6 max   136.0 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 27 map[codes:3]
+gen 50 complete graph warm true  p50    26.0 max   148.9 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 24 map[codes:10]
+gen 50 approx graph   warm false p50   521.1 max   638.8 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | recall 0.967 measured 0 map[walk:3]
+gen 50 approx graph   warm true  p50   142.3 max   437.5 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | recall 0.960 measured 0 map[walk:10]
+gen 50 complete cells warm false p50   266.2 max   436.5 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 74 map[codes:3]
+gen 50 complete cells warm true  p50   255.4 max   263.8 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 59 map[codes:10]
+gen 50 approx cells   warm false p50    15.7 max    20.9 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 0 map[cells:3]
+gen 50 approx cells   warm true  p50    15.5 max    17.9 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | recall 0.940 measured 0 map[cells:10]
+gen 50 complete quant warm false p50   242.3 max   273.1 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 405 map[codes:3]
+gen 50 complete quant warm true  p50   146.4 max   245.9 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 433 map[codes:10]
+gen 50 approx quant   warm false p50    46.3 max    57.1 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | r 1.000 meas 0 map[cells:3]
+gen 50 approx quant   warm true  p50    19.4 max    51.5 | gets    0 kb      0 | charged    0 kb      0 rounds 0 par 0 | recall 0.990 measured 0 map[cells:10]
+
+## GloVe and SIFT, 90,000 rows, old generation (earlier build, as above)
+gen 48 exact          warm false p50  7636.9 max  7636.9 | gets  898 kb 346625 | charged  836 kb 345776 rounds 34 par 9 | r 1.000 meas 0 map[rows:1]
+gen 48 exact          warm true  p50  1846.7 max  7552.0 | gets  451 kb 177897 | charged  430 kb 177636 rounds 17 par 11 | r 1.000 meas 0 map[rows:4]
+gen 48 auto           warm false p50   483.4 max   483.4 | gets   38 kb   2864 | charged   33 kb   2784 rounds 2 par 8 | r 1.000 meas 33 map[codes:1]
+gen 48 auto           warm true  p50   409.4 max   563.6 | gets   33 kb   2766 | charged   30 kb   2728 rounds 1 par 8 | r 1.000 meas 30 map[codes:4]
+gen 48 complete cells warm false p50  4346.6 max  4346.6 | gets  274 kb 186493 | charged  262 kb 186464 rounds 18 par 8 | r 1.000 meas 82 map[codes:1]
+gen 48 complete cells warm true  p50  3149.5 max  4685.1 | gets  435 kb 186411 | charged  425 kb 186328 rounds 18 par 11 | r 1.000 meas 71 map[codes:4]
+gen 48 approx cells   warm false p50  1125.5 max  1125.5 | gets  244 kb  15830 | charged  238 kb  15872 rounds 3 par 10 | r 1.000 meas 0 map[cells:1]
+gen 48 approx cells   warm true  p50  1128.2 max  1171.2 | gets  202 kb  13027 | charged  198 kb  12992 rounds 3 par 9 | recall 0.950 measured 0 map[cells:4]
+gen 48 approx quant   warm false p50   837.8 max   837.8 | gets  133 kb  47782 | charged  125 kb  47632 rounds 4 par 9 | r 1.000 meas 0 map[cells:1]
+gen 48 approx quant   warm true  p50   613.4 max   861.3 | gets  101 kb  18116 | charged   94 kb  18052 rounds 5 par 9 | recall 0.975 measured 0 map[cells:4]
+PASS
+gen 8 exact          warm false p50   828.1 max   832.0 | gets   94 kb  34404 | charged   89 kb  34304 rounds 4 par 8 | r 1.000 meas 0 map[rows:3]
+gen 8 exact          warm true  p50     4.7 max   836.5 | gets   16 kb   5759 | charged   14 kb   5717 rounds 0 par 8 | r 1.000 meas 0 map[rows:6]
+gen 8 auto           warm false p50   147.4 max   181.3 | gets   25 kb   2219 | charged   21 kb   2165 rounds 2 par 8 | r 1.000 meas 20 map[codes:3]
+gen 8 auto           warm true  p50   114.2 max   185.3 | gets   18 kb   1606 | charged   16 kb   1594 rounds 1 par 9 | r 1.000 meas 20 map[codes:6]
+gen 8 complete graph warm false p50   147.2 max   181.7 | gets   24 kb   2190 | charged   21 kb   2165 rounds 2 par 8 | r 1.000 meas 20 map[codes:3]
+gen 8 complete graph warm true  p50   110.0 max   185.1 | gets   18 kb   1608 | charged   16 kb   1594 rounds 1 par 9 | r 1.000 meas 20 map[codes:6]
+gen 8 approx graph   warm false p50  1930.5 max  2676.2 | gets  164 kb   5688 | charged  160 kb   5648 rounds 59 par 8 | recall 0.967 measured 0 map[walk:3]
+gen 8 approx graph   warm true  p50  1014.0 max  2723.5 | gets   66 kb   2641 | charged   65 kb   2637 rounds 29 par 8 | recall 0.950 measured 0 map[walk:6]
+gen 8 complete cells warm false p50   619.2 max   622.0 | gets   63 kb  23828 | charged   58 kb  23808 rounds 3 par 8 | r 1.000 meas 67 map[codes:3]
+gen 8 complete cells warm true  p50   189.6 max   623.8 | gets   37 kb   6328 | charged   34 kb   6306 rounds 1 par 10 | r 1.000 meas 67 map[codes:6]
+gen 8 approx cells   warm false p50   289.2 max   303.6 | gets   49 kb   8364 | charged   46 kb   8298 rounds 2 par 8 | r 1.000 meas 0 map[cells:3]
+gen 8 approx cells   warm true  p50   188.7 max   299.5 | gets   40 kb   3987 | charged   37 kb   3973 rounds 2 par 10 | recall 0.983 measured 0 map[cells:6]
+gen 8 complete quant warm false p50   797.6 max  1063.2 | gets  148 kb  22166 | charged  136 kb  22048 rounds 6 par 11 | r 1.000 meas 197 map[codes:3]
+gen 8 complete quant warm true  p50   271.3 max  1053.1 | gets   67 kb   6521 | charged   62 kb   6469 rounds 4 par 11 | r 1.000 meas 257 map[codes:6]
+gen 8 approx quant   warm false p50   272.7 max   344.0 | gets   34 kb   8671 | charged   29 kb   8618 rounds 3 par 8 | r 1.000 meas 0 map[cells:3]
+gen 8 approx quant   warm true  p50   114.3 max   347.9 | gets   20 kb   2647 | charged   18 kb   2637 rounds 2 par 8 | recall 0.967 measured 0 map[cells:6]
+PASS
+gen 8 exact          warm false p50   353.5 max   355.0 | gets   39 kb  13802 | charged   37 kb  13792 rounds 2 par 9 | r 1.000 meas 0 map[rows:3]
+gen 8 exact          warm true  p50     3.2 max   355.8 | gets    6 kb   2299 | charged    6 kb   2298 rounds 0 par 8 | r 1.000 meas 0 map[rows:6]
+gen 8 auto           warm false p50    93.7 max    98.1 | gets   13 kb    690 | charged    9 kb    640 rounds 1 par 8 | r 1.000 meas 17 map[codes:3]
+gen 8 auto           warm true  p50    55.4 max   224.5 | gets    9 kb   2879 | charged    8 kb   2869 rounds 0 par 8 | r 1.000 meas 6 map[codes:2 rows:4]
+gen 8 complete graph warm false p50   115.2 max   116.9 | gets   13 kb    674 | charged   10 kb    656 rounds 2 par 8 | r 1.000 meas 17 map[codes:3]
+gen 8 complete graph warm true  p50    73.3 max    85.8 | gets    8 kb    621 | charged    8 kb    616 rounds 1 par 9 | r 1.000 meas 16 map[codes:6]
+gen 8 approx graph   warm false p50   186.1 max   293.3 | gets   21 kb   1222 | charged   20 kb   1226 rounds 6 par 8 | recall 0.933 measured 0 map[walk:3]
+gen 8 approx graph   warm true  p50   227.8 max   350.1 | gets   17 kb    836 | charged   17 kb    832 rounds 5 par 8 | recall 0.900 measured 0 map[walk:6]
+gen 8 complete cells warm false p50   515.8 max   519.0 | gets   63 kb  18823 | charged   59 kb  18821 rounds 3 par 8 | r 1.000 meas 49 map[codes:3]
+gen 8 complete cells warm true  p50   108.6 max   540.5 | gets   24 kb   3834 | charged   21 kb   3800 rounds 1 par 10 | r 1.000 meas 49 map[codes:6]
+gen 8 approx cells   warm false p50   136.4 max   143.0 | gets   21 kb   2049 | charged   18 kb   2085 rounds 2 par 11 | r 1.000 meas 0 map[cells:3]
+gen 8 approx cells   warm true  p50   136.9 max   142.1 | gets   19 kb   1444 | charged   17 kb   1434 rounds 2 par 10 | recall 0.967 measured 0 map[cells:6]
+gen 8 complete quant warm false p50   398.9 max   497.4 | gets   48 kb  10669 | charged   41 kb  10597 rounds 5 par 11 | r 1.000 meas 81 map[codes:3]
+gen 8 complete quant warm true  p50   147.1 max   394.8 | gets   23 kb   2451 | charged   21 kb   2432 rounds 3 par 10 | r 1.000 meas 74 map[codes:6]
+gen 8 approx quant   warm false p50   172.9 max   179.6 | gets   27 kb   4501 | charged   25 kb   4469 rounds 3 par 8 | r 1.000 meas 0 map[cells:3]
+gen 8 approx quant   warm true  p50   169.5 max   206.7 | gets   23 kb   1605 | charged   21 kb   1592 rounds 3 par 10 | r 1.000 meas 0 map[cells:6]
+PASS
+
+## Builds and refreshes, 90,000 rows, 4% of them changed (earlier build, as above)
+=== sift rebuild=0
+build    graph   14.33 s,   18208 KB more on disk,   17216 KB in the generation
+build    cells    3.51 s,   16339 KB more on disk,   15988 KB in the generation
+build    quant    2.56 s,    7601 KB more on disk,    7512 KB in the generation
+refresh  graph    0.69 s,    5923 KB more on disk,   17961 KB in the generation
+refresh  cells    0.20 s,   15784 KB more on disk,   16329 KB in the generation
+refresh  quant    0.21 s,    7592 KB more on disk,    7660 KB in the generation
+refresh  graph    0.80 s,    6126 KB more on disk,   18658 KB in the generation
+refresh  cells    0.20 s,   16163 KB more on disk,   16690 KB in the generation
+refresh  quant    0.23 s,    7736 KB more on disk,    7808 KB in the generation
+=== glove rebuild=0
+build    graph   22.37 s,   16922 KB more on disk,   16026 KB in the generation
+build    cells    3.70 s,   17728 KB more on disk,   17378 KB in the generation
+build    quant    3.51 s,    7606 KB more on disk,    7519 KB in the generation
+refresh  graph    0.86 s,    7107 KB more on disk,   16690 KB in the generation
+refresh  cells    0.20 s,   17771 KB more on disk,   17761 KB in the generation
+refresh  quant    0.20 s,    7598 KB more on disk,    7667 KB in the generation
+refresh  graph    0.91 s,    7331 KB more on disk,   17303 KB in the generation
+refresh  cells    0.23 s,   18092 KB more on disk,   18144 KB in the generation
+refresh  quant    0.24 s,    7742 KB more on disk,    7815 KB in the generation
+=== glove rebuild=1
+build    graph   22.87 s,   16922 KB more on disk,   16026 KB in the generation
+build    cells    3.75 s,   17728 KB more on disk,   17378 KB in the generation
+build    quant    4.15 s,    7606 KB more on disk,    7519 KB in the generation
+refresh  graph   24.81 s,   17236 KB more on disk,   16335 KB in the generation
+refresh  cells    3.87 s,   18327 KB more on disk,   17971 KB in the generation
+refresh  quant    3.76 s,    7756 KB more on disk,    7668 KB in the generation
+refresh  graph   23.83 s,   17527 KB more on disk,   16619 KB in the generation
+refresh  cells    4.71 s,   18677 KB more on disk,   18315 KB in the generation
+refresh  quant    3.22 s,    7906 KB more on disk,    7817 KB in the generation

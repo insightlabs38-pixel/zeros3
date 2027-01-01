@@ -946,6 +946,7 @@ func TestDF255Group(t *testing.T) {
 		}
 	}
 	// Of what is local, a graph answers an expression: only for it the rows that are selected are weighed against the index (section 16zz12).
+	df249Set(t, &vtPrices.step, 1e7) // dear without one
 	s = must2(OpenStore(dir))
 	defer s.Close()
 	for _, mode := range []string{"", "approx"} {
