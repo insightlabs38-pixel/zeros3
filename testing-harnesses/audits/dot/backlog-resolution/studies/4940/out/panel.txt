@@ -1,0 +1,11 @@
+=== RUN   TestSparseFloatMatrixMarket4940
+    regression_test.go:103: kos-f32 entries=349332 original text=8569944 canonical text=7292737 archive=1507045 exact source=72203d5274e45b9cf6ea9e0c75034484c7d29df443fb26adaed0df87f4dbe543
+    regression_test.go:103: kos-f64 entries=349332 original text=11364600 canonical text=10329913 archive=2668383 exact source=d8e7eb82cc2819af113de9702e489e034d4ae89c80670a877b142395353493fb
+    regression_test.go:103: kos-signed-f32 entries=349332 original text=8745126 canonical text=7467919 archive=1578479 exact source=2feb0fd27015882e5b714a9477a66a1e7809533db724479b55ebea8f3f713263
+    regression_test.go:103: nips-f32 entries=730596 original text=17784741 canonical text=15546166 archive=3077862 exact source=eb7c709e7c3aae64462893d83ebdc1d929f19dbd92997de14a277d233974b713
+    regression_test.go:103: nips-f64 entries=730596 original text=23629509 canonical text=21944522 archive=5397605 exact source=3cef83c1a0532e10ac2409a4fcdddf2f6768d5be46777372788d85d53ebc3fb5
+    regression_test.go:103: nips-signed-f32 entries=730596 original text=18149970 canonical text=15911395 archive=3188259 exact source=667199a407d47c0edf1b9856aba361c181250662dedc003b30acd8fff2db0c8a
+--- PASS: TestSparseFloatMatrixMarket4940 (38.68s)
+=== RUN   TestSparseFloatMatrixMarketLimits4940
+--- PASS: TestSparseFloatMatrixMarketLimits4940 (0.01s)
+PASS

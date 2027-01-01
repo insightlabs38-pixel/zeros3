@@ -31,7 +31,8 @@ run(){
  for p in "$@";do (cd "$w";patch --fuzz=0 -p1 < "$r/studies/$p/out/candidate.patch") >/dev/null || { rm -rf "$w";echo "$n patch dependency failed";return; };done
  p=${*: -1};blob=$(cat "studies/$p/out/final-engine.txt")
  test "$(git hash-object "$w/zeros3.go")" = "$blob" || { echo "$n exact parent mismatch";rm -rf "$w";return; }
- python "studies/$n/materialize.py" "$w/zeros3.go" || { rm -rf "$w";return; }
+ local tool="studies/$n/materialize.py";if test "$n" = 4943;then tool="studies/$n/transform.py";fi
+ python "$tool" "$w/zeros3.go" || { rm -rf "$w";return; }
  export ZS4940_EXPORT="$r/fixtures/mm-native-output-4940" ZS4943_EXPORT="$r/fixtures/mm-native-output-4943" ZS4944_EXPORT="$r/fixtures/mm-native-output-4944"
  mkdir -p "$ZS4940_EXPORT" "$ZS4943_EXPORT" "$ZS4944_EXPORT"
  if test -f "$native/qualification.exit";then

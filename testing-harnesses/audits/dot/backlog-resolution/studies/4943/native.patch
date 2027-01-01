@@ -1,0 +1,116 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -343068,6 +343068,8 @@
+ // SparseFloatMatrixMarketReceipt distinguishes exact input text identity
+ // from canonical decimal-to-IEEE matrix identity.
+ type SparseFloatMatrixMarketReceipt struct {
++	Symmetry                                          string
++	StoredEntries                                     uint64
+ 	InputSHA                                          [32]byte
+ 	InputBytes                                        int64
+ 	Archive                                           SparseFloatArchiveReceipt
+@@ -343126,7 +343128,7 @@
+ 	return math.Float64bits(v), nil
+ }
+ 
+-// ImportSparseFloatMatrixMarket consumes a general real coordinate matrix,
++// ImportSparseFloatMatrixMarket consumes a general or triangular real coordinate matrix,
+ // including arbitrary row order. Exact canonical unique coordinates are
+ // required; duplicate physical entries need an explicit arithmetic policy.
+ // Decimal values round to the caller-selected IEEE width. Input text identity
+@@ -343148,8 +343150,13 @@
+ 	if !sc.Scan() {
+ 		return bad("missing header")
+ 	}
+-	if !strings.EqualFold(strings.Join(strings.Fields(sc.Text()), " "), "%%MatrixMarket matrix coordinate real general") {
++	banner := strings.Fields(strings.ToLower(sc.Text()))
++	if len(banner) != 5 || strings.Join(banner[:4], " ") != "%%matrixmarket matrix coordinate real" {
+ 		return bad("unsupported header profile")
++	}
++	symmetry := banner[4]
++	if symmetry != "general" && symmetry != "symmetric" && symmetry != "skew-symmetric" {
++		return bad("unsupported symmetry profile")
+ 	}
+ 	var rows, dim, n uint64
+ 	header := false
+@@ -343188,7 +343195,7 @@
+ 		span = 64
+ 	}
+ 	spec := SparseFloatArchiveSpec{Rows: rows, Dimensions: dim, Width: width, GroupSpan: span}
+-	if !sparseFloatArchiveSpecOK(spec, l) || n > l.MaxEntries || n > 0 && (rows == 0 || dim == 0) {
++	if !sparseFloatArchiveSpecOK(spec, l) || n > l.MaxEntries || n > 0 && (rows == 0 || dim == 0) || symmetry != "general" && rows != dim {
+ 		return bad("shape or entry budget")
+ 	}
+ 	bytesNeeded, e := sparseFloatSpoolByteCount(n)
+@@ -343214,6 +343221,9 @@
+ 		if len(buf) == 0 {
+ 			return nil
+ 		}
++		if len(runs) >= sl.MaxRuns {
++			return fmt.Errorf("sparse float Matrix Market expanded run budget")
++		}
+ 		sort.Slice(buf, func(i, j int) bool { return sparseFloatSpoolLess(buf[i], buf[j]) })
+ 		at := 0
+ 		r, e := acct.writeRun(ctx, dir, uint64(len(buf)), func() (sparseFloatSpoolRecord, error) {
+@@ -343231,7 +343241,18 @@
+ 		buf = buf[:0]
+ 		return nil
+ 	}
+-	var seen uint64
++	var seen, expanded uint64
++	appendEntry := func(r sparseFloatSpoolRecord) error {
++		if expanded >= l.MaxEntries || expanded >= uint64(sl.MaxSpoolBytes/24) {
++			return fmt.Errorf("sparse float Matrix Market expanded entry/spool admission")
++		}
++		buf = append(buf, r)
++		expanded++
++		if len(buf) == sl.RunEntries {
++			return flush()
++		}
++		return nil
++	}
+ 	for sc.Scan() {
+ 		if e := ctx.Err(); e != nil {
+ 			return SparseFloatMatrixMarketReceipt{}, e
+@@ -343259,13 +343280,22 @@
+ 		if e != nil {
+ 			return SparseFloatMatrixMarketReceipt{}, e
+ 		}
+-		buf = append(buf, sparseFloatSpoolRecord{row - 1, c - 1, bits})
++		if symmetry != "general" && (row < c || symmetry == "skew-symmetric" && row == c) {
++			return bad("noncanonical lower-triangular coordinate")
++		}
++		if e := appendEntry(sparseFloatSpoolRecord{row - 1, c - 1, bits}); e != nil {
++			return SparseFloatMatrixMarketReceipt{}, e
++		}
++		if symmetry != "general" && row != c {
++			mirror := bits
++			if symmetry == "skew-symmetric" {
++				mirror ^= uint64(1) << (width*8 - 1)
++			}
++			if e := appendEntry(sparseFloatSpoolRecord{c - 1, row - 1, mirror}); e != nil {
++				return SparseFloatMatrixMarketReceipt{}, e
++			}
++		}
+ 		seen++
+-		if len(buf) == sl.RunEntries {
+-			if e := flush(); e != nil {
+-				return SparseFloatMatrixMarketReceipt{}, e
+-			}
+-		}
+ 	}
+ 	if e := sc.Err(); e != nil {
+ 		return SparseFloatMatrixMarketReceipt{}, e
+@@ -343359,10 +343389,10 @@
+ 	if e != nil {
+ 		return SparseFloatMatrixMarketReceipt{}, e
+ 	}
+-	if rec.Entries != n {
++	if rec.Entries != expanded {
+ 		return bad("canonical coverage")
+ 	}
+-	out := SparseFloatMatrixMarketReceipt{InputBytes: maxInput + 1 - lim.N, Archive: rec, InitialRuns: initial, MergePasses: passes, PeakSpoolBytes: acct.peak, SpoolReadBytes: acct.read, SpoolWrittenBytes: acct.written}
++	out := SparseFloatMatrixMarketReceipt{Symmetry: symmetry, StoredEntries: n, InputBytes: maxInput + 1 - lim.N, Archive: rec, InitialRuns: initial, MergePasses: passes, PeakSpoolBytes: acct.peak, SpoolReadBytes: acct.read, SpoolWrittenBytes: acct.written}
+ 	copy(out.InputSHA[:], h.Sum(nil))
+ 	return out, nil
+ }
