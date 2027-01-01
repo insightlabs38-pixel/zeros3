@@ -1,0 +1,15 @@
+=== RUN   TestLiveFirstPackUsage5340
+    regression_test.go:256: remaining=1536 full packs=2 primary_records=1613 live=1609 slots=1613 visited=1609 live_estimate=1609 fixed=false selected=false full_ns=196967.1 scalar_ns=125476.5 batch_ns=162562.1 exact=true
+    regression_test.go:256: remaining=1536 graph packs=2 primary_records=1613 live=1609 slots=1613 visited=1609 live_estimate=1609 fixed=false selected=false full_ns=314782.1 scalar_ns=134934.9 batch_ns=165778.1 exact=true
+    regression_test.go:256: remaining=768 full packs=3 primary_records=1613 live=809 slots=1615 visited=811 live_estimate=811 fixed=false selected=false full_ns=168316.1 scalar_ns=89782.1 batch_ns=220197.0 exact=true
+    regression_test.go:256: remaining=768 graph packs=3 primary_records=1613 live=809 slots=1615 visited=1611 live_estimate=811 fixed=false selected=false full_ns=348978.9 scalar_ns=99697.8 batch_ns=182378.4 exact=true
+    regression_test.go:256: remaining=153 full packs=3 primary_records=1613 live=173 slots=1617 visited=175 live_estimate=175 fixed=false selected=true full_ns=143536.4 scalar_ns=8766.4 batch_ns=15249.6 exact=true
+    regression_test.go:256: remaining=153 graph packs=3 primary_records=1613 live=173 slots=1617 visited=1613 live_estimate=175 fixed=false selected=true full_ns=230636.6 scalar_ns=11892.2 batch_ns=13486.4 exact=true
+    regression_test.go:256: remaining=15 full packs=3 primary_records=1613 live=25 slots=1619 visited=26 live_estimate=26 fixed=false selected=true full_ns=295852.8 scalar_ns=1075.9 batch_ns=1512.2 exact=true
+    regression_test.go:256: remaining=15 graph packs=3 primary_records=1613 live=25 slots=1619 visited=1614 live_estimate=26 fixed=false selected=true full_ns=552937.8 scalar_ns=9819.2 batch_ns=10627.2 exact=true
+    regression_test.go:256: remaining=4 full packs=3 primary_records=1613 live=10 slots=1620 visited=11 live_estimate=11 fixed=false selected=true full_ns=246850.8 scalar_ns=11121.8 batch_ns=814.9 exact=true
+    regression_test.go:256: remaining=4 graph packs=3 primary_records=1613 live=10 slots=1620 visited=1615 live_estimate=11 fixed=false selected=true full_ns=139024.9 scalar_ns=4820.1 batch_ns=3584.6 exact=true
+--- PASS: TestLiveFirstPackUsage5340 (1.84s)
+=== RUN   TestSparseUsageControls5340
+--- PASS: TestSparseUsageControls5340 (0.07s)
+PASS
