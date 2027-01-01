@@ -46,7 +46,13 @@ composes components by shared metadata while each keeps its contract; here one c
   the candidate's extra 0.6 s is LZMA over the collection's metadata (0.47 s; 0.04 s uncoded). Control (random): all three ~22.16 MB.
   First runs coded small values as base64: catalog 1.8 MB; text values made the archive 7.5% smaller than the pin's copy.
 - defects.txt: 10 of 10 planted defects caught. tests.txt: targeted lanes, both modes, race.
+- gate.txt, on the frozen candidate 49efc6e8: **fast PASS** 276 s (3074 pass, 292 skip, 0 failing; 309 of 3366 without a cost).
+  **authority FAIL** 1265 s: retired lane 3572 pass, 282 skip, 1 fail, TestDF236RecordsOnline; native lane 114 pass, 0 failing. Not
+  introduced: DF241 measured it at 4 of 20 on the pin; a writer's last retain passes over the generation the test's reader holds.
+  Fixture corrected (one more retain after the reader stops; assertions unchanged): 40 of 40 runs pass, and it passes alone in the
+  authority and normal lanes. A failed gate plus a focused correction, not a clean authority run.
 
 ## Limits
 Collections in transactions over several roots (so capture revert, apply, workspaces); records in the root transfer protocol
-(a server gets every chunk of a collection's export); `capture send` of a series with a collection.
+(a server gets every chunk of a collection's export); `capture send` of a series with a collection. TestDF201Serving is
+intermittent on the pin (DF241: 5 of 20) and was not touched; it passed in this gate.

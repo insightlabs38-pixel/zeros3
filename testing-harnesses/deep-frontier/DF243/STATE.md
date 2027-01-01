@@ -1,7 +1,8 @@
 # DF243 state
 
-- Status: ACTIVE. Integrator/publisher of DF240-DF243 (DF240, DF241, DF242 contributors); sole gate owner. Last group of DF204-243.
-- Owner token: df243-1d87f27bea12. Lease claimed 2026-12-31T22:02:17Z, renewed 00:20Z, expires 2027-01-01T03:20:05Z.
+- Status: COMPLETE. DF240_COMPLETE DF241_COMPLETE DF242_COMPLETE DF243_COMPLETE DF240_DF241_DF242_DF243_INTEGRATED. Integrator/publisher
+  of DF240-DF243; sole gate owner. Last group of DF204-243: no further group. Published to research/next by fast-forward. Report: README.md.
+- Owner token: df243-1d87f27bea12. Lease claimed 2026-12-31T22:02:17Z, RELEASED at publication 2027-01-01; renewal stopped.
 - Baseline pin: research/next 04a606878c3af11953cc58790b31e7f6a3842b97 (DF236_COMPLETE DF237_COMPLETE DF238_COMPLETE DF239_COMPLETE
   DF236_DF237_DF238_DF239_INTEGRATED, all leases released; FF from b811b52a). Tested source 50c87e6e. Gates there (DF239
   raw/gate.txt): fast PASS 194 s (after test-only fix of TestDF197Lifecycle on d33243ae), then authority PASS 974 s.
@@ -43,3 +44,6 @@
 - Merged: DF240_READY 57ad3602 (82ba57dc), DF242_READY 6f1e9fc5 (9eb165d7), DF241_READY e8f3b049 (source map conflict resolved).
 - Interaction tests added: online=offline archive under the lender; TestDF243Lifecycle (DF241 rules + captures + archives + recovery);
   DF242 table with deletes in TestDF243Workflow. Producer sums, source map, 22 costs. Next: freeze, fast, then authority, publish.
+- Gates (raw/gate.txt): fast PASS 276 s on 49efc6e8; authority FAIL 1265 s (TestDF236RecordsOnline, pin-known 4/20), fixture
+  corrected, 40/40 and both lanes pass alone. Remaining unmet obligation: none of the assignment; the authority gate is not a clean run
+  (disclosed). Architectural limits in README (collections in transactions and in the root transfer protocol).

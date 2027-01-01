@@ -1,0 +1,15 @@
+# DF243 final gates on the frozen combined candidate 49efc6e885905d3415917f59919a78766694fa88 (host 4 vCPU, 15 GiB, Go 1.27.5)
+fast (scripts/validate.sh fast): PASS 276 s. t1run normal -fast 1: 3366 selected of 3980, 3074 pass, 292 skip, 0 unexpected skips,
+  0 failing; 309 of 3366 without a recorded cost (9.2%); bin 9edb431b70ed run 20270101T013020Z-4db6e583e349.
+authority (scripts/validate.sh authority, standard non-race): FAIL rc=1, 1265 s. Lane authority (retired): 3855 selected, 3572 pass,
+  282 skip, 1 fail (TestDF236RecordsOnline, df236_test.go:752 "verify: 7 roots, 0 unreachable, []"; bin 9edb431b70ed run
+  20270101T013504Z-d47e7c44f567); lane native (normal, strict): 125 selected, 114 pass, 11 skip, 0 failing (run 20270101T015453Z-ce655f74e008).
+  Full log kept beside the runner (authority-full.log in the session; evidence t1-authority.json).
+Diagnosis: not introduced. DF241 measured it on the pin 04a60687: 4 of 20 runs, same message. Mechanism: a writer's last
+  RecordsRetain(id, 2) passes over a generation that the test's concurrent reader holds at that instant (retention keeps what a reader
+  has open), so one collection keeps three generations; the test then counts 2*writers roots. Fixture correction (test only,
+  zeros3_df236_test.go): after the reader stops, one more retain per collection before the checks; assertions unchanged.
+Focused correction on the published tree (bin fa128ce4de18): go test -count=20 twice: 40 of 40 pass (pin rate 4/20);
+  t1run -mode authority -tests TestDF236RecordsOnline: 1 pass; -mode normal: 1 pass. Other coverage of the gate is of a binary whose
+  only difference is this test file: not rerun (standing policy: repeat only invalidated coverage). The authority gate is therefore
+  a failed gate plus a focused correction, not a clean run.

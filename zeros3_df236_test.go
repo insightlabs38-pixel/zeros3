@@ -738,6 +738,11 @@ func TestDF236RecordsOnline(t *testing.T) {
 	for err := range fail {
 		t.Fatal(err)
 	}
+	// A writer's last retain passes over a generation that the reader held at that moment (DF243: 4 of 20 runs on the pin
+	// kept a third one); with the reader gone, one more keeps exactly two of each.
+	for i := range ids {
+		must2(s.RecordsRetain(ids[i], 2))
+	}
 	for range 2 {
 		_, err := s.maintainOnline(t.Context(), b4Opts())
 		mustOK(t, err)
