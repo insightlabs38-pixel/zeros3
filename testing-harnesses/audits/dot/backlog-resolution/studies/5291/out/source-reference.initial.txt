@@ -1,0 +1,12 @@
+=== RUN   TestLeaseUnionAndExpiry
+    ledger_test.go:176: versions=5 reserved_union=25119 logical=74705 saved=49586 all_lifetimes_exact=true
+--- PASS: TestLeaseUnionAndExpiry (0.03s)
+=== RUN   TestLeaseCutHelper
+--- PASS: TestLeaseCutHelper (0.00s)
+=== RUN   TestLeaseCrashBoundaries
+    ledger_test.go:277: 8 subprocess exits across reserve, staging, ready, expiry; restart receipts exact
+--- PASS: TestLeaseCrashBoundaries (0.15s)
+=== RUN   TestSourceMismatchNoPublication
+--- PASS: TestSourceMismatchNoPublication (0.01s)
+PASS
+ok  	command-line-arguments	0.200s
