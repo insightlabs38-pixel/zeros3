@@ -1,7 +1,7 @@
 # DF251 state
 
 - Status: **ACTIVE**. Integrator and publisher of DF248-DF251.
-- Owner token: df251-7ff649f71fdb. Lease claimed 2027-01-01T07:01:59Z, expires 2027-01-01T10:01:59Z.
+- Owner token: df251-7ff649f71fdb. Lease claimed 2027-01-01T07:01:59Z, renewed 2027-01-01T08:11:08Z, expires 2027-01-01T11:11:08Z.
 - Baseline pin: research/next 9df15d5785cf8b538df4eba2d986efd1df62c1fb (DF244_COMPLETE DF245_COMPLETE DF246_COMPLETE DF247_COMPLETE
   DF244_DF245_DF246_DF247_INTEGRATED, all leases released), engine blob 022cfe98.
   Gates there (DF247 raw/gate.txt): fast and authority PASS on the frozen binary, each after a first run that failed through its log directory.
@@ -46,3 +46,10 @@ several questions, and comparison of generations.
   (DF250's own `l2`/`dot` and its kernel go at the merge at the latest; its `binary` field too: the field is `vector(float32|float64,D)`).
 - **A graph is opened through DF250's `nearGraph`**: DF249's reader provides nodes, entries, links, keys, node, measure. Whoever is first writes the glue; else DF251 does.
 - One loader in the end: DF248's import/export of files and DF251's staged load meet in DF251's stages; formats that DF248 reads stay.
+
+## Trial merge (08:15Z; c4c63a79, d2488eb0, 0065e574 and DF251 in one tree; tests of all four pass there)
+- Glue in zz_df251g.go: 16zz11 over `vector(float32|float64,D)` fields (annPlan.typed), reranking by `TypedReader.Exact`, 16zz12 over both, AnnList by the
+  index hint of 16zz9. DF250's own glue (code/compose) is compared with it at the merge. Scripts that redo it on later heads are kept by DF251.
+- For DF249 to know: on real data questions like the rows find 0.99, means of two rows 0.74-0.76 at the same effort (50k rows, 512 and 768 dimensions);
+  mode auto of `vectors query` therefore asks 4 times as wide until the answer stays. Nothing is asked of DF249.
+- DF251 waits for DF248_READY, DF249_READY, DF250_READY; its own feature is otherwise done.
