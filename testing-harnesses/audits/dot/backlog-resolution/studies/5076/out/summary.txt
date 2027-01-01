@@ -1,0 +1,66 @@
+iceberg_v3_spark_variant/data/00000-0-cc54c0ad-f5ea-47bb-ad8f-425b498f0d56-0-00001.parquet rows 21 {'actual_variants': 21, 'duplicate_dictionary': 1, 'max_depth': 5, 'nodes': 373, 'noncanonical_object_order': 1, 'nonmonotonic_array': 1, 'nonmonotonic_object': 18}
+  unusual [11, 17, 'UTF-16 key order'] {'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 3, 'noncanonical_object_order': 1, 'nonmonotonic_array': 0, 'nonmonotonic_object': 1} {'t': 'object', 'v': {'！': {'t': 'int', 'v': '2', 'width': 1}, '😀': {'t': 'int', 'v': '1', 'width': 1}}}
+  unusual [18, 20, 'crafted: duplicate dictionary strings'] {'duplicate_dictionary': 1, 'max_depth': 1, 'nodes': 2, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0} {'t': 'object', 'v': {'a': {'t': 'int', 'v': '7', 'width': 1}}}
+  unusual [19, 21, 'crafted: array offsets [2,0,4]'] {'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 3, 'noncanonical_object_order': 0, 'nonmonotonic_array': 1, 'nonmonotonic_object': 0} {'t': 'array', 'v': [{'t': 'int', 'v': '5', 'width': 1}, {'t': 'int', 'v': '6', 'width': 1}]}
+iceberg_v3_variant_avro/data/00000-0-variant.avro rows 5 {'actual_variants': 4, 'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 6, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0, 'null_native_values': 1}
+iceberg_v3_variant_mixed/data/p=1/00000-0-variant.parquet rows 5 {'actual_variants': 4, 'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 6, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0, 'null_native_values': 1}
+iceberg_v3_variant_mixed/data/p=2/00001-0-variant.avro rows 5 {'actual_variants': 4, 'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 6, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0, 'null_native_values': 1}
+iceberg_v3_variant_multipage/data/00000-0-lm-3rg-00001.parquet rows 420 {'actual_variants': 622, 'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 2225, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0, 'null_native_values': 218}
+iceberg_v3_variant_one_row_pages/data/00000-0-1rpp-2rg-00001.parquet rows 40 {'actual_variants': 34, 'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 71, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0, 'null_native_values': 19}
+iceberg_v3_variant_orc/data/00000-0-variant.orc rows 5 {'actual_variants': 4, 'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 6, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0, 'null_native_values': 1}
+trino_nested_variant/data/20260703_115517_00018_wa2kj-fc2bf4c0-5cb6-4bd2-abb2-2eac147adff9.parquet rows 2 {'actual_variants': 13, 'duplicate_dictionary': 0, 'max_depth': 1, 'nodes': 23, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0}
+trino_variant/data/20260629_095655_00023_wa2kj-0f39c7a5-6cc6-4be7-abc0-a45a62dacec5.parquet rows 55 {'actual_variants': 54, 'duplicate_dictionary': 0, 'max_depth': 3, 'nodes': 127, 'noncanonical_object_order': 0, 'nonmonotonic_array': 0, 'nonmonotonic_object': 0, 'null_native_values': 1}
+  [1, 1, 'variant null'] {'t': 'variant-null'}
+  [2, 2, 'bool true'] {'t': 'true'}
+  [3, 3, 'bool false'] {'t': 'false'}
+  [4, 4, 'int32 42'] {'t': 'int', 'v': '42', 'width': 4}
+  [5, 5, 'int8 34'] {'t': 'int', 'v': '34', 'width': 4}
+  [6, 6, 'int8 -34'] {'t': 'int', 'v': '-34', 'width': 4}
+  [7, 7, 'int16 1000'] {'t': 'int', 'v': '1000', 'width': 4}
+  [8, 8, 'int16 -1234'] {'t': 'int', 'v': '-1234', 'width': 4}
+  [9, 9, 'int32 100000'] {'t': 'int', 'v': '100000', 'width': 4}
+  [10, 10, 'int32 12345'] {'t': 'int', 'v': '12345', 'width': 4}
+  [11, 11, 'int32 -12345'] {'t': 'int', 'v': '-12345', 'width': 4}
+  [12, 12, 'int64 1e10'] {'t': 'int', 'v': '10000000000', 'width': 8}
+  [13, 13, 'double 14.3'] {'bits': '9a99999999992c40', 't': 'float', 'v': '14.3', 'width': 8}
+  [14, 14, 'double -14.3'] {'bits': '9a99999999992cc0', 't': 'float', 'v': '-14.3', 'width': 8}
+  [15, 15, 'str hello'] {'t': 'string', 'v': 'hello'}
+  [16, 16, 'str impala'] {'t': 'string', 'v': 'impala'}
+  [17, 17, 'str context'] {'t': 'string', 'v': 'context'}
+  [18, 18, 'str home'] {'t': 'string', 'v': 'home'}
+  [19, 19, 'str mobile'] {'t': 'string', 'v': 'mobile'}
+  [20, 20, 'str Alice'] {'t': 'string', 'v': 'Alice'}
+  [21, 21, 'str iceberg'] {'t': 'string', 'v': 'iceberg'}
+  [22, 22, 'long string x100'] {'t': 'string', 'v': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+  [23, 23, 'escaped string value'] {'t': 'string', 'v': 'a\t"\\\x00b'}
+  [24, 24, 'array [1,2,3]'] {'t': 'array', 'v': [{'t': 'int', 'v': '1', 'width': 4}, {'t': 'int', 'v': '2', 'width': 4}, {'t': 'int', 'v': '3', 'width': 4}]}
+  [25, 25, 'array [1,2,3,4,10]'] {'t': 'array', 'v': [{'t': 'int', 'v': '1', 'width': 4}, {'t': 'int', 'v': '2', 'width': 4}, {'t': 'int', 'v': '3', 'width': 4}, {'t': 'int', 'v': '4', 'width': 4}, {'t': 'int', 'v
+  [26, 26, 'array empty'] {'t': 'array', 'v': []}
+  [27, 27, 'array of string'] {'t': 'array', 'v': [{'t': 'string', 'v': 'iceberg'}, {'t': 'string', 'v': 'string'}]}
+  [28, 28, 'array of array'] {'t': 'array', 'v': [{'t': 'array', 'v': [{'t': 'string', 'v': 'string'}, {'t': 'string', 'v': 'iceberg'}]}, {'t': 'array', 'v': [{'t': 'string', 'v': 'apple'}, {'t': 'string', 'v'
+  [29, 29, 'mixed nested array'] {'t': 'array', 'v': [{'t': 'array', 'v': [{'t': 'string', 'v': 'string'}, {'t': 'string', 'v': 'iceberg'}, {'t': 'int', 'v': '34', 'width': 4}]}, {'t': 'array', 'v': [{'t': 'int', 
+  [30, 30, 'array of objects'] {'t': 'array', 'v': [{'t': 'object', 'v': {'a': {'t': 'int', 'v': '123456789', 'width': 4}, 'c': {'t': 'string', 'v': 'string'}}}, {'t': 'object', 'v': {'a': {'t': 'int', 'v': '123
+  [31, 31, 'obj age/name'] {'t': 'object', 'v': {'age': {'t': 'int', 'v': '30', 'width': 4}, 'name': {'t': 'string', 'v': 'Alice'}}}
+  [32, 32, 'obj age/name/active'] {'t': 'object', 'v': {'active': {'t': 'true'}, 'age': {'t': 'int', 'v': '30', 'width': 4}, 'name': {'t': 'string', 'v': 'Alice'}}}
+  [33, 33, 'obj page/retries'] {'t': 'object', 'v': {'page': {'t': 'string', 'v': 'home'}, 'retries': {'t': 'int', 'v': '3', 'width': 4}}}
+  [34, 34, 'obj nested data/items'] {'t': 'object', 'v': {'data': {'t': 'object', 'v': {'items': {'t': 'array', 'v': [{'t': 'int', 'v': '10', 'width': 4}, {'t': 'int', 'v': '20', 'width': 4}, {'t': 'int', 'v': '30', 
+  [35, 35, 'obj 6-field nested'] {'t': 'object', 'v': {'context': {'t': 'object', 'v': {'page': {'t': 'string', 'v': 'home'}, 'retries': {'t': 'int', 'v': '3', 'width': 4}}}, 'device': {'t': 'string', 'v': 'mobile
+  [36, 36, 'obj escaped keys'] {'t': 'object', 'v': {'a"b': {'t': 'int', 'v': '1', 'width': 4}, 'c\\d': {'t': 'int', 'v': '2', 'width': 4}, 'e\nf': {'t': 'int', 'v': '3', 'width': 4}}}
+  [37, 37, 'obj ctrl-char keys'] {'t': 'object', 'v': {'a\x08b': {'t': 'int', 'v': '10', 'width': 4}, 'c\x0cd': {'t': 'int', 'v': '30', 'width': 4}, 'e\x01f': {'t': 'int', 'v': '20', 'width': 4}}}
+  [38, 38, 'obj large field ids'] {'t': 'object', 'v': {'f0': {'t': 'int', 'v': '42', 'width': 4}, 'f299': {'t': 'int', 'v': '7', 'width': 4}}}
+  [39, 39, 'obj empty'] {'t': 'object', 'v': {}}
+  [40, 40, 'obj null + string'] {'t': 'object', 'v': {'a': {'t': 'variant-null'}, 'd': {'t': 'string', 'v': 'iceberg'}}}
+  [41, 41, 'obj string + array'] {'t': 'object', 'v': {'a': {'t': 'int', 'v': '123456789', 'width': 4}, 'c': {'t': 'array', 'v': [{'t': 'string', 'v': 'string'}, {'t': 'string', 'v': 'iceberg'}]}}}
+  [42, 50, 'decimal4 3.14'] {'scale': 2, 't': 'decimal', 'unscaled': '314', 'width': 4}
+  [43, 51, 'decimal4 123456.789'] {'scale': 3, 't': 'decimal', 'unscaled': '123456789', 'width': 4}
+  [44, 52, 'decimal8 -1.23e8..'] {'scale': 9, 't': 'decimal', 'unscaled': '-123456789987654321', 'width': 8}
+  [45, 53, 'decimal16 big'] {'scale': 9, 't': 'decimal', 'unscaled': '9876543210123456789', 'width': 16}
+  [46, 54, 'float -10.11'] {'bits': '8fc221c1', 't': 'float', 'v': '-10.109999656677246', 'width': 4}
+  [47, 55, 'date 2024-11-07'] {'t': 'date-days', 'v': '20034'}
+  [48, 56, 'date 1957-11-07'] {'t': 'date-days', 'v': '-4438'}
+  [49, 57, 'binary 0a0b0c0d'] {'hex': '0a0b0c0d', 't': 'binary'}
+  [50, 58, 'time 12:33:54.123456'] {'t': 'time-micros', 'v': '45234123456'}
+  [51, 59, 'ts ntz micros'] {'t': 'timestamp-ntz-micros', 'v': '1730982834123456'}
+  [52, 60, 'ts ntz nanos'] {'t': 'timestamp-ntz-nanos', 'v': '-383397965876543211'}
+  [53, 61, 'ts tz micros'] {'t': 'timestamp-micros', 'v': '1730982834123456'}
+  [54, 62, 'uuid'] {'hex': 'f24f9b6481fa49d1b74e8c09a6e31c56', 't': 'uuid'}

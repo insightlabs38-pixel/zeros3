@@ -1,0 +1,92 @@
+=== RUN   TestArchiveLZRCStageAttribution5074
+    reference_test.go:77: label=go-source input=4194304 sha=4a464b560615981026e269e19c87722e385f5250c1c446377f457335b0947be7 encoded_sha=4952d0b4f5aa58021f41e8b0845224902a41545630007c4901856113ddbc0b40 callbacks=80642 stock_ms=7569.816 traced_ms=7515.238 gc=3 gc_pause_ms=5.457 exact=true
+    reference_test.go:81: label=go-source transition=emit-end->finish-end samples=1 p95_ms=0.000 max_ms=0.000
+    reference_test.go:81: label=go-source transition=emit-end->parse-start samples=3694 p95_ms=0.000 max_ms=0.263
+    reference_test.go:81: label=go-source transition=emit-end->price-start samples=1335 p95_ms=0.000 max_ms=5.888
+    reference_test.go:81: label=go-source transition=encoder-start->setup-done samples=1 p95_ms=0.805 max_ms=0.805
+    reference_test.go:81: label=go-source transition=finish-end->outer-return samples=1 p95_ms=13.487 max_ms=13.487
+    reference_test.go:81: label=go-source transition=outer-start->encoder-start samples=1 p95_ms=10.755 max_ms=10.755
+    reference_test.go:81: label=go-source transition=parse-64->parse-64 samples=57845 p95_ms=0.207 max_ms=277.485
+    reference_test.go:81: label=go-source transition=parse-64->parse-end samples=5030 p95_ms=0.125 max_ms=10.757
+    reference_test.go:81: label=go-source transition=parse-end->emit-end samples=5030 p95_ms=0.146 max_ms=32.245
+    reference_test.go:81: label=go-source transition=parse-start->parse-64 samples=5030 p95_ms=0.000 max_ms=17.444
+    reference_test.go:81: label=go-source transition=price-end->parse-start samples=1336 p95_ms=0.000 max_ms=2.957
+    reference_test.go:81: label=go-source transition=price-start->price-end samples=1336 p95_ms=0.046 max_ms=6.148
+    reference_test.go:81: label=go-source transition=setup-done->price-start samples=1 p95_ms=0.080 max_ms=0.080
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=3160146..3160210 ms=277.485
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=3160018..3160082 ms=239.543
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=1584419..1584483 ms=237.838
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=1584483..1584547 ms=221.847
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=3160402..3160466 ms=179.539
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=1584547..1584611 ms=121.568
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=3160210..3160274 ms=112.687
+    reference_test.go:85: label=go-source top_gap=parse-64->parse-64 positions=3160466..3160530 ms=98.767
+    reference_test.go:77: label=go-elf input=4194304 sha=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce encoded_sha=812e86e2501fd08d3509679ad4c4291d7faa47009f5f250e3f2d9f4197b7b7e0 callbacks=78604 stock_ms=9022.216 traced_ms=9991.219 gc=3 gc_pause_ms=8.009 exact=true
+    reference_test.go:81: label=go-elf transition=emit-end->finish-end samples=1 p95_ms=0.000 max_ms=0.000
+    reference_test.go:81: label=go-elf transition=emit-end->parse-start samples=3186 p95_ms=0.000 max_ms=7.190
+    reference_test.go:81: label=go-elf transition=emit-end->price-start samples=1219 p95_ms=0.000 max_ms=0.050
+    reference_test.go:81: label=go-elf transition=encoder-start->setup-done samples=1 p95_ms=0.342 max_ms=0.342
+    reference_test.go:81: label=go-elf transition=finish-end->outer-return samples=1 p95_ms=12.912 max_ms=12.912
+    reference_test.go:81: label=go-elf transition=outer-start->encoder-start samples=1 p95_ms=17.654 max_ms=17.654
+    reference_test.go:81: label=go-elf transition=parse-64->parse-64 samples=58535 p95_ms=0.296 max_ms=248.525
+    reference_test.go:81: label=go-elf transition=parse-64->parse-end samples=4406 p95_ms=0.174 max_ms=71.665
+    reference_test.go:81: label=go-elf transition=parse-end->emit-end samples=4406 p95_ms=0.221 max_ms=13.486
+    reference_test.go:81: label=go-elf transition=parse-start->parse-64 samples=4406 p95_ms=0.000 max_ms=17.794
+    reference_test.go:81: label=go-elf transition=price-end->parse-start samples=1220 p95_ms=0.000 max_ms=0.870
+    reference_test.go:81: label=go-elf transition=price-start->price-end samples=1220 p95_ms=0.036 max_ms=0.483
+    reference_test.go:81: label=go-elf transition=setup-done->price-start samples=1 p95_ms=0.003 max_ms=0.003
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=3890960..3891024 ms=248.525
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=3890896..3890960 ms=221.005
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=3890832..3890896 ms=219.571
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=2945334..2945398 ms=205.560
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=1770367..1770431 ms=142.436
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=1770175..1770239 ms=116.474
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=682936..683000 ms=106.062
+    reference_test.go:85: label=go-elf top_gap=parse-64->parse-64 positions=1770111..1770175 ms=98.202
+    reference_test.go:77: label=position-plain input=4194304 sha=8506976d1f7ca6046007d845e200cbdff81cb11cddda2a413a6dae6744e5e3be encoded_sha=5bd23f1630ea21e407c1242fa865d48fdeeb85b9b26c261136d20ecb75ea310e callbacks=65552 stock_ms=109.253 traced_ms=97.593 gc=1 gc_pause_ms=0.474 exact=true
+    reference_test.go:81: label=position-plain transition=emit-end->finish-end samples=1 p95_ms=0.000 max_ms=0.000
+    reference_test.go:81: label=position-plain transition=emit-end->parse-start samples=13505 p95_ms=0.000 max_ms=0.005
+    reference_test.go:81: label=position-plain transition=emit-end->price-start samples=1920 p95_ms=0.000 max_ms=0.059
+    reference_test.go:81: label=position-plain transition=encoder-start->setup-done samples=1 p95_ms=0.276 max_ms=0.276
+    reference_test.go:81: label=position-plain transition=finish-end->outer-return samples=1 p95_ms=0.027 max_ms=0.027
+    reference_test.go:81: label=position-plain transition=outer-start->encoder-start samples=1 p95_ms=2.026 max_ms=2.026
+    reference_test.go:81: label=position-plain transition=parse-64->parse-64 samples=1 p95_ms=0.338 max_ms=0.338
+    reference_test.go:81: label=position-plain transition=parse-64->parse-end samples=15426 p95_ms=0.002 max_ms=3.225
+    reference_test.go:81: label=position-plain transition=parse-end->emit-end samples=15426 p95_ms=0.000 max_ms=1.340
+    reference_test.go:81: label=position-plain transition=parse-start->parse-64 samples=15426 p95_ms=0.000 max_ms=1.444
+    reference_test.go:81: label=position-plain transition=price-end->parse-start samples=1921 p95_ms=0.000 max_ms=0.013
+    reference_test.go:81: label=position-plain transition=price-start->price-end samples=1921 p95_ms=0.013 max_ms=2.171
+    reference_test.go:81: label=position-plain transition=setup-done->price-start samples=1 p95_ms=0.001 max_ms=0.001
+    reference_test.go:85: label=position-plain top_gap=parse-64->parse-end positions=609615..609888 ms=3.225
+    reference_test.go:85: label=position-plain top_gap=parse-64->parse-end positions=2986961..2987234 ms=2.848
+    reference_test.go:85: label=position-plain top_gap=parse-64->parse-end positions=3276914..3277187 ms=2.635
+    reference_test.go:85: label=position-plain top_gap=price-start->price-end positions=641829..641829 ms=2.171
+    reference_test.go:85: label=position-plain top_gap=outer-start->encoder-start positions=0..0 ms=2.026
+    reference_test.go:85: label=position-plain top_gap=parse-start->parse-64 positions=3751060..3751060 ms=1.444
+    reference_test.go:85: label=position-plain top_gap=parse-end->emit-end positions=2979590..2979590 ms=1.340
+    reference_test.go:85: label=position-plain top_gap=parse-end->emit-end positions=1883234..1883234 ms=0.837
+    reference_test.go:77: label=position-zstd input=3682777 sha=3aa374d32a757cd4ec77fe546455634e22195353b97889c996e7dd0e3d835451 encoded_sha=a0ca210ac40ce40ae705535387d7ccea3145c53949b281617bde0bff155c968e callbacks=74919 stock_ms=3375.813 traced_ms=2628.764 gc=4 gc_pause_ms=6.590 exact=true
+    reference_test.go:81: label=position-zstd transition=emit-end->finish-end samples=1 p95_ms=0.000 max_ms=0.000
+    reference_test.go:81: label=position-zstd transition=emit-end->parse-start samples=13579 p95_ms=0.000 max_ms=0.511
+    reference_test.go:81: label=position-zstd transition=emit-end->price-start samples=1595 p95_ms=0.000 max_ms=0.001
+    reference_test.go:81: label=position-zstd transition=encoder-start->setup-done samples=1 p95_ms=24.918 max_ms=24.918
+    reference_test.go:81: label=position-zstd transition=finish-end->outer-return samples=1 p95_ms=6.897 max_ms=6.897
+    reference_test.go:81: label=position-zstd transition=outer-start->encoder-start samples=1 p95_ms=128.218 max_ms=128.218
+    reference_test.go:81: label=position-zstd transition=parse-64->parse-64 samples=11022 p95_ms=0.302 max_ms=57.294
+    reference_test.go:81: label=position-zstd transition=parse-64->parse-end samples=15175 p95_ms=0.149 max_ms=39.300
+    reference_test.go:81: label=position-zstd transition=parse-end->emit-end samples=15175 p95_ms=0.011 max_ms=7.361
+    reference_test.go:81: label=position-zstd transition=parse-start->parse-64 samples=15175 p95_ms=0.000 max_ms=22.520
+    reference_test.go:81: label=position-zstd transition=price-end->parse-start samples=1596 p95_ms=0.000 max_ms=0.002
+    reference_test.go:81: label=position-zstd transition=price-start->price-end samples=1596 p95_ms=0.015 max_ms=5.544
+    reference_test.go:81: label=position-zstd transition=setup-done->price-start samples=1 p95_ms=0.005 max_ms=0.005
+    reference_test.go:85: label=position-zstd top_gap=outer-start->encoder-start positions=0..0 ms=128.218
+    reference_test.go:85: label=position-zstd top_gap=parse-64->parse-64 positions=2564553..2564617 ms=57.294
+    reference_test.go:85: label=position-zstd top_gap=parse-64->parse-end positions=913508..913575 ms=39.300
+    reference_test.go:85: label=position-zstd top_gap=encoder-start->setup-done positions=0..0 ms=24.918
+    reference_test.go:85: label=position-zstd top_gap=parse-start->parse-64 positions=2947565..2947565 ms=22.520
+    reference_test.go:85: label=position-zstd top_gap=parse-64->parse-64 positions=2564617..2564681 ms=21.500
+    reference_test.go:85: label=position-zstd top_gap=parse-64->parse-end positions=913436..913508 ms=11.915
+    reference_test.go:85: label=position-zstd top_gap=parse-64->parse-64 positions=3339698..3339762 ms=8.560
+--- PASS: TestArchiveLZRCStageAttribution5074 (41.76s)
+PASS
+ok  	command-line-arguments	41.783s

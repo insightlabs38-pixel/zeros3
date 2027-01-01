@@ -1,0 +1,14 @@
+DuckDB 2.0.1
+iceberg_v3_spark_variant/data/00000-0-cc54c0ad-f5ea-47bb-ad8f-425b498f0d56-0-00001.parquet independent DuckDB logical VARIANT exact 21
+iceberg_v3_variant_mixed/data/p=1/00000-0-variant.parquet independent DuckDB logical VARIANT exact 4
+iceberg_v3_variant_multipage/data/00000-0-lm-3rg-00001.parquet independent physical pair multiset exact 622
+iceberg_v3_variant_one_row_pages/data/00000-0-1rpp-2rg-00001.parquet independent physical pair multiset exact 34
+trino_nested_variant/data/20260703_115517_00018_wa2kj-fc2bf4c0-5cb6-4bd2-abb2-2eac147adff9.parquet independent physical pair multiset exact 13
+trino_variant/data/20260629_095655_00023_wa2kj-0f39c7a5-6cc6-4be7-abc0-a45a62dacec5.parquet independent physical pair multiset exact 54
+iceberg_v3_spark_variant documented 21 rows exact, producer-order exception separately labeled
+iceberg_v3_variant_avro/data/00000-0-variant.avro Java documented semantics exact; SQL vs variant null distinct
+iceberg_v3_variant_mixed/data/p=1/00000-0-variant.parquet Java documented semantics exact; SQL vs variant null distinct
+iceberg_v3_variant_mixed/data/p=2/00001-0-variant.avro Java documented semantics exact; SQL vs variant null distinct
+iceberg_v3_variant_multipage all nonnull Variant position values exact 622
+iceberg_v3_variant_one_row_pages all nonnull Variant position values exact 34
+iceberg_v3_variant_orc/data/00000-0-variant.orc Java documented semantics exact; SQL vs variant null distinct

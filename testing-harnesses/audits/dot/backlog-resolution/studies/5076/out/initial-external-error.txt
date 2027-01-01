@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5076/verify.py", line 23, in <module>
+    assert expected==actual,(p,len(expected),len(actual))
+           ^^^^^^^^^^^^^^^^
+AssertionError: (PosixPath('/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/fixtures/impala5076/iceberg_v3_spark_variant/data/00000-0-cc54c0ad-f5ea-47bb-ad8f-425b498f0d56-0-00001.parquet'), 21, 0)

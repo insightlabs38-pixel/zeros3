@@ -83,7 +83,7 @@ func TestDeriveJSONProjection5070(t *testing.T) {
 			for _, p := range names {
 				f, e := rd.Open(p)
 				must(e)
-				b, e := io.ReadAll(f)
+				b, e := io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
 				must(e)
 				h := sha256.Sum256(b)
 				if hex.EncodeToString(h[:]) != x.hash {

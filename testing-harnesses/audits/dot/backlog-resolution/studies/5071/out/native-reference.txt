@@ -1,0 +1,16 @@
+=== RUN   TestRecordBaseDescriptors5071
+    reference_test.go:185: phase=0 mode=stock wire=8470120 node_bytes=5772659 chunk_bytes=2635648 alloc=37208064 wall_ms=97.124
+    reference_test.go:212: phase=0 mode=1 wire=8470120 node_bytes=5772659 chunk_bytes=2635648 alloc=37207104 wall_ms=49.845 base_nodes=0 base_leaves=0 base_raw=0 descriptors=0 matched=0 candidates=0 exact=true
+    reference_test.go:212: phase=0 mode=2 wire=8470120 node_bytes=5772659 chunk_bytes=2635648 alloc=37206912 wall_ms=61.673 base_nodes=0 base_leaves=0 base_raw=0 descriptors=0 matched=0 candidates=0 exact=true
+    reference_test.go:234: phase=0 label=base generation=2 records=16128 full_wire=8470120 inc_wire=8470120 full_node_bytes=5772659 inc_node_bytes=5772659 full_chunk_bytes=2635648 inc_chunk_bytes=2635648 exact_same_root_base_known=0 exact_head_missing_node_chunk_bytes=8408307 missing_nodes=1522 missing_chunks=131 source_corpus_sha=a87064586529938f3072fe6a40a67b7dd3a0daacc1d760ca27abbc8c8a8364d6 exact=true
+    reference_test.go:185: phase=1 mode=stock wire=8298814 node_bytes=635409 chunk_bytes=7651720 alloc=40272096 wall_ms=282.514
+    reference_test.go:212: phase=1 mode=1 wire=8298814 node_bytes=635409 chunk_bytes=7651720 alloc=40337704 wall_ms=136.911 base_nodes=1522 base_leaves=1479 base_raw=5772659 descriptors=131 matched=131 candidates=0 exact=true
+    reference_test.go:212: phase=1 mode=2 wire=8298814 node_bytes=635409 chunk_bytes=7651720 alloc=41503544 wall_ms=55.666 base_nodes=1522 base_leaves=1479 base_raw=5772659 descriptors=131 matched=0 candidates=163 exact=true
+    reference_test.go:234: phase=1 label=settled generation=3 records=16409 full_wire=16768717 inc_wire=8298814 full_node_bytes=6408068 inc_node_bytes=635409 full_chunk_bytes=10287368 inc_chunk_bytes=7651720 exact_same_root_base_known=7843561 exact_head_missing_node_chunk_bytes=8287129 missing_nodes=140 missing_chunks=163 source_corpus_sha=a87064586529938f3072fe6a40a67b7dd3a0daacc1d760ca27abbc8c8a8364d6 exact=true
+    reference_test.go:185: phase=2 mode=stock wire=2109794 node_bytes=359010 chunk_bytes=1745316 alloc=11320512 wall_ms=10.110
+    reference_test.go:212: phase=2 mode=1 wire=361925 node_bytes=359010 chunk_bytes=0 alloc=3064480 wall_ms=4.357 base_nodes=1538 base_leaves=1496 base_raw=5843322 descriptors=294 matched=294 candidates=0 exact=true
+    reference_test.go:212: phase=2 mode=2 wire=361925 node_bytes=359010 chunk_bytes=0 alloc=3743400 wall_ms=6.336 base_nodes=1535 base_leaves=1493 base_raw=5836817 descriptors=200 matched=69 candidates=69 exact=true
+    reference_test.go:234: phase=2 label=epoch9 generation=4 records=16428 full_wire=17130425 inc_wire=2109794 full_node_bytes=6767078 inc_node_bytes=359010 full_chunk_bytes=10287368 inc_chunk_bytes=1745316 exact_same_root_base_known=14304510 exact_head_missing_node_chunk_bytes=359010 missing_nodes=66 missing_chunks=0 source_corpus_sha=a87064586529938f3072fe6a40a67b7dd3a0daacc1d760ca27abbc8c8a8364d6 exact=true
+--- PASS: TestRecordBaseDescriptors5071 (4.18s)
+PASS
+ok  	command-line-arguments	4.775s

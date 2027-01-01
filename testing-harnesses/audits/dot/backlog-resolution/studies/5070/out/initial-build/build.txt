@@ -1,0 +1,2 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:86:24: cannot use f (variable of type *FileTreeFileReader) as io.Reader value in argument to io.ReadAll: *FileTreeFileReader does not implement io.Reader (missing method Read)

@@ -1,5 +1,5 @@
 from pathlib import Path
-import hashlib,json,pyarrow as pa,pyarrow.parquet as pq
+import hashlib,json,re,pyarrow as pa,pyarrow.parquet as pq
 root=Path(__file__).resolve().parents[2];src=root/'fixtures/impala5072';out=Path('/tmp/zs-pqids5073');out.mkdir(exist_ok=True)
 def field(name,typ,id=None):return pa.field(name,typ,metadata=None if id is None else {b'PARQUET:field_id':str(id).encode()})
 # Actual Arrow-produced optional presence, signed IDs, and nested ancestry.
@@ -14,4 +14,20 @@ def schema_rows(fields,trail=(),ids=()):
   else:yield dict(path=p,ids=q)
 for p in sorted(src.rglob('*.parquet'))+[out/'ids.parquet']:
  file=pq.ParquetFile(p);b=p.read_bytes()
- print(json.dumps(dict(path=str(p.relative_to(root)) if p.is_relative_to(root) else str(p),sha256=hashlib.sha256(b).hexdigest(),bytes=len(b),rows=file.metadata.num_rows,columns=list(schema_rows(file.schema_arrow))),sort_keys=True))
+ # Arrow schema metadata can preserve an application field ID that its
+ # Parquet writer does not serialize, notably negative IDs. Use the physical
+ # Parquet schema display (which marks absent IDs as -1) for this bounded
+ # struct-only case set, and cross-check path names against Arrow fields.
+ display=[];stack=[]
+ for line in str(file.schema).splitlines():
+  m=re.match(r'^([ ]*)(?:required|optional|repeated) (.+?) field_id=(-?\d+) ([^ ;{]+)',line)
+  if not m:continue
+  indent,typ,fid,name=m.groups();depth=len(indent)//2
+  if depth==0:continue
+  stack=stack[:depth-1]
+  idv=None if int(fid)==-1 else int(fid)
+  if typ=='group':stack.append((name,idv))
+  else:display.append(dict(path=[x[0] for x in stack]+[name],ids=[x[1] for x in stack]+[idv]))
+ logical=list(schema_rows(file.schema_arrow))
+ assert [list(x['path']) for x in logical]==[x['path'] for x in display],p
+ print(json.dumps(dict(path=str(p.relative_to(root)) if p.is_relative_to(root) else str(p),sha256=hashlib.sha256(b).hexdigest(),bytes=len(b),rows=file.metadata.num_rows,columns=display),sort_keys=True))
