@@ -348224,7 +348224,7 @@ func (s *Store) annOpenFor(id string, gen uint64, x *vecReads) (*AnnReader, erro
 	}
 	var r *AnnReader
 	if x.on() && s.vols.ann.get(rd.root.commit) == nil {
-		err = x.head(rd, [2]string{"", annRowKey}, [2]string{annDeadKey, annFrontKey}, [2]string{cellCentreKey, cellEndKey}) // the page where walks begin is for walks alone, which ask for it
+		err = x.head(rd, [2]string{annDeadKey, annFrontKey}, [2]string{cellCentreKey, cellEndKey}) // the page where walks begin is for walks alone, which ask for it
 	}
 	if err == nil {
 		r, err = s.annOpen(rd)
@@ -355656,7 +355656,7 @@ func (s *Store) quantOpenBy(id string, gen uint64, x *vecReads) (*QuantReader, e
 		return nil, err
 	}
 	if x.on() && s.vols.quant.index(rd.root.commit, nil) == nil {
-		if err := x.head(rd, [2]string{"", quantRouteKey}, [2]string{quantDirKey, "\xff"}); err != nil {
+		if err := x.head(rd, [2]string{quantBookKey, quantRouteKey}, [2]string{quantDirKey, "\xff"}); err != nil {
 			rd.Close()
 			return nil, err
 		}
@@ -360817,10 +360817,14 @@ func (s *Store) vectorFor(id string, src *RecordsRoot) (r *RecordsRoot, done fun
 	return x.Root(), x.Close, nil
 }
 
-// head charges and starts the reads of all that opening an index reads, in one round: of the keys in some ranges, [from, to) each.
+// head charges and starts the reads of all that opening an index reads, in one round: its definition, its state, the report on it, and the keys in some
+// ranges, [from, to) each.
 func (x *vecReads) head(rd *RecordsReader, ranges ...[2]string) error {
 	if !x.on() {
 		return nil
+	}
+	for _, key := range []string{annKeyDef, annKeyReport, annKeyState} {
+		ranges = append(ranges, [2]string{key, key + "\x00"})
 	}
 	if err := x.nodes(rd.root.tree, func(lo, hi string) bool {
 		return slices.ContainsFunc(ranges, func(r [2]string) bool { return lo < r[1] && (hi == "" || hi > r[0]) })

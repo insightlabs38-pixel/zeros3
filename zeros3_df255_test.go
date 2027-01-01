@@ -51,8 +51,9 @@ type df255Counted struct {
 }
 
 func (w *df255Counted) Write(p []byte) (int, error) {
+	w.d.bytes.Add(int64(len(p))) // first: whoever reads it may be done, and compare, before Write returns
 	n, err := w.ResponseWriter.Write(p)
-	w.d.bytes.Add(int64(n))
+	w.d.bytes.Add(int64(n - len(p)))
 	return n, err
 }
 
@@ -107,6 +108,7 @@ type df255Case struct {
 // Every distance lies between the bounds that the codes give, and the rows that nearCells leaves out are farther than k others.
 func TestDF255Cells(t *testing.T) {
 	r := rand.New(rand.NewPCG(255, 1))
+	df249Set(t, &annFlat, 100)
 	df249Set(t, &annPageBytes, 512)
 	s := newTestStore(t)
 	for i, c := range []df255Case{{"l2sq", "float32"}, {"cosine", "float32"}, {"ip", "float32"}, {"l2sq", "float64"}, {"cosine", "float64"}} {
@@ -255,7 +257,26 @@ func TestDF255Cells(t *testing.T) {
 				x.Close()
 				src.Close()
 			}
-			check(nil)
+			var twice [][]float64 // where rows are that lie in several cells: each is the nearest to itself, once
+			if kind == "cells" {
+				x := must2(s.AnnOpen(ix.ID, 0))
+				times := map[string]int{}
+				for cell := range uint32(len(x.g.cells.refs)) {
+					for _, key := range must2(x.g.cellPages(t.Context(), []uint32{cell}, &annIO{}))[0].keys {
+						if times[key]++; times[key] == 2 && len(twice) < 60 {
+							v := make([]float64, dim)
+							for j := range v {
+								v[j] = typ.vecElem(vals[key], j)
+							}
+							twice = append(twice, v)
+						}
+					}
+				}
+				if x.Close(); dim > 1 && len(twice) < 20 {
+					t.Fatalf("%v: %d rows are in several of %d cells", c, len(twice), len(x.g.cells.refs))
+				}
+			}
+			check(twice)
 			// Rows go elsewhere, or go: the index still has the codes of where they were, and questions are asked right there.
 			ops = ops[:0]
 			var left [][]float64
@@ -428,6 +449,9 @@ func TestDF255Ways(t *testing.T) {
 		}
 		if got := net.gets.Load(); got != st.Reads.Requests || net.bytes.Load() != st.Reads.Remote || st.Reads.Wanted > st.Reads.Remote {
 			t.Fatalf("round %d, %s, like %v, where %v: the remote was asked %d times for %d bytes, the account says %+v", round, st.Way, self != nil, q.Where != nil, got, net.bytes.Load(), *st.Reads)
+		}
+		if st.Way == "codes" && st.Reads.Rounds > int64(20*len(asks)) {
+			t.Fatalf("%+v: %d waits for the link", st.IndexAt, st.Reads.Rounds)
 		}
 		remote += b2i(st.Reads.Requests > 0)
 		if gen == gens[3] && st.Reads.Requests > 0 {
