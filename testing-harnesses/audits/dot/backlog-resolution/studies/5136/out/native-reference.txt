@@ -1,0 +1,9 @@
+=== RUN   TestTypedDerivedPartitionInvalidation5136
+    reference_test.go:253: phase=1 same_schema=true raw_diff_callbacks=20 partitions_recomputed=0 total_partitions=43 projected_rows_touched=0 full_source_logical=1161052 selected_source_logical=0 changed_payload_bytes=0 exact=true
+    reference_test.go:253: phase=2 same_schema=true raw_diff_callbacks=20 partitions_recomputed=4 total_partitions=43 projected_rows_touched=2048 full_source_logical=1161048 selected_source_logical=96376 changed_payload_bytes=33872 exact=true
+    reference_test.go:253: phase=3 same_schema=true raw_diff_callbacks=1004 partitions_recomputed=43 total_partitions=43 projected_rows_touched=21559 full_source_logical=1161100 selected_source_logical=1161100 changed_payload_bytes=357067 exact=true
+    reference_test.go:253: phase=4 same_schema=true raw_diff_callbacks=20 partitions_recomputed=20 total_partitions=52 projected_rows_touched=5175 full_source_logical=1160926 selected_source_logical=258651 changed_payload_bytes=85679 exact=true
+    reference_test.go:253: phase=5 same_schema=false raw_diff_callbacks=0 partitions_recomputed=52 total_partitions=52 projected_rows_touched=21559 full_source_logical=1160926 selected_source_logical=1160926 changed_payload_bytes=0 exact=true
+--- PASS: TestTypedDerivedPartitionInvalidation5136 (0.65s)
+PASS
+ok  	command-line-arguments	0.677s
