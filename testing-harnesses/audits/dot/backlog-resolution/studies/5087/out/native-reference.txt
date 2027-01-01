@@ -1,0 +1,23 @@
+=== RUN   TestFlatPageReadCacheReference5087
+    reference_test.go:148: file=go-gzip.parquet bytes=402767 supported_chunks=48 refused=0 logical_bytes=[1300257 1188186 1196070] calls=[528 495 195] alloc=[58216904 58492504 59027792] elapsed=[80.774893ms 77.828491ms 76.553256ms] exact=true
+    reference_test.go:148: file=go-none.parquet bytes=755577 supported_chunks=48 refused=0 logical_bytes=[2358873 2246577 2261646] calls=[528 504 246] alloc=[45681472 45968976 46969104] elapsed=[57.183565ms 60.258003ms 64.757571ms] exact=true
+    reference_test.go:148: file=go-snappy.parquet bytes=452981 supported_chunks=48 refused=0 logical_bytes=[1450827 1338810 1346586] calls=[528 501 195] alloc=[47664048 47969952 48622816] elapsed=[482.858206ms 358.418525ms 168.932409ms] exact=true
+    reference_test.go:148: file=go-zstd.parquet bytes=406031 supported_chunks=48 refused=0 logical_bytes=[1309830 1197969 1205775] calls=[528 495 195] alloc=[86000440 86261136 86806352] elapsed=[116.90203ms 110.859279ms 124.747532ms] exact=true
+    reference_test.go:148: file=owid-gzip.parquet bytes=205500 supported_chunks=56 refused=0 logical_bytes=[710271 592569 592569] calls=[672 480 168] alloc=[135893480 136348216 136525416] elapsed=[190.140016ms 173.642236ms 175.226109ms] exact=true
+    reference_test.go:148: file=owid-none.parquet bytes=467453 supported_chunks=56 refused=0 logical_bytes=[1496520 1378389 1378389] calls=[672 513 204] alloc=[121106936 121388136 122226024] elapsed=[349.947403ms 676.684797ms 832.295031ms] exact=true
+    reference_test.go:148: file=owid-snappy.parquet bytes=285936 supported_chunks=56 refused=0 logical_bytes=[949512 833856 833856] calls=[672 495 177] alloc=[122358592 122702624 123207360] elapsed=[232.350077ms 206.891571ms 203.898237ms] exact=true
+    reference_test.go:148: file=owid-zstd.parquet bytes=194325 supported_chunks=56 refused=0 logical_bytes=[675690 559044 559044] calls=[672 480 168] alloc=[171064216 171407352 171603976] elapsed=[729.267875ms 623.651612ms 293.076931ms] exact=true
+    reference_test.go:148: file=delta.parquet bytes=29710 supported_chunks=2 refused=0 logical_bytes=[88665 86415 86415] calls=[12 12 9] alloc=[27638760 27651432 27697512] elapsed=[82.543381ms 71.973573ms 67.408952ms] exact=true
+    reference_test.go:148: file=optional.parquet bytes=39533 supported_chunks=2 refused=0 logical_bytes=[119265 115704 115704] calls=[24 15 12] alloc=[49239096 49241496 49289112] elapsed=[75.299311ms 87.127096ms 89.483327ms] exact=true
+    reference_test.go:148: file=wide-dict.parquet bytes=39489 supported_chunks=2 refused=0 logical_bytes=[119241 115680 115680] calls=[24 15 12] alloc=[49013304 49015704 49063320] elapsed=[90.337341ms 113.551428ms 85.139106ms] exact=true
+    reference_test.go:148: file=00000-0-cc54c0ad-f5ea-47bb-ad8f-425b498f0d56-0-00001.parquet bytes=8538 supported_chunks=4 refused=0 logical_bytes=[15168 10836 10836] calls=[36 24 12] alloc=[3591696 3605744 3602640] elapsed=[12.887423ms 9.158251ms 6.041337ms] exact=true
+    reference_test.go:148: file=00000-0-variant.parquet bytes=1223 supported_chunks=4 refused=0 logical_bytes=[1818 975 975] calls=[36 12 12] alloc=[2523160 2524216 2524200] elapsed=[5.553104ms 974.523µs 5.853635ms] exact=true
+    reference_test.go:148: file=00000-0-lm-3rg-00001.parquet bytes=31439 supported_chunks=27 refused=0 logical_bytes=[315849 74211 74211] calls=[1422 411 81] alloc=[80603040 80637168 80682400] elapsed=[58.491132ms 66.784109ms 56.551365ms] exact=true
+    reference_test.go:148: file=00000-0-1rpp-2rg-00001.parquet bytes=12107 supported_chunks=8 refused=2 logical_bytes=[176895 17745 17745] calls=[984 174 24] alloc=[51106192 51117296 51123824] elapsed=[35.750216ms 33.748715ms 33.504034ms] exact=true
+    reference_test.go:148: file=20260703_115517_00018_wa2kj-fc2bf4c0-5cb6-4bd2-abb2-2eac147adff9.parquet bytes=2537 supported_chunks=7 refused=7 logical_bytes=[1869 1113 1113] calls=[42 21 21] alloc=[2950816 2950848 2950848] elapsed=[1.891919ms 2.436477ms 1.621248ms] exact=true
+    reference_test.go:148: file=20260629_095655_00023_wa2kj-0f39c7a5-6cc6-4be7-abc0-a45a62dacec5.parquet bytes=1963 supported_chunks=4 refused=0 logical_bytes=[8472 4455 4455] calls=[30 18 12] alloc=[2233176 2242776 2237992] elapsed=[4.426959ms 3.305476ms 3.373322ms] exact=true
+--- PASS: TestFlatPageReadCacheReference5087 (8.88s)
+=== RUN   TestFlatPageReadCacheBounds5087
+--- PASS: TestFlatPageReadCacheBounds5087 (0.00s)
+PASS
+ok  	command-line-arguments	8.902s

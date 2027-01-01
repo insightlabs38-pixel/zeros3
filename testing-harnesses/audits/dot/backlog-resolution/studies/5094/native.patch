@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -320165,7 +320165,44 @@
+ 	return copy(p, b), nil
+ }
+ 
++// pqFlatOverlap caches only bytes the flat decoder already requested from
++// its immutable column source. Pages reads a header window that often includes
++// the payload and subsequent tiny pages; reuse its overlap without read-ahead.
++// The wrapper is private to one chunk and never widens a source read.
++type pqFlatOverlap struct {
++	r              io.ReaderAt
++	start, end, at int64
++	buf            []byte
++}
++
++func (w *pqFlatOverlap) ReadAt(b []byte, off int64) (int, error) {
++	if len(b) == 0 {
++		return 0, nil
++	}
++	if off < w.start || off >= w.end || int64(len(b)) > w.end-off {
++		return w.r.ReadAt(b, off)
++	}
++	n := 0
++	if off >= w.at && off-w.at < int64(len(w.buf)) {
++		n = copy(b, w.buf[off-w.at:])
++		if n == len(b) {
++			return n, nil
++		}
++	}
++	m, err := w.r.ReadAt(b[n:], off+int64(n))
++	n += m
++	if n == len(b) && n <= 4096 {
++		w.buf = append(w.buf[:0], b[:n]...)
++		w.at = off
++	}
++	return n, err
++}
++
+ func pqDecodeFlat(r io.ReaderAt, f *repPQFile, c *repPQChunk) (*pqFlat, error) {
++	return pqDecodeFlatUncached(&pqFlatOverlap{r: r, start: c.Start, end: c.End}, f, c)
++}
++
++func pqDecodeFlatUncached(r io.ReaderAt, f *repPQFile, c *repPQChunk) (*pqFlat, error) {
+ 	col := f.Columns[c.Col]
+ 	spec := repPQcolSpec{Phys: col.Phys, TypeLen: col.TypeLen, MaxDef: col.MaxDef, MaxRep: col.MaxRep}
+ 	if spec.MaxRep > 0 {
