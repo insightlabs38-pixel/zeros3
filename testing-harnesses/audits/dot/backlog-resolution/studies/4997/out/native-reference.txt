@@ -1,0 +1,68 @@
+=== RUN   TestTriangleProofCacheTight4997
+    reference_test.go:157: matrix=kos-f32-symmetric cap=0 trim=false rep=0 verify_wire=1874125 hits=0 peak=0 copied=0 ns=134579529
+    reference_test.go:157: matrix=kos-f32-symmetric cap=262144 trim=false rep=0 verify_wire=1724304 hits=11 peak=156526 copied=0 ns=143151006
+    reference_test.go:157: matrix=kos-f32-symmetric cap=262144 trim=true rep=0 verify_wire=1292483 hits=43 peak=256888 copied=944381 ns=202917359
+    reference_test.go:157: matrix=kos-f32-symmetric cap=1048576 trim=false rep=0 verify_wire=1468105 hits=30 peak=934822 copied=0 ns=271185876
+    reference_test.go:157: matrix=kos-f32-symmetric cap=1048576 trim=true rep=0 verify_wire=980961 hits=66 peak=710351 copied=1298957 ns=178946863
+    reference_test.go:157: matrix=kos-f32-symmetric cap=262144 trim=false rep=1 verify_wire=1724304 hits=11 peak=156526 copied=0 ns=278816586
+    reference_test.go:157: matrix=kos-f32-symmetric cap=262144 trim=true rep=1 verify_wire=1292483 hits=43 peak=256888 copied=944381 ns=281487284
+    reference_test.go:157: matrix=kos-f32-symmetric cap=1048576 trim=false rep=1 verify_wire=1468105 hits=30 peak=934822 copied=0 ns=236581347
+    reference_test.go:157: matrix=kos-f32-symmetric cap=1048576 trim=true rep=1 verify_wire=980961 hits=66 peak=710351 copied=1298957 ns=181730538
+    reference_test.go:157: matrix=kos-f32-symmetric cap=0 trim=false rep=1 verify_wire=1874125 hits=0 peak=0 copied=0 ns=175312270
+    reference_test.go:157: matrix=kos-f32-symmetric cap=262144 trim=true rep=2 verify_wire=1292483 hits=43 peak=256888 copied=944381 ns=164134909
+    reference_test.go:157: matrix=kos-f32-symmetric cap=1048576 trim=false rep=2 verify_wire=1468105 hits=30 peak=934822 copied=0 ns=1076077820
+    reference_test.go:157: matrix=kos-f32-symmetric cap=1048576 trim=true rep=2 verify_wire=980961 hits=66 peak=710351 copied=1298957 ns=143977880
+    reference_test.go:157: matrix=kos-f32-symmetric cap=0 trim=false rep=2 verify_wire=1874125 hits=0 peak=0 copied=0 ns=183600948
+    reference_test.go:157: matrix=kos-f32-symmetric cap=262144 trim=false rep=2 verify_wire=1724304 hits=11 peak=156526 copied=0 ns=203861625
+    reference_test.go:216: wide/kos-f32-symmetric span=64 lower=282660 expanded=564552 tiles=78 total=991761 verify=1874125 sample32=980961
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=0 trim=false rep=0 verify_wire=352665 hits=0 peak=0 copied=0 ns=67068777
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=262144 trim=false rep=0 verify_wire=327095 hits=11 peak=139538 copied=0 ns=59089859
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=262144 trim=true rep=0 verify_wire=184177 hits=66 peak=119215 copied=202235 ns=38611393
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=1048576 trim=false rep=0 verify_wire=277219 hits=32 peak=946003 copied=0 ns=62975333
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=1048576 trim=true rep=0 verify_wire=184177 hits=66 peak=119215 copied=202235 ns=56516216
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=262144 trim=false rep=1 verify_wire=327095 hits=11 peak=139538 copied=0 ns=55811177
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=262144 trim=true rep=1 verify_wire=184177 hits=66 peak=119215 copied=202235 ns=38846241
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=1048576 trim=false rep=1 verify_wire=277219 hits=32 peak=946003 copied=0 ns=44100185
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=1048576 trim=true rep=1 verify_wire=184177 hits=66 peak=119215 copied=202235 ns=36722115
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=0 trim=false rep=1 verify_wire=352665 hits=0 peak=0 copied=0 ns=57632239
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=262144 trim=true rep=2 verify_wire=184177 hits=66 peak=119215 copied=202235 ns=32630415
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=1048576 trim=false rep=2 verify_wire=277219 hits=32 peak=946003 copied=0 ns=215892907
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=1048576 trim=true rep=2 verify_wire=184177 hits=66 peak=119215 copied=202235 ns=692262259
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=0 trim=false rep=2 verify_wire=352665 hits=0 peak=0 copied=0 ns=74046153
+    reference_test.go:157: matrix=kos-f32-skew-symmetric cap=262144 trim=false rep=2 verify_wire=327095 hits=11 peak=139538 copied=0 ns=58033224
+    reference_test.go:216: wide/kos-f32-skew-symmetric span=64 lower=42048 expanded=84096 tiles=78 total=194977 verify=352665 sample32=184177
+    reference_test.go:157: matrix=nips-f64-symmetric cap=0 trim=false rep=0 verify_wire=3966535 hits=0 peak=0 copied=0 ns=241188821
+    reference_test.go:157: matrix=nips-f64-symmetric cap=262144 trim=false rep=0 verify_wire=3650648 hits=11 peak=177381 copied=0 ns=209354271
+    reference_test.go:157: matrix=nips-f64-symmetric cap=262144 trim=true rep=0 verify_wire=3047699 hits=32 peak=259411 copied=1255164 ns=1141818049
+    reference_test.go:157: matrix=nips-f64-symmetric cap=1048576 trim=false rep=0 verify_wire=3191380 hits=27 peak=886893 copied=0 ns=181178503
+    reference_test.go:157: matrix=nips-f64-symmetric cap=1048576 trim=true rep=0 verify_wire=2301630 hits=58 peak=1036204 copied=2288280 ns=230961326
+    reference_test.go:157: matrix=nips-f64-symmetric cap=262144 trim=false rep=1 verify_wire=3650648 hits=11 peak=177381 copied=0 ns=179369724
+    reference_test.go:157: matrix=nips-f64-symmetric cap=262144 trim=true rep=1 verify_wire=3047699 hits=32 peak=259411 copied=1255164 ns=901825430
+    reference_test.go:157: matrix=nips-f64-symmetric cap=1048576 trim=false rep=1 verify_wire=3191380 hits=27 peak=886893 copied=0 ns=147746591
+    reference_test.go:157: matrix=nips-f64-symmetric cap=1048576 trim=true rep=1 verify_wire=2301630 hits=58 peak=1036204 copied=2288280 ns=137474061
+    reference_test.go:157: matrix=nips-f64-symmetric cap=0 trim=false rep=1 verify_wire=3966535 hits=0 peak=0 copied=0 ns=167244673
+    reference_test.go:157: matrix=nips-f64-symmetric cap=262144 trim=true rep=2 verify_wire=3047699 hits=32 peak=259411 copied=1255164 ns=147453287
+    reference_test.go:157: matrix=nips-f64-symmetric cap=1048576 trim=false rep=2 verify_wire=3191380 hits=27 peak=886893 copied=0 ns=163810041
+    reference_test.go:157: matrix=nips-f64-symmetric cap=1048576 trim=true rep=2 verify_wire=2301630 hits=58 peak=1036204 copied=2288280 ns=172538009
+    reference_test.go:157: matrix=nips-f64-symmetric cap=0 trim=false rep=2 verify_wire=3966535 hits=0 peak=0 copied=0 ns=330348677
+    reference_test.go:157: matrix=nips-f64-symmetric cap=262144 trim=false rep=2 verify_wire=3650648 hits=11 peak=177381 copied=0 ns=226818017
+    reference_test.go:216: wide/nips-f64-symmetric span=64 lower=294630 expanded=588492 tiles=78 total=2082644 verify=3966535 sample32=2071844
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=0 trim=false rep=0 verify_wire=2299648 hits=0 peak=0 copied=0 ns=150624740
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=262144 trim=false rep=0 verify_wire=2125737 hits=11 peak=170878 copied=0 ns=135303178
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=262144 trim=true rep=0 verify_wire=1619932 hits=44 peak=260309 copied=900780 ns=179394570
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=1048576 trim=false rep=0 verify_wire=1813897 hits=31 peak=1043090 copied=0 ns=161390291
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=1048576 trim=true rep=0 verify_wire=1197807 hits=66 peak=740792 copied=1298637 ns=120431355
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=262144 trim=false rep=1 verify_wire=2125737 hits=11 peak=170878 copied=0 ns=169054965
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=262144 trim=true rep=1 verify_wire=1619932 hits=44 peak=260309 copied=900780 ns=154341141
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=1048576 trim=false rep=1 verify_wire=1813897 hits=31 peak=1043090 copied=0 ns=141649209
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=1048576 trim=true rep=1 verify_wire=1197807 hits=66 peak=740792 copied=1298637 ns=103080420
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=0 trim=false rep=1 verify_wire=2299648 hits=0 peak=0 copied=0 ns=150722078
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=262144 trim=true rep=2 verify_wire=1619932 hits=44 peak=260309 copied=900780 ns=108361404
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=1048576 trim=false rep=2 verify_wire=1813897 hits=31 peak=1043090 copied=0 ns=129239280
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=1048576 trim=true rep=2 verify_wire=1197807 hits=66 peak=740792 copied=1298637 ns=96397082
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=0 trim=false rep=2 verify_wire=2299648 hits=0 peak=0 copied=0 ns=148663945
+    reference_test.go:157: matrix=nips-f64-skew-symmetric cap=262144 trim=false rep=2 verify_wire=2125737 hits=11 peak=170878 copied=0 ns=156375793
+    reference_test.go:216: wide/nips-f64-skew-symmetric span=64 lower=155626 expanded=311252 tiles=78 total=1208607 verify=2299648 sample32=1197807
+--- PASS: TestTriangleProofCacheTight4997 (21.74s)
+PASS
+ok  	command-line-arguments	21.766s

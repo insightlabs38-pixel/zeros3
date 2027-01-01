@@ -1,0 +1,32 @@
+=== RUN   TestActualCoalescedSidecar5015
+    sidecar_test.go:131: rep=0 label=base ops=8000 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=13713 new_bytes=1480725 encode_nodes=13713 encode_bytes=1480725 alloc=9943288 elapsed_ns=155546451 exact=true
+    sidecar_test.go:131: rep=0 label=scatter32 ops=32 root=6499aa0c044233429ab1a245239efa216524c99827af2a0930d513bad415aee6 new_nodes=266 new_bytes=35743 encode_nodes=266 encode_bytes=35743 alloc=561976 elapsed_ns=8413362 exact=true
+    sidecar_test.go:131: rep=0 label=dense32 ops=32 root=3fb4d38e1bc9c36ed966a0c28741e97bfe7d684421df892931e23c42475094e0 new_nodes=65 new_bytes=9287 encode_nodes=65 encode_bytes=9287 alloc=97416 elapsed_ns=1642924 exact=true
+    sidecar_test.go:131: rep=0 label=mixed512 ops=544 root=6ace99d65e65e13ab64636fe41bc3c62b5f5aaaa6f837f803e5a35de0b9e6681 new_nodes=2363 new_bytes=329196 encode_nodes=2363 encode_bytes=329196 alloc=2987464 elapsed_ns=33873637 exact=true
+    sidecar_test.go:131: rep=0 label=revert ops=607 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=0 new_bytes=0 encode_nodes=2517 encode_bytes=347915 alloc=1694384 elapsed_ns=22609441 exact=true
+    sidecar_test.go:131: rep=1 label=base ops=8000 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=13713 new_bytes=1480725 encode_nodes=13713 encode_bytes=1480725 alloc=9844664 elapsed_ns=113483313 exact=true
+    sidecar_test.go:131: rep=1 label=scatter32 ops=32 root=6499aa0c044233429ab1a245239efa216524c99827af2a0930d513bad415aee6 new_nodes=266 new_bytes=35743 encode_nodes=266 encode_bytes=35743 alloc=365240 elapsed_ns=2904092 exact=true
+    sidecar_test.go:131: rep=1 label=dense32 ops=32 root=3fb4d38e1bc9c36ed966a0c28741e97bfe7d684421df892931e23c42475094e0 new_nodes=65 new_bytes=9287 encode_nodes=65 encode_bytes=9287 alloc=195784 elapsed_ns=1174039 exact=true
+    sidecar_test.go:131: rep=1 label=mixed512 ops=544 root=6ace99d65e65e13ab64636fe41bc3c62b5f5aaaa6f837f803e5a35de0b9e6681 new_nodes=2363 new_bytes=329196 encode_nodes=2363 encode_bytes=329196 alloc=2987464 elapsed_ns=30465649 exact=true
+    sidecar_test.go:131: rep=1 label=revert ops=607 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=0 new_bytes=0 encode_nodes=2517 encode_bytes=347915 alloc=1694384 elapsed_ns=22279462 exact=true
+    sidecar_test.go:131: rep=2 label=base ops=8000 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=13713 new_bytes=1480725 encode_nodes=13713 encode_bytes=1480725 alloc=10041912 elapsed_ns=188002968 exact=true
+    sidecar_test.go:131: rep=2 label=scatter32 ops=32 root=6499aa0c044233429ab1a245239efa216524c99827af2a0930d513bad415aee6 new_nodes=266 new_bytes=35743 encode_nodes=266 encode_bytes=35743 alloc=561976 elapsed_ns=4075267 exact=true
+    sidecar_test.go:131: rep=2 label=dense32 ops=32 root=3fb4d38e1bc9c36ed966a0c28741e97bfe7d684421df892931e23c42475094e0 new_nodes=65 new_bytes=9287 encode_nodes=65 encode_bytes=9287 alloc=195784 elapsed_ns=1831113 exact=true
+    sidecar_test.go:131: rep=2 label=mixed512 ops=544 root=6ace99d65e65e13ab64636fe41bc3c62b5f5aaaa6f837f803e5a35de0b9e6681 new_nodes=2363 new_bytes=329196 encode_nodes=2363 encode_bytes=329196 alloc=2889096 elapsed_ns=102898553 exact=true
+    sidecar_test.go:131: rep=2 label=revert ops=607 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=0 new_bytes=0 encode_nodes=2517 encode_bytes=347915 alloc=1694384 elapsed_ns=40410891 exact=true
+    sidecar_test.go:131: rep=3 label=base ops=8000 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=13713 new_bytes=1480725 encode_nodes=13713 encode_bytes=1480725 alloc=9943288 elapsed_ns=122424828 exact=true
+    sidecar_test.go:131: rep=3 label=scatter32 ops=32 root=6499aa0c044233429ab1a245239efa216524c99827af2a0930d513bad415aee6 new_nodes=266 new_bytes=35743 encode_nodes=266 encode_bytes=35743 alloc=660600 elapsed_ns=4896173 exact=true
+    sidecar_test.go:131: rep=3 label=dense32 ops=32 root=3fb4d38e1bc9c36ed966a0c28741e97bfe7d684421df892931e23c42475094e0 new_nodes=65 new_bytes=9287 encode_nodes=65 encode_bytes=9287 alloc=97416 elapsed_ns=1663584 exact=true
+    sidecar_test.go:131: rep=3 label=mixed512 ops=544 root=6ace99d65e65e13ab64636fe41bc3c62b5f5aaaa6f837f803e5a35de0b9e6681 new_nodes=2363 new_bytes=329196 encode_nodes=2363 encode_bytes=329196 alloc=2987464 elapsed_ns=32273957 exact=true
+    sidecar_test.go:131: rep=3 label=revert ops=607 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=0 new_bytes=0 encode_nodes=2517 encode_bytes=347915 alloc=1694384 elapsed_ns=18550809 exact=true
+    sidecar_test.go:131: rep=4 label=base ops=8000 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=13713 new_bytes=1480725 encode_nodes=13713 encode_bytes=1480725 alloc=9943544 elapsed_ns=157352046 exact=true
+    sidecar_test.go:131: rep=4 label=scatter32 ops=32 root=6499aa0c044233429ab1a245239efa216524c99827af2a0930d513bad415aee6 new_nodes=266 new_bytes=35743 encode_nodes=266 encode_bytes=35743 alloc=266872 elapsed_ns=7390838 exact=true
+    sidecar_test.go:131: rep=4 label=dense32 ops=32 root=3fb4d38e1bc9c36ed966a0c28741e97bfe7d684421df892931e23c42475094e0 new_nodes=65 new_bytes=9287 encode_nodes=65 encode_bytes=9287 alloc=195784 elapsed_ns=3011471 exact=true
+    sidecar_test.go:131: rep=4 label=mixed512 ops=544 root=6ace99d65e65e13ab64636fe41bc3c62b5f5aaaa6f837f803e5a35de0b9e6681 new_nodes=2363 new_bytes=329196 encode_nodes=2363 encode_bytes=329196 alloc=3184200 elapsed_ns=31406582 exact=true
+    sidecar_test.go:131: rep=4 label=revert ops=607 root=59a9bf8f0421a6e87ea19eaf8a92448cddf9493d55949b59ab3b5253338da0fe new_nodes=0 new_bytes=0 encode_nodes=2517 encode_bytes=347915 alloc=1694384 elapsed_ns=22234916 exact=true
+--- PASS: TestActualCoalescedSidecar5015 (3.84s)
+=== RUN   TestCoalescedSidecarDifferential5015
+    differential_test.go:131: batches=1536 full_differentials=3072 empty=130 max_current_nodes=183 exact=true
+--- PASS: TestCoalescedSidecarDifferential5015 (5.09s)
+PASS
+ok  	command-line-arguments	9.962s
