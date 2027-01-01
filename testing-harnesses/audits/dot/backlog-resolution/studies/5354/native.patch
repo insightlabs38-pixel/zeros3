@@ -1,0 +1,503 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -375532,6 +375532,500 @@
+ 	}
+ 	return cdfErr("unknown variable")
+ }
++
++// CDFNumericOptions chooses typed-attribute validation. By default numerical
++// missing and validity attributes are accepted when exactly representable in
++// their stored data type; strict mode requires the same type as stored values.
++// Scale and offset must have one common floating type when both are present.
++type CDFNumericOptions struct{ StrictAttributeTypes bool }
++type CDFNumericChunk struct {
++	Type    uint32 // classic CDF numeric output type
++	Values  []byte // big-endian elements, zero payload for missing values
++	Missing []byte // one byte per element, 1 means missing/invalid
++}
++type cdfNumericNumber struct {
++	t    uint32
++	bits uint64
++}
++
++func cdfNumericSize(t uint32) int {
++	switch t {
++	case 1, 7:
++		return 1
++	case 3, 8:
++		return 2
++	case 4, 5, 9:
++		return 4
++	case 6, 10, 11:
++		return 8
++	}
++	return 0
++}
++func cdfNumericSigned(t uint32) bool { return t == 1 || t == 3 || t == 4 || t == 10 }
++func uncdfNumericSigned(t uint32) uint32 {
++	switch t {
++	case 1:
++		return 7
++	case 3:
++		return 8
++	case 4:
++		return 9
++	case 10:
++		return 11
++	}
++	return t
++}
++func cdfNumericFloat(t uint32) bool { return t == 5 || t == 6 }
++func cdfNumericBitMask(t uint32) uint64 {
++	w := cdfNumericSize(t)
++	if w == 8 {
++		return math.MaxUint64
++	}
++	return uint64(1)<<(w*8) - 1
++}
++func cdfNumericRead(t uint32, b []byte) cdfNumericNumber {
++	v := cdfNumericNumber{t: t}
++	switch cdfNumericSize(t) {
++	case 1:
++		v.bits = uint64(b[0])
++	case 2:
++		v.bits = uint64(binary.BigEndian.Uint16(b))
++	case 4:
++		v.bits = uint64(binary.BigEndian.Uint32(b))
++	case 8:
++		v.bits = binary.BigEndian.Uint64(b)
++	}
++	return v
++}
++func (n cdfNumericNumber) i() int64 {
++	switch n.t {
++	case 1:
++		return int64(int8(n.bits))
++	case 3:
++		return int64(int16(n.bits))
++	case 4:
++		return int64(int32(n.bits))
++	default:
++		return int64(n.bits)
++	}
++}
++func (n cdfNumericNumber) f() float64 {
++	switch n.t {
++	case 5:
++		return float64(math.Float32frombits(uint32(n.bits)))
++	case 6:
++		return math.Float64frombits(n.bits)
++	default:
++		if cdfNumericSigned(n.t) {
++			return float64(n.i())
++		}
++		return float64(n.bits)
++	}
++}
++func (n cdfNumericNumber) f32() float32 {
++	if cdfNumericFloat(n.t) {
++		return float32(n.f())
++	}
++	if cdfNumericSigned(n.t) {
++		return float32(n.i())
++	}
++	return float32(n.bits)
++}
++func (n cdfNumericNumber) key() uint64 {
++	if cdfNumericFloat(n.t) {
++		x := n.f()
++		if math.IsNaN(x) {
++			return 0x7ff8000000000000
++		}
++		if x == 0 {
++			return 0
++		}
++	}
++	return n.bits
++}
++func (n cdfNumericNumber) less(o cdfNumericNumber) bool {
++	if cdfNumericFloat(n.t) {
++		return n.f() < o.f()
++	}
++	if cdfNumericSigned(n.t) {
++		return n.i() < o.i()
++	}
++	return n.bits < o.bits
++}
++func (n cdfNumericNumber) nan() bool { return cdfNumericFloat(n.t) && math.IsNaN(n.f()) }
++func (n cdfNumericNumber) write(b []byte) {
++	switch cdfNumericSize(n.t) {
++	case 1:
++		b[0] = byte(n.bits)
++	case 2:
++		binary.BigEndian.PutUint16(b, uint16(n.bits))
++	case 4:
++		binary.BigEndian.PutUint32(b, uint32(n.bits))
++	case 8:
++		binary.BigEndian.PutUint64(b, n.bits)
++	}
++}
++func (n cdfNumericNumber) rat() *big.Rat {
++	r := new(big.Rat)
++	if cdfNumericFloat(n.t) {
++		return r.SetFloat64(n.f())
++	}
++	if cdfNumericSigned(n.t) {
++		return r.SetInt64(n.i())
++	}
++	return r.SetInt(new(big.Int).SetUint64(n.bits))
++}
++func cdfNumericConvert(n cdfNumericNumber, t uint32) (cdfNumericNumber, bool) {
++	if n.t == t {
++		return n, true
++	}
++	if cdfNumericFloat(t) && cdfNumericFloat(n.t) && (math.IsInf(n.f(), 0) || math.IsNaN(n.f()) || n.f() == 0) {
++		if t == 5 {
++			return cdfNumericNumber{t, uint64(math.Float32bits(n.f32()))}, true
++		}
++		return cdfNumericNumber{t, math.Float64bits(n.f())}, true
++	}
++	r := n.rat()
++	if r == nil {
++		return cdfNumericNumber{}, false
++	}
++	if t == 5 {
++		x, exact := r.Float32()
++		return cdfNumericNumber{t, uint64(math.Float32bits(x))}, exact
++	}
++	if t == 6 {
++		x, exact := r.Float64()
++		return cdfNumericNumber{t, math.Float64bits(x)}, exact
++	}
++	if !r.IsInt() {
++		return cdfNumericNumber{}, false
++	}
++	i := r.Num()
++	if cdfNumericSigned(t) {
++		if !i.IsInt64() {
++			return cdfNumericNumber{}, false
++		}
++		x := i.Int64()
++		width := cdfNumericSize(t) * 8
++		if width < 64 {
++			bound := int64(1) << (width - 1)
++			if x < -bound || x >= bound {
++				return cdfNumericNumber{}, false
++			}
++		}
++		return cdfNumericNumber{t, uint64(x) & cdfNumericBitMask(t)}, true
++	}
++	if !i.IsUint64() || i.Uint64() > cdfNumericBitMask(t) {
++		return cdfNumericNumber{}, false
++	}
++	return cdfNumericNumber{t, i.Uint64()}, true
++}
++func cdfNumericDefaultFill(t uint32) (cdfNumericNumber, bool) {
++	var x uint64
++	switch t {
++	case 1:
++		return cdfNumericNumber{}, false
++	case 3:
++		x = uint64(uint16(32769))
++	case 4:
++		x = uint64(uint32(2147483649))
++	case 10:
++		x = 0x8000000000000002
++	case 7:
++		x = 255
++	case 8:
++		x = 65535
++	case 9:
++		x = math.MaxUint32
++	case 11:
++		x = math.MaxUint64 - 1
++	case 5:
++		x = uint64(math.Float32bits(float32(9.969209968386869e36)))
++	case 6:
++		x = math.Float64bits(9.969209968386869e36)
++	default:
++		return cdfNumericNumber{}, false
++	}
++	return cdfNumericNumber{t, x}, true
++}
++
++type CDFNumericPlan struct {
++	storage, domain, out uint32
++	missing              map[uint64]bool
++	lo, hi               *cdfNumericNumber
++	scale, offset        *cdfNumericNumber
++}
++
++func NewCDFNumericPlan(v CDFVariable, options CDFNumericOptions) (CDFNumericPlan, error) {
++	compat := !options.StrictAttributeTypes
++	p := CDFNumericPlan{storage: v.Type, domain: v.Type, out: v.Type, missing: map[uint64]bool{}}
++	fail := func(s string) (CDFNumericPlan, error) {
++		return CDFNumericPlan{}, fmt.Errorf("CDF numeric profile: %s", s)
++	}
++	if cdfNumericSize(v.Type) == 0 {
++		return fail("unsupported numeric")
++	}
++	attrs := map[string]CDFAttribute{}
++	for _, a := range v.Attrs {
++		if _, ok := attrs[a.Name]; ok {
++			return fail("duplicate attribute")
++		}
++		attrs[a.Name] = a
++	}
++	if a, ok := attrs["_Unsigned"]; ok {
++		if a.Type != 2 || a.Count != int64(len(a.Raw)) {
++			return fail("unsigned attribute")
++		}
++		switch string(a.Raw) {
++		case "true", "True":
++			if cdfNumericFloat(v.Type) {
++				return fail("unsigned noninteger")
++			}
++			p.domain = uncdfNumericSigned(v.Type)
++			p.out = p.domain
++		case "false", "False":
++		default:
++			return fail("unsigned attribute")
++		}
++	}
++	unpack := func(a CDFAttribute, packed bool) ([]cdfNumericNumber, error) {
++		width := cdfNumericSize(a.Type)
++		if width == 0 || len(a.Raw)%width != 0 || a.Count != int64(len(a.Raw)/width) || a.Count < 1 {
++			return nil, fmt.Errorf("attribute geometry %s", a.Name)
++		}
++		out := make([]cdfNumericNumber, 0, len(a.Raw)/width)
++		for off := 0; off < len(a.Raw); off += width {
++			x := cdfNumericRead(a.Type, a.Raw[off:])
++			if packed && a.Type != v.Type {
++				if !compat {
++					return nil, fmt.Errorf("attribute type %s", a.Name)
++				}
++				y, ok := cdfNumericConvert(x, v.Type)
++				if !ok {
++					return nil, fmt.Errorf("attribute inexact %s", a.Name)
++				}
++				x = y
++			}
++			if packed {
++				x.t = p.domain
++			}
++			out = append(out, x)
++		}
++		return out, nil
++	}
++	for _, name := range []string{"_FillValue", "missing_value"} {
++		if a, ok := attrs[name]; ok {
++			values, e := unpack(a, true)
++			if e != nil {
++				return fail(e.Error())
++			}
++			if name == "_FillValue" && len(values) != 1 {
++				return fail("fill cardinality")
++			}
++			for _, x := range values {
++				p.missing[x.key()] = true
++			}
++		}
++	}
++	if _, ok := attrs["_FillValue"]; !ok {
++		if x, yes := cdfNumericDefaultFill(v.Type); yes {
++			x.t = p.domain
++			p.missing[x.key()] = true
++		}
++	}
++	if a, ok := attrs["valid_range"]; ok {
++		if _, yes := attrs["valid_min"]; yes {
++			return fail("conflicting range")
++		}
++		if _, yes := attrs["valid_max"]; yes {
++			return fail("conflicting range")
++		}
++		values, e := unpack(a, true)
++		if e != nil || len(values) != 2 {
++			return fail("invalid range")
++		}
++		p.lo, p.hi = &values[0], &values[1]
++	} else {
++		if a, ok := attrs["valid_min"]; ok {
++			x, e := unpack(a, true)
++			if e != nil || len(x) != 1 {
++				return fail("invalid min")
++			}
++			p.lo = &x[0]
++		}
++		if a, ok := attrs["valid_max"]; ok {
++			x, e := unpack(a, true)
++			if e != nil || len(x) != 1 {
++				return fail("invalid max")
++			}
++			p.hi = &x[0]
++		}
++	}
++	if p.lo != nil && p.lo.nan() || p.hi != nil && p.hi.nan() || p.lo != nil && p.hi != nil && p.hi.less(*p.lo) {
++		return fail("invalid range")
++	}
++	for _, name := range []string{"scale_factor", "add_offset"} {
++		if a, ok := attrs[name]; ok {
++			x, e := unpack(a, false)
++			if e != nil || len(x) != 1 || !cdfNumericFloat(x[0].t) || math.IsNaN(x[0].f()) || math.IsInf(x[0].f(), 0) {
++				return fail("invalid scale/offset")
++			}
++			if p.scale != nil && p.scale.t != x[0].t {
++				return fail("mixed scale/offset")
++			}
++			p.out = x[0].t
++			if name == "scale_factor" {
++				p.scale = &x[0]
++			} else {
++				p.offset = &x[0]
++			}
++		}
++	}
++	return p, nil
++}
++
++// Decode converts whole stored numeric elements, with a byte per element
++// indicating missing/invalid values. Data remain big-endian and invalid values
++// have zero payload. maxBytes bounds decoded values plus mask, zero unlimited.
++func (p CDFNumericPlan) Decode(raw []byte, maxBytes int64) ([]byte, []byte, error) {
++	w, ow := cdfNumericSize(p.storage), cdfNumericSize(p.out)
++	if w == 0 || ow == 0 || len(raw)%w != 0 || maxBytes < 0 {
++		return nil, nil, cdfErr("numeric extent")
++	}
++	n := len(raw) / w
++	if n > math.MaxInt/(ow+1) || maxBytes > 0 && int64(n) > maxBytes/int64(ow+1) {
++		return nil, nil, cdfErr("numeric output budget")
++	}
++	data, mask := make([]byte, n*ow), make([]byte, n)
++	p.decodeInto(raw, data, mask)
++	return data, mask, nil
++}
++func (p CDFNumericPlan) decodeInto(raw, data, mask []byte) {
++	w, ow := cdfNumericSize(p.storage), cdfNumericSize(p.out)
++	n := len(mask)
++	clear(data)
++	clear(mask)
++	for i := 0; i < n; i++ {
++		x := cdfNumericRead(p.domain, raw[i*w:])
++		if p.missing[x.key()] || p.lo != nil && x.less(*p.lo) || p.hi != nil && p.hi.less(x) {
++			mask[i] = 1
++			continue
++		}
++		if p.scale == nil && p.offset == nil {
++			copy(data[i*ow:], raw[i*w:i*w+w])
++			continue
++		}
++		var bits uint64
++		if p.out == 5 {
++			f := x.f32()
++			if p.scale != nil {
++				f = float32(float64(f) * float64(p.scale.f32()))
++			}
++			if p.offset != nil {
++				f = float32(float64(f) + float64(p.offset.f32()))
++			}
++			bits = uint64(math.Float32bits(f))
++		} else {
++			f := x.f()
++			if p.scale != nil {
++				f = float64(f * p.scale.f())
++			}
++			if p.offset != nil {
++				f = float64(f + p.offset.f())
++			}
++			bits = math.Float64bits(f)
++		}
++		cdfNumericNumber{p.out, bits}.write(data[i*ow:])
++	}
++}
++
++// OutputType reports the projected numeric type without reading any data.
++func (p CDFNumericPlan) OutputType() uint32 { return p.out }
++
++// CDFReadNumericWindow streams a calendar-agnostic CF/NUG numeric projection.
++// The raw selection function remains separate. The complete projected budget
++// includes data and one byte per element of mask. Callback slices are lent
++// only until the next callback.
++func CDFReadNumericWindow(ctx context.Context, r io.ReaderAt, size int64, version byte, v CDFVariable, lo, hi []int64, maxBytes int64, options CDFNumericOptions, emit func(CDFNumericChunk) error) error {
++	if ctx == nil || r == nil || emit == nil || size < 0 || maxBytes < 0 || len(lo) != len(v.Shape) || len(hi) != len(v.Shape) {
++		return cdfErr("numeric window arguments")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	p, e := NewCDFNumericPlan(v, options)
++	if e != nil {
++		return e
++	}
++	n := int64(1)
++	empty := false
++	for i, d := range v.Shape {
++		if lo[i] < 0 || hi[i] < lo[i] || hi[i] > d {
++			return cdfErr("numeric window bounds")
++		}
++		if lo[i] == hi[i] {
++			empty = true
++		}
++	}
++	if empty {
++		return nil
++	}
++	for i := range lo {
++		n, e = cdfMul(n, hi[i]-lo[i])
++		if e != nil {
++			return e
++		}
++	}
++	w, ow := int64(cdfNumericSize(p.storage)), int64(cdfNumericSize(p.out))
++	total, e := cdfMul(n, ow+1)
++	if e != nil {
++		return e
++	}
++	if maxBytes > 0 && total > maxBytes {
++		return cdfErr("numeric window output budget")
++	}
++	rawCap, e := cdfMul(n, w)
++	if e != nil {
++		return e
++	}
++	block := min(n, int64(1<<20)/(ow+1))
++	data, mask := make([]byte, int(block*ow)), make([]byte, int(block))
++	return CDFReadWindow(ctx, r, size, version, v, lo, hi, rawCap, func(raw []byte) error {
++		if int64(len(raw))%w != 0 {
++			return cdfErr("numeric input alignment")
++		}
++		for len(raw) > 0 {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			count := min(block, int64(len(raw))/w)
++			nn := int(count)
++			p.decodeInto(raw[:count*w], data[:count*ow], mask[:nn])
++			if e := emit(CDFNumericChunk{Type: p.out, Values: data[:count*ow], Missing: mask[:nn]}); e != nil {
++				return e
++			}
++			raw = raw[count*w:]
++		}
++		return nil
++	})
++}
++
++// ReadNumericWindow uses exactly the same pinned immutable native source
++// generation as ReadWindow, without changing its raw meaning.
++func (c *ClassicCDFReader) ReadNumericWindow(ctx context.Context, name string, lo, hi []int64, maxBytes int64, options CDFNumericOptions, emit func(CDFNumericChunk) error) error {
++	c.mu.RLock()
++	defer c.mu.RUnlock()
++	if c.file == nil {
++		return cdfErr("closed view")
++	}
++	for _, v := range c.info.Metadata.Variables {
++		if v.Name == name {
++			return CDFReadNumericWindow(ctx, c.file, c.info.FileBytes, c.info.Metadata.Version, v, lo, hi, maxBytes, options, emit)
++		}
++	}
++	return cdfErr("unknown variable")
++}
++
+ func cdfCoordinates(s string) ([]int64, error) {
+ 	if s == "" {
+ 		return nil, nil

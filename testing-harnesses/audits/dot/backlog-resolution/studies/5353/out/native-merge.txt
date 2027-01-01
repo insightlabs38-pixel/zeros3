@@ -1,0 +1,48 @@
+{'split': 'random', 'kind': 'native-full', 'budget': 32, 'recall': 0.9830000000000001, 'mean_distances': 283.3, 'cross_pairs': 0, 'edges': 69458}
+{'split': 'random', 'kind': 'native-full', 'budget': 64, 'recall': 0.9990000000000001, 'mean_distances': 450.81, 'cross_pairs': 0, 'edges': 69458}
+{'split': 'random', 'kind': 'native-full', 'budget': 128, 'recall': 1.0, 'mean_distances': 698.22, 'cross_pairs': 0, 'edges': 69458}
+{'split': 'random', 'kind': 'native-fork-only', 'budget': 32, 'recall': 0.6569999999999999, 'mean_distances': 270.15, 'cross_pairs': 0, 'edges': 68745}
+{'split': 'random', 'kind': 'native-fork-only', 'budget': 64, 'recall': 0.8160000000000001, 'mean_distances': 452.55, 'cross_pairs': 0, 'edges': 68745}
+{'split': 'random', 'kind': 'native-fork-only', 'budget': 128, 'recall': 0.8910000000000001, 'mean_distances': 712.72, 'cross_pairs': 0, 'edges': 68745}
+random append 4 2 [(32, 0.983, 324.5), (64, 0.997, 514.7), (128, 1.0, 781.1)]
+random gated 4 2 [(32, 0.983, 324.5), (64, 0.997, 514.7), (128, 1.0, 781.1)]
+random prune 4 2 [(32, 0.977, 292.7), (64, 0.996, 467.6), (128, 1.0, 716.5)]
+random append 4 4 [(32, 0.987, 334.3), (64, 0.997, 525.7), (128, 1.0, 793.4)]
+random gated 4 4 [(32, 0.987, 334.3), (64, 0.997, 525.7), (128, 1.0, 793.4)]
+random prune 4 4 [(32, 0.974, 273.6), (64, 0.991, 436.5), (128, 0.999, 673.7)]
+random append 4 8 [(32, 0.989, 355.8), (64, 0.998, 550.5), (128, 1.0, 820.6)]
+random gated 4 8 [(32, 0.989, 355.7), (64, 0.998, 550.4), (128, 1.0, 820.5)]
+random prune 4 8 [(32, 0.957, 237.9), (64, 0.986, 383.9), (128, 0.998, 600.7)]
+random append 8 2 [(32, 0.983, 324.1), (64, 0.997, 514.4), (128, 1.0, 780.7)]
+random gated 8 2 [(32, 0.983, 324.1), (64, 0.997, 514.4), (128, 1.0, 780.7)]
+random prune 8 2 [(32, 0.978, 292.4), (64, 0.996, 467.4), (128, 1.0, 715.9)]
+random append 8 4 [(32, 0.986, 333.9), (64, 0.997, 525.5), (128, 1.0, 792.5)]
+random gated 8 4 [(32, 0.986, 333.9), (64, 0.997, 525.5), (128, 1.0, 792.5)]
+random prune 8 4 [(32, 0.972, 273.1), (64, 0.991, 436.1), (128, 0.999, 672.9)]
+random append 8 8 [(32, 0.989, 354.9), (64, 0.997, 550.0), (128, 1.0, 819.0)]
+random gated 8 8 [(32, 0.989, 354.9), (64, 0.997, 550.0), (128, 1.0, 819.0)]
+random prune 8 8 [(32, 0.954, 235.8), (64, 0.984, 381.1), (128, 0.999, 596.2)]
+{'split': 'spatial', 'kind': 'native-full', 'budget': 32, 'recall': 0.9830000000000001, 'mean_distances': 283.3, 'cross_pairs': 0, 'edges': 69458}
+{'split': 'spatial', 'kind': 'native-full', 'budget': 64, 'recall': 0.9990000000000001, 'mean_distances': 450.81, 'cross_pairs': 0, 'edges': 69458}
+{'split': 'spatial', 'kind': 'native-full', 'budget': 128, 'recall': 1.0, 'mean_distances': 698.22, 'cross_pairs': 0, 'edges': 69458}
+{'split': 'spatial', 'kind': 'native-fork-only', 'budget': 32, 'recall': 0.9610000000000001, 'mean_distances': 277.14, 'cross_pairs': 0, 'edges': 68933}
+{'split': 'spatial', 'kind': 'native-fork-only', 'budget': 64, 'recall': 0.9680000000000003, 'mean_distances': 440.04, 'cross_pairs': 0, 'edges': 68933}
+{'split': 'spatial', 'kind': 'native-fork-only', 'budget': 128, 'recall': 0.9750000000000001, 'mean_distances': 683.08, 'cross_pairs': 0, 'edges': 68933}
+spatial append 4 2 [(32, 0.992, 297.0), (64, 1.0, 469.9), (128, 1.0, 724.2)]
+spatial gated 4 2 [(32, 0.991, 291.0), (64, 1.0, 462.2), (128, 1.0, 715.4)]
+spatial prune 4 2 [(32, 0.991, 280.5), (64, 0.999, 445.9), (128, 1.0, 691.2)]
+spatial append 4 4 [(32, 0.992, 304.2), (64, 1.0, 477.8), (128, 1.0, 733.5)]
+spatial gated 4 4 [(32, 0.991, 294.4), (64, 1.0, 465.6), (128, 1.0, 719.6)]
+spatial prune 4 4 [(32, 0.991, 278.6), (64, 0.999, 442.4), (128, 1.0, 685.8)]
+spatial append 4 8 [(32, 0.993, 314.3), (64, 1.0, 489.2), (128, 1.0, 745.3)]
+spatial gated 4 8 [(32, 0.992, 298.5), (64, 1.0, 470.1), (128, 1.0, 724.2)]
+spatial prune 4 8 [(32, 0.992, 277.2), (64, 0.999, 439.0), (128, 1.0, 680.8)]
+spatial append 8 2 [(32, 0.991, 298.4), (64, 1.0, 471.5), (128, 1.0, 725.9)]
+spatial gated 8 2 [(32, 0.991, 291.6), (64, 1.0, 463.0), (128, 1.0, 716.3)]
+spatial prune 8 2 [(32, 0.991, 280.5), (64, 0.999, 445.6), (128, 1.0, 690.8)]
+spatial append 8 4 [(32, 0.991, 306.7), (64, 1.0, 480.8), (128, 1.0, 736.4)]
+spatial gated 8 4 [(32, 0.99, 295.5), (64, 1.0, 467.1), (128, 1.0, 721.6)]
+spatial prune 8 4 [(32, 0.99, 278.4), (64, 0.999, 441.5), (128, 1.0, 684.2)]
+spatial append 8 8 [(32, 0.992, 318.1), (64, 1.0, 492.7), (128, 1.0, 748.2)]
+spatial gated 8 8 [(32, 0.991, 300.4), (64, 1.0, 472.2), (128, 1.0, 726.8)]
+spatial prune 8 8 [(32, 0.992, 276.7), (64, 0.999, 438.1), (128, 1.0, 678.4)]

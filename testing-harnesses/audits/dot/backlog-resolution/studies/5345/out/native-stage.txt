@@ -1,0 +1,13 @@
+=== RUN   TestNativeForkGraph5345
+    reference_test.go:247: full nodes4096 links69458 same-code0 native-query-global-recall 0.9990 build 1.930352806s
+    reference_test.go:260: random-a nodes2048 links34348 same-code2048 native-query-global-recall 0.4990 build 290.422884ms
+    reference_test.go:261: random-b nodes2048 links34397 same-code2048 native-query-global-recall 0.5010 build 388.059396ms
+    reference_test.go:263: random code same 4096/4096 (observed, not assumed)
+    reference_test.go:287: random independent native-query union recall 1.0000
+    reference_test.go:260: spatial-a nodes2048 links34449 same-code2048 native-query-global-recall 0.3270 build 1.340686141s
+    reference_test.go:261: spatial-b nodes2048 links34484 same-code2048 native-query-global-recall 0.6720 build 397.186405ms
+    reference_test.go:263: spatial code same 4096/4096 (observed, not assumed)
+    reference_test.go:287: spatial independent native-query union recall 0.9990
+--- PASS: TestNativeForkGraph5345 (5.10s)
+PASS
+ok  	command-line-arguments	5.125s

@@ -1,0 +1,74 @@
+// ZstdSeekableFrameReceipt is an opaque in-process inventory produced by a
+// successful revision write. It is immutable after return and is not an
+// assertion about an arbitrary external archive. The caller supplies the
+// previous output as a ReaderAt; every reused frame is checked against the
+// exact encoded digest and the current plaintext digest.
+type ZstdSeekableFrameReceipt struct {
+ frames map[[32]byte]zstdSeekableFrameProof
+}
+type zstdSeekableFrameProof struct {
+ raw, encoded [32]byte
+ off int64
+ plain, size int
+ checksum uint32
+}
+type ZstdSeekableRevisionOptions struct {
+ // MaxReceiptEntries bounds distinct frame records retained for the next
+ // revision. Zero uses 65536. A full inventory does not reject output.
+ MaxReceiptEntries int
+}
+type ZstdSeekableRevisionInfo struct {
+ ReusedFrames, PreviousReadBytes int64
+ ReceiptEntries int
+}
+type zstdSeekableRevision struct {
+ prior io.ReaderAt
+ old, next map[[32]byte]zstdSeekableFrameProof
+ limit int
+ stats ZstdSeekableRevisionInfo
+}
+func (r *zstdSeekableRevision) frame(raw []byte, off int64) ([]byte,uint32,error) {
+ h:=sha256.Sum256(raw)
+ var wire []byte
+ var encoded [32]byte
+ var checksum uint32
+ if p,ok:=r.old[h];ok {
+  if r.prior==nil||p.raw!=h||p.plain!=len(raw)||p.size<=0||p.size>2*len(raw)+1024||p.off<0 {
+   return nil,0,errors.New("seekable zstd writer: prior frame receipt")
+  }
+  wire=make([]byte,p.size)
+  n,e:=r.prior.ReadAt(wire,p.off)
+  if e!=nil||n!=len(wire)||sha256.Sum256(wire)!=p.encoded {
+   return nil,0,errors.New("seekable zstd writer: prior frame mismatch")
+  }
+  encoded,checksum=p.encoded,p.checksum
+  r.stats.ReusedFrames++
+  if int64(n)>math.MaxInt64-r.stats.PreviousReadBytes{return nil,0,errors.New("seekable zstd writer: prior read size overflow")}
+  r.stats.PreviousReadBytes+=int64(n)
+ } else {
+  wire=arrayZstd(raw,true)
+  encoded=sha256.Sum256(wire)
+  sum:=repZSnewXXH64();sum.write(raw);checksum=uint32(sum.sum())
+ }
+ if len(r.next)<r.limit {
+  if _,ok:=r.next[h];!ok {r.next[h]=zstdSeekableFrameProof{h,encoded,off,len(raw),len(wire),checksum}}
+ }
+ return wire,checksum,nil
+}
+// WriteZstdSeekableRevision emits exactly the ordinary standard representation.
+// Matching frames are reused automatically from a verified same-process prior
+// receipt when supplied. The returned receipt exists only after full success.
+// As with WriteZstdSeekable, an error can leave partial output; publish only
+// after success. ReaderAt and receipt must describe the same previous output.
+func WriteZstdSeekableRevision(ctx context.Context,in io.Reader,out io.Writer,o ZstdSeekableWriteOptions,prior io.ReaderAt,receipt *ZstdSeekableFrameReceipt,opts ZstdSeekableRevisionOptions)(ZstdSeekableWriteInfo,*ZstdSeekableFrameReceipt,ZstdSeekableRevisionInfo,error){
+ var zero ZstdSeekableWriteInfo
+ var stats ZstdSeekableRevisionInfo
+ limit:=opts.MaxReceiptEntries;if limit==0{limit=1<<16}
+ if limit<0{return zero,nil,stats,errors.New("seekable zstd writer: negative receipt budget")}
+ r:=&zstdSeekableRevision{prior:prior,next:make(map[[32]byte]zstdSeekableFrameProof),limit:limit}
+ if receipt!=nil{r.old=receipt.frames}
+ if len(r.old)>0&&prior==nil{return zero,nil,stats,errors.New("seekable zstd writer: previous output required")}
+ info,e:=writeZstdSeekableFrames(ctx,in,out,o,r);if e!=nil{return zero,nil,stats,e}
+ r.stats.ReceiptEntries=len(r.next)
+ return info,&ZstdSeekableFrameReceipt{frames:r.next},r.stats,nil
+}
