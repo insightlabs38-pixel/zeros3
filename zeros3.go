@@ -361269,9 +361269,9 @@ func (s *Store) VectorPlaces(source, field string, gen uint64) (out []VectorPlac
 //
 // Memory. A query has one budget (bagMem), charged with what is allocated, not with what is used of it: pages of rows, tables, columns of
 // batches. Rows wait in pages as bytes, in the form in which they are also written to disk. When a page is wanted and there is none, the
-// operator that can free the most lets go of a part, whichever operator asked. What says where pages are on disk (96 bytes a page) is charged as
+// operator that can free the most lets go of a part, whichever operator asked. What says where pages are on disk (64 bytes a page) is charged as
 // well, and may pass the budget by that much while pages are written. Nothing is refused for being large as long as the spill
-// file may grow; a budget below what the operators need at the least (some pages each) is refused, and so is a full spill file.
+// file may grow, and that may be some hundred times the budget; a budget below what the operators need at the least (some pages each) is refused, and so is a full spill file.
 //
 //	hash join   the built side in 16 parts by the hash of the key. Parts are let go one by one, and rows of the other side that belong to
 //	            them wait too (a hybrid hash join: Kuiper et al., Saving Private Hash Join, 2025). Parts on disk are joined one after the other: in
@@ -361292,7 +361292,7 @@ const (
 	bagPartBits  = 4
 	bagMaxLevel  = 8
 	bagBatchRows = 1024
-	bagPageMeta  = 96 // of a page beside its bytes
+	bagPageMeta  = 64 // of a page beside its bytes: a bagPage, and the room that add leaves
 	bagHead      = 16 // of a row in a page: u64 hash or link | u32 bytes | u32 bytes of the key and flags
 	bagNullKey   = 1 << 31
 	bagMarked    = 1 << 30
@@ -361635,6 +361635,16 @@ type bagRun struct {
 	out   bool // full pages go to disk
 }
 
+// add appends a page. The list grows by a quarter, as it is charged for.
+func (r *bagRun) add(p bagPage) {
+	if l := len(r.pages); l == cap(r.pages) {
+		pages := make([]bagPage, l, l+l/4+4)
+		copy(pages, r.pages)
+		r.pages = pages
+	}
+	r.pages = append(r.pages, p)
+}
+
 // room adds n bytes for a row, to be filled at once, and says where they are.
 func (r *bagRun) room(n int) (b []byte, ref uint64, err error) {
 	l := len(r.pages) - 1
@@ -361659,7 +361669,7 @@ func (r *bagRun) room(n int) (b []byte, ref uint64, err error) {
 			}
 			r.m.give(old)
 		}
-		r.pages = append(r.pages, bagPage{b: page[:0]})
+		r.add(bagPage{b: page[:0]})
 		l = len(r.pages) - 1
 	}
 	p := &r.pages[l]
@@ -361891,7 +361901,7 @@ func (w *bagWriter) room(n int) ([]byte, error) {
 	w.r.bytes += int64(n)
 	if n > cap(*buf) { // larger than a page: by itself, which the operator that has such a row may hold twice
 		big := make([]byte, n)
-		w.r.pages = append(w.r.pages, bagPage{b: big, n: int32(n), rows: 1})
+		w.r.add(bagPage{b: big, n: int32(n), rows: 1})
 		m.charge(bagPageMeta + int64(n))
 		return big, nil
 	}
@@ -361922,7 +361932,7 @@ func (w *bagWriter) end() error {
 		rows++
 	}
 	w.r.st.Spilled += int64(len(*buf))
-	w.r.pages = append(w.r.pages, bagPage{at: at, sum: sum, n: int32(len(*buf)), rows: rows, disk: true})
+	w.r.add(bagPage{at: at, sum: sum, n: int32(len(*buf)), rows: rows, disk: true})
 	m.charge(bagPageMeta)
 	*buf = (*buf)[:0]
 	return nil
@@ -362619,29 +362629,30 @@ type bagAsk struct {
 
 type bagJoin struct {
 	bagPairs
-	parts  [bagParts]bagJoinPart
-	level  int
-	side   int // that is held
-	nulls  int64
-	count  int64 // rows of the held side
-	state  int   // 0 build, 1 ask, 2 what is left of an asked batch, 3 held rows, 4 next task, 5 end, 6 all asked rows
-	ask    bagAsk
-	tasks  []bagJoinTask
-	task   bagJoinTask
-	source *bagReader // of asked rows, if they come from a run
-	rest   *bagReader // of held rows: the next chunk
-	chunk  bool
-	built  bool // all held rows are in their parts
-	scan   *bagReader
-	scanAt int
-	hold   []byte
-	work   bagOut // rows of a run as columns
-	bloom  []uint64
-	pinned int  // the part that a chain is in, or -1
-	once   bool // the one chunk is all of the held side
-	open   [2]bool
-	atRow  []int32 // scratch
-	marks  [][]byte
+	parts   [bagParts]bagJoinPart
+	level   int
+	side    int // that is held
+	nulls   int64
+	count   int64 // rows of the held side
+	divided int64 // bytes of the held rows of this pass
+	state   int   // 0 build, 1 ask, 2 what is left of an asked batch, 3 held rows, 4 next task, 5 end, 6 all asked rows
+	ask     bagAsk
+	tasks   []bagJoinTask
+	task    bagJoinTask
+	source  *bagReader // of asked rows, if they come from a run
+	rest    *bagReader // of held rows: the next chunk
+	chunk   bool
+	built   bool // all held rows are in their parts
+	scan    *bagReader
+	scanAt  int
+	hold    []byte
+	work    bagOut // rows of a run as columns
+	bloom   []uint64
+	pinned  int  // the part that a chain is in, or -1
+	once    bool // the one chunk is all of the held side
+	open    [2]bool
+	atRow   []int32 // scratch
+	marks   [][]byte
 }
 
 func bagHashJoin(m *bagMem, l, r bagOp, spec bagJoinSpec) (*bagJoin, error) {
@@ -362802,6 +362813,7 @@ func (j *bagJoin) keep(row []byte) error {
 		j.screen(h)
 	}
 	j.st.Built++
+	j.divided += int64(len(row))
 	return nil
 }
 
@@ -363320,6 +363332,7 @@ func (j *bagJoin) marked() (*bagBatch, error) {
 			return b, err
 		}
 		j.scan, j.pinned = nil, -1
+		j.dropPart(p, true) // it is not let go of any more, which would give its rows again
 	}
 	return nil, nil
 }
@@ -363327,14 +363340,6 @@ func (j *bagJoin) marked() (*bagBatch, error) {
 // passed ends a pass over the asked rows.
 func (j *bagJoin) passed() error {
 	if !j.chunk {
-		total := int64(0)
-		if j.task.run[0] != nil {
-			total = j.task.run[j.side].bytes
-		} else {
-			for i := range j.parts {
-				total += j.parts[i].rows.bytes
-			}
-		}
 		for i := range j.parts {
 			p := &j.parts[i]
 			if !p.gone {
@@ -363347,12 +363352,13 @@ func (j *bagJoin) passed() error {
 				}
 			}
 			held, wait := p.rows, p.wait
-			t := bagJoinTask{level: j.level + 1, whole: j.level+1 >= bagMaxLevel || held.bytes > total/4*3}
+			t := bagJoinTask{level: j.level + 1, whole: j.level+1 >= bagMaxLevel || held.bytes > j.divided/4*3}
 			t.run[j.side], t.run[1-j.side] = &held, &wait
 			j.tasks = append(j.tasks, t)
 			p.rows, p.wait = bagRun{}, bagRun{}
 		}
 		j.reset()
+		j.divided = 0
 		j.dropBloom()
 		if j.source != nil {
 			j.source.close()
@@ -363478,7 +363484,7 @@ func (j *bagJoin) nextChunk() (bool, error) {
 		}
 		q := &x.r.pages[x.i]
 		j.m.hole(q.at, int(q.n))
-		p.rows.pages = append(p.rows.pages, *q)
+		p.rows.add(*q)
 		l := &p.rows.pages[len(p.rows.pages)-1]
 		l.disk = false
 		p.rows.rows += int64(q.rows)
@@ -364258,7 +364264,7 @@ func (t *bagGroups) reserve(i, n int) error {
 		if err != nil {
 			return err
 		}
-		p.rows.pages = append(p.rows.pages, bagPage{b: page})
+		p.rows.add(bagPage{b: page})
 	}
 }
 
@@ -365401,7 +365407,7 @@ func (x *bagSort) put(row []byte) error {
 		if err != nil {
 			return err
 		}
-		x.rows.pages = append(x.rows.pages, bagPage{b: page})
+		x.rows.add(bagPage{b: page})
 	}
 	b, ref, err := x.rows.room(len(row))
 	if err != nil {
