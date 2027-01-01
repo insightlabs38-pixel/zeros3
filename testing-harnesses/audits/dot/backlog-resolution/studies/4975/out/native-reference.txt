@@ -1,0 +1,24 @@
+=== RUN   TestIntervalTabixReference4975
+=== RUN   TestIntervalTabixReference4975/hg38
+    reference_test.go:68: name=hg38 round=0 sha=05ff36fcd337ecad49f6756cafead556db51d5099ffc93381ab45087c25d9ff4 raw=8662441 bgzf=2503120 index=229453 reused=0 read=8662441
+    reference_test.go:68: name=hg38 round=1 sha=d99f880a404b8a5a0ed74d1c51e2a44f82d93f16182af467a2fed6ab6381fdb0 raw=7800564 bgzf=2250821 index=207606 reused=356 read=7800564
+    reference_test.go:68: name=hg38 round=2 sha=60e91a5a5742f8a4314e3c2b6eaf713e4cb53bb8c7543e2d5b6c8355243fb99e raw=7026422 bgzf=2022941 index=186766 reused=306 read=7026422
+=== RUN   TestIntervalTabixReference4975/mm10
+    reference_test.go:68: name=mm10 round=0 sha=d61060dc24fd557e0b31a470e94186d49ed3121ec1b5e2afe1d4eb785e8dd4a4 raw=5203234 bgzf=1803109 index=189473 reused=0 read=5203234
+    reference_test.go:68: name=mm10 round=1 sha=12aaf388f0d8ff8455ac10adfeadc97b8c7c253a9da99a1df8b34ef2b3daed03 raw=4674756 bgzf=1614499 index=169672 reused=102 read=4674756
+    reference_test.go:68: name=mm10 round=2 sha=9c1e64d3e053a6c87cb56ffc5bc33deff1a317cd9936f951c3a5370c9068ac54 raw=4206334 bgzf=1451256 index=152651 reused=96 read=4206334
+--- PASS: TestIntervalTabixReference4975 (2.50s)
+    --- PASS: TestIntervalTabixReference4975/hg38 (0.90s)
+    --- PASS: TestIntervalTabixReference4975/mm10 (1.59s)
+=== RUN   TestIntervalTabixReferenceLayouts4975
+=== RUN   TestIntervalTabixReferenceLayouts4975/bed-control
+=== RUN   TestIntervalTabixReferenceLayouts4975/gff-control
+=== RUN   TestIntervalTabixReferenceLayouts4975/vcf-control
+=== RUN   TestIntervalTabixReferenceLayouts4975/outside-domain
+--- PASS: TestIntervalTabixReferenceLayouts4975 (0.04s)
+    --- PASS: TestIntervalTabixReferenceLayouts4975/bed-control (0.01s)
+    --- PASS: TestIntervalTabixReferenceLayouts4975/gff-control (0.02s)
+    --- PASS: TestIntervalTabixReferenceLayouts4975/vcf-control (0.01s)
+    --- PASS: TestIntervalTabixReferenceLayouts4975/outside-domain (0.01s)
+PASS
+ok  	command-line-arguments	2.561s

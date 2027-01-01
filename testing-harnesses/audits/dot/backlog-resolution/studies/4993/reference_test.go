@@ -165,6 +165,7 @@ func TestRootOnlyChangeFeedReference4993(t *testing.T) {
 	}
 	for i := range arms {
 		a := &arms[i]
+		var e error
 		a.end, e = a.s.ChangesStatus()
 		must(e)
 		check(a)
