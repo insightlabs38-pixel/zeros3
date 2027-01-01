@@ -1,7 +1,7 @@
 # DF245 state
 
-- Status: ACTIVE. Contributor slot 2 of DF244-DF247; DF247 integrates, qualifies and publishes.
-- Owner token: df245-5b09c9e4703f. Lease claimed 2027-01-01T02:08:16Z, expires 2027-01-01T05:08:16Z.
+- Status: **DF245_READY**. Report: README.md. Contributor slot 2 of DF244-DF247; DF247 integrates, qualifies and publishes.
+- Owner token: df245-5b09c9e4703f. Lease claimed 2027-01-01T02:08:16Z, RELEASED with this READY checkpoint; no renewal follows.
 - Baseline pin: research/next fb8fe5649107d1bd2f06633dc3c3a3bb07aae2e5 (DF240-DF243 COMPLETE and INTEGRATED, all leases released),
   engine blob 6f5741f0. Gates there (DF243 raw/gate.txt): fast PASS 276 s; authority FAIL on one fixture race, then a focused correction.
 - Predecessor slot DF241: DF241_READY e8f3b049, lease released, integrated in the pin. No recovery needed.
@@ -18,3 +18,7 @@
 ## Seam (for DF244, DF246, DF247)
 - Extractor interface: (key, value) -> typed scalars in three states (missing < null < value); JSON objects on the pin, DF244's rows plug in.
 - Writer gives the RecordBatch of an index generation from the source's old and new rows and the new source root, for one decision (DF246).
+
+## Done
+- Candidate source commit dbc9bb04b. Nothing of the selected scope is open. For the integrator: README.md, "For DF247".
+- Left to DF247: gates, producer sums, costs of the 11 new tests (times in raw/tests.txt), the typed format and the transaction's use of idxFollow.
