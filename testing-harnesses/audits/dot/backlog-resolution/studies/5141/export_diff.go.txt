@@ -30,7 +30,7 @@ func (c *recExportCursor) fill() error {
 		return e
 	}
 	if len(n.keys) == 0 || x.lo != "" && n.keys[0] != x.lo || c.prior != "" && n.keys[0] <= c.prior {
-		return fmt.Errorf("inconsistent leaf bounds")
+		return fmt.Errorf("%w: inconsistent export leaf bounds",errRecordsNode)
 	}
 	c.node = n
 	c.prior = n.keys[len(n.keys)-1]
@@ -81,7 +81,7 @@ func (s *Store) recExportDiffTrees(a,b volRef,fn func(string,[]byte,[]byte)error
 			}
 		}
 		if level < 0 {
-			return fmt.Errorf("unresolved frontier")
+			return fmt.Errorf("%w: unresolved export frontier",errRecordsNode)
 		}
 		if sa, err = expand(sa, level, false); err != nil {
 			return err
