@@ -361365,6 +361365,7 @@ const (
 var (
 	qpKnownBytes  = int64(64 << 20) // facts and samples in memory
 	qpLeastMemory = int64(1 << 20)  // that a request can ask for
+	qpHashMask    = ^uint64(0)      // for tests
 )
 
 // ---- facts of leaves --------------------------------------------------------------------
@@ -364325,7 +364326,7 @@ func qpHash(seed maphash.Seed, v *qpVec, keys []int, class []uint8, r int) (h ui
 		}
 		h = hashKey(h ^ x)
 	}
-	return h, true
+	return h & qpHashMask, true
 }
 
 func (t *qpTable) classes() (out []uint8) {
@@ -365164,10 +365165,7 @@ func (e *qpExec) answer() error {
 					a.add(0, nil, sel[:v.n])
 					continue
 				}
-				was := a.best.B
-				if a.add(p.slots[p.aggAt[i]].class, &v.cols[at[i]], sel[:v.n]); len(a.best.B) > 0 && (len(was) != len(a.best.B) || &was[0] != &a.best.B[0]) {
-					a.best.B = bytes.Clone(a.best.B)
-				}
+				a.add(p.slots[p.aggAt[i]].class, &v.cols[at[i]], sel[:v.n])
 			}
 			return nil
 		})
