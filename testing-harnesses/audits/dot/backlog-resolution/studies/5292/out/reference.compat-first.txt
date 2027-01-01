@@ -1,0 +1,17 @@
+Unidata-netcdf-c-ref_nccopy3_subset.nc 1 10 1060 11744 nonzero_padding 0
+Unidata-netcdf-c-ref_null_byte_padding_test.nc 2 0 0 160 nonzero_padding 28
+pydata-xarray-data-air_temperature.nc 1 0 0 128 nonzero_padding 0
+pydata-xarray-data-eraint_uvz.nc 2 0 0 224 nonzero_padding 46
+pydata-xarray-data-tiny.nc 1 0 0 32 nonzero_padding 0
+scipy-scipy-example_1.nc 1 1 1004 192 nonzero_padding 0
+scipy-scipy-example_2.nc 1 0 0 32 nonzero_padding 5
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 119, in <module>
+    r=verify(p);rows.append(r);print(p.name,r['version'],r['records'],r['record_stride'],r['queries'],'nonzero_padding',len(r['nonzero_header_padding']),flush=True)
+      ^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 102, in verify
+    compare_attrs(v['attrs'],a)
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 87, in compare_attrs
+    assert isinstance(x,str) and x.encode('utf8').rstrip(b'\x00')==raw.rstrip(b'\x00')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

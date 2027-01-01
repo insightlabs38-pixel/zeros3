@@ -1,0 +1,24 @@
+Unidata-netcdf-c-ref_nccopy3_subset.nc 1 10 1060 11744
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 116, in <module>
+    r=verify(p);rows.append(r);print(p.name,r['version'],r['records'],r['record_stride'],r['queries'],flush=True)
+      ^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 87, in verify
+    h=Header(path);rows=[];total=0
+      ^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 20, in __init__
+    self.attrs=self.attributes()
+               ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 58, in attributes
+    def attributes(self):return self.list(12,self.attr)
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 52, in list
+    return [fn() for _ in range(n)]
+            ^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 54, in attr
+    name=self.name();typ=self.n(4);n=self.num();assert typ in types and (typ<=6 or self.version==5)
+         ^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 47, in name
+    n=self.num();b=self.read(pad(n));assert all(x==0 for x in b[n:]);return b[:n].decode('utf8')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

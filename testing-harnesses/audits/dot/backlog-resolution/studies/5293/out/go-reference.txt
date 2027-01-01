@@ -1,0 +1,32 @@
+=== RUN   TestClassicCDFOracle5293
+    cdf_test.go:166: Unidata-netcdf-c-ref_nccopy3_subset.nc v1 records=10 stride=1060 vars=367 header=49960 calls=6201 queries=11744
+    cdf_test.go:166: Unidata-netcdf-c-ref_null_byte_padding_test.nc v2 records=0 stride=0 vars=5 header=1004 calls=128 queries=160
+    cdf_test.go:166: pydata-xarray-data-air_temperature.nc v1 records=0 stride=0 vars=4 header=1336 calls=200 queries=128
+    cdf_test.go:166: pydata-xarray-data-eraint_uvz.nc v2 records=0 stride=0 vars=7 header=1596 calls=247 queries=224
+    cdf_test.go:166: pydata-xarray-data-tiny.nc v1 records=0 stride=0 vars=1 header=84 calls=20 queries=32
+    cdf_test.go:166: scipy-scipy-example_1.nc v1 records=1 stride=1004 vars=6 header=656 calls=124 queries=192
+    cdf_test.go:166: scipy-scipy-example_2.nc v1 records=0 stride=0 vars=1 header=212 calls=40 queries=32
+    cdf_test.go:166: scipy-scipy-example_3_maskedvals.nc v1 records=0 stride=0 vars=7 header=1324 calls=153 queries=224
+    cdf_test.go:166: cdf1-empty.nc v1 records=0 stride=10 vars=1 header=236 calls=40 queries=0
+    cdf_test.go:166: cdf1-fixed.nc v1 records=0 stride=0 vars=7 header=572 calls=119 queries=224
+    cdf_test.go:166: cdf1-multi.nc v1 records=13 stride=1212 vars=9 header=684 calls=146 queries=288
+    cdf_test.go:166: cdf1-single-char.nc v1 records=13 stride=5 vars=1 header=228 calls=40 queries=32
+    cdf_test.go:166: cdf1-single-i1.nc v1 records=13 stride=5 vars=1 header=228 calls=40 queries=32
+    cdf_test.go:166: cdf1-single-i2.nc v1 records=13 stride=10 vars=1 header=228 calls=40 queries=32
+    cdf_test.go:166: cdf2-empty.nc v2 records=0 stride=10 vars=1 header=240 calls=40 queries=0
+    cdf_test.go:166: cdf2-fixed.nc v2 records=0 stride=0 vars=7 header=600 calls=119 queries=224
+    cdf_test.go:166: cdf2-multi.nc v2 records=13 stride=1212 vars=9 header=720 calls=146 queries=288
+    cdf_test.go:166: cdf2-single-char.nc v2 records=13 stride=5 vars=1 header=232 calls=40 queries=32
+    cdf_test.go:166: cdf2-single-i1.nc v2 records=13 stride=5 vars=1 header=232 calls=40 queries=32
+    cdf_test.go:166: cdf2-single-i2.nc v2 records=13 stride=10 vars=1 header=232 calls=40 queries=32
+    cdf_test.go:166: cdf5-empty.nc v5 records=0 stride=10 vars=1 header=328 calls=40 queries=0
+    cdf_test.go:166: cdf5-fixed.nc v5 records=0 stride=0 vars=12 header=1352 calls=194 queries=384
+    cdf_test.go:166: cdf5-multi.nc v5 records=13 stride=2664 vars=14 header=1584 calls=226 queries=448
+    cdf_test.go:166: cdf5-single-char.nc v5 records=13 stride=5 vars=1 header=320 calls=40 queries=32
+    cdf_test.go:166: cdf5-single-i1.nc v5 records=13 stride=5 vars=1 header=320 calls=40 queries=32
+    cdf_test.go:166: cdf5-single-i2.nc v5 records=13 stride=10 vars=1 header=320 calls=40 queries=32
+--- PASS: TestClassicCDFOracle5293 (0.15s)
+=== RUN   TestClassicCDFFiniteControls5293
+--- PASS: TestClassicCDFFiniteControls5293 (0.00s)
+PASS
+ok  	command-line-arguments	0.163s

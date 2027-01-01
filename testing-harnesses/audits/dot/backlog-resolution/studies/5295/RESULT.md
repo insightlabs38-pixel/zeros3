@@ -1,0 +1,1 @@
+Actual 750 NetCDF-C raw rectangular selections across all26 source files (the 367-variable fixture limited to deterministic 24-var representative for this separate panel), 16,953 selected bytes and117 empty selections, external reference PASS. Independent exact source/root geometry and query SHA receipts. Native or Go streaming windows pending.

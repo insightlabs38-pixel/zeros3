@@ -1,0 +1,2 @@
+# Portable exact classic CDF metadata and selected raw extent reader
+Independent Go implementation against 5292's actual producer and upstream oracle. Bounded caller header budget, overflow-safe dimensions and offsets, exact variable/attribute identity and exceptional narrow singleton record stride, streamed header reading without full file acquisition, immutable ReaderAt. Nonzero header padding is recorded separately, not interpreted as values. Reject indeterminate record count until separately qualified. No native API yet; explicit no automatic numeric interpretation.

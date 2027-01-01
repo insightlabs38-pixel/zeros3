@@ -1,0 +1,23 @@
+Unidata-netcdf-c-ref_nccopy3_subset.nc 1 10 1060 11744
+HELD Unidata-netcdf-c-ref_null_byte_padding_test.nc nonzero header name padding
+pydata-xarray-data-air_temperature.nc 1 0 0 128
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 117, in <module>
+    try: r=verify(p)
+           ^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 87, in verify
+    h=Header(path);rows=[];total=0
+      ^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 17, in __init__
+    self.dims=self.list(10,lambda:(self.name(),self.num()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 52, in list
+    return [fn() for _ in range(n)]
+            ^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 17, in <lambda>
+    self.dims=self.list(10,lambda:(self.name(),self.num()))
+                                   ^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5292/reference.py", line 47, in name
+    n=self.num();b=self.read(pad(n));assert all(x==0 for x in b[n:]),'nonzero header name padding';return b[:n].decode('utf8')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: nonzero header name padding
