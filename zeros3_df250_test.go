@@ -33,12 +33,12 @@ func df250Distance(metric string, a, b []float32) (float64, bool) {
 		d2, ab, aa, bb = d2+(x-y)*(x-y), ab+x*y, aa+x*x, bb+y*y
 	}
 	switch metric {
-	case "l2":
-		return math.Sqrt(d2), true
-	case "dot":
+	case "l2sq":
+		return d2, true
+	case "ip":
 		return 0 - ab, true
 	}
-	return 1 - ab/(math.Sqrt(aa)*math.Sqrt(bb)), aa > 0 && bb > 0
+	return 1 - max(-1, min(1, ab/(math.Sqrt(aa)*math.Sqrt(bb)))), aa > 0 && bb > 0
 }
 
 // df250Graph is a graph in memory: each node's nearest, and some at random.
@@ -219,7 +219,7 @@ func TestDF250NearestModel(t *testing.T) {
 			plain.at[string(v.B)] = uint32(i)
 		}
 		for n := range 120 {
-			q := RecordsNearest{Version: 1, From: at, Fields: fields, Near: "vec", Vector: vec(), Metric: []string{"l2", "cosine", "dot"}[r.IntN(3)], K: []int{1, 3, 10, 400}[r.IntN(4)]}
+			q := RecordsNearest{Version: 1, From: at, Fields: fields, Near: "vec", Vector: vec(), Metric: []string{"l2sq", "cosine", "ip"}[r.IntN(3)], K: []int{1, 3, 10, 400}[r.IntN(4)]}
 			use := plain
 			if n%3 > 0 {
 				q.From, q.Fields, use = tat, nil, g
@@ -350,7 +350,7 @@ func TestDF250Correlation(t *testing.T) {
 		for _, set := range []int64{0, 1 << 20} { // rows judged as they are met; a set
 			hit, total, exact, walked := 0, 0, 0, int64(0)
 			for range 12 {
-				q := RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2", K: 10, Approximate: true, Where: &QueryExpr{}, Vector: slices.Clone(vecs[r.IntN(n/groups)*groups])}
+				q := RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 10, Approximate: true, Where: &QueryExpr{}, Vector: slices.Clone(vecs[r.IntN(n/groups)*groups])}
 				mustOK(t, json.Unmarshal([]byte(c.where), q.Where))
 				q.Vector[0] += 0.01
 				df250Use(t, g, 1, set)
@@ -397,7 +397,7 @@ func TestDF250GraphDoubted(t *testing.T) {
 	s := newTestStore(t)
 	at, vecs, g := df250Clusters(t, s, 1200, 3, 4)
 	q := func() *RecordsNearest {
-		return &RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2", K: 5, Approximate: true, Vector: vecs[0], Where: &QueryExpr{Field: "grp", Op: "eq", Value: json.RawMessage("1")}}
+		return &RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 5, Approximate: true, Vector: vecs[0], Where: &QueryExpr{Field: "grp", Op: "eq", Value: json.RawMessage("1")}}
 	}
 	for _, set := range []int64{0, 1 << 20} {
 		df250Use(t, g, 1, set)
@@ -414,7 +414,7 @@ func TestDF250GraphDoubted(t *testing.T) {
 		mustOK(t, err)
 		for _, x := range df250Lines(t, res) {
 			id, _ := strconv.Atoi(string(x.Row["id"]))
-			if d, _ := df250Distance("l2", vecs[0], vecs[id]); string(x.Row["grp"]) != "1" || d != x.D {
+			if d, _ := df250Distance("l2sq", vecs[0], vecs[id]); string(x.Row["grp"]) != "1" || d != x.D {
 				t.Fatalf("row %s at %v, want %v", x.Row, x.D, d)
 			}
 		}
@@ -489,10 +489,10 @@ func TestDF250Refused(t *testing.T) {
 		out, err := df239Call(team, "POST", zeros3RecordsPrefix+"nearest", nil, []byte(`{"version":1,"from":{"id":"`+id+`"},`+rest+`}`), nil)
 		return string(out), err
 	}
-	const near = `"near":"vec","vector":[3.2,1],"metric":"l2"`
+	const near = `"near":"vec","vector":[3.2,1],"metric":"l2sq"`
 	where := `"where":{"field":"n","op":"eq","value":1}`
 	out, err := ask(a, near+`,"k":2,"select":["id"],"index":"`+ai+`",`+where)
-	if err != nil || !strings.Contains(out, `"rows":[{"distance":1.7999999523162842,"row":{"id":5}},{"distance":2.200000047683716,"row":{"id":1}}]`) || !strings.Contains(out, `"complete":true`) || !strings.Contains(out, `"path":"index"`) {
+	if err != nil || !strings.Contains(out, `"rows":[{"distance":3.2399998283386253,"row":{"id":5}},{"distance":4.840000209808352,"row":{"id":1}}]`) || !strings.Contains(out, `"complete":true`) || !strings.Contains(out, `"path":"index"`) {
 		t.Fatalf("%s %v", out, err)
 	}
 	out, err = ask(a, near+`,"k":2,"approximate":true,`+where)
@@ -507,14 +507,14 @@ func TestDF250Refused(t *testing.T) {
 	}
 	for rest, want := range map[string]string{
 		near + `,"k":0`: "InvalidArgument", near + `,"k":5000`: "InvalidArgument", near: "InvalidArgument", near + `,"k":1,"kk":1`: "InvalidArgument",
-		`"near":"vec","vector":[],"metric":"l2","k":1`:               "InvalidArgument",
-		`"near":"vec","vector":[1,null],"metric":"l2","k":1`:         "InvalidArgument",
-		`"near":"vec","vector":[1,1e39],"metric":"l2","k":1`:         "InvalidArgument",
-		`"near":"vec","vector":[1,2],"metric":"l1","k":1`:            "InvalidArgument",
-		`"near":"vec","vector":[0,0],"metric":"cosine","k":1`:        "InvalidArgument",
-		`"near":"n","vector":[1,2],"metric":"l2","k":1`:              "InvalidArgument",
-		`"near":"none","vector":[1,2],"metric":"l2","k":1`:           "InvalidArgument",
-		`"near":"vec","vector":[1,2,3],"metric":"l2","k":1,` + where: "RowsAreNotAsDeclared",
+		`"near":"vec","vector":[],"metric":"l2sq","k":1`:               "InvalidArgument",
+		`"near":"vec","vector":[1,null],"metric":"l2sq","k":1`:         "InvalidArgument",
+		`"near":"vec","vector":[1,1e39],"metric":"l2sq","k":1`:         "InvalidArgument",
+		`"near":"vec","vector":[1,2],"metric":"l1","k":1`:              "InvalidArgument",
+		`"near":"vec","vector":[0,0],"metric":"cosine","k":1`:          "InvalidArgument",
+		`"near":"n","vector":[1,2],"metric":"l2sq","k":1`:              "InvalidArgument",
+		`"near":"none","vector":[1,2],"metric":"l2sq","k":1`:           "InvalidArgument",
+		`"near":"vec","vector":[1,2,3],"metric":"l2sq","k":1,` + where: "RowsAreNotAsDeclared",
 		near + `,"k":1`: "RowsAreNotAsDeclared", // rows 100 and 101 are selected too
 		near + `,"k":1,"where":{"field":"n","op":"eq","value":9}`:        "RowsAreNotAsDeclared",
 		near + `,"k":1,"effort":9,` + where:                              "InvalidArgument",
@@ -534,7 +534,7 @@ func TestDF250Refused(t *testing.T) {
 	}
 }
 
-// The summation is a part of the contract: lanes by place modulo 4, one rounding each.
+// The summation is a part of the contract: lanes by place modulo 8, one rounding each.
 func TestDF250Distance(t *testing.T) {
 	r := rand.New(rand.NewPCG(4, 250))
 	for n := range 70 {
@@ -542,23 +542,27 @@ func TestDF250Distance(t *testing.T) {
 		for i := range a {
 			a[i], b[i] = float32(r.NormFloat64()), float32(r.NormFloat64()*1e3)
 		}
-		var l2, dot, sq, own [4]float64
-		for i := range a {
-			x, y := float64(a[i]), float64(b[i])
-			l2[i%4] += float64((x - y) * (x - y))
-			dot[i%4] += float64(x * y)
-			sq[i%4] += float64(y * y)
-			own[0] += float64(x * x)
+		lanes := func(term func(x, y float64) float64) float64 {
+			var l [8]float64
+			for lane := range l {
+				for i := lane; i < len(a); i += 8 {
+					x := term(float64(a[i]), float64(b[i]))
+					l[lane] += x
+				}
+			}
+			even, odd := (l[0]+l[4])+(l[2]+l[6]), (l[1]+l[5])+(l[3]+l[7])
+			return even + odd
 		}
-		sum := func(l [4]float64) float64 { return (l[0] + l[1]) + (l[2] + l[3]) }
-		for metric, want := range map[string]float64{"l2": math.Sqrt(sum(l2)), "dot": -sum(dot), "cosine": 1 - sum(dot)/(math.Sqrt(own[0])*math.Sqrt(sum(sq)))} {
-			q := nearVector{metric, a, own[0]}
+		xy := lanes(func(x, y float64) float64 { return x * y })
+		xx, yy := lanes(func(x, _ float64) float64 { return x * x }), lanes(func(_, y float64) float64 { return y * y })
+		for metric, want := range map[string]float64{"l2sq": lanes(func(x, y float64) float64 { return (x - y) * (x - y) }), "ip": -xy, "cosine": 1 - xy/(math.Sqrt(xx)*math.Sqrt(yy))} {
+			q := nearVector{metric, a}
 			if d, ok, err := q.distance(df250Raw(b)); d != want || !ok || err != nil {
 				t.Fatalf("%d numbers, %s: %v %t %v, want %v", n+1, metric, d, ok, err, want)
 			}
 		}
 	}
-	q := nearVector{"cosine", []float32{1, 2}, 5}
+	q := nearVector{"cosine", []float32{1, 2}}
 	if _, ok, err := q.distance(make([]byte, 8)); ok || err != nil {
 		t.Fatalf("no direction: %t %v", ok, err)
 	}
@@ -572,7 +576,7 @@ func TestDF250CLI(t *testing.T) {
 	at, _, _ := df250Clusters(t, s, 60, 3, 2)
 	mustOK(t, s.Close())
 	f := filepath.Join(t.TempDir(), "q")
-	mustOK(t, os.WriteFile(f, []byte(`{"near":"vec","vector":[0,0],"metric":"l2","k":3,"where":{"field":"grp","op":"eq","value":2},"select":["grp"]}`), 0o600))
+	mustOK(t, os.WriteFile(f, []byte(`{"near":"vec","vector":[0,0],"metric":"l2sq","k":3,"where":{"field":"grp","op":"eq","value":2},"select":["grp"]}`), 0o600))
 	out, errOut, code := runZeros3CLI(t, bin, "records", "nearest", at.ID, f, "-store", dir)
 	l := strings.Split(strings.TrimSpace(out), "\n")
 	if code != 0 || len(l) != 3 || !strings.Contains(errOut, `"complete":true`) || strings.Count(out, `"row":{"grp":2}}`) != 3 {

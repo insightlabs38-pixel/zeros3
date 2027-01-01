@@ -331678,7 +331678,7 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   query ID FILE [-gen N]            rows that a request in FILE (-: standard input) selects, as JSON lines: {"where":...,"select":[...],
                                     "order":[...],"limit":N} or {"aggregate":[...]}
   nearest ID FILE [-gen N]          the k nearest of the rows that a predicate selects, as JSON lines {"distance":D,"row":{...}}, by a request in
-                                    FILE (-: standard input): {"near":FIELD,"vector":[...],"metric":"l2|cosine|dot","k":N,"where":...,
+                                    FILE (-: standard input): {"near":FIELD,"vector":[...],"metric":"l2sq|ip|cosine","k":N,"where":...,
                                     "select":[...],"approximate":true}; how it was found, and if it is complete, goes to standard error
   fork ID [-gen N] [-note TEXT]     generation N as generation 1 of a new collection
   revert ID -gen N [-expect N] [-note TEXT]   the records of generation N as the next generation
@@ -340146,13 +340146,7 @@ type RecordsQuery struct {
 	Index     string           `json:"index,omitempty"`    // none: whichever is best; "none", or an index that must be used
 	Explain   bool             `json:"explain,omitempty"`  // say how, and read nothing
 
-	each *tqEach // of this program: what takes the selected rows instead of an answer (section 16zz12)
-}
-
-// tqEach takes the selected rows of every batch, with fields decoded, in no order that is promised.
-type tqEach struct {
-	fields []int
-	take   func(b *tqBatch, sel []int32) error
+	each func(keys []string, sel []int32) error // of this program: takes the selected rows of a batch, in any order, instead of an answer (section 16zz12)
 }
 
 // exactJSON decodes b into v, which has no method of its own for that, and refuses text that the decoder would repair without saying
@@ -341145,12 +341139,26 @@ func (p *tqPlan) decode(b *tqBatch, sel []int32, fields []int) error {
 	return p.src.decode(b, sel, need)
 }
 
-// judge readies a batch of whole rows and gives those for which the expression is true. It uses sel again.
-func (p *tqPlan) judge(b *tqBatch, sel []int32) ([]int32, error) {
+// ready makes place for the fields of a batch that has new rows.
+func (p *tqPlan) ready(b *tqBatch) {
 	if len(b.cols) != len(p.fields) {
 		b.cols, b.have = make([]tqCol, len(p.fields)), make([]bool, len(p.fields))
 	}
 	clear(b.have)
+}
+
+// tqAll selects all of n rows.
+func tqAll(n int) []int32 {
+	sel := make([]int32, n)
+	for i := range sel {
+		sel[i] = int32(i)
+	}
+	return sel
+}
+
+// judge readies a batch of whole rows and gives those for which the expression is true. It uses sel again.
+func (p *tqPlan) judge(b *tqBatch, sel []int32) ([]int32, error) {
+	p.ready(b)
 	sel = sel[:0]
 	for i := range b.keys {
 		sel = append(sel, int32(i))
@@ -341218,12 +341226,9 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		if sel, err = p.judge(b, sel); err != nil || len(sel) == 0 {
 			return err != nil, err
 		}
-		if e := p.q.each; e != nil {
+		if p.q.each != nil {
 			st.Selected += int64(len(sel))
-			err := decode(b, e.fields)
-			if err == nil {
-				err = e.take(b, sel)
-			}
+			err := p.q.each(b.keys, sel)
 			return err != nil, err
 		}
 		if len(p.aggs) > 0 {
@@ -342645,9 +342650,10 @@ func rootsInUse(err error) bool {
 // Where finding the set would read more than nearSetRows rows, rows are judged one by one as the walk meets them, first a sample spread over the
 // graph, which also gives the starts. If the sample has hardly any selected row, or judging has cost what the set would, the set is made.
 //
-// Distances. l2 is the Euclidean distance, cosine 1 - a.b/(|a||b|), dot -a.b, so that less is nearer. They are computed in float64 from the
-// float32 values: products and squares are rounded once each and summed in four lanes (place modulo 4), lanes 0+1, 2+3, then both; the same
-// bits on every machine. A vector is a field of binary: its numbers as little-endian float32, all finite, as many as the request's.
+// Distances are those of nearVectors, which reads the rows' own vectors; less is nearer. Here a vector is a field of binary, its numbers as
+// little-endian float32, all finite, as many as the request's. l2sq is the sum of squared differences, ip the negative inner product, cosine
+// 1 - x.y/(|x||y|): float64, element i added to sum i mod 8, every operation rounded once, then ((s0+s4)+(s2+s6)) + ((s1+s5)+(s3+s7)), so
+// that the same bits come out on every machine.
 // =============================================================================
 
 const (
@@ -342695,7 +342701,7 @@ type RecordsNearest struct {
 	Fields      []tqField  `json:"fields,omitempty"` // as in RecordsQuery
 	Near        string     `json:"near"`             // the field with the vectors
 	Vector      nearFloats `json:"vector"`
-	Metric      string     `json:"metric"` // l2, cosine or dot
+	Metric      string     `json:"metric"` // l2sq, ip or cosine
 	K           int        `json:"k"`
 	Where       *QueryExpr `json:"where,omitempty"`
 	Select      []string   `json:"select,omitempty"`   // none: all but the vector
@@ -342752,11 +342758,29 @@ var nearGraphOf = func(s *Store, rd *RecordsReader, field *tqField, metric, id s
 	return nil, "there is no index of vectors", nil
 }
 
+// nearVectors measures rows of a generation by their own vectors. It is the authority for distances.
+type nearVectors interface {
+	// best is the k nearest, by distance and then key, of the rows with these stored keys, ascending; nil: of all rows. measured is how
+	// many of them have a distance, without how many do not.
+	best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error)
+}
+
+// nearVectorsOf opens the vectors of a field for a request.
+var nearVectorsOf = func(r *nearRun, field *tqField) (nearVectors, error) {
+	if field.Type.Kind != TypedBinary {
+		return nil, tqErr("near is a field of binary, little-endian float32; %q is %s", field.Name, field.Type)
+	}
+	return &nearBinary{r}, nil
+}
+
 // nearVector is what rows are compared with.
 type nearVector struct {
 	metric string
 	v      []float32
-	square float64 // of its length, for cosine
+}
+
+func nearSum(s *[8]float64) float64 {
+	return ((s[0] + s[4]) + (s[2] + s[6])) + ((s[1] + s[5]) + (s[3] + s[7]))
 }
 
 // distance is from the vector in raw; ok is false if it has none. An error says that raw is no such vector.
@@ -342764,50 +342788,80 @@ func (q *nearVector) distance(raw []byte) (d float64, ok bool, err error) {
 	if len(raw) != 4*len(q.v) {
 		return 0, false, fmt.Errorf("%d bytes are not a vector of %d float32", len(raw), len(q.v))
 	}
-	at := func(i int) float64 { return float64(math.Float32frombits(binary.LittleEndian.Uint32(raw[4*i:]))) }
-	var s, t [4]float64
-	n := len(q.v)
+	var sq, xy, xx, yy [8]float64
+	for i, v := range q.v {
+		x, y := float64(v), float64(math.Float32frombits(binary.LittleEndian.Uint32(raw[4*i:])))
+		if y-y != 0 {
+			return 0, false, fmt.Errorf("number %d of the vector is not finite", i)
+		}
+		if q.metric == "l2sq" {
+			e := x - y
+			sq[i&7] += float64(e * e) // a conversion keeps a machine from rounding product and sum together
+			continue
+		}
+		xy[i&7] += float64(x * y)
+		xx[i&7] += float64(x * x)
+		yy[i&7] += float64(y * y)
+	}
 	switch q.metric {
-	case "l2":
-		i := 0
-		for v := q.v; i+4 <= n; i += 4 {
-			r, w := raw[4*i:4*i+16], v[i:i+4]
-			a := float64(w[0]) - float64(math.Float32frombits(binary.LittleEndian.Uint32(r)))
-			b := float64(w[1]) - float64(math.Float32frombits(binary.LittleEndian.Uint32(r[4:])))
-			c := float64(w[2]) - float64(math.Float32frombits(binary.LittleEndian.Uint32(r[8:])))
-			d := float64(w[3]) - float64(math.Float32frombits(binary.LittleEndian.Uint32(r[12:])))
-			s[0] += float64(a * a) // a conversion keeps a machine from rounding product and sum together
-			s[1] += float64(b * b)
-			s[2] += float64(c * c)
-			s[3] += float64(d * d)
+	case "l2sq":
+		return nearSum(&sq), true, nil
+	case "ip":
+		return 0 - nearSum(&xy), true, nil
+	}
+	a, b := math.Sqrt(nearSum(&xx)), math.Sqrt(nearSum(&yy))
+	if a == 0 || b == 0 {
+		return 0, false, nil
+	}
+	return 1 - max(-1, min(1, nearSum(&xy)/float64(a*b))), true, nil
+}
+
+// nearBinary reads vectors out of fields of binary, row by row.
+type nearBinary struct{ r *nearRun }
+
+func (x *nearBinary) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {
+	r, h := x.r, nearBest{}
+	take := func(b *tqBatch, sel []int32) error {
+		if err := cmp.Or(ctx.Err(), r.p.decode(b, sel, []int{r.field})); err != nil {
+			return err
 		}
-		for ; i < n; i++ {
-			a := float64(q.v[i]) - at(i)
-			s[i&3] += float64(a * a)
-		}
-		d = math.Sqrt(s[0] + s[1] + (s[2] + s[3]))
-	default:
-		cos := q.metric == "cosine"
-		for i, v := range q.v {
-			x := at(i)
-			s[i&3] += float64(float64(v) * x)
-			if cos {
-				t[i&3] += float64(x * x)
+		c := &b.cols[r.field]
+		for _, i := range sel {
+			var d float64
+			ok := c.state[i] == TypedPresent
+			if ok {
+				var err error
+				if d, ok, err = r.vec.distance(c.b[i]); err != nil {
+					return fmt.Errorf("%w: field %q of row %x: %v", errQueryRow, r.q.Near, b.keys[i], err)
+				}
 			}
-		}
-		d = 0 - (s[0] + s[1] + (s[2] + s[3]))
-		if cos {
-			l := t[0] + t[1] + (t[2] + t[3])
-			if l == 0 {
-				return 0, false, nil
+			if !ok {
+				without++
+				continue
 			}
-			d = 1 + d/(math.Sqrt(q.square)*math.Sqrt(l))
+			measured++
+			h.add(nearFound{d, b.keys[i]}, k)
+		}
+		return nil
+	}
+	if keys == nil {
+		err = r.rd.s.recBatches(r.rd, r.p.src.whole(), false, tqBatchRows, func(b *tqBatch) (bool, error) {
+			r.p.ready(b)
+			err := take(b, tqAll(len(b.keys)))
+			return err != nil, err
+		})
+	}
+	for l := range slices.Chunk(keys, tqBatchRows) {
+		b, err := r.rows(l)
+		if err == nil {
+			err = take(b, tqAll(len(l)))
+		}
+		if err != nil {
+			return nil, 0, 0, err
 		}
 	}
-	if d-d != 0 { // finite numbers of this size give a finite distance
-		return 0, false, errors.New("the vector has a number that is not finite")
-	}
-	return d, true, nil
+	slices.SortFunc(h, nearFound.cmp)
+	return h, measured, without, err
 }
 
 // nearFound is a row with its distance.
@@ -342829,6 +342883,16 @@ func (h nearBest) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
 func (h *nearBest) Push(x any)        { *h = append(*h, x.(nearFound)) }
 func (h *nearBest) Pop() any          { l := *h; x := l[len(l)-1]; *h = l[:len(l)-1]; return x }
 
+// add takes x if it is one of the k nearest so far.
+func (h *nearBest) add(x nearFound, k int) {
+	if len(*h) < k {
+		heap.Push(h, x)
+	} else if x.cmp((*h)[0]) < 0 {
+		(*h)[0] = x
+		heap.Fix(h, 0)
+	}
+}
+
 // nearRun is a request being answered.
 type nearRun struct {
 	q     *RecordsNearest
@@ -342837,7 +342901,7 @@ type nearRun struct {
 	field int
 	vec   nearVector
 	res   NearestResult
-	best  nearBest
+	by    nearVectors
 	keys  []string            // the selected rows, ascending, if they were looked for
 	set   map[string]struct{} // the same, for a walk
 	reads int64               // rows that finding them reads, about
@@ -342853,30 +342917,30 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 		return nil, tqErr("k is from 1 to %d", nearMaxK)
 	case len(q.Vector) < 1 || len(q.Vector) > nearMaxDim:
 		return nil, tqErr("a vector has 1 to %d numbers", nearMaxDim)
-	case q.Metric != "l2" && q.Metric != "cosine" && q.Metric != "dot":
-		return nil, tqErr("metric %q is not l2, cosine or dot", q.Metric)
+	case q.Metric != "l2sq" && q.Metric != "ip" && q.Metric != "cosine":
+		return nil, tqErr("metric %q is not l2sq, ip or cosine", q.Metric)
 	case q.Effort < 0 || q.Effort > nearMaxSet || !q.Approximate && (q.Effort != 0 || q.Graph != ""):
 		return nil, tqErr("graph and effort belong to an approximate answer")
 	}
 	r := &nearRun{q: q, vec: nearVector{metric: q.Metric, v: q.Vector}}
-	for _, x := range q.Vector {
-		if x-x != 0 {
-			return nil, tqErr("the vector has a number that is not finite")
-		}
-		r.vec.square += float64(float64(x) * float64(x))
+	if slices.ContainsFunc(q.Vector, func(x float32) bool { return x-x != 0 }) {
+		return nil, tqErr("the vector has a number that is not finite")
 	}
-	if q.Metric == "cosine" && r.vec.square == 0 {
+	if q.Metric == "cosine" && !slices.ContainsFunc(q.Vector, func(x float32) bool { return x != 0 }) {
 		return nil, tqErr("the vector has no direction")
 	}
-	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead, each: &tqEach{}}
+	rq := &RecordsQuery{Version: tqVersion, From: q.From, Fields: q.Fields, Select: q.Select, Where: q.Where, Index: q.Index, MaxRead: q.MaxRead, each: func([]string, []int32) error { return nil }}
 	p, rd, done, err := s.tqOpen(rq)
 	if err != nil {
 		return nil, err
 	}
 	defer done()
 	r.p, r.rd = p, rd
-	if r.field = slices.IndexFunc(p.fields, func(f tqField) bool { return f.Name == q.Near }); r.field < 0 || p.fields[r.field].Type.Kind != TypedBinary {
-		return nil, tqErr("near is a field of binary, little-endian float32; %q is not", q.Near)
+	if r.field = slices.IndexFunc(p.fields, func(f tqField) bool { return f.Name == q.Near }); r.field < 0 {
+		return nil, tqErr("there is no field %q", q.Near)
+	}
+	if r.by, err = nearVectorsOf(r, &p.fields[r.field]); err != nil {
+		return nil, err
 	}
 	if len(q.Select) == 0 {
 		p.sel = slices.DeleteFunc(p.sel, func(f int) bool { return f == r.field })
@@ -342925,7 +342989,7 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 		r.res.Complete = true
 	}
 	if err == nil {
-		err = r.answer(found)
+		err = r.answer(ctx, found)
 	}
 	if err != nil {
 		return nil, err
@@ -342937,107 +343001,70 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 // list is how many nodes a walk keeps at first.
 func (r *nearRun) list() int { return max(cmp.Or(r.q.Effort, nearEffort), 2*r.q.K) }
 
-// exact measures every selected row.
+// exact measures every selected row. Keys that are not wanted for more are taken nearSetKeys at a time.
 func (r *nearRun) exact(ctx context.Context) ([]nearFound, error) {
-	if r.res.Stats.Path == "" {
-		r.res.Stats.Path = "exact"
+	st := &r.res.Stats
+	if st.Path == "" {
+		st.Path = "exact"
 	} else {
-		r.res.Stats.Path += ", exact"
+		st.Path += ", exact"
 	}
-	r.best = nearBest{}
-	if r.keys == nil {
-		r.p.q.each = &tqEach{[]int{r.field}, r.measure}
-		_, err := r.p.run(ctx, nil)
-		r.res.Stats.Matches = r.p.res.Stats.Selected
-		return r.best, err
+	best := nearBest{}
+	take := func(keys []string) error {
+		l, measured, without, err := r.by.best(ctx, keys, r.q.K)
+		for _, x := range l {
+			best.add(x, r.q.K)
+		}
+		st.Measured, st.Without = st.Measured+measured, st.Without+without
+		return err
 	}
-	for l := range slices.Chunk(r.keys, tqBatchRows) {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		b, sel, err := r.rows(l)
-		if err == nil {
-			err = r.p.decode(b, sel, []int{r.field})
-		}
-		if err == nil {
-			err = r.measure(b, sel)
-		}
-		if err != nil {
-			return nil, err
-		}
+	if len(r.p.conj) == 0 {
+		err := take(nil)
+		st.Matches = st.Measured + st.Without
+		return best, err
 	}
-	return r.best, nil
+	if r.keys != nil {
+		return best, take(r.keys)
+	}
+	st.Matches = 0
+	err := r.find(ctx, take)
+	return best, err
 }
 
 // rows reads rows by ascending stored keys. Every key was read from this generation before.
-func (r *nearRun) rows(keys []string) (*tqBatch, []int32, error) {
+func (r *nearRun) rows(keys []string) (*tqBatch, error) {
 	b := &r.b
 	b.keys, b.rows = append(b.keys[:0], keys...), b.rows[:0]
 	at := r.rd.s.recSeeker(r.rd.root.tree)
 	for _, k := range keys {
 		raw, err := at.row(k)
 		if err != nil {
-			return nil, nil, err
+			return nil, err
+		}
+		if raw == nil {
+			return nil, fmt.Errorf("%w: row %q, which an index names, is not there", errIndexCorrupt, k)
 		}
 		b.rows = append(b.rows, raw)
 	}
-	if slices.ContainsFunc(b.rows, func(x []byte) bool { return x == nil }) {
-		return nil, nil, fmt.Errorf("%w: a row that an index names is not there", errIndexCorrupt)
-	}
-	if len(b.cols) != len(r.p.fields) {
-		b.cols, b.have = make([]tqCol, len(r.p.fields)), make([]bool, len(r.p.fields))
-	}
-	clear(b.have)
-	sel := make([]int32, len(keys))
-	for i := range sel {
-		sel[i] = int32(i)
-	}
-	return b, sel, nil
-}
-
-// measure takes the distances of rows whose vectors are decoded.
-func (r *nearRun) measure(b *tqBatch, sel []int32) error {
-	for _, i := range sel {
-		d, ok, err := r.distance(b, i)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			r.res.Stats.Without++
-			continue
-		}
-		r.res.Stats.Measured++
-		x := nearFound{d, b.keys[i]}
-		if len(r.best) < r.q.K {
-			heap.Push(&r.best, x)
-		} else if x.cmp(r.best[0]) < 0 {
-			r.best[0] = x
-			heap.Fix(&r.best, 0)
-		}
-	}
-	return nil
-}
-
-func (r *nearRun) distance(b *tqBatch, i int32) (float64, bool, error) {
-	c := &b.cols[r.field]
-	if c.state[i] != TypedPresent {
-		return 0, false, nil
-	}
-	d, ok, err := r.vec.distance(c.b[i])
-	if err != nil {
-		err = fmt.Errorf("%w: field %q of row %x: %v", errQueryRow, r.q.Near, b.keys[i], err)
-	}
-	return d, ok, err
+	r.p.ready(b)
+	return b, nil
 }
 
 // answer reads the rows that were found, judges each by the whole expression, measures it, and writes the k nearest.
-func (r *nearRun) answer(found []nearFound) error {
+func (r *nearRun) answer(ctx context.Context, found []nearFound) error {
 	keys := make([]string, len(found))
 	for i := range found {
 		keys[i] = found[i].key
 	}
 	slices.Sort(keys)
-	b, _, err := r.rows(keys)
+	if len(keys) == 0 {
+		return nil
+	}
+	l, _, _, err := r.by.best(ctx, keys, r.q.K)
+	if err != nil {
+		return err
+	}
+	b, err := r.rows(keys)
 	if err != nil {
 		return err
 	}
@@ -343046,31 +343073,17 @@ func (r *nearRun) answer(found []nearFound) error {
 		err = fmt.Errorf("%w: a row that an index names is not selected", errIndexCorrupt)
 	}
 	if err == nil {
-		err = r.p.decode(b, sel, append([]int{r.field}, r.p.sel...))
+		err = r.p.decode(b, sel, r.p.sel)
 	}
 	if err != nil {
 		return err
 	}
-	type line struct {
-		nearFound
-		at int32
-	}
-	var l []line
-	for _, i := range sel {
-		d, ok, err := r.distance(b, i)
-		if err != nil {
-			return err
-		}
-		if ok {
-			l = append(l, line{nearFound{d, b.keys[i]}, i})
-		}
-	}
-	slices.SortFunc(l, func(a, b line) int { return a.cmp(b.nearFound) })
 	res, size := QueryResult{Fields: r.res.Fields}, 0
 	row := QueryRow{vals: make([]TypedValue, len(r.p.sel))}
-	for _, x := range l[:min(len(l), r.q.K)] {
+	for _, x := range l {
+		at, _ := slices.BinarySearch(keys, x.key)
 		for j, f := range r.p.sel {
-			row.vals[j] = b.cols[f].get(r.p.fields[f].class, int(x.at))
+			row.vals[j] = b.cols[f].get(r.p.fields[f].class, at)
 		}
 		text := TypedType{Kind: TypedFloat64}.appendJSON([]byte(`{"distance":`), &TypedValue{State: TypedPresent, F: x.d})
 		text = append(res.AppendRow(append(text, `,"row":`...), &row), '}')
@@ -343082,30 +343095,34 @@ func (r *nearRun) answer(found []nearFound) error {
 	return nil
 }
 
-// ---- the walk ----------------------------------------------------------------------
-
-// find makes the set of selected rows.
-func (r *nearRun) find(ctx context.Context) error {
+// find gives the keys of the selected rows, ascending and each once, to take: all in one call where it can hold them.
+func (r *nearRun) find(ctx context.Context, take func(keys []string) error) error {
 	keys := []string{}
-	r.p.q.each = &tqEach{take: func(b *tqBatch, sel []int32) error {
-		for _, i := range sel {
-			keys = append(keys, b.keys[i])
+	flush := func() error {
+		if !slices.IsSorted(keys) { // by an index they come in its order; every row has one posting there, and ranges are apart
+			slices.Sort(keys)
 		}
-		if len(keys) > nearMaxSet {
-			return errNearWide
-		}
-		return nil
-	}}
-	if _, err := r.p.run(ctx, nil); err != nil {
+		r.res.Stats.Matches += int64(len(keys))
+		err := take(keys)
+		keys = []string{}
 		return err
 	}
-	if !slices.IsSorted(keys) { // by an index they come in its order; every row has one posting there, and ranges are apart
-		slices.Sort(keys)
+	r.p.q.each = func(l []string, sel []int32) error {
+		for _, i := range sel {
+			keys = append(keys, l[i])
+		}
+		if len(keys) > nearMaxSet {
+			return flush()
+		}
+		return nil
 	}
-	r.keys = slices.Compact(keys)
-	r.res.Stats.Matches = int64(len(r.keys))
-	return nil
+	if _, err := r.p.run(ctx, nil); err != nil || len(keys) == 0 {
+		return err
+	}
+	return flush()
 }
+
+// ---- the walk ----------------------------------------------------------------------
 
 // nearNode is a node with its distance, as the graph has it.
 type nearNode struct {
@@ -343262,7 +343279,15 @@ func nearSpread[T any](l []T, n int) (out []T) {
 // find makes the set for the walk.
 func (w *nearWalk) find(ctx context.Context) error {
 	r := w.r
-	if err := r.find(ctx); err != nil {
+	r.keys, r.res.Stats.Matches = []string{}, 0
+	err := r.find(ctx, func(keys []string) error {
+		if r.keys = keys; len(keys) > nearMaxSet {
+			r.keys = nil
+			return errNearWide
+		}
+		return nil
+	})
+	if err != nil {
 		return err
 	}
 	r.set = make(map[string]struct{}, len(r.keys))
@@ -343325,7 +343350,7 @@ func (w *nearWalk) judge(ctx context.Context, l []uint32) error {
 	if r.res.Stats.Judged += int64(len(keys)); r.q.MaxRead > 0 && r.res.Stats.Judged > r.q.MaxRead {
 		return fmt.Errorf("%w (%d; judged on a walk)", errQueryBudget, r.q.MaxRead)
 	}
-	b, _, err := r.rows(keys)
+	b, err := r.rows(keys)
 	if err != nil {
 		return err
 	}
