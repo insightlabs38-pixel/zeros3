@@ -284,6 +284,21 @@ func TestDF243Workflow(t *testing.T) {
 	}
 	must2(s.RecordsCommit(noise.ID, &RecordBatch{Ops: nops}))
 
+	// A table of the store with rows deleted by position (DF242): a tree, so the store's copy carries it and its delete files.
+	tbl, tby := df242Table(t, s, df242Rows{0, 600, 2, "a", 0}, df242Rows{600, 400, 2, "b", 0})
+	var apath string
+	for p, r := range tby {
+		if r.cat == "a" {
+			apath = p
+		}
+	}
+	df212Put(t, s, "in", "pos", tableWritePositions([]tablePosition{{apath, 3}, {apath, 599}}))
+	df212Do(t, s, TableChange{Table: tbl, AddDeletes: []TableAddDelete{{From: ComposeSource{Bucket: "in", Key: "pos"}}}})
+	liveRows := df242Live(t, s, tbl, TableScanOptions{}, tby)
+	if len(liveRows) != 998 {
+		t.Fatalf("table rows: %d", len(liveRows))
+	}
+
 	// The owner's archive, as `owner archive` writes it after a checkpoint; the control in an archive of its own.
 	must2(s.OwnerDo(OwnerRequest{Version: ownerVersion, Op: "checkpoint", Owner: "lab"}))
 	var show OwnerReport
@@ -335,7 +350,7 @@ func TestDF243Workflow(t *testing.T) {
 	}
 	// The store's independent copy: every root, the control's collection too, and the bucket with its versions.
 	whole := filepath.Join(dir, "store.zsa")
-	write(whole, must2(s.archiveSelect(true, nil, []string{"s3://raw"})))
+	write(whole, must2(s.archiveSelect(true, nil, []string{"s3://raw", "s3://in"})))
 
 	// Protected, then damaged: repair brings it back byte for byte.
 	pst := must2(protectFile(whole, 0, 2, "", nil, true))
@@ -407,6 +422,9 @@ func TestDF243Workflow(t *testing.T) {
 	}
 	if _, ok := cat["qc/s01"]; ok {
 		t.Fatal("a deleted report came back")
+	}
+	if got := df242Live(t, d, tbl, TableScanOptions{}, tby); len(got) != len(liveRows) || got[3] || got[599] || !got[4] {
+		t.Fatalf("the restored table's rows: %d", len(got))
 	}
 
 	// Into a running server: an archive with a collection goes in by the server's records import, once; then it is present.
