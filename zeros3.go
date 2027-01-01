@@ -330999,6 +330999,7 @@ func runRecords(args []string) {
 			x.From.Generation = *gen
 		}
 		query, op = &x, "POST query"
+		q.Del("id") // it is in the request
 	case "fork":
 		op = "POST fork"
 		num("gen", *gen)
