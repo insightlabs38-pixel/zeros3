@@ -221,8 +221,15 @@ func TestNativeOrdinalGraphRank5371(t *testing.T) {
 			t.Fatal(e)
 		}
 		st := a.State()
-		if a.Answers(root) != "generation" || st.Vertices != n || st.Linked == 0 {
+		if a.Answers(root) != "generation" || st.Vertices != n || (st.Linked == 0 && cohort != 3) {
 			t.Fatal("identity", st)
+		}
+		if st.Linked == 0 {
+			t.Logf("controlled duplicate cohort uses valid zero-linked graph: vertices%d built%d, no ordinal page", st.Vertices, st.Built)
+			if e = a.Close(); e != nil {
+				t.Fatal(e)
+			}
+			continue
 		}
 		warm, cold := newPackCompressor(), newPackCompressor()
 		cold.native = true
@@ -278,6 +285,16 @@ func TestNativeOrdinalGraphRank5371(t *testing.T) {
 		if e = a.Close(); e != nil {
 			t.Fatal(e)
 		}
+	}
+	synthetic := &annLinks{kind: []byte{annLinked, annTwin, annTwinned, annFree}, links: [][]uint32{{1, 3}, {0}, {0, 3}, nil}, twins: map[int][]uint32{2: {4, 5}}}
+	wire := synthetic.encode(0)
+	o, e := annLinksOf(wire, 0, 4, 20, 8)
+	if e != nil {
+		t.Fatal("synthetic forms", e)
+	}
+	alt, e := rankPageRead5371(rankPage5371(o, 20), 20, 4, 8)
+	if e != nil || !bytes.Equal(alt.encode(0), wire) {
+		t.Fatal("exact synthetic twin forms", e)
 	}
 	f, e := os.Create(filepath.Join(os.Getenv("ZS_OUT5371"), "ordinal-pages.json.gz"))
 	if e != nil {

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5382/compare.py", line 35, in <module>
+    start=time.perf_counter_ns();b=c.encode(a);enc=time.perf_counter_ns()-start
+                                   ^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5382/compare.py", line 27, in encode
+    def encode(self,a):return self.cc.compress([zl.Input(zl.Type.Numeric,a)])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: OpenZL error code: 20
+OpenZL error string: Compression parameter invalid
+OpenZL error context: Code: Compression parameter invalid
+Message: Check `!(CCTX_isGraphSet(cctx))' failed
+	
+Stack Trace:
+	#0 ZL_CCtx_compressMultiTypedRef (/project/src/openzl/compress/compress2.c:365): Check `!(CCTX_isGraphSet(cctx))' failed
+	
+
+
