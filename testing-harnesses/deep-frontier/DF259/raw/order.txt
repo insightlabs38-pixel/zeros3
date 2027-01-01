@@ -1,0 +1,23 @@
+# Orders of joins: DF258's PlanOrder on samples | greedy by guesses (sqlGreedy); scale 1, one run each, whole processes, engine of commit a71ed5dc5 before the rewrites of semi joins and groups (trial merge of DF258 778080f9)
+1.sql     rows 4 | 1.397 s | peak 4 MiB, read 46548 KiB| 1.114 s | peak 4 MiB, read 46548 KiB
+2.sql     rows 100 | 0.330 s | peak 47 MiB, read 34939 KiB| 0.422 s | peak 50 MiB, read 34939 KiB
+3.sql     rows 10 | 0.627 s | peak 20 MiB, read 81085 KiB| 0.580 s | peak 54 MiB, read 81085 KiB
+4.sql     rows 5 | 0.425 s | peak 11 MiB, read 31100 KiB| 0.356 s | peak 11 MiB, read 31100 KiB
+5.sql     rows 5 | 0.951 s | peak 104 MiB, read 81783 KiB| 1.001 s | peak 43 MiB, read 81783 KiB
+6.sql     rows 1 | 0.189 s | peak 4 MiB, read 42042 KiB| 0.170 s | peak 4 MiB, read 42042 KiB
+7.sql     rows 4 | 0.625 s | peak 34 MiB, read 88971 KiB| 1.304 s | peak 136 MiB, read 88971 KiB
+8.sql     rows 2 | 0.865 s | peak 38 MiB, read 125670 KiB| 0.967 s | peak 74 MiB, read 125670 KiB
+9.sql     rows 175 | 1.248 s | peak 101 MiB, read 108790 KiB| 1.456 s | peak 180 MiB, read 108790 KiB
+10.sql    rows 20 | 0.603 s | peak 129 MiB, read 68259 KiB| 0.710 s | peak 129 MiB, read 68259 KiB
+11.sql    rows 1048 | 0.169 s | peak 28 MiB, read 16130 KiB| 0.332 s | peak 28 MiB, read 16130 KiB
+12.sql    rows 2 | 0.334 s | peak 10 MiB, read 40490 KiB| 0.356 s | peak 10 MiB, read 40490 KiB
+13.sql    rows 42 | 0.623 s | peak 20 MiB, read 55345 KiB| 0.752 s | peak 20 MiB, read 55345 KiB
+14.sql    rows 1 | 0.362 s | peak 21 MiB, read 81326 KiB| 0.423 s | peak 21 MiB, read 81326 KiB
+15.sql    rows 1 | 0.357 s | peak 13 MiB, read 103301 KiB| 0.441 s | peak 13 MiB, read 103301 KiB
+16.sql    rows 18314 | 0.349 s | peak 26 MiB, read 51673 KiB| 0.333 s | peak 26 MiB, read 51673 KiB
+17.sql    rows 1 | 2.340 s | peak 27 MiB, read 101275 KiB| 2.111 s | peak 27 MiB, read 101275 KiB
+18.sql    rows 57 | 3.419 s | peak 157 MiB, read 60424 KiB| 4.063 s | peak 150 MiB, read 60424 KiB
+19.sql    rows 1 | 0.465 s | peak 9 MiB, read 101127 KiB| 0.533 s | peak 9 MiB, read 101127 KiB
+20.sql    rows 186 | 0.637 s | peak 59 MiB, read 77007 KiB| 0.666 s | peak 59 MiB, read 77007 KiB
+21.sql    rows 100 | 1.523 s | peak 210 MiB, read 100170 KiB| 2.111 s | peak 248 MiB, read 100170 KiB
+22.sql    rows 7 | 0.379 s | peak 14 MiB, read 82725 KiB| 0.473 s | peak 14 MiB, read 82725 KiB

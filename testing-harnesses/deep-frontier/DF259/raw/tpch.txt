@@ -1,0 +1,100 @@
+# TPC-H by code/lab.py, engine blob d73fae9053e9de0fa35dbe0f09625b228c1411e1, 2027-01-01. Scale 1: lineitem 6,001,215 rows; lineitem, orders, partsupp Iceberg tables (Parquet, zstd and snappy), the rest typed collections. Page cache warm.
+1.sql    same in order rows 4 | 0.985 s, duckdb 0.087 s | peak 4 MiB, spilled 0 MiB, read 46548 KiB
+2.sql    same in order rows 100 | 0.373 s, duckdb 0.019 s | peak 30 MiB, spilled 0 MiB, read 13266 KiB
+3.sql    same in order rows 10 | 0.483 s, duckdb 0.037 s | peak 16 MiB, spilled 0 MiB, read 54526 KiB
+4.sql    same in order rows 5 | 0.302 s, duckdb 0.034 s | peak 11 MiB, spilled 0 MiB, read 31100 KiB
+5.sql    same in order rows 5 | 0.819 s, duckdb 0.036 s | peak 92 MiB, spilled 0 MiB, read 81783 KiB
+6.sql    same as bags rows 1 | 0.152 s, duckdb 0.009 s | peak 4 MiB, spilled 0 MiB, read 42042 KiB
+7.sql    same in order rows 4 | 0.540 s, duckdb 0.027 s | peak 26 MiB, spilled 0 MiB, read 88967 KiB
+8.sql    same in order rows 2 | 0.745 s, duckdb 0.032 s | peak 30 MiB, spilled 0 MiB, read 104334 KiB
+9.sql    same in order rows 175 | 1.030 s, duckdb 0.075 s | peak 101 MiB, spilled 0 MiB, read 108790 KiB
+10.sql   same in order rows 20 | 0.544 s, duckdb 0.056 s | peak 129 MiB, spilled 0 MiB, read 68259 KiB
+11.sql   same in order rows 1048 | 0.156 s, duckdb 0.010 s | peak 20 MiB, spilled 0 MiB, read 16126 KiB
+12.sql   same in order rows 2 | 0.284 s, duckdb 0.021 s | peak 10 MiB, spilled 0 MiB, read 40490 KiB
+13.sql   same in order rows 42 | 0.557 s, duckdb 0.092 s | peak 19 MiB, spilled 0 MiB, read 55345 KiB
+14.sql   same as bags rows 1 | 0.322 s, duckdb 0.021 s | peak 21 MiB, spilled 0 MiB, read 81326 KiB
+15.sql   same in order rows 1 | 0.326 s, duckdb 0.014 s | peak 13 MiB, spilled 0 MiB, read 103301 KiB
+16.sql   same in order rows 18314 | 0.276 s, duckdb 0.032 s | peak 22 MiB, spilled 0 MiB, read 3789 KiB
+17.sql   same as bags rows 1 | 0.989 s, duckdb 0.023 s | peak 11 MiB, spilled 0 MiB, read 79241 KiB
+18.sql   same in order rows 57 | 1.270 s, duckdb 0.060 s | peak 141 MiB, spilled 0 MiB, read 60424 KiB
+19.sql   same as bags rows 1 | 0.409 s, duckdb 0.021 s | peak 5 MiB, spilled 0 MiB, read 58717 KiB
+20.sql   same in order rows 186 | 0.534 s, duckdb 0.025 s | peak 52 MiB, spilled 0 MiB, read 55600 KiB
+21.sql   same in order rows 100 | 1.119 s, duckdb 0.051 s | peak 34 MiB, spilled 0 MiB, read 100168 KiB
+22.sql   same in order rows 7 | 0.344 s, duckdb 0.033 s | peak 14 MiB, spilled 0 MiB, read 82725 KiB
+22 of 22 the same
+
+# the same, second run (A/A)
+1.sql    same in order rows 4 | 0.960 s, duckdb 0.041 s 
+2.sql    same in order rows 100 | 0.342 s, duckdb 0.013 s 
+3.sql    same in order rows 10 | 0.443 s, duckdb 0.027 s 
+4.sql    same in order rows 5 | 0.314 s, duckdb 0.022 s 
+5.sql    same in order rows 5 | 0.799 s, duckdb 0.029 s 
+6.sql    same as bags rows 1 | 0.155 s, duckdb 0.009 s 
+7.sql    same in order rows 4 | 0.536 s, duckdb 0.026 s 
+8.sql    same in order rows 2 | 0.757 s, duckdb 0.028 s 
+9.sql    same in order rows 175 | 1.063 s, duckdb 0.072 s 
+10.sql   same in order rows 20 | 0.525 s, duckdb 0.042 s 
+11.sql   same in order rows 1048 | 0.150 s, duckdb 0.009 s 
+12.sql   same in order rows 2 | 0.279 s, duckdb 0.020 s 
+13.sql   same in order rows 42 | 0.552 s, duckdb 0.082 s 
+14.sql   same as bags rows 1 | 0.328 s, duckdb 0.018 s 
+15.sql   same in order rows 1 | 0.320 s, duckdb 0.014 s 
+16.sql   same in order rows 18314 | 0.267 s, duckdb 0.033 s 
+17.sql   same as bags rows 1 | 0.980 s, duckdb 0.023 s 
+18.sql   same in order rows 57 | 1.269 s, duckdb 0.055 s 
+19.sql   same as bags rows 1 | 0.385 s, duckdb 0.021 s 
+20.sql   same in order rows 186 | 0.512 s, duckdb 0.023 s 
+21.sql   same in order rows 100 | 0.998 s, duckdb 0.048 s 
+22.sql   same in order rows 7 | 0.320 s, duckdb 0.030 s 
+22 of 22 the same
+
+# scale 0.1
+1.sql    same in order rows 4 | 0.123 s, duckdb 0.014 s 
+2.sql    same in order rows 44 | 0.054 s, duckdb 0.011 s 
+3.sql    same in order rows 10 | 0.075 s, duckdb 0.012 s 
+4.sql    same in order rows 5 | 0.060 s, duckdb 0.008 s 
+5.sql    same in order rows 5 | 0.111 s, duckdb 0.011 s 
+6.sql    same as bags rows 1 | 0.034 s, duckdb 0.003 s 
+7.sql    same in order rows 4 | 0.082 s, duckdb 0.009 s 
+8.sql    same in order rows 2 | 0.106 s, duckdb 0.010 s 
+9.sql    same in order rows 175 | 0.132 s, duckdb 0.016 s 
+10.sql   same in order rows 20 | 0.077 s, duckdb 0.013 s 
+11.sql   same in order rows 2541 | 0.040 s, duckdb 0.009 s 
+12.sql   same in order rows 2 | 0.049 s, duckdb 0.006 s 
+13.sql   same in order rows 37 | 0.070 s, duckdb 0.022 s 
+14.sql   same as bags rows 1 | 0.056 s, duckdb 0.005 s 
+15.sql   same in order rows 1 | 0.056 s, duckdb 0.005 s 
+16.sql   same in order rows 2762 | 0.050 s, duckdb 0.009 s 
+17.sql   same as bags rows 1 | 0.110 s, duckdb 0.009 s 
+18.sql   same in order rows 5 | 0.143 s, duckdb 0.012 s 
+19.sql   same as bags rows 1 | 0.074 s, duckdb 0.007 s 
+20.sql   same in order rows 9 | 0.081 s, duckdb 0.009 s 
+21.sql   same in order rows 47 | 0.124 s, duckdb 0.013 s 
+22.sql   same in order rows 7 | 0.045 s, duckdb 0.010 s 
+22 of 22 the same
+
+# scale 1, -memory 16
+3.sql    same in order rows 10 | 0.451 s, duckdb 0.034 s | peak 9 MiB, spilled 0 MiB, read 54526 KiB
+5.sql    same in order rows 5 | 0.871 s, duckdb 0.031 s | peak 16 MiB, spilled 38 MiB, read 81783 KiB
+7.sql    same in order rows 4 | 0.537 s, duckdb 0.027 s | peak 12 MiB, spilled 0 MiB, read 88967 KiB
+9.sql    same in order rows 175 | 1.644 s, duckdb 0.076 s | peak 16 MiB, spilled 15 MiB, read 108790 KiB
+10.sql   same in order rows 20 | 0.651 s, duckdb 0.046 s | peak 16 MiB, spilled 60 MiB, read 68280 KiB
+13.sql   same in order rows 42 | 0.556 s, duckdb 0.082 s | peak 12 MiB, spilled 0 MiB, read 55345 KiB
+16.sql   same in order rows 18314 | 0.276 s, duckdb 0.035 s | peak 14 MiB, spilled 0 MiB, read 3789 KiB
+18.sql   same in order rows 57 | 1.386 s, duckdb 0.062 s | peak 16 MiB, spilled 78 MiB, read 60424 KiB
+20.sql   same in order rows 186 | 0.642 s, duckdb 0.027 s | peak 16 MiB, spilled 45 MiB, read 55600 KiB
+21.sql   same in order rows 100 | 1.044 s, duckdb 0.050 s | peak 15 MiB, spilled 0 MiB, read 100168 KiB
+10 of 10 the same
+
+# scale 1, -memory 48
+3.sql    same in order rows 10 | 0.465 s, duckdb 0.036 s | peak 10 MiB, spilled 0 MiB, read 54526 KiB
+5.sql    same in order rows 5 | 0.834 s, duckdb 0.027 s | peak 47 MiB, spilled 17 MiB, read 81783 KiB
+7.sql    same in order rows 4 | 0.525 s, duckdb 0.025 s | peak 16 MiB, spilled 0 MiB, read 88967 KiB
+9.sql    same in order rows 175 | 1.651 s, duckdb 0.077 s | peak 37 MiB, spilled 0 MiB, read 108790 KiB
+10.sql   same in order rows 20 | 0.643 s, duckdb 0.046 s | peak 47 MiB, spilled 38 MiB, read 68259 KiB
+13.sql   same in order rows 42 | 0.553 s, duckdb 0.084 s | peak 13 MiB, spilled 0 MiB, read 55345 KiB
+16.sql   same in order rows 18314 | 0.274 s, duckdb 0.032 s | peak 15 MiB, spilled 0 MiB, read 3789 KiB
+18.sql   same in order rows 57 | 1.465 s, duckdb 0.057 s | peak 47 MiB, spilled 74 MiB, read 60424 KiB
+20.sql   same in order rows 186 | 0.526 s, duckdb 0.026 s | peak 45 MiB, spilled 0 MiB, read 55600 KiB
+21.sql   same in order rows 100 | 1.122 s, duckdb 0.055 s | peak 20 MiB, spilled 0 MiB, read 100168 KiB
+10 of 10 the same

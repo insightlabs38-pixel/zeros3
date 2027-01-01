@@ -22,22 +22,37 @@ other; **one instant, by the capture's way (16zj), pinned until the last row**. 
 - All expressions of 16zz21 are nodes of 16zz18 (two new kinds: LIKE, a function of a row's values); conditions of 16zz19's joins are these, too. Joins of 2-16 relations are ordered by 16zz20's `PlanOrder`, on whose samples the query's own
   conditions are tried. Collections are read by an index or by leaf facts where that is less, else by 16zz18's batches.
 - **Found by combining**: scans of collections by 16zz18 did not know 16zz20's facts: 156 of 150,000 rows took 73 ms, now 1.3 ms; `records relate` has them too. -0 sorts before 0 in 16zz19, where SQL has them equal: a key of its own.
-@MERGE@
+- **A flake of the combination's own making was none**: TestDF257Deep asked every random hash seed for the same depth of division; about one run in 100 went on in chunks instead, with the right rows. It asks most runs for it now;
+  every check of rows stands.
+- Names of DF256 and DF257 met once (`Relation`) and were parted by DF257. All peers' heads are ancestors. code/merge.py merges section by section. Source map 157 entries, producer sums regenerated, costs of the group's new tests added.
 
 ## Evidence (raw/)
 - **Judged by DuckDB 2.0.1**: TPC-H, all 22 queries, over a store where lineitem, orders and partsupp are Iceberg tables of Parquet files and the rest typed collections: 22 of 22 equal at scale 0.1 and 1 (6.0M lines), also in
-  16 and 48 MiB of memory. 146 + 23 queries with DuckDB's answers are kept as tests (testdata/df259). Random queries: 13,500 against an interpreter in the tests that shares no code with the engine, 984 joins of 3-5 sources against DuckDB, each with
-  rewrites by cost and forced, with much and little memory: no difference left.
+  16 and 48 MiB of memory. 146 + 23 queries with DuckDB's answers are kept as tests (testdata/df259). Random queries: 12,000 against an interpreter in the tests that shares no operator with the
+  engine, each with 256 and with 5 MiB, and 984 joins of 3-5 sources against DuckDB, each with rewrites by cost and forced: no difference left (raw/random.txt).
 - Seconds of a new process, scale 1 (raw/tpch.txt); DuckDB reads its own format, warm, in process:
-@TPCH@
+
+| query | 1 | 3 | 5 | 6 | 9 | 13 | 17 | 18 | 21 | all 22 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| zeros3 sql | 0.99 | 0.48 | 0.82 | 0.15 | 1.03 | 0.56 | 0.99 | 1.27 | 1.12 | 12.6 |
+| DuckDB, 4 threads | 0.087 | 0.037 | 0.036 | 0.009 | 0.075 | 0.092 | 0.023 | 0.060 | 0.051 | 0.82 |
+
 - Ways, 150,000 rows, warm, in process, medians (raw/ways.txt):
-@WAYS@
+
+| | sql | before |
+|---|---|---|
+| 156 rows by a condition | 1.4 ms | records query 1.3 |
+| 74,712 rows | 98 ms | records query 126 |
+| a join of two collections, 74,712 rows | 118 ms | records plan **85** |
+| the same, in groups | 87 ms | a client that reads both 1169 |
+
+  First row of 6M after 10 ms (a table alone) and 151 ms (joined to 1.5M); 3.0 to 3.5M rows a second.
 - tests.txt: @TESTS@. defects.txt: 35 planted, 35 caught; 9 were missed at first, and two of these showed code that did nothing, which is gone. Fuzz of the parser and rewriter.
 
 ## Negatives and limits
-- **DuckDB is 7 to 45 times faster.** Joins and groups are pulled by one goroutine and take rows as bytes; only page decoding is parallel. This is no analytical engine: it asks what the store holds, where it is, at a cut, with exact sums.
-- An order of joins by DF258's estimates against a greedy one by guesses (raw/order.txt): 1.3 to 0.6 s at best, nowhere much worse; tables have no samples, so their part is still a guess. Groups of asked keys: nothing gained in query 2, half in 17.
-- The budget is of operators: a process takes 130-180 MiB more for pages being decoded and Go's heap.
+- **DuckDB is 6 to 43 times faster** (15 over all). Joins and groups are pulled by one goroutine and take rows as bytes; only page decoding is parallel. This is no analytical engine: it asks what the store holds, where it is, at a cut, with exact sums.
+- An order of joins by DF258's estimates against a greedy one by guesses (raw/order.txt, one run each): 1.3 to 0.6 s at best, 1.1 to 1.4 at worst, where there is no join; tables have no samples, so their part is still a guess. Groups of asked keys: nothing gained in query 2, half in 17. A join of collections alone is faster by `records plan`.
+- The budget is of operators: a process takes 70-180 MiB more for pages being decoded and Go's heap.
 - Refused: windows, FULL JOIN, INTERSECT, EXCEPT, GROUPING SETS, recursion, LATERAL, EXISTS or IN below OR, values of subqueries that depend on the row other than one aggregate found by equality. Types: no time of day, intervals or nested columns.
 - Collections have no dates: a kept date is a timestamp. LIMIT without ORDER BY gives any rows.
 - One store; the instant is that of its roots, and says nothing of two servers.
