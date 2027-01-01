@@ -7,12 +7,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"maps"
 	"math"
 	"math/big"
 	"math/rand/v2"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"reflect"
@@ -22,6 +24,7 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 // An interpreter of bound queries, a row at a time, that shares no operator and no evaluation with the engine.
@@ -865,6 +868,9 @@ func TestDF259Golden(t *testing.T) {
 		x, err := s.sqlAsk(t.Context(), req)
 		mustOK(t, err)
 		for _, planned := range []bool{false, true} {
+			if !planned && strings.Contains(q.SQL, " t2, ") { // as it is bound it makes all combinations of many sources
+				continue
+			}
 			rows, err := df259Model(t.Context(), x, planned)
 			b := &df259Answer{head: a.head}
 			for _, r := range rows {
@@ -1247,7 +1253,8 @@ func TestDF259Refused(t *testing.T) {
 		}
 	}
 	for _, x := range []struct{ sql, say string }{ // found in rows
-		{"select 1 / (k - k) from a", ""},
+		{"select 1 / (k - k) from a", "div of 1 and 0"},
+		{"select f / (f - f) from a where f < 9", "zero"},
 		{"select cast(s as integer) from a", ""},
 		{"select (select id from a) from c", "more than one row"},
 		{"select id * 9223372036854775807 from a", ""},
@@ -1269,6 +1276,56 @@ func TestDF259Refused(t *testing.T) {
 	}
 	if n := len(s.vols.readers); n != 0 {
 		t.Errorf("%d generations are still held", n)
+	}
+}
+
+// Dates of literals, and functions of texts against plain ones.
+func TestDF259Values(t *testing.T) {
+	s := newTestStore(t)
+	for _, x := range []struct{ sql, want string }{
+		{"select date '2020-02-29' + interval '12 months', date '2024-01-31' + interval '1' month, date '2024-03-31' - interval '1' month", "2021-02-28 2024-02-29 2024-02-29"},
+		{"select date '2023-12-31' + interval '1 day', date '2020-01-31' + interval '1 month 1 day', date '2021-01-01' - interval '2 weeks'", "2024-01-01 2020-03-01 2020-12-18"},
+		{"select timestamp '2020-01-31 10:00' + interval '1 month', date '2020-01-01' + interval '90 minutes', timestamp '1969-12-31T23:00:00Z' - interval '1 year'", "2020-02-29T10:00:00Z 2020-01-01T01:30:00Z 1968-12-31T23:00:00Z"},
+		{"select 7 / 2, -7 / 2, -7 % 2, 7.0 / 2, 1.10 * 3, 0.1 + 0.2, 1e0 / 4", "3 -3 -1 3.5 3.30 0.3 0.25"},
+		{"select cast(2.5 as int), cast(-2.5 as int), cast('7' as bigint), cast(1.005 as decimal(5,2)), cast(timestamp '1969-12-31 13:00:00' as date)", "3 -3 7 1.01 1969-12-31"},
+		{"select cast(1.50 as text), cast(true as text), cast(date '2020-01-02' as text), cast(12 as text) || 'x'", "1.50 true 2020-01-02 12x"},
+		{"select 1 = 1.0, 0.1 = 1e-1, 'a' < 'B', null = null, null or true, not null and false", "true true false <nil> true false"},
+		{"select count(*), sum(1), max('a') from (select 1 where false) x", "0 <nil> <nil>"},
+		{"select count(*) from (select 1 union select 1.0 union select 2) x", "2"},
+	} {
+		if a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: x.sql}); err != nil || a.text() != x.want {
+			t.Errorf("%s: %s, want %s (%v)", x.sql, a.text(), x.want, err)
+		}
+	}
+	r := rand.New(rand.NewPCG(5, 259))
+	text := func(from string, n int) (out string) {
+		for range r.IntN(n) {
+			out += string([]rune(from)[r.IntN(utf8.RuneCountInString(from))])
+		}
+		return out
+	}
+	some := 0
+	for range 200_000 {
+		v, p := text("abé", 9), text("abé%%_", 7)
+		parts, err := sqlPattern(p, "\\")
+		mustOK(t, err)
+		want := modelLike([]rune(v), []rune(p), "\\")
+		if some += b2i(want); sqlMatch([]byte(v), parts) != want {
+			t.Fatalf("%q like %q: want %v", v, p, want)
+		}
+		from, n := int64(r.IntN(14)-4), int64(r.IntN(8))
+		w := ""
+		for i, c := range []rune(v) {
+			if at := int64(i + 1); at >= from && at < from+n {
+				w += string(c)
+			}
+		}
+		if got := string(sqlSubstring([]byte(v), from, n)); got != w {
+			t.Fatalf("substring(%q, %d, %d): %q, want %q", v, from, n, got, w)
+		}
+	}
+	if some < 10_000 || string(sqlSubstring([]byte("abc"), math.MinInt64, math.MaxInt64-1)) != "" || string(sqlSubstring([]byte("abc"), 2, math.MaxInt64-1)) != "bc" {
+		t.Errorf("%d matches, or places at the ends of their range", some)
 	}
 }
 
@@ -1396,6 +1453,17 @@ func TestDF259Cut(t *testing.T) {
 	wrong["x"] = SQLFrom{Records: ids[0], Generation: v.from["x"].Generation, Commitment: v.from["y"].Commitment}
 	if _, err := df259Ask(t.Context(), s, &SQLRequest{SQL: list, From: wrong}); !errors.Is(err, errSQLCut) {
 		t.Fatalf("another commitment: %v", err)
+	}
+	// The instant is before the first source is opened: what is committed then is not seen, in none of them.
+	testHook = func(p string) {
+		if p == hookSQLCut {
+			testHook = nil
+			df259Put(t, s, ids[1], `{"op":"delete","key":[1]}`)
+		}
+	}
+	a, err = df259Ask(t.Context(), s, &SQLRequest{SQL: "select count(*) from x join y using (id)", From: from})
+	if testHook = nil; err != nil || a.text() != "40" {
+		t.Fatalf("committed after the instant: %s, %v", a.text(), err)
 	}
 	// Two generations of one collection in one query.
 	g := v.from["x"].Generation
@@ -1626,6 +1694,17 @@ func TestDF259Serve(t *testing.T) {
 			t.Errorf("%s: %v", x.sql, err)
 		}
 	}
+	// An answer that stops anywhere before its end is none.
+	var whole []byte
+	cutAt := 0
+	h := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.Write(whole[:cutAt]) }))
+	defer h.Close()
+	whole = []byte(`{"head":{"cut":"","query":"","from":[],"columns":[{"name":"a","type":"int64"}]}}` + "\n[1]\n[22]\n" + `{"end":{"rows":2}}` + "\n")
+	for cutAt = range len(whole) + 1 {
+		if end, err := sqlRemote(t.Context(), syncClientConfig{Endpoint: h.URL, Creds: c.Creds, Region: c.Region}, &SQLRequest{}, func(*SQLHead) error { return nil }, func([]byte) error { return nil }); (err == nil) != (cutAt == len(whole)) || err == nil && end.Rows != 2 {
+			t.Errorf("cut off at %d: %v", cutAt, err)
+		}
+	}
 	// Owners.
 	df231Owner(t, s, "team")
 	df231Owner(t, s, "rival")
@@ -1663,6 +1742,89 @@ func TestDF259Serve(t *testing.T) {
 	if _, err := ask(rival, &SQLRequest{SQL: "select 1 id", Into: &SQLInto{Records: root.ID}}); err == nil {
 		t.Error("another owner replaces a collection")
 	}
+}
+
+// The command, on a store and on a server: names, formats, parameters, kept answers, and what it refuses.
+func TestDF259Command(t *testing.T) {
+	g := df259Read(t)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	from := df259Load(t, s, &g)
+	js := df259New(t, s, `{"fields":[{"name":"id","type":"int64"}],"key":["id"]}`)
+	raw, err := s.RecordsCreate("")
+	mustOK(t, err)
+	_, err = s.RecordsCommit(raw.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "a", Value: []byte(`{"n":1,"s":"x, \"y\""}`)}, {Op: "put", Key: "b", Value: []byte(`{"n":null,"s":""}`)}, {Op: "put", Key: "c", Value: []byte(`{"n":3}`)}}})
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	fields, query := t.TempDir()+"/f.json", t.TempDir()+"/q.sql"
+	mustOK(t, os.WriteFile(fields, []byte(`[{"name":"key","type":"text","key":1},{"name":"n","type":"int64"},{"name":"s","type":"text"}]`), 0o600))
+	mustOK(t, os.WriteFile(query, []byte("select count(*) n from a"), 0o600))
+	run := func(at ...string) func(args ...string) (string, string, error) {
+		return func(args ...string) (string, string, error) {
+			var out, errs bytes.Buffer
+			err := sqlCommand(append(slices.Clone(at), args...), strings.NewReader("select 'stdin' x"), &out, &errs)
+			return out.String(), errs.String(), err
+		}
+	}
+	check := func(run func(args ...string) (string, string, error)) {
+		t.Helper()
+		a, j := "a="+from["a"].Records, "j="+raw.ID
+		var kept struct{ Records string }
+		for _, x := range []struct {
+			args []string
+			want string
+		}{
+			{[]string{"-from", a, "select id, s from a where id in ($1, $2) order by id", "-param", "1", "-param", "2"}, fmt.Sprintf("{\"id\":1,\"s\":%s}\n{\"id\":2,\"s\":%s}\n", df259Cell(&g, 1, 4), df259Cell(&g, 2, 4))},
+			{[]string{"-from", a, "-file", query}, "{\"n\":60}\n"},
+			{[]string{"-file", "-"}, "{\"x\":\"stdin\"}\n"},
+			{[]string{"-from", a + "@1", "-file", query}, "{\"n\":0}\n"},
+			{[]string{"-from", j, "-fields", "j=" + fields, "select * from j order by key", "-format", "csv"}, "key,n,s\na,1,\"x, \"\"y\"\"\"\nb,,\"\"\nc,3,\n"},
+			{[]string{"select 1 a, 'b' b where false", "-format", "csv"}, "a,b\n"},
+			{[]string{"select 1 a, null b, date '2020-02-03' c", "-format", "arrays"}, "[1,null,\"2020-02-03\"]\n"},
+			{[]string{`select count(*) c from "` + js + `"`}, "{\"c\":0}\n"},
+			{[]string{"-explain", "select 1 where 1 = 2"}, "project column1#0 = 1\n  filter where (1 = 2)\n    one\n"},
+		} {
+			if got, errs, err := run(x.args...); err != nil || got != x.want {
+				t.Errorf("%q: %q, want %q (%v %s)", x.args, got, x.want, err, errs)
+			}
+		}
+		_, errs, err := run("-v", "-from", a, "-file", query)
+		mustOK(t, err)
+		var head struct{ Cut string }
+		line, _, _ := strings.Cut(errs, "\n")
+		mustOK(t, json.Unmarshal([]byte(line), &head))
+		if _, _, err := run("-from", a, "-file", query, "-cut", head.Cut); err != nil || len(head.Cut) != 64 {
+			t.Errorf("the same cut %q: %v", head.Cut, err)
+		}
+		out, _, err := run("-from", a, "-into", "new", "-key", "k", "select k, count(*) n from a where k is not null group by k")
+		mustOK(t, err)
+		mustOK(t, json.Unmarshal([]byte(out), &kept))
+		if out, _, err := run("-from", "x="+kept.Records, "select sum(n) n from x"); err != nil || !strings.HasPrefix(out, "{\"n\":") {
+			t.Errorf("what was kept: %s, %v", out, err)
+		}
+		for _, args := range [][]string{{}, {"a", "b"}, {"select 1", "-format", "xml"}, {"select 1", "-nope"}} {
+			if _, errs, err := run(args...); !errors.Is(err, flag.ErrHelp) || !strings.Contains(errs, "usage: zeros3 sql") {
+				t.Errorf("%q: %v", args, err)
+			}
+		}
+		for _, args := range [][]string{{"select x"}, {"-from", "a", "select 1"}, {"-from", "a=b", "select 1"}, {"-from", a + "@x", "select 1"}, {"select 1", "-fields", "q=" + fields}, {"-from", a, "-cut", strings.Repeat("0", 64), "-file", query}, {"-file", "/nowhere/q"}} {
+			if out, _, err := run(args...); err == nil || errors.Is(err, flag.ErrHelp) || out != "" {
+				t.Errorf("%q: %q, %v", args, out, err)
+			}
+		}
+	}
+	check(run("-store", dir))
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	c := df145Serve(t, s)
+	check(run("-endpoint", c.Endpoint, "-access-key", c.Creds.AccessKeyID, "-secret-key", c.Creds.SecretAccessKey))
+}
+
+func df259Cell(g *df259Golden, row, col int) string {
+	b, _ := json.Marshal(g.Tables["a"].Rows[row][col])
+	return string(b)
 }
 
 // Whatever the text, the parser ends, and what it accepts binds or is refused with a place in the text.

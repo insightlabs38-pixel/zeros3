@@ -379989,13 +379989,6 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 		down, stay := part(conj, within(left))
 		// A condition of ON over the right side alone chooses what can match; one over the left alone stays: its rows are kept.
 		own, rest := part(r.conj, within(right))
-		own = slices.DeleteFunc(own, func(e *sqlExpr) bool {
-			if some, _ := sqlUses(e, right); !some {
-				rest = append(rest, e)
-				return true
-			}
-			return false
-		})
 		r.in[0], r.in[1], r.conj = p.push(r.in[0], down), p.push(r.in[1], own), rest
 		return over(r, stay)
 	}
@@ -382670,7 +382663,7 @@ func (s *Store) sqlInto(ctx context.Context, req *SQLRequest, x *sqlQuestion, he
 			return nil, err
 		}
 		if o != nil {
-			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", stage}}, {o, ownKey{"records", l.To}}}); err != nil {
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", stage}}}); err != nil {
 				return nil, err
 			}
 		}
@@ -382901,13 +382894,18 @@ func sqlParseFrom(x string, kind func(id string) (string, error)) (name string, 
 }
 
 func runSQL(args []string) {
-	fail := func(err error) {
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "zeros3: sql: %s\n", strings.TrimPrefix(err.Error(), "sql: "))
-			os.Exit(1)
-		}
+	if err := sqlCommand(args, os.Stdin, os.Stdout, os.Stderr); errors.Is(err, flag.ErrHelp) {
+		os.Exit(2)
+	} else if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: sql: %s\n", strings.TrimPrefix(err.Error(), "sql: "))
+		os.Exit(1)
 	}
-	f := flag.NewFlagSet("sql", flag.ExitOnError)
+}
+
+// sqlCommand is the command. flag.ErrHelp: the usage was printed.
+func sqlCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) (err error) {
+	f := flag.NewFlagSet("sql", flag.ContinueOnError)
+	f.SetOutput(stderr)
 	f.Usage = func() { fmt.Fprintln(f.Output(), sqlUsage) }
 	dir := f.String("store", "./zeros3-data", "path to an offline store")
 	online := snapshotExportFlags(f)
@@ -382920,21 +382918,35 @@ func runSQL(args []string) {
 	explain, verbose, current := f.Bool("explain", false, "say how, and read nothing"), f.Bool("v", false, "say what was read"), f.Bool("current", false, "with -into: only if no source has changed")
 	memory, spill := f.Int64("memory", 0, "MiB"), f.Int64("spill", 0, "MiB")
 	into, key, mode, expect := f.String("into", "", "new, or the ID of a collection"), f.String("key", "", "of a new one"), f.String("mode", "", "replace, put or insert"), f.Uint64("expect", 0, "the head of the collection")
-	arg := recordsArgs(f, args)
+	var arg []string
+	for rest := args; ; { // flags may come after the query
+		if f.Parse(rest) != nil {
+			return flag.ErrHelp
+		}
+		if rest = f.Args(); len(rest) == 0 {
+			break
+		}
+		arg, rest = append(arg, rest[0]), rest[1:]
+	}
 	if (len(arg) == 1) == (*file != "") || len(arg) > 1 || !slices.Contains([]string{"json", "csv", "arrays"}, *format) {
 		f.Usage()
-		os.Exit(2)
+		return flag.ErrHelp
 	}
 	req := &SQLRequest{Version: sqlVersion, Cut: *cut, Explain: *explain, Memory: *memory << 20, Spill: *spill << 20, From: map[string]SQLFrom{}}
 	if *file != "" {
-		in := os.Stdin
+		in := stdin
 		if *file != "-" {
-			var err error
-			in, err = os.Open(*file)
-			fail(err)
+			x, err := os.Open(*file)
+			if err != nil {
+				return err
+			}
+			defer x.Close()
+			in = x
 		}
 		b, err := io.ReadAll(io.LimitReader(in, sqlMaxText+1))
-		fail(err)
+		if err != nil {
+			return err
+		}
 		req.SQL = string(b)
 	} else {
 		req.SQL = arg[0]
@@ -382945,9 +382957,9 @@ func runSQL(args []string) {
 	if *capture != "" {
 		id, gen, ok := strings.Cut(*capture, "@")
 		if req.Capture = id; ok {
-			n, err := strconv.ParseUint(gen, 10, 64)
-			fail(err)
-			req.Generation = n
+			if req.Generation, err = strconv.ParseUint(gen, 10, 64); err != nil {
+				return err
+			}
 		}
 	}
 	if *into != "" {
@@ -382959,7 +382971,7 @@ func runSQL(args []string) {
 			req.Into.Key = strings.Split(*key, ",")
 		}
 	}
-	out := bufio.NewWriterSize(os.Stdout, 64<<10)
+	out := bufio.NewWriterSize(stdout, 64<<10)
 	var head *SQLHead
 	var names [][]byte
 	onHead := func(h *SQLHead) error {
@@ -382970,7 +382982,7 @@ func runSQL(args []string) {
 		}
 		if *verbose {
 			b, err := json.Marshal(h)
-			fmt.Fprintln(os.Stderr, string(b))
+			fmt.Fprintln(stderr, string(b))
 			return err
 		}
 		return nil
@@ -383057,28 +383069,31 @@ func runSQL(args []string) {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	var err error
 	if cfg, ok := online(); ok {
-		call, _ := recordsTarget("sql", *dir, online, false, false, fail)
+		call, _ := recordsTarget("sql", *dir, online, false, false, nil) // nothing is opened, so nothing fails
 		end, err = ask(call, func() (*SQLEnd, error) { return sqlRemote(ctx, cfg, req, onHead, onRow) })
 	} else {
 		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil {
-			fail(err)
+			return err
 		}
-		lock, lerr := acquireStoreLock(*dir, req.Into != nil)
-		fail(lerr)
+		lock, err2 := acquireStoreLock(*dir, req.Into != nil)
+		if err2 != nil {
+			return err2
+		}
+		defer lock.release()
 		open := OpenStoreShared
 		if req.Into != nil {
 			open = OpenStore
 		}
-		s, oerr := open(*dir)
-		fail(oerr)
+		s, err2 := open(*dir)
+		if err2 != nil {
+			return err2
+		}
 		end, err = ask(func(op string, q url.Values, body []byte) (json.RawMessage, error) {
 			_, err := s.recordsOp(ctx, op, q.Encode(), body)
 			return nil, err
 		}, func() (*SQLEnd, error) { return s.SQL(ctx, req, onHead, onRow) })
 		err = errors.Join(err, s.Close())
-		lock.release()
 	}
 	if err == nil && *explain {
 		out.WriteString(head.Plan)
@@ -383091,11 +383106,14 @@ func runSQL(args []string) {
 	if err == nil && end.Into != nil {
 		err = json.NewEncoder(out).Encode(end.Into)
 	}
-	fail(errors.Join(err, out.Flush()))
+	if err = errors.Join(err, out.Flush()); err != nil {
+		return err
+	}
 	if *verbose {
 		b, _ := json.Marshal(end)
-		fmt.Fprintln(os.Stderr, string(b))
+		fmt.Fprintln(stderr, string(b))
 	}
+	return nil
 }
 
 // sqlCell writes a cell of CSV.
