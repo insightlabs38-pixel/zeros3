@@ -1,0 +1,15 @@
+=== RUN   TestNativeParquetTree5183
+    reference_test.go:204: phase=0 codec=none native_reused=0 native_rewritten=6 source_rows=21559 source_bytes=7313198 literal=6842602 named=0 copied=0 exact=true
+    reference_test.go:204: phase=0 codec=zstd native_reused=0 native_rewritten=6 source_rows=21559 source_bytes=7313198 literal=2338170 named=0 copied=0 exact=true
+    reference_test.go:204: phase=1 codec=none native_reused=6 native_rewritten=0 source_rows=0 source_bytes=0 literal=43204 named=6793012 copied=6386 exact=true
+    reference_test.go:204: phase=1 codec=zstd native_reused=6 native_rewritten=0 source_rows=0 source_bytes=0 literal=43020 named=2262374 copied=32776 exact=true
+    reference_test.go:204: phase=2 codec=none native_reused=5 native_rewritten=1 source_rows=4096 source_bytes=1356132 literal=1321066 named=5515154 copied=6386 exact=true
+    reference_test.go:204: phase=2 codec=zstd native_reused=5 native_rewritten=1 source_rows=4096 source_bytes=1356132 literal=476388 named=1829006 copied=32776 exact=true
+    reference_test.go:204: phase=3 codec=none native_reused=4 native_rewritten=2 source_rows=5175 source_bytes=1732527 literal=1666436 named=5169773 copied=6386 exact=true
+    reference_test.go:204: phase=3 codec=zstd native_reused=4 native_rewritten=2 source_rows=5175 source_bytes=1732527 literal=591407 named=1728623 copied=18117 exact=true
+    reference_test.go:204: phase=4 codec=none native_reused=0 native_rewritten=6 source_rows=21559 source_bytes=7313323 literal=6842595 named=0 copied=0 exact=true
+    reference_test.go:204: phase=4 codec=zstd native_reused=0 native_rewritten=6 source_rows=21559 source_bytes=7313323 literal=2338147 named=0 copied=0 exact=true
+    reference_test.go:237: actual_native_files=60
+--- PASS: TestNativeParquetTree5183 (15.45s)
+PASS
+ok  	command-line-arguments	15.589s

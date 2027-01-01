@@ -1,0 +1,22 @@
+=== RUN   TestSelectiveCatalogueLeaf5178
+    reference_test.go:287: name=sqlite-base archive=4400128 leaves=1476 internal_including_root=44 directory_bytes=70928 old_metadata_stored=1894245 old_metadata_raw=5761454 retained_native_stored=117122 retained_native_raw=149688 net_member_reduction=1706195
+    reference_test.go:323: name=sqlite-base pattern=one leaf_reads=1 stock_compressed_input=345428 selective_compressed_input=1301569 stock_calls=1 selective_calls=1 stock_wall=11.399235ms selective_wall=27.910087ms exact=true
+    reference_test.go:323: name=sqlite-base pattern=cluster16 leaf_reads=16 stock_compressed_input=344898 selective_compressed_input=1301569 stock_calls=1 selective_calls=1 stock_wall=5.661852ms selective_wall=37.679727ms exact=true
+    reference_test.go:323: name=sqlite-base pattern=random16 leaf_reads=16 stock_compressed_input=1377416 selective_compressed_input=2405987 stock_calls=4 selective_calls=2 stock_wall=25.338806ms selective_wall=53.009108ms exact=true
+    reference_test.go:323: name=sqlite-base pattern=random64 leaf_reads=64 stock_compressed_input=1894245 selective_compressed_input=2405987 stock_calls=6 selective_calls=2 stock_wall=36.706309ms selective_wall=51.899844ms exact=true
+    reference_test.go:323: name=sqlite-base pattern=all_ordered leaf_reads=1476 stock_compressed_input=1894245 selective_compressed_input=2405987 stock_calls=6 selective_calls=2 stock_wall=51.206406ms selective_wall=171.455108ms exact=true
+    reference_test.go:287: name=sqlite-settled archive=4443648 leaves=1488 internal_including_root=43 directory_bytes=71504 old_metadata_stored=1913311 old_metadata_raw=5819539 retained_native_stored=117978 retained_native_raw=150754 net_member_reduction=1723829
+    reference_test.go:323: name=sqlite-settled pattern=one leaf_reads=1 stock_compressed_input=343137 selective_compressed_input=1128669 stock_calls=1 selective_calls=1 stock_wall=6.487306ms selective_wall=26.404426ms exact=true
+    reference_test.go:323: name=sqlite-settled pattern=cluster16 leaf_reads=16 stock_compressed_input=344631 selective_compressed_input=1301153 stock_calls=1 selective_calls=1 stock_wall=6.616757ms selective_wall=32.666647ms exact=true
+    reference_test.go:323: name=sqlite-settled pattern=random16 leaf_reads=16 stock_compressed_input=1913311 selective_compressed_input=2429822 stock_calls=6 selective_calls=2 stock_wall=75.366575ms selective_wall=59.75213ms exact=true
+    reference_test.go:323: name=sqlite-settled pattern=random64 leaf_reads=64 stock_compressed_input=1913311 selective_compressed_input=2429822 stock_calls=6 selective_calls=2 stock_wall=45.462944ms selective_wall=66.93951ms exact=true
+    reference_test.go:323: name=sqlite-settled pattern=all_ordered leaf_reads=1488 stock_compressed_input=1913311 selective_compressed_input=2429822 stock_calls=6 selective_calls=2 stock_wall=78.629595ms selective_wall=309.054624ms exact=true
+    reference_test.go:287: name=typed-vector archive=1663488 leaves=325 internal_including_root=8 directory_bytes=15680 old_metadata_stored=612383 old_metadata_raw=1333431 retained_native_stored=12643 retained_native_raw=12643 net_member_reduction=584060
+    reference_test.go:323: name=typed-vector pattern=one leaf_reads=1 stock_compressed_input=480905 selective_compressed_input=936580 stock_calls=1 selective_calls=1 stock_wall=12.425523ms selective_wall=26.980894ms exact=true
+    reference_test.go:323: name=typed-vector pattern=cluster16 leaf_reads=16 stock_compressed_input=480905 selective_compressed_input=936580 stock_calls=1 selective_calls=1 stock_wall=11.437487ms selective_wall=43.523593ms exact=true
+    reference_test.go:323: name=typed-vector pattern=random16 leaf_reads=16 stock_compressed_input=612383 selective_compressed_input=936580 stock_calls=2 selective_calls=1 stock_wall=17.927605ms selective_wall=32.201578ms exact=true
+    reference_test.go:323: name=typed-vector pattern=random64 leaf_reads=64 stock_compressed_input=612383 selective_compressed_input=936580 stock_calls=2 selective_calls=1 stock_wall=18.157776ms selective_wall=68.367268ms exact=true
+    reference_test.go:323: name=typed-vector pattern=all_ordered leaf_reads=325 stock_compressed_input=612383 selective_compressed_input=936580 stock_calls=2 selective_calls=1 stock_wall=20.83684ms selective_wall=69.54823ms exact=true
+--- PASS: TestSelectiveCatalogueLeaf5178 (4.43s)
+PASS
+ok  	command-line-arguments	4.445s
