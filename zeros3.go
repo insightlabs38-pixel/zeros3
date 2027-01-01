@@ -370965,7 +370965,8 @@ func (x *bagScan) ordered() (out []tqOrdered) {
 func (x *bagScan) start() {
 	p := x.p
 	x.pull, x.stop = iter.Pull(func(yield func(*tqBatch) bool) {
-		scan := p.src.scan
+		scan, learned := p.factScan() // section 16zz20
+		defer learned()
 		if p.by != nil {
 			scan = p.by.scan
 		}
@@ -381359,6 +381360,7 @@ type sqlScanned struct {
 	Index  string `json:"index,omitempty"` // that gave the rows
 	*RelStats
 	plan *relPlan
+	op   *BagStats
 }
 
 // sqlStats is what a query says of its way at its end.
@@ -382162,8 +382164,13 @@ func (x *sqlExec) ask(e *sqlExpr, fields []RelField, at map[int]int) (q QueryExp
 	return q, ok
 }
 
+// sqlFew is the part of a collection's rows from which on all of them are passed by batches of section 16zz18, which cost less a row. Fewer are found
+// by what is known of the leaves (raw/lab.txt).
+const sqlFew = 0.2
+
 // byIndex reads a collection by an index, if one answers for exactly this generation and section 16zz9 expects it to read less than a scan does.
-// Every row is compared with its posting there, and judged by all conditions here. nil: there is no such index.
+// Every row is compared with its posting there, and judged by all conditions here. Without one, few rows are sought among those leaves that facts do not
+// exclude (section 16zz20). nil: a scan of all does as well.
 func (x *sqlExec) byIndex(r *sqlRel, t *Relation, at map[int]int) (*sqlFlow, error) {
 	if t.rd == nil || len(r.conj) == 0 {
 		return nil, nil
@@ -382208,14 +382215,28 @@ func (x *sqlExec) byIndex(r *sqlRel, t *Relation, at map[int]int) (*sqlFlow, err
 			}
 		})
 	}
-	if l, err := x.s.indexesOf(t.from.ID); err != nil || len(l) == 0 {
+	l, err := x.s.indexesOf(t.from.ID)
+	if err != nil {
 		return nil, err
+	}
+	part := 1.0
+	if m := x.s.sqlSample(&sqlPlanner{b: x.b}, r, t, nil); m != nil && m.Hit != nil {
+		some, all := 0.0, 0.0
+		for _, g := range m.Groups {
+			for _, h := range m.Hit[g.From:g.To] {
+				some, all = some+h*g.Weight, all+g.Weight
+			}
+		}
+		part = some / max(all, 1e-9)
+	}
+	if len(l) == 0 && part > sqlFew {
+		return nil, nil
 	}
 	p, _, done, err := x.s.tqOpen(q)
 	if err != nil {
 		return nil, err
 	}
-	if p.res.Stats.Path != "index" {
+	if p.res.Stats.Path == "none" || p.res.Stats.Path != "index" && part > sqlFew {
 		done()
 		return nil, nil
 	}
@@ -382225,8 +382246,10 @@ func (x *sqlExec) byIndex(r *sqlRel, t *Relation, at map[int]int) (*sqlFlow, err
 		return nil, err
 	}
 	x.leaves = append(x.leaves, op.close)
-	op.st.How = "index " + p.res.Stats.Index
-	x.scans = append(x.scans, &sqlScanned{Source: r.src.name, Index: p.res.Stats.Index, RelStats: &RelStats{}})
+	if op.st.How = r.src.name + " by " + p.res.Stats.Path; p.res.Stats.Index != "" {
+		op.st.How += " " + p.res.Stats.Index
+	}
+	x.scans = append(x.scans, &sqlScanned{Source: r.src.name, Index: p.res.Stats.Index, op: &op.st})
 	f := &sqlFlow{bag: op, at: to, st: &op.st}
 	if len(rest) > 0 {
 		return x.where(f, rest)
@@ -382663,6 +382686,8 @@ func (s *Store) sqlRun(ctx context.Context, req *SQLRequest, q *sqlQuestion, emi
 			z := y.plan.stats
 			y.plan.mu.Unlock()
 			y.RelStats = &z
+		} else if y.op != nil {
+			y.RelStats = &RelStats{Rows: y.op.Read, Selected: y.op.Rows, Batches: y.op.Batches}
 		}
 		st.Scans = append(st.Scans, y)
 	}
