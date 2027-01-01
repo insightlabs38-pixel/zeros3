@@ -1,0 +1,10 @@
+=== RUN   TestSQLiteRecordsAdapter5004
+    reference_test.go:188: label=base epoch=0 native_gen=2 rows=16000 changes=16000 new_node_bytes=5761243 new_chunk_bytes=0 export_bytes=5818125 exact_source=17f06e2930ae4131896a148783649c995468b0a61872fe5f52113ed4fe235fe7
+    reference_test.go:188: label=interleaved epoch=0 native_gen=2 rows=16000 changes=0 new_node_bytes=0 new_chunk_bytes=0 export_bytes=0 exact_source=17f06e2930ae4131896a148783649c995468b0a61872fe5f52113ed4fe235fe7
+    reference_test.go:188: label=settled epoch=8 native_gen=3 rows=16153 changes=447 new_node_bytes=616806 new_chunk_bytes=0 export_bytes=622254 exact_source=6b512439a43e578c0dde9fa666af4c0fa64fb89beed6da0964e55eef2a5c05f6
+    reference_test.go:188: label=epoch9 epoch=9 native_gen=4 rows=16172 changes=56 new_node_bytes=351807 new_chunk_bytes=0 export_bytes=354665 exact_source=84bbf918c7deeab435459a52f5b10dce40a1947041fe4e97054a6c5a2acc8d9d
+    reference_test.go:188: label=epoch10 epoch=10 native_gen=5 rows=16192 changes=56 new_node_bytes=35624 new_chunk_bytes=0 export_bytes=36633 exact_source=4f3aed3b6c922634780a19e558d528f143922db90c4963aab4f28cc83fe4c0c9
+    reference_test.go:188: label=epoch11 epoch=11 native_gen=6 rows=16211 changes=56 new_node_bytes=41830 new_chunk_bytes=0 export_bytes=42802 exact_source=4b414ed42091a56d73850a8ec7f6f92d05f5f71c040d844c5c48c43eeafd91c7
+--- PASS: TestSQLiteRecordsAdapter5004 (0.79s)
+PASS
+ok  	command-line-arguments	0.818s

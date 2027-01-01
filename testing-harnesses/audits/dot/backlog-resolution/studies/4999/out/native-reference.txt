@@ -1,0 +1,19 @@
+=== RUN   TestComplexArchiveGeometry4999
+=== RUN   TestComplexArchiveGeometry4999/conf5_0-4x4-10.source.mtx
+    reference_test.go:337: source=conf5_0-4x4-10.source.mtx rows=3072 entries=119808 span=8 separate_wire=1075644 pair_wire=752792 separate_open=86368 pair_open=43184 separate_verify=989276 pair_verify=709608 separate_selected32=79380 pair_selected32=57036 separate_build_ns=2260883017 pair_build_ns=902539309 exact=true
+    reference_test.go:337: source=conf5_0-4x4-10.source.mtx rows=3072 entries=119808 span=64 separate_wire=575791 pair_wire=425836 separate_open=11104 pair_open=5552 separate_verify=564687 pair_verify=420284 separate_selected32=376800 pair_selected32=280547 separate_build_ns=713234286 pair_build_ns=203026693 exact=true
+    reference_test.go:337: source=conf5_0-4x4-10.source.mtx rows=3072 entries=119808 span=512 separate_wire=482585 pair_wire=359415 separate_open=1696 pair_open=848 separate_verify=480889 pair_verify=358567 separate_selected32=2566004 pair_selected32=1913288 separate_build_ns=220758293 pair_build_ns=181847852 exact=true
+=== RUN   TestComplexArchiveGeometry4999/mhd1280b.source.mtx
+    reference_test.go:337: source=mhd1280b.source.mtx rows=1280 entries=22778 span=8 separate_wire=190651 pair_wire=155502 separate_open=36192 pair_open=18096 separate_verify=154459 pair_verify=137406 separate_selected32=30675 pair_selected32=27277 separate_build_ns=1202438571 pair_build_ns=416979007 exact=true
+    reference_test.go:337: source=mhd1280b.source.mtx rows=1280 entries=22778 span=64 separate_wire=115131 pair_wire=102545 separate_open=4832 pair_open=2416 separate_verify=110299 pair_verify=100129 separate_selected32=176264 pair_selected32=159993 separate_build_ns=113397049 pair_build_ns=80835960 exact=true
+    reference_test.go:337: source=mhd1280b.source.mtx rows=1280 entries=22778 span=512 separate_wire=98085 pair_wire=89917 separate_open=1024 pair_open=512 separate_verify=97061 pair_verify=89405 separate_selected32=1126469 pair_selected32=1038155 separate_build_ns=51423219 pair_build_ns=39548146 exact=true
+=== RUN   TestComplexArchiveGeometry4999/qc324.source.mtx
+    reference_test.go:337: source=qc324.source.mtx rows=324 entries=26730 span=8 separate_wire=70472 pair_wire=57750 separate_open=9536 pair_open=4768 separate_verify=60936 pair_verify=52982 separate_selected32=47632 pair_selected32=41388 separate_build_ns=631475858 pair_build_ns=111553183 exact=true
+    reference_test.go:337: source=qc324.source.mtx rows=324 entries=26730 span=64 separate_wire=27972 pair_wire=22226 separate_open=1696 pair_open=848 separate_verify=26276 pair_verify=21378 separate_selected32=159965 pair_selected32=129338 separate_build_ns=64478269 pair_build_ns=43785788 exact=true
+    reference_test.go:337: source=qc324.source.mtx rows=324 entries=26730 span=512 separate_wire=14142 pair_wire=11050 separate_open=576 pair_open=288 separate_verify=13566 pair_verify=10762 separate_selected32=434112 pair_selected32=344384 separate_build_ns=26887493 pair_build_ns=30875484 exact=true
+--- PASS: TestComplexArchiveGeometry4999 (10.67s)
+    --- PASS: TestComplexArchiveGeometry4999/conf5_0-4x4-10.source.mtx (6.49s)
+    --- PASS: TestComplexArchiveGeometry4999/mhd1280b.source.mtx (2.58s)
+    --- PASS: TestComplexArchiveGeometry4999/qc324.source.mtx (1.59s)
+PASS
+ok  	command-line-arguments	10.703s

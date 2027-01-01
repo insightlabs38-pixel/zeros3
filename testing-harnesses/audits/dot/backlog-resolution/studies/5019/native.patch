@@ -1,0 +1,259 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342656,3 +342656,256 @@
+ 	}
+ 	return nil
+ }
++
++// ---- Typed complex sparse archive: independent logical identity over bit-pair transport ----
++
++type SparseComplexArchiveSpec struct{ Rows, Dimensions, Width, GroupSpan uint64 }
++type SparseComplexArchiveValue struct{ Coordinate, RealBits, ImagBits uint64 }
++type SparseComplexArchiveRow struct {
++	Row    uint64
++	Values []SparseComplexArchiveValue
++}
++type SparseComplexArchiveReceipt struct {
++	Spec                      SparseComplexArchiveSpec
++	SourceSHA, InnerSourceSHA [32]byte
++	Entries, Groups           uint64
++	Bytes                     int64
++}
++type SparseComplexArchive struct {
++	inner   *SparseFloatArchive
++	receipt SparseComplexArchiveReceipt
++}
++
++const sparseComplexArchiveHeader = 152
++
++var sparseComplexArchiveMagic = [8]byte{'Z', 'S', 'C', 'P', 'X', '1', 0, 0}
++
++func sparseComplexArchiveHash(s SparseComplexArchiveSpec) hash.Hash {
++	h := sha256.New()
++	h.Write([]byte("ZeroS3 sparse complex bits v1\x00"))
++	var b [24]byte
++	binary.LittleEndian.PutUint64(b[:], s.Rows)
++	binary.LittleEndian.PutUint64(b[8:], s.Dimensions)
++	binary.LittleEndian.PutUint64(b[16:], s.Width)
++	h.Write(b[:])
++	return h
++}
++func sparseComplexArchiveHashValue(h hash.Hash, row uint64, v SparseComplexArchiveValue) {
++	var b [32]byte
++	binary.LittleEndian.PutUint64(b[:], row)
++	binary.LittleEndian.PutUint64(b[8:], v.Coordinate)
++	binary.LittleEndian.PutUint64(b[16:], v.RealBits)
++	binary.LittleEndian.PutUint64(b[24:], v.ImagBits)
++	h.Write(b[:])
++}
++func sparseComplexInnerGeometry(s SparseComplexArchiveSpec, l SparseFloatArchiveLimits) (SparseFloatArchiveSpec, SparseFloatArchiveLimits, error) {
++	// Outer limits are logical complex axes/counts; physical frame and archive
++	// byte budgets remain the caller's actual bytes, including the outer header.
++	if s.Dimensions > l.MaxDimensions || s.Dimensions > math.MaxUint64/2 || l.MaxArchiveBytes < sparseComplexArchiveHeader+sparseFloatArchiveHeader {
++		return SparseFloatArchiveSpec{}, l, fmt.Errorf("sparse complex geometry/budget")
++	}
++	l.MaxDimensions = min(l.MaxDimensions, math.MaxUint64/2) * 2
++	l.MaxEntries = min(l.MaxEntries, math.MaxUint64/2) * 2
++	l.MaxArchiveBytes -= sparseComplexArchiveHeader
++	inner := SparseFloatArchiveSpec{Rows: s.Rows, Dimensions: s.Dimensions * 2, Width: s.Width, GroupSpan: s.GroupSpan}
++	if !sparseFloatArchiveSpecOK(inner, l) {
++		return inner, l, fmt.Errorf("sparse complex geometry/budget")
++	}
++	return inner, l, nil
++}
++
++type sparseComplexOffsetWriter struct {
++	w    io.WriteSeeker
++	base int64
++}
++
++func (w sparseComplexOffsetWriter) Write(b []byte) (int, error) { return w.w.Write(b) }
++func (w sparseComplexOffsetWriter) Seek(n int64, whence int) (int64, error) {
++	if whence == io.SeekStart {
++		if n < 0 || n > math.MaxInt64-w.base {
++			return 0, fmt.Errorf("sparse complex inner offset")
++		}
++		n += w.base
++	}
++	p, e := w.w.Seek(n, whence)
++	if e != nil {
++		return 0, e
++	}
++	if p < w.base {
++		return 0, fmt.Errorf("sparse complex inner offset")
++	}
++	return p - w.base, nil
++}
++
++// BuildSparseComplexArchive preserves each explicit real/imaginary IEEE bit
++// lane as an ordered pair, with a separate typed source identity. The nested
++// archive is not by itself identified as complex and is never exposed as a
++// sparse real matrix by this API.
++func BuildSparseComplexArchive(ctx context.Context, w io.WriteSeeker, s SparseComplexArchiveSpec, l SparseFloatArchiveLimits, next func() (SparseComplexArchiveRow, error)) (SparseComplexArchiveReceipt, error) {
++	var zero SparseComplexArchiveReceipt
++	if ctx == nil || w == nil || next == nil {
++		return zero, fmt.Errorf("sparse complex input")
++	}
++	if s.GroupSpan == 0 {
++		s.GroupSpan = 64
++	}
++	inner, il, e := sparseComplexInnerGeometry(s, l)
++	if e != nil {
++		return zero, e
++	}
++	if n, e := w.Seek(0, io.SeekCurrent); e != nil || n != 0 {
++		return zero, fmt.Errorf("sparse complex staging offset")
++	}
++	if n, e := w.Seek(0, io.SeekEnd); e != nil || n != 0 {
++		return zero, fmt.Errorf("sparse complex staging nonempty")
++	}
++	if e = sparseFloatArchivePut(w, make([]byte, sparseComplexArchiveHeader)); e != nil {
++		return zero, e
++	}
++	h := sparseComplexArchiveHash(s)
++	var entries uint64
++	rec, e := BuildSparseFloatArchive(ctx, sparseComplexOffsetWriter{w, sparseComplexArchiveHeader}, inner, il, func() (SparseFloatArchiveRow, error) {
++		row, e := next()
++		if e != nil {
++			return SparseFloatArchiveRow{}, e
++		}
++		if len(row.Values) > math.MaxInt/2 || uint64(len(row.Values)) > l.MaxEntries-entries {
++			return SparseFloatArchiveRow{}, fmt.Errorf("sparse complex entries budget")
++		}
++		out := SparseFloatArchiveRow{Row: row.Row, Values: make([]SparseFloatArchiveValue, 0, 2*len(row.Values))}
++		for _, v := range row.Values {
++			if v.Coordinate >= s.Dimensions || s.Width == 4 && (v.RealBits > math.MaxUint32 || v.ImagBits > math.MaxUint32) {
++				return SparseFloatArchiveRow{}, fmt.Errorf("sparse complex value geometry")
++			}
++			out.Values = append(out.Values, SparseFloatArchiveValue{v.Coordinate * 2, v.RealBits}, SparseFloatArchiveValue{v.Coordinate*2 + 1, v.ImagBits})
++			sparseComplexArchiveHashValue(h, row.Row, v)
++		}
++		entries += uint64(len(row.Values))
++		return out, nil
++	})
++	if e != nil {
++		return zero, e
++	}
++	if rec.Entries != entries*2 || rec.Bytes > il.MaxArchiveBytes {
++		return zero, fmt.Errorf("sparse complex inner identity")
++	}
++	out := SparseComplexArchiveReceipt{Spec: s, Entries: entries, Groups: rec.Groups, Bytes: rec.Bytes + sparseComplexArchiveHeader, InnerSourceSHA: rec.SourceSHA}
++	copy(out.SourceSHA[:], h.Sum(nil))
++	p := make([]byte, sparseComplexArchiveHeader)
++	copy(p[:8], sparseComplexArchiveMagic[:])
++	for i, v := range []uint64{s.Rows, s.Dimensions, s.Width, s.GroupSpan, entries, uint64(rec.Bytes)} {
++		binary.LittleEndian.PutUint64(p[8+i*8:], v)
++	}
++	copy(p[56:88], out.SourceSHA[:])
++	copy(p[88:120], out.InnerSourceSHA[:])
++	sum := sha256.Sum256(p[:120])
++	copy(p[120:], sum[:])
++	if _, e = w.Seek(0, io.SeekStart); e != nil {
++		return zero, e
++	}
++	if e = sparseFloatArchivePut(w, p); e != nil {
++		return zero, e
++	}
++	if _, e = w.Seek(out.Bytes, io.SeekStart); e != nil {
++		return zero, e
++	}
++	return out, nil
++}
++func OpenSparseComplexArchive(r io.ReaderAt, size int64, l SparseFloatArchiveLimits) (*SparseComplexArchive, error) {
++	bad := func() (*SparseComplexArchive, error) { return nil, fmt.Errorf("sparse complex archive identity") }
++	if r == nil || size < sparseComplexArchiveHeader+sparseFloatArchiveHeader || size > l.MaxArchiveBytes {
++		return bad()
++	}
++	p, e := sparseFloatArchiveRead(r, 0, sparseComplexArchiveHeader)
++	if e != nil {
++		return nil, e
++	}
++	if !bytes.Equal(p[:8], sparseComplexArchiveMagic[:]) || sha256.Sum256(p[:120]) != ([32]byte)(p[120:152]) {
++		return bad()
++	}
++	get := func(i int) uint64 { return binary.LittleEndian.Uint64(p[8+i*8:]) }
++	s := SparseComplexArchiveSpec{get(0), get(1), get(2), get(3)}
++	n, sz := get(4), get(5)
++	if n > l.MaxEntries || n > math.MaxUint64/2 || sz != uint64(size-sparseComplexArchiveHeader) {
++		return bad()
++	}
++	inner, il, e := sparseComplexInnerGeometry(s, l)
++	if e != nil {
++		return nil, e
++	}
++	a, e := OpenSparseFloatArchive(io.NewSectionReader(r, sparseComplexArchiveHeader, int64(sz)), int64(sz), il)
++	if e != nil {
++		return nil, e
++	}
++	rec := a.Receipt()
++	out := SparseComplexArchiveReceipt{Spec: s, Entries: n, Groups: rec.Groups, Bytes: size, SourceSHA: ([32]byte)(p[56:88]), InnerSourceSHA: ([32]byte)(p[88:120])}
++	if rec.Spec != inner || rec.Entries != 2*n || rec.SourceSHA != out.InnerSourceSHA {
++		return bad()
++	}
++	return &SparseComplexArchive{inner: a, receipt: out}, nil
++}
++func (a *SparseComplexArchive) Receipt() SparseComplexArchiveReceipt { return a.receipt }
++func (a *SparseComplexArchive) ReadRow(ctx context.Context, row, maxEntries uint64) (SparseComplexArchiveRow, error) {
++	if a == nil || a.inner == nil {
++		return SparseComplexArchiveRow{}, fmt.Errorf("sparse complex archive input")
++	}
++	r, e := a.inner.ReadRow(ctx, row, min(maxEntries, math.MaxUint64/2)*2)
++	if e != nil {
++		return SparseComplexArchiveRow{}, e
++	}
++	out := SparseComplexArchiveRow{Row: row, Values: make([]SparseComplexArchiveValue, 0, len(r.Values)/2)}
++	if len(r.Values)%2 != 0 {
++		return SparseComplexArchiveRow{}, fmt.Errorf("sparse complex pair identity")
++	}
++	for i := 0; i < len(r.Values); i += 2 {
++		x, y := r.Values[i], r.Values[i+1]
++		if x.Coordinate%2 != 0 || y.Coordinate != x.Coordinate+1 {
++			return SparseComplexArchiveRow{}, fmt.Errorf("sparse complex pair identity")
++		}
++		out.Values = append(out.Values, SparseComplexArchiveValue{x.Coordinate / 2, x.Bits, y.Bits})
++	}
++	return out, nil
++}
++func (a *SparseComplexArchive) Verify(ctx context.Context, expected *[32]byte) error {
++	if a == nil || a.inner == nil || ctx == nil {
++		return fmt.Errorf("sparse complex verification input")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	h := sparseComplexArchiveHash(a.receipt.Spec)
++	inner := sparseFloatArchiveHash(a.inner.receipt.Spec)
++	var n, row, col, real uint64
++	pending := false
++	for _, f := range a.inner.frames {
++		if e := a.inner.eachFrame(ctx, f, func(r, c, v uint64) error {
++			sparseFloatArchiveHashValue(inner, r, c, v)
++			if !pending {
++				if c%2 != 0 {
++					return fmt.Errorf("sparse complex pair identity")
++				}
++				row, col, real, pending = r, c, v, true
++				return nil
++			}
++			if r != row || c != col+1 {
++				return fmt.Errorf("sparse complex pair identity")
++			}
++			sparseComplexArchiveHashValue(h, row, SparseComplexArchiveValue{col / 2, real, v})
++			n++
++			pending = false
++			return nil
++		}); e != nil {
++			return e
++		}
++		if pending {
++			return fmt.Errorf("sparse complex pair boundary")
++		}
++	}
++	var ih, oh [32]byte
++	copy(ih[:], inner.Sum(nil))
++	copy(oh[:], h.Sum(nil))
++	if pending || n != a.receipt.Entries || ih != a.receipt.InnerSourceSHA || oh != a.receipt.SourceSHA || expected != nil && oh != *expected {
++		return fmt.Errorf("sparse complex source identity")
++	}
++	return nil
++}

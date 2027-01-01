@@ -1,0 +1,10 @@
+=== RUN   TestIntervalRefgetAlias5002
+=== RUN   TestIntervalRefgetAlias5002/hg38
+    reference_test.go:233: assembly=hg38 tree=01a2cee8-eff1-7371-918d-715958795bad generation=1 commitment=1534c9f0b593e411de341cfac1d77883b9993754e186c844463b49617018c048 root=f280fd158372cfa40202dc9aabacd616adfcda03cf4533e88f9cfaf28fff5c11 alias_queries=34 refget=SQ.k3grVkjY-hoWcCUojHw6VU6GE3MZ8Sct length=16569 exact=true
+=== RUN   TestIntervalRefgetAlias5002/mm10
+    reference_test.go:233: assembly=mm10 tree=01a2cee8-eff9-72cd-8d8d-afe6e8687a10 generation=1 commitment=6a21617875c89e40ff7eecddad74b0efc5290e20388bacc38935a8a93a38e780 root=ccc7bc1d9453106d2a52ac81c7cebed54eac30ea804172a4b3cc657828fe863f alias_queries=34 refget=SQ.1BOrY0gjxARFX2lPLmYnmsXK8yfyWLAX length=16299 exact=true
+--- PASS: TestIntervalRefgetAlias5002 (0.02s)
+    --- PASS: TestIntervalRefgetAlias5002/hg38 (0.01s)
+    --- PASS: TestIntervalRefgetAlias5002/mm10 (0.01s)
+PASS
+ok  	command-line-arguments	0.038s
