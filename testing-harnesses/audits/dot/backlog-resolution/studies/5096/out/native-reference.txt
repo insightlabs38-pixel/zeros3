@@ -1,0 +1,13 @@
+=== RUN   TestFileTreeSubtreeRangeReference5096
+    reference_test.go:251: generations=2->3 candidate_map_keys=2 changed_inodes=1 queries=12 changed=3 full_raw_rows=11914 full_raw_bytes=1395900 selected_walk_entries=1494 diff_ms=0.143 full_ms=34.630 selective_ms=4.394 exact=true
+    reference_test.go:251: generations=2->4 candidate_map_keys=3 changed_inodes=2 queries=12 changed=5 full_raw_rows=11917 full_raw_bytes=1396035 selected_walk_entries=933 diff_ms=0.085 full_ms=239.689 selective_ms=78.038 exact=true
+    reference_test.go:251: generations=3->4 candidate_map_keys=1 changed_inodes=1 queries=12 changed=3 full_raw_rows=11917 full_raw_bytes=1396035 selected_walk_entries=2146 diff_ms=0.312 full_ms=63.341 selective_ms=12.417 exact=true
+    reference_test.go:251: generations=2->5 candidate_map_keys=8 changed_inodes=4 queries=12 changed=8 full_raw_rows=11928 full_raw_bytes=1396526 selected_walk_entries=571 diff_ms=0.207 full_ms=141.423 selective_ms=1.238 exact=true
+    reference_test.go:251: generations=4->5 candidate_map_keys=6 changed_inodes=2 queries=12 changed=5 full_raw_rows=11931 full_raw_bytes=1396661 selected_walk_entries=1604 diff_ms=0.108 full_ms=15.852 selective_ms=1.335 exact=true
+    reference_test.go:251: generations=2->6 candidate_map_keys=11 changed_inodes=5 queries=12 changed=9 full_raw_rows=11928 full_raw_bytes=1396530 selected_walk_entries=379 diff_ms=0.114 full_ms=19.581 selective_ms=0.209 exact=true
+    reference_test.go:251: generations=5->6 candidate_map_keys=3 changed_inodes=1 queries=12 changed=5 full_raw_rows=11942 full_raw_bytes=1397156 selected_walk_entries=1629 diff_ms=0.007 full_ms=10.362 selective_ms=0.944 exact=true
+    reference_test.go:251: generations=2->7 candidate_map_keys=11 changed_inodes=5 queries=12 changed=8 full_raw_rows=11920 full_raw_bytes=1396198 selected_walk_entries=379 diff_ms=0.015 full_ms=15.959 selective_ms=0.194 exact=true
+    reference_test.go:251: generations=6->7 candidate_map_keys=9 changed_inodes=2 queries=12 changed=5 full_raw_rows=11934 full_raw_bytes=1396828 selected_walk_entries=1604 diff_ms=0.010 full_ms=15.050 selective_ms=1.632 exact=true
+--- PASS: TestFileTreeSubtreeRangeReference5096 (1.11s)
+PASS
+ok  	command-line-arguments	1.133s
