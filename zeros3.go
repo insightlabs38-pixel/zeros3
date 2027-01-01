@@ -342189,9 +342189,13 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 		if b, _, ok := idxNoteParse(r.Note); ok {
 			k.in[id] = b.Source
 			k.of[b.Source] = append(k.of[b.Source], id)
-		} else if b, _, ok := annNoteParse(r.Note); ok {
-			k.in[id] = b.Source
-			k.ann[b.Source] = append(k.ann[b.Source], id)
+		} else if _, _, ok := annNoteParse(r.Note); ok { // its note may name a stage or a fork that it was brought to: whose index it is says its definition
+			source, err := s.annSource(r)
+			if err != nil {
+				return nil, err
+			}
+			k.in[id] = source
+			k.ann[source] = append(k.ann[source], id)
 		}
 	}
 	if !s.sharedOpen { // another process writes what a shared open reads
@@ -342203,10 +342207,13 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 // idxNamed is told of every generation of a collection that got its name.
 func (s *Store) idxNamed(r *RecordsRoot) {
 	b, _, is := idxNoteParse(r.Note)
-	if !is {
-		b, _, is = annNoteParse(r.Note)
-	}
 	k := s.vols.idxKnown.Load()
+	if _, _, ann := annNoteParse(r.Note); ann {
+		if k == nil || k.in[r.ID] == "" {
+			s.vols.idxSeq.Add(1)
+		}
+		return
+	}
 	if k == nil && is || k != nil && k.in[r.ID] != b.Source {
 		s.vols.idxSeq.Add(1)
 	}

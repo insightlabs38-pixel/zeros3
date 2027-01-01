@@ -2389,6 +2389,26 @@ func (s *Store) AnnFor(id string, src *RecordsRoot) (*AnnReader, error) {
 	return nil, fmt.Errorf("%w: %s, index %s", errAnnStale, volKey(src.ID, src.Gen), id)
 }
 
+// annSource is the collection that a vector index is defined on. One that is damaged is of none: who names it learns why.
+func (s *Store) annSource(r *RecordsRoot) (string, error) {
+	rd, err := s.RecordsOpen(r.ID, r.Gen)
+	if errors.Is(err, errNoSuchRecords) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	defer rd.Close()
+	p, _, err := annHead(rd)
+	if errors.Is(err, errAnnCorrupt) || errors.Is(err, errAnn) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return p.def.Source, nil
+}
+
 // AnnList gives the collections that are vector indexes of a source ("": of any), by their heads.
 func (s *Store) AnnList(source string) ([]*RecordsRoot, error) {
 	var ids []string
@@ -2410,7 +2430,7 @@ func (s *Store) AnnList(source string) ([]*RecordsRoot, error) {
 		if err != nil {
 			return nil, err
 		}
-		if b, _, ok := annNoteParse(r.Note); ok && (source == "" || b.Source == source) {
+		if _, _, ok := annNoteParse(r.Note); ok {
 			out = append(out, r)
 		}
 	}
