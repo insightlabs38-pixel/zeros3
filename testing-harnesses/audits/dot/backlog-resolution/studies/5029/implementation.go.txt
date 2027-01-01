@@ -1,0 +1,416 @@
+// ---- Streaming SciPy CSR NPZ -> typed sparse complex archive ----
+
+type sparseNPY5029 struct {
+	r     io.ReadCloser
+	dtype string
+	shape []uint64
+	bytes uint64
+}
+type sparseNPYParser5029 struct {
+	s string
+	i int
+}
+
+func (p *sparseNPYParser5029) space() {
+	for p.i < len(p.s) && strings.ContainsRune(" \t\r\n", rune(p.s[p.i])) {
+		p.i++
+	}
+}
+func (p *sparseNPYParser5029) take(c byte) bool {
+	p.space()
+	if p.i < len(p.s) && p.s[p.i] == c {
+		p.i++
+		return true
+	}
+	return false
+}
+func (p *sparseNPYParser5029) quoted() (string, bool) {
+	p.space()
+	if p.i >= len(p.s) || (p.s[p.i] != '\'' && p.s[p.i] != '"') {
+		return "", false
+	}
+	q := p.s[p.i]
+	p.i++
+	at := p.i
+	for p.i < len(p.s) && p.s[p.i] != q {
+		c := p.s[p.i]
+		if c < 32 || c > 126 || c == '\\' {
+			return "", false
+		}
+		p.i++
+	}
+	if p.i == len(p.s) {
+		return "", false
+	}
+	v := p.s[at:p.i]
+	p.i++
+	return v, true
+}
+func (p *sparseNPYParser5029) shape() ([]uint64, bool) {
+	if !p.take('(') {
+		return nil, false
+	}
+	if p.take(')') {
+		return []uint64{}, true
+	}
+	var out []uint64
+	for {
+		p.space()
+		at := p.i
+		for p.i < len(p.s) && p.s[p.i] >= '0' && p.s[p.i] <= '9' {
+			p.i++
+		}
+		n, e := strconv.ParseUint(p.s[at:p.i], 10, 64)
+		if e != nil || len(out) >= 2 {
+			return nil, false
+		}
+		out = append(out, n)
+		if p.take(')') {
+			if len(out) == 1 {
+				return nil, false
+			}
+			return out, true
+		}
+		if !p.take(',') {
+			return nil, false
+		}
+		if p.take(')') {
+			return out, true
+		}
+	}
+}
+func sparseNPYHeader5029(b []byte) (string, []uint64, error) {
+	bad := fmt.Errorf("sparse NPZ: unsupported NPY header")
+	p := sparseNPYParser5029{s: string(b)}
+	if !p.take('{') {
+		return "", nil, bad
+	}
+	seen := map[string]bool{}
+	var dtype string
+	var shape []uint64
+	for {
+		k, ok := p.quoted()
+		if !ok || seen[k] || !p.take(':') {
+			return "", nil, bad
+		}
+		seen[k] = true
+		switch k {
+		case "descr":
+			dtype, ok = p.quoted()
+			if !ok {
+				return "", nil, bad
+			}
+		case "shape":
+			shape, ok = p.shape()
+			if !ok {
+				return "", nil, bad
+			}
+		case "fortran_order":
+			p.space()
+			if !strings.HasPrefix(p.s[p.i:], "False") {
+				return "", nil, bad
+			}
+			p.i += 5
+		default:
+			return "", nil, bad
+		}
+		if p.take('}') {
+			break
+		}
+		if !p.take(',') {
+			return "", nil, bad
+		}
+		if p.take('}') {
+			break
+		}
+	}
+	p.space()
+	if p.i != len(p.s) || len(seen) != 3 || dtype == "" || shape == nil {
+		return "", nil, bad
+	}
+	return dtype, shape, nil
+}
+func sparseNPYOpen5029(f *zip.File, maxHeader int) (*sparseNPY5029, error) {
+	r, e := f.Open()
+	if e != nil {
+		return nil, e
+	}
+	ok := false
+	defer func() {
+		if !ok {
+			r.Close()
+		}
+	}()
+	var first [12]byte
+	if _, e = io.ReadFull(r, first[:8]); e != nil {
+		return nil, e
+	}
+	if string(first[:6]) != "\x93NUMPY" || first[7] != 0 {
+		return nil, fmt.Errorf("sparse NPZ: NPY magic/version")
+	}
+	n := 2
+	switch first[6] {
+	case 1:
+	case 2, 3:
+		n = 4
+	default:
+		return nil, fmt.Errorf("sparse NPZ: NPY version")
+	}
+	if _, e = io.ReadFull(r, first[8:8+n]); e != nil {
+		return nil, e
+	}
+	var size uint64
+	if n == 2 {
+		size = uint64(binary.LittleEndian.Uint16(first[8:]))
+	} else {
+		size = uint64(binary.LittleEndian.Uint32(first[8:]))
+	}
+	prefix := uint64(8 + n)
+	if size == 0 || size > uint64(maxHeader) || prefix > f.UncompressedSize64 || size > f.UncompressedSize64-prefix {
+		return nil, fmt.Errorf("sparse NPZ: NPY header budget")
+	}
+	b := make([]byte, int(size))
+	if _, e = io.ReadFull(r, b); e != nil {
+		return nil, e
+	}
+	dtype, shape, e := sparseNPYHeader5029(b)
+	if e != nil {
+		return nil, e
+	}
+	ok = true
+	return &sparseNPY5029{r: r, dtype: dtype, shape: shape, bytes: f.UncompressedSize64 - prefix - size}, nil
+}
+func (n *sparseNPY5029) finish() error {
+	var b [1]byte
+	k, e := n.r.Read(b[:])
+	if k != 0 || e != io.EOF {
+		return fmt.Errorf("sparse NPZ: member length or CRC: %v", e)
+	}
+	return nil
+}
+func (n *sparseNPY5029) numeric(kind byte, allowed ...int) (int, binary.ByteOrder, error) {
+	if len(n.dtype) < 3 || n.dtype[1] != kind {
+		return 0, nil, fmt.Errorf("sparse NPZ: dtype %q", n.dtype)
+	}
+	w, e := strconv.Atoi(n.dtype[2:])
+	if e != nil || !slices.Contains(allowed, w) {
+		return 0, nil, fmt.Errorf("sparse NPZ: dtype %q", n.dtype)
+	}
+	var order binary.ByteOrder
+	switch n.dtype[0] {
+	case '<':
+		order = binary.LittleEndian
+	case '>':
+		order = binary.BigEndian
+	default:
+		return 0, nil, fmt.Errorf("sparse NPZ: dtype endian")
+	}
+	return w, order, nil
+}
+func (n *sparseNPY5029) vector(kind byte, allowed ...int) (uint64, int, binary.ByteOrder, error) {
+	w, o, e := n.numeric(kind, allowed...)
+	if e != nil {
+		return 0, 0, nil, e
+	}
+	if len(n.shape) != 1 || n.shape[0] > math.MaxUint64/uint64(w) || n.shape[0]*uint64(w) != n.bytes {
+		return 0, 0, nil, fmt.Errorf("sparse NPZ: vector length")
+	}
+	return n.shape[0], w, o, nil
+}
+func sparseNPYUint5029(r io.Reader, w int, o binary.ByteOrder) (uint64, error) {
+	var b [8]byte
+	if _, e := io.ReadFull(r, b[:w]); e != nil {
+		return 0, e
+	}
+	if w == 4 {
+		return uint64(o.Uint32(b[:4])), nil
+	}
+	return o.Uint64(b[:]), nil
+}
+func sparseNPYSigned5029(r io.Reader, w int, o binary.ByteOrder) (uint64, error) {
+	v, e := sparseNPYUint5029(r, w, o)
+	if e != nil {
+		return 0, e
+	}
+	if v>>(8*w-1) != 0 {
+		return 0, fmt.Errorf("sparse NPZ: negative index")
+	}
+	return v, nil
+}
+
+// ImportSparseComplexCSRNPZ reads the ordinary SciPy CSR NPZ profile without
+// materializing whole NPY members. Each compressed member is streamed to EOF
+// and checked by archive/zip; typed source identity is produced by the native
+// complex archive. Only canonical unique sorted coordinates are admitted.
+func ImportSparseComplexCSRNPZ(ctx context.Context, r io.ReaderAt, size, maxInput int64, maxDecoded uint64, maxHeader int, w io.WriteSeeker, span uint64, l SparseFloatArchiveLimits) (SparseComplexArchiveReceipt, error) {
+	var zero SparseComplexArchiveReceipt
+	if ctx == nil || r == nil || w == nil || size <= 0 || size > maxInput || maxHeader < 1 || maxDecoded == 0 {
+		return zero, fmt.Errorf("sparse NPZ: input budgets")
+	}
+	z, e := zip.NewReader(r, size)
+	if e != nil {
+		return zero, e
+	}
+	allowed := map[string]bool{"format.npy": true, "shape.npy": true, "indptr.npy": true, "indices.npy": true, "data.npy": true, "_is_array.npy": true}
+	files := map[string]*zip.File{}
+	var decoded uint64
+	for _, f := range z.File {
+		if !allowed[f.Name] || files[f.Name] != nil || f.UncompressedSize64 > maxDecoded-decoded {
+			return zero, fmt.Errorf("sparse NPZ: member set/budget")
+		}
+		files[f.Name] = f
+		decoded += f.UncompressedSize64
+	}
+	get := func(name string) (*sparseNPY5029, error) {
+		f := files[name]
+		if f == nil {
+			return nil, fmt.Errorf("sparse NPZ: missing %s", name)
+		}
+		return sparseNPYOpen5029(f, maxHeader)
+	}
+	form, e := get("format.npy")
+	if e != nil {
+		return zero, e
+	}
+	defer form.r.Close()
+	if form.dtype != "|S3" || len(form.shape) != 0 || form.bytes != 3 {
+		return zero, fmt.Errorf("sparse NPZ: format")
+	}
+	var ff [3]byte
+	if _, e = io.ReadFull(form.r, ff[:]); e != nil {
+		return zero, e
+	}
+	if string(ff[:]) != "csr" {
+		return zero, fmt.Errorf("sparse NPZ: not CSR")
+	}
+	if e = form.finish(); e != nil {
+		return zero, e
+	}
+	if files["_is_array.npy"] != nil {
+		a, e := get("_is_array.npy")
+		if e != nil {
+			return zero, e
+		}
+		defer a.r.Close()
+		if a.dtype != "|b1" || len(a.shape) != 0 || a.bytes != 1 {
+			return zero, fmt.Errorf("sparse NPZ: array marker")
+		}
+		var p [1]byte
+		if _, e = io.ReadFull(a.r, p[:]); e != nil || p[0] > 1 {
+			return zero, fmt.Errorf("sparse NPZ: array marker")
+		}
+		if e = a.finish(); e != nil {
+			return zero, e
+		}
+	}
+	shape, e := get("shape.npy")
+	if e != nil {
+		return zero, e
+	}
+	defer shape.r.Close()
+	sn, sw, so, e := shape.vector('i', 4, 8)
+	if e != nil || sn != 2 {
+		return zero, fmt.Errorf("sparse NPZ: shape")
+	}
+	m, e := sparseNPYSigned5029(shape.r, sw, so)
+	if e != nil {
+		return zero, e
+	}
+	n, e := sparseNPYSigned5029(shape.r, sw, so)
+	if e != nil {
+		return zero, e
+	}
+	if e = shape.finish(); e != nil {
+		return zero, e
+	}
+	if m == math.MaxUint64 || m > l.MaxRows || n > l.MaxDimensions {
+		return zero, fmt.Errorf("sparse NPZ: shape budget")
+	}
+	ptr, e := get("indptr.npy")
+	if e != nil {
+		return zero, e
+	}
+	defer ptr.r.Close()
+	pc, pw, po, e := ptr.vector('i', 4, 8)
+	if e != nil || pc != m+1 {
+		return zero, fmt.Errorf("sparse NPZ: pointer shape")
+	}
+	ix, e := get("indices.npy")
+	if e != nil {
+		return zero, e
+	}
+	defer ix.r.Close()
+	count, iw, ioo, e := ix.vector('i', 4, 8)
+	if e != nil || count > l.MaxEntries {
+		return zero, fmt.Errorf("sparse NPZ: indices budget")
+	}
+	data, e := get("data.npy")
+	if e != nil {
+		return zero, e
+	}
+	defer data.r.Close()
+	dc, dw, do, e := data.vector('c', 8, 16)
+	if e != nil || dc != count {
+		return zero, fmt.Errorf("sparse NPZ: complex values")
+	}
+	width := dw / 2
+	prev, e := sparseNPYSigned5029(ptr.r, pw, po)
+	if e != nil || prev != 0 {
+		return zero, fmt.Errorf("sparse NPZ: first pointer")
+	}
+	row := uint64(0)
+	finished := false
+	next := func() (SparseComplexArchiveRow, error) {
+		for row < m {
+			if e := ctx.Err(); e != nil {
+				return SparseComplexArchiveRow{}, e
+			}
+			end, e := sparseNPYSigned5029(ptr.r, pw, po)
+			if e != nil || end < prev || end > count {
+				return SparseComplexArchiveRow{}, fmt.Errorf("sparse NPZ: pointer order")
+			}
+			r := SparseComplexArchiveRow{Row: row}
+			row++
+			nr := end - prev
+			prev = end
+			if nr == 0 {
+				continue
+			}
+			if nr > uint64(math.MaxInt) || l.MaxRawFrameBytes <= 0 || nr > uint64(l.MaxRawFrameBytes)/uint64(dw) {
+				return r, fmt.Errorf("sparse NPZ: row budget")
+			}
+			r.Values = make([]SparseComplexArchiveValue, 0, int(nr))
+			var last uint64
+			for i := uint64(0); i < nr; i++ {
+				c, e := sparseNPYSigned5029(ix.r, iw, ioo)
+				if e != nil || c >= n || i > 0 && c <= last {
+					return r, fmt.Errorf("sparse NPZ: canonical index order")
+				}
+				re, e := sparseNPYUint5029(data.r, width, do)
+				if e != nil {
+					return r, e
+				}
+				im, e := sparseNPYUint5029(data.r, width, do)
+				if e != nil {
+					return r, e
+				}
+				r.Values = append(r.Values, SparseComplexArchiveValue{c, re, im})
+				last = c
+			}
+			return r, nil
+		}
+		if !finished {
+			if prev != count {
+				return SparseComplexArchiveRow{}, fmt.Errorf("sparse NPZ: final pointer")
+			}
+			for _, q := range []*sparseNPY5029{ptr, ix, data} {
+				if e := q.finish(); e != nil {
+					return SparseComplexArchiveRow{}, e
+				}
+			}
+			finished = true
+		}
+		return SparseComplexArchiveRow{}, io.EOF
+	}
+	return BuildSparseComplexArchive(ctx, w, SparseComplexArchiveSpec{Rows: m, Dimensions: n, Width: uint64(width), GroupSpan: span}, l, next)
+}

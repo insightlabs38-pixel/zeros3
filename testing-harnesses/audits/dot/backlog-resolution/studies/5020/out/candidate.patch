@@ -1,0 +1,146 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159320,7 +159320,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ac79f95300ca2cfba4d02d980d92c53bc0c6f6d55c39284ac8b948fb52508a72"
++const rgProducerSource = "b7003c2a9e42a159817fa1bbfc2597601f1233cd98a67008453e7d1b132074de"
+ 
+ // END rgProducerSource
+ 
+@@ -252599,10 +252599,11 @@
+ 
+ // CaptureApply asks to bring what series Of has since the last common state into the series of the request.
+ type CaptureApply struct {
+-	Of     string            `json:"of"`               // SERIES@N, or SERIES for its state now
+-	Expect uint64            `json:"expect,omitempty"` // the capture that the members must be as now
+-	Take   map[string]string `json:"take,omitempty"`   // member: ours or theirs, where both sides changed the same thing
+-	DryRun bool              `json:"dry_run,omitempty"`
++	ObjectCompare string            `json:"object_compare,omitempty"` // exact version (default), or semantic identical re-put
++	Of            string            `json:"of"`                       // SERIES@N, or SERIES for its state now
++	Expect        uint64            `json:"expect,omitempty"`         // the capture that the members must be as now
++	Take          map[string]string `json:"take,omitempty"`           // member: ours or theirs, where both sides changed the same thing
++	DryRun        bool              `json:"dry_run,omitempty"`
+ }
+ 
+ // CaptureApplied is the answer. With Refused nothing was changed.
+@@ -253182,6 +253183,12 @@
+ 
+ // mergeRows brings what theirs has and base has not into ours. All are in the order of keys.
+ func (s *Store) mergeRows(base, ours, theirs []snapshotEntryV1, take string, x *MemberMerge) (out []snapshotEntryV1, err error) {
++	return s.mergeRowsWith(base, ours, theirs, take, false, x)
++}
++
++// mergeRowsWith optionally considers an independently verified identical re-put
++// equivalent to the base. Exact version comparison remains the default.
++func (s *Store) mergeRowsWith(base, ours, theirs []snapshotEntryV1, take string, semantic bool, x *MemberMerge) (out []snapshotEntryV1, err error) {
+ 	head := func(l []snapshotEntryV1, key string) *snapshotEntryV1 {
+ 		if len(l) > 0 && l[0].Key == key {
+ 			return &l[0]
+@@ -253233,6 +253240,32 @@
+ 					break
+ 				}
+ 			}
++			// Only the explicitly selected policy may ignore a re-put of the
++			// base. A missing side is a deletion, never a same-object match.
++			// All manifest identity, type, metadata and ETag checks are retained.
++			if semantic && b != nil {
++				if t != nil {
++					same, err := s.sameObject(t, b)
++					if err != nil {
++						return nil, fmt.Errorf("%q: %w", key, err)
++					}
++					if same {
++						x.Own++
++						break
++					}
++				}
++				if o != nil {
++					same, err := s.sameObject(o, b)
++					if err != nil {
++						return nil, fmt.Errorf("%q: %w", key, err)
++					}
++					if same {
++						use = t
++						x.Taken++
++						break
++					}
++				}
++			}
+ 			switch take {
+ 			case "ours":
+ 				x.Own++
+@@ -253295,6 +253328,10 @@
+ 
+ // mergeMember compares member j of theirs with what base and ours have under its name.
+ func (s *Store) mergeMember(base, ours, theirs *captureSide, j int, take string) (*mergedMember, error) {
++	return s.mergeMemberWith(base, ours, theirs, j, take, false)
++}
++
++func (s *Store) mergeMemberWith(base, ours, theirs *captureSide, j int, take string, semantic bool) (*mergedMember, error) {
+ 	m := &theirs.members[j]
+ 	x := &mergedMember{MemberMerge: MemberMerge{Name: m.Name, Kind: m.Kind, Status: "kept"}}
+ 	b, o := base.at(m.Name), ours.at(m.Name)
+@@ -253308,7 +253345,7 @@
+ 	}
+ 	if m.Kind == "snapshot" {
+ 		rows := ours.rows(o)
+-		merged, err := s.mergeRows(base.rows(b), rows, theirs.rows(j), take, &x.MemberMerge)
++		merged, err := s.mergeRowsWith(base.rows(b), rows, theirs.rows(j), take, semantic, &x.MemberMerge)
+ 		if err != nil || x.Status == "conflict" || x.Taken == 0 {
+ 			return x, err
+ 		}
+@@ -253342,6 +253379,12 @@
+ // CaptureApply carries out req.Apply (comment of this section). Conflicts are no error: the answer lists them.
+ func (s *Store) CaptureApply(ctx context.Context, req CaptureRequest, limit int) (*CaptureApplied, error) {
+ 	q := req.Apply
++	if q == nil {
++		return nil, workspaceErr("an apply request is required")
++	}
++	if q.ObjectCompare != "" && q.ObjectCompare != "exact" && q.ObjectCompare != "semantic" {
++		return nil, workspaceErr("object comparison must be exact or semantic, not %q", q.ObjectCompare)
++	}
+ 	if req.Version != captureVersion || req.New || req.Of != "" || len(req.Members) > 0 || !validSnapshotUUID(req.Series) || !validSnapshotUUID(req.Operation) || len(req.Declared) > 4096 {
+ 		return nil, workspaceErr("applying needs version %d, the series' and the operation's UUIDs", captureVersion)
+ 	}
+@@ -253406,7 +253449,7 @@
+ 	plan := func(ours *captureSide) (l []*mergedMember, change bool, err error) {
+ 		out.Members, out.Conflicts = out.Members[:0], 0
+ 		for j := range theirs.members {
+-			x, err := s.mergeMember(base, ours, theirs, j, q.Take[theirs.members[j].Name])
++			x, err := s.mergeMemberWith(base, ours, theirs, j, q.Take[theirs.members[j].Name], q.ObjectCompare == "semantic")
+ 			if err != nil {
+ 				return nil, false, err
+ 			}
+@@ -254720,8 +254763,11 @@
+                                  but with N=0 as it is, which is faster and larger until the next repack
+   import -beside FILE            of another copy of W that went on from capture N of it here (export -since N there): a new series beside W;
+                                  apply it to bring that copy's work into W, with what both copies changed listed as conflicts
+-  apply [-plan] [-take M=ours|theirs]... [-expect-generation N] W[@N]   into the application it came from, all at once
+-  update [-plan] [-take M=ours|theirs]... W   bring what changed in the application since into W
++  apply [-plan] [-take M=ours|theirs]... [-expect-generation N] [-object-compare exact|semantic] W[@N]
++                                 into the application it came from, all at once
++  update [-plan] [-take M=ours|theirs]... [-object-compare exact|semantic] W
++                                 bring what changed in the application since into W
++  Object comparison is exact by default; semantic ignores re-puts whose content, type, metadata and ETag are identical.
+   delete W                       its trees, volumes, bucket and captures; what was applied stays
+ A conflict is what both sides changed since the last state they had in common. Then nothing changes, all are listed, and the command exits with 3.
+ Where: -endpoint URL (a running server) or -store DIR (stopped).`
+@@ -254793,6 +254839,7 @@
+ 	var only, take stringsFlag
+ 	f.Var(&only, "member", "")
+ 	f.Var(&take, "take", "")
++	objectCompare := f.String("object-compare", "exact", "")
+ 	since, expect := f.Uint64("since", 0, ""), f.Uint64("expect-generation", 0, "")
+ 	full, plan, compression := f.Bool("full", false, ""), f.Bool("plan", false, ""), f.String("compression", "lzma", "")
+ 	beside := f.Bool("beside", false, "")
+@@ -254911,7 +254958,7 @@
+ 			}
+ 			return inspectChanges(*out, false) // it was checked as it arrived
+ 		case "apply", "update":
+-			req := CaptureRequest{Series: of, Apply: &CaptureApply{Of: f.Arg(0), Expect: *expect, Take: takes, DryRun: *plan}}
++			req := CaptureRequest{Series: of, Apply: &CaptureApply{Of: f.Arg(0), Expect: *expect, Take: takes, DryRun: *plan, ObjectCompare: *objectCompare}}
+ 			if cmd == "update" {
+ 				req.Series, req.Apply.Of = series, of
+ 			}
