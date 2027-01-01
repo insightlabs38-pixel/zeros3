@@ -1,0 +1,12 @@
+TestAstraScanIslands
+TestDF50ConcurrentPurge
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraScanIslands
+2027/01/01 06:17:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2027/01/01 06:18:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraScanIslands (33.99s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.61s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (1.67s)
+PASS
