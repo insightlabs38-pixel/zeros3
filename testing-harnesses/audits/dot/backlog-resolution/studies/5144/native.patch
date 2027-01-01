@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61593,6 +61593,15 @@
+ 
+ // runCompact implements "zeros3 compact -store DIR [-pack-size-mib N]
+ // [-compression auto|off] [-tier hot|warm|cold] [-dry-run] [-json]". See section 13c.
++// packTargetMiB preserves every positive signed-byte target representable in
++// the existing pack API. Reject before shifting or opening a store.
++func packTargetMiB(n int64) (int64, error) {
++	if n <= 0 || n > math.MaxInt64>>20 {
++		return 0, fmt.Errorf("pack-size-mib must be positive and representable in bytes")
++	}
++	return n << 20, nil
++}
++
+ func runCompact(args []string) {
+ 	fs := flag.NewFlagSet("compact", flag.ExitOnError)
+ 	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
+@@ -61604,6 +61613,11 @@
+ 	layoutName := fs.String("layout", "locality", "chunk order inside new packs: locality (first-reference manifest order), recon (reconstruction co-access, research) or digest")
+ 	blocksFlag := fs.String("record-blocks", "off", "restartable compressed records: off, or the block size in KiB (research; 32 is the measured choice)")
+ 	fs.Parse(args)
++	targetBytes, sizeErr := packTargetMiB(*sizeMiB)
++	if sizeErr != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: compact: %v\n", sizeErr)
++		os.Exit(2)
++	}
+ 
+ 	compress, err := parseCompressionFlag(*compression)
+ 	var t tier
+@@ -61622,7 +61636,7 @@
+ 		fmt.Fprintf(os.Stderr, "zeros3: compact: %v\n", err)
+ 		os.Exit(2)
+ 	}
+-	opt := compactOptions{Tier: t, TargetBytes: *sizeMiB << 20, DryRun: *dryRun, Compress: compress, Layout: layout, BlockLog: blockLog}
++	opt := compactOptions{Tier: t, TargetBytes: targetBytes, DryRun: *dryRun, Compress: compress, Layout: layout, BlockLog: blockLog}
+ 	opt.MinBytes = opt.TargetBytes / packMinFraction
+ 	res, err := compactStore(*storeDir, opt)
+ 	if err != nil {
+@@ -64402,6 +64416,11 @@
+ 	layoutName := fs.String("layout", "locality", "record order of rewritten packs: locality (keep the physical order) or recon (also relayout authority families by reconstruction co-access; research)")
+ 	packFormat := fs.Int("pack-format", 0, "2: migrate the store to pack format 2 (16-byte record headers; older builds then refuse the store) and rewrite every format 1 pack; 3: also name new raw packs by their index (builds before DF130 then refuse the store; existing format 2 packs stay as they are); 0 keeps the format")
+ 	fs.Parse(args)
++	targetBytes, sizeErr := packTargetMiB(*sizeMiB)
++	if sizeErr != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", sizeErr)
++		os.Exit(2)
++	}
+ 
+ 	compress, err := parseCompressionFlag(*compression)
+ 	if err == nil && *tierName != "all" {
+@@ -64438,7 +64457,7 @@
+ 		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", err)
+ 		os.Exit(2)
+ 	}
+-	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat, RawMinBenefit: *rawBenefit})
++	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: targetBytes, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat, RawMinBenefit: *rawBenefit})
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errGCStoreInUse):
+@@ -73989,6 +74008,11 @@
+ 	offload := fs.Bool("offload", true, "when the store has a remote (zeros3 remote init), offload the cold packs afterwards")
+ 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
+ 	fs.Parse(args)
++	targetBytes, sizeErr := packTargetMiB(*sizeMiB)
++	if sizeErr != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: tier rebalance: %v\n", sizeErr)
++		os.Exit(2)
++	}
+ 	compress, err := parseCompressionFlag(*compression)
+ 	if err == nil && (*minMisplaced < 0 || *minMisplaced > 100) {
+ 		err = errors.New("-min-misplaced-percent must be between 0 and 100")
+@@ -73997,7 +74021,7 @@
+ 		fmt.Fprintf(os.Stderr, "zeros3: tier rebalance: %v\n", err)
+ 		os.Exit(2)
+ 	}
+-	res, err := tierRebalance(*storeDir, rebalanceOptions{Apply: *apply, TargetBytes: *sizeMiB << 20, Compress: compress, MinMisplacedPercent: *minMisplaced, Offload: *offload})
++	res, err := tierRebalance(*storeDir, rebalanceOptions{Apply: *apply, TargetBytes: targetBytes, Compress: compress, MinMisplacedPercent: *minMisplaced, Offload: *offload})
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errGCStoreInUse):
+@@ -152186,7 +152210,10 @@
+ 	if *finalize && (sub != "optimize" || !*apply || !*archive && *profile != "archive" || *priceCurrent) {
+ 		log.Fatal("zeros3: authority -finalize requires archive optimize -apply with recompression pricing")
+ 	}
+-	if (sub == "optimize" || sub == "migrate") && *reserveMiB > math.MaxUint64>>20 {
++	if sub == "optimize" && (*workMiB < 0 || *workMiB > math.MaxInt64>>20) {
++		log.Fatal("zeros3: authority: work-budget-mib must be nonnegative and representable in bytes")
++	}
++	if (sub == "optimize" || sub == "migrate" || sub == "rebase") && *reserveMiB > math.MaxUint64>>20 {
+ 		log.Fatal("zeros3: authority: reserve-free-mib is too large")
+ 	}
+ 	if *maxTargets < 0 || *maxTargets > 0 && sub != "optimize" {

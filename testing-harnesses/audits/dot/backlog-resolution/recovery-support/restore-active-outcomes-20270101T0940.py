@@ -1,8 +1,7 @@
 """Recover published terminal receipts only if exact local study source matches."""
 import argparse,pathlib,json,urllib.request,urllib.error,urllib.parse,concurrent.futures,os,tempfile,time
 R=pathlib.Path(__file__).resolve().parents[1]
-catalog=json.loads((R/'recovery-support/active-source-catalog-20270101T0940.json').read_text())
-p=argparse.ArgumentParser();p.add_argument('--revision',required=True,help='latest verified audit/dot immutable commit');p.add_argument('--study',type=int,action='append');p.add_argument('--check-only',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--revision',required=True,help='latest verified audit/dot immutable commit');p.add_argument('--study',type=int,action='append');p.add_argument('--check-only',action='store_true');p.add_argument('--catalog',default='recovery-support/active-source-catalog-20270101T0940.json');a=p.parse_args();catalog=json.loads((R/a.catalog).read_text())
 prefix='https://raw.githubusercontent.com/'+catalog['repo']+'/'+urllib.parse.quote(a.revision,safe='/')+'/'+catalog['prefix']
 def get(rel,optional=False):
  for i in range(3):

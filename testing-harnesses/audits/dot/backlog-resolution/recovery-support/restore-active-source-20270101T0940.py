@@ -1,8 +1,7 @@
 """Restore only the frozen active native queue's source and qualified parents."""
 import argparse,pathlib,hashlib,json,urllib.request,urllib.parse,concurrent.futures,tempfile,os,time
 R=pathlib.Path(__file__).resolve().parents[1]
-m=json.loads((R/'recovery-support/active-source-catalog-20270101T0940.json').read_text())
-p=argparse.ArgumentParser();p.add_argument('--revision',required=True,help='exact verified commit containing this catalog');p.add_argument('--check-only',action='store_true');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--revision',required=True,help='exact verified commit containing this catalog');p.add_argument('--check-only',action='store_true');p.add_argument('--catalog',default='recovery-support/active-source-catalog-20270101T0940.json');args=p.parse_args();m=json.loads((R/args.catalog).read_text())
 def check(b,f):
  assert len(b)==f['bytes'] and hashlib.sha256(b).hexdigest()==f['sha256'],f['path']
  assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==f['git'],f['path']

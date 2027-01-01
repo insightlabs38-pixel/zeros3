@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159695,20 +159695,20 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
+-	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+-	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
++	'C': "cc621c4dfc7027bda84cfb9332392875d782bd7ba4f0dcea8ac3d1d39d7e2f9b",
++	'D': "e295c7d5cba6ea54f0bf782461d9d015eec5ed8a998b69db9d2328355d1b05a7",
++	'E': "e295c7d5cba6ea54f0bf782461d9d015eec5ed8a998b69db9d2328355d1b05a7",
+ 	'F': "",
+ 	'G': "",
+-	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+-	'J': "dec1f65a010f104e8460a6095a19955ad78da11a3c2e4cda8685c8719a0da9f8",
++	'H': "2d45da88e7fb6326885921b02c3c5efa6c0c93d886f690fd94f7f30855f32234",
++	'J': "75f77b91e485206c3142a3083bdc168f287b9b182c1a8bd086d42f7b50e71663",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'P': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+-	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
++	'O': "a7380f275304403b0b44c1e11f0b2615716d116f837d381072dd77a93c1e4142",
++	'P': "a7380f275304403b0b44c1e11f0b2615716d116f837d381072dd77a93c1e4142",
++	'R': "32d80e242fd67f7a5871286829eb261d0a634e4b607d6e1b54825f4df110a3ab",
++	'S': "43ec56078cab12ae542fae2fb428574b934b6a8b68292cd35d7195f1a9d865e3",
+ 	'Z': "",
+ }
+ 
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "0ebf8d4c382d9e3519f0028f971de218aa813a349a1728b49383a29fc0d7bfb5"
+ 
+ // END rgProducerSource
+ 
+@@ -159896,7 +159896,9 @@
+ 	}
+ 	js = rgNonZeroJSON(js)
+ 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}, drafts: pol.drafts, scopes: pol.scopes}
+-	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
++	// As with other invalid environment overrides, retain the configured default
++	// when the MiB value cannot be represented in the signed byte budget.
++	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 && n <= math.MaxInt64>>20 {
+ 		c.budget = n << 20
+ 	}
+ 	exeIdent := os.Getenv("ZEROS3_PLAN_CACHE_IDENTITY") == "exe" // A/B control: the DF24-DF44 identity
