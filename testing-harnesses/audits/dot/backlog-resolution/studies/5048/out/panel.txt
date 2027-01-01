@@ -1,0 +1,5 @@
+=== RUN   TestParquetSnappyFragments5048
+    regression_test.go:146: profile=small rows=128 large_pages=0 source_bytes=2202 mapped_bytes=1933 exact=true
+    regression_test.go:146: profile=large rows=150000 large_pages=17 source_bytes=1250989 mapped_bytes=1305969 exact=true
+--- PASS: TestParquetSnappyFragments5048 (2.50s)
+PASS

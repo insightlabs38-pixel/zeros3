@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159709,7 +159709,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "66ee117eb29a7222403f3831614a5ae83a88c13088c7324741f631586cfa051c"
++const rgProducerSource = "30757902efe409e2826a8ffdc84970d238c48ccfec6685fb214536bdb78504c1"
+ 
+ // END rgProducerSource
+ 
+@@ -257199,6 +257199,11 @@
+ 	case 0:
+ 		return b, nil
+ 	case 1:
++		// The reference encoder has 16-bit fragment positions. A larger page
++		// is one Snappy stream over independent 64 KiB fragments, not one fragment.
++		if len(b) > repSNFragmentSize {
++			return repSNEncodeFragments(b, repSNEncodeRef), nil
++		}
+ 		return repSNEncodeRef(b), nil
+ 	case 2:
+ 		var z bytes.Buffer
