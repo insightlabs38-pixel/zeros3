@@ -8,4 +8,6 @@
 - Predecessor slot DF257: DF257_READY ed30ea26, released, integrated in the pin. No recovery needed.
 
 ## Selected scope (section 16zz23; 16zz22, 16zz24, 16zz25 are left to DF260, DF262, DF263)
-- Being chosen from the source: adjacency indexes, out and in, bound to one generation of an edge collection.
+- Adjacency indexes of edge collections, out and in, bound to one generation: self-contained pages of gap-coded lists (16zz23, `records adjacency`), names as numbers, runs of edits, folds that resume, bridges to other generations.
+- Built and tested: section, HTTP, command, transactions (`Indexes`), zeros3_df261_test.go, lab (tag df261lab), code/judge.py (NetworkX).
+- Left: adapter for DF260's graphs, planted defects, race, fuzz, retire-all, report, READY.

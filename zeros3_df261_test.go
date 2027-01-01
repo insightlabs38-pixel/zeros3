@@ -399,7 +399,9 @@ func df261Ents(r *rand.Rand) (l []adjEnt, edits bool) {
 	word := func() string {
 		return strings.Repeat(string(rune('a'+r.IntN(3))), []int{0, 1, 3, 14, 15, 16, 40, 300}[r.IntN(8)])
 	}
-	num := func() uint64 { return []uint64{0, 1, 127, 128, 1 << 33, adjNumberMax - 1, r.Uint64N(50), r.Uint64N(50)}[r.IntN(8)] }
+	num := func() uint64 {
+		return []uint64{0, 1, 127, 128, 1 << 33, adjNumberMax - 1, r.Uint64N(50), r.Uint64N(50)}[r.IntN(8)]
+	}
 	for range 1 + r.IntN(60) {
 		e := adjEnt{a: num(), b: num(), label: []uint32{0, 0, 1, 7, 1<<32 - 1}[r.IntN(5)], op: adjAdded, key: word()}
 		if edits {
