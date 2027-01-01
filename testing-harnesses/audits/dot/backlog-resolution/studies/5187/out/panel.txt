@@ -1,0 +1,10 @@
+=== RUN   TestRecordsSketchActualNativeReceipts5187
+    regression_test.go:75: actual native receipt=317485 complete sketch=50581 exact=true cells=1024 diff=634
+    regression_test.go:75: actual native receipt=318365 complete sketch=50580 exact=true cells=1024 diff=634
+--- PASS: TestRecordsSketchActualNativeReceipts5187 (6.93s)
+=== RUN   TestRecordsSketchCLIHelper5187
+--- PASS: TestRecordsSketchCLIHelper5187 (0.00s)
+=== RUN   TestRecordsSketchCLI5187
+    regression_test.go:189: actual offline sketch CLI -> exact receipt -> native verified export/import, insufficient and online refusal
+--- PASS: TestRecordsSketchCLI5187 (0.46s)
+PASS
