@@ -55,12 +55,13 @@ func closure5102(s *Store, r *RecordsRoot) (map[[32]byte]recordNeed5102, error) 
 // Candidate planner for a sequence, intentionally not a production archive.
 // Dictionary candidates come ONLY from the initial named base. In particular
 // a transient predecessor may not supply a dictionary before its data arrives.
-func plan5102(s *Store, base *RecordsRoot, roots []*RecordsRoot) (*changesPlan, error) {
+func plan5102(s *Store, base *RecordsRoot, roots []*RecordsRoot, reuseBase bool) (*changesPlan, error) {
 	p := &changesPlan{raw: map[[32]byte][]byte{}, seen: map[[32]byte]bool{}, place: map[[32]byte]string{}}
 	var prev volRef
 	if base != nil {
 		prev = base.tree
 	}
+	baseHave := map[[32]byte]int64{}
 	for i, r := range roots {
 		have := map[[32]byte]int64{}
 		var want []changesOld
@@ -83,6 +84,7 @@ func plan5102(s *Store, base *RecordsRoot, roots []*RecordsRoot) (*changesPlan, 
 				for _, c := range v.chunks {
 					have[c.sum] = c.n
 					if i == 0 && base != nil {
+						baseHave[c.sum] = c.n
 						p.at(place(off), c.sum, uint32(c.n), true)
 					}
 					off += c.n
@@ -105,7 +107,7 @@ func plan5102(s *Store, base *RecordsRoot, roots []*RecordsRoot) (*changesPlan, 
 			return nil, e
 		}
 		for _, c := range want {
-			if have[c.sum] != int64(c.n) {
+			if have[c.sum] != int64(c.n) && (!reuseBase || baseHave[c.sum] != int64(c.n)) {
 				p.chunk(c.sum, c.n)
 				p.at(c.place, c.sum, c.n, false)
 			}
@@ -203,9 +205,11 @@ func TestRecordChangesHistoricalClosure5102(t *testing.T) {
 				}
 			}
 		}
-		targetOnly, e := plan5102(s, base, []*RecordsRoot{end})
+		targetOnly, e := plan5102(s, base, []*RecordsRoot{end}, false)
 		must(e)
-		p, e := plan5102(s, base, roots)
+		unfiltered, e := plan5102(s, base, roots, false)
+		must(e)
+		p, e := plan5102(s, base, roots, true)
 		must(e)
 		missing := 0
 		for k := range union {
@@ -226,6 +230,57 @@ func TestRecordChangesHistoricalClosure5102(t *testing.T) {
 			if !ok || n.node || n.n != x.n {
 				t.Fatal("dictionary not from initial base")
 			}
+		}
+		// Exercise the exact incumbent archive block codecs with dictionaries
+		// retrieved from the independently imported original destination base.
+		// No intermediate root has yet been installed there.
+		for arm, plan := range []*changesPlan{unfiltered, p} {
+			var plainBytes, basedBytes, dictBytes, rawBytes int64
+			for lo := 0; lo < len(plan.data); {
+				hi, size := lo, 0
+				for hi < len(plan.data) && (hi == lo || size+int(plan.data[hi].n) <= archiveBlockBytes) {
+					size += int(plan.data[hi].n)
+					hi++
+				}
+				var body, dict []byte
+				for _, c := range plan.data[lo:hi] {
+					b, e := s.casReadH(c.sum, nil, nil)
+					must(e)
+					body = append(body, b...)
+				}
+				for _, c := range plan.dict(lo, hi) {
+					sum, e := decodeHexSHA256(c.SHA256)
+					must(e)
+					b, e := d.casReadH(sum, nil, nil)
+					must(e)
+					if int64(len(b)) != c.Length || sha256.Sum256(b) != sum {
+						t.Fatal("dictionary receipt")
+					}
+					dict = append(dict, b...)
+				}
+				rawBytes += int64(len(body))
+				dictBytes += int64(len(dict))
+				plain := encodeArchiveBlock(body, archLZMA)
+				plainBytes += plain.stored
+				a := plain
+				if len(dict) > 0 {
+					a = encodeBased(body, dict)
+				}
+				basedBytes += a.stored
+				var check []byte
+				var e error
+				if a.codec == archLZRCBase {
+					check, e = decodeBased(&a.archiveRow, a.data, dict)
+				} else {
+					check, e = decodeArchiveBlock(&a.archiveRow, a.data)
+				}
+				must(e)
+				if !bytes.Equal(check, body) {
+					t.Fatal("dictionary round trip")
+				}
+				lo = hi
+			}
+			t.Logf("typed=%v arm=%d raw_content=%d standalone_codec=%d based_codec=%d base_dict_bytes=%d exact=true", typed, arm, rawBytes, plainBytes, basedBytes, dictBytes)
 		}
 		// The candidate's exact record list becomes a native export-shaped import.
 		// This is an independent receiver qualification, not a changes-file claim.

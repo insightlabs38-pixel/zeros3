@@ -1,0 +1,22 @@
+=== RUN   TestFlatPageReadOverlap5094
+    regression_test.go:103: file=go-gzip.parquet bytes=402767 supported_chunks=48 refused=0 logical_bytes=[1300257 1188186] calls=[528 495] alloc=[58216696 58509488] elapsed=[45.064832ms 46.370062ms] exact=true
+    regression_test.go:103: file=go-none.parquet bytes=755577 supported_chunks=48 refused=0 logical_bytes=[2358873 2246577] calls=[528 504] alloc=[45681456 45978912] elapsed=[35.977255ms 41.349191ms] exact=true
+    regression_test.go:103: file=go-snappy.parquet bytes=452981 supported_chunks=48 refused=0 logical_bytes=[1450827 1338810] calls=[528 501] alloc=[47664208 47979152] elapsed=[43.485518ms 56.93107ms] exact=true
+    regression_test.go:103: file=go-zstd.parquet bytes=406031 supported_chunks=48 refused=0 logical_bytes=[1309830 1197969] calls=[528 495] alloc=[85994624 86270128] elapsed=[59.104261ms 58.416586ms] exact=true
+    regression_test.go:103: file=owid-gzip.parquet bytes=205500 supported_chunks=56 refused=0 logical_bytes=[710271 592569] calls=[672 480] alloc=[135893208 136304424] elapsed=[116.878974ms 113.78568ms] exact=true
+    regression_test.go:103: file=owid-none.parquet bytes=467453 supported_chunks=56 refused=0 logical_bytes=[1496520 1378389] calls=[672 513] alloc=[121161240 121398632] elapsed=[105.051481ms 87.87145ms] exact=true
+    regression_test.go:103: file=owid-snappy.parquet bytes=285936 supported_chunks=56 refused=0 logical_bytes=[949512 833856] calls=[672 495] alloc=[122358176 122713216] elapsed=[99.589404ms 83.632977ms] exact=true
+    regression_test.go:103: file=owid-zstd.parquet bytes=194325 supported_chunks=56 refused=0 logical_bytes=[675690 559044] calls=[672 480] alloc=[171009064 171362968] elapsed=[719.567846ms 297.594581ms] exact=true
+    regression_test.go:103: file=delta.parquet bytes=29710 supported_chunks=2 refused=0 logical_bytes=[88665 86415] calls=[12 12] alloc=[27638776 27652048] elapsed=[51.981139ms 61.218014ms] exact=true
+    regression_test.go:103: file=optional.parquet bytes=39533 supported_chunks=2 refused=0 logical_bytes=[119265 115704] calls=[24 15] alloc=[49239112 49241896] elapsed=[66.810577ms 37.646442ms] exact=true
+    regression_test.go:103: file=wide-dict.parquet bytes=39489 supported_chunks=2 refused=0 logical_bytes=[119241 115680] calls=[24 15] alloc=[49013320 49016104] elapsed=[27.398209ms 25.625263ms] exact=true
+    regression_test.go:103: file=00000-0-cc54c0ad-f5ea-47bb-ad8f-425b498f0d56-0-00001.parquet bytes=8538 supported_chunks=4 refused=0 logical_bytes=[15168 10836] calls=[36 24] alloc=[3591664 3606512] elapsed=[2.692355ms 2.80733ms] exact=true
+    regression_test.go:103: file=00000-0-variant.parquet bytes=1223 supported_chunks=4 refused=0 logical_bytes=[1818 975] calls=[36 12] alloc=[2523160 2524968] elapsed=[837.669µs 719.245µs] exact=true
+    regression_test.go:103: file=00000-0-lm-3rg-00001.parquet bytes=31439 supported_chunks=27 refused=0 logical_bytes=[315849 74211] calls=[1422 411] alloc=[80602912 80642256] elapsed=[32.735489ms 39.854175ms] exact=true
+    regression_test.go:103: file=00000-0-1rpp-2rg-00001.parquet bytes=12107 supported_chunks=8 refused=2 logical_bytes=[176895 17745] calls=[984 174] alloc=[51106208 51119136] elapsed=[46.849573ms 34.293707ms] exact=true
+    regression_test.go:103: file=20260703_115517_00018_wa2kj-fc2bf4c0-5cb6-4bd2-abb2-2eac147adff9.parquet bytes=2537 supported_chunks=7 refused=7 logical_bytes=[1869 1113] calls=[42 21] alloc=[2950752 2953536] elapsed=[2.357882ms 1.240947ms] exact=true
+    regression_test.go:103: file=20260629_095655_00023_wa2kj-0f39c7a5-6cc6-4be7-abc0-a45a62dacec5.parquet bytes=1963 supported_chunks=4 refused=0 logical_bytes=[8472 4455] calls=[30 18] alloc=[2233192 2243544] elapsed=[1.809881ms 1.868891ms] exact=true
+--- PASS: TestFlatPageReadOverlap5094 (3.11s)
+=== RUN   TestFlatPageReadOverlapBounds5094
+--- PASS: TestFlatPageReadOverlapBounds5094 (0.00s)
+PASS
