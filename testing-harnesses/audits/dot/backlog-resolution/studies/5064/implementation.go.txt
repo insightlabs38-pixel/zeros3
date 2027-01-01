@@ -1,0 +1,63 @@
+// Derived Parquet projections use a new recipe/record version while keeping
+// the old copy/unpack identities and format untouched.
+type DeriveProjection struct {
+ Columns []string `json:"columns,omitempty"`
+ Groups []int `json:"groups"` // nil: all; explicit empty: zero groups
+}
+func deriveProjectionAttr() FileTreeAttr {
+ m,z:=uint32(0644),uint32(0)
+ t:=time.Unix(0,0).UTC()
+ return FileTreeAttr{Mode:&m,UID:&z,GID:&z,Mtime:&t}
+}
+func deriveProjectionRanges(in *composeInput,p *DeriveProjection,readN *int64)([]ComposeRange,int64,error){
+ if p==nil{return nil,0,deriveErr("missing projection")}
+ ra:=&deriveRA{in:in}
+ defer func(){if readN!=nil{*readN+=ra.read}}()
+ return pqProject(in.size,func(off,n int64)([]byte,error){
+  if off<0||n<0||off>in.size||n>in.size-off||n>int64(math.MaxInt){return nil,errPQDamaged}
+  b:=make([]byte,int(n))
+  got,e:=ra.ReadAt(b,off)
+  if got!=len(b){return nil,cmp.Or(e,io.ErrUnexpectedEOF)}
+  return b,nil
+ },p.Columns,p.Groups)
+}
+func (rn *deriveRun) project(u *derivePlanned,p *DeriveProjection)error{
+ ranges,n,e:=deriveProjectionRanges(u.src.in,p,&rn.work.Read)
+ if e!=nil{return e}
+ f,e:=rn.out.OpenFile(u.Target,os.O_RDWR|os.O_CREATE|os.O_EXCL,0644)
+ if e!=nil{return e}
+ var at int64
+ for _,q:=range ranges{
+  if q.Source==nil{
+   k,err:=f.WriteAt(q.Data,at)
+   if err!=nil||k!=len(q.Data){e=cmp.Or(err,io.ErrShortWrite);break}
+   at+=int64(k);rn.x.copied+=int64(k)
+  }else{
+   if *q.Source!=0||q.Length==nil||*q.Length<0||q.Offset<0||q.Offset>u.src.in.size||*q.Length>u.src.in.size-q.Offset{e=errPQDamaged;break}
+   if e=rn.x.place(f,at,u.src.in,q.Offset,*q.Length,nil);e!=nil{break}
+   at+=*q.Length
+  }
+ }
+ if e==nil&&at!=n{e=errPQDamaged}
+ if e==nil{e=f.finish("",deriveProjectionAttr())}
+ if e=errors.Join(e,f.Close());e!=nil{return e}
+ u.Files,u.Bytes=1,n
+ return nil
+}
+func deriveProjectionProof(u *derivePlanned,p *DeriveProjection)(*deriveEntry,error){
+ ranges,n,e:=deriveProjectionRanges(u.src.in,p,nil)
+ if e!=nil{return nil,e}
+ ra:=&deriveRA{in:u.src.in};h:=sha256.New();var at int64
+ buf:=make([]byte,1<<20)
+ for _,q:=range ranges{
+  if q.Source==nil{h.Write(q.Data);at+=int64(len(q.Data));continue}
+  if *q.Source!=0||q.Length==nil||*q.Length<0{return nil,errPQDamaged}
+  k,e:=io.CopyBuffer(h,io.NewSectionReader(ra,q.Offset,*q.Length),buf)
+  if e!=nil||k!=*q.Length{return nil,cmp.Or(e,io.ErrUnexpectedEOF)}
+  at+=k
+ }
+ if at!=n{return nil,errPQDamaged}
+ en:=&deriveEntry{mode:0644,size:n,xattrs:deriveXattrs(nil)}
+ h.Sum(en.sum[:0])
+ return en,nil
+}

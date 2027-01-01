@@ -1,0 +1,336 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -301477,23 +301477,24 @@
+ const (
+ 	zeros3DerivePath = "/_zeros3/v1/derive"
+ 
+-	deriveFormat     = "zeros3-derive"
+-	deriveVersion    = 1 // of recipes, requests and records
+-	deriveAPI        = 1
+-	deriveFile       = "derive.json"
+-	deriveUnitsFile  = "derive-units.jsonl"
+-	deriveOutput     = "derived" // the output's member name
+-	deriveMaxInputs  = 32
+-	deriveMaxSteps   = 64
+-	deriveMaxPattern = 64
+-	deriveMaxUnits   = 1 << 20
+-	deriveMaxMembers = 1 << 20 // of one archive
+-	deriveListed     = 64      // problems and conflicts in an answer
+-	deriveCheckpoint = 1 << 30 // bytes made between partial generations
++	deriveFormat            = "zeros3-derive"
++	deriveVersion           = 1 // original recipes, requests and records
++	deriveProjectionVersion = 2
++	deriveAPI               = 1
++	deriveFile              = "derive.json"
++	deriveUnitsFile         = "derive-units.jsonl"
++	deriveOutput            = "derived" // the output's member name
++	deriveMaxInputs         = 32
++	deriveMaxSteps          = 64
++	deriveMaxPattern        = 64
++	deriveMaxUnits          = 1 << 20
++	deriveMaxMembers        = 1 << 20 // of one archive
++	deriveListed            = 64      // problems and conflicts in an answer
++	deriveCheckpoint        = 1 << 30 // bytes made between partial generations
+ )
+ 
+ // deriveOps are the operators and their versions. A change of the bytes, names or attributes an operator makes needs a new version.
+-var deriveOps = map[string]int{"copy": 1, "unpack": 1}
++var deriveOps = map[string]int{"copy": 1, "unpack": 1, "parquet-project": 1}
+ 
+ var (
+ 	errDerive         = fmt.Errorf("%w: derive", errVolumeArgument)
+@@ -301518,12 +301519,13 @@
+ // DeriveStep applies one operator to the files of one input that its patterns select. A pattern (path.Match) with a slash is
+ // matched with the path below the input, one without with the file's name. No include selects all.
+ type DeriveStep struct {
+-	Input   string   `json:"input"`
+-	Op      string   `json:"op"` // copy or unpack
+-	Include []string `json:"include,omitempty"`
+-	Exclude []string `json:"exclude,omitempty"`
+-	To      string   `json:"to,omitempty"`    // a directory of the output
+-	Strip   int      `json:"strip,omitempty"` // unpack: leading components of members' paths that are dropped, as tar --strip-components
++	Input      string            `json:"input"`
++	Op         string            `json:"op"` // copy or unpack
++	Include    []string          `json:"include,omitempty"`
++	Exclude    []string          `json:"exclude,omitempty"`
++	To         string            `json:"to,omitempty"`    // a directory of the output
++	Strip      int               `json:"strip,omitempty"` // unpack: leading components of members' paths that are dropped, as tar --strip-components
++	Projection *DeriveProjection `json:"projection,omitempty"`
+ }
+ 
+ // DeriveRecipe is what a derivation makes, as data.
+@@ -301695,8 +301697,8 @@
+ }
+ 
+ func (c *DeriveRecipe) check() error {
+-	if c.Version != deriveVersion {
+-		return deriveErr("recipe version %d (this build reads %d)", c.Version, deriveVersion)
++	if c.Version != deriveVersion && c.Version != deriveProjectionVersion {
++		return deriveErr("recipe version %d (this build reads 1 and 2)", c.Version)
+ 	}
+ 	if len(c.Inputs) == 0 || len(c.Inputs) > deriveMaxInputs || len(c.Steps) == 0 || len(c.Steps) > deriveMaxSteps {
+ 		return deriveErr("a recipe has 1 to %d inputs and 1 to %d steps", deriveMaxInputs, deriveMaxSteps)
+@@ -301728,7 +301730,29 @@
+ 	for i := range c.Steps {
+ 		st := &c.Steps[i]
+ 		if _, ok := deriveOps[st.Op]; !ok {
+-			return deriveErr("step %d: operator %q (known: copy, unpack)", i, st.Op)
++			return deriveErr("step %d: operator %q (known: copy, unpack, parquet-project)", i, st.Op)
++		}
++		if st.Op == "parquet-project" {
++			if c.Version != deriveProjectionVersion || st.Projection == nil {
++				return deriveErr("step %d: parquet-project needs recipe version 2 and projection", i)
++			}
++			p := *st.Projection
++			p.Columns = slices.Clone(p.Columns)
++			p.Groups = slices.Clone(p.Groups)
++			slices.Sort(p.Columns)
++			for j, name := range p.Columns {
++				if name == "" || (j > 0 && name == p.Columns[j-1]) {
++					return deriveErr("step %d: empty or duplicate projection column", i)
++				}
++			}
++			for j, g := range p.Groups {
++				if g < 0 || (j > 0 && g <= p.Groups[j-1]) {
++					return deriveErr("step %d: projection groups must be ordered and distinct", i)
++				}
++			}
++			st.Projection = &p
++		} else if st.Projection != nil {
++			return deriveErr("step %d: projection is for parquet-project", i)
+ 		}
+ 		if !names[strings.ToLower(st.Input)] {
+ 			return deriveErr("step %d: no input %q", i, st.Input)
+@@ -301772,12 +301796,17 @@
+ 		Include, Exclude []string
+ 		To               string
+ 		Strip            int
++		Projection       *DeriveProjection `json:"Projection,omitempty"`
+ 	}
+ 	v := struct {
+-		Format string
+-		Inputs []in
+-		Steps  []step
++		Format  string
++		Version int `json:"Version,omitempty"`
++		Inputs  []in
++		Steps   []step
+ 	}{Format: deriveFormat}
++	if c.Version != deriveVersion {
++		v.Version = c.Version
++	}
+ 	for _, x := range c.Inputs {
+ 		k, p := "tree", x.Path
+ 		if x.Bucket != "" {
+@@ -301786,7 +301815,7 @@
+ 		v.Inputs = append(v.Inputs, in{strings.ToLower(x.Name), k, p})
+ 	}
+ 	for _, s := range c.Steps {
+-		v.Steps = append(v.Steps, step{strings.ToLower(s.Input), s.Op, deriveOps[s.Op], s.Include, s.Exclude, s.To, s.Strip})
++		v.Steps = append(v.Steps, step{strings.ToLower(s.Input), s.Op, deriveOps[s.Op], s.Include, s.Exclude, s.To, s.Strip, s.Projection})
+ 	}
+ 	b, _ := json.Marshal(v)
+ 	return fmt.Sprintf("%x", sha256.Sum256(b))
+@@ -302053,6 +302082,9 @@
+ 			target := treeJoin(st.To, f.rel)
+ 			if st.Op == "copy" {
+ 				meta = fmt.Sprintf("%o %d %d %d", f.info.Mode, f.info.UID, f.info.GID, f.info.Mtime.UnixNano())
++			} else if st.Op == "parquet-project" {
++				b, _ := json.Marshal(st.Projection)
++				meta = string(b)
+ 			} else {
+ 				target = treeJoin(st.To, deriveStem(f.rel))
+ 			}
+@@ -302086,8 +302118,30 @@
+ 	if err := json.Unmarshal(b, r); err != nil || r.Format != deriveFormat {
+ 		return nil, errors.New("derive: derive.json is damaged")
+ 	}
+-	if r.Version != deriveVersion {
+-		return nil, fmt.Errorf("derive: record version %d is not supported (this build reads %d)", r.Version, deriveVersion)
++	if r.Version != deriveVersion && r.Version != deriveProjectionVersion {
++		return nil, fmt.Errorf("derive: record version %d is not supported (this build reads 1 and 2)", r.Version)
++	}
++	if r.Version == deriveProjectionVersion {
++		if r.Recipe.Version != r.Version {
++			return nil, deriveErr("projection recipe/record version mismatch")
++		}
++		if e := r.Recipe.check(); e != nil {
++			return nil, e
++		}
++		if r.Recipe.id() != r.RecipeID {
++			return nil, deriveErr("projection recipe identity mismatch")
++		}
++		for _, st := range r.Recipe.Steps {
++			if r.Operators[st.Op] != deriveOps[st.Op] {
++				return nil, deriveErr("projection operator version mismatch")
++			}
++		}
++	} else {
++		for _, st := range r.Recipe.Steps {
++			if st.Op == "parquet-project" || st.Projection != nil {
++				return nil, deriveErr("projection requires record version 2")
++			}
++		}
+ 	}
+ 	return r, nil
+ }
+@@ -302289,12 +302343,16 @@
+ 		}
+ 		return res, err
+ 	}
+-	rn.rec = &DeriveRecord{Format: deriveFormat, Version: deriveVersion, Series: req.Series, Name: cmp.Or(req.Name, func() string {
++	opVersions := maps.Clone(deriveOps)
++	if recipe.Version == deriveVersion {
++		delete(opVersions, "parquet-project")
++	}
++	rn.rec = &DeriveRecord{Format: deriveFormat, Version: recipe.Version, Series: req.Series, Name: cmp.Or(req.Name, func() string {
+ 		if last != nil {
+ 			return last.Name
+ 		}
+ 		return ""
+-	}()), Operation: req.Operation, Recipe: *recipe, RecipeID: rid, Operators: maps.Clone(deriveOps), Inputs: rn.in.res, InputsID: inputsID}
++	}()), Operation: req.Operation, Recipe: *recipe, RecipeID: rid, Operators: opVersions, Inputs: rn.in.res, InputsID: inputsID}
+ 	refusal := rn.in.problem
+ 	plan := derivePlan(recipe, rn.in, &refusal)
+ 	if refusal.any() {
+@@ -302634,6 +302692,8 @@
+ 			}
+ 		}
+ 		u.Files, u.Bytes = 1, u.src.info.Size
++	} else if st.Op == "parquet-project" {
++		err = rn.project(u, st.Projection)
+ 	} else {
+ 		w := &deriveWriter{rn: rn, u: u, strip: st.Strip}
+ 		err = deriveDecode(u.src.in, u.Path, w)
+@@ -302655,6 +302715,114 @@
+ 	return nil
+ }
+ 
++// Derived Parquet projections use a new recipe/record version while keeping
++// the old copy/unpack identities and format untouched.
++type DeriveProjection struct {
++	Columns []string `json:"columns,omitempty"`
++	Groups  []int    `json:"groups"` // nil: all; explicit empty: zero groups
++}
++
++func deriveProjectionAttr() FileTreeAttr {
++	m, z := uint32(0644), uint32(0)
++	t := time.Unix(0, 0).UTC()
++	return FileTreeAttr{Mode: &m, UID: &z, GID: &z, Mtime: &t}
++}
++func deriveProjectionRanges(in *composeInput, p *DeriveProjection, readN *int64) ([]ComposeRange, int64, error) {
++	if p == nil {
++		return nil, 0, deriveErr("missing projection")
++	}
++	ra := &deriveRA{in: in}
++	defer func() {
++		if readN != nil {
++			*readN += ra.read
++		}
++	}()
++	return pqProject(in.size, func(off, n int64) ([]byte, error) {
++		if off < 0 || n < 0 || off > in.size || n > in.size-off || n > int64(math.MaxInt) {
++			return nil, errPQDamaged
++		}
++		b := make([]byte, int(n))
++		got, e := ra.ReadAt(b, off)
++		if got != len(b) {
++			return nil, cmp.Or(e, io.ErrUnexpectedEOF)
++		}
++		return b, nil
++	}, p.Columns, p.Groups)
++}
++func (rn *deriveRun) project(u *derivePlanned, p *DeriveProjection) error {
++	ranges, n, e := deriveProjectionRanges(u.src.in, p, &rn.work.Read)
++	if e != nil {
++		return e
++	}
++	f, e := rn.out.OpenFile(u.Target, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0644)
++	if e != nil {
++		return e
++	}
++	var at int64
++	for _, q := range ranges {
++		if q.Source == nil {
++			k, err := f.WriteAt(q.Data, at)
++			if err != nil || k != len(q.Data) {
++				e = cmp.Or(err, io.ErrShortWrite)
++				break
++			}
++			at += int64(k)
++			rn.x.copied += int64(k)
++		} else {
++			if *q.Source != 0 || q.Length == nil || *q.Length < 0 || q.Offset < 0 || q.Offset > u.src.in.size || *q.Length > u.src.in.size-q.Offset {
++				e = errPQDamaged
++				break
++			}
++			if e = rn.x.place(f, at, u.src.in, q.Offset, *q.Length, nil); e != nil {
++				break
++			}
++			at += *q.Length
++		}
++	}
++	if e == nil && at != n {
++		e = errPQDamaged
++	}
++	if e == nil {
++		e = f.finish("", deriveProjectionAttr())
++	}
++	if e = errors.Join(e, f.Close()); e != nil {
++		return e
++	}
++	u.Files, u.Bytes = 1, n
++	return nil
++}
++func deriveProjectionProof(u *derivePlanned, p *DeriveProjection) (*deriveEntry, error) {
++	ranges, n, e := deriveProjectionRanges(u.src.in, p, nil)
++	if e != nil {
++		return nil, e
++	}
++	ra := &deriveRA{in: u.src.in}
++	h := sha256.New()
++	var at int64
++	buf := make([]byte, 1<<20)
++	for _, q := range ranges {
++		if q.Source == nil {
++			h.Write(q.Data)
++			at += int64(len(q.Data))
++			continue
++		}
++		if *q.Source != 0 || q.Length == nil || *q.Length < 0 {
++			return nil, errPQDamaged
++		}
++		k, e := io.CopyBuffer(h, io.NewSectionReader(ra, q.Offset, *q.Length), buf)
++		if e != nil || k != *q.Length {
++			return nil, cmp.Or(e, io.ErrUnexpectedEOF)
++		}
++		at += k
++	}
++	if at != n {
++		return nil, errPQDamaged
++	}
++	en := &deriveEntry{mode: 0644, size: n, xattrs: deriveXattrs(nil)}
++	h.Sum(en.sum[:0])
++	return en, nil
++}
++
+ // clone makes to what from is in the output: files share their extents, directories and links are made again.
+ func (rn *deriveRun) clone(from, to string) error {
+ 	t := rn.out
+@@ -303596,6 +303764,16 @@
+ 			v.Decoded += n
+ 			continue
+ 		}
++		if st.Op == "parquet-project" {
++			en, e := deriveProjectionProof(u, st.Projection)
++			if e != nil {
++				diff("unit %s: %v", u.Path, e)
++				continue
++			}
++			want[u.Target] = en
++			v.Decoded += en.size
++			continue
++		}
+ 		e := &deriveExpect{u: &u.deriveUnit, strip: st.Strip, want: want, explicit: map[string]bool{}}
+ 		want[u.Target] = deriveDirEntry()
+ 		if err := deriveDecode(u.src.in, u.Path, e); err != nil {

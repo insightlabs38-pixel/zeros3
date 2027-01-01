@@ -1,0 +1,20 @@
+=== RUN   TestPuffinCountRange5052
+    regression_test.go:66: label=owid-null-or-range queries=324 cardinality=4534 count_ns=203842 sampled_visit_ns=116983
+    regression_test.go:66: label=owid-country-in queries=324 cardinality=5022 count_ns=5418 sampled_visit_ns=57996
+    regression_test.go:66: label=owid-between queries=324 cardinality=29452 count_ns=285513 sampled_visit_ns=709791
+    regression_test.go:66: label=owid-not-in queries=324 cardinality=3504 count_ns=26449 sampled_visit_ns=81811
+    regression_test.go:66: label=owid-fraction queries=324 cardinality=14278 count_ns=13750 sampled_visit_ns=1322519
+    regression_test.go:66: label=owid-null queries=324 cardinality=25294 count_ns=16184 sampled_visit_ns=612357
+    regression_test.go:66: label=go-range queries=327 cardinality=2361 count_ns=133628 sampled_visit_ns=97835
+    regression_test.go:66: label=go-boolean-and queries=327 cardinality=1044 count_ns=22343 sampled_visit_ns=23285
+    regression_test.go:66: label=go-null queries=327 cardinality=1 count_ns=8843 sampled_visit_ns=1091
+    regression_test.go:66: label=go-string-range queries=327 cardinality=35 count_ns=5018 sampled_visit_ns=921
+    regression_test.go:66: label=go-not-equal queries=327 cardinality=8077 count_ns=7511 sampled_visit_ns=188439
+    regression_test.go:66: label=array queries=113 cardinality=3 count_ns=2133 sampled_visit_ns=330
+    regression_test.go:66: label=bitmap queries=320 cardinality=10000 count_ns=212425 sampled_visit_ns=308186
+    regression_test.go:66: label=run queries=321 cardinality=100000 count_ns=7581 sampled_visit_ns=2123626
+    regression_test.go:66: label=multi-high queries=319 cardinality=4 count_ns=4827 sampled_visit_ns=1452
+    regression_test.go:66: label=empty queries=62 cardinality=0 count_ns=501 sampled_visit_ns=170
+    regression_test.go:66: label=empty-high-key-gaps queries=321 cardinality=2 count_ns=3225 sampled_visit_ns=551
+--- PASS: TestPuffinCountRange5052 (0.01s)
+PASS
