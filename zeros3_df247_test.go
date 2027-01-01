@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"maps"
 	"math/rand/v2"
+	"net/http"
+	"net/url"
 	"slices"
 	"testing"
 )
@@ -95,6 +97,11 @@ func TestDF247RecordsMergeModel(t *testing.T) {
 		mb, base := ma.clone(), ma.clone()
 		for round := range 4 {
 			na, nb := df247Edit(r, ma, r.IntN(25), seed*100+round*2), df247Edit(r, mb, r.IntN(25), seed*100+round*2+1)
+			for i, k := range slices.Sorted(maps.Keys(na)) { // both sides change some records to the same
+				if i%7 == round && !bytes.Equal(na[k], ma[k]) {
+					nb[k] = na[k]
+				}
+			}
 			df247Put(t, s, a.ID, ma, na)
 			tip := df247Put(t, s, b.ID, mb, nb)
 			ma, mb = na, nb
@@ -337,5 +344,91 @@ func TestDF247RecordsCaptureDiff(t *testing.T) {
 	mustOK(t, err)
 	if d.Needs != st.Nodes+st.Chunks {
 		t.Fatalf("needs %d nodes and chunks, an export holds %d and %d", d.Needs, st.Nodes, st.Chunks)
+	}
+}
+
+// Below an owner's prefix a collection goes on by increments: what the file leaves out is taken from the owner's own generations,
+// wherever in them it is, and from nowhere else in the store.
+func TestDF247OwnerIncrement(t *testing.T) {
+	src, s := newTestStore(t), newTestStore(t)
+	c := df145Serve(t, s)
+	df231Owner(t, s, "team")
+	df231Owner(t, s, "rival")
+	team, rival := df231At(c, "team"), df231At(c, "rival")
+	imp := func(at syncClientConfig, file []byte, out *RecordsImportResult) error {
+		if out == nil {
+			out = &RecordsImportResult{}
+		}
+		_, err := df239Call(at, http.MethodPost, zeros3RecordsPrefix+"import", url.Values{}, file, out)
+		return err
+	}
+	export := func(s *Store, id string, base, gen uint64) []byte {
+		t.Helper()
+		var b bytes.Buffer
+		_, err := s.RecordsExport(&b, id, base, gen)
+		mustOK(t, err)
+		return b.Bytes()
+	}
+	r := rand.New(rand.NewPCG(4, 247))
+	root, err := src.RecordsCreate("")
+	mustOK(t, err)
+	id := root.ID
+	m := df247Edit(r, df236Model{}, 400, 1)
+	m["a big one"] = bytes.Repeat([]byte("0123456789abcdef!"), 20_000)
+	df247Put(t, src, id, df236Model{}, m)
+	mustOK(t, imp(team, export(src, id, 0, 2), nil))
+	models := []df236Model{m}
+	for step := range 4 {
+		n := df247Edit(r, m, 12, 10+step)
+		switch step {
+		case 1: // the same value under another key: its chunks are in the base, not in the file
+			n["zz/moved"] = m["a big one"]
+			delete(n, "a big one")
+		case 2: // a much smaller map, whose top is a node that the base may have below its own
+			for k := range n {
+				if k > "l" && k < "user/000300" {
+					delete(n, k)
+				}
+			}
+		}
+		df247Put(t, src, id, m, n)
+		m = n
+		models = append(models, m)
+	}
+	inc := export(src, id, 2, 4)
+	full := export(src, id, 0, 4)
+	if len(inc) >= len(full)/2 {
+		t.Fatalf("the increment has %d bytes of %d", len(inc), len(full))
+	}
+	if err := imp(rival, inc, nil); err == nil {
+		t.Fatal("another owner went on with the collection")
+	}
+	var out RecordsImportResult
+	mustOK(t, imp(team, inc, &out))
+	mustOK(t, imp(team, export(src, id, 2, 0), &out)) // some of it is here already; the rest goes on from there
+	if out.Present != 2 || out.Head.Gen != 6 {
+		t.Fatalf("%+v", out)
+	}
+	for i, m := range models {
+		df236Check(t, s, id, uint64(i+2), m)
+	}
+	// The rival has what the next increment adds. That is no reason to take it from the store.
+	n := m.clone()
+	n["new"] = bytes.Repeat([]byte("the rival has this "), 9000)
+	df247Put(t, src, id, m, n)
+	other, err := src.RecordsFork(id, 0, "")
+	mustOK(t, err)
+	mustOK(t, imp(rival, export(src, other.ID, 0, 0), nil))
+	next := export(src, id, 6, 0)
+	hollow := df239Hollow(next)
+	if err := imp(team, hollow, nil); err == nil {
+		t.Fatal("content of another owner was taken by its digest")
+	}
+	mustOK(t, imp(team, next, nil))
+	df236Check(t, s, id, 7, n)
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("%+v", v.Issues)
 	}
 }

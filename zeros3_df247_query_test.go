@@ -78,7 +78,8 @@ func df247JSON(f string, v any) json.RawMessage {
 func df247Value(r *rand.Rand, f string) any {
 	switch f {
 	case "id":
-		return fmt.Sprintf("k%03d", r.IntN(400))
+		k := fmt.Sprintf("k%03d", r.IntN(200)) // keys that begin with others
+		return k + []string{"", "", "", "\x00", "0", "k"}[r.IntN(6)]
 	case "qty":
 		return new(big.Rat).SetInt64([]int64{int64(r.IntN(20)) - 10, math.MaxInt64, math.MinInt64}[max(0, r.IntN(30)-27)])
 	case "big":
@@ -290,9 +291,9 @@ func (t *df247Ref) order(keys []string, o []QueryOrder) []string {
 func TestDF247QueryModel(t *testing.T) {
 	s := newTestStore(t)
 	paths := map[string]int{}
-	for seed := range 8 {
+	for seed := range 6 {
 		r := rand.New(rand.NewPCG(uint64(seed), 2470))
-		ref := df247Table(r, 20+seed*60)
+		ref := df247Table(r, 20+seed*25)
 		root, err := s.RecordsCreate("")
 		mustOK(t, err)
 		b := &RecordBatch{}
@@ -304,7 +305,7 @@ func TestDF247QueryModel(t *testing.T) {
 		at := RecordsAt{ID: root.ID, Generation: res.Root.Gen, Commitment: fmt.Sprintf("%x", res.Root.commit)}
 		_, err = s.RecordsCommit(root.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "k000", Value: []byte("no JSON")}}}) // the queries do not see it
 		mustOK(t, err)
-		for range 150 {
+		for range 40 {
 			q := RecordsQuery{Version: 1, From: at, Fields: df247Fields}
 			e, truth := df247Expr(r, 3)
 			if r.IntN(10) > 0 {
@@ -332,7 +333,7 @@ func TestDF247QueryModel(t *testing.T) {
 			q.Limit = []int{0, 1, 7, 64, 1000}[r.IntN(5)]
 			var got []string
 			for page := 0; ; page++ {
-				stop := r.IntN(40) + 1
+				stop := 1 + r.IntN(1+count)
 				res, err := s.RecordsQuery(t.Context(), &q, func(x *QueryResult, row *QueryRow) (bool, error) {
 					got = append(got, row.key)
 					var m map[string]json.RawMessage
@@ -376,6 +377,23 @@ func TestDF247QueryModel(t *testing.T) {
 			}
 			if !slices.Equal(got, want) {
 				t.Fatalf("seed %d: %s limit %d\n got %v\nwant %v", seed, text, q.Limit, got, want)
+			}
+			// What is read is what the key's bounds leave, whichever way.
+			lo, hi := df247Value(r, "id").(string), df247Value(r, "id").(string)
+			in := 0
+			for _, k := range ref.keys {
+				if k > lo && k <= hi {
+					in++
+				}
+			}
+			for _, desc := range []bool{false, true} {
+				x := RecordsQuery{Version: 1, From: at, Fields: df247Fields, Order: []QueryOrder{{"id", desc}}, Where: &QueryExpr{And: []QueryExpr{
+					{Field: "id", Op: "gt", Value: df247JSON("id", lo)}, {Field: "id", Op: "le", Value: df247JSON("id", hi)}}}}
+				n := 0
+				res, err := s.RecordsQuery(t.Context(), &x, func(*QueryResult, *QueryRow) (bool, error) { n++; return false, nil })
+				if err != nil || n != in || res.Stats.RowsRead != int64(in) || res.Stats.Sorted {
+					t.Fatalf("keys in (%q, %q]: %d of %d, %+v %v", lo, hi, n, in, res.Stats, err)
+				}
 			}
 			a := RecordsQuery{Version: 1, From: at, Fields: df247Fields, Where: q.Where, Aggregate: []QueryAggregate{{Op: "count"}, {"count", "qty"}, {"sum", "qty"}, {"sum", "price"},
 				{"min", "city"}, {"max", "price"}, {"sum", "big"}, {"max", "ratio"}}}

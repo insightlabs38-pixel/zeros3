@@ -733,3 +733,105 @@ func (s *Store) recCompare(old, now *RecordsRoot, x *CaptureMemberDiff, limit in
 	}
 	return err
 }
+
+// ---- increments below an owner's prefix ----------------------------------------------
+
+// recOwned answers what the generations that an owner has hold, for an import that goes on from them (DF239 took whole files only). Equal
+// maps have equal nodes at equal keys, so a node is looked for where its first key is; a chunk in the value of the same key. Only what
+// is not there is looked for everywhere, once.
+type recOwned struct {
+	s     *Store
+	trees []volRef
+	all   map[[32]byte]int64 // every node and chunk, with its length
+}
+
+func (o *recOwned) node(ref volRef, first string) (bool, error) {
+	if o == nil {
+		return false, nil
+	}
+	for _, at := range o.trees {
+		for at.n > 0 && at != ref && at.level > ref.level {
+			n, err := o.s.mapNode(recMap, at)
+			if err != nil {
+				return false, err
+			}
+			i, found := slices.BinarySearch(n.keys, first)
+			if !found {
+				i = max(i-1, 0)
+			}
+			at = n.kids[i]
+		}
+		if at == ref {
+			return true, nil
+		}
+	}
+	n, ok, err := o.any(ref.sum)
+	return ok && n == int64(ref.n), err
+}
+
+func (o *recOwned) chunk(c chunkSum, key string) (bool, error) {
+	if o == nil {
+		return false, nil
+	}
+	for _, t := range o.trees {
+		view := ftView{s: o.s, kind: recMap, tree: t}
+		raw, ok, err := view.get(key)
+		if err != nil {
+			return false, err
+		}
+		if !ok {
+			continue
+		}
+		v, err := recDecode(raw)
+		if err != nil {
+			return false, err
+		}
+		if slices.Contains(v.chunks, c) {
+			return true, nil
+		}
+	}
+	n, ok, err := o.any(c.sum)
+	return ok && n == c.n, err
+}
+
+func (o *recOwned) any(sum [32]byte) (int64, bool, error) {
+	if o.all == nil {
+		all := map[[32]byte]int64{}
+		var walk func(ref volRef) error
+		walk = func(ref volRef) error {
+			if _, ok := all[ref.sum]; ok || ref.n == 0 {
+				return nil
+			}
+			all[ref.sum] = int64(ref.n)
+			n, err := o.s.mapNode(recMap, ref)
+			if err != nil {
+				return err
+			}
+			for _, k := range n.kids {
+				if err := walk(k); err != nil {
+					return err
+				}
+			}
+			for _, raw := range n.vals {
+				if len(raw) > 0 && raw[0] == recFormChunked {
+					v, err := recDecode(raw)
+					if err != nil {
+						return err
+					}
+					for _, c := range v.chunks {
+						all[c.sum] = c.n
+					}
+				}
+			}
+			return nil
+		}
+		for _, t := range o.trees {
+			if err := walk(t); err != nil {
+				return 0, false, err
+			}
+		}
+		o.all = all
+	}
+	n, ok := o.all[sum]
+	return n, ok, nil
+}

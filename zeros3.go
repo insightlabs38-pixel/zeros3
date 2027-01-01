@@ -330182,9 +330182,6 @@ func (s *Store) recordsImport(src io.Reader, asNew bool, o *owner) (*RecordsImpo
 		return nil, bad("a file with a base continues its collection; it cannot make a new one")
 	}
 	in := &recImport{head: &head, held: map[[32]byte][]byte{}, owner: o}
-	if o != nil && head.Base != 0 {
-		return nil, fmt.Errorf("%w: below an owner's prefix an import file holds all its generations name: export it with base 0", errRecords)
-	}
 	for {
 		mark, err := x.read(8)
 		if err != nil {
@@ -330361,17 +330358,34 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 		}
 		parentOf[r.Gen] = r.commit
 	}
-	// Everything the new roots name is in the file or in the store.
+	// Everything the new roots name is in the file or in the store; below an owner's prefix, in the file or in the generations
+	// of the owner's own collection that the file goes on from (DF247). Nothing else that the store has is a reason to take it.
+	var own *recOwned
+	if in.owner != nil && at != nil && !asNew {
+		own = &recOwned{s: s, trees: []volRef{at.tree}}
+		if head.Base != 0 && head.Base != at.Gen && slices.Contains(have, head.Base) {
+			r, err := s.RecordsRootAt(id, head.Base)
+			if err != nil {
+				return err
+			}
+			if hex.EncodeToString(r.commit[:]) == head.BaseCommit {
+				own.trees = append(own.trees, r.tree)
+			}
+		}
+	}
 	ok := map[[32]byte]bool{}
-	var walk func(ref volRef) error
-	walk = func(ref volRef) error {
+	var walk func(ref volRef, first string) error
+	walk = func(ref volRef, first string) error {
 		if ref.n == 0 || ok[ref.sum] {
 			return nil
 		}
 		ok[ref.sum] = true
 		b, inFile := in.held[ref.sum]
 		if !inFile && in.owner != nil {
-			return fmt.Errorf("%w: node %x is not in the file, which below an owner's prefix holds all it names", errRecords, ref.sum)
+			if is, err := own.node(ref, first); err != nil || is {
+				return err
+			}
+			return fmt.Errorf("%w: node %x is neither in the file nor in the owner's generation that it goes on from", errRecords, ref.sum)
 		}
 		if !inFile {
 			s.mpin(ref.sum) // before the presence check (section 13d2)
@@ -330387,12 +330401,12 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 		if err != nil {
 			return err
 		}
-		for _, k := range n.kids {
-			if err := walk(k); err != nil {
+		for i, k := range n.kids {
+			if err := walk(k, n.keys[i]); err != nil {
 				return err
 			}
 		}
-		for _, raw := range n.vals {
+		for i, raw := range n.vals {
 			if len(raw) == 0 || raw[0] != recFormChunked {
 				continue
 			}
@@ -330412,7 +330426,12 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 					continue
 				}
 				if in.owner != nil {
-					return fmt.Errorf("%w: chunk %x is not in the file, which below an owner's prefix holds all it names", errRecords, c.sum)
+					if is, err := own.chunk(c, n.keys[i]); err != nil {
+						return err
+					} else if is {
+						continue
+					}
+					return fmt.Errorf("%w: chunk %x is neither in the file nor in the owner's generation that it goes on from", errRecords, c.sum)
 				}
 				s.mpin(c.sum)
 				if n, err := s.casStatPut(c.sum); err != nil || n != c.n {
@@ -330423,7 +330442,7 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 		return nil
 	}
 	for _, r := range todo {
-		if err := walk(r.tree); err != nil {
+		if err := walk(r.tree, ""); err != nil {
 			return err
 		}
 	}

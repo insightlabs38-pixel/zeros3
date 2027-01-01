@@ -248,8 +248,8 @@ func TestDF239Compose(t *testing.T) {
 
 	// What captures do not do with a collection yet is refused, by name. Archives hold collections since DF243: the owner's
 	// archive names every generation of it, an archive of all of the owner is written, and it proves to hold the owner.
-	if _, err := s.CaptureDiff(series, 0, "", 10); err == nil || !strings.Contains(err.Error(), "record collection") {
-		t.Fatalf("diff: %v", err)
+	if d, err := s.CaptureDiff(series, 1, captureNow, 10); err != nil || d.Equal { // compared since DF247: the collection went on
+		t.Fatalf("diff: %+v %v", d, err)
 	}
 	fork := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Name: "work", Operation: newUUIDv7(), Fork: &CaptureForkRequest{Of: series}}
 	if err := captureCall(at, http.MethodPost, url.Values{}, fork, &CaptureResult{}); err == nil || !strings.Contains(err.Error(), "record collection") {
