@@ -21,7 +21,7 @@ func ckCutErr(s string)error{return fmt.Errorf("checkpoint cut: %s",s)}
 func ckCutJSON(d *json.Decoder,depth int)error{
  if depth>16{return ckCutErr("manifest nesting")}
  t,e:=d.Token();if e!=nil{return e};delim,ok:=t.(json.Delim);if !ok{return nil}
- if delim=='{'{seen:=map[string]bool{};for d.More(){k,e:=d.Token();if e!=nil{return e};name,ok:=k.(string);if !ok||seen[name]{return ckCutErr("duplicate or invalid JSON key")};seen[name]=true;if e=ckCutJSON(d,depth+1);e!=nil{return e}};end,e:=d.Token();if e!=nil||end!=json.Delim('}'){return ckCutErr("JSON object")};return nil}
+ if delim=='{'{seen:=map[string]bool{};for d.More(){k,e:=d.Token();if e!=nil{return e};name,ok:=k.(string);if !ok||seen[name]{return ckCutErr("duplicate or invalid JSON key")};switch name{case "format","version","producer","step","required","parts","id","files","path","bytes","sha256":default:return ckCutErr("noncanonical manifest field")};seen[name]=true;if e=ckCutJSON(d,depth+1);e!=nil{return e}};end,e:=d.Token();if e!=nil||end!=json.Delim('}'){return ckCutErr("JSON object")};return nil}
  if delim=='['{for d.More(){if e=ckCutJSON(d,depth+1);e!=nil{return e}};end,e:=d.Token();if e!=nil||end!=json.Delim(']'){return ckCutErr("JSON array")};return nil}
  return ckCutErr("JSON value")
 }

@@ -122,6 +122,14 @@ func TestActualCheckpointCut5231(t *testing.T) {
 			must(e)
 			failAtHead(d, b, head)
 			failAtHead(d, bytes.Replace(m, []byte(`"version":1`), []byte(`"version":1,"version":1`), 1), head)
+			for _, alias := range [][2]string{{`"format"`, `"Format"`}, {`"step"`, `"Step"`}, {`"path"`, `"Path"`}, {`"sha256"`, `"SHA256"`}, {`"version":1`, `"version":1,"Version":1`}} {
+				changed := bytes.Replace(m, []byte(alias[0]), []byte(alias[1]), 1)
+				if bytes.Equal(changed, m) {
+					t.Fatal("alias control unchanged")
+				}
+				failAtHead(d, changed, head)
+			}
+
 			failAtHead(d, m, head+1)
 		}
 		result, e := s.CheckpointSaveCut(d, tree, head, nil, m)
