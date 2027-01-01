@@ -1,0 +1,19 @@
+=== RUN   TestCapturedCellDerivative5331
+    reference_test.go:161: input root 442490ed4e5f717de09ef6bd17427251a2fb6c75356b4f58450ee5cd5b354100 blocks 96 encoded payload 1311382 build+verify 66.320496ms
+    reference_test.go:231: input probes 4 batch 1 blocks 6712 logical encoded block bytes 102998139
+    reference_test.go:231: input probes 4 batch 4 blocks 2332 logical encoded block bytes 32294686
+    reference_test.go:231: input probes 4 batch 16 blocks 670 logical encoded block bytes 9162878
+    reference_test.go:231: input probes 16 batch 1 blocks 9206 logical encoded block bytes 128274021
+    reference_test.go:231: input probes 16 batch 4 blocks 2399 logical encoded block bytes 32780081
+    reference_test.go:231: input probes 16 batch 16 blocks 672 logical encoded block bytes 9179674
+    reference_test.go:161: cell root a1e5b4f7bf184ae84ccb82d098fbd4a8253204a997748f1df44006ac6aa092c8 blocks 96 encoded payload 1311382 build+verify 152.912658ms
+    reference_test.go:231: cell probes 4 batch 1 blocks 579 logical encoded block bytes 10047707
+    reference_test.go:231: cell probes 4 batch 4 blocks 495 logical encoded block bytes 8270122
+    reference_test.go:231: cell probes 4 batch 16 blocks 352 logical encoded block bytes 5574944
+    reference_test.go:231: cell probes 16 batch 1 blocks 2033 logical encoded block bytes 34694406
+    reference_test.go:231: cell probes 16 batch 4 blocks 1336 logical encoded block bytes 21194804
+    reference_test.go:231: cell probes 16 batch 16 blocks 581 logical encoded block bytes 8350322
+    reference_test.go:455: source=442490ed4e5f717de09ef6bd17427251a2fb6c75356b4f58450ee5cd5b354100 side=a1e5b4f7bf184ae84ccb82d098fbd4a8253204a997748f1df44006ac6aa092c8 routes=cf548e84c1729b0988aae95c9cb874695e264c4428c752f69ed0b0de4e054af2 capture=e79a055144ffb803c5e197eda28401c0491c05aa2a188a774ba8659dc28783c9 old/new exact and 400 selected reranks verified after head mutation and retain
+--- PASS: TestCapturedCellDerivative5331 (1.23s)
+PASS
+ok  	command-line-arguments	1.251s
