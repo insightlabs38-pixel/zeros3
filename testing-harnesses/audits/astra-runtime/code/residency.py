@@ -37,4 +37,5 @@ for path in sys.argv[1:]:
         elif line.startswith('probe=after'):
             assert ok and step and len(shape)==step and arm and cc is win is None
             arm=None
-    assert arm is None and count and set(count.values())=={2}
+    assert arm is None and count and set(count.values())=={4 if group=="revisit" else 2}
+    if group=="revisit":assert set(count)=={"CF","A","EK","EA"} or set(count)=={"CF","A","ED","EA"}
