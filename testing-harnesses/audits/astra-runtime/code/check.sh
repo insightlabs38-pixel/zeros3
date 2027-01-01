@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ moves) sel='^(TestAstraSequenceMoves|TestDF135BlockRoundTrip|TestDF135BlockDamage|TestDF135StaticFrames|TestDF135StaticFrameMalformed|TestDF135StaticRecords|TestDF135WithReference)$'; n=7;;
+ moves-retired) sel='^(TestDF135StaticFrameLifecycle|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ moves-race) sel='^(TestAstraSequenceMoves|TestPackRun_ConcurrentReadersAndHTTP|TestAstraSerialPages)$'; n=3;;
  pledge) sel='^(TestAstraPledge|TestAstraPledgeCompetition|TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestAstraInteriorSpans|TestDF50PurgeFences)$'; n=7;;
  pledge-retired) sel='^(TestAstraPledge|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  pledge-race) sel='^(TestAstraPledge|TestAstraPledgeCompetition|TestAstraOutputCredit|TestDF50ConcurrentPurge)$'; n=4;;

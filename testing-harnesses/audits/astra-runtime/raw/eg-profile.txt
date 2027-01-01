@@ -1,0 +1,400 @@
+arm=CW HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=141.725 wallMS=142.130
+2027/01/01 05:40:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:40:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/4 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/1/4 previewB=0 striped=false
+decode=exe/0/1/4 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=2 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=0 gcPauseUS=0
+periods=2 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:254 SpanMisses:0 SpanKept:127}
+case=exe/0/1/4 MBs=465.2 wallMS=147.40 cpuUSop=61698.0 first50=1325 first95=3170 p50=25926 p95=58955 p99=58955 heapBop=14550240 allocOp=609 rssKiB=191788 packBop=0 preads=0.00 syscr=1766 syscw=654 diskR=0 diskW=0 scrub=0
+cohort=exe/0/9/127 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/9/127 previewB=0 striped=false
+decode=exe/0/9/127 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=127 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=251
+periods=10 throttled=10 throttledUS=793446
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:16383 SpanMisses:0 SpanKept:127}
+case=exe/0/9/127 MBs=2129.8 wallMS=1022.18 cpuUSop=16797.3 first50=8740 first95=45439 p50=73690 p95=108079 p99=115211 heapBop=33786 allocOp=321 rssKiB=192044 packBop=0 preads=0.00 syscr=35019 syscw=17466 diskR=0 diskW=0 scrub=0
+PASS
+process utime=5.194975 stime=1.723223 maxrss=192428 minflt=41756 majflt=0 inblock=0 oublock=16 nvcsw=2703 nivcsw=1965
+guestCPUs=3 endCPUs=3 ticks=1059 stealTicks=60
+probe=after zlib=1.3.2 MiB=96 cpuMS=138.837 wallMS=159.587
+File: cw
+Build ID: 23be425925a437370706677dd9af6b88334021bc
+Type: delay
+Time: 2027-01-01 05:40:03 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 53604.85us, 99.50% of 53873.09us total
+Showing top 30 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+         0     0%     0% 53106.32us 98.58%  zeros3.(*Server).ServeHTTP
+         0     0%     0% 53106.32us 98.58%  zeros3.(*Server).handleGetObject
+   19.63us 0.036% 0.036% 53106.32us 98.58%  zeros3.(*Server).streamObject
+         0     0% 0.036% 53106.32us 98.58%  zeros3.TestAstraLab.func5
+         0     0% 0.036% 53054.78us 98.48%  zeros3.(*packPrefixReader).next
+52658.87us 97.75% 97.78% 52658.87us 97.75%  zeros3.(*winCache).checkedSpan
+  427.82us  0.79% 98.58%   427.82us  0.79%  zeros3.(*packPrefixReader).hashPart
+         0     0% 98.58%   289.23us  0.54%  zeros3.(*Store).syncDirShared
+  289.23us  0.54% 99.11%   289.23us  0.54%  zeros3.(*dirSyncMap).sync
+         0     0% 99.11%   289.23us  0.54%  zeros3.forEachBounded.func1
+         0     0% 99.11%   287.47us  0.53%  zeros3.(*Store).casEnsureShardDirs.func3.1
+         0     0% 99.11%   128.46us  0.24%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0% 99.11%   119.47us  0.22%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0% 99.11%    92.46us  0.17%  zeros3.(*packCompressor).encode
+         0     0% 99.11%    92.46us  0.17%  zeros3.(*packCompressor).encodeAlone
+   91.39us  0.17% 99.28%    91.39us  0.17%  zeros3.(*nxEncoder).load
+         0     0% 99.28%    91.39us  0.17%  zeros3.(*nxEncoder).pick
+         0     0% 99.28%    91.39us  0.17%  zeros3.(*packCompressor).encodeNum
+         0     0% 99.28%    91.39us  0.17%  zeros3.nxRecord
+         0     0% 99.28%    47.73us 0.089%  zeros3.TestAstraLab.func14
+         0     0% 99.28%    47.73us 0.089%  zeros3.mustSignedRequest
+         0     0% 99.28%    47.73us 0.089%  zeros3.mustSignedRequestWithOpts
+   47.73us 0.089% 99.37%    47.73us 0.089%  zeros3.signTestRequest
+    6.19us 0.011% 99.38%    43.18us  0.08%  zeros3.TestAstraLab
+   36.98us 0.069% 99.45%    36.98us 0.069%  zeros3.TestAstraLab.deferwrap1
+         0     0% 99.45%    31.91us 0.059%  zeros3.(*Store).openBodyDirect
+         0     0% 99.45%    31.91us 0.059%  zeros3.(*Store).openPackPrefix
+         0     0% 99.45%    31.91us 0.059%  zeros3.(*Store).openServedReader
+         0     0% 99.45%    31.91us 0.059%  zeros3.(*Store).openServedReaderFor
+   27.01us  0.05% 99.50%    27.01us  0.05%  zeros3.(*Store).readLoose
+File: cw
+Build ID: 23be425925a437370706677dd9af6b88334021bc
+Type: contentions
+Time: 2027-01-01 05:40:03 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 221, 95.26% of 232 total
+Showing top 30 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%        207 89.22%  zeros3.(*Server).ServeHTTP
+         0     0%     0%        207 89.22%  zeros3.(*Server).handleGetObject
+         1  0.43%  0.43%        207 89.22%  zeros3.(*Server).streamObject
+         0     0%  0.43%        207 89.22%  zeros3.TestAstraLab.func5
+         0     0%  0.43%        202 87.07%  zeros3.(*packPrefixReader).next
+       192 82.76% 83.19%        192 82.76%  zeros3.(*winCache).checkedSpan
+        14  6.03% 89.22%         14  6.03%  zeros3.(*packPrefixReader).hashPart
+         0     0% 89.22%          9  3.88%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0% 89.22%          6  2.59%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0% 89.22%          5  2.16%  zeros3.(*Store).syncDirShared
+         5  2.16% 91.38%          5  2.16%  zeros3.(*dirSyncMap).sync
+         0     0% 91.38%          5  2.16%  zeros3.forEachBounded.func1
+         0     0% 91.38%          4  1.72%  zeros3.(*Store).openBodyDirect
+         0     0% 91.38%          4  1.72%  zeros3.(*Store).openPackPrefix
+         0     0% 91.38%          4  1.72%  zeros3.(*Store).openServedReader (inline)
+         0     0% 91.38%          4  1.72%  zeros3.(*Store).openServedReaderFor
+         0     0% 91.38%          4  1.72%  zeros3.(*packCompressor).encode
+         0     0% 91.38%          4  1.72%  zeros3.(*packCompressor).encodeAlone
+         0     0% 91.38%          3  1.29%  zeros3.(*Store).casEnsureShardDirs.func3.1
+         0     0% 91.38%          3  1.29%  zeros3.(*Store).stageRecordsParallel.func2.1
+         3  1.29% 92.67%          3  1.29%  zeros3.newPackCompressor
+         0     0% 92.67%          2  0.86%  zeros3.(*Store).casPublishClaimed.func3
+         2  0.86% 93.53%          2  0.86%  zeros3.(*Store).readLoose
+         0     0% 93.53%          2  0.86%  zeros3.(*packCompressor).encodeIndependent
+         2  0.86% 94.40%          2  0.86%  zeros3.(*packCompressor).encodeIndependentBelow
+         1  0.43% 94.83%          2  0.86%  zeros3.TestAstraLab
+         1  0.43% 95.26%          1  0.43%  zeros3.(*nxEncoder).load
+         0     0% 95.26%          1  0.43%  zeros3.(*nxEncoder).pick
+         0     0% 95.26%          1  0.43%  zeros3.(*packCompressor).encodeNum
+         0     0% 95.26%          1  0.43%  zeros3.(*scEncoder).arr
+profiled=1
+arm=EGH HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=150.224 wallMS=150.438
+2027/01/01 05:40:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:40:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/4 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/1/4 previewB=0 striped=false
+decode=exe/0/1/4 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=2 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=488
+periods=2 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:254 SpanMisses:0 SpanKept:127}
+case=exe/0/1/4 MBs=403.7 wallMS=169.85 cpuUSop=70310.0 first50=1576 first95=3278 p50=27706 p95=66509 p99=66509 heapBop=16910090 allocOp=616 rssKiB=154584 packBop=0 preads=0.00 syscr=2025 syscw=654 diskR=0 diskW=0 scrub=0
+cohort=exe/0/9/127 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/9/127 previewB=0 striped=false
+decode=exe/0/9/127 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=127 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=0 gcPauseUS=0
+periods=10 throttled=10 throttledUS=687415
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:16383 SpanMisses:0 SpanKept:127}
+case=exe/0/9/127 MBs=2129.1 wallMS=1022.54 cpuUSop=16454.3 first50=8315 first95=36499 p50=69855 p95=107950 p99=119089 heapBop=38315 allocOp=321 rssKiB=155480 packBop=0 preads=0.00 syscr=35061 syscw=17491 diskR=0 diskW=0 scrub=0
+PASS
+process utime=5.164194 stime=1.468264 maxrss=156124 minflt=37794 majflt=0 inblock=0 oublock=24 nvcsw=4289 nivcsw=3039
+guestCPUs=3 endCPUs=3 ticks=1013 stealTicks=44
+probe=after zlib=1.3.2 MiB=96 cpuMS=133.413 wallMS=133.820
+File: egh
+Build ID: 38410420ba8efb71c19ba1412ba18fe9ee88f4c6
+Type: delay
+Time: 2027-01-01 05:40:07 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 83.98ms, 97.94% of 85.74ms total
+Showing top 30 nodes out of 47
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%    83.36ms 97.23%  zeros3.(*Server).ServeHTTP
+         0     0%     0%    83.36ms 97.23%  zeros3.(*Server).handleGetObject
+         0     0%     0%    83.36ms 97.23%  zeros3.(*Server).streamObject
+         0     0%     0%    83.36ms 97.23%  zeros3.TestAstraLab.func5
+         0     0%     0%    64.31ms 75.01%  zeros3.(*packPrefixReader).next
+   49.88ms 58.18% 58.18%    49.88ms 58.18%  zeros3.(*packPrefixReader).hashPart
+         0     0% 58.18%    19.05ms 22.22%  zeros3.(*Store).openBodyDirect
+         0     0% 58.18%    19.05ms 22.22%  zeros3.(*Store).openPackPrefix
+         0     0% 58.18%    19.05ms 22.22%  zeros3.(*Store).openServedReader (inline)
+         0     0% 58.18%    19.05ms 22.22%  zeros3.(*Store).openServedReaderFor
+   19.05ms 22.22% 80.40%    19.05ms 22.22%  zeros3.(*packPrefixReader).enterChain
+         0     0% 80.40%    14.43ms 16.83%  zeros3.(*winCache).checkedSpan
+   14.43ms 16.83% 97.23%    14.43ms 16.83%  zeros3.(*winCache).lookupOrLock
+         0     0% 97.23%     0.57ms  0.67%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0% 97.23%     0.56ms  0.65%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0% 97.23%     0.50ms  0.58%  zeros3.(*packCompressor).encode
+         0     0% 97.23%     0.50ms  0.58%  zeros3.(*packCompressor).encodeAlone
+         0     0% 97.23%     0.47ms  0.55%  zeros3.(*packCompressor).encodeIndependent
+         0     0% 97.23%     0.47ms  0.55%  zeros3.(*packCompressor).encodeIndependentBelow
+    0.47ms  0.55% 97.78%     0.47ms  0.55%  zeros3.(*packCompressorBuf).Write
+         0     0% 97.78%     0.08ms 0.092%  zeros3.(*Store).syncDirShared
+    0.08ms 0.091% 97.87%     0.08ms 0.092%  zeros3.(*dirSyncMap).sync
+         0     0% 97.87%     0.08ms 0.092%  zeros3.forEachBounded.func1
+         0     0% 97.87%     0.08ms 0.091%  zeros3.(*Store).casPublishClaimed.func3
+    0.06ms 0.074% 97.94%     0.06ms 0.074%  zeros3.(*Store).readLoose
+         0     0% 97.94%     0.04ms 0.042%  zeros3.(*packRunReader).fetch
+         0     0% 97.94%     0.04ms 0.042%  zeros3.(*packRunReader).fetchShared
+         0     0% 97.94%     0.04ms 0.042%  zeros3.(*packRunReader).read
+         0     0% 97.94%     0.04ms 0.042%  zeros3.(*pipeReader).run
+         0     0% 97.94%     0.04ms 0.042%  zeros3.(*pipeReader).work
+File: egh
+Build ID: 38410420ba8efb71c19ba1412ba18fe9ee88f4c6
+Type: contentions
+Time: 2027-01-01 05:40:07 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 53, 72.60% of 73 total
+Showing top 30 nodes out of 47
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%         45 61.64%  zeros3.(*Server).ServeHTTP
+         0     0%     0%         45 61.64%  zeros3.(*Server).handleGetObject
+         0     0%     0%         45 61.64%  zeros3.(*Server).streamObject
+         0     0%     0%         45 61.64%  zeros3.TestAstraLab.func5
+         0     0%     0%         41 56.16%  zeros3.(*packPrefixReader).next
+        35 47.95% 47.95%         35 47.95%  zeros3.(*packPrefixReader).hashPart
+         0     0% 47.95%          6  8.22%  zeros3.(*winCache).checkedSpan
+         6  8.22% 56.16%          6  8.22%  zeros3.(*winCache).lookupOrLock
+         0     0% 56.16%          5  6.85%  zeros3.(*Store).syncDirShared
+         4  5.48% 61.64%          5  6.85%  zeros3.(*dirSyncMap).sync
+         0     0% 61.64%          5  6.85%  zeros3.forEachBounded.func1
+         0     0% 61.64%          5  6.85%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0% 61.64%          4  5.48%  zeros3.(*Store).openBodyDirect
+         0     0% 61.64%          4  5.48%  zeros3.(*Store).openPackPrefix
+         0     0% 61.64%          4  5.48%  zeros3.(*Store).openServedReader (inline)
+         0     0% 61.64%          4  5.48%  zeros3.(*Store).openServedReaderFor
+         0     0% 61.64%          4  5.48%  zeros3.(*Store).stageRecordsParallel.func2.3
+         4  5.48% 67.12%          4  5.48%  zeros3.(*packPrefixReader).enterChain
+         0     0% 67.12%          3  4.11%  zeros3.(*Store).casPublishClaimed.func3
+         0     0% 67.12%          3  4.11%  zeros3.TestAstraLab
+         0     0% 67.12%          2  2.74%  zeros3.(*Store).casEnsureShardDirs.func3.1
+         2  2.74% 69.86%          2  2.74%  zeros3.(*Store).readLoose
+         0     0% 69.86%          2  2.74%  zeros3.(*packCompressor).encode
+         0     0% 69.86%          2  2.74%  zeros3.(*packCompressor).encodeAlone
+         2  2.74% 72.60%          2  2.74%  zeros3.TestAstraLab.deferwrap1
+         0     0% 72.60%          1  1.37%  zeros3.(*Store).compactBatch
+         0     0% 72.60%          1  1.37%  zeros3.(*Store).compactLive
+         0     0% 72.60%          1  1.37%  zeros3.(*Store).stagePack
+         0     0% 72.60%          1  1.37%  zeros3.(*Store).stagePackWithin
+         0     0% 72.60%          1  1.37%  zeros3.(*Store).stageRecordsParallel.func2.1
+profiled=2
+arm=EGH HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=136.071 wallMS=136.662
+2027/01/01 05:40:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:40:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/4 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/1/4 previewB=0 striped=false
+decode=exe/0/1/4 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=2 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=234
+periods=2 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:254 SpanMisses:0 SpanKept:127}
+case=exe/0/1/4 MBs=389.4 wallMS=176.10 cpuUSop=70847.0 first50=1540 first95=3462 p50=31229 p95=69101 p99=69101 heapBop=17109164 allocOp=628 rssKiB=163160 packBop=0 preads=0.00 syscr=1711 syscw=660 diskR=0 diskW=0 scrub=0
+cohort=exe/0/9/127 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/9/127 previewB=0 striped=false
+decode=exe/0/9/127 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=127 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=0 gcPauseUS=0
+periods=11 throttled=10 throttledUS=735384
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:16383 SpanMisses:0 SpanKept:127}
+case=exe/0/9/127 MBs=2061.4 wallMS=1056.13 cpuUSop=17070.5 first50=8090 first95=41156 p50=69023 p95=132030 p99=193880 heapBop=38078 allocOp=321 rssKiB=163832 packBop=0 preads=0.00 syscr=35603 syscw=17507 diskR=0 diskW=0 scrub=0
+PASS
+process utime=5.010536 stime=1.576774 maxrss=164372 minflt=39926 majflt=0 inblock=0 oublock=40 nvcsw=2238 nivcsw=1452
+guestCPUs=3 endCPUs=3 ticks=993 stealTicks=37
+probe=after zlib=1.3.2 MiB=96 cpuMS=136.196 wallMS=136.223
+File: egh
+Build ID: 38410420ba8efb71c19ba1412ba18fe9ee88f4c6
+Type: delay
+Time: 2027-01-01 05:40:11 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 78257.71us, 99.84% of 78386.21us total
+      flat  flat%   sum%        cum   cum%
+         0     0%     0% 78139.53us 99.69%  zeros3.(*Server).ServeHTTP
+         0     0%     0% 78139.53us 99.69%  zeros3.(*Server).handleGetObject
+         0     0%     0% 78139.53us 99.69%  zeros3.(*Server).streamObject
+         0     0%     0% 78139.53us 99.69%  zeros3.(*packPrefixReader).next
+         0     0%     0% 78139.53us 99.69%  zeros3.TestAstraLab.func5
+         0     0%     0% 76407.90us 97.48%  zeros3.(*winCache).checkedSpan
+76407.90us 97.48% 97.48% 76407.90us 97.48%  zeros3.(*winCache).lookupOrLock
+ 1731.27us  2.21% 99.68%  1731.27us  2.21%  zeros3.(*packPrefixReader).hashPart
+         0     0% 99.68%    50.01us 0.064%  zeros3.(*Store).syncDirShared
+   50.01us 0.064% 99.75%    50.01us 0.064%  zeros3.(*dirSyncMap).sync
+         0     0% 99.75%    50.01us 0.064%  zeros3.forEachBounded.func1
+         0     0% 99.75%    48.19us 0.061%  zeros3.(*Store).casPublishClaimed.func3
+   10.98us 0.014% 99.76%    46.08us 0.059%  zeros3.TestAstraLab
+         0     0% 99.76%    22.08us 0.028%  zeros3.(*Store).stageRecordsParallel.func2.1
+   22.08us 0.028% 99.79%    22.08us 0.028%  zeros3.newPackCompressor
+         0     0% 99.79%    22.08us 0.028%  zeros3.parallelForState[go.shape.*uint8].func1
+   20.36us 0.026% 99.82%    20.36us 0.026%  zeros3.TestAstraLab.deferwrap1
+         0     0% 99.82%    14.74us 0.019%  zeros3.(*Store).compactBatch
+         0     0% 99.82%    14.74us 0.019%  zeros3.(*Store).compactLive
+         0     0% 99.82%    14.74us 0.019%  zeros3.(*Store).stagePack
+         0     0% 99.82%    14.74us 0.019%  zeros3.(*Store).stagePackWithin
+   14.74us 0.019% 99.84%    14.74us 0.019%  zeros3.(*refTable).init
+         0     0% 99.84%    14.74us 0.019%  zeros3.choosePackReference
+         0     0% 99.84%     1.83us 0.0023%  zeros3.(*Store).casEnsureShardDirs.func3.1
+    0.37us 0.00047% 99.84%     0.37us 0.00047%  zeros3.(*packPrefixReader).gather
+File: egh
+Build ID: 38410420ba8efb71c19ba1412ba18fe9ee88f4c6
+Type: contentions
+Time: 2027-01-01 05:40:11 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 36, 90.00% of 40 total
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%         25 62.50%  zeros3.(*Server).ServeHTTP
+         0     0%     0%         25 62.50%  zeros3.(*Server).handleGetObject
+         0     0%     0%         25 62.50%  zeros3.(*Server).streamObject
+         0     0%     0%         25 62.50%  zeros3.(*packPrefixReader).next
+         0     0%     0%         25 62.50%  zeros3.TestAstraLab.func5
+        18 45.00% 45.00%         18 45.00%  zeros3.(*packPrefixReader).hashPart
+         0     0% 45.00%          6 15.00%  zeros3.(*Store).syncDirShared
+         6 15.00% 60.00%          6 15.00%  zeros3.(*dirSyncMap).sync
+         0     0% 60.00%          6 15.00%  zeros3.(*winCache).checkedSpan
+         6 15.00% 75.00%          6 15.00%  zeros3.(*winCache).lookupOrLock
+         0     0% 75.00%          6 15.00%  zeros3.forEachBounded.func1
+         0     0% 75.00%          4 10.00%  zeros3.(*Store).casPublishClaimed.func3
+         1  2.50% 77.50%          4 10.00%  zeros3.TestAstraLab
+         0     0% 77.50%          2  5.00%  zeros3.(*Store).casEnsureShardDirs.func3.1
+         0     0% 77.50%          2  5.00%  zeros3.(*Store).compactBatch
+         0     0% 77.50%          2  5.00%  zeros3.(*Store).compactLive
+         0     0% 77.50%          2  5.00%  zeros3.(*Store).stagePack
+         0     0% 77.50%          2  5.00%  zeros3.(*Store).stagePackWithin
+         2  5.00% 82.50%          2  5.00%  zeros3.(*refTable).init (inline)
+         0     0% 82.50%          2  5.00%  zeros3.choosePackReference
+         0     0% 82.50%          1  2.50%  zeros3.(*Store).stageRecordsParallel.func2.1
+         1  2.50% 85.00%          1  2.50%  zeros3.(*packPrefixReader).gather
+         1  2.50% 87.50%          1  2.50%  zeros3.TestAstraLab.deferwrap1
+         1  2.50% 90.00%          1  2.50%  zeros3.newPackCompressor
+         0     0% 90.00%          1  2.50%  zeros3.parallelForState[go.shape.*uint8].func1
+profiled=3
+arm=CW HOLD=0 NOTRACE=1 AUTH=0 set=profile
+probe=before zlib=1.3.2 MiB=96 cpuMS=133.748 wallMS=133.753
+2027/01/01 05:40:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2027/01/01 05:40:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/1/4 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/1/4 previewB=0 striped=false
+decode=exe/0/1/4 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=2 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=208
+periods=1 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:254 SpanMisses:0 SpanKept:127}
+case=exe/0/1/4 MBs=380.6 wallMS=180.18 cpuUSop=72979.8 first50=1614 first95=3033 p50=29191 p95=71111 p99=71111 heapBop=16907650 allocOp=625 rssKiB=184876 packBop=0 preads=0.00 syscr=1944 syscw=652 diskR=0 diskW=0 scrub=0
+cohort=exe/0/9/127 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+clonedB=0
+control=exe/0/9/127 previewB=0 striped=false
+decode=exe/0/9/127 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=127 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=0 gcPauseUS=0
+periods=10 throttled=9 throttledUS=709942
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:16711232 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:16383 SpanMisses:0 SpanKept:127}
+case=exe/0/9/127 MBs=2302.0 wallMS=945.71 cpuUSop=15096.5 first50=8595 first95=38147 p50=67700 p95=97757 p99=111582 heapBop=34029 allocOp=322 rssKiB=185516 packBop=0 preads=0.00 syscr=35373 syscw=17435 diskR=0 diskW=0 scrub=0
+PASS
+process utime=4.8082519999999995 stime=1.4806249999999999 maxrss=185644 minflt=40258 majflt=0 inblock=0 oublock=16 nvcsw=3908 nivcsw=2727
+guestCPUs=3 endCPUs=3 ticks=976 stealTicks=33
+probe=after zlib=1.3.2 MiB=96 cpuMS=148.343 wallMS=152.358
+File: cw
+Build ID: 23be425925a437370706677dd9af6b88334021bc
+Type: delay
+Time: 2027-01-01 05:40:15 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 184452.63us, 99.88% of 184679.13us total
+      flat  flat%   sum%        cum   cum%
+         0     0%     0% 184096.22us 99.68%  zeros3.(*Server).ServeHTTP
+         0     0%     0% 184096.22us 99.68%  zeros3.(*Server).handleGetObject
+         0     0%     0% 184096.22us 99.68%  zeros3.(*Server).streamObject
+         0     0%     0% 184096.22us 99.68%  zeros3.TestAstraLab.func5
+         0     0%     0% 184082.81us 99.68%  zeros3.(*packPrefixReader).next
+163417.62us 88.49% 88.49% 163417.62us 88.49%  zeros3.(*winCache).checkedSpan
+20678.61us 11.20% 99.68% 20678.61us 11.20%  zeros3.(*packPrefixReader).hashPart
+         0     0% 99.68%   289.66us  0.16%  zeros3.(*Store).syncDirShared
+  289.66us  0.16% 99.84%   289.66us  0.16%  zeros3.(*dirSyncMap).sync
+         0     0% 99.84%   289.66us  0.16%  zeros3.forEachBounded.func1
+         0     0% 99.84%   286.52us  0.16%  zeros3.(*Store).casPublishClaimed.func3
+         0     0% 99.84%    44.67us 0.024%  zeros3.TestAstraLab
+   44.67us 0.024% 99.87%    44.67us 0.024%  zeros3.TestAstraLab.deferwrap1
+         0     0% 99.87%    22.07us 0.012%  zeros3.(*packRunReader).read
+         0     0% 99.87%    22.07us 0.012%  zeros3.(*packRunReader).scratch
+         0     0% 99.87%    22.07us 0.012%  zeros3.(*pipeReader).run
+         0     0% 99.87%    22.07us 0.012%  zeros3.(*pipeReader).work
+   22.07us 0.012% 99.88%    22.07us 0.012%  zeros3.getRunBuf
+         0     0% 99.88%    13.42us 0.0073%  zeros3.(*Store).openBodyDirect
+         0     0% 99.88%    13.42us 0.0073%  zeros3.(*Store).openPackPrefix
+         0     0% 99.88%    13.42us 0.0073%  zeros3.(*Store).openServedReader
+         0     0% 99.88%    13.42us 0.0073%  zeros3.(*Store).openServedReaderFor
+         0     0% 99.88%     3.15us 0.0017%  zeros3.(*Store).casEnsureShardDirs.func3.1
+File: cw
+Build ID: 23be425925a437370706677dd9af6b88334021bc
+Type: contentions
+Time: 2027-01-01 05:40:15 EST
+Active filters:
+   show=zeros3\.
+Showing nodes accounting for 191, 95.02% of 201 total
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%        178 88.56%  zeros3.(*Server).ServeHTTP
+         0     0%     0%        178 88.56%  zeros3.(*Server).handleGetObject
+         0     0%     0%        178 88.56%  zeros3.(*Server).streamObject
+         0     0%     0%        178 88.56%  zeros3.TestAstraLab.func5
+         0     0%     0%        175 87.06%  zeros3.(*packPrefixReader).next
+       163 81.09% 81.09%        163 81.09%  zeros3.(*winCache).checkedSpan
+        15  7.46% 88.56%         15  7.46%  zeros3.(*packPrefixReader).hashPart
+         0     0% 88.56%         10  4.98%  zeros3.(*Store).syncDirShared
+        10  4.98% 93.53%         10  4.98%  zeros3.(*dirSyncMap).sync
+         0     0% 93.53%         10  4.98%  zeros3.forEachBounded.func1
+         0     0% 93.53%          7  3.48%  zeros3.(*Store).casPublishClaimed.func3
+         0     0% 93.53%          3  1.49%  zeros3.(*Store).casEnsureShardDirs.func3.1
+         0     0% 93.53%          3  1.49%  zeros3.(*Store).openBodyDirect
+         0     0% 93.53%          3  1.49%  zeros3.(*Store).openPackPrefix
+         0     0% 93.53%          3  1.49%  zeros3.(*Store).openServedReader (inline)
+         0     0% 93.53%          3  1.49%  zeros3.(*Store).openServedReaderFor
+         0     0% 93.53%          2     1%  zeros3.(*packRunReader).read
+         0     0% 93.53%          2     1%  zeros3.(*packRunReader).scratch
+         0     0% 93.53%          2     1%  zeros3.(*pipeReader).run
+         0     0% 93.53%          2     1%  zeros3.(*pipeReader).work
+         2     1% 94.53%          2     1%  zeros3.getRunBuf
+         0     0% 94.53%          1   0.5%  zeros3.TestAstraLab
+         1   0.5% 95.02%          1   0.5%  zeros3.TestAstraLab.deferwrap1
+profiled=4
