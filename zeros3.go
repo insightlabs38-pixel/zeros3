@@ -342549,7 +342549,7 @@ func rootsInUse(err error) bool {
 //
 // Graph. One layer. A vertex links to at most 1.5*degree others. A walk starts at the nearest of the entries and goes on from the
 // nearest vertices seen, as HNSW's does at its bottom layer (Malkov and Yashunin); the entries do what its upper layers are for
-// (raw/proto.txt: the same recall for the same work, better where rows lie in islands). Vertices go in by batches of at most 2% of those
+// (DF249 raw/proto.txt: the same recall, for about 200 comparisons more at 100,000 rows, and better where rows lie in islands). Vertices go in by batches of at most 2% of those
 // that are in, and not more than went in before in the same build or refresh, for new rows may lie where there was nothing: each looks for its neighbours in the graph as it was, in parallel, and then links are made both ways in the order of
 // the numbers (ParlayANN). Of the vertices a walk met, one stays a neighbour unless a nearer neighbour is nearer to it by the spread
 // (Vamana's rule, FreshDiskANN). Rows with equal codes are twins: one is in the graph, the others hang on it, because links between equal

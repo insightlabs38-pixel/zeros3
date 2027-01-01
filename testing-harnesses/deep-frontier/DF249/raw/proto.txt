@@ -1,0 +1,89 @@
+# proto -a 1.2 -order cluster -d sift -entry one
+sift n=100000 d=128 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=one | layout 1.2s build 22.9s deg 32.3 unreached 0 (fixed 0 full 0) adj B/vertex delta 49.4 flat 130.2
+  ef  40 recall@10 0.9856 (codes alone 0.9786) dist 980 
+  ef  80 recall@10 0.9976 (codes alone 0.9900) dist 1560 
+  ef 160 recall@10 0.9992 (codes alone 0.9916) dist 2502 
+# proto -a 1.2 -order cluster -d islands -far
+islands n=49850 d=64 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 0.5s build 7.1s deg 30.8 unreached 0 (fixed 30 full 0) adj B/vertex delta 38.0 flat 124.2
+  ef  40 recall@10 0.9214 (codes alone 0.6392) dist 495 
+  ef  80 recall@10 0.9718 (codes alone 0.6462) dist 603 
+  ef 160 recall@10 0.9816 (codes alone 0.6462) dist 797 
+# data.py faiss nytimesnz cos
+nytimesnz faiss HNSW ef 40 recall@10 0.7846 distances 1045
+nytimesnz faiss HNSW ef 80 recall@10 0.8403 distances 1758
+nytimesnz faiss HNSW ef 160 recall@10 0.8822 distances 3151
+# proto -a 1.2 -order cluster -d islands -entry levels
+islands n=49850 d=64 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=levels | layout 0.3s build 5.9s deg 30.7 unreached 0 (fixed 31 full 0) adj B/vertex delta 37.9 flat 123.7
+  ef  40 recall@10 0.9024 (codes alone 0.6254) dist 387 
+  ef  80 recall@10 0.9548 (codes alone 0.6368) dist 513 
+  ef 160 recall@10 0.9812 (codes alone 0.6478) dist 722 
+# proto -a 1.2  -d sift -order key
+sift n=100000 d=128 l2 R=32 a=1.20 efb=100 cap=0.02 order=key entry=sqrt | layout 0.0s build 27.3s deg 32.0 unreached 0 (fixed 0 full 0) adj B/vertex delta 63.0 flat 128.9
+  ef  40 recall@10 0.9840 (codes alone 0.9766) dist 1178 
+  ef  80 recall@10 0.9968 (codes alone 0.9892) dist 1752 
+  ef 160 recall@10 0.9994 (codes alone 0.9918) dist 2687 
+# proto -a 1.2 -order cluster -d islands -far -wide
+islands n=49850 d=64 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 0.7s build 7.4s deg 30.6 unreached 0 (fixed 34 full 0) adj B/vertex delta 37.8 flat 123.5
+  ef  40 recall@10 0.9692 (codes alone 0.9676) dist 489 
+  ef  80 recall@10 0.9888 (codes alone 0.9872) dist 606 
+  ef 160 recall@10 0.9890 (codes alone 0.9874) dist 800 
+# proto -a 1.2 -order cluster -d islands
+islands n=49850 d=64 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 0.3s build 6.2s deg 30.7 unreached 0 (fixed 26 full 0) adj B/vertex delta 38.0 flat 124.0
+  ef  40 recall@10 0.9076 (codes alone 0.6264) dist 497 
+  ef  80 recall@10 0.9632 (codes alone 0.6404) dist 600 
+  ef 160 recall@10 0.9758 (codes alone 0.6422) dist 780 
+# proto -a 1.2 -order cluster -d dups -twins=false
+dups n=40000 d=32 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 0.1s build 7.3s deg 29.4 unreached 447 (fixed 18295 full 447) adj B/vertex delta 43.5 flat 118.7
+  ef  40 recall@10 0.8926 (codes alone 0.8874) dist 1340 
+  ef  80 recall@10 0.9468 (codes alone 0.9380) dist 2156 
+  ef 160 recall@10 0.9638 (codes alone 0.9532) dist 3449 
+# data.py faiss sift l2
+sift faiss HNSW ef 40 recall@10 0.9594 distances 702
+sift faiss HNSW ef 80 recall@10 0.9876 distances 1154
+sift faiss HNSW ef 160 recall@10 0.9984 distances 1928
+# proto -a 1.2 -order cluster -d sift -far
+sift n=100000 d=128 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 2.4s build 28.8s deg 32.0 unreached 0 (fixed 0 full 0) adj B/vertex delta 49.8 flat 129.2
+  ef  40 recall@10 0.9802 (codes alone 0.9734) dist 1185 
+  ef  80 recall@10 0.9966 (codes alone 0.9890) dist 1759 
+  ef 160 recall@10 0.9990 (codes alone 0.9914) dist 2693 
+# proto -a 1.2 -order cluster -d sift -entry levels
+sift n=100000 d=128 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=levels | layout 1.2s build 24.9s deg 31.9 unreached 0 (fixed 0 full 0) adj B/vertex delta 48.7 flat 128.8
+  ef  40 recall@10 0.9838 (codes alone 0.9768) dist 969 
+  ef  80 recall@10 0.9962 (codes alone 0.9886) dist 1549 
+  ef 160 recall@10 0.9988 (codes alone 0.9912) dist 2493 
+# proto -a 1.2 -order cluster -d glove -m cos -far
+glove n=100000 d=100 cos R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 2.1s build 33.2s deg 35.3 unreached 0 (fixed 33 full 0) adj B/vertex delta 61.6 flat 142.3
+  ef  40 recall@10 0.7848 (codes alone 0.7810) dist 1368 
+  ef  80 recall@10 0.8534 (codes alone 0.8490) dist 2095 
+  ef 160 recall@10 0.9048 (codes alone 0.8996) dist 3407 
+# data.py faiss lastfm dot
+lastfm faiss HNSW ef 40 recall@10 0.9346 distances 400
+lastfm faiss HNSW ef 80 recall@10 0.9800 distances 598
+lastfm faiss HNSW ef 160 recall@10 0.9910 distances 931
+# data.py faiss islands l2
+islands faiss HNSW ef 40 recall@10 0.8954 distances 319
+islands faiss HNSW ef 80 recall@10 0.9368 distances 436
+islands faiss HNSW ef 160 recall@10 0.9674 distances 635
+# proto -a 1.2 -order cluster -d dups
+dups n=40000 d=32 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 0.1s build 3.5s deg 16.1 unreached 0 (fixed 16 full 0) adj B/vertex delta 27.4 flat 65.5
+  ef  40 recall@10 0.9196 (codes alone 0.9130) dist 1258 
+  ef  80 recall@10 0.9736 (codes alone 0.9636) dist 2081 
+  ef 160 recall@10 0.9934 (codes alone 0.9810) dist 3405 
+# proto -a 1.2 -order cluster -d islands -entry one
+islands n=49850 d=64 l2 R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=one | layout 0.3s build 6.4s deg 31.0 unreached 0 (fixed 77 full 0) adj B/vertex delta 38.6 flat 125.1
+  ef  40 recall@10 0.8686 (codes alone 0.6098) dist 388 
+  ef  80 recall@10 0.9396 (codes alone 0.6302) dist 538 
+  ef 160 recall@10 0.9608 (codes alone 0.6382) dist 771 
+# proto -a 1.2 -order cluster -d glove -m cos
+glove n=100000 d=100 cos R=32 a=1.20 efb=100 cap=0.02 order=cluster entry=sqrt | layout 1.0s build 28.3s deg 35.3 unreached 0 (fixed 31 full 0) adj B/vertex delta 61.0 flat 142.3
+  ef  40 recall@10 0.7856 (codes alone 0.7818) dist 1361 
+  ef  80 recall@10 0.8494 (codes alone 0.8452) dist 2084 
+  ef 160 recall@10 0.9004 (codes alone 0.8950) dist 3393 
+# data.py faiss dups l2
+dups faiss HNSW ef 40 recall@10 0.6314 distances 817
+dups faiss HNSW ef 80 recall@10 0.7038 distances 1402
+dups faiss HNSW ef 160 recall@10 0.7380 distances 2388
+# data.py faiss glove cos
+glove faiss HNSW ef 40 recall@10 0.7640 distances 1008
+glove faiss HNSW ef 80 recall@10 0.8488 distances 1680
+glove faiss HNSW ef 160 recall@10 0.9030 distances 2923

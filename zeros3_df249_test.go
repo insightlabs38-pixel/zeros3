@@ -458,6 +458,15 @@ func TestDF249AnnDistances(t *testing.T) {
 			}
 		}
 	}
+	// Every dimension rounds the same way: what is likely does not hold, and what is sure does.
+	g := &annGraph{p: &annPlan{def: VectorIndexDef{Metric: "l2sq", Dim: 2000}}}
+	q, v := slices.Repeat([]float32{-5}, 2000), slices.Repeat([]float32{.501}, 2000)
+	v[0], v[1] = 0, 255
+	x, y := g.p.code(q).narrow(), g.p.code(v).narrow()
+	d, truly := g.asked(&x, &y), annDistance("l2sq", q, v)
+	if sure, likely := g.least(&x, &y, d, true), g.least(&x, &y, d, false); sure > truly || likely < truly {
+		t.Fatalf("at least %v, likely %v, truly %v", sure, likely, truly)
+	}
 	top := annPoint{c8: bytes.Repeat([]byte{255}, annDimMax), hi: 1}
 	if top.seal(); annDot8(top.c8, top.c8) != 255*255*annDimMax {
 		t.Fatal("annDot8 overflows")
@@ -510,6 +519,44 @@ func TestDF249AnnDeterministic(t *testing.T) {
 	if !maps.Equal(want, pages(b, y.ID)) {
 		t.Fatal("another index on one core")
 	}
+	// A refresh of several generations that is cut: the index answers for what it did, not for what it was on the way to, and is then brought there.
+	was := must2(b.RecordsOpen(id, 0))
+	all := maps.Clone(part)
+	maps.Copy(all, rows)
+	some := df249Model{}
+	for i := range 900 {
+		some[int64(i*3)] = df249Vec(r, 16, nil, 1)
+	}
+	df249Put(t, b, id, some, nil)
+	func() {
+		defer func() { recover(); testHook = nil }()
+		testHook = func(p string) {
+			if p == hookIndexStep {
+				panic("cut")
+			}
+		}
+		b.AnnRefresh(y.ID, AnnRefreshOptions{})
+		t.Error("not several generations")
+	}()
+	ask := func() []float32 { return df249Vec(r, 16, nil, 1) }
+	if _, _, err := b.AnnNearest(t.Context(), y.ID, was, AnnQuery{Vector: ask(), K: 3}, false); err != nil {
+		t.Fatalf("what it answered for: %v", err)
+	}
+	now := must2(b.RecordsOpen(id, 0))
+	if _, _, err := b.AnnNearest(t.Context(), y.ID, now, AnnQuery{Vector: ask(), K: 3}, false); !errors.Is(err, errAnnStale) {
+		t.Fatalf("what it was on the way to: %v", err)
+	}
+	must2(b.AnnRefresh(y.ID, AnnRefreshOptions{}))
+	maps.Copy(all, some)
+	df249Check(t, b, y.ID, id, now.root.Gen, all, r, "l2sq", ask)
+	now.Close()
+	if g := must2(b.RecordsFork(id, was.root.Gen, "")); g.Gen != 1 {
+		t.Fatal("no fork")
+	} else {
+		id = g.ID
+	}
+	was.Close()
+	def.Source = id
 	// Interrupted between two generations: what there is answers nothing, and a refresh makes the same.
 	for cut := 1; cut < x.Steps; cut += 2 {
 		ann := ""
@@ -623,6 +670,62 @@ func TestDF249AnnTopology(t *testing.T) {
 		}
 		ix.Close()
 		src.Close()
+	}
+}
+
+// Rows of kinds that the index has not seen come in by refreshes, each far from all before: they are found as if the index had been built with them.
+func TestDF249AnnSkew(t *testing.T) {
+	df249Set(t, &annBatch, 1) // as large as they may be
+	s := newTestStore(t)
+	r := rand.New(rand.NewPCG(10, 10))
+	rows := df249Model{}
+	place := func(kind int) []float32 {
+		c := df249Vec(rand.New(rand.NewPCG(11, uint64(kind))), 24, nil, 20)
+		return df249Vec(r, 24, [][]float32{c}, 1)
+	}
+	for i := range 2000 {
+		rows[int64(i)] = place(i % 10)
+	}
+	x, id := df249Graph(t, s, rows, VectorIndexDef{Dim: 24, Degree: 12, Effort: 48})
+	for step := range 4 {
+		some := df249Model{}
+		for i := range 400 {
+			some[int64(2000+400*step+i)] = place(10 + 10*step + i%10)
+		}
+		maps.Copy(rows, some)
+		df249Put(t, s, id, some, nil)
+		if y := must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})); y.How != "refreshed" || y.Linked != 400 {
+			t.Fatalf("%+v", y)
+		}
+	}
+	if e := df249State(s, x.ID).Entries; e != 44+16+15+14+13 { // isqrt of the build, then twice the share of each tail
+		t.Errorf("%d entries", e)
+	}
+	some := df249Model{}
+	for i := range 400 { // copies of a row that is there
+		some[int64(9000+i)] = rows[5]
+	}
+	maps.Copy(rows, some)
+	df249Put(t, s, id, some, nil)
+	must2(s.AnnRefresh(x.ID, AnnRefreshOptions{}))
+	if c := must2(s.AnnVerify(x.ID, 0)); len(c.Problems) > 0 || c.Twins != 400 {
+		t.Fatal(c.Twins, c.Problems)
+	}
+	src := must2(s.RecordsOpen(id, 0))
+	defer src.Close()
+	ix := must2(s.AnnFor(x.ID, src.root))
+	defer ix.Close()
+	found := 0
+	for i := range 200 {
+		q := place(i % 50)
+		d, _ := df249Truth(rows, "l2sq", q, nil)
+		for _, h := range must2(ix.Search(t.Context(), src, AnnQuery{Vector: q, K: 10})).Hits {
+			found += b2i(h.Distance <= d[9])
+		}
+	}
+	t.Logf("recall %.4f, entries %d", float64(found)/2000, ix.State().Entries)
+	if float64(found)/2000 < .97 {
+		t.Errorf("recall %.4f", float64(found)/2000)
 	}
 }
 
@@ -742,6 +845,14 @@ func TestDF249AnnRefusals(t *testing.T) {
 	if _, err := s.RecordsCommit(must2(s.RecordsCreate("")).ID, &RecordBatch{Ops: put("a", nil), Note: annNote + "ready"}); !errors.Is(err, errRecords) {
 		t.Errorf("a batch with the note: %v", err)
 	}
+	other := df249Create(t, s, df249Model{1: rows[1], 2: rows[2]})
+	if _, err := s.RecordsMerge(x.ID, &RecordsMergeRequest{From: RecordsAt{ID: other}}); !errors.Is(err, errIndexRecords) {
+		t.Errorf("a merge into an index: %v", err)
+	}
+	tx := &TypedBatch{Ops: []TypedOp{df249Op(df244Schema(t, df249Schema), 3, "", rows[3])}}
+	if _, err := s.Transact(t.Context(), TransactionRequest{Version: 3, Roots: []TransactionRoot{{Records: other, Typed: tx, Indexes: []string{x.ID}}}}); !errors.Is(err, errAnn) {
+		t.Errorf("a transaction with the index of another collection: %v", err)
+	}
 	if _, err := s.IndexOpen(x.ID, 0); !errors.Is(err, errNoIndex) {
 		t.Errorf("as an index of section 16zz7: %v", err)
 	}
@@ -776,6 +887,11 @@ func TestDF249AnnRefusals(t *testing.T) {
 		t.Errorf("cancelled: %v", err)
 	}
 	src.Close()
+	old := must2(s.RecordsOpen(id, 2))
+	if _, err := g.Search(t.Context(), old, AnnQuery{Vector: rows[0], K: 3}); !errors.Is(err, errAnnStale) {
+		t.Errorf("a reader asked for another generation: %v", err)
+	}
+	old.Close()
 	// A row that is no vector stops a refresh, which names it, and the index stays at what it answers for.
 	for name, v := range map[string][]float32{"long": make([]float32, 9), "inf": {0, 0, 0, float32(math.Inf(1)), 0, 0, 0, 0}} {
 		df249Put(t, s, id, df249Model{4242: v}, nil)
@@ -852,6 +968,13 @@ func TestDF249AnnLifecycle(t *testing.T) {
 	if b := must2(rd.Report()); string(b) != "measured" {
 		t.Fatalf("report %q", b)
 	}
+	at0 := must2(s.RecordsOpen(id, 0))
+	for k, v := range some { // in the tail, and found for sure
+		if a := must2(rd.Search(t.Context(), at0, AnnQuery{Vector: v, K: 1})); a.How != "walk" || a.Hits[0].Key != df249Key(k) {
+			t.Fatalf("row %d, just added: %+v", k, a)
+		}
+	}
+	at0.Close()
 	// What walks of others need.
 	v, ok, err := rd.Node(df249Key(17))
 	if err != nil || !ok || int(v) < rd.State().Linked || !slices.Contains(rd.Entries(), v) {
@@ -914,9 +1037,25 @@ func TestDF249AnnLifecycle(t *testing.T) {
 	if y = must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})); y.Changes != 0 || y.State.Source != id {
 		t.Fatalf("the same rows under another name: %+v", y)
 	}
-	// Generations that no generation of the source needs go.
+	// What the index was made from is gone, and so is the row with the last key: all rows are compared with their codes.
+	delete(rows, 20399)
+	df249Put(t, s, id, nil, []int64{20399})
 	must2(s.RecordsRetain(id, 1))
-	if n := must2(s.AnnPrune(x.ID)); n == 0 || len(must2(s.RecordsGenerations(x.ID))) != 1 {
+	if y = must2(s.AnnRefresh(x.ID, AnnRefreshOptions{})); y.Compared != "rows" || y.Gone != 1 || y.Added != 0 || y.How != "refreshed" {
+		t.Fatalf("by rows: %+v", y)
+	}
+	df249Check(t, s, x.ID, id, 0, rows, r, "cosine", ask)
+	// Built again, it keeps the report.
+	if y = must2(s.AnnRefresh(x.ID, AnnRefreshOptions{Rebuild: true})); y.How != "rebuilt" || y.State.Dead != 0 || y.State.Vertices != len(rows) {
+		t.Fatalf("built again: %+v", y)
+	}
+	again := must2(s.AnnOpen(x.ID, 0))
+	if b := must2(again.Report()); string(b) != "measured" {
+		t.Fatalf("report %q", b)
+	}
+	again.Close()
+	// Generations that no generation of the source needs go.
+	if n := must2(s.AnnPrune(x.ID)); len(must2(s.RecordsGenerations(x.ID))) != 1 {
 		t.Fatalf("pruned %d, left %v", n, must2(s.RecordsGenerations(x.ID)))
 	}
 	// In a file, to another store.

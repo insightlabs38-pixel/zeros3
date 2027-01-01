@@ -1,0 +1,221 @@
+# go test -tags df249lab -run TestDF249Lab; zeros3.go blob dfb327f3 (the final one differs in one comment and the source map), 4 vCPU, 15 GiB, ext4, Go 1.27.5, 2027-01-01.
+# Inputs: code/data.py from ann-benchmarks.com (sift, glove, fashion, nytimes without its rows of zeros, lastfm) and Qdrant's dbpedia_openai_100K. glove1m was stopped by hand at its last part (a rebuild).
+== sift l2sq 0 qois
+sift 90000 rows of 128, l2sq: loaded in 0.4 s, 46.1 MB of vectors, store 49.5 MB
+sift built in 15.7 s on 4 cores, heap +179 MB, disk +18.8 MB; bits 8, entries 300, links 31.6 a vertex, twins 117; KB: rows 644, codes 12639, links 4470 (49.7 bytes a vertex)
+sift warming: recall@10 1.0000, compared 4772, rows read 12, p50 2.029 ms, p95 3.663 ms, pages 9, 57 KB
+sift walk 20: recall@10 0.9383, compared 836, rows read 12, p50 0.309 ms, p95 0.451 ms, pages 0, 0 KB
+sift walk 40: recall@10 0.9810, compared 1182, rows read 12, p50 0.444 ms, p95 0.612 ms, pages 0, 0 KB
+sift walk 64: recall@10 0.9933, compared 1547, rows read 12, p50 0.558 ms, p95 0.725 ms, pages 0, 0 KB
+sift walk 80: recall@10 0.9960, compared 1764, rows read 12, p50 0.671 ms, p95 0.920 ms, pages 0, 0 KB
+sift walk 160: recall@10 0.9993, compared 2700, rows read 12, p50 1.045 ms, p95 1.424 ms, pages 0, 0 KB
+sift walk 320: recall@10 0.9997, compared 4151, rows read 12, p50 1.517 ms, p95 2.143 ms, pages 0, 0 KB
+sift walk 80 read 10: recall@10 0.9880, compared 1764, rows read 10, p50 0.587 ms, p95 0.777 ms, pages 0, 0 KB
+sift walk 80 read 20: recall@10 0.9960, compared 1764, rows read 12, p50 0.653 ms, p95 0.869 ms, pages 0, 0 KB
+sift walk 80 read 80: recall@10 0.9960, compared 1764, rows read 12, p50 0.618 ms, p95 0.836 ms, pages 0, 0 KB
+sift walk 80 again: recall@10 0.9960, compared 1764, rows read 12, p50 0.611 ms, p95 0.797 ms, pages 0, 0 KB
+sift codes: recall@10 1.0000, compared 90000, rows read 13, p50 7.791 ms, p95 8.376 ms, pages 0, 0 KB
+sift cold walk 80: recall@10 0.9883, compared 1784, rows read 13, p50 12.597 ms, p95 17.475 ms, pages 317, 2619 KB
+sift scan of the rows: p50 173.0 ms, p95 179.6 ms
+sift opaque records: 25.2 MB in 0 chunks; pages: 18.6 MB in 2814 chunks
+sift 1284 new rows linked at once: opaque records 24.5 MB, pages 5.6 MB (1448 chunks)
+sift round 0, +1 -1: rows 1.2 ms; index refreshed in 1.4 ms, 33.9 KB in 1 chunks, linked 0
+sift round 1, +20 -14: rows 6.0 ms; index refreshed in 5.1 ms, 174.2 KB in 1 chunks, linked 0
+sift round 2, +20 -13: rows 5.3 ms; index refreshed in 4.9 ms, 176.8 KB in 1 chunks, linked 0
+sift round 3, +20 -12: rows 5.0 ms; index refreshed in 4.6 ms, 187.0 KB in 2 chunks, linked 0
+sift round 4, +1000 -513: rows 118.1 ms; index refreshed in 53.4 ms, 868.8 KB in 16 chunks, linked 0
+sift round 5, +1000 -499: rows 121.6 ms; index refreshed in 600.1 ms, 5635.4 KB in 1457 chunks, linked 2061
+sift after 10000 rows more: {Vertices:100000 Linked:100000 Dead:4933 Entries:362}
+sift warming: recall@10 1.0000, compared 5100, rows read 12, p50 2.316 ms, p95 4.741 ms, pages 10, 64 KB
+sift kept by refreshes of together 3.4 s: walk 80: recall@10 0.9957, compared 1908, rows read 12, p50 0.759 ms, p95 0.997 ms, pages 0, 0 KB
+sift rebuilt in 15.7 s, 19.6 MB
+sift warming: recall@10 1.0000, compared 4830, rows read 12, p50 2.089 ms, p95 4.000 ms, pages 9, 60 KB
+sift rebuilt: walk 80: recall@10 0.9957, compared 1781, rows read 12, p50 0.676 ms, p95 0.883 ms, pages 0, 0 KB
+sift skew: 60000 rows near one place first, then the others by 2000: 12.9 s
+sift warming: recall@10 0.9997, compared 5099, rows read 12, p50 2.283 ms, p95 4.039 ms, pages 10, 65 KB
+sift skew: walk 80: recall@10 0.9950, compared 2005, rows read 12, p50 0.746 ms, p95 0.967 ms, pages 0, 0 KB
+== glove cosine 0 qois
+glove 90000 rows of 100, cosine: loaded in 0.3 s, 36.0 MB of vectors, store 38.9 MB
+glove built in 18.1 s on 4 cores, heap +162 MB, disk +17.3 MB; bits 8, entries 300, links 35.0 a vertex, twins 0; KB: rows 644, codes 10115, links 5589 (62.1 bytes a vertex)
+glove warming: recall@10 0.9563, compared 6841, rows read 15, p50 2.380 ms, p95 4.007 ms, pages 7, 52 KB
+glove walk 20: recall@10 0.7183, compared 926, rows read 14, p50 0.327 ms, p95 0.478 ms, pages 0, 0 KB
+glove walk 40: recall@10 0.8020, compared 1329, rows read 15, p50 0.443 ms, p95 0.625 ms, pages 0, 0 KB
+glove walk 64: recall@10 0.8507, compared 1776, rows read 15, p50 0.600 ms, p95 0.839 ms, pages 0, 0 KB
+glove walk 80: recall@10 0.8677, compared 2051, rows read 15, p50 0.688 ms, p95 0.974 ms, pages 0, 0 KB
+glove walk 160: recall@10 0.9113, compared 3354, rows read 15, p50 1.198 ms, p95 1.642 ms, pages 0, 0 KB
+glove walk 320: recall@10 0.9460, compared 5728, rows read 15, p50 2.065 ms, p95 2.791 ms, pages 0, 0 KB
+glove walk 80 read 10: recall@10 0.8593, compared 2051, rows read 10, p50 0.627 ms, p95 0.862 ms, pages 0, 0 KB
+glove walk 80 read 20: recall@10 0.8677, compared 2051, rows read 15, p50 0.708 ms, p95 0.952 ms, pages 0, 0 KB
+glove walk 80 read 80: recall@10 0.8677, compared 2051, rows read 15, p50 0.690 ms, p95 0.943 ms, pages 0, 0 KB
+glove walk 80 again: recall@10 0.8677, compared 2051, rows read 15, p50 0.684 ms, p95 0.928 ms, pages 0, 0 KB
+glove codes: recall@10 1.0000, compared 90000, rows read 16, p50 6.386 ms, p95 7.527 ms, pages 0, 0 KB
+glove cold walk 80: recall@10 0.8983, compared 2055, rows read 15, p50 24.657 ms, p95 35.738 ms, pages 444, 5817 KB
+glove scan of the rows: p50 144.4 ms, p95 153.7 ms
+glove opaque records: 23.9 MB in 0 chunks; pages: 17.1 MB in 2111 chunks
+glove 1284 new rows linked at once: opaque records 23.1 MB, pages 6.7 MB (1439 chunks)
+glove round 0, +1 -1: rows 2.3 ms; index refreshed in 1.6 ms, 31.2 KB in 1 chunks, linked 0
+glove round 1, +20 -14: rows 5.5 ms; index refreshed in 4.4 ms, 171.1 KB in 1 chunks, linked 0
+glove round 2, +20 -13: rows 5.2 ms; index refreshed in 5.3 ms, 173.0 KB in 1 chunks, linked 0
+glove round 3, +20 -12: rows 4.5 ms; index refreshed in 5.5 ms, 182.5 KB in 1 chunks, linked 0
+glove round 4, +1000 -513: rows 96.1 ms; index refreshed in 85.8 ms, 844.6 KB in 9 chunks, linked 0
+glove round 5, +1000 -499: rows 108.3 ms; index refreshed in 658.5 ms, 6723.8 KB in 1449 chunks, linked 2061
+glove after 10000 rows more: {Vertices:100000 Linked:100000 Dead:4933 Entries:362}
+glove warming: recall@10 0.9567, compared 7236, rows read 15, p50 2.775 ms, p95 4.705 ms, pages 7, 58 KB
+glove kept by refreshes of together 3.8 s: walk 80: recall@10 0.8653, compared 2204, rows read 15, p50 0.835 ms, p95 1.196 ms, pages 0, 0 KB
+glove rebuilt in 18.9 s, 18.1 MB
+glove warming: recall@10 0.9547, compared 6853, rows read 15, p50 2.552 ms, p95 4.220 ms, pages 7, 55 KB
+glove rebuilt: walk 80: recall@10 0.8517, compared 2050, rows read 15, p50 0.720 ms, p95 1.012 ms, pages 0, 0 KB
+glove skew: 60000 rows near one place first, then the others by 2000: 15.2 s
+glove warming: recall@10 0.9603, compared 7282, rows read 15, p50 2.792 ms, p95 4.374 ms, pages 7, 59 KB
+glove skew: walk 80: recall@10 0.8587, compared 2303, rows read 15, p50 0.835 ms, p95 1.189 ms, pages 0, 0 KB
+== fashion l2sq 30000 qis
+fashion 27000 rows of 784, l2sq: loaded in 0.6 s, 84.7 MB of vectors, store 90.0 MB
+fashion built in 6.5 s on 4 cores, heap +178 MB, disk +22.9 MB; bits 8, entries 164, links 22.1 a vertex, twins 0; KB: rows 172, codes 21501, links 770 (28.5 bytes a vertex)
+fashion warming: recall@10 1.0000, compared 1930, rows read 10, p50 1.879 ms, p95 3.063 ms, pages 7, 74 KB
+fashion walk 20: recall@10 0.9973, compared 471, rows read 10, p50 0.567 ms, p95 0.729 ms, pages 0, 0 KB
+fashion walk 40: recall@10 0.9990, compared 620, rows read 10, p50 0.683 ms, p95 0.859 ms, pages 0, 0 KB
+fashion walk 64: recall@10 1.0000, compared 761, rows read 10, p50 0.831 ms, p95 1.094 ms, pages 0, 0 KB
+fashion walk 80: recall@10 1.0000, compared 844, rows read 10, p50 0.884 ms, p95 1.131 ms, pages 0, 0 KB
+fashion walk 160: recall@10 1.0000, compared 1190, rows read 10, p50 1.180 ms, p95 1.573 ms, pages 0, 0 KB
+fashion walk 320: recall@10 1.0000, compared 1710, rows read 10, p50 1.597 ms, p95 2.255 ms, pages 0, 0 KB
+fashion walk 80 read 10: recall@10 0.9983, compared 844, rows read 10, p50 0.851 ms, p95 1.196 ms, pages 0, 0 KB
+fashion walk 80 read 20: recall@10 1.0000, compared 844, rows read 10, p50 0.863 ms, p95 1.132 ms, pages 0, 0 KB
+fashion walk 80 read 80: recall@10 1.0000, compared 844, rows read 10, p50 0.864 ms, p95 1.108 ms, pages 0, 0 KB
+fashion walk 80 again: recall@10 1.0000, compared 844, rows read 10, p50 0.882 ms, p95 1.159 ms, pages 0, 0 KB
+fashion codes: recall@10 1.0000, compared 27000, rows read 11, p50 10.586 ms, p95 10.900 ms, pages 0, 0 KB
+fashion cold walk 80: recall@10 1.0000, compared 861, rows read 11, p50 9.748 ms, p95 14.562 ms, pages 202, 2475 KB
+fashion scan of the rows: p50 348.0 ms, p95 396.9 ms
+fashion round 0, +1 -0: rows 1.8 ms; index refreshed in 1.3 ms, 27.0 KB in 1 chunks, linked 0
+fashion round 1, +20 -8: rows 3.0 ms; index refreshed in 5.1 ms, 139.9 KB in 2 chunks, linked 0
+fashion round 2, +20 -10: rows 3.6 ms; index refreshed in 4.3 ms, 124.1 KB in 2 chunks, linked 0
+fashion round 3, +20 -8: rows 3.1 ms; index refreshed in 4.3 ms, 137.8 KB in 2 chunks, linked 0
+fashion round 4, +1000 -482: rows 41.7 ms; index refreshed in 376.5 ms, 2004.5 KB in 502 chunks, linked 1061
+fashion round 5, +1000 -490: rows 41.2 ms; index refreshed in 387.0 ms, 2070.7 KB in 519 chunks, linked 1000
+fashion after 3000 rows more: {Vertices:30000 Linked:30000 Dead:1441 Entries:197}
+fashion warming: recall@10 1.0000, compared 2064, rows read 10, p50 2.073 ms, p95 3.433 ms, pages 7, 83 KB
+fashion kept by refreshes of together 1.1 s: walk 80: recall@10 1.0000, compared 912, rows read 10, p50 1.000 ms, p95 1.285 ms, pages 0, 0 KB
+fashion rebuilt in 6.9 s, 24.1 MB
+fashion warming: recall@10 1.0000, compared 1959, rows read 10, p50 2.468 ms, p95 3.870 ms, pages 7, 78 KB
+fashion rebuilt: walk 80: recall@10 1.0000, compared 856, rows read 10, p50 1.234 ms, p95 1.634 ms, pages 0, 0 KB
+fashion skew: 18000 rows near one place first, then the others by 2000: 5.0 s
+fashion warming: recall@10 1.0000, compared 2106, rows read 10, p50 3.018 ms, p95 4.419 ms, pages 7, 83 KB
+fashion skew: walk 80: recall@10 0.9993, compared 979, rows read 10, p50 1.457 ms, p95 1.823 ms, pages 0, 0 KB
+== nytimesnz cosine 60000 qis
+nytimesnz 54000 rows of 256, cosine: loaded in 0.7 s, 55.3 MB of vectors, store 60.8 MB
+nytimesnz built in 17.1 s on 4 cores, heap +164 MB, disk +18.7 MB; bits 8, entries 226, links 33.9 a vertex, twins 2268; KB: rows 361, codes 14481, links 3367 (62.4 bytes a vertex)
+nytimesnz warming: recall@10 0.9353, compared 8034, rows read 13, p50 4.271 ms, p95 5.407 ms, pages 8, 59 KB
+nytimesnz walk 20: recall@10 0.7037, compared 814, rows read 13, p50 0.535 ms, p95 0.771 ms, pages 0, 0 KB
+nytimesnz walk 40: recall@10 0.7657, compared 1234, rows read 13, p50 0.743 ms, p95 1.091 ms, pages 0, 0 KB
+nytimesnz walk 64: recall@10 0.8140, compared 1713, rows read 13, p50 0.979 ms, p95 1.402 ms, pages 0, 0 KB
+nytimesnz walk 80: recall@10 0.8377, compared 2024, rows read 13, p50 1.239 ms, p95 1.694 ms, pages 0, 0 KB
+nytimesnz walk 160: recall@10 0.8823, compared 3567, rows read 13, p50 2.033 ms, p95 2.616 ms, pages 0, 0 KB
+nytimesnz walk 320: recall@10 0.9240, compared 6582, rows read 13, p50 3.537 ms, p95 4.249 ms, pages 0, 0 KB
+nytimesnz walk 80 read 10: recall@10 0.8343, compared 2024, rows read 10, p50 1.093 ms, p95 1.439 ms, pages 0, 0 KB
+nytimesnz walk 80 read 20: recall@10 0.8377, compared 2024, rows read 13, p50 1.169 ms, p95 1.699 ms, pages 0, 0 KB
+nytimesnz walk 80 read 80: recall@10 0.8377, compared 2024, rows read 13, p50 1.222 ms, p95 1.667 ms, pages 0, 0 KB
+nytimesnz walk 80 again: recall@10 0.8377, compared 2024, rows read 13, p50 1.190 ms, p95 1.608 ms, pages 0, 0 KB
+nytimesnz codes: recall@10 1.0000, compared 54000, rows read 14, p50 8.032 ms, p95 8.674 ms, pages 0, 0 KB
+nytimesnz cold walk 80: recall@10 0.7783, compared 2092, rows read 13, p50 34.739 ms, p95 43.649 ms, pages 981, 8199 KB
+nytimesnz scan of the rows: p50 296.8 ms, p95 301.5 ms
+nytimesnz round 0, +1 -1: rows 4.3 ms; index refreshed in 2.0 ms, 29.4 KB in 1 chunks, linked 0
+nytimesnz round 1, +20 -7: rows 6.4 ms; index refreshed in 5.0 ms, 161.7 KB in 2 chunks, linked 0
+nytimesnz round 2, +20 -10: rows 4.8 ms; index refreshed in 4.4 ms, 115.7 KB in 1 chunks, linked 0
+nytimesnz round 3, +20 -8: rows 4.6 ms; index refreshed in 4.5 ms, 171.1 KB in 2 chunks, linked 0
+nytimesnz round 4, +1000 -483: rows 88.9 ms; index refreshed in 557.0 ms, 4272.9 KB in 895 chunks, linked 1061
+nytimesnz round 5, +1000 -511: rows 79.1 ms; index refreshed in 517.2 ms, 4354.0 KB in 911 chunks, linked 1000
+nytimesnz after 6000 rows more: {Vertices:60000 Linked:59061 Dead:2897 Entries:266}
+nytimesnz warming: recall@10 0.9310, compared 9125, rows read 13, p50 5.174 ms, p95 6.530 ms, pages 9, 66 KB
+nytimesnz kept by refreshes of together 2.8 s: walk 80: recall@10 0.8190, compared 3004, rows read 13, p50 1.522 ms, p95 2.039 ms, pages 0, 0 KB
+nytimesnz rebuilt in 18.5 s, 19.6 MB
+nytimesnz warming: recall@10 0.9377, compared 8003, rows read 13, p50 4.698 ms, p95 7.005 ms, pages 8, 63 KB
+nytimesnz rebuilt: walk 80: recall@10 0.8183, compared 2008, rows read 13, p50 1.374 ms, p95 1.969 ms, pages 0, 0 KB
+nytimesnz skew: 36000 rows near one place first, then the others by 2000: 10.5 s
+nytimesnz warming: recall@10 0.9373, compared 8219, rows read 13, p50 4.253 ms, p95 5.590 ms, pages 9, 66 KB
+nytimesnz skew: walk 80: recall@10 0.8153, compared 2176, rows read 13, p50 1.194 ms, p95 1.576 ms, pages 0, 0 KB
+== lastfm ip 0 qis
+lastfm 90000 rows of 65, ip: loaded in 0.3 s, 23.4 MB of vectors, store 26.0 MB
+lastfm built in 8.1 s on 4 cores, heap +142 MB, disk +16.7 MB; bits 16, entries 300, links 14.9 a vertex, twins 0; KB: rows 644, codes 12819, links 2161 (24.0 bytes a vertex)
+lastfm warming: recall@10 1.0000, compared 2467, rows read 10, p50 0.735 ms, p95 1.439 ms, pages 3, 22 KB
+lastfm walk 20: recall@10 0.9487, compared 557, rows read 10, p50 0.119 ms, p95 0.161 ms, pages 0, 0 KB
+lastfm walk 40: recall@10 0.9863, compared 714, rows read 10, p50 0.155 ms, p95 0.207 ms, pages 0, 0 KB
+lastfm walk 64: recall@10 0.9920, compared 872, rows read 10, p50 0.197 ms, p95 0.249 ms, pages 0, 0 KB
+lastfm walk 80: recall@10 0.9933, compared 968, rows read 10, p50 0.230 ms, p95 0.334 ms, pages 0, 0 KB
+lastfm walk 160: recall@10 1.0000, compared 1397, rows read 10, p50 0.344 ms, p95 0.442 ms, pages 0, 0 KB
+lastfm walk 320: recall@10 1.0000, compared 2129, rows read 10, p50 0.570 ms, p95 0.732 ms, pages 0, 0 KB
+lastfm walk 80 read 10: recall@10 0.9930, compared 968, rows read 10, p50 0.216 ms, p95 0.278 ms, pages 0, 0 KB
+lastfm walk 80 read 20: recall@10 0.9933, compared 968, rows read 10, p50 0.221 ms, p95 0.281 ms, pages 0, 0 KB
+lastfm walk 80 read 80: recall@10 0.9933, compared 968, rows read 10, p50 0.219 ms, p95 0.273 ms, pages 0, 0 KB
+lastfm walk 80 again: recall@10 0.9933, compared 968, rows read 10, p50 0.222 ms, p95 0.284 ms, pages 0, 0 KB
+lastfm codes: recall@10 1.0000, compared 90000, rows read 10, p50 6.651 ms, p95 7.320 ms, pages 12, 113 KB
+lastfm cold walk 80: recall@10 1.0000, compared 965, rows read 10, p50 5.736 ms, p95 8.280 ms, pages 124, 998 KB
+lastfm scan of the rows: p50 86.1 ms, p95 93.7 ms
+lastfm round 0, +1 -1: rows 1.6 ms; index refreshed in 1.6 ms, 34.7 KB in 1 chunks, linked 0
+lastfm round 1, +20 -14: rows 3.4 ms; index refreshed in 5.7 ms, 177.1 KB in 1 chunks, linked 0
+lastfm round 2, +20 -13: rows 3.4 ms; index refreshed in 4.9 ms, 178.5 KB in 1 chunks, linked 0
+lastfm round 3, +20 -12: rows 3.0 ms; index refreshed in 4.6 ms, 188.7 KB in 2 chunks, linked 0
+lastfm round 4, +1000 -513: rows 78.8 ms; index refreshed in 50.6 ms, 868.2 KB in 16 chunks, linked 0
+lastfm round 5, +1000 -499: rows 82.3 ms; index refreshed in 341.7 ms, 3247.3 KB in 1381 chunks, linked 2061
+lastfm after 10000 rows more: {Vertices:100000 Linked:100000 Dead:4933 Entries:362}
+lastfm warming: recall@10 1.0000, compared 2603, rows read 10, p50 0.908 ms, p95 1.565 ms, pages 4, 27 KB
+lastfm kept by refreshes of together 2.1 s: walk 80: recall@10 0.9937, compared 1050, rows read 10, p50 0.254 ms, p95 0.332 ms, pages 0, 0 KB
+lastfm rebuilt in 8.5 s, 17.4 MB
+lastfm warming: recall@10 1.0000, compared 2481, rows read 10, p50 0.788 ms, p95 1.466 ms, pages 3, 23 KB
+lastfm rebuilt: walk 80: recall@10 0.9933, compared 982, rows read 10, p50 0.234 ms, p95 0.302 ms, pages 0, 0 KB
+lastfm skew: 60000 rows near one place first, then the others by 2000: 7.5 s
+lastfm warming: recall@10 0.9993, compared 2459, rows read 10, p50 0.845 ms, p95 1.636 ms, pages 3, 22 KB
+lastfm skew: walk 80: recall@10 0.9750, compared 1136, rows read 10, p50 0.262 ms, p95 0.346 ms, pages 0, 0 KB
+== dbpedia cosine 0 qi
+dbpedia 27000 rows of 1536, cosine: loaded in 0.9 s, 165.9 MB of vectors, store 171.2 MB
+dbpedia built in 23.7 s on 4 cores, heap +332 MB, disk +44.1 MB; bits 8, entries 164, links 35.1 a vertex, twins 0; KB: rows 172, codes 41816, links 1330 (49.3 bytes a vertex)
+dbpedia warming: recall@10 0.9973, compared 3783, rows read 25, p50 5.529 ms, p95 8.780 ms, pages 12, 144 KB
+dbpedia walk 20: recall@10 0.9463, compared 579, rows read 18, p50 1.270 ms, p95 1.863 ms, pages 0, 0 KB
+dbpedia walk 40: recall@10 0.9743, compared 810, rows read 25, p50 1.728 ms, p95 2.436 ms, pages 0, 0 KB
+dbpedia walk 64: recall@10 0.9810, compared 1050, rows read 25, p50 2.028 ms, p95 2.843 ms, pages 0, 0 KB
+dbpedia walk 80: recall@10 0.9827, compared 1204, rows read 25, p50 2.244 ms, p95 3.265 ms, pages 0, 0 KB
+dbpedia walk 160: recall@10 0.9937, compared 1927, rows read 25, p50 3.230 ms, p95 4.733 ms, pages 0, 0 KB
+dbpedia walk 320: recall@10 0.9967, compared 3208, rows read 25, p50 4.700 ms, p95 7.115 ms, pages 0, 0 KB
+dbpedia walk 80 read 10: recall@10 0.9607, compared 1204, rows read 10, p50 1.687 ms, p95 2.435 ms, pages 0, 0 KB
+dbpedia walk 80 read 20: recall@10 0.9827, compared 1204, rows read 18, p50 1.976 ms, p95 2.761 ms, pages 0, 0 KB
+dbpedia walk 80 read 80: recall@10 0.9827, compared 1204, rows read 25, p50 2.182 ms, p95 3.101 ms, pages 0, 0 KB
+dbpedia walk 80 again: recall@10 0.9827, compared 1204, rows read 25, p50 2.236 ms, p95 3.197 ms, pages 0, 0 KB
+dbpedia codes: recall@10 1.0000, compared 27000, rows read 24, p50 19.903 ms, p95 21.057 ms, pages 0, 0 KB
+dbpedia cold walk 80: recall@10 0.9917, compared 1230, rows read 24, p50 28.082 ms, p95 42.918 ms, pages 596, 7354 KB
+dbpedia scan of the rows: p50 618.9 ms, p95 690.4 ms
+dbpedia round 0, +1 -0: rows 1.9 ms; index refreshed in 1.6 ms, 23.9 KB in 1 chunks, linked 0
+dbpedia round 1, +20 -8: rows 3.4 ms; index refreshed in 6.5 ms, 152.4 KB in 3 chunks, linked 0
+dbpedia round 2, +20 -10: rows 5.0 ms; index refreshed in 5.3 ms, 139.8 KB in 4 chunks, linked 0
+dbpedia round 3, +20 -8: rows 3.5 ms; index refreshed in 5.1 ms, 157.3 KB in 3 chunks, linked 0
+dbpedia round 4, +1000 -482: rows 54.5 ms; index refreshed in 1117.8 ms, 3308.7 KB in 567 chunks, linked 1061
+dbpedia round 5, +1000 -490: rows 56.7 ms; index refreshed in 1080.1 ms, 3396.8 KB in 582 chunks, linked 1000
+dbpedia after 3000 rows more: {Vertices:30000 Linked:30000 Dead:1441 Entries:197}
+dbpedia warming: recall@10 0.9967, compared 3987, rows read 25, p50 6.560 ms, p95 10.211 ms, pages 14, 160 KB
+dbpedia kept by refreshes of together 3.4 s: walk 80: recall@10 0.9823, compared 1277, rows read 25, p50 2.865 ms, p95 5.589 ms, pages 0, 0 KB
+dbpedia rebuilt in 24.8 s, 46.4 MB
+dbpedia warming: recall@10 0.9977, compared 3808, rows read 25, p50 5.287 ms, p95 8.465 ms, pages 13, 152 KB
+dbpedia rebuilt: walk 80: recall@10 0.9850, compared 1213, rows read 25, p50 2.200 ms, p95 3.184 ms, pages 0, 0 KB
+== glove1m cosine 0 qi
+glove1m 1065163 rows of 100, cosine: loaded in 4.0 s, 426.1 MB of vectors, store 463.1 MB
+glove1m built in 429.7 s on 4 cores, heap +1736 MB, disk +286.1 MB; bits 8, entries 1032, links 33.3 a vertex, twins 0; KB: rows 8445, codes 120362, links 78166 (73.4 bytes a vertex)
+glove1m warming: recall@10 0.8960, compared 8141, rows read 15, p50 6.056 ms, p95 17.626 ms, pages 79, 645 KB
+glove1m walk 20: recall@10 0.6247, compared 1721, rows read 15, p50 0.754 ms, p95 1.078 ms, pages 0, 0 KB
+glove1m walk 40: recall@10 0.7160, compared 2193, rows read 15, p50 0.968 ms, p95 1.458 ms, pages 0, 0 KB
+glove1m walk 64: recall@10 0.7677, compared 2696, rows read 15, p50 1.213 ms, p95 1.823 ms, pages 0, 0 KB
+glove1m walk 80: recall@10 0.7887, compared 3009, rows read 15, p50 1.390 ms, p95 2.067 ms, pages 0, 0 KB
+glove1m walk 160: recall@10 0.8367, compared 4404, rows read 15, p50 2.158 ms, p95 3.107 ms, pages 0, 0 KB
+glove1m walk 320: recall@10 0.8820, compared 6933, rows read 15, p50 3.511 ms, p95 4.947 ms, pages 0, 0 KB
+glove1m walk 80 read 10: recall@10 0.7833, compared 3009, rows read 10, p50 1.277 ms, p95 1.978 ms, pages 0, 0 KB
+glove1m walk 80 read 20: recall@10 0.7887, compared 3009, rows read 15, p50 1.381 ms, p95 2.100 ms, pages 0, 0 KB
+glove1m walk 80 read 80: recall@10 0.7887, compared 3009, rows read 15, p50 1.378 ms, p95 2.061 ms, pages 0, 0 KB
+glove1m walk 80 again: recall@10 0.7887, compared 3009, rows read 15, p50 1.328 ms, p95 2.019 ms, pages 0, 0 KB
+glove1m codes: recall@10 1.0000, compared 1065163, rows read 16, p50 81.352 ms, p95 83.608 ms, pages 0, 0 KB
+glove1m cold walk 80: recall@10 0.7200, compared 3059, rows read 16, p50 49.111 ms, p95 108.070 ms, pages 875, 12072 KB
+glove1m scan of the rows: p50 1696.9 ms, p95 1761.9 ms
+glove1m round 0, +1 -0: rows 1.6 ms; index refreshed in 1.8 ms, 43.2 KB in 1 chunks, linked 0
+glove1m round 1, +20 -9: rows 5.3 ms; index refreshed in 7.1 ms, 247.3 KB in 1 chunks, linked 0
+glove1m round 2, +20 -11: rows 5.6 ms; index refreshed in 7.9 ms, 284.1 KB in 1 chunks, linked 0
+glove1m round 3, +20 -11: rows 5.4 ms; index refreshed in 7.2 ms, 252.6 KB in 1 chunks, linked 0
+glove1m round 4, +1000 -500: rows 222.9 ms; index refreshed in 247.3 ms, 4512.9 KB in 8 chunks, linked 0
+glove1m round 5, +1000 -512: rows 202.4 ms; index refreshed in 265.9 ms, 4698.9 KB in 9 chunks, linked 0
+glove1m after 118351 rows more: {Vertices:1183514 Linked:1180224 Dead:59128 Entries:1239}
+glove1m warming: recall@10 0.8907, compared 11981, rows read 15, p50 7.007 ms, p95 19.559 ms, pages 88, 722 KB
+glove1m kept by refreshes of together 138.8 s: walk 80: recall@10 0.7810, compared 6558, rows read 15, p50 1.959 ms, p95 2.884 ms, pages 0, 0 KB
