@@ -40,7 +40,14 @@ func df255Run(t *testing.T, dir, data string, lab df255Lab, link *df255Link, met
 			ways = append(ways, "complete "+kind, "approx "+kind)
 		}
 	}
-	for _, gen := range []uint64{lab.Gens[len(lab.Gens)-1], lab.Gens[(len(lab.Gens)-1)/2]} {
+	if only := os.Getenv("DF255_WAYS"); only != "" {
+		ways = strings.Split(only, ",")
+	}
+	gens := []uint64{lab.Gens[len(lab.Gens)-1], lab.Gens[(len(lab.Gens)-1)/2]}
+	if df255Env("OLD", 0) > 0 {
+		gens = gens[1:]
+	}
+	for _, gen := range gens {
 		truth := map[int][]VectorHit{}
 		for _, how := range ways {
 			for _, warm := range []bool{false, true} {

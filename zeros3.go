@@ -357172,8 +357172,9 @@ func (x *vecReads) look(ws []remoteWant) (n VectorReads, ranges map[vtObject][][
 	return n, ranges
 }
 
-// window is how much content is asked for at once: what the page cache keeps until its reader comes.
-func (x *vecReads) window() int64 { return x.p.bulk() }
+// window is how much content is asked for at once: what the page cache keeps until its reader comes, and so little that two windows, and what lies
+// between their ranges, are within what may be on its way at a time (prefetchAs): what is beyond that is left to its reader, one request after the other.
+func (x *vecReads) window() int64 { return max(min(x.p.bulk(), remoteCacheBytes/6), remotePageBytes) }
 
 // price is what reading ws in windows would cost.
 func (x *vecReads) price(ws []remoteWant) (n VectorReads) {
@@ -357882,7 +357883,12 @@ func (r *AnnReader) nearCells(ctx context.Context, asks [][]float32, k int, only
 	if here {
 		x = nil
 	} else if err == nil {
-		p, err = g.pages(annVertKey, nil)
+		if p, err = g.pages(annVertKey, nil); err == nil && g.cells != nil && p.Bytes > cellCacheBytes { // what is kept now goes before the pass comes to it
+			p = vtPart{}
+			for i := range g.cells.refs {
+				p.add(&g.cells.refs[i], true)
+			}
+		}
 	}
 	if err != nil {
 		return nil, nil, 0, err
@@ -358076,8 +358082,8 @@ func (x *vecReads) link(r VectorReads) float64 {
 	if x.rs.link.rtt > 0 {
 		rtt = x.rs.link.rtt * 1e3
 	}
-	if x.rs.link.bw > 0 { // of a link that carried little as yet, what one GET's body arrived at says more
-		bw = max(x.rs.link.bw, x.rs.link.flow) / 1e3
+	if x.rs.link.bw > 0 { // of a link that carried little as yet, the rate at which one GET's body arrives says more, as often as some go side by side
+		bw = max(x.rs.link.bw, x.rs.link.flow*float64(min(r.Requests, int64(cap(x.rs.sem))))) / 1e3
 	}
 	x.rs.link.mu.Unlock()
 	return rtt*max(float64(r.Rounds), float64(r.Requests)/float64(cap(x.rs.sem))) + float64(r.Remote)/bw
@@ -358089,6 +358095,23 @@ func vtSpread(n int, rows float64) float64 {
 		return 0
 	}
 	return float64(n) * (1 - math.Pow(1-1/float64(n), rows))
+}
+
+// stays reports whether a part that was read is still there for the next question, decoded in a cache of so many bytes or as it is in the disk cache.
+func (x *vecReads) stays(p *vtPart, most int64) bool {
+	return p.Bytes <= most || x.on() && x.rs.disk != nil && p.Bytes <= x.rs.disk.limit
+}
+
+// some is the reads of a share of the blocks of a part that lie anywhere in it; all is what the whole would take. Few lie so near to another that one request
+// brings both.
+func (p *vtPart) some(all VectorReads, share float64) VectorReads {
+	r := all.scaled(share)
+	if all.Requests > 0 && p.Bytes > 0 {
+		near := 1 + float64(remoteGapFloor)*float64(p.Blocks)/float64(p.Bytes)
+		n := share * float64(p.Blocks) * min(1, float64(all.Remote)/float64(p.Bytes))
+		r.Requests = max(r.Requests, int64(math.Ceil(n*math.Pow(1-min(share, 1), near))))
+	}
+	return r
 }
 
 // scaled is a share of the reads of a part.
@@ -358129,8 +358152,11 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 	}
 	each := float64(count) * dim * elem / 1e6 / cores
 	once := float64(rows.Cold)*vtPrices.read/1e6/cores + x.link(rowReads)
-	if rows.Bytes > vecCacheBytes { // it does not stay
+	if rows.Bytes > vecCacheBytes { // not in memory
 		each += float64(rows.Bytes) * vtPrices.read / 1e6 / cores
+		if !x.stays(&rows, vecCacheBytes) {
+			each += x.link(rowReads)
+		}
 	}
 	if a.field.Type.Kind == TypedVector && !math.IsNaN(each) {
 		w := &VectorWay{Way: "rows", MS: once + each*total, Once: once, Reads: rowReads}
@@ -358148,8 +358174,7 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 		blocks := vtSpread(rows.Blocks, some)
 		ms = blocks*avg*cold*vtPrices.read/1e6/cores + some*dim*elem/1e6
 		if rows.Blocks > 0 && rowReads.Requests > 0 {
-			r = rowReads.scaled(blocks / float64(rows.Blocks))
-			r.Requests = min(int64(math.Ceil(blocks*float64(rowReads.Remote)/float64(max(rows.Bytes, 1)))), max(rowReads.Requests, 64))
+			r = rows.some(rowReads, blocks/float64(rows.Blocks))
 			r.Rounds = 1
 		}
 		return ms, r
@@ -358213,7 +358238,8 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 			if n > 1 {
 				one /= min(float64(n), cores)
 			}
-			r.add(reads.scaled(seen))
+			r.add(signs.some(x.price(signs.ws), seen))
+			r.add(rest.some(x.price(rest.ws), seen))
 			r.Rounds = 3 + 3*int64(b2i(settle))
 			w.MS = (one + x.link(r)) * total
 			w.Reads = r.scaled(float64(n))
@@ -358248,8 +358274,12 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 		w.Reads.add(r)
 		out = append(out, w)
 		if g.cells != nil {
-			if codes.Bytes > cellCacheBytes { // they do not stay
-				w.MS += float64(codes.Bytes) * vtPrices.page / 1e6 / cores * (total - 1)
+			if codes.Bytes > cellCacheBytes { // not in memory
+				again := float64(codes.Bytes) * vtPrices.page / 1e6 / cores
+				if !x.stays(&codes, cellCacheBytes) {
+					again += x.link(reads)
+				}
+				w.MS += again * (total - 1)
 			}
 			w = &VectorWay{Way: "cells", Index: v.name(), x: v}
 			if out = append(out, w); !some(w, v) {
@@ -358266,7 +358296,7 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 			if n > 1 {
 				one /= min(float64(n), cores)
 			}
-			r.add(reads.scaled(seen))
+			r.add(codes.some(reads, seen))
 			r.Rounds = 2 + 2*int64(b2i(settle))
 			w.MS = (one + x.link(r)) * total
 			w.Reads = r.scaled(float64(n))
@@ -358294,11 +358324,9 @@ func (a *vqAt) ways(q *VectorQuery, l []vqIndex, n, k int, only []string) (out [
 		}
 		vp, lp := vtSpread(codes.Blocks, met/3), vtSpread(links.Blocks, steps)
 		ms, r = few(4 * float64(k))
-		r.add(reads.scaled(vp / float64(max(codes.Blocks, 1))))
-		lr := x.price(links.ws).scaled(lp / float64(max(links.Blocks, 1)))
-		r.add(lr)
-		if reads.Requests+lr.Requests > 0 {
-			r.Requests = max(r.Requests, int64(vp*float64(reads.Remote)/float64(max(codes.Bytes, 1))+lp*float64(lr.Remote)/float64(max(links.Bytes, 1)))/2)
+		r.add(codes.some(reads, vp/float64(max(codes.Blocks, 1))))
+		if linked := x.price(links.ws); reads.Requests+linked.Requests > 0 {
+			r.add(links.some(linked, lp/float64(max(links.Blocks, 1))))
 			r.Rounds = int64(steps/6) + 2
 		}
 		one = met*(vtPrices.step+dim*vtPrices.code)/1e6 + ms
