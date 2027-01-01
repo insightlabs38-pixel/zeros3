@@ -1,0 +1,4 @@
+# Coalesced radix controlled differential stress
+Actual source-derived natural-key baseline and exact workload evidence remain 5009/5013. Separate controlled randomized stress checks unique binary prefix-free keys, deep common-prefix and wide keys, empty values, absent deletes, full removal, inserts/replacements/deletes and different batch arrival orders. For every batch, compare to independently constructed full canonical tree and exact complete leaf key/value SHA map, also compare every retained immutable identity across two shuffled histories. Full empty map explicit. These are correctness controls for the research model, not an adversarial security test, native implementation or performance claim.
+
+Actual controlled stress0: 1,536 batches, 3,072 independent full differentials, 131 empty current maps, max181 nodes, same retained canonical identities in both arrival orders. Exact independently reconstructed leaf digests at every step.

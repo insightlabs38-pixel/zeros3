@@ -1,0 +1,106 @@
+{
+ "format": "zeros3-experiment",
+ "version": 1,
+ "series": "01a2cede-b5ac-727d-9fde-2f6566cc3bb2",
+ "generation": 1,
+ "roles": [
+  {
+   "member": "source",
+   "role": "data"
+  },
+  {
+   "member": "artifact",
+   "role": "data",
+   "from": [
+    "source"
+   ],
+   "builder": "local go build reference"
+  },
+  {
+   "member": "input",
+   "role": "data"
+  },
+  {
+   "member": "result",
+   "role": "data",
+   "from": [
+    "input"
+   ],
+   "builder": "local independent session model"
+  }
+ ],
+ "parts": [
+  {
+   "member": "source",
+   "role": "data",
+   "tree": "01a2cede-b41d-76db-98f5-255cbd9722b3",
+   "generation": 2,
+   "commitment": "df79ad5975c15dbab06151ab0dab53eb1596d5c0a49de494998443108baa0b92",
+   "files": 1,
+   "bytes": 8530,
+   "physical": "d637302e621e832acea17dcc18e605c9ac284e7bc0aa1e365e13d03de37caeb0",
+   "logical": "f953f4fc3e7cac6106528400da5772e22d27ba97affac977c3bab7564400f312"
+  },
+  {
+   "member": "artifact",
+   "role": "data",
+   "tree": "01a2cede-b424-7da3-a1e3-008c5ce7b1a8",
+   "generation": 2,
+   "commitment": "6aed4f6d042ee2355c0f4bf652d98212bdb854562fb888c4da39239c2a0f5d47",
+   "files": 1,
+   "bytes": 4508253,
+   "physical": "46db8c2f5edd595268ebb96f3fec133c52bf76170cbdb5d4da836976ad4d02b3",
+   "logical": "ce808e345613e107128dce0f22d271fd8931c384a325989efdc71d2376e52a98",
+   "provenance": {
+    "from": [
+     "source"
+    ],
+    "builder": "local go build reference",
+    "materials": [
+     {
+      "member": "source",
+      "physical": "d637302e621e832acea17dcc18e605c9ac284e7bc0aa1e365e13d03de37caeb0",
+      "logical": "f953f4fc3e7cac6106528400da5772e22d27ba97affac977c3bab7564400f312",
+      "check": "recorded"
+     }
+    ]
+   }
+  },
+  {
+   "member": "input",
+   "role": "data",
+   "tree": "01a2cede-b533-734d-bd34-c88a0730268f",
+   "generation": 2,
+   "commitment": "4c99e714d63409bc5996af41e0e321f34d4dd4bb223e2511b154dc53df25ecc1",
+   "files": 1,
+   "bytes": 2133795,
+   "physical": "88ac9e48992042c1bda4e0e28d469c1ff8140cdea149a8136175051f7c045942",
+   "logical": "c2c84a064c06c91ddf7cf2f720cafa97aed8f696a19391e5433ad3f85f6fc73a"
+  },
+  {
+   "member": "result",
+   "role": "data",
+   "tree": "01a2cede-b5a6-7941-8d9f-adc4e888badf",
+   "generation": 2,
+   "commitment": "c5de86b3f6ee32b2e5e6a2ab0401e1d2f796ba1d62b6a305dbb06802dadf225f",
+   "files": 1,
+   "bytes": 3211,
+   "physical": "599b16722521a0f91f0b2500cdf6363da1a5e031ae485407aa9cdb5962a66194",
+   "logical": "d350f0b20eae65c93fafd8e94eb389590deed313fb6caa2453cb7474b33848ee",
+   "provenance": {
+    "from": [
+     "input"
+    ],
+    "builder": "local independent session model",
+    "materials": [
+     {
+      "member": "input",
+      "physical": "88ac9e48992042c1bda4e0e28d469c1ff8140cdea149a8136175051f7c045942",
+      "logical": "c2c84a064c06c91ddf7cf2f720cafa97aed8f696a19391e5433ad3f85f6fc73a",
+      "check": "recorded"
+     }
+    ]
+   }
+  }
+ ]
+}
