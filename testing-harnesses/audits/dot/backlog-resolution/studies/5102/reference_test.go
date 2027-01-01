@@ -311,6 +311,10 @@ func TestRecordChangesHistoricalClosure5102(t *testing.T) {
 				in.chunks = append(in.chunks, x.sum)
 			}
 		}
+		in.bytes = delivered
+		for _, x := range roots {
+			in.head.Generations = append(in.head.Generations, x.Gen)
+		}
 		must(d.recImportChecked(in, false))
 		for _, x := range roots {
 			q, e := d.RecordsRootAt(x.ID, x.Gen)
@@ -325,5 +329,46 @@ func TestRecordChangesHistoricalClosure5102(t *testing.T) {
 			t.Fatal(check)
 		}
 		t.Logf("typed=%v necessary_union=%d target_only=%d delivered=%d missing_target_descriptors=%d base_dictionary_chunks=%d exact=true", typed, necessary, target, delivered, missing, len(p.old))
+		full, e := plan5102(s, nil, []*RecordsRoot{end}, false)
+		must(e)
+		if len(full.old) != 0 {
+			t.Fatal("full plan has a dictionary")
+		}
+		for k := range last {
+			if !full.seen[k] {
+				t.Fatal("full closure missing", k)
+			}
+		}
+		receiver, e := OpenStore(t.TempDir())
+		must(e)
+		fi := &recImport{head: &RecordsExportHead{ID: end.ID, Generations: []uint64{end.Gen}}, roots: []*RecordsRoot{end}, held: map[[32]byte][]byte{}, res: &RecordsImportResult{ID: end.ID}}
+		for _, x := range append(full.data, full.meta...) {
+			if x.kind == archRecordsRoot {
+				continue
+			}
+			z, e := s.casReadH(x.sum, nil, nil)
+			must(e)
+			fi.held[x.sum] = z
+			fi.bytes += int64(x.n)
+			if x.kind == archNode {
+				fi.nodes = append(fi.nodes, x.sum)
+			} else {
+				fi.chunks = append(fi.chunks, x.sum)
+			}
+		}
+		must(receiver.recImportChecked(fi, false))
+		rr, e := receiver.RecordsRootAt(end.ID, end.Gen)
+		must(e)
+		if rr.commit != end.commit {
+			t.Fatal("full target root")
+		}
+		check, e = receiver.Verify(true)
+		must(e)
+		if !check.OK() {
+			t.Fatal(check)
+		}
+		must(receiver.Close())
+		t.Logf("typed=%v full_target_bytes=%d exact=true", typed, fi.bytes)
+
 	}
 }

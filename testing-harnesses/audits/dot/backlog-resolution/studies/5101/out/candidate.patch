@@ -1,0 +1,145 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "74551132d69c00a3a99cfee2290f3d651d1bd8507c6fb53e16745661d6a3cf72"
++const rgProducerSource = "de8e0c5ce6eb6e1d12ae34902e028cea5140833eb514d78c77a2ee26fb2d4603"
+ 
+ // END rgProducerSource
+ 
+@@ -309235,10 +309235,10 @@
+ 
+ // viewRecords opens the collection of this immutable cut, while holding the view.
+ // The caller must close the reader before releasing the use.
+-func (s *Store) viewRecords(id, name string, o *owner) (ViewMember, *RecordsReader, func(), error) {
++func (s *Store) viewRecords(id, name string, o *owner) (ViewMember, string, *RecordsReader, func(), error) {
+ 	x, done, err := s.views.use(id, o)
+ 	if err != nil {
+-		return ViewMember{}, nil, nil, err
++		return ViewMember{}, "", nil, nil, err
+ 	}
+ 	for _, m := range x.lease.Record.Members {
+ 		if m.Name != name || m.Kind != "records" {
+@@ -309247,17 +309247,17 @@
+ 		rd, err := s.RecordsOpen(m.ID, m.Generation)
+ 		if err != nil {
+ 			done()
+-			return ViewMember{}, nil, nil, err
++			return ViewMember{}, "", nil, nil, err
+ 		}
+ 		if hex.EncodeToString(rd.root.commit[:]) != m.Commitment {
+ 			rd.Close()
+ 			done()
+-			return ViewMember{}, nil, nil, errVolumeConflict
++			return ViewMember{}, "", nil, nil, errVolumeConflict
+ 		}
+-		return m, rd, done, nil
++		return m, x.lease.Record.Cut, rd, done, nil
+ 	}
+ 	done()
+-	return ViewMember{}, nil, nil, viewErr("no record member %q", name)
++	return ViewMember{}, "", nil, nil, viewErr("no record member %q", name)
+ }
+ 
+ // ViewRecordsScan reads native records of one named member at the cut, using
+@@ -309266,7 +309266,7 @@
+ 	if fn == nil {
+ 		return ViewMember{}, "", viewErr("records scan needs a callback")
+ 	}
+-	m, rd, done, err := s.viewRecords(id, name, o)
++	m, _, rd, done, err := s.viewRecords(id, name, o)
+ 	if err != nil {
+ 		return m, "", err
+ 	}
+@@ -309282,7 +309282,7 @@
+ 	if fn == nil {
+ 		return ViewMember{}, TypedScanned{}, viewErr("typed scan needs a callback")
+ 	}
+-	m, rd, done, err := s.viewRecords(id, name, o)
++	m, _, rd, done, err := s.viewRecords(id, name, o)
+ 	if err != nil {
+ 		return m, TypedScanned{}, err
+ 	}
+@@ -309296,6 +309296,54 @@
+ 	return m, st, err
+ }
+ 
++// viewScanReply exposes the same existing JSON scan replies through a named
++// immutable collection member of a view, not through a caller-supplied root ID.
++func (s *Store) viewScanReply(ctx context.Context, id, name, mode string, o *owner, args url.Values) (any, error) {
++	if id == "" || name == "" {
++		return nil, viewErr("a record scan needs a view and member")
++	}
++	var op string
++	var allowed []string
++	switch mode {
++	case "typed":
++		op = "GET typed/scan"
++		allowed = []string{"q"}
++	case "records":
++		op = "GET scan"
++		allowed = []string{"from", "to", "prefix", "after", "reverse", "limit", "values"}
++	default:
++		return nil, viewErr("scan is typed or records")
++	}
++	q := url.Values{}
++	for k, v := range args {
++		if k == "view" || k == "member" || k == "scan" {
++			continue
++		}
++		if !slices.Contains(allowed, k) {
++			return nil, viewErr("parameter %q is not a %s scan option", k, mode)
++		}
++		q[k] = slices.Clone(v)
++	}
++	m, cut, rd, done, err := s.viewRecords(id, name, o)
++	if err != nil {
++		return nil, err
++	}
++	defer done()
++	defer rd.Close()
++	q.Set("id", m.ID)
++	q.Set("gen", strconv.FormatUint(m.Generation, 10))
++	result, err := s.recordsOp(ctx, op, q.Encode(), nil)
++	if err != nil {
++		return nil, err
++	}
++	return struct {
++		View   string     `json:"view"`
++		Cut    string     `json:"cut"`
++		Member ViewMember `json:"member"`
++		Reply  any        `json:"reply"`
++	}{id, cut, m, result}, nil
++}
++
+ // ViewRead is a range of a file of a view. Length 0 asks for the file's size and ETag only.
+ type ViewRead struct {
+ 	Path   string `json:"path"`
+@@ -309336,12 +309384,24 @@
+ 		return
+ 	}
+ 	s, o := srv.store, ownScope(r)
+-	q := parseVolQuery(rawQuery, "view", "path", "offset", "member", "after")
++	args := []string{"view", "path", "offset", "member", "after"}
++	if rawPath == zeros3ViewPath && r.Method == http.MethodGet {
++		args = append(args, "scan", "q", "from", "to", "prefix", "reverse", "limit", "values")
++	}
++	q := parseVolQuery(rawQuery, args...)
+ 	id := q.q.Get("view")
+ 	err := q.err
+ 	var res any
+ 	switch op := r.Method + " " + rawPath; {
+ 	case err != nil:
++	case op == "GET "+zeros3ViewPath && q.q.Has("scan"):
++		res, err = s.viewScanReply(r.Context(), id, q.q.Get("member"), q.q.Get("scan"), o, q.q)
++		if err != nil {
++			writeRecordsError(w, err)
++			return
++		}
++	case op == "GET "+zeros3ViewPath && (q.q.Has("q") || q.q.Has("from") || q.q.Has("to") || q.q.Has("prefix") || q.q.Has("reverse") || q.q.Has("limit") || q.q.Has("values")):
++		err = viewErr("scan parameters require scan=typed or scan=records")
+ 	case op == "GET "+zeros3ViewPath && id == "":
+ 		s.views.start()
+ 		res = s.Views(o)

@@ -7340,3 +7340,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual 07:31: owner research/next still exact DF2479df15d5785cf8b538df4eba2d986efd1df62c1fb. 5113 actual legacy nested projection reference queued86807; 5099 held,5112 alternative queued;5100 active/next. User last informed1021 07:27:31, verified391bdc8...51/51. Reset-only successor0731. No cumulative.
 
 - Actual 07:34: verified0acdc99e27181d248aedb025bd143545983ba59e tree0d1097d7b8656565fcb4a73d9db0a9bfd61ae5fa 44/44,1021; 5100 initial normal failed explicit HTTP status, original preserved, corrected native queued92226. 5101 exact5093-only normal0, producer/race next. No cumulative.
+
+- Actual 07:37: verifiedf9fd58d7c981a8d72aedc609a485207a89d8e3d0 tree8c107c238d845302f76cdaafe8c7348f75bc18e9 24/24,1021. 5100 corrected HTTP status candidate queued92226; 5114 actual canonical recipe/overlay reference queued2220. 5101 normal/producer/race-build0 race active. User last informed1021 07:27:31; automation07:19 next08:04. Reset-only successor0737. No cumulative.
+
+- Actual 07:39: #1022 5101 normal/producer/race/replay all0 exact5093 dependency, final471dbc6ce958793ac998bad4eb7578b86d77a759, pending publication. 5102 pre-build full-target/dictionary controls,5114 codec comparison added. Prior verifiedf9fd58d7...24/24,1021. Reset-only successor0739. No cumulative.
