@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5053/reference.py", line 50, in <module>
+    positions,blob,writer=vector(v)
+                          ^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5053/reference.py", line 20, in vector
+    n,flags=struct.unpack('<II',b[-12:-4]);assert flags==0 and b[-16-n:-12]==b'PFA1'
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

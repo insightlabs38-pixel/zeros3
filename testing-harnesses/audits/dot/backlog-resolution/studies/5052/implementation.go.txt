@@ -1,0 +1,42 @@
+// CountRange reports exact deleted-row cardinality for a half-open interval,
+// without enumerating positions. Full containers use their checked cardinality;
+// boundary containers use array lower bounds, bitmap popcount or run overlap.
+func (d *PuffinDeletionVector) CountRange(ctx context.Context, lo, hi uint64) (uint64, error) {
+ if d==nil || ctx==nil || lo>hi || hi>uint64(math.MaxInt64)+1 {return 0,fmt.Errorf("puffin dv count bounds")}
+ if e:=ctx.Err();e!=nil{return 0,e}
+ if lo==hi{return 0,nil}
+ if lo==0 && hi==uint64(math.MaxInt64)+1{return d.cardinality,nil}
+ var count uint64
+ start:=sort.Search(len(d.containers),func(i int)bool{return d.containers[i].base+65536>lo})
+ for _,c:=range d.containers[start:] {
+  if c.base>=hi{break}
+  if e:=ctx.Err();e!=nil{return 0,e}
+  a,z:=int(max(lo,c.base)-c.base),int(min(hi,c.base+65536)-c.base)
+  if a==0&&z==65536{count+=uint64(c.card);continue}
+  b:=d.data[c.at:c.at+c.n]
+  switch c.kind {
+   case 'a':
+    bound:=func(v int)int{return sort.Search(c.card,func(i int)bool{return int(binary.LittleEndian.Uint16(b[2*i:]))>=v})}
+    count+=uint64(bound(z)-bound(a))
+   case 'b':
+    for i:=a/64;i<(z+63)/64;i++ {
+     w:=binary.LittleEndian.Uint64(b[8*i:])
+     low,high:=max(a-i*64,0),min(z-i*64,64)
+     w &= (^uint64(0)<<uint(low)) & (^uint64(0)>>uint(64-high))
+     count+=uint64(bits.OnesCount64(w))
+    }
+   case 'r':
+    n:=int(binary.LittleEndian.Uint16(b))
+    start:=sort.Search(n,func(i int)bool{off:=2+4*i;return int(binary.LittleEndian.Uint16(b[off:]))+int(binary.LittleEndian.Uint16(b[off+2:]))+1>a})
+    for i:=start;i<n;i++{
+     off:=2+4*i
+     low:=int(binary.LittleEndian.Uint16(b[off:]))
+     if low>=z{break}
+     high:=low+int(binary.LittleEndian.Uint16(b[off+2:]))+1
+     count+=uint64(min(high,z)-max(low,a))
+    }
+   default:return 0,fmt.Errorf("puffin dv invalid container")
+  }
+ }
+ return count,nil
+}

@@ -11,4 +11,4 @@ test "$(git hash-object owner243/zeros3.go)" = 6f5741f0d18cad7c1c7cc4a8ace186d51
 test "$(git hash-object studies/5051/native.patch)" = "$(cat "$out/patch-blob.txt")"
 sha256sum -c "$out/inputs-preflight.sha256"
 if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ')" -lt 1800000000;then go clean -cache;fi
-bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh owner243/zeros3.go 6f5741f0d18cad7c1c7cc4a8ace186d51525c23b studies/5051 '^TestPositionRun(Selection|sNative)5051$' producer_guard239_selected_test.go owner_helpers1467_test.go "$out"
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh owner243/zeros3.go 6f5741f0d18cad7c1c7cc4a8ace186d51525c23b studies/5051 '^TestPositionRun(Selection|sNative|sNativeFallback)5051$' producer_guard239_selected_test.go owner_helpers1467_test.go "$out"
