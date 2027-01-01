@@ -239,9 +239,17 @@ func TestNativeStableCellRecords5336(t *testing.T) {
 			sort.Strings(keys0)
 			k0 := keys0[0]
 			no, e := s.RecordsCommit(r.ID, &RecordBatch{Expect: r.Gen, Ops: []RecordOp{{Op: "put", Key: k0, Value: pages[k0].b}}})
-			if e != nil || no.Committed || no.Root.Commitment() != r.Commitment() {
-				t.Fatal("no-op", e)
+			// Stock recPlan documents that checks alone are non-committing. A repeated put
+			// may publish a new generation, but must preserve content and report no new payload.
+			if e != nil || !no.Committed || no.Unchanged != 1 || no.Put != 0 || no.Root.Contents() != r.Contents() || no.Root.Parent != r.Commitment() || no.Root.Gen != r.Gen+1 || no.ChunksNew != 0 || no.NodesNew != 0 {
+				t.Fatal("same-content put", e, no)
 			}
+			r = no.Root
+			check, e := s.RecordsCommit(r.ID, &RecordBatch{Expect: r.Gen, Ops: []RecordOp{{Op: "check", Key: k0, If: "present", SHA256: fmt.Sprintf("%x", sha256.Sum256(pages[k0].b))}}})
+			if e != nil || check.Committed || check.Root.Commitment() != r.Commitment() {
+				t.Fatal("check-only identity", e)
+			}
+
 			c := charge5336{policy, gi, len(pages), changes, deletes, res.ChunkBytes, res.NodeBytes, r.ValueBytes, map[string]int64{}, map[string]int64{}}
 			for _, probes := range []string{"2", "4", "16"} {
 				for qi, q := range want.Queries[probes] {
