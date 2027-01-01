@@ -32,7 +32,7 @@ D = [
  ('keep: the head, not the generation asked for', 'src, err := s.TypedOpen(source, q.Generation)', 'src, err := s.TypedOpen(source, 0)'),
  ('keep: an operation that is repeated is not recognized', 'err == nil && old.Operation == q.Operation {\n		return s.VectorSnapshotAt', 'err == nil && false {\n		return s.VectorSnapshotAt'),
  ('keep: another collection goes on with a series', 'err != nil || was.Source.ID != source {', 'err != nil || was.Source.ID == "?" {'),
- ('another owner reads a snapshot', 's.ownHas(o, "tree", series, none)', 's.ownHas(nil, "tree", series, none)'),
+ ('another owner reads a snapshot', 'func (s *Store) ownSnapshot(o *owner, name string) error {\n', 'func (s *Store) ownSnapshot(o *owner, name string) error {\n	if o != nil {\n		return nil\n	}\n'),
  ('another owner goes on with a series', 'if err := s.ownHas(o, "tree", x.Series, errVectorSnap); err != nil {', 'if err := s.ownHas(nil, "tree", x.Series, errVectorSnap); err != nil {'),
  ('a new series is nobody\'s', 's.ownClaims([]ownClaim{{o, ownKey{"tree", series}}}); err != nil {', 's.ownClaims(nil); err != nil {'),
  ('an index that is dear to open ends the request', '	case errors.Is(err, errVectorBudget): // the rows may be here\n		return nil, id', '	case false:\n		return nil, id'),
