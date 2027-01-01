@@ -61,7 +61,9 @@ type VectorFound struct {
 	Effort   int      `json:"effort,omitempty"`
 	Recall   float64  `json:"recall_measured,omitempty"` // of the index at this effort, on the questions it was tuned with
 	Why      []string `json:"why,omitempty"`
-	Compared int64    `json:"compared"` // distances computed, over all questions
+	Widened  int      `json:"widened,omitempty"`       // auto: questions whose answer still changed when it was looked for four times as wide, and were asked on
+	Instead  int      `json:"exact_instead,omitempty"` // and those among them that were answered exactly in the end
+	Compared int64    `json:"compared"`                // distances computed, over all questions
 	Rows     int      `json:"rows_fetched"`
 	FindMS   float64  `json:"find_ms"`
 	FetchMS  float64  `json:"fetch_ms"`
@@ -314,11 +316,34 @@ func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int
 			return hits, err
 		}
 		hits := make([][]VectorCandidate, len(asks))
-		var compared, whole atomic.Int64
+		settle := q.Mode != "approx" && q.Effort == 0
+		if settle {
+			effort = max(effort, vqSettle)
+		}
+		var compared, whole, widened, instead atomic.Int64
 		err := vqEach(len(asks), true, func(i int) error {
-			h, n, complete, err := x.search(ctx, asks[i], k, effort)
-			hits[i] = h
+			l, n, complete, err := x.search(ctx, asks[i], k, effort)
 			compared.Add(n)
+			for e, steps := 4*effort, 0; err == nil && settle && !complete; e, steps = 4*e, steps+1 {
+				was := l
+				l, n, complete, err = x.search(ctx, asks[i], k, min(e, recScanMax))
+				if compared.Add(n); err != nil || complete || slices.Equal(was, l) {
+					break
+				}
+				if steps == 0 {
+					widened.Add(1)
+				}
+				if 4*n > a.t.rd.root.Rows { // the next step costs what all rows do
+					instead.Add(1)
+					var all [][]VectorCandidate
+					if all, err = a.scan(ctx, nil, asks[i:i+1], k, &n); err == nil {
+						l, complete = all[0], true
+						compared.Add(a.t.rd.root.Rows)
+					}
+					break
+				}
+			}
+			hits[i] = l
 			whole.Add(int64(b2i(complete)))
 			return err
 		})
@@ -326,6 +351,7 @@ func (a *vqAt) byIndex(ctx context.Context, q *VectorQuery, asks [][]byte, k int
 			return nil, err
 		}
 		st.Compared, st.Complete = st.Compared+compared.Load(), whole.Load() == int64(len(asks))
+		st.Widened, st.Instead = int(widened.Load()), int(instead.Load())
 		return hits, nil
 	}
 	return nil, nil
@@ -393,6 +419,11 @@ func (a *vqAt) fetch(q *VectorQuery, hits [][]VectorCandidate, st *VectorFound) 
 // answered exactly and by the index at growing efforts. A query that wants a recall gets the least effort whose measured mean, less two
 // standard errors, reaches it; if none does, it is answered exactly. The promise is a mean over questions like those of the measurement, not
 // of each question: the worst tenth is in the table too, and mode exact is there for who needs all.
+//
+// A question unlike those finds less. With the means of two rows as questions an index that had measured 0.99 found 0.74, and nothing in such a
+// question or the distances of its answer gives it away (DF251 raw/lab.txt). What does is its answer: it changes when it is looked for
+// wider. So mode auto asks again, four times as wide, until the answer stays the same, and asks the rows when going on would cost as much. Those
+// means then find 0.92 to 0.99, noise 0.98: near the promise, still not a guarantee. Mode approx and a named effort are taken as they are.
 
 // VectorRecall is one line of such a table.
 type VectorRecall struct {
@@ -407,6 +438,8 @@ type VectorRecall struct {
 }
 
 const vqRecall = 0.95 // wanted when a request says nothing
+
+var vqSettle = 64 // the least effort that mode auto begins with; a variable for tests
 
 // vqEffort chooses an effort; no says why there is none.
 func vqEffort(l []VectorRecall, q *VectorQuery, k int) (effort int, recall float64, no string) {
