@@ -201712,6 +201712,7 @@ func (r *VolumeRoot) refs() []volRef {
 type volState struct {
 	idxSeq   atomic.Uint64 // changes when another collection is an index than idxKnown has (DF247)
 	idxKnown atomic.Pointer[idxKnown]
+	ann      annCache // of vector indexes (section 16zz11)
 	mu       sync.Mutex
 	writers  map[string]*VolumeWriter
 	trees    map[string]*FileTree // open file tree writers (section 16za)
@@ -306582,7 +306583,7 @@ func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) er
 			return fmt.Errorf("%w: %s and %s: a collection is typed from its first generation or never", errRecordsTyped, p.id, p.src.id)
 		}
 		next = p.rsrc.root.as(next)
-		if _, _, is := idxNoteParse(p.rsrc.root.Note); is && note == "" { // an index is one by its note (section 16zz7)
+		if idxDerived(p.rsrc.root.Note) && note == "" { // an index is one by its note (section 16zz7)
 			next.Note = p.rsrc.root.Note
 		}
 		if p.src.id != p.id { // not an older state of its own
@@ -329626,7 +329627,7 @@ func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsR
 	defer rd.Close()
 	defer s.beginOp()()
 	src := rd.root
-	if _, _, is := idxNoteParse(src.Note); is && note == "" {
+	if idxDerived(src.Note) && note == "" {
 		note = src.Note // a fork of an index is an index of the same source (section 16zz7)
 	}
 	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
@@ -330138,8 +330139,8 @@ func (b *RecordBatch) check() error {
 	if len(b.Ops) == 0 || len(b.Ops) > recBatchOps {
 		return fmt.Errorf("%w: a batch has 1 to %d operations", errRecords, recBatchOps)
 	}
-	if len(b.Note) > recMaxNote || !b.index && strings.HasPrefix(b.Note, idxNote) {
-		return fmt.Errorf("%w: a note has at most %d bytes and does not begin with %q", errRecords, recMaxNote, idxNote)
+	if len(b.Note) > recMaxNote || !b.index && idxDerived(b.Note) {
+		return fmt.Errorf("%w: a note has at most %d bytes and does not begin with %q or %q", errRecords, recMaxNote, idxNote, annNote)
 	}
 	var total int64
 	seen := make(map[string]struct{}, len(b.Ops))
@@ -330242,7 +330243,7 @@ func (r *RecordsRoot) plain(index bool) error {
 	if r.Schema > 0 {
 		return fmt.Errorf("%w: change it by typed batches", errRecordsTyped)
 	}
-	if _, _, is := idxNoteParse(r.Note); is && !index {
+	if idxDerived(r.Note) && !index {
 		return fmt.Errorf("%w: %s", errIndexRecords, r.ID)
 	}
 	return nil
@@ -337331,7 +337332,7 @@ func (s *Store) indexCreateAs(id string, def IndexDef, o IndexRefreshOptions) (*
 		return nil, err
 	}
 	defer src.Close()
-	if _, _, is := idxNoteParse(src.root.Note); is {
+	if idxDerived(src.root.Note) {
 		return nil, fmt.Errorf("%w: the source is an index", errIndex)
 	}
 	if err := s.ownDerived("records", def.Source, "records", id); err != nil { // an owner's index is the owner's
@@ -342543,7 +342544,7 @@ func (s *Store) recMergeOf(ours *RecordsReader, q *RecordsMergeRequest) (p *recM
 			rd.Close()
 		}
 	}
-	if _, _, is := idxNoteParse(ours.root.Note); is {
+	if idxDerived(ours.root.Note) {
 		return nil, done, fmt.Errorf("%w: %s", errIndexRecords, ours.root.ID)
 	}
 	theirs, err := s.RecordsOpen(q.From.ID, q.From.Generation)
@@ -342566,6 +342567,13 @@ func (s *Store) recMergeOf(ours *RecordsReader, q *RecordsMergeRequest) (p *recM
 // indexNext is the next generation of an index for the one that root at of the transaction makes of its source.
 func indexNext(s *Store, at int, source string) rootNext {
 	return func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		if _, _, is := annNoteParse(head.root.Note); is { // a vector index (section 16zz11)
+			b, err := s.annFollow(head, made[at].reader(s), source)
+			if err != nil {
+				return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
+			}
+			return s.recPut(head.root, cmp.Or(b.over, head.root), b, sink)
+		}
 		ix, err := idxRead(head)
 		if err != nil {
 			return nil, err
@@ -342684,7 +342692,7 @@ func (x *captureSide) forkRecords(s *Store, i int, made map[string]int, r *Trans
 
 // mergeRecords is mergeTree for a collection.
 func (s *Store) mergeRecords(x *mergedMember, base, ours, theirs *captureSide, b, o, j int, take string, resolve []RecordsResolve, limit int) error {
-	if _, _, is := idxNoteParse(ours.records(o).Note); is {
+	if idxDerived(ours.records(o).Note) {
 		return nil // it follows its source
 	}
 	at := func(c *captureSide, i int) RecordsAt {
