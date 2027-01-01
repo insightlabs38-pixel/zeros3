@@ -1,0 +1,53 @@
+=== RUN   TestNativeHtsgetReference5006
+    reference_test.go:105: query=0 region=1:9999918-9999919 records=1 pages=1 bytes_read=18722 SHA=e83f84a8767b971340e0221b778aa9915c8944736134622119e815b8baf54643
+    reference_test.go:105: query=1 region=1:10000042-10000081 records=39 pages=1 bytes_read=18722 SHA=05c976f27fd1c6a8fa86dfb03813b085493e45943d3a3648a183a25ab182a74e
+    reference_test.go:105: query=2 region=2:4999963-5000213 records=162 pages=1 bytes_read=22141 SHA=068c0b0c88d07ec2fa534f7b87853962ae84614a4e5763c2494ac65a70199989
+    reference_test.go:105: query=3 region=2:5000104-5000105 records=1 pages=1 bytes_read=22141 SHA=5d4a5c6697708b80ff3ffb79920ebe910749e7ef49f5fbec05e76ec773189d53
+    reference_test.go:105: query=4 region=10:3000082-3000121 records=39 pages=1 bytes_read=22929 SHA=86199150128fb2d437adac0d9e84e5f660ecc9523c4092ae3e620250908906fd
+    reference_test.go:105: query=5 region=1:9999951-10000201 records=158 pages=1 bytes_read=18722 SHA=854b813cb750fe257d25a643df74c755c8010483ae0a876943074df824debb8d
+    reference_test.go:105: query=6 region=1:10000075-10000076 records=1 pages=1 bytes_read=18722 SHA=fd5ea6fcaae43951c9753d746bbf7aa3e68cce9b40d9101b7040ae815ddfbabf
+    reference_test.go:105: query=7 region=2:4999996-5000035 records=39 pages=1 bytes_read=22141 SHA=68231b7a7ad47bc9b9a7d3610efe70b70b580586357f0636e893eab8143c28df
+    reference_test.go:105: query=8 region=10:2999991-3000241 records=199 pages=1 bytes_read=22929 SHA=6c9b876488cb8191d3315505ca01458eb843fcc669e6688d758d9b02a2b4702a
+    reference_test.go:105: query=9 region=10:3000115-3000116 records=1 pages=1 bytes_read=22929 SHA=9ba407bd9e7006310c2e143d5da3141e3c1ba8bc9772da1616ecb9aa3730d8e9
+    reference_test.go:105: query=10 region=1:9999984-10000023 records=39 pages=1 bytes_read=18722 SHA=9a31330a2f2480ccfff30b7220a32cdae6ee678b2b9ba3f3b0b35e1747220dab
+    reference_test.go:105: query=11 region=2:4999905-5000155 records=219 pages=1 bytes_read=22141 SHA=65d9147a30159559590d8c67bcc100fdbab68370c8e3c8f6e87a376622f6114c
+    reference_test.go:105: query=12 region=2:5000029-5000030 records=1 pages=1 bytes_read=22141 SHA=edd5d78ed4cb9422bf2b03c1e7e39a087706bb307f0d8a10a837711280d741d7
+    reference_test.go:105: query=13 region=10:3000024-3000063 records=39 pages=1 bytes_read=22929 SHA=b20e6741005edc36284aa5e40830129b638fbba658c678fc8c153282e0a49405
+    reference_test.go:105: query=14 region=10:3000148-3000398 records=42 pages=1 bytes_read=22929 SHA=05acd454e74ca83c129ff4e50cef1b4c12cbb7097c4a72a3fec87f55ad8a3f18
+    reference_test.go:105: query=15 region=1:10000017-10000018 records=1 pages=1 bytes_read=18722 SHA=4cd237bacad82d5b9580db73a22bb2bd07ae268eb8309ad7ac4bca1e6c26f759
+    reference_test.go:105: query=16 region=2:4999938-4999977 records=39 pages=1 bytes_read=22141 SHA=368306dfa3042325a1a61e0910d6a2248f506b1b7ba769b944a21a984b743ba5
+    reference_test.go:105: query=17 region=2:5000079-5000329 records=46 pages=1 bytes_read=22141 SHA=d8766605343e6047ed39b419af65889aecc87e53cac01d30cce5dcea50cce7f4
+    reference_test.go:105: query=18 region=10:3000057-3000058 records=1 pages=1 bytes_read=22929 SHA=e634dfbe22f37ee0d48d3188716945dc942df521f88a0a482ed55629a6b7755e
+    reference_test.go:105: query=19 region=1:9999909-9999948 records=30 pages=1 bytes_read=18722 SHA=20d51405ebf99f955a22e84b157daea5c1ea12b1c8cc7849c6589d32aace46ba
+    reference_test.go:105: query=20 region=1:10000050-10000300 records=59 pages=1 bytes_read=18722 SHA=85021c2ad88995699f9312fe18238ae5f1f033318899e3863a179614d90f44aa
+    reference_test.go:105: query=21 region=2:4999971-4999972 records=1 pages=1 bytes_read=22141 SHA=c0aa59f8661a50232c4a15dd3bd7e66a85026f7448ab45fd8b6d23fb7ae1cb95
+    reference_test.go:105: query=22 region=2:5000112-5000151 records=13 pages=1 bytes_read=22141 SHA=6787c260d8101568ee8474e0eed2382b028528b932f390ad4d03983d16964178
+    reference_test.go:105: query=23 region=10:3000090-3000340 records=100 pages=1 bytes_read=22929 SHA=cf24af4dab83e7374a41b4ffdcc149cc0473b6f1d6016f77f80ba80bd1af304d
+    reference_test.go:105: query=24 region=1:9999942-9999943 records=1 pages=1 bytes_read=18722 SHA=d2a050a3866686ee72447f2b0271fea5fe0187685146adb43c48411290b78ca5
+    reference_test.go:105: query=25 region=1:10000083-10000122 records=26 pages=1 bytes_read=18722 SHA=a17774dad8d3b87cb17d8c8f8745047b1bf375c509f5f189d458e61a1f428844
+    reference_test.go:105: query=26 region=2:5000004-5000254 records=121 pages=1 bytes_read=22141 SHA=df350b224f0c8b170ac24d645f301431188a31d35f2545e285f97b5e93cff519
+    reference_test.go:105: query=27 region=10:2999999-3000000 records=1 pages=1 bytes_read=22929 SHA=dc51bfe327c11b87f6f806a931f10f8fd6da11d8513a5525838923561e53c5c5
+    reference_test.go:105: query=28 region=10:3000123-3000162 records=39 pages=1 bytes_read=22929 SHA=9701210fdb296c647490b49dc84cf733160098ddf5017c27d7366bc7547ff565
+    reference_test.go:105: query=29 region=1:9999975-10000225 records=134 pages=1 bytes_read=18722 SHA=ea6c84d4db943afc3db9b1c58673c3004cbfd7d29057b9d23af86923084c2403
+    reference_test.go:105: query=30 region=2:4999913-4999914 records=1 pages=1 bytes_read=22141 SHA=6ab496619caffd9b983090a303712389c610e0dc36fa8fa5a9f9062a9c167bd2
+    reference_test.go:105: query=31 region=2:5000037-5000076 records=39 pages=1 bytes_read=22141 SHA=62623c2999ad4747628779252e2b4d871ab3c8982a4d90dba0a5d4dd371fb132
+    reference_test.go:105: query=32 region=10:3000032-3000282 records=158 pages=1 bytes_read=22929 SHA=71388a0e8879e052bb7db1f4f5f1c18a1f63b18ee417397ca7ad8d4e94257b26
+    reference_test.go:105: query=33 region=10:3000156-3000157 records=1 pages=1 bytes_read=22929 SHA=6c2c99c1bb08bb220682e679a8ed0b80ab1cd26d87fee4a96e0a1e812f6a607f
+    reference_test.go:105: query=34 region=1:10000025-10000064 records=39 pages=1 bytes_read=18722 SHA=5dd59ce67baa6d76ebc3cc0fb9a2c67ec738c88cf9ce1b41131faa98799c2d64
+    reference_test.go:105: query=35 region=2:4999946-5000196 records=179 pages=1 bytes_read=22141 SHA=9e453b7cb8ac70a029cfe1a46e512488c4fac7974a0353a07133c2420a3c0201
+    reference_test.go:105: query=36 region=2:5000070-5000071 records=1 pages=1 bytes_read=22141 SHA=643786a21567922dd8bf371ae44c8fff9c668f4b731707411ae084029128d9bd
+    reference_test.go:105: query=37 region=10:3000065-3000104 records=39 pages=1 bytes_read=22929 SHA=e671616736e598a7ada5ddee1bfdbc41cb658ca7d8314e42e183657bdc4ea24f
+    reference_test.go:105: query=38 region=1:9999917-10000167 records=191 pages=1 bytes_read=18722 SHA=b9f3b05c30300eb8c638988750f8a16ad0791a5cf6bd1da8557fc0c5d1b85b4b
+    reference_test.go:105: query=39 region=1:10000058-10000059 records=1 pages=1 bytes_read=18722 SHA=acd0193cfb96e2d2c345feb99feb826c68ffe8f6aad5dbbbc61922b27fdb6631
+    reference_test.go:105: query=40 region=2:4999979-5000018 records=39 pages=1 bytes_read=22141 SHA=5e290683146dc90c99b2e864ad247cdcd83635430110c2c35bcbbb4f5f534312
+    reference_test.go:105: query=41 region=2:5000103-5000353 records=22 pages=1 bytes_read=22141 SHA=7a568a04a5cf2fda2a3af3449ebf9d22dc97c796ac3a1178cb5f7f14d9f0ac47
+    reference_test.go:105: query=42 region=10:3000098-3000099 records=1 pages=1 bytes_read=22929 SHA=c233b1b435e45acfa9fac7bda4bd05fbf761d8fd27f14922900be5f9d3d61004
+    reference_test.go:105: query=43 region=1:9999950-9999989 records=39 pages=1 bytes_read=18722 SHA=0262583b13563f688b9e1e2d828147fcf35ad6addcd6c1c511b94aab9a2c6d30
+    reference_test.go:105: query=44 region=1:10000091-10000341 records=18 pages=1 bytes_read=18722 SHA=629b64a65395e93fac8b1a97299930b7db41bfa098e18aa98b065b00955448b4
+    reference_test.go:105: query=45 region=2:5000012-5000013 records=1 pages=1 bytes_read=22141 SHA=e4cc7372f5d627f21a1c6158b27f9bd91df033fc9c151c359f641a47d1ed2f39
+    reference_test.go:105: query=46 region=10:2999990-3000029 records=39 pages=1 bytes_read=22929 SHA=0671ce04f2b7e4589a76d3c83a99b59ed1bafb1ceba3bab53fc1db79d3e21080
+    reference_test.go:105: query=47 region=10:3000131-3000381 records=59 pages=1 bytes_read=22929 SHA=b0b356e95d5fc1cac339fa42634f0951166831509bfae7e1d51873f39d71a150
+    reference_test.go:62: native_longrefs rows=192 root=6289ae08fdc5a0452869035d090e11e490725e78104a126f6dde35c92538183a SHA=77b00d04d99bc2f95c66df40a4d9c36178699ae208e5b3f6180cf4506ddf3eeb
+--- PASS: TestNativeHtsgetReference5006 (0.03s)
+PASS
+ok  	command-line-arguments	0.040s
