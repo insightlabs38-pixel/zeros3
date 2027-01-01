@@ -1,1 +1,3 @@
 Candidate pending native qualification. Exact direct DF251 clean preflight0ffde73840b8637ff99ea248f1e511e4597b7413 SHA61955e3f86b4ecb3888cf7ccc8d0c6333405bce15be45514522d21eaceeb54eb. Existing immutable source and raw range verification, parsed directory, raw selected windows and CLI. 26 actual files,14,880 points,750 windows independent expected; no native acceptance yet.
+
+Initial native compile exited1: missing invocation on CLI error closure, no test executed; exact initial patch/inputs/build log preserved. Corrected invocation only, new exact preflight7ee3b593845dbaaeb3020ecab61dc05ca47c2052 SHA351ee5fba02f593d72b7227f8efcdf44cc6c79b1b12381beb3da846f01339c02 clean replay. Same source/tests/producer pending native retry.

@@ -1,1 +1,3 @@
 Direct DF251 candidate preflight15f0634a6ea7585210e7922fe98b9ebeebf68fac SHAa2daab3c60147fb92ca73241bb0f0287c80a0079b28dc7c8106fca04a3a1e77b replay0. Twelve actual exact prior standard archives/384 independent official selected again, native pin/CLI and bounded table/empty/cancellation/short reader/writer controls. Native/official pending.
+
+Pre-queue review caught the identical missing closure invocation in CLI. Corrected before native build; initial source and preflight retained. Correct exact preflightb8ec3f469183c5ac4ca8397de765cc083dd63ed6 SHAa3ab3bb49d277c68740a16a7a93c8a003d6b10c7afae05fcd3441f5aedc47059 replay0.

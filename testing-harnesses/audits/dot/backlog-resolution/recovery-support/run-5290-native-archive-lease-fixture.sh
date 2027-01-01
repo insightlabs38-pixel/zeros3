@@ -13,10 +13,10 @@ printf '0a54d87fa3bde61e7b47e7896390547c151665c425f1c86a0a5781a386ad30b9  owner2
 if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ')" -lt 1800000000;then go clean -cache;fi
 build=$(mktemp -d "$TMPDIR/archive-lease5290.XXXXXX");trap 'rm -rf -- "$build"' EXIT
 export ZS_LEASE_FIXTURE5290="$build/fixture"
-cp owner247/zeros3.go studies/5290/reference_test.go "$build/"
+cp owner247/zeros3.go studies/5290/reference_test.go owner_helpers1467_test.go "$build/"
 go version >"$out/go-version.txt"
 set +e
-(cd "$build"; GOGC=90 go test -v -run '^TestCaptureAuthorityLeaseFixture5290$' -timeout=15m zeros3.go reference_test.go) >"$out/native-stage.txt" 2>&1
+(cd "$build"; GOGC=90 go test -v -run '^TestCaptureAuthorityLeaseFixture5290$' -timeout=15m zeros3.go reference_test.go owner_helpers1467_test.go) >"$out/native-stage.txt" 2>&1
 rc=$?;set -e;echo "$rc" >"$out/native-stage.exit";if [[ "$rc" != 0 ]];then echo "$rc" >"$out/native-reference.exit";exit "$rc";fi
 python - "$ZS_LEASE_FIXTURE5290" "$out" <<'PY'
 import json, hashlib, pathlib, sys, zipfile

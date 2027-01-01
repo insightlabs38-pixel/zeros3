@@ -1,0 +1,13 @@
+=== RUN   TestZstdSeekableComposeActual5289
+    reference_test.go:243: owner-r1-r2 ordinary named=0 copied=0 literal=3971190 pieces=1 delta={Logical:1329734 Allocated:1335296 Files:1}
+    reference_test.go:243: owner-r1-r2 unmerged named=2696362 copied=606733 literal=668095 pieces=128 delta={Logical:1155384 Allocated:1159168 Files:1}
+    reference_test.go:243: owner-r1-r2 merged named=3273348 copied=29747 literal=668095 pieces=17 delta={Logical:647513 Allocated:651264 Files:1}
+    reference_test.go:243: photo-r0-r1 ordinary named=0 copied=0 literal=1157149 pieces=1 delta={Logical:108018 Allocated:114688 Files:1}
+    reference_test.go:243: photo-r0-r1 unmerged named=1020482 copied=119919 literal=16748 pieces=25 delta={Logical:113106 Allocated:118784 Files:1}
+    reference_test.go:243: photo-r0-r1 merged named=1140401 copied=0 literal=16748 pieces=3 delta={Logical:18856 Allocated:24576 Files:1}
+    reference_test.go:243: photo-r1-r2 ordinary named=0 copied=0 literal=1157435 pieces=1 delta={Logical:236835 Allocated:241664 Files:1}
+    reference_test.go:243: photo-r1-r2 unmerged named=988118 copied=119919 literal=49398 pieces=25 delta={Logical:145830 Allocated:151552 Files:1}
+    reference_test.go:243: photo-r1-r2 merged named=1108037 copied=0 literal=49398 pieces=5 delta={Logical:51675 Allocated:57344 Files:1}
+--- PASS: TestZstdSeekableComposeActual5289 (3.06s)
+PASS
+ok  	command-line-arguments	3.089s

@@ -1,0 +1,1 @@
+Initial exact DF247 fixture build exited1 because previous test-only PutObject helper was not included. Preserved original runner, inputs and compiler result. Retry includes the existing exact owner_helpers1467_test.go already used by prior studies, no reference/native source change or test weakening. Pending actual native fixture.

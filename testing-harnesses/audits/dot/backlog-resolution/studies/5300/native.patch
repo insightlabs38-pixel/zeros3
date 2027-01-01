@@ -231,5 +231,5 @@
 +		defer s.Close()
 +		_, e = s.FileTreeWriteZstdSeekable(context.Background(), av[0], *gen, av[1], os.Stdout, o)
 +		return e
-+	})
++	}())
 +}

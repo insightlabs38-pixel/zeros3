@@ -800,5 +800,5 @@ func runClassicCDFRead(args []string) {
 			}
 			return e
 		})
-	})
+	}())
 }

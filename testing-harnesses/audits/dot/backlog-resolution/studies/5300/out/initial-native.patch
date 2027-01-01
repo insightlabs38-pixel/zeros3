@@ -1,0 +1,235 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -215999,6 +215999,7 @@
+                                           bring what BRANCH, a fork, did into TREE as its next generation; with
+                                           conflicts, which are listed, nothing changes
+   check TREE | digest TREE
++  zstd-seek-write TREE PATH [-fixed]  standard seekable-Zstd archive, content-defined frames by default
+   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
+ -gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
+ -expect N refuses a change unless the head is generation N. Flags come before the arguments.`
+@@ -216045,6 +216046,10 @@
+ }
+ 
+ func runTree(args []string) {
++	if len(args) > 0 && args[0] == "zstd-seek-write" {
++		runZstdSeekableWrite(args[1:])
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprintln(os.Stderr, treeUsage)
+ 		os.Exit(2)
+@@ -374798,3 +374803,213 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++type ZstdSeekableWriteOptions struct {
++	// Fixed uses equal 64KiB frames. The default uses the engine's existing
++	// content-defined boundary function for reusable standard frame identities.
++	Fixed         bool
++	MaxTableBytes int64
++}
++type ZstdSeekableWriteInfo struct {
++	PlainBytes, EncodedBytes, Frames, TableBytes int64
++	PlainSHA256, EncodedSHA256                   string
++	Fixed                                        bool
++}
++type FileTreeSeekableWriteInfo struct {
++	Tree, TreeCommitment, Path string
++	TreeGeneration             uint64
++	Stream                     ZstdSeekableWriteInfo
++}
++
++// WriteZstdSeekable emits standard seekable Zstd with frame and seek-entry
++// checksums. It holds one bounded plaintext frame plus the bounded seek table.
++// If any operation fails, output may be partial and no successful receipt is
++// returned; publish an output file only after this function succeeds.
++func WriteZstdSeekable(ctx context.Context, in io.Reader, out io.Writer, o ZstdSeekableWriteOptions) (ZstdSeekableWriteInfo, error) {
++	var zero ZstdSeekableWriteInfo
++	err := func(s string) error { return fmt.Errorf("seekable zstd writer: %s", s) }
++	if ctx == nil || in == nil || out == nil {
++		return zero, err("arguments")
++	}
++	if e := ctx.Err(); e != nil {
++		return zero, e
++	}
++	if o.MaxTableBytes == 0 {
++		o.MaxTableBytes = 64 << 20
++	}
++	if o.MaxTableBytes < 17 || o.MaxTableBytes > int64(math.MaxInt) || o.MaxTableBytes > int64(math.MaxUint32)+8 {
++		return zero, err("table budget")
++	}
++	frameCap := cdcMaxChunkSize
++	if o.Fixed {
++		frameCap = cdcTargetChunkSize
++	}
++	buf := make([]byte, frameCap)
++	n := 0
++	final := false
++	var table []byte
++	var count, plainBytes, written int64
++	ph, wh := sha256.New(), sha256.New()
++	emit := func(b []byte) error {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		if int64(len(b)) > math.MaxInt64-written {
++			return err("output size overflow")
++		}
++		k, e := out.Write(b)
++		if e != nil {
++			return e
++		}
++		if k != len(b) {
++			return io.ErrShortWrite
++		}
++		written += int64(k)
++		wh.Write(b)
++		return nil
++	}
++	for {
++		if e := ctx.Err(); e != nil {
++			return zero, e
++		}
++		if !final && n < frameCap {
++			// Unlike io.ReadFull, observe cancellation between short source reads and
++			// fail a persistently non-progressing reader without changing valid streams.
++			idle := 0
++			for n < frameCap {
++				if e := ctx.Err(); e != nil {
++					return zero, e
++				}
++				k, e := in.Read(buf[n:])
++				if k < 0 || k > frameCap-n {
++					return zero, err("reader count")
++				}
++				n += k
++				if e == io.EOF {
++					final = true
++					break
++				}
++				if e != nil {
++					return zero, e
++				}
++				if k == 0 {
++					idle++
++					if idle == 100 {
++						return zero, io.ErrNoProgress
++					}
++				} else {
++					idle = 0
++				}
++			}
++		}
++		if n == 0 {
++			if final {
++				break
++			}
++			continue
++		}
++		cut := n
++		if !o.Fixed {
++			cut = findCDCBoundary(buf[:n])
++		}
++		if cut < 1 || cut > n {
++			return zero, err("frame boundary")
++		}
++		if int64(len(table))+12+17 > o.MaxTableBytes || count >= math.MaxUint32 {
++			return zero, err("seek table capacity")
++		}
++		if int64(cut) > math.MaxInt64-plainBytes {
++			return zero, err("plain size overflow")
++		}
++		raw := buf[:cut]
++		wire := arrayZstd(raw, true)
++		if len(wire) == 0 || uint64(len(wire)) > math.MaxUint32 {
++			return zero, err("encoded frame extent")
++		}
++		if e := emit(wire); e != nil {
++			return zero, e
++		}
++		ph.Write(raw)
++		plainBytes += int64(cut)
++		checksum := repZSnewXXH64()
++		checksum.write(raw)
++		table = binary.LittleEndian.AppendUint32(table, uint32(len(wire)))
++		table = binary.LittleEndian.AppendUint32(table, uint32(cut))
++		table = binary.LittleEndian.AppendUint32(table, uint32(checksum.sum()))
++		count++
++		copy(buf, buf[cut:n])
++		n -= cut
++	}
++	footer := binary.LittleEndian.AppendUint32(nil, uint32(count))
++	footer = append(footer, 128)
++	footer = binary.LittleEndian.AppendUint32(footer, 0x8f92eab1)
++	if uint64(len(table))+uint64(len(footer)) > math.MaxUint32 {
++		return zero, err("seek table extent")
++	}
++	header := binary.LittleEndian.AppendUint32(nil, 0x184d2a5e)
++	header = binary.LittleEndian.AppendUint32(header, uint32(len(table)+len(footer)))
++	for _, b := range [][]byte{header, table, footer} {
++		if e := emit(b); e != nil {
++			return zero, e
++		}
++	}
++	return ZstdSeekableWriteInfo{PlainBytes: plainBytes, EncodedBytes: written, Frames: count, TableBytes: int64(len(table) + 17), PlainSHA256: fmt.Sprintf("%x", ph.Sum(nil)), EncodedSHA256: fmt.Sprintf("%x", wh.Sum(nil)), Fixed: o.Fixed}, nil
++}
++
++// FileTreeWriteZstdSeekable reads an exact pinned immutable native source,
++// emitting a standard external archive without changing the source tree.
++func (s *Store) FileTreeWriteZstdSeekable(ctx context.Context, tree string, gen uint64, path string, out io.Writer, o ZstdSeekableWriteOptions) (FileTreeSeekableWriteInfo, error) {
++	var zero FileTreeSeekableWriteInfo
++	if ctx == nil {
++		return zero, errors.New("seekable zstd writer: context required")
++	}
++	if e := ctx.Err(); e != nil {
++		return zero, e
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return zero, e
++	}
++	defer r.Close()
++	f, e := r.Open(path)
++	if e != nil {
++		return zero, e
++	}
++	info, e := WriteZstdSeekable(ctx, io.NewSectionReader(f, 0, f.Info.Size), out, o)
++	if e != nil {
++		return zero, e
++	}
++	if info.PlainBytes != f.Info.Size {
++		return zero, io.ErrUnexpectedEOF
++	}
++	return FileTreeSeekableWriteInfo{Tree: r.root.Tree, TreeGeneration: r.root.Gen, TreeCommitment: fmt.Sprintf("%x", r.root.commit), Path: path, Stream: info}, nil
++}
++func runZstdSeekableWrite(args []string) {
++	f := flag.NewFlagSet("tree zstd-seek-write", flag.ExitOnError)
++	db := f.String("store", "./zeros3-data", "offline native store")
++	gen := f.Uint64("gen", 0, "pinned native generation")
++	var o ZstdSeekableWriteOptions
++	f.BoolVar(&o.Fixed, "fixed", false, "fixed 64KiB frames instead of content-defined")
++	f.Int64Var(&o.MaxTableBytes, "max-table-bytes", 0, "seek table byte budget")
++	av := recordsArgs(f, args)
++	if len(av) != 2 {
++		treeFail(errors.New("seekable zstd writer: provide TREE PATH"))
++	}
++	treeFail(func() error {
++		if _, e := os.Stat(filepath.Join(*db, "FORMAT.json")); e != nil {
++			return e
++		}
++		lock, e := acquireStoreLock(*db, false)
++		if e != nil {
++			return e
++		}
++		defer lock.release()
++		s, e := OpenStoreShared(*db)
++		if e != nil {
++			return e
++		}
++		defer s.Close()
++		_, e = s.FileTreeWriteZstdSeekable(context.Background(), av[0], *gen, av[1], os.Stdout, o)
++		return e
++	})
++}
