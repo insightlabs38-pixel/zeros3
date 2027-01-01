@@ -1,0 +1,28 @@
+TestAstraSequenceMoves
+TestDF135BlockRoundTrip
+TestDF135BlockDamage
+TestDF135StaticFrames
+TestDF135StaticFrameMalformed
+TestDF135StaticRecords
+TestDF135WithReference
+=== RUN   TestAstraSequenceMoves
+--- PASS: TestAstraSequenceMoves (0.02s)
+=== RUN   TestDF135BlockRoundTrip
+--- PASS: TestDF135BlockRoundTrip (0.44s)
+=== RUN   TestDF135BlockDamage
+--- PASS: TestDF135BlockDamage (0.41s)
+=== RUN   TestDF135StaticFrames
+    zeros3_df135_test.go:204: json, two bases "": 25278 -> 19958 bytes, 9 static frames
+    zeros3_df135_test.go:204: json, two bases "hot": 25278 -> 19958 bytes, 9 static frames
+    zeros3_df135_test.go:204: relocated code "": 65570 -> 47603 bytes, 5 static frames
+    zeros3_df135_test.go:204: relocated code "hot": 65570 -> 47603 bytes, 5 static frames
+    zeros3_df135_test.go:204: random "": 5105 -> 5105 bytes, 0 static frames
+    zeros3_df135_test.go:204: random "hot": 5105 -> 5105 bytes, 0 static frames
+--- PASS: TestDF135StaticFrames (1.19s)
+=== RUN   TestDF135StaticFrameMalformed
+--- PASS: TestDF135StaticFrameMalformed (0.75s)
+=== RUN   TestDF135StaticRecords
+--- PASS: TestDF135StaticRecords (2.46s)
+=== RUN   TestDF135WithReference
+--- PASS: TestDF135WithReference (0.79s)
+PASS
