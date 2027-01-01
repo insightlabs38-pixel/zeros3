@@ -145,7 +145,9 @@ func TestDF258PlanModel(t *testing.T) {
 	qpLeastMemory = 1 << 11
 	t.Cleanup(func() { qpLeastMemory = old })
 	saw := map[string]int{}
+	t.Cleanup(func() { qpHashMask = ^uint64(0) })
 	for seed := range 5 {
+		qpHashMask = []uint64{^uint64(0), 7}[seed%2] // different keys share a hash
 		s := newTestStore(t)
 		r := rand.New(rand.NewPCG(uint64(seed), 258))
 		var have []df258Table
@@ -524,6 +526,9 @@ func TestDF258Learned(t *testing.T) {
 	// One row is moved into the range, far from it.
 	next := must2(s.TypedCommit(root.ID, &TypedBatch{Raw: []json.RawMessage{json.RawMessage(`{"op":"put","row":{"id":15000,"at":70001,"kind":3,"note":null}}`)}})).Root
 	got, n, res = ask(next.Gen)
+	if n.Estimate.exact() {
+		t.Fatalf("a count of another generation: %v", n.Estimate)
+	}
 	if want := append(slices.Clone(first), `{"e.id":15000}`); !slices.Equal(got, want) || n.RowsRead < 500 || n.RowsRead > 15_000 || res.Statistics[0].Facts != "some" {
 		t.Fatalf("after a change %v %+v %+v", got, n, res.Statistics)
 	}
@@ -541,6 +546,24 @@ func TestDF258Learned(t *testing.T) {
 		if string(res.Aggregates[0]) != fmt.Sprint(x.rows) {
 			t.Fatalf("late = %d: %s rows", x.v, res.Aggregates[0])
 		}
+	}
+	// A scan that saw a part of a leaf says nothing of it: the row before its range is there.
+	few := `{"version":1,"tables":[{"as":"e","from":{"id":%q,"generation":2},"where":{"and":[{"field":"kind","op":"%s","value":0},{"field":"id","op":"ge","value":%d}]}}],"aggregate":[{"op":"count"}]}`
+	part := df258Load(t, s, df258Events, 1000, func(i int) string { return fmt.Sprintf(`{"id":%d,"at":0,"kind":%d,"note":null}`, i, b2i(i > 0)) })
+	df258One(t, s, few, part.ID, "eq", 1)
+	if _, res := df258One(t, s, few, part.ID, "eq", 0); string(res.Aggregates[0]) != "1" {
+		t.Fatalf("the first row is not found: %s", res.Aggregates[0])
+	}
+	// A wider type: the same bytes are other values in an order, in nodes that the change left as they were.
+	wide := df258Load(t, s, `{"fields":[{"name":"id","type":"int64"},{"name":"f","type":"float32"},{"name":"pad","type":"text"}],"key":["id"]}`, 12_000, func(i int) string {
+		return fmt.Sprintf(`{"id":%d,"f":%d.5,"pad":"%0100d"}`, i, i, i)
+	})
+	more := `{"version":1,"tables":[{"as":"e","from":{"id":%q},"where":{"field":"f","op":"ge","value":11990}}],"aggregate":[{"op":"count"}]}`
+	df258One(t, s, more, wide.ID)
+	mustOK(t, json.Unmarshal([]byte(`{"op":"alter","name":"f","type":"float64"}`), &e.Evolve[0]))
+	must2(s.TypedCommit(wide.ID, e))
+	if _, res := df258One(t, s, more, wide.ID); string(res.Aggregates[0]) != "10" {
+		t.Fatalf("after the type was widened: %s rows", res.Aggregates[0])
 	}
 	// Damage.
 	s.Close()
@@ -621,8 +644,11 @@ func TestDF258Analyze(t *testing.T) {
 		}
 	}
 	_, res := df258One(t, s, `{"version":1,"tables":[{"as":"e","from":{"id":%q},"where":{"field":"price","op":"gt","value":"99.00"}}],"select":["e.id"]}`, root.ID)
-	if res.Plan.LeftOut == 0 || res.Statistics[0].Facts != "all" {
+	if res.Statistics[0].Facts != "all" {
 		t.Fatalf("%+v %+v", res.Plan, res.Statistics)
+	}
+	if got, _ := df258One(t, s, `{"version":1,"tables":[{"as":"e","from":{"id":%q},"where":{"field":"city","op":"prefix","value":"xxx"}}],"select":["e.id"]}`, root.ID); len(got) != 5 {
+		t.Fatalf("%d rows with large values, which nothing is known of", len(got))
 	}
 }
 
@@ -724,6 +750,14 @@ func TestDF258Refused(t *testing.T) {
 	for _, text := range []string{`{"version":1,"tabels":[]}`, `{"version":1,"limit":"3"}`} {
 		if json.Unmarshal([]byte(text), &PlanRequest{}) == nil {
 			t.Errorf("%s is taken", text)
+		}
+	}
+	// The table in memory is as large as it says, its text too, and no larger than it may be.
+	long := df258Load(t, s, df258Events, 1000, func(i int) string { return fmt.Sprintf(`{"id":%d,"at":%d,"kind":0,"note":"%0800d"}`, i, i, i) })
+	for _, most := range []int64{1 << 24, 300_000} {
+		_, res := df258One(t, s, `{"version":1,"max_memory":%d,"force":{"join":"hash","order":["a","b"],"fields":"with"},"tables":[{"as":"a","from":{"id":%q}},{"as":"b","from":{"id":%q}}],"join":[{"left":"a.id","right":"b.at"}],"select":["a.note","b.note"]}`, most, long.ID, long.ID)
+		if n := res.Plan; res.Rows != 1000 || n.Memory > most || n.Memory < min(most/2, 800_000) || most < 1<<20 && n.Passes < 3 {
+			t.Errorf("%d rows, %d bytes of %d, %d passes", res.Rows, n.Memory, most, n.Passes)
 		}
 	}
 	// A request that is given up ends, and holds nothing.

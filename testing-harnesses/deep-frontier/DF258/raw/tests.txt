@@ -1,0 +1,20 @@
+# DF258 tests. Go 1.27.5, 4 vCPU, 15 GiB. Engine blob 0b9583334bf4909a4378a8ca80d7e3a5e31ce685
+race rc=0 42s: 11 pass 0 fail
+normal rc=0 79s: 35 pass 0 fail
+retire-all rc=0 79s: 35 pass 0 fail
+Selection (35 tests): the 11 of this section; TestDF247Query*, TestDF250*, TestDF251QueryModel, TestDF245IndexModel, TestDF236RecordsModel, TestDF239Owners (the query path
+and routes that changed); TestDF213* (the facts file, whose get and put were split). normal, and retire-all (ZEROS3_G1_RETIRE_ALL=1); race: TestDF258* alone.
+fuzz: FuzzDF258Facts 20 s, no finding, on blob 11352d1b (the decoder is the same). go vet, also with df258lab and df258ab: clean.
+TestDF45ProducerIdentity was not run: mapNode and factsLog changed, so the producer sums need regeneration on the combined tree (ZEROS3_PRODUCER_UPDATE=1).
+Seconds of the new tests, normal mode, for the cost file:
+--- PASS: TestDF258PlanModel (3.28s)
+--- PASS: TestDF258Facts (0.21s)
+--- PASS: TestDF258Learned (0.16s)
+--- PASS: TestDF258Analyze (0.02s)
+--- PASS: TestDF258Estimates (0.59s)
+--- PASS: TestDF258Refused (0.17s)
+--- PASS: TestDF258Reproducible (0.10s)
+--- PASS: TestDF258Remote (0.41s)
+--- PASS: TestDF258Served (0.02s)
+--- PASS: TestDF258Concurrent (0.15s)
+--- PASS: TestDF258Order (0.12s)
