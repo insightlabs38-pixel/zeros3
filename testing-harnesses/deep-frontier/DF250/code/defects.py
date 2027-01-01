@@ -12,7 +12,7 @@ D = [
  ('the graph\'s own starts only', '			} else if ok {\n				seeds = append(seeds, x)\n			}', '			} else if ok && false {\n				seeds = append(seeds, x)\n			}', C),
  ('nobody goes through rows that are not selected', 'for len(lead) > 0 && got < few {', 'for false && len(lead) > 0 && got < few {', C),
  ('the list is not made longer', 'if st.Rounds > 1 && slices.Equal(top[:keep], last) {', 'if true {', C),
- ('a walk has no budget', 'if nearCost*st.Walked >= st.Matches {', 'if false {', f'{N}|{C}'),
+ ('a walk has no budget', 'if st.Walked*nearNodePrice+st.Links*nearLinkPrice+w.g.read() >= w.budget {', 'if false {', f'{N}|{C}'),
  ('the distances of the graph are the answer', '	for _, x := range l {\n		at, _ := slices.BinarySearch(keys, x.key)', '	for i, x := range l {\n		if x.d = found[i].d; true {\n			x.key = found[i].key\n		}\n		at, _ := slices.BinarySearch(keys, x.key)', f'{N}|{G}'),
  ('estimates are not read again', '				keep = min(len(top), 4*r.q.K)', '				keep = min(len(top), r.q.K)', f'{N}|{C}'),
  ('ties in descending keys', 'return cmp.Or(cmp.Compare(a.d, b.d), strings.Compare(a.key, b.key))', 'return cmp.Or(cmp.Compare(a.d, b.d), strings.Compare(b.key, a.key))', N),
@@ -26,6 +26,11 @@ D = [
  ('max_read on a walk', 'r.q.MaxRead > 0 && r.res.Stats.Judged > r.q.MaxRead {', 'false {', G),
  ('a link to nowhere', '		if int(x) >= w.size {', '		if false {', G),
  ('a batch keeps the fields of the one before', '	clear(b.have)\n}\n\n// tqAll', '}\n\n// tqAll', f'{N}|{Q}'),
+ ('a cut between parts is in both', '				out = append(out, tqRange{x.lo, k})\n				x.lo = k', '				out = append(out, tqRange{x.lo, k + "\\x00"})\n				x.lo = k', N),
+ ('the last part of a range is left out', '		out = append(out, x)\n	}\n	return out, nil', '		if out == nil {\n			out = append(out, x)\n		}\n	}\n	return out, nil', N),
+ ('what a worker keeps of the part before', '		got[w], p.ranges = nil, parts[i:i+1]', '		p.ranges = parts[i : i+1]', N),
+ ('few selected rows are walked', ' || st.Matches <= int64(n)/nearSparse {', ' {', C),
+ ('the price of rows is not asked', 'if w.budget <= nearExact*int64(list) || ', 'if ', C),
  ('an index left open after an error is the head of another', '	fail := func(err error) (*tqPlan, *RecordsReader, func(), error) {\n		done()', '	fail := func(err error) (*tqPlan, *RecordsReader, func(), error) {\n		rd = nil\n		done()', f'{X}|{Q}'),
 ]
 src = open(R + '/zeros3.go').read()
