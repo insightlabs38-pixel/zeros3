@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -343282,6 +343282,11 @@
+ 		code = max(code, t.vecLeast(elems, code))
+ 		size += len(keys[i]) + 8 + len(v)
+ 	}
++	if t.Kind == TypedVector && vecWidth(code) < t.elemSize() {
++		// Dense input is already validated and the selected code is known.
++		// Reserve the exact narrower element width without changing bytes.
++		size -= len(vals) * int(t.Dim) * (t.elemSize() - vecWidth(code))
++	}
+ 	b := append(make([]byte, 0, size), vecMagic...)
+ 	b = binary.LittleEndian.AppendUint32(append(b, code, 0, 0, 0), uint32(len(keys)))
+ 	prev := ""

@@ -1,0 +1,201 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -360709,6 +360709,198 @@
+ }
+ 
+ // VectorSnapshots lists the snapshots of a collection, or ("") all, by time.
++// CaptureVectorMember selects one explicitly named records member of a
++// captured application. Only is a sorted tuple set; nil selects all.
++// Where, if supplied, is evaluated at that member's captured generation.
++type CaptureVectorMember struct {
++	Name  string
++	Only  []string
++	Where *QueryExpr
++}
++type CaptureVectorRequest struct {
++	Series     string
++	Generation uint64
++	Commitment string
++	Members    []CaptureVectorMember
++	Field      string
++	Metric     VectorMetric
++	Queries    [][]byte
++	K          int
++	Within     *float64
++	// Budget bounds the shared native vector page reads, not capture opening
++	// or metadata used by record predicates.
++	Budget *VectorBudget
++}
++type CaptureVectorHit struct {
++	Member   string
++	At       RecordsAt
++	Tuple    string
++	Distance float64
++}
++type CaptureVectorResult struct {
++	Series     string
++	Generation uint64
++	Commitment string
++	Hits       [][]CaptureVectorHit
++	Reads      *VectorReads
++}
++
++func captureVectorCmp(a, b CaptureVectorHit) int {
++	return cmp.Or(cmp.Compare(a.Distance, b.Distance), strings.Compare(a.Member, b.Member), strings.Compare(a.Tuple, b.Tuple))
++}
++func captureVectorMerge(a, b []CaptureVectorHit, k int) []CaptureVectorHit {
++	out := make([]CaptureVectorHit, 0, min(k, len(a)+len(b)))
++	i, j := 0, 0
++	for len(out) < k && (i < len(a) || j < len(b)) {
++		if j >= len(b) || i < len(a) && captureVectorCmp(a[i], b[j]) <= 0 {
++			out = append(out, a[i])
++			i++
++		} else {
++			out = append(out, b[j])
++			j++
++		}
++	}
++	return out
++}
++func captureVectorOnly(a, b []string) []string {
++	if a == nil {
++		return b
++	}
++	if b == nil {
++		return a
++	}
++	out := make([]string, 0, min(len(a), len(b)))
++	i, j := 0, 0
++	for i < len(a) && j < len(b) {
++		switch strings.Compare(a[i], b[j]) {
++		case -1:
++			i++
++		case 1:
++			j++
++		default:
++			out = append(out, a[i])
++			i++
++			j++
++		}
++	}
++	return out
++}
++
++// CaptureVectorNearest finds the exact global top k of the explicitly named
++// captured collections, with name-qualified tuple identities. Every member
++// reader is checked and pinned before reading vectors; no partial result is
++// returned on error. This does not follow current heads or use approximate indexes.
++func (s *Store) CaptureVectorNearest(ctx context.Context, q *CaptureVectorRequest) (*CaptureVectorResult, error) {
++	fail := func(msg string) (*CaptureVectorResult, error) {
++		return nil, fmt.Errorf("%w: capture vector: %s", errRecords, msg)
++	}
++	if ctx == nil || q == nil || q.Series == "" || q.Generation == 0 || q.Commitment == "" || len(q.Members) == 0 || len(q.Queries) == 0 || len(q.Queries) > vecQueriesMax || q.K < 1 || q.K > vecKMax || len(q.Queries) > vecHitsMax/q.K {
++		return fail("arguments")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	metric := cmp.Or(q.Metric, VectorL2)
++	if e := metric.check(); e != nil {
++		return nil, e
++	}
++	if q.Within != nil && math.IsNaN(*q.Within) {
++		return fail("distance")
++	}
++	if q.Budget != nil && (q.Budget.Bytes != nil && *q.Budget.Bytes < 0 || q.Budget.Requests != nil && *q.Budget.Requests < 0) {
++		return fail("budget")
++	}
++	c, e := s.CaptureAt(q.Series, q.Generation, true)
++	if e != nil {
++		return nil, e
++	}
++	if c.Commitment != q.Commitment || len(c.Missing) != 0 || len(q.Members) > len(c.Members) {
++		return fail("capture commitment or missing member")
++	}
++	byName := make(map[string]CaptureMember, len(c.Members))
++	for _, m := range c.Members {
++		byName[m.Name] = m
++	}
++	type member struct {
++		name   string
++		reader *TypedReader
++		at     RecordsAt
++		only   []string
++		where  *QueryExpr
++		field  *TypedField
++	}
++	selected := make([]member, 0, len(q.Members))
++	defer func() {
++		for _, m := range selected {
++			m.reader.Close()
++		}
++	}()
++	seen := map[string]bool{}
++	var typ TypedType
++	for _, x := range q.Members {
++		if seen[x.Name] || !slices.IsSorted(x.Only) {
++			return fail("duplicate member or unsorted tuple set")
++		}
++		seen[x.Name] = true
++		m, ok := byName[x.Name]
++		if !ok || m.Kind != "records" || m.Generation == 0 || m.Commitment == "" {
++			return fail("unknown or non-record member")
++		}
++		rd, e := s.TypedOpen(m.ID, m.Generation)
++		if e != nil {
++			return nil, e
++		}
++		item := member{name: x.Name, reader: rd, at: RecordsAt{m.ID, m.Generation, m.Commitment}, only: slices.Compact(slices.Clone(x.Only)), where: x.Where}
++		selected = append(selected, item)
++		if e = composeCommitment(m.Commitment, rd.rd.root.commit); e != nil {
++			return nil, e
++		}
++		field, e := rd.vectorField(q.Field)
++		if e != nil {
++			return nil, e
++		}
++		if len(selected) == 1 {
++			typ = field.Type
++		} else if typ != field.Type {
++			return fail("incompatible vector types")
++		}
++		selected[len(selected)-1].field = field
++	}
++	reads := s.newVecReads(q.Budget)
++	defer reads.close()
++	result := &CaptureVectorResult{Series: c.Series, Generation: c.Generation, Commitment: c.Commitment, Hits: make([][]CaptureVectorHit, len(q.Queries))}
++	for i := range result.Hits {
++		result.Hits[i] = []CaptureVectorHit{}
++	}
++	for _, m := range selected {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		only := m.only
++		if m.where != nil {
++			a := &vqAt{s: s, t: m.reader, at: m.at, field: m.field, metric: metric, reads: reads}
++			filtered, e := a.selected(ctx, m.where)
++			if e != nil {
++				return nil, e
++			}
++			only = captureVectorOnly(only, slices.Compact(filtered))
++		}
++		hits, _, e := m.reader.Nearest(ctx, &VectorSearch{Field: q.Field, Metric: metric, Queries: q.Queries, K: q.K, Within: q.Within, Only: only, reads: reads})
++		if e != nil {
++			return nil, e
++		}
++		for i, one := range hits {
++			named := make([]CaptureVectorHit, len(one))
++			for j, h := range one {
++				named[j] = CaptureVectorHit{Member: m.name, At: m.at, Tuple: h.Tuple, Distance: h.Distance}
++			}
++			result.Hits[i] = captureVectorMerge(result.Hits[i], named, q.K)
++		}
++	}
++	result.Reads = reads.spent()
++	return result, nil
++}
++
+ func (s *Store) VectorSnapshots(source string) ([]*VectorSnapshot, error) {
+ 	l, err := s.Captures()
+ 	if err != nil {

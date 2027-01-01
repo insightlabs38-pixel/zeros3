@@ -1,0 +1,44 @@
+=== RUN   TestNativeFilteredBounded5363
+    reference_test.go:189: l2sq broad cap64 selected10000 peak64 batches157 blocks93/246 bytes1298240/0 elapsed7.76935ms/15.309834ms alloc2910528/3613808
+    reference_test.go:189: l2sq broad cap256 selected10000 peak256 batches40 blocks93/132 bytes1298240/0 elapsed7.76935ms/10.838076ms alloc2910528/1300368
+    reference_test.go:189: l2sq broad cap1024 selected10000 peak1024 batches10 blocks93/102 bytes1298240/0 elapsed7.76935ms/5.682824ms alloc2910528/663240
+    reference_test.go:189: l2sq broad cap4096 selected10000 peak4096 batches3 blocks93/95 bytes1298240/0 elapsed7.76935ms/4.547105ms alloc2910528/475176
+    reference_test.go:189: l2sq clustered cap64 selected3000 peak64 batches47 blocks27/73 bytes0/0 elapsed2.503934ms/6.186452ms alloc386216/1197632
+    reference_test.go:189: l2sq clustered cap256 selected3000 peak256 batches12 blocks27/38 bytes0/0 elapsed2.503934ms/3.759567ms alloc386216/509720
+    reference_test.go:189: l2sq clustered cap1024 selected3000 peak1024 batches3 blocks27/29 bytes0/0 elapsed2.503934ms/1.97258ms alloc386216/326664
+    reference_test.go:189: l2sq clustered cap4096 selected3000 peak3000 batches1 blocks27/27 bytes0/0 elapsed2.503934ms/1.240951ms alloc386216/304544
+    reference_test.go:189: l2sq scattered cap64 selected3546 peak64 batches56 blocks93/146 bytes0/0 elapsed2.458142ms/6.467317ms alloc373056/1405512
+    reference_test.go:189: l2sq scattered cap256 selected3546 peak256 batches14 blocks93/105 bytes0/0 elapsed2.458142ms/4.768499ms alloc373056/564240
+    reference_test.go:189: l2sq scattered cap1024 selected3546 peak1024 batches4 blocks93/95 bytes0/0 elapsed2.458142ms/4.843495ms alloc373056/324936
+    reference_test.go:189: l2sq scattered cap4096 selected3546 peak3546 batches1 blocks93/93 bytes0/0 elapsed2.458142ms/2.779918ms alloc373056/292832
+    reference_test.go:189: l2sq sparse cap64 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.135134ms/966.914µs alloc177064/178848
+    reference_test.go:189: l2sq sparse cap256 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.135134ms/1.495788ms alloc177064/182560
+    reference_test.go:189: l2sq sparse cap1024 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.135134ms/1.201552ms alloc177064/196128
+    reference_test.go:189: l2sq sparse cap4096 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.135134ms/3.200283ms alloc177064/243976
+    reference_test.go:189: l2sq empty cap64 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed366.053µs/47.821µs alloc21232/8760
+    reference_test.go:189: l2sq empty cap256 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed366.053µs/46.198µs alloc21232/12472
+    reference_test.go:189: l2sq empty cap1024 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed366.053µs/32.678µs alloc21232/26040
+    reference_test.go:189: l2sq empty cap4096 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed366.053µs/41.732µs alloc21232/73144
+    reference_test.go:189: cosine broad cap64 selected10000 peak64 batches157 blocks93/246 bytes0/0 elapsed7.218187ms/13.298426ms alloc976376/3613304
+    reference_test.go:189: cosine broad cap256 selected10000 peak256 batches40 blocks93/132 bytes0/0 elapsed7.218187ms/10.243804ms alloc976376/1328264
+    reference_test.go:189: cosine broad cap1024 selected10000 peak1024 batches10 blocks93/102 bytes0/0 elapsed7.218187ms/7.53484ms alloc976376/653592
+    reference_test.go:189: cosine broad cap4096 selected10000 peak4096 batches3 blocks93/95 bytes0/0 elapsed7.218187ms/5.393907ms alloc976376/479168
+    reference_test.go:189: cosine clustered cap64 selected3000 peak64 batches47 blocks27/73 bytes0/0 elapsed1.899882ms/2.824139ms alloc386792/1197416
+    reference_test.go:189: cosine clustered cap256 selected3000 peak256 batches12 blocks27/38 bytes0/0 elapsed1.899882ms/3.49557ms alloc386792/511208
+    reference_test.go:189: cosine clustered cap1024 selected3000 peak1024 batches3 blocks27/29 bytes0/0 elapsed1.899882ms/2.040347ms alloc386792/322408
+    reference_test.go:189: cosine clustered cap4096 selected3000 peak3000 batches1 blocks27/27 bytes0/0 elapsed1.899882ms/1.364208ms alloc386792/308640
+    reference_test.go:189: cosine scattered cap64 selected3546 peak64 batches56 blocks93/146 bytes0/0 elapsed2.252221ms/6.234634ms alloc372360/1390504
+    reference_test.go:189: cosine scattered cap256 selected3546 peak256 batches14 blocks93/105 bytes0/0 elapsed2.252221ms/4.372255ms alloc372360/573592
+    reference_test.go:189: cosine scattered cap1024 selected3546 peak1024 batches4 blocks93/95 bytes0/0 elapsed2.252221ms/4.440741ms alloc372360/330272
+    reference_test.go:189: cosine scattered cap4096 selected3546 peak3546 batches1 blocks93/93 bytes0/0 elapsed2.252221ms/2.161105ms alloc372360/295440
+    reference_test.go:189: cosine sparse cap64 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.021185ms/1.246919ms alloc177064/178848
+    reference_test.go:189: cosine sparse cap256 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.021185ms/1.798318ms alloc177064/182560
+    reference_test.go:189: cosine sparse cap1024 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.021185ms/1.824596ms alloc177064/196128
+    reference_test.go:189: cosine sparse cap4096 selected4 peak4 batches1 blocks4/4 bytes0/0 elapsed1.021185ms/1.601491ms alloc177064/243232
+    reference_test.go:189: cosine empty cap64 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed284.736µs/65.107µs alloc20960/8760
+    reference_test.go:189: cosine empty cap256 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed284.736µs/174.349µs alloc20960/12472
+    reference_test.go:189: cosine empty cap1024 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed284.736µs/60.95µs alloc20960/26040
+    reference_test.go:189: cosine empty cap4096 selected0 peak0 batches0 blocks0/0 bytes0/0 elapsed284.736µs/54.421µs alloc20960/73144
+--- PASS: TestNativeFilteredBounded5363 (0.29s)
+PASS
+ok  	command-line-arguments	0.310s

@@ -1,0 +1,28 @@
+=== RUN   TestMixedVectorLaneDistances5372
+    reference_test.go:182: SIFT mixed1 l2sq 1024 exact ranks warm full 1.583671ms/570.835µs
+    reference_test.go:182: SIFT mixed1 ip 1024 exact ranks warm full 1.020625ms/1.228413ms
+    reference_test.go:182: SIFT mixed1 cosine 1023 exact ranks warm full 1.704307ms/1.168524ms
+    reference_test.go:182: SIFT mixed10 l2sq 1024 exact ranks warm full 1.688677ms/1.614434ms
+    reference_test.go:182: SIFT mixed10 ip 1024 exact ranks warm full 1.880206ms/1.581949ms
+    reference_test.go:182: SIFT mixed10 cosine 1023 exact ranks warm full 1.286983ms/1.09981ms
+    reference_test.go:182: SIFT mixed50 l2sq 1024 exact ranks warm full 1.603082ms/1.100002ms
+    reference_test.go:182: SIFT mixed50 ip 1024 exact ranks warm full 936.49µs/955.006µs
+    reference_test.go:182: SIFT mixed50 cosine 1023 exact ranks warm full 1.930355ms/2.090622ms
+    reference_test.go:182: SIFT mixed100 l2sq 1024 exact ranks warm full 1.520232ms/1.198159ms
+    reference_test.go:182: SIFT mixed100 ip 1024 exact ranks warm full 1.583464ms/3.905773ms
+    reference_test.go:182: SIFT mixed100 cosine 1023 exact ranks warm full 1.110949ms/1.067805ms
+    reference_test.go:182: MNIST mixed1 l2sq 1024 exact ranks warm full 8.667426ms/4.286357ms
+    reference_test.go:182: MNIST mixed1 ip 1024 exact ranks warm full 4.934572ms/6.500833ms
+    reference_test.go:182: MNIST mixed1 cosine 1023 exact ranks warm full 5.345481ms/4.374128ms
+    reference_test.go:182: MNIST mixed10 l2sq 1024 exact ranks warm full 9.789917ms/5.431377ms
+    reference_test.go:182: MNIST mixed10 ip 1024 exact ranks warm full 9.788038ms/3.788005ms
+    reference_test.go:182: MNIST mixed10 cosine 1023 exact ranks warm full 5.982679ms/4.538965ms
+    reference_test.go:182: MNIST mixed50 l2sq 1024 exact ranks warm full 6.840011ms/8.190987ms
+    reference_test.go:182: MNIST mixed50 ip 1024 exact ranks warm full 4.66855ms/4.255405ms
+    reference_test.go:182: MNIST mixed50 cosine 1023 exact ranks warm full 18.336892ms/10.751123ms
+    reference_test.go:182: MNIST mixed100 l2sq 1024 exact ranks warm full 11.955668ms/10.981869ms
+    reference_test.go:182: MNIST mixed100 ip 1024 exact ranks warm full 20.929253ms/37.517192ms
+    reference_test.go:182: MNIST mixed100 cosine 1023 exact ranks warm full 5.169311ms/5.621205ms
+--- PASS: TestMixedVectorLaneDistances5372 (8.73s)
+PASS
+ok  	command-line-arguments	8.803s

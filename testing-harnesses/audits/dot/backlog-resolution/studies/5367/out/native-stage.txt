@@ -1,0 +1,28 @@
+=== RUN   TestDenseVectorCapacity5367
+    reference_test.go:89: f32-u8 n16 code1 bytes2116 cap8460/2316 alloc9472/2688 elapsed36.896µs/11.582µs
+    reference_test.go:89: f32-u8 n64 code1 bytes8409 cap33804/9228 alloc40960/9472 elapsed51.894µs/40.269µs
+    reference_test.go:89: f32-u8 n128 code1 bytes16800 cap67596/18444 alloc73728/19072 elapsed81.173µs/75.084µs
+    reference_test.go:89: f32-u8 n256 code1 bytes33582 cap135180/36876 alloc139264/40960 elapsed153.107µs/182.225µs
+    reference_test.go:89: f32-mixed n16 code2 bytes8260 cap8460/8460 alloc9472/9472 elapsed9.836µs/10.883µs
+    reference_test.go:89: f32-mixed n64 code2 bytes32985 cap33804/33804 alloc40960/40960 elapsed11.377µs/41.473µs
+    reference_test.go:89: f32-mixed n128 code2 bytes65952 cap67596/67596 alloc73728/73728 elapsed36.559µs/28.526µs
+    reference_test.go:89: f32-mixed n256 code2 bytes131886 cap135180/135180 alloc139264/139264 elapsed54.052µs/58.71µs
+    reference_test.go:89: f32-full n16 code2 bytes8260 cap8460/8460 alloc9472/9472 elapsed9.442µs/3.547µs
+    reference_test.go:89: f32-full n64 code2 bytes32985 cap33804/33804 alloc40960/40960 elapsed46.492µs/27.555µs
+    reference_test.go:89: f32-full n128 code2 bytes65952 cap67596/67596 alloc73728/73728 elapsed59.501µs/52.47µs
+    reference_test.go:89: f32-full n256 code2 bytes131886 cap135180/135180 alloc139264/139264 elapsed83.121µs/83.225µs
+    reference_test.go:89: f64-u8 n16 code1 bytes2116 cap16652/2316 alloc18432/2688 elapsed25.189µs/13.141µs
+    reference_test.go:89: f64-u8 n64 code1 bytes8409 cap66572/9228 alloc73728/9472 elapsed88.241µs/78.892µs
+    reference_test.go:89: f64-u8 n128 code1 bytes16800 cap133132/18444 alloc139264/19072 elapsed213.424µs/149.886µs
+    reference_test.go:89: f64-u8 n256 code1 bytes33582 cap266252/36876 alloc270336/40960 elapsed2.457623ms/275.373µs
+    reference_test.go:89: f64-f32 n16 code2 bytes8260 cap16652/8460 alloc18432/9472 elapsed113.303µs/32.219µs
+    reference_test.go:89: f64-f32 n64 code2 bytes32985 cap66572/33804 alloc73728/40960 elapsed95.605µs/164.989µs
+    reference_test.go:89: f64-f32 n128 code2 bytes65952 cap133132/67596 alloc139264/73728 elapsed166.593µs/124.273µs
+    reference_test.go:89: f64-f32 n256 code2 bytes131886 cap266252/135180 alloc270336/139264 elapsed390.238µs/307.956µs
+    reference_test.go:89: f64-full n16 code3 bytes16452 cap16652/16652 alloc18432/18432 elapsed15.496µs/7.093µs
+    reference_test.go:89: f64-full n64 code3 bytes65753 cap66572/66572 alloc73728/73728 elapsed27.314µs/22.106µs
+    reference_test.go:89: f64-full n128 code3 bytes131488 cap133132/133132 alloc139264/139264 elapsed90.033µs/71.391µs
+    reference_test.go:89: f64-full n256 code3 bytes262958 cap266252/266252 alloc270336/270336 elapsed109.852µs/128.18µs
+--- PASS: TestDenseVectorCapacity5367 (3.43s)
+PASS
+ok  	command-line-arguments	3.447s
