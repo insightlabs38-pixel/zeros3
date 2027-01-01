@@ -1097,3 +1097,120 @@ func TestDF245IndexCLI(t *testing.T) {
 	run(2, "index", "create", src)
 	run(1, "put", id, "k", "v")
 }
+
+// Records that are some rows of their collection's map only, with a field that a row names and another row holds, as typed collections
+// have them (section 16zz6): a format reads them by part, count and the generation they are in. And the batch that a transaction commits
+// beside the source's is the one that a refresh makes.
+func TestDF245IndexFormat(t *testing.T) {
+	const part, large = "\x10", "\x20"
+	s := newTestStore(t)
+	rows := map[[32]byte]int64{}
+	idxFormats["fixture"] = func(d *IndexDef) (*idxFormat, error) {
+		if d.Schema != strings.Repeat("ab", 32) {
+			return nil, fmt.Errorf("%w: another schema", errIndex)
+		}
+		return &idxFormat{part: part, val: true, count: func(r *RecordsRoot) int64 { return rows[r.tree.sum] }, extract: func(src *RecordsReader, key string, val []byte, out []IndexValue) error {
+			rest := string(val) // elements in the order of their IDs, from 1
+			for id := uint32(1); rest != ""; id++ {
+				v, n := idxTake(rest, false)
+				if n == 0 {
+					return errors.New("row")
+				}
+				if rest = rest[n:]; id == 2 && v == IndexBinary("large") {
+					b, ok, err := src.Get(large + key)
+					if err != nil || !ok {
+						return fmt.Errorf("a large field: %v", err)
+					}
+					v = IndexText(string(b))
+				}
+				for i, f := range slices.Concat(d.Fields, d.Include) {
+					if f.ID == id {
+						out[i] = v
+					}
+				}
+			}
+			return nil
+		}}, nil
+	}
+	defer delete(idxFormats, "fixture")
+	src := df245Must(s.RecordsCreate(""))(t)
+	r := rand.New(rand.NewPCG(245, 11))
+	type rec struct {
+		n    int64
+		text string
+	}
+	model := map[string]rec{}
+	commit := func(n int) *RecordsRoot {
+		b := &RecordBatch{}
+		puts := map[string]*[]byte{"\x00schema": {1}}
+		for range n {
+			k := string(IndexInt64(r.Int64N(300)))
+			if _, had := model[k]; had && r.IntN(4) == 0 {
+				delete(model, k)
+				puts[part+k], puts[large+k] = nil, nil
+				continue
+			}
+			x := rec{r.Int64N(50), strings.Repeat(string(rune('a'+r.IntN(4))), 1+r.IntN(3)*700)}
+			model[k] = x
+			v := []byte(IndexInt64(x.n))
+			if len(x.text) > 600 {
+				v, puts[large+k] = append(v, IndexBinary("large")...), &[]byte{}
+				*puts[large+k] = []byte(x.text)
+			} else {
+				v, puts[large+k] = append(v, IndexText(x.text)...), nil
+			}
+			puts[part+k] = &v
+		}
+		for k, v := range puts {
+			if v == nil {
+				b.Ops = append(b.Ops, RecordOp{Op: "delete", Key: k})
+			} else {
+				b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: *v})
+			}
+		}
+		root := df245Must(s.RecordsCommit(src.ID, b))(t).Root
+		rows[root.tree.sum] = int64(len(model))
+		return root
+	}
+	commit(250)
+	def := IndexDef{Source: src.ID, Format: "fixture", Schema: strings.Repeat("ab", 32), Fields: []IndexField{{ID: 2, Type: "text", Desc: true}, {ID: 1, Type: "int"}}}
+	a := df245Must(s.IndexCreate(def, IndexRefreshOptions{}))(t).ID
+	b := df245Must(s.RecordsFork(a, 0, ""))(t).ID
+	for range 12 {
+		root := commit(1 + r.IntN(9))
+		to, head := df245Must(s.RecordsOpen(src.ID, root.Gen))(t), df245Must(s.RecordsOpen(b, 0))(t)
+		batch := df245Must(s.idxFollow(head, to))(t)
+		x, y := df245Must(s.IndexRefresh(a, IndexRefreshOptions{}))(t), df245Must(s.RecordsCommit(b, batch))(t)
+		if x.Root.Contents() != y.Root.Contents() || x.Root.Note != y.Root.Note {
+			t.Fatal("a transaction's batch and a refresh differ")
+		}
+		head.Close()
+		to.Close()
+		for _, plan := range []string{"index", "scan"} {
+			var got []string
+			df245Must(s.IndexSelect(t.Context(), b, root.Gen, IndexQuery{Plan: plan, Values: true}, func(e IndexEntry) error { got = append(got, e.Key); return nil }))(t)
+			want := slices.SortedFunc(maps.Keys(model), func(p, q string) int {
+				u, v := model[p], model[q]
+				if c := strings.Compare(v.text, u.text); c != 0 {
+					return c
+				} else if u.n != v.n {
+					return int(u.n - v.n)
+				}
+				return strings.Compare(p, q)
+			})
+			if !slices.Equal(got, want) {
+				t.Fatalf("by %s: %d records, want %d", plan, len(got), len(want))
+			}
+		}
+		df245Must(s.IndexVerify(t.Context(), b, 0))(t)
+	}
+	to, head := df245Must(s.RecordsOpen(src.ID, 2))(t), df245Must(s.RecordsOpen(b, 0))(t)
+	defer to.Close()
+	defer head.Close()
+	df245Must(s.RecordsRetain(src.ID, 1))(t)
+	commit(1)
+	df245Must(s.RecordsRetain(src.ID, 1))(t)
+	if _, err := s.idxFollow(head, to); !errors.Is(err, errIndexStale) {
+		t.Fatalf("a batch from a generation that is gone: %v", err)
+	}
+}
