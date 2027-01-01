@@ -341683,6 +341683,8 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		size = tqBatchRows
 	}
 	stopped := false
+	facts, learned := p.factScan() // section 16zz20
+	defer learned()
 	for i := range p.ranges {
 		r, back := p.ranges[i], p.back && p.by == nil
 		if back {
@@ -341707,6 +341709,8 @@ func (p *tqPlan) run(ctx context.Context, emit func(*QueryRow) (stop bool, err e
 		scan := p.src.scan
 		if p.by != nil {
 			scan = p.by.scan
+		} else if !back {
+			scan = facts
 		}
 		err := scan(ctx, r, back, size, func(b *tqBatch) (bool, error) {
 			stop, err := batch(b)
@@ -361943,6 +361947,53 @@ func (l *qpLearn) end() {
 		}
 	}
 	l.node = nil
+}
+
+// factScan is the scan of a query over one collection (section 16zz9) that leaves out what facts exclude, and leaves some: of the fields that the first part
+// of the expression reads for every row. done keeps them.
+func (p *tqPlan) factScan() (scan func(context.Context, tqRange, bool, int, func(*tqBatch) (bool, error)) error, done func()) {
+	scan, done = p.src.scan, func() {}
+	var rd *RecordsReader
+	switch x := p.src.(type) {
+	case *tqTypedRows:
+		rd = x.t.rd
+	case *tqJSONRows:
+		rd = x.rd
+	}
+	if rd == nil || p.by != nil || p.back || len(p.conj) == 0 || len(p.ranges) > 64 || rd.root.tree.level == 0 {
+		return scan, done
+	}
+	ids, _, err := qpIDs(p.src)
+	if err != nil {
+		return scan, done // the scan says what is wrong
+	}
+	l := &qpLeaves{s: rd.s, tree: rd.root.tree, ids: ids, part: p.src.whole().lo}
+	var tests []*qpTest
+	for _, n := range p.conj {
+		tests = append(tests, qpTestOf(n, p.fields))
+	}
+	if l.ask(tests); len(l.tested) == 0 {
+		return scan, done
+	}
+	var news []int
+	for _, f := range p.conj[0].uses {
+		if slices.Contains(l.tested, f) {
+			news = append(news, f)
+		}
+	}
+	learn := &qpLearn{s: rd.s, ids: ids, fields: p.fields, part: p.src.whole()}
+	return func(ctx context.Context, r tqRange, _ bool, size int, fn func(*tqBatch) (bool, error)) error {
+		return l.scan(ctx, r, size, func(b *tqBatch, runs []qpRun) (bool, error) {
+			if len(b.keys) == 0 { // leaves without rows
+				return false, nil
+			}
+			stop, err := fn(b)
+			if err == nil && len(news) > 0 {
+				learn.add(b, runs, news)
+			}
+			return stop, err
+		})
+	}, learn.end
 }
 
 // ---- prices --------------------------------------------------------------------------------
