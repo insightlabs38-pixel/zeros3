@@ -1,0 +1,18 @@
+=== RUN   TestTypedVirtualLeafRecipe5127
+    reference_test.go:448: phase=0 raw_records=37560 changes=20 base_descriptor_scan=12902936 native_written_nodes=135299 leaf_raw=101316 inner_raw=33983 recipe=9673 selected=9673 run=7982 read_sources=101296 unique_sources=101296 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:449: phase=0 standalone_codec=33920 recipe_codec=7190 selected_codec=7190 selected_recipes=20 selected_source_bytes=101296 exact=true
+    reference_test.go:459: phase=0 full_base_descriptor_bytes=12902936 local_inner_unique=33983 local_leaf_unique=101296 inner_path_refs=284252 leaf_fetch_refs=101296 local_full_unique=135279 full_reader_ms=54.428 full_recipe_ms=2.006 local_reader_and_recipe_ms=1.039 exact_recipe_bytes=true
+    reference_test.go:448: phase=1 raw_records=37560 changes=22 base_descriptor_scan=12902956 native_written_nodes=135467 leaf_raw=90220 inner_raw=45247 recipe=10182 selected=10182 run=8334 read_sources=90183 unique_sources=90183 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:449: phase=1 standalone_codec=32047 recipe_codec=7635 selected_codec=7635 selected_recipes=22 selected_source_bytes=90183 exact=true
+    reference_test.go:459: phase=1 full_base_descriptor_bytes=12902956 local_inner_unique=45247 local_leaf_unique=90183 inner_path_refs=244372 leaf_fetch_refs=90183 local_full_unique=135430 full_reader_ms=41.528 full_recipe_ms=0.241 local_reader_and_recipe_ms=0.940 exact_recipe_bytes=true
+    reference_test.go:448: phase=2 raw_records=37560 changes=2048 base_descriptor_scan=12902993 native_written_nodes=845472 leaf_raw=834325 inner_raw=11147 recipe=843111 selected=830137 run=826647 read_sources=23542 unique_sources=23542 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:449: phase=2 standalone_codec=290063 recipe_codec=295756 selected_codec=289016 selected_recipes=1 selected_source_bytes=21801 exact=true
+    reference_test.go:459: phase=2 full_base_descriptor_bytes=12902993 local_inner_unique=11147 local_leaf_unique=832283 inner_path_refs=1899993 leaf_fetch_refs=832283 local_full_unique=843430 full_reader_ms=23.840 full_recipe_ms=6.710 local_reader_and_recipe_ms=6.441 exact_recipe_bytes=true
+    reference_test.go:448: phase=3 raw_records=37561 changes=22 base_descriptor_scan=12905035 native_written_nodes=178509 leaf_raw=119910 inner_raw=58599 recipe=10022 selected=10022 run=8161 read_sources=120048 unique_sources=120048 max_leaf_refs=1 canonical_exact=true
+    reference_test.go:449: phase=3 standalone_codec=40358 recipe_codec=7488 selected_codec=7488 selected_recipes=22 selected_source_bytes=120048 exact=true
+    reference_test.go:459: phase=3 full_base_descriptor_bytes=12905035 local_inner_unique=58599 local_leaf_unique=120048 inner_path_refs=286876 leaf_fetch_refs=120048 local_full_unique=178647 full_reader_ms=17.659 full_recipe_ms=0.306 local_reader_and_recipe_ms=0.635 exact_recipe_bytes=true
+--- PASS: TestTypedVirtualLeafRecipe5127 (2.64s)
+=== RUN   TestTargetedLeafSmallRoot5127
+--- PASS: TestTargetedLeafSmallRoot5127 (0.00s)
+PASS
+ok  	command-line-arguments	2.669s
