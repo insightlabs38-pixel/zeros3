@@ -15,6 +15,7 @@ case ${4:-ci} in
  ci) stamp=ci ;;
  ea) stamp=ea; files=(zeros3.go zeros3_astra_regional_test.go) ;;
  ed) stamp=ed; files=(zeros3.go zeros3_astra_islands_test.go) ;;
+ ek) stamp=ek; files=(zeros3.go zeros3_astra_islands_test.go) ;;
  dx) stamp=dx; files=(zeros3.go zeros3_astra_bands_test.go) ;;
  ec) stamp=ec; files=(zeros3.go zeros3_astra_crossing_test.go) ;;
  eg) stamp=eg; files=(zeros3.go zeros3_astra_detached_test.go) ;;
