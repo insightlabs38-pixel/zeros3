@@ -1,0 +1,214 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "4545d27edc20222d7ca6d40abb6d2c690fa561cb7d283f9adc54e301fca51600"
++const rgProducerSource = "49f5828547c361ae6fe290b234b9a1dc61eeb5a6fb51a706fc9f98dbbfeb6db6"
+ 
+ // END rgProducerSource
+ 
+@@ -331610,6 +331610,36 @@
+ 		srv.store.RecordsExport(w, id, base, gen) // a failure mid-way leaves the file without its end, which an import refuses
+ 		return
+ 	}
++	if op == "GET typed/scan" {
++		if q, err := url.ParseQuery(rawQuery); err == nil && q.Has("format") {
++			if q.Get("format") != "arrow" {
++				writeRecordsError(w, fmt.Errorf("%w: scan format must be arrow", errRecords))
++				return
++			}
++			body, ok := readBufferedBodyLimit(w, r, rawPath, check, recBodyMax)
++			if !ok {
++				return
++			}
++			if len(body) != 0 {
++				writeRecordsError(w, fmt.Errorf("%w: a binary scan has no request body", errRecords))
++				return
++			}
++			stream := &typedArrowHTTPWriter{ctx: r.Context(), w: w}
++			st, e := srv.store.typedArrowScan(r.Context(), rawQuery, stream)
++			if e != nil {
++				if !stream.started {
++					writeRecordsError(w, e)
++				} else {
++					w.Header().Set("X-Zeros3-Scan-Complete", "false")
++				}
++				return
++			}
++			w.Header().Set("X-Zeros3-Scan-Complete", "true")
++			w.Header().Set("X-Zeros3-Next", st.Next)
++			w.Header().Set("X-Zeros3-Rows", strconv.Itoa(st.Rows))
++			return
++		}
++	}
+ 	if op == "GET typed/field" {
+ 		b, size, sum, err := srv.store.typedPart(rawQuery)
+ 		if err != nil {
+@@ -335959,6 +335989,125 @@
+ 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+ }
+ 
++// typedArrowScan uses the same scan selection and continuation semantics as
++// the JSON endpoint. The authenticated handler has already applied ownRecords.
++func (s *Store) typedArrowScan(ctx context.Context, rawQuery string, w io.Writer) (TypedScanned, error) {
++	v, id, gen := recordsQuery(rawQuery, "q", "format")
++	if v.err != nil {
++		return TypedScanned{}, v.err
++	}
++	if v.q.Get("format") != "arrow" {
++		return TypedScanned{}, fmt.Errorf("%w: scan format must be arrow", errRecords)
++	}
++	q, err := parseTypedQuery(v.q.Get("q"))
++	if err != nil {
++		return TypedScanned{}, err
++	}
++	if q.After != "" {
++		c, e := parseTypedCursor(q.After)
++		if e != nil {
++			return TypedScanned{}, e
++		}
++		if gen = cmp.Or(gen, c.gen); gen != c.gen {
++			return TypedScanned{}, fmt.Errorf("%w: after belongs to generation %d", errRecords, c.gen)
++		}
++	}
++	if e := ctx.Err(); e != nil {
++		return TypedScanned{}, e
++	}
++	t, err := s.TypedOpen(id, gen)
++	if err != nil {
++		return TypedScanned{}, err
++	}
++	defer t.Close()
++	x := TypedScan{Fields: q.Fields, Reverse: q.Reverse, Limit: q.Limit, MaxBytes: q.MaxBytes, Sizes: q.Sizes, After: q.After}
++	for _, b := range []struct {
++		raw json.RawMessage
++		to  *[]TypedValue
++	}{{q.From, &x.From}, {q.To, &x.To}, {q.Prefix, &x.Prefix}} {
++		if *b.to, err = t.schema.keyJSON(b.raw); err != nil {
++			return TypedScanned{}, err
++		}
++	}
++	return t.WriteArrowIPC(&typedArrowContextWriter{ctx: ctx, w: w}, x, 1024, 16<<20)
++}
++
++type typedArrowContextWriter struct {
++	ctx context.Context
++	w   io.Writer
++}
++
++func (w *typedArrowContextWriter) Write(b []byte) (int, error) {
++	if e := w.ctx.Err(); e != nil {
++		return 0, e
++	}
++	return w.w.Write(b)
++}
++
++type typedArrowHTTPWriter struct {
++	ctx     context.Context
++	w       http.ResponseWriter
++	started bool
++}
++
++func (w *typedArrowHTTPWriter) Write(b []byte) (int, error) {
++	if e := w.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if !w.started {
++		w.w.Header().Set("Content-Type", "application/vnd.apache.arrow.stream")
++		w.w.Header().Set("Cache-Control", "private, no-store")
++		w.w.Header().Set("Trailer", "X-Zeros3-Scan-Complete, X-Zeros3-Next, X-Zeros3-Rows")
++		w.started = true
++	}
++	return w.w.Write(b)
++}
++
++// typedArrowCLI emits one complete IPC stream per scan page, never concatenates
++// independently framed streams. Online success requires the completion trailer;
++// the continuation is printed separately by the command.
++func typedArrowCLI(ctx context.Context, dir string, online func() (syncClientConfig, bool), q url.Values, w io.Writer) (next string, err error) {
++	if cfg, ok := online(); ok {
++		r, e := cfg.signAndDoStream(ctx, http.MethodGet, zeros3RecordsPrefix+"typed/scan?"+q.Encode(), nil, nil)
++		if e != nil {
++			return "", e
++		}
++		defer r.Body.Close()
++		if r.StatusCode != http.StatusOK {
++			b, e := io.ReadAll(io.LimitReader(r.Body, 1<<20))
++			if e != nil {
++				return "", e
++			}
++			return "", volReplyError("typed scan", r, b)
++		}
++		if r.Header.Get("Content-Type") != "application/vnd.apache.arrow.stream" {
++			return "", fmt.Errorf("%w: server did not return Arrow IPC", errRecords)
++		}
++		if _, e = io.Copy(w, r.Body); e != nil {
++			return "", e
++		}
++		if r.Trailer.Get("X-Zeros3-Scan-Complete") != "true" {
++			return "", fmt.Errorf("%w: incomplete Arrow scan (missing success trailer)", errRecords)
++		}
++		return r.Trailer.Get("X-Zeros3-Next"), nil
++	}
++	if _, e := os.Stat(filepath.Join(dir, "FORMAT.json")); e != nil {
++		return "", e
++	}
++	lock, e := acquireStoreLock(dir, false)
++	if e != nil {
++		return "", e
++	}
++	defer lock.release()
++	s, e := OpenStoreShared(dir)
++	if e != nil {
++		return "", e
++	}
++	defer func() { err = errors.Join(err, s.Close()) }()
++	st, e := s.typedArrowScan(ctx, q.Encode(), w)
++	return st.Next, e
++}
++
+ // typedPart answers "GET typed/field": bytes of one text or binary field.
+ func (s *Store) typedPart(rawQuery string) (b []byte, size int64, sum [32]byte, err error) {
+ 	v, id, gen := recordsQuery(rawQuery, "q")
+@@ -335993,7 +336142,7 @@
+   batch ID FILE [-expect N] [-note TEXT]        JSON lines, one generation: {"op":"put","row":{...}}, insert, update, delete, check
+   get ID KEY [-gen N] [-fields A,B] [-sizes]    the row of a key: a JSON array of its values, as [17] or ["a",3]
+   scan ID [-gen N] [-fields A,B] [-from KEY] [-to KEY] [-prefix KEY] [-reverse] [-limit N] [-sizes] [-after NEXT]   rows as JSON lines;
+-                                    with -limit, what goes on after them is the last line of standard error
++                                    with -limit, what goes on after them is the last line of standard error; -format arrow writes one IPC page
+   field ID KEY FIELD [-gen N] [-offset N] [-length N]   the bytes of a text or binary field
+   diff ID -gen N [-to N] [-to-id ID2] [-fields A,B] [-sizes]   rows that two generations hold differently, as JSON lines
+   check ID [-gen N]                 read and check every row of a generation
+@@ -336027,6 +336176,7 @@
+ 	gen, to, expect := f.Uint64("gen", 0, "generation (0: the head)"), f.String("to", "", "scan: keys before this one; diff: the second generation"), f.Uint64("expect", 0, "refuse unless the head is this generation")
+ 	note, toID := f.String("note", "", "a note kept with the new generation"), f.String("to-id", "", "diff: of this collection")
+ 	fields := f.String("fields", "", "only these fields, by name, separated by commas")
++	format := f.String("format", "json", "scan: json rows or one arrow IPC page")
+ 	from, prefix, after := f.String("from", "", "scan: first key"), f.String("prefix", "", "scan: keys that begin with these values"), f.String("after", "", "scan: go on with what a scan gave as next")
+ 	reverse, sizes := f.Bool("reverse", false, "scan: descending"), f.Bool("sizes", false, "large values by size and digest, unread")
+ 	limit, batch := f.Int("limit", 0, "scan: at most so many rows (0: all)"), f.Int("batch", 50000, "load: rows of one generation")
+@@ -336056,6 +336206,22 @@
+ 		}
+ 		return json.RawMessage(s)
+ 	}
++	if *format != "json" {
++		if *format != "arrow" || cmd != "scan" {
++			fail(fmt.Errorf("%w: -format arrow is for typed scan", errRecords))
++		}
++		ask.From, ask.To, ask.Prefix = raw(*from), raw(*to), raw(*prefix)
++		b, err := json.Marshal(ask)
++		fail(err)
++		q.Set("q", string(b))
++		q.Set("format", "arrow")
++		next, err := typedArrowCLI(context.Background(), *dir, online, q, os.Stdout)
++		fail(err)
++		if next != "" {
++			fmt.Fprintln(os.Stderr, next)
++		}
++		return
++	}
+ 	call, closeStore := recordsTarget(cmd, *dir, online, cmd == "create" || cmd == "evolve" || cmd == "load" || cmd == "batch", cmd == "create", fail)
+ 	json1 := func(op string, body []byte) json.RawMessage {
+ 		data, err := call(op, q, body)
