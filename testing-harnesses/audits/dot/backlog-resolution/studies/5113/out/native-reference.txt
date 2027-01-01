@@ -1,0 +1,14 @@
+=== RUN   TestLegacyNestedProjectionReference5113
+    reference_test.go:111: source=nested_lists.snappy.parquet footer_rows=3 group_rows=3 semantic_err=<nil> projected_rows=3 chunks_exact=2 source_bytes=881 projected_bytes=881
+    reference_test.go:111: source=nested_maps.snappy.parquet footer_rows=6 group_rows=6 semantic_err=<nil> projected_rows=6 chunks_exact=5 source_bytes=1324 projected_bytes=1324
+    reference_test.go:111: source=nested_structs.rust.parquet footer_rows=1 group_rows=1 semantic_err=<nil> projected_rows=1 chunks_exact=216 source_bytes=53040 projected_bytes=36959
+    reference_test.go:111: source=null_list.parquet footer_rows=1 group_rows=1 semantic_err=<nil> projected_rows=1 chunks_exact=1 source_bytes=502 projected_bytes=455
+    reference_test.go:111: source=old_list_structure.parquet footer_rows=1 group_rows=1 semantic_err=<nil> projected_rows=1 chunks_exact=1 source_bytes=539 projected_bytes=539
+    reference_test.go:111: source=repeated_no_annotation.parquet footer_rows=0 group_rows=6 semantic_err=parquet: damaged footer projected_rows=6 chunks_exact=3 source_bytes=662 projected_bytes=522
+    reference_test.go:111: source=repeated_primitive_no_list.parquet footer_rows=4 group_rows=4 semantic_err=<nil> projected_rows=4 chunks_exact=4 source_bytes=1296 projected_bytes=1299
+    reference_test.go:111: source=list_columns.parquet footer_rows=3 group_rows=3 semantic_err=<nil> projected_rows=3 chunks_exact=2 source_bytes=2526 projected_bytes=2366
+    reference_test.go:111: source=large_string_map.brotli.parquet footer_rows=2 group_rows=2 semantic_err=<nil> projected_rows=2 chunks_exact=2 source_bytes=4325 projected_bytes=4150
+    reference_test.go:111: source=map_no_value.parquet footer_rows=3 group_rows=3 semantic_err=<nil> projected_rows=3 chunks_exact=4 source_bytes=825 projected_bytes=828
+--- PASS: TestLegacyNestedProjectionReference5113 (0.01s)
+PASS
+ok  	command-line-arguments	0.023s
