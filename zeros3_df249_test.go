@@ -434,6 +434,30 @@ func TestDF249AnnDistances(t *testing.T) {
 			}
 		}
 	}
+	// No row is nearer than its code may say, for any row (sure), and for rows as they come.
+	for i := range 3000 {
+		dim := []int{2, 9, 40, 200, 700}[i%5]
+		metric := []string{"l2sq", "cosine", "ip"}[i%3]
+		g := &annGraph{p: &annPlan{def: VectorIndexDef{Metric: metric, Dim: dim}}}
+		q, v := df249Vec(r, dim, nil, 1), df249Vec(r, dim, nil, .3)
+		if i%2 == 0 { // near each other, and far from zero
+			for j := range v {
+				q[j] += 5
+				v[j] = q[j] + v[j]*.01
+			}
+		}
+		if i%7 == 0 {
+			q[0], v[dim-1] = 90, -90 // steps that are wide for all the others
+		}
+		x, y := g.p.code(q), g.p.code(v)
+		for _, l := range [][2]annPoint{{x, y}, {x.narrow(), y.narrow()}} {
+			d, truly := g.asked(&l[0], &l[1]), annDistance(metric, q, v)
+			sure, likely := g.least(&l[0], &l[1], d, true), g.least(&l[0], &l[1], d, false)
+			if sure > truly || likely > truly || sure > likely+1e-9*(1+math.Abs(truly)) {
+				t.Fatalf("%s %d: at least %v, likely %v, truly %v", metric, dim, sure, likely, truly)
+			}
+		}
+	}
 	top := annPoint{c8: bytes.Repeat([]byte{255}, annDimMax), hi: 1}
 	if top.seal(); annDot8(top.c8, top.c8) != 255*255*annDimMax {
 		t.Fatal("annDot8 overflows")

@@ -247,8 +247,8 @@ import (
 //   338728    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
 //   339860    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
 //   342528    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
-//   345593    CLI dispatch, HTTP server/startup, and main
-//   366363    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   345604    CLI dispatch, HTTP server/startup, and main
+//   366374    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -342550,7 +342550,7 @@ func rootsInUse(err error) bool {
 // Graph. One layer. A vertex links to at most 1.5*degree others. A walk starts at the nearest of the entries and goes on from the
 // nearest vertices seen, as HNSW's does at its bottom layer (Malkov and Yashunin); the entries do what its upper layers are for
 // (raw/proto.txt: the same recall for the same work, better where rows lie in islands). Vertices go in by batches of at most 2% of those
-// that are in: each looks for its neighbours in the graph as it was, in parallel, and then links are made both ways in the order of
+// that are in, and not more than went in before in the same build or refresh, for new rows may lie where there was nothing: each looks for its neighbours in the graph as it was, in parallel, and then links are made both ways in the order of
 // the numbers (ParlayANN). Of the vertices a walk met, one stays a neighbour unless a nearer neighbour is nearer to it by the spread
 // (Vamana's rule, FreshDiskANN). Rows with equal codes are twins: one is in the graph, the others hang on it, because links between equal
 // points use up every list. Last, each vertex that no way from the entries leads to is linked from the nearest one that has room, or becomes an entry.
@@ -342585,7 +342585,7 @@ func rootsInUse(err error) bool {
 //
 // Reads. AnnFor opens the newest generation of an index that answers for a source generation. Pages are read when a walk needs them,
 // checked by digest and form, and kept decoded (annCache); generations share those that are equal. Search gives candidates by codes, reads
-// them from the source, except those that are too far whatever the error of a code may be, and sorts by distance, then key. A filter says which rows may be given: walks pass through the others. When a
+// them from the source, except those that are too far for any error that a code may have (annGraph.least), and sorts by distance, then key. A filter says which rows may be given: walks pass through the others. When a
 // walk would compare more than half of all vertices, all codes are compared instead. An answer that read every row it could give says complete.
 // =============================================================================
 
@@ -343882,7 +343882,7 @@ func (g *annGraph) link(entries []uint32) error {
 	type edge struct{ to, from uint32 }
 	hang := map[uint32][]uint32{}
 	for len(order) > 0 {
-		b := order[:min(len(order), max(1, min(in, int(annBatch*float64(in))+1, 1<<14)))]
+		b := order[:min(len(order), max(1, min(in-from, int(annBatch*float64(in))+1, 1<<14)))]
 		order = order[len(b):]
 		chosen := make([][]uint32, len(b))
 		twin := make([]uint32, len(b))
@@ -344679,7 +344679,7 @@ func (g *annGraph) deadPage(page int) []byte {
 	return annPutList(nil, l)
 }
 
-// newEntries takes entries from a tail that goes into the graph, until there are as many as a build would take and at least one: each the row
+// newEntries takes entries from a tail that goes into the graph, until there are as many as a build would take, and at least twice its share: each the row
 // farthest from all entries, so that rows of a kind that was not there before are found.
 func (g *annGraph) newEntries() (out struct {
 	l   []uint32
@@ -344711,7 +344711,7 @@ func (g *annGraph) newEntries() (out struct {
 			return out
 		}
 	}
-	for want := max(1, int(math.Sqrt(float64(n)))-len(g.entries)); len(out.l) < want; {
+	for want := max(1, int(math.Sqrt(float64(n)))-len(g.entries), int(2*math.Sqrt(float64(n))*float64(n-from)/float64(n))); len(out.l) < want; {
 		far := 0
 		for i := range best {
 			if best[i] > best[far] {
@@ -345059,21 +345059,32 @@ type AnnAnswer struct {
 
 func annEffort(k int) int { return max(64, 2*k) }
 
-// least is a distance, as annDistance gives it, that no row with the code v at d from the question's code is under: a code is off by at most
-// half a step in each dimension.
-func (g *annGraph) least(q, v *annPoint, d float64) float64 {
-	half := math.Sqrt(float64(g.p.def.Dim)) / 2 * (1 + 1e-6)
-	eq, ev := half*q.sc, half*v.sc
-	noise := 1e-6 * (math.Sqrt(q.norm) + math.Sqrt(v.norm))
-	switch g.p.def.Metric {
-	case "ip":
+// least is a distance, as annDistance gives it, that no row with the code v at d from the question's code is under. sure: whatever its vector
+// is; a code is off by at most half a step in each dimension. Otherwise: if what rounding does in one dimension says nothing of the others. Then
+// what it does to a distance is a sum of many small terms of either sign, which is over 3 steps less than once in 10^7 rows (Hoeffding's bound), not
+// half a step for every dimension in the same direction. An answer that is approximate anyway may take that.
+func (g *annGraph) least(q, v *annPoint, d float64, sure bool) float64 {
+	dim, steps := float64(g.p.def.Dim), q.sc+v.sc
+	along := math.Sqrt(dim) / 2 * steps // of the error, in the direction of the difference
+	square := 0.0                       // of the whole error
+	if !sure && 3*steps < along {
+		along = 3 * steps
+		square = (dim/12 + math.Sqrt(dim)) * (q.sc*q.sc + v.sc*v.sc)
+	}
+	if g.p.def.Metric == "ip" {
 		lq, lv := math.Sqrt(max(0, q.norm)), math.Sqrt(max(0, v.norm))
-		return d/2 - (eq*(lv+ev) + lq*ev) - 1e-6*(lq*lv+1e-30)
-	case "cosine":
-		x := max(0, math.Sqrt(max(0, d))-eq-ev-noise)
+		if eq, ev := math.Sqrt(dim)/2*q.sc, math.Sqrt(dim)/2*v.sc; square == 0 {
+			along = eq*(lv+ev) + lq*ev
+		} else {
+			along = 3*(q.sc*lv+v.sc*lq) + square
+		}
+		return d/2 - along*(1+1e-6) - 1e-6*lq*lv
+	}
+	along = along*(1+1e-6) + 1e-6*(math.Sqrt(max(0, q.norm))+math.Sqrt(max(0, v.norm)))
+	x := max(0, math.Sqrt(max(0, d-square))-along)
+	if g.p.def.Metric == "cosine" {
 		return x * x / 2
 	}
-	x := max(0, math.Sqrt(max(0, d))-eq-ev-noise)
 	return x * x
 }
 
@@ -345220,7 +345231,7 @@ func (r *AnnReader) Search(ctx context.Context, src *RecordsReader, q AnnQuery) 
 		if len(a.Hits) == q.K {
 			if v, err := g.point(x.v, &io); err != nil {
 				return nil, err
-			} else if g.least(&p, v, x.d) > a.Hits[q.K-1].Distance {
+			} else if g.least(&p, v, x.d, a.Complete) > a.Hits[q.K-1].Distance {
 				continue
 			}
 		}
