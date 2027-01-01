@@ -1,0 +1,29 @@
+=== RUN   TestV3DecimalExact5223
+    large_holdout_test.go:92: actual fixtures/iceberg5211/typed_v3 sequence=1 files=7 exactly scoped candidates=0
+    large_holdout_test.go:92: actual fixtures/iceberg5211/typed_v3 sequence=2 files=7 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5211/typed_v3 sequence=3 files=8 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5212/typed_v3 sequence=1 files=7 exactly scoped candidates=0
+    large_holdout_test.go:92: actual fixtures/iceberg5212/typed_v3 sequence=2 files=7 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5212/typed_v3 sequence=3 files=8 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5223/null/typed_v3 sequence=1 files=7 exactly scoped candidates=0
+    large_holdout_test.go:92: actual fixtures/iceberg5223/null/typed_v3 sequence=2 files=7 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5223/null/typed_v3 sequence=3 files=8 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5223/snappy/typed_v3 sequence=1 files=7 exactly scoped candidates=0
+    large_holdout_test.go:92: actual fixtures/iceberg5223/snappy/typed_v3 sequence=2 files=7 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5223/snappy/typed_v3 sequence=3 files=8 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5223/zstandard/typed_v3 sequence=1 files=7 exactly scoped candidates=0
+    large_holdout_test.go:92: actual fixtures/iceberg5223/zstandard/typed_v3 sequence=2 files=7 exactly scoped candidates=5
+    large_holdout_test.go:92: actual fixtures/iceberg5223/zstandard/typed_v3 sequence=3 files=8 exactly scoped candidates=5
+--- PASS: TestV3DecimalExact5223 (0.08s)
+=== RUN   TestV3DecimalBoundaries5223
+--- PASS: TestV3DecimalBoundaries5223 (0.00s)
+=== RUN   TestTableV3NativePlan5208
+    stock_oracle_test.go:292: actual read-only file plans=48 plus genuine empty and branch/budget controls exact
+--- PASS: TestTableV3NativePlan5208 (0.12s)
+=== RUN   TestTableV3CLIHelper5208
+--- PASS: TestTableV3CLIHelper5208 (0.00s)
+=== RUN   TestTableV3CLI5208
+--- PASS: TestTableV3CLI5208 (0.04s)
+=== RUN   TestTableV3MetadataControls5208
+--- PASS: TestTableV3MetadataControls5208 (0.02s)
+PASS
