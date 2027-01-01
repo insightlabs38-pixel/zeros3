@@ -1,0 +1,18 @@
+TestAstraServedOutput
+TestAstraInteriorSpans
+TestDF42ServedReadsExact
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/program_charge
+=== RUN   TestAstraServedOutput/spare_program_space
+    zeros3_astra_inherit_test.go:331: recovered every page in primary storage
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (1.02s)
+    --- PASS: TestAstraServedOutput/program_charge (0.13s)
+    --- PASS: TestAstraServedOutput/spare_program_space (0.27s)
+    --- PASS: TestAstraServedOutput/age (0.01s)
+=== RUN   TestAstraInteriorSpans
+--- PASS: TestAstraInteriorSpans (0.09s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:268 Bytes:1921732 Budget:16777216 Hits:4489 First:534 Misses:535 Admits:535 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.47s)
+PASS

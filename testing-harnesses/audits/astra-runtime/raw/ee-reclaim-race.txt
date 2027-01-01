@@ -1,0 +1,17 @@
+TestAstraOutputCredit
+TestAstraServedOutput
+TestDF50ConcurrentPurge
+=== RUN   TestAstraOutputCredit
+--- PASS: TestAstraOutputCredit (0.23s)
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/program_charge
+=== RUN   TestAstraServedOutput/spare_program_space
+    zeros3_astra_inherit_test.go:331: recovered every page in primary storage
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (8.76s)
+    --- PASS: TestAstraServedOutput/program_charge (1.44s)
+    --- PASS: TestAstraServedOutput/spare_program_space (4.14s)
+    --- PASS: TestAstraServedOutput/age (0.05s)
+=== RUN   TestDF50ConcurrentPurge
+--- PASS: TestDF50ConcurrentPurge (0.48s)
+PASS
