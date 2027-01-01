@@ -1,0 +1,31 @@
+# questions.py: 200 questions a family, k 10, l2sq, recall against numpy; approx: the effort that the measurement chose, auto: asked wider until the answer stays
+w1 moved approx recall 0.9925 promised 0.992 widened None exact None compared 547 ms 0.92985
+w1 moved auto recall 0.999 promised 0.992 widened None exact None compared 3416 ms 1.087265
+w1 between approx recall 0.7575 promised 0.992 widened None exact None compared 597 ms 0.9436450000000001
+w1 between auto recall 0.923 promised 0.992 widened 62 exact None compared 6533 ms 1.66716
+w1 noise approx recall 0.412 promised 0.992 widened None exact None compared 535 ms 0.840445
+w1 noise auto recall 0.9755 promised 0.992 widened 160 exact 18 compared 28487 ms 6.106975
+w2 moved approx recall 0.977 promised 0.9750000000000001 widened None exact None compared 714 ms 1.1376
+w2 moved auto recall 0.9975 promised 0.9750000000000001 widened 11 exact 2 compared 7130 ms 2.25221
+w2 between approx recall 0.758 promised 0.9750000000000001 widened None exact None compared 793 ms 1.14154
+w2 between auto recall 0.989 promised 0.9750000000000001 widened 74 exact 3 compared 14385 ms 3.433215
+w2 noise approx recall 0.286 promised 0.9750000000000001 widened None exact None compared 820 ms 1.1487399999999999
+w2 noise auto recall 0.987 promised 0.9750000000000001 widened 190 exact 152 compared 62040 ms 18.01969
+
+# the same when auto began at the measured effort (16) instead of 64 (trial merge, earlier binary)
+w1 moved auto recall 0.999 promised 0.9930000000000001 widened 12 exact None compared 1768 ms 0.876485
+w1 moved more auto recall 0.9985 promised 0.9930000000000001 widened 23 exact None compared 1961 ms 0.8663200000000001
+w1 between auto recall 0.8955 promised 0.9930000000000001 widened 86 exact None compared 4368 ms 1.24315
+w1 between, length 1 auto recall 0.895 promised 0.9930000000000001 widened 85 exact None compared 4358 ms 1.28845
+w1 noise auto recall 0.967 promised 0.9930000000000001 widened 183 exact 34 compared 33550 ms 6.238519999999999
+w2 moved auto recall 0.9925 promised 0.9710000000000005 widened 22 exact None compared 2989 ms 1.3672849999999999
+w2 moved more auto recall 0.994 promised 0.9710000000000005 widened 50 exact None compared 4168 ms 1.679255
+w2 between auto recall 0.9725 promised 0.9710000000000005 widened 144 exact 3 compared 12322 ms 3.17779
+w2 between, length 1 auto recall 0.9725 promised 0.9710000000000005 widened 144 exact 3 compared 12319 ms 3.406405
+w2 noise auto recall 0.9845 promised 0.9710000000000005 widened 197 exact 147 compared 61453 ms 17.65401
+
+# tried and dropped: telling a strange question by its kth distance (above that of 98% of the measured questions). Trial merge, auto, 200 questions:
+# wolt: between rows 0 of 200 found out (recall stays 0.757), noise 0 of 200. arxiv: between 0 of 200, noise 200, and 32 of 200 ordinary ones taken for strange.
+# rows not in key order, 50,000 x 768, one load: before sorting 9.8 s and 1289 MB (parts of 8 MiB), 3.8 s and 463 MB (32 MiB), 2.5 s and 277 MB (128 MiB);
+# in key order 1.7-2.0 s, 158 MB; now, sorted on the client's disk: 2.1-2.2 s, 158 MB, the same contents.
+# the same row file through an older adapter (vector as binary value, a chunk each; exact by a query of 16zz9): 60 ms a question, in sets of 20, where blocks take 6.5.
