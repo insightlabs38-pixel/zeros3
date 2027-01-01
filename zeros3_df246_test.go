@@ -1363,7 +1363,7 @@ func TestDF246CLI(t *testing.T) {
 	if got := run(0, "records", "get", "-store", dir, root.ID, "k"); got != "v" {
 		t.Fatal(got)
 	}
-	run(0, "verify", "-deep", dir)
+	run(0, "verify", "-deep", "-store", dir)
 }
 
 // FuzzDF246Decode: an intent and a part of the journal with collections are refused or come back the same.

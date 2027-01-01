@@ -37,3 +37,5 @@ PASS
    that without executions, which was the fuzzer minimizing an input.) The check was made exact after runs 1-3: zeros3_df246_test.go 07eee4ef532efc438026351db122840bd1827293, the
    same engine blob; all TestDF246 ran again on it, normal: pass.
 The batches in raw/lab.jsonl marked "final source" are of engine blob c1515e21; the other lab lines are of earlier builds of this branch, without recSeeker's shortcut for neighbours.
+6. Found at the end: TestDF246CLI gave verify the store as an argument, which it ignores, so it verified (and made) an empty ./zeros3-data, which also got into
+   commit 487039a2; removed. With -store it verifies the store of the test: pass. All TestDF246 on the final test file 3cb5e52d5507aa815be7b09e7d1d5ed12cd0e92b, normal: 12 pass.
