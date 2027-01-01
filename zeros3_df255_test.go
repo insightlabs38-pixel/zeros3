@@ -58,6 +58,16 @@ func (w *df255Counted) Write(p []byte) (int, error) {
 // df255Cold moves the content of old generations of a store into remote packs. all: everything there is.
 func df255Cold(t *testing.T, dir string, all bool) *df255Count {
 	t.Helper()
+	tiers := map[string]string{"history": "cold"}
+	if all {
+		tiers["current"] = "cold"
+	}
+	return df255Tiers(t, dir, tiers, 64<<20, true)
+}
+
+// df255Tiers places the content of generations as tiers says, in packs of about size bytes, and the cold ones in remote objects, small ones together.
+func df255Tiers(t *testing.T, dir string, tiers map[string]string, size int64, offload bool) *df255Count {
+	t.Helper()
 	r := newDF22Remote(t)
 	net := &df255Count{h: NewServer(r.store, Credentials{AccessKeyID: "AKIADF22REMOTEACCESS1", SecretAccessKey: "DF22RemoteSecretKeyForZeroS3Tests012345"}, "us-east-1")}
 	ts := httptest.NewServer(net)
@@ -65,13 +75,13 @@ func df255Cold(t *testing.T, dir string, all bool) *df255Count {
 	r.url = ts.URL
 	must2(compactStore(dir, defaultCompactOptions()))
 	df22Init(t, dir, r, "")
-	scope := `{"scope":"history","bucket":"` + volTierBucket + `","tier":"cold"}`
-	if all {
-		scope += `,{"scope":"current","bucket":"` + volTierBucket + `","tier":"cold"}`
+	var rules []string
+	for scope, tier := range tiers {
+		rules = append(rules, `{"scope":"`+scope+`","bucket":"`+volTierBucket+`","tier":"`+tier+`"}`)
 	}
-	mustOK(t, os.WriteFile(filepath.Join(dir, tierPolicyFileName), []byte(`{"format_version":1,"rules":[`+scope+`]}`), 0o644))
-	res := must2(tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: 64 << 20, Offload: true}))
-	if res.Offload == nil || res.Offload.Packs == 0 {
+	mustOK(t, os.WriteFile(filepath.Join(dir, tierPolicyFileName), []byte(`{"format_version":1,"rules":[`+strings.Join(rules, ",")+`]}`), 0o644))
+	res := must2(tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: size, Offload: offload}))
+	if offload && (res.Offload == nil || res.Offload.Packs == 0) || size < 1<<20 && offload && res.Offload.Bundles == 0 {
 		t.Fatalf("nothing was offloaded: %+v", res)
 	}
 	closeRemoteStore(dir)
@@ -239,7 +249,7 @@ func TestDF255Ways(t *testing.T) {
 	s := must2(OpenStore(dir))
 	id, index, models, gens := df255Course(t, s, r)
 	mustOK(t, s.Close())
-	net := df255Cold(t, dir, false)
+	net := df255Tiers(t, dir, map[string]string{"history": "cold"}, 64<<10, true) // several packs in one object
 	took := map[string]int{}
 	remote := 0
 	for round := range 90 {
@@ -452,6 +462,52 @@ func TestDF255AllRemote(t *testing.T) {
 	q.Mode = "approx"
 	if _, err := s.VectorsQuery(t.Context(), q); !errors.Is(err, errVectorBudget) {
 		t.Fatal(err)
+	}
+}
+
+// Where content is changes: map nodes may be remote and what they name not, and packs move while the store is open.
+func TestDF255Moved(t *testing.T) {
+	df249Set(t, &annFlat, 200)
+	df249Set(t, &annPageBytes, 1<<10)
+	df249Set(t, &remoteHedge, false)
+	r := rand.New(rand.NewPCG(255, 8))
+	dir := t.TempDir()
+	s := must2(OpenStore(dir))
+	id, _, _, gens := df255Course(t, s, r)
+	mustOK(t, s.Close())
+	ask := func(s *Store, budget *VectorBudget) (*VectorAnswers, error) {
+		return s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[0]}, Field: "emb", K: 5, Vectors: df251Asks([]float32{1, 2, 3, 4, 5}), Mode: "complete", Budget: budget, Select: []string{"n"}})
+	}
+	net := df255Tiers(t, dir, map[string]string{"history": "hot", "current": "cold"}, 64<<20, true) // maps are where current content is
+	s = df255Fresh(t, dir, net)
+	a := must2(ask(s, nil))
+	if rest := net.gets.Load() - a.Stats.Reads.Requests; a.Stats.Reads.Requests == 0 || rest < 0 || rest > 12 {
+		t.Fatalf("%d requests, the account says %+v", net.gets.Load(), *a.Stats.Reads)
+	}
+	mustOK(t, s.Close())
+
+	dir = t.TempDir()
+	s = must2(OpenStore(dir))
+	id, _, _, gens = df255Course(t, s, r)
+	mustOK(t, s.Close())
+	net = df255Tiers(t, dir, map[string]string{"history": "cold"}, 64<<10, false)
+	s = df255Fresh(t, dir, net)
+	defer s.Close()
+	must2(ask(s, &VectorBudget{Bytes: new(int64(0))})) // all is here
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	if rep := must2(s.remoteOffload(opt)); rep.Packs == 0 {
+		t.Fatal("nothing was offloaded")
+	}
+	s.reloadPacks()
+	s.vols.vecs.m, s.vols.vecs.bytes, s.vols.ann.l = nil, 0, nil
+	s.vols.vecs.lru.Init()
+	closeRemoteStore(dir)
+	if _, err := ask(s, &VectorBudget{Bytes: new(int64(0))}); !errors.Is(err, errVectorBudget) {
+		t.Fatalf("packs went away and a question did not see it: %v", err)
+	}
+	if a := must2(ask(s, nil)); a.Stats.Reads.Requests == 0 {
+		t.Fatalf("%+v", *a.Stats.Reads)
 	}
 }
 
