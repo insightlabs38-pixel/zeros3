@@ -1,0 +1,36 @@
+=== RUN   TestRecordLockLifecycle5124
+--- PASS: TestRecordLockLifecycle5124 (0.54s)
+=== RUN   TestRecordLockScale5124
+    regression_test.go:278: mode=hot rep=0 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=2.354278ms
+    regression_test.go:278: mode=hot rep=0 arm=1 operations=20000 idle_registry=66 alloc=320000 elapsed=2.77432ms
+    regression_test.go:278: mode=hot rep=1 arm=1 operations=20000 idle_registry=66 alloc=320000 elapsed=2.412494ms
+    regression_test.go:278: mode=hot rep=1 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=2.587373ms
+    regression_test.go:278: mode=hot rep=2 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=1.857772ms
+    regression_test.go:278: mode=hot rep=2 arm=1 operations=20000 idle_registry=66 alloc=320000 elapsed=2.365534ms
+    regression_test.go:278: mode=transient rep=0 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=14.01454ms
+    regression_test.go:278: mode=transient rep=0 arm=1 operations=20000 idle_registry=1024 alloc=3621904 elapsed=13.789346ms
+    regression_test.go:278: mode=transient rep=1 arm=1 operations=20000 idle_registry=1024 alloc=3544064 elapsed=19.020995ms
+    regression_test.go:278: mode=transient rep=1 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=15.577365ms
+    regression_test.go:278: mode=transient rep=2 arm=0 operations=20000 idle_registry=20000 alloc=4307256 elapsed=12.451985ms
+    regression_test.go:278: mode=transient rep=2 arm=1 operations=20000 idle_registry=1024 alloc=3489440 elapsed=15.770711ms
+    regression_test.go:278: mode=hot-after-churn rep=0 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=1.692617ms
+    regression_test.go:278: mode=hot-after-churn rep=0 arm=1 operations=20000 idle_registry=1024 alloc=320000 elapsed=2.537779ms
+    regression_test.go:278: mode=hot-after-churn rep=1 arm=1 operations=20000 idle_registry=1024 alloc=320000 elapsed=2.218877ms
+    regression_test.go:278: mode=hot-after-churn rep=1 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=2.206038ms
+    regression_test.go:278: mode=hot-after-churn rep=2 arm=0 operations=20000 idle_registry=1 alloc=320000 elapsed=1.682582ms
+    regression_test.go:278: mode=hot-after-churn rep=2 arm=1 operations=20000 idle_registry=1024 alloc=320000 elapsed=1.656324ms
+--- PASS: TestRecordLockScale5124 (0.67s)
+=== RUN   TestRecordLockActualHot5124
+    regression_test.go:373: actual hot rep=0 arm=0 commits=256 alloc=10286392 elapsed=50.421475ms exact=true
+    regression_test.go:373: actual hot rep=0 arm=1 commits=256 alloc=10286224 elapsed=68.343867ms exact=true
+    regression_test.go:373: actual hot rep=1 arm=1 commits=256 alloc=10098696 elapsed=45.267976ms exact=true
+    regression_test.go:373: actual hot rep=1 arm=0 commits=256 alloc=10229216 elapsed=48.60281ms exact=true
+    regression_test.go:373: actual hot rep=2 arm=0 commits=256 alloc=10276112 elapsed=49.917598ms exact=true
+    regression_test.go:373: actual hot rep=2 arm=1 commits=256 alloc=10145264 elapsed=42.261763ms exact=true
+--- PASS: TestRecordLockActualHot5124 (0.40s)
+=== RUN   TestRecordLockBurst5124
+    regression_test.go:438: active=8192 ending_idle=1024 rehashed_peak=2047 exact
+--- PASS: TestRecordLockBurst5124 (0.02s)
+=== RUN   TestRecordLockStableCancel5124
+--- PASS: TestRecordLockStableCancel5124 (0.00s)
+PASS
