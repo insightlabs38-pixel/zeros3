@@ -1,0 +1,33 @@
+# code/defects.py on the engine of commit da4aac58 (32 places, each compiled and run alone); 17 again after TestDF247OwnerIncrement names a chunk alone
+0	caught	not of unknown is true	zeros3_df247_query_test.go:456: seed 0: {"version":1,"from":{"id":"01a2cf5c-bcb5-7ca3-ac7e-7d5be7bb87c1","gene
+1	caught	in with null among the values	zeros3_df247_query_test.go:452: no end
+2	caught	greater than skips what the value begins	zeros3_df247_query_test.go:472: keys in ("k140", "k151"]: 0 of 1, {Path:keys Index: Ranges:1 Estimate:0 Why:[]
+3	caught	no ranges for a reversed order	zeros3_df247_query_test.go:472: keys in ("k059", "k186"]: 13 of 13, {Path:all Index: Ranges:0 Estimate:0 Why:[
+4	caught	ties in descending keys	zeros3_df247_query_test.go:456: seed 0: {"version":1,"from":{"id":"01a2cf5d-d15d-77be-891e-56e27f0b0ca3","gene
+5	caught	the end of a text element	zeros3_df247_query_test.go:472: keys in ("k140", "k151"]: 0 of 1, {Path:keys Index: Ranges:1 Estimate:0 Why:[]
+6	caught	an index of another direction	zeros3_df247_query_test.go:456: seed 4: {"version":1,"from":{"id":"01a2cf5e-f71e-7e12-a480-27775b8f8472","gene
+7	caught	an index with more fields than the order	/home/user/zeros3/zeros3_df247_query_test.go:404 +0x2ee5
+8	caught	a page by an index skips a key	zeros3_df247_query_test.go:649: order [{city false}]: ["a" "b"]
+9	caught	a token of another query	zeros3_df247_query_test.go:612: {"where":{"field":"city","op":"eq","value":"c4"},"limit":5,"order":[{"field":"
+10	caught	max_read is not looked at	zeros3_df247_query_test.go:597: {"where":{"field":"qty","op":"eq","value":7},"max_read":100}: 200 {"from":{"id
+11	caught	a posting is believed	zeros3_df247_compose_test.go:1116: a posting that is not its row's was believed: <nil>
+12	caught	a new index stays unknown	zeros3_df247_compose_test.go:1099: two indexes: {Path:all Index: Ranges:0 Estimate:0 Why:[01a2cf61-28b0-7741-b
+13	caught	the same change is a conflict	zeros3_df247_test.go:127: seed 0 round 3: conflicts ["kk338" "kkkkkkkkkkkkkkkkkk133" "order/0005/003" "user/00
+14	caught	a merge does not say what it took	zeros3_df247_test.go:178: a second merge of the same state: &{Status:merged Root:0xdf2319b98c0 Base:01a2cf61-3
+15	caught	equal IDs are one line	zeros3_df247_test.go:245: a copy that went on elsewhere: <nil>
+16	caught	an owner takes any node by digest	zeros3_df247_test.go:431: content of another owner was taken by its digest
+18	caught	a taken row leaves ours' large values	zeros3_df247_compose_test.go:556: records: corrupt record: typed collection 01a2cf63-6d0e-72ef-8e32-af4c727283
+19	caught	the other side's schemas stay behind	zeros3_df247_compose_test.go:556: records: corrupt record: a row names schema 2, which the generation does not
+20	caught	the count of rows	zeros3_df247_compose_test.go:556: records: corrupt record: typed collection 01a2cf63-6a46-7d1c-b097-81edbccc8a
+21	caught	a transaction merges conflicts as ours	zeros3_df247_compose_test.go:585: a merge with a conflict: <nil>
+22	caught	an index after its source was numbered anew	zeros3_df247_compose_test.go:395: root 3: index 01a2cf64-8baa-71a8-ae8d-addacb038bec: index: no generation of 
+23	caught	typed and opaque become each other	zeros3_df247_compose_test.go:415: a typed collection and an opaque one: <nil>
+24	caught	a plain batch on a typed head, in a transaction	zeros3_df247_compose_test.go:405: a plain batch in a transaction on a typed collection or an index
+25	caught	the fork of an index that was behind	zeros3_df247_compose_test.go:690: the fork of an index that was behind: {IndexBinding:{Source:01a2cf65-aef2-77
+26	caught	applying forgets the indexes	zeros3_df247_compose_test.go:792: query {Version:1 From:01a2cf65-adeb-77ae-a6dc-52e52451a5bb@0 Fields:[] Selec
+27	caught	an index gone back is none	zeros3_df247_compose_test.go:821: root 1: index: the collection is not an index
+28	caught	a forked index has no owner	zeros3_df247_compose_test.go:944: member ix of the workspace is not the owner's
+29	caught	another owner's index in a query	zeros3_df247_compose_test.go:928: team read the rival's: {"from":{"id":"01a2cf66-ce15-752f-8479-280260866fd2",
+30	caught	a merge base of another owner, in a transaction	zeros3_df247_compose_test.go:914: team took a base of another's
+31	caught	the typed feature is not recorded	zeros3_df244_test.go:1073: the store does not say that it holds typed collections
+again: 17	caught	an owner takes any chunk by digest	zeros3_df247_test.go:455: a chunk of another owner was taken by its digest: <nil>

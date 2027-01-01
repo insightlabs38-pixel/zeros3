@@ -590,7 +590,7 @@ func TestDF247QueryRefused(t *testing.T) {
 		`{"where":{"and":[]}}`, `{"where":{}}`, `{"where":{"field":"qty","op":"eq","value":1,"not":{"field":"qty","op":"eq","value":1}}}`,
 		`{"where":{"field":"qty","op":"prefix","value":1}}`, `{"where":{"field":"qty","op":"is","state":"odd"}}`, `{"select":["qty","qty"]}`, `{"order":[{"field":"no"}]}`,
 		`{"aggregate":[{"op":"avg","field":"qty"}]}`, `{"aggregate":[{"op":"sum","field":"city"}]}`, `{"aggregate":[{"op":"sum"}]}`, `{"aggregate":[{"op":"count"}],"limit":3}`,
-		`{"limit":-1}`, `{"join":1}`,
+		`{"limit":-1}`, `{"join":1}`, `{"where":{"field":"city","op":"eq","value":"\ud800"}}`, // a decoder would ask for another text
 	} {
 		call(q, 400, "")
 	}

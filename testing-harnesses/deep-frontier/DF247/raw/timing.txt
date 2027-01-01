@@ -1,0 +1,36 @@
+# DF247 in-process lab (zeros3_df247_lab_test.go, tag df247lab), commit da4aac58, zeros3.go blob 4f6b50d5; 44,204 rows, warm, medians; us_again is the A/A
+{"lab":"index built","name":"mag","rows":44204,"ms":94,"bytes":1172969}
+{"lab":"index built","name":"net","rows":44204,"ms":90,"bytes":996147}
+{"lab":"index built","name":"time","rows":44204,"ms":73,"bytes":1040834}
+{"lab":"query","name":"45 of all by magnitude","rows":45,"path":"index","read":45,"us":263,"us_again":470,"scan_us":4174,"scan_read":44204,"json_scan_us":96318,"client_us":138302}
+{"lab":"query","name":"20 strongest","rows":20,"path":"index","read":64,"us":323,"us_again":265,"scan_us":12981,"scan_read":44204,"json_scan_us":198836,"client_us":118225}
+{"lab":"query","name":"a day of 365","rows":142,"path":"index","read":142,"us":465,"us_again":409,"scan_us":3932,"scan_read":44204,"json_scan_us":96227,"client_us":116928}
+{"lab":"query","name":"broad: a third","rows":15380,"path":"all","read":44204,"us":8326,"us_again":8131,"scan_us":7996,"scan_read":44204,"json_scan_us":142700,"client_us":114384}
+{"lab":"query","name":"four aggregates over all","rows":0,"path":"keys","read":44204,"us":9786,"us_again":9500,"scan_us":9378,"scan_read":44204,"json_scan_us":122398,"client_us":118238}
+{"lab":"crossover","mag":"6","rows":145,"index_us":339,"scan_us":3974,"auto":"index"}
+{"lab":"crossover","mag":"5","rows":2128,"index_us":3667,"scan_us":4132,"auto":"index"}
+{"lab":"crossover","mag":"4.7","rows":4728,"index_us":7486,"scan_us":4394,"auto":"all"}
+{"lab":"crossover","mag":"4.5","rows":8559,"index_us":12984,"scan_us":4853,"auto":"all"}
+{"lab":"crossover","mag":"4.2","rows":16003,"index_us":23396,"scan_us":5079,"auto":"all"}
+{"lab":"crossover","mag":"3","rows":22840,"index_us":34957,"scan_us":5751,"auto":"all"}
+{"lab":"crossover","mag":"2","rows":43937,"index_us":69887,"scan_us":7265,"auto":"all"}
+{"lab":"change","rows":1,"how":"rows alone","ms":1.374,"ms_most":3.615,"bytes_each":10399}
+{"lab":"change","rows":1,"how":"rows alone again","ms":1.31,"ms_most":2.802,"bytes_each":14118}
+{"lab":"change","rows":1,"how":"one decision, 3 indexes","ms":5.059,"ms_most":9.075,"bytes_each":33182}
+{"lab":"change","rows":1,"how":"batch, then 3 refreshes","ms":4.433,"ms_most":7.487,"bytes_each":33281}
+{"lab":"change","rows":20,"how":"rows alone","ms":2.324,"ms_most":5.977,"bytes_each":147768}
+{"lab":"change","rows":20,"how":"rows alone again","ms":2.376,"ms_most":2.804,"bytes_each":152816}
+{"lab":"change","rows":20,"how":"one decision, 3 indexes","ms":8.407,"ms_most":14.894,"bytes_each":203191}
+{"lab":"change","rows":20,"how":"batch, then 3 refreshes","ms":7.861,"ms_most":22.805,"bytes_each":274035}
+{"lab":"change","rows":1000,"how":"rows alone","ms":20.296,"ms_most":25.268,"bytes_each":2285996}
+{"lab":"change","rows":1000,"how":"rows alone again","ms":21.296,"ms_most":25.548,"bytes_each":2281111}
+{"lab":"change","rows":1000,"how":"one decision, 3 indexes","ms":66.055,"ms_most":70.815,"bytes_each":4004753}
+{"lab":"change","rows":1000,"how":"batch, then 3 refreshes","ms":65.301,"ms_most":72.293,"bytes_each":4063985}
+{"lab":"finding indexes","collections":15,"us":0}
+{"lab":"finding indexes","collections":1015,"us":0}
+{"lab":"fork","ms":12.657,"bytes":20902}
+{"lab":"apply 300 rows","ms":72.003,"refused":""}
+{"lab":"fork","ms":15.904,"bytes":20701}
+{"lab":"apply 300 rows","ms":80.726,"refused":""}
+{"lab":"fork","ms":15.931,"bytes":21038}
+{"lab":"apply 300 rows","ms":73.509,"refused":""}

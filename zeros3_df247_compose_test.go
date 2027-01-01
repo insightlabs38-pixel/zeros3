@@ -914,6 +914,16 @@ func TestDF247Owners(t *testing.T) {
 			t.Fatalf("team took %s", what)
 		}
 	}
+	for what, body := range map[string]string{ // text that JSON's decoder would repair into another
+		"a row":        `"typed":{"ops":[{"op":"insert","row":{"region":"eu","id":3,"item":"\ud800","serial":3,"price":"1.00"}}]}`,
+		"a field":      `"typed":{"evolve":[{"op":"add","field":{"name":"x\ud800","type":"int32","nullable":true}}]}`,
+		"a resolution": `"bring":{"from":{"id":"` + a + `","generation":1},"resolve":[{"key":["eu",1],"take":"row","row":{"item":"\udc00"}}]}`,
+		"no such word": `"typed":{"opps":[]}`,
+	} {
+		if err := txn(team, `{"transaction_version":3,"roots":[{"records":"`+a+`",`+body+`}]}`); err == nil || !strings.Contains(err.Error(), "InvalidArgument") {
+			t.Fatalf("%s: %v", what, err)
+		}
+	}
 	ask := func(at syncClientConfig, id, index string) (string, error) {
 		out, err := df239Call(at, "POST", zeros3RecordsPrefix+"query", nil, []byte(`{"version":1,"from":{"id":"`+id+`"},"where":{"field":"status","op":"eq","value":"open"},"select":["id"],"index":"`+index+`"}`), nil)
 		return string(out), err

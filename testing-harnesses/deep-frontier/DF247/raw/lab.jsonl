@@ -1,0 +1,161 @@
+# DF247 code/lab.py: the command built from da4aac58 against SQLite 3.55.0; every line one comparison of all rows in order
+{"step": "load", "quarter": 0, "rows": 9642, "ms": 97}
+{"step": "load", "quarter": 1, "rows": 9103, "ms": 94}
+{"step": "load", "quarter": 2, "rows": 13581, "ms": 146}
+{"step": "load", "quarter": 3, "rows": 11878, "ms": 120}
+{"step": "index", "name": "mag", "ms": 167}
+{"step": "index", "name": "net", "ms": 129}
+{"step": "index", "name": "time", "ms": 155}
+{"step": "query", "when": "head", "name": "strong", "asked": "auto", "path": "index", "sorted": true, "estimate": 28, "rows": 45, "process_ms": 16.8, "equal": true}
+{"step": "query", "when": "head", "name": "strong", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 45, "process_ms": 35.9, "equal": true}
+{"step": "query", "when": "head", "name": "strongest 20", "asked": "auto", "path": "index", "sorted": false, "estimate": 44204, "rows": 20, "process_ms": 16.4, "equal": true}
+{"step": "query", "when": "head", "name": "strongest 20", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 20, "process_ms": 48.3, "equal": true}
+{"step": "query", "when": "head", "name": "one network", "asked": "auto", "path": "index", "sorted": true, "estimate": 17, "rows": 34, "process_ms": 16.8, "equal": true}
+{"step": "query", "when": "head", "name": "one network", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 34, "process_ms": 37.0, "equal": true}
+{"step": "query", "when": "head", "name": "a day", "asked": "auto", "path": "index", "sorted": true, "estimate": 203, "rows": 142, "process_ms": 16.7, "equal": true}
+{"step": "query", "when": "head", "name": "a day", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 142, "process_ms": 35.1, "equal": true}
+{"step": "query", "when": "head", "name": "networks, deep", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 41.8, "equal": true}
+{"step": "query", "when": "head", "name": "networks, deep", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 39.8, "equal": true}
+{"step": "query", "when": "head", "name": "not reviewed or no stations", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 7241, "process_ms": 103.7, "equal": true}
+{"step": "query", "when": "head", "name": "not reviewed or no stations", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 7241, "process_ms": 99.9, "equal": true}
+{"step": "query", "when": "head", "name": "not and null", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 23.9, "equal": true}
+{"step": "query", "when": "head", "name": "not and null", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 25.1, "equal": true}
+{"step": "query", "when": "head", "name": "ids", "asked": "auto", "path": "keys", "sorted": false, "estimate": 0, "rows": 4486, "process_ms": 58.7, "equal": true}
+{"step": "query", "when": "head", "name": "ids", "asked": "none", "path": "keys", "sorted": false, "estimate": 0, "rows": 4486, "process_ms": 57.7, "equal": true}
+{"step": "query", "when": "head", "name": "places", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 271, "process_ms": 39.6, "equal": true}
+{"step": "query", "when": "head", "name": "places", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 271, "process_ms": 38.3, "equal": true}
+{"step": "query", "when": "head", "name": "broad", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 28296, "process_ms": 65.4, "equal": true}
+{"step": "query", "when": "head", "name": "broad", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 28296, "process_ms": 64.1, "equal": true}
+{"step": "query", "when": "head", "name": "nothing", "asked": "auto", "path": "index", "sorted": true, "estimate": 0, "rows": 0, "process_ms": 15.6, "equal": true}
+{"step": "query", "when": "head", "name": "nothing", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 0, "process_ms": 37.4, "equal": true}
+{"step": "aggregate", "when": "head", "where": "", "equal": true}
+{"step": "aggregate", "when": "head", "where": "where net = 'us'", "equal": true}
+{"step": "query", "when": "history", "name": "strong", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 17, "process_ms": 22.8, "equal": true}
+{"step": "query", "when": "history", "name": "strongest 20", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 20, "process_ms": 31.7, "equal": true}
+{"step": "query", "when": "history", "name": "one network", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 23, "process_ms": 25.5, "equal": true}
+{"step": "query", "when": "history", "name": "a day", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 142, "process_ms": 23.5, "equal": true}
+{"step": "query", "when": "history", "name": "networks, deep", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 26.8, "equal": true}
+{"step": "query", "when": "history", "name": "not reviewed or no stations", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 3718, "process_ms": 55.7, "equal": true}
+{"step": "query", "when": "history", "name": "not and null", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 22.7, "equal": true}
+{"step": "query", "when": "history", "name": "ids", "asked": "none", "path": "keys", "sorted": false, "estimate": 0, "rows": 1103, "process_ms": 25.7, "equal": true}
+{"step": "query", "when": "history", "name": "places", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 52, "process_ms": 25.2, "equal": true}
+{"step": "query", "when": "history", "name": "broad", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 10289, "process_ms": 32.8, "equal": true}
+{"step": "query", "when": "history", "name": "nothing", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 0, "process_ms": 23.1, "equal": true}
+{"step": "aggregate", "when": "history", "where": "", "equal": true}
+{"step": "aggregate", "when": "history", "where": "where net = 'us'", "equal": true}
+{"step": "transaction", "rows": 200, "ms": 59, "store_grew": 1470547, "roots": 5}
+{"step": "query", "when": "after a transaction", "name": "strong", "asked": "auto", "path": "index", "sorted": true, "estimate": 17, "rows": 45, "process_ms": 10.1, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "strong", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 45, "process_ms": 29.0, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "strongest 20", "asked": "auto", "path": "index", "sorted": false, "estimate": 44180, "rows": 20, "process_ms": 11.2, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "strongest 20", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 20, "process_ms": 44.3, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "one network", "asked": "auto", "path": "index", "sorted": true, "estimate": 17, "rows": 34, "process_ms": 10.2, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "one network", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 34, "process_ms": 32.3, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "a day", "asked": "auto", "path": "index", "sorted": true, "estimate": 200, "rows": 142, "process_ms": 9.5, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "a day", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 142, "process_ms": 28.8, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "networks, deep", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 37.0, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "networks, deep", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 35.0, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "not reviewed or no stations", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 7375, "process_ms": 94.3, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "not reviewed or no stations", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 7375, "process_ms": 93.4, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "not and null", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 18.5, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "not and null", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 18.6, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "ids", "asked": "auto", "path": "keys", "sorted": false, "estimate": 0, "rows": 4483, "process_ms": 49.5, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "ids", "asked": "none", "path": "keys", "sorted": false, "estimate": 0, "rows": 4483, "process_ms": 51.1, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "places", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 271, "process_ms": 33.5, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "places", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 271, "process_ms": 32.9, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "broad", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 28282, "process_ms": 57.1, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "broad", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 28282, "process_ms": 58.4, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "nothing", "asked": "auto", "path": "index", "sorted": true, "estimate": 0, "rows": 0, "process_ms": 8.0, "equal": true}
+{"step": "query", "when": "after a transaction", "name": "nothing", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 0, "process_ms": 29.9, "equal": true}
+{"step": "aggregate", "when": "after a transaction", "where": "", "equal": true}
+{"step": "aggregate", "when": "after a transaction", "where": "where net = 'us'", "equal": true}
+{"step": "fork", "ms": 18}
+{"step": "query", "when": "in the workspace", "name": "strong", "asked": "auto", "path": "index", "sorted": true, "estimate": 24, "rows": 43, "process_ms": 13.0, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "strong", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 43, "process_ms": 31.6, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "strongest 20", "asked": "auto", "path": "index", "sorted": false, "estimate": 43413, "rows": 20, "process_ms": 11.5, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "strongest 20", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 20, "process_ms": 41.9, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "one network", "asked": "auto", "path": "index", "sorted": true, "estimate": 14, "rows": 33, "process_ms": 8.7, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "one network", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 33, "process_ms": 31.5, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "a day", "asked": "auto", "path": "index", "sorted": true, "estimate": 201, "rows": 140, "process_ms": 11.0, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "a day", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 140, "process_ms": 30.2, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "networks, deep", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 36.4, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "networks, deep", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 34.3, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "not reviewed or no stations", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 9572, "process_ms": 113.2, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "not reviewed or no stations", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 9572, "process_ms": 109.9, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "not and null", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 18.9, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "not and null", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 17.5, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "ids", "asked": "auto", "path": "keys", "sorted": false, "estimate": 0, "rows": 4453, "process_ms": 52.3, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "ids", "asked": "none", "path": "keys", "sorted": false, "estimate": 0, "rows": 4453, "process_ms": 52.9, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "places", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 270, "process_ms": 33.6, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "places", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 270, "process_ms": 33.8, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "broad", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 28087, "process_ms": 63.0, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "broad", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 28087, "process_ms": 57.0, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "nothing", "asked": "auto", "path": "index", "sorted": true, "estimate": 0, "rows": 0, "process_ms": 9.0, "equal": true}
+{"step": "query", "when": "in the workspace", "name": "nothing", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 0, "process_ms": 30.5, "equal": true}
+{"step": "aggregate", "when": "in the workspace", "where": "", "equal": true}
+{"step": "aggregate", "when": "in the workspace", "where": "where net = 'us'", "equal": true}
+{"step": "conflicts", "listed": 199, "want": 199, "equal": true, "ms": 127}
+{"step": "apply", "ms": 377}
+{"step": "query", "when": "merged", "name": "strong", "asked": "auto", "path": "index", "sorted": true, "estimate": 34, "rows": 43, "process_ms": 17.0, "equal": true}
+{"step": "query", "when": "merged", "name": "strong", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 43, "process_ms": 34.5, "equal": true}
+{"step": "query", "when": "merged", "name": "strongest 20", "asked": "auto", "path": "index", "sorted": false, "estimate": 43138, "rows": 20, "process_ms": 16.4, "equal": true}
+{"step": "query", "when": "merged", "name": "strongest 20", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 20, "process_ms": 47.1, "equal": true}
+{"step": "query", "when": "merged", "name": "one network", "asked": "auto", "path": "index", "sorted": true, "estimate": 5, "rows": 33, "process_ms": 15.6, "equal": true}
+{"step": "query", "when": "merged", "name": "one network", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 33, "process_ms": 37.0, "equal": true}
+{"step": "query", "when": "merged", "name": "a day", "asked": "auto", "path": "index", "sorted": true, "estimate": 196, "rows": 140, "process_ms": 15.7, "equal": true}
+{"step": "query", "when": "merged", "name": "a day", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 140, "process_ms": 32.4, "equal": true}
+{"step": "query", "when": "merged", "name": "networks, deep", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 42.3, "equal": true}
+{"step": "query", "when": "merged", "name": "networks, deep", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 41.8, "equal": true}
+{"step": "query", "when": "merged", "name": "not reviewed or no stations", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 11647, "process_ms": 137.2, "equal": true}
+{"step": "query", "when": "merged", "name": "not reviewed or no stations", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 11647, "process_ms": 133.1, "equal": true}
+{"step": "query", "when": "merged", "name": "not and null", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 29.1, "equal": true}
+{"step": "query", "when": "merged", "name": "not and null", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 23.1, "equal": true}
+{"step": "query", "when": "merged", "name": "ids", "asked": "auto", "path": "keys", "sorted": false, "estimate": 0, "rows": 4425, "process_ms": 55.5, "equal": true}
+{"step": "query", "when": "merged", "name": "ids", "asked": "none", "path": "keys", "sorted": false, "estimate": 0, "rows": 4425, "process_ms": 53.6, "equal": true}
+{"step": "query", "when": "merged", "name": "places", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 267, "process_ms": 37.9, "equal": true}
+{"step": "query", "when": "merged", "name": "places", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 267, "process_ms": 38.8, "equal": true}
+{"step": "query", "when": "merged", "name": "broad", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 27912, "process_ms": 64.0, "equal": true}
+{"step": "query", "when": "merged", "name": "broad", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 27912, "process_ms": 62.2, "equal": true}
+{"step": "query", "when": "merged", "name": "nothing", "asked": "auto", "path": "index", "sorted": true, "estimate": 0, "rows": 0, "process_ms": 13.6, "equal": true}
+{"step": "query", "when": "merged", "name": "nothing", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 0, "process_ms": 34.4, "equal": true}
+{"step": "aggregate", "when": "merged", "where": "", "equal": true}
+{"step": "aggregate", "when": "merged", "where": "where net = 'us'", "equal": true}
+{"step": "query", "when": "history after all", "name": "strong", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 17, "process_ms": 22.6, "equal": true}
+{"step": "query", "when": "history after all", "name": "strongest 20", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 20, "process_ms": 28.3, "equal": true}
+{"step": "query", "when": "history after all", "name": "one network", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 23, "process_ms": 23.5, "equal": true}
+{"step": "query", "when": "history after all", "name": "a day", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 142, "process_ms": 24.0, "equal": true}
+{"step": "query", "when": "history after all", "name": "networks, deep", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 25.5, "equal": true}
+{"step": "query", "when": "history after all", "name": "not reviewed or no stations", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 3718, "process_ms": 56.6, "equal": true}
+{"step": "query", "when": "history after all", "name": "not and null", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 21.0, "equal": true}
+{"step": "query", "when": "history after all", "name": "ids", "asked": "none", "path": "keys", "sorted": false, "estimate": 0, "rows": 1103, "process_ms": 25.4, "equal": true}
+{"step": "query", "when": "history after all", "name": "places", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 52, "process_ms": 24.2, "equal": true}
+{"step": "query", "when": "history after all", "name": "broad", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 10289, "process_ms": 32.9, "equal": true}
+{"step": "query", "when": "history after all", "name": "nothing", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 0, "process_ms": 20.9, "equal": true}
+{"step": "aggregate", "when": "history after all", "where": "", "equal": true}
+{"step": "aggregate", "when": "history after all", "where": "where net = 'us'", "equal": true}
+{"step": "archive", "ms": 8464, "bytes": 17862144, "store": 24658377}
+{"step": "import", "ms": 4065}
+{"step": "query", "when": "elsewhere", "name": "strong", "asked": "auto", "path": "index", "sorted": true, "estimate": 34, "rows": 43, "process_ms": 13.0, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "strong", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 43, "process_ms": 43.0, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "strongest 20", "asked": "auto", "path": "index", "sorted": false, "estimate": 43138, "rows": 20, "process_ms": 12.1, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "strongest 20", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 20, "process_ms": 54.4, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "one network", "asked": "auto", "path": "index", "sorted": true, "estimate": 5, "rows": 33, "process_ms": 9.9, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "one network", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 33, "process_ms": 43.5, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "a day", "asked": "auto", "path": "index", "sorted": true, "estimate": 196, "rows": 140, "process_ms": 11.7, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "a day", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 140, "process_ms": 42.6, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "networks, deep", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 49.7, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "networks, deep", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 50, "process_ms": 49.3, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "not reviewed or no stations", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 11647, "process_ms": 139.6, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "not reviewed or no stations", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 11647, "process_ms": 137.7, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "not and null", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 21.4, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "not and null", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 500, "process_ms": 20.1, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "ids", "asked": "auto", "path": "keys", "sorted": false, "estimate": 0, "rows": 4425, "process_ms": 52.6, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "ids", "asked": "none", "path": "keys", "sorted": false, "estimate": 0, "rows": 4425, "process_ms": 54.2, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "places", "asked": "auto", "path": "all", "sorted": true, "estimate": 0, "rows": 267, "process_ms": 48.5, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "places", "asked": "none", "path": "all", "sorted": true, "estimate": 0, "rows": 267, "process_ms": 45.7, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "broad", "asked": "auto", "path": "all", "sorted": false, "estimate": 0, "rows": 27912, "process_ms": 73.3, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "broad", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 27912, "process_ms": 72.8, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "nothing", "asked": "auto", "path": "index", "sorted": true, "estimate": 0, "rows": 0, "process_ms": 8.5, "equal": true}
+{"step": "query", "when": "elsewhere", "name": "nothing", "asked": "none", "path": "all", "sorted": false, "estimate": 0, "rows": 0, "process_ms": 45.8, "equal": true}
+{"step": "aggregate", "when": "elsewhere", "where": "", "equal": true}
+{"step": "aggregate", "when": "elsewhere", "where": "where net = 'us'", "equal": true}
+{"step": "end", "differences": 0}

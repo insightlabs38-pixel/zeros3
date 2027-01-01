@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -353,6 +356,23 @@ func TestDF247RecordsCaptureDiff(t *testing.T) {
 	}
 }
 
+// df247Without is an export file of records without its entries of one kind.
+func df247Without(b []byte, kind byte) []byte {
+	rest := b[len(recExportMagic):]
+	nl := bytes.IndexByte(rest, '\n')
+	out := append([]byte(recExportMagic), rest[:nl+1]...)
+	for rest = rest[nl+1:]; string(rest[:8]) != recExportEnd; {
+		size := 37 + int(binary.LittleEndian.Uint32(rest[1:5]))
+		if rest[0] != kind {
+			out = append(out, rest[:size]...)
+		}
+		rest = rest[size:]
+	}
+	out = append(out, recExportEnd...)
+	sum := sha256.Sum256(out)
+	return append(out, sum[:]...)
+}
+
 // Below an owner's prefix a collection goes on by increments: what the file leaves out is taken from the owner's own generations,
 // wherever in them it is, and from nowhere else in the store.
 func TestDF247OwnerIncrement(t *testing.T) {
@@ -429,6 +449,10 @@ func TestDF247OwnerIncrement(t *testing.T) {
 	hollow := df239Hollow(next)
 	if err := imp(team, hollow, nil); err == nil {
 		t.Fatal("content of another owner was taken by its digest")
+	}
+	// Nor if the file has every node, and names the new value's chunks alone.
+	if err := imp(team, df247Without(next, recExChunk), nil); err == nil || !strings.Contains(err.Error(), "chunk") {
+		t.Fatalf("a chunk of another owner was taken by its digest: %v", err)
 	}
 	mustOK(t, imp(team, next, nil))
 	df236Check(t, s, id, 7, n)

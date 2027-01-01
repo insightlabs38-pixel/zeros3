@@ -245,9 +245,9 @@ import (
 //   332294    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
 //   335882    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
 //   338718    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
-//   339852    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
-//   342484    CLI dispatch, HTTP server/startup, and main
-//   363254    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   339850    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
+//   342511    CLI dispatch, HTTP server/startup, and main
+//   363281    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -159718,7 +159718,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2d98635adca264a5277ad64769ff69c19ebefeda0ca771edc913c2aad94edb8f"
+const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
 
 // END rgProducerSource
 
@@ -338797,10 +338797,8 @@ func (r RecordsResolve) MarshalJSON() ([]byte, error) {
 
 func (r *RecordsResolve) UnmarshalJSON(b []byte) error {
 	var w recResolveWire
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&w); err != nil {
-		return fmt.Errorf("%w: %v", errRecords, err)
+	if err := exactJSON(b, &w); err != nil {
+		return err
 	}
 	if (w.Key != nil) == (w.Key64 != nil) || w.Value != nil && w.Val64 != nil || (w.Value != nil || w.Val64 != nil) != (w.Take == "value") {
 		return fmt.Errorf("%w: a resolution has key or key_base64, and with take \"value\" one of value and value_base64", errRecords)
@@ -339871,6 +339869,11 @@ func (m *typedMerge) finish(rows []ftRow, q *RecordsMergeRequest) ([]ftRow, erro
 // rows that are in it. Comparisons of leading key fields become ranges of keys. An order other than that of keys keeps the best
 // limit rows in memory, not the whole answer.
 //
+// Indexes (section 16zz7). One that answers for exactly the generation's contents may give the rows instead: those in ranges of its
+// tuple, in its order if that is the one asked for. It is chosen by about how many rows each way reads, and never believed: every
+// row is read, compared with its posting, and judged by the whole expression. One that is behind or unfinished is not used, and the
+// answer says so. Whichever way is taken, rows, order and tokens are the same.
+//
 // Going on. An answer that stops at its limit has a token: the query, the generation's commitment and the place. With another query
 // or generation it is refused. So pages of one query are one answer, whatever is committed meanwhile.
 // =============================================================================
@@ -340092,6 +340095,30 @@ type RecordsQuery struct {
 	MaxRead   int64            `json:"max_read,omitempty"` // refuse to read more rows than this
 	Index     string           `json:"index,omitempty"`    // none: whichever is best; "none", or an index that must be used
 	Explain   bool             `json:"explain,omitempty"`  // say how, and read nothing
+}
+
+// exactJSON decodes b into v, which has no method of its own for that, and refuses text that the decoder would repair without saying
+// so (typedJSONText): a value or a name would be another than the one that was sent.
+func exactJSON(b []byte, v any) error {
+	if err := typedJSONText(b); err != nil {
+		return err
+	}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		return fmt.Errorf("%w: %v", errRecords, err)
+	}
+	return nil
+}
+
+func (q *RecordsQuery) UnmarshalJSON(b []byte) error {
+	type plain RecordsQuery
+	return exactJSON(b, (*plain)(q))
+}
+
+func (b *TypedBatch) UnmarshalJSON(raw []byte) error {
+	type plain TypedBatch
+	return exactJSON(raw, (*plain)(b))
 }
 
 // QueryExpr is a part of an expression: exactly one of And, Or, Not and Field.

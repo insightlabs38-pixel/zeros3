@@ -1,0 +1,12 @@
+# DF247 targeted lanes on the combined tree (commit da4aac58; what changed after it, and was run again, is at the end). Go 1.27.5, 4 vCPU
+Selection, 122 tests: all of DF244-DF247 but their CLI tests; those that run code which the merge changed: DF188, DF204 (transactions), DF206 (stages),
+DF207, DF211 (captures, workspaces), DF236 (batches, import, export; not Online, Remote, CLI: unchanged paths, left to the gates), DF239, DF243,
+and the producer table (DF45).
+normal: 117 passed, then the process was killed for memory (TestDF45ProducerMutations takes 2.9 GB, and both lanes ran it at once); the last 5 alone: pass, 34 s.
+retire-all (ZEROS3_G1_RETIRE_ALL=1): 122 passed, 175 s beside the other lane.
+race: TestDF247 Beside, Atomic, Workspace, Owners, IndexDoubted, OwnerIncrement: pass, 12 s (build 120 s).
+CLI: TestDF247CLI with the costs below.
+t1run -mode normal -tests <51 new tests of the group> -add-costs: 51 pass, 51 entries added, none changed, 56 s.
+ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated. srcmap.py; toc_check: 145 entries.
+After da4aac58: requests refuse text that JSON's decoder would repair (exactJSON); tests for it, and for an owner's import naming a chunk alone. Run again on
+that tree: TestDF247 Owner*, Query*, Typed*, Atomic, Records*, TestDF244 Refusals, CLI, Model: pass; producer table and source map regenerated.
