@@ -1,0 +1,255 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+func init() {
+	labTxn = func(t *testing.T, s *Store, x *labRev, ids [3]string) {
+		h, err := s.FileTreeRootAt(ids[2], 0)
+		mustOK(t, err)
+		_, err = s.Transact(context.Background(), TransactionRequest{Do: []TransactionChange{{Put: "s3://b/current", Text: &x.pointer}},
+			Roots: []TransactionRoot{{Records: ids[0], Batch: x.rows}, {Records: ids[1], Batch: x.ix}, {Tree: ids[2], Expect: h.Gen, Do: x.tree}}})
+		mustOK(t, err)
+	}
+}
+
+func labSmall(round, i int) []RecordOp {
+	var ops []RecordOp
+	for j := range 5 {
+		ops = append(ops, RecordOp{Op: "put", Key: fmt.Sprintf("k%08d", (round*7919+j*50021+i)%99991), Value: fmt.Appendf(nil, "round %d, root %d, record %d", round, i, j)})
+	}
+	return ops
+}
+
+// TestLab246Roots: small batches of 1 to 32 collections, one commit each or one transaction, where its time goes, and what another client's PUTs see.
+func TestLab246Roots(t *testing.T) {
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	var ids []string
+	for range 32 {
+		ids = append(ids, labBig(t, s, 3000))
+	}
+	round := 0
+	commits := func(n int) {
+		for i := range n {
+			_, err := s.RecordsCommit(ids[i], &RecordBatch{Ops: labSmall(round, i)})
+			mustOK(t, err)
+		}
+		round++
+	}
+	txn := func(n int) {
+		q := TransactionRequest{}
+		for i := range n {
+			q.Roots = append(q.Roots, TransactionRoot{Records: ids[i], Batch: labSmall(round, i)})
+		}
+		_, err := s.Transact(context.Background(), q)
+		mustOK(t, err)
+		round++
+	}
+	out := map[string]any{"lab": "roots"}
+	for _, n := range []int{1, 2, 8, 32} {
+		var a, b, queue, tail []time.Duration
+		var wa, wb int64
+		for range 40 {
+			w, t0 := labWritten(), time.Now()
+			commits(n)
+			a = append(a, time.Since(t0))
+			wa += labWritten() - w
+			var staged, done time.Time
+			testHook = func(p string) {
+				switch p {
+				case hookRootTxnStaged:
+					staged = time.Now()
+				case hookRootTxnInstalled:
+					done = time.Now()
+				}
+			}
+			w, t0 = labWritten(), time.Now()
+			txn(n)
+			b = append(b, time.Since(t0))
+			wb += labWritten() - w
+			testHook = nil
+			queue, tail = append(queue, done.Sub(staged)), append(tail, time.Since(done))
+		}
+		out[fmt.Sprint(n)] = map[string]any{"commits_ms": []float64{labMed(a, .5), labMed(a, .9)}, "txn_ms": []float64{labMed(b, .5), labMed(b, .9)},
+			"staged_to_installed_ms": labMed(queue, .5), "after_ms": labMed(tail, .5), "written_kb": []int64{wa / 40 / 1000, wb / 40 / 1000}}
+	}
+	// Another client's PUTs of 4 KB, alone, beside commits and beside transactions of 2 collections.
+	for _, x := range []struct {
+		name string
+		fn   func(int)
+	}{{"put alone", nil}, {"put beside commits", commits}, {"put beside transactions", txn}} {
+		stop := make(chan bool)
+		var wg sync.WaitGroup
+		if x.fn != nil {
+			wg.Go(func() {
+				for {
+					select {
+					case <-stop:
+						return
+					default:
+						x.fn(2)
+					}
+				}
+			})
+		}
+		var lat []time.Duration
+		body := []byte(strings.Repeat("0123456789abcdef", 256))
+		for i := range 1500 {
+			copy(body, fmt.Sprint(i, x.name))
+			t0 := time.Now()
+			_, err := s.PutObject("b", fmt.Sprint("o", i%50), body, "", nil)
+			mustOK(t, err)
+			lat = append(lat, time.Since(t0))
+		}
+		close(stop)
+		wg.Wait()
+		out[x.name] = []float64{labMed(lat, .5), labMed(lat, .99)}
+	}
+	labOut(t, out)
+	s.Close()
+}
+
+// TestLab246Contended: clients that read a counter and write it back on condition, or others' keys of the same collection: by the head or by key.
+func TestLab246Contended(t *testing.T) {
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	a, b := labBig(t, s, 20000), labBig(t, s, 20000)
+	out := map[string]any{"lab": "contended"}
+	for _, mode := range []string{"head", "key", "range"} {
+		var wg sync.WaitGroup
+		var mu sync.Mutex
+		tries, done := 0, 0
+		t0 := time.Now()
+		for c := range 4 { // each reads a key of its own in a and writes to b; a also gets batches elsewhere
+			wg.Go(func() {
+				for i := 0; i < 60; {
+					rd, err := s.RecordsOpen(a, 0)
+					mustOK(t, err)
+					k := fmt.Sprintf("k%08d", c*100)
+					v, _, err := rd.Get(k)
+					mustOK(t, err)
+					g := rd.root.Gen
+					rd.Close()
+					cond := TransactionCondition{Records: a, Generation: g}
+					if mode == "key" {
+						cond = TransactionCondition{Records: a, Check: []RecordOp{{Op: "check", Key: k, SHA256: df246Sum(string(v))}}}
+					} else if mode == "range" {
+						cond = TransactionCondition{Records: a, Since: g, Ranges: []RecordsRange{{Prefix: k[:7]}}}
+					}
+					_, err = s.Transact(context.Background(), TransactionRequest{If: []TransactionCondition{cond},
+						Roots: []TransactionRoot{{Records: b, Batch: []RecordOp{{Op: "put", Key: k, Value: fmt.Append(nil, mode, i)}}}}})
+					mu.Lock()
+					if tries++; err == nil {
+						i++
+						done++
+					}
+					mu.Unlock()
+				}
+			})
+		}
+		stop := make(chan bool)
+		var bg sync.WaitGroup
+		bg.Go(func() {
+			for i := 0; ; i++ {
+				select {
+				case <-stop:
+					return
+				default:
+					_, err := s.RecordsCommit(a, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: fmt.Sprintf("k%08d", 10000+i%5000), Value: fmt.Append(nil, i)}}})
+					mustOK(t, err)
+				}
+			}
+		})
+		wg.Wait()
+		d := time.Since(t0)
+		close(stop)
+		bg.Wait()
+		out[mode] = map[string]any{"tries": tries, "done": done, "ms": d.Milliseconds()}
+	}
+	labOut(t, out)
+	s.Close()
+}
+
+// TestLab246Opens: recovery of a decided transaction whose 32 generations have no names, and the price of conditions and old reads.
+func TestLab246Opens(t *testing.T) {
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	var q TransactionRequest
+	for range 32 {
+		q.Roots = append(q.Roots, TransactionRoot{Records: newUUIDv7(), Create: true, Batch: labSmall(1, 1)})
+	}
+	var intent string
+	var kept []byte
+	testHook = func(p string) {
+		if p == hookRootTxnSynced {
+			intent = mustGlob(t, dir+"/journal/roots-*")[0]
+			kept, _ = os.ReadFile(intent)
+		}
+	}
+	_, err = s.Transact(context.Background(), q)
+	testHook = nil
+	mustOK(t, err)
+	id := labBig(t, s, 300000)
+	for i := range 30 {
+		_, err := s.RecordsCommit(id, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: fmt.Sprintf("k%08d", i*9973), Value: fmt.Append(nil, i)}}})
+		mustOK(t, err)
+	}
+	old, err := s.RecordsRootAt(id, 4)
+	mustOK(t, err)
+	head, err := s.RecordsRootAt(id, 0)
+	mustOK(t, err)
+	timed := func(n int, fn func(i int)) float64 {
+		var l []time.Duration
+		for i := range n {
+			t0 := time.Now()
+			fn(i)
+			l = append(l, time.Since(t0))
+		}
+		return labMed(l, .5) * 1000
+	}
+	out := map[string]any{"lab": "opens"}
+	out["range_us"] = timed(200, func(i int) {
+		_, _, err := s.recChangedIn(old.tree, head.tree, []RecordsRange{{Prefix: fmt.Sprintf("k%05d", i+1)}})
+		mustOK(t, err)
+	})
+	out["whole_diff_us"] = timed(50, func(int) {
+		mustOK(t, s.recDiffTrees(old.tree, head.tree, &RecordsDiffResult{}, func(string, []byte, []byte) error { return nil }))
+	})
+	for name, gen := range map[string]uint64{"get_head_us": 0, "get_old_us": 4} {
+		out[name] = timed(2000, func(i int) {
+			rd, err := s.RecordsOpen(id, gen)
+			mustOK(t, err)
+			_, _, err = rd.Get(fmt.Sprintf("k%08d", i*131))
+			mustOK(t, err)
+			rd.Close()
+		})
+	}
+	mustOK(t, s.Close())
+	_, roots, err := parseRootIntent(kept)
+	mustOK(t, err)
+	open := func() {
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.Close())
+	}
+	open()
+	out["open_us"] = timed(7, func(int) { open() })
+	out["open_recover_us"] = timed(7, func(int) {
+		for _, r := range roots {
+			mustOK(t, os.Remove(s.rootPath(r.kind, r.id, r.gen)))
+		}
+		mustOK(t, os.WriteFile(intent, kept, 0o644))
+		open()
+	})
+	labOut(t, out)
+}

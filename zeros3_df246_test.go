@@ -755,6 +755,13 @@ func TestDF246Recovery(t *testing.T) {
 	if err != nil || len(roots) != 4 || !bytes.Equal(encodeRootIntent(from, roots), kept) {
 		t.Fatal(len(roots), err)
 	}
+	uuid := func(id string) []byte { b, _ := hex.DecodeString(strings.ReplaceAll(id, "-", "")); return b }
+	for _, r := range roots { // the journal's row, byte for byte: a format
+		x := r.txnRow()
+		if want := append(append(append([]byte{3}, uuid(r.id)...), byte(r.gen)), r.commit[:]...); r.kind == recordKind && !bytes.Equal(x.append(nil), want) {
+			t.Fatalf("row %x, want %x", x.append(nil), want)
+		}
+	}
 	image := func(fn func(root string)) string {
 		c := filepath.Join(t.TempDir(), "s")
 		mustOK(t, os.CopyFS(c, os.DirFS(dir)))
@@ -1208,6 +1215,10 @@ func TestDF246Requests(t *testing.T) {
 	mustOK2(s.Transact(context.Background(), TransactionRequest{Roots: []TransactionRoot{{Records: local, Create: true, From: &TransactionFrom{ID: a, Generation: 1}}}}))
 	if s.ownerOf("records", local) == nil {
 		t.Fatal("a collection made from an owner's has none")
+	}
+	mustOK(t, s.RecordsDelete(local))
+	if !s.owners.gone[ownKey{"records", local}] {
+		t.Fatal("the owner's row of a removed collection stays")
 	}
 }
 
