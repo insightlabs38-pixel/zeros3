@@ -82,7 +82,7 @@ func df255Tiers(t *testing.T, dir string, tiers map[string]string, size int64, o
 	mustOK(t, os.WriteFile(filepath.Join(dir, tierPolicyFileName), []byte(`{"format_version":1,"rules":[`+strings.Join(rules, ",")+`]}`), 0o644))
 	res := must2(tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: size, Offload: offload}))
 	if offload && (res.Offload == nil || res.Offload.Packs == 0) || size < 1<<20 && offload && res.Offload.Bundles == 0 {
-		t.Fatalf("nothing was offloaded: %+v", res)
+		t.Fatalf("nothing was offloaded: %+v", res.Offload)
 	}
 	closeRemoteStore(dir)
 	return net
@@ -260,12 +260,12 @@ func TestDF255Ways(t *testing.T) {
 	r := rand.New(rand.NewPCG(255, 2))
 	dir := t.TempDir()
 	s := must2(OpenStore(dir))
-	id, _, models, gens := df255Course(t, s, r, &VectorIndexBuild{Kind: "quant"})
+	id, _, models, gens := df255Course(t, s, r, &VectorIndexBuild{Kind: "quant"}, &VectorIndexBuild{Kind: "cells", Cell: 24, Copies: 3})
 	mustOK(t, s.Close())
-	net := df255Tiers(t, dir, map[string]string{"history": "cold"}, 64<<10, true) // several packs in one object
+	net := df255Tiers(t, dir, map[string]string{"history": "cold"}, 16<<10, true) // several packs in one object
 	took, kinds := map[string]int{}, map[string]int{}
 	remote := 0
-	for round := range 140 {
+	for round := range 200 {
 		s := df255Fresh(t, dir, net)
 		gen := gens[r.IntN(len(gens))]
 		q := &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gen}, Field: "emb", K: 1 + r.IntN(10), Mode: []string{"", "exact", "complete", "complete", "approx"}[r.IntN(5)], Expect: r.IntN(3) * 50}
@@ -294,7 +294,7 @@ func TestDF255Ways(t *testing.T) {
 		}
 		vtOnly = []string{"", "rows", "codes", "walk", "cells"}[r.IntN(5)]
 		if vtOnly == "codes" || r.IntN(3) == 0 { // of one of them
-			q.Index = must2(s.vectorList(id, vectorNoteParse))[r.IntN(2)].ID
+			q.Index = must2(s.vectorList(id, vectorNoteParse))[r.IntN(3)].ID
 		}
 		if q.Mode == "exact" {
 			q.Index = ""
@@ -321,7 +321,14 @@ func TestDF255Ways(t *testing.T) {
 		}
 		if st.IndexAt != nil {
 			x := must2(s.RecordsRootAt(st.IndexAt.ID, st.IndexAt.Generation))
-			if kinds[st.Way+x.Note[:12]]++; q.Index != "" && q.Index != x.ID {
+			kind := st.Way
+			if ann, err := s.AnnOpen(x.ID, x.Gen); err != nil {
+				kind += " quant"
+			} else {
+				kind += " " + ann.Def().Layout
+				ann.Close()
+			}
+			if kinds[kind]++; q.Index != "" && q.Index != x.ID {
 				t.Fatalf("%+v answered, not %s", st.IndexAt, q.Index)
 			}
 			b, ready, _ := vectorNoteParse(x.Note)
@@ -352,7 +359,7 @@ func TestDF255Ways(t *testing.T) {
 		}
 		mustOK(t, s.Close())
 	}
-	if took["rows"] < 10 || took["codes"] < 10 || took["walk"] < 5 || took["cells"] < 5 || remote < 50 || len(kinds) != 4 {
+	if took["rows"] < 10 || took["codes"] < 10 || took["walk"] < 5 || took["cells"] < 5 || remote < 50 || len(kinds) != 6 {
 		t.Fatalf("%v %v, %d of them remote", took, kinds, remote)
 	}
 }

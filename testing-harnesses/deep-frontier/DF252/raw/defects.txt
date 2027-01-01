@@ -1,0 +1,31 @@
+passes no defect (TestDF252.*): 
+caught rows that are gone are given (TestDF252CellsModel): zeros3_df252_test.go:266: vector index: corrupt: the source has no vector for row "!\x1a"
+caught a filter is asked about rows that are gone (TestDF252CellsModel): zeros3_df252_test.go:138: asked about "!\x1a", which is no row
+caught the filter's answer is not taken (TestDF252CellsModel): zeros3_df252_test.go:266: hit 0 "!\x1d" at 0.030210475482742583, truly 0 false
+caught recent rows are not looked at (TestDF252CellsModel|TestDF252CellsLifecycle): zeros3_df252_test.go:266: 0 hits of 9: &{Hits:[] Complete:true How:codes Compared:0 Followed:0 Read:0 Cells:0 Short:false Pages:0 Bytes:0}
+caught a row of two cells is given twice (TestDF252CellsModel): zeros3_df252_test.go:266: hit 3 "!\x13" at 0.4869587957243454, truly 0.4869587957243454 true
+caught an answer that left rows out says complete (TestDF252CellsModel): zeros3_df252_test.go:266: complete, of 139 rows, and it kept 64: &{Hits:[{Key:"n Distance:9.843942235968434} {Key:" Distance:10.975583339292358} {Key:"� Distance:11.6
+caught some cells count as all (TestDF252CellsModel|TestDF252CellsBuild): zeros3_df252_test.go:266: complete, of 139 rows, and it kept 64: &{Hits:[{Key:"n Distance:9.843942235968434} {Key:" Distance:10.975583339292358} {Key:"� Distance:11.6
+caught an answer that is short of rows stays so (TestDF252CellsModel): zeros3_df252_test.go:266: 1 hits of 2: &{Hits:[{Key:"L Distance:22.961258481408013}] Complete:false How:cells Compared:32 Followed:0 Read:1 Cells:4 Short:false Pages:0 B
+caught a budget is not kept (TestDF252CellsLifecycle): zeros3_df252_test.go:423: a budget: &{Hits:[{Key:!( Distance:0} {Key:"� Distance:0.80543060437565} {Key:"	� Distance:0.8292470434186308} {Key:" Distance:0.832003244316
+caught a code's error is forgotten at the kth row (TestDF252CellsModel|TestDF252CellsBuild): zeros3_df252_test.go:266: hit 4 at 13.578516828699062, the truth has 13.569685896473374 (&{Hits:[{Key:"� Distance:9.16008083869897} {Key:! Distance:10.962576230379671} 
+caught centres of cosine keep their length (TestDF252CellsBuild): zeros3_df252_test.go:317: centre 0 has the squared length 0.9391587360352798
+caught rows are in one cell only (TestDF252CellsBuild): zeros3_df252_test.go:310: cosine: {IndexBinding:{Source:01a2d17d-18f1-76e5-9e14-471c8394a8f1 Gen:2 Commitment:4d760152cfe6818697754a70aef6d140315206cfa154dd200eae09bc8ea9
+caught a code that changed counts as the same (TestDF252CellsModel): zeros3_df252_test.go:266: generation 5: [row "!\x18": its code is another vector's]
+caught the cells of a row that went keep it unsaid (TestDF252CellsModel): zeros3_df252_test.go:266: generation 8: [cell 16: row "\"\x02\x12" does not name it]
+caught a recent row that went stays (TestDF252CellsModel|TestDF252CellsLifecycle): zeros3_df252_test.go:266: vector index: corrupt: its cells, or what is recent or gone, are not as many as its state says
+caught what is gone stays in a cell that is written again (TestDF252CellsModel): zeros3_df252_test.go:266: generation 11: [cell 4: vector index: corrupt: a page of a cell: its keys do not ascend cell 15: row "!\xae" does not name it cell 16: row "!\x1
+caught what came goes into one of its cells (TestDF252CellsModel): zeros3_df252_test.go:266: generation 11: [137 entries of cells, the state says 154 row "\"\x02r": it is found 0 times, in 1 cells row "\"\x01\n": it is found 0 times, in 
+caught the record of what was gone is left (TestDF252CellsModel): zeros3_df252_test.go:266: vector index: corrupt: its cells, or what is recent or gone, are not as many as its state says
+caught a page that another question lost is taken as empty (TestDF252CellsShared): zeros3_df252_test.go:1096: 5 pages read, 0 by another
+caught a damaged page is passed over (TestDF252Remote|TestDF252CellsRefusals): zeros3_df252_test.go:616: cells, planned: the first question 22 requests in 10 waves, 1840 KiB; others 5.3 in 1.7, 328 KiB
+caught a question that is given up goes on (TestDF252CellsLifecycle): panic: runtime error: index out of range [40] with length 40
+caught the cache keeps more than it may (TestDF252CellsConcurrent): zeros3_df252_test.go:720: the cache has 517895 bytes, says 517895, may have 204800
+caught pages are asked for one after the other (TestDF252Remote): zeros3_df252_test.go:616: cells, planned: the first question 25 requests in 16 waves, 2336 KiB; others 7.2 in 5.0, 280 KiB
+caught rows are asked for one after the other (TestDF252Remote): zeros3_df252_test.go:616: cells, planned: the first question 32 requests in 27 waves, 1872 KiB; others 7.5 in 5.3, 333 KiB
+caught a walk asks for one vertex at a time (TestDF252Remote): zeros3_df252_test.go:616: cells, planned: the first question 22 requests in 10 waves, 1840 KiB; others 5.5 in 1.8, 328 KiB
+caught chance depends on the cores (TestDF252CellsBuild): zeros3_df252_test.go:355: cosine: another index of the same rows
+caught keys of a page need not ascend (TestDF252CellsRefusals): zeros3_df252_test.go:842: 14 refused at once, 13 found by the check
+caught a check does not look where rows belong (TestDF252CellsRefusals): zeros3_df252_test.go:836: a centre elsewhere: <nil>, nothing found
+caught cells of version 1 are taken (TestDF252CellsRefusals): zeros3_df252_test.go:748: version: <nil>
+caught a large filter is taken for the whole answer (TestDF252Vectors): zeros3_df252_test.go:945: measured [{K:10 Effort:16 Questions:200 Recall:1 Least:0.9850497822608142 Tenth:1 Compared:967.87 Micros:146.37}]

@@ -1,0 +1,27 @@
+# go1.27.5, 4 vCPU. Engine blob ad9f45069eb5de672b715593d3e1ba141c9e2aff (01d41d0e2dbd0a2056994996146ab4fef118282b differs from it in comments only), zeros3_df252_test.go fae5b1454b5027e579a3599ca7d1962539be7859.
+# -test.run '^(TestDF252.*|FuzzDF252Page|TestDF249Ann.*|FuzzDF249Decode|TestDF250.*|TestDF251.*|TestDF248(Nearest|Selected|Compose|Merge).*|TestDF236RecordsRemote|TestDF164.*)$'
+# Existing tests: those of section 16zz11, whose search, caches and refresh were changed or split; of 16zz12 and 16zz13, which use them; of the remote planner.
+## normal and ZEROS3_G1_RETIRE_ALL=1 side by side, 119 s: 47 of 47 and 47 of 47 pass, none skipped
+--- PASS: TestDF249AnnModel (2.13s)
+--- PASS: TestDF249AnnDistances (0.13s)
+--- PASS: TestDF249AnnDeterministic (1.72s)
+--- PASS: TestDF249AnnTopology (1.25s)
+--- PASS: TestDF249AnnSkew (0.46s)
+--- PASS: TestDF249AnnRefusals (0.31s)
+--- PASS: TestDF249AnnLifecycle (3.11s)
+--- PASS: TestDF249AnnConcurrent (1.38s)
+--- PASS: TestDF252CellsModel (1.36s)
+--- PASS: TestDF252CellsBuild (2.55s)
+--- PASS: TestDF252CellsLifecycle (1.70s)
+--- PASS: TestDF252Remote (5.05s)
+--- PASS: TestDF252CellsConcurrent (0.31s)
+--- PASS: TestDF252CellsRefusals (0.17s)
+--- PASS: TestDF252Vectors (0.27s)
+--- PASS: TestDF252CellsShared (0.25s)
+--- PASS: FuzzDF249Decode (0.00s)
+--- PASS: FuzzDF252Page (0.00s)
+## race, 84 s: no race, 8 of 8 pass: TestDF252(CellsConcurrent|CellsShared|Remote|CellsBuild|CellsModel|Vectors) TestDF249Ann(Concurrent|Model)
+## FuzzDF252Page 30 s, 168,682 executions: nothing found
+## the released command, Fashion-MNIST 20,000 rows, judged by NumPy float64: vectors load, index-build -layout cells (3.2 s, measured), 100 held-out questions: approx 0.994, auto 1.000,
+##   approx with an expression for a third of the rows 1.000 of the true ten; index-check compared 20,000 rows, no problem
+## Not run, by assignment: scripts/validate.sh in any form, broad or authority lanes.

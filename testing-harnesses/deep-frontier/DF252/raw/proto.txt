@@ -1,0 +1,229 @@
+== fashion 60000 x 784, 200 questions, recall at 10
+graph: 60000 rows, 22.7 links, 29 bytes of links a row; a page of codes 16 rows, of links 64, of both 19, of vector and links 5
+  resident: entries 0.2 MB; codes of 32 bytes for all 1.9 MB; codes of 784 bytes 48.1 MB; visited marks 0.2 MB a walk
+  ef  40 beam  1: recall 0.998 compared 244+521 | split: 209 pages 2434 KiB in 52 rounds (one by one: 209) | codes resident: 17 pages 34 KiB, 17 rounds | code+links: 173 pages 2775 KiB, 33 rounds | vector+links, codes resident: 36 pages 586 KiB
+  ef  40 beam 16: recall 0.998 compared 244+1065 | split: 389 pages 4506 KiB in 9 rounds (one by one: 389) | codes resident: 34 pages 67 KiB, 4 rounds | code+links: 320 pages 5134 KiB, 4 rounds | vector+links, codes resident: 61 pages 990 KiB
+  ef  80 beam  1: recall 1.000 compared 244+793 | split: 277 pages 3194 KiB in 83 rounds (one by one: 277) | codes resident: 26 pages 50 KiB, 26 rounds | code+links: 225 pages 3613 KiB, 54 rounds | vector+links, codes resident: 67 pages 1085 KiB
+  ef  80 beam 16: recall 1.000 compared 244+1269 | split: 429 pages 4942 KiB in 13 rounds (one by one: 429) | codes resident: 41 pages 80 KiB, 6 rounds | code+links: 349 pages 5592 KiB, 6 rounds | vector+links, codes resident: 89 pages 1439 KiB
+  ef 160 beam  1: recall 1.000 compared 244+1207 | split: 363 pages 4141 KiB in 129 rounds (one by one: 363) | codes resident: 38 pages 73 KiB, 38 rounds | code+links: 289 pages 4637 KiB, 85 rounds | vector+links, codes resident: 123 pages 1972 KiB
+  ef 160 beam 16: recall 1.000 compared 244+1617 | split: 488 pages 5564 KiB in 22 rounds (one by one: 488) | codes resident: 51 pages 99 KiB, 10 rounds | code+links: 390 pages 6241 KiB, 11 rounds | vector+links, codes resident: 142 pages 2279 KiB
+  ef 320 beam  1: recall 1.000 compared 244+1856 | split: 474 pages 5369 KiB in 195 rounds (one by one: 474) | codes resident: 54 pages 105 KiB, 54 rounds | code+links: 371 pages 5944 KiB, 130 rounds | vector+links, codes resident: 219 pages 3510 KiB
+  ef 320 beam 16: recall 1.000 compared 244+2200 | split: 572 pages 6466 KiB in 38 rounds (one by one: 572) | codes resident: 65 pages 127 KiB, 17 rounds | code+links: 448 pages 7174 KiB, 20 rounds | vector+links, codes resident: 235 pages 3766 KiB
+== sift 250000 x 128, 100 questions, recall at 10
+graph: 250000 rows, 32.0 links, 53 bytes of links a row; a page of codes 64 rows, of links 64, of both 81, of vector and links 28
+  resident: entries 0.1 MB; codes of 32 bytes for all 8.0 MB; codes of 128 bytes 36.2 MB; visited marks 1.0 MB a walk
+  ef  80 beam  1: recall 1.000 compared 499+1618 | split: 500 pages 4234 KiB in 122 rounds (one by one: 500) | codes resident: 53 pages 183 KiB, 53 rounds | code+links: 387 pages 6207 KiB, 66 rounds | vector+links, codes resident: 64 pages 1026 KiB
+  ef  80 beam 16: recall 1.000 compared 499+2333 | split: 568 pages 4762 KiB in 14 rounds (one by one: 568) | codes resident: 69 pages 239 KiB, 7 rounds | code+links: 430 pages 6891 KiB, 7 rounds | vector+links, codes resident: 84 pages 1344 KiB
+  ef 320 beam  1: recall 1.000 compared 499+4567 | split: 898 pages 7319 KiB in 341 rounds (one by one: 898) | codes resident: 146 pages 502 KiB, 146 rounds | code+links: 634 pages 10147 KiB, 179 rounds | vector+links, codes resident: 199 pages 3187 KiB
+  ef 320 beam 16: recall 1.000 compared 499+5038 | split: 922 pages 7480 KiB in 43 rounds (one by one: 922) | codes resident: 156 pages 539 KiB, 21 rounds | code+links: 645 pages 10335 KiB, 21 rounds | vector+links, codes resident: 212 pages 3404 KiB
+cells copies<=1 (within 0.00, turn 1.0) per=64: 3911 cells, 1.00 copies, biggest 283, postings 36.5 MB, resident directory 0.7 MB (code) , build 13.6s
+  cells  16 within 0.0: recall 0.770  cells read 16  KiB 160  compared 3911+1126  rounds 1
+  cells  32 within 0.0: recall 0.880  cells read 32  KiB 318  compared 3911+2232  rounds 1
+  cells  64 within 0.0: recall 0.946  cells read 64  KiB 626  compared 3911+4392  rounds 1
+  cells 128 within 0.0: recall 0.975  cells read 128  KiB 1236  compared 3911+8673  rounds 1
+  cells 256 within 0.0: recall 0.997  cells read 256  KiB 2438  compared 3911+17101  rounds 1
+  cells 256 within 1.6: recall 0.920  cells read 63  KiB 613  compared 3911+4303  rounds 1
+cells copies<=4 (within 1.50, turn 1.0) per=64: 3911 cells, 1.23 copies, biggest 342, postings 45.1 MB, resident directory 0.7 MB (code) , build 14.2s
+  cells  16 within 0.0: recall 0.823  cells read 16  KiB 195  compared 3911+1352  rounds 1
+  cells  32 within 0.0: recall 0.922  cells read 32  KiB 386  compared 3911+2658  rounds 1
+  cells  64 within 0.0: recall 0.970  cells read 64  KiB 760  compared 3911+5169  rounds 1
+  cells 128 within 0.0: recall 0.991  cells read 128  KiB 1502  compared 3911+10036  rounds 1
+  cells 256 within 0.0: recall 1.000  cells read 256  KiB 2962  compared 3911+19360  rounds 1
+  cells 256 within 1.6: recall 0.950  cells read 63  KiB 735  compared 3911+5010  rounds 1
+cells copies<=4 (within 1.50, turn 2.0) per=64: 3911 cells, 3.35 copies, biggest 492, postings 122.3 MB, resident directory 0.7 MB (code) , build 15.1s
+  cells  16 within 0.0: recall 0.946  cells read 16  KiB 531  compared 3911+3195  rounds 1
+  cells  32 within 0.0: recall 0.984  cells read 32  KiB 1064  compared 3911+5940  rounds 1
+  cells  64 within 0.0: recall 0.998  cells read 64  KiB 2122  compared 3911+10772  rounds 1
+  cells 128 within 0.0: recall 1.000  cells read 128  KiB 4225  compared 3911+19099  rounds 1
+  cells 256 within 0.0: recall 1.000  cells read 256  KiB 8404  compared 3911+33088  rounds 1
+  cells 256 within 1.6: recall 0.987  cells read 63  KiB 2112  compared 3911+10247  rounds 1
+cells copies<=8 (within 1.50, turn 1000000000.0) per=64: 3911 cells, 6.67 copies, biggest 1149, postings 243.3 MB, resident directory 0.7 MB (code) , build 14.4s
+  cells  16 within 0.0: recall 0.977  cells read 16  KiB 1129  compared 3911+5315  rounds 1
+  cells  32 within 0.0: recall 0.994  cells read 32  KiB 2262  compared 3911+9263  rounds 1
+  cells  64 within 0.0: recall 0.999  cells read 64  KiB 4510  compared 3911+15644  rounds 1
+  cells 128 within 0.0: recall 1.000  cells read 128  KiB 8962  compared 3911+25828  rounds 1
+  cells 256 within 0.0: recall 1.000  cells read 256  KiB 17759  compared 3911+41695  rounds 1
+  cells 256 within 1.6: recall 0.995  cells read 63  KiB 4575  compared 3911+14615  rounds 1
+cells copies<=4 (within 1.50, turn 2.0) per=128: 1953 cells, 3.22 copies, biggest 805, postings 117.4 MB, resident directory 0.3 MB (code) , build 10.0s
+  cells  16 within 0.0: recall 0.970  cells read 16  KiB 987  compared 1953+5876  rounds 1
+  cells  32 within 0.0: recall 0.994  cells read 32  KiB 1979  compared 1953+10791  rounds 1
+  cells  64 within 0.0: recall 0.998  cells read 64  KiB 3948  compared 1953+19205  rounds 1
+  cells 128 within 0.0: recall 1.000  cells read 128  KiB 7906  compared 1953+33419  rounds 1
+  cells 256 within 0.0: recall 1.000  cells read 256  KiB 15781  compared 1953+55789  rounds 1
+  cells 256 within 1.6: recall 0.997  cells read 50  KiB 3125  compared 1953+14883  rounds 1
+== nyt 199828 x 256, 100 questions, recall at 10
+cells copies<=4 (within 1.50, turn 1.0) per=64: 3123 cells, 3.03 copies, biggest 698, postings 165.9 MB, resident directory 0.9 MB (code) , build 16.6s
+  cells  16 within 0.0: recall 0.752  cells read 16  KiB 878  compared 3123+3237  rounds 1
+  cells  32 within 0.0: recall 0.806  cells read 32  KiB 1711  compared 3123+6248  rounds 1
+  cells  64 within 0.0: recall 0.861  cells read 64  KiB 3375  compared 3123+12111  rounds 1
+  cells 128 within 0.0: recall 0.917  cells read 128  KiB 6684  compared 3123+23211  rounds 1
+  cells 256 within 0.0: recall 0.960  cells read 256  KiB 13347  compared 3123+43625  rounds 1
+  cells 256 within 1.6: recall 0.958  cells read 182  KiB 9574  compared 3123+31437  rounds 1
+cells copies<=4 (within 1.50, turn 2.0) per=64: 3123 cells, 3.45 copies, biggest 920, postings 188.9 MB, resident directory 0.9 MB (code) , build 16.5s
+  cells  16 within 0.0: recall 0.777  cells read 16  KiB 1167  compared 3123+3790  rounds 1
+  cells  32 within 0.0: recall 0.825  cells read 32  KiB 2240  compared 3123+7175  rounds 1
+  cells  64 within 0.0: recall 0.873  cells read 64  KiB 4288  compared 3123+13460  rounds 1
+  cells 128 within 0.0: recall 0.923  cells read 128  KiB 8295  compared 3123+25136  rounds 1
+  cells 256 within 0.0: recall 0.962  cells read 256  KiB 16207  compared 3123+46170  rounds 1
+  cells 256 within 1.6: recall 0.961  cells read 182  KiB 11612  compared 3123+33435  rounds 1
+cells copies<=4 (within 1.50, turn 3.0) per=64: 3123 cells, 3.52 copies, biggest 1059, postings 192.8 MB, resident directory 0.9 MB (code) , build 17.9s
+  cells  16 within 0.0: recall 0.779  cells read 16  KiB 1228  compared 3123+3789  rounds 1
+  cells  32 within 0.0: recall 0.827  cells read 32  KiB 2315  compared 3123+7141  rounds 1
+  cells  64 within 0.0: recall 0.874  cells read 64  KiB 4417  compared 3123+13391  rounds 1
+  cells 128 within 0.0: recall 0.921  cells read 128  KiB 8470  compared 3123+24894  rounds 1
+  cells 256 within 0.0: recall 0.956  cells read 256  KiB 16466  compared 3123+45659  rounds 1
+  cells 256 within 1.6: recall 0.955  cells read 182  KiB 11808  compared 3123+33087  rounds 1
+== nyt 199828 x 256, 100 questions, recall at 10
+cells copies<=1 (within 0.00, turn 1.0) per=64: 3123 cells, 1.00 copies, biggest 487, postings 54.8 MB, resident directory 0.9 MB (code) , build 17.4s
+  cells  16 within 0.0: recall 0.677  cells read 16  KiB 326  compared 3123+1222  rounds 1
+  cells  32 within 0.0: recall 0.725  cells read 32  KiB 613  compared 3123+2292  rounds 1
+  cells  64 within 0.0: recall 0.767  cells read 64  KiB 1173  compared 3123+4387  rounds 1
+  cells 128 within 0.0: recall 0.815  cells read 128  KiB 2261  compared 3123+8452  rounds 1
+  cells 256 within 0.0: recall 0.857  cells read 256  KiB 4435  compared 3123+16575  rounds 1
+  cells 256 within 1.6: recall 0.850  cells read 182  KiB 3169  compared 3123+11843  rounds 1
+cells copies<=2 (within 1.50, turn 1.0) per=64: 3123 cells, 1.76 copies, biggest 579, postings 96.2 MB, resident directory 0.9 MB (code) , build 17.3s
+  cells  16 within 0.0: recall 0.727  cells read 16  KiB 550  compared 3123+2034  rounds 1
+  cells  32 within 0.0: recall 0.776  cells read 32  KiB 1053  compared 3123+3875  rounds 1
+  cells  64 within 0.0: recall 0.821  cells read 64  KiB 2044  compared 3123+7463  rounds 1
+  cells 128 within 0.0: recall 0.878  cells read 128  KiB 3993  compared 3123+14396  rounds 1
+  cells 256 within 0.0: recall 0.919  cells read 256  KiB 7891  compared 3123+27799  rounds 1
+  cells 256 within 1.6: recall 0.916  cells read 182  KiB 5657  compared 3123+19988  rounds 1
+cells copies<=3 (within 1.30, turn 1.0) per=64: 3123 cells, 2.17 copies, biggest 606, postings 119.0 MB, resident directory 0.9 MB (code) , build 17.0s
+  cells  16 within 0.0: recall 0.739  cells read 16  KiB 656  compared 3123+2427  rounds 1
+  cells  32 within 0.0: recall 0.789  cells read 32  KiB 1266  compared 3123+4653  rounds 1
+  cells  64 within 0.0: recall 0.838  cells read 64  KiB 2477  compared 3123+9002  rounds 1
+  cells 128 within 0.0: recall 0.892  cells read 128  KiB 4876  compared 3123+17342  rounds 1
+  cells 256 within 0.0: recall 0.938  cells read 256  KiB 9694  compared 3123+33139  rounds 1
+  cells 256 within 1.6: recall 0.935  cells read 182  KiB 6960  compared 3123+23857  rounds 1
+cells copies<=4 (within 1.50, turn 1.0) per=64: 3123 cells, 3.03 copies, biggest 698, postings 165.9 MB, resident directory 0.9 MB (code) , build 17.2s
+  cells  16 within 0.0: recall 0.752  cells read 16  KiB 878  compared 3123+3237  rounds 1
+  cells  32 within 0.0: recall 0.806  cells read 32  KiB 1711  compared 3123+6248  rounds 1
+  cells  64 within 0.0: recall 0.861  cells read 64  KiB 3375  compared 3123+12111  rounds 1
+  cells 128 within 0.0: recall 0.917  cells read 128  KiB 6684  compared 3123+23211  rounds 1
+  cells 256 within 0.0: recall 0.960  cells read 256  KiB 13347  compared 3123+43625  rounds 1
+  cells 256 within 1.6: recall 0.958  cells read 182  KiB 9574  compared 3123+31437  rounds 1
+== glove1m 1183514 x 100, 50 questions, recall at 10
+graph: 1183514 rows, 33.2 links, 71 bytes of links a row; a page of codes 128 rows, of links 64, of both 86, of vector and links 34
+  resident: entries 0.1 MB; codes of 32 bytes for all 37.9 MB; codes of 100 bytes 138.5 MB; visited marks 4.7 MB a walk
+  ef  80 beam  1: recall 0.758 compared 1087+2000 | split: 881 pages 12168 KiB in 154 rounds (one by one: 881) | codes resident: 71 pages 327 KiB, 71 rounds | code+links: 931 pages 14904 KiB, 84 rounds | vector+links, codes resident: 77 pages 1243 KiB
+  ef  80 beam 16: recall 0.798 compared 1087+3026 | split: 1134 pages 15630 KiB in 19 rounds (one by one: 1134) | codes resident: 95 pages 437 KiB, 9 rounds | code+links: 1201 pages 19216 KiB, 9 rounds | vector+links, codes resident: 104 pages 1667 KiB
+  ef 320 beam  1: recall 0.834 compared 1087+6085 | split: 2081 pages 28156 KiB in 503 rounds (one by one: 2081) | codes resident: 227 pages 1039 KiB, 227 rounds | code+links: 2210 pages 35372 KiB, 284 rounds | vector+links, codes resident: 254 pages 4076 KiB
+  ef 320 beam 16: recall 0.862 compared 1087+6845 | split: 2221 pages 30009 KiB in 47 rounds (one by one: 2221) | codes resident: 246 pages 1123 KiB, 23 rounds | code+links: 2357 pages 37718 KiB, 23 rounds | vector+links, codes resident: 275 pages 4402 KiB
+cells copies<=1 (within 0.00, turn 1.0) per=64: 18497 cells, 1.00 copies, biggest 391, postings 139.7 MB, resident directory 2.7 MB (code) , build 56.9s
+  cells  16 within 0.0: recall 0.578  cells read 16  KiB 133  compared 18497+1155  rounds 1
+  cells  32 within 0.0: recall 0.654  cells read 32  KiB 253  compared 18497+2202  rounds 1
+  cells  64 within 0.0: recall 0.720  cells read 64  KiB 485  compared 18497+4216  rounds 1
+  cells 128 within 0.0: recall 0.788  cells read 128  KiB 945  compared 18497+8206  rounds 1
+  cells 256 within 0.0: recall 0.840  cells read 256  KiB 1834  compared 18497+15923  rounds 1
+  cells 256 within 1.6: recall 0.836  cells read 197  KiB 1401  compared 18497+12161  rounds 1
+cells copies<=4 (within 1.50, turn 1.0) per=64: 18497 cells, 1.01 copies, biggest 391, postings 140.5 MB, resident directory 2.7 MB (code) , build 56.8s
+  cells  16 within 0.0: recall 0.578  cells read 16  KiB 133  compared 18497+1160  rounds 1
+  cells  32 within 0.0: recall 0.654  cells read 32  KiB 254  compared 18497+2209  rounds 1
+  cells  64 within 0.0: recall 0.720  cells read 64  KiB 487  compared 18497+4227  rounds 1
+  cells 128 within 0.0: recall 0.788  cells read 128  KiB 947  compared 18497+8225  rounds 1
+  cells 256 within 0.0: recall 0.840  cells read 256  KiB 1838  compared 18497+15953  rounds 1
+  cells 256 within 1.6: recall 0.836  cells read 197  KiB 1403  compared 18497+12178  rounds 1
+cells copies<=4 (within 1.50, turn 2.0) per=64: 18497 cells, 1.87 copies, biggest 452, postings 261.0 MB, resident directory 2.7 MB (code) , build 58.5s
+  cells  16 within 0.0: recall 0.642  cells read 16  KiB 228  compared 18497+1948  rounds 1
+  cells  32 within 0.0: recall 0.714  cells read 32  KiB 436  compared 18497+3689  rounds 1
+  cells  64 within 0.0: recall 0.762  cells read 64  KiB 841  compared 18497+7044  rounds 1
+  cells 128 within 0.0: recall 0.826  cells read 128  KiB 1641  compared 18497+13609  rounds 1
+  cells 256 within 0.0: recall 0.876  cells read 256  KiB 3181  compared 18497+26103  rounds 1
+  cells 256 within 1.6: recall 0.874  cells read 197  KiB 2365  compared 18497+19773  rounds 1
+cells copies<=8 (within 1.50, turn 1000000000.0) per=64: 18497 cells, 7.56 copies, biggest 2088, postings 1055.5 MB, resident directory 2.7 MB (code) , build 58.9s
+  cells  16 within 0.0: recall 0.806  cells read 16  KiB 1105  compared 18497+6489  rounds 1
+  cells  32 within 0.0: recall 0.860  cells read 32  KiB 2131  compared 18497+11901  rounds 1
+  cells  64 within 0.0: recall 0.902  cells read 64  KiB 4142  compared 18497+22202  rounds 1
+  cells 128 within 0.0: recall 0.930  cells read 128  KiB 8151  compared 18497+41411  rounds 1
+  cells 256 within 0.0: recall 0.946  cells read 256  KiB 15978  compared 18497+77185  rounds 1
+  cells 256 within 1.6: recall 0.946  cells read 197  KiB 12356  compared 18497+61407  rounds 1
+cells copies<=1 (within 0.00, turn 1.0) per=64: 18497 cells, 1.00 copies, biggest 454, postings 139.7 MB, resident directory 2.7 MB (code) , build 62.7s
+  cells  16 within 0.0: recall 0.630  cells read 16  KiB 144  compared 18497+1257  rounds 1
+  cells  32 within 0.0: recall 0.702  cells read 32  KiB 275  compared 18497+2394  rounds 1
+  cells  64 within 0.0: recall 0.776  cells read 64  KiB 535  compared 18497+4643  rounds 1
+  cells 128 within 0.0: recall 0.834  cells read 128  KiB 1042  compared 18497+9049  rounds 1
+  cells 256 within 0.0: recall 0.888  cells read 256  KiB 2054  compared 18497+17829  rounds 1
+  cells 256 within 1.6: recall 0.878  cells read 179  KiB 1435  compared 18497+12456  rounds 1
+cells copies<=2 (within 1.50, turn 1.0) per=64: 18497 cells, 1.52 copies, biggest 480, postings 211.9 MB, resident directory 2.7 MB (code) , build 65.4s
+  cells  16 within 0.0: recall 0.668  cells read 16  KiB 201  compared 18497+1741  rounds 1
+  cells  32 within 0.0: recall 0.736  cells read 32  KiB 388  compared 18497+3344  rounds 1
+  cells  64 within 0.0: recall 0.806  cells read 64  KiB 757  compared 18497+6493  rounds 1
+  cells 128 within 0.0: recall 0.868  cells read 128  KiB 1490  compared 18497+12691  rounds 1
+  cells 256 within 0.0: recall 0.924  cells read 256  KiB 2956  compared 18497+24958  rounds 1
+  cells 256 within 1.6: recall 0.918  cells read 179  KiB 2042  compared 18497+17400  rounds 1
+cells copies<=3 (within 1.30, turn 1.0) per=64: 18497 cells, 1.56 copies, biggest 480, postings 217.5 MB, resident directory 2.7 MB (code) , build 70.1s
+  cells  16 within 0.0: recall 0.662  cells read 16  KiB 205  compared 18497+1772  rounds 1
+  cells  32 within 0.0: recall 0.726  cells read 32  KiB 394  compared 18497+3397  rounds 1
+  cells  64 within 0.0: recall 0.798  cells read 64  KiB 768  compared 18497+6592  rounds 1
+  cells 128 within 0.0: recall 0.858  cells read 128  KiB 1511  compared 18497+12887  rounds 1
+  cells 256 within 0.0: recall 0.916  cells read 256  KiB 2997  compared 18497+25332  rounds 1
+  cells 256 within 1.6: recall 0.906  cells read 179  KiB 2072  compared 18497+17657  rounds 1
+cells copies<=4 (within 1.50, turn 1.0) per=64: 18497 cells, 1.77 copies, biggest 489, postings 247.8 MB, resident directory 2.7 MB (code) , build 69.5s
+  cells  16 within 0.0: recall 0.678  cells read 16  KiB 227  compared 18497+1965  rounds 1
+  cells  32 within 0.0: recall 0.740  cells read 32  KiB 440  compared 18497+3776  rounds 1
+  cells  64 within 0.0: recall 0.810  cells read 64  KiB 857  compared 18497+7317  rounds 1
+  cells 128 within 0.0: recall 0.872  cells read 128  KiB 1688  compared 18497+14297  rounds 1
+  cells 256 within 0.0: recall 0.928  cells read 256  KiB 3354  compared 18497+28069  rounds 1
+  cells 256 within 1.6: recall 0.922  cells read 179  KiB 2304  compared 18497+19525  rounds 1
+== nyt 199828 x 256, 100 questions, recall at 10
+graph: 199828 rows, 31.2 links, 58 bytes of links a row; a page of codes 32 rows, of links 64, of both 49, of vector and links 15
+  resident: entries 0.1 MB; codes of 32 bytes for all 6.4 MB; codes of 256 bytes 54.6 MB; visited marks 0.8 MB a walk
+  ef  80 beam  1: recall 0.839 compared 421+1598 | split: 1117 pages 9260 KiB in 133 rounds (one by one: 1117) | codes resident: 56 pages 212 KiB, 56 rounds | code+links: 955 pages 15292 KiB, 76 rounds | vector+links, codes resident: 67 pages 1079 KiB
+  ef  80 beam 16: recall 0.867 compared 421+2428 | split: 1415 pages 11717 KiB in 16 rounds (one by one: 1415) | codes resident: 75 pages 283 KiB, 8 rounds | code+links: 1187 pages 19005 KiB, 8 rounds | vector+links, codes resident: 91 pages 1457 KiB
+  ef 320 beam  1: recall 0.915 compared 421+5400 | split: 3007 pages 24724 KiB in 466 rounds (one by one: 3007) | codes resident: 195 pages 733 KiB, 195 rounds | code+links: 2301 pages 36828 KiB, 264 rounds | vector+links, codes resident: 241 pages 3857 KiB
+  ef 320 beam 16: recall 0.916 compared 421+6094 | split: 3158 pages 25937 KiB in 47 rounds (one by one: 3158) | codes resident: 211 pages 792 KiB, 23 rounds | code+links: 2394 pages 38313 KiB, 24 rounds | vector+links, codes resident: 260 pages 4167 KiB
+cells copies<=1 (within 0.00, turn 1.0) per=64: 3124 cells, 1.00 copies, biggest 350, postings 54.8 MB, resident directory 0.9 MB (code) , build 18.2s
+  cells  16 within 0.0: recall 0.622  cells read 16  KiB 330  compared 3124+1233  rounds 1
+  cells  32 within 0.0: recall 0.658  cells read 32  KiB 626  compared 3124+2341  rounds 1
+  cells  64 within 0.0: recall 0.695  cells read 64  KiB 1222  compared 3124+4569  rounds 1
+  cells 128 within 0.0: recall 0.762  cells read 128  KiB 2390  compared 3124+8933  rounds 1
+  cells 256 within 0.0: recall 0.801  cells read 256  KiB 4703  compared 3124+17579  rounds 1
+  cells 512 within 0.0: recall 0.852  cells read 512  KiB 9238  compared 3124+34527  rounds 1
+  cells 128 within 1.3: recall 0.751  cells read 92  KiB 1745  compared 3124+6524  rounds 1
+  cells 256 within 1.3: recall 0.787  cells read 180  KiB 3328  compared 3124+12439  rounds 1
+  cells 256 within 1.6: recall 0.793  cells read 208  KiB 3842  compared 3124+14362  rounds 1
+  cells 512 within 1.6: recall 0.843  cells read 414  KiB 7494  compared 3124+28007  rounds 1
+cells copies<=4 (within 1.50, turn 1.0) per=64: 3124 cells, 1.00 copies, biggest 351, postings 54.8 MB, resident directory 0.9 MB (code) , build 18.7s
+  cells  16 within 0.0: recall 0.622  cells read 16  KiB 330  compared 3124+1234  rounds 1
+  cells  32 within 0.0: recall 0.658  cells read 32  KiB 626  compared 3124+2341  rounds 1
+  cells  64 within 0.0: recall 0.695  cells read 64  KiB 1222  compared 3124+4570  rounds 1
+  cells 128 within 0.0: recall 0.762  cells read 128  KiB 2390  compared 3124+8933  rounds 1
+  cells 256 within 0.0: recall 0.801  cells read 256  KiB 4704  compared 3124+17580  rounds 1
+  cells 512 within 0.0: recall 0.852  cells read 512  KiB 9239  compared 3124+34529  rounds 1
+  cells 128 within 1.3: recall 0.751  cells read 92  KiB 1746  compared 3124+6525  rounds 1
+  cells 256 within 1.3: recall 0.787  cells read 180  KiB 3328  compared 3124+12440  rounds 1
+  cells 256 within 1.6: recall 0.793  cells read 208  KiB 3843  compared 3124+14363  rounds 1
+  cells 512 within 1.6: recall 0.843  cells read 414  KiB 7494  compared 3124+28009  rounds 1
+cells copies<=4 (within 1.50, turn 2.0) per=64: 3124 cells, 1.08 copies, biggest 435, postings 58.9 MB, resident directory 0.9 MB (code) , build 18.3s
+  cells  16 within 0.0: recall 0.629  cells read 16  KiB 348  compared 3124+1296  rounds 1
+  cells  32 within 0.0: recall 0.666  cells read 32  KiB 657  compared 3124+2446  rounds 1
+  cells  64 within 0.0: recall 0.703  cells read 64  KiB 1276  compared 3124+4754  rounds 1
+  cells 128 within 0.0: recall 0.771  cells read 128  KiB 2486  compared 3124+9272  rounds 1
+  cells 256 within 0.0: recall 0.814  cells read 256  KiB 4881  compared 3124+18218  rounds 1
+  cells 512 within 0.0: recall 0.865  cells read 512  KiB 9579  compared 3124+35769  rounds 1
+  cells 128 within 1.3: recall 0.761  cells read 92  KiB 1813  compared 3124+6774  rounds 1
+  cells 256 within 1.3: recall 0.801  cells read 180  KiB 3451  compared 3124+12893  rounds 1
+  cells 256 within 1.6: recall 0.807  cells read 208  KiB 3986  compared 3124+14884  rounds 1
+  cells 512 within 1.6: recall 0.857  cells read 414  KiB 7768  compared 3124+29013  rounds 1
+cells copies<=8 (within 1.50, turn 1000000000.0) per=64: 3124 cells, 7.29 copies, biggest 3070, postings 398.9 MB, resident directory 0.9 MB (code) , build 17.4s
+  cells  16 within 0.0: recall 0.832  cells read 16  KiB 3613  compared 3124+11075  rounds 1
+  cells  32 within 0.0: recall 0.876  cells read 32  KiB 7281  compared 3124+21708  rounds 1
+  cells  64 within 0.0: recall 0.926  cells read 64  KiB 14639  compared 3124+40786  rounds 1
+  cells 128 within 0.0: recall 0.958  cells read 128  KiB 28983  compared 3124+70927  rounds 1
+  cells 256 within 0.0: recall 0.974  cells read 256  KiB 56948  compared 3124+110480  rounds 1
+  cells 512 within 0.0: recall 0.986  cells read 512  KiB 109833  compared 3124+146320  rounds 1
+  cells 128 within 1.3: recall 0.949  cells read 92  KiB 21088  compared 3124+51999  rounds 1
+  cells 256 within 1.3: recall 0.964  cells read 180  KiB 40220  compared 3124+78654  rounds 1
+  cells 256 within 1.6: recall 0.971  cells read 208  KiB 46518  compared 3124+90408  rounds 1
+  cells 512 within 1.6: recall 0.983  cells read 414  KiB 89061  compared 3124+118946  rounds 1
+cells copies<=4 (within 1.50, turn 2.0) per=128: 1564 cells, 1.04 copies, biggest 479, postings 56.9 MB, resident directory 0.5 MB (code) , build 11.9s
+  cells  16 within 0.0: recall 0.624  cells read 16  KiB 606  compared 1564+2263  rounds 1
+  cells  32 within 0.0: recall 0.660  cells read 32  KiB 1173  compared 1564+4380  rounds 1
+  cells  64 within 0.0: recall 0.714  cells read 64  KiB 2293  compared 1564+8563  rounds 1
+  cells 128 within 0.0: recall 0.775  cells read 128  KiB 4517  compared 1564+16875  rounds 1
+  cells 256 within 0.0: recall 0.841  cells read 256  KiB 8954  compared 1564+33452  rounds 1
+  cells 512 within 0.0: recall 0.903  cells read 512  KiB 17810  compared 1564+66541  rounds 1
+  cells 128 within 1.3: recall 0.774  cells read 102  KiB 3642  compared 1564+13609  rounds 1
+  cells 256 within 1.3: recall 0.840  cells read 201  KiB 7063  compared 1564+26393  rounds 1
+  cells 256 within 1.6: recall 0.841  cells read 223  KiB 7835  compared 1564+29272  rounds 1
+  cells 512 within 1.6: recall 0.903  cells read 446  KiB 15539  compared 1564+58062  rounds 1
