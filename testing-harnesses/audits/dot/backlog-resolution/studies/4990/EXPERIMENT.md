@@ -1,0 +1,4 @@
+# Complex Matrix Market exact semantic boundary
+Independent SciPy writer/reader over explicitly supplied test bit patterns: real/imag independent positive/negative zero, subnormal, extrema, infinity, distinct NaN payloads; all coordinate entries explicit. Test 9/17 decimal precision, exact finite component identity versus text NaN payload limitations, and Hermitian conjugation for both signed imaginary zeros. The original real native archive already distinguishes finite text export from stored nonfinite bit data; complex extension must make an equally explicit boundary. No native support claim.
+
+Actual SciPy1.17.0 8 controls exit0. 225 pairs per width with300 finite components,90 NaN components; f32 p9 exact finite, f64 p9 loses120/300 finite, p17 exact finite for both. All90 NaN payload components lost even at p17; both signs of imaginary zero individually preserved under explicit Hermitian conjugation. Distinguish binary exact semantics from text representation.
