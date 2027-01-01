@@ -201716,8 +201716,8 @@ func (r *VolumeRoot) refs() []volRef {
 type volState struct {
 	idxSeq   atomic.Uint64 // changes when another collection is an index than idxKnown has (DF247)
 	idxKnown atomic.Pointer[idxKnown]
-	ann      annCache  // of vector indexes (section 16zz11)
-	cells    cellCache // and of those of section 16zz15
+	ann      annCache   // of vector indexes (section 16zz11)
+	quant    quantCache // and of those of section 16zz15
 	mu       sync.Mutex
 	writers  map[string]*VolumeWriter
 	trees    map[string]*FileTree // open file tree writers (section 16za)
@@ -342736,8 +342736,8 @@ func indexNext(s *Store, at int, source string) rootNext {
 			}
 			return s.recPut(head.root, cmp.Or(b.over, head.root), b, sink)
 		}
-		if _, _, is := cellNoteParse(head.root.Note); is { // or one of section 16zz15
-			b, err := s.cellFollow(head, made[at].reader(s), source)
+		if _, _, is := quantNoteParse(head.root.Note); is { // or one of section 16zz15
+			b, err := s.quantFollow(head, made[at].reader(s), source)
 			if err != nil {
 				return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
 			}
@@ -345809,7 +345809,7 @@ var (
 
 // idxDerived reports a note of a collection that is derived from another and changes by refresh only: an index of section 16zz7 or a vector index.
 func idxDerived(note string) bool {
-	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, cellNote)
+	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote)
 }
 
 // ---- definition ----------------------------------------------------------------
@@ -350378,8 +350378,8 @@ func (s *Store) vectorsOp(ctx context.Context, o *owner, op, rawQuery string, bo
 		if err != nil {
 			return nil, err
 		}
-		if _, _, is := cellNoteParse(r.Note); is {
-			return s.CellVerify(ctx, id, gen)
+		if _, _, is := quantNoteParse(r.Note); is {
+			return s.QuantVerify(ctx, id, gen)
 		}
 		return s.AnnVerify(id, gen)
 	case "GET vectors/loads":
@@ -350439,8 +350439,8 @@ const vectorsUsage = `usage: zeros3 vectors COMMAND [-store DIR | -endpoint URL]
                                     goes on when the same command is given again
   loads [ID]                        loads that did not end
   drop STAGE                        give one up
-  index-build ID -field NAME [-metric M] [-kind graph|cells] [-bits N] [-cells N] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
-                                    an index of the vectors of a generation: a graph, or cells of rows with codes of 1 to 8 bits a dimension
+  index-build ID -field NAME [-metric M] [-kind graph|quant] [-bits N] [-cells N] [-gen N] [-k N] [-sample N | -vectors FILE] [-unmeasured]
+                                    an index of the vectors of a generation: a graph, or quant: cells of rows with codes of 1 to 8 bits a dimension
                                     (4), which take less room and time to make; what share of the true nearest rows it finds, and at what
                                     effort, is measured with rows of the collection, or with questions of a file, and kept with it
   index-status ID                   the indexes of a collection, or one index: what each answers for, its size, what was measured
@@ -350904,7 +350904,7 @@ func runVectors(args []string) {
 	metric, mode, recall, effort := f.String("metric", "", "query: l2sq, cosine or ip"), f.String("mode", "", "query: auto, exact or approx"), f.Float64("recall", 0, "query: the share of the true nearest rows wanted of an index"), f.Int("effort", 0, "query: how wide an index is searched")
 	where, sel, index := f.String("where", "", "query: an expression over the other fields, JSON"), f.String("select", "", "query: only these fields, separated by commas"), f.String("use-index", "", "query: this index")
 	against, explain := f.Uint64("against", 0, "query: compare with the answer of this generation"), f.Bool("explain", false, "query: say how, and read nothing")
-	kind, bitsOf, cells := f.String("kind", "", "index-build: graph or cells"), f.Int("bits", 0, "index-build: of a code, a dimension"), f.Int("cells", 0, "index-build: how many cells (0: by the number of rows)")
+	kind, bitsOf, cells := f.String("kind", "", "index-build: graph or quant"), f.Int("bits", 0, "index-build: of a code, a dimension"), f.Int("cells", 0, "index-build: how many cells (0: by the number of rows)")
 	sample, unmeasured, rebuild := f.Int("sample", 0, "index-build, index-measure: so many rows are the questions"), f.Bool("unmeasured", false, "index-build: do not measure it"), f.Bool("rebuild", false, "index-refresh: from the rows alone")
 	round := f.Bool("round", false, "elements that float32 does not have become the nearest it has")
 	part := f.Int("part", 32, "MiB sent at once, about")
@@ -351843,9 +351843,9 @@ func (a *vqAt) selected(ctx context.Context, where *QueryExpr) ([]string, error)
 
 // vqIndexes opens the indexes that may answer a query; a variable for tests.
 var vqIndexes = func(a *vqAt, q *VectorQuery) (out []vqIndex, why []string, err error) {
-	cells, why, err := a.s.cellsUsable(a.t, a.field, a.metric, q.Index)
+	cells, why, err := a.s.quantUsable(a.t, a.field, a.metric, q.Index)
 	for _, r := range cells {
-		x := &vqCells{a: a, r: r}
+		x := &vqQuant{a: a, r: r}
 		if out = append(out, x); err == nil {
 			x.report, err = vectorReportOf(r.rd)
 		}
@@ -351905,7 +351905,7 @@ type VectorIndexBuild struct {
 	Field   string       `json:"field"`
 	Metric  VectorMetric `json:"metric,omitempty"`
 	Gen     uint64       `json:"generation,omitempty"`
-	Kind    string       `json:"kind,omitempty"` // graph (none: this) or cells
+	Kind    string       `json:"kind,omitempty"` // graph (none: this) or quant
 	Degree  int          `json:"degree,omitempty"`
 	Effort  int          `json:"build_effort,omitempty"`
 	Bits    int          `json:"bits,omitempty"`  // of a graph 8 or 16, of cells 1 to 8
@@ -351918,7 +351918,7 @@ type VectorIndexBuild struct {
 type VectorIndexStatus struct {
 	ID         string          `json:"id"`
 	Of         string          `json:"of"`   // its source
-	Kind       string          `json:"kind"` // graph (section 16zz11) or cells (16zz15)
+	Kind       string          `json:"kind"` // graph (section 16zz11) or quant (16zz15)
 	Generation uint64          `json:"generation"`
 	Ready      bool            `json:"ready"` // false: a build that was interrupted; refresh makes it
 	Field      string          `json:"field"`
@@ -351933,8 +351933,8 @@ type VectorIndexStatus struct {
 	Measured   bool            `json:"measured"`
 	Recall     []VectorRecall  `json:"recall,omitempty"`
 	Def        *VectorIndexDef `json:"definition,omitempty"`
-	CellDef    *CellIndexDef   `json:"cells_definition,omitempty"`
-	Cells      *CellState      `json:"cells,omitempty"`
+	QuantDef   *QuantIndexDef  `json:"quant_definition,omitempty"`
+	Quant      *QuantState     `json:"quant,omitempty"`
 }
 
 // VectorIndexes gives the state of the vector indexes of a collection.
@@ -351969,12 +351969,12 @@ func (s *Store) vectorIndex(root *RecordsRoot, source string, gens []uint64) (*V
 	defer rd.Close()
 	x := &VectorIndexStatus{ID: root.ID, Of: source, Generation: root.Gen, Kind: "graph", Bytes: root.KeyBytes + root.ValueBytes}
 	var built int
-	if _, _, is := cellNoteParse(rd.root.Note); is {
-		p, st, err := cellHead(rd)
+	if _, _, is := quantNoteParse(rd.root.Note); is {
+		p, st, err := quantHead(rd)
 		if err != nil {
 			return nil, err
 		}
-		x.Kind, x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.CellDef, x.Cells = "cells", p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, &p.def, &st
+		x.Kind, x.Of, x.Ready, x.Field, x.Metric, x.Source, x.Rows, x.QuantDef, x.Quant = "quant", p.def.Source, st.Complete, p.def.Field.Path, p.def.Metric, st.Gen, st.Rows, &p.def, &st
 		built = int(st.Built)
 	} else {
 		p, st, err := annHead(rd)
@@ -352024,8 +352024,8 @@ func (s *Store) VectorIndexCreate(ctx context.Context, source string, q *VectorI
 	if err == nil {
 		err = q.Tune.check(f)
 	}
-	if err == nil && q.Kind != "" && q.Kind != "graph" && q.Kind != "cells" || q.Kind != "cells" && q.Cells != 0 || q.Kind == "cells" && (q.Degree != 0 || q.Effort != 0) {
-		err = vlErr("an index is a graph, with degree and build_effort, or of cells")
+	if err == nil && q.Kind != "" && q.Kind != "graph" && q.Kind != "quant" || q.Kind != "quant" && q.Cells != 0 || q.Kind == "quant" && (q.Degree != 0 || q.Effort != 0) {
+		err = vlErr("an index is a graph, with degree and build_effort, or quant")
 	}
 	if err != nil {
 		return nil, err
@@ -352034,8 +352034,8 @@ func (s *Store) VectorIndexCreate(ctx context.Context, source string, q *VectorI
 		return nil, vlErr("%s is the stage of a load", source)
 	}
 	var id string
-	if q.Kind == "cells" {
-		res, err := s.CellCreate(ctx, CellIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Bits: q.Bits, Cells: q.Cells}, AnnRefreshOptions{Gen: t.rd.root.Gen})
+	if q.Kind == "quant" {
+		res, err := s.QuantCreate(ctx, QuantIndexDef{Source: source, Field: IndexField{Path: q.Field}, Metric: string(q.Metric), Bits: q.Bits, Cells: q.Cells}, AnnRefreshOptions{Gen: t.rd.root.Gen})
 		if err != nil {
 			return nil, err
 		}
@@ -352110,8 +352110,8 @@ func (s *Store) vectorRefresh(ctx context.Context, id string, t *TypedReader, re
 		return err
 	}
 	var how string
-	if _, _, is := cellNoteParse(r.Note); is {
-		res, err := s.CellRefresh(ctx, id, o)
+	if _, _, is := quantNoteParse(r.Note); is {
+		res, err := s.QuantRefresh(ctx, id, o)
 		if err != nil {
 			return err
 		}
@@ -352174,8 +352174,8 @@ func (s *Store) vectorMeasure(ctx context.Context, id string, t *TypedReader, q 
 	var of uint32 // the field
 	var binding IndexBinding
 	built, first := 0, 16
-	if r, err := s.CellFor(id, t.rd.root); err == nil {
-		x, of, a.metric, binding, built, first = &vqCells{a: a, r: r}, r.Def().Field.ID, VectorMetric(r.Def().Metric), r.State().IndexBinding, int(r.State().Built), 4
+	if r, err := s.QuantFor(id, t.rd.root); err == nil {
+		x, of, a.metric, binding, built, first = &vqQuant{a: a, r: r}, r.Def().Field.ID, VectorMetric(r.Def().Metric), r.State().IndexBinding, int(r.State().Built), 4
 	} else if !errors.Is(err, errNoAnn) {
 		return err
 	} else if r, err := s.AnnFor(id, t.rd.root); err == nil {
@@ -352282,7 +352282,7 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 // collection, as the graphs of section 16zz11 are, and lives as they do: a record collection of its own, bound to one generation's contents.
 // The rows keep the vectors (section 16zz10) and are the authority for every distance that an answer shows; a code only says which rows to read.
 //
-// Definition. CellIndexDef: source, field, metric, bits, how many cells (0: by the number of rows), how many rows a cell learns from, and a seed.
+// Definition. QuantIndexDef: source, field, metric, bits, how many cells (0: by the number of rows), how many rows a cell learns from, and a seed.
 //
 // Space. A vector x (under cosine: scaled to length 1) is turned first: padded with zeros to D, the next multiple of 64, and four times multiplied by signs
 // and by Hadamard's matrix, over its first or last 2^k elements, halves mixed after each. That keeps lengths and products, and leaves no direction
@@ -352299,7 +352299,7 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 // Bounds. Of e the length is kept. Two things can be said of e.g, and they are kept apart everywhere:
 //
 //	sure    |e.g| <= |e||g| (Cauchy and Schwarz). It holds for every row and every question, whatever they are.
-//	likely  |e.g| <= cellLikely*|e||g|/sqrt(D-1). It holds for most turns, for a row that was not chosen by looking at the turn: of 1000 rows, some break it.
+//	likely  |e.g| <= quantLikely*|e||g|/sqrt(D-1). It holds for most turns, for a row that was not chosen by looking at the turn: of 1000 rows, some break it.
 //
 // A likely bound decides what an approximate answer looks at and never that a row is not in a complete one. Products are those of g rounded to 8 bits an
 // element (4 for the signs), computed as integers from bit planes; what rounding did to g has a length too, and is in both bounds, as is a little for float32.
@@ -352307,13 +352307,13 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 // Form. The keys of the collection (numbers are u32, big-endian; in values everything is little-endian, varints unsigned and shortest):
 //
 //	00 'd' definition    00 's' state (JSON)    00 'r' a report of the caller's (AnnSetReport)
-//	01 page              centres, cellBookRows(D) a page: D float32 each
-//	02 cell | part       routes: "ZCR1" | 8 bytes of the codebook's SHA-256 | u32 cell | u32 rows | per row uvarint bytes of its tuple shared with the
+//	01 page              centres, quantBookRows(D) a page: D float32 each
+//	02 cell | part       routes: "ZQR1" | 8 bytes of the codebook's SHA-256 | u32 cell | u32 rows | per row uvarint bytes of its tuple shared with the
 //	                     one before, uvarint further bytes, those | |r| of all rows, f of all, under ip |x| of all: float32 | signs: per row D/64 u64, bit i for element i
-//	03 cell | part       the rest: "ZCF1" | 8 bytes of the SHA-256 of the routes' value | f of all rows, |e| of all | per row B-1 planes, the highest first
+//	03 cell | part       the rest: "ZQF1" | 8 bytes of the SHA-256 of the routes' value | f of all rows, |e| of all | per row B-1 planes, the highest first
 //	04 page              the directory, 256 cells a page: per cell uvarint rows and, if there are any, float32 greatest |r| and float64 sum of |r|^2
 //
-// Rows of a cell are in the order of their tuples, cellPart(D, B) in a part. So what a search reads of a cell is known, and bounded, before it is read; cells without changes
+// Rows of a cell are in the order of their tuples, quantPart(D, B) in a part. So what a search reads of a cell is known, and bounded, before it is read; cells without changes
 // are shared by generations; and pages of two codebooks, or a cell's routes with another's rest, are never taken together.
 //
 // Determinism. Products are integers or are rounded once (nothing is fused), training takes rows in the order of a hash, sums go in a fixed order: an index is a
@@ -352329,33 +352329,33 @@ func (a *vqAt) sample(ctx context.Context, n int) (asks [][]byte, tuples []strin
 // =============================================================================
 
 const (
-	cellVersion  = 1
-	cellNote     = "zeros3.cells/1 "
-	cellBookKey  = "\x01"
-	cellRouteKey = "\x02"
-	cellFineKey  = "\x03"
-	cellDirKey   = "\x04"
-	cellRouteTag = "ZCR1"
-	cellFineTag  = "ZCF1"
-	cellDirCells = 256
-	cellMost     = 1 << 20 // cells
-	cellLongest  = 1e18    // of a vector: its square is a float32
+	quantVersion  = 1
+	quantNote     = "zeros3.quant/1 "
+	quantBookKey  = "\x01"
+	quantRouteKey = "\x02"
+	quantFineKey  = "\x03"
+	quantDirKey   = "\x04"
+	quantRouteTag = "ZQR1"
+	quantFineTag  = "ZQF1"
+	quantDirCells = 256
+	quantMost     = 1 << 20 // cells
+	quantLongest  = 1e18    // of a vector: its square is a float32
 )
 
 // Variables for tests and the lab.
 var (
-	cellLikely     = 2.0              // deviations
-	cellPartBytes  = 1 << 20          // of codes in a part, about
-	cellPartRows   = 2048             // at most
-	cellRounds     = 8                // of k-means
-	cellTrainBytes = int64(256 << 20) // of rows to learn from
-	cellCacheBytes = int64(256 << 20)
-	cellCount      = func(rows int64) int { return max(1, int(min(rows/64, int64(math.Sqrt(float64(rows)))))) }
+	quantLikely     = 2.0              // deviations
+	quantPartBytes  = 1 << 20          // of codes in a part, about
+	quantPartRows   = 2048             // at most
+	quantRounds     = 8                // of k-means
+	quantTrainBytes = int64(256 << 20) // of rows to learn from
+	quantCacheBytes = int64(256 << 20)
+	quantCount      = func(rows int64) int { return max(1, int(min(rows/64, int64(math.Sqrt(float64(rows)))))) }
 )
 
-// cellNoteParse reads the note of a generation of a cell index, as annNoteParse those of graphs.
-func cellNoteParse(note string) (b IndexBinding, ready, ok bool) {
-	rest, ok := strings.CutPrefix(note, cellNote)
+// quantNoteParse reads the note of a generation of a cell index, as annNoteParse those of graphs.
+func quantNoteParse(note string) (b IndexBinding, ready, ok bool) {
+	rest, ok := strings.CutPrefix(note, quantNote)
 	if !ok {
 		return b, false, false
 	}
@@ -352367,13 +352367,13 @@ func vectorNoteParse(note string) (b IndexBinding, ready, ok bool) {
 	if b, ready, ok = annNoteParse(note); ok {
 		return
 	}
-	return cellNoteParse(note)
+	return quantNoteParse(note)
 }
 
 // vectorHead gives the source of a vector index of either kind, and how many rows it was built of.
 func vectorHead(rd *RecordsReader) (source string, built int64, err error) {
-	if _, _, ok := cellNoteParse(rd.root.Note); ok {
-		p, st, err := cellHead(rd)
+	if _, _, ok := quantNoteParse(rd.root.Note); ok {
+		p, st, err := quantHead(rd)
 		if err != nil {
 			return "", 0, err
 		}
@@ -352388,8 +352388,8 @@ func vectorHead(rd *RecordsReader) (source string, built int64, err error) {
 
 // ---- definition ----------------------------------------------------------------
 
-// CellIndexDef defines a cell index. Zero values stand for the defaults and are filled in, but that of Cells: each build chooses.
-type CellIndexDef struct {
+// QuantIndexDef defines a cell index. Zero values stand for the defaults and are filled in, but that of Cells: each build chooses.
+type QuantIndexDef struct {
 	Version int        `json:"version"`
 	Source  string     `json:"source"`
 	Field   IndexField `json:"field"` // by ID once it is made
@@ -352400,9 +352400,9 @@ type CellIndexDef struct {
 	Seed    uint64     `json:"seed,omitempty"`
 }
 
-// cellPlan is a definition made ready.
-type cellPlan struct {
-	def   CellIndexDef
+// quantPlan is a definition made ready.
+type quantPlan struct {
+	def   QuantIndexDef
 	typ   TypedType
 	hash  [32]byte
 	d     int // D
@@ -352410,26 +352410,26 @@ type cellPlan struct {
 	signs []uint64
 }
 
-func (d CellIndexDef) plan() (*cellPlan, error) {
-	d.Version, d.Metric, d.Bits, d.Train = cmp.Or(d.Version, cellVersion), cmp.Or(d.Metric, "l2sq"), cmp.Or(d.Bits, 4), cmp.Or(d.Train, 40)
+func (d QuantIndexDef) plan() (*quantPlan, error) {
+	d.Version, d.Metric, d.Bits, d.Train = cmp.Or(d.Version, quantVersion), cmp.Or(d.Metric, "l2sq"), cmp.Or(d.Bits, 4), cmp.Or(d.Train, 40)
 	t, ok := vecTypeOf(d.Field.Type)
-	bad := func(f string, a ...any) (*cellPlan, error) {
+	bad := func(f string, a ...any) (*quantPlan, error) {
 		return nil, fmt.Errorf("%w: %s", errAnn, fmt.Sprintf(f, a...))
 	}
 	switch {
-	case d.Version != cellVersion:
-		return bad("definition of version %d (this build speaks %d)", d.Version, cellVersion)
+	case d.Version != quantVersion:
+		return bad("definition of version %d (this build speaks %d)", d.Version, quantVersion)
 	case !validSnapshotUUID(d.Source) || d.Field.ID == 0 || !ok || t.Kind != TypedVector || t.String() != d.Field.Type:
 		return bad("a cell index is of a field of dense vectors of a typed collection, not of %q %s", d.Field.Path, d.Field.Type)
 	case t.Dim > annDimMax:
 		return bad("at most %d dimensions", annDimMax)
 	case VectorMetric(d.Metric).check() != nil:
 		return bad("metric %q is not l2sq, cosine or ip", d.Metric)
-	case d.Bits < 1 || d.Bits > 8 || d.Cells < 0 || d.Cells > cellMost || d.Train < 1 || d.Train > 1<<12:
-		return bad("bits is 1 to 8, cells at most %d, train 1 to 4096", cellMost)
+	case d.Bits < 1 || d.Bits > 8 || d.Cells < 0 || d.Cells > quantMost || d.Train < 1 || d.Train > 1<<12:
+		return bad("bits is 1 to 8, cells at most %d, train 1 to 4096", quantMost)
 	}
 	b, _ := json.Marshal(&d)
-	p := &cellPlan{def: d, typ: t, hash: sha256.Sum256(b), w: (int(t.Dim) + 63) / 64}
+	p := &quantPlan{def: d, typ: t, hash: sha256.Sum256(b), w: (int(t.Dim) + 63) / 64}
 	p.d = 64 * p.w
 	for i := range uint64(4 * p.w) {
 		p.signs = append(p.signs, annMix(annMix(d.Seed)^i))
@@ -352437,12 +352437,12 @@ func (d CellIndexDef) plan() (*cellPlan, error) {
 	return p, nil
 }
 
-func (p *cellPlan) binding(r *RecordsRoot) IndexBinding {
+func (p *quantPlan) binding(r *RecordsRoot) IndexBinding {
 	return IndexBinding{r.ID, r.Gen, hex.EncodeToString(r.commit[:]), hex.EncodeToString(r.tree.sum[:]), r.Rows}
 }
 
 // field is the field's name in a generation.
-func (p *cellPlan) field(t *TypedReader) (*TypedField, error) {
+func (p *quantPlan) field(t *TypedReader) (*TypedField, error) {
 	at, ok := t.schema.byID(p.def.Field.ID)
 	if !ok || t.schema.Fields[at].Type != p.typ {
 		return nil, fmt.Errorf("%w: the source has no field %d that is %s", errAnn, p.def.Field.ID, p.def.Field.Type)
@@ -352450,21 +352450,21 @@ func (p *cellPlan) field(t *TypedReader) (*TypedField, error) {
 	return &t.schema.Fields[at], nil
 }
 
-// cellPart is how many rows a part has at most.
-func (p *cellPlan) part() int {
-	return max(16, min(cellPartRows, cellPartBytes/(8*p.w*p.def.Bits+16)))
+// quantPart is how many rows a part has at most.
+func (p *quantPlan) part() int {
+	return max(16, min(quantPartRows, quantPartBytes/(8*p.w*p.def.Bits+16)))
 }
 
-func (p *cellPlan) bookRows() int { return max(1, (256<<10)/(4*p.d)) }
+func (p *quantPlan) bookRows() int { return max(1, (256<<10)/(4*p.d)) }
 
-func cellKey(region string, cell, part int) string {
+func quantKey(region string, cell, part int) string {
 	return string(binary.BigEndian.AppendUint32(binary.BigEndian.AppendUint32([]byte(region), uint32(cell)), uint32(part)))
 }
 
 // ---- the turn -------------------------------------------------------------------
 
 // turn gives a vector in the space of the codes, and its length there; ok is false if it has no direction and needs one.
-func (p *cellPlan) turn(v []float64, tuple string) (out []float32, size float64, ok bool, err error) {
+func (p *quantPlan) turn(v []float64, tuple string) (out []float32, size float64, ok bool, err error) {
 	x := make([]float64, p.d)
 	top := 0.0
 	for _, e := range v {
@@ -352525,24 +352525,24 @@ func (p *cellPlan) turn(v []float64, tuple string) (out []float32, size float64,
 		out[i] = float32(e)
 		n += float64(e * e)
 	}
-	if size = math.Sqrt(n); !(size <= cellLongest) {
-		return nil, 0, false, fmt.Errorf("%w: row %x: a vector longer than %g", errAnnVector, tuple, cellLongest)
+	if size = math.Sqrt(n); !(size <= quantLongest) {
+		return nil, 0, false, fmt.Errorf("%w: row %x: a vector longer than %g", errAnnVector, tuple, quantLongest)
 	}
 	return out, size, true, nil
 }
 
 // ---- codes -----------------------------------------------------------------------
 
-// cellRow is a row as a cell has it.
-type cellRow struct {
+// quantRow is a row as a cell has it.
+type quantRow struct {
 	tuple   string
 	r, f, x float32  // |r|, f of the signs, |x|
 	fine, e float32  // f of all bits, and the length of their error
 	planes  []uint64 // B of them, the signs first
 }
 
-// cellUp is a float32 that is at least x.
-func cellUp(x float64) float32 {
+// quantUp is a float32 that is at least x.
+func quantUp(x float64) float32 {
 	y := float32(x)
 	if float64(y) < x {
 		y = math.Nextafter32(y, math.MaxFloat32)
@@ -352551,7 +352551,7 @@ func cellUp(x float64) float32 {
 }
 
 // code codes x, as turn gave it, in the cell of centre c.
-func (p *cellPlan) code(row *cellRow, x, c []float32, size float64) {
+func (p *quantPlan) code(row *quantRow, x, c []float32, size float64) {
 	b := p.def.Bits
 	r := make([]float64, p.d)
 	sum, top, abs := 0.0, 0.0, 0.0
@@ -352608,11 +352608,11 @@ func (p *cellPlan) code(row *cellRow, x, c []float32, size float64) {
 	row.fine = float32(sum / lr)
 	// |f*l - r|^2 = f^2 l.l - 2 f l.r + r.r, and f as a float32 has it
 	f := float64(row.fine)
-	row.e = cellUp(math.Sqrt(max(0, float64(float64(f*f)*ll)-float64(2*f*lr)+sum)) + float64(1e-7*float64(row.r)))
+	row.e = quantUp(math.Sqrt(max(0, float64(float64(f*f)*ll)-float64(2*f*lr)+sum)) + float64(1e-7*float64(row.r)))
 }
 
-// cellPage has the routes of a part: everything that is read of every row.
-type cellPage struct {
+// quantPage has the routes of a part: everything that is read of every row.
+type quantPage struct {
 	n       int
 	sum     [8]byte // of its value
 	tuples  string
@@ -352625,24 +352625,24 @@ type cellPage struct {
 	mostR, mostE float64
 }
 
-func (c *cellPage) seal() {
+func (c *quantPage) seal() {
 	c.mostR, c.mostE = float64(slices.Max(c.r)), float64(slices.Max(c.e))
 }
 
-func (c *cellPage) tuple(i int) string { return c.tuples[c.at[i]:c.at[i+1]] }
+func (c *quantPage) tuple(i int) string { return c.tuples[c.at[i]:c.at[i+1]] }
 
-// cellFine has the rest.
-type cellFine struct {
+// quantFine has the rest.
+type quantFine struct {
 	f, e   []float32
 	planes []uint64
 }
 
-func cellSum(b []byte) (x [8]byte) {
+func quantSum(b []byte) (x [8]byte) {
 	s := sha256.Sum256(b)
 	return [8]byte(s[:8])
 }
 
-func cellFloats(b []byte, rows []cellRow, of func(*cellRow) float32) []byte {
+func quantFloats(b []byte, rows []quantRow, of func(*quantRow) float32) []byte {
 	for i := range rows {
 		b = binary.LittleEndian.AppendUint32(b, math.Float32bits(of(&rows[i])))
 	}
@@ -352650,8 +352650,8 @@ func cellFloats(b []byte, rows []cellRow, of func(*cellRow) float32) []byte {
 }
 
 // encode gives the values of a part; fine is nil for codes of one bit.
-func (p *cellPlan) encode(book [8]byte, cell int, rows []cellRow) (route, fine []byte) {
-	b := append([]byte(cellRouteTag), book[:]...)
+func (p *quantPlan) encode(book [8]byte, cell int, rows []quantRow) (route, fine []byte) {
+	b := append([]byte(quantRouteTag), book[:]...)
 	b = binary.LittleEndian.AppendUint32(binary.LittleEndian.AppendUint32(b, uint32(cell)), uint32(len(rows)))
 	prev := ""
 	for i := range rows {
@@ -352663,10 +352663,10 @@ func (p *cellPlan) encode(book [8]byte, cell int, rows []cellRow) (route, fine [
 		b = append(binary.AppendUvarint(binary.AppendUvarint(b, uint64(s)), uint64(len(k)-s)), k[s:]...)
 		prev = k
 	}
-	b = cellFloats(b, rows, func(r *cellRow) float32 { return r.r })
-	b = cellFloats(b, rows, func(r *cellRow) float32 { return r.f })
+	b = quantFloats(b, rows, func(r *quantRow) float32 { return r.r })
+	b = quantFloats(b, rows, func(r *quantRow) float32 { return r.f })
 	if p.def.Metric == "ip" {
-		b = cellFloats(b, rows, func(r *cellRow) float32 { return r.x })
+		b = quantFloats(b, rows, func(r *quantRow) float32 { return r.x })
 	}
 	for i := range rows {
 		for _, x := range rows[i].planes[:p.w] {
@@ -352676,10 +352676,10 @@ func (p *cellPlan) encode(book [8]byte, cell int, rows []cellRow) (route, fine [
 	if p.def.Bits == 1 {
 		return b, nil
 	}
-	sum := cellSum(b)
-	fine = append([]byte(cellFineTag), sum[:]...)
-	fine = cellFloats(fine, rows, func(r *cellRow) float32 { return r.fine })
-	fine = cellFloats(fine, rows, func(r *cellRow) float32 { return r.e })
+	sum := quantSum(b)
+	fine = append([]byte(quantFineTag), sum[:]...)
+	fine = quantFloats(fine, rows, func(r *quantRow) float32 { return r.fine })
+	fine = quantFloats(fine, rows, func(r *quantRow) float32 { return r.e })
 	for i := range rows {
 		for _, x := range rows[i].planes[p.w:] {
 			fine = binary.LittleEndian.AppendUint64(fine, x)
@@ -352718,13 +352718,13 @@ func (r *typedBuf) words(n int) []uint64 {
 }
 
 // decode reads the routes of n rows of a cell. Every length is checked before anything is made of it.
-func (p *cellPlan) decode(b []byte, book [8]byte, cell, n int) (*cellPage, error) {
-	bad := func(why string) (*cellPage, error) {
+func (p *quantPlan) decode(b []byte, book [8]byte, cell, n int) (*quantPage, error) {
+	bad := func(why string) (*quantPage, error) {
 		return nil, fmt.Errorf("%w: the routes of cell %d: %s", errAnnCorrupt, cell, why)
 	}
 	each := 8 + 8*p.w + 4*b2i(p.def.Metric == "ip")
 	switch {
-	case len(b) < 20 || string(b[:4]) != cellRouteTag:
+	case len(b) < 20 || string(b[:4]) != quantRouteTag:
 		return bad("header")
 	case [8]byte(b[4:12]) != book:
 		return bad("of another codebook")
@@ -352733,7 +352733,7 @@ func (p *cellPlan) decode(b []byte, book [8]byte, cell, n int) (*cellPage, error
 	case uint64(binary.LittleEndian.Uint32(b[16:])) != uint64(n) || n < 1 || (len(b)-20)/(each+3) < n:
 		return bad("another number of rows than the directory has")
 	}
-	c := &cellPage{n: n, sum: cellSum(b), at: make([]uint32, n+1), ones: make([]uint32, n), e: make([]float32, n), l: make([]float32, n)}
+	c := &quantPage{n: n, sum: quantSum(b), at: make([]uint32, n+1), ones: make([]uint32, n), e: make([]float32, n), l: make([]float32, n)}
 	r := typedBuf{b: b[20:]}
 	var all strings.Builder
 	prev := ""
@@ -352768,18 +352768,18 @@ func (p *cellPlan) decode(b []byte, book [8]byte, cell, n int) (*cellPage, error
 		if l < s*(1-1e-6) || (l == 0) != (s == 0) || l > 2*math.Sqrt(float64(p.d))*s { // f*l is never shorter than r, nor longer than its elements allow
 			return bad("a factor that no code has")
 		}
-		c.e[i], c.l[i] = cellUp(math.Sqrt(max(0, float64(l*l)-float64(s*s)))+float64(1e-6*l)), cellUp(l)
+		c.e[i], c.l[i] = quantUp(math.Sqrt(max(0, float64(l*l)-float64(s*s)))+float64(1e-6*l)), quantUp(l)
 	}
 	c.seal()
 	return c, nil
 }
 
-func (p *cellPlan) decodeFine(b []byte, of *cellPage, cell int) (*cellFine, error) {
-	if len(b) < 12 || string(b[:4]) != cellFineTag || [8]byte(b[4:12]) != of.sum {
+func (p *quantPlan) decodeFine(b []byte, of *quantPage, cell int) (*quantFine, error) {
+	if len(b) < 12 || string(b[:4]) != quantFineTag || [8]byte(b[4:12]) != of.sum {
 		return nil, fmt.Errorf("%w: the codes of cell %d are not those of its routes", errAnnCorrupt, cell)
 	}
 	r := typedBuf{b: b[12:]}
-	c := &cellFine{f: r.floats32(of.n), e: r.floats32(of.n)}
+	c := &quantFine{f: r.floats32(of.n), e: r.floats32(of.n)}
 	if c.planes = r.words(of.n * p.w * (p.def.Bits - 1)); r.bad || len(r.b) != 0 {
 		return nil, fmt.Errorf("%w: the codes of cell %d: length, or a number that is none", errAnnCorrupt, cell)
 	}
@@ -352787,8 +352787,8 @@ func (p *cellPlan) decodeFine(b []byte, of *cellPage, cell int) (*cellFine, erro
 }
 
 // row gives a row as it was coded.
-func (p *cellPlan) row(c *cellPage, f *cellFine, i int) cellRow {
-	x := cellRow{tuple: c.tuple(i), r: c.r[i], f: c.f[i], planes: make([]uint64, 0, p.w*p.def.Bits)}
+func (p *quantPlan) row(c *quantPage, f *quantFine, i int) quantRow {
+	x := quantRow{tuple: c.tuple(i), r: c.r[i], f: c.f[i], planes: make([]uint64, 0, p.w*p.def.Bits)}
 	x.planes = append(x.planes, c.signs[i*p.w:][:p.w]...)
 	if c.x != nil {
 		x.x = c.x[i]
@@ -352802,9 +352802,9 @@ func (p *cellPlan) row(c *cellPage, f *cellFine, i int) cellRow {
 
 // ---- questions against codes ------------------------------------------------------
 
-// cellAsk is a question, and what it is for the centre that at set last. It is for one goroutine.
-type cellAsk struct {
-	p      *cellPlan
+// quantAsk is a question, and what it is for the centre that at set last. It is for one goroutine.
+type quantAsk struct {
+	p      *quantPlan
 	q      []float32
 	size   float64 // |q|
 	loose  float64 // what a likely bound takes of a sure one
@@ -352819,12 +352819,12 @@ type cellAsk struct {
 	d, by  []float64 // of the rows that scan looked at last
 }
 
-func (p *cellPlan) ask(q []float32, size float64) *cellAsk {
-	return &cellAsk{p: p, q: q, size: size, loose: min(1, cellLikely/math.Sqrt(float64(p.d-1))), root: math.Sqrt(float64(p.d)), u: make([]byte, p.d), planes: make([]uint64, 8*p.w)}
+func (p *quantPlan) ask(q []float32, size float64) *quantAsk {
+	return &quantAsk{p: p, q: q, size: size, loose: min(1, quantLikely/math.Sqrt(float64(p.d-1))), root: math.Sqrt(float64(p.d)), u: make([]byte, p.d), planes: make([]uint64, 8*p.w)}
 }
 
 // at turns to the cell of centre c, whose length is size.
-func (a *cellAsk) at(c []float32, size float64) {
+func (a *quantAsk) at(c []float32, size float64) {
 	q := a.q
 	c, u := c[:len(q)], a.u[:len(q)]
 	lo, hi, sq := math.Inf(1), math.Inf(-1), 0.0
@@ -352877,7 +352877,7 @@ func (a *cellAsk) at(c []float32, size float64) {
 }
 
 // slack is what float32 and the steps before it may take from a squared distance: of a row, or of all rows with no greater r and e.
-func (a *cellAsk) slack(r, e float64) float64 {
+func (a *quantAsk) slack(r, e float64) float64 {
 	l := a.far + r + 1e-22
 	y := float64(l*(a.len+r+float64(1e-6*l))) + float64(e*a.len)
 	if a.p.def.Metric == "ip" {
@@ -352887,7 +352887,7 @@ func (a *cellAsk) slack(r, e float64) float64 {
 }
 
 // scan estimates the distances of a page's rows from their signs alone, d, to within by: surely, or as likely as an approximate answer goes by.
-func (a *cellAsk) scan(c *cellPage, sure bool) {
+func (a *quantAsk) scan(c *quantPage, sure bool) {
 	if cap(a.d) < c.n {
 		a.d, a.by = make([]float64, c.n), make([]float64, c.n)
 	}
@@ -352930,7 +352930,7 @@ func (a *cellAsk) scan(c *cellPage, sure bool) {
 }
 
 // units makes distances of the metric of squared ones.
-func (a *cellAsk) units(c *cellPage, d, by []float64) {
+func (a *quantAsk) units(c *quantPage, d, by []float64) {
 	switch a.p.def.Metric {
 	case "cosine":
 		for i := range d {
@@ -352946,7 +352946,7 @@ func (a *cellAsk) units(c *cellPage, d, by []float64) {
 }
 
 // refine estimates the distance of row i from all bits.
-func (a *cellAsk) refine(c *cellPage, f *cellFine, i int, sure bool) (d, by float64) {
+func (a *quantAsk) refine(c *quantPage, f *quantFine, i int, sure bool) (d, by float64) {
 	w, b := a.p.w, a.p.def.Bits
 	total, ones := 0, 0
 	p := a.planes
@@ -352982,8 +352982,8 @@ func (a *cellAsk) refine(c *cellPage, f *cellFine, i int, sure bool) (d, by floa
 	return d, by
 }
 
-// cellLeast is a distance that no row of a cell is under whose greatest |r| is most: g = |q-c|, and the lengths of c and q.
-func cellLeast(metric string, g, c, q, most float64) float64 {
+// quantLeast is a distance that no row of a cell is under whose greatest |r| is most: g = |q-c|, and the lengths of c and q.
+func quantLeast(metric string, g, c, q, most float64) float64 {
 	l := c + g + most + 1e-22
 	if metric == "ip" { // q.x = q.c + q.r
 		qc := (float64(q*q) + float64(c*c) - float64(g*g)) / 2
@@ -352998,26 +352998,26 @@ func cellLeast(metric string, g, c, q, most float64) float64 {
 
 // ---- centres ---------------------------------------------------------------------
 
-// cellBook has the centres, in the space of the codes, and codes of them by which the nearest are found.
-type cellBook struct {
-	p     *cellPlan
+// quantBook has the centres, in the space of the codes, and codes of them by which the nearest are found.
+type quantBook struct {
+	p     *quantPlan
 	n     int
 	at    []float32 // n*D
 	size  []float64
 	id    [8]byte
 	mid   []float32 // the centre of the centres
-	codes *cellPage
-	fine  *cellFine
-	plan  *cellPlan // of those codes
+	codes *quantPage
+	fine  *quantFine
+	plan  *quantPlan // of those codes
 }
 
-func (k *cellBook) centre(i int) []float32 { return k.at[i*k.p.d:][:k.p.d:k.p.d] }
+func (k *quantBook) centre(i int) []float32 { return k.at[i*k.p.d:][:k.p.d:k.p.d] }
 
-// cellCodedFrom is the number of centres from which codes of them pay.
-const cellCodedFrom = 64
+// quantCodedFrom is the number of centres from which codes of them pay.
+const quantCodedFrom = 64
 
-func (p *cellPlan) book(at []float32) *cellBook {
-	k := &cellBook{p: p, n: len(at) / p.d, at: at, size: make([]float64, len(at)/p.d)}
+func (p *quantPlan) book(at []float32) *quantBook {
+	k := &quantBook{p: p, n: len(at) / p.d, at: at, size: make([]float64, len(at)/p.d)}
 	h := sha256.New()
 	buf := make([]byte, 4*p.d)
 	mid := make([]float64, p.d)
@@ -353032,7 +353032,7 @@ func (p *cellPlan) book(at []float32) *cellBook {
 		k.size[i] = math.Sqrt(n)
 	}
 	k.id = [8]byte(h.Sum(nil)[:8])
-	if k.n < cellCodedFrom {
+	if k.n < quantCodedFrom {
 		return k
 	}
 	q := *p
@@ -353041,13 +353041,13 @@ func (p *cellPlan) book(at []float32) *cellBook {
 	for j := range mid {
 		k.mid[j] = float32(mid[j] / float64(k.n))
 	}
-	rows := make([]cellRow, k.n)
+	rows := make([]quantRow, k.n)
 	annPar(k.n, func(i int) error {
 		q.code(&rows[i], k.centre(i), k.mid, k.size[i])
 		return nil
 	})
-	c := &cellPage{n: k.n}
-	f := &cellFine{}
+	c := &quantPage{n: k.n}
+	f := &quantFine{}
 	for i := range rows {
 		r := &rows[i]
 		l := float64(r.f) * math.Sqrt(float64(p.d))
@@ -353055,8 +353055,8 @@ func (p *cellPlan) book(at []float32) *cellBook {
 		for _, x := range r.planes[:p.w] {
 			ones += bits.OnesCount64(x)
 		}
-		c.r, c.f, c.l, c.ones = append(c.r, r.r), append(c.f, r.f), append(c.l, cellUp(l)), append(c.ones, uint32(ones))
-		c.e = append(c.e, cellUp(math.Sqrt(max(0, float64(l*l)-float64(float64(r.r)*float64(r.r))))))
+		c.r, c.f, c.l, c.ones = append(c.r, r.r), append(c.f, r.f), append(c.l, quantUp(l)), append(c.ones, uint32(ones))
+		c.e = append(c.e, quantUp(math.Sqrt(max(0, float64(l*l)-float64(float64(r.r)*float64(r.r))))))
 		c.signs = append(c.signs, r.planes[:p.w]...)
 		f.f, f.e, f.planes = append(f.f, r.fine), append(f.e, r.e), append(f.planes, r.planes[p.w:]...)
 	}
@@ -353065,7 +353065,7 @@ func (p *cellPlan) book(at []float32) *cellBook {
 	return k
 }
 
-func cellSquare(a, b []float32) float64 {
+func quantSquare(a, b []float32) float64 {
 	var s0, s1, s2, s3 float64
 	b = b[:len(a)]
 	for len(a) >= 4 && len(b) >= 4 {
@@ -353076,8 +353076,8 @@ func cellSquare(a, b []float32) float64 {
 	return (s0 + s1) + (s2 + s3)
 }
 
-// cellAbout is a squared distance as float32 has it: for an order, not for a bound.
-func cellAbout(a, b []float32) float64 {
+// quantAbout is a squared distance as float32 has it: for an order, not for a bound.
+func quantAbout(a, b []float32) float64 {
 	var s0, s1, s2, s3 float32
 	b = b[:len(a)]
 	for len(a) >= 4 && len(b) >= 4 {
@@ -353090,10 +353090,10 @@ func cellAbout(a, b []float32) float64 {
 
 // nearest gives the cell of a vector and its squared distance: the nearest centre, the first of equals, among those that the codes of the centres leave (nearly always the
 // nearest of all; always the same one).
-func (k *cellBook) nearest(x []float32, size float64) (cell int, far float64) {
+func (k *quantBook) nearest(x []float32, size float64) (cell int, far float64) {
 	far = math.Inf(1)
 	try := func(i int) {
-		if d := cellSquare(x, k.centre(i)); d < far || d == far && i < cell {
+		if d := quantSquare(x, k.centre(i)); d < far || d == far && i < cell {
 			cell, far = i, d
 		}
 	}
@@ -353135,9 +353135,9 @@ func (k *cellBook) nearest(x []float32, size float64) (cell int, far float64) {
 	return
 }
 
-// cellLearn gives centres of rows in an order that stands for chance: Lloyd's algorithm from the first n of them; a centre that no row is nearest to goes to one of the rows that lie
+// quantLearn gives centres of rows in an order that stands for chance: Lloyd's algorithm from the first n of them; a centre that no row is nearest to goes to one of the rows that lie
 // farthest from theirs. Centres that are left without rows are dropped.
-func (p *cellPlan) cellLearn(x [][]float32, size []float64, n int) *cellBook {
+func (p *quantPlan) quantLearn(x [][]float32, size []float64, n int) *quantBook {
 	n = min(n, len(x))
 	at := make([]float32, 0, n*p.d)
 	for _, v := range x[:n] {
@@ -353155,7 +353155,7 @@ func (p *cellPlan) cellLearn(x [][]float32, size []float64, n int) *cellBook {
 		for i, c := range cell {
 			rows[c] = append(rows[c], int32(i))
 		}
-		last := round == cellRounds
+		last := round == quantRounds
 		var order []int32 // rows, the farthest first
 		used := 0
 		next := make([]float32, len(at))
@@ -353206,8 +353206,8 @@ func (p *cellPlan) cellLearn(x [][]float32, size []float64, n int) *cellBook {
 
 // ---- one generation ----------------------------------------------------------------
 
-// CellState is what a generation of a cell index says of itself.
-type CellState struct {
+// QuantState is what a generation of a cell index says of itself.
+type QuantState struct {
 	IndexBinding
 	Complete bool    `json:"complete"`
 	Rows     int64   `json:"rows"` // with a distance
@@ -353220,22 +353220,22 @@ type CellState struct {
 }
 
 // due says that the centres are to be learnt again.
-func (st *CellState) due() bool {
+func (st *QuantState) due() bool {
 	return st.Rows > 0 && (st.Built == 0 || st.Rows > 2*max(st.Built, 1024) || st.Built > 1024 && st.Rows < st.Built/2 || st.Now > float64(1.5*st.Spread)+1e-300)
 }
 
-func cellNoteOf(hash [32]byte, st *CellState) string {
-	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", cellNote, map[bool]string{true: "ready", false: "partial"}[st.Complete], hash[:8], st.Source, st.Gen, st.Contents)
+func quantNoteOf(hash [32]byte, st *QuantState) string {
+	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", quantNote, map[bool]string{true: "ready", false: "partial"}[st.Complete], hash[:8], st.Source, st.Gen, st.Contents)
 }
 
-// cellDir is what the directory says of a cell.
-type cellDir struct {
+// quantDir is what the directory says of a cell.
+type quantDir struct {
 	rows int
 	most float32 // the greatest |r|
 	sum  float64 // of |r|^2
 }
 
-func cellDirEncode(l []cellDir) []byte {
+func quantDirEncode(l []quantDir) []byte {
 	var b []byte
 	for _, c := range l {
 		if b = binary.AppendUvarint(b, uint64(c.rows)); c.rows > 0 {
@@ -353245,34 +353245,34 @@ func cellDirEncode(l []cellDir) []byte {
 	return b
 }
 
-// cellIndex is one generation of an index, open.
-type cellIndex struct {
-	p      *cellPlan
+// quantIndex is one generation of an index, open.
+type quantIndex struct {
+	p      *quantPlan
 	s      *Store
-	st     CellState
+	st     QuantState
 	view   ftView
 	commit [32]byte
-	book   *cellBook
-	dir    []cellDir
+	book   *quantBook
+	dir    []quantDir
 }
 
-// CellReader reads one generation of a cell index and holds it until Close.
-type CellReader struct {
+// QuantReader reads one generation of a cell index and holds it until Close.
+type QuantReader struct {
 	rd *RecordsReader
-	g  *cellIndex
+	g  *quantIndex
 }
 
-// cellHead reads the definition and the state of an index.
-func cellHead(rd *RecordsReader) (*cellPlan, CellState, error) {
-	var st CellState
-	b, ready, ok := cellNoteParse(rd.root.Note)
+// quantHead reads the definition and the state of an index.
+func quantHead(rd *RecordsReader) (*quantPlan, QuantState, error) {
+	var st QuantState
+	b, ready, ok := quantNoteParse(rd.root.Note)
 	if !ok {
 		return nil, st, errNoAnn
 	}
-	corrupt := func(why string) (*cellPlan, CellState, error) {
+	corrupt := func(why string) (*quantPlan, QuantState, error) {
 		return nil, st, fmt.Errorf("%w: %s (%s)", errAnnCorrupt, why, volKey(rd.root.ID, rd.root.Gen))
 	}
-	var def CellIndexDef
+	var def QuantIndexDef
 	for _, x := range []struct {
 		key string
 		to  any
@@ -353289,25 +353289,25 @@ func cellHead(rd *RecordsReader) (*cellPlan, CellState, error) {
 	if err != nil {
 		return nil, st, err
 	}
-	if cellNoteOf(p.hash, &st) != rd.root.Note || ready != st.Complete || b.Gen != st.Gen || st.Rows < 0 || st.Cells < 0 || st.Cells > cellMost || ready && (st.Rows > 0) != (st.Cells > 0) ||
+	if quantNoteOf(p.hash, &st) != rd.root.Note || ready != st.Complete || b.Gen != st.Gen || st.Rows < 0 || st.Cells < 0 || st.Cells > quantMost || ready && (st.Rows > 0) != (st.Cells > 0) ||
 		!(st.Spread >= 0) || !(st.Now >= 0) || ready && st.Cells > 0 && len(st.Codebook) != 16 {
 		return corrupt("its note and state differ, or the state is none")
 	}
 	return p, st, nil
 }
 
-// cellCache keeps the indexes that were opened last, and the decoded parts read last by their digests: generations share the parts that are equal.
-type cellCache struct {
+// quantCache keeps the indexes that were opened last, and the decoded parts read last by their digests: generations share the parts that are equal.
+type quantCache struct {
 	mu    sync.Mutex
-	open  []*cellIndex // the one used last first
-	parts map[cellPartKey]*list.Element
-	lru   list.List // of *cellKept
+	open  []*quantIndex // the one used last first
+	parts map[quantPartKey]*list.Element
+	lru   list.List // of *quantKept
 	bytes int64
 	limit int64
 }
 
-// cellPartKey names a decoded part: a digest of its bytes, and what they were checked against.
-type cellPartKey struct {
+// quantPartKey names a decoded part: a digest of its bytes, and what they were checked against.
+type quantPartKey struct {
 	sum  [32]byte
 	def  [32]byte
 	of   [8]byte
@@ -353315,27 +353315,27 @@ type cellPartKey struct {
 	n    uint32
 }
 
-type cellKept struct {
-	key  cellPartKey
+type quantKept struct {
+	key  quantPartKey
 	v    any
 	size int64
 }
 
-func (c *cellCache) get(k cellPartKey) any {
+func (c *quantCache) get(k quantPartKey) any {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if e := c.parts[k]; e != nil {
 		c.lru.MoveToFront(e)
-		return e.Value.(*cellKept).v
+		return e.Value.(*quantKept).v
 	}
 	return nil
 }
 
-func (c *cellCache) put(k cellPartKey, v any, size int64) {
+func (c *quantCache) put(k quantPartKey, v any, size int64) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.parts == nil {
-		c.parts, c.limit = map[cellPartKey]*list.Element{}, cellCacheBytes
+		c.parts, c.limit = map[quantPartKey]*list.Element{}, quantCacheBytes
 		if mem, _ := hostMemory(); mem > 0 {
 			c.limit = min(c.limit, mem/8)
 		}
@@ -353345,15 +353345,15 @@ func (c *cellCache) put(k cellPartKey, v any, size int64) {
 	}
 	for c.bytes+size > c.limit {
 		e := c.lru.Back()
-		x := c.lru.Remove(e).(*cellKept)
+		x := c.lru.Remove(e).(*quantKept)
 		delete(c.parts, x.key)
 		c.bytes -= x.size
 	}
 	c.bytes += size
-	c.parts[k] = c.lru.PushFront(&cellKept{k, v, size})
+	c.parts[k] = c.lru.PushFront(&quantKept{k, v, size})
 }
 
-func (c *cellCache) index(commit [32]byte, put *cellIndex) *cellIndex {
+func (c *quantCache) index(commit [32]byte, put *quantIndex) *quantIndex {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for i, g := range c.open {
@@ -353370,25 +353370,25 @@ func (c *cellCache) index(commit [32]byte, put *cellIndex) *cellIndex {
 	return put
 }
 
-// CellOpen opens generation gen (0: the head) of a cell index that is complete.
-func (s *Store) CellOpen(id string, gen uint64) (*CellReader, error) {
+// QuantOpen opens generation gen (0: the head) of a cell index that is complete.
+func (s *Store) QuantOpen(id string, gen uint64) (*QuantReader, error) {
 	rd, err := s.RecordsOpen(id, gen)
 	if err != nil {
 		return nil, err
 	}
-	g, err := s.cellOpen(rd)
+	g, err := s.quantOpen(rd)
 	if err != nil {
 		rd.Close()
 		return nil, err
 	}
-	return &CellReader{rd, g}, nil
+	return &QuantReader{rd, g}, nil
 }
 
-func (s *Store) cellOpen(rd *RecordsReader) (*cellIndex, error) {
-	if g := s.vols.cells.index(rd.root.commit, nil); g != nil {
+func (s *Store) quantOpen(rd *RecordsReader) (*quantIndex, error) {
+	if g := s.vols.quant.index(rd.root.commit, nil); g != nil {
 		return g, nil
 	}
-	p, st, err := cellHead(rd)
+	p, st, err := quantHead(rd)
 	if err != nil {
 		return nil, err
 	}
@@ -353396,8 +353396,8 @@ func (s *Store) cellOpen(rd *RecordsReader) (*cellIndex, error) {
 		return nil, fmt.Errorf("%w: %s is partial", errAnnStale, volKey(rd.root.ID, rd.root.Gen))
 	}
 	defer s.beginRead()()
-	g := &cellIndex{p: p, s: s, st: st, view: rd.view, commit: rd.root.commit}
-	corrupt := func(why string) (*cellIndex, error) { return nil, fmt.Errorf("%w: its %s", errAnnCorrupt, why) }
+	g := &quantIndex{p: p, s: s, st: st, view: rd.view, commit: rd.root.commit}
+	corrupt := func(why string) (*quantIndex, error) { return nil, fmt.Errorf("%w: its %s", errAnnCorrupt, why) }
 	get := func(key string) ([]byte, error) {
 		raw, ok, err := rd.Get(key)
 		if err == nil && !ok {
@@ -353408,7 +353408,7 @@ func (s *Store) cellOpen(rd *RecordsReader) (*cellIndex, error) {
 	each := p.bookRows()
 	var at []float32
 	for i := 0; i < annPages(st.Cells, each); i++ {
-		b, err := get(annPageKey(cellBookKey, i))
+		b, err := get(annPageKey(quantBookKey, i))
 		if err != nil {
 			return nil, err
 		}
@@ -353417,7 +353417,7 @@ func (s *Store) cellOpen(rd *RecordsReader) (*cellIndex, error) {
 		}
 		for ; len(b) > 0; b = b[4:] {
 			x := math.Float32frombits(binary.LittleEndian.Uint32(b))
-			if !(math.Abs(float64(x)) <= 2*cellLongest) {
+			if !(math.Abs(float64(x)) <= 2*quantLongest) {
 				return corrupt("centres")
 			}
 			at = append(at, x)
@@ -353429,14 +353429,14 @@ func (s *Store) cellOpen(rd *RecordsReader) (*cellIndex, error) {
 		}
 	}
 	rows, largest, sum := int64(0), 0, 0.0
-	for i := 0; i < annPages(st.Cells, cellDirCells); i++ {
-		b, err := get(annPageKey(cellDirKey, i))
+	for i := 0; i < annPages(st.Cells, quantDirCells); i++ {
+		b, err := get(annPageKey(quantDirKey, i))
 		if err != nil {
 			return nil, err
 		}
 		r := typedBuf{b: b}
-		for range min(cellDirCells, st.Cells-i*cellDirCells) {
-			c := cellDir{}
+		for range min(quantDirCells, st.Cells-i*quantDirCells) {
+			c := quantDir{}
 			if n := r.uvarint(); n > uint64(st.Rows) || n > math.MaxInt32 {
 				return corrupt("directory")
 			} else if c.rows = int(n); n > 0 {
@@ -353459,18 +353459,18 @@ func (s *Store) cellOpen(rd *RecordsReader) (*cellIndex, error) {
 	if rows != st.Rows || largest != st.Largest || rows > 0 && sum/float64(rows) != st.Now {
 		return corrupt("directory is not that of its state")
 	}
-	return s.vols.cells.index(g.commit, g), nil
+	return s.vols.quant.index(g.commit, g), nil
 }
 
-func (r *CellReader) Close() error       { return r.rd.Close() }
-func (r *CellReader) Root() *RecordsRoot { return r.rd.root }
-func (r *CellReader) Def() CellIndexDef  { return r.g.p.def }
-func (r *CellReader) State() CellState   { return r.g.st }
+func (r *QuantReader) Close() error       { return r.rd.Close() }
+func (r *QuantReader) Root() *RecordsRoot { return r.rd.root }
+func (r *QuantReader) Def() QuantIndexDef { return r.g.p.def }
+func (r *QuantReader) State() QuantState  { return r.g.st }
 
 // Answers says whether the index answers for a source generation, as AnnReader.Answers.
-func (r *CellReader) Answers(src *RecordsRoot) string { return r.g.answers(src) }
+func (r *QuantReader) Answers(src *RecordsRoot) string { return r.g.answers(src) }
 
-func (g *cellIndex) answers(src *RecordsRoot) string {
+func (g *quantIndex) answers(src *RecordsRoot) string {
 	b := g.p.binding(src)
 	switch {
 	case !g.st.Complete || b.Contents != g.st.Contents || b.Records != g.st.Records:
@@ -353481,8 +353481,8 @@ func (g *cellIndex) answers(src *RecordsRoot) string {
 	return "contents"
 }
 
-// CellFor opens the newest generation of a cell index that answers for a source generation.
-func (s *Store) CellFor(id string, src *RecordsRoot) (*CellReader, error) {
+// QuantFor opens the newest generation of a cell index that answers for a source generation.
+func (s *Store) QuantFor(id string, src *RecordsRoot) (*QuantReader, error) {
 	gens, err := s.RecordsGenerations(id)
 	if err != nil {
 		return nil, err
@@ -353497,11 +353497,11 @@ func (s *Store) CellFor(id string, src *RecordsRoot) (*CellReader, error) {
 		if err != nil {
 			return nil, err
 		}
-		b, ready, ok := cellNoteParse(r.Note)
+		b, ready, ok := quantNoteParse(r.Note)
 		if any = any || ok; !ok || !ready || b.Contents != want {
 			continue
 		}
-		x, err := s.CellOpen(id, gen)
+		x, err := s.QuantOpen(id, gen)
 		if errors.Is(err, errNoSuchRecords) {
 			continue
 		}
@@ -353519,14 +353519,14 @@ func (s *Store) CellFor(id string, src *RecordsRoot) (*CellReader, error) {
 	return nil, fmt.Errorf("%w: %s, index %s", errAnnStale, volKey(src.ID, src.Gen), id)
 }
 
-// cellIO counts what was not in memory.
-type cellIO struct {
+// quantIO counts what was not in memory.
+type quantIO struct {
 	pages atomic.Int64
 	bytes atomic.Int64
 }
 
 // load reads a part's value, or what make made of it before. of is what it is checked against.
-func (g *cellIndex) load(key string, k cellPartKey, io *cellIO, make func(b []byte) (any, int64, error)) (any, error) {
+func (g *quantIndex) load(key string, k quantPartKey, io *quantIO, make func(b []byte) (any, int64, error)) (any, error) {
 	raw, ok, err := g.view.get(key)
 	if err == nil && !ok {
 		err = fmt.Errorf("%w: page %x is not there", errAnnCorrupt, key)
@@ -353539,7 +353539,7 @@ func (g *cellIndex) load(key string, k cellPartKey, io *cellIO, make func(b []by
 		return nil, err
 	}
 	k.sum, k.def = v.sum(), g.p.hash
-	if x := g.s.vols.cells.get(k); x != nil {
+	if x := g.s.vols.quant.get(k); x != nil {
 		return x, nil
 	}
 	b, err := g.s.recValue(&v)
@@ -353552,44 +353552,44 @@ func (g *cellIndex) load(key string, k cellPartKey, io *cellIO, make func(b []by
 	if err != nil {
 		return nil, err
 	}
-	g.s.vols.cells.put(k, x, size)
+	g.s.vols.quant.put(k, x, size)
 	return x, nil
 }
 
-func (g *cellIndex) parts(cell int) int { return annPages(g.dir[cell].rows, g.p.part()) }
+func (g *quantIndex) parts(cell int) int { return annPages(g.dir[cell].rows, g.p.part()) }
 
-func (g *cellIndex) route(cell, part int, io *cellIO) (*cellPage, error) {
+func (g *quantIndex) route(cell, part int, io *quantIO) (*quantPage, error) {
 	n := min(g.p.part(), g.dir[cell].rows-part*g.p.part())
-	x, err := g.load(cellKey(cellRouteKey, cell, part), cellPartKey{of: g.book.id, cell: uint32(cell), n: uint32(n)}, io, func(b []byte) (any, int64, error) {
+	x, err := g.load(quantKey(quantRouteKey, cell, part), quantPartKey{of: g.book.id, cell: uint32(cell), n: uint32(n)}, io, func(b []byte) (any, int64, error) {
 		c, err := g.p.decode(b, g.book.id, cell, n)
 		return c, int64(len(b)) + int64(20*n) + 300, err
 	})
 	if err != nil {
 		return nil, err
 	}
-	return x.(*cellPage), nil
+	return x.(*quantPage), nil
 }
 
-func (g *cellIndex) fine(cell, part int, of *cellPage, io *cellIO) (*cellFine, error) {
-	x, err := g.load(cellKey(cellFineKey, cell, part), cellPartKey{of: of.sum, cell: uint32(cell), n: uint32(of.n)}, io, func(b []byte) (any, int64, error) {
+func (g *quantIndex) fine(cell, part int, of *quantPage, io *quantIO) (*quantFine, error) {
+	x, err := g.load(quantKey(quantFineKey, cell, part), quantPartKey{of: of.sum, cell: uint32(cell), n: uint32(of.n)}, io, func(b []byte) (any, int64, error) {
 		c, err := g.p.decodeFine(b, of, cell)
 		return c, int64(len(b)) + 200, err
 	})
 	if err != nil {
 		return nil, err
 	}
-	return x.(*cellFine), nil
+	return x.(*quantFine), nil
 }
 
 // rows gives the rows of a cell.
-func (g *cellIndex) rows(cell int, io *cellIO) ([]cellRow, error) {
-	var out []cellRow
+func (g *quantIndex) rows(cell int, io *quantIO) ([]quantRow, error) {
+	var out []quantRow
 	for part := range g.parts(cell) {
 		c, err := g.route(cell, part, io)
 		if err != nil {
 			return nil, err
 		}
-		var f *cellFine
+		var f *quantFine
 		if g.p.def.Bits > 1 {
 			if f, err = g.fine(cell, part, c, io); err != nil {
 				return nil, err
@@ -353606,11 +353606,11 @@ func (g *cellIndex) rows(cell int, io *cellIO) ([]cellRow, error) {
 
 // ---- making and refreshing --------------------------------------------------------------
 
-// CellResult says what making or refreshing an index did.
-type CellResult struct {
+// QuantResult says what making or refreshing an index did.
+type QuantResult struct {
 	ID        string       `json:"id"`
 	Root      *RecordsRoot `json:"root"`
-	State     CellState    `json:"state"`
+	State     QuantState   `json:"state"`
 	How       string       `json:"how"`     // current, built, refreshed, rebuilt
 	Compared  string       `json:"by"`      // what told the changes: difference, rows
 	Changes   int64        `json:"changes"` // vectors that came, went or differ; of all rows: how many were coded
@@ -353621,22 +353621,22 @@ type CellResult struct {
 	Bytes     int64        `json:"chunk_bytes"`
 }
 
-// cellWriter gathers the next generation and commits it, in steps when it is large. one: it is one batch that somebody else commits.
-type cellWriter struct {
+// quantWriter gathers the next generation and commits it, in steps when it is large. one: it is one batch that somebody else commits.
+type quantWriter struct {
 	s     *Store
-	p     *cellPlan
+	p     *quantPlan
 	id    string
-	st    CellState
+	st    QuantState
 	over  *RecordsRoot
 	at    uint64
 	ops   []RecordOp
 	size  int64
 	one   bool
 	batch *RecordBatch
-	res   *CellResult
+	res   *QuantResult
 }
 
-func (w *cellWriter) put(key string, val []byte) error {
+func (w *quantWriter) put(key string, val []byte) error {
 	w.ops = append(w.ops, RecordOp{Op: "put", Key: key, Value: val})
 	if w.size += int64(len(key) + len(val)); w.size < annStepBytes && len(w.ops) < annStepOps {
 		return nil
@@ -353644,7 +353644,7 @@ func (w *cellWriter) put(key string, val []byte) error {
 	return w.flush(false)
 }
 
-func (w *cellWriter) flush(last bool) error {
+func (w *quantWriter) flush(last bool) error {
 	st := w.st
 	st.Complete = last
 	b, err := json.Marshal(&st)
@@ -353652,7 +353652,7 @@ func (w *cellWriter) flush(last bool) error {
 		return err
 	}
 	w.ops = append(w.ops, RecordOp{Op: "put", Key: annKeyState, Value: b})
-	rb := &RecordBatch{Ops: w.ops, Note: cellNoteOf(w.p.hash, &st), Expect: w.at, index: true, over: w.over}
+	rb := &RecordBatch{Ops: w.ops, Note: quantNoteOf(w.p.hash, &st), Expect: w.at, index: true, over: w.over}
 	w.ops, w.size, w.over = nil, 0, nil
 	if w.one {
 		if !last {
@@ -353674,7 +353674,7 @@ func (w *cellWriter) flush(last bool) error {
 }
 
 // cell writes a cell that had parts parts, and gives its line of the directory.
-func (w *cellWriter) cell(book [8]byte, cell int, rows []cellRow, parts int) (c cellDir, err error) {
+func (w *quantWriter) cell(book [8]byte, cell int, rows []quantRow, parts int) (c quantDir, err error) {
 	c.rows = len(rows)
 	w.res.Written++
 	for i := range rows {
@@ -353686,26 +353686,26 @@ func (w *cellWriter) cell(book [8]byte, cell int, rows []cellRow, parts int) (c 
 	for ; len(rows) > 0; at++ {
 		route, fine := w.p.encode(book, cell, rows[:min(n, len(rows))])
 		rows = rows[min(n, len(rows)):]
-		if err := w.put(cellKey(cellRouteKey, cell, at), route); err != nil {
+		if err := w.put(quantKey(quantRouteKey, cell, at), route); err != nil {
 			return c, err
 		}
 		if fine != nil {
-			if err := w.put(cellKey(cellFineKey, cell, at), fine); err != nil {
+			if err := w.put(quantKey(quantFineKey, cell, at), fine); err != nil {
 				return c, err
 			}
 		}
 	}
 	for ; at < parts; at++ {
-		w.ops = append(w.ops, RecordOp{Op: "delete", Key: cellKey(cellRouteKey, cell, at)})
+		w.ops = append(w.ops, RecordOp{Op: "delete", Key: quantKey(quantRouteKey, cell, at)})
 		if w.p.def.Bits > 1 {
-			w.ops = append(w.ops, RecordOp{Op: "delete", Key: cellKey(cellFineKey, cell, at)})
+			w.ops = append(w.ops, RecordOp{Op: "delete", Key: quantKey(quantFineKey, cell, at)})
 		}
 	}
 	return c, nil
 }
 
 // directory writes the pages in which now differs from was, and sums up the state.
-func (w *cellWriter) directory(was, now []cellDir) error {
+func (w *quantWriter) directory(was, now []quantDir) error {
 	w.st.Rows, w.st.Largest, w.st.Now = 0, 0, 0
 	for _, c := range now {
 		w.st.Rows, w.st.Largest, w.st.Now = w.st.Rows+int64(c.rows), max(w.st.Largest, c.rows), w.st.Now+c.sum
@@ -353713,20 +353713,20 @@ func (w *cellWriter) directory(was, now []cellDir) error {
 	if w.st.Rows > 0 {
 		w.st.Now /= float64(w.st.Rows)
 	}
-	for i := 0; i < len(now); i += cellDirCells {
-		l := now[i:min(len(now), i+cellDirCells)]
+	for i := 0; i < len(now); i += quantDirCells {
+		l := now[i:min(len(now), i+quantDirCells)]
 		if i < len(was) && slices.Equal(l, was[i:i+len(l)]) {
 			continue
 		}
-		if err := w.put(annPageKey(cellDirKey, i/cellDirCells), cellDirEncode(l)); err != nil {
+		if err := w.put(annPageKey(quantDirKey, i/quantDirCells), quantDirEncode(l)); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// CellCreate makes a cell index of a generation of the definition's source, as a new collection. The field may go by its name.
-func (s *Store) CellCreate(ctx context.Context, def CellIndexDef, o AnnRefreshOptions) (*CellResult, error) {
+// QuantCreate makes a cell index of a generation of the definition's source, as a new collection. The field may go by its name.
+func (s *Store) QuantCreate(ctx context.Context, def QuantIndexDef, o AnnRefreshOptions) (*QuantResult, error) {
 	t, err := s.TypedOpen(cmp.Or(o.Source, def.Source), o.Gen)
 	if err != nil {
 		return nil, err
@@ -353756,8 +353756,8 @@ func (s *Store) CellCreate(ctx context.Context, def CellIndexDef, o AnnRefreshOp
 	if _, err := s.recordsCreateAs(id, ""); err != nil {
 		return nil, err
 	}
-	res := &CellResult{ID: id, How: "built", Compared: "rows"}
-	w := &cellWriter{s: s, p: p, id: id, at: 1, res: res, st: CellState{IndexBinding: p.binding(t.rd.root)}}
+	res := &QuantResult{ID: id, How: "built", Compared: "rows"}
+	w := &quantWriter{s: s, p: p, id: id, at: 1, res: res, st: QuantState{IndexBinding: p.binding(t.rd.root)}}
 	b, _ := json.Marshal(&p.def) // from now on a refresh can finish what is interrupted
 	if err = w.put(annKeyDef, b); err == nil {
 		err = w.flush(false)
@@ -353766,7 +353766,7 @@ func (s *Store) CellCreate(ctx context.Context, def CellIndexDef, o AnnRefreshOp
 		err = w.build(ctx, t, nil)
 	}
 	if err == nil {
-		err = s.idxTidyBy(id, 1, cellNoteParse)
+		err = s.idxTidyBy(id, 1, quantNoteParse)
 	}
 	if err != nil {
 		return nil, errors.Join(err, s.RecordsDelete(id))
@@ -353775,7 +353775,7 @@ func (s *Store) CellCreate(ctx context.Context, def CellIndexDef, o AnnRefreshOp
 }
 
 // each codes the vectors of a generation, block by block: fn is called for the rows of each, in key order, those left out that have no direction and need one.
-func (p *cellPlan) each(ctx context.Context, t *TypedReader, want func(tuple string) bool, fn func(tuples []string, x [][]float32, size []float64) error) error {
+func (p *quantPlan) each(ctx context.Context, t *TypedReader, want func(tuple string) bool, fn func(tuples []string, x [][]float32, size []float64) error) error {
 	f, err := p.field(t)
 	if err != nil {
 		return err
@@ -353807,12 +353807,12 @@ func (p *cellPlan) each(ctx context.Context, t *TypedReader, want func(tuple str
 }
 
 // learn makes the centres for the rows of a generation: from a sample that a hash of the tuples picks.
-func (p *cellPlan) learn(ctx context.Context, t *TypedReader) (*cellBook, error) {
+func (p *quantPlan) learn(ctx context.Context, t *TypedReader) (*quantBook, error) {
 	n := p.def.Cells
 	if n == 0 {
-		n = cellCount(t.rd.root.Rows)
+		n = quantCount(t.rd.root.Rows)
 	}
-	most := int(max(int64(n), min(int64(n)*int64(p.def.Train), cellTrainBytes/int64(4*p.d))))
+	most := int(max(int64(n), min(int64(n)*int64(p.def.Train), quantTrainBytes/int64(4*p.d))))
 	type pick struct {
 		h     uint64
 		tuple string
@@ -353867,15 +353867,15 @@ func (p *cellPlan) learn(ctx context.Context, t *TypedReader) (*cellBook, error)
 	if err != nil {
 		return nil, err
 	}
-	return p.cellLearn(x, size, n), nil
+	return p.quantLearn(x, size, n), nil
 }
 
 // coded gives all rows of a generation by their cells.
-func (p *cellPlan) coded(ctx context.Context, t *TypedReader, k *cellBook) (cells [][]cellRow, n int64, err error) {
-	cells = make([][]cellRow, k.n)
+func (p *quantPlan) coded(ctx context.Context, t *TypedReader, k *quantBook) (cells [][]quantRow, n int64, err error) {
+	cells = make([][]quantRow, k.n)
 	each := int64(8*p.w*p.def.Bits + 100)
 	err = p.each(ctx, t, nil, func(tuples []string, x [][]float32, size []float64) error {
-		rows, cell := make([]cellRow, len(x)), make([]int, len(x))
+		rows, cell := make([]quantRow, len(x)), make([]int, len(x))
 		annPar(len(x), func(i int) error {
 			rows[i].tuple = tuples[i]
 			cell[i], _ = k.nearest(x[i], size[i])
@@ -353894,9 +353894,9 @@ func (p *cellPlan) coded(ctx context.Context, t *TypedReader, k *cellBook) (cell
 }
 
 // build makes the index from the rows alone.
-func (w *cellWriter) build(ctx context.Context, t *TypedReader, report []byte) error {
+func (w *quantWriter) build(ctx context.Context, t *TypedReader, report []byte) error {
 	p := w.p
-	w.st = CellState{IndexBinding: p.binding(t.rd.root)}
+	w.st = QuantState{IndexBinding: p.binding(t.rd.root)}
 	w.over = &RecordsRoot{}
 	def, _ := json.Marshal(&p.def)
 	if err := w.put(annKeyDef, def); err != nil {
@@ -353926,11 +353926,11 @@ func (w *cellWriter) build(ctx context.Context, t *TypedReader, report []byte) e
 		for _, x := range k.at[i*p.d : min(k.n, i+each)*p.d] {
 			b = binary.LittleEndian.AppendUint32(b, math.Float32bits(x))
 		}
-		if err := w.put(annPageKey(cellBookKey, i/each), b); err != nil {
+		if err := w.put(annPageKey(quantBookKey, i/each), b); err != nil {
 			return err
 		}
 	}
-	dir := make([]cellDir, k.n)
+	dir := make([]quantDir, k.n)
 	for c, rows := range cells {
 		if dir[c], err = w.cell(k.id, c, rows, 0); err != nil {
 			return err
@@ -353944,14 +353944,14 @@ func (w *cellWriter) build(ctx context.Context, t *TypedReader, report []byte) e
 	return w.flush(true)
 }
 
-// CellRefresh brings a cell index to a generation of its source, or of a stage or fork of it.
-func (s *Store) CellRefresh(ctx context.Context, id string, o AnnRefreshOptions) (*CellResult, error) {
+// QuantRefresh brings a cell index to a generation of its source, or of a stage or fork of it.
+func (s *Store) QuantRefresh(ctx context.Context, id string, o AnnRefreshOptions) (*QuantResult, error) {
 	head, err := s.RecordsOpen(id, 0)
 	if err != nil {
 		return nil, err
 	}
 	defer head.Close()
-	p, _, err := cellHead(head)
+	p, _, err := quantHead(head)
 	if err != nil {
 		return nil, err
 	}
@@ -353960,17 +353960,17 @@ func (s *Store) CellRefresh(ctx context.Context, id string, o AnnRefreshOptions)
 		return nil, err
 	}
 	defer t.Close()
-	w := &cellWriter{s: s, p: p, id: id, at: head.root.Gen, res: &CellResult{ID: id, Root: head.root, How: "current"}}
+	w := &quantWriter{s: s, p: p, id: id, at: head.root.Gen, res: &QuantResult{ID: id, Root: head.root, How: "current"}}
 	if err := w.step(ctx, head, t, o.Rebuild); err != nil {
 		return nil, err
 	}
 	head.Close() // it may be one to delete
-	return w.res, s.idxTidyBy(id, 1, cellNoteParse)
+	return w.res, s.idxTidyBy(id, 1, quantNoteParse)
 }
 
-// cellFollow is annFollow for a cell index: a batch for a transaction over both roots.
-func (s *Store) cellFollow(head, to *RecordsReader, source string) (*RecordBatch, error) {
-	p, st, err := cellHead(head)
+// quantFollow is annFollow for a cell index: a batch for a transaction over both roots.
+func (s *Store) quantFollow(head, to *RecordsReader, source string) (*RecordBatch, error) {
+	p, st, err := quantHead(head)
 	if err != nil {
 		return nil, err
 	}
@@ -353981,7 +353981,7 @@ func (s *Store) cellFollow(head, to *RecordsReader, source string) (*RecordBatch
 	if err != nil {
 		return nil, err
 	}
-	w := &cellWriter{s: s, p: p, id: head.root.ID, at: head.root.Gen, one: true, res: &CellResult{}}
+	w := &quantWriter{s: s, p: p, id: head.root.ID, at: head.root.Gen, one: true, res: &QuantResult{}}
 	if err := w.step(context.Background(), head, t, false); err != nil {
 		return nil, err
 	}
@@ -353992,10 +353992,10 @@ func (s *Store) cellFollow(head, to *RecordsReader, source string) (*RecordBatch
 	return w.batch, err
 }
 
-var errCellsOther = errors.New("vector index: other centres are due")
+var errQuantOther = errors.New("vector index: other centres are due")
 
-func (w *cellWriter) step(ctx context.Context, head *RecordsReader, t *TypedReader, rebuild bool) error {
-	_, st, err := cellHead(head)
+func (w *quantWriter) step(ctx context.Context, head *RecordsReader, t *TypedReader, rebuild bool) error {
+	_, st, err := quantHead(head)
 	if err != nil {
 		return err
 	}
@@ -354010,7 +354010,7 @@ func (w *cellWriter) step(ctx context.Context, head *RecordsReader, t *TypedRead
 			return nil
 		}
 		w.res.How = "refreshed"
-		if err = w.change(ctx, head, t); err != errCellsOther {
+		if err = w.change(ctx, head, t); err != errQuantOther {
 			return err
 		}
 		w.ops, w.size, w.over = nil, 0, nil
@@ -354022,8 +354022,8 @@ func (w *cellWriter) step(ctx context.Context, head *RecordsReader, t *TypedRead
 	return w.build(ctx, t, report)
 }
 
-// cellChanged gives the vectors of a field that two generations have and do not share, in the order of their tuples; was or is is nil where one has none.
-func (p *cellPlan) changed(from, to *TypedReader, limit int, fn func(tuple string, was, is []float64) error) error {
+// quantChanged gives the vectors of a field that two generations have and do not share, in the order of their tuples; was or is is nil where one has none.
+func (p *quantPlan) changed(from, to *TypedReader, limit int, fn func(tuple string, was, is []float64) error) error {
 	s := to.rd.s
 	prefix := vecKey(p.def.Field.ID, "")
 	type row struct{ was, is []byte }
@@ -354061,7 +354061,7 @@ func (p *cellPlan) changed(from, to *TypedReader, limit int, fn func(tuple strin
 				}
 			}
 			if len(rows) > limit { // rows that only moved to another block go again, so this is not exact: what follows is, and dearer
-				return errCellsOther
+				return errQuantOther
 			}
 		}
 	}
@@ -354084,8 +354084,8 @@ func (p *cellPlan) changed(from, to *TypedReader, limit int, fn func(tuple strin
 }
 
 // change makes the next generation with the centres there are.
-func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedReader) error {
-	g, err := w.s.cellOpen(head)
+func (w *quantWriter) change(ctx context.Context, head *RecordsReader, t *TypedReader) error {
+	g, err := w.s.quantOpen(head)
 	if err != nil {
 		return err
 	}
@@ -354094,7 +354094,7 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 	w.st.IndexBinding = p.binding(t.rd.root)
 	if g.st.Cells == 0 {
 		if t.rd.root.Rows > 0 {
-			return errCellsOther
+			return errQuantOther
 		}
 		return w.flush(true)
 	}
@@ -354102,12 +354102,12 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 	if _, err := p.field(t); err != nil {
 		return err
 	}
-	finish := func(dir []cellDir) error {
+	finish := func(dir []quantDir) error {
 		if err := w.directory(g.dir, dir); err != nil {
 			return err
 		}
 		if !w.one && w.st.due() || w.st.Rows == 0 {
-			return errCellsOther
+			return errQuantOther
 		}
 		return w.flush(true)
 	}
@@ -354122,7 +354122,7 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 	}
 	if errors.Is(err, errNoSuchRecords) {
 		if w.one && w.st.Records > int64(annFlat*annPatience) {
-			return errCellsOther // refused there
+			return errQuantOther // refused there
 		}
 		w.res.Compared = "rows"
 		cells, n, err := p.coded(ctx, t, g.book)
@@ -354130,7 +354130,7 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 			return err
 		}
 		w.res.Changes = n
-		dir := make([]cellDir, len(g.dir))
+		dir := make([]quantDir, len(g.dir))
 		for c, rows := range cells { // what is as it was is found to be so when it is put
 			if dir[c], err = w.cell(g.book.id, c, rows, g.parts(c)); err != nil {
 				return err
@@ -354145,7 +354145,7 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 	w.res.Compared = "difference"
 	type edit struct {
 		tuple string
-		row   *cellRow // nil: it goes
+		row   *quantRow // nil: it goes
 	}
 	edits := map[int][]edit{}
 	err = p.changed(from, t, max(4*annFlat, int(g.st.Rows)), func(tuple string, was, is []float64) error {
@@ -354167,7 +354167,7 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 			}
 			if ok {
 				c, _ := g.book.nearest(x, size)
-				r := &cellRow{tuple: tuple}
+				r := &quantRow{tuple: tuple}
 				p.code(r, x, g.book.centre(c), size)
 				edits[c] = append(edits[c], edit{tuple, r})
 				if c == old {
@@ -354184,14 +354184,14 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 		return err
 	}
 	dir := slices.Clone(g.dir)
-	var io cellIO
+	var io quantIO
 	for _, c := range slices.Sorted(maps.Keys(edits)) {
 		was, err := g.rows(c, &io)
 		if err != nil {
 			return err
 		}
 		l := edits[c]
-		out := make([]cellRow, 0, len(was)+len(l))
+		out := make([]quantRow, 0, len(was)+len(l))
 		for _, r := range was {
 			for len(l) > 0 && l[0].tuple < r.tuple {
 				if l[0].row == nil {
@@ -354223,8 +354223,8 @@ func (w *cellWriter) change(ctx context.Context, head *RecordsReader, t *TypedRe
 
 // ---- search -----------------------------------------------------------------------------
 
-// CellQuery asks for the K rows nearest to a vector.
-type CellQuery struct {
+// QuantQuery asks for the K rows nearest to a vector.
+type QuantQuery struct {
 	Value    []byte // of the field's type
 	K        int
 	Cells    int                     // how many are looked into; with Match, of those that have a row it takes (0: 16)
@@ -354232,8 +354232,8 @@ type CellQuery struct {
 	Match    func(tuple string) bool // the rows that may be given (nil: all)
 }
 
-// CellAnswer is an answer. Complete: no nearer row is missing; otherwise it is approximate, and only its distances are exact.
-type CellAnswer struct {
+// QuantAnswer is an answer. Complete: no nearer row is missing; otherwise it is approximate, and only its distances are exact.
+type QuantAnswer struct {
 	Hits     []VectorCandidate
 	Complete bool
 	Cells    int   // looked into
@@ -354245,18 +354245,18 @@ type CellAnswer struct {
 }
 
 // cost is the work of an answer in distances of whole vectors, about: the signs of 16 rows are looked at as fast (raw/lab.txt).
-func (a *CellAnswer) cost() int64 { return a.Routed/16 + a.Refined/2 + a.Read }
+func (a *QuantAnswer) cost() int64 { return a.Routed/16 + a.Refined/2 + a.Read }
 
-// cellNear is a cell and what orders it.
-type cellNear struct {
+// quantNear is a cell and what orders it.
+type quantNear struct {
 	by   float64
 	cell int32
 }
 
-func (a cellNear) less(b cellNear) bool { return a.by < b.by || a.by == b.by && a.cell < b.cell }
+func (a quantNear) less(b quantNear) bool { return a.by < b.by || a.by == b.by && a.cell < b.cell }
 
-// cellSink restores a heap, the nearest first, from i on.
-func cellSink(h []cellNear, i int) {
+// quantSink restores a heap, the nearest first, from i on.
+func quantSink(h []quantNear, i int) {
 	for {
 		l := 2*i + 1
 		if l >= len(h) {
@@ -354273,20 +354273,20 @@ func cellSink(h []cellNear, i int) {
 	}
 }
 
-// cellBest keeps the k least numbers; most is the kth, infinite while there are fewer.
-type cellBest struct {
+// quantBest keeps the k least numbers; most is the kth, infinite while there are fewer.
+type quantBest struct {
 	k int
 	h []float64 // a heap, the greatest first
 }
 
-func (b *cellBest) most() float64 {
+func (b *quantBest) most() float64 {
 	if len(b.h) < b.k {
 		return math.Inf(1)
 	}
 	return b.h[0]
 }
 
-func (b *cellBest) add(x float64) {
+func (b *quantBest) add(x float64) {
 	h := b.h
 	if len(h) < b.k {
 		h = append(h, x)
@@ -354317,7 +354317,7 @@ func (b *cellBest) add(x float64) {
 }
 
 // question turns a value of the field into the space of the codes.
-func (g *cellIndex) question(value []byte) (*cellAsk, error) {
+func (g *quantIndex) question(value []byte) (*quantAsk, error) {
 	if _, err := NewVectorProbe(g.p.typ, VectorMetric(g.p.def.Metric), value); err != nil { // the same questions are refused as by section 16zz10
 		return nil, err
 	}
@@ -354333,42 +354333,42 @@ func (g *cellIndex) question(value []byte) (*cellAsk, error) {
 }
 
 // order gives the cells that have rows as a heap, those first that are likely to have the nearest.
-func (g *cellIndex) order(a *cellAsk) []cellNear {
-	h := make([]cellNear, 0, len(g.dir))
+func (g *quantIndex) order(a *quantAsk) []quantNear {
+	h := make([]quantNear, 0, len(g.dir))
 	for c := range g.dir {
 		if g.dir[c].rows == 0 {
 			continue
 		}
-		d := cellAbout(a.q, g.book.centre(c))
-		x := cellNear{d, int32(c)}
+		d := quantAbout(a.q, g.book.centre(c))
+		x := quantNear{d, int32(c)}
 		if g.p.def.Metric == "ip" { // the products of the centre, and what its rows may have more: of many directions, few deviations
 			x.by = float64(d-float64(g.book.size[c]*g.book.size[c]))/2 - float64(a.size*float64(float64(g.dir[c].most)*a.loose))
 		}
 		h = append(h, x)
 	}
 	for i := len(h)/2 - 1; i >= 0; i-- {
-		cellSink(h, i)
+		quantSink(h, i)
 	}
 	return h
 }
 
-// cellMaybe is a row that the signs leave.
-type cellMaybe struct {
+// quantMaybe is a row that the signs leave.
+type quantMaybe struct {
 	i     int32
 	least float64
 }
 
-// cellPiece is a part of a cell while a search reads it.
-type cellPiece struct {
-	near  cellNear
+// quantPiece is a part of a cell while a search reads it.
+type quantPiece struct {
+	near  quantNear
 	part  int
-	route *cellPage
-	fine  *cellFine
+	route *quantPage
+	fine  *quantFine
 }
 
 // read gets parts that are not in memory, several at a time.
-func (g *cellIndex) read(l []*cellPiece, fine bool, io *cellIO) error {
-	one := func(x *cellPiece) (err error) {
+func (g *quantIndex) read(l []*quantPiece, fine bool, io *quantIO) error {
+	one := func(x *quantPiece) (err error) {
 		if fine {
 			x.fine, err = g.fine(int(x.near.cell), x.part, x.route, io)
 		} else {
@@ -354389,7 +354389,7 @@ func (g *cellIndex) read(l []*cellPiece, fine bool, io *cellIO) error {
 }
 
 // Search answers a question for the source generation that t reads, if the index answers for it.
-func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*CellAnswer, error) {
+func (r *QuantReader) Search(ctx context.Context, t *TypedReader, q QuantQuery) (*QuantAnswer, error) {
 	g := r.g
 	if g.answers(t.rd.root) == "" {
 		return nil, fmt.Errorf("%w: %s, index %s", errAnnStale, volKey(t.rd.root.ID, t.rd.root.Gen), volKey(r.rd.root.ID, r.rd.root.Gen))
@@ -354406,7 +354406,7 @@ func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*
 		return nil, err
 	}
 	defer g.s.beginRead()()
-	out := &CellAnswer{Complete: q.Complete || g.st.Rows == 0}
+	out := &QuantAnswer{Complete: q.Complete || g.st.Rows == 0}
 	if g.st.Rows == 0 {
 		return out, nil
 	}
@@ -354414,29 +354414,37 @@ func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*
 	h := g.order(a)
 	type cand struct {
 		d, least float64
-		page     *cellPage
+		page     *quantPage
 		i        int32
 	}
 	var found []cand
-	best := cellBest{k: q.K}
-	var io cellIO
-	all := g.p.def.Bits == 1
+	best, routed := quantBest{k: q.K}, quantBest{k: q.K} // what the kth is no farther than, by all bits, and by the signs
+	most := func() float64 { return min(best.most(), routed.most()) }
+	var io quantIO
+	all, last := g.p.def.Bits == 1, &best // the bounds that go by themselves: of k rows one may be off where they are likely only, and is not to be dropped by another's
+	if all {
+		last = &routed
+	}
+	round := 8 // cells that are read together: all, if it is known which
+	if !q.Complete && q.Match == nil {
+		round = min(probe, 256)
+	}
 	for looked := 0; len(h) > 0 && (q.Complete || looked < probe); {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		var l []*cellPiece
-		for n := 8; n > 0 && len(h) > 0 && (q.Complete || q.Match != nil || looked < probe); {
+		var l []*quantPiece
+		for n := round; n > 0 && len(h) > 0 && (q.Complete || q.Match != nil || looked < probe); {
 			x := h[0]
 			h[0] = h[len(h)-1]
 			h = h[:len(h)-1]
-			cellSink(h, 0)
+			quantSink(h, 0)
 			c := int(x.cell)
-			if most := best.most(); !math.IsInf(most, 1) && cellLeast(g.p.def.Metric, math.Sqrt(cellSquare(a.q, g.book.centre(c))), g.book.size[c], a.size, float64(g.dir[c].most)) > most {
+			if most := most(); !math.IsInf(most, 1) && quantLeast(g.p.def.Metric, math.Sqrt(quantSquare(a.q, g.book.centre(c))), g.book.size[c], a.size, float64(g.dir[c].most)) > most {
 				continue // surely too far
 			}
 			for part := range g.parts(c) {
-				l = append(l, &cellPiece{near: x, part: part})
+				l = append(l, &quantPiece{near: x, part: part})
 			}
 			n--
 			if q.Match == nil {
@@ -354444,26 +354452,28 @@ func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*
 			}
 			out.Cells++
 		}
+		round = min(2*round, 256)
 		if err := g.read(l, false, &io); err != nil {
 			return nil, err
 		}
-		// First the signs of all rows of the round, then the codes of what is left: so the pages of a round are read together, twice.
-		var later []*cellPiece
-		var at [][]cellMaybe
-		last, has := int32(-1), false
+		// First the signs of all rows of the round, then the codes of what is left, so that the pages of a round are read together, twice; of these only
+		// those that have a row which may be among the nearest by what all signs say.
+		var later []*quantPiece
+		var at [][]quantMaybe
+		cell, has := int32(-1), false
 		for _, x := range l {
-			if x.near.cell != last {
-				last, has = x.near.cell, false
-				a.at(g.book.centre(int(last)), g.book.size[last])
+			if x.near.cell != cell {
+				cell, has = x.near.cell, false
+				a.at(g.book.centre(int(cell)), g.book.size[cell])
 			}
 			c := x.route
 			out.Routed += int64(c.n)
-			var some []cellMaybe
-			most := best.most()
+			var some []quantMaybe
+			far := most()
 			a.scan(c, q.Complete)
 			for i, d := range a.d {
 				by := a.by[i]
-				if q.Match != nil && (!has || d-by <= most) {
+				if q.Match != nil && (!has || d-by <= far) {
 					if !q.Match(c.tuple(i)) {
 						continue
 					}
@@ -354472,32 +354482,42 @@ func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*
 						looked++
 					}
 				}
-				if d-by > most {
+				if d-by > far {
 					continue
+				}
+				if routed.add(d + by); routed.most() < far {
+					far = routed.most()
 				}
 				if all {
 					found = append(found, cand{d, d - by, c, int32(i)})
-					best.add(d + by)
-					most = best.most()
 				} else {
-					some = append(some, cellMaybe{int32(i), d - by})
+					some = append(some, quantMaybe{int32(i), d - by})
 				}
 			}
 			if len(some) > 0 {
 				later, at = append(later, x), append(at, some)
 			}
 		}
+		kept := 0
+		for j, x := range later {
+			far := most()
+			if at[j] = slices.DeleteFunc(at[j], func(y quantMaybe) bool { return y.least > far }); len(at[j]) > 0 {
+				later[kept], at[kept] = x, at[j]
+				kept++
+			}
+		}
+		later = later[:kept]
 		if err := g.read(later, true, &io); err != nil {
 			return nil, err
 		}
-		last = -1
+		cell = -1
 		for j, x := range later {
-			if x.near.cell != last {
-				last = x.near.cell
-				a.at(g.book.centre(int(last)), g.book.size[last])
+			if x.near.cell != cell {
+				cell = x.near.cell
+				a.at(g.book.centre(int(cell)), g.book.size[cell])
 			}
 			for _, y := range at[j] {
-				if y.least > best.most() { // since then others were found
+				if y.least > most() { // since then others were found
 					continue
 				}
 				out.Refined++
@@ -354507,13 +354527,13 @@ func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*
 				}
 			}
 		}
-		if most := best.most(); len(found) > 1024 {
-			found = slices.DeleteFunc(found, func(c cand) bool { return c.least > most })
+		if far := last.most(); len(found) > 1024 {
+			found = slices.DeleteFunc(found, func(c cand) bool { return c.least > far })
 		}
 	}
 	out.Pages, out.Bytes = io.pages.Load(), io.bytes.Load()
-	most := best.most()
-	found = slices.DeleteFunc(found, func(c cand) bool { return c.least > most })
+	far := last.most()
+	found = slices.DeleteFunc(found, func(c cand) bool { return c.least > far })
 	slices.SortFunc(found, func(x, y cand) int {
 		return cmp.Or(cmp.Compare(x.d, y.d), strings.Compare(x.page.tuple(int(x.i)), y.page.tuple(int(y.i))))
 	})
@@ -354544,12 +354564,12 @@ func (r *CellReader) Search(ctx context.Context, t *TypedReader, q CellQuery) (*
 }
 
 // Cells is how many cells there are, and Cell what is known of one before it is read: its rows, and the keys of its pages in the index.
-func (r *CellReader) Cells() int { return len(r.g.dir) }
-func (r *CellReader) Cell(c int) (rows int, keys []string) {
+func (r *QuantReader) Cells() int { return len(r.g.dir) }
+func (r *QuantReader) Cell(c int) (rows int, keys []string) {
 	for part := range r.g.parts(c) {
-		keys = append(keys, cellKey(cellRouteKey, c, part))
+		keys = append(keys, quantKey(quantRouteKey, c, part))
 		if r.g.p.def.Bits > 1 {
-			keys = append(keys, cellKey(cellFineKey, c, part))
+			keys = append(keys, quantKey(quantFineKey, c, part))
 		}
 	}
 	return r.g.dir[c].rows, keys
@@ -354557,7 +354577,7 @@ func (r *CellReader) Cell(c int) (rows int, keys []string) {
 
 // Bounds gives for the rows of a cell between what their distances from a question are. sure: whatever row and question are, so that a row whose least is above the kth most is not
 // among the k nearest. Otherwise most rows are in between, and some are not.
-func (r *CellReader) Bounds(value []byte, sure bool) (func(cell int, fn func(tuple string, least, most float64)) error, error) {
+func (r *QuantReader) Bounds(value []byte, sure bool) (func(cell int, fn func(tuple string, least, most float64)) error, error) {
 	g := r.g
 	a, err := g.question(value)
 	if err != nil {
@@ -354569,13 +354589,13 @@ func (r *CellReader) Bounds(value []byte, sure bool) (func(cell int, fn func(tup
 			return fmt.Errorf("%w: no cell %d", errAnn, cell)
 		}
 		a.at(g.book.centre(cell), g.book.size[cell])
-		var io cellIO
+		var io quantIO
 		for part := range g.parts(cell) {
 			c, err := g.route(cell, part, &io)
 			if err != nil {
 				return err
 			}
-			var f *cellFine
+			var f *quantFine
 			if g.p.def.Bits > 1 {
 				if f, err = g.fine(cell, part, c, &io); err != nil {
 					return err
@@ -354596,9 +354616,9 @@ func (r *CellReader) Bounds(value []byte, sure bool) (func(cell int, fn func(tup
 
 // ---- for queries of section 16zz13 ---------------------------------------------------------
 
-// cellsUsable is annUsable for cell indexes; why says nothing if there are none.
-func (s *Store) cellsUsable(t *TypedReader, field *TypedField, metric VectorMetric, id string) (out []*CellReader, why []string, err error) {
-	l, err := s.vectorList(t.rd.root.ID, cellNoteParse)
+// quantUsable is annUsable for cell indexes; why says nothing if there are none.
+func (s *Store) quantUsable(t *TypedReader, field *TypedField, metric VectorMetric, id string) (out []*QuantReader, why []string, err error) {
+	l, err := s.vectorList(t.rd.root.ID, quantNoteParse)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -354606,7 +354626,7 @@ func (s *Store) cellsUsable(t *TypedReader, field *TypedField, metric VectorMetr
 		if id != "" && root.ID != id {
 			continue
 		}
-		x, err := s.CellFor(root.ID, t.rd.root)
+		x, err := s.QuantFor(root.ID, t.rd.root)
 		switch {
 		case errors.Is(err, errAnnStale) || errors.Is(err, errNoSuchRecords) || errors.Is(err, errNoAnn):
 			why = append(why, root.ID+": no generation of it answers for this generation of the source")
@@ -354624,24 +354644,24 @@ func (s *Store) cellsUsable(t *TypedReader, field *TypedField, metric VectorMetr
 	return out, why, nil
 }
 
-// vqCells answers by a cell index. Its effort is how many cells are looked into.
-type vqCells struct {
+// vqQuant answers by a cell index. Its effort is how many cells are looked into.
+type vqQuant struct {
 	a      *vqAt
-	r      *CellReader
+	r      *QuantReader
 	report vectorReport
 }
 
-func (x *vqCells) name() string { return volKey(x.r.rd.root.ID, x.r.rd.root.Gen) }
-func (x *vqCells) close()       { x.r.Close() }
-func (x *vqCells) tuned() []VectorRecall {
+func (x *vqQuant) name() string { return volKey(x.r.rd.root.ID, x.r.rd.root.Gen) }
+func (x *vqQuant) close()       { x.r.Close() }
+func (x *vqQuant) tuned() []VectorRecall {
 	if x.report.Built != int(x.r.State().Built) { // other centres than were measured
 		return nil
 	}
 	return x.report.Table
 }
 
-func (x *vqCells) search(ctx context.Context, ask []byte, k, effort int) ([]VectorCandidate, int64, bool, error) {
-	a, err := x.r.Search(ctx, x.a.t, CellQuery{Value: ask, K: k, Cells: effort})
+func (x *vqQuant) search(ctx context.Context, ask []byte, k, effort int) ([]VectorCandidate, int64, bool, error) {
+	a, err := x.r.Search(ctx, x.a.t, QuantQuery{Value: ask, K: k, Cells: effort})
 	if err != nil {
 		return nil, 0, false, err
 	}
@@ -354650,7 +354670,7 @@ func (x *vqCells) search(ctx context.Context, ask []byte, k, effort int) ([]Vect
 
 // within finds the rows that the expression selects first. Few of them are all measured; of many the cells are looked into that have some, as many as effort says, and
 // of an answer that is short of rows all are measured after all.
-func (x *vqCells) within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (out [][]VectorCandidate, compared int64, complete bool, err error) {
+func (x *vqQuant) within(ctx context.Context, asks [][]byte, k, effort int, where *QueryExpr) (out [][]VectorCandidate, compared int64, complete bool, err error) {
 	set, err := x.a.selected(ctx, where)
 	if err != nil {
 		return nil, 0, false, err
@@ -354667,7 +354687,7 @@ func (x *vqCells) within(ctx context.Context, asks [][]byte, k, effort int, wher
 	out = make([][]VectorCandidate, len(asks))
 	var n atomic.Int64
 	err = vqEach(len(asks), true, func(i int) error {
-		a, err := x.r.Search(ctx, x.a.t, CellQuery{Value: asks[i], K: k, Cells: effort, Match: func(tuple string) bool { _, ok := slices.BinarySearch(set, tuple); return ok }})
+		a, err := x.r.Search(ctx, x.a.t, QuantQuery{Value: asks[i], K: k, Cells: effort, Match: func(tuple string) bool { _, ok := slices.BinarySearch(set, tuple); return ok }})
 		if err == nil {
 			n.Add(a.cost())
 			out[i] = a.Hits
@@ -354699,33 +354719,33 @@ func (x *vqCells) within(ctx context.Context, asks [][]byte, k, effort int, wher
 
 // ---- checking ----------------------------------------------------------------------------
 
-// CellCheck is what a check of an index found.
-type CellCheck struct {
-	Generation uint64    `json:"generation"`
-	Source     uint64    `json:"source_generation"`
-	State      CellState `json:"state"`
-	Pages      int64     `json:"pages"`
-	Compared   int64     `json:"rows_compared"` // with the source
-	Problems   []string  `json:"problems,omitempty"`
+// QuantCheck is what a check of an index found.
+type QuantCheck struct {
+	Generation uint64     `json:"generation"`
+	Source     uint64     `json:"source_generation"`
+	State      QuantState `json:"state"`
+	Pages      int64      `json:"pages"`
+	Compared   int64      `json:"rows_compared"` // with the source
+	Problems   []string   `json:"problems,omitempty"`
 }
 
-// CellVerify checks a generation of an index (0: the head) whole: every page; that the directory says what is there, and there is nothing else; and, if the source generation is still there, that
+// QuantVerify checks a generation of an index (0: the head) whole: every page; that the directory says what is there, and there is nothing else; and, if the source generation is still there, that
 // the pages are to the byte those that its vectors give with these centres.
-func (s *Store) CellVerify(ctx context.Context, id string, gen uint64) (*CellCheck, error) {
-	r, err := s.CellOpen(id, gen)
+func (s *Store) QuantVerify(ctx context.Context, id string, gen uint64) (*QuantCheck, error) {
+	r, err := s.QuantOpen(id, gen)
 	if err != nil {
 		return nil, err
 	}
 	defer r.Close()
 	defer s.beginRead()()
 	g, p := r.g, r.g.p
-	c := &CellCheck{Generation: r.rd.root.Gen, Source: g.st.Gen, State: g.st}
+	c := &QuantCheck{Generation: r.rd.root.Gen, Source: g.st.Gen, State: g.st}
 	bad := func(f string, a ...any) {
 		if len(c.Problems) < 100 {
 			c.Problems = append(c.Problems, fmt.Sprintf(f, a...))
 		}
 	}
-	var cells [][]cellRow
+	var cells [][]quantRow
 	t, err := s.TypedOpen(g.st.Source, g.st.Gen)
 	if err == nil {
 		defer t.Close()
@@ -354740,8 +354760,8 @@ func (s *Store) CellVerify(ctx context.Context, id string, gen uint64) (*CellChe
 	want := map[string]bool{}
 	for cell, d := range g.dir {
 		_, keys := r.Cell(cell)
-		now := cellDir{rows: d.rows}
-		var of *cellPage
+		now := quantDir{rows: d.rows}
+		var of *quantPage
 		prev := ""
 		for i, key := range keys {
 			want[key] = true
@@ -354757,7 +354777,7 @@ func (s *Store) CellVerify(ctx context.Context, id string, gen uint64) (*CellChe
 				part /= 2
 			}
 			n := min(p.part(), d.rows-part*p.part())
-			if key[0] == cellRouteKey[0] {
+			if key[0] == quantRouteKey[0] {
 				if of, err = p.decode(raw, g.book.id, cell, n); err != nil {
 					bad("%v", err)
 					continue
@@ -354779,7 +354799,7 @@ func (s *Store) CellVerify(ctx context.Context, id string, gen uint64) (*CellChe
 			if cells != nil {
 				at := min(part*p.part(), len(cells[cell]))
 				route, fine := p.encode(g.book.id, cell, cells[cell][at:min(at+n, len(cells[cell]))])
-				if key[0] == cellFineKey[0] {
+				if key[0] == quantFineKey[0] {
 					route = fine
 				}
 				if !bytes.Equal(raw, route) {
@@ -354794,8 +354814,8 @@ func (s *Store) CellVerify(ctx context.Context, id string, gen uint64) (*CellChe
 			bad("cell %d: %d rows, the source has %d", cell, d.rows, len(cells[cell]))
 		}
 	}
-	it := r.rd.view.iter(cellRouteKey)
-	for it.next() && it.key < cellDirKey {
+	it := r.rd.view.iter(quantRouteKey)
+	for it.next() && it.key < quantDirKey {
 		if !want[it.key] {
 			bad("page %x is of no cell", it.key)
 		}

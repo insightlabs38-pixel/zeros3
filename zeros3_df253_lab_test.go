@@ -112,21 +112,21 @@ func TestDF253Lab(t *testing.T) {
 	}
 	want := truth()
 	was := dirBytes(t, dir)
-	var res *CellResult
+	var res *QuantResult
 	at = time.Now()
-	def := CellIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: metric, Bits: num("DF253_BITS", 0), Cells: num("DF253_CELLS", 0)}
+	def := QuantIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: metric, Bits: num("DF253_BITS", 0), Cells: num("DF253_CELLS", 0)}
 	if f := os.Getenv("DF253_PROFB"); f != "" {
 		w := must2(os.Create(f))
 		mustOK(t, pprof.StartCPUProfile(w))
 	}
-	peak := df253Peak(func() { res = must2(s.CellCreate(t.Context(), def, AnnRefreshOptions{})) })
+	peak := df253Peak(func() { res = must2(s.QuantCreate(t.Context(), def, AnnRefreshOptions{})) })
 	took := time.Since(at)
 	pprof.StopCPUProfile()
 	st := res.State
 	say("cells: built in %.1f s on %d cores, heap +%.0f MB, disk +%.1f MB = %.1f bytes a row; %d cells, the largest %d", took.Seconds(), runtime.GOMAXPROCS(0), float64(peak)/1e6, float64(dirBytes(t, dir)-was)/1e6,
 		float64(dirBytes(t, dir)-was)/float64(st.Rows), st.Cells, st.Largest)
 	forget := func() {
-		s.vols.ann, s.vols.cells, s.vols.cache, s.vols.vecs = annCache{}, cellCache{}, volCache{}, vecCache{}
+		s.vols.ann, s.vols.quant, s.vols.cache, s.vols.vecs = annCache{}, quantCache{}, volCache{}, vecCache{}
 		s.purgeReadCaches()
 	}
 	show := func(label string, qs [][]byte, want [][]VectorCandidate, cold bool, one func(q []byte) ([]VectorCandidate, string)) {
@@ -148,13 +148,13 @@ func TestDF253Lab(t *testing.T) {
 		}
 		say("%-22s recall@10 %.4f, p50 %.3f ms, p95 %.3f ms%s", label, float64(hit)/float64(all), df253P(lat, 50), df253P(lat, 95), more)
 	}
-	cells := func(label string, qs [][]byte, want [][]VectorCandidate, q CellQuery, cold bool) {
+	cells := func(label string, qs [][]byte, want [][]VectorCandidate, q QuantQuery, cold bool) {
 		tr := must2(s.TypedOpen(id, 0))
 		defer tr.Close()
-		var sum CellAnswer
+		var sum QuantAnswer
 		i := 0
 		show(label, qs, want, cold, func(v []byte) ([]VectorCandidate, string) {
-			r := must2(s.CellFor(res.ID, tr.rd.root))
+			r := must2(s.QuantFor(res.ID, tr.rd.root))
 			defer r.Close()
 			q.Value, q.K = v, 10
 			a := must2(r.Search(t.Context(), tr, q))
@@ -166,28 +166,28 @@ func TestDF253Lab(t *testing.T) {
 	}
 	if f := os.Getenv("DF253_PROF"); f != "" {
 		w := must2(os.Create(f))
-		cells("warm", qs, want, CellQuery{Cells: 128}, false)
+		cells("warm", qs, want, QuantQuery{Cells: 128}, false)
 		mustOK(t, pprof.StartCPUProfile(w))
 		for range 10 {
-			cells("profiled", qs, want, CellQuery{Cells: num("DF253_PROFC", 64)}, false)
+			cells("profiled", qs, want, QuantQuery{Cells: num("DF253_PROFC", 64)}, false)
 		}
 		pprof.StopCPUProfile()
 		w.Close()
 	}
 	if strings.Contains(parts, "q") {
-		cells("warming", qs, want, CellQuery{Cells: 256}, false)
+		cells("warming", qs, want, QuantQuery{Cells: 256}, false)
 		for _, c := range []int{8, 16, 32, 64, 128, 256, 512} {
-			cells(fmt.Sprintf("cells %d", c), qs, want, CellQuery{Cells: c}, false)
+			cells(fmt.Sprintf("cells %d", c), qs, want, QuantQuery{Cells: c}, false)
 		}
-		cells("cells 32 again", qs, want, CellQuery{Cells: 32}, false)
-		cells("complete", qs[:50], want, CellQuery{Complete: true}, false)
+		cells("cells 32 again", qs, want, QuantQuery{Cells: 32}, false)
+		cells("complete", qs[:50], want, QuantQuery{Complete: true}, false)
 	}
 	if strings.Contains(parts, "z") { // how likely the likely bound must be
 		for _, z := range []float64{1, 1.5, 2, 2.5, 3, 4} {
-			cellLikely = z
-			cells(fmt.Sprintf("deviations %.1f, 128", z), qs, want, CellQuery{Cells: 128}, false)
+			quantLikely = z
+			cells(fmt.Sprintf("deviations %.1f, 128", z), qs, want, QuantQuery{Cells: 128}, false)
 		}
-		cellLikely = 2.5
+		quantLikely = 2.5
 	}
 	var ann *AnnResult
 	graph := func(label string, qs [][]byte, want [][]VectorCandidate, effort int, cold bool) {
@@ -227,7 +227,7 @@ func TestDF253Lab(t *testing.T) {
 		for _, e := range []int{40, 80, 160, 320, 640} {
 			graph(fmt.Sprintf("graph %d", e), qs, want, e, false)
 			if c := e / 5 * 4; c <= 512 {
-				cells(fmt.Sprintf("beside: cells %d", c), qs, want, CellQuery{Cells: c}, false)
+				cells(fmt.Sprintf("beside: cells %d", c), qs, want, QuantQuery{Cells: c}, false)
 			}
 		}
 		exact("exact", qs[:50], want, false)
@@ -236,9 +236,9 @@ func TestDF253Lab(t *testing.T) {
 	if strings.Contains(parts, "c") {
 		for round := range 2 {
 			for _, c := range []int{16, 64, 256} {
-				cells(fmt.Sprintf("cold %d: cells %d", round, c), qs[:40], want, CellQuery{Cells: c}, true)
+				cells(fmt.Sprintf("cold %d: cells %d", round, c), qs[:40], want, QuantQuery{Cells: c}, true)
 			}
-			cells(fmt.Sprintf("cold %d: complete", round), qs[:12], want, CellQuery{Complete: true}, true)
+			cells(fmt.Sprintf("cold %d: complete", round), qs[:12], want, QuantQuery{Complete: true}, true)
 			if ann != nil {
 				for _, e := range []int{80, 320} {
 					graph(fmt.Sprintf("cold %d: graph %d", round, e), qs[:40], want, e, true)
@@ -269,7 +269,7 @@ func TestDF253Lab(t *testing.T) {
 			put(rows, l)
 			a := time.Since(at)
 			at = time.Now()
-			y := must2(s.CellRefresh(t.Context(), res.ID, AnnRefreshOptions{}))
+			y := must2(s.QuantRefresh(t.Context(), res.ID, AnnRefreshOptions{}))
 			b := time.Since(at)
 			more := ""
 			if ann != nil {
@@ -280,15 +280,15 @@ func TestDF253Lab(t *testing.T) {
 			say("round %d, +%d -%d: rows %.1f ms; cells %s in %.1f ms, %d cells, %.1f KB (%d chunks), spread %.4g of %.4g%s", round, k, k/2, float64(a.Microseconds())/1e3, y.How, float64(b.Microseconds())/1e3, y.Written, float64(y.Bytes+y.NodeBytes)/1e3, y.Chunks, y.State.Now, y.State.Spread, more)
 		}
 		want = truth()
-		cells("refreshed: warming", qs, want, CellQuery{Cells: 256}, false)
-		cells("refreshed: cells 64", qs, want, CellQuery{Cells: 64}, false)
-		if chk := must2(s.CellVerify(t.Context(), res.ID, 0)); len(chk.Problems) > 0 {
+		cells("refreshed: warming", qs, want, QuantQuery{Cells: 256}, false)
+		cells("refreshed: cells 64", qs, want, QuantQuery{Cells: 64}, false)
+		if chk := must2(s.QuantVerify(t.Context(), res.ID, 0)); len(chk.Problems) > 0 {
 			t.Fatal(chk.Problems)
 		}
 		at := time.Now()
-		y := must2(s.CellRefresh(t.Context(), res.ID, AnnRefreshOptions{Rebuild: true}))
+		y := must2(s.QuantRefresh(t.Context(), res.ID, AnnRefreshOptions{Rebuild: true}))
 		say("rebuilt in %.1f s, %d cells", time.Since(at).Seconds(), y.State.Cells)
-		cells("rebuilt: warming", qs, want, CellQuery{Cells: 256}, false)
-		cells("rebuilt: cells 64", qs, want, CellQuery{Cells: 64}, false)
+		cells("rebuilt: warming", qs, want, QuantQuery{Cells: 256}, false)
+		cells("rebuilt: cells 64", qs, want, QuantQuery{Cells: 64}, false)
 	}
 }

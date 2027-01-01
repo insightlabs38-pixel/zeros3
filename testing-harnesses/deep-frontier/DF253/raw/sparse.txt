@@ -1,0 +1,6 @@
+docword.kos.txt.gz: 3230 rows, 103 elements each of 6906; bytes an element: u32+f32 8.00; gaps as varints 1.14, deflated 0.95; Elias-Fano 0.97, deflated 0.97; counts 0.18 deflated
+  inverted: 2.12 bytes an element more, 1.85 deflated; a question of 95 words adds 6.7% of all elements (5.8% if words that cannot matter wait, as MaxScore), and measures 11 rows of 3230 to miss nothing
+docword.nips.txt.gz: 1300 rows, 493 elements each of 12419; bytes an element: u32+f32 8.00; gaps as varints 1.01, deflated 0.79; Elias-Fano 0.82, deflated 0.82; counts 0.35 deflated
+  inverted: 2.04 bytes an element more, 1.66 deflated; a question of 528 words adds 23.1% of all elements (11.4% if words that cannot matter wait, as MaxScore), and measures 11 rows of 1300 to miss nothing
+docword.nytimes.txt.gz: 49976 rows, 222 elements each of 102660; bytes an element: u32+f32 8.00; gaps as varints 1.53, deflated 1.15; Elias-Fano 1.34, deflated 1.31; counts 0.17 deflated
+  inverted: 2.20 bytes an element more, 1.97 deflated; a question of 211 words adds 5.6% of all elements (4.9% if words that cannot matter wait, as MaxScore), and measures 11 rows of 49976 to miss nothing

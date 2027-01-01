@@ -109,8 +109,8 @@ func df253Vec(r *rand.Rand, typ TypedType, kind int) []float64 {
 
 func df253Small(t testing.TB) {
 	df248Blocks(t)
-	df249Set(t, &cellPartRows, 16)
-	df249Set(t, &cellCount, func(rows int64) int { return max(1, int(rows/24)) })
+	df249Set(t, &quantPartRows, 16)
+	df249Set(t, &quantCount, func(rows int64) int { return max(1, int(rows/24)) })
 }
 
 // df253Check proves the form of an index, and its answers for a generation of the source against the model.
@@ -118,9 +118,9 @@ func df253Check(t *testing.T, s *Store, ix, id string, gen uint64, typ TypedType
 	t.Helper()
 	src := must2(s.TypedOpen(id, gen))
 	defer src.Close()
-	x := must2(s.CellFor(ix, src.rd.root))
+	x := must2(s.QuantFor(ix, src.rd.root))
 	defer x.Close()
-	if c := must2(s.CellVerify(t.Context(), ix, x.Root().Gen)); len(c.Problems) > 0 {
+	if c := must2(s.QuantVerify(t.Context(), ix, x.Root().Gen)); len(c.Problems) > 0 {
 		t.Fatal(c.Problems)
 	}
 	for n := range 6 {
@@ -149,11 +149,11 @@ func df253Check(t *testing.T, s *Store, ix, id string, gen uint64, typ TypedType
 		}
 		want := m.near(metric, q, keep)
 		k := 1 + r.IntN(12)
-		a := must2(x.Search(t.Context(), src, CellQuery{Value: df253Bytes(typ, q), K: k, Complete: true, Match: match}))
+		a := must2(x.Search(t.Context(), src, QuantQuery{Value: df253Bytes(typ, q), K: k, Complete: true, Match: match}))
 		if !a.Complete || !slices.Equal(a.Hits, want[:min(k, len(want))]) {
 			t.Fatalf("%s, %d bits, k %d: %v\nnot %v\n%+v", metric, x.Def().Bits, k, a.Hits, want[:min(k, len(want))], a)
 		}
-		a = must2(x.Search(t.Context(), src, CellQuery{Value: df253Bytes(typ, q), K: k, Cells: 1 + r.IntN(4), Match: match}))
+		a = must2(x.Search(t.Context(), src, QuantQuery{Value: df253Bytes(typ, q), K: k, Cells: 1 + r.IntN(4), Match: match}))
 		at := map[string]float64{}
 		for _, h := range want {
 			at[h.Tuple] = h.Distance
@@ -200,7 +200,7 @@ func TestDF253Model(t *testing.T) {
 			s := newTestStore(t)
 			id := df253Create(t, s, c.typ)
 			m := df253Model{}
-			ix := must2(s.CellCreate(t.Context(), CellIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: c.metric, Bits: c.bits, Seed: uint64(seed)}, AnnRefreshOptions{})).ID // of nothing
+			ix := must2(s.QuantCreate(t.Context(), QuantIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: c.metric, Bits: c.bits, Seed: uint64(seed)}, AnnRefreshOptions{})).ID // of nothing
 			hows := map[string]int{}
 			type old struct {
 				gen uint64
@@ -250,7 +250,7 @@ func TestDF253Model(t *testing.T) {
 					must2(s.RecordsRetain(id, 1)) // what the index was made from is gone
 					olds = nil
 				}
-				y := must2(s.CellRefresh(t.Context(), ix, AnnRefreshOptions{}))
+				y := must2(s.QuantRefresh(t.Context(), ix, AnnRefreshOptions{}))
 				hows[y.How+" "+y.Compared]++
 				if n == 0 && step%4 != 3 && (y.How != "refreshed" || y.Written != 0) {
 					t.Fatalf("other fields changed: %+v", y)
@@ -261,7 +261,7 @@ func TestDF253Model(t *testing.T) {
 				}
 				_ = was
 				olds = append([]old{{root.Gen, maps.Clone(m)}}, olds...)
-				if y := must2(s.CellRefresh(t.Context(), ix, AnnRefreshOptions{})); y.How != "current" {
+				if y := must2(s.QuantRefresh(t.Context(), ix, AnnRefreshOptions{})); y.How != "current" {
 					t.Fatalf("again: %+v", y)
 				}
 			}
@@ -270,12 +270,12 @@ func TestDF253Model(t *testing.T) {
 			}
 			// All rows go, and some come.
 			df253Put(t, s, id, c.typ, "", nil, slices.Sorted(maps.Keys(m))...)
-			if y := must2(s.CellRefresh(t.Context(), ix, AnnRefreshOptions{})); y.State.Rows != 0 || y.State.Cells != 0 {
+			if y := must2(s.QuantRefresh(t.Context(), ix, AnnRefreshOptions{})); y.State.Rows != 0 || y.State.Cells != 0 {
 				t.Fatalf("no rows: %+v", y.State)
 			}
 			m = df253Model{1: df253Vec(r, c.typ, 0)}
 			df253Put(t, s, id, c.typ, "", m)
-			must2(s.CellRefresh(t.Context(), ix, AnnRefreshOptions{}))
+			must2(s.QuantRefresh(t.Context(), ix, AnnRefreshOptions{}))
 			df253Check(t, s, ix, id, 0, c.typ, c.metric, m, r)
 		})
 	}
@@ -289,7 +289,7 @@ func TestDF253Bounds(t *testing.T) {
 		for _, metric := range []string{"l2sq", "cosine", "ip"} {
 			for _, b := range []int{1, 2, 4, 8} {
 				typ := df253Type("float64", dim)
-				p := must2(CellIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: typ.String()}, Metric: metric, Bits: b}.plan())
+				p := must2(QuantIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: typ.String()}, Metric: metric, Bits: b}.plan())
 				turned := func(v []float64) ([]float32, float64) {
 					x, size, ok, err := p.turn(v, "")
 					if mustOK(t, err); !ok {
@@ -312,7 +312,7 @@ func TestDF253Bounds(t *testing.T) {
 					x, size := turned(v)
 					qx, qs := turned(q)
 					if try%5 == 4 { // a question along the error of the signs of this very row: nothing is likely of it
-						row := cellRow{tuple: "x"}
+						row := quantRow{tuple: "x"}
 						p.code(&row, x, cx, size)
 						to := slices.Clone(cx)
 						for i := range to {
@@ -327,17 +327,17 @@ func TestDF253Bounds(t *testing.T) {
 						}
 						qx = to
 					}
-					row := cellRow{tuple: "x"}
+					row := quantRow{tuple: "x"}
 					p.code(&row, x, cx, size)
 					book := [8]byte{1}
-					route, fine := p.encode(book, 7, []cellRow{row})
+					route, fine := p.encode(book, 7, []quantRow{row})
 					page := must2(p.decode(route, book, 7, 1))
-					var f *cellFine
+					var f *quantFine
 					if b > 1 {
 						f = must2(p.decodeFine(fine, page, 7))
 					}
 					back := p.row(page, f, 0)
-					if again, more := p.encode(book, 7, []cellRow{back}); !bytes.Equal(again, route) || !bytes.Equal(more, fine) {
+					if again, more := p.encode(book, 7, []quantRow{back}); !bytes.Equal(again, route) || !bytes.Equal(more, fine) {
 						t.Fatal("a row does not come back")
 					}
 					d, ok := df248Dist(metric, q, v)
@@ -374,7 +374,7 @@ func TestDF253Bounds(t *testing.T) {
 							rows++
 							broken += b2i(math.Abs(d-e) > by)
 						}
-						if least := cellLeast(metric, math.Sqrt(cellSquare(qx, cx)), cs, qs, float64(row.r)); least > d {
+						if least := quantLeast(metric, math.Sqrt(quantSquare(qx, cx)), cs, qs, float64(row.r)); least > d {
 							t.Fatalf("%s: a cell with a row at %v says %v", metric, d, least)
 						}
 					}
@@ -384,7 +384,7 @@ func TestDF253Bounds(t *testing.T) {
 	}
 	// Rows that a code has exactly, where all that is wrong is what rounding took from the question; and questions along the error of all bits.
 	for _, b := range []int{1, 2, 4, 8} {
-		p := must2(CellIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: "vector(float32,128)"}, Bits: b}.plan())
+		p := must2(QuantIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: "vector(float32,128)"}, Bits: b}.plan())
 		for try := range 60 {
 			c, x, q := make([]float32, p.d), make([]float32, p.d), make([]float32, p.d)
 			for i := range x {
@@ -394,8 +394,8 @@ func TestDF253Bounds(t *testing.T) {
 				q[i] = float32(r.NormFloat64())
 			}
 			x[0] = float32(max(1, math.Abs(float64(x[0])))) // the greatest level is there
-			size := func(v []float32) float64 { return math.Sqrt(cellSquare(v, c)) }
-			row := cellRow{tuple: "x"}
+			size := func(v []float32) float64 { return math.Sqrt(quantSquare(v, c)) }
+			row := quantRow{tuple: "x"}
 			p.code(&row, x, c, size(x))
 			if try%2 == 1 {
 				if b == 1 {
@@ -411,7 +411,7 @@ func TestDF253Bounds(t *testing.T) {
 			} else if b > 1 && float64(row.e) > 1e-3*size(x) {
 				t.Fatalf("%d bits: a row that is a code is %v off it", b, row.e)
 			}
-			route, fine := p.encode([8]byte{}, 0, []cellRow{row})
+			route, fine := p.encode([8]byte{}, 0, []quantRow{row})
 			page := must2(p.decode(route, [8]byte{}, 0, 1))
 			a := p.ask(q, size(q))
 			a.at(c, 0)
@@ -420,13 +420,13 @@ func TestDF253Bounds(t *testing.T) {
 			if b > 1 {
 				d, by = a.refine(page, must2(p.decodeFine(fine, page, 0)), 0, true)
 			}
-			if want := cellSquare(x, q); math.Abs(want-d) > by || try%2 == 0 && by > .4*want {
+			if want := quantSquare(x, q); math.Abs(want-d) > by || try%2 == 0 && by > .4*want {
 				t.Fatalf("%d bits, try %d: %v is not %v +- %v", b, try, want, d, by)
 			}
 		}
 	}
 	// No direction of the field is one of the codes' space: one element, or all alike, become many.
-	p := must2(CellIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: "vector(float32,256)"}}.plan())
+	p := must2(QuantIndexDef{Source: newUUIDv7(), Field: IndexField{Path: "v", ID: 3, Type: "vector(float32,256)"}}.plan())
 	for _, all := range []bool{true, false} {
 		v := make([]float64, 256)
 		for i := range v {
@@ -457,21 +457,21 @@ func TestDF253Deterministic(t *testing.T) {
 		m[int64(i)] = df253Vec(r, typ, r.IntN(28))
 	}
 	df253Put(t, s, id, typ, "", m)
-	def := CellIndexDef{Source: id, Field: IndexField{Path: "v"}, Cells: 90}
+	def := QuantIndexDef{Source: id, Field: IndexField{Path: "v"}, Cells: 90}
 	contents := func(ix string) [32]byte {
 		rd := must2(s.RecordsOpen(ix, 0))
 		defer rd.Close()
 		return rd.root.Contents()
 	}
-	a := must2(s.CellCreate(t.Context(), def, AnnRefreshOptions{}))
+	a := must2(s.QuantCreate(t.Context(), def, AnnRefreshOptions{}))
 	old := runtime.GOMAXPROCS(1)
-	b := must2(s.CellCreate(t.Context(), def, AnnRefreshOptions{}))
+	b := must2(s.QuantCreate(t.Context(), def, AnnRefreshOptions{}))
 	runtime.GOMAXPROCS(old)
 	if a.State.Cells < 64 || contents(a.ID) != contents(b.ID) {
 		t.Fatalf("%d cells; on one core the index is another", a.State.Cells)
 	}
 	def.Seed = 1
-	if c := must2(s.CellCreate(t.Context(), def, AnnRefreshOptions{})); contents(c.ID) == contents(a.ID) {
+	if c := must2(s.QuantCreate(t.Context(), def, AnnRefreshOptions{})); contents(c.ID) == contents(a.ID) {
 		t.Fatal("the seed changes nothing")
 	}
 	// Away and back, by refreshes: to the byte as it was, but for what the state says of the generation.
@@ -493,7 +493,7 @@ func TestDF253Deterministic(t *testing.T) {
 		some[int64(5000+i)] = df253Vec(r, typ, 0)
 	}
 	df253Put(t, s, id, typ, "", some, 7)
-	if y := must2(s.CellRefresh(t.Context(), a.ID, AnnRefreshOptions{})); y.How != "refreshed" || y.Changes != 121 {
+	if y := must2(s.QuantRefresh(t.Context(), a.ID, AnnRefreshOptions{})); y.How != "refreshed" || y.Changes != 121 {
 		t.Fatalf("%+v", y)
 	}
 	back, gone := df253Model{7: m[7]}, []int64{}
@@ -506,7 +506,7 @@ func TestDF253Deterministic(t *testing.T) {
 	}
 	slices.Sort(gone)
 	df253Put(t, s, id, typ, "", back, gone...)
-	if y := must2(s.CellRefresh(t.Context(), a.ID, AnnRefreshOptions{})); y.How != "refreshed" || !slices.Equal(was, pages(a.ID)) {
+	if y := must2(s.QuantRefresh(t.Context(), a.ID, AnnRefreshOptions{})); y.How != "refreshed" || !slices.Equal(was, pages(a.ID)) {
 		t.Fatalf("the same rows, another index: %+v", y)
 	}
 	// Interrupted after each step.
@@ -523,7 +523,7 @@ func TestDF253Deterministic(t *testing.T) {
 		}
 		done := func() (done bool) {
 			defer func() { done = recover() == nil }()
-			must2(s.CellRefresh(t.Context(), b.ID, AnnRefreshOptions{Rebuild: true}))
+			must2(s.QuantRefresh(t.Context(), b.ID, AnnRefreshOptions{Rebuild: true}))
 			return
 		}()
 		testHook = nil
@@ -533,10 +533,10 @@ func TestDF253Deterministic(t *testing.T) {
 			}
 			break
 		}
-		if _, err := s.CellOpen(b.ID, 0); err != nil && !errors.Is(err, errAnnStale) {
+		if _, err := s.QuantOpen(b.ID, 0); err != nil && !errors.Is(err, errAnnStale) {
 			t.Fatal(err)
 		}
-		if y := must2(s.CellRefresh(t.Context(), b.ID, AnnRefreshOptions{})); !y.State.Complete || !slices.Equal(was, pages(b.ID)) {
+		if y := must2(s.QuantRefresh(t.Context(), b.ID, AnnRefreshOptions{})); !y.State.Complete || !slices.Equal(was, pages(b.ID)) {
 			t.Fatalf("after step %d: %+v", stop, y)
 		}
 	}
@@ -554,10 +554,10 @@ func TestDF253Refusals(t *testing.T) {
 		m[int64(i)] = df253Vec(r, typ, 0)
 	}
 	df253Put(t, s, id, typ, "", m)
-	def := CellIndexDef{Source: id, Field: IndexField{Path: "v"}, Cells: 12}
-	x := must2(s.CellCreate(t.Context(), def, AnnRefreshOptions{}))
+	def := QuantIndexDef{Source: id, Field: IndexField{Path: "v"}, Cells: 12}
+	x := must2(s.QuantCreate(t.Context(), def, AnnRefreshOptions{}))
 	def.Seed = 9
-	o := must2(s.CellCreate(t.Context(), def, AnnRefreshOptions{}))
+	o := must2(s.QuantCreate(t.Context(), def, AnnRefreshOptions{}))
 	src := must2(s.TypedOpen(id, 0))
 	defer src.Close()
 	get := func(ix, k string) []byte {
@@ -569,33 +569,33 @@ func TestDF253Refusals(t *testing.T) {
 		}
 		return bytes.Clone(b)
 	}
-	route, fine, book, dir := cellKey(cellRouteKey, 3, 0), cellKey(cellFineKey, 3, 0), annPageKey(cellBookKey, 0), annPageKey(cellDirKey, 0)
+	route, fine, book, dir := quantKey(quantRouteKey, 3, 0), quantKey(quantFineKey, 3, 0), annPageKey(quantBookKey, 0), annPageKey(quantDirKey, 0)
 	rows := int(binary.LittleEndian.Uint32(get(x.ID, route)[16:]))
 	with := func(k string, fn func(b []byte) []byte) []RecordOp {
 		ops := []RecordOp{{Op: "put", Key: k, Value: fn(get(x.ID, k))}}
 		if k == route { // so that its codes still are its codes, and it is for itself to refuse
 			b := get(x.ID, fine)
-			sum := cellSum(ops[0].Value)
+			sum := quantSum(ops[0].Value)
 			copy(b[4:], sum[:])
 			ops = append(ops, RecordOp{Op: "put", Key: fine, Value: b})
 		}
 		return ops
 	}
 	twice := func() []RecordOp { // cell 4 in the place of cell 3 too, and everything else says so
-		rd := must2(s.CellOpen(x.ID, 0))
+		rd := must2(s.QuantOpen(x.ID, 0))
 		defer rd.Close()
-		w := &cellWriter{s: s, p: rd.g.p, st: rd.g.st, at: 1, res: &CellResult{}}
+		w := &quantWriter{s: s, p: rd.g.p, st: rd.g.st, at: 1, res: &QuantResult{}}
 		l := slices.Clone(rd.g.dir)
 		l[3] = l[4]
 		mustOK(t, w.directory(rd.g.dir, l))
 		for part := range rd.g.parts(3) {
 			if part >= annPages(l[3].rows, rd.g.p.part()) {
-				w.ops = append(w.ops, RecordOp{Op: "delete", Key: cellKey(cellRouteKey, 3, part)}, RecordOp{Op: "delete", Key: cellKey(cellFineKey, 3, part)})
+				w.ops = append(w.ops, RecordOp{Op: "delete", Key: quantKey(quantRouteKey, 3, part)}, RecordOp{Op: "delete", Key: quantKey(quantFineKey, 3, part)})
 			}
 		}
 		for part := range rd.g.parts(4) {
-			w.ops = append(w.ops, RecordOp{Op: "put", Key: cellKey(cellRouteKey, 3, part), Value: get(x.ID, cellKey(cellRouteKey, 4, part))},
-				RecordOp{Op: "put", Key: cellKey(cellFineKey, 3, part), Value: get(x.ID, cellKey(cellFineKey, 4, part))})
+			w.ops = append(w.ops, RecordOp{Op: "put", Key: quantKey(quantRouteKey, 3, part), Value: get(x.ID, quantKey(quantRouteKey, 4, part))},
+				RecordOp{Op: "put", Key: quantKey(quantFineKey, 3, part), Value: get(x.ID, quantKey(quantFineKey, 4, part))})
 		}
 		w.st.Complete = true
 		return append(w.ops, RecordOp{Op: "put", Key: annKeyState, Value: must2(json.Marshal(&w.st))})
@@ -604,9 +604,9 @@ func TestDF253Refusals(t *testing.T) {
 	set := func(at int, f float32) func([]byte) []byte {
 		return func(b []byte) []byte { binary.LittleEndian.PutUint32(b[at:], math.Float32bits(f)); return b }
 	}
-	state := func(fn func(*CellState)) []RecordOp {
+	state := func(fn func(*QuantState)) []RecordOp {
 		return with(annKeyState, func(b []byte) []byte {
-			var st CellState
+			var st QuantState
 			mustOK(t, json.Unmarshal(b, &st))
 			fn(&st)
 			return must2(json.Marshal(&st))
@@ -624,7 +624,7 @@ func TestDF253Refusals(t *testing.T) {
 		"routes and more":               with(route, more),
 		"routes of nothing":             with(route, func([]byte) []byte { return nil }),
 		"routes of another codebook":    with(route, func([]byte) []byte { return get(o.ID, route) }),
-		"routes of another cell":        with(route, func([]byte) []byte { return get(x.ID, cellKey(cellRouteKey, 4, 0)) }),
+		"routes of another cell":        with(route, func([]byte) []byte { return get(x.ID, quantKey(quantRouteKey, 4, 0)) }),
 		"a length that is no number":    with(route, set(floats, nan)),
 		"a length that is infinite":     with(route, set(floats, float32(math.Inf(1)))),
 		"a length below zero":           with(route, set(floats, -1)),
@@ -634,7 +634,7 @@ func TestDF253Refusals(t *testing.T) {
 		"tuples in disorder":            with(route, func(b []byte) []byte { b[21] = 200; return b }),
 		"codes cut":                     with(fine, cut(8)),
 		"codes and more":                with(fine, more),
-		"codes of other routes":         with(fine, func([]byte) []byte { return get(x.ID, cellKey(cellFineKey, 4, 0)) }),
+		"codes of other routes":         with(fine, func([]byte) []byte { return get(x.ID, quantKey(quantFineKey, 4, 0)) }),
 		"codes of another codebook":     with(fine, func([]byte) []byte { return get(o.ID, fine) }),
 		"an error that is no number":    with(fine, set(12+4*rows, nan)),
 		"codes not there":               {{Op: "delete", Key: fine}},
@@ -648,29 +648,29 @@ func TestDF253Refusals(t *testing.T) {
 		"directory and more":            with(dir, more),
 		"directory of another":          with(dir, func([]byte) []byte { return get(o.ID, dir) }),
 		"no directory":                  {{Op: "delete", Key: dir}},
-		"state of other rows":           state(func(st *CellState) { st.Rows++ }),
-		"state of other cells":          state(func(st *CellState) { st.Cells-- }),
-		"state of another codebook":     state(func(st *CellState) { st.Codebook = strings.Repeat("0", 16) }),
-		"state below zero":              state(func(st *CellState) { st.Spread = -1 }),
-		"state of another largest cell": state(func(st *CellState) { st.Largest = 1 }),
+		"state of other rows":           state(func(st *QuantState) { st.Rows++ }),
+		"state of other cells":          state(func(st *QuantState) { st.Cells-- }),
+		"state of another codebook":     state(func(st *QuantState) { st.Codebook = strings.Repeat("0", 16) }),
+		"state below zero":              state(func(st *QuantState) { st.Spread = -1 }),
+		"state of another largest cell": state(func(st *QuantState) { st.Largest = 1 }),
 		"state is none":                 with(annKeyState, func([]byte) []byte { return []byte("{}") }),
 		"definition of another version": with(annKeyDef, func(b []byte) []byte { return bytes.Replace(b, []byte(`"version":1`), []byte(`"version":2`), 1) }),
 		"definition of 9 bits":          with(annKeyDef, func(b []byte) []byte { return bytes.Replace(b, []byte(`"bits":4`), []byte(`"bits":9`), 1) }),
 		"definition of 3 bits":          with(annKeyDef, func(b []byte) []byte { return bytes.Replace(b, []byte(`"bits":4`), []byte(`"bits":3`), 1) }),
 	} {
-		whole := must2(s.CellOpen(x.ID, 0)) // what is good is in memory
-		must2(whole.Search(t.Context(), src, CellQuery{Value: df253Bytes(typ, m[0]), K: 300, Complete: true}))
+		whole := must2(s.QuantOpen(x.ID, 0)) // what is good is in memory
+		must2(whole.Search(t.Context(), src, QuantQuery{Value: df253Bytes(typ, m[0]), K: 300, Complete: true}))
 		whole.Close()
 		f := must2(s.RecordsFork(x.ID, 0, ""))
 		must2(s.RecordsCommit(f.ID, &RecordBatch{Ops: ops, Note: f.Note, index: true}))
-		rd, err := s.CellFor(f.ID, src.rd.root)
+		rd, err := s.QuantFor(f.ID, src.rd.root)
 		if err == nil {
 			for _, c := range []bool{true, false} {
-				if _, err = rd.Search(t.Context(), src, CellQuery{Value: df253Bytes(typ, m[0]), K: 300, Cells: 99, Complete: c}); err == nil {
+				if _, err = rd.Search(t.Context(), src, QuantQuery{Value: df253Bytes(typ, m[0]), K: 300, Cells: 99, Complete: c}); err == nil {
 					t.Errorf("%s: an answer, complete %v", name, c)
 				}
 			}
-			if c, err := s.CellVerify(t.Context(), f.ID, 0); err == nil && len(c.Problems) == 0 {
+			if c, err := s.QuantVerify(t.Context(), f.ID, 0); err == nil && len(c.Problems) == 0 {
 				t.Errorf("%s: the check finds nothing", name)
 			}
 			rd.Close()
@@ -682,32 +682,32 @@ func TestDF253Refusals(t *testing.T) {
 	}
 	// What only a check can see: everything hangs together, and is not what the rows give.
 	for name, ops := range map[string][]RecordOp{
-		"a part of no cell": {{Op: "put", Key: cellKey(cellRouteKey, 500, 0), Value: get(x.ID, route)}},
+		"a part of no cell": {{Op: "put", Key: quantKey(quantRouteKey, 500, 0), Value: get(x.ID, route)}},
 		"a bit of a code":   with(fine, func(b []byte) []byte { b[len(b)-1] ^= 1; return b }),
 	} {
 		f := must2(s.RecordsFork(x.ID, 0, ""))
 		must2(s.RecordsCommit(f.ID, &RecordBatch{Ops: ops, Note: f.Note, index: true}))
-		if c := must2(s.CellVerify(t.Context(), f.ID, 0)); len(c.Problems) == 0 {
+		if c := must2(s.QuantVerify(t.Context(), f.ID, 0)); len(c.Problems) == 0 {
 			t.Errorf("%s: the check finds nothing", name)
 		}
 	}
-	rd := must2(s.CellOpen(x.ID, 0))
+	rd := must2(s.QuantOpen(x.ID, 0))
 	defer rd.Close()
 	ok := df253Bytes(typ, m[0])
-	for name, q := range map[string]CellQuery{"of no row": {Value: ok}, "of too many": {Value: ok, K: recScanMax + 1}, "another dimension": {Value: ok[4:], K: 1}, "no number": {Value: append(binary.LittleEndian.AppendUint32(nil, math.Float32bits(nan)), ok[4:]...), K: 1}, "no cells": {Value: ok, K: 1, Cells: -1}} {
+	for name, q := range map[string]QuantQuery{"of no row": {Value: ok}, "of too many": {Value: ok, K: recScanMax + 1}, "another dimension": {Value: ok[4:], K: 1}, "no number": {Value: append(binary.LittleEndian.AppendUint32(nil, math.Float32bits(nan)), ok[4:]...), K: 1}, "no cells": {Value: ok, K: 1, Cells: -1}} {
 		if a, err := rd.Search(t.Context(), src, q); err == nil {
 			t.Errorf("a question %s: %+v", name, a)
 		}
 	}
 	gone, stop := context.WithCancel(t.Context())
 	stop()
-	if _, err := rd.Search(gone, src, CellQuery{Value: ok, K: 1}); !errors.Is(err, context.Canceled) {
+	if _, err := rd.Search(gone, src, QuantQuery{Value: ok, K: 1}); !errors.Is(err, context.Canceled) {
 		t.Error(err)
 	}
-	for name, d := range map[string]CellIndexDef{"a key": {Field: IndexField{Path: "id"}}, "no field": {Field: IndexField{Path: "w"}}, "metric": {Field: IndexField{Path: "v"}, Metric: "l1"}, "bits": {Field: IndexField{Path: "v"}, Bits: 9}, "cells": {Field: IndexField{Path: "v"}, Cells: -1},
+	for name, d := range map[string]QuantIndexDef{"a key": {Field: IndexField{Path: "id"}}, "no field": {Field: IndexField{Path: "w"}}, "metric": {Field: IndexField{Path: "v"}, Metric: "l1"}, "bits": {Field: IndexField{Path: "v"}, Bits: 9}, "cells": {Field: IndexField{Path: "v"}, Cells: -1},
 		"another type": {Field: IndexField{Path: "v", ID: 3, Type: "vector(float32,21)"}}, "of an index": {Source: x.ID, Field: IndexField{Path: "v"}}} {
 		d.Source = cmp2(d.Source, id)
-		if _, err := s.CellCreate(t.Context(), d, AnnRefreshOptions{}); err == nil {
+		if _, err := s.QuantCreate(t.Context(), d, AnnRefreshOptions{}); err == nil {
 			t.Errorf("made of %s", name)
 		}
 	}
@@ -717,26 +717,26 @@ func TestDF253Refusals(t *testing.T) {
 	if _, err := s.AnnOpen(x.ID, 0); !errors.Is(err, errNoAnn) {
 		t.Error("cells are no graph", err)
 	}
-	if _, err := s.CellOpen(id, 0); !errors.Is(err, errNoAnn) {
+	if _, err := s.QuantOpen(id, 0); !errors.Is(err, errNoAnn) {
 		t.Error("rows are no index", err)
 	}
 	// A vector too long for float32: the index names the row, and stays what it was.
 	wide := df253Type("float64", 3)
 	id2 := df253Create(t, s, wide)
 	df253Put(t, s, id2, wide, "", df253Model{1: {1, 2, 3}, 2: {4, 5, 6}})
-	y := must2(s.CellCreate(t.Context(), CellIndexDef{Source: id2, Field: IndexField{Path: "v"}}, AnnRefreshOptions{}))
+	y := must2(s.QuantCreate(t.Context(), QuantIndexDef{Source: id2, Field: IndexField{Path: "v"}}, AnnRefreshOptions{}))
 	df253Put(t, s, id2, wide, "", df253Model{2: {1e30, 0, 0}})
-	if _, err := s.CellRefresh(t.Context(), y.ID, AnnRefreshOptions{}); !errors.Is(err, errAnnVector) || !strings.Contains(err.Error(), fmt.Sprintf("%x", df249Key(2))) {
+	if _, err := s.QuantRefresh(t.Context(), y.ID, AnnRefreshOptions{}); !errors.Is(err, errAnnVector) || !strings.Contains(err.Error(), fmt.Sprintf("%x", df249Key(2))) {
 		t.Error(err)
 	}
 	late := must2(s.TypedOpen(id2, 0))
 	defer late.Close()
-	if _, err := s.CellFor(y.ID, late.rd.root); !errors.Is(err, errAnnStale) {
+	if _, err := s.QuantFor(y.ID, late.rd.root); !errors.Is(err, errAnnStale) {
 		t.Error("an index that lags answers", err)
 	}
-	lags := must2(s.CellOpen(y.ID, 0))
+	lags := must2(s.QuantOpen(y.ID, 0))
 	defer lags.Close()
-	if _, err := lags.Search(t.Context(), late, CellQuery{Value: df253Bytes(wide, []float64{1, 2, 3}), K: 1}); !errors.Is(err, errAnnStale) {
+	if _, err := lags.Search(t.Context(), late, QuantQuery{Value: df253Bytes(wide, []float64{1, 2, 3}), K: 1}); !errors.Is(err, errAnnStale) {
 		t.Error("an index that lags answers", err)
 	}
 }
@@ -751,7 +751,7 @@ func cmp2(a, b string) string {
 // An index through what collections go through: stages, transactions, files, gc, and questions while it changes.
 func TestDF253Lifecycle(t *testing.T) {
 	df253Small(t)
-	df249Set(t, &cellCacheBytes, 64<<10)
+	df249Set(t, &quantCacheBytes, 64<<10)
 	typ := df253Type("float32", 48)
 	r := rand.New(rand.NewPCG(5, 53))
 	s := b4OpenMaint(t, t.TempDir())
@@ -761,7 +761,7 @@ func TestDF253Lifecycle(t *testing.T) {
 		m[int64(i)] = df253Vec(r, typ, r.IntN(28))
 	}
 	df253Put(t, s, id, typ, "", m)
-	x := must2(s.CellCreate(t.Context(), CellIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: "cosine"}, AnnRefreshOptions{}))
+	x := must2(s.QuantCreate(t.Context(), QuantIndexDef{Source: id, Field: IndexField{Path: "v"}, Metric: "cosine"}, AnnRefreshOptions{}))
 	must2(s.AnnSetReport(x.ID, []byte("measured")))
 	df253Check(t, s, x.ID, id, 0, typ, "cosine", m, r)
 	// A transaction takes both.
@@ -780,16 +780,16 @@ func TestDF253Lifecycle(t *testing.T) {
 		more[int64(3000+i)] = df253Vec(r, typ, 0)
 	}
 	df253Put(t, s, stage.ID, typ, "", more)
-	if y := must2(s.CellRefresh(t.Context(), x.ID, AnnRefreshOptions{Source: stage.ID})); y.State.Source != stage.ID || y.Changes != 90 {
+	if y := must2(s.QuantRefresh(t.Context(), x.ID, AnnRefreshOptions{Source: stage.ID})); y.State.Source != stage.ID || y.Changes != 90 {
 		t.Fatalf("%+v", y)
 	}
 	df253Put(t, s, id, typ, "", more)
 	maps.Copy(m, more)
 	df253Check(t, s, x.ID, id, 0, typ, "cosine", m, r)
-	if l := must2(s.VectorIndexes(id)); len(l) != 1 || !l[0].Head || l[0].Kind != "cells" {
+	if l := must2(s.VectorIndexes(id)); len(l) != 1 || !l[0].Head || l[0].Kind != "quant" {
 		t.Fatalf("its source is the definition's: %+v", l)
 	}
-	if y := must2(s.CellRefresh(t.Context(), x.ID, AnnRefreshOptions{})); y.Changes != 0 || y.Written != 0 || y.State.Source != id {
+	if y := must2(s.QuantRefresh(t.Context(), x.ID, AnnRefreshOptions{})); y.Changes != 0 || y.Written != 0 || y.State.Source != id {
 		t.Fatalf("the same rows under another name: %+v", y)
 	}
 	// In files to another store, and after gc.
@@ -803,14 +803,14 @@ func TestDF253Lifecycle(t *testing.T) {
 	df253Check(t, o, x.ID, id, 0, typ, "cosine", m, r)
 	mustOK(t, s.RecordsDelete(stage.ID))
 	df249GC(t, s)
-	s.vols.cells = cellCache{}
+	s.vols.quant = quantCache{}
 	df253Check(t, s, x.ID, id, 0, typ, "cosine", m, r)
 	rd := must2(s.RecordsOpen(x.ID, 0))
 	if b, _, err := rd.Get(annKeyReport); err != nil || string(b) != "measured" {
 		t.Fatalf("%q %v", b, err)
 	}
 	rd.Close()
-	if y := must2(s.CellRefresh(t.Context(), x.ID, AnnRefreshOptions{Rebuild: true})); y.How != "rebuilt" {
+	if y := must2(s.QuantRefresh(t.Context(), x.ID, AnnRefreshOptions{Rebuild: true})); y.How != "rebuilt" {
 		t.Fatalf("%+v", y)
 	}
 	rd = must2(s.RecordsOpen(x.ID, 0))
@@ -831,12 +831,12 @@ func TestDF253Lifecycle(t *testing.T) {
 			for st := range states {
 				for range 8 {
 					q := df253Vec(r, typ, 0)
-					x, err := s.CellFor(x.ID, st.src.rd.root)
+					x, err := s.QuantFor(x.ID, st.src.rd.root)
 					if err != nil {
 						t.Error(err)
 						return
 					}
-					a, err := x.Search(context.Background(), st.src, CellQuery{Value: df253Bytes(typ, q), K: 5, Complete: true})
+					a, err := x.Search(context.Background(), st.src, QuantQuery{Value: df253Bytes(typ, q), K: 5, Complete: true})
 					if want := st.m.near("cosine", q, nil)[:5]; err != nil || !slices.Equal(a.Hits, want) {
 						t.Errorf("%v %+v, not %v", err, a, want)
 					}
@@ -853,7 +853,7 @@ func TestDF253Lifecycle(t *testing.T) {
 		}
 		maps.Copy(m, some)
 		df253Put(t, s, id, typ, "", some)
-		must2(s.CellRefresh(t.Context(), x.ID, AnnRefreshOptions{}))
+		must2(s.QuantRefresh(t.Context(), x.ID, AnnRefreshOptions{}))
 		states <- state{must2(s.TypedOpen(id, 0)), maps.Clone(m)}
 	}
 	close(states)
@@ -862,7 +862,7 @@ func TestDF253Lifecycle(t *testing.T) {
 
 // Through `zeros3 vectors`: made, measured, asked with and without an expression, refreshed by a load, checked, dropped.
 func TestDF253Query(t *testing.T) {
-	df249Set(t, &cellCount, func(rows int64) int { return 40 })
+	df249Set(t, &quantCount, func(rows int64) int { return 40 })
 	r := rand.New(rand.NewPCG(6, 53))
 	s := newTestStore(t)
 	typ := df253Type("float32", 24)
@@ -885,8 +885,8 @@ func TestDF253Query(t *testing.T) {
 		m[int64(i)] = vec()
 	}
 	df253Put(t, s, id, typ, "a", m)
-	ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "v", Kind: "cells", Tune: VectorTune{Sample: 80}}))
-	if ix.Kind != "cells" || !ix.Ready || !ix.Measured || !ix.Head || ix.Rows != 6000 || ix.CellDef == nil || ix.Def != nil || ix.Recall[len(ix.Recall)-1].Recall != 1 || ix.Recall[0].Effort != 4 {
+	ix := must2(s.VectorIndexCreate(t.Context(), id, &VectorIndexBuild{Field: "v", Kind: "quant", Tune: VectorTune{Sample: 80}}))
+	if ix.Kind != "quant" || !ix.Ready || !ix.Measured || !ix.Head || ix.Rows != 6000 || ix.QuantDef == nil || ix.Def != nil || ix.Recall[len(ix.Recall)-1].Recall != 1 || ix.Recall[0].Effort != 4 {
 		t.Fatalf("%+v", ix)
 	}
 	ask := func(mode string, where string, asks ...[]float64) *VectorAnswers {
@@ -942,14 +942,14 @@ func TestDF253Query(t *testing.T) {
 	check(a, asks, func(k int64) bool { return k >= 3000 }, .93)
 	// Rows that lie elsewhere than the question, few in each cell: cells are looked into until enough have some. And more rows wanted than those cells have.
 	src := must2(s.TypedOpen(id, 0))
-	x := must2(s.CellOpen(ix.ID, 0))
+	x := must2(s.QuantOpen(ix.ID, 0))
 	for c := range int64(30) {
 		keep := func(k int64) bool { return k%30 == c }
 		in := map[string]bool{}
 		for k := range m {
 			in[df249Key(k)] = keep(k)
 		}
-		a := must2(x.Search(t.Context(), src, CellQuery{Value: df253Bytes(typ, asks[0]), K: 10, Cells: 1, Match: func(k string) bool { return in[k] }}))
+		a := must2(x.Search(t.Context(), src, QuantQuery{Value: df253Bytes(typ, asks[0]), K: 10, Cells: 1, Match: func(k string) bool { return in[k] }}))
 		if len(a.Hits) != 10 || a.Complete {
 			t.Fatalf("rows of group %d: %+v", c, a)
 		}
@@ -975,10 +975,10 @@ func TestDF253Query(t *testing.T) {
 		t.Fatalf("%+v", y)
 	}
 	check(ask("approx", "", asks...), asks, nil, .93)
-	if y := must2(s.VectorIndexRefresh(t.Context(), ix.ID, 0, true)); !y.Measured || y.Cells.Built != 6300 {
+	if y := must2(s.VectorIndexRefresh(t.Context(), ix.ID, 0, true)); !y.Measured || y.Quant.Built != 6300 {
 		t.Fatalf("made anew it is measured anew: %+v", y)
 	}
-	for name, q := range map[string]*VectorIndexBuild{"kind": {Field: "v", Kind: "tree"}, "degree of cells": {Field: "v", Kind: "cells", Degree: 8}, "cells of a graph": {Field: "v", Cells: 8}} {
+	for name, q := range map[string]*VectorIndexBuild{"kind": {Field: "v", Kind: "tree"}, "degree of cells": {Field: "v", Kind: "quant", Degree: 8}, "cells of a graph": {Field: "v", Cells: 8}} {
 		if _, err := s.VectorIndexCreate(t.Context(), id, q); err == nil {
 			t.Errorf("made with %s", name)
 		}
@@ -1021,8 +1021,8 @@ func TestDF253CLI(t *testing.T) {
 	mustOK(t, json.Unmarshal([]byte(run("typed", "create", filepath.Join(dir, "s.json"))), &root))
 	run("vectors", "load", root.ID, filepath.Join(dir, "r.csv"), "-vectors", filepath.Join(dir, "v.npy"), "-field", "v")
 	var ix VectorIndexStatus
-	mustOK(t, json.Unmarshal([]byte(run("vectors", "index-build", root.ID, "-field", "v", "-kind", "cells", "-bits", "3", "-cells", "20", "-sample", "50")), &ix))
-	if ix.CellDef == nil || ix.CellDef.Bits != 3 || ix.Cells.Cells != 20 || !ix.Measured {
+	mustOK(t, json.Unmarshal([]byte(run("vectors", "index-build", root.ID, "-field", "v", "-kind", "quant", "-bits", "3", "-cells", "20", "-sample", "50")), &ix))
+	if ix.QuantDef == nil || ix.QuantDef.Bits != 3 || ix.Quant.Cells != 20 || !ix.Measured {
 		t.Fatalf("%+v", ix)
 	}
 	exact := strings.Split(run("vectors", "query", root.ID, "-field", "v", "-like", "[17]", "-mode", "exact"), "\n")
@@ -1038,23 +1038,23 @@ func TestDF253CLI(t *testing.T) {
 
 // Values of any bytes are read or refused, and what is read is written the same.
 func FuzzDF253Decode(f *testing.F) {
-	plans := []*cellPlan{}
+	plans := []*quantPlan{}
 	for _, c := range []struct {
 		metric string
 		bits   int
 	}{{"l2sq", 1}, {"cosine", 4}, {"ip", 2}} {
 		typ := df253Type("float32", 70)
-		p := must2(CellIndexDef{Source: "0190a0a0-0000-7000-8000-000000000000", Field: IndexField{Path: "v", ID: 3, Type: typ.String()}, Metric: c.metric, Bits: c.bits}.plan())
+		p := must2(QuantIndexDef{Source: "0190a0a0-0000-7000-8000-000000000000", Field: IndexField{Path: "v", ID: 3, Type: typ.String()}, Metric: c.metric, Bits: c.bits}.plan())
 		plans = append(plans, p)
 		r := rand.New(rand.NewPCG(8, 53))
-		var rows []cellRow
+		var rows []quantRow
 		at, _, _, _ := p.turn(df253Vec(r, typ, 0), "")
 		for i := range 3 {
 			x, size, _, err := p.turn(df253Vec(r, typ, 0), "")
 			if err != nil {
 				f.Fatal(err)
 			}
-			row := cellRow{tuple: fmt.Sprint("row", i)}
+			row := quantRow{tuple: fmt.Sprint("row", i)}
 			p.code(&row, x, at, size)
 			rows = append(rows, row)
 		}
@@ -1067,13 +1067,13 @@ func FuzzDF253Decode(f *testing.F) {
 		if err != nil {
 			return
 		}
-		var x *cellFine
+		var x *quantFine
 		if p.def.Bits > 1 {
 			if x, err = p.decodeFine(fine, c, 0); err != nil {
 				return
 			}
 		}
-		var rows []cellRow
+		var rows []quantRow
 		for i := range c.n {
 			rows = append(rows, p.row(c, x, i))
 		}
