@@ -579,11 +579,23 @@ func TestDF255Moved(t *testing.T) {
 	ask := func(s *Store, budget *VectorBudget) (*VectorAnswers, error) {
 		return s.VectorsQuery(t.Context(), &VectorQuery{Version: 1, From: RecordsAt{ID: id, Generation: gens[0]}, Field: "emb", K: 5, Vectors: df251Asks([]float32{1, 2, 3, 4, 5}), Mode: "complete", Budget: budget, Select: []string{"n"}})
 	}
+	forget := func(s *Store, dir string) { // what was decoded, and fetched
+		s.vols.vecs.m, s.vols.vecs.bytes, s.vols.ann.l = nil, 0, nil
+		s.vols.vecs.lru.Init()
+		s.vols.cache.mu.Lock()
+		s.vols.cache.cur, s.vols.cache.old, s.vols.cache.bytes = nil, nil, 0
+		s.vols.cache.mu.Unlock()
+		closeRemoteStore(dir)
+	}
 	net := df255Tiers(t, dir, map[string]string{"history": "hot", "current": "cold"}, 64<<20, true) // maps are where current content is
 	s = df255Fresh(t, dir, net)
 	a := must2(ask(s, nil))
 	if rest := net.gets.Load() - a.Stats.Reads.Requests; a.Stats.Reads.Requests == 0 || rest < 0 || rest > 12 {
 		t.Fatalf("%d requests, the account says %+v", net.gets.Load(), *a.Stats.Reads)
+	}
+	forget(s, dir)
+	if _, err := ask(s, &VectorBudget{Bytes: new(int64(0))}); !errors.Is(err, errVectorBudget) {
+		t.Fatalf("map nodes that were forgotten cost nothing: %v", err)
 	}
 	mustOK(t, s.Close())
 
@@ -601,9 +613,7 @@ func TestDF255Moved(t *testing.T) {
 		t.Fatal("nothing was offloaded")
 	}
 	s.reloadPacks()
-	s.vols.vecs.m, s.vols.vecs.bytes, s.vols.ann.l = nil, 0, nil
-	s.vols.vecs.lru.Init()
-	closeRemoteStore(dir)
+	forget(s, dir)
 	if _, err := ask(s, &VectorBudget{Bytes: new(int64(0))}); !errors.Is(err, errVectorBudget) {
 		t.Fatalf("packs went away and a question did not see it: %v", err)
 	}
@@ -960,7 +970,7 @@ func TestDF255Prices(t *testing.T) {
 		want   string
 	}{{VectorBudget{}, "rows"}, {VectorBudget{Bytes: new(int64(50))}, "codes"}, {VectorBudget{Requests: new(int64(4))}, "codes"}, {VectorBudget{Bytes: new(int64(9))}, "walk"}, {VectorBudget{Bytes: new(int64(1))}, ""}} {
 		x := &vqAt{reads: &vecReads{p: &remotePlanner{}, budget: c.budget}}
-		l := []*VectorWay{{Way: "rows", MS: 10, Reads: VectorReads{Remote: 100, Requests: 9}}, {Way: "codes", MS: 20, Reads: VectorReads{Remote: 10, Requests: 2}}, {Way: "walk", MS: 9, Reads: VectorReads{Remote: 5, Requests: 1}}}
+		l := []*VectorWay{{Way: "rows", MS: 10, Reads: VectorReads{Remote: 100, Requests: 9}}, {Way: "codes", MS: 12, Reads: VectorReads{Remote: 10, Requests: 2}}, {Way: "walk", MS: 9, Reads: VectorReads{Remote: 5, Requests: 1}}}
 		got := ""
 		if w := x.choose(&VectorQuery{}, l); w != nil {
 			got = w.Way
