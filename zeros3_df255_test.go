@@ -26,12 +26,16 @@ import (
 type df255Count struct {
 	h           http.Handler
 	gets, bytes atomic.Int64
-	bad         atomic.Bool
+	bad, gone   atomic.Bool
 }
 
 func (d *df255Count) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet && r.Header.Get("Range") != "" {
 		d.gets.Add(1)
+		if d.gone.Load() {
+			http.Error(w, "<Error><Code>NoSuchKey</Code></Error>", http.StatusNotFound)
+			return
+		}
 		w = &df255Counted{w, d}
 		if d.bad.Load() {
 			w = &df164Flip{w}
@@ -390,14 +394,16 @@ func TestDF255Budget(t *testing.T) {
 	if a, err := ask(s, "exact", 0, 0, gens[0]); err != nil || a.Stats.Reads.Requests != 0 {
 		t.Fatalf("what is cached is free: %v", err)
 	}
-	// Damaged answers of the remote are no vectors.
-	net.bad.Store(true)
-	for _, mode := range []string{"exact", "complete", "approx"} {
-		if a, err := ask(s, mode, -1, -1, gens[1]); err == nil {
-			t.Fatalf("mode %q: damaged content gave %+v", mode, a.Stats)
+	// Damaged answers of the remote are no vectors, nor are missing ones.
+	for _, broken := range []*atomic.Bool{&net.bad, &net.gone} {
+		broken.Store(true)
+		for _, mode := range []string{"exact", "complete", "approx"} {
+			if a, err := ask(s, mode, -1, -1, gens[1]); err == nil || errors.Is(err, errVectorBudget) {
+				t.Fatalf("mode %q: damaged content gave %+v %v", mode, a, err)
+			}
 		}
+		broken.Store(false)
 	}
-	net.bad.Store(false)
 	for _, mode := range []string{"exact", "complete", "approx"} {
 		must2(ask(s, mode, -1, -1, gens[1]))
 	}
