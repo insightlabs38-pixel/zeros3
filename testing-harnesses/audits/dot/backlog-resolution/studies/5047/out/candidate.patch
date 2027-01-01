@@ -1,0 +1,479 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159709,7 +159709,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "66ee117eb29a7222403f3831614a5ae83a88c13088c7324741f631586cfa051c"
++const rgProducerSource = "32bc87244a07d279acb60b992aa78a4af45abd31df786068eedb64dd55989d82"
+ 
+ // END rgProducerSource
+ 
+@@ -353886,3 +353886,467 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// ---- Portable Iceberg deletion-vector blob and exact Puffin directory binding ----
++
++// PuffinDVLimits bounds work without imposing a format-level row-count ceiling.
++// The bitmap is kept compressed; decoded positions are never retained as a slice.
++type PuffinDVLimits struct {
++	MaxBlobBytes, MaxFooterBytes int64
++	MaxContainers, MaxPositions  uint64
++	MaxBlobs                     int
++}
++type PuffinDVReference struct {
++	DataFile       string
++	Offset, Length int64
++	Cardinality    uint64
++}
++type puffinDVContainer struct {
++	base  uint64
++	card  int
++	kind  byte // a: array, b: bitmap, r: run
++	at, n int  // in the independently CRC-checked vector
++}
++type PuffinDeletionVector struct {
++	data        []byte
++	containers  []puffinDVContainer
++	cardinality uint64
++}
++
++func puffinDVRead(r io.ReaderAt, offset, n int64) ([]byte, error) {
++	if r == nil || offset < 0 || n < 0 || n > int64(math.MaxInt) || offset > math.MaxInt64-n {
++		return nil, fmt.Errorf("puffin dv read bounds")
++	}
++	b := make([]byte, int(n))
++	if len(b) > 0 {
++		if k, e := r.ReadAt(b, offset); k != len(b) {
++			return nil, cmp.Or(e, io.ErrUnexpectedEOF)
++		}
++	}
++	return b, nil
++}
++func puffinDVParse32(vector []byte, at int, high uint32, d *PuffinDeletionVector, l PuffinDVLimits) (int, error) {
++	bad := func() (int, error) { return 0, fmt.Errorf("invalid portable roaring container layout") }
++	start := at
++	if at < 0 || at > len(vector)-4 {
++		return bad()
++	}
++	cookie := binary.LittleEndian.Uint32(vector[at:])
++	at += 4
++	var count int
++	var runBits []byte
++	switch {
++	case cookie == 12346:
++		if at > len(vector)-4 {
++			return bad()
++		}
++		n := binary.LittleEndian.Uint32(vector[at:])
++		at += 4
++		if n > 65536 {
++			return bad()
++		}
++		count = int(n)
++	case cookie&0xffff == 12347:
++		count = int(cookie>>16) + 1
++		n := (count + 7) / 8
++		if n > len(vector)-at {
++			return bad()
++		}
++		runBits = vector[at : at+n]
++		at += n
++	default:
++		return bad()
++	}
++	if uint64(count) > l.MaxContainers-uint64(len(d.containers)) || count > (len(vector)-at)/4 {
++		return bad()
++	}
++	desc := vector[at : at+4*count]
++	at += 4 * count
++	var offsets []byte
++	if runBits == nil || count >= 4 {
++		if count > (len(vector)-at)/4 {
++			return bad()
++		}
++		offsets = vector[at : at+4*count]
++		at += 4 * count
++	}
++	prev := -1
++	for i := range count {
++		k := int(binary.LittleEndian.Uint16(desc[i*4:]))
++		card := int(binary.LittleEndian.Uint16(desc[i*4+2:])) + 1
++		if k <= prev {
++			return bad()
++		}
++		prev = k
++		if offsets != nil && uint64(binary.LittleEndian.Uint32(offsets[4*i:])) != uint64(at-start) {
++			return bad()
++		}
++		c := puffinDVContainer{base: uint64(high)<<32 | uint64(k)<<16, card: card, at: at}
++		switch {
++		case runBits != nil && runBits[i/8]&(1<<uint(i%8)) != 0:
++			c.kind = 'r'
++			if at > len(vector)-2 {
++				return bad()
++			}
++			runs := int(binary.LittleEndian.Uint16(vector[at:]))
++			c.n = 2 + 4*runs
++			if runs == 0 || c.n > len(vector)-at {
++				return bad()
++			}
++			last := -1
++			actual := 0
++			for j := range runs {
++				a := at + 2 + 4*j
++				lo := int(binary.LittleEndian.Uint16(vector[a:]))
++				hi := lo + int(binary.LittleEndian.Uint16(vector[a+2:]))
++				if lo <= last || hi > 65535 {
++					return bad()
++				}
++				actual += hi - lo + 1
++				last = hi
++			}
++			if actual != card {
++				return bad()
++			}
++		case card <= 4096:
++			c.kind = 'a'
++			c.n = card * 2
++			if c.n > len(vector)-at {
++				return bad()
++			}
++			last := -1
++			for j := range card {
++				v := int(binary.LittleEndian.Uint16(vector[at+2*j:]))
++				if v <= last {
++					return bad()
++				}
++				last = v
++			}
++		default:
++			c.kind = 'b'
++			c.n = 8192
++			if c.n > len(vector)-at {
++				return bad()
++			}
++			actual := 0
++			for j := range 1024 {
++				actual += bits.OnesCount64(binary.LittleEndian.Uint64(vector[at+8*j:]))
++			}
++			if actual != card {
++				return bad()
++			}
++		}
++		if uint64(card) > l.MaxPositions-d.cardinality {
++			return bad()
++		}
++		d.cardinality += uint64(card)
++		d.containers = append(d.containers, c)
++		at += c.n
++	}
++	return at, nil
++}
++
++// OpenPuffinDeletionVectorBlob accepts an exact manifest-addressed blob range.
++// The caller must separately establish its relation to the named data file.
++func OpenPuffinDeletionVectorBlob(r io.ReaderAt, size int64, l PuffinDVLimits) (*PuffinDeletionVector, error) {
++	bad := func() (*PuffinDeletionVector, error) { return nil, fmt.Errorf("invalid deletion-vector-v1 blob") }
++	if size < 20 || size > l.MaxBlobBytes || l.MaxContainers == 0 {
++		return bad()
++	}
++	b, e := puffinDVRead(r, 0, size)
++	if e != nil {
++		return nil, e
++	}
++	if uint64(binary.BigEndian.Uint32(b[:4]))+8 != uint64(size) || !bytes.Equal(b[4:8], []byte{0xd1, 0xd3, 0x39, 0x64}) || crc32.ChecksumIEEE(b[4:len(b)-4]) != binary.BigEndian.Uint32(b[len(b)-4:]) {
++		return bad()
++	}
++	v := b[8 : len(b)-4]
++	n := binary.LittleEndian.Uint64(v[:8])
++	at := 8
++	if n > uint64(len(v)-8)/12 {
++		return bad()
++	}
++	d := &PuffinDeletionVector{data: v}
++	var prev uint32
++	for i := uint64(0); i < n; i++ {
++		if at > len(v)-4 {
++			return bad()
++		}
++		hi := binary.LittleEndian.Uint32(v[at:])
++		at += 4
++		if hi > math.MaxInt32 || i > 0 && hi <= prev {
++			return bad()
++		}
++		prev = hi
++		at, e = puffinDVParse32(v, at, hi, d, l)
++		if e != nil {
++			return nil, e
++		}
++	}
++	if at != len(v) {
++		return bad()
++	}
++	return d, nil
++}
++
++type puffinDVBlobMeta struct {
++	Type        string            `json:"type"`
++	Fields      *[]int64          `json:"fields"`
++	Snapshot    *int64            `json:"snapshot-id"`
++	Sequence    *int64            `json:"sequence-number"`
++	Offset      *int64            `json:"offset"`
++	Length      *int64            `json:"length"`
++	Compression json.RawMessage   `json:"compression-codec"`
++	Properties  map[string]string `json:"properties"`
++}
++
++// Reject duplicate JSON object members before binding required directory fields.
++// This avoids taking one of two competing file identities from the same payload.
++func puffinDVJSONUnique(raw []byte) error {
++	d := json.NewDecoder(bytes.NewReader(raw))
++	d.UseNumber()
++	var value func(int) error
++	value = func(depth int) error {
++		if depth > 64 {
++			return fmt.Errorf("puffin footer nesting")
++		}
++		t, e := d.Token()
++		if e != nil {
++			return e
++		}
++		switch t {
++		case json.Delim('{'):
++			seen := map[string]bool{}
++			for d.More() {
++				k, e := d.Token()
++				if e != nil {
++					return e
++				}
++				key, ok := k.(string)
++				if !ok || seen[key] {
++					return fmt.Errorf("puffin footer object member")
++				}
++				seen[key] = true
++				if e = value(depth + 1); e != nil {
++					return e
++				}
++			}
++			t, e = d.Token()
++			if e != nil || t != json.Delim('}') {
++				return fmt.Errorf("puffin footer object")
++			}
++		case json.Delim('['):
++			for d.More() {
++				if e = value(depth + 1); e != nil {
++					return e
++				}
++			}
++			t, e = d.Token()
++			if e != nil || t != json.Delim(']') {
++				return fmt.Errorf("puffin footer array")
++			}
++		}
++		return nil
++	}
++	if e := value(0); e != nil {
++		return e
++	}
++	if _, e := d.Token(); e != io.EOF {
++		return fmt.Errorf("puffin footer trailing value")
++	}
++	return nil
++}
++
++// OpenPuffinDeletionVector checks the full uncompressed Puffin footer directory
++// and reads only the blob whose range, cardinality and data-file name match the
++// supplied manifest reference. Other blob types do not become deletion vectors.
++func OpenPuffinDeletionVector(r io.ReaderAt, size int64, ref PuffinDVReference, l PuffinDVLimits) (*PuffinDeletionVector, error) {
++	bad := func() (*PuffinDeletionVector, error) {
++		return nil, fmt.Errorf("invalid or mismatched puffin deletion-vector directory")
++	}
++	if r == nil || size < 16 || l.MaxBlobs <= 0 || ref.DataFile == "" || ref.Offset < 4 || ref.Length < 20 || ref.Length > l.MaxBlobBytes {
++		return bad()
++	}
++	start, e := puffinDVRead(r, 0, 4)
++	if e != nil {
++		return nil, e
++	}
++	end, e := puffinDVRead(r, size-12, 12)
++	if e != nil {
++		return nil, e
++	}
++	if string(start) != "PFA1" || string(end[8:]) != "PFA1" || binary.LittleEndian.Uint32(end[4:8]) != 0 {
++		return bad()
++	}
++	n := int64(int32(binary.LittleEndian.Uint32(end[:4])))
++	if n < 2 || n > l.MaxFooterBytes || n > size-20 {
++		return bad()
++	}
++	at := size - 12 - n
++	h, e := puffinDVRead(r, at-4, 4)
++	if e != nil {
++		return nil, e
++	}
++	if string(h) != "PFA1" {
++		return bad()
++	}
++	raw, e := puffinDVRead(r, at, n)
++	if e != nil {
++		return nil, e
++	}
++	if !utf8.Valid(raw) || puffinDVJSONUnique(raw) != nil {
++		return bad()
++	}
++	var foot struct {
++		Blobs *[]puffinDVBlobMeta `json:"blobs"`
++	}
++	if e = json.Unmarshal(raw, &foot); e != nil || foot.Blobs == nil || len(*foot.Blobs) > l.MaxBlobs {
++		return bad()
++	}
++	blobs := *foot.Blobs
++	for _, x := range blobs {
++		if x.Type == "" || x.Fields == nil || x.Snapshot == nil || x.Sequence == nil || x.Offset == nil || x.Length == nil || *x.Offset < 4 || *x.Length < 0 || *x.Offset > at-4 || *x.Length > at-4-*x.Offset {
++			return bad()
++		}
++	}
++	slices.SortFunc(blobs, func(a, b puffinDVBlobMeta) int { return cmp.Compare(*a.Offset, *b.Offset) })
++	last := int64(4)
++	found := false
++	for _, x := range blobs {
++		if *x.Offset < last {
++			return bad()
++		}
++		last = *x.Offset + *x.Length
++		if *x.Offset != ref.Offset || *x.Length != ref.Length {
++			continue
++		}
++		if found || x.Type != "deletion-vector-v1" || len(x.Compression) != 0 || *x.Snapshot != -1 || *x.Sequence != -1 || x.Properties["referenced-data-file"] != ref.DataFile {
++			return bad()
++		}
++		card, e := strconv.ParseUint(x.Properties["cardinality"], 10, 64)
++		if e != nil || strconv.FormatUint(card, 10) != x.Properties["cardinality"] || card != ref.Cardinality {
++			return bad()
++		}
++		found = true
++	}
++	if !found {
++		return bad()
++	}
++	d, e := OpenPuffinDeletionVectorBlob(io.NewSectionReader(r, ref.Offset, ref.Length), ref.Length, l)
++	if e != nil {
++		return nil, e
++	}
++	if d.cardinality != ref.Cardinality {
++		return bad()
++	}
++	return d, nil
++}
++func (d *PuffinDeletionVector) Cardinality() uint64 {
++	if d == nil {
++		return 0
++	}
++	return d.cardinality
++}
++func (d *PuffinDeletionVector) Contains(pos uint64) bool {
++	if d == nil || pos > math.MaxInt64 {
++		return false
++	}
++	base := pos &^ uint64(0xffff)
++	i, ok := slices.BinarySearchFunc(d.containers, base, func(c puffinDVContainer, k uint64) int { return cmp.Compare(c.base, k) })
++	if !ok {
++		return false
++	}
++	c := d.containers[i]
++	b := d.data[c.at : c.at+c.n]
++	v := uint16(pos)
++	switch c.kind {
++	case 'a':
++		j := sort.Search(c.card, func(j int) bool { return binary.LittleEndian.Uint16(b[j*2:]) >= v })
++		return j < c.card && binary.LittleEndian.Uint16(b[j*2:]) == v
++	case 'b':
++		return b[int(v)/8]&(1<<uint(v%8)) != 0
++	case 'r':
++		n := int(binary.LittleEndian.Uint16(b))
++		j := sort.Search(n, func(j int) bool {
++			a := 2 + 4*j
++			return uint32(binary.LittleEndian.Uint16(b[a:]))+uint32(binary.LittleEndian.Uint16(b[a+2:])) >= uint32(v)
++		})
++		return j < n && binary.LittleEndian.Uint16(b[2+4*j:]) <= v
++	}
++	return false
++}
++
++// VisitRange visits at most limit positions in [lo,hi), in ascending order.
++// The upper bound may be 2^63, one beyond the largest valid row position.
++func (d *PuffinDeletionVector) VisitRange(ctx context.Context, lo, hi, limit uint64, visit func(uint64) error) error {
++	if d == nil || ctx == nil || visit == nil || lo > hi || hi > uint64(math.MaxInt64)+1 {
++		return fmt.Errorf("puffin dv visit bounds")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	var n uint64
++	emit := func(v uint64) error {
++		if n >= limit {
++			return fmt.Errorf("puffin dv visit limit")
++		}
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		n++
++		return visit(v)
++	}
++	if lo == hi {
++		return nil
++	}
++	start := sort.Search(len(d.containers), func(i int) bool { return d.containers[i].base+65536 > lo })
++	for _, c := range d.containers[start:] {
++		if c.base >= hi {
++			break
++		}
++		b := d.data[c.at : c.at+c.n]
++		a, z := int(max(lo, c.base)-c.base), int(min(hi, c.base+65536)-c.base)
++		switch c.kind {
++		case 'a':
++			i := sort.Search(c.card, func(i int) bool { return int(binary.LittleEndian.Uint16(b[2*i:])) >= a })
++			for ; i < c.card; i++ {
++				v := int(binary.LittleEndian.Uint16(b[2*i:]))
++				if v >= z {
++					break
++				}
++				if e := emit(c.base + uint64(v)); e != nil {
++					return e
++				}
++			}
++		case 'b':
++			for i := a / 64; i < (z+63)/64; i++ {
++				w := binary.LittleEndian.Uint64(b[8*i:])
++				low, high := max(a-i*64, 0), min(z-i*64, 64)
++				w &= (^uint64(0) << uint(low)) & (^uint64(0) >> uint(64-high))
++				for w != 0 {
++					j := bits.TrailingZeros64(w)
++					if e := emit(c.base + uint64(i*64+j)); e != nil {
++						return e
++					}
++					w &= w - 1
++				}
++			}
++		case 'r':
++			runs := int(binary.LittleEndian.Uint16(b))
++			for i := range runs {
++				off := 2 + 4*i
++				low := int(binary.LittleEndian.Uint16(b[off:]))
++				high := low + int(binary.LittleEndian.Uint16(b[off+2:])) + 1
++				if low >= z {
++					break
++				}
++				for j := max(low, a); j < min(high, z); j++ {
++					if e := emit(c.base + uint64(j)); e != nil {
++						return e
++					}
++				}
++			}
++		}
++	}
++	return nil
++}
