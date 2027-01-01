@@ -1,0 +1,17 @@
+=== RUN   TestRecordImportSoftMemory5078
+    reference_test.go:70: genuine sources=1501 bytes=50390059 generations=13 wire=50457993
+    reference_test.go:138: soft_limit=9223372036854775807 rep=0 arm=0 held=50387883 spool=0 heap_before=2164656 sampled_peak=61655400 total_alloc=61301304 gc=5 pause_ms=4.000 wall_ms=429.555 exact=true
+    reference_test.go:138: soft_limit=9223372036854775807 rep=0 arm=1 held=0 spool=50387883 heap_before=4272232 sampled_peak=37324720 total_alloc=114469112 gc=31 pause_ms=19.571 wall_ms=523.452 exact=true
+    reference_test.go:138: soft_limit=9223372036854775807 rep=1 arm=1 held=0 spool=50387883 heap_before=1116368 sampled_peak=41090048 total_alloc=114175184 gc=31 pause_ms=26.752 wall_ms=1884.178 exact=true
+    reference_test.go:138: soft_limit=9223372036854775807 rep=1 arm=0 held=50387883 spool=0 heap_before=1117264 sampled_peak=61718392 total_alloc=61302440 gc=5 pause_ms=0.604 wall_ms=211.680 exact=true
+    reference_test.go:138: soft_limit=67108864 rep=0 arm=0 held=50387883 spool=0 heap_before=4274776 sampled_peak=57765880 total_alloc=60959400 gc=15 pause_ms=3.620 wall_ms=272.701 exact=true
+    reference_test.go:138: soft_limit=67108864 rep=0 arm=1 held=0 spool=50387883 heap_before=2176776 sampled_peak=36873752 total_alloc=114337728 gc=36 pause_ms=13.709 wall_ms=434.424 exact=true
+    reference_test.go:138: soft_limit=67108864 rep=1 arm=1 held=0 spool=50387883 heap_before=1118368 sampled_peak=37326416 total_alloc=114436440 gc=33 pause_ms=50.284 wall_ms=1669.375 exact=true
+    reference_test.go:138: soft_limit=67108864 rep=1 arm=0 held=50387883 spool=0 heap_before=1118480 sampled_peak=57918792 total_alloc=61302560 gc=32 pause_ms=10.448 wall_ms=369.262 exact=true
+    reference_test.go:138: soft_limit=100663296 rep=0 arm=0 held=50387883 spool=0 heap_before=2177080 sampled_peak=61789536 total_alloc=61301496 gc=5 pause_ms=0.331 wall_ms=215.751 exact=true
+    reference_test.go:138: soft_limit=100663296 rep=0 arm=1 held=0 spool=50387883 heap_before=1119728 sampled_peak=52503936 total_alloc=113304776 gc=27 pause_ms=7.019 wall_ms=484.273 exact=true
+    reference_test.go:138: soft_limit=100663296 rep=1 arm=1 held=0 spool=50387883 heap_before=1119904 sampled_peak=37707968 total_alloc=114437648 gc=34 pause_ms=14.724 wall_ms=2200.314 exact=true
+    reference_test.go:138: soft_limit=100663296 rep=1 arm=0 held=50387883 spool=0 heap_before=1120384 sampled_peak=61559592 total_alloc=61219032 gc=5 pause_ms=1.406 wall_ms=434.218 exact=true
+--- PASS: TestRecordImportSoftMemory5078 (12.44s)
+PASS
+ok  	command-line-arguments	12.467s
