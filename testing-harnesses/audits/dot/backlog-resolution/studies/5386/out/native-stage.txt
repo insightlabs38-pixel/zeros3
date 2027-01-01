@@ -1,0 +1,40 @@
+=== RUN   TestNativeRelationalSpillPages5386
+    reference_test.go:184: order=-1 page=4096 level=1 pages=1252 raw=4982463 framed=2369664 rawExtent=5128192 framedExtent=5128192 declined=0 compress=90.644429ms decode=74.459149ms
+    reference_test.go:184: order=-1 page=4096 level=3 pages=1252 raw=4982463 framed=2308331 rawExtent=5128192 framedExtent=5128192 declined=0 compress=109.666381ms decode=67.775769ms
+    reference_test.go:184: order=-1 page=16384 level=1 pages=307 raw=4982463 framed=2189025 rawExtent=5021696 framedExtent=2510848 declined=0 compress=57.207174ms decode=42.637159ms
+    reference_test.go:184: order=-1 page=16384 level=3 pages=307 raw=4982463 framed=2143851 rawExtent=5021696 framedExtent=2510848 declined=0 compress=71.728926ms decode=45.133139ms
+    reference_test.go:184: order=-1 page=65536 level=1 pages=77 raw=4982463 framed=2125302 rawExtent=4993024 framedExtent=2220032 declined=0 compress=39.761ms decode=37.62274ms
+    reference_test.go:184: order=-1 page=65536 level=3 pages=77 raw=4982463 framed=2092139 rawExtent=4993024 framedExtent=2195456 declined=0 compress=62.599117ms decode=36.570753ms
+    reference_test.go:184: order=0 page=4096 level=1 pages=1247 raw=4982463 framed=2286320 rawExtent=5107712 framedExtent=5107712 declined=0 compress=97.936607ms decode=70.786675ms
+    reference_test.go:184: order=0 page=4096 level=3 pages=1247 raw=4982463 framed=2226216 rawExtent=5107712 framedExtent=5107712 declined=0 compress=99.70174ms decode=93.352722ms
+    reference_test.go:184: order=0 page=16384 level=1 pages=307 raw=4982463 framed=2113169 rawExtent=5017600 framedExtent=2510848 declined=0 compress=62.645694ms decode=42.131961ms
+    reference_test.go:184: order=0 page=16384 level=3 pages=307 raw=4982463 framed=2067183 rawExtent=5017600 framedExtent=2510848 declined=0 compress=268.858781ms decode=545.088529ms
+    reference_test.go:184: order=0 page=65536 level=1 pages=77 raw=4982463 framed=2071050 rawExtent=4993024 framedExtent=2215936 declined=0 compress=55.84799ms decode=45.764723ms
+    reference_test.go:184: order=0 page=65536 level=3 pages=77 raw=4982463 framed=2030612 rawExtent=4993024 framedExtent=2158592 declined=0 compress=64.932413ms decode=38.332135ms
+    reference_test.go:184: order=2 page=4096 level=1 pages=1256 raw=4982463 framed=2318915 rawExtent=5144576 framedExtent=5144576 declined=0 compress=140.411208ms decode=99.859587ms
+    reference_test.go:184: order=2 page=4096 level=3 pages=1256 raw=4982463 framed=2256078 rawExtent=5144576 framedExtent=5144576 declined=0 compress=128.789236ms decode=69.720244ms
+    reference_test.go:184: order=2 page=16384 level=1 pages=307 raw=4982463 framed=2125154 rawExtent=5021696 framedExtent=2510848 declined=0 compress=70.208748ms decode=62.133058ms
+    reference_test.go:184: order=2 page=16384 level=3 pages=307 raw=4982463 framed=2078695 rawExtent=5021696 framedExtent=2510848 declined=0 compress=111.075676ms decode=60.527855ms
+    reference_test.go:184: order=2 page=65536 level=1 pages=77 raw=4982463 framed=2076097 rawExtent=4993024 framedExtent=2203648 declined=0 compress=48.310287ms decode=43.544171ms
+    reference_test.go:184: order=2 page=65536 level=3 pages=77 raw=4982463 framed=2034855 rawExtent=4993024 framedExtent=2170880 declined=0 compress=73.464802ms decode=45.784774ms
+    reference_test.go:184: order=4 page=4096 level=1 pages=1252 raw=4982463 framed=2369220 rawExtent=5128192 framedExtent=5128192 declined=0 compress=93.435322ms decode=95.993451ms
+    reference_test.go:184: order=4 page=4096 level=3 pages=1252 raw=4982463 framed=2321665 rawExtent=5128192 framedExtent=5128192 declined=0 compress=94.718601ms decode=60.679241ms
+    reference_test.go:184: order=4 page=16384 level=1 pages=307 raw=4982463 framed=2186719 rawExtent=5021696 framedExtent=2510848 declined=0 compress=321.908662ms decode=570.936886ms
+    reference_test.go:184: order=4 page=16384 level=3 pages=307 raw=4982463 framed=2151138 rawExtent=5021696 framedExtent=2510848 declined=0 compress=116.046811ms decode=67.047216ms
+    reference_test.go:184: order=4 page=65536 level=1 pages=77 raw=4982463 framed=2124310 rawExtent=4993024 framedExtent=2224128 declined=0 compress=56.278288ms decode=52.312112ms
+    reference_test.go:184: order=4 page=65536 level=3 pages=77 raw=4982463 framed=2092020 rawExtent=4993024 framedExtent=2195456 declined=0 compress=170.933487ms decode=90.428167ms
+    reference_test.go:184: order=5 page=4096 level=1 pages=1253 raw=4982463 framed=2436738 rawExtent=5132288 framedExtent=5132288 declined=0 compress=120.471718ms decode=82.898956ms
+    reference_test.go:184: order=5 page=4096 level=3 pages=1253 raw=4982463 framed=2363708 rawExtent=5132288 framedExtent=5132288 declined=0 compress=109.696567ms decode=64.283665ms
+    reference_test.go:184: order=5 page=16384 level=1 pages=307 raw=4982463 framed=2227128 rawExtent=5021696 framedExtent=2510848 declined=0 compress=71.627765ms decode=62.695292ms
+    reference_test.go:184: order=5 page=16384 level=3 pages=307 raw=4982463 framed=2162183 rawExtent=5021696 framedExtent=2510848 declined=0 compress=91.494979ms decode=52.614236ms
+    reference_test.go:184: order=5 page=65536 level=1 pages=77 raw=4982463 framed=2154644 rawExtent=4993024 framedExtent=2306048 declined=0 compress=55.357746ms decode=44.921682ms
+    reference_test.go:184: order=5 page=65536 level=3 pages=77 raw=4982463 framed=2098970 rawExtent=4993024 framedExtent=2236416 declined=0 compress=70.727238ms decode=47.212078ms
+    reference_test.go:184: order=6 page=4096 level=1 pages=1256 raw=4982463 framed=2770059 rawExtent=5144576 framedExtent=5144576 declined=0 compress=119.570698ms decode=99.893985ms
+    reference_test.go:184: order=6 page=4096 level=3 pages=1256 raw=4982463 framed=2691380 rawExtent=5144576 framedExtent=5144576 declined=0 compress=415.015588ms decode=509.922132ms
+    reference_test.go:184: order=6 page=16384 level=1 pages=307 raw=4982463 framed=2504208 rawExtent=5017600 framedExtent=3035136 declined=0 compress=62.411431ms decode=62.837594ms
+    reference_test.go:184: order=6 page=16384 level=3 pages=307 raw=4982463 framed=2428461 rawExtent=5017600 framedExtent=2510848 declined=0 compress=77.326534ms decode=48.039097ms
+    reference_test.go:184: order=6 page=65536 level=1 pages=77 raw=4982463 framed=2381351 rawExtent=4993024 framedExtent=2498560 declined=0 compress=40.017548ms decode=32.71889ms
+    reference_test.go:184: order=6 page=65536 level=3 pages=77 raw=4982463 framed=2302869 rawExtent=4993024 framedExtent=2498560 declined=0 compress=70.399696ms decode=49.565209ms
+--- PASS: TestNativeRelationalSpillPages5386 (8.04s)
+PASS
+ok  	command-line-arguments	8.060s

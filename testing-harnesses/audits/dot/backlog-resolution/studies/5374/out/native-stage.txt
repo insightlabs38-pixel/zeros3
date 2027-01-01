@@ -1,0 +1,9 @@
+=== RUN   TestNativeAdjacencySlab5374
+    reference_test.go:98: actual pages128 slab0 allocs8576 B843640 elapsed1.949671ms
+    reference_test.go:98: actual pages128 slab64 allocs2976 B904064 elapsed2.206003ms
+    reference_test.go:98: actual pages128 slab128 allocs1590 B840944 elapsed2.588226ms
+    reference_test.go:98: actual pages128 slab256 allocs1017 B833840 elapsed1.508102ms
+    reference_test.go:98: actual pages128 slab512 allocs753 B823883 elapsed3.732055ms
+--- PASS: TestNativeAdjacencySlab5374 (1.59s)
+PASS
+ok  	command-line-arguments	1.801s

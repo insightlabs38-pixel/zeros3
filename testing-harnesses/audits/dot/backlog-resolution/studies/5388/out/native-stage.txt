@@ -1,0 +1,28 @@
+=== RUN   TestActualRelationalExtentTrace5388
+    reference_test.go:304: sort-0-limit-1 budget=262144 events=4176 stock=5181440 livePeak=5181440 splitOnly=5181440 splitCount=0 coalesce=5181440 splits=172 merged=1436 written=8294139 read=8294139
+    reference_test.go:304: sort-0-limit1000 budget=262144 events=2732 stock=5177344 livePeak=5177344 splitOnly=5177344 splitCount=0 coalesce=5177344 splits=21 merged=1284 written=5414237 read=709687
+    reference_test.go:304: sort-4-limit-1 budget=262144 events=4168 stock=5128192 livePeak=5128192 splitOnly=5128192 splitCount=0 coalesce=5128192 splits=0 merged=1251 written=8294139 read=8294139
+    reference_test.go:304: sort-4-limit1000 budget=262144 events=2742 stock=5132288 livePeak=5132288 splitOnly=5132288 splitCount=0 coalesce=5132288 splits=1 merged=1253 written=5450493 read=793071
+    reference_test.go:304: sort-6-limit-1 budget=262144 events=4194 stock=5201920 livePeak=5201920 splitOnly=5201920 splitCount=0 coalesce=5201920 splits=48 merged=1317 written=8294139 read=8294139
+    reference_test.go:304: sort-6-limit1000 budget=262144 events=2762 stock=5197824 livePeak=5197824 splitOnly=5197824 splitCount=0 coalesce=5197824 splits=11 merged=1279 written=5450764 read=766389
+    reference_test.go:304: sort-0-limit-1 budget=1048576 events=2502 stock=5124096 livePeak=5124096 splitOnly=5124096 splitCount=0 coalesce=5124096 splits=0 merged=1250 written=4982463 read=4982463
+    reference_test.go:304: sort-0-limit1000 budget=1048576 events=218 stock=446464 livePeak=446464 splitOnly=446464 splitCount=0 coalesce=446464 splits=0 merged=108 written=435552 read=217352
+    reference_test.go:304: sort-4-limit-1 budget=1048576 events=2504 stock=5128192 livePeak=5128192 splitOnly=5128192 splitCount=0 coalesce=5128192 splits=0 merged=1251 written=4982463 read=4982463
+    reference_test.go:304: sort-4-limit1000 budget=1048576 events=112 stock=229376 livePeak=229376 splitOnly=229376 splitCount=0 coalesce=229376 splits=0 merged=55 written=220358 read=220358
+    reference_test.go:304: sort-6-limit-1 budget=1048576 events=2510 stock=5140480 livePeak=5140480 splitOnly=5140480 splitCount=0 coalesce=5140480 splits=0 merged=1254 written=4982463 read=4982463
+    reference_test.go:304: sort-6-limit1000 budget=1048576 events=350 stock=716800 livePeak=716800 splitOnly=716800 splitCount=0 coalesce=716800 splits=0 merged=174 written=692678 read=242439
+    reference_test.go:304: sort-0-limit-1 budget=4194304 events=614 stock=5021696 livePeak=5021696 splitOnly=5021696 splitCount=0 coalesce=5021696 splits=0 merged=306 written=4982463 read=4982463
+    reference_test.go:304: sort-0-limit1000 budget=4194304 events=0 stock=0 livePeak=0 splitOnly=0 splitCount=0 coalesce=0 splits=0 merged=0 written=0 read=0
+    reference_test.go:304: sort-4-limit-1 budget=4194304 events=614 stock=5021696 livePeak=5021696 splitOnly=5021696 splitCount=0 coalesce=5021696 splits=0 merged=306 written=4982463 read=4982463
+    reference_test.go:304: sort-4-limit1000 budget=4194304 events=0 stock=0 livePeak=0 splitOnly=0 splitCount=0 coalesce=0 splits=0 merged=0 written=0 read=0
+    reference_test.go:304: sort-6-limit-1 budget=4194304 events=614 stock=5021696 livePeak=5021696 splitOnly=5021696 splitCount=0 coalesce=5021696 splits=0 merged=306 written=4982463 read=4982463
+    reference_test.go:304: sort-6-limit1000 budget=4194304 events=0 stock=0 livePeak=0 splitOnly=0 splitCount=0 coalesce=0 splits=0 merged=0 written=0 read=0
+    reference_test.go:330: join-build0 budget=262144 events=4536 stock=8298496 livePeak=8298496 splitOnly=8298496 splitCount=0 coalesce=8298496 splits=0 merged=2025 written=8765905 read=8765905
+    reference_test.go:330: join-build1 budget=262144 events=2466 stock=5050368 livePeak=5050368 splitOnly=5050368 splitCount=0 coalesce=5050368 splits=0 merged=1232 written=4815155 read=4815155
+    reference_test.go:330: join-build0 budget=1048576 events=3812 stock=7806976 livePeak=7806976 splitOnly=7806976 splitCount=0 coalesce=7806976 splits=0 merged=1905 written=7464962 read=7464962
+    reference_test.go:330: join-build1 budget=1048576 events=1382 stock=2830336 livePeak=2830336 splitOnly=2830336 splitCount=0 coalesce=2830336 splits=0 merged=690 written=2702187 read=2702187
+    reference_test.go:330: join-build0 budget=4194304 events=448 stock=3584000 livePeak=3584000 splitOnly=3584000 splitCount=0 coalesce=3584000 splits=0 merged=223 written=3523684 read=3523684
+    reference_test.go:330: join-build1 budget=4194304 events=0 stock=0 livePeak=0 splitOnly=0 splitCount=0 coalesce=0 splits=0 merged=0 written=0 read=0
+--- PASS: TestActualRelationalExtentTrace5388 (3.54s)
+PASS
+ok  	command-line-arguments	3.564s
