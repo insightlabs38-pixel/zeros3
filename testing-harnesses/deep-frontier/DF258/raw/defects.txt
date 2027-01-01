@@ -1,0 +1,32 @@
+none planted: pass
+0 caught facts: less than what is below the least TestDF258PlanModel
+1 caught facts: equal to the greatest is left out TestDF258PlanModel
+2 caught facts: -0 is not 0 TestDF258Facts
+3 caught facts: a cut greatest value is its beginning TestDF258Facts
+4 caught facts: not of nothing is nothing TestDF258PlanModel
+5 caught facts: nobody asks for null TestDF258PlanModel
+6 caught facts: of leaves that were not all seen TestDF258PlanModel
+7 caught facts: of a part of a leaf TestDF258Learned
+8 caught facts: of another schema TestDF258Learned
+9 caught facts: large values have no bounds, and nobody says so TestDF258Analyze
+10 caught join: null equals null TestDF258PlanModel
+11 caught join: equal hashes are equal values TestDF258PlanModel
+12 caught join: the hash takes bits of floats TestDF258PlanModel
+13 caught join: the next part begins one row late TestDF258PlanModel
+14 caught join: one part only TestDF258PlanModel
+15 caught join: bytes of text are not counted TestDF258Refused
+16 caught join: memory is not counted TestDF258PlanModel
+17 caught lookup: a row comes once for each that asks TestDF258PlanModel
+18 caught lookup: the expression is not asked TestDF258PlanModel
+19 caught lookup: after the switch the batch is lost TestDF258PlanModel
+20 caught order: ties as they come TestDF258PlanModel
+21 caught order: null after values TestDF258PlanModel
+22 caught fields after: of the wrong row TestDF258PlanModel
+23 caught limit: one row more TestDF258PlanModel
+24 caught budget of rows TestDF258Refused
+25 caught order: a condition is judged twice TestDF258Order
+26 caught counted: of another generation TestDF258Learned
+27 caught sample: two expressions have nothing to do with each other TestDF258Estimates
+28 caught sample: that of an older generation is not said to be TestDF258PlanModel
+29 caught an open plan stays open TestDF258Refused
+missed or not planted: []
