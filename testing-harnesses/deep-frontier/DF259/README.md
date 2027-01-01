@@ -47,7 +47,7 @@ other; **one instant, by the capture's way (16zj), pinned until the last row**. 
 | the same, in groups | 87 ms | a client that reads both 1169 |
 
   First row of 6M after 10 ms (a table alone) and 151 ms (joined to 1.5M); 3.0 to 3.5M rows a second.
-- tests.txt: @TESTS@. defects.txt: 35 planted, 35 caught; 9 were missed at first, and two of these showed code that did nothing, which is gone. Fuzz of the parser and rewriter.
+- tests.txt: the group's 54 tests and 66 of the paths that the merge changed, in both modes; race of 16. defects.txt: 34 planted, 34 caught; 9 were missed at first, and two of these showed code that did nothing, which is gone. Fuzz of the parser and rewriter.
 
 ## Negatives and limits
 - **DuckDB is 6 to 43 times faster** (15 over all). Joins and groups are pulled by one goroutine and take rows as bytes; only page decoding is parallel. This is no analytical engine: it asks what the store holds, where it is, at a cut, with exact sums.
@@ -56,4 +56,4 @@ other; **one instant, by the capture's way (16zj), pinned until the last row**. 
 - Refused: windows, FULL JOIN, INTERSECT, EXCEPT, GROUPING SETS, recursion, LATERAL, EXISTS or IN below OR, values of subqueries that depend on the row other than one aggregate found by equality. Types: no time of day, intervals or nested columns.
 - Collections have no dates: a kept date is a timestamp. LIMIT without ORDER BY gives any rows.
 - One store; the instant is that of its roots, and says nothing of two servers.
-@GATES@
+- Gates: raw/gate.txt.

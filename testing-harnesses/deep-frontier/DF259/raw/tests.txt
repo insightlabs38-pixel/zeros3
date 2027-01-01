@@ -1,0 +1,26 @@
+# Targeted lanes on the combined tree, zeros3.go blob d73fae9053e9de0fa35dbe0f09625b228c1411e1. Go 1.27.5, 4 vCPU
+normal -test.run 'DF25[6-9]': 54 pass, 0 fail, 2 skip
+retire-all -test.run 'DF25[6-9]': 54 pass, 0 fail, 2 skip
+normal -test.run 'TestDF(213|242|244|245|246|247)': 66 pass, 0 fail, 0 skip
+retire-all -test.run 'TestDF(213|242|244|245|246|247)': 66 pass, 0 fail, 0 skip
+(the 2 that skipped are in the lab file now: they want directories of queries)
+TestDF257Deep after its repair: 32 of 32
+## race
+--- PASS: TestDF256Files (1.80s)
+--- PASS: TestDF256Life (2.48s)
+--- PASS: TestDF256Tables (0.16s)
+--- PASS: TestDF256Concurrent (0.16s)
+--- PASS: TestDF257Relate (0.85s)
+--- PASS: TestDF258PlanModel (23.89s)
+--- PASS: TestDF258Facts (1.62s)
+--- PASS: TestDF259Golden (1.71s)
+--- PASS: TestDF259Tables (0.79s)
+--- PASS: TestDF259Index (1.41s)
+--- PASS: TestDF259Limits (17.78s)
+--- PASS: TestDF259Cut (0.35s)
+--- PASS: TestDF259Into (0.14s)
+--- PASS: TestDF259IntoCrash (0.12s)
+--- PASS: TestDF259Serve (0.26s)
+--- PASS: FuzzDF258Facts (0.00s)
+PASS
+## fuzz: FuzzDF259Parse 40 s on DF259's own tree, no finding

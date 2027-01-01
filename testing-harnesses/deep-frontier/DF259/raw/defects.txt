@@ -1,0 +1,35 @@
+-1 nothing planted: NOT SEEN
+ 0 NOT IN does not know nulls of the subquery: TestDF259Golden, TestDF259Serve, TestDF259Tables
+ 1 a count over nothing is null: TestDF259Golden
+ 2 a left join becomes an inner one for any condition: TestDF259Golden, TestDF259Serve
+ 3 the common part of an OR replaces it: TestDF259Golden, TestDF259Tables
+ 4 conditions on groups go below any group: FuzzDF259Parse, TestDF259Golden, TestDF259Into, TestDF259IntoCrash, TestDF259Serve
+ 5 a limit does not hold conditions back: TestDF259Golden
+ 6 what can fail is judged first: TestDF259Golden
+ 7 what can fail goes below joins: TestDF259Tables
+ 8 nulls come last in any order: TestDF259Golden
+ 9 two columns that fit: the first is taken: TestDF259Refused
+10 a subquery as a value may have many rows: TestDF259Refused
+11 -0 comes before 0: TestDF259Golden
+12 division by zero of floats is infinite: TestDF259Refused
+13 LIKE goes back one character too far: TestDF259Golden, TestDF259Values
+14 SUBSTRING from before the text: TestDF259Values
+15 months end on the same day: TestDF259Values
+16 a cast of a time to a date rounds to the nearest: TestDF259Tables, TestDF259Values
+17 the instant is not one: heads are read when they are opened: TestDF259Cut
+18 another cut is taken: TestDF259Command, TestDF259Cut
+19 the cut does not say which generations: TestDF259Cut
+20 another owner reads a source: TestDF259Serve
+21 another owner replaces a collection: TestDF259Serve
+22 a source that changed is not noticed: TestDF259Into
+23 a stage stays: TestDF259Into
+24 what was kept does not say from which cut: TestDF259Into
+25 sources are not let go: TestDF259Cut, TestDF259Limits, TestDF259Refused
+26 memory is not given back: TestDF259Cut, TestDF259Golden, TestDF259Index, TestDF259Limits, TestDF259Params, TestDF259Refused, TestDF259Tables, TestDF259Values
+27 an answer that fails ends as if it were whole: TestDF259Serve
+28 a client does not miss the end: TestDF259Serve
+29 a semi join goes to the other side of a join: TestDF259Golden
+30 the key of a kept bag is not counted on: TestDF259Into, TestDF259IntoCrash
+31 dates of a table are days of another epoch: TestDF259Command, TestDF259Tables, TestDF259Values
+32 a parameter is text of the query: TestDF259Params
+33 group keys that are equal expressions are two: TestDF259Golden, TestDF259Tables

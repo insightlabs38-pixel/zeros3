@@ -18,5 +18,5 @@
 - Own feature done: section 16zz21, zeros3_df259_test.go, testdata/df259, lab (tag df259lab), code/, raw/. Report: README.md.
 - Integrated, all READY, released, on the same pin, identities checked: DF256 cb7e8ac4, DF257 ed30ea26, DF258 d84ad576 (merge commits; code/merge.py merges section by section). Trial merges of earlier heads are in the history.
 - Done on the combined tree: the group's tests and DF213, DF242, DF244-DF247 in both modes (120 pass in each), source map, producer sums, TPC-H, random queries.
-- Next: race lane and defects on the combined tree (raw/tests.txt, raw/defects.txt); costs of the new tests (t1run -add-costs); freeze; scripts/validate.sh fast, then authority, each once (VALIDATE_LOG_DIR=/tmp/v259); raw/gate.txt;
-  markers; fast-forward research/next.
+- Race, defects, costs of the 54 new tests: done (raw/). Candidate frozen with this commit: zeros3.go blob d73fae9053e9de0fa35dbe0f09625b228c1411e1.
+- Next: scripts/validate.sh fast, then authority, each once (VALIDATE_LOG_DIR=/tmp/v259); raw/gate.txt; markers; fast-forward research/next.
