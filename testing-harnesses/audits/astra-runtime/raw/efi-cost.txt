@@ -1,0 +1,157 @@
+lone exe/0/1/23 0 perGET pipeline=1.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=17142188.000 consumed=17142188.000 launched=2.000 discarded=0.000 taskBytes=16905905.000 expanded=17142188.000 logical=0.000 charged=0.000
+lone exe/0/1/23 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=17142188.000 logical=0.000 charged=0.000
+lone exe/0/1/23 2 perGET pipeline=1.000 inline=2.000 demandB=2757950.000 overlap=1.000 withheld=7.000 pressure=0.000 materialized=14384238.000 consumed=14384238.000 launched=2.000 discarded=0.000 taskBytes=14384238.000 expanded=17142188.000 logical=0.000 charged=0.000
+lone exe/0/1/23 2-0 cpuUSop delta 3831.1 omit1 -731.2 8393.4 lower 3 ctlInterblockAbs 3253.7 trialFirst 8393.4 trialLast -759.6
+lone exe/0/1/23 2-1 cpuUSop delta 5922.85 omit1 5327.9 6517.8 lower 0 ctlInterblockAbs 2412.5 trialFirst 4702.7 trialLast 12805.1
+lone exe/0/1/23 2-0 first95 delta 1998.0 omit1 1479.0 2517.0 lower 2 ctlInterblockAbs 286.0 trialFirst 1479.0 trialLast 2517.0
+lone exe/0/1/23 2-1 first95 delta 886.5 omit1 520.0 1253.0 lower 2 ctlInterblockAbs 754.0 trialFirst 1253.0 trialLast -691.0
+lone exe/0/1/23 2-0 p99 delta 42483.5 omit1 40440.0 44527.0 lower 0 ctlInterblockAbs 9300.0 trialFirst 44527.0 trialLast 30655.0
+lone exe/0/1/23 2-1 p99 delta -14600.5 omit1 -15066.0 -14135.0 lower 4 ctlInterblockAbs 22641.0 trialFirst -15066.0 trialLast 34930.0
+lone exe/0/1/23 2-1 preads delta 5.0 omit1 5.0 5.0 lower 0 ctlInterblockAbs 0.0 trialFirst 5.0 trialLast 5.0
+lone exe/0/1/23 2-0 taskBytes delta -2521667.0 omit1 -2521667.0 -2521667.0 lower 6 ctlInterblockAbs 0.0 trialFirst -2521667.0 trialLast -2521667.0
+lone exe/0/1/23 2-1 taskBytes delta 14384238.0 omit1 14384238.0 14384238.0 lower 0 ctlInterblockAbs 0.0 trialFirst 14384238.0 trialLast 14384238.0
+cut exe/0/1/73 0 perGET pipeline=0.199 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=1677669.171 consumed=297900.582 launched=0.397 discarded=1392138.226 taskBytes=1630736.247 expanded=2157375.363 logical=9513.514 charged=95161.863
+cut exe/0/1/73 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=457711.452 logical=0.000 charged=14364.055
+cut exe/0/1/73 2 perGET pipeline=0.514 inline=1.027 demandB=238367.774 overlap=0.000 withheld=2.055 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=447274.747 logical=2926.808 charged=10773.041
+cut exe/0/1/73 2-0 cpuUSop delta -7867.05 omit1 -8295.2 -7438.9 lower 6 ctlInterblockAbs 1539.9 trialFirst -7438.9 trialLast -8295.2
+cut exe/0/1/73 2-1 cpuUSop delta -102.5 omit1 -166.4 -38.6 lower 4 ctlInterblockAbs 175.7 trialFirst -166.4 trialLast -38.6
+cut exe/0/1/73 2-0 first95 delta -3997.5 omit1 -4084.0 -3911.0 lower 6 ctlInterblockAbs 1638.0 trialFirst -3911.0 trialLast -4488.0
+cut exe/0/1/73 2-1 first95 delta -83.0 omit1 -282.0 116.0 lower 3 ctlInterblockAbs 808.0 trialFirst 116.0 trialLast -282.0
+cut exe/0/1/73 2-0 p99 delta -14270.0 omit1 -14644.0 -13896.0 lower 6 ctlInterblockAbs 1686.0 trialFirst -14644.0 trialLast -13896.0
+cut exe/0/1/73 2-1 p99 delta 11.0 omit1 -1037.0 1059.0 lower 3 ctlInterblockAbs 1504.0 trialFirst -2047.0 trialLast 1059.0
+cut exe/0/1/73 2-0 packBop delta -725804.0 omit1 -782759.0 -668849.0 lower 6 ctlInterblockAbs 29906.0 trialFirst -668849.0 trialLast -782759.0
+cut exe/0/1/73 2-1 packBop delta -450018.0 omit1 -492020.0 -408016.0 lower 6 ctlInterblockAbs 0.0 trialFirst -408016.0 trialLast -552022.0
+cut exe/0/1/73 2-0 preads delta -0.11 omit1 -0.11 -0.11 lower 6 ctlInterblockAbs 0.06 trialFirst -0.14 trialLast -0.11
+cut exe/0/1/73 2-1 preads delta 0.515 omit1 0.47 0.56 lower 0 ctlInterblockAbs 0.0 trialFirst 0.47 trialLast 0.63
+cut exe/0/1/73 2-0 expanded delta -1714114.7602 omit1 -1813418.4794 -1614811.0411 lower 6 ctlInterblockAbs 182992.6712 trialFirst -1614811.0411 trialLast -1813418.4794
+cut exe/0/1/73 2-1 expanded delta -6280.2123 omit1 -8302.8904 -4257.5342 lower 4 ctlInterblockAbs 16742.0685 trialFirst -12033.4247 trialLast -4257.5342
+cut exe/0/1/73 2-0 logical delta -6586.7055 omit1 -6755.8767 -6417.5343 lower 6 ctlInterblockAbs 12625.6987 trialFirst -5853.6164 trialLast -6755.8767
+cut exe/0/1/73 2-1 logical delta 2926.8082 omit1 0.0 5853.6164 lower 0 ctlInterblockAbs 0.0 trialFirst 0.0 trialLast 5853.6164
+cut exe/0/1/73 2-0 taskBytes delta -1630736.2465 omit1 -1700614.5479 -1560857.9452 lower 6 ctlInterblockAbs 139756.6027 trialFirst -1560857.9452 trialLast -1700614.5479
+cut exe/0/1/73 2-0 charged delta -89775.3425 omit1 -93366.3562 -86184.3288 lower 6 ctlInterblockAbs 25137.0959 trialFirst -86184.3288 trialLast -96957.3699
+cut exe/0/1/73 2-1 charged delta -3591.0137 omit1 -3591.0137 -3591.0137 lower 4 ctlInterblockAbs 14364.0548 trialFirst -14364.0548 trialLast -3591.0137
+cut exe/309/1/73 0 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=361449.000 logical=0.000 charged=0.000
+cut exe/309/1/73 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=361449.000 logical=0.000 charged=0.000
+cut exe/309/1/73 2 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=361449.000 logical=0.000 charged=0.000
+cut exe/309/1/73 2-0 cpuUSop delta 5.75 omit1 0.9 10.6 lower 2 ctlInterblockAbs 33.5 trialFirst 10.6 trialLast 0.9
+cut exe/309/1/73 2-1 cpuUSop delta 56.3 omit1 39.0 73.6 lower 1 ctlInterblockAbs 52.1 trialFirst 39.0 trialLast 73.6
+cut exe/309/1/73 2-0 first95 delta 52.5 omit1 18.0 87.0 lower 2 ctlInterblockAbs 160.0 trialFirst 93.0 trialLast -55.0
+cut exe/309/1/73 2-1 first95 delta 17.0 omit1 14.0 20.0 lower 2 ctlInterblockAbs 146.0 trialFirst 20.0 trialLast 14.0
+cut exe/309/1/73 2-0 p99 delta -690.5 omit1 -808.0 -573.0 lower 4 ctlInterblockAbs 848.0 trialFirst -573.0 trialLast -808.0
+cut exe/309/1/73 2-1 p99 delta 146.5 omit1 -20.0 313.0 lower 3 ctlInterblockAbs 822.0 trialFirst -20.0 trialLast 313.0
+later exe/0/1/41 0 perGET pipeline=0.061 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=540412.939 consumed=143620.049 launched=0.122 discarded=396792.890 taskBytes=526005.439 expanded=1845140.561 logical=0.000 charged=380428.488
+later exe/0/1/41 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=1354472.780 logical=0.000 charged=358050.341
+later exe/0/1/41 2 perGET pipeline=0.085 inline=0.171 demandB=115588.354 overlap=0.000 withheld=0.341 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=1354035.000 logical=0.000 charged=335672.195
+later exe/0/1/41 2-0 cpuUSop delta -1803.7 omit1 -2088.9 -1518.5 lower 5 ctlInterblockAbs 135.8 trialFirst -3351.2 trialLast -677.4
+later exe/0/1/41 2-1 cpuUSop delta -46.85 omit1 -217.4 123.7 lower 3 ctlInterblockAbs 405.4 trialFirst -217.4 trialLast 214.9
+later exe/0/1/41 2-0 first95 delta -449.5 omit1 -574.0 -325.0 lower 5 ctlInterblockAbs 173.0 trialFirst -686.0 trialLast -114.0
+later exe/0/1/41 2-1 first95 delta 54.0 omit1 51.0 57.0 lower 2 ctlInterblockAbs 203.0 trialFirst 51.0 trialLast 196.0
+later exe/0/1/41 2-0 p99 delta -5560.5 omit1 -5756.0 -5365.0 lower 5 ctlInterblockAbs 1515.0 trialFirst -6591.0 trialLast -5365.0
+later exe/0/1/41 2-1 p99 delta 550.5 omit1 284.0 817.0 lower 2 ctlInterblockAbs 7597.0 trialFirst 284.0 trialLast 817.0
+later exe/0/1/41 2-0 packBop delta -153636.0 omit1 -194108.0 -113164.0 lower 6 ctlInterblockAbs 23401.0 trialFirst -228137.0 trialLast -113164.0
+later exe/0/1/41 2-1 packBop delta -74784.0 omit1 -85467.0 -64101.0 lower 6 ctlInterblockAbs 0.0 trialFirst -85467.0 trialLast -42734.0
+later exe/0/1/41 2-0 preads delta -0.145 omit1 -0.15 -0.14 lower 5 ctlInterblockAbs 0.02 trialFirst -0.22 trialLast -0.02
+later exe/0/1/41 2-1 preads delta 0.085 omit1 0.07 0.1 lower 0 ctlInterblockAbs 0.0 trialFirst 0.1 trialLast 0.05
+later exe/0/1/41 2-0 expanded delta -491105.5609 omit1 -572710.7317 -409500.3902 lower 6 ctlInterblockAbs 6779.4634 trialFirst -846119.2195 trialLast -157518.0976
+later exe/0/1/41 2-1 expanded delta -437.7805 omit1 -875.561 0.0 lower 3 ctlInterblockAbs 11871.6341 trialFirst 0.0 trialLast -875.561
+later exe/0/1/41 2-0 logical delta 0.0 omit1 0.0 0.0 lower 2 ctlInterblockAbs 3200.7073 trialFirst 0.0 trialLast 0.0
+later exe/0/1/41 2-0 taskBytes delta -526005.439 omit1 -618395.6098 -433615.2683 lower 6 ctlInterblockAbs 64054.5853 trialFirst -931285.122 trialLast -248834.9268
+later exe/0/1/41 2-0 charged delta -6393.7561 omit1 -12787.5122 0.0 lower 3 ctlInterblockAbs 76725.0731 trialFirst -12787.5122 trialLast 0.0
+later exe/0/1/41 2-1 charged delta 22378.1463 omit1 0.0 44756.2927 lower 2 ctlInterblockAbs 44756.2927 trialFirst 0.0 trialLast 134268.878
+later exe/1171/1/41 0 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=1222806.000 logical=0.000 charged=0.000
+later exe/1171/1/41 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=1222806.000 logical=0.000 charged=0.000
+later exe/1171/1/41 2 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=1222806.000 logical=0.000 charged=0.000
+later exe/1171/1/41 2-0 cpuUSop delta -76.55 omit1 -208.2 55.1 lower 3 ctlInterblockAbs 297.1 trialFirst -290.9 trialLast 208.0
+later exe/1171/1/41 2-1 cpuUSop delta 112.3 omit1 78.3 146.3 lower 2 ctlInterblockAbs 102.8 trialFirst 78.3 trialLast 146.3
+later exe/1171/1/41 2-0 first95 delta -396.5 omit1 -1037.0 244.0 lower 3 ctlInterblockAbs 1065.0 trialFirst -1396.0 trialLast 244.0
+later exe/1171/1/41 2-1 first95 delta -520.0 omit1 -930.0 -110.0 lower 4 ctlInterblockAbs 705.0 trialFirst -930.0 trialLast -110.0
+later exe/1171/1/41 2-0 p99 delta 61.5 omit1 2.0 121.0 lower 2 ctlInterblockAbs 2526.0 trialFirst -1139.0 trialLast 4334.0
+later exe/1171/1/41 2-1 p99 delta 1018.0 omit1 933.0 1103.0 lower 2 ctlInterblockAbs 53.0 trialFirst 1103.0 trialLast 933.0
+busy exe/0/2/27 0 perGET pipeline=0.167 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=2857031.333 consumed=2857031.333 launched=0.333 discarded=0.000 taskBytes=2817650.833 expanded=15694046.593 logical=1448141.407 charged=3582634.667
+busy exe/0/2/27 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=10618337.148 logical=6523850.852 charged=8990568.296
+busy exe/0/2/27 2 perGET pipeline=0.204 inline=0.407 demandB=561804.630 overlap=0.204 withheld=1.426 pressure=0.000 materialized=2930122.556 consumed=2930122.556 launched=0.407 discarded=0.000 taskBytes=2930122.556 expanded=15075959.204 logical=2066228.796 charged=4359357.630
+busy exe/0/2/27 2-0 cpuUSop delta 417.5 omit1 18.9 816.1 lower 2 ctlInterblockAbs 2474.0 trialFirst 18.9 trialLast 2059.6
+busy exe/0/2/27 2-1 cpuUSop delta 20578.55 omit1 20358.9 20798.2 lower 0 ctlInterblockAbs 1181.3 trialFirst 20358.9 trialLast 20798.2
+busy exe/0/2/27 2-0 first95 delta -479.0 omit1 -553.0 -405.0 lower 4 ctlInterblockAbs 12403.0 trialFirst -405.0 trialLast -553.0
+busy exe/0/2/27 2-1 first95 delta 301.5 omit1 289.0 314.0 lower 1 ctlInterblockAbs 642.0 trialFirst 17.0 trialLast 833.0
+busy exe/0/2/27 2-0 p99 delta 1765.5 omit1 -3211.0 6742.0 lower 3 ctlInterblockAbs 3449.0 trialFirst -3211.0 trialLast 6742.0
+busy exe/0/2/27 2-1 p99 delta 23489.0 omit1 23128.0 23850.0 lower 1 ctlInterblockAbs 6950.0 trialFirst 23128.0 trialLast 23850.0
+busy exe/0/2/27 2-0 packBop delta -153519.5 omit1 -158552.0 -148487.0 lower 4 ctlInterblockAbs 74244.0 trialFirst -232795.0 trialLast 74244.0
+busy exe/0/2/27 2-1 packBop delta 1491761.5 omit1 1454981.0 1528542.0 lower 0 ctlInterblockAbs 243543.0 trialFirst 1454981.0 trialLast 1539290.0
+busy exe/0/2/27 2-0 preads delta -0.095 omit1 -0.22 0.03 lower 3 ctlInterblockAbs 0.07 trialFirst -0.22 trialLast 0.03
+busy exe/0/2/27 2-1 preads delta 1.74 omit1 1.7 1.78 lower 0 ctlInterblockAbs 0.11 trialFirst 1.29 trialLast 1.78
+busy exe/0/2/27 2-0 expanded delta -689311.074 omit1 -723232.9259 -655389.2222 lower 5 ctlInterblockAbs 452043.8148 trialFirst -899958.3704 trialLast -16497.5556
+busy exe/0/2/27 2-1 expanded delta 4498729.7963 omit1 4443968.6296 4553490.963 lower 0 ctlInterblockAbs 209549.4074 trialFirst 5254438.8889 trialLast 4344516.7778
+busy exe/0/2/27 2-0 logical delta 689311.074 omit1 655389.2222 723232.9259 lower 1 ctlInterblockAbs 452043.8148 trialFirst 899958.3704 trialLast 16497.5556
+busy exe/0/2/27 2-1 logical delta -4498729.7963 omit1 -4553490.963 -4443968.6296 lower 6 ctlInterblockAbs 209549.4074 trialFirst -5254438.8889 trialLast -4344516.7778
+busy exe/0/2/27 2-0 taskBytes delta -513672.9074 omit1 -560370.4445 -466975.3703 lower 4 ctlInterblockAbs 0.0 trialFirst -560370.4445 trialLast -466975.3703
+busy exe/0/2/27 2-1 taskBytes delta 2930122.5555 omit1 2663747.7778 3196497.3333 lower 0 ctlInterblockAbs 0.0 trialFirst 1598248.6667 trialLast 3196497.3333
+busy exe/0/2/27 2-0 charged delta 854395.2592 omit1 640796.4444 1067994.074 lower 2 ctlInterblockAbs 174762.6667 trialFirst 1067994.074 trialLast 640796.4444
+busy exe/0/2/27 2-1 charged delta -4864227.5556 omit1 -5048699.2593 -4679755.8519 lower 6 ctlInterblockAbs 233016.8889 trialFirst -6116693.3333 trialLast -3514671.4074
+busy exe/0/7/37 0 perGET pipeline=0.054 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=926604.757 consumed=926604.757 launched=0.108 discarded=0.000 taskBytes=913832.703 expanded=5713314.932 logical=11428873.068 charged=3740865.730
+busy exe/0/7/37 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=4167370.919 logical=12974817.081 charged=3670016.000
+busy exe/0/7/37 2 perGET pipeline=0.054 inline=0.351 demandB=732223.162 overlap=0.000 withheld=0.108 pressure=6.446 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=5980747.446 logical=11161440.554 charged=4676082.162
+busy exe/0/7/37 2-0 cpuUSop delta 956.75 omit1 546.5 1367.0 lower 2 ctlInterblockAbs 4057.9 trialFirst 3702.3 trialLast 546.5
+busy exe/0/7/37 2-1 cpuUSop delta 8222.0 omit1 6402.7 10041.3 lower 1 ctlInterblockAbs 3442.9 trialFirst 12407.9 trialLast 1068.6
+busy exe/0/7/37 2-0 first95 delta 32628.0 omit1 21324.0 43932.0 lower 2 ctlInterblockAbs 25912.0 trialFirst 47223.0 trialLast -28179.0
+busy exe/0/7/37 2-1 first95 delta 27431.5 omit1 27091.0 27772.0 lower 2 ctlInterblockAbs 18430.0 trialFirst 50098.0 trialLast -2298.0
+busy exe/0/7/37 2-0 p99 delta 19955.5 omit1 7975.0 31936.0 lower 2 ctlInterblockAbs 72073.0 trialFirst 54222.0 trialLast 7975.0
+busy exe/0/7/37 2-1 p99 delta 50486.5 omit1 33102.0 67871.0 lower 1 ctlInterblockAbs 10436.0 trialFirst 101753.0 trialLast 28404.0
+busy exe/0/7/37 2-0 packBop delta -150383.0 omit1 -206103.0 -94663.0 lower 4 ctlInterblockAbs 51414.0 trialFirst -206103.0 trialLast -94663.0
+busy exe/0/7/37 2-1 packBop delta 507502.5 omit1 361291.0 653714.0 lower 1 ctlInterblockAbs 280725.0 trialFirst 1695417.0 trialLast 253933.0
+busy exe/0/7/37 2-0 preads delta -0.175 omit1 -0.19 -0.16 lower 5 ctlInterblockAbs 0.13 trialFirst -0.16 trialLast -0.19
+busy exe/0/7/37 2-1 preads delta 0.545 omit1 0.52 0.57 lower 1 ctlInterblockAbs 0.13 trialFirst 1.03 trialLast 0.52
+busy exe/0/7/37 2-0 expanded delta 187172.0001 omit1 -18580.3243 392924.3244 lower 3 ctlInterblockAbs 1170444.1892 trialFirst 843859.5405 trialLast -18580.3243
+busy exe/0/7/37 2-1 expanded delta 1975784.3379 omit1 1822249.8108 2129318.8649 lower 0 ctlInterblockAbs 561052.0541 trialFirst 2658606.6216 trialLast 502258.2162
+busy exe/0/7/37 2-0 logical delta -187172.0 omit1 -392924.3244 18580.3243 lower 3 ctlInterblockAbs 1170444.1892 trialFirst -843859.5405 trialLast 18580.3243
+busy exe/0/7/37 2-1 logical delta -1975784.3378 omit1 -2129318.8649 -1822249.8108 lower 6 ctlInterblockAbs 561052.0541 trialFirst -2658606.6216 trialLast -502258.2162
+busy exe/0/7/37 2-0 taskBytes delta -913832.7027 omit1 -913832.7027 -913832.7027 lower 6 ctlInterblockAbs 456916.3513 trialFirst -913832.7027 trialLast -913832.7027
+busy exe/0/7/37 2-1 taskBytes delta 0.0 omit1 0.0 0.0 lower 0 ctlInterblockAbs 0.0 trialFirst 0.0 trialLast 0.0
+busy exe/0/7/37 2-0 charged delta 425098.3784 omit1 -170039.3513 1020236.1081 lower 3 ctlInterblockAbs 1388654.7027 trialFirst 1020236.1081 trialLast -340078.7027
+busy exe/0/7/37 2-1 charged delta 219634.1622 omit1 -368418.5945 807686.9189 lower 3 ctlInterblockAbs 0.0 trialFirst 1190275.4595 trialLast -396758.4864
+busy bulk/0/4/37 0 perGET pipeline=0.054 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=453438.270 consumed=453438.270 launched=0.108 discarded=0.000 taskBytes=447012.649 expanded=0.000 logical=0.000 charged=0.000
+busy bulk/0/4/37 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=0.000 logical=0.000 charged=0.000
+busy bulk/0/4/37 2 perGET pipeline=0.054 inline=0.311 demandB=243833.054 overlap=0.041 withheld=0.297 pressure=2.635 materialized=138067.081 consumed=138067.081 launched=0.054 discarded=0.000 taskBytes=138067.081 expanded=0.000 logical=0.000 charged=0.000
+busy bulk/0/4/37 2-0 cpuUSop delta 90.7 omit1 -193.2 374.6 lower 3 ctlInterblockAbs 709.7 trialFirst -611.7 trialLast 549.9
+busy bulk/0/4/37 2-1 cpuUSop delta 396.3 omit1 308.8 483.8 lower 2 ctlInterblockAbs 399.3 trialFirst 483.8 trialLast 308.8
+busy bulk/0/4/37 2-0 first95 delta 3779.0 omit1 1848.0 5710.0 lower 2 ctlInterblockAbs 1716.0 trialFirst 1848.0 trialLast 11489.0
+busy bulk/0/4/37 2-1 first95 delta 11256.5 omit1 5905.0 16608.0 lower 1 ctlInterblockAbs 5187.0 trialFirst 5905.0 trialLast 16608.0
+busy bulk/0/4/37 2-0 p99 delta -2416.5 omit1 -2758.0 -2075.0 lower 5 ctlInterblockAbs 4557.0 trialFirst -5122.0 trialLast -1036.0
+busy bulk/0/4/37 2-1 p99 delta -386.5 omit1 -1378.0 605.0 lower 3 ctlInterblockAbs 7442.0 trialFirst -1378.0 trialLast 605.0
+busy bulk/0/4/37 2-0 packBop delta 283234.5 omit1 -107738.0 674207.0 lower 3 ctlInterblockAbs 224920.0 trialFirst -1012421.0 trialLast 891535.0
+busy bulk/0/4/37 2-1 packBop delta 555081.5 omit1 -6108.0 1116271.0 lower 3 ctlInterblockAbs 228440.0 trialFirst -6108.0 trialLast 1116271.0
+busy bulk/0/4/37 2-0 preads delta 0.0 omit1 -0.22 0.22 lower 3 ctlInterblockAbs 0.16 trialFirst -0.35 trialLast 0.35
+busy bulk/0/4/37 2-1 preads delta 0.47 omit1 0.29 0.65 lower 0 ctlInterblockAbs 0.08 trialFirst 0.29 trialLast 0.65
+busy bulk/0/4/37 2-0 taskBytes delta -265044.6756 omit1 -415359.6486 -114729.7027 lower 6 ctlInterblockAbs 223506.3243 trialFirst -419239.6216 trialLast -27787.6216
+busy bulk/0/4/37 2-1 taskBytes delta 138067.0811 omit1 80415.4595 195718.7027 lower 0 ctlInterblockAbs 0.0 trialFirst 31653.0 trialLast 223491.7297
+other exe/0/1/27 0 perGET pipeline=1.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=9227597.000 consumed=9227597.000 launched=2.000 discarded=0.000 taskBytes=9011218.000 expanded=9227597.000 logical=0.000 charged=0.000
+other exe/0/1/27 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=9227597.000 logical=0.000 charged=0.000
+other exe/0/1/27 2 perGET pipeline=1.000 inline=3.000 demandB=5780368.000 overlap=2.000 withheld=6.000 pressure=0.000 materialized=3447229.000 consumed=3447229.000 launched=2.000 discarded=0.000 taskBytes=3447229.000 expanded=9227597.000 logical=0.000 charged=0.000
+other exe/0/1/27 2-0 cpuUSop delta -1992.95 omit1 -2050.4 -1935.5 lower 4 ctlInterblockAbs 3377.8 trialFirst -2050.4 trialLast -1935.5
+other exe/0/1/27 2-1 cpuUSop delta 2784.35 omit1 2677.2 2891.5 lower 0 ctlInterblockAbs 1293.1 trialFirst 2677.2 trialLast 2891.5
+other exe/0/1/27 2-0 first95 delta -3102.0 omit1 -3560.0 -2644.0 lower 6 ctlInterblockAbs 310.0 trialFirst -2644.0 trialLast -3560.0
+other exe/0/1/27 2-1 first95 delta -660.0 omit1 -685.0 -635.0 lower 6 ctlInterblockAbs 527.0 trialFirst -685.0 trialLast -612.0
+other exe/0/1/27 2-0 p99 delta 2741.0 omit1 2715.0 2767.0 lower 1 ctlInterblockAbs 13474.0 trialFirst 2636.0 trialLast 3652.0
+other exe/0/1/27 2-1 p99 delta -8966.0 omit1 -12025.0 -5907.0 lower 5 ctlInterblockAbs 6894.0 trialFirst -12025.0 trialLast -5907.0
+other exe/0/1/27 2-1 preads delta 3.0 omit1 3.0 3.0 lower 0 ctlInterblockAbs 0.0 trialFirst 3.0 trialLast 3.0
+other exe/0/1/27 2-0 taskBytes delta -5563989.0 omit1 -5563989.0 -5563989.0 lower 6 ctlInterblockAbs 0.0 trialFirst -5563989.0 trialLast -5563989.0
+other exe/0/1/27 2-1 taskBytes delta 3447229.0 omit1 3447229.0 3447229.0 lower 0 ctlInterblockAbs 0.0 trialFirst 3447229.0 trialLast 3447229.0
+other exe/4673/3/43 0 perGET pipeline=0.023 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=114889.430 consumed=114889.430 launched=0.046 discarded=0.000 taskBytes=109767.360 expanded=3368074.663 logical=1556615.802 charged=1164407.070
+other exe/4673/3/43 1 perGET pipeline=0.000 inline=0.000 demandB=0.000 overlap=0.000 withheld=0.000 pressure=0.000 materialized=0.000 consumed=0.000 launched=0.000 discarded=0.000 taskBytes=0.000 expanded=3206650.500 logical=1718039.965 charged=1350346.419
+other exe/4673/3/43 2 perGET pipeline=0.046 inline=0.116 demandB=182111.302 overlap=0.023 withheld=0.116 pressure=0.279 materialized=32679.023 consumed=32679.023 launched=0.023 discarded=0.000 taskBytes=32679.023 expanded=3275238.081 logical=1649452.384 charged=1274141.767
+other exe/4673/3/43 2-0 cpuUSop delta -1123.8 omit1 -1230.6 -1017.0 lower 6 ctlInterblockAbs 1278.2 trialFirst -1230.6 trialLast -1017.0
+other exe/4673/3/43 2-1 cpuUSop delta 735.85 omit1 420.7 1051.0 lower 1 ctlInterblockAbs 1287.9 trialFirst 1772.1 trialLast 286.2
+other exe/4673/3/43 2-0 first95 delta -4485.0 omit1 -4708.0 -4262.0 lower 5 ctlInterblockAbs 5800.0 trialFirst -4708.0 trialLast -4262.0
+other exe/4673/3/43 2-1 first95 delta 3993.5 omit1 3822.0 4165.0 lower 0 ctlInterblockAbs 1766.0 trialFirst 2346.0 trialLast 4165.0
+other exe/4673/3/43 2-0 p99 delta -2240.0 omit1 -5169.0 689.0 lower 3 ctlInterblockAbs 11533.0 trialFirst 2557.0 trialLast -5169.0
+other exe/4673/3/43 2-1 p99 delta 8321.5 omit1 4600.0 12043.0 lower 1 ctlInterblockAbs 12498.0 trialFirst 12744.0 trialLast 45.0
+other exe/4673/3/43 2-0 preads delta 0.02 omit1 0.0 0.04 lower 1 ctlInterblockAbs 0.04 trialFirst 0.04 trialLast 0.0
+other exe/4673/3/43 2-1 preads delta 0.09 omit1 0.09 0.09 lower 0 ctlInterblockAbs 0.0 trialFirst 0.09 trialLast 0.09
+other exe/4673/3/43 2-0 expanded delta -152099.2791 omit1 -156129.2558 -148069.3023 lower 5 ctlInterblockAbs 348839.0465 trialFirst -148069.3023 trialLast -156129.2558
+other exe/4673/3/43 2-1 expanded delta 145393.2791 omit1 110715.3954 180071.1628 lower 2 ctlInterblockAbs 233920.1628 trialFirst 180071.1628 trialLast 110715.3954
+other exe/4673/3/43 2-0 logical delta 152099.2791 omit1 148069.3023 156129.2558 lower 1 ctlInterblockAbs 348839.0465 trialFirst 148069.3023 trialLast 156129.2558
+other exe/4673/3/43 2-1 logical delta -145393.2791 omit1 -180071.1628 -110715.3953 lower 4 ctlInterblockAbs 233920.1628 trialFirst -180071.1628 trialLast -110715.3953
+other exe/4673/3/43 2-0 taskBytes delta -90744.5813 omit1 -107084.093 -74405.0697 lower 6 ctlInterblockAbs 113657.907 trialFirst -74405.0697 trialLast -107084.093
+other exe/4673/3/43 2-1 taskBytes delta 32679.0233 omit1 32679.0233 32679.0233 lower 0 ctlInterblockAbs 0.0 trialFirst 0.0 trialLast 52691.9302
+other exe/4673/3/43 2-0 charged delta 42674.6047 omit1 36578.2326 48770.9768 lower 1 ctlInterblockAbs 115831.0698 trialFirst 48770.9768 trialLast 36578.2326
+other exe/4673/3/43 2-1 charged delta -97541.9535 omit1 -97541.9535 -97541.9535 lower 5 ctlInterblockAbs 103638.3256 trialFirst -60963.7209 trialLast -97541.9535
