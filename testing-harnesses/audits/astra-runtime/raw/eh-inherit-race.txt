@@ -1,0 +1,21 @@
+TestAstraRepeatedEdges
+TestAstraOutputCredit
+TestAstraServedOutput
+TestAstraInteriorSpans
+=== RUN   TestAstraRepeatedEdges
+--- PASS: TestAstraRepeatedEdges (1.58s)
+=== RUN   TestAstraOutputCredit
+--- PASS: TestAstraOutputCredit (0.15s)
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/direct
+=== RUN   TestAstraServedOutput/concurrent_direct
+=== RUN   TestAstraServedOutput/scheduled_read_slot
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (3.94s)
+    --- PASS: TestAstraServedOutput/direct (0.18s)
+    --- PASS: TestAstraServedOutput/concurrent_direct (0.27s)
+    --- PASS: TestAstraServedOutput/scheduled_read_slot (0.56s)
+    --- PASS: TestAstraServedOutput/age (0.06s)
+=== RUN   TestAstraInteriorSpans
+--- PASS: TestAstraInteriorSpans (0.91s)
+PASS
