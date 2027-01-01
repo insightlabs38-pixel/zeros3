@@ -1,0 +1,11 @@
+=== RUN   TestNativeVectorKernelCost5315
+    reference_test.go:145: float32-l2 actual ns/element 1.5024 owner 1.1000
+    reference_test.go:145: uint8-l2 actual ns/element 1.6875 owner 0.3500
+    reference_test.go:145: integer-l2 actual ns/element 0.8500 owner 0.3500
+    reference_test.go:145: float32-dot actual ns/element 1.1283 owner 1.6000
+    reference_test.go:145: uint8-dot actual ns/element 0.9112 owner 1.6000
+    reference_test.go:145: integer-dot actual ns/element 0.6443 owner 1.6000
+actual kernels 6 queries 8
+--- PASS: TestNativeVectorKernelCost5315 (3.40s)
+PASS
+ok  	command-line-arguments	3.408s

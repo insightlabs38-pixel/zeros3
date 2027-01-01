@@ -1,0 +1,10 @@
+=== RUN   TestNativeFileFrameReuse5322
+    reference_test.go:162: owner-r0 frames=116 reused=0 raw_reuse=0 old_read=0 inv=9280 baseline=1317.66ms reuse=1520.28ms
+    reference_test.go:162: owner-r1 frames=124 reused=65 raw_reuse=5346522 old_read=1664968 inv=9920 baseline=684.40ms reuse=856.75ms
+    reference_test.go:162: owner-r2 frames=127 reused=111 raw_reuse=10277818 old_read=3186412 inv=10160 baseline=870.11ms reuse=769.28ms
+    reference_test.go:162: photo-r0 frames=24 reused=0 raw_reuse=0 old_read=0 inv=1920 baseline=158.73ms reuse=140.89ms
+    reference_test.go:162: photo-r1 frames=24 reused=23 raw_reuse=1617555 old_read=1085702 inv=1920 baseline=138.94ms reuse=32.80ms
+    reference_test.go:162: photo-r2 frames=24 reused=22 raw_reuse=1540533 old_read=1054237 inv=1920 baseline=217.95ms reuse=52.06ms
+--- PASS: TestNativeFileFrameReuse5322 (30.76s)
+PASS
+ok  	command-line-arguments	30.777s
