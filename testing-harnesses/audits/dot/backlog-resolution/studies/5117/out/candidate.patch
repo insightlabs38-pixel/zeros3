@@ -1,0 +1,151 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159718,7 +159718,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c2b84e009765fe6f076ed266bf9ae72a8714665133b463fd359a699f42ac914f"
++const rgProducerSource = "da00389c3fb5a973473b4ae9a0aacaca0fba00b266b75d9a9fb4caac38f47f88"
+ 
+ // END rgProducerSource
+ 
+@@ -330189,6 +330189,65 @@
+ 	return s.recApply(rd, b, nil)
+ }
+ 
++// RecordsTransform calculates an ordinary batch from the exact current head
++// after taking the same collection lock as native commits and transactions.
++// The callback borrows a read-only reader only until it returns; do not
++// close it, retain it, or re-enter store mutations from the callback. A nil
++// batch means no change. Cancellation is checked before admission, after the
++// callback and before mutating; once atomic application starts its result is
++// returned normally. No externally held writer lease or automatic retry.
++func (s *Store) RecordsTransform(ctx context.Context, id string, fn func(*RecordsReader) (*RecordBatch, error)) (*RecordBatchResult, error) {
++	if fn == nil {
++		return nil, fmt.Errorf("%w: transform needs a callback", errRecords)
++	}
++	if s.sharedOpen {
++		return nil, errors.New("records: the store is open read-only")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	unlock, e := s.recLockFor(ctx, id)
++	if e != nil {
++		return nil, e
++	}
++	defer unlock()
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	defer s.beginOp()()
++	rd, e := s.RecordsOpen(id, 0)
++	if e != nil {
++		return nil, e
++	}
++	defer rd.Close()
++	if e = rd.root.plain(false); e != nil {
++		return nil, e
++	}
++	b, e := fn(rd)
++	if e != nil {
++		return nil, e
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	if b == nil {
++		return &RecordBatchResult{Root: rd.root}, nil
++	}
++	if b.index || b.over != nil {
++		return nil, fmt.Errorf("%w: transform requires an ordinary batch", errRecords)
++	}
++	if e = b.check(); e != nil {
++		return nil, e
++	}
++	if b.Expect != 0 && b.Expect != rd.root.Gen {
++		return nil, errRecordsConflict
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	return s.recApply(rd, b, nil)
++}
++
+ // plain refuses ordinary batches on what they would spoil: a typed collection, whose rows would not be checked, and (index: this
+ // batch is not its own) an index.
+ func (r *RecordsRoot) plain(index bool) error {
+@@ -334711,11 +334770,71 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	return s.typedCommitHead(context.Background(), t, b)
++}
++
++// TypedTransform is RecordsTransform over typed rows and schema evolution;
++// staging and the ordinary native record publish path are shared with
++// TypedCommit. The local callback must only read and return a batch.
++func (s *Store) TypedTransform(ctx context.Context, id string, fn func(*TypedReader) (*TypedBatch, error)) (*TypedBatchResult, error) {
++	if fn == nil {
++		return nil, fmt.Errorf("%w: typed transform needs a callback", errRecords)
++	}
++	if s.sharedOpen {
++		return nil, errors.New("records: the store is open read-only")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	unlock, e := s.recLockFor(ctx, id)
++	if e != nil {
++		return nil, e
++	}
++	defer unlock()
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	defer s.beginOp()()
++	rd, e := s.RecordsOpen(id, 0)
++	if e != nil {
++		return nil, e
++	}
++	defer rd.Close()
++	t, e := typedReaderOf(rd)
++	if e != nil {
++		return nil, e
++	}
++	b, e := fn(t)
++	if e != nil {
++		return nil, e
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	if b == nil {
++		return &TypedBatchResult{Root: rd.root}, nil
++	}
++	if e = b.check(); e != nil {
++		return nil, e
++	}
++	return s.typedCommitHead(ctx, t, b)
++}
++
++func (s *Store) typedCommitHead(ctx context.Context, t *TypedReader, b *TypedBatch) (*TypedBatchResult, error) {
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
+ 	rb, mark, res, err := t.stage(b)
+-	if err != nil || len(rb.Ops) == 0 {
++	if err != nil {
+ 		return res, err
+ 	}
+-	did, err := s.recApply(rd, rb, mark)
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	if len(rb.Ops) == 0 {
++		return res, nil
++	}
++	did, err := s.recApply(t.rd, rb, mark)
+ 	if err != nil {
+ 		return nil, err
+ 	}

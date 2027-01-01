@@ -1,0 +1,18 @@
+=== RUN   TestRecordHeadTransformNative5117
+=== RUN   TestRecordHeadTransformNative5117/reserve=false/slow=false
+    regression_test.go:233: reserved=false slow=false successful=1 conflicts=119 per_client=[0 1 0 0] writer_commits=42 wall=46.131738ms p50=1.021918ms p95=4.340429ms reservation_wait_p95=0s exact=true
+=== RUN   TestRecordHeadTransformNative5117/reserve=true/slow=false
+    regression_test.go:233: reserved=true slow=false successful=120 conflicts=0 per_client=[30 30 30 30] writer_commits=31 wall=136.541589ms p50=2.677266ms p95=12.190805ms reservation_wait_p95=11.013404ms exact=true
+=== RUN   TestRecordHeadTransformNative5117/reserve=false/slow=true
+    regression_test.go:233: reserved=false slow=true successful=0 conflicts=120 per_client=[0 0 0 0] writer_commits=278 wall=248.412736ms p50=5.795454ms p95=16.482362ms reservation_wait_p95=0s exact=true
+=== RUN   TestRecordHeadTransformNative5117/reserve=true/slow=true
+    regression_test.go:233: reserved=true slow=true successful=120 conflicts=0 per_client=[30 30 30 30] writer_commits=31 wall=293.423083ms p50=9.236922ms p95=14.404695ms reservation_wait_p95=11.574133ms exact=true
+--- PASS: TestRecordHeadTransformNative5117 (0.93s)
+    --- PASS: TestRecordHeadTransformNative5117/reserve=false/slow=false (0.05s)
+    --- PASS: TestRecordHeadTransformNative5117/reserve=true/slow=false (0.21s)
+    --- PASS: TestRecordHeadTransformNative5117/reserve=false/slow=true (0.32s)
+    --- PASS: TestRecordHeadTransformNative5117/reserve=true/slow=true (0.34s)
+=== RUN   TestTypedHeadTransformNative5117
+    regression_test.go:368: typed 80 exact head-derived operations, writer commits=23
+--- PASS: TestTypedHeadTransformNative5117 (0.06s)
+PASS
