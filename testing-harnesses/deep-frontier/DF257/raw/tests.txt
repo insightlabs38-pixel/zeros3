@@ -1,0 +1,46 @@
+# zeros3.go blob 427999f0, zeros3_df257_test.go blob 8c44883f; go1.27.5, 4 vCPU, other jobs beside. -test.run '^TestDF257(.*)$'
+## normal
+--- PASS: TestDF257Joins (7.40s)
+--- PASS: TestDF257Deep (4.67s)
+--- PASS: TestDF257Groups (1.64s)
+--- PASS: TestDF257Order (0.43s)
+--- PASS: TestDF257Shared (0.05s)
+--- PASS: TestDF257Ends (0.86s)
+--- PASS: TestDF257Relate (0.18s)
+--- PASS: TestDF257Disorder (0.00s)
+--- PASS: TestDF257Overflow (0.00s)
+--- PASS: TestDF257Marks (2.54s)
+--- PASS: TestDF257Scales (0.02s)
+PASS
+## ZEROS3_G1_RETIRE_ALL=1
+--- PASS: TestDF257Joins (6.98s)
+--- PASS: TestDF257Deep (4.47s)
+--- PASS: TestDF257Groups (1.29s)
+--- PASS: TestDF257Order (0.40s)
+--- PASS: TestDF257Shared (0.07s)
+--- PASS: TestDF257Ends (0.81s)
+--- PASS: TestDF257Relate (0.18s)
+--- PASS: TestDF257Disorder (0.00s)
+--- PASS: TestDF257Overflow (0.00s)
+--- PASS: TestDF257Marks (2.61s)
+--- PASS: TestDF257Scales (0.02s)
+PASS
+## race (not Joins and Deep: they have the same goroutine, and take minutes)
+--- PASS: TestDF257Groups (9.50s)
+--- PASS: TestDF257Order (1.74s)
+--- PASS: TestDF257Shared (0.44s)
+--- PASS: TestDF257Ends (8.00s)
+--- PASS: TestDF257Relate (1.12s)
+--- PASS: TestDF257Disorder (0.00s)
+--- PASS: TestDF257Overflow (0.01s)
+--- PASS: TestDF257Marks (12.86s)
+--- PASS: TestDF257Scales (0.09s)
+PASS
+## existing tests of what was changed outside the section (routes, owners, commands), normal, same blobs
+--- PASS: TestDF239Owners (0.05s)
+--- PASS: TestDF247Owners (0.04s)
+--- PASS: TestDF247CLI (30.91s)
+--- PASS: TestDF247QueryModel (1.05s)
+--- PASS: TestDF247QueryRefused (0.04s)
+--- PASS: TestDF250CLI (1.53s)
+PASS

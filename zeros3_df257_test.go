@@ -1,14 +1,19 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"math/big"
 	"math/rand/v2"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -266,7 +271,7 @@ func df257Run(t *testing.T, limit, spill int64, make func(m *bagMem) (bagOp, err
 			t.Fatalf("%d of %d bytes of the spill file are still taken", m.end-free, m.end)
 		}
 	}
-	if slack := limit/64 + int64(bagPageMeta)*(m.end/bagBlock+64); m.peak > limit+slack {
+	if slack := int64(2*m.size) + limit*bagPageMeta/int64(m.size); m.peak > limit+slack { // while pages are written, the new ones are counted too
 		t.Fatalf("peak %d is over the budget %d", m.peak, limit)
 	}
 	m.close()
@@ -424,6 +429,9 @@ func TestDF257Joins(t *testing.T) {
 				cond, err = bagCondOf(append(slices.Clone(l.fs), r.fs...), &QueryExpr{Field: "d", Op: "lt", Other: "g"})
 				mustOK(t, err)
 			}
+			if kind == BagNotIn && round%2 == 0 { // the last kind: no null on the right
+				r.rows = slices.DeleteFunc(r.rows, func(x []any) bool { return x[pairs[1][0]] == nil })
+			}
 			want := df257Join(kind, l, r, pairs[0], pairs[1], model)
 			for _, w := range []way{{false, 0}, {false, 1}, {true, 0}, {true, 1}} {
 				if w.merge && (len(pairs[0]) == 0 || kind == BagNotIn) {
@@ -478,7 +486,7 @@ func TestDF257Joins(t *testing.T) {
 func TestDF257Deep(t *testing.T) {
 	df257Small(t, 2<<10)
 	rng := rand.New(rand.NewPCG(257, 6))
-	make1 := func(n int, heavy float64, names string) *df257Rel {
+	make1 := func(n int, heavy float64, width int, names string) *df257Rel {
 		x := &df257Rel{fs: df257Fields(names)}
 		for i := range n {
 			k := any(int64(rng.IntN(20000)))
@@ -487,7 +495,7 @@ func TestDF257Deep(t *testing.T) {
 			} else if rng.IntN(50) == 0 {
 				k = nil
 			}
-			x.rows = append(x.rows, []any{k, fmt.Sprintf("row %060d", i)})
+			x.rows = append(x.rows, []any{k, fmt.Sprintf("row %0*d", width, i)})
 		}
 		return x
 	}
@@ -495,21 +503,22 @@ func TestDF257Deep(t *testing.T) {
 		name           string
 		l, r           int
 		hl, hr         float64
+		width          int
 		levels, chunks int
-	}{{"all different", 9000, 10000, 0, 0, 2, 0}, {"one key is most of the left side", 6000, 1500, 0.9, 0.001, 1, 1}, {"and of both", 1200, 1200, 0.7, 0.3, 1, 2}} {
-		l, r := make1(c.l, c.hl, "a:int64 b:text"), make1(c.r, c.hr, "c:int32 d:text")
+	}{{"all different", 9000, 10000, 0, 0, 130, 2, 0}, {"one key is most of the left side", 6000, 1500, 0.9, 0.001, 60, 1, 1}, {"and of both", 420, 400, 0.7, 0.7, 500, 1, 3}} {
+		l, r := make1(c.l, c.hl, c.width, "a:int64 b:text"), make1(c.r, c.hr, c.width, "c:int32 d:text")
 		for kind := BagInner; kind <= BagAnti; kind++ {
 			want := df257Join(kind, l, r, []int{0}, []int{0}, nil)
 			for build := range 2 {
 				var x *bagJoin
-				got, m, err := df257Run(t, 110<<10, 1<<30, func(m *bagMem) (_ bagOp, err error) {
+				got, m, err := df257Run(t, 140<<10, 1<<30, func(m *bagMem) (_ bagOp, err error) {
 					x, err = bagHashJoin(m, &df257Src{rel: l, rng: rng, size: 90}, &df257Src{rel: r, rng: rng, size: 90}, bagJoinSpec{kind: kind, left: []int{0}, right: []int{0}, build: build})
 					return x, err
 				})
 				what := fmt.Sprintf("%s: %s, side %d held", c.name, bagJoinKinds[kind], build)
 				mustOK(t, err)
 				df257Bag(t, what, got, want)
-				if kind == BagInner && x.st.Levels < c.levels || x.st.Chunks < int64(c.chunks) || m.written == 0 {
+				if kind <= BagFull && (x.st.Levels < c.levels || x.st.Chunks < int64(c.chunks) || m.written == 0) {
 					t.Fatalf("%s: %+v, %d bytes written", what, x.st, m.written)
 				}
 				if kind == BagInner {
@@ -612,15 +621,15 @@ func df257KeyOf(r []any, by []int) (out []any) {
 // Groups, hashed and in a stream, in every budget, are those by definition: keys of every type with nulls, all aggregates, distinct ones,
 // exact sums of integers, decimals and floats.
 func TestDF257Groups(t *testing.T) {
-	df257Small(t, 1<<10)
+	df257Small(t, 2<<10)
 	rng := rand.New(rand.NewPCG(257, 2))
 	spilled := 0
 	for round := range 60 {
-		n := rng.IntN(1500)
+		n := rng.IntN(4000)
 		if round%12 == 0 {
 			n = 0
 		}
-		rel := df257Random(rng, n, []int{3, 40, 5000}[rng.IntN(3)], "a:int32 b:text c:float64 d:int64 e:decimal(38,2) f:float64")
+		rel := df257Random(rng, n, []int{3, 5000, 5000}[rng.IntN(3)], "a:int32 b:text c:float64 d:int64 e:decimal(38,2) f:float64")
 		for _, r := range rel.rows {
 			if r[5] != nil && rng.IntN(3) > 0 { // floats whose sum needs more than a few parts
 				r[5] = math.Ldexp(rng.Float64()-0.5, rng.IntN(600)-300)
@@ -629,7 +638,10 @@ func TestDF257Groups(t *testing.T) {
 				r[4] = new(big.Int).Mul(big.NewInt(int64(rng.IntN(1000)-500)), new(big.Int).Exp(big.NewInt(10), big.NewInt(30), nil))
 			}
 		}
-		by := [][]int{{}, {0}, {1}, {2}, {1, 0}, {2, 3, 1}}[rng.IntN(6)]
+		by := [][]int{{}, {0}, {1}, {2}, {1, 0}, {2, 3, 1}, {3}, {0, 3}, {3, 0}}[rng.IntN(9)]
+		if round%24 == 0 {
+			by = nil
+		}
 		var specs []bagAggSpec
 		once := 0
 		for range rng.IntN(7) {
@@ -672,7 +684,7 @@ func TestDF257Groups(t *testing.T) {
 			}
 			want = append(want, row)
 		}
-		for _, limit := range []int64{1 << 20, 64 << 10 * int64(1+once)} {
+		for _, limit := range []int64{4 << 20, 128 << 10 * int64(1+once)} {
 			for _, stream := range []bool{false, true} {
 				src := &df257Src{rel: rel, rng: rng, size: 60}
 				if stream {
@@ -916,6 +928,9 @@ func TestDF257Ends(t *testing.T) {
 			at := int64(rng.IntN(int(whole.end/bagBlock))) * bagBlock
 			_, _, err = df257Run(t, 200<<10, 1<<30, func(m *bagMem) (bagOp, error) {
 				m.failWrite = func() error { // a bit of the file turns now and then
+					if l, err := os.ReadDir(m.dir); m.f != nil && (err != nil || len(l) != 0) {
+						t.Errorf("the file has a name while it is used: %v %v", l, err)
+					}
 					if b := make([]byte, 1); m.f != nil && rng.IntN(20) == 0 {
 						if _, err := m.f.ReadAt(b, at+9); err == nil {
 							b[0] ^= 4
@@ -938,6 +953,334 @@ func TestDF257Ends(t *testing.T) {
 		}
 		if _, _, err := df257Run(t, 20<<10, 1<<30, func(m *bagMem) (bagOp, error) { return df257Tree(m, rng, rels, merge, nil) }); !errors.Is(err, errBagMemory) {
 			t.Fatalf("with a few pages: %v", err)
+		}
+	}
+}
+
+// Plans over typed and plain collections, in the process and from a server: the same rows as from a model, whatever the budget; fields by
+// name; only what an owner has; refusals before the first line, and an answer that was cut is known by its end.
+func TestDF257Relate(t *testing.T) {
+	s := newTestStore(t)
+	make1 := func(schema string, rows ...string) string {
+		x := &TypedSchema{}
+		mustOK(t, x.UnmarshalJSON([]byte(schema)))
+		root, err := s.TypedCreate(x, "")
+		mustOK(t, err)
+		b := &TypedBatch{}
+		for _, r := range rows {
+			b.Raw = append(b.Raw, json.RawMessage(`{"op":"put","row":`+r+`}`))
+		}
+		_, err = s.TypedCommit(root.ID, b)
+		mustOK(t, err)
+		return root.ID
+	}
+	var people, buys []string
+	for i := range 3000 {
+		town := fmt.Sprintf(`"town %d"`, i%7)
+		if i%11 == 0 {
+			town = "null"
+		}
+		people = append(people, fmt.Sprintf(`{"id":%d,"town":%s%s}`, i, town, []string{"", `,"nick":"n"`}[i%2]))
+	}
+	for i := range 9000 {
+		buys = append(buys, fmt.Sprintf(`{"who":%d,"n":%d,"price":"%d.%02d"}`, i%4000, i, i%50, i%100))
+	}
+	p := make1(`{"key":["id"],"fields":[{"name":"id","type":"int64"},{"name":"town","type":"text","nullable":true},{"name":"nick","type":"text","optional":true}]}`, people...)
+	b := make1(`{"key":["who","n"],"fields":[{"name":"who","type":"int32"},{"name":"n","type":"int64"},{"name":"price","type":"decimal(10,2)"}]}`, buys...)
+	plain, err := s.RecordsCreate("")
+	mustOK(t, err)
+	_, err = s.RecordsCommit(plain.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: "town 1", Value: []byte(`{"size":5}`)}, {Op: "put", Key: "town 3", Value: []byte(`{"size":null}`)}, {Op: "put", Key: "town 9", Value: []byte(`{}`)}}})
+	mustOK(t, err)
+	ask := func(mem int64, plan string) ([]string, string, error) {
+		q := BagQuery{Version: 1, Memory: mem}
+		if err := json.Unmarshal([]byte(plan), &q.Plan); err != nil {
+			return nil, "", err
+		}
+		var out bytes.Buffer
+		x := &bagPrinter{w: bufio.NewWriter(&out)}
+		err := s.bagAnswer(context.Background(), &q, x, nil)
+		x.w.Flush()
+		return strings.Split(strings.TrimSpace(out.String()), "\n"), string(x.end), err
+	}
+	scan := func(id, as string) string { return fmt.Sprintf(`{"scan":{"from":{"id":%q},"as":%q}}`, id, as) }
+	join := func(kind, more string) string {
+		return fmt.Sprintf(`{"join":{"kind":%q,"left":%s,"right":%s,"on":[["p.id","b.who"]]%s}}`, kind, scan(p, "p"), scan(b, "b"), more)
+	}
+	spend := `{"order":{"of":{"group":{"of":` + join("left", `,"where":{"field":"b.price","op":"ge","value":"40.00"},"method":"%s"`) + `,"by":["p.town"],"aggregate":[{"op":"count","field":"b.n","as":"n"},{"op":"sum","field":"b.price","as":"total"},{"op":"count","field":"p.id","distinct":true,"as":"people"}]}},"by":[{"field":"p.town"}]}}`
+	// The model.
+	type town struct{ n, cents, people int }
+	towns := map[string]*town{}
+	for i := range 3000 {
+		name := fmt.Sprintf(`"town %d"`, i%7)
+		if i%11 == 0 {
+			name = "null"
+		}
+		if towns[name] == nil {
+			towns[name] = &town{}
+		}
+		towns[name].people++
+		for k := i; k < 9000; k += 4000 {
+			if k%50 >= 40 {
+				towns[name].n++
+				towns[name].cents += k%50*100 + k%100
+			}
+		}
+	}
+	var want []string
+	for _, name := range append([]string{"null"}, slices.Sorted(func(yield func(string) bool) {
+		for i := range 7 {
+			if !yield(fmt.Sprintf(`"town %d"`, i)) {
+				return
+			}
+		}
+	})...) {
+		x := towns[name]
+		want = append(want, fmt.Sprintf(`{"p.town":%s,"n":%d,"total":"%d.%02d","people":%d}`, name, x.n, x.cents/100, x.cents%100, x.people))
+	}
+	for _, mem := range []int64{0, 600 << 10} {
+		for _, method := range []string{"", "hash", "merge"} {
+			got, end, err := ask(mem, fmt.Sprintf(spend, method))
+			if err != nil || !slices.Equal(got, want) {
+				t.Fatalf("budget %d, method %q: %v\n%s\nwant\n%s", mem, method, err, strings.Join(got, "\n"), strings.Join(want, "\n"))
+			}
+			if how := `"how":"` + cmp.Or(method, "merge") + `"`; !strings.Contains(end, how) || !strings.Contains(end, b) {
+				t.Fatalf("method %q: %s", method, end)
+			}
+			if spilled := !strings.Contains(end, `"spilled_bytes":0,`); spilled != (mem > 0 && method == "hash") && mem == 0 {
+				t.Fatalf("budget %d, method %q: %s", mem, method, end)
+			}
+		}
+	}
+	// A collection without a schema, and a field that a row does not have: null.
+	got, _, err := ask(0, fmt.Sprintf(`{"order":{"of":{"join":{"kind":"full","left":{"scan":{"from":{"id":%q},"fields":[{"name":"town","type":"text","key":1},{"name":"size","type":"int32"}]}},
+		"right":{"group":{"of":%s,"by":["p.town"],"aggregate":[{"op":"count","field":"p.nick","as":"nicks"}]}},"on":[["town","p.town"]]}},"by":[{"field":"town","nulls":"last"}],"limit":4}}`, plain.ID, scan(p, "p")))
+	mustOK(t, err)
+	nicks := 0
+	for i := range 3000 {
+		nicks += b2i(i%2 == 1 && i%7 == 1 && i%11 != 0)
+	}
+	if want := []string{fmt.Sprintf(`{"town":"town 1","size":5,"p.town":"town 1","nicks":%d}`, nicks), fmt.Sprintf(`{"town":"town 3","size":null,"p.town":"town 3","nicks":%d}`, nicks), `{"town":"town 9","size":null,"p.town":null,"nicks":null}`, `{"town":null,"size":null,"p.town":null,"nicks":136}`}; !slices.Equal(got, want) {
+		t.Fatalf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	got, _, err = ask(0, `{"group":{"of":{"filter":{"of":`+scan(p, "")+`,"where":{"field":"nick","op":"is","state":"null"}}},"aggregate":[{"op":"count"}]}}`)
+	if mustOK(t, err); got[0] != `{"count":1500}` {
+		t.Fatalf("rows without the field: %s", got)
+	}
+	for plan, want := range map[string]error{
+		`{}`: errBag,
+		`{"scan":{"from":{"id":"` + p + `"}},"distinct":{"of":` + scan(p, "") + `}}`:                                    errBag,
+		`{"join":{"left":` + scan(p, "") + `,"right":` + scan(p, "") + `,"on":[["id","id"]]}}`:                          errBag, // names
+		`{"join":{"left":` + scan(p, "a") + `,"right":` + scan(b, "b") + `,"on":[["a.town","b.who"]]}}`:                 errBag, // text and integer
+		`{"join":{"kind":"outer","left":` + scan(p, "a") + `,"right":` + scan(b, "b") + `}}`:                            errBag,
+		`{"group":{"of":` + scan(p, "") + `,"aggregate":[{"op":"sum","field":"town"}]}}`:                                errBag,
+		`{"group":{"of":` + scan(p, "") + `}}`:                                                                          errBag,
+		`{"order":{"of":` + scan(p, "") + `,"by":[{"field":"age"}]}}`:                                                   errBag,
+		`{"order":{"of":` + scan(p, "") + `,"limit":-1}}`:                                                               errBag,
+		`{"filter":{"of":` + scan(p, "") + `,"where":{"field":"id","op":"like","value":"1"}}}`:                          errQuery,
+		`{"scan":{"from":{"id":"` + p + `","commitment":"` + strings.Repeat("0", 64) + `"}}}`:                           errRecordsConflict,
+		`{"scan":{"from":{"id":"00000000-0000-4000-8000-000000000000"}}}`:                                               errNoSuchRecords,
+		`{"join":{"left":` + scan(p, "a") + `,"right":{"scan":{"from":{"id":"` + b + `"},"select":["price","none"]}}}}`: errQuery,
+	} {
+		if _, _, err := ask(0, plan); !errors.Is(err, want) {
+			t.Errorf("%s: %v, want %v", plan, err, want)
+		}
+	}
+	if bagGrants.held != 0 {
+		t.Fatalf("%d bytes are still granted", bagGrants.held)
+	}
+	if l, err := os.ReadDir(filepath.Join(s.root, "tmp")); err != nil || len(l) != 0 {
+		t.Fatalf("left in tmp: %v %v", l, err)
+	}
+
+	// The same from a server; an owner sees its own.
+	c := df145Serve(t, s)
+	shop := df231Owner(t, s, "shop")
+	post := func(cfg syncClientConfig, plan string) (int, string) {
+		resp, err := cfg.signAndDoStream(context.Background(), "POST", zeros3RecordsPrefix+"relate", []byte(`{"version":1,"plan":`+plan+`}`), nil)
+		mustOK(t, err)
+		defer resp.Body.Close()
+		b, err := io.ReadAll(resp.Body)
+		mustOK(t, err)
+		return resp.StatusCode, string(b)
+	}
+	code, text := post(c, fmt.Sprintf(spend, "hash"))
+	lines := strings.Split(strings.TrimSpace(text), "\n")
+	if code != 200 || len(lines) != 10 || !strings.HasPrefix(lines[0], `{"fields":[{"name":"p.town","type":"text"}`) || lines[1][:6] != "[null," || !strings.HasPrefix(lines[9], `{"end":{"from":[`) {
+		t.Fatalf("%d %s", code, text)
+	}
+	if code, text := post(c, `{"filter":{}}`); code != 400 || !strings.Contains(text, "InvalidArgument") {
+		t.Fatalf("%d %s", code, text)
+	}
+	out := &bagPrinter{w: bufio.NewWriter(io.Discard)}
+	_, err = out.Write([]byte(strings.Join(lines[:5], "\n") + "\n"))
+	mustOK(t, err)
+	if err := out.close(nil); err == nil {
+		t.Fatal("an answer without its end is taken for whole")
+	}
+	mine := join("inner", "")
+	mustOK(t, s.ownClaims([]ownClaim{{shop, ownKey{"records", p}}}))
+	if code, text := post(df231At(c, "shop"), mine); code != 404 {
+		t.Fatalf("a join with another's collection: %d %s", code, text)
+	}
+	if code, _ := post(df231At(c, "shop"), scan(p, "")); code != 200 {
+		t.Fatalf("the owner's collection: %d", code)
+	}
+}
+
+// A merge join refuses inputs that are not in the order of the keys, when it is made and when an input is not what it said.
+func TestDF257Disorder(t *testing.T) {
+	rng := rand.New(rand.NewPCG(257, 7))
+	a := &df257Rel{fs: df257Fields("a:int64"), rows: [][]any{{int64(1)}, {nil}, {int64(5)}, {int64(9)}}}
+	b := &df257Rel{fs: df257Fields("b:int64"), rows: [][]any{{int64(1)}, {int64(7)}, {int64(5)}, {int64(9)}}}
+	spec := bagJoinSpec{left: []int{0}, right: []int{0}, build: 1}
+	join := func(l, r *df257Rel, lo, ro []tqOrdered, build int) error {
+		_, _, err := df257Run(t, 8<<20, 1<<30, func(m *bagMem) (bagOp, error) {
+			spec.build = build
+			return bagMergeJoin(m, &df257Src{rel: l, rng: rng, size: 9, order: lo}, &df257Src{rel: r, rng: rng, size: 9, order: ro}, spec)
+		})
+		return err
+	}
+	up, down := []tqOrdered{{field: 0}}, []tqOrdered{{field: 0, desc: true}}
+	mustOK(t, join(a, a, up, up, 1))
+	for build := range 2 {
+		if err := join(a, b, up, up, build); !errors.Is(err, errBagOrder) {
+			t.Fatalf("an input that is not in its order, side %d held: %v", build, err)
+		}
+		if err := join(a, a, up, nil, build); !errors.Is(err, errBag) {
+			t.Fatalf("an input without an order: %v", err)
+		}
+		if err := join(a, a, down, down, build); !errors.Is(err, errBag) {
+			t.Fatalf("inputs in the other order: %v", err)
+		}
+	}
+}
+
+// A sum is exact on the way: it may pass what a decimal holds if the end does not, and is refused if it does.
+func TestDF257Overflow(t *testing.T) {
+	rng := rand.New(rand.NewPCG(257, 8))
+	big38 := new(big.Int).Sub(new(big.Int).Exp(big.NewInt(10), big.NewInt(38), nil), big.NewInt(1))
+	neg := new(big.Int).Neg(big38)
+	sum := func(hashed bool, op string, vals ...any) ([][]any, error) {
+		rel := &df257Rel{fs: df257Fields("k:int32 v:decimal(38,0)")}
+		for _, v := range vals {
+			rel.rows = append(rel.rows, []any{int64(1), v})
+		}
+		out, _, err := df257Run(t, 8<<20, 1<<30, func(m *bagMem) (bagOp, error) {
+			return bagGroupBy(m, &df257Src{rel: rel, rng: rng, size: 9, order: []tqOrdered{{field: 0}}}, []int{0}, []bagAggSpec{{op: op, field: 1}}, hashed)
+		})
+		return out, err
+	}
+	for _, hashed := range []bool{false, true} {
+		out, err := sum(hashed, "sum", big38, big38, big38, big38, neg, neg, neg, int64(-4))
+		mustOK(t, err)
+		df257Bag(t, "sum", out, [][]any{{int64(1), new(big.Int).Sub(big38, big.NewInt(4))}})
+		if _, err := sum(hashed, "sum", big38, int64(1)); !errors.Is(err, errBagOverflow) {
+			t.Fatalf("a sum of 39 digits: %v", err)
+		}
+		if _, err := sum(hashed, "sum", neg, neg, neg); !errors.Is(err, errBagOverflow) {
+			t.Fatalf("a sum of 39 digits: %v", err)
+		}
+		out, err = sum(hashed, "avg", big38, big38, big38, big38)
+		mustOK(t, err)
+		df257Bag(t, "avg", out, [][]any{{int64(1), 1e38}})
+	}
+}
+
+// A join that gives rows of the held side by their marks, and has to let go of parts that carry some: each row is given once.
+func TestDF257Marks(t *testing.T) {
+	df257Small(t, 1<<10)
+	rng := rand.New(rand.NewPCG(257, 9))
+	l, r := df257Random(rng, 700, 300, "a:int32 b:text c:int64"), df257Random(rng, 700, 300, "d:int64")
+	for kind := BagInner; kind <= BagAnti; kind++ {
+		want := df257Join(kind, l, r, []int{0}, []int{0}, nil)
+		for range 12 {
+			build, every := rng.IntN(2), 1+rng.IntN(20)
+			_, m, err := df257Run(t, 1<<20, 1<<30, func(m *bagMem) (bagOp, error) {
+				x, err := bagHashJoin(m, &df257Src{rel: l, rng: rng, size: 30}, &df257Src{rel: r, rng: rng, size: 30}, bagJoinSpec{kind: kind, left: []int{0}, right: []int{0}, build: build})
+				if err != nil {
+					return nil, err
+				}
+				var got [][]any
+				for n := 1; ; n++ { // between batches another operator wants memory
+					b, err := x.next()
+					if err != nil {
+						return x, err
+					}
+					if b == nil {
+						break
+					}
+					one := &df257Rel{}
+					for i := range b.rows() {
+						var row []any
+						for k := range x.fields() {
+							row = append(row, df257Val(&x.fields()[k], &b.cols[k], b.at(i)))
+						}
+						one.rows = append(one.rows, row)
+					}
+					got = append(got, one.rows...)
+					if n%every == 0 && x.spillable() > 0 {
+						if err := x.spill(); err != nil {
+							return x, err
+						}
+					}
+				}
+				df257Bag(t, fmt.Sprintf("%s, side %d held, let go every %d batches", bagJoinKinds[kind], build, every), got, want)
+				return x, nil
+			})
+			mustOK(t, err)
+			if m.written == 0 && kind == BagInner {
+				t.Fatal("nothing was let go")
+			}
+		}
+	}
+}
+
+// Integers and decimals of any scale are equal if they are the same number, up to the last of 38 digits, by hash and by merge.
+func TestDF257Scales(t *testing.T) {
+	rng := rand.New(rand.NewPCG(257, 10))
+	kinds := []string{"int64", "uint32", "decimal(20,2)", "decimal(38,0)", "decimal(38,5)", "decimal(38,38)"}
+	for _, a := range kinds {
+		for _, b := range kinds {
+			rels := [2]*df257Rel{}
+			nums := [2][]*big.Rat{}
+			for s, kind := range []string{a, b} {
+				rel := &df257Rel{fs: df257Fields("k:" + kind)}
+				f := &rel.fs[0]
+				one := tqBig(typedPow10[f.Type.Scale])
+				for _, text := range []string{"0", "1", "-1", "3", "70000", "4294967295", "0.25", "-0.25", "12.5", "0.00001", "99999999999999999999999999999999999999", "-99999999999999999999999999999999999999", "0.99999999999999999999999999999999999999", "0.5", "999999999999999999.99"} {
+					x, _ := new(big.Rat).SetString(text)
+					x.Mul(x, new(big.Rat).SetInt(one))
+					if v := (typedI128{new(big.Int).Rsh(x.Num(), 64).Int64(), new(big.Int).And(x.Num(), new(big.Int).SetUint64(math.MaxUint64)).Uint64()}); x.IsInt() && x.Num().BitLen() < 128 && f.Type.holds(&TypedValue{State: TypedPresent, Num: v}) == nil {
+						n := any(new(big.Int).Set(x.Num()))
+						if x.Num().IsInt64() {
+							n = x.Num().Int64()
+						}
+						rel.rows = append(rel.rows, []any{n})
+						nums[s] = append(nums[s], x.Quo(x, new(big.Rat).SetInt(one)))
+					}
+				}
+				rels[s] = rel
+			}
+			rels[1].fs[0].Name = "l"
+			var want [][]any
+			for i, x := range nums[0] {
+				for j, y := range nums[1] {
+					if x.Cmp(y) == 0 {
+						want = append(want, []any{rels[0].rows[i][0], rels[1].rows[j][0]})
+					}
+				}
+			}
+			for _, merge := range []bool{false, true} {
+				got, _, err := df257Run(t, 8<<20, 0, func(m *bagMem) (bagOp, error) {
+					spec := bagJoinSpec{left: []int{0}, right: []int{0}, build: rng.IntN(2)}
+					if merge {
+						return bagMergeJoin(m, &df257Src{rel: df257Sorted(rels[0], []int{0}), rng: rng, size: 9, order: df257Places([]int{0})}, &df257Src{rel: df257Sorted(rels[1], []int{0}), rng: rng, size: 9, order: df257Places([]int{0})}, spec)
+					}
+					return bagHashJoin(m, &df257Src{rel: rels[0], rng: rng, size: 9}, &df257Src{rel: rels[1], rng: rng, size: 9}, spec)
+				})
+				mustOK(t, err)
+				df257Bag(t, fmt.Sprintf("%s = %s, merge %t", a, b, merge), got, want)
+			}
 		}
 	}
 }

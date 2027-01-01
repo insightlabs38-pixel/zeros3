@@ -256,10 +256,10 @@ import (
 //   359182    Vectors in tiers: ways to an answer priced by where the content is, complete answers by codes, budgets of remote reads, vector snapshots (`zeros3 vectors`, DF255)
 //   361388    Relations: typed batches over record collections, tables and Parquet files, expressions, scans (`zeros3 relation`, DF256)
 //   366546    Relations joined, grouped, made distinct and ordered within a budget of memory, spilling (`zeros3 records relate`, DF257)
-//   371892    Query plans: samples and leaf facts by digest, joins, orders of joins, late fields, learned prices (`zeros3 records plan`, DF258)
-//   376423    Queries in a part of SQL over collections and tables at one instant: text, plans, streamed and kept answers (`zeros3 sql`, DF259)
-//   383309    CLI dispatch, HTTP server/startup, and main
-//   404085    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   372022    Query plans: samples and leaf facts by digest, joins, orders of joins, late fields, learned prices (`zeros3 records plan`, DF258)
+//   376553    Queries in a part of SQL over collections and tables at one instant: text, plans, streamed and kept answers (`zeros3 sql`, DF259)
+//   383439    CLI dispatch, HTTP server/startup, and main
+//   404215    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -331830,7 +331830,7 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 		return
 	}
 	if op == "POST relate" {
-		srv.handleRelate(w, r, body)
+		srv.handleBag(w, r, body)
 		return
 	}
 	reply, err := srv.store.recordsOp(r.Context(), op, rawQuery, body)
@@ -331950,7 +331950,7 @@ func runRecords(args []string) {
 		}
 	}
 	if cmd == "relate" {
-		recordsFail(relateFile(arg[0], *dir, online))
+		recordsFail(bagAskFile(arg[0], *dir, online))
 		return
 	}
 	if n > 0 && cmd != "import" && cmd != "plan" && cmd != "analyze" {
@@ -366551,7 +366551,7 @@ func relationPages(q *RelRequest, w io.Writer, stats bool, call func(body []byte
 //
 // Meaning. A relation is a bag: a row is in it as often as it was made. A field has a value or is null; one that a stored row lacks is
 // null from the scan on. Keys of a join that are null match nothing; for groups and distinct rows null is one value. -0 equals 0 and NaN
-// equals NaN, and a group shows 0. Integers of all widths compare by value, floats of both too; decimals if they have the same scale.
+// equals NaN, and a group shows 0. Integers of all widths compare by value, decimals of any scale too, and floats of both widths; a float equals no integer's type.
 //
 //	join    pairs of rows with equal keys for which the condition (if any) is true. left, right, full: and the rows of that side that
 //	        have no pair, with nulls for the other. semi, anti: rows of the left side with and without a pair, each once. anti with
@@ -366566,8 +366566,9 @@ func relationPages(q *RelRequest, w io.Writer, stats bool, call func(body []byte
 //
 // Memory. A query has one budget (bagMem), charged with what is allocated, not with what is used of it: pages of rows, tables, columns of
 // batches. Rows wait in pages as bytes, in the form in which they are also written to disk. When a page is wanted and there is none, the
-// operator that can free the most lets go of a part, whichever operator asked. Nothing is refused for being large as long as the spill
-// file may grow; a budget below what the operators need at the least (some pages each) is refused, and so is a full spill file.
+// operator that can free the most lets go of a part, whichever operator asked. What says where pages are on disk (64 bytes a page) is charged as
+// well, and may pass the budget by that much while pages are written. Nothing is refused for being large as long as the spill
+// file may grow, and that may be some hundred times the budget; a budget below what the operators need at the least (some pages each) is refused, and so is a full spill file.
 //
 //	hash join   the built side in 16 parts by the hash of the key. Parts are let go one by one, and rows of the other side that belong to
 //	            them wait too (a hybrid hash join: Kuiper et al., Saving Private Hash Join, 2025). Parts on disk are joined one after the other: in
@@ -366588,7 +366589,7 @@ const (
 	bagPartBits  = 4
 	bagMaxLevel  = 8
 	bagBatchRows = 1024
-	bagPageMeta  = 96 // of a page beside its bytes
+	bagPageMeta  = 64 // of a page beside its bytes: a bagPage, and the room that add leaves
 	bagHead      = 16 // of a row in a page: u64 hash or link | u32 bytes | u32 bytes of the key and flags
 	bagNullKey   = 1 << 31
 	bagMarked    = 1 << 30
@@ -366737,6 +366738,13 @@ func (m *bagMem) charge(n int64) {
 	m.mu.Unlock()
 }
 
+// over reports that what could not wait went over the limit: then pages are not used again until something was let go of.
+func (m *bagMem) over() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.used > m.limit
+}
+
 // avail is what can be taken without letting go of anything.
 func (m *bagMem) avail() int64 {
 	m.mu.Lock()
@@ -366793,7 +366801,11 @@ func (m *bagMem) page(n int) ([]byte, error) {
 		if l := len(m.free); l > 0 {
 			b := m.free[l-1]
 			m.free = m.free[:l-1]
-			return b[:0], nil
+			if !m.over() {
+				return b[:0], nil
+			}
+			m.charge(-int64(m.size))
+			continue
 		}
 		if m.take(int64(m.size)) {
 			return make([]byte, 0, m.size), nil
@@ -366802,6 +366814,18 @@ func (m *bagMem) page(n int) ([]byte, error) {
 			return nil, err
 		}
 	}
+}
+
+// rowPage is page for a run, which also keeps a few bytes for each of its pages until it drops them.
+func (m *bagMem) rowPage(n int) ([]byte, error) {
+	if err := m.need(bagPageMeta); err != nil {
+		return nil, err
+	}
+	b, err := m.page(n)
+	if err != nil {
+		m.charge(-bagPageMeta)
+	}
+	return b, err
 }
 
 // give takes a page back.
@@ -366908,35 +366932,41 @@ type bagRun struct {
 	out   bool // full pages go to disk
 }
 
+// add appends a page. The list grows by a quarter, as it is charged for.
+func (r *bagRun) add(p bagPage) {
+	if l := len(r.pages); l == cap(r.pages) {
+		pages := make([]bagPage, l, l+l/4+4)
+		copy(pages, r.pages)
+		r.pages = pages
+	}
+	r.pages = append(r.pages, p)
+}
+
 // room adds n bytes for a row, to be filled at once, and says where they are.
 func (r *bagRun) room(n int) (b []byte, ref uint64, err error) {
 	l := len(r.pages) - 1
 	if l < 0 || r.pages[l].b == nil || cap(r.pages[l].b)-len(r.pages[l].b) < n {
-		var page []byte
-		if r.out && l >= 0 && r.pages[l].b != nil {
-			if page, err = r.shed(l); err != nil {
-				return nil, 0, err
-			}
-			if cap(page) < n || cap(page) != r.m.size {
-				r.m.give(page)
-				page = nil
-			}
-		}
-		if page == nil {
-			if page, err = r.m.page(n); err != nil { // this run may have been let go meanwhile
-				return nil, 0, err
-			}
-		}
 		if r.out && l >= 0 && r.pages[l].b != nil {
 			old, err := r.shed(l)
 			if err != nil {
-				r.m.give(page)
 				return nil, 0, err
 			}
 			r.m.give(old)
 		}
-		r.m.charge(bagPageMeta)
-		r.pages = append(r.pages, bagPage{b: page[:0]})
+		page, err := r.m.rowPage(n) // this run may have been let go meanwhile
+		if err != nil {
+			return nil, 0, err
+		}
+		if l = len(r.pages) - 1; r.out && l >= 0 && r.pages[l].b != nil {
+			old, err := r.shed(l)
+			if err != nil {
+				r.m.give(page)
+				r.m.charge(-bagPageMeta)
+				return nil, 0, err
+			}
+			r.m.give(old)
+		}
+		r.add(bagPage{b: page[:0]})
 		l = len(r.pages) - 1
 	}
 	p := &r.pages[l]
@@ -367168,7 +367198,7 @@ func (w *bagWriter) room(n int) ([]byte, error) {
 	w.r.bytes += int64(n)
 	if n > cap(*buf) { // larger than a page: by itself, which the operator that has such a row may hold twice
 		big := make([]byte, n)
-		w.r.pages = append(w.r.pages, bagPage{b: big, n: int32(n), rows: 1})
+		w.r.add(bagPage{b: big, n: int32(n), rows: 1})
 		m.charge(bagPageMeta + int64(n))
 		return big, nil
 	}
@@ -367199,7 +367229,7 @@ func (w *bagWriter) end() error {
 		rows++
 	}
 	w.r.st.Spilled += int64(len(*buf))
-	w.r.pages = append(w.r.pages, bagPage{at: at, sum: sum, n: int32(len(*buf)), rows: rows, disk: true})
+	w.r.add(bagPage{at: at, sum: sum, n: int32(len(*buf)), rows: rows, disk: true})
 	m.charge(bagPageMeta)
 	*buf = (*buf)[:0]
 	return nil
@@ -367601,6 +367631,7 @@ type bagPairs struct {
 	held   [][]byte // and the held rows
 	bytes  int      // of these
 	keyOf  [2][]tqField
+	keyMul [2][]typedI128 // a power of ten that gives the keys of both sides one scale; 0: none
 	wanted []bool
 	row    []byte // scratch
 }
@@ -367621,7 +367652,15 @@ func (x *bagPairs) open(m *bagMem, l, r bagOp, spec bagJoinSpec) error {
 			return bagErr("a key of a join is not a field")
 		}
 		a, b := &lf[spec.left[i]], &rf[spec.right[i]]
-		if !a.like(b) || a.class == tqClassVector {
+		up := [2]int{max(int(b.Type.Scale)-int(a.Type.Scale), 0), max(int(a.Type.Scale)-int(b.Type.Scale), 0)}
+		for s, n := range up {
+			var mul typedI128
+			if n > 0 {
+				mul = typedPow10[n]
+			}
+			x.keyMul[s] = append(x.keyMul[s], mul)
+		}
+		if !a.like(b) && !(bagNumber(a) && bagNumber(b)) || a.class == tqClassVector {
 			return bagErr("fields %q (%s) and %q (%s) do not compare", a.Name, a.Type, b.Name, b.Type)
 		}
 	}
@@ -367687,6 +367726,27 @@ func (x *bagPairs) open(m *bagMem, l, r bagOp, spec bagJoinSpec) error {
 	return nil
 }
 
+// bagNumber: integers and decimals, which compare by value.
+func bagNumber(f *tqField) bool { return f.integer() || f.Type.Kind == TypedDecimal }
+
+// bagScaled is x * mul; not ok: it has more digits than the other side can have, and equals nothing there.
+func bagScaled(x, mul typedI128) (typedI128, bool) {
+	hi, lo := x.abs()
+	h1, l1 := bits.Mul64(lo, mul.lo)
+	h2, l2 := bits.Mul64(hi, mul.lo)
+	h3, l3 := bits.Mul64(lo, uint64(mul.hi))
+	mid, c1 := bits.Add64(h1, l2, 0)
+	mid, c2 := bits.Add64(mid, l3, 0)
+	if h2|h3|c1|c2 != 0 || hi != 0 && mul.hi != 0 || mid>>63 != 0 {
+		return x, false
+	}
+	y := typedI128{int64(mid), l1}
+	if x.hi < 0 {
+		y = y.neg()
+	}
+	return y, true
+}
+
 func (x *bagPairs) fields() []tqField { return x.outs }
 
 func (j *bagPairs) keys(cols []tqCol, side int, r int, b []byte) ([]byte, bool) {
@@ -367694,6 +367754,12 @@ func (j *bagPairs) keys(cols []tqCol, side int, r int, b []byte) ([]byte, bool) 
 	for i, p := range j.key[side] {
 		c := &cols[p]
 		null = null || c.state[r] != TypedPresent
+		if mul := j.keyMul[side][i]; mul != (typedI128{}) && c.state[r] == TypedPresent {
+			y, ok := bagScaled(c.n[r], mul)
+			null = null || !ok
+			b = bagAppendInt(b, y)
+			continue
+		}
 		b = bagAppendKey(b, &j.keyOf[side][i], c, r)
 	}
 	return b, null
@@ -367896,29 +367962,30 @@ type bagAsk struct {
 
 type bagJoin struct {
 	bagPairs
-	parts  [bagParts]bagJoinPart
-	level  int
-	side   int // that is held
-	nulls  int64
-	count  int64 // rows of the held side
-	state  int   // 0 build, 1 ask, 2 what is left of an asked batch, 3 held rows, 4 next task, 5 end, 6 all asked rows
-	ask    bagAsk
-	tasks  []bagJoinTask
-	task   bagJoinTask
-	source *bagReader // of asked rows, if they come from a run
-	rest   *bagReader // of held rows: the next chunk
-	chunk  bool
-	built  bool // all held rows are in their parts
-	scan   *bagReader
-	scanAt int
-	hold   []byte
-	work   bagOut // rows of a run as columns
-	bloom  []uint64
-	pinned int  // the part that a chain is in, or -1
-	once   bool // the one chunk is all of the held side
-	open   [2]bool
-	atRow  []int32 // scratch
-	marks  [][]byte
+	parts   [bagParts]bagJoinPart
+	level   int
+	side    int // that is held
+	nulls   int64
+	count   int64 // rows of the held side
+	divided int64 // bytes of the held rows of this pass
+	state   int   // 0 build, 1 ask, 2 what is left of an asked batch, 3 held rows, 4 next task, 5 end, 6 all asked rows
+	ask     bagAsk
+	tasks   []bagJoinTask
+	task    bagJoinTask
+	source  *bagReader // of asked rows, if they come from a run
+	rest    *bagReader // of held rows: the next chunk
+	chunk   bool
+	built   bool // all held rows are in their parts
+	scan    *bagReader
+	scanAt  int
+	hold    []byte
+	work    bagOut // rows of a run as columns
+	bloom   []uint64
+	pinned  int  // the part that a chain is in, or -1
+	once    bool // the one chunk is all of the held side
+	open    [2]bool
+	atRow   []int32 // scratch
+	marks   [][]byte
 }
 
 func bagHashJoin(m *bagMem, l, r bagOp, spec bagJoinSpec) (*bagJoin, error) {
@@ -368079,6 +368146,7 @@ func (j *bagJoin) keep(row []byte) error {
 		j.screen(h)
 	}
 	j.st.Built++
+	j.divided += int64(len(row))
 	return nil
 }
 
@@ -368597,6 +368665,7 @@ func (j *bagJoin) marked() (*bagBatch, error) {
 			return b, err
 		}
 		j.scan, j.pinned = nil, -1
+		j.dropPart(p, true) // it is not let go of any more, which would give its rows again
 	}
 	return nil, nil
 }
@@ -368604,14 +368673,6 @@ func (j *bagJoin) marked() (*bagBatch, error) {
 // passed ends a pass over the asked rows.
 func (j *bagJoin) passed() error {
 	if !j.chunk {
-		total := int64(0)
-		if j.task.run[0] != nil {
-			total = j.task.run[j.side].bytes
-		} else {
-			for i := range j.parts {
-				total += j.parts[i].rows.bytes
-			}
-		}
 		for i := range j.parts {
 			p := &j.parts[i]
 			if !p.gone {
@@ -368624,12 +368685,13 @@ func (j *bagJoin) passed() error {
 				}
 			}
 			held, wait := p.rows, p.wait
-			t := bagJoinTask{level: j.level + 1, whole: j.level+1 >= bagMaxLevel || held.bytes > total/4*3}
+			t := bagJoinTask{level: j.level + 1, whole: j.level+1 >= bagMaxLevel || held.bytes > j.divided/4*3}
 			t.run[j.side], t.run[1-j.side] = &held, &wait
 			j.tasks = append(j.tasks, t)
 			p.rows, p.wait = bagRun{}, bagRun{}
 		}
 		j.reset()
+		j.divided = 0
 		j.dropBloom()
 		if j.source != nil {
 			j.source.close()
@@ -368755,7 +368817,7 @@ func (j *bagJoin) nextChunk() (bool, error) {
 		}
 		q := &x.r.pages[x.i]
 		j.m.hole(q.at, int(q.n))
-		p.rows.pages = append(p.rows.pages, *q)
+		p.rows.add(*q)
 		l := &p.rows.pages[len(p.rows.pages)-1]
 		l.disk = false
 		p.rows.rows += int64(q.rows)
@@ -368822,7 +368884,8 @@ type bagMerge struct {
 	hold  []byte
 	cur   []byte // the row that is paired now
 	rest  *bagBatch
-	at    int // in rest
+	wideR []tqCol // its columns by place in all
+	at    int     // in rest
 	done  bool
 	last  []byte // the key of the group before
 
@@ -368835,6 +368898,8 @@ type bagMerge struct {
 	i, j, k int    // rows i to j have the group's key; k is next for cur
 	atRow   []int32
 	marks   [][]byte
+	spare   []byte // held rows of pairs whose group is gone
+	kept    int    // so many pairs
 }
 
 const (
@@ -368863,6 +368928,11 @@ func bagMergeJoin(m *bagMem, l, r bagOp, spec bagJoinSpec) (*bagMerge, error) {
 		j.close()
 		return nil, err
 	}
+	if err := m.need(int64(m.size)); err != nil {
+		j.close()
+		return nil, err
+	}
+	j.spare = make([]byte, 0, m.size)
 	j.group = bagRun{m: m, st: &j.st}
 	m.ops = append(m.ops, j)
 	m.merges++
@@ -368923,6 +368993,8 @@ func (j *bagMerge) close() {
 		j.endScan()
 		j.group.clear()
 	}
+	j.m.charge(-int64(cap(j.spare)))
+	j.spare = nil
 	j.wide.close()
 	j.m, j.state = nil, bagMergeEnd
 }
@@ -368977,6 +369049,8 @@ func (j *bagMerge) peek() (key []byte, null, ok bool, err error) {
 			if j.at = 0; j.rest == nil {
 				j.done = true
 				j.shut(s)
+			} else {
+				j.wideR = j.shifted(j.rest.cols, s)
 			}
 			continue
 		}
@@ -368989,8 +369063,30 @@ func (j *bagMerge) peek() (key []byte, null, ok bool, err error) {
 	return nil, false, false, nil
 }
 
+// keep copies the held rows of pairs that are not judged yet: batches are filled over many keys, and their groups do not stay. There is
+// room, as pairUp adds no more than that.
+func (j *bagMerge) keep() {
+	var of *byte
+	var as []byte
+	if j.kept == 0 {
+		j.spare = j.spare[:0]
+	}
+	for i, h := range j.held[j.kept:] {
+		if of != &h[0] {
+			at := len(j.spare)
+			j.spare = append(j.spare, h...)
+			of, as = &h[0], j.spare[at:]
+		}
+		j.held[j.kept+i] = as
+	}
+	j.kept = len(j.held)
+}
+
 // load holds the next group; false: there is none.
 func (j *bagMerge) load() (bool, error) {
+	if len(j.held) > 0 {
+		j.keep()
+	}
 	j.group.clear()
 	j.group.out, j.every, j.have = false, false, false
 	key, null, ok, err := j.peek()
@@ -369005,7 +369101,7 @@ func (j *bagMerge) load() (bool, error) {
 	}
 	j.gkey = append(j.gkey[:0], key...)
 	for ok && bytes.Equal(key, j.gkey) {
-		row := j.buildRow(j.rest.cols, j.shifted(j.rest.cols, j.side), j.side, j.rest.at(j.at), -1)
+		row := j.buildRow(j.rest.cols, j.wideR, j.side, j.rest.at(j.at), -1)
 		b, _, err := j.group.room(len(row))
 		if err != nil {
 			return false, err
@@ -369059,6 +369155,7 @@ func (j *bagMerge) judge() (*bagBatch, error) {
 	if len(j.from) == 0 {
 		return nil, nil
 	}
+	j.kept = 0
 	j.atRow = append(j.atRow[:0], j.from...)
 	for i, k := range j.from {
 		j.from[i] = int32(j.ask.at(int(k)))
@@ -369090,9 +369187,10 @@ func (j *bagMerge) judge() (*bagBatch, error) {
 // pairUp pairs rows i to j with the group until a batch is full, which it gives. At the end scan is nil.
 func (j *bagMerge) pairUp() (*bagBatch, error) {
 	x := j.scan
+	heldOut := j.lone[j.side] || j.met[j.side]
 	for {
 		if j.cur == nil {
-			if !x.more() { // the page is left: pairs of its rows first
+			if x.buf != nil && !x.more() || heldOut && !x.more() { // the page is left, or is marked: pairs of its rows first
 				if b, err := j.judge(); b != nil || err != nil {
 					return b, err
 				}
@@ -369119,7 +369217,7 @@ func (j *bagMerge) pairUp() (*bagBatch, error) {
 				}
 			}
 			j.k++
-			if j.add(int32(j.k-1), j.cur) {
+			if j.add(int32(j.k-1), j.cur) || j.bytes > cap(j.spare) {
 				if b, err := j.judge(); b != nil || err != nil {
 					return b, err
 				}
@@ -369155,6 +369253,9 @@ func (j *bagMerge) next() (*bagBatch, error) {
 				j.i++
 			}
 			if j.i >= len(j.ends) {
+				if b, err := j.judge(); b != nil || err != nil {
+					return b, err
+				}
 				j.state = bagMergeAlone
 				continue
 			}
@@ -369492,12 +369593,11 @@ func (t *bagGroups) reserve(i, n int) error {
 		if l := len(p.rows.pages) - 1; l >= 0 && cap(p.rows.pages[l].b)-len(p.rows.pages[l].b) >= n {
 			return nil
 		}
-		page, err := t.m.page(n)
+		page, err := t.m.rowPage(n)
 		if err != nil {
 			return err
 		}
-		t.m.charge(bagPageMeta)
-		p.rows.pages = append(p.rows.pages, bagPage{b: page})
+		p.rows.add(bagPage{b: page})
 	}
 }
 
@@ -370636,12 +370736,11 @@ func (x *bagSort) put(row []byte) error {
 		if l := len(x.rows.pages) - 1; l >= 0 && cap(x.rows.pages[l].b)-len(x.rows.pages[l].b) >= len(row) {
 			break
 		}
-		page, err := x.m.page(len(row))
+		page, err := x.m.rowPage(len(row))
 		if err != nil {
 			return err
 		}
-		x.m.charge(bagPageMeta)
-		x.rows.pages = append(x.rows.pages, bagPage{b: page})
+		x.rows.add(bagPage{b: page})
 	}
 	b, ref, err := x.rows.room(len(row))
 	if err != nil {
@@ -371144,27 +371243,27 @@ func bagCondOf(fs []tqField, e *QueryExpr) (*bagCond, error) {
 
 // ---- plans as requests --------------------------------------------------------------------------------
 
-// RelatePlan is a request: a tree of operators, fields by name.
-type RelatePlan struct {
-	Version  int          `json:"version"`
-	Plan     RelationNode `json:"plan"`
-	Memory   int64        `json:"memory,omitempty"`    // bytes; 0: bagDefaultMemory, or what the host has left
-	MaxSpill *int64       `json:"max_spill,omitempty"` // bytes of the spill file; none: bagDefaultSpill; 0: it may not spill
+// BagQuery is a request: a tree of operators, fields by name.
+type BagQuery struct {
+	Version  int     `json:"version"`
+	Plan     BagNode `json:"plan"`
+	Memory   int64   `json:"memory,omitempty"`    // bytes; 0: bagDefaultMemory, or what the host has left
+	MaxSpill *int64  `json:"max_spill,omitempty"` // bytes of the spill file; none: bagDefaultSpill; 0: it may not spill
 }
 
-// RelationNode is one operator: exactly one of its fields.
-type RelationNode struct {
-	Scan     *RelationScan  `json:"scan,omitempty"`
-	Join     *RelationJoin  `json:"join,omitempty"`
-	Group    *RelationGroup `json:"group,omitempty"`
-	Distinct *RelationPick  `json:"distinct,omitempty"` // rows of some fields, each once
-	Order    *RelationOrder `json:"order,omitempty"`
-	Filter   *RelationWhere `json:"filter,omitempty"`
-	Pick     *RelationPick  `json:"pick,omitempty"`
+// BagNode is one operator: exactly one of its fields.
+type BagNode struct {
+	Scan     *BagScan  `json:"scan,omitempty"`
+	Join     *BagJoin  `json:"join,omitempty"`
+	Group    *BagGroup `json:"group,omitempty"`
+	Distinct *BagPick  `json:"distinct,omitempty"` // rows of some fields, each once
+	Order    *BagOrder `json:"order,omitempty"`
+	Filter   *BagWhere `json:"filter,omitempty"`
+	Pick     *BagPick  `json:"pick,omitempty"`
 }
 
-// RelationScan reads a generation of a collection, as RecordsQuery does.
-type RelationScan struct {
+// BagScan reads a generation of a collection, as RecordsQuery does.
+type BagScan struct {
 	From    RecordsAt  `json:"from"`
 	Fields  []tqField  `json:"fields,omitempty"`
 	Where   *QueryExpr `json:"where,omitempty"`
@@ -371174,93 +371273,93 @@ type RelationScan struct {
 	As      string     `json:"as,omitempty"` // its fields are as.NAME
 }
 
-// RelationJoin joins Left and Right where the fields of each pair in On are equal and Where, over the fields of both, is true.
-type RelationJoin struct {
-	Kind   string       `json:"kind,omitempty"` // inner (none), left, right, full, semi, anti or notin
-	Left   RelationNode `json:"left"`
-	Right  RelationNode `json:"right"`
-	On     [][2]string  `json:"on,omitempty"`
-	Where  *QueryExpr   `json:"where,omitempty"`
-	Select []string     `json:"select,omitempty"`
-	Method string       `json:"method,omitempty"` // merge (inputs are put in order if they are not), hash; none: merge if they are in order
-	Hold   string       `json:"hold,omitempty"`   // left or right (none): the side that is held, best the smaller one
+// BagJoin joins Left and Right where the fields of each pair in On are equal and Where, over the fields of both, is true.
+type BagJoin struct {
+	Kind   string      `json:"kind,omitempty"` // inner (none), left, right, full, semi, anti or notin
+	Left   BagNode     `json:"left"`
+	Right  BagNode     `json:"right"`
+	On     [][2]string `json:"on,omitempty"`
+	Where  *QueryExpr  `json:"where,omitempty"`
+	Select []string    `json:"select,omitempty"`
+	Method string      `json:"method,omitempty"` // merge (inputs are put in order if they are not), hash; none: merge if they are in order
+	Hold   string      `json:"hold,omitempty"`   // left or right: the side that is held; none: the one that has fewer rows at the most
 }
 
-// RelationGroup groups the rows of Of by fields.
-type RelationGroup struct {
-	Of        RelationNode        `json:"of"`
-	By        []string            `json:"by,omitempty"`
-	Aggregate []RelationAggregate `json:"aggregate,omitempty"`
-	Method    string              `json:"method,omitempty"` // sort (then it is given in order), hash; none: as they come if that is in order, else hash
+// BagGroup groups the rows of Of by fields.
+type BagGroup struct {
+	Of        BagNode        `json:"of"`
+	By        []string       `json:"by,omitempty"`
+	Aggregate []BagAggregate `json:"aggregate,omitempty"`
+	Method    string         `json:"method,omitempty"` // sort (then it is given in order), hash; none: as they come if that is in order, else hash
 }
 
-// RelationAggregate is a value of a group: count, sum, min, max or avg.
-type RelationAggregate struct {
+// BagAggregate is a value of a group: count, sum, min, max or avg.
+type BagAggregate struct {
 	Op       string `json:"op"`
 	Field    string `json:"field,omitempty"`
 	Distinct bool   `json:"distinct,omitempty"`
 	As       string `json:"as,omitempty"` // none: OP or OP_FIELD
 }
 
-type RelationWhere struct {
-	Of    RelationNode `json:"of"`
-	Where *QueryExpr   `json:"where"`
+type BagWhere struct {
+	Of    BagNode    `json:"of"`
+	Where *QueryExpr `json:"where"`
 }
 
-type RelationPick struct {
-	Of     RelationNode `json:"of"`
-	Fields []string     `json:"fields,omitempty"` // none: all
-	As     []string     `json:"as,omitempty"`     // their new names
+type BagPick struct {
+	Of     BagNode  `json:"of"`
+	Fields []string `json:"fields,omitempty"` // none: all
+	As     []string `json:"as,omitempty"`     // their new names
 }
 
-type RelationOrder struct {
-	Of    RelationNode      `json:"of"`
-	By    []RelationOrderBy `json:"by,omitempty"`
-	Limit *int64            `json:"limit,omitempty"`
-	Skip  int64             `json:"skip,omitempty"`
+type BagOrder struct {
+	Of    BagNode      `json:"of"`
+	By    []BagOrderBy `json:"by,omitempty"`
+	Limit *int64       `json:"limit,omitempty"`
+	Skip  int64        `json:"skip,omitempty"`
 }
 
-type RelationOrderBy struct {
+type BagOrderBy struct {
 	Field string `json:"field"`
 	Desc  bool   `json:"desc,omitempty"`
 	Nulls string `json:"nulls,omitempty"` // first or last; none: first, and last with desc
 }
 
-func (q *RelatePlan) UnmarshalJSON(b []byte) error {
-	type plain RelatePlan
+func (q *BagQuery) UnmarshalJSON(b []byte) error {
+	type plain BagQuery
 	return exactJSON(b, (*plain)(q))
 }
 
 const (
-	relationVersion    = 1
-	relationDepth      = 64
-	bagDefaultMemory   = 256 << 20
-	bagLeastMemory     = 4 << 20
-	bagDefaultSpill    = 64 << 30
-	relationFlushBytes = 64 << 10
+	bagVersion       = 1
+	bagDepth         = 64
+	bagDefaultMemory = 256 << 20
+	bagLeastMemory   = 4 << 20
+	bagDefaultSpill  = 64 << 30
+	bagFlushBytes    = 64 << 10
 )
 
 // scans calls fn for every scan below n.
-func (n *RelationNode) scans(depth int, fn func(*RelationScan) error) error {
-	if depth > relationDepth {
-		return bagErr("a plan is at most %d operators deep", relationDepth)
+func (n *BagNode) scans(depth int, fn func(*BagScan) error) error {
+	if depth > bagDepth {
+		return bagErr("a plan is at most %d operators deep", bagDepth)
 	}
-	var below []*RelationNode
+	var below []*BagNode
 	switch {
 	case n.Scan != nil:
 		return fn(n.Scan)
 	case n.Join != nil:
-		below = []*RelationNode{&n.Join.Left, &n.Join.Right}
+		below = []*BagNode{&n.Join.Left, &n.Join.Right}
 	case n.Group != nil:
-		below = []*RelationNode{&n.Group.Of}
+		below = []*BagNode{&n.Group.Of}
 	case n.Distinct != nil:
-		below = []*RelationNode{&n.Distinct.Of}
+		below = []*BagNode{&n.Distinct.Of}
 	case n.Order != nil:
-		below = []*RelationNode{&n.Order.Of}
+		below = []*BagNode{&n.Order.Of}
 	case n.Filter != nil:
-		below = []*RelationNode{&n.Filter.Of}
+		below = []*BagNode{&n.Filter.Of}
 	case n.Pick != nil:
-		below = []*RelationNode{&n.Pick.Of}
+		below = []*BagNode{&n.Pick.Of}
 	}
 	for _, x := range below {
 		if err := x.scans(depth+1, fn); err != nil {
@@ -371293,13 +371392,13 @@ func bagPlaces(fs []tqField, names []string) (out []int, err error) {
 }
 
 // relation makes the operators of a plan. What they read is added to from.
-func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp, err error) {
+func (s *Store) bagPlan(m *bagMem, n *BagNode, from *[]RecordsAt) (x bagOp, err error) {
 	kinds := b2i(n.Scan != nil) + b2i(n.Join != nil) + b2i(n.Group != nil) + b2i(n.Distinct != nil) + b2i(n.Order != nil) + b2i(n.Filter != nil) + b2i(n.Pick != nil)
 	if kinds != 1 {
 		return nil, bagErr("an operator of a plan is one of scan, join, group, distinct, order, filter and pick")
 	}
 	// of makes the operator below; until the next one has it, an error closes it.
-	of := func(n *RelationNode) (bagOp, error) { return s.relation(m, n, from) }
+	of := func(n *BagNode) (bagOp, error) { return s.bagPlan(m, n, from) }
 	keep := func(below bagOp, err error) error {
 		if err != nil {
 			below.close()
@@ -371324,11 +371423,11 @@ func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp
 		}
 		return y, nil
 	case n.Join != nil:
-		return s.relationJoin(m, n.Join, of)
+		return s.bagPlanJoin(m, n.Join, of)
 	case n.Group != nil, n.Distinct != nil:
 		g := n.Group
 		if g == nil {
-			g = &RelationGroup{Of: n.Distinct.Of, By: n.Distinct.Fields}
+			g = &BagGroup{Of: n.Distinct.Of, By: n.Distinct.Fields}
 			if len(n.Distinct.As) > 0 {
 				return nil, bagErr("distinct gives no names")
 			}
@@ -371368,7 +371467,7 @@ func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp
 		if err != nil {
 			return nil, err
 		}
-		return relationNames(y)
+		return bagNames(y)
 	case n.Order != nil:
 		o := n.Order
 		in, err := of(&o.Of)
@@ -371431,11 +371530,11 @@ func (s *Store) relation(m *bagMem, n *RelationNode, from *[]RecordsAt) (x bagOp
 	for i, name := range n.Pick.As {
 		y.fs[i].Name = name
 	}
-	return relationNames(y)
+	return bagNames(y)
 }
 
-// relationNames refuses fields of one name.
-func relationNames(x bagOp) (bagOp, error) {
+// bagNames refuses fields of one name.
+func bagNames(x bagOp) (bagOp, error) {
 	seen := map[string]bool{}
 	for _, f := range x.fields() {
 		if f.Name == "" || seen[f.Name] {
@@ -371460,7 +371559,7 @@ func bagInto(m *bagMem, in bagOp, places []int) (bagOp, error) {
 	return x, nil
 }
 
-func (s *Store) relationJoin(m *bagMem, q *RelationJoin, of func(*RelationNode) (bagOp, error)) (bagOp, error) {
+func (s *Store) bagPlanJoin(m *bagMem, q *BagJoin, of func(*BagNode) (bagOp, error)) (bagOp, error) {
 	kind := slices.Index(bagJoinKinds[:], cmp.Or(q.Kind, "inner"))
 	if kind < 0 {
 		return nil, bagErr("unknown kind of join %q", q.Kind)
@@ -371483,6 +371582,9 @@ func (s *Store) relationJoin(m *bagMem, q *RelationJoin, of func(*RelationNode) 
 		return nil, err
 	}
 	spec := bagJoinSpec{kind: BagJoinKind(kind), build: b2i(q.Hold != "left")}
+	if a, b := bagMost(l), bagMost(r); q.Hold == "" && a >= 0 && (b < 0 || a < b) {
+		spec.build = 0
+	}
 	all := append(slices.Clone(l.fields()), r.fields()...)
 	seen := map[string]bool{}
 	for _, f := range all {
@@ -371540,6 +371642,34 @@ func (s *Store) relationJoin(m *bagMem, q *RelationJoin, of func(*RelationNode) 
 		return nil, err
 	}
 	return x, nil
+}
+
+// bagMost is how many rows an operator gives at the most; -1: not known without reading.
+func bagMost(x bagOp) int64 {
+	switch x := x.(type) {
+	case *bagScan:
+		return x.p.src.count()
+	case *bagFilter:
+		return bagMost(x.in)
+	case *bagPick:
+		return bagMost(x.in)
+	case *bagGroup:
+		if len(x.keys) == 0 {
+			return 1
+		}
+		return bagMost(x.in)
+	case *bagSort:
+		n := bagMost(x.in)
+		if x.keep >= 0 && (n < 0 || n > x.keep) {
+			n = x.keep
+		}
+		return n
+	case *bagJoin:
+		if x.spec.kind >= BagSemi {
+			return bagMost(x.in[0])
+		}
+	}
+	return -1
 }
 
 // bagAlign puts the pairs of keys in the order in which a side comes, if all of them are its first fields: then a merge can use it.
@@ -371601,8 +371731,8 @@ func bagGrant(want int64) (int64, error) {
 
 var errBagBusy = errors.New("relation: no memory is left for another query")
 
-// RelationResult is an answer without its rows.
-type RelationResult struct {
+// BagResult is an answer without its rows.
+type BagResult struct {
 	From    []RecordsAt `json:"from"`
 	Rows    int64       `json:"rows"`
 	Memory  int64       `json:"memory"` // the budget
@@ -371614,14 +371744,14 @@ type RelationResult struct {
 }
 
 // Relate carries a plan out. begin gets the fields once all of the plan is known to be right, emit the batches.
-func (s *Store) Relate(ctx context.Context, q *RelatePlan, begin func([]tqField, []RecordsAt) error, emit func(*bagBatch) error) (*RelationResult, error) {
-	if q.Version != relationVersion {
-		return nil, bagErr("version %d (this build speaks %d)", q.Version, relationVersion)
+func (s *Store) Relate(ctx context.Context, q *BagQuery, begin func([]tqField, []RecordsAt) error, emit func(*bagBatch) error) (*BagResult, error) {
+	if q.Version != bagVersion {
+		return nil, bagErr("version %d (this build speaks %d)", q.Version, bagVersion)
 	}
 	if q.Memory < 0 || q.MaxSpill != nil && *q.MaxSpill < 0 {
 		return nil, bagErr("a negative budget")
 	}
-	if err := q.Plan.scans(1, func(*RelationScan) error { return nil }); err != nil {
+	if err := q.Plan.scans(1, func(*BagScan) error { return nil }); err != nil {
 		return nil, err
 	}
 	limit, err := bagGrant(cmp.Or(q.Memory, bagDefaultMemory))
@@ -371642,8 +371772,8 @@ func (s *Store) Relate(ctx context.Context, q *RelatePlan, begin func([]tqField,
 		return nil, err
 	}
 	defer m.close()
-	res := &RelationResult{From: []RecordsAt{}, Memory: limit}
-	x, err := s.relation(m, &q.Plan, &res.From)
+	res := &BagResult{From: []RecordsAt{}, Memory: limit}
+	x, err := s.bagPlan(m, &q.Plan, &res.From)
 	if err != nil {
 		return nil, err
 	}
@@ -371672,10 +371802,10 @@ func (s *Store) Relate(ctx context.Context, q *RelatePlan, begin func([]tqField,
 	return res, nil
 }
 
-// relateTo writes an answer as lines of JSON: {"fields":[...],"from":[...]}, then rows, each an array of its values, and at the end
+// bagAnswer writes an answer as lines of JSON: {"fields":[...],"from":[...]}, then rows, each an array of its values, and at the end
 // {"end":...}, without which an answer is not whole, or {"error":...}. flush is called after the first rows and then every so often. An
 // error before the first line is returned, and nothing is written.
-func (s *Store) relateTo(ctx context.Context, q *RelatePlan, w io.Writer, flush func() error) error {
+func (s *Store) bagAnswer(ctx context.Context, q *BagQuery, w io.Writer, flush func() error) error {
 	var b []byte
 	var fs []tqField
 	began, first := false, true
@@ -371702,7 +371832,7 @@ func (s *Store) relateTo(ctx context.Context, q *RelatePlan, w io.Writer, flush 
 				v := x.cols[k].get(fs[k].class, r)
 				b = fs[k].Type.appendJSON(b, &v)
 			}
-			if b = append(b, ']', '\n'); len(b) >= relationFlushBytes {
+			if b = append(b, ']', '\n'); len(b) >= bagFlushBytes {
 				if err := write(); err != nil {
 					return err
 				}
@@ -371729,12 +371859,12 @@ func (s *Store) relateTo(ctx context.Context, q *RelatePlan, w io.Writer, flush 
 	return write()
 }
 
-// handleRelate answers a relation with lines (relateTo). Below an owner's prefix all that it reads is the owner's.
-func (srv *Server) handleRelate(w http.ResponseWriter, r *http.Request, body []byte) {
-	var q RelatePlan
+// handleBag answers a relation with lines (bagAnswer). Below an owner's prefix all that it reads is the owner's.
+func (srv *Server) handleBag(w http.ResponseWriter, r *http.Request, body []byte) {
+	var q BagQuery
 	err := volJSON(body, &q)
 	if o := ownScope(r); err == nil {
-		err = q.Plan.scans(1, func(x *RelationScan) error {
+		err = q.Plan.scans(1, func(x *BagScan) error {
 			for _, id := range []string{x.From.ID, x.Index} {
 				if id == "" || id == "none" {
 					continue
@@ -371748,7 +371878,7 @@ func (srv *Server) handleRelate(w http.ResponseWriter, r *http.Request, body []b
 	}
 	if err == nil {
 		w.Header().Set("Content-Type", "application/x-ndjson")
-		err = srv.store.relateTo(r.Context(), &q, w, http.NewResponseController(w).Flush)
+		err = srv.store.bagAnswer(r.Context(), &q, w, http.NewResponseController(w).Flush)
 	}
 	if err != nil {
 		w.Header().Del("Content-Type")
@@ -371756,8 +371886,8 @@ func (srv *Server) handleRelate(w http.ResponseWriter, r *http.Request, body []b
 	}
 }
 
-// relateFile asks a relation in a file (-: standard input) of a store or a server, and prints its rows.
-func relateFile(name, dir string, online func() (syncClientConfig, bool)) (err error) {
+// bagAskFile asks a relation in a file (-: standard input) of a store or a server, and prints its rows.
+func bagAskFile(name, dir string, online func() (syncClientConfig, bool)) (err error) {
 	in := os.Stdin
 	if name != "-" {
 		if in, err = os.Open(name); err != nil {
@@ -371769,11 +371899,11 @@ func relateFile(name, dir string, online func() (syncClientConfig, bool)) (err e
 	if err != nil {
 		return err
 	}
-	q := RelatePlan{Version: relationVersion}
+	q := BagQuery{Version: bagVersion}
 	if err := volJSON(body, &q); err != nil {
 		return err
 	}
-	out := &relationPrinter{w: bufio.NewWriterSize(os.Stdout, 1<<16)}
+	out := &bagPrinter{w: bufio.NewWriterSize(os.Stdout, 1<<16)}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if cfg, ok := online(); ok {
@@ -371805,18 +371935,18 @@ func relateFile(name, dir string, online func() (syncClientConfig, bool)) (err e
 		return err
 	}
 	defer s.Close()
-	return out.close(s.relateTo(ctx, &q, out, nil))
+	return out.close(s.bagAnswer(ctx, &q, out, nil))
 }
 
-// relationPrinter turns such lines into rows as JSON objects, one a line, and keeps the end.
-type relationPrinter struct {
+// bagPrinter turns such lines into rows as JSON objects, one a line, and keeps the end.
+type bagPrinter struct {
 	w     *bufio.Writer
 	rest  []byte
 	names [][]byte
 	end   json.RawMessage
 }
 
-func (x *relationPrinter) Write(p []byte) (int, error) {
+func (x *bagPrinter) Write(p []byte) (int, error) {
 	n := len(p)
 	for {
 		i := bytes.IndexByte(p, '\n')
@@ -371837,7 +371967,7 @@ func (x *relationPrinter) Write(p []byte) (int, error) {
 }
 
 // close says whether the answer was whole, and what it was made of.
-func (x *relationPrinter) close(err error) error {
+func (x *bagPrinter) close(err error) error {
 	if err = errors.Join(err, x.w.Flush()); err != nil {
 		return err
 	}
@@ -371848,7 +371978,7 @@ func (x *relationPrinter) close(err error) error {
 	return err
 }
 
-func (x *relationPrinter) line(l []byte) error {
+func (x *bagPrinter) line(l []byte) error {
 	if len(l) > 0 && l[0] == '{' {
 		var h struct {
 			Fields []struct{ Name string }

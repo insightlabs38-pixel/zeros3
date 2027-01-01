@@ -1,0 +1,20 @@
+# In process, TPC-H scale 1 as typed collections, warm, 4 vCPU, 15 GiB, Go 1.27.5; zeros3.go blob 427999f0. Medians of 3 rounds, all rows in turns. MiB: the budget; -N: the same without a spill file,
+# which for a budget that holds everything is the same work twice (A/A). charged: peak of the budget; heap: peak of the Go heap above the start, garbage included; written, read: MiB of the spill file.
+relation                                                 MiB      rows       s   cpu s first s  charged heap MiB  written     read
+scan of lineitem alone                                   256   6001215    3.56    4.05   0.001      0.4     58.5      0.0      0.0
+join: merge                                              256   6001215    5.33    6.12   0.002      0.9     60.2      0.0      0.0
+join: hash, orders held                                 -256   6001215    5.11    5.51   0.864     82.0    210.3      0.0      0.0
+join: hash, orders held                                  256   6001215    5.18    5.59   0.849     82.0    215.2      0.0      0.0
+join: hash, orders held                                   16   6001215    5.69    6.27   0.858     16.0     92.3    203.5    203.5
+join: hash, orders held                                    8   6001215    5.79    6.41   0.823      8.0     69.8    218.2    218.2
+join: hash, lineitem held                               1024   6001215    5.66    6.06   4.155    312.8    559.0      0.0      0.0
+join: hash, lineitem held                                 16   6001215    5.77    6.37   5.020     16.0     83.0    232.6    232.6
+join: unordered inputs, sorted and merged                 64   6001215   10.69   11.58   9.024     64.0    184.4    421.6    421.6
+join: unordered inputs, hash                              64   6001215    9.32    9.93   7.553     64.0    189.3    383.0    383.0
+group: 800k of 6M, hash                                 -256    799541    5.02    5.41   4.977     64.9    171.0      0.0      0.0
+group: 800k of 6M, hash                                  256    799541    5.28    5.70   5.236     64.8    182.3      0.0      0.0
+group: 800k of 6M, hash                                   16    799541    4.68    5.21   4.142     16.0     87.2    276.8    276.8
+group: 800k of 6M, sort                                   16    799541    5.36    5.91   4.260     16.0     77.7    146.5    146.5
+order: 6M rows                                          1024   6001215    7.38    7.85   6.531    328.6    570.2      0.0      0.0
+order: 6M rows                                            16   6001215    6.17    6.79   5.765     16.0     87.2    194.5    194.5
+order: first 100                                          16       100    3.73    4.28   3.735      0.7     62.0      0.0      0.0
