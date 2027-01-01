@@ -1,0 +1,8 @@
+# DF255 targeted lanes on the combined tree. Go 1.27.5, 4 vCPU
+Engine at commit e8746c1c (zeros3.go 462a6a2a): TestDF251-TestDF255 and TestDF45ProducerIdentity normal PASS; TestDF251-TestDF255 with ZEROS3_G1_RETIRE_ALL=1 PASS.
+The engine just before (47a366cb): TestDF249, TestDF251-TestDF255 both modes PASS. Before the last changes of DF255's own section: TestDF248-TestDF255 normal, TestDF249 and TestDF251-TestDF255 retire-all PASS.
+TestDF255Cells, Ways, Group, AllRemote, Moved, Budget 25 times: PASS. Before that Ways failed now and then: the test's own counter of bytes counted after the write had gone out.
+race, engine 462a6a2a: TestDF255 Cells, Beside, Group, Ways, Paid; TestDF249AnnConcurrent*; TestDF251Beside: PASS. Concurrent tests of DF252, DF253, DF254 passed under race on the merged tree before.
+t1run -mode normal -tests <36 new tests of DF252-DF255> -add-costs: 36 pass, 36 entries added, none changed, wall 113 s.
+ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated. srcmap.py, toc_check: 153 entries. go vet: clean, also with the tags df252lab, df253lab, df254lab, df255lab, df255ab.
+Changed in tests of others, one line each that fixes the way, assertions kept: TestDF251Course (walk), TestDF252Vectors (cells), TestDF253Query (cells); by DF254 two lines of zeros3_df249_test.go.

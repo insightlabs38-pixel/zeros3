@@ -1,0 +1,49 @@
+# code/defects.py: defects planted one at a time into zeros3.go and run against TestDF255*. 46 planted, 45 caught. Most ran on earlier builds of the day; those changed since, and
+# 19, 20, 22, 24, 28, 34, 35, 38, 39, 42, 43, 45 again on the last ones. 20 was caught, missed once in a run of an intermediate build, and caught on engine 462a6a2a; that one miss was not explained.
+# 19 needs remote map nodes under rows that are all local, which the tier policy does not make. Three more were dropped: the code that they changed is gone, or the change has no effect.
+ 0 caught by TestDF255Cells, TestDF255Ways: least: half the error
+ 1 caught by TestDF255Cells: greatest: without the error of the codes
+ 2 caught by TestDF255Cells: greatest, ip: without the error
+ 3 caught by TestDF255Cells, TestDF255Ways: cell: a question of 16 bits against a code of 8 loses a term
+ 4 caught by TestDF255Cells, TestDF255Ways (missed at first; the test was extended): nearCells: dead vertices are rows
+ 5 caught by TestDF255Cells: nearCells: ties at the bound are left out
+ 6 caught by TestDF255Cells, TestDF255Ways: nearCells: the bound is of k-1
+ 7 caught by TestDF255Cells, TestDF255Ways: nearCells: the selection is not asked
+ 8 caught by TestDF255Cells (missed at first; the test was extended): nearCells: workers do not share what they know at the end
+ 9 caught by TestDF255Ways: byCodes: the rows that are left are not all measured
+10 caught by TestDF255AllRemote: the budget is not looked at while a way is under way
+11 caught by TestDF255AllRemote, TestDF255Budget: the budget of requests is not looked at
+12 caught by TestDF255Budget: the budget is refused only at twice
+13 caught by TestDF255Prices (missed at first; the test was extended): ways over the budget are taken
+14 caught by TestDF255AllRemote, TestDF255Moved, TestDF255Paid, TestDF255Ways: what is cached is charged
+15 caught by TestDF255Ways: what is fetched is not charged: pages of a walk
+16 caught by TestDF255Ways: questions by key are not charged
+17 caught by TestDF255AllRemote, TestDF255Budget, TestDF255Moved, TestDF255Paid, TestDF255Ways: a roll does not start the last window
+18 caught by TestDF255AllRemote, TestDF255Budget, TestDF255Group, TestDF255Moved, TestDF255Paid, TestDF255Ways: a remote generation is said to be local
+19 MISSED: remote map nodes are not seen
+20 caught by TestDF255Moved: a size outlives a move of packs
+21 caught by TestDF255Snapshots: a snapshot is answered by the newest indexes
+22 caught by TestDF255Snapshots (missed at first; the test was extended): a named index of other contents answers
+23 caught by TestDF255Snapshots: the metric of a named index is not looked at
+24 caught by TestDF255Snapshots (missed at first; the test was extended): a snapshot does not check commitments
+25 caught by TestDF255Snapshots: keep: the head, not the generation asked for
+26 caught by TestDF255Snapshots: keep: an operation that is repeated is not recognized
+27 caught by TestDF255Snapshots: keep: another collection goes on with a series
+28 caught by TestDF255Owners (missed at first; the test was extended): another owner reads a snapshot
+29 caught by TestDF255Owners: another owner goes on with a series
+30 caught by TestDF255Owners: a new series is nobody's
+31 caught by TestDF255AllRemote (missed at first; the test was extended): an index that is dear to open ends the request
+32 caught by TestDF255Paid: what was paid is not forgotten
+33 caught by TestDF255Ways: mode complete takes a walk
+34 caught by TestDF255Cells (missed at first; the test was extended): cells: copies of a row count as rows in the bound
+35 caught by TestDF255Cells: cells: rows that are gone are given
+36 caught by TestDF255Cells: cells: recent rows are not looked at
+37 caught by TestDF255Group, TestDF255Ways: pages of cells are not charged
+38 caught by TestDF255Ways (missed at first; the test was extended): parts of a compact index are not charged
+39 caught by TestDF255Group, TestDF255Ways (missed at first; the test was extended): a compact index says that it is local
+40 caught by TestDF255Ways: large values of hits are not charged
+41 caught by TestDF255Group, TestDF255Ways: exact distances of a walk are not charged
+42 caught by TestDF255AllRemote: opening an index is not charged
+43 caught by TestDF255Ways: opening a compact index is not charged
+44 caught by TestDF255Group, TestDF255Snapshots: keep: only graphs are kept
+45 caught by TestDF255Group (missed at first; the test was extended): an expression goes to the index that is best without it
