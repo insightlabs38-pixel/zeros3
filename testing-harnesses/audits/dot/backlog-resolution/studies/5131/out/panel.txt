@@ -1,0 +1,33 @@
+=== RUN   TestTypedSummaryQuery5131
+    regression_test.go:209: phase=0 case=all cycle=0 rows=37559 stock_read=37559 summary_read=37559 nodes=263 hits=0 stock_alloc=179184 summary_alloc=194608 stock_time=14.565234ms summary_time=4.794762ms
+    regression_test.go:209: phase=0 case=all cycle=1 rows=37559 stock_read=37559 summary_read=284 nodes=5 hits=90 stock_alloc=179184 summary_alloc=9112 stock_time=14.565234ms summary_time=273.956µs
+    regression_test.go:209: phase=0 case=family cycle=0 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=485552 summary_alloc=11088 stock_time=7.792393ms summary_time=341.656µs
+    regression_test.go:209: phase=0 case=family cycle=1 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=485552 summary_alloc=9872 stock_time=7.792393ms summary_time=320.755µs
+    regression_test.go:209: phase=0 case=project cycle=0 rows=3359 stock_read=3359 summary_read=147 nodes=4 hits=20 stock_alloc=319672 summary_alloc=11736 stock_time=1.705096ms summary_time=258.232µs
+    regression_test.go:209: phase=0 case=project cycle=1 rows=3359 stock_read=3359 summary_read=147 nodes=4 hits=20 stock_alloc=319672 summary_alloc=11736 stock_time=1.705096ms summary_time=298.201µs
+    regression_test.go:209: phase=0 case=zero cycle=0 rows=0 stock_read=0 summary_read=0 nodes=3 hits=0 stock_alloc=10664 summary_alloc=9408 stock_time=1.368468ms summary_time=253.405µs
+    regression_test.go:209: phase=0 case=zero cycle=1 rows=0 stock_read=0 summary_read=0 nodes=3 hits=0 stock_alloc=10664 summary_alloc=10624 stock_time=1.368468ms summary_time=265.343µs
+    regression_test.go:209: phase=0 case=float values cycle=0 rows=16000 stock_read=16000 summary_read=16000 nodes=110 hits=0 stock_alloc=455664 summary_alloc=41328 stock_time=4.567186ms summary_time=1.837202ms
+    regression_test.go:209: phase=0 case=float values cycle=1 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=455664 summary_alloc=9872 stock_time=4.567186ms summary_time=560.821µs
+    regression_test.go:209: phase=1 case=all cycle=0 rows=37559 stock_read=37559 summary_read=4529 nodes=25 hits=164 stock_alloc=164192 summary_alloc=15976 stock_time=7.471047ms summary_time=771.302µs
+    regression_test.go:209: phase=1 case=all cycle=1 rows=37559 stock_read=37559 summary_read=284 nodes=5 hits=90 stock_alloc=164192 summary_alloc=10296 stock_time=7.471047ms summary_time=330.73µs
+    regression_test.go:209: phase=1 case=family cycle=0 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=463856 summary_alloc=9872 stock_time=18.275865ms summary_time=371.72µs
+    regression_test.go:209: phase=1 case=family cycle=1 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=463856 summary_alloc=11088 stock_time=18.275865ms summary_time=321.716µs
+    regression_test.go:209: phase=1 case=project cycle=0 rows=3359 stock_read=3359 summary_read=147 nodes=4 hits=20 stock_alloc=319672 summary_alloc=11736 stock_time=2.861589ms summary_time=699.196µs
+    regression_test.go:209: phase=1 case=project cycle=1 rows=3359 stock_read=3359 summary_read=147 nodes=4 hits=20 stock_alloc=319672 summary_alloc=10520 stock_time=2.861589ms summary_time=576.374µs
+    regression_test.go:209: phase=1 case=zero cycle=0 rows=0 stock_read=0 summary_read=0 nodes=3 hits=0 stock_alloc=9448 summary_alloc=10624 stock_time=367.855µs summary_time=220.276µs
+    regression_test.go:209: phase=1 case=zero cycle=1 rows=0 stock_read=0 summary_read=0 nodes=3 hits=0 stock_alloc=9448 summary_alloc=9408 stock_time=367.855µs summary_time=219.866µs
+    regression_test.go:209: phase=1 case=float values cycle=0 rows=16000 stock_read=16000 summary_read=4526 nodes=24 hits=86 stock_alloc=455664 summary_alloc=16560 stock_time=6.79875ms summary_time=1.389298ms
+    regression_test.go:209: phase=1 case=float values cycle=1 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=455664 summary_alloc=11088 stock_time=6.79875ms summary_time=952.902µs
+    regression_test.go:209: phase=2 case=all cycle=0 rows=37559 stock_read=37559 summary_read=4396 nodes=25 hits=164 stock_alloc=165376 summary_alloc=15976 stock_time=7.462855ms summary_time=731.364µs
+    regression_test.go:209: phase=2 case=all cycle=1 rows=37559 stock_read=37559 summary_read=284 nodes=5 hits=90 stock_alloc=165376 summary_alloc=10296 stock_time=7.462855ms summary_time=308.937µs
+    regression_test.go:209: phase=2 case=family cycle=0 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=462672 summary_alloc=11088 stock_time=12.468518ms summary_time=1.641982ms
+    regression_test.go:209: phase=2 case=family cycle=1 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=462672 summary_alloc=11088 stock_time=12.468518ms summary_time=625.016µs
+    regression_test.go:209: phase=2 case=project cycle=0 rows=3359 stock_read=3359 summary_read=147 nodes=4 hits=20 stock_alloc=319672 summary_alloc=11736 stock_time=2.413735ms summary_time=605.277µs
+    regression_test.go:209: phase=2 case=project cycle=1 rows=3359 stock_read=3359 summary_read=147 nodes=4 hits=20 stock_alloc=319672 summary_alloc=10520 stock_time=2.413735ms summary_time=451.188µs
+    regression_test.go:209: phase=2 case=zero cycle=0 rows=0 stock_read=0 summary_read=0 nodes=3 hits=0 stock_alloc=10664 summary_alloc=9408 stock_time=192.024µs summary_time=457.257µs
+    regression_test.go:209: phase=2 case=zero cycle=1 rows=0 stock_read=0 summary_read=0 nodes=3 hits=0 stock_alloc=10664 summary_alloc=9408 stock_time=192.024µs summary_time=430.257µs
+    regression_test.go:209: phase=2 case=float values cycle=0 rows=16000 stock_read=16000 summary_read=4393 nodes=24 hits=86 stock_alloc=455664 summary_alloc=16560 stock_time=5.869304ms summary_time=895.797µs
+    regression_test.go:209: phase=2 case=float values cycle=1 rows=16000 stock_read=16000 summary_read=281 nodes=5 hits=105 stock_alloc=455664 summary_alloc=9872 stock_time=5.869304ms summary_time=293.024µs
+--- PASS: TestTypedSummaryQuery5131 (2.78s)
+PASS
