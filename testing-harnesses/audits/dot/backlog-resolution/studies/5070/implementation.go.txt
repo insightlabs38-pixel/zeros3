@@ -1,0 +1,49 @@
+// Explicit versioned JSONL projection creates a plain JSONL file. Operator
+// limits are part of the recipe and unit identity, including reuse decisions.
+type DeriveJSONProjection struct {
+ Keys []string `json:"keys"`
+ Codec string `json:"codec"`
+ RecordBytes int `json:"record_bytes"`
+ DecodedBytes int64 `json:"decoded_bytes,omitempty"`
+ OutputBytes int64 `json:"output_bytes,omitempty"`
+}
+const deriveJSONMaxRecord = 64<<20 // one materialized row; not a whole-file limit
+func(p *DeriveJSONProjection) canonical() error {
+ if p.Keys==nil||len(p.Keys)>1024{return deriveErr("JSON projection keys must be explicit, at most 1024")}
+ p.Keys=slices.Clone(p.Keys)
+ slices.Sort(p.Keys)
+ for i,k:=range p.Keys{if !utf8.ValidString(k)||i>0&&k==p.Keys[i-1]{return deriveErr("invalid or duplicate JSON projection key")}}
+ if p.Codec==""{p.Codec="none"}
+ if p.Codec!="none"&&p.Codec!="gzip"{return deriveErr("JSON projection codec must be none or gzip")}
+ if p.RecordBytes==0{p.RecordBytes=4<<20}
+ if p.RecordBytes<1||p.RecordBytes>deriveJSONMaxRecord||p.DecodedBytes<0||p.OutputBytes<0{return deriveErr("invalid JSON projection limits")}
+ return nil
+}
+func(p *DeriveJSONProjection) limits()deriveJSONLimits{return deriveJSONLimits{p.RecordBytes,p.DecodedBytes,p.OutputBytes}}
+type deriveJSONDestination struct{f *FileTreeFile;at int64}
+func(w *deriveJSONDestination)Write(p []byte)(int,error){n,e:=w.f.WriteAt(p,w.at);w.at+=int64(n);if e==nil&&n!=len(p){e=io.ErrShortWrite};return n,e}
+func(rn *deriveRun)jsonProject(ctx context.Context,u *derivePlanned,p *DeriveJSONProjection)error{
+ ra:=&deriveRA{in:u.src.in}
+ defer func(){rn.work.Read+=ra.read}()
+ f,e:=rn.out.OpenFile(u.Target,os.O_RDWR|os.O_CREATE|os.O_EXCL,0644)
+ if e!=nil{return e}
+ w:=&deriveJSONDestination{f:f}
+ buf:=bufio.NewWriterSize(w,256<<10)
+ stats,e:=deriveJSONLStream(ctx,io.NewSectionReader(ra,0,u.src.in.size),buf,p.Codec,p.Keys,p.limits())
+ if e==nil{e=buf.Flush()}
+ if e==nil&&w.at!=stats.Output{e=io.ErrShortWrite}
+ if e==nil{e=ctx.Err()}
+ if e==nil{e=f.finish("",deriveProjectionAttr())}
+ if e=errors.Join(e,f.Close());e!=nil{return e}
+ rn.x.copied+=stats.Output
+ rn.work.Decoded+=stats.Decoded
+ u.Files,u.Bytes=1,stats.Output
+ return nil
+}
+func deriveJSONProof(u *derivePlanned,p *DeriveJSONProjection)(*deriveEntry,error){
+ ra:=&deriveRA{in:u.src.in};h:=sha256.New()
+ stats,e:=deriveJSONLStream(context.Background(),io.NewSectionReader(ra,0,u.src.in.size),h,p.Codec,p.Keys,p.limits())
+ if e!=nil{return nil,e}
+ en:=&deriveEntry{mode:0644,size:stats.Output,xattrs:deriveXattrs(nil)}
+ h.Sum(en.sum[:0]);return en,nil
+}

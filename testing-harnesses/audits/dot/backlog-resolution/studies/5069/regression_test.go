@@ -66,6 +66,8 @@ func TestRecordIncrementalPriorRow5069(t *testing.T) {
 	c, e := s.RecordsCommit(root.ID, &batch)
 	must(e)
 	root = c.Root
+	initialGen := root.Gen
+	var middle *RecordsRoot
 	var base, stockBase bytes.Buffer
 	x, e := s.RecordsExport(&base, root.ID, 0, root.Gen)
 	must(e)
@@ -99,6 +101,9 @@ func TestRecordIncrementalPriorRow5069(t *testing.T) {
 		c, e = s.RecordsCommit(root.ID, &batch)
 		must(e)
 		root = c.Root
+		if phase == 0 {
+			middle = root
+		}
 		var old, new bytes.Buffer
 		os, e := s.recordsExportStock5069(&old, root.ID, prev, root.Gen)
 		must(e)
@@ -123,6 +128,35 @@ func TestRecordIncrementalPriorRow5069(t *testing.T) {
 		}
 		t.Logf("phase=%d stock_wire=%d candidate_wire=%d stock_chunk=%d candidate_chunk=%d exact_nodes=%d root=%x", phase, os.Bytes, ns.Bytes, os.ChunkBytes, ns.ChunkBytes, ns.NodeBytes, root.commit)
 	}
+	// One export spanning both retained changes must preserve every
+	// intermediate generation even when prior known chunks were supplied by
+	// the first change rather than the base.
+	var om, nm bytes.Buffer
+	os2, e := s.recordsExportStock5069(&om, root.ID, initialGen, root.Gen)
+	must(e)
+	ns2, e := s.RecordsExport(&nm, root.ID, initialGen, root.Gen)
+	must(e)
+	if ns2.Bytes >= os2.Bytes || ns2.NodeBytes != os2.NodeBytes {
+		t.Fatal("multi export economics", os2, ns2)
+	}
+	multi, e := OpenStore(t.TempDir())
+	must(e)
+	defer multi.Close()
+	_, e = multi.RecordsImport(bytes.NewReader(base.Bytes()), false)
+	must(e)
+	mr, e := multi.RecordsImport(bytes.NewReader(nm.Bytes()), false)
+	must(e)
+	mid, e := multi.RecordsRootAt(root.ID, middle.Gen)
+	must(e)
+	if mr.Head.commit != root.commit || mid.commit != middle.commit {
+		t.Fatal("intermediate root changed")
+	}
+	v, e := multi.Verify(true)
+	must(e)
+	if !v.OK() {
+		t.Fatal(v)
+	}
+	t.Logf("multi stock_wire=%d candidate_wire=%d stock_chunk=%d candidate_chunk=%d exact_nodes=%d", os2.Bytes, ns2.Bytes, os2.ChunkBytes, ns2.ChunkBytes, ns2.NodeBytes)
 	var oldFull, newFull bytes.Buffer
 	_, e = s.recordsExportStock5069(&oldFull, root.ID, 0, root.Gen)
 	must(e)

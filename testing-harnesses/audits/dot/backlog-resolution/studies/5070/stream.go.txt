@@ -1,0 +1,171 @@
+type deriveJSONSelector struct {
+	lookup map[string]int
+	keys   []string
+	tokens [][]byte
+	vals   [][]byte
+	out    []byte
+}
+
+func newDeriveJSONSelector(keys []string) *deriveJSONSelector {
+	s := &deriveJSONSelector{lookup: map[string]int{}, keys: slices.Clone(keys), vals: make([][]byte, len(keys))}
+	slices.Sort(s.keys)
+	for i, k := range s.keys {
+		s.lookup[k] = i
+		b, _ := json.Marshal(k)
+		s.tokens = append(s.tokens, append(b, ':'))
+	}
+	return s
+}
+func (s *deriveJSONSelector) selectLine(b []byte) ([]byte, error) {
+	if !utf8.Valid(b) || !json.Valid(b) {
+		return nil, fmt.Errorf("invalid UTF8/JSON")
+	}
+	i := streamSpace(b, 0)
+	if i == len(b) || b[i] != '{' {
+		return nil, fmt.Errorf("not an object")
+	}
+	clear(s.vals)
+	i = streamSpace(b, i+1)
+	for i < len(b) && b[i] == '"' {
+		end := streamValueEnd(b, i)
+		key := b[i+1 : end-1]
+		if !streamPlain(key) {
+			m, e := deriveJSONRawMap(b)
+			if e != nil {
+				return nil, e
+			}
+			for j, k := range s.keys {
+				s.vals[j] = m[k]
+			}
+			break
+		}
+		i = streamSpace(b, end)
+		i = streamSpace(b, i+1)
+		end = streamValueEnd(b, i)
+		if j, ok := s.lookup[string(key)]; ok {
+			s.vals[j] = b[i:end]
+		}
+		i = streamSpace(b, end)
+		if i < len(b) && b[i] == ',' {
+			i = streamSpace(b, i+1)
+		}
+	}
+	s.out = append(s.out[:0], '{')
+	for j, v := range s.vals {
+		if v == nil {
+			continue
+		}
+		if len(s.out) > 1 {
+			s.out = append(s.out, ',')
+		}
+		s.out = append(s.out, s.tokens[j]...)
+		s.out = append(s.out, v...)
+	}
+	s.out = append(s.out, '}', '\n')
+	clear(s.vals) // do not retain prior oversized input lines
+	return s.out, nil
+}
+func deriveJSONRawMap(b []byte) (map[string]json.RawMessage, error) {
+	var m map[string]json.RawMessage
+	if !utf8.Valid(b) || len(bytes.TrimSpace(b)) == 0 || bytes.TrimSpace(b)[0] != '{' {
+		return nil, fmt.Errorf("not valid UTF-8 JSON object")
+	}
+	if e := json.Unmarshal(b, &m); e != nil {
+		return nil, e
+	}
+	return m, nil
+}
+
+type deriveJSONLimits struct {
+	RecordBytes  int   // bytes before LF, including optional CR
+	DecodedBytes int64 // exactly consumed logical stream bytes including separators; zero means not capped
+	OutputBytes  int64 // zero means not capped
+}
+type deriveJSONCounters struct{ Rows, Decoded, Output int64 }
+
+func deriveJSONLStream(ctx context.Context, source io.Reader, dst io.Writer, codec string, keys []string, limit deriveJSONLimits) (deriveJSONCounters, error) {
+	var c deriveJSONCounters
+	if limit.RecordBytes < 1 || limit.DecodedBytes < 0 || limit.OutputBytes < 0 {
+		return c, fmt.Errorf("invalid limits")
+	}
+	if err := ctx.Err(); err != nil {
+		return c, err
+	}
+	var rd io.Reader = source
+	if codec == "gzip" {
+		gz, e := gzip.NewReader(source)
+		if e != nil {
+			return c, e
+		}
+		defer gz.Close()
+		rd = gz
+	} else if codec != "none" {
+		return c, fmt.Errorf("unknown input codec")
+	}
+	seen := make(map[string]struct{}, len(keys))
+	for _, k := range keys {
+		if !utf8.ValidString(k) {
+			return c, fmt.Errorf("invalid deriveJSONSelector UTF-8")
+		}
+		if _, ok := seen[k]; ok {
+			return c, fmt.Errorf("duplicate deriveJSONSelector")
+		}
+		seen[k] = struct{}{}
+	}
+	s := newDeriveJSONSelector(keys)
+	r := bufio.NewReaderSize(rd, min(64<<10, limit.RecordBytes))
+	var line []byte
+	for {
+		if err := ctx.Err(); err != nil {
+			return c, err
+		}
+		b, e := r.ReadSlice('\n')
+		if len(b) > 0 {
+			if limit.DecodedBytes > 0 && int64(len(b)) > limit.DecodedBytes-c.Decoded {
+				return c, fmt.Errorf("decoded budget exceeded")
+			}
+			c.Decoded += int64(len(b))
+			part := b
+			if b[len(b)-1] == '\n' {
+				part = b[:len(b)-1]
+			}
+			if len(part) > limit.RecordBytes-len(line) {
+				return c, fmt.Errorf("record budget exceeded")
+			}
+			line = append(line, part...)
+		}
+		if errors.Is(e, bufio.ErrBufferFull) {
+			continue
+		}
+		if e != nil && e != io.EOF {
+			return c, e
+		}
+		if len(b) == 0 && len(line) == 0 && e == io.EOF {
+			break
+		}
+		if err := ctx.Err(); err != nil {
+			return c, err
+		}
+		q, err := s.selectLine(line)
+		if err != nil {
+			return c, fmt.Errorf("row %d: %w", c.Rows+1, err)
+		}
+		if limit.OutputBytes > 0 && int64(len(q)) > limit.OutputBytes-c.Output {
+			return c, fmt.Errorf("output budget exceeded")
+		}
+		n, err := dst.Write(q)
+		c.Output += int64(n)
+		if err != nil {
+			return c, err
+		}
+		if n != len(q) {
+			return c, io.ErrShortWrite
+		}
+		c.Rows++
+		line = line[:0]
+		if e == io.EOF {
+			break
+		}
+	}
+	return c, nil
+}
