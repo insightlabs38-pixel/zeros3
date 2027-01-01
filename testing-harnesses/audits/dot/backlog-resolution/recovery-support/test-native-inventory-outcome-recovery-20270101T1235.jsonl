@@ -1,0 +1,8 @@
+{"case": "native binaries exact, no external", "exact": true, "status": "exact native inventory prefix recovered"}
+{"case": "full external exact", "exact": true, "status": "exact native inventory and external receipt"}
+{"case": "one binary absent", "exact": true, "status": "native inventory or external receipt mismatch; do not skip"}
+{"case": "binary differs", "exact": true, "status": "native inventory or external receipt mismatch; do not skip"}
+{"case": "wrong receipt identity", "exact": true, "status": "native inventory or external receipt mismatch; do not skip"}
+{"case": "external incomplete", "exact": true, "status": "native inventory or external receipt mismatch; do not skip"}
+{"case": "changed native source", "exact": true, "status": "source differs; do not skip"}
+{"case": "native pass log absent", "exact": true, "status": "native inventory qualification log incomplete; do not skip"}

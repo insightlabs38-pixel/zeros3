@@ -1,0 +1,9 @@
+=== RUN   TestRetiredRecordGraphUsage5172
+    reference_test.go:162: graph_pass=initial graph_mark=rebuild: no graph graph_usage=true full=1 delta=0 wall_ms=2.707 alloc=600552
+    reference_test.go:162: graph_pass=retirement-0 graph_mark=delta graph_usage=true full=0 delta=1 wall_ms=0.587 alloc=191704
+    reference_test.go:328: stage=0 removed=2 candidate_meta_nodes=8 candidate_raw_bytes=10142 removed_unique_refs=70 newly_dead_refs=3 packs=1 newly_dead_stored_bytes=4889 full_pre_ms=1.940 pre_alloc=571920 hint_ms=0.116 hint_alloc=76088 hint_eval_ms=0.008 post_ms=5.088 exact=true
+    reference_test.go:197: old graph usage differs 59764b89e3f30b5edd0114291358f7b449278b1f4d910b35343b0d2be0d77e80 4889 5495
+--- FAIL: TestRetiredRecordGraphUsage5172 (0.23s)
+FAIL
+FAIL	command-line-arguments	0.268s
+FAIL

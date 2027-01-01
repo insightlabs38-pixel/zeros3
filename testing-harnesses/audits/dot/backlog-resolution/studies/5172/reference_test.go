@@ -170,6 +170,7 @@ func TestRetiredRecordGraphUsage5172(t *testing.T) {
 		if stage == 1 {
 			_, e = s.CaptureDelete(cap.Series)
 			must(e)
+			graphPrev, graphOK = graphPass("capture-release")
 		}
 		// Oracle premark is measured, but not used by retired-root metadata approach.
 		var m0, m1 runtime.MemStats

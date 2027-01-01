@@ -20,6 +20,9 @@ s=s.replace(needle,'''s.sealSegments()
     }
     graphPrev,graphOK:=graphPass("initial")
     for stage:=0;stage<2;stage++{''')
+needle='_, e = s.CaptureDelete(cap.Series)\n\t\t\tmust(e)'
+assert s.count(needle)==1
+s=s.replace(needle,needle+'\n graphPrev,graphOK=graphPass("capture-release")')
 needle='gens, e := s.RecordsGenerations(target.ID)';assert s.count(needle)==1
 s=s.replace(needle,'''if graphOK{
         if len(graphPrev)!=len(preUses){t.Fatal("old graph usage pack count")}
