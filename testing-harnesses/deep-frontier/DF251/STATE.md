@@ -40,3 +40,9 @@
 3. search(query []float32, k, effort, filter) -> tuples with exact or estimated distances (saying which), number compared, complete or not.
 DF250's split is accepted: route and filtered walk are DF250's (`records nearest`); `vectors query` calls that route and adds the recall contract,
 several questions, and comparison of generations.
+
+## Decisions for the group (integrator, 07:35Z, on c4c63a79 of DF248 and 9c40709d of DF250)
+- **Distances are DF248's**: names `l2sq`, `ip`, `cosine`, the definition `VectorDistance`, bit for bit. DF250 and DF249 take names and definition from there
+  (DF250's own `l2`/`dot` and its kernel go at the merge at the latest; its `binary` field too: the field is `vector(float32|float64,D)`).
+- **A graph is opened through DF250's `nearGraph`**: DF249's reader provides nodes, entries, links, keys, node, measure. Whoever is first writes the glue; else DF251 does.
+- One loader in the end: DF248's import/export of files and DF251's staged load meet in DF251's stages; formats that DF248 reads stay.
