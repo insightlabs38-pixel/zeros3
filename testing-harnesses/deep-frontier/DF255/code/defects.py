@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DF255: plants one defect at a time in a copy of the tree and runs the tests of DF255 on it. defects.py TREE OUT [first last]
+"""DF255: plants one defect at a time in a copy of the tree and runs the tests of DF255 on it. defects.py TREE OUT [N,N,...]
 BUILD_LOCK: a file that other builds of this host lock too, for the compiler takes 6 GB. TREE is a disposable worktree with the candidate; each line of OUT says what was planted and which test saw it."""
 import subprocess, sys, os
 TREE, OUT = sys.argv[1:3]
@@ -26,16 +26,16 @@ D = [
  ('remote map nodes are not seen', '!x.remote(all.ws) && !x.remote(all.nodes)', '!x.remote(all.ws)'),
  ('a size outlives a move of packs', 'z != nil && (!x.on() || z.st == x.p.st) {', 'z != nil {'),
  ('a snapshot is answered by the newest indexes', '	if a.pins != nil {\n', '	if a.pins != nil && false {\n'),
- ('a named index of other contents answers', '	if answers == "" {\n', '	if false {\n'),
+ ('a named index of other contents answers', '	if answers == "" {\n', '	if answers == "" && false {\n'),
  ('the metric of a named index is not looked at', 'd.Field.ID != f.ID || d.Field.Type != f.Type.String() || d.Metric != string(m) {', 'd.Field.ID != f.ID || d.Field.Type != f.Type.String() {'),
- ('a snapshot does not check commitments', '	if err == nil {\n		err = composeCommitment(m.Commitment, r.commit)\n	}\n	if err != nil {\n		return fmt.Errorf("%s@%d', '	if err != nil {\n		return fmt.Errorf("%s@%d'),
+ ('a snapshot does not check commitments', 'err = composeCommitment(m.Commitment, r.commit)\n	}\n	if err != nil {\n		return fmt.Errorf("%s@%d', 'err = composeCommitment("", r.commit)\n	}\n	if err != nil {\n		return fmt.Errorf("%s@%d'),
  ('keep: the head, not the generation asked for', 'src, err := s.TypedOpen(source, q.Generation)', 'src, err := s.TypedOpen(source, 0)'),
  ('keep: an operation that is repeated is not recognized', 'err == nil && old.Operation == q.Operation {\n		return s.VectorSnapshotAt', 'err == nil && false {\n		return s.VectorSnapshotAt'),
- ('keep: another collection goes on with a series', 'err != nil || was.Source.ID != source {', 'err != nil {'),
- ('another owner reads a snapshot', '	if err := s.ownHas(o, "tree", series, none); err != nil {\n		return err\n	}\n	x, err', '	x, err'),
+ ('keep: another collection goes on with a series', 'err != nil || was.Source.ID != source {', 'err != nil || was.Source.ID == "?" {'),
+ ('another owner reads a snapshot', 's.ownHas(o, "tree", series, none)', 's.ownHas(nil, "tree", series, none)'),
  ('another owner goes on with a series', 'if err := s.ownHas(o, "tree", x.Series, errVectorSnap); err != nil {', 'if err := s.ownHas(nil, "tree", x.Series, errVectorSnap); err != nil {'),
  ('a new series is nobody\'s', 's.ownClaims([]ownClaim{{o, ownKey{"tree", series}}}); err != nil {', 's.ownClaims(nil); err != nil {'),
- ('an index that is dear to open ends the request', '		case errors.Is(err, errVectorBudget): // the rows may be here\n', '		case false:\n'),
+ ('an index that is dear to open ends the request', '	case errors.Is(err, errVectorBudget): // the rows may be here\n		return nil, id', '	case false:\n		return nil, id'),
  ('what was paid is not forgotten', '		defer z.paid.Store(0)\n', ''),
  ('mode complete takes a walk', 'if some && !graph ||', 'if'),
  ('cells: copies of a row count as rows in the bound', '		k *= max(1, g.p.def.Copies)\n', ''),
@@ -52,11 +52,12 @@ D = [
  ('mode exact takes codes', '(q.Mode == "approx" || q.Mode == "exact")', '(q.Mode == "approx")'),
  
 ]
-a, b = (int(x) for x in sys.argv[3:5]) if len(sys.argv) > 4 else (0, len(D))
+which = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else range(len(D)); a = which[0]
 p = os.path.join(TREE, 'zeros3.go'); src = open(p).read()
 env = dict(os.environ, GOMAXPROCS='3')
 with open(OUT, 'a') as out:
-  for n, (name, old, new) in list(enumerate(D))[a:b]:
+  for n in which:
+    name, old, new = D[n]
     if src.count(old) != 1:
         print(f'{n:2} NOT PLANTED ({src.count(old)} places): {name}', file=out, flush=True); continue
     open(p, 'w').write(src.replace(old, new))
