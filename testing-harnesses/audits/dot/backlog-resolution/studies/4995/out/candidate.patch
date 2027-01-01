@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159320,7 +159320,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ac79f95300ca2cfba4d02d980d92c53bc0c6f6d55c39284ac8b948fb52508a72"
++const rgProducerSource = "dba7117b670ccbce4b9480091f261526c905b454707c4712f228368af553a1d6"
+ 
+ // END rgProducerSource
+ 
+@@ -210743,6 +210743,35 @@
+ func (it *ftIter) err() error { return it.cur.err }
+ 
+ // next moves to the next row; false at the end or on an error.
++// nextVerifiedAtLeast advances within already parsed leaves without skipping
++// verification of any intervening leaf. The ordinary iterator still yields
++// the next qualifying row and eagerly loads its successor as before. Views
++// with overlay sources retain the ordinary merge iterator.
++func (it *ftIter) nextVerifiedAtLeast(key string) bool {
++	if it.v.delta != nil || len(it.v.runs) != 0 {
++		for it.next() {
++			if it.key >= key {
++				return true
++			}
++		}
++		return false
++	}
++	c := &it.cur
++	for c.valid() {
++		f := c.top()
++		if f.n.keys[f.i] >= key {
++			return it.next()
++		}
++		i, _ := slices.BinarySearch(f.n.keys[f.i:], key)
++		f.i += i
++		if f.i < len(f.n.keys) {
++			return it.next()
++		}
++		c.settle()
++	}
++	return false
++}
++
+ func (it *ftIter) next() bool {
+ 	for it.cur.err == nil {
+ 		found, best := false, ""
+@@ -326131,8 +326160,11 @@
+ 	have := it.next()
+ 	for i := range ops {
+ 		o := &ops[i]
+-		for have && it.key < o.Key {
++		if have && it.key < o.Key {
+ 			have = it.next()
++			if have && it.key < o.Key {
++				have = it.nextVerifiedAtLeast(o.Key)
++			}
+ 		}
+ 		if err := it.err(); err != nil {
+ 			return nil, err
