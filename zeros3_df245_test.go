@@ -222,7 +222,7 @@ func (x df245Row) json() []byte {
 func df245NewRow(r *rand.Rand) df245Row {
 	x := df245Row{"status": []string{"new", "new", "new", "paid", "shipped", "closed"}[r.IntN(6)], "n": r.Int64N(40) - 20, "price": float64(r.IntN(2000)-1000) / 8,
 		"ok": r.IntN(2) == 0, "name": []string{"", "a", "a\x00", "ab", "żółw", "zebra"}[r.IntN(6)] + strings.Repeat("x", r.IntN(4)*r.IntN(30))}
-	for k := range x {
+	for _, k := range slices.Sorted(maps.Keys(x)) { // the same rows for the same seed
 		switch r.IntN(12) {
 		case 0:
 			x[k] = nil
@@ -287,7 +287,19 @@ func df245Queries(t *testing.T, s *Store, id string, d *IndexDef, gen uint64, m 
 	if got, _ := df245All(t, s, id, gen, IndexQuery{Plan: "index"}); !slices.Equal(got, m.order(d, nil)) {
 		t.Fatalf("generation %d: the index holds %d records in its order, the model %d in another", gen, len(got), len(m))
 	}
-	rows := slices.Collect(maps.Values(m))
+	_, err := s.IndexSelect(t.Context(), id, gen, IndexQuery{Plan: "index"}, func(e IndexEntry) error {
+		for i, f := range append(slices.Clone(d.Fields), d.Include...) {
+			if got := append(slices.Clone(e.Tuple), e.Include...)[i]; got != df245Encode(m[e.Key][f.Path], f.Type) {
+				return fmt.Errorf("record %q: %s is %x", e.Key, f.Path, got)
+			}
+		}
+		return nil
+	})
+	mustOK(t, err)
+	var rows []df245Row
+	for _, k := range slices.Sorted(maps.Keys(m)) {
+		rows = append(rows, m[k])
+	}
 	for range n {
 		q := IndexQuery{Reverse: r.IntN(2) == 0, Values: r.IntN(3) == 0, Limit: 1 + r.IntN(40)}
 		var conds []func(df245Row) bool
@@ -363,6 +375,9 @@ func df245Batch(r *rand.Rand, m df245Model, n, keys int) *RecordBatch {
 	b := &RecordBatch{}
 	for range n {
 		k := fmt.Sprintf("k%05d", r.IntN(keys))
+		if r.IntN(4) == 0 {
+			k += "\x00" // right after the key that it begins with
+		}
 		if r.IntN(50) == 0 {
 			k = string([]byte{0xff, byte(r.IntN(8))})
 		}
@@ -376,8 +391,11 @@ func df245Batch(r *rand.Rand, m df245Model, n, keys int) *RecordBatch {
 		}
 		x := df245NewRow(r)
 		if old, had := m[k]; had && r.IntN(2) == 0 { // one field
-			x = maps.Clone(old)
-			x["n"] = r.Int64N(40)
+			if x = maps.Clone(old); r.IntN(2) == 0 {
+				x["n"] = r.Int64N(40)
+			} else {
+				x["ok"] = r.IntN(2) == 0
+			}
 		}
 		m[k] = x
 		b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: x.json()})
@@ -398,7 +416,7 @@ func TestDF245IndexModel(t *testing.T) {
 		name string
 		step int
 		fold int64
-	}{{"whole", 1 << 15, 1 << 10}, {"steps", 90, 200}} {
+	}{{"whole", 1 << 15, 512}, {"steps", 90, 200}} {
 		t.Run(c.name, func(t *testing.T) {
 			df245Steps(t, c.step)
 			idxFoldBytes = c.fold
@@ -450,7 +468,8 @@ func TestDF245IndexModel(t *testing.T) {
 			}
 			for i, id := range ids { // history: where an index generation answers, and where none does
 				served := 0
-				for gen, old := range models {
+				for _, gen := range slices.Sorted(maps.Keys(models)) {
+					old := models[gen]
 					src := df245Must(s.RecordsRootAt(src.ID, gen))(t)
 					ix, err := s.IndexFor(id, src)
 					if errors.Is(err, errIndexStale) {
