@@ -1,0 +1,294 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -374809,6 +374809,8 @@
+ 	MaxMetadataBytes, MaxDecodedBytes, MaxValueBytes int64
+ 	MaxRows, MaxNodes                                int
+ 	HashValues                                       bool
++	IncludeExtents                                   bool
++	MaxExtents                                       int
+ }
+ type OCDBTVersion struct {
+ 	Generation                     uint64 `json:"generation"`
+@@ -374822,6 +374824,14 @@
+ 	File   string `json:"file,omitempty"`
+ 	Offset uint64 `json:"offset,omitempty"`
+ }
++type OCDBTSelectedExtent struct {
++	Kind     string `json:"kind"`
++	Path     string `json:"path"`
++	Offset   uint64 `json:"offset"`
++	Length   uint64 `json:"length"`
++	FileSize uint64 `json:"file_size"`
++	SHA256   string `json:"sha256,omitempty"`
++}
+ type OCDBTPlanReceipt struct {
+ 	Tree                                    string         `json:"tree"`
+ 	TreeGeneration                          uint64         `json:"tree_generation"`
+@@ -374832,7 +374842,10 @@
+ 	Files                                   []string       `json:"selected_files"`
+ 	MetadataBytes, DecodedBytes, ValueBytes int64
+ 	Nodes                                   int
+-	ValuesHashed                            bool `json:"values_hashed"`
++	ValuesHashed                            bool                  `json:"values_hashed"`
++	Extents                                 []OCDBTSelectedExtent `json:"selected_extents,omitempty"`
++	ExtentsHashed                           bool                  `json:"extents_hashed,omitempty"`
++	ExtentBytes, AtomicExtentBytes          uint64
+ }
+ 
+ func ocPlanErr(s string) error { return fmt.Errorf("ocdbt: %s", s) }
+@@ -374928,7 +374941,7 @@
+ 	v       OCDBTVersion
+ 	h       uint8
+ 	r       ocPlanRef
+-	parents []string
++	parents []ocPlanRef
+ }
+ type ocPlanConfig struct {
+ 	uuid                     [16]byte
+@@ -374941,12 +374954,17 @@
+ 	list func() ([]string, error)
+ }
+ type ocPlanDB struct {
+-	a        ocPlanAccess
+-	o        OCDBTPlanOptions
+-	p        OCDBTPlanReceipt
+-	versions map[uint64]ocPlanVersion
+-	files    map[string]bool
+-	config   ocPlanConfig
++	a         ocPlanAccess
++	o         OCDBTPlanOptions
++	p         OCDBTPlanReceipt
++	versions  map[uint64]ocPlanVersion
++	files     map[string]bool
++	config    ocPlanConfig
++	frameInfo map[ocPlanRef]OCDBTSelectedExtent
++	extents   map[struct {
++		kind, path string
++		off, n     uint64
++	}]OCDBTSelectedExtent
+ }
+ 
+ func ocPlanOptions(o OCDBTPlanOptions) (OCDBTPlanOptions, error) {
+@@ -374965,6 +374983,18 @@
+ 	if o.MaxNodes == 0 {
+ 		o.MaxNodes = 1 << 16
+ 	}
++	if o.MaxRows < 1 || o.MaxNodes < 1 {
++		return o, ocPlanErr("invalid budget")
++	}
++	if o.MaxExtents == 0 {
++		if o.MaxRows > math.MaxInt-o.MaxNodes {
++			return o, ocPlanErr("extent budget overflow")
++		}
++		o.MaxExtents = o.MaxRows + o.MaxNodes
++	}
++	if o.MaxExtents < 1 {
++		return o, ocPlanErr("extent budget")
++	}
+ 	if o.MaxMetadataBytes < 18 || o.MaxDecodedBytes < 1 || o.MaxValueBytes < 1 || o.MaxRows < 1 || o.MaxNodes < 1 {
+ 		return o, ocPlanErr("invalid budget")
+ 	}
+@@ -374986,6 +375016,36 @@
+ 	}
+ 	return f, nil
+ }
++func (d *ocPlanDB) extent(r ocPlanRef, kind, digest string) (OCDBTSelectedExtent, error) {
++	_, size, e := d.a.open(r.file)
++	if e != nil {
++		return OCDBTSelectedExtent{}, e
++	}
++	if size < 0 || r.off > uint64(size) || r.n > uint64(size)-r.off {
++		return OCDBTSelectedExtent{}, ocPlanErr("extent exceeds file")
++	}
++	return OCDBTSelectedExtent{Kind: kind, Path: r.file, Offset: r.off, Length: r.n, FileSize: uint64(size), SHA256: digest}, nil
++}
++func (d *ocPlanDB) addExtent(x OCDBTSelectedExtent) error {
++	if !d.o.IncludeExtents {
++		return nil
++	}
++	k := struct {
++		kind, path string
++		off, n     uint64
++	}{x.Kind, x.Path, x.Offset, x.Length}
++	if old, ok := d.extents[k]; ok {
++		if old != x {
++			return ocPlanErr("extent identity mismatch")
++		}
++		return nil
++	}
++	if len(d.extents) >= d.o.MaxExtents {
++		return ocPlanErr("selected extent budget")
++	}
++	d.extents[k] = x
++	return nil
++}
+ func (d *ocPlanDB) frame(r ocPlanRef, magic uint32) (*ocPlanCur, error) {
+ 	if d.p.Nodes >= d.o.MaxNodes || r.n < 18 || r.n > uint64(d.o.MaxMetadataBytes-d.p.MetadataBytes) || r.n > uint64(math.MaxInt) {
+ 		return nil, ocPlanErr("metadata node or byte budget")
+@@ -375049,6 +375109,33 @@
+ 		return nil, ocPlanErr("decoded metadata budget")
+ 	}
+ 	d.p.DecodedBytes += int64(len(b))
++	if d.o.IncludeExtents {
++		kind := ""
++		switch magic {
++		case 0x0cdb3a2a:
++			kind = "manifest"
++		case 0x0cdb1234:
++			kind = "versionnode"
++		case 0x0cdb20de:
++			kind = "btreenode"
++		default:
++			return nil, ocPlanErr("unknown extent kind")
++		}
++		x, e := d.extent(r, kind, fmt.Sprintf("%x", sha256.Sum256(raw)))
++		if e != nil {
++			return nil, e
++		}
++		if kind == "versionnode" {
++			if old, ok := d.frameInfo[r]; ok && old != x {
++				return nil, ocPlanErr("version extent mismatch")
++			}
++			d.frameInfo[r] = x
++		} else {
++			if e = d.addExtent(x); e != nil {
++				return nil, e
++			}
++		}
++	}
+ 	return &ocPlanCur{b: b}, nil
+ }
+ func ocPlanTable(c *ocPlanCur, base string) []ocPlanFile {
+@@ -375140,7 +375227,7 @@
+ 	}
+ 	return a, common
+ }
+-func (d *ocPlanDB) leaves(c *ocPlanCur, f []ocPlanFile, parents []string) error {
++func (d *ocPlanDB) leaves(c *ocPlanCur, f []ocPlanFile, parents []ocPlanRef) error {
+ 	n := c.count()
+ 	gens := c.us(n)
+ 	heights := c.bs(n)
+@@ -375161,7 +375248,7 @@
+ 	}
+ 	return nil
+ }
+-func (d *ocPlanDB) versionsIn(c *ocPlanCur, f []ocPlanFile, height int, parents []string) error {
++func (d *ocPlanDB) versionsIn(c *ocPlanCur, f []ocPlanFile, height int, parents []ocPlanRef) error {
+ 	n := c.count()
+ 	gens := c.us(n)
+ 	refs := ocPlanRefs(c, n, f, false, nil)
+@@ -375186,7 +375273,7 @@
+ 			}
+ 		}
+ 		start := len(d.versions)
+-		if e := d.versionNode(refs[i], h, append(slices.Clone(parents), refs[i].file)); e != nil {
++		if e := d.versionNode(refs[i], h, append(slices.Clone(parents), refs[i])); e != nil {
+ 			return e
+ 		}
+ 		if uint64(len(d.versions)-start) != counts[i] {
+@@ -375198,7 +375285,7 @@
+ 	}
+ 	return nil
+ }
+-func (d *ocPlanDB) versionNode(r ocPlanRef, h int, parents []string) error {
++func (d *ocPlanDB) versionNode(r ocPlanRef, h int, parents []ocPlanRef) error {
+ 	c, e := d.frame(r, 0x0cdb1234)
+ 	if e != nil {
+ 		return e
+@@ -375393,6 +375480,15 @@
+ 				d.p.ValueBytes += read
+ 				v.SHA256 = fmt.Sprintf("%x", h.Sum(nil))
+ 			}
++			if d.o.IncludeExtents {
++				x, e := d.extent(ref, "value", v.SHA256)
++				if e != nil {
++					return s, e
++				}
++				if e = d.addExtent(x); e != nil {
++					return s, e
++				}
++			}
+ 		}
+ 		d.p.Rows = append(d.p.Rows, v)
+ 		if i == 0 {
+@@ -375409,6 +375505,13 @@
+ 		return nil, e
+ 	}
+ 	d := &ocPlanDB{a: a, o: o, versions: map[uint64]ocPlanVersion{}, files: map[string]bool{}}
++	if o.IncludeExtents {
++		d.frameInfo = map[ocPlanRef]OCDBTSelectedExtent{}
++		d.extents = map[struct {
++			kind, path string
++			off, n     uint64
++		}]OCDBTSelectedExtent{}
++	}
+ 	conf, e := d.manifest("manifest.ocdbt", nil)
+ 	if e != nil {
+ 		return nil, e
+@@ -375462,7 +375565,16 @@
+ 	}
+ 	d.p.Generation = g
+ 	for _, p := range v.parents {
+-		d.files[p] = true
++		d.files[p.file] = true
++		if o.IncludeExtents {
++			x, ok := d.frameInfo[p]
++			if !ok {
++				return nil, ocPlanErr("selected version extent missing")
++			}
++			if e = d.addExtent(x); e != nil {
++				return nil, e
++			}
++		}
+ 	}
+ 	if v.r.file == "" {
+ 		if v.h != 0 || v.v.Keys != 0 || v.v.TreeBytes != 0 || v.v.IndirectBytes != 0 {
+@@ -375482,6 +375594,39 @@
+ 	}
+ 	slices.Sort(d.p.Files)
+ 	d.p.ValuesHashed = o.HashValues
++	if o.IncludeExtents {
++		for _, x := range d.extents {
++			d.p.Extents = append(d.p.Extents, x)
++		}
++		slices.SortFunc(d.p.Extents, func(a, b OCDBTSelectedExtent) int {
++			return cmp.Or(strings.Compare(a.Path, b.Path), cmp.Compare(a.Offset, b.Offset), cmp.Compare(a.Length, b.Length), strings.Compare(a.Kind, b.Kind))
++		})
++		d.p.ExtentsHashed = true
++		var last string
++		var end uint64
++		for _, x := range d.p.Extents {
++			if x.SHA256 == "" {
++				d.p.ExtentsHashed = false
++			}
++			var e error
++			d.p.AtomicExtentBytes, e = ocPlanAdd(d.p.AtomicExtentBytes, x.Length)
++			if e != nil {
++				return nil, e
++			}
++			if x.Path != last {
++				last = x.Path
++				end = 0
++			}
++			z := x.Offset + x.Length
++			if z > end {
++				d.p.ExtentBytes, e = ocPlanAdd(d.p.ExtentBytes, z-max(end, x.Offset))
++				if e != nil {
++					return nil, e
++				}
++				end = z
++			}
++		}
++	}
+ 	return &d.p, nil
+ }
+ 
+@@ -375545,6 +375690,8 @@
+ 	f.IntVar(&o.MaxRows, "max-rows", 0, "selected row budget")
+ 	f.IntVar(&o.MaxNodes, "max-nodes", 0, "metadata visit budget")
+ 	f.BoolVar(&o.HashValues, "hash-values", false, "hash complete selected indirect values")
++	f.BoolVar(&o.IncludeExtents, "extents", false, "include selected original physical extent receipt")
++	f.IntVar(&o.MaxExtents, "max-extents", 0, "selected extent count budget")
+ 	av := recordsArgs(f, args)
+ 	if len(av) < 1 || len(av) > 2 {
+ 		treeFail(ocPlanErr("provide TREE [DATABASE-DIRECTORY]"))
