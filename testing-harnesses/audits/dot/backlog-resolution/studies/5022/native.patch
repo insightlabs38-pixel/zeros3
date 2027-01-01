@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -298491,7 +298491,7 @@
+ 			return err
+ 		}
+ 		x := sha256.New()
+-		if _, err := io.CopyBuffer(struct{ io.Writer }{x}, struct{ io.Reader }{io.NewSectionReader(h, 0, i.Size)}, make([]byte, 1<<20)); err != nil {
++		if _, err := io.CopyBuffer(struct{ io.Writer }{x}, struct{ io.Reader }{io.NewSectionReader(h, 0, i.Size)}, make([]byte, min(1<<20, max(int64(1), i.Size)))); err != nil {
+ 			return err
+ 		}
+ 		if got := x.Sum(nil); [32]byte(got) != sum {

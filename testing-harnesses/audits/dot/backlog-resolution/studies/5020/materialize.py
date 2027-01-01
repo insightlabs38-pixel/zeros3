@@ -1,4 +1,4 @@
-import pathlib,sys,difflib
+import pathlib,sys,difflib,subprocess
 p=pathlib.Path(sys.argv[1]);old=p.read_text();s=old
 def rep(a,b):
  global s
@@ -63,4 +63,5 @@ rep('''\tf.Var(&take, "take", "")
 \tobjectCompare := f.String("object-compare", "exact", "")
 \tsince, expect := f.Uint64("since", 0, ""), f.Uint64("expect-generation", 0, "")''')
 rep('''CaptureApply{Of: f.Arg(0), Expect: *expect, Take: takes, DryRun: *plan}''','''CaptureApply{Of: f.Arg(0), Expect: *expect, Take: takes, DryRun: *plan, ObjectCompare: *objectCompare}''')
+s=subprocess.run(['gofmt'],input=s.encode(),stdout=subprocess.PIPE,check=True).stdout.decode()
 pathlib.Path(__file__).with_name('native.patch').write_text(''.join(difflib.unified_diff(old.splitlines(True),s.splitlines(True),fromfile='a/zeros3.go',tofile='b/zeros3.go')))

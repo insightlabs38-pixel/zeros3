@@ -133,7 +133,19 @@ func TestRootOnlyChangeFeedReference4993(t *testing.T) {
 			q, e := a.s.Changes(ctx, ChangesQuery{After: cursor, Limit: 7}, &out)
 			must(e)
 			pages++
-			for _, l := range bytes.Split(bytes.TrimSpace(out.Bytes()), []byte{'\n'}) {
+			lines := bytes.Split(bytes.TrimSpace(out.Bytes()), []byte{'\n'})
+			if len(lines) < 2 {
+				t.Fatal("feed framing")
+			}
+			var header ChangesHead
+			var footer ChangesEnd
+			if e = json.Unmarshal(lines[0], &header); e != nil || header.Format == "" {
+				t.Fatal("feed header", e)
+			}
+			if e = json.Unmarshal(lines[len(lines)-1], &footer); e != nil || !footer.End || footer.Cursor != q.Cursor || footer.Events != len(lines)-2 {
+				t.Fatal("feed footer", footer, e)
+			}
+			for _, l := range lines[1 : len(lines)-1] {
 				var ev ChangeEvent
 				if e = json.Unmarshal(l, &ev); e != nil {
 					t.Fatal(e)
