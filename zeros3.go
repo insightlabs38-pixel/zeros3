@@ -201740,6 +201740,8 @@ type volState struct {
 
 	quant quantCache // cell indexes and their parts (section 16zz15)
 	plans qpKnown    // what query plans know of contents, and their prices (section 16zz20)
+
+	loads, loaded atomic.Int64 // nodes of maps that came from no memory, and their bytes
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -210993,6 +210995,8 @@ func (s *Store) mapNode(kind *ftMapKind, ref volRef) (*ftNode, error) {
 		return nil, err
 	}
 	n, err := kind.parse(b, ref.level)
+	s.vols.loads.Add(1)
+	s.vols.loaded.Add(int64(len(b)))
 	if err == nil {
 		s.vols.cache.put(ref.sum, volCached{ft: n})
 	}
@@ -361343,6 +361347,9 @@ const (
 	qpBushy        = 8
 	qpMaxJoins     = 64
 	qpSampleLeaves = 96
+	qpFirstLeaves  = 8   // looked at before the sample is taken
+	qpFirstCost    = 2e6 // ns a table: a plan that takes no longer needs no better one
+	qpWorth        = .2  // the part of the leaves that facts must leave out to be made while a scan is at it
 	qpBatch        = 1024
 	qpMemory       = int64(64 << 20) // of all hash tables of a plan, unless the request says otherwise
 	qpMaxPasses    = 256
@@ -361723,6 +361730,7 @@ type qpGroupAt struct {
 	sum   [32]byte
 	node  *ftNode
 	keep  []bool // leaves that are read; nil: all
+	lacks []int  // fields that the expression asks about and nothing is known of here
 	facts bool   // there is a node: a map of one leaf has none
 }
 
@@ -361763,7 +361771,9 @@ func (l *qpLeaves) walk(r tqRange, fn func(g *qpGroupAt, from, to int) error) er
 			for _, f := range l.tested {
 				x := l.s.qpGroupOf(qpFactKey{ref.sum, l.ids[f]}, len(n.kids))
 				some, all = some || x != nil, all && x != nil
-				known = append(known, x)
+				if known = append(known, x); x == nil {
+					g.lacks = append(g.lacks, f)
+				}
 			}
 			if !all {
 				l.unknown += int64(to - from)
@@ -361883,13 +361893,15 @@ type qpLearn struct {
 	s      *Store
 	ids    []qpID
 	fields []tqField
+	part   tqRange // of the keys of rows
+	all    bool    // also what is known
 	node   *qpGroupAt
 	got    map[int]*qpGroup
 	seen   map[int]int // leaves, by field
 	made   int64
 }
 
-// add has a batch of which the given fields were decoded for every row.
+// add has a batch of which the given fields were decoded for every row; what is known is not made again.
 func (l *qpLearn) add(b *tqBatch, runs []qpRun, fields []int) {
 	for _, r := range runs {
 		if r.group != l.node {
@@ -361900,6 +361912,9 @@ func (l *qpLearn) add(b *tqBatch, runs []qpRun, fields []int) {
 			continue
 		}
 		for _, f := range fields {
+			if !l.all && !slices.Contains(r.group.lacks, f) {
+				continue
+			}
 			g := l.got[f]
 			if g == nil {
 				g = &qpGroup{leaves: make([]qpFact, len(r.group.node.kids))}
@@ -361915,8 +361930,14 @@ func (l *qpLearn) end() {
 	if l.node == nil {
 		return
 	}
+	rows := 0 // leaves that can have some: beside the first and the last there are other records
+	for i, k := range l.node.node.keys {
+		if last := i+1 == len(l.node.node.keys); (l.part.hi == "" || k < l.part.hi) && (last || l.node.node.keys[i+1] > l.part.lo) {
+			rows++
+		}
+	}
 	for f, g := range l.got {
-		if l.seen[f] == len(g.leaves) {
+		if l.seen[f] == rows {
 			l.s.qpGroupPut(qpFactKey{l.node.sum, l.ids[f]}, g)
 			l.made++
 		}
@@ -361945,7 +361966,7 @@ const (
 var qpWorkNames = [qpWorks]string{"row", "leaf", "field", "json", "eval", "build", "probe", "cell", "seek", "posting", "large"}
 
 // qpPriors are nanoseconds, measured in the lab (DF258 raw/prices.txt).
-var qpPriors = [qpWorks]float64{8, 9000, 22, 400, 8, 110, 70, 9, 900, 2600, .6}
+var qpPriors = [qpWorks]float64{25, 10000, 30, 400, 8, 105, 50, 8, 1500, 6000, .6}
 
 const (
 	qpPriceLeast = 2000 // units from which a measurement counts
@@ -362039,6 +362060,7 @@ type qpSample struct {
 	large map[int][2]int64 // by field: large values, which are not read, and their bytes
 	bytes int64
 	keys  map[string]*qpKeys
+	wide  map[int][2]float64 // width, by field
 }
 
 type qpPicked struct {
@@ -362090,13 +362112,17 @@ func (s *Store) qpPick(ref volRef, at float64) (leaf volRef, p float64, err erro
 	return ref, p, nil
 }
 
-// qpSampleOf takes a sample of a generation's rows, or has it. It reads at most leaves leaves and the nodes above them.
-func (s *Store) qpSampleOf(rd *RecordsReader, src tqSource, ids [32]byte, leaves int) (*qpSample, error) {
+func qpSampleKey(rd *RecordsReader, ids [32]byte, leaves int) [32]byte {
 	h := sha256.New()
 	h.Write(rd.root.tree.sum[:])
 	h.Write(ids[:])
 	h.Write(binary.LittleEndian.AppendUint32(nil, uint32(leaves)))
-	key := [32]byte(h.Sum(nil))
+	return [32]byte(h.Sum(nil))
+}
+
+// qpSampleOf takes a sample of a generation's rows, or has it. It reads at most leaves leaves and the nodes above them.
+func (s *Store) qpSampleOf(rd *RecordsReader, src tqSource, ids [32]byte, leaves int) (*qpSample, error) {
+	key := qpSampleKey(rd, ids, leaves)
 	known := &s.vols.plans
 	size := func(m *qpSample) int64 { return 4 * m.bytes }
 	if m, ok := qpKnownGet(known, &known.samples, key, size); ok {
@@ -362229,16 +362255,22 @@ func (m *qpSample) decode(src tqSource, fields []int) error {
 func (m *qpSample) try(src tqSource, conj []*tqNode) (PlanRange, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	rows := len(m.b.keys)
-	if rows == 0 {
-		return qpExactly(0), nil
+	hit, err := m.hits(src, conj)
+	if err != nil {
+		return PlanRange{0, .1, 1}, err
 	}
+	return m.part(hit, nil), nil
+}
+
+// hits says of each row whether an expression selects it: 1, 0, or .5 if that is not known. Held: mu.
+func (m *qpSample) hits(src tqSource, conj []*tqNode) ([]float64, error) {
+	rows := len(m.b.keys)
 	sel, unsure := tqAll(rows), make([]bool, rows)
 	var truth []uint8
 	var scratch [][]uint8
 	for _, c := range conj {
 		if err := m.decode(src, c.uses); err != nil {
-			return PlanRange{0, .1, 1}, err
+			return nil, err
 		}
 		var ask, keep []int32
 		for _, r := range sel {
@@ -362260,41 +362292,78 @@ func (m *qpSample) try(src tqSource, conj []*tqNode) (PlanRange, error) {
 		}
 		sel = keep
 	}
-	hit, half := make([]float64, rows), 0.0
+	hit := make([]float64, rows)
 	for _, r := range sel {
 		if hit[r] = 1; unsure[r] {
 			hit[r] = .5
 		}
 	}
-	var n, h float64
+	return hit, nil
+}
+
+// part is about which part of the rows are hits; of those alone for which of is not 0, if it is given.
+func (m *qpSample) part(hit, of []float64) PlanRange {
+	in := func(r int) bool { return of == nil || of[r] > 0 }
+	var n, h, half, rows, k float64
 	for _, l := range m.leaves {
+		some := false
 		for r := l.from; r < l.to; r++ {
-			if n, h = n+l.w, h+l.w*hit[r]; hit[r] == .5 {
+			if !in(r) {
+				continue
+			}
+			some = true
+			if n, h, rows = n+l.w, h+l.w*hit[r], rows+1; hit[r] == .5 {
 				half += l.w / 2
 			}
 		}
+		k += float64(b2i(some))
+	}
+	if n == 0 {
+		return qpExactly(0)
 	}
 	p := h / n
 	half /= n
-	if m.all {
-		return PlanRange{p - half, p, p + half}, nil
+	if m.all && of == nil {
+		return PlanRange{p - half, p, p + half}
 	}
-	k, v := float64(len(m.leaves)), 0.0
+	v := 0.0
 	for _, l := range m.leaves {
 		d := 0.0
 		for r := l.from; r < l.to; r++ {
-			d += l.w * (hit[r] - p)
+			if in(r) {
+				d += l.w * (hit[r] - p)
+			}
 		}
 		v += d * d
 	}
 	e := 2*math.Sqrt(v*k/max(1, k-1)*max(0, 1-k/max(k, m.of)))/n + half
 	out := PlanRange{max(0, p-e), p, min(1, p+e)}
 	if few := min(1, 3/k); h == 0 { // none in k leaves: at most about three in k leaves have some
-		out = PlanRange{0, .5 / float64(rows), few}
+		out = PlanRange{0, .5 / rows, few}
 	} else if h == n {
 		out[0] = 1 - few
 	}
-	return out, nil
+	return out
+}
+
+// split is the part of the sample's leaves that facts of a field alone would leave out.
+func (m *qpSample) split(src tqSource, test *qpTest, f int) (float64, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if err := m.decode(src, []int{f}); err != nil || len(m.leaves) == 0 {
+		return 0, err
+	}
+	x, out := src.fields()[f], 0
+	for _, l := range m.leaves {
+		c := qpFactOf(x.Type, x.class, &m.b.cols[f], l.from, l.to)
+		out += b2i(!test.may(func(g int) *qpFact {
+			if g == f {
+				return &c
+			}
+			return nil
+		}))
+	}
+	return float64(out) / float64(len(m.leaves)), nil
 }
 
 // qpKeys is what a sample says of the values of some fields together, as an equality compares them.
@@ -362339,8 +362408,10 @@ func (m *qpSample) keysOf(src tqSource, fields []int) (*qpKeys, error) {
 	}
 	fs := src.fields()
 	count := map[string]float64{}
-	where := map[string]int{} // the last leaf that had it, or -1 if several do
+	where := map[string]int{} // the last leaf that had it
+	in := map[string]int{}    // how many had it
 	n, some := 0.0, 0.0
+	seen, stand := 0.0, 0.0 // different values, leaf by leaf, and how many of those there are in all leaves
 	var b []byte
 	for li, l := range m.leaves {
 	rows:
@@ -362354,10 +362425,10 @@ func (m *qpSample) keysOf(src tqSource, fields []int) (*qpKeys, error) {
 				b = qpKeyAppend(b, fs[f].class, &m.b.cols[f], r)
 			}
 			some++
-			if at, ok := where[string(b)]; !ok {
+			if at, ok := where[string(b)]; !ok || at != li {
 				where[string(b)] = li
-			} else if at != li {
-				where[string(b)] = -1
+				in[string(b)]++
+				seen, stand = seen+1, stand+l.w
 			}
 			count[string(b)]++
 		}
@@ -362376,10 +362447,10 @@ func (m *qpSample) keysOf(src tqSource, fields []int) (*qpKeys, error) {
 	}
 	var often []kv
 	for v, c := range count {
-		if c == 1 {
+		if in[v] == 1 {
 			once++
 		}
-		if m.all && c > 1 || c >= 4 && where[v] < 0 {
+		if m.all && c > 1 || c >= 4 && in[v] > 1 {
 			often = append(often, kv{v, c})
 		}
 	}
@@ -362391,9 +362462,10 @@ func (m *qpSample) keysOf(src tqSource, fields []int) (*qpKeys, error) {
 		k.d, k.how = qpExactly(d), "all rows"
 		return k, nil
 	}
-	if some > 0 { // Haas and Stokes' estimate, as PostgreSQL has it
-		est := some * d / (some - once + once*some/max(all, some))
-		k.d = PlanRange{d, min(max(est, d), all), min(all, d+once*(all/some-1)+1)}
+	if some > 0 { // Haas and Stokes' estimate, as PostgreSQL has it, over leaves: in the order of keys equal values lie together
+		stand = min(max(stand, seen), max(all, seen))
+		est := seen * d / (seen - once + once*seen/stand)
+		k.d = PlanRange{d, min(max(est, d), all), min(all, d+once*(stand/seen*1.3-1)+1)}
 	}
 	return k, nil
 }
@@ -362405,12 +362477,18 @@ func (m *qpSample) width(src tqSource, f int) (width, large float64, err error) 
 	if err := m.decode(src, []int{f}); err != nil || len(m.b.keys) == 0 {
 		return 16, 0, err
 	}
-	n := float64(len(m.b.keys))
-	for _, x := range m.b.cols[f].b {
-		width += float64(len(x))
+	x, ok := m.wide[f]
+	if !ok {
+		n, l := float64(len(m.b.keys)), m.large[f]
+		for _, b := range m.b.cols[f].b {
+			width += float64(len(b))
+		}
+		if x = [2]float64{(width + float64(l[1])) / n, float64(l[0]) / n}; m.wide == nil {
+			m.wide = map[int][2]float64{}
+		}
+		m.wide[f] = x
 	}
-	l := m.large[f]
-	return (width + float64(l[1])) / n, float64(l[0]) / n, nil
+	return x[0], x[1], nil
 }
 
 // ---- requests --------------------------------------------------------------------------------
@@ -362545,7 +362623,11 @@ type qpTab struct {
 	out     []int   // fields of the answer that nothing else needs
 	after   []int   // those of them that are read last
 	wide    float64 // bytes that a row takes in a hash table
+	miss    float64 // the part of the leaves that is not in memory
+	leaves  float64
+	worth   []int // fields of which facts would leave out many leaves
 	why     []string
+	noted   []string // of the indexes that cannot be used at all
 }
 
 // qpPath is a way to the rows that a table's expression selects.
@@ -362618,6 +362700,7 @@ type qpPlanner struct {
 	res    PlanResult
 	reads  *vecReads
 	far    map[[2]int]float64 // ns of a remote large value, by table and field
+	need   map[[2]int]bool    // fields, by table, that decide something
 }
 
 func (p *qpPlanner) slot(t, f int) int {
@@ -362674,11 +362757,11 @@ func (s *Store) qpOpen(q *PlanRequest) (p *qpPlanner, err error) {
 		return nil, tqErr("prices are fixed, or not given")
 	}
 	p = &qpPlanner{s: s, q: q, pairs: map[[2]int]PlanRange{}, sizes: map[uint32]PlanRange{}, memory: max(cmp.Or(q.MaxMemory, qpMemory), qpLeastMemory), far: map[[2]int]float64{}}
-	defer func() {
+	defer func(opened *qpPlanner) {
 		if err != nil {
-			p.close()
+			opened.close()
 		}
-	}()
+	}(p)
 	wanted := map[string][]string{} // vectors that are not wanted are not read
 	for _, l := range [][]string{q.Select, qpOrderNames(q.Order), qpAggNames(q.Aggregate)} {
 		for _, n := range l {
@@ -362870,12 +362953,11 @@ func (p *qpPlanner) force() PlanForce {
 // qpUnknown is the part that an expression of which nothing is known selects.
 var qpUnknown = PlanRange{0, .1, 1}
 
-// look finds out about a table: its sample, what its expression selects, and the ways to its rows.
-func (p *qpPlanner) look(i int) error {
+// look finds out about a table: its sample of n leaves, what its expression selects, and the ways to its rows.
+func (p *qpPlanner) look(i, n int) error {
 	t, s := p.tabs[i], p.s
 	at := p.res.Tables[i]
 	t.stats = PlanStatistics{Table: t.as, From: at, Rows: int64(t.rows)}
-	n := cmp.Or(p.q.Sample, qpSampleLeaves)
 	if n > 0 {
 		m, err := s.qpSampleOf(t.rd, t.src, t.idsAll, n)
 		if err != nil {
@@ -362956,6 +363038,22 @@ func (p *qpPlanner) look(i int) error {
 				t.stats.Facts = "none"
 			}
 		}
+		if l.unknown > 0 {
+			for _, n := range t.conj {
+				for _, f := range n.uses {
+					if !slices.Contains(l.tested, f) || slices.Contains(t.worth, f) {
+						continue
+					}
+					part, err := t.smp.split(t.src, qpTestOf(n, t.fields), f)
+					if err != nil {
+						return err
+					}
+					if part >= qpWorth {
+						t.worth = append(t.worth, f)
+					}
+				}
+			}
+		}
 		if x.facts = true; l.left > 0 && all > 0 {
 			part := kept / all
 			x.read = PlanRange{x.read[0] * part, x.read[1] * part, x.read[2] * part}
@@ -362965,7 +363063,7 @@ func (p *qpPlanner) look(i int) error {
 	// What is read bounds what is selected.
 	if t.rows > 0 {
 		for k := range t.sel {
-			t.sel[k] = min(t.sel[k], x.read[2]/t.rows)
+			t.sel[k] = min(t.sel[k], x.read[2]/t.rows, (x.read[max(k, 1)]+float64(b2i(x.read[2] > 0)))/t.rows)
 		}
 	}
 	// By indexes.
@@ -362987,7 +363085,7 @@ func (p *qpPlanner) look(i int) error {
 			est := float64(by.res.Stats.Estimate)
 			r := PlanRange{est * .7, est, min(est*1.4+8, t.rows)}
 			for k := range t.sel { // the index knows its ranges better than a sample does
-				t.sel[k] = min(t.sel[k], r[2]/max(t.rows, 1))
+				t.sel[k] = min(t.sel[k], (r[max(k, 1)]+1)/max(t.rows, 1))
 			}
 			t.paths = append(t.paths, &qpPath{plan: by, kind: "index", stream: single && !by.sorted, read: r})
 		}
@@ -363163,13 +363261,17 @@ func (p *qpPlanner) missing(t *qpTab) float64 {
 	return float64(miss) / 16
 }
 
+// apart is what reading rows one by one costs in leaves that are not in memory: many rows are in the same few.
+func (p *qpPlanner) apart(t *qpTab, rows float64) float64 {
+	return t.miss * t.leaves * (1 - math.Exp(-rows/t.leaves)) * p.price[qpLeaf]
+}
+
 // priced fills in what a table's ways cost, by rows and kinds of work.
 func (p *qpPlanner) priced(t *qpTab) {
 	w := p.price
 	dec := w[p.decodes(t)]
-	miss, per := 0.0, 40.0
-	if t.smp != nil && t.smp.of > 0 {
-		miss, per = p.missing(t), max(1, t.rows/t.smp.of)
+	if t.miss, t.leaves = p.missing(t), max(1, t.rows/40); t.smp != nil && t.smp.of > 0 {
+		t.leaves = t.smp.of
 	}
 	before := p.force().Fields == "before"
 	for _, x := range t.paths {
@@ -363182,11 +363284,10 @@ func (p *qpPlanner) priced(t *qpTab) {
 				}
 			}
 			x.got[k] = got
-			c := read * w[qpRow]
+			c := read*w[qpRow] + read/max(t.rows, 1)*t.leaves*t.miss*w[qpLeaf]
 			if x.kind == "index" {
-				c = read * w[qpPost]
+				c = read*w[qpPost] + p.apart(t, read)
 			}
-			c += read / per * miss * w[qpLeaf]
 			rows := read
 			for i, n := range t.conj {
 				c += rows * (w[qpEval] + 3*dec)
@@ -363290,7 +363391,112 @@ func (p *qpPlanner) pair(a, b int, edges []int) (PlanRange, error) {
 			}
 		}
 	}
-	return PlanRange{out[0], min(out[1], 1), min(out[2], 1)}, nil
+	out = PlanRange{out[0], min(out[1], 1), min(out[2], 1)}
+	for i := range key {
+		if key[i] && p.q.Sample >= 0 {
+			if r, ok, err := p.partners([]int{a, b}[1-i], []int{a, b}[i], edges); err != nil || ok {
+				return r, err
+			}
+		}
+	}
+	return out, nil
+}
+
+// qpPartners is how many rows of a sample are asked for their partner in another table.
+const qpPartners = 128
+
+// partners joins some of the sample of table a, of the rows that its expression selects, to table b by b's key, and tries b's expression on what
+// it finds: two expressions often have to do with each other. The part is given as one of all combinations of rows that the two select.
+func (p *qpPlanner) partners(a, b int, edges []int) (out PlanRange, ok bool, err error) {
+	x, y := p.tabs[a], p.tabs[b]
+	if x.smp == nil || y.smp == nil || y.smp.all && y.where == "" || x.stats.Stale != "" {
+		return out, false, nil
+	}
+	looks, err := p.looks(b, edges)
+	if err != nil || len(looks) == 0 || !looks[0].whole || looks[0].by != nil {
+		return out, false, err
+	}
+	l := looks[0]
+	var fields []int
+	for _, e := range l.edges {
+		f, _, _ := p.edges[e].of(a)
+		fields = append(fields, f)
+	}
+	m := x.smp
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ask, err := m.hits(x.src, x.conj)
+	if err == nil {
+		err = m.decode(x.src, fields)
+	}
+	if err != nil {
+		return out, false, err
+	}
+	n := 0
+	for r := range ask {
+		if ask[r] = math.Floor(ask[r]); ask[r] > 0 {
+			n++
+		}
+	}
+	if n < 16 {
+		return out, false, nil
+	}
+	skip, seen := max(1, (n+qpPartners-1)/qpPartners), 0
+	keys := map[string][]int{}
+	for r := range ask {
+		if ask[r] == 0 {
+			continue
+		}
+		if seen++; seen%skip != 0 {
+			ask[r] = 0
+			continue
+		}
+		at, whole := []byte(y.src.whole().lo), true
+		for i, f := range l.fields {
+			c := &m.b.cols[fields[i]]
+			if whole = whole && c.state[r] == TypedPresent; !whole {
+				break
+			}
+			v := c.get(x.fields[fields[i]].class, r)
+			_, next, ok := y.src.tuple(at, f, &v, false)
+			if whole = ok && next != nil; whole {
+				at = next
+			}
+		}
+		if whole {
+			keys[string(at)] = append(keys[string(at)], r)
+		}
+	}
+	defer p.s.beginRead()()
+	g := &qpSample{all: true, large: map[int][2]int64{}, keys: map[string]*qpKeys{}} // what is found, read as a sample is
+	g.b.cols, g.b.have = make([]tqCol, len(y.fields)), make([]bool, len(y.fields))
+	seek := p.s.recSeeker(y.rd.root.tree)
+	for _, k := range slices.Sorted(maps.Keys(keys)) {
+		raw, err := seek.row(k)
+		if err != nil {
+			return out, false, err
+		}
+		if raw != nil {
+			g.b.keys, g.b.rows = append(g.b.keys, k), append(g.b.rows, raw)
+		}
+	}
+	found, err := g.hits(y.src, y.conj)
+	if err != nil {
+		return out, false, err
+	}
+	hit := make([]float64, len(ask))
+	for i, k := range g.b.keys {
+		for _, r := range keys[k] {
+			hit[r] = found[i]
+		}
+	}
+	part := m.part(hit, ask)
+	for k := range out {
+		if most := y.rows * y.sel[k]; most > 0 {
+			out[k] = part[k] / most
+		}
+	}
+	return out, true, nil
 }
 
 // named is what the rows of some tables joined are a function of.
@@ -363515,7 +363721,7 @@ func (p *qpPlanner) costLook(a uint32, l *qpLook, k int, ca float64) (cost, at f
 	if at = all / per; p.force().Join == "lookup" {
 		at = math.Inf(1)
 	}
-	c := ra * per
+	c := ra*per + p.apart(t, ra*max(l.fan[k], 1))
 	if ra > at {
 		c = 2*all + ra*w[qpProbe]
 	}
@@ -363655,13 +363861,48 @@ func qpRegret(cost [][3]float64) (least int, worst float64) {
 	return least, worst
 }
 
-// plan chooses.
+// plan chooses. Where no table has its sample yet, a few leaves of each come first: if the plan that they give is over sooner than
+// the samples would be, it is taken.
 func (p *qpPlanner) plan() error {
+	p.price = p.s.vols.plans.prices.now(p.q.Prices == "fixed")
+	p.reads = p.s.newVecReads(nil)
+	if err := p.prepare(); err != nil {
+		return err
+	}
+	if n := cmp.Or(p.q.Sample, qpSampleLeaves); n > 0 && p.q.Sample == 0 && !p.sampled(n) {
+		if err := p.choose(qpFirstLeaves); err != nil {
+			return err
+		}
+		if p.costOf(p.root, 1) < float64(qpFirstCost)*float64(len(p.tabs)) {
+			return nil
+		}
+		for _, t := range p.tabs {
+			*t = qpTab{as: t.as, rd: t.rd, src: t.src, fields: t.fields, ids: t.ids, idsAll: t.idsAll, where: t.where, indexes: t.indexes, rows: t.rows, out: t.out, why: t.noted, noted: t.noted}
+		}
+		clear(p.sizes)
+		clear(p.pairs)
+		p.res.Statistics, p.res.After = nil, nil
+	}
+	return p.choose(cmp.Or(p.q.Sample, qpSampleLeaves))
+}
+
+// sampled reports that all tables have their samples of n leaves.
+func (p *qpPlanner) sampled(n int) bool {
+	k := &p.s.vols.plans
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return !slices.ContainsFunc(p.tabs, func(t *qpTab) bool {
+		key := qpSampleKey(t.rd, t.idsAll, n)
+		return k.samples[0][key] == nil && k.samples[1][key] == nil
+	})
+}
+
+// prepare says what of each table is needed, and opens its indexes.
+func (p *qpPlanner) prepare() error {
 	s := p.s
-	p.price = s.vols.plans.prices.now(p.q.Prices == "fixed")
-	p.reads = s.newVecReads(nil)
 	// What each table gives besides fields that decide something.
-	need := map[[2]int]bool{}
+	p.need = map[[2]int]bool{}
+	need := p.need
 	for _, l := range [][]int{p.order, p.aggAt} {
 		for _, x := range l {
 			if x >= 0 {
@@ -363677,7 +363918,7 @@ func (p *qpPlanner) plan() error {
 			p.tabs[y.t].out = append(p.tabs[y.t].out, y.f)
 		}
 	}
-	for i, t := range p.tabs {
+	for _, t := range p.tabs {
 		if p.force().Access[t.as] != "all" && p.force().Access[t.as] != "keys" {
 			var err error
 			// Any order will do: what the indexes are for is decided here.
@@ -363685,12 +363926,20 @@ func (p *qpPlanner) plan() error {
 			if t.indexes, why, err = s.tqIndexes(t.rd, t.src, &RecordsQuery{Order: make([]QueryOrder, 1)}); err != nil {
 				return err
 			}
-			t.why = append(t.why, why...)
+			t.noted = why
+			t.why = slices.Clone(why)
 		}
-		if err := p.look(i); err != nil {
+	}
+	return nil
+}
+
+// choose makes the plan, from samples of n leaves.
+func (p *qpPlanner) choose(n int) error {
+	for i, t := range p.tabs {
+		if err := p.look(i, n); err != nil {
 			return fmt.Errorf("table %s: %w", t.as, err)
 		}
-		for x := range need {
+		for x := range p.need {
 			if x[0] == i {
 				t.wide += p.weight(t, x[1])
 			}
@@ -363792,7 +364041,7 @@ func (p *qpPlanner) later() {
 					last = min(last, got[k])
 				}
 				if len(after) > 0 {
-					c[k] += last * (p.price[qpSeek] + 3*dec)
+					c[k] += last*(p.price[qpSeek]+3*dec) + p.apart(t, last)
 				}
 				for _, f := range t.out {
 					if slices.Contains(after, f) {
@@ -364109,13 +364358,14 @@ func qpEqual(class uint8, a *tqCol, r int, b *tqCol, q int) bool {
 var errPlanStop = errors.New("plan: stop")
 
 type qpExec struct {
-	p     *qpPlanner
-	ctx   context.Context
-	seed  maphash.Seed
-	meter qpMeter
-	read  int64
-	held  int64 // memory of the tables there are
-	emit  func(*PlanResult, *QueryRow) (stop bool, err error)
+	p             *qpPlanner
+	ctx           context.Context
+	seed          maphash.Seed
+	meter         qpMeter
+	read          int64
+	held          int64 // memory of the tables there are
+	loads, loaded int64 // of the store, when mark was asked
+	emit          func(*PlanResult, *QueryRow) (stop bool, err error)
 }
 
 // reading counts rows that are read.
@@ -364125,6 +364375,23 @@ func (e *qpExec) reading(n *qpNode, rows int) error {
 		return fmt.Errorf("%w (%d)", errQueryBudget, e.p.q.MaxRead)
 	}
 	return e.ctx.Err()
+}
+
+// apart is meter.add for rows that are not read one after the other: nodes that came from disk since the last one have a price of their own.
+func (e *qpExec) apart(work int, since time.Time, units float64) {
+	v := &e.p.s.vols
+	n, size := v.loads.Load()-e.loads, v.loaded.Load()-e.loaded
+	e.loads, e.loaded = e.loads+n, e.loaded+size
+	e.p.res.Bytes += size
+	ns := time.Since(since)
+	e.meter.ns[work] += int64(max(float64(ns)-float64(n)*e.p.price[qpLeaf], float64(ns)/4))
+	e.meter.units[work] += units
+}
+
+// mark begins what apart measures.
+func (e *qpExec) mark() time.Time {
+	e.loads, e.loaded = e.p.s.vols.loads.Load(), e.p.s.vols.loaded.Load()
+	return time.Now()
 }
 
 // run carries out a node and what is below it.
@@ -364282,7 +364549,6 @@ func (e *qpExec) scan(n *qpNode, emit func(*qpVec) error) error {
 		if err := e.reading(n, len(b.keys)); err != nil {
 			return nil, err
 		}
-		p.ready(b)
 		if before && len(b.keys) > 0 {
 			if err := p.decode(b, tqAll(len(b.keys)), wanted); err != nil {
 				return nil, err
@@ -364323,17 +364589,18 @@ func (e *qpExec) scan(n *qpNode, emit func(*qpVec) error) error {
 			if p.back {
 				r = p.ranges[len(p.ranges)-1-i]
 			}
-			t0 := time.Now()
+			t0 := e.mark()
 			err := scan(e.ctx, r, p.back, size, func(b *tqBatch) (bool, error) {
 				if p.by != nil {
-					e.meter.add(qpPost, t0, float64(len(b.keys)))
+					e.apart(qpPost, t0, float64(len(b.keys)))
 				}
+				p.ready(b)
 				sel, err := batch(b)
 				if err == nil {
 					err = give(b, sel)
 				}
 				bad = err
-				t0 = time.Now()
+				t0 = e.mark()
 				return err != nil, err
 			})
 			if err = cmp.Or(bad, err); err != nil {
@@ -364345,14 +364612,24 @@ func (e *qpExec) scan(n *qpNode, emit func(*qpVec) error) error {
 	}
 	l := e.p.leaves(t, n.path, n.path.facts)
 	l.meter = &e.meter
-	learn := &qpLearn{s: e.p.s, ids: t.ids, fields: t.fields}
+	learn := &qpLearn{s: e.p.s, ids: t.ids, fields: t.fields, part: t.src.whole()}
 	var news []int // fields that are decoded for every row
 	if len(p.conj) > 0 && n.path.facts {
-		for _, f := range p.conj[0].uses {
-			if slices.Contains(l.tested, f) {
+		for _, f := range slices.Concat(p.conj[0].uses, t.worth) {
+			if slices.Contains(l.tested, f) && !slices.Contains(news, f) {
 				news = append(news, f)
 			}
 		}
+	}
+	lacks := func(runs []qpRun) (out []int) { // those that facts are made of now
+		for _, r := range runs {
+			for _, f := range r.group.lacks {
+				if slices.Contains(news, f) && !slices.Contains(out, f) {
+					out = append(out, f)
+				}
+			}
+		}
+		return out
 	}
 	defer func() {
 		learn.end()
@@ -364365,10 +364642,17 @@ func (e *qpExec) scan(n *qpNode, emit func(*qpVec) error) error {
 		err := l.scan(e.ctx, r, size, func(b *tqBatch, runs []qpRun) (bool, error) {
 			e.meter.ns[qpRow] -= e.meter.ns[qpLeaf] - leaf // that time has its own price
 			e.meter.add(qpRow, t0, float64(len(b.keys)))
-			sel, err := batch(b)
-			if err == nil && len(news) > 0 && l.unknown > 0 {
+			news := lacks(runs)
+			p.ready(b)
+			if len(news) > 0 && len(b.keys) > 0 {
+				t0 := time.Now()
+				if err := p.decode(b, tqAll(len(b.keys)), news); err != nil {
+					return true, err
+				}
 				learn.add(b, runs, news)
+				e.meter.add(e.p.decodes(t), t0, float64(len(b.keys)*(3+len(news))))
 			}
+			sel, err := batch(b)
 			if err == nil {
 				err = give(b, sel)
 			}
@@ -364629,7 +364913,7 @@ func (e *qpExec) getter(n *qpNode) (func(v *qpVec, fn func(*qpVec) error) error,
 		if l.by == nil && l.whole { // the ranges begin with the keys
 			b := &tqBatch{}
 			seek := e.p.s.recSeeker(t.rd.root.tree)
-			t0 := time.Now()
+			t0 := e.mark()
 			for _, x := range asks {
 				raw, err := seek.row(x.lo)
 				if err != nil {
@@ -364639,7 +364923,7 @@ func (e *qpExec) getter(n *qpNode) (func(v *qpVec, fn func(*qpVec) error) error,
 					b.keys, b.rows = append(b.keys, x.lo), append(b.rows, raw)
 				}
 			}
-			e.meter.add(qpSeek, t0, float64(len(asks)))
+			e.apart(qpSeek, t0, float64(len(asks)))
 			if len(b.keys) == 0 {
 				return nil
 			}
@@ -364647,14 +364931,14 @@ func (e *qpExec) getter(n *qpNode) (func(v *qpVec, fn func(*qpVec) error) error,
 		}
 		var bad error
 		for _, x := range asks {
-			t0 := time.Now()
+			t0 := e.mark()
 			got := 1
 			one := func(b *tqBatch) (bool, error) {
 				if got += len(b.keys); l.by != nil {
-					e.meter.add(qpPost, t0, float64(got))
+					e.apart(qpPost, t0, float64(got))
 				}
 				bad = give(b, fn)
-				t0, got = time.Now(), 0
+				t0, got = e.mark(), 0
 				return bad != nil, bad
 			}
 			var err error
@@ -364737,7 +365021,7 @@ func (e *qpExec) give(v *qpVec) error {
 		slices.Sort(b.keys)
 		done := p.s.beginRead()
 		seek := p.s.recSeeker(t.rd.root.tree)
-		t0 := time.Now()
+		t0 := e.mark()
 		for j, k := range b.keys {
 			raw, err := seek.row(k)
 			if err == nil && raw == nil {
@@ -364750,7 +365034,7 @@ func (e *qpExec) give(v *qpVec) error {
 			place[k] = int32(j)
 			b.rows = append(b.rows, raw)
 		}
-		e.meter.add(qpSeek, t0, float64(len(b.keys)))
+		e.apart(qpSeek, t0, float64(len(b.keys)))
 		p.res.Fetched += int64(len(b.keys))
 		plan := t.paths[0].plan
 		plan.ready(b)
@@ -365094,7 +365378,7 @@ func (s *Store) RecordsAnalyze(ctx context.Context, at RecordsAt, fields []tqFie
 	}
 	part := src.whole()
 	l := &qpLeaves{s: s, tree: rd.root.tree, ids: ids, part: part.lo}
-	learn := &qpLearn{s: s, ids: ids, fields: fs}
+	learn := &qpLearn{s: s, ids: ids, fields: fs, part: part, all: true}
 	sketch, sum := make([]qpSketch, len(fs)), make([]qpFact, len(fs))
 	large := make([]int64, len(fs))
 	lo, hi := make([]TypedValue, len(fs)), make([]TypedValue, len(fs))
