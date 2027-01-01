@@ -826,3 +826,26 @@ func TestDF254Vectors(t *testing.T) {
 	}
 	df254Sound(t, s, at, 0)
 }
+
+// A page of a run is read in the one form that it is written in, or refused.
+func FuzzDF254Decode(f *testing.F) {
+	r := annRun{annVerts: annVerts{keys: []string{"a", "bc"}, pts: []annPoint{{lo: -1, hi: 2, c16: []uint16{0, 65535}}, {lo: 1, hi: 1, c16: []uint16{0, 0}}}}, entry: []uint32{0, 4}, border: []uint32{0, 3}, d: []float64{0, 1.5}}
+	f.Add(r.encode())
+	f.Fuzz(func(t *testing.T, b []byte) {
+		x, err := annRunOf(b, 2, 5, 3)
+		if err != nil {
+			if !errors.Is(err, errAnnCorrupt) {
+				t.Fatal(err)
+			}
+			return
+		}
+		for i := range x.keys {
+			if x.entry[i] >= 5 || x.border[i] > 3 {
+				t.Fatalf("%+v", x)
+			}
+		}
+		if !bytes.Equal(x.encode(), b) {
+			t.Fatalf("%x is another form of %x", b, x.encode())
+		}
+	})
+}
