@@ -1,6 +1,9 @@
 package main
 
-import "context"
+import (
+	"context"
+	"math"
+)
 
 // DF248's vectors behind DF250's seam.
 type nearTyped struct {
@@ -24,6 +27,17 @@ func init() {
 		}
 		return &nearTyped{r, f.Name, v.B}, err
 	}
+}
+
+// price: rows that lie anywhere are in nearly every block, and where the blocks of the field are more than are kept in memory, they are read:
+// 28 us each on four cores, 256 times a row in memory (DF250 raw/lab.txt, one million rows of 384 float32).
+func (x *nearTyped) price(rows int64) int64 {
+	n, size := float64(x.r.p.src.count()), float64(len(x.query))
+	if n*size <= float64(vecCacheBytes) {
+		return rows
+	}
+	per := max(1, float64(vecBlockTarget)/size)
+	return rows + int64(256*(n/per)*(1-math.Pow(1-min(1, float64(rows)/n), per)))
 }
 
 func (x *nearTyped) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {

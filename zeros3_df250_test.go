@@ -117,10 +117,10 @@ func (g *df250Graph) measure(of []uint32, out []float64) (bool, error) {
 	return g.noise == 0, nil
 }
 
-func df250Use(t *testing.T, g *df250Graph, exact int, set int64) {
-	was, x, n, j, c := nearGraphOf, nearExact, nearSetRows, nearJudge, nearCost
-	t.Cleanup(func() { nearGraphOf, nearExact, nearSetRows, nearJudge, nearCost = was, x, n, j, c })
-	nearCost = 2 // the collections are small
+func df250Use(t *testing.T, g *df250Graph, exact, set int64) {
+	was, x, n, j, l, sp := nearGraphOf, nearExact, nearSetRows, nearJudge, nearLocal, nearSparse
+	t.Cleanup(func() { nearGraphOf, nearExact, nearSetRows, nearJudge, nearLocal, nearSparse = was, x, n, j, l, sp })
+	nearLocal, nearSparse = 200, math.MaxInt64 // the collections are small
 	if nearExact, nearSetRows = exact, set; set == 0 {
 		nearJudge = 0 // however few rows there are, they are judged one by one
 	}
@@ -249,7 +249,8 @@ func TestDF250NearestModel(t *testing.T) {
 			if q.Approximate = n%2 == 0; q.Approximate {
 				q.Effort = []int{0, 1, 300}[r.IntN(3)]
 				use.noise, use.start = []float64{0, 0.1}[r.IntN(2)], uint32(r.IntN(len(gk)))
-				df250Use(t, use, r.IntN(2), []int64{0, 1 << 20}[r.IntN(2)])
+				df250Use(t, use, r.Int64N(2), []int64{0, 1 << 20}[r.IntN(2)])
+				nearLocal = []int64{20, 2000}[r.IntN(2)] // walks that are given up, and others
 			}
 			type hit struct {
 				d float64
@@ -390,10 +391,22 @@ func TestDF250Correlation(t *testing.T) {
 						t.Fatalf("%s: complete, and another answer", c.where)
 					}
 				}
-				if (set == 0) != (res.Stats.Judged > 0) || res.Stats.Walked > res.Stats.Matches/2+700 {
+				if (set == 0) != (res.Stats.Judged > 0) || res.Stats.Walked > res.Stats.Matches {
 					t.Fatalf("%s: %+v", c.where, res.Stats)
 				}
 				walked += res.Stats.Walked
+			}
+			if set > 0 { // few rows, or cheap ones: no walk
+				sparse, price := nearSparse, nearExact
+				q := RecordsNearest{Version: 1, From: at, Near: "vec", Metric: "l2sq", K: 10, Approximate: true, Where: &QueryExpr{}, Vector: df250JSON(vecs[0])}
+				mustOK(t, json.Unmarshal([]byte(c.where), q.Where))
+				for _, x := range [][2]int64{{1, price}, {sparse, 1 << 40}} {
+					nearSparse, nearExact = x[0], x[1]
+					if res, err := s.RecordsNearest(t.Context(), &q); err != nil || res.Stats.Path != "exact" || !res.Complete {
+						t.Fatalf("%s: %+v %v", c.where, res, err)
+					}
+				}
+				nearSparse, nearExact = sparse, price
 			}
 			t.Logf("%s set %t: recall %d of %d, %d exact, %d walked", c.where, set > 0, hit, total, exact, walked/12)
 			if hit < total*85/100 || exact == 12 {

@@ -342637,16 +342637,16 @@ func rootsInUse(err error) bool {
 // (DF250 raw/policy.txt). So no search is widened by a guess from the share of selected rows. Instead:
 //
 //  1. The selected rows are found by key ranges, an index of values or a scan, whichever section 16zz9 takes, as a set of keys.
-//  2. All of them are measured if that takes no longer than a walk usually does: vectors that lie together are measured so much faster than a
-//     graph is followed that this is so up to nearExact rows for each place of the list that the walk keeps.
+//  2. All of them are measured if that costs no more than a walk usually does (nearExact), by the price that nearVectors names: vectors that lie
+//     together in memory are measured so fast that this is so up to some 65,000 rows, and ones that must be read are not. And all are if
+//     they are fewer than one of nearSparse: two steps from a node then lead to few of them or none, and a walk misses much.
 //  3. Else the graph is walked through selected rows alone (ACORN's predicate subgraph): only they are measured. A row that is not selected
 //     is gone through, to what it links to, where a node has few selected links. It starts at selected rows spread over the whole set
 //     too, since the graph's own starts may be in a part of it that the predicate has emptied.
 //  4. It goes on with a list twice as long, and through every row, until the k best stay the same: near or ordinary filters stop
 //     after two rounds, one that selects far from the vector takes more.
-//  5. Once it has taken the time of the exact way (a node of a walk counts as nearCost rows), or has nowhere to go on, all selected rows are
-//     measured instead. The answer is then exact and says so. So a walk that does badly costs about twice the exact way, and is not
-//     made up for by a poor answer.
+//  5. Once it has cost what measuring all does, or has nowhere to go on, all selected rows are measured instead. The answer is then exact
+//     and says so. So a walk that does badly costs about twice the exact way, and is not made up for by a poor answer.
 //
 // Where finding the set would read more than nearSetRows rows, rows are judged one by one as the walk meets them, first a sample spread over the
 // graph, which also gives the starts. If the sample has hardly any selected row, or judging has cost what the set would, the set is made.
@@ -342670,10 +342670,17 @@ const (
 
 // Variables for tests and the lab.
 var (
-	nearExact   = 2048           // selected rows, for each place of the list, that are measured without a walk
-	nearCost    = int64(32)      // rows measured in the time that a walk takes for each node it measures
-	nearSetRows = int64(1 << 18) // rows read for a set without asking first whether the walk can do without
-	nearJudge   = int64(32)      // rows that a pass reads while one is judged by its key
+	nearExact   = int64(2048)    // price of the selected rows, for each place of the list, up to which they are measured without a walk
+	nearSparse  = int64(64)      // and up to one selected node of so many
+	nearSetRows = int64(1 << 20) // rows read for a set without asking first whether the walk can do without
+	nearJudge   = int64(80)      // rows that a pass reads while one is judged by its key
+	nearLocal   = int64(80)      // price of a row of nearBinary
+)
+
+// Prices are in the time that measuring one row takes whose vector is in memory among others, 0.11 us on four cores (DF250 raw/lab.txt).
+const (
+	nearNodePrice = 9  // of a node that a walk measures
+	nearLinkPrice = 45 // of one whose links it follows, and judges
 )
 
 var errNearWide = errors.New("records nearest: too many rows for a set")
@@ -342748,6 +342755,8 @@ type nearVectors interface {
 	// best is the k nearest, by distance and then key, of the rows with these stored keys, ascending; nil: of all rows. measured is how
 	// many of them have a distance, without how many do not.
 	best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error)
+	// price is about what best costs for so many rows that lie anywhere.
+	price(rows int64) int64
 }
 
 // nearVectorsOf opens the vectors of a field for a request.
@@ -342824,6 +342833,8 @@ type nearBinary struct {
 	r *nearRun
 	q nearVector
 }
+
+func (x *nearBinary) price(rows int64) int64 { return rows * nearLocal }
 
 func (x *nearBinary) best(ctx context.Context, keys []string, k int) (found []nearFound, measured, without int64, err error) {
 	r, h := x.r, nearBest{}
@@ -342972,7 +342983,7 @@ func (s *Store) RecordsNearest(ctx context.Context, q *RecordsNearest) (*Nearest
 	if q.Explain {
 		if r.res.Stats.Path = "exact"; g != nil {
 			r.res.Stats.Path = "walk"
-			r.res.Stats.Why = append(r.res.Stats.Why, fmt.Sprintf("exact if at most %d rows are selected", nearExact*r.list()))
+			r.res.Stats.Why = append(r.res.Stats.Why, "exact if few rows are selected")
 		}
 		r.res.Stats.Rows, r.res.Complete = *st, g == nil
 		return &r.res, nil
@@ -343160,8 +343171,10 @@ type nearWalk struct {
 	best  nearHeap // the list: the nearest selected ones, the farthest on top
 	all   []nearNode
 	exact bool // the graph's distances are those of the rows
-	keys  []string
-	dist  []float64
+
+	budget int64 // what the exact way costs
+	keys   []string
+	dist   []float64
 }
 
 // walk looks for the nearest rows by a graph. nil without an error: measure all instead.
@@ -343198,7 +343211,8 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 		}
 	}
 	list := r.list()
-	if st.Matches <= int64(nearExact)*int64(list) {
+	w.budget = r.by.price(st.Matches)
+	if w.budget <= nearExact*int64(list) || st.Matches <= int64(n)/nearSparse {
 		return nil, nil
 	}
 	if r.keys != nil {
@@ -343424,7 +343438,7 @@ func (w *nearWalk) round(ctx context.Context, list, few int) (settled bool, err 
 		if len(w.best.l) >= list && w.near.l[0].d > w.best.l[0].d {
 			return true, nil
 		}
-		if nearCost*st.Walked >= st.Matches {
+		if st.Walked*nearNodePrice+st.Links*nearLinkPrice >= w.budget {
 			return false, nil
 		}
 		x := heap.Pop(&w.near).(nearNode)
