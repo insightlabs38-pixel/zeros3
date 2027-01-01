@@ -1,0 +1,37 @@
+# DF241 focused checks (no validate.sh, no blanket suite). go1.27.5 linux/amd64, the cloud container, 2027-01-01 UTC.
+# Tested source: zeros3.go blob 6ce5d8f7 (sha256 489f4a83302b...); the candidate blob a4d0c6f1 (sha256 bd371cbc95fc...) differs only
+# in 38 line numbers of the source map comment (srcmap.py after the last code change).
+# Tests: zeros3_df241_test.go blob 1f0b5669, zeros3_df241_lab_test.go c7a09a3d.
+
+## Changed-path selection (252 tests): the DF241 tests and the tests of what the change touches: tier policy, marks, live graph and
+## scans (DF117, DF200, Tier, Locality, P3, DF104, DF185, DF189), bucket lifecycle (DF203), versions (DF196), change feed (DF224),
+## recovery plans, handoffs, metadata protection (DF235, DF183, Handoff, DF201, DF156), retention and its holds (DF179 captures,
+## DF184 owners/views, DF208 lineage, DF211 workspaces, DF238 branch bases, DF236 records, DF140/DF148 volumes, DF204 transactions).
+go test -count=1 -timeout 60m -run 'TestDF203|TestDF117|TestDF200|TestP3|TestDF104|TestLocality|TestDF185|TestDF235|TestDF196|TestDF189|TestTier|TestDF201|TestDF183|TestHandoff|TestDF241|TestDF236|TestDF140|TestDF148|TestDF156|TestDF184|TestDF238|TestDF179|TestDF224|TestDF204|TestDF208|TestDF211' -v .
+normal      246 PASS, 5 SKIP, 1 FAIL (TestDF201Serving), 261 s
+retire-all  247 PASS, 5 SKIP, 0 FAIL (ZEROS3_G1_RETIRE_ALL=1), 443 s
+# An earlier pass on 187c83fe's predecessor (231 tests, before the plan/run cost fix): normal 224 PASS, TestDF201Serving and
+# TestDF236RecordsOnline failed; retire-all 225 PASS, TestDF241Transitions failed (its model took manifest chunks, which that lane
+# retires into bodies; the model now follows authority bodies and their bases, as DF117's oracle does).
+
+## The two intermittent failures, pin 04a60687 against the candidate, 20 runs each (-count=10, twice):
+pin        TestDF201Serving 5/20, TestDF236RecordsOnline 4/20
+candidate  TestDF201Serving 6/20, TestDF236RecordsOnline 4/20
+# Same messages on both: df201_test.go:906 "put: journal append failed: ... store is closed" / "poisoned by a prior durability
+# failure"; df236_test.go:752 "verify: 7 roots" (a reader's pin keeps a generation that retain passed over). Not introduced here.
+
+## DF241 tests, final candidate (each under 0.2 s)
+normal      TestDF241Transitions 0.04 s, Generations 0.10, GenerationRuns 0.11, GenerationRulesRefused 0.00, GenerationServer 0.09,
+            GenerationRunForked 0.02; package 3 s with a cached build
+retire-all  Transitions 0.19 s, Generations 0.10, GenerationRuns 0.12, GenerationRulesRefused 0.00, GenerationServer 0.09,
+            GenerationRunForked 0.01
+
+## Race
+go test -race -count=3 -run 'TestDF241' .                                   ok, 171 s (with the race build)
+go test -race -count=1 -run 'TestDF203|TestDF117' .                          ok, 47 s
+go test -race -count=3 -run 'TestDF241|TestDF238Concurrent|TestDF238BranchBase' .   ok, 138 s (final candidate)
+
+## Other
+toc_check (testing-harnesses: go run ./harness/toc_check -file ../zeros3.go): PASS, 140 entries (after srcmap.py, run twice)
+go vet . and go vet -tags df241lab .: clean; gofmt: clean
+Planted defects: raw/mutations.txt (7, all caught). Lab: raw/lab.md. A/B: raw/ab.jsonl. Plan and run cost: raw/plan-roots.txt.

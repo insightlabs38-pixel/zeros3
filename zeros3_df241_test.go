@@ -716,3 +716,45 @@ func TestDF241GenerationServer(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A branch made of a generation while a run is removing that tree's generations keeps its base: the run's retention snapshot is older
+// than the branch, and a removal goes only while nothing was published since.
+func TestDF241GenerationRunForked(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	ft := df150New(t, s)
+	for g := range 5 {
+		df150Put(t, ft, fmt.Sprintf("f%d", g), []byte(fmt.Sprintf("generation %d", g)))
+		df150Commit(t, ft)
+	}
+	mustOK(t, ft.Close())
+	mustOK(t, s.SetGenRules(df241Rules(t, GenRule{ID: "all", Days: 1})))
+	now := time.Now().Add(72 * time.Hour)
+	plan := must2(s.PlanGenLifecycle(nil, now, false))
+	if plan.Ends != 4 {
+		t.Fatalf("%d ends", plan.Ends)
+	}
+	var branch string
+	n := 0
+	withTestHook(t, func(point string) {
+		if point == hookGenerationRemove {
+			if n++; n == 2 { // after generation 1 went, before 2
+				branch = must2(s.FileTreeFork(ft.id, 3)).Tree
+			}
+		}
+	})
+	run := must2(s.RunGenLifecycle(t.Context(), plan, now, 0))
+	gens := (&df241Store{dir: dir}).onDisk(t, fileTreeKind, ft.id)
+	if branch == "" || !slices.Contains(gens, 3) || len(run.Removed) != 3 {
+		t.Fatalf("branch %q, left %v, removed %+v", branch, gens, run.Removed)
+	}
+	var why string
+	for _, k := range run.Kept {
+		if k.ID == ft.id && k.Gen == 3 {
+			why = k.Why
+		}
+	}
+	if !strings.Contains(why, "branch base") {
+		t.Fatalf("generation 3 kept because %q", why)
+	}
+}

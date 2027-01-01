@@ -1,6 +1,7 @@
-plans do not name captures: caught by TestDF241GenerationRuns, TestDF241Generations (80 s)
-transitions ignore object sizes: caught by TestDF241Transitions (77 s)
-runs ignore a changed commitment: caught by TestDF241GenerationRuns (78 s)
-runs remove what the plan did not name: caught by TestDF241GenerationRuns (76 s)
-retained versions turn by their creation: caught by TestDF241Transitions (83 s)
-newer kept is off by one: caught by TestDF241Generations (82 s)
+plans do not name captures: caught by TestDF241GenerationRuns, TestDF241Generations (88 s)
+transitions ignore object sizes: caught by TestDF241Transitions (84 s)
+runs ignore a changed commitment: caught by TestDF241GenerationRuns (81 s)
+runs remove what the plan did not name: caught by TestDF241GenerationRuns (77 s)
+retained versions turn by their creation: caught by TestDF241Transitions (80 s)
+newer kept is off by one: caught by TestDF241Generations (79 s)
+a run's retention snapshot is not checked against publications: NOT CAUGHT (78 s); after TestDF241GenerationRunForked was added: caught by TestDF241GenerationRunForked

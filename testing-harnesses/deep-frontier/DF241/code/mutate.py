@@ -14,6 +14,8 @@ DEFECTS = [
     ("runs remove what the plan did not name", "if !w.named {\n\t\t\t\t\tcontinue // not in the plan", "if false && !w.named {\n\t\t\t\t\tcontinue // not in the plan"),
     ("retained versions turn by their creation", "at, ok = time.UnixMilli(a.archived).UTC(), a.archived > 0", "_ = a.archived"),
     ("newer kept is off by one", "case nth <= r.Newer:", "case nth < r.Newer:"),
+    ("a run's retention snapshot is not checked against publications", "at := sn.at\n\t\terr := s.removeRootsIf(k, id, []uint64{gens[i]}, false, func() error {\n\t\t\tif s.vols.published != at {",
+     "at := sn.at\n\t\terr := s.removeRootsIf(k, id, []uint64{gens[i]}, false, func() error {\n\t\t\tif false && s.vols.published != at {"),
 ]
 orig = open(SRC).read()
 try:
@@ -21,7 +23,7 @@ try:
         assert orig.count(old) == 1, name
         open(SRC, "w").write(orig.replace(old, new))
         t0 = time.monotonic()
-        p = subprocess.run(["go", "test", "-count=1", "-run", "TestDF241", "."], cwd=DIR, capture_output=True, text=True)
+        p = subprocess.run(["go", "test", "-count=1", "-run", "TestDF241|TestDF238|TestDF179", "."], cwd=DIR, capture_output=True, text=True)
         fails = sorted({l.split()[2] for l in p.stdout.splitlines() if l.startswith("--- FAIL")})
         print(f"{name}: {'caught by ' + ', '.join(fails) if p.returncode else 'NOT CAUGHT'} ({time.monotonic() - t0:.0f} s)", flush=True)
 finally:

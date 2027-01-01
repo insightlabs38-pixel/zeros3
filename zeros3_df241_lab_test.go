@@ -10,6 +10,7 @@ package main
 //   scale        DF241_LAB (new), DF241_RULES (1: with transition rules): a bucket of many small objects and retained versions,
 //                for timing scans of the pin against the candidate
 //   roots        DF241_LAB (new), DF241_N: N trees of three generations, a tenth of them forks, for the cost of plans in roots
+//   rootsrun     DF241_LAB (a roots store with rules): plan and run five days on, in process (the binary's run has no -at); JSON
 //   transitions  DF241_DATA: a bucket of the same sdists with transition rules, the plan's classes and the tiers after a rebalance on
 //                the day after; prints JSON
 
@@ -105,6 +106,8 @@ func TestDF241Lab(t *testing.T) {
 		df241LabScale(t)
 	case "roots":
 		df241LabRoots(t)
+	case "rootsrun":
+		df241LabRootsRun(t)
 	default:
 		t.Skip("DF241_PHASE")
 	}
@@ -289,4 +292,16 @@ func df241LabRoots(t *testing.T) {
 		mustOK(t, ft.Close())
 	}
 	mustOK(t, s.Close())
+}
+
+func df241LabRootsRun(t *testing.T) {
+	s := df163Open(t, os.Getenv("DF241_LAB"))
+	defer s.Close()
+	now := time.Now().AddDate(0, 0, 5)
+	t0 := time.Now()
+	plan := must2(s.PlanGenLifecycle(nil, now, false))
+	planned := time.Since(t0)
+	t0 = time.Now()
+	run := must2(s.RunGenLifecycle(t.Context(), plan, now, 0))
+	fmt.Printf("{\"ends\": %d, \"removed\": %d, \"kept\": %d, \"plan_s\": %.3f, \"run_s\": %.3f}\n", plan.Ends, len(run.Removed), len(run.Kept), planned.Seconds(), time.Since(t0).Seconds())
 }

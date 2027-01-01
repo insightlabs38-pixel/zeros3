@@ -205,44 +205,44 @@ import (
 //   247471    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
 //   248740    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
 //   251291    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   252633    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   255059    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   257999    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261198    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   263311    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   266419    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   267489    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   268693    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   270987    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274144    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   276044    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277195    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   279052    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   280289    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283191    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   284483    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   285725    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   287452    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   288323    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   289263    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   290103    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   291931    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   293709    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
-//   294705    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   299628    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   300706    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   303224    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   304752    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   305001    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   306446    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   308771    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   310812    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   312552    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   314685    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   321728    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   326464    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   328914    CLI dispatch, HTTP server/startup, and main
-//   349682    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   252659    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255085    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   258025    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261224    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   263337    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   266445    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   267515    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   268719    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   271013    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274170    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276070    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277221    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279078    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   280315    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   283217    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   284509    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   285751    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   287478    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   288349    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   289289    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   290129    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   291958    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   293736    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
+//   294764    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   299687    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   300765    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   303320    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   304848    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   305097    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   306542    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   308867    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   310908    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   312648    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   314781    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   321824    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   326560    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   329010    CLI dispatch, HTTP server/startup, and main
+//   349778    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -252588,28 +252588,54 @@ func (s *Store) capturedRoots() (named map[string]bool, at uint64, err error) {
 // generation of a tree and a branch of it (section 16zu2). A capture under way holds readers until its record is there, and is seen
 // by the count after that.
 func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err error) {
+	return s.retainRootsIn(k, id, gens, nil)
+}
+
+// retainSnap is what retention decided by, kept across the calls of one caller that removes from many roots (DF241: a run of
+// generation rules): the captured generations and the heads of trees as they were when s.vols.published was at. A removal goes only
+// while nothing was published since, so a snapshot is as good as reading all of it again.
+type retainSnap struct {
+	named map[string]bool
+	at    uint64
+	heads *ftHeads // with share
+	share bool
+}
+
+// retainRootsIn is retainRoots by sn (nil: its own, read now).
+func (s *Store) retainRootsIn(k *rootKind, id string, gens []uint64, sn *retainSnap) (n int, err error) {
 	if len(gens) == 0 {
 		return 0, nil
 	}
+	if sn == nil {
+		sn = &retainSnap{}
+	}
 	again := errors.New("published since")
-	var named map[string]bool
 	var bases map[uint64]string
-	var at uint64
+	read := false // bases of id by sn
 	for i := 0; i < len(gens); {
-		if named == nil {
-			if named, at, err = s.capturedRoots(); err != nil {
+		if sn.named == nil {
+			named, at, err := s.capturedRoots()
+			if err != nil {
 				return n, err
 			}
-			if k == fileTreeKind { // and what a branch needs to be merged (section 16zu2)
-				if bases, err = s.ftHolds(id); err != nil {
+			sn.named, sn.at, sn.heads, read = named, at, nil, false
+		}
+		if !read && k == fileTreeKind { // and what a branch needs to be merged (section 16zu2)
+			if sn.share && sn.heads == nil {
+				if sn.heads, err = s.readFTHeads(); err != nil {
 					return n, err
 				}
 			}
+			if bases, err = s.ftHoldsIn(id, sn.heads); err != nil {
+				return n, err
+			}
 		}
-		if named[volKey(id, gens[i])] || bases[gens[i]] != "" {
+		read = true
+		if sn.named[volKey(id, gens[i])] || bases[gens[i]] != "" {
 			i++
 			continue
 		}
+		at := sn.at
 		err := s.removeRootsIf(k, id, []uint64{gens[i]}, false, func() error {
 			if s.vols.published != at {
 				return again
@@ -252617,7 +252643,7 @@ func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err e
 			return nil
 		})
 		if err == again {
-			named = nil
+			sn.named = nil
 			continue
 		} else if err == nil {
 			n++
@@ -293932,18 +293958,31 @@ func saveGenRules(root string, g *genRules) error {
 
 // ---- holds: what keeps a generation, said ----------------------------------------------
 
+// genHoldCtx is what the holds of many roots share in one plan or run: the captured generations, read once, and the heads of trees.
+// A run decides again by what holds a generation when it removes it, so a context that is older than that moment only names.
+type genHoldCtx struct {
+	captured bool
+	heads    *ftHeads
+}
+
 // genHolds says why generations of id stay whatever rules say: the captures that name them, the capsules whose members they
 // are, the generation a tree has in common with a branch of it, the pools that keep them here, and the views and other readers
 // that read them now. Retention (retainRoots, removeRootsIf) decides by the same facts as it removes; this only names them.
-func (s *Store) genHolds(k *rootKind, id string, gens []uint64) (map[uint64][]string, error) {
+func (s *Store) genHolds(k *rootKind, id string, gens []uint64, hc *genHoldCtx) (map[uint64][]string, error) {
 	out := map[uint64][]string{}
 	add := func(g uint64, why string) {
 		if !slices.Contains(out[g], why) {
 			out[g] = append(out[g], why)
 		}
 	}
-	if _, _, err := s.capturedRoots(); err != nil {
-		return nil, err
+	if hc == nil {
+		hc = &genHoldCtx{}
+	}
+	if !hc.captured { // what captures and capsules hold, known to s.vols from here on
+		if _, _, err := s.capturedRoots(); err != nil {
+			return nil, err
+		}
+		hc.captured = true
 	}
 	want := map[string]uint64{}
 	for _, g := range gens {
@@ -293991,7 +294030,13 @@ func (s *Store) genHolds(k *rootKind, id string, gens []uint64) (map[uint64][]st
 	}
 	s.views.mu.Unlock()
 	if k == fileTreeKind {
-		bases, err := s.ftHolds(id)
+		if hc.heads == nil {
+			var err error
+			if hc.heads, err = s.readFTHeads(); err != nil {
+				return nil, err
+			}
+		}
+		bases, err := s.ftHoldsIn(id, hc.heads)
 		if err != nil {
 			return nil, err
 		}
@@ -294114,7 +294159,7 @@ func (s *Store) genSelected(g *genRules) (out []GenPlanRoot, err error) {
 }
 
 // genDecide fills a selected root's decisions at now; ends are the generations that the rule ends and nothing holds.
-func (s *Store) genDecide(g *genRules, pr *GenPlanRoot, now time.Time) error {
+func (s *Store) genDecide(g *genRules, pr *GenPlanRoot, now time.Time, hc *genHoldCtx) error {
 	k := genKinds[pr.Kind]
 	r := g.ruleOf(pr.Kind, pr.ID, pr.Owner)
 	gens, err := s.rootGenerations(k, pr.ID)
@@ -294126,9 +294171,15 @@ func (s *Store) genDecide(g *genRules, pr *GenPlanRoot, now time.Time) error {
 		return nil
 	}
 	pr.Head = gens[len(gens)-1]
-	holds, err := s.genHolds(k, pr.ID, gens[:len(gens)-1])
-	if err != nil {
-		return err
+	var holds map[uint64][]string // read when a generation is due: most roots on most days have none
+	held := func(gen uint64) ([]string, error) {
+		if holds == nil {
+			var err error
+			if holds, err = s.genHolds(k, pr.ID, gens[:len(gens)-1], hc); err != nil {
+				return nil, err
+			}
+		}
+		return holds[gen], nil
 	}
 	next, _, _, err := s.genRoot(k, pr.ID, pr.Head)
 	if err != nil {
@@ -294152,11 +294203,16 @@ func (s *Store) genDecide(g *genRules, pr *GenPlanRoot, now time.Time) error {
 			if pr.Next == nil || x.Due.Before(*pr.Next) {
 				pr.Next = &x.Due
 			}
-		case len(holds[x.Gen]) > 0:
-			x.Why = holds[x.Gen]
-			pr.Held = append(pr.Held, x)
 		default:
-			pr.End = append(pr.End, x)
+			why, err := held(x.Gen)
+			if err != nil {
+				return err
+			}
+			if x.Why = why; len(why) > 0 {
+				pr.Held = append(pr.Held, x)
+			} else {
+				pr.End = append(pr.End, x)
+			}
 		}
 	}
 	slices.Reverse(pr.End) // oldest first, as they are removed
@@ -294180,9 +294236,10 @@ func (s *Store) PlanGenLifecycle(g *genRules, now time.Time, measure bool) (*Gen
 		return nil, err
 	}
 	ends := map[string]bool{}
+	hc := &genHoldCtx{}
 	for i := range roots {
 		pr := &roots[i]
-		if err := s.genDecide(g, pr, now); errors.Is(err, genKinds[pr.Kind].none) {
+		if err := s.genDecide(g, pr, now, hc); errors.Is(err, genKinds[pr.Kind].none) {
 			continue
 		} else if err != nil {
 			return nil, fmt.Errorf("%s %s: %w", pr.Kind, pr.ID, err)
@@ -294292,13 +294349,14 @@ func (s *Store) RunGenLifecycle(ctx context.Context, plan *GenPlan, now time.Tim
 	kept := func(pr *GenPlanRoot, gen uint64, why string) {
 		run.Kept = append(run.Kept, GenRunKept{GenRunRemoved{pr.Kind, pr.ID, gen}, why})
 	}
+	hc, snap := &genHoldCtx{}, &retainSnap{share: true}
 	for i := range roots {
 		pr := &roots[i]
 		if ctx.Err() != nil {
 			return run, ctx.Err()
 		}
 		k := genKinds[pr.Kind]
-		if err := s.genDecide(g, pr, now); errors.Is(err, k.none) {
+		if err := s.genDecide(g, pr, now, hc); errors.Is(err, k.none) {
 			continue
 		} else if err != nil {
 			return run, fmt.Errorf("%s %s: %w", pr.Kind, pr.ID, err)
@@ -294331,13 +294389,13 @@ func (s *Store) RunGenLifecycle(ctx context.Context, plan *GenPlan, now time.Tim
 				continue
 			}
 			fireTestHook(hookGenerationRemove)
-			n, err := s.retainRoots(k, pr.ID, []uint64{x.Gen}) // decides again by what holds it now
+			n, err := s.retainRootsIn(k, pr.ID, []uint64{x.Gen}, snap) // decides again by what holds it now
 			if err != nil {
 				return run, fmt.Errorf("%s %s: %w", pr.Kind, volKeyOf(pr.ID, x.Gen), err)
 			}
 			if n == 0 {
 				why := "kept by what holds it now"
-				if h, err := s.genHolds(k, pr.ID, []uint64{x.Gen}); err == nil && len(h[x.Gen]) > 0 {
+				if h, err := s.genHolds(k, pr.ID, []uint64{x.Gen}, nil); err == nil && len(h[x.Gen]) > 0 {
 					why = strings.Join(h[x.Gen], "; ")
 				} else if _, _, _, err := s.genRoot(k, pr.ID, x.Gen); errors.Is(err, k.none) {
 					why = "removed meanwhile"
@@ -302957,12 +303015,41 @@ func (s *Store) DeriveVerify(series string, gen uint64) (*DeriveVerified, error)
 // ftHolds are the generations of tree id that are the newest common generation of id with a tree it took from or that took from it,
 // and generation 1 of id where it stands for one that is gone.
 func (s *Store) ftHolds(id string) (map[uint64]string, error) {
+	return s.ftHoldsIn(id, nil)
+}
+
+// ftHeads are the heads of all trees and their lineages, read once for the holds of many trees (DF241: a plan of generation rules
+// decides every tree; reading every head for each tree made it quadratic in trees).
+type ftHeads struct {
+	ids   []string
+	heads map[string]*FileTreeRoot
+	lin   map[string]ftLineage
+}
+
+func (s *Store) readFTHeads() (*ftHeads, error) {
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return nil, err
+	}
+	h := &ftHeads{ids: ids, heads: map[string]*FileTreeRoot{}, lin: map[string]ftLineage{}}
+	for _, id := range ids {
+		if r, err := s.FileTreeRootAt(id, 0); err == nil {
+			h.heads[id], h.lin[id] = r, s.ftLineage(r)
+		}
+	}
+	return h, nil
+}
+
+// ftHoldsIn is ftHolds with the other trees' heads from c, read before; nil: read now. The tree's own head is read now.
+func (s *Store) ftHoldsIn(id string, c *ftHeads) (map[uint64]string, error) {
 	head, err := s.FileTreeRootAt(id, 0)
 	if err != nil {
 		return nil, err
 	}
-	ids, err := s.rootIDs(fileTreeKind)
-	if err != nil {
+	var ids []string
+	if c != nil {
+		ids = c.ids
+	} else if ids, err = s.rootIDs(fileTreeKind); err != nil {
 		return nil, err
 	}
 	mine := s.ftLineage(head)
@@ -302971,11 +303058,19 @@ func (s *Store) ftHolds(id string) (map[uint64]string, error) {
 		if other == id {
 			continue
 		}
-		oh, err := s.FileTreeRootAt(other, 0)
-		if err != nil {
-			continue
+		var oh *FileTreeRoot
+		var theirs ftLineage
+		if c != nil {
+			if oh = c.heads[other]; oh == nil {
+				continue
+			}
+			theirs = c.lin[other]
+		} else {
+			if oh, err = s.FileTreeRootAt(other, 0); err != nil {
+				continue
+			}
+			theirs = s.ftLineage(oh)
 		}
-		theirs := s.ftLineage(oh)
 		if _, ok := mine[other]; !ok {
 			if _, ok := theirs[id]; !ok {
 				continue

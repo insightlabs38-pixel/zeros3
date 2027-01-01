@@ -1064,8 +1064,11 @@ zeros3 lifecycle generations status -endpoint "$URL"
   removal. A plan made by a second process beside a server does not see that server's readers; the run does.
 - **What it releases.** `released` is measured by the scan of `zeros3 usage` with the ending generations as one owner: `unique_bytes` exactly, and the local and
   remote bytes the store allocates to those records now, which `gc` and `repack` give back. Nothing in a plan is a prediction. `-measure=false` leaves the scan out.
+  `repack` rewrites a pack only below `-max-live-percent` (50) of live bytes, so part of it may stay until a later repack (3.2 of 70.7 MB in the DF241 lab).
 - **A plan is a bound.** `run -plan` removes only what the plan named and the rules in force still end, at the commitments the plan saw; what changed since is
   reported as `kept`, with its reason. `-max N` bounds a run; any run can be cut and run again.
+- **Cost.** A plan reads the generations of the roots that rules select, the captured generations and every tree's head once: 1.5 s for 2,000 trees of
+  three generations; a run then removes about a thousand generations a second (DF241 raw/plan-roots.txt).
 - The rules are `GENERATION_RULES.json`; older builds see no rules and keep everything. They travel in recovery plans, handoffs and the metadata copies of `protect`,
   not in archives or bundles (which hold roots, not stores).
 

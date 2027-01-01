@@ -1,0 +1,45 @@
+# plans and runs over many trees (3 generations each, a tenth forks; rule: trees 1 day), wall seconds
+# before: holds read per tree (every head for each tree) -- measured on 187c83fe
+before {"roots": 10, "measure": false, "try": 1, "wall_s": 0.0191, "ends": 20, "held": 1}
+before {"roots": 10, "measure": false, "try": 2, "wall_s": 0.0125, "ends": 20, "held": 1}
+before {"roots": 10, "measure": false, "try": 3, "wall_s": 0.0115, "ends": 20, "held": 1}
+before {"roots": 10, "measure": true, "try": 1, "wall_s": 0.0162, "ends": 20, "held": 1}
+before {"roots": 10, "measure": true, "try": 2, "wall_s": 0.0147, "ends": 20, "held": 1}
+before {"roots": 10, "measure": true, "try": 3, "wall_s": 0.0177, "ends": 20, "held": 1}
+before {"roots": 300, "measure": false, "try": 1, "wall_s": 2.7836, "ends": 600, "held": 30}
+before {"roots": 300, "measure": false, "try": 2, "wall_s": 2.4091, "ends": 600, "held": 30}
+before {"roots": 300, "measure": false, "try": 3, "wall_s": 2.2077, "ends": 600, "held": 30}
+before {"roots": 300, "measure": true, "try": 1, "wall_s": 2.1513, "ends": 600, "held": 30}
+before {"roots": 300, "measure": true, "try": 2, "wall_s": 2.1795, "ends": 600, "held": 30}
+before {"roots": 300, "measure": true, "try": 3, "wall_s": 2.3257, "ends": 600, "held": 30}
+before {"roots": 2000, "measure": false, "try": 1, "wall_s": 93.131, "ends": 4000, "held": 200}
+before {"roots": 2000, "measure": false, "try": 2, "wall_s": 95.8954, "ends": 4000, "held": 200}
+before {"roots": 2000, "measure": false, "try": 3, "wall_s": 91.2025, "ends": 4000, "held": 200}
+before {"roots": 2000, "measure": true, "try": 1, "wall_s": 101.8494, "ends": 4000, "held": 200}
+before {"roots": 2000, "measure": true, "try": 2, "wall_s": 100.6639, "ends": 4000, "held": 200}
+before {"roots": 2000, "measure": true, "try": 3, "wall_s": 96.3578, "ends": 4000, "held": 200}
+# after: captured generations and heads read once per plan
+after {"roots": 10, "measure": false, "try": 1, "wall_s": 0.0162, "ends": 20, "held": 1}
+after {"roots": 10, "measure": false, "try": 2, "wall_s": 0.0087, "ends": 20, "held": 1}
+after {"roots": 10, "measure": false, "try": 3, "wall_s": 0.0092, "ends": 20, "held": 1}
+after {"roots": 10, "measure": true, "try": 1, "wall_s": 0.0114, "ends": 20, "held": 1}
+after {"roots": 10, "measure": true, "try": 2, "wall_s": 0.0095, "ends": 20, "held": 1}
+after {"roots": 10, "measure": true, "try": 3, "wall_s": 0.0095, "ends": 20, "held": 1}
+after {"roots": 300, "measure": false, "try": 1, "wall_s": 0.1814, "ends": 600, "held": 30}
+after {"roots": 300, "measure": false, "try": 2, "wall_s": 0.0859, "ends": 600, "held": 30}
+after {"roots": 300, "measure": false, "try": 3, "wall_s": 0.0852, "ends": 600, "held": 30}
+after {"roots": 300, "measure": true, "try": 1, "wall_s": 0.0906, "ends": 600, "held": 30}
+after {"roots": 300, "measure": true, "try": 2, "wall_s": 0.0925, "ends": 600, "held": 30}
+after {"roots": 300, "measure": true, "try": 3, "wall_s": 0.0947, "ends": 600, "held": 30}
+after {"roots": 2000, "measure": false, "try": 1, "wall_s": 2.1911, "ends": 4000, "held": 200}
+after {"roots": 2000, "measure": false, "try": 2, "wall_s": 1.4271, "ends": 4000, "held": 200}
+after {"roots": 2000, "measure": false, "try": 3, "wall_s": 1.4119, "ends": 4000, "held": 200}
+after {"roots": 2000, "measure": true, "try": 1, "wall_s": 1.5186, "ends": 4000, "held": 200}
+after {"roots": 2000, "measure": true, "try": 2, "wall_s": 1.6097, "ends": 4000, "held": 200}
+after {"roots": 2000, "measure": true, "try": 3, "wall_s": 1.5274, "ends": 4000, "held": 200}
+# runs in process (phase rootsrun), plan then run five days on
+before-run {"roots": 300, "ends": 600, "removed": 600, "plan_s": 0.153, "run_s": 4.440}
+before-run {"roots": 2000, "ends": 4000, "removed": 4000, "plan_s": 1.378, "run_s": 181.177}
+after-run {"roots": 300, "ends": 600, "removed": 600, "plan_s": 0.065, "run_s": 0.319}
+after-run {"roots": 2000, "ends": 4000, "removed": 4000, "plan_s": 1.705, "run_s": 3.481}
+# after the run of 2000 trees: all 200 held branch bases on disk, all 4000 ends gone (checked against the plan from the store directory)
