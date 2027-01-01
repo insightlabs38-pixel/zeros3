@@ -35,6 +35,8 @@ case "$2" in
  restart-race) sel='^(TestAstraLiteralRestart|TestDF50ConcurrentPurge|TestDF74InflateConcurrent)$'; n=3;;
  matched) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams)$'; n=7;;
  matched-race) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
+ earned) sel='^(TestAstraEarnedPipeline|TestAstraPipeBudget|TestAstraSerialPages|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestP2_RangeReadsMatchReferenceOnEveryLayout|TestDF23RemoteSpanBlocked)$'; n=8;;
+ earned-race) sel='^(TestAstraEarnedPipeline|TestAstraPipeBudget|TestAstraSerialPages|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  crossing) sel='^(TestAstraCrossingPage|TestAstraPairedRecords|TestAstraPairedStream|TestAstraSerialPages|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=8;;
  crossing-race) sel='^(TestAstraCrossingPage|TestAstraPairedRecords|TestAstraPairedStream|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
  partner) sel='^(TestAstraPairedRecords|TestAstraPairedStream|TestAstraSerialPages|TestAstraSerialWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=9;;
