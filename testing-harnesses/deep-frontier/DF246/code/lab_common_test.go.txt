@@ -204,7 +204,7 @@ func TestLab246Revisions(t *testing.T) {
 		rd.Close()
 	}
 	read := time.Since(r0)
-	for range 3 {
+	for range 3 * b2i(os.Getenv("LAB_SETTLE") != "") { // a minute and a half: once per arm
 		s.sealSegments()
 		_, err := s.maintainOnline(t.Context(), b4Opts())
 		mustOK(t, err)

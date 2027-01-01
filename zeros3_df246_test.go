@@ -438,11 +438,46 @@ func TestDF246Next(t *testing.T) {
 		}
 		mustOK(t, rd.Close())
 	}
+	// The same by a batch over what the index has, of what the source's generation changed; its counts are in the answer.
+	head := must2(s.RecordsOpen(a, 0))
+	defer head.Close()
+	res := must2(s.Transact(context.Background(), TransactionRequest{Roots: []TransactionRoot{
+		{Records: b, lastBatch: func(ix *RecordsReader, made []TransactionRooted) (ops []RecordOp, err error) {
+			if _, ok, err := ix.Get("source"); err != nil || !ok || ix.root.ID != b {
+				return nil, errors.Join(err, errors.New("not the index"))
+			}
+			ops = []RecordOp{df246Put("source", fmt.Sprintf("%s@%d %s", made[1].Records, made[1].Generation, made[1].Commitment))}
+			err = s.recDiffTrees(head.root.tree, made[1].reader(s).root.tree, &RecordsDiffResult{}, func(k string, x, y []byte) error {
+				for i, raw := range [][]byte{x, y} {
+					if raw != nil {
+						v, err := recDecode(raw)
+						if err != nil {
+							return err
+						}
+						ops = append(ops, RecordOp{Op: []string{"delete", "put"}[i], Key: fmt.Sprintf("by length/%06d/%s", v.length(), k), If: []string{"present", "absent"}[i]})
+					}
+				}
+				return nil
+			})
+			return ops, err
+		}},
+		{Records: a, Expect: 4, Batch: []RecordOp{df246Put("k0000", "another length"), {Op: "delete", Key: "new0"}}}}}))
+	if x := res.Roots[0]; x.Generation != 5 || *x.Batch != (RecordsChanged{Put: 2, New: 1, Deleted: 2}) {
+		t.Fatalf("%+v", x.Batch)
+	}
+	whole, _ := df246Batch(nil, nil)
+	for k, v := range df243Scan(t, s, a, 5) {
+		whole[fmt.Sprintf("by length/%06d/%s", len(v), k)] = ""
+	}
+	whole["source"] = fmt.Sprintf("%s@5 %s", a, res.Roots[1].Commitment)
+	if !maps.Equal(whole, df243Scan(t, s, b, 5)) {
+		t.Fatal("the index kept up by changes is not the one of all records")
+	}
 	// Its error refuses all of the transaction.
 	no := errors.New("no")
 	_, err := s.Transact(context.Background(), TransactionRequest{Roots: []TransactionRoot{{Records: a, Batch: []RecordOp{df246Put("k", "1")}},
-		{Records: b, Expect: 4, next: func(*RecordsReader, []TransactionRooted, *volSink) (*RecordsRoot, error) { return nil, no }}}})
-	if r, rerr := s.RecordsRootAt(a, 0); !errors.Is(err, no) || rerr != nil || r.Gen != 4 {
+		{Records: b, Expect: 5, next: func(*RecordsReader, []TransactionRooted, *volSink) (*RecordsRoot, error) { return nil, no }}}})
+	if r, rerr := s.RecordsRootAt(a, 0); !errors.Is(err, no) || rerr != nil || r.Gen != 5 {
 		t.Fatal(err, rerr)
 	}
 	v, err := s.Verify(true)

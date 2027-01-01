@@ -28,7 +28,7 @@ D = [  # name, text in zeros3.go (once), text with the defect when df246d("name"
  ("decided-before-content", "	if err := k.flush(); err != nil {\n		return err\n	}\n	next.seal()", "	if !df246d(\"decided-before-content\") {\n		if err := k.flush(); err != nil {\n			return err\n		}\n	}\n	next.seal()"),
  ("version-2-takes-records", "req.Version < req.needs())", "req.Version < min(req.needs(), map[bool]int{true: 2, false: 3}[df246d(\"version-2-takes-records\")]))"),
  ("row-of-the-owner-stays", "		s.ownGone(k.name(), vol)", "		if !(k == recordKind && df246d(\"row-of-the-owner-stays\")) {\n			s.ownGone(k.name(), vol)\n		}"),
- ("next-too-early", "	if p.q.last != nil || p.q.next != nil {\n", "	if p.q.last != nil || p.q.next != nil && !df246d(\"next-too-early\") {\n"),
+ ("next-too-early", "	if p.q.last != nil || p.q.next != nil || p.q.lastBatch != nil {\n", "	if p.q.last != nil || (p.q.next != nil || p.q.lastBatch != nil) && !df246d(\"next-too-early\") {\n"),
  ("lock-kept", "	if p.unlock != nil {\n		p.unlock()", "	if p.unlock != nil && !df246d(\"lock-kept\") {\n		p.unlock()"),
 ]
 os.makedirs(work, exist_ok=True)

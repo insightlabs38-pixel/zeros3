@@ -305883,8 +305883,8 @@ func hostBootID() []byte {
 //   - Recovery is that of step 5. The intent holds the root's bytes, and a row of kind 3 in the journal its commitment. Builds that do not know
 //     the kind refuse the store by the feature "recordstxn", which journal unseal takes away with the rows.
 //
-// Code of this program that makes a collection's next generation by itself (a typed batch, an index, a merge) sets next instead of batch:
-// it gets the head, what the roots before it became, and the sink, and returns what the generation holds.
+// Code of this program can make a collection's next generation once it sees what the other roots became: lastBatch gives a batch (an
+// index), next the whole content (a typed batch, a merge).
 //
 // Why not otherwise. A capture (16zj) records an instant of roots that are published already, each at its own time; its record is
 // one more root, for readers that look there first. Iceberg's catalogs do the same with one conditional swap, and readers of
@@ -306010,6 +306010,8 @@ type TransactionRoot struct {
 	// with it that come before it in the request. head is the head (of a new collection: nil), held, and made the roots
 	// so far (TransactionRooted.reader). What the generation names is in the store or given to sink; its identity is set by the caller.
 	next func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error)
+	// lastBatch gives only Batch, at that time: what an index has to say of the generation that its source gets.
+	lastBatch func(head *RecordsReader, made []TransactionRooted) ([]RecordOp, error)
 }
 
 // TransactionFrom names a generation of the same kind whose content the new one has.
@@ -306150,7 +306152,7 @@ func (q *TransactionRequest) checkRoots() error {
 			return bad("a table changes in a transaction, not here")
 		case k == recordKind && r.Expect == 0 && !r.Create && (r.From != nil || r.Commitment != ""):
 			return bad("from and commitment need the generation that is followed (expect)")
-		case k == recordKind && (r.Do != nil || r.Write != nil || r.Size != 0 || r.Merge != nil), k != recordKind && (r.Batch != nil || r.next != nil):
+		case k == recordKind && (r.Do != nil || r.Write != nil || r.Size != 0 || r.Merge != nil), k != recordKind && (r.Batch != nil || r.next != nil || r.lastBatch != nil):
 			return bad("a record collection has a batch, and nothing else has one")
 		case r.Create == (r.Expect != 0) && (k != recordKind || r.Create) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
 			return bad("needs the generation it follows (expect), or create")
@@ -307009,7 +307011,7 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	var wg sync.WaitGroup
 	slots := make(chan struct{}, rootTxnStagers)
 	for i, p := range x.asked {
-		if p.q.last != nil || p.q.next != nil {
+		if p.q.last != nil || p.q.next != nil || p.q.lastBatch != nil {
 			continue
 		}
 		slots <- struct{}{}
@@ -307025,8 +307027,17 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 		return x, err
 	}
 	for i, p := range x.asked {
-		if p.q.next != nil {
-			if err := p.fillRecords(ctx, x.results()); err != nil {
+		if p.q.next != nil || p.q.lastBatch != nil {
+			made := x.results()
+			if p.q.lastBatch != nil {
+				if p.q.Batch, err = p.q.lastBatch(p.recs, made); err == nil && len(p.q.Batch) > 0 {
+					err = (&RecordBatch{Ops: p.q.Batch}).check()
+				}
+			}
+			if err == nil {
+				err = p.fillRecords(ctx, made)
+			}
+			if err != nil {
 				return x, fmt.Errorf("root %d: %w", i, err)
 			}
 			continue
@@ -330090,7 +330101,9 @@ func (x *recSeeker) row(key string) ([]byte, error) {
 		c.seek(key)
 	} else if c.valid() && c.key() < key {
 		f := c.top()
-		if j, _ := slices.BinarySearch(f.n.keys[f.i:], key); f.i+j < len(f.n.keys) {
+		if f.i+1 < len(f.n.keys) && f.n.keys[f.i+1] >= key { // as in a batch of neighbours
+			f.i++
+		} else if j, _ := slices.BinarySearch(f.n.keys[f.i:], key); f.i+j < len(f.n.keys) {
 			f.i += j
 		} else {
 			c.seek(key)
