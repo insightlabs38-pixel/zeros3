@@ -232,7 +232,7 @@ understand a required format must refuse the store instead of guessing.
 | File tree bundle | 1 | one tree generation, full or against a base, magic `ZS3BFTR1` (DF150) |
 | Record collection root | 1 | `records/<uuid>/<generation>.zrc`, magic `ZS3RECRT`; map nodes `ZRN1` (rows: a key, a value inline or its chunks) are CAS chunks; feature `records` (DF236) |
 | Record collection export | 1 | magic `ZS3RECX1`: a header line, then nodes, chunks and roots, each once, and `ZS3RECXE` with the SHA-256 of all before it (DF236) |
-| Archive | 1 | a tar whose first member is `zeros3-archive/README.txt`, the format's own text: many roots over one record set, alone or against base archives named by ID (DF158); a scope's retained versions are a `history` root (archive feature `history`, DF187), which older builds refuse |
+| Archive | 1 | a tar whose first member is `zeros3-archive/README.txt`, the format's own text: many roots over one record set, alone or against base archives named by ID (DF158); a scope's retained versions are a `history` root (archive feature `history`, DF187), which older builds refuse; generations of record collections are `records` roots (record kind 6, archive feature `records`, DF243) |
 
 ### Store format levels
 

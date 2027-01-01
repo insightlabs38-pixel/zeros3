@@ -38,3 +38,8 @@
 - Next: wait for DF240/DF241/DF242 READY (poll 5 min); merge; interaction checks (DF241 lifecycle of generations vs captures
   and archives holding collections; DF240 core lending in archive export with records; DF242 tables in the workflow); maps,
   producer sums, costs; fast then authority; publish.
+
+## Integration (2027-01-01)
+- Merged: DF240_READY 57ad3602 (82ba57dc), DF242_READY 6f1e9fc5 (9eb165d7), DF241_READY e8f3b049 (source map conflict resolved).
+- Interaction tests added: online=offline archive under the lender; TestDF243Lifecycle (DF241 rules + captures + archives + recovery);
+  DF242 table with deletes in TestDF243Workflow. Producer sums, source map, 22 costs. Next: freeze, fast, then authority, publish.

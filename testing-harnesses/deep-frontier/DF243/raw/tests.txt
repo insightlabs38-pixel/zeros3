@@ -9,3 +9,9 @@ fuzz: none; no new decoder (archive records roots parse with DF236's parseRecord
 crash/reopen: TestDF243ArchiveRecords cuts an import after its first published root (hookArchiveRoot); the rerun completes exactly
 TestDF239Compose: assertion of DF239's limit (owner archive without collections) replaced by the new contract: the owner's
   archive names each generation, export -all below the prefix holds the collection, ownIn proves the store-level owner archive
+# Integration (merged tree after DF241, before producer sums): interaction lane, 40 tests: TestDF24[0-3]* with TestDF158Archive
+  TestDF203* TestDF234Media TestDF234Settings TestDF235RecoveryArchive TestDF236RecordsExport TestDF236RecordsLifecycle TestDF239Compose
+  TestDF239Owners: normal ok 41 s; retire-all ok 46 s. -race TestDF243{ArchiveRecords,Workflow,Lifecycle} TestDF240ArchiveLent: ok 147 s.
+ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated, then plain ok. srcmap.py zeros3.go; toc_check Source map 141 PASS.
+t1run -mode normal -tests <22 new tests of DF240-DF243 incl. FuzzDF242Flat seeds> -add-costs: 22 pass, 22 entries added (47 s).
+Unknown-cost tests before: 331 of 3980 in the binary; after: 309.

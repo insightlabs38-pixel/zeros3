@@ -29,6 +29,16 @@ composes components by shared metadata while each keeps its contract; here one c
   control shares nothing and costs its bytes; a running server takes the control's archive once, then reports it present, and
   refuses a generation its own head does not lead to; a capture's revert of a series with a collection is refused by name.
 
+## Integration (DF240, DF241, DF242)
+- Merged DF240_READY 57ad3602, DF242_READY 6f1e9fc5 (clean) and DF241_READY e8f3b049 (one conflict: the source map, both rows kept,
+  regenerated). All on pin 04a60687, leases released, author and committer insightlabs38-pixel, no trailers.
+- Interactions checked: a server's archive of a store with collections, coded with DF240's lent workers, equals the store's byte
+  for byte; DF241's rules end a collection's old generations but the captured one (named held by its capture), `archive -all` then
+  holds what stayed, and a recovery plan carries the rules (GENERATION_RULES.json) and every generation: the restore checks equal
+  (TestDF243Lifecycle); a DF242 table with position deletes travels in the workflow's store archive and its live rows are the same
+  after recovery. Interaction lane (DF240-DF243 tests with DF158/203/234/235/236/239 neighbours) passes in both modes, and under race.
+- Producer sums regenerated, source map 141 entries, costs of the group's 22 new tests added (existing entries unchanged).
+
 ## Evidence (raw/)
 - lab.txt / lab.jsonl: four revisions of another repository (ravel, 48 MB) as tree + record index; copy and exact restore of every
   generation. Kept: candidate archive 3.95 MB, pin (tree archive + records export) 4.16 MB, Restic 0.18.1 (files + SQLite) 8.36 MB;
