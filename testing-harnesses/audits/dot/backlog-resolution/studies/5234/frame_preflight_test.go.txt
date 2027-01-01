@@ -1,0 +1,11 @@
+package main
+import("testing";"bytes";"crypto/sha256")
+func TestFramePreflight(t *testing.T) {
+ p:=func(nodes ...[]byte)proof5234 {root:=sha256.Sum256(nodes[0]);b:=append([]byte("NRP1"),root[:]...);b=appendU5234(b,len(nodes));for _,n:=range nodes{b=appendU5234(b,len(n));b=append(b,n...)};return proof5234{raw:b,root:root}}
+ a,b,c:=[]byte("first"),[]byte("second"),[]byte("third")
+ q:=[]proof5234{p(a,b),p(a,c),p(b,a),p(a,b)}
+ w,n,e:=encode5234(q);if e!=nil||n!=3{t.Fatal(n,e)};out,e:=decode5234(w,10000);if e!=nil||len(out)!=len(q){t.Fatal(e)}
+ for i,x:=range q {if !bytes.Equal(x.raw,out[i]){t.Fatal(i)}}
+ if _,e=decode5234(w[:len(w)-1],10000);e==nil{t.Fatal("truncate")}
+ if _,e=decode5234(w,len(w)-1);e==nil{t.Fatal("budget")}
+}

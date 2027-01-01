@@ -1,0 +1,116 @@
+{
+  "source_catalog": "recovery-support/active-source-catalog-20270101T1552.json",
+  "source_commit": "2b259fa8c52a0a88a52e852bb00f83db94c83a6b",
+  "source_files": 218,
+  "source_mismatch": [],
+  "outcomes": [
+    {
+      "study": 5227,
+      "status": "no exact native normal/producer prefix"
+    },
+    {
+      "study": 5228,
+      "status": "no exact native normal/producer prefix"
+    },
+    {
+      "study": 5225,
+      "status": "no published terminal result"
+    },
+    {
+      "study": 5231,
+      "status": "no exact native normal/producer prefix"
+    },
+    {
+      "study": 5232,
+      "status": "no exact native normal/producer prefix"
+    }
+  ],
+  "fixture_status": [
+    {
+      "path": "fixtures/pypi4979/botocore.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/cryptography.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/django.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/events.jsonl.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/numpy.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/pandas.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/pyarrow.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/requests.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/pypi4979/scipy.json.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/sqlite5003/base.jsonl.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/sqlite5003/epoch10.jsonl.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/sqlite5003/epoch11.jsonl.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/sqlite5003/epoch9.jsonl.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/sqlite5003/interleaved.jsonl.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "fixtures/sqlite5003/settled.jsonl.gz",
+      "status": "restored exact"
+    },
+    {
+      "path": "owner_helpers1467_test.go",
+      "status": "exact present"
+    },
+    {
+      "path": "producer_guard239_selected_test.go",
+      "status": "exact present"
+    },
+    {
+      "path": "owner247/zeros3.go",
+      "status": "restored exact"
+    },
+    {
+      "toolchain": "/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain",
+      "status": "exact version present"
+    },
+    {
+      "pypi_sources": 8,
+      "events": 21559,
+      "canonical_sha": "b525e10318b0ce2f295c5102be24950ac5539fe469b1a351409a865871dc4199",
+      "events_archive_sha": "f04870220dda2b97d2489ac914d9614429a93c25c724f8ecc7adb340a71f50c4",
+      "sqlite_base_rows": 16000,
+      "sqlite_base_archive_sha": "0f2d1a9ff356920460a82bc6966a7942bae19a1fd3ba6d87b93718dde67c557a",
+      "exact": true
+    }
+  ],
+  "scope": "real cloud reset; source and fixtures checked, active native qualification not accepted"
+}
