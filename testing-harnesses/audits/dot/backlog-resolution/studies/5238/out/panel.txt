@@ -1,0 +1,33 @@
+=== RUN   TestOCDBTActual5238
+    regression_test.go:211: actual uncompressed single version=1 rows=0 files=2 metadata=588 decoded=534 value=0 exact=true
+    regression_test.go:211: actual uncompressed single version=2 rows=136 files=6 metadata=9583 decoded=8647 value=120622 exact=true
+    regression_test.go:211: actual uncompressed single version=3 rows=136 files=8 metadata=10384 decoded=9448 value=120630 exact=true
+    regression_test.go:211: actual uncompressed single version=4 rows=136 files=9 metadata=10523 decoded=9587 value=120631 exact=true
+    regression_test.go:211: actual uncompressed single version=5 rows=136 files=7 metadata=10384 decoded=9448 value=120622 exact=true
+    regression_test.go:211: actual uncompressed single version=6 rows=135 files=7 metadata=10317 decoded=9381 value=120598 exact=true
+    regression_test.go:211: actual uncompressed single version=7 rows=136 files=9 metadata=10523 decoded=9587 value=120631 exact=true
+    regression_test.go:211: actual uncompressed numbered version=1 rows=0 files=3 metadata=626 decoded=554 value=0 exact=true
+    regression_test.go:211: actual uncompressed numbered version=2 rows=136 files=7 metadata=9621 decoded=8667 value=120622 exact=true
+    regression_test.go:211: actual uncompressed numbered version=3 rows=136 files=9 metadata=10422 decoded=9468 value=120630 exact=true
+    regression_test.go:211: actual uncompressed numbered version=4 rows=136 files=10 metadata=10557 decoded=9603 value=120631 exact=true
+    regression_test.go:211: actual uncompressed numbered version=5 rows=136 files=8 metadata=10422 decoded=9468 value=120622 exact=true
+    regression_test.go:211: actual uncompressed numbered version=6 rows=135 files=8 metadata=10355 decoded=9401 value=120598 exact=true
+    regression_test.go:211: actual uncompressed numbered version=7 rows=136 files=10 metadata=10558 decoded=9604 value=120631 exact=true
+    regression_test.go:211: actual compressed single version=1 rows=0 files=4 metadata=928 decoded=746 value=0 exact=true
+    regression_test.go:211: actual compressed single version=2 rows=136 files=8 metadata=9636 decoded=8859 value=120622 exact=true
+    regression_test.go:211: actual compressed single version=3 rows=136 files=9 metadata=10202 decoded=9660 value=120630 exact=true
+    regression_test.go:211: actual compressed single version=4 rows=136 files=10 metadata=10308 decoded=9799 value=120631 exact=true
+    regression_test.go:211: actual compressed single version=5 rows=136 files=8 metadata=10191 decoded=9660 value=120622 exact=true
+    regression_test.go:211: actual compressed single version=6 rows=135 files=8 metadata=10161 decoded=9593 value=120598 exact=true
+    regression_test.go:211: actual compressed single version=7 rows=136 files=9 metadata=10321 decoded=9799 value=120631 exact=true
+    regression_test.go:211: actual compressed numbered version=1 rows=0 files=5 metadata=981 decoded=772 value=0 exact=true
+    regression_test.go:211: actual compressed numbered version=2 rows=136 files=9 metadata=9647 decoded=8885 value=120622 exact=true
+    regression_test.go:211: actual compressed numbered version=3 rows=136 files=10 metadata=10250 decoded=9672 value=120630 exact=true
+    regression_test.go:211: actual compressed numbered version=4 rows=136 files=11 metadata=10357 decoded=9810 value=120631 exact=true
+    regression_test.go:211: actual compressed numbered version=5 rows=136 files=9 metadata=10235 decoded=9685 value=120622 exact=true
+    regression_test.go:211: actual compressed numbered version=6 rows=135 files=9 metadata=10182 decoded=9619 value=120598 exact=true
+    regression_test.go:211: actual compressed numbered version=7 rows=136 files=10 metadata=10335 decoded=9821 value=120631 exact=true
+--- PASS: TestOCDBTActual5238 (0.68s)
+=== RUN   TestOCDBTCLIHelper5238
+--- PASS: TestOCDBTCLIHelper5238 (0.00s)
+PASS
