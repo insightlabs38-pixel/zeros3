@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5235/selected_restore.py", line 43, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5235/selected_restore.py", line 37, in main
+    expected=original.list().result();assert db.list().result()==expected
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
