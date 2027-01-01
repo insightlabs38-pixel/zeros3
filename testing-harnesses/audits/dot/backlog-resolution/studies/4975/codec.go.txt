@@ -1,0 +1,205 @@
+const ivbgRawBlock4975 = 60 << 10
+
+var ivbgEOF4975 = []byte{31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0, 27, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+type ivbgAnn4975 struct {
+	name     string
+	beg, end int64
+	lo, hi   int
+}
+type ivbgPair4975 struct{ a, z uint64 }
+type ivbgFragment4975 struct {
+	name   string
+	data   []byte
+	bins   map[uint32][]ivbgPair4975
+	linear map[uint32]uint64
+	raw    int
+}
+type ivbgCatalog4975 struct {
+	bins   map[uint32][]ivbgPair4975
+	linear map[uint32]uint64
+}
+func ivbgBlock4975(b []byte) ([]byte, error) {
+	if len(b) > ivbgRawBlock4975 {
+		return nil, errors.New("oversize raw block")
+	}
+	var d bytes.Buffer
+	w, e := flate.NewWriter(&d, flate.DefaultCompression)
+	if e != nil {
+		return nil, e
+	}
+	if _, e = w.Write(b); e != nil {
+		w.Close()
+		return nil, e
+	}
+	if e = w.Close(); e != nil {
+		return nil, e
+	}
+	n := 18 + d.Len() + 8
+	if n > 65536 {
+		return nil, errors.New("oversize compressed block")
+	}
+	x := []byte{31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0}
+	x = binary.LittleEndian.AppendUint16(x, uint16(n-1))
+	x = append(x, d.Bytes()...)
+	x = binary.LittleEndian.AppendUint32(x, crc32.ChecksumIEEE(b))
+	x = binary.LittleEndian.AppendUint32(x, uint32(len(b)))
+	return x, nil
+}
+func ivbgStream4975(b []byte) (data []byte, offsets []uint64, e error) {
+	offsets = append(offsets, 0)
+	for len(b) > 0 {
+		n := min(ivbgRawBlock4975, len(b))
+		x, err := ivbgBlock4975(b[:n])
+		if err != nil {
+			return nil, nil, err
+		}
+		data = append(data, x...)
+		offsets = append(offsets, uint64(len(data)))
+		b = b[n:]
+	}
+	return data, offsets, nil
+}
+func ivbgBin4975(b, e int64) uint32 {
+	e = max(e, b+1) - 1
+	for _, x := range []struct {
+		s uint
+		o uint32
+	}{{14, 4681}, {17, 585}, {20, 73}, {23, 9}, {26, 1}} {
+		if b>>x.s == e>>x.s {
+			return x.o + uint32(b>>x.s)
+		}
+	}
+	return 0
+}
+func ivbgFragmentBuild4975(b []byte, rs []ivbgAnn4975) (*ivbgFragment4975, error) {
+	data, offs, e := ivbgStream4975(b)
+	if e != nil {
+		return nil, e
+	}
+	x := &ivbgFragment4975{name: rs[0].name, data: data, bins: map[uint32][]ivbgPair4975{}, linear: map[uint32]uint64{}, raw: len(b)}
+	vo := func(n int) uint64 {
+		if n == len(b) {
+			return offs[len(offs)-1] << 16
+		}
+		return offs[n/ivbgRawBlock4975]<<16 | uint64(n%ivbgRawBlock4975)
+	}
+	base := 0
+	for _, r := range rs {
+		if r.name != x.name {
+			return nil, errors.New("mixed page")
+		}
+		a, z := vo(r.lo-base), vo(r.hi-base)
+		k := ivbgBin4975(r.beg, r.end)
+		x.bins[k] = append(x.bins[k], ivbgPair4975{a, z})
+		for i := uint32(r.beg >> 14); i <= uint32((max(r.beg+1, r.end)-1)>>14); i++ {
+			if _, ok := x.linear[i]; !ok {
+				x.linear[i] = a
+			}
+		}
+	}
+	return x, nil
+}
+func ivbgEmit4975(fs []*ivbgFragment4975, w io.Writer, format,seq,beg,end,meta uint32) ([]byte, int, error) {
+	by := map[string]*ivbgCatalog4975{}
+	var names []string
+	var compressed uint64
+	for _, f := range fs {
+		if compressed >= 1<<48 || uint64(len(f.data)) >= 1<<48-compressed {
+			return nil, 0, errors.New("BGZF offset overflow")
+		}
+		if f.name == "" {
+ n,e:=w.Write(f.data);if e!=nil{return nil,0,e};if n!=len(f.data){return nil,0,io.ErrShortWrite};compressed+=uint64(n);continue
+ }
+ c := by[f.name]
+		if c == nil {
+			c = &ivbgCatalog4975{bins: map[uint32][]ivbgPair4975{}, linear: map[uint32]uint64{}}
+			by[f.name] = c
+			names = append(names, f.name)
+		}
+		delta := compressed << 16
+		for k, ps := range f.bins {
+			for _, p := range ps {
+				a, z := p.a+delta, p.z+delta
+				dst := c.bins[k]
+				if len(dst) > 0 && (a <= dst[len(dst)-1].z || a>>16 == dst[len(dst)-1].z>>16) {
+					dst[len(dst)-1].z = max(dst[len(dst)-1].z, z)
+				} else {
+					dst = append(dst, ivbgPair4975{a, z})
+				}
+				c.bins[k] = dst
+			}
+		}
+		for k, v := range f.linear {
+			v += delta
+			if old, ok := c.linear[k]; !ok || v < old {
+				c.linear[k] = v
+			}
+		}
+		n, e := w.Write(f.data)
+		if e != nil {
+			return nil, 0, e
+		}
+		if n != len(f.data) {
+			return nil, 0, io.ErrShortWrite
+		}
+		compressed += uint64(n)
+	}
+	n, e := w.Write(ivbgEOF4975)
+	if e != nil {
+		return nil, 0, e
+	}
+	if n != len(ivbgEOF4975) {
+		return nil, 0, io.ErrShortWrite
+	}
+	compressed += uint64(n)
+	var namebytes []byte
+	for _, c := range names {
+		namebytes = append(namebytes, c...)
+		namebytes = append(namebytes, 0)
+	}
+	ix := []byte{'T', 'B', 'I', 1}
+	add32 := func(n uint32) { ix = binary.LittleEndian.AppendUint32(ix, n) }
+	add64 := func(n uint64) { ix = binary.LittleEndian.AppendUint64(ix, n) }
+	for _, n := range []uint32{uint32(len(names)), format, seq, beg, end, meta, 0, uint32(len(namebytes))} {
+		add32(n)
+	}
+	ix = append(ix, namebytes...)
+	for _, name := range names {
+		c := by[name]
+		ks := make([]int, 0, len(c.bins))
+		for k := range c.bins {
+			ks = append(ks, int(k))
+		}
+		sort.Ints(ks)
+		add32(uint32(len(ks)))
+		for _, key := range ks {
+			ps := c.bins[uint32(key)]
+			add32(uint32(key))
+			add32(uint32(len(ps)))
+			for _, p := range ps {
+				add64(p.a)
+				add64(p.z)
+			}
+		}
+		var count uint32
+		for k := range c.linear {
+			count = max(count, k+1)
+		}
+		add32(count)
+		var prev uint64
+		for k := uint32(0); k < count; k++ {
+			if v, ok := c.linear[k]; ok {
+				prev = v
+			}
+			add64(prev)
+		}
+	}
+	add64(0)
+	enc, _, e := ivbgStream4975(ix)
+	if e != nil {
+		return nil, 0, e
+	}
+	enc = append(enc, ivbgEOF4975...)
+	return enc, int(compressed), nil
+}
