@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -153031,6 +153031,10 @@
+ 	return rgReadCosts{}, &k, false
+ }
+ 
++// Test-only R retention experiment; neither alters modeled costs nor keys.
++var auditRMode5126 int
++var auditRReceipt5126 func(rows, used, kept, raw int)
++
+ // saveReadTab keeps the entries this pass used and those it added, within rgReadTabMax.
+ func (g *rgGraph) saveReadTab() {
+ 	t := g.rtab
+@@ -153042,6 +153046,18 @@
+ 		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+ 	})
+ 	keys = keys[:min(len(keys), rgReadTabMax)]
++	active := 0
++	for _, k := range keys {
++		if t.used[k] {
++			active++
++		}
++	}
++	if auditRMode5126 == 1 {
++		keys = keys[:active]
++	}
++	if auditRMode5126 == 2 {
++		keys = keys[:min(len(keys), active*2)]
++	}
+ 	var w rgPW
+ 	w.u(uint64(len(keys)))
+ 	for _, k := range keys {
+@@ -153051,6 +153067,9 @@
+ 		w.u(math.Float64bits(c.whole))
+ 		w.bool(c.hasWhole)
+ 	}
++	if auditRReceipt5126 != nil {
++		auditRReceipt5126(len(t.m), len(t.used), len(keys), len(w.b))
++	}
+ 	g.pc.put('R', t.k, w.b)
+ }
+ 

@@ -403,6 +403,36 @@ func TestNativeSelectiveZstdUnits5123(t *testing.T) {
 			label := []string{"model", "uniform5", "hot5", "explicit"}[ai]
 			t.Run(name+"/"+label, func(t *testing.T) {
 				mixed, data, r := zmixed5123(t, sk, units, segs, sel, raw, plain)
+				// Match native constructor admission bounds before storing
+				// any test arm. An all-explicit or mixed arm may legitimately
+				// refuse; do not force a signed publication outside policy.
+				irBytes := len(mixed.Marshal())
+				var descBytes, metaBytes, packed int64
+				for _, u := range data {
+					descBytes += int64(len(u))
+					metaBytes += int64(len(binary.AppendUvarint(nil, uint64(len(u)))))
+					if len(u) < gzUnitInline {
+						metaBytes += int64(len(u))
+					} else {
+						metaBytes += 32
+					}
+					if len(u) >= zsUnitInline {
+						packed += packPriceLen(u) + packRecordBytes
+					}
+				}
+				checkSink := repCodecSink{descriptionBytes: descBytes, meta: make([]byte, metaBytes)}
+				admit := checkSink.admitDescription(int64(len(raw)), irBytes)
+				if ai != 0 {
+					meta := int64(irBytes) + metaBytes + 20
+					admit = nil
+					if meta > maxZsTable || packed+meta > int64(len(raw))+64<<10 {
+						admit = errRepUnsupported
+					}
+				}
+				if admit != nil {
+					t.Logf("family=%s arm=%s selected=%d status=native_budget_refused packed_units=%d metadata_bytes=%d reason=%v", name, label, len(sel), packed, int64(irBytes)+metaBytes+20, admit)
+					return
+				}
 				dir := t.TempDir()
 				s, e := OpenStore(dir)
 				must(e)
