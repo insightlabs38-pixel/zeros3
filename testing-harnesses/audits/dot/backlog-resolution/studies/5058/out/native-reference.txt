@@ -1,0 +1,10 @@
+=== RUN   TestRecordCatalogStreaming5058
+    reference_test.go:412: label=base mode=stock records=16000 node_raw=5761243 nodes=1519 archive_bytes=3729408 total_alloc=54069080 wall_ms=294.014 exact=true
+    reference_test.go:412: label=base mode=cascade records=16000 node_raw=5761243 nodes=1519 archive_bytes=3729408 total_alloc=38670968 wall_ms=279.691 exact=true
+    reference_test.go:412: label=settled mode=stock records=16153 node_raw=5819328 nodes=1530 archive_bytes=3766784 total_alloc=54520312 wall_ms=340.826 exact=true
+    reference_test.go:412: label=settled mode=cascade records=16153 node_raw=5819328 nodes=1530 archive_bytes=3766784 total_alloc=38768888 wall_ms=198.299 exact=true
+    reference_test.go:412: label=source-holdout mode=stock records=16411 node_raw=5895305 nodes=1554 archive_bytes=4125184 total_alloc=58777800 wall_ms=355.714 exact=true
+    reference_test.go:412: label=source-holdout mode=cascade records=16411 node_raw=5895305 nodes=1554 archive_bytes=4125184 total_alloc=41233960 wall_ms=160.282 exact=true
+--- PASS: TestRecordCatalogStreaming5058 (61.33s)
+PASS
+ok  	command-line-arguments	61.349s
