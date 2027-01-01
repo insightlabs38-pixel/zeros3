@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11355,6 +11355,81 @@
+ 	return counts
+ }
+ 
++// usageCountsSparse counts primary usage by walking the live keys rather than
++// every locator record. Admit it only when the locator is resident and both
++// the live population and total slots to traverse are small enough. The latter
++// includes retained zero-count graph entries. Maintenance's full-walk oracle
++// and incremental delta path are unchanged.
++func usageCountsSparse(st *packState, live *liveSet) ([]usageCount, bool) {
++	var slots uint64
++	for _, ix := range st.levels {
++		if ix.fixed() {
++			return nil, false
++		}
++		slots += uint64(ix.primaryCount())
++	}
++	if slots == 0 {
++		return nil, false
++	}
++	g := live.g
++	if g != nil && live.shared {
++		g.mu.RLock()
++		defer g.mu.RUnlock()
++	}
++	visited := uint64(live.chunks.len()) + uint64(live.manifests.len())
++	population := visited
++	if g != nil {
++		visited += uint64(len(g.chunks.keys)) + uint64(len(g.mans.keys))
++		population += uint64(g.chunks.live) + uint64(g.mans.live)
++	}
++	if population > slots/8 || visited > slots && visited-slots > slots {
++		return nil, false
++	}
++	counts := make([]usageCount, len(st.packs))
++	add := func(k [32]byte, man bool) {
++		r := st.best(&k)
++		if r == nil {
++			return
++		}
++		loc := r.loc()
++		if isPackDict(loc.codec) {
++			return
++		}
++		c := &counts[loc.pack]
++		c.rec++
++		c.stored += int64(loc.stored)
++		c.logical += int64(loc.logical)
++		if man {
++			c.manRec++
++			c.manLogical += int64(loc.logical)
++		}
++	}
++	manifest := func(k [32]byte) bool { return live.manifests.has(k) || g != nil && g.mans.has(k) }
++	for _, k := range live.manifests.keys {
++		add(k, true)
++	}
++	if g != nil {
++		for i, k := range g.mans.keys {
++			if i < len(g.mans.cnt) && g.mans.cnt[i] > 0 && !live.manifests.has(k) {
++				add(k, true)
++			}
++		}
++	}
++	for _, k := range live.chunks.keys {
++		if !manifest(k) {
++			add(k, false)
++		}
++	}
++	if g != nil {
++		for i, k := range g.chunks.keys {
++			if i < len(g.chunks.cnt) && g.chunks.cnt[i] > 0 && !live.chunks.has(k) && !manifest(k) {
++				add(k, false)
++			}
++		}
++	}
++	return counts, true
++}
++
+ // usagesFromCounts is packUsagesForState's result from counts.
+ func usagesFromCounts(st *packState, counts []usageCount) []packUsage {
+ 	us := make([]packUsage, len(st.packs))
+@@ -11386,11 +11461,17 @@
+ 	g := live.g
+ 	if g == nil || g != s.graph {
+ 		s.usage = nil
++		if counts, sparse := usageCountsSparse(st, live); sparse {
++			return usagesFromCounts(st, counts)
++		}
+ 		return packUsagesForState(st, live)
+ 	}
+ 	counts, delta := s.usageDelta(st, live)
+ 	if !delta {
+-		counts = usageCountsFull(st, live)
++		var sparse bool
++		if counts, sparse = usageCountsSparse(st, live); !sparse {
++			counts = usageCountsFull(st, live)
++		}
+ 	}
+ 	s.usage = &usageCache{g: g, st: st, tr: live, counts: counts}
+ 	g.flipC, g.flipM = map[[32]byte]bool{}, map[[32]byte]bool{}

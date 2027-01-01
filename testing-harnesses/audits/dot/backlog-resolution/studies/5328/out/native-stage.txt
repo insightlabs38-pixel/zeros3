@@ -1,0 +1,14 @@
+=== RUN   TestLiveFirstPackUsage5328
+    reference_test.go:237: remaining=1536 full packs=2 primary_records=1613 live=1609 slots=1613 visited=1609 live_estimate=1609 fixed=false selected=false full_ns=139875.4 scalar_ns=105464.2 batch_ns=110860.4 exact=true
+    reference_test.go:237: remaining=1536 graph packs=2 primary_records=1613 live=1609 slots=1613 visited=1609 live_estimate=1609 fixed=false selected=false full_ns=155010.4 scalar_ns=115022.8 batch_ns=153535.7 exact=true
+    reference_test.go:237: remaining=768 full packs=3 primary_records=1613 live=809 slots=1615 visited=811 live_estimate=811 fixed=false selected=false full_ns=131053.6 scalar_ns=43216.1 batch_ns=54793.9 exact=true
+    reference_test.go:237: remaining=768 graph packs=3 primary_records=1613 live=809 slots=1615 visited=1611 live_estimate=811 fixed=false selected=false full_ns=240936.8 scalar_ns=75193.6 batch_ns=88882.1 exact=true
+    reference_test.go:237: remaining=153 full packs=3 primary_records=1613 live=173 slots=1617 visited=175 live_estimate=175 fixed=false selected=true full_ns=184307.7 scalar_ns=7878.0 batch_ns=9055.4 exact=true
+    reference_test.go:237: remaining=153 graph packs=3 primary_records=1613 live=173 slots=1617 visited=1613 live_estimate=175 fixed=false selected=true full_ns=133071.6 scalar_ns=11448.2 batch_ns=19743.1 exact=true
+    reference_test.go:237: remaining=15 full packs=3 primary_records=1613 live=25 slots=1619 visited=26 live_estimate=26 fixed=false selected=true full_ns=121971.2 scalar_ns=1381.4 batch_ns=1283.1 exact=true
+    reference_test.go:237: remaining=15 graph packs=3 primary_records=1613 live=25 slots=1619 visited=1614 live_estimate=26 fixed=false selected=true full_ns=321145.4 scalar_ns=4911.1 batch_ns=4712.0 exact=true
+    reference_test.go:237: remaining=4 full packs=3 primary_records=1613 live=10 slots=1620 visited=11 live_estimate=11 fixed=false selected=true full_ns=170885.8 scalar_ns=564.6 batch_ns=732.3 exact=true
+    reference_test.go:237: remaining=4 graph packs=3 primary_records=1613 live=10 slots=1620 visited=1615 live_estimate=11 fixed=false selected=true full_ns=235729.1 scalar_ns=4247.6 batch_ns=4113.0 exact=true
+--- PASS: TestLiveFirstPackUsage5328 (2.35s)
+PASS
+ok  	command-line-arguments	2.402s
