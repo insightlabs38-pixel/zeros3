@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b15553c1626c62d0dfd4b19d8c3f10c494c8a767af49e8c51306b37a63f43ea2"
++const rgProducerSource = "32be384645e71d2e2492d7c090dbfa596956310b5a5e2b77d4ae855e95cb3747"
+ 
+ // END rgProducerSource
+ 
+@@ -343474,3 +343474,151 @@
+ 	}
+ 	return written, nil
+ }
++
++// SparseFloatMatrixMarketExportReceipt records the chosen exact wire
++// representation. A compact triangle is selected only after a complete
++// mirror-bit proof; ordinary general export remains the bounded fallback.
++type SparseFloatMatrixMarketExportReceipt struct {
++	Symmetry      string
++	StoredEntries uint64
++	Bytes         int64
++}
++
++// ExportCompactSparseFloatMatrixMarket trades a caller-admitted live-entry
++// mirror map for smaller finite Matrix Market text. If the matrix is not
++// square, exceeds that admission, or lacks exact mirrored coordinates/bits,
++// it uses the general profile without excluding otherwise valid data.
++func (a *SparseFloatArchive) ExportCompactSparseFloatMatrixMarket(ctx context.Context, w io.Writer, expected *[32]byte, maxMirrorEntries uint64, maxOutput int64) (SparseFloatMatrixMarketExportReceipt, error) {
++	var out SparseFloatMatrixMarketExportReceipt
++	if a == nil || ctx == nil || w == nil || maxOutput < 0 {
++		return out, fmt.Errorf("sparse float compact export input")
++	}
++	if e := ctx.Err(); e != nil {
++		return out, e
++	}
++	s := a.receipt.Spec
++	if s.Rows != s.Dimensions || a.receipt.Entries > maxMirrorEntries || a.receipt.Entries > uint64(math.MaxInt) {
++		n, e := a.ExportSparseFloatMatrixMarket(ctx, w, expected, maxOutput)
++		if e != nil {
++			return out, e
++		}
++		return SparseFloatMatrixMarketExportReceipt{"general", a.receipt.Entries, n}, nil
++	}
++	type pair struct{ row, col uint64 }
++	values := make(map[pair]uint64)
++	h := sparseFloatArchiveHash(s)
++	var count, lower, strictLower uint64
++	finite := func(v uint64) bool {
++		if s.Width == 4 {
++			return uint32(v)&0x7f800000 != 0x7f800000
++		}
++		return v&0x7ff0000000000000 != 0x7ff0000000000000
++	}
++	for _, f := range a.frames {
++		if e := a.eachFrame(ctx, f, func(row, c, v uint64) error {
++			if !finite(v) {
++				return fmt.Errorf("sparse float compact nonfinite exact export unsupported")
++			}
++			if count >= maxMirrorEntries {
++				return fmt.Errorf("sparse float compact mirror admission")
++			}
++			key := pair{row, c}
++			if _, ok := values[key]; ok {
++				return fmt.Errorf("sparse float compact duplicate coordinate")
++			}
++			values[key] = v
++			sparseFloatArchiveHashValue(h, row, c, v)
++			count++
++			if row >= c {
++				lower++
++			}
++			if row > c {
++				strictLower++
++			}
++			return nil
++		}); e != nil {
++			return out, e
++		}
++	}
++	var sum [32]byte
++	copy(sum[:], h.Sum(nil))
++	if count != a.receipt.Entries || sum != a.receipt.SourceSHA || expected != nil && sum != *expected {
++		return out, fmt.Errorf("sparse float compact source identity")
++	}
++	symmetric, skew := true, true
++	sign := uint64(1) << (s.Width*8 - 1)
++	for p, v := range values {
++		if e := ctx.Err(); e != nil {
++			return out, e
++		}
++		other, ok := values[pair{p.col, p.row}]
++		if !ok || other != v {
++			symmetric = false
++		}
++		if p.row == p.col || !ok || other != v^sign {
++			skew = false
++		}
++		if !symmetric && !skew {
++			break
++		}
++	}
++	mode := "general"
++	stored := count
++	if symmetric && lower < count {
++		mode, stored = "symmetric", lower
++	} else if skew && strictLower < count {
++		mode, stored = "skew-symmetric", strictLower
++	}
++	var written, lines int64
++	put := func(p []byte) error {
++		if int64(len(p)) > maxOutput-written {
++			return fmt.Errorf("sparse float compact output budget")
++		}
++		if e := sparseFloatArchivePut(w, p); e != nil {
++			return e
++		}
++		written += int64(len(p))
++		return nil
++	}
++	if e := put([]byte(fmt.Sprintf("%%%%MatrixMarket matrix coordinate real %s\n%d %d %d\n", mode, s.Rows, s.Dimensions, stored))); e != nil {
++		return out, e
++	}
++	var scratch []byte
++	for _, f := range a.frames {
++		if e := a.eachFrame(ctx, f, func(row, c, v uint64) error {
++			if mode != "general" && row < c {
++				return nil
++			}
++			if mode == "skew-symmetric" && row == c {
++				return fmt.Errorf("sparse float compact skew diagonal changed")
++			}
++			if !finite(v) {
++				return fmt.Errorf("sparse float compact nonfinite value")
++			}
++			scratch = scratch[:0]
++			scratch = strconv.AppendUint(scratch, row+1, 10)
++			scratch = append(scratch, ' ')
++			scratch = strconv.AppendUint(scratch, c+1, 10)
++			scratch = append(scratch, ' ')
++			var x float64
++			if s.Width == 4 {
++				x = float64(math.Float32frombits(uint32(v)))
++			} else {
++				x = math.Float64frombits(v)
++			}
++			scratch = strconv.AppendFloat(scratch, x, 'g', -1, int(s.Width*8))
++			scratch = append(scratch, '\n')
++			if e := put(scratch); e != nil {
++				return e
++			}
++			lines++
++			return nil
++		}); e != nil {
++			return out, e
++		}
++	}
++	if uint64(lines) != stored {
++		return out, fmt.Errorf("sparse float compact output count")
++	}
++	return SparseFloatMatrixMarketExportReceipt{mode, stored, written}, nil
++}
