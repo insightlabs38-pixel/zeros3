@@ -1,0 +1,18 @@
+TestAstraPairedRecords
+TestAstraPairedStream
+TestAstraCrossingPage
+TestP2_PipeReaderCloseSemantics
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraPairedRecords
+--- PASS: TestAstraPairedRecords (0.12s)
+=== RUN   TestAstraPairedStream
+2027/01/01 00:16:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2027/01/01 00:16:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraPairedStream (32.63s)
+=== RUN   TestAstraCrossingPage
+--- PASS: TestAstraCrossingPage (0.12s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.40s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (1.69s)
+PASS
