@@ -307,7 +307,7 @@ func TestRecordValueProof5225(t *testing.T) {
 			wire := encodeValue5225(r.tree, proof)
 			got, d, e := verifyValue5225(r.tree, k, q[0], q[1], wire, len(wire), len(proof.path)+len(proof.chunks))
 			must(e)
-			if !bytes.Equal(got, b[q[0]:q[0]+q[1]]) || d.valueSHA != sha256.Sum256(b) || d.whole != (size <= recInlineMax || q[0] == 0 && q[1] == size) {
+			if !bytes.Equal(got, b[q[0]:q[0]+q[1]]) || d.valueSHA != sha256.Sum256(b) || d.whole != (size <= int64(recInlineMax) || q[0] == 0 && q[1] == size) {
 				t.Fatal("exact range/proof scope", k, q, d)
 			}
 			wrong := r.tree
