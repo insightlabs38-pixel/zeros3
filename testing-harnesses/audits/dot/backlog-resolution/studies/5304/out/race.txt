@@ -1,0 +1,10 @@
+=== RUN   TestNativeCDFWide5304
+    reference_test.go:98: cdf5-wide-dim.nc logical=4294967444 native_import_read=8452 selected offset=132 bytes=1
+    reference_test.go:98: cdf5-wide-dim.nc logical=4294967444 native_import_read=8452 selected offset=4294967427 bytes=1
+    reference_test.go:98: cdf5-wide-dim.nc logical=4294967444 native_import_read=8452 selected offset=4294967442 bytes=1
+    reference_test.go:98: cdf2-wide-single.nc logical=4294967408 native_import_read=8452 selected offset=88 bytes=2
+    reference_test.go:98: cdf2-wide-single.nc logical=4294967408 native_import_read=8452 selected offset=4294967382 bytes=2
+    reference_test.go:98: cdf2-wide-single.nc logical=4294967408 native_import_read=8452 selected offset=4294967404 bytes=2
+--- PASS: TestNativeCDFWide5304 (0.03s)
+PASS
+ok  	command-line-arguments	1.112s

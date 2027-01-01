@@ -1,0 +1,13 @@
+=== RUN   TestCDFRecordComposeActual5306
+    reference_test.go:244: v0-v1 ordinary named=0 copied=0 literal=7767812 pieces=1 delta={Logical:3957528 Allocated:3964928 Files:2}
+    reference_test.go:244: v0-v1 unmerged named=0 copied=3883912 literal=3883900 pieces=1464 delta={Logical:3957528 Allocated:3964928 Files:2}
+    reference_test.go:244: v0-v1 merged named=3883912 copied=0 literal=3883900 pieces=3 delta={Logical:3930398 Allocated:3932160 Files:1}
+    reference_test.go:244: v1-v2 ordinary named=0 copied=0 literal=7917352 pieces=1 delta={Logical:179487 Allocated:184320 Files:2}
+    reference_test.go:244: v1-v2 unmerged named=0 copied=7767512 literal=149840 pieces=2923 delta={Logical:179487 Allocated:184320 Files:2}
+    reference_test.go:244: v1-v2 merged named=7767512 copied=0 literal=149840 pieces=2 delta={Logical:155737 Allocated:155648 Files:1}
+    reference_test.go:244: v2-v3 ordinary named=0 copied=0 literal=7917352 pieces=1 delta={Logical:249295 Allocated:253952 Files:2}
+    reference_test.go:244: v2-v3 unmerged named=149840 copied=7762192 literal=5320 pieces=2923 delta={Logical:273023 Allocated:278528 Files:2}
+    reference_test.go:244: v2-v3 merged named=7901392 copied=10640 literal=5320 pieces=5 delta={Logical:27419 Allocated:28672 Files:1}
+--- PASS: TestCDFRecordComposeActual5306 (22.17s)
+PASS
+ok  	command-line-arguments	22.270s
