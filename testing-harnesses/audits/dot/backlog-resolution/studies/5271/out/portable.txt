@@ -1,0 +1,10 @@
+=== RUN   TestCiftiIntentActual5271
+    intent_test.go:99: source-3axis.nii intent=3000 shape=[2 20 68] XML bytes=1734 query count=32 axes exact
+    intent_test.go:99: source.dconn.nii intent=3001 shape=[68 68] XML bytes=1331 query count=32 axes exact
+    intent_test.go:99: source.dlabel.nii intent=3007 shape=[1 68] XML bytes=1751 query count=32 axes exact
+    intent_test.go:99: source.dscalar.nii intent=3006 shape=[2 68] XML bytes=1711 query count=32 axes exact
+    intent_test.go:99: source.dtseries.nii intent=3002 shape=[20 68] XML bytes=1527 query count=32 axes exact
+    intent_test.go:99: source.pconn.nii intent=3003 shape=[2 2] XML bytes=1234 query count=32 axes exact
+--- PASS: TestCiftiIntentActual5271 (0.03s)
+PASS
+ok  	command-line-arguments	0.047s

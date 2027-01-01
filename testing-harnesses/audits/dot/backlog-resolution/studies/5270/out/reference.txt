@@ -1,0 +1,10 @@
+=== RUN   TestCiftiActual5270
+    cifti_test.go:98: row_major.dconn.nii intent=3001 shape=[10 10] XML bytes=934 query count=32 axes exact
+    cifti_test.go:98: source.dconn.nii intent=3000 shape=[68 68] XML bytes=1331 query count=32 axes exact
+    cifti_test.go:98: source.dlabel.nii intent=3000 shape=[1 68] XML bytes=1734 query count=32 axes exact
+    cifti_test.go:98: source.dscalar.nii intent=3000 shape=[2 68] XML bytes=1691 query count=32 axes exact
+    cifti_test.go:98: source.dtseries.nii intent=3000 shape=[20 68] XML bytes=1526 query count=32 axes exact
+    cifti_test.go:98: source.pconn.nii intent=3000 shape=[2 2] XML bytes=1234 query count=32 axes exact
+--- PASS: TestCiftiActual5270 (0.03s)
+PASS
+ok  	command-line-arguments	0.046s

@@ -1,0 +1,2 @@
+# Actual CIFTI-2 intent codes, series exponent and rank-7 holdout
+5269 actual NiBabel writer defaulted to generic ConnUnknown (3000) across five producer images. Use explicit official intent code mapping on same actual semantic data, plus actual official writer 3-matrix-axis NIfTI rank7, nonzero series exponent via public index map API, and Unicode/XML-escaped scalar/label metadata. Verify external CIFTI load and independent physical/XML semantic checks. Preserve earlier generic intent fixture as distinct legal case; no guess of semantic axis meaning from intent alone.
