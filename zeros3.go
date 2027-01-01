@@ -331416,8 +331416,6 @@ const (
 	typedPartRow     = "\x10"
 	typedPartLarge   = "\x20"
 
-	typedRowInline  = 1 << 10 // recInlineMax: a part of the format
-	typedLargeMin   = 128
 	typedMaxFields  = 4096
 	typedMaxKey     = 16
 	typedMaxName    = 255
@@ -331427,6 +331425,12 @@ const (
 	typedBatchOps   = 1 << 17 // rows of a batch; a row may be several records
 	typedScanBytes  = 64 << 20
 	typedAPIVersion = 1
+)
+
+// Bounds of rows; variables so that the lab can move them. They are a part of the format.
+var (
+	typedRowInline = 1 << 10 // as recInlineMax: a longer row is a record of its own chunks
+	typedLargeMin  = 128
 )
 
 var errRecordsTyped = errors.New("records: the collection has a schema (typed)")
@@ -332210,7 +332214,7 @@ func (r *typedBuf) value(t TypedType, v *TypedValue, skip bool) {
 		if b := r.take(32); b != nil {
 			v.State, v.SHA256 = TypedUnread, (*[32]byte)(b)
 		}
-		r.bad = r.bad || v.Size <= typedLargeMin
+		r.bad = r.bad || v.Size <= int64(typedLargeMin)
 		return
 	}
 	v.Num = typedUnzigzag(r.wide())
@@ -332491,6 +332495,7 @@ type typedFieldJSON struct {
 type typedSchemaJSON struct {
 	Number uint32           `json:"number,omitempty"`
 	Hash   string           `json:"hash,omitempty"`
+	Next   uint32           `json:"next_id,omitempty"` // above every ID used so far, those of dropped fields too
 	Fields []typedFieldJSON `json:"fields"`
 	Key    []string         `json:"key"`
 }
@@ -332515,7 +332520,7 @@ func (j *typedFieldJSON) field() (f TypedField, err error) {
 }
 
 func (x *TypedSchema) MarshalJSON() ([]byte, error) {
-	j := typedSchemaJSON{Number: x.Number, Hash: hex.EncodeToString(x.hash[:])}
+	j := typedSchemaJSON{Number: x.Number, Hash: hex.EncodeToString(x.hash[:]), Next: x.Next}
 	for i := range x.Fields {
 		f := &x.Fields[i]
 		y := typedFieldJSON{ID: f.ID, Name: f.Name, Type: f.Type, Nullable: f.Nullable, Optional: f.Optional, Since: f.Since}
@@ -332564,7 +332569,12 @@ func (x *TypedSchema) UnmarshalJSON(b []byte) error {
 		}
 		x.Key = append(x.Key, id)
 	}
-	return x.seal()
+	x.Next = max(x.Next, j.Next)
+	err := x.seal()
+	if err == nil && j.Hash != "" && j.Hash != hex.EncodeToString(x.hash[:]) {
+		err = fmt.Errorf("%w: schema: it is not the one of its hash", errRecords)
+	}
+	return err
 }
 
 // TypedChange is one change of a schema; fields are named as the changes before it left them.
@@ -332734,7 +332744,7 @@ func (x *TypedSchema) encodeRow(vals []TypedValue, load func(id uint32, v *Typed
 	for size > typedRowInline {
 		best := -1
 		for _, j := range lens {
-			if n := vals[j].Size; n > typedLargeMin && !isLarge[j] && (best < 0 || n > vals[best].Size) {
+			if n := vals[j].Size; n > int64(typedLargeMin) && !isLarge[j] && (best < 0 || n > vals[best].Size) {
 				best = j
 			}
 		}
@@ -333038,18 +333048,41 @@ func (t *TypedReader) pick(fields []string, sizes bool) (*typedSel, error) {
 	return c, nil
 }
 
+// Decoder returns a function that reads rows of the collection out of its records as scans, diffs and batches of section 16zz4 give them, key
+// and value: ok is false for a record that is no row (a schema, a large value). The row is lent until the next call; large values are
+// read from the reader's generation unless sizes is set. One goroutine uses it at a time, before Close. An index takes its fields so.
+func (t *TypedReader) Decoder(fields []string, sizes bool) (func(key string, value []byte) (r *TypedRow, ok bool, err error), error) {
+	c, err := t.pick(fields, sizes)
+	if err != nil {
+		return nil, err
+	}
+	var r TypedRow
+	return func(key string, value []byte) (*TypedRow, bool, error) {
+		if !strings.HasPrefix(key, typedPartRow) {
+			return nil, false, nil
+		}
+		defer t.rd.s.beginRead()()
+		err := c.decode(key[1:], value, &r)
+		return &r, err == nil, err
+	}, nil
+}
+
 // row decodes a record of the row partition into r.
 func (c *typedSel) row(key string, raw []byte, r *TypedRow) error {
-	t := c.t
 	v, err := recDecode(raw)
 	if err != nil {
 		return err
 	}
-	b, err := t.rd.s.recValue(&v)
+	b, err := c.t.rd.s.recValue(&v)
 	if err != nil {
 		return err
 	}
-	r.tuple, r.raw = key[1:], b
+	return c.decode(key[1:], b, r)
+}
+
+func (c *typedSel) decode(tuple string, b []byte, r *TypedRow) (err error) {
+	t := c.t
+	r.tuple, r.raw = tuple, b
 	if r.Values = slices.Grow(r.Values[:0], len(c.want))[:len(c.want)]; len(c.keys) > 0 {
 		if c.tuple, err = t.schema.readTuple([]byte(r.tuple), c.tuple[:0]); err != nil {
 			return err
@@ -333481,31 +333514,92 @@ type TypedBatchResult struct {
 	ChunkBytes int64        `json:"chunk_bytes"`
 }
 
-// object calls fn for the members of a JSON object, each name once.
-func typedObject(raw json.RawMessage, fn func(name string, val json.RawMessage) error) error {
-	bad := fmt.Errorf("%w: %.40q is not an object of fields", errRecords, raw)
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	if k, err := dec.Token(); err != nil || k != json.Delim('{') {
-		return bad
-	}
-	for dec.More() {
-		k, err := dec.Token()
-		name, ok := k.(string)
-		var v json.RawMessage
-		if err != nil || !ok || dec.Decode(&v) != nil {
-			return bad
+// typedObject calls fn for the members of a JSON object. raw was validated (json.Valid, or a part of what a decoder took), so that one pass
+// finds where names and values end.
+func typedObject(raw json.RawMessage, fn func(name []byte, val json.RawMessage) error) error {
+	space := func(i int) int {
+		for i < len(raw) && (raw[i] == ' ' || raw[i] == '\n' || raw[i] == '\r' || raw[i] == '\t') {
+			i++
 		}
-		if err := fn(name, v); err != nil {
+		return i
+	}
+	str := func(i int) int { // the place after the string that begins at i
+		for i++; i < len(raw) && raw[i] != '"'; i++ {
+			if raw[i] == '\\' {
+				i++
+			}
+		}
+		return i + 1
+	}
+	bad := func() error { return fmt.Errorf("%w: %.40q is not an object of fields", errRecords, raw) }
+	i := space(0)
+	if i >= len(raw) || raw[i] != '{' {
+		return bad()
+	}
+	for i = space(i + 1); i < len(raw) && raw[i] == '"'; i = space(i + 1) {
+		end := str(i)
+		if end > len(raw) {
+			return bad()
+		}
+		name := raw[i+1 : end-1]
+		if bytes.IndexByte(name, '\\') >= 0 {
+			var s string
+			if json.Unmarshal(raw[i:end], &s) != nil {
+				return bad()
+			}
+			name = []byte(s)
+		}
+		if i = space(end); i >= len(raw) || raw[i] != ':' {
+			return bad()
+		}
+		i = space(i + 1)
+		at, depth := i, 0
+	value:
+		for i < len(raw) {
+			switch raw[i] {
+			case '"':
+				i = str(i)
+				if depth == 0 {
+					break value
+				}
+				continue
+			case '{', '[':
+				depth++
+			case '}', ']':
+				if depth == 0 {
+					break value
+				}
+				if depth--; depth == 0 {
+					i++
+					break value
+				}
+			case ',', ' ', '\n', '\r', '\t':
+				if depth == 0 {
+					break value
+				}
+			}
+			i++
+		}
+		if i > len(raw) || i == at {
+			return bad()
+		}
+		if err := fn(name, raw[at:i:i]); err != nil {
 			return err
 		}
+		if i = space(i); i >= len(raw) || raw[i] != ',' {
+			break
+		}
+	}
+	if i >= len(raw) || raw[i] != '}' || space(i+1) != len(raw) {
+		return bad()
 	}
 	return nil
 }
 
 func (x *TypedSchema) cells(raw json.RawMessage, fn func(i int, v TypedValue) error) error {
 	seen := make([]bool, len(x.Fields))
-	return typedObject(raw, func(name string, val json.RawMessage) error {
-		i, ok := x.names[name]
+	return typedObject(raw, func(name []byte, val json.RawMessage) error {
+		i, ok := x.names[string(name)]
 		if !ok || seen[i] {
 			return fmt.Errorf("%w: field %q is not in the schema, or given twice", errRecords, name)
 		}
@@ -333544,10 +333638,34 @@ func (x *TypedSchema) op(raw json.RawMessage) (o TypedOp, err error) {
 	if err := typedJSONText(raw); err != nil {
 		return o, err
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&j); err != nil {
-		return o, fmt.Errorf("%w: %v", errRecords, err)
+	if !json.Valid(raw) {
+		return o, fmt.Errorf("%w: an operation is not JSON", errRecords)
+	}
+	err = typedObject(raw, func(name []byte, val json.RawMessage) error {
+		to, seen := any(nil), false
+		switch string(name) {
+		case "op":
+			to, seen = &j.Op, j.Op != ""
+		case "if":
+			to, seen = &j.If, j.If != ""
+		case "unset":
+			to, seen = &j.Unset, j.Unset != nil
+		case "row":
+			j.Row, seen = val, j.Row != nil
+		case "key":
+			j.Key, seen = val, j.Key != nil
+		case "where":
+			j.Where, seen = val, j.Where != nil
+		default:
+			return fmt.Errorf("%w: an operation has no %q", errRecords, name)
+		}
+		if seen || to != nil && json.Unmarshal(val, to) != nil {
+			return fmt.Errorf("%w: an operation's %q is there twice, or not what it must be", errRecords, name)
+		}
+		return nil
+	})
+	if err != nil {
+		return o, err
 	}
 	o.Op, o.If = j.Op, j.If
 	if j.Where != nil {
@@ -333694,11 +333812,22 @@ func (t *TypedReader) stage(b *TypedBatch) (*RecordBatch, *recTyped, *TypedBatch
 	ops := b.Ops
 	if len(b.Raw) > 0 {
 		ops = make([]TypedOp, len(b.Raw))
-		for i, raw := range b.Raw {
-			var err error
-			if ops[i], err = x.op(raw); err != nil {
-				return none(fmt.Errorf("operation %d: %w", i, err))
-			}
+		workers := min(4, runtime.GOMAXPROCS(0), 1+len(ops)/1024)
+		errs := make([]error, workers) // of the first operation of its part that fails
+		var wg sync.WaitGroup
+		for w := range workers {
+			wg.Go(func() {
+				for i := w * len(ops) / workers; i < (w+1)*len(ops)/workers; i++ {
+					if ops[i], errs[w] = x.op(b.Raw[i]); errs[w] != nil {
+						errs[w] = fmt.Errorf("operation %d: %w", i, errs[w])
+						return
+					}
+				}
+			})
+		}
+		wg.Wait()
+		if err := cmp.Or(errs...); err != nil {
+			return none(err)
 		}
 	}
 	edits := make([]edit, len(ops))

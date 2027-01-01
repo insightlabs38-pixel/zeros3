@@ -23,6 +23,7 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 // df244Val is a value of the independent model: its JSON text as a reader must give it, and what it orders by.
@@ -615,6 +616,9 @@ func TestDF244Model(t *testing.T) {
 				t.Fatalf("verify: %+v", v.Issues)
 			}
 			df244Diffs(t, s, id, models)
+			if df244Model1 != nil {
+				df244Model1(t, s, id, b.Bytes(), slices.Sorted(maps.Keys(models)))
+			}
 		})
 	}
 }
@@ -655,6 +659,9 @@ func df244Diffs(t *testing.T, s *Store, id string, models map[uint64]*df244Model
 		}
 	}
 }
+
+// df244Model1, when the lab sets it, gets each collection of TestDF244Model with its export.
+var df244Model1 func(t *testing.T, s *Store, id string, export []byte, gens []uint64)
 
 const df244Orders = `{"fields":[{"name":"id","type":"int64"},{"name":"who","type":"text"},{"name":"total","type":"decimal(12,2)","nullable":true},
  {"name":"n","type":"int32","default":1},{"name":"rate","type":"float64","optional":true},{"name":"at","type":"timestamp","optional":true,"nullable":true},{"name":"body","type":"text","optional":true},
@@ -699,11 +706,11 @@ func TestDF244Refusals(t *testing.T) {
 		{row(`,"n":2147483648`), errRecords}, {row(`,"n":1.0`), errRecords}, {row(`,"n":1e3`), errRecords}, {row(`,"n":"+5"`), errRecords}, {row(`,"n":true`), errRecords}, {row(`,"n":null`), errRecords},
 		{row(`,"rate":1e999`), errRecords}, {row(`,"rate":"inf"`), errRecords}, {row(`,"rate":"0x1p3"`), errRecords}, {row(`,"rate":null`), errRecords},
 		{row(`,"at":"2024-02-30T00:00:00Z"`), errRecords}, {row(`,"at":"2024-01-01T00:00:00.0000001Z"`), errRecords}, {row(`,"at":"2024-01-01T00:00:00"`), errRecords}, {row(`,"at":17`), errRecords},
-		{row(`,"at":"2024-01-01T00:00:00.1234560001Z"`), errRecords}, {row(`,"body":"\ud800"`), errRecords}, {row(`,"body":"\udc00\ud800"`), errRecords}, {row(",\"body\":\"\xff\""), errRecords}, {row(`,"body":5`), errRecords},
+		{row(`,"at":"2024-01-01T00:00:00.1234560001Z"`), errRecords}, {row(`,"body":"\ud800"`), errRecords}, {row(`,"body":"\udc00\ud800"`), errRecords}, {row(`,"body":"x\udc00"`), errRecords}, {row(`,"id":10`), errRecords}, {row(`,"body":"\\\ud800"`), errRecords}, {row(",\"body\":\"\xff\""), errRecords}, {row(`,"body":5`), errRecords},
 		{row(`,"img":"AAE"`), errRecords}, {row(`,"img":"AAF="`), errRecords}, {row(`,"nope":1`), errRecords}, {row(`,"who":"y"`), errRecords},
 		{`{"op":"put","row":{"id":9,"who":"x","total":"1.505"}}`, errRecords}, {`{"op":"put","row":{"id":9,"who":"x","total":"10000000000"}}`, errRecords}, {`{"op":"put","row":{"id":9,"who":"x","total":1e2}}`, errRecords},
 		{`{"op":"put","row":{"id":9,"who":"x"}}`, errRecords}, {`{"op":"put","row":{"who":"x","total":null}}`, errRecords}, {`{"op":"put","row":{"id":null,"who":"x","total":null}}`, errRecords},
-		{`{"op":"put","row":{"id":9223372036854775808,"who":"x","total":null}}`, errRecords}, {`{"op":"put","row":[9]}`, errRecords}, {`{"op":"put"}`, errRecords}, {`{"op":"merge","row":{"id":9}}`, errRecords},
+		{`{"op":"put","row":{"id":9223372036854775808,"who":"x","total":null}}`, errRecords}, {`{"op":"put","row":[9]}`, errRecords}, {`{"op":"put"}`, errRecords}, {`{"op":"merge","row":{"id":9}}`, errRecords}, {`{"op":"delete","key":[1],"key":[2]}`, errRecords}, {`{"op":"delete","key":[1],"note":"x"}`, errRecords}, {`[1]`, errRecords},
 		{`{"op":"delete","key":[1,2]}`, errRecords}, {`{"op":"delete","key":["1x"]}`, errRecords}, {`{"op":"check","key":[1]}`, errRecords}, {`{"op":"update","row":{"id":1},"unset":["who"]}`, errRecords},
 		{`{"op":"update","row":{"id":1,"n":2},"unset":["n"]}`, errRecords}, {`{"op":"delete","key":[1],"row":{"id":1}}`, errRecords},
 		{`{"op":"insert","row":{"id":1,"who":"x","total":null}}`, errRecordsCheck}, {`{"op":"update","row":{"id":9,"n":2}}`, errRecordsCheck}, {`{"op":"check","key":[1],"where":{"total":"1.51"}}`, errRecordsCheck},
@@ -809,7 +816,7 @@ func TestDF244Evolution(t *testing.T) {
 		t.Fatal(got)
 	}
 	// The default changes; rows from before the field still have its first one. An update writes the row as the new schema has it.
-	must2(evolve(`[{"op":"alter","name":"tag","default":"later"}]`))
+	must2(evolve(`[{"op":"alter","name":"tag","default":"later"},{"op":"add","field":{"name":"gone","type":"bool","optional":true}},{"op":"drop","name":"gone"}]`))
 	df244Put(t, s, id, `{"op":"put","row":{"id":3,"n":"c","total":"2","z":null}}`, `{"op":"update","row":{"id":1,"who":8589934592}}`)
 	for key, want := range map[int64]string{1: `{"id":1,"n":"a","total":"1.50","who":8589934592,"body":"` + big + `","tag":"none","z":null}`, 2: `{"id":2,"n":"b","total":null,"who":1,"tag":"none","z":null}`} {
 		if got := df244Get(t, s, id, 0, key); got != want {
@@ -829,10 +836,8 @@ func TestDF244Evolution(t *testing.T) {
 	defer x.Close()
 	again := &TypedSchema{}
 	mustOK(t, again.UnmarshalJSON(must2(json.Marshal(x.Schema()))))
-	if again.hash == x.Schema().hash { // JSON loses the IDs of dropped fields past the last one, never more
-		if !bytes.Equal(again.raw, x.Schema().raw) {
-			t.Fatal("equal hashes of different schemas")
-		}
+	if !bytes.Equal(again.raw, x.Schema().raw) { // the IDs of dropped fields too
+		t.Fatal("a schema is another one after JSON")
 	}
 	must2(s.TypedCheck(id, 0))
 }
@@ -893,6 +898,35 @@ func TestDF244Large(t *testing.T) {
 	if _, _, _, err := rd.Part([]TypedValue{TypedInt(2)}, "img", 0, 0); !errors.Is(err, errNoSuchRecord) {
 		t.Fatalf("a part of a missing field: %v", err)
 	}
+	// Records as the collection's own scan gives them, decoded: rows alone, with the same fields.
+	dec := must2(rd.Decoder([]string{"who", "n"}, true))
+	var got []string
+	must2(rd.rd.Scan(RecordsScan{Values: true}, func(x Record) error {
+		if r, ok, err := dec(x.Key, x.Value); err != nil || ok {
+			got = append(got, fmt.Sprintf("%s%d", r.Values[0].B, r.Values[1].Int()))
+			return err
+		}
+		return nil
+	}))
+	if !slices.Equal(got, []string{"a7", "b1", "c1"}) {
+		t.Fatalf("decoded records: %q", got)
+	}
+	// Another value of the same size is another value, in place and to a diff.
+	old := rd.Root().Gen
+	res = df244Put(t, s, id, `{"op":"update","row":{"id":1,"body":"`+strings.Repeat("B", 2000)+`"}}`)
+	if res.Updated != 1 || !strings.Contains(df244Get(t, s, id, 0, 1), `"body":"BBBB`) || !strings.Contains(df244Get(t, s, id, old, 1), `"body":"bbbb`) {
+		t.Fatalf("a large value changed for one of its size: %+v", res)
+	}
+	n := 0
+	_, _, err := s.TypedDiff(id, old, "", 0, []string{"body"}, false, func(c *TypedRowChange) error {
+		if n++; c.From.Values[0].B[0] != 'b' || c.To.Values[0].B[0] != 'B' || c.From.Identity() == c.To.Identity() {
+			return errors.New("not the two values")
+		}
+		return nil
+	})
+	if err != nil || n != 1 {
+		t.Fatalf("diff: %d rows, %v", n, err)
+	}
 	// A value that is no longer large, one that goes, a row that goes: no record is left that no row names.
 	df244Put(t, s, id, `{"op":"update","row":{"id":1,"body":"short"},"unset":["img"]}`, `{"op":"delete","key":[3]}`)
 	c := must2(s.TypedCheck(id, 0))
@@ -918,6 +952,7 @@ func TestDF244Admission(t *testing.T) {
 	body := strings.Repeat("large ", 400)
 	df244Put(t, s, id, `{"op":"put","row":{"id":1,"who":"a","total":"1.50","body":"`+body+`"}}`, `{"op":"put","row":{"id":2,"who":"b","total":null}}`)
 	rd := must2(s.TypedOpen(id, 0))
+	defer rd.Close()
 	schema, root := rd.Schema(), rd.Root()
 	tuple := func(n int64) string { return string(must2(schema.Tuple([]TypedValue{TypedInt(n)}))) }
 	read := func(k string) []byte { b, _, _ := rd.record(k); return bytes.Clone(b) }
@@ -932,7 +967,28 @@ func TestDF244Admission(t *testing.T) {
 	shrunk.Fields = slices.Clone(shrunk.Fields)
 	shrunk.Fields[1].Type.Kind = TypedBinary
 	mustOK(t, shrunk.seal())
-	defer rd.Close()
+	dropped := *schema // without n, whose ID the third schema uses for another field
+	dropped.Number = 2
+	dropped.Fields = slices.Delete(slices.Clone(dropped.Fields), 3, 4)
+	mustOK(t, dropped.seal())
+	reused := *schema
+	reused.Number = 3
+	reused.Fields = slices.Clone(reused.Fields)
+	reused.Fields[3] = TypedField{ID: 4, Name: "again", Type: TypedType{Kind: TypedText}, Optional: true, Since: 3}
+	mustOK(t, reused.seal())
+	// A row whose text of 900 bytes is large though it has room for it, and one of a float that says itself in more bytes than it needs.
+	vals := []TypedValue{TypedBytes("x"), {State: TypedNull}, TypedInt(1), TypedFloat(0.5), {}, TypedBytes(strings.Repeat("r", 900)), {}}
+	typedRowInline = 256
+	roomy, _, err := schema.encodeRow(slices.Clone(vals), nil)
+	typedRowInline = 1 << 10
+	mustOK(t, err)
+	vals[5] = TypedValue{}
+	float, _, err := schema.encodeRow(vals, nil)
+	mustOK(t, err)
+	if !bytes.HasSuffix(float, []byte{1, 10}) {
+		t.Fatalf("0.5 is 5 / 10^1: %x", float)
+	}
+	float = binary.LittleEndian.AppendUint64(append(float[:len(float)-2], 0xff), math.Float64bits(0.5))
 	put := func(k string, v []byte) RecordOp { return RecordOp{Op: "put", Key: k, Value: v} }
 	same := recTyped{1, schema.hash, 2}
 	rows := func(n int64) recTyped { m := same; m.rows = n; return m }
@@ -963,6 +1019,9 @@ func TestDF244Admission(t *testing.T) {
 		{"a large value the new row does not name", []RecordOp{put("\x10"+tuple(1), r2)}, same},
 		{"a large value without a row", []RecordOp{put(typedLargeKey(7, tuple(5)), []byte(body))}, same},
 		{"a large value of another field", []RecordOp{put(typedLargeKey(8, tuple(1)), []byte(body))}, same},
+		{"a field's ID used again", []RecordOp{put(typedSchemaKey(2), dropped.raw), put(typedSchemaKey(3), reused.raw)}, recTyped{3, reused.hash, 2}},
+		{"a large value that had room in its row", []RecordOp{put("\x10"+tuple(5), roomy), put(typedLargeKey(7, tuple(5)), bytes.Repeat([]byte("r"), 900))}, rows(3)},
+		{"a float not in its shortest form", []RecordOp{put("\x10"+tuple(5), float)}, rows(3)},
 		{"a row that names a value not there", []RecordOp{put("\x10"+tuple(5), r1)}, rows(3)},
 	}
 	export := func(s *Store, id string, base uint64) []byte {
@@ -1062,6 +1121,16 @@ func TestDF244Continuation(t *testing.T) {
 	if _, err := call(0, next); !errors.Is(err, errNoSuchRecords) || !strings.Contains(fmt.Sprint(err), "generation 2") {
 		t.Errorf("after the generation went: %v", err)
 	}
+	// Batches of far rows find each.
+	ops = ops[:0]
+	for i := range 3000 {
+		ops = append(ops, fmt.Sprintf(`{"op":"insert","row":{"id":%d,"who":"f","total":null}}`, 5000+i))
+	}
+	df244Put(t, s, id, ops...)
+	if res := df244Put(t, s, id, `{"op":"update","row":{"id":5003,"n":9}}`, `{"op":"delete","key":[6500]}`, `{"op":"update","row":{"id":7998,"n":9},"where":{"who":"f"}}`); res.Updated != 2 || res.Deleted != 1 {
+		t.Fatalf("far rows: %+v", res)
+	}
+	must2(s.TypedCheck(id, 0))
 	// Bytes bound a page too, which always has a row.
 	a := must2(call(0, `{"max_bytes":1}`))
 	if len(a.Rows) != 1 || a.Next == "" {
@@ -1349,8 +1418,10 @@ func TestDF244CLI(t *testing.T) {
 		t.Fatal(got)
 	}
 	run(true, "typed", "check", id)
+	run(true, "typed", "evolve", id, file("drop.json", `[{"op":"drop","name":"img"}]`))
+	run(true, "typed", "load", id, file("r2.jsonl", `{"id":1,"name":"again","total":null}`+"\n"))
 	run(false, "records", "put", id, "k", "v")
-	if got := run(true, "records", "show", id); !strings.Contains(got, `"schema": 2`) || !strings.Contains(got, `"rows": 3`) {
+	if got := run(true, "records", "show", id); !strings.Contains(got, `"schema": 3`) || !strings.Contains(got, `"rows": 3`) {
 		t.Fatal(got)
 	}
 }
@@ -1414,6 +1485,13 @@ func FuzzDF244Decode(f *testing.F) {
 						t.Fatalf("field %d of a row taken codes as another value", i)
 					}
 				}
+			}
+		}
+		if json.Valid(data) { // the members of an object are those a decoder finds, where no name is there twice
+			want, got, n := map[string]json.RawMessage{}, map[string]json.RawMessage{}, 0
+			err := typedObject(data, func(name []byte, val json.RawMessage) error { got[string(name)] = val; n++; return nil })
+			if (err == nil) != (json.Unmarshal(data, &want) == nil && string(bytes.TrimSpace(data)) != "null") || err == nil && n == len(got) && utf8.Valid(data) && !maps.EqualFunc(got, want, func(a, b json.RawMessage) bool { return bytes.Equal(a, b) }) {
+				t.Fatalf("%q: %v %q, a decoder %q", data, err, got, want)
 			}
 		}
 		if typedJSONText(data) == nil && json.Valid(data) { // what the check lets through, the decoder does not repair

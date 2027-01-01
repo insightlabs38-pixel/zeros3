@@ -10,9 +10,12 @@ Each GEN=SCAN.jsonl (`zeros3 typed scan ID -gen GEN`) must give the same rows in
 File, root and node reading below the typed layer is DF236's zrx_read.py.
 """
 import base64, datetime, decimal, hashlib, json, math, os, struct, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "DF236", "code"))
-import zrx_read as zrx
+import types
 from fractions import Fraction
+
+zrx = types.ModuleType("zrx_read")  # a script: its functions, without the call of main that ends it
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "DF236", "code", "zrx_read.py")) as src:
+    exec(src.read().rsplit("\nmain()", 1)[0], zrx.__dict__)
 
 KINDS = ["", "int32", "int64", "uint32", "uint64", "bool", "float32", "float64", "text", "binary", "timestamp", "decimal"]
 MISSING, EPOCH = type("Missing", (), {"__repr__": lambda s: "MISSING"})(), datetime.datetime(1970, 1, 1)
