@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5289/plan.py", line 25, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5289/plan.py", line 23, in main
+    m.req(build(pieces)==target and build(merged)==target,'exact frame compose');result.append(dict(label=f'{family}-r{i-1}-r{i}',old_file=oldname,new_file=newname,old_sha=m.sha(old),target_sha=m.sha(target),old_bytes=len(old),target_bytes=len(target),plain_sha=x['sources'][i]['sha256'],plain_bytes=x['sources'][i]['bytes'],unmerged=pieces,merged=merged,reused_bytes=sum(p['length']for p in merged if p['kind']=='source'),literal_bytes=sum(p['length']for p in merged if p['kind']=='literal')))
+                                                                                                                                                                                                                                                                      ~^^^^^^^^^^^
+KeyError: 'sources'

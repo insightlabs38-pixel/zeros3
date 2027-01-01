@@ -1,0 +1,2 @@
+# Native test-only standard seekable writer pending
+Exact unchanged DF251 test-only existing arrayZstd+frozen native v1 CDC encoder, frame/table checksum and bounded streaming input, fixed64K vs native CDC on3 actual owner and3 actual photograph source versions. 12 actual planned official-standard outputs, external official seek reader+independent frame/hash validation, reuse/source cost, representative preserved. Native stage/external both required, not a production patch or acceptance count.
