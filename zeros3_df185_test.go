@@ -77,7 +77,7 @@ func df185Reach(t testing.TB, s *Store, owner func(UsageRoot) string) map[[32]by
 			m[o] = class
 		}
 	}
-	_, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+	_, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, _ rootAge, chunks []chunkRef) {
 		if bucket == volTierBucket || scope == scopeSnapshot {
 			return // without the root's name
 		}
@@ -85,7 +85,7 @@ func df185Reach(t testing.TB, s *Store, owner func(UsageRoot) string) map[[32]by
 		for _, c := range chunks {
 			sum, err := decodeHexSHA256(c.SHA256)
 			mustOKTB(t, err)
-			add(owner(UsageRoot{"bucket", bucket, bucket, key}), class, sum)
+			add(owner(UsageRoot{Kind: "bucket", ID: bucket, Bucket: bucket, Key: key}), class, sum)
 		}
 	})
 	mustOKTB(t, err)
@@ -112,12 +112,12 @@ func df185Reach(t testing.TB, s *Store, owner func(UsageRoot) string) map[[32]by
 	mustOKTB(t, err)
 	for _, sn := range sums {
 		df182Closure(t, s, sn.SnapshotID, map[[32]byte]bool{}, func(string, [32]byte) {}, func(sum [32]byte, n int64) {
-			add(owner(UsageRoot{"snapshot", sn.SnapshotID, sn.SourceBucket, sn.SourcePrefix}), usageRetained, sum)
+			add(owner(UsageRoot{Kind: "snapshot", ID: sn.SnapshotID, Bucket: sn.SourceBucket, Key: sn.SourcePrefix}), usageRetained, sum)
 		})
 		d, _, err := s.readSnapshotFrame(sn.SnapshotID)
 		mustOKTB(t, err)
 		for _, e := range d.Entries {
-			o := owner(UsageRoot{"snapshot", sn.SnapshotID, sn.SourceBucket, e.Key})
+			o := owner(UsageRoot{Kind: "snapshot", ID: sn.SnapshotID, Bucket: sn.SourceBucket, Key: e.Key})
 			for _, sum := range df185Object(t, s, e.ManifestUUID, e.ManifestSHA256) {
 				add(o, usageRetained, sum)
 			}
@@ -989,8 +989,8 @@ func TestDF185OwnViewAndRules(t *testing.T) {
 	}
 	u, err := parseUsageRules([]byte(`{"owners": {"a": ["bucket:x", "bucket:x/p/q"], "b": ["bucket:x/p", "tree:` + x.tree + `"], "c": ["*"]}}`))
 	mustOK(t, err)
-	for r, want := range map[UsageRoot]string{{"bucket", "x", "x", "k"}: "a", {"bucket", "x", "x", "p"}: "b", {"bucket", "x", "x", "p/q1"}: "a", {"bucket", "y", "y", "p/q"}: "c",
-		{"snapshot", x.vol, "x", ""}: "a", {"snapshot", x.vol, "x", "p"}: "b", {"tree", x.tree, "", ""}: "b", {"volume", x.vol, "", ""}: "c"} {
+	for r, want := range map[UsageRoot]string{{"bucket", "x", "x", "k", 0}: "a", {"bucket", "x", "x", "p", 0}: "b", {"bucket", "x", "x", "p/q1", 0}: "a", {"bucket", "y", "y", "p/q", 0}: "c",
+		{"snapshot", x.vol, "x", "", 0}: "a", {"snapshot", x.vol, "x", "p", 0}: "b", {"tree", x.tree, "", "", 0}: "b", {"volume", x.vol, "", "", 0}: "c"} {
 		if got := u.owner(r); got != want {
 			t.Errorf("%v belongs to %s", r, got)
 		}

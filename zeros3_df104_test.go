@@ -267,7 +267,7 @@ func TestDF104DebtCheckpointCuts(t *testing.T) {
 func df104Trace(t *testing.T, s *Store, o reachOpts) (reachabilityResult, []string) {
 	t.Helper()
 	var trace []string
-	o.obs = func(scope rootScope, bucket, key string, refs []chunkRef) {
+	o.obs = func(scope rootScope, bucket, key string, _ rootAge, refs []chunkRef) {
 		trace = append(trace, fmt.Sprint(scope, bucket, key, refs))
 	}
 	rr, err := s.reachabilityScanOpts(o)

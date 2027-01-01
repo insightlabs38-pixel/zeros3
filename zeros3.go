@@ -104,145 +104,146 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      735    Content-defined chunking (CDC)
-//     1524    Content-addressed chunk storage (CAS)
-//     3720    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13310    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14635    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15845    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17679    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18977    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21131    Code records: machine code by the fields of its instructions (DF193)
-//    24539    Small-object segments (inline manifests, store level 11)
-//    26291    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27121    Manifests (immutable, JSON)
-//    28083    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29656    Visibility journal (append-only, checksummed)
-//    32278    Store: format, namespace, and object CRUD
-//    33286    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36216    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37756    Folded journal history: runs of what a range still means (DF144)
-//    42100    Version history/restore, history pruning, ListObjectsV2
-//    42952    SigV4 authentication (header and presigned-URL)
-//    44250    Request payload checksums and S3-shaped XML error/response types
-//    44984    HTTP routing and S3 operation handlers
-//    46235    Conditional operations (PUT/GET/HEAD preconditions)
-//    46459    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47637    Durable operation receipts (DF146)
-//    49939    CopyObject
-//    50264    Multipart upload
-//    52409    Stats and reachability scanning
-//    58543    Verify
-//    59429    Store locking and safe offline GC
-//    59781    Offline compaction (`zeros3 compact`)
-//    61578    Pack reclamation and repacking (`zeros3 repack`)
-//    64395    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64855    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70824    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71776    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72728    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    74003    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80340    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    84032    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85325    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85976    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86989    Delta sync client, credentials, and parallel transfer
-//    91962    Bulk logical-chunk transport (v2)
-//    92925    Recursive directory sync
-//    93890    Remote replication (`zeros3 replicate`)
-//    95272    Peer-assisted corruption repair (`zeros3 repair`)
-//    96258    Namespace (prefix/bucket) replication
-//    99190    Copy-on-write namespace fork (`zeros3 fork`)
-//    99398    Snapshots and restore
-//   102229    Structural diff and inspect (introspection)
-//   102797    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103568    Bundles read in place, tar streams, online export (DF151)
-//   105156    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108790    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111866    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113269    Portable snapshot bundles (`zeros3 bundle`)
-//   115287    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116172    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136417    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137291    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152181    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161306    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162514    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163629    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   164852    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165185    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   166756    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   167993    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169448    Verified decoded-window cache (B9)
-//   172221    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173566    Windowed and estimated similarity deltas (extracted dcore)
-//   176255    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184446    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   190718    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   193832    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   196122    Metadata mended in place, and kept beside a store without domains (DF201)
-//   197936    Recovery files: redundancy for archives and other kept files (DF201)
-//   198462    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
-//   199266    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   200466    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   205941    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   208527    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   209992    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   216106    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   218278    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   220217    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   223122    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   224973    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   226090    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   229202    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   232638    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   234672    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   236747    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   239748    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   242392    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   243301    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   245309    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   247423    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   248692    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   251243    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   252585    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   255020    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   257960    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261159    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   263272    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   266380    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   267450    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   268654    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   270948    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274105    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   276005    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277156    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   279013    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   280250    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283152    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   284439    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   285681    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   287408    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   288279    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   289193    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   290030    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   291619    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   293397    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   298320    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   299398    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   301916    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   303444    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   303693    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   305138    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   307463    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   309504    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   311244    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   313405    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   320448    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   325184    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   327634    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
-//   327877    CLI dispatch, HTTP server/startup, and main
-//   348645    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      736    Content-defined chunking (CDC)
+//     1525    Content-addressed chunk storage (CAS)
+//     3721    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13311    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14636    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15846    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17680    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18978    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21132    Code records: machine code by the fields of its instructions (DF193)
+//    24540    Small-object segments (inline manifests, store level 11)
+//    26292    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27122    Manifests (immutable, JSON)
+//    28084    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29657    Visibility journal (append-only, checksummed)
+//    32279    Store: format, namespace, and object CRUD
+//    33294    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36224    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37764    Folded journal history: runs of what a range still means (DF144)
+//    42108    Version history/restore, history pruning, ListObjectsV2
+//    42960    SigV4 authentication (header and presigned-URL)
+//    44280    Request payload checksums and S3-shaped XML error/response types
+//    45014    HTTP routing and S3 operation handlers
+//    46269    Conditional operations (PUT/GET/HEAD preconditions)
+//    46493    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47671    Durable operation receipts (DF146)
+//    49979    CopyObject
+//    50304    Multipart upload
+//    52449    Stats and reachability scanning
+//    58609    Verify
+//    59495    Store locking and safe offline GC
+//    59847    Offline compaction (`zeros3 compact`)
+//    61644    Pack reclamation and repacking (`zeros3 repack`)
+//    64461    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64921    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70890    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71842    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72794    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    74139    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80476    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    84168    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85461    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    86112    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    87125    Delta sync client, credentials, and parallel transfer
+//    92100    Bulk logical-chunk transport (v2)
+//    93063    Recursive directory sync
+//    94028    Remote replication (`zeros3 replicate`)
+//    95410    Peer-assisted corruption repair (`zeros3 repair`)
+//    96396    Namespace (prefix/bucket) replication
+//    99328    Copy-on-write namespace fork (`zeros3 fork`)
+//    99536    Snapshots and restore
+//   102367    Structural diff and inspect (introspection)
+//   102935    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103706    Bundles read in place, tar streams, online export (DF151)
+//   105296    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   109110    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   112187    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113590    Portable snapshot bundles (`zeros3 bundle`)
+//   115608    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116493    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136738    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137612    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152502    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161627    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162835    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163950    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   165173    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   167077    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   168314    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169769    Verified decoded-window cache (B9)
+//   172542    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173887    Windowed and estimated similarity deltas (extracted dcore)
+//   176576    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184767    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   191039    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   194153    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   196443    Metadata mended in place, and kept beside a store without domains (DF201)
+//   198257    Recovery files: redundancy for archives and other kept files (DF201)
+//   198783    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   199587    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   200787    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   206262    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   208848    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   210313    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   216427    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   218599    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   220538    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   223443    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   225294    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   226450    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   229876    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   233312    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   235346    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   237421    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   240422    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   243066    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   243975    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   245983    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   248097    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   249366    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   251914    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   253282    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255717    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   258657    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261856    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   263969    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   267077    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   268147    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   269351    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   271645    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274802    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276702    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277853    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279710    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   280947    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   283827    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   285119    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   286361    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   288088    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   289017    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   289957    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   290797    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   292626    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   294404    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
+//   295432    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   300355    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   301433    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   303988    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   305516    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   305765    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   307210    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   309535    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   311576    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   313316    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   315477    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   323849    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   328585    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   331039    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
+//   331282    CLI dispatch, HTTP server/startup, and main
+//   352050    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -32342,6 +32343,11 @@ type bucketEntry struct {
 	lifecycle *lifecycle // the rules by which its contents expire (section 16zs2)
 }
 
+// age is what a transition needs of the row (DF241).
+func (e *historyVersionEntry) age() rootAge {
+	return rootAge{id: e.manifestUUID, archived: e.archivedAt.UnixMilli(), size: e.size}
+}
+
 // historyVersionEntry is one retained, immutable historical object state
 // (section 7c). Like objectEntry, it is never mutated in place after
 // construction -- archiving always appends a fresh pointer -- so sharing
@@ -32407,6 +32413,8 @@ type Store struct {
 	anyVersions                   atomic.Bool      // section 16zs: a bucket keeps versions, or did
 	anyLifecycle                  atomic.Bool      // section 16zs2: a bucket has rules, or had
 	lifecycleRun                  atomic.Pointer[lifecycleRunner]
+	genMu                         sync.Mutex // section 16zs4: one pass, or a change of the rules, at a time
+	genSeen                       genSeen    // its server's last pass
 	// DF146: receipts of roots that appends replaced (section 10a-ter), and of transactions.
 	superseded   supersededRoots
 	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
@@ -45920,6 +45928,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleLifecycle(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3GenRulesPath {
+		srv.handleGenLifecycle(w, r, rawQuery, check)
+		return
+	}
 	if strings.HasPrefix(rawPath, zeros3TreePrefix) {
 		srv.handleTree(w, r, rawPath, rawQuery, check)
 		return
@@ -49844,13 +49856,14 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		h.close()
 		h.buf, h.out = nil, nil
 	}()
+	rules, _ := srv.store.lifecycleOf(bucket)
 	writeListPage(w, bucket, prefix, delimiter, continuationToken, encodingType, maxKeys, &page, first, func(i int) (time.Time, error) {
 		at, err := srv.store.manifestCreatedAt(page.contents[i].entry, h)
 		if cap(h.buf)+cap(h.out) > 256<<10 {
 			h.buf, h.out = nil, nil
 		}
 		return at, err
-	})
+	}, rules)
 }
 
 // listFirst is where a listing began at the client's word, and which of the two operations it is.
@@ -49882,7 +49895,7 @@ func parseListFirst(rawQuery, listType, token string) (first listFirst, _, after
 }
 
 // writeListPage answers ListObjects or ListObjectsV2 with a page; created gives the time of its i-th object.
-func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, first listFirst, created func(i int) (time.Time, error)) {
+func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, first listFirst, created func(i int) (time.Time, error), rules ...*lifecycle) {
 	// The body is the ListBucketResult schema above, appended directly; a
 	// manifest error discards it before any status is written.
 	urlKeys := encodingType == "url"
@@ -49922,6 +49935,7 @@ func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuatio
 	} else if page.truncated {
 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
 	}
+	now := time.Now()
 	for i, obj := range page.contents {
 		createdAt, merr := created(i)
 		if merr != nil {
@@ -49932,7 +49946,11 @@ func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuatio
 		b = appendISO8601(append(b, "<LastModified>"...), createdAt)
 		b = xmlAppendETag(append(b, "</LastModified>"...), obj.entry.etag)
 		b = xmlAppendInt(b, "Size", obj.entry.size)
-		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
+		class := "STANDARD"
+		if len(rules) > 0 { // of the bucket's lifecycle rules (DF241)
+			class = lifecycleClassOfRoot(rules[0], false, obj.key, obj.entry, time.Time{}, now)
+		}
+		b = append(xmlAppendElem(b, "StorageClass", class), "</Contents>"...)
 	}
 	for _, cp := range page.commonPrefixes {
 		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
@@ -52931,7 +52949,7 @@ func (r rootScope) String() string {
 // readable, which bucket/key it names and which chunks it references. Tier
 // planning observes the same roots GC treats as authoritative instead of
 // walking them a second time.
-type rootObserver func(scope rootScope, bucket, key string, chunks []chunkRef)
+type rootObserver func(scope rootScope, bucket, key string, age rootAge, chunks []chunkRef)
 
 // computeReachabilityObserved is computeReachability that also reports every
 // live root to obs (nil observes nothing).
@@ -53360,7 +53378,7 @@ func newGraphTiers(pol tierPolicy) *graphTiers {
 
 // same reports that the projection resolves roots by policy p.
 func (gt *graphTiers) same(p tierPolicy) bool {
-	return slices.Equal(gt.pol.rules, p.rules)
+	return slices.Equal(gt.pol.rules, p.rules) && gt.pol.cut.Equal(p.cut) && maps.EqualFunc(gt.pol.shifts, p.shifts, func(a, b *lifecycle) bool { return a.record() == b.record() })
 }
 
 func (gt *graphTiers) uuidHW(id string) tierHW {
@@ -53989,6 +54007,14 @@ func (g *liveGraph) rootTier(sc rootScope, bucket, key string) tier {
 	return g.tiers.rs.resolve(sc, bucket, key)
 }
 
+// rootTierAge is rootTier for a root of the namespace, with what a transition needs of it (DF241).
+func (g *liveGraph) rootTierAge(sc rootScope, bucket, key string, a rootAge) tier {
+	if g.tiers == nil {
+		return tierCold
+	}
+	return g.tiers.rs.resolveAge(sc, bucket, key, a)
+}
+
 // snapTiers sets the requested tier of each kept snapshot root (key(i) is root i's key).
 func (g *liveGraph) snapTiers(gs *graphSnap, bucket string, key func(int) string) {
 	if g.tiers == nil {
@@ -54474,12 +54500,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	slices.Sort(objKeys)
 	slices.Sort(histKeys)
 	objKeys, histKeys = slices.Compact(objKeys), slices.Compact(histKeys)
-	ckTier := func(sc rootScope, ck string) tier {
+	ckTier := func(sc rootScope, ck string, a rootAge) tier {
 		if g.tiers == nil {
 			return tierCold
 		}
 		bucket, key, _ := strings.Cut(ck, "\x00")
-		return g.rootTier(sc, bucket, key)
+		return g.rootTierAge(sc, bucket, key, a)
 	}
 	for _, ck := range objKeys {
 		o, err := g.cap.object(ck)
@@ -54489,12 +54515,11 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 				if o == n {
 					continue
 				}
-				t := ckTier(scopeCurrent, ck)
-				if o != nil {
-					d.root(o.manifestSHA256, o.manifestUUID, -1, t)
+				if o != nil { // a root's tier is that of its age, which in one graph is fixed (DF241)
+					d.root(o.manifestSHA256, o.manifestUUID, -1, ckTier(scopeCurrent, ck, rootAge{id: o.manifestUUID, size: o.size}))
 				}
 				if n != nil {
-					d.root(n.manifestSHA256, n.manifestUUID, 1, t)
+					d.root(n.manifestSHA256, n.manifestUUID, 1, ckTier(scopeCurrent, ck, rootAge{id: n.manifestUUID, size: n.size}))
 				}
 				continue
 			}
@@ -54507,12 +54532,11 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		if err == nil {
 			var n []*historyVersionEntry
 			if n, err = c.history(ck); err == nil {
-				t := ckTier(scopeHistory, ck)
 				for _, e := range o {
-					d.root(e.manifestSHA256, e.manifestUUID, -1, t)
+					d.root(e.manifestSHA256, e.manifestUUID, -1, ckTier(scopeHistory, ck, e.age()))
 				}
 				for _, e := range n {
-					d.root(e.manifestSHA256, e.manifestUUID, 1, t)
+					d.root(e.manifestSHA256, e.manifestUUID, 1, ckTier(scopeHistory, ck, e.age()))
 				}
 				continue
 			}
@@ -54881,7 +54905,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, "journal root"
 		}
 		res.JournalRootCount++
-		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID, t: g.rootTier(scopeCurrent, r.Bucket, r.Key)})
+		jr = append(jr, jroot{sha: sha, id: r.ManifestUUID, t: g.rootTierAge(scopeCurrent, r.Bucket, r.Key, rootAge{id: r.ManifestUUID, size: r.Size})})
 	}
 	var trT map[[32]byte]tier // DF117
 	foldT := func(sum [32]byte, t tier) {
@@ -56510,15 +56534,16 @@ var reachBlock = 32768 // a variable so tests can shrink it
 
 // reachStep is one live root, in the order the scan visits roots, as a rootLogCursor reads it.
 type reachStep struct {
-	kind  uint8 // stepManifest, stepMultipart or stepIssue
-	scope rootScope
-	jr    bool  // a root of a reconciled journal frame (online maintenance)
-	aux   int32 // manifest roots: position among the distinct manifests; issue steps: index into the issues
-	sha   [32]byte
-	size  int64          // current roots: the size the namespace records
-	name  []byte         // the root's bucket, a NUL and its key
-	key2  []byte         // history and snapshot roots: the version ID (nil: the manifest's UUID) or the snapshot ID
-	cur   *rootLogCursor // names are strings only when somebody asks
+	kind     uint8 // stepManifest, stepMultipart or stepIssue
+	scope    rootScope
+	jr       bool  // a root of a reconciled journal frame (online maintenance)
+	aux      int32 // manifest roots: position among the distinct manifests; issue steps: index into the issues
+	sha      [32]byte
+	size     int64          // current roots: the size the namespace records; history roots: the row's (DF241)
+	archived int64          // history roots: when the version was retained, in milliseconds (DF241)
+	name     []byte         // the root's bucket, a NUL and its key
+	key2     []byte         // history and snapshot roots: the version ID (nil: the manifest's UUID) or the snapshot ID
+	cur      *rootLogCursor // names are strings only when somebody asks
 }
 
 const (
@@ -56692,7 +56717,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				return reachabilityResult{}, fmt.Errorf("reachability: journal root %s/%s: %w", r.Bucket, r.Key, herr)
 			}
 			res.JournalRootCount++
-			roots.root(scopeCurrent, true, named(r.Bucket, r.Key), "", r.ManifestUUID, sha, 0)
+			roots.root(scopeCurrent, true, named(r.Bucket, r.Key), "", r.ManifestUUID, sha, r.Size) // the size for transitions (DF241)
 		}
 		uploads = append(slices.Clip(o.mark.ep.uploads), o.mark.parts...)
 	} else {
@@ -56834,7 +56859,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			slices.SortStableFunc(list, func(a, b *historyVersionEntry) int { return cmp.Compare(b.seq, a.seq) })
 		}
 		for _, e := range list {
-			roots.root(scopeHistory, false, hist.key, e.versionID, e.manifestUUID, e.manifestSHA256, 0)
+			roots.rootAt(scopeHistory, false, hist.key, e.versionID, e.manifestUUID, e.manifestSHA256, e.size, e.archivedAt.UnixMilli()) // for transitions (DF241)
 		}
 	}
 	if err = s.nsFailed(cmp.Or(err, hist.err)); err != nil {
@@ -56952,7 +56977,12 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 		}
 		return refs
 	}
+	var ageSt *reachStep // the step whose root is wanted, for transitions (DF241)
 	want := func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef, direct bool) {
+		var age rootAge
+		if obs != nil && ageSt != nil && (scope == scopeCurrent || scope == scopeHistory) {
+			age = rootAge{id: ageSt.uuid(), archived: ageSt.archived, size: ageSt.size}
+		}
 		add := func(sum [32]byte, length int64) {
 			if own == nil {
 				tbl.put(sum, length)
@@ -56972,7 +57002,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev)
 			}
 			if obs != nil {
-				obs(scope, bucket, key, m.chunkRefs())
+				obs(scope, bucket, key, age, m.chunkRefs())
 			}
 			return
 		}
@@ -56982,13 +57012,14 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 			}
 		}
 		if obs != nil {
-			obs(scope, bucket, key, refs)
+			obs(scope, bucket, key, age, refs)
 		}
 	}
 	// mergeSteps merges the steps up to the first that names a manifest not analysed so far (ue is their number).
 	at := rootLogCursor{l: roots}
 	more := at.next()
 	st := &at.st
+	ageSt = st
 	mergeSteps := func(ue int) {
 		for ; more && (st.kind != stepManifest || int(st.aux) < ue); more = at.next() {
 			switch st.kind {
@@ -57131,7 +57162,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 					}
 				}
 				if o.graph != nil && !st.jr {
-					o.graph.root(ui, st.sha, uuid, v, handled, o.graph.g.rootTier(st.scope, bucket, key))
+					o.graph.root(ui, st.sha, uuid, v, handled, o.graph.g.rootTierAge(st.scope, bucket, key, rootAge{id: uuid, archived: st.archived, size: st.size}))
 				}
 				// The optional representation of a live manifest is part of the same root:
 				// its chunks are wanted (and observed) beside the manifest's own.
@@ -57848,6 +57879,12 @@ func sharedPrefix[A, B string | []byte](a A, b B) int {
 
 // root appends a root: name is its bucket, a NUL and its key.
 func (l *rootLog) root(scope rootScope, journal bool, name []byte, key2, uuid string, sha [32]byte, size int64) {
+	l.rootAt(scope, journal, name, key2, uuid, sha, size, 0)
+}
+
+// rootAt is root with the instant a retained version was retained at, in milliseconds (DF241: transitions of retained versions count
+// from it); it is kept for history roots only.
+func (l *rootLog) rootAt(scope rootScope, journal bool, name []byte, key2, uuid string, sha [32]byte, size, archived int64) {
 	p, fresh := l.mans.add(uuid, sha)
 	if fresh {
 		l.refs = append(l.refs, 0)
@@ -57877,6 +57914,9 @@ func (l *rootLog) root(scope rootScope, journal bool, name []byte, key2, uuid st
 		b = append(b, sha[:]...)
 	}
 	b = binary.AppendUvarint(b, uint64(size))
+	if scope == scopeHistory {
+		b = binary.AppendUvarint(b, uint64(max(archived, 0)))
+	}
 	n := sharedPrefix(l.name, name)
 	b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(n)), uint64(len(name)-n))
 	b = append(b, name[n:]...)
@@ -57944,6 +57984,10 @@ func (c *rootLogCursor) next() bool {
 		st.sha = c.l.mans.shas[st.aux]
 	}
 	st.size = int64(c.uv())
+	st.archived = 0
+	if st.scope == scopeHistory {
+		st.archived = int64(c.uv())
+	}
 	st.name = c.front(st.name)
 	if tag&rootTagSameID != 0 {
 		st.key2 = nil
@@ -59978,7 +60022,7 @@ func localityOrder(cands []compactCandidate, walk func(rootObserver) error) (int
 		cands[i].rank = 0
 	}
 	var next uint32
-	obs := func(_ rootScope, _, _ string, chunks []chunkRef) {
+	obs := func(_ rootScope, _, _ string, _ rootAge, chunks []chunkRef) {
 		for _, c := range chunks {
 			if int(next) == len(cands) {
 				return
@@ -70370,7 +70414,7 @@ const placeMinMisplacedPercent = 25
 // maintPlacementTargets loads the policy for one pass; a malformed policy or
 // tier root disables placement for the pass, never the rest of it.
 func (s *Store) maintPlacementTargets(pr *PlacementReport) (*tierTargets, rootObserver) {
-	pol, err := loadTierPolicy(s.root)
+	pol, err := s.tierPolicyAt(tierClock())
 	if err == nil {
 		err = s.checkTierRoots()
 	}
@@ -72828,8 +72872,14 @@ type tierPolicyFile struct {
 	Rules         []tierPolicyRule `json:"rules"`
 }
 
-// tierPolicy is the validated, canonically ordered rule set.
-type tierPolicy struct{ rules []tierPolicyRule }
+// tierPolicy is the validated, canonically ordered rule set, and the transitions of buckets' lifecycle rules as they are at
+// cut, the midnight UTC that began the day (DF241): an object asks for the colder of its rule's tier and that of a transition
+// due by then. A new day, or a change of rules, is another policy, so a graph that tracked the old one is built again.
+type tierPolicy struct {
+	rules  []tierPolicyRule
+	shifts map[string]*lifecycle // by bucket: those that have transitions
+	cut    time.Time
+}
 
 func (p *tierPolicy) canonicalize() {
 	scopeIdx := func(r tierPolicyRule) rootScope { sc, _ := parseScope(r.Scope); return sc }
@@ -72879,6 +72929,34 @@ func loadTierPolicy(root string) (tierPolicy, error) {
 	return p, nil
 }
 
+// tierClock is the clock of placement: the day it says decides which transitions are due. A variable for tests.
+var tierClock = time.Now
+
+// tierPolicyAt is the policy of the file with the transitions of buckets' lifecycle rules as they are on the day of now (DF241).
+// Placement passes and `tier rebalance` resolve roots by it; the file alone says nothing of transitions.
+func (s *Store) tierPolicyAt(now time.Time) (tierPolicy, error) {
+	p, err := loadTierPolicy(s.root)
+	if err != nil {
+		return p, err
+	}
+	if s.anyLifecycle.Load() { // a follower's buckets too: where its bytes lie is its own affair
+		s.mu.Lock()
+		for name, b := range s.buckets {
+			if b.lifecycle.shifting() {
+				if p.shifts == nil {
+					p.shifts = map[string]*lifecycle{}
+				}
+				p.shifts[name] = b.lifecycle
+			}
+		}
+		s.mu.Unlock()
+	}
+	if p.shifts != nil {
+		p.cut = now.UTC().Truncate(lifecycleDay)
+	}
+	return p, nil
+}
+
 // saveTierPolicy replaces the policy file durably: stage, fsync, rename,
 // fsync the store root. A crash leaves the old or the new complete file.
 func saveTierPolicy(root string, p tierPolicy) error {
@@ -72904,10 +72982,14 @@ type resolvedRule struct {
 }
 
 // tierResolver maps one root (scope, bucket, key) to its requested tier.
-type tierResolver struct{ rules [numScopes][]resolvedRule }
+type tierResolver struct {
+	rules  [numScopes][]resolvedRule
+	shifts map[string]*lifecycle
+	cut    time.Time
+}
 
 func (p tierPolicy) resolver() tierResolver {
-	var rs tierResolver
+	rs := tierResolver{shifts: p.shifts, cut: p.cut}
 	for _, r := range p.rules {
 		sc, _ := parseScope(r.Scope)
 		t, _ := parseTier(r.Tier)
@@ -72948,6 +73030,35 @@ type chunkWant struct {
 	mask uint8
 }
 
+// rootAge is what a transition needs of an object's root (DF241): the ID of its manifest, which has the time it was made, for a
+// retained version the instant it was retained, in milliseconds, and the size. Other roots have none.
+type rootAge struct {
+	id       string
+	archived int64
+	size     int64
+}
+
+// resolveAge is resolve for a root of the namespace: also what a transition of the bucket's rules asks for, if it is colder.
+// A root whose time is not in its ID (one of a store from before UUIDv7) takes no transition.
+func (rs tierResolver) resolveAge(scope rootScope, bucket, key string, a rootAge) tier {
+	t := rs.resolve(scope, bucket, key)
+	l := rs.shifts[bucket]
+	if l == nil || scope != scopeCurrent && scope != scopeHistory {
+		return t
+	}
+	at, ok := uuidTime(a.id)
+	if scope == scopeHistory {
+		at, ok = time.UnixMilli(a.archived).UTC(), a.archived > 0
+	}
+	if !ok {
+		return t
+	}
+	if x, ok := l.shiftAt(scope == scopeHistory, key, a.size, at, rs.cut); ok && x.t > t {
+		return x.t
+	}
+	return t
+}
+
 // tierTargets is the derived chunk -> effective tier map. It is rebuilt from
 // policy and live roots on every use and never persisted.
 //
@@ -72966,8 +73077,8 @@ type tierTargets struct {
 // depend on map or root order and a colder reference never downgrades a
 // chunk a hotter root needs.
 func (tt *tierTargets) observer(rs tierResolver) rootObserver {
-	return func(scope rootScope, bucket, key string, chunks []chunkRef) {
-		t := rs.resolve(scope, bucket, key)
+	return func(scope rootScope, bucket, key string, age rootAge, chunks []chunkRef) {
+		t := rs.resolveAge(scope, bucket, key, age)
 		for _, c := range chunks {
 			w, ok := tt.want[c.SHA256]
 			if !ok {
@@ -73749,6 +73860,9 @@ func tierRebalance(storeDir string, opt rebalanceOptions) (RebalanceResult, erro
 				return RebalanceResult{}, errors.New("tier rebalance: the store has a remote but ZEROS3_REMOTE_ACCESS_KEY_ID/ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set (or pass -offload=false); nothing was changed")
 			}
 		}
+	}
+	if pol, err = s.tierPolicyAt(tierClock()); err != nil { // with the transitions of lifecycle rules (DF241)
+		return RebalanceResult{}, err
 	}
 	tg := &tierTargets{want: map[string]chunkWant{}}
 	rr, err := s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
@@ -78487,7 +78601,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
 	owners := map[int32]map[string]struct{}{}
 	keptEpoch := s.offloadRootsEpoch.Load()
-	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, _ rootAge, chunks []chunkRef) {
 		if skipCohorts {
 			return
 		}
@@ -84264,7 +84378,7 @@ func handoffPath(dir string) (string, error) {
 // identity (device, inode, path). Until then a store that has it is refused.
 var handoffKnown = []string{
 	"FORMAT.json", "journal", "chunks", "manifests", "tmp", "snapshots", snapshotPagesDir,
-	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
+	"packs", "tiers", tierPolicyFileName, genRulesFile, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
 	volumesDir, fileTreesDir, recordsDir, // roots; their nodes and blocks are chunks (sections 16z, 16za, 16zz4)
 	viewsDir,                     // read sessions, which go on at the destination (section 16zx2)
@@ -87217,6 +87331,8 @@ type syncDiscoveryResponse struct {
 	Actions int `json:"actions,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
 	Lifecycle int `json:"lifecycle,omitempty"`
+	// GenLifecycle (DF241) is the version of requests zeros3GenRulesPath answers: rules of generations, plans, runs (section 16zs4).
+	GenLifecycle int `json:"generation_lifecycle,omitempty"`
 	// Changes (DF224) is the version of feeds zeros3ChangesPath answers (section 16zs3).
 	Changes int `json:"changes,omitempty"`
 	// Follow (DF230) is the version of requests zeros3FollowPath answers: followers, their sources' states (section 16zl3).
@@ -88624,7 +88740,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Records = recAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
-	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
+	d.Lifecycle, d.Stage, d.Views, d.GenLifecycle = 1, stageVersion, viewSelectVersion, 1
 	d.Dataset = datasetAPI
 	d.Changes = changesAPI
 	d.Follow = followAPI
@@ -148337,7 +148453,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
@@ -184454,7 +184570,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature {
 			return x
 		}
 	}
@@ -194117,7 +194233,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 	top, rest, _ := strings.Cut(rel, "/")
 	base := rel[strings.LastIndexByte(rel, '/')+1:]
 	switch top {
-	case "FORMAT.json", tierPolicyFileName, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
+	case "FORMAT.json", tierPolicyFileName, genRulesFile, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
 		segDirName, "bodies", "representations", fileTreesDir, recordsDir, "tiers", "packs", remoteConfigName, remoteManagedName:
 		if (top == "packs" || top == "tiers" && strings.Contains(rel, "/packs/")) && base != "packs" {
 			if strings.HasSuffix(base, remoteSidecarSuffix) || strings.HasSuffix(base, remoteRetiredSuffix) {
@@ -195482,7 +195598,7 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 		}
 	}
 	// A feature is recorded before its first use, so the format read now fits what was read before.
-	for _, name := range []string{tierPolicyFileName, remoteConfigName, remoteManagedName, protConfigName, "FORMAT.json"} {
+	for _, name := range []string{tierPolicyFileName, genRulesFile, remoteConfigName, remoteManagedName, protConfigName, "FORMAT.json"} {
 		if known[name] {
 			if err := c.file(name); err != nil {
 				return nil, err
@@ -197338,7 +197454,7 @@ func (m *mender) file(e *protMetaEnt) error {
 	if why == nil {
 		return nil // written since
 	}
-	if e.path == tierPolicyFileName && errors.Is(why, errMendUnknown) {
+	if (e.path == tierPolicyFileName || e.path == genRulesFile) && errors.Is(why, errMendUnknown) {
 		return nil // replaced at will, and still readable
 	}
 	if errors.Is(why, errMendUnknown) {
@@ -197577,7 +197693,7 @@ func (m *mender) absent(e *protMetaEnt) error {
 		}
 	case protConfigName: // only beside the store; in domains the owner's inode is a part of it
 		put = !protExists(filepath.Join(m.root, protConfigName)) && protExists(filepath.Join(m.root, protLocalDir, protMetaDir))
-	case "snapshots", tierPolicyFileName:
+	case "snapshots", tierPolicyFileName, genRulesFile:
 		m.rep.list(&m.rep.Absent, e.path)
 		put = m.opt.missing
 	case volumesDir, fileTreesDir, recordsDir:
@@ -203940,7 +204056,7 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 	}
 	w.recycle(bufs)
 	fireTestHook(hookVolumeBlocksStored)
-	r = &VolumeRoot{Volume: w.vol, Gen: w.head.Gen + 1, Size: w.size, Created: time.Now().UTC(), geo: w.view.geo,
+	r = &VolumeRoot{Volume: w.vol, Gen: w.head.Gen + 1, Size: w.size, Created: ftNow().UTC(), geo: w.view.geo, // the clock of trees (DF241: of tests)
 		tree: w.view.tree.ref, Data: w.view.tree.data, Zero: w.view.tree.zero, runs: w.refs, rows: counts,
 		OriginVol: w.head.OriginVol, OriginGen: w.head.OriginGen, Origin: w.head.Origin, Note: w.note}
 	if w.head.Gen > 0 {
@@ -204485,13 +204601,13 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			for _, c := range base {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
 			}
-			o.obs(scopeCurrent, volTierBucket, "", refs)
+			o.obs(scopeCurrent, volTierBucket, "", rootAge{}, refs)
 			refs = refs[:0]
 			for _, c := range content {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
 			}
 			if len(refs) > 0 {
-				walk.each(n, func(scope rootScope, id string) { o.obs(scope, volTierBucket, id, refs) })
+				walk.each(n, func(scope rootScope, id string) { o.obs(scope, volTierBucket, id, rootAge{}, refs) })
 			}
 		}
 	})
@@ -204505,7 +204621,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			for _, b := range bs {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(b.sum[:]), Length: b.n})
 			}
-			o.obs(scopeCurrent, volTierBucket, id, refs)
+			o.obs(scopeCurrent, volTierBucket, id, rootAge{}, refs)
 		})
 	}
 }
@@ -253095,28 +253211,54 @@ func (s *Store) capturedRoots() (named map[string]bool, at uint64, err error) {
 // generation of a tree and a branch of it (section 16zu2). A capture under way holds readers until its record is there, and is seen
 // by the count after that.
 func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err error) {
+	return s.retainRootsIn(k, id, gens, nil)
+}
+
+// retainSnap is what retention decided by, kept across the calls of one caller that removes from many roots (DF241: a run of
+// generation rules): the captured generations and the heads of trees as they were when s.vols.published was at. A removal goes only
+// while nothing was published since, so a snapshot is as good as reading all of it again.
+type retainSnap struct {
+	named map[string]bool
+	at    uint64
+	heads *ftHeads // with share
+	share bool
+}
+
+// retainRootsIn is retainRoots by sn (nil: its own, read now).
+func (s *Store) retainRootsIn(k *rootKind, id string, gens []uint64, sn *retainSnap) (n int, err error) {
 	if len(gens) == 0 {
 		return 0, nil
 	}
+	if sn == nil {
+		sn = &retainSnap{}
+	}
 	again := errors.New("published since")
-	var named map[string]bool
 	var bases map[uint64]string
-	var at uint64
+	read := false // bases of id by sn
 	for i := 0; i < len(gens); {
-		if named == nil {
-			if named, at, err = s.capturedRoots(); err != nil {
+		if sn.named == nil {
+			named, at, err := s.capturedRoots()
+			if err != nil {
 				return n, err
 			}
-			if k == fileTreeKind { // and what a branch needs to be merged (section 16zu2)
-				if bases, err = s.ftHolds(id); err != nil {
+			sn.named, sn.at, sn.heads, read = named, at, nil, false
+		}
+		if !read && k == fileTreeKind { // and what a branch needs to be merged (section 16zu2)
+			if sn.share && sn.heads == nil {
+				if sn.heads, err = s.readFTHeads(); err != nil {
 					return n, err
 				}
 			}
+			if bases, err = s.ftHoldsIn(id, sn.heads); err != nil {
+				return n, err
+			}
 		}
-		if named[volKey(id, gens[i])] || bases[gens[i]] != "" {
+		read = true
+		if sn.named[volKey(id, gens[i])] || bases[gens[i]] != "" {
 			i++
 			continue
 		}
+		at := sn.at
 		err := s.removeRootsIf(k, id, []uint64{gens[i]}, false, func() error {
 			if s.vols.published != at {
 				return again
@@ -253124,7 +253266,7 @@ func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err e
 			return nil
 		})
 		if err == again {
-			named = nil
+			sn.named = nil
 			continue
 		} else if err == nil {
 			n++
@@ -284004,7 +284146,7 @@ func (u *ownerMarks) leafGroups() func(*snapCatalog) string {
 		if u.name == nil {
 			return c.bucket
 		}
-		return c.bucket + "\x00" + u.name(UsageRoot{"snapshot", c.id, c.bucket, ""})
+		return c.bucket + "\x00" + u.name(UsageRoot{Kind: "snapshot", ID: c.id, Bucket: c.bucket})
 	}
 }
 
@@ -284030,7 +284172,7 @@ func (u *ownerMarks) begin(roots *rootLog) {
 	for c := (rootLogCursor{l: roots}); c.next(); {
 		if st := &c.st; st.kind == stepManifest {
 			bucket, key := st.names()
-			root, class := UsageRoot{"bucket", bucket, bucket, key}, uint8(usageRetained)
+			root, class := UsageRoot{Kind: "bucket", ID: bucket, Bucket: bucket, Key: key}, uint8(usageRetained)
 			switch st.scope {
 			case scopeCurrent:
 				class = usageCurrent
@@ -284042,7 +284184,7 @@ func (u *ownerMarks) begin(roots *rootLog) {
 	}
 	u.vers.settle(u.sets)
 	for _, sn := range u.snapshots {
-		u.files["snapshots/"+sn[0]+".snap"] = u.sets.push(0, u.owner(UsageRoot{"snapshot", sn[0], sn[1], ""}), usageRetained)
+		u.files["snapshots/"+sn[0]+".snap"] = u.sets.push(0, u.owner(UsageRoot{Kind: "snapshot", ID: sn[0], Bucket: sn[1]}), usageRetained)
 	}
 }
 
@@ -284084,7 +284226,7 @@ func (u *ownerMarks) version(ui int32, st *reachStep, v *reachManifest) {
 // part begins the merge of an open upload's part.
 func (u *ownerMarks) part(bucket, key string, size int64) {
 	if u != nil {
-		u.at = u.sets.push(0, u.owner(UsageRoot{"bucket", bucket, bucket, key}), usagePending)
+		u.at = u.sets.push(0, u.owner(UsageRoot{Kind: "bucket", ID: bucket, Bucket: bucket, Key: key}), usagePending)
 		a := u.amount(u.at)
 		a[usageVersions]++
 		a[usageLogical] += size
@@ -284178,7 +284320,7 @@ func (u *ownerMarks) typedRoots(c *volCapture) {
 		r := &c.roots[i]
 		var set uint32
 		if r.snap != nil {
-			set = u.sets.push(0, u.owner(UsageRoot{"snapshot", r.snap.id, r.snap.bucket, r.snap.prefix}), usageRetained)
+			set = u.sets.push(0, u.owner(UsageRoot{Kind: "snapshot", ID: r.snap.id, Bucket: r.snap.bucket, Key: r.snap.prefix}), usageRetained)
 			u.files["snapshots/"+r.snap.id+".snap"] = set
 		} else {
 			kind, k := "volume", volumeKind
@@ -284195,7 +284337,11 @@ func (u *ownerMarks) typedRoots(c *volCapture) {
 					class = usageRetained
 				}
 			}
-			owner := u.owner(UsageRoot{Kind: kind, ID: id})
+			var g uint64
+			if gen != "uncommitted" {
+				g, _ = strconv.ParseUint(gen, 16, 64)
+			}
+			owner := u.owner(UsageRoot{Kind: kind, ID: id, Gen: g})
 			set = u.sets.push(0, owner, class)
 			if gen != "uncommitted" {
 				u.files[k.dir+"/"+r.key+k.ext] = set
@@ -284341,6 +284487,7 @@ type UsageRoot struct {
 	ID     string // the bucket's name, or a UUID
 	Bucket string // also of a snapshot
 	Key    string
+	Gen    uint64 // of a volume, tree or record collection: the generation (0: what a writer has not committed); DF241
 }
 
 // own is the root that is its own owner if nobody else is: a snapshot belongs to its bucket.
@@ -288934,6 +289081,9 @@ type RecoverySettings struct {
 	Owners     []RecoveryOwner     `json:"owners,omitempty"`
 	TierPolicy string              `json:"tier_policy,omitempty"` // TIER_POLICY.json, canonical; "" none
 	Protection *RecoveryProtection `json:"protection,omitempty"`
+	// GenRules is GENERATION_RULES.json, canonical (DF241); "" none. Older builds refuse a plan with it, which is what they should do:
+	// they would restore a store that keeps what its source let go.
+	GenRules string `json:"generation_rules,omitempty"`
 }
 
 type RecoveryBucket struct {
@@ -289074,6 +289224,15 @@ func (s *Store) recoveryState() (*RecoveryPlan, error) {
 	}
 	if set.TierPolicy, err = recoveryTierPolicy(tp); err != nil {
 		return nil, err
+	}
+	if g, err := loadGenRules(s.root); err != nil {
+		return nil, err
+	} else if g != nil {
+		b, err := json.Marshal(g.file)
+		if err != nil {
+			return nil, err
+		}
+		set.GenRules = string(b)
 	}
 	if c, err := readProtectConfig(s.root); err == nil && c != nil {
 		set.Protection = &RecoveryProtection{K: c.K, M: c.M, Domains: len(c.Domains), Version: c.FormatVersion, Shared: c.SharedDevice,
@@ -289255,7 +289414,7 @@ func (p *RecoveryPlan) finish() {
 	}
 	set := &p.Settings
 	need := map[string]bool{"buckets": slices.ContainsFunc(p.Uncovered, func(n string) bool { return strings.HasPrefix(n, "bucket:") }),
-		"owners": len(set.Owners) > 0, "tier_policy": set.TierPolicy != "", "protection": set.Protection != nil}
+		"owners": len(set.Owners) > 0, "tier_policy": set.TierPolicy != "", "protection": set.Protection != nil, "generation_rules": set.GenRules != ""}
 	for _, b := range set.Buckets { // a source carries them by bucket
 		need["versioning"] = need["versioning"] || b.Versioning && !carried["settings:"+b.Name]
 		need["lifecycle"] = need["lifecycle"] || b.Lifecycle != "" && !carried["settings:"+b.Name]
@@ -289387,6 +289546,7 @@ func (p *RecoveryPlan) compare(got *RecoveryPlan, accept ...string) RecoveryChec
 		diff("owner "+o.Name, x.State+" "+strings.Join(x.Buckets, ","), o.State+" "+strings.Join(o.Buckets, ","))
 	}
 	diff("tier policy", recoveryShort(got.Settings.TierPolicy), recoveryShort(p.Settings.TierPolicy))
+	diff("generation rules", recoveryShort(got.Settings.GenRules), recoveryShort(p.Settings.GenRules))
 	prot := func(x *RecoveryProtection) string {
 		if x == nil {
 			return ""
@@ -289584,6 +289744,19 @@ func (p *RecoveryPlan) applySettings(dir string, o recoveryOptions) (applied, re
 				return applied, rehomed, err
 			}
 			applied = append(applied, "tier policy")
+		}
+	}
+	if set.GenRules != "" { // DF241
+		if g, err := loadGenRules(dir); err != nil {
+			return applied, rehomed, err
+		} else if g == nil {
+			if g, err = parseGenRules([]byte(set.GenRules)); err != nil {
+				return applied, rehomed, recErr("generation rules: %v", err)
+			}
+			if err := saveGenRules(dir, g); err != nil {
+				return applied, rehomed, err
+			}
+			applied = append(applied, "generation rules")
 		}
 	}
 	s, err := openStoreWith(dir, true, true, false)
@@ -290413,7 +290586,8 @@ type listedVersion struct {
 	key            string
 	e              *objectEntry
 	latest, marker bool
-	prefix         bool // key is a common prefix
+	prefix         bool      // key is a common prefix
+	retained       time.Time // of a retained version: when (DF241: transitions count from it)
 }
 
 type listVersionsPage struct {
@@ -290516,7 +290690,7 @@ func (s *Store) listVersions(bucket, prefix, delimiter, keyMarker, idMarker stri
 					break
 				}
 				if versionShown(e) && e.versionID != id && versionMinted(e.versionID) <= behind {
-					add(listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: e == newest && versionMarker(e)})
+					add(listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: e == newest && versionMarker(e), retained: e.archivedAt})
 				}
 			}
 		}
@@ -290552,6 +290726,8 @@ func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery st
 		writeBucketOrInternalError(w, err, res)
 		return
 	}
+	rules, _ := srv.store.lifecycleOf(bucket)
+	now := time.Now()
 	id := func(v *listedVersion) string {
 		if !versions {
 			return "null"
@@ -290605,7 +290781,7 @@ func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery st
 		b = append(appendISO8601(append(b, "<LastModified>"...), at), "</LastModified>"...)
 		if !v.marker {
 			b = xmlAppendInt(xmlAppendETag(b, v.e.etag), "Size", v.e.size)
-			b = append(b, "<StorageClass>STANDARD</StorageClass>"...)
+			b = xmlAppendElem(b, "StorageClass", lifecycleClassOfRoot(rules, !v.latest, v.key, v.e, v.retained, now))
 		}
 		b = append(append(append(b, "</"...), name...), '>')
 	}
@@ -290651,6 +290827,7 @@ func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery st
 
 const (
 	objectLifecycleFeature = "objectlifecycle"
+	lifecycleShiftFeature  = "lifecycletransition" // rules with transitions (DF241): an older build would refuse to read them
 	zeros3LifecyclePath    = "/_zeros3/v1/lifecycle"
 	lifecycleMaxBody       = 1 << 20
 	lifecycleMaxRules      = 1000
@@ -290691,7 +290868,24 @@ type lifecycleSpec struct {
 	Expiration *lifecycleExpiration  `xml:"Expiration" json:",omitempty"`
 	Noncurrent *lifecycleNoncurrent  `xml:"NoncurrentVersionExpiration" json:"NoncurrentVersionExpiration,omitempty"`
 	Abort      *lifecycleAbortUpload `xml:"AbortIncompleteMultipartUpload" json:"AbortIncompleteMultipartUpload,omitempty"`
-	Rest       []lifecycleRest       `xml:",any" json:"-"`
+	// Transitions to storage classes, which are tiers here (DF241); absent from the record unless set.
+	Shifts    []lifecycleShiftSpec    `xml:"Transition" json:"Transitions,omitempty"`
+	OldShifts []lifecycleOldShiftSpec `xml:"NoncurrentVersionTransition" json:"NoncurrentVersionTransitions,omitempty"`
+	Rest      []lifecycleRest         `xml:",any" json:"-"`
+}
+
+type lifecycleShiftSpec struct {
+	Days  *int            `xml:"Days" json:",omitempty"`
+	Date  string          `xml:"Date,omitempty" json:",omitempty"`
+	Class string          `xml:"StorageClass" json:"StorageClass"`
+	Rest  []lifecycleRest `xml:",any" json:"-"`
+}
+
+type lifecycleOldShiftSpec struct {
+	Days  *int            `xml:"NoncurrentDays" json:"NoncurrentDays,omitempty"`
+	Newer *int            `xml:"NewerNoncurrentVersions" json:"NewerNoncurrentVersions,omitempty"`
+	Class string          `xml:"StorageClass" json:"StorageClass"`
+	Rest  []lifecycleRest `xml:",any" json:"-"`
 }
 
 type lifecycleFilter struct {
@@ -290749,7 +290943,17 @@ type lifecycleRule struct {
 	oldDays     int // NoncurrentVersionExpiration
 	newer       int
 	uploadsDays int
-	index       int // among the configuration's rules
+	index       int              // among the configuration's rules
+	shifts      []lifecycleShift // Transition: of objects, by their age
+	oldShifts   []lifecycleShift // NoncurrentVersionTransition: of retained versions, by the time they were replaced
+}
+
+// lifecycleShift is a transition: from the midnight UTC after days (or at date) on, what it covers asks for tier t, and S3 clients see class.
+type lifecycleShift struct {
+	days  int
+	date  time.Time
+	class string
+	t     tier
 }
 
 func parseLifecycleXML(b []byte) (*lifecycle, error) {
@@ -290858,8 +291062,55 @@ func newLifecycle(c lifecycleConfig) (*lifecycle, error) {
 		if more != nil && *more < 0 || less != nil && *less < 1 || more != nil && less != nil && *less-1 <= *more {
 			return bad("InvalidArgument", "rule %q: no object has such a size", r.ID)
 		}
-		if r.Expiration == nil && r.Noncurrent == nil && r.Abort == nil {
+		if r.Expiration == nil && r.Noncurrent == nil && r.Abort == nil && len(r.Shifts) == 0 && len(r.OldShifts) == 0 {
 			return bad("InvalidRequest", "rule %q: at least one action needs to be specified", r.ID)
+		}
+		for j := range r.Shifts {
+			x := &r.Shifts[j]
+			if err := unknown(x.Rest); err != nil {
+				return nil, err
+			}
+			sh, err := lifecycleClassOf(r.ID, x.Class)
+			if err != nil {
+				return nil, err
+			}
+			switch {
+			case (x.Days != nil) == (x.Date != ""):
+				return bad("MalformedXML", "rule %q: a Transition has one of Days and Date", r.ID)
+			case x.Days != nil && (*x.Days < 0 || *x.Days > lifecycleMaxDays):
+				return bad("InvalidArgument", "rule %q: Transition Days must be from 0 to %d", r.ID, lifecycleMaxDays)
+			case x.Days != nil:
+				sh.days = *x.Days
+			default:
+				if sh.date, err = parseLifecycleDate(x.Date); err != nil {
+					return nil, err
+				}
+				x.Date = sh.date.Format(time.RFC3339)
+			}
+			if slices.ContainsFunc(out.shifts, func(o lifecycleShift) bool { return o.class == sh.class }) {
+				return bad("InvalidArgument", "rule %q: two Transitions to %s", r.ID, sh.class)
+			}
+			out.shifts = append(out.shifts, sh)
+		}
+		for j := range r.OldShifts {
+			x := &r.OldShifts[j]
+			if err := unknown(x.Rest); err != nil {
+				return nil, err
+			}
+			sh, err := lifecycleClassOf(r.ID, x.Class)
+			if err != nil {
+				return nil, err
+			}
+			if x.Newer != nil {
+				return bad("NotImplemented", "rule %q: NewerNoncurrentVersions in a NoncurrentVersionTransition is not supported by ZeroS3; the bucket's rules are as they were", r.ID)
+			}
+			if x.Days == nil || *x.Days < 0 || *x.Days > lifecycleMaxDays {
+				return bad("InvalidArgument", "rule %q: NoncurrentDays of a NoncurrentVersionTransition must be from 0 to %d", r.ID, lifecycleMaxDays)
+			}
+			if sh.days = *x.Days; slices.ContainsFunc(out.oldShifts, func(o lifecycleShift) bool { return o.class == sh.class }) {
+				return bad("InvalidArgument", "rule %q: two NoncurrentVersionTransitions to %s", r.ID, sh.class)
+			}
+			out.oldShifts = append(out.oldShifts, sh)
 		}
 		if e := r.Expiration; e != nil {
 			if err := unknown(e.Rest); err != nil {
@@ -290972,6 +291223,75 @@ func (r *lifecycleRule) objectDue(created time.Time) (time.Time, bool) {
 		return lifecycleMidnight(created, r.days), true
 	}
 	return r.date, !r.date.IsZero()
+}
+
+// lifecycleClassOf is the tier of an S3 storage class that this store keeps readable as it is (DF241). The classes that S3 makes
+// clients restore before a read (GLACIER, DEEP_ARCHIVE) are refused rather than shown: a client would not read them.
+func lifecycleClassOf(rule, class string) (lifecycleShift, error) {
+	switch class {
+	case "STANDARD_IA", "ONEZONE_IA":
+		return lifecycleShift{class: class, t: tierWarm}, nil
+	case "GLACIER_IR":
+		return lifecycleShift{class: class, t: tierCold}, nil
+	case "GLACIER", "DEEP_ARCHIVE", "INTELLIGENT_TIERING", "STANDARD", "REDUCED_REDUNDANCY", "EXPRESS_ONEZONE", "OUTPOSTS", "SNOW":
+		return lifecycleShift{}, &lifecycleError{"NotImplemented", fmt.Sprintf("rule %q: transitions to %s are not supported by ZeroS3, whose objects stay readable as they are: "+
+			"use STANDARD_IA or ONEZONE_IA (the warm tier) or GLACIER_IR (the cold tier); the bucket's rules are as they were", rule, class)}
+	}
+	return lifecycleShift{}, &lifecycleError{"InvalidStorageClass", fmt.Sprintf("rule %q: %q is no storage class", rule, class)}
+}
+
+// due is the first instant at which the transition applies to what was made (or replaced) at t.
+func (x *lifecycleShift) due(t time.Time) time.Time {
+	if !x.date.IsZero() {
+		return x.date
+	}
+	return lifecycleMidnight(t, x.days) // t and the days, rounded up to a midnight UTC, as in S3
+}
+
+// shifting says whether some enabled rule has a transition.
+func (l *lifecycle) shifting() bool {
+	return l != nil && slices.ContainsFunc(l.rules, func(r lifecycleRule) bool { return len(r.shifts)+len(r.oldShifts) > 0 })
+}
+
+// shiftAt is the coldest transition that rules give an object (old: a retained version) of key and size, made (or replaced) at t,
+// at the instant now; ok false: none.
+func (l *lifecycle) shiftAt(old bool, key string, size int64, t, now time.Time) (x lifecycleShift, ok bool) {
+	if l == nil {
+		return x, false
+	}
+	for i := range l.rules {
+		r := &l.rules[i]
+		if !strings.HasPrefix(key, r.prefix) || !r.fits(size) {
+			continue
+		}
+		l := r.shifts
+		if old {
+			l = r.oldShifts
+		}
+		for _, y := range l {
+			if !y.due(t).After(now) && (!ok || y.t > x.t) {
+				x, ok = y, true
+			}
+		}
+	}
+	return x, ok
+}
+
+// lifecycleClassOfRoot is the storage class that S3 clients are told of an object (old: a version retained at retained) by rules at
+// now (DF241): that of the coldest transition due, which the tier policy then asks for, or STANDARD. The bytes move with the next
+// placement pass (`serve -maintenance-placement`, `tier rebalance`). The time is that in the manifest's ID, as for the tiers.
+func lifecycleClassOfRoot(rules *lifecycle, old bool, key string, e *objectEntry, retained, now time.Time) string {
+	if !rules.shifting() || e == nil {
+		return "STANDARD"
+	}
+	at, ok := uuidTime(e.manifestUUID)
+	if old {
+		at, ok = retained, !retained.IsZero()
+	}
+	if x, due := rules.shiftAt(old, key, e.size, at, now); ok && due {
+		return x.class
+	}
+	return "STANDARD"
 }
 
 // objectDue is the first instant at which one of rules, whose prefixes key may or may not have, ends an object, and that rule.
@@ -291137,6 +291457,18 @@ type LifecycleReport struct {
 	Next    *time.Time       `json:"next,omitempty"`    // nothing of what there is falls due before
 	Millis  int64            `json:"ms"`
 	Error   string           `json:"error,omitempty"`
+	// Classes is a plan's count of what transitions give a class other than STANDARD at the instant (DF241): its tier is asked
+	// for from then on, and the bytes move with the next placement pass.
+	Classes map[string]*LifecycleClass `json:"classes,omitempty"`
+}
+
+// LifecycleClass is what has one storage class by the rules (DF241).
+type LifecycleClass struct {
+	Tier         string `json:"tier"`
+	Objects      int64  `json:"objects,omitempty"`
+	ObjectBytes  int64  `json:"object_bytes,omitempty"`
+	Versions     int64  `json:"versions,omitempty"`
+	VersionBytes int64  `json:"version_bytes,omitempty"`
 }
 
 type lifecyclePass struct {
@@ -291642,6 +291974,11 @@ func (s *Store) setLifecycle(bucket string, l *lifecycle, attaching bool) error 
 			if err := cmp.Or(s.ensureStoreFormat(storeFormatVersionHistoryPrune), s.ensureFeature(objectLifecycleFeature)); err != nil {
 				return err
 			}
+			if l.shifting() { // older builds would not read such a record (DF241)
+				if err := s.ensureFeature(lifecycleShiftFeature); err != nil {
+					return err
+				}
+			}
 		}
 		text := l.record()
 		payload, err := json.Marshal(journalCreateBucketPayload{Bucket: bucket, CreatedAt: b.createdAt, Lifecycle: &text})
@@ -291839,6 +292176,9 @@ func (r *lifecycleRunner) loop(ctx context.Context) {
 		if at := r.s.stageSweep(ctx, r.now()); !at.IsZero() && (next.IsZero() || at.Before(next)) {
 			next = at
 		}
+		if at := r.s.genSweep(ctx, r.now()); !at.IsZero() && (next.IsZero() || at.Before(next)) { // generations (section 16zs4)
+			next = at
+		}
 		var wake <-chan time.Time
 		if len(names) > 0 { // look again, but never without a rest
 			wake = time.After(time.Second)
@@ -291970,6 +292310,12 @@ func (srv *Server) setExpirationOf(w http.ResponseWriter, bucket, key string, e 
 func (srv *Server) setExpirationRead(w http.ResponseWriter, r *http.Request, bucket, key string, e *objectEntry, man *servedManifest) {
 	if srv.store.anyLifecycle.Load() && !strings.Contains(r.URL.RawQuery, "versionId=") {
 		srv.setExpiration(w, bucket, key, e.size, func() (time.Time, error) { return man.man.CreatedAt, nil })
+		// and the class that a transition gives it, as S3 tells it (DF241); STANDARD is not told
+		if l, err := srv.store.lifecycleOf(bucket); err == nil && l.shifting() {
+			if c := lifecycleClassOfRoot(l, false, key, e, time.Time{}, time.Now()); c != "STANDARD" {
+				w.Header().Set("X-Amz-Storage-Class", c)
+			}
+		}
 	}
 }
 
@@ -292013,7 +292359,72 @@ func (s *Store) planLifecycle(ctx context.Context, req lifecycleRequest) (Lifecy
 	if req.At != nil {
 		now = *req.At
 	}
-	return s.runLifecycle(ctx, req.Bucket, l, now, true, nil)
+	rep, err := s.runLifecycle(ctx, req.Bucket, l, now, true, nil)
+	if err == nil && l.shifting() {
+		rep.Classes, err = s.lifecycleClasses(ctx, req.Bucket, l, now)
+	}
+	return rep, err
+}
+
+// lifecycleClasses counts the objects and retained versions of bucket that rules give a class other than STANDARD at now (DF241).
+// Like ListObjectVersions it reads views of one moment; what is gone by the time is gone from the plan, too.
+func (s *Store) lifecycleClasses(ctx context.Context, bucket string, l *lifecycle, now time.Time) (map[string]*LifecycleClass, error) {
+	out := map[string]*LifecycleClass{}
+	add := func(class string) *LifecycleClass {
+		if out[class] == nil {
+			x, _ := lifecycleClassOf("", class)
+			out[class] = &LifecycleClass{Tier: x.t.String()}
+		}
+		return out[class]
+	}
+	lo := nsKey(bucket, "")
+	s.mu.Lock()
+	objs, release, err := s.nsObjectView(lo)
+	if err != nil {
+		s.mu.Unlock()
+		return nil, err
+	}
+	defer release()
+	hist, release2, err := s.nsHistoryView(lo)
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	defer release2()
+	for n := 0; objs.next() && bytes.HasPrefix(objs.key, []byte(lo)); n++ {
+		if n%4096 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		e, err := objs.value()
+		if err != nil {
+			return nil, s.nsFailed(err)
+		}
+		if c := lifecycleClassOfRoot(l, false, string(objs.key[len(lo):]), e, time.Time{}, now); c != "STANDARD" {
+			x := add(c)
+			x.Objects++
+			x.ObjectBytes += e.size
+		}
+	}
+	for n := 0; hist.next() && bytes.HasPrefix(hist.key, []byte(lo)); n++ {
+		if n%4096 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		rows, err := hist.value()
+		if err != nil {
+			return nil, s.nsFailed(err)
+		}
+		for _, e := range rows {
+			if versionMarker(e) {
+				continue
+			}
+			if c := lifecycleClassOfRoot(l, true, string(hist.key[len(lo):]), versionEntry(e), e.archivedAt, now); c != "STANDARD" {
+				x := add(c)
+				x.Versions++
+				x.VersionBytes += e.size
+			}
+		}
+	}
+	return out, nil
 }
 
 // handleLifecycle: GET is the state of the rules, POST carries them out now, POST ?plan says what a pass would do.
@@ -292069,7 +292480,8 @@ Rules by which a bucket's objects, retained versions, delete markers and unfinis
   run                            carry out all rules now; with -store on a stopped store
   get -bucket B                  the rules, in the JSON of the AWS command line
   put -bucket B FILE             replace them by FILE, JSON or XML
-  delete -bucket B               no rules any more`
+  delete -bucket B               no rules any more
+  generations COMMAND            rules that end generations of volumes, trees and record collections (DF241; generations -h)`
 
 func readLifecycleFile(name string) (*lifecycle, error) {
 	b, err := os.ReadFile(name)
@@ -292086,6 +292498,10 @@ func runLifecycleCLI(args []string) {
 	usage := func() { fmt.Fprintln(os.Stderr, lifecycleUsage); os.Exit(2) }
 	if len(args) == 0 {
 		usage()
+	}
+	if args[0] == "generations" { // section 16zs4
+		runGenLifecycleCLI(args[1:])
+		return
 	}
 	f := flag.NewFlagSet("lifecycle "+args[0], flag.ExitOnError)
 	f.Usage = func() { fmt.Fprintln(f.Output(), lifecycleUsage) }
@@ -293981,6 +294397,1034 @@ func runChanges(args []string) {
 			}
 			q.After = end.Cursor
 		}
+	}
+}
+
+// =============================================================================
+// 16zs4. Lifecycle rules of generations: volumes, trees and record collections, with plans that say what stays and why (DF241)
+//
+// Objects have had rules since DF203: S3's, carried out by the server at midnights. A generation of a volume, a file tree or a
+// record collection could only be ended by count, one root at a time (`retain -keep N`), by whoever remembered to, and
+// nobody could tell before what that would free or what it would leave behind: captures, capsules, derivations, branch bases,
+// pools and views keep generations, and retention passed over them without a word.
+//
+// Rules. A file of the store, GENERATION_RULES.json, written durably as the tier policy is; no root, frame or record holds
+// it, so older builds see a store without rules and keep everything. A rule selects roots by kind (volume, tree, records),
+// by an owner's name (section 16zn) or by one ID; of the rules that select a root the most specific is its rule: an ID before an
+// owner with a kind, before an owner, before a kind, before all. Capture series (section 16zj) are not selected, since a
+// capture is ended with what was made for it by `capture prune`, nor are owners' records. A rule says:
+//
+//	noncurrent_days   a generation ends at the midnight UTC after this many days have passed since the next one was published,
+//	                  as S3's NoncurrentDays count from what replaced a version
+//	newer_noncurrent  of the older generations, the newest so many stay whatever their age (NewerNoncurrentVersions)
+//
+// The newest generation of a root never ends by a rule. A rule only ends: whatever keeps a generation keeps it, and the reason
+// is said. What keeps one is what retention has always passed over or refused: a capture names it (also a capsule, a workspace's or
+// a derivation's record, which are captures), it is the generation that a tree and a branch of it have in common (DF238), a pool
+// keeps it here, or something reads it now (a view, a mount, an export).
+//
+// Plan. `lifecycle generations plan` reads the rules (or a file of rules not yet set), every root they select and every
+// hold, and writes what would end at an instant, what stays and why, when the next falls due, and what ending it releases: the
+// records that only those generations reach, measured by the scan of storage accounting (section 16zo) with the generations
+// that end as one owner. Unique bytes are exact; local and remote bytes are what the store allocates to those records now,
+// which gc and repack release (their share of a pack's coding stays while others use it). Nothing is predicted: what the
+// plan has not measured it does not say.
+//
+// Run. A pass removes, root by root and oldest first, what the rules end at its instant, deciding again for each generation as
+// it removes it: a hold that came since (a view opened, a capture taken) keeps it, so does a rule that was changed. With a
+// plan, a pass removes only what the plan named and the rules in force still end, and only generations of the commitment the
+// plan saw: a plan is a bound, never an authority. A pass can be bounded (-max) and cut anywhere: what it removed is
+// removed, the next pass finds the rest. `serve` carries the rules out at midnights UTC, after the buckets' rules, and when
+// they are set.
+// =============================================================================
+
+const (
+	genRulesFile         = "GENERATION_RULES.json"
+	genRulesFormat       = "zeros3-generation-rules"
+	genRulesVersion      = 1
+	genPlanFormat        = "zeros3-generation-plan"
+	genPlanVersion       = 1
+	genRulesMax          = 1000
+	genRulesMaxBody      = 1 << 20
+	zeros3GenRulesPath   = "/_zeros3/v1/lifecycle/generations"
+	hookGenerationRemove = "generation-lifecycle-remove" // the generation is decided; nothing is removed yet
+)
+
+var (
+	errNoGenRules = errors.New("the store has no lifecycle rules for generations")
+	errGenRules   = errors.New("lifecycle rules of generations")
+	genKinds      = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind, "records": recordKind}
+)
+
+func genErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errGenRules}, a...)...)
+}
+
+// GenRules is the file of rules.
+type GenRules struct {
+	Format  string    `json:"format"`
+	Version int       `json:"version"`
+	Rules   []GenRule `json:"rules"`
+}
+
+// GenRule is one rule.
+type GenRule struct {
+	ID     string `json:"id"`
+	Status string `json:"status,omitempty"` // Enabled (also ""), Disabled
+	Kind   string `json:"kind,omitempty"`   // volume, tree, records; "": all three
+	Owner  string `json:"owner,omitempty"`  // an owner's name
+	Root   string `json:"root,omitempty"`   // one ID
+	Days   int    `json:"noncurrent_days"`
+	Newer  int    `json:"newer_noncurrent,omitempty"`
+}
+
+// genRules is a validated set, and the SHA-256 of its canonical JSON, which a plan records.
+type genRules struct {
+	file   GenRules
+	digest string
+}
+
+func (r *GenRule) rank() int {
+	n := 0
+	if r.Root != "" {
+		n += 4
+	}
+	if r.Owner != "" {
+		n += 2
+	}
+	if r.Kind != "" {
+		n++
+	}
+	return n
+}
+
+func (r *GenRule) selects(kind, id, owner string) bool {
+	return (r.Kind == "" || r.Kind == kind) && (r.Owner == "" || r.Owner == owner) && (r.Root == "" || r.Root == id)
+}
+
+func parseGenRules(b []byte) (*genRules, error) {
+	var f GenRules
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&f); err != nil {
+		return nil, genErr("%v", err)
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return nil, genErr("data after the rules")
+	}
+	if f.Format == "" && f.Version == 0 { // a file written by hand
+		f.Format, f.Version = genRulesFormat, genRulesVersion
+	}
+	if f.Format != genRulesFormat || f.Version != genRulesVersion {
+		return nil, genErr("format %q version %d is not one of this build", f.Format, f.Version)
+	}
+	if len(f.Rules) == 0 || len(f.Rules) > genRulesMax {
+		return nil, genErr("1 to %d rules", genRulesMax)
+	}
+	ids, sel := map[string]bool{}, map[[3]string]bool{}
+	for i := range f.Rules {
+		r := &f.Rules[i]
+		if r.ID == "" {
+			r.ID = fmt.Sprint(i + 1)
+		}
+		switch {
+		case len(r.ID) > 255 || ids[r.ID] || strings.ContainsFunc(r.ID, func(c rune) bool { return c < ' ' || c == 0x7f || c == utf8.RuneError }):
+			return nil, genErr("rule %d: IDs are unique, printable and at most 255 bytes long", i+1)
+		case r.Status != "" && r.Status != "Enabled" && r.Status != "Disabled":
+			return nil, genErr("rule %q: status is Enabled or Disabled", r.ID)
+		case r.Kind != "" && genKinds[r.Kind] == nil:
+			return nil, genErr("rule %q: kind is volume, tree or records", r.ID)
+		case r.Root != "" && !validSnapshotUUID(r.Root):
+			return nil, genErr("rule %q: %q is not the ID of a root", r.ID, r.Root)
+		case r.Root != "" && r.Owner != "":
+			return nil, genErr("rule %q: a rule for one root names no owner", r.ID)
+		case r.Owner != "" && (len(r.Owner) > 255 || !utf8.ValidString(r.Owner)):
+			return nil, genErr("rule %q: an owner's name is at most 255 bytes of UTF-8", r.ID)
+		case r.Days < 1 || r.Days > lifecycleMaxDays:
+			return nil, genErr("rule %q: noncurrent_days is from 1 to %d", r.ID, lifecycleMaxDays)
+		case r.Newer < 0 || r.Newer > 1000:
+			return nil, genErr("rule %q: newer_noncurrent is from 0 to 1000", r.ID)
+		}
+		ids[r.ID] = true
+		if k := [3]string{r.Kind, r.Owner, r.Root}; sel[k] {
+			return nil, genErr("rule %q selects what an earlier rule selects", r.ID)
+		} else {
+			sel[k] = true
+		}
+	}
+	c, err := json.Marshal(f)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(c)
+	return &genRules{file: f, digest: hex.EncodeToString(sum[:])}, nil
+}
+
+// ruleOf is the enabled rule of a root, nil if none selects it.
+func (g *genRules) ruleOf(kind, id, owner string) *GenRule {
+	var best *GenRule
+	for i := range g.file.Rules {
+		r := &g.file.Rules[i]
+		if r.Status != "Disabled" && r.selects(kind, id, owner) && (best == nil || r.rank() > best.rank()) {
+			best = r
+		}
+	}
+	return best
+}
+
+// loadGenRules reads the store's rules; nil without a file.
+func loadGenRules(root string) (*genRules, error) {
+	b, err := os.ReadFile(filepath.Join(root, genRulesFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	g, err := parseGenRules(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", genRulesFile, err)
+	}
+	return g, nil
+}
+
+// SetGenRules replaces the store's rules, or removes them (nil): stage, fsync, rename, fsync, as the tier policy.
+func (s *Store) SetGenRules(g *genRules) error {
+	if s.sharedOpen {
+		return genErr("the store is open read-only")
+	}
+	s.genMu.Lock()
+	err := saveGenRules(s.root, g)
+	s.genMu.Unlock()
+	if err == nil {
+		s.lifecycleRun.Load().poke(false)
+	}
+	return err
+}
+
+// saveGenRules writes the rules of the store at root, or removes them (nil).
+func saveGenRules(root string, g *genRules) error {
+	path := filepath.Join(root, genRulesFile)
+	if g == nil {
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		return syncDir(root)
+	}
+	b, err := json.MarshalIndent(g.file, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp := filepath.Join(root, "tmp")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return err
+	}
+	if err := writeFileDurable(tmp, path, append(b, '\n')); err != nil {
+		return err
+	}
+	return syncDir(root)
+}
+
+// ---- holds: what keeps a generation, said ----------------------------------------------
+
+// genHoldCtx is what the holds of many roots share in one plan or run: the captured generations, read once, and the heads of trees.
+// A run decides again by what holds a generation when it removes it, so a context that is older than that moment only names.
+type genHoldCtx struct {
+	captured bool
+	heads    *ftHeads
+}
+
+// genHolds says why generations of id stay whatever rules say: the captures that name them, the capsules whose members they
+// are, the generation a tree has in common with a branch of it, the pools that keep them here, and the views and other readers
+// that read them now. Retention (retainRoots, removeRootsIf) decides by the same facts as it removes; this only names them.
+func (s *Store) genHolds(k *rootKind, id string, gens []uint64, hc *genHoldCtx) (map[uint64][]string, error) {
+	out := map[uint64][]string{}
+	add := func(g uint64, why string) {
+		if !slices.Contains(out[g], why) {
+			out[g] = append(out[g], why)
+		}
+	}
+	if hc == nil {
+		hc = &genHoldCtx{}
+	}
+	if !hc.captured { // what captures and capsules hold, known to s.vols from here on
+		if _, _, err := s.capturedRoots(); err != nil {
+			return nil, err
+		}
+		hc.captured = true
+	}
+	want := map[string]uint64{}
+	for _, g := range gens {
+		want[volKey(id, g)] = g
+	}
+	of := func(holder string) string {
+		sid, sg, ok := strings.Cut(holder, "/")
+		var n uint64
+		if _, err := fmt.Sscanf(sg, "%x", &n); ok && err == nil {
+			return volKeyOf(sid, n)
+		}
+		return holder
+	}
+	s.vols.mu.Lock()
+	for _, holder := range slices.Sorted(maps.Keys(s.vols.captured)) {
+		for _, m := range s.vols.captured[holder] {
+			if g, ok := want[m]; ok {
+				add(g, "capture "+of(holder))
+			}
+		}
+	}
+	for _, holder := range slices.Sorted(maps.Keys(s.vols.expHeld)) {
+		for _, m := range s.vols.expHeld[holder] {
+			if g, ok := want[m]; ok {
+				add(g, "capsule "+of(holder))
+			}
+		}
+	}
+	for _, g := range gens {
+		if s.vols.readers[volKey(id, g)] > 0 {
+			add(g, "read now")
+		}
+	}
+	s.vols.mu.Unlock()
+	s.views.mu.Lock()
+	for _, vid := range slices.Sorted(maps.Keys(s.views.m)) {
+		x := s.views.m[vid]
+		for _, m := range x.lease.Record.Members {
+			if m.Kind != "snapshot" && m.ID == id {
+				if _, ok := want[volKey(id, m.Generation)]; ok {
+					add(m.Generation, "view "+vid+" until "+x.lease.Record.Expires.UTC().Format(time.RFC3339))
+				}
+			}
+		}
+	}
+	s.views.mu.Unlock()
+	if k == fileTreeKind {
+		if hc.heads == nil {
+			var err error
+			if hc.heads, err = s.readFTHeads(); err != nil {
+				return nil, err
+			}
+		}
+		bases, err := s.ftHoldsIn(id, hc.heads)
+		if err != nil {
+			return nil, err
+		}
+		for g, why := range bases {
+			add(g, "branch base: "+why)
+		}
+	}
+	for _, g := range gens {
+		who, err := s.poolKept(volKey(id, g))
+		if err != nil {
+			return nil, err
+		}
+		for _, w := range who {
+			add(g, "pool "+w)
+		}
+	}
+	for _, l := range out {
+		slices.Sort(l)
+	}
+	return out, nil
+}
+
+// ---- plans -------------------------------------------------------------------------------
+
+// GenPlan is what rules end at an instant, what stays and why, and what ending it releases.
+type GenPlan struct {
+	Format   string        `json:"format"`
+	Version  int           `json:"version"`
+	Store    string        `json:"store_id"`
+	At       time.Time     `json:"at"`
+	Rules    string        `json:"rules_sha256"`
+	Roots    []GenPlanRoot `json:"roots"`
+	Ends     int           `json:"ends"`           // generations
+	Held     int           `json:"held"`           // due, and kept by something
+	Next     *time.Time    `json:"next,omitempty"` // nothing that stays falls due before
+	Released *UsageBytes   `json:"released,omitempty"`
+	Exact    bool          `json:"released_complete,omitempty"` // the scan met no damage
+	Measured string        `json:"released_measure,omitempty"`
+	Issues   []string      `json:"issues,omitempty"`
+}
+
+// GenPlanRoot is one root that a rule selects.
+type GenPlanRoot struct {
+	Kind        string       `json:"kind"`
+	ID          string       `json:"id"`
+	Owner       string       `json:"owner,omitempty"`
+	Rule        string       `json:"rule"`
+	Generations int          `json:"generations"`
+	Head        uint64       `json:"head"`
+	End         []GenPlanGen `json:"end,omitempty"`
+	Held        []GenPlanGen `json:"held,omitempty"`
+	Newer       int          `json:"kept_as_newer,omitempty"` // older generations that newer_noncurrent keeps
+	Young       int          `json:"not_due,omitempty"`
+	Next        *time.Time   `json:"next,omitempty"`
+}
+
+// GenPlanGen is a generation of a plan.
+type GenPlanGen struct {
+	Gen        uint64    `json:"generation"`
+	Commitment string    `json:"commitment"`
+	Created    time.Time `json:"created"`
+	Replaced   time.Time `json:"replaced"` // when the next one was published
+	Due        time.Time `json:"due"`
+	Bytes      int64     `json:"bytes"` // its apparent size
+	Why        []string  `json:"why,omitempty"`
+}
+
+// genRoot reads what a decision needs of a generation.
+func (s *Store) genRoot(k *rootKind, id string, g uint64) (created time.Time, commit [32]byte, size int64, err error) {
+	switch k {
+	case volumeKind:
+		r, err := s.VolumeRootAt(id, g)
+		if err != nil {
+			return created, commit, 0, err
+		}
+		return r.Created, r.commit, r.Size, nil
+	case fileTreeKind:
+		r, err := s.FileTreeRootAt(id, g)
+		if err != nil {
+			return created, commit, 0, err
+		}
+		return r.Created, r.commit, r.Counts.Bytes, nil
+	}
+	r, err := s.RecordsRootAt(id, g)
+	if err != nil {
+		return created, commit, 0, err
+	}
+	return r.Created, r.commit, r.KeyBytes + r.ValueBytes, nil
+}
+
+// genSelected lists the roots that rules select, by kind and ID, with their owners.
+func (s *Store) genSelected(g *genRules) (out []GenPlanRoot, err error) {
+	for _, kind := range []string{"records", "tree", "volume"} {
+		k := genKinds[kind]
+		ids, err := s.rootIDs(k)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range ids {
+			if isOwnerID(id) {
+				continue
+			}
+			owner := ""
+			if o := s.ownerOf(kind, id); o != nil {
+				owner = o.rec.Name
+			}
+			r := g.ruleOf(kind, id, owner)
+			if r == nil {
+				continue
+			}
+			if k == fileTreeKind {
+				if _, err := s.CaptureAt(id, 0, false); err == nil {
+					continue // a capture series: `capture prune`
+				}
+			}
+			out = append(out, GenPlanRoot{Kind: kind, ID: id, Owner: owner, Rule: r.ID})
+		}
+	}
+	return out, nil
+}
+
+// genDecide fills a selected root's decisions at now; ends are the generations that the rule ends and nothing holds.
+func (s *Store) genDecide(g *genRules, pr *GenPlanRoot, now time.Time, hc *genHoldCtx) error {
+	k := genKinds[pr.Kind]
+	r := g.ruleOf(pr.Kind, pr.ID, pr.Owner)
+	gens, err := s.rootGenerations(k, pr.ID)
+	if err != nil {
+		return err
+	}
+	pr.Generations, pr.End, pr.Held, pr.Newer, pr.Young, pr.Next = len(gens), nil, nil, 0, 0, nil
+	if len(gens) == 0 || r == nil {
+		return nil
+	}
+	pr.Head = gens[len(gens)-1]
+	var holds map[uint64][]string // read when a generation is due: most roots on most days have none
+	held := func(gen uint64) ([]string, error) {
+		if holds == nil {
+			var err error
+			if holds, err = s.genHolds(k, pr.ID, gens[:len(gens)-1], hc); err != nil {
+				return nil, err
+			}
+		}
+		return holds[gen], nil
+	}
+	next, _, _, err := s.genRoot(k, pr.ID, pr.Head)
+	if err != nil {
+		return err
+	}
+	for i := len(gens) - 2; i >= 0; i-- { // newest first: the next one's time is at hand
+		created, commit, size, err := s.genRoot(k, pr.ID, gens[i])
+		if errors.Is(err, k.none) {
+			continue // removed meanwhile
+		} else if err != nil {
+			return err
+		}
+		x := GenPlanGen{Gen: gens[i], Commitment: hex.EncodeToString(commit[:]), Created: created, Replaced: next, Bytes: size,
+			Due: lifecycleMidnight(next, r.Days)}
+		next = created
+		switch nth := len(gens) - 1 - i; {
+		case nth <= r.Newer:
+			pr.Newer++
+		case x.Due.After(now):
+			pr.Young++
+			if pr.Next == nil || x.Due.Before(*pr.Next) {
+				pr.Next = &x.Due
+			}
+		default:
+			why, err := held(x.Gen)
+			if err != nil {
+				return err
+			}
+			if x.Why = why; len(why) > 0 {
+				pr.Held = append(pr.Held, x)
+			} else {
+				pr.End = append(pr.End, x)
+			}
+		}
+	}
+	slices.Reverse(pr.End) // oldest first, as they are removed
+	slices.Reverse(pr.Held)
+	return nil
+}
+
+// PlanGenLifecycle is what rules (the store's, or g) end at now, and, with measure, what that releases.
+func (s *Store) PlanGenLifecycle(g *genRules, now time.Time, measure bool) (*GenPlan, error) {
+	if g == nil {
+		var err error
+		if g, err = loadGenRules(s.root); err != nil {
+			return nil, err
+		} else if g == nil {
+			return nil, errNoGenRules
+		}
+	}
+	p := &GenPlan{Format: genPlanFormat, Version: genPlanVersion, Store: s.formatSnapshot().StoreID, At: now.UTC(), Rules: g.digest, Roots: []GenPlanRoot{}}
+	roots, err := s.genSelected(g)
+	if err != nil {
+		return nil, err
+	}
+	ends := map[string]bool{}
+	hc := &genHoldCtx{}
+	for i := range roots {
+		pr := &roots[i]
+		if err := s.genDecide(g, pr, now, hc); errors.Is(err, genKinds[pr.Kind].none) {
+			continue
+		} else if err != nil {
+			return nil, fmt.Errorf("%s %s: %w", pr.Kind, pr.ID, err)
+		}
+		p.Ends += len(pr.End)
+		p.Held += len(pr.Held)
+		for _, x := range pr.End {
+			ends[pr.Kind+":"+pr.ID+"/"+fmt.Sprint(x.Gen)] = true
+		}
+		if pr.Next != nil && (p.Next == nil || pr.Next.Before(*p.Next)) {
+			p.Next = pr.Next
+		}
+		p.Roots = append(p.Roots, *pr)
+	}
+	if measure && len(ends) > 0 {
+		rep, err := s.Usage(UsageOptions{Separate: true, Owner: func(r UsageRoot) string {
+			if r.Gen > 0 && ends[r.Kind+":"+r.ID+"/"+fmt.Sprint(r.Gen)] {
+				return "ends"
+			}
+			return "stays"
+		}})
+		if err != nil {
+			return nil, err
+		}
+		for _, o := range rep.Owners {
+			if o.Owner == "ends" {
+				b := o.Total.Exclusive
+				p.Released = &b
+				if o.Total.Versions != int64(len(ends)) {
+					p.Issues = append(p.Issues, fmt.Sprintf("the scan met %d of the %d generations that end", o.Total.Versions, len(ends)))
+				}
+			}
+		}
+		if p.Released == nil {
+			p.Released = &UsageBytes{}
+		}
+		p.Exact = rep.Complete
+		p.Measured = "records that only the ending generations reach (storage accounting): unique bytes exactly, local and remote as allocated now"
+		for _, iss := range rep.Issues {
+			p.Issues = append(p.Issues, iss.Kind+" "+iss.Subject+": "+iss.Detail)
+		}
+	}
+	return p, nil
+}
+
+// ---- passes ------------------------------------------------------------------------------
+
+// GenRun is what a pass did.
+type GenRun struct {
+	At      time.Time       `json:"at"`
+	Rules   string          `json:"rules_sha256"`
+	Plan    bool            `json:"by_plan,omitempty"`
+	Removed []GenRunRemoved `json:"removed"`
+	Kept    []GenRunKept    `json:"kept,omitempty"` // named by a plan, or due, and not removed
+	Left    int             `json:"left,omitempty"` // due, beyond -max
+	Next    *time.Time      `json:"next,omitempty"`
+	Millis  int64           `json:"ms"`
+}
+
+type GenRunRemoved struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Gen  uint64 `json:"generation"`
+}
+
+type GenRunKept struct {
+	GenRunRemoved
+	Why string `json:"why"`
+}
+
+// RunGenLifecycle removes what the store's rules end at now, at most max generations (0: all). With a plan, only what it names
+// and the rules still end, at the commitments it saw.
+func (s *Store) RunGenLifecycle(ctx context.Context, plan *GenPlan, now time.Time, max int) (*GenRun, error) {
+	start := time.Now()
+	g, err := loadGenRules(s.root)
+	if err != nil {
+		return nil, err
+	} else if g == nil {
+		return nil, errNoGenRules
+	}
+	if s.sharedOpen {
+		return nil, genErr("the store is open read-only")
+	}
+	if plan != nil && plan.Store != s.formatSnapshot().StoreID {
+		return nil, genErr("the plan is of store %s", plan.Store)
+	}
+	s.genMu.Lock()
+	defer s.genMu.Unlock()
+	run := &GenRun{At: now.UTC(), Rules: g.digest, Plan: plan != nil, Removed: []GenRunRemoved{}}
+	type want struct {
+		commit string
+		named  bool
+	}
+	var named map[string]want
+	if plan != nil {
+		named = map[string]want{}
+		for _, pr := range plan.Roots {
+			for _, x := range pr.End {
+				named[pr.Kind+":"+volKeyOf(pr.ID, x.Gen)] = want{x.Commitment, true}
+			}
+		}
+	}
+	roots, err := s.genSelected(g)
+	if err != nil {
+		return nil, err
+	}
+	kept := func(pr *GenPlanRoot, gen uint64, why string) {
+		run.Kept = append(run.Kept, GenRunKept{GenRunRemoved{pr.Kind, pr.ID, gen}, why})
+	}
+	hc, snap := &genHoldCtx{}, &retainSnap{share: true}
+	for i := range roots {
+		pr := &roots[i]
+		if ctx.Err() != nil {
+			return run, ctx.Err()
+		}
+		k := genKinds[pr.Kind]
+		if err := s.genDecide(g, pr, now, hc); errors.Is(err, k.none) {
+			continue
+		} else if err != nil {
+			return run, fmt.Errorf("%s %s: %w", pr.Kind, pr.ID, err)
+		}
+		if pr.Next != nil && (run.Next == nil || pr.Next.Before(*run.Next)) {
+			run.Next = pr.Next
+		}
+		for _, x := range pr.Held {
+			key := pr.Kind + ":" + volKeyOf(pr.ID, x.Gen)
+			if plan == nil || named[key].named {
+				kept(pr, x.Gen, strings.Join(x.Why, "; "))
+				delete(named, key)
+			}
+		}
+		for _, x := range pr.End {
+			key := pr.Kind + ":" + volKeyOf(pr.ID, x.Gen)
+			if plan != nil {
+				w := named[key]
+				if !w.named {
+					continue // not in the plan
+				}
+				delete(named, key)
+				if w.commit != x.Commitment {
+					kept(pr, x.Gen, "not the generation the plan saw")
+					continue
+				}
+			}
+			if max > 0 && len(run.Removed) >= max {
+				run.Left++
+				continue
+			}
+			fireTestHook(hookGenerationRemove)
+			n, err := s.retainRootsIn(k, pr.ID, []uint64{x.Gen}, snap) // decides again by what holds it now
+			if err != nil {
+				return run, fmt.Errorf("%s %s: %w", pr.Kind, volKeyOf(pr.ID, x.Gen), err)
+			}
+			if n == 0 {
+				why := "kept by what holds it now"
+				if h, err := s.genHolds(k, pr.ID, []uint64{x.Gen}, nil); err == nil && len(h[x.Gen]) > 0 {
+					why = strings.Join(h[x.Gen], "; ")
+				} else if _, _, _, err := s.genRoot(k, pr.ID, x.Gen); errors.Is(err, k.none) {
+					why = "removed meanwhile"
+				}
+				kept(pr, x.Gen, why)
+				continue
+			}
+			run.Removed = append(run.Removed, GenRunRemoved{pr.Kind, pr.ID, x.Gen})
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(named)) { // what a plan named and the rules in force do not end now
+		kind, rest, _ := strings.Cut(key, ":")
+		id, gs, _ := strings.Cut(rest, "@")
+		var gen uint64
+		fmt.Sscan(gs, &gen)
+		why := "the rules in force do not end it now"
+		if _, _, _, err := s.genRoot(genKinds[kind], id, gen); errors.Is(err, genKinds[kind].none) {
+			why = "removed meanwhile"
+		}
+		run.Kept = append(run.Kept, GenRunKept{GenRunRemoved{kind, id, gen}, why})
+	}
+	run.Millis = time.Since(start).Milliseconds()
+	if len(run.Removed) > 0 {
+		s.maintTouch()
+	}
+	return run, nil
+}
+
+// genSweep is the server's pass at midnights (section 16zs2's runner calls it): when rules are new, when a root fell due, or at a
+// midnight after the store published something. It returns when to look again.
+func (s *Store) genSweep(ctx context.Context, now time.Time) time.Time {
+	k := &s.genSeen
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	g, err := loadGenRules(s.root)
+	if err != nil || g == nil {
+		if err != nil && k.err != err.Error() {
+			log.Printf("zeros3: %v", err)
+		}
+		if k.err = ""; err != nil {
+			k.err = err.Error()
+		}
+		return time.Time{}
+	}
+	s.vols.mu.Lock()
+	published := s.vols.published
+	s.vols.mu.Unlock()
+	if k.rules == g.digest && (k.next.IsZero() || k.next.After(now)) && (published == k.published || k.look.After(now)) {
+		return cmp.Or(k.next, k.look)
+	}
+	k.mu.Unlock()
+	run, err := s.RunGenLifecycle(ctx, nil, now, 0)
+	k.mu.Lock()
+	if err != nil {
+		if ctx.Err() == nil {
+			log.Printf("zeros3: lifecycle rules of generations: %v", err)
+		}
+		k.err = err.Error()
+		return now.Add(lifecycleRetry)
+	}
+	k.rules, k.published, k.look, k.last, k.err = g.digest, published, lifecycleMidnight(now, 0), run, ""
+	k.next = time.Time{}
+	if run.Next != nil {
+		k.next = *run.Next
+	}
+	if len(run.Removed) > 0 {
+		line, _ := json.Marshal(run)
+		log.Printf("zeros3: lifecycle of generations: %s", line)
+	}
+	if len(run.Kept) > 0 && k.next.IsZero() || len(run.Kept) > 0 && k.next.After(now.Add(lifecycleRetry)) {
+		k.next = now.Add(lifecycleRetry) // what is held is tried again
+	}
+	return cmp.Or(k.next, k.look)
+}
+
+// genSeen is the server's last pass.
+type genSeen struct {
+	mu        sync.Mutex
+	rules     string
+	published uint64
+	look      time.Time
+	next      time.Time
+	last      *GenRun
+	err       string
+}
+
+// GenStatus is GET of the rules' path.
+type GenStatus struct {
+	Rules *GenRules `json:"rules,omitempty"`
+	Last  *GenRun   `json:"last,omitempty"`
+	Next  string    `json:"next,omitempty"`
+	Error string    `json:"error,omitempty"`
+}
+
+// ---- server ------------------------------------------------------------------------------
+
+type genRequest struct {
+	Rules json.RawMessage `json:"rules,omitempty"` // of a plan: rules not yet set
+	At    *time.Time      `json:"at,omitempty"`
+	Plan  *GenPlan        `json:"plan,omitempty"` // of a run
+	Max   int             `json:"max,omitempty"`
+	Bytes *bool           `json:"measure,omitempty"` // of a plan: what ending releases (default true)
+}
+
+func (srv *Server) handleGenLifecycle(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3GenRulesPath, check, genRulesMaxBody)
+	if !ok {
+		return
+	}
+	fail := func(err error) {
+		switch {
+		case errors.Is(err, errNoGenRules):
+			writeSyncError(w, http.StatusNotFound, "NoSuchLifecycleConfiguration", err.Error())
+		case errors.Is(err, errGenRules):
+			writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+		default:
+			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+		}
+	}
+	req := genRequest{}
+	if r.Method == http.MethodPost && len(body) > 0 {
+		d := json.NewDecoder(bytes.NewReader(body))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&req); err != nil {
+			fail(genErr("%v", err))
+			return
+		}
+	}
+	now := time.Now()
+	if req.At != nil {
+		now = *req.At
+	}
+	switch {
+	case r.Method == http.MethodGet && rawQuery == "":
+		g, err := loadGenRules(s.root)
+		st := GenStatus{}
+		if err != nil {
+			st.Error = err.Error()
+		} else if g != nil {
+			st.Rules = &g.file
+		}
+		k := &s.genSeen
+		k.mu.Lock()
+		st.Last = k.last
+		if !k.next.IsZero() {
+			st.Next = k.next.Format(time.RFC3339)
+		}
+		if st.Error == "" {
+			st.Error = k.err
+		}
+		k.mu.Unlock()
+		writeSyncJSON(w, http.StatusOK, st)
+	case r.Method == http.MethodPut && rawQuery == "":
+		g, err := parseGenRules(body)
+		if err == nil {
+			err = s.SetGenRules(g)
+		}
+		if err != nil {
+			fail(err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, g.file)
+	case r.Method == http.MethodDelete && rawQuery == "":
+		if err := s.SetGenRules(nil); err != nil {
+			fail(err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	case r.Method == http.MethodPost && rawQuery == "plan=":
+		var g *genRules
+		if len(req.Rules) > 0 {
+			var err error
+			if g, err = parseGenRules(req.Rules); err != nil {
+				fail(err)
+				return
+			}
+		}
+		p, err := s.PlanGenLifecycle(g, now, req.Bytes == nil || *req.Bytes)
+		if err != nil {
+			fail(err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, p)
+	case r.Method == http.MethodPost && rawQuery == "run=":
+		run, err := s.RunGenLifecycle(r.Context(), req.Plan, now, req.Max)
+		if err != nil {
+			fail(err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, run)
+	default:
+		writeSyncError(w, http.StatusBadRequest, "InvalidRequest", "GET, PUT and DELETE the rules; POST ?plan= or ?run=")
+	}
+}
+
+// ---- CLI -----------------------------------------------------------------------------------
+
+const genLifecycleUsage = `usage: zeros3 lifecycle generations COMMAND (-store DIR | -endpoint URL) ...
+
+  put FILE                  the rules (GENERATION_RULES.json's form) replace the store's
+  get                       the store's rules
+  delete                    no rules: nothing ends by them
+  plan [-rules FILE] [-at RFC3339] [-out FILE] [-measure=false]
+                            what the rules (or those in FILE) end at the instant, what stays and why, and what ending it releases
+  run [-plan FILE] [-max N] remove what the rules end now; with a plan only what it names and the rules still end
+  status                    the server's last pass (online only)
+
+A rule: {"id","status","kind":"volume|tree|records","owner","root","noncurrent_days","newer_noncurrent"}; the most specific rule of a
+root is its rule. The newest generation never ends; a generation that a capture, capsule, branch, pool or view needs stays.`
+
+func runGenLifecycleCLI(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, genLifecycleUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("lifecycle generations "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), genLifecycleUsage) }
+	dir := f.String("store", "", "")
+	file := f.String("rules", "", "")
+	when := f.String("at", "", "")
+	out := f.String("out", "", "")
+	planFile := f.String("plan", "", "")
+	most := f.Int("max", 0, "")
+	measure := f.Bool("measure", true, "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	if remote == (*dir != "") || (cmd == "put") != (f.NArg() == 1) || f.NArg() > 1 || cmd == "status" && !remote ||
+		!slices.Contains([]string{"put", "get", "delete", "plan", "run", "status"}, cmd) {
+		usage()
+	}
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: lifecycle generations: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	req := genRequest{Max: *most, Bytes: measure}
+	if *when != "" {
+		at, err := time.Parse(time.RFC3339, *when)
+		fail(err)
+		req.At = &at
+	}
+	var rules []byte
+	if name := cmp.Or(*file, f.Arg(0)); name != "" {
+		var err error
+		rules, err = os.ReadFile(name)
+		fail(err)
+		_, err = parseGenRules(rules)
+		fail(err)
+		req.Rules = rules
+	}
+	if *planFile != "" {
+		b, err := os.ReadFile(*planFile)
+		fail(err)
+		var p GenPlan
+		fail(json.Unmarshal(b, &p))
+		if p.Format != genPlanFormat || p.Version != genPlanVersion {
+			fail(genErr("%s is no plan of this build", *planFile))
+		}
+		req.Plan = &p
+	}
+	print := func(v any) {
+		if p, ok := v.(*GenPlan); ok && *out != "" {
+			b, err := json.MarshalIndent(p, "", "  ")
+			fail(err)
+			fail(os.WriteFile(*out, append(b, '\n'), 0o644))
+		}
+		volPrint(v)
+	}
+	if remote {
+		call := func(method, query string, body []byte) []byte {
+			path := zeros3GenRulesPath
+			if query != "" {
+				path += "?" + query
+			}
+			resp, data, err := cfg.signAndDoLimit(context.Background(), method, path, body, nil, 64<<20)
+			fail(err)
+			if resp.StatusCode >= 300 {
+				fail(nativeError(resp, data))
+			}
+			return data
+		}
+		switch cmd {
+		case "put":
+			call(http.MethodPut, "", rules)
+		case "delete":
+			call(http.MethodDelete, "", nil)
+		case "get", "status":
+			var st GenStatus
+			fail(json.Unmarshal(call(http.MethodGet, "", nil), &st))
+			if cmd == "get" {
+				if st.Rules == nil {
+					fail(errNoGenRules)
+				}
+				volPrint(st.Rules)
+			} else {
+				volPrint(st)
+			}
+		case "plan", "run":
+			b, err := json.Marshal(req)
+			fail(err)
+			if cmd == "plan" {
+				var p GenPlan
+				fail(json.Unmarshal(call(http.MethodPost, "plan=", b), &p))
+				print(&p)
+			} else {
+				var run GenRun
+				fail(json.Unmarshal(call(http.MethodPost, "run=", b), &run))
+				print(&run)
+			}
+		}
+		return
+	}
+	var s *Store
+	var err error
+	if cmd == "plan" || cmd == "get" {
+		s, err = OpenStoreShared(*dir)
+		fail(err)
+		defer s.Close()
+	} else {
+		lock, lerr := acquireStoreLock(*dir, true)
+		fail(lerr)
+		defer lock.release()
+		s, err = OpenStore(*dir)
+		fail(err)
+		defer s.Close()
+	}
+	now := time.Now()
+	if req.At != nil {
+		now = *req.At
+	}
+	switch cmd {
+	case "put":
+		g, _ := parseGenRules(rules)
+		fail(s.SetGenRules(g))
+	case "delete":
+		fail(s.SetGenRules(nil))
+	case "get":
+		g, err := loadGenRules(s.root)
+		fail(err)
+		if g == nil {
+			fail(errNoGenRules)
+		}
+		volPrint(g.file)
+	case "plan":
+		var g *genRules
+		if rules != nil {
+			g, _ = parseGenRules(rules)
+		}
+		p, err := s.PlanGenLifecycle(g, now, *measure)
+		fail(err)
+		print(p)
+	case "run":
+		run, err := s.RunGenLifecycle(context.Background(), req.Plan, time.Now(), *most)
+		if run != nil {
+			print(run)
+		}
+		fail(err)
 	}
 }
 
@@ -302239,12 +303683,41 @@ func (s *Store) DeriveVerify(series string, gen uint64) (*DeriveVerified, error)
 // ftHolds are the generations of tree id that are the newest common generation of id with a tree it took from or that took from it,
 // and generation 1 of id where it stands for one that is gone.
 func (s *Store) ftHolds(id string) (map[uint64]string, error) {
+	return s.ftHoldsIn(id, nil)
+}
+
+// ftHeads are the heads of all trees and their lineages, read once for the holds of many trees (DF241: a plan of generation rules
+// decides every tree; reading every head for each tree made it quadratic in trees).
+type ftHeads struct {
+	ids   []string
+	heads map[string]*FileTreeRoot
+	lin   map[string]ftLineage
+}
+
+func (s *Store) readFTHeads() (*ftHeads, error) {
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return nil, err
+	}
+	h := &ftHeads{ids: ids, heads: map[string]*FileTreeRoot{}, lin: map[string]ftLineage{}}
+	for _, id := range ids {
+		if r, err := s.FileTreeRootAt(id, 0); err == nil {
+			h.heads[id], h.lin[id] = r, s.ftLineage(r)
+		}
+	}
+	return h, nil
+}
+
+// ftHoldsIn is ftHolds with the other trees' heads from c, read before; nil: read now. The tree's own head is read now.
+func (s *Store) ftHoldsIn(id string, c *ftHeads) (map[uint64]string, error) {
 	head, err := s.FileTreeRootAt(id, 0)
 	if err != nil {
 		return nil, err
 	}
-	ids, err := s.rootIDs(fileTreeKind)
-	if err != nil {
+	var ids []string
+	if c != nil {
+		ids = c.ids
+	} else if ids, err = s.rootIDs(fileTreeKind); err != nil {
 		return nil, err
 	}
 	mine := s.ftLineage(head)
@@ -302253,11 +303726,19 @@ func (s *Store) ftHolds(id string) (map[uint64]string, error) {
 		if other == id {
 			continue
 		}
-		oh, err := s.FileTreeRootAt(other, 0)
-		if err != nil {
-			continue
+		var oh *FileTreeRoot
+		var theirs ftLineage
+		if c != nil {
+			if oh = c.heads[other]; oh == nil {
+				continue
+			}
+			theirs = c.lin[other]
+		} else {
+			if oh, err = s.FileTreeRootAt(other, 0); err != nil {
+				continue
+			}
+			theirs = s.ftLineage(oh)
 		}
-		theirs := s.ftLineage(oh)
 		if _, ok := mine[other]; !ok {
 			if _, ok := theirs[id]; !ok {
 				continue
@@ -328239,7 +329720,7 @@ func (s *Store) RecordsCommit(id string, b *RecordBatch) (*RecordBatchResult, er
 	if err := k.flush(); err != nil {
 		return nil, err
 	}
-	r := &RecordsRoot{ID: head.ID, Gen: head.Gen + 1, Created: time.Now().UTC(), ParentGen: head.Gen, Parent: head.commit,
+	r := &RecordsRoot{ID: head.ID, Gen: head.Gen + 1, Created: ftNow().UTC(), ParentGen: head.Gen, Parent: head.commit,
 		OriginID: head.OriginID, OriginGen: head.OriginGen, Origin: head.Origin, Records: next.Records, KeyBytes: next.KeyBytes,
 		ValueBytes: next.ValueBytes, Note: b.Note, tree: next.tree}
 	if err := s.recPublish(r); err != nil {

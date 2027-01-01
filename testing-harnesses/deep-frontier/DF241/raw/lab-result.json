@@ -1,0 +1,245 @@
+{
+ "A": {
+  "before_allocated": 122851328,
+  "before_apparent": 122551079,
+  "after_allocated": 55308288,
+  "after_apparent": 55177172,
+  "after_full_repack_allocated": 52113408,
+  "after_full_repack_apparent": 51992247,
+  "plan_ends": 33,
+  "plan_held": 2,
+  "held": {
+   "01a2cec1@7": [
+    "branch base: the common generation with 01a2cec1-070d-7d2f-95df-cc9dff85cfda"
+   ],
+   "01a2cec1@5": [
+    "capture 01a2cec1-0d76-7ba5-9d01-fd89cd9b7516@1"
+   ]
+  },
+  "released": {
+   "unique_bytes": 70275745,
+   "local_allocated_bytes": 70684545,
+   "local_coding_bytes": 0,
+   "remote_recorded_bytes": 0,
+   "protection_allocated_bytes": 0
+  },
+  "closure": {
+   "closure_unique_bytes": 70275745,
+   "plan_unique_bytes": 70275745,
+   "ends": 33
+  },
+  "verify_after_run": {
+   "roots": {
+    "01a2cec1-0366-7a2b-bdfd-daa32dffb6d1": {
+     "generations": 14,
+     "model_ends": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10
+     ],
+     "model_held": [
+      7
+     ],
+     "on_disk": [
+      7,
+      11,
+      12,
+      13,
+      14
+     ],
+     "agree": true
+    },
+    "01a2cec1-0bcb-75ba-9972-0cf1e6fa81f6": {
+     "generations": 14,
+     "model_ends": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "model_held": [
+      5
+     ],
+     "on_disk": [
+      5,
+      13,
+      14
+     ],
+     "agree": true
+    },
+    "01a2cec1-070d-7d2f-95df-cc9dff85cfda": {
+     "generations": 4,
+     "model_ends": [
+      1
+     ],
+     "model_held": [],
+     "on_disk": [
+      2,
+      3,
+      4
+     ],
+     "agree": true
+    },
+    "01a2cec1-0366-7acd-9dec-d1415065b1b0": {
+     "generations": 15,
+     "model_ends": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "model_held": [],
+     "on_disk": [
+      13,
+      14,
+      15
+     ],
+     "agree": true
+    }
+   },
+   "e1": true,
+   "e5": true,
+   "exports": 0,
+   "mismatches": []
+  },
+  "verify_final": {
+   "e1": true,
+   "e5": true,
+   "exports": 11,
+   "mismatches": []
+  }
+ },
+ "C": {
+  "rounds": 10,
+  "same_as_A": true
+ },
+ "I": {
+  "keep": {
+   "01a2cec1-0366-7a2b-bdfd-daa32dffb6d1": 4,
+   "01a2cec1-070d-7d2f-95df-cc9dff85cfda": 3,
+   "01a2cec1-0bcb-75ba-9972-0cf1e6fa81f6": 2,
+   "01a2cec1-0366-7acd-9dec-d1415065b1b0": 3
+  },
+  "after_allocated": 55304192,
+  "after_apparent": 55176787,
+  "same_as_A": true,
+  "on_disk": {
+   "01a2cec1-0366-7a2b-bdfd-daa32dffb6d1": [
+    7,
+    11,
+    12,
+    13,
+    14
+   ],
+   "01a2cec1-0bcb-75ba-9972-0cf1e6fa81f6": [
+    5,
+    13,
+    14
+   ],
+   "01a2cec1-070d-7d2f-95df-cc9dff85cfda": [
+    2,
+    3,
+    4
+   ],
+   "01a2cec1-0366-7acd-9dec-d1415065b1b0": [
+    13,
+    14,
+    15
+   ]
+  }
+ },
+ "transitions": {
+  "classes": {
+   "GLACIER_IR": {
+    "tier": "cold",
+    "versions": 26,
+    "version_bytes": 40090582
+   },
+   "STANDARD_IA": {
+    "tier": "warm",
+    "objects": 2,
+    "object_bytes": 3164873
+   }
+  },
+  "cold_tier_bytes": 40133022,
+  "input_bytes": 43255455,
+  "rebalance": {
+   "dry_run": false,
+   "estimated": false,
+   "live_set_ok": true,
+   "policy_rules": 0,
+   "root_counts": {
+    "current": 2,
+    "history": 26,
+    "multipart": 0,
+    "snapshot": 0
+   },
+   "chunks_by_target": {
+    "cold": 592,
+    "hot": 0,
+    "warm": 41
+   },
+   "logical_bytes_by_target": {
+    "cold": 40090582,
+    "hot": 0,
+    "warm": 3164873
+   },
+   "chunks_requested": {
+    "cold": 592,
+    "hot": 0,
+    "warm": 41
+   },
+   "chunks_promoted_by_sharing": 0,
+   "loose_stay_hot": 0,
+   "loose_pack_warm": 0,
+   "loose_pack_cold": 0,
+   "loose_redundant": 0,
+   "loose_unpackable": 0,
+   "loose_packed": 0,
+   "loose_removed": 0,
+   "loose_packed_logical_bytes": 0,
+   "packs_total": 29,
+   "packs_compliant": 1,
+   "packs_whole_move": 28,
+   "packs_rewrite": 0,
+   "packs_redundant": 0,
+   "packs_deferred": 0,
+   "packs_recode": 0,
+   "dead_records_dropped": 0,
+   "dead_bytes_dropped": 0,
+   "misplaced_chunks": 633,
+   "misplaced_logical_bytes": 43255455,
+   "bytes_read": 43300739,
+   "bytes_written": 43300739,
+   "logical_bytes_rewritten": 0,
+   "packs_rewritten": 0,
+   "packs_moved": 28,
+   "packs_written": 0,
+   "packs_deleted": 0,
+   "write_amplification": 1.0010468968595985
+  },
+  "rebalance_seconds": 0.277649034,
+  "warm_tier_bytes": 3167925
+ }
+}

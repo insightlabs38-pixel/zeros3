@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // df243Scan is every record of a generation, key and value.
@@ -456,3 +457,73 @@ func TestDF243Workflow(t *testing.T) {
 }
 
 var series243 string
+
+// TestDF243Lifecycle: the features of the group over one collection. DF241's rules end old generations of a record collection
+// but the one a capture names, which the plan names as held; an archive of all then holds what stayed, and a recovery plan
+// carries the rules (DF241) and every generation (DF243): the restored store checks equal and has the rules.
+func TestDF243Lifecycle(t *testing.T) {
+	t0 := time.Now()
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	c := must2(s.RecordsCreate("log"))
+	for i := range 4 {
+		must2(s.RecordsCommit(c.ID, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: fmt.Sprintf("k%d", i), Value: []byte(strings.Repeat("v", 2000+i))}}}))
+		if i == 1 {
+			must2(s.CaptureTake(CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Name: "run", Operation: newUUIDv7(),
+				Members: []CaptureMember{{Name: "log", Kind: "records", ID: c.ID}}}, nil))
+		}
+	}
+	held := uint64(3) // generation 1 is the empty one; the capture took the head after the second batch
+	rules := df241Rules(t, GenRule{ID: "recs", Kind: "records", Days: 1})
+	mustOK(t, s.SetGenRules(rules))
+	now := t0.Add(3 * 24 * time.Hour)
+	p := must2(s.PlanGenLifecycle(rules, now, true))
+	var ends []uint64
+	for _, r := range p.Roots {
+		for _, g := range r.End {
+			ends = append(ends, g.Gen)
+		}
+		for _, g := range r.Held {
+			if g.Gen != held || !strings.Contains(strings.Join(g.Why, ";"), "capture") {
+				t.Fatalf("held %d for %q", g.Gen, g.Why)
+			}
+		}
+	}
+	slices.Sort(ends)
+	if !slices.Equal(ends, []uint64{1, 2, 4}) || p.Held != 1 {
+		t.Fatalf("ends %v, held %d", ends, p.Held)
+	}
+	must2(s.RunGenLifecycle(context.Background(), p, now, 0))
+	if g := must2(s.RecordsGenerations(c.ID)); !slices.Equal(g, []uint64{held, 5}) {
+		t.Fatalf("after the run: %v", g)
+	}
+	arch := filepath.Join(t.TempDir(), "all.zsa")
+	f := must2(os.Create(arch))
+	st := must2(writeArchive(s, nil, must2(s.archiveSelect(true, nil, nil)), f, archiveOptions{codec: archLZMA}))
+	mustOK(t, f.Close())
+	var gens []uint64
+	for _, r := range st.Roots {
+		if r.Kind == "records" {
+			gens = append(gens, r.Generation)
+		}
+	}
+	if !slices.Equal(gens, []uint64{held, 5}) {
+		t.Fatalf("archived %v", gens)
+	}
+	plan, pl := df235Plan(t, dir, []string{arch}, nil)
+	if len(pl.Uncovered) > 0 {
+		t.Fatalf("uncovered %q", pl.Uncovered)
+	}
+	dest := filepath.Join(t.TempDir(), "restored")
+	if rc, err := runRecovery(plan, dest, recoveryOptions{Archives: []string{arch}}); err != nil || !rc.Same {
+		t.Fatalf("recovery: %+v %v", rc, err)
+	}
+	d := must2(openStoreWith(dest, true, true, false))
+	defer d.Close()
+	if g := must2(d.RecordsGenerations(c.ID)); !slices.Equal(g, []uint64{held, 5}) {
+		t.Fatalf("restored generations %v", g)
+	}
+	if b, err := os.ReadFile(filepath.Join(dest, "GENERATION_RULES.json")); err != nil || !bytes.Contains(b, []byte(`"recs"`)) {
+		t.Fatalf("the rules did not come back: %v", err)
+	}
+}

@@ -123,12 +123,12 @@ func (s *Store) referenceReachability(deep bool, obs rootObserver) (reachability
 	// Build the final length map directly; retaining a second copy costs one
 	// hash-table entry per representation component during maintenance.
 	wantChunks := res.ChunkLength
-	want := func(scope rootScope, bucket, key string, chunks []chunkRef) {
+	want := func(scope rootScope, bucket, key string, chunks []chunkRef) { // the reference knows no transitions (DF241)
 		for _, c := range chunks {
 			wantChunks[c.SHA256] = c.Length
 		}
 		if obs != nil {
-			obs(scope, bucket, key, chunks)
+			obs(scope, bucket, key, rootAge{}, chunks)
 		}
 	}
 	// The optional representation of a live manifest is part of the same root:

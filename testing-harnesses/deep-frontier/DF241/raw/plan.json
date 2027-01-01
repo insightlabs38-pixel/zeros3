@@ -1,0 +1,355 @@
+{
+  "format": "zeros3-generation-plan",
+  "version": 1,
+  "store_id": "01a2cec1-0363-7c7d-8897-9a18f585a4e3",
+  "at": "2027-01-01T00:58:09.470363608Z",
+  "rules_sha256": "dab232d058279a2d4947a4ee5edfc58109083219a5c4bab750f085c35cfb23d0",
+  "roots": [
+    {
+      "kind": "tree",
+      "id": "01a2cec1-0366-7a2b-bdfd-daa32dffb6d1",
+      "rule": "trees",
+      "generations": 14,
+      "head": 14,
+      "end": [
+        {
+          "generation": 1,
+          "commitment": "e7d7322e385c00169993b93fb19a8b6905df7164a7c2151d049a9989d46f4bfd",
+          "created": "2025-04-26T09:45:36.149656Z",
+          "replaced": "2025-05-02T15:14:02.057834Z",
+          "due": "2025-08-01T00:00:00Z",
+          "bytes": 6525647
+        },
+        {
+          "generation": 2,
+          "commitment": "606a67ccfcbc8533dd20bf3339df6731ae86bef2e311ee3929e66e1e14ba665f",
+          "created": "2025-05-02T15:14:02.057834Z",
+          "replaced": "2025-07-30T21:50:15.401105Z",
+          "due": "2025-10-29T00:00:00Z",
+          "bytes": 6526986
+        },
+        {
+          "generation": 3,
+          "commitment": "c9cc8375c9016c1e6aef147e8450b019101fcf6153f86f59ee5854a4d7b4b546",
+          "created": "2025-07-30T21:50:15.401105Z",
+          "replaced": "2025-10-25T00:55:41.394958Z",
+          "due": "2026-01-24T00:00:00Z",
+          "bytes": 6111094
+        },
+        {
+          "generation": 4,
+          "commitment": "b53427d21d6472fe28e679a99df1781cf4900ddd57729d1cf1fef13969166cf7",
+          "created": "2025-10-25T00:55:41.394958Z",
+          "replaced": "2026-01-31T01:40:54.361896Z",
+          "due": "2026-05-02T00:00:00Z",
+          "bytes": 6062781
+        },
+        {
+          "generation": 5,
+          "commitment": "0bbe398ed5e369fee6be6c6b07b3ca65c18c1cea2d82c9e0df253d2206935bd1",
+          "created": "2026-01-31T01:40:54.361896Z",
+          "replaced": "2026-02-05T02:20:18.702334Z",
+          "due": "2026-05-07T00:00:00Z",
+          "bytes": 6130422
+        },
+        {
+          "generation": 6,
+          "commitment": "cb4bb01c6332448ae84025c490c9ee78ab4eabe445a953e26bec42db9171550f",
+          "created": "2026-02-05T02:20:18.702334Z",
+          "replaced": "2026-04-26T21:00:05.406488Z",
+          "due": "2026-07-26T00:00:00Z",
+          "bytes": 6130853
+        },
+        {
+          "generation": 8,
+          "commitment": "641a9cd4b3732a4f37803e61f4a8ad2ffebb7c259d1a87a760a17a53366089e4",
+          "created": "2026-05-04T19:02:21.248028Z",
+          "replaced": "2026-05-31T17:33:58.560975Z",
+          "due": "2026-08-30T00:00:00Z",
+          "bytes": 6270579
+        },
+        {
+          "generation": 9,
+          "commitment": "900d0e62d787677c4fe09fe538dda654d602a0ee244805df045e590a2ca3ece1",
+          "created": "2026-05-31T17:33:58.560975Z",
+          "replaced": "2026-07-29T21:57:56.407153Z",
+          "due": "2026-10-28T00:00:00Z",
+          "bytes": 6272320
+        },
+        {
+          "generation": 10,
+          "commitment": "716b068d7e11dd2167b6fd8f7e02620c96947da1884ba77a7bcb7319b21b1ba5",
+          "created": "2026-07-29T21:57:56.407153Z",
+          "replaced": "2026-08-04T22:51:14.148997Z",
+          "due": "2026-11-03T00:00:00Z",
+          "bytes": 6349220
+        }
+      ],
+      "held": [
+        {
+          "generation": 7,
+          "commitment": "3b023ac175e6c56fe36295ce6eb62e85a2fd51452a8025ff8a1d4fe023c7c53c",
+          "created": "2026-04-26T21:00:05.406488Z",
+          "replaced": "2026-05-04T19:02:21.248028Z",
+          "due": "2026-08-03T00:00:00Z",
+          "bytes": 6270704,
+          "why": [
+            "branch base: the common generation with 01a2cec1-070d-7d2f-95df-cc9dff85cfda"
+          ]
+        }
+      ],
+      "kept_as_newer": 2,
+      "not_due": 1,
+      "next": "2027-01-19T00:00:00Z"
+    },
+    {
+      "kind": "tree",
+      "id": "01a2cec1-070d-7d2f-95df-cc9dff85cfda",
+      "rule": "trees",
+      "generations": 4,
+      "head": 4,
+      "end": [
+        {
+          "generation": 1,
+          "commitment": "5fffc6e26a2edb253e72c8801ea6aabae75f7e5cc1f2a034b274a633d532a213",
+          "created": "2026-04-26T21:01:05.406488Z",
+          "replaced": "2026-05-04T20:02:21.248028Z",
+          "due": "2026-08-03T00:00:00Z",
+          "bytes": 6270704
+        }
+      ],
+      "kept_as_newer": 2
+    },
+    {
+      "kind": "tree",
+      "id": "01a2cec1-0bcb-75ba-9972-0cf1e6fa81f6",
+      "owner": "ci",
+      "rule": "ci",
+      "generations": 14,
+      "head": 14,
+      "end": [
+        {
+          "generation": 1,
+          "commitment": "70b8f9ac0fc9a8cc06544365b3f49f1bf3824df3b7ce870902b906f6f8af3497",
+          "created": "2025-05-14T20:09:29.182212Z",
+          "replaced": "2025-05-15T02:41:00.955072Z",
+          "due": "2025-06-15T00:00:00Z",
+          "bytes": 5095950
+        },
+        {
+          "generation": 2,
+          "commitment": "a3dbd1beb47a9c1658a1eb08ed10a175774d4577992e3d270046eede5f048d25",
+          "created": "2025-05-15T02:41:00.955072Z",
+          "replaced": "2025-05-20T14:02:53.503526Z",
+          "due": "2025-06-20T00:00:00Z",
+          "bytes": 5096341
+        },
+        {
+          "generation": 3,
+          "commitment": "df1c6e17c683a4eca4cfe4af1c20191e2db0a4a145ea33f0501ccc3f3d1304f2",
+          "created": "2025-05-20T14:02:53.503526Z",
+          "replaced": "2025-05-27T00:56:51.443474Z",
+          "due": "2025-06-27T00:00:00Z",
+          "bytes": 5098254
+        },
+        {
+          "generation": 4,
+          "commitment": "607c8344445b1179a27270b1b9d9f18cd0d50dd87755d2d4536825f2ea77c24f",
+          "created": "2025-05-27T00:56:51.443474Z",
+          "replaced": "2026-01-21T09:42:03.061959Z",
+          "due": "2026-02-21T00:00:00Z",
+          "bytes": 5097971
+        },
+        {
+          "generation": 6,
+          "commitment": "d5a7e235b0d7d0ebe073a0550023836ac5f5b82da8a7d58e61daa70872e1eeb4",
+          "created": "2026-01-25T22:38:17.252211Z",
+          "replaced": "2026-02-06T21:10:39.601535Z",
+          "due": "2026-03-09T00:00:00Z",
+          "bytes": 4620322
+        },
+        {
+          "generation": 7,
+          "commitment": "e3ac79298fd94ee00722c95ab2305e93630f3c3460c5129c128a0e094ede0ded",
+          "created": "2026-02-06T21:10:39.601535Z",
+          "replaced": "2026-02-08T15:08:40.206525Z",
+          "due": "2026-03-11T00:00:00Z",
+          "bytes": 4612112
+        },
+        {
+          "generation": 8,
+          "commitment": "3c8775649845ef062b0dee738f5b3bdec01625b269db82f76a349089d5dba537",
+          "created": "2026-02-08T15:08:40.206525Z",
+          "replaced": "2026-03-09T12:47:17.221981Z",
+          "due": "2026-04-09T00:00:00Z",
+          "bytes": 4406269
+        },
+        {
+          "generation": 9,
+          "commitment": "2bd1dd8ff6be811bc52ccc4d26346bfe561c66226fc4022ed24bcdae496b5025",
+          "created": "2026-03-09T12:47:17.221981Z",
+          "replaced": "2026-07-04T15:31:22.699337Z",
+          "due": "2026-08-04T00:00:00Z",
+          "bytes": 4435986
+        },
+        {
+          "generation": 10,
+          "commitment": "20c9ed8725e4c4bb27fd936c31a99b2f06d784696d7cd47976786e54c02156a1",
+          "created": "2026-07-04T15:31:22.699337Z",
+          "replaced": "2026-08-08T18:27:58.365696Z",
+          "due": "2026-09-08T00:00:00Z",
+          "bytes": 4439900
+        },
+        {
+          "generation": 11,
+          "commitment": "d1f6ca0cbb107f026833ca05121ceb8636a843372b9c865ea19113098c555393",
+          "created": "2026-08-08T18:27:58.365696Z",
+          "replaced": "2026-10-19T20:11:43.489136Z",
+          "due": "2026-11-19T00:00:00Z",
+          "bytes": 4478910
+        },
+        {
+          "generation": 12,
+          "commitment": "eea4972a0fbd1c3ff5f1dc19530228c3164f85cf15ab1b3d482955fa0617e319",
+          "created": "2026-10-19T20:11:43.489136Z",
+          "replaced": "2026-10-19T20:38:03.407523Z",
+          "due": "2026-11-19T00:00:00Z",
+          "bytes": 4490336
+        }
+      ],
+      "held": [
+        {
+          "generation": 5,
+          "commitment": "beb93567c8e31c28997792c912b0b07c3509a848d068a9ee9142702602b30886",
+          "created": "2026-01-21T09:42:03.061959Z",
+          "replaced": "2026-01-25T22:38:17.252211Z",
+          "due": "2026-02-25T00:00:00Z",
+          "bytes": 4719288,
+          "why": [
+            "capture 01a2cec1-0d76-7ba5-9d01-fd89cd9b7516@1"
+          ]
+        }
+      ],
+      "kept_as_newer": 1
+    },
+    {
+      "kind": "volume",
+      "id": "01a2cec1-0366-7acd-9dec-d1415065b1b0",
+      "rule": "volumes",
+      "generations": 15,
+      "head": 15,
+      "end": [
+        {
+          "generation": 1,
+          "commitment": "92b8334334f513b4b8fa0b14603e624a1dfb0574591308e0e9524df69ce54f2d",
+          "created": "2025-04-26T08:45:36.149656Z",
+          "replaced": "2025-04-26T09:45:36.149656Z",
+          "due": "2025-06-26T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 2,
+          "commitment": "d38a5fa85b490385906fcf6cfe5395e50977db92cbea1aeae6296707aa200993",
+          "created": "2025-04-26T09:45:36.149656Z",
+          "replaced": "2025-05-02T15:14:02.057834Z",
+          "due": "2025-07-02T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 3,
+          "commitment": "58993b4bcd020b3a63f844361b2a1119502529d0825973377de34a0b3a6d45dc",
+          "created": "2025-05-02T15:14:02.057834Z",
+          "replaced": "2025-07-30T21:50:15.401105Z",
+          "due": "2025-09-29T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 4,
+          "commitment": "da1b2d245da3067f9d44a1f46ec1bed334ec1842d43d1633f4ae1274294fa7d4",
+          "created": "2025-07-30T21:50:15.401105Z",
+          "replaced": "2025-10-25T00:55:41.394958Z",
+          "due": "2025-12-25T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 5,
+          "commitment": "a734cae2487ef87ee97b3aae6a5ddb39f7bb096c18bdb10dd494c56f6e34e32c",
+          "created": "2025-10-25T00:55:41.394958Z",
+          "replaced": "2026-01-31T01:40:54.361896Z",
+          "due": "2026-04-02T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 6,
+          "commitment": "cd0d58f0db63980a3e2ddb69e3c7cb07de368ed39aa8609b459120c2e639ca12",
+          "created": "2026-01-31T01:40:54.361896Z",
+          "replaced": "2026-02-05T02:20:18.702334Z",
+          "due": "2026-04-07T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 7,
+          "commitment": "267bd39c95ddb90e3c8953a05a31a3612f744d4fe6ad06b185df4f3082e429c2",
+          "created": "2026-02-05T02:20:18.702334Z",
+          "replaced": "2026-04-26T21:00:05.406488Z",
+          "due": "2026-06-26T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 8,
+          "commitment": "cab0c838226710144fd36347f48d35fb6468d9e5baf57ead5c68a1790d901ba7",
+          "created": "2026-04-26T21:00:05.406488Z",
+          "replaced": "2026-05-04T19:02:21.248028Z",
+          "due": "2026-07-04T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 9,
+          "commitment": "e8aac31a39ab3b6e49ab5e05de2f057f265d41fbf3758a7eec06aaae844661b1",
+          "created": "2026-05-04T19:02:21.248028Z",
+          "replaced": "2026-05-31T17:33:58.560975Z",
+          "due": "2026-07-31T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 10,
+          "commitment": "b5ac246b2dbf252be7aacc21e68c4012832124af227b7bf15f5fffe2b0a27eba",
+          "created": "2026-05-31T17:33:58.560975Z",
+          "replaced": "2026-07-29T21:57:56.407153Z",
+          "due": "2026-09-28T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 11,
+          "commitment": "640de145f8e8a89bdd3ed9c36e9e3e3b20b5fb8ce18e8a4e3c29868d145529cc",
+          "created": "2026-07-29T21:57:56.407153Z",
+          "replaced": "2026-08-04T22:51:14.148997Z",
+          "due": "2026-10-04T00:00:00Z",
+          "bytes": 67108864
+        },
+        {
+          "generation": 12,
+          "commitment": "d1f9fd7ce50b31478b8b849465eda533536ccf266237b4d478b45d392a050139",
+          "created": "2026-08-04T22:51:14.148997Z",
+          "replaced": "2026-10-20T16:36:29.008408Z",
+          "due": "2026-12-20T00:00:00Z",
+          "bytes": 67108864
+        }
+      ],
+      "not_due": 2,
+      "next": "2027-01-02T00:00:00Z"
+    }
+  ],
+  "ends": 33,
+  "held": 2,
+  "next": "2027-01-02T00:00:00Z",
+  "released": {
+    "unique_bytes": 70275745,
+    "local_allocated_bytes": 70684545,
+    "local_coding_bytes": 0,
+    "remote_recorded_bytes": 0,
+    "protection_allocated_bytes": 0
+  },
+  "released_complete": true,
+  "released_measure": "records that only the ending generations reach (storage accounting): unique bytes exactly, local and remote as allocated now"
+}

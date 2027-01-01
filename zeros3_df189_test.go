@@ -516,7 +516,7 @@ func TestDF189ObserverOrder(t *testing.T) {
 	}
 	for range 2 { // from the overlay, then from a generation
 		var got []string
-		_, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+		_, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, _ rootAge, chunks []chunkRef) {
 			got = append(got, fmt.Sprintf("%v %s/%s %d", scope, bucket, key, chunks[0].Length))
 		})
 		mustOK(t, err)
