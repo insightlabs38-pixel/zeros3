@@ -1,0 +1,8 @@
+# Fresh read-only DF255 owner and new idea handoff
+Verified live research/next f8d58d95c803363251259869a1a9f7b46f3cb175, integrated DF252–255, tree12d5b91f14bbcade3c59ae919cd5e3f0d959c1fc, native engine blob462a6a2a1081b2d4a6efb59c471ce350b54cba07 SHA68e7f5627bd82a19cd3b9a24d139a034b066076ed5f5d1816d847aa5ab9584f1, 383,841 lines. Exact same root producer-guard blob9a02db6a1c7d7f0f9a0a6da2ddec31ad8921948e as DF251. Owner leases released19:40 UTC. Actual owner gates fast343s PASS; authority first failure test cleanup race; test-only wait correction and authority1399s PASS, no full authority-race claimed. Preserve existing pinned Dot candidates; new independent work uses DF255, no branch writes outside audit/dot. Input catalog hashes exact owner's README/STATE/IDEAS and final gate, not duplicate active backlog. Current DF252 cells, DF253 quantized codes, DF254 partitioned construction, and DF255 cost-aware complete/approx query paths mean earlier vector experiments must not be duplicated.
+
+New actual idea entries (reference owner exact):
+- DF252: cell-ordered vector block physical geometry, separately transferable cell index digests, inter-query shared page planning beyond existing cache/in-flight sharing.
+- DF253: record query distribution and recall drift, weighted codebook generation comparisons (5308 active).
+- DF254: shared sorted-run construction for cells and graph, border-aware merging fork indexes, time/place-oriented page expiry.
+- DF255: tighter sure two-level code bounds, persistent per-generation remote-read heat, old generation derived-index rebuild attachment without rewriting source, calibrated CPU pricing. DF256–259 relational reserved; don't duplicate queue or treat unqualified ideas as features.
