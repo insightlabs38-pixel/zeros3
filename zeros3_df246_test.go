@@ -15,6 +15,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -1188,6 +1189,11 @@ func TestDF246Requests(t *testing.T) {
 	df184Do(t, s, OwnerRequest{Op: "create", Name: "o"})
 	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "o", Roots: []string{"records:" + a}})
 	cfg.Endpoint += zeros3OwnerPrefix + "o"
+	for x, want := range map[string]int{a: 200, other.ID: 404} {
+		if _, err := df239Call(cfg, http.MethodPost, zeros3RecordsPrefix+"revert", url.Values{"id": {x}, "gen": {"1"}}, nil, nil); (err == nil) != (want == 200) {
+			t.Fatal("going back below an owner's prefix:", x == a, err)
+		}
+	}
 	made := newUUIDv7()
 	_, err = postTransaction(cfg, &TransactionRequest{If: []TransactionCondition{{Records: a, Check: []RecordOp{{Op: "check", Key: "k", If: "present"}}}},
 		Roots: []TransactionRoot{{Records: made, Create: true, From: &TransactionFrom{ID: a, Generation: 1}}, {Records: a}}}, "")
@@ -1197,7 +1203,7 @@ func TestDF246Requests(t *testing.T) {
 	for i, q := range []TransactionRequest{
 		{Roots: []TransactionRoot{{Records: other.ID}}},
 		{Roots: []TransactionRoot{{Records: other.ID, Create: true}}},
-		{Roots: []TransactionRoot{{Records: a, Expect: 5, From: &TransactionFrom{ID: other.ID, Generation: 1}}}},
+		{Roots: []TransactionRoot{{Records: a, Expect: 6, From: &TransactionFrom{ID: other.ID, Generation: 1}}}},
 		{Roots: []TransactionRoot{{Records: a}}, If: []TransactionCondition{{Records: other.ID, Generation: 1}}},
 		{Roots: []TransactionRoot{{Records: a}}, If: []TransactionCondition{{Records: other.ID, Check: []RecordOp{{Op: "check", Key: "k", If: "absent"}}}}},
 	} {
@@ -1219,6 +1225,74 @@ func TestDF246Requests(t *testing.T) {
 	mustOK(t, s.RecordsDelete(local))
 	if !s.owners.gone[ownKey{"records", local}] {
 		t.Fatal("the owner's row of a removed collection stays")
+	}
+}
+
+// A release of objects, a tree and two collections is prepared in a stage (section 16zx3) and decided at once; it is refused if somebody else
+// changed a target meanwhile, checked down to the values, and leaves nothing of its own.
+func TestDF246Stage(t *testing.T) {
+	l := newDF206Lab(t, "b")
+	s := l.s
+	tree := must2(s.FileTreeCreate()).Tree
+	var ids [2]string
+	for i := range ids {
+		ids[i] = must2(s.RecordsCreate("")).ID
+		must2(s.RecordsCommit(ids[i], &RecordBatch{Ops: []RecordOp{df246Put("k", "old"), df246Put("big", strings.Repeat("old ", 20000))}}))
+	}
+	value := func(id string) string {
+		rd := must2(s.RecordsOpen(id, 0))
+		defer rd.Close()
+		v, _, err := rd.Get("k")
+		mustOK(t, err)
+		return string(v)
+	}
+	prepare := func(text string) (id string, forks [2]string) {
+		id = l.create("s3://b")
+		for i := range ids {
+			r := l.do(StageRequest{Op: "root", Stage: id, Root: &StageRoot{Kind: "records", Target: ids[i]}})
+			forks[i] = r.Roots[len(r.Roots)-1].Staged
+			if again := l.do(StageRequest{Op: "root", Stage: id, Root: &StageRoot{Kind: "records", Target: ids[i]}}); again.Roots[len(again.Roots)-1].Staged != forks[i] {
+				t.Fatal("forked twice")
+			}
+			for _, v := range []string{"on the way", text} { // as many batches as it takes
+				must2(s.RecordsCommit(forks[i], &RecordBatch{Ops: []RecordOp{df246Put("k", v)}}))
+			}
+		}
+		fork := l.do(StageRequest{Op: "root", Stage: id, Root: &StageRoot{Kind: "tree", Target: tree}}).Roots[2].Staged
+		_, _, err := df199Batch(s, fork, df204Put("n", text))
+		mustOK(t, err)
+		l.put(stagePrefix+id, "b/now", text)
+		return id, forks
+	}
+	id, _ := prepare("new")
+	if value(ids[0]) != "old" {
+		t.Fatal("seen before the commit")
+	}
+	c := l.do(StageRequest{Op: "check", Stage: id})
+	if !c.Ready || c.Verified < 80000 {
+		t.Fatalf("%+v", c)
+	}
+	done := l.do(StageRequest{Op: "commit", Stage: id, Prepared: c.Prepared})
+	if len(done.Commit.Roots) != 3 || value(ids[0]) != "new" || value(ids[1]) != "new" || must2(s.RecordsRootAt(ids[0], 0)).Gen != 3 || must2(df204Tree(s, tree, 0)).files["n"] != "new" {
+		t.Fatalf("%+v", done.Commit)
+	}
+	id, forks := prepare("lost")
+	must2(s.RecordsCommit(ids[1], &RecordBatch{Ops: []RecordOp{df246Put("k", "somebody else")}}))
+	if r := l.do(StageRequest{Op: "check", Stage: id}); r.Ready || len(r.Conflicts) != 1 {
+		t.Fatalf("%+v", r)
+	}
+	l.refused(StageRequest{Op: "commit", Stage: id}, "PreconditionFailed")
+	if value(ids[0]) != "new" || value(ids[1]) != "somebody else" {
+		t.Fatal("a refused release changed a collection")
+	}
+	l.do(StageRequest{Op: "discard", Stage: id})
+	if all := must2(s.Records()); len(all) != 2 || slices.Contains(all, forks[0]) || slices.Contains(all, forks[1]) {
+		t.Fatal("left:", all)
+	}
+	l.reopen()
+	v, err := l.s.Verify(true)
+	if err != nil || !v.OK() {
+		t.Fatal(err, v.Issues)
 	}
 }
 

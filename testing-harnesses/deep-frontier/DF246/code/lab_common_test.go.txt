@@ -99,6 +99,7 @@ func labRevs(t *testing.T) (out []*labRev) {
 				}
 			}
 		}
+		rows["~revision"], ix["~revision"] = x.pointer, x.pointer // so that every revision changes both
 		x.rows, x.ix = diff(was, rows), diff(wasIx, ix)
 		was, wasIx = rows, ix
 		x.wantR = rows

@@ -129,9 +129,10 @@ func TestLab246Contended(t *testing.T) {
 		var mu sync.Mutex
 		tries, done := 0, 0
 		t0 := time.Now()
+		end := t0.Add(3 * time.Second)
 		for c := range 4 { // each reads a key of its own in a and writes to b; a also gets batches elsewhere
 			wg.Go(func() {
-				for i := 0; i < 60; {
+				for i := 0; time.Now().Before(end); {
 					rd, err := s.RecordsOpen(a, 0)
 					mustOK(t, err)
 					k := fmt.Sprintf("k%08d", c*100)

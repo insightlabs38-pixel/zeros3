@@ -275858,6 +275858,8 @@ func (s *Store) CheckRoot(ctx context.Context, root, since archiveRoot, read *at
 	k := volumeKind
 	if root.Kind == "tree" {
 		k = fileTreeKind
+	} else if root.Kind == "records" { // of a stage (DF246)
+		k = recordKind
 	}
 	open := func(gen uint64) (*bundleRoot, func() error, error) {
 		r, err := s.typedRoot(k, root.ID, gen)
@@ -282851,6 +282853,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "list": true, "POST " + zeros3RecordsPrefix + "create": true, "GET " + zeros3RecordsPrefix + "show": true,
 	"GET " + zeros3RecordsPrefix + "get": true, "GET " + zeros3RecordsPrefix + "scan": true, "POST " + zeros3RecordsPrefix + "batch": true,
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
+	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
 	"GET " + zeros3DerivePath: true, "POST " + zeros3DerivePath: true,
 }
@@ -306492,6 +306495,9 @@ func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) er
 		return err
 	}
 	next.seal()
+	if err := s.recFeatures(next); err != nil {
+		return err
+	}
 	tmp, err := s.stageRoot(next.raw)
 	return p.stage(tmp, err, &bundleRoot{recordKind, next.ID, next.Gen, next.commit, nil, nil, next}, nil)
 }
@@ -309900,7 +309906,7 @@ func runView(args []string) {
 //	           any client puts them, with multipart, delta sync, copies; they are durable, counted and seen as they come
 //	deletions  empty objects under .stage/gone/BUCKET/KEY
 //	scopes     what the stage may change, each with a snapshot of it at the start, the base: the expected old heads
-//	roots      new generations of trees and volumes: a staged root of its own ID, the root it is for, and the head expected there
+//	roots      new generations of trees, volumes and record collections: a staged root of its own ID, the root it is for, and the head expected there
 //	record     .stage/record.json: identity, times, state, all of the above but the payload
 //
 // The ID is the caller's, so creating, committing and discarding can be repeated: it is the operation's identity, whatever
@@ -309914,7 +309920,7 @@ func runView(args []string) {
 //
 // Typed roots are participants of the same transaction (section 16zx): each target gets its next generation, whose content is the staged
 // one's, and the staged heads are conditions, so what was acknowledged there is in the commit or refuses it. Objects, trees and
-// volumes of a stage are therefore decided together, up to stageRootsMax roots.
+// volumes of a stage are therefore decided together, up to stageRootsMax roots, and record collections since DF246.
 //
 // Reclaim. Nothing of a stage is hidden: its bucket, bases and staged roots are listed as others are. discard aborts its uploads and removes
 // payload, history, bases and the staged roots that it made. A commit removes the same, and leaves the record for a day as
@@ -310923,11 +310929,11 @@ func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) 
 // stageTyped adds a new generation of a volume or tree to the stage: a fork of the target's head, which the client then
 // changes as any other, or one that is there.
 func (s *Store) stageTyped(r *StageRecord, q StageRequest) (*StageReport, error) {
-	if q.Root == nil || q.Root.Kind != "volume" && q.Root.Kind != "tree" || !validSnapshotUUID(q.Root.Target) || isOwnerID(q.Root.Target) ||
+	if q.Root == nil || ownRootKind(q.Root.Kind) == nil || !validSnapshotUUID(q.Root.Target) || isOwnerID(q.Root.Target) ||
 		q.Root.Staged != "" && !validSnapshotUUID(q.Root.Staged) || q.Root.Staged == q.Root.Target {
-		return nil, fmt.Errorf("%w: a root is a volume or tree, its target, and optionally the ID of the new one", errVolumeArgument)
+		return nil, fmt.Errorf("%w: a root is a volume, tree or record collection (records), its target, and optionally the ID of the new one", errVolumeArgument)
 	}
-	k, x := ownRootKind(q.Root.Kind), *q.Root
+	k, x := ownRootKind(q.Root.Kind), *q.Root // a record collection since DF246
 	head, err := s.typedRoot(k, x.Target, 0)
 	if err != nil {
 		return nil, err
@@ -310981,6 +310987,15 @@ func (s *Store) stageFork(k *rootKind, x *StageRoot) error {
 	defer s.beginOp()()
 	var err error
 	var was *bundleRoot
+	if k == recordKind {
+		if _, err = s.RecordsRootAt(x.Target, x.Generation); err == nil {
+			err = s.ownDerived(x.Kind, x.Target, x.Kind, x.Staged)
+		}
+		if err == nil {
+			_, err = s.recordsForkAs(x.Staged, x.Target, x.Generation, "")
+		}
+		return err
+	}
 	if k == volumeKind {
 		rd, oerr := s.VolumeOpenReader(x.Target, x.Generation)
 		if oerr != nil {
@@ -311036,6 +311051,8 @@ func (s *Store) stagePrepared(r *StageRecord, x *stagePlan) (string, Transaction
 		still := TransactionCondition{Tree: o.id, Generation: o.gen, Commitment: commit} // or a change that was acknowledged would be lost
 		if o.kind == volumeKind {
 			root.Tree, root.Volume, still.Tree, still.Volume = "", y.Target, "", o.id
+		} else if o.kind == recordKind {
+			root.Tree, root.Records, still.Tree, still.Records = "", y.Target, "", o.id
 		}
 		q.Roots, q.If = append(q.Roots, root), append(q.If, still)
 	}
@@ -311176,7 +311193,7 @@ func (s *Store) stageCommit(ctx context.Context, r *StageRecord, q StageRequest)
 		}
 		if errors.Is(err, errTransactionCond) { // of the staged roots; those of names are errStageConflict
 			err = fmt.Errorf("%w: %v", errStageMoved, err)
-		} else if errors.Is(err, errVolumeConflict) {
+		} else if errors.Is(err, errVolumeConflict) || errors.Is(err, errRecordsConflict) {
 			err = fmt.Errorf("%w: %v", errStageConflict, err)
 		}
 		if !again || !errors.Is(err, errStageMoved) {
@@ -311291,13 +311308,15 @@ func (s *Store) stageDropRoots(r *StageRecord) (roots, snaps int, err error) {
 		}
 		if x.Kind == "volume" {
 			err = s.VolumeDelete(x.Staged)
+		} else if x.Kind == "records" {
+			err = s.RecordsDelete(x.Staged)
 		} else {
 			err = s.FileTreeDelete(x.Staged)
 		}
 		if err == nil {
 			roots++
 			fireTestHook(hookStageStep)
-		} else if !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) {
+		} else if !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) && !errors.Is(err, errNoSuchRecords) {
 			return roots, snaps, fmt.Errorf("%s %s: %w", x.Kind, x.Staged, err)
 		}
 	}
@@ -311778,7 +311797,7 @@ func stageImport(cfg rootTransferConfig, id string, files []string, snap, prefix
 }
 
 const stageUsage = `usage: zeros3 stage COMMAND -endpoint URL [flags] ...
-A stage prepares a change of many objects, or of one volume or tree, beside what is there, and commits it at once or gives it back.
+A stage prepares a change of many objects, or of volumes, trees and record collections, beside what is there, and commits it at once or gives it back.
   new                             print a new ID; creating, committing and discarding with it can be repeated
   create [-id ID] [-ttl 168h] [-note TEXT] [s3://BUCKET[/PREFIX]...]   what objects it may change; notes what is there now. Prints the ID
   put [-mirror] ID DIR s3://BUCKET[/PREFIX]    stage files; run again it goes on. -mirror: what DIR lacks is deleted
@@ -311787,6 +311806,7 @@ A stage prepares a change of many objects, or of one volume or tree, beside what
   delete [-prefix] ID s3://BUCKET/KEY...
   tree ID TREE [STAGED]           stage a new generation of a tree: prints a fork to change (zeros3 tree), or takes STAGED
   volume ID VOLUME [STAGED]       the same for a volume
+  records ID COLLECTION [STAGED]  the same for a record collection (zeros3 records)
   list                            all stages
   show ID                         state, and what is staged; changes ID: every row of it
   check ID                        read and verify all of it: would it commit now? Prints "prepared"
@@ -311895,7 +311915,7 @@ func runStage(args []string) {
 			q.Delete = a[1:]
 		}
 		call()
-	case "tree", "volume":
+	case "tree", "volume", "records":
 		want(len(a) == 2 || len(a) == 3)
 		q.Op, q.Root = "root", &StageRoot{Kind: cmd, Target: a[1]}
 		if len(a) == 3 {
@@ -329327,11 +329347,17 @@ func (s *Store) RecordsRootAt(id string, gen uint64) (*RecordsRoot, error) {
 	return r, nil
 }
 
+// recFeatures records what a root needs of its reader, before anything publishes it: recPublish, and transactions (section 16zx).
+func (s *Store) recFeatures(*RecordsRoot) error { return s.ensureFeature(recFeature) }
+
 func (s *Store) recPublish(r *RecordsRoot) error {
 	if s.sharedOpen {
 		return errors.New("records: the store is open read-only")
 	}
 	r.seal()
+	if err := s.recFeatures(r); err != nil {
+		return err
+	}
 	return s.publishRoot(recordKind, r.ID, r.Gen, r.raw, nil)
 }
 
