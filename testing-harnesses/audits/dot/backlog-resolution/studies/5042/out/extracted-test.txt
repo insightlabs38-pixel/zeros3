@@ -1,0 +1,39 @@
+=== RUN   TestSparseIntegralArchive5042
+=== RUN   TestSparseIntegralArchive5042/ash219-3-0
+    regression_test.go:158: profile=ash219-3-0 width=0 kind=3 entries=438 archive_bytes=3427 source_sha=5325f8731d54e0fe8334ed978572cf04f94ca30b0afc4212bb14744d390d1b0b exact=true
+=== RUN   TestSparseIntegralArchive5042/ca-CondMat-3-0
+    regression_test.go:158: profile=ca-CondMat-3-0 width=0 kind=3 entries=186936 archive_bytes=1187453 source_sha=68ebf9c0a120b97a163f5d1923520d0e69894b2af8902e2189012ccecc1be7ad exact=true
+=== RUN   TestSparseIntegralArchive5042/ca-GrQc-3-0
+    regression_test.go:158: profile=ca-GrQc-3-0 width=0 kind=3 entries=28980 archive_bytes=185170 source_sha=398fbfdadfeba6dd2359c29e4c28d8367041def4bd7ad142ae5ec0a130655bba exact=true
+=== RUN   TestSparseIntegralArchive5042/Wordnet3-1-1
+    regression_test.go:158: profile=Wordnet3-1-1 width=1 kind=1 entries=132964 archive_bytes=1137913 source_sha=9f3b519bd52bbd8aa2102c2bc717299270678ec3edc6a676dd31f871c51492ff exact=true
+=== RUN   TestSparseIntegralArchive5042/Wordnet3-1-8
+    regression_test.go:158: profile=Wordnet3-1-8 width=8 kind=1 entries=132964 archive_bytes=1669769 source_sha=5fcedf13dcb15170b76dbb27b79cb9c58f24331ad25b8ba844abb38ac8bcf6c2 exact=true
+=== RUN   TestSparseIntegralArchive5042/geom-1-1
+    regression_test.go:158: profile=geom-1-1 width=1 kind=1 entries=23796 archive_bytes=163776 source_sha=9564b776be924ca2b4ca49bf507a52544298089e746473360f27b430de5614a2 exact=true
+=== RUN   TestSparseIntegralArchive5042/geom-1-8
+    regression_test.go:158: profile=geom-1-8 width=8 kind=1 entries=23796 archive_bytes=258960 source_sha=7696109508659829ebd2176b501cea7b8574acdc733f5be77f1c784558c706b9 exact=true
+=== RUN   TestSparseIntegralArchive5042/endpoint-1-8
+    regression_test.go:158: profile=endpoint-1-8 width=8 kind=1 entries=5 archive_bytes=502 source_sha=c9a59293a0842c7742455451126b03ffa10dcd9034edf61cf10264d112ad61bd exact=true
+=== RUN   TestSparseIntegralArchive5042/endpoint-2-8
+    regression_test.go:158: profile=endpoint-2-8 width=8 kind=2 entries=4 archive_bytes=491 source_sha=144ab86ce8b2045a099a1f258b24e6a3e1b6abf21696362193fa3c7b0ef344ed exact=true
+=== RUN   TestSparseIntegralArchive5042/endpoint-1-2
+    regression_test.go:158: profile=endpoint-1-2 width=2 kind=1 entries=4 archive_bytes=475 source_sha=63b6b633b840c3f0f7cfdea4f3e19be8fda3799ccf8467729db90113037f4b2e exact=true
+=== RUN   TestSparseIntegralArchive5042/endpoint-2-1
+    regression_test.go:158: profile=endpoint-2-1 width=1 kind=2 entries=3 archive_bytes=470 source_sha=a9372eee52e923f8fef6f431e7977d5ad2bf882d545734ef7dd7355e1da97c51 exact=true
+--- PASS: TestSparseIntegralArchive5042 (0.58s)
+    --- PASS: TestSparseIntegralArchive5042/ash219-3-0 (0.00s)
+    --- PASS: TestSparseIntegralArchive5042/ca-CondMat-3-0 (0.20s)
+    --- PASS: TestSparseIntegralArchive5042/ca-GrQc-3-0 (0.02s)
+    --- PASS: TestSparseIntegralArchive5042/Wordnet3-1-1 (0.18s)
+    --- PASS: TestSparseIntegralArchive5042/Wordnet3-1-8 (0.13s)
+    --- PASS: TestSparseIntegralArchive5042/geom-1-1 (0.02s)
+    --- PASS: TestSparseIntegralArchive5042/geom-1-8 (0.03s)
+    --- PASS: TestSparseIntegralArchive5042/endpoint-1-8 (0.00s)
+    --- PASS: TestSparseIntegralArchive5042/endpoint-2-8 (0.00s)
+    --- PASS: TestSparseIntegralArchive5042/endpoint-1-2 (0.00s)
+    --- PASS: TestSparseIntegralArchive5042/endpoint-2-1 (0.00s)
+=== RUN   TestSparseIntegralControls5042
+--- PASS: TestSparseIntegralControls5042 (0.00s)
+PASS
+ok  	_/tmp/zs-integral5042-extracted	0.585s

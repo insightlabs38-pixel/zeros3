@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159709,7 +159709,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "66ee117eb29a7222403f3831614a5ae83a88c13088c7324741f631586cfa051c"
++const rgProducerSource = "ee188c621895920587ee55525e4234fc6d324d45f3047f3229f925dad9c2f059"
+ 
+ // END rgProducerSource
+ 
+@@ -214492,7 +214492,8 @@
+ 
+ // SyncDir makes the directory path of the tree equal to the host directory dir: names, types, bytes, holes, links,
+ // permission bits, owners, modification times and extended attributes. What the host does not have is removed. A file whose size and
+-// modification time are unchanged is not read. A changed file keeps its inode number. Nothing is durable before the
++// modification time are unchanged is not read, except a nonempty file at the Unix epoch (a common reproducible-build
++// placeholder). A changed file keeps its inode number. Nothing is durable before the
+ // caller commits; after an error the working state holds a part of the change, and the caller closes the writer.
+ 
+ func (t *FileTree) SyncDir(dir, path string, opt FileTreeSyncOptions) (FileTreeSyncResult, error) {
+@@ -214885,7 +214886,10 @@
+ 	if created {
+ 		y.res.Created++
+ 	}
+-	read := created || y.opt.Checksum || old.Size != fi.Size() || !old.Mtime.Equal(fi.ModTime())
++	// Archive producers may use the Unix epoch as a fixed placeholder, not an indication of unchanged content.
++	// Other equal-size/equal-time changes still require the explicit Checksum option.
++	read := created || y.opt.Checksum || old.Size != fi.Size() || !old.Mtime.Equal(fi.ModTime()) ||
++		(fi.Size() != 0 && fi.ModTime().Equal(time.Unix(0, 0)))
+ 	if !read { // the common case touches nothing
+ 		if st != nil {
+ 			y.host[old.Ino] = id

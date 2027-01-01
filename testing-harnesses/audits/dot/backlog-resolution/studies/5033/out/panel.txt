@@ -1,0 +1,15 @@
+=== RUN   TestFileTreeEpochSync5033
+=== RUN   TestFileTreeEpochSync5033/local
+    regression_test.go:146: mode=local project=pip version=26.2.1 files_seen=639 bytes_read=6349796 exact=true
+    regression_test.go:146: mode=local project=pip version=26.2.2 files_seen=642 bytes_read=6354902 exact=true
+    regression_test.go:146: mode=local project=setuptools version=80.9.0 files_seen=665 bytes_read=5097971 exact=true
+    regression_test.go:146: mode=local project=setuptools version=80.10.1 files_seen=630 bytes_read=4719288 exact=true
+=== RUN   TestFileTreeEpochSync5033/remote
+    regression_test.go:146: mode=remote project=pip version=26.2.1 files_seen=639 bytes_read=6349796 exact=true
+    regression_test.go:146: mode=remote project=pip version=26.2.2 files_seen=642 bytes_read=6354902 exact=true
+    regression_test.go:146: mode=remote project=setuptools version=80.9.0 files_seen=665 bytes_read=5097971 exact=true
+    regression_test.go:146: mode=remote project=setuptools version=80.10.1 files_seen=630 bytes_read=4719288 exact=true
+--- PASS: TestFileTreeEpochSync5033 (2.34s)
+    --- PASS: TestFileTreeEpochSync5033/local (1.82s)
+    --- PASS: TestFileTreeEpochSync5033/remote (0.52s)
+PASS

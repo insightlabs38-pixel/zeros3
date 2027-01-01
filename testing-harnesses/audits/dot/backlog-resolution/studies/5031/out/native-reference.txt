@@ -1,0 +1,28 @@
+=== RUN   TestDeriveTarFamily5031
+=== RUN   TestDeriveTarFamily5031/botocore
+    reference_test.go:139: project=botocore release=1.34.100 arm=stock output=[3132 1349 105431433] member_reused=0 named=0 decoded=105431433 written=105431433 total_alloc=187110608 wall_ms=819 disk_before=12492800 disk_after=117452800 verified_reopened=true
+    reference_test.go:139: project=botocore release=1.34.100 arm=scratch-reuse output=[3132 1349 105431433] member_reused=0 named=0 decoded=105431433 written=105431433 total_alloc=190991688 wall_ms=1499 disk_before=12492800 disk_after=117571584 verified_reopened=true
+    reference_test.go:139: project=botocore release=1.34.101 arm=scratch-reuse output=[3132 1349 105434632] member_reused=807 named=86441044 decoded=105434632 written=18993588 total_alloc=125186792 wall_ms=1337 disk_before=130031616 disk_after=133046272 verified_reopened=true
+    reference_test.go:139: project=botocore release=1.34.101 arm=stock output=[3132 1349 105434632] member_reused=0 named=0 decoded=105434632 written=105434632 total_alloc=178960984 wall_ms=598 disk_before=129916928 disk_after=132870144 verified_reopened=true
+    reference_test.go:139: project=botocore release=1.34.102 arm=stock output=[3132 1349 105457878] member_reused=0 named=0 decoded=105457878 written=105457878 total_alloc=183693216 wall_ms=1052 disk_before=145334272 disk_after=148131840 verified_reopened=true
+    reference_test.go:139: project=botocore release=1.34.102 arm=scratch-reuse output=[3132 1349 105457878] member_reused=806 named=85432726 decoded=105457878 written=20025152 total_alloc=129905280 wall_ms=1413 disk_before=145514496 disk_after=148418560 verified_reopened=true
+=== RUN   TestDeriveTarFamily5031/numpy
+    reference_test.go:139: project=numpy release=2.1.0 arm=stock output=[7714 2165 62875917] member_reused=0 named=0 decoded=62875917 written=62875917 total_alloc=160819760 wall_ms=1054 disk_before=18931712 disk_after=82198528 verified_reopened=true
+    reference_test.go:139: project=numpy release=2.1.0 arm=scratch-reuse output=[7714 2165 62875917] member_reused=0 named=0 decoded=62875917 written=62875917 total_alloc=166249400 wall_ms=1506 disk_before=18931712 disk_after=82305024 verified_reopened=true
+    reference_test.go:139: project=numpy release=2.1.1 arm=scratch-reuse output=[7721 2166 62888132] member_reused=786 named=46348252 decoded=62888132 written=16539880 total_alloc=140071472 wall_ms=1902 disk_before=101216256 disk_after=104759296 verified_reopened=true
+    reference_test.go:139: project=numpy release=2.1.1 arm=stock output=[7721 2166 62888132] member_reused=0 named=0 decoded=62888132 written=62888132 total_alloc=166249216 wall_ms=1119 disk_before=101105664 disk_after=104562688 verified_reopened=true
+    reference_test.go:139: project=numpy release=2.1.2 arm=stock output=[7723 2166 62901908] member_reused=0 named=0 decoded=62901908 written=62901908 total_alloc=165296784 wall_ms=1359 disk_before=123473920 disk_after=127389696 verified_reopened=true
+    reference_test.go:139: project=numpy release=2.1.2 arm=scratch-reuse output=[7723 2166 62901908] member_reused=777 named=45799504 decoded=62901908 written=17102404 total_alloc=140166688 wall_ms=1209 disk_before=123670528 disk_after=127672320 verified_reopened=true
+=== RUN   TestDeriveTarFamily5031/Pillow
+    reference_test.go:139: project=Pillow release=11.0.0 arm=stock output=[1675 53 73357530] member_reused=0 named=0 decoded=73357530 written=73357530 total_alloc=194366512 wall_ms=1621 disk_before=46845952 disk_after=116617216 verified_reopened=true
+    reference_test.go:139: project=Pillow release=11.0.0 arm=scratch-reuse output=[1675 53 73357530] member_reused=0 named=0 decoded=73357530 written=73357530 total_alloc=198608824 wall_ms=2216 disk_before=46845952 disk_after=116662272 verified_reopened=true
+    reference_test.go:139: project=Pillow release=11.1.0 arm=scratch-reuse output=[1677 53 73378509] member_reused=338 named=36397515 decoded=73378509 written=36978929 total_alloc=163594336 wall_ms=1035 disk_before=163483648 disk_after=166092800 verified_reopened=true
+    reference_test.go:139: project=Pillow release=11.1.0 arm=stock output=[1677 53 73378509] member_reused=0 named=0 decoded=73378509 written=73378509 total_alloc=184463304 wall_ms=1442 disk_before=163438592 disk_after=166002688 verified_reopened=true
+    reference_test.go:139: project=Pillow release=11.2.1 arm=stock output=[1711 54 73791522] member_reused=0 named=0 decoded=73791522 written=73791522 total_alloc=189971768 wall_ms=1813 disk_before=213106688 disk_after=216915968 verified_reopened=true
+    reference_test.go:139: project=Pillow release=11.2.1 arm=scratch-reuse output=[1711 54 73791522] member_reused=325 named=36224668 decoded=73791522 written=37564789 total_alloc=161789336 wall_ms=1293 disk_before=213192704 disk_after=217047040 verified_reopened=true
+--- PASS: TestDeriveTarFamily5031 (63.61s)
+    --- PASS: TestDeriveTarFamily5031/botocore (18.70s)
+    --- PASS: TestDeriveTarFamily5031/numpy (21.04s)
+    --- PASS: TestDeriveTarFamily5031/Pillow (23.88s)
+PASS
+ok  	command-line-arguments	63.638s
