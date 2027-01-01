@@ -1005,3 +1005,73 @@ func FuzzDF252Page(f *testing.F) {
 		}
 	})
 }
+
+// A question waits for the page that another one reads, takes it from there, and reads it itself when the other failed; it does not wait when it is given up.
+func TestDF252CellsShared(t *testing.T) {
+	s := newTestStore(t)
+	r := rand.New(rand.NewPCG(5, 52))
+	rows := df249Model{}
+	for i := range 2000 {
+		rows[int64(i)] = df249Vec(r, 32, nil, 1)
+	}
+	id := df252Source(t, s, rows, "vector(float32,32)")
+	ann := must2(s.AnnCreate(VectorIndexDef{Source: id, Field: IndexField{Path: "v"}, Layout: "cells"}, AnnRefreshOptions{})).ID
+	src := must2(s.RecordsOpen(id, 0))
+	defer src.Close()
+	x := must2(s.AnnFor(ann, src.root))
+	defer x.Close()
+	q := df249Vec(r, 32, nil, 1)
+	p := x.g.p.code(q)
+	if x.g.st.Bits == 8 {
+		p = p.narrow()
+	}
+	ref := &x.g.cells.refs[x.g.cells.near(&p, 1)[0].c]
+	key := cellCacheKey{ref.sum(), 32, x.g.st.Bits}
+	full := must2(cellPageOf(must2(s.recValue(ref)), 32, x.g.st.Bits))
+	want := ""
+	for i, page := range []*cellPage{nil, full, nil} {
+		s.vols.pages = cellCache{}
+		e, mine := s.vols.pages.claim(key)
+		if !mine {
+			t.Fatal("a page that nobody read is there")
+		}
+		ctx, cancel := context.WithCancel(t.Context())
+		type got struct {
+			a   *AnnAnswer
+			err error
+		}
+		done := make(chan got)
+		go func() {
+			a, err := x.Search(ctx, src, AnnQuery{Vector: q, K: 10, Effort: 6})
+			done <- got{a, err}
+		}()
+		select {
+		case g := <-done:
+			t.Fatalf("it did not wait: %+v", g)
+		case <-time.After(50 * time.Millisecond):
+		}
+		if i == 2 {
+			cancel()
+			if g := <-done; !errors.Is(g.err, context.Canceled) {
+				t.Fatalf("given up while it waits: %v", g.err)
+			}
+			s.vols.pages.settle(e, nil)
+			continue
+		}
+		s.vols.pages.settle(e, page)
+		g := <-done
+		cancel()
+		mustOK(t, g.err)
+		if g.a.Pages != 6-i {
+			t.Errorf("%d pages read, %d by another", g.a.Pages, i)
+		}
+		if h := fmt.Sprint(g.a.Hits); i == 0 {
+			want = h
+		} else if h != want {
+			t.Error("another answer")
+		}
+	}
+	if len(s.vols.pages.m) != s.vols.pages.lru.Len() {
+		t.Error("the cache lost count")
+	}
+}

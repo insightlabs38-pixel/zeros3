@@ -14,6 +14,9 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -185,6 +188,9 @@ func TestDF252Ask(t *testing.T) {
 			remoteDiskCacheBytes = 0
 		}
 	}
+	if f := os.Getenv("DF252_FANOUT"); f != "" {
+		fmt.Sscan(f, &remoteFanout)
+	}
 	s := must2(OpenStore(store))
 	truth := df252Truth(t, must2(OpenStore(dir+"/"+set)), ids["source"], dir+"/"+set+fmt.Sprintf(".truth%d-%d", from, many), df252Metric(set), qs)
 	drop := func() {
@@ -317,4 +323,67 @@ func TestDF252Offload(t *testing.T) {
 	rep := must2(s.remoteOffload(opt))
 	fmt.Printf("%s: %d packs, %.1f MB offloaded\n", set, rep.Packs, float64(rep.PackBytes)/1e6)
 	mustOK(t, s.Close())
+}
+
+// TestDF252Together has four readers ask at once: each its own questions, all the same ones, or half and half; with pages shared while they are read, or not, for
+// a cache that holds them or nothing. The arms alternate, three times.
+func TestDF252Together(t *testing.T) {
+	in, set, dir := os.Getenv("DF252_IN"), os.Getenv("DF252_SET"), os.Getenv("DF252_DIR")
+	qs := df252Read(t, in+"/"+set+".query")[500:900]
+	ids := map[string]string{}
+	mustOK(t, json.Unmarshal(must2(os.ReadFile(dir+"/"+set+".json")), &ids))
+	s := must2(OpenStore(dir + "/" + set))
+	defer s.Close()
+	src := must2(s.RecordsOpen(ids["source"], 0))
+	defer src.Close()
+	x := must2(s.AnnFor(ids["cells"], src.root))
+	defer x.Close()
+	room := cellCacheBytes
+	for round := range 3 {
+		for _, cache := range []string{"none", "64 MiB"} {
+			for _, kind := range []string{"alone", "own", "half", "same"} {
+				for i := range 2 {
+					cellSharing = (i+round)%2 == 0
+					if cellCacheBytes = room; cache == "none" {
+						cellCacheBytes = 1
+					}
+					s.vols.pages = cellCache{}
+					var ms []float64
+					var mu sync.Mutex
+					var wg sync.WaitGroup
+					var pages atomic.Int64
+					readers := 4
+					if kind == "alone" {
+						readers = 1
+					}
+					var u0, u1 syscall.Rusage
+					syscall.Getrusage(syscall.RUSAGE_SELF, &u0)
+					t0 := time.Now()
+					for w := range readers {
+						wg.Go(func() {
+							for j := range 100 {
+								q := qs[w*100+j]
+								if kind == "same" || kind == "half" && j%2 == 0 {
+									q = qs[j]
+								}
+								t1 := time.Now()
+								a := must2(x.Search(t.Context(), src, AnnQuery{Vector: q, K: 10, Effort: 64}))
+								d := float64(time.Since(t1).Microseconds()) / 1000
+								pages.Add(int64(a.Pages))
+								mu.Lock()
+								ms = append(ms, d)
+								mu.Unlock()
+							}
+						})
+					}
+					wg.Wait()
+					took := time.Since(t0).Seconds()
+					syscall.Getrusage(syscall.RUSAGE_SELF, &u1)
+					cpu := float64(u1.Utime.Nano()+u1.Stime.Nano()-u0.Utime.Nano()-u0.Stime.Nano()) / 1e6 / float64(len(ms))
+					slices.Sort(ms)
+					fmt.Printf(`{"set":%q,"cache":%q,"questions":%q,"shared":%v,"per_s":%.0f,"p50":%.2f,"p95":%.2f,"p99":%.2f,"cpu_ms":%.2f,"pages":%.1f}`+"\n", set, cache, kind, cellSharing, float64(len(ms))/took, ms[len(ms)/2], ms[len(ms)*95/100], ms[len(ms)*99/100], cpu, float64(pages.Load())/float64(len(ms)))
+				}
+			}
+		}
+	}
 }

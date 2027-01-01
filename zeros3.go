@@ -345915,7 +345915,9 @@ type annRows struct {
 	typ TypedType // of the field, if it is one of section 16zz10
 	val []byte    // and then its value in the row that was read last
 
-	plan *remotePlanner // of ahead (section 16zz14)
+	plan    *remotePlanner // of ahead (section 16zz14)
+	probe   *VectorProbe   // the question of exact
+	scratch vecScratch
 }
 
 func (p *annPlan) open(src *RecordsReader) (*annRows, error) {
@@ -346459,6 +346461,7 @@ type annGraph struct {
 	entries []uint32 // ascending
 	front   atomic.Pointer[annVerts]
 	kept    atomic.Int64
+	hand    atomic.Uint32 // of annKeep, over verts and then links
 	pool    sync.Pool
 	private bool
 	cells   *annCells // section 16zz14: then there are no vertices
@@ -346501,12 +346504,26 @@ type annIO struct {
 	bytes int64
 }
 
-// annKeep keeps a page of n bytes in memory, unless the graph has as many as it may.
+// annKeep keeps a page of n bytes in memory; of a graph that has as many as it may, others go.
 func annKeep[T any](g *annGraph, at *atomic.Pointer[T], v *T, n int64) {
 	if g.private {
 		at.CompareAndSwap(nil, v)
-	} else if g.kept.Add(n) > annCacheBytes || !at.CompareAndSwap(nil, v) {
-		g.kept.Add(-n)
+		return
+	}
+	if !at.CompareAndSwap(nil, v) {
+		return
+	}
+	// Others go in turn, so that a walk finds the pages that it read just now.
+	all := len(g.verts) + len(g.links)
+	g.kept.Add(n)
+	for turn := 0; turn < all && g.kept.Load() > annCacheBytes; turn++ {
+		if i := int(g.hand.Add(1) % uint32(all)); i < len(g.verts) {
+			if p := g.verts[i].Swap(nil); p != nil {
+				g.kept.Add(-p.size)
+			}
+		} else if p := g.links[i-len(g.verts)].Swap(nil); p != nil {
+			g.kept.Add(-p.size)
+		}
 	}
 }
 
@@ -352352,14 +352369,15 @@ const (
 var (
 	cellCacheBytes  = int64(64 << 20) // decoded pages kept, of all indexes of a store
 	cellCentrePage  = 64 << 10
-	cellFar         = 1.5 // of squared distances
-	cellBranch      = 128 // parts of one split
-	cellRounds      = 6   // of k-means
-	cellGroups      = 12  // groups of centres looked through for a row's cells
-	cellEffort      = 64  // cells of a question that names no effort
-	cellReaders     = 16  // values read at once where packs are remote
-	annBeam         = 16  // vertices of a walk whose pages are asked for together where packs are remote
-	cellRemotePlans = true
+	cellFar         = 1.5  // of squared distances
+	cellBranch      = 128  // parts of one split
+	cellRounds      = 6    // of k-means
+	cellGroups      = 12   // groups of centres looked through for a row's cells
+	cellEffort      = 64   // cells of a question that names no effort
+	cellReaders     = 16   // values read at once where packs are remote
+	annBeam         = 16   // vertices of a walk whose pages are asked for together where packs are remote
+	cellRemotePlans = true // false: the control, what is needed is read when it is needed
+	cellSharing     = true // false: the control, each question reads what the cache lacks
 )
 
 // ---- reading together ------------------------------------------------------------
@@ -352510,8 +352528,45 @@ func (s *Store) recLoad(ctx context.Context, n int, val func(i int) *recVal, fn 
 	return cmp.Or(errs...)
 }
 
-// ahead asks for what the vectors of rows need, all of it together, where packs are remote: the leaves that name the rows and the blocks, then
-// the blocks. vector reads and checks them afterwards as it always does.
+// exact is the distance of a row; ok is false if it has none. A field of section 16zz10 is measured by its blocks, as Nearest does there: they are
+// committed with the rows, in the same map.
+func (r *annRows) exact(q *AnnQuery, key string) (d float64, ok bool, err error) {
+	s, prefix := r.src.s, r.p.part()
+	if r.typ.Kind == 0 {
+		raw, ok, err := r.src.view.get(prefix + key)
+		if err != nil || !ok {
+			return 0, false, err
+		}
+		v, err := r.vector(key, raw)
+		if err != nil || v == nil {
+			return 0, false, err
+		}
+		return r.distance(q, v), true, nil
+	}
+	prefix = vecKey(r.p.def.Field.ID, "")
+	it := r.src.view.iter(prefix + key)
+	if !it.next() || !strings.HasPrefix(it.key, prefix) {
+		return 0, false, it.err()
+	}
+	b, err := s.vecBlockOf(it.key[len(prefix):], r.typ, it.val)
+	if err != nil {
+		return 0, false, err
+	}
+	i, ok := slices.BinarySearch(b.keys, key)
+	if !ok {
+		return 0, false, nil
+	}
+	if r.probe == nil {
+		if r.probe, err = NewVectorProbe(r.typ, VectorMetric(r.p.def.Metric), q.Value); err != nil {
+			return 0, false, err
+		}
+	}
+	d, ok = b.distance(r.probe, i, math.Inf(1), &r.scratch)
+	return d, ok, nil
+}
+
+// ahead asks for what exact needs of rows, all of it together, where packs are remote: the leaves that name them, then the values. exact reads and checks
+// them afterwards as it always does.
 func (r *annRows) ahead(ctx context.Context, keys []string) error {
 	s := r.src.s
 	if r.plan == nil {
@@ -352520,11 +352575,13 @@ func (r *annRows) ahead(ctx context.Context, keys []string) error {
 		}
 	}
 	part := r.p.part()
-	want := make([]string, 0, 2*len(keys))
+	want := make([]string, 0, len(keys))
+	block := r.typ.Kind != 0
+	if block {
+		part = vecKey(r.p.def.Field.ID, "")
+	}
 	for _, k := range keys {
-		if want = append(want, part+k); r.typ.Kind != 0 {
-			want = append(want, vecKey(r.p.def.Field.ID, k))
-		}
+		want = append(want, part+k)
 	}
 	slices.Sort(want)
 	leaves, err := r.src.view.leaves(ctx, want, r.plan)
@@ -352538,8 +352595,8 @@ func (r *annRows) ahead(ctx context.Context, keys []string) error {
 			continue
 		}
 		j, ok := slices.BinarySearch(n.keys, want[i])
-		if block := r.typ.Kind != 0 && strings.HasPrefix(want[i], typedPartVector); j == len(n.keys) || !ok && !block {
-			continue // vector finds out
+		if j == len(n.keys) || !ok && !block {
+			continue // exact finds out
 		}
 		v, err := recDecode(n.vals[j])
 		if err != nil {
@@ -352699,8 +352756,11 @@ func (c *cellCache) claim(k cellCacheKey) (e *cellKept, mine bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if at := c.m[k]; at != nil {
+		if e = at.Value.(*cellKept); e.page == nil && !cellSharing {
+			return &cellKept{key: k, ready: make(chan struct{})}, true
+		}
 		c.lru.MoveToFront(at)
-		return at.Value.(*cellKept), false
+		return e, false
 	}
 	if c.m == nil {
 		c.m = map[cellCacheKey]*list.Element{}
@@ -352715,6 +352775,10 @@ func (c *cellCache) settle(e *cellKept, p *cellPage) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	defer close(e.ready)
+	if at := c.m[e.key]; at == nil || at.Value != any(e) { // of the control
+		e.page = p
+		return
+	}
 	if p == nil {
 		c.lru.Remove(c.m[e.key])
 		delete(c.m, e.key)
@@ -353686,6 +353750,11 @@ func (r *AnnReader) measure(ctx context.Context, src *RecordsReader, rd *annRows
 			if far = near(q.K - 1); g.p.def.Metric != "l2sq" {
 				far /= 2
 			}
+			_, v, err := at(q.K - 1)
+			if err != nil {
+				return err
+			}
+			far += far - g.least(&p, v, near(q.K-1), a.Complete) // and may be farther by as much as it may be nearer
 		}
 		var keys []string
 		planned = max(planned, i)
@@ -353719,21 +353788,15 @@ func (r *AnnReader) measure(ctx context.Context, src *RecordsReader, rd *annRows
 				return err
 			}
 		}
-		raw, ok, err := src.view.get(g.p.part() + key)
+		d, ok, err := rd.exact(q, key)
 		if err != nil {
 			return err
 		}
-		var x []float32
-		if ok {
-			if x, err = rd.vector(key, raw); err != nil {
-				return err
-			}
-		}
-		if x == nil {
+		if !ok {
 			return fmt.Errorf("%w: the source has no vector for row %q", errAnnCorrupt, key)
 		}
 		a.Read++
-		a.add(q.K, AnnHit{key, rd.distance(q, x)})
+		a.add(q.K, AnnHit{key, d})
 	}
 	return nil
 }
