@@ -1,0 +1,253 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -253559,13 +253559,14 @@
+ // =============================================================================
+ 
+ const (
+-	workBucket      = "work-"
+-	changesFeature  = "changes" // of an archive's container
+-	changesFormat   = "zeros3-changes"
+-	changesVersion  = 1
+-	changesRootsMax = 8 << 20 // bytes of older generations' roots in a file
+-	changesDictMax  = 8 << 20 // bytes of the base that a block is coded after
+-	changesDictMore = 2 << 20 // of these, from beside the places that the block has
++	workBucket            = "work-"
++	changesFeature        = "changes" // of an archive's container
++	changesFormat         = "zeros3-changes"
++	changesVersion        = 1
++	changesRecordsVersion = 2
++	changesRootsMax       = 8 << 20 // bytes of older generations' roots in a file
++	changesDictMax        = 8 << 20 // bytes of the base that a block is coded after
++	changesDictMore       = 2 << 20 // of these, from beside the places that the block has
+ 
+ 	hookWorkspaceForked  = "workspace-snapshots-stored" // no name is there yet
+ 	hookWorkspaceApplied = "workspace-merged"           // decided what to do, nothing done
+@@ -254832,6 +254833,94 @@
+ 	return base, needs, nil
+ }
+ 
++// records adds the descriptor closure of each exact retained generation needed
++// to advance from a same-ID base. All intermediate readers remain pinned until
++// the archive finishes. In a full or other-ID export only the named cut is
++// promised, not history that may never exist at a receiver.
++func (p *changesPlan) records(s *Store, old, target *RecordsRoot, hold *archivePinned) error {
++	chain := []*RecordsRoot{target}
++	if old != nil && old.ID == target.ID && old.Gen < target.Gen {
++		for cur := target; ; {
++			g, commit := cur.ParentGen, cur.Parent
++			if g == old.Gen && commit == old.commit {
++				break
++			}
++			if g <= old.Gen || g >= cur.Gen {
++				return fmt.Errorf("%w: records %s has no exact retained lineage from generation %d to %d", errRecordsConflict, target.ID, old.Gen, target.Gen)
++			}
++			root := archiveRoot{Kind: "records", ID: target.ID, Generation: g}
++			if _, err := hold.open(s, &root); err != nil {
++				return fmt.Errorf("record parent %s: %w", volKey(target.ID, g), err)
++			}
++			cur = hold.recs[volKey(target.ID, g)].root
++			if cur.commit != commit {
++				return fmt.Errorf("%w: record parent %s differs", errRecordsConflict, volKey(target.ID, g))
++			}
++			chain = append(chain, cur)
++		}
++		slices.Reverse(chain)
++	}
++	if old != nil && old.ID == target.ID && old.Gen == target.Gen && old.commit != target.commit {
++		return errRecordsConflict
++	}
++	var prev volRef
++	if old != nil {
++		prev = old.tree
++	}
++	baseHave := map[[32]byte]int64{}
++	for i, r := range chain {
++		have := map[[32]byte]int64{}
++		var want []changesOld
++		var nodes []volRef
++		st := RecordsDiffResult{second: func(ref volRef) { nodes = append(nodes, ref) }}
++		err := s.recDiffTrees(prev, r.tree, &st, func(key string, a, b []byte) error {
++			if a != nil {
++				v, err := recDecode(a)
++				if err != nil {
++					return err
++				}
++				for _, c := range v.chunks {
++					have[c.sum] = c.n
++					if i == 0 && old != nil {
++						baseHave[c.sum] = c.n
++					}
++				}
++			}
++			if b != nil {
++				v, err := recDecode(b)
++				if err != nil {
++					return err
++				}
++				off := int64(0)
++				for _, c := range v.chunks {
++					want = append(want, changesOld{fmt.Sprintf("%x!%016x", key, off), c.sum, uint32(c.n)})
++					off += c.n
++				}
++			}
++			return nil
++		})
++		if err != nil {
++			return err
++		}
++		slices.SortFunc(nodes, func(a, b volRef) int { return bytes.Compare(a.sum[:], b.sum[:]) })
++		for _, ref := range nodes {
++			if !p.seen[ref.sum] {
++				p.seen[ref.sum] = true
++				p.meta = append(p.meta, archiveRec{sum: ref.sum, n: ref.n, kind: archNode})
++			}
++		}
++		for _, c := range want {
++			if have[c.sum] != int64(c.n) && baseHave[c.sum] != int64(c.n) {
++				p.chunk(c.sum, c.n)
++				p.at(c.place, c.sum, c.n, false)
++			}
++		}
++		p.record(archRecordsRoot, sha256.Sum256(r.raw), r.raw)
++		prev = r.tree
++	}
++	return nil
++}
++
+ // planChanges finds what capture now has that base (nil: nothing) has not.
+ func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []changesNeed) (*changesPlan, error) {
+ 	p := &changesPlan{raw: map[[32]byte][]byte{}, seen: map[[32]byte]bool{}, place: map[[32]byte]string{}, doc: changesDoc{Format: changesFormat, Version: changesVersion, Record: c.CaptureRecord,
+@@ -254892,6 +254981,13 @@
+ 			if err == nil && old != nil {
+ 				err = p.tree(s, base.hold.trees[volKey(base.members[b].ID, base.members[b].Generation)], now.hold.trees[volKey(m.ID, m.Generation)])
+ 			}
++		case "records":
++			p.doc.Version = changesRecordsVersion
++			var old *RecordsRoot
++			if b >= 0 {
++				old = base.hold.recs[volKey(base.members[b].ID, base.members[b].Generation)].root
++			}
++			err = p.records(s, old, now.hold.recs[volKey(m.ID, m.Generation)].root, now.hold)
+ 		default:
+ 			var old []snapshotEntryV1
+ 			if b >= 0 {
+@@ -254919,9 +255015,9 @@
+ 	roots := append(slices.Clone(now.members), CaptureMember{Kind: "tree", ID: c.Series, Generation: c.Generation})
+ 	for i := range roots {
+ 		k := roots[i].rootKind()
+-		if k == nil {
++		if k == nil || k == recordKind {
+ 			continue
+-		}
++		} // required record generations were selected and pinned above
+ 		gens, err := s.rootGenerations(k, roots[i].ID)
+ 		if err != nil {
+ 			return nil, err
+@@ -255029,9 +255125,6 @@
+ 	if err != nil {
+ 		return st, err
+ 	}
+-	if err := captureRecordsMember(c.Members); err != nil {
+-		return st, err
+-	}
+ 	now, err := s.captureSideAt(series, c.Generation)
+ 	if err != nil {
+ 		return st, err
+@@ -255084,6 +255177,9 @@
+ 	}
+ 	hdr := archiveHeader{Format: archiveFormat, Version: archiveVersion, Features: []string{changesFeature}, Hash: "sha256", Bases: []string{}, Roots: []archiveRoot{},
+ 		Records: uint64(len(p.data) + len(p.meta))}
++	if p.doc.Version == changesRecordsVersion {
++		hdr.Features = append(hdr.Features, archiveRecords)
++	}
+ 	st = p.doc.stats()
+ 	for i := range p.data {
+ 		st.Content += int64(p.data[i].n)
+@@ -255218,11 +255314,18 @@
+ 	if err := json.Unmarshal(text, doc); err != nil || doc.Format != changesFormat {
+ 		return nil, nil, archErr("%s: its catalog is not one of changes", name)
+ 	}
+-	if doc.Version != changesVersion {
+-		return nil, nil, archErr("%s: changes of version %d are not supported (this build reads %d)", name, doc.Version, changesVersion)
++	if doc.Version != changesVersion && doc.Version != changesRecordsVersion {
++		return nil, nil, archErr("%s: changes of version %d are not supported", name, doc.Version)
++	}
++	records := slices.ContainsFunc(doc.Record.Members, func(m CaptureMember) bool { return m.Kind == "records" })
++	if records != (doc.Version == changesRecordsVersion) || records != slices.Contains(a.hdr.Features, archiveRecords) {
++		return nil, nil, archErr("%s: inconsistent records changes feature", name)
+ 	}
+ 	for i := a.content; i < int(a.hdr.Records); i++ {
+-		k := map[byte]*rootKind{archVolumeRoot: volumeKind, archTreeRoot: fileTreeKind}[a.rec(i)[36]]
++		k := map[byte]*rootKind{archVolumeRoot: volumeKind, archTreeRoot: fileTreeKind, archRecordsRoot: recordKind}[a.rec(i)[36]]
++		if k == recordKind && !records {
++			return nil, nil, archErr("%s: record root in version 1 changes", name)
++		}
+ 		if k == nil {
+ 			continue
+ 		}
+@@ -255230,9 +255333,15 @@
+ 		if err != nil {
+ 			return nil, nil, err
+ 		}
+-		r, err := parseBundleRoot(k, b)
++		r, err := parseTransferRoot(b)
++		if err == nil && r.kind != k {
++			err = archErr("root record kind differs")
++		}
+ 		if err == nil {
+ 			_, err = v.addGeneration(r)
++			if err == nil && r.rec != nil {
++				v.recs[r.commit] = r.rec
++			}
+ 		}
+ 		if err != nil {
+ 			return nil, nil, fmt.Errorf("%s: %w", name, err)
+@@ -255458,6 +255567,23 @@
+ 		return nil, sent, fmt.Errorf("destination: %w", err)
+ 	}
+ 	all = slices.DeleteFunc(all, func(c syncChunkDescriptor) bool { return !miss[c.SHA256] })
++	if doc.Version == changesRecordsVersion {
++		c, e := from.CaptureAt(doc.Record.Series, doc.Record.Generation, false)
++		if e != nil {
++			return nil, sent, e
++		}
++		x, e := json.Marshal(c.CaptureRecord)
++		if e != nil {
++			return nil, sent, e
++		}
++		y, e := json.Marshal(doc.Record)
++		if e != nil {
++			return nil, sent, e
++		}
++		if c.Commitment != doc.Commit || !bytes.Equal(x, y) {
++			return nil, sent, archErr("changes catalog differs from its capture record")
++		}
++	}
+ 	if len(all) > 0 {
+ 		err = cfg.relay(*cfg.Source.found, *cfg.Dest.found, all, &sent)
+ 	}
+@@ -255517,6 +255643,9 @@
+ 			for _, m := range made {
+ 				if m.Kind == "tree" {
+ 					treeClient{cfg.Dest}.do(http.MethodDelete, "delete", url.Values{"tree": {m.ID}}, nil, nil)
++				} else if m.Kind == "records" {
++					path := zeros3RecordsPrefix + "delete?" + url.Values{"id": {m.ID}}.Encode()
++					cfg.Dest.signAndDo(context.Background(), http.MethodDelete, path, nil, nil)
+ 				} else {
+ 					volClient{cfg.Dest}.do(http.MethodDelete, "delete", url.Values{"volume": {m.ID}}, nil, nil)
+ 				}
+@@ -255576,8 +255705,12 @@
+ 				at = m.Kind + " " + volKey(m.ID, m.Generation)
+ 				if b, err = rootCall(dest, http.MethodGet, url.Values{m.Kind: {m.ID}, "generation": {fmt.Sprint(m.Generation)}}, nil, nil); err == nil {
+ 					var r *bundleRoot
+-					if r, err = parseTypedRoot(b); err == nil {
+-						is = r.commit
++					if r, err = parseTransferRoot(b); err == nil {
++						if r.kind != m.rootKind() || r.id != m.ID || r.gen != m.Generation {
++							err = archErr("base root identity differs")
++						} else {
++							is = r.commit
++						}
+ 					}
+ 				}
+ 			}
