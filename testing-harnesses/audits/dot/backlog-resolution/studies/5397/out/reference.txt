@@ -1,0 +1,10 @@
+source [{'name': 'green_tripdata_2025-01.parquet', 'sha256': '84f3a121667157efcbf012c3566a6065df6f8e0312c678cb2f29cd72cc9c0f10', 'rows': 48326, 'columns': 21}, {'name': 'green_tripdata_2025-09.parquet', 'sha256': '932ea2cb6a56f83c4389148ce73427b07a63106375b607a361cd107cf7a32042', 'rows': 48893, 'columns': 21}]
+unique masks 8 exact windows 824 output intervals 647
+green_tripdata_2025-01.parquet ['VendorID', 'lpep_pickup_datetime'] 48326 run/bitmap bytes 16 9065 visits 373512 101 5937
+green_tripdata_2025-01.parquet ['store_and_fwd_flag', 'RatecodeID'] 46490 run/bitmap bytes 16 9065 visits 346003 101 5503
+green_tripdata_2025-01.parquet ['ehail_fee'] 0 run/bitmap bytes 0 9065 visits 0 0 0
+green_tripdata_2025-01.parquet ['trip_type', 'store_and_fwd_flag and trip_type'] 46483 run/bitmap bytes 128 9065 visits 345887 141 5502
+green_tripdata_2025-09.parquet ['VendorID', 'lpep_pickup_datetime'] 48893 run/bitmap bytes 16 9168 visits 382756 101 6071
+green_tripdata_2025-09.parquet ['store_and_fwd_flag', 'RatecodeID'] 43486 run/bitmap bytes 16 9168 visits 411397 101 6525
+green_tripdata_2025-09.parquet ['ehail_fee'] 0 run/bitmap bytes 0 9168 visits 0 0 0
+green_tripdata_2025-09.parquet ['trip_type', 'store_and_fwd_flag and trip_type'] 43485 run/bitmap bytes 32 9168 visits 411374 102 6528

@@ -1,0 +1,4 @@
+source [{'name': 'yellow_tripdata_2025-01.parquet', 'sha256': '9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a', 'rows': 3475226, 'columns': 20}]
+unique masks 2 exact windows 206 output intervals 202
+yellow_tripdata_2025-01.parquet ['VendorID', 'tpep_pickup_datetime'] 3475226 run/bitmap bytes 16 651608 visits 28281540 101 441999
+yellow_tripdata_2025-01.parquet ['passenger_count', 'RatecodeID'] 2935077 run/bitmap bytes 16 651608 visits 21040366 101 328855

@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159726,7 +159726,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "296d13b7435767d87b1e6fce0bb0ecc41cf2bbe151a0dd55b1e36945f920d5e3"
++const rgProducerSource = "a05e49c5e526ff1b30f0417643daf067a26213fe9b0cf717b5ea9ae0f46e647b"
+ 
+ // END rgProducerSource
+ 
+@@ -343282,6 +343282,11 @@
+ 		code = max(code, t.vecLeast(elems, code))
+ 		size += len(keys[i]) + 8 + len(v)
+ 	}
++	if t.Kind == TypedVector && vecWidth(code) < t.elemSize() {
++		// Dense input is already validated and the selected code is known.
++		// Reserve the exact narrower element width without changing bytes.
++		size -= len(vals) * int(t.Dim) * (t.elemSize() - vecWidth(code))
++	}
+ 	b := append(make([]byte, 0, size), vecMagic...)
+ 	b = binary.LittleEndian.AppendUint32(append(b, code, 0, 0, 0), uint32(len(keys)))
+ 	prev := ""

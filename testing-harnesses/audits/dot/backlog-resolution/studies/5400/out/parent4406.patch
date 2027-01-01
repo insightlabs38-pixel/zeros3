@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "92fae8320134abb23bc3304ab22d863cb76a5fb902bddd8408b807889a534be1"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,50 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// GRIBBitmapIndex maps logical grid positions to packed present-value
++// ordinals without expanding a bitmap. Original MSB-first bytes are
++// independently identified, only internal full-block rank checkpoints
++// retained (small bitmaps need none).
++type GRIBBitmapIndex struct{raw []byte;points,present,stride int64;prefix []int64}
++func gribBitmapCount(raw []byte,lo,hi int64)int64{
++ var n int64
++ for lo<hi&&lo&7!=0{if raw[lo>>3]&(1<<uint(7-(lo&7)))!=0{n++};lo++}
++ for hi-lo>=64{n+=int64(bits.OnesCount64(binary.BigEndian.Uint64(raw[lo>>3:])));lo+=64}
++ for hi-lo>=8{n+=int64(bits.OnesCount8(raw[lo>>3]));lo+=8}
++ for lo<hi{if raw[lo>>3]&(1<<uint(7-(lo&7)))!=0{n++};lo++};return n
++}
++func OpenGRIBBitmapIndex(ctx context.Context,raw []byte,points int64,expected [32]byte,stride,maxBytes,maxPoints,maxCheckpoints int64)(*GRIBBitmapIndex,error){
++ fail:=func(s string)(*GRIBBitmapIndex,error){return nil,fmt.Errorf("GRIB bitmap: %s",s)}
++ if e:=ctx.Err();e!=nil{return nil,e}
++ if points<0||points>maxPoints||maxBytes<0||int64(len(raw))>maxBytes||int64(len(raw))>math.MaxInt64/8||stride<=0||stride&7!=0||maxCheckpoints<0||expected==([32]byte{})||sha256.Sum256(raw)!=expected{return fail("source, points, or limits")}
++ total:=int64(len(raw))*8;if points>total||total-points>15{return fail("bitmap extent")}
++ for i:=points;i<total;i++{if raw[i>>3]&(1<<uint(7-(i&7)))!=0{return fail("unused bit")}}
++ n:=int64(0);if points>0{n=(points-1)/stride};if n>maxCheckpoints||n>int64(math.MaxInt/8){return fail("checkpoint budget")}
++ out:=&GRIBBitmapIndex{raw:append([]byte(nil),raw...),points:points,stride:stride,prefix:make([]int64,0,int(n))}
++ for lo:=int64(0);lo<points;{if e:=ctx.Err();e!=nil{return nil,e};hi:=lo+min(stride,points-lo);out.present+=gribBitmapCount(out.raw,lo,hi);if hi<points{out.prefix=append(out.prefix,out.present)};lo=hi}
++ return out,nil
++}
++func(v *GRIBBitmapIndex) Points()int64{return v.points}
++func(v *GRIBBitmapIndex) PresentCount()int64{return v.present}
++func(v *GRIBBitmapIndex) Checkpoints()int{return len(v.prefix)}
++func(v *GRIBBitmapIndex) Present(i int64)(bool,error){if i<0||i>=v.points{return false,fmt.Errorf("GRIB bitmap: point bounds")};return v.raw[i>>3]&(1<<uint(7-(i&7)))!=0,nil}
++// RankBefore returns the number of present grid points strictly before i.
++func(v *GRIBBitmapIndex) RankBefore(i int64)(int64,error){
++ if i<0||i>v.points{return 0,fmt.Errorf("GRIB bitmap: rank bounds")};if i==v.points{return v.present,nil}
++ j:=i/v.stride;var n int64;if j>0{n=v.prefix[j-1]};return n+gribBitmapCount(v.raw,j*v.stride,i),nil
++}
++// PackedRange returns a half-open contiguous packed ordinal span for a
++// logical half-open point range. Presence within the range remains explicit.
++func(v *GRIBBitmapIndex) PackedRange(lo,hi int64)(int64,int64,error){
++ if lo<0||hi<lo||hi>v.points{return 0,0,fmt.Errorf("GRIB bitmap: range bounds")}
++ a,e:=v.RankBefore(lo);if e!=nil{return 0,0,e};b,e:=v.RankBefore(hi);return a,b,e
++}
++func(v *GRIBBitmapIndex) Select(rank int64)(int64,error){
++ if rank<0||rank>=v.present{return 0,fmt.Errorf("GRIB bitmap: selection bounds")}
++ j:=sort.Search(len(v.prefix),func(i int)bool{return v.prefix[i]>rank});lo:=int64(j)*v.stride;hi:=lo+min(v.stride,v.points-lo);if j>0{rank-=v.prefix[j-1]}
++ for lo<hi{
++  if lo&7==0&&hi-lo>=8{b:=v.raw[lo>>3];n:=int64(bits.OnesCount8(b));if rank>=n{rank-=n;lo+=8;continue}}
++  if v.raw[lo>>3]&(1<<uint(7-(lo&7)))!=0{if rank==0{return lo,nil};rank--};lo++
++ };return 0,fmt.Errorf("GRIB bitmap: inconsistent rank")
++}

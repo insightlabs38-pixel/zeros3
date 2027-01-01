@@ -1,0 +1,67 @@
+{
+  "pyarrow": "25.0.1",
+  "sources": [
+    {
+      "name": "yellow_tripdata_2025-01.parquet",
+      "sha256": "9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a",
+      "rows": 3475226,
+      "columns": 20
+    }
+  ],
+  "results": [
+    {
+      "file": "yellow_tripdata_2025-01.parquet",
+      "names": [
+        "VendorID",
+        "tpep_pickup_datetime",
+        "tpep_dropoff_datetime",
+        "trip_distance",
+        "PULocationID",
+        "DOLocationID",
+        "payment_type",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "cbd_congestion_fee"
+      ],
+      "n": 3475226,
+      "valid": 3475226,
+      "mask_sha": "d7cdb441ad5a9507420c1262b3d5133e8b813241cfc054439991b10c17fc4fe9",
+      "rank_windows": 103,
+      "output_sha": "5c205275c84800913683ac1daada8467b4e23e251418c75e5a1d3046461eb57b",
+      "per_rank": 28281540,
+      "run_visits": 101,
+      "bitmap_words": 441999,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 651608,
+      "choice": "run"
+    },
+    {
+      "file": "yellow_tripdata_2025-01.parquet",
+      "names": [
+        "passenger_count",
+        "RatecodeID",
+        "store_and_fwd_flag",
+        "congestion_surcharge",
+        "Airport_fee"
+      ],
+      "n": 3475226,
+      "valid": 2935077,
+      "mask_sha": "27fae9dcf135a58a1c36993ec2f1528d38302572aede4d1b4ec17d9426798378",
+      "rank_windows": 103,
+      "output_sha": "ed25a6254cd2b210456ce0e30c961c279c3ed5f5c7519d1078c6738b4bf321b0",
+      "per_rank": 21040366,
+      "run_visits": 101,
+      "bitmap_words": 328855,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 651608,
+      "choice": "run"
+    }
+  ]
+}

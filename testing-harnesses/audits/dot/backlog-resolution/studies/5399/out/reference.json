@@ -1,0 +1,776 @@
+{
+  "sources": [
+    {
+      "bytes": 6351480,
+      "sha256": "ed3ddcd44d6a6c962222c56411ed533704468061380643d92f18d0378729e72c",
+      "station": "USW00014734"
+    },
+    {
+      "bytes": 5095710,
+      "sha256": "966f417e4cb1a92c541270ef4f4958fdc0e3e2347afd33e6a7b8ef9ad743c80e",
+      "station": "USW00014922"
+    },
+    {
+      "bytes": 3992760,
+      "sha256": "61c1e648e02a44e1aa4139770f20c340259095a332da80691c95d6528b0358c3",
+      "station": "USW00023183"
+    }
+  ],
+  "archive_sha256": "e01e0229009013b1ba70c75700430780396f914c829e6bf8b426f19e5d1a703e",
+  "results": [
+    {
+      "station": "USW00014734",
+      "names": [
+        "TMAX:present",
+        "TMAX:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 62725,
+      "mask_sha": "0638d7acb3661dab4bad69ce198b2adfbc52d4e6cd622cbc1d058e30117fd2e9",
+      "rank_windows": 103,
+      "output_sha": "b62ac1f8064e27f19accf34148a92275d817106d82185aae18481968ad70f14a",
+      "per_rank": 503128,
+      "run_visits": 602,
+      "bitmap_words": 8443,
+      "output_intervals": 602,
+      "run_bytes": 1728,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "TMIN:present",
+        "TMIN:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 62754,
+      "mask_sha": "c21928f91db42cc911cecc1ca65415e0030b9baacd1371d5905728a6d2a7a505",
+      "rank_windows": 103,
+      "output_sha": "bc5fdca3080c51bd90bab79d6ffa3555216f77cafc3d435952592f23bc01e642",
+      "per_rank": 503567,
+      "run_visits": 601,
+      "bitmap_words": 8453,
+      "output_intervals": 601,
+      "run_bytes": 1600,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "PRCP:present"
+      ],
+      "n": 66840,
+      "valid": 62760,
+      "mask_sha": "8b67e0e714c289e7cbc13eb85bc3adacd258e5ad4ba1696535cb4a986369090e",
+      "rank_windows": 103,
+      "output_sha": "e4a340232ddb2187726cebc3cd7f45c799031b5c8bd2fe03353efb66a4faaa9e",
+      "per_rank": 503657,
+      "run_visits": 1187,
+      "bitmap_words": 8429,
+      "output_intervals": 1187,
+      "run_bytes": 4912,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "PRCP:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 62723,
+      "mask_sha": "737737e8fd1211387d921ed7a4692db2660d79748f1f7cebf38fba784df09f41",
+      "rank_windows": 103,
+      "output_sha": "94a91493047a2cef8ed219f45c81ea84ade6bfd6c4d7ef17fdc6dbf41632b62f",
+      "per_rank": 503098,
+      "run_visits": 1266,
+      "bitmap_words": 8423,
+      "output_intervals": 1266,
+      "run_bytes": 5232,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "SNOW:present",
+        "SNOW:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 62923,
+      "mask_sha": "84d4b0f4789bd553e5e0d07fd2bb0935d22c08b895be7a136034e7a3020b5c23",
+      "rank_windows": 103,
+      "output_sha": "e7465125f860b7099a1e01612147b1f3921427ad15550bc632026bb407c82e86",
+      "per_rank": 506098,
+      "run_visits": 549,
+      "bitmap_words": 8450,
+      "output_intervals": 549,
+      "run_bytes": 1840,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "WT01:present",
+        "WT01:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 10913,
+      "mask_sha": "a4c3008080991d5dcb784f5edce5b234334aef6ec5bad6051aad4214715edc7f",
+      "rank_windows": 103,
+      "output_sha": "7ea51e54e6da33b84baed92f0825a8138f6992a2e6565fe75395c0d6deffff7b",
+      "per_rank": 126394,
+      "run_visits": 59683,
+      "bitmap_words": 6789,
+      "output_intervals": 59683,
+      "run_bytes": 82912,
+      "bitmap_rank_bytes": 12535,
+      "choice": "bitmap"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "WT03:present",
+        "WT03:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 2633,
+      "mask_sha": "36f795658071ef2850ee4bb525b1f21abed35c0bb5e7f391d0cb3612ede4c3dc",
+      "rank_windows": 103,
+      "output_sha": "ab1afc5e069c090c2a3f7cc2b3500dcbc5a7ecd2b2379679a6700311f22ed8ff",
+      "per_rank": 42905,
+      "run_visits": 33811,
+      "bitmap_words": 9585,
+      "output_intervals": 33811,
+      "run_bytes": 33248,
+      "bitmap_rank_bytes": 12535,
+      "choice": "bitmap"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "SNWD:present"
+      ],
+      "n": 66840,
+      "valid": 40965,
+      "mask_sha": "4c6f4431d9205dd5b65661d904c26e0e68f0ceddc7bc6c85bd8739f2e1ba0813",
+      "rank_windows": 103,
+      "output_sha": "33bd080718a25c4e09a585497ffce0d3ff1d2697e1efbdffcbd915c690fbb0a5",
+      "per_rank": 374526,
+      "run_visits": 347,
+      "bitmap_words": 6858,
+      "output_intervals": 347,
+      "run_bytes": 1264,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "SNWD:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 40859,
+      "mask_sha": "47c0291f2318522659b4c297e5d93d105a55141a194a499048951913e8cac0af",
+      "rank_windows": 103,
+      "output_sha": "4d1eadff0e5f89659fbba9519e7d645668c4a70f5559157bf61c1a28323f49a9",
+      "per_rank": 372724,
+      "run_visits": 335,
+      "bitmap_words": 6816,
+      "output_intervals": 335,
+      "run_bytes": 1216,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "ACMH:present",
+        "ACMH:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 11500,
+      "mask_sha": "f8e71551bdbc5e5d11222bc27537e669257f8bb8c4b69af5fdb78e7510715568",
+      "rank_windows": 103,
+      "output_sha": "40718cb2807e40a5f40a44fa022f58e33086fa525047245886ad4c677ef09af6",
+      "per_rank": 108453,
+      "run_visits": 146,
+      "bitmap_words": 1789,
+      "output_intervals": 146,
+      "run_bytes": 80,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "AWND:present",
+        "AWND:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 15339,
+      "mask_sha": "983b32976fd6d4452c16e2fd08e33f1b94655d97a4516d1234f43fb4d88cc4f7",
+      "rank_windows": 103,
+      "output_sha": "523c26f2d9dcb41599517500180e3e24bde9d919f4ba1da100e3ebeadff02e43",
+      "per_rank": 141056,
+      "run_visits": 125,
+      "bitmap_words": 2304,
+      "output_intervals": 125,
+      "run_bytes": 48,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "WDF2:present",
+        "WDF2:quality-pass",
+        "WSF2:present",
+        "WSF2:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 10775,
+      "mask_sha": "bae08928c99a542bc14ee4dc2f7ebdcceea6924f20747df22d42491e745ae534",
+      "rank_windows": 103,
+      "output_sha": "ae634fcbf8ce48c51a6b3f76e12b30e48c3a1d6926a7136b7ab452c2116a8c3b",
+      "per_rank": 148156,
+      "run_visits": 118,
+      "bitmap_words": 2419,
+      "output_intervals": 118,
+      "run_bytes": 32,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "TAVG:present"
+      ],
+      "n": 66840,
+      "valid": 2675,
+      "mask_sha": "0422a16751aba50205c16b1f31145e69c1cbe8aa3ec898a99233735df8894204",
+      "rank_windows": 103,
+      "output_sha": "4243a13fbddb1aed41e35af034677bd18fc93bf5bc527676790d68ffa61449bd",
+      "per_rank": 51186,
+      "run_visits": 133,
+      "bitmap_words": 890,
+      "output_intervals": 133,
+      "run_bytes": 48,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014734",
+      "names": [
+        "TAVG:quality-pass"
+      ],
+      "n": 66840,
+      "valid": 2674,
+      "mask_sha": "dd91a10d343d90d2daf965d4c4c319f86f074960e62d530a4583691d515ce445",
+      "rank_windows": 103,
+      "output_sha": "3cf68a7f9f5bbb79c719bade1a315fc72e03088ba603dbe83b26ad77416c7ccc",
+      "per_rank": 51165,
+      "run_visits": 159,
+      "bitmap_words": 891,
+      "output_intervals": 159,
+      "run_bytes": 64,
+      "bitmap_rank_bytes": 12535,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "TMAX:present",
+        "PRCP:present",
+        "PRCP:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 32044,
+      "mask_sha": "5f934fec4270028fa3043a2dc092455b86c774890a94c2a60035ffd7c49af6f1",
+      "rank_windows": 103,
+      "output_sha": "beee1102e1239b276b57438af12ce0a7e39257b2e88bf8e4058c980327ac7c9d",
+      "per_rank": 269165,
+      "run_visits": 101,
+      "bitmap_words": 4308,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "TMAX:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 32043,
+      "mask_sha": "feedca3dd14f03e01eee25f5e6619359b00fb689ad9efaac3b25ad97240846fb",
+      "rank_windows": 103,
+      "output_sha": "e7fffcb88dbefde585663b3098d4ec094d0f325fd8d793ed0f3ab6f10b32181f",
+      "per_rank": 269146,
+      "run_visits": 108,
+      "bitmap_words": 4308,
+      "output_intervals": 108,
+      "run_bytes": 32,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "TMIN:present",
+        "TMIN:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 32043,
+      "mask_sha": "4f548f679425b023dc76794f45c9a7ada81172542e01287598ba8e328baf395e",
+      "rank_windows": 103,
+      "output_sha": "61a9e6e99991884ac5edcd3bb75fdf51505895be99301fc514ab6c09edf411da",
+      "per_rank": 269146,
+      "run_visits": 102,
+      "bitmap_words": 4308,
+      "output_intervals": 102,
+      "run_bytes": 32,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "SNOW:present",
+        "SNOW:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 30705,
+      "mask_sha": "31743f694404bbdf4adf2f1ee3bcd14c369cb1fb9eef33c1a67605a5d37e442c",
+      "rank_windows": 103,
+      "output_sha": "e12f30849a1cdecbd8dcf806f39a26fb0bb12693d58d36d129c547dda226adae",
+      "per_rank": 255548,
+      "run_visits": 116,
+      "bitmap_words": 4345,
+      "output_intervals": 116,
+      "run_bytes": 48,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "SNWD:present",
+        "SNWD:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 31105,
+      "mask_sha": "8114d6dded2097f71b80ba993196637fb9e2da5202c9c280d7799fc8848ab783",
+      "rank_windows": 103,
+      "output_sha": "f9df906ec126b59889f09adf59192aee34f6638ea1956709c6560b930e85f880",
+      "per_rank": 261062,
+      "run_visits": 432,
+      "bitmap_words": 4347,
+      "output_intervals": 432,
+      "run_bytes": 512,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "WT01:present",
+        "WT01:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 9179,
+      "mask_sha": "bc6f4eaa7904698aebd3e69c253fdb7f175f2bc9e689819dc9b77d59892b52d2",
+      "rank_windows": 103,
+      "output_sha": "ac102c4264b35523f8643210737e670015da95476365fdb6fc0f11e565c13b4b",
+      "per_rank": 76765,
+      "run_visits": 35011,
+      "bitmap_words": 3635,
+      "output_intervals": 35011,
+      "run_bytes": 68896,
+      "bitmap_rank_bytes": 6030,
+      "choice": "bitmap"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "WT03:present",
+        "WT03:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 2976,
+      "mask_sha": "4521b4e796f4336e56f6f61c4c15d61a3f71a1c800620fff3a0234c789dc5147",
+      "rank_windows": 103,
+      "output_sha": "1d4b2a91c640ea87ae8da0d1b3791cc134f2d1a937c3e89b756a7fe814249bba",
+      "per_rank": 42932,
+      "run_visits": 30176,
+      "bitmap_words": 6620,
+      "output_intervals": 30176,
+      "run_bytes": 33584,
+      "bitmap_rank_bytes": 6030,
+      "choice": "bitmap"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "ACMH:present",
+        "ACMH:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 11470,
+      "mask_sha": "cc691ac27e6baacff915232dcdf2b629b9590553e7fc048af30f8b6b2b0a982d",
+      "rank_windows": 103,
+      "output_sha": "180e07e236f3d99234da0a59f4bf7d884922c46db552acec2885b7aeeff32b09",
+      "per_rank": 108018,
+      "run_visits": 143,
+      "bitmap_words": 1790,
+      "output_intervals": 143,
+      "run_bytes": 80,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "AWND:present",
+        "AWND:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 15339,
+      "mask_sha": "6b76d86d8e30589485f903865b47070813f62434b96936661fa85b4df3ed0e9e",
+      "rank_windows": 103,
+      "output_sha": "17cedce3488cf26db5431936f8bb6bad238bcaccf92a06fbb8bdcfe849162a86",
+      "per_rank": 141056,
+      "run_visits": 125,
+      "bitmap_words": 2309,
+      "output_intervals": 125,
+      "run_bytes": 48,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "WDF2:present",
+        "WDF2:quality-pass",
+        "WSF2:present",
+        "WSF2:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 10802,
+      "mask_sha": "4a4174819c1e67d08d1eb700d35eb1de1979c0729607075980b5072e5bf6b126",
+      "rank_windows": 103,
+      "output_sha": "0ccf10e74dbe08822ef0935b96662305479cd1a47ea199685f9db2b32045eaaf",
+      "per_rank": 148702,
+      "run_visits": 132,
+      "bitmap_words": 2428,
+      "output_intervals": 132,
+      "run_bytes": 64,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00014922",
+      "names": [
+        "TAVG:present",
+        "TAVG:quality-pass"
+      ],
+      "n": 32142,
+      "valid": 2672,
+      "mask_sha": "8c705fc6a3f069106d5089aadaafac8aebeb654395248e8095b64c5f10de951e",
+      "rank_windows": 103,
+      "output_sha": "786e6e4d06b052aedf72e6d2cc75ad9b7f863a1648cbbea6d79e2107c78a7d89",
+      "per_rank": 51111,
+      "run_visits": 134,
+      "bitmap_words": 896,
+      "output_intervals": 134,
+      "run_bytes": 80,
+      "bitmap_rank_bytes": 6030,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "TMAX:present"
+      ],
+      "n": 33968,
+      "valid": 31922,
+      "mask_sha": "aa48e091aeb5f3f921fcf89f40c67ea0bdb5ba6657ddf36dbe209b6c8614317a",
+      "rank_windows": 103,
+      "output_sha": "f5e0bfd93d7ae952c7e2b22626cddd351d6c9ceb9c62ab2df45e5e1a39f65745",
+      "per_rank": 267348,
+      "run_visits": 123,
+      "bitmap_words": 4333,
+      "output_intervals": 123,
+      "run_bytes": 176,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "TMAX:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 31921,
+      "mask_sha": "74be7309abb930f4695638559c821c7c119dd24c71319341a1b5c32a3b50880b",
+      "rank_windows": 103,
+      "output_sha": "b2a31daf9878fb3e6d38b38edbfd0d2fd05dcfdb19f22ea445bdd7ecf24ba58f",
+      "per_rank": 267329,
+      "run_visits": 126,
+      "bitmap_words": 4333,
+      "output_intervals": 126,
+      "run_bytes": 192,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "TMIN:present"
+      ],
+      "n": 33968,
+      "valid": 31921,
+      "mask_sha": "c4c312612bb4d3710e8f666d9b94888e05e709dc66d70ac0144c66507685e58a",
+      "rank_windows": 103,
+      "output_sha": "9f52ceef5f7025cf93ab5d225405089f99bb059e7fef95d17f8d60e102a12686",
+      "per_rank": 267329,
+      "run_visits": 130,
+      "bitmap_words": 4333,
+      "output_intervals": 130,
+      "run_bytes": 192,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "TMIN:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 31898,
+      "mask_sha": "9844431ee3e80aef89d909c7aae10d1a7fea5c01516ad47ed6cef10f09d1673c",
+      "rank_windows": 103,
+      "output_sha": "e7a4bb5c1737c23f5bd8c73d6a3c39f32e665c50f85d23c82215d69dc385df6a",
+      "per_rank": 266988,
+      "run_visits": 153,
+      "bitmap_words": 4331,
+      "output_intervals": 153,
+      "run_bytes": 544,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "PRCP:present",
+        "PRCP:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 31873,
+      "mask_sha": "c9b7f0e811f2622f013d2af6ef873d8d96262008b89c4955fc1ee685667f2ef1",
+      "rank_windows": 103,
+      "output_sha": "f82f8e973783fbe1aa156d7297322802a7c4b905e799e05de443079e5643fad3",
+      "per_rank": 266609,
+      "run_visits": 137,
+      "bitmap_words": 4325,
+      "output_intervals": 137,
+      "run_bytes": 240,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "SNOW:present",
+        "SNOW:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 20440,
+      "mask_sha": "e392b14900f7e04bf79a3d6907166919174df1fb101d5f609adb21156ce1b2a3",
+      "rank_windows": 103,
+      "output_sha": "14a3eb61d3dc250f5b12e47ce13421651e9e11a2fedc38e40ce8a89704391a3f",
+      "per_rank": 197507,
+      "run_visits": 245,
+      "bitmap_words": 5023,
+      "output_intervals": 245,
+      "run_bytes": 320,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "SNWD:present",
+        "SNWD:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 19731,
+      "mask_sha": "c54b2f90c2e956493bfce84730af58939d3b77745b14ecac0e90096ecbff7468",
+      "rank_windows": 103,
+      "output_sha": "faa91497816e534f96d58c6f9d65b7383563915bb5f227d56ddb1cb8bda3a43f",
+      "per_rank": 230837,
+      "run_visits": 398,
+      "bitmap_words": 6080,
+      "output_intervals": 398,
+      "run_bytes": 336,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "WT03:present",
+        "WT03:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 1806,
+      "mask_sha": "9844069489386e0def77af9007c4269d2aac3b0a5da2186a0e840e6bb813a38d",
+      "rank_windows": 103,
+      "output_sha": "6a168f95db52a916eadc05cc732837ce94859a09fffacdec7338f2634e789cc5",
+      "per_rank": 32814,
+      "run_visits": 23183,
+      "bitmap_words": 8107,
+      "output_intervals": 23183,
+      "run_bytes": 20192,
+      "bitmap_rank_bytes": 6370,
+      "choice": "bitmap"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "WT01:present",
+        "WT01:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 820,
+      "mask_sha": "9f20575aa512e5ac837a66ec39ffd6f4a736787a52ab5cd96255793291fb3c59",
+      "rank_windows": 103,
+      "output_sha": "8c073271dcba317e7027a0c4a8e9175ca50b0131fe570d849d84bf4a47052183",
+      "per_rank": 16755,
+      "run_visits": 10677,
+      "bitmap_words": 7154,
+      "output_intervals": 10677,
+      "run_bytes": 8480,
+      "bitmap_rank_bytes": 6370,
+      "choice": "bitmap"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "ACMH:present",
+        "ACMH:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 10651,
+      "mask_sha": "87aaac159b8e660cd249b8a672bd37a8d6de614254b224584f9a2e73c4508a3f",
+      "rank_windows": 103,
+      "output_sha": "59dd83b65d7e73fb9cf6622390b0ff8ee13467f97963e9eb39b9ba538947cdbc",
+      "per_rank": 122821,
+      "run_visits": 101,
+      "bitmap_words": 2024,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "AWND:present",
+        "AWND:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 15336,
+      "mask_sha": "cc165dadda8506cc8cdaf29d5e19f56f07330da50a89677a57ef6c0e2faa2b69",
+      "rank_windows": 103,
+      "output_sha": "49ae7042f6ece5191396b110560117ee85ee1cacfe373fbaffab9ab56bef04a5",
+      "per_rank": 141015,
+      "run_visits": 131,
+      "bitmap_words": 2301,
+      "output_intervals": 131,
+      "run_bytes": 64,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "ACMC:present",
+        "ACMC:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 14,
+      "mask_sha": "9f8e9b4c0696ad5920ad3fa0e15c0b5b5fb6283e6b07f66d336c7ac9cdb27f7c",
+      "rank_windows": 103,
+      "output_sha": "463879c79278ce6fa10ace7b60120252c08a14482f78b1de791361772902b67c",
+      "per_rank": 548,
+      "run_visits": 454,
+      "bitmap_words": 268,
+      "output_intervals": 454,
+      "run_bytes": 192,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "WDF2:present",
+        "WDF2:quality-pass",
+        "WSF2:present",
+        "WSF2:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 11622,
+      "mask_sha": "b562a745bc25c48417b6b7f334c58dd082ef3b568b87a39318502781d8e0a4bc",
+      "rank_windows": 103,
+      "output_sha": "ff5ce680b8c2f05965d266344fec93e2e8a773a9236607e8615c792847bba57a",
+      "per_rank": 108768,
+      "run_visits": 150,
+      "bitmap_words": 1799,
+      "output_intervals": 150,
+      "run_bytes": 112,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "TAVG:present"
+      ],
+      "n": 33968,
+      "valid": 2669,
+      "mask_sha": "3dc7cda8236d805be3fcc958b6034308a2f0980340f661b67c0225676ba007c5",
+      "rank_windows": 103,
+      "output_sha": "d250339f4637f3e0fae313ef1a64640d3fa04dda44ebc90c1d07cfb8bac081e4",
+      "per_rank": 51024,
+      "run_visits": 182,
+      "bitmap_words": 905,
+      "output_intervals": 182,
+      "run_bytes": 160,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    },
+    {
+      "station": "USW00023183",
+      "names": [
+        "TAVG:quality-pass"
+      ],
+      "n": 33968,
+      "valid": 2668,
+      "mask_sha": "3a6c2e05b7769ef60a55785f3532bc7ad65148c58f7b6ca0b7cfa31ccd9776a2",
+      "rank_windows": 103,
+      "output_sha": "481b060238436edd6c66142de0af70f88b5b24ab97196d77d575d86f2a097bf9",
+      "per_rank": 51002,
+      "run_visits": 207,
+      "bitmap_words": 905,
+      "output_intervals": 207,
+      "run_bytes": 176,
+      "bitmap_rank_bytes": 6370,
+      "choice": "run"
+    }
+  ]
+}

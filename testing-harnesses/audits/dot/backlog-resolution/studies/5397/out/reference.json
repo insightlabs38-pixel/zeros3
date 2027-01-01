@@ -1,0 +1,201 @@
+{
+  "pyarrow": "25.0.1",
+  "sources": [
+    {
+      "name": "green_tripdata_2025-01.parquet",
+      "sha256": "84f3a121667157efcbf012c3566a6065df6f8e0312c678cb2f29cd72cc9c0f10",
+      "rows": 48326,
+      "columns": 21
+    },
+    {
+      "name": "green_tripdata_2025-09.parquet",
+      "sha256": "932ea2cb6a56f83c4389148ce73427b07a63106375b607a361cd107cf7a32042",
+      "rows": 48893,
+      "columns": 21
+    }
+  ],
+  "results": [
+    {
+      "file": "green_tripdata_2025-01.parquet",
+      "names": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "PULocationID",
+        "DOLocationID",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount"
+      ],
+      "n": 48326,
+      "valid": 48326,
+      "mask_sha": "203385be299971b274a82e03913bedddb0262a2f7c0f9053aa3fe8411ae92b8e",
+      "rank_windows": 103,
+      "output_sha": "c6b840007931be0d4b4c3f690e6866ed25cbf87c6fafd0c4b0a11f3fe8849587",
+      "per_rank": 373512,
+      "run_visits": 101,
+      "bitmap_words": 5937,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 9065,
+      "choice": "run"
+    },
+    {
+      "file": "green_tripdata_2025-01.parquet",
+      "names": [
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "passenger_count",
+        "payment_type",
+        "congestion_surcharge",
+        "cbd_congestion_fee",
+        "store_and_fwd_flag or trip_type"
+      ],
+      "n": 48326,
+      "valid": 46490,
+      "mask_sha": "ae6ad1139f51d321ea0bfab0818b669af16766555640d3abc759e26f22a4400f",
+      "rank_windows": 103,
+      "output_sha": "d5e81d7e01a65013c804014681da91bee729709317b7e476e39ad7b2a2eaacf3",
+      "per_rank": 346003,
+      "run_visits": 101,
+      "bitmap_words": 5503,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 9065,
+      "choice": "run"
+    },
+    {
+      "file": "green_tripdata_2025-01.parquet",
+      "names": [
+        "ehail_fee"
+      ],
+      "n": 48326,
+      "valid": 0,
+      "mask_sha": "ad5e6c80d3578aec891e0ca8493ac3cedf8a08b4e209e1bf599295d0be102c0d",
+      "rank_windows": 103,
+      "output_sha": "ce6935d9861b633abfcca8f852ad42e22891ca5a0fe61b755c2596874f0f87de",
+      "per_rank": 0,
+      "run_visits": 0,
+      "bitmap_words": 0,
+      "output_intervals": 0,
+      "run_bytes": 0,
+      "bitmap_rank_bytes": 9065,
+      "choice": "run"
+    },
+    {
+      "file": "green_tripdata_2025-01.parquet",
+      "names": [
+        "trip_type",
+        "store_and_fwd_flag and trip_type"
+      ],
+      "n": 48326,
+      "valid": 46483,
+      "mask_sha": "a09e7915fed66d594796c618c98e8b5ff2f2cd7fbbd3d956dcd8c80fa0eae059",
+      "rank_windows": 103,
+      "output_sha": "d3a1e589143052882fcc8a624172435a8e4465744b649d0deb5f5bc5795e453d",
+      "per_rank": 345887,
+      "run_visits": 141,
+      "bitmap_words": 5502,
+      "output_intervals": 141,
+      "run_bytes": 128,
+      "bitmap_rank_bytes": 9065,
+      "choice": "run"
+    },
+    {
+      "file": "green_tripdata_2025-09.parquet",
+      "names": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "PULocationID",
+        "DOLocationID",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "cbd_congestion_fee"
+      ],
+      "n": 48893,
+      "valid": 48893,
+      "mask_sha": "2d51b377e44fd1ba7505ff52cfd1c25a2cc57f66c36495c253c3a437d3352f50",
+      "rank_windows": 103,
+      "output_sha": "fede2fccc8c34a6c6465ddf690fda494ef23e9b6e9f124981711a0fd522ce2aa",
+      "per_rank": 382756,
+      "run_visits": 101,
+      "bitmap_words": 6071,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 9168,
+      "choice": "run"
+    },
+    {
+      "file": "green_tripdata_2025-09.parquet",
+      "names": [
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "passenger_count",
+        "payment_type",
+        "congestion_surcharge",
+        "store_and_fwd_flag or trip_type"
+      ],
+      "n": 48893,
+      "valid": 43486,
+      "mask_sha": "3766a9b8297c46b19a23c67b04dc307ea6a086248dc1373cba139541235bc9ff",
+      "rank_windows": 103,
+      "output_sha": "2654c6f2f3495e9153438e2ba9278967ed34cb96e83effe0dca305805eef231a",
+      "per_rank": 411397,
+      "run_visits": 101,
+      "bitmap_words": 6525,
+      "output_intervals": 101,
+      "run_bytes": 16,
+      "bitmap_rank_bytes": 9168,
+      "choice": "run"
+    },
+    {
+      "file": "green_tripdata_2025-09.parquet",
+      "names": [
+        "ehail_fee"
+      ],
+      "n": 48893,
+      "valid": 0,
+      "mask_sha": "c8f733bfedbe68e83cd7b1a429ab3b91aa2603d5772ed5754163903795e07a9d",
+      "rank_windows": 103,
+      "output_sha": "ce6935d9861b633abfcca8f852ad42e22891ca5a0fe61b755c2596874f0f87de",
+      "per_rank": 0,
+      "run_visits": 0,
+      "bitmap_words": 0,
+      "output_intervals": 0,
+      "run_bytes": 0,
+      "bitmap_rank_bytes": 9168,
+      "choice": "run"
+    },
+    {
+      "file": "green_tripdata_2025-09.parquet",
+      "names": [
+        "trip_type",
+        "store_and_fwd_flag and trip_type"
+      ],
+      "n": 48893,
+      "valid": 43485,
+      "mask_sha": "fd2348e1ac9be93abe408d8015448857279e286bed234092d20f5559edb7c1fb",
+      "rank_windows": 103,
+      "output_sha": "d98ff0ff6b2037d81f9e7fe8052bd798e7978c92e948a63e6867bc25e6aab37e",
+      "per_rank": 411374,
+      "run_visits": 102,
+      "bitmap_words": 6528,
+      "output_intervals": 102,
+      "run_bytes": 32,
+      "bitmap_rank_bytes": 9168,
+      "choice": "run"
+    }
+  ]
+}

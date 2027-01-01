@@ -1,0 +1,191 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342219,3 +342219,188 @@
+   if v.raw[lo>>3]&(1<<uint(7-(lo&7)))!=0{if rank==0{return lo,nil};rank--};lo++
+  };return 0,fmt.Errorf("GRIB bitmap: inconsistent rank")
+ }
++
++// GRIBBitmapIntervalView emits logical intervals for half-open packed present
++// rank ranges. It may retain a compact derived directory for repeated reads;
++// the source bitmap, its proof and the original rank index are unchanged.
++type GRIBBitmapIntervalView struct {
++	base    *GRIBBitmapIndex
++	runs    []gribBitmapIntervalRun
++	indexed bool
++}
++type gribBitmapIntervalRun struct {
++	start   int64
++	endRank int64
++}
++
++// gribBitmapFind finds the first position matching want, or hi. Bits are
++// in original GRIB order; complete aligned words and bytes are skipped.
++func gribBitmapFind(ctx context.Context, raw []byte, lo, hi int64, want bool) (int64, error) {
++	for lo < hi {
++		if e := ctx.Err(); e != nil {
++			return 0, e
++		}
++		if lo&7 == 0 && hi-lo >= 64 {
++			w := binary.BigEndian.Uint64(raw[lo>>3:])
++			if !want {
++				w = ^w
++			}
++			if w != 0 {
++				return lo + int64(bits.LeadingZeros64(w)), nil
++			}
++			lo += 64
++			continue
++		}
++		if lo&7 == 0 && hi-lo >= 8 {
++			w := raw[lo>>3]
++			if !want {
++				w = ^w
++			}
++			if w != 0 {
++				return lo + int64(bits.LeadingZeros8(w)), nil
++			}
++			lo += 8
++			continue
++		}
++		if (raw[lo>>3]&(1<<uint(7-(lo&7))) != 0) == want {
++			return lo, nil
++		}
++		lo++
++	}
++	return hi, nil
++}
++
++func gribBitmapEachInterval(ctx context.Context, raw []byte, lo, hi int64, emit func(int64, int64) error) error {
++	for lo < hi {
++		a, e := gribBitmapFind(ctx, raw, lo, hi, true)
++		if e != nil {
++			return e
++		}
++		if a == hi {
++			return nil
++		}
++		b, e := gribBitmapFind(ctx, raw, a, hi, false)
++		if e != nil {
++			return e
++		}
++		if e = emit(a, b); e != nil {
++			return e
++		}
++		lo = b
++	}
++	return ctx.Err()
++}
++
++// OpenGRIBBitmapIntervalView retains the original verified index and selects a
++// run directory only if its exact retained bytes are within the caller's
++// additional budget and no larger than the existing packed bitmap. Counting
++// stops as soon as the directory cannot fit. A zero budget retains no entries.
++func OpenGRIBBitmapIntervalView(ctx context.Context, base *GRIBBitmapIndex, maxDirectoryBytes int64) (*GRIBBitmapIntervalView, error) {
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	if base == nil || maxDirectoryBytes < 0 {
++		return nil, fmt.Errorf("GRIB bitmap: interval view limits")
++	}
++	v := &GRIBBitmapIntervalView{base: base}
++	limit := min(maxDirectoryBytes, int64(len(base.raw))) / 16
++	if base.present == 0 {
++		v.indexed = true
++		return v, nil
++	}
++	if limit == 0 {
++		return v, nil
++	}
++	stop := errors.New("bitmap run directory does not fit")
++	var n int64
++	e := gribBitmapEachInterval(ctx, base.raw, 0, base.points, func(a, b int64) error {
++		n++
++		if n > limit {
++			return stop
++		}
++		return nil
++	})
++	if e == stop {
++		if ce := ctx.Err(); ce != nil {
++			return nil, ce
++		}
++		return v, nil
++	}
++	if e != nil {
++		return nil, e
++	}
++	if n > int64(math.MaxInt/16) {
++		return v, nil
++	}
++	v.runs = make([]gribBitmapIntervalRun, int(n))
++	j := 0
++	var rank int64
++	e = gribBitmapEachInterval(ctx, base.raw, 0, base.points, func(a, b int64) error { rank += b - a; v.runs[j] = gribBitmapIntervalRun{a, rank}; j++; return nil })
++	if e != nil {
++		return nil, e
++	}
++	if rank != base.present || j != len(v.runs) {
++		return nil, fmt.Errorf("GRIB bitmap: interval count mismatch")
++	}
++	v.indexed = true
++	return v, nil
++}
++
++// DirectoryBytes is the additional retained run data (not the original bitmap).
++func (v *GRIBBitmapIntervalView) DirectoryBytes() int64 { return int64(len(v.runs)) * 16 }
++
++// RankIntervals visits ascending disjoint half-open logical intervals. The
++// requested packed range must be valid; maxIntervals is a literal output
++// budget. Callback errors, cancellation and budget exhaustion are returned;
++// only a nil result means every requested interval was emitted.
++func (v *GRIBBitmapIntervalView) RankIntervals(ctx context.Context, lo, hi, maxIntervals int64, emit func(int64, int64) error) error {
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	if lo < 0 || hi < lo || hi > v.base.present || maxIntervals < 0 || emit == nil {
++		return fmt.Errorf("GRIB bitmap: interval range or budget")
++	}
++	if lo == hi {
++		return nil
++	}
++	var n int64
++	visit := func(a, b int64) error {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		if n >= maxIntervals {
++			return fmt.Errorf("GRIB bitmap: interval budget")
++		}
++		n++
++		return emit(a, b)
++	}
++	if v.indexed {
++		j := sort.Search(len(v.runs), func(i int) bool { return v.runs[i].endRank > lo })
++		for j < len(v.runs) {
++			r := v.runs[j]
++			startRank := int64(0)
++			if j > 0 {
++				startRank = v.runs[j-1].endRank
++			}
++			if startRank >= hi {
++				break
++			}
++			a := r.start + max(lo-startRank, 0)
++			b := r.start + min(hi, r.endRank) - startRank
++			if e := visit(a, b); e != nil {
++				return e
++			}
++			j++
++		}
++		return ctx.Err()
++	}
++	a, e := v.base.Select(lo)
++	if e != nil {
++		return e
++	}
++	b, e := v.base.Select(hi - 1)
++	if e != nil {
++		return e
++	}
++	return gribBitmapEachInterval(ctx, v.base.raw, a, b+1, visit)
++}
