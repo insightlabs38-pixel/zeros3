@@ -365502,7 +365502,8 @@ type relPart struct {
 	file  int32
 	g     int
 	start int64
-	from  int64 // the first row of the group that is wanted
+	from  int64     // the first row of the group that is wanted
+	keys  []tqRange // of a record collection: its rows
 }
 
 // relPlan is a scan as all its workers share it.
@@ -365511,6 +365512,7 @@ type relPlan struct {
 	o      RelScanOptions
 	sel    *selPlanner
 	ranges []tqRange
+	parts  []tqRange // ... cut for several workers (section 16zz33)
 	stats  RelStats
 	mu     sync.Mutex
 
@@ -365546,8 +365548,14 @@ func (p *relPlan) part() (*relPart, error) {
 		if p.done {
 			return nil, nil
 		}
-		p.done = true
-		return &relPart{}, nil
+		if p.parts == nil {
+			p.done = true
+			return &relPart{keys: p.ranges}, nil
+		}
+		q := &relPart{keys: p.parts[:1:1]}
+		p.parts = p.parts[1:]
+		p.done = len(p.parts) == 0
+		return q, nil
 	}
 	after := p.o.After
 	for {
@@ -365662,8 +365670,13 @@ func (t *Relation) Scan(o RelScanOptions) (RelOp, error) {
 			x.help = &relHelp{slots: make(chan struct{}, o.Workers)}
 		}
 	}
+	if o.Workers > 1 && t.rd != nil && t.typed == nil && t.graph == nil && !o.few {
+		if p.parts, err = t.docParts(p.ranges, 16*o.Workers); err != nil {
+			return nil, err
+		}
+	}
 	op, err := p.op(x)
-	if err != nil || o.Workers == 1 || t.rd != nil || p.pages {
+	if err != nil || o.Workers == 1 || t.rd != nil && len(p.parts) == 0 || p.pages {
 		return op, err
 	}
 	return &relGather{p: p, fields: op.Fields()}, nil // each worker makes its own
@@ -365775,7 +365788,7 @@ func (x *relScan) open(q *relPart) (relSrc, error) {
 	}
 	if t.rd != nil {
 		src, err := t.s.tqSourceOf(t.rd, &t.query)
-		return &relRecords{t: t, src: src, st: &x.st, ranges: slices.Clone(x.p.ranges), sels: map[string]*typedSel{}, states: x.room, most: x.p.o.Bytes}, err
+		return &relRecords{t: t, src: src, st: &x.st, ranges: slices.Clone(q.keys), sels: map[string]*typedSel{}, states: x.room, most: x.p.o.Bytes}, err
 	}
 	defer t.s.beginRead()()
 	f := &t.files[q.file]
@@ -419711,7 +419724,8 @@ func djString(b []byte, i int) (end int, esc bool, err error) {
 		for len(b)-i >= 8 { // eight bytes without a quote, a backslash or a control character
 			w := binary.LittleEndian.Uint64(b[i:])
 			q, s := w^(ones*'"'), w^(ones*'\\')
-			if ((q-ones)&^q|(s-ones)&^s|(w-ones*0x20)&^w)&high != 0 {
+			if m := ((q-ones)&^q | (s-ones)&^s | (w-ones*0x20)&^w) & high; m != 0 { // the lowest that is set is right, those above it may not be
+				i += bits.TrailingZeros64(m) >> 3
 				break
 			}
 			i += 8
@@ -421793,6 +421807,43 @@ func (b *sqlBinder) explainTable(out *strings.Builder, r *sqlRel) {
 		}
 	}
 	show(t.cols)
+}
+
+// docParts cuts ranges of keys of a collection without a schema, whose records are read whole and parsed, for several workers, where nodes of its map begin. nil: it
+// is too small for that.
+func (t *Relation) docParts(ranges []tqRange, n int) (out []tqRange, err error) {
+	defer t.s.beginRead()()
+	if t.rd.root.ValueBytes < 1<<20 {
+		return nil, nil
+	}
+	refs := []volRef{t.rd.root.tree}
+	var cuts []string
+	for len(cuts) < n && len(refs) > 0 { // the keys of a level that has enough of them
+		cuts = cuts[:0]
+		var kids []volRef
+		for _, ref := range refs {
+			x, err := t.s.mapNode(recMap, ref)
+			if err != nil {
+				return nil, err
+			}
+			cuts, kids = append(cuts, x.keys...), append(kids, x.kids...)
+		}
+		refs = kids
+	}
+	places := nearSpread(len(cuts), n)
+	for _, x := range ranges {
+		for _, i := range places {
+			if k := cuts[i]; k > x.lo && (x.hi == "" || k < x.hi) {
+				out = append(out, tqRange{x.lo, k})
+				x.lo = k
+			}
+		}
+		out = append(out, x)
+	}
+	if len(out) < 2 {
+		return nil, nil
+	}
+	return out, nil
 }
 
 // ---- rows of arrays ----------------------------------------------------------------------------------------------------
