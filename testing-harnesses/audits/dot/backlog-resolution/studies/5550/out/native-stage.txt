@@ -1,0 +1,50 @@
+=== RUN   TestNativeSpillGroup5550
+    reference_test.go:159: partition fieldfile budget1048576 level0 part0 rows1360 bytes204542 pages53 written143081 ns299684
+    reference_test.go:159: partition fieldfile budget1048576 level0 part1 rows1338 bytes199968 pages52 written0 ns401726
+    reference_test.go:159: partition fieldfile budget1048576 level0 part2 rows1338 bytes202257 pages52 written0 ns233376
+    reference_test.go:159: partition fieldfile budget1048576 level0 part3 rows1355 bytes204146 pages52 written0 ns362817
+    reference_test.go:159: partition fieldfile budget1048576 level0 part4 rows1303 bytes196115 pages50 written0 ns537106
+    reference_test.go:159: partition fieldfile budget1048576 level0 part5 rows1364 bytes203555 pages53 written0 ns387474
+    reference_test.go:159: partition fieldfile budget1048576 level0 part6 rows1339 bytes201126 pages51 written0 ns441415
+    reference_test.go:159: partition fieldfile budget1048576 level0 part7 rows1410 bytes211706 pages55 written0 ns4381114
+    reference_test.go:159: partition fieldfile budget1048576 level0 part8 rows1290 bytes193690 pages50 written0 ns420704
+    reference_test.go:159: partition fieldfile budget1048576 level0 part9 rows1354 bytes202321 pages51 written0 ns249881
+    reference_test.go:159: partition fieldfile budget1048576 level0 part10 rows1351 bytes203182 pages52 written0 ns271813
+    reference_test.go:159: partition fieldfile budget1048576 level0 part11 rows1308 bytes195985 pages50 written0 ns255038
+    reference_test.go:159: partition fieldfile budget1048576 level0 part12 rows1364 bytes205421 pages53 written0 ns462405
+    reference_test.go:159: partition fieldfile budget1048576 level0 part13 rows1372 bytes204850 pages52 written0 ns315748
+    reference_test.go:159: partition fieldfile budget1048576 level0 part14 rows1331 bytes198724 pages51 written0 ns552328
+    reference_test.go:159: partition fieldfile budget1048576 level0 part15 rows1382 bytes207288 pages53 written0 ns306464
+    reference_test.go:161: query fieldfile budget1048576 groups21559 totalNs171093472 readNs13665619 topMergeNs9879093 largestTopNs4381114 peak1050032 spilled3234876 parts16
+    reference_test.go:161: query fieldfile budget4194304 groups21559 totalNs214251154 readNs31356473 topMergeNs0 largestTopNs0 peak4027200 spilled0 parts0
+    reference_test.go:161: query fieldfile budget16777216 groups21559 totalNs1245877495 readNs674227753 topMergeNs0 largestTopNs0 peak5030784 spilled0 parts0
+    reference_test.go:159: partition fieldsha budget1048576 level0 part0 rows1299 bytes220830 pages56 written145860 ns1006011
+    reference_test.go:159: partition fieldsha budget1048576 level0 part1 rows1452 bytes246840 pages63 written0 ns630624
+    reference_test.go:159: partition fieldsha budget1048576 level0 part2 rows1345 bytes228650 pages59 written0 ns257812
+    reference_test.go:159: partition fieldsha budget1048576 level0 part3 rows1350 bytes229500 pages58 written0 ns311001
+    reference_test.go:159: partition fieldsha budget1048576 level0 part4 rows1276 bytes216920 pages55 written0 ns230131
+    reference_test.go:159: partition fieldsha budget1048576 level0 part5 rows1311 bytes222870 pages58 written0 ns1017088
+    reference_test.go:159: partition fieldsha budget1048576 level0 part6 rows1402 bytes238340 pages60 written0 ns531899
+    reference_test.go:159: partition fieldsha budget1048576 level0 part7 rows1364 bytes231880 pages59 written0 ns359984
+    reference_test.go:159: partition fieldsha budget1048576 level0 part8 rows1348 bytes229160 pages58 written0 ns375777
+    reference_test.go:159: partition fieldsha budget1048576 level0 part9 rows1332 bytes226440 pages57 written0 ns799195
+    reference_test.go:159: partition fieldsha budget1048576 level0 part10 rows1334 bytes226780 pages57 written0 ns750533
+    reference_test.go:159: partition fieldsha budget1048576 level0 part11 rows1358 bytes230860 pages58 written0 ns576254
+    reference_test.go:159: partition fieldsha budget1048576 level0 part12 rows1336 bytes227120 pages57 written0 ns255359
+    reference_test.go:159: partition fieldsha budget1048576 level0 part13 rows1326 bytes225420 pages57 written0 ns262890
+    reference_test.go:159: partition fieldsha budget1048576 level0 part14 rows1331 bytes226270 pages57 written0 ns348246
+    reference_test.go:159: partition fieldsha budget1048576 level0 part15 rows1395 bytes237150 pages61 written0 ns373343
+    reference_test.go:161: query fieldsha budget1048576 groups21559 totalNs201105797 readNs22519278 topMergeNs8086147 largestTopNs1017088 peak1049712 spilled3665030 parts16
+    reference_test.go:159: partition fieldsha budget4194304 level0 part11 rows1409 bytes239530 pages16 written0 ns333023
+    reference_test.go:161: query fieldsha budget4194304 groups21559 totalNs162319040 readNs15784831 topMergeNs333023 largestTopNs333023 peak4193728 spilled239530 parts1
+    reference_test.go:161: query fieldsha budget16777216 groups21559 totalNs148908872 readNs9905951 topMergeNs0 largestTopNs0 peak5112832 spilled0 parts0
+    reference_test.go:159: partition fieldproject budget1048576 level0 part0 rows1318 bytes38798 pages11 written40495 ns175770
+    reference_test.go:159: partition fieldproject budget1048576 level0 part4 rows1399 bytes41356 pages11 written0 ns90544
+    reference_test.go:159: partition fieldproject budget1048576 level0 part9 rows1405 bytes41525 pages11 written0 ns89082
+    reference_test.go:159: partition fieldproject budget1048576 level0 part11 rows1370 bytes40495 pages10 written0 ns102111
+    reference_test.go:161: query fieldproject budget1048576 groups8 totalNs14886263 readNs14469925 topMergeNs457507 largestTopNs175770 peak1049048 spilled162174 parts4
+    reference_test.go:161: query fieldproject budget4194304 groups8 totalNs15072931 readNs13740355 topMergeNs0 largestTopNs0 peak1547690 spilled0 parts0
+    reference_test.go:161: query fieldproject budget16777216 groups8 totalNs19468663 readNs18817148 topMergeNs0 largestTopNs0 peak2328384 spilled0 parts0
+--- PASS: TestNativeSpillGroup5550 (2.77s)
+PASS
+ok  	command-line-arguments	2.792s
