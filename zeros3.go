@@ -363433,7 +363433,7 @@ func (n *relNode) filter(x *relEval, b *RelBatch, sel []int32) []int32 {
 		return sel
 	}
 	k := 0
-	if len(n.kids) > 0 && n.kids[0].op == "field" && !n.fails {
+	if len(n.kids) > 0 && n.kids[0].op == "field" && !n.fails && n.op != "row" && n.op != "json" { // those are no comparisons
 		a, f := &b.Cols[n.kids[0].field], n.kids[0]
 		fixed := len(n.kids) == 2 && n.kids[1].op == "value" && n.kids[1].val.State == TypedPresent
 		switch {
@@ -378276,6 +378276,9 @@ type sqlBinder struct {
 	graphs map[*sqlFrom]*gtGraph
 	cols   []sqlColumn
 	before []*sqlRel // scalar subqueries that depend on nothing; each runs once
+	// What stands before the JSON_TABLE that is bound next (section 16zz33).
+	left     *sqlRel
+	leftSeen []sqlSeen
 	nodes  int
 }
 
@@ -379603,13 +379606,11 @@ func (b *sqlBinder) body(s *sqlSelect, env *sqlEnv, up *sqlScope) (r *sqlRel, sc
 	for _, f := range s.from {
 		var x *sqlRel
 		var seen []sqlSeen
-		if f.op == "json" { // it reads what stands before it (section 16zz33)
-			if x, seen, err = b.bindTable(f, r, sc.seen, env, up, false); err == nil {
-				r = nil
-			}
-		} else {
-			x, seen, err = b.from(f, env, up)
+		if f.first().op == "json" { // it reads what stands before it, and is joined to that (section 16zz33)
+			b.left, b.leftSeen = r, sc.seen
+			r = nil
 		}
+		x, seen, err = b.from(f, env, up)
 		if err != nil {
 			return nil, nil, nil, err
 		}
@@ -380174,6 +380175,7 @@ func (b *sqlBinder) finish(q *sqlQuery, r *sqlRel, sc *sqlScope, env *sqlEnv) (*
 			name = names[i]
 		}
 		p.out = append(p.out, b.column(name, e.typ, e.null))
+		b.cols[len(b.cols)-1].doc = e.op == "col" && b.cols[e.col].doc
 	}
 	r = p
 	if s.distinct {
@@ -380248,7 +380250,9 @@ func (b *sqlBinder) from(f *sqlFrom, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlS
 	}
 	switch f.op {
 	case "json":
-		return b.bindTable(f, nil, nil, env, up, false)
+		l, ls := b.left, b.leftSeen
+		b.left, b.leftSeen = nil, nil
+		return b.bindTable(f, l, ls, env, up, false)
 	case "graph":
 		r, names, err := b.bindGraph(f)
 		if err != nil {
@@ -380282,6 +380286,9 @@ func (b *sqlBinder) from(f *sqlFrom, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlS
 			names = append(names, x.name)
 		}
 		return named(r, names)
+	}
+	if f.kind == "right" && f.first().op == "json" {
+		return nil, nil, b.refuse(f.at, "JSON_TABLE in a RIGHT JOIN")
 	}
 	l, ls, err := b.from(f.l, env, up)
 	if err != nil {
@@ -420946,6 +420953,9 @@ func (n *relNode) document(x *relEval, b *RelBatch, sel []int32) *RelCol {
 			v, err = n.doc.answer(&w, 0)
 		}
 		if err != nil {
+			if at := b.Row(r); at.Key != "" {
+				err = fmt.Errorf("%s: %w", at, err)
+			}
 			x.fail(r, "%w", err)
 			break
 		}
@@ -421583,6 +421593,14 @@ func (b *sqlBinder) bindTable(f *sqlFrom, l *sqlRel, seen []sqlSeen, env *sqlEnv
 		return &sqlRel{op: "json", in: []*sqlRel{l}, exprs: l2, json: t, out: append(slices.Clone(l.out), t.ids...)}
 	}
 	return over(l), mine, nil
+}
+
+// first is the source that a tree of joins begins with.
+func (f *sqlFrom) first() *sqlFrom {
+	for f.op == "join" {
+		f = f.l
+	}
+	return f
 }
 
 // joinTable is a join whose right side is JSON_TABLE.
