@@ -1,0 +1,2 @@
+# Supplemental attempt1 preserved
+Native test exited1 at signed cancellation expected JSON "0" but observed "0.0" for AVG. First cold and learned all-null/missing exact controls succeeded. Both represent exact floating zero; original expected wire used integer spelling rather than native floating encoding. Correct only expected wire and add ordinary computed-column SUM/AVG control at same exact root, preserve all path/identity requirements and original receipt/source. Do not count accepted until corrected native holdout passes.

@@ -80,8 +80,15 @@ func TestNativeAllNullSumFacts5469(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	check("signed-cancellation", next, `[4096,3,"0",0]`, "sum-facts-partial")
-	check("signed-cancellation-repeat", next, `[4096,3,"0",0]`, "sum-facts")
+	// Native computed-column control executes the ordinary path and must
+	// produce the same exact decimal and floating JSON representation.
+	var ordinary []byte
+	out, e := s.SQL(ctx, &SQLRequest{Version: sqlVersion, SQL: "select count(*),count(v),sum(v+0),avg(v+0) from a", From: map[string]SQLFrom{"a": {Records: next.ID, Generation: next.Gen, Commitment: fmt.Sprintf("%x", next.Commitment())}}}, func(*SQLHead) error { return nil }, func(b []byte) error { ordinary = bytes.Clone(b); return nil })
+	if e != nil || out.Rows != 1 || bytes.Contains(out.Stats, []byte("sum-facts")) || string(ordinary) != `[4096,3,"0",0.0]` {
+		t.Fatal("ordinary cancellation control", e, string(ordinary))
+	}
+	check("signed-cancellation", next, `[4096,3,"0",0.0]`, "sum-facts-partial")
+	check("signed-cancellation-repeat", next, `[4096,3,"0",0.0]`, "sum-facts")
 	b = &TypedBatch{Raw: []json.RawMessage{op(0, "put", true, nil), op(1, "put", false, nil), op(2, "put", true, nil)}}
 	if _, e = s.TypedCommit(root.ID, b); e != nil {
 		t.Fatal(e)
@@ -97,6 +104,6 @@ func TestNativeAllNullSumFacts5469(t *testing.T) {
 	if e != nil || string(got) != "[4096,0,null,null]" || !bytes.Contains(sq.Stats, []byte("sum-facts")) {
 		t.Fatal("reverted nulls", e, string(got))
 	}
-	check("historical-signed", next, `[4096,3,"0",0]`, "sum-facts")
+	check("historical-signed", next, `[4096,3,"0",0.0]`, "sum-facts")
 	check("historical-null", root, "[4096,0,null,null]", "sum-facts")
 }
