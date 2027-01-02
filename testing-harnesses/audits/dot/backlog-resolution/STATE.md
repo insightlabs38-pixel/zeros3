@@ -8215,3 +8215,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual09:38 verifiedafd8716e9d5c5c6a344dccc6e448a2b4c3e904e0 treec0f980069a4ce5f2c1c4e10117384ff0950f297d raw66/66+live,66 changed, exact identity/parent. Count1109. 5587 full native graph loaded-label scale queued.
 
 - 09:43 UTC:5587 full native PA load/whole check actual67.935s/replay0, both exact roots, combined allocation reduction163.65MB. Same 5578+5582 independent candidate #1110 pending publication. 5591 and5592 anti-pattern actual reference0, no blanket policy. Native5590 source prepared and catalog0943 queues only5590. Latest verified afd8716 raw66/66+live, count1109. No cumulative.
+
+- Actual09:47 verifiedf6f51ba3da3c2a804948ec756cc616f2bfeb80ef treefc82557abd3a21de4ae616d7328ec3016bee2654 raw28/28+live,28 changed, exact identity/parent. Accepted1110. Native5590 queued.
+
+- 09:53 UTC:5590 actual twelve histograms and six native proofs exact, final fold coverage gate failed (no partial fold), retained. 5596 corrected lab byte threshold plus packed-operation tests, no weakening. 5593 all24 actual graph partition panels0, coarse digests mostly churn. 5594 finer stable units active external. 5595 original MA8 independent native grouped journal scan scratch reference prepared. Catalog0953 replaces terminal5590 with5596 and5595 native sequential. Last verified f6f51ba3 raw28/28+live accepted1110. No cumulative.

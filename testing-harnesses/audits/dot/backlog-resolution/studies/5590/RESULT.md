@@ -1,0 +1,2 @@
+# Actual native result: incomplete coverage, not accepted
+All twelve complete base-root typed histogram panels agreed with exact source counts and both scalar/grouped methods. Actual all six native source proofs passed. Final coverage gate failed: ready6, partial7, fold-ready0. With adjStepBytes at default64MiB, complete folds finished in the same step. No edit rows observed in verified complete roots. Preserve actual exit1, correct existing lab byte budget in 5596 without weakening coverage conditions; packed edit census still requires actual qualification.
