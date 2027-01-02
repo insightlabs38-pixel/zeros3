@@ -1,0 +1,81 @@
+=== RUN   TestNativeDictionaryGroupDirect5426
+    direct_test.go:146: filedict.parquet fieldproject filteredfalse batch128 budget2097152 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak110516 elapsedNs8346105
+    direct_test.go:146: filedict.parquet fieldproject filteredfalse batch128 budget8388608 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak376768 elapsedNs4936785
+    direct_test.go:146: filedict.parquet fieldproject filteredfalse batch1024 budget2097152 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak92980 elapsedNs7443951
+    direct_test.go:146: filedict.parquet fieldproject filteredfalse batch1024 budget8388608 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak376768 elapsedNs2319085
+    direct_test.go:146: filedict.parquet fieldproject filteredtrue batch128 budget2097152 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak92980 elapsedNs5423141
+    direct_test.go:146: filedict.parquet fieldproject filteredtrue batch128 budget8388608 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak343424 elapsedNs13576805
+    direct_test.go:146: filedict.parquet fieldproject filteredtrue batch1024 budget2097152 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak101748 elapsedNs5988429
+    direct_test.go:146: filedict.parquet fieldproject filteredtrue batch1024 budget8388608 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak343424 elapsedNs6896440
+    direct_test.go:146: filedict.parquet fieldfilename filteredfalse batch128 budget2097152 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical880640 written1063560 read1063560 peak2098292 elapsedNs48409635
+    direct_test.go:146: filedict.parquet fieldfilename filteredfalse batch128 budget8388608 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical0 written0 read0 peak3163136 elapsedNs40632153
+    direct_test.go:146: filedict.parquet fieldfilename filteredfalse batch1024 budget2097152 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical835584 written901231 read901231 peak2097908 elapsedNs23987870
+    direct_test.go:146: filedict.parquet fieldfilename filteredfalse batch1024 budget8388608 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical0 written0 read0 peak3097600 elapsedNs20442299
+    direct_test.go:146: filedict.parquet fieldfilename filteredtrue batch128 budget2097152 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical684032 written749632 read749632 peak2097972 elapsedNs78366358
+    direct_test.go:146: filedict.parquet fieldfilename filteredtrue batch128 budget8388608 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical0 written0 read0 peak3032064 elapsedNs17337953
+    direct_test.go:146: filedict.parquet fieldfilename filteredtrue batch1024 budget2097152 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical831488 written881743 read881743 peak2097972 elapsedNs19331751
+    direct_test.go:146: filedict.parquet fieldfilename filteredtrue batch1024 budget8388608 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical0 written0 read0 peak3032064 elapsedNs17064207
+    direct_test.go:146: fileplain.parquet fieldproject filteredfalse batch128 budget2097152 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak101748 elapsedNs3562478
+    direct_test.go:146: fileplain.parquet fieldproject filteredfalse batch128 budget8388608 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak276736 elapsedNs4625721
+    direct_test.go:146: fileplain.parquet fieldproject filteredfalse batch1024 budget2097152 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak101748 elapsedNs6914899
+    direct_test.go:146: fileplain.parquet fieldproject filteredfalse batch1024 budget8388608 enabledfalse rows21559 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak376768 elapsedNs4104911
+    direct_test.go:146: fileplain.parquet fieldproject filteredtrue batch128 budget2097152 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak92980 elapsedNs6149340
+    direct_test.go:146: fileplain.parquet fieldproject filteredtrue batch128 budget8388608 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak376768 elapsedNs6026178
+    direct_test.go:146: fileplain.parquet fieldproject filteredtrue batch1024 budget2097152 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak101748 elapsedNs5333962
+    direct_test.go:146: fileplain.parquet fieldproject filteredtrue batch1024 budget8388608 enabledfalse rows20812 groups7 keyHits0 keyMisses0 physical0 written0 read0 peak343424 elapsedNs3726703
+    direct_test.go:146: fileplain.parquet fieldfilename filteredfalse batch128 budget2097152 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical839680 written913558 read913558 peak2097844 elapsedNs52508376
+    direct_test.go:146: fileplain.parquet fieldfilename filteredfalse batch128 budget8388608 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical0 written0 read0 peak3146752 elapsedNs35022475
+    direct_test.go:146: fileplain.parquet fieldfilename filteredfalse batch1024 budget2097152 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical839680 written902033 read902033 peak2097908 elapsedNs41717224
+    direct_test.go:146: fileplain.parquet fieldfilename filteredfalse batch1024 budget8388608 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical0 written0 read0 peak3097600 elapsedNs1496111765
+    direct_test.go:146: fileplain.parquet fieldfilename filteredtrue batch128 budget2097152 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical684032 written736419 read736419 peak2097972 elapsedNs91497325
+    direct_test.go:146: fileplain.parquet fieldfilename filteredtrue batch128 budget8388608 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical0 written0 read0 peak3032064 elapsedNs51872309
+    direct_test.go:146: fileplain.parquet fieldfilename filteredtrue batch1024 budget2097152 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical839680 written892224 read892224 peak2097908 elapsedNs41725856
+    direct_test.go:146: fileplain.parquet fieldfilename filteredtrue batch1024 budget8388608 enabledfalse rows20812 groups20812 keyHits0 keyMisses0 physical0 written0 read0 peak3064832 elapsedNs56171840
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredfalse batch128 budget2097152 enabledfalse rows21559 groups9 keyHits0 keyMisses0 physical0 written0 read0 peak119284 elapsedNs8468847
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredfalse batch128 budget8388608 enabledfalse rows21559 groups9 keyHits0 keyMisses0 physical0 written0 read0 peak376768 elapsedNs7124143
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredfalse batch1024 budget2097152 enabledfalse rows21559 groups9 keyHits0 keyMisses0 physical0 written0 read0 peak110516 elapsedNs6755429
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredfalse batch1024 budget8388608 enabledfalse rows21559 groups9 keyHits0 keyMisses0 physical0 written0 read0 peak376768 elapsedNs12082190
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredtrue batch128 budget2097152 enabledfalse rows20370 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak110516 elapsedNs6081285
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredtrue batch128 budget8388608 enabledfalse rows20370 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak376768 elapsedNs7147678
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredtrue batch1024 budget2097152 enabledfalse rows20370 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak119284 elapsedNs4336610
+    direct_test.go:146: filemixed-null.parquet fieldproject filteredtrue batch1024 budget8388608 enabledfalse rows20370 groups8 keyHits0 keyMisses0 physical0 written0 read0 peak343424 elapsedNs4556784
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredfalse batch128 budget2097152 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical897024 written1046841 read1046841 peak2097908 elapsedNs55573352
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredfalse batch128 budget8388608 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical0 written0 read0 peak3146752 elapsedNs51851539
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredfalse batch1024 budget2097152 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical843776 written913326 read913326 peak2098100 elapsedNs90707940
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredfalse batch1024 budget8388608 enabledfalse rows21559 groups21559 keyHits0 keyMisses0 physical0 written0 read0 peak3130368 elapsedNs21016966
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredtrue batch128 budget2097152 enabledfalse rows20370 groups20370 keyHits0 keyMisses0 physical655360 written722613 read722613 peak2097908 elapsedNs18181330
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredtrue batch128 budget8388608 enabledfalse rows20370 groups20370 keyHits0 keyMisses0 physical0 written0 read0 peak3032064 elapsedNs26197550
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredtrue batch1024 budget2097152 enabledfalse rows20370 groups20370 keyHits0 keyMisses0 physical700416 written855725 read855725 peak2097972 elapsedNs26362048
+    direct_test.go:146: filemixed-null.parquet fieldfilename filteredtrue batch1024 budget8388608 enabledfalse rows20370 groups20370 keyHits0 keyMisses0 physical0 written0 read0 peak2999232 elapsedNs17052606
+--- PASS: TestNativeDictionaryGroupDirect5426 (3.55s)
+=== RUN   TestNativeDictionaryTableSQL5426
+    sql_test.go:140: public tabledict.parquet fieldproject filteredfalse budget4194304 rows21559 groups8 hits0 misses0 elapsedNs7659834
+    sql_test.go:140: public tabledict.parquet fieldproject filteredfalse budget8388608 rows21559 groups8 hits0 misses0 elapsedNs5005827
+    sql_test.go:140: public tabledict.parquet fieldproject filteredtrue budget4194304 rows20812 groups7 hits0 misses0 elapsedNs9343890
+    sql_test.go:140: public tabledict.parquet fieldproject filteredtrue budget8388608 rows20812 groups7 hits0 misses0 elapsedNs10626702
+    sql_test.go:140: public tabledict.parquet fieldfilename filteredfalse budget4194304 rows21559 groups21559 hits0 misses0 elapsedNs125282443
+    sql_test.go:140: public tabledict.parquet fieldfilename filteredfalse budget8388608 rows21559 groups21559 hits0 misses0 elapsedNs187710665
+    sql_test.go:140: public tabledict.parquet fieldfilename filteredtrue budget4194304 rows20812 groups20812 hits0 misses0 elapsedNs203729940
+    sql_test.go:140: public tabledict.parquet fieldfilename filteredtrue budget8388608 rows20812 groups20812 hits0 misses0 elapsedNs1671797896
+    sql_test.go:158: distinct tabledict.parquet rows8 digest1eccd9eac5d2353cfd30803fb2af9df960983c23c5e3ae2668846c91be2d8537
+    sql_test.go:140: public tableplain.parquet fieldproject filteredfalse budget4194304 rows21559 groups8 hits0 misses0 elapsedNs16070663
+    sql_test.go:140: public tableplain.parquet fieldproject filteredfalse budget8388608 rows21559 groups8 hits0 misses0 elapsedNs6864480
+    sql_test.go:140: public tableplain.parquet fieldproject filteredtrue budget4194304 rows20812 groups7 hits0 misses0 elapsedNs7397973
+    sql_test.go:140: public tableplain.parquet fieldproject filteredtrue budget8388608 rows20812 groups7 hits0 misses0 elapsedNs5941865
+    sql_test.go:140: public tableplain.parquet fieldfilename filteredfalse budget4194304 rows21559 groups21559 hits0 misses0 elapsedNs259741108
+    sql_test.go:140: public tableplain.parquet fieldfilename filteredfalse budget8388608 rows21559 groups21559 hits0 misses0 elapsedNs260183622
+    sql_test.go:140: public tableplain.parquet fieldfilename filteredtrue budget4194304 rows20812 groups20812 hits0 misses0 elapsedNs230918252
+    sql_test.go:140: public tableplain.parquet fieldfilename filteredtrue budget8388608 rows20812 groups20812 hits0 misses0 elapsedNs192409850
+    sql_test.go:158: distinct tableplain.parquet rows8 digest1eccd9eac5d2353cfd30803fb2af9df960983c23c5e3ae2668846c91be2d8537
+    sql_test.go:140: public tablemixed-null.parquet fieldproject filteredfalse budget4194304 rows21559 groups9 hits0 misses0 elapsedNs23286385
+    sql_test.go:140: public tablemixed-null.parquet fieldproject filteredfalse budget8388608 rows21559 groups9 hits0 misses0 elapsedNs23171778
+    sql_test.go:140: public tablemixed-null.parquet fieldproject filteredtrue budget4194304 rows20370 groups8 hits0 misses0 elapsedNs13490528
+    sql_test.go:140: public tablemixed-null.parquet fieldproject filteredtrue budget8388608 rows20370 groups8 hits0 misses0 elapsedNs16416277
+    sql_test.go:140: public tablemixed-null.parquet fieldfilename filteredfalse budget4194304 rows21559 groups21559 hits0 misses0 elapsedNs189732570
+    sql_test.go:140: public tablemixed-null.parquet fieldfilename filteredfalse budget8388608 rows21559 groups21559 hits0 misses0 elapsedNs217108551
+    sql_test.go:140: public tablemixed-null.parquet fieldfilename filteredtrue budget4194304 rows20370 groups20370 hits0 misses0 elapsedNs1808329545
+    sql_test.go:140: public tablemixed-null.parquet fieldfilename filteredtrue budget8388608 rows20370 groups20370 hits0 misses0 elapsedNs200857487
+    sql_test.go:158: distinct tablemixed-null.parquet rows9 digestdedd39f8bf26bb1b166e86715ee9d6dba14380ed5202618644c4bc94d28d38f9
+--- PASS: TestNativeDictionaryTableSQL5426 (6.16s)
+PASS
+ok  	command-line-arguments	9.742s
