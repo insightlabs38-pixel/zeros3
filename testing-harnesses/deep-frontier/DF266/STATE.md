@@ -14,4 +14,5 @@ Valid time is two properties of DF260's vertices and edges, [from, to) in UTC mi
 Baseline: full scan and full recomputation. Invariant: an incremental result has the digest of one made anew. Independent: code/oracle.py (NetworkX, replay of events).
 
 ## Progress
-- Design done; traces and oracle in code/. Next: the section, tests, lab.
+- Section 16zz28 is in zeros3.go (before "17. Lifecycle"), tests in zeros3_df266_test.go, lab in zeros3_df266_lab_test.go (tag df266lab). First build works: model tests, and three traces against code/oracle.py (24 of 24 equal).
+- Next: profile (large differences cost more than making anew), planted defects, both modes, race, fuzz, final lab, report, DF266_READY. Source map, producer sums and test costs are DF267's.
