@@ -1,0 +1,1 @@
+Actual first build exit1: test-only destination variable target collided with existing integer carrier target size. Source and exact engine hook unchanged; rename destination local targetStore only. Preserve original test/pin/error receipt. No result claim; corrected exact requeue once source publication verified.

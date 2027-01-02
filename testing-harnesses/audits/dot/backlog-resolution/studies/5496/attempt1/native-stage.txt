@@ -1,0 +1,8 @@
+# command-line-arguments [command-line-arguments.test]
+./reference_test.go:567:14: no new variables on left side of :=
+./reference_test.go:567:17: cannot use 1st function result (value of type *Store) as int value in multiple assignment
+./reference_test.go:569:21: target.importArchives undefined (type int has no field or method importArchives)
+./reference_test.go:572:21: target.RecordsRootAt undefined (type int has no field or method RecordsRootAt)
+./reference_test.go:575:16: target.Close undefined (type int has no field or method Close)
+FAIL	command-line-arguments [build failed]
+FAIL

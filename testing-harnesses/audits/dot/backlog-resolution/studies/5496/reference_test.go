@@ -564,15 +564,15 @@ func TestNativeSelectiveRestore5496(t *testing.T) {
 			bad[parsed[member].off+parsed[member].stored/2] ^= 1
 			corruptView, _, _, e := openView(bad)
 			must(e)
-			target, e := OpenStore(t.TempDir())
+			targetStore, e := OpenStore(t.TempDir())
 			must(e)
-			if _, e = target.importArchives(corruptView, roots); e == nil {
+			if _, e = targetStore.importArchives(corruptView, roots); e == nil {
 				t.Fatal("damaged selective import accepted")
 			}
-			if _, e = target.RecordsRootAt(r.root.ID, r.root.Gen); e == nil {
+			if _, e = targetStore.RecordsRootAt(r.root.ID, r.root.Gen); e == nil {
 				t.Fatal("damaged root published")
 			}
-			must(target.Close())
+			must(targetStore.Close())
 			closeBundles(corruptView)
 			t.Logf("name%s nativePointLeaves%d/%d carrierPointBytes%d nativeImportResolverCalls%d carrierBytes%d root exact full verify/idempotence/damaged refusal", r.name, pointN, len(ordered), pointBytes, *resolved, len(carrier))
 		}
