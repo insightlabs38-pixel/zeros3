@@ -1,0 +1,10 @@
+=== RUN   TestNativeAllNullSumFacts5469
+    reference_test.go:70: cold root17 pathordinary result[4096,0,null,null]
+    reference_test.go:74: learned-all-null-or-missing root17 pathsum-facts result[4096,0,null,null]
+    reference_test.go:90: signed-cancellation root18 pathsum-facts-partial result[4096,3,"0",0.0]
+    reference_test.go:91: signed-cancellation-repeat root18 pathsum-facts result[4096,3,"0",0.0]
+    reference_test.go:107: historical-signed root18 pathsum-facts result[4096,3,"0",0.0]
+    reference_test.go:108: historical-null root17 pathsum-facts result[4096,0,null,null]
+--- PASS: TestNativeAllNullSumFacts5469 (0.07s)
+PASS
+ok  	command-line-arguments	0.080s
