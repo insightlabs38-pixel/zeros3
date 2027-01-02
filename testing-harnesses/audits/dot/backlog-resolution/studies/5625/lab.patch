@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -386129,6 +386129,8 @@
+ }
+ 
+ // gphLoad makes records of elements; they come out of it as rows of (key, value) for a sort.
++var gphLabNumericRefs5625 bool // test-only reference, never set by production
++
+ type gphLoad struct {
+ 	g     *GraphReader
+ 	src   GraphSource
+@@ -386214,6 +386216,7 @@
+ 
+ // vertex finds or foresees the vertex of a key.
+ func (x *gphLoad) vertex(key string) (gphNamed, error) {
++ if gphLabNumericRefs5625 {return gphNamed{},gphErr("numeric-only resolved source named a vertex by key")}
+ 	if v, ok := x.named[key]; ok {
+ 		return v, nil
+ 	}
+@@ -386273,7 +386276,7 @@
+ 		default:
+ 			l.id = v.id
+ 		}
+-		if e.Key != "" {
++		if e.Key != "" && !gphLabNumericRefs5625 {
+ 			x.named[strings.Clone(e.Key)] = gphNamed{l.id, true}
+ 		}
+ 	} else {
