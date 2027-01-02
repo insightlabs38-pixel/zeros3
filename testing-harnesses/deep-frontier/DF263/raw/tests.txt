@@ -1,0 +1,26 @@
+# Combined tree, zeros3.go blob 0aea3e26d79dfd120d5dcc56eddc52635883f081; Go 1.27.5, 4 vCPU. Run by the recovery session, on the code as b7f22d93 left it
+-test.run 'DF26[0-3]': normal 58 pass, 0 fail, 0 skip; retire-all 58 pass, 0 fail, 0 skip
+-test.run 'TestDF(213|242|244|245|246|247|25[6-9])': normal 117 pass, 0 fail, 0 skip; retire-all 117 pass, 0 fail, 0 skip
+TestDF45ProducerIdentity: pass (sums and source are those of this code). Source map 161 entries, test map 40: pass
+costs of the group's 58 tests added (run 20270102T040050Z-397027d56655, 57 s), no entry changed
+## race: 20 pass, 0 races, 44 s
+--- PASS: TestDF260Model (0.00s)
+--- PASS: TestDF260Transaction (0.03s)
+--- PASS: TestDF260Online (0.27s)
+--- PASS: TestDF260Server (0.05s)
+--- PASS: TestDF261Model (0.00s)
+--- PASS: TestDF261Lifecycle (0.71s)
+--- PASS: TestDF261Transaction (0.66s)
+--- PASS: TestDF261Beside (0.19s)
+--- PASS: TestDF261Server (0.05s)
+--- PASS: TestDF262Ends (2.65s)
+--- PASS: TestDF262Pinned (0.04s)
+--- PASS: TestDF262Operators (0.35s)
+--- PASS: TestDF262Serve (0.18s)
+--- PASS: TestDF263Workflow (0.24s)
+--- PASS: TestDF263Serve (0.05s)
+--- PASS: TestDF263Build (1.29s)
+--- PASS: TestDF263Archive (0.10s)
+--- PASS: TestDF263Native (5.18s)
+--- PASS: TestDF263Traverse (0.57s)
+--- PASS: TestDF263Lookups (0.50s)

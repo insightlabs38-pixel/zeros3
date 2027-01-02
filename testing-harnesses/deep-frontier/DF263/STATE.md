@@ -17,4 +17,5 @@
 ## Progress (resumable)
 - Integrated by one merge commit: DF260_READY c03a797c, DF261_READY 04b358f7, DF262_READY 95a668da; all on the pin, released, identities checked. gt*.go are section 16zz25 of zeros3.go now.
 - Done there: source map, producer sums. Judges and lab were run on the trial merge of the same sources.
-- Next: targeted tests in both modes, race, defects, costs of the new tests, report, freeze; scripts/validate.sh fast, then authority (VALIDATE_LOG_DIR=/tmp/v263); markers; fast-forward research/next.
+- Done by the recovery: targeted tests in both modes, race, defects (42 of 42), judge, costs of the 58 new tests, report. Engine blob 0aea3e26, as b7f22d93 left it. Candidate frozen with this commit.
+- Next: VALIDATE_LOG_DIR=/tmp/v263 scripts/validate.sh fast, then authority; raw/gate.txt; markers; fast-forward research/next.

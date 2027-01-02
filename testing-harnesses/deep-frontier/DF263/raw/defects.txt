@@ -1,0 +1,44 @@
+without a defect: passes
+ 0 a loop is met twice by -[e]-: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = (v1 IS A|B)-[e2 IS R|S WHERE e2.w <= 5]->(v3
+ 1 an intermediate vertex need not exist: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = (v1 IS A WHERE v1.w <= 4)<-[e2]-{2,3}(v3 IS 
+ 2 existence is asked of the wrong end of an edge that is walked back: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = (v1 IS A WHERE v1.w <= 4)<-[e2]-{2,3}(v3 IS 
+ 3 undirected edges are met one way: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = TRAIL (v1 IS B)<-[e2 IS T]-{0,2}(v3 IS A) CO
+ 4 labels of a vertex: all instead of one: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ALL SHORTEST (v1 IS A|B)-[e2 IS T|R]-(v3 IS 
+ 5 a label that the schema does not promise is believed: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ALL SHORTEST (v1 IS A|B)-[e2 IS T|R]-(v3 IS 
+ 6 walks: one edge too few: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = (v1 IS A WHERE v1.w <= 4)<-[e2]-{2,3}(v3 IS 
+ 7 trail: an edge twice: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ALL SHORTEST (v1 IS A WHERE v1.w <= 4)<-[e2 
+ 8 acyclic: back to the start: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ACYCLIC (v1 IS A)-[e2 IS R|S|T]-{1,2}(v3 IS 
+ 9 simple: goes on from where it began: caught: zeros3_df263_native_test.go:193: p = SIMPLE (a)<-[e]-{0,2}(b), force 1: 22 rows, want 16
+10 marks are not taken back: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = SIMPLE (v1 WHERE v1.w <= 2)<-[e2]-{2,3}(v3 I
+11 shortest: least length forgotten: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ANY SHORTEST (v1 IS A)-[e2]-{1,2}(v3 IS A|B)
+12 shortest against the edges: any of several: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ANY SHORTEST (v1 IS A)-[e2]-{1,2}(v3 IS A|B)
+13 shortest along the edges: lists in no order: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ANY SHORTEST (v1 IS A)-[e2]-{1,2}(v3 IS A|B)
+14 all shortest: one way into each vertex: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ALL SHORTEST (v1)<-[e2]-{2,4}(v3 IS C), p1 =
+15 the search stops one end early: caught: zeros3_df263_native_test.go:193: p = ANY SHORTEST (a)<-[e]-{0,2}(b WHERE b.w <= 1), force 1: 5 rows, want 6
+16 a path written from the wrong side: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = SIMPLE (v1)<-[e2]-{2,2}(v1) ONE ROW PER VERT
+17 steps: the next vertex is the first again: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ALL SHORTEST (v1 IS A|B WHERE v1.w <= 7)<-[e
+18 steps: a path without edges has no row: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = (v1 IS C WHERE v1.w <= 6)-[e2 IS T WHERE e2.
+19 lookups: one key is left out: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = ALL SHORTEST (v1 IS A WHERE v1.w <= 4)<-[e2 
+20 lookups: an outer join loses the rows that it keeps: caught: zeros3_df263_native_test.go:242: SELECT count(*), count(few.n), sum(few.n) FROM big LEFT JOIN few ON big.id = 
+21 edges by vertex: another one's are taken for its own: caught: ?
+22 a vertex that is asked something is not read: caught: zeros3_df263_test.go:589: SELECT * FROM GRAPH_TABLE (g MATCH p0 = SIMPLE (v1)<-[e2]-{2,2}(v1) ONE ROW PER VERT
+23 the declaration is no part of the cut: caught: zeros3_df263_app_test.go:258: another declaration under one cut: <nil>
+24 vertices and edges of two generations: caught: zeros3_df263_app_test.go:82: a mixed state: ["1 1 base 2 [1,2]" "1 1 lib0 1 [1]"]
+25 an index of another state is believed: caught: zeros3_df263_app_test.go:155: an index that lags: adjacency, 25 25 base 2 [251,2];25 25 lib0 1 [251]
+26 merge: ours wins without a word: caught: zeros3_df263_merge_test.go:257: round 2.2: conflicts [], want ["changed v7 a"]
+27 merge: a label that went comes back: caught: zeros3_df263_merge_test.go:281: round 25: merged
+28 merge: an edge without an end is not told: caught: zeros3_df263_merge_test.go:271: round 4.1: prefer "ours" after ["deleted e2" "end e3" "id e3"]: the merge brea
+29 merge: an ID that both gave is one element: caught: zeros3_df263_merge_test.go:257: round 24.2: conflicts [], want ["id v6"]
+30 merge: forks share their IDs: caught: zeros3_df263_merge_test.go:246: round 1: ["id v6"], of two ranges
+31 merge: the graph goes on in the range of the other: caught: zeros3_df263_merge_test.go:246: round 2: ["changed v7 a" "id v689459691521"], of two ranges
+32 merge: the result does not say what it includes: caught: zeros3_df263_merge_test.go:246: round 5: ["id e2"], of two ranges
+33 merge: an edge that went elsewhere holds the vertex that it left: caught: zeros3_df263_native_test.go:277: &{Status:conflict Root:<nil> Base:01a2d48a-eb7c-78da-b17e-fa8ccca0a812@2 From
+34 merge: keys are not free before others take them: caught: zeros3_df263_native_test.go:277: <nil> the merge breaks a rule of the graph: records: a condition of the batch
+35 archive: an index that lags goes along: caught: zeros3_df263_life_test.go:173: an index that lags: &{Graph:01a2d48a-eba7-7ffc-b02c-467faae89b31 Roots:[01a2d48
+36 GraphML: a text is not escaped: caught: zeros3_df263_life_test.go:121: graph: invalid argument: GraphML: XML syntax error on line 12: expected element
+37 GraphML: IDs are not kept: caught: zeros3_df263_life_test.go:121: records: a condition of the batch does not hold: operation 6 (key "vertex \"7\"
+38 build: a fraction of the edges: caught: zeros3_df263_life_test.go:39: &{GraphResult:0x1a6a19e18f20 Cut:279cd9156783aabaaa076faee9032d45471ed600fe27121
+39 owners: a merge reads what is not the owner's: caught: zeros3_df263_app_test.go:319: another owner merges a graph of this one into its own
+40 traversal: an undirected edge both ways where it counts once: caught: zeros3_df263_native_test.go:123: walks from 500: ["{\"vertices\":[500,500],\"edges\":[37],\"length\":1,\"edge_
+41 traversal: adjacency loses loops: caught: zeros3_df263_native_test.go:123: walks from 0: [], want ["1114 2"]
+42 of 42
