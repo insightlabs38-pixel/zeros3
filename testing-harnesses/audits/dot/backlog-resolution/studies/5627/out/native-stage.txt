@@ -1,0 +1,10 @@
+=== RUN   TestNativeMotifEnvelope5627
+=== RUN   TestNativeMotifEnvelope5627/as-caida20071015.txt
+    reference_test.go:493: actual vertices26258 edges107202 exactClosed243000 upper1082264 censusNs29549865 censusPages188 censusBytes1020538 sampled256 distinct494 estimate243185.245 half21758.694 relativeError0.000762 certifiedtrue coveredtrue sampleNs234165434 sampleNewPages718 sampleBytes3927835 cachedListHits23670 misses19922 evicted0 chargePeak2900472
+=== RUN   TestNativeMotifEnvelope5627/soc-Epinions1.txt.gz
+    reference_test.go:493: actual vertices75879 edges508837 exactClosed3586405 upper18654776 censusNs60079236 censusPages844 censusBytes4091552 sampled1024 distinct1116 estimate3582035.370 half319815.559 relativeError0.001218 certifiedtrue coveredtrue sampleNs1831797124 sampleNewPages13406 sampleBytes64429436 cachedListHits111823 misses31875 evicted24588 chargePeak4194304
+--- PASS: TestNativeMotifEnvelope5627 (18.77s)
+    --- PASS: TestNativeMotifEnvelope5627/as-caida20071015.txt (4.10s)
+    --- PASS: TestNativeMotifEnvelope5627/soc-Epinions1.txt.gz (14.67s)
+PASS
+ok  	command-line-arguments	18.814s
