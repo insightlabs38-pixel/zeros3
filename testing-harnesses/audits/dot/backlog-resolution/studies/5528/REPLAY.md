@@ -1,0 +1,1 @@
+Restore the exact prior 5506 and 5486 carrier/manifest inputs plus the official CAIDA and public directed event archives (5517 replay); verify out/input.sha256 and run python studies/5528/walks.py. Only aggregate results and checksums are published.

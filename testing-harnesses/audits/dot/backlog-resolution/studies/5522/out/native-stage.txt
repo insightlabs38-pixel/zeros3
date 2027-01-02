@@ -1,0 +1,93 @@
+=== RUN   TestNativeRootDegreeHistory5522
+    reference_test.go:409: window0 cut1 reversefalse full edges7768 add636 del606 callbacks1242 ns514673 allocation361664
+    reference_test.go:409: window0 cut1 reversefalse edge edges7768 add636 del606 callbacks1242 ns352693 allocation345864
+    reference_test.go:409: window0 cut1 reversefalse topology edges7768 add636 del606 callbacks1242 ns432801 allocation255240
+    reference_test.go:409: window0 cut1 reversetrue full edges7738 add606 del636 callbacks1242 ns590655 allocation346088
+    reference_test.go:409: window0 cut1 reversetrue edge edges7738 add606 del636 callbacks1242 ns624966 allocation345864
+    reference_test.go:409: window0 cut1 reversetrue topology edges7738 add606 del636 callbacks1242 ns729802 allocation255240
+    reference_test.go:409: window0 cut2 reversefalse full edges8088 add790 del470 callbacks1260 ns692105 allocation348392
+    reference_test.go:409: window0 cut2 reversefalse edge edges8088 add790 del470 callbacks1260 ns417189 allocation348168
+    reference_test.go:409: window0 cut2 reversefalse topology edges8088 add790 del470 callbacks1260 ns413492 allocation256200
+    reference_test.go:409: window0 cut2 reversetrue full edges7768 add470 del790 callbacks1260 ns703582 allocation348392
+    reference_test.go:409: window0 cut2 reversetrue edge edges7768 add470 del790 callbacks1260 ns450308 allocation348168
+    reference_test.go:409: window0 cut2 reversetrue topology edges7768 add470 del790 callbacks1260 ns419902 allocation256200
+    reference_test.go:409: window0 cut3 reversefalse full edges8088 add0 del0 callbacks3421 ns1821539 allocation1117360
+    reference_test.go:409: window0 cut3 reversefalse edge edges8088 add0 del0 callbacks2696 ns796971 allocation562552
+    reference_test.go:409: window0 cut3 reversefalse topology edges8088 add0 del0 callbacks0 ns179877 allocation344
+    reference_test.go:409: window0 cut3 reversetrue full edges8088 add0 del0 callbacks3421 ns789660 allocation714264
+    reference_test.go:409: window0 cut3 reversetrue edge edges8088 add0 del0 callbacks2696 ns593390 allocation562552
+    reference_test.go:409: window0 cut3 reversetrue topology edges8088 add0 del0 callbacks0 ns290080 allocation344
+    reference_test.go:409: window0 cut4 reversefalse full edges8012 add282 del358 callbacks640 ns268598 allocation170664
+    reference_test.go:409: window0 cut4 reversefalse edge edges8012 add282 del358 callbacks640 ns404990 allocation170440
+    reference_test.go:409: window0 cut4 reversefalse topology edges8012 add282 del358 callbacks640 ns358782 allocation123064
+    reference_test.go:409: window0 cut4 reversetrue full edges8088 add358 del282 callbacks640 ns531287 allocation170664
+    reference_test.go:409: window0 cut4 reversetrue edge edges8088 add358 del282 callbacks640 ns463967 allocation170440
+    reference_test.go:409: window0 cut4 reversetrue topology edges8088 add358 del282 callbacks640 ns435816 allocation123064
+    reference_test.go:409: window0 cut5 reversefalse full edges8074 add340 del278 callbacks618 ns343248 allocation167848
+    reference_test.go:409: window0 cut5 reversefalse edge edges8074 add340 del278 callbacks618 ns245333 allocation167624
+    reference_test.go:409: window0 cut5 reversefalse topology edges8074 add340 del278 callbacks618 ns290290 allocation121736
+    reference_test.go:409: window0 cut5 reversetrue full edges8012 add278 del340 callbacks618 ns254367 allocation167848
+    reference_test.go:409: window0 cut5 reversetrue edge edges8012 add278 del340 callbacks618 ns268808 allocation167624
+    reference_test.go:409: window0 cut5 reversetrue topology edges8012 add278 del340 callbacks618 ns620019 allocation121736
+    reference_test.go:409: window0 cut6 reversefalse full edges7514 add340 del900 callbacks1240 ns547481 allocation395032
+    reference_test.go:409: window0 cut6 reversefalse edge edges7514 add340 del900 callbacks1240 ns514713 allocation394808
+    reference_test.go:409: window0 cut6 reversefalse topology edges7514 add340 del900 callbacks1240 ns463226 allocation304232
+    reference_test.go:409: window0 cut6 reversetrue full edges8074 add900 del340 callbacks1240 ns503516 allocation395032
+    reference_test.go:409: window0 cut6 reversetrue edge edges8074 add900 del340 callbacks1240 ns373203 allocation394808
+    reference_test.go:409: window0 cut6 reversetrue topology edges8074 add900 del340 callbacks1240 ns409347 allocation304232
+    reference_test.go:409: window0 cut7 reversefalse full edges8322 add1202 del394 callbacks1596 ns539640 allocation440600
+    reference_test.go:409: window0 cut7 reversefalse edge edges8322 add1202 del394 callbacks1596 ns612728 allocation440376
+    reference_test.go:409: window0 cut7 reversefalse topology edges8322 add1202 del394 callbacks1596 ns770311 allocation324184
+    reference_test.go:409: window0 cut7 reversetrue full edges7514 add394 del1202 callbacks1596 ns720747 allocation440600
+    reference_test.go:409: window0 cut7 reversetrue edge edges7514 add394 del1202 callbacks1596 ns605087 allocation440376
+    reference_test.go:409: window0 cut7 reversetrue topology edges7514 add394 del1202 callbacks1596 ns518629 allocation324184
+    reference_test.go:415: native temporal roots8 degree entries111760 curves15706 exact range queries14256
+    reference_test.go:409: window1 cut1 reversefalse full edges10618 add470 del336 callbacks806 ns1105850 allocation269456
+    reference_test.go:409: window1 cut1 reversefalse edge edges10618 add470 del336 callbacks806 ns2083760 allocation240872
+    reference_test.go:409: window1 cut1 reversefalse topology edges10618 add470 del336 callbacks806 ns476266 allocation181592
+    reference_test.go:409: window1 cut1 reversetrue full edges10484 add336 del470 callbacks806 ns456367 allocation241096
+    reference_test.go:409: window1 cut1 reversetrue edge edges10484 add336 del470 callbacks806 ns484999 allocation240872
+    reference_test.go:409: window1 cut1 reversetrue topology edges10484 add336 del470 callbacks806 ns2588588 allocation181592
+    reference_test.go:409: window1 cut2 reversefalse full edges3182 add216 del7652 callbacks7868 ns3312773 allocation2599000
+    reference_test.go:409: window1 cut2 reversefalse edge edges3182 add216 del7652 callbacks7868 ns7112998 allocation2598776
+    reference_test.go:409: window1 cut2 reversefalse topology edges3182 add216 del7652 callbacks7868 ns6052446 allocation2033000
+    reference_test.go:409: window1 cut2 reversetrue full edges10618 add7652 del216 callbacks7868 ns2256486 allocation2500632
+    reference_test.go:409: window1 cut2 reversetrue edge edges10618 add7652 del216 callbacks7868 ns2787154 allocation2500408
+    reference_test.go:409: window1 cut2 reversetrue topology edges10618 add7652 del216 callbacks7868 ns2875885 allocation2033000
+    reference_test.go:409: window1 cut3 reversefalse full edges3182 add0 del0 callbacks2012 ns1429129 allocation924240
+    reference_test.go:409: window1 cut3 reversefalse edge edges3182 add0 del0 callbacks1061 ns200978 allocation222472
+    reference_test.go:409: window1 cut3 reversefalse topology edges3182 add0 del0 callbacks0 ns72557 allocation344
+    reference_test.go:409: window1 cut3 reversetrue full edges3182 add0 del0 callbacks2012 ns484919 allocation421192
+    reference_test.go:409: window1 cut3 reversetrue edge edges3182 add0 del0 callbacks1061 ns352503 allocation222472
+    reference_test.go:409: window1 cut3 reversetrue topology edges3182 add0 del0 callbacks0 ns208620 allocation344
+    reference_test.go:409: window1 cut4 reversefalse full edges10716 add7730 del196 callbacks7926 ns3134769 allocation2606424
+    reference_test.go:409: window1 cut4 reversefalse edge edges10716 add7730 del196 callbacks7926 ns3873074 allocation2606200
+    reference_test.go:409: window1 cut4 reversefalse topology edges10716 add7730 del196 callbacks7926 ns3951149 allocation2036360
+    reference_test.go:409: window1 cut4 reversetrue full edges3182 add196 del7730 callbacks7926 ns3753476 allocation2606424
+    reference_test.go:409: window1 cut4 reversetrue edge edges3182 add196 del7730 callbacks7926 ns2671882 allocation2606200
+    reference_test.go:409: window1 cut4 reversetrue topology edges3182 add196 del7730 callbacks7926 ns3389436 allocation2036360
+    reference_test.go:409: window1 cut5 reversefalse full edges10568 add398 del546 callbacks944 ns583866 allocation258760
+    reference_test.go:409: window1 cut5 reversefalse edge edges10568 add398 del546 callbacks944 ns456897 allocation258536
+    reference_test.go:409: window1 cut5 reversefalse topology edges10568 add398 del546 callbacks944 ns699708 allocation189320
+    reference_test.go:409: window1 cut5 reversetrue full edges10716 add546 del398 callbacks944 ns419983 allocation258760
+    reference_test.go:409: window1 cut5 reversetrue edge edges10716 add546 del398 callbacks944 ns374275 allocation258536
+    reference_test.go:409: window1 cut5 reversetrue topology edges10716 add546 del398 callbacks944 ns435696 allocation189320
+    reference_test.go:409: window1 cut6 reversefalse full edges10700 add550 del418 callbacks968 ns469436 allocation261832
+    reference_test.go:409: window1 cut6 reversefalse edge edges10700 add550 del418 callbacks968 ns452030 allocation261608
+    reference_test.go:409: window1 cut6 reversefalse topology edges10700 add550 del418 callbacks968 ns383338 allocation190728
+    reference_test.go:409: window1 cut6 reversetrue full edges10568 add418 del550 callbacks968 ns478069 allocation261832
+    reference_test.go:409: window1 cut6 reversetrue edge edges10568 add418 del550 callbacks968 ns786336 allocation261608
+    reference_test.go:409: window1 cut6 reversetrue topology edges10568 add418 del550 callbacks968 ns587761 allocation190728
+    reference_test.go:409: window1 cut7 reversefalse full edges10758 add524 del466 callbacks990 ns585749 allocation313832
+    reference_test.go:409: window1 cut7 reversefalse edge edges10758 add524 del466 callbacks990 ns409427 allocation313608
+    reference_test.go:409: window1 cut7 reversefalse topology edges10758 add524 del466 callbacks990 ns431760 allocation241032
+    reference_test.go:409: window1 cut7 reversetrue full edges10700 add466 del524 callbacks990 ns985371 allocation313832
+    reference_test.go:409: window1 cut7 reversetrue edge edges10700 add466 del524 callbacks990 ns619469 allocation313608
+    reference_test.go:409: window1 cut7 reversetrue topology edges10700 add466 del524 callbacks990 ns717313 allocation241032
+    reference_test.go:415: native temporal roots8 degree entries123230 curves20417 exact range queries14256
+--- PASS: TestNativeRootDegreeHistory5522 (3.48s)
+=== RUN   TestNativeMixedDegreeHistory5522
+    reference_test.go:851: native temporal roots4 degree entries49 curves18 exact range queries600
+--- PASS: TestNativeMixedDegreeHistory5522 (0.00s)
+PASS
+ok  	command-line-arguments	3.496s
