@@ -1,0 +1,15 @@
+=== RUN   TestNativeSumLeaf5457
+    reference_test.go:293: casecold gen86 rows21559 hits0 misses1622 decodedRows21559 logicalBytes3329186 cacheEntries1622 cacheCharge262764 sumNs12266386 stockNs9860269
+    reference_test.go:294: casewarm gen86 rows21559 hits1622 misses0 decodedRows0 logicalBytes0 cacheEntries1622 cacheCharge262764 sumNs505820 stockNs7108403
+    reference_test.go:313: casechanged-0 gen87 rows21559 hits1618 misses4 decodedRows64 logicalBytes9484 cacheEntries1626 cacheCharge263412 sumNs317601 stockNs9839519
+    reference_test.go:314: caserepeat-0 gen87 rows21559 hits1622 misses0 decodedRows0 logicalBytes0 cacheEntries1626 cacheCharge263412 sumNs366223 stockNs8325186
+    reference_test.go:313: casechanged-1 gen88 rows21559 hits1618 misses4 decodedRows34 logicalBytes5164 cacheEntries1630 cacheCharge264060 sumNs378922 stockNs7351692
+    reference_test.go:314: caserepeat-1 gen88 rows21559 hits1622 misses0 decodedRows0 logicalBytes0 cacheEntries1630 cacheCharge264060 sumNs344701 stockNs19663430
+    reference_test.go:313: casechanged-2 gen89 rows21559 hits1560 misses62 decodedRows1200 logicalBytes183534 cacheEntries1692 cacheCharge274104 sumNs985700 stockNs8170006
+    reference_test.go:314: caserepeat-2 gen89 rows21559 hits1622 misses0 decodedRows0 logicalBytes0 cacheEntries1692 cacheCharge274104 sumNs372352 stockNs8162143
+    reference_test.go:316: casehistorical gen86 rows21559 hits1622 misses0 decodedRows0 logicalBytes0 cacheEntries1692 cacheCharge274104 sumNs1371442 stockNs8610969
+    reference_test.go:324: casereopened gen89 rows21559 hits1622 misses0 decodedRows0 logicalBytes0 cacheEntries1692 cacheCharge274104 sumNs1123154 stockNs19353966
+    reference_test.go:325: casehistorical-reopened gen86 rows21559 hits1622 misses0 decodedRows0 logicalBytes0 cacheEntries1692 cacheCharge274104 sumNs589914 stockNs8434258
+--- PASS: TestNativeSumLeaf5457 (0.96s)
+PASS
+ok  	command-line-arguments	1.512s

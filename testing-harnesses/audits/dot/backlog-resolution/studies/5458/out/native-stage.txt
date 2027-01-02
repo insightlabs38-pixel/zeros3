@@ -1,0 +1,10 @@
+=== RUN   TestNativeContentHeaderIdentity5458
+    reference_test.go:189: original-seed root2 {headers:48 hitsRoot:0 hitsContent:0 keys:48 extents:69 callsRoot:2653 callsContent:2653 bytesRoot:849342 bytesContent:849342 keyNs:338060}
+    reference_test.go:190: original-warm root2 {headers:48 hitsRoot:35 hitsContent:35 keys:48 extents:69 callsRoot:463 callsContent:463 bytesRoot:303459 bytesContent:303459 keyNs:266984}
+    reference_test.go:211: metadata-rename root3 {headers:48 hitsRoot:0 hitsContent:35 keys:48 extents:69 callsRoot:2701 callsContent:463 bytesRoot:876137 bytesContent:303459 keyNs:1512896}
+    reference_test.go:240: content-replaced root4 {headers:48 hitsRoot:0 hitsContent:34 keys:48 extents:67 callsRoot:2701 callsContent:490 bytesRoot:874748 bytesContent:308982 keyNs:883983}
+    reference_test.go:244: historical-original root2 {headers:48 hitsRoot:35 hitsContent:35 keys:48 extents:69 callsRoot:463 callsContent:463 bytesRoot:303459 bytesContent:303459 keyNs:247896}
+    reference_test.go:248: independent exact chunk digests48
+--- PASS: TestNativeContentHeaderIdentity5458 (0.17s)
+PASS
+ok  	command-line-arguments	0.200s

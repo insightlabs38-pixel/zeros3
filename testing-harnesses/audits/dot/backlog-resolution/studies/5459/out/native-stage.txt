@@ -1,0 +1,14 @@
+=== RUN   TestNativeScalarAnswerEdges5459
+    reference_test.go:112: case "select count(*),sum(v),min(v),max(v) from a where id < 0" rows1 memotrue
+    reference_test.go:112: case "select count(*),sum(v) from a having count(*) < 0" rows0 memotrue
+    reference_test.go:112: case "select count(distinct v),sum(distinct v) from a" rows1 memotrue
+    reference_test.go:112: case "select count(*),sum(v) from a having count(*) > 0" rows1 memotrue
+    reference_test.go:112: case "select count(*) from (select id from a limit 5) x" rows1 memofalse
+    reference_test.go:112: case "select count(*),sum(v) from a limit 0" rows0 memofalse
+    reference_test.go:112: case "select count(*),sum(v) from a order by count(*)" rows1 memofalse
+    reference_test.go:112: case "select count(*) from a where id=(select max(id) from a)" rows1 memofalse
+    reference_test.go:112: case "select avg(v) from a" rows1 memofalse
+    reference_test.go:155: two-generation isolated capacity current328320 entries5/31
+--- PASS: TestNativeScalarAnswerEdges5459 (0.15s)
+PASS
+ok  	command-line-arguments	0.636s
