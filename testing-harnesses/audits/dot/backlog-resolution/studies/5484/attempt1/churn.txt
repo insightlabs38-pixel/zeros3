@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5484/churn.py", line 32, in <module>
+    rows=[];it=iter(snapshots());new,nh,b=next(it)
+                                          ^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5484/churn.py", line 30, in snapshots
+    a,c=map(int,l.split());edges.add((a,c))
+    ^^^
+ValueError: too many values to unpack (expected 2)

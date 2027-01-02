@@ -1,0 +1,13 @@
+=== RUN   TestNativeSQLCaptureSeriesMemo5480
+    reference_test.go:192: memo casegroup hits3 rows48
+    reference_test.go:192: memo caseexplicit-budget hits0 rows48
+    reference_test.go:192: memo casecomplete-sort hits3 rows96
+    reference_test.go:192: memo caseempty hits3 rows0
+    reference_test.go:192: memo caseoversized hits0 rows24576
+    reference_test.go:192: memo caseunordered hits0 rows48
+    reference_test.go:192: memo caselimit hits0 rows18
+    reference_test.go:255: prepared all captures6 rows48 kept4
+    reference_test.go:352: windowed exact, source/request mutation isolation, complete-prefix failure, retention and callback/cancel exact
+--- PASS: TestNativeSQLCaptureSeriesMemo5480 (14.01s)
+PASS
+ok  	command-line-arguments	15.060s
