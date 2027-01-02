@@ -1,0 +1,26 @@
+who depends on libssl3, with popcon (76 rows)
+  pin, joins             365 ms  CPU    449  rows and edges read   783613  
+  the same text           48 ms  CPU     64  rows and edges read      230  
+  declared graph          47 ms  CPU     63  rows and edges read      230  
+  graph                   50 ms  CPU     67  rows and edges read      230  
+  graph, adjacency        51 ms  CPU     68  rows and edges read      230  
+within 3 steps, by distance, installs (3 rows)
+  pin, joins            1278 ms  CPU   1526  rows and edges read  2916275  
+  the same text          103 ms  CPU    138  rows and edges read     1835  
+  declared graph          60 ms  CPU     86  rows and edges read     1145  
+  graph                   36 ms  CPU     49  rows and edges read     1145  
+  graph, adjacency        35 ms  CPU     48  rows and edges read     1145  
+any number of steps (8 rows)
+  declared graph          77 ms  CPU    104  rows and edges read     1650  
+  graph                   40 ms  CPU     56  rows and edges read     1650  
+  graph, adjacency        37 ms  CPU     49  rows and edges read     1650  
+open advisories below firefox-esr, each step of the way (61 rows)
+  declared graph          62 ms  CPU     86  rows and edges read     2274  
+  graph                   59 ms  CPU     82  rows and edges read     2028  
+  graph, adjacency        62 ms  CPU     85  rows and edges read     2028  
+triangles of the whole graph, by section (58 rows)
+  pin, joins             980 ms  CPU   1117  rows and edges read  1402348  
+  the same text          989 ms  CPU   1125  rows and edges read  1402348  
+  declared graph        1316 ms  CPU   1462  rows and edges read  1656669  
+  graph                  807 ms  CPU    918  rows and edges read  1405287  
+  graph, adjacency       812 ms  CPU    929  rows and edges read  1405287  

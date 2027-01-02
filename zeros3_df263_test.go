@@ -460,12 +460,17 @@ func gmCheck(t *testing.T, salt uint64, make func(*testing.T, *Store, *rand.Rand
 			some := 0
 			for i := 0; i < each; i++ {
 				ps := g.patterns(rnd)
+				bare := rnd.IntN(3) == 0 // names alone: then vertices need not be read where edges speak of them
 				var cols []string
 				var vs, es []string
 				var texts []string
 				for k, p := range ps {
 					texts = append(texts, p.text(fmt.Sprintf("p%d", k)))
-					cols = append(cols, fmt.Sprintf("path_length(p%d) AS l%d, edges(p%d) AS e_%d, vertices(p%d) AS v_%d", k, k, k, k, k, k))
+					if bare {
+						cols = append(cols, fmt.Sprintf("path_length(p%d) AS l%d", k, k))
+					} else {
+						cols = append(cols, fmt.Sprintf("path_length(p%d) AS l%d, edges(p%d) AS e_%d, vertices(p%d) AS v_%d", k, k, k, k, k, k))
+					}
 					for j, e := range p.elems {
 						if j%2 == 0 && !slices.Contains(vs, e.name) {
 							vs = append(vs, e.name)
@@ -475,6 +480,10 @@ func gmCheck(t *testing.T, salt uint64, make func(*testing.T, *Store, *rand.Rand
 					}
 				}
 				for _, v := range append(vs, es...) {
+					if bare {
+						cols = append(cols, fmt.Sprintf("element_id(%s) AS id_%s", v, v))
+						continue
+					}
 					cols = append(cols, fmt.Sprintf("element_id(%s) AS id_%s, %s.w AS w_%s, label(%s) AS l_%s", v, v, v, v, v, v))
 				}
 				rows, step := 0, ""
@@ -497,11 +506,15 @@ func gmCheck(t *testing.T, salt uint64, make func(*testing.T, *Store, *rand.Rand
 				g.match(ps, func(vars map[string]int, paths []gmPath) {
 					var r []any
 					for _, p := range paths {
-						r = append(r, len(p.e), g.ids(p, true), g.ids(p, false))
+						if r = append(r, len(p.e)); !bare {
+							r = append(r, g.ids(p, true), g.ids(p, false))
+						}
 					}
 					for _, v := range vs {
 						x := &g.verts[vars[v]]
-						if r = append(r, x.id); x.w == nil {
+						if r = append(r, x.id); bare {
+							continue
+						} else if x.w == nil {
 							r = append(r, nil, x.label)
 						} else {
 							r = append(r, *x.w, x.label)
@@ -509,7 +522,9 @@ func gmCheck(t *testing.T, salt uint64, make func(*testing.T, *Store, *rand.Rand
 					}
 					for _, e := range es {
 						x := &g.edges[vars[e]]
-						r = append(r, x.id, x.w, x.label)
+						if r = append(r, x.id); !bare {
+							r = append(r, x.w, x.label)
+						}
 					}
 					if rows == 0 {
 						want = append(want, fmt.Sprint(r))
