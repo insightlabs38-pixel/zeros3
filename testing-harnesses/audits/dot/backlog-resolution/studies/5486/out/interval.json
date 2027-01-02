@@ -1,0 +1,1009 @@
+{
+  "source_sha256": "6e06d0f4345d9e7f30bbe44bad9f67424abb956f8324bc2ce99c76a852f6c116",
+  "snapshots": 122,
+  "snapshot_payload_gzip": 33822605,
+  "reverse_delta_payload_gzip": 5131776,
+  "change_events_including_initial": 1362122,
+  "directions": {
+    "0": {
+      "bytes": 1509868,
+      "metadata": 46353,
+      "blocks": 246,
+      "distinct_edges": 224990,
+      "intervals": 714016,
+      "selective_queries": 450,
+      "selected_median_gzip_bytes": 5855.0,
+      "selected_max_gzip_bytes": 43886,
+      "sha256": "774d9ce33a1fb834ac3bad5542cb638eaa95d2b7d62fb1d9453d883a43ecd2c4"
+    },
+    "1": {
+      "bytes": 1510073,
+      "metadata": 46353,
+      "blocks": 246,
+      "distinct_edges": 224990,
+      "intervals": 714016,
+      "selective_queries": 450,
+      "selected_median_gzip_bytes": 5841.0,
+      "selected_max_gzip_bytes": 44049,
+      "sha256": "cc8dde15c702964ad752f6658a98f60a5e3a062569cfaa885b3696cb08d373c4"
+    }
+  },
+  "revision_manifest": [
+    {
+      "name": "as-caida20040105.txt",
+      "raw_sha256": "5b5c63e96243f75d27bc98b49b323e52397e72d52e2653d1fa9ff0ee6943cc56",
+      "graph_sha256": "d0a667dfb74425c7f53cb0742ca8de28d151c2da934dfd94e39e09821db26bbc",
+      "edges": 65910,
+      "snapshot_gzip": 196006,
+      "reverse_delta_gzip": 35892
+    },
+    {
+      "name": "as-caida20040202.txt",
+      "raw_sha256": "26584f9829e7e5a1e0f0ea4bc1d723ae3d2501f20dd0ba4eeec9dbfd592783a0",
+      "graph_sha256": "d79a5b4f3cee680afd85b18e821afa4dd35e957ed19308044ac3841435918613",
+      "edges": 66744,
+      "snapshot_gzip": 198514,
+      "reverse_delta_gzip": 40639
+    },
+    {
+      "name": "as-caida20040301.txt",
+      "raw_sha256": "7604a4235eb05cb7e355af2c719fd897e906c2132fdad4b35a3a58e9ee9feede",
+      "graph_sha256": "ed73838fffbc6616b844d054c6b1d74e69b00725c50e09fd44b13b73e12560b4",
+      "edges": 66680,
+      "snapshot_gzip": 198779,
+      "reverse_delta_gzip": 50496
+    },
+    {
+      "name": "as-caida20040405.txt",
+      "raw_sha256": "372b35ba404b0ee03a455f6de05c3f2d8b3f776fb14ec9beeef8781659b6bff5",
+      "graph_sha256": "07ab4fdd1f8351c2da5e11dce0f8d3d9e0880c4e672126c226b8246c118ab0f5",
+      "edges": 68670,
+      "snapshot_gzip": 204764,
+      "reverse_delta_gzip": 42263
+    },
+    {
+      "name": "as-caida20040503.txt",
+      "raw_sha256": "a7d377d97a42a25896c9da3bceed874e87ce694d758c986a4ee9ca904c86a636",
+      "graph_sha256": "0551473b0226b2ce34fc833cec03aefa77a7ab2f3dae0b32faa32641c4002b56",
+      "edges": 70026,
+      "snapshot_gzip": 209301,
+      "reverse_delta_gzip": 44789
+    },
+    {
+      "name": "as-caida20040607.txt",
+      "raw_sha256": "3cb1029ab2fe54f14e93169cd8013509774bad920340ebf07591bdfd78b3ca1a",
+      "graph_sha256": "2cb1d9a63274ab53c3dcdf364fecde81275095fa896a844b0e01086b7ee59919",
+      "edges": 71094,
+      "snapshot_gzip": 212363,
+      "reverse_delta_gzip": 44098
+    },
+    {
+      "name": "as-caida20040705.txt",
+      "raw_sha256": "c74e6cf312584a38f0296f80f38a5209a5a2d8aaf76937f51c2482e923557625",
+      "graph_sha256": "7fde18cd7bec329fe0ba922a22b8ea71c1b98c511b5275bc3d28b6165e6bdfa3",
+      "edges": 71658,
+      "snapshot_gzip": 214405,
+      "reverse_delta_gzip": 42401
+    },
+    {
+      "name": "as-caida20040802.txt",
+      "raw_sha256": "a92b0f48ee15ee1361b4600c6e7df8030d71be3e1be19fd467dc3f890c1ebf86",
+      "graph_sha256": "1de42dfdeba211758ba62807daaf807f08e50c9f4614e215dcc149641b352acc",
+      "edges": 72140,
+      "snapshot_gzip": 215852,
+      "reverse_delta_gzip": 50392
+    },
+    {
+      "name": "as-caida20040906.txt",
+      "raw_sha256": "91eee4e8b50d38c73e11ea205ad4f5e43b2b8cbf68cf4a6481dcf482038c6bdf",
+      "graph_sha256": "d68970840bc5d0baae3923b63292895eabaf5ef3bb48b354bf17ea5fcc89fed8",
+      "edges": 74344,
+      "snapshot_gzip": 222319,
+      "reverse_delta_gzip": 43250
+    },
+    {
+      "name": "as-caida20041004.txt",
+      "raw_sha256": "b59ed552f8ea7c14bf93c332acb4237c71e6bb5b8fe2d7798f1f2db3327ef7bb",
+      "graph_sha256": "53a887faf33cd59a7f68cc87cd8c3f38625d0c2e4d3b5b9493d3715a01e07328",
+      "edges": 74994,
+      "snapshot_gzip": 224112,
+      "reverse_delta_gzip": 42476
+    },
+    {
+      "name": "as-caida20041101.txt",
+      "raw_sha256": "19401e6e51150bce344ce99654de5417f3e89506cabb4d63e5b9bf4cf0d7cc82",
+      "graph_sha256": "3bc0bbe59250f1eec70ab50c5459a9ad38d959d5be1d450fd24a6a5e495c6de8",
+      "edges": 75118,
+      "snapshot_gzip": 224296,
+      "reverse_delta_gzip": 50933
+    },
+    {
+      "name": "as-caida20041206.txt",
+      "raw_sha256": "5d4f138e875d48480eb023a1777bcee3fa47f87e3fa567150d889e989170e9b9",
+      "graph_sha256": "b1690250faacf52a58be7f522d74de43ab1dd9b414c7702ad4f646ef45f79c9b",
+      "edges": 76530,
+      "snapshot_gzip": 228455,
+      "reverse_delta_gzip": 43674
+    },
+    {
+      "name": "as-caida20050103.txt",
+      "raw_sha256": "4cb4c8c85fd0af9756020a460e39c0e8f6c706e65a259f46be01069fa084f8fc",
+      "graph_sha256": "2c38765877536a0f48d0fc54034cb87de39bbaac8f0f95496ce898ec05b66089",
+      "edges": 77002,
+      "snapshot_gzip": 230511,
+      "reverse_delta_gzip": 48589
+    },
+    {
+      "name": "as-caida20050207.txt",
+      "raw_sha256": "b987aa894beaa52ce429d2cf7029af07618b2a36e0ebe345f394680bee59ca0d",
+      "graph_sha256": "62ef379d7930f2dd3d6efd3bccf88d2a167af27e889374da6fd38f8fd7dba55f",
+      "edges": 75982,
+      "snapshot_gzip": 227844,
+      "reverse_delta_gzip": 47910
+    },
+    {
+      "name": "as-caida20050307.txt",
+      "raw_sha256": "ad66a4f93d0cd9caa102e62d9875bdcd6fce45eaa64d496ec756bb0acd2387d9",
+      "graph_sha256": "ed78c2ecfa5a1d43c1bbd70205bb353ff3e0f4e5e5fa45b44613877954857e76",
+      "edges": 77124,
+      "snapshot_gzip": 231396,
+      "reverse_delta_gzip": 46287
+    },
+    {
+      "name": "as-caida20050404.txt",
+      "raw_sha256": "515b2ce1974c7d235d35f2fb06e894efbec4f77170d1c790df9f074f6d6fa008",
+      "graph_sha256": "249e6c56266c031b3ceef15c0aa3e96de2d493e29f5a9cb5c185d16f1b70c7e0",
+      "edges": 77860,
+      "snapshot_gzip": 233491,
+      "reverse_delta_gzip": 42282
+    },
+    {
+      "name": "as-caida20050502.txt",
+      "raw_sha256": "628d9b40065edbdafd4625881b7f58d9c094f0eff0433ef9e0b54b01468cf892",
+      "graph_sha256": "f18b1f85ac9c5729b8eb7eb47bccafbbdf40f29840c9c80da3aa6e7ea53ca31f",
+      "edges": 79718,
+      "snapshot_gzip": 239057,
+      "reverse_delta_gzip": 44910
+    },
+    {
+      "name": "as-caida20050606.txt",
+      "raw_sha256": "bb8e8e87df15715c5bd6fb48ebe677db33ba0218d7a44c6618a2ccc89982100c",
+      "graph_sha256": "2b04801639aa8bea8931b8915f733abe7edbaa8c9c3bee87e511a3c85abf64f4",
+      "edges": 80396,
+      "snapshot_gzip": 241076,
+      "reverse_delta_gzip": 43553
+    },
+    {
+      "name": "as-caida20050704.txt",
+      "raw_sha256": "d97b54d0900544a098bf95631e79d1bd1bbb9bbdff7bce69afb53f5995d94884",
+      "graph_sha256": "5b35b424ed030c506c7b5e3704d4002e73d28f7074cf999c632c482d1e52a14b",
+      "edges": 80970,
+      "snapshot_gzip": 242519,
+      "reverse_delta_gzip": 44570
+    },
+    {
+      "name": "as-caida20050801.txt",
+      "raw_sha256": "26a8e8fd60bcbf5736320113ff30e55978e32a7e44e1372a52915783e1ea281d",
+      "graph_sha256": "4bd0b6a86b40f3ef90cd654dd2f9ee2687414d908d964a85b056def11f10a230",
+      "edges": 80948,
+      "snapshot_gzip": 242847,
+      "reverse_delta_gzip": 51576
+    },
+    {
+      "name": "as-caida20050905.txt",
+      "raw_sha256": "7ec6654865024ac66eb9fc3a681ea21d33ed92931910f72f91a346fec168d5bd",
+      "graph_sha256": "68d08cce9d8924c64b1b14a279ba7935ea5d7b0223fdf1b789c545358ac724f8",
+      "edges": 81882,
+      "snapshot_gzip": 246209,
+      "reverse_delta_gzip": 44709
+    },
+    {
+      "name": "as-caida20051003.txt",
+      "raw_sha256": "7c516cc5a690c659126fdec0074fcb92e118a6967ce2fcfaa6c8b1525bba3e04",
+      "graph_sha256": "1045bffbdb32cb92a2827dc7db0bf082af01314d7be1448ba07d6813c0d017c7",
+      "edges": 82138,
+      "snapshot_gzip": 247085,
+      "reverse_delta_gzip": 49735
+    },
+    {
+      "name": "as-caida20051107.txt",
+      "raw_sha256": "ebf8b78d5bd8cba3c45e2d9bc5e697da1b9cf2146d683dfc41fcdce05976f7a2",
+      "graph_sha256": "d84ae809e3254dbecb479d967de05116de1cd49f6ab093781dc0a34ca7a1490f",
+      "edges": 83524,
+      "snapshot_gzip": 251537,
+      "reverse_delta_gzip": 44259
+    },
+    {
+      "name": "as-caida20051205.txt",
+      "raw_sha256": "624af02761298cb46e5a6eb7819660374d82411158fce7e5da8a3b3d3a7d98c3",
+      "graph_sha256": "9bfc4a14439cafc7966759daeb423b593bb5162ee3674cf5d9fc154178686c56",
+      "edges": 83640,
+      "snapshot_gzip": 252149,
+      "reverse_delta_gzip": 43987
+    },
+    {
+      "name": "as-caida20060102.txt",
+      "raw_sha256": "ad93186dc7660a2def48808546bfa90dd61e2c4c590f1c8aca3803ef67af90f2",
+      "graph_sha256": "f6f0fae0e69eb4f25f021753fc9bf3498bd57f8cc20a156cb94ff3d0e3dac1a6",
+      "edges": 85850,
+      "snapshot_gzip": 258504,
+      "reverse_delta_gzip": 22237
+    },
+    {
+      "name": "as-caida20060109.txt",
+      "raw_sha256": "d60b7ede13860a1d08cfe11af9b2d193cd8d9f1a4512e758803daf40a0a7f25f",
+      "graph_sha256": "061b4644dcd97877198ec7204940ca79c2679b314239bad705d424b1cfc5644e",
+      "edges": 85468,
+      "snapshot_gzip": 257605,
+      "reverse_delta_gzip": 23676
+    },
+    {
+      "name": "as-caida20060116.txt",
+      "raw_sha256": "7fb181af3f3716a0b2830177b3e63d76045c30b775075cedc5f25fb7ed95a158",
+      "graph_sha256": "184dc246a579901d52063b5f5a9b77331aa8eee4fe9bc3b39584a262cf001620",
+      "edges": 85744,
+      "snapshot_gzip": 258396,
+      "reverse_delta_gzip": 29162
+    },
+    {
+      "name": "as-caida20060123.txt",
+      "raw_sha256": "3a16dd530156f62392cff5ecce64660def57f3d247446070b5c2c593f3d4a015",
+      "graph_sha256": "0fcc33ca5c1850cae08c393c830a864d5625ba7996398a3696b5c615eb5fca06",
+      "edges": 84962,
+      "snapshot_gzip": 256318,
+      "reverse_delta_gzip": 30908
+    },
+    {
+      "name": "as-caida20060130.txt",
+      "raw_sha256": "133621fe1d0f1c60d23236479dc896585d2644f54ae1768f0c4d1aa07ccbe50c",
+      "graph_sha256": "752e0f9778fefa3cdddf25c8059ceb16493a2da53d4b71d119f0942bb0159d7e",
+      "edges": 86566,
+      "snapshot_gzip": 260903,
+      "reverse_delta_gzip": 24922
+    },
+    {
+      "name": "as-caida20060206.txt",
+      "raw_sha256": "4c985269ff96f6a4d2c71be88616a984db56a16c90f4dcca7ff12af7daef74d3",
+      "graph_sha256": "4c7490abaadc18c6eca292ab669bae8bef7ef53a881b51130a9d9422c8198661",
+      "edges": 86850,
+      "snapshot_gzip": 261824,
+      "reverse_delta_gzip": 24490
+    },
+    {
+      "name": "as-caida20060213.txt",
+      "raw_sha256": "c5ea0268ee5ab73285fbef4428bab00d15e7cfbeabd75ba135d7c31ae05251eb",
+      "graph_sha256": "cdb9e8aa8b34419a7de580500d9d866195fa667084d06516318e141bc0ad7ed8",
+      "edges": 87232,
+      "snapshot_gzip": 262940,
+      "reverse_delta_gzip": 29013
+    },
+    {
+      "name": "as-caida20060220.txt",
+      "raw_sha256": "cd11c0174d046636cf95209fc7dbd821df1c97bd3e567d01946d1f6a620ae834",
+      "graph_sha256": "f718d41ea2b81196ec4e0ca036247193b2fe35736ab75d9c4777e4bf69e75f50",
+      "edges": 87938,
+      "snapshot_gzip": 265509,
+      "reverse_delta_gzip": 28565
+    },
+    {
+      "name": "as-caida20060227.txt",
+      "raw_sha256": "cb8b0b11e7023fa2b73a73c39c32ac4ab2fb2c32e2abb0f14c0c0e8d968496a6",
+      "graph_sha256": "e015096d78f016803fd4123ce3d5bc1fa38592375cbc5d66d8b334936caabf52",
+      "edges": 87784,
+      "snapshot_gzip": 264726,
+      "reverse_delta_gzip": 26436
+    },
+    {
+      "name": "as-caida20060306.txt",
+      "raw_sha256": "9f55a341333dfb4afba8ed5dde3f9b87a9f015d30b476ecb0ab26aeaeb278826",
+      "graph_sha256": "7889f81862277d4f8b0c91382b0cdf8257cb823e997b39944b556f7868e507e8",
+      "edges": 88490,
+      "snapshot_gzip": 267096,
+      "reverse_delta_gzip": 29630
+    },
+    {
+      "name": "as-caida20060313.txt",
+      "raw_sha256": "e0c28cf4d7795dc63204c96b504f1d92dd3a4d61e18861f6c19a82fd59fed405",
+      "graph_sha256": "f72b2ff3a3cfe1df865bced4761b02e1badc8927b9e30e973b63c4478f45a4d2",
+      "edges": 87560,
+      "snapshot_gzip": 264356,
+      "reverse_delta_gzip": 29464
+    },
+    {
+      "name": "as-caida20060320.txt",
+      "raw_sha256": "335be79d9f171f6178987a961b7f21a3c503feeddee6284f26033bcb53095bae",
+      "graph_sha256": "0fef2b5bafda7bb41b3f466200ab64a969a45621f6196a4f1e055caafce8dfc8",
+      "edges": 88616,
+      "snapshot_gzip": 267472,
+      "reverse_delta_gzip": 26722
+    },
+    {
+      "name": "as-caida20060327.txt",
+      "raw_sha256": "5901ba301bbe81e12ce7d511e4bb2aecd0b084a18a23ba8ae4a36ff95866be30",
+      "graph_sha256": "6117e463031e96d44bd2b5ee6a2a6288d482fb8506df9c3235c724689985722e",
+      "edges": 88654,
+      "snapshot_gzip": 267312,
+      "reverse_delta_gzip": 30958
+    },
+    {
+      "name": "as-caida20060403.txt",
+      "raw_sha256": "b3d02359099f249dbaee5a55fa9213e84f9c26dcf4bd1670294202e344b35bd9",
+      "graph_sha256": "1e50d34ec1c4a47cda0107a74ee7514bb3e89aa707dc0d9e81be3b7692c380a6",
+      "edges": 88644,
+      "snapshot_gzip": 267677,
+      "reverse_delta_gzip": 29528
+    },
+    {
+      "name": "as-caida20060410.txt",
+      "raw_sha256": "b42634bd46c649acf420769f1a829172c0db20edb44eed6c76e7288f671797bf",
+      "graph_sha256": "5bff8febc1384b9f5deba6fbcf472230c419dff1575bdd007b4b731d2dba1eed",
+      "edges": 87804,
+      "snapshot_gzip": 265587,
+      "reverse_delta_gzip": 29370
+    },
+    {
+      "name": "as-caida20060417.txt",
+      "raw_sha256": "9b9f1e9e7bd48078290e91525a0ee5077fdcbc0a8e28946149d26ac0b7e51f46",
+      "graph_sha256": "c45f20dbb6af1a11c480f0e38c28283f84e6a227ce697cee098dd55545041b47",
+      "edges": 89658,
+      "snapshot_gzip": 270580,
+      "reverse_delta_gzip": 27108
+    },
+    {
+      "name": "as-caida20060424.txt",
+      "raw_sha256": "c56a3477c43c7e1fbb6b575f6d565591acdc6bf476e14f0176f49917c0c22c47",
+      "graph_sha256": "21c7de9678fc38fb10f202158d368350325d2406edb2e1fefb9cd91bd34d03fc",
+      "edges": 88944,
+      "snapshot_gzip": 268748,
+      "reverse_delta_gzip": 28721
+    },
+    {
+      "name": "as-caida20060501.txt",
+      "raw_sha256": "52f0ac387c262c0e3d985319e1e8befb4e522fdb58f908334878a8d75ec27488",
+      "graph_sha256": "a5d3443b7e741b487c1b2207fb1f43088348f3ed79bd0320facbd1c39356bd88",
+      "edges": 89176,
+      "snapshot_gzip": 269440,
+      "reverse_delta_gzip": 28601
+    },
+    {
+      "name": "as-caida20060508.txt",
+      "raw_sha256": "78a37c54d7c481bb02346db1c3904fbef657ed42c935b000d056ac1a788a041c",
+      "graph_sha256": "f593357ea6ead4ec1f071fc6e5b84c23dc12e0c8eb61bac9d3ecc8a8b283ef6d",
+      "edges": 89678,
+      "snapshot_gzip": 271104,
+      "reverse_delta_gzip": 28587
+    },
+    {
+      "name": "as-caida20060515.txt",
+      "raw_sha256": "26f4436c9418b290f6b0c25673e73636eb04e89846974ef5927a5e653160454b",
+      "graph_sha256": "3d5ed1ece39547a923a80b76a09a2fe723fdf23032fa341ee599e8703d5e7de1",
+      "edges": 89560,
+      "snapshot_gzip": 270866,
+      "reverse_delta_gzip": 30550
+    },
+    {
+      "name": "as-caida20060522.txt",
+      "raw_sha256": "4001fe673d694cebc6e9ecd939f10e1c42582e6700192981f639d1cafb7a4cdc",
+      "graph_sha256": "f5cdb9bcaf8a08f3a19fda471a46ce03952c8139cddf8020e280d0874efb96c1",
+      "edges": 89152,
+      "snapshot_gzip": 269540,
+      "reverse_delta_gzip": 28684
+    },
+    {
+      "name": "as-caida20060529.txt",
+      "raw_sha256": "594139e5b64d1ae37487e312706cfb926624603c77278f59c05a0b2b54625831",
+      "graph_sha256": "ea5bf71f8e4cb66bd8d268be61458fad368be31c19d1fc2839a3c3049db4832c",
+      "edges": 90172,
+      "snapshot_gzip": 272654,
+      "reverse_delta_gzip": 29048
+    },
+    {
+      "name": "as-caida20060605.txt",
+      "raw_sha256": "fbdfdad6633e95e8e141ee0dda4738bdb89a7ef254fa31cc10b308cf0fe22b0d",
+      "graph_sha256": "a10c7e21832a48481cb1aad47c207efdd4d08a17a0df8f01377239dad91fea56",
+      "edges": 90002,
+      "snapshot_gzip": 272093,
+      "reverse_delta_gzip": 30590
+    },
+    {
+      "name": "as-caida20060612.txt",
+      "raw_sha256": "1c79ab5799ba702463ce243a06ec6c1e593aa98669a8275d79a0d0795020c70a",
+      "graph_sha256": "ca70a40fcfa806f045a18f5b4363d985947acbdabebd2cdad7810da37a3e241d",
+      "edges": 90820,
+      "snapshot_gzip": 274809,
+      "reverse_delta_gzip": 30571
+    },
+    {
+      "name": "as-caida20060619.txt",
+      "raw_sha256": "11b7dd2ed120f2c62c8684b53a590e1804ad619dd8eb9b3bcb9c16a3f6966278",
+      "graph_sha256": "fbf1456e5cf281aaa94284466eab3fcbe0e14dc5550908be89f6d072a0c34188",
+      "edges": 90784,
+      "snapshot_gzip": 274630,
+      "reverse_delta_gzip": 33183
+    },
+    {
+      "name": "as-caida20060626.txt",
+      "raw_sha256": "3123097c4e40065ae235b84b843d95a461a4ad124d254edd069e1e766bc04495",
+      "graph_sha256": "ff3024d062fb59983f5fc2a0d7090881b97182ecc902e862164813eda46e85b0",
+      "edges": 90392,
+      "snapshot_gzip": 273817,
+      "reverse_delta_gzip": 33114
+    },
+    {
+      "name": "as-caida20060703.txt",
+      "raw_sha256": "cbe830c423b2de24c0dc1ede363fe0bd82a67e4d9cfd3fc8cc24f955f1672204",
+      "graph_sha256": "9a1954160d1e895a1bc94301cf3131eca4610eaa2b4ec83bd92ce41429aa40f1",
+      "edges": 90100,
+      "snapshot_gzip": 273101,
+      "reverse_delta_gzip": 34217
+    },
+    {
+      "name": "as-caida20060710.txt",
+      "raw_sha256": "89c01da6b5ce404b6586a197ec2d80567c07433a279bc7033585ab08e1a956c8",
+      "graph_sha256": "cc6e38e86d32bb8d26892c03b413abcedf5eb8c786a59225eb46ebec34843485",
+      "edges": 91100,
+      "snapshot_gzip": 275606,
+      "reverse_delta_gzip": 34844
+    },
+    {
+      "name": "as-caida20060717.txt",
+      "raw_sha256": "97cd03527c8e8cf0220b094d92a4f00701af2fdb09f8c6c48facc5b07cb2a2b1",
+      "graph_sha256": "e892e207d51b0fd006a7c6253ee5f20a921f620fe43c07e604334a830e22b5a6",
+      "edges": 90296,
+      "snapshot_gzip": 273442,
+      "reverse_delta_gzip": 33947
+    },
+    {
+      "name": "as-caida20060724.txt",
+      "raw_sha256": "16711fe49d309e88359e4c8d4503f017f50182864482229bc8d2ff92e5bc2396",
+      "graph_sha256": "b82d30be7e8eaafd3146ff072a8896f3e00b0edfdbc64a25c597a1e519678d33",
+      "edges": 92170,
+      "snapshot_gzip": 279102,
+      "reverse_delta_gzip": 31566
+    },
+    {
+      "name": "as-caida20060731.txt",
+      "raw_sha256": "c2f9beb3a868f7538e1cf87398a587b9a3408a8967c8e43c6aa0567efea19a97",
+      "graph_sha256": "066c87c97085ebf7eb52ebcbaefdb446cf26801da385f89a22124e581ad6be47",
+      "edges": 91476,
+      "snapshot_gzip": 276817,
+      "reverse_delta_gzip": 32813
+    },
+    {
+      "name": "as-caida20060807.txt",
+      "raw_sha256": "ec920166d6f333d274a1adf8d3af4af49895b25375e6def560fd0eda98eb16c9",
+      "graph_sha256": "0a3bceab68ab7ea7082f1a1ba6d42698a6d27060233e042c96e0113b49354b66",
+      "edges": 92826,
+      "snapshot_gzip": 280919,
+      "reverse_delta_gzip": 32748
+    },
+    {
+      "name": "as-caida20060814.txt",
+      "raw_sha256": "6a97b6af0dc73681db28fd621069eb90d17bb85b4122218436b431115729a961",
+      "graph_sha256": "1124f7b2538de909d68ad6e3632bdb40f14cd9a33f68c2a0d62f6e571275efbe",
+      "edges": 92334,
+      "snapshot_gzip": 279347,
+      "reverse_delta_gzip": 34540
+    },
+    {
+      "name": "as-caida20060821.txt",
+      "raw_sha256": "bc48a61bc7e28e2bc4644a5798373c87fedc2174e1bf346140816ffa4aa5c4f2",
+      "graph_sha256": "99b33ac32ae8175405242ef5a45dc5543dba4e3bb76bc63334bf34813b1941c0",
+      "edges": 92170,
+      "snapshot_gzip": 278723,
+      "reverse_delta_gzip": 33875
+    },
+    {
+      "name": "as-caida20060828.txt",
+      "raw_sha256": "f541ce8ebc1f8e65b5d544ac2529198a6e55ccd2004c5be6d27276cd91a5cf01",
+      "graph_sha256": "9ff3804f81b20c430d2ea66edcc2caf567a94cd297294abde23ec35848cae33b",
+      "edges": 93156,
+      "snapshot_gzip": 281969,
+      "reverse_delta_gzip": 29949
+    },
+    {
+      "name": "as-caida20060904.txt",
+      "raw_sha256": "39ed10c75d4a2eba7fc7dfbc1ef7d23f996a3b509353bed514b28ab1e33e37de",
+      "graph_sha256": "165ef476ca5a3f01482bc106d1be34ee3badaabde30aa32705850180e314df16",
+      "edges": 94180,
+      "snapshot_gzip": 284963,
+      "reverse_delta_gzip": 27453
+    },
+    {
+      "name": "as-caida20060911.txt",
+      "raw_sha256": "0ecbf88fd079255948e59d96734f4b1c7924ef9384edf98b28976980b710de73",
+      "graph_sha256": "001810dee91553042c86b469e81337ad00a23147f0445bd251e897b247ee57cf",
+      "edges": 94386,
+      "snapshot_gzip": 285524,
+      "reverse_delta_gzip": 32688
+    },
+    {
+      "name": "as-caida20060918.txt",
+      "raw_sha256": "1d679ddc9c0436019dd55e22dab746a60224c110d259466710bbf5f6f87a71f7",
+      "graph_sha256": "1942d9e8221f007cca522238a2124b6c1da2f5e337be7a91b9eb51566636d96d",
+      "edges": 93728,
+      "snapshot_gzip": 283769,
+      "reverse_delta_gzip": 34688
+    },
+    {
+      "name": "as-caida20060925.txt",
+      "raw_sha256": "2a69126a36e874c3aa45c2a554c9d7242f82c93593f35cd3f2b6a06920e890c2",
+      "graph_sha256": "e0058d8939976237c97475beeaceaca4a79248c5edb18343ba17e9fa64574487",
+      "edges": 94736,
+      "snapshot_gzip": 286796,
+      "reverse_delta_gzip": 33095
+    },
+    {
+      "name": "as-caida20061002.txt",
+      "raw_sha256": "19d343ec577703eb755eae5ae75d99242c91ae06cdf1541f617d759de2b66de0",
+      "graph_sha256": "4b2ef8e75e7b759bc1002f02b4e8db25a777372bd9e6dd43eb3cd3c37a675a4d",
+      "edges": 93558,
+      "snapshot_gzip": 283237,
+      "reverse_delta_gzip": 30668
+    },
+    {
+      "name": "as-caida20061009.txt",
+      "raw_sha256": "10ca146af4ccf8e493c2e436323f078c830f8bf7d541d18c6fbfb68cbbe5aafd",
+      "graph_sha256": "d53a5567de4f1d5bf6cbaddd20f4de94903e6706b0a48d49eeb88b93d19b7bdb",
+      "edges": 95068,
+      "snapshot_gzip": 287703,
+      "reverse_delta_gzip": 32147
+    },
+    {
+      "name": "as-caida20061016.txt",
+      "raw_sha256": "45ab3caba0e3377f1ca4982319e91e7335ca8c31319bc453ea55575453e34d53",
+      "graph_sha256": "f2757d1b762a7616ff6ea332368c6323f20c083732ff29e519278de755e3c209",
+      "edges": 93212,
+      "snapshot_gzip": 282397,
+      "reverse_delta_gzip": 28877
+    },
+    {
+      "name": "as-caida20061023.txt",
+      "raw_sha256": "166e0c709f6f3a325c9d261171b60771399e0f5273dae9728bc7536a30c5983d",
+      "graph_sha256": "e45403792d1b081669bc265fb231166113cabef2059111ded5516a9a79f55a99",
+      "edges": 94484,
+      "snapshot_gzip": 286128,
+      "reverse_delta_gzip": 38268
+    },
+    {
+      "name": "as-caida20061030.txt",
+      "raw_sha256": "88e84b326ab6b2ce70427e0df382345c5e8fc9d67e97e43c1846a557f9df9ac9",
+      "graph_sha256": "1b6ad437273d07145a6f8aed6f918605b5f56a1d6aa22ac1d67b00a93b436a5b",
+      "edges": 93310,
+      "snapshot_gzip": 282571,
+      "reverse_delta_gzip": 45516
+    },
+    {
+      "name": "as-caida20061106.txt",
+      "raw_sha256": "40ea4855f228012a4fb759bda1df20fb702629fa62a0d50fbb2c999a86b574bf",
+      "graph_sha256": "f8160c0a4255b6e52bd82431fb84fb6049614db602cb07f1c1d204bde8377d91",
+      "edges": 92190,
+      "snapshot_gzip": 279616,
+      "reverse_delta_gzip": 81125
+    },
+    {
+      "name": "as-caida20061113.txt",
+      "raw_sha256": "07effc892a0eab557c0dbd0fc452b73ad2c6c2da583d0cb57f2f7975e7ffb590",
+      "graph_sha256": "953af4561cc0f6be0f0ee7b66345b0314da0ce463b36cb88e9b0625a0e2b9538",
+      "edges": 78684,
+      "snapshot_gzip": 240622,
+      "reverse_delta_gzip": 85827
+    },
+    {
+      "name": "as-caida20061120.txt",
+      "raw_sha256": "33e9a4f519a3a2ba2b205035bc6e58f0b57fef3fe1fc92f85ce6240ac973e490",
+      "graph_sha256": "c5f4fc1e92208810ba1caaa6cbaf2ba8fcc5daa17cca36e4ec92cf23dce665b4",
+      "edges": 96012,
+      "snapshot_gzip": 290935,
+      "reverse_delta_gzip": 32548
+    },
+    {
+      "name": "as-caida20061127.txt",
+      "raw_sha256": "efc94a1d621da2abb3bf6b5afef0275c444acb88a6d0f3d172ea54e4f9938e3a",
+      "graph_sha256": "1ee022813c722097cbbd383e7cd52af17f17dd1c6dea8592d18f2ea8176c2671",
+      "edges": 96404,
+      "snapshot_gzip": 291904,
+      "reverse_delta_gzip": 36657
+    },
+    {
+      "name": "as-caida20061204.txt",
+      "raw_sha256": "796bf3cf4a10aa187415aae8dcd4836cb00671a626a9a3eef47c1410deb5ae3d",
+      "graph_sha256": "71aed959a6b6763fe65b86f7c0ade6f3beac4fb7d43ea30fb0f06b97d9ed4d6a",
+      "edges": 95554,
+      "snapshot_gzip": 289570,
+      "reverse_delta_gzip": 33644
+    },
+    {
+      "name": "as-caida20061211.txt",
+      "raw_sha256": "7d2bd7836464ad1f79f7133bfb6f98749973e2c25e93274ec8779c753b1b7fbd",
+      "graph_sha256": "d3eda4185d75d173a41e17d650eff4ec8d8c1dbf615be8b67a428b6db444d7c1",
+      "edges": 97296,
+      "snapshot_gzip": 295073,
+      "reverse_delta_gzip": 29811
+    },
+    {
+      "name": "as-caida20061218.txt",
+      "raw_sha256": "fb2fc3de00d724b20400ec2f6eedd6aeecd121a8924b228ca1c27703a11aa550",
+      "graph_sha256": "c3c52b2e79513acba818c07018dd0299170955ef1180e0f4389851bb764845d4",
+      "edges": 97492,
+      "snapshot_gzip": 295392,
+      "reverse_delta_gzip": 28864
+    },
+    {
+      "name": "as-caida20061225.txt",
+      "raw_sha256": "ef692f2d955e4bb6e41c0b5614f056d07b904fe579ff1e0927c17a8f59e0c51f",
+      "graph_sha256": "06bb85b46a509dea5ca1e2bbbf78f4905b608e5637507176a01d3e117c09216f",
+      "edges": 98178,
+      "snapshot_gzip": 297590,
+      "reverse_delta_gzip": 24067
+    },
+    {
+      "name": "as-caida20070101.txt",
+      "raw_sha256": "14a1d8362e7935856c6098fcea759b03ba21eeaeb6b4d70e2e7cf050ebb47200",
+      "graph_sha256": "289365acc59093148d434b72a5c7ee1a921a99b1ff956da64d1ba964b3a16fce",
+      "edges": 98664,
+      "snapshot_gzip": 299234,
+      "reverse_delta_gzip": 23974
+    },
+    {
+      "name": "as-caida20070108.txt",
+      "raw_sha256": "7d33b428ed380156f275eb1371e50b51bc65a2ab4375d7f038c0ecd4ddb4e1e6",
+      "graph_sha256": "bb1a8c5f6e3291cd1f464ebc2597599c6821ac767cd48e6764d71002f6ad1798",
+      "edges": 98782,
+      "snapshot_gzip": 299491,
+      "reverse_delta_gzip": 27593
+    },
+    {
+      "name": "as-caida20070115.txt",
+      "raw_sha256": "6c38f95c0b2ce08ff204075fef089f6a920f0e334249a565b502b738baee3097",
+      "graph_sha256": "03a80c3fa975adb0e218cb276824f22fa442da15cefa7e02185741600fc7ebe6",
+      "edges": 98392,
+      "snapshot_gzip": 298435,
+      "reverse_delta_gzip": 30579
+    },
+    {
+      "name": "as-caida20070122.txt",
+      "raw_sha256": "d4614e48351bc4773196127df7e52b06d97062cb2de07407bde5e4d0e3189c97",
+      "graph_sha256": "3c8b360ec3f6696448d5668eca25e1f2ae8d6002bb2221c42d51bb87a24203b8",
+      "edges": 98112,
+      "snapshot_gzip": 297639,
+      "reverse_delta_gzip": 75695
+    },
+    {
+      "name": "as-caida20070129.txt",
+      "raw_sha256": "2938c3450dd3160a6fece65464e658721b8cc1ddf56c23bff16b74aa0d15c86a",
+      "graph_sha256": "25fe4990492d31ff30a0e530f18957df0472a99d8693ab02f09d8a5178cae973",
+      "edges": 85988,
+      "snapshot_gzip": 262704,
+      "reverse_delta_gzip": 74568
+    },
+    {
+      "name": "as-caida20070205.txt",
+      "raw_sha256": "a8c0b926792e241d073bbe9a98e918eaf89b5e7a4364cf18648d4d6aae77d123",
+      "graph_sha256": "d53e050eecf25f522fb3fb8496ee5d7a4a95efb9d1a8c8b81e0d13b51d7c6e29",
+      "edges": 98400,
+      "snapshot_gzip": 298554,
+      "reverse_delta_gzip": 35424
+    },
+    {
+      "name": "as-caida20070212.txt",
+      "raw_sha256": "d1309c53fc12647e331ad91f454b8f98337badcfb8b542c1ef54dbf99401c2c8",
+      "graph_sha256": "95f405ff9617b7256981c5772dc76efdf1f2332c0a6cbc72f99aea5bf1bc5edc",
+      "edges": 98450,
+      "snapshot_gzip": 298874,
+      "reverse_delta_gzip": 34497
+    },
+    {
+      "name": "as-caida20070219.txt",
+      "raw_sha256": "768e419a08143a22e9207d1febf9c803e40767f269be94b2dcf2c0e26d508523",
+      "graph_sha256": "57b8f17ad6ebd5d17c5dacaecd6d461959fd452708ec7b9b2d35b948d46c5d04",
+      "edges": 97972,
+      "snapshot_gzip": 297511,
+      "reverse_delta_gzip": 35515
+    },
+    {
+      "name": "as-caida20070226.txt",
+      "raw_sha256": "b362c616803bc6659931e455322d42a9edf7055f3ebef241b895b057d3417d42",
+      "graph_sha256": "785db7f6cc5da973ca6e770e71923fd45a3401656dfc912ef3ed66c6031b9eaf",
+      "edges": 99166,
+      "snapshot_gzip": 300757,
+      "reverse_delta_gzip": 31603
+    },
+    {
+      "name": "as-caida20070305.txt",
+      "raw_sha256": "6dfc1b3018786facf41692835e25f365947cc3c2b238fecfad770eeee5b4a76e",
+      "graph_sha256": "1d7dba04bfebc5571d672758bd44eb9e52903ca6460c6861a94cba5afeac5ce8",
+      "edges": 99660,
+      "snapshot_gzip": 302433,
+      "reverse_delta_gzip": 33179
+    },
+    {
+      "name": "as-caida20070312.txt",
+      "raw_sha256": "58d33a00e7a1fe15dd99717e0203aad7eb07d10100c7b6c099b577b6b2078303",
+      "graph_sha256": "b0deb7d7bad0f3e60aa48c664b725d39afa4dbeefabac5c993b8b870af1c60be",
+      "edges": 99652,
+      "snapshot_gzip": 302393,
+      "reverse_delta_gzip": 31603
+    },
+    {
+      "name": "as-caida20070319.txt",
+      "raw_sha256": "c6896f9aa8991c41b10d404267eac08542e02f8e7e31dad2f40423cd04497bde",
+      "graph_sha256": "11380e6ae7771d974d9ad0cb2251ce96fa32aae91abc85d1487a3f6a978c6ddf",
+      "edges": 100366,
+      "snapshot_gzip": 304568,
+      "reverse_delta_gzip": 32150
+    },
+    {
+      "name": "as-caida20070326.txt",
+      "raw_sha256": "8c0c28f643e3ef34ca7ae52c7410a796b8f5a9debd8b781b55751ef0f6c3e2e2",
+      "graph_sha256": "06034720bd220d6c014dae212028b94f17dfeac0fe0bcafffa20728017fa8894",
+      "edges": 101476,
+      "snapshot_gzip": 307686,
+      "reverse_delta_gzip": 33019
+    },
+    {
+      "name": "as-caida20070402.txt",
+      "raw_sha256": "bcf8075c41b935df9ae4d8e37ea583dfbe767b29a14b09c7475d011d1be7f973",
+      "graph_sha256": "d0192df69e076710411d76fd113b46ffe738d6a83d4c5df765a4157989e0fc61",
+      "edges": 100924,
+      "snapshot_gzip": 306106,
+      "reverse_delta_gzip": 31236
+    },
+    {
+      "name": "as-caida20070409.txt",
+      "raw_sha256": "285a29f762bc84057318a53808105cd32c7fbee8a1e3ca85d5471f8bae796268",
+      "graph_sha256": "099caea401924a2cd2028c736e091937406997df64c684b0b44c7cbf4a203125",
+      "edges": 101654,
+      "snapshot_gzip": 308165,
+      "reverse_delta_gzip": 29479
+    },
+    {
+      "name": "as-caida20070416.txt",
+      "raw_sha256": "93887656bdd709bed7474e888354e5b4332d8c428fa87a4192540cc2c3a0d983",
+      "graph_sha256": "43c95da659ec09d33510bec0cc376d419a7fefe1e65eb91bba1ac4815f604dad",
+      "edges": 101762,
+      "snapshot_gzip": 308614,
+      "reverse_delta_gzip": 37624
+    },
+    {
+      "name": "as-caida20070423.txt",
+      "raw_sha256": "35a13748b67394fdd3b18df9b43c9758d6b8a4bd909bfcf93757ec45e3585278",
+      "graph_sha256": "e87a1be2c9e0e9ff8c929af19bd0ec671c3c9d89cf904d423a130a2af6ef0768",
+      "edges": 99916,
+      "snapshot_gzip": 303530,
+      "reverse_delta_gzip": 42180
+    },
+    {
+      "name": "as-caida20070430.txt",
+      "raw_sha256": "1a9ea5f278dfe13a64d6b1995ebdd675a4184028098e5d41c98a6afc492daba7",
+      "graph_sha256": "41b76c753cc5860b8b3d30d0381652b081e74ed93e1fb2928a6398e857f4614b",
+      "edges": 102476,
+      "snapshot_gzip": 310736,
+      "reverse_delta_gzip": 35665
+    },
+    {
+      "name": "as-caida20070507.txt",
+      "raw_sha256": "8ab9801618033dc108a454f8ff5f3aa6ac6c1011071b2fed188b4c4ee90a4ebc",
+      "graph_sha256": "db79f44130fab34c94ca5d5f32ce32551bbbede2ec98d137d3bf760561454a66",
+      "edges": 102290,
+      "snapshot_gzip": 310501,
+      "reverse_delta_gzip": 34721
+    },
+    {
+      "name": "as-caida20070514.txt",
+      "raw_sha256": "94643978a2ffa8fe9ae0aa230e886179e3687fa299f93acae9f22fc28450e669",
+      "graph_sha256": "17e4874273e6824dc2467758125f282bbcad91cae6579e53941d462ec6ce4b15",
+      "edges": 102356,
+      "snapshot_gzip": 310735,
+      "reverse_delta_gzip": 34809
+    },
+    {
+      "name": "as-caida20070521.txt",
+      "raw_sha256": "faf33e4cbe55778abfe634d25dc43577f4b3e502e6c392bee52efa1930c31550",
+      "graph_sha256": "41f294db72c002cbe16f0f4e5a956beb065c5570d76fff46abe7db0a5b14db63",
+      "edges": 102212,
+      "snapshot_gzip": 310779,
+      "reverse_delta_gzip": 32345
+    },
+    {
+      "name": "as-caida20070528.txt",
+      "raw_sha256": "e16a6711fe7b85654a2d9573abfb13c70629e324c8df7f8f9e5c052ceba75b14",
+      "graph_sha256": "802edea4e4442a11d88df8c370c64679f2a097be8bf5cf0cd52e24733a472453",
+      "edges": 102468,
+      "snapshot_gzip": 311322,
+      "reverse_delta_gzip": 33219
+    },
+    {
+      "name": "as-caida20070604.txt",
+      "raw_sha256": "79d55f9471d36cce5160b72d54e0806028e28bbd0597609384a8e0fe1fa61b33",
+      "graph_sha256": "e8372340e15786674d05c6c7076b4cd7aebae6df8ba2afcbf11d12bf45d8769a",
+      "edges": 103510,
+      "snapshot_gzip": 314442,
+      "reverse_delta_gzip": 34088
+    },
+    {
+      "name": "as-caida20070611.txt",
+      "raw_sha256": "7f2d2f788091c5fc37b281bc30c69c8c4568902f57688b52608df1a6cfe6fe5e",
+      "graph_sha256": "c4ad7d8c9b4f3ed84aff57e01972f2fb7090d906766c7acad9dbba15dc7e53c3",
+      "edges": 102888,
+      "snapshot_gzip": 312617,
+      "reverse_delta_gzip": 33319
+    },
+    {
+      "name": "as-caida20070618.txt",
+      "raw_sha256": "d29f40fb1f8f281566be01e61c08c32fb2b0ae591b169bfaf4f2d078c7417d10",
+      "graph_sha256": "ab060a67ece72657dad45d7f87a5018eb14bb8b7b82febb92f370bd36f983241",
+      "edges": 103020,
+      "snapshot_gzip": 312777,
+      "reverse_delta_gzip": 35038
+    },
+    {
+      "name": "as-caida20070625.txt",
+      "raw_sha256": "b6eaf3034effa2b9d106265422b22e91b13f615945d4b68228a6d914be6db48a",
+      "graph_sha256": "6426c0906d0dc037970796fa395b764583b242095480eba855ac1914d81f4e87",
+      "edges": 104096,
+      "snapshot_gzip": 315995,
+      "reverse_delta_gzip": 34467
+    },
+    {
+      "name": "as-caida20070702.txt",
+      "raw_sha256": "b02887367b1d0271b7679c309bc33edf7c2c6f0314f6c972bbb6b4f608bfe515",
+      "graph_sha256": "3da1ad0aa935defe1aceb3b3b569aed48876bf3af9d41d0dba93058a7120261c",
+      "edges": 104634,
+      "snapshot_gzip": 317772,
+      "reverse_delta_gzip": 31799
+    },
+    {
+      "name": "as-caida20070709.txt",
+      "raw_sha256": "5d1c6f3ba22e0ea3f8fc3ad22cf840977154cd7b33ca3237691a52759dd2ef65",
+      "graph_sha256": "9e8967963b6a681d3a75e44cdeeb8370c7dc447c977753b3e0b9dc1cecd8b836",
+      "edges": 104824,
+      "snapshot_gzip": 318373,
+      "reverse_delta_gzip": 35413
+    },
+    {
+      "name": "as-caida20070716.txt",
+      "raw_sha256": "76bbd624edf7d8daa424ad813bebeebd0085ddf15f88820fea471ad079f224b6",
+      "graph_sha256": "1221d91255d3cb034520b35b4ea6b2e04ca1166361fed3494c123392acb91d31",
+      "edges": 104726,
+      "snapshot_gzip": 317725,
+      "reverse_delta_gzip": 33926
+    },
+    {
+      "name": "as-caida20070723.txt",
+      "raw_sha256": "c979b6ffd94bb4d89e480767fe568b5eba035ff3d415d1b7907e0b5f01f9e280",
+      "graph_sha256": "f221f2e18b2a3604a86f46c01ab91eb324806b117b39ac65ef04bc599aad2b12",
+      "edges": 105092,
+      "snapshot_gzip": 319084,
+      "reverse_delta_gzip": 34196
+    },
+    {
+      "name": "as-caida20070730.txt",
+      "raw_sha256": "d69bda1e1eab9163b0ea21c2acc7883698fffcee10523ae736abbcefeb5feca9",
+      "graph_sha256": "4d40c81d4455d7e1441ff76545ed54f3038665eb865012e8aa0892a433752364",
+      "edges": 105332,
+      "snapshot_gzip": 319631,
+      "reverse_delta_gzip": 33562
+    },
+    {
+      "name": "as-caida20070806.txt",
+      "raw_sha256": "68935c4e0c9230f847da841ada4101c4e10930ca8e97db8d3badf610c59dacd5",
+      "graph_sha256": "28a5af49dd15bea6871d79be56b0c9cd8d552c1907d0864e57f0192a5bf7cd2a",
+      "edges": 105524,
+      "snapshot_gzip": 320120,
+      "reverse_delta_gzip": 35892
+    },
+    {
+      "name": "as-caida20070813.txt",
+      "raw_sha256": "17170501d9f53dfca0f9ab9862dc1bc4c1473ab6076af79dd715ec0d817844de",
+      "graph_sha256": "d991002539aa466fecd62ce937607c60a6d630dfe679bd0f1d08d3dfacf3840f",
+      "edges": 104802,
+      "snapshot_gzip": 318216,
+      "reverse_delta_gzip": 35295
+    },
+    {
+      "name": "as-caida20070820.txt",
+      "raw_sha256": "97b8e798ab62f7ed6b869b8cd8f8f8de4f8525195cbcf70f4973ad7902eed27f",
+      "graph_sha256": "a9d08c9e677adc90615768c3a534acbd775af1eb6e9ba87552fff5163049724b",
+      "edges": 104846,
+      "snapshot_gzip": 318541,
+      "reverse_delta_gzip": 36752
+    },
+    {
+      "name": "as-caida20070827.txt",
+      "raw_sha256": "18c6779854f50a23d34595b4f4890fe57bdd2c06bccfc0901568c4e219e52708",
+      "graph_sha256": "186e6847f06f776333b6fa7d671d7f0d85a304223c6ab82a45e0fc39fca0d512",
+      "edges": 104766,
+      "snapshot_gzip": 318231,
+      "reverse_delta_gzip": 38093
+    },
+    {
+      "name": "as-caida20070903.txt",
+      "raw_sha256": "b1683ae24677f806bbe406e98df536bb0d9229437b1412aaede558f7f1a4f783",
+      "graph_sha256": "ed3356a99dde054b0feecbdbf618d68f14895657de8057f910dc90b5850ae4d7",
+      "edges": 104730,
+      "snapshot_gzip": 318742,
+      "reverse_delta_gzip": 31977
+    },
+    {
+      "name": "as-caida20070910.txt",
+      "raw_sha256": "9f7ed017c906cbd3f46873366e142faa86f2ab62904d2afa229b1f7c74aabe76",
+      "graph_sha256": "eea5dc583190cf9df7b64132d5ed894ec1482d8075af48d6036a1aac732d4f3a",
+      "edges": 105382,
+      "snapshot_gzip": 320816,
+      "reverse_delta_gzip": 242012
+    },
+    {
+      "name": "as-caida20070917.txt",
+      "raw_sha256": "0d6d29220cf8be0a84f7d3246abfc57a6f6aa8dc4d95559214438a6e9f89c1bd",
+      "graph_sha256": "439e67caf231661296eaf963ff702fa67dd1699b26aca1ea48adbd882ff89215",
+      "edges": 36406,
+      "snapshot_gzip": 107799,
+      "reverse_delta_gzip": 242942
+    },
+    {
+      "name": "as-caida20070924.txt",
+      "raw_sha256": "8f35c2f26b5415d0107123b4278799043f3f9279039250b56b900c486733fcd3",
+      "graph_sha256": "023e3bb8eb3e0922d990c4b39489b0d5779dff700cf8b860023f4f64df041360",
+      "edges": 106312,
+      "snapshot_gzip": 322876,
+      "reverse_delta_gzip": 31836
+    },
+    {
+      "name": "as-caida20071001.txt",
+      "raw_sha256": "a8aaf73811826c5d26065dfbb828e039b89de3d57b38082977ae47029bba636d",
+      "graph_sha256": "558bb1a52ff52634b5fde4475352cfdfe5b63d99fe4f50e97a6cb55151d288fb",
+      "edges": 106578,
+      "snapshot_gzip": 323652,
+      "reverse_delta_gzip": 32986
+    },
+    {
+      "name": "as-caida20071008.txt",
+      "raw_sha256": "2316e986c1390c731dcec018e1b3117d82f467d3932344bfc8b0bf28ea5b8e4e",
+      "graph_sha256": "84c7d6cc3418fd10ac200fd7cd3aef55aee37127c08cf5de766427507f2d5809",
+      "edges": 106348,
+      "snapshot_gzip": 323145,
+      "reverse_delta_gzip": 34355
+    },
+    {
+      "name": "as-caida20071015.txt",
+      "raw_sha256": "fd9c123b5ec8c3b66fb65e4e8d88abdf1170523219252ed8ac04a0a1e8a0b058",
+      "graph_sha256": "d86edd4dda89b522a13aa4392d641422238796ab5e3922df6337a3da314d5494",
+      "edges": 107202,
+      "snapshot_gzip": 325472,
+      "reverse_delta_gzip": 39008
+    },
+    {
+      "name": "as-caida20071022.txt",
+      "raw_sha256": "24b72c8d7a26ed77db64f48bfbc43784f3de063678ba5bdf5e6dcce668589f95",
+      "graph_sha256": "0e25e3ec7c9465874a1207cb1db4a4cd5e05875d5173814c637d1dd760360771",
+      "edges": 106462,
+      "snapshot_gzip": 323773,
+      "reverse_delta_gzip": 39189
+    },
+    {
+      "name": "as-caida20071029.txt",
+      "raw_sha256": "fa2a7cabd0e449305c989a8f50c07bf0209859d4130c4cb2093cf2d4f789504c",
+      "graph_sha256": "4236c748a755cd4abcb39fd60fa722a66e53b87eef3e3ae447208ee1b7cb7567",
+      "edges": 106510,
+      "snapshot_gzip": 323537,
+      "reverse_delta_gzip": 37613
+    },
+    {
+      "name": "as-caida20071105.txt",
+      "raw_sha256": "0e47a0abbb4901a74528305f5dd1f746da810c377a5e486b0516a36734926a8a",
+      "graph_sha256": "44cdd2449a7b896756f9201193cf45afc80e9ceeff8936f1e3646477bac65bdb",
+      "edges": 106762,
+      "snapshot_gzip": 324825,
+      "reverse_delta_gzip": 33920
+    },
+    {
+      "name": "as-caida20071112.txt",
+      "raw_sha256": "95a2cc2f9d18a8723ae20093cee7aa0f22f65075da7c5f186fa34706a8842291",
+      "graph_sha256": "45877a090b3c11b56c6398ad05d3727b31223e5e4829d454ab8fa60feebd3190",
+      "edges": 105722,
+      "snapshot_gzip": 321468,
+      "reverse_delta_gzip": 321471
+    }
+  ]
+}

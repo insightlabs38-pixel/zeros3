@@ -5,7 +5,7 @@ export GOCACHE=/tmp/zs-dec31-gocache TMPDIR=/tmp/zs-native-stage-dec31 GOTOOLCHA
 mkdir -p "$GOCACHE" "$TMPDIR" "$out";exec 9>/tmp/native-stage-0329.lock;flock 9
 test ! -f "$out/native-reference.exit" || exit "$(cat "$out/native-reference.exit")"
 test "$(git hash-object owner259/zeros3.go)" = d73fae9053e9de0fa35dbe0f09625b228c1411e1
-printf '1fa7a834dc1f0efcc67ce6dafde2d5477fd407f0e95d89e05fd421b46f013f49  owner259/zeros3.go\n'|sha256sum -c -
+printf '1fa7a834dc1f0efcc67ce6dafde2d5472fd407f0e95d89e05fd421b46f013f49  owner259/zeros3.go\n'|sha256sum -c -
 export PATH=/tmp/zs-go1275/go/bin:$PATH;test "$(go version)" = "go version go1.27.5 linux/amd64"
 sha256sum -c "$out/inputs-preflight.sha256";sha256sum -c "$out/fixture.sha256"
 if test "$(df -B1 --output=avail /tmp|tail -1|tr -d ' ')" -lt 1800000000;then go clean -cache;fi

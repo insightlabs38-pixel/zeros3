@@ -1,0 +1,26 @@
+=== RUN   TestAdjEditPackedDegreeRange5483
+--- PASS: TestAdjEditPackedDegreeRange5483 (0.11s)
+=== RUN   TestNativeAdjPackedDegree5483
+    reference_test.go:306: phasebase queries130 editRowsPerRound0 oldNs773876 candidateNs782308 runs1
+    reference_test.go:345: phasebridge queries130 editRowsPerRound10398 oldNs854667 candidateNs456275 runs2
+    reference_test.go:363: phaserun queries130 editRowsPerRound10398 oldNs1166838 candidateNs681050 runs2
+    reference_test.go:382: phasefold queries130 editRows7346 runs2
+    reference_test.go:402: phasefolded queries130 editRowsPerRound7346 oldNs1160760 candidateNs847915 runs2
+    reference_test.go:414: phasereopen queries130 editRows7346 runs2
+    reference_test.go:415: real fixture edges27267 modelBefore21813 modelAfter21813 partialFolds1
+--- PASS: TestNativeAdjPackedDegree5483 (1.55s)
+PASS
+ok  	command-line-arguments	1.735s
+=== RUN   TestAdjEditPackedDegreeRange5483
+--- PASS: TestAdjEditPackedDegreeRange5483 (0.87s)
+=== RUN   TestNativeAdjPackedDegree5483
+    reference_test.go:306: phasebase queries130 editRowsPerRound0 oldNs3542425 candidateNs3425250 runs1
+    reference_test.go:345: phasebridge queries130 editRowsPerRound10398 oldNs12143705 candidateNs5626356 runs2
+    reference_test.go:363: phaserun queries130 editRowsPerRound10398 oldNs15297345 candidateNs9865746 runs2
+    reference_test.go:382: phasefold queries130 editRows7346 runs2
+    reference_test.go:402: phasefolded queries130 editRowsPerRound7346 oldNs18970556 candidateNs8261433 runs2
+    reference_test.go:414: phasereopen queries130 editRows7346 runs2
+    reference_test.go:415: real fixture edges27267 modelBefore21813 modelAfter21813 partialFolds1
+--- PASS: TestNativeAdjPackedDegree5483 (12.22s)
+PASS
+ok  	command-line-arguments	14.379s
