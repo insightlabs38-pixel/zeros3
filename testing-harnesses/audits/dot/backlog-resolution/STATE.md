@@ -8297,3 +8297,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual11:21 verified99dacec02b83d0e816d8ab8e156efef4e39c2d68 tree3ad36e71b7fe6fecaba85ba0e50340bb6bf99e08 raw8/8+live exact parent/identity. Accepted1111. External5642 launched as independent non-native study, native queue unchanged.
 
 - 11:22 UTC:5640 actual0 all selected and global queries exact, evidence prepared. Catalog1122 active native5638/5639/5641 and external5642, latest verified99dacec0 raw8/8+live, accepted1111.
+
+- Actual11:24 verified4b924da313cdbe43671c15b981a0e131a32495a5 treed005cb2f52f2f8f0778671531cb2e8b8c88db2ff raw6/6+live exact parent/identity. Accepted1111; 5640 terminal published, 5642 external actual0.
+
+- 11:25 UTC:5638 actual native0 mixed source diff,5642 actual external0 strong estimator signal but explicit exact small-label catalogue control. 5643 four held-out signed sources prepared. Catalog1125 native5639/5641 and external5643, latest verified4b924da3 raw6/6+live accepted1111; user milestone11:24.
