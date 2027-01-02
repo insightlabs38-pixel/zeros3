@@ -8365,3 +8365,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual12:27 verified0e826318d78c29aea3cf988fb9196484841fee03 tree1f4848a64983592a0b609e796f545c2229d1938e raw11/11+live exact identity/parent. Accepted1111. Native5658 queued. 5657 stock/candidate actual and controls0, race active; candidate lower RSS but ~1.8x slower, HOLD default pending alternate.
 
 - 12:32 UTC:5657 terminal1 compiler killed race, actual/control0 but time adverse; held. 5659 native temporal relation independent and5660 refined RDF candidate on DF267 ready. Catalog1232 native5658/5659/5660. Latest verified0e826318 raw11/11+live accepted1111.
+
+- Actual12:40 verified304a8fda1b52f764ce8457d80048f7f48ecc0f99 tree7d747cf49fc2c2826c785957dc9c836f1a7b8fb9 raw41/41+live exact identity/parent. Accepted1111. Native5658 normal/race/replay0 actual, mixed timings hold continued confirmation. Native5659 then5660 queued sequential;5661 directed motif candidate local.
+
+- 12:42 UTC:5658 actual normal/race/replay0 exact source stats+SQL, mixed times hold confirmation. 5661 direct motif feature and5662 confirmation source ready. Catalog1242 native5659/5660/5661/5662. Latest verified304a8fda raw41/41+live accepted1111; last user updated12:39.

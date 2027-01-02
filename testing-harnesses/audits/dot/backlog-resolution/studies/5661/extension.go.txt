@@ -1,0 +1,132 @@
+// GraphMotifRequest estimates directed closed two-edge wedges. A closure is
+// present if at least one selected edge a->c exists; the two path edges retain
+// multiplicity. Three distinct vertices are required. This is not a count of
+// all parallel closing edges, nor a replacement for an exact GRAPH_TABLE.
+type GraphMotifRequest struct{
+ Graph string `json:"graph"`
+ Generation uint64 `json:"generation,omitempty"`
+ Commitment string `json:"commitment,omitempty"`
+ Types []string `json:"types,omitempty"`
+ Samples int `json:"samples,omitempty"`
+ ExactTop int `json:"exact_top,omitempty"`
+ Seed uint64 `json:"seed"`
+ Confidence float64 `json:"confidence,omitempty"`
+ Relative float64 `json:"relative_error,omitempty"`
+ Memory int64 `json:"memory,omitempty"`
+ GroupBytes int64 `json:"group_bytes,omitempty"`
+}
+type GraphMotifResult struct{
+ From RecordsAt `json:"from"`
+ Algorithm string `json:"algorithm"`
+ Types []uint32 `json:"types,omitempty"`
+ Seed uint64 `json:"seed"`
+ Vertices int `json:"vertices"`
+ Edges uint64 `json:"edges"`
+ Upper uint64 `json:"known_upper"`
+ Certain uint64 `json:"certain_count"`
+ CertainSources int `json:"certain_sources"`
+ ResidualUpper uint64 `json:"residual_upper"`
+ Samples int `json:"samples"`
+ DistinctSources int `json:"distinct_sources"`
+ Estimate float64 `json:"estimate"`
+ Lower float64 `json:"lower"`
+ Higher float64 `json:"upper"`
+ Confidence float64 `json:"confidence"`
+ Relative float64 `json:"relative_target"`
+ Certified bool `json:"certified"`
+ Exact *uint64 `json:"exact_count,omitempty"`
+ Groups int `json:"groups"`
+ Fallback int `json:"fallback_sources"`
+ EstimatedGroupPeak int64 `json:"estimated_group_peak"`
+}
+type motifDegree struct{total,distinct,largest,upper uint64}
+type motifWork struct{ctx context.Context;g *GraphReader;near *gtNear;ids []uint64;at map[uint64]int;types []uint32;deg []motifDegree;memory,group int64}
+func motifAdd(a,b uint64)(uint64,error){v,c:=bits.Add64(a,b,0);if c!=0{return 0,errMwMany};return v,nil}
+func motifMul(a,b uint64)(uint64,error){h,v:=bits.Mul64(a,b);if h!=0{return 0,errMwMany};return v,nil}
+func(w *motifWork)selected(t uint32)bool{return w.types==nil||slices.Contains(w.types,t)}
+func(w *motifWork)census()(uint64,error){
+ var edges uint64;last:=-1;hits:=map[int]uint64{}
+ finish:=func(){if last<0{return};d:=&w.deg[last];for b,c:=range hits{if b!=last{d.distinct++};d.largest=max(d.largest,c)};clear(hits)}
+ e:=w.g.Edges(GraphScan{Bare:true},func(v *GraphEdge)error{
+  if !w.selected(v.Type){return w.ctx.Err()};a,ok:=w.at[v.From];b,ok2:=w.at[v.To];if !ok||!ok2{return gphBad("motif edge endpoint")}
+  if a!=last{finish();last=a};d:=&w.deg[a];if d.total==math.MaxUint64||edges==math.MaxUint64{return errMwMany};d.total++;edges++
+  hits[b]++;if int64(len(hits))*64>w.memory{return gphErr("a motif degree list exceeds the request memory")};if edges&4095==0{return w.ctx.Err()};return nil
+ });if e!=nil{return 0,e};finish()
+ e=w.g.Edges(GraphScan{Bare:true},func(v *GraphEdge)error{
+  if !w.selected(v.Type)||v.From==v.To{return w.ctx.Err()};a,ok:=w.at[v.From];b,ok2:=w.at[v.To];if !ok||!ok2{return gphBad("motif edge endpoint")};d,z:=&w.deg[a],&w.deg[b];if d.distinct==0{return gphBad("motif distinct degree")}
+  // min(total, distinct*maxMultiplicity), without multiplying if it would overflow.
+  lim:=z.total;if z.largest==0{lim=0}else if d.distinct-1<=z.total/z.largest{lim=(d.distinct-1)*z.largest}
+  n,e:=motifAdd(d.upper,lim);if e!=nil{return e};d.upper=n;return w.ctx.Err()
+ });return edges,e
+}
+func(w *motifWork)list(a int)([]int,error){
+ d:=w.deg[a].total;if d>uint64(w.memory/16){return nil,gphErr("a motif source list exceeds the request memory")};p:=make([]int,0,int(d))
+ e:=w.near.each(w.ctx,[]uint64{w.ids[a]},GraphOut,w.types,true,func(v uint64,l gphLink,_ []byte)error{b,ok:=w.at[l.to];if !ok||v!=w.ids[a]||l.from!=v{return gphBad("motif adjacency endpoint")};p=append(p,b);return nil});if e!=nil{return nil,e};if uint64(len(p))!=d{return nil,gphBad("motif adjacency degree")};slices.Sort(p);return p,nil
+}
+func motifIntersect(a,b int,close,leaf []int)uint64{
+ var n uint64;for i,j:=0,0;i<len(close)&&j<len(leaf);{
+ c:=close[i];if c<leaf[j]{i++;continue};if c>leaf[j]{j++;continue}
+ k:=j+1;for k<len(leaf)&&leaf[k]==c{k++};if c!=a&&c!=b{n+=uint64(k-j)};j=k;for i<len(close)&&close[i]==c{i++}
+ };return n
+}
+func(w *motifWork)one(a int)(uint64,error){
+ close,e:=w.list(a);if e!=nil{return 0,e};var total uint64
+ for i:=0;i<len(close);{b:=close[i];j:=i+1;for j<len(close)&&close[j]==b{j++};if b!=a{leaf,e:=w.list(b);if e!=nil{return 0,e};v,e:=motifMul(uint64(j-i),motifIntersect(a,b,close,leaf));if e!=nil{return 0,e};total,e=motifAdd(total,v);if e!=nil{return 0,e}};i=j};return total,nil
+}
+var errMotifGroup=errors.New("motif grouped estimate exceeded admission")
+type motifSource struct{i,mult int}
+func(w *motifWork)batch(a []int)([]uint64,int64,error){
+ close:=make([][]int,len(a));by:=map[int][]motifSource{};var estimate int64
+ for i,v:=range a{p,e:=w.list(v);if e!=nil{return nil,0,e};close[i]=p;estimate+=int64(8*cap(p)+24)
+ for j:=0;j<len(p);{b:=p[j];k:=j+1;for k<len(p)&&p[k]==b{k++};if b!=v{by[b]=append(by[b],motifSource{i,k-j})};j=k}}
+ bs:=make([]int,0,len(by));for b,r:=range by{bs=append(bs,b);estimate+=int64(16*cap(r)+64)};slices.Sort(bs);out:=make([]uint64,len(a));estimate+=int64(8*len(bs)+8*len(a))
+ if estimate>w.group{return nil,estimate,errMotifGroup}
+ for _,b:=range bs{leaf,e:=w.list(b);if e!=nil{return nil,estimate,e};for _,r:=range by[b]{v,e:=motifMul(uint64(r.mult),motifIntersect(a[r.i],b,close[r.i],leaf));if e!=nil{return nil,estimate,e};out[r.i],e=motifAdd(out[r.i],v);if e!=nil{return nil,estimate,e}}};return out,estimate,nil
+}
+func(w *motifWork)counts(selected []int,res *GraphMotifResult)(map[int]uint64,error){
+ out:=make(map[int]uint64,len(selected));cost:=func(a int)int64{d:=w.deg[a].total;if d>uint64((math.MaxInt64-128)/192){return math.MaxInt64};return 128+int64(d)*192}
+ put:=func(a int,v uint64)error{if v>w.deg[a].upper{return gphBad("motif count exceeds its exact degree bound")};out[a]=v;return nil}
+ for i:=0;i<len(selected);{if e:=w.ctx.Err();e!=nil{return nil,e}
+ if cost(selected[i])>w.group{a:=selected[i];v,e:=w.one(a);if e!=nil{return nil,e};if e=put(a,v);e!=nil{return nil,e};res.Fallback++;i++;continue}
+ j:=i;var charge int64;for j<len(selected)&&cost(selected[j])<=w.group-charge{charge+=cost(selected[j]);j++}
+ v,est,e:=w.batch(selected[i:j]);if errors.Is(e,errMotifGroup){for _,a:=range selected[i:j]{n,e:=w.one(a);if e!=nil{return nil,e};if e=put(a,n);e!=nil{return nil,e};res.Fallback++};i=j;continue};if e!=nil{return nil,e};res.Groups++;res.EstimatedGroupPeak=max(res.EstimatedGroupPeak,est);for k,a:=range selected[i:j]{if e=put(a,v[k]);e!=nil{return nil,e}};i=j
+ };return out,nil
+}
+func(s *Store) GraphMotifEstimate(ctx context.Context,q GraphMotifRequest)(*GraphMotifResult,error){
+ if q.Samples==0{q.Samples=1024};if q.Confidence==0{q.Confidence=.95};if q.Relative==0{q.Relative=.1};if q.Memory==0{q.Memory=128<<20};if q.GroupBytes==0{q.GroupBytes=min(4<<20,q.Memory/8)}
+ if q.Samples<2||q.ExactTop<0||q.Memory<=0||q.GroupBytes<=0||q.GroupBytes>=q.Memory||!(q.Confidence>0&&q.Confidence<1)||!(q.Relative>0&&q.Relative<1){return nil,gphErr("invalid motif sample, budget, confidence or relative target")}
+ g,e:=s.GraphOpen(q.Graph,q.Generation);if e!=nil{return nil,e};defer g.Close();r:=g.Root()
+ commit:=fmt.Sprintf("%x",r.Commitment());if q.Commitment!=""&&q.Commitment!=commit{return nil,fmt.Errorf("%w: motif source commitment",errRecordsConflict)}
+ var types []uint32
+ if len(q.Types)>0{for _,name:=range q.Types{v,ok:=g.Type(name);if !ok{return nil,gphErr("no type %q",name)};types=append(types,v)};slices.Sort(types);types=slices.Compact(types)}
+ for i,t:=range g.def.Types{if t.Undirected&&(types==nil||slices.Contains(types,uint32(i+1))){return nil,gphErr("motif estimate requires directed edge types")}}
+ // The request charges a conservative logical allowance for vertex dictionaries,
+ // sample arrays and group descriptors, not a hard whole-process RSS bound.
+ limit:=q.Memory-q.GroupBytes;if g.st.n[0]>uint64(limit/160){return nil,gphErr("motif vertices exceed the request memory")};base:=int64(g.st.n[0])*160;if int64(q.Samples)>(limit-base)/32{return nil,gphErr("motif sample exceeds the request memory")};base+=int64(q.Samples)*32;scratch:=limit-base;if scratch<1024{return nil,gphErr("no motif list scratch remains in the request memory")}
+ w:=&motifWork{ctx:ctx,g:g,types:types,memory:scratch,group:q.GroupBytes};w.ids=make([]uint64,0,int(g.st.n[0]));e=g.Vertices(GraphScan{Bare:true},func(v *GraphVertex)error{w.ids=append(w.ids,v.ID);return ctx.Err()});if e!=nil{return nil,e};if uint64(len(w.ids))!=g.st.n[0]{return nil,gphBad("motif vertex count")};w.at=make(map[uint64]int,len(w.ids));for i,v:=range w.ids{w.at[v]=i};w.deg=make([]motifDegree,len(w.ids))
+ w.near,e=s.gtNearOf(ctx,g);if e!=nil{return nil,e};defer w.near.Close()
+ edges,e:=w.census();if e!=nil{return nil,e};res:=&GraphMotifResult{From:RecordsAt{r.ID,r.Gen,commit},Algorithm:"directed-closed-wedge-pps",Types:types,Seed:q.Seed,Vertices:len(w.ids),Edges:edges,Confidence:q.Confidence,Relative:q.Relative}
+ order:=make([]int,0,len(w.ids));for a,d:=range w.deg{if d.upper>0{order=append(order,a);res.Upper,e=motifAdd(res.Upper,d.upper);if e!=nil{return nil,e}}};slices.SortFunc(order,func(a,b int)int{if w.deg[a].upper>w.deg[b].upper{return -1};if w.deg[a].upper<w.deg[b].upper{return 1};return cmp.Compare(a,b)})
+ top:=min(q.ExactTop,len(order));var cdf []uint64;var which []int;selected:=map[int]bool{}
+ for _,a:=range order[:top]{selected[a]=true};for _,a:=range order[top:]{res.ResidualUpper,e=motifAdd(res.ResidualUpper,w.deg[a].upper);if e!=nil{return nil,e};cdf=append(cdf,res.ResidualUpper);which=append(which,a)}
+ res.CertainSources=top;var draws []int
+ if res.ResidualUpper>0{rootSum:=r.Contents();seed:=binary.LittleEndian.Uint64(rootSum[:8]);rng:=rand.New(rand.NewPCG(q.Seed,seed));draws=make([]int,q.Samples);for i:=range draws{ticket:=rng.Uint64N(res.ResidualUpper);j,_:=slices.BinarySearchFunc(cdf,ticket,func(a,b uint64)int{if a<=b{return -1};return 1});a:=which[j];draws[i]=a;selected[a]=true}}
+ active:=make([]int,0,len(selected));for a:=range selected{active=append(active,a)};slices.Sort(active);res.DistinctSources=len(active);res.Samples=len(draws)
+ counts,e:=w.counts(active,res);if e!=nil{return nil,e};for _,a:=range order[:top]{res.Certain,e=motifAdd(res.Certain,counts[a]);if e!=nil{return nil,e}}
+ if len(draws)==0{v:=res.Certain;res.Exact=&v;res.Estimate=float64(v);res.Lower=math.Nextafter(res.Estimate,math.Inf(-1));res.Higher=math.Nextafter(res.Estimate,math.Inf(1));if v<=1<<53{res.Lower,res.Higher=res.Estimate,res.Estimate};res.Certified=true;return res,nil}
+ mean,m2:=0.0,0.0;for i,a:=range draws{v:=float64(counts[a])/float64(w.deg[a].upper);delta:=v-mean;mean+=delta/float64(i+1);m2+=delta*(v-mean)}
+ n:=float64(len(draws));alpha:=1-q.Confidence;variance:=max(0,m2/(n-1));h:=math.Sqrt(math.Log(4/alpha)/(2*n));log:=math.Log(8/alpha);b:=math.Sqrt(2*variance*log/n)+7*log/(3*(n-1));half:=min(h,b)+max(1e-12,32*n*(math.Nextafter(1,2)-1))
+ // Two valid bounds with half the error probability each; the minimum has
+ // their union-bound confidence. Round endpoints outward, never a point proof.
+ res.Estimate=float64(res.Certain)+float64(res.ResidualUpper)*mean
+ res.Lower=max(0,math.Nextafter(float64(res.Certain)+float64(res.ResidualUpper)*max(0,mean-half),math.Inf(-1)))
+ res.Higher=math.Nextafter(float64(res.Certain)+float64(res.ResidualUpper)*min(1,mean+half),math.Inf(1))
+ res.Certified=res.Lower>0&&max(res.Estimate-res.Lower,res.Higher-res.Estimate)<=q.Relative*res.Lower
+ return res,nil
+}
+
+func graphMotifEstimateCLI(args []string,stdout,stderr io.Writer)error{
+ f:=flag.NewFlagSet("graph motif-estimate",flag.ContinueOnError);f.SetOutput(stderr);dir:=f.String("store","./zeros3-data","path to an offline store");var q GraphMotifRequest;f.Uint64Var(&q.Generation,"gen",0,"source generation (0: head)");f.StringVar(&q.Commitment,"commitment","","expected source commitment");types:=f.String("types","","comma-separated directed edge types");f.IntVar(&q.Samples,"samples",1024,"independent PPS sample draws");f.IntVar(&q.ExactTop,"exact-top",256,"largest upper-bound sources counted exactly");f.Uint64Var(&q.Seed,"seed",1,"reproducible sample seed");f.Float64Var(&q.Confidence,"confidence",.95,"interval confidence");f.Float64Var(&q.Relative,"relative",.1,"relative error target");f.Int64Var(&q.Memory,"memory",128<<20,"estimated request budget bytes");f.Int64Var(&q.GroupBytes,"group-bytes",4<<20,"estimated grouped adjacency bytes")
+ if len(args)==0{return gphErr("motif-estimate requires a graph ID")};if args[0]=="-h"||args[0]=="--help"{return f.Parse(args)};q.Graph=args[0];if e:=f.Parse(args[1:]);e!=nil{return e};if f.NArg()!=0{return gphErr("unexpected motif-estimate argument")};if *types!=""{for _,s:=range strings.Split(*types,","){q.Types=append(q.Types,strings.TrimSpace(s))}}
+ s,e:=OpenStoreShared(*dir);if e!=nil{return e};defer s.Close();ctx,cancel:=signal.NotifyContext(context.Background(),os.Interrupt);defer cancel();out,e:=s.GraphMotifEstimate(ctx,q);if e!=nil{return e};return json.NewEncoder(stdout).Encode(out)
+}
