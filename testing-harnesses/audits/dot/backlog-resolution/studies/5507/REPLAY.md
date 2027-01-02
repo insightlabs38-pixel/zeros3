@@ -1,0 +1,1 @@
+Restore exact input paths (official CAIDA source https://snap.stanford.edu/data/as-caida.tar.gz), check out/input.sha256, then run python studies/5507/shared.py. Source degree carrier was independently qualified on all 122 raw cuts in 5506; original full adjacency in 5486. Controlled variants are not source claims.

@@ -8027,3 +8027,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual05:52 verified94c3ddd70d66fd3ba2eec63dec8f1bf120646c6c treed78ce225a735ecbfd4c85e419f71314fda7efe28 raw6/6+live, identity/parent exact. Original5498 terminal1 and receipt preserved; sole alternate 5503 queued on same lock. Count1098.
 
 - 05:53 UTC: native exact stock cohort5497/5499 terminal0, actual compact proof and cold membership receipts. External5506 terminal0 exact all122 raw source cuts, both concrete carriers. Remove terminal5497/5499 from active catalog (7 native remain), no accepted rate change. 5503 exact unchanged candidate after original timeout queued. Count1098.
+
+- Actual05:57 verified2ccc153a68184969f57df02f954ed23f8f802d45 treeb41379b782b33396b96f1c98afd735b91f5844c0 raw30/30+live, exact parent and identity; 25 changed plus5 previously identical paths. 5497/5499/5506 evidence preserved. 5496 terminal0, 5500 VCS setup terminal1,5501/5502 terminal0 actual; outcomes next. Count1098.
+
+- 05:58 UTC: terminal5496/5500/5501/5502 recorded as actual reference pass/setup-fail/pass/pass. 5507 corrected controlled variant terminal0, original attempt/source/exit preserved, actual carriers unchanged. Catalog0558 removes 4 terminal native refs, adds5508/5509, 5 active (5503/5504/5505/5508/5509). No acceptance increment. 0553 verified raw30/30+live. 

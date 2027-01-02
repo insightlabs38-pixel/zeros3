@@ -1,0 +1,20 @@
+=== RUN   TestExactSIMDKernels5501
+    reference_test.go:37: vectorBits128 emulatedfalse
+distance fasttrue round0 pairs409600 checksum121656076886 ns116221700
+degree fasttrue round0 validOps231846 checksum705875 ns8022928
+distance fastfalse round0 pairs409600 checksum121656076886 ns102793006
+degree fastfalse round0 validOps231846 checksum705875 ns3269905
+distance fastfalse round1 pairs409600 checksum121656076886 ns49289735
+degree fastfalse round1 validOps231846 checksum705875 ns2377694
+distance fasttrue round1 pairs409600 checksum121656076886 ns32823008
+degree fasttrue round1 validOps231846 checksum705875 ns4374292
+distance fasttrue round2 pairs409600 checksum121656076886 ns35336433
+degree fasttrue round2 validOps231846 checksum705875 ns5589343
+distance fastfalse round2 pairs409600 checksum121656076886 ns58172432
+degree fastfalse round2 validOps231846 checksum705875 ns2240400
+distance fastfalse round3 pairs409600 checksum121656076886 ns51192710
+degree fastfalse round3 validOps231846 checksum705875 ns2209714
+distance fasttrue round3 pairs409600 checksum121656076886 ns29106211
+degree fasttrue round3 validOps231846 checksum705875 ns4970996
+--- PASS: TestExactSIMDKernels5501 (0.95s)
+PASS

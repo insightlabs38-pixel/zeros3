@@ -1,0 +1,29 @@
+=== RUN   TestExactDegreeTable5502
+    reference_test.go:245: pct5 budget32768 rows35 unique34 slots64 slotBytes1024 maxProbe8 checksum31 pointerNs1797577 compactNs5770159 pointerAlloc19136 compactAlloc8704
+    reference_test.go:245: pct5 budget65536 rows35 unique34 slots64 slotBytes1024 maxProbe7 checksum31 pointerNs3390205 compactNs14824026 pointerAlloc24456 compactAlloc8704
+    reference_test.go:245: pct5 budget131072 rows35 unique34 slots64 slotBytes1024 maxProbe9 checksum31 pointerNs11007530 compactNs17503713 pointerAlloc19136 compactAlloc8704
+    reference_test.go:245: pct5 budget262144 rows35 unique34 slots64 slotBytes1024 maxProbe7 checksum31 pointerNs8188068 compactNs25190037 pointerAlloc19136 compactAlloc8704
+    reference_test.go:245: pct50 budget32768 rows312 unique311 slots512 slotBytes8192 maxProbe23 checksum308 pointerNs16556684 compactNs25254312 pointerAlloc170816 compactAlloc66048
+    reference_test.go:245: pct50 budget65536 rows312 unique311 slots512 slotBytes8192 maxProbe19 checksum308 pointerNs25756705 compactNs41265942 pointerAlloc170816 compactAlloc66048
+    reference_test.go:245: pct50 budget131072 rows312 unique311 slots512 slotBytes8192 maxProbe24 checksum308 pointerNs26145642 compactNs13405949 pointerAlloc170816 compactAlloc66048
+    reference_test.go:245: pct50 budget262144 rows312 unique311 slots512 slotBytes8192 maxProbe28 checksum308 pointerNs45940341 compactNs7804408 pointerAlloc173184 compactAlloc66048
+    reference_test.go:245: pct100 budget32768 rows619 unique617 slots1024 slotBytes16384 maxProbe29 checksum618 pointerNs11686040 compactNs8157169 pointerAlloc338112 compactAlloc131584
+    reference_test.go:245: pct100 budget65536 rows619 unique617 slots1024 slotBytes16384 maxProbe30 checksum618 pointerNs7503341 compactNs7742206 pointerAlloc338112 compactAlloc131584
+    reference_test.go:245: pct100 budget131072 rows619 unique617 slots1024 slotBytes16384 maxProbe35 checksum618 pointerNs11016059 compactNs7585333 pointerAlloc338112 compactAlloc131584
+    reference_test.go:245: pct100 budget262144 rows619 unique617 slots1024 slotBytes16384 maxProbe26 checksum618 pointerNs8042899 compactNs8424326 pointerAlloc338112 compactAlloc131584
+    reference_test.go:245: pct250 budget32768 rows1541 unique1533 slots2048 slotBytes32768 maxProbe68 checksum1552 pointerNs11672711 compactNs7368452 pointerAlloc692416 compactAlloc267976
+    reference_test.go:245: pct250 budget65536 rows1541 unique1533 slots4096 slotBytes65536 maxProbe13 checksum1552 pointerNs7566937 compactNs5929779 pointerAlloc692288 compactAlloc524800
+    reference_test.go:245: pct250 budget131072 rows1541 unique1533 slots4096 slotBytes65536 maxProbe15 checksum1552 pointerNs8427062 compactNs8313905 pointerAlloc692400 compactAlloc524800
+    reference_test.go:245: pct250 budget262144 rows1541 unique1533 slots4096 slotBytes65536 maxProbe14 checksum1552 pointerNs8609601 compactNs5082512 pointerAlloc692288 compactAlloc524800
+    reference_test.go:173: pct500 budget32768 unique3056 declined slots2048
+    reference_test.go:245: pct500 budget65536 rows3077 unique3056 slots4096 slotBytes65536 maxProbe54 checksum3115 pointerNs9812974 compactNs7011411 pointerAlloc1380800 compactAlloc524800
+    reference_test.go:245: pct500 budget131072 rows3077 unique3056 slots8192 slotBytes131072 maxProbe15 checksum3115 pointerNs7503764 compactNs7322973 pointerAlloc1380816 compactAlloc1049088
+    reference_test.go:245: pct500 budget262144 rows3077 unique3056 slots8192 slotBytes131072 maxProbe16 checksum3115 pointerNs9133852 compactNs6694451 pointerAlloc1380800 compactAlloc1049088
+    reference_test.go:173: pct950 budget32768 unique5809 declined slots2048
+    reference_test.go:173: pct950 budget65536 unique5809 declined slots4096
+    reference_test.go:245: pct950 budget131072 rows5841 unique5809 slots8192 slotBytes131072 maxProbe85 checksum5902 pointerNs13746505 compactNs6993924 pointerAlloc2739264 compactAlloc1049088
+    reference_test.go:245: pct950 budget262144 rows5841 unique5809 slots8192 slotBytes131072 maxProbe58 checksum5902 pointerNs12402019 compactNs7307682 pointerAlloc2739296 compactAlloc1049088
+all exact checksum 31185
+--- PASS: TestExactDegreeTable5502 (1.04s)
+PASS
+ok  	command-line-arguments	1.052s
