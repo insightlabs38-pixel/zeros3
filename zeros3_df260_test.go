@@ -946,6 +946,8 @@ func TestDF260Admission(t *testing.T) {
 		{"a loop that is not allowed", note(4, 5, 4, 5), add(link(5, 0, 0, 4))},
 		{"an end without the label", note(4, 5, 4, 5), add(link(5, 1, 2, 4))},
 		{"a label lost that an edge needs", "", []RecordOp{put(v(1), append([]byte{1, 1, 2, 'b'}, row(v(1))[4:]...))}},
+		{"a vertex gone with its label, below its edges", note(4, 4, 3, 4), []RecordOp{del(v(2)), del(gphLabelKey(3, 2))}},
+		{"a label lost everywhere that an edge needs", "", []RecordOp{put(v(1), append([]byte{1, 1, 2, 'b'}, row(v(1))[4:]...)), del(gphLabelKey(2, 1)), put(gphLabelKey(1, 1), nil)}},
 		{"a type that is not there", note(4, 5, 4, 5), add(link(7, 0, 1, 4))},
 		{"a type's property", note(4, 5, 4, 5), add(link(6, 0, 1, 4))},
 		{"a label's property", "", []RecordOp{put(v(3), append([]byte{1, 3}, empty[1:]...))}},
@@ -1119,7 +1121,7 @@ func TestDF260Workspace(t *testing.T) {
 	df260Do(t, s, w, `{"op":"insert","vertex":{"key":"c"}}`)
 	df260Do(t, s, id, `{"op":"insert","vertex":{"key":"d"}}`, `{"op":"insert","vertex":{"key":"e"}}`)
 	_, ours := df260Text(t, s, id, 0)
-	if r, err := df211Apply(s, app.Series, work.Series); err == nil || !strings.Contains(fmt.Sprint(err), "conflict") {
+	if r, err := df211Apply(s, app.Series, work.Series); err != nil || r.Conflicts != 1 || r.Members[0].Conflicts[0].Kind != "graph" {
 		t.Fatalf("both sides changed it: %+v %v", r, err)
 	}
 	if _, got := df260Text(t, s, id, 0); got != ours {

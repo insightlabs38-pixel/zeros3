@@ -37,6 +37,8 @@ D = [  # what, text in section 16zz22, what it becomes (M: the switch is on)
  ("a batch of records is taken", "if r.graph() && !index {", "if r.graph() && !index && !M {"),
  ("imports are not checked", "if r.graph() {\n\t\t_, err = s.graphAdmit(r, base)", "if r.graph() && !M {\n\t\t_, err = s.graphAdmit(r, base)"),
  ("the check does not look for ways in", "if b, ok, err := x.get(l.in()); err != nil || !ok || len(b) > 0 {", "if b, ok, err := x.get(l.in()); !M && (err != nil || !ok || len(b) > 0) {"),
+ ("the whole check does not compare the sums", "if x.sums != [2]uint64{} {", "if x.sums != [2]uint64{} && !M {"),
+ ("the whole check sees no second edge", "l.from == was.from && l.typ == was.typ && l.to == was.to {", "!M && l.from == was.from && l.typ == was.typ && l.to == was.to {"),
  ("the check does not count", "if n != x.g.st.n {", "if n != x.g.st.n && !M {"),
  ("the check against: vertices that go", "if b == nil || x.g.def.ends && !slices.Equal(old, labels) {", "if !M && (b == nil || x.g.def.ends && !slices.Equal(old, labels)) {"),
  ("the check against: what went", "if a == nil || k < gphPartIn {", "if M || a == nil || k < gphPartIn {"),

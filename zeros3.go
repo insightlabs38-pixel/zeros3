@@ -386385,13 +386385,35 @@ func (s *Store) GraphCheck(id string, gen uint64) (*GraphChecked, error) {
 }
 
 // gphCheck checks elements of one generation against everything else in it.
+//
+// A check of the whole goes through the map once. Every element says which ways in, places, keys and labels there have to be for it, and two hashes of each such record, under seeds of this check alone, are
+// added up; the records that are there are taken off. Nothing is left exactly if the two sets are the same, and what does not know the seeds can do no better than guess 128 bits. Random
+// reads would say the same and take some ten times as long (DF260 raw/lab.txt).
 type gphCheck struct {
 	g    *GraphReader
 	st   *GraphChecked
+	all  bool // of the whole
+	seed [2]maphash.Seed
+	sums [2]uint64
+	at   gphSorted // of vertices: their IDs and labels
+	prev gphLink
 	last struct { // vertex whose labels were read
 		id     uint64
 		ok     bool
 		labels []uint32
+	}
+}
+
+// sum adds a record that has to be there, or takes off one that is.
+func (x *gphCheck) sum(key string, val []byte, is bool) {
+	var room [64]byte
+	b := append(append(append(room[:0], byte(len(key)), byte(len(key)>>8)), key...), val...)
+	for i := range x.sums {
+		if h := maphash.Bytes(x.seed[i], b); is {
+			x.sums[i] -= h
+		} else {
+			x.sums[i] += h
+		}
 	}
 }
 
@@ -386405,6 +386427,13 @@ func (x *gphCheck) get(key string) ([]byte, bool, error) {
 }
 
 func (x *gphCheck) labels(id uint64) ([]uint32, error) {
+	if x.all {
+		i, ok := slices.BinarySearchFunc(x.at.verts, id, func(v gphLoaded, id uint64) int { return cmp.Compare(v.id, id) })
+		if !ok {
+			return nil, gphBad("an edge ends at vertex %d, which is not there", id)
+		}
+		return x.at.lists[x.at.verts[i].labels], nil
+	}
 	if x.last.ok && x.last.id == id {
 		return x.last.labels, nil
 	}
@@ -386428,11 +386457,15 @@ func (x *gphCheck) key(side int, key string, id uint64) error {
 	if gphKeyOK(key) != nil {
 		return gphBad("the key of %d is no text", id)
 	}
+	x.st.Keys++
+	if x.all {
+		x.sum(gphNameKey(side, key), gphAppendID(nil, id), false)
+		return nil
+	}
 	b, ok, err := x.get(gphNameKey(side, key))
 	if err == nil && (!ok || string(b) != string(gphAppendID(nil, id))) {
 		err = gphBad("the key %q does not lead to %d", key, id)
 	}
-	x.st.Keys++
 	return err
 }
 
@@ -386510,10 +386543,14 @@ func (x *gphCheck) vertex(k string, raw []byte) (labels []uint32, err error) {
 	}
 	labels, key, err := x.element(gphVertices, k, 0, b)
 	for _, l := range labels {
-		if b, ok, e := x.get(gphLabelKey(l, id)); err == nil && (e != nil || !ok || len(b) > 0) {
+		if x.st.Labels++; x.all {
+			x.sum(gphLabelKey(l, id), nil, false)
+		} else if b, ok, e := x.get(gphLabelKey(l, id)); err == nil && (e != nil || !ok || len(b) > 0) {
 			err = cmp.Or(e, gphBad("vertex %d is not among those with its label", id))
 		}
-		x.st.Labels++
+	}
+	if x.all {
+		x.at.verts = append(x.at.verts, gphLoaded{id, x.at.list(labels)})
 	}
 	if err == nil {
 		err = x.key(gphVertices, key, id)
@@ -386538,6 +386575,11 @@ func (x *gphCheck) edge(k string, raw []byte) (l gphLink, err error) {
 	}
 	if err != nil {
 		return l, err
+	}
+	if x.all {
+		x.sum(l.in(), nil, false)
+		x.sum(gphPlaceKey(l.id), l.ends(), false)
+		return l, x.rules(l)
 	}
 	if b, ok, err := x.get(l.in()); err != nil || !ok || len(b) > 0 {
 		return l, cmp.Or(err, gphBad("edge %d is not met from its other end", l.id))
@@ -386565,7 +386607,11 @@ func (x *gphCheck) rules(l gphLink) error {
 	if !gphFits(t.From, from) || !gphFits(t.To, to) {
 		return gphBad("edge %d has an end without the labels of its type", l.id)
 	}
-	if t.Unique {
+	if was := x.prev; x.all && t.Unique && !t.Undirected { // its like would be the one before
+		if x.prev = l; l.from == was.from && l.typ == was.typ && l.to == was.to {
+			return gphBad("edge %d is not the only one of type %q between its ends", l.id, t.Name)
+		}
+	} else if t.Unique {
 		n := 0
 		for i, p := range []string{string(l.ends()), string(gphLink{from: l.to, to: l.from, typ: l.typ}.ends())} {
 			if i == 1 && (!t.Undirected || l.from == l.to) {
@@ -386619,6 +386665,7 @@ func (s *Store) graphAdmit(r, base *RecordsRoot) (*GraphChecked, error) {
 
 func (x *gphCheck) whole() error {
 	var n [256]uint64
+	x.all, x.seed, x.at.sets = true, [2]maphash.Seed{maphash.MakeSeed(), maphash.MakeSeed()}, map[string]uint32{}
 	err := x.g.each("\x01", "\xff\xff", func(k string, raw []byte) error {
 		n[k[0]]++
 		switch k[:1] {
@@ -386628,8 +386675,12 @@ func (x *gphCheck) whole() error {
 		case gphPartEdge:
 			_, err := x.edge(k, raw)
 			return err
-		case gphPartLarge, gphPartIn, gphPartPlace, gphPartName, "\x61", gphPartLabel: // as many as elements name are all that they name
+		case gphPartLarge: // as many as elements name are all that they name
 			return nil
+		case gphPartIn, gphPartPlace, gphPartName, "\x61", gphPartLabel:
+			b, err := x.g.bytes(raw)
+			x.sum(k, b, true)
+			return err
 		}
 		return gphBad("record %x is no part of a graph", k)
 	})
@@ -386639,6 +386690,9 @@ func (x *gphCheck) whole() error {
 	st := &x.g.st
 	if v, e := n[gphPartVertex[0]], n[gphPartEdge[0]]; v != st.n[0] || e != st.n[1] || n[gphPartIn[0]] != e || n[gphPartPlace[0]] != e || n[gphPartName[0]]+n[0x61] != x.st.Keys || n[gphPartLabel[0]] != x.st.Labels || int64(n[gphPartLarge[0]]) != x.st.Large {
 		return gphBad("%d vertices, %d edges, %d and %d ways to them, %d keys, %d labels, %d large values: its root or its elements say otherwise", v, e, n[gphPartIn[0]], n[gphPartPlace[0]], n[gphPartName[0]]+n[0x61], n[gphPartLabel[0]], n[gphPartLarge[0]])
+	}
+	if x.sums != [2]uint64{} {
+		return gphBad("a way to an element (the other end of an edge, a place, a key or a label) is not what its elements say")
 	}
 	return nil
 }
