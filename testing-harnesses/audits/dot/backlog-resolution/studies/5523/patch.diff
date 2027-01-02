@@ -1,0 +1,168 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -425918,9 +425918,119 @@
+ 	return z, true
+ }
+ 
++type sqlFactorIntSlot struct {
++	key int64
++	n   uint64
++}
++type sqlFactorIntTable struct {
++	slots []sqlFactorIntSlot
++	seed  maphash.Seed
++	size  int
++	hint  float64
++}
++
++func (t *sqlFactorIntTable) find(k int64) (int, bool) {
++	if len(t.slots) == 0 {
++		return 0, false
++	}
++	mask := len(t.slots) - 1
++	i := int(maphash.Comparable(t.seed, k) & uint64(mask))
++	for probe := 0; probe < 128 && probe < len(t.slots); probe++ {
++		p := t.slots[i]
++		if p.n == 0 || p.key == k {
++			return i, true
++		}
++		i = (i + 1) & mask
++	}
++	return 0, false
++}
++func (t *sqlFactorIntTable) get(k int64) *uint64 {
++	i, ok := t.find(k)
++	if !ok || t.slots[i].n == 0 {
++		return nil
++	}
++	return &t.slots[i].n
++}
++func (t *sqlFactorIntTable) add(k int64, x *sqlExec, held *int64) error {
++	if len(t.slots) == 0 {
++		// Bound the estimated initial reserve. Estimates affect cost only.
++		available := x.m.limit/4 - *held - 64
++		maxSlots := min(int64(128<<10)/16, available/16)
++		if maxSlots < 8 {
++			return errSQLFactorDeclined
++		}
++		target := max(float64(8), math.Ceil(t.hint*4/3))
++		n := int64(8)
++		for float64(n) < target && n <= maxSlots/2 {
++			n *= 2
++		}
++		for ; n >= 8; n /= 2 {
++			cost := 64 + n*16
++			if *held <= x.m.limit/4-cost && x.m.take(cost) {
++				*held += cost
++				t.seed = maphash.MakeSeed()
++				t.slots = make([]sqlFactorIntSlot, int(n))
++				break
++			}
++		}
++		if len(t.slots) == 0 {
++			return errSQLFactorDeclined
++		}
++	}
++	i, ok := t.find(k)
++	if !ok {
++		return errSQLFactorDeclined
++	}
++	if t.slots[i].n != 0 {
++		if t.slots[i].n == math.MaxUint64 {
++			return errSQLFactorDeclined
++		}
++		t.slots[i].n++
++		return nil
++	}
++	if t.size+1 > len(t.slots)*3/4 {
++		old := t.slots
++		if len(old) > int(^uint(0)>>1)/2 || int64(len(old)) > math.MaxInt64/32 {
++			return errSQLFactorDeclined
++		}
++		cost := int64(len(old)) * 32
++		if *held > x.m.limit/4-cost || !x.m.take(cost) {
++			return errSQLFactorDeclined
++		}
++		*held += cost
++		next := sqlFactorIntTable{slots: make([]sqlFactorIntSlot, 2*len(old)), seed: maphash.MakeSeed(), hint: t.hint}
++		fail := func() error { *held -= cost; x.m.charge(-cost); return errSQLFactorDeclined }
++		for _, s := range old {
++			if s.n == 0 {
++				continue
++			}
++			j, ok := next.find(s.key)
++			if !ok || next.slots[j].n != 0 {
++				return fail()
++			}
++			next.slots[j] = s
++			next.size++
++		}
++		j, ok := next.find(k)
++		if !ok || next.slots[j].n != 0 {
++			return fail()
++		}
++		next.slots[j] = sqlFactorIntSlot{k, 1}
++		next.size++
++		*t = next
++		oldCost := int64(len(old)) * 16
++		*held -= oldCost
++		x.m.charge(-oldCost)
++		return nil
++	}
++	t.slots[i] = sqlFactorIntSlot{k, 1}
++	t.size++
++	return nil
++}
++
+ type sqlFactorDegrees struct {
+ 	typ   TypedType
+-	ints  map[int64]*uint64
++	ints  sqlFactorIntTable
+ 	texts map[string]*uint64
+ }
+ 
+@@ -425929,7 +426039,7 @@
+ 		return nil
+ 	}
+ 	if d.typ.Kind == TypedInt64 {
+-		return d.ints[v.Int()]
++		return d.ints.get(v.Int())
+ 	}
+ 	return d.texts[string(v.B)]
+ }
+@@ -425937,6 +426047,9 @@
+ 	if v.State != TypedPresent {
+ 		return nil
+ 	}
++	if d.typ.Kind == TypedInt64 {
++		return d.ints.add(v.Int(), x, held)
++	}
+ 	if d.typ.Kind == TypedText && v.Size > int64(len(v.B)) {
+ 		return errSQLFactorDeclined
+ 	}
+@@ -425960,14 +426073,10 @@
+ 	*held += cost
+ 	n := new(uint64)
+ 	*n = 1
+-	if d.typ.Kind == TypedInt64 {
+-		d.ints[v.Int()] = n
+-	} else {
+-		d.texts[string(v.B)] = n
+-	}
++	d.texts[string(v.B)] = n
+ 	return nil
+ }
+-func (d *sqlFactorDegrees) len() int { return len(d.ints) + len(d.texts) }
++func (d *sqlFactorDegrees) len() int { return d.ints.size + len(d.texts) }
+ func (x *sqlExec) factorScan(r *sqlRel, ids []int, fn func([]TypedValue) error) (*BagStats, error) {
+ 	f, e := x.flow(r)
+ 	if e != nil {
+@@ -426016,7 +426125,7 @@
+ 	for i, d := range z.dims {
+ 		ds[i].typ = x.b.cols[d.key].typ
+ 		if ds[i].typ.Kind == TypedInt64 {
+-			ds[i].ints = map[int64]*uint64{}
++			ds[i].ints.hint = d.r.est
+ 		} else {
+ 			ds[i].texts = map[string]*uint64{}
+ 		}
