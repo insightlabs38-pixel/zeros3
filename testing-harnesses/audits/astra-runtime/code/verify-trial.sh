@@ -89,6 +89,7 @@ case "$1" in
  DE) patch=DE-wire; name=wire; stamp=de; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CS) patch=CS-cutover; name=cutover; stamp=cs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CQ) patch=CQ-forward; name=forward; stamp=cq; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ ET) patch=ET-transit; name=inherit; stamp=et; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  EQ) patch=EQ-frameview; name=inherit; stamp=eq; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  EO) patch=EO-liveframe; name=inherit; stamp=eo; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  EH) patch=EH-stagedloan; name=inherit; stamp=eh; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
