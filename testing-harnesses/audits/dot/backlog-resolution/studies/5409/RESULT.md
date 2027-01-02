@@ -1,0 +1,2 @@
+# Actual DF259 native static offsets
+Go1.27.5, direct frozen DF259. Native decoding exact, terminal 0. Eight genuine source families, 108 native static blocks, 7,024,032 original bytes, 3,132,017 encoded bytes; 455,555 explicit and 93,438 repeat distances. Native explicit distance column charge 668,641 bytes. The exact compressed offset census is preserved (SHA-256 receipt), not a replacement wire format. This supplies the independently verified actual native distribution for 5411; LZ4 proxy offsets are not assumed representative.

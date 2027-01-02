@@ -1,0 +1,67 @@
+=== RUN   TestNativeSortSpillCapacity5410
+    reference_test.go:193: key0 budget1048576 cap0 enabledfalse activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak1046969
+    reference_test.go:193: key0 budget1048576 cap0 enabledtrue activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak1046969
+    reference_test.go:193: key0 budget1048576 cap4194304 enabledfalse activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4194304 written4079502 read0 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key0 budget1048576 cap4194304 enabledtrue activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4194304 written4079502 read0 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key0 budget1048576 cap5242880 enabledfalse activefalse result21559 error<nil> highWater5124096 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key0 budget1048576 cap5242880 enabledtrue activefalse result21559 error<nil> highWater5124096 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key0 budget1048576 cap1073741824 enabledfalse activefalse result21559 error<nil> highWater5124096 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key0 budget1048576 cap1073741824 enabledtrue activefalse result21559 error<nil> highWater5124096 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key0 budget4194304 cap0 enabledfalse activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak4176356
+    reference_test.go:193: key0 budget4194304 cap0 enabledtrue activetrue result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak4184548
+    reference_test.go:193: key0 budget4194304 cap4194304 enabledfalse activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4190208 written4158539 read0 compressedPages0 saved0 peak4194276
+    reference_test.go:193: key0 budget4194304 cap4194304 enabledtrue activetrue result21559 error<nil> highWater3772416 written3341621 read3341621 compressedPages305 saved1249280 peak4199332
+    reference_test.go:193: key0 budget4194304 cap5242880 enabledfalse activefalse result21559 error<nil> highWater5021696 written4982463 read4982463 compressedPages0 saved0 peak4194276
+    reference_test.go:193: key0 budget4194304 cap5242880 enabledtrue activetrue result21559 error<nil> highWater3772416 written3341621 read3341621 compressedPages305 saved1249280 peak4199332
+    reference_test.go:193: key0 budget4194304 cap1073741824 enabledfalse activefalse result21559 error<nil> highWater5021696 written4982463 read4982463 compressedPages0 saved0 peak4194276
+    reference_test.go:193: key0 budget4194304 cap1073741824 enabledtrue activetrue result21559 error<nil> highWater3772416 written3341621 read3341621 compressedPages305 saved1249280 peak4199332
+    reference_test.go:193: key0 budget8388608 cap0 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key0 budget8388608 cap0 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key0 budget8388608 cap4194304 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key0 budget8388608 cap4194304 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key0 budget8388608 cap5242880 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key0 budget8388608 cap5242880 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key0 budget8388608 cap1073741824 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key0 budget8388608 cap1073741824 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key4 budget1048576 cap0 enabledfalse activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak1046969
+    reference_test.go:193: key4 budget1048576 cap0 enabledtrue activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak1046969
+    reference_test.go:193: key4 budget1048576 cap4194304 enabledfalse activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4194304 written4075833 read0 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key4 budget1048576 cap4194304 enabledtrue activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4194304 written4075833 read0 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key4 budget1048576 cap5242880 enabledfalse activefalse result21559 error<nil> highWater5128192 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key4 budget1048576 cap5242880 enabledtrue activefalse result21559 error<nil> highWater5128192 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key4 budget1048576 cap1073741824 enabledfalse activefalse result21559 error<nil> highWater5128192 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key4 budget1048576 cap1073741824 enabledtrue activefalse result21559 error<nil> highWater5128192 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key4 budget4194304 cap0 enabledfalse activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak4176356
+    reference_test.go:193: key4 budget4194304 cap0 enabledtrue activetrue result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak4184548
+    reference_test.go:193: key4 budget4194304 cap4194304 enabledfalse activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4190208 written4158206 read0 compressedPages0 saved0 peak4194276
+    reference_test.go:193: key4 budget4194304 cap4194304 enabledtrue activetrue result21559 error<nil> highWater3768320 written3430207 read3430207 compressedPages306 saved1253376 peak4199332
+    reference_test.go:193: key4 budget4194304 cap5242880 enabledfalse activefalse result21559 error<nil> highWater5021696 written4982463 read4982463 compressedPages0 saved0 peak4194276
+    reference_test.go:193: key4 budget4194304 cap5242880 enabledtrue activetrue result21559 error<nil> highWater3768320 written3430207 read3430207 compressedPages306 saved1253376 peak4199332
+    reference_test.go:193: key4 budget4194304 cap1073741824 enabledfalse activefalse result21559 error<nil> highWater5021696 written4982463 read4982463 compressedPages0 saved0 peak4194276
+    reference_test.go:193: key4 budget4194304 cap1073741824 enabledtrue activetrue result21559 error<nil> highWater3768320 written3430207 read3430207 compressedPages306 saved1253376 peak4199332
+    reference_test.go:193: key4 budget8388608 cap0 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key4 budget8388608 cap0 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key4 budget8388608 cap4194304 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key4 budget8388608 cap4194304 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key4 budget8388608 cap5242880 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key4 budget8388608 cap5242880 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key4 budget8388608 cap1073741824 enabledfalse activefalse result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5744136
+    reference_test.go:193: key4 budget8388608 cap1073741824 enabledtrue activetrue result21559 error<nil> highWater0 written0 read0 compressedPages0 saved0 peak5785096
+    reference_test.go:193: key6 budget1048576 cap0 enabledfalse activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak1046969
+    reference_test.go:193: key6 budget1048576 cap0 enabledtrue activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak1046969
+    reference_test.go:193: key6 budget1048576 cap4194304 enabledfalse activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4194304 written4067488 read0 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key6 budget1048576 cap4194304 enabledtrue activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4194304 written4067488 read0 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key6 budget1048576 cap5242880 enabledfalse activefalse result21559 error<nil> highWater5140480 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key6 budget1048576 cap5242880 enabledtrue activefalse result21559 error<nil> highWater5140480 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key6 budget1048576 cap1073741824 enabledfalse activefalse result21559 error<nil> highWater5140480 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key6 budget1048576 cap1073741824 enabledtrue activefalse result21559 error<nil> highWater5140480 written4982463 read4982463 compressedPages0 saved0 peak1061689
+    reference_test.go:193: key6 budget4194304 cap0 enabledfalse activefalse result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak4176356
+    reference_test.go:193: key6 budget4194304 cap0 enabledtrue activetrue result0 errorrelation: the memory budget is too small for this query (it may not spill) highWater0 written0 read0 compressedPages0 saved0 peak4184548
+    reference_test.go:193: key6 budget4194304 cap4194304 enabledfalse activefalse result0 errorrelation: the spill file may not grow further: 4194304 bytes highWater4190208 written4157385 read0 compressedPages0 saved0 peak4194276
+    reference_test.go:181: capacity rescue 6 relation: the spill file may not grow further: 4194304 bytes 4194304 108 442368
+--- FAIL: TestNativeSortSpillCapacity5410 (6.21s)
+=== RUN   TestCompressedSpillControls5410
+--- PASS: TestCompressedSpillControls5410 (0.00s)
+FAIL
+FAIL	command-line-arguments	6.245s
+FAIL

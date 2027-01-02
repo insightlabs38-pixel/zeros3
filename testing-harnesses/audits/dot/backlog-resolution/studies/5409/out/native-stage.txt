@@ -1,0 +1,12 @@
+=== RUN   TestNativeStaticOffsetCensus5409
+    reference_test.go:145: pypi-json blocks/raw/encoded/offsetBytes/explicit=[19 1245184 372257 18578 12246]
+    reference_test.go:145: tlc-parquet blocks/raw/encoded/offsetBytes/explicit=[17 1114112 1092928 31651 20999]
+    reference_test.go:145: sift blocks/raw/encoded/offsetBytes/explicit=[10 655360 156711 76173 62025]
+    reference_test.go:145: mnist blocks/raw/encoded/offsetBytes/explicit=[10 655360 46470 15631 11594]
+    reference_test.go:145: weather-air blocks/raw/encoded/offsetBytes/explicit=[17 1114112 691181 269280 181337]
+    reference_test.go:145: weather-time blocks/raw/encoded/offsetBytes/explicit=[1 11680 2634 3 1]
+    reference_test.go:145: owner-go blocks/raw/encoded/offsetBytes/explicit=[17 1114112 333716 159531 101214]
+    reference_test.go:145: go-elf blocks/raw/encoded/offsetBytes/explicit=[17 1114112 436120 97794 66139]
+--- PASS: TestNativeStaticOffsetCensus5409 (2.40s)
+PASS
+ok  	command-line-arguments	2.444s
