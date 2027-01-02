@@ -1,0 +1,16 @@
+=== RUN   TestNativeMotifEnvelope5646
+=== RUN   TestNativeMotifEnvelope5646/as-caida20071015.txt
+    reference_test.go:464: actual vertices26258 edges107202 exactClosed243000 upper1082264 censusNs17772798 censusPages188 censusBytes1020538 draws256 distinct502 arm0 pages1697 bytes9230861 ns669317288 groupEstimate0 groups0 fallback0 budget0 totalAlloc126571024 exact
+    reference_test.go:464: actual vertices26258 edges107202 exactClosed243000 upper1082264 censusNs17772798 censusPages188 censusBytes1020538 draws256 distinct502 arm1 pages1820 bytes9885894 ns414569203 groupEstimate33432 groups86 fallback25 budget65536 totalAlloc101030288 exact
+    reference_test.go:464: actual vertices26258 edges107202 exactClosed243000 upper1082264 censusNs17772798 censusPages188 censusBytes1020538 draws256 distinct502 arm2 pages2629 bytes14368769 ns442487402 groupEstimate63544 groups53 fallback10 budget131072 totalAlloc105049192 exact
+    reference_test.go:464: actual vertices26258 edges107202 exactClosed243000 upper1082264 censusNs17772798 censusPages188 censusBytes1020538 draws256 distinct502 arm3 pages2391 bytes13042400 ns1137717238 groupEstimate132792 groups29 fallback5 budget262144 totalAlloc87605288 exact
+=== RUN   TestNativeMotifEnvelope5646/soc-Epinions1.txt.gz
+    reference_test.go:464: actual vertices75879 edges508837 exactClosed3586405 upper18654776 censusNs57393536 censusPages844 censusBytes4091552 draws1024 distinct1120 arm0 pages57484 bytes274028397 ns5432584735 groupEstimate0 groups0 fallback0 budget0 totalAlloc1055791352 exact
+    reference_test.go:464: actual vertices75879 edges508837 exactClosed3586405 upper18654776 censusNs57393536 censusPages844 censusBytes4091552 draws1024 distinct1120 arm1 pages62763 bytes299641246 ns5288405262 groupEstimate33800 groups453 fallback46 budget65536 totalAlloc1111841904 exact
+    reference_test.go:464: actual vertices75879 edges508837 exactClosed3586405 upper18654776 censusNs57393536 censusPages844 censusBytes4091552 draws1024 distinct1120 arm2 pages51437 bytes245676623 ns4458961873 groupEstimate66672 groups234 fallback9 budget131072 totalAlloc940257936 exact
+    reference_test.go:464: actual vertices75879 edges508837 exactClosed3586405 upper18654776 censusNs57393536 censusPages844 censusBytes4091552 draws1024 distinct1120 arm3 pages32697 bytes156320573 ns5124064998 groupEstimate125280 groups112 fallback3 budget262144 totalAlloc662201896 exact
+--- PASS: TestNativeMotifEnvelope5646 (38.53s)
+    --- PASS: TestNativeMotifEnvelope5646/as-caida20071015.txt (5.93s)
+    --- PASS: TestNativeMotifEnvelope5646/soc-Epinions1.txt.gz (32.60s)
+PASS
+ok  	command-line-arguments	38.570s
