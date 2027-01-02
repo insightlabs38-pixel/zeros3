@@ -1,0 +1,9 @@
+=== RUN   TestNativeIncrementalGroup5420
+    reference_test.go:400: epoch0 generation34 rows8192 changed32 touchedGroups6 allGroups8 stateEntries16167 touchedEntries12298 deltaNs1209797 nativeSqlNs7891490
+    reference_test.go:400: epoch1 generation35 rows8168 changed24 touchedGroups5 allGroups8 stateEntries16119 touchedEntries7560 deltaNs766598 nativeSqlNs3808787
+    reference_test.go:400: epoch2 generation36 rows8200 changed32 touchedGroups3 allGroups8 stateEntries16169 touchedEntries9907 deltaNs899416 nativeSqlNs5207634
+    reference_test.go:400: epoch3 generation37 rows8200 changed32 touchedGroups4 allGroups8 stateEntries16105 touchedEntries6138 deltaNs645038 nativeSqlNs9200945
+    reference_test.go:400: epoch4 generation38 rows8200 changed32 touchedGroups6 allGroups8 stateEntries16113 touchedEntries12236 deltaNs1585815 nativeSqlNs4618229
+--- PASS: TestNativeIncrementalGroup5420 (0.29s)
+PASS
+ok  	command-line-arguments	0.317s
