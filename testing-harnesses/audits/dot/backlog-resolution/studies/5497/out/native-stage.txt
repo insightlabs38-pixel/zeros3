@@ -1,0 +1,23 @@
+=== RUN   TestNativeCompactTemporalIntervals5497
+    temporal5497_test.go:299: windowearly epoch0 rows83524 diffRows83524 gen2
+    temporal5497_test.go:299: windowearly epoch1 rows83640 diffRows10530 gen3
+    temporal5497_test.go:299: windowearly epoch2 rows85850 diffRows10336 gen4
+    temporal5497_test.go:299: windowearly epoch3 rows85468 diffRows5072 gen5
+    temporal5497_test.go:299: windowearly epoch4 rows85744 diffRows5412 gen6
+    temporal5497_test.go:299: windowearly epoch5 rows84962 diffRows6678 gen7
+    temporal5497_test.go:299: windowearly epoch6 rows86566 diffRows7222 gen8
+    temporal5497_test.go:391: windowearly direction0 actualCompactBytes330788 blocks172 JSONbytes6452489
+    temporal5497_test.go:391: windowearly direction1 actualCompactBytes329614 blocks172 JSONbytes6452489
+    temporal5497_test.go:459: windowearly captures7 uniqueEdges97250 changedRows45250 fullRows595754 receiptCarrierBytes6452489 digest570c4059fb35d9ffe4bc39a64250decf94ba093dac370798d118247e76e7871e
+    temporal5497_test.go:299: windowlate epoch0 rows104730 diffRows104730 gen2
+    temporal5497_test.go:299: windowlate epoch1 rows105382 diffRows7312 gen3
+    temporal5497_test.go:299: windowlate epoch2 rows36406 diffRows72754 gen4
+    temporal5497_test.go:299: windowlate epoch3 rows106312 diffRows73406 gen5
+    temporal5497_test.go:299: windowlate epoch4 rows106578 diffRows7308 gen6
+    temporal5497_test.go:299: windowlate epoch5 rows106348 diffRows7534 gen7
+    temporal5497_test.go:299: windowlate epoch6 rows107202 diffRows7986 gen8
+    temporal5497_test.go:391: windowlate direction0 actualCompactBytes418742 blocks211 JSONbytes8912851
+    temporal5497_test.go:391: windowlate direction1 actualCompactBytes418118 blocks211 JSONbytes8912851
+    temporal5497_test.go:459: windowlate captures7 uniqueEdges118866 changedRows176300 fullRows672958 receiptCarrierBytes8912851 digest4f5392dffb36a995b799d6f26aaa3ab77e73d406566fd514f7bd2c185fc37f46
+--- PASS: TestNativeCompactTemporalIntervals5497 (19.17s)
+PASS

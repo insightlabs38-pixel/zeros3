@@ -8023,3 +8023,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual05:48 verified74bd5c20359f233351993b41c9aa7ecb3bf92ace tree00bbdb4dd4b0defa99e280985157ccbec3fc70eb raw8/8+live, identity and parent exact. 5505 queued on exclusive native lock;5503 dormant. Count1098.
 
 - 05:51 UTC: Original5498 normal actual exit1 at 20m, stack in forced computed equality existing bagJoin; completed 18 native paired comparisons exact. Preserved full timeout log and exit, removed terminal5498 from active recovery, activate already verified5503 supplemental exact unchanged-engine direct join swapped projection ordinary oracle. Cohort5497/5499 starts native lock, other serial runs queued. Count1098 unchanged. 5506 separate low-priority external degree reference running, pending publication of exact source and outcome.
+
+- Actual05:52 verified94c3ddd70d66fd3ba2eec63dec8f1bf120646c6c treed78ce225a735ecbfd4c85e419f71314fda7efe28 raw6/6+live, identity/parent exact. Original5498 terminal1 and receipt preserved; sole alternate 5503 queued on same lock. Count1098.
+
+- 05:53 UTC: native exact stock cohort5497/5499 terminal0, actual compact proof and cold membership receipts. External5506 terminal0 exact all122 raw source cuts, both concrete carriers. Remove terminal5497/5499 from active catalog (7 native remain), no accepted rate change. 5503 exact unchanged candidate after original timeout queued. Count1098.
