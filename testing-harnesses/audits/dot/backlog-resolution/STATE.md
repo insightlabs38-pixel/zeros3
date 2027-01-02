@@ -8015,3 +8015,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual05:45 verified79510def737ec23cc0fec5958b2383443d4f3358 treef3c1860b2920f8da150a4341f506d2169e746f75 raw13/13+live, exact parent and identity. 5502 queued on exclusive native lock;5503 dormant. Count1098.
 
 - 05:44 UTC: Study5504 true native Graph API temporal topology source prepared. Existing GraphDiff already supports a streaming edge-only cursor; measure this rather than claim novel optimization based on full-diff baseline. Add byte-pinned 5504 to active catalog; no native promotion. 5498 original continues, no count increment. 0542 checkpoint verified exact 13/13 and live.
+
+- Actual05:46 verified749e7951d65960b3935058228fc7053e4835f035 tree0f7fa1dd1c864fac4bec41ff7be413dc449b34b8 raw8/8+live, exact parent and identity. 5504 queued on exclusive native lock;5503 dormant. Count1098.
+
+- 05:47 UTC: 5505 exact original MA68 active-group scan/capacity native reference source ready, catalog includes 9 active, 5503 dormant. 5498 actual normal held05 high admitted exact; low grant ordinary fallback exact. No additional accepted count. 0544 source checkpoint verified raw8/8+live.
