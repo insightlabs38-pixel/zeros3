@@ -421866,7 +421866,17 @@ func (x *sqlExec) tableFlow(r *sqlRel) (*sqlFlow, error) {
 		var level func(path *djPath, l []*djCol, n uint32) (int, error)
 		level = func(path *djPath, l []*djCol, n uint32) (made int, err error) {
 			ord := int64(0)
-			r := w.find(path, n, func(k uint32) int {
+			r := djOn
+			if path.strict { // one that fails later on has no items, and not those before
+				r = w.find(path, n, func(uint32) int { return djOn })
+			}
+			if r == djErr {
+				if t.loud {
+					err = fmt.Errorf("%w: %w: a strict path found another structure", errSQLValue, errDocValue)
+				}
+				return 0, err
+			}
+			w.find(path, n, func(k uint32) int {
 				ord++
 				nested := false
 				for _, c := range l {
@@ -421914,9 +421924,6 @@ func (x *sqlExec) tableFlow(r *sqlRel) (*sqlFlow, error) {
 				if c.id >= 0 {
 					vals[place[c.id]] = null
 				}
-			}
-			if err == nil && r == djErr && t.loud {
-				err = fmt.Errorf("%w: %w: a strict path found another structure", errSQLValue, errDocValue)
 			}
 			return made, err
 		}
