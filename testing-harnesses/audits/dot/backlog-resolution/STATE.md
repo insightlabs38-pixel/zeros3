@@ -8301,3 +8301,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual11:24 verified4b924da313cdbe43671c15b981a0e131a32495a5 treed005cb2f52f2f8f0778671531cb2e8b8c88db2ff raw6/6+live exact parent/identity. Accepted1111; 5640 terminal published, 5642 external actual0.
 
 - 11:25 UTC:5638 actual native0 mixed source diff,5642 actual external0 strong estimator signal but explicit exact small-label catalogue control. 5643 four held-out signed sources prepared. Catalog1125 native5639/5641 and external5643, latest verified4b924da3 raw6/6+live accepted1111; user milestone11:24.
+
+- Actual11:27 verified0ce374fb6b9a7ba869b32911855d28ac52544df3 tree3b3d458301a57759921a06cd457c02a9621aaae5 raw14/14+live exact parent/identity. Accepted1111. External5643 launch, native5639 active;5641 terminal typed decimal comparator failure preserved next.
+
+- 11:27 UTC: native5641 terminal corrected comparator still fails JSON SUM string,5645 exact rational comparator prepared; 5644 actual high-cardinality external source ready. Catalog1127 native5639/5645, external5643/5644. Latest verified0ce374fb raw14/14+live, accepted1111.
