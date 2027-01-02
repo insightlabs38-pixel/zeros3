@@ -250,7 +250,11 @@ func df266Result(t *testing.T, s *Store, id string, gen uint64, m *df266Model, r
 
 // Results and indexes that go on by differences are those made anew, to the byte, and both are what the model says, whatever changed, in both directions of both times.
 func TestDF266Model(t *testing.T) {
-	defer func(a float64, b, c int, w float64) { tgrShare, tgrLeast, tgrWorkMin, tgrWork = a, b, c, w }(tgrShare, tgrLeast, tgrWorkMin, tgrWork)
+	defer func(a float64, b, c, h int, w float64) {
+		tgrShare, tgrLeast, tgrWorkMin, tgrHub, tgrWork = a, b, c, h, w
+	}(tgrShare, tgrLeast, tgrWorkMin, tgrHub, tgrWork)
+	tgrHub = 3
+	took := map[string]int{}
 	for seed := range uint64(6) {
 		r := rand.New(rand.NewPCG(seed, 266))
 		rule := df266Rule{clip: seed%3 > 0, periods: seed%2 == 1}
@@ -266,7 +270,7 @@ func TestDF266Model(t *testing.T) {
 		g := root.ID
 		next := [2]uint64{}
 		states := []*df266Model{{}, {map[uint64]df266Iv{}, map[uint64]df266E{}}}
-		index, err := s.TemporalCreate(t.Context(), g, 0, TemporalDef{Kind: "index", TemporalRule: rule.json()}, "")
+		index, err := s.TemporalCreate(t.Context(), g, 0, TemporalDef{Kind: "index", TemporalRule: rule.json(), Vertices: seed < 4}, "")
 		mustOK(t, err)
 		result, err := s.TemporalCreate(t.Context(), g, 0, TemporalDef{Kind: "result", TemporalRule: rule.json()}, "3")
 		mustOK(t, err)
@@ -303,7 +307,7 @@ func TestDF266Model(t *testing.T) {
 			df266Result(t, s, result.Root.ID, 0, m, rule, at)
 			if i%3 == 0 {
 				for _, x := range []*TemporalMade{ix, res} {
-					def := TemporalDef{Kind: x.Binding.Kind, TemporalRule: rule.json()}
+					def := TemporalDef{Kind: x.Binding.Kind, TemporalRule: rule.json(), Vertices: seed < 4 && x == ix}
 					anew, err := s.TemporalCreate(t.Context(), g, gen, def, x.Binding.At)
 					mustOK(t, err)
 					if anew.How != "anew" || df266Contents(anew.Root) != df266Contents(x.Root) || anew.Root.Records != x.Root.Records || anew.Root.KeyBytes != x.Root.KeyBytes || anew.Root.ValueBytes != x.Root.ValueBytes {
@@ -314,7 +318,7 @@ func TestDF266Model(t *testing.T) {
 					}
 				}
 			}
-			df266Edges(t, s, g, gen, index.Root.ID, m, rule, r)
+			df266Edges(t, s, g, gen, index.Root.ID, m, rule, r, took)
 		}
 		if how["index differences"] == 0 || how["result differences"] == 0 || (seed == 5) != (how["result anew"] > 0) {
 			t.Errorf("seed %d: %v", seed, how)
@@ -332,10 +336,13 @@ func TestDF266Model(t *testing.T) {
 			df266Result(t, s, result.Root.ID, gen, states[of], rule, then)
 		}
 	}
+	if took["index by vertex"] < 50 || took["vertex"] < 50 || took["index"] < 50 || took["scan"] < 50 {
+		t.Error(took)
+	}
 }
 
 // df266Edges asks for edges at an instant, in a window and at a vertex, by every way.
-func df266Edges(t *testing.T, s *Store, id string, gen uint64, index string, m *df266Model, rule df266Rule, r *rand.Rand) {
+func df266Edges(t *testing.T, s *Store, id string, gen uint64, index string, m *df266Model, rule df266Rule, r *rand.Rand, took map[string]int) {
 	t.Helper()
 	g, err := s.GraphOpen(id, gen)
 	mustOK(t, err)
@@ -355,15 +362,15 @@ func df266Edges(t *testing.T, s *Store, id string, gen uint64, index string, m *
 		}
 	}
 	dirs := []string{"out", "in", "both"}
-	for way := range 3 {
+	for way := range 4 {
 		q, ix := q, ""
 		part := func(uint64) bool { return true }
-		if way == 0 {
+		if way%3 == 0 {
 			ix = index
 		} else {
 			q.TemporalRule = rule.json()
 		}
-		if way == 2 {
+		if way >= 2 {
 			vs := slices.Sorted(maps.Keys(m.v))
 			if len(vs) == 0 {
 				return
@@ -378,7 +385,7 @@ func df266Edges(t *testing.T, s *Store, id string, gen uint64, index string, m *
 		}
 		got := map[uint64][]int64{}
 		last, order := "", true
-		took, err := s.TemporalEdges(t.Context(), g, &q, ix, func(e *TemporalEdge, place string) error {
+		by, err := s.TemporalEdges(t.Context(), g, &q, ix, func(e *TemporalEdge, place string) error {
 			if got[e.ID] != nil {
 				t.Errorf("edge %d twice", e.ID)
 			}
@@ -398,10 +405,14 @@ func df266Edges(t *testing.T, s *Store, id string, gen uint64, index string, m *
 			return nil
 		})
 		mustOK(t, err)
+		if way == 3 && by == "index" {
+			by += " by vertex"
+		}
+		took[by]++
 		some := maps.Clone(want)
 		maps.DeleteFunc(some, func(id uint64, _ []int64) bool { return !part(id) })
 		if !order || !maps.EqualFunc(got, some, slices.Equal) {
-			t.Fatalf("by %s, %+v: ordered %v\n got %v\nwant %v", took, q, order, got, some)
+			t.Fatalf("by %s, %+v: ordered %v\n got %v\nwant %v", by, q, order, got, some)
 		}
 	}
 }
@@ -472,7 +483,7 @@ func TestDF266Nodes(t *testing.T) {
 			continue
 		}
 		in, on := map[uint64]int{}, map[uint64]int{}
-		mustOK(t, ix.overlapping(a, b, func(l gphLink, s tgrSpan) error {
+		mustOK(t, ix.overlapping(tgrStart, tgrEnd, a, b, func(l gphLink, s tgrSpan) error {
 			if ivs[l.id] != (df266Iv{s.from, s.to}) {
 				t.Errorf("edge %d: %v", l.id, s)
 			}
@@ -893,7 +904,7 @@ func TestDF266Life(t *testing.T) {
 	_, err = to.TemporalVerify(t.Context(), res.Root.ID, 0)
 	mustOK(t, err)
 	for _, bad := range []TemporalDef{{Kind: "x"}, {Kind: "index", Measures: []string{"degrees"}}, {Kind: "result", Measures: []string{"x"}}, {Kind: "index", TemporalRule: TemporalRule{From: "w"}}, {Kind: "index", TemporalRule: TemporalRule{Ends: "x"}},
-		{Kind: "index", TemporalRule: TemporalRule{Types: []string{"no"}}}, {Kind: "index", TemporalRule: TemporalRule{Periods: "is", Types: []string{"is"}}}, {Kind: "index", TemporalRule: TemporalRule{To: "nowhere"}}} {
+		{Kind: "index", TemporalRule: TemporalRule{Types: []string{"no"}}}, {Kind: "index", TemporalRule: TemporalRule{Periods: "is", Types: []string{"is"}}}, {Kind: "index", TemporalRule: TemporalRule{To: "nowhere"}}, {Kind: "result", Vertices: true}} {
 		if _, err := s.TemporalCreate(t.Context(), id, 0, bad, ""); !errors.Is(err, errGraph) {
 			t.Errorf("%+v: %v", bad, err)
 		}
@@ -1126,7 +1137,7 @@ func TestDF266CLI(t *testing.T) {
 	mustOK(t, json.Unmarshal([]byte(run(true, "create", file("s.json", df266SchemaText))), &root))
 	id := root.ID
 	var ix, res TemporalMade
-	mustOK(t, json.Unmarshal([]byte(run(true, "temporal", "create", id, "index")), &ix))
+	mustOK(t, json.Unmarshal([]byte(run(true, "temporal", "create", id, "index", "-vertices")), &ix))
 	mustOK(t, json.Unmarshal([]byte(run(true, "temporal", "create", id, "result", "-at", "3", "-measures", "triangles")), &res))
 	ev := file("ev", `{"edge":{"key":"x","type":"d","from":"a","to":"b"},"rev":1,"valid":[0,10]}`+"\n"+`{"edge":{"key":"y","type":"d","from":"b","to":"c"},"rev":1,"valid":[4,null]}`+"\n")
 	run(false, "temporal", "apply", id, ev)
@@ -1168,15 +1179,14 @@ func FuzzDF266Decode(f *testing.F) {
 		if len(key) == 0 {
 			return
 		}
-		if l, s, err := tgrPiece(string(key), raw); err == nil {
+		byEnd := key[0] == tgrEnd[0]
+		if l, s, err := tgrPiece(string(key[:1]), string(key), byEnd, raw); err == nil {
 			if s.from >= s.to {
 				t.Fatal(s)
 			}
 			found := false
-			tgrRows(&tgrEdge{l, []tgrSpan{s}}, func(k string, v []byte) {
-				if k[:1] == string(key[:1]) || key[0] != tgrStart[0] && k[:1] == tgrEnd {
-					found = found || k[1:] == string(key[1:]) && (df260Loose(raw[1:]) || bytes.Equal(v, raw[1:]))
-				}
+			(&tgrDef{}).index(&tgrEdge{l, []tgrSpan{s}}, func(k string, v []byte) {
+				found = found || (k[:1] == tgrEnd) == byEnd && k[1:] == string(key[1:]) && (df260Loose(raw[1:]) || bytes.Equal(v, raw[1:]))
 			})
 			if !found {
 				t.Fatalf("%x %x", key, raw)

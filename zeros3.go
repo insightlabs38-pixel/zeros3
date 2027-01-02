@@ -403199,6 +403199,7 @@ func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjRe
 //	00 'd'   the definition, with properties, types by number          00 's'   sums, as uvarints
 //	index:   10 u64(node) u64(from) n(edge)      uvarint length of the interval | from | type | to         (of the edge, as uvarints)
 //	         20 u64(node) u64(to) n(edge)        the same
+//	         60 n(vertex) side which, and then as after 10 or 20        the same, if the index is by vertex too: side 0 its edges out, 1 those in; which 0 by the beginning, 1 by the end
 //	result:  30 n(vertex)                        out | in | neighbours | triangles, if asked for | least vertex of its component, if asked for
 //	         40 n(vertex) n(neighbour)           how many edges there are between the two, either way; nothing: one
 //	         50 n(least vertex)                  how many vertices its component has
@@ -403208,6 +403209,7 @@ func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjRe
 // Index. Each piece of an edge's effective validity is at one node, the instant within it at which the ways to its first and its last instant part (the relational interval tree of Kriegel, Poetke, Seidl, VLDB 2000, with its backbone
 // fixed to all of 64 bits): once by its beginning, once by its end. An instant t is on the way of at most 64 nodes; of one after t those pieces hold t that begin by t, of one before it those that end after it, and both are
 // ranges of keys. So each question reads what it gives and a seek for each level that has pieces (the sums say which). What begins or ends between two instants is found likewise.
+// By vertex it is the same for the edges of each vertex alone. They cost four rows more a piece, and are for vertices with many edges over time and few at once: others are read from the graph (tgrHub).
 //
 // Result. Of the edges that are valid at one instant: edges out of and into a vertex (one without direction counts as both at both of its ends, a loop as one of each), and of the simple graph below them, without directions, loops
 // and repetition: neighbours, triangles, components. Vertices without an edge then are not listed. What has to be kept beside the answer to go on from it is the multiplicity of each pair: the simple graph is the
@@ -403229,6 +403231,7 @@ const (
 	tgrSumK  = "\x00s"
 	tgrStart = "\x10"
 	tgrEnd   = "\x20"
+	tgrAt    = "\x60"
 	tgrVert  = "\x30"
 	tgrPair  = "\x40"
 	tgrComp  = "\x50"
@@ -403239,13 +403242,14 @@ const (
 
 // Variables for tests and the lab.
 var (
-	tgrShare    = 0.25    // a refresh goes on by differences if they are at most this share of the edges that the last one had,
-	tgrLeast    = 4096    // or so many
+	tgrShare    = 1.0     // times what most says: the edges up to which a refresh goes on by differences,
+	tgrLeast    = 256     // or so many
 	tgrWork     = 1.0     // and may read this many times the rows of the result,
 	tgrWorkMin  = 1 << 18 // or so many
 	tgrMaxEdges = 1 << 26 // valid at once, in a result: some 50 bytes each while it is made anew
 	tgrAnswer   = 1 << 20 // edges that an answer by an index collects; above, the source is read in order
 	tgrStoreRow = 1 << 17 // rows stored at a time
+	tgrHub      = 256     // edges read at a vertex before an index by vertex is asked
 )
 
 var (
@@ -403378,6 +403382,7 @@ type TemporalDef struct {
 	Kind string `json:"kind"` // index or result
 	TemporalRule
 	Measures []string `json:"measures,omitempty"` // of a result, beside degrees: triangles, components; none: both
+	Vertices bool     `json:"vertices,omitempty"` // of an index: by vertex too
 }
 
 // tgrDef is a definition as it is stored: a name may change, these do not.
@@ -403391,6 +403396,7 @@ type tgrDef struct {
 	Types      []uint32  `json:"types,omitempty"`
 	Triangles  bool      `json:"triangles,omitempty"`
 	Components bool      `json:"components,omitempty"`
+	Vertices   bool      `json:"vertices,omitempty"`
 }
 
 func (d *tgrDef) json() []byte {
@@ -403462,12 +403468,14 @@ func (g *GraphReader) temporalDef(x *TemporalDef) (*tgrDef, error) {
 	if err != nil {
 		return nil, err
 	}
-	d.Kind = x.Kind
+	d.Kind, d.Vertices = x.Kind, x.Vertices
 	switch {
 	case x.Kind != "index" && x.Kind != "result":
 		return nil, gphErr("a derived collection is an index or a result")
 	case x.Kind == "index" && len(x.Measures) > 0:
 		return nil, gphErr("an index has no measures")
+	case x.Kind == "result" && x.Vertices:
+		return nil, gphErr("a result is by vertex as it is")
 	case x.Kind == "result" && len(x.Measures) == 0:
 		d.Triangles, d.Components = true, true
 	}
@@ -403777,7 +403785,7 @@ func tgrDiff(a, b *tgrGraph, most int) (map[uint64]*tgrMoved, error) {
 			return nil, err
 		}
 	}
-	for v := range moved {
+	for _, v := range slices.Sorted(maps.Keys(moved)) {
 		was, err := a.vertex(v)
 		if err != nil {
 			return nil, err
@@ -403845,44 +403853,57 @@ func tgrNumbers(b []byte, to ...*int64) error {
 }
 
 func tgrKey(part string, node uint64, t int64, id uint64) string {
-	b := binary.BigEndian.AppendUint64(append(make([]byte, 0, 26), part...), node)
+	b := binary.BigEndian.AppendUint64(append(make([]byte, 0, len(part)+25), part...), node)
 	return string(gphAppendID(binary.BigEndian.AppendUint64(b, tgrU(t)), id))
 }
 
-// tgrRows are the two rows of each piece.
-func tgrRows(e *tgrEdge, emit func(key string, val []byte)) {
+// tgrParts are the two parts of an index that hold the edges of a vertex on one side.
+func tgrParts(v uint64, in bool) (start, end string) {
+	p := string(append(gphAppendID([]byte(tgrAt), v), byte(b2i(in))))
+	return p + "\x00", p + "\x01"
+}
+
+// index gives the rows of an edge.
+func (d *tgrDef) index(e *tgrEdge, emit func(key string, val []byte)) {
 	if e == nil {
 		return
+	}
+	parts := []string{tgrStart, tgrEnd, "", "", "", ""}
+	if d.Vertices {
+		parts[2], parts[3] = tgrParts(e.from, false)
+		parts[4], parts[5] = tgrParts(e.to, true)
+	} else {
+		parts = parts[:2]
 	}
 	for _, s := range e.spans {
 		n := tgrNode(s)
 		v := binary.AppendUvarint(make([]byte, 0, 20), uint64(s.to)-uint64(s.from))
 		v = binary.AppendUvarint(binary.AppendUvarint(binary.AppendUvarint(v, e.from), uint64(e.typ)), e.to)
-		emit(tgrKey(tgrStart, n, s.from, e.id), v)
-		emit(tgrKey(tgrEnd, n, s.to, e.id), v)
+		for i, p := range parts {
+			emit(tgrKey(p, n, [2]int64{s.from, s.to}[i%2], e.id), v)
+		}
 	}
 }
 
-// tgrPiece reads a row.
-func tgrPiece(key string, raw []byte) (l gphLink, s tgrSpan, err error) {
-	id, rest, ok := uint64(0), "", len(key) > 17 && len(raw) > 0 && raw[0] == recFormInline
+// tgrPiece reads a row of a part, which is by the beginning or by the end.
+func tgrPiece(part, key string, byEnd bool, raw []byte) (l gphLink, s tgrSpan, err error) {
+	k, in := strings.CutPrefix(key, part)
+	id, rest, ok := uint64(0), "", in && len(k) > 16 && len(raw) > 0 && raw[0] == recFormInline
 	if ok {
-		id, rest, ok = gphTakeID(key[17:])
+		id, rest, ok = gphTakeID(k[16:])
 	}
 	if !ok || rest != "" {
 		return l, s, tgrBad("row %x", key)
 	}
 	r := typedBuf{b: raw[1:]}
 	n, from, typ, to := r.uvarint(), r.uvarint(), r.uvarint(), r.uvarint()
-	t := binary.BigEndian.Uint64([]byte(key[9:17]))
-	if key[:1] == tgrStart {
-		s = tgrSpan{tgrI(t), tgrI(t + n)}
-		ok = t+n > t
+	t := binary.BigEndian.Uint64([]byte(k[8:16]))
+	if byEnd {
+		s, ok = tgrSpan{tgrI(t - n), tgrI(t)}, t-n < t
 	} else {
-		s = tgrSpan{tgrI(t - n), tgrI(t)}
-		ok = t-n < t
+		s, ok = tgrSpan{tgrI(t), tgrI(t + n)}, t+n > t
 	}
-	if r.bad || len(r.b) > 0 || !ok || typ == 0 || typ > gphMaxLabels || tgrNode(s) != binary.BigEndian.Uint64([]byte(key[1:9])) {
+	if r.bad || len(r.b) > 0 || !ok || typ == 0 || typ > gphMaxLabels || tgrNode(s) != binary.BigEndian.Uint64([]byte(k[:8])) {
 		return l, s, tgrBad("row %x", key)
 	}
 	return gphLink{from, to, id, uint32(typ)}, s, nil
@@ -403992,19 +404013,20 @@ func (b *TemporalBinding) of(r *RecordsRoot) bool {
 	return b.Contents == hex.EncodeToString(c[:])
 }
 
-// region gives the rows of a node with an instant in [lo, hi].
-func (x *TemporalReader) region(part string, node, lo, hi uint64, fn func(l gphLink, s tgrSpan) error) error {
+// region gives the rows of a node, in a part, with an instant in [lo, hi].
+func (x *TemporalReader) region(part string, byEnd bool, node, lo, hi uint64, fn func(l gphLink, s tgrSpan) error) error {
 	if lo > hi {
 		return nil
 	}
 	p := binary.BigEndian.AppendUint64([]byte(part), node)
-	it := x.rd.view.iter(string(binary.BigEndian.AppendUint64(slices.Clone(p), lo)))
-	return x.rows(it, string(binary.BigEndian.AppendUint64(p, hi)), fn)
+	from := string(binary.BigEndian.AppendUint64(slices.Clone(p), lo))
+	return x.rows(part, byEnd, from, string(binary.BigEndian.AppendUint64(p, hi)), fn)
 }
 
-func (x *TemporalReader) rows(it *ftIter, last string, fn func(l gphLink, s tgrSpan) error) error {
+func (x *TemporalReader) rows(part string, byEnd bool, from, last string, fn func(l gphLink, s tgrSpan) error) error {
+	it := x.rd.view.iter(from)
 	for it.next() && it.key[:min(len(it.key), len(last))] <= last {
-		l, s, err := tgrPiece(it.key, it.val)
+		l, s, err := tgrPiece(part, it.key, byEnd, it.val)
 		if err == nil {
 			err = fn(l, s)
 		}
@@ -404015,17 +404037,16 @@ func (x *TemporalReader) rows(it *ftIter, last string, fn func(l gphLink, s tgrS
 	return it.err()
 }
 
-// between gives the pieces whose nodes are in [a, b].
-func (x *TemporalReader) between(a, b uint64, fn func(l gphLink, s tgrSpan) error) error {
-	it := x.rd.view.iter(string(binary.BigEndian.AppendUint64([]byte(tgrStart), a)))
-	return x.rows(it, string(binary.BigEndian.AppendUint64([]byte(tgrStart), b)), fn)
+// between gives the pieces of a part by the beginning whose nodes are in [a, b].
+func (x *TemporalReader) between(part string, a, b uint64, fn func(l gphLink, s tgrSpan) error) error {
+	return x.rows(part, false, string(binary.BigEndian.AppendUint64([]byte(part), a)), string(binary.BigEndian.AppendUint64([]byte(part), b)), fn)
 }
 
-// overlapping gives each piece of an edge's validity that has an instant in [a, b], once, in no order.
-func (x *TemporalReader) overlapping(a, b int64, fn func(l gphLink, s tgrSpan) error) error {
+// overlapping gives each piece of an edge's validity that has an instant in [a, b], once, in no order, of two parts that hold the same pieces by their beginnings and ends.
+func (x *TemporalReader) overlapping(start, end string, a, b int64, fn func(l gphLink, s tgrSpan) error) error {
 	defer x.rd.s.beginRead()()
 	lo, hi := tgrU(a), tgrU(b)
-	if err := x.between(lo, hi, fn); err != nil {
+	if err := x.between(start, lo, hi, fn); err != nil {
 		return err
 	}
 	for k := range 64 {
@@ -404033,12 +404054,12 @@ func (x *TemporalReader) overlapping(a, b int64, fn func(l gphLink, s tgrSpan) e
 			continue
 		}
 		if n := tgrOn(lo, k); n < lo {
-			if err := x.region(tgrEnd, n, lo+1, math.MaxUint64, fn); err != nil {
+			if err := x.region(end, true, n, lo+1, math.MaxUint64, fn); err != nil {
 				return err
 			}
 		}
 		if n := tgrOn(hi, k); n > hi {
-			if err := x.region(tgrStart, n, 0, hi, fn); err != nil {
+			if err := x.region(start, false, n, 0, hi, fn); err != nil {
 				return err
 			}
 		}
@@ -404052,7 +404073,7 @@ func (x *TemporalReader) toggles(a, b int64, fn func(l gphLink, on bool) error) 
 	lo, hi := tgrU(a), tgrU(b)
 	on := func(l gphLink, _ tgrSpan) error { return fn(l, true) }
 	off := func(l gphLink, _ tgrSpan) error { return fn(l, false) }
-	err := x.between(lo+1, hi, func(l gphLink, s tgrSpan) error {
+	err := x.between(tgrStart, lo+1, hi, func(l gphLink, s tgrSpan) error {
 		if s.at(a) != s.at(b) {
 			return fn(l, s.at(b))
 		}
@@ -404066,18 +404087,18 @@ func (x *TemporalReader) toggles(a, b int64, fn func(l gphLink, on bool) error) 
 			continue
 		}
 		if n := tgrOn(hi, k); n > hi {
-			if err := x.region(tgrStart, n, lo+1, hi, on); err != nil {
+			if err := x.region(tgrStart, false, n, lo+1, hi, on); err != nil {
 				return err
 			}
 		}
 		if n := tgrOn(lo, k); n <= lo {
-			if err := x.region(tgrEnd, n, lo+1, hi, off); err != nil {
+			if err := x.region(tgrEnd, true, n, lo+1, hi, off); err != nil {
 				return err
 			}
 		}
 	}
 	if x.levels.level[64] > 0 { // node 0 is on the way to itself alone, and holds [0, 1) only
-		return x.region(tgrEnd, 0, lo+1, hi, off)
+		return x.region(tgrEnd, true, 0, lo+1, hi, off)
 	}
 	return nil
 }
@@ -404788,7 +404809,8 @@ func (y *tgrGo) settle(ctx context.Context) error {
 	defer y.s.beginRead()()
 	y.last = 0
 	defer func() { y.last = max(y.last, y.read) }() // after a success read is 0 again
-	for v, d := range y.degrees {
+	for _, v := range slices.Sorted(maps.Keys(y.degrees)) {
+		d := y.degrees[v]
 		if *d == [2]int64{} {
 			continue
 		}
@@ -404806,7 +404828,8 @@ func (y *tgrGo) settle(ctx context.Context) error {
 		n    int64
 	}
 	var come, gone []pair
-	for p, n := range y.signed {
+	for _, p := range slices.SortedFunc(maps.Keys(y.signed), func(a, b [2]uint64) int { return slices.Compare(a[:], b[:]) }) { // neighbours in the map are read together
+		n := y.signed[p]
 		if n == 0 {
 			continue
 		}
@@ -404826,7 +404849,6 @@ func (y *tgrGo) settle(ctx context.Context) error {
 		}
 	}
 	for i, l := range [][]pair{come, gone} {
-		slices.SortFunc(l, func(a, b pair) int { return cmp.Or(cmp.Compare(a.u, b.u), cmp.Compare(a.v, b.v)) })
 		for j, p := range l {
 			if j&0xff == 0 && ctx.Err() != nil {
 				return ctx.Err()
@@ -405076,8 +405098,8 @@ func (x *tgrGraph) index(ctx context.Context, levels *tgrLevels, emit tgrEmit) e
 		}
 		err := x.each(ctx, "", func(e *tgrEdge, _ *GraphEdge) error {
 			levels.add(e, 1)
-			for i := 0; i < len(e.spans); i += 64 { // a batch has bagBatchRows rows at most
-				if b.n+128 > bagBatchRows {
+			for i := 0; i < len(e.spans); i += 16 { // a batch has bagBatchRows rows at most
+				if b.n+6*16 > bagBatchRows {
 					if !yield(&b, nil) {
 						return GraphStop()
 					}
@@ -405086,7 +405108,7 @@ func (x *tgrGraph) index(ctx context.Context, levels *tgrLevels, emit tgrEmit) e
 						b.cols[i].state, b.cols[i].b = b.cols[i].state[:0], b.cols[i].b[:0]
 					}
 				}
-				tgrRows(&tgrEdge{e.gphLink, e.spans[i:min(i+64, len(e.spans))]}, row)
+				x.d.index(&tgrEdge{e.gphLink, e.spans[i:min(i+16, len(e.spans))]}, row)
 			}
 			return nil
 		})
@@ -405171,7 +405193,7 @@ func (s *Store) tgrCreateAs(ctx context.Context, id, graph string, gen uint64, d
 
 // rule is the part of a definition that says what is valid when.
 func (d tgrDef) rule() string {
-	d.Kind, d.Triangles, d.Components = "", false, false
+	d.Kind, d.Triangles, d.Components, d.Vertices = "", false, false, false
 	return string(d.json())
 }
 
@@ -405235,7 +405257,14 @@ func (x *tgrGraph) by(index string) (*TemporalReader, error) {
 	return ix, nil
 }
 
-func tgrMost(edges int64) int { return max(int(tgrShare*float64(edges)), tgrLeast) }
+// most is how many edges may have changed for going on to cost less than making anew (DF266 raw/lab.txt): a result reads all edges of the graph and counts those that are valid, an index sorts rows of all.
+func (d *tgrDef) most(all, valid int64) int {
+	n := float64(all) / 8
+	if d.Kind == "result" {
+		n = float64(all)/64 + float64(valid)/32
+	}
+	return max(int(tgrShare*n), tgrLeast)
+}
 
 // TemporalRefresh brings a derived collection to a generation of its graph, and a result to an instant, as one new generation.
 func (s *Store) TemporalRefresh(ctx context.Context, id string, o TemporalRefreshOptions) (*TemporalMade, error) {
@@ -405335,7 +405364,7 @@ func (s *Store) tgrOld(b *TemporalBinding, d *tgrDef) (*tgrGraph, string) {
 }
 
 func (x *TemporalReader) goIndex(ctx context.Context, old, to *tgrGraph, res *TemporalMade) error {
-	moved, err := tgrDiff(old, to, tgrMost(x.levels.edges))
+	moved, err := tgrDiff(old, to, x.d.most(x.levels.edges, 0))
 	if err != nil {
 		return err
 	}
@@ -405346,8 +405375,8 @@ func (x *TemporalReader) goIndex(ctx context.Context, old, to *tgrGraph, res *Te
 		}
 		n.add(m.was, -1)
 		n.add(m.is, 1)
-		tgrRows(m.was, func(k string, _ []byte) { rows[k] = nil })
-		tgrRows(m.is, func(k string, v []byte) { rows[k] = v })
+		x.d.index(m.was, func(k string, _ []byte) { rows[k] = nil })
+		x.d.index(m.is, func(k string, v []byte) { rows[k] = v })
 	}
 	rows[tgrSumK] = n.encode()
 	ops := make([]RecordOp, 0, len(rows))
@@ -405365,7 +405394,8 @@ func (x *TemporalReader) goIndex(ctx context.Context, old, to *tgrGraph, res *Te
 
 // change counts in what differs between two graphs (old nil: they are the same) and two instants.
 func (y *tgrGo) change(ctx context.Context, old, to *tgrGraph, ix *TemporalReader, was, at int64) (n int64, err error) {
-	most := tgrMost(y.sums.Edges)
+	_, all := to.g.Counts()
+	most := y.d.most(int64(all), y.sums.Edges)
 	var moved map[uint64]*tgrMoved
 	if old != nil {
 		if moved, err = tgrDiff(old, to, most); err != nil {
@@ -405792,9 +405822,17 @@ func (x *tgrGraph) asked(ctx context.Context, q *TemporalQuery, ix *TemporalRead
 			return "", gphErr("a direction is out, in or both")
 		}
 		n := 0
+		type found struct {
+			tgrEdge
+			place string
+		}
+		var held []found // as long as it is not known which way is taken
+		hold := ix != nil && ix.d.Vertices
 		var out tgrEdge
-		return "vertex", x.g.Adjacent(v, GraphAdjacency{Dir: dir, Types: x.d.Types, GraphScan: GraphScan{Fields: x.fields[gphEdges], After: after}}, func(e *GraphEdge, place string) error {
-			if n++; n&0xfff == 0 && ctx.Err() != nil {
+		err := x.g.Adjacent(v, GraphAdjacency{Dir: dir, Types: x.d.Types, GraphScan: GraphScan{Fields: x.fields[gphEdges], After: after}}, func(e *GraphEdge, place string) error {
+			if n++; hold && n > tgrHub {
+				return errTgrMuch
+			} else if n&0xfff == 0 && ctx.Err() != nil {
 				return ctx.Err()
 			}
 			if !x.counts(e.Type) {
@@ -405805,19 +405843,53 @@ func (x *tgrGraph) asked(ctx context.Context, q *TemporalQuery, ix *TemporalRead
 			if out.spans = meets(l); err != nil || len(out.spans) == 0 {
 				return err
 			}
+			if hold {
+				held = append(held, found{tgrEdge{out.gphLink, slices.Clone(out.spans)}, place})
+				return nil
+			}
 			return fn(&out, place)
 		})
+		way = "vertex"
+		if hold && err == errTgrMuch {
+			way, err, held = "index", nil, held[:0]
+			for i := range 2 {
+				start, end := tgrParts(v, i == 1)
+				err = ix.overlapping(start, end, a, b, func(l gphLink, s tgrSpan) error {
+					if len(held)&0xfff == 0 && ctx.Err() != nil {
+						return ctx.Err()
+					}
+					if place := x.placeAt(v, dir, l, i == 1); place > after {
+						held = append(held, found{tgrEdge{l, []tgrSpan{s}}, place})
+					}
+					return nil
+				})
+				if err != nil {
+					return way, err
+				}
+			}
+			slices.SortFunc(held, func(a, b found) int {
+				return cmp.Or(cmp.Compare(a.place, b.place), cmp.Compare(a.spans[0].from, b.spans[0].from))
+			})
+		}
+		for i := 0; i < len(held) && err == nil; {
+			e := &held[i]
+			for i++; i < len(held) && held[i].place == e.place; i++ {
+				e.spans = append(e.spans, held[i].spans...)
+			}
+			err = fn(&e.tgrEdge, e.place)
+		}
+		return way, gphStopped(err)
 	}
 	if q.Dir != "" {
 		return "", gphErr("a direction is of the edges at a vertex")
 	}
-	if ix != nil && ix.levels.pieces > 0 {
+	if ix != nil {
 		type piece struct {
 			gphLink
 			s tgrSpan
 		}
 		var l []piece
-		err := ix.overlapping(a, b, func(e gphLink, s tgrSpan) error {
+		err := ix.overlapping(tgrStart, tgrEnd, a, b, func(e gphLink, s tgrSpan) error {
 			if len(l)&0xfff == 0 && ctx.Err() != nil {
 				return ctx.Err()
 			}
@@ -405857,6 +405929,18 @@ func (x *tgrGraph) asked(ctx context.Context, q *TemporalQuery, ix *TemporalRead
 		}
 		return fn(&y, e.key())
 	})
+}
+
+// placeAt is the place at which Adjacent gives an edge that an index has among those out of or into v; "": it does not, there.
+func (x *tgrGraph) placeAt(v uint64, dir GraphDirection, l gphLink, in bool) string {
+	plain := x.g.Undirected(l.typ)
+	switch {
+	case !in && (dir != GraphIn || plain):
+		return l.key()
+	case in && (dir != GraphOut || plain) && (l.from != l.to || dir == GraphIn && !plain):
+		return l.in()
+	}
+	return ""
 }
 
 // TemporalEdges calls fn for the edges of a generation that q asks for. index is a derived collection that may answer ("": none); one that does not answer for this generation is an error.
@@ -406947,7 +407031,7 @@ const graphTemporalUsage = `usage: zeros3 graph temporal COMMAND [-store DIR | -
   edges ID -at T | -since T [-until T]   edges valid at an instant, or at some instant of a window; [-gen N | -known TIME] [-index ID2] [-vertex REF] [-key] [-dir out|in|both] [-fields A,B] [-bare] [-count] [-limit N]
   history ID -vertex REF | -edge REF [-key]   what was known of an element, by generation
   check ID [-gen N] [-rules JSON]   count edges that are never valid, and those that break rules
-  create ID index|result [-at T] [-gen N] [-measures triangles,components]   an index of when edges are valid, or degrees, triangles and components at an instant, as a collection of its own
+  create ID index|result [-at T] [-gen N] [-measures triangles,components] [-vertices]   an index of when edges are valid (-vertices: by vertex too, for those with many edges), or degrees, triangles and components at an instant, as a collection of its own
   refresh ID2 [-gen N] [-at T] [-index ID3] [-anew] [-expect N]   bring an index or a result to another generation of its graph, and a result to another instant
   show ID2 [-gen N] [-vertex IDS | -all]   a result: its sums, and some or all vertices, as JSON lines
   diff ID2 [-gen N] [-to N]         the vertices for which two generations of a result differ, as JSON lines
@@ -406979,7 +407063,7 @@ func graphTemporal(args []string, stdin io.Reader, stdout, stderr io.Writer) (er
 	}
 	num := map[string]*uint64{"gen": f.Uint64("gen", 0, "generation (0: the head)"), "to": f.Uint64("to", 0, "the second generation"), "expect": f.Uint64("expect", 0, "refuse unless the head is this generation")}
 	isKey, bare, count, anew, all := f.Bool("key", false, "the element is named by its key"), f.Bool("bare", false, "no properties"), f.Bool("count", false, "only how many"), f.Bool("anew", false, "not by differences"), f.Bool("all", false, "all vertices")
-	limit := f.Int("limit", 0, "at most so many (0: all)")
+	limit, byVertex := f.Int("limit", 0, "at most so many (0: all)"), f.Bool("vertices", false, "create: an index by vertex too")
 	var arg []string
 	for rest := args[1:]; ; {
 		if f.Parse(rest) != nil {
@@ -407084,7 +407168,7 @@ func graphTemporal(args []string, stdin io.Reader, stdout, stderr io.Writer) (er
 		set("known")
 	case "create":
 		op = "POST graph/temporal/create"
-		body, err = json.Marshal(&TemporalDef{Kind: arg[1], TemporalRule: rule, Measures: list(*text["measures"])})
+		body, err = json.Marshal(&TemporalDef{Kind: arg[1], TemporalRule: rule, Measures: list(*text["measures"]), Vertices: *byVertex})
 		must(err)
 		set("at")
 	case "refresh":

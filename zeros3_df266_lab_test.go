@@ -165,6 +165,9 @@ func TestDF266Lab(t *testing.T) {
 		})
 		return n
 	}
+	by, err := s.TemporalCreate(ctx, id, 0, TemporalDef{Kind: "index", Vertices: true}, "")
+	mustOK(t, err)
+	t.Logf("an index by vertex too: %d rows, %d bytes, %d new on nodes", by.Root.Records, by.Root.KeyBytes+by.Root.ValueBytes, by.NodeBytes)
 	hub, most := uint64(0), int64(0)
 	mustOK(t, rr.Vertices(nil, func(v *TemporalVertex) error {
 		if v.Out+v.In > most {
@@ -193,15 +196,64 @@ func TestDF266Lab(t *testing.T) {
 			}
 		}
 		q.Vertex, q.Dir = GraphID(hub), "both"
-		ask("at hub, both ways", q, "")
+		x, y := ask("at hub, both ways", q, ""), ask("at hub: by vertex", q, by.Root.ID)
+		if x != y {
+			t.Fatalf("%d edges at the hub, %d by the index", x, y)
+		}
 		q.Vertex, q.Dir = GraphID(r.Uint64N(v)), "out"
 		ask("at a vertex, out", q, "")
 		clock("a vertex of a result", func() { _, _, err := rr.Vertex(r.Uint64N(v)); mustOK(t, err) })
 	}
 	t.Logf("edges at an instant, mean %d; at the hub over all time %d", got/60, must2(g.Degree(hub, GraphBoth, nil)))
-	for _, k := range []string{"at: index", "at: scan", "few: index", "few: scan", "day: index", "at hub, both ways", "at a vertex, out", "a vertex of a result"} {
+	for _, k := range []string{"at: index", "at: scan", "few: index", "few: scan", "day: index", "at hub, both ways", "at hub: by vertex", "at a vertex, out", "a vertex of a result"} {
 		t.Logf("%-22s %s", k, took[k])
 	}
+	// Small changes at the end: one correction of a random edge, and a day on.
+	var nodes [4]int64
+	for i := range 80 {
+		e, _, err := g.Edge(r.Uint64N(e), []string{"rev", "valid_from", "valid_to"})
+		mustOK(t, err)
+		if e.Values[0].State != TypedPresent {
+			continue
+		}
+		from, _, _ := g.Vertex(e.From, []string{})
+		to, _, _ := g.Vertex(e.To, []string{})
+		rev, day := e.Values[0].Int()+1000+int64(i), time.UnixMicro(e.Values[1].Int()).UTC().Add(-time.Hour).Format(time.RFC3339)
+		ev := TemporalEvent{Edge: &GraphElement{Key: e.Key, Type: g.TypeName(e.Type), From: GraphKey(from.Key), To: GraphKey(to.Key)}, Rev: &rev, Valid: &[2]json.RawMessage{json.RawMessage(strconv.Quote(day)), json.RawMessage("null")}}
+		clock("one: apply", func() {
+			did, err := s.TemporalApply(ctx, id, rules, []TemporalEvent{ev}, 0, "")
+			mustOK(t, err)
+			nodes[0] += did.Batch.NodeBytes
+		})
+		for k, x := range []*TemporalMade{ix, by, res} {
+			clock([]string{"one: index", "one: index by vertex", "one: result"}[k], func() {
+				m, err := s.TemporalRefresh(ctx, x.Root.ID, TemporalRefreshOptions{})
+				mustOK(t, err)
+				nodes[k+1] += m.NodeBytes
+				if m.How != "differences" {
+					t.Error(m.Why)
+				}
+			})
+		}
+		if i%4 == 0 {
+			a, err := time.Parse(time.RFC3339, ats[len(ats)/2+i/4])
+			mustOK(t, err)
+			for k := range 2 {
+				what := []string{"to another year", "a day on"}[k]
+				clock(what, func() {
+					m, err := s.TemporalRefresh(ctx, res.Root.ID, TemporalRefreshOptions{At: a.Add(time.Duration(k) * 24 * time.Hour).Format(time.RFC3339), Index: ix.Root.ID})
+					mustOK(t, err)
+					how[what+" "+m.How]++
+				})
+			}
+		}
+	}
+	for _, k := range []string{"one: apply", "one: index", "one: index by vertex", "one: result", "to another year", "a day on"} {
+		t.Logf("%-22s %s", k, took[k])
+	}
+	t.Logf("node bytes for one event, mean: graph %d index %d by vertex %d result %d; %v", nodes[0]/80, nodes[1]/80, nodes[2]/80, nodes[3]/80, how)
+	_, err = s.TemporalVerify(ctx, res.Root.ID, 0)
+	mustOK(t, err)
 	var ms runtime.MemStats
 	runtime.ReadMemStats(&ms)
 	t.Logf("heap from the system %d MB", ms.HeapSys>>20)
