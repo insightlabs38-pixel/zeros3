@@ -8177,3 +8177,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:45 verifiedbf2575c0c289f3d68c84ba240b62a19316f76884 tree4d279559ee5e1c4424589aabf8e0ee4a98d0a43b raw26/26+live,26 changed, exact identity/parent. Count1106. 5565 actual normal/race/replay all0; expanded5567 then independent5568 queued before count.
 
 - 08:47 UTC:5565 targeted race1.090s0, exact replay/normal0. Expanded5567 currently running, independent5568 queued under native lock; no acceptance until expanded native outcome. 5569 actual source k-shortest simple reference and NetworkX producer terminal0. 0843 verified26/26+live accepted1106, no cumulative.
+
+- Actual08:49 verified8a5be5208d3855da22f79fefb798a3dae0739b87 treed19155ea9e762165c5bc78929ab619ac6dd12024 raw16/16+live,16 changed, exact identity/parent. Count1106. 5567 random actual864 exact normal0, expanded race running;5568 queued.
+
+- 08:54 UTC:5567 same native weighted hop bounded candidate expanded normal.216s/full producer+random race23.206s/replay0, all exact including864 random. Independent #1107 accepted pending publication. Native5568 running. 5570/5571/5572 actual directed weighted ALT and selective page refs all0;5573 native root-bound weighted persisted reference source prepared. Catalog0854 removes terminal5567 adds5573 behind5568. 0847 verified16/16+live accepted1106. No cumulative.

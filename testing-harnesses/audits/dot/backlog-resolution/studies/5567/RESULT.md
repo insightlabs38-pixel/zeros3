@@ -1,0 +1,2 @@
+# Expanded same-candidate native qualification
+Exact unchanged 5565 candidate/replay0. 12 actual native random graph roots, 864 independently exhaustive exact requests normal0 .216s. Full race23.206s0 covers all 78 original OpenFlights native requests plus prior controls, float and all 864 random exact path witnesses. Actual real producer race3,214 vertices/36,906 edges, visits1,037,109, path matches normal; race timing not performance. Exact source and all receipts retained; same independent acceptance #1107, not counted twice.

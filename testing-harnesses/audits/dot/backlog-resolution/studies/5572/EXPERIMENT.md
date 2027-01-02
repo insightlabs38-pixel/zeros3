@@ -1,0 +1,2 @@
+# Directed weighted landmark selective packed decoder
+Exact original 5571 source, actual graph/landmark arrays, carrier framing, full exhaustive value checks and 48 query/cache lanes unchanged; replace per-bit loop only with bounds-safe direct little-endian word extraction (width<=32, at most five touched bytes, no unsafe/extra bytes at end). All raw/packed page sizes, SHA and ReadAt/hit/peak/selection/path/work remain exact. Compare wall exploratory given concurrent native qualification, not a claim based solely on isolated arithmetic. No native format or acceptance.

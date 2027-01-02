@@ -1,0 +1,37 @@
+=== RUN   TestDF262BoundedWeight5565
+    weighted_test.go:282: actual original flight directed graph 3214/36906, 78 exact native requests, visits1037109 ns11685421341
+--- PASS: TestDF262BoundedWeight5565 (21.55s)
+=== RUN   TestDF262BoundedWeightControls5565
+--- PASS: TestDF262BoundedWeightControls5565 (0.01s)
+=== RUN   TestDF262BoundedWeightFloat5565
+--- PASS: TestDF262BoundedWeightFloat5565 (0.01s)
+=== RUN   TestDF262BoundedWeightRandom5567
+=== RUN   TestDF262BoundedWeightRandom5567/0
+=== RUN   TestDF262BoundedWeightRandom5567/1
+=== RUN   TestDF262BoundedWeightRandom5567/2
+=== RUN   TestDF262BoundedWeightRandom5567/3
+=== RUN   TestDF262BoundedWeightRandom5567/4
+=== RUN   TestDF262BoundedWeightRandom5567/5
+=== RUN   TestDF262BoundedWeightRandom5567/6
+=== RUN   TestDF262BoundedWeightRandom5567/7
+=== RUN   TestDF262BoundedWeightRandom5567/8
+=== RUN   TestDF262BoundedWeightRandom5567/9
+=== RUN   TestDF262BoundedWeightRandom5567/10
+=== RUN   TestDF262BoundedWeightRandom5567/11
+=== NAME  TestDF262BoundedWeightRandom5567
+    random_test.go:188: random independent exhaustive walk oracle 864 exact requests
+--- PASS: TestDF262BoundedWeightRandom5567 (0.31s)
+    --- PASS: TestDF262BoundedWeightRandom5567/0 (0.02s)
+    --- PASS: TestDF262BoundedWeightRandom5567/1 (0.02s)
+    --- PASS: TestDF262BoundedWeightRandom5567/2 (0.02s)
+    --- PASS: TestDF262BoundedWeightRandom5567/3 (0.02s)
+    --- PASS: TestDF262BoundedWeightRandom5567/4 (0.04s)
+    --- PASS: TestDF262BoundedWeightRandom5567/5 (0.03s)
+    --- PASS: TestDF262BoundedWeightRandom5567/6 (0.03s)
+    --- PASS: TestDF262BoundedWeightRandom5567/7 (0.03s)
+    --- PASS: TestDF262BoundedWeightRandom5567/8 (0.02s)
+    --- PASS: TestDF262BoundedWeightRandom5567/9 (0.02s)
+    --- PASS: TestDF262BoundedWeightRandom5567/10 (0.02s)
+    --- PASS: TestDF262BoundedWeightRandom5567/11 (0.03s)
+PASS
+ok  	command-line-arguments	23.206s
