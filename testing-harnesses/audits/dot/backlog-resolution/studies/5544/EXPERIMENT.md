@@ -1,0 +1,2 @@
+# Same guarded star grouped native candidate, test-only compile correction
+5542 candidate exact enginecf164eac7dd9b59eebddcfded1e7661d55f741e2 and original #1100/#1103 prerequisite only, initial native test compile failed due temporary TypedValue pointer method calls. Correct only test local addresses and IDs; exact original production patch unchanged, all source star/chain/low-high grants/forced ordinary, text/int group, signed/null/extreme/avg, ordered/callback, race/replay tests retained. No acceptance until actual qualification.

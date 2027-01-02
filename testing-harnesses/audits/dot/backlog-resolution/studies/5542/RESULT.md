@@ -1,0 +1,2 @@
+# Initial guarded group candidate test compile failure
+Exact independent engine cf164eac7dd9b59eebddcfded1e7661d55f741e2 SHA49d901d6edb8351b2e2d1cd926f92587d8ea5d04d540bc6cf12dc608e9ea4d99 built through source checking, test-only calls to pointer-receiver TypedValue.Int on temporary values failed compilation. No experiment or claim. Preserve original exact test and receipt; 5544 corrects only addressable test local values, same exact engine and all qualification controls.
