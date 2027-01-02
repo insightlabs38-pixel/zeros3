@@ -8173,3 +8173,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:37 verified46c1236e2f757bde73f85df660c72036b1482193 tree3bfb493221a0dde8026a1e3ca5ab932e6300b805 raw23/23+live,23 changed, exact identity/parent. Count1106. 5565 native bounded weighted candidate queued.
 
 - 08:43 UTC:5565 prospective weighted max-depth candidate normal3.790s actual78 producer requests, targeted controls/old one-way parity/float and exact replay0; race ongoing. Same unchanged candidate5567 expanded test/race source queued. 5566 original DF261 bitmap census18 full actual pairs0; independent native5568 source prepared. Catalog0843 active5565/5567/5568 sequential. 0835 verified23/23+live accepted1106; no cumulative.
+
+- Actual08:45 verifiedbf2575c0c289f3d68c84ba240b62a19316f76884 tree4d279559ee5e1c4424589aabf8e0ee4a98d0a43b raw26/26+live,26 changed, exact identity/parent. Count1106. 5565 actual normal/race/replay all0; expanded5567 then independent5568 queued before count.
+
+- 08:47 UTC:5565 targeted race1.090s0, exact replay/normal0. Expanded5567 currently running, independent5568 queued under native lock; no acceptance until expanded native outcome. 5569 actual source k-shortest simple reference and NetworkX producer terminal0. 0843 verified26/26+live accepted1106, no cumulative.
