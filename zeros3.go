@@ -282989,7 +282989,7 @@ var ownerOps = map[string]bool{
 	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "sql": true, "POST " + zeros3RecordsPrefix + "relation": true, "POST " + zeros3RecordsPrefix + "relate": true, "POST " + zeros3RecordsPrefix + "plan": true, "POST " + zeros3RecordsPrefix + "analyze": true, // DF247, DF250, DF256-DF259
 	"POST " + zeros3RecordsPrefix + "traverse":  true,                                                                                                        // DF262
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
-	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
+	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-find": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
 	"GET " + zeros3RecordsPrefix + "adjacency/list": true, "GET " + zeros3RecordsPrefix + "adjacency/show": true, "GET " + zeros3RecordsPrefix + "adjacency/edges": true, // DF261
 	"GET " + zeros3RecordsPrefix + "adjacency/degree": true, "GET " + zeros3RecordsPrefix + "adjacency/verify": true, "POST " + zeros3RecordsPrefix + "adjacency/create": true,
@@ -332333,7 +332333,7 @@ func recordsCaller(cmd, op string, q url.Values, body *[]byte, dir string, onlin
 	var only struct {
 		Plan bool `json:"plan"`
 	}
-	writes := method != "GET" && op != "POST query" && op != "POST plan" && op != "POST typed/nearest" && op != "POST nearest" && op != "POST analytics/run" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
+	writes := method != "GET" && op != "POST query" && op != "POST index-find" && op != "POST plan" && op != "POST typed/nearest" && op != "POST nearest" && op != "POST analytics/run" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
 	lock, err := acquireStoreLock(dir, writes)
 	if err != nil {
 		return nil, nil, done, err
@@ -336744,6 +336744,12 @@ type IndexDef struct {
 	Fields  []IndexField `json:"fields"`
 	Include []IndexField `json:"include,omitempty"`
 	Unique  bool         `json:"unique,omitempty"`
+
+	// Of an index of documents by path (section 16zz31), version 2; the fields' paths are then those of that section, and their type is "any".
+	Kind     string      `json:"kind,omitempty"`     // PathTuples or PathBelow
+	Document *IndexField `json:"document,omitempty"` // of a typed collection: the field that holds the document
+	Places   string      `json:"places,omitempty"`   // "none": postings do not say which elements they are of
+	Exclude  []string    `json:"exclude,omitempty"`  // PathBelow: paths below which nothing is indexed
 }
 
 // Hash is the definition's identity.
@@ -336769,10 +336775,17 @@ var idxFormats = map[string]func(d *IndexDef) (*idxFormat, error){"json": idxJSO
 func (d *IndexDef) check() error {
 	bad := func(f string, a ...any) error { return fmt.Errorf("%w: %s", errIndex, fmt.Sprintf(f, a...)) }
 	if d.Version == 0 {
-		d.Version = idxVersion
+		if d.Version = idxVersion; d.Kind != "" {
+			d.Version = pathVersion
+		}
 	}
 	d.Format = cmp.Or(d.Format, "json")
+	if d.Kind != "" {
+		return d.checkPaths()
+	}
 	switch {
+	case d.Document != nil || d.Places != "" || d.Exclude != nil:
+		return bad("document, places and exclude are of indexes by path (kind)")
 	case d.Version != idxVersion:
 		return bad("definition of version %d (this build speaks %d)", d.Version, idxVersion)
 	case !validSnapshotUUID(d.Source):
@@ -336801,13 +336814,17 @@ type idxPlan struct {
 	*idxFormat
 	def   IndexDef
 	hash  [32]byte
-	types []string // of Fields, then Include
-	desc  []bool   // of Fields
+	types []string  // of Fields, then Include
+	desc  []bool    // of Fields
+	paths *pathPlan // an index by path (section 16zz31): a record has any number of postings
 }
 
 func (d IndexDef) plan() (*idxPlan, error) {
 	if err := d.check(); err != nil {
 		return nil, err
+	}
+	if d.Kind != "" {
+		return d.planPaths()
 	}
 	mk := idxFormats[d.Format]
 	if mk == nil {
@@ -337150,6 +337167,7 @@ type IndexState struct {
 	Complete  bool          `json:"complete"`
 	From      *IndexBinding `json:"from,omitempty"`    // partial: the state the edits since then start from (none: empty)
 	Covered   []byte        `json:"covered,omitempty"` // partial: edits of source keys up to this one are in
+	Within    int64         `json:"within,omitempty"`  // partial, by path: of the last of them only so many edits
 	Next      uint32        `json:"next_run"`
 	Runs      []IndexRun    `json:"runs,omitempty"` // oldest first
 	Long      int64         `json:"long,omitempty"` // postings too long for a key
@@ -337171,12 +337189,24 @@ func (st *IndexState) clone() IndexState {
 }
 
 // idxNoteOf is the note of an index generation's root.
-func idxNoteOf(hash [32]byte, st *IndexState) string {
-	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", idxNote, map[bool]string{true: "ready", false: "partial"}[st.Complete],
-		hash[:8], st.Source, st.Gen, st.Contents)
+func (p *idxPlan) noteOf(st *IndexState) string {
+	note := idxNote
+	if p.paths != nil {
+		note = pathNote
+	}
+	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", note, map[bool]string{true: "ready", false: "partial"}[st.Complete],
+		p.hash[:8], st.Source, st.Gen, st.Contents)
 }
 
-// idxNoteParse reads such a note.
+// idxAnyParse reads the note of an index of values or by path.
+func idxAnyParse(note string) (b IndexBinding, ready, ok bool) {
+	if rest, by := strings.CutPrefix(note, pathNote); by {
+		note = idxNote + rest
+	}
+	return idxNoteParse(note)
+}
+
+// idxNoteParse reads such a note of an index of values, which has one posting for a record.
 func idxNoteParse(note string) (b IndexBinding, ready, ok bool) {
 	rest, ok := strings.CutPrefix(note, idxNote)
 	f := strings.Fields(rest)
@@ -337211,7 +337241,7 @@ func (s *Store) IndexOpen(id string, gen uint64) (*IndexReader, error) {
 }
 
 func idxRead(rd *RecordsReader) (*IndexReader, error) {
-	b, ready, ok := idxNoteParse(rd.root.Note)
+	b, ready, ok := idxAnyParse(rd.root.Note)
 	if !ok {
 		return nil, errNoIndex
 	}
@@ -337235,7 +337265,7 @@ func idxRead(rd *RecordsReader) (*IndexReader, error) {
 		return nil, err
 	}
 	st := &ix.st
-	if idxNoteOf(ix.hash, st) != rd.root.Note || ready != st.Complete || b.Source != def.Source || st.Source != def.Source ||
+	if ix.noteOf(st) != rd.root.Note || ready != st.Complete || b.Source != def.Source || st.Source != def.Source ||
 		st.Long < 0 || st.Long > idxLongMax || st.LongBytes > idxLongBytes+recMaxValue ||
 		!slices.IsSortedFunc(st.Runs, func(x, y IndexRun) int { return cmp.Compare(x.N, y.N) }) {
 		return corrupt("its note and state differ")
@@ -337310,7 +337340,7 @@ func (s *Store) IndexFor(id string, src *RecordsRoot) (*IndexReader, error) {
 		if err != nil {
 			return nil, err
 		}
-		b, ready, ok := idxNoteParse(r.Note)
+		b, ready, ok := idxAnyParse(r.Note)
 		any = any || ok
 		if !ok || !ready || b.Contents != want {
 			continue
@@ -337723,7 +337753,7 @@ func (s *Store) indexCreateAs(id string, def IndexDef, o IndexRefreshOptions) (*
 	}
 	st := IndexState{IndexBinding: p.binding(src.root)}
 	d, _ := json.Marshal(p.def)
-	b := &RecordBatch{Ops: []RecordOp{{Op: "put", Key: idxKeyDef, Value: d}, idxStateOp(&st)}, Note: idxNoteOf(p.hash, &st), index: true}
+	b := &RecordBatch{Ops: []RecordOp{{Op: "put", Key: idxKeyDef, Value: d}, idxStateOp(&st)}, Note: p.noteOf(&st), index: true}
 	if _, err := s.RecordsCommit(id, b); err != nil {
 		return nil, err
 	}
@@ -337842,7 +337872,7 @@ func (s *Store) IndexRefresh(id string, o IndexRefreshOptions) (res *IndexResult
 		st := ix.st.clone()
 		st.IndexBinding = b
 		res.How = "refreshed"
-		err = step(&RecordBatch{Ops: []RecordOp{idxStateOp(&st)}, Note: idxNoteOf(ix.hash, &st), Expect: ix.rd.root.Gen, index: true})
+		err = step(&RecordBatch{Ops: []RecordOp{idxStateOp(&st)}, Note: ix.noteOf(&st), Expect: ix.rd.root.Gen, index: true})
 	default:
 		from := ix.bound(&ix.st.IndexBinding)
 		if from == nil { // what the postings were made from is gone, so what went cannot be known
@@ -337931,14 +337961,18 @@ func (s *Store) idxStep(ix *IndexReader, to *RecordsReader, over *RecordsRoot, r
 	first := st.Covered == nil
 	from := ix.part
 	if !first {
-		from += string(st.Covered) + "\x00"
+		if from += string(st.Covered); st.Within == 0 {
+			from += "\x00"
+		}
 	}
+	within := st.Within // edits of the first record that are in
+	st.Within = 0
 	d := s.idxDiffFrom(old.root.tree, to.root.tree, from)
 	var pend []idxEdit
 	var size int64
 	dense := int64(math.MaxInt64)
 	if st.From != nil && res.How == "refreshed" {
-		dense = max(int64(idxRebuild*float64(st.Records)), 64)
+		dense = max(int64(idxRebuild*float64(ix.postings())), 64)
 	}
 	last := ""
 	for {
@@ -337954,6 +337988,19 @@ func (s *Store) idxStep(ix *IndexReader, to *RecordsReader, over *RecordsRoot, r
 		if pend, err = ix.edits(pend, key, old, x, to, y); err != nil {
 			return nil, false, err
 		}
+		if within > 0 {
+			if key == string(st.Covered) { // what a step before had of it, in the same order
+				pend = append(pend[:at], pend[min(at+int(within), len(pend)):]...)
+			} else {
+				within = 0
+			}
+		}
+		if ix.paths != nil && len(pend) > idxStepRows { // one document may have more postings than a generation takes
+			st.Within = within + int64(idxStepRows-at)
+			clear(pend[idxStepRows:])
+			pend = pend[:idxStepRows]
+		}
+		within = 0
 		for _, e := range pend[at:] {
 			size += int64(len(e.key) + len(e.val) + 40)
 		}
@@ -337983,6 +338030,9 @@ func (s *Store) idxStep(ix *IndexReader, to *RecordsReader, over *RecordsRoot, r
 // change appends what one changed record does to the postings: it had the value old in from, unless
 // that is nil, and has new in to, unless that is nil.
 func (p *idxPlan) change(pend []idxEdit, key string, from *RecordsReader, old []byte, to *RecordsReader, new []byte) ([]idxEdit, error) {
+	if p.paths != nil {
+		return p.paths.change(pend, key, from, old, to, new)
+	}
 	var was, is idxEdit
 	var err error
 	had, has := from != nil, to != nil
@@ -338026,6 +338076,14 @@ func (ix *IndexReader) edits(pend []idxEdit, key string, from *RecordsReader, x 
 		}
 	}
 	return ix.change(pend, key, from, vals[0], to, vals[1])
+}
+
+// postings is about how many postings there are.
+func (ix *IndexReader) postings() int64 {
+	if ix.paths == nil {
+		return ix.st.Records
+	}
+	return ix.rd.root.Records
 }
 
 // baseBytes is about what the base takes: everything that is not in runs.
@@ -338076,7 +338134,7 @@ func (ix *IndexReader) batch(pend []idxEdit, st *IndexState, more bool, last str
 				return nil, err
 			}
 		}
-		st.Complete, st.From, st.Covered = true, nil, nil
+		st.Complete, st.From, st.Covered, st.Within = true, nil, nil, 0
 		rows, take := int64(len(short)), 0
 		all := rows + st.runRows()
 		cheap := all <= int64(idxStepRows) && ix.foldable(all)
@@ -338129,7 +338187,7 @@ func (ix *IndexReader) batch(pend []idxEdit, st *IndexState, more bool, last str
 		}
 	}
 	ops = append(ops, idxStateOp(st))
-	return &RecordBatch{Ops: ops, Note: idxNoteOf(ix.hash, st), Expect: ix.rd.root.Gen, index: true}, nil
+	return &RecordBatch{Ops: ops, Note: ix.noteOf(st), Expect: ix.rd.root.Gen, index: true}, nil
 }
 
 // addRun writes edits as a new run.
@@ -338215,7 +338273,7 @@ func (ix *IndexReader) fold(pend []idxEdit, was *IndexState) (*RecordBatch, int6
 		st.Runs = nil
 	}
 	ops = append(ops, idxStateOp(&st))
-	return &RecordBatch{Ops: ops, Note: idxNoteOf(ix.hash, &st), Expect: ix.rd.root.Gen, index: true}, folded, nil
+	return &RecordBatch{Ops: ops, Note: ix.noteOf(&st), Expect: ix.rd.root.Gen, index: true}, folded, nil
 }
 
 // unique checks that no two postings, pend over the index, have the same tuple without missing or null values: only those of pend when
@@ -338279,7 +338337,7 @@ func (ix *IndexReader) holder(pend []idxEdit, tuple, but string) (string, error)
 
 // idxTidy deletes the generations of an index since first that nothing wants: partial ones, and those whose source contents a later
 // one answers for. Readers and captures keep theirs.
-func (s *Store) idxTidy(id string, first uint64) error { return s.idxTidyBy(id, first, idxNoteParse) }
+func (s *Store) idxTidy(id string, first uint64) error { return s.idxTidyBy(id, first, idxAnyParse) }
 
 // idxTidyBy is idxTidy for indexes of the kind whose notes parse reads (vector indexes: section 16zz11).
 func (s *Store) idxTidyBy(id string, first uint64, parse func(note string) (IndexBinding, bool, bool)) error {
@@ -338314,7 +338372,7 @@ func (s *Store) IndexPrune(id string) (n int, err error) {
 	}
 	src := ix.def.Source
 	ix.Close()
-	return s.idxPrune(id, src, idxNoteParse)
+	return s.idxPrune(id, src, idxAnyParse)
 }
 
 // idxPrune is IndexPrune for an index of src of the kind whose notes parse reads.
@@ -338547,7 +338605,7 @@ func (ix *IndexReader) estimate(lo, hi string) (int64, error) {
 	for _, r := range ix.st.Runs {
 		err = cmp.Or(err, part(idxRunKey(r.N)))
 	}
-	return min(int64(total+0.5), ix.st.Records), err
+	return min(int64(total+0.5), ix.postings()), err
 }
 
 // entry decodes a posting.
@@ -338580,6 +338638,9 @@ func (s *Store) IndexSelect(ctx context.Context, id string, gen uint64, q IndexQ
 		return nil, err
 	}
 	defer func() { ix.Close() }()
+	if ix.paths != nil {
+		return nil, fmt.Errorf("%w: %s is an index by path, which answers find", errIndex, id)
+	}
 	src, err := s.RecordsOpen(ix.def.Source, gen)
 	if err != nil {
 		return nil, err
@@ -338783,9 +338844,10 @@ func (ix *IndexReader) get(posting string) ([]byte, error) {
 
 // IndexCheck is what IndexVerify found.
 type IndexCheck struct {
-	Root    *RecordsRoot `json:"root"`
-	State   IndexState   `json:"state"`
-	Records int64        `json:"records"` // of the source, each with its posting
+	Root     *RecordsRoot `json:"root"`
+	State    IndexState   `json:"state"`
+	Records  int64        `json:"records"` // of the source, each with its postings
+	Postings int64        `json:"postings"`
 }
 
 // IndexVerify proves generation gen (0: the head) of an index against the source generation that it names: as many live postings as
@@ -338820,7 +338882,12 @@ func (s *Store) IndexVerify(ctx context.Context, id string, gen uint64) (*IndexC
 	n, records := int64(0), ix.count(src.root)
 	m := ix.merge(nil, "", "", false)
 	for e, ok := m.live(); ok; e, ok = m.live() {
-		if _, err := ix.entry(e); err != nil {
+		if ix.paths != nil {
+			err = ix.paths.valid(e)
+		} else {
+			_, err = ix.entry(e)
+		}
+		if err != nil {
 			return nil, err
 		}
 		if n++; n%4096 == 0 && ctx.Err() != nil {
@@ -338830,13 +338897,15 @@ func (s *Store) IndexVerify(ctx context.Context, id string, gen uint64) (*IndexC
 	if m.err != nil {
 		return nil, m.err
 	}
-	if n != records {
+	if ix.paths == nil && n != records {
 		return bad("%d postings for %d records", n, records)
 	}
 	it := src.view.iter(ix.part)
 	var page []idxEdit
+	want, rows := int64(0), int64(0)
 	check := func() error {
 		slices.SortFunc(page, idxCmp)
+		want += int64(len(page))
 		for _, e := range page {
 			v, err := ix.get(e.key)
 			if err != nil {
@@ -338853,6 +338922,7 @@ func (s *Store) IndexVerify(ctx context.Context, id string, gen uint64) (*IndexC
 		if page, err = ix.edits(page, it.key[len(ix.part):], nil, nil, src, it.val); err != nil {
 			return nil, err
 		}
+		rows++
 		if len(page) >= idxStepRows {
 			if err := check(); err != nil {
 				return nil, err
@@ -338862,12 +338932,15 @@ func (s *Store) IndexVerify(ctx context.Context, id string, gen uint64) (*IndexC
 	if err := cmp.Or(it.err(), check()); err != nil {
 		return nil, err
 	}
+	if n != want || rows != records {
+		return bad("%d postings, and the %d records have %d", n, rows, want)
+	}
 	if ix.def.Unique {
 		if err := ix.unique(nil, false); err != nil {
 			return nil, err
 		}
 	}
-	return &IndexCheck{ix.rd.root, ix.State(), n}, nil
+	return &IndexCheck{ix.rd.root, ix.State(), rows, n}, nil
 }
 
 // IndexInfo is one index in a list.
@@ -338893,7 +338966,7 @@ func (s *Store) Indexes(source string) ([]IndexInfo, error) {
 		if err != nil {
 			return nil, err
 		}
-		if b, _, ok := idxNoteParse(r.Note); !ok || source != "" && b.Source != source {
+		if b, _, ok := idxAnyParse(r.Note); !ok || source != "" && b.Source != source {
 			continue
 		}
 		ix, err := s.IndexOpen(id, r.Gen)
@@ -339096,7 +339169,7 @@ func (s *Store) indexOp(ctx context.Context, o *owner, op, rawQuery string, body
 		}
 		return r, err
 	}
-	if op != "GET index-list" && op != "POST index-create" && op != "POST index-commit" {
+	if op != "GET index-list" && op != "POST index-create" && op != "POST index-commit" && op != "POST index-find" {
 		if err := mine(id); err != nil {
 			return nil, err
 		}
@@ -339155,6 +339228,8 @@ func (s *Store) indexOp(ctx context.Context, o *owner, op, rawQuery string, body
 		return page, err
 	case "GET index-verify":
 		return s.IndexVerify(ctx, id, gen)
+	case "POST index-find": // section 16zz31
+		return s.pathFindOp(ctx, id, gen, body, mine)
 	}
 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
 }
@@ -339163,6 +339238,10 @@ func (s *Store) indexOp(ctx context.Context, o *owner, op, rawQuery string, body
 
 const indexUsage = `usage: zeros3 records index COMMAND [-store DIR | -endpoint URL] ...
   create SOURCE -field SPEC ... [-include SPEC ...] [-unique] [-gen N] [-steps N]   an index of generation N (0: the head)
+  create SOURCE -kind paths|below -field PATH ... [-places none] [-exclude PATH ...] [-document FIELD]   an index of documents by path: a tuple for each
+                                    element that the paths go through together, or every value below one path
+  find SOURCE [-where JSON] [-order PATH [-reverse]] [-gen N] [-limit N] [-after TOKEN] [-values] [-count] [-index ID ...] [-document FIELD]
+        [-plan index|scan] [-fallback]   records by what is at paths of their documents, each once, by indexes by path where they help
   refresh INDEX [-gen N] [-rebuild] [-steps N]   bring it to a generation of its source, or go on with a build that was stopped
   list [SOURCE]                     indexes and what they answer for
   show INDEX [-gen N]               a generation of the index
@@ -339173,7 +339252,10 @@ const indexUsage = `usage: zeros3 records index COMMAND [-store DIR | -endpoint 
   prune INDEX                       delete its generations whose source generations are gone
 SPEC is PATH:TYPE or PATH:TYPE:desc. PATH is a member of records that are JSON objects, a JSON pointer (/a/b), or $key for the
 record's key; TYPE is bool, int, uint, float64, timestamp (RFC 3339), text or binary (base64). V is JSON: 5, "x", null, {"missing":true}.
--eq may be repeated: values of the leading fields, in order.`
+-eq may be repeated: values of the leading fields, in order.
+A path of documents is a JSON pointer with /~* for every element of an array and /~@N for its element N: /items/~*/sku. The condition of find is JSON, as
+{"path":"/items/~*/sku","eq":"a"}, with eq, in, gt, ge, lt, le, prefix, is (null, missing, exists, boolean, number, text, object, array, empty object, empty array);
+{"and":[..]}, {"or":[..]}, {"not":..}; {"some":"/items/~*","where":{"and":[{"path":"/sku","eq":"a"},{"path":"/qty","gt":5}]}}: of one element; {"every":..,"where":..}.`
 
 type idxList []string
 
@@ -339203,7 +339285,7 @@ func runIndex(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	need, known := map[string]int{"create": 1, "refresh": 1, "list": 0, "show": 1, "query": 1, "commit": 2, "verify": 1, "prune": 1}[cmd]
+	need, known := map[string]int{"create": 1, "find": 1, "refresh": 1, "list": 0, "show": 1, "query": 1, "commit": 2, "verify": 1, "prune": 1}[cmd]
 	if !known {
 		fmt.Fprintf(os.Stderr, "zeros3: records index: unknown command %q\n", cmd)
 		usage()
@@ -339218,7 +339300,13 @@ func runIndex(args []string) {
 	f.Var(&fields, "field", "create: an indexed field, PATH:TYPE[:desc]; in order")
 	f.Var(&include, "include", "create: a field whose value the postings carry, PATH:TYPE")
 	f.Var(&eq, "eq", "query: the value of the next leading field, as JSON")
-	f.Var(&indexes, "index", "commit: an index to keep")
+	f.Var(&indexes, "index", "commit: an index to keep; find: an index to use, and no other")
+	var exclude idxList
+	kind, places := f.String("kind", "", "create: an index of documents by path: paths or below"), f.String("places", "", "create: none: do not keep which elements postings are of")
+	document := f.String("document", "", "create, find: the field of a typed collection that holds the document")
+	f.Var(&exclude, "exclude", "create -kind below: a path below which nothing is indexed")
+	where, orderBy, count := f.String("where", "", "find: the condition, JSON"), f.String("order", "", "find: order by the least value at this path; with -reverse by the greatest, from the last"),
+		f.Bool("count", false, "find: only how many there are")
 	unique := f.Bool("unique", false, "create: no two records have the same tuple")
 	rebuild := f.Bool("rebuild", false, "refresh: from the records alone")
 	steps := f.Int("steps", 0, "create, refresh: stop after so many generations of the index")
@@ -339251,6 +339339,19 @@ func runIndex(args []string) {
 	switch cmd {
 	case "create":
 		d := IndexDef{Version: idxVersion, Source: arg[0], Unique: *unique}
+		if *kind != "" {
+			d.Version, d.Kind, d.Places, d.Exclude = pathVersion, *kind, *places, exclude
+			if *document != "" {
+				d.Document = &IndexField{Path: *document}
+			}
+			for _, x := range fields {
+				d.Fields = append(d.Fields, IndexField{Path: x})
+			}
+			if len(include) > 0 {
+				recordsFail(pathErr("an index by path includes no values"))
+			}
+			fields = nil
+		}
 		for i, x := range slices.Concat(fields, include) {
 			s, err := idxSpec(x)
 			recordsFail(err)
@@ -339273,6 +339374,17 @@ func runIndex(args []string) {
 				body, err = json.Marshal(c)
 			}
 		}
+	case "find":
+		j := PathQuery{Document: *document, Limit: *limit, After: *after, Values: *values, Count: *count, Indexes: indexes, Plan: *plan, Fallback: *fallback}
+		if *where != "" {
+			recordsFail(volJSON([]byte(*where), &j.Where))
+		}
+		f.Visit(func(x *flag.Flag) {
+			if x.Name == "order" {
+				j.Order = &PathOrder{Path: *orderBy, Reverse: *reverse}
+			}
+		})
+		body, err = json.Marshal(j)
 	case "query":
 		j := idxQueryJSON{Reverse: *reverse, Limit: *limit, After: *after, Values: *values, Plan: *plan, Fallback: *fallback}
 		for _, x := range eq {
@@ -339306,7 +339418,7 @@ func runIndex(args []string) {
 		err = cerr
 	}
 	recordsFail(err)
-	if cmd != "query" {
+	if cmd != "query" && cmd != "find" {
 		var out bytes.Buffer
 		recordsFail(json.Indent(&out, data, "", "  "))
 		fmt.Println(out.String())
@@ -342434,7 +342546,9 @@ func (s *Store) tqIndexes(rd *RecordsReader, src tqSource, q *RecordsQuery) (out
 		}
 		x := &tqIndex{ix: ix, rd: rd}
 		reason := ""
-		if typed != (ix.def.Format == "typed") || !typed && ix.def.Format != "json" {
+		if ix.paths != nil {
+			reason = "it is an index by path, which has many postings for a record"
+		} else if typed != (ix.def.Format == "typed") || !typed && ix.def.Format != "json" {
 			reason = "it reads the records otherwise"
 		}
 		fs := src.fields()
@@ -342487,8 +342601,9 @@ type idxKnown struct {
 	in map[string]string   // index to source
 	of map[string][]string // and back
 	// ann is of for vector indexes (section 16zz11); in has both.
-	ann map[string][]string
-	adj map[string][]string // of those of edges (section 16zz23)
+	ann  map[string][]string
+	adj  map[string][]string // of those of edges (section 16zz23)
+	path map[string][]string // of those by path (section 16zz31)
 }
 
 // indexesOf lists the collections whose heads say that they are indexes of a source.
@@ -342513,7 +342628,7 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 	if k := s.vols.idxKnown.Load(); k != nil && k.at == s.vols.idxSeq.Load() {
 		return k, nil
 	}
-	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}, ann: map[string][]string{}, adj: map[string][]string{}}
+	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}, path: map[string][]string{}, ann: map[string][]string{}, adj: map[string][]string{}}
 	ids, err := s.Records()
 	if err != nil {
 		return nil, err
@@ -342529,6 +342644,9 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 		if b, _, ok := idxNoteParse(r.Note); ok {
 			k.in[id] = b.Source
 			k.of[b.Source] = append(k.of[b.Source], id)
+		} else if b, _, ok := idxAnyParse(r.Note); ok {
+			k.in[id] = b.Source
+			k.path[b.Source] = append(k.path[b.Source], id)
 		} else if b, _, ok := adjNoteParse(r.Note); ok {
 			k.in[id] = b.Source
 			k.adj[b.Source] = append(k.adj[b.Source], id)
@@ -342549,7 +342667,7 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 
 // idxNamed is told of every generation of a collection that got its name.
 func (s *Store) idxNamed(r *RecordsRoot) {
-	b, _, is := idxNoteParse(r.Note)
+	b, _, is := idxAnyParse(r.Note)
 	if !is {
 		b, _, is = adjNoteParse(r.Note)
 	}
@@ -342860,6 +342978,18 @@ func (s *Store) idxTypedDef(d *IndexDef, gen uint64) error {
 	if err != nil {
 		return err
 	}
+	if d.Kind != "" && r.graph() {
+		return pathErr("the source is a graph, whose elements are no documents")
+	}
+	if d.Kind != "" && r.Schema != 0 { // the field that holds the document
+		if d.Document == nil {
+			return pathErr("the source is a typed collection: name the field that holds the document")
+		}
+		x := IndexDef{Source: d.Source, Format: d.Format, Schema: d.Schema, Fields: []IndexField{*d.Document}}
+		err := s.idxTypedDef(&x, r.Gen)
+		d.Format, d.Schema, d.Document = x.Format, x.Schema, &x.Fields[0]
+		return err
+	}
 	if r.graph() {
 		return s.idxGraphDef(d, r.Gen)
 	}
@@ -343156,7 +343286,7 @@ func indexFork(s *Store, of *RecordsRoot, at int) rootNext {
 		if err != nil {
 			return nil, err
 		}
-		r, err := s.recPut(&RecordsRoot{}, from, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: idxKeyDef, Value: d}, idxStateOp(&st)}, Note: idxNoteOf(p.hash, &st)}, sink)
+		r, err := s.recPut(&RecordsRoot{}, from, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: idxKeyDef, Value: d}, idxStateOp(&st)}, Note: p.noteOf(&st)}, sink)
 		if err == nil {
 			r.OriginID, r.OriginGen, r.Origin = of.ID, of.Gen, of.commit
 		}
@@ -343194,7 +343324,7 @@ func (x *captureSide) indexSource(i int) int {
 	if x.members[i].Kind != "records" {
 		return -1
 	}
-	b, _, ok := idxNoteParse(x.records(i).Note)
+	b, _, ok := idxAnyParse(x.records(i).Note)
 	if !ok {
 		return -1
 	}
@@ -343204,7 +343334,7 @@ func (x *captureSide) indexSource(i int) int {
 // forkRecords completes the root that forks member i, a collection, in a transaction that has made (by ID) the others' places.
 func (x *captureSide) forkRecords(s *Store, i int, made map[string]int, r *TransactionRoot) error {
 	of := x.records(i)
-	if _, _, is := idxNoteParse(of.Note); !is {
+	if _, _, is := idxAnyParse(of.Note); !is {
 		return nil
 	}
 	// An index whose source is not forked stays one of that source.
@@ -346201,7 +346331,7 @@ var (
 
 // idxDerived reports a note of a collection that is derived from another and changes by refresh only: an index of section 16zz7 or a vector index.
 func idxDerived(note string) bool {
-	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote) || strings.HasPrefix(note, adjNote) || tgrIs(note)
+	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote) || strings.HasPrefix(note, adjNote) || strings.HasPrefix(note, pathNote) || tgrIs(note)
 }
 
 // recDerived reports an index, or a result of graph analytics (section 16zz26), which is no index, so that it can have some.
@@ -419383,6 +419513,2179 @@ func runRDF(args []string) {
 		fmt.Fprintf(os.Stderr, "zeros3: rdf: %s\n", strings.TrimPrefix(strings.TrimPrefix(err.Error(), "records: "), "rdf: "))
 		os.Exit(1)
 	}
+}
+
+// =============================================================================
+// 16zz31. Documents by path: indexes over nested fields and arrays, and queries that keep together what belongs to one element (`zeros3 records index create -kind paths`, `zeros3 records index find`, DF269)
+//
+// A record whose value is a JSON document has members below members and arrays of any length. Here such records are found by what is at a path in them, by an index or by a scan, with the same answer.
+//
+// Paths. A path is a sequence of steps from the document's root, written as a JSON pointer (RFC 6901) is, with two tokens that no pointer can have, since there ~ is followed by 0 or 1:
+//
+//	""            the document             /name     the member of an object; in a name ~0 is ~ and ~1 is /
+//	/~*           every element of an array           /~@N      its element N, from 0
+//
+// So a member named "*", "0", "a.b" or "a/b" is never taken for something else, and a number names a member, not an element. Nothing is done silently: an array is not stepped through without ~*, and what is no array has no elements.
+//
+// Contexts. The ways through the array steps of a path are its contexts: one for a path without them, none where an array is empty or is not there. In a context the rest of the path gives a value, or is missing.
+//
+// Conditions. {"path":P, "ge":5, "lt":9} is true if the value of some context of P is as all its comparisons say. So two paths may be true by different elements; {"some":"/items/~*","where":{..}} asks for one element
+// (or any value at a path) below which the whole of "where" is true, with paths from there; {"every":..} for all there are. "and", "or", "not" join them, and there are two truth values. A missing field is not null, and neither equals a value. Comparisons are:
+// eq, in, gt, ge, lt, le, prefix, and is: null, missing, exists (also null), boolean, number, text, object, array, empty object, empty array. A comparison with a value of another type is false.
+//
+// Order. All values have one order, that of their codes: missing 01 < null 02 < no context 03 < text < object 06, empty 07 < array 08, empty 09 < numbers < false 3a < true 3b. Text orders by its UTF-8 bytes, numbers by what they are, exactly, however they are written:
+//
+//	text    05 | the bytes with 00 as 00 ff | 00
+//	number  32 below 0, 33 zero, 34 above | e | digits     the number is 0.d1d2.. * 100^e; 80+e is one byte for |e| <= 100, else 08 or f0 and 8 bytes; a digit d (0 to 99) is 2d+1, the last one 2d; below 0 all is inverted
+//
+// In an index a text of more than pathKeep bytes is those bytes, 00 fe and 16 bytes of the SHA-256 of its code; a number of more than pathDigits digits likewise. So equality is that of the hash, and what has the same beginning is told apart in the document.
+//
+// Index. It is an index of section 16zz7, with its definition, runs, steps, binding to one state of the source, refresh from differences and place in transactions, but a record has any number of postings:
+//
+//	the codes of a tuple's values | 01 | the record's key, as text is coded, without 05 | the places of the elements, outermost array first (each 20+n and n bytes)
+//
+// Kind "paths" has a tuple for every context of its fields together. Their array steps must be nested in each other, so that there is no product of two arrays; a field further out has the value that it has around the element. Where an array is empty or is not there, the fields
+// below it have the code 03: every record, and every context of every level, has a posting, and a condition on the first fields alone misses nothing. Kind "below" has a posting for every scalar and every empty array or object below a path: the tuple is the path as text, with ~*, and the value. Paths are not numbered by a dictionary:
+// nodes keep the beginning that keys share once, so that saved 1 to 3% (DF269 raw/model.txt), and postings stay a function of record and definition alone. A note of its own ("zeros3.paths/1 ") keeps readers that expect one posting for a record away.
+//
+// Places. The place of an element, from 0, is what two postings have to agree on to speak of the same one. Places "none" leaves them out: smaller, and unmoved when an element goes in before others, but such an index alone says of records only, not of elements.
+//
+// Answering. Conditions are gathered by the array context that they speak of. Each context's are looked up by the index whose first fields they name, and what is found is intersected at that context, by record and places; then only the record matters to what is around it.
+// Two conditions of different contexts are never looked up as one tuple, nor are two postings of different elements put together. What the postings prove (all conditions, by exact codes, at their own context) need not be read if keys or a count are asked for; everything else is a candidate, and the one
+// evaluator that a scan uses judges the document itself. Estimates choose what is looked up and when a scan is cheaper, and never what is in the answer.
+//
+// An answer is in the order of keys, or of the least value (reverse: the greatest) that a path has in any of its contexts, whatever the conditions were, then of keys; a record without a context comes as 03. Each record is in it once: in a walk through an index it is given at the
+// posting of that least value and passed at the others. A token names query, contents and the last record.
+//
+// Staleness. An index answers only for the contents that it was made from. An index that the query names and that does not answer is an error, or with fallback a scan; one that it does not name is not used, and the answer says so.
+//
+// JSON. Of members with one name the last counts, as in section 16zz7. A record that is not JSON, or has a number with an exponent of more than 17 digits, is refused by index and scan alike. Other forms of documents give a PathNode for a record (pathFormats, pathFields).
+// =============================================================================
+
+const (
+	pathVersion = 2
+	pathNote    = "zeros3.paths/1 "
+	PathTuples  = "paths"
+	PathBelow   = "below"
+
+	pathKeep     = 200 // bytes of a text in an index
+	pathDigits   = 200 // digits of a number
+	pathHash     = 16
+	pathStepsMax = 64
+	pathTermsMax = 1024 // parts of a condition, and values of one "in"
+	pathDeepMax  = 32   // conditions in conditions
+
+	pathVoid = IndexValue("\x03") // no context
+)
+
+// Variables for tests and the lab.
+var (
+	pathJoin      = int64(16)        // postings read to have one record less to read
+	pathSetMax    = int64(4 << 20)   // postings that one answer may look at together
+	pathScanShare = 0.5              // of the records: candidates from which on a scan is cheaper
+	pathOrderMax  = int64(256 << 20) // bytes of values that an order keeps
+	pathReply     = int64(8 << 20)   // of one answer over HTTP, about
+)
+
+var errPathMany = errors.New("index: more postings than one answer looks at")
+
+func pathErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errIndex}, a...)...)
+}
+
+// ---- paths --------------------------------------------------------------------
+
+const (
+	pathMember = iota
+	pathEvery
+	pathAt
+)
+
+// PathStep is a step of a path.
+type PathStep struct {
+	Kind int // pathMember, pathEvery, pathAt
+	Name string
+	N    int
+}
+
+// ParsePath reads a path; what it returns is written by PathString in the same way.
+func ParsePath(s string) ([]PathStep, error) {
+	if s == "" {
+		return nil, nil
+	}
+	if s[0] != '/' || len(s) > recMaxNote || !utf8.ValidString(s) {
+		return nil, pathErr("a path is empty or begins with /, and has at most %d bytes: %.80q", recMaxNote, s)
+	}
+	var out []PathStep
+	for _, tok := range strings.Split(s[1:], "/") {
+		if tok == "~*" {
+			out = append(out, PathStep{Kind: pathEvery})
+			continue
+		}
+		if d, ok := strings.CutPrefix(tok, "~@"); ok {
+			n, err := strconv.Atoi(d)
+			if err != nil || n < 0 || strconv.Itoa(n) != d {
+				return nil, pathErr("path %.80q: ~@ is followed by the number of an element", s)
+			}
+			out = append(out, PathStep{Kind: pathAt, N: n})
+			continue
+		}
+		for i := 0; i < len(tok); i++ {
+			if tok[i] == '~' && (i+1 == len(tok) || tok[i+1] != '0' && tok[i+1] != '1') {
+				return nil, pathErr("path %.80q: in a name ~ is written ~0 and / ~1; ~* and ~@N are whole steps", s)
+			}
+		}
+		out = append(out, PathStep{Name: strings.ReplaceAll(strings.ReplaceAll(tok, "~1", "/"), "~0", "~")})
+	}
+	if len(out) > pathStepsMax {
+		return nil, pathErr("a path has at most %d steps", pathStepsMax)
+	}
+	return out, nil
+}
+
+// PathString writes a path.
+func PathString(p []PathStep) string {
+	var b strings.Builder
+	for _, s := range p {
+		switch s.Kind {
+		case pathEvery:
+			b.WriteString("/~*")
+		case pathAt:
+			fmt.Fprintf(&b, "/~@%d", s.N)
+		default:
+			b.WriteString(pathToken(s.Name))
+		}
+	}
+	return b.String()
+}
+
+func pathToken(name string) string {
+	if strings.ContainsAny(name, "~/") {
+		name = strings.ReplaceAll(strings.ReplaceAll(name, "~", "~0"), "/", "~1")
+	}
+	return "/" + name
+}
+
+// pathDepth is how many steps to every element there are, and where the last one ends.
+func pathDepth(p []PathStep) (n, end int) {
+	for i, s := range p {
+		if s.Kind == pathEvery {
+			n, end = n+1, i+1
+		}
+	}
+	return n, end
+}
+
+// ---- documents ----------------------------------------------------------------
+
+// PathKind is what a node of a document is.
+type PathKind uint8
+
+const (
+	PathNull PathKind = iota
+	PathBool
+	PathNumber
+	PathText
+	PathObject
+	PathArray
+)
+
+// PathNode is a value in a document. No node at all (nil) is a value that is missing.
+type PathNode interface {
+	Kind() PathKind
+	Member(name string) (PathNode, error)              // of an object; nil: it has none of this name
+	Each(fn func(name string, x PathNode) error) error // the members of an object, each name once, or the elements of an array in their order
+	Scalar() (IndexValue, error)                       // the code of null, a boolean, a number or a text, in full
+}
+
+// pathFormat gives the documents of a collection.
+type pathFormat struct {
+	part  string // as in idxFormat
+	count func(*RecordsRoot) int64
+	open  func(src *RecordsReader, key string, val []byte) (PathNode, error)
+	text  func(src *RecordsReader, key string, val []byte) ([]byte, error) // the document as an answer gives it
+}
+
+// pathFormats are the ways to have documents, by the format of the definition.
+var pathFormats map[string]func(d *IndexDef) (*pathFormat, error)
+
+// pathFields open the document that a field of a typed collection holds, by the field's type as an index has it. A type of documents adds itself here.
+var pathFields = map[string]func(content string) (PathNode, error){
+	"text":   func(s string) (PathNode, error) { return pathOpenJSON([]byte(s)) },
+	"binary": func(s string) (PathNode, error) { return pathOpenJSON([]byte(s)) },
+}
+
+func init() {
+	pathFormats = map[string]func(d *IndexDef) (*pathFormat, error){"json": pathJSONFormat, "typed": pathTypedFormat}
+}
+
+func pathJSONFormat(d *IndexDef) (*pathFormat, error) {
+	if d.Document != nil || d.Schema != "" {
+		return nil, pathErr("a record of a collection without a schema is the document")
+	}
+	return &pathFormat{count: func(r *RecordsRoot) int64 { return r.Records },
+		open: func(_ *RecordsReader, _ string, val []byte) (PathNode, error) { return pathOpenJSON(val) },
+		text: func(_ *RecordsReader, _ string, val []byte) ([]byte, error) { return val, nil }}, nil
+}
+
+func pathTypedFormat(d *IndexDef) (*pathFormat, error) {
+	if d.Document == nil {
+		return nil, pathErr("an index by path of a typed collection names the field that has the document")
+	}
+	f, err := idxTypedFormat(&IndexDef{Source: d.Source, Format: d.Format, Schema: d.Schema, Fields: []IndexField{*d.Document}})
+	if err != nil {
+		return nil, err
+	}
+	open := pathFields[d.Document.Type]
+	if open == nil {
+		return nil, pathErr("a field of type %s holds no document", d.Document.Type)
+	}
+	get := func(src *RecordsReader, key string, val []byte) (IndexValue, error) {
+		var v [1]IndexValue
+		err := f.extract(src, key, val, v[:])
+		return v[0], err
+	}
+	return &pathFormat{part: f.part, count: f.count, open: func(src *RecordsReader, key string, val []byte) (PathNode, error) {
+		v, err := get(src, key, val)
+		switch {
+		case err != nil || v == IndexMissing:
+			return nil, err
+		case v == IndexNull:
+			return pathJSON("null"), nil
+		}
+		return open(v.bytes())
+	}, text: func(src *RecordsReader, key string, val []byte) ([]byte, error) {
+		v, err := get(src, key, val)
+		if err != nil || v.Absent() {
+			return nil, err
+		}
+		return []byte(v.bytes()), nil
+	}}, nil
+}
+
+// pathJSON is a valid JSON value without space around it.
+type pathJSON []byte
+
+func pathOpenJSON(b []byte) (PathNode, error) {
+	if !utf8.Valid(b) || !json.Valid(b) {
+		return nil, errors.New("the document is not JSON")
+	}
+	return pathJSON(bytes.Trim(b, " \t\r\n")), nil
+}
+
+func (j pathJSON) Kind() PathKind {
+	switch j[0] {
+	case 'n':
+		return PathNull
+	case 't', 'f':
+		return PathBool
+	case '"':
+		return PathText
+	case '{':
+		return PathObject
+	case '[':
+		return PathArray
+	}
+	return PathNumber
+}
+
+func (j pathJSON) Member(name string) (PathNode, error) {
+	if x := idxMember(j, name); x != nil {
+		return pathJSON(x), nil
+	}
+	return nil, nil
+}
+
+func pathUnquote(b []byte) (string, error) {
+	if bytes.IndexByte(b, '\\') < 0 {
+		return string(b[1 : len(b)-1]), nil
+	}
+	var s string
+	err := json.Unmarshal(b, &s)
+	return s, err
+}
+
+func (j pathJSON) Each(fn func(name string, x PathNode) error) error {
+	object := j[0] == '{'
+	type member struct {
+		name string
+		x    pathJSON
+	}
+	var all []member
+	var at map[string]int // of many members
+	b := bytes.TrimLeft(j[1:], " \t\r\n")
+	for b[0] != '}' && b[0] != ']' {
+		name := ""
+		if object {
+			n := idxSkip(b)
+			var err error
+			if name, err = pathUnquote(b[:n]); err != nil {
+				return err
+			}
+			b = bytes.TrimLeft(bytes.TrimLeft(b[n:], " \t\r\n")[1:], " \t\r\n") // ':'
+		}
+		n := idxSkip(b)
+		x := pathJSON(b[:n])
+		if b = bytes.TrimLeft(b[n:], " \t\r\n"); b[0] == ',' {
+			b = bytes.TrimLeft(b[1:], " \t\r\n")
+		}
+		if !object {
+			if err := fn("", x); err != nil {
+				return err
+			}
+			continue
+		}
+		i, had := -1, false
+		if at != nil {
+			i, had = at[name]
+		} else {
+			i = slices.IndexFunc(all, func(m member) bool { return m.name == name })
+			had = i >= 0
+		}
+		if had {
+			all[i].x = x // the last counts
+			continue
+		}
+		if all = append(all, member{name, x}); at != nil {
+			at[name] = len(all) - 1
+		} else if len(all) == 32 {
+			at = map[string]int{}
+			for i, m := range all {
+				at[m.name] = i
+			}
+		}
+	}
+	for _, m := range all {
+		if err := fn(m.name, m.x); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (j pathJSON) Scalar() (IndexValue, error) {
+	switch j.Kind() {
+	case PathNull:
+		return IndexNull, nil
+	case PathBool:
+		return IndexBool(j[0] == 't'), nil
+	case PathText:
+		s, err := pathUnquote(j)
+		return IndexText(s), err
+	}
+	return PathNumberOf(string(j))
+}
+
+// PathNumberOf is the code of a number as JSON writes it.
+func PathNumberOf(s string) (IndexValue, error) {
+	rest, neg := strings.CutPrefix(s, "-")
+	e := int64(0)
+	if i := strings.IndexAny(rest, "eE"); i >= 0 {
+		x := rest[i+1:]
+		down := x[0] == '-'
+		if x = strings.TrimLeft(strings.TrimLeft(x, "+-"), "0"); len(x) > 17 && strings.Trim(rest[:i], "0.") != "" {
+			return "", fmt.Errorf("the number %.64s has too great an exponent", s)
+		} else if len(x) <= 17 && x != "" {
+			e, _ = strconv.ParseInt(x, 10, 64)
+		}
+		if down {
+			e = -e
+		}
+		rest = rest[:i]
+	}
+	whole, frac, _ := strings.Cut(rest, ".")
+	e += int64(len(whole))
+	d := whole + frac
+	n := len(d)
+	d = strings.TrimLeft(d, "0")
+	e -= int64(n - len(d))
+	if d = strings.TrimRight(d, "0"); d == "" {
+		return "\x33", nil
+	}
+	if e&1 != 0 { // digits by two
+		d, e = "0"+d, e+1
+	}
+	if len(d)&1 != 0 {
+		d += "0"
+	}
+	e /= 2
+	b := make([]byte, 1, 12+len(d)/2)
+	b[0] = 0x34
+	switch {
+	case e > 100:
+		b = binary.BigEndian.AppendUint64(append(b, 0xf0), uint64(e))
+	case e < -100:
+		b = binary.BigEndian.AppendUint64(append(b, 0x08), uint64(e)^1<<63)
+	default:
+		b = append(b, byte(0x80+e))
+	}
+	for i := 0; i < len(d); i += 2 {
+		x := 2 * ((d[i]-'0')*10 + d[i+1] - '0')
+		if i+2 < len(d) {
+			x++
+		}
+		b = append(b, x)
+	}
+	if neg {
+		b[0] = 0x32
+		idxFlip(b[1:])
+	}
+	return IndexValue(b), nil
+}
+
+// pathCut is a code as an index has it.
+func pathCut(v IndexValue) IndexValue {
+	hash := func() []byte { h := sha256.Sum256([]byte(v)); return h[:pathHash] }
+	switch v[0] {
+	case 5:
+		if len(v) <= pathKeep+2 {
+			return v
+		}
+		n, i := 0, 1 // bytes of the text; where the next one begins
+		for ; n < pathKeep && i < len(v)-1; n++ {
+			if v[i] == 0 {
+				i++
+			}
+			i++
+		}
+		if i == len(v)-1 {
+			return v
+		}
+		return v[:i] + "\x00\xfe" + IndexValue(hash())
+	case 0x32, 0x34:
+		at, flip := 2, byte(0)
+		if v[0] == 0x32 {
+			flip = 0xff
+		}
+		if x := v[1] ^ flip; x == 0xf0 || x == 0x08 {
+			at += 8
+		}
+		if len(v) <= at+pathDigits/2 {
+			return v
+		}
+		return v[:at+pathDigits/2] + IndexValue([]byte{0xfe ^ flip}) + IndexValue(hash())
+	}
+	return v
+}
+
+// pathElem is the length of the code at the start of b, 0 if there is none, and whether it is cut.
+func pathElem(b string) (n int, cut bool) {
+	if b == "" {
+		return 0, false
+	}
+	end := func(n int, cut bool) (int, bool) {
+		if n > len(b) {
+			return 0, false
+		}
+		return n, cut
+	}
+	switch b[0] {
+	case 1, 2, 3, 6, 7, 8, 9, 0x33, 0x3a, 0x3b:
+		return 1, false
+	case 5:
+		for n = 1; ; n++ {
+			i := strings.IndexByte(b[n:], 0)
+			if i < 0 {
+				return 0, false
+			}
+			if n += i + 1; n == len(b) || b[n] < 0xfe {
+				return n, false
+			} else if b[n] == 0xfe {
+				return end(n+1+pathHash, true)
+			}
+		}
+	case 0x32, 0x34:
+		flip := byte(0)
+		if b[0] == 0x32 {
+			flip = 0xff
+		}
+		if n = 2; len(b) > 1 && (b[1]^flip == 0xf0 || b[1]^flip == 0x08) {
+			n += 8
+		}
+		for ; n < len(b); n++ {
+			if x := b[n] ^ flip; x == 0xfe {
+				return end(n+1+pathHash, true)
+			} else if x&1 == 0 {
+				return n + 1, false
+			}
+		}
+	}
+	return 0, false
+}
+
+var errPathStop = errors.New("stop")
+
+// pathCode is the code of what is at a place in a document, in full; nil is missing.
+func pathCode(x PathNode) (IndexValue, error) {
+	if x == nil {
+		return IndexMissing, nil
+	}
+	code := IndexValue("\x06")
+	switch x.Kind() {
+	case PathArray:
+		code = "\x08"
+	case PathObject:
+	default:
+		return x.Scalar()
+	}
+	err := x.Each(func(string, PathNode) error { return errPathStop })
+	if err == nil {
+		return IndexValue([]byte{code[0] + 1}), nil
+	}
+	if err == errPathStop {
+		err = nil
+	}
+	return code, err
+}
+
+// pathWalk gives what is at the end of a path in each of its contexts, nil where it is missing. fn stops it by an error.
+func pathWalk(x PathNode, p []PathStep, fn func(PathNode) error) error {
+	for i, s := range p {
+		if x == nil {
+			if n, _ := pathDepth(p[i:]); n > 0 {
+				return nil
+			}
+			break
+		}
+		kind := x.Kind()
+		switch {
+		case s.Kind == pathMember && kind == PathObject:
+			var err error
+			if x, err = x.Member(s.Name); err != nil {
+				return err
+			}
+		case s.Kind == pathAt && kind == PathArray:
+			var found PathNode
+			n := 0
+			if err := x.Each(func(_ string, y PathNode) error {
+				if n++; n > s.N {
+					found = y
+					return errPathStop
+				}
+				return nil
+			}); err != nil && err != errPathStop {
+				return err
+			}
+			x = found
+		case s.Kind == pathEvery && kind == PathArray:
+			return x.Each(func(_ string, y PathNode) error { return pathWalk(y, p[i+1:], fn) })
+		default:
+			x = nil
+			if s.Kind == pathEvery {
+				return nil
+			}
+		}
+	}
+	return fn(x)
+}
+
+// ---- conditions ---------------------------------------------------------------
+
+// PathWhere is a condition as clients write it.
+type PathWhere struct {
+	And   []PathWhere `json:"and,omitempty"`
+	Or    []PathWhere `json:"or,omitempty"`
+	Not   *PathWhere  `json:"not,omitempty"`
+	Some  *string     `json:"some,omitempty"`
+	Every *string     `json:"every,omitempty"`
+	Where *PathWhere  `json:"where,omitempty"` // of some and every
+
+	Path   *string           `json:"path,omitempty"`
+	Eq     json.RawMessage   `json:"eq,omitempty"`
+	In     []json.RawMessage `json:"in,omitempty"`
+	GT     json.RawMessage   `json:"gt,omitempty"`
+	GE     json.RawMessage   `json:"ge,omitempty"`
+	LT     json.RawMessage   `json:"lt,omitempty"`
+	LE     json.RawMessage   `json:"le,omitempty"`
+	Prefix *string           `json:"prefix,omitempty"`
+	Is     string            `json:"is,omitempty"`
+}
+
+// pathRange is a range of codes [lo, hi), followed by whatever follows them in a posting.
+type pathRange struct {
+	lo, hi string
+	one    bool // a single value
+}
+
+const pathPast = "\xfd" // after everything that begins with a code and is not a longer text
+
+func pathOne(v IndexValue) pathRange { return pathRange{string(v), string(v) + pathPast, true} }
+
+// pathCond is the condition of one path.
+type pathCond struct {
+	all    [][]pathRange // each list is an "or", and all of them have to be true
+	ranges []pathRange   // what they come to, ascending
+	index  []pathRange   // for codes as an index has them
+	loose  bool          // and these say more than the condition does
+}
+
+func (c *pathCond) is(v IndexValue) bool {
+	i, _ := slices.BinarySearchFunc(c.ranges, string(v), func(r pathRange, v string) int {
+		if r.hi <= v {
+			return -1
+		}
+		return 1
+	})
+	return i < len(c.ranges) && c.ranges[i].lo <= string(v)
+}
+
+var pathIs = map[string][]pathRange{
+	"missing": {{"\x01", "\x02", true}}, "null": {{"\x02", "\x03", true}}, "exists": {{"\x02", "\x03", true}, {"\x04", "\x40", false}}, "text": {{"\x05", "\x06", false}},
+	"object": {{"\x06", "\x08", false}}, "empty object": {{"\x07", "\x08", true}}, "array": {{"\x08", "\x0a", false}}, "empty array": {{"\x09", "\x0a", true}},
+	"number": {{"\x31", "\x37", false}}, "boolean": {{"\x3a", "\x3c", false}},
+}
+
+// pathLiteral is the code of a scalar of a condition.
+func pathLiteral(raw json.RawMessage) (IndexValue, error) {
+	x, err := pathOpenJSON(raw)
+	if err != nil {
+		return "", pathErr("a value is not JSON: %.64s", raw)
+	}
+	if k := x.Kind(); k == PathObject || k == PathArray {
+		return "", pathErr("a comparison is with null, a boolean, a number or a text, not with %.64s", raw)
+	}
+	v, err := x.Scalar()
+	if err != nil {
+		return "", pathErr("%v", err)
+	}
+	return v, nil
+}
+
+func (w *PathWhere) cond() (*pathCond, error) {
+	c := &pathCond{}
+	add := func(r ...pathRange) { c.all = append(c.all, r) }
+	if w.Eq != nil {
+		v, err := pathLiteral(w.Eq)
+		if err != nil {
+			return nil, err
+		}
+		add(pathOne(v))
+	}
+	if w.In != nil {
+		if len(w.In) > pathTermsMax {
+			return nil, pathErr("\"in\" has at most %d values", pathTermsMax)
+		}
+		l := []pathRange{}
+		for _, raw := range w.In {
+			v, err := pathLiteral(raw)
+			if err != nil {
+				return nil, err
+			}
+			l = append(l, pathOne(v))
+		}
+		add(l...)
+	}
+	for i, raw := range []json.RawMessage{w.GT, w.GE, w.LT, w.LE} {
+		if raw == nil {
+			continue
+		}
+		v, err := pathLiteral(raw)
+		if err != nil {
+			return nil, err
+		}
+		class := ""
+		switch v[0] {
+		case 5:
+			class = "text"
+		case 0x3a, 0x3b:
+			class = "boolean"
+		case 2:
+			return nil, pathErr("null is neither greater nor less than anything")
+		default:
+			class = "number"
+		}
+		r := pathIs[class][0]
+		switch i {
+		case 0:
+			r.lo = string(v) + pathPast
+		case 1:
+			r.lo = string(v)
+		case 2:
+			r.hi = string(v)
+		case 3:
+			r.hi = string(v) + pathPast
+		}
+		add(r)
+	}
+	if w.Prefix != nil {
+		lo := string(idxEscape([]byte{5}, *w.Prefix))
+		hi, _ := recPrefixEnd(lo)
+		add(pathRange{lo, hi, false})
+	}
+	if w.Is != "" {
+		r, ok := pathIs[w.Is]
+		if !ok {
+			return nil, pathErr("is: %q is not null, missing, exists, boolean, number, text, object, array, empty object or empty array", w.Is)
+		}
+		add(r...)
+	}
+	if len(c.all) == 0 {
+		return nil, pathErr("the condition of a path compares it with something: eq, in, gt, ge, lt, le, prefix, is")
+	}
+	c.ranges = c.all[0]
+	for i, l := range c.all {
+		l = slices.Clone(l)
+		slices.SortFunc(l, func(a, b pathRange) int { return cmp.Or(strings.Compare(a.lo, b.lo), strings.Compare(a.hi, b.hi)) })
+		l = slices.Compact(l)
+		if i == 0 {
+			c.ranges = l
+			continue
+		}
+		var both []pathRange
+		for _, a := range c.ranges {
+			for _, b := range l {
+				if r := (pathRange{max(a.lo, b.lo), min(a.hi, b.hi), a.one || b.one}); r.lo < r.hi {
+					both = append(both, r)
+				}
+			}
+		}
+		c.ranges = both
+	}
+	for _, r := range c.ranges {
+		x, loose := r.cut()
+		if n := len(c.index); n > 0 && c.index[n-1].hi > x.lo { // ranges of cut codes may meet
+			c.index[n-1].hi, c.index[n-1].one, loose = max(c.index[n-1].hi, x.hi), false, true
+		} else {
+			c.index = append(c.index, x)
+		}
+		c.loose = c.loose || loose
+	}
+	return c, nil
+}
+
+// cut is a range of full codes as one of cut codes, and whether that has more in it.
+func (r pathRange) cut() (pathRange, bool) {
+	if r.one {
+		v := IndexValue(strings.TrimSuffix(r.hi, pathPast))
+		if len(r.lo) == 1 || string(v) == r.hi {
+			return r, false
+		}
+		return pathOne(pathCut(v)), false
+	}
+	// A bound is a code, perhaps with pathPast, the beginning of a text, or the edge of a type.
+	edge := func(b string) (string, bool) { // all cut codes that begin as this long bound does
+		if len(b) < 2 || b[0] != 5 && b[0] != 0x32 && b[0] != 0x34 {
+			return "", false
+		}
+		v := b + "\x00" // the beginning of a text
+		if n, _ := pathElem(b); n > 0 {
+			v = b[:n]
+		}
+		c := pathCut(IndexValue(v))
+		return string(c[:len(c)-min(pathHash, len(c))]), string(c) != v
+	}
+	loose := false
+	if e, long := edge(r.lo); long {
+		r.lo, loose = e, true
+	}
+	if e, long := edge(r.hi); long {
+		r.hi, _ = recPrefixEnd(e)
+		loose = true
+	}
+	return r, loose
+}
+
+// pathPred is a condition made ready.
+type pathPred struct {
+	op   byte // & | ! s(ome) e(very) p(ath)
+	kids []*pathPred
+	path []PathStep
+	cond *pathCond
+}
+
+func (w *PathWhere) pred(left *int, deep int) (*pathPred, error) {
+	if *left--; *left < 0 || deep > pathDeepMax {
+		return nil, pathErr("a condition has at most %d parts, %d in each other", pathTermsMax, pathDeepMax)
+	}
+	n := 0
+	for _, b := range []bool{w.And != nil, w.Or != nil, w.Not != nil, w.Some != nil, w.Every != nil, w.Path != nil} {
+		n += b2i(b)
+	}
+	compares := w.Eq != nil || w.In != nil || w.GT != nil || w.GE != nil || w.LT != nil || w.LE != nil || w.Prefix != nil || w.Is != ""
+	if n != 1 || w.And != nil && len(w.And) == 0 || w.Or != nil && len(w.Or) == 0 || compares && w.Path == nil || (w.Where != nil) != (w.Some != nil || w.Every != nil) {
+		return nil, pathErr("a condition is one of and, or, not, some (with where), every (with where), or path (with comparisons)")
+	}
+	p := &pathPred{}
+	var err error
+	sub := func(l ...PathWhere) error {
+		for i := range l {
+			k, err := l[i].pred(left, deep+1)
+			if err != nil {
+				return err
+			}
+			p.kids = append(p.kids, k)
+		}
+		return nil
+	}
+	path := func(s string) error { p.path, err = ParsePath(s); return err }
+	switch {
+	case w.And != nil:
+		p.op, err = '&', sub(w.And...)
+	case w.Or != nil:
+		p.op, err = '|', sub(w.Or...)
+	case w.Not != nil:
+		p.op, err = '!', sub(*w.Not)
+	case w.Some != nil:
+		p.op, err = 's', cmp.Or(path(*w.Some), sub(*w.Where))
+	case w.Every != nil:
+		p.op, err = 'e', cmp.Or(path(*w.Every), sub(*w.Where))
+	default:
+		if p.op, err = 'p', path(*w.Path); err == nil {
+			p.cond, err = w.cond()
+		}
+	}
+	return p, err
+}
+
+// holds says whether a condition is true of a value.
+func (p *pathPred) holds(x PathNode) (bool, error) {
+	switch p.op {
+	case '&', '|':
+		for _, k := range p.kids {
+			if ok, err := k.holds(x); err != nil || ok == (p.op == '|') {
+				return ok, err
+			}
+		}
+		return p.op == '&', nil
+	case '!':
+		ok, err := p.kids[0].holds(x)
+		return !ok, err
+	}
+	err := pathWalk(x, p.path, func(y PathNode) error {
+		var ok bool
+		var err error
+		if p.op == 'p' {
+			var v IndexValue
+			if v, err = pathCode(y); err == nil {
+				ok = p.cond.is(v)
+			}
+		} else if y == nil { // there is none to speak of
+			return nil
+		} else {
+			ok, err = p.kids[0].holds(y)
+		}
+		if err == nil && ok == (p.op != 'e') {
+			err = errPathStop
+		}
+		return err
+	})
+	if err == errPathStop {
+		return p.op != 'e', nil
+	}
+	return err == nil && p.op == 'e', err
+}
+
+// ---- definitions and postings ---------------------------------------------------
+
+// checkPaths is check for an index by path.
+func (d *IndexDef) checkPaths() error {
+	switch {
+	case d.Version != pathVersion:
+		return pathErr("definition by path of version %d (this build speaks %d)", d.Version, pathVersion)
+	case d.Kind != PathTuples && d.Kind != PathBelow:
+		return pathErr("a kind is %q or %q", PathTuples, PathBelow)
+	case !validSnapshotUUID(d.Source):
+		return pathErr("the source is a collection's ID")
+	case d.Include != nil || d.Unique:
+		return pathErr("an index by path includes no values and is not unique")
+	case d.Places != "" && d.Places != "none":
+		return pathErr("places is \"none\" or left out")
+	case d.Schema != "" && !isHexDigest(d.Schema):
+		return pathErr("a schema is named by 64 hexadecimal digits")
+	case d.Kind == PathTuples && (len(d.Fields) == 0 || len(d.Fields) > idxFieldsMax || d.Exclude != nil):
+		return pathErr("an index of this kind has 1 to %d paths, and excludes none", idxFieldsMax)
+	case d.Kind == PathBelow && (len(d.Fields) != 1 || len(d.Exclude) > pathTermsMax):
+		return pathErr("an index of this kind has one path, below which everything is indexed")
+	}
+	d.Fields = slices.Clone(d.Fields)
+	for i := range d.Fields {
+		f := &d.Fields[i]
+		if f.Type = cmp.Or(f.Type, "any"); f.Type != "any" || f.Desc || f.ID != 0 {
+			return pathErr("path %q: a path has values of any type and is read in both directions", f.Path)
+		}
+		p, err := ParsePath(f.Path)
+		if err != nil {
+			return err
+		}
+		if d.Kind == PathBelow && slices.ContainsFunc(p, func(s PathStep) bool { return s.Kind == pathAt }) {
+			return pathErr("path %q: everything below one element is not an index of its own", f.Path)
+		}
+		if slices.ContainsFunc(d.Fields[:i], func(g IndexField) bool { return g.Path == f.Path }) {
+			return pathErr("path %q is there twice", f.Path)
+		}
+	}
+	for _, x := range d.Exclude {
+		if p, err := ParsePath(x); err != nil {
+			return err
+		} else if slices.ContainsFunc(p, func(s PathStep) bool { return s.Kind == pathAt }) {
+			return pathErr("path %q: one element is not excluded", x)
+		}
+	}
+	return nil
+}
+
+// pathPlan is such a definition made ready.
+type pathPlan struct {
+	*pathFormat
+	def    *IndexDef
+	fields []pathField
+	chain  [][]PathStep // from each context to the array of the next one, without the step into it
+	ats    []string     // the paths of the contexts from the first array on
+	root   []PathStep   // PathBelow
+	skip   map[string]bool
+	places bool
+}
+
+type pathField struct {
+	path  string
+	depth int        // its context
+	rest  []PathStep // from there
+}
+
+func (d *IndexDef) planPaths() (*idxPlan, error) {
+	mk := pathFormats[d.Format]
+	if mk == nil {
+		return nil, pathErr("this build does not read documents of format %q", d.Format)
+	}
+	f, err := mk(d)
+	if err != nil {
+		return nil, err
+	}
+	p := &pathPlan{pathFormat: f, def: d, places: d.Places == "", skip: map[string]bool{}}
+	for _, x := range d.Exclude {
+		p.skip[x] = true
+	}
+	if d.Kind == PathBelow {
+		p.root, _ = ParsePath(d.Fields[0].Path)
+	} else {
+		var deep []PathStep
+		most := -1
+		for _, f := range d.Fields {
+			x, _ := ParsePath(f.Path)
+			n, end := pathDepth(x)
+			if n > most {
+				most, deep = n, x[:end]
+			}
+			p.fields = append(p.fields, pathField{f.Path, n, x[end:]})
+		}
+		at := 0
+		for i, s := range deep {
+			if s.Kind == pathEvery {
+				p.chain = append(p.chain, deep[at:i])
+				p.ats = append(p.ats, PathString(deep[:i+1]))
+				at = i + 1
+			}
+		}
+		for i, f := range p.fields {
+			if f.depth == 0 {
+				continue
+			}
+			x, _ := ParsePath(d.Fields[i].Path)
+			if _, end := pathDepth(x); PathString(x[:end]) != p.ats[f.depth-1] {
+				return nil, pathErr("paths %q and %q go through arrays that are not in each other: make two indexes", f.path, p.ats[len(p.ats)-1])
+			}
+		}
+	}
+	return &idxPlan{idxFormat: &idxFormat{part: f.part, count: f.count, val: true}, def: *d, hash: d.Hash(), paths: p}, nil
+}
+
+var pathPosting = []byte{1}
+
+// postings are those of a document in order, each once.
+func (p *pathPlan) postings(x PathNode, key string) ([]string, error) {
+	var out []string
+	tail := string(append(idxEscape([]byte{1}, key), 0))
+	add := func(tuple []byte, places []byte) {
+		b := make([]byte, 0, len(tuple)+len(tail)+len(places))
+		b = append(append(b, tuple...), tail...)
+		if p.places {
+			b = append(b, places...)
+		}
+		out = append(out, string(b))
+	}
+	element := func(places []byte, n int) []byte {
+		return append(places[:len(places):len(places)], IndexInt(false, uint64(n))...)
+	}
+	var err error
+	if p.def.Kind == PathBelow {
+		var below func(x PathNode, path string, places []byte) error
+		below = func(x PathNode, path string, places []byte) error {
+			if p.skip[path] {
+				return nil
+			}
+			v, err := pathCode(x)
+			if err != nil {
+				return err
+			}
+			switch v[0] {
+			case 6:
+				return x.Each(func(name string, y PathNode) error { return below(y, path+pathToken(name), places) })
+			case 8:
+				n := 0
+				return x.Each(func(_ string, y PathNode) error {
+					n++
+					return below(y, path+"/~*", element(places, n-1))
+				})
+			}
+			b := append(idxEscape([]byte{5}, path), 0)
+			add(append(b, pathCut(v)...), places)
+			return nil
+		}
+		var down func(x PathNode, p []PathStep, path string, places []byte) error
+		down = func(x PathNode, p []PathStep, path string, places []byte) error {
+			if len(p) == 0 {
+				if x == nil {
+					return nil
+				}
+				return below(x, path, places)
+			}
+			end := path + PathString(p[:1])
+			if p[0].Kind != pathEvery {
+				return pathWalk(x, p[:1], func(y PathNode) error { return down(y, p[1:], end, places) })
+			}
+			n := 0
+			return pathWalk(x, p[:1], func(y PathNode) error {
+				n++
+				return down(y, p[1:], end, element(places, n-1))
+			})
+		}
+		err = down(x, p.root, "", nil)
+	} else {
+		vals := make([]IndexValue, len(p.fields))
+		var level func(at int, x PathNode, places []byte) error
+		level = func(at int, x PathNode, places []byte) error {
+			for i, f := range p.fields {
+				if f.depth > at {
+					vals[i] = pathVoid
+				} else if f.depth == at {
+					if err := pathWalk(x, f.rest, func(y PathNode) error {
+						v, err := pathCode(y)
+						if err == nil {
+							vals[i] = pathCut(v)
+						}
+						return err
+					}); err != nil {
+						return err
+					}
+				}
+			}
+			n := 0
+			if at < len(p.chain) {
+				if err := pathWalk(x, p.chain[at], func(y PathNode) error {
+					if y == nil || y.Kind() != PathArray {
+						return nil
+					}
+					return y.Each(func(_ string, z PathNode) error {
+						n++
+						return level(at+1, z, element(places, n-1))
+					})
+				}); err != nil {
+					return err
+				}
+			}
+			if n == 0 { // vals of deeper fields are void
+				var b []byte
+				for _, v := range vals {
+					b = append(b, v...)
+				}
+				add(b, places)
+			}
+			return nil
+		}
+		err = level(0, x, nil)
+	}
+	if err != nil {
+		return nil, err
+	}
+	slices.Sort(out)
+	return slices.Compact(out), nil
+}
+
+// change appends what one changed record does to the postings, in their order; as idxPlan.change.
+func (p *pathPlan) change(pend []idxEdit, key string, from *RecordsReader, old []byte, to *RecordsReader, new []byte) ([]idxEdit, error) {
+	of := func(src *RecordsReader, val []byte) ([]string, error) {
+		if src == nil {
+			return nil, nil
+		}
+		x, err := p.open(src, key, val)
+		var l []string
+		if err == nil {
+			l, err = p.postings(x, key)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%w: record %q: %w", errIndexValue, key, err)
+		}
+		return l, nil
+	}
+	was, err := of(from, old)
+	if err != nil {
+		return pend, err
+	}
+	is, err := of(to, new)
+	if err != nil {
+		return pend, err
+	}
+	for len(was) > 0 || len(is) > 0 {
+		switch {
+		case len(is) == 0 || len(was) > 0 && was[0] < is[0]:
+			pend = append(pend, idxEdit{was[0], idxGone})
+			was = was[1:]
+		case len(was) == 0 || is[0] < was[0]:
+			pend = append(pend, idxEdit{is[0], pathPosting})
+			is = is[1:]
+		default:
+			was, is = was[1:], is[1:]
+		}
+	}
+	return pend, nil
+}
+
+// arity is how many codes a posting begins with.
+func (p *pathPlan) arity() int {
+	if p.def.Kind == PathBelow {
+		return 2
+	}
+	return len(p.fields)
+}
+
+// split gives the place where the identity of a posting begins: its record and places.
+func (p *pathPlan) split(posting string) (at int, err error) {
+	for range p.arity() {
+		n, _ := pathElem(posting[at:])
+		if at += n; n == 0 {
+			return 0, fmt.Errorf("%w: posting %x", errIndexCorrupt, posting[:min(len(posting), 64)])
+		}
+	}
+	if at++; at >= len(posting) || posting[at-1] != 1 {
+		return 0, fmt.Errorf("%w: posting %x", errIndexCorrupt, posting[:min(len(posting), 64)])
+	}
+	return at, nil
+}
+
+func (p *pathPlan) valid(e idxEdit) error {
+	at, err := p.split(e.key)
+	if err == nil && (pathUpTo(e.key[at:], math.MaxInt) != len(e.key)-at || !bytes.Equal(e.val, pathPosting)) {
+		err = fmt.Errorf("%w: posting %x", errIndexCorrupt, e.key[:min(len(e.key), 64)])
+	}
+	return err
+}
+
+// pathUpTo is the length of an identity's record and its first depth places; -1: it is none.
+func pathUpTo(id string, depth int) int {
+	n := 0
+	for {
+		i := strings.IndexByte(id[n:], 0)
+		if i < 0 {
+			return -1
+		}
+		if n += i + 1; n == len(id) || id[n] != 0xff {
+			break
+		}
+		n++
+	}
+	for range depth {
+		if n == len(id) {
+			break
+		}
+		if id[n] < 0x20 || id[n] > 0x28 || n+1+int(id[n]-0x20) > len(id) {
+			return -1
+		}
+		n += 1 + int(id[n]-0x20)
+	}
+	return n
+}
+
+// pathKey is the record of an identity.
+func pathKey(id string) string {
+	return strings.ReplaceAll(id[:pathUpTo(id, 0)-1], "\x00\xff", "\x00")
+}
+
+// ---- what postings say ------------------------------------------------------------
+
+// pathSet is a set of records, or of elements of a context, in order.
+type pathSet struct {
+	ids   []string
+	depth int // places in an identity
+	exact int // up to this depth there is nothing in it for which the conditions are not true; -1: there may be
+}
+
+// to is the set for a context further out.
+func (x *pathSet) to(depth int) *pathSet {
+	if depth >= x.depth {
+		return x
+	}
+	out := make([]string, 0, len(x.ids))
+	for _, id := range x.ids { // the order stays, since every part of an identity ends by itself
+		if id = id[:pathUpTo(id, depth)]; len(out) == 0 || out[len(out)-1] != id {
+			out = append(out, id)
+		}
+	}
+	return &pathSet{out, depth, min(x.exact, depth)}
+}
+
+// and is what two sets have in common, at the deeper of their contexts. Exact it is only if both speak of the same one.
+func (x *pathSet) and(y *pathSet) *pathSet {
+	if x.depth < y.depth {
+		x, y = y, x
+	}
+	out := &pathSet{depth: x.depth, exact: min(x.exact, y.exact)}
+	if x.depth != y.depth {
+		out.exact = -1
+	}
+	l := y.ids
+	for _, id := range x.ids {
+		k := id
+		if x.depth != y.depth {
+			k = id[:pathUpTo(id, y.depth)]
+		}
+		if len(l) > 0 && l[0] < k {
+			step := 1
+			for step < len(l) && l[step] < k {
+				step *= 2
+			}
+			i, _ := slices.BinarySearch(l[step/2:min(step+1, len(l))], k)
+			l = l[step/2+i:]
+		}
+		if len(l) == 0 {
+			break
+		}
+		if l[0] == k {
+			out.ids = append(out.ids, id)
+		}
+	}
+	return out
+}
+
+func (x *pathSet) or(y *pathSet) *pathSet {
+	d := min(x.depth, y.depth)
+	x, y = x.to(d), y.to(d)
+	out := &pathSet{ids: make([]string, 0, len(x.ids)+len(y.ids)), depth: d, exact: min(x.exact, y.exact)}
+	a, b := x.ids, y.ids
+	for len(a) > 0 && len(b) > 0 {
+		switch c := strings.Compare(a[0], b[0]); {
+		case c < 0:
+			out.ids, a = append(out.ids, a[0]), a[1:]
+		case c > 0:
+			out.ids, b = append(out.ids, b[0]), b[1:]
+		default:
+			out.ids, a, b = append(out.ids, a[0]), a[1:], b[1:]
+		}
+	}
+	out.ids = append(append(out.ids, a...), b...)
+	return out
+}
+
+// PathAccess says what an answer looked up.
+type PathAccess struct {
+	Index    string   `json:"index"`
+	Gen      uint64   `json:"generation"`
+	Paths    []string `json:"paths"` // whose conditions it was for
+	Context  string   `json:"context,omitempty"`
+	Ranges   int      `json:"ranges"`
+	Estimate int64    `json:"estimate"`
+	Postings int64    `json:"postings"`
+	Found    int      `json:"found"` // records, or elements of the context
+}
+
+// pathTerm is the condition of one path in one context.
+type pathTerm struct {
+	path string
+	cond *pathCond
+}
+
+// pathGroup are the conditions that one context has to satisfy together.
+type pathGroup struct {
+	at    string // the path of the context, which ends in the step to every element; "": the document
+	depth int
+	terms []*pathTerm
+	kids  []*pathGroup // of each, some context inside
+	ors   [][]*pathGroup
+	rest  bool // there are conditions that no index answers
+}
+
+// gather adds to a group what a condition asks of values at scope, which is in the group's context.
+func (g *pathGroup) gather(p *pathPred, scope []PathStep) {
+	inner := func(abs []PathStep) *pathGroup { // the group of the context that a path ends in
+		n, end := pathDepth(abs)
+		if n == g.depth {
+			return g
+		}
+		k := &pathGroup{at: PathString(abs[:end]), depth: n}
+		g.kids = append(g.kids, k)
+		return k
+	}
+	abs := slices.Concat(scope, p.path)
+	switch p.op {
+	case '&':
+		for _, k := range p.kids {
+			g.gather(k, scope)
+		}
+	case '|':
+		var l []*pathGroup
+		for _, k := range p.kids {
+			x := &pathGroup{at: g.at, depth: g.depth}
+			x.gather(k, scope)
+			l = append(l, x)
+		}
+		g.ors = append(g.ors, l)
+	case 's':
+		k := inner(abs)
+		if _, end := pathDepth(abs); end < len(abs) && len(p.path) > 0 || len(abs) == 0 { // an element is there, a member may not be
+			r := pathIs["exists"]
+			k.terms = append(k.terms, &pathTerm{PathString(abs), &pathCond{all: [][]pathRange{r}, ranges: r, index: r}})
+		}
+		k.gather(p.kids[0], abs)
+	case 'p':
+		k := inner(abs)
+		k.terms = append(k.terms, &pathTerm{PathString(abs), p.cond})
+	default:
+		g.rest = true
+	}
+}
+
+// pathItem is one way to a set for a group.
+type pathItem struct {
+	est   int64
+	terms []*pathTerm // whose conditions it answers
+	flat  bool        // it speaks of records where elements are asked for, so that it proves nothing together with others
+	part  any         // the kid or the alternatives that it is
+	run   func() (*pathSet, error)
+}
+
+// pathFinder carries out one query.
+type pathFinder struct {
+	s       *Store
+	src     *RecordsReader
+	docs    *pathPlan
+	indexes []*IndexReader
+	used    []*PathAccess
+	looked  int64
+	all     bool // look up every condition that an index answers
+}
+
+// within says whether path is at or below root, both written by PathString.
+func pathWithin(path, root string) bool {
+	return strings.HasPrefix(path, root) && (len(path) == len(root) || path[len(root)] == '/')
+}
+
+// lookups are the ways by indexes to a group whose surroundings satisfy outer.
+func (f *pathFinder) lookups(g *pathGroup, outer []*pathTerm) (out []*pathItem, err error) {
+	for _, ix := range f.indexes {
+		p := ix.paths
+		if p.def.Kind == PathBelow {
+			for _, t := range g.terms {
+				if !pathWithin(t.path, p.def.Fields[0].Path) || strings.Contains(t.path, "/~@") || len(t.cond.index) > pathTermsMax {
+					continue
+				}
+				if slices.ContainsFunc(p.def.Exclude, func(x string) bool { return pathWithin(t.path, x) }) {
+					continue
+				}
+				head := string(append(idxEscape([]byte{5}, t.path), 0))
+				ok := true
+				var ranges []pathRange
+				for _, r := range t.cond.index { // postings are of scalars and of what is empty
+					ok = ok && (r.lo >= "\x05" && r.hi <= "\x06" || r.lo >= "\x31" || r.one && (r.lo == "\x02" || r.lo == "\x07" || r.lo == "\x09"))
+					ranges = append(ranges, pathRange{head + r.lo, head + r.hi, r.one})
+				}
+				if ok {
+					x, err := f.lookup(ix, g, []*pathTerm{t}, ranges, t.cond.loose)
+					if err != nil {
+						return nil, err
+					}
+					out = append(out, x)
+				}
+			}
+			continue
+		}
+		if g.depth > len(p.ats) || g.depth > 0 && p.ats[g.depth-1] != g.at {
+			continue
+		}
+		heads := []pathRange{{one: true}}
+		var of []*pathTerm
+		loose, own := false, false
+		for _, x := range p.fields {
+			if !heads[0].one {
+				break
+			}
+			i := slices.IndexFunc(g.terms, func(t *pathTerm) bool { return t.path == x.path })
+			var t *pathTerm
+			if i >= 0 {
+				t, own = g.terms[i], true
+			} else if i = slices.IndexFunc(outer, func(t *pathTerm) bool { return t.path == x.path }); i >= 0 {
+				t = outer[i]
+			} else {
+				break
+			}
+			if len(heads)*len(t.cond.index) > pathTermsMax {
+				break
+			}
+			points := !slices.ContainsFunc(t.cond.index, func(r pathRange) bool { return !r.one })
+			var next []pathRange
+			for _, h := range heads {
+				for _, r := range t.cond.index {
+					y := pathRange{h.lo + r.lo, h.lo + r.hi, points}
+					next = append(next, y)
+				}
+			}
+			of, loose = append(of, t), loose || t.cond.loose
+			if heads = next; len(heads) == 0 {
+				break
+			}
+		}
+		if own {
+			x, err := f.lookup(ix, g, of, heads, loose)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, x)
+		}
+	}
+	return out, nil
+}
+
+// lookup is the way by ranges of one index.
+func (f *pathFinder) lookup(ix *IndexReader, g *pathGroup, terms []*pathTerm, ranges []pathRange, loose bool) (*pathItem, error) {
+	a := &PathAccess{Index: ix.rd.root.ID, Gen: ix.rd.root.Gen, Context: g.at, Ranges: len(ranges)}
+	for _, t := range terms {
+		a.Paths = append(a.Paths, t.path)
+	}
+	for i := range ranges {
+		n, err := ix.estimate(ranges[i].lo, ranges[i].hi)
+		if err != nil {
+			return nil, err
+		}
+		a.Estimate += n
+	}
+	return &pathItem{est: a.Estimate, terms: terms, flat: g.depth > 0 && !ix.paths.places, run: func() (*pathSet, error) {
+		f.used = append(f.used, a)
+		out := &pathSet{depth: g.depth}
+		if !ix.paths.places {
+			out.depth = 0
+		}
+		if out.exact = out.depth; loose {
+			out.exact = -1
+		}
+		sorted := true
+		for _, r := range ranges {
+			m := ix.merge(nil, r.lo, r.hi, false)
+			for e, ok := m.live(); ok; e, ok = m.live() {
+				if a.Postings++; a.Postings+f.looked > pathSetMax {
+					return nil, errPathMany
+				}
+				at, err := ix.paths.split(e.key)
+				if err != nil {
+					return nil, err
+				}
+				id := e.key[at:]
+				n := pathUpTo(id, out.depth)
+				if n < 0 {
+					return nil, fmt.Errorf("%w: posting %x", errIndexCorrupt, e.key[:min(len(e.key), 64)])
+				}
+				id = id[:n]
+				if k := len(out.ids); k > 0 && out.ids[k-1] >= id {
+					if out.ids[k-1] == id {
+						continue
+					}
+					sorted = false
+				}
+				out.ids = append(out.ids, id)
+			}
+			if m.err != nil {
+				return nil, m.err
+			}
+		}
+		if !sorted {
+			slices.Sort(out.ids)
+			out.ids = slices.Compact(out.ids)
+		}
+		f.looked += a.Postings
+		a.Found = len(out.ids)
+		return out, nil
+	}}, nil
+}
+
+// solve is the way to all contexts of a group, or to more than these; nil: the indexes say nothing of it.
+func (f *pathFinder) solve(g *pathGroup, outer []*pathTerm) (*pathItem, error) {
+	items, err := f.lookups(g, outer)
+	if err != nil {
+		return nil, err
+	}
+	whole := !g.rest // everything has a way
+	around := slices.Concat(g.terms, outer)
+	for _, k := range g.kids {
+		x, err := f.solve(k, around)
+		if err != nil {
+			return nil, err
+		}
+		if x == nil {
+			whole = false
+			continue
+		}
+		items = append(items, &pathItem{x.est, x.terms, x.flat, k, x.run})
+	}
+	for i, l := range g.ors {
+		y := &pathItem{part: &g.ors[i]}
+		var runs []func() (*pathSet, error)
+		for _, k := range l {
+			x, err := f.solve(k, around)
+			if err != nil {
+				return nil, err
+			}
+			if x == nil {
+				y = nil
+				break
+			}
+			y.est, runs = y.est+x.est, append(runs, x.run)
+		}
+		if y == nil {
+			whole = false
+			continue
+		}
+		y.run = func() (*pathSet, error) {
+			out := &pathSet{depth: g.depth, exact: g.depth} // of no alternative: nothing
+			for i, run := range runs {
+				x, err := run()
+				if err != nil {
+					return nil, err
+				}
+				if i == 0 {
+					out = x
+				} else {
+					out = out.or(x)
+				}
+			}
+			return out, nil
+		}
+		items = append(items, y)
+	}
+	if len(items) == 0 {
+		return nil, nil
+	}
+	slices.SortStableFunc(items, func(a, b *pathItem) int {
+		return cmp.Or(cmp.Compare(a.est*int64(1+b2i(a.flat)), b.est*int64(1+b2i(b.flat))), cmp.Compare(b2i(a.flat), b2i(b.flat)), cmp.Compare(len(b.terms), len(a.terms)))
+	})
+	took, done := items[:0:0], map[any]bool{}
+	for _, x := range items {
+		adds := x.part != nil
+		for _, t := range x.terms {
+			adds = adds || !done[t] && slices.Contains(g.terms, t)
+		}
+		if len(took) > 0 && (!adds || !f.all && x.est > pathJoin*took[0].est+256) {
+			whole = whole && !adds
+			continue
+		}
+		took = append(took, x)
+		for _, t := range x.terms {
+			done[t] = true
+		}
+	}
+	var terms []*pathTerm // all that is known to be true of what comes out, also of the surroundings
+	for _, t := range around {
+		if done[t] {
+			terms = append(terms, t)
+		}
+	}
+	whole = whole && !slices.ContainsFunc(g.terms, func(t *pathTerm) bool { return !done[t] })
+	return &pathItem{est: took[0].est, terms: terms, run: func() (*pathSet, error) {
+		var out *pathSet
+		flat := false
+		for _, x := range took {
+			y, err := x.run()
+			if err != nil {
+				return nil, err
+			}
+			flat = flat || y.depth < g.depth // records where elements are asked for: two such sets need not be true of one element
+			if y = y.to(g.depth); out == nil {
+				out = y
+			} else {
+				out = out.and(y)
+			}
+			if len(out.ids) == 0 {
+				return &pathSet{depth: out.depth, exact: out.depth}, nil
+			}
+		}
+		if !whole || len(took) > 1 && flat {
+			out.exact = -1
+		}
+		return out, nil
+	}}, nil
+}
+
+// ---- answers ------------------------------------------------------------------
+
+// PathOrder is an order of records by a path's values.
+type PathOrder struct {
+	Path    string `json:"path"`
+	Reverse bool   `json:"reverse,omitempty"`
+}
+
+// PathQuery asks for records by paths.
+type PathQuery struct {
+	Document string     `json:"document,omitempty"` // of a typed collection: the field
+	Where    *PathWhere `json:"where,omitempty"`    // none: every record
+	Order    *PathOrder `json:"order,omitempty"`    // none: by key
+	Limit    int        `json:"limit,omitempty"`    // 0: recScanMax
+	After    string     `json:"after,omitempty"`    // the token of the page before
+	Values   bool       `json:"values,omitempty"`   // with the documents
+	Count    bool       `json:"count,omitempty"`    // only how many there are
+	Indexes  []string   `json:"indexes,omitempty"`  // these and no others; none: all that answer
+	Plan     string     `json:"plan,omitempty"`     // "index", "scan", or "": the cheaper one
+	Fallback bool       `json:"fallback,omitempty"` // scan when an index that is named does not answer for the generation
+	All      bool       `json:"all,omitempty"`      // look up every condition that has an index, be it worth it or not
+
+	most int64 // bytes of an answer
+}
+
+// PathAnswer says how a query was answered.
+type PathAnswer struct {
+	Source     IndexBinding  `json:"source"`
+	Plan       string        `json:"plan"` // index, scan, or order: a walk through an index in the order asked for
+	Why        string        `json:"why"`
+	Lookups    []*PathAccess `json:"lookups,omitempty"`
+	Stale      []string      `json:"stale,omitempty"` // indexes of the source that do not answer for this generation
+	Proved     bool          `json:"proved"`          // the postings say it all: no record was judged
+	Candidates int64         `json:"candidates"`
+	Read       int64         `json:"records_read"`
+	Refuted    int64         `json:"refuted"` // candidates that were none
+	Rows       int           `json:"rows"`
+	Count      *int64        `json:"count,omitempty"`
+	Next       string        `json:"next,omitempty"`
+}
+
+// pathDocs is how the documents of a source are read.
+func (s *Store) pathDocs(src *RecordsRoot, document string) (*idxPlan, error) {
+	d := IndexDef{Source: src.ID, Kind: PathTuples, Fields: []IndexField{{}}}
+	if document != "" {
+		d.Document = &IndexField{Path: document}
+	}
+	if err := s.idxTypedDef(&d, src.Gen); err != nil {
+		return nil, err
+	}
+	return d.plan()
+}
+
+// pathIndexes opens the indexes that may answer.
+func (f *pathFinder) open(q *PathQuery, ans *PathAnswer, allowed func(string) bool) error {
+	ids := q.Indexes
+	if ids == nil {
+		k, err := f.s.idxKnow()
+		if err != nil {
+			return err
+		}
+		ids = k.path[f.src.root.ID]
+	}
+	same := func(a, b *IndexField) bool { return (a == nil) == (b == nil) && (a == nil || a.ID == b.ID) }
+	for _, id := range ids {
+		if allowed != nil && !allowed(id) {
+			if q.Indexes != nil {
+				return errNoSuchRecords
+			}
+			continue
+		}
+		ix, err := f.s.IndexFor(id, f.src.root)
+		if errors.Is(err, errIndexStale) && (q.Indexes == nil || q.Fallback) || q.Indexes == nil && (errors.Is(err, errNoSuchRecords) || errors.Is(err, errNoIndex)) {
+			if errors.Is(err, errIndexStale) {
+				ans.Stale = append(ans.Stale, id)
+			}
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if ix.paths == nil || ix.def.Format != f.docs.def.Format || !same(ix.def.Document, f.docs.def.Document) {
+			if ix.Close(); q.Indexes != nil {
+				return pathErr("%s is not an index by path of these documents", id)
+			}
+			continue
+		}
+		f.indexes = append(f.indexes, ix)
+	}
+	return nil
+}
+
+// pathEntry is a record that an order keeps.
+type pathEntry struct {
+	key string
+	by  string // the code of the value it is ordered by, in full
+	val []byte
+}
+
+// PathFind answers a query on generation gen (0: the head) of a collection: fn gets the keys in order, and the documents if asked for.
+func (s *Store) PathFind(ctx context.Context, id string, gen uint64, q PathQuery, fn func(Record) error) (*PathAnswer, error) {
+	return s.pathFind(ctx, id, gen, q, nil, fn)
+}
+
+func (s *Store) pathFind(ctx context.Context, id string, gen uint64, q PathQuery, allowed func(string) bool, fn func(Record) error) (*PathAnswer, error) {
+	if q.Limit < 0 || q.Limit > recScanMax || q.Plan != "" && q.Plan != "index" && q.Plan != "scan" {
+		return nil, pathErr("a page has at most %d records, and the plan is index or scan", recScanMax)
+	}
+	if q.Count && (q.Values || q.Order != nil || q.After != "" || q.Limit != 0) {
+		return nil, pathErr("a count has no order, pages or documents")
+	}
+	pred := &pathPred{op: '&'}
+	if q.Where != nil {
+		var err error
+		left := pathTermsMax
+		if pred, err = q.Where.pred(&left, 0); err != nil {
+			return nil, err
+		}
+	}
+	var by []PathStep
+	if q.Order != nil {
+		var err error
+		if by, err = ParsePath(q.Order.Path); err != nil {
+			return nil, err
+		}
+	}
+	src, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	defer s.beginRead()()
+	plan, err := s.pathDocs(src.root, q.Document)
+	if err != nil {
+		return nil, err
+	}
+	docs := plan.paths
+	ans := &PathAnswer{Source: plan.binding(src.root), Plan: "scan"}
+	f := &pathFinder{s: s, src: src, docs: docs, all: q.All}
+	defer func() {
+		for _, ix := range f.indexes {
+			ix.Close()
+		}
+	}()
+	// The token.
+	head, err := json.Marshal([]any{ans.Source.Contents, q.Document, q.Where, q.Order})
+	if err != nil {
+		return nil, pathErr("%v", err)
+	}
+	sum := sha256.Sum256(head)
+	after, resumed := "", false
+	if q.After != "" {
+		b, err := base64.RawURLEncoding.DecodeString(q.After)
+		if err != nil || len(b) < 8 || !bytes.Equal(b[:8], sum[:8]) {
+			return nil, errIndexToken
+		}
+		after, resumed = string(b[8:]), true
+	}
+	limit := cmp.Or(q.Limit, recScanMax)
+	if q.Count {
+		limit = math.MaxInt
+	}
+
+	// judge says whether a record is in the answer, and by which value it is ordered.
+	judge := func(key string, val []byte) (ok bool, k string, err error) {
+		x, err := docs.open(src, key, val)
+		if err == nil {
+			ok, err = pred.holds(x)
+		}
+		if ok && err == nil && q.Order != nil {
+			err = pathWalk(x, by, func(y PathNode) error {
+				v, err := pathCode(y)
+				if err == nil && (k == "" || (string(v) < k) != q.Order.Reverse) {
+					k = string(v)
+				}
+				return err
+			})
+			k = cmp.Or(k, string(pathVoid))
+		}
+		if err != nil {
+			err = fmt.Errorf("%w: record %q: %w", errIndexValue, key, err)
+		}
+		return ok, k, err
+	}
+	read := func(key string) ([]byte, error) {
+		v, ok, err := src.row(docs.part + key)
+		if err == nil && !ok {
+			err = fmt.Errorf("%w: a posting names the record %q, which is not there", errIndexCorrupt, key)
+		}
+		if err != nil {
+			return nil, err
+		}
+		ans.Read++
+		return s.recValue(&v)
+	}
+	size, last, more := int64(0), "", false
+	// give puts a record into the answer; true: no more are wanted.
+	give := func(key string, val []byte) (bool, error) {
+		if more = ans.Rows == limit || q.most > 0 && size > q.most; more {
+			return true, nil
+		}
+		ans.Rows++
+		if last = key; q.Count {
+			return false, nil
+		}
+		r := Record{Key: key}
+		if q.Values {
+			if val, err = docs.text(src, key, val); err != nil {
+				return true, err
+			}
+			r.Value, r.Size, r.SHA256 = append([]byte{}, val...), int64(len(val)), sha256.Sum256(val)
+		}
+		size += int64(len(key) + len(r.Value) + 100)
+		return false, cmp.Or(ctx.Err(), fn(r))
+	}
+	backward := q.Order != nil && q.Order.Reverse
+	order := func(a, b pathEntry) int {
+		c := cmp.Or(strings.Compare(a.by, b.by), strings.Compare(a.key, b.key))
+		if backward {
+			return -c
+		}
+		return c
+	}
+	var start pathEntry // the last record of the page before
+	if resumed {
+		if start.key = after; q.Order != nil {
+			v, ok, err := src.row(docs.part + after)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				return nil, errIndexToken
+			}
+			b, err := s.recValue(&v)
+			if err != nil {
+				return nil, err
+			}
+			if ok, start.by, err = judge(after, b); err != nil {
+				return nil, err
+			} else if !ok {
+				return nil, errIndexToken
+			}
+		}
+	}
+
+	// What postings say.
+	records := docs.count(src.root)
+	var way *pathItem
+	if q.Plan != "scan" {
+		if err := f.open(&q, ans, allowed); err != nil {
+			return nil, err
+		}
+		g := &pathGroup{}
+		g.gather(pred, nil)
+		if way, err = f.solve(g, nil); err != nil {
+			return nil, err
+		}
+	}
+	about := records // how many records are to be read by way
+	if way != nil {
+		about = min(way.est, records)
+	}
+	// An index whose only path is the one to order by can be walked through.
+	var walk *IndexReader
+	if q.Order != nil {
+		for _, ix := range f.indexes {
+			if ix.def.Kind == PathTuples && len(ix.def.Fields) == 1 && ix.def.Fields[0].Path == q.Order.Path {
+				walk = ix
+			}
+		}
+	}
+	cheap := float64(about) <= pathScanShare*float64(records) || records <= 64
+	if walk != nil && (q.Plan == "index" && way == nil || float64(limit)*float64(records)/float64(max(about, 1)) < float64(about)) {
+		ans.Plan, ans.Why = "order", "the index has the order, and the limit is reached soon"
+		ans.Lookups = []*PathAccess{{Index: walk.rd.root.ID, Gen: walk.rd.root.Gen, Paths: []string{q.Order.Path}, Ranges: 1, Estimate: walk.postings()}}
+	}
+	var set *pathSet
+	switch {
+	case ans.Plan == "order":
+	case q.Plan == "scan":
+		ans.Why = "asked for"
+	case way == nil:
+		if ans.Why = "no index says anything of the condition"; q.Plan == "index" {
+			if len(ans.Stale) > 0 {
+				return nil, fmt.Errorf("%w: %s, index %s", errIndexStale, volKey(src.root.ID, src.root.Gen), ans.Stale[0])
+			}
+			return nil, pathErr("%s", ans.Why)
+		}
+		if len(ans.Stale) > 0 {
+			ans.Why = "no index that answers for this generation says anything of the condition"
+		}
+	default:
+		if q.Plan == "" && !cheap && !(q.Count || q.Order == nil && !q.Values) {
+			ans.Why = fmt.Sprintf("about %d of %d records would be read one by one", about, records)
+			break
+		}
+		if set, err = way.run(); errors.Is(err, errPathMany) && q.Plan == "" {
+			f.used, set, err = nil, nil, nil
+			ans.Why = errPathMany.Error()
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		ans.Plan, ans.Lookups, ans.Why = "index", f.used, "asked for"
+		ans.Proved = set.exact >= 0
+		if set = set.to(0); q.Plan == "" {
+			ans.Why = fmt.Sprintf("%d of %d records are candidates", len(set.ids), records)
+			if !ans.Proved && !cheap && float64(len(set.ids)) > pathScanShare*float64(records) {
+				ans.Plan, ans.Proved, set = "scan", false, nil
+				break
+			}
+		}
+		ans.Candidates = int64(len(set.ids))
+	}
+
+	// keep holds the first records of an order that no index has.
+	var kept []pathEntry
+	var keptBytes int64
+	trim := func() {
+		if slices.SortFunc(kept, order); len(kept) > limit+1 {
+			for _, e := range kept[limit+1:] {
+				keptBytes -= int64(len(e.by) + len(e.key) + len(e.val))
+			}
+			clear(kept[limit+1:])
+			kept = kept[:limit+1]
+		}
+	}
+	// see takes a record that is judged, in the order of keys.
+	see := func(key string, val []byte, by string) (bool, error) {
+		if q.Order == nil {
+			return give(key, val)
+		}
+		e := pathEntry{key, by, nil}
+		if resumed && order(e, start) <= 0 {
+			return false, nil
+		}
+		if q.Values {
+			e.val = append([]byte{}, val...)
+		}
+		kept, keptBytes = append(kept, e), keptBytes+int64(len(e.by)+len(e.key)+len(e.val))
+		if len(kept) >= 2*min(limit, recScanMax)+1024 || keptBytes > pathOrderMax {
+			if trim(); keptBytes > pathOrderMax {
+				return true, pathErr("the order would keep more than %d bytes: ask for a smaller limit", pathOrderMax)
+			}
+		}
+		return false, nil
+	}
+	switch {
+	case ans.Plan == "order":
+		if err := f.walk(ctx, walk, backward, resumed, start, order, ans, read, judge, give); err != nil {
+			return nil, err
+		}
+	case set != nil:
+		ids := set.ids
+		if resumed && q.Order == nil {
+			i, _ := slices.BinarySearch(ids, string(idxEscape(nil, after))+"\x00\x01")
+			ids = ids[i:]
+		}
+		for i, id := range ids {
+			if i%1024 == 0 && ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			if q.Order == nil && ans.Rows == limit {
+				if ans.Proved {
+					more = true
+					break
+				}
+			}
+			key := pathKey(id)
+			var val []byte
+			by := ""
+			if !ans.Proved || q.Values || q.Order != nil {
+				if val, err = read(key); err != nil {
+					return nil, err
+				}
+			}
+			if !ans.Proved || q.Order != nil {
+				ok := false
+				if ok, by, err = judge(key, val); err != nil {
+					return nil, err
+				}
+				if !ok {
+					if ans.Refuted++; ans.Proved {
+						return nil, fmt.Errorf("%w: record %q is not what its postings say", errIndexCorrupt, key)
+					}
+					continue
+				}
+			}
+			if stop, err := see(key, val, by); err != nil {
+				return nil, err
+			} else if stop {
+				break
+			}
+		}
+	default:
+		from := docs.part
+		if resumed && q.Order == nil {
+			from += after + "\x00"
+		}
+		it := src.view.iter(from)
+		for it.next() && strings.HasPrefix(it.key, docs.part) {
+			if ans.Read++; ans.Read%1024 == 0 && ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			v, err := recDecode(it.val)
+			if err != nil {
+				return nil, err
+			}
+			val, err := s.recValue(&v)
+			if err != nil {
+				return nil, err
+			}
+			key := it.key[len(docs.part):]
+			ok, by, err := judge(key, val)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				continue
+			}
+			if stop, err := see(key, val, by); err != nil {
+				return nil, err
+			} else if stop {
+				break
+			}
+		}
+		if err := it.err(); err != nil {
+			return nil, err
+		}
+	}
+	if kept != nil {
+		trim()
+		for _, e := range kept {
+			if stop, err := give(e.key, e.val); err != nil {
+				return nil, err
+			} else if stop {
+				break
+			}
+		}
+	}
+	if more {
+		ans.Next = base64.RawURLEncoding.EncodeToString(append(sum[:8:8], last...))
+	}
+	if q.Count {
+		n := int64(ans.Rows)
+		ans.Count, ans.Rows = &n, 0
+	}
+	return ans, nil
+}
+
+// walk gives the records of an answer in the order of an index whose tuple is the value of that order.
+func (f *pathFinder) walk(ctx context.Context, ix *IndexReader, down, resumed bool, start pathEntry, order func(a, b pathEntry) int, ans *PathAnswer,
+	read func(string) ([]byte, error), judge func(string, []byte) (bool, string, error), give func(string, []byte) (bool, error)) error {
+	lo, hi := "", ""
+	from := ""
+	if resumed {
+		from = string(pathCut(IndexValue(start.by)))
+		lo = from
+		if _, cut := pathElem(from); cut { // in a group of cut values the last one may be anywhere
+			lo = from[:len(from)-pathHash]
+		}
+		if down {
+			lo, hi = "", lo+"\xff"
+		}
+	}
+	var group []pathEntry // records whose values have the same beginning and were cut, so that their order is not that of the index
+	same := ""
+	flush := func() (bool, error) {
+		slices.SortFunc(group, order)
+		for _, e := range group {
+			if stop, err := give(e.key, e.val); stop || err != nil {
+				return stop, err
+			}
+		}
+		group, same = nil, ""
+		return false, nil
+	}
+	m := ix.merge(nil, lo, hi, down)
+	prev := ""
+	for n := 0; ; n++ {
+		if n%1024 == 1023 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+		e, ok := m.live()
+		if !ok {
+			break
+		}
+		ans.Lookups[0].Postings++
+		size, cut := pathElem(e.key)
+		at, err := ix.paths.split(e.key)
+		if err != nil {
+			return err
+		}
+		if same != "" && !(cut && strings.HasPrefix(e.key, same)) {
+			if stop, err := flush(); stop || err != nil {
+				return err
+			}
+		}
+		to := pathUpTo(e.key[at:], 0)
+		if to < 0 {
+			return fmt.Errorf("%w: posting %x", errIndexCorrupt, e.key[:min(len(e.key), 64)])
+		}
+		if e.key[:at+to] == prev { // another element with this value
+			continue
+		}
+		prev = e.key[:at+to]
+		key := pathKey(e.key[at:])
+		if resumed && !cut && e.key[:size] == from && order(pathEntry{key: key, by: start.by}, start) <= 0 {
+			continue
+		}
+		val, err := read(key)
+		if err != nil {
+			return err
+		}
+		ans.Candidates++
+		ok, by, err := judge(key, val)
+		if err != nil {
+			return err
+		}
+		x := pathEntry{key, by, val}
+		if !ok || string(pathCut(IndexValue(by))) != e.key[:size] || resumed && order(x, start) <= 0 { // it is not in the answer, or at another value of it
+			ans.Refuted++
+			continue
+		}
+		if cut {
+			same, group = e.key[:size-pathHash], append(group, x)
+			continue
+		}
+		if stop, err := give(key, val); stop || err != nil {
+			return err
+		}
+	}
+	if m.err != nil {
+		return m.err
+	}
+	_, err := flush()
+	return err
+}
+
+// PathPage is a page of an answer.
+type PathPage struct {
+	*PathAnswer
+	Entries []PathRecord `json:"entries"`
+}
+
+// PathRecord is a record of an answer: with its document, if that was asked for, as its bytes are.
+type PathRecord struct {
+	Key   string  `json:"key,omitempty"`
+	Key64 []byte  `json:"key_base64,omitempty"`
+	Value *string `json:"value,omitempty"`
+}
+
+// pathFindOp is POST index-find. The collection is the owner's (ownRecords), and so has to be every index.
+func (s *Store) pathFindOp(ctx context.Context, id string, gen uint64, body []byte, mine func(string) error) (any, error) {
+	var q PathQuery
+	if err := volJSON(body, &q); err != nil {
+		return nil, err
+	}
+	q.most = pathReply
+	page := &PathPage{Entries: []PathRecord{}}
+	var err error
+	page.PathAnswer, err = s.pathFind(ctx, id, gen, q, func(x string) bool { return mine(x) == nil }, func(r Record) error {
+		e := PathRecord{Key: r.Key}
+		if !utf8.ValidString(r.Key) {
+			e.Key, e.Key64 = "", []byte(r.Key)
+		}
+		if q.Values {
+			v := string(r.Value)
+			e.Value = &v
+		}
+		page.Entries = append(page.Entries, e)
+		return nil
+	})
+	return page, err
 }
 
 // =============================================================================
