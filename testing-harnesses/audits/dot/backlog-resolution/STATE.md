@@ -7859,3 +7859,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual01:02 verified426ee57b28936fd01d120087c388a5aec7dec490 tree4a2691c92ebd5f750ad6be882d15e434f31afd08 raw6/6+live, catalog0102. 5420 actual native0, five delta epochs exact native SQL, COW copy cost substantial;5421/5422 active. Count1079. Actual01:03 next bucket-granular COW independent reference drafting.
 
 - Actual01:04:19 5423 reference source staged;5420 actual terminal0 pending outcome publication. Catalog0104 drops5420 terminal, retains5421/5422 and adds5423. Count1079.
+
+- Actual01:05 verified40f2e62f54f2ac5ae39527807b2c50b19c0b6e54 treeb98720f7e3d8f46d881d80db2a51f08f7dc1fb5f raw11/11+live catalog0104,5423 queued57192. 5422 actual native0 24 arms, low-card map lookups21559→47, plain/high-card controls exact. 5421 running. Count1079.
+
+- Actual01:09 5421 scoped native reference terminal0 (252 arms,56 rescues zero added refusal);5422 terminal0 already recorded;5423 running. 5424 direct actual native hash group dictionary key/hash memo test-only source staged. Catalog0110 removes terminal5421/5422, retains5423, adds5424. Count1079.

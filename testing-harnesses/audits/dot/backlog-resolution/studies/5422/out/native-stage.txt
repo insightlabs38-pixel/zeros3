@@ -1,0 +1,28 @@
+=== RUN   TestActualDictionaryGroup5422
+    reference_test.go:224: filedict.parquet fieldproject filteredfalse batch128 batches169 rows21559 groups8 dictRows21559 lookup21559/47 hashBytes157797/334 groupNs4529946/674160
+    reference_test.go:224: filedict.parquet fieldproject filteredfalse batch1024 batches25 rows21559 groups8 dictRows21559 lookup21559/47 hashBytes157797/334 groupNs3622541/152077
+    reference_test.go:224: filedict.parquet fieldproject filteredtrue batch128 batches169 rows20812 groups7 dictRows20812 lookup20812/42 hashBytes150427/294 groupNs2153969/182200
+    reference_test.go:224: filedict.parquet fieldproject filteredtrue batch1024 batches25 rows20812 groups7 dictRows20812 lookup20812/42 hashBytes150427/294 groupNs1583723/613732
+    reference_test.go:224: filedict.parquet fieldfilename filteredfalse batch128 batches169 rows21559 groups21559 dictRows21559 lookup21559/21559 hashBytes949622/949622 groupNs20274267/25700410
+    reference_test.go:224: filedict.parquet fieldfilename filteredfalse batch1024 batches25 rows21559 groups21559 dictRows21559 lookup21559/21559 hashBytes949622/949622 groupNs18291933/29092546
+    reference_test.go:224: filedict.parquet fieldfilename filteredtrue batch128 batches169 rows20812 groups20812 dictRows20812 lookup20812/20812 hashBytes927718/927718 groupNs37807210/39948961
+    reference_test.go:224: filedict.parquet fieldfilename filteredtrue batch1024 batches25 rows20812 groups20812 dictRows20812 lookup20812/20812 hashBytes927718/927718 groupNs19045521/19567038
+    reference_test.go:224: fileplain.parquet fieldproject filteredfalse batch128 batches169 rows21559 groups8 dictRows0 lookup21559/21559 hashBytes157797/157797 groupNs1208106/955591
+    reference_test.go:224: fileplain.parquet fieldproject filteredfalse batch1024 batches25 rows21559 groups8 dictRows0 lookup21559/21559 hashBytes157797/157797 groupNs3388361/1119500
+    reference_test.go:224: fileplain.parquet fieldproject filteredtrue batch128 batches169 rows20812 groups7 dictRows0 lookup20812/20812 hashBytes150427/150427 groupNs830709/1259027
+    reference_test.go:224: fileplain.parquet fieldproject filteredtrue batch1024 batches25 rows20812 groups7 dictRows0 lookup20812/20812 hashBytes150427/150427 groupNs1488445/2071310
+    reference_test.go:224: fileplain.parquet fieldfilename filteredfalse batch128 batches169 rows21559 groups21559 dictRows0 lookup21559/21559 hashBytes949622/949622 groupNs16673048/22968966
+    reference_test.go:224: fileplain.parquet fieldfilename filteredfalse batch1024 batches25 rows21559 groups21559 dictRows0 lookup21559/21559 hashBytes949622/949622 groupNs15547421/11320667
+    reference_test.go:224: fileplain.parquet fieldfilename filteredtrue batch128 batches169 rows20812 groups20812 dictRows0 lookup20812/20812 hashBytes927718/927718 groupNs23027669/21682444
+    reference_test.go:224: fileplain.parquet fieldfilename filteredtrue batch1024 batches25 rows20812 groups20812 dictRows0 lookup20812/20812 hashBytes927718/927718 groupNs12522147/16704365
+    reference_test.go:224: filemixed-null.parquet fieldproject filteredfalse batch128 batches169 rows21559 groups9 dictRows20863 lookup21559/743 hashBytes152717/334 groupNs1272816/147096
+    reference_test.go:224: filemixed-null.parquet fieldproject filteredfalse batch1024 batches25 rows21559 groups9 dictRows20863 lookup21559/743 hashBytes152717/334 groupNs1932399/143668
+    reference_test.go:224: filemixed-null.parquet fieldproject filteredtrue batch128 batches169 rows20370 groups8 dictRows19718 lookup20370/694 hashBytes142542/294 groupNs6567064/166232
+    reference_test.go:224: filemixed-null.parquet fieldproject filteredtrue batch1024 batches25 rows20370 groups8 dictRows19718 lookup20370/694 hashBytes142542/294 groupNs2575714/133998
+    reference_test.go:224: filemixed-null.parquet fieldfilename filteredfalse batch128 batches169 rows21559 groups21559 dictRows6144 lookup21559/21559 hashBytes949622/949622 groupNs15849152/21082868
+    reference_test.go:224: filemixed-null.parquet fieldfilename filteredfalse batch1024 batches25 rows21559 groups21559 dictRows6016 lookup21559/21559 hashBytes949622/949622 groupNs20796781/26007507
+    reference_test.go:224: filemixed-null.parquet fieldfilename filteredtrue batch128 batches169 rows20370 groups20370 dictRows5642 lookup20370/20370 hashBytes908116/908116 groupNs19702174/18351195
+    reference_test.go:224: filemixed-null.parquet fieldfilename filteredtrue batch1024 batches25 rows20370 groups20370 dictRows5545 lookup20370/20370 hashBytes908116/908116 groupNs18942959/22239165
+--- PASS: TestActualDictionaryGroup5422 (3.15s)
+PASS
+ok  	command-line-arguments	3.196s
