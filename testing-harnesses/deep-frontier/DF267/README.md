@@ -26,7 +26,7 @@ asked for, where a pattern is selective); **the pattern first, as a set of keys,
 | 3.85M triples, 545 MB of text | load | export | canonical digest | store |
 |---|---|---|---|---|
 | zeros3 (peak 968 MB) | 21.2 s | **5.6 s** | **9.7 s** | **294 MB** |
-| Oxigraph's store (peak 2017 MB) | **8.3 s** | 15.5 s | (in memory: 51 s with the load) | 597 MB |
+| Oxigraph's store (peak 2017 MB) | **8.3 s** | 15.5 s | (in memory, one run beside another process: 51 s with the load) | 597 MB |
 
 A patch of 3 quads: 1.4-1.6 ms and 103-115 KB; with the sheet in the same decision 3.6-4.0 ms and 150-185 KB. Refresh after 100 patches: 16-18 ms against 1053 ms for a sheet made anew, with equal rows.
 
