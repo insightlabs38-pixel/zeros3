@@ -8147,3 +8147,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:11 verified3da8001c6a2a3298234a8370c1caeb172397c998 tree6bbfb6adfa7ac36c0f40ecb460d82ff06c18b1f4 raw19/19+live,10 changed plus9 identical, exact identity/parent. Accepted1106. 5552 terminal native large spill census0; 5553/5555 native queue.
 
 - 08:14 UTC: 5552 large spill native terminal0 held;5553 persisted landmark fixture env setup failure retained; same exact source5557 corrected runner and5556 offline path witness source prepared. Catalog0814 removes5552/5553 adds5557/5556 behind current5555. 0810 verified19/19+live accepted1106. No cumulative.
+
+- Actual08:16 verified92309e9bab8f6a08a9c76eb914331a65ddb9b5a8 tree5922569c82fec3ad3884a84d88b630edf2323b46 raw28/28+live,18 changed plus10 identical, exact identity/parent. Count1106. 5555 compile failed unused fmt; preserve original and correct separately;5557 then5556 queued.
+
+- 08:17 UTC: corrected5558 source prepared;5557 and5556 running/queued under single native lock. Catalog0817 replaces terminal5555 with5558, count1106 unchanged.
