@@ -332001,6 +332001,13 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 		writeRecordsError(w, err)
 		return
 	}
+	if d, ok := reply.(*DocumentReply); ok { // section 16zz30
+		if data, err := docMarshal(d); err == nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.Write(data)
+			return
+		}
+	}
 	writeSyncJSON(w, http.StatusOK, reply)
 }
 
@@ -334959,6 +334966,8 @@ type TypedOp struct {
 	Set   []TypedCell // put, insert, update: fields outside the key
 	If    string      // absent | present | ""
 	Where []TypedCell // the row is there and has these values (TypedMissing, TypedNull too)
+
+	keep bool // put: fields that are not set stay as they are in a row that is there (section 16zz30)
 }
 
 // TypedBatch is one atomic change: schema changes, then rows checked against the schema they give, in one generation or none.
@@ -335429,7 +335438,7 @@ func (t *TypedReader) stageRows(b *TypedBatch) (*RecordBatch, *recTyped, *TypedB
 			same := had
 			for j, i := range x.vals {
 				f, v := &x.Fields[i], &vals[j]
-				if !given[j] && o.Op == "update" {
+				if !given[j] && (o.Op == "update" || o.keep && had) {
 					*v = row.Values[j]
 				} else if !given[j] && f.Default != nil {
 					*v = *f.Default
@@ -336362,7 +336371,7 @@ func recordsTarget(cmd, dir string, online func() (syncClientConfig, bool), writ
 			if err != nil {
 				return nil, err
 			}
-			return json.Marshal(v)
+			return docMarshal(v)
 		}, func() error {
 			err := s.Close()
 			lock.release()
@@ -419456,7 +419465,7 @@ func runRDF(args []string) {
 // field, archives, retention and transactions as every typed row has them, beside other fields; nothing here is a store of its own. What is new is the value and how a part of it is found.
 //
 // Meaning. null, true, false, numbers, strings, arrays and objects. Two documents are equal if their values are, and then their bytes are, too:
-//   - A number is its value, exactly: 1, 1.0 and 10e-1 are one number, -0 is 0, 0.1 is a tenth. It has at most docMaxDigits digits and lies between 1e-docMaxPower and 1e+docMaxPower.
+//   - A number is its value, exactly: 1, 1.0 and 10e-1 are one number, -0 is 0, 0.1 is a tenth. It has at most docMaxDigits digits and its first digit stands at 10^-docMaxPower to 10^docMaxPower.
 //   - A string is a sequence of Unicode characters, as given: no normalization. Half a surrogate pair, bytes that are not UTF-8 and a byte order mark are refused, not repaired.
 //   - The members of an object have no order (here they stand by the bytes of their names) and each name once. A text with a name twice is refused, unless the writer says that the first or the last counts.
 //   - null is a value. A member that is not there is missing, and that is another thing. A row without a document is an optional field without a value; the field itself is never null.
@@ -419658,7 +419667,7 @@ func docAppendNumber(b []byte, s []byte) ([]byte, error) {
 	all := len(digits)
 	digits = bytes.TrimRight(digits, "0")
 	power += int64(all - len(digits))
-	if wide || len(digits) > docMaxDigits || power+int64(len(digits)) > docMaxPower || power+int64(len(digits)) < -docMaxPower {
+	if first := power + int64(len(digits)) - 1; wide || len(digits) > docMaxDigits || first > docMaxPower || first < -docMaxPower {
 		return b, fmt.Errorf("%w: a number has at most %d digits and a magnitude from 1e-%d to 1e%d", errDocumentText, docMaxDigits, docMaxPower, docMaxPower)
 	}
 	if power >= 0 && power+int64(len(digits)) <= 19 {
@@ -420167,6 +420176,7 @@ func (d Doc) parts(h *docHead, g *docGroup, p *docParts) error {
 		}
 		r := typedBuf{b: b}
 		names, vals := uint64(0), uint64(0)
+		p.name[0], p.val[0] = 0, 0 // p had another group before
 		for i := range g.n {
 			if h.obj {
 				l := r.uvarint()
@@ -420517,7 +420527,7 @@ func (x *docNumeric) canonical() bool {
 	}
 	d := x.digits()
 	n := int64(len(d))
-	if d[n-1] == '0' || n > docMaxDigits || x.power+n > docMaxPower || x.power+n < -docMaxPower {
+	if d[n-1] == '0' || n > docMaxDigits || x.power+n-1 > docMaxPower || x.power+n-1 < -docMaxPower {
 		return false
 	}
 	if x.power < 0 || x.power+n > 19 {
@@ -421024,8 +421034,9 @@ func (n *relNode) follow(x *relEval, b *RelBatch, sel []int32, a *RelCol) {
 				if k, err = d.Kind(); err == nil {
 					v = TypedBytes(k.String())
 				}
-			case "doc_len": // of an array or object
+			case "doc_len": // of an array or object; null for anything else
 				var k DocKind
+				v.State = TypedNull
 				if k, err = d.Kind(); err == nil && (k == DocArray || k == DocObject) {
 					var l int
 					l, err = d.Len()
@@ -421289,7 +421300,7 @@ func (s *Store) DocumentsCommit(id string, b *DocumentBatch) (*DocumentResult, e
 		if to.Key, err = x.docKey(o.ID); err != nil {
 			return err
 		}
-		to.Op, to.If = o.Op, o.If
+		to.Op, to.If, to.keep = o.Op, o.If, true
 		if o.Version != "" {
 			sum, err := decodeHexSHA256(o.Version)
 			if err != nil {
@@ -421418,6 +421429,18 @@ func (r *DocumentsReader) id(b []byte, tuple string) []byte {
 		k = k[1 : len(k)-1]
 	}
 	return append(b, k...)
+}
+
+// docMarshal is json.Marshal, but for answers that hold documents: these leave as they are, without the escapes for HTML.
+func docMarshal(v any) ([]byte, error) {
+	if _, ok := v.(*DocumentReply); !ok {
+		return json.Marshal(v)
+	}
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	err := enc.Encode(v)
+	return bytes.TrimSuffix(b.Bytes(), []byte{'\n'}), err
 }
 
 // reply appends a document as an answer has it.

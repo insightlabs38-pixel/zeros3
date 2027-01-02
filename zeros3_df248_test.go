@@ -562,7 +562,7 @@ func TestDF248Admission(t *testing.T) {
 	wide[4] = vecF64
 	row, _, err := rd.record(typedPartRow + tuple(500))
 	mustOK(t, err)
-	mark := recTyped{1, schema.hash, 121, true}
+	mark := recTyped{1, schema.hash, 121, true, false}
 	with := func(f func(*recTyped)) recTyped { m := mark; f(&m); return m }
 	cases := []struct {
 		name string
