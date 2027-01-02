@@ -1,0 +1,17 @@
+=== RUN   TestNativeHeldProbeProjection5450
+    reference_test.go:187: budget1048576 dynamictrue rows59 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v order by p.id,h.id"
+    reference_test.go:188: budget1048576 dynamictrue rows59 query"select p.filename,h.label,p.id,p.v,h.id,p.project from h join p on h.v=p.v order by p.id,h.id"
+    reference_test.go:189: budget1048576 dynamicfalse rows59 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v+0 order by p.id,h.id"
+    reference_test.go:187: budget1048576 dynamictrue rows20 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v order by p.id,h.id limit 20"
+    reference_test.go:188: budget1048576 dynamictrue rows20 query"select p.filename,h.label,p.id,p.v,h.id,p.project from h join p on h.v=p.v order by p.id,h.id limit 20"
+    reference_test.go:189: budget1048576 dynamicfalse rows20 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v+0 order by p.id,h.id limit 20"
+    reference_test.go:187: budget4194304 dynamictrue rows59 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v order by p.id,h.id"
+    reference_test.go:188: budget4194304 dynamictrue rows59 query"select p.filename,h.label,p.id,p.v,h.id,p.project from h join p on h.v=p.v order by p.id,h.id"
+    reference_test.go:189: budget4194304 dynamicfalse rows59 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v+0 order by p.id,h.id"
+    reference_test.go:187: budget4194304 dynamictrue rows20 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v order by p.id,h.id limit 20"
+    reference_test.go:188: budget4194304 dynamictrue rows20 query"select p.filename,h.label,p.id,p.v,h.id,p.project from h join p on h.v=p.v order by p.id,h.id limit 20"
+    reference_test.go:189: budget4194304 dynamicfalse rows20 query"select p.filename,h.label,p.id,p.v,h.id,p.project from p join h on p.v=h.v+0 order by p.id,h.id limit 20"
+    reference_test.go:202: dynamic arms8 matches59 cancellation exact
+--- PASS: TestNativeHeldProbeProjection5450 (1.08s)
+PASS
+ok  	command-line-arguments	1.095s

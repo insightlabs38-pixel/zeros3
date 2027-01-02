@@ -1,0 +1,2 @@
+# Independent native runtime probe projection holdout
+Exact 5444 candidate. Twelve independent wide mixed-text/integer projection query arms at 1 and 4 MiB memory budgets, 1 MiB spill, reversed FROM, ordered and limited output checked against Go reference. Eight dynamic arms, 59 actual pair multiplicities and 20-row limits; computed and cancellation controls exact. Native exit0,1.095s. Main candidate normal/race/replay qualification in 5444, no duplicate count.
