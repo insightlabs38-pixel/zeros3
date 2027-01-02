@@ -117,17 +117,17 @@ func TestNativePinnedAnswerCache5418(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer src.Close()
-	g, e := gzip.NewReader(src)
+	gz, e := gzip.NewReader(src)
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer g.Close()
+	defer gz.Close()
 	type raw struct {
 		Project string `json:"project"`
 		T, V    int64
 	}
 	var events []raw
-	sc := bufio.NewScanner(g)
+	sc := bufio.NewScanner(gz)
 	sc.Buffer(make([]byte, 65536), 1<<20)
 	for sc.Scan() {
 		var v raw

@@ -1,0 +1,7 @@
+# command-line-arguments [command-line-arguments.test]
+./reference_test.go:230:18: cannot use 2nd function result (value of type [][]byte) as *gzip.Reader value in multiple assignment
+./reference_test.go:231:56: cannot use g (variable of type *gzip.Reader) as [][]byte value in argument to equal5418
+./reference_test.go:269:17: cannot use 2nd function result (value of type [][]byte) as *gzip.Reader value in multiple assignment
+./reference_test.go:270:36: cannot use g (variable of type *gzip.Reader) as [][]byte value in argument to equal5418
+FAIL	command-line-arguments [build failed]
+FAIL
