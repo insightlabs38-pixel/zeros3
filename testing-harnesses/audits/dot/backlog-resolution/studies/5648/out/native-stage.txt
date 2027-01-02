@@ -1,0 +1,19 @@
+=== RUN   TestRDFRoleFirstEncounter5648
+=== RUN   TestRDFRoleFirstEncounter5648/[__]
+    reference_test.go:284: doc0 scope"" rows15 inserted13 vertices14 edges13 exact
+    reference_test.go:284: doc1 scope"" rows15 inserted7 vertices18 edges20 exact
+    reference_test.go:284: doc2 scope"" rows15 inserted7 vertices22 edges27 exact
+=== RUN   TestRDFRoleFirstEncounter5648/[shared_shared_different]
+    reference_test.go:284: doc0 scope"shared" rows15 inserted13 vertices14 edges13 exact
+    reference_test.go:284: doc1 scope"shared" rows15 inserted0 vertices14 edges13 exact
+    reference_test.go:284: doc2 scope"different" rows15 inserted7 vertices18 edges20 exact
+=== RUN   TestRDFRoleFirstEncounter5648/[_shared_shared]
+    reference_test.go:284: doc0 scope"" rows15 inserted13 vertices14 edges13 exact
+    reference_test.go:284: doc1 scope"shared" rows15 inserted7 vertices18 edges20 exact
+    reference_test.go:284: doc2 scope"shared" rows15 inserted0 vertices18 edges20 exact
+--- PASS: TestRDFRoleFirstEncounter5648 (0.02s)
+    --- PASS: TestRDFRoleFirstEncounter5648/[__] (0.01s)
+    --- PASS: TestRDFRoleFirstEncounter5648/[shared_shared_different] (0.01s)
+    --- PASS: TestRDFRoleFirstEncounter5648/[_shared_shared] (0.01s)
+PASS
+ok  	command-line-arguments	0.032s
