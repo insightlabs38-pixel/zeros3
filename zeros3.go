@@ -104,166 +104,170 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      756    Content-defined chunking (CDC)
-//     1545    Content-addressed chunk storage (CAS)
-//     3741    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13331    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14656    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15866    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17700    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18998    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21152    Code records: machine code by the fields of its instructions (DF193)
-//    24560    Small-object segments (inline manifests, store level 11)
-//    26312    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27142    Manifests (immutable, JSON)
-//    28104    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29677    Visibility journal (append-only, checksummed)
-//    32299    Store: format, namespace, and object CRUD
-//    33314    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36244    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37784    Folded journal history: runs of what a range still means (DF144)
-//    42128    Version history/restore, history pruning, ListObjectsV2
-//    42980    SigV4 authentication (header and presigned-URL)
-//    44300    Request payload checksums and S3-shaped XML error/response types
-//    45034    HTTP routing and S3 operation handlers
-//    46289    Conditional operations (PUT/GET/HEAD preconditions)
-//    46513    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47691    Durable operation receipts (DF146)
-//    49999    CopyObject
-//    50324    Multipart upload
-//    52469    Stats and reachability scanning
-//    58629    Verify
-//    59515    Store locking and safe offline GC
-//    59867    Offline compaction (`zeros3 compact`)
-//    61664    Pack reclamation and repacking (`zeros3 repack`)
-//    64481    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64941    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70910    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71862    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72814    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    74159    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80496    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    84188    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85481    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    86132    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    87145    Delta sync client, credentials, and parallel transfer
-//    92124    Bulk logical-chunk transport (v2)
-//    93087    Recursive directory sync
-//    94052    Remote replication (`zeros3 replicate`)
-//    95434    Peer-assisted corruption repair (`zeros3 repair`)
-//    96420    Namespace (prefix/bucket) replication
-//    99352    Copy-on-write namespace fork (`zeros3 fork`)
-//    99560    Snapshots and restore
-//   102391    Structural diff and inspect (introspection)
-//   102959    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103730    Bundles read in place, tar streams, online export (DF151)
-//   105321    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   109149    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   112226    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113629    Portable snapshot bundles (`zeros3 bundle`)
-//   115647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116532    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136777    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137651    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152541    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161666    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162874    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163989    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   165212    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165545    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   167116    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   168353    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169808    Verified decoded-window cache (B9)
-//   172581    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173926    Windowed and estimated similarity deltas (extracted dcore)
-//   176615    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184806    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   191078    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   194192    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   196482    Metadata mended in place, and kept beside a store without domains (DF201)
-//   198296    Recovery files: redundancy for archives and other kept files (DF201)
-//   198822    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
-//   199626    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   200826    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   206313    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   208899    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   210364    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   216480    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   218652    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   220591    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   223496    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   225355    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   226511    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   229960    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   233396    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   235430    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   237505    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   240506    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   243150    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   244059    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   246067    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   248181    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   249450    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   252001    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   253373    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   255851    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   258791    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261990    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   264103    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   267211    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   268281    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   269485    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   271779    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274936    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   276841    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277992    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   279849    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   281086    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283990    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   285282    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   286524    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   288289    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   289218    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   290158    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   290998    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   292827    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   294605    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
-//   295633    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   300556    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   301634    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   304189    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   305717    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   305966    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   307799    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   310124    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   312179    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   313919    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   316080    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   324452    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   329188    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   332428    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
-//   332671    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
-//   336435    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
-//   339279    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
-//   340427    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
-//   343260    Vectors: dense and sparse fields of typed collections in packed blocks, exact distances, nearest rows, portable files (`zeros3 typed nearest`, DF248)
-//   346038    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
-//   349393    Nearest rows that a predicate selects: exact, or a walk through the predicate's part of a graph (`zeros3 records nearest`, DF250)
-//   350357    Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)
-//   353099    Cells: vector indexes whose pages are read in few steps, for stores larger than memory or far away, reads asked for together (`zeros3 vectors index-build -kind cells`, DF252)
-//   354855    Compact vector indexes: cells of rows, codes of 1 to 8 bits with sure and likely bounds, exact distances from the rows (`zeros3 vectors index-build -kind quant`, DF253)
-//   357413    Vector indexes at scale: builds in parts that go on where they were cut, beside an index that answers; repair of links, packing (DF254)
-//   359330    Vectors in tiers: ways to an answer priced by where the content is, complete answers by codes, budgets of remote reads, vector snapshots (`zeros3 vectors`, DF255)
-//   361536    Relations: typed batches over record collections, tables and Parquet files, expressions, scans (`zeros3 relation`, DF256)
-//   366703    Relations joined, grouped, made distinct and ordered within a budget of memory, spilling (`zeros3 records relate`, DF257)
-//   372179    Query plans: samples and leaf facts by digest, joins, orders of joins, late fields, learned prices (`zeros3 records plan`, DF258)
-//   376710    Queries in a part of SQL over collections and tables at one instant: text, plans, streamed and kept answers (`zeros3 sql`, DF259)
-//   383750    Property graphs: vertices and edges of their own identity, both directions, keys and labels under one root, loads, checks (`zeros3 graph`, DF260)
-//   389092    Adjacency: the edges of a graph by their ends, outgoing and incoming, in compressed pages bound to one generation (`zeros3 records adjacency`, DF261)
-//   393217    Traversals: what edges reach, shortest paths with exact witnesses, walks of patterns (`zeros3 traverse`, DF262)
-//   397107    Graph patterns in SQL over declared and native graphs, joined with tables; forks, merges, archives and GraphML of graphs (`zeros3 sql -graph`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)
-//   403168    CLI dispatch, HTTP server/startup, and main
-//   423948    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      760    Content-defined chunking (CDC)
+//     1549    Content-addressed chunk storage (CAS)
+//     3745    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13335    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14660    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15870    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17704    Numeric records: arrays of integers and floats coded by value (DF139)
+//    19002    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21156    Code records: machine code by the fields of its instructions (DF193)
+//    24564    Small-object segments (inline manifests, store level 11)
+//    26316    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27146    Manifests (immutable, JSON)
+//    28108    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29681    Visibility journal (append-only, checksummed)
+//    32303    Store: format, namespace, and object CRUD
+//    33318    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36248    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37788    Folded journal history: runs of what a range still means (DF144)
+//    42132    Version history/restore, history pruning, ListObjectsV2
+//    42984    SigV4 authentication (header and presigned-URL)
+//    44304    Request payload checksums and S3-shaped XML error/response types
+//    45038    HTTP routing and S3 operation handlers
+//    46293    Conditional operations (PUT/GET/HEAD preconditions)
+//    46517    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47695    Durable operation receipts (DF146)
+//    50003    CopyObject
+//    50328    Multipart upload
+//    52473    Stats and reachability scanning
+//    58633    Verify
+//    59519    Store locking and safe offline GC
+//    59871    Offline compaction (`zeros3 compact`)
+//    61668    Pack reclamation and repacking (`zeros3 repack`)
+//    64485    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64945    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70914    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71866    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72818    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    74163    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80500    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    84192    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85485    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    86136    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    87149    Delta sync client, credentials, and parallel transfer
+//    92130    Bulk logical-chunk transport (v2)
+//    93093    Recursive directory sync
+//    94058    Remote replication (`zeros3 replicate`)
+//    95440    Peer-assisted corruption repair (`zeros3 repair`)
+//    96426    Namespace (prefix/bucket) replication
+//    99358    Copy-on-write namespace fork (`zeros3 fork`)
+//    99566    Snapshots and restore
+//   102397    Structural diff and inspect (introspection)
+//   102965    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103736    Bundles read in place, tar streams, online export (DF151)
+//   105327    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   109155    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   112232    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113635    Portable snapshot bundles (`zeros3 bundle`)
+//   115653    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116538    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136783    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137657    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152547    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161672    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162880    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163995    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   165218    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165551    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   167122    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   168359    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169814    Verified decoded-window cache (B9)
+//   172587    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173932    Windowed and estimated similarity deltas (extracted dcore)
+//   176621    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184812    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   191084    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   194198    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   196488    Metadata mended in place, and kept beside a store without domains (DF201)
+//   198302    Recovery files: redundancy for archives and other kept files (DF201)
+//   198828    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   199632    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   200832    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   206319    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   208905    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   210370    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   216486    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   218658    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   220597    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   223502    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   225361    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   226517    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   229966    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   233402    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   235436    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   237511    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   240512    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   243156    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   244065    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   246073    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   248187    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   249456    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   252007    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   253379    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255857    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   258797    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261996    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   264109    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   267217    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   268287    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   269491    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   271785    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274942    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276847    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277998    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279855    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   281092    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   284000    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   285292    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   286534    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   288299    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   289228    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   290168    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   291008    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   292837    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   294615    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
+//   295643    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   300566    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   301644    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   304199    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   305727    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   305976    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   307809    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   310134    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   312189    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   313929    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   316090    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   324462    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   329198    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   332469    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
+//   332712    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
+//   336487    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
+//   339331    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
+//   340479    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
+//   343315    Vectors: dense and sparse fields of typed collections in packed blocks, exact distances, nearest rows, portable files (`zeros3 typed nearest`, DF248)
+//   346093    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
+//   349451    Nearest rows that a predicate selects: exact, or a walk through the predicate's part of a graph (`zeros3 records nearest`, DF250)
+//   350415    Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)
+//   353157    Cells: vector indexes whose pages are read in few steps, for stores larger than memory or far away, reads asked for together (`zeros3 vectors index-build -kind cells`, DF252)
+//   354913    Compact vector indexes: cells of rows, codes of 1 to 8 bits with sure and likely bounds, exact distances from the rows (`zeros3 vectors index-build -kind quant`, DF253)
+//   357471    Vector indexes at scale: builds in parts that go on where they were cut, beside an index that answers; repair of links, packing (DF254)
+//   359388    Vectors in tiers: ways to an answer priced by where the content is, complete answers by codes, budgets of remote reads, vector snapshots (`zeros3 vectors`, DF255)
+//   361594    Relations: typed batches over record collections, tables and Parquet files, expressions, scans (`zeros3 relation`, DF256)
+//   366761    Relations joined, grouped, made distinct and ordered within a budget of memory, spilling (`zeros3 records relate`, DF257)
+//   372287    Query plans: samples and leaf facts by digest, joins, orders of joins, late fields, learned prices (`zeros3 records plan`, DF258)
+//   376818    Queries in a part of SQL over collections and tables at one instant: text, plans, streamed and kept answers (`zeros3 sql`, DF259)
+//   383946    Property graphs: vertices and edges of their own identity, both directions, keys and labels under one root, loads, checks (`zeros3 graph`, DF260)
+//   389362    Adjacency: the edges of a graph by their ends, outgoing and incoming, in compressed pages bound to one generation (`zeros3 records adjacency`, DF261)
+//   393488    Traversals: what edges reach, shortest paths with exact witnesses, walks of patterns (`zeros3 traverse`, DF262)
+//   397378    Graph patterns in SQL over declared and native graphs, joined with tables; forks, merges, archives and GraphML of graphs (`zeros3 sql -graph`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)
+//   403473    Graph analytics: components, ranks, levels, distances and products over one generation of a graph, kept as results bound to it (`zeros3 graph analytics`, DF264)
+//   407340    Joins of many inputs at once: a variable after the other, over edges by vertex and ordered rows; counts and groups without listing (`zeros3 sql`, DF265)
+//   411066    Graphs in time: events by revision, an interval index, results at an instant brought on by differences (`zeros3 graph temporal`, DF266)
+//   415160    RDF datasets as graphs, canonical form and patches; sheets of rows and vectors bound to a graph; the nearest among what a query names (`zeros3 rdf`, `zeros3 graph sheet`, DF267)
+//   419389    CLI dispatch, HTTP server/startup, and main
+//   440171    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -159750,7 +159754,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "6a4f3ef8609a37a1714e4f6db86158d104bab014c74a77c284e457cc8e95e6b3"
+const rgProducerSource = "26e17c831e7f5c8930db84798fff3d3faff5fa9c7e0574e1100ee2d2dec39bf2"
 
 // END rgProducerSource
 
@@ -366949,6 +366953,13 @@ func (m *bagMem) charge(n int64) {
 	m.mu.Unlock()
 }
 
+// inUse is what is charged; other goroutines may charge at the same time.
+func (m *bagMem) inUse() int64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.used
+}
+
 // over reports that what could not wait went over the limit: then pages are not used again until something was let go of.
 func (m *bagMem) over() bool {
 	m.mu.Lock()
@@ -368368,7 +368379,7 @@ func (j *bagJoin) keep(row []byte) error {
 
 // roomForScreen takes memory for the filter while there is some: once the held rows are an eighth of the budget.
 func (j *bagJoin) roomForScreen() {
-	if j.bloom != nil || j.m.used < j.m.limit/4 {
+	if j.bloom != nil || j.m.inUse() < j.m.limit/4 {
 		return
 	}
 	for i := range j.parts {
@@ -369655,6 +369666,7 @@ type bagGroups struct {
 	level  int
 	parts  [bagParts]bagTablePart
 	pinned int
+	times  uint64 // how often the row that is added is there; 0: once
 }
 
 func bagGroupsOf(m *bagMem, st *BagStats, aggs []bagAgg, size, level int) *bagGroups {
@@ -369896,14 +369908,22 @@ func (t *bagGroups) add(p *bagTablePart, a *bagAgg, state []byte, cols []tqCol, 
 	if a.field >= 0 && cols[a.field].state[r] != TypedPresent {
 		return
 	}
-	n := binary.LittleEndian.Uint64(s)
-	binary.LittleEndian.PutUint64(s, n+1)
+	n, times := binary.LittleEndian.Uint64(s), max(t.times, 1)
+	binary.LittleEndian.PutUint64(s, bagPlus(n, times))
 	switch a.kind {
 	case bagSumInt:
 		x := cols[a.field].n[r]
+		if times > 1 {
+			lo, mid, hi := bagTimes(x, times)
+			bagAdd192(s[8:], lo, mid, hi)
+			break
+		}
 		bagAdd192(s[8:], x.lo, uint64(x.hi), uint64(x.hi>>63))
 	case bagSumReal:
-		t.addReal(p, s[8:], cols[a.field].f[r])
+		x := cols[a.field].f[r]
+		for ; times > 0; times &= times - 1 { // the sum is exact, and so are these parts
+			t.addReal(p, s[8:], math.Ldexp(x, bits.TrailingZeros64(times)))
+		}
 	case bagLeast:
 		c := &cols[a.field]
 		switch a.class {
@@ -370017,7 +370037,7 @@ func (t *bagGroups) merge(p *bagTablePart, state, from, blobs []byte) {
 		a := &t.aggs[k]
 		s, f := state[a.at:], from[a.at:]
 		n, m := binary.LittleEndian.Uint64(s), binary.LittleEndian.Uint64(f)
-		binary.LittleEndian.PutUint64(s, n+m)
+		binary.LittleEndian.PutUint64(s, bagPlus(n, m))
 		if m == 0 {
 			continue
 		}
@@ -370066,10 +370086,34 @@ func (t *bagGroups) merge(p *bagTablePart, state, from, blobs []byte) {
 	}
 }
 
+var errBagCount = errors.New("relation: a count of rows has more than 63 bits")
+
+// bagPlus adds counts; what is too much stays so.
+func bagPlus(a, b uint64) uint64 {
+	if a += b; a >= 1<<63 {
+		return 1 << 63
+	}
+	return a
+}
+
+// bagTimes is x times n, which has less than 2^63, in 192 bits.
+func bagTimes(x typedI128, n uint64) (lo, mid, hi uint64) {
+	h, l := bits.Mul64(x.lo, n)
+	top, m := bits.Mul64(uint64(x.hi), n)
+	if x.hi < 0 {
+		top -= n
+	}
+	mid, c := bits.Add64(h, m, 0)
+	return l, mid, top + c
+}
+
 // result puts the value of an aggregate into row r of c.
 func (t *bagGroups) result(p *bagTablePart, a *bagAgg, state []byte, c *tqCol, r int, arena *bagArena) error {
 	s := state[a.at:]
 	n := binary.LittleEndian.Uint64(s)
+	if n >= 1<<63 {
+		return errBagCount
+	}
 	if a.op == "count" {
 		c.state[r], c.n[r] = TypedPresent, typedI128{0, n}
 		return nil
@@ -370273,6 +370317,7 @@ type bagGroup struct {
 	page    int // in a stream: the groups that are given
 	off     int
 	stateAt uint64
+	weight  int // the field that says how often a row is there, and 1; 0: once (section 16zz27)
 }
 
 // bagGroupBy groups the rows of in by keys; its fields are the keys and then the aggregates. Without aggregates it gives distinct keys.
@@ -370448,11 +370493,15 @@ func (g *bagGroup) read() error {
 			if err != nil {
 				return err
 			}
+			if g.weight > 0 {
+				g.t.times = b.cols[g.weight-1].n[r].lo
+			}
 			for k := range g.aggs {
 				if !g.aggs[k].distinct {
 					g.t.add(p, &g.aggs[k], state, b.cols, r)
 				}
 			}
+			g.t.times = 0
 			for k, f := range g.onceOf {
 				if b.cols[f].state[r] != TypedPresent {
 					continue
@@ -378131,6 +378180,11 @@ type sqlRel struct {
 	near   *sqlNearest
 	ask    bool // scan: of a few keys, which are its first condition
 	sure   bool // join, semi: nearly all rows have a match; inner: every row has exactly one
+
+	// section 16zz27
+	meet   *mwPlan
+	verts  *mwVerts // rows that are the edges of a graph, by vertex
+	weight int      // group: the column that says how often a row is there, and 1
 }
 
 // sqlField is a column that a source has.
@@ -380311,7 +380365,9 @@ type sqlPlanner struct {
 	b      *sqlBinder
 	memory int64
 	// order joins relations that must all be joined, with the conditions between them.
-	order func(p *sqlPlanner, l []*sqlRel, conj []*sqlExpr) *sqlRel
+	order   func(p *sqlPlanner, l []*sqlRel, conj []*sqlExpr) *sqlRel
+	counted bool                           // what push is called for only wants to know how often rows are there (section 16zz27)
+	edges   func(t *Relation) []*AdjReader // indexes that answer for a collection's rows as edges, if it is known
 }
 
 // plan rewrites a bound query: conditions go to where the rows come from, and joins get an order.
@@ -380350,6 +380406,8 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 	c := *r
 	r = &c
 	r.in = slices.Clone(r.in)
+	counted := p.counted
+	p.counted = counted && (r.op == "filter" || r.op == "project") || r.op == "group"
 	switch r.op {
 	case "filter":
 		var sets []map[int]bool
@@ -380362,7 +380420,7 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 		}
 		down, stay := part(own, func(*sqlExpr) bool { return true })
 		return over(p.push(r.in[0], down), stay)
-	case "scan", "one":
+	case "scan", "one", "meet":
 		return over(r, conj)
 	case "walk", "steps":
 		return p.pushGraph(r, conj)
@@ -380445,6 +380503,9 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 			}
 			r.in[i] = p.push(in, l)
 		}
+		if len(down) > 0 {
+			r.verts = nil
+		}
 		return over(r, stay)
 	}
 	left, right := sqlSetOf(r.in[0].out), sqlSetOf(r.in[1].out)
@@ -380481,10 +380542,23 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 				}
 			}
 		}
+		many, ends := slices.Clone(l), slices.Clone(between)
 		for i := range l {
+			if r := p.byVertex(l[i], down[i]); r != nil {
+				many[i] = r
+				ends = append(ends, r.verts.ends(down[i])...)
+			} else if v := l[i].plain(); v != nil && len(down[i]) > 0 { // what is said of the ends of edges alone is not for the scan, if many are joined at once
+				var more []*sqlExpr
+				if more, many[i] = v.ends(down[i]), nil; len(more) == len(down[i]) {
+					many[i], ends = l[i], append(ends, more...)
+				}
+			}
 			l[i] = p.push(p.among(l, down, between, i), down[i])
+			if many[i] == nil || many[i].plain() == nil {
+				many[i] = l[i]
+			}
 		}
-		j := p.order(p, l, between)
+		j := p.meet(many, ends, l, p.order(p, l, between), counted)
 		if !slices.Equal(j.out, r.out) {
 			x := *j // the same columns in another order: everything above goes by numbers
 			j = &x
@@ -380697,6 +380771,9 @@ func (p *sqlPlanner) pruned(r *sqlRel, need map[int]bool) *sqlRel {
 	if r.op == "hop" || r.op == "steps" {
 		return p.pruneGraph(r, need)
 	}
+	if r.op == "meet" {
+		return p.pruneMeet(r, need)
+	}
 	if x := p.unmet(r, need); x != nil {
 		return p.pruned(x, need)
 	}
@@ -380755,6 +380832,13 @@ func (p *sqlPlanner) pruned(r *sqlRel, need map[int]bool) *sqlRel {
 			}
 		}
 		r.out, r.aggs = out, aggs
+		least := !slices.ContainsFunc(aggs, func(a sqlAgg) bool { return !a.distinct && a.op != "min" && a.op != "max" })
+		id := 0
+		if x, ok := p.weigh(r.in[0], least, &id); ok {
+			if r.in = []*sqlRel{x}; !least {
+				r.weight, below[id] = id+1, true
+			}
+		}
 	case "union":
 		l := make([]*sqlRel, len(r.in))
 		var out []int
@@ -381227,6 +381311,8 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 			}
 			fmt.Fprintf(out, "; #%d = %s(%s)", r.out[len(r.exprs)+i], a.op, arg)
 		}
+	case "meet":
+		b.explainMeet(out, r)
 	case "walk", "hop", "steps":
 		b.explainGraph(out, r)
 	case "nearest":
@@ -381260,7 +381346,13 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 		fmt.Fprintf(out, " [about %.0f rows]", r.est)
 	}
 	out.WriteByte('\n')
-	for _, in := range r.in {
+	for i, in := range r.in {
+		if r.op == "meet" {
+			if v := r.met(i, r.needs()); v != nil {
+				b.explainVerts(out, v, in, depth+1)
+				continue
+			}
+		}
 		b.explain(out, in, depth+1)
 	}
 }
@@ -381787,7 +381879,7 @@ func (s *Store) sqlAsk(ctx context.Context, req *SQLRequest) (x *sqlQuestion, er
 	for i, id := range r.out {
 		x.head.Columns = append(x.head.Columns, SQLColumn{names[i], sqlTypeName(x.b.cols[id].typ), x.b.cols[id].null})
 	}
-	p := &sqlPlanner{b: x.b, order: s.sqlOrder, memory: cmp.Or(req.Memory, bagDefaultMemory)}
+	p := &sqlPlanner{b: x.b, order: s.sqlOrder, memory: cmp.Or(req.Memory, bagDefaultMemory), edges: s.mwIndexes(ctx, x.held)}
 	for _, r := range x.b.before {
 		x.before = append(x.before, p.plan(r))
 	}
@@ -382962,6 +383054,9 @@ func (x *sqlExec) group(r *sqlRel) (*sqlFlow, error) {
 			l = append(l, a.arg)
 		}
 	}
+	if r.weight > 0 {
+		l = append(l, x.b.ref(r.weight-1))
+	}
 	var own []*sqlExpr // each once
 	var ids []int
 	place := func(e *sqlExpr) int { return slices.IndexFunc(own, func(y *sqlExpr) bool { return sqlSame(y, e) }) }
@@ -383000,6 +383095,9 @@ func (x *sqlExec) group(r *sqlRel) (*sqlFlow, error) {
 	op, err := sqlOpOf(bagGroupBy(x.m, in, keys, specs, false))
 	if err != nil {
 		return nil, err
+	}
+	if r.weight > 0 {
+		op.(*bagGroup).weight = f.at[ids[place(x.b.ref(r.weight-1))]] + 1
 	}
 	op.stats().Inputs = []*BagStats{f.st}
 	return &sqlFlow{bag: op, at: at, st: op.stats()}, nil
@@ -383066,6 +383164,8 @@ func (x *sqlExec) flow(r *sqlRel) (*sqlFlow, error) {
 		return x.sort(r)
 	case "hop":
 		return x.hopFlow(r, nil)
+	case "meet":
+		return x.meetFlow(r)
 	case "steps":
 		return x.stepsFlow(r)
 	case "nearest":
@@ -390810,6 +390910,7 @@ type AdjIter struct {
 	alone  bool
 	began  bool
 	past   *adjEnt    // where it goes on behind, if it does
+	from   bool       // .. or there (section 16zz27)
 	me     IndexValue // the vertex, when a key needed it
 	near   *adjNamePage
 	err    error
@@ -390826,7 +390927,7 @@ func (x *AdjReader) Iter(in bool) *AdjIter {
 
 // Seek begins the edges of a vertex, by its number; labels are ascending numbers of those wanted, nil: all.
 func (it *AdjIter) Seek(vertex uint64, labels []uint32) {
-	it.a, it.labels, it.li, it.cur, it.began, it.past, it.me = vertex, labels, 0, nil, false, nil, ""
+	it.a, it.labels, it.li, it.cur, it.began, it.past, it.from, it.me = vertex, labels, 0, nil, false, nil, false, ""
 }
 
 // begin puts the cursors where the list, or that of the next wanted label, begins.
@@ -390836,7 +390937,7 @@ func (it *AdjIter) begin() {
 		to.label = it.labels[it.li]
 	}
 	if p := it.past; p != nil && (it.labels == nil || p.label == to.label) {
-		to, past = *p, true
+		to, past = *p, !it.from
 	}
 	n := 0
 	it.cur, it.past = nil, nil
@@ -397994,6 +398095,7 @@ func (x *gtBound) make(v *gtVar, exist bool) error {
 	if len(l) == 1 {
 		y := l[0]
 		v.rel, v.id, v.ends = y.r, y.ident[0], [2]gtEnd(y.ident[1:])
+		x.byVertex(v)
 		for _, n := range names {
 			v.seen = append(v.seen, sqlSeen{v.name, n, y.props[n].col, true})
 		}
@@ -398063,6 +398165,10 @@ func (x *gtBound) make(v *gtVar, exist bool) error {
 			for i := range of {
 				same = append(same, of[i][k])
 			}
+			if e := same[0]; e.op == "lit" && !slices.ContainsFunc(same, func(y *sqlExpr) bool { return !sqlSame(e, y) }) {
+				made = append(made, e) // the same source everywhere
+				continue
+			}
 			made = append(made, add("id", same))
 		}
 		ident[p] = l[0].ident[p].with(made)
@@ -398082,6 +398188,7 @@ func (x *gtBound) make(v *gtVar, exist bool) error {
 		u.in = append(u.in, p)
 	}
 	v.rel, v.id, v.ends = u, ident[0], [2]gtEnd(ident[1:])
+	x.byVertex(v)
 	return nil
 }
 
@@ -400961,6 +401068,13 @@ func (x *gtBound) adjacency(v *gtVar) *gtAdjacent {
 		}
 	}
 	return a
+}
+
+// byVertex says of the rows of a single edge that they can be read by vertex (section 16zz27).
+func (x *gtBound) byVertex(v *gtVar) {
+	if a := x.adjacency(v); v.edge && !v.group && v.iter == 0 && a != nil && a.near != nil && v.id.pack == nil && v.ends[0].pack == nil && v.ends[1].pack == nil {
+		v.rel.verts = &mwVerts{a: a, t: x.g.edges[0].src.handle.(*Relation), from: v.ends[0].key[0].col, to: v.ends[1].key[0].col, id: v.id.key[0].col, conds: len(v.rel.conj)}
+	}
 }
 
 // gtAdjacent reads edges by vertex.
@@ -407220,6 +407334,3732 @@ func runAnalytics(args []string) {
 	var out bytes.Buffer
 	recordsFail(json.Indent(&out, data, "", "  "))
 	fmt.Println(out.String())
+}
+
+// =============================================================================
+// 16zz27. Joins of many inputs at once: patterns with cycles, and answers that are counted without being listed (`zeros3 sql`, DF265)
+//
+// A join of two inputs after the other makes rows that a third one throws away again: in a pattern like (a)->(b)->(c), (a)->(c) all pairs of edges that meet, which is most where a few vertices
+// have many edges. Here all inputs are joined at once, a variable after the other. A variable is what equalities make one value of: a vertex of a pattern, or columns of any query. Its values are those that
+// all inputs have which speak of it, for the values of the variables before. So nothing is made that is not in every input so far (worst-case optimal joins: Ngo and others 2012, Veldhuizen's Leapfrog Triejoin 2014).
+//
+// Meaning. The same bag of rows as that of joins of two (section 16zz19): a row for every combination of rows of the inputs. Values of variables are found once, and how many rows of each input have them is
+// kept beside them; parallel edges are rows of their own. Values that are null are in no row. An edge that begins where it ends is a row whose two columns are equal.
+//
+// Inputs. Of a graph of the store, edges of which nothing is asked but type and ends are read by vertex as vertices are met, in the order of the neighbour, from an adjacency index (16zz23) or the graph's own two orders (16zz22): lists
+// are kept as long as there is memory, and one that is long is read where it is, from a neighbour on. Everything else is read once, without what other inputs exclude already, and kept in the order of its variables.
+//
+// A step. Of the lists that a variable has here, the values of one are tried in the others: the one with which that costs least. A list that stays the same while others change gets a table of marks as soon as
+// looking values up in it by search has cost as much; the first test, one of 16 or more bits for a value, is without a branch. What several lists that stay have in common is found once. Leapfrog's way, to go from
+// value to value by search in all lists, took 8 to 23 times as long (measured for DF265; the receipt is lost).
+//
+// Parts. Once some variables have values, what is left may fall into parts that share nothing. How many rows each has is found for itself and multiplied, and kept for the values that it depends on, if they come again. Only what the answer shows is
+// listed. A group above (or a distinct) takes rows with a weight, how often they are there, and does not see each. So a count of stars or chains costs what the edges are and not what the rows are.
+//
+// Order. That of the variables is sought before the join begins, from the sizes of the lists as they are then; of edges by vertex some are looked at. A vertex that an edge led to has more edges than others have: it is taken with the sizes
+// that such vertices have. The answer does not depend on the order.
+//
+// Choice. The plan of joins of two stays beside it. That is carried out where its estimate has fewer rows on the way, and fewer edges to scan, than the inputs here have to be read; for a pattern without a circle whose rows are listed; and where the
+// inputs here do not fit into the query's memory, since joins of two can leave theirs to the spill file. Nothing else here grows with the answer: rows are given by batches, as they are asked for.
+//
+// Not here: outer joins, equalities of floats or of expressions, which go on as before, around this or instead. One goroutine begins; if it is not done soon, others take the
+// values of the first variable that are left, some at a time. Rows come in any order.
+// =============================================================================
+
+// Variables for tests and the lab.
+var (
+	mwForce    = 0              // 1: never, 2: wherever it can be done
+	mwOrder    []int            // of variables, if it is for so many
+	mwBatch    = 1024           // values of a step at once
+	mwMemoMost = 1 << 18        // parts that are kept of one step
+	mwLong     = 1 << 15        // edges of a vertex from which on they may be read where they are
+	mwFarBatch = 1024           // edges read there at once
+	mwLotSize  = 16             // values of the first variable that a goroutine takes at a time
+	mwAlone    = int64(1 << 16) // values and edges looked at before others help
+)
+
+// What a row costs, in ns, about (measured for DF265; the receipt is lost): one between two joins, one that is read and ordered here, and an edge that is read by vertex.
+const (
+	mwCostRow  = 300
+	mwCostLoad = 200
+	mwCostEdge = 100
+	mwCostScan = 100 // an edge that a scan passes
+	mwCostStep = 40  // to begin a step, in values that are looked up
+)
+
+var errMwMany = errors.New("sql: a part of a join has more rows than can be counted")
+
+// ---- which joins are made here ----
+
+// mwPlan is what a plan says of such a join. Its inputs are those of the sqlRel.
+type mwPlan struct {
+	alt    *sqlRel     // the same rows by joins of two
+	class  map[int]int // the variable of a column
+	kinds  []mwKind
+	checks [][3]int // as in mwJoin
+	picks  []mwPick
+	rows   []float64 // that inputs are expected to have
+	weigh  int       // the column that says how often a row is there, and 1; 0: it is given so often
+	least  bool      // how often a row comes does not matter
+}
+
+// mwKind is how values of a variable become numbers.
+type mwKind struct {
+	typ    TypedType
+	text   bool // by a dictionary
+	signed bool // numbers are ordered with the sign turned; no value of 2^63 and more, which then nothing equals
+}
+
+// mwPick is a variable that has one of some values.
+type mwPick struct {
+	v    int
+	vals []*sqlExpr // literals, and values of queries that ran before
+}
+
+// mwVerts is said of the rows of an edge pattern in a graph of the store: which edges they are, if nothing else is asked of them.
+type mwVerts struct {
+	a            *gtAdjacent
+	t            *Relation // the graph's edges
+	from, to, id int       // columns: the end on the left, that on the right, the edge
+	conds        int       // conditions of the scan that say just this
+}
+
+// mwKindOf says how values of a type are numbers; false: they are not.
+func mwKindOf(t TypedType) (k mwKind, ok bool) {
+	t = sqlPhys(t)
+	switch t.Kind {
+	case TypedInt32, TypedInt64, TypedTimestamp, TypedBool:
+		return mwKind{typ: t, signed: true}, true
+	case TypedDecimal:
+		return mwKind{typ: t, signed: true}, t.Precision <= 18
+	case TypedUint32, TypedUint64:
+		return mwKind{typ: t}, true
+	case TypedText, TypedBinary:
+		return mwKind{typ: t, text: true}, true
+	}
+	return k, false
+}
+
+// all is how many edges there are, of any type.
+func (v *mwVerts) all() float64 { return float64(max(v.t.rows, 1)) }
+
+// mwIndexes finds the adjacency indexes (section 16zz23) that answer for just the rows of a typed collection, whose ends are numbers of their own. They are open as long as the sources are.
+func (s *Store) mwIndexes(ctx context.Context, held *sqlHeld) func(t *Relation) []*AdjReader {
+	had := map[*Relation][]*AdjReader{}
+	return func(t *Relation) (out []*AdjReader) {
+		if l, ok := had[t]; ok || t.typed == nil || t.rd == nil {
+			return l
+		}
+		k, err := s.idxKnow()
+		if err != nil {
+			return nil // then without
+		}
+		for _, id := range slices.Concat(k.adj[t.rd.root.ID], k.adj[t.rd.root.OriginID]) {
+			x, err := s.adjIfAny(ctx, id, t.rd.root)
+			if err != nil || x == nil {
+				continue
+			}
+			if x.def.Format != "typed" || x.st.Form == adjNames || x.def.From.ID == 0 || x.def.To.ID == 0 {
+				x.Close()
+				continue
+			}
+			held.close = append(held.close, func() { x.Close() })
+			out = append(out, x)
+		}
+		had[t] = out
+		return out
+	}
+}
+
+// byVertex is a scan of a typed collection whose rows an index has by vertex, if nothing else is asked of them than what the index or a step knows: both ends, the label. more are conditions that will be pushed into the scan. nil: it is not so.
+func (p *sqlPlanner) byVertex(r *sqlRel, more []*sqlExpr) *sqlRel {
+	if p.edges == nil || r.op != "scan" || r.verts != nil {
+		return nil
+	}
+	t, ok := r.src.handle.(*Relation)
+	if !ok || t.graph != nil {
+		return nil
+	}
+	for _, x := range p.edges(t) {
+		col := func(f *IndexField) int {
+			if f != nil {
+				for i, k := range r.fields {
+					if t.fields[k].ID == int64(f.ID) {
+						return r.out[i]
+					}
+				}
+			}
+			return -1
+		}
+		v := &mwVerts{a: &gtAdjacent{near: &gtNear{ix: x}, dir: GraphOut}, t: t, from: col(&x.def.From), to: col(&x.def.To), id: -1, conds: len(r.conj)}
+		label := col(x.def.Label)
+		if v.from < 0 || v.to < 0 || v.from == v.to {
+			continue
+		}
+		fits := true
+		conj := slices.Clone(r.conj)
+		for i, e := range slices.Concat(r.conj, more) {
+			if e.op == "not" && e.kids[0].op == "isnull" && e.kids[0].kids[0].op == "col" && (e.kids[0].kids[0].col == v.from || e.kids[0].kids[0].col == v.to) {
+				continue // an edge has both
+			}
+			if i >= len(r.conj) && len(v.ends([]*sqlExpr{e})) == 1 {
+				continue // a step judges it
+			}
+			l, ok := mwLabels(x, label, e)
+			if !ok || v.a.types != nil {
+				fits = false
+				break
+			}
+			if v.a.types = l; i >= len(r.conj) {
+				conj = append(conj, e) // for who reads the rows after all
+			}
+		}
+		if fits {
+			c := *r
+			c.conj, c.verts, v.conds = conj, v, len(conj)
+			return &c
+		}
+	}
+	return nil
+}
+
+// mwLabels are the numbers that an index has for the labels a condition asks for.
+func mwLabels(x *AdjReader, label int, e *sqlExpr) ([]uint32, bool) {
+	if label < 0 || e.op != "=" && e.op != "in" {
+		return nil, false
+	}
+	kids := e.kids
+	if e.op == "=" && kids[0].op != "col" {
+		kids = []*sqlExpr{kids[1], kids[0]}
+	}
+	if kids[0].op != "col" || kids[0].col != label {
+		return nil, false
+	}
+	l := []IndexValue{}
+	for _, k := range kids[1:] {
+		if k.op != "lit" || k.val.State != TypedPresent || sqlPhys(k.typ) != sqlPhys(kids[0].typ) {
+			return nil, false
+		}
+		v := sqlPhysValue(k.typ, k.val)
+		l = append(l, IndexValue(TypedAppendOrder(nil, sqlPhys(k.typ), &v)))
+	}
+	return x.Labels(l), true
+}
+
+// plain is a relation's rows by vertex, if nothing more is asked of them than some value of an end, which is given as a variable and the value.
+func (r *sqlRel) plain() *mwVerts {
+	if v := r.verts; v != nil && v.a != nil && v.a.near != nil && v.from != v.to && (r.op == "union" && len(r.conj) == 0 || r.op == "scan" && len(r.conj) == v.conds) {
+		return v
+	}
+	return nil
+}
+
+// ends are those conditions that speak of the ends of edges alone and can be judged by a step: comparisons of them, and values that an end is.
+func (v *mwVerts) ends(conj []*sqlExpr) (out []*sqlExpr) {
+	m := &mwPlan{class: map[int]int{v.from: 0, v.to: 1}, kinds: make([]mwKind, 2)}
+	for i := range m.kinds {
+		m.kinds[i], _ = mwKindOf(TypedType{Kind: TypedUint64})
+	}
+	for _, e := range conj {
+		_, ok := m.check(e)
+		if _, one := m.pick(e); ok || one {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// meet joins relations at once, if that is expected to cost less than alt, which joins them two by two. had are the same relations for alt, with all conditions that are theirs alone. counted: what is
+// above only wants to know how often rows are there.
+func (p *sqlPlanner) meet(l []*sqlRel, conj []*sqlExpr, had []*sqlRel, alt *sqlRel, counted bool) *sqlRel {
+	if p.b == nil || len(l) < 2 || len(l) > 16 || mwForce == 1 || mwForce == 0 && len(l) < 3 && !counted {
+		return alt
+	}
+	// Variables: columns that are equal.
+	up := map[int]int{}
+	var root func(c int) int
+	root = func(c int) int {
+		if u, ok := up[c]; ok && u != c {
+			up[c] = root(u)
+			return up[c]
+		}
+		return c
+	}
+	of := map[int]int{} // the relation of a column
+	for i, r := range l {
+		for _, id := range r.out {
+			of[id] = i
+		}
+	}
+	var rest []*sqlExpr
+	for _, e := range conj {
+		if e.op == "=" && e.kids[0].op == "col" && e.kids[1].op == "col" {
+			a, b := tqField{Type: sqlPhys(e.kids[0].typ)}, tqField{Type: sqlPhys(e.kids[1].typ)}
+			_, ok := mwKindOf(a.Type)
+			_, ok2 := mwKindOf(b.Type)
+			if ok && ok2 && a.like(&b) {
+				x, y := e.kids[0].col, e.kids[1].col
+				up[x], up[y] = root(x), root(y)
+				up[root(x)] = root(y)
+				continue
+			}
+		}
+		rest = append(rest, e)
+	}
+	for _, r := range l { // both ends of an edge by vertex are variables, if one is
+		if v := r.plain(); v != nil {
+			_, a := up[v.from]
+			_, b := up[v.to]
+			if a != b {
+				up[v.from], up[v.to] = root(v.from), root(v.to)
+			}
+		}
+	}
+	m := &mwPlan{class: map[int]int{}}
+	name := map[int]int{}
+	sets := make([]uint32, len(l))
+	for i, r := range l { // in the order of the columns
+		for _, id := range r.out {
+			if _, ok := up[id]; !ok {
+				continue
+			}
+			c, ok := name[root(id)]
+			if !ok {
+				if c = len(m.kinds); c == 24 {
+					return alt
+				}
+				k, _ := mwKindOf(p.b.cols[id].typ)
+				name[root(id)] = c
+				m.kinds = append(m.kinds, k)
+			}
+			m.class[id] = c
+			k, _ := mwKindOf(p.b.cols[id].typ)
+			m.kinds[c].signed = m.kinds[c].signed || k.signed
+			sets[i] |= 1 << c
+		}
+	}
+	// What a relation without conditions adds to one variable is joined afterwards, and so is what is not linked at all.
+	in := make([]bool, len(l))
+	n := 0
+	for i, r := range l {
+		in[i] = sets[i] != 0 && !(bits.OnesCount32(sets[i]) == 1 && r.op == "scan" && len(r.conj) == 0)
+		n += b2i(in[i])
+	}
+	for c := range m.kinds {
+		if !slices.ContainsFunc(l, func(r *sqlRel) bool { i := slices.Index(l, r); return in[i] && sets[i]>>c&1 != 0 }) {
+			for i := range l {
+				if sets[i]>>c&1 != 0 && !in[i] {
+					in[i] = true
+					n++
+				}
+			}
+		}
+	}
+	var own, others []*sqlRel
+	var hyper []uint32
+	for i, r := range l {
+		if in[i] {
+			own, hyper = append(own, r), append(hyper, sets[i])
+		} else {
+			others = append(others, had[i])
+		}
+	}
+	if n < 2 || !mwLinked(hyper) || !counted && mwForce == 0 && !mwCyclic(hyper) {
+		return alt
+	}
+	for i, r := range own { // an end of an edge by vertex is never negative
+		if v := r.plain(); v != nil && (hyper[i]>>m.class[v.from]&1 == 0 || m.class[v.from] != m.class[v.to]) {
+			for _, id := range []int{v.from, v.to} {
+				if c, ok := m.class[id]; ok {
+					m.kinds[c].signed = false
+				}
+			}
+		}
+	}
+	var inner, outer []*sqlExpr
+	have := map[int]bool{}
+	for _, r := range own {
+		for _, id := range r.out {
+			have[id] = true
+		}
+	}
+	for _, e := range conj {
+		_, ok := sqlUses(e, have)
+		switch {
+		case !ok:
+			if !slices.ContainsFunc(others, func(r *sqlRel) bool { _, one := sqlUses(e, sqlSetOf(r.out)); return one }) { // else it is in there
+				outer = append(outer, e)
+			}
+		case slices.Contains(rest, e):
+			if c, ok := m.check(e); ok {
+				m.checks = append(m.checks, c)
+			} else if c, ok := m.pick(e); ok {
+				m.picks = append(m.picks, c)
+			} else {
+				inner = append(inner, e)
+			}
+		}
+	}
+	if m.alt = alt; len(others) > 0 {
+		var l []*sqlRel
+		var all []*sqlExpr
+		for i, r := range had {
+			if in[i] {
+				l = append(l, r)
+			}
+		}
+		for _, e := range conj {
+			if _, ok := sqlUses(e, have); ok && !slices.ContainsFunc(l, func(r *sqlRel) bool { _, one := sqlUses(e, sqlSetOf(r.out)); return one }) {
+				all = append(all, e)
+			}
+		}
+		m.alt = p.order(p, l, all)
+	}
+	m.rows = make([]float64, len(own))
+	var leaf func(r *sqlRel)
+	leaf = func(r *sqlRel) { // an order of joins has asked samples
+		for i, x := range own {
+			if slices.Equal(r.out, x.out) {
+				m.rows[i], _ = sqlRows(r)
+			}
+		}
+		if r.op == "join" || r.op == "filter" {
+			for _, in := range r.in {
+				leaf(in)
+			}
+		}
+	}
+	leaf(m.alt)
+	for i, r := range own {
+		if m.rows[i] == 0 {
+			m.rows[i], _ = sqlRows(r)
+		}
+	}
+	if mwForce == 0 && !m.pays(own, counted) {
+		return alt
+	}
+	r := &sqlRel{op: "meet", in: own, conj: inner, meet: m}
+	for _, x := range own {
+		r.out = append(r.out, x.out...)
+	}
+	r.est, _ = sqlRows(m.alt)
+	if len(others) == 0 {
+		return r
+	}
+	return p.order(p, append([]*sqlRel{r}, others...), outer)
+}
+
+// check is a condition between two variables that a step can apply to its values.
+func (m *mwPlan) check(e *sqlExpr) (c [3]int, ok bool) {
+	op, no := e.op, false
+	if op == "not" {
+		e, no = e.kids[0], true
+		op = e.op
+	}
+	if len(e.kids) != 2 || e.kids[0].op != "col" || e.kids[1].op != "col" {
+		return c, false
+	}
+	a, ok := m.class[e.kids[0].col]
+	b, ok2 := m.class[e.kids[1].col]
+	if !ok || !ok2 || a == b {
+		return c, false
+	}
+	x, y := tqField{Type: m.kinds[a].typ}, tqField{Type: m.kinds[b].typ}
+	if !x.like(&y) || m.kinds[a].text != m.kinds[b].text || m.kinds[a].signed != m.kinds[b].signed {
+		return c, false
+	}
+	how := map[string]int{"<>": 2, ">": 1, "<": -1, ">=": 3, "<=": -3}[op]
+	if no {
+		if how = 0; op == "=" {
+			how = 2
+		}
+	}
+	return [3]int{a, how, b}, how != 0 && (how == 2 || !m.kinds[a].text)
+}
+
+// pick is a condition that a variable has one of some values.
+func (m *mwPlan) pick(e *sqlExpr) (c mwPick, ok bool) {
+	if e.op != "=" && e.op != "in" {
+		return c, false
+	}
+	kids := e.kids
+	if e.op == "=" && kids[0].op != "col" {
+		kids = []*sqlExpr{kids[1], kids[0]}
+	}
+	if kids[0].op != "col" {
+		return c, false
+	}
+	if c.v, ok = m.class[kids[0].col]; !ok {
+		return c, false
+	}
+	x := tqField{Type: m.kinds[c.v].typ}
+	for _, k := range kids[1:] {
+		y := tqField{Type: sqlPhys(k.typ)}
+		if k.op != "lit" && k.op != "param" || k.typ.Kind == 0 || !x.like(&y) {
+			return c, false
+		}
+		c.vals = append(c.vals, k)
+	}
+	return c, true
+}
+
+// mwLinked reports that sets hang together.
+func mwLinked(l []uint32) bool {
+	all := l[0]
+	for range l {
+		for _, x := range l {
+			if x&all != 0 {
+				all |= x
+			}
+		}
+	}
+	return !slices.ContainsFunc(l, func(x uint32) bool { return x&^all != 0 })
+}
+
+// mwCyclic reports that no order of joins of two avoids rows which a later one throws away: what is left when variables that only one relation has, and relations that are a part of another one, are
+// taken away again and again (Graham; Yu and Ozsoyoglu).
+func mwCyclic(l []uint32) bool {
+	l = slices.Clone(l)
+	for again := true; again; {
+		again = false
+		for i := range l {
+			for j, x := range l {
+				if i != j && l[i] != 0 && l[i]&^x == 0 {
+					l[i], again = 0, true
+				}
+			}
+			var others uint32
+			for j, x := range l {
+				if i != j {
+					others |= x
+				}
+			}
+			if l[i]&^others != 0 {
+				l[i], again = l[i]&others, true
+			}
+		}
+	}
+	return slices.ContainsFunc(l, func(x uint32) bool { return x != 0 })
+}
+
+// pays compares what joins of two are expected to make on their way with what has to be read here.
+func (m *mwPlan) pays(l []*sqlRel, counted bool) bool {
+	between := 0.0
+	var walk func(r *sqlRel, top bool)
+	walk = func(r *sqlRel, top bool) {
+		if r.op == "filter" && len(r.in) == 1 {
+			walk(r.in[0], top)
+			return
+		}
+		if r.op != "join" {
+			return
+		}
+		if rows, _ := sqlRows(r); !top || counted {
+			between += rows
+		}
+		for _, in := range r.in {
+			walk(in, false)
+		}
+	}
+	walk(m.alt, true)
+	cost, edges := 0.0, 0.0
+	type side struct {
+		t     *Relation
+		dir   GraphDirection
+		types string
+	}
+	seen := map[side]bool{}
+	for i, r := range l {
+		rows := m.rows[i]
+		if v := r.plain(); v == nil {
+			cost += max(0, rows-gtFew) * mwCostLoad // a few are read by either
+		} else if k := (side{v.t, v.a.dir, fmt.Sprint(v.a.types)}); !seen[k] {
+			seen[k] = true
+			edges += min(rows, between) * mwCostEdge
+		}
+	}
+	if cost == 0 { // edges are read by vertex as far as they are met
+		return true
+	}
+	two := between * mwCostRow
+	if between > gtFew { // else joins of two ask for what they need; here they read all edges for each pattern of one
+		for _, r := range l {
+			if v := r.plain(); v != nil {
+				two += v.all() * mwCostScan
+			}
+		}
+	}
+	return two > cost+edges
+}
+
+// pruneMeet is prune for a join of many.
+func (p *sqlPlanner) pruneMeet(r *sqlRel, need map[int]bool) *sqlRel {
+	below := maps.Clone(need)
+	for _, e := range r.conj {
+		sqlWalk(e, func(x *sqlExpr) {
+			if x.op == "col" {
+				below[x.col] = true
+			}
+		})
+	}
+	m := *r.meet
+	r.meet = &m
+	m.alt = p.prune(m.alt, need)
+	for id := range m.class {
+		below[id] = true
+	}
+	r.in, r.out = slices.Clone(r.in), nil
+	for i := range r.in {
+		r.in[i] = p.prune(r.in[i], below)
+		r.out = append(r.out, r.in[i].out...)
+	}
+	if m.weigh > 0 {
+		r.out = append(r.out, m.weigh-1)
+	}
+	return r
+}
+
+// weigh has the join of many below a group say how often a row is there, rather than give it so often. false: there is none that could.
+func (p *sqlPlanner) weigh(r *sqlRel, least bool, id *int) (*sqlRel, bool) {
+	c := *r
+	switch r.op {
+	case "meet":
+		m := *r.meet
+		c.meet, m.least = &m, least
+		if !least {
+			*id = p.b.column("times", sqlInt, false)
+			m.weigh = *id + 1
+			c.out = append(slices.Clone(r.out), *id)
+		}
+		return &c, true
+	case "project", "filter", "join":
+		if r.op == "join" && r.kind != "inner" {
+			return nil, false
+		}
+		for i, in := range r.in {
+			y, ok := p.weigh(in, least, id)
+			if !ok {
+				continue
+			}
+			c.in = slices.Clone(r.in)
+			if c.in[i] = y; !least {
+				c.out = append(slices.Clone(r.out), *id)
+				if r.op == "project" {
+					c.exprs = append(slices.Clone(r.exprs), p.b.ref(*id))
+				}
+			}
+			return &c, true
+		}
+	}
+	return nil, false
+}
+
+// explainMeet writes what such a join is.
+func (b *sqlBinder) explainMeet(out *strings.Builder, r *sqlRel) {
+	m := r.meet
+	for c := range m.kinds {
+		var l []string
+		for _, in := range r.in {
+			for _, id := range in.out {
+				if k, ok := m.class[id]; ok && k == c {
+					l = append(l, fmt.Sprintf("%s#%d", b.cols[id].name, id))
+				}
+			}
+		}
+		fmt.Fprintf(out, "%s(%s)", map[bool]string{true: " at once by ", false: ", "}[c == 0], strings.Join(l, " = "))
+	}
+	how := map[int]string{1: ">", -1: "<", 3: ">=", -3: "<=", 2: "<>"}
+	for _, c := range m.checks {
+		fmt.Fprintf(out, ", variable %d %s %d", c[0]+1, how[c[1]], c[2]+1)
+	}
+	if m.weigh > 0 {
+		out.WriteString(", rows counted")
+	} else if m.least {
+		out.WriteString(", each row at least once")
+	}
+}
+
+// needs are the columns of its inputs that the answer of such a join and its last conditions have.
+func (r *sqlRel) needs() map[int]bool {
+	need := sqlSetOf(r.want)
+	for _, e := range r.conj {
+		sqlWalk(e, func(y *sqlExpr) {
+			if y.op == "col" {
+				need[y.col] = true
+			}
+		})
+	}
+	return need
+}
+
+// met says that input i is read by vertex: its rows are edges of which just the ends and maybe the edge itself are needed. nil: it is read whole.
+func (r *sqlRel) met(i int, need map[int]bool) *mwVerts {
+	in, m := r.in[i], r.meet
+	v := in.plain()
+	if v == nil {
+		return nil
+	}
+	a, ok := m.class[v.from]
+	b, ok2 := m.class[v.to]
+	for _, id := range in.out {
+		if _, same := m.class[id]; (need[id] || same) && id != v.from && id != v.to && (id != v.id || same) {
+			return nil
+		}
+	}
+	if !ok || !ok2 || a == b {
+		return nil
+	}
+	return v
+}
+
+func (b *sqlBinder) explainVerts(out *strings.Builder, v *mwVerts, in *sqlRel, depth int) {
+	var l []string
+	for _, t := range v.a.types {
+		if v.a.g != nil {
+			l = append(l, v.a.g.def.Types[t-1].Name)
+		}
+	}
+	how := "by vertex"
+	if v.a.near.ix != nil {
+		how += ", with an index"
+	}
+	for in.op != "scan" {
+		in = in.in[0]
+	}
+	fmt.Fprintf(out, "%sedges of %s %s%s from #%d to #%d%s\n", strings.Repeat("  ", depth), in.src.name, strings.Join(l, "|"), map[bool]string{true: " ", false: ""}[len(l) > 0]+how, v.from, v.to, map[GraphDirection]string{GraphIn: ", against them", GraphBoth: ", either way"}[v.a.dir])
+}
+
+// ---- lists ----
+
+// mwList is the values that a variable may have below one node of an atom: ascending, each once. Entry i has the rows (or the nodes of the next level) at[i] to at[i+1]; no at: the one base+i.
+type mwList struct {
+	code []uint64
+	at   []uint32
+	base uint32
+	ids  []uint64 // of an atom that is read by vertex: what its rows are
+	rows int64
+	far  mwFar // the list is long and not in memory; code has nothing then, and rows says about how long
+}
+
+func (l *mwList) run(i uint32) (lo, hi uint32) {
+	if l.at == nil {
+		return l.base + i, l.base + i + 1
+	}
+	return l.at[i], l.at[i+1]
+}
+
+func (l *mwList) size() int64 {
+	if l.far != nil {
+		return l.rows
+	}
+	return int64(len(l.code))
+}
+
+// mwFar reads a long list where it is.
+type mwFar interface {
+	// from gives about a batch of entries from a value on; none: there are no more
+	from(code uint64, one bool) (*mwList, error)
+}
+
+// mwSeek is the first place from i on whose value is not less than k: in steps that double, so what is near costs little.
+func mwSeek(l []uint64, i int, k uint64) int {
+	if i >= len(l) || l[i] >= k {
+		return i
+	}
+	s := 1
+	for i+s < len(l) && l[i+s] < k {
+		i += s
+		s *= 2
+	}
+	lo, hi := i+1, min(i+s, len(l))
+	for lo < hi {
+		if m := int(uint(lo+hi) / 2); l[m] < k {
+			lo = m + 1
+		} else {
+			hi = m
+		}
+	}
+	return lo
+}
+
+// mwMarks finds the values of one list in a step each.
+type mwMarks struct {
+	slot  []mwSlot
+	bits  []uint64 // 16 or more for a value, of which its own is set: most others are left out without a branch
+	shift uint
+	epoch uint32
+}
+
+type mwSlot struct {
+	code  uint64
+	i     uint32
+	epoch uint32
+}
+
+const mwMix = 0x9e3779b97f4a7c15
+
+func (m *mwMarks) set(l []uint64, take func(int64) bool) bool {
+	n := max(4, bits.Len64(uint64(2*len(l)-1)))
+	if 1<<n > len(m.slot) {
+		if !take(18 << n) { // what it replaces stays charged; they double, so that is as much again at most
+			return false
+		}
+		m.slot, m.epoch = make([]mwSlot, 1<<n), 0
+	}
+	m.shift = uint(64 - n)
+	if m.epoch++; m.epoch == 0 {
+		clear(m.slot)
+		m.epoch = 1
+	}
+	m.bits = slices.Grow(m.bits[:0], 1<<(n-3))[:1<<(n-3)]
+	clear(m.bits)
+	mask := uint64(1)<<n - 1
+	for i, c := range l {
+		h := c * mwMix >> (m.shift - 3)
+		m.bits[h>>6] |= 1 << (h & 63)
+		h >>= 3
+		for m.slot[h].epoch == m.epoch {
+			h = (h + 1) & mask
+		}
+		m.slot[h] = mwSlot{c, uint32(i), m.epoch}
+	}
+	return true
+}
+
+// some puts into to the places of those of l that may be there.
+func (m *mwMarks) some(l []uint64, to []uint32) (k int) {
+	shift, bit := (m.shift-3)&63, m.bits
+	for r, c := range l {
+		h := c * mwMix >> shift
+		to[k] = uint32(r)
+		k += int(bit[h>>6] >> (h & 63) & 1)
+	}
+	return k
+}
+
+func (m *mwMarks) find(c uint64) (uint32, bool) {
+	mask := uint64(1)<<(64-m.shift) - 1
+	for h := c * mwMix >> m.shift; ; h = (h + 1) & mask {
+		s := &m.slot[h&uint64(len(m.slot)-1)]
+		if s.epoch != m.epoch {
+			return 0, false
+		}
+		if s.code == c {
+			return s.i, true
+		}
+	}
+}
+
+// mwTrie has rows in the order of their variables: a level for each, whose entries lead to a part of the next one, and the last ones to rows.
+type mwTrie struct {
+	code [][]uint64
+	at   [][]uint32 // nil: of the last level, where every entry has one row
+	n    int
+}
+
+// mwTrieOf makes it of n rows whose values are cols, and says in which order rows go; nil: as they are.
+func mwTrieOf(cols [][]uint64, n int) (*mwTrie, []uint32) {
+	t := &mwTrie{n: n}
+	var perm []uint32
+	less := func(a, b int) int {
+		for _, c := range cols {
+			if c[a] != c[b] {
+				return cmp.Compare(c[a], c[b])
+			}
+		}
+		return 0
+	}
+	for i := 1; i < n; i++ {
+		if less(i-1, i) > 0 {
+			perm = make([]uint32, n)
+			break
+		}
+	}
+	if perm != nil {
+		for i := range perm {
+			perm[i] = uint32(i)
+		}
+		slices.SortStableFunc(perm, func(a, b uint32) int { return less(int(a), int(b)) })
+	}
+	row := func(i int) int {
+		if perm != nil {
+			return int(perm[i])
+		}
+		return i
+	}
+	start := []uint32{0, uint32(n)} // of the nodes of the level above, in rows
+	for d, c := range cols {
+		var code []uint64
+		var at, first []uint32
+		for p := 0; p+1 < len(start); p++ {
+			at = append(at, uint32(len(code)))
+			for i := start[p]; i < start[p+1]; i++ {
+				if v := c[row(int(i))]; i == start[p] || v != code[len(code)-1] {
+					code, first = append(code, v), append(first, i)
+				}
+			}
+		}
+		at, first = append(at, uint32(len(code))), append(first, uint32(n))
+		if d > 0 {
+			t.at = append(t.at, at)
+		}
+		t.code, start = append(t.code, code), first
+	}
+	if len(start) == n+1 {
+		start = nil
+	}
+	t.at = append(t.at, start)
+	return t, perm
+}
+
+func (t *mwTrie) list(l *mwList, d int, node uint32) {
+	lo, hi := uint32(0), uint32(len(t.code[0]))
+	if d > 0 {
+		lo, hi = t.at[d-1][node], t.at[d-1][node+1]
+	}
+	*l = mwList{code: t.code[d][lo:hi], base: lo}
+	if at := t.at[d]; at != nil {
+		l.at, l.rows = at[lo:hi+1], int64(at[hi]-at[lo])
+	} else {
+		l.rows = int64(hi - lo)
+	}
+}
+
+// ---- the plan of a multiway join ----
+
+// mwNear gives lists of an atom of two variables by the value of the first.
+type mwNear interface {
+	// list: nil if there is nothing
+	list(code uint64) (*mwList, error)
+	// roots appends values of the first variable from one on, ascending, as many as to has room for, where nothing else says them
+	roots(from uint64, to []uint64) ([]uint64, error)
+	// ahead is told which lists will be wanted next
+	ahead(codes []uint64) error
+}
+
+// mwAtom is an input: rows that bind some variables.
+type mwAtom struct {
+	vars []int // in the order of steps
+	trie *mwTrie
+	near mwNear
+	want bool    // the answer has something of its rows
+	few  float64 // of a near atom: about how many values its first variable has
+
+	lists []mwList // by level, where the join is
+	rent  []*mwRent
+	node  []uint32
+	of    []uint64 // the stamp of the variable above, when the list was made
+	lo    uint32   // its rows now
+	hi    uint32
+	ids   []uint64 // of a near atom: what rows are
+	row   uint32
+}
+
+type mwUse struct{ atom, level int }
+
+// mwRent is what looking values up in a list has cost; when that is as much as marks would be, they are made.
+type mwRent struct {
+	paid  int64 // -1: there are marks
+	marks mwMarks
+}
+
+// mwCheck compares the variable of a step with an earlier one: 1 greater, -1 less, 3 not less, -3 not greater, 2 another one.
+type mwCheck struct{ v, op int }
+
+type mwStep struct {
+	v      int
+	uses   []mwUse
+	done   []int // atoms all of whose variables are bound here
+	checks []mwCheck
+	kids   []*mwStep // parts that have nothing to do with each other once this is bound
+	deps   []int     // variables bound before that this step and what is below it ask for
+	want   bool      // the answer has something of it, or of what is below
+	memo   mwMemo
+	any    mwMemo
+	keep   bool // the same deps may come again
+
+	// where it is
+	n     int
+	at    int // where it goes on in code
+	code  []uint64
+	sel   []uint32
+	pos   [][]uint32 // by use, and that in the common list
+	real  []*mwList  // by use
+	lists []*mwList  // those that are looked at: the same, or in the place of some of them what they have in common, which is the last one
+	rent  []*mwRent
+	drive int
+	i     int // of the driver's list
+	end   int
+	chunk *mwList // of a far driver
+	next  uint64
+	full  bool // code has all there is, for the stamps in seen
+	again bool
+	some1 bool
+	ended bool
+	seen  []uint64
+	olds  []int // uses whose lists were there before the last variable had its value
+	both  struct {
+		list mwList
+		pos  [][]uint32 // by use
+		of   uint64     // for what was bound last of what they depend on, and 1
+		ask  uint64
+		held int
+	}
+}
+
+// mwJoin is a multiway join.
+type mwJoin struct {
+	atoms  []*mwAtom
+	nvars  int
+	order  []int
+	checks [][3]int // v, op, v
+	wants  []bool   // variables
+
+	steps []*mwStep // the first ones of parts that share nothing
+	val   []uint64
+	stamp []uint64
+	tick  uint64
+	prog  []mwOp
+	emit  func(w uint64) (bool, error)
+	ctx   context.Context
+	take  func(int64) bool // memory for what makes it faster
+	least bool             // it only matters that there is a row, not how many
+	work  int64
+	ticks int
+}
+
+// mwOp is a part of the way to a row: 'v' binds a variable, 'r' takes the rows of an atom one by one, 'n' multiplies by how many ways there are below a step, 'e' goes on if there is one.
+type mwOp struct {
+	kind byte
+	step *mwStep
+	atom int
+}
+
+func (x *mwJoin) compile() {
+	x.val, x.stamp = make([]uint64, x.nvars), make([]uint64, x.nvars)
+	place := make([]int, x.nvars)
+	for i, v := range x.order {
+		place[v] = i
+	}
+	for _, a := range x.atoms {
+		k := len(a.vars)
+		a.lists, a.rent, a.node, a.of = make([]mwList, k), make([]*mwRent, k), make([]uint32, k), make([]uint64, k)
+		for i := range a.rent {
+			a.rent[i] = &mwRent{}
+		}
+	}
+	bound := make([]bool, x.nvars)
+	var build func(atoms []int) []*mwStep
+	touch := func(p, q int) bool { // they share a variable that is not bound, or compare two of them
+		a, b := x.atoms[p].vars, x.atoms[q].vars
+		return slices.ContainsFunc(a, func(v int) bool { return !bound[v] && slices.Contains(b, v) }) || slices.ContainsFunc(x.checks, func(c [3]int) bool {
+			return !bound[c[0]] && !bound[c[2]] && (slices.Contains(a, c[0]) && slices.Contains(b, c[2]) || slices.Contains(a, c[2]) && slices.Contains(b, c[0]))
+		})
+	}
+	build = func(atoms []int) (out []*mwStep) {
+		// Parts that are linked by variables which are not bound yet.
+		for len(atoms) > 0 {
+			part := []int{atoms[0]}
+			rest := slices.Clone(atoms[1:])
+			for again := true; again; {
+				again = false
+				for i := 0; i < len(rest); i++ {
+					if slices.ContainsFunc(part, func(p int) bool { return touch(p, rest[i]) }) {
+						part, rest, again = append(part, rest[i]), slices.Delete(rest, i, i+1), true
+						i--
+					}
+				}
+			}
+			atoms = rest
+			var vars []int
+			for _, p := range part {
+				for _, v := range x.atoms[p].vars {
+					if !bound[v] && !slices.Contains(vars, v) {
+						vars = append(vars, v)
+					}
+				}
+			}
+			s := &mwStep{v: slices.MinFunc(vars, func(a, b int) int { return cmp.Compare(place[a], place[b]) }), code: make([]uint64, mwBatch), sel: make([]uint32, mwBatch+1)}
+			s.want = x.wants[s.v]
+			for _, p := range part {
+				a := x.atoms[p]
+				if k := slices.Index(a.vars, s.v); k >= 0 {
+					s.uses = append(s.uses, mwUse{p, k})
+					if k == len(a.vars)-1 {
+						s.done = append(s.done, p)
+						s.want = s.want || a.want
+					}
+				}
+			}
+			bound[s.v] = true
+			for _, c := range x.checks {
+				for _, c := range [][3]int{c, {c[2], map[int]int{1: -1, -1: 1, 3: -3, -3: 3, 2: 2}[c[1]], c[0]}} {
+					if c[0] == s.v && bound[c[2]] && c[2] != s.v {
+						s.checks = append(s.checks, mwCheck{c[2], c[1]})
+					}
+				}
+			}
+			var below []int
+			for _, p := range part {
+				if slices.ContainsFunc(x.atoms[p].vars, func(v int) bool { return !bound[v] }) {
+					below = append(below, p)
+				}
+			}
+			s.kids = build(below)
+			bound[s.v] = false
+			dep := func(v int) {
+				if v != s.v && !slices.Contains(s.deps, v) {
+					s.deps = append(s.deps, v)
+				}
+			}
+			for _, u := range s.uses {
+				for _, v := range x.atoms[u.atom].vars[:u.level] {
+					dep(v)
+				}
+			}
+			for _, c := range s.checks {
+				dep(c.v)
+			}
+			for _, k := range s.kids {
+				s.want = s.want || k.want
+				for _, v := range k.deps {
+					dep(v)
+				}
+			}
+			k := len(s.uses)
+			s.pos, s.rent = make([][]uint32, k+1), make([]*mwRent, k+1)
+			for i := range s.pos {
+				s.pos[i] = make([]uint32, mwBatch)
+				if s.rent[i] = (&mwRent{}); i < k {
+					s.rent[i] = x.atoms[s.uses[i].atom].rent[s.uses[i].level]
+				}
+			}
+			s.real, s.lists, s.seen, s.both.pos = make([]*mwList, k), make([]*mwList, k+1), make([]uint64, len(s.deps)), make([][]uint32, k)
+			out = append(out, s)
+		}
+		return out
+	}
+	all := make([]int, len(x.atoms))
+	for i := range all {
+		all[i] = i
+	}
+	x.steps = build(all)
+	// Deps that are less than all that is bound come again.
+	var mark func(l []*mwStep, depth int)
+	mark = func(l []*mwStep, depth int) {
+		for _, s := range l {
+			s.keep = len(s.deps) < depth && len(s.deps) <= 2
+			if s.keep {
+				s.memo.most, s.any.most = mwMemoMost, mwMemoMost
+			}
+			mark(s.kids, depth+1)
+		}
+	}
+	mark(x.steps, 0)
+	var ops func(l []*mwStep)
+	ops = func(l []*mwStep) {
+		wanted := 0
+		for _, s := range l {
+			if !s.want {
+				x.prog = append(x.prog, mwOp{kind: 'n', step: s})
+			} else {
+				wanted++
+			}
+		}
+		for _, s := range l {
+			if s.want && wanted > 1 {
+				x.prog = append(x.prog, mwOp{kind: 'e', step: s})
+			}
+		}
+		for _, s := range l {
+			if s.want {
+				x.prog = append(x.prog, mwOp{kind: 'v', step: s})
+				ops(s.kids)
+			}
+		}
+	}
+	ops(x.steps)
+	for i, a := range x.atoms { // what rows there are for the same values is asked last: nothing else depends on it
+		if a.want {
+			x.prog = append(x.prog, mwOp{kind: 'r', atom: i})
+		}
+	}
+}
+
+// ---- running it ----
+
+func (x *mwJoin) list(u mwUse) (*mwList, bool, error) {
+	a := x.atoms[u.atom]
+	l := &a.lists[u.level]
+	if u.level == 0 {
+		if a.near != nil {
+			return nil, false, nil // what it leads to says whether there is anything
+		}
+		if l.code == nil {
+			a.trie.list(l, 0, 0)
+		}
+		return l, true, nil
+	}
+	if t := x.stamp[a.vars[u.level-1]]; a.of[u.level] != t {
+		if a.near != nil {
+			y, err := a.near.list(x.val[a.vars[0]])
+			if err != nil {
+				return nil, false, err
+			}
+			if *l = (mwList{}); y != nil {
+				*l = *y
+			}
+		} else {
+			a.trie.list(l, u.level, a.node[u.level-1])
+		}
+		a.of[u.level], a.rent[u.level].paid = t, 0
+	}
+	return l, true, nil
+}
+
+// begin finds the lists whose common values a step has; false: there are none.
+func (x *mwJoin) begin(s *mwStep) (bool, error) {
+	if s.full {
+		same := true
+		for i, v := range s.deps {
+			same = same && s.seen[i] == x.stamp[v]
+		}
+		if same {
+			s.again = true
+			return s.n > 0, nil
+		}
+	}
+	for i, v := range s.deps {
+		s.seen[i] = x.stamp[v]
+	}
+	s.full, s.again, s.some1, s.ended, s.n, s.chunk, s.drive = false, false, false, false, 0, nil, -1
+	for i, u := range s.uses {
+		l, ok, err := x.list(u)
+		if err != nil {
+			return false, err
+		}
+		if s.real[i] = nil; !ok {
+			continue
+		}
+		if s.real[i] = l; l.size() == 0 {
+			s.full, s.ended = true, true
+			return false, nil
+		}
+	}
+	copy(s.lists, s.real)
+	s.lists[len(s.uses)] = nil
+	if x.common2(s); s.lists[len(s.uses)] != nil && len(s.both.list.code) == 0 {
+		s.full, s.ended = true, true
+		return false, nil
+	}
+	// The list whose values are tried is the one with which all of it costs least.
+	best := 0.0
+	for i, l := range s.lists {
+		if l == nil {
+			continue
+		}
+		n := float64(l.size())
+		c := n
+		if l.far != nil {
+			c *= 20
+		}
+		for j, o := range s.lists {
+			if o == nil || i == j {
+				continue
+			}
+			m := float64(o.size())
+			switch {
+			case o.far != nil:
+				c += n * 400
+			case s.rent[j].paid == -1:
+				c += n * 1.5
+			default:
+				c += n * 4 * float64(bits.Len64(uint64(m/n))+1)
+			}
+		}
+		if s.drive < 0 || c < best {
+			s.drive, best = i, c
+		}
+	}
+	lo, hi, has, ok := x.bounds(s)
+	if !ok {
+		s.full, s.ended = true, true
+		return false, nil
+	}
+	s.i, s.end, s.next = 0, 0, lo
+	if s.drive >= 0 && s.lists[s.drive].far == nil {
+		l := s.lists[s.drive].code
+		if s.end = len(l); lo > 0 {
+			s.i = mwSeek(l, 0, lo)
+		}
+		if has {
+			s.end = mwSeek(l, s.i, hi)
+		}
+		for i, o := range s.lists {
+			if o == nil || i == s.drive || o.far != nil {
+				continue
+			}
+			r := s.rent[i]
+			if r.paid < 0 {
+				continue
+			}
+			if r.paid += int64(s.end-s.i) * 4; r.paid >= int64(len(o.code)) {
+				if r.paid = -1; !r.marks.set(o.code, x.take) {
+					r.paid = math.MinInt64 / 2 // it is rented on
+				}
+			}
+		}
+	}
+	return true, nil
+}
+
+// bounds says between which values checks let a step's variable be: from lo on, and if has is true below hi.
+func (x *mwJoin) bounds(s *mwStep) (lo, hi uint64, has, ok bool) {
+	for _, c := range s.checks {
+		v := x.val[c.v]
+		switch c.op {
+		case 1:
+			if v == ^uint64(0) {
+				return 0, 0, false, false
+			}
+			lo = max(lo, v+1)
+		case 3:
+			lo = max(lo, v)
+		case -1, -3:
+			if c.op == -3 {
+				if v == ^uint64(0) {
+					continue
+				}
+				v++
+			}
+			if !has || v < hi {
+				hi, has = v, true
+			}
+		}
+	}
+	return lo, hi, has, !has || lo < hi
+}
+
+// more gets the next values of a step into code, with the place of each in the list of every use.
+func (x *mwJoin) more(s *mwStep) (bool, error) {
+	if s.again {
+		s.again, s.ended = false, true
+		return s.n > 0, nil
+	}
+	for !s.ended {
+		n, ended, err := x.fill(s)
+		if err != nil {
+			return false, err
+		}
+		s.n, s.ended = n, ended
+		s.full = ended && !s.some1
+		if n > 0 {
+			s.some1 = true
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (x *mwJoin) fill(s *mwStep) (n int, ended bool, err error) {
+	var drv *mwList
+	code := s.code
+	if s.drive < 0 { // vertices that nothing names yet
+		near := x.atoms[slices.MinFunc(s.uses, func(a, b mwUse) int { return cmp.Compare(x.atoms[a.atom].few, x.atoms[b.atom].few) }).atom].near
+		l, err := near.roots(s.next, code[:0])
+		if err != nil || len(l) == 0 {
+			return 0, true, err
+		}
+		_, hi, has, _ := x.bounds(s)
+		n = copy(code, l)
+		if s.next = l[n-1] + 1; s.next == 0 {
+			ended = true
+		}
+		if has && l[n-1] >= hi {
+			n, ended = mwSeek(l, 0, hi), true
+		}
+	} else {
+		if drv = s.lists[s.drive]; drv.far != nil {
+			if s.chunk == nil || s.i == s.end {
+				if s.chunk != nil {
+					if s.next = s.chunk.code[len(s.chunk.code)-1] + 1; s.next == 0 {
+						return 0, true, nil
+					}
+				}
+				if s.chunk, err = drv.far.from(s.next, false); err != nil {
+					return 0, true, err
+				}
+				if s.chunk == nil || len(s.chunk.code) == 0 {
+					return 0, true, nil
+				}
+				s.i, s.end = 0, len(s.chunk.code)
+				if _, hi, has, _ := x.bounds(s); has {
+					if s.end = mwSeek(s.chunk.code, 0, hi); s.end == 0 {
+						return 0, true, nil
+					}
+				}
+			}
+			drv = s.chunk
+		}
+		n = min(mwBatch, s.end-s.i)
+		copy(code, drv.code[s.i:s.i+n])
+		p := s.pos[s.drive][:n]
+		for i := range p {
+			p[i] = uint32(s.i + i)
+		}
+		s.i += n
+		ended = s.i == s.end && s.lists[s.drive].far == nil
+	}
+	x.work += int64(n)
+	if x.ticks++; x.ticks&63 == 0 && x.ctx != nil && x.ctx.Err() != nil {
+		return 0, true, x.ctx.Err()
+	}
+	if n == 0 {
+		return 0, ended, nil
+	}
+	sel := s.sel
+	for i, l := range s.lists {
+		if l == nil || i == s.drive {
+			continue
+		}
+		to := s.pos[i]
+		k := 0
+		switch {
+		case l.far != nil:
+			for r, c := range code[:n] {
+				y, err := l.far.from(c, true)
+				if err != nil {
+					return 0, true, err
+				}
+				if y != nil && len(y.code) > 0 && y.code[0] == c {
+					code[k], to[k], sel[k] = c, 0, uint32(r)
+					k++
+				}
+			}
+		case s.rent[i].paid == -1:
+			m := &s.rent[i].marks
+			for _, r := range sel[:m.some(code[:n], sel)] {
+				if at, ok := m.find(code[r]); ok {
+					code[k], to[k], sel[k] = code[r], at, r
+					k++
+				}
+			}
+		default:
+			j := 0
+			for r, c := range code[:n] {
+				if j = mwSeek(l.code, j, c); j == len(l.code) {
+					break
+				}
+				if l.code[j] == c {
+					code[k], to[k], sel[k] = c, uint32(j), uint32(r)
+					k++
+				}
+			}
+		}
+		if k < n {
+			for h, p := range s.pos {
+				if s.lists[h] == nil || h != s.drive && h >= i {
+					continue
+				}
+				for q, r := range sel[:k] {
+					p[q] = p[r]
+				}
+			}
+		}
+		if n = k; n == 0 {
+			return 0, ended, nil
+		}
+	}
+	for _, c := range s.checks {
+		if c.op == 2 {
+			v := x.val[c.v]
+			for r, y := range code[:n] {
+				if y == v {
+					copy(code[r:n], code[r+1:n])
+					for h, p := range s.pos {
+						if s.lists[h] != nil {
+							copy(p[r:n], p[r+1:n])
+						}
+					}
+					n--
+					break
+				}
+			}
+		}
+	}
+	for _, u := range s.uses {
+		if a := x.atoms[u.atom]; a.near != nil && u.level < len(a.vars)-1 {
+			if err := a.near.ahead(code[:n]); err != nil {
+				return 0, true, err
+			}
+		}
+	}
+	if y := s.lists[len(s.uses)]; y != nil { // where the values of the common list were
+		for _, i := range s.olds {
+			at, to := s.both.pos[i], s.pos[i]
+			for r, k := range s.pos[len(s.uses)][:n] {
+				to[r] = at[k]
+			}
+		}
+	}
+	return n, ended, nil
+}
+
+// common2 finds what lists that were there before the last variable had its value have in common, if they are asked for the second time: for one triangle after the other that share an edge, what its two vertices
+// are both linked to.
+func (x *mwJoin) common2(s *mwStep) {
+	if len(s.uses) < 3 {
+		return
+	}
+	last, before := uint64(0), uint64(0)
+	s.olds = s.olds[:0]
+	above := func(u mwUse) uint64 {
+		if u.level == 0 {
+			return 0
+		}
+		return x.stamp[x.atoms[u.atom].vars[u.level-1]]
+	}
+	for _, u := range s.uses {
+		last = max(last, above(u))
+	}
+	for i, u := range s.uses {
+		if t := above(u); s.real[i] != nil && t < last {
+			if s.real[i].far != nil {
+				return
+			}
+			s.olds, before = append(s.olds, i), max(before, t)
+		}
+	}
+	if len(s.olds) < 2 {
+		return
+	}
+	b := &s.both
+	if b.of != before+1 {
+		if b.ask != before+1 {
+			b.ask = before + 1
+			return
+		}
+		slices.SortFunc(s.olds, func(i, j int) int { return cmp.Compare(len(s.real[i].code), len(s.real[j].code)) })
+		n := len(s.real[s.olds[0]].code)
+		if n > b.held {
+			if !x.take(int64(2*n) * int64(8+4*len(s.olds))) {
+				return
+			}
+			b.held = 2 * n
+			b.list.code = make([]uint64, 0, 2*n)
+			for _, i := range s.olds {
+				b.pos[i] = make([]uint32, 0, 2*n)
+			}
+		}
+		code := append(b.list.code[:0], s.real[s.olds[0]].code...)
+		for k, i := range s.olds {
+			at := b.pos[i][:0]
+			if k == 0 {
+				for r := range code {
+					at = append(at, uint32(r))
+				}
+				b.pos[i] = at
+				continue
+			}
+			l, j, m := s.real[i].code, 0, 0
+			for r, c := range code {
+				if j = mwSeek(l, j, c); j == len(l) {
+					break
+				}
+				if l[j] != c {
+					continue
+				}
+				code[m], at = c, append(at, uint32(j))
+				for _, h := range s.olds[:k] {
+					b.pos[h][m] = b.pos[h][r]
+				}
+				m++
+			}
+			code, b.pos[i] = code[:m], at
+			for _, h := range s.olds[:k] {
+				b.pos[h] = b.pos[h][:m]
+			}
+		}
+		x.work += int64(n)
+		b.list = mwList{code: code, rows: int64(len(code))}
+		b.of, s.rent[len(s.uses)].paid = before+1, 0
+	}
+	for _, i := range s.olds {
+		s.lists[i] = nil
+	}
+	s.lists[len(s.uses)] = &b.list
+}
+
+// bind takes value r of a step.
+func (x *mwJoin) bind(s *mwStep, r int) error {
+	x.tick++
+	x.val[s.v], x.stamp[s.v] = s.code[r], x.tick
+	for i, u := range s.uses {
+		l := s.real[i]
+		if l == nil {
+			continue
+		}
+		a := x.atoms[u.atom]
+		at := s.pos[i][r]
+		if u.level < len(a.vars)-1 {
+			a.node[u.level] = l.base + at
+			continue
+		}
+		if i == s.drive && s.chunk != nil {
+			l = s.chunk
+		} else if l.far != nil {
+			var err error
+			if l, err = l.far.from(s.code[r], true); err != nil {
+				return err
+			}
+			at = 0
+		}
+		a.lo, a.hi = l.run(at)
+		a.ids = l.ids
+	}
+	return nil
+}
+
+func (x *mwJoin) key(s *mwStep) (k [2]uint64) {
+	for i, v := range s.deps {
+		k[i] = x.val[v]
+	}
+	return k
+}
+
+// count is how many rows there are from a step on, or 1 if there is one and nothing more matters.
+func (x *mwJoin) count(s *mwStep, least bool) (total uint64, err error) {
+	m := &s.memo
+	if least {
+		m = &s.any
+	}
+	memo := s.keep && !m.off
+	var key [2]uint64
+	if memo {
+		if key = x.key(s); m.slot != nil {
+			if y := m.at(key); y.n != 0 && y.key == key {
+				m.hits++
+				return y.n - 1, nil
+			}
+		}
+		if m.asks++; m.asks >= 4096 && m.hits < m.asks/8 { // what was asked hardly comes again
+			m.off, m.slot, memo = true, nil, false
+		}
+	}
+	ok, err := x.begin(s)
+	if err != nil {
+		return 0, err
+	}
+	leaf := len(s.kids) == 0
+	if ok && leaf && !least && !s.again {
+		if n, ok := x.common(s); ok {
+			if memo {
+				m.put(key, n, x.take)
+			}
+			return n, nil
+		}
+	}
+	for ok {
+		if ok, err = x.more(s); err != nil {
+			return 0, err
+		}
+		if !ok {
+			break
+		}
+		if leaf && least {
+			total = 1
+			break
+		}
+		if leaf && !s.runs() {
+			total += uint64(s.n)
+			continue
+		}
+		n, err := x.below(s, least)
+		if err != nil {
+			return 0, err
+		}
+		if total += n; total >= 1<<63 {
+			return 0, errMwMany
+		}
+		if least && total > 0 {
+			break
+		}
+	}
+	if memo {
+		m.put(key, total, x.take)
+	}
+	return total, nil
+}
+
+// below is how many rows there are for the values that a step has in code.
+func (x *mwJoin) below(s *mwStep, least bool) (total uint64, err error) {
+	for r := s.at; r < s.n; r++ {
+		if err := x.bind(s, r); err != nil {
+			return 0, err
+		}
+		w := uint64(1)
+		if !least {
+			for _, a := range s.done {
+				if w, err = mwTimes(w, uint64(x.atoms[a].hi-x.atoms[a].lo)); err != nil {
+					return 0, err
+				}
+			}
+		}
+		for _, k := range s.kids {
+			c, err := x.count(k, least)
+			if err != nil {
+				return 0, err
+			}
+			if w, err = mwTimes(w, c); err != nil {
+				return 0, err
+			}
+			if w == 0 {
+				break
+			}
+		}
+		if total += w; total >= 1<<63 {
+			return 0, errMwMany
+		}
+		if least && total > 0 {
+			break
+		}
+	}
+	return total, nil
+}
+
+// mwMemo keeps how many rows there were for values, as many as it has room for: one of two that want the same place goes.
+type mwMemo struct {
+	slot       []mwKept
+	most       int
+	lost       int
+	asks, hits int
+	off        bool
+}
+
+type mwKept struct {
+	key [2]uint64
+	n   uint64 // and 1; 0: nothing
+}
+
+func (m *mwMemo) at(k [2]uint64) *mwKept {
+	return &m.slot[((k[0]*mwMix^k[1])*mwMix)>>32&uint64(len(m.slot)-1)]
+}
+
+func (m *mwMemo) put(k [2]uint64, n uint64, take func(int64) bool) {
+	if m.slot == nil {
+		if !take(24 * int64(min(1<<10, m.most))) {
+			m.off = true
+			return
+		}
+		m.slot = make([]mwKept, min(1<<10, m.most))
+	}
+	y := m.at(k)
+	if y.n != 0 {
+		if m.lost++; m.lost > len(m.slot)/2 && 4*len(m.slot) <= m.most && take(4*24*int64(len(m.slot))) {
+			was := m.slot
+			m.slot, m.lost = make([]mwKept, 4*len(was)), 0
+			for i := range was {
+				if was[i].n != 0 {
+					*m.at(was[i].key) = was[i]
+				}
+			}
+			y = m.at(k)
+		}
+	}
+	*y = mwKept{k, n + 1}
+}
+
+func mwTimes(a, b uint64) (uint64, error) {
+	hi, lo := bits.Mul64(a, b)
+	if hi != 0 || lo >= 1<<63 {
+		return 0, errMwMany
+	}
+	return lo, nil
+}
+
+// runs reports that an entry of some list may stand for several rows.
+func (s *mwStep) runs() bool {
+	for i, l := range s.real {
+		if l != nil && (l.at != nil || l.far != nil && i != s.drive || i == s.drive && s.chunk != nil && s.chunk.at != nil) {
+			return true
+		}
+	}
+	return false
+}
+
+// run goes on from a part of the program. false: nobody wants more.
+func (x *mwJoin) run(i int, w uint64) (bool, error) {
+	if i == len(x.prog) {
+		return x.emit(w)
+	}
+	op := &x.prog[i]
+	switch op.kind {
+	case 'n', 'e':
+		c, err := x.count(op.step, op.kind == 'e' || x.least)
+		if err == nil && op.kind == 'n' {
+			w, err = mwTimes(w, c)
+		}
+		if err != nil || c == 0 {
+			return true, err
+		}
+		return x.run(i+1, w)
+	case 'r':
+		a := x.atoms[op.atom]
+		for lo, hi := a.lo, a.hi; lo < hi; lo++ {
+			a.row = lo
+			if ok, err := x.run(i+1, w); !ok || err != nil {
+				return ok, err
+			}
+		}
+		return true, nil
+	}
+	s := op.step
+	ok, err := x.begin(s)
+	for ok && err == nil {
+		if ok, err = x.more(s); !ok || err != nil {
+			break
+		}
+		if ok, err := x.batch(i, s, w); !ok || err != nil {
+			return ok, err
+		}
+	}
+	return true, err
+}
+
+// batch goes on from each of the values that a step has in code. i is its place in the program.
+func (x *mwJoin) batch(i int, s *mwStep, w uint64) (ok bool, err error) {
+	for r := s.at; r < s.n; r++ {
+		if err := x.bind(s, r); err != nil {
+			return false, err
+		}
+		now := w
+		if !x.least {
+			for _, a := range s.done {
+				if a := x.atoms[a]; !a.want {
+					if now, err = mwTimes(now, uint64(a.hi-a.lo)); err != nil {
+						return false, err
+					}
+				}
+			}
+		}
+		if ok, err := x.run(i+1, now); !ok || err != nil {
+			return ok, err
+		}
+	}
+	return true, nil
+}
+
+// mwLot is some values of the first step, for another goroutine.
+type mwLot struct {
+	code []uint64
+	pos  [][]uint32
+}
+
+// lots goes on from the values of the first step itself as long as serial says so, and then gives those that are left in lots; nil: there are no more.
+func (x *mwJoin) lots(serial func(n int) bool) (next func(size int) (*mwLot, error), err error) {
+	s := x.steps[0]
+	ok, err := x.begin(s)
+	if err != nil {
+		return nil, err
+	}
+	at, all := 0, 0
+	for serial(all) {
+		if at == s.n {
+			if !ok {
+				return func(int) (*mwLot, error) { return nil, nil }, nil
+			}
+			if ok, err = x.more(s); err != nil {
+				return nil, err
+			}
+			if at = 0; !ok {
+				at = s.n
+				continue
+			}
+		}
+		n := s.n
+		s.at, s.n = at, min(n, at+mwLotSize)
+		more, err := x.first(s)
+		all, at = all+s.n-at, s.n
+		if s.at, s.n = 0, n; err != nil || !more {
+			return nil, err
+		}
+	}
+	return func(size int) (*mwLot, error) {
+		if at == s.n {
+			if !ok {
+				return nil, nil
+			}
+			if ok, err = x.more(s); err != nil || !ok {
+				return nil, err
+			}
+			at = 0
+		}
+		n := min(size, s.n-at)
+		l := &mwLot{code: slices.Clone(s.code[at : at+n])}
+		for _, p := range s.pos {
+			l.pos = append(l.pos, slices.Clone(p[at:at+n]))
+		}
+		at += n
+		return l, nil
+	}, nil
+}
+
+// first goes on from the values of the first step; false: nobody wants more.
+func (x *mwJoin) first(s *mwStep) (bool, error) {
+	if x.prog[0].kind == 'v' {
+		return x.batch(0, s, 1)
+	}
+	n, err := x.below(s, x.least)
+	if err != nil || n == 0 {
+		return err == nil, err
+	}
+	return x.run(1, n)
+}
+
+// stand makes the first step of a copy of the join stand at a lot.
+func (x *mwJoin) stand(of *mwJoin, l *mwLot) *mwStep {
+	s := x.steps[0]
+	copy(s.real, of.steps[0].real)
+	for i, p := range l.pos {
+		copy(s.pos[i], p)
+	}
+	s.n, s.drive = copy(s.code, l.code), -1
+	return s
+}
+
+// common counts what two lists in memory have in common, where nothing else is asked. false: it is not so simple.
+func (x *mwJoin) common(s *mwStep) (n uint64, ok bool) {
+	if s.drive < 0 || s.lists[s.drive].far != nil || s.runs() {
+		return 0, false
+	}
+	for _, c := range s.checks {
+		if c.op == 2 {
+			return 0, false
+		}
+	}
+	other := -1
+	for i, l := range s.lists {
+		if l != nil && i != s.drive {
+			if other >= 0 || l.far != nil {
+				return 0, false
+			}
+			other = i
+		}
+	}
+	s.ended = true
+	code := s.lists[s.drive].code[s.i:s.end]
+	if x.work += int64(len(code)); other < 0 {
+		return uint64(len(code)), true
+	}
+	if r := s.rent[other]; r.paid == -1 {
+		m := &r.marks
+		for ; len(code) > 0; code = code[min(mwBatch, len(code)):] {
+			now := code[:min(mwBatch, len(code))]
+			for _, r := range s.sel[:m.some(now, s.sel)] {
+				if _, ok := m.find(now[r]); ok {
+					n++
+				}
+			}
+		}
+		return n, true
+	}
+	l, j := s.lists[other].code, 0
+	for _, c := range code {
+		if j = mwSeek(l, j, c); j == len(l) {
+			break
+		}
+		if l[j] == c {
+			n++
+		}
+	}
+	return n, true
+}
+
+// mwSizes is what is known of one level of an atom.
+type mwSizes struct {
+	all   float64 // values of the variable there are
+	each  float64 // in a list, on average
+	heavy float64 // in the list of a value that was come to by a row: these are more often the long ones
+}
+
+// mwGraph finds the order of variables for which the join looks at the least.
+type mwGraph struct {
+	n     int
+	atoms []mwAtomSizes
+	tries int
+	near  []uint32 // by variable: those that share an atom or a check
+	want  uint32   // variables that the answer needs, or whose rows it does
+}
+
+type mwAtomSizes struct {
+	vars  []int
+	all   []float64    // by variable: how many values it has in the atom
+	each  []float64    // .. for one value of the others
+	heavy [][2]float64 // .. for one that was come to by a row, as its first end or its second
+	ends  []int        // which end of a row a variable is
+	lazy  bool         // it is no help for its first variable
+}
+
+func (g *mwGraph) part(from, open uint32) (in, deps uint32) { // what hangs together with a variable, and the bound ones that it touches
+	in = from
+	for {
+		next := in
+		for m := in; m != 0; m &= m - 1 {
+			next |= g.near[bits.TrailingZeros32(m)]
+		}
+		deps = next &^ open
+		if next &= open; next == in {
+			return in, deps
+		}
+		in = next
+	}
+}
+
+func (g *mwGraph) domain(v int) float64 {
+	d := 1.0
+	for _, a := range g.atoms {
+		if k := slices.Index(a.vars, v); k >= 0 {
+			d = max(d, a.all[k])
+		}
+	}
+	return d
+}
+
+// step says what binding v costs once, and how many values it has then.
+func (g *mwGraph) step(v int, bound uint32, through [2]uint32) (work, fan float64, by, of int) {
+	var l []float64
+	best := math.Inf(1)
+	lazy := 0.0
+	by, of = -1, -1
+	for _, a := range g.atoms {
+		k := slices.Index(a.vars, v)
+		if k < 0 {
+			continue
+		}
+		first := true
+		n := a.all[k]
+		from := -1
+		for _, u := range a.vars {
+			if u == v || bound>>u&1 == 0 {
+				continue
+			}
+			if first {
+				first, n, from = false, a.each[k], u
+			}
+			for e, t := range through {
+				if t>>u&1 != 0 {
+					n = max(n, a.heavy[k][e])
+				}
+			}
+		}
+		if first && a.lazy {
+			lazy = max(lazy, n)
+			continue
+		}
+		if l = append(l, n); n < best {
+			if best, by, of = n, -1, -1; !first {
+				by, of = a.ends[k], from
+			}
+		}
+	}
+	if len(l) == 0 {
+		return lazy + mwCostStep, lazy, -1, -1
+	}
+	d := g.domain(v)
+	fan = best
+	used := false
+	for _, n := range l {
+		if n == best && !used {
+			used = true
+			continue
+		}
+		fan *= max(min(1, n/d), 0.05) // neighbours of neighbours are often neighbours
+	}
+	return mwCostStep + best*float64(len(l)), fan, by, of
+}
+
+func (g *mwGraph) best(in, bound uint32, through [2]uint32, count float64) (cost float64, order []int) {
+	open := in
+	_, deps := g.part(in, in)
+	times := count
+	if in&g.want == 0 {
+		have := 1.0
+		for m := deps; m != 0; m &= m - 1 {
+			have *= g.domain(bits.TrailingZeros32(m))
+		}
+		times = min(times, have)
+	}
+	type cand struct {
+		v         int
+		work, fan float64
+		by, of    int
+	}
+	var l []cand
+	for m := in; m != 0; m &= m - 1 {
+		v := bits.TrailingZeros32(m)
+		w, f, by, of := g.step(v, bound, through)
+		l = append(l, cand{v, w, f, by, of})
+	}
+	linked := func(c cand) bool { return g.near[c.v]&bound != 0 }
+	if slices.ContainsFunc(l, linked) { // all combinations with a variable that nothing leads to are taken only of few values
+		l = slices.DeleteFunc(l, func(c cand) bool { return !linked(c) && c.fan > 64 })
+	}
+	slices.SortStableFunc(l, func(a, b cand) int {
+		if a.work < b.work {
+			return -1
+		}
+		return b2i(a.work > b.work)
+	})
+	if g.tries++; g.tries > 20_000 { // many variables: what was not tried until now is taken as it comes
+		l = l[:1]
+	} else if len(l) > 6 {
+		l = l[:3]
+	}
+	cost = math.Inf(1)
+	for _, c := range l {
+		sum := min(times*c.work, 1e250)
+		o := []int{c.v}
+		t := through
+		if c.by >= 0 { // it is at the end of a row, and so is the one that led to it: vertices with many edges are, more often
+			t[c.by] |= 1 << c.v
+			t[1-c.by] |= 1 << c.of
+		}
+		now := min(times*max(c.fan, 1e-6), 1e200)
+		for rest := open &^ (1 << c.v); rest != 0 && sum < cost; {
+			p, _ := g.part(rest&-rest, rest)
+			k, q := g.best(p, bound|1<<c.v, t, now)
+			sum, o, rest = min(sum+k, 1e250), append(o, q...), rest&^p
+		}
+		if sum < cost {
+			cost, order = sum, o
+		}
+	}
+	return cost, order
+}
+
+func (g *mwGraph) order() (cost float64, order []int) {
+	for rest := uint32(1)<<g.n - 1; rest != 0; {
+		p, _ := g.part(rest&-rest, rest)
+		c, o := g.best(p, 0, [2]uint32{}, 1)
+		cost, order, rest = cost+c, append(order, o...), rest&^p
+	}
+	return cost, order
+}
+
+// ---- rows that are kept ----
+
+// mwCol has the values of a column, one behind the other.
+type mwCol struct {
+	class uint8
+	lo    []uint64
+	hi    []int64 // nil: lo has the sign
+	f     []float64
+	blob  []byte
+	end   []uint64
+	state []TypedState // nil: all are there
+}
+
+func (c *mwCol) add(y *tqCol, r int, at int) (bytes int64) {
+	s := y.state[r]
+	if s != TypedPresent && c.state == nil {
+		c.state = make([]TypedState, at, 2*at+64)
+		for i := range c.state {
+			c.state[i] = TypedPresent
+		}
+	}
+	if c.state != nil {
+		c.state = append(c.state, s)
+		bytes++
+	}
+	switch c.class {
+	case tqClassInt:
+		var v typedI128
+		if s == TypedPresent {
+			v = y.n[r]
+		}
+		if c.hi == nil && v.hi != int64(v.lo)>>63 {
+			c.hi = make([]int64, at, 2*at+64)
+			for i, x := range c.lo {
+				c.hi[i] = int64(x) >> 63
+			}
+			bytes += int64(8 * at)
+		}
+		if c.lo = append(c.lo, v.lo); c.hi != nil {
+			c.hi = append(c.hi, v.hi)
+			bytes += 8
+		}
+		return bytes + 8
+	case tqClassFloat:
+		v := 0.0
+		if s == TypedPresent {
+			v = y.f[r]
+		}
+		c.f = append(c.f, v)
+		return bytes + 8
+	}
+	if s == TypedPresent {
+		c.blob = append(c.blob, y.b[r]...)
+		bytes += int64(len(y.b[r]))
+	}
+	c.end = append(c.end, uint64(len(c.blob)))
+	return bytes + 8
+}
+
+func (c *mwCol) get(r uint32, to *tqCol, at int) {
+	if to.state[at] = TypedPresent; c.state != nil {
+		if to.state[at] = c.state[r]; c.state[r] != TypedPresent {
+			return
+		}
+	}
+	switch c.class {
+	case tqClassInt:
+		v := typedI128{int64(c.lo[r]) >> 63, c.lo[r]}
+		if c.hi != nil {
+			v.hi = c.hi[r]
+		}
+		to.n[at] = v
+	case tqClassFloat:
+		to.f[at] = c.f[r]
+	default:
+		from := uint64(0)
+		if r > 0 {
+			from = c.end[r-1]
+		}
+		to.b[at] = c.blob[from:c.end[r]:c.end[r]]
+	}
+}
+
+// mwTexts gives texts numbers.
+type mwTexts struct {
+	num  map[string]uint64
+	text [][]byte
+}
+
+// ---- edges by vertex ----
+
+// mwShelf has lists that were read, for all goroutines. They do not change.
+type mwShelf [16]struct {
+	sync.Mutex
+	lists map[uint64]*mwList
+}
+
+func (s *mwShelf) get(v uint64) *mwList {
+	p := &s[v*mwMix>>60]
+	p.Lock()
+	defer p.Unlock()
+	return p.lists[v]
+}
+
+func (s *mwShelf) put(v uint64, l *mwList) {
+	p := &s[v*mwMix>>60]
+	p.Lock()
+	defer p.Unlock()
+	if p.lists == nil {
+		p.lists = map[uint64]*mwList{}
+	}
+	p.lists[v] = l
+}
+
+func (s *mwShelf) clear() {
+	for i := range s {
+		s[i].Lock()
+		s[i].lists = nil
+		s[i].Unlock()
+	}
+}
+
+// mwEdges has the edges of a graph of the store by vertex, as steps ask for them. A goroutine has its own.
+type mwEdges struct {
+	x     *mwMeet
+	a     *gtAdjacent
+	back  bool // from the end on the right
+	ids   bool // it is asked which edges they are
+	lists *mwShelf
+	far   map[uint64]*mwList // long lists
+	n     int64              // edges read
+	part  float64            // lists for an edge of the graph, about
+	name  *atomic.Int32      // whether vertices are found by their labels: 1 yes, 2 no, 0 not known yet
+	its   [2]*AdjIter
+	to    []uint64
+	id    []uint64
+	at    []int
+}
+
+// mwPart is a part of a vertex's edges that is in the order of the neighbour.
+type mwPart struct {
+	in, loops bool
+	typ       uint32
+}
+
+const mwAllLabels = math.MaxUint32 // edges of any: they are not in order together
+
+// labels are the index's numbers for those of a part.
+func (e *mwEdges) labels(p mwPart) []uint32 {
+	switch {
+	case e.a.g != nil:
+		return e.a.near.ix.Labels([]IndexValue{IndexInt(false, uint64(p.typ))})
+	case p.typ == mwAllLabels:
+		return nil
+	}
+	return []uint32{p.typ}
+}
+
+// parts are where the edges of a vertex are. Those without a direction are met from both ends, a loop once.
+func (e *mwEdges) parts() (out []mwPart) {
+	dir := e.a.dir
+	if e.back && dir != GraphBoth {
+		dir = GraphOut + GraphIn - dir
+	}
+	types := e.a.types
+	if e.a.g == nil { // rows of a collection: by the label's number, and if there are many labels all together
+		if ix := e.a.near.ix; types == nil {
+			for t := range max(1, len(ix.labels)) {
+				if types = append(types, uint32(t)); t == 64 {
+					return []mwPart{{e.back, true, mwAllLabels}}
+				}
+			}
+		}
+		for _, t := range types {
+			out = append(out, mwPart{e.back, true, t})
+		}
+		return out
+	}
+	if types == nil {
+		for t := range e.a.g.def.Types {
+			types = append(types, uint32(t+1))
+		}
+	}
+	for _, t := range types {
+		both := dir == GraphBoth || e.a.g.def.Types[t-1].Undirected
+		if both || dir == GraphOut {
+			out = append(out, mwPart{false, true, t})
+		}
+		if both || dir == GraphIn {
+			out = append(out, mwPart{true, !both, t})
+		}
+	}
+	return out
+}
+
+// read appends edges of one part from a neighbour on, until there are most of them or no more, and says whether there may be more.
+func (e *mwEdges) read(v uint64, p mwPart, from uint64, most int) (more bool, err error) {
+	s, near := e.x.x.s, e.a.near
+	defer s.beginRead()()
+	n := 0
+	if near.ix != nil {
+		labels := e.labels(p)
+		if labels != nil && len(labels) == 0 {
+			return false, nil
+		}
+		it := e.its[b2i(p.in)]
+		if it == nil {
+			it = near.ix.Iter(p.in)
+			e.its[b2i(p.in)] = it
+		}
+		if it.Seek(v, labels); from > 0 && labels != nil {
+			it.past, it.from = &adjEnt{a: v, label: labels[0], b: from}, true
+		}
+		for it.Next() {
+			to := it.Neighbor()
+			if to == v && !p.loops {
+				continue
+			}
+			if n == most {
+				return true, nil
+			}
+			n++
+			if e.to = append(e.to, to); e.ids {
+				rest, err := it.cur.text(0)
+				if err != nil {
+					return false, err
+				}
+				id, rest, ok := gphTakeID(rest)
+				if !ok || rest != "" {
+					return false, adjBad("an edge of a graph")
+				}
+				e.id = append(e.id, id)
+			}
+		}
+		e.n += int64(n)
+		return false, it.Err()
+	}
+	part := gphPartEdge
+	if p.in {
+		part = gphPartIn
+	}
+	lo := string(gphAppendID(gphAppendID([]byte(part), v), uint64(p.typ)))
+	hi, _ := recPrefixEnd(lo)
+	if from > 0 {
+		lo = string(gphAppendID([]byte(lo), from))
+	}
+	err = e.a.g.each(lo, hi, func(k string, _ []byte) error {
+		l, err := gphLinkOf(k)
+		if err != nil {
+			return err
+		}
+		to := l.to
+		if p.in {
+			to = l.from
+		}
+		if to == v && !p.loops {
+			return nil
+		}
+		if n == most {
+			return errMwStop
+		}
+		n++
+		if e.to = append(e.to, to); e.ids {
+			e.id = append(e.id, l.id)
+		}
+		return nil
+	})
+	e.n += int64(n)
+	if err == errMwStop {
+		return true, nil
+	}
+	return false, err
+}
+
+var errMwStop = errors.New("")
+
+// made makes a list of what was read.
+func (e *mwEdges) made() *mwList {
+	n := len(e.to)
+	if n == 0 {
+		return &mwList{}
+	}
+	if !slices.IsSorted(e.to) {
+		e.at = e.at[:0]
+		for i := range n {
+			e.at = append(e.at, i)
+		}
+		slices.SortStableFunc(e.at, func(a, b int) int { return cmp.Compare(e.to[a], e.to[b]) })
+		to, id := make([]uint64, n), make([]uint64, len(e.id))
+		for i, k := range e.at {
+			if to[i] = e.to[k]; e.ids {
+				id[i] = e.id[k]
+			}
+		}
+		copy(e.to, to)
+		copy(e.id, id)
+	}
+	l := &mwList{rows: int64(n), ids: slices.Clone(e.id)}
+	twice := 0
+	for i := 1; i < n; i++ {
+		twice += b2i(e.to[i] == e.to[i-1])
+	}
+	if twice == 0 {
+		l.code = slices.Clone(e.to)
+		return l
+	}
+	l.code, l.at = make([]uint64, 0, n-twice), make([]uint32, 0, n-twice+1)
+	for i, c := range e.to {
+		if i == 0 || c != e.to[i-1] {
+			l.code, l.at = append(l.code, c), append(l.at, uint32(i))
+		}
+	}
+	l.at = append(l.at, uint32(n))
+	return l
+}
+
+func (l *mwList) bytes() int64 { return int64(160 + 8*cap(l.code) + 4*cap(l.at) + 8*cap(l.ids)) }
+
+func (e *mwEdges) list(v uint64) (*mwList, error) { return e.some(v, mwLong) }
+
+func (e *mwEdges) some(v uint64, most int) (*mwList, error) {
+	if l := e.lists.get(v); l != nil {
+		return l, nil
+	}
+	if l := e.far[v]; l != nil && most != math.MaxInt {
+		return l, nil
+	}
+	e.to, e.id = e.to[:0], e.id[:0]
+	parts := e.parts()
+	far := false
+	for _, p := range parts {
+		more, err := e.read(v, p, 0, most-len(e.to))
+		if err != nil {
+			return nil, err
+		}
+		if more && p.typ == mwAllLabels {
+			if _, err := e.read(v, p, 0, math.MaxInt); err != nil { // what there is, twice, and then once
+				return nil, err
+			}
+			e.to, e.id = e.to[most:], nil
+			break
+		}
+		if more {
+			far = true
+			break
+		}
+	}
+	var l *mwList
+	if far {
+		n := int64(0)
+		if ix := e.a.near.ix; ix != nil {
+			for _, p := range parts {
+				k, err := ix.Degree(p.in, v, e.labels(p))
+				if err != nil {
+					return nil, err
+				}
+				n += k
+			}
+		}
+		l = &mwList{rows: max(n, int64(2*most)), far: &mwFarEdges{e: e, v: v, parts: parts}}
+		if e.far == nil {
+			e.far = map[uint64]*mwList{}
+		}
+		e.far[v] = l // one for 2^15 edges at least
+		return l, nil
+	}
+	l = e.made()
+	if n := l.bytes(); e.x.hold(n) {
+		e.lists.put(v, l)
+	}
+	return l, nil
+}
+
+// mwFarEdges reads the edges of a vertex with many of them where they are.
+type mwFarEdges struct {
+	e     *mwEdges
+	v     uint64
+	parts []mwPart
+	spent int64
+}
+
+func (f *mwFarEdges) from(c uint64, one bool) (*mwList, error) {
+	e := f.e
+	if f.spent++; one && f.spent%1024 == 0 { // it is asked so often that it is better here, if there is room
+		if _, err := e.some(f.v, math.MaxInt); err != nil { // it stays if there is room, and is found when the vertex is met again
+			return nil, err
+		}
+	}
+	for most := mwFarBatch; ; most *= 4 {
+		e.to, e.id = e.to[:0], e.id[:0]
+		end, cut := uint64(0), false
+		for _, p := range f.parts {
+			n := len(e.to)
+			more, err := e.read(f.v, p, c, map[bool]int{true: most / 64, false: most}[one]+1)
+			if err != nil {
+				return nil, err
+			}
+			if last := len(e.to) - 1; more && last >= n && (!cut || e.to[last] < end) { // of this value there may be more
+				end, cut = e.to[last], true
+			}
+		}
+		l := e.made()
+		if !cut {
+			return l, nil
+		}
+		if n := mwSeek(l.code, 0, end); n > 0 {
+			return l.sub(0, n), nil
+		}
+	}
+}
+
+// sub is a part of a list.
+func (l *mwList) sub(i, j int) *mwList {
+	y := &mwList{code: l.code[i:j], base: l.base + uint32(i), ids: l.ids, rows: int64(j - i)}
+	if l.at != nil {
+		y.at, y.base, y.rows = l.at[i:j+1], 0, int64(l.at[j]-l.at[i])
+	}
+	return y
+}
+
+// ahead reads the pages of an index that lists begin in together, where packs are remote.
+func (e *mwEdges) ahead(vs []uint64) error {
+	ix := e.a.near.ix
+	if ix == nil || !e.x.reads.on() {
+		return nil
+	}
+	var l []uint64
+	for _, v := range vs {
+		if e.lists.get(v) == nil {
+			l = append(l, v)
+		}
+	}
+	defer e.x.x.s.beginRead()()
+	for _, in := range []bool{false, true} {
+		var labels []uint32
+		some := false
+		for _, p := range e.parts() {
+			if p.in == in {
+				some, labels = true, append(labels, e.labels(p)...)
+			}
+		}
+		if slices.Sort(labels); !some || e.a.g != nil && len(labels) == 0 {
+			continue
+		}
+		for now := range slices.Chunk(l, adjAhead) {
+			order := make([]int, len(now))
+			for i := range order {
+				order[i] = i
+			}
+			if err := ix.ahead(e.x.x.ctx, in, now, order, labels, e.x.reads); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// named are the labels of which a vertex has one if it has such edges; nil: the schema does not say so.
+func (e *mwEdges) named() (out []uint32) {
+	if e.a.g == nil {
+		return nil
+	}
+	for _, p := range e.parts() {
+		l := e.a.g.def.Types[p.typ-1].From
+		if p.in {
+			l = e.a.g.def.Types[p.typ-1].To
+		}
+		if len(l) == 0 {
+			return nil
+		}
+		for _, n := range l {
+			if !slices.Contains(out, n) {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
+}
+
+// labelled gives vertices that have one of some labels.
+func (e *mwEdges) labelled(labels []uint32, from uint64, to []uint64) ([]uint64, error) {
+	most := cap(to)
+	for _, n := range labels {
+		part := string(gphAppendID([]byte(gphPartLabel), uint64(n)))
+		hi, _ := recPrefixEnd(part)
+		k := 0
+		err := e.a.g.each(gphLabelKey(n, from), hi, func(key string, _ []byte) error {
+			if k == most {
+				return errMwStop
+			}
+			id, rest, ok := gphTakeID(key[len(part):])
+			if !ok || rest != "" {
+				return gphBad("label key %x", key)
+			}
+			k++
+			to = append(to, id)
+			return nil
+		})
+		if err != nil && err != errMwStop {
+			return nil, err
+		}
+	}
+	slices.Sort(to)
+	to = slices.Compact(to)
+	return to[:min(len(to), most)], nil // so many of each: the least of all are among them
+}
+
+func (e *mwEdges) roots(from uint64, to []uint64) ([]uint64, error) {
+	defer e.x.x.s.beginRead()()
+	if e.name.Load() != 2 {
+		l := e.named()
+		if l != nil && e.a.near.ix != nil && e.name.Load() == 0 { // not if there are far more with the label than have such edges
+			left := int(8*e.part*float64(e.a.g.st.n[1])) + 4*mwBatch
+			for _, n := range l {
+				part := string(gphAppendID([]byte(gphPartLabel), uint64(n)))
+				end, _ := recPrefixEnd(part)
+				if err := e.a.g.each(part, end, func(string, []byte) error {
+					if left--; left < 0 {
+						return errMwStop
+					}
+					return nil
+				}); err == errMwStop {
+					l = nil
+					break
+				} else if err != nil {
+					return nil, err
+				}
+			}
+		}
+		if l != nil { // those with a label that the ends of such edges have
+			e.name.Store(1)
+			return e.labelled(l, from, to)
+		}
+		e.name.Store(2)
+	}
+	if ix := e.a.near.ix; ix != nil { // those that have such edges
+		type side struct {
+			c      *adjCursor
+			labels []uint32
+		}
+		var l []side
+		for _, in := range []bool{false, true} {
+			var labels []uint32
+			some := false
+			for _, p := range e.parts() {
+				if p.in == in {
+					some = true
+					labels = append(labels, e.labels(p)...)
+				}
+			}
+			for _, r := range ix.runs {
+				if some && (len(labels) > 0 || e.a.g == nil) {
+					slices.Sort(labels)
+					l = append(l, side{ix.cursor(r, b2i(in)), labels})
+				}
+			}
+		}
+		for len(to) < cap(to) {
+			least, some := uint64(0), false
+			for i := 0; i < len(l); i++ {
+				c := l[i].c
+				if !c.ok || c.a < from {
+					c.seek(adjEnt{a: from}, false)
+				}
+				for c.ok && len(l[i].labels) > 0 && !slices.Contains(l[i].labels, c.label) { // on to a label that is wanted
+					k := c.li + 1
+					for k < len(c.p.lists) && !slices.Contains(l[i].labels, c.p.lists[k].label) {
+						k++
+					}
+					c.list(k)
+				}
+				if c.err != nil {
+					return nil, c.err
+				}
+				if !c.ok {
+					l = slices.Delete(l, i, i+1)
+					i--
+				} else if !some || c.a < least {
+					least, some = c.a, true
+				}
+			}
+			if !some {
+				break
+			}
+			to, from = append(to, least), least+1
+		}
+		return to, nil
+	}
+	end, _ := recPrefixEnd(gphPartVertex)
+	err := e.a.g.each(gphVertexKey(from), end, func(k string, _ []byte) error {
+		if len(to) == cap(to) {
+			return errMwStop
+		}
+		id, rest, ok := gphTakeID(k[1:])
+		if !ok || rest != "" {
+			return gphBad("vertex key %x", k)
+		}
+		to = append(to, id)
+		return nil
+	})
+	if err == errMwStop {
+		err = nil
+	}
+	return to, err
+}
+
+// ---- the operator ----
+
+// mwOut says where a column of the answer comes from.
+type mwOut struct {
+	from byte // 'v' a variable, 'c' a column that is kept, 'e' the edge, 'w' the weight
+	i, k int
+}
+
+// mwMeet is the operator.
+type mwMeet struct {
+	x      *sqlExec
+	r      *sqlRel
+	j      *mwJoin
+	fs     []tqField
+	out    []mwOut
+	cols   [][]*mwCol // by input
+	perm   [][]uint32
+	texts  *mwTexts
+	edges  []*mwEdges
+	looked []*mwLook
+	st     BagStats
+	mu     sync.Mutex // of held and lent
+	held   int64      // lists that stay
+	lent   int64      // and those that are only kept while there is room
+	sides  []*mwSide
+	reads  *vecReads
+	pull   func() (*bagBatch, error, bool)
+	stop   func()
+	closed bool
+}
+
+func (x *mwMeet) fields() []tqField    { return x.fs }
+func (x *mwMeet) ordered() []tqOrdered { return nil }
+func (x *mwMeet) stats() *BagStats     { return &x.st }
+
+// spillable and spill: edges that were read can be read again.
+func (x *mwMeet) spillable() int64 {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	return x.lent
+}
+
+func (x *mwMeet) spill() error {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	x.drop()
+	return nil
+}
+
+func (x *mwMeet) drop() {
+	for _, e := range x.edges {
+		e.lists.clear()
+	}
+	x.x.m.charge(-x.lent)
+	x.lent = 0
+}
+
+// hold takes memory for what can be given back. It leaves a quarter of it to others.
+func (x *mwMeet) hold(n int64) bool {
+	m := x.x.m
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if x.held+x.lent+n > m.limit/4*3 || !m.take(n) {
+		if x.lent < n || x.lent < m.limit/16 {
+			return false
+		}
+		x.drop()
+		if x.held+n > m.limit/4*3 || !m.take(n) {
+			return false
+		}
+	}
+	x.lent += n
+	return true
+}
+
+// keep takes memory that is needed until the end.
+func (x *mwMeet) keep(n int64) error {
+	if err := x.x.m.need(n); err != nil {
+		return err
+	}
+	x.mu.Lock()
+	x.held += n
+	x.mu.Unlock()
+	return nil
+}
+
+// take is keep for what makes it faster; false: then without.
+func (x *mwMeet) take(n int64) bool {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if x.held+x.lent+n > x.x.m.limit/8*7 || !x.x.m.take(n) {
+		return false
+	}
+	x.held += n
+	return true
+}
+
+func (x *mwMeet) close() {
+	if x.closed {
+		return
+	}
+	x.closed = true
+	if x.stop != nil {
+		x.stop()
+	}
+	if x.reads != nil {
+		x.reads.close()
+	}
+	x.x.m.leave(x)
+	x.x.m.charge(-x.held - x.lent)
+	x.held, x.lent, x.cols, x.edges, x.j, x.sides = 0, 0, nil, nil, nil, nil
+}
+
+// meetFlow makes the operator. Where its inputs do not fit into memory, the joins of two do the work.
+func (x *sqlExec) meetFlow(r *sqlRel) (*sqlFlow, error) {
+	need := r.needs()
+	m := &mwMeet{x: x, r: r, texts: &mwTexts{num: map[string]uint64{}}, st: BagStats{Op: "meet"}}
+	x.m.ops = append(x.m.ops, m)
+	scans := len(x.scans)
+	err := m.ready(need)
+	if err != nil {
+		m.close()
+		if !errors.Is(err, errBagMemory) {
+			return nil, err
+		}
+		x.scans = x.scans[:scans]
+		f, err := x.flow(r.meet.alt)
+		if err != nil || r.meet.weigh == 0 {
+			return f, err
+		}
+		ids, l := []int{r.meet.weigh - 1}, []*sqlExpr{sqlLit(sqlInt, TypedInt(1))}
+		for _, id := range r.want {
+			if id != r.meet.weigh-1 {
+				ids, l = append(ids, id), append(l, x.b.ref(id))
+			}
+		}
+		return x.compute(f, ids, l)
+	}
+	x.leaves = append(x.leaves, m.close)
+	at := map[int]int{}
+	for i, id := range m.ids(need) {
+		at[id] = i
+	}
+	f := &sqlFlow{bag: m, at: at, st: &m.st}
+	if len(r.conj) > 0 {
+		return x.where(f, r.conj)
+	}
+	return f, nil
+}
+
+// ids are the columns that it gives.
+func (x *mwMeet) ids(need map[int]bool) (out []int) {
+	for _, id := range x.r.out {
+		if need[id] {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// ready reads what has to be there before the first row, and finds the order of variables.
+func (x *mwMeet) ready(need map[int]bool) error {
+	m := x.r.meet
+	n := len(x.r.in)
+	j := &mwJoin{nvars: len(m.kinds), wants: make([]bool, len(m.kinds)), checks: m.checks, least: m.least, ctx: x.x.ctx, take: x.take}
+	x.j, x.cols, x.perm, x.reads = j, make([][]*mwCol, n), make([][]uint32, n), x.x.s.cellReads()
+	verts := make([]*mwVerts, n)
+	order := make([]int, 0, n)
+	j.atoms = make([]*mwAtom, n)
+	for i, in := range x.r.in {
+		if verts[i] = x.r.met(i, need); verts[i] != nil {
+			j.atoms[i] = &mwAtom{want: need[verts[i].id] && slices.Contains(in.out, verts[i].id)}
+		} else {
+			order = append(order, i)
+		}
+	}
+	// What is read: the smallest first, and of the others what the variables can still be.
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(m.rows[a], m.rows[b]) })
+	codes := make([][][]uint64, n) // by input and its variables
+	vars := make([][]int, n)
+	known := make([]*mwMarks, len(m.kinds))
+	most := make([]int, len(m.kinds))
+	for _, c := range m.picks { // values that are given are an input of their own
+		var l []uint64
+		for _, e := range c.vals {
+			v := e.val
+			if e.op == "param" {
+				v = x.x.params[e.col]
+			}
+			if code, ok := x.code(c.v, sqlPhysValue(e.typ, v)); ok {
+				l = append(l, code)
+			}
+		}
+		slices.Sort(l)
+		l = slices.Compact(l)
+		n++
+		j.atoms, verts, x.cols, x.perm = append(j.atoms, &mwAtom{}), append(verts, nil), append(x.cols, nil), append(x.perm, nil)
+		codes, vars = append(codes, [][]uint64{l}), append(vars, []int{c.v})
+		if known[c.v] == nil || len(l) < most[c.v] {
+			if y := mwMarked(l, j.take); y != nil {
+				known[c.v], most[c.v] = y, len(l)
+			}
+		}
+	}
+	same := map[string]int{}
+	twice := map[string]int{}
+	for _, i := range order {
+		if k, ok := x.same(i, need); ok {
+			twice[k]++
+		}
+	}
+	for _, i := range order {
+		var err error
+		if k, ok := x.same(i, need); ok && twice[k] > 1 { // the same rows for other variables: they are read once, and all of them
+			o, had := same[k]
+			if !had {
+				if vars[i], codes[i], err = x.load(i, need, nil, nil); err != nil {
+					return err
+				}
+				same[k] = i
+				continue
+			}
+			for _, id := range x.r.in[i].out {
+				if c, ok := m.class[id]; ok && !slices.Contains(vars[i], c) {
+					vars[i] = append(vars[i], c)
+				}
+			}
+			codes[i], x.cols[i], j.atoms[i] = codes[o], x.cols[o], &mwAtom{}
+			continue
+		}
+		if vars[i], codes[i], err = x.load(i, need, known, most); err != nil {
+			return err
+		}
+	}
+	for i, in := range x.r.in {
+		a := j.atoms[i]
+		if verts[i] == nil {
+			for _, c := range x.cols[i] {
+				a.want = a.want || c != nil
+			}
+		}
+		for _, id := range in.out {
+			if c, ok := m.class[id]; ok && need[id] {
+				j.wants[c] = true
+			}
+		}
+	}
+	// The order.
+	g := &mwGraph{n: len(m.kinds), near: make([]uint32, len(m.kinds))}
+	link := func(l []int) {
+		for _, a := range l {
+			for _, b := range l {
+				if a != b {
+					g.near[a] |= 1 << b
+				}
+			}
+		}
+	}
+	for v, w := range j.wants {
+		if w {
+			g.want |= 1 << v
+		}
+	}
+	for _, c := range m.checks {
+		link([]int{c[0], c[2]})
+	}
+	edges := func(v *mwVerts, back bool) *mwEdges {
+		for _, e := range x.edges {
+			if e.back == back && (e.a == v.a || e.a.near == v.a.near && e.a.dir == v.a.dir && slices.Equal(e.a.types, v.a.types)) {
+				return e
+			}
+		}
+		e := &mwEdges{x: x, a: v.a, back: back, lists: &mwShelf{}, name: &atomic.Int32{}}
+		for i, o := range verts {
+			if o != nil && o.a.near == v.a.near {
+				e.ids = e.ids || j.atoms[i].want
+			}
+		}
+		x.edges = append(x.edges, e)
+		return e
+	}
+	for i := range j.atoms {
+		a := mwAtomSizes{vars: vars[i]}
+		if v := verts[i]; v != nil {
+			a.vars = []int{m.class[v.from], m.class[v.to]}
+			h, err := x.look(v, edges(v, false), edges(v, true))
+			if err != nil {
+				return err
+			}
+			edges(v, false).part, edges(v, true).part = h.of*h.part[0], h.of*h.part[1]
+			rows := max(1, v.all()*h.of)
+			if v.a.g == nil && v.a.types != nil {
+				rows = max(1, m.rows[i])
+			}
+			n := rows // entries of all lists
+			if v.a.dir == GraphBoth {
+				n *= 2
+			}
+			a.all = []float64{max(1, rows*h.part[0]), max(1, rows*h.part[1])}
+			a.each, a.lazy = []float64{n / a.all[1], n / a.all[0]}, true
+			a.ends = []int{0, 1}
+			if v.a.dir == GraphIn {
+				a.ends = []int{1, 0}
+			}
+			a.heavy = [][2]float64{h.size[1], h.size[0]} // the first end is in lists of the second
+		} else {
+			for k := range vars[i] {
+				s := mwSizesOf(codes[i], k)
+				a.all, a.each, a.heavy, a.ends = append(a.all, s.all), append(a.each, s.each), append(a.heavy, [2]float64{s.heavy, s.heavy}), append(a.ends, min(k, 1))
+			}
+		}
+		if link(a.vars); j.atoms[i].want && len(a.vars) > 0 {
+			for _, v := range a.vars {
+				g.want |= 1 << v
+			}
+		}
+		g.atoms = append(g.atoms, a)
+	}
+	if _, j.order = g.order(); len(mwOrder) == len(j.order) {
+		j.order = slices.Clone(mwOrder)
+	}
+	place := make([]int, len(j.order))
+	for i, v := range j.order {
+		place[v] = i
+	}
+	how := "by variable"
+	for _, v := range j.order {
+		how += fmt.Sprintf(" %d", v+1)
+	}
+	read, typed := 0, 0
+	made := map[int][][]uint64{}
+	for i := range j.atoms {
+		a := j.atoms[i]
+		if v := verts[i]; v != nil {
+			a.vars = []int{m.class[v.from], m.class[v.to]}
+			back := place[a.vars[0]] > place[a.vars[1]]
+			if back {
+				slices.Reverse(a.vars)
+			}
+			e := edges(v, back)
+			a.near, a.few = e, v.all()*e.part
+			read++
+			if v.a.g == nil {
+				typed++
+			}
+			continue
+		}
+		at := make([]int, len(vars[i]))
+		for k := range at {
+			at[k] = k
+		}
+		slices.SortFunc(at, func(p, q int) int { return cmp.Compare(place[vars[i][p]], place[vars[i][q]]) })
+		var l [][]uint64
+		for _, k := range at {
+			a.vars, l = append(a.vars, vars[i][k]), append(l, codes[i][k])
+		}
+		rows := 0
+		if len(l) > 0 {
+			rows = len(l[0])
+		}
+		for o := range i { // the same rows in the same order
+			if b := j.atoms[o]; b.trie != nil && len(l) > 0 && len(b.vars) == len(l) && made[o] != nil && !slices.ContainsFunc(at, func(k int) bool {
+				p := slices.Index(at, k)
+				return len(made[o][p]) != len(l[p]) || len(l[p]) > 0 && &made[o][p][0] != &l[p][0]
+			}) {
+				a.trie, x.perm[i] = b.trie, x.perm[o]
+			}
+		}
+		if a.trie == nil {
+			if err := x.keep(int64(rows) * int64(4+12*len(l))); err != nil {
+				return err
+			}
+			a.trie, x.perm[i] = mwTrieOf(l, rows)
+			made[i] = l
+		}
+	}
+	clear(made)
+	if read > 0 {
+		how += fmt.Sprintf(", %d of %d inputs by vertex (%s)", read, len(x.r.in), x.edges[0].a.near.way())
+		if typed > 0 && typed < read {
+			how += fmt.Sprintf(", %d of them rows of collections", typed)
+		}
+	}
+	x.st.How = how
+	j.compile()
+	// Where columns come from.
+	for _, id := range x.ids(need) {
+		f := tqField{Name: x.x.b.cols[id].name, Type: sqlPhys(x.x.b.cols[id].typ)}
+		f.seal()
+		x.fs = append(x.fs, f)
+		o := mwOut{from: 'w'}
+		if c, ok := m.class[id]; ok {
+			o = mwOut{'v', c, 0}
+		} else if m.weigh == 0 || id != m.weigh-1 {
+			for i, in := range x.r.in {
+				if k := slices.Index(in.out, id); k >= 0 {
+					if o = (mwOut{'c', i, k}); verts[i] != nil {
+						o.from = 'e'
+					}
+				}
+			}
+		}
+		x.out = append(x.out, o)
+	}
+	x.pull, x.stop = iter.Pull2(x.rows)
+	return nil
+}
+
+// look finds out about the lists by both ends of a pattern from some edges that are as likely one as another.
+func (x *mwMeet) look(v *mwVerts, sides ...*mwEdges) (out *mwLook, err error) {
+	for _, l := range x.looked {
+		if l.v.a.near == v.a.near && l.v.a.dir == v.a.dir && slices.Equal(l.v.a.types, v.a.types) {
+			return l, nil
+		}
+	}
+	out = &mwLook{v: v}
+	fields, src := []int{0, 2, 1}, tqSource(&gtRows{v.t})
+	if v.a.g == nil {
+		ix := v.a.near.ix
+		if fields, err = nil, nil; v.t.typed != nil {
+			for _, id := range []uint32{ix.def.From.ID, ix.def.To.ID} {
+				fields = append(fields, slices.IndexFunc(v.t.fields, func(f RelField) bool { return f.ID == int64(id) }))
+			}
+		}
+		if src, err = x.x.s.tqSourceOf(v.t.rd, &v.t.query); err != nil {
+			return nil, err
+		}
+	}
+	m, err := x.x.s.PlanSampleOf(v.t.rd, src, fields)
+	if err != nil {
+		return nil, err
+	}
+	var rows []int
+	all, some := 0.0, 0.0
+	for _, g := range m.Groups {
+		for r := g.From; r < g.To; r++ {
+			all += g.Weight
+			if v.a.types == nil || v.a.g == nil || slices.Contains(v.a.types, v.a.g.def.typ[string(m.Cols[1].b[r])]) {
+				some += g.Weight
+				rows = append(rows, r)
+			}
+		}
+	}
+	const most = 48
+	n := min(len(rows), most)
+	var ask []uint64
+	for i := range n {
+		for _, f := range fields[:2] {
+			ask = append(ask, m.Cols[f].n[rows[i*len(rows)/n]].lo)
+		}
+	}
+	for _, e := range sides {
+		if err := e.ahead(ask); err != nil {
+			return nil, err
+		}
+	}
+	for i := range n {
+		r := rows[i*len(rows)/n]
+		for end, f := range fields[:2] {
+			for k, e := range sides {
+				y, err := e.degree(m.Cols[f].n[r].lo)
+				if err != nil {
+					return nil, err
+				}
+				out.size[k][end] += float64(y) / float64(n)
+				if v.a.dir == GraphBoth || (end == k) != (v.a.dir == GraphIn) { // the vertex whose list this is: a list of y entries is met y times
+					out.part[k] += 1 / float64(max(y, 1)) / float64(n)
+				}
+			}
+		}
+	}
+	out.of = some / max(all, 1)
+	x.looked = append(x.looked, out)
+	return out, nil
+}
+
+// mwLook is what is known of the lists by the end on the left, and of those by the end on the right.
+type mwLook struct {
+	v    *mwVerts
+	size [2][2]float64 // edges in them, for a vertex that an edge begins at, and for one that it ends at
+	part [2]float64    // lists for an edge
+	of   float64       // the part of all edges that have the types
+}
+
+// degree is how many edges a vertex has, or mwBatch if it has more and there is no index that says so.
+func (e *mwEdges) degree(v uint64) (n int64, err error) {
+	for _, p := range e.parts() {
+		if ix := e.a.near.ix; ix != nil {
+			k, err := ix.Degree(p.in, v, e.labels(p))
+			if err != nil {
+				return 0, err
+			}
+			n += k
+			continue
+		}
+		e.to, e.id = e.to[:0], e.id[:0]
+		if _, err := e.read(v, p, 0, mwBatch); err != nil {
+			return 0, err
+		}
+		n += int64(len(e.to))
+	}
+	return n, nil
+}
+
+// mwSizesOf is what a column of rows says of a variable, without sorting them: the sizes of its lists are those below the other columns.
+func mwSizesOf(codes [][]uint64, k int) mwSizes {
+	n := len(codes[k])
+	if n == 0 {
+		return mwSizes{}
+	}
+	distinct := func(l []uint64) (d, heavy float64) { // of a part of the values, by their hash
+		part := uint64(0)
+		for n>>16>>part > 0 {
+			part++
+		}
+		seen := map[uint64]int{}
+		for _, c := range l {
+			if h := c * mwMix; h>>(64-part) == 0 || part == 0 {
+				seen[c]++
+			}
+		}
+		rows, sq := 0.0, 0.0
+		for _, x := range seen {
+			rows, sq = rows+float64(x), sq+float64(x)*float64(x)
+		}
+		return max(1, float64(len(seen))*float64(uint64(1)<<part)), sq / max(rows, 1)
+	}
+	all, _ := distinct(codes[k])
+	s := mwSizes{all: min(all, float64(n)), each: 1, heavy: 1}
+	if len(codes) == 1 {
+		return s
+	}
+	rest := codes[1-min(k, 1)]
+	if len(codes) > 2 { // one value for the others
+		rest = make([]uint64, n)
+		for i, c := range codes {
+			if i != k {
+				for r, v := range c {
+					rest[r] = (rest[r] ^ v) * mwMix
+				}
+			}
+		}
+	}
+	d, heavy := distinct(rest)
+	s.each, s.heavy = min(s.all, max(1, float64(n)/min(d, float64(n)))), min(s.all, max(1, heavy))
+	return s
+}
+
+// same names the rows that an input is, where others may be the same ones: all rows of a source, and which of its columns are what. false: it may have others.
+func (x *mwMeet) same(i int, need map[int]bool) (string, bool) {
+	in, m := x.r.in[i], x.r.meet
+	if in.op != "scan" {
+		return "", false
+	}
+	for _, e := range in.conj {
+		if e.op != "not" || e.kids[0].op != "isnull" || e.kids[0].kids[0].op != "col" {
+			return "", false
+		}
+		if _, ok := m.class[e.kids[0].kids[0].col]; !ok {
+			return "", false // a variable is never null; of another column it is a condition
+		}
+	}
+	k := fmt.Sprintf("%p", in.src)
+	var seen []int
+	for p, id := range in.out {
+		c, ok := m.class[id]
+		if ok && slices.Contains(seen, c) { // rows with two equal columns
+			return "", false
+		}
+		if ok {
+			seen = append(seen, c)
+		}
+		if k += fmt.Sprintf(" %d", in.fields[p]); ok {
+			k += fmt.Sprintf("v%v%v", m.kinds[c].signed, m.kinds[c].text)
+		} else if !need[id] {
+			k += "-"
+		}
+	}
+	return k, true
+}
+
+// load reads an input: the numbers of its variables, and the columns that the answer has. Rows are left out that other inputs exclude.
+func (x *mwMeet) load(i int, need map[int]bool, known []*mwMarks, most []int) (vars []int, codes [][]uint64, err error) {
+	m, in := x.r.meet, x.r.in[i]
+	a := &mwAtom{}
+	x.j.atoms[i] = a
+	// Where a variable can be little, the input is asked for just that.
+	rows := m.rows[i]
+	for _, id := range in.out {
+		c, ok := m.class[id]
+		if !ok || known == nil || known[c] == nil || float64(most[c]*gtWorth) > min(rows, gtSize(in, id)) || most[c] > gtFew || !x.x.canAsk(in, x.x.b.ref(id)) || m.kinds[c].text {
+			continue
+		}
+		var vals []TypedValue
+		for _, s := range known[c].slot {
+			if s.epoch == known[c].epoch {
+				vals = append(vals, TypedValue{State: TypedPresent, Num: m.kinds[c].value(s.code)})
+			}
+		}
+		if y, ok := x.x.ask1(in, x.x.b.ref(id), vals); ok {
+			in = y
+			break
+		}
+	}
+	f, err := x.x.flow(in)
+	if err != nil {
+		return nil, nil, err
+	}
+	op := x.x.toBag(f)
+	defer op.close()
+	x.st.Inputs = append(x.st.Inputs, f.st)
+	fs := op.fields()
+	type key struct {
+		at, v int
+		kind  mwKind
+		typ   TypedType
+	}
+	var keys []key
+	cols := make([]*mwCol, len(in.out))
+	for k, id := range in.out {
+		if c, ok := m.class[id]; ok {
+			keys = append(keys, key{f.at[id], c, m.kinds[c], sqlPhys(x.x.b.cols[id].typ)})
+			if !slices.Contains(vars, c) {
+				vars, codes = append(vars, c), append(codes, nil)
+			}
+		} else if need[id] {
+			cols[k] = &mwCol{class: fs[f.at[id]].class}
+		}
+	}
+	x.cols[i] = cols
+	vals := make([]uint64, len(vars))
+	n := 0
+	for {
+		b, err := op.next()
+		if err != nil {
+			return nil, nil, err
+		}
+		if b == nil {
+			break
+		}
+		if err := x.x.ctx.Err(); err != nil {
+			return nil, nil, err
+		}
+		bytes := int64(0)
+		x.st.Read += int64(b.rows())
+	rows:
+		for q := range b.rows() {
+			r := b.at(q)
+			set := uint32(0)
+			for _, k := range keys {
+				c := &b.cols[k.at]
+				if c.state[r] != TypedPresent {
+					continue rows
+				}
+				var code uint64
+				if k.kind.text {
+					var ok bool
+					if code, ok = x.texts.num[string(c.b[r])]; !ok {
+						t := slices.Clone(c.b[r])
+						code = uint64(len(x.texts.text))
+						x.texts.num[string(t)], x.texts.text = code, append(x.texts.text, t)
+						bytes += int64(2*len(t) + 80)
+					}
+				} else {
+					v := c.n[r]
+					if k.kind.signed {
+						if v.hi != int64(v.lo)>>63 { // 2^63 and more
+							continue rows
+						}
+						code = v.lo ^ 1<<63
+					} else if code = v.lo; v.hi != 0 { // below 0
+						continue rows
+					}
+				}
+				if known != nil && known[k.v] != nil {
+					if _, ok := known[k.v].find(code); !ok {
+						continue rows
+					}
+				}
+				p := slices.Index(vars, k.v)
+				if set>>p&1 != 0 && vals[p] != code {
+					continue rows
+				}
+				vals[p] = code
+				set |= 1 << p
+			}
+			for p, v := range vals {
+				codes[p] = append(codes[p], v)
+			}
+			bytes += int64(8 * len(vals))
+			for k, c := range cols {
+				if c != nil {
+					bytes += c.add(&b.cols[f.at[in.out[k]]], r, n)
+				}
+			}
+			if n++; n == math.MaxUint32 {
+				return nil, nil, fmt.Errorf("%w: an input of a join has 2^32 rows", errBagMemory)
+			}
+		}
+		if err := x.keep(bytes + bytes/4); err != nil { // slices grow by steps
+			return nil, nil, err
+		}
+	}
+	x.st.Built += int64(n)
+	for p, v := range vars {
+		if known == nil || known[v] != nil && most[v] <= n/2 || n > 1<<20 {
+			continue
+		}
+		l := slices.Clone(codes[p])
+		slices.Sort(l)
+		l = slices.Compact(l)
+		if known[v] == nil || len(l) < most[v] {
+			if y := mwMarked(l, x.j.take); y != nil {
+				known[v], most[v] = y, len(l)
+			}
+		}
+	}
+	return vars, codes, nil
+}
+
+// mwMarked has the marks of a list of its own; nil: there is no room.
+func mwMarked(l []uint64, take func(int64) bool) *mwMarks {
+	y := &mwMarks{}
+	if len(l) == 0 {
+		y.epoch, y.shift, y.slot = 1, 60, make([]mwSlot, 16)
+	} else if !y.set(l, take) {
+		return nil
+	}
+	return y
+}
+
+// code is the number of a value of a variable; false: nothing here can be equal to it.
+func (x *mwMeet) code(v int, y TypedValue) (code uint64, ok bool) {
+	k := &x.r.meet.kinds[v]
+	switch {
+	case y.State != TypedPresent:
+		return 0, false
+	case k.text:
+		if code, ok = x.texts.num[string(y.B)]; !ok {
+			t := slices.Clone(y.B)
+			code = uint64(len(x.texts.text))
+			x.texts.num[string(t)], x.texts.text = code, append(x.texts.text, t)
+		}
+		return code, true
+	case k.signed:
+		return y.Num.lo ^ 1<<63, y.Num.hi == int64(y.Num.lo)>>63 // 2^63 and more are nothing's
+	}
+	return y.Num.lo, y.Num.hi == 0
+}
+
+// value is that of a number of a variable.
+func (k *mwKind) value(code uint64) typedI128 {
+	if k.signed {
+		code ^= 1 << 63
+		return typedI128{int64(code) >> 63, code}
+	}
+	return typedI128{0, code}
+}
+
+// mwSide is a goroutine that joins, with what it has for itself.
+type mwSide struct {
+	x     *mwMeet
+	j     *mwJoin
+	edges []*mwEdges
+	b     *bagBatch
+	n     int
+	give  func(*bagBatch) *bagBatch // it gives another one back, or nil: nobody wants more
+}
+
+func (x *mwMeet) batch() *bagBatch {
+	b := &bagBatch{cols: make([]tqCol, len(x.fs))}
+	for i := range x.fs {
+		b.cols[i].reset(x.fs[i].class, bagBatchRows)
+	}
+	return b
+}
+
+func (y *mwSide) flush() bool {
+	if y.n == 0 {
+		return true
+	}
+	y.b.n, y.n = y.n, 0
+	y.b = y.give(y.b)
+	return y.b != nil
+}
+
+// emit puts a row into the batch, as often as it is there or with that number.
+func (y *mwSide) emit(w uint64) (bool, error) {
+	x, j, m := y.x, y.j, y.x.r.meet
+	times := uint64(1)
+	if m.weigh == 0 && !m.least {
+		times = w
+	}
+	for ; times > 0; times-- {
+		for i, o := range x.out {
+			c := &y.b.cols[i]
+			switch o.from {
+			case 'v':
+				if c.state[y.n] = TypedPresent; m.kinds[o.i].text {
+					c.b[y.n] = x.texts.text[j.val[o.i]]
+				} else {
+					c.n[y.n] = m.kinds[o.i].value(j.val[o.i])
+				}
+			case 'c':
+				r := j.atoms[o.i].row
+				if p := x.perm[o.i]; p != nil {
+					r = p[r]
+				}
+				x.cols[o.i][o.k].get(r, c, y.n)
+			case 'e':
+				a := j.atoms[o.i]
+				c.state[y.n], c.n[y.n] = TypedPresent, typedI128{0, a.ids[a.row]}
+			default:
+				c.state[y.n], c.n[y.n] = TypedPresent, typedI128{0, w}
+			}
+		}
+		if y.n++; y.n == bagBatchRows && !y.flush() {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+// side is a goroutine's copy of the join: its own place in lists that are the same for all.
+func (x *mwMeet) side(ctx context.Context) *mwSide {
+	y := &mwSide{x: x, b: x.batch()}
+	y.j = &mwJoin{nvars: x.j.nvars, order: x.j.order, wants: x.j.wants, checks: x.j.checks, least: x.j.least, ctx: ctx, take: x.take, emit: y.emit}
+	own := map[*mwEdges]*mwEdges{}
+	for _, a := range x.j.atoms {
+		b := &mwAtom{vars: a.vars, trie: a.trie, want: a.want, few: a.few}
+		if e, ok := a.near.(*mwEdges); ok {
+			if own[e] == nil {
+				own[e] = &mwEdges{x: x, a: e.a, back: e.back, ids: e.ids, lists: e.lists, part: e.part, name: e.name}
+				y.edges = append(y.edges, own[e])
+			}
+			b.near = own[e]
+		}
+		y.j.atoms = append(y.j.atoms, b)
+	}
+	y.j.compile()
+	return y
+}
+
+func (y *mwSide) read() (n int64) {
+	for _, e := range y.edges {
+		n += e.n
+	}
+	return n
+}
+
+// rows gives the rows in batches. One goroutine begins; if it is not done soon, others take the values of the first variable that are left.
+func (x *mwMeet) rows(yield func(*bagBatch, error) bool) {
+	count := func(b *bagBatch) bool {
+		x.st.Batches++
+		x.st.Rows += int64(b.n)
+		return yield(b, nil)
+	}
+	ctx, cancel := context.WithCancel(x.x.ctx)
+	defer cancel()
+	me := x.side(ctx)
+	me.give = func(b *bagBatch) *bagBatch {
+		if !count(b) {
+			return nil
+		}
+		return b
+	}
+	x.sides = append(x.sides, me)
+	done := func() {
+		for _, y := range x.sides {
+			x.st.Read += y.read()
+		}
+		x.sides = nil
+	}
+	defer done()
+	if x.x.workers < 2 || len(me.j.steps) != 1 {
+		if _, err := me.j.run(0, 1); err != nil {
+			yield(nil, err)
+			return
+		}
+		me.flush()
+		return
+	}
+	size := mwLotSize
+	next, err := me.j.lots(func(n int) bool {
+		did := me.j.work + me.read()
+		if n > 0 { // values of which some are much more work than others go alone
+			size = int(min(int64(mwLotSize), max(1, int64(n)*(1<<14)/max(did, 1))))
+		}
+		return did < mwAlone
+	})
+	if err != nil {
+		yield(nil, err)
+		return
+	}
+	if next == nil {
+		return
+	}
+	lot, err := next(size)
+	if err != nil {
+		yield(nil, err)
+		return
+	}
+	if lot == nil || !me.flush() {
+		me.flush()
+		return
+	}
+	type made struct {
+		b    *bagBatch
+		back chan *bagBatch
+		err  error
+	}
+	lots, out := make(chan *mwLot), make(chan made)
+	var wg sync.WaitGroup
+	for range x.x.workers {
+		y := x.side(ctx)
+		x.sides = append(x.sides, y)
+		back := make(chan *bagBatch, 2)
+		back <- x.batch()
+		y.give = func(b *bagBatch) *bagBatch {
+			select {
+			case out <- made{b: b, back: back}:
+			case <-ctx.Done():
+				return nil
+			}
+			select {
+			case b := <-back:
+				return b
+			case <-ctx.Done():
+				return nil
+			}
+		}
+		wg.Go(func() {
+			var err error
+			ok := true
+			for ok && err == nil {
+				var l *mwLot
+				select {
+				case l = <-lots:
+				case <-ctx.Done():
+					return
+				}
+				if l == nil {
+					y.flush()
+					return
+				}
+				ok, err = y.j.first(y.j.stand(me.j, l))
+			}
+			if err != nil {
+				select {
+				case out <- made{err: err}:
+				case <-ctx.Done():
+				}
+			}
+		})
+	}
+	go func() {
+		wg.Wait()
+		close(out)
+	}()
+	give := lots
+	stop := func(err error) {
+		cancel()
+		for range out {
+		}
+		if err != nil {
+			yield(nil, err)
+		}
+	}
+	for {
+		select {
+		case give <- lot:
+			if lot, err = next(size); err != nil {
+				stop(err)
+				return
+			}
+			if lot == nil {
+				close(lots)
+				give = nil
+			}
+		case m, ok := <-out:
+			if !ok {
+				if err := x.x.ctx.Err(); err != nil {
+					yield(nil, err)
+				}
+				return
+			}
+			if m.err != nil {
+				stop(m.err)
+				return
+			}
+			if !count(m.b) {
+				stop(nil)
+				return
+			}
+			m.back <- m.b
+		}
+	}
+}
+
+func (x *mwMeet) next() (*bagBatch, error) {
+	if x.pull == nil || x.closed {
+		return nil, nil
+	}
+	b, err, ok := x.pull()
+	if !ok {
+		return nil, nil
+	}
+	return b, err
 }
 
 // =============================================================================

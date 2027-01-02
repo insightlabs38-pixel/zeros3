@@ -1516,3 +1516,71 @@ func TestDF267Temporal(t *testing.T) {
 		b.Close()
 	}
 }
+
+// A cyclic pattern (section 16zz27) says among which rows the nearest are: as triangles are counted one by one, whichever way joins take.
+func TestDF267Triangles(t *testing.T) {
+	s := newTestStore(t)
+	id := must2(s.RDFCreate("")).ID
+	r := rand.New(rand.NewPCG(27, 267))
+	const n = 120
+	var doc strings.Builder
+	var to [n][n]bool
+	for i := range n {
+		fmt.Fprintf(&doc, "<http://e/%d> <%stype> <http://c/Thing> .\n<http://e/%d> <http://p/label> \"l%d\"@en .\n", i, rdfSyntax, i, i)
+		for range 5 {
+			k := r.IntN(n)
+			to[i][k] = true
+			fmt.Fprintf(&doc, "<http://e/%d> <http://p/links> <http://e/%d> .\n", i, k)
+		}
+	}
+	must2(s.RDFLoad(t.Context(), id, strings.NewReader(doc.String()), RDFLoadOptions{}))
+	sheet := must2(s.GraphSheetCreate(t.Context(), id, 0, df267Def(t, df267Sheet))).Records
+	raw := make([]byte, n*16) // the vector of the row with the kth ID is k
+	for i := range n {
+		binary.LittleEndian.PutUint32(raw[16*i:], math.Float32bits(float32(i)))
+	}
+	_, _, _, err := s.GraphSheetVectors(t.Context(), sheet, SheetVectors{"v", 1}, bytes.NewReader(raw))
+	mustOK(t, err)
+	_, vecs := df267Rows(t, s, sheet)
+	x := must2(s.TypedOpen(sheet, 0))
+	defer x.Close()
+	at := map[int]float64{}
+	must2(x.Scan(TypedScan{}, func(y *TypedRow) error {
+		var i int
+		fmt.Sscanf(string(y.Values[1].B), "http://e/%d", &i)
+		at[i] = float64(math.Float32frombits(binary.LittleEndian.Uint32(vecs[y.Values[0].Num.lo])))
+		return nil
+	}))
+	type hit struct {
+		d float64
+		n int
+	}
+	var all []hit
+	for a := range n {
+		c := 0
+		for b := range n {
+			for d := range n {
+				c += b2i(to[a][b] && to[b][d] && to[d][a])
+			}
+		}
+		if c > 0 {
+			all = append(all, hit{(at[a] - 50) * (at[a] - 50), c})
+		}
+	}
+	slices.SortFunc(all, func(a, b hit) int { return df267Cmp(a.d, b.d) })
+	const tri = `GRAPH_TABLE (g MATCH (a)-[IS "http://p/links"]->(b), (b)-[IS "http://p/links"]->(c), (c)-[IS "http://p/links"]->(a) COLUMNS (a._id AS id))`
+	defer func() { mwForce = 0 }()
+	for mwForce = range 3 { // as it is chosen, by joins of two, all at once
+		rows, _, _, err := df267Ask(t, s, &SQLRequest{From: map[string]SQLFrom{"g": {Records: id}, "s": {Records: sheet}},
+			SQL: `SELECT n.rank, n.distance, c.n FROM NEAREST (s BY v TO '[50,0,0,0]' LIMIT 7 BOUND TO g AMONG (SELECT id FROM ` + tri + `)) AS n JOIN (SELECT id, COUNT(*) AS n FROM ` + tri + ` GROUP BY id) AS c ON c.id = n._id ORDER BY n.rank`})
+		mustOK(t, err)
+		if len(all) < 7 || len(rows) != 7 {
+			t.Fatal(len(all), rows)
+		}
+		for i, y := range rows {
+			if y[1].(float64) != all[i].d || i > 0 && all[i].d != all[i-1].d && (i+1 == len(all) || all[i].d != all[i+1].d) && y[2].(float64) != float64(all[i].n) {
+				t.Fatalf("%v, not %v", rows, all[:7])
+			}
+		}
+	}
+}

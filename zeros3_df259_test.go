@@ -511,6 +511,108 @@ func (m *sqlModel) run(r *sqlRel) (out [][]TypedValue, err error) {
 				out = append(out, x)
 			}
 		}
+	case "meet": // many inputs at once (section 16zz27): one after the other, by the variables that are known
+		type part struct {
+			of   map[int]TypedValue // by variable
+			rows [][]TypedValue     // by input
+		}
+		parts := []part{{map[int]TypedValue{}, make([][]TypedValue, len(r.in))}}
+		had := map[int]TypedType{}
+		done := make([]bool, len(r.in))
+		for range r.in {
+			i := slices.Index(done, false)
+			for k, x := range r.in {
+				if !done[k] && slices.ContainsFunc(x.out, func(id int) bool { c, ok := r.meet.class[id]; _, was := had[c]; return ok && was }) {
+					i = k
+					break
+				}
+			}
+			done[i] = true
+			key := func(get func(c, at int) (TypedValue, bool)) (string, bool) {
+				k := ""
+				for at, id := range r.in[i].out {
+					if c, ok := r.meet.class[id]; ok {
+						if t, was := had[c]; was {
+							v, ok := get(c, at)
+							if !ok {
+								return "", false
+							}
+							k += fmt.Sprintf("%d %s|", c, modelKey([]TypedValue{v}, []TypedType{t}))
+						}
+					}
+				}
+				return k, true
+			}
+			index := map[string][][]TypedValue{}
+		rows:
+			for _, y := range in[i] {
+				own := map[int]string{}
+				for at, id := range r.in[i].out { // two columns of a row that are one variable
+					if c, ok := r.meet.class[id]; ok {
+						k := modelKey([]TypedValue{y[at]}, []TypedType{m.b.cols[id].typ})
+						if was, twice := own[c]; y[at].State != TypedPresent || twice && was != k {
+							continue rows
+						}
+						own[c] = k
+					}
+				}
+				k, _ := key(func(_, at int) (TypedValue, bool) { return y[at], true })
+				index[k] = append(index[k], y)
+			}
+			var next []part
+			for _, p := range parts {
+				k, _ := key(func(c, _ int) (TypedValue, bool) { v, ok := p.of[c]; return v, ok })
+				for _, y := range index[k] {
+					q := part{maps.Clone(p.of), slices.Clone(p.rows)}
+					q.rows[i] = y
+					for at, id := range r.in[i].out {
+						if c, ok := r.meet.class[id]; ok {
+							q.of[c] = y[at]
+						}
+					}
+					next = append(next, q)
+				}
+			}
+			for _, id := range r.in[i].out {
+				if c, ok := r.meet.class[id]; ok {
+					had[c] = m.b.cols[id].typ
+				}
+			}
+			parts = next
+		}
+		for _, p := range parts {
+			ok := true
+			for _, c := range r.meet.checks {
+				d := modelCmp(had[c[0]], had[c[2]], p.of[c[0]], p.of[c[2]])
+				ok = ok && map[int]bool{1: d > 0, -1: d < 0, 3: d >= 0, -3: d <= 0, 2: d != 0}[c[1]]
+			}
+			row := map[int]TypedValue{}
+			for i, x := range r.in {
+				row = modelRow(x.out, p.rows[i], row)
+			}
+			for _, k := range r.meet.picks {
+				some := false
+				for _, e := range k.vals {
+					v, err := m.eval(e, row)
+					if err != nil {
+						return nil, err
+					}
+					some = some || v.State == TypedPresent && modelCmp(had[k.v], e.typ, p.of[k.v], v) == 0
+				}
+				ok = ok && some
+			}
+			fits, err := m.all(r.conj, row)
+			if err != nil {
+				return nil, err
+			}
+			if ok && fits {
+				vals := slices.Concat(p.rows...)
+				if r.meet.weigh > 0 {
+					vals = append(vals, TypedInt(1))
+				}
+				out = append(out, vals)
+			}
+		}
 	case "group":
 		type group struct {
 			key  []TypedValue

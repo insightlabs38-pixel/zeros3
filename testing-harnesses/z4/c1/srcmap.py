@@ -176,6 +176,9 @@ ents = [
  ("Traversals: what edges reach, shortest paths with exact witnesses, walks of patterns (`zeros3 traverse`, DF262)", "// 16zz24. "),
  ("Graph patterns in SQL over declared and native graphs, joined with tables; forks, merges, archives and GraphML of graphs (`zeros3 sql -graph`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)", "// 16zz25. "),
  ("Graph analytics: components, ranks, levels, distances and products over one generation of a graph, kept as results bound to it (`zeros3 graph analytics`, DF264)", "// 16zz26. "),
+ ("Joins of many inputs at once: a variable after the other, over edges by vertex and ordered rows; counts and groups without listing (`zeros3 sql`, DF265)", "// 16zz27. "),
+ ("Graphs in time: events by revision, an interval index, results at an instant brought on by differences (`zeros3 graph temporal`, DF266)", "// 16zz28. "),
+ ("RDF datasets as graphs, canonical form and patches; sheets of rows and vectors bound to a graph; the nearest among what a query names (`zeros3 rdf`, `zeros3 graph sheet`, DF267)", "// 16zz29. "),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

@@ -1,0 +1,48 @@
+code/lab.sh, limit 15 s, pairs loaded as a graph without an index; queries:
+triangles, count	SELECT count(*) AS n FROM GRAPH_TABLE (g MATCH (a)-[IS E]->(b), (b)-[IS E]->(c), (a)-[IS E]->(c) COLUMNS (a._id AS a, b._id AS b, c._id AS c))
+triangles, listed	SELECT a, b, c FROM GRAPH_TABLE (g MATCH (a)-[IS E]->(b), (b)-[IS E]->(c), (a)-[IS E]->(c) COLUMNS (a._id AS a, b._id AS b, c._id AS c))
+circles of 3, count	SELECT count(*) AS n FROM GRAPH_TABLE (g MATCH (a)-[IS E]->(b), (b)-[IS E]->(c), (c)-[IS E]->(a) COLUMNS (a._id AS a, b._id AS b, c._id AS c))
+chains of 2, count	SELECT count(*) AS n FROM GRAPH_TABLE (g MATCH (a)-[IS E]->(b), (b)-[IS E]->(c) COLUMNS (a._id AS a, b._id AS b, c._id AS c))
+cliques of 4, count	SELECT count(*) AS n FROM GRAPH_TABLE (g MATCH (a)-[IS E]->(b), (b)-[IS E]->(c), (a)-[IS E]->(c), (a)-[IS E]->(d), (b)-[IS E]->(d), (c)-[IS E]->(d) COLUMNS (a._id AS a, b._id AS b, c._id AS c))
+one vertex, its triangles	SELECT count(*) AS n FROM GRAPH_TABLE (g MATCH (a)-[IS E]->(b), (b)-[IS E]->(c), (a)-[IS E]->(c) WHERE a._id = 300 COLUMNS (a._id AS a, b._id AS b, c._id AS c))
+
+== wiki-Vote, 103689 edges
+triangles, count             force 1  ms    600.4 (576.8 to 752.1) first row    600.2  rows 1  of joins 5289362  read 311067  peak 23.1 MB  spilled 0 MB  allocated 25 MB  
+triangles, count             force 0  ms     67.9 (64.3 to 78.5) first row     67.9  rows 1  of joins 0  read 103924  peak 2.7 MB  spilled 0 MB  allocated 16 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+triangles, count             force 10  ms     66.0 (62.5 to 69.5) first row     66.0  rows 1  of joins 0  read 104046  peak 2.7 MB  spilled 0 MB  allocated 16 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+triangles, listed            force 1  ms    680.9 (662.5 to 739.3) first row     84.5  rows 746557  of joins 5289362  read 311067  peak 23.5 MB  spilled 0 MB  allocated 25 MB  
+triangles, listed            force 0  ms    165.5 (159.2 to 170.1) first row     23.7  rows 746557  of joins 0  read 103858  peak 2.5 MB  spilled 0 MB  allocated 17 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+triangles, listed            force 10  ms    160.1 (152.6 to 171.1) first row     24.5  rows 746557  of joins 0  read 103689  peak 2.5 MB  spilled 0 MB  allocated 17 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+circles of 3, count          force 1  ms    542.1 (514.0 to 676.4) first row    542.0  rows 1  of joins 4674730  read 311067  peak 23.4 MB  spilled 0 MB  allocated 25 MB  
+circles of 3, count          force 0  ms     63.5 (60.5 to 78.7) first row     63.5  rows 1  of joins 0  read 174958  peak 4.0 MB  spilled 0 MB  allocated 19 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+circles of 3, count          force 10  ms     65.0 (60.7 to 69.0) first row     64.9  rows 1  of joins 0  read 174687  peak 4.0 MB  spilled 0 MB  allocated 19 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+chains of 2, count           force 1  ms    228.2 (200.1 to 264.6) first row    228.2  rows 1  of joins 4542805  read 207378  peak 13.2 MB  spilled 0 MB  allocated 12 MB  
+chains of 2, count           force 0  ms     27.6 (25.8 to 43.4) first row     27.6  rows 1  of joins 0  read 103798  peak 2.8 MB  spilled 0 MB  allocated 10 MB  by variable 3 2 1, 2 of 2 inputs by vertex (keys)
+chains of 2, count           force 10  ms     26.2 (25.5 to 31.2) first row     26.2  rows 1  of joins 0  read 103914  peak 2.8 MB  spilled 0 MB  allocated 10 MB  by variable 3 2 1, 2 of 2 inputs by vertex (keys)
+cliques of 4, count          force 1  ms   2548.0 (2469.2 to 2844.9) first row   2547.9  rows 1  of joins 22329273  read 622134  peak 247.7 MB  spilled 0 MB  allocated 247 MB  
+cliques of 4, count          force 0  ms    242.3 (232.9 to 257.8) first row    242.3  rows 1  of joins 0  read 103689  peak 3.9 MB  spilled 0 MB  allocated 28 MB  by variable 1 2 3 4, 6 of 6 inputs by vertex (keys)
+cliques of 4, count          force 10  ms    246.6 (230.0 to 248.6) first row    246.5  rows 1  of joins 0  read 103689  peak 3.9 MB  spilled 0 MB  allocated 28 MB  by variable 1 2 3 4, 6 of 6 inputs by vertex (keys)
+one vertex, its triangles    force 1  ms     57.7 (57.3 to 94.7) first row     57.6  rows 1  of joins 8239  read 110547  peak 19.6 MB  spilled 0 MB  allocated 19 MB  
+one vertex, its triangles    force 0  ms     28.0 (26.1 to 31.3) first row     28.0  rows 1  of joins 0  read 6858  peak 0.3 MB  spilled 0 MB  allocated 11 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+one vertex, its triangles    force 10  ms     27.1 (26.2 to 27.5) first row     27.1  rows 1  of joins 0  read 6858  peak 0.3 MB  spilled 0 MB  allocated 11 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+real	0m35.626s
+== soc-Epinions1, 508837 edges
+triangles, count             force 1  ms   5152.7 (4912.7 to 5486.8) first row   5152.6  rows 1  of joins 43510505  read 1526511  peak 53.4 MB  spilled 0 MB  allocated 176 MB  
+triangles, count             force 0  ms    508.1 (496.6 to 549.2) first row    508.0  rows 1  of joins 0  read 511063  peak 17.3 MB  spilled 0 MB  allocated 134 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+triangles, count             force 10  ms    511.5 (504.1 to 512.1) first row    511.5  rows 1  of joins 0  read 512713  peak 17.4 MB  spilled 0 MB  allocated 136 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+triangles, listed            force 1  ms   5841.5 (5526.6 to 6044.4) first row    382.2  rows 3586405  of joins 43510505  read 1526511  peak 54.5 MB  spilled 0 MB  allocated 177 MB  
+triangles, listed            force 0  ms    858.4 (853.0 to 916.9) first row     39.7  rows 3586405  of joins 0  read 509172  peak 17.2 MB  spilled 0 MB  allocated 134 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+triangles, listed            force 10  ms    856.4 (833.4 to 882.6) first row     43.2  rows 3586405  of joins 0  read 508948  peak 17.2 MB  spilled 0 MB  allocated 136 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+circles of 3, count          force 1  ms   5248.7 (5049.9 to 5310.9) first row   5248.6  rows 1  of joins 42145030  read 1526511  peak 53.4 MB  spilled 0 MB  allocated 176 MB  
+circles of 3, count          force 0  ms    633.0 (609.4 to 671.4) first row    633.0  rows 1  of joins 0  read 992409  peak 30.7 MB  spilled 0 MB  allocated 239 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+circles of 3, count          force 10  ms    648.2 (623.5 to 654.9) first row    648.2  rows 1  of joins 0  read 994774  peak 30.8 MB  spilled 0 MB  allocated 240 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+chains of 2, count           force 1  ms   1979.3 (1793.2 to 2397.9) first row   1979.2  rows 1  of joins 39924100  read 1017674  peak 27.3 MB  spilled 0 MB  allocated 102 MB  
+chains of 2, count           force 0  ms    292.3 (277.4 to 297.0) first row    292.2  rows 1  of joins 0  read 983019  peak 28.9 MB  spilled 0 MB  allocated 181 MB  by variable 2 1 3, 2 of 2 inputs by vertex (keys)
+chains of 2, count           force 10  ms    287.7 (281.0 to 300.8) first row    287.7  rows 1  of joins 0  read 983019  peak 28.9 MB  spilled 0 MB  allocated 180 MB  by variable 2 1 3, 2 of 2 inputs by vertex (keys)
+cliques of 4, count: joins of two > 15 s
+cliques of 4, count          force 0  ms   1510.5 (1434.9 to 1584.5) first row   1510.5  rows 1  of joins 0  read 508916  peak 19.0 MB  spilled 0 MB  allocated 155 MB  by variable 1 2 3 4, 6 of 6 inputs by vertex (keys)
+cliques of 4, count          force 10  ms   1512.1 (1485.2 to 1557.8) first row   1512.0  rows 1  of joins 0  read 508986  peak 19.1 MB  spilled 0 MB  allocated 155 MB  by variable 1 2 3 4, 6 of 6 inputs by vertex (keys)
+one vertex, its triangles    force 1  ms    203.2 (200.9 to 234.9) first row    203.2  rows 1  of joins 10454  read 518472  peak 15.4 MB  spilled 0 MB  allocated 60 MB  
+one vertex, its triangles    force 0  ms     44.3 (34.3 to 45.4) first row     44.3  rows 1  of joins 0  read 9635  peak 0.3 MB  spilled 0 MB  allocated 25 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+one vertex, its triangles    force 10  ms     35.4 (33.6 to 36.3) first row     35.3  rows 1  of joins 0  read 9635  peak 0.3 MB  spilled 0 MB  allocated 18 MB  by variable 1 2 3, 3 of 3 inputs by vertex (keys)
+real	2m5.494s
