@@ -1,0 +1,50 @@
+type factorLeaf5487 struct{r *sqlRel;key int}
+type factorShape5487 struct{mid *sqlRel;keys [2]int;dims [2]factorLeaf5487;sum int;out []int}
+func shape5487(q *sqlQuestion)(z factorShape5487,ok bool){
+ if len(q.before)!=0{return z,false}
+ r:=q.plan
+ // Outer projection consists only of references to the two aggregate outputs.
+ if r.op!="project"||len(r.in)!=1||len(r.exprs)!=2{return z,false}
+ for _,e:=range r.exprs{if e.op!="col"{return z,false};z.out=append(z.out,e.col)}
+ g:=r.in[0]
+ if g.op!="group"||len(g.exprs)!=0||len(g.aggs)!=2||len(g.in)!=1||len(g.out)!=2{return z,false}
+ if g.aggs[0].op!="count"||g.aggs[0].arg!=nil||g.aggs[0].distinct||g.aggs[1].op!="sum"||g.aggs[1].distinct||g.aggs[1].arg==nil||g.aggs[1].arg.op!="col"||g.aggs[1].arg.typ.Kind!=TypedInt64{return z,false}
+ if !slices.Equal(z.out,g.out){return z,false};z.sum=g.aggs[1].arg.col
+ var scans []*sqlRel;var eqs [][2]*sqlExpr
+ var visit func(*sqlRel)bool
+ visit=func(r *sqlRel)bool{
+  if r.op=="scan"{
+   if r.ask||r.src==nil{return false}
+   t,yes:=r.src.handle.(*Relation);if !yes||t.rd==nil||t.typed==nil{return false}
+   for _,c:=range r.conj{if c.risky{return false}}
+   scans=append(scans,r);return true
+  }
+  if r.op!="join"||r.kind!="inner"||len(r.in)!=2||len(r.eq)!=1||len(r.conj)!=0{return false}
+  eqs=append(eqs,r.eq[0]);return visit(r.in[0])&&visit(r.in[1])
+ }
+ if !visit(g.in[0])||len(eqs)!=2||len(scans)!=3{return z,false}
+ var used int
+ for _,l:=range scans{if slices.Contains(l.out,z.sum){if z.mid!=nil{return z,false};z.mid=l}}
+ if z.mid==nil{return z,false}
+ for _,e:=range eqs{
+  a,b:=e[0],e[1]
+  if a.op!="col"||b.op!="col"||a.typ!=b.typ||a.typ.Kind!=TypedText&&a.typ.Kind!=TypedInt64{return z,false}
+  if !slices.Contains(z.mid.out,a.col){a,b=b,a}
+  if !slices.Contains(z.mid.out,a.col)||slices.Contains(z.mid.out,b.col){return z,false}
+  var side *sqlRel
+  for _,l:=range scans{if l!=z.mid&&slices.Contains(l.out,b.col){side=l}}
+  if side==nil||used>0&&side==z.dims[0].r{return z,false}
+  z.keys[used]=a.col;z.dims[used]=factorLeaf5487{side,b.col};used++
+ }
+ return z,used==2
+}
+type factorKey5487 struct{n int64;text string}
+func key5487(v TypedValue,t TypedType)factorKey5487{if t.Kind==TypedInt64{return factorKey5487{n:v.Int()}};return factorKey5487{text:string(v.B)}}
+func readShape5487(x *sqlExec,r *sqlRel,ids []int,fn func([]TypedValue)error)error{
+ f,e:=x.flow(r);if e!=nil{return e}
+ for _,id:=range ids{if _,ok:=f.at[id];!ok{return fmt.Errorf("missing exact wanted projection")}}
+ f=x.pick(f,ids);op:=x.toRel(f);defer op.Close();types:=op.Fields();vals:=make([]TypedValue,len(ids))
+ for{b,e:=op.Next(x.ctx);if e!=nil{return e};if b==nil{return x.ctx.Err()}
+  for _,p:=range b.Places(){for i:=range vals{vals[i]=b.Cols[i].Value(types[i].Type,p)};if e=fn(vals);e!=nil{return e}}
+ }
+}
