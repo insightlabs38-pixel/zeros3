@@ -1,0 +1,2 @@
+# Actual private role graph isomorphism reference
+14 genuine positive W3C RDF1.2 triple/blank term cases,112 independent blank relabeling/order permutations,14 distinct added assertion non-isomorphism controls. Full role graph canonicalized only as RDF1.1 with pyoxigraph RDFC1.0; reversibly reconstructed and retransform digest exact for every source. No actual standard RDF1.2 canonicalization claim. Full role graph allocates five quads per assertion before triple roles; sparse role transformation successor5630 reduces overhead.

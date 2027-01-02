@@ -1,0 +1,4 @@
+# DF265 native SQL quantified WALK join baseline
+Exact stock DF263 actual full labeled CAIDA graph and native adjacency index source proof. 12 deterministic genuine vertex seeds selected by explicit direct maximum3-walk visit geometry128–30000, query max lengths2/3; native SQL COUNT grouped by path_length over WALK quantified path joined with direct a->b edge. Preserve duplicate edges/walks, verify exact counts against independent literal enumeration. No shortcut, native production patch or unsupported query claim. If existing parser/planner refuses, retain exact receipt and investigate after integrated DF265 owner. Follow-on must distinguish counts-only algebra from path witness outputs.
+
+5624 compile-only unused filepath import removed; identical native source, SQL and independent oracle.

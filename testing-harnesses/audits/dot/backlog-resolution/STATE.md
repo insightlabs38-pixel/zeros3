@@ -8259,3 +8259,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual10:40 verifiede8e1e6cfa08a936b5219b96b8871206bb4bbb918 tree5ca6f0de357a2474e8c140e1110bbd3c41eb3ae5 raw40/40+live,40 changed, exact identity/parent. Accepted1111. Native5621 then5624 queued. Read-only research/next unchanged DF263; DF267 contributor head1abac21d1d91b0e6a92dc1559892d5c84b5ead88, no writes.
 
 - 10:46 UTC:5621 actual native source-bound sampled motif0, both actual graph sources certified, proofs warmed native cache. 5624 native SQL baseline ongoing. Ready independent5625 numeric keyed load test-only lab patch,5626 cold motif and5627 bounded list cache variants. Catalog1046 removes terminal5621; active5624/5625/5626/5627 native sequential. Last verifiede8e1e6cf raw40/40+live accepted1111. No cumulative.
+
+- Actual10:46 verifiede09e1ec1997c36bb967f0c1becbb406dbe1413c5 tree0c09147cf2d953485fbbdd6c6f5613fee4b6869d raw22/22+live,22 changed, exact identity/parent. Accepted1111. 5624 compile-only unused filepath, corrected5628 prepared. Native5625 then5626/5627 queued.
+
+- 10:50 UTC:5624 compile-only unused filepath preserved, corrected5628 prepared. Native5625 exact lab patch replay0/normal building,5626/5627 queued. RDF1.2 private full/sparse role transformation5629/5630 actual W3C0 exact isomorphism controls. Catalog1050 removes terminal5624 adds5628 behind5625/5626/5627. Latest verifiede09e1ec1 raw22/22+live accepted1111. No cumulative.
