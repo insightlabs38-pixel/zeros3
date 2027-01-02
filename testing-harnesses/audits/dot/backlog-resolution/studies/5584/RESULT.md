@@ -1,0 +1,2 @@
+# Actual same-timestamp closure alternative
+Same192 complete original earliest vectors, valid witnesses and strict/non-strict differences terminal0. Email non-strict group work4.891M→3.927M visits and local174.3→43.4ms (~75% lower), College .677→.667M/10.46→10.54ms near unchanged; strict same actual work .664/3.420M. Reusable outgoing chain scratch for large groups and small fixed-point scan, no per-group maps, every finite path independently valid. Timing exploratory concurrent native work, no native temporal format/default.

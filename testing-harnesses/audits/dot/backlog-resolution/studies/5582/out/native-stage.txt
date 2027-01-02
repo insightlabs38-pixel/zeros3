@@ -1,0 +1,14 @@
+=== RUN   TestNativeLoadedLabelIndex5578
+--- PASS: TestNativeLoadedLabelIndex5578 (0.00s)
+=== RUN   TestNativeLoadedLabelsGraph5578
+=== RUN   TestNativeLoadedLabelsGraph5578/road
+    labels_test.go:204: sourceroad packedfalse vertices4096 edges5923 rootfb27df0dae1ae0485031ec63ec3baec29a78275ab3f4450a68c84535dc473c1d
+    labels_test.go:204: sourceroad packedtrue vertices4096 edges5923 rootfb27df0dae1ae0485031ec63ec3baec29a78275ab3f4450a68c84535dc473c1d
+=== RUN   TestNativeLoadedLabelsGraph5578/country-flight
+    labels_test.go:204: sourcecountry-flight packedfalse vertices3214 edges36906 root50ad989075afadb7d5f3c2a636c25ba96f94b42d279e868d665b484f0cfc1a7c
+    labels_test.go:204: sourcecountry-flight packedtrue vertices3214 edges36906 root50ad989075afadb7d5f3c2a636c25ba96f94b42d279e868d665b484f0cfc1a7c
+--- PASS: TestNativeLoadedLabelsGraph5578 (0.83s)
+    --- PASS: TestNativeLoadedLabelsGraph5578/road (0.13s)
+    --- PASS: TestNativeLoadedLabelsGraph5578/country-flight (0.70s)
+PASS
+ok  	command-line-arguments	0.846s

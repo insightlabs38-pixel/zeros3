@@ -1,0 +1,39 @@
+=== RUN   TestNativeFinalHopPolicy5580
+    late_test.go:143: mode0 seeds1 cap2 deferredfalse rows188 hopRead188 hopHeld188 peak2355689 ns1291951
+    late_test.go:143: mode0 seeds1 cap2 deferredtrue rows188 hopRead188 hopHeld188 peak2355689 ns1110864
+    late_test.go:143: mode0 seeds1 cap3 deferredfalse rows1065 hopRead7360 hopHeld7360 peak2557655 ns3831966
+    late_test.go:143: mode0 seeds1 cap3 deferredtrue rows1065 hopRead7360 hopHeld7360 peak2557655 ns2921290
+    late_test.go:143: mode0 seeds4 cap2 deferredfalse rows709 hopRead925 hopHeld925 peak2394474 ns2874992
+    late_test.go:143: mode0 seeds4 cap2 deferredtrue rows709 hopRead925 hopHeld925 peak2394474 ns1957715
+    late_test.go:143: mode0 seeds4 cap3 deferredfalse rows3947 hopRead46622 hopHeld46622 peak3353257 ns34788457
+    late_test.go:143: mode0 seeds4 cap3 deferredtrue rows3947 hopRead46622 hopHeld46622 peak3353257 ns30654353
+    late_test.go:143: mode0 seeds16 cap2 deferredfalse rows2596 hopRead41482 hopHeld41482 peak3360993 ns33344591
+    late_test.go:143: mode0 seeds16 cap2 deferredtrue rows2596 hopRead41482 hopHeld41482 peak3360993 ns19029112
+    late_test.go:143: mode0 seeds16 cap3 deferredfalse rows17962 hopRead44346 hopHeld44346 peak3364745 ns47455568
+    late_test.go:143: mode0 seeds16 cap3 deferredtrue rows17962 hopRead44346 hopHeld44346 peak3364745 ns43437898
+    late_test.go:143: mode0 seeds64 cap2 deferredfalse rows14374 hopRead39754 hopHeld39754 peak3350397 ns35825049
+    late_test.go:143: mode0 seeds64 cap2 deferredtrue rows14374 hopRead39754 hopHeld39754 peak3350397 ns43046729
+    late_test.go:143: mode0 seeds64 cap3 deferredfalse rows72776 hopRead51867 hopHeld51867 peak3440397 ns121312301
+    late_test.go:143: mode0 seeds64 cap3 deferredtrue rows72776 hopRead51867 hopHeld51867 peak3440397 ns101067569
+    late_test.go:143: mode1 seeds1 cap2 deferredfalse rows1959 hopRead16488 hopHeld16488 peak2797061 ns6395050
+    late_test.go:143: mode1 seeds1 cap2 deferredtrue rows1959 hopRead16488 hopHeld16488 peak2797061 ns8413285
+    late_test.go:143: mode1 seeds1 cap3 deferredfalse rows2875 hopRead53394 hopHeld53394 peak3461149 ns27470752
+    late_test.go:143: mode1 seeds1 cap3 deferredtrue rows2875 hopRead53394 hopHeld53394 peak3461149 ns23311206
+    late_test.go:143: mode1 seeds4 cap2 deferredfalse rows7339 hopRead53394 hopHeld53394 peak3461149 ns28627960
+    late_test.go:143: mode1 seeds4 cap2 deferredtrue rows7339 hopRead55963 hopHeld55963 peak3482397 ns50503263
+    late_test.go:143: mode1 seeds4 cap3 deferredfalse rows11366 hopRead53394 hopHeld53394 peak3461149 ns48220274
+    late_test.go:143: mode1 seeds4 cap3 deferredtrue rows11366 hopRead53394 hopHeld53394 peak3461149 ns40439117
+    late_test.go:143: mode1 seeds16 cap2 deferredfalse rows24631 hopRead53394 hopHeld53394 peak3461149 ns55420283
+    late_test.go:143: mode1 seeds16 cap2 deferredtrue rows24631 hopRead55475 hopHeld55475 peak3491893 ns69869158
+    late_test.go:143: mode1 seeds16 cap3 deferredfalse rows44364 hopRead53394 hopHeld53394 peak3461149 ns107566442
+    late_test.go:143: mode1 seeds16 cap3 deferredtrue rows44364 hopRead53394 hopHeld53394 peak3461149 ns1658818272
+    late_test.go:143: mode1 seeds64 cap2 deferredfalse rows84505 hopRead47322 hopHeld47322 peak3384266 ns195897799
+    late_test.go:143: mode1 seeds64 cap2 deferredtrue rows84505 hopRead56525 hopHeld56525 peak3477386 ns134110859
+    late_test.go:143: mode1 seeds64 cap3 deferredfalse rows170836 hopRead47322 hopHeld47322 peak3384266 ns223470904
+    late_test.go:143: mode1 seeds64 cap3 deferredtrue rows170836 hopRead47322 hopHeld47322 peak3384266 ns212963932
+    late_test.go:157: actual final hop policy panel improved0 worse3 equal13
+    late_test.go:161: no changed beneficial policy case
+--- FAIL: TestNativeFinalHopPolicy5580 (7.63s)
+FAIL
+FAIL	command-line-arguments	7.654s
+FAIL
