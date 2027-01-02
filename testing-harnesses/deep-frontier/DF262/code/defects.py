@@ -45,6 +45,7 @@ D = [  # what, old, new; § is "this defect is on"
  ('walks: an edge stays used', 'onE.unset(path[k].edge)', 'if !§ { onE.unset(path[k].edge) }'),
  ('walks: back to the first vertex', 'onV.set(s)\n', 'if !§ { onV.set(s) }\n'),
  ('walks: too far by one', 'return d >= 0 && (x.p.most < 0 || int(d) <= left)', 'return d >= 0 && (x.p.most < 0 || int(d) < left+b2i(!§))'),
+ ('vertices: the rest of a batch is lost', 'b.Sel, sel = sel[:k], sel[k:]\n\t\t\tif err := emit(&b, now)', 'b.Sel, sel = sel[:k], sel[k:]\n\t\t\tif § { sel = nil }\n\t\t\tif err := emit(&b, now)'),
  ('budget: edges', 'if r.edges > 0 && r.st.Edges > r.edges {', 'if r.edges > 0 && r.st.Edges > r.edges && !§ {'),
  ('budget: memory', 'if r.mem > 0 && n > r.mem {', 'if r.mem > 0 && n > r.mem && !§ {'),
  ('an error is an end', 'return fmt.Errorf("%w: edge %s has no %s"', 'if § { return io.EOF }\n\treturn fmt.Errorf("%w: edge %s has no %s"'),

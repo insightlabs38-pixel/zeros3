@@ -383541,7 +383541,7 @@ type TraverseSource interface {
 	Access(in bool) string // keys, index, memory, or load: one scan of all edges, and then memory
 	// Edges makes a reader of the edges that begin (in: end) at the vertices it is asked for.
 	Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error)
-	// Vertices gives fields of vertices, in any order. One without a row is an error.
+	// Vertices gives fields of vertices, in any order: of[r] is the vertex of row r, for those rows that count. One without a row is an error.
 	Vertices(ctx context.Context, l []uint32, fields []int, emit func(b *RelBatch, of []uint32) error) error
 	// EdgeValues are fields of edges by their IDs.
 	EdgeValues(ctx context.Context, ids [][]byte, fields []int) ([][]TypedValue, error)
@@ -384346,19 +384346,21 @@ func (g *trvRecords) Vertices(ctx context.Context, l []uint32, fields []int, emi
 			x.keys, x.rows = append(x.keys, key), append(x.rows, raw)
 		}
 		end()
-		k := len(now)
-		b.N, b.keys, b.Sel = k, x.keys, nil
-		if len(fields) > 0 {
-			var err error
-			if k, err = x.load(fields, &b, relAll(k)); err != nil {
+		b.N, b.keys = len(now), x.keys
+		for sel := relAll(len(now)); len(sel) > 0; { // in parts if values are long
+			k := len(sel)
+			if len(fields) > 0 {
+				var err error
+				if k, err = x.load(fields, &b, sel); err != nil {
+					return err
+				}
+			}
+			b.Sel, sel = sel[:k], sel[k:]
+			if err := emit(&b, now); err != nil {
 				return err
 			}
-			b.N, b.keys = k, x.keys[:k]
 		}
-		if err := emit(&b, now[:k]); err != nil {
-			return err
-		}
-		l = l[k:]
+		l = l[len(now):]
 	}
 	return ctx.Err()
 }
@@ -386433,8 +386435,8 @@ func (x *trvAsked) vertexValues(l []uint32) (map[uint32][]TypedValue, error) {
 		}
 	}
 	err := x.r.src.Vertices(x.r.ctx, ask, x.vf, func(b *RelBatch, of []uint32) error {
-		for i, v := range of {
-			out[v] = trvValues(b, int32(i), x.r.src.VertexFields(), x.vf)
+		for _, i := range b.Places() {
+			out[of[i]] = trvValues(b, i, x.r.src.VertexFields(), x.vf)
 		}
 		return nil
 	})

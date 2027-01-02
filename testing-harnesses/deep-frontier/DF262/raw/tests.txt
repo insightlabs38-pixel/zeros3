@@ -1,0 +1,29 @@
+# DF262 tests. Go 1.27.5, 4 vCPU, 15 GiB. Engine blob 7eba317b12afe070ab05625660b51157a7522a58, zeros3_df262_test.go b33545b0cb342701d653e1b0eb3d983a17318240
+normal: 15 pass, 0 fail, 0 skip, 9 s     retire-all (ZEROS3_G1_RETIRE_ALL=1): 15 pass, 0 fail, 0 skip, 11 s (side by side)
+race (TestDF262*, ZEROS3_DF262_SEEDS=4): 10 pass, 0 fail, 37 s, no race
+Selection: the 10 of this section; TestDF239Owners, TestDF184View, TestDF214Surfaces (the list of an owner's operations), TestDF259Serve (the routes beside), TestDF256Life (relations that end in the middle).
+More seeds, TestDF262Model and TestDF262Ties with ZEROS3_DF262_SEEDS=250, 77 s:
+--- PASS: TestDF262Model (0.00s)
+    --- PASS: TestDF262Model/load (21.84s)
+    --- PASS: TestDF262Model/keys (26.40s)
+    --- PASS: TestDF262Model/ids (30.78s)
+    --- PASS: TestDF262Model/zones (31.64s)
+    --- PASS: TestDF262Model/json (19.89s)
+    --- PASS: TestDF262Model/text (18.64s)
+    --- PASS: TestDF262Model/label (26.35s)
+--- PASS: TestDF262Ties (0.00s)
+    --- PASS: TestDF262Ties/keys (15.88s)
+    --- PASS: TestDF262Ties/ids (19.68s)
+go vet, also with df262lab: clean. No fuzz: no decoder is new; requests are read by exactJSON, IDs by typedReadOrder.
+TestDF45ProducerIdentity fails as it must until ZEROS3_PRODUCER_UPDATE=1 is run on the combined tree (the engine's declarations changed); it was run once to see that this is its only complaint.
+Seconds of the new tests, normal mode, both lanes side by side, for the cost file (Model and Ties run their subtests in parallel: the longest took 0.9 and 2.4 s):
+--- PASS: TestDF262Model (0.00s)
+--- PASS: TestDF262Ties (0.00s)
+--- PASS: TestDF262Runs (0.98s)
+--- PASS: TestDF262Golden (1.66s)
+--- PASS: TestDF262Costs (0.20s)
+--- PASS: TestDF262Refused (0.03s)
+--- PASS: TestDF262Ends (0.48s)
+--- PASS: TestDF262Pinned (0.06s)
+--- PASS: TestDF262Operators (0.53s)
+--- PASS: TestDF262Serve (0.07s)

@@ -1150,6 +1150,21 @@ func TestDF262Ends(t *testing.T) {
 			t.Errorf("%v: cancelled: %v, %v", more, a.end, err)
 		}
 	}
+	// Rows of vertices that are together longer than what a batch brings in.
+	var ops []string
+	for i := range 700 {
+		ops = append(ops, fmt.Sprintf(`{"op":"put","row":{"id":%d,"t":"%d%s"}}`, i, i, strings.Repeat("x", 20000)))
+	}
+	long := g
+	long.Vertices = &RelFrom{Kind: "records", ID: df262Typed(t, s, `{"fields":[{"name":"id","type":"int64"},{"name":"t","type":"text"}],"key":["id"]}`, ops)}
+	var from []int
+	for i := range 700 {
+		from = append(from, i)
+	}
+	a, err := ask(t.Context(), map[string]any{"graph": long, "from": from, "max_depth": 0, "vertex_fields": []string{"t"}, "step": map[string]any{"vertex": map[string]any{"op": "ne", "args": []any{map[string]any{"field": "t"}, map[string]any{"value": "5"}}}}})
+	if err != nil || len(a.rows) != 700 || !strings.HasPrefix(a.rows[699], `{"vertex":699,"depth":0,"vertex_fields":{"t":"699xxx`) {
+		t.Errorf("long rows: %d, %v", len(a.rows), err)
+	}
 	if bagGrants.held != 0 {
 		t.Errorf("%d bytes are still granted", bagGrants.held)
 	}

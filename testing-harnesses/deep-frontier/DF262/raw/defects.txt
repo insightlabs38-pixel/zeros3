@@ -1,0 +1,48 @@
+none planted: pass
+0 caught keys: one that begins with the vertex but goes on TestDF262Model
+1 caught cursor: a leaf too far TestDF262Golden
+2 caught cursor: goes forward where it must go back TestDF262Model
+3 caught index: postings of runs are not seen TestDF262Runs
+4 caught index: of any generation TestDF262Pinned
+5 caught walks: a loop is against its direction TestDF262Model
+6 caught cost, both: done at the first path TestDF262Model
+7 caught labels: the last one is not read TestDF262Model
+8 caught a text lies in bytes that are used again TestDF262Model
+9 caught a descending element is read as if it ascended TestDF262Model
+10 caught both: a loop counts twice TestDF262Model
+11 caught reverse: the end is not judged TestDF262Model
+12 caught witness: the first that is found TestDF262Model
+13 caught witness: ranks by vertex TestDF262Ties
+14 caught witness: in reverse by rank, too TestDF262Ties
+15 caught meeting: any vertex TestDF262Model
+16 caught max_depth: one more TestDF262Model
+17 caught end: none within a bound is none TestDF262Model
+18 caught all: a path is counted once for each start of its edges TestDF262Model
+19 caught all: in the order they were read TestDF262Model
+20 caught cost: steps do not count TestDF262Model
+21 caught cost: a carry is lost TestDF262Costs
+22 caught cost: the unit becomes finer for the heap only TestDF262Golden
+23 caught cost: a negative weight passes TestDF262Costs
+24 caught cost: no weight is 0 TestDF262Costs
+25 caught cost: ties by the last edge TestDF262Ties
+26 caught cost: the first end that is settled TestDF262Ties
+27 caught cost, both: done when the nearest are as far as the best TestDF262Ties
+28 caught cost, both: the last of equal ones TestDF262Ties
+29 caught cost, both: one end is settled, not all TestDF262Ties
+30 caught max_cost: less than TestDF262Model
+31 caught reach: the last level is lost TestDF262Model
+32 caught walks: min is max TestDF262Model
+33 caught walks: no steps is no walk TestDF262Model
+34 caught walks: places of the other step are forgotten TestDF262Model
+35 caught walks: an edge stays used TestDF262Model
+36 caught walks: back to the first vertex TestDF262Model
+37 caught walks: too far by one TestDF262Model
+38 caught vertices: the rest of a batch is lost TestDF262Ends
+39 caught budget: edges TestDF262Ends
+40 caught budget: memory TestDF262Ends
+41 caught an error is an end TestDF262Refused
+42 caught HTTP: owners of vertices TestDF262Serve
+43 caught remote: a line without its end TestDF262Serve
+44 caught expand: a batch loses its rest TestDF262Operators
+45 caught expand: vertices are not judged TestDF262Operators
+missed or not planted: []
