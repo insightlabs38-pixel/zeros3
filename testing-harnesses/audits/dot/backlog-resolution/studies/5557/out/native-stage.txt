@@ -1,0 +1,46 @@
+=== RUN   TestNativeRootLandmarks5553
+=== RUN   TestNativeRootLandmarks5553/roadNet-CA.txt.gz.subset
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query0 dist10 ordinaryEdges374 landEdges64 ordinaryNs1357968 landNs163632
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query1 dist33 ordinaryEdges4912 landEdges341 ordinaryNs6869618 landNs336648
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query2 dist24 ordinaryEdges4458 landEdges94 ordinaryNs8196981 landNs88691
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query3 dist43 ordinaryEdges8294 landEdges148 ordinaryNs11133701 landNs179977
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query4 dist48 ordinaryEdges10335 landEdges964 ordinaryNs16140761 landNs2756384
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query5 dist22 ordinaryEdges3434 landEdges539 ordinaryNs6143095 landNs641928
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query6 dist26 ordinaryEdges2533 landEdges91 ordinaryNs2987777 landNs142420
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query7 dist34 ordinaryEdges5644 landEdges387 ordinaryNs9472186 landNs659184
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query8 dist24 ordinaryEdges3708 landEdges290 ordinaryNs4355248 landNs393191
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query9 dist13 ordinaryEdges720 landEdges133 ordinaryNs670902 landNs126777
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query10 dist35 ordinaryEdges6434 landEdges387 ordinaryNs9511785 landNs321025
+    reference_test.go:383: sourceroadNet-CA.txt.gz.subset query11 dist48 ordinaryEdges8888 landEdges492 ordinaryNs12425346 landNs1378483
+    reference_test.go:385: index source01a2d57c-c226-7016-9b06-cbbef803e22c kind0 records17 values68110 manifest2574 newNodeBytes1287 newChunkBytes68110
+    reference_test.go:385: index source01a2d57c-c226-7016-9b06-cbbef803e22c kind1 records17 values25938 manifest2578 newNodeBytes1287 newChunkBytes25938
+    reference_test.go:424: persisted sourceroadNet-CA.txt.gz.subset kind0 budget4096 reads416 bytes1703936 hits0 peak0
+    reference_test.go:424: persisted sourceroadNet-CA.txt.gz.subset kind1 budget4096 reads77 bytes113960 hits339 peak3344
+    reference_test.go:424: persisted sourceroadNet-CA.txt.gz.subset kind0 budget16384 reads45 bytes184320 hits371 peak12672
+    reference_test.go:424: persisted sourceroadNet-CA.txt.gz.subset kind1 budget16384 reads11 bytes16152 hits405 peak16048
+    reference_test.go:565: rootNative roadNet-CA.txt.gz.subset vertices4096 originalEdges5535 baselineQueryEdges59734 landmarkQueryEdges3930 oldDist31 shortcutDist1 landmarkBytes65536
+=== RUN   TestNativeRootLandmarks5553/roadNet-PA.txt.gz.subset
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query0 dist29 ordinaryEdges5926 landEdges301 ordinaryNs13488983 landNs273594
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query1 dist22 ordinaryEdges2459 landEdges251 ordinaryNs4348152 landNs1983621
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query2 dist44 ordinaryEdges9956 landEdges2043 ordinaryNs23518485 landNs5756669
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query3 dist24 ordinaryEdges7409 landEdges230 ordinaryNs36883509 landNs1419848
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query4 dist17 ordinaryEdges2444 landEdges262 ordinaryNs32160999 landNs289679
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query5 dist24 ordinaryEdges3912 landEdges90 ordinaryNs15055133 landNs562702
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query6 dist24 ordinaryEdges5275 landEdges396 ordinaryNs13473196 landNs1790561
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query7 dist33 ordinaryEdges6797 landEdges414 ordinaryNs12208847 landNs968843
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query8 dist29 ordinaryEdges6823 landEdges413 ordinaryNs14120327 landNs1114408
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query9 dist23 ordinaryEdges4691 landEdges138 ordinaryNs13325337 landNs138224
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query10 dist39 ordinaryEdges7396 landEdges751 ordinaryNs18207985 landNs2019801
+    reference_test.go:383: sourceroadNet-PA.txt.gz.subset query11 dist29 ordinaryEdges6823 landEdges997 ordinaryNs22375520 landNs2353298
+    reference_test.go:385: index source01a2d57c-c916-7016-98da-0380deda4f03 kind0 records17 values68123 manifest2587 newNodeBytes1287 newChunkBytes68123
+    reference_test.go:385: index source01a2d57c-c916-7016-98da-0380deda4f03 kind1 records17 values25896 manifest2568 newNodeBytes1287 newChunkBytes25896
+    reference_test.go:424: persisted sourceroadNet-PA.txt.gz.subset kind0 budget4096 reads970 bytes3973120 hits0 peak0
+    reference_test.go:424: persisted sourceroadNet-PA.txt.gz.subset kind1 budget4096 reads234 bytes349360 hits736 peak3344
+    reference_test.go:424: persisted sourceroadNet-PA.txt.gz.subset kind0 budget16384 reads136 bytes557056 hits834 peak12672
+    reference_test.go:424: persisted sourceroadNet-PA.txt.gz.subset kind1 budget16384 reads9 bytes13544 hits961 peak14696
+    reference_test.go:565: rootNative roadNet-PA.txt.gz.subset vertices4096 originalEdges5923 baselineQueryEdges69911 landmarkQueryEdges6286 oldDist30 shortcutDist1 landmarkBytes65536
+--- PASS: TestNativeRootLandmarks5553 (2.54s)
+    --- PASS: TestNativeRootLandmarks5553/roadNet-CA.txt.gz.subset (1.76s)
+    --- PASS: TestNativeRootLandmarks5553/roadNet-PA.txt.gz.subset (0.78s)
+PASS
+ok  	command-line-arguments	2.551s

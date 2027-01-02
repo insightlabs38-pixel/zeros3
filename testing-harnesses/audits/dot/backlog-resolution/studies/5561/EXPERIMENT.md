@@ -1,0 +1,2 @@
+# DF260 stable edge-ID place blocks: fixed-width delta coding
+Same exact original source and deterministic stable ID history as 5559, same random/clustered selections and native individual record baseline. Alternative bitmap rank plus separate per-block endpoint minimum and widths, fixed 2-bit relationship type. Rank permits direct ordinal decode without variable offset table or scanning payload. Verify every live/absent ID at every source generation. Compare payload/key and changed bytes vs original baseline and the prior variable offset arm; no actual native page claim.

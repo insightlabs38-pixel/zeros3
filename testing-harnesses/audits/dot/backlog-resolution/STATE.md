@@ -8151,3 +8151,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:16 verified92309e9bab8f6a08a9c76eb914331a65ddb9b5a8 tree5922569c82fec3ad3884a84d88b630edf2323b46 raw28/28+live,18 changed plus10 identical, exact identity/parent. Count1106. 5555 compile failed unused fmt; preserve original and correct separately;5557 then5556 queued.
 
 - 08:17 UTC: corrected5558 source prepared;5557 and5556 running/queued under single native lock. Catalog0817 replaces terminal5555 with5558, count1106 unchanged.
+
+- Actual08:20 verified4f3010a905e601ef1004eef4f38b0abfdf4f9879 tree71b0375a12a8e2a46e7acbe64e4d5f9030900a6a raw11/11+live,11 changed, exact identity/parent. Count1106. 5558 queued;5557/5556 already queued.
+
+- 08:22 UTC:5557 exact native persisted landmark terminal0, 5556 compile-only failure preserved. 5559 original DF260 variable offset block external actual0, held economically,5561 fixed-width alternate running. 5560 corrected imports prepared, catalog0822 removes terminal5557/5556 and adds5560 behind5558 native. 0817 verified11/11+live1106. User milestone1106 and persisted reference delivered08:21. No cumulative.
+
+- 08:22 UTC:5561 fixed-width alternative actual0, all98 arms exact, staged together with 5559. Native actual source comparison planned, no acceptance.
