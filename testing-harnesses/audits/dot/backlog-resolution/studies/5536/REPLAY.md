@@ -1,0 +1,1 @@
+From the campaign root with exact prior 5486/5506 and public 5517 fixtures restored, verify input.sha256 then python studies/5536/dependencies.py > studies/5536/out/dependencies.txt. Only aggregate reports and answer digests are publishable, no individual vertex/path or source records.

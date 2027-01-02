@@ -1,0 +1,100 @@
+=== RUN   TestNativeCompactSST5534
+=== RUN   TestNativeCompactSST5534/events-none4k.sst
+    reference_test.go:194: actual events-none4k.sst bytes6469982 blocks1632 groups1586 recipe87004 narrow19412 wide38824 parsedNarrow534728 parsedWide554140 cacheCharge534728
+    reference_test.go:211: directory events-none4k.sst rep0 variant0 ns3193247 alloc2625552
+    reference_test.go:211: directory events-none4k.sst rep0 variant1 ns1155640 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep1 variant1 ns1205184 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep1 variant0 ns2618397 alloc2625536
+    reference_test.go:211: directory events-none4k.sst rep2 variant0 ns3491367 alloc2625536
+    reference_test.go:211: directory events-none4k.sst rep2 variant1 ns723230 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep3 variant1 ns1213276 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep3 variant0 ns4187359 alloc2625536
+=== RUN   TestNativeCompactSST5534/events-zstd8k.sst
+    reference_test.go:194: actual events-zstd8k.sst bytes2348250 blocks798 groups1586 recipe695492 narrow12740 wide25480 parsedNarrow1036464 parsedWide1049204 cacheCharge1036464
+    reference_test.go:211: directory events-zstd8k.sst rep0 variant0 ns1501093 alloc1748992
+    reference_test.go:211: directory events-zstd8k.sst rep0 variant1 ns3921846 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep1 variant1 ns541682 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep1 variant0 ns1110053 alloc1748992
+    reference_test.go:211: directory events-zstd8k.sst rep2 variant0 ns787456 alloc1748992
+    reference_test.go:211: directory events-zstd8k.sst rep2 variant1 ns761338 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep3 variant1 ns286724 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep3 variant0 ns741929 alloc1748992
+=== RUN   TestNativeCompactSST5534/source-snappy4k.sst
+    reference_test.go:194: actual source-snappy4k.sst bytes8556004 blocks3844 groups3521 recipe177723 narrow44848 wide89696 parsedNarrow1029211 parsedWide1074059 cacheCharge1029211
+    reference_test.go:211: directory source-snappy4k.sst rep0 variant0 ns4751714 alloc5771264
+    reference_test.go:211: directory source-snappy4k.sst rep0 variant1 ns2828352 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep1 variant1 ns2671505 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep1 variant0 ns3955586 alloc5771264
+    reference_test.go:211: directory source-snappy4k.sst rep2 variant0 ns3859589 alloc5771264
+    reference_test.go:211: directory source-snappy4k.sst rep2 variant1 ns2257297 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep3 variant1 ns2048768 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep3 variant0 ns4184465 alloc5771264
+=== RUN   TestNativeCompactSST5534/tiny-none.sst
+    reference_test.go:194: actual tiny-none.sst bytes6248 blocks2 groups1 recipe112 narrow32 wide64 parsedNarrow1632 parsedWide1664 cacheCharge1632
+    reference_test.go:211: directory tiny-none.sst rep0 variant0 ns5868 alloc8192
+    reference_test.go:211: directory tiny-none.sst rep0 variant1 ns7130 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep1 variant1 ns5478 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep1 variant0 ns6630 alloc8192
+    reference_test.go:211: directory tiny-none.sst rep2 variant0 ns5518 alloc8192
+    reference_test.go:211: directory tiny-none.sst rep2 variant1 ns4767 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep3 variant1 ns4947 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep3 variant0 ns27891 alloc8192
+--- PASS: TestNativeCompactSST5534 (6.55s)
+    --- PASS: TestNativeCompactSST5534/events-none4k.sst (0.31s)
+    --- PASS: TestNativeCompactSST5534/events-zstd8k.sst (4.49s)
+    --- PASS: TestNativeCompactSST5534/source-snappy4k.sst (1.74s)
+    --- PASS: TestNativeCompactSST5534/tiny-none.sst (0.01s)
+=== RUN   TestNativeSSTWide5534
+--- PASS: TestNativeSSTWide5534 (0.00s)
+PASS
+ok  	command-line-arguments	6.982s
+=== RUN   TestNativeCompactSST5534
+=== RUN   TestNativeCompactSST5534/events-none4k.sst
+    reference_test.go:194: actual events-none4k.sst bytes6469982 blocks1632 groups1586 recipe87004 narrow19412 wide38824 parsedNarrow534728 parsedWide554140 cacheCharge534728
+    reference_test.go:211: directory events-none4k.sst rep0 variant0 ns21178726 alloc2625552
+    reference_test.go:211: directory events-none4k.sst rep0 variant1 ns21064541 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep1 variant1 ns17775712 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep1 variant0 ns19087413 alloc2625568
+    reference_test.go:211: directory events-none4k.sst rep2 variant0 ns30779850 alloc2625536
+    reference_test.go:211: directory events-none4k.sst rep2 variant1 ns16661389 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep3 variant1 ns24287788 alloc1314816
+    reference_test.go:211: directory events-none4k.sst rep3 variant0 ns21533889 alloc2625536
+=== RUN   TestNativeCompactSST5534/events-zstd8k.sst
+    reference_test.go:194: actual events-zstd8k.sst bytes2348250 blocks798 groups1586 recipe695492 narrow12740 wide25480 parsedNarrow1036464 parsedWide1049204 cacheCharge1036464
+    reference_test.go:211: directory events-zstd8k.sst rep0 variant0 ns9662603 alloc1748992
+    reference_test.go:211: directory events-zstd8k.sst rep0 variant1 ns9232098 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep1 variant1 ns8163009 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep1 variant0 ns10329067 alloc1748992
+    reference_test.go:211: directory events-zstd8k.sst rep2 variant0 ns8964621 alloc1748992
+    reference_test.go:211: directory events-zstd8k.sst rep2 variant1 ns8196289 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep3 variant1 ns6709119 alloc872448
+    reference_test.go:211: directory events-zstd8k.sst rep3 variant0 ns10320134 alloc1748992
+=== RUN   TestNativeCompactSST5534/source-snappy4k.sst
+    reference_test.go:194: actual source-snappy4k.sst bytes8556004 blocks3844 groups3521 recipe177723 narrow44848 wide89696 parsedNarrow1029211 parsedWide1074059 cacheCharge1029211
+    reference_test.go:211: directory source-snappy4k.sst rep0 variant0 ns69809363 alloc5771264
+    reference_test.go:211: directory source-snappy4k.sst rep0 variant1 ns50071095 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep1 variant1 ns42739477 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep1 variant0 ns75445135 alloc5771264
+    reference_test.go:211: directory source-snappy4k.sst rep2 variant0 ns167321692 alloc5771264
+    reference_test.go:211: directory source-snappy4k.sst rep2 variant1 ns42010485 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep3 variant1 ns44099484 alloc3149824
+    reference_test.go:211: directory source-snappy4k.sst rep3 variant0 ns53418953 alloc5771264
+=== RUN   TestNativeCompactSST5534/tiny-none.sst
+    reference_test.go:194: actual tiny-none.sst bytes6248 blocks2 groups1 recipe112 narrow32 wide64 parsedNarrow1632 parsedWide1664 cacheCharge1632
+    reference_test.go:211: directory tiny-none.sst rep0 variant0 ns25007 alloc8192
+    reference_test.go:211: directory tiny-none.sst rep0 variant1 ns26710 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep1 variant1 ns24677 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep1 variant0 ns40170 alloc8192
+    reference_test.go:211: directory tiny-none.sst rep2 variant0 ns37386 alloc8192
+    reference_test.go:211: directory tiny-none.sst rep2 variant1 ns26128 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep3 variant1 ns191454 alloc6144
+    reference_test.go:211: directory tiny-none.sst rep3 variant0 ns28903 alloc8192
+--- PASS: TestNativeCompactSST5534 (59.17s)
+    --- PASS: TestNativeCompactSST5534/events-none4k.sst (0.75s)
+    --- PASS: TestNativeCompactSST5534/events-zstd8k.sst (47.86s)
+    --- PASS: TestNativeCompactSST5534/source-snappy4k.sst (10.53s)
+    --- PASS: TestNativeCompactSST5534/tiny-none.sst (0.03s)
+=== RUN   TestNativeSSTWide5534
+--- PASS: TestNativeSSTWide5534 (0.00s)
+PASS
+ok  	command-line-arguments	60.246s

@@ -8095,3 +8095,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual07:11 verified4658e628641eab8906fd52098574f19627c2d37c tree2882767e88683eb4118cd3b4880d14332aeb813b raw45/45+live,37 changed plus8 identical, exact identity/parent. Accepted1104. 5534 queued, 5527 terminal0 mixed hold,5533 native running.
 
 - 07:12 UTC: 5527 byte-query reference terminal0 mixed HOLD, 5533 weighted bag initial compile failure preserved; test-only5535 corrected prepared. Catalog0712 removes5527/5533 adds5535, active5534/5535. 0710 verified45/45+live accepted1104,5534 queued. No cumulative.
+
+- Actual07:13 verified266352cd380c684afa2057fb8e1b31182a882c2e tree5aa5bb25c34fff0929f0b5605acfb5a8218ddd9f raw25/25+live,17 changed plus8 identical, exact identity/parent. Accepted1104. 5535 queued,5534 running. User informed 1104 at07:13.
+
+- 07:15 UTC: MA87 semantic cross-reference prior252 already accepted;5534 current contiguous directory alternate only, no additional count regardless native outcome. Native normal0, race pending. 5535 queued. DF262 original settled-vertex dependency cache external5536 actual running over five source panels. 0712 verified25/25+live count1104. User informed07:13 count1104.
+
+- 07:20 UTC: 5534 current contiguous SST alternative actual normal/race/replay0, previous252 already accepted so no new count. 5536 settled-query dependency and5537 distance-only certificate external terminal0 economically held. 5535 native corrected weighted state active. 5538 full SNAP road network ALT source/fixtures prepared, initial build cache default failure preserved; isolated cache build/run underway. Catalog0720 removes5534. Latest count1104 unchanged.

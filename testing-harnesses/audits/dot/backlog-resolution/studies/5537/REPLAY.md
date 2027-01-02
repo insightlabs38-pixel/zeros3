@@ -1,0 +1,1 @@
+Same source fixtures as5536; verify input receipt, then python studies/5537/certificates.py > studies/5537/out/certificates.txt. Actual current source edge sets remain external projection, only aggregate counts and hashes published. No raw paths.
