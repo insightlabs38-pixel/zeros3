@@ -8135,3 +8135,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual07:59 verifiedf432cfa5df9d54618c4fc89595819d6d58356abd tree9138fb58c86aa94b6c3f7140c7726a675facfdc1 raw20/20+live,13 changed plus7 identical, exact identity/parent. Count1105. 5552 queued;5551 actual normal0 with14 admitted (7 stars/7 chains), race pending.
 
 - 08:02 UTC: 5553 native persisted landmark page reference prepared, catalog0802 adds third active runner behind5551 race and5552 large group census. 0758 verified20/20+live count1105. No cumulative.
+
+- Actual08:03 verifiedbd6074fb54fb9cbe07d1496ff17d9c541cf72eba tree8052a19ce2c55073ef36b6e5dd22f871ea0e18d1 raw8/8+live,8 changed, exact identity/parent. Count1105. 5553 queued behind5551/5552.
+
+- 08:07 UTC:5554 directed exact spill external terminal0,5555 DF261 canonical adjacency page reference source prepared. Catalog0807 adds5555 behind actual5551 race,5552/5553 queued. 0802 verified8/8+live count1105. No cumulative.

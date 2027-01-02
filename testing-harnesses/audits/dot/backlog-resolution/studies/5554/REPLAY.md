@@ -1,0 +1,1 @@
+Go1.27.5 stdlib standalone; exact compressed SNAP web-Google and soc-Epinions1 source hashes. Build directed.go in writable GOCACHE, run private ext4 scratch directory then both input files. All generated visited/frontier/run files removed. Actual logical page operations and stat blocks; source graph CSR and runtime overhead excluded.
