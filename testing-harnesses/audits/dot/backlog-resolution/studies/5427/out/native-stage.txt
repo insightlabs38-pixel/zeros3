@@ -1,0 +1,15 @@
+=== RUN   TestNativeHistoricalFactAggregate5427
+    reference_test.go:255: casecold-learn generation86 rows21559 groups8 reused0 rebuilt8 decodedLeaves810 decodedRows21559 logicalBytes3328181 factNs70087364 fullNs16884853
+    reference_test.go:256: casewarm generation86 rows21559 groups8 reused8 rebuilt0 decodedLeaves0 decodedRows0 logicalBytes0 factNs811142 fullNs11250121
+    reference_test.go:274: casechanged-0 generation87 rows21559 groups8 reused7 rebuilt1 decodedLeaves64 decodedRows1853 logicalBytes276584 factNs1881989 fullNs10140587
+    reference_test.go:275: casewarm-0 generation87 rows21559 groups8 reused8 rebuilt0 decodedLeaves0 decodedRows0 logicalBytes0 factNs318542 fullNs11292454
+    reference_test.go:274: casechanged-1 generation88 rows21559 groups8 reused7 rebuilt1 decodedLeaves64 decodedRows1853 logicalBytes277176 factNs1015215 fullNs8606976
+    reference_test.go:275: casewarm-1 generation88 rows21559 groups8 reused8 rebuilt0 decodedLeaves0 decodedRows0 logicalBytes0 factNs429717 fullNs8126623
+    reference_test.go:274: casechanged-2 generation89 rows21559 groups8 reused1 rebuilt7 decodedLeaves798 decodedRows21349 logicalBytes3297098 factNs19035990 fullNs10992811
+    reference_test.go:275: casewarm-2 generation89 rows21559 groups8 reused8 rebuilt0 decodedLeaves0 decodedRows0 logicalBytes0 factNs1353255 fullNs10476667
+    reference_test.go:277: casehistorical generation86 rows21559 groups8 reused8 rebuilt0 decodedLeaves0 decodedRows0 logicalBytes0 factNs257711 fullNs8820221
+    reference_test.go:285: casereopened generation89 rows21559 groups8 reused8 rebuilt0 decodedLeaves0 decodedRows0 logicalBytes0 factNs2348931 fullNs29032645
+    reference_test.go:286: casehistorical-reopened generation86 rows21559 groups8 reused8 rebuilt0 decodedLeaves0 decodedRows0 logicalBytes0 factNs4652895 fullNs20578910
+--- PASS: TestNativeHistoricalFactAggregate5427 (2.29s)
+PASS
+ok  	command-line-arguments	2.309s
