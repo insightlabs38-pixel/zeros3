@@ -1,0 +1,11 @@
+=== RUN   TestRDFNumericSortedLoad5654
+=== RUN   TestRDFNumericSortedLoad5654/false
+    reference_test.go:286: candidatefalse nativeTree{[32 204 164 86 25 5 236 135 5 157 197 186 220 235 65 36 193 228 59 96 28 86 35 73 0 239 191 189 211 252 30 221] 152 3} verts169870 edges118337 sourceEndNamed123895 sourceEndHeap115282016 graphAllocPlusPrep671301552 stageNs0 graphNs9992008633 totalNs9992008633 exact
+=== RUN   TestRDFNumericSortedLoad5654/true
+    reference_test.go:143: external budget8388608 terms236674 unique169870 dictSHA2f7df6e56514fa97f97e1b2741a448f5542e60d35f7ab9fdf4b9a12c0d817851 orderedIDSHAcc17aae282d3a271879fb3c0c63021b550f9a0eb0baf91c58bbfbcf3e92c4864 spill26735991 observedHeap11123144 alloc146498920 ns943345120
+    reference_test.go:286: candidatetrue nativeTree{[32 204 164 86 25 5 236 135 5 157 197 186 220 235 65 36 193 228 59 96 28 86 35 73 0 239 191 189 211 252 30 221] 152 3} verts169870 edges118337 sourceEndNamed0 sourceEndHeap95311792 graphAllocPlusPrep733919072 stageNs3067896947 graphNs4340731312 totalNs7408628259 exact
+--- PASS: TestRDFNumericSortedLoad5654 (21.03s)
+    --- PASS: TestRDFNumericSortedLoad5654/false (11.24s)
+    --- PASS: TestRDFNumericSortedLoad5654/true (9.77s)
+PASS
+ok  	command-line-arguments	21.072s
