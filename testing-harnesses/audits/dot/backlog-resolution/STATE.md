@@ -8169,3 +8169,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:29 verified45f1888d17f936d03e30c72d74e52b479fa789ac tree45b43d4210b1502da39dcf7f8768692851f2509b raw11/11+live,11 changed, exact identity/parent. Count1106. 5563 queued behind5562. Read-only research/next remains exact DF263.
 
 - 08:35 UTC:5562 real native place block histories actual0 (logical storage65.1% smaller width32),5563 real native shared path carrier0,5564 external weighted bounded path actual828 exact0. Independently native5565 weighted max_depth path candidate prepared on exact DF263 stock source only, normal/targeted race/replay pending. Catalog0835 replaces terminal5562/5563 with5565. 0828 verified11/11+live accepted1106. No cumulative.
+
+- Actual08:37 verified46c1236e2f757bde73f85df660c72036b1482193 tree3bfb493221a0dde8026a1e3ca5ab932e6300b805 raw23/23+live,23 changed, exact identity/parent. Count1106. 5565 native bounded weighted candidate queued.
+
+- 08:43 UTC:5565 prospective weighted max-depth candidate normal3.790s actual78 producer requests, targeted controls/old one-way parity/float and exact replay0; race ongoing. Same unchanged candidate5567 expanded test/race source queued. 5566 original DF261 bitmap census18 full actual pairs0; independent native5568 source prepared. Catalog0843 active5565/5567/5568 sequential. 0835 verified23/23+live accepted1106; no cumulative.

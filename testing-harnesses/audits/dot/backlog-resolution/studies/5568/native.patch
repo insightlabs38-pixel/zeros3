@@ -1,0 +1,122 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -389165,17 +389165,18 @@
+ 
+ // Variables for tests and the lab; none is a part of the format.
+ var (
+-	adjPageBytes  = 8 << 10  // of a page, about
+-	adjNamesBytes = 4 << 10  // of a page of names
+-	adjStepEdges  = 1 << 19  // edits of one generation
+-	adjStepBytes  = 64 << 20 // and the bytes of their keys and values
+-	adjTier       = int64(3)
+-	adjFoldShare  = int64(5)
+-	adjFoldBytes  = int64(512) // of base pages rewritten for an edit that goes into the base at once
+-	adjRunsMax    = 10
+-	adjBridge     = 1 << 16 // edits that an answer lays over an index
+-	adjCacheBytes = int64(64 << 20)
+-	adjAhead      = 256 // pages asked for together
++	adjPageBytes       = 8 << 10  // of a page, about
++	adjNamesBytes      = 4 << 10  // of a page of names
++	adjStepEdges       = 1 << 19  // edits of one generation
++	adjStepBytes       = 64 << 20 // and the bytes of their keys and values
++	adjTier            = int64(3)
++	adjFoldShare       = int64(5)
++	adjFoldBytes       = int64(512) // of base pages rewritten for an edit that goes into the base at once
++	adjRunsMax         = 10
++	adjBridge          = 1 << 16 // edits that an answer lays over an index
++	adjCacheBytes      = int64(64 << 20)
++	adjAhead           = 256  // pages asked for together
++	adjGraphNumberBits = true // dense native graph endpoint census; test ablation only
+ )
+ 
+ var (
+@@ -391575,12 +391576,67 @@
+ 	return w, nil
+ }
+ 
++// adjNativeEndBits is an exact bounded set for canonical native graph
++// numeric endpoint keys, using its authoritative ID high-water mark.
++// Sparse ID spaces, non-graph/custom keys, and forced names use the old path.
++func adjNativeEndBits(to *RecordsReader, d *AdjacencyDef, form string) []uint64 {
++	if !adjGraphNumberBits || to == nil || !to.root.graph() || form == adjNames || d.Format != adjGraph ||
++		d.From != (IndexField{Path: "$key/1", Type: "uint"}) || d.To != (IndexField{Path: "$key/3", Type: "uint"}) {
++		return nil
++	}
++	st, err := gphParseNote(to.root.Note)
++	if err != nil {
++		return nil
++	}
++	high := st.next[0]
++	// At most 32 MiB and no large bitmap for a sparse source. high is
++	// covered in units of eight vertices without overflowing multiplication.
++	if high > 1<<28 || high/8 > max(st.n[0], 1) {
++		return nil
++	}
++	return make([]uint64, (high+63)/64)
++}
++
+ // number names the vertices and labels of a source (to), or of all its edges, and chooses the form.
+ func (w *adjWork) number(u *adjUpdate, to *RecordsReader, form string, raws ...adjRaw) error {
+ 	ends, labels := map[IndexValue]struct{}{}, map[IndexValue]struct{}{}
++	mask := adjNativeEndBits(to, &w.x.def, form)
++	var count int
++	var highest uint64
++	// enumerating a canonical uint key from its bitmap index is identical to
++	// the prior sorted set. If an unexpected value is seen, reconstruct the
++	// full prior set before continuing with the original generic census.
++	visit := func(fn func(uint64)) {
++		for i, b := range mask {
++			for b != 0 {
++				j := bits.TrailingZeros64(b)
++				fn(uint64(i)*64 + uint64(j))
++				b &= b - 1
++			}
++		}
++	}
++	add := func(v IndexValue) {
++		if mask != nil {
++			n, rest, ok := gphTakeID(string(v))
++			if ok && rest == "" && n/64 < uint64(len(mask)) && n < adjNumberMax {
++				bit := uint64(1) << (n % 64)
++				if mask[n/64]&bit == 0 {
++					mask[n/64] |= bit
++					count++
++					highest = max(highest, n)
++				}
++				return
++			}
++			visit(func(n uint64) { ends[IndexValue(gphAppendID(nil, n))] = struct{}{} })
++			mask = nil
++		}
++		ends[v] = struct{}{}
++	}
+ 	rows := 0
+ 	take := func(r *adjRaw) {
+-		ends[r.from], ends[r.to], labels[r.label] = struct{}{}, struct{}{}, struct{}{}
++		add(r.from)
++		add(r.to)
++		labels[r.label] = struct{}{}
+ 		rows++
+ 	}
+ 	for i := range raws {
+@@ -391619,7 +391675,19 @@
+ 	for _, v := range sorted(labels) {
+ 		w.label(v)
+ 	}
+-	l := sorted(ends)
++	var l []IndexValue
++	if mask != nil {
++		// Same numerical form decision before any string set or sorting.
++		n := float64(max(count, 1))
++		if float64(highest) <= 4*n || 2*float64(rows)*math.Log2(float64(highest+1)/n)/8 <= 12*n {
++			w.st.Form = adjNumbers
++			return nil
++		}
++		l = make([]IndexValue, 0, count)
++		visit(func(n uint64) { l = append(l, IndexValue(gphAppendID(nil, n))) })
++	} else {
++		l = sorted(ends)
++	}
+ 	if form != adjNames && w.x.def.From.Type != "text" && w.x.def.From.Type != "binary" {
+ 		own, most := true, uint64(0)
+ 		for _, v := range l {
