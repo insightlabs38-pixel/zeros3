@@ -1,0 +1,2 @@
+# Same graph memory accounting candidate, request setup correction
+5576 actual direct native ledger conservation/tight grant/refusal/close test passed; actual SQL pattern lane rejected request version0 before execution. Correct only request Version:1, exact same candidate, source, graph fixture, three start sizes, normal/force-near/force-whole and independent BFS oracle, native normal/race and replay pending. No acceptance from failed setup.

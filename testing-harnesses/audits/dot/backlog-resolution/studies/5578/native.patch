@@ -1,0 +1,236 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -383825,11 +383825,12 @@
+ 
+ // Variables for tests and the lab.
+ var (
+-	gphBatchOps    = 1 << 17
+-	gphCascadeMax  = 1 << 20 // edges that one batch may take with vertices
+-	gphLoadRows    = 1 << 17 // records that a load stores at a time
+-	gphLoadBytes   = 32 << 20
+-	gphLoadDefault = int64(256 << 20)
++	gphBatchOps     = 1 << 17
++	gphCascadeMax   = 1 << 20 // edges that one batch may take with vertices
++	gphLoadRows     = 1 << 17 // records that a load stores at a time
++	gphLoadBytes    = 32 << 20
++	gphLoadDefault  = int64(256 << 20)
++	gphLoadedPacked = true // test-only ablation of compact ordered vertex lookup
+ )
+ 
+ var (
+@@ -386347,12 +386348,12 @@
+ type gphSorted struct {
+ 	g     *GraphReader
+ 	r     *RecordsRoot
+-	verts []gphLoaded // of the load, by ID
++	verts gphLoadedIndex // of the load, by ID
+ 	sets  map[string]uint32
+ 	lists [][]uint32
+ 	last  string
+ 	pair  string
+-	at    int // in verts: where edges are
++	at    gphLoadedCursor // in verts: where edges are
+ 	head  *recSeeker
+ 	ends  *recSeeker // for vertices of the head
+ 	known gphLoaded  // the last of them
+@@ -386367,6 +386368,145 @@
+ 	labels uint32 // a place in lists
+ }
+ 
++// The label set index of sorted graph vertices, shared by bulk-load
++// sequential checking and whole-graph arbitrary endpoint checks.
++// Blocks with enough consecutive equal-label runs retain ranges; other
++// blocks retain literal rows. No source record or digest changes.
++const gphLoadedSpan = 256
++
++type gphLoadedRun struct {
++	lo, hi uint64
++	labels uint32
++}
++type gphLoadedBlock struct {
++	first, last uint64
++	rows        []gphLoaded
++	runs        []gphLoadedRun
++}
++type gphLoadedIndex struct {
++	blocks     []gphLoadedBlock
++	open, flat []gphLoaded
++}
++type gphLoadedCursor struct{ block, row int }
++
++func (x *gphLoadedIndex) add(v gphLoaded) {
++	if !gphLoadedPacked {
++		x.flat = append(x.flat, v)
++		return
++	}
++	if len(x.open) == gphLoadedSpan {
++		x.seal()
++	}
++	if x.open == nil {
++		x.open = make([]gphLoaded, 0, gphLoadedSpan)
++	}
++	x.open = append(x.open, v)
++}
++func (x *gphLoadedIndex) seal() {
++	r := x.open
++	if len(r) == 0 {
++		return
++	}
++	n := 1
++	for i := 1; i < len(r); i++ {
++		if r[i-1].id == math.MaxUint64 || r[i].id != r[i-1].id+1 || r[i].labels != r[i-1].labels {
++			n++
++		}
++	}
++	p := gphLoadedBlock{first: r[0].id, last: r[len(r)-1].id}
++	if n*24 < len(r)*16 {
++		p.runs = make([]gphLoadedRun, 0, n)
++		a, b := r[0], r[0]
++		for _, v := range r[1:] {
++			if b.id != math.MaxUint64 && v.id == b.id+1 && v.labels == b.labels {
++				b = v
++				continue
++			}
++			p.runs = append(p.runs, gphLoadedRun{a.id, b.id, a.labels})
++			a, b = v, v
++		}
++		p.runs = append(p.runs, gphLoadedRun{a.id, b.id, a.labels})
++	} else {
++		p.rows = make([]gphLoaded, len(r))
++		copy(p.rows, r)
++	}
++	x.blocks = append(x.blocks, p)
++	x.open = x.open[:0]
++}
++func gphLoadedFind(r []gphLoaded, id uint64) (uint32, bool) {
++	i, ok := slices.BinarySearchFunc(r, id, func(v gphLoaded, id uint64) int { return cmp.Compare(v.id, id) })
++	if ok {
++		return r[i].labels, true
++	}
++	return 0, false
++}
++func (x *gphLoadedIndex) find(id uint64) (uint32, bool) {
++	if x.flat != nil {
++		return gphLoadedFind(x.flat, id)
++	}
++	i, _ := slices.BinarySearchFunc(x.blocks, id, func(v gphLoadedBlock, k uint64) int {
++		if v.last < k {
++			return -1
++		}
++		return 1
++	})
++	if i == len(x.blocks) {
++		return gphLoadedFind(x.open, id)
++	}
++	p := x.blocks[i]
++	if id < p.first {
++		return 0, false
++	}
++	if len(p.runs) == 0 {
++		return gphLoadedFind(p.rows, id)
++	}
++	j, _ := slices.BinarySearchFunc(p.runs, id, func(v gphLoadedRun, k uint64) int {
++		if v.hi < k {
++			return -1
++		}
++		return 1
++	})
++	if j < len(p.runs) && id >= p.runs[j].lo {
++		return p.runs[j].labels, true
++	}
++	return 0, false
++}
++func gphLoadedSeek(r []gphLoaded, id uint64, row *int) (uint32, bool) {
++	for *row < len(r) && r[*row].id < id {
++		*row++
++	}
++	if *row < len(r) && r[*row].id == id {
++		return r[*row].labels, true
++	}
++	return 0, false
++}
++func (x *gphLoadedIndex) seek(id uint64, c *gphLoadedCursor) (uint32, bool) {
++	if x.flat != nil {
++		return gphLoadedSeek(x.flat, id, &c.row)
++	}
++	for c.block < len(x.blocks) && x.blocks[c.block].last < id {
++		c.block++
++		c.row = 0
++	}
++	if c.block == len(x.blocks) {
++		return gphLoadedSeek(x.open, id, &c.row)
++	}
++	p := x.blocks[c.block]
++	if id < p.first {
++		return 0, false
++	}
++	if len(p.runs) == 0 {
++		return gphLoadedSeek(p.rows, id, &c.row)
++	}
++	for c.row < len(p.runs) && p.runs[c.row].hi < id {
++		c.row++
++	}
++	if c.row < len(p.runs) && p.runs[c.row].lo <= id {
++		return p.runs[c.row].labels, true
++	}
++	return 0, false
++}
++
+ func gphFail(what, why string) error { return fmt.Errorf("%w: %s: %s", errRecordsCheck, what, why) }
+ 
+ func (x *gphSorted) list(labels []uint32) uint32 {
+@@ -386381,11 +386521,8 @@
+ 
+ // labels are those of vertex id, which has to be there. IDs ascend within a partition.
+ func (x *gphSorted) labels(id uint64) ([]uint32, error) {
+-	for x.at < len(x.verts) && x.verts[x.at].id < id {
+-		x.at++
+-	}
+-	if x.at < len(x.verts) && x.verts[x.at].id == id {
+-		return x.lists[x.verts[x.at].labels], nil
++	if i, ok := x.verts.seek(id, &x.at); ok {
++		return x.lists[i], nil
+ 	}
+ 	if x.have && x.known.id == id {
+ 		return x.lists[x.known.labels], nil
+@@ -386430,7 +386567,7 @@
+ 	}
+ 	part := key[:1]
+ 	if part != x.last[:min(1, len(x.last))] {
+-		x.at, x.have, x.pair, x.ends = 0, false, "", x.g.rd.s.recSeeker(x.g.rd.root.tree)
++		x.at, x.have, x.pair, x.ends = gphLoadedCursor{}, false, "", x.g.rd.s.recSeeker(x.g.rd.root.tree)
+ 	}
+ 	d := x.g.def
+ 	switch part {
+@@ -386441,7 +386578,7 @@
+ 			return err
+ 		}
+ 		if key != x.last {
+-			x.verts = append(x.verts, gphLoaded{id, x.list(l)})
++			x.verts.add(gphLoaded{id, x.list(l)})
+ 		}
+ 	case gphPartEdge, gphPartIn, gphPartPair:
+ 		l, err := gphLinkOf(key)
+@@ -386695,11 +386832,11 @@
+ 
+ func (x *gphCheck) labels(id uint64) ([]uint32, error) {
+ 	if x.all {
+-		i, ok := slices.BinarySearchFunc(x.at.verts, id, func(v gphLoaded, id uint64) int { return cmp.Compare(v.id, id) })
++		i, ok := x.at.verts.find(id)
+ 		if !ok {
+ 			return nil, gphBad("an edge ends at vertex %d, which is not there", id)
+ 		}
+-		return x.at.lists[x.at.verts[i].labels], nil
++		return x.at.lists[i], nil
+ 	}
+ 	if x.last.ok && x.last.id == id {
+ 		return x.last.labels, nil
+@@ -386817,7 +386954,7 @@
+ 		}
+ 	}
+ 	if x.all {
+-		x.at.verts = append(x.at.verts, gphLoaded{id, x.at.list(labels)})
++		x.at.verts.add(gphLoaded{id, x.at.list(labels)})
+ 	}
+ 	if err == nil {
+ 		err = x.key(gphVertices, key, id)

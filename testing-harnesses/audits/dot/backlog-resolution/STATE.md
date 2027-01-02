@@ -8193,3 +8193,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual09:08 verified1b82aedbc7e152c860786d15b3f5f510f60a6dc8 tree7ded0604618626f78d3bc63c2431367299be710d raw13/13+live,13 changed, exact identity/parent. Count1107. Full PA5574 native source/proof terminal0, pending #1108 publication;5575 active,5576 queued.
 
 - 09:09 UTC:5574 actual full real PA native census0 and exact graph proof; initial5568 normal/race/replay0. Independently qualified #1108 pending publication. Catalog0909 removes5574, native5575 frontier and5576 ledger remain active. 0906 verified13/13+live1107; no cumulative.
+
+- Actual09:11 verified4eb01f4d38c7eeaf566066850d0e8268c8d43255 treec3791e8d7ffd6cafd480096a53dead9265d97b2c raw9/9+live,9 changed, exact identity/parent. Accepted1108. 5575 actual native frontier terminal0;5576 active. 5577 isolated label-index real reference underway.
+
+- 09:14 UTC:5575 actual native frontier reference terminal0, universal switch held. 5576 direct ledger native pass, SQL setup version0 refusal terminal1. 5579 corrected request only, same candidate. 5577 actual5 exact label-index source reference0;5578 native compact label index independent stock source prepared. Catalog0914 removes terminal5575/5576 and adds5579 then5578. 0909 verified9/9+live accepted1108, user informed09:11. No cumulative.

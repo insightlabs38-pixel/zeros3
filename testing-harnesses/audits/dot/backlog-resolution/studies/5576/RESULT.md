@@ -1,0 +1,2 @@
+# Initial graph pattern memory accounting native receipt
+Same independent candidate exact replay0. Direct native gtEdges/bagMem test passed conservation, distinct retained metadata/list charges, tight grant refusal before old list state changes, whole promotion replacement release and close baseline. SQL producer lane was rejected at setup because SQLRequest.Version was omitted (native requires1), so no actual pattern query, no acceptance. Same original engine5579 corrects only request setup, preserving native test source and controls.
