@@ -1,0 +1,12 @@
+# DF263 final gates on the combined tree of DF260-DF263 (zeros3.go blob 0aea3e26; 4 vCPU, 15 GiB, Go 1.27.5). VALIDATE_LOG_DIR=/tmp/v263, candidate fe85335d throughout
+1. fast: **FAIL** rc=1, 216 s. 3543 selected of 4218, all fresh: 3247 pass, 292 skip, **4 fail**, 0 unexpected skips. bin 638f51ff8d8e run 20270102T040355Z-93e62e319dc2.
+     TestB9OldBinaryRefuses, TestDF130MigrationAndOldBuild, TestDF52OldBuildRefuses, TestDF61MixedSegmentsAndUpgrade: "git show COMMIT:zeros3.go: exit status 128".
+   Cause: the clone of this machine was shallow and lacked the commits whose old builds these tests make. No test said anything of the code.
+   Repair: git fetch --unshallow. No file of the tree changed.
+2. fast again, same commit and binary: PASS rc=0, 30 s. 3543 selected: 3202 results of run 1 reused under their identity, 341 fresh, the four among them: 3251 pass, 292 skip, 0 unexpected skips, 0 failing.
+   run 20270102T040850Z-277a8b482a7b. So fast is clean over two runs of one binary, not in one.
+3. authority, after fast, same commit: PASS rc=0, 1094 s, first run.
+   t1run authority (subset, strict): 4093 selected of 4218, 4093 fresh, 0 reused: 3811 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.5s wall 1040.1s (test wall 6728s, cpu 3811s = 92% of 4 jobs, idle slots 0s, peak rss 8512 MiB, scratch 1552 MiB) bin=638f51ff8d8e id=058545eb run=20270102T040921Z-947a98b10856
+   t1run normal (subset, strict): 125 selected of 4218, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 53.4s (test wall 377s, cpu 187s = 88% of 4 jobs, idle slots 0s, peak rss 2050 MiB, scratch 246 MiB) bin=638f51ff8d8e id=84ca1649 run=20270102T042641Z-80eb0b3fba2e
+Not run: authority-race, the full race lane, root-qualify, normal, all.
+After fe85335d only files of this directory changed (this one, README, STATE).
