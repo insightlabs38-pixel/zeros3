@@ -1,0 +1,1 @@
+Initial native runner exact baseline PASS; stopped before candidate because recorded git object identity was mistyped. Exact patch replay independently confirms d80f890c4f7fc5e5e48da443372f66e77afd2f25. Baseline retained and pinned; corrected runner starts at candidate without rerunning baseline.
