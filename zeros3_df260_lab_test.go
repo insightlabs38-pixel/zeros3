@@ -104,6 +104,10 @@ func (a *labGraph) edge(s *Store, e *labEl) int {
 		return b2i(ok && x.From == e.from && x.To == e.to)
 	})
 }
+
+// labBare: only the other ends are wanted.
+var labBare bool
+
 func (a *labGraph) adj(s *Store, v uint64, d GraphDirection) int {
 	return a.with(s, func(g *GraphReader) int {
 		n := 0
@@ -227,7 +231,7 @@ func (a *labRows) step(t *testing.T, s *Store, x *labStep) {
 	mustOK(t, err)
 }
 func (a *labRows) sel(s *Store, ix, src string, v IndexValue, fn func(key string)) {
-	if _, err := s.IndexSelect(testingContext, ix, 0, IndexQuery{Eq: []IndexValue{v}, Values: true}, func(e IndexEntry) error { fn(e.Key[1:]); return nil }); err != nil {
+	if _, err := s.IndexSelect(testingContext, ix, 0, IndexQuery{Eq: []IndexValue{v}, Values: !labBare}, func(e IndexEntry) error { fn(e.Key); return nil }); err != nil {
 		panic(err)
 	}
 }
@@ -363,7 +367,10 @@ func (a *labByID) adj(s *Store, v uint64, part string) int {
 		n := 0
 		rd.Scan(RecordsScan{Prefix: string(gphAppendID([]byte(part), v))}, func(r Record) error {
 			l, _ := gphLinkOf(r.Key)
-			_, ok, _ := rd.Get(gphPlaceKey(l.id)) // where its properties are
+			ok := labBare
+			if !ok {
+				_, ok, _ = rd.Get(gphPlaceKey(l.id)) // where its properties are
+			}
 			n += b2i(ok)
 			return nil
 		})
@@ -723,7 +730,10 @@ func TestDF260Lab(t *testing.T) {
 		}
 	}
 	reads("cold", true, 60)
-	reads("warm", false, 400)
+	reads("kept", false, 400) // caches are not emptied; most of the graph is not in them
+	labBare = true
+	reads("bare", true, 60)
+	labBare = false
 	for i := range todo { // interleaved, one generation each
 		for k := range runs {
 			a := runs[(k+i)%len(runs)]
@@ -742,14 +752,14 @@ func TestDF260Lab(t *testing.T) {
 		a.s.Close()
 		must2(gcCollect(a.dir, true))
 		all := labDisk(a.dir)
-		a.s = must2(OpenStore(a.dir))
+		a.s = b4OpenMaint(t, a.dir)
 		for _, id := range a.arm.ids() {
 			must2(a.s.RecordsRetain(id, 1))
 		}
-		a.s.Close()
-		for range 3 {
-			must2(gcCollect(a.dir, true))
+		for range 3 { // DF236: what is replaced goes with the third
+			must2(a.s.maintainOnline(t.Context(), b4Opts()))
 		}
+		a.s.Close()
 		if len(todo) > 0 {
 			t.Logf("%-7s %d generations: p50 %7.2f ms, p95 %7.2f ms, sum %6.2f s; disk %6.1f MB with all generations (%6.1f before gc), %6.1f with the last; %d vertices, %d edges", a.name, len(todo), float64(labQ(a.step, .5))/1e6, float64(labQ(a.step, .95))/1e6, total.Seconds(), float64(all)/1e6, float64(before)/1e6, float64(labDisk(a.dir))/1e6, v, e)
 		}
@@ -810,6 +820,15 @@ func TestDF260Trace(t *testing.T) {
 	at = time.Now()
 	end := must2(g.Export(w))
 	t.Logf("export %.1f s: %+v", time.Since(at).Seconds(), *end)
+	for _, l := range []string{"", "TagClass", "Person", "Comment"} {
+		s.purgeReadCaches()
+		n, _ := g.Label(l)
+		b0, c0 := labIO()
+		at, k := time.Now(), 0
+		mustOK(t, g.Vertices(GraphScan{Label: n}, func(*GraphVertex) error { k++; return nil }))
+		b1, c1 := labIO()
+		t.Logf("cold scan of vertices %q: %d in %.1f ms, %.2f MB in %d reads", l, k, float64(time.Since(at))/1e6, float64(b1-b0)/1e6, c1-c0)
+	}
 	mustOK(t, w.Close())
 	g.Close()
 	// The head alone, as a file of records; and the same graph by a load of its text.

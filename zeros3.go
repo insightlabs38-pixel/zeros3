@@ -384251,7 +384251,53 @@ func (s *Store) GraphOpen(id string, gen uint64) (*GraphReader, error) {
 	return g, err
 }
 
+// gphDefs are the schemas of generations read last, by commitment: reading and parsing one takes longer than a point read does.
+var gphDefs struct {
+	sync.Mutex
+	m     map[[32]byte]gphDefRead
+	order [][32]byte
+}
+
+// gphDefRead is never changed.
+type gphDefRead struct {
+	def     *gphDef
+	schemas [2]map[uint32]*TypedSchema // all there are
+}
+
 func gphReaderOf(rd *RecordsReader) (*GraphReader, error) {
+	commit := rd.root.commit
+	gphDefs.Lock()
+	x, ok := gphDefs.m[commit]
+	gphDefs.Unlock()
+	if ok {
+		st, err := gphParseNote(rd.root.Note)
+		g := &GraphReader{rd: rd, st: st, def: x.def}
+		for side := range g.side {
+			g.side[side] = &TypedReader{rd: rd, schema: x.def.side[side], schemas: x.schemas[side]}
+		}
+		return g, err
+	}
+	g, err := gphRead(rd)
+	if err != nil || commit == [32]byte{} { // without a commitment it has no name yet
+		return g, err
+	}
+	gphDefs.Lock()
+	defer gphDefs.Unlock()
+	if gphDefs.m == nil {
+		gphDefs.m = map[[32]byte]gphDefRead{}
+	}
+	if _, ok := gphDefs.m[commit]; !ok {
+		if gphDefs.order = append(gphDefs.order, commit); len(gphDefs.order) > 64 {
+			delete(gphDefs.m, gphDefs.order[0])
+			gphDefs.order = slices.Delete(gphDefs.order, 0, 1)
+		}
+		gphDefs.m[commit] = gphDefRead{g.def, [2]map[uint32]*TypedSchema{g.side[0].schemas, g.side[1].schemas}}
+	}
+	return g, nil
+}
+
+// gphRead reads what the schema of a generation is.
+func gphRead(rd *RecordsReader) (*GraphReader, error) {
 	defer rd.s.beginRead()()
 	if !rd.root.graph() {
 		return nil, fmt.Errorf("%w: %s", errNoGraph, rd.root.ID)
@@ -386388,7 +386434,7 @@ func (s *Store) GraphCheck(id string, gen uint64) (*GraphChecked, error) {
 //
 // A check of the whole goes through the map once. Every element says which ways in, places, keys and labels there have to be for it, and two hashes of each such record, under seeds of this check alone, are
 // added up; the records that are there are taken off. Nothing is left exactly if the two sets are the same, and what does not know the seeds can do no better than guess 128 bits. Random
-// reads would say the same and take some ten times as long (DF260 raw/lab.txt).
+// reads say the same and took seven times as long (DF260 raw/lab.txt).
 type gphCheck struct {
 	g    *GraphReader
 	st   *GraphChecked
@@ -386640,7 +386686,7 @@ func (s *Store) graphAdmit(r, base *RecordsRoot) (*GraphChecked, error) {
 	bad := func(err error) (*GraphChecked, error) {
 		return nil, fmt.Errorf("graph %s: %w", volKey(r.ID, r.Gen), err)
 	}
-	g, err := gphReaderOf(&RecordsReader{s: s, root: r, view: ftView{s: s, kind: recMap, tree: r.tree}})
+	g, err := gphRead(&RecordsReader{s: s, root: r, view: ftView{s: s, kind: recMap, tree: r.tree}}) // from what is there
 	if err != nil {
 		return bad(err)
 	}
