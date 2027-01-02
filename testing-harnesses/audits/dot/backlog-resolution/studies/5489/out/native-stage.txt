@@ -1,0 +1,20 @@
+=== RUN   TestNativeTemporalIntervals5489
+    reference_test.go:295: windowearly epoch0 rows83524 diffRows83524 gen2
+    reference_test.go:295: windowearly epoch1 rows83640 diffRows10530 gen3
+    reference_test.go:295: windowearly epoch2 rows85850 diffRows10336 gen4
+    reference_test.go:295: windowearly epoch3 rows85468 diffRows5072 gen5
+    reference_test.go:295: windowearly epoch4 rows85744 diffRows5412 gen6
+    reference_test.go:295: windowearly epoch5 rows84962 diffRows6678 gen7
+    reference_test.go:295: windowearly epoch6 rows86566 diffRows7222 gen8
+    reference_test.go:373: windowearly captures7 uniqueEdges97250 changedRows45250 fullRows595754 receiptCarrierBytes6452489 digest5e60d9d1d49ee4fb6ef15ba8318f4830a03d934bd7ef3a336a827e1fb343873b
+    reference_test.go:295: windowlate epoch0 rows104730 diffRows104730 gen2
+    reference_test.go:295: windowlate epoch1 rows105382 diffRows7312 gen3
+    reference_test.go:295: windowlate epoch2 rows36406 diffRows72754 gen4
+    reference_test.go:295: windowlate epoch3 rows106312 diffRows73406 gen5
+    reference_test.go:295: windowlate epoch4 rows106578 diffRows7308 gen6
+    reference_test.go:295: windowlate epoch5 rows106348 diffRows7534 gen7
+    reference_test.go:295: windowlate epoch6 rows107202 diffRows7986 gen8
+    reference_test.go:373: windowlate captures7 uniqueEdges118866 changedRows176300 fullRows672958 receiptCarrierBytes8912851 digest4d76b32008384f954d2f308a1a2ccac52e41f8ee5a8605aa83fcfeba554114b6
+--- PASS: TestNativeTemporalIntervals5489 (18.43s)
+PASS
+ok  	command-line-arguments	18.466s

@@ -1,0 +1,1 @@
+Restore exact 5486 direction carriers, 5491 adaptive result, 5490/slabs.py and provider archive as in 5486/REPLAY.md. Verify out/inputs.sha256 and run Python3 studies/5494/carrier.py; actual carrier hashes in out/carriers.sha256. All source/geometry receipts match original source dates and exact SHA; no timing fields. Reference only, not a native archive format.
