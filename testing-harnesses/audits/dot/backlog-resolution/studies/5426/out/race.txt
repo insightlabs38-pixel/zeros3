@@ -1,0 +1,12 @@
+=== RUN   TestNativeDictionaryGroupDirect5426
+    direct_test.go:146: filedict.parquet fieldproject filteredfalse batch128 budget2097152 enabledtrue rows21559 groups8 keyHits21512 keyMisses47 physical0 written0 read0 peak102196 elapsedNs90854220
+    direct_test.go:146: filedict.parquet fieldproject filteredtrue batch128 budget2097152 enabledtrue rows20812 groups7 keyHits20770 keyMisses42 physical0 written0 read0 peak102180 elapsedNs97407124
+--- PASS: TestNativeDictionaryGroupDirect5426 (0.23s)
+=== RUN   TestNativeDictionaryTableSQL5426
+    sql_test.go:140: public tabledict.parquet fieldproject filteredfalse budget4194304 rows21559 groups8 hits21512 misses47 elapsedNs1072859154
+    sql_test.go:158: distinct tabledict.parquet rows8 digest1eccd9eac5d2353cfd30803fb2af9df960983c23c5e3ae2668846c91be2d8537
+--- PASS: TestNativeDictionaryTableSQL5426 (1.47s)
+=== RUN   TestNativeDictionaryMemoEviction5426
+--- PASS: TestNativeDictionaryMemoEviction5426 (0.00s)
+PASS
+ok  	command-line-arguments	2.738s
