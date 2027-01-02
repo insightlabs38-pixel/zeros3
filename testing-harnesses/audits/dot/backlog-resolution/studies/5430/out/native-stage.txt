@@ -1,0 +1,36 @@
+=== RUN   TestActualPartitionedGroupDrain5430
+    reference_test.go:341: native sourceZS_PYPI5430 key0 groups8 buildNs78658910 drainNs16404 beforeSpill0 totalWritten0 read0 peak84192
+    reference_test.go:399: prepare sourceZS_PYPI5430 key0 tasks6 initialSpilled0 extraWritten905 read905 export905 buildNs58609779 exportNs1594530
+    reference_test.go:458: replay sourceZS_PYPI5430 key0 workers1 largestfalse groups8 bytes905 writes0 reads0 maxWorkerPeak91378 peakBound91378 maxWorkerEnd0 maxTaskNs1699385 wallNs3037823
+    reference_test.go:458: replay sourceZS_PYPI5430 key0 workers1 largesttrue groups8 bytes905 writes0 reads0 maxWorkerPeak91378 peakBound91378 maxWorkerEnd0 maxTaskNs219145 wallNs615084
+    reference_test.go:458: replay sourceZS_PYPI5430 key0 workers2 largestfalse groups8 bytes905 writes0 reads0 maxWorkerPeak79090 peakBound158180 maxWorkerEnd0 maxTaskNs1263477 wallNs2238034
+    reference_test.go:458: replay sourceZS_PYPI5430 key0 workers2 largesttrue groups8 bytes905 writes0 reads0 maxWorkerPeak79090 peakBound158180 maxWorkerEnd0 maxTaskNs361016 wallNs673951
+    reference_test.go:458: replay sourceZS_PYPI5430 key0 workers4 largestfalse groups8 bytes905 writes0 reads0 maxWorkerPeak79090 peakBound316360 maxWorkerEnd0 maxTaskNs2190559 wallNs2511255
+    reference_test.go:458: replay sourceZS_PYPI5430 key0 workers4 largesttrue groups8 bytes905 writes0 reads0 maxWorkerPeak79090 peakBound316360 maxWorkerEnd0 maxTaskNs818636 wallNs2233048
+    reference_test.go:341: native sourceZS_PYPI5430 key2 groups21559 buildNs50952423 drainNs86497516 beforeSpill1499837 totalWritten2258156 read2258156 peak2098336
+    reference_test.go:399: prepare sourceZS_PYPI5430 key2 tasks16 initialSpilled1484077 extraWritten1750799 read3234876 export3234876 buildNs44751846 exportNs20726022
+    reference_test.go:458: replay sourceZS_PYPI5430 key2 workers1 largestfalse groups21559 bytes3234876 writes0 reads0 maxWorkerPeak367844 peakBound367844 maxWorkerEnd0 maxTaskNs11597610 wallNs75402904
+    reference_test.go:458: replay sourceZS_PYPI5430 key2 workers1 largesttrue groups21559 bytes3234876 writes0 reads0 maxWorkerPeak374052 peakBound374052 maxWorkerEnd0 maxTaskNs10813325 wallNs78257634
+    reference_test.go:458: replay sourceZS_PYPI5430 key2 workers2 largestfalse groups21559 bytes3234876 writes0 reads0 maxWorkerPeak348196 peakBound696392 maxWorkerEnd0 maxTaskNs18419616 wallNs67694331
+    reference_test.go:458: replay sourceZS_PYPI5430 key2 workers2 largesttrue groups21559 bytes3234876 writes0 reads0 maxWorkerPeak353380 peakBound706760 maxWorkerEnd0 maxTaskNs10901396 wallNs85533765
+    reference_test.go:458: replay sourceZS_PYPI5430 key2 workers4 largestfalse groups21559 bytes3234876 writes0 reads0 maxWorkerPeak351268 peakBound1405072 maxWorkerEnd0 maxTaskNs22370886 wallNs72472429
+    reference_test.go:458: replay sourceZS_PYPI5430 key2 workers4 largesttrue groups21559 bytes3234876 writes0 reads0 maxWorkerPeak355428 peakBound1421712 maxWorkerEnd0 maxTaskNs24993041 wallNs69382509
+    reference_test.go:341: native sourceZS_SQLITE5430 key0 groups8 buildNs15136397 drainNs19309 beforeSpill0 totalWritten0 read0 peak110496
+    reference_test.go:399: prepare sourceZS_SQLITE5430 key0 tasks6 initialSpilled0 extraWritten905 read905 export905 buildNs24128487 exportNs343360
+    reference_test.go:458: replay sourceZS_SQLITE5430 key0 workers1 largestfalse groups8 bytes905 writes0 reads0 maxWorkerPeak91382 peakBound91382 maxWorkerEnd0 maxTaskNs855611 wallNs1657062
+    reference_test.go:458: replay sourceZS_SQLITE5430 key0 workers1 largesttrue groups8 bytes905 writes0 reads0 maxWorkerPeak91382 peakBound91382 maxWorkerEnd0 maxTaskNs236692 wallNs528405
+    reference_test.go:458: replay sourceZS_SQLITE5430 key0 workers2 largestfalse groups8 bytes905 writes0 reads0 maxWorkerPeak79094 peakBound158188 maxWorkerEnd0 maxTaskNs265284 wallNs738957
+    reference_test.go:458: replay sourceZS_SQLITE5430 key0 workers2 largesttrue groups8 bytes905 writes0 reads0 maxWorkerPeak79094 peakBound158188 maxWorkerEnd0 maxTaskNs225786 wallNs455347
+    reference_test.go:458: replay sourceZS_SQLITE5430 key0 workers4 largestfalse groups8 bytes905 writes0 reads0 maxWorkerPeak79094 peakBound316376 maxWorkerEnd0 maxTaskNs1963698 wallNs2292435
+    reference_test.go:458: replay sourceZS_SQLITE5430 key0 workers4 largesttrue groups8 bytes905 writes0 reads0 maxWorkerPeak79094 peakBound316376 maxWorkerEnd0 maxTaskNs241439 wallNs317522
+    reference_test.go:341: native sourceZS_SQLITE5430 key2 groups16000 buildNs21737124 drainNs38682830 beforeSpill784055 totalWritten923770 read923770 peak2097696
+    reference_test.go:399: prepare sourceZS_SQLITE5430 key2 tasks16 initialSpilled785561 extraWritten1614282 read2399843 export2399843 buildNs26209168 exportNs18770386
+    reference_test.go:458: replay sourceZS_SQLITE5430 key2 workers1 largestfalse groups16000 bytes2399843 writes0 reads0 maxWorkerPeak354532 peakBound354532 maxWorkerEnd0 maxTaskNs5901508 wallNs57133310
+    reference_test.go:458: replay sourceZS_SQLITE5430 key2 workers1 largesttrue groups16000 bytes2399843 writes0 reads0 maxWorkerPeak354532 peakBound354532 maxWorkerEnd0 maxTaskNs2927219 wallNs59584012
+    reference_test.go:458: replay sourceZS_SQLITE5430 key2 workers2 largestfalse groups16000 bytes2399843 writes0 reads0 maxWorkerPeak290084 peakBound580168 maxWorkerEnd0 maxTaskNs9279686 wallNs44816111
+    reference_test.go:458: replay sourceZS_SQLITE5430 key2 workers2 largesttrue groups16000 bytes2399843 writes0 reads0 maxWorkerPeak286948 peakBound573896 maxWorkerEnd0 maxTaskNs10765114 wallNs39728703
+    reference_test.go:458: replay sourceZS_SQLITE5430 key2 workers4 largestfalse groups16000 bytes2399843 writes0 reads0 maxWorkerPeak285924 peakBound1143696 maxWorkerEnd0 maxTaskNs7230091 wallNs36143707
+    reference_test.go:458: replay sourceZS_SQLITE5430 key2 workers4 largesttrue groups16000 bytes2399843 writes0 reads0 maxWorkerPeak285924 peakBound1143696 maxWorkerEnd0 maxTaskNs32592411 wallNs75063809
+--- PASS: TestActualPartitionedGroupDrain5430 (2.80s)
+PASS
+ok  	command-line-arguments	2.829s
