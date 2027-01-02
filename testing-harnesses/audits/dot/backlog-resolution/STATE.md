@@ -8011,3 +8011,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual05:38 verified1f9f0de3736729706ee86230a8558162849eaeb8 treebbbf96133e62ed2a316782df62ef4907b167abc6 raw15/15+live, identity/parent exact. Catalog0535 exact1902. 5500/5501 queued after verification, same lock (RC separate toolchain only, standard tests unchanged). 5498 actual prefix held04 low budget fallback scans5 and exact; high forced ordinary still active. 5497/5499 cohort and corrected5496 queued. 5502 compact integer degree table and5503 swapped projection oracle supplemental source prepared, 5503 only if original terminal failure/timeout/confirmed interruption. Count1098.
 
 - 05:42 UTC: 5502 exact source/preflight/runner and dormant 5503 supplemental equivalent oracle source ready for durable checkpoint; active catalog adds only 5502. 5498 original normal test continued through held05 low budget exact fallback, no completion/acceptance inferred. Count 1098.
+
+- Actual05:45 verified79510def737ec23cc0fec5958b2383443d4f3358 treef3c1860b2920f8da150a4341f506d2169e746f75 raw13/13+live, exact parent and identity. 5502 queued on exclusive native lock;5503 dormant. Count1098.
+
+- 05:44 UTC: Study5504 true native Graph API temporal topology source prepared. Existing GraphDiff already supports a streaming edge-only cursor; measure this rather than claim novel optimization based on full-diff baseline. Add byte-pinned 5504 to active catalog; no native promotion. 5498 original continues, no count increment. 0542 checkpoint verified exact 13/13 and live.
