@@ -10,3 +10,10 @@
      TestDF205Restart: a snapshot is there after its view has ended.
    Cause: a view that ends while a request uses it is dropped when the request lets go, as it should be. The test ended it as soon as the client had the answer, which is a little before. As old as the test: with 8 at a time the pin df968783 fails 5 of 80 runs, this tree 7 of 80.
    Repair: the test waits until no request uses the view before it ends it, at two places (zeros3_df205_test.go). No assertion and no engine code changed. With it 300 of 300 such runs pass.
+5. fast again in full, candidate d4848e63 (both repairs): PASS rc=0, 217 s. 3577 selected, all fresh: 3285 pass, 292 skip, 0 unexpected skips, 0 failing. bin d5fa30f0ab5e run 20270102T113435Z-1aa0fc68d1c9.
+6. authority, after fast, same commit and binary: **PASS** rc=0, 1149 s, in one run.
+   Retired lane: 4141 selected, all fresh: 3859 pass, 282 skip, 0 unexpected skips, 0 failing. run 20270102T113809Z-9545a76d69ea.
+   Native lane: 125 selected, 49 fresh, 76 reused from run 5 (same binary and mode): 114 pass, 11 skip, 0 failing. run 20270102T115632Z-8c7b999620b8.
+The engine was the same in all six runs; only the two fixtures changed.
+Not run: authority-race, the full race lane, root-qualify, normal, all.
+After d4848e63 only files of this directory changed (this one, README, STATE).

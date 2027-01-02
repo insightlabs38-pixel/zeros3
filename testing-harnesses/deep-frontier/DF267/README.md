@@ -47,4 +47,4 @@ A patch of 3 quads: 1.4-1.6 ms and 103-115 KB; with the sheet in the same decisi
 - **The vector index is hardly used here**: measuring 120,630 rows exactly takes 24 ms. Only the largest pattern was walked, and nearly all of its time is the pattern.
 - No inference, no SPARQL, no triples as terms, no Turtle. A triple in two graphs fits a pattern twice unless the pattern says which. Ranks over a dataset want `labels` (iri, blank): without, every literal is a vertex.
 - Canonical form: quads with blank nodes are held (512 MB); data made to be hard ends with an error. Sheets: definitions of about 600 bytes, compressed.
-- Gates: raw/gate.txt.
+- Gates, raw/gate.txt: authority failed twice, each time one test that a busy host makes fail on the pin too (TestDF258Remote, TestDF205Restart); both fixtures are repaired, no assertion was loosened. Then fast (217 s) and authority (1149 s) pass in full on one binary.
