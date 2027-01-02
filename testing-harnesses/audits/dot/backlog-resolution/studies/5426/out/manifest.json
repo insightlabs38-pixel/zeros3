@@ -1,0 +1,107 @@
+[
+  {
+    "name": "dict.parquet",
+    "bytes": 325051,
+    "sha256": "d7169812517c96e4a565b6aed4a672b7429a69577d4243e5351f90ffdbd28c4f",
+    "tests": [
+      {
+        "field": "project",
+        "threshold": null,
+        "groups": 8,
+        "rows": 21559,
+        "sha256": "ddd95a2ebe9377c12a613ead0743ecd129f979e70a1e3af7efddffe0b382f932"
+      },
+      {
+        "field": "project",
+        "threshold": 1000000,
+        "groups": 7,
+        "rows": 20812,
+        "sha256": "17a1f285a5b5ef2856630513c21c4063c140270488e138d93ccfb36b67c43d68"
+      },
+      {
+        "field": "filename",
+        "threshold": null,
+        "groups": 21559,
+        "rows": 21559,
+        "sha256": "5d90d156d38f3886b7cc4159f5eb366cdd285059572beb3ef82584d119b50d4b"
+      },
+      {
+        "field": "filename",
+        "threshold": 1000000,
+        "groups": 20812,
+        "rows": 20812,
+        "sha256": "c3ab86c0abe936a39a9b73b744dbff4362f9c815ea99447c8bda28821e7ab6ee"
+      }
+    ]
+  },
+  {
+    "name": "plain.parquet",
+    "bytes": 309172,
+    "sha256": "5d884b700f20a6a7fe20fd18276eb7b27409cf20cf9d5801b70d114c54099f4c",
+    "tests": [
+      {
+        "field": "project",
+        "threshold": null,
+        "groups": 8,
+        "rows": 21559,
+        "sha256": "ddd95a2ebe9377c12a613ead0743ecd129f979e70a1e3af7efddffe0b382f932"
+      },
+      {
+        "field": "project",
+        "threshold": 1000000,
+        "groups": 7,
+        "rows": 20812,
+        "sha256": "17a1f285a5b5ef2856630513c21c4063c140270488e138d93ccfb36b67c43d68"
+      },
+      {
+        "field": "filename",
+        "threshold": null,
+        "groups": 21559,
+        "rows": 21559,
+        "sha256": "5d90d156d38f3886b7cc4159f5eb366cdd285059572beb3ef82584d119b50d4b"
+      },
+      {
+        "field": "filename",
+        "threshold": 1000000,
+        "groups": 20812,
+        "rows": 20812,
+        "sha256": "c3ab86c0abe936a39a9b73b744dbff4362f9c815ea99447c8bda28821e7ab6ee"
+      }
+    ]
+  },
+  {
+    "name": "mixed-null.parquet",
+    "bytes": 299719,
+    "sha256": "26b9ddd74784ebfb7f915b880da59a21695fe4b29259dcca11bc737453cb628f",
+    "tests": [
+      {
+        "field": "project",
+        "threshold": null,
+        "groups": 9,
+        "rows": 21559,
+        "sha256": "1112cdf33e469097ea0e86578fe3b0d3404b509009d246d8ba838b55fed729f1"
+      },
+      {
+        "field": "project",
+        "threshold": 1000000,
+        "groups": 8,
+        "rows": 20370,
+        "sha256": "9480c708d2c52ee4c0a6bb405026bd735812bc1093870ea210c1b438c0e3c7ab"
+      },
+      {
+        "field": "filename",
+        "threshold": null,
+        "groups": 21559,
+        "rows": 21559,
+        "sha256": "2c0e3d272608771e7e9c2a9f8e8a2ad54d8b7744fc2216bddca845f84b3a4732"
+      },
+      {
+        "field": "filename",
+        "threshold": 1000000,
+        "groups": 20370,
+        "rows": 20370,
+        "sha256": "89e03180ff8c621e3b90b3fce36656ff0bb28288c1c62c5b3d2f69d923ada7ac"
+      }
+    ]
+  }
+]

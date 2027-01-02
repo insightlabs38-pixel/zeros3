@@ -1,0 +1,212 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -369621,7 +369621,9 @@
+ 
+ // find gives the state of a group, made if it is new. more is what its blobs may need. It is valid until the next call.
+ func (t *bagGroups) find(key []byte, more int) (p *bagTablePart, state []byte, fresh bool, err error) {
+-	h := t.m.hash(key, t.level)
++	return t.findHashed(key, t.m.hash(key, t.level), more)
++}
++func (t *bagGroups) findHashed(key []byte, h uint64, more int) (p *bagTablePart, state []byte, fresh bool, err error) {
+ 	i := bagPart(h)
+ 	p = &t.parts[i]
+ 	n := bagHead + len(key) + t.size
+@@ -370028,22 +370030,23 @@
+ 
+ // bagGroup is the operator: hashed, or of an input in the order of its keys.
+ type bagGroup struct {
+-	m      *bagMem
+-	in     bagOp
+-	keys   []int
+-	keyOf  []tqField
+-	aggs   []bagAgg
+-	fs     []tqField
+-	size   int
+-	stream bool
+-	open   bool
+-	st     BagStats
+-	out    bagOut
+-	t      *bagGroups
+-	once   []*bagGroups // values that were counted, by field
+-	onceOf []int
+-	drain  *bagDrain
+-	wait   struct {
++	dictMemo *bagDictMemo
++	m        *bagMem
++	in       bagOp
++	keys     []int
++	keyOf    []tqField
++	aggs     []bagAgg
++	fs       []tqField
++	size     int
++	stream   bool
++	open     bool
++	st       BagStats
++	out      bagOut
++	t        *bagGroups
++	once     []*bagGroups // values that were counted, by field
++	onceOf   []int
++	drain    *bagDrain
++	wait     struct {
+ 		t   *bagGroups
+ 		p   *bagTablePart
+ 		row []byte
+@@ -370149,6 +370152,10 @@
+ }
+ 
+ func (g *bagGroup) shut() {
++	if g.dictMemo != nil {
++		g.dictMemo.close()
++		g.dictMemo = nil
++	}
+ 	if g.open {
+ 		g.open = false
+ 		g.in.close()
+@@ -370221,14 +370228,23 @@
+ 		}
+ 		for i := range b.rows() {
+ 			r := b.at(i)
+-			key := g.keyBytes(b, r)
++			key, h, memo := g.dictionaryKey(b, r)
++			if !memo {
++				key = g.keyBytes(b, r)
++			}
+ 			more := 0
+ 			for k := range g.aggs {
+ 				if !g.aggs[k].distinct {
+ 					more += g.aggs[k].room(b.cols, r)
+ 				}
+ 			}
+-			p, state, _, err := g.t.find(key, more)
++			var p *bagTablePart
++			var state []byte
++			if memo {
++				p, state, _, err = g.t.findHashed(key, h, more)
++			} else {
++				p, state, _, err = g.t.find(key, more)
++			}
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -381864,19 +381880,20 @@
+ // ---- batches of one section for the other ----
+ 
+ type sqlToBag struct {
+-	x    *sqlExec
+-	in   RelOp
+-	fs   []tqField
+-	out  bagBatch
+-	ints [][]typedI128
+-	byts [][][]byte
+-	all  []TypedState
+-	st   *BagStats
++	dictionaryBatch *RelBatch
++	x               *sqlExec
++	in              RelOp
++	fs              []tqField
++	out             bagBatch
++	ints            [][]typedI128
++	byts            [][][]byte
++	all             []TypedState
++	st              *BagStats
+ }
+ 
+ func (a *sqlToBag) fields() []tqField { return a.fs }
+ func (a *sqlToBag) stats() *BagStats  { return a.st }
+-func (a *sqlToBag) close()            { a.in.Close() }
++func (a *sqlToBag) close()            { a.dictionaryBatch = nil; a.in.Close() }
+ 
+ // ordered: records come in the order of their keys, as far as these are among the columns.
+ func (a *sqlToBag) ordered() (out []tqOrdered) {
+@@ -381893,6 +381910,7 @@
+ 
+ func (a *sqlToBag) next() (*bagBatch, error) {
+ 	b, err := a.in.Next(a.x.ctx)
++	a.dictionaryBatch = b
+ 	if b == nil || err != nil {
+ 		return nil, err
+ 	}
+@@ -406051,3 +406069,83 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// Direct relation-to-hash-group canonical dictionary key and hash memo.
++// Cache key and hash only, never a bagGroups state pointer across reserve/spill.
++type bagDictMemoEntry struct {
++	key  []byte
++	hash uint64
++}
++type bagDictMemo struct {
++	m       *bagMem
++	dict    *RelDict
++	e       []bagDictMemoEntry
++	charged int64
++}
++
++func (d *bagDictMemo) spillable() int64 { return d.charged }
++func (d *bagDictMemo) spill() error     { d.m.charge(-d.charged); d.charged = 0; d.e = nil; return nil }
++func (d *bagDictMemo) close()           { d.spill(); d.dict = nil; d.m.leave(d) }
++func (g *bagGroup) dictionaryKey(b *bagBatch, r int) ([]byte, uint64, bool) {
++	if len(g.keys) != 1 || len(g.onceOf) != 0 || g.keyOf[0].class != tqClassBytes {
++		return nil, 0, false
++	}
++	a, ok := g.in.(*sqlToBag)
++	if !ok || a.dictionaryBatch == nil {
++		return nil, 0, false
++	}
++	c := &a.dictionaryBatch.Cols[g.keys[0]]
++	d := g.dictMemo
++	if c.Dict == nil {
++		if d != nil {
++			d.close()
++			g.dictMemo = nil
++		}
++		return nil, 0, false
++	}
++	if d == nil {
++		d = &bagDictMemo{m: g.m}
++		g.dictMemo = d
++		g.m.ops = append(g.m.ops, d)
++	}
++	if d.dict != c.Dict {
++		d.spill()
++		d.dict = c.Dict
++		// Bound retained entries by the current batch economics and native budget.
++		n := len(c.Dict.B)
++		if n == 0 || n > max(8, b.n/4) {
++			return nil, 0, false
++		}
++		cost := int64(n) * 40
++		if !g.m.take(cost) {
++			return nil, 0, false
++		}
++		d.e = make([]bagDictMemoEntry, n)
++		d.charged = cost
++	}
++	if d.e == nil || !c.At(int32(r)) {
++		return nil, 0, false
++	}
++	code := int(c.Codes[r])
++	if code < 0 || code >= len(d.e) {
++		return nil, 0, false
++	}
++	e := &d.e[code]
++	if e.key != nil {
++		// The cache may be evicted by reserve. The working key is held in the
++		// ordinary group scratch, not a borrowed cache allocation.
++		g.key = append(g.key[:0], e.key...)
++		return g.key, e.hash, true
++	}
++	k := g.keyBytes(b, r)
++	h := g.m.hash(k, g.t.level)
++	cost := int64(len(k)+15) &^ 15
++	if g.m.take(cost) {
++		e.key = bytes.Clone(k)
++		e.key = e.key[:len(e.key):len(e.key)]
++		e.hash = h
++		d.charged += cost
++	}
++	// In case budget could not admit the key, still use the freshly computed hash.
++	return k, h, true
++}
