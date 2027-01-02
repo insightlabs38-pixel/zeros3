@@ -211,9 +211,9 @@ func TestNativeCompactContentRelation5474(t *testing.T) {
 	if len(before) == 0 {
 		t.Fatal("no exact native content directories")
 	}
-	var compact, raw, physical int
+	var compact, rawHeaders, physical int
 	for _, d := range before {
-		raw += d.n * 72
+		rawHeaders += d.n * 72
 		if d.wire != nil {
 			compact++
 			physical += len(d.wire)
@@ -221,10 +221,10 @@ func TestNativeCompactContentRelation5474(t *testing.T) {
 			physical += len(d.pages) * 72
 		}
 	}
-	if compact == 0 || physical >= raw {
-		t.Fatal("compact admission", compact, physical, raw)
+	if compact == 0 || physical >= rawHeaders {
+		t.Fatal("compact admission", compact, physical, rawHeaders)
 	}
-	t.Logf("native compact directories%d/%d rawHeaderBytes%d retainedPayloadBytes%d", compact, len(before), raw, physical)
+	t.Logf("native compact directories%d/%d rawHeaderBytes%d retainedPayloadBytes%d", compact, len(before), rawHeaders, physical)
 
 	w, e = s.FileTreeOpen(original.Tree, original.Gen)
 	if e != nil {

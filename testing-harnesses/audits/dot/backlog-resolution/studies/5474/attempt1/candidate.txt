@@ -1,0 +1,7 @@
+# command-line-arguments [command-line-arguments.test]
+./relation_test.go:214:15: raw redeclared in this block
+	./relation_test.go:37:2: other declaration of raw
+./relation_test.go:216:3: invalid operation: raw += d.n * 72 (mismatched types []byte and int)
+./relation_test.go:224:33: invalid operation: physical >= raw (mismatched types int and []byte)
+FAIL	command-line-arguments [build failed]
+FAIL
