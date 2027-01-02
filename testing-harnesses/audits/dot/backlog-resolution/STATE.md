@@ -8263,3 +8263,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual10:46 verifiede09e1ec1997c36bb967f0c1becbb406dbe1413c5 tree0c09147cf2d953485fbbdd6c6f5613fee4b6869d raw22/22+live,22 changed, exact identity/parent. Accepted1111. 5624 compile-only unused filepath, corrected5628 prepared. Native5625 then5626/5627 queued.
 
 - 10:50 UTC:5624 compile-only unused filepath preserved, corrected5628 prepared. Native5625 exact lab patch replay0/normal building,5626/5627 queued. RDF1.2 private full/sparse role transformation5629/5630 actual W3C0 exact isomorphism controls. Catalog1050 removes terminal5624 adds5628 behind5625/5626/5627. Latest verifiede09e1ec1 raw22/22+live accepted1111. No cumulative.
+
+- Actual10:50 verified87c2ea57b2d1704a3b9a9ba2b99ea42970f664ab tree26b59fb5c3ec57741d71580feaa5fbd52e62be5a raw25/25+live,25 changed, exact identity/parent. Accepted1111. Native5625 actual terminal0;5626/5627 sequential current. 5628 corrected SQL reference queued;5631 independent process RSS source prepared.
+
+- 10:52 UTC:5625 actual native numeric-keyed lab0 normal10.764s/replay0 with exact root and controls, independent process5631 source staged because start heaps differed. Native5626/5627 ongoing,5628 corrected native SQL queued; catalog1052 removes terminal5625 adds5631. Latest verified87c2ea57 raw25/25+live accepted1111. No cumulative.

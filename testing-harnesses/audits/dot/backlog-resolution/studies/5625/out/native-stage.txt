@@ -1,0 +1,10 @@
+=== RUN   TestNumericKeyedGraphLoad5625
+=== RUN   TestNumericKeyedGraphLoad5625/false
+    reference_test.go:143: fastfalse realTerms176996 realEdges120000 liveSourceEnd112306152 startingHeap19330512 alloc742817104 loadNs4047516511 nodeB40229359 spill0 exact
+=== RUN   TestNumericKeyedGraphLoad5625/true
+    reference_test.go:143: fasttrue realTerms176996 realEdges120000 liveSourceEnd90523176 startingHeap68451400 alloc711894288 loadNs3298322866 nodeB40229359 spill0 exact
+--- PASS: TestNumericKeyedGraphLoad5625 (10.70s)
+    --- PASS: TestNumericKeyedGraphLoad5625/false (6.32s)
+    --- PASS: TestNumericKeyedGraphLoad5625/true (4.14s)
+PASS
+ok  	command-line-arguments	10.764s
