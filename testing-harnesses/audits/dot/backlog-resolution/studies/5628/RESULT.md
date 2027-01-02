@@ -1,0 +1,2 @@
+# Actual native SQL quantified join baseline
+Full genuine CAIDA native graph and adjacency proof passed. 12 genuine source seed ordinals times caps2/3 =24 native SQL COUNT GROUP BY path_length queries, ordinary WALK quantifier joined with direct edge. All exact independent literal walk counts including zero groups, native3.576s0. Corrected compile-only unused import from5624. Native grouped direct counts reference5635 tests same source/caps; no count-only SQL shortcut accepted.

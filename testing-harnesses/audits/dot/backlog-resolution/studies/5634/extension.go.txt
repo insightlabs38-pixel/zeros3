@@ -1,0 +1,48 @@
+// Test-only compact temporal-relation adapter. Actual temporal engine is not
+// present in this pinned owner; lab rows model the exact DF266 result encoding.
+var tqTemporalLab5634 bool
+
+type tqTemporalRows5634 struct {
+ rd *RecordsReader
+ fs []tqField
+}
+func temporalLabSource5634(rd *RecordsReader,q *RecordsQuery)(tqSource,error){
+ if len(q.Fields)!=0{return nil,tqErr("temporal lab source declares fields")}
+ x:=&tqTemporalRows5634{rd:rd,fs:[]tqField{{Name:"id",Type:TypedType{Kind:TypedUint64},Key:1},{Name:"outdegree",Type:TypedType{Kind:TypedInt64}},{Name:"indegree",Type:TypedType{Kind:TypedInt64}},{Name:"neighbours",Type:TypedType{Kind:TypedInt64}}}}
+ for i:=range x.fs{x.fs[i].seal()};return x,nil
+}
+func(x *tqTemporalRows5634)fields()[]tqField{return x.fs}
+func(x *tqTemporalRows5634)whole()tqRange{return tqRange{"\x30","\x31"}}
+func(x *tqTemporalRows5634)count()int64{return x.rd.root.Records}
+func(x *tqTemporalRows5634)tuple(prefix []byte,field int,v *TypedValue,part bool)(tqRange,[]byte,bool){
+ if field!=0||part||v.State!=TypedPresent{return tqRange{},nil,false}
+ // The sole key is an ordered GraphID, not the typed-row integer encoding.
+ key:=gphAppendID([]byte("\x30"),v.Uint())
+ return tqRange{string(key),string(key)+"\x00"},key,true
+}
+func(x *tqTemporalRows5634)scan(ctx context.Context,r tqRange,reverse bool,max int,fn func(*tqBatch)(bool,error))error{return x.rd.s.recBatches(x.rd,r,reverse,max,fn)}
+func rowTemporal5634(key string,raw []byte)([4]TypedValue,error){
+ var v [4]TypedValue
+ if len(key)<2||key[0]!=0x30{return v,tqErr("temporal row key")}
+ id,rest,ok:=gphTakeID(key[1:]);if !ok||rest!=""{return v,tqErr("temporal row ID")}
+ r,e:=recDecode(raw);if e!=nil||r.chunked(){return v,tqErr("temporal row value")}
+ b:=r.inline;v[0]=TypedUint(id)
+ for i:=1;i<4;i++{n,z:=binary.Uvarint([]byte(b));if z<=0||n>math.MaxInt64{return v,tqErr("temporal row number")};b=b[z:];v[i]=TypedInt(int64(n))}
+ if len(b)!=0{return v,tqErr("temporal row trailing")}
+ return v,nil
+}
+func(x *tqTemporalRows5634)decode(b *tqBatch,sel []int32,fields []int)error{
+ for _,f:=range fields{b.cols[f].reset(x.fs[f].class,len(b.keys))}
+ for _,r:=range sel{v,e:=rowTemporal5634(b.keys[r],b.rows[r]);if e!=nil{return e};for _,f:=range fields{b.cols[f].set(x.fs[f].class,int(r),&v[f])}}
+ return nil
+}
+func(x *relRecords) temporalLab5634(fields []int,b *RelBatch,sel []int32)(int,error){
+ forms:=make([]byte,len(fields));for i,f:=range fields{forms[i]=relForm(x.t.fields[f].Type);b.Cols[f].reset(forms[i],b.N)}
+ left:=x.most
+ for k,r:=range sel{
+  v,e:=rowTemporal5634(x.keys[r],x.rows[r]);if e!=nil{return 0,e}
+  n:=int64(len(x.rows[r]));if left-=n;left<0&&k>0{return k,nil}
+  x.st.BytesRead+=n;x.st.Values+=int64(len(fields))
+  for i,f:=range fields{x.put(f,&b.Cols[f],forms[i],r,b.N,&v[f])}
+ };return len(sel),nil
+}
