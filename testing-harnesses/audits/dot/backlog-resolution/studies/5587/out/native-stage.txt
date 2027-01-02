@@ -1,0 +1,8 @@
+=== RUN   TestNativeLoadedLabelsFull5587
+    full_test.go:152: full native packedfalse vertices1088092 edges1541898 loadAlloc4140720336 loadNs21268901701 nodeB75331200 spill252180873 chargedPeak134268992 roote892d84b6845e01870ce05fad74547a4e748d0a33e1a5ca80097dc587dbd7bd4
+    full_test.go:162: full native packedfalse wholeCheckAlloc2164858664 wholeCheckNs13985840546 exact
+    full_test.go:152: full native packedtrue vertices1088092 edges1541898 loadAlloc4063782976 loadNs16441740048 nodeB75331200 spill252180873 chargedPeak134268992 roote892d84b6845e01870ce05fad74547a4e748d0a33e1a5ca80097dc587dbd7bd4
+    full_test.go:162: full native packedtrue wholeCheckAlloc2078147240 wholeCheckNs12321018771 exact
+--- PASS: TestNativeLoadedLabelsFull5587 (67.92s)
+PASS
+ok  	command-line-arguments	67.935s

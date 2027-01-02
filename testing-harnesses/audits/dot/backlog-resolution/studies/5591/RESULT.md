@@ -1,0 +1,2 @@
+# Actual producer result
+12 workload panels over three actual graph sources. Aggregate exact counters and total wedge multiplicity agree for explicit hash baseline, sorted merge and gallop. Preparation included. Total local measured time 116.49 / 255.51 / 244.71 ms respectively. HOLD blanket default; baseline wins with repeated grouping allocations. Study 5592 independently improves the measurement with retained adjacency lists and per-source semantic equivalence.

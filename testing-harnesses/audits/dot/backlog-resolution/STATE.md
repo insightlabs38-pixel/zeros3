@@ -8211,3 +8211,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 09:35 UTC:5580 actual economic bar failed, held. 5582 corrected native compact label initial normal.846s0, race ongoing. Same engine5587 full native PA loader/whole check scale source prepared. 5581/5583/5584/5586/5588/5589 genuine temporal/warm Q63 external all0, 5585 compile receipt preserved. Catalog0935 removes terminal5580 adds5587 behind5582. 0926 verified23/23+live accepted1109. No cumulative.
 
 - 09:36 UTC:5582 race9.512s0 and replay0 verified, normal.846s0. Catalog0935 removes terminal5582, active5587 only; actual full scale pending.
+
+- Actual09:38 verifiedafd8716e9d5c5c6a344dccc6e448a2b4c3e904e0 treec0f980069a4ce5f2c1c4e10117384ff0950f297d raw66/66+live,66 changed, exact identity/parent. Count1109. 5587 full native graph loaded-label scale queued.
+
+- 09:43 UTC:5587 full native PA load/whole check actual67.935s/replay0, both exact roots, combined allocation reduction163.65MB. Same 5578+5582 independent candidate #1110 pending publication. 5591 and5592 anti-pattern actual reference0, no blanket policy. Native5590 source prepared and catalog0943 queues only5590. Latest verified afd8716 raw66/66+live, count1109. No cumulative.
