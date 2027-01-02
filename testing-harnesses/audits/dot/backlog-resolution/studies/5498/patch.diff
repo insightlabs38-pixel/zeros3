@@ -1,0 +1,334 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -383101,24 +383101,48 @@
+ 		x.params = append(x.params, v)
+ 		st.Before = append(st.Before, t)
+ 	}
+-	if st.Plan, err = x.rows(q.plan, emit); err != nil {
+-		return nil, fail(err)
+-	}
+-	for _, f := range x.leaves {
+-		f()
+-	}
+-	for _, y := range x.scans {
+-		if y.plan != nil {
+-			y.plan.mu.Lock()
+-			z := y.plan.stats
+-			y.plan.mu.Unlock()
+-			y.RelStats = &z
+-		} else if y.op != nil {
+-			y.RelStats = &RelStats{Rows: y.op.Read, Selected: y.op.Rows, Batches: y.op.Batches}
++	collect := func(x *sqlExec) {
++		for _, f := range x.leaves {
++			f()
++		}
++		for _, y := range x.scans {
++			if y.plan != nil {
++				y.plan.mu.Lock()
++				z := y.plan.stats
++				y.plan.mu.Unlock()
++				y.RelStats = &z
++			} else if y.op != nil {
++				y.RelStats = &RelStats{Rows: y.op.Read, Selected: y.op.Rows, Batches: y.op.Batches}
++			}
++			st.Scans = append(st.Scans, y)
++		}
++	}
++	plan, values, e := x.factorAggregate(q)
++	if errors.Is(e, errSQLFactorDeclined) || errors.Is(e, errBagMemory) {
++		collect(x)
++		st.Peak, st.Spilled = m.peak, m.written
++		m.close()
++		fresh, e := bagMemory(ctx, limit, filepath.Join(s.root, "tmp"), min(cmp.Or(req.Spill, bagDefaultSpill), bagDefaultSpill))
++		if e != nil {
++			return nil, fail(e)
+ 		}
+-		st.Scans = append(st.Scans, y)
++		m = fresh
++		x = &sqlExec{s: s, ctx: ctx, b: q.b, m: m, workers: min(4, runtime.GOMAXPROCS(0)), bytes: min(max(limit/64, 64<<10), 4<<20)}
++		plan = nil
++	} else if e != nil {
++		return nil, fail(e)
++	}
++	if plan != nil {
++		st.Plan = plan
++		if err = emit(values); err != nil {
++			return nil, fail(err)
++		}
++	} else if st.Plan, err = x.rows(q.plan, emit); err != nil {
++		return nil, fail(err)
+ 	}
+-	st.Peak, st.Spilled = m.peak, m.written
++	collect(x)
++	st.Peak = max(st.Peak, m.peak)
++	st.Spilled += m.written
+ 	return json.Marshal(st)
+ }
+ 
+@@ -425784,3 +425808,266 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// A narrow factorized aggregate of two independent inner equijoins. Degree
++// state estimates only admission; the exact rows of the already leased scans
++// determine all multiplicities and wide sums.
++var errSQLFactorDeclined = errors.New("factorized aggregate declined")
++
++type sqlFactorLeaf struct {
++	r   *sqlRel
++	key int
++}
++type sqlFactorShape struct {
++	mid  *sqlRel
++	keys [2]int
++	dims [2]sqlFactorLeaf
++	sum  int
++}
++
++func sqlFactorPlan(q *sqlQuestion) (z sqlFactorShape, ok bool) {
++	if len(q.before) != 0 {
++		return z, false
++	}
++	r := q.plan
++	if r.op != "project" || len(r.in) != 1 || len(r.exprs) != 2 {
++		return z, false
++	}
++	g := r.in[0]
++	if g.op != "group" || len(g.exprs) != 0 || len(g.aggs) != 2 || len(g.in) != 1 || len(g.out) != 2 {
++		return z, false
++	}
++	for i, e := range r.exprs {
++		if e.op != "col" || e.col != g.out[i] {
++			return z, false
++		}
++	}
++	if g.aggs[0].op != "count" || g.aggs[0].arg != nil || g.aggs[0].distinct || g.aggs[1].op != "sum" || g.aggs[1].distinct || g.aggs[1].arg == nil || g.aggs[1].arg.op != "col" || g.aggs[1].arg.typ.Kind != TypedInt64 {
++		return z, false
++	}
++	if q.b.cols[g.out[0]].typ.Kind != TypedInt64 || q.b.cols[g.out[1]].typ != (TypedType{Kind: TypedDecimal, Precision: 38}) {
++		return z, false
++	}
++	z.sum = g.aggs[1].arg.col
++	var scans []*sqlRel
++	var eqs [][2]*sqlExpr
++	var visit func(*sqlRel) bool
++	visit = func(r *sqlRel) bool {
++		if r.op == "scan" {
++			if r.ask || r.src == nil || r.est <= 0 {
++				return false
++			}
++			t, yes := r.src.handle.(*Relation)
++			if !yes || t.rd == nil || t.typed == nil {
++				return false
++			}
++			for _, c := range r.conj {
++				if c.risky {
++					return false
++				}
++			}
++			scans = append(scans, r)
++			return true
++		}
++		if r.op != "join" || r.kind != "inner" || len(r.in) != 2 || len(r.eq) != 1 || len(r.conj) != 0 {
++			return false
++		}
++		eqs = append(eqs, r.eq[0])
++		return visit(r.in[0]) && visit(r.in[1])
++	}
++	if !visit(g.in[0]) || len(eqs) != 2 || len(scans) != 3 {
++		return z, false
++	}
++	rows := g.in[0].est
++	var scanRows float64
++	for _, l := range scans {
++		scanRows += l.est
++		if slices.Contains(l.out, z.sum) {
++			if z.mid != nil {
++				return z, false
++			}
++			z.mid = l
++		}
++	}
++	if z.mid == nil || !(rows >= 100000 && rows >= 16*scanRows) {
++		return z, false
++	}
++	for i, e := range eqs {
++		a, b := e[0], e[1]
++		if a.op != "col" || b.op != "col" || a.typ != b.typ || a.typ.Kind != TypedText && a.typ.Kind != TypedInt64 {
++			return z, false
++		}
++		if !slices.Contains(z.mid.out, a.col) {
++			a, b = b, a
++		}
++		if !slices.Contains(z.mid.out, a.col) || slices.Contains(z.mid.out, b.col) {
++			return z, false
++		}
++		var side *sqlRel
++		for _, l := range scans {
++			if l != z.mid && slices.Contains(l.out, b.col) {
++				side = l
++			}
++		}
++		if side == nil || i > 0 && side == z.dims[0].r {
++			return z, false
++		}
++		z.keys[i] = a.col
++		z.dims[i] = sqlFactorLeaf{side, b.col}
++	}
++	return z, true
++}
++
++type sqlFactorDegrees struct {
++	typ   TypedType
++	ints  map[int64]*uint64
++	texts map[string]*uint64
++}
++
++func (d *sqlFactorDegrees) get(v TypedValue) *uint64 {
++	if v.State != TypedPresent {
++		return nil
++	}
++	if d.typ.Kind == TypedInt64 {
++		return d.ints[v.Int()]
++	}
++	return d.texts[string(v.B)]
++}
++func (d *sqlFactorDegrees) add(v TypedValue, x *sqlExec, held *int64) error {
++	if v.State != TypedPresent {
++		return nil
++	}
++	if d.typ.Kind == TypedText && v.Size > int64(len(v.B)) {
++		return errSQLFactorDeclined
++	}
++	if n := d.get(v); n != nil {
++		if *n == math.MaxUint64 {
++			return errSQLFactorDeclined
++		}
++		*n++
++		return nil
++	}
++	cost := int64(128)
++	if d.typ.Kind == TypedText {
++		if len(v.B) > 1<<20 {
++			return errSQLFactorDeclined
++		}
++		cost += int64(2 * len(v.B))
++	}
++	if *held > x.m.limit/4-cost || !x.m.take(cost) {
++		return errSQLFactorDeclined
++	}
++	*held += cost
++	n := new(uint64)
++	*n = 1
++	if d.typ.Kind == TypedInt64 {
++		d.ints[v.Int()] = n
++	} else {
++		d.texts[string(v.B)] = n
++	}
++	return nil
++}
++func (d *sqlFactorDegrees) len() int { return len(d.ints) + len(d.texts) }
++func (x *sqlExec) factorScan(r *sqlRel, ids []int, fn func([]TypedValue) error) (*BagStats, error) {
++	f, e := x.flow(r)
++	if e != nil {
++		return nil, e
++	}
++	for _, id := range ids {
++		if _, ok := f.at[id]; !ok {
++			return nil, errSQLFactorDeclined
++		}
++	}
++	f = x.pick(f, ids)
++	op := x.toRel(f)
++	defer op.Close()
++	types := op.Fields()
++	vals := make([]TypedValue, len(ids))
++	for {
++		b, e := op.Next(x.ctx)
++		if e != nil {
++			return f.st, e
++		}
++		if b == nil {
++			return f.st, x.ctx.Err()
++		}
++		for _, p := range b.Places() {
++			for i := range vals {
++				vals[i] = b.Cols[i].Value(types[i].Type, p)
++			}
++			if e = fn(vals); e != nil {
++				return f.st, e
++			}
++		}
++	}
++}
++
++// A nil plan without error means ordinary execution. A decline after scanning
++// is retried by the ordinary operator under a freshly initialized same grant.
++func (x *sqlExec) factorAggregate(q *sqlQuestion) (*BagStats, []TypedValue, error) {
++	z, ok := sqlFactorPlan(q)
++	if !ok {
++		return nil, nil, nil
++	}
++	var held int64
++	defer func() { x.m.charge(-held) }()
++	st := &BagStats{Op: "group", How: "factorized-acyclic", Rows: 1, Batches: 1}
++	var ds [2]sqlFactorDegrees
++	for i, d := range z.dims {
++		ds[i].typ = x.b.cols[d.key].typ
++		if ds[i].typ.Kind == TypedInt64 {
++			ds[i].ints = map[int64]*uint64{}
++		} else {
++			ds[i].texts = map[string]*uint64{}
++		}
++		part, e := x.factorScan(d.r, []int{d.key}, func(v []TypedValue) error { return ds[i].add(v[0], x, &held) })
++		if e != nil {
++			return nil, nil, e
++		}
++		st.Inputs = append(st.Inputs, part)
++		st.Built += int64(ds[i].len())
++		if ds[i].len() == 0 {
++			return st, []TypedValue{TypedInt(0), {State: TypedNull}}, nil
++		}
++	}
++	var count uint64
++	var sum, term, weight big.Int
++	present := false
++	part, e := x.factorScan(z.mid, []int{z.keys[0], z.keys[1], z.sum}, func(v []TypedValue) error {
++		for i := range 2 {
++			if ds[i].typ.Kind == TypedText && v[i].State == TypedPresent && v[i].Size > int64(len(v[i].B)) {
++				return errSQLFactorDeclined
++			}
++		}
++		a, b := ds[0].get(v[0]), ds[1].get(v[1])
++		if a == nil || b == nil {
++			return nil
++		}
++		hi, w := bits.Mul64(*a, *b)
++		if hi != 0 || w > math.MaxInt64-count {
++			return errSQLFactorDeclined
++		}
++		if w == 0 {
++			return nil
++		}
++		count += w
++		if v[2].State == TypedPresent {
++			present = true
++			term.SetInt64(v[2].Int())
++			weight.SetUint64(w)
++			sum.Add(&sum, term.Mul(&term, &weight))
++		}
++		return nil
++	})
++	if e != nil {
++		return nil, nil, e
++	}
++	st.Inputs = append(st.Inputs, part)
++	val := TypedValue{State: TypedNull}
++	// Count is bounded by signed int64 and SUM input is int64, so the largest
++	// absolute total is <10^38 and every possible partial sum is also in range.
++	if present {
++		val = TypedValue{State: TypedPresent, Num: sqlOfBig(&sum)}
++	}
++	return st, []TypedValue{TypedInt(int64(count)), val}, nil
++}

@@ -1,0 +1,64 @@
+=== RUN   TestNativeFactorAdmission5495
+    reference_test.go:83: oraclecrossover hThreshold64420018 cThreshold1597173540762784 ph560 pc3114 rows560 sum3879894984
+    reference_test.go:83: oraclenear hThreshold48460861 cThreshold1597173540762784 ph5824 pc3114 rows5612 sum61882855288
+    reference_test.go:83: oracleselective-c hThreshold21725117 cThreshold1461125917405357 ph182967 pc618 rows14988 sum270348820893
+    reference_test.go:83: oraclebroad-c hThreshold12353350 cThreshold1489855112193304 ph611713 pc1552 rows250007 sum4245870437407
+    reference_test.go:83: oracleheld01 hThreshold31225974 cThreshold1436914373190229 ph27872 pc31 rows0 sum0
+    reference_test.go:83: oracleheld02 hThreshold27581607 cThreshold1452138114246594 ph72808 pc308 rows2676 sum49651383958
+    reference_test.go:83: oracleheld03 hThreshold16632622 cThreshold1468865995636304 ph303621 pc926 rows88862 sum1993048686437
+    reference_test.go:83: oracleheld04 hThreshold9310065 cThreshold1505759605109320 ph941847 pc2181 rows467188 sum6724239546452
+    reference_test.go:83: oracleheld05 hThreshold6949575 cThreshold1530995214813883 ph1517298 pc3112 rows1119690 sum12469356915504
+    reference_test.go:83: oracleheld06 hThreshold4048620 cThreshold1530995214813883 ph2909682 pc3112 rows2317910 sum17036595406044
+    reference_test.go:83: oracleheld07 hThreshold12353350 cThreshold1570564131755830 ph611713 pc3112 rows489510 sum7598991585536
+    reference_test.go:83: oracleheld08 hThreshold21725117 cThreshold1591038946251955 ph182967 pc3113 rows143169 sum3704765865555
+    reference_test.go:185: layoutnatural cohortcrossover budget1048576 trueRows560 estRows959.87 estScans9936.92 estFirst4122.21 center4096.00 side01.21 side15839.71 admitfalse
+    reference_test.go:185: layoutnatural cohortcrossover budget4194304 trueRows560 estRows959.87 estScans9936.92 estFirst4122.21 center4096.00 side01.21 side15839.71 admitfalse
+    reference_test.go:185: layoutnatural cohortnear budget1048576 trueRows5612 estRows22947.38 estScans9964.69 estFirst4122.21 center4096.00 side028.98 side15839.71 admitfalse
+    reference_test.go:185: layoutnatural cohortnear budget4194304 trueRows5612 estRows22947.38 estScans9964.69 estFirst4122.21 center4096.00 side028.98 side15839.71 admitfalse
+    reference_test.go:185: layoutnatural cohortselective-c budget1048576 trueRows14988 estRows47424.29 estScans5295.09 estFirst492.65 center4096.00 side0501.18 side1697.91 admittrue
+    reference_test.go:185: layoutnatural cohortselective-c budget4194304 trueRows14988 estRows47424.29 estScans5295.09 estFirst492.65 center4096.00 side0501.18 side1697.91 admittrue
+    reference_test.go:185: layoutnatural cohortbroad-c budget1048576 trueRows250007 estRows309514.23 estScans7127.11 estFirst1153.60 center4096.00 side01396.87 side11634.24 admittrue
+    reference_test.go:185: layoutnatural cohortbroad-c budget4194304 trueRows250007 estRows309514.23 estScans7127.11 estFirst1153.60 center4096.00 side01396.87 side11634.24 admittrue
+    reference_test.go:185: layoutnatural cohortheld01 budget1048576 trueRows0 estRows144.11 estScans4181.23 estFirst10.71 center4096.00 side070.06 side115.17 admitfalse
+    reference_test.go:185: layoutnatural cohortheld01 budget4194304 trueRows0 estRows144.11 estScans4181.23 estFirst10.71 center4096.00 side070.06 side115.17 admitfalse
+    reference_test.go:185: layoutnatural cohortheld02 budget1048576 trueRows2676 estRows9168.01 estScans4638.73 estFirst246.33 center4096.00 side0193.77 side1348.96 admitfalse
+    reference_test.go:185: layoutnatural cohortheld02 budget4194304 trueRows2676 estRows9168.01 estScans4638.73 estFirst246.33 center4096.00 side0193.77 side1348.96 admitfalse
+    reference_test.go:185: layoutnatural cohortheld03 budget1048576 trueRows88862 estRows105631.33 estScans5884.62 estFirst732.86 center4096.00 side0750.42 side11038.20 admittrue
+    reference_test.go:185: layoutnatural cohortheld03 budget4194304 trueRows88862 estRows105631.33 estScans5884.62 estFirst732.86 center4096.00 side0750.42 side11038.20 admittrue
+    reference_test.go:185: layoutnatural cohortheld04 budget1048576 trueRows467188 estRows612397.69 estScans8355.52 estFirst1601.02 center4096.00 side01991.44 side12268.08 admittrue
+    reference_test.go:185: layoutnatural cohortheld04 budget4194304 trueRows467188 estRows612397.69 estScans8355.52 estFirst1601.02 center4096.00 side01991.44 side12268.08 admittrue
+    reference_test.go:185: layoutnatural cohortheld05 budget1048576 trueRows1119690 estRows1310469.49 estScans10313.90 estFirst2204.74 center4096.00 side03094.57 side13123.33 admittrue
+    reference_test.go:185: layoutnatural cohortheld05 budget4194304 trueRows1119690 estRows1310469.49 estScans10313.90 estFirst2204.74 center4096.00 side03094.57 side13123.33 admittrue
+    reference_test.go:185: layoutnatural cohortheld06 budget1048576 trueRows2317910 estRows1922532.14 estScans11759.24 estFirst2204.74 center4096.00 side04539.91 side13123.33 admittrue
+    reference_test.go:185: layoutnatural cohortheld06 budget4194304 trueRows2317910 estRows1922532.14 estScans11759.24 estFirst2204.74 center4096.00 side04539.91 side13123.33 admittrue
+    reference_test.go:185: layoutnatural cohortheld07 budget1048576 trueRows489510 estRows866340.06 estScans10067.16 estFirst3228.96 center4096.00 side01396.87 side14574.29 admittrue
+    reference_test.go:185: layoutnatural cohortheld07 budget4194304 trueRows489510 estRows866340.06 estScans10067.16 estFirst3228.96 center4096.00 side01396.87 side14574.29 admittrue
+    reference_test.go:185: layoutnatural cohortheld08 budget1048576 trueRows143169 estRows377149.41 estScans10147.43 estFirst3917.89 center4096.00 side0501.18 side15550.26 admittrue
+    reference_test.go:185: layoutnatural cohortheld08 budget4194304 trueRows143169 estRows377149.41 estScans10147.43 estFirst3917.89 center4096.00 side0501.18 side15550.26 admittrue
+    reference_test.go:185: layoutclustered cohortcrossover budget1048576 trueRows560 estRows1019.77 estScans9936.89 estFirst4122.21 center4096.00 side01.19 side15839.71 admitfalse
+    reference_test.go:185: layoutclustered cohortcrossover budget4194304 trueRows560 estRows1019.77 estScans9936.89 estFirst4122.21 center4096.00 side01.19 side15839.71 admitfalse
+    reference_test.go:185: layoutclustered cohortnear budget1048576 trueRows5612 estRows1019.77 estScans9936.89 estFirst4122.21 center4096.00 side01.19 side15839.71 admitfalse
+    reference_test.go:185: layoutclustered cohortnear budget4194304 trueRows5612 estRows1019.77 estScans9936.89 estFirst4122.21 center4096.00 side01.19 side15839.71 admitfalse
+    reference_test.go:185: layoutclustered cohortselective-c budget1048576 trueRows14988 estRows43992.47 estScans5222.22 estFirst492.65 center4096.00 side0428.31 side1697.91 admittrue
+    reference_test.go:185: layoutclustered cohortselective-c budget4194304 trueRows14988 estRows43992.47 estScans5222.22 estFirst492.65 center4096.00 side0428.31 side1697.91 admittrue
+    reference_test.go:185: layoutclustered cohortbroad-c budget1048576 trueRows250007 estRows300159.80 estScans6978.24 estFirst1153.60 center4096.00 side01248.00 side11634.24 admittrue
+    reference_test.go:185: layoutclustered cohortbroad-c budget4194304 trueRows250007 estRows300159.80 estScans6978.24 estFirst1153.60 center4096.00 side01248.00 side11634.24 admittrue
+    reference_test.go:185: layoutclustered cohortheld01 budget1048576 trueRows0 estRows148.40 estScans4177.63 estFirst10.71 center4096.00 side066.46 side115.17 admitfalse
+    reference_test.go:185: layoutclustered cohortheld01 budget4194304 trueRows0 estRows148.40 estScans4177.63 estFirst10.71 center4096.00 side066.46 side115.17 admitfalse
+    reference_test.go:185: layoutclustered cohortheld02 budget1048576 trueRows2676 estRows12325.48 estScans4684.96 estFirst246.33 center4096.00 side0240.00 side1348.96 admitfalse
+    reference_test.go:185: layoutclustered cohortheld02 budget4194304 trueRows2676 estRows12325.48 estScans4684.96 estFirst246.33 center4096.00 side0240.00 side1348.96 admitfalse
+    reference_test.go:185: layoutclustered cohortheld03 budget1048576 trueRows88862 estRows99855.79 estScans5787.74 estFirst732.86 center4096.00 side0653.54 side11038.20 admittrue
+    reference_test.go:185: layoutclustered cohortheld03 budget4194304 trueRows88862 estRows99855.79 estScans5787.74 estFirst732.86 center4096.00 side0653.54 side11038.20 admittrue
+    reference_test.go:185: layoutclustered cohortheld04 budget1048576 trueRows467188 estRows660607.27 estScans8343.16 estFirst1601.02 center4096.00 side01979.08 side12268.08 admittrue
+    reference_test.go:185: layoutclustered cohortheld04 budget4194304 trueRows467188 estRows660607.27 estScans8343.16 estFirst1601.02 center4096.00 side01979.08 side12268.08 admittrue
+    reference_test.go:185: layoutclustered cohortheld05 budget1048576 trueRows1119690 estRows1376443.68 estScans10213.79 estFirst2204.74 center4096.00 side02994.46 side13123.33 admittrue
+    reference_test.go:185: layoutclustered cohortheld05 budget4194304 trueRows1119690 estRows1376443.68 estScans10213.79 estFirst2204.74 center4096.00 side02994.46 side13123.33 admittrue
+    reference_test.go:185: layoutclustered cohortheld06 budget1048576 trueRows2317910 estRows2051643.76 estScans11682.69 estFirst2204.74 center4096.00 side04463.36 side13123.33 admittrue
+    reference_test.go:185: layoutclustered cohortheld06 budget4194304 trueRows2317910 estRows2051643.76 estScans11682.69 estFirst2204.74 center4096.00 side04463.36 side13123.33 admittrue
+    reference_test.go:185: layoutclustered cohortheld07 budget1048576 trueRows489510 estRows840156.71 estScans9918.29 estFirst3228.96 center4096.00 side01248.00 side14574.29 admittrue
+    reference_test.go:185: layoutclustered cohortheld07 budget4194304 trueRows489510 estRows840156.71 estScans9918.29 estFirst3228.96 center4096.00 side01248.00 side14574.29 admittrue
+    reference_test.go:185: layoutclustered cohortheld08 budget1048576 trueRows143169 estRows349857.29 estScans10074.56 estFirst3917.89 center4096.00 side0428.31 side15550.26 admittrue
+    reference_test.go:185: layoutclustered cohortheld08 budget4194304 trueRows143169 estRows349857.29 estScans10074.56 estFirst3917.89 center4096.00 side0428.31 side15550.26 admittrue
+--- PASS: TestNativeFactorAdmission5495 (0.69s)
+PASS
+ok  	command-line-arguments	0.703s
