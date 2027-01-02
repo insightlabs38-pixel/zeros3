@@ -8399,3 +8399,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual13:23 UTC verified9af2d7a6811103fbeb1138bfaf0c6ef84f575979 tree11aa1afb76637aa15683481872986130fc3b24c8 raw23/23+live exact identity/parent. Accepted1112. Native5673 then5674 queued; last user milestone13:19.
 
 - 13:24 UTC:5675 original LR40-02 actual40 fsync-confirmed private ext4 arms, physical hole alternative held after exact live ownership and charge. Accepted1112, latest verified9af2d7a6 raw23/23+live, 8 native active catalog1318. Last user milestone13:19.
+
+- 13:30 UTC:5660 actual normal/controls/race/replay0 exact both producer roots, lower RSS15/22%, moderate time/scratch tradeoff, hold unconditional policy pending5677 exact pressure experiment. Accepted1112. Latest verified9af2d7a6 (new terminal5675 commit20c35c7 pending raw verify).
+
+- Actual13:31 UTC verified20c35c7fbfcad65b5271af09c998c4e3cca636e2 treef421e481b1eab9b0b54078de4a9d4db527860f7e raw13/13+live exact identity/parent. Accepted1112, native5668 compiling, 5660 terminal0 conditional hold.
+
+- 13:32 UTC:5676 terminal0 actual480 local/HTTP backing reference, conditional exact adjacent coalescence, no broad window policy. 5660 fully qualified exact patch but automatic policy held pending5677 pressure. Accepted1112. Latest20c35c7f raw13/13+live. Native5668 compiling and other jobs queued. Last user13:19.
