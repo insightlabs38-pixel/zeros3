@@ -1,7 +1,8 @@
 # DF263 state
 
 - Status: ACTIVE. Integrator, publisher and sole final qualifier of DF260-DF263.
-- Owner token: df263-02ea70d5fb02. Lease claimed 2027-01-01T23:03:43Z, renewed, expires 2027-01-02T03:55Z.
+- Owner token: df263-ccb2b8181b77 (recovery by DF267's session). Lease claimed 2027-01-02T03:52:55Z, expires 2027-01-02T06:52Z.
+- Recovery: df263-02ea70d5fb02 stopped at a usage limit; its last commit is b7f22d93 (01:21Z), its lease ran to 03:55Z. Taken over before that on the repository owner's direct word, given in the session.
 - Baseline pin: research/next 9f0f38aced86379b42679a17ed013d0561de3b79 (DF256_COMPLETE DF257_COMPLETE DF258_COMPLETE DF259_COMPLETE
   DF256_DF257_DF258_DF259_INTEGRATED at 828e73ff, all leases released), engine blob d73fae9053e9de0fa35dbe0f09625b228c1411e1.
   Gates there (DF259 raw/gate.txt): fast first FAIL on 14ff6f92 (fixture of TestDF229Interrupted), repaired; fast PASS 245 s and authority PASS 1312 s on 9f60d09c; later commits change reports only.
