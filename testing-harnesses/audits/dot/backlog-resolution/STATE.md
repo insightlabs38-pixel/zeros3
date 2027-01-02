@@ -8293,3 +8293,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual11:18 verifiedc779e55c4aeb62a848cc525ade9c13d36ceb4472 treef11cbd6bb4c7db6f740f4ac4e1ae28fda2f27deb raw14/14+live exact parent/identity. Accepted1111. Native5641 launched, all active runs native exclusive flock.
 
 - 11:20 UTC: native5640 actual first layout source proof0 so far and first128 selective queries exact; still running. 5638/5639/5641 waiting exclusive worker, external5642 actual path cardinality reference prepared. Catalog1120 active five; latest verifiedc779e55c raw14/14+live accepted1111.
+
+- Actual11:21 verified99dacec02b83d0e816d8ab8e156efef4e39c2d68 tree3ad36e71b7fe6fecaba85ba0e50340bb6bf99e08 raw8/8+live exact parent/identity. Accepted1111. External5642 launched as independent non-native study, native queue unchanged.
+
+- 11:22 UTC:5640 actual0 all selected and global queries exact, evidence prepared. Catalog1122 active native5638/5639/5641 and external5642, latest verified99dacec0 raw8/8+live, accepted1111.

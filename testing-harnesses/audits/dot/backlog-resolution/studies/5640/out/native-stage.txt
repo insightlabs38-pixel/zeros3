@@ -1,0 +1,20 @@
+=== RUN   TestNativeIntervalSet5640
+=== RUN   TestNativeIntervalSet5640/false
+    reference_test.go:471: packedfalse vertices31379 edges714016 sourceSpans714016 nodeBytes29053532 chunkBytes0 spill81326892 chargedPeak134220160 loadNs7070634855 reopenScanNs1793074197 exact
+    reference_test.go:551: packedfalse direction0 queries128 rows138482 propertyB2215712 visible20403 queryNs146328610 exact
+    reference_test.go:551: packedfalse direction1 queries128 rows139594 propertyB2233504 visible21006 queryNs1866505786 exact
+    reference_test.go:579: packedfalse instant0 scanRows714016 propertyB11424256 visible65910 queryNs513914958 exact
+    reference_test.go:579: packedfalse instant61 scanRows714016 propertyB11424256 visible93728 queryNs405018302 exact
+    reference_test.go:579: packedfalse instant121 scanRows714016 propertyB11424256 visible105722 queryNs382367982 exact
+=== RUN   TestNativeIntervalSet5640/true
+    reference_test.go:471: packedtrue vertices31379 edges224990 sourceSpans714016 nodeBytes10384712 chunkBytes0 spill0 chargedPeak44568896 loadNs2227695569 reopenScanNs309593929 exact
+    reference_test.go:551: packedtrue direction0 queries128 rows45489 propertyB303207 visible20403 queryNs134178800 exact
+    reference_test.go:551: packedtrue direction1 queries128 rows45745 propertyB305445 visible21006 queryNs181473792 exact
+    reference_test.go:579: packedtrue instant0 scanRows224990 propertyB1563062 visible65910 queryNs120982512 exact
+    reference_test.go:579: packedtrue instant61 scanRows224990 propertyB1563062 visible93728 queryNs134130270 exact
+    reference_test.go:579: packedtrue instant121 scanRows224990 propertyB1563062 visible105722 queryNs140793914 exact
+--- PASS: TestNativeIntervalSet5640 (42.48s)
+    --- PASS: TestNativeIntervalSet5640/false (15.79s)
+    --- PASS: TestNativeIntervalSet5640/true (4.48s)
+PASS
+ok  	command-line-arguments	42.506s
