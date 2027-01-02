@@ -8381,3 +8381,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual12:55 UTC verified20d0d7cda73e41a1529515bf921130d3881d2693 tree890e58fb20747767aa1bbb66b198bb748d8f07ca raw10/10+live exact identity/parent. Accepted1111. Native5664 queued under shared lock.
 
 - 13:00 UTC:5659 actual normal/race/replay0 but explicit opaque raw key-only compatibility regression identified; HOLD exact candidate, corrected5668 queued source. 5665/5666 both actual0 168 exact physical SQLite arms, 5667 persistent native reference ready. Accepted1111. Latest20d0d7cd raw10/10+live.
+
+- Actual13:03 UTC verified9fd3661522848cf9608405028d5ab4b0a0ef3772 treeb8f907646fc073d6cf12b4fb3e65d32bcee7f7c2 raw42/42+live exact identity/parent. Accepted1111. Native5668 then5667 queued, last user milestone13:00 Activity13:00.
+
+- 13:05 UTC:5669 actual0 dual-source join factorization external, 5670 native captured multi-source reference ready. Accepted1111, latest verified9fd36615 raw42/42+live. Last user milestone13:00.
+
+- 13:06 UTC:5662 terminal0 same exact5658 patch confirmed, actual8 balanced native processes all exact; accepted independent #1112 pending publication readback. Native5663 ongoing; 5660/5661/5664/5667/5668 queued. Native5670 source ready.
