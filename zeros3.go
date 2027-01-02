@@ -87,6 +87,7 @@ import (
 	"text/tabwriter"
 	"time"
 	"unicode"
+	"unicode/utf16"
 	"unicode/utf8"
 	"uuid"
 )
@@ -282985,6 +282986,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "get": true, "GET " + zeros3RecordsPrefix + "scan": true, "POST " + zeros3RecordsPrefix + "batch": true,
 	"GET " + zeros3RecordsPrefix + "diff": true, "POST " + zeros3RecordsPrefix + "fork": true, "POST " + zeros3RecordsPrefix + "retain": true,
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
+	"POST " + zeros3RecordsPrefix + "publish":  true, // DF271
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
 	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "sql": true, "POST " + zeros3RecordsPrefix + "relation": true, "POST " + zeros3RecordsPrefix + "relate": true, "POST " + zeros3RecordsPrefix + "plan": true, "POST " + zeros3RecordsPrefix + "analyze": true, // DF247, DF250, DF256-DF259
 	"POST " + zeros3RecordsPrefix + "traverse":  true,                                                                                                        // DF262
@@ -331772,6 +331774,17 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		return s.recordsImport(bytes.NewReader(body), asNew, o)
 	}
+	if op == "POST publish" { // section 16zz33
+		q := parseVolQuery(rawQuery, "id")
+		if q.err != nil {
+			return nil, q.err
+		}
+		var x RecordsPublish
+		if err := volJSON(body, &x); err != nil {
+			return nil, err
+		}
+		return s.RecordsPublish(ctx, q.q.Get("id"), &x)
+	}
 	if _, name, _ := strings.Cut(op, " "); strings.HasPrefix(name, "index-") { // section 16zz7
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		return s.indexOp(ctx, o, op, rawQuery, body)
@@ -332019,6 +332032,8 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   drop ID [-gen N]                  delete one generation, or (no -gen) the collection
   export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
   import FILE [-as-new]             a file that export wrote
+  load FILE -into ID|new [-key PATH] ..   JSON documents of lines or an array as one generation (records load -h)
+  dump ID [-gen N] [-where PATH] ..       ... and back, byte for byte (records dump -h)
   index COMMAND                     secondary indexes by values of the records (records index: its commands)
   adjacency COMMAND                 indexes of records that are edges of a graph, by their ends (records adjacency: its commands)
 Flags may come anywhere; after -- everything is an argument (a key or value that begins with "-").`
@@ -332045,6 +332060,10 @@ func runRecords(args []string) {
 	}
 	if cmd == "adjacency" { // section 16zz23
 		runAdjacency(args[1:])
+		return
+	}
+	if cmd == "load" || cmd == "dump" { // section 16zz33
+		runRecordsDocs(cmd, args[1:])
 		return
 	}
 	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2, "relate": 1, "plan": 1, "analyze": 1,
@@ -340543,7 +340562,8 @@ const (
 type tqField struct {
 	Name string    `json:"name"`
 	Type TypedType `json:"type"`
-	Key  int       `json:"key,omitempty"` // its place in the key, from 1; 0: not in it
+	Key  int       `json:"key,omitempty"`      // its place in the key, from 1; 0: not in it
+	Doc  bool      `json:"document,omitempty"` // of a collection without a schema: the record's whole value, a JSON text (section 16zz33)
 
 	class uint8
 }
@@ -342015,6 +342035,9 @@ func (s *Store) tqJSONSource(rd *RecordsReader, fields []tqField) (*tqJSONRows, 
 			}
 			x.key = i
 		}
+		if f.Doc && (f.Key != 0 || f.Type.Kind != TypedText) {
+			return nil, tqErr("field %q: a document is a text, and not the key", f.Name)
+		}
 	}
 	return x, nil
 }
@@ -342095,23 +342118,25 @@ func (s *Store) recBatchesIn(b *tqBatch, rd *RecordsReader, r tqRange, reverse b
 }
 
 func (x *tqJSONRows) decode(b *tqBatch, sel []int32, fields []int) error {
-	parse := false
+	parse, read := false, false
 	for _, f := range fields {
 		b.cols[f].reset(x.fs[f].class, len(b.keys))
-		parse = parse || f != x.key
+		parse, read = parse || f != x.key && !x.fs[f].Doc, read || f != x.key
 	}
 	for _, r := range sel {
 		bad := func(err error) error { return fmt.Errorf("%w: key %q: %v", errQueryRow, b.keys[r], err) }
 		var obj map[string]json.RawMessage
-		if parse {
+		var raw []byte
+		if read {
 			v, err := recDecode(b.rows[r])
 			if err != nil {
 				return err
 			}
-			raw, err := x.rd.s.recValue(&v)
-			if err != nil {
+			if raw, err = x.rd.s.recValue(&v); err != nil {
 				return err
 			}
+		}
+		if parse {
 			if err := json.Unmarshal(raw, &obj); err != nil || obj == nil {
 				return bad(cmp.Or(err, errors.New("no JSON object")))
 			}
@@ -342122,6 +342147,10 @@ func (x *tqJSONRows) decode(b *tqBatch, sel []int32, fields []int) error {
 				v = TypedValue{State: TypedPresent, B: []byte(b.keys[r])}
 				if x.fs[f].Type.Kind == TypedText && !utf8.Valid(v.B) {
 					return bad(errors.New("the key is not text"))
+				}
+			} else if x.fs[f].Doc {
+				if v = (TypedValue{State: TypedPresent, B: raw, Size: int64(len(raw))}); !utf8.Valid(raw) {
+					return bad(errors.New("the document is not UTF-8"))
 				}
 			} else if raw, ok := obj[x.fs[f].Name]; ok {
 				var err error
@@ -361994,6 +362023,7 @@ type relNode struct {
 
 	row   func([]TypedValue) (TypedValue, error) // op "row" (section 16zz21)
 	parts []sqlPart                              // op "like" (section 16zz21)
+	doc   *djCall                                // op "json" (section 16zz33)
 
 	out   RelCol
 	state []TypedState
@@ -362768,11 +362798,15 @@ func first2[A, B any](a A, _ B) A { return a }
 // relEval evaluates expressions over one batch at a time. bad is the first row, by place, for which one of them failed; what comes after it is not
 // evaluated any more.
 type relEval struct {
-	bad int32
-	err error
+	bad  int32
+	err  error
+	docs djMemo // section 16zz33
 }
 
-func (x *relEval) start() { x.bad, x.err = math.MaxInt32, nil }
+func (x *relEval) start() {
+	x.bad, x.err = math.MaxInt32, nil
+	x.docs.drop()
+}
 
 func (x *relEval) fail(r int32, format string, a ...any) {
 	if r < x.bad {
@@ -362832,6 +362866,8 @@ func (n *relNode) eval(x *relEval, b *RelBatch, sel []int32) *RelCol {
 		return n.choose(x, b, sel)
 	case "row":
 		return n.each(x, b, sel)
+	case "json":
+		return n.document(x, b, sel)
 	}
 	var l [2]*RelCol
 	for i, k := range n.kids {
@@ -373132,6 +373168,9 @@ func qpIDs(src tqSource) (out []qpID, all [32]byte, err error) {
 	h = sha256.New()
 	for i, f := range src.fields() {
 		id := fmt.Sprintf("%q %s %d", f.Name, f.Type, f.Key)
+		if f.Doc {
+			id += " document"
+		}
 		if typed {
 			id = fmt.Sprint(t.t.schema.Fields[i].ID)
 		}
@@ -377047,6 +377086,7 @@ type sqlNode struct {
 	sub  *sqlQuery
 	not  bool // not in, not like, is not null; call: distinct
 	typ  TypedType
+	doc  *sqlDoc // json (section 16zz33)
 }
 
 type sqlItem struct {
@@ -377075,6 +377115,7 @@ type sqlFrom struct {
 	using   []sqlTok
 	graph   *gtTable
 	near    *sqlNear // nearest (section 16zz29)
+	doc     *sqlDoc  // json: JSON_TABLE (section 16zz33)
 }
 
 type sqlSelect struct {
@@ -377519,6 +377560,10 @@ func (p *sqlParser) source() (*sqlFrom, error) {
 			return nil, err
 		}
 		p.names = append(p.names, f)
+	} else if p.took("json_table", "(") {
+		if err := p.docTable(f); err != nil {
+			return nil, err
+		}
 	} else if p.took("nearest", "(") {
 		if err := p.nearest(f); err != nil {
 			return nil, err
@@ -377679,8 +377724,10 @@ func (p *sqlParser) predicate() (*sqlNode, error) {
 				want := strings.EqualFold(p.toks[p.i-1].text, "true")
 				n = p.node(map[bool]string{true: "istrue", false: "isfalse"}[want], at, l)
 				n.not = not
+			case p.took("json"):
+				n = p.docIs(at, l, not)
 			default:
-				return nil, p.refuse(p.tok().at, "IS other than [NOT] NULL, TRUE and FALSE")
+				return nil, p.refuse(p.tok().at, "IS other than [NOT] NULL, TRUE, FALSE and JSON")
 			}
 			l = n
 			continue
@@ -378065,6 +378112,9 @@ func (p *sqlParser) caseOf() (*sqlNode, error) {
 }
 
 func (p *sqlParser) call(w string) (*sqlNode, error) {
+	if sqlDocFuncs[w] != "" { // section 16zz33
+		return p.docCall(w)
+	}
 	n := p.node("call", p.tok().at)
 	n.text = w
 	p.i += 2
@@ -378134,6 +378184,7 @@ type sqlExpr struct {
 	text  string // like: the escape; row: its name
 	kids  []*sqlExpr
 	row   func([]TypedValue) (TypedValue, error) // row: a function of the values, null without one of them
+	doc   *djCall                                // json (section 16zz33): of a document and what PASSING gives
 }
 
 // sqlColumn is what is known of a column by its number.
@@ -378142,6 +378193,7 @@ type sqlColumn struct {
 	typ  TypedType
 	null bool
 	why  string // sqlField
+	doc  bool   // sqlField
 }
 
 // sqlAgg is an aggregate of a group: count (arg nil: of rows), sum, min, max, avg.
@@ -378178,8 +378230,9 @@ type sqlRel struct {
 	hop    *gtHop
 	steps  *gtSteps
 	near   *sqlNearest
-	ask    bool // scan: of a few keys, which are its first condition
-	sure   bool // join, semi: nearly all rows have a match; inner: every row has exactly one
+	json   *djTable // json (section 16zz33): JSON_TABLE, a row for each item beside those of in
+	ask    bool     // scan: of a few keys, which are its first condition
+	sure   bool     // join, semi: nearly all rows have a match; inner: every row has exactly one
 
 	// section 16zz27
 	meet   *mwPlan
@@ -378193,6 +378246,7 @@ type sqlField struct {
 	typ  TypedType
 	null bool
 	why  string // its type, which queries do not know: it cannot be named
+	doc  bool   // a record that is a document (section 16zz33)
 }
 
 // sqlSource is a source of rows that is open at one generation.
@@ -378986,6 +379040,8 @@ func (b *sqlBinder) expr(c *sqlCtx, n *sqlNode) (*sqlExpr, error) {
 	}
 	var err error
 	switch n.op {
+	case "json":
+		return b.docFunc(n, kids)
 	case "name":
 		id, err := b.find(c.sc, n)
 		if err != nil {
@@ -379532,7 +379588,15 @@ func (b *sqlBinder) limited(q *sqlQuery, s *sqlRel) *sqlRel {
 func (b *sqlBinder) body(s *sqlSelect, env *sqlEnv, up *sqlScope) (r *sqlRel, sc *sqlScope, corr []*sqlExpr, err error) {
 	sc = &sqlScope{up: up}
 	for _, f := range s.from {
-		x, seen, err := b.from(f, env, up)
+		var x *sqlRel
+		var seen []sqlSeen
+		if f.op == "json" { // it reads what stands before it (section 16zz33)
+			if x, seen, err = b.bindTable(f, r, sc.seen, env, up, false); err == nil {
+				r = nil
+			}
+		} else {
+			x, seen, err = b.from(f, env, up)
+		}
 		if err != nil {
 			return nil, nil, nil, err
 		}
@@ -379949,7 +380013,7 @@ func (b *sqlBinder) finish(q *sqlQuery, r *sqlRel, sc *sqlScope, env *sqlEnv) (*
 			if it.x.name[len(it.x.name)-1].kind != 'q' && e.op == "col" { // as the source writes it
 				name = b.cols[e.col].name
 			}
-		case it.x.op == "call" || it.x.op == "extract":
+		case it.x.op == "call" || it.x.op == "extract" || it.x.op == "json" && len(it.x.doc.path) > 0:
 			name = it.x.text
 		default:
 			name = fmt.Sprintf("column%d", len(vals)+1)
@@ -380165,10 +380229,13 @@ func (b *sqlBinder) from(f *sqlFrom, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlS
 		for i, id := range r.out {
 			c := b.cols[id]
 			p.exprs, p.out = append(p.exprs, b.ref(id)), append(p.out, b.column(names[i], c.typ, c.null))
+			b.cols[len(b.cols)-1].doc = c.doc
 		}
 		return named(p, names)
 	}
 	switch f.op {
+	case "json":
+		return b.bindTable(f, nil, nil, env, up, false)
 	case "graph":
 		r, names, err := b.bindGraph(f)
 		if err != nil {
@@ -380206,6 +380273,9 @@ func (b *sqlBinder) from(f *sqlFrom, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlS
 	l, ls, err := b.from(f.l, env, up)
 	if err != nil {
 		return nil, nil, err
+	}
+	if f.r.op == "json" { // section 16zz33
+		return b.joinTable(f, l, ls, env, up)
 	}
 	r, rs, err := b.from(f.r, env, up)
 	if err != nil {
@@ -380422,6 +380492,8 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 		return over(p.push(r.in[0], down), stay)
 	case "scan", "one", "meet":
 		return over(r, conj)
+	case "json":
+		return p.pushTable(r, conj)
 	case "walk", "steps":
 		return p.pushGraph(r, conj)
 	case "nearest":
@@ -380771,6 +380843,9 @@ func (p *sqlPlanner) pruned(r *sqlRel, need map[int]bool) *sqlRel {
 	if r.op == "hop" || r.op == "steps" {
 		return p.pruneGraph(r, need)
 	}
+	if r.op == "json" {
+		return p.pruneTable(r, need)
+	}
 	if r.op == "meet" {
 		return p.pruneMeet(r, need)
 	}
@@ -380912,7 +380987,7 @@ func sqlGuess(e *sqlExpr) float64 {
 		return 0.35
 	case "not":
 		return 1 - sqlGuess(e.kids[0])
-	case "isnull":
+	case "isnull", "json":
 		return 0.1
 	case "and":
 		f := 1.0
@@ -380969,6 +381044,9 @@ func sqlRows(r *sqlRel) (rows, whole float64) {
 			return 1, 1
 		}
 		rows = max(1, rows/4)
+	case "json": // nobody counted them
+		rows, whole = sqlRows(r.in[0])
+		rows, whole = rows*4, whole*4
 	case "hop", "walk", "steps":
 		rows, whole = sqlRows(r.in[0])
 		n := gtGuess(r)
@@ -381270,6 +381348,8 @@ func (b *sqlBinder) show(e *sqlExpr) string {
 		return l[0] + " like " + l[1]
 	case "row":
 		return strings.Fields(e.text)[0] + "(" + strings.Join(l, ", ") + ")"
+	case "json":
+		return b.showDoc(e, l)
 	case "cast":
 		return "cast(" + l[0] + " as " + sqlTypeName(e.typ) + ")"
 	}
@@ -381315,6 +381395,8 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 		b.explainMeet(out, r)
 	case "walk", "hop", "steps":
 		b.explainGraph(out, r)
+	case "json":
+		b.explainTable(out, r)
 	case "nearest":
 		r.explainNearest(out)
 	case "join":
@@ -381509,6 +381591,11 @@ func sqlRefs(q *sqlQuery, fn func(*sqlFrom)) {
 			node(f.on, with)
 		case "graph":
 			fn(f)
+		case "json":
+			node(f.doc.doc, with)
+			for _, x := range f.doc.passing {
+				node(x, with)
+			}
 		case "nearest":
 			if fn(f); f.near.bound != nil {
 				fn(f.near.bound)
@@ -381785,6 +381872,11 @@ func (s *Store) sqlOpen(x *SQLFrom, name string, heads map[string]*bundleRoot) (
 	if r := heads[from.ID]; from.Generation == 0 && r != nil {
 		from.Generation = r.gen
 	}
+	if from.Kind == "records" && len(from.Fields) == 0 { // documents (section 16zz33)
+		if r, err := s.RecordsRootAt(from.ID, from.Generation); err == nil && r.Schema == 0 && !idxDerived(r.Note) {
+			from.Fields = []tqField{{Name: docKeyField, Type: sqlText, Key: 1}, {Name: docField, Type: sqlText, Doc: true}}
+		}
+	}
 	t, err := s.RelationOpen(from)
 	if errors.Is(err, errRecordsConflict) {
 		err = fmt.Errorf("%w: %v", errSQLCut, err)
@@ -381800,6 +381892,9 @@ func (s *Store) sqlOpen(x *SQLFrom, name string, heads map[string]*bundleRoot) (
 		if t.typed != nil {
 			z := &t.typed.schema.Fields[i]
 			g.null = z.Nullable || z.Optional
+		} else if i < len(from.Fields) {
+			g.doc = from.Fields[i].Doc
+			g.null = from.Fields[i].Key == 0 && !g.doc
 		} else if t.graph != nil {
 			g.null = !slices.Contains([]string{gphFieldID, "_labels", "_type", "_from", "_to"}, f.Name)
 		} else if t.ice != nil {
@@ -382143,6 +382238,12 @@ func (x *sqlExec) node(e *sqlExpr, at map[int]int) (*relNode, error) {
 	t := sqlPhys(e.typ)
 	if e.op == "row" {
 		return sqlEach(t, false, e.row, kids...), nil
+	}
+	if e.op == "json" {
+		n := &relNode{op: "json", typ: t, kids: kids, field: -1, doc: e.doc}
+		n.join()
+		n.fails = n.fails || e.risky
+		return n, nil
 	}
 	from := func(i int) TypedType { return e.kids[i].typ }
 	plain := func(op string) (*relNode, error) {
@@ -382616,7 +382717,7 @@ func (x *sqlExec) nodes(conj []*sqlExpr, at map[int]int) (out []*relNode, err er
 		r := 0
 		sqlWalk(e, func(y *sqlExpr) {
 			switch y.op {
-			case "like", "substring", "||":
+			case "like", "substring", "||", "json":
 				r = 2
 			case "col", "lit", "param", "=", "<>", "<", "<=", ">", ">=", "in", "isnull", "not":
 			default:
@@ -383168,6 +383269,8 @@ func (x *sqlExec) flow(r *sqlRel) (*sqlFlow, error) {
 		return x.meetFlow(r)
 	case "steps":
 		return x.stepsFlow(r)
+	case "json":
+		return x.tableFlow(r)
 	case "nearest":
 		return x.nearestFlow(r)
 	case "union":
@@ -397990,7 +398093,7 @@ func (b *sqlBinder) scanOf(src *sqlSource) *sqlRel {
 	r := &sqlRel{op: "scan", src: src}
 	for i, x := range src.fields {
 		r.out, r.fields = append(r.out, b.column(x.name, x.typ, x.null)), append(r.fields, i)
-		b.cols[len(b.cols)-1].why = x.why
+		b.cols[len(b.cols)-1].why, b.cols[len(b.cols)-1].doc = x.why, x.doc
 	}
 	return r
 }
@@ -400824,7 +400927,7 @@ func (x *sqlExec) sides(r *sqlRel) (l, z *sqlFlow, err error) {
 
 // gtUnsure reports rows whose number nobody can know before paths were followed.
 func gtUnsure(r *sqlRel) bool {
-	return r.op == "hop" || r.op == "steps" || slices.ContainsFunc(r.in, gtUnsure)
+	return r.op == "hop" || r.op == "steps" || r.op == "json" || slices.ContainsFunc(r.in, gtUnsure)
 }
 
 // gtSize is how many rows the scan below r has that gives a column.
@@ -419383,6 +419486,3216 @@ func runRDF(args []string) {
 		fmt.Fprintf(os.Stderr, "zeros3: rdf: %s\n", strings.TrimPrefix(strings.TrimPrefix(err.Error(), "records: "), "rdf: "))
 		os.Exit(1)
 	}
+}
+
+// =============================================================================
+// 16zz33. Documents in queries: nested values, arrays as rows, and files of documents (`zeros3 sql`, `zeros3 records load|dump`, DF271)
+//
+// A document is a JSON text (RFC 8259): the value of a record of a collection without a schema, or a text that any source of section 16zz21 has. Queries ask
+// it by the standard's SQL/JSON, a part of it: paths, JSON_EXISTS, JSON_VALUE, JSON_QUERY, IS JSON, and JSON_TABLE, which makes rows of arrays. So documents take
+// part in joins, groups, orders, cuts and kept answers as all else does, and no language of its own is needed.
+//
+// A source without a schema and without declared fields has the columns _id (the record's key, a text) and _doc (the document, its own bytes as a text). With declared
+// fields one of them may be the document ("document": true).
+//
+// Paths. [lax|strict] $ and steps: .name ."name" .* [n] [n to m] [last] [last - n] [n, m] [*] ? (condition). A condition: == != <> < <= > >= between
+// paths from @ or $, numbers, texts, true, false, null and $names given by PASSING; && || !(..) exists(path), starts with, (..) is unknown. Regular expressions,
+// arithmetic and methods are refused by name.
+//
+//	lax        (the default) a step to a member, and a condition, look into an array's elements, one level; [..] takes what is no array as an array of it;
+//	           what is not there gives nothing
+//	strict     none of that: each of these is an error, which ON ERROR decides
+//	one filter is about one element: $.a[*] ? (@.x == 1 && @.y == 2) is true if one element has both. Two paths in two conditions are not: $.a[*].x may
+//	           be 1 in one element and $.a[*].y 2 in another. In lax mode this holds for arrays below, too: @.b.c == 1 && @.b.d == 2, where b is an array, may
+//	           be met by two elements of b; exists(@.b[*] ? (@.c == 1 && @.d == 2)) asks for one
+//	unknown    a comparison of values of two kinds (a text with a number), or of an object or array. null equals null and is otherwise != to all. A condition
+//	           that is unknown takes nothing
+//	numbers    compare by value, exactly, whatever their length: 1, 1.0 and 10e-1 are equal; 0.1 is a tenth
+//	texts      compare by the bytes of their UTF-8, with their escapes resolved
+//	names      of members that an object has more than once the last counts (as encoding/json and jsonb have it)
+//
+// Three things that SQL has only one word for. Missing is no item: JSON_VALUE gives ON EMPTY (NULL), JSON_EXISTS false. JSON's null is an item: JSON_EXISTS is true,
+// JSON_VALUE gives NULL, JSON_QUERY the text null. A value of another type is an error: ON ERROR (NULL; JSON_EXISTS: FALSE). JSON_VALUE RETURNING takes a number
+// into an integer if it is one (1.0 is 1), into decimals rounded half away from zero, and a text as CAST does. As text a number keeps the digits it is written with.
+// JSON_QUERY gives the bytes of the document. A text that is no JSON is such an error, too, but not a document of a collection: that ends the query, as
+// a record that is not what was declared does.
+//
+// JSON_TABLE (doc, path COLUMNS (..)) stands in FROM after the source that has doc, and is joined to it: each item of the path gives a row beside the row
+// it is from (its multiplicity is that of items: duplicates stay). FOR ORDINALITY counts from 1, anew for each item above. NESTED PATH gives a row for each item below;
+// several of them one after the other, with NULL in each other's columns, and no product; an item without any gives one row with NULLs. LEFT JOIN JSON_TABLE
+// (..) ON TRUE keeps a row whose document has no item. Items come in the order of the document, but an answer has an order only where ORDER BY says so.
+//
+// Carrying out. A text is read once per batch into a table of its nodes (djNode: kind, place, where what follows it is), which checks all of it; paths walk that
+// table and never copy. Conditions on columns of JSON_TABLE, where they compare a column with a literal, also say something of the document: that some item has such a
+// value in all these columns at once. That is asked where documents are read (by all workers, before the rest), and again of each row. It only leaves documents out.
+//
+// Files. `records load` makes one generation of NDJSON (or texts one after the other) or of a JSON array, or nothing; its documents are the file's bytes, without what
+// is between them. A key is what paths say (a text or a whole number of the document), or the document's number. `records dump` writes them back in the order of keys;
+// in lines a document that spans several is put on one (line breaks between its tokens go, no other byte). Both print a digest of keys and documents, which anyone can compute:
+//
+//	SHA-256 over, for each document in the order of keys: u32 bytes of the key, little-endian | the key | SHA-256 of the document's bytes
+// =============================================================================
+
+const (
+	djMaxDepth = 10_000 // as encoding/json has it
+	djMaxPath  = 1 << 16
+	djMaxDeep  = 64      // of conditions, and of NESTED
+	djMemoMax  = 1 << 17 // nodes that a batch keeps
+
+	docKeyField = "_id"
+	docField    = "_doc"
+)
+
+var (
+	errDocText   = errors.New("documents: not a JSON text")
+	errDocValue  = errors.New("documents: no such value")
+	errDocuments = errors.New("documents: invalid argument")
+)
+
+// ---- a text as nodes ------------------------------------------------------------------------------
+
+// djNode is a value of a document, or the name of a member, which comes before its value. Names and values are in the order of the text.
+type djNode struct {
+	off, end uint32 // its text, with quotes
+	next     uint32 // the first node that is not below it
+	kind     byte   // '{' '[' '"' '0' (a number) 't' 'f' 'n', 'k' (a name)
+	esc      bool   // a text or name with escapes
+}
+
+// djDoc is a document that was read.
+type djDoc struct {
+	text  []byte
+	nodes []djNode
+}
+
+func djBad(at int, format string, a ...any) error {
+	return fmt.Errorf("%w: at byte %d: %s", errDocText, at, fmt.Sprintf(format, a...))
+}
+
+// djRead appends the nodes of the value at the start of b, after space, to nodes, and says where it ends. Nodes name each other from the first that is
+// appended. What is not as RFC 8259 has it is an error, and so are bytes that are not UTF-8 and \u escapes of half a surrogate pair, which are no text.
+func djRead(b []byte, nodes []djNode) ([]djNode, int, error) {
+	if len(b) > math.MaxUint32>>1 {
+		return nodes, 0, djBad(0, "too long")
+	}
+	base := len(nodes)
+	var room [32]uint32
+	open := room[:0] // objects and arrays around
+	i := 0
+	space := func() {
+		for i < len(b) && (b[i] == ' ' || b[i] == '\n' || b[i] == '\r' || b[i] == '\t') {
+			i++
+		}
+	}
+	str := func(kind byte) error {
+		end, esc, err := djString(b, i)
+		if err != nil {
+			return err
+		}
+		nodes = append(nodes, djNode{uint32(i), uint32(end), uint32(len(nodes) - base + 1), kind, esc})
+		i = end
+		return nil
+	}
+	name := func() error {
+		if i >= len(b) || b[i] != '"' {
+			return djBad(i, "expected a member's name")
+		}
+		if err := str('k'); err != nil {
+			return err
+		}
+		if space(); i >= len(b) || b[i] != ':' {
+			return djBad(i, "expected a colon")
+		}
+		i++
+		return nil
+	}
+	for {
+		if space(); i >= len(b) {
+			return nodes, i, djBad(i, "the text ends before its value does")
+		}
+		switch c := b[i]; {
+		case c == '"':
+			if err := str('"'); err != nil {
+				return nodes, i, err
+			}
+		case c == '{' || c == '[':
+			if len(open) == djMaxDepth {
+				return nodes, i, djBad(i, "more than %d deep", djMaxDepth)
+			}
+			open = append(open, uint32(len(nodes)-base))
+			nodes = append(nodes, djNode{off: uint32(i), kind: c})
+			i++
+			if space(); i < len(b) && b[i] == c+2 { // } and ] are two after { and [
+				break
+			}
+			if c == '{' {
+				if err := name(); err != nil {
+					return nodes, i, err
+				}
+			}
+			continue
+		case c == '-' || c >= '0' && c <= '9':
+			end := djNumber(b, i)
+			if end < 0 {
+				return nodes, i, djBad(i, "a number that is none")
+			}
+			nodes = append(nodes, djNode{uint32(i), uint32(end), uint32(len(nodes) - base + 1), '0', false})
+			i = end
+		default:
+			word := ""
+			switch c {
+			case 't':
+				word = "true"
+			case 'f':
+				word = "false"
+			case 'n':
+				word = "null"
+			}
+			if word == "" || len(b)-i < len(word) || string(b[i:i+len(word)]) != word {
+				return nodes, i, djBad(i, "expected a value")
+			}
+			nodes = append(nodes, djNode{uint32(i), uint32(i + len(word)), uint32(len(nodes) - base + 1), c, false})
+			i += len(word)
+		}
+		for { // what comes after a value
+			if len(open) == 0 {
+				return nodes, i, nil
+			}
+			at := open[len(open)-1]
+			n := &nodes[base+int(at)]
+			if space(); i >= len(b) {
+				return nodes, i, djBad(i, "the text ends before its value does")
+			}
+			if b[i] == n.kind+2 {
+				i++
+				n.end, n.next = uint32(i), uint32(len(nodes)-base)
+				open = open[:len(open)-1]
+				continue
+			}
+			if b[i] != ',' {
+				return nodes, i, djBad(i, "expected a comma, or the end of %s", map[byte]string{'{': "an object", '[': "an array"}[n.kind])
+			}
+			i++
+			if n.kind == '{' {
+				space()
+				if err := name(); err != nil {
+					return nodes, i, err
+				}
+			}
+			break
+		}
+	}
+}
+
+// djParse reads a text that is one document, with space around it.
+func djParse(b []byte, nodes []djNode) ([]djNode, error) {
+	if !utf8.Valid(b) {
+		return nodes, djBad(0, "not UTF-8")
+	}
+	nodes, i, err := djRead(b, nodes)
+	if err != nil {
+		return nodes, err
+	}
+	for ; i < len(b); i++ {
+		if b[i] != ' ' && b[i] != '\n' && b[i] != '\r' && b[i] != '\t' {
+			return nodes, djBad(i, "something after the value")
+		}
+	}
+	return nodes, nil
+}
+
+// djString says where the string that begins at b[i] ends, and whether it has escapes.
+func djString(b []byte, i int) (end int, esc bool, err error) {
+	const ones, high = 0x0101010101010101, 0x8080808080808080
+	for i++; ; {
+		for len(b)-i >= 8 { // eight bytes without a quote, a backslash or a control character
+			w := binary.LittleEndian.Uint64(b[i:])
+			q, s := w^(ones*'"'), w^(ones*'\\')
+			if ((q-ones)&^q|(s-ones)&^s|(w-ones*0x20)&^w)&high != 0 {
+				break
+			}
+			i += 8
+		}
+		if i >= len(b) {
+			return i, esc, djBad(i, "a string does not end")
+		}
+		switch c := b[i]; {
+		case c == '"':
+			return i + 1, esc, nil
+		case c < 0x20:
+			return i, esc, djBad(i, "a control character in a string")
+		case c == '\\':
+			esc = true
+			if i+1 >= len(b) {
+				return i, esc, djBad(i, "a string does not end")
+			}
+			switch b[i+1] {
+			case '"', '\\', '/', 'b', 'f', 'n', 'r', 't':
+				i += 2
+			case 'u':
+				u := djHex(b, i)
+				if u < 0 {
+					return i, esc, djBad(i, "an escape that is none")
+				}
+				if u >= 0xd800 && u < 0xe000 {
+					if l := djHex(b, i+6); u >= 0xdc00 || l < 0xdc00 || l >= 0xe000 {
+						return i, esc, djBad(i, "half a surrogate pair")
+					}
+					i += 6
+				}
+				i += 6
+			default:
+				return i, esc, djBad(i, "an escape that is none")
+			}
+		default:
+			i++
+		}
+	}
+}
+
+// djHex is the number of the escape \uXXXX at b[i]; -1: there is none.
+func djHex(b []byte, i int) int {
+	if i+6 > len(b) || b[i] != '\\' || b[i+1] != 'u' {
+		return -1
+	}
+	n := 0
+	for _, c := range b[i+2 : i+6] {
+		switch {
+		case c >= '0' && c <= '9':
+			n = n<<4 | int(c-'0')
+		case c|0x20 >= 'a' && c|0x20 <= 'f':
+			n = n<<4 | int(c|0x20-'a'+10)
+		default:
+			return -1
+		}
+	}
+	return n
+}
+
+// djNumber says where the number at b[i] ends; -1: it is none.
+func djNumber(b []byte, i int) int {
+	digits := func() bool {
+		from := i
+		for i < len(b) && b[i] >= '0' && b[i] <= '9' {
+			i++
+		}
+		return i > from
+	}
+	if b[i] == '-' {
+		i++
+	}
+	if i < len(b) && b[i] == '0' {
+		i++
+	} else if !digits() {
+		return -1
+	}
+	if i < len(b) && b[i] == '.' {
+		if i++; !digits() {
+			return -1
+		}
+	}
+	if i < len(b) && b[i]|0x20 == 'e' {
+		if i++; i < len(b) && (b[i] == '+' || b[i] == '-') {
+			i++
+		}
+		if !digits() {
+			return -1
+		}
+	}
+	if i < len(b) && (b[i] >= '0' && b[i] <= '9' || b[i]|0x20 >= 'a' && b[i]|0x20 <= 'z' || b[i] == '.') {
+		return -1
+	}
+	return i
+}
+
+// djUnescape is a string, without its quotes, with its escapes resolved. They were checked.
+func djUnescape(s []byte) []byte {
+	out := make([]byte, 0, len(s))
+	for i := 0; i < len(s); {
+		j := bytes.IndexByte(s[i:], '\\')
+		if j < 0 {
+			return append(out, s[i:]...)
+		}
+		out = append(out, s[i:i+j]...)
+		i += j
+		switch c := s[i+1]; c {
+		case 'u':
+			r := rune(djHex(s, i))
+			if i += 6; r >= 0xd800 && r < 0xe000 {
+				r = utf16.DecodeRune(r, rune(djHex(s, i)))
+				i += 6
+			}
+			out = utf8.AppendRune(out, r)
+			continue
+		case 'b':
+			out = append(out, '\b')
+		case 'f':
+			out = append(out, '\f')
+		case 'n':
+			out = append(out, '\n')
+		case 'r':
+			out = append(out, '\r')
+		case 't':
+			out = append(out, '\t')
+		default:
+			out = append(out, c)
+		}
+		i += 2
+	}
+	return out
+}
+
+// raw is the text of a node as the document has it.
+func (d *djDoc) raw(n uint32) []byte { return d.text[d.nodes[n].off:d.nodes[n].end] }
+
+// str is a string or name with its escapes resolved.
+func (d *djDoc) str(n uint32) []byte {
+	x := &d.nodes[n]
+	s := d.text[x.off+1 : x.end-1]
+	if x.esc {
+		return djUnescape(s)
+	}
+	return s
+}
+
+// member is the value of the last member of a name; 0: there is none (the document itself is no member).
+func (d *djDoc) member(n uint32, name string) (v uint32) {
+	for k := n + 1; k < d.nodes[n].next; k = d.nodes[k+1].next {
+		x := &d.nodes[k]
+		if !x.esc && int(x.end-x.off) != len(name)+2 {
+			continue
+		}
+		if string(d.str(k)) == name {
+			v = k + 1
+		}
+	}
+	return v
+}
+
+// ---- numbers and values ---------------------------------------------------------------------------------
+
+// djDigits is a number of a text as its digits, without zeros at either end, and the place of the point: 0.DIGITS * 10^exp. Zero has no digits.
+func djDigits(s []byte) (neg bool, digits []byte, exp int64) {
+	if s[0] == '-' {
+		neg, s = true, s[1:]
+	}
+	if i := bytes.IndexAny(s, "eE"); i >= 0 {
+		e := s[i+1:]
+		minus := e[0] == '-'
+		if e[0] == '-' || e[0] == '+' {
+			e = e[1:]
+		}
+		for _, c := range e {
+			if exp = exp*10 + int64(c-'0'); exp > 1<<40 { // no text is so long that this matters
+				exp = 1 << 40
+			}
+		}
+		if s = s[:i]; minus {
+			exp = -exp
+		}
+	}
+	if i := bytes.IndexByte(s, '.'); i >= 0 {
+		exp += int64(i)
+		digits = append(append(make([]byte, 0, len(s)), s[:i]...), s[i+1:]...)
+	} else {
+		exp += int64(len(s))
+		digits = s
+	}
+	for len(digits) > 0 && digits[0] == '0' {
+		digits, exp = digits[1:], exp-1
+	}
+	if digits = bytes.TrimRight(digits, "0"); len(digits) == 0 {
+		return false, nil, 0
+	}
+	return neg, digits, exp
+}
+
+// djSmall is a whole number of at most 18 digits that is written as one.
+func djSmall(s []byte) (n int64, ok bool) {
+	neg := s[0] == '-'
+	if neg {
+		s = s[1:]
+	}
+	if len(s) > 18 {
+		return 0, false
+	}
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return 0, false
+		}
+		n = n*10 + int64(c-'0')
+	}
+	if neg {
+		n = -n
+	}
+	return n, true
+}
+
+// djCompare orders two numbers by value, exactly.
+func djCompare(a, b []byte) int {
+	if x, ok := djSmall(a); ok {
+		if y, ok := djSmall(b); ok {
+			return cmp.Compare(x, y)
+		}
+	}
+	na, da, ea := djDigits(a)
+	nb, db, eb := djDigits(b)
+	sign := func(neg bool, d []byte) int {
+		if len(d) == 0 {
+			return 0
+		}
+		return 1 - 2*b2i(neg)
+	}
+	sa, sb := sign(na, da), sign(nb, db)
+	if sa != sb || sa == 0 {
+		return cmp.Compare(sa, sb)
+	}
+	return sa * cmp.Or(cmp.Compare(ea, eb), bytes.Compare(da, db))
+}
+
+// djScalar is a value that is no object or array: of a path, a request or a document.
+type djScalar struct {
+	kind byte   // '"' '0' 't' 'f' 'n', as nodes have them; '{' or '[': no scalar
+	s    []byte // '"': the text, escapes resolved; '0': the number as it is written
+}
+
+func (d *djDoc) scalar(n uint32) djScalar {
+	switch k := d.nodes[n].kind; k {
+	case '"':
+		return djScalar{k, d.str(n)}
+	case '0':
+		return djScalar{k, d.raw(n)}
+	default:
+		return djScalar{kind: k}
+	}
+}
+
+// djScalarOf is a value of a query as one of JSON.
+func djScalarOf(t TypedType, v *TypedValue) (x djScalar, ok bool) {
+	if v.State != TypedPresent || t.Kind == 0 {
+		return djScalar{kind: 'n'}, true
+	}
+	switch {
+	case t.Kind == TypedText:
+		return djScalar{'"', v.B}, true
+	case t.Kind == TypedBool:
+		return djScalar{kind: map[bool]byte{true: 't', false: 'f'}[v.Num.lo != 0]}, true
+	case t.Kind == TypedDecimal:
+		return djScalar{'0', []byte(typedDecimalText(v.Num, int(t.Scale)))}, true
+	case sqlInteger(t):
+		return djScalar{'0', []byte(tqBig(v.Num).String())}, true
+	case sqlFloats(t) && !math.IsNaN(v.F) && !math.IsInf(v.F, 0):
+		return djScalar{'0', strconv.AppendFloat(nil, v.F, 'g', -1, 64)}, true
+	}
+	return x, false
+}
+
+const djFalse, djTrue, djUnknown = 0, 1, 2
+
+// djJudge compares two values as a path's condition does.
+func djJudge(op string, a, b djScalar) int {
+	c := 0
+	switch {
+	case a.kind == 'n' || b.kind == 'n':
+		if a.kind != b.kind {
+			return b2i(op == "!=")
+		}
+	case a.kind == '{' || a.kind == '[' || b.kind == '{' || b.kind == '[':
+		return djUnknown
+	case a.kind == '"' && b.kind == '"':
+		c = bytes.Compare(a.s, b.s)
+	case a.kind == '0' && b.kind == '0':
+		c = djCompare(a.s, b.s)
+	case a.kind != '"' && a.kind != '0' && b.kind != '"' && b.kind != '0':
+		c = b2i(a.kind == 't') - b2i(b.kind == 't')
+	default:
+		return djUnknown
+	}
+	switch op {
+	case "==":
+		return b2i(c == 0)
+	case "!=":
+		return b2i(c != 0)
+	case "<":
+		return b2i(c < 0)
+	case "<=":
+		return b2i(c <= 0)
+	case ">":
+		return b2i(c > 0)
+	}
+	return b2i(c >= 0)
+}
+
+// djInto makes a value of type t of a scalar, or says why it has none. null is null.
+func djInto(t TypedType, x djScalar) (v TypedValue, err error) {
+	no := func(why string) (TypedValue, error) {
+		return v, fmt.Errorf("%w: %s is no %s%s", errDocValue, x, sqlTypeName(t), why)
+	}
+	switch x.kind {
+	case 'n':
+		return TypedValue{State: TypedNull}, nil
+	case '{', '[':
+		return no("")
+	case 't', 'f':
+		switch t.Kind {
+		case TypedBool:
+			return TypedBoolean(x.kind == 't'), nil
+		case TypedText:
+			return TypedBytes(map[byte]string{'t': "true", 'f': "false"}[x.kind]), nil
+		}
+		return no("")
+	case '"':
+		if t.Kind == TypedText {
+			return TypedValue{State: TypedPresent, B: x.s, Size: int64(len(x.s))}, nil
+		}
+		y, err := sqlParseText(t, string(x.s))
+		if err != nil {
+			return no("")
+		}
+		return sqlPhysValue(t, y), nil
+	}
+	switch {
+	case t.Kind == TypedText:
+		return TypedValue{State: TypedPresent, B: x.s, Size: int64(len(x.s))}, nil
+	case sqlFloats(t):
+		f, err := strconv.ParseFloat(string(x.s), map[bool]int{true: 32, false: 64}[t.Kind == TypedFloat32])
+		if err != nil {
+			return no(": out of range")
+		}
+		return TypedFloat(f), nil
+	case sqlExact(t):
+		if n, ok := djSmall(x.s); ok && sqlInteger(t) {
+			v = TypedInt(n)
+		} else {
+			neg, digits, exp := djDigits(x.s)
+			exp += int64(t.Scale) // of the unscaled number
+			if exp > 39 {
+				return no(": out of range")
+			}
+			n := new(big.Int)
+			if exp >= 0 {
+				whole := digits[:min(int(exp), len(digits))]
+				n.SetString("0"+string(whole)+strings.Repeat("0", int(exp)-len(whole)), 10)
+			}
+			if int64(len(digits)) > exp { // digits are left
+				if sqlInteger(t) {
+					return no("")
+				}
+				if exp >= 0 && digits[exp] >= '5' {
+					n.Add(n, big.NewInt(1))
+				}
+			}
+			if n.CmpAbs(tqBig(typedPow10[38])) >= 0 {
+				return no(": out of range")
+			}
+			if neg {
+				n.Neg(n)
+			}
+			v = TypedValue{State: TypedPresent, Num: sqlOfBig(n)}
+		}
+		if t.holds(&v) != nil {
+			return no(": out of range")
+		}
+		return v, nil
+	}
+	return no("")
+}
+
+func (x djScalar) String() string {
+	switch x.kind {
+	case '"':
+		return strconv.Quote(string(x.s[:min(len(x.s), 64)]))
+	case '0':
+		return string(x.s[:min(len(x.s), 64)])
+	}
+	return map[byte]string{'t': "true", 'f': "false", 'n': "null", '{': "an object", '[': "an array"}[x.kind]
+}
+
+// ---- paths ----------------------------------------------------------------------------------------------
+
+type djPlace struct {
+	last bool // n before the last
+	n    int64
+}
+
+type djStep struct {
+	op   byte // 'm' a member, 'w' .*, 'a' [*], 'i' places, '?' a condition
+	name string
+	subs [][2]djPlace
+	pred *djPred
+}
+
+// djPath is a path that was read. Its steps begin at the document, or ('@') at the item that a condition is about.
+type djPath struct {
+	strict bool
+	from   byte
+	steps  []djStep
+}
+
+type djPred struct {
+	op   string // && || ! unknown exists starts == != < <= > >=
+	kids []*djPred
+	l, r *djOperand
+}
+
+type djOperand struct {
+	path  *djPath
+	value djScalar
+	name  int // given by PASSING; -1: none
+}
+
+type djPathParser struct {
+	s      string
+	i      int
+	strict bool
+	names  []string // PASSING
+	used   []bool
+	deep   int
+}
+
+func (p *djPathParser) fail(format string, a ...any) error {
+	return fmt.Errorf("path %q, at %d: %s", p.s, p.i+1, fmt.Sprintf(format, a...))
+}
+
+func (p *djPathParser) space() {
+	for p.i < len(p.s) && strings.IndexByte(" \t\r\n", p.s[p.i]) >= 0 {
+		p.i++
+	}
+}
+
+func djWordByte(c byte, first bool) bool {
+	return c == '_' || c >= 0x80 || c|0x20 >= 'a' && c|0x20 <= 'z' || !first && c >= '0' && c <= '9'
+}
+
+// word is the word at this place, which it does not pass.
+func (p *djPathParser) word() string {
+	p.space()
+	j := p.i
+	for j < len(p.s) && djWordByte(p.s[j], j == p.i) {
+		j++
+	}
+	return p.s[p.i:j]
+}
+
+func (p *djPathParser) took(t string) bool {
+	if p.space(); !strings.HasPrefix(p.s[p.i:], t) {
+		return false
+	}
+	if djWordByte(t[0], true) && p.word() != t {
+		return false
+	}
+	p.i += len(t)
+	return true
+}
+
+func (p *djPathParser) want(t string) error {
+	if !p.took(t) {
+		return p.fail("expected %s", t)
+	}
+	return nil
+}
+
+// djPathOf reads a path. names are those that it may use; used says which it does.
+func djPathOf(s string, names []string) (_ *djPath, used []bool, err error) {
+	if len(s) > djMaxPath || !utf8.ValidString(s) {
+		return nil, nil, errors.New("a path is UTF-8, and not so long")
+	}
+	p := &djPathParser{s: s, names: names, used: make([]bool, len(names))}
+	if p.took("strict") {
+		p.strict = true
+	} else {
+		p.took("lax")
+	}
+	if p.space(); p.i >= len(s) || s[p.i] != '$' {
+		return nil, nil, p.fail("a path begins with $")
+	}
+	x, err := p.path()
+	if err != nil {
+		return nil, nil, err
+	}
+	if p.space(); p.i < len(s) {
+		if strings.IndexByte("=!<>&|", s[p.i]) >= 0 {
+			return nil, nil, p.fail("a condition stands in ? (..)")
+		}
+		return nil, nil, p.refuse()
+	}
+	return x, p.used, nil
+}
+
+// refuse is the error for what goes on after a path or value.
+func (p *djPathParser) refuse() error {
+	if p.i < len(p.s) && strings.IndexByte("+-*/%", p.s[p.i]) >= 0 {
+		return fmt.Errorf("%w: %w", errSQLOffers, p.fail("arithmetic"))
+	}
+	return p.fail("unexpected %q", p.s[p.i:min(len(p.s), p.i+8)])
+}
+
+// path reads what begins with $ or @.
+func (p *djPathParser) path() (*djPath, error) {
+	x := &djPath{strict: p.strict, from: p.s[p.i]}
+	p.i++
+	for {
+		p.space()
+		if p.i >= len(p.s) {
+			return x, nil
+		}
+		switch c := p.s[p.i]; c {
+		case '.':
+			p.i++
+			if p.took("*") {
+				if p.i < len(p.s) && p.s[p.i] == '*' {
+					return nil, fmt.Errorf("%w: %w", errSQLOffers, p.fail(".**"))
+				}
+				x.steps = append(x.steps, djStep{op: 'w'})
+				continue
+			}
+			var name string
+			if p.space(); p.i < len(p.s) && p.s[p.i] == '"' {
+				var err error
+				if name, err = p.text(); err != nil {
+					return nil, err
+				}
+			} else if name = p.word(); name == "" {
+				return nil, p.fail("expected a member's name, in quotes if it is no word")
+			} else if p.i += len(name); p.took("(") {
+				return nil, fmt.Errorf("%w: %w", errSQLOffers, p.fail("the method %s()", name))
+			}
+			x.steps = append(x.steps, djStep{op: 'm', name: name})
+		case '[':
+			if p.i++; p.took("*") {
+				if err := p.want("]"); err != nil {
+					return nil, err
+				}
+				x.steps = append(x.steps, djStep{op: 'a'})
+				continue
+			}
+			s := djStep{op: 'i'}
+			for {
+				from, err := p.place()
+				if err != nil {
+					return nil, err
+				}
+				to := from
+				if p.took("to") {
+					if to, err = p.place(); err != nil {
+						return nil, err
+					}
+				}
+				if s.subs = append(s.subs, [2]djPlace{from, to}); !p.took(",") {
+					break
+				}
+			}
+			if err := p.want("]"); err != nil {
+				return nil, err
+			}
+			x.steps = append(x.steps, s)
+		case '?':
+			p.i++
+			if err := p.want("("); err != nil {
+				return nil, err
+			}
+			c, err := p.or()
+			if err != nil {
+				return nil, err
+			}
+			if err := p.want(")"); err != nil {
+				return nil, err
+			}
+			x.steps = append(x.steps, djStep{op: '?', pred: c})
+		default:
+			return x, nil
+		}
+	}
+}
+
+func (p *djPathParser) place() (x djPlace, err error) {
+	number := func() (int64, error) {
+		p.space()
+		j := p.i
+		for j < len(p.s) && p.s[j] >= '0' && p.s[j] <= '9' {
+			j++
+		}
+		n, err := strconv.ParseInt(p.s[p.i:j], 10, 32)
+		if err != nil {
+			return 0, p.fail("expected a place in an array: a whole number, last, or last - n")
+		}
+		p.i = j
+		return n, nil
+	}
+	if x.last = p.took("last"); x.last && !p.took("-") {
+		return x, nil
+	}
+	x.n, err = number()
+	return x, err
+}
+
+// text reads a string as JSON has them.
+func (p *djPathParser) text() (string, error) {
+	end, esc, err := djString([]byte(p.s), p.i)
+	if err != nil {
+		return "", p.fail("a string that is none")
+	}
+	s := p.s[p.i+1 : end-1]
+	if p.i = end; esc {
+		s = string(djUnescape([]byte(s)))
+	}
+	return s, nil
+}
+
+func (p *djPathParser) or() (*djPred, error)  { return p.chain("||", p.and) }
+func (p *djPathParser) and() (*djPred, error) { return p.chain("&&", p.pred) }
+
+func (p *djPathParser) chain(op string, part func() (*djPred, error)) (*djPred, error) {
+	l, err := part()
+	if err != nil {
+		return nil, err
+	}
+	for p.took(op) {
+		r, err := part()
+		if err != nil {
+			return nil, err
+		}
+		if l.op == op {
+			l.kids = append(l.kids, r)
+		} else {
+			l = &djPred{op: op, kids: []*djPred{l, r}}
+		}
+	}
+	return l, nil
+}
+
+func (p *djPathParser) pred() (*djPred, error) {
+	if p.deep++; p.deep > djMaxDeep {
+		return nil, p.fail("more than %d deep", djMaxDeep)
+	}
+	defer func() { p.deep-- }()
+	if p.took("!") {
+		p.space()
+		if p.i >= len(p.s) || p.s[p.i] != '(' && p.word() != "exists" {
+			return nil, p.fail("! stands before (..) or exists")
+		}
+		k, err := p.pred()
+		if err != nil {
+			return nil, err
+		}
+		return &djPred{op: "!", kids: []*djPred{k}}, nil
+	}
+	if p.took("(") {
+		k, err := p.or()
+		if err != nil {
+			return nil, err
+		}
+		if err := p.want(")"); err != nil {
+			return nil, err
+		}
+		if p.took("is") {
+			if err := p.want("unknown"); err != nil {
+				return nil, err
+			}
+			k = &djPred{op: "unknown", kids: []*djPred{k}}
+		}
+		return k, nil
+	}
+	if p.took("exists") {
+		if err := p.want("("); err != nil {
+			return nil, err
+		}
+		l, err := p.operand()
+		if err != nil {
+			return nil, err
+		}
+		if l.path == nil {
+			return nil, p.fail("exists asks for a path")
+		}
+		return &djPred{op: "exists", l: l}, p.want(")")
+	}
+	l, err := p.operand()
+	if err != nil {
+		return nil, err
+	}
+	x := &djPred{l: l}
+	if p.took("starts") {
+		if err := p.want("with"); err != nil {
+			return nil, err
+		}
+		if x.op, x.r, err = "starts", nil, nil; err == nil {
+			x.r, err = p.operand()
+		}
+		if err == nil && (x.r.path != nil || x.r.name < 0 && x.r.value.kind != '"') {
+			err = p.fail("starts with wants a text, or a name of PASSING")
+		}
+		return x, err
+	}
+	for _, op := range []string{"==", "!=", "<>", "<=", ">=", "<", ">"} {
+		if p.took(op) {
+			if x.op = op; op == "<>" {
+				x.op = "!="
+			}
+			x.r, err = p.operand()
+			return x, err
+		}
+	}
+	if w := p.word(); w == "like_regex" {
+		return nil, fmt.Errorf("%w: %w", errSQLOffers, p.fail("like_regex"))
+	}
+	if p.i < len(p.s) && p.s[p.i] == '=' {
+		return nil, p.fail("equality is ==")
+	}
+	if p.i < len(p.s) && p.s[p.i] != ')' {
+		return nil, p.refuse()
+	}
+	return nil, p.fail("expected a comparison")
+}
+
+func (p *djPathParser) operand() (*djOperand, error) {
+	if p.space(); p.i >= len(p.s) {
+		return nil, p.fail("expected a value")
+	}
+	x := &djOperand{name: -1}
+	switch c := p.s[p.i]; {
+	case c == '$' && p.i+1 < len(p.s) && djWordByte(p.s[p.i+1], true):
+		p.i++
+		w := p.word()
+		if x.name = slices.Index(p.names, w); x.name < 0 {
+			return nil, p.fail("$%s: PASSING does not give it", w)
+		}
+		p.i += len(w)
+		p.used[x.name] = true
+	case c == '$' || c == '@':
+		var err error
+		if p.deep == 0 && c == '@' {
+			return nil, p.fail("@ stands in a condition")
+		}
+		if x.path, err = p.path(); err != nil {
+			return nil, err
+		}
+	case c == '"':
+		s, err := p.text()
+		if err != nil {
+			return nil, err
+		}
+		x.value = djScalar{'"', []byte(s)}
+	case c == '-' || c >= '0' && c <= '9':
+		end := djNumber([]byte(p.s), p.i)
+		if end < 0 {
+			return nil, p.fail("a number that is none")
+		}
+		x.value, p.i = djScalar{'0', []byte(p.s[p.i:end])}, end
+	default:
+		w := p.word()
+		if w != "true" && w != "false" && w != "null" {
+			return nil, p.fail("expected a path, a number, a text, true, false or null")
+		}
+		x.value.kind = w[0]
+		p.i += len(w)
+	}
+	return x, nil
+}
+
+// ---- walking ------------------------------------------------------------------------------------------------
+
+const (
+	djOn  = iota // go on
+	djEnd        // what was wanted was found
+	djErr        // a strict path found another structure
+)
+
+// djWalk walks paths over one document.
+type djWalk struct {
+	*djDoc
+	vars []djScalar
+	root uint32 // what $ is: the document, or in JSON_TABLE the item that a column or nested path begins at
+}
+
+// find calls fn for each item of a path whose $ is node n. fn may ask for others.
+func (w *djWalk) find(p *djPath, n uint32, fn func(uint32) int) int {
+	was := w.root
+	w.root = n
+	r := w.items(p, n, fn)
+	w.root = was
+	return r
+}
+
+// items calls fn for each item of a path from node n (of a path that begins with $: from there).
+func (w *djWalk) items(p *djPath, n uint32, fn func(uint32) int) int {
+	if p.from == '$' {
+		n = w.root
+	}
+	return w.walk(p.strict, p.steps, n, true, fn)
+}
+
+// walk goes on with steps from node n. Only with into does the first of them look into an array.
+func (w *djWalk) walk(strict bool, steps []djStep, n uint32, into bool, fn func(uint32) int) int {
+	if len(steps) == 0 {
+		return fn(n)
+	}
+	s, x := &steps[0], &w.nodes[n]
+	if x.kind == '[' && !strict && into && (s.op == 'm' || s.op == 'w' || s.op == '?') {
+		for k := n + 1; k < x.next; k = w.nodes[k].next {
+			if r := w.walk(strict, steps, k, false, fn); r != djOn {
+				return r
+			}
+		}
+		return djOn
+	}
+	miss := djOn
+	if strict {
+		miss = djErr
+	}
+	switch s.op {
+	case 'm':
+		if x.kind != '{' {
+			return miss
+		}
+		v := w.member(n, s.name)
+		if v == 0 {
+			return miss
+		}
+		return w.walk(strict, steps[1:], v, true, fn)
+	case 'w':
+		if x.kind != '{' {
+			return miss
+		}
+		var seen map[string]uint32 // a name that is there twice counts once
+		for k := n + 1; k < x.next; k = w.nodes[k+1].next {
+			if seen == nil {
+				seen = map[string]uint32{}
+			}
+			seen[string(w.str(k))] = k
+		}
+		for k := n + 1; k < x.next; k = w.nodes[k+1].next {
+			if seen[string(w.str(k))] != k {
+				continue
+			}
+			if r := w.walk(strict, steps[1:], k+1, true, fn); r != djOn {
+				return r
+			}
+		}
+	case 'a':
+		if x.kind != '[' {
+			if strict {
+				return djErr
+			}
+			return w.walk(strict, steps[1:], n, true, fn)
+		}
+		for k := n + 1; k < x.next; k = w.nodes[k].next {
+			if r := w.walk(strict, steps[1:], k, true, fn); r != djOn {
+				return r
+			}
+		}
+	case 'i':
+		size := int64(1)
+		if x.kind == '[' {
+			size = 0
+			for k := n + 1; k < x.next; k = w.nodes[k].next {
+				size++
+			}
+		} else if strict {
+			return djErr
+		}
+		for _, sub := range s.subs {
+			at := [2]int64{sub[0].n, sub[1].n}
+			for i := range sub {
+				if sub[i].last {
+					at[i] = size - 1 - at[i]
+				}
+			}
+			if strict && (at[0] < 0 || at[0] > at[1] || at[1] >= size) {
+				return djErr
+			}
+			i, k := int64(0), n
+			if x.kind == '[' {
+				k = n + 1
+			}
+			for ; i <= min(at[1], size-1); i++ {
+				if i >= at[0] {
+					if r := w.walk(strict, steps[1:], k, true, fn); r != djOn {
+						return r
+					}
+				}
+				k = w.nodes[k].next
+			}
+		}
+	case '?':
+		if w.judge(strict, s.pred, n) == djTrue {
+			return w.walk(strict, steps[1:], n, true, fn)
+		}
+	}
+	return djOn
+}
+
+// each calls fn for the values of an operand; in lax mode an array's elements are values.
+func (w *djWalk) each(strict bool, o *djOperand, n uint32, fn func(djScalar) int) int {
+	if o.path == nil {
+		if o.name >= 0 {
+			return fn(w.vars[o.name])
+		}
+		return fn(o.value)
+	}
+	return w.items(o.path, n, func(k uint32) int {
+		x := &w.nodes[k]
+		if x.kind != '[' || strict {
+			return fn(w.scalar(k))
+		}
+		for k++; k < x.next; k = w.nodes[k].next {
+			if r := fn(w.scalar(k)); r != djOn {
+				return r
+			}
+		}
+		return djOn
+	})
+}
+
+// judge is the truth of a condition for node n.
+func (w *djWalk) judge(strict bool, p *djPred, n uint32) int {
+	switch p.op {
+	case "&&", "||":
+		ends, out := djFalse, djTrue // and ends at what is false
+		if p.op == "||" {
+			ends, out = djTrue, djFalse
+		}
+		for _, k := range p.kids {
+			switch r := w.judge(strict, k, n); r {
+			case ends:
+				return ends
+			case djUnknown:
+				out = djUnknown
+			}
+		}
+		return out
+	case "!":
+		if r := w.judge(strict, p.kids[0], n); r != djUnknown {
+			return 1 - r
+		}
+		return djUnknown
+	case "unknown":
+		return b2i(w.judge(strict, p.kids[0], n) == djUnknown)
+	case "exists":
+		found := djFalse
+		if w.items(p.l.path, n, func(uint32) int {
+			if found = djTrue; strict { // it is to have no error anywhere
+				return djOn
+			}
+			return djEnd
+		}) == djErr {
+			return djUnknown
+		}
+		return found
+	}
+	var right []djScalar
+	var one [1]djScalar
+	if p.r.path == nil {
+		one[0] = p.r.value
+		if p.r.name >= 0 {
+			one[0] = w.vars[p.r.name]
+		}
+		right = one[:]
+	} else if w.each(strict, p.r, n, func(x djScalar) int { right = append(right, x); return djOn }) == djErr {
+		return djUnknown
+	}
+	found, unsure := false, false
+	r := w.each(strict, p.l, n, func(a djScalar) int {
+		for _, b := range right {
+			t := djUnknown
+			if p.op != "starts" {
+				t = djJudge(p.op, a, b)
+			} else if a.kind == '"' && b.kind == '"' {
+				t = b2i(bytes.HasPrefix(a.s, b.s))
+			}
+			if t == djTrue {
+				if found = true; !strict {
+					return djEnd
+				}
+			}
+			unsure = unsure || t == djUnknown
+		}
+		return djOn
+	})
+	switch {
+	case r == djErr || strict && unsure:
+		return djUnknown
+	case found:
+		return djTrue
+	case unsure:
+		return djUnknown
+	}
+	return djFalse
+}
+
+// ---- questions to a document ---------------------------------------------------------------------------------
+
+// djElse is what ON EMPTY or ON ERROR gives.
+type djElse struct {
+	op  byte       // 'n' NULL, 'e' ERROR, 'v' a value
+	val TypedValue // of the type that is returned
+}
+
+// djCall is one of the functions, as it was bound.
+type djCall struct {
+	fn    string // exists, value, query, is, probe
+	path  *djPath
+	typ   TypedType // value: RETURNING
+	wrap  byte      // query: 0, 'u' always in an array, 'c' if there are several
+	bare  bool      // query: a text without its quotes
+	kind  byte      // is: what, 0: any value; 's' a scalar
+	empty djElse
+	bad   djElse
+	probe *djProbe
+	given []TypedType // of PASSING
+	sure  bool        // the document is a record of a collection, and one that is no JSON ends the query
+}
+
+// answer is the function's value for the document w from node n, or the error that the query ends with.
+func (c *djCall) answer(w *djWalk, n uint32) (TypedValue, error) {
+	null := TypedValue{State: TypedNull}
+	or := func(e *djElse, why error) (TypedValue, error) {
+		switch e.op {
+		case 'e':
+			return null, why
+		case 'v':
+			return e.val, nil
+		}
+		return null, nil
+	}
+	switch c.fn {
+	case "probe":
+		return TypedBoolean(c.probe.holds(w, n)), nil
+	case "is":
+		k := w.nodes[n].kind
+		return TypedBoolean(c.kind == 0 || c.kind == k || c.kind == 's' && k != '{' && k != '['), nil
+	case "exists":
+		found := false
+		r := w.find(c.path, n, func(uint32) int {
+			if found = true; c.path.strict {
+				return djOn
+			}
+			return djEnd
+		})
+		if r == djErr {
+			return or(&c.bad, fmt.Errorf("%w: a strict path found another structure", errDocValue))
+		}
+		return TypedBoolean(found), nil
+	}
+	var first uint32
+	count := 0
+	var l []uint32
+	if w.find(c.path, n, func(k uint32) int {
+		if count++; count == 1 {
+			first = k
+		} else if c.wrap == 0 {
+			return djEnd
+		}
+		if c.wrap != 0 {
+			l = append(l, k)
+		}
+		return djOn
+	}) == djErr {
+		return or(&c.bad, fmt.Errorf("%w: a strict path found another structure", errDocValue))
+	}
+	if count == 0 {
+		return or(&c.empty, fmt.Errorf("%w: the path finds nothing", errDocValue))
+	}
+	if count > 1 && c.wrap == 0 {
+		return or(&c.bad, fmt.Errorf("%w: the path finds more than one item", errDocValue))
+	}
+	if c.fn == "value" {
+		v, err := djInto(c.typ, w.scalar(first))
+		if err != nil {
+			return or(&c.bad, err)
+		}
+		return v, nil
+	}
+	if c.wrap == 'u' || count > 1 {
+		b := []byte{'['}
+		for i, k := range l {
+			if i > 0 {
+				b = append(b, ',')
+			}
+			b = append(b, w.raw(k)...)
+		}
+		return TypedBytes(append(b, ']')), nil
+	}
+	b := w.raw(first)
+	if c.bare && w.nodes[first].kind == '"' {
+		b = w.str(first)
+	}
+	return TypedValue{State: TypedPresent, B: b, Size: int64(len(b))}, nil
+}
+
+// wrong is the function's value for a text that is no document.
+func (c *djCall) wrong(err error) (TypedValue, error) {
+	switch {
+	case c.fn == "is":
+		return TypedBoolean(false), nil
+	case c.sure:
+		return TypedValue{}, fmt.Errorf("%w: %w", errQueryRow, err)
+	case c.fn == "probe":
+		return TypedBoolean(false), nil
+	case c.bad.op == 'e':
+		return TypedValue{}, err
+	case c.bad.op == 'v':
+		return c.bad.val, nil
+	}
+	return TypedValue{State: TypedNull}, nil
+}
+
+// djProbe is what conditions on columns of JSON_TABLE say of a document: some item of path has all these values, and below it each of in has such an item.
+type djProbe struct {
+	path  *djPath
+	tests []djTest
+	in    []*djProbe
+}
+
+type djTest struct {
+	col *djCall
+	ok  func(*TypedValue) bool // of a value that is there
+}
+
+func (p *djProbe) holds(w *djWalk, n uint32) bool {
+	return w.find(p.path, n, func(k uint32) int {
+		for i := range p.tests {
+			v, err := p.tests[i].col.answer(w, k)
+			if err == nil && (v.State != TypedPresent || !p.tests[i].ok(&v)) {
+				return djOn
+			}
+		}
+		for _, x := range p.in {
+			if !x.holds(w, k) {
+				return djOn
+			}
+		}
+		return djEnd
+	}) == djEnd
+}
+
+// djMemo are the documents of a batch that were read, by row: several functions ask the same ones.
+type djMemo struct {
+	docs  []djDoc
+	bad   []error
+	nodes []djNode
+}
+
+func (m *djMemo) drop() { m.docs, m.bad, m.nodes = m.docs[:0], m.bad[:0], m.nodes[:0] }
+
+func (m *djMemo) read(r int32, text []byte) (*djDoc, error) {
+	if int(r) < len(m.docs) {
+		if d := &m.docs[r]; d.text != nil && len(d.text) == len(text) && (len(text) == 0 || &d.text[0] == &text[0]) {
+			return d, m.bad[r]
+		}
+	} else {
+		n := len(m.docs)
+		m.docs = slices.Grow(m.docs, int(r)+1-n)[:r+1]
+		m.bad = slices.Grow(m.bad, int(r)+1-n)[:r+1]
+		clear(m.docs[n:])
+		clear(m.bad[n:])
+	}
+	if len(m.nodes) > djMemoMax {
+		clear(m.docs)
+		m.nodes = m.nodes[:0]
+	}
+	from := len(m.nodes)
+	if text == nil {
+		text = []byte{}
+	}
+	var err error
+	m.nodes, err = djParse(text, m.nodes)
+	if m.docs[r], m.bad[r] = (djDoc{text, m.nodes[from:len(m.nodes):len(m.nodes)]}), err; cap(m.nodes) > 8*djMemoMax { // one of a great many nodes
+		m.nodes = nil
+	}
+	return &m.docs[r], err
+}
+
+// document evaluates op "json": a djCall of a text and what PASSING gives.
+func (n *relNode) document(x *relEval, b *RelBatch, sel []int32) *RelCol {
+	cols := make([]*RelCol, len(n.kids))
+	for i, k := range n.kids {
+		cols[i] = k.eval(x, b, sel)
+	}
+	sel = x.before(sel)
+	n.out.reset(n.form, b.N)
+	n.states(b, sel, cols[0])
+	w := djWalk{vars: make([]djScalar, len(n.doc.given))}
+	null := TypedValue{State: TypedNull}
+	for _, r := range sel {
+		if !cols[0].At(r) {
+			continue
+		}
+		for i := range w.vars {
+			v := cols[i+1].Value(n.kids[i+1].typ, r)
+			w.vars[i], _ = djScalarOf(n.doc.given[i], &v)
+		}
+		d, err := x.docs.read(r, cols[0].Bytes(r))
+		v := null
+		if w.djDoc = d; err != nil {
+			v, err = n.doc.wrong(err)
+		} else {
+			v, err = n.doc.answer(&w, 0)
+		}
+		if err != nil {
+			x.fail(r, "%w", err)
+			break
+		}
+		if v.State != TypedPresent && n.out.State == nil {
+			n.state = relStates(n.state, b.N, TypedPresent)
+			n.out.State = n.state
+		}
+		n.out.put(n.form, r, b.N, &v)
+	}
+	return &n.out
+}
+
+// ---- the text of a query ------------------------------------------------------------------------------------------
+
+// sqlDoc is what a function or JSON_TABLE has besides values: its path, clauses and columns.
+type sqlDoc struct {
+	path    string
+	at      int // the path's place
+	names   []string
+	typ     TypedType
+	typed   bool // RETURNING, or a column's type
+	query   bool // a column of JSON_QUERY
+	wrap    byte
+	bare    bool
+	kind    byte
+	empty   *sqlDocElse
+	bad     *sqlDocElse
+	cols    []*sqlDocCol
+	passing []*sqlNode // JSON_TABLE
+	doc     *sqlNode   // JSON_TABLE
+}
+
+type sqlDocElse struct {
+	op  string // null error default true false unknown array object
+	at  int
+	val *sqlNode
+}
+
+type sqlDocCol struct {
+	sqlDoc
+	name sqlTok
+	what byte // 'o' FOR ORDINALITY, 'v' a value, 'e' EXISTS, 'n' NESTED
+}
+
+var sqlDocFuncs = map[string]string{"json_exists": "exists", "json_value": "value", "json_query": "query"}
+
+func (p *sqlParser) docPath(d *sqlDoc) error {
+	t := *p.tok()
+	d.at = t.at
+	switch {
+	case t.kind == 's':
+		d.path = t.text
+		p.i++
+	case t.kind == '$':
+		n, err := p.primary()
+		if err != nil {
+			return err
+		}
+		if n.op != "string" {
+			return p.fail(t.at, "a path is a text")
+		}
+		d.path = n.text
+	default:
+		return p.fail(t.at, "expected a path in quotes, found %s", p.found())
+	}
+	return nil
+}
+
+func (p *sqlParser) docPassing(d *sqlDoc) (out []*sqlNode, err error) {
+	if !p.took("passing") {
+		return nil, nil
+	}
+	for {
+		x, err := p.sum()
+		if err != nil {
+			return nil, err
+		}
+		if err := p.want("as"); err != nil {
+			return nil, err
+		}
+		t := *p.tok()
+		if t.kind != 'w' && t.kind != 'q' {
+			return nil, p.fail(t.at, "expected a name for the path, found %s", p.found())
+		}
+		p.i++
+		if slices.Contains(d.names, t.text) {
+			return nil, p.fail(t.at, "PASSING gives $%s twice", t.text)
+		}
+		if out, d.names = append(out, x), append(d.names, t.text); !p.took(",") {
+			return out, nil
+		}
+	}
+}
+
+// docElse reads clauses of ON EMPTY and ON ERROR. ops are those that belong here.
+func (p *sqlParser) docElse(d *sqlDoc, empty bool, ops ...string) error {
+	for {
+		at, from := p.tok().at, p.i
+		x := &sqlDocElse{at: at}
+		switch {
+		case p.took("null"), p.took("error"), p.took("true"), p.took("false"), p.took("unknown"):
+			x.op = strings.ToLower(p.toks[p.i-1].text)
+		case p.took("default"):
+			var err error
+			if x.op = "default"; true {
+				if x.val, err = p.sum(); err != nil {
+					return err
+				}
+			}
+		case p.took("empty"):
+			if x.op = "array"; p.took("object") {
+				x.op = "object"
+			} else {
+				p.took("array")
+			}
+		default:
+			return nil
+		}
+		if !p.took("on") {
+			p.i = from
+			return nil
+		}
+		to := &d.bad
+		if p.took("empty") {
+			if to = &d.empty; !empty {
+				return p.fail(at, "ON EMPTY does not belong here")
+			}
+		} else if err := p.want("error"); err != nil {
+			return err
+		}
+		if *to != nil || to == &d.empty && d.bad != nil {
+			return p.fail(at, "ON EMPTY comes once, and then ON ERROR once")
+		}
+		if !slices.Contains(ops, x.op) {
+			return p.fail(at, "%s does not belong here", strings.ToUpper(x.op))
+		}
+		*to = x
+	}
+}
+
+func (p *sqlParser) docWrap(d *sqlDoc) error {
+	at := p.tok().at
+	switch {
+	case p.took("without"):
+		p.took("array")
+		if err := p.want("wrapper"); err != nil {
+			return err
+		}
+	case p.took("with"):
+		if d.wrap = 'u'; p.took("conditional") {
+			d.wrap = 'c'
+		} else {
+			p.took("unconditional")
+		}
+		p.took("array")
+		if err := p.want("wrapper"); err != nil {
+			return err
+		}
+	}
+	if omit := p.is("omit"); omit && p.took("omit", "quotes") || p.took("keep", "quotes") {
+		if p.took("on", "scalar") {
+			if err := p.want("string"); err != nil {
+				return err
+			}
+		}
+		if d.bare = omit; omit && d.wrap != 0 {
+			return p.fail(at, "OMIT QUOTES with a wrapper")
+		}
+	}
+	return nil
+}
+
+// docType is a type of RETURNING or of a column. json says that JSON_QUERY makes it.
+func (p *sqlParser) docType(d *sqlDoc) (json bool, err error) {
+	if d.typed = true; p.took("json") || p.took("jsonb") {
+		d.typ = sqlText
+		return true, nil
+	}
+	d.typ, err = p.typeName()
+	return false, err
+}
+
+// docCall reads JSON_EXISTS, JSON_VALUE and JSON_QUERY after their name.
+func (p *sqlParser) docCall(w string) (*sqlNode, error) {
+	n := p.node("json", p.tok().at)
+	n.text, n.doc = w, &sqlDoc{typ: sqlText}
+	p.i += 2
+	d := n.doc
+	x, err := p.expr()
+	if err != nil {
+		return nil, err
+	}
+	n.kids = append(n.kids, x)
+	if err := p.want(","); err != nil {
+		return nil, err
+	}
+	if err := p.docPath(d); err != nil {
+		return nil, err
+	}
+	l, err := p.docPassing(d)
+	if err != nil {
+		return nil, err
+	}
+	n.kids = append(n.kids, l...)
+	at := p.tok().at
+	if w != "json_exists" && p.took("returning") {
+		json, err := p.docType(d)
+		if err != nil {
+			return nil, err
+		}
+		if p.took("format") {
+			if err := p.want("json"); err != nil {
+				return nil, err
+			}
+		}
+		if w == "json_value" && json || w == "json_query" && d.typ != sqlText {
+			return nil, p.refuse(at, map[bool]string{true: "JSON_VALUE RETURNING json: JSON_QUERY gives it", false: "JSON_QUERY RETURNING anything but text"}[json])
+		}
+	}
+	switch w {
+	case "json_exists":
+		err = p.docElse(d, false, "true", "false", "unknown", "error")
+	case "json_value":
+		err = p.docElse(d, true, "null", "error", "default")
+	default:
+		if err = p.docWrap(d); err == nil {
+			err = p.docElse(d, true, "null", "error", "array", "object", "default")
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return n, p.want(")")
+}
+
+// docIs reads what follows IS [NOT] JSON.
+func (p *sqlParser) docIs(at int, l *sqlNode, not bool) *sqlNode {
+	n := p.node("json", at, l)
+	n.text, n.not, n.doc = "is json", not, &sqlDoc{}
+	switch {
+	case p.took("value"):
+	case p.took("object"):
+		n.doc.kind = '{'
+	case p.took("array"):
+		n.doc.kind = '['
+	case p.took("scalar"):
+		n.doc.kind = 's'
+	}
+	return n
+}
+
+// docTable reads JSON_TABLE after its parenthesis.
+func (p *sqlParser) docTable(f *sqlFrom) error {
+	f.op, f.doc = "json", &sqlDoc{}
+	d := f.doc
+	var err error
+	if d.doc, err = p.expr(); err != nil {
+		return err
+	}
+	if err := p.want(","); err != nil {
+		return err
+	}
+	if err := p.docPath(d); err != nil {
+		return err
+	}
+	if p.took("as") {
+		if _, err := p.ident("a name for the path"); err != nil {
+			return err
+		}
+	}
+	if d.passing, err = p.docPassing(d); err != nil {
+		return err
+	}
+	if d.cols, err = p.docCols(); err != nil {
+		return err
+	}
+	if p.is("plan") {
+		return p.refuse(p.tok().at, "PLAN")
+	}
+	if err := p.docElse(d, false, "error", "array"); err != nil { // EMPTY [ARRAY]
+		return err
+	}
+	return p.want(")")
+}
+
+func (p *sqlParser) docCols() (out []*sqlDocCol, err error) {
+	if err := p.deeper(p.tok().at); err != nil {
+		return nil, err
+	}
+	defer func() { p.depth-- }()
+	if err := p.want("columns", "("); err != nil {
+		return nil, err
+	}
+	for {
+		c := &sqlDocCol{what: 'v'}
+		if p.nodes++; p.is("nested") && (p.toks[p.i+1].kind == 's' || p.toks[p.i+1].kind == 'w' && strings.EqualFold(p.toks[p.i+1].text, "path")) {
+			p.i++
+			p.took("path")
+			if c.what = 'n'; true {
+				if err := p.docPath(&c.sqlDoc); err != nil {
+					return nil, err
+				}
+			}
+			if p.took("as") {
+				if _, err := p.ident("a name for the path"); err != nil {
+					return nil, err
+				}
+			}
+			if c.cols, err = p.docCols(); err != nil {
+				return nil, err
+			}
+		} else {
+			if c.name, err = p.ident("a column's name"); err != nil {
+				return nil, err
+			}
+			if p.took("for") {
+				if c.what = 'o'; true {
+					if err := p.want("ordinality"); err != nil {
+						return nil, err
+					}
+				}
+			} else if err := p.docCol(c); err != nil {
+				return nil, err
+			}
+		}
+		if out = append(out, c); len(out) > sqlMaxCols {
+			return nil, p.fail(c.name.at, "more than %d columns", sqlMaxCols)
+		}
+		if !p.took(",") {
+			return out, p.want(")")
+		}
+	}
+}
+
+func (p *sqlParser) docCol(c *sqlDocCol) (err error) {
+	d := &c.sqlDoc
+	if d.query, err = p.docType(d); err != nil {
+		return err
+	}
+	if p.took("format") {
+		if d.query = true; d.typ != sqlText {
+			return p.fail(c.name.at, "FORMAT JSON is a text")
+		}
+		if err := p.want("json"); err != nil {
+			return err
+		}
+	}
+	if p.took("exists") {
+		if c.what = 'e'; d.query || d.typ.Kind != TypedBool && !sqlInteger(d.typ) {
+			return p.fail(c.name.at, "a column of EXISTS is a boolean, or 0 and 1")
+		}
+	}
+	d.at = c.name.at
+	if p.took("path") {
+		if err := p.docPath(d); err != nil {
+			return err
+		}
+	} else {
+		b, _ := json.Marshal(c.name.text)
+		d.path = "$." + string(b)
+	}
+	if c.what == 'e' {
+		return p.docElse(d, false, "true", "false", "unknown", "error")
+	}
+	at := p.tok().at
+	if err := p.docWrap(d); err != nil {
+		return err
+	}
+	if d.query {
+		return p.docElse(d, true, "null", "error", "array", "object", "default")
+	}
+	if d.wrap != 0 || d.bare {
+		return p.fail(at, "a wrapper or quotes: the column is no JSON")
+	}
+	return p.docElse(d, true, "null", "error", "default")
+}
+
+// ---- what it means ------------------------------------------------------------------------------------------------
+
+// docBind makes of a function or column what is carried out. kids are the values of PASSING.
+func (b *sqlBinder) docBind(at int, fn string, d *sqlDoc, kids []*sqlExpr) (c *djCall, err error) {
+	c = &djCall{fn: fn, typ: d.typ, wrap: d.wrap, bare: d.bare, kind: d.kind}
+	for i, k := range kids {
+		t := k.typ
+		if t.Kind != 0 && t.Kind != TypedText && t.Kind != TypedBool && !sqlNumber(t) {
+			return nil, b.fail(at, "PASSING $%s: a %s is no value of JSON; CAST it to text", d.names[i], sqlTypeName(t))
+		}
+		c.given = append(c.given, t)
+	}
+	if fn != "is" {
+		if c.path, err = b.docPathOf(d, nil); err != nil {
+			return nil, err
+		}
+	}
+	other := func(x *sqlDocElse) (e djElse, err error) {
+		e.op = 'n'
+		if x == nil {
+			if fn == "exists" {
+				e = djElse{'v', TypedBoolean(false)}
+			}
+			return e, nil
+		}
+		switch x.op {
+		case "error":
+			e.op = 'e'
+		case "true", "false":
+			e = djElse{'v', TypedBoolean(x.op == "true")}
+		case "array", "object":
+			e = djElse{'v', TypedBytes(map[string]string{"array": "[]", "object": "{}"}[x.op])}
+		case "default":
+			y, err := b.expr(&sqlCtx{sc: &sqlScope{}, within: " in DEFAULT"}, x.val)
+			if err != nil {
+				return e, err
+			}
+			if y, err = b.cast(x.at, y, d.typ); err != nil {
+				return e, err
+			}
+			if y.op != "lit" {
+				return e, b.refuse(x.at, "DEFAULT of anything but a literal")
+			}
+			if fn == "query" && y.val.State == TypedPresent {
+				if _, err := djParse(y.val.B, nil); err != nil {
+					return e, b.fail(x.at, "DEFAULT of JSON_QUERY: %v", err)
+				}
+			}
+			e = djElse{'v', sqlPhysValue(d.typ, y.val)}
+		}
+		return e, nil
+	}
+	if c.empty, err = other(d.empty); err == nil {
+		c.bad, err = other(d.bad)
+	}
+	return c, err
+}
+
+func (b *sqlBinder) docPathOf(d *sqlDoc, used []bool) (*djPath, error) {
+	p, u, err := djPathOf(d.path, d.names)
+	if errors.Is(err, errSQLOffers) {
+		return nil, b.refuse(d.at, "%s", strings.TrimPrefix(err.Error(), errSQLOffers.Error()+": "))
+	}
+	if err != nil {
+		return nil, b.fail(d.at, "%v", err)
+	}
+	if used == nil {
+		if i := slices.Index(u, false); i >= 0 {
+			return nil, b.fail(d.at, "PASSING gives $%s, which the path does not use", d.names[i])
+		}
+	}
+	for i := range used {
+		used[i] = used[i] || u[i]
+	}
+	return p, nil
+}
+
+// docText is the document that e gives.
+func (b *sqlBinder) docText(at int, e *sqlExpr) (_ *sqlExpr, err error) {
+	if e.typ.Kind == 0 || e.soft {
+		return b.cast(at, e, sqlText)
+	}
+	if e.typ.Kind != TypedText && e.typ.Kind != TypedBinary {
+		return nil, b.fail(at, "a %s is no document", sqlTypeName(e.typ))
+	}
+	return e, nil
+}
+
+// docFunc is a function in an expression.
+func (b *sqlBinder) docFunc(n *sqlNode, kids []*sqlExpr) (*sqlExpr, error) {
+	doc, err := b.docText(n.at, kids[0])
+	if err != nil {
+		return nil, err
+	}
+	kids[0] = doc
+	fn := cmp.Or(sqlDocFuncs[n.text], "is")
+	c, err := b.docBind(n.at, fn, n.doc, kids[1:])
+	if err != nil {
+		return nil, err
+	}
+	t := sqlBool
+	if fn == "value" || fn == "query" {
+		t = n.doc.typ
+	}
+	e := b.docExpr(c, t, kids...)
+	e.null = fn == "value" || fn == "query" || kids[0].null || c.bad.op != 'v'
+	// What tells two of them apart.
+	e.text = fmt.Sprintf("%s %q %q %v %c %v %c %v %v", n.text, n.doc.path, n.doc.names, n.doc.typ, n.doc.wrap+' ', n.doc.bare, n.doc.kind+' ', c.empty, c.bad)
+	if n.not {
+		return sqlNot(e), nil
+	}
+	return e, nil
+}
+
+func (b *sqlBinder) docExpr(c *djCall, t TypedType, kids ...*sqlExpr) *sqlExpr {
+	e := sqlNew("json", t, kids...)
+	e.doc = c
+	c.sure = kids[0].op == "col" && b.cols[kids[0].col].doc
+	e.risky = e.risky || c.empty.op == 'e' || c.bad.op == 'e'
+	return e
+}
+
+// djCol is a column or a nested path of JSON_TABLE.
+type djCol struct {
+	what byte
+	call *djCall
+	id   int
+	path *djPath
+	in   []*djCol
+}
+
+// djTable is JSON_TABLE in a plan.
+type djTable struct {
+	path  *djPath
+	cols  []*djCol
+	given []TypedType
+	outer bool // a row whose document has no item stays
+	loud  bool // ERROR ON ERROR
+	risky bool // some clause asks for an error
+	sure  bool
+	ids   []int
+}
+
+// bindTable joins JSON_TABLE to l, whose columns are seen. It stands over the smallest part of l that has what it reads, so that l's other sources are joined
+// to its rows in whichever order is best.
+func (b *sqlBinder) bindTable(f *sqlFrom, l *sqlRel, seen []sqlSeen, env *sqlEnv, up *sqlScope, outer bool) (*sqlRel, []sqlSeen, error) {
+	d := f.doc
+	c := &sqlCtx{sc: &sqlScope{seen: seen, up: up}, env: env, within: " in JSON_TABLE"}
+	var l2 []*sqlExpr
+	for i, x := range append([]*sqlNode{d.doc}, d.passing...) {
+		e, err := b.expr(c, x)
+		if err == nil && i == 0 {
+			e, err = b.docText(x.at, e)
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		l2 = append(l2, e)
+	}
+	given := l2[1:]
+	used := make([]bool, len(d.names))
+	t := &djTable{outer: outer, loud: d.bad != nil && d.bad.op == "error"}
+	head, err := b.docBind(f.at, "is", &sqlDoc{names: d.names}, given) // for PASSING
+	if err != nil {
+		return nil, nil, err
+	}
+	t.given = head.given
+	if t.path, err = b.docPathOf(d, used); err != nil {
+		return nil, nil, err
+	}
+	var names []string
+	risky := t.loud
+	var cols func(l []*sqlDocCol) ([]*djCol, error)
+	cols = func(l []*sqlDocCol) (out []*djCol, err error) {
+		for _, x := range l {
+			y := &djCol{what: x.what, id: -1}
+			x.names = d.names
+			switch typ := sqlInt; x.what {
+			case 'n':
+				if y.path, err = b.docPathOf(&x.sqlDoc, used); err == nil {
+					y.in, err = cols(x.cols)
+				}
+			case 'o':
+				y.id = b.column(x.name.text, typ, true)
+			default:
+				fn := map[bool]string{true: "query", false: "value"}[x.query]
+				if typ = x.typ; x.what == 'e' {
+					fn = "exists"
+				}
+				z := x.sqlDoc
+				z.names = nil
+				var p *djPath
+				if p, err = b.docPathOf(&x.sqlDoc, used); err != nil {
+					return nil, err
+				}
+				z.path = "$"
+				if y.call, err = b.docBind(x.name.at, fn, &z, nil); err != nil {
+					return nil, err
+				}
+				y.call.path, y.call.given = p, t.given
+				risky = risky || y.call.empty.op == 'e' || y.call.bad.op == 'e'
+				y.id = b.column(x.name.text, typ, true)
+			}
+			if err != nil {
+				return nil, err
+			}
+			if y.id >= 0 {
+				if slices.Contains(names, x.name.text) {
+					return nil, b.fail(x.name.at, "JSON_TABLE has the column %q twice", x.name.text)
+				}
+				t.ids, names = append(t.ids, y.id), append(names, x.name.text)
+			}
+			out = append(out, y)
+		}
+		return out, nil
+	}
+	if t.cols, err = cols(d.cols); err != nil {
+		return nil, nil, err
+	}
+	if i := slices.Index(used, false); i >= 0 {
+		return nil, nil, b.fail(f.at, "PASSING gives $%s, which no path uses", d.names[i])
+	}
+	t.risky = risky
+	t.sure = l2[0].op == "col" && b.cols[l2[0].col].doc
+	if len(f.cols) > len(names) {
+		return nil, nil, b.fail(f.at, "%d names for %d columns", len(f.cols), len(names))
+	}
+	copy(names, f.cols)
+	var mine []sqlSeen
+	for i, id := range t.ids {
+		mine = append(mine, sqlSeen{f.as, names[i], id, false})
+	}
+	if l == nil {
+		l = &sqlRel{op: "one"}
+	}
+	var over func(l *sqlRel) *sqlRel
+	over = func(l *sqlRel) *sqlRel {
+		if l.op == "join" && (l.kind == "inner" || l.kind == "left") && !risky {
+			for i, in := range l.in {
+				if i == 1 && l.kind == "left" {
+					break
+				}
+				set := sqlSetOf(in.out)
+				some, all := false, true
+				for _, e := range l2 {
+					s, a := sqlUses(e, set)
+					some, all = some || s, all && a
+				}
+				if some && all {
+					j := *l
+					j.in = slices.Clone(l.in)
+					j.in[i] = over(in)
+					j.out = append(slices.Clone(l.out), t.ids...)
+					return &j
+				}
+			}
+		}
+		return &sqlRel{op: "json", in: []*sqlRel{l}, exprs: l2, json: t, out: append(slices.Clone(l.out), t.ids...)}
+	}
+	return over(l), mine, nil
+}
+
+// joinTable is a join whose right side is JSON_TABLE.
+func (b *sqlBinder) joinTable(f *sqlFrom, l *sqlRel, ls []sqlSeen, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlSeen, error) {
+	if len(f.using) > 0 || f.kind == "right" {
+		return nil, nil, b.refuse(f.at, "JSON_TABLE in a RIGHT JOIN or a join with USING")
+	}
+	if f.kind == "left" && f.on.op != "true" {
+		return nil, nil, b.refuse(f.on.at, "LEFT JOIN JSON_TABLE with a condition other than TRUE (one in its path says which items match)")
+	}
+	r, rs, err := b.bindTable(f.r, l, ls, env, up, f.kind == "left")
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, c := range rs {
+		if c.table != "" && slices.ContainsFunc(ls, func(o sqlSeen) bool { return strings.EqualFold(o.table, c.table) }) {
+			return nil, nil, b.fail(f.at, "two sources are called %q: give one another name (AS)", c.table)
+		}
+	}
+	seen := slices.Concat(ls, rs)
+	if f.kind == "inner" && f.on != nil {
+		conj, err := b.conds(&sqlCtx{sc: &sqlScope{seen: seen, up: up}, env: env, within: " in ON"}, f.on)
+		if err != nil {
+			return nil, nil, err
+		}
+		if _, all := sqlUses(sqlNew("and", sqlBool, append(conj, sqlTruth(true))...), sqlSetOf(r.out)); !all {
+			return nil, nil, b.refuse(f.on.at, sqlAround)
+		}
+		r = b.filter(r, conj)
+	}
+	return r, seen, nil
+}
+
+func (b *sqlBinder) showDoc(e *sqlExpr, l []string) string {
+	if e.doc.probe == nil {
+		if e.doc.path == nil {
+			return "is json(" + l[0] + ")"
+		}
+		return "json_" + e.doc.fn + "(" + strings.Join(l, ", ") + ")"
+	}
+	return "some item of " + l[0] + " fits"
+}
+
+// ---- plans ------------------------------------------------------------------------------------------------------------
+
+// pushTable is push of JSON_TABLE.
+func (p *sqlPlanner) pushTable(r *sqlRel, conj []*sqlExpr) *sqlRel {
+	t := *r.json
+	r.json = &t
+	in, own := sqlSetOf(r.in[0].out), sqlSetOf(t.ids)
+	var down, stay []*sqlExpr
+	for _, e := range conj {
+		if _, all := sqlUses(e, in); all && !e.risky {
+			down = append(down, e)
+			continue
+		}
+		stay = append(stay, e)
+		if sqlStrict(e, own) { // a row without an item would not pass
+			t.outer = false
+		}
+	}
+	if x := p.probe(r, stay); x != nil {
+		down = append(down, x)
+	}
+	r.in[0] = p.push(r.in[0], down)
+	return p.b.filter(r, stay)
+}
+
+// probe says of the document what conditions say of columns; nil: nothing.
+func (p *sqlPlanner) probe(r *sqlRel, conj []*sqlExpr) *sqlExpr {
+	t := r.json
+	if t.outer || t.risky || len(t.given) > 0 {
+		return nil
+	}
+	tests := map[int][]func(*TypedValue) bool{}
+	for _, e := range conj {
+		if id, ok := djTestOf(e); ok != nil && slices.Contains(t.ids, id) {
+			tests[id] = append(tests[id], ok)
+		}
+	}
+	if len(tests) == 0 {
+		return nil
+	}
+	var of func(path *djPath, l []*djCol) *djProbe
+	of = func(path *djPath, l []*djCol) *djProbe {
+		x := &djProbe{path: path}
+		for _, c := range l {
+			if c.what == 'n' {
+				if y := of(c.path, c.in); y != nil {
+					x.in = append(x.in, y)
+				}
+			} else if c.call != nil {
+				for _, ok := range tests[c.id] {
+					x.tests = append(x.tests, djTest{c.call, ok})
+				}
+			}
+		}
+		if len(x.tests)+len(x.in) == 0 {
+			return nil
+		}
+		return x
+	}
+	x := of(t.path, t.cols)
+	if x == nil {
+		return nil
+	}
+	e := p.b.docExpr(&djCall{fn: "probe", probe: x}, sqlBool, r.exprs[0])
+	e.text, e.risky = "probe", r.exprs[0].risky
+	if e.risky {
+		return nil
+	}
+	return e
+}
+
+// djTestOf is a condition between a column and literals, as a test of the column's value.
+func djTestOf(e *sqlExpr) (col int, ok func(*TypedValue) bool) {
+	if len(e.kids) < 2 || e.risky {
+		return 0, nil
+	}
+	a, b, op := e.kids[0], e.kids[1], e.op
+	if a.op == "lit" && len(e.kids) == 2 && op != "in" && op != "like" {
+		a, b = b, a
+		op = cmp.Or(map[string]string{"<": ">", "<=": ">=", ">": "<", ">=": "<="}[op], op)
+	}
+	if a.op != "col" {
+		return 0, nil
+	}
+	lits := e.kids[1:]
+	if op != "in" {
+		lits = []*sqlExpr{b}
+	}
+	var l []TypedValue
+	for _, x := range lits {
+		if x.op != "lit" || x.val.State != TypedPresent || x.typ != a.typ && !(op == "like" && x.typ.Kind == TypedText) {
+			return 0, nil
+		}
+		l = append(l, sqlPhysValue(x.typ, x.val))
+	}
+	f := tqField{Type: sqlPhys(a.typ)}
+	f.seal()
+	judge := func(v, x *TypedValue) int {
+		if f.class == tqClassFloat {
+			return tqFloatCmp(v.F, x.F)
+		}
+		return tqCompare(f.class, v, x)
+	}
+	switch op {
+	case "=", "in":
+		return a.col, func(v *TypedValue) bool {
+			return slices.ContainsFunc(l, func(x TypedValue) bool { return judge(v, &x) == 0 })
+		}
+	case "<":
+		return a.col, func(v *TypedValue) bool { return judge(v, &l[0]) < 0 }
+	case "<=":
+		return a.col, func(v *TypedValue) bool { return judge(v, &l[0]) <= 0 }
+	case ">":
+		return a.col, func(v *TypedValue) bool { return judge(v, &l[0]) > 0 }
+	case ">=":
+		return a.col, func(v *TypedValue) bool { return judge(v, &l[0]) >= 0 }
+	case "like":
+		if q, err := sqlPattern(string(l[0].B), e.text); err == nil {
+			return a.col, func(v *TypedValue) bool { return sqlMatch(v.B, q) }
+		}
+	}
+	return 0, nil
+}
+
+// pruneTable is prune of JSON_TABLE. Nested paths stay even without a column that is wanted: they say how many rows there are.
+func (p *sqlPlanner) pruneTable(r *sqlRel, need map[int]bool) *sqlRel {
+	t := *r.json
+	r.json = &t
+	var own []int
+	var cut func(l []*djCol) []*djCol
+	cut = func(l []*djCol) (out []*djCol) {
+		for _, c := range l {
+			switch {
+			case c.what == 'n':
+				x := *c
+				x.in = cut(c.in)
+				out = append(out, &x)
+			case need[c.id]:
+				out, own = append(out, c), append(own, c.id)
+			case c.call != nil && (c.call.empty.op == 'e' || c.call.bad.op == 'e'): // its error is asked for
+				x := *c
+				x.id = -1
+				out = append(out, &x)
+			}
+		}
+		return out
+	}
+	t.cols = cut(t.cols)
+	t.ids = own
+	below := maps.Clone(need)
+	for _, e := range r.exprs {
+		sqlWalk(e, func(x *sqlExpr) {
+			if x.op == "col" {
+				below[x.col] = true
+			}
+		})
+	}
+	r.in = []*sqlRel{p.prune(r.in[0], below)}
+	r.out = append(slices.Clone(r.in[0].out), own...)
+	return r
+}
+
+func (b *sqlBinder) explainTable(out *strings.Builder, r *sqlRel) {
+	t := r.json
+	fmt.Fprintf(out, " of %s%s, a row for each item:", b.show(r.exprs[0]), map[bool]string{true: " or none", false: ""}[t.outer])
+	var show func(l []*djCol)
+	show = func(l []*djCol) {
+		for i, c := range l {
+			if i > 0 {
+				out.WriteString(",")
+			}
+			if c.what == 'n' {
+				out.WriteString(" nested (")
+				show(c.in)
+				out.WriteString(")")
+			} else if c.id >= 0 {
+				fmt.Fprintf(out, " %s#%d", b.cols[c.id].name, c.id)
+			}
+		}
+	}
+	show(t.cols)
+}
+
+// ---- rows of arrays ----------------------------------------------------------------------------------------------------
+
+// tableFlow gives the rows of JSON_TABLE beside those it is joined to.
+func (x *sqlExec) tableFlow(r *sqlRel) (*sqlFlow, error) {
+	f, err := x.flow(r.in[0])
+	if err != nil {
+		return nil, err
+	}
+	var want []int
+	for _, id := range r.in[0].out {
+		if slices.Contains(r.want, id) {
+			want = append(want, id)
+		}
+	}
+	f, at, err := x.side(f, r.exprs, want)
+	if err != nil {
+		return nil, err
+	}
+	in, t := x.toBag(f), r.json
+	op := &gtPull{st: BagStats{Op: "json", Inputs: []*BagStats{f.st}}}
+	g := &gtGive{path: -1, st: &op.st}
+	to := map[int]int{}
+	for _, id := range want {
+		to[id] = len(op.fs)
+		g.near = append(g.near, f.at[id])
+		op.fs = append(op.fs, in.fields()[f.at[id]])
+	}
+	for i := range op.fs {
+		op.fs[i].Key = 0
+	}
+	first := len(op.fs)
+	for _, id := range t.ids {
+		to[id] = len(op.fs)
+		op.fs = append(op.fs, gtFields(x.b.cols[id].typ)...)
+	}
+	place := map[int]int{}
+	for i, id := range t.ids {
+		place[id] = i
+	}
+	if err := g.out.open(x.m, op.fs); err != nil {
+		return nil, err
+	}
+	held := int64(0)
+	op.shut = func() {
+		in.close()
+		g.out.close()
+		x.m.charge(-held)
+	}
+	op.run = func(yield func(*bagBatch) bool) error {
+		g.yield = yield
+		null := TypedValue{State: TypedNull}
+		vals := make([]TypedValue, len(t.ids))
+		w := &djWalk{djDoc: &djDoc{}, vars: make([]djScalar, len(t.given))}
+		var row int32
+		rows := 0
+		emit := func() error {
+			n, err := g.row(row)
+			if err != nil {
+				return err
+			}
+			for i := range vals {
+				g.set(first+i, n, &vals[i])
+			}
+			if rows++; rows&1023 == 0 {
+				return x.ctx.Err()
+			}
+			return nil
+		}
+		var level func(path *djPath, l []*djCol, n uint32) (int, error)
+		level = func(path *djPath, l []*djCol, n uint32) (made int, err error) {
+			ord := int64(0)
+			r := w.find(path, n, func(k uint32) int {
+				ord++
+				nested := false
+				for _, c := range l {
+					switch {
+					case c.what == 'n':
+						nested = true
+					case c.what == 'o':
+						vals[place[c.id]] = TypedInt(ord)
+					default:
+						var v TypedValue
+						if v, err = c.call.answer(w, k); err != nil {
+							return djEnd
+						}
+						if c.id >= 0 {
+							if c.what == 'e' && c.call.typ.Kind != TypedBool && v.State == TypedPresent {
+								v = TypedInt(int64(v.Num.lo))
+							}
+							vals[place[c.id]] = v
+						}
+					}
+				}
+				some := 0
+				if nested {
+					for _, c := range l {
+						if c.what != 'n' {
+							continue
+						}
+						var m int
+						if m, err = level(c.path, c.in, k); err != nil {
+							return djEnd
+						}
+						some += m
+					}
+				}
+				if some == 0 {
+					if err = emit(); err != nil {
+						return djEnd
+					}
+					some = 1
+				}
+				made += some
+				return djOn
+			})
+			for _, c := range l { // NULL in the rows of other paths
+				if c.id >= 0 {
+					vals[place[c.id]] = null
+				}
+			}
+			if err == nil && r == djErr && t.loud {
+				err = fmt.Errorf("%w: %w: a strict path found another structure", errSQLValue, errDocValue)
+			}
+			return made, err
+		}
+		for {
+			b, err := in.next()
+			if err != nil || b == nil {
+				return err
+			}
+			g.in = b
+			for i := range b.rows() {
+				row = int32(b.at(i))
+				for k := range vals {
+					vals[k] = null
+				}
+				made := 0
+				if c := &b.cols[at[0]]; c.state[row] == TypedPresent {
+					for k := range w.vars {
+						v := b.cols[at[k+1]].get(in.fields()[at[k+1]].class, int(row))
+						w.vars[k], _ = djScalarOf(t.given[k], &v)
+					}
+					w.text = c.b[row]
+					w.nodes, err = djParse(w.text, w.nodes[:0])
+					switch size := int64(cap(w.nodes)) * 16; {
+					case err != nil && t.sure:
+						return fmt.Errorf("%w: %w", errQueryRow, err)
+					case err != nil && t.loud:
+						return fmt.Errorf("%w: %w", errSQLValue, err)
+					case err != nil:
+					case size > held+1<<20:
+						if err := x.m.need(size - held); err != nil {
+							return err
+						}
+						held = size
+						fallthrough
+					default:
+						if made, err = level(t.path, t.cols, 0); err != nil {
+							if errors.Is(err, errDocValue) && !errors.Is(err, errSQLValue) {
+								err = fmt.Errorf("%w: %w", errSQLValue, err)
+							}
+							return err
+						}
+					}
+				}
+				if made == 0 && t.outer {
+					if err := emit(); err != nil {
+						return err
+					}
+				}
+			}
+			if err := g.flush(); err != nil {
+				return err
+			}
+		}
+	}
+	return &sqlFlow{bag: op, at: to, st: &op.st}, nil
+}
+
+// ---- files of documents ---------------------------------------------------------------------------------------------------
+
+// docReader gives the documents of a file, each as the file has it.
+type docReader struct {
+	r     io.Reader
+	array bool // of one JSON array, not of lines
+	buf   []byte
+	at    int // what is before it was given
+	eof   bool
+	begun bool
+	done  bool
+	line  int64
+}
+
+// newDocReader reads lines ("ndjson"), a JSON array or one document ("json"), or ("") whichever the first byte says: [ begins an array.
+func newDocReader(r io.Reader, format string) (*docReader, error) {
+	x := &docReader{r: r, line: 1}
+	if format != "" && format != "ndjson" && format != "json" {
+		return nil, fmt.Errorf("%w: a file is ndjson or json", errDocuments)
+	}
+	c, err := x.first()
+	if err != nil {
+		return nil, err
+	}
+	if c == 0xef { // a byte order mark, which RFC 8259 lets a reader pass over
+		for len(x.buf) < 3 && !x.eof {
+			if err := x.more(); err != nil {
+				return nil, err
+			}
+		}
+		if bytes.HasPrefix(x.buf, []byte("\xef\xbb\xbf")) {
+			x.at = 3
+			if c, err = x.first(); err != nil {
+				return nil, err
+			}
+		}
+	}
+	x.array = format == "json" || format == "" && c == '['
+	return x, nil
+}
+
+// more reads on. What was given before is gone then.
+func (x *docReader) more() error {
+	if x.eof {
+		return nil
+	}
+	if x.at > 0 {
+		x.buf = x.buf[:copy(x.buf, x.buf[x.at:])]
+		x.at = 0
+	}
+	if len(x.buf) > recMaxValue+1<<20 {
+		return fmt.Errorf("%w: line %d: a document has at most %d bytes", errDocuments, x.line, recMaxValue)
+	}
+	x.buf = slices.Grow(x.buf, max(1<<18, len(x.buf)))
+	n, err := x.r.Read(x.buf[len(x.buf):cap(x.buf)])
+	if x.buf = x.buf[:len(x.buf)+n]; err == io.EOF {
+		x.eof, err = true, nil
+	}
+	return err
+}
+
+// first is the next byte that is no space; 0: there is none.
+func (x *docReader) first() (byte, error) {
+	for {
+		for ; x.at < len(x.buf); x.at++ {
+			switch c := x.buf[x.at]; c {
+			case '\n':
+				x.line++
+			case ' ', '\t', '\r':
+			default:
+				return c, nil
+			}
+		}
+		if x.eof {
+			return 0, nil
+		}
+		if err := x.more(); err != nil {
+			return 0, err
+		}
+	}
+}
+
+// next gives the next document, lent, and the line it begins in; nil: there is none.
+func (x *docReader) next() (text []byte, line int64, err error) {
+	if x.done {
+		return nil, 0, nil
+	}
+	fail := func(format string, a ...any) error {
+		return fmt.Errorf("%w: line %d: %s", errDocText, x.line, fmt.Sprintf(format, a...))
+	}
+	c, err := x.first()
+	if err != nil {
+		return nil, 0, err
+	}
+	if x.array && !x.begun {
+		if x.begun = true; c != '[' { // one document
+			for !x.eof {
+				if err := x.more(); err != nil {
+					return nil, 0, err
+				}
+			}
+			if x.done = true; c == 0 {
+				return nil, 0, fail("the file is empty")
+			}
+			return bytes.TrimRight(x.buf[x.at:], " \t\r\n"), x.line, nil
+		}
+		x.at++
+		if c, err = x.first(); err != nil {
+			return nil, 0, err
+		}
+		if c == ']' {
+			return nil, 0, x.end()
+		}
+	}
+	if c == 0 {
+		if x.array {
+			return nil, 0, fail("the array does not end")
+		}
+		x.done = true
+		return nil, 0, nil
+	}
+	line = x.line
+	if !x.array {
+		for i := 0; ; {
+			if k := bytes.IndexByte(x.buf[x.at+i:], '\n'); k >= 0 {
+				text = x.buf[x.at : x.at+i+k]
+				x.at += i + k
+				break
+			}
+			if i = len(x.buf) - x.at; x.eof {
+				text = x.buf[x.at:]
+				x.at = len(x.buf)
+				break
+			}
+			if err := x.more(); err != nil {
+				return nil, 0, err
+			}
+		}
+		return bytes.TrimRight(text, " \t\r"), line, nil
+	}
+	depth, quoted := 0, false
+	for i := 0; ; i++ {
+		for x.at+i >= len(x.buf) {
+			if x.eof {
+				return nil, 0, fail("the array does not end")
+			}
+			if err := x.more(); err != nil {
+				return nil, 0, err
+			}
+		}
+		c := x.buf[x.at+i]
+		if c == '\n' {
+			x.line++
+		}
+		switch {
+		case quoted:
+			if c == '\\' {
+				i++
+			} else if c == '"' {
+				quoted = false
+			}
+			continue
+		case c == '"':
+			quoted = true
+			continue
+		case c == '{' || c == '[':
+			depth++
+			continue
+		case depth > 0:
+			if c == '}' || c == ']' {
+				depth--
+			}
+			continue
+		case c != ',' && c != ']':
+			continue
+		}
+		text = bytes.TrimRight(x.buf[x.at:x.at+i], " \t\r\n")
+		if x.at += i; c == ',' {
+			x.at++ // nothing is read before the next call, which may move the text
+			return text, line, nil
+		}
+		return text, line, x.end()
+	}
+}
+
+// end passes the end of the array, after which there is nothing. It does not move what was given.
+func (x *docReader) end() error {
+	x.at++
+	x.done = true
+	rest := x.buf[x.at:]
+	var room [4096]byte
+	for {
+		if len(bytes.TrimLeft(rest, " \t\r\n")) > 0 {
+			return fmt.Errorf("%w: line %d: something after the array", errDocText, x.line)
+		}
+		if x.eof {
+			return nil
+		}
+		n, err := x.r.Read(room[:])
+		if rest = room[:n]; err == io.EOF {
+			x.eof = true
+		} else if err != nil {
+			return err
+		}
+	}
+}
+
+// docKeys makes the key of a document.
+type docKeys struct {
+	prefix string
+	paths  []*djPath
+}
+
+func newDocKeys(prefix string, paths []string) (*docKeys, error) {
+	k := &docKeys{prefix: prefix}
+	for _, s := range paths {
+		if !strings.HasPrefix(strings.TrimSpace(s), "$") { // a member's name
+			b, _ := json.Marshal(s)
+			s = "$." + string(b)
+		}
+		p, _, err := djPathOf(s, nil)
+		if err != nil {
+			return nil, fmt.Errorf("%w: -key: %w", errDocuments, err)
+		}
+		k.paths = append(k.paths, p)
+	}
+	return k, nil
+}
+
+func (k *docKeys) of(w *djWalk, number int64) (string, error) {
+	if len(k.paths) == 0 {
+		return fmt.Sprintf("%s%012d", k.prefix, number), nil
+	}
+	var parts []string
+	for _, p := range k.paths {
+		v, err := (&djCall{fn: "value", path: p, typ: sqlText, empty: djElse{op: 'e'}, bad: djElse{op: 'e'}}).answer(w, 0)
+		if err != nil {
+			return "", fmt.Errorf("its key: %w", err)
+		}
+		var at uint32
+		w.items(p, 0, func(n uint32) int { at = n; return djEnd })
+		switch w.nodes[at].kind {
+		case '"':
+			parts = append(parts, string(v.B))
+		case '0':
+			n, err := djInto(TypedType{Kind: TypedDecimal, Precision: 38}, djScalar{'0', v.B})
+			if err != nil || djCompare(v.B, []byte(tqBig(n.Num).String())) != 0 {
+				return "", fmt.Errorf("its key: %w: %s is no whole number", errDocValue, v.B)
+			}
+			parts = append(parts, tqBig(n.Num).String())
+		default:
+			return "", fmt.Errorf("its key: %w: a key is a text or a whole number", errDocValue)
+		}
+		if len(k.paths) > 1 && strings.Contains(parts[len(parts)-1], "/") {
+			return "", fmt.Errorf("its key: %w: a part of several has a slash, which stands between them", errDocValue)
+		}
+	}
+	key := k.prefix + strings.Join(parts, "/")
+	if key == "" || len(key) > recMaxKey {
+		return "", fmt.Errorf("its key: %w: a key has 1 to %d bytes", errDocValue, recMaxKey)
+	}
+	return key, nil
+}
+
+// docDigest is the digest of documents in the order of their keys.
+type docDigest struct {
+	h     hash.Hash
+	Count int64
+	Bytes int64
+}
+
+func (d *docDigest) add(key string, text []byte) {
+	if d.h == nil {
+		d.h = sha256.New()
+	}
+	sum := sha256.Sum256(text)
+	d.h.Write(append(append(binary.LittleEndian.AppendUint32(nil, uint32(len(key))), key...), sum[:]...))
+	d.Count, d.Bytes = d.Count+1, d.Bytes+int64(len(text))
+}
+
+func (d *docDigest) sum() string {
+	if d.h == nil {
+		d.h = sha256.New()
+	}
+	return hex.EncodeToString(d.h.Sum(nil))
+}
+
+// RecordsPublish makes what a stage holds the next generation of a collection, or the first of a new one: all of it or nothing.
+type RecordsPublish struct {
+	To         string `json:"to,omitempty"` // none: a new collection
+	Expect     uint64 `json:"expect,omitempty"`
+	Generation uint64 `json:"generation"` // of the stage
+	Commitment string `json:"commitment"`
+	Note       string `json:"note,omitempty"`
+	// Indexes of the collection (section 16zz7) that go on with it in the same decision.
+	Indexes []string `json:"indexes,omitempty"`
+}
+
+// RecordsPublish publishes generation q.Generation of collection stage, which stays.
+func (s *Store) RecordsPublish(ctx context.Context, stage string, q *RecordsPublish) (*RecordsRoot, error) {
+	o, _ := ctx.Value(ownScopeKey{}).(*owner)
+	plain := func(id string) error {
+		r, err := s.RecordsRootAt(id, 0)
+		switch {
+		case err != nil:
+			return err
+		case r.Schema != 0:
+			return fmt.Errorf("%w: %s", errRecordsTyped, id)
+		case idxDerived(r.Note):
+			return fmt.Errorf("%w: %s", errIndexRecords, id)
+		}
+		return nil
+	}
+	if err := plain(stage); err != nil {
+		return nil, err
+	}
+	if q.Generation == 0 || q.To == "" && (q.Expect != 0 || len(q.Indexes) > 0) || q.To != "" && q.Expect == 0 || q.To == stage {
+		return nil, fmt.Errorf("%w: publish names a generation of the stage, and of a collection that is there its head (expect)", errRecords)
+	}
+	r := TransactionRoot{Records: q.To, Create: q.To == "", Expect: q.Expect, Indexes: q.Indexes, line: q.To != "",
+		From: &TransactionFrom{ID: stage, Generation: q.Generation, Commitment: q.Commitment}}
+	r.Note, _ = json.Marshal(q.Note)
+	if r.Create {
+		if r.Records = newUUIDv7(); o != nil {
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", r.Records}}}); err != nil {
+				return nil, err
+			}
+		}
+	} else {
+		for _, id := range append([]string{q.To}, q.Indexes...) {
+			if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+		if err := plain(q.To); err != nil {
+			return nil, err
+		}
+	}
+	res, err := s.Transact(ctx, TransactionRequest{Version: transactionVersionAPI, Roots: []TransactionRoot{r}})
+	if err != nil {
+		return nil, err
+	}
+	for _, made := range res.Roots {
+		if made.Records == r.Records {
+			return s.RecordsRootAt(made.Records, made.Generation)
+		}
+	}
+	return nil, fmt.Errorf("%w: the transaction names no root", errRecords)
+}
+
+// DocumentsLoad says what a load is.
+type DocumentsLoad struct {
+	To      string   // a collection; "": a new one
+	Mode    string   // put (the default), insert: no key may be there, replace: nothing else stays
+	Format  string   // ndjson, json or ""
+	Prefix  string   // of every key
+	Keys    []string // paths, or members' names; none: the documents are counted
+	Expect  uint64   // refuse another head
+	Note    string
+	Indexes []string
+}
+
+// DocumentsLoaded is what it did.
+type DocumentsLoaded struct {
+	Records    string `json:"records"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Documents  int64  `json:"documents"`
+	Bytes      int64  `json:"bytes"`
+	Digest     string `json:"digest"`
+}
+
+type recordsCall func(op string, q url.Values, body []byte) (json.RawMessage, error)
+
+const docPartBytes = 16 << 20 // of one batch of a load
+
+// docRecordsLoad loads a file by the operations of a store or server: into a stage, in the order of keys, which is then published at once.
+func docRecordsLoad(call recordsCall, in io.Reader, l *DocumentsLoad) (out *DocumentsLoaded, err error) {
+	if l.Mode = cmp.Or(l.Mode, "put"); l.Mode != "put" && l.Mode != "insert" && l.Mode != "replace" {
+		return nil, fmt.Errorf("%w: a load is put, insert or replace", errDocuments)
+	}
+	keys, err := newDocKeys(l.Prefix, l.Keys)
+	if err != nil {
+		return nil, err
+	}
+	r, err := newDocReader(in, l.Format)
+	if err != nil {
+		return nil, err
+	}
+	base := l.Expect
+	if l.To != "" {
+		b, err := call("GET show", url.Values{"id": {l.To}}, nil)
+		if err != nil {
+			return nil, err
+		}
+		var head struct {
+			Root struct {
+				Generation uint64 `json:"generation"`
+			} `json:"root"`
+		}
+		if err := json.Unmarshal(b, &head); err != nil {
+			return nil, err
+		}
+		if base = head.Root.Generation; l.Expect != 0 && l.Expect != base {
+			return nil, fmt.Errorf("%w: the head of %s is %d, not %d", errRecordsConflict, l.To, base, l.Expect)
+		}
+	} else if l.Expect != 0 || len(l.Indexes) > 0 {
+		return nil, fmt.Errorf("%w: expect and indexes are of a collection that is there", errDocuments)
+	}
+	// All of the file is read and checked before anything is written.
+	runs := &loadRuns{most: 128 << 20}
+	defer runs.close()
+	w := &djWalk{djDoc: &djDoc{}}
+	for n := int64(1); ; n++ {
+		text, line, err := r.next()
+		if err != nil {
+			return nil, err
+		}
+		if text == nil {
+			break
+		}
+		if len(text) > recMaxValue {
+			return nil, fmt.Errorf("%w: line %d: a document has at most %d bytes", errDocuments, line, recMaxValue)
+		}
+		w.text = text
+		if w.nodes, err = djParse(text, w.nodes[:0]); err != nil {
+			return nil, fmt.Errorf("line %d: %w", line, err)
+		}
+		key, err := keys.of(w, n)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: %w", line, err)
+		}
+		if err := runs.add(loadRow{key, bytes.Clone(text), binary.AppendUvarint(nil, uint64(line))}); err != nil {
+			return nil, err
+		}
+	}
+	if err := runs.spill(); err != nil {
+		return nil, err
+	}
+	var at struct {
+		ID         string `json:"id"`
+		Generation uint64 `json:"generation"`
+		Commitment string `json:"commitment"`
+	}
+	note := "a load that is under way, or was cut off"
+	op, q := "POST create", url.Values{"note": {note}}
+	if l.To != "" && l.Mode != "replace" {
+		op, q = "POST fork", url.Values{"id": {l.To}, "gen": {strconv.FormatUint(base, 10)}, "note": {note}}
+	}
+	b, err := call(op, q, nil)
+	if err == nil {
+		err = json.Unmarshal(b, &at)
+	}
+	if err != nil {
+		return nil, err
+	}
+	stage := at.ID
+	defer func() {
+		if _, err2 := call("DELETE delete", url.Values{"id": {stage}}, nil); err2 != nil && err == nil {
+			err = fmt.Errorf("the load is published; its stage %s stays: %w", stage, err2)
+		}
+	}()
+	sum := &docDigest{}
+	batch := RecordBatch{Note: note}
+	size := 0
+	flush := func() error {
+		if len(batch.Ops) == 0 {
+			return nil
+		}
+		b, err := json.Marshal(&batch)
+		if err != nil {
+			return err
+		}
+		if b, err = call("POST batch", url.Values{"id": {stage}}, b); err != nil {
+			return err
+		}
+		var done struct {
+			Root any `json:"root"`
+		}
+		done.Root = &at
+		batch.Ops, size = batch.Ops[:0], 0
+		return json.Unmarshal(b, &done)
+	}
+	last := ""
+	if err := runs.merge(func(r loadRow) error {
+		if sum.Count > 0 && r.tuple == last {
+			line, _ := binary.Uvarint(r.vector)
+			return fmt.Errorf("%w: line %d: the key %q is there twice", errDocuments, line, r.tuple)
+		}
+		last = r.tuple
+		sum.add(r.tuple, r.row)
+		o := RecordOp{Op: "put", Key: r.tuple, Value: r.row}
+		if l.Mode == "insert" {
+			o.If = "absent"
+		}
+		batch.Ops = append(batch.Ops, o)
+		if size += len(r.tuple) + len(r.row); size < docPartBytes && len(batch.Ops) < 1<<16 {
+			return nil
+		}
+		return flush()
+	}); err != nil {
+		return nil, err
+	}
+	if err := flush(); err != nil {
+		return nil, err
+	}
+	b, err = json.Marshal(&RecordsPublish{To: l.To, Expect: map[bool]uint64{true: base}[l.To != ""], Generation: at.Generation, Commitment: at.Commitment, Note: l.Note, Indexes: l.Indexes})
+	if err != nil {
+		return nil, err
+	}
+	if b, err = call("POST publish", url.Values{"id": {stage}}, b); err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(b, &at); err != nil {
+		return nil, err
+	}
+	return &DocumentsLoaded{at.ID, at.Generation, at.Commitment, sum.Count, sum.Bytes, sum.sum()}, nil
+}
+
+// DocumentsDump says what a dump writes.
+type DocumentsDump struct {
+	ID         string
+	Generation uint64 // 0: the head
+	Format     string // ndjson (the default), json or digest: nothing but the digest
+	Prefix     string // only keys that begin so
+	Where      string // only documents in which this path finds something
+}
+
+// docRecordsDump writes the documents of one generation to w, in the order of keys.
+func docRecordsDump(call recordsCall, w io.Writer, d *DocumentsDump) (*DocumentsLoaded, error) {
+	if d.Format = cmp.Or(d.Format, "ndjson"); d.Format != "ndjson" && d.Format != "json" && d.Format != "digest" {
+		return nil, fmt.Errorf("%w: a dump is ndjson, json or digest", errDocuments)
+	}
+	var where *djPath
+	if d.Where != "" {
+		var err error
+		if where, _, err = djPathOf(d.Where, nil); err != nil {
+			return nil, fmt.Errorf("%w: -where: %w", errDocuments, err)
+		}
+	}
+	b, err := call("GET show", url.Values{"id": {d.ID}, "gen": {strconv.FormatUint(d.Generation, 10)}}, nil)
+	if err != nil {
+		return nil, err
+	}
+	var head struct {
+		Root struct {
+			Generation uint64 `json:"generation"`
+			Commitment string `json:"commitment"`
+			Schema     uint32 `json:"schema"`
+		} `json:"root"`
+	}
+	if err := json.Unmarshal(b, &head); err != nil {
+		return nil, err
+	}
+	out := bufio.NewWriterSize(w, 1<<18)
+	sum := &docDigest{}
+	x := &djWalk{djDoc: &djDoc{}}
+	gen := strconv.FormatUint(head.Root.Generation, 10) // pinned by its number, though later ones come
+	for after, limit := "", 256; ; {
+		b, err := call("GET scan", url.Values{"id": {d.ID}, "gen": {gen}, "prefix": {d.Prefix}, "after": {after}, "limit": {strconv.Itoa(limit)}, "values": {"1"}}, nil)
+		if err != nil {
+			return nil, err
+		}
+		var page RecordsScanReply
+		if err := json.Unmarshal(b, &page); err != nil {
+			return nil, err
+		}
+		size := 0
+		for _, r := range page.Records {
+			size += len(r.Value)
+			if sha256.Sum256(r.Value) != r.SHA256 {
+				return nil, fmt.Errorf("%w: the document %q came damaged", errDocuments, r.Key)
+			}
+			x.text = r.Value
+			if x.nodes, err = djParse(r.Value, x.nodes[:0]); err != nil {
+				return nil, fmt.Errorf("record %q: %w", r.Key, err)
+			}
+			if where != nil {
+				switch x.items(where, 0, func(uint32) int { return djEnd }) {
+				case djOn:
+					continue
+				case djErr:
+					return nil, fmt.Errorf("record %q: %w: the strict path of -where found another structure", r.Key, errDocValue)
+				}
+			}
+			text := r.Value
+			switch d.Format {
+			case "json":
+				out.WriteString(map[bool]string{true: "[\n", false: ",\n"}[sum.Count == 0])
+			case "ndjson":
+				if bytes.ContainsAny(text, "\r\n") { // between tokens: a text has none
+					text = bytes.Map(func(c rune) rune {
+						if c == '\n' || c == '\r' {
+							return -1
+						}
+						return c
+					}, text)
+				}
+			}
+			if sum.add(r.Key, r.Value); d.Format != "digest" {
+				out.Write(text)
+			}
+			if d.Format == "ndjson" {
+				out.WriteByte('\n')
+			}
+		}
+		if page.Next == nil {
+			break
+		}
+		after = page.Next.Key
+		limit = min(max(int(int64(len(page.Records))*docPartBytes/int64(max(size, 1))), 1), 1<<14)
+	}
+	if d.Format == "json" {
+		out.WriteString(map[bool]string{true: "[]\n", false: "\n]\n"}[sum.Count == 0])
+	}
+	if err := out.Flush(); err != nil {
+		return nil, err
+	}
+	return &DocumentsLoaded{d.ID, head.Root.Generation, head.Root.Commitment, sum.Count, sum.Bytes, sum.sum()}, nil
+}
+
+const docUsage = `usage: zeros3 records load FILE|- -into ID|new [-key PATH ..] [-mode put|insert|replace] [-format ndjson|json] [-prefix P]
+                           [-expect N] [-index ID ..] [-note TEXT] [-store DIR | -endpoint URL]
+         documents of a file, one to a line or the elements of a JSON array (if the file begins with [, unless -format says ndjson), as one
+         generation or not at all. They stay byte for byte. -key $.id, or id: what of a document is its key, a text or a whole number (several:
+         with / between them); none: their numbers, from 000000000001. Names paths as SQL does (section 16zz33). -index: an index that goes on with them
+       zeros3 records dump ID [-gen N] [-format ndjson|json|digest] [-prefix P] [-where PATH] [-out FILE] [-store DIR | -endpoint URL]
+         the documents of one generation in the order of their keys; what it was, with their digest, on standard error
+query them by zeros3 sql -from d=ID: SELECT .. JSON_VALUE(d._doc, '$.a.b') .. FROM d, JSON_TABLE(d._doc, '$.list[*]' COLUMNS (..)) l`
+
+// docCommand carries out records load and records dump.
+func docCommand(cmd string, args []string, stdin io.Reader, stdout, stderr io.Writer) (err error) {
+	f := flag.NewFlagSet("records "+cmd, flag.ContinueOnError)
+	f.SetOutput(stderr)
+	f.Usage = func() { fmt.Fprintln(f.Output(), docUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	format, prefix := f.String("format", "", "ndjson, json; dump: or digest"), f.String("prefix", "", "of keys")
+	var keys, indexes idxList
+	into, mode, note, expect := new(string), new(string), new(string), new(uint64)
+	gen, where, out := new(uint64), new(string), new(string)
+	if cmd == "load" {
+		f.Var(&keys, "key", "a path, or a member's name")
+		f.Var(&indexes, "index", "an index that goes on with the collection")
+		f.StringVar(into, "into", "", "a collection, or new")
+		f.StringVar(mode, "mode", "", "put, insert or replace")
+		f.StringVar(note, "note", "", "of the generation")
+		f.Uint64Var(expect, "expect", 0, "the head of the collection")
+	} else {
+		f.Uint64Var(gen, "gen", 0, "0: the head")
+		f.StringVar(where, "where", "", "a path that finds something")
+		f.StringVar(out, "out", "", "a new file")
+	}
+	var arg []string
+	for rest := args; ; { // flags may come anywhere
+		if f.Parse(rest) != nil {
+			return flag.ErrHelp
+		}
+		if rest = f.Args(); len(rest) == 0 {
+			break
+		}
+		arg, rest = append(arg, rest[0]), rest[1:]
+	}
+	if len(arg) != 1 || cmd == "load" && *into == "" {
+		f.Usage()
+		return flag.ErrHelp
+	}
+	var bad error
+	call, done := recordsTarget(cmd, *dir, online, cmd == "load", *into == "new", func(err error) { recordsFail(err) })
+	defer func() { err = errors.Join(err, done()) }()
+	var l *DocumentsLoaded
+	if cmd == "load" {
+		in := stdin
+		if arg[0] != "-" {
+			file, err := os.Open(arg[0])
+			if err != nil {
+				return err
+			}
+			defer file.Close()
+			in = file
+		}
+		if *into == "new" {
+			*into = ""
+		}
+		if l, bad = docRecordsLoad(call, in, &DocumentsLoad{To: *into, Mode: *mode, Format: *format, Prefix: *prefix, Keys: keys, Expect: *expect, Note: *note, Indexes: indexes}); bad != nil {
+			return bad
+		}
+		return json.NewEncoder(stdout).Encode(l)
+	}
+	w := stdout
+	if *out != "" { // it gets its name when it is whole
+		if _, err := os.Lstat(*out); err == nil {
+			return fmt.Errorf("%w: %s exists", errDocuments, *out)
+		}
+		file, err := os.CreateTemp(filepath.Dir(*out), ".zeros3-dump-*")
+		if err != nil {
+			return err
+		}
+		defer os.Remove(file.Name())
+		defer file.Close()
+		w = file
+		if l, err = docRecordsDump(call, w, &DocumentsDump{arg[0], *gen, *format, *prefix, *where}); err != nil {
+			return err
+		}
+		if err := errors.Join(file.Chmod(0o644), file.Sync(), file.Close()); err != nil {
+			return err
+		}
+		if err := os.Link(file.Name(), *out); err != nil { // never over another
+			return err
+		}
+	} else if l, err = docRecordsDump(call, w, &DocumentsDump{arg[0], *gen, *format, *prefix, *where}); err != nil {
+		return err
+	}
+	return json.NewEncoder(stderr).Encode(l)
+}
+
+func runRecordsDocs(cmd string, args []string) {
+	err := docCommand(cmd, args, os.Stdin, os.Stdout, os.Stderr)
+	if errors.Is(err, flag.ErrHelp) {
+		os.Exit(2)
+	}
+	recordsFail(err)
 }
 
 // =============================================================================

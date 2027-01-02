@@ -13,4 +13,5 @@
 Baseline: the pin (opaque JSON records with declared fields; no arrays). Invariant: conditions in one filter hold for one element; rows are those that the standard says, in number, too. Independent: PostgreSQL 18.6, DuckDB.
 
 ## Progress
-- Claimed; corpora and PostgreSQL's answers were prepared before the pin, outside of the repository.
+- Section 16zz33 is in zeros3.go: paths, functions, JSON_TABLE, IS JSON, `records load|dump`, `POST publish`. 21 queries over OSV and GH Archive equal PostgreSQL 18.6's answers (code/queries.sql, golden.py, judge.py).
+- Next: random queries against PostgreSQL, regression tests in both modes, fuzz, race, defects, lab; then DF268-DF270 when READY.
