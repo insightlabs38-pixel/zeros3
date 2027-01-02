@@ -8373,3 +8373,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual12:46 UTC verified5a5ccf29add3c5568415e6ab68470ea3dcf87af0 tree7c5692e565827feb74f173fb60c1e64f9c829d55 raw25/25+live exact identity/parent. Accepted1111. Native5659 normal0 and race build underway; 5662 then5661 queued under native lock.
 
 - 12:49 UTC:5659 normal0 actual source SQL, race compile underway; 5660/5661/5662 queued under exclusive flock. Native5663 explicit warm rank candidate ready; last verified5a5ccf29 raw25/25+live. Accepted1111.
+
+- Actual12:52 UTC verified0fe98dd4d14db42ef9e91864032f80cc7fb4d99f tree55b1ae5b14fe83ea1bde2e80accf738b3d9d5b5a raw12/12+live exact identity/parent. Accepted1111. Native5663 queued under shared native lock.
+
+- 12:54 UTC:5664 native RDF role-carrier reference source prepared, producer exact55 positive cases/16 actual triple-term occurrences plus4 generated groups, SHA20fcd65f90849907cb44924049875397edd6a895f731261f50b09c776e40aede. Native queue5659/5660/5661/5662/5663; accepted1111.
