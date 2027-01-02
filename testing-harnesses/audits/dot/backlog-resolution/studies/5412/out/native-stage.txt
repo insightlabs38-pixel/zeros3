@@ -1,0 +1,41 @@
+=== RUN   TestActualPivotHuffman5412
+    reference_test.go:329: sift-col0 columns10 huff10 raw0 const0 symbols75377 nativeBytes44511 pivotBytes44902 extraScratch75377 nativeDecode338.06µs pivotDecode5.316701ms
+    reference_test.go:329: weather-air-col0 columns17 huff17 raw0 const0 symbols360114 nativeBytes328989 pivotBytes330515 extraScratch360114 nativeDecode1.619101ms pivotDecode52.283212ms
+    reference_test.go:329: weather-time-col1 columns1 huff1 raw0 const0 symbols2911 nativeBytes582 pivotBytes576 extraScratch2911 nativeDecode14.511µs pivotDecode20.96µs
+    reference_test.go:329: weather-time-col3 columns1 huff0 raw0 const1 symbols8 nativeBytes2 pivotBytes2 extraScratch0 nativeDecode0s pivotDecode0s
+    reference_test.go:329: owner-go-col4 columns13 huff13 raw0 const0 symbols8353 nativeBytes4613 pivotBytes4696 extraScratch8353 nativeDecode56.734µs pivotDecode400.223µs
+    reference_test.go:329: pypi-json-col0 columns14 huff14 raw0 const0 symbols448194 nativeBytes229252 pivotBytes229393 extraScratch448194 nativeDecode2.364986ms pivotDecode43.454566ms
+    reference_test.go:329: pypi-json-col3 columns14 huff14 raw0 const0 symbols14854 nativeBytes7343 pivotBytes7396 extraScratch14854 nativeDecode78.445µs pivotDecode1.368426ms
+    reference_test.go:329: tlc-parquet-col2 columns13 huff9 raw4 const0 symbols13083 nativeBytes9706 pivotBytes9932 extraScratch12872 nativeDecode111.826µs pivotDecode966.413µs
+    reference_test.go:329: owner-go-col0 columns13 huff13 raw0 const0 symbols100840 nativeBytes69245 pivotBytes69629 extraScratch100840 nativeDecode530.955µs pivotDecode8.77945ms
+    reference_test.go:329: go-elf-col0 columns13 huff12 raw1 const0 symbols217358 nativeBytes196087 pivotBytes197128 extraScratch176412 nativeDecode726.209µs pivotDecode26.055014ms
+    reference_test.go:329: sift-col4 columns10 huff10 raw0 const0 symbols4376 nativeBytes1389 pivotBytes1396 extraScratch4376 nativeDecode41.688µs pivotDecode92.63µs
+    reference_test.go:329: mnist-col3 columns10 huff10 raw0 const0 symbols719 nativeBytes382 pivotBytes418 extraScratch719 nativeDecode23.736µs pivotDecode27.991µs
+    reference_test.go:329: weather-air-col3 columns17 huff17 raw0 const0 symbols39745 nativeBytes15472 pivotBytes15468 extraScratch39745 nativeDecode212.573µs pivotDecode1.24591ms
+    reference_test.go:329: go-elf-col1 columns13 huff13 raw0 const0 symbols81297 nativeBytes53141 pivotBytes53838 extraScratch81297 nativeDecode897.618µs pivotDecode11.687268ms
+    reference_test.go:329: pypi-json-col1 columns14 huff14 raw0 const0 symbols21109 nativeBytes15367 pivotBytes15917 extraScratch21109 nativeDecode345.144µs pivotDecode1.460088ms
+    reference_test.go:329: pypi-json-col2 columns14 huff14 raw0 const0 symbols9010 nativeBytes7130 pivotBytes7640 extraScratch9010 nativeDecode78.31µs pivotDecode582.975µs
+    reference_test.go:329: tlc-parquet-col3 columns13 huff13 raw0 const0 symbols13601 nativeBytes7717 pivotBytes7849 extraScratch13601 nativeDecode95.271µs pivotDecode1.602168ms
+    reference_test.go:329: mnist-col0 columns10 huff10 raw0 const0 symbols17756 nativeBytes14839 pivotBytes15487 extraScratch17756 nativeDecode236.112µs pivotDecode1.958942ms
+    reference_test.go:329: mnist-col1 columns10 huff10 raw0 const0 symbols16497 nativeBytes10466 pivotBytes10771 extraScratch16497 nativeDecode250.56µs pivotDecode1.449953ms
+    reference_test.go:329: weather-air-col1 columns17 huff17 raw0 const0 symbols189417 nativeBytes76983 pivotBytes77240 extraScratch189417 nativeDecode894.318µs pivotDecode10.118004ms
+    reference_test.go:329: weather-time-col0 columns1 huff1 raw0 const0 symbols2952 nativeBytes2043 pivotBytes2108 extraScratch2952 nativeDecode45.288µs pivotDecode200.618µs
+    reference_test.go:329: go-elf-col2 columns13 huff13 raw0 const0 symbols39718 nativeBytes30656 pivotBytes30976 extraScratch39718 nativeDecode272.967µs pivotDecode4.493144ms
+    reference_test.go:329: pypi-json-col4 columns14 huff14 raw0 const0 symbols9001 nativeBytes4356 pivotBytes4404 extraScratch9001 nativeDecode58.279µs pivotDecode501.541µs
+    reference_test.go:329: mnist-col4 columns10 huff10 raw0 const0 symbols5789 nativeBytes3112 pivotBytes3188 extraScratch5789 nativeDecode45.568µs pivotDecode507.878µs
+    reference_test.go:329: weather-air-col2 columns17 huff17 raw0 const0 symbols181337 nativeBytes116313 pivotBytes116550 extraScratch181337 nativeDecode1.070636ms pivotDecode12.669351ms
+    reference_test.go:329: sift-col1 columns10 huff10 raw0 const0 symbols66936 nativeBytes33629 pivotBytes34069 extraScratch66936 nativeDecode276.391µs pivotDecode3.487654ms
+    reference_test.go:329: sift-col2 columns10 huff10 raw0 const0 symbols62025 nativeBytes34141 pivotBytes34151 extraScratch62025 nativeDecode618.076µs pivotDecode3.50545ms
+    reference_test.go:329: sift-col3 columns10 huff10 raw0 const0 symbols1812 nativeBytes945 pivotBytes1010 extraScratch1812 nativeDecode39.288µs pivotDecode67.569µs
+    reference_test.go:329: weather-time-col2 columns1 huff0 raw0 const1 symbols1 nativeBytes2 pivotBytes2 extraScratch0 nativeDecode0s pivotDecode0s
+    reference_test.go:329: owner-go-col3 columns13 huff13 raw0 const0 symbols11950 nativeBytes5221 pivotBytes5264 extraScratch11950 nativeDecode71.003µs pivotDecode1.213118ms
+    reference_test.go:329: owner-go-col2 columns13 huff13 raw0 const0 symbols77641 nativeBytes63606 pivotBytes64055 extraScratch77641 nativeDecode469.197µs pivotDecode8.086986ms
+    reference_test.go:329: go-elf-col3 columns13 huff13 raw0 const0 symbols14705 nativeBytes6239 pivotBytes6263 extraScratch14705 nativeDecode80.03µs pivotDecode485.71µs
+    reference_test.go:329: go-elf-col4 columns12 huff12 raw0 const0 symbols6157 nativeBytes3347 pivotBytes3434 extraScratch6157 nativeDecode581.068µs pivotDecode2.317008ms
+    reference_test.go:329: mnist-col2 columns10 huff10 raw0 const0 symbols11594 nativeBytes6852 pivotBytes6866 extraScratch11594 nativeDecode78.528µs pivotDecode659.546µs
+    reference_test.go:329: owner-go-col1 columns13 huff13 raw0 const0 symbols80791 nativeBytes54397 pivotBytes55060 extraScratch80791 nativeDecode584.33µs pivotDecode9.772568ms
+    reference_test.go:329: tlc-parquet-col0 columns13 huff9 raw4 const0 symbols809144 nativeBytes806071 pivotBytes806984 extraScratch547865 nativeDecode2.701386ms pivotDecode93.207839ms
+    reference_test.go:329: tlc-parquet-col1 columns13 huff13 raw0 const0 symbols14449 nativeBytes2983 pivotBytes2997 extraScratch14449 nativeDecode309.328µs pivotDecode187.759µs
+--- PASS: TestActualPivotHuffman5412 (1.80s)
+PASS
+ok  	command-line-arguments	1.890s
