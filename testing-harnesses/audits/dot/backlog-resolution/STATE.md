@@ -8101,3 +8101,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 07:15 UTC: MA87 semantic cross-reference prior252 already accepted;5534 current contiguous directory alternate only, no additional count regardless native outcome. Native normal0, race pending. 5535 queued. DF262 original settled-vertex dependency cache external5536 actual running over five source panels. 0712 verified25/25+live count1104. User informed07:13 count1104.
 
 - 07:20 UTC: 5534 current contiguous SST alternative actual normal/race/replay0, previous252 already accepted so no new count. 5536 settled-query dependency and5537 distance-only certificate external terminal0 economically held. 5535 native corrected weighted state active. 5538 full SNAP road network ALT source/fixtures prepared, initial build cache default failure preserved; isolated cache build/run underway. Catalog0720 removes5534. Latest count1104 unchanged.
+
+- Actual07:22 verifiedba012f08199231d80e07f88b3331ca67e99586d0 tree0232542990c71cc01ff8e9592c53781cb15049df raw60/60+live,34 changed plus26 same, exact identity/parent. Count1104. 5535 actual0,5538 full road network ALT actual0.
+
+- 07:24 UTC: 5535 native weighted bag reference terminal0, 5538 full actual road-network landmarks reference terminal0, 5539 fair reused-bigint native source prepared. 0720 verified60/60+live; no accepted increment. Catalog0724 replaces terminal5535 with5539. 5534 alternate not counted, count1104 unchanged.
