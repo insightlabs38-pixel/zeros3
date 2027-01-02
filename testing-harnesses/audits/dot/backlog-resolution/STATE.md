@@ -8197,3 +8197,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual09:11 verified4eb01f4d38c7eeaf566066850d0e8268c8d43255 treec3791e8d7ffd6cafd480096a53dead9265d97b2c raw9/9+live,9 changed, exact identity/parent. Accepted1108. 5575 actual native frontier terminal0;5576 active. 5577 isolated label-index real reference underway.
 
 - 09:14 UTC:5575 actual native frontier reference terminal0, universal switch held. 5576 direct ledger native pass, SQL setup version0 refusal terminal1. 5579 corrected request only, same candidate. 5577 actual5 exact label-index source reference0;5578 native compact label index independent stock source prepared. Catalog0914 removes terminal5575/5576 and adds5579 then5578. 0909 verified9/9+live accepted1108, user informed09:11. No cumulative.
+
+- Actual09:16 verified56303c61ce266b64342cf549b5daa6e4e8936b0a tree222aa2dffa2010c520a54e2e889b11d005503914 raw32/32+live,32 changed, exact identity/parent. Count1108. 5579 corrected native ledger then5578 loaded-label candidate queued.
+
+- 09:21 UTC:5579 corrected native ledger normal1.235s0, actual nine SQL/BFS panels/direct ledger exact, race underway. 5578 native label index queued. 5580 finite-last-hop candidate staged exact DF263, catalog0921 adds5580 behind5579/5578. 0914 verified32/32+live accepted1108; no cumulative. Read-only DF267 cross-check same original policy, no branch writes.

@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -398909,6 +398909,7 @@
+ // gtForce makes tests go the ways that are not chosen: 1 forward, 2 backward; 4 edges looked up as they are needed, 8 all read at once; 16 no
+ // lookups by joins.
+ var gtForce int
++var gtFinalHopNear = true // final bounded native indexed wave, test-only ablation
+ 
+ // pushGraph brings conditions down to what a walk or steps begin with, and says from which side a walk goes.
+ func (p *sqlPlanner) pushGraph(r *sqlRel, conj []*sqlExpr) *sqlRel {
+@@ -399309,7 +399310,7 @@
+ }
+ 
+ // ready has the edges of some vertices read.
+-func (a *gtEdges) ready(l []int32) error {
++func (a *gtEdges) ready(l []int32, last bool) error {
+ 	if a.all {
+ 		return nil
+ 	}
+@@ -399323,7 +399324,17 @@
+ 	if len(miss) == 0 {
+ 		return nil
+ 	}
+-	if !a.near || float64(a.asked+len(miss)) > a.most {
++	limit := a.most
++	// A last bounded hop cannot use whole-graph adjacency for another
++	// expansion from this start. With a native adjacency index and a
++	// modest selected frontier, defer premature whole-source promotion.
++	// General relation lookups and earlier/unbounded waves keep the
++	// established threshold; very broad late waves still promote.
++	if gtFinalHopNear && last && a.h.adj != nil && a.h.adj.near.ix != nil &&
++		int64(len(miss))*4 <= int64(a.h.adj.g.st.n[gphVertices]) {
++		limit = max(limit, float64(a.h.adj.g.st.n[gphEdges])/2)
++	}
++	if !a.near || float64(a.asked+len(miss)) > limit {
+ 		a.all = true
+ 		return a.load(a.rel, nil)
+ 	}
+@@ -399784,7 +399795,7 @@
+ 			return err
+ 		}
+ 		if w.h.max > 0 {
+-			if err := w.edges.ready(starts); err != nil {
++			if err := w.edges.ready(starts, w.h.max == 1); err != nil {
+ 				return err
+ 			}
+ 		}
+@@ -399894,7 +399905,7 @@
+ 		seen := map[int32]bool{s: true}
+ 		front := []int32{s}
+ 		for n := int64(0); n < h.max && len(front) > 0 && !a.all; n++ {
+-			if err := a.ready(front); err != nil {
++			if err := a.ready(front, n+1 == h.max); err != nil {
+ 				return err
+ 			}
+ 			var next []int32
+@@ -400062,7 +400073,7 @@
+ 		for i := lo; i < hi; i++ {
+ 			front = append(front, w.nodes[i].v)
+ 		}
+-		if err := a.ready(front); err != nil {
++		if err := a.ready(front, long+1 == h.max); err != nil {
+ 			return err
+ 		}
+ 		k := int(min(long+1, h.min))
