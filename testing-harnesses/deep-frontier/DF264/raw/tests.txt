@@ -1,0 +1,19 @@
+# DF264 tests on zeros3.go 40743d99, zeros3_df264_test.go b4d2ee87 (pin df968783). Go 1.27.5, 4 vCPU, 15 GiB
+normal: 25 pass, 0 fail, 0 skip     retire-all (ZEROS3_G1_RETIRE_ALL=1): 25 pass, 0 fail, 0 skip     side by side, about 55 s, 44 of them one build for the command's test
+Selection: the 10 of this section; what its hooks touch: TestDF239Owners and TestDF214Surfaces (routes and owners), TestDF263Archive, TestDF244Admission, TestDF244Refusals, TestDF236RecordsExport, TestDF260Admission (roots from elsewhere, typed batches),
+TestDF247TypedMerge, TestDF247RecordsMergeModel, TestDF247Workspace, TestDF246Stage (merges, transactions), TestDF260Lifecycle, TestDF261Transaction, TestDF261Lifecycle, TestDF261Anew (forks, batches of indexes).
+race: TestDF264 Model (25 seeds), Life, Budget, Beside, Numbers, Refused, Golden, Serve: 8 pass, 40 s, no race
+More seeds: TestDF264Model with ZEROS3_DF264_SEEDS=900: pass, 104 s
+go vet, also with df264lab: clean. No fuzz target: the one new thing that is parsed, a result's note, goes through exactJSON and is refused unless writing it gives the same bytes.
+Not run, by assignment: scripts/validate.sh in any form. TestDF45ProducerIdentity was not run; producer sums are not regenerated, so it will ask for ZEROS3_PRODUCER_UPDATE=1 on the combined tree.
+Seconds for the cost file, normal mode, both lanes side by side:
+--- PASS: TestDF264Model (4.45s)
+--- PASS: TestDF264Life (0.05s)
+--- PASS: TestDF264Budget (1.50s)
+--- PASS: TestDF264Beside (0.11s)
+--- PASS: TestDF264Numbers (0.02s)
+--- PASS: TestDF264Large (1.18s)
+--- PASS: TestDF264Refused (0.01s)
+--- PASS: TestDF264Golden (0.09s)
+--- PASS: TestDF264Serve (0.03s)
+--- PASS: TestDF264CLI (45.51s)

@@ -23,6 +23,7 @@ lists kept as differences; lists read one by one or by partition; push, pull and
 | web-Google 0.88M, 5.1M | **125** / 270 | **248** / 568 / 3493 | 151 | 600 | 72 / **518** / 1125 / 4983 |
 | roadNet-PA 1.09M, 3.1M | **98** / 176 | **150** / 538 / 794 | 169 | 415 | 66 / **355** / 627 / 2919 |
 | LiveJournal 4.8M, 69.0M (held out) | **1190** / 3037 | **3106** | 1047 | | 61 / **5347** / 10,876 (budget 500 MB) / |
+- The sizes at which lists are read whole, and bounds rise, were chosen on Google and roads; LiveJournal was held out from that. Not its row with a budget: the first rule for coding let it read again (15.0 s), and was changed.
 - Memory charged for ranks: 59 MB on Google, 463 MB on LiveJournal (326 in the budget of 500, 312 in 350, 13.7 s). The process had 194 and 835 MB at most: garbage is not charged. With caches of store and system empty: weak 174 and 1213 ms, ranks 568 and 5281.
 - Lists take 4.7 bytes an edge, coded 2.7 (Google) and 1.7 (roads); an iteration over coded ones takes 2.2 and 1.8 times as long, over ones read again 10.
 - Integers instead of floats in the same loop: **17% slower on Google, 29% on roads**. They are 7e-13 apart. One worker: 2280 ms.
@@ -31,7 +32,7 @@ lists kept as differences; lists read one by one or by partition; push, pull and
 
 ## Proof (raw/)
 - **SciPy** on all of Epinions, Google and roads: components, levels and distances equal row by row, ranks within 3.2e-7 of 1e-14 iterations. SNAP's own counts of LiveJournal are the same (4,843,953 and 3,828,682). **NetworkX** on 31 revisions: 93 of 93 answers, each generation's own; and a golden file.
-- tests.txt: a model by brute force over random graphs (900 seeds once), each request by six forms that have to agree bit for bit, and results with one wrong value, all of which verify refuses; race. defects.txt: 45 of 45 caught, 4 missed at first, for which tests were added.
+- tests.txt: a model by brute force over random graphs (900 seeds once, on the final source), each request by six forms that have to agree bit for bit, and results with one wrong value, all of which verify refuses; race. defects.txt: 45 of 45 caught, 4 missed at first, for which tests were added.
 - The tests found: parallel edges added up in two orders; a grant of memory that an error kept; a division by no partitions.
 
 ## Negatives and limits
