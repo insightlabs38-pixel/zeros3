@@ -1,0 +1,79 @@
+=== RUN   TestNativeFactorizedAcyclic5523
+    reference_test.go:89: oraclecrossover hThreshold64420018 cThreshold1597173540762784 ph560 pc3114 rows560 sum3879894984
+    reference_test.go:89: oraclenear hThreshold48460861 cThreshold1597173540762784 ph5824 pc3114 rows5612 sum61882855288
+    reference_test.go:89: oracleselective-c hThreshold21725117 cThreshold1461125917405357 ph182967 pc618 rows14988 sum270348820893
+    reference_test.go:89: oraclebroad-c hThreshold12353350 cThreshold1489855112193304 ph611713 pc1552 rows250007 sum4245870437407
+    reference_test.go:89: oracleheld01 hThreshold31225974 cThreshold1436914373190229 ph27872 pc31 rows0 sum0
+    reference_test.go:89: oracleheld02 hThreshold27581607 cThreshold1452138114246594 ph72808 pc308 rows2676 sum49651383958
+    reference_test.go:89: oracleheld03 hThreshold16632622 cThreshold1468865995636304 ph303621 pc926 rows88862 sum1993048686437
+    reference_test.go:89: oracleheld04 hThreshold9310065 cThreshold1505759605109320 ph941847 pc2181 rows467188 sum6724239546452
+    reference_test.go:89: oracleheld05 hThreshold6949575 cThreshold1530995214813883 ph1517298 pc3112 rows1119690 sum12469356915504
+    reference_test.go:89: oracleheld06 hThreshold4048620 cThreshold1530995214813883 ph2909682 pc3112 rows2317910 sum17036595406044
+    reference_test.go:89: oracleheld07 hThreshold12353350 cThreshold1570564131755830 ph611713 pc3112 rows489510 sum7598991585536
+    reference_test.go:89: oracleheld08 hThreshold21725117 cThreshold1591038946251955 ph182967 pc3113 rows143169 sum3704765865555
+    reference_test.go:218: layoutnatural cohortcrossover budget1048576 true560 admittedfalse scans3 peak650833 candidateNs235132468
+    reference_test.go:218: layoutnatural cohortcrossover budget4194304 true560 admittedfalse scans3 peak776960 candidateNs179290927
+    reference_test.go:218: layoutnatural cohortnear budget1048576 true5612 admittedfalse scans3 peak651793 candidateNs128504191
+    reference_test.go:218: layoutnatural cohortnear budget4194304 true5612 admittedfalse scans3 peak794368 candidateNs104083188
+    reference_test.go:218: layoutnatural cohortselective-c budget1048576 true14988 admittedfalse scans3 peak618001 candidateNs97013959
+    reference_test.go:218: layoutnatural cohortselective-c budget4194304 true14988 admittedfalse scans3 peak889408 candidateNs76583374
+    reference_test.go:218: layoutnatural cohortbroad-c budget1048576 true250007 admittedtrue scans3 peak438894 candidateNs780318727
+    reference_test.go:218: layoutnatural cohortbroad-c budget4194304 true250007 admittedtrue scans3 peak451182 candidateNs96343566
+    reference_test.go:218: layoutnatural cohortheld01 budget1048576 true0 admittedfalse scans3 peak609681 candidateNs112294301
+    reference_test.go:218: layoutnatural cohortheld01 budget4194304 true0 admittedfalse scans3 peak872960 candidateNs51122893
+    reference_test.go:218: layoutnatural cohortheld02 budget1048576 true2676 admittedfalse scans3 peak559761 candidateNs68268719
+    reference_test.go:218: layoutnatural cohortheld02 budget4194304 true2676 admittedfalse scans3 peak772800 candidateNs50549242
+    reference_test.go:218: layoutnatural cohortheld03 budget1048576 true88862 admittedtrue scans3 peak192110 candidateNs49855064
+    reference_test.go:218: layoutnatural cohortheld03 budget4194304 true88862 admittedtrue scans3 peak204398 candidateNs61883054
+    reference_test.go:218: layoutnatural cohortheld04 budget1048576 true467188 admittedtrue scans3 peak439034 candidateNs95872257
+    reference_test.go:218: layoutnatural cohortheld04 budget4194304 true467188 admittedtrue scans3 peak451322 candidateNs98945794
+    reference_test.go:218: layoutnatural cohortheld05 budget1048576 true1119690 admittedtrue scans3 peak504714 candidateNs185263365
+    reference_test.go:218: layoutnatural cohortheld05 budget4194304 true1119690 admittedtrue scans3 peak517002 candidateNs113251662
+    reference_test.go:218: layoutnatural cohortheld06 budget1048576 true2317910 admittedtrue scans3 peak504714 candidateNs205240865
+    reference_test.go:218: layoutnatural cohortheld06 budget4194304 true2317910 admittedtrue scans3 peak517002 candidateNs139500778
+    reference_test.go:218: layoutnatural cohortheld07 budget1048576 true489510 admittedtrue scans3 peak504430 candidateNs101319230
+    reference_test.go:218: layoutnatural cohortheld07 budget4194304 true489510 admittedtrue scans3 peak516718 candidateNs250318730
+    reference_test.go:218: layoutnatural cohortheld08 budget1048576 true143169 admittedtrue scans3 peak389742 candidateNs134692781
+    reference_test.go:218: layoutnatural cohortheld08 budget4194304 true143169 admittedtrue scans3 peak402030 candidateNs129765813
+    reference_test.go:218: layoutclustered cohortcrossover budget1048576 true560 admittedfalse scans3 peak638353 candidateNs241593064
+    reference_test.go:218: layoutclustered cohortcrossover budget4194304 true560 admittedfalse scans3 peak776960 candidateNs104721003
+    reference_test.go:218: layoutclustered cohortnear budget1048576 true5612 admittedfalse scans3 peak647633 candidateNs265767202
+    reference_test.go:218: layoutclustered cohortnear budget4194304 true5612 admittedfalse scans3 peak794368 candidateNs98582213
+    reference_test.go:218: layoutclustered cohortselective-c budget1048576 true14988 admittedfalse scans3 peak576401 candidateNs110791690
+    reference_test.go:218: layoutclustered cohortselective-c budget4194304 true14988 admittedfalse scans3 peak794880 candidateNs101996331
+    reference_test.go:218: layoutclustered cohortbroad-c budget1048576 true250007 admittedtrue scans3 peak438894 candidateNs134625652
+    reference_test.go:218: layoutclustered cohortbroad-c budget4194304 true250007 admittedtrue scans3 peak451182 candidateNs89894092
+    reference_test.go:218: layoutclustered cohortheld01 budget1048576 true0 admittedfalse scans3 peak605521 candidateNs50735365
+    reference_test.go:218: layoutclustered cohortheld01 budget4194304 true0 admittedfalse scans3 peak856512 candidateNs38534476
+    reference_test.go:218: layoutclustered cohortheld02 budget1048576 true2676 admittedfalse scans3 peak563921 candidateNs47894990
+    reference_test.go:218: layoutclustered cohortheld02 budget4194304 true2676 admittedfalse scans3 peak772800 candidateNs69082927
+    reference_test.go:218: layoutclustered cohortheld03 budget1048576 true88862 admittedfalse scans3 peak618001 candidateNs345138625
+    reference_test.go:218: layoutclustered cohortheld03 budget4194304 true88862 admittedfalse scans3 peak889408 candidateNs550868668
+    reference_test.go:218: layoutclustered cohortheld04 budget1048576 true467188 admittedtrue scans3 peak439034 candidateNs91420643
+    reference_test.go:218: layoutclustered cohortheld04 budget4194304 true467188 admittedtrue scans3 peak451322 candidateNs130007798
+    reference_test.go:218: layoutclustered cohortheld05 budget1048576 true1119690 admittedtrue scans3 peak504714 candidateNs116618159
+    reference_test.go:218: layoutclustered cohortheld05 budget4194304 true1119690 admittedtrue scans3 peak517002 candidateNs86562275
+    reference_test.go:218: layoutclustered cohortheld06 budget1048576 true2317910 admittedtrue scans3 peak504714 candidateNs80969798
+    reference_test.go:218: layoutclustered cohortheld06 budget4194304 true2317910 admittedtrue scans3 peak517002 candidateNs223066760
+    reference_test.go:218: layoutclustered cohortheld07 budget1048576 true489510 admittedtrue scans3 peak504430 candidateNs107612409
+    reference_test.go:218: layoutclustered cohortheld07 budget4194304 true489510 admittedtrue scans3 peak516718 candidateNs164045984
+    reference_test.go:218: layoutclustered cohortheld08 budget1048576 true143169 admittedtrue scans3 peak389742 candidateNs99360445
+    reference_test.go:218: layoutclustered cohortheld08 budget4194304 true143169 admittedtrue scans3 peak402030 candidateNs77627476
+    reference_test.go:225: extra low-grant high admissions10
+--- PASS: TestNativeFactorizedAcyclic5523 (82.22s)
+=== RUN   TestNativeFactorizedNullable5523
+    reference_test.go:354: nullable profile0 exact[1698240,"3660"]
+    reference_test.go:354: nullable profile1 exact[1698240,null]
+    reference_test.go:445: shared-key j sumv samefalse admittedtrue exact[1819569,"0"]
+    reference_test.go:445: shared-key j sumj samefalse admittedtrue exact[1819569,"1819569"]
+    reference_test.go:445: shared-key j sumv samefalse admittedtrue exact[1819569,"0"]
+    reference_test.go:445: shared-key j sumv sametrue admittedtrue exact[1819569,"0"]
+    reference_test.go:445: shared-key k sumv samefalse admittedtrue exact[1746000,"-33204139332677192908800"]
+--- PASS: TestNativeFactorizedNullable5523 (24.71s)
+=== RUN   TestNativeCompactFactorTable5523
+    reference_test.go:525: compact budget65536 distinct384 slots512 charge8256 peak16448 declinedtrue
+    reference_test.go:525: compact budget1048576 distinct6004 slots8192 charge131136 peak200768 declinedfalse
+    reference_test.go:525: compact budget4194304 distinct6004 slots8192 charge131136 peak213056 declinedfalse
+--- PASS: TestNativeCompactFactorTable5523 (0.02s)
+PASS
+ok  	command-line-arguments	109.053s

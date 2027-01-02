@@ -1,0 +1,1 @@
+Use 5528 exact authenticated source and dependencies, same prior matrix receipts. From campaign root: python studies/5531/walks.py > studies/5531/out/walks.txt. Only aggregate outputs; no individual source records.
