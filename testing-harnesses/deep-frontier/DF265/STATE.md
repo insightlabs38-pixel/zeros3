@@ -1,7 +1,7 @@
 # DF265 state
 
 - Status: ACTIVE. Contributor slot 2 of DF264-DF267; DF267 integrates, qualifies and publishes. Not the final qualifier.
-- Owner token: df265-e89a66623175. Lease claimed 2027-01-02T04:32:38Z, expires 2027-01-02T07:32:38Z.
+- Owner token: df265-e89a66623175. Lease claimed 2027-01-02T04:32:38Z, renewed, expires 2027-01-02T09:22:07Z.
 - Baseline pin: research/next df9687830115e23c66b70d36935ec02c67afbb3a (DF260_COMPLETE DF261_COMPLETE DF262_COMPLETE DF263_COMPLETE DF260_DF261_DF262_DF263_INTEGRATED,
   all leases released), engine blob 0aea3e26d79dfd120d5dcc56eddc52635883f081. Gates there (DF263 raw/gate.txt): fast clean over two runs of one binary (a shallow clone failed four tests at first), authority PASS 1094 s.
 - Predecessor slot DF261: DF261_READY 04b358f7, released, integrated in the pin. No recovery needed.
@@ -13,4 +13,5 @@
 Baseline: the plans of the pin (hash joins, lookups). Invariant: the same bag of rows. Independent: the model of DF263's tests, a brute-force join, DuckDB.
 
 ## Progress
-- Drafted read-only while DF263 was open; being put on the pin.
+- Done: the section, its few lines elsewhere (code/insert.py puts both into another engine), tests, judge, planted defects, lab. Engine blob 52aad35e is frozen for the last run of all of these.
+- Next: that run (raw/), the report, READY.

@@ -366895,6 +366895,13 @@ func (m *bagMem) charge(n int64) {
 	m.mu.Unlock()
 }
 
+// inUse is what is charged; other goroutines may charge at the same time.
+func (m *bagMem) inUse() int64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.used
+}
+
 // over reports that what could not wait went over the limit: then pages are not used again until something was let go of.
 func (m *bagMem) over() bool {
 	m.mu.Lock()
@@ -368309,7 +368316,7 @@ func (j *bagJoin) keep(row []byte) error {
 
 // roomForScreen takes memory for the filter while there is some: once the held rows are an eighth of the budget.
 func (j *bagJoin) roomForScreen() {
-	if j.bloom != nil || j.m.used < j.m.limit/4 {
+	if j.bloom != nil || j.m.inUse() < j.m.limit/4 {
 		return
 	}
 	for i := range j.parts {
@@ -381248,7 +381255,13 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 		fmt.Fprintf(out, " [about %.0f rows]", r.est)
 	}
 	out.WriteByte('\n')
-	for _, in := range r.in {
+	for i, in := range r.in {
+		if r.op == "meet" {
+			if v := r.met(i, r.needs()); v != nil {
+				b.explainVerts(out, v, in, depth+1)
+				continue
+			}
+		}
 		b.explain(out, in, depth+1)
 	}
 }
@@ -403275,17 +403288,20 @@ func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjRe
 // are kept as long as there is memory, and one that is long is read where it is, from a neighbour on. Everything else is read once, without what other inputs exclude already, and kept in the order of its variables.
 //
 // A step. Of the lists that a variable has here, the values of one are tried in the others: the one with which that costs least. A list that stays the same while others change gets a table of marks as soon as
-// looking values up in it by search has cost as much; the first test, one of 16 or more bits for a value, is without a branch. Leapfrog's way, to go from value to value by search in all lists, took 5 to 28 times as long (DF265 raw/kernel.txt).
+// looking values up in it by search has cost as much; the first test, one of 16 or more bits for a value, is without a branch. What several lists that stay have in common is found once. Leapfrog's way, to go from
+// value to value by search in all lists, took 8 to 23 times as long (DF265 raw/kernel.txt).
 //
 // Parts. Once some variables have values, what is left may fall into parts that share nothing. How many rows each has is found for itself and multiplied, and kept for the values that it depends on, if they come again. Only what the answer shows is
 // listed. A group above (or a distinct) takes rows with a weight, how often they are there, and does not see each. So a count of stars or chains costs what the edges are and not what the rows are.
 //
-// Order. That of the variables is sought before the join begins, from the sizes of the lists as they are then; of edges by vertex some are looked at. The answer does not depend on it.
+// Order. That of the variables is sought before the join begins, from the sizes of the lists as they are then; of edges by vertex some are looked at. A vertex that an edge led to has more edges than others have: it is taken with the sizes
+// that such vertices have. The answer does not depend on the order.
 //
-// Choice. The plan of joins of two stays beside it. It is taken where its estimate has fewer rows on the way than the inputs here have to be read, and where these do not fit into the query's memory, which joins of two can leave for the spill file. Nothing else
-// here grows with the answer: rows are given by batches, as they are asked for.
+// Choice. The plan of joins of two stays beside it. That is carried out where its estimate has fewer rows on the way, and fewer edges to scan, than the inputs here have to be read; for a pattern without a circle whose rows are listed; and where the
+// inputs here do not fit into the query's memory, since joins of two can leave theirs to the spill file. Nothing else here grows with the answer: rows are given by batches, as they are asked for.
 //
-// Not here: outer joins, equalities of floats or of expressions, which go on as before, around this or instead. One goroutine does it all.
+// Not here: outer joins, equalities of floats or of expressions, which go on as before, around this or instead. One goroutine begins; if it is not done soon, others take the
+// values of the first variable that are left, some at a time. Rows come in any order.
 // =============================================================================
 
 // Variables for tests and the lab.
@@ -403899,6 +403915,56 @@ func (b *sqlBinder) explainMeet(out *strings.Builder, r *sqlRel) {
 	} else if m.least {
 		out.WriteString(", each row at least once")
 	}
+}
+
+// needs are the columns of its inputs that the answer of such a join and its last conditions have.
+func (r *sqlRel) needs() map[int]bool {
+	need := sqlSetOf(r.want)
+	for _, e := range r.conj {
+		sqlWalk(e, func(y *sqlExpr) {
+			if y.op == "col" {
+				need[y.col] = true
+			}
+		})
+	}
+	return need
+}
+
+// met says that input i is read by vertex: its rows are edges of which just the ends and maybe the edge itself are needed. nil: it is read whole.
+func (r *sqlRel) met(i int, need map[int]bool) *mwVerts {
+	in, m := r.in[i], r.meet
+	v := in.plain()
+	if v == nil {
+		return nil
+	}
+	a, ok := m.class[v.from]
+	b, ok2 := m.class[v.to]
+	for _, id := range in.out {
+		if _, same := m.class[id]; (need[id] || same) && id != v.from && id != v.to && (id != v.id || same) {
+			return nil
+		}
+	}
+	if !ok || !ok2 || a == b {
+		return nil
+	}
+	return v
+}
+
+func (b *sqlBinder) explainVerts(out *strings.Builder, v *mwVerts, in *sqlRel, depth int) {
+	var l []string
+	for _, t := range v.a.types {
+		if v.a.g != nil {
+			l = append(l, v.a.g.def.Types[t-1].Name)
+		}
+	}
+	how := "by vertex"
+	if v.a.near.ix != nil {
+		how += ", with an index"
+	}
+	for in.op != "scan" {
+		in = in.in[0]
+	}
+	fmt.Fprintf(out, "%sedges of %s %s%s from #%d to #%d%s\n", strings.Repeat("  ", depth), in.src.name, strings.Join(l, "|"), map[bool]string{true: " ", false: ""}[len(l) > 0]+how, v.from, v.to, map[GraphDirection]string{GraphIn: ", against them", GraphBoth: ", either way"}[v.a.dir])
 }
 
 // ---- lists ----
@@ -404850,7 +404916,7 @@ func (x *mwJoin) count(s *mwStep, least bool) (total uint64, err error) {
 		if err != nil {
 			return 0, err
 		}
-		if total += n; total > 1<<62 {
+		if total += n; total >= 1<<63 {
 			return 0, errMwMany
 		}
 		if least && total > 0 {
@@ -404889,7 +404955,7 @@ func (x *mwJoin) below(s *mwStep, least bool) (total uint64, err error) {
 				break
 			}
 		}
-		if total += w; total > 1<<62 {
+		if total += w; total >= 1<<63 {
 			return 0, errMwMany
 		}
 		if least && total > 0 {
@@ -404943,7 +405009,7 @@ func (m *mwMemo) put(k [2]uint64, n uint64, take func(int64) bool) {
 
 func mwTimes(a, b uint64) (uint64, error) {
 	hi, lo := bits.Mul64(a, b)
-	if hi != 0 || lo > 1<<62 {
+	if hi != 0 || lo >= 1<<63 {
 		return 0, errMwMany
 	}
 	return lo, nil
@@ -405289,18 +405355,18 @@ func (g *mwGraph) best(in, bound uint32, through [2]uint32, count float64) (cost
 	}
 	cost = math.Inf(1)
 	for _, c := range l {
-		sum := times * c.work
+		sum := min(times*c.work, 1e250)
 		o := []int{c.v}
 		t := through
 		if c.by >= 0 { // it is at the end of a row, and so is the one that led to it: vertices with many edges are, more often
 			t[c.by] |= 1 << c.v
 			t[1-c.by] |= 1 << c.of
 		}
-		now := times * max(c.fan, 1e-6)
+		now := min(times*max(c.fan, 1e-6), 1e200)
 		for rest := open &^ (1 << c.v); rest != 0 && sum < cost; {
 			p, _ := g.part(rest&-rest, rest)
 			k, q := g.best(p, bound|1<<c.v, t, now)
-			sum, o, rest = sum+k, append(o, q...), rest&^p
+			sum, o, rest = min(sum+k, 1e250), append(o, q...), rest&^p
 		}
 		if sum < cost {
 			cost, order = sum, o
@@ -405799,7 +405865,6 @@ func (e *mwEdges) named() (out []uint32) {
 
 // labelled gives vertices that have one of some labels.
 func (e *mwEdges) labelled(labels []uint32, from uint64, to []uint64) ([]uint64, error) {
-	end, cut := uint64(0), false
 	most := cap(to)
 	for _, n := range labels {
 		part := string(gphAppendID([]byte(gphPartLabel), uint64(n)))
@@ -405807,9 +405872,6 @@ func (e *mwEdges) labelled(labels []uint32, from uint64, to []uint64) ([]uint64,
 		k := 0
 		err := e.a.g.each(gphLabelKey(n, from), hi, func(key string, _ []byte) error {
 			if k == most {
-				if last := to[len(to)-1]; !cut || last < end {
-					end, cut = last, true
-				}
 				return errMwStop
 			}
 			id, rest, ok := gphTakeID(key[len(part):])
@@ -405826,11 +405888,7 @@ func (e *mwEdges) labelled(labels []uint32, from uint64, to []uint64) ([]uint64,
 	}
 	slices.Sort(to)
 	to = slices.Compact(to)
-	if cut { // behind the least of the last ones there may be others
-		i, _ := slices.BinarySearch(to, end)
-		to = to[:i+1]
-	}
-	return to[:min(len(to), most)], nil
+	return to[:min(len(to), most)], nil // so many of each: the least of all are among them
 }
 
 func (e *mwEdges) roots(from uint64, to []uint64) ([]uint64, error) {
@@ -406047,14 +406105,7 @@ func (x *mwMeet) close() {
 
 // meetFlow makes the operator. Where its inputs do not fit into memory, the joins of two do the work.
 func (x *sqlExec) meetFlow(r *sqlRel) (*sqlFlow, error) {
-	need := sqlSetOf(r.want)
-	for _, e := range r.conj {
-		sqlWalk(e, func(y *sqlExpr) {
-			if y.op == "col" {
-				need[y.col] = true
-			}
-		})
-	}
+	need := r.needs()
 	m := &mwMeet{x: x, r: r, texts: &mwTexts{num: map[string]uint64{}}, st: BagStats{Op: "meet"}}
 	x.m.ops = append(x.m.ops, m)
 	scans := len(x.scans)
@@ -406109,21 +406160,8 @@ func (x *mwMeet) ready(need map[int]bool) error {
 	order := make([]int, 0, n)
 	j.atoms = make([]*mwAtom, n)
 	for i, in := range x.r.in {
-		v := in.plain()
-		if v != nil {
-			a, ok := m.class[v.from]
-			b, ok2 := m.class[v.to]
-			for _, id := range in.out {
-				if _, same := m.class[id]; (need[id] || same) && id != v.from && id != v.to && (id != v.id || same) {
-					ok = false
-				}
-			}
-			if !ok || !ok2 || a == b {
-				v = nil
-			}
-		}
-		if verts[i] = v; v != nil {
-			j.atoms[i] = &mwAtom{want: need[v.id] && slices.Contains(in.out, v.id)}
+		if verts[i] = x.r.met(i, need); verts[i] != nil {
+			j.atoms[i] = &mwAtom{want: need[verts[i].id] && slices.Contains(in.out, verts[i].id)}
 		} else {
 			order = append(order, i)
 		}
@@ -406397,6 +406435,17 @@ func (x *mwMeet) look(v *mwVerts, sides ...*mwEdges) (out *mwLook, err error) {
 	}
 	const most = 48
 	n := min(len(rows), most)
+	var ask []uint64
+	for i := range n {
+		for _, f := range fields[:2] {
+			ask = append(ask, m.Cols[f].n[rows[i*len(rows)/n]].lo)
+		}
+	}
+	for _, e := range sides {
+		if err := e.ahead(ask); err != nil {
+			return nil, err
+		}
+	}
 	for i := range n {
 		r := rows[i*len(rows)/n]
 		for end, f := range fields[:2] {

@@ -112,3 +112,10 @@ func TestDF265Lab(t *testing.T) {
 		}
 	}
 }
+
+// With MW_FORCED the labs of other sections (TestDF259Queries) run with many inputs joined at once wherever that can be done.
+func init() {
+	if k, err := strconv.Atoi(os.Getenv("MW_FORCED")); err == nil {
+		mwForce = k
+	}
+}

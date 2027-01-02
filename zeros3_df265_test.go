@@ -2,6 +2,7 @@ package main
 
 // Tests of section 16zz27 (DF265): joins of many inputs at once.
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -137,7 +138,8 @@ func TestDF265Patterns(t *testing.T) {
 					}
 				}
 				v := vs[rnd.IntN(len(vs))]
-				var rows, count, sums, once []string
+				var rows, count, sums, once, differs []string
+				values := map[int]bool{}
 				n, sum, has := 0, 0, 0
 				group, groupW, groupN := map[string]int{}, map[string]int{}, map[string]int{}
 				vars := map[string]bool{}
@@ -168,7 +170,7 @@ func TestDF265Patterns(t *testing.T) {
 					n++
 					x := g.verts[at[v]]
 					if group[x.id]++; x.w != nil {
-						sum, has = sum+*x.w, has+1
+						sum, has, values[*x.w] = sum+*x.w, has+1, true
 						groupW[x.id] += *x.w
 						groupN[x.id]++
 					}
@@ -181,6 +183,13 @@ func TestDF265Patterns(t *testing.T) {
 					total = sum
 				}
 				count = []string{fmt.Sprint([]any{n, has, total})}
+				if has > 0 {
+					total = 0
+					for w := range values {
+						total = total.(int) + w
+					}
+				}
+				differs = []string{fmt.Sprint([]any{has, len(values), total})}
 				for id, k := range group {
 					w := any(nil)
 					if groupN[id] > 0 {
@@ -196,6 +205,7 @@ func TestDF265Patterns(t *testing.T) {
 						mwtSame(t, s, from, "SELECT * FROM "+graph+strings.Join(cols, ", ")+"))", 0, rows)
 					}
 					mwtSame(t, s, from, "SELECT count(*), count(w), sum(w) FROM "+graph+v+".w AS w))", 0, count)
+					mwtSame(t, s, from, "SELECT count(w), count(DISTINCT w), sum(DISTINCT w) FROM "+graph+v+".w AS w))", 0, differs)
 					mwtSame(t, s, from, "SELECT i, count(*), sum(w) FROM "+graph+"element_id("+v+") AS i, "+v+".w AS w)) GROUP BY i", 0, sums)
 					mwtSame(t, s, from, "SELECT DISTINCT i FROM "+graph+"element_id("+v+") AS i))", 0, once)
 				}
@@ -291,6 +301,7 @@ func TestDF265Joins(t *testing.T) {
 		var all, groups []string
 		at := make([]int, n)
 		count, least := 0, int64(1<<40)
+		var whole any
 		sum := 0.0
 		by := map[string]int{}
 		var rec func(i int)
@@ -318,6 +329,9 @@ func TestDF265Joins(t *testing.T) {
 			all = append(all, fmt.Sprint(at))
 			count++
 			sum += mwtFloat(at[0])
+			if x := rows[0][at[0]][0]; !x.null {
+				whole = cmp.Or(whole, any(int64(0))).(int64) + x.n
+			}
 			least = min(least, int64(at[n-1]))
 			by[rows[n-1][at[n-1]][3].json(true)]++
 		}
@@ -347,7 +361,7 @@ func TestDF265Joins(t *testing.T) {
 		for _, force := range []int{2, 1} {
 			mwForce, mwBatch, mwMemoMost, mwLotSize, mwAlone = force, 1+rnd.IntN(5), 1<<rnd.IntN(6), 1+rnd.IntN(3), int64(rnd.IntN(2)*rnd.IntN(60))
 			mwtSame(t, s, from, "SELECT "+ids+text+where, 0, slices.Clone(all))
-			mwtSame(t, s, from, fmt.Sprintf("SELECT count(*), sum(t0.f), avg(t0.f), min(t%d.id)", n-1)+text+where, 0, []string{fmt.Sprint([]any{count, total, mean, low})})
+			mwtSame(t, s, from, fmt.Sprintf("SELECT count(*), sum(t0.f), avg(t0.f), min(t%d.id), sum(t0.a)", n-1)+text+where, 0, []string{fmt.Sprint([]any{count, total, mean, low, whole})})
 			mwtSame(t, s, from, fmt.Sprintf("SELECT t%d.s, count(*)", n-1)+text+where+fmt.Sprintf(" GROUP BY t%d.s", n-1), 0, groups)
 		}
 	}
@@ -492,6 +506,26 @@ func TestDF265Bounds(t *testing.T) {
 			mwtSame(t, s, from, strings.Replace(mwtTriangle, "[y]", "[y WHERE y.w IS NULL]", 1), mib<<20, slices.Clone(want))
 		}
 	}
+	// Long texts that the answer needs of every input.
+	var ops []string
+	for i := range 3000 {
+		ops = append(ops, fmt.Sprintf(`{"op":"insert","row":{"id":%d,"k":%d,"t":"%s"}}`, i, i/3*3+(i+1)%3, strings.Repeat(string(rune('a'+i%26)), 1000+i)))
+	}
+	long := map[string]SQLFrom{"t": {Records: df259New(t, s, `{"fields":[{"name":"id","type":"int32"},{"name":"k","type":"int32"},{"name":"t","type":"text"}],"key":["id"]}`, ops...)}}
+	sum := 0
+	for i := range 3000 {
+		sum += 1000 + i
+	}
+	mwForce = 2
+	for _, mib := range []int64{6, 128} {
+		text := "SELECT count(*), sum(length(x.t)), min(y.t) < max(z.t) FROM t x JOIN t y ON y.id = x.k JOIN t z ON z.id = y.k AND z.k = x.id"
+		mwtSame(t, s, long, text, mib<<20, []string{fmt.Sprint([]any{3000, sum, true})})
+		a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: text, From: long, Memory: mib << 20})
+		mustOK(t, err)
+		if at := strings.Contains(string(a.end.Stats), `"op":"meet"`); at != (mib == 128) {
+			t.Errorf("%d MiB: at once %v", mib, at)
+		}
+	}
 	mwForce = 0
 	n := 0
 	stop := errors.New("enough")
@@ -515,7 +549,7 @@ func TestDF265Bounds(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("a question that is cancelled: %v", err)
 	}
-	// 7000 to the 5th are more than 2^62, and to the 4th fewer.
+	// 7000 to the 5th are more than 2^63, and to the 4th fewer.
 	star := func(k int) string {
 		l := make([]string, k)
 		for i := range l {
@@ -529,8 +563,30 @@ func TestDF265Bounds(t *testing.T) {
 	}
 	mwtSame(t, s, from, star(4), 0, []string{fmt.Sprint([]any{d * d * d * d})})
 	if _, err := df259Ask(t.Context(), s, &SQLRequest{SQL: star(5), From: from}); !errors.Is(err, errMwMany) && !errors.Is(err, errBagCount) {
-		t.Errorf("a count of more than 2^62 rows: %v", err)
+		t.Errorf("a count of more than 2^63 rows: %v", err)
 	}
+	// 2^60 for each of eight vertices fit, and all of them together not into 63.
+	x := &GraphSchema{}
+	mustOK(t, exactJSON([]byte(`{"vertex_properties":[],"labels":[],"edge_properties":[],"types":[{"name":"E"}]}`), x))
+	r, err := s.GraphCreate(x, "")
+	mustOK(t, err)
+	b := &GraphBatch{}
+	for i := range 9 {
+		v := uint64(i)
+		b.Ops = append(b.Ops, GraphOp{Op: "insert", Vertex: &GraphElement{ID: &v}})
+	}
+	for i := range 8 * 1024 {
+		b.Ops = append(b.Ops, GraphOp{Op: "insert", Edge: &GraphElement{Type: "E", From: GraphID(uint64(i % 8)), To: GraphID(8)}})
+	}
+	_, err = s.GraphCommit(r.ID, b)
+	mustOK(t, err)
+	mwLotSize, mwAlone = 1, 0
+	from = map[string]SQLFrom{"g": {Records: r.ID}}
+	all := strings.Replace(star(6), " WHERE a._id = 0", "", 1)
+	if _, err := df259Ask(t.Context(), s, &SQLRequest{SQL: all, From: from}); !errors.Is(err, errBagCount) {
+		t.Errorf("a count of 2^63 rows: %v", err)
+	}
+	mwtSame(t, s, from, strings.Replace(all, "WHERE", "", 1)[:len(all)-len(" COLUMNS (1 AS one))")]+" WHERE a._id < 7 COLUMNS (1 AS one))", 0, []string{fmt.Sprint([]any{int64(7) << 60})})
 }
 
 // A chain and a wheel of many edges find an order soon.
@@ -635,8 +691,8 @@ func TestDF265Typed(t *testing.T) {
 		rounds = 3 * *df265Long
 	}
 	type edge struct {
-		a, b  int
-		label string // "": null
+		id, a, b int
+		label    string // "": null
 	}
 	for round := range rounds {
 		id := df259New(t, s, `{"fields":[{"name":"id","type":"int32"},{"name":"a","type":"int64"},{"name":"b","type":"int32"},{"name":"l","type":"text","nullable":true}],"key":["id"]}`)
@@ -651,7 +707,7 @@ func TestDF265Typed(t *testing.T) {
 					ops = append(ops, fmt.Sprintf(`{"op":"delete","key":[%d]}`, i))
 					continue
 				}
-				e := edge{rnd.IntN(n) * rnd.IntN(3) * 7, rnd.IntN(n) * rnd.IntN(3) * 7, []string{"", "x", "y", "y"}[rnd.IntN(4)]}
+				e := edge{i, rnd.IntN(n) * rnd.IntN(3) * 7, rnd.IntN(n) * rnd.IntN(3) * 7, []string{"", "x", "y", "y"}[rnd.IntN(4)]}
 				edges[i] = e
 				ops = append(ops, fmt.Sprintf(`{"op":"put","row":{"id":%d,"a":%d,"b":%d,"l":%s}}`, i, e.a, e.b, mwtVal{null: e.label == "", s: e.label}.json(true)))
 			}
@@ -664,7 +720,7 @@ func TestDF265Typed(t *testing.T) {
 		}
 		for range 40 { // rows alone at first, so that deletes have something
 			i := rnd.IntN(60)
-			edges[i] = edge{rnd.IntN(n) * 7, rnd.IntN(n) * 7, []string{"", "x", "y", "y"}[rnd.IntN(4)]}
+			edges[i] = edge{i, rnd.IntN(n) * 7, rnd.IntN(n) * 7, []string{"", "x", "y", "y"}[rnd.IntN(4)]}
 		}
 		var ops []string
 		for i, e := range edges {
@@ -727,9 +783,9 @@ func TestDF265Typed(t *testing.T) {
 				atoms, from = append(atoms, y), append(from, fmt.Sprintf("e FOR SYSTEM_VERSION AS OF %d AS e%d", g+2, i))
 			}
 			less, one := -1, -1
-			if at[1] != "" && at[0] != "" && rnd.IntN(3) == 0 {
-				less = 0
-				where = append(where, at[0]+" < "+at[1])
+			if at[1] != "" && at[0] != "" && rnd.IntN(2) == 0 {
+				less = rnd.IntN(5)
+				where = append(where, at[0]+[]string{" < ", " <= ", " > ", " >= ", " <> "}[less]+at[1])
 			}
 			if at[0] != "" && rnd.IntN(4) == 0 {
 				one = 7 * rnd.IntN(n)
@@ -738,13 +794,15 @@ func TestDF265Typed(t *testing.T) {
 			val := make([]int, nv)
 			has := make([]bool, nv)
 			count := 0
-			var rows []string
+			var rows, named []string
+			ids := make([]int, k)
 			once := map[string]bool{}
 			show := slices.IndexFunc(at, func(s string) bool { return s != "" })
 			var rec func(i int)
 			rec = func(i int) {
 				if i == k {
-					if less == 0 && val[0] >= val[1] || one >= 0 && val[0] != one {
+					x, y := val[0], val[1]
+					if less == 0 && x >= y || less == 1 && x > y || less == 2 && x <= y || less == 3 && x < y || less == 4 && x == y || one >= 0 && val[0] != one {
 						return
 					}
 					count++
@@ -755,6 +813,7 @@ func TestDF265Typed(t *testing.T) {
 						}
 					}
 					rows = append(rows, fmt.Sprint(r))
+					named = append(named, fmt.Sprint([]any{ids[0], ids[k-1], val[show]}))
 					once[fmt.Sprint([]any{val[show]})] = true
 					return
 				}
@@ -766,6 +825,7 @@ func TestDF265Typed(t *testing.T) {
 					was, was2 := has[y.a], has[y.b]
 					old, old2 := val[y.a], val[y.b]
 					has[y.a], has[y.b], val[y.a], val[y.b] = true, true, e.a, e.b
+					ids[i] = e.id
 					rec(i + 1)
 					val[y.a], val[y.b] = old, old2
 					has[y.a], has[y.b] = was, was2
@@ -794,6 +854,7 @@ func TestDF265Typed(t *testing.T) {
 				mwtSame(t, s, src, "SELECT DISTINCT "+cols[0]+text, 0, slices.Clone(single))
 				if len(rows) < 20000 {
 					mwtSame(t, s, src, "SELECT "+strings.Join(cols, ", ")+text, 0, slices.Clone(rows))
+					mwtSame(t, s, src, fmt.Sprintf("SELECT e0.id AS i, e%d.id AS j, %s", k-1, cols[0])+text, 0, slices.Clone(named))
 				}
 				if force == 2 {
 					a, err := df259Ask(t.Context(), s, &SQLRequest{SQL: "SELECT count(*)" + text, From: src})
@@ -811,36 +872,158 @@ func TestDF265Typed(t *testing.T) {
 // Where packs are remote, the lists that values of a step lead to are asked for together.
 func TestDF265Remote(t *testing.T) {
 	mwtTune(t)
+	df261Set(t, 5000, 1200, 1<<19)
 	dir := t.TempDir()
 	s := df245Must(OpenStore(dir))(t)
-	id, edges := mwtHub(t, s, 20000, true)
+	const n = 24000
+	x := &GraphSchema{}
+	mustOK(t, exactJSON([]byte(`{"vertex_properties":[],"labels":[],"edge_properties":[],"types":[{"name":"E"}]}`), x))
+	r, err := s.GraphCreate(x, "")
+	mustOK(t, err)
+	b := &GraphBatch{}
+	out := map[int][]int{}
+	rnd := rand.New(rand.NewPCG(5, 265))
+	add := func(a, z int) {
+		out[a] = append(out[a], z)
+		b.Ops = append(b.Ops, GraphOp{Op: "insert", Edge: &GraphElement{Type: "E", From: GraphID(uint64(a)), To: GraphID(uint64(z))}})
+	}
+	for i := range n {
+		v := uint64(i)
+		b.Ops = append(b.Ops, GraphOp{Op: "insert", Vertex: &GraphElement{ID: &v}})
+	}
+	for i := range n { // vertices that 0 leads to are far apart
+		if add(i, rnd.IntN(n)); i%120 == 7 {
+			add(0, i)
+			add(i, (i+120)%n)
+		}
+		add(i, rnd.IntN(n))
+		add(i, rnd.IntN(n))
+	}
+	_, err = s.GraphCommit(r.ID, b)
+	mustOK(t, err)
+	_, err = s.AdjCreate(AdjacencyDef{Source: r.ID}, AdjRefreshOptions{})
+	mustOK(t, err)
 	mustOK(t, s.Close())
 	net := df255Cold(t, dir, true)
 	s = df255Fresh(t, dir, net)
 	defer func() { s.Close(); closeRemoteStore(dir) }()
-	rows := 0
-	for _, e := range edges {
-		rows += b2i(e[1] == 0 && e[0] > 0 && e[0] < 6000)
+	to, want := map[int]int{}, 0
+	for _, c := range out[0] {
+		to[c]++
 	}
-	// 0 -> b -> 0: a list of a vertex with many, and those of its neighbours.
-	mwtSame(t, s, map[string]SQLFrom{"g": {Records: id}}, "SELECT count(*) FROM GRAPH_TABLE (g MATCH (a)-[x]->(b)-[y]->(a) WHERE a._id = 0 AND b._id > 0 AND b._id < 6000 COLUMNS (1 AS one))", 0, []string{fmt.Sprint([]any{mwtBack(edges, 6000)})})
-	if gets := net.gets.Load(); gets == 0 || gets > 60 || rows < 500 {
-		t.Errorf("%d requests for the lists of %d vertices", gets, rows)
+	for _, b := range out[0] {
+		for _, c := range out[b] {
+			want += to[c]
+		}
+	}
+	mwOrder = []int{0, 1, 2}
+	defer func() { mwOrder = nil }()
+	mwtSame(t, s, map[string]SQLFrom{"g": {Records: r.ID}}, "SELECT count(*) FROM GRAPH_TABLE (g MATCH (a)-[x]->(b)-[y]->(c), (a)-[z]->(c) WHERE a._id = 0 COLUMNS (1 AS one))", 0, []string{fmt.Sprint([]any{want})})
+	t.Logf("%d requests for the lists of %d vertices", net.gets.Load(), len(out[0]))
+	if gets := net.gets.Load(); gets == 0 || gets > 45 || len(out[0]) < 200 {
+		t.Errorf("%d requests for the lists of %d vertices", gets, len(out[0]))
 	}
 }
 
-// mwtBack counts 0->b->0 with 0 < b < n.
-func mwtBack(edges [][2]int, n int) (count int) {
-	in := map[int]int{}
-	for _, e := range edges {
-		if e[1] == 0 {
-			in[e[0]]++
+// Vertices of several labels, more than a batch of each; squares and circles of five whose parts are asked for again and again; edges that are nothing but their ends, many at one vertex.
+func TestDF265Shapes(t *testing.T) {
+	mwtTune(t)
+	s := newTestStore(t)
+	rnd := rand.New(rand.NewPCG(8, 265))
+	for _, index := range []bool{false, true} {
+		x := &GraphSchema{}
+		mustOK(t, exactJSON([]byte(`{"vertex_properties":[],"labels":[{"name":"A"},{"name":"B"},{"name":"C"}],"edge_properties":[],"types":[{"name":"R","from":["A","B"],"to":["A","B","C"]},{"name":"S"}]}`), x))
+		r, err := s.GraphCreate(x, "")
+		mustOK(t, err)
+		b := &GraphBatch{}
+		const n = 60
+		label := make([]string, n)
+		for i := range n {
+			label[i] = []string{"A", "A", "A", "B", "C"}[rnd.IntN(5)]
+			if i > 30 && label[i] == "A" && rnd.IntN(3) > 0 {
+				label[i] = "B"
+			}
+			v := uint64(i)
+			b.Ops = append(b.Ops, GraphOp{Op: "insert", Vertex: &GraphElement{ID: &v, Labels: &[]string{label[i]}}})
+		}
+		var w [n][n]int
+		for range 420 {
+			a, z := rnd.IntN(n), rnd.IntN(n)
+			if label[a] == "C" {
+				continue
+			}
+			w[a][z]++
+			b.Ops = append(b.Ops, GraphOp{Op: "insert", Edge: &GraphElement{Type: "R", From: GraphID(uint64(a)), To: GraphID(uint64(z))}})
+		}
+		_, err = s.GraphCommit(r.ID, b)
+		mustOK(t, err)
+		if index {
+			_, err := s.AdjCreate(AdjacencyDef{Source: r.ID}, AdjRefreshOptions{})
+			mustOK(t, err)
+		}
+		times := func(a, b *[n][n]int) *[n][n]int {
+			var c [n][n]int
+			for i := range n {
+				for j := range n {
+					for k := range n {
+						c[i][k] += a[i][j] * b[j][k]
+					}
+				}
+			}
+			return &c
+		}
+		two := times(&w, &w)
+		three := times(two, &w)
+		square, five, out, in, pairs := 0, 0, 0, 0, 0
+		for i := range n {
+			d, e := 0, 0
+			for j := range n {
+				square += two[i][j] * two[i][j]
+				five += two[i][j] * three[i][j]
+				d, e = d+w[i][j], e+w[j][i]
+				pairs += w[i][j] * w[j][i]
+			}
+			out, in = out+d*d, in+e*e
+		}
+		from := map[string]SQLFrom{"g": {Records: r.ID}}
+		for _, batch := range []int{1, 2, 3, 7, 1024} {
+			for _, memo := range []int{1, 8, 1 << 18} {
+				mwForce, mwBatch, mwMemoMost, mwLotSize, mwAlone = 2, batch, memo, 1+rnd.IntN(4), int64(rnd.IntN(2)*1000)
+				for q, want := range map[string]int{
+					"(a)-[p IS R]->(b)-[q IS R]->(c), (a)-[r IS R]->(d)-[s IS R]->(c)":               square,
+					"(a)-[p IS R]->(b)-[q IS R]->(c), (a)-[r IS R]->(d)-[s IS R]->(e)-[t IS R]->(c)": five,
+					"(a)<-[p IS R]-(b), (a)<-[q IS R]-(c)":                                           in,
+					"(a)-[p IS R]->(b), (a)-[q IS R]->(c)":                                           out,
+					"(a)-[p IS R]->(b)-[q IS R]->(a)":                                                pairs,
+				} {
+					mwtSame(t, s, from, "SELECT count(*) FROM GRAPH_TABLE (g MATCH "+q+" COLUMNS (1 AS one))", 0, []string{fmt.Sprint([]any{want})})
+				}
+			}
 		}
 	}
-	for _, e := range edges {
-		if e[0] == 0 && e[1] > 0 && e[1] < n {
-			count += in[e[1]]
+	// Pairs are their keys: a place in the index is then the ends alone.
+	id := df259New(t, s, `{"fields":[{"name":"a","type":"int32"},{"name":"b","type":"int32"}],"key":["a","b"]}`)
+	var ops []string
+	has := map[[2]int]bool{}
+	for i := range 900 {
+		for _, e := range [][2]int{{0, i}, {i, 0}, {i, i % 31}, {i % 17, i}} {
+			if !has[e] && (e[0]+e[1])%5 > 0 {
+				has[e] = true
+				ops = append(ops, fmt.Sprintf(`{"op":"insert","row":{"a":%d,"b":%d}}`, e[0], e[1]))
+			}
 		}
 	}
-	return count
+	df259Put(t, s, id, ops...)
+	_, err := s.AdjCreate(AdjacencyDef{Source: id, From: IndexField{Path: "a"}, To: IndexField{Path: "b"}}, AdjRefreshOptions{})
+	mustOK(t, err)
+	n := 0
+	for e := range has {
+		for c := range 900 {
+			n += b2i(has[[2]int{e[1], c}] && has[[2]int{e[0], c}])
+		}
+	}
+	for _, long := range []int{8, 200, 1 << 15} {
+		mwForce, mwBatch, mwLong, mwFarBatch = 2, 1024, long, 64
+		mwtSame(t, s, map[string]SQLFrom{"e": {Records: id}}, "SELECT count(*) FROM e x JOIN e y ON y.a = x.b JOIN e z ON z.a = x.a AND z.b = y.b", 0, []string{fmt.Sprint([]any{n})})
+	}
 }
