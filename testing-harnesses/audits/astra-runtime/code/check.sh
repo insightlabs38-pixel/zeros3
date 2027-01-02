@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ duplex) sel='^(TestAstraDigestAbort|TestAstraDigestHandoff|TestDF60PipelineKnownSpans|TestP1A_PipelinedIngestMatchesSerial|TestP1A_PipelinedIngestReadErrorAndCleanup|TestP1A_PipelinedSinkFailureStopsEverything|TestP1A_PipelinedPrematureEOFAndSlowReaders|TestP1A_PipelinedCancellationMidChunk|TestP1A_ConcurrentPipelinedPutsRoundTrip)$'; n=9;;
+ duplex-retired) sel='^(TestAstraDigestAbort|TestAstraDigestHandoff|TestDF60PipelineKnownSpans)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ duplex-race) sel='^(TestAstraDigestAbort|TestAstraDigestHandoff|TestP1A_PipelinedSinkFailureStopsEverything|TestDF60PipelineKnownSpans)$'; n=4;;
  moves) sel='^(TestAstraSequenceMoves|TestDF135BlockRoundTrip|TestDF135BlockDamage|TestDF135StaticFrames|TestDF135StaticFrameMalformed|TestDF135StaticRecords|TestDF135WithReference)$'; n=7;;
  moves-retired) sel='^(TestDF135StaticFrameLifecycle|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  moves-race) sel='^(TestAstraSequenceMoves|TestPackRun_ConcurrentReadersAndHTTP|TestAstraSerialPages)$'; n=3;;
