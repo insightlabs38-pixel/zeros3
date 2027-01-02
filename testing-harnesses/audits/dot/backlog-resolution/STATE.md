@@ -8313,3 +8313,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual11:32 verified0cd7e6f05205ef3c50d84c561f50370ce1f33f81 tree7df09ec9b75813a07485ee144312eda6e195d085 raw12/12+live exact parent/identity. Accepted1111. Native5645 active; 5646 forced fallback and5647 carrier comparison source local.
 
 - 11:32 UTC:5646/5647 source and recovery catalog1132 ready, active native5645/5646 and external5647. Latest verified0cd7e6f0 raw12/12+live accepted1111.
+
+- Actual11:35 verifieddb1f3e3968126d239398a509dea695905c6d53fe tree367032c2adcae723797e0575c651882ca6a8239b raw13/13+live exact parent/identity. Accepted1111. Native5646 and external5647 launched; 5645 native0 publish next.
+
+- 11:35 UTC:5645 native lab exact SQL join/key and refusal actual0/replay0, evidence ready. Catalog1135 native5646 and external5647 active; latest verifieddb1f3e39 raw13/13+live accepted1111.

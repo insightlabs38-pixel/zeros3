@@ -1,0 +1,10 @@
+=== RUN   TestTemporalRelationLab5645
+    reference_test.go:244: actual graph vertices20731 edges83524 resultRows20731 compactNodeB169126 compactValueB62349 typedNodeB190038 typedValueB83300 compactNs42245802 typedNs35211199
+    reference_test.go:244: actual graph vertices26258 edges107202 resultRows26258 compactNodeB214459 compactValueB78963 typedNodeB240733 typedValueB105489 compactNs15091382 typedNs30935391
+    reference_test.go:309: compactfalse query0 result[18531 79758 13761] ns102827104 exact
+    reference_test.go:309: compactfalse query1 result[3 4 4 4] ns1740405 exact
+    reference_test.go:309: compacttrue query0 result[18531 79758 13761] ns79553692 exact
+    reference_test.go:309: compacttrue query1 result[3 4 4 4] ns1423263 exact
+--- PASS: TestTemporalRelationLab5645 (4.45s)
+PASS
+ok  	command-line-arguments	4.472s
