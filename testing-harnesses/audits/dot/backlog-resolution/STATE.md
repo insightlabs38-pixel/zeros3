@@ -8305,3 +8305,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual11:27 verified0ce374fb6b9a7ba869b32911855d28ac52544df3 tree3b3d458301a57759921a06cd457c02a9621aaae5 raw14/14+live exact parent/identity. Accepted1111. External5643 launch, native5639 active;5641 terminal typed decimal comparator failure preserved next.
 
 - 11:27 UTC: native5641 terminal corrected comparator still fails JSON SUM string,5645 exact rational comparator prepared; 5644 actual high-cardinality external source ready. Catalog1127 native5639/5645, external5643/5644. Latest verified0ce374fb raw14/14+live, accepted1111.
+
+- Actual11:29 verified223838539924ed093b0c6437df81887ba5f40a30 tree5755b8af70b814b37033c393231d49f442954452 raw19/19+live exact parent/identity. Accepted1111. Native5645 and external5644 launched; 5639 and5643 terminal actual0.
+
+- 11:30 UTC:5639 native0 actual budgeted grouping,5643/5644 external0 actual heldout and high-cardinality profile. 5645 native under exclusive flock; catalog1130 active only5645. Latest verified22383853 raw19/19+live accepted1111. No cumulative.
