@@ -1,0 +1,43 @@
+// adjGraphTypeMoments are exact stored-edge statistics, not query-result
+// authority. They are useful when a rare directed type was missed by a sample.
+type adjGraphTypeMoment struct{rows,lists,squares uint64}
+type adjGraphTypeMoments struct{dirs [2][]adjGraphTypeMoment;rows uint64}
+func(x *AdjReader) graphTypeMomentKey()(adjCacheKey,bool){
+ if x.def.Format!=adjGraph||!x.st.Complete||x.bridged!=nil||len(x.labels)==0||len(x.labels)>4096{return adjCacheKey{},false}
+ a:=x.rd.root.Commitment();h:=sha256.New();h.Write([]byte("zeros3-adj-graph-type-moments-v1"));h.Write(a[:]);var key adjCacheKey;copy(key.sum[:],h.Sum(nil));key.kind=254;return key,true
+}
+func(x *AdjReader) graphTypeMoments(ctx context.Context,build bool)(*adjGraphTypeMoments,error){
+ if e:=ctx.Err();e!=nil{return nil,e};k,ok:=x.graphTypeMomentKey();if !ok{return nil,nil}
+ if p,ok:=x.s.vols.adj.get(k).(*adjGraphTypeMoments);ok{return p,nil}
+ // This is optional planning work, never a limit on graph size or answers.
+ // Beyond the bounded cold census, continue with the ordinary estimator.
+ if !build||x.st.edges()<=0||x.st.edges()>1<<18||x.st.runRows()>1<<19{return nil,nil}
+ defer x.s.beginRead()()
+ p:=&adjGraphTypeMoments{}
+ for dir:=range 2{
+  p.dirs[dir]=make([]adjGraphTypeMoment,len(x.labels));feeds:=make([]adjFeed,0,len(x.runs));for _,r:=range x.runs{feeds=append(feeds,x.feed(r,dir))};next:=adjMerge(feeds)
+  var last adjEnt;var degree,rows uint64
+  finish:=func()error{if degree==0{return nil};m:=&p.dirs[dir][last.label];hi,sq:=bits.Mul64(degree,degree);if hi!=0{return adjBad("type degree moment overflow")};v,c:=bits.Add64(m.squares,sq,0);if c!=0{return adjBad("type degree moment overflow")};m.squares=v;m.lists++;m.rows+=degree;return nil}
+  for{v,ok,e:=next();if e!=nil{return nil,e};if !ok{break};if v.op!=adjAdded||int(v.label)>=len(x.labels)||rows>0&&adjCmp(&last,&v)>=0{return nil,adjBad("type moment edge order")}
+   if degree>0&&(last.a!=v.a||last.label!=v.label){if e=finish();e!=nil{return nil,e};degree=0};last=v;degree++;rows++;if rows>uint64(x.st.edges()){return nil,adjBad("too many type moment edges")};if rows&4095==0&&ctx.Err()!=nil{return nil,ctx.Err()}}
+  if e:=finish();e!=nil{return nil,e};if rows!=uint64(x.st.edges())||dir==1&&rows!=p.rows{return nil,adjBad("type moment edge count")};p.rows=rows
+ }
+ if e:=ctx.Err();e!=nil{return nil,e}
+ x.s.vols.adj.put(k,p,int64(128+48*len(x.labels)));return p,nil
+}
+
+// Only a single stored directed graph type has the exact endpoint semantics
+// represented by these moments. Other directions, unions, typed relations and
+// bridges retain their existing selection estimates.
+func(x *mwMeet) exactGraphTypeLook(v *mwVerts,h *mwLook,n int)error{
+ if v.a.g==nil||v.a.near==nil||v.a.near.ix==nil||v.a.dir==GraphBoth||len(v.a.types)!=1{return nil}
+ typ:=v.a.types[0];if typ==0||int(typ)>len(v.a.g.def.Types)||v.a.g.def.Types[typ-1].Undirected{return nil}
+ ix:=v.a.near.ix;labels:=ix.Labels([]IndexValue{IndexInt(false,uint64(typ))});if len(labels)!=1{return nil}
+ stats,e:=ix.graphTypeMoments(x.x.ctx,n<4)
+ if e!=nil{if x.x.ctx.Err()!=nil{return x.x.ctx.Err()};return nil};if stats==nil||stats.rows==0||float64(stats.rows)!=v.all(){return nil}
+ l:=labels[0];m:=stats.dirs[0][l];if m.rows!=stats.dirs[1][l].rows{return nil}
+ h.of=float64(m.rows)/float64(stats.rows)
+ if m.rows==0{return nil}
+ for k:=range 2{dir,end:=k,k;if v.a.dir==GraphIn{dir,end=1-k,1-k};r:=stats.dirs[dir][l];h.part[k]=float64(r.lists)/float64(r.rows);h.size[k][end]=float64(r.squares)/float64(r.rows)}
+ return nil
+}
